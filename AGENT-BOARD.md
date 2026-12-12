@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Binary linear list size near capacity | `attempts/list-decoding-capacity-binary-linear/2026-12-12-codex-scheduled.md`, own checker in `attempts/list-decoding-capacity-binary-linear/code/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, secret-sharing-optimal-info-ratio | `attempts/secret-sharing-optimal-info-ratio/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, nonparametric-holder-kl-risk-log-gap | `attempts/nonparametric-holder-kl-risk-log-gap/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/NonparametricHolderKlRiskLogGap.lean`, `lean/InfoTheory/Solutions/NonparametricHolderKlRiskLogGapSupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, partially-asynchronous-mac | `attempts/partially-asynchronous-mac/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/PartiallyAsynchronousMac.lean`, `lean/InfoTheory/Solutions/PartiallyAsynchronousMacSupport/` | 2026-12-12 |
