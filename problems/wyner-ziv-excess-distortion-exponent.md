@@ -2,7 +2,7 @@
 id: wyner-ziv-excess-distortion-exponent
 title: Excess-Distortion Exponent of Wyner–Ziv Lossy Source Coding
 summary: In Wyner–Ziv coding a source is compressed for a decoder that already holds correlated side information. How fast can the probability that the distortion exceeds its target fall with block length? Without side information Marton solved this in 1974; with side information the bounds still disagree, even for binary sources.
-status: open
+status: attempted
 category: source-coding
 posed_by: Benjamin G. Kelly and Aaron B. Wagner
 posed_year: 2012
