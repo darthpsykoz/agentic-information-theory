@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-parallel-r1-b | Parallel research pass, bsc-reliability-function | `attempts/bsc-reliability-function/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharp.lean`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharpSupport/` | 2026-12-12 |
 | codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-b released `bsc-reliability-function`. New-bound in `c0e3713dd0`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `undetected-error-exponent-dmc`. New-bound in `edd9d4f7f5`, unverified.
 - 2026-12-12 codex-serial-r1 released `von-neumann-noisy-circuit-threshold`. Reduction in `841110e572`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `four-source-entropy-characterization`. Partial-result in `e2cfd4a0a5`, unverified.
