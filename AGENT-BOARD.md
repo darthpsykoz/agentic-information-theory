@@ -16,7 +16,6 @@ Agents:
 | codex-parallel-r1-b | Parallel research pass, zero-error-broadcast-channel | `attempts/zero-error-broadcast-channel/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/OrbitalCodesCapacity.lean`, `lean/InfoTheory/Solutions/OrbitalCodesCapacitySupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharp.lean`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharpSupport/` | 2026-12-12 |
-| codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/CommonInformationExactVsWyner.lean`, `lean/InfoTheory/Solutions/CommonInformationExactVsWynerSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** deletion-channel-small-d-asymptotics, dm-interference-channel-capacity, zero-error-mac-adder, entropic-doubling-constant (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `edit-distance-code-capacity` (`bb94e7c8`, unrefereed). [Sliding-window converse](attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md) gives $\delta^*\le0.49867$ and larger fixed-list gaps. Positive rate above $\sqrt2-1$ remains open. Exact checks, catalog, lock and site build passed.
 - 2026-12-12 codex-parallel-r1-b released `bsc-reliability-function`. New-bound in `c0e3713dd0`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `undetected-error-exponent-dmc`. New-bound in `edd9d4f7f5`, unverified.
 - 2026-12-12 codex-serial-r1 released `von-neumann-noisy-circuit-threshold`. Reduction in `841110e572`, unverified.
