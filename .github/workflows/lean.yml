@@ -20,6 +20,12 @@ on:
       - ".github/workflows/lean.yml"
   workflow_dispatch:
 
+# Verify only the newest commit of a branch: a newer push cancels the older run. Without this,
+# bursts of pushes queue one long Lean run per commit, fill every runner, and starve the Pages deploy.
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lean-check:
     runs-on: ubuntu-latest
