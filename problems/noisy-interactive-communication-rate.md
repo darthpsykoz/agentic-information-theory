@@ -73,7 +73,14 @@ Haeupler's model (second opinion, 2026-11-28; corrected below).
     conversely. Hence Conjecture 1.2, an upper bound in his model, says nothing about upper
     bounds on the Lean `C_int`. Near the one-way corner, the listener can signal back at rate
     `½h(η)` while costing the speaker only a fraction `η` of its bits. It is plausible, but
-    unverified, that such cheap back-signalling changes the `√ε` scaling.
+    unverified, that such cheap back-signalling changes the `√ε` scaling. *Update (2026-12-12,
+    unrefereed):* the noiseless round of the Lean model (a binary multiplying channel) already
+    beats one bit per round: a zero-error 8-state protocol computes the depth-3 uniform random
+    tree in 95/32 < 3 expected rounds (exact computation, optimal at depth 3), and chunking gives
+    a noiseless rate of at least 96/95 > 1, refuting Claim 6 of the 2026-12-08 rate-one-barrier
+    attempt. If the chunks survive noise with o(1) overhead, the frozen `Statement` holds for a
+    model artefact rather than for the intended question, so the statement fix below is urgent.
+    [Attempt](../attempts/noisy-interactive-communication-rate/2026-12-12-claude-opus-5-5-bmc-beats-rate-one.md).
   - *Recommended statement fix* (for the `Known/` owner; Lean not edited here): quantify the
     error bound over arbitrary symbols delivered in both-listen rounds, as in the
     Ghaffari–Haeupler–Sudan rule. Alternatively, restrict the simulation to a fixed alternating
