@@ -2,7 +2,7 @@
 id: generalized-amplitude-damping-quantum-capacity
 title: Quantum Capacity and Positivity Threshold of the Generalized Amplitude Damping Channel
 summary: The generalized amplitude damping channel models a qubit relaxing toward a bath at nonzero temperature. Its quantum capacity is known at zero temperature, but at any positive temperature neither the capacity nor the damping level at which it vanishes is known.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Sumeet Khatri, Kunal Sharma, and Mark M. Wilde
 posed_year: 2020
