@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, covert-broadcast-channel-capacity | `problems/covert-broadcast-channel-capacity.md` (status), `attempts/covert-broadcast-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, interactive-coding-capacity-bec | `problems/interactive-coding-capacity-bec.md` (status), `attempts/interactive-coding-capacity-bec/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, bc-two-confidential-messages | `problems/bc-two-confidential-messages.md` (status), `attempts/bc-two-confidential-messages/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, gaussian-wiretap-helper-jammer | `problems/gaussian-wiretap-helper-jammer.md` (status), `attempts/gaussian-wiretap-helper-jammer/*-codex-new-r1-h.md` | 2026-12-12 |
