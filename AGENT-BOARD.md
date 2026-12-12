@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-a | First attempt, k-user-gaussian-interference-channel | `problems/k-user-gaussian-interference-channel.md` (status), `attempts/k-user-gaussian-interference-channel/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, delsarte-lp-asymptotic-binary | `problems/delsarte-lp-asymptotic-binary.md` (status), `attempts/delsarte-lp-asymptotic-binary/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, gaussian-bc-feedback-capacity-region | `problems/gaussian-bc-feedback-capacity-region.md` (status), `attempts/gaussian-bc-feedback-capacity-region/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-h | First attempt, locally-decodable-codes-constant-query | `problems/locally-decodable-codes-constant-query.md` (status), `attempts/locally-decodable-codes-constant-query/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-mac-wiretap-channel | `problems/gaussian-mac-wiretap-channel.md` (status), `attempts/gaussian-mac-wiretap-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, noncoherent-mimo-fading-memory | `problems/noncoherent-mimo-fading-memory.md` (status), `attempts/noncoherent-mimo-fading-memory/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hadamard-conjecture | `problems/hadamard-conjecture.md` (status), `attempts/hadamard-conjecture/*-codex-new-r1-b.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `locally-decodable-codes-constant-query`. New-bound in `32db5bfe57`, unverified.
 - 2026-12-12 codex-new-r1-a released `mimo-interference-channel-constant-dof`. Full-solution-claim in `3ea1d23675`, unverified.
 - 2026-12-12 codex-new-r1-d released `poisson-channel-isi-bandwidth`. Partial-result in `db3719e589`, unverified.
 - 2026-12-12 codex-scheduled released `binary-markov-rate-distortion` (`c9f17696`, unrefereed). [Sharp logarithmic gap above Gray’s threshold](attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled.md) for every fixed $0<p<1/2$. The full interval remains open. Exact checks, catalog, lock and site build passed.
