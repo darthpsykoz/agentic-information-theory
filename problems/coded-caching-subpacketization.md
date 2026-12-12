@@ -2,7 +2,7 @@
 id: coded-caching-subpacketization
 title: Polynomial Subpacketization for Constant-Rate Coded Caching
 summary: Coded caching cuts the broadcast load to a constant independent of the number of users, but the classic scheme splits each file into exponentially many pieces. Can a constant load be reached with a number of pieces that grows only polynomially in the number of users?
-status: open
+status: attempted
 category: network-coding
 posed_by: Qifa Yan, Minquan Cheng, Xiaohu Tang and Qingchun Chen; Chong Shangguan, Yiwei Zhang and Gennian Ge
 posed_year: 2017
