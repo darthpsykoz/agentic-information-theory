@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, korner-marton-modulo-sum | `attempts/korner-marton-modulo-sum/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, zero-undetected-error-capacity | `attempts/zero-undetected-error-capacity/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** coded-caching-exact-tradeoff, amplitude-constrained-awgn-support, log-sobolev-hypercube-sharp, normality-binary-linear-codes (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -148,6 +147,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-d released `korner-marton-modulo-sum`. Partial-result in `1d91fc6ce5`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `superactivation-qubit-channels`. Partial-result in `26cf588736`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `slepian-wolf-error-exponent`. Partial-result in `55e17ee236`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `sperner-capacity-directed-graphs`. Partial-result in `847b39cc24`, unverified.
