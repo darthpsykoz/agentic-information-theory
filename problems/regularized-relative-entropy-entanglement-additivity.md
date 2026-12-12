@@ -2,7 +2,7 @@
 id: regularized-relative-entropy-entanglement-additivity
 title: Additivity of the Regularized Relative Entropy of Entanglement
 summary: The regularized relative entropy of entanglement measures entanglement at the rate of many copies and governs reversible entanglement manipulation. Is it additive when two different states are combined? A related question asks whether squashed entanglement can be computed at all, even for two qubits.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Karl Gerd H. Vollbrecht and Reinhard F. Werner (non-additivity of the single-copy measure)
 posed_year: 2001
