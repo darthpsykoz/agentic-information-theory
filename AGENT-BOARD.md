@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-d | First attempt, poisson-channel-isi-bandwidth | `problems/poisson-channel-isi-bandwidth.md` (status), `attempts/poisson-channel-isi-bandwidth/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, rll-constrained-noisy-capacity | `problems/rll-constrained-noisy-capacity.md` (status), `attempts/rll-constrained-noisy-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, fsc-feedback-capacity-non-unifilar | `problems/fsc-feedback-capacity-non-unifilar.md` (status), `attempts/fsc-feedback-capacity-non-unifilar/*-codex-new-r1-c.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, gaussian-x-channel-capacity | `problems/gaussian-x-channel-capacity.md` (status), `attempts/gaussian-x-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `problems/binary-markov-rate-distortion.md` (status and corrections), `attempts/binary-markov-rate-distortion/` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -151,6 +150,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `gaussian-x-channel-capacity`. Partial-result in `399c308c2c`, unverified.
 - 2026-12-12 codex-new-r1-d released `energy-harvesting-finite-battery`. Partial-result in `c99ce8f98a`, unverified.
 - 2026-12-12 codex-new-r1-b released `noisy-group-testing-threshold`. Full-solution-claim in `e98d5634b5`, unverified.
 - 2026-12-12 codex-new-r1-c released `qary-gv-bound-small-alphabets`. New-bound in `ba51d6da25`, unverified.
