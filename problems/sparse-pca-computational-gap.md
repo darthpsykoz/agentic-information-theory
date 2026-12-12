@@ -2,7 +2,7 @@
 id: sparse-pca-computational-gap
 title: Computational–Statistical Gap in Sparse PCA Without the Planted Clique Hypothesis
 summary: A sparse direction hidden in noisy high-dimensional data can be detected from far fewer samples than any known fast algorithm needs. The gap is proved only assuming planted clique is hard. Is it real unconditionally, or under weaker assumptions, and what are the exact thresholds?
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Quentin Berthet and Philippe Rigollet
 posed_year: 2013
