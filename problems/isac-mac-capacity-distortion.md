@@ -2,7 +2,7 @@
 id: isac-mac-capacity-distortion
 title: Capacity–Distortion Region of the Two-User Integrated Sensing and Communication MAC
 summary: In integrated sensing and communication, a transmitter's signal both carries data and probes the environment through its radar echo. For one transmitter the optimal tradeoff is known. For two transmitters that share a channel and sense a common state, inner and outer bounds still do not match.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Kobayashi, Hamad, Kramer and Caire
 posed_year: 2019
