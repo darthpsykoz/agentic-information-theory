@@ -2,7 +2,7 @@
 id: anytime-capacity-bsc-feedback
 title: Anytime Capacity of the Binary Symmetric Channel with Feedback
 summary: Controlling an unstable system over a noisy link needs codes whose estimate of every past bit keeps improving exponentially fast with delay. How fast can bits be sent at a given reliability over a binary symmetric channel with feedback? The answer is known for erasures, not for bit flips.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Anant Sahai and Sanjoy Mitter
 posed_year: 2006
