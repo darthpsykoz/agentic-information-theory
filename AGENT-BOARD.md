@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, dirty-mac-independent-states | `problems/dirty-mac-independent-states.md` (status), `attempts/dirty-mac-independent-states/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, mutual-f-information-subadditivity | `problems/mutual-f-information-subadditivity.md` (status), `attempts/mutual-f-information-subadditivity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, mahler-volume-product | `problems/mahler-volume-product.md` (status), `attempts/mahler-volume-product/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, one-bit-mimo-capacity | `problems/one-bit-mimo-capacity.md` (status), `attempts/one-bit-mimo-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
