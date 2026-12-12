@@ -2,7 +2,7 @@
 id: mutual-f-information-subadditivity
 title: Which f-Divergences Give Subadditive Mutual Information over Product Channels?
 summary: Shannon mutual information through two independent channels is at most the sum of the per-channel informations, a property that fails for chi-squared information. Which f-divergences share this subadditivity? Only sufficient conditions are known; an exact characterization is open.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Yury Polyanskiy and Yihong Wu
 posed_year: 2025
