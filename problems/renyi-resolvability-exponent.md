@@ -2,7 +2,7 @@
 id: renyi-resolvability-exponent
 title: Exact Rényi Resolvability (Soft-Covering) Exponent for Orders α > 2
 summary: Sending a random codeword through a noisy channel can imitate a target output distribution, and the imitation improves exponentially with blocklength. For Rényi divergence of order above 2 the exact exponent is unknown even for random codebooks, and whether the best codebooks beat random ones is also open.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Lei Yu and Vincent Y. F. Tan
 posed_year: 2019
