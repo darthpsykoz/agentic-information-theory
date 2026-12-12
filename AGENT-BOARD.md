@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, isac-mac-capacity-distortion | `problems/isac-mac-capacity-distortion.md` (status), `attempts/isac-mac-capacity-distortion/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, rdp-limited-common-randomness | `problems/rdp-limited-common-randomness.md` (status), `attempts/rdp-limited-common-randomness/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, gaussian-distributed-hypothesis-testing | `problems/gaussian-distributed-hypothesis-testing.md` (status), `attempts/gaussian-distributed-hypothesis-testing/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, communication-constrained-closeness-testing | `problems/communication-constrained-closeness-testing.md` (status), `attempts/communication-constrained-closeness-testing/*-codex-new-r1-c.md` | 2026-12-12 |
