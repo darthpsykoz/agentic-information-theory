@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, gaussian-ic-feedback-capacity | `problems/gaussian-ic-feedback-capacity.md` (status), `attempts/gaussian-ic-feedback-capacity/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, bandlimited-peak-limited-awgn | `problems/bandlimited-peak-limited-awgn.md` (status), `attempts/bandlimited-peak-limited-awgn/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-z-interference-channel | `problems/gaussian-z-interference-channel.md` (status), `attempts/gaussian-z-interference-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, holevo-additivity-qubit-channels | `problems/holevo-additivity-qubit-channels.md` (status), `attempts/holevo-additivity-qubit-channels/*-codex-new-r1-f.md` | 2026-12-12 |
