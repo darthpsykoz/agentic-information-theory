@@ -2,7 +2,7 @@
 id: explicit-gilbert-varshamov-binary
 title: Explicit Binary Codes Meeting the Gilbert–Varshamov Bound
 summary: Random binary codes reach the Gilbert–Varshamov tradeoff between rate and minimum distance, but nobody knows how to build such codes deterministically in polynomial time for any constant relative distance. Explicit constructions stop short, except at distances very close to one half.
-status: open
+status: attempted
 category: coding-theory
 posed_by: folklore (since Gilbert 1952 and Varshamov 1957)
 posed_year: 1957
