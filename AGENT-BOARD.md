@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, one fresh agent at a time. **In flight:** information-velocity-bsc-tandem | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
-| codex-scheduled | Noncoherent Rayleigh capacity and support growth | `attempts/noncoherent-rayleigh-capacity/2026-12-12-codex-scheduled.md` and companion code | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -146,6 +145,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `noncoherent-rayleigh-capacity` (`df9e1f4d`). [Unverified proof claim](attempts/noncoherent-rayleigh-capacity/2026-12-12-codex-scheduled.md) for support monotonicity and the incoming atom asymptotics. First transition between 0.4578432399 and 0.4578432400. Integer interval, catalog, lock and site checks passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-e released `multicast-network-code-field-size`. Partial-result in `35d73b6c50`, unverified.
 - 2026-12-12 codex-new-r1-c released `qldpc-fault-tolerance-overhead`. Partial-result in `4277c028c6`, unverified.
 - 2026-12-12 codex-new-r1-d released `quantum-channel-discrimination-chernoff`. Partial-result in `7c16f09ae2`, unverified.
