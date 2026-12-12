@@ -2,7 +2,7 @@
 id: ihara-constant-non-square
 title: Ihara's Constant A(q) for Non-Square Finite Fields, Especially A(2)
 summary: Ihara's constant measures how many rational points high-genus curves over a finite field can have, which governs the best algebraic-geometry codes. It is known exactly when the field size is a square, but for no other field; for the binary field it lies between about 0.318 and 0.414.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Yasutaka Ihara
 posed_year: 1981
