@@ -61,7 +61,7 @@ servers.
   protocols, simultaneously improving 3-query LDCs.
 - **Lower bound (Wehner–de Wolf 2005).** $\mathrm{PIR}_2(n) \ge (5 - o(1)) \log n$: only logarithmic.
 - **PSM lower bounds.** The best general lower bounds for 2-party PSM remain linear or polynomial in
-  $\log N$ (the $\Omega(\log N)$ to $O(\log^2 N)$ range depending on parameters), per the source survey.
+  $\log N$ (the $\Omega(\log N)$ to $O(\log^2 N)$ range depending on parameters; reference to be added).
 - **Open gap.** There is an enormous gap between the lower bounds ($\Omega(\log n)$ for 2-server PIR,
   polynomial in $\log N$ for PSM) and the upper bounds (quasi-polylogarithmic / subpolynomial even
   after ePrint 2026/1959). Whether $\mathrm{polylog}(n)$-communication 2-server PIR exists, and

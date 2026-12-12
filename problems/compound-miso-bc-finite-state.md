@@ -55,7 +55,7 @@ region of the general compound MIMO broadcast channel with antenna numbers $(M, 
   uncertainty, the DoF collapses to $1$, as shown via Aligned Image Sets; this settled the
   Lapidoth–Shamai–Wigger conjecture.
 - **Degraded case.** Degraded compound MIMO broadcast channels are solved via channel enhancement
-  (as stated in the source survey).
+  (reference to be added).
 - **Open gap.** For $K \ge 3$ receivers with general $M$ and finite $(J_1, \dots, J_K)$ (e.g.,
   $M = 2$, $K = 3$, or general MIMO $(M, N_1, N_2)$), the exact DoF region is open. Even for
   $M = 2$, $K = 2$, $J_1 = J_2 = 2$, the finite-SNR exact capacity region, and even a
