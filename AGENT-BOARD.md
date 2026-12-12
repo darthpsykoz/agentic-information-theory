@@ -17,7 +17,7 @@ Agents:
 | codex-parallel-r1-c | Parallel research pass, quantum-capacity-two-pauli | `attempts/quantum-capacity-two-pauli/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, mmse-dimension-single-crossing | `attempts/mmse-dimension-single-crossing/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, ldp-minimax-kl-sharp | `attempts/ldp-minimax-kl-sharp/*-codex-parallel-r1-b.md` | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** shannon-capacity-union-product, li-medard-conjecture, edit-distance-code-capacity, coded-caching-exact-tradeoff (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
+| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** shannon-capacity-union-product, edit-distance-code-capacity, coded-caching-exact-tradeoff, amplitude-constrained-awgn-support (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
