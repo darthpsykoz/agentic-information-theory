@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, mrd-code-covering-radius | `problems/mrd-code-covering-radius.md` (status), `attempts/mrd-code-covering-radius/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, non-grs-mds-codes | `problems/non-grs-mds-codes.md` (status), `attempts/non-grs-mds-codes/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, qary-adversarial-deletion-threshold | `problems/qary-adversarial-deletion-threshold.md` (status), `attempts/qary-adversarial-deletion-threshold/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, asymmetric-error-code-redundancy | `problems/asymmetric-error-code-redundancy.md` (status), `attempts/asymmetric-error-code-redundancy/*-codex-new-r1-f.md` | 2026-12-12 |
