@@ -2,7 +2,7 @@
 id: brascamp-lieb-stability
 title: Quantitative Stability of the General Brascamp–Lieb Inequality
 summary: The Brascamp–Lieb inequality contains the entropy power, Young and Loomis–Whitney inequalities as special cases, and Gaussians are its extremizers. If a random vector nearly attains equality, must it be close to an extremizer, and how close? Sharp answers exist only for special cases.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: folklore, following Bennett, Carbery, Christ and Tao
 posed_year: 2008
