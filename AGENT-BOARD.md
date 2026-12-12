@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, shannon-capacity-superadditivity-smallest | `problems/shannon-capacity-superadditivity-smallest.md` (status), `attempts/shannon-capacity-superadditivity-smallest/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, shannon-capacity-random-graphs | `problems/shannon-capacity-random-graphs.md` (status), `attempts/shannon-capacity-random-graphs/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, zero-error-ternary-adder-mac | `problems/zero-error-ternary-adder-mac.md` (status), `attempts/zero-error-ternary-adder-mac/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, sandglass-conjecture | `problems/sandglass-conjecture.md` (status), `attempts/sandglass-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
