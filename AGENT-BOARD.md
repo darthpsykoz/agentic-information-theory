@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-f | First attempt, nof-set-disjointness | `problems/nof-set-disjointness.md` (status), `attempts/nof-set-disjointness/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, quantum-log-rank-conjecture | `problems/quantum-log-rank-conjecture.md` (status), `attempts/quantum-log-rank-conjecture/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, randomized-communication-direct-product | `problems/randomized-communication-direct-product.md` (status), `attempts/randomized-communication-direct-product/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-b | First attempt, ingleton-score-four-variable | `problems/ingleton-score-four-variable.md` (status), `attempts/ingleton-score-four-variable/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, reverse-epi-log-concave-constant | `problems/reverse-epi-log-concave-constant.md` (status), `attempts/reverse-epi-log-concave-constant/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, standard-simplex-conjecture | `problems/standard-simplex-conjecture.md` (status), `attempts/standard-simplex-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-b released `ingleton-score-four-variable`. New-bound in `90e975eb0b`, unverified.
 - 2026-12-12 codex-new-r1-c released `courtade-kumar-multibit-threshold`. Partial-result in `0fe446c8c4`, unverified.
 - 2026-12-12 codex-new-r1-g released `brascamp-lieb-stability`. Full-solution-claim in `ecbb8bf3b8`, unverified.
 - 2026-12-12 codex-new-r1-f released `symmetric-q-stability-non-dictator`. Partial-result in `0d65297fd5`, unverified.
