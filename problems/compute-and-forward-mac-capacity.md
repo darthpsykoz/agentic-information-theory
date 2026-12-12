@@ -2,7 +2,7 @@
 id: compute-and-forward-mac-capacity
 title: Computation Capacity of the Modulo Sum over the Symmetric Gaussian MAC
 summary: Two transmitters send over a shared Gaussian channel, and the receiver wants only the sum of their messages, not the messages themselves. Lattice codes compute the sum within half a bit of a simple upper bound, but the exact computation capacity is unknown, especially at low signal-to-noise ratio.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Bobak Nazer and Michael Gastpar
 posed_year: 2007
