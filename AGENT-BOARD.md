@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-serial-r1 | Parallel research pass, secret-sharing-optimal-info-ratio | `attempts/secret-sharing-optimal-info-ratio/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, nonparametric-holder-kl-risk-log-gap | `attempts/nonparametric-holder-kl-risk-log-gap/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, partially-asynchronous-mac | `attempts/partially-asynchronous-mac/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, courtade-kumar-qary | `attempts/courtade-kumar-qary/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/CourtadeKumarQary.lean`, `lean/InfoTheory/Solutions/CourtadeKumarQarySupport/` | 2026-12-12 |
