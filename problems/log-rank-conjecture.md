@@ -2,7 +2,7 @@
 id: log-rank-conjecture
 title: The Log-Rank Conjecture in Communication Complexity
 summary: Two parties holding inputs x and y must compute a yes/no function f(x, y) exactly by exchanging bits. The logarithm of the rank of the function's matrix is a lower bound on the bits needed. Is the true cost always at most polynomial in that logarithm? Known bounds are exponentially far apart.
-status: open
+status: attempted
 category: zero-error
 posed_by: László Lovász and Michael Saks
 posed_year: 1988
