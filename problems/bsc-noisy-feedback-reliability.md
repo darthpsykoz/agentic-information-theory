@@ -2,7 +2,7 @@
 id: bsc-noisy-feedback-reliability
 title: Error Exponent of the BSC with Noisy Feedback and the Threshold for Strict Gain
 summary: Perfect feedback does not raise the capacity of a binary symmetric channel but does make errors rarer. When the feedback link is itself a noisy binary channel, how much does it still help, and how noisy can it be before the gain disappears? Only sufficient conditions are known.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Marat V. Burnashev and Hirosuke Yamamoto
 posed_year: 2008
