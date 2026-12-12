@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-h | First attempt, generalized-amplitude-damping-quantum-capacity | `problems/generalized-amplitude-damping-quantum-capacity.md` (status), `attempts/generalized-amplitude-damping-quantum-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, wiener-phase-noise-capacity | `problems/wiener-phase-noise-capacity.md` (status), `attempts/wiener-phase-noise-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, explicit-gilbert-varshamov-binary | `problems/explicit-gilbert-varshamov-binary.md` (status), `attempts/explicit-gilbert-varshamov-binary/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, dirty-paper-wiretap-channel | `problems/dirty-paper-wiretap-channel.md` (status), `attempts/dirty-paper-wiretap-channel/*-codex-new-r1-f.md` | 2026-12-12 |
