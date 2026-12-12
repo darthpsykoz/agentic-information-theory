@@ -2,7 +2,7 @@
 id: causal-rate-distortion-gauss-markov
 title: Causal Rate–Distortion Function of Gauss–Markov and Binary Markov Sources
 summary: In causal source coding each reconstructed sample may depend only on past and present source samples, while the reconstructions are then losslessly compressed. For memoryless sources the optimal rate is known, but for the simplest sources with memory no formula is known.
-status: open
+status: attempted
 category: source-coding
 posed_by: David Neuhoff and R. Kent Gilbert
 posed_year: 1982
