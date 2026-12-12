@@ -2,7 +2,7 @@
 id: mimo-interference-channel-constant-dof
 title: Sum Degrees of Freedom of the Constant-Channel K-User MIMO Interference Channel (K ≥ 4)
 summary: With K transmitter–receiver pairs using M and N antennas over fixed generic complex channels, how many interference-free streams can be supported at high SNR? The three-user answer is known, but for four or more users with unequal antenna counts the exact value is open.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Viveck R. Cadambe and Syed A. Jafar
 posed_year: 2008
