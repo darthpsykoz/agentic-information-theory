@@ -2,7 +2,7 @@
 id: coded-trace-reconstruction
 title: Number of Traces Needed for High-Rate Coded Binary Trace Reconstruction
 summary: A binary codeword is read several times through a channel that randomly deletes bits. How many such noisy copies suffice to recover every codeword of a code of rate close to one? The best binary codes need far more copies than the known lower bound, an exponential gap.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Cheraghchi, Gabrys, Milenkovic and Ribeiro; Brakensiek, Li and Spang
 posed_year: 2020
