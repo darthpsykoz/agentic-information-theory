@@ -2,7 +2,7 @@
 id: universal-redundancy-envelope-classes
 title: Exact Minimax Redundancy of Universal Compression for Power-Law Envelope Classes
 summary: A universal code must compress well for every source in a class without knowing which one is active. For memoryless sources on infinite alphabets whose probabilities obey a power-law cap, the growth order of the unavoidable excess code length is studied, but its exact leading constant is unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Stéphane Boucheron, Aurélien Garivier and Elisabeth Gassiat
 posed_year: 2009
