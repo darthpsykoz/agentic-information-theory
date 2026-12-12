@@ -2,7 +2,7 @@
 id: ising-channel-capacity
 title: Capacity of the Binary Ising Channel Without Feedback
 summary: In the Ising channel, a binary input bit gets through unchanged if it equals the previous bit and is replaced by a coin flip otherwise, a toy model of magnetic recording. Its capacity with feedback is known exactly, but the capacity without feedback is not.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Toby Berger and Flavio Bonomi
 posed_year: 1990
