@@ -2,7 +2,7 @@
 id: binary-input-isi-capacity
 title: Capacity of the Binary-Input Gaussian Intersymbol Interference (Dicode) Channel
 summary: Binary plus-or-minus-one signals pass through a channel that smears each symbol into the next and adds Gaussian noise, as in magnetic recording. Water-filling solves the problem for Gaussian inputs, but with binary inputs no formula is known even for the simplest two-tap dicode channel.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Shlomo Shamai (Shitz), Lawrence H. Ozarow, and Aaron D. Wyner
 posed_year: 1991
