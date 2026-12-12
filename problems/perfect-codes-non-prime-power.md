@@ -2,7 +2,7 @@
 id: perfect-codes-non-prime-power
 title: Existence of Non-Trivial Perfect Codes over Non-Prime-Power Alphabets
 summary: A perfect code packs Hamming balls around its codewords so that they fill the whole space exactly. All perfect codes over prime-power alphabets were classified in the 1970s. For alphabets such as six symbols it is still unknown whether any non-trivial perfect code exists.
-status: open
+status: attempted
 category: coding-theory
 posed_by: folklore after van Lint and Tietäväinen
 posed_year: 1973
