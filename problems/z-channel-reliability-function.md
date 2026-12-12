@@ -2,7 +2,7 @@
 id: z-channel-reliability-function
 title: Exact Reliability Function of the Binary Z-Channel Below the Critical Rate
 summary: The Z-channel sends 0 perfectly but turns 1 into 0 with probability p; it is the basic asymmetric channel. How fast can the error probability of its best codes fall with block length at rates below the critical rate? Known lower and upper bounds disagree there for every p.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Claude E. Shannon, Robert G. Gallager, and Elwyn R. Berlekamp
 posed_year: 1967
