@@ -2,7 +2,7 @@
 id: compound-dmc-reliability-function
 title: Exact Reliability Function of the Compound DMC (Two-State Compound Channel)
 summary: A compound channel is one of several known channels, but neither sender nor receiver knows which. Its capacity has been known since 1959, but the best error exponent is not, even for two binary states whose best input distributions differ. The question is which codes and decoders achieve it.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Imre Csiszár and János Körner
 posed_year: 1981
