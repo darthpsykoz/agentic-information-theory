@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, energy-harvesting-finite-battery | `problems/energy-harvesting-finite-battery.md` (status), `attempts/energy-harvesting-finite-battery/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, noisy-group-testing-threshold | `problems/noisy-group-testing-threshold.md` (status), `attempts/noisy-group-testing-threshold/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, compute-and-forward-mac-capacity | `problems/compute-and-forward-mac-capacity.md` (status), `attempts/compute-and-forward-mac-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, qary-gv-bound-small-alphabets | `problems/qary-gv-bound-small-alphabets.md` (status), `attempts/qary-gv-bound-small-alphabets/*-codex-new-r1-c.md` | 2026-12-12 |
