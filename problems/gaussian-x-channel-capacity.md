@@ -2,7 +2,7 @@
 id: gaussian-x-channel-capacity
 title: Capacity Region of the Two-User Gaussian X-Channel at Finite SNR
 summary: Two transmitters each send a separate message to each of two receivers over a Gaussian channel. Interference alignment gives four-thirds degrees of freedom at high SNR, but the exact capacity region, even the symmetric sum capacity at a fixed SNR, is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Syed A. Jafar and Shlomo Shamai; Mohammad Ali Maddah-Ali, Abolfazl S. Motahari and Amir K. Khandani
 posed_year: 2008
