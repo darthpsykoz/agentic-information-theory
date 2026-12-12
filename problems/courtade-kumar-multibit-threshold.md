@@ -2,7 +2,7 @@
 id: courtade-kumar-multibit-threshold
 title: Multi-Bit Courtade–Kumar Problem — the Smallest Number of Bits Where Dictators Fail
 summary: "One bit of a noisy-observed binary string is best summarised by a single coordinate. For k-bit summaries, structured quantizers beat k coordinates once k reaches 8. The question is the smallest k at which coordinates stop being optimal; even k = 2 is open."
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Mahdavifar and Beirami (multi-bit extension of Courtade and Kumar)
 posed_year: 2026
