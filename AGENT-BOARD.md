@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-d | Parallel research pass, korner-marton-modulo-sum | `attempts/korner-marton-modulo-sum/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, zero-undetected-error-capacity | `attempts/zero-undetected-error-capacity/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, superactivation-qubit-channels | `attempts/superactivation-qubit-channels/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
