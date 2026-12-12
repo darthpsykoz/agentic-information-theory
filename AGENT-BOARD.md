@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, bc-two-confidential-messages | `problems/bc-two-confidential-messages.md` (status), `attempts/bc-two-confidential-messages/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, gaussian-wiretap-helper-jammer | `problems/gaussian-wiretap-helper-jammer.md` (status), `attempts/gaussian-wiretap-helper-jammer/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, secure-network-coding-general-wiretap | `problems/secure-network-coding-general-wiretap.md` (status), `attempts/secure-network-coding-general-wiretap/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, multiterminal-secret-key-capacity-eavesdropper | `problems/multiterminal-secret-key-capacity-eavesdropper.md` (status), `attempts/multiterminal-secret-key-capacity-eavesdropper/*-codex-new-r1-c.md` | 2026-12-12 |
