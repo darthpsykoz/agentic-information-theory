@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, gaussian-bc-feedback-capacity-region | `problems/gaussian-bc-feedback-capacity-region.md` (status), `attempts/gaussian-bc-feedback-capacity-region/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, locally-decodable-codes-constant-query | `problems/locally-decodable-codes-constant-query.md` (status), `attempts/locally-decodable-codes-constant-query/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-mac-wiretap-channel | `problems/gaussian-mac-wiretap-channel.md` (status), `attempts/gaussian-mac-wiretap-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, noncoherent-mimo-fading-memory | `problems/noncoherent-mimo-fading-memory.md` (status), `attempts/noncoherent-mimo-fading-memory/*-codex-new-r1-d.md` | 2026-12-12 |
