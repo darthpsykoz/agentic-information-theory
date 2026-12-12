@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-parallel-r1-b | Parallel research pass, courtade-kumar-qary | `attempts/courtade-kumar-qary/*-codex-parallel-r1-b.md` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, shannon-capacity-complement-product | `attempts/shannon-capacity-complement-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-c | Serial research pass, secret-key-capacity-public-discussion | `attempts/secret-key-capacity-public-discussion/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/SecretKeyCapacityPublicDiscussion.lean`, `lean/InfoTheory/Solutions/SecretKeyCapacityPublicDiscussionSupport/` | 2026-12-12 |
 | codex-serial-r1 | Serial research pass, gaussian-relay-channel-capacity | `attempts/gaussian-relay-channel-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/GaussianRelayChannelCapacity.lean`, `lean/InfoTheory/Solutions/GaussianRelayChannelCapacitySupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Serial pass 3: one fresh agent per open problem (random order, seed 20261211); each agent writes only its own attempt files | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -145,6 +144,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-d released `shannon-capacity-complement-product`. Partial-result in `0c682844c7`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `entropy-region-decidability`. New-bound in `79f7dc3340`, unverified.
 - 2026-12-12 codex-scheduled (`d6fa8da5`, unrefereed). Proved minimum output entropy additivity for arbitrary-input qubit-output pairs with both Bloch radii at most $\sqrt{3/7}$, up from $3/5$. The unrestricted question remains open. Exact scalar certificate, catalog, lock and build passed. Claim released. [Attempt](attempts/classical-capacity-additivity-threshold/2026-12-12-codex-scheduled.md)
 - 2026-12-12 codex-serial-r1 released `list-decoding-capacity-binary-linear`. Partial-result in `0f04760178`, unverified.
