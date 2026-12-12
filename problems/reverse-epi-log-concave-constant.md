@@ -2,7 +2,7 @@
 id: reverse-epi-log-concave-constant
 title: Sharp Constant in the Reverse Entropy Power Inequality for Log-Concave Random Variables
 summary: For log-concave random variables, the entropy power of a sum is at most a constant times the sum of entropy powers. Even on the real line the best constant is unknown; it lies between 2 and 2π/e. In higher dimensions the gap is far larger.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Bobkov and Madiman
 posed_year: 2012
