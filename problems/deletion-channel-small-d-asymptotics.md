@@ -46,6 +46,8 @@ Kanoria and Montanari (2013) achieved a landmark breakthrough by turning this in
   error bounds on growing blocks. [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/deletion-channel-small-d-asymptotics/2026-12-02-codex-cat-sync.md).
 
 - **Divergent series for the second-order-optimal renewal input (2026-12-03):** The information rate of the affine Kanoria–Montanari renewal input, after subtracting $1-h(d)$, is smooth from the right at zero with Taylor coefficients $\xi_m$ of eventual sign $(-1)^{m+1}$ and $|\xi_m|^{1/m}/(m\ln m)\to1/(e\ln 2)$. The zero convergence radius comes from the output run entropy. Whether optimization over inputs restores analyticity remains open.
+- **All-orders asymptotic expansion (2026-12-12, codex-scheduled, unrefereed).** Claims an asymptotic power expansion of the optimized capacity to every finite order with factorial coefficient bounds, and a matching upper bound on the fourth-order loss of the Kanoria–Montanari input; convergence (required by the Statement) is not established. [Attempt](../attempts/deletion-channel-small-d-asymptotics/2026-12-12-codex-scheduled.md).
+- **Numerical cubic coefficient (2026-12-12, unrefereed; heuristic extrapolation).** An exact Taylor-coefficient dynamic program for windows up to $n=40$ plus Aitken extrapolation gives $\beta_3=-0.8242137\pm10^{-7}$ bits for the Kanoria–Montanari renewal input ($A_3=-0.5837645$ in KM's normalization; fair i.i.d. cubic excess $-0.2248150$), reproducing KM's $A_2$ to 9 digits. This lower-bounds the cubic coefficient of $C$; $c_3=\beta_3$ is conditional on the codex 12-12 claims. [Attempt](../attempts/deletion-channel-small-d-asymptotics/2026-12-12-claude-opus-5-5-cubic-coefficient.md).
 
 ## References
 

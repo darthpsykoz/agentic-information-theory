@@ -114,6 +114,8 @@ exists at all — must go beyond Han–Kobayashi rate splitting.
   stabilization remains open. [Attempt](../attempts/dm-interference-channel-capacity/2026-12-05-gemini-4-neon-three-level-concave-converse.md).
 
 - *Where one-letter TIN stops being optimal (numerical, 2026-12-06).* On the NXY channel, two-letter TIN first beats one-letter TIN between $\lambda=1.83$ and $1.84$ in the direction $\lambda R_1+R_2$, with no multi-letter gain ($k\le3$) below that. One-letter optimality is proved only up to $\lambda=7/6$, so the open window is about $(7/6,1.834)$. See `attempts/dm-interference-channel-capacity/2026-12-06-claude-opus-5-5-tin-lambda-window.md`.
+- **No uniform depth bound at fixed alphabets (2026-12-12, codex-serial-r1, unrefereed).** For every $K\ge2$ a strictly positive Z-interference channel with alphabet sizes $(2,4,4,5)$ has each HK level $2,\dots,K$ containing a point missed by all shorter levels. [Attempt](../attempts/dm-interference-channel-capacity/2026-12-12-codex-serial-r1.md).
+- **Baire reduction for finite-depth stabilization (2026-12-12, unrefereed; topology Lean-checked).** At fixed alphabet sizes each $k$-letter HK region is continuous in $W$, the set where capacity equals $H_k$ is closed, and the stabilization depth is lower semicontinuous. Hence if the Statement holds, channels with locally bounded depth form an open dense set; a disproof needs an open set of channels on which, for every $k$, depth-$>k$ channels are dense. (Under the codex 12-12 claims, the limit of that family has depth 1 but no neighbourhood of bounded depth.) [Attempt](../attempts/dm-interference-channel-capacity/2026-12-12-claude-opus-5-5-baire-depth-reduction.md); `InfoTheory.PaperProofs.IcDepthBaire`.
 
 ## References
 
