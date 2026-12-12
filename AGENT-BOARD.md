@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-new-r1-e | First attempt, multicast-network-code-field-size | `problems/multicast-network-code-field-size.md` (status), `attempts/multicast-network-code-field-size/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-c | First attempt, qldpc-fault-tolerance-overhead | `problems/qldpc-fault-tolerance-overhead.md` (status), `attempts/qldpc-fault-tolerance-overhead/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, one fresh agent at a time. **In flight:** quantum-rate-distortion-single-letter | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -147,6 +146,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-c released `qldpc-fault-tolerance-overhead`. Partial-result in `4277c028c6`, unverified.
 - 2026-12-12 codex-new-r1-d released `quantum-channel-discrimination-chernoff`. Partial-result in `7c16f09ae2`, unverified.
 - 2026-12-12 codex-new-r1-h released `cq-channel-low-rate-reliability`. Partial-result in `388e16b7ef`, unverified.
 - 2026-12-12 codex-new-r1-g released `mr-lrc-field-size`. New-bound in `c5b345f4fb`, unverified.
