@@ -2,7 +2,7 @@
 id: entanglement-assisted-zero-error-capacity
 title: Entanglement-Assisted Zero-Error Capacity of Odd Cycles and Small Graphs
 summary: Shared entanglement can let a sender and receiver communicate more messages with zero error over a noisy classical channel. Its asymptotic rate is bounded by the Lovász theta function, but a 2026 preprint shows that bound is not always tight, and for the 7-cycle the exact value is unknown.
-status: open
+status: attempted
 category: zero-error
 posed_by: Toby Cubitt, Debbie Leung, William Matthews, and Andreas Winter
 posed_year: 2010
