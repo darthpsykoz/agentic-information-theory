@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, linear-information-inequality-decidability | `attempts/linear-information-inequality-decidability/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LinearInformationInequalityDecidability.lean`, `lean/InfoTheory/Solutions/LinearInformationInequalityDecidabilitySupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, perfect-hashing-four-capacity | `attempts/perfect-hashing-four-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacity.lean`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacitySupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRate.lean`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRateSupport/` | 2026-12-12 |
