@@ -2,7 +2,7 @@
 id: fbl-fourth-order-term
 title: The Constant (Fourth-Order) Term in the Finite-Blocklength Coding Rate of the AWGN Channel and the BSC
 summary: The largest number of messages a code of finite length can carry is known up to an additive constant: capacity, then a square-root correction, then a logarithmic term. What is the constant itself? For the Gaussian channel a limit is conjectured but unproved; for the binary symmetric channel it oscillates.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Yury Polyanskiy, H. Vincent Poor, and Sergio Verdú; Pierre Moulin
 posed_year: 2010
