@@ -2,7 +2,7 @@
 id: mismatched-decoding-capacity
 title: Single-Letter Characterization of the Mismatched Decoding Capacity
 summary: A receiver often decodes with a fixed scoring rule that is not matched to the true channel. What is the highest reliable rate under such a mismatched decoder? Known formulas give lower and upper bounds that do not meet, even for channels with three inputs.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Imre Csiszár and János Körner; J. Y. N. Hui; Imre Csiszár and Prakash Narayan
 posed_year: 1981
