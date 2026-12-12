@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, von-neumann-noisy-circuit-threshold | `attempts/von-neumann-noisy-circuit-threshold/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, four-source-entropy-characterization | `attempts/four-source-entropy-characterization/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
