@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-e | First attempt, absolute-separability-vs-appt | `problems/absolute-separability-vs-appt.md` (status), `attempts/absolute-separability-vs-appt/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, ame-states-existence | `problems/ame-states-existence.md` (status), `attempts/ame-states-existence/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, isac-mac-capacity-distortion | `problems/isac-mac-capacity-distortion.md` (status), `attempts/isac-mac-capacity-distortion/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, rdp-limited-common-randomness | `problems/rdp-limited-common-randomness.md` (status), `attempts/rdp-limited-common-randomness/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, gaussian-distributed-hypothesis-testing | `problems/gaussian-distributed-hypothesis-testing.md` (status), `attempts/gaussian-distributed-hypothesis-testing/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `rdp-limited-common-randomness`. Partial-result in `085db37e5c`, unverified.
 - 2026-12-12 codex-new-r1-h released `learning-sparse-parities-with-noise`. Partial-result in `e1916f6c10`, unverified.
 - 2026-12-12 codex-new-r1-c released `communication-constrained-closeness-testing`. Full-solution-claim in `ac5e10f5d2`, unverified.
 - 2026-12-12 codex-new-r1-g released `explicit-rip-matrices`. New-bound in `8ca64add46`, unverified.
