@@ -2,7 +2,7 @@
 id: locally-decodable-codes-constant-query
 title: Polynomial-Length Locally Decodable Codes with a Constant Number of Queries
 summary: A locally decodable code lets a reader recover any message bit from a corrupted codeword by reading a few positions. Can any fixed number of queries allow codes of polynomial length? Known lower bounds are polynomial, while the best constructions are far longer.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Jonathan Katz and Luca Trevisan
 posed_year: 2000
