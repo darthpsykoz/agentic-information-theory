@@ -2,7 +2,7 @@
 id: perfect-k-hashing-asymptotic-rate
 title: Asymptotic Rate of Perfect k-Hashing for Large k
 summary: A perfect k-hash code is a set of strings over k symbols in which any k strings are told apart by some position where all their symbols differ. Its best rate decays roughly like e to the minus k, but the known upper and lower bounds differ by a factor of order k squared.
-status: open
+status: attempted
 category: zero-error
 posed_by: Michael L. Fredman and János Komlós; János Körner and Katalin Marton
 posed_year: 1984
