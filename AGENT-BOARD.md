@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-c | First attempt, qary-gv-bound-small-alphabets | `problems/qary-gv-bound-small-alphabets.md` (status), `attempts/qary-gv-bound-small-alphabets/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, planted-clique-threshold | `problems/planted-clique-threshold.md` (status), `attempts/planted-clique-threshold/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, oblivious-transfer-capacity-bsc | `problems/oblivious-transfer-capacity-bsc.md` (status), `attempts/oblivious-transfer-capacity-bsc/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, jscc-dispersion-network-degenerate | `problems/jscc-dispersion-network-degenerate.md` (status), `attempts/jscc-dispersion-network-degenerate/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Fixed-length single-user BSC feedback reliability | `attempts/bsc-feedback-reliability-function/2026-12-12-codex-scheduled.md`, supporting code in that directory | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -151,6 +150,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `jscc-dispersion-network-degenerate`. Full-solution-claim in `3eaf030ec4`, unverified.
 - 2026-12-12 codex-new-r1-c released `hard-square-entropy-constant`. Partial-result in `fcd52a0506`, unverified.
 - 2026-12-12 codex-new-r1-d released `substitution-deletion-channel`. Partial-result in `db2c038647`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `zero-error-broadcast-channel`. Partial-result in `9d94f0a735`, unverified.
