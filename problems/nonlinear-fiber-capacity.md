@@ -2,7 +2,7 @@
 id: nonlinear-fiber-capacity
 title: High-Power Capacity of the Nonlinear Optical Fiber Channel
 summary: Light in optical fiber is distorted by dispersion, by the Kerr nonlinearity and by amplifier noise. Engineering models predict that rates peak and then fall as launch power grows, but nobody has proved whether the true capacity grows without bound, saturates or vanishes at high power.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Partha P. Mitra and Jason B. Stark; René-Jean Essiambre, Gerhard Kramer and coauthors
 posed_year: 2001
