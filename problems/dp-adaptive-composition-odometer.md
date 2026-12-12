@@ -2,7 +2,7 @@
 id: dp-adaptive-composition-odometer
 title: Optimal Fully Adaptive Composition for Approximate Differential Privacy
 summary: Running many private analyses on the same data adds up their privacy losses. When the privacy levels are fixed in advance the exact total is known, though hard to compute. When each level is chosen on the fly from earlier results, the best possible running privacy bound for approximate differential privacy is not known.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Ryan Rogers, Aaron Roth, Jonathan Ullman and Salil Vadhan
 posed_year: 2016
