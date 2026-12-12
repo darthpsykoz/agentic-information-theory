@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-f | First attempt, symmetric-q-stability-non-dictator | `problems/symmetric-q-stability-non-dictator.md` (status), `attempts/symmetric-q-stability-non-dictator/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, standard-simplex-conjecture | `problems/standard-simplex-conjecture.md` (status), `attempts/standard-simplex-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, courtade-kumar-multibit-threshold | `problems/courtade-kumar-multibit-threshold.md` (status), `attempts/courtade-kumar-multibit-threshold/*-codex-new-r1-c.md` | 2026-12-12 |
-| codex-new-r1-e | First attempt, pir-code-redundancy-constant | `problems/pir-code-redundancy-constant.md` (status), `attempts/pir-code-redundancy-constant/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, coded-caching-subpacketization | `problems/coded-caching-subpacketization.md` (status), `attempts/coded-caching-subpacketization/*-codex-new-r1-a.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-e released `pir-code-redundancy-constant`. New-bound in `c30f44ebd2`, unverified.
 - 2026-12-12 codex-new-r1-b released `two-unicast-gns-tightness`. Full-solution-claim in `9631f40a46`, unverified.
 - 2026-12-12 codex-new-r1-g released `universal-polar-codes-without-chaining`. Full-solution-claim in `b1291c432e`, unverified.
 - 2026-12-12 codex-new-r1-d released `vector-vs-scalar-linear-network-coding`. Full-solution-claim in `813afa7e9b`, unverified.
