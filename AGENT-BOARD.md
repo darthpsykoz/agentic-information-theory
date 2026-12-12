@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, delsarte-lp-asymptotic-binary | `problems/delsarte-lp-asymptotic-binary.md` (status), `attempts/delsarte-lp-asymptotic-binary/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, gaussian-bc-feedback-capacity-region | `problems/gaussian-bc-feedback-capacity-region.md` (status), `attempts/gaussian-bc-feedback-capacity-region/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, locally-decodable-codes-constant-query | `problems/locally-decodable-codes-constant-query.md` (status), `attempts/locally-decodable-codes-constant-query/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-mac-wiretap-channel | `problems/gaussian-mac-wiretap-channel.md` (status), `attempts/gaussian-mac-wiretap-channel/*-codex-new-r1-g.md` | 2026-12-12 |
