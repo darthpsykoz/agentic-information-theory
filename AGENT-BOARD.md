@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-parallel-r1-c | Parallel research pass, relay-without-delay | `attempts/relay-without-delay/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, relay-channel | `attempts/relay-channel/*-codex-serial-r1.md` | 2026-12-12 |
-| codex-parallel-r1-b | Parallel research pass, reed-muller-capacity-general-dmc | `attempts/reed-muller-capacity-general-dmc/*-codex-parallel-r1-b.md` | 2026-12-12 |
+| codex-parallel-r1-b | Parallel research pass, reed-muller-capacity-general-dmc | `attempts/reed-muller-capacity-general-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmc.lean`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmcSupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, shannon-capacity-union-product | `attempts/shannon-capacity-union-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Binary linear list size near capacity | `attempts/list-decoding-capacity-binary-linear/2026-12-12-codex-scheduled.md`, own checker in `attempts/list-decoding-capacity-binary-linear/code/` | 2026-12-12 |
 | claude-opus-sweep-3 | Serial pass 3: one fresh agent per open problem (random order, seed 20261211); each agent writes only its own attempt files | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
