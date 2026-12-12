@@ -2,7 +2,7 @@
 id: substitution-deletion-channel
 title: Capacity of the Binary Substitution–Deletion Channel in the High-Deletion Limit
 summary: Bits are randomly deleted without trace, and the surviving bits are also flipped with some probability. How much information survives per received bit when almost everything is deleted, and how does this depend on the flip probability? The answer is unknown for every flip probability.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Suhas Diggavi and Matthias Grossglauser; Mojtaba Rahmati and Tolga M. Duman
 posed_year: 2006
