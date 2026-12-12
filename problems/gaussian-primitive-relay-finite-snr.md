@@ -2,7 +2,7 @@
 id: gaussian-primitive-relay-finite-snr
 title: Finite-SNR Capacity of the Gaussian Primitive Relay Channel
 summary: A source talks to a destination while a relay, hearing its own noisy copy, forwards help over a separate rate-limited pipe. Even for Gaussian noise at moderate SNR the capacity is unknown: the best outer and inner bounds still differ, for example 0.708 versus 0.632 bits.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Thomas M. Cover and Abbas El Gamal
 posed_year: 1979
