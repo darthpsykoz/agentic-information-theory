@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-b | Parallel research pass, reed-muller-capacity-general-dmc | `attempts/reed-muller-capacity-general-dmc/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, shannon-capacity-union-product | `attempts/shannon-capacity-union-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Binary linear list size near capacity | `attempts/list-decoding-capacity-binary-linear/2026-12-12-codex-scheduled.md`, own checker in `attempts/list-decoding-capacity-binary-linear/code/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, secret-sharing-optimal-info-ratio | `attempts/secret-sharing-optimal-info-ratio/*-codex-serial-r1.md` | 2026-12-12 |
