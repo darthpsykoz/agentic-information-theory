@@ -2,7 +2,7 @@
 id: gaussian-source-broadcast-bandwidth-mismatch
 title: Distortion Region for Broadcasting a Gaussian Source with Bandwidth Mismatch
 summary: A Gaussian source is sent to two receivers over a Gaussian broadcast channel that has more or fewer channel uses than source samples. With matched bandwidth, sending the source uncoded is optimal for both; with any mismatch, the best pair of mean-squared errors is unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Zvi Reznic, Meir Feder and Ram Zamir
 posed_year: 2006
