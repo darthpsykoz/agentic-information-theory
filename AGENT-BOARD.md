@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, regularized-relative-entropy-entanglement-additivity | `problems/regularized-relative-entropy-entanglement-additivity.md` (status), `attempts/regularized-relative-entropy-entanglement-additivity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, quantum-mac-quantum-capacity-region | `problems/quantum-mac-quantum-capacity-region.md` (status), `attempts/quantum-mac-quantum-capacity-region/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, information-velocity-bsc-tandem | `problems/information-velocity-bsc-tandem.md` (status), `attempts/information-velocity-bsc-tandem/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, coded-trace-reconstruction | `problems/coded-trace-reconstruction.md` (status), `attempts/coded-trace-reconstruction/*-codex-new-r1-c.md` | 2026-12-12 |
