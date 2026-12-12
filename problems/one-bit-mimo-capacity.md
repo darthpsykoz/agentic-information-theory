@@ -2,7 +2,7 @@
 id: one-bit-mimo-capacity
 title: Capacity of the MIMO Gaussian Channel with 1-Bit Output Quantization
 summary: When each receive antenna keeps only the sign of its noisy signal, a single-antenna link is optimally used with two antipodal signals. With two transmit and two receive antennas mixed by a fixed matrix, the capacity and the best set of transmit signals are unknown at moderate power.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Jaspreet Singh, Onkar Dabeer and Upamanyu Madhow; Jianhua Mo and Robert W. Heath Jr.
 posed_year: 2009
