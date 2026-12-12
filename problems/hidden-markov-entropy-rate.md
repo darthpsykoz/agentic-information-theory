@@ -2,7 +2,7 @@
 id: hidden-markov-entropy-rate
 title: Closed Form for Blackwell's Hidden Markov Entropy Rate
 summary: A two-state Markov chain observed through a noisy binary channel produces a hidden Markov process. Its entropy rate, the best compression rate for the observations, has been an integral against a fractal-like measure since 1957. No closed formula is known, even for the simplest symmetric binary case.
-status: open
+status: attempted
 category: source-coding
 posed_by: David Blackwell
 posed_year: 1957
