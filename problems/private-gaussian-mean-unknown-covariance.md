@@ -2,7 +2,7 @@
 id: private-gaussian-mean-unknown-covariance
 title: Efficient Differentially Private Gaussian Mean Estimation with Unknown Covariance
 summary: Estimating the mean of a high-dimensional Gaussian under differential privacy is understood when the covariance is known. With unknown covariance, an exponential-time method needs only about as many samples, but known fast methods need more. Can a polynomial-time private estimator match the optimal sample complexity?
-status: open
+status: attempted
 category: security-privacy
 posed_by: Gavin Brown, Marco Gaboardi, Adam Smith, Jonathan Ullman and Lydia Zakynthinou
 posed_year: 2021
