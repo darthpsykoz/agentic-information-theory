@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-g | First attempt, brascamp-lieb-stability | `problems/brascamp-lieb-stability.md` (status), `attempts/brascamp-lieb-stability/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, reverse-epi-log-concave-constant | `problems/reverse-epi-log-concave-constant.md` (status), `attempts/reverse-epi-log-concave-constant/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, symmetric-q-stability-non-dictator | `problems/symmetric-q-stability-non-dictator.md` (status), `attempts/symmetric-q-stability-non-dictator/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, standard-simplex-conjecture | `problems/standard-simplex-conjecture.md` (status), `attempts/standard-simplex-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
