@@ -2,7 +2,7 @@
 id: gilbert-elliott-channel-capacity
 title: Closed-Form Capacity of the Gilbert–Elliott Burst-Noise Channel
 summary: A binary channel alternates at random between a good and a bad state with different bit-flip rates, producing bursts of errors. Its capacity is one minus the entropy rate of the noise, but no formula is known when both states flip bits with probability strictly between zero and one half.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Edgar N. Gilbert; E. O. Elliott; Mordechai Mushkin and Israel Bar-David
 posed_year: 1960
