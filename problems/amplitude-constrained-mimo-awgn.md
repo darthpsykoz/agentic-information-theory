@@ -2,7 +2,7 @@
 id: amplitude-constrained-mimo-awgn
 title: Optimal Inputs and Capacity of the Amplitude-Constrained Vector and MIMO Gaussian Channel
 summary: For a Gaussian-noise channel with a peak limit on each input, the best input uses finitely many levels in one dimension. With two transmit antennas mixed by a fixed channel matrix and a per-antenna peak limit, is the best input still a finite set of points? Neither the answer nor the capacity is known.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Alex Dytso, Mario Goldenbaum, H. Vincent Poor and Shlomo Shamai (Shitz)
 posed_year: 2019
