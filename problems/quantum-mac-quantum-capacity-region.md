@@ -2,7 +2,7 @@
 id: quantum-mac-quantum-capacity-region
 title: Quantum Capacity Region of the Quantum Multiple-Access Channel
 summary: Two senders send quantum information through a shared quantum channel to one receiver. Which pairs of rates are achievable? The answer is known only as a limit over ever more channel uses, which cannot be computed. A computable formula, or tight outer bounds, are open, as is the quantum interference channel.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Jon Yard, Patrick Hayden, and Igor Devetak
 posed_year: 2008
