@@ -2,7 +2,7 @@
 id: noisy-group-testing-threshold
 title: Exact Recovery Threshold of Noisy Non-Adaptive Group Testing
 summary: Pooled tests find a few defective items among many, but each test result is flipped at random. How many non-adaptive tests are needed to identify the defectives exactly? The answer is known without noise, and with noise only when defectives are very sparse.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Jonathan Scarlett and Volkan Cevher
 posed_year: 2016
