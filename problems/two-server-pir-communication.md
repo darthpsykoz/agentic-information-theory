@@ -2,7 +2,7 @@
 id: two-server-pir-communication
 title: Optimal Communication Complexity of 2-Server Private Information Retrieval
 summary: A user retrieves one bit from a database copied on two servers that do not talk to each other, so that neither server learns which bit. The best schemes use communication far below the database size, yet the best lower bound is only logarithmic, and the true cost is unknown.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Benny Chor, Oded Goldreich, Eyal Kushilevitz, and Madhu Sudan
 posed_year: 1995
