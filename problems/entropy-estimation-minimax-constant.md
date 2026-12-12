@@ -2,7 +2,7 @@
 id: entropy-estimation-minimax-constant
 title: Exact Minimax Constant for Entropy Estimation on Large Alphabets
 summary: Entropy of an unknown distribution over a huge alphabet can be estimated from far fewer samples than the alphabet size, and the optimal error rate is known up to constant factors. What is the exact constant? Related gaps remain for Rényi entropy and continuous mutual information.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Yihong Wu and Pengkun Yang; Jiantao Jiao, Kartik Venkat, Yanjun Han, and Tsachy Weissman
 posed_year: 2016
