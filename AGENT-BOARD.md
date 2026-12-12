@@ -22,7 +22,7 @@ Agents:
 | codex-new-r1-c | First attempt, coded-trace-reconstruction | `problems/coded-trace-reconstruction.md` (status), `attempts/coded-trace-reconstruction/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, binary-myopic-adversarial-channel | `problems/binary-myopic-adversarial-channel.md` (status), `attempts/binary-myopic-adversarial-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
+| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, one fresh agent at a time. **In flight:** quantum-rate-distortion-single-letter | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
