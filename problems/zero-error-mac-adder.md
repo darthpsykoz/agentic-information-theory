@@ -88,6 +88,7 @@ The lower and upper bounds below were checked against the arXiv abstracts or pap
   - Lean (`InfoTheory.PaperProofs.ZeroErrorMacAdderSmallLength`) proves $C\ge\tfrac16\log_2 240$
     and non-attainment at $n=1,2$ unconditionally. For $n=3,4,5$ it gives the reduction that
     takes the computed optima as hypotheses.
+  - (2026-12-12, unrefereed) `InfoTheory.PaperProofs.ZeroErrorMacAdderLengthThree` proves $M(3)=14$ and non-attainment at $n=3$ unconditionally, so any attaining length has $n\ge4$; it also weakens the hypotheses needed at $n=4,5$ to $M(4)\le38$ and $M(5)\le96$. [Attempt](../attempts/zero-error-mac-adder/2026-12-12-claude-opus-5-5-length-three-lean.md).
 - **Upper bounds on the sum rate:**
   - $3/2$ (Lindström 1969; equivalently, the Shannon sum capacity). Austrin et al. (2018) call it
     "still the best known upper bound on $\alpha+\beta$ in general", and Ordentlich–Shayevitz
