@@ -82,6 +82,8 @@ The trivial bounds are $0 \le \mu^*(W) \le C(W)$: every code $U$ is $|U|$-orbita
 
 - **Ahlswede's two positive claims verified (2026-12-08):** Block-permutation orbits (the group $S_m$ permuting $m$ blocks of length $b$) achieve every rate below $C(W)$ on every DMC under list decoding with list size $2^{o(n)}$ (indeed $2^{O(n^{1-\theta})}$) and vanishing maximal list error, and achieve the rate–distortion function of every DMS with bounded distortion (multiset seeds matched to the inner code's output law). Consequently no converse for question 1 that also applies to $2^{o(n)}$-size list decoders can exist (`attempts/orbital-codes-capacity/2026-12-08-claude-opus-5-5-list-and-rate-distortion.md`).
 
+- **Cycle-permanent achievability for block-permutation orbits (2026-12-12, unrefereed):** For $G\cong S_m$ permuting $m$ blocks, the union bound equals $\mathrm{perm}(I+E)-1\le\exp(\mathrm{tr}(E^2)/(2(1-\lambda)))-1$; with codeword-wise expurgation of the inner code this gives every rate below $R_{\rm bee}(p)=\min\{R_0,\sup_{0<s\le1}(1-\log_2(1+Z^{2s}))/(1+s)\}$ (e.g. $0.505$ vs. $0.369$ from the 2026-12-06 construction at $p=0.01$). Non-abelian one-orbit codes then beat the abelian capacity on $(0,0.0079]$ (interval-certified on $(0,1/200]$), and the giant-constituent class misses capacity by $\Theta(\log\log(1/p)/\log(1/p))$. Ahlswede's question 1 remains open. [Attempt](../attempts/orbital-codes-capacity/2026-12-12-claude-opus-5-5-cycle-permanent-achievability.md).
+
 ## Formal statement and certificate
 
 `InfoTheory.Problems.OrbitalCodesCapacity.Statement` formalizes question 1 for $\mathrm{BSC}(p)$.
