@@ -2,7 +2,7 @@
 id: symmetric-q-stability-non-dictator
 title: Symmetric q-Stability and Non-Interactive Correlation Distillation Beyond the Dictator Regime (q > 9)
 summary: Several parties see independent noisy copies of the same random bits and each outputs one bit; they want all bits to agree. Dictators are optimal for up to nine parties, and majorities win at ten. Which functions are optimal for many parties, and is majority always best?
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Mossel and O'Donnell
 posed_year: 2005
