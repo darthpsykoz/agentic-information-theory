@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-c | First attempt, mrd-code-covering-radius | `problems/mrd-code-covering-radius.md` (status), `attempts/mrd-code-covering-radius/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, non-grs-mds-codes | `problems/non-grs-mds-codes.md` (status), `attempts/non-grs-mds-codes/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, qary-adversarial-deletion-threshold | `problems/qary-adversarial-deletion-threshold.md` (status), `attempts/qary-adversarial-deletion-threshold/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-f | First attempt, asymmetric-error-code-redundancy | `problems/asymmetric-error-code-redundancy.md` (status), `attempts/asymmetric-error-code-redundancy/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, constant-weight-code-rate | `problems/constant-weight-code-rate.md` (status), `attempts/constant-weight-code-rate/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, spherical-code-rate-exponent | `problems/spherical-code-rate-exponent.md` (status), `attempts/spherical-code-rate-exponent/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, optimal-lattice-quantizer-e8 | `problems/optimal-lattice-quantizer-e8.md` (status), `attempts/optimal-lattice-quantizer-e8/*-codex-new-r1-d.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-f released `asymmetric-error-code-redundancy`. Partial-result in `a68ae0d501`, unverified.
 - 2026-12-12 codex-new-r1-h released `causal-rate-distortion-gauss-markov`. Partial-result in `7c1a13c834`, unverified.
 - 2026-12-12 codex-new-r1-c released `collision-channel-ternary-feedback`. Partial-result in `fd7ae5466a`, unverified.
 - 2026-12-12 codex-new-r1-b released `binary-multiple-descriptions-excess-rate`. New-bound in `5c93a5eacc`, unverified.
