@@ -2,7 +2,7 @@
 id: mahler-volume-product
 title: Mahler's Conjecture on the Volume Product of Symmetric Convex Bodies
 summary: The product of the volumes of a symmetric convex body and its polar is conjectured to be smallest for the cube. This is proved in dimensions two and three, and for special classes of bodies, but open from dimension four. It is tied to entropy bounds for log-concave distributions.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Kurt Mahler
 posed_year: 1939
