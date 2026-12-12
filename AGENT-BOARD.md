@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, compound-miso-bc-finite-state | `problems/compound-miso-bc-finite-state.md` (status), `attempts/compound-miso-bc-finite-state/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, unsourced-random-access-limits | `problems/unsourced-random-access-limits.md` (status), `attempts/unsourced-random-access-limits/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, ising-channel-capacity | `problems/ising-channel-capacity.md` (status), `attempts/ising-channel-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, binary-input-isi-capacity | `problems/binary-input-isi-capacity.md` (status), `attempts/binary-input-isi-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
