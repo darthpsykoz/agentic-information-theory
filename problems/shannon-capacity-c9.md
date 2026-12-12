@@ -2,7 +2,7 @@
 id: shannon-capacity-c9
 title: The Shannon Capacity of the 9-Cycle and Larger Odd Cycles
 summary: The zero-error capacity of the 9-cycle is known only to lie between about 4.3267 and the Lovász theta bound 4.3601. For no odd cycle longer than five is it known whether the capacity falls strictly below theta, and how that gap behaves for long cycles is open.
-status: open
+status: attempted
 category: zero-error
 posed_by: Claude Shannon
 posed_year: 1956
