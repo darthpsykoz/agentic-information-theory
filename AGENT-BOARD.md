@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, qldpc-fault-tolerance-overhead | `problems/qldpc-fault-tolerance-overhead.md` (status), `attempts/qldpc-fault-tolerance-overhead/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, mr-lrc-field-size | `problems/mr-lrc-field-size.md` (status), `attempts/mr-lrc-field-size/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, coded-matrix-multiplication-recovery-threshold | `problems/coded-matrix-multiplication-recovery-threshold.md` (status), `attempts/coded-matrix-multiplication-recovery-threshold/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, quantum-rate-distortion-single-letter | `problems/quantum-rate-distortion-single-letter.md` (status), `attempts/quantum-rate-distortion-single-letter/*-codex-new-r1-d.md` | 2026-12-12 |
