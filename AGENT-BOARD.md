@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, one-bit-mimo-capacity | `problems/one-bit-mimo-capacity.md` (status), `attempts/one-bit-mimo-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, ihara-constant-non-square | `problems/ihara-constant-non-square.md` (status), `attempts/ihara-constant-non-square/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, thermal-attenuator-quantum-capacity | `problems/thermal-attenuator-quantum-capacity.md` (status), `attempts/thermal-attenuator-quantum-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, diamond-relay-network-capacity | `problems/diamond-relay-network-capacity.md` (status), `attempts/diamond-relay-network-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
