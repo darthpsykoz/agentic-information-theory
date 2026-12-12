@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, sunflower-conjecture | `problems/sunflower-conjecture.md` (status), `attempts/sunflower-conjecture/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-ic-feedback-capacity | `problems/gaussian-ic-feedback-capacity.md` (status), `attempts/gaussian-ic-feedback-capacity/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, bandlimited-peak-limited-awgn | `problems/bandlimited-peak-limited-awgn.md` (status), `attempts/bandlimited-peak-limited-awgn/*-codex-new-r1-h.md` | 2026-12-12 |
