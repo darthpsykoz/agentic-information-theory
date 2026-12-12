@@ -2,7 +2,7 @@
 id: gaussian-line-relay-network
 title: Capacity of the Full-Duplex Gaussian Line Relay Network with Overheard Links
 summary: A message travels from a source through a chain of relays to a destination over wireless links, where each node also overhears earlier transmissions. Noisy network coding gets within a gap growing linearly in the number of relays, but even with two relays the exact capacity is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: A. Salman Avestimehr, Suhas N. Diggavi and David N. C. Tse
 posed_year: 2011
