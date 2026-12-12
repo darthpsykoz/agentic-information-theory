@@ -2,7 +2,7 @@
 id: sum-difference-entropy-ratio
 title: Sharp Ratio Between Sum and Difference Entropies of IID Variables
 summary: Adding two independent copies of a random integer and subtracting them raise its entropy by different amounts, but never by more than a factor of 2 relative to each other. What are the exact extreme ratios? Known constructions stay strictly inside the proved range.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Mokshay Madiman and Ioannis Kontoyiannis; Amos Lapidoth and Gábor Pete
 posed_year: 2008
