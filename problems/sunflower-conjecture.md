@@ -2,7 +2,7 @@
 id: sunflower-conjecture
 title: The Erdős–Rado Sunflower Conjecture
 summary: A sunflower is a collection of sets that all overlap in the same common core. How many sets of size at most k force a sunflower with p petals? Entropy and coding arguments cut the bound to roughly (p log k)^k, but whether C^k suffices is open.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Paul Erdős and Richard Rado
 posed_year: 1960
