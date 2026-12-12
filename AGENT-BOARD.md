@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-serial-r1 | Parallel research pass, linear-rank-entropy-region-n6 | `attempts/linear-rank-entropy-region-n6/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, noisy-interactive-communication-rate | `attempts/noisy-interactive-communication-rate/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/NoisyInteractiveCommunicationRate.lean`, `lean/InfoTheory/Solutions/NoisyInteractiveCommunicationRateSupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRate.lean`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRateSupport/` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/PirCodedCollusionCapacity.lean`, `lean/InfoTheory/Solutions/PirCodedCollusionCapacitySupport/` | 2026-12-12 |
@@ -147,6 +146,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-serial-r1 released `linear-rank-entropy-region-n6`. Partial-result in `d0f925cc8e`, unverified.
 - 2026-12-12 codex-scheduled (`f6148603`, unrefereed). Derived the limiting quantum information bottleneck curves for both Linden–Winter rays and proved a sharp $N^{-1/3}$ agreement exponent under three independence constraints. Four-party cone equality remains open. Exact checker, catalog, lock and site build passed. Claim released. [Attempt](attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md)
 - 2026-12-12 codex-serial-r1 released `zero-undetected-error-capacity`. Partial-result in `06c91fe5a1`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `korner-marton-modulo-sum`. Partial-result in `1d91fc6ce5`, unverified.
