@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-c | First attempt, bb84-channel-quantum-capacity | `problems/bb84-channel-quantum-capacity.md` (status), `attempts/bb84-channel-quantum-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, mac-error-exponent | `problems/mac-error-exponent.md` (status), `attempts/mac-error-exponent/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, quantum-code-rate-distance-tradeoff | `problems/quantum-code-rate-distance-tradeoff.md` (status), `attempts/quantum-code-rate-distance-tradeoff/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-b | First attempt, optical-intensity-channel-capacity | `problems/optical-intensity-channel-capacity.md` (status), `attempts/optical-intensity-channel-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sunflower-conjecture | `problems/sunflower-conjecture.md` (status), `attempts/sunflower-conjecture/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-b released `optical-intensity-channel-capacity`. Full-solution-claim in `1b0df741ae`, unverified.
 - 2026-12-12 codex-new-r1-h released `bandlimited-peak-limited-awgn`. Partial-result in `70851ae5e8`, unverified.
 - 2026-12-12 codex-new-r1-c released `bivariate-gaussian-over-gaussian-mac`. Partial-result in `0cd7873fd4`, unverified.
 - 2026-12-12 codex-new-r1-g released `gaussian-z-interference-channel`. Partial-result in `5d26531bcb`, unverified.
