@@ -45,6 +45,7 @@ The known general upper bounds are exponential in $n$. Williamson (2026, preprin
   - Liu and Vaikuntanathan (2018) achieved the first sub-$2^n$ upper bound for all monotone access structures: $\sigma(\Gamma) \le 2^{0.994 n + o(n)}$.
   - Applebaum, Beimel, Farràs, Nir, and Peter (2020) and Applebaum–Nir (2021) improved the general upper bound to $\sigma(\Gamma) \le 2^{0.585 n + o(n)}$ (and $2^{0.7576 n}$ for linear schemes).
 - **Restricted scheme classes:** For *linear* secret sharing schemes (monotone span programs), Babai–Gál–Wigderson (1999) and Pitassi–Robere (2018) proved super-polynomial / exponential lower bounds (e.g., $2^{\Omega(\sqrt{n})}$ or higher for specific classes).
+- **Cyclic selector structures, certified Shannon-LP bounds (2026-12-12, unrefereed; exact rational dual certificates).** A cyclic generalization $C(m,D)$ of Williamson's matching selectors gives, for two selectors on an alternating $2m$-cycle, $\sigma\ge3/2,\,11/6,\,31/16,\,1.98333$ for $m=2,\dots,5$ (direct scheme: $\sigma\le2$). With unrestricted helpers the data shares still need at least $9/5,\,21/11,\,696/353$ for $m=3,4,5$, so the helpers-absorb-half facet of Williamson's family is not general. No computed case beats the $n/6+1/2$ line by more than $1/60$, so there is no evidence that cyclic variants improve the constant $1/6$. [Attempt](../attempts/secret-sharing-optimal-info-ratio/2026-12-12-claude-opus-5-5-cyclic-selector-lp-certificates.md).
 
 ## References
 
