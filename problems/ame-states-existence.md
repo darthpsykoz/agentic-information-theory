@@ -2,7 +2,7 @@
 id: ame-states-existence
 title: Existence of Absolutely Maximally Entangled States AME(n, d)
 summary: An absolutely maximally entangled state of n quantum systems of dimension d looks completely random on every half of the parties. Such states are quantum MDS codes. For which n and d do they exist? Qubits are settled, but small cases such as eight parties of dimension four remain open.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Andrew J. Scott (bounds); Felix Huber and Nikolai Wyderka (table of open cases)
 posed_year: 2004
