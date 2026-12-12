@@ -2,7 +2,7 @@
 id: interactive-coding-capacity-bec
 title: Interactive Coding Capacity of the Binary Erasure Channel
 summary: Two parties run a back-and-forth conversation over a channel that erases bits at random. Can they simulate any conversation at the erasure channel's one-way capacity, one minus the erasure probability, or does interaction cost strictly more? Known schemes reach one minus twice the erasure probability.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Ran Gelles and Bernhard Haeupler
 posed_year: 2017
