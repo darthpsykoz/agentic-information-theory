@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-parallel-r1-d | Parallel research pass, shannon-capacity-complement-product | `attempts/shannon-capacity-complement-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
-| codex-parallel-r1-c | Serial research pass, secret-key-capacity-public-discussion | `attempts/secret-key-capacity-public-discussion/*-codex-parallel-r1-c.md` | 2026-12-12 |
+| codex-parallel-r1-c | Serial research pass, secret-key-capacity-public-discussion | `attempts/secret-key-capacity-public-discussion/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/SecretKeyCapacityPublicDiscussion.lean`, `lean/InfoTheory/Solutions/SecretKeyCapacityPublicDiscussionSupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Serial research pass, entropy-region-decidability | `attempts/entropy-region-decidability/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Serial research pass, gaussian-relay-channel-capacity | `attempts/gaussian-relay-channel-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/GaussianRelayChannelCapacity.lean`, `lean/InfoTheory/Solutions/GaussianRelayChannelCapacitySupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Serial pass 3: one fresh agent per open problem (random order, seed 20261211); each agent writes only its own attempt files | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
