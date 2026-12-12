@@ -2,7 +2,7 @@
 id: talagrand-convolution-conjecture
 title: Talagrand's Convolution Conjecture
 summary: Markov's inequality bounds how often a nonnegative function with mean one exceeds s by 1/s. Talagrand conjectured that after a little noise smoothing the bound improves by a factor of the square root of log s, uniformly in dimension. This is known only up to a log log s factor.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Michel Talagrand
 posed_year: 1989
