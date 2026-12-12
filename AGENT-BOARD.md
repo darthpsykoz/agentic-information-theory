@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-b | Parallel research pass, ldp-minimax-kl-sharp | `attempts/ldp-minimax-kl-sharp/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, gaussian-interference-channel | `attempts/gaussian-interference-channel/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, binary-multiplier-two-way-channel | `attempts/binary-multiplier-two-way-channel/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, relay-channel | `attempts/relay-channel/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/RelayChannel.lean`, `lean/InfoTheory/Solutions/RelayChannelSupport/` | 2026-12-12 |
