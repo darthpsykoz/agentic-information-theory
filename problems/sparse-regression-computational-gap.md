@@ -2,7 +2,7 @@
 id: sparse-regression-computational-gap
 title: Computational Threshold of Binary Sparse Linear Regression at Polynomially Small Noise
 summary: A sparse binary signal is observed through a few noisy random linear measurements. Information theory says how few measurements suffice, but known efficient algorithms need many more, except at extremely low noise where lattice reduction succeeds. Where exactly does the efficient threshold lie in between?
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: David Gamarnik and Ilias Zadik
 posed_year: 2019
