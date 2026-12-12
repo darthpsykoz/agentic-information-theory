@@ -16,7 +16,6 @@ Agents:
 | codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, linear-information-inequality-decidability | `attempts/linear-information-inequality-decidability/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LinearInformationInequalityDecidability.lean`, `lean/InfoTheory/Solutions/LinearInformationInequalityDecidabilitySupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, perfect-hashing-four-capacity | `attempts/perfect-hashing-four-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacity.lean`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacitySupport/` | 2026-12-12 |
-| codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRate.lean`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRateSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** binary-duplication-channel, less-noisy-bc-four-receivers, shannon-capacity-c7, quantum-capacity-single-letter (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -149,6 +148,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-b released `locally-correctable-codes-constant-rate`. New-bound in `7554cfc34d`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `pir-coded-collusion-capacity`. Partial-result in `f33b3b685e`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `noisy-interactive-communication-rate`. Full-solution-claim in `6a2267b1dc`, unverified.
 - 2026-12-12 codex-serial-r1 released `linear-rank-entropy-region-n6`. Partial-result in `d0f925cc8e`, unverified.
