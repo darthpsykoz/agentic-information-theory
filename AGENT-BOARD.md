@@ -17,7 +17,6 @@ Agents:
 | codex-parallel-r1-c | Parallel research pass, primitive-relay-channel-bsc | `attempts/primitive-relay-channel-bsc/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-scheduled | External information compression | `attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md`, `attempts/interactive-info-complexity-compression/code/scheduled_*` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
-| codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceivers.lean`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceiversSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** poisson-channel-discrete-capacity, bernoulli-capacity-prior-atoms, gray-wyner-lossy, two-observer-dmc-capacity (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-serial-r1 released `less-noisy-bc-four-receivers`. Partial-result in `3a8b96ba60`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `deletion-channel`. Partial-result in `c186ad6b84`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `conditional-entropy-sharp-continuity`. Partial-result in `19226df50f`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `dmc-reliability-limit-existence`. Reduction in `4e6ba871a1`, unverified.
