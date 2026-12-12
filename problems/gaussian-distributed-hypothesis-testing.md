@@ -2,7 +2,7 @@
 id: gaussian-distributed-hypothesis-testing
 title: Type-II Error Exponent of Gaussian Distributed Hypothesis Testing Beyond Independence
 summary: One terminal compresses its Gaussian observations at a limited rate for another that must decide which of two correlations generated the data. When the alternative is independence the best error exponent is known. For two nonzero correlations it is not known whether Gaussian quantization and binning is optimal.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Rudolf Ahlswede and Imre Csiszár (general problem); Md. Saifur Rahman and Aaron B. Wagner (Gaussian case)
 posed_year: 2012
