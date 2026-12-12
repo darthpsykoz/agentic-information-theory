@@ -2,7 +2,7 @@
 id: reed-muller-weight-distribution
 title: Weight Distribution of Higher-Order Reed–Muller Codes
 summary: How many codewords of each weight does a Reed–Muller code have? The answer is known exactly only for degree one and two. For constant-rate Reed–Muller codes, does the weight distribution match that of a random linear code to first order in the exponent, as is widely believed?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Tali Kaufman, Shachar Lovett and Ely Porat
 posed_year: 2012
