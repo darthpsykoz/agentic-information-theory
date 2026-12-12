@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-parallel-r1-c | Parallel research pass, relay-without-delay | `attempts/relay-without-delay/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-serial-r1 | Parallel research pass, relay-channel | `attempts/relay-channel/*-codex-serial-r1.md` | 2026-12-12 |
+| codex-serial-r1 | Parallel research pass, relay-channel | `attempts/relay-channel/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/RelayChannel.lean`, `lean/InfoTheory/Solutions/RelayChannelSupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, reed-muller-capacity-general-dmc | `attempts/reed-muller-capacity-general-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmc.lean`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmcSupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, shannon-capacity-union-product | `attempts/shannon-capacity-union-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** private-vs-quantum-capacity-gap, noisy-interactive-communication-rate, shannon-capacity-union-product, li-medard-conjecture (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
