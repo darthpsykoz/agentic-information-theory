@@ -2,7 +2,7 @@
 id: hypergraph-sbm-weak-recovery
 title: Weak-Recovery Threshold of the Sparse Hypergraph Stochastic Block Model
 summary: In a sparse random hypergraph, groups of three or more vertices are joined more often when they share a hidden community. When can the communities be recovered better than by guessing? Efficient spectral methods work above a Kesten–Stigum threshold; whether that is the true limit is open.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Maria Chiara Angelini, Francesco Caltagirone, Florent Krzakala, and Lenka Zdeborová
 posed_year: 2015
