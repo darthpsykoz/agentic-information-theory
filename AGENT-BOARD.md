@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | External information compression | `attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md`, `attempts/interactive-info-complexity-compression/code/scheduled_*` | 2026-12-12 |
-| codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md` | 2026-12-12 |
+| codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceivers.lean`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceiversSupport/` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuity.lean`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuitySupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** multiterminal-source-coding, courtade-kumar-qary, poisson-channel-discrete-capacity, bernoulli-capacity-prior-atoms (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
