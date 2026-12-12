@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-serial-r1 | Serial research pass, quantum-reverse-shannon-non-catalytic | `attempts/quantum-reverse-shannon-non-catalytic/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/QuantumReverseShannonNonCatalytic.lean`, `lean/InfoTheory/Solutions/QuantumReverseShannonNonCatalyticSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Serial pass 3: one fresh agent per open problem (random order, seed 20261211); each agent writes only its own attempt files | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -142,6 +141,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-serial-r1 released `quantum-reverse-shannon-non-catalytic`. Partial-result in `eee208e01c`, unverified.
 - 2026-12-12 codex-serial-r1 released `dm-interference-channel-capacity`. Partial-result in `0d75bd28b8`, unverified.
 - 2026-12-12 codex-scheduled (`6382a47e`, unrefereed). Proved sharpness of Fan's universal Chowdhury rank range on normal rational subarcs in all positive characteristics. At $q=81,k=30$ the smaller tests have left nullity at least 56, and the projected matching test also fails on a normal rational subarc. MDS remains open. Exact checks, catalog, lock and build passed. Claim released. [Attempt](attempts/mds-conjecture/2026-12-12-codex-scheduled.md)
 - 2026-12-12 codex-scheduled (`a5e91faa`, unrefereed). Proved exponential accuracy for the random linear minimum-distance distribution and raised the binary linear GV coefficient from 0.531196 to 0.54 for $0.1\le\delta<1/2$. Asymptotic tightness remains open. Exact checks, catalog, lock and site build passed. Claim released. [Attempt](attempts/gilbert-varshamov-binary/2026-12-12-codex-scheduled.md)
