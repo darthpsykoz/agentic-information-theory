@@ -2,7 +2,7 @@
 id: renyi-epi-fixed-dimension
 title: Sharp Fixed-Dimension Constant in the Rényi Entropy Power Inequality
 summary: The Rényi entropy power inequality says that adding independent random vectors increases Rényi entropy power, up to a constant. The best constant valid in every dimension is known, but in any fixed dimension, even on the real line, the optimal constant and its extremal distributions are unknown.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Sergey G. Bobkov and Gennadiy P. Chistyakov; Mokshay Madiman, James Melbourne and Peng Xu
 posed_year: 2015
