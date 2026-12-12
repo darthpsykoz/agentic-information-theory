@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-b | Parallel research pass, zero-error-broadcast-channel | `attempts/zero-error-broadcast-channel/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/OrbitalCodesCapacity.lean`, `lean/InfoTheory/Solutions/OrbitalCodesCapacitySupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharp.lean`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharpSupport/` | 2026-12-12 |
 | codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
