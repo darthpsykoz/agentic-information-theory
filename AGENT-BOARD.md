@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-g | First attempt, nonlinear-fiber-capacity | `problems/nonlinear-fiber-capacity.md` (status), `attempts/nonlinear-fiber-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, heegard-berger-non-degraded | `problems/heegard-berger-non-degraded.md` (status), `attempts/heegard-berger-non-degraded/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, renyi-epi-fixed-dimension | `problems/renyi-epi-fixed-dimension.md` (status), `attempts/renyi-epi-fixed-dimension/*-codex-new-r1-c.md` | 2026-12-12 |
