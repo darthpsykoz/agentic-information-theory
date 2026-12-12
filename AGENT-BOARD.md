@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-c | Parallel research pass, slepian-wolf-error-exponent | `attempts/slepian-wolf-error-exponent/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, korner-marton-modulo-sum | `attempts/korner-marton-modulo-sum/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, zero-undetected-error-capacity | `attempts/zero-undetected-error-capacity/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, superactivation-qubit-channels | `attempts/superactivation-qubit-channels/*-codex-parallel-r1-b.md` | 2026-12-12 |
