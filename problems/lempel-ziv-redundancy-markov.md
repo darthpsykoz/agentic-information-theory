@@ -2,7 +2,7 @@
 id: lempel-ziv-redundancy-markov
 title: Exact Redundancy Constant of Lempel–Ziv Compression for Markov Sources
 summary: Lempel–Ziv compressors approach the entropy of any stationary ergodic source, but slowly, with excess about a constant over the logarithm of the length. The constant is known for memoryless sources under the incremental parser; for Markov sources, and for the sliding-window parser, it is not.
-status: open
+status: attempted
 category: source-coding
 posed_by: Serap Savari; Aaron Wyner and Jacob Ziv
 posed_year: 1997
