@@ -2,7 +2,7 @@
 id: quantum-sdpi-tensorization
 title: Tensorization of Quantum Strong Data Processing Coefficients for Relative Entropy
 summary: A strong data processing coefficient says how much a noisy channel must shrink relative entropy. For classical channels the coefficient of two parallel channels is the larger of the two. Does this tensorization hold for quantum channels and Umegaki relative entropy, or is there an explicit counterexample?
-status: open
+status: attempted
 category: quantum-info
 posed_by: Fumio Hiai and Mary Beth Ruskai (quantum contraction coefficients)
 posed_year: 2016
