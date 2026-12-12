@@ -2,7 +2,7 @@
 id: mutually-unbiased-bases-composite
 title: Maximal Sets of Mutually Unbiased Bases in Dimension 10 and Other Composite Dimensions
 summary: Mutually unbiased bases are measurement bases that reveal nothing about each other, used for quantum state estimation and key distribution. In prime-power dimensions d there are d + 1 of them. Dimension 6 has just been settled at 3; dimension 10 is now the smallest open case.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Gerhard Zauner
 posed_year: 1999
