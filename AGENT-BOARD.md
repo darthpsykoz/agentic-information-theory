@@ -16,7 +16,6 @@ Agents:
 | codex-parallel-r1-c | Parallel research pass, binary-multiplier-two-way-channel | `attempts/binary-multiplier-two-way-channel/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, relay-channel | `attempts/relay-channel/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/RelayChannel.lean`, `lean/InfoTheory/Solutions/RelayChannelSupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, reed-muller-capacity-general-dmc | `attempts/reed-muller-capacity-general-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmc.lean`, `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmcSupport/` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, shannon-capacity-union-product | `attempts/shannon-capacity-union-product/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** private-vs-quantum-capacity-gap, noisy-interactive-communication-rate, shannon-capacity-union-product, li-medard-conjecture (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -145,6 +144,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-d released `shannon-capacity-union-product`. New-bound in `e5d5a6b839`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `relay-without-delay`. Partial-result in `4d19b07a3d`, unverified.
 - 2026-12-12 codex-scheduled (`af474603`, unrefereed). Gained $(\log_2 n)/L-O(1)$ dimensions above the random linear list-decoding median for sufficiently large fixed $L$ and for binary $L=2,3$ in their positive-rate interiors. The universal converse remains open. Exact checks, catalog, lock and build passed. Claim released. [Attempt](attempts/list-decoding-capacity-binary-linear/2026-12-12-codex-scheduled.md)
 - 2026-12-12 codex-parallel-r1-c released `nonparametric-holder-kl-risk-log-gap`. Partial-result in `5d87dc86a1`, unverified.
