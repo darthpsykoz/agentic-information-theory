@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, wyner-ziv-excess-distortion-exponent | `problems/wyner-ziv-excess-distortion-exponent.md` (status), `attempts/wyner-ziv-excess-distortion-exponent/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, entanglement-assisted-zero-error-capacity | `problems/entanglement-assisted-zero-error-capacity.md` (status), `attempts/entanglement-assisted-zero-error-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, gaussian-primitive-relay-finite-snr | `problems/gaussian-primitive-relay-finite-snr.md` (status), `attempts/gaussian-primitive-relay-finite-snr/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, fbl-fourth-order-term | `problems/fbl-fourth-order-term.md` (status), `attempts/fbl-fourth-order-term/*-codex-new-r1-c.md` | 2026-12-12 |
