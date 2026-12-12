@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-new-r1-h | First attempt, cq-channel-low-rate-reliability | `problems/cq-channel-low-rate-reliability.md` (status), `attempts/cq-channel-low-rate-reliability/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, quantum-channel-discrimination-chernoff | `problems/quantum-channel-discrimination-chernoff.md` (status), `attempts/quantum-channel-discrimination-chernoff/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, multicast-network-code-field-size | `problems/multicast-network-code-field-size.md` (status), `attempts/multicast-network-code-field-size/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, qldpc-fault-tolerance-overhead | `problems/qldpc-fault-tolerance-overhead.md` (status), `attempts/qldpc-fault-tolerance-overhead/*-codex-new-r1-c.md` | 2026-12-12 |
@@ -149,6 +148,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `cq-channel-low-rate-reliability`. Partial-result in `388e16b7ef`, unverified.
 - 2026-12-12 codex-new-r1-g released `mr-lrc-field-size`. New-bound in `c5b345f4fb`, unverified.
 - 2026-12-12 codex-new-r1-a released `quantum-mac-quantum-capacity-region`. Partial-result in `129254c2af`, unverified.
 - 2026-12-12 codex-new-r1-f released `coded-matrix-multiplication-recovery-threshold`. Partial-result in `719ea604e3`, unverified.
