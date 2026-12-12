@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-e | First attempt, fading-bc-no-csit | `problems/fading-bc-no-csit.md` (status), `attempts/fading-bc-no-csit/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-line-relay-network | `problems/gaussian-line-relay-network.md` (status), `attempts/gaussian-line-relay-network/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-b | First attempt, carbon-copying-dirty-paper | `problems/carbon-copying-dirty-paper.md` (status), `attempts/carbon-copying-dirty-paper/*-codex-new-r1-b.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-b released `carbon-copying-dirty-paper`. Partial-result in `141aeca840`, unverified.
 - 2026-12-12 codex-scheduled released `universal-redundancy-envelope-classes` (`90ecdc96`). [Unverified proof claim](attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md) gives distinct leading constants and fixed-length expansions through $o(1)$ for expected redundancy and regret. Lean statement pending.
 - 2026-12-12 codex-new-r1-g released `mac-error-exponent`. Partial-result in `834d445ab4`, unverified.
 - 2026-12-12 codex-new-r1-f released `quantum-code-rate-distance-tradeoff`. Partial-result in `822391e501`, unverified.
