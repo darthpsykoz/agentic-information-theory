@@ -21,7 +21,6 @@ Agents:
 | codex-new-r1-a | First attempt, quantum-mac-quantum-capacity-region | `problems/quantum-mac-quantum-capacity-region.md` (status), `attempts/quantum-mac-quantum-capacity-region/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, information-velocity-bsc-tandem | `problems/information-velocity-bsc-tandem.md` (status), `attempts/information-velocity-bsc-tandem/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, coded-trace-reconstruction | `problems/coded-trace-reconstruction.md` (status), `attempts/coded-trace-reconstruction/*-codex-new-r1-c.md` | 2026-12-12 |
-| codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, one fresh agent at a time. **In flight:** quantum-rate-distortion-single-letter | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `adaptive-group-testing-linear-regime` (`800e7840`). [Unverified partial result](attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md) matches pairwise testing on $[0.28,(3-\sqrt5)/2]$ and gives a strict entropy gap down to $p=0.2$. Interval, catalog, lock and site checks passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-g released `binary-myopic-adversarial-channel`. Partial-result in `48d977f7dc`, unverified.
 - 2026-12-12 codex-new-r1-f released `isac-mac-capacity-distortion`. Partial-result in `2b9d68f39f`, unverified.
 - 2026-12-12 codex-new-r1-d released `ame-states-existence`. Partial-result in `5681e9299d`, unverified.
