@@ -2,7 +2,7 @@
 id: thermal-attenuator-quantum-capacity
 title: Quantum Capacity of the Bosonic Gaussian Thermal Attenuator Channel
 summary: A lossy optical link that also leaks in thermal noise is modelled by the thermal attenuator. Its quantum capacity is known exactly only with no thermal noise. With any thermal noise, both the capacity and the noise level at which it drops to zero are unknown.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Michael Wolf, David Pérez-García and Geza Giedke; Stefano Pirandola and coauthors
 posed_year: 2007
