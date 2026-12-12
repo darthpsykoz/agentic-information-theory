@@ -2,7 +2,7 @@
 id: information-velocity-bsc-tandem
 title: Information Velocity of a Tandem of Binary Symmetric Channels
 summary: One bit must be relayed along a very long chain of noisy binary links, each node forwarding what it has heard so far. How many hops per time step can the information advance while staying reliable? A positive speed is known to exist, but its exact value is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Rajagopalan and Schulman; Ling and Scarlett
 posed_year: 1994
