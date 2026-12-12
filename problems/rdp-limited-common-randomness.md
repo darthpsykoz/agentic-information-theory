@@ -2,7 +2,7 @@
 id: rdp-limited-common-randomness
 title: Rate–Distortion–Perception Tradeoff with Limited or Zero Common Randomness
 summary: Lossy compressors can be asked to make outputs that look statistically like real data, not just close to the input. How many bits are needed when encoder and decoder share little or no common randomness and only approximate realism is required? Only perfect realism has been solved.
-status: open
+status: attempted
 category: source-coding
 posed_by: Blau and Michaeli; Theis and Wagner; Wagner
 posed_year: 2022
