@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, gaussian-primitive-relay-finite-snr | `problems/gaussian-primitive-relay-finite-snr.md` (status), `attempts/gaussian-primitive-relay-finite-snr/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, fbl-fourth-order-term | `problems/fbl-fourth-order-term.md` (status), `attempts/fbl-fourth-order-term/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, shannon-capacity-c9 | `problems/shannon-capacity-c9.md` (status), `attempts/shannon-capacity-c9/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, gaussian-thermal-amplifier-quantum-capacity | `problems/gaussian-thermal-amplifier-quantum-capacity.md` (status), `attempts/gaussian-thermal-amplifier-quantum-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
