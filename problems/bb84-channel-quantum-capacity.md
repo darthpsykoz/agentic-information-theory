@@ -2,7 +2,7 @@
 id: bb84-channel-quantum-capacity
 title: Quantum Capacity and Positivity Threshold of the Independent Bit-Flip and Phase-Flip (BB84) Channel
 summary: The BB84 channel flips a qubit's bit and its phase independently, each with probability q. Up to what noise level can it carry quantum information? Degenerate codes work slightly past q ≈ 0.110 and upper bounds rule out q above about 0.146; the exact threshold and capacity are unknown.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Peter Shor and John Preskill (hashing bound); Graeme Smith and John Smolin
 posed_year: 2000
