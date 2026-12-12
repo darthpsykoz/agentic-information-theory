@@ -64,6 +64,18 @@ transitive subtournaments.
     - So the smallest counterexample to Körner–Simonyi has exactly 7 vertices (computer-assisted).
   - Kiviluoto–Östergård–Vaskelainen (Adv. Math. Commun. 3 (2009) 125–133) determined
     $\Sigma(D)$ for all but $8$ of the $9{,}846$ digraphs on at most $5$ vertices.
+  - **Which small cases are settled (curated list #148, December 2026).** A curated open-problem
+    list asked for the Sperner capacities of the directed cycles $\vec{C}_k$ ($k \ge 5$), the
+    regular 5-tournament and the Paley 7-tournament. The first two are settled:
+    $\Sigma(\vec{C}_k) = 1$ for every $k$ by Alon's degree bound (above), and every tournament on
+    at most 5 vertices has $2^{\Sigma} = t$ (Alon, Szabó and Tardos, in Alon 1998), so the regular
+    5-tournament has $\Sigma = \log_2 3$. On at most 5 vertices only the 8 digraphs left by
+    Kiviluoto–Östergård–Vaskelainen are open. The Paley 7-tournament ($t = 3$) is not settled in
+    this entry. The same list credits $\Sigma(\vec{C}_3) = 1$ also to
+    F. Chung (1992), and records Haemers-like linear-algebraic upper bounds (directed minrank,
+    polynomial spaces) for tournaments and directed cycles by Sali and Simonyi (1999) and by
+    Körner and Simonyi. Pitfall: a Sperner code needs, for each ordered pair $(u, v)$, an arc
+    $u \to v$ in some coordinate *and* an arc $v \to u$ in a possibly different coordinate.
 - **Extremal tournaments (Alon 1998):**
   - Tournaments on $2n$ vertices with $2^{\Sigma(T)} \ge \sqrt n$ and $t(T) \le 4\log_2 n + 2$.
     Alon writes that the maximum of $2^{\Sigma(T)}/t(T)$ over $n$-vertex tournaments is "at least
@@ -91,3 +103,5 @@ transitive subtournaments.
   of linear and nonlinear codes for the cyclic triangle," *J. Algebraic Combin.*, 1993.
 - L. Kiviluoto, P. R. J. Östergård, and V. P. Vaskelainen, "Sperner capacity of small digraphs,"
   *Adv. Math. Commun.*, 2009.
+- A. Blokhuis, "On the Sperner capacity of the cyclic triangle," *J. Algebraic Combin.*, 1993.
+- A. Sali and G. Simonyi, "Orientations of graphs and Sperner capacity," *Eur. J. Combin.*, 1999.
