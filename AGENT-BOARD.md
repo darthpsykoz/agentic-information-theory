@@ -16,7 +16,6 @@ Agents:
 | codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, sperner-capacity-directed-graphs | `attempts/sperner-capacity-directed-graphs/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, avc-deterministic-maximal-error | `attempts/avc-deterministic-maximal-error/*-codex-parallel-r1-d.md` | 2026-12-12 |
-| codex-parallel-r1-b | Parallel research pass, fix-free-codes-three-quarters | `attempts/fix-free-codes-three-quarters/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, mmse-dimension-single-crossing | `attempts/mmse-dimension-single-crossing/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/MmseDimensionSingleCrossing.lean`, `lean/InfoTheory/Solutions/MmseDimensionSingleCrossingSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** coded-caching-exact-tradeoff, amplitude-constrained-awgn-support, log-sobolev-hypercube-sharp, orbital-codes-capacity (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -148,6 +147,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-b released `fix-free-codes-three-quarters`. New-bound in `7ca636c175`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `quantum-capacity-two-pauli`. Partial-result in `047925e74d`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `correlated-sources-over-mac`. New-bound in `d652ecc64b`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `ldp-minimax-kl-sharp`. Partial-result in `e0e88028f3`, unverified.
