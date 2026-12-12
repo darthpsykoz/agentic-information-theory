@@ -2,7 +2,7 @@
 id: gaussian-ic-feedback-capacity
 title: Exact Capacity Region of the Two-User Gaussian Interference Channel with Noiseless Feedback
 summary: Two transmitter–receiver pairs interfere over a Gaussian channel, and each transmitter hears back what its own receiver got. Feedback can help enormously here, and the capacity region is known to within two bits per user, but the exact region is unknown, even for the symmetric sum rate.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Gerhard Kramer; Changho Suh and David Tse
 posed_year: 2002
