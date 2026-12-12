@@ -2,7 +2,7 @@
 id: oblivious-transfer-capacity-bsc
 title: Oblivious Transfer Capacity of the Binary Symmetric Channel
 summary: Oblivious transfer lets Bob learn one of two secret strings held by Alice without Alice learning which, and without Bob learning the other. Noisy channels make it possible without computational assumptions. The best rate is known for the erasure channel but not for the binary symmetric channel.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Anderson C. A. Nascimento and Andreas Winter
 posed_year: 2008
