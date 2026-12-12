@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hypergraph-sbm-weak-recovery | `problems/hypergraph-sbm-weak-recovery.md` (status), `attempts/hypergraph-sbm-weak-recovery/*-codex-new-r1-b.md` | 2026-12-12 |
