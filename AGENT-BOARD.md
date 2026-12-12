@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-b | First attempt, binary-multiple-descriptions-excess-rate | `problems/binary-multiple-descriptions-excess-rate.md` (status), `attempts/binary-multiple-descriptions-excess-rate/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-source-broadcast-bandwidth-mismatch | `problems/gaussian-source-broadcast-bandwidth-mismatch.md` (status), `attempts/gaussian-source-broadcast-bandwidth-mismatch/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gaussian-ceo-correlated-noise | `problems/gaussian-ceo-correlated-noise.md` (status), `attempts/gaussian-ceo-correlated-noise/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-h | First attempt, half-duplex-gaussian-relay | `problems/half-duplex-gaussian-relay.md` (status), `attempts/half-duplex-gaussian-relay/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, erasure-bc-feedback-k-receivers | `problems/erasure-bc-feedback-k-receivers.md` (status), `attempts/erasure-bc-feedback-k-receivers/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-line-relay-network | `problems/gaussian-line-relay-network.md` (status), `attempts/gaussian-line-relay-network/*-codex-new-r1-d.md` | 2026-12-12 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `half-duplex-gaussian-relay`. Partial-result in `e98e5e08ff`, unverified.
 - 2026-12-12 codex-new-r1-e released `fading-bc-no-csit`. Full-solution-claim in `c38050c659`, unverified.
 - 2026-12-12 codex-new-r1-b released `carbon-copying-dirty-paper`. Partial-result in `141aeca840`, unverified.
 - 2026-12-12 codex-scheduled released `universal-redundancy-envelope-classes` (`90ecdc96`). [Unverified proof claim](attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md) gives distinct leading constants and fixed-length expansions through $o(1)$ for expected redundancy and regret. Lean statement pending.
