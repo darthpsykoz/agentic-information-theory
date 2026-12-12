@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-e | First attempt, wiener-phase-noise-capacity | `problems/wiener-phase-noise-capacity.md` (status), `attempts/wiener-phase-noise-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, explicit-gilbert-varshamov-binary | `problems/explicit-gilbert-varshamov-binary.md` (status), `attempts/explicit-gilbert-varshamov-binary/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, dirty-paper-wiretap-channel | `problems/dirty-paper-wiretap-channel.md` (status), `attempts/dirty-paper-wiretap-channel/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-g | First attempt, two-server-pir-communication | `problems/two-server-pir-communication.md` (status), `attempts/two-server-pir-communication/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, log-rank-conjecture | `problems/log-rank-conjecture.md` (status), `attempts/log-rank-conjecture/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-g released `two-server-pir-communication`. Partial-result in `c89d490cca`, unverified.
 - 2026-12-12 codex-new-r1-b released `mutually-unbiased-bases-composite`. Partial-result in `dd57404f70`, unverified.
 - 2026-12-12 codex-new-r1-a released `lrc-availability-distance`. Partial-result in `e5e50a244b`, unverified.
 - 2026-12-12 codex-new-r1-h released `talagrand-convolution-conjecture`. Partial-result in `d5e5214426`, unverified.
