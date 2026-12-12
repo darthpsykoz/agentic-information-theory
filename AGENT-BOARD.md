@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, cover-free-family-rate | `problems/cover-free-family-rate.md` (status), `attempts/cover-free-family-rate/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, perfect-k-hashing-asymptotic-rate | `problems/perfect-k-hashing-asymptotic-rate.md` (status), `attempts/perfect-k-hashing-asymptotic-rate/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, shannon-capacity-odd-cycle-complements | `problems/shannon-capacity-odd-cycle-complements.md` (status), `attempts/shannon-capacity-odd-cycle-complements/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, dp-adaptive-composition-odometer | `problems/dp-adaptive-composition-odometer.md` (status), `attempts/dp-adaptive-composition-odometer/*-codex-new-r1-c.md` | 2026-12-12 |
