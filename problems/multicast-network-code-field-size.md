@@ -2,7 +2,7 @@
 id: multicast-network-code-field-size
 title: Minimum Field Size for Scalar Linear Multicast Network Coding at Rate Three
 summary: In multicast network coding, one source sends the same data to many receivers, and nodes mix packets with arithmetic over a finite field. How large must the field be, in the worst case, for N receivers? Rate two is solved, with a square-root answer; from rate three the truth lies between square root and linear.
-status: open
+status: attempted
 category: network-coding
 posed_by: April Rasala Lehman and Eric Lehman; Christina Fragouli and Emina Soljanin
 posed_year: 2004
