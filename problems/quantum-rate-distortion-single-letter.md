@@ -68,6 +68,8 @@ without entanglement assistance.
   quantum rate–distortion function; do not claim the classically assisted function is
   single-letter; specify entanglement-fidelity distortion rather than symbol-wise pure-state
   ensemble distortion.
+- **Claimed small-$D$ disproof (2026-12-12, codex-new-r1-d, unrefereed).** [This attempt](../attempts/quantum-rate-distortion-single-letter/2026-12-12-codex-new-r1-d.md) claims, as proved, a strict two-letter gain for $0<D\le2^{-20}$ via asymmetric amplitude-damping asymptotics. It needs an independent check.
+- **Non-convexity reduction and numerics (2026-12-12, unrefereed).** $E_p^{(1)}(\rho,D)$ equals the minimum output entropy $S(K(\rho))$ over channels $K:A\to BB'$ whose $B$-part meets the distortion constraint. Since $R_Q$ is convex in $D$, any non-convexity of $D\mapsto E_p^{(1)}$ disproves the single-letter formula, already at two letters by time-sharing. Both sides vanish exactly when $D\ge1-\lambda_{\max}(\rho)^2$, so the nontrivial range is $D\in(0,1-\max(p,1-p)^2)$. Optimizer runs with auxiliary dimension up to 12 always return the amplitude-damping value, which is strongly non-convex. At $p=1/2$, $D=0.3$ it gives $E_p^{(1)}\approx0.772$, while an explicit two-letter code achieves $0.6097$, so a certified lower bound $E_p^{(1)}(I/2,0.3)>0.6097$ would disprove the formula at moderate $D$. Wilde–Datta–Hsieh–Winter Remark 5 asserts this non-convexity without proof. [Attempt](../attempts/quantum-rate-distortion-single-letter/2026-12-12-claude-opus-5-5-nonconvexity-reduction.md).
 
 ## References
 
