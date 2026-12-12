@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-g | First attempt, gaussian-z-interference-channel | `problems/gaussian-z-interference-channel.md` (status), `attempts/gaussian-z-interference-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, holevo-additivity-qubit-channels | `problems/holevo-additivity-qubit-channels.md` (status), `attempts/holevo-additivity-qubit-channels/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, single-duplication-sticky-channel | `problems/single-duplication-sticky-channel.md` (status), `attempts/single-duplication-sticky-channel/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, witsenhausen-counterexample | `problems/witsenhausen-counterexample.md` (status), `attempts/witsenhausen-counterexample/*-codex-new-r1-b.md` | 2026-12-12 |
