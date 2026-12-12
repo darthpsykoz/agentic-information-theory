@@ -2,7 +2,7 @@
 id: binary-cyclic-codes-asymptotically-good
 title: Are Binary Cyclic Codes Asymptotically Good?
 summary: Cyclic codes, whose codewords stay codewords under cyclic shifts, are among the most used error-correcting codes. Is there an infinite family of binary cyclic codes whose rate and relative distance both stay bounded away from zero? The question has been open since 1966.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Edward F. Assmus Jr., Harold F. Mattson Jr. and Richard J. Turyn
 posed_year: 1966
