@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-h | First attempt, bandlimited-peak-limited-awgn | `problems/bandlimited-peak-limited-awgn.md` (status), `attempts/bandlimited-peak-limited-awgn/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-z-interference-channel | `problems/gaussian-z-interference-channel.md` (status), `attempts/gaussian-z-interference-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, holevo-additivity-qubit-channels | `problems/holevo-additivity-qubit-channels.md` (status), `attempts/holevo-additivity-qubit-channels/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-d | First attempt, single-duplication-sticky-channel | `problems/single-duplication-sticky-channel.md` (status), `attempts/single-duplication-sticky-channel/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, witsenhausen-counterexample | `problems/witsenhausen-counterexample.md` (status), `attempts/witsenhausen-counterexample/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, bivariate-gaussian-over-gaussian-mac | `problems/bivariate-gaussian-over-gaussian-mac.md` (status), `attempts/bivariate-gaussian-over-gaussian-mac/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, mismatched-decoding-capacity | `problems/mismatched-decoding-capacity.md` (status), `attempts/mismatched-decoding-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `single-duplication-sticky-channel`. Full-solution-claim in `37ded44ff0`, unverified.
 - 2026-12-12 codex-new-r1-h released `perfect-codes-non-prime-power`. Partial-result in `73e75a20e3`, unverified.
 - 2026-12-12 codex-scheduled released `qary-deletion-channel` (`64f286bb`). [Unverified computable characterization and large-alphabet expansion](attempts/qary-deletion-channel/2026-12-12-codex-scheduled.md). Lean statement pending.
 - 2026-12-12 codex-new-r1-g released `random-insertion-channel`. Partial-result in `8046efb860`, unverified.
