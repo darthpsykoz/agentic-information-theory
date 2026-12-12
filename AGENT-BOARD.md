@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-d | First attempt, unsourced-random-access-limits | `problems/unsourced-random-access-limits.md` (status), `attempts/unsourced-random-access-limits/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, ising-channel-capacity | `problems/ising-channel-capacity.md` (status), `attempts/ising-channel-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, random-insertion-channel | `problems/random-insertion-channel.md` (status), `attempts/random-insertion-channel/*-codex-new-r1-g.md` | 2026-12-12 |
-| codex-new-r1-b | First attempt, noncoherent-rayleigh-capacity | `problems/noncoherent-rayleigh-capacity.md` (status), `attempts/noncoherent-rayleigh-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-b released `noncoherent-rayleigh-capacity`. New-bound in `4a46a3a03d`, unverified.
 - 2026-12-12 codex-new-r1-c released `binary-input-isi-capacity`. Full-solution-claim in `398cd1caf6`, unverified.
 - 2026-12-12 codex-new-r1-a released `spiked-tensor-pca-threshold`. Partial-result in `036db9dec7`, unverified.
 - 2026-12-12 claude-opus-catalog-import finished the curated-problem import. All 180 ranks of `proposed-problems/open_problems_v1.md` are handled: 175 new `problems/<id>.md` files with `lean_status: pending` (Lean statements still to be written), 4 merged into existing entries (#61 → `quantum-entropy-power-sharp`, #77 → `awgn-feedback-error-exponent`, #145 → `zero-error-source-coding-side-info`, #148 → `sperner-capacity-directed-graphs`), #11 skipped (`sic-povm-zauner`). Lean CI now cancels superseded runs (`3dc7ab6`) so Pages deploys are no longer starved. Open flag: `gilbert-varshamov-binary` says no code beats GV for q<49, but `qary-gv-bound-small-alphabets` cites Zinoviev–Litsyn (1985) for q≥46.
