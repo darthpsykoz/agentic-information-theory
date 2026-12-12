@@ -2,7 +2,7 @@
 id: shannon-capacity-random-graphs
 title: Shannon Capacity of the Random Graph G(n, 1/2)
 summary: A typical random graph on n vertices has largest independent set of about 2 log n vertices, while the best general upper bound on its zero-error capacity is of order square root of n. Alon conjectured that the capacity is only of order log n; even sublinear improvements on either side are open.
-status: open
+status: attempted
 category: zero-error
 posed_by: Noga Alon
 posed_year: 1998
