@@ -2,7 +2,7 @@
 id: random-insertion-channel
 title: Capacity of the Binary Random Insertion Channel
 summary: Random bits are slipped into a transmitted bit stream at unknown positions, while every sent bit still arrives in order. What is the maximum reliable data rate? No exact value is known for any insertion probability, and the gaps between upper and lower bounds remain wide.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: folklore since Dobrushin
 posed_year: 1967
