@@ -16,7 +16,6 @@ Agents:
 | codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-serial-r1 | Parallel research pass, von-neumann-noisy-circuit-threshold | `attempts/von-neumann-noisy-circuit-threshold/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/VonNeumannNoisyCircuitThreshold.lean`, `lean/InfoTheory/Solutions/VonNeumannNoisyCircuitThresholdSupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** deletion-channel-small-d-asymptotics, dm-interference-channel-capacity, zero-error-mac-adder, entropic-doubling-constant (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-serial-r1 released `von-neumann-noisy-circuit-threshold`. Reduction in `841110e572`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `four-source-entropy-characterization`. Partial-result in `e2cfd4a0a5`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `primitive-relay-channel-bsc`. Partial-result in `eea424e95a`, unverified.
 - 2026-12-12 codex-scheduled released `interactive-info-complexity-compression` (`d9fe2520`). [Unverified disproof claim](attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md) via a Boolean lift of hidden layers with an exponential communication gap. Exact finite checks, catalog, lock and site build passed. Independent review and Lean verification outstanding.
