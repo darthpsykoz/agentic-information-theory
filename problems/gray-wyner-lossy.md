@@ -160,6 +160,7 @@ Certificate (`lean/InfoTheory/Known/Certificates/GrayWynerLossy.lean`): Gray–W
 bounds $R_{X_i}(D_i) \le R_0 + R_i$ for both sides when $Z_i$ is trivial; nonemptiness of both
 sides; lossless split-binning points ($U_0 = (X_1, X_2)$) lie in the inner bound; the BEC
 statement-fix regression `bec_point_mem`.
+- **Two-letter Heegaard–Berger test (2026-12-12, unrefereed).** At $R_1=R_2=0$, $R^*$ is the limit of the $n$-letter HB value over $n$ (proved), so the Statement on that slice needs exact tensorization. At the BEC(0.45)/BSC(0.11) benchmark, a 15,609-point grid finds the two-letter dual equal to twice the one-letter dual (deficit $\le10^{-10}$) for all $D\in[0.02,0.10]$, with only product posteriors optimal (heuristic, grid). A rigorous certificate must keep the joint private envelope: the marginal-envelope bound fails by 0.689 at $X_A=X_B$. [Attempt](../attempts/gray-wyner-lossy/2026-12-12-claude-opus-5-5-two-letter-test.md).
 
 ## References
 
