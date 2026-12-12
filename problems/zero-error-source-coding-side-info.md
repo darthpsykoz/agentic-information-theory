@@ -51,6 +51,22 @@ same multiletter barrier and likewise lacks a general single-letter or computabl
 - **Exact values for special classes:** $R_0(G) = \log_2 \omega(G)$ for perfect graphs;
   $R_0(C_5) = \log_2 \sqrt{5} \approx 1.1610$; exact rates are also known for odd cycles
   whenever $\Theta$ is known (currently only $C_5$).
+- **Odd cycles are equivalent to their Shannon capacities.** For a vertex-transitive graph $G$ on
+  $n$ vertices, $G^{\boxtimes k}$ is vertex-transitive, so
+  $\chi_f(G^{\boxtimes k}) = n^k / \alpha(G^{\boxtimes k})$, and Lovász's bound
+  $\chi \le (1 + \ln \alpha)\,\chi_f$ (Lovász 1975) loses only a factor $1 + k \ln n$. Hence
+  $R_0(G) = \log_2(n / \Theta(G))$ exactly, and determining $R_0(C_{2k+1})$ for $k \ge 3$ is the
+  same problem as determining $\Theta(C_{2k+1})$ (catalog entries `shannon-capacity-c7`,
+  `shannon-capacity-c9`). For $C_7$: $\log_2(7 / \vartheta(C_7)) \approx 1.0772 \le R_0(C_7)$.
+  The curated source records $\alpha(C_7^{\boxtimes 2}) = 10$ and $\chi(C_7^{\boxtimes 2}) = 5$,
+  giving $R_0(C_7) \le \frac12 \log_2 5 \approx 1.1610$, with further small-power colorings
+  bounded by Baumert et al., Vesel–Žerovnik and Polak. The 2026 lower bounds on $\Theta(C_7)$ in
+  `shannon-capacity-c7` give the sharper $R_0(C_7) \le \log_2(7 / 3.258838) \approx 1.1030$.
+- **Pitfall: strong versus co-normal product.** McEliece and Posner (1971) proved
+  $\lim_n \frac1n \log_2 \chi(G^{\star n}) = \log_2 \chi_f(G)$ for the **co-normal (OR)**
+  product $G^{\star n}$, not for the strong (AND) product $G^{\boxtimes n}$ that defines $R_0$.
+  Do not quote it as a solution of Witsenhausen's problem. Zero-error source–channel coding with
+  side information is treated by Nayak, Tuncel and Rose (2006).
 - **Variable-length / type-based version:** Körner–Longo (1973), Marton (1993), Alon–Orlitsky
   (1996), and Koulgi–Tuncel–Regunathan–Rose (2003) studied complementary graph entropy
   $\bar{H}(G, P)$ and established Marton's duality $R_W(G, P) + C(\bar{G}, P) = H(P)$ within a
@@ -73,3 +89,8 @@ same multiletter barrier and likewise lacks a general single-letter or computabl
   decoder side information," IEEE Trans. Inf. Theory, 2003.
 - K. Marton, "On the Shannon capacity of probabilistic graphs,"
   J. Combin. Theory Ser. B, 1993.
+- R. J. McEliece and E. C. Posner, "Hide and seek, data storage, and entropy," Ann. Math.
+  Statist., 1971.
+- L. Lovász, "On the ratio of optimal integral and fractional covers," Discrete Math., 1975.
+- J. Nayak, E. Tuncel, and K. Rose, "Zero-error source-channel coding with side information,"
+  IEEE Trans. Inf. Theory, 2006.
