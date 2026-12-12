@@ -2,7 +2,7 @@
 id: fsc-feedback-capacity-non-unifilar
 title: Feedback Capacity of Non-Unifilar Finite-State Channels
 summary: With output feedback, the capacity of a channel with hidden state is the value of a control problem over the sender's beliefs about that state. Closed forms are known when the state can be tracked from inputs and outputs. When it cannot, no channel with useful feedback has been solved.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Sekhar Tatikonda and Sanjoy Mitter; Haim H. Permuter, Tsachy Weissman and Andrea J. Goldsmith
 posed_year: 2009
