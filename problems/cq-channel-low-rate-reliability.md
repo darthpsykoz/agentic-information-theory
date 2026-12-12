@@ -2,7 +2,7 @@
 id: cq-channel-low-rate-reliability
 title: Low-Rate Reliability Function of Classical–Quantum Channels
 summary: When classical messages are sent with quantum states, how fast can the error probability of the best codes fall with block length? Above a critical rate the answer was recently settled. Below it, even the limit at rates near zero is unknown for channels whose output states are mixed.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Alexander S. Holevo; Marco Dalai
 posed_year: 2000
