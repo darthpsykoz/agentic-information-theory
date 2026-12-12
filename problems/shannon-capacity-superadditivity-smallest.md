@@ -2,7 +2,7 @@
 id: shannon-capacity-superadditivity-smallest
 title: Smallest Graphs Whose Shannon Capacity Is Superadditive under Disjoint Union
 summary: Shannon conjectured that using two zero-error channels side by side gives exactly the sum of their capacities; Alon disproved it in 1998. How small can a counterexample be? The total number of vertices lies between 10 and 44, and whether the 5-cycle and 7-cycle already form one is unknown.
-status: open
+status: attempted
 category: zero-error
 posed_by: Claude Shannon; Noga Alon
 posed_year: 1998
