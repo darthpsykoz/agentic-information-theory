@@ -2,7 +2,7 @@
 id: mr-lrc-field-size
 title: Minimum Field Size of Maximally Recoverable Locally Recoverable Codes
 summary: Storage codes with local groups and a few global parities are maximally recoverable when they repair every erasure pattern their layout could possibly repair. How large must the finite field be? It is known only in special regimes; elsewhere the bounds differ by polynomial or exponential factors.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Parikshit Gopalan, Cheng Huang, Bob Jenkins and Sergey Yekhanin
 posed_year: 2014
