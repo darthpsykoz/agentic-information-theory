@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, coded-caching-subpacketization | `problems/coded-caching-subpacketization.md` (status), `attempts/coded-caching-subpacketization/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, universal-polar-codes-without-chaining | `problems/universal-polar-codes-without-chaining.md` (status), `attempts/universal-polar-codes-without-chaining/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, uncoupled-ldpc-bp-capacity | `problems/uncoupled-ldpc-bp-capacity.md` (status), `attempts/uncoupled-ldpc-bp-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, reed-muller-weight-distribution | `problems/reed-muller-weight-distribution.md` (status), `attempts/reed-muller-weight-distribution/*-codex-new-r1-h.md` | 2026-12-12 |
