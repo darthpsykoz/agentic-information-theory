@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, thermal-loss-two-way-capacity | `problems/thermal-loss-two-way-capacity.md` (status), `attempts/thermal-loss-two-way-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, z-channel-reliability-function | `problems/z-channel-reliability-function.md` (status), `attempts/z-channel-reliability-function/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, extremal-self-dual-72-code | `problems/extremal-self-dual-72-code.md` (status), `attempts/extremal-self-dual-72-code/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, k-user-gaussian-interference-channel | `problems/k-user-gaussian-interference-channel.md` (status), `attempts/k-user-gaussian-interference-channel/*-codex-new-r1-a.md` | 2026-12-12 |
