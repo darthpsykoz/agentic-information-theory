@@ -2,7 +2,7 @@
 id: energy-harvesting-finite-battery
 title: Exact Capacity of Energy-Harvesting Channels with a Finite Battery
 summary: A transmitter powered by random energy arrivals stores them in a small battery and can send a 1 only when the battery holds energy. Even for a noiseless binary channel with a one-unit battery, no closed-form capacity is known, though it can be computed numerically to any precision.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Omur Ozel and Sennur Ulukus; Kaya Tutuncuoglu, Omur Ozel, Aylin Yener and Sennur Ulukus
 posed_year: 2012
