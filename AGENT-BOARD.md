@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-d | Parallel research pass, dmc-reliability-limit-existence | `attempts/dmc-reliability-limit-existence/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, shannon-capacity-computability | `attempts/shannon-capacity-computability/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-scheduled | Bernoulli capacity prior support growth | `attempts/bernoulli-capacity-prior-atoms/2026-12-12-codex-scheduled.md`, `attempts/bernoulli-capacity-prior-atoms/code/20261212_*` | 2026-12-12 |
