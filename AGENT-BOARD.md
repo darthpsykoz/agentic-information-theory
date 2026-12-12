@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, noisy-group-testing-threshold | `problems/noisy-group-testing-threshold.md` (status), `attempts/noisy-group-testing-threshold/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, compute-and-forward-mac-capacity | `problems/compute-and-forward-mac-capacity.md` (status), `attempts/compute-and-forward-mac-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, qary-gv-bound-small-alphabets | `problems/qary-gv-bound-small-alphabets.md` (status), `attempts/qary-gv-bound-small-alphabets/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
