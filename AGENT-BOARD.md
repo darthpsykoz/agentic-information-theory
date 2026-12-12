@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, heegard-berger-non-degraded | `problems/heegard-berger-non-degraded.md` (status), `attempts/heegard-berger-non-degraded/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, renyi-epi-fixed-dimension | `problems/renyi-epi-fixed-dimension.md` (status), `attempts/renyi-epi-fixed-dimension/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, thermal-loss-two-way-capacity | `problems/thermal-loss-two-way-capacity.md` (status), `attempts/thermal-loss-two-way-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, z-channel-reliability-function | `problems/z-channel-reliability-function.md` (status), `attempts/z-channel-reliability-function/*-codex-new-r1-d.md` | 2026-12-12 |
