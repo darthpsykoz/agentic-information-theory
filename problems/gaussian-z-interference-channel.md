@@ -2,7 +2,7 @@
 id: gaussian-z-interference-channel
 title: Capacity Region of the Weak Gaussian Z-Interference Channel
 summary: Two links share a Gaussian channel, but only one receiver hears interference from the other transmitter, and that interference is weak. The maximum sum rate and the corner points are known, but the curved part of the capacity region between them is not.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Max H. M. Costa
 posed_year: 1985
