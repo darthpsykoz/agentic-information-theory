@@ -2,7 +2,7 @@
 id: bc-two-confidential-messages
 title: Capacity Region of the Broadcast Channel with Two Mutually Confidential Messages
 summary: A transmitter sends a private message to each of two receivers, and each message must stay secret from the other receiver. With one confidential message the answer has been known since 1978, and the Gaussian multi-antenna case is solved, but for general discrete channels the region is open.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Ruoheng Liu, Ivana Marić, Predrag Spasojević and Roy D. Yates
 posed_year: 2008
