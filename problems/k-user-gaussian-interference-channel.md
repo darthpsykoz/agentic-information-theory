@@ -2,7 +2,7 @@
 id: k-user-gaussian-interference-channel
 title: Constant-Gap Capacity of the K-User Gaussian Interference Channel (K ≥ 3)
 summary: With two transmitter–receiver pairs sharing a Gaussian channel, capacity is known to within one bit. With three or more pairs, interference alignment gives the right high-SNR scaling for almost all gains, but no constant-gap characterization exists for arbitrary fixed channel gains.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Viveck R. Cadambe and Syed A. Jafar; Raul H. Etkin, David N. C. Tse and Hua Wang
 posed_year: 2008
