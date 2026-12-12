@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, mimo-interference-channel-constant-dof | `problems/mimo-interference-channel-constant-dof.md` (status), `attempts/mimo-interference-channel-constant-dof/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, poisson-channel-isi-bandwidth | `problems/poisson-channel-isi-bandwidth.md` (status), `attempts/poisson-channel-isi-bandwidth/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, rll-constrained-noisy-capacity | `problems/rll-constrained-noisy-capacity.md` (status), `attempts/rll-constrained-noisy-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, fsc-feedback-capacity-non-unifilar | `problems/fsc-feedback-capacity-non-unifilar.md` (status), `attempts/fsc-feedback-capacity-non-unifilar/*-codex-new-r1-c.md` | 2026-12-12 |
