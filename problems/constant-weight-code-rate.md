@@ -2,7 +2,7 @@
 id: constant-weight-code-rate
 title: Asymptotic Rate of Binary Constant-Weight Codes
 summary: Constant-weight codes are binary codes in which every codeword has the same number of ones. How fast can their size grow with the length at a given relative weight and minimum distance? As for unrestricted binary codes, a large gap separates the best constructions from the best upper bounds.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Robert McEliece, Eugene Rodemich, Howard Rumsey and Lloyd Welch; Ronald Graham and Neil Sloane
 posed_year: 1977
