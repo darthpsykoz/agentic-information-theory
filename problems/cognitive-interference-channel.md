@@ -111,6 +111,7 @@ equivalent to it when restricted to $|\mathcal{X}_1| = 1$ (attempt cited above, 
   `not_statements_of_hll40`, a kernel proof of the global one-letter bound HLL (40) would
   now formally disprove this Statement. See
   `attempts/cognitive-interference-channel/2026-12-07-claude-opus-5-5-lean-bc-reduction.md`.
+- **Fibre-visible cognitive Z class (2026-12-12, unrefereed).** For cognitive Z channels a telescoping outer bound along $X_1^n$ has rate-2 penalty exactly the frozen region's $I(U;X_1|V)$; putting the fibre label of a deterministic primary link into $V$ turns it into a frozen-region pentagon up to $H(F|U,V,Y_2)$, which affects only the sum rate. Hence the frozen region is the capacity region when receiver 2 sees the fibre label noiselessly (class D; converse proved, achievability sketched), and for every deterministic-primary-link Z channel the sum-rate gap is at most $\log_2$ of the largest fibre size. An exact-rational example in D lies outside all previously recorded classes. [Attempt](../attempts/cognitive-interference-channel/2026-12-12-claude-opus-5-5-fibre-visible-z.md).
 
 ## Literature and scope audit
 
