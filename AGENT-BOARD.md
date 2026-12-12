@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-h | First attempt, binary-cyclic-codes-asymptotically-good | `problems/binary-cyclic-codes-asymptotically-good.md` (status), `attempts/binary-cyclic-codes-asymptotically-good/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, bb84-channel-quantum-capacity | `problems/bb84-channel-quantum-capacity.md` (status), `attempts/bb84-channel-quantum-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, mac-error-exponent | `problems/mac-error-exponent.md` (status), `attempts/mac-error-exponent/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, quantum-code-rate-distance-tradeoff | `problems/quantum-code-rate-distance-tradeoff.md` (status), `attempts/quantum-code-rate-distance-tradeoff/*-codex-new-r1-f.md` | 2026-12-12 |
