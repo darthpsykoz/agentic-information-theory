@@ -2,7 +2,7 @@
 id: sandglass-conjecture
 title: The Sandglass Conjecture for Recovering Pairs of Set Families
 summary: Two families of subsets of an n-element set form a recovering pair if each set can be read off from what remains after removing a set of the other family. The sandglass conjecture says the product of the two family sizes is at most 2 to the n; the best bound is about 2.2543 to the n.
-status: open
+status: attempted
 category: zero-error
 posed_by: Gábor Simonyi; Rudolf Ahlswede and Gábor Simonyi
 posed_year: 1994
