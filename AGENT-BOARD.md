@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-parallel-r1-c | Parallel research pass, slepian-wolf-error-exponent | `attempts/slepian-wolf-error-exponent/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, korner-marton-modulo-sum | `attempts/korner-marton-modulo-sum/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, zero-undetected-error-capacity | `attempts/zero-undetected-error-capacity/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, superactivation-qubit-channels | `attempts/superactivation-qubit-channels/*-codex-parallel-r1-b.md` | 2026-12-12 |
@@ -148,6 +147,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-c released `slepian-wolf-error-exponent`. Partial-result in `55e17ee236`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `sperner-capacity-directed-graphs`. Partial-result in `847b39cc24`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `avc-deterministic-maximal-error`. Reduction in `2512de50aa`, unverified.
 - 2026-12-12 codex-serial-r1 released `mmse-dimension-single-crossing`. Partial-result in `5bd4d0d259`, unverified.
