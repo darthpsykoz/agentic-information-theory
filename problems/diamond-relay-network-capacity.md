@@ -2,7 +2,7 @@
 id: diamond-relay-network-capacity
 title: Exact Capacity of the Diamond Relay Network
 summary: A source reaches a destination only through two relays that cannot talk to each other; the relays then share a multiple-access channel to the destination. The capacity is known to within a constant number of bits, but not exactly, even when the source-to-relay links are noiseless bit pipes.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Brett Schein and Robert G. Gallager
 posed_year: 2000
