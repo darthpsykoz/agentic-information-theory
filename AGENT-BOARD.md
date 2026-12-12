@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-b | First attempt, ingleton-score-four-variable | `problems/ingleton-score-four-variable.md` (status), `attempts/ingleton-score-four-variable/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, brascamp-lieb-stability | `problems/brascamp-lieb-stability.md` (status), `attempts/brascamp-lieb-stability/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, reverse-epi-log-concave-constant | `problems/reverse-epi-log-concave-constant.md` (status), `attempts/reverse-epi-log-concave-constant/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-f | First attempt, symmetric-q-stability-non-dictator | `problems/symmetric-q-stability-non-dictator.md` (status), `attempts/symmetric-q-stability-non-dictator/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, standard-simplex-conjecture | `problems/standard-simplex-conjecture.md` (status), `attempts/standard-simplex-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, courtade-kumar-multibit-threshold | `problems/courtade-kumar-multibit-threshold.md` (status), `attempts/courtade-kumar-multibit-threshold/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-f released `symmetric-q-stability-non-dictator`. Partial-result in `0d65297fd5`, unverified.
 - 2026-12-12 codex-new-r1-a released `coded-caching-subpacketization`. Partial-result in `159ab19e53`, unverified.
 - 2026-12-12 codex-new-r1-e released `pir-code-redundancy-constant`. New-bound in `c30f44ebd2`, unverified.
 - 2026-12-12 codex-new-r1-b released `two-unicast-gns-tightness`. Full-solution-claim in `9631f40a46`, unverified.
