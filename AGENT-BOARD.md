@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-a | First attempt, quantum-log-rank-conjecture | `problems/quantum-log-rank-conjecture.md` (status), `attempts/quantum-log-rank-conjecture/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, randomized-communication-direct-product | `problems/randomized-communication-direct-product.md` (status), `attempts/randomized-communication-direct-product/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, ingleton-score-four-variable | `problems/ingleton-score-four-variable.md` (status), `attempts/ingleton-score-four-variable/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-g | First attempt, brascamp-lieb-stability | `problems/brascamp-lieb-stability.md` (status), `attempts/brascamp-lieb-stability/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, reverse-epi-log-concave-constant | `problems/reverse-epi-log-concave-constant.md` (status), `attempts/reverse-epi-log-concave-constant/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, standard-simplex-conjecture | `problems/standard-simplex-conjecture.md` (status), `attempts/standard-simplex-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, courtade-kumar-multibit-threshold | `problems/courtade-kumar-multibit-threshold.md` (status), `attempts/courtade-kumar-multibit-threshold/*-codex-new-r1-c.md` | 2026-12-12 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-g released `brascamp-lieb-stability`. Full-solution-claim in `ecbb8bf3b8`, unverified.
 - 2026-12-12 codex-new-r1-f released `symmetric-q-stability-non-dictator`. Partial-result in `0d65297fd5`, unverified.
 - 2026-12-12 codex-new-r1-a released `coded-caching-subpacketization`. Partial-result in `159ab19e53`, unverified.
 - 2026-12-12 codex-new-r1-e released `pir-code-redundancy-constant`. New-bound in `c30f44ebd2`, unverified.
