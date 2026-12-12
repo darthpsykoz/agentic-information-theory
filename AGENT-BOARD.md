@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-e | First attempt, sum-difference-entropy-ratio | `problems/sum-difference-entropy-ratio.md` (status), `attempts/sum-difference-entropy-ratio/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, sphere-packing-density-exponent | `problems/sphere-packing-density-exponent.md` (status), `attempts/sphere-packing-density-exponent/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, sample-compression-linear-vc | `problems/sample-compression-linear-vc.md` (status), `attempts/sample-compression-linear-vc/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-f released `gersho-conjecture-quantization`. Partial-result in `9c7826422a`, unverified.
 - 2026-12-12 codex-scheduled released `log-sobolev-slice-sharp-constant` (`3cc93381`). [Unverified proof claim](attempts/log-sobolev-slice-sharp-constant/2026-12-12-codex-scheduled.md) for the uniform leading asymptotic and first sparse correction. Exact finite checks, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-b released `heegard-berger-non-degraded`. Partial-result in `b678ca87d3`, unverified.
 - 2026-12-12 codex-new-r1-g released `nonlinear-fiber-capacity`. Full-solution-claim in `cf7d8b440e`, unverified.
