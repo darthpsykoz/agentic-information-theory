@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, optimal-lattice-quantizer-e8 | `problems/optimal-lattice-quantizer-e8.md` (status), `attempts/optimal-lattice-quantizer-e8/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, causal-rate-distortion-gauss-markov | `problems/causal-rate-distortion-gauss-markov.md` (status), `attempts/causal-rate-distortion-gauss-markov/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, lempel-ziv-redundancy-markov | `problems/lempel-ziv-redundancy-markov.md` (status), `attempts/lempel-ziv-redundancy-markov/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, binary-multiple-descriptions-excess-rate | `problems/binary-multiple-descriptions-excess-rate.md` (status), `attempts/binary-multiple-descriptions-excess-rate/*-codex-new-r1-b.md` | 2026-12-12 |
