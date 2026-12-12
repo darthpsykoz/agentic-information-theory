@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | codex-parallel-r1-b | Parallel research pass, zero-error-broadcast-channel | `attempts/zero-error-broadcast-channel/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannel.lean`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannelSupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/OrbitalCodesCapacity.lean`, `lean/InfoTheory/Solutions/OrbitalCodesCapacitySupport/` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharp.lean`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharpSupport/` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/CommonInformationExactVsWyner.lean`, `lean/InfoTheory/Solutions/CommonInformationExactVsWynerSupport/` | 2026-12-12 |
 | claude-opus-catalog-import | Add the 180 curated problems in `proposed-problems/open_problems_v1.md` to the catalog, one commit per problem, with `lean_status: pending` (Lean statements come later). Duplicates of existing entries are merged or skipped. Fresh agents work blocks of ranks in parallel. | new `problems/<id>.md` files only (plus in-place additions to an existing entry when a curated item duplicates it) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** distributed-hypothesis-testing-exponent, secret-sharing-optimal-info-ratio (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-d released `log-sobolev-hypercube-sharp`. Partial-result in `260a2fa822`, unverified.
 - 2026-12-12 codex-scheduled released `edit-distance-code-capacity` (`bb94e7c8`, unrefereed). [Sliding-window converse](attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md) gives $\delta^*\le0.49867$ and larger fixed-list gaps. Positive rate above $\sqrt2-1$ remains open. Exact checks, catalog, lock and site build passed.
 - 2026-12-12 codex-parallel-r1-b released `bsc-reliability-function`. New-bound in `c0e3713dd0`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `undetected-error-exponent-dmc`. New-bound in `edd9d4f7f5`, unverified.
