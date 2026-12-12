@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-g | First attempt, diamond-relay-network-capacity | `problems/diamond-relay-network-capacity.md` (status), `attempts/diamond-relay-network-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hidden-markov-entropy-rate | `problems/hidden-markov-entropy-rate.md` (status), `attempts/hidden-markov-entropy-rate/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, depolarizing-two-way-capacity | `problems/depolarizing-two-way-capacity.md` (status), `attempts/depolarizing-two-way-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
-| codex-new-r1-d | First attempt, gilbert-elliott-channel-capacity | `problems/gilbert-elliott-channel-capacity.md` (status), `attempts/gilbert-elliott-channel-capacity/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Burst deletion code redundancy | `problems/burst-deletion-code-redundancy.md` (status), `attempts/burst-deletion-code-redundancy/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, two-way-relay-channel-capacity | `problems/two-way-relay-channel-capacity.md` (status), `attempts/two-way-relay-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
@@ -155,6 +154,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `gilbert-elliott-channel-capacity`. Full-solution-claim in `dfb9c8a52d`, unverified.
 - 2026-12-12 codex-new-r1-f released `trapdoor-channel-capacity`. Partial-result in `ef59ff8101`, unverified.
 - 2026-12-12 codex-new-r1-e released `higher-order-mds-field-size`. New-bound in `d6808ccaa2`, unverified.
 - 2026-12-12 codex-new-r1-c released `mac-second-order-region`. Partial-result in `8523b866bc`, unverified.
