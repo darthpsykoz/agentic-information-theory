@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-a | First attempt, lrc-availability-distance | `problems/lrc-availability-distance.md` (status), `attempts/lrc-availability-distance/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, talagrand-convolution-conjecture | `problems/talagrand-convolution-conjecture.md` (status), `attempts/talagrand-convolution-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, mutually-unbiased-bases-composite | `problems/mutually-unbiased-bases-composite.md` (status), `attempts/mutually-unbiased-bases-composite/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-e | First attempt, gaussian-primitive-relay-finite-snr | `problems/gaussian-primitive-relay-finite-snr.md` (status), `attempts/gaussian-primitive-relay-finite-snr/*-codex-new-r1-e.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-e released `gaussian-primitive-relay-finite-snr`. New-bound in `633b4be592`, unverified.
 - 2026-12-12 codex-new-r1-d released `wyner-ziv-excess-distortion-exponent`. New-bound in `11da8c288c`, unverified.
 - 2026-12-12 codex-new-r1-f released `entanglement-assisted-zero-error-capacity`. Partial-result in `cd3460bef6`, unverified.
 - 2026-12-12 codex-new-r1-g released `shannon-capacity-c9`. New-bound in `22332fbd30`, unverified.
