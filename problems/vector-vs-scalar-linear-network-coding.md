@@ -2,7 +2,7 @@
 id: vector-vs-scalar-linear-network-coding
 title: Gap Between Vector-Linear and Scalar-Linear Network Coding Capacity
 summary: In network coding, nodes may combine whole blocks of symbols with matrices (vector-linear codes) or single field symbols (scalar-linear codes). Vector codes can succeed where scalar codes fail over every field. Can the rate advantage of vector-linear codes grow without bound as networks grow?
-status: open
+status: attempted
 category: network-coding
 posed_by: Sun, Yang, Li and Yeung; Joseph Connelly and Kenneth Zeger
 posed_year: 2015
