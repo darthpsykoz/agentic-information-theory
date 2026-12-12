@@ -2,7 +2,7 @@
 id: hard-square-entropy-constant
 title: Exact Value of the Hard-Square Entropy Constant
 summary: How many binary grids have no two adjacent ones? The count grows like a constant raised to the grid area, and this constant gives the capacity of the simplest two-dimensional constrained code. It is known to many digits, but no formula is known, nor whether it is algebraic.
-status: open
+status: attempted
 category: coding-theory
 posed_by: folklore (statistical mechanics; constrained coding)
 posed_year: 1980
