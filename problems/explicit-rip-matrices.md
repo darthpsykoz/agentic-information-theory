@@ -2,7 +2,7 @@
 id: explicit-rip-matrices
 title: Explicit Restricted Isometry Matrices Beyond the Square-Root Bottleneck
 summary: Random matrices let compressed sensing recover any sparse signal from few measurements, with sparsity almost as large as the number of measurements. Explicit constructions only reach about its square root. Can a deterministic matrix beat that bottleneck by a visible margin?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Jean Bourgain, Stephen Dilworth, Kevin Ford, Sergei Konyagin, and Denka Kutzarova (as the square-root bottleneck)
 posed_year: 2011
