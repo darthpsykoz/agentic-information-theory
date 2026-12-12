@@ -2,7 +2,7 @@
 id: nof-set-disjointness
 title: Randomized Number-on-Forehead Communication Complexity of Set Disjointness for Three or More Players
 summary: Three or more players each see everyone's input except their own and must decide whether all their sets share a common element. For two players the cost is linear in the universe size. Already for three players the best lower and upper bounds are polynomially far apart.
-status: open
+status: attempted
 category: source-coding
 posed_by: folklore (multiparty communication complexity)
 posed_year: 1994
