@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, sample-compression-linear-vc | `problems/sample-compression-linear-vc.md` (status), `attempts/sample-compression-linear-vc/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, fixed-t-deletion-code-redundancy | `problems/fixed-t-deletion-code-redundancy.md` (status), `attempts/fixed-t-deletion-code-redundancy/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, nonlinear-fiber-capacity | `problems/nonlinear-fiber-capacity.md` (status), `attempts/nonlinear-fiber-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
