@@ -2,7 +2,7 @@
 id: collision-channel-ternary-feedback
 title: Maximum Stable Throughput of the Slotted Collision Channel with Ternary Feedback
 summary: Infinitely many users share a slotted channel where simultaneous packets collide, and everyone hears only whether each slot was idle, a success, or a collision. The best possible stable throughput has been stuck between about 0.4878 and 0.5683 packets per slot for almost forty years.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Robert G. Gallager; B. S. Tsybakov and V. A. Mikhailov
 posed_year: 1978
