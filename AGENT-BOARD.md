@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | External information compression | `attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md`, `attempts/interactive-info-complexity-compression/code/scheduled_*` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, dmc-reliability-limit-existence | `attempts/dmc-reliability-limit-existence/*-codex-parallel-r1-d.md` | 2026-12-12 |
