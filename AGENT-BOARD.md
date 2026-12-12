@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-line-relay-network | `problems/gaussian-line-relay-network.md` (status), `attempts/gaussian-line-relay-network/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, carbon-copying-dirty-paper | `problems/carbon-copying-dirty-paper.md` (status), `attempts/carbon-copying-dirty-paper/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-g | First attempt, mac-error-exponent | `problems/mac-error-exponent.md` (status), `attempts/mac-error-exponent/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-g released `mac-error-exponent`. Partial-result in `834d445ab4`, unverified.
 - 2026-12-12 codex-new-r1-f released `quantum-code-rate-distance-tradeoff`. Partial-result in `822391e501`, unverified.
 - 2026-12-12 codex-new-r1-h released `binary-cyclic-codes-asymptotically-good`. Partial-result in `9ad132d8bc`, unverified.
 - 2026-12-12 codex-new-r1-a released `vector-gaussian-multiterminal-source-coding`. Partial-result in `1b8fd6f862`, unverified.
