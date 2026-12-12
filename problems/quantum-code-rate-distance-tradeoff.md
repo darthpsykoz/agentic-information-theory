@@ -2,7 +2,7 @@
 id: quantum-code-rate-distance-tradeoff
 title: Asymptotic Rate–Distance Tradeoff of Quantum Error-Correcting Codes
 summary: What is the best rate of a qubit quantum error-correcting code whose distance is a fixed fraction of its length? Random stabilizer codes reach positive rate up to relative distance about 0.189, while linear-programming bounds only rule out distances beyond one third. The true tradeoff is unknown.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Peter Shor and Raymond Laflamme; Eric Rains; Alexei Ashikhmin and Simon Litsyn
 posed_year: 1999
