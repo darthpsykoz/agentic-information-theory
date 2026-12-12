@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, optical-intensity-channel-capacity | `problems/optical-intensity-channel-capacity.md` (status), `attempts/optical-intensity-channel-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sunflower-conjecture | `problems/sunflower-conjecture.md` (status), `attempts/sunflower-conjecture/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
