@@ -2,7 +2,7 @@
 id: quantum-channel-discrimination-chernoff
 title: Symmetric Error Exponent of Adaptive Quantum Channel Discrimination
 summary: Given many uses of an unknown quantum channel, one of two known candidates, how fast can the probability of guessing wrong go to zero? For quantum states and classical channels the answer is a known formula. For quantum channels, where adaptive strategies can beat parallel ones, no computable formula is known.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Masahito Hayashi; Farzin Salek, Masahito Hayashi and Andreas Winter
 posed_year: 2009
