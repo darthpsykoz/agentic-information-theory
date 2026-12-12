@@ -2,7 +2,7 @@
 id: randomized-communication-direct-product
 title: Strong Direct Product Conjecture for Randomized Communication Complexity of Total Functions
 summary: Solving k independent copies of a two-party problem with less than k times the communication of one copy should make success exponentially unlikely. This strong direct product conjecture is open for total Boolean functions; known bounds lose a square root of k or hold only for restricted protocols.
-status: open
+status: attempted
 category: source-coding
 posed_by: Folklore (direct product question in communication complexity)
 posed_year: 2012
