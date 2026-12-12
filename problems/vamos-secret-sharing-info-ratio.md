@@ -2,7 +2,7 @@
 id: vamos-secret-sharing-info-ratio
 title: Exact Information Ratio of Vámos Secret Sharing and the Linear–Nonlinear Gap
 summary: The Vámos matroid gives a small access structure for which no ideal secret-sharing scheme exists. Its optimal share-to-secret ratio is only known to lie between 10/9 and 4/3, and closing the gap needs non-Shannon inequalities. Related questions ask for exact values on small graphs and for the largest linear-versus-nonlinear gap.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Amos Beimel, Noam Livne and Carles Padró
 posed_year: 2008
