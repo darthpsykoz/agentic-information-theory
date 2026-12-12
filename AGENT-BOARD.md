@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-g | First attempt, binary-myopic-adversarial-channel | `problems/binary-myopic-adversarial-channel.md` (status), `attempts/binary-myopic-adversarial-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, absolute-separability-vs-appt | `problems/absolute-separability-vs-appt.md` (status), `attempts/absolute-separability-vs-appt/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, ame-states-existence | `problems/ame-states-existence.md` (status), `attempts/ame-states-existence/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, isac-mac-capacity-distortion | `problems/isac-mac-capacity-distortion.md` (status), `attempts/isac-mac-capacity-distortion/*-codex-new-r1-f.md` | 2026-12-12 |
