@@ -2,7 +2,7 @@
 id: gaussian-thermal-amplifier-quantum-capacity
 title: Quantum Capacity of the Bosonic Gaussian Thermal Amplifier Channel
 summary: A phase-insensitive optical amplifier with gain G adds noise from a thermal environment. Its quantum capacity is known exactly only when the environment is at zero temperature. With any thermal noise, both the capacity and the noise level at which it vanishes are unknown.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Filippo Caruso and Vittorio Giovannetti; Michael Wolf, David Pérez-García, and Geza Giedke
 posed_year: 2007
