@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-a | First attempt, gaussian-x-channel-capacity | `problems/gaussian-x-channel-capacity.md` (status), `attempts/gaussian-x-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `problems/binary-markov-rate-distortion.md` (status and corrections), `attempts/binary-markov-rate-distortion/` | 2026-12-12 |
 | codex-new-r1-d | First attempt, energy-harvesting-finite-battery | `problems/energy-harvesting-finite-battery.md` (status), `attempts/energy-harvesting-finite-battery/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-b | First attempt, noisy-group-testing-threshold | `problems/noisy-group-testing-threshold.md` (status), `attempts/noisy-group-testing-threshold/*-codex-new-r1-b.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -151,6 +150,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-b released `noisy-group-testing-threshold`. Full-solution-claim in `e98d5634b5`, unverified.
 - 2026-12-12 codex-new-r1-c released `qary-gv-bound-small-alphabets`. New-bound in `ba51d6da25`, unverified.
 - 2026-12-12 codex-new-r1-a released `compute-and-forward-mac-capacity`. New-bound in `dbbd35881f`, unverified.
 - 2026-12-12 codex-new-r1-d released `planted-clique-threshold`. Partial-result in `f3d730d3ab`, unverified.
