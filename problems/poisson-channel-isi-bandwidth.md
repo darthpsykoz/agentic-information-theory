@@ -2,7 +2,7 @@
 id: poisson-channel-isi-bandwidth
 title: Capacity of the Poisson Photon-Counting Channel with Intersymbol Interference or Bandwidth Limits
 summary: Photon-counting optical and molecular links are modelled as Poisson channels. Without bandwidth limits their capacity is known in closed form, but once each count also depends on the previous input, as with slow molecules or limited bandwidth, even the two-tap case has unknown capacity and unknown best input.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Shlomo Shamai (Shitz) and Amos Lapidoth; Aminian, Gohari, Mirmohseni and Nasiri-Kenari
 posed_year: 1993
