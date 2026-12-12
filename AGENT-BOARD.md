@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, quantum-code-rate-distance-tradeoff | `problems/quantum-code-rate-distance-tradeoff.md` (status), `attempts/quantum-code-rate-distance-tradeoff/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, optical-intensity-channel-capacity | `problems/optical-intensity-channel-capacity.md` (status), `attempts/optical-intensity-channel-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sunflower-conjecture | `problems/sunflower-conjecture.md` (status), `attempts/sunflower-conjecture/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
