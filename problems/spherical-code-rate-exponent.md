@@ -2,7 +2,7 @@
 id: spherical-code-rate-exponent
 title: Exponential Rate of Spherical Codes at a Fixed Minimum Angle
 summary: How many points can be placed on a high-dimensional sphere with every pair separated by at least a fixed angle? The count grows exponentially with the dimension, but at every angle between zero and ninety degrees the true growth rate lies strictly between a 1959 random-coding bound and linear-programming upper bounds.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Claude E. Shannon; Grigorii A. Kabatiansky and Vladimir I. Levenshtein
 posed_year: 1959
