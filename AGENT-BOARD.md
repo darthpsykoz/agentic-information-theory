@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, thermal-attenuator-quantum-capacity | `problems/thermal-attenuator-quantum-capacity.md` (status), `attempts/thermal-attenuator-quantum-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, diamond-relay-network-capacity | `problems/diamond-relay-network-capacity.md` (status), `attempts/diamond-relay-network-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hidden-markov-entropy-rate | `problems/hidden-markov-entropy-rate.md` (status), `attempts/hidden-markov-entropy-rate/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, depolarizing-two-way-capacity | `problems/depolarizing-two-way-capacity.md` (status), `attempts/depolarizing-two-way-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
