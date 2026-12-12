@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, dmc-reliability-limit-existence | `attempts/dmc-reliability-limit-existence/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, shannon-capacity-computability | `attempts/shannon-capacity-computability/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuity.lean`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuitySupport/` | 2026-12-12 |
