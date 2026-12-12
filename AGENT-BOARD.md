@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-f | First attempt, coded-matrix-multiplication-recovery-threshold | `problems/coded-matrix-multiplication-recovery-threshold.md` (status), `attempts/coded-matrix-multiplication-recovery-threshold/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, regularized-relative-entropy-entanglement-additivity | `problems/regularized-relative-entropy-entanglement-additivity.md` (status), `attempts/regularized-relative-entropy-entanglement-additivity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, quantum-mac-quantum-capacity-region | `problems/quantum-mac-quantum-capacity-region.md` (status), `attempts/quantum-mac-quantum-capacity-region/*-codex-new-r1-a.md` | 2026-12-12 |
-| codex-new-r1-h | First attempt, information-velocity-bsc-tandem | `problems/information-velocity-bsc-tandem.md` (status), `attempts/information-velocity-bsc-tandem/*-codex-new-r1-h.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, one fresh agent at a time. **In flight:** quantum-rate-distortion-single-letter | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `information-velocity-bsc-tandem`. Partial-result in `c01dd8bc22`, unverified.
 - 2026-12-12 codex-new-r1-d released `quantum-rate-distortion-single-letter`. Full-solution-claim in `9847170ad3`, unverified.
 - 2026-12-12 codex-new-r1-e released `quantum-sdpi-tensorization`. Full-solution-claim in `9f16bc38a5`, unverified.
 - 2026-12-12 codex-new-r1-c released `coded-trace-reconstruction`. New-bound in `569f18dda4`, unverified.
