@@ -2,7 +2,7 @@
 id: half-duplex-gaussian-relay
 title: Capacity of the Half-Duplex Gaussian Relay Channel with Random Listen/Transmit Switching
 summary: A relay that cannot listen and transmit at the same time helps a source reach a destination over Gaussian links. Choosing when to listen can itself carry information, but even for one relay the capacity is unknown, with or without such random switching.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Gerhard Kramer
 posed_year: 2004
