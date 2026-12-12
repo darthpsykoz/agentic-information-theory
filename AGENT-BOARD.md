@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-g | First attempt, vamos-secret-sharing-info-ratio | `problems/vamos-secret-sharing-info-ratio.md` (status), `attempts/vamos-secret-sharing-info-ratio/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, nof-set-disjointness | `problems/nof-set-disjointness.md` (status), `attempts/nof-set-disjointness/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, quantum-log-rank-conjecture | `problems/quantum-log-rank-conjecture.md` (status), `attempts/quantum-log-rank-conjecture/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, randomized-communication-direct-product | `problems/randomized-communication-direct-product.md` (status), `attempts/randomized-communication-direct-product/*-codex-new-r1-e.md` | 2026-12-12 |
