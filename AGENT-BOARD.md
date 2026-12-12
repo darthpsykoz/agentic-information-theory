@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, spiked-tensor-pca-threshold | `problems/spiked-tensor-pca-threshold.md` (status), `attempts/spiked-tensor-pca-threshold/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, generalized-amplitude-damping-quantum-capacity | `problems/generalized-amplitude-damping-quantum-capacity.md` (status), `attempts/generalized-amplitude-damping-quantum-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, wiener-phase-noise-capacity | `problems/wiener-phase-noise-capacity.md` (status), `attempts/wiener-phase-noise-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, explicit-gilbert-varshamov-binary | `problems/explicit-gilbert-varshamov-binary.md` (status), `attempts/explicit-gilbert-varshamov-binary/*-codex-new-r1-d.md` | 2026-12-12 |
