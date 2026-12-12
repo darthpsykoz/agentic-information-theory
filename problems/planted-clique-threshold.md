@@ -2,7 +2,7 @@
 id: planted-clique-threshold
 title: Computational Threshold of the Planted Clique Problem
 summary: A random graph may hide a planted clique of k vertices. Statistically it can be detected once k exceeds about 2 log n, yet every known fast algorithm needs k near the square root of n. Can efficient algorithms beat the square root, or is there a provable barrier?
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Mark Jerrum
 posed_year: 1992
