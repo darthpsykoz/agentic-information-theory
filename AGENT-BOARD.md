@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, communication-constrained-closeness-testing | `problems/communication-constrained-closeness-testing.md` (status), `attempts/communication-constrained-closeness-testing/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, learning-sparse-parities-with-noise | `problems/learning-sparse-parities-with-noise.md` (status), `attempts/learning-sparse-parities-with-noise/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, explicit-rip-matrices | `problems/explicit-rip-matrices.md` (status), `attempts/explicit-rip-matrices/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
