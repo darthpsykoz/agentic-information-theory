@@ -2,7 +2,7 @@
 id: gaussian-wiretap-helper-jammer
 title: Secrecy Capacity of the Gaussian Wiretap Channel with a Helping Jammer
 summary: A sender talks to a receiver while an eavesdropper listens, and an independent helper who knows nothing about the message transmits only to confuse the eavesdropper. At high SNR structured jamming is known to be optimal and Gaussian noise is not, but the exact secrecy capacity at finite SNR is unknown.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Ender Tekin and Aylin Yener
 posed_year: 2008
