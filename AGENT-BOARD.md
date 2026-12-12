@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, gaussian-ceo-correlated-noise | `problems/gaussian-ceo-correlated-noise.md` (status), `attempts/gaussian-ceo-correlated-noise/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, half-duplex-gaussian-relay | `problems/half-duplex-gaussian-relay.md` (status), `attempts/half-duplex-gaussian-relay/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, erasure-bc-feedback-k-receivers | `problems/erasure-bc-feedback-k-receivers.md` (status), `attempts/erasure-bc-feedback-k-receivers/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, fading-bc-no-csit | `problems/fading-bc-no-csit.md` (status), `attempts/fading-bc-no-csit/*-codex-new-r1-e.md` | 2026-12-12 |
