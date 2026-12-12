@@ -2,7 +2,7 @@
 id: rll-constrained-noisy-capacity
 title: Capacity of the No-Consecutive-Ones (1,∞)-RLL Constrained BSC and BEC Without Feedback
 summary: Binary inputs may never contain two ones in a row, and are then sent over a channel that flips or erases bits. What is the capacity? Without noise it is the log of the golden ratio, and with feedback the erasure case is solved, but without feedback no formula is known.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Ephraim Zehavi and Jack K. Wolf
 posed_year: 1988
