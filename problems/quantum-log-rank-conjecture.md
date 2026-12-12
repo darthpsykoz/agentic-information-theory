@@ -2,7 +2,7 @@
 id: quantum-log-rank-conjecture
 title: The Quantum Log-Rank Conjecture and Quantum–Classical Separations for Total Functions
 summary: Is the quantum communication cost of every two-party Boolean function bounded by a polynomial in the logarithm of the rank of its communication matrix? The best general bound is about the square root of the rank. Related 2026 preprints separate quantum and classical communication for total functions.
-status: open
+status: attempted
 category: quantum-info
 posed_by: folklore (quantum analogue of the Lovász–Saks log-rank conjecture)
 posed_year: 2002
