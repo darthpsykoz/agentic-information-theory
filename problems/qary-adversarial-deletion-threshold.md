@@ -2,7 +2,7 @@
 id: qary-adversarial-deletion-threshold
 title: Zero-Rate Threshold of q-ary Adversarial Insertion–Deletion Codes
 summary: What is the largest fraction of adversarial insertions and deletions that positive-rate codes over a q-letter alphabet can correct? For the four-letter DNA alphabet the answer lies between two thirds and just under three quarters; for large alphabets even the leading constant is unknown.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Boris Bukh, Venkatesan Guruswami and Johan Håstad
 posed_year: 2017
