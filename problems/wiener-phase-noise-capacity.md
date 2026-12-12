@@ -2,7 +2,7 @@
 id: wiener-phase-noise-capacity
 title: Capacity of the Discrete-Time and Oversampled Wiener Phase Noise Channel
 summary: Oscillator drift makes the carrier phase wander as a random walk while Gaussian noise is added. The capacity of this channel is known only to within several bits at moderate power, and the high-power growth rate is unknown when the receiver samples faster than once per symbol.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Amos Lapidoth; Hassan Ghozlan and Gerhard Kramer
 posed_year: 2002
