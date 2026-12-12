@@ -2,7 +2,7 @@
 id: qary-gv-bound-small-alphabets
 title: Smallest Alphabet Size for Beating the q-ary Gilbert–Varshamov Bound
 summary: Algebraic-geometry codes beat the classical Gilbert–Varshamov rate guarantee over alphabets of 46 or more symbols. For every alphabet of 3 to 45 symbols it is unknown whether any code family does better. What is the smallest alphabet where the bound fails to be optimal?
-status: open
+status: attempted
 category: coding-theory
 posed_by: folklore after Tsfasman, Vlăduţ and Zink
 posed_year: 1982
