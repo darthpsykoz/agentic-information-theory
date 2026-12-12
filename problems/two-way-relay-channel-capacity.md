@@ -2,7 +2,7 @@
 id: two-way-relay-channel-capacity
 title: Exact Capacity of the Gaussian Two-Way Relay Channel
 summary: Two terminals with no direct link exchange messages through a single relay. Lattice codes let the relay forward the sum of both signals and come within half a bit per user of the cut-set bound, but the exact capacity is unknown even when every link has the same signal-to-noise ratio.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Boris Rankov and Armin Wittneben
 posed_year: 2007
