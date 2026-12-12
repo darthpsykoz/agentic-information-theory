@@ -2,7 +2,7 @@
 id: reed-muller-covering-radius
 title: Covering Radius of Reed–Muller Codes (Maximum Nonlinearity of Boolean Functions)
 summary: How far can a Boolean function on m variables be from every affine function? This equals the covering radius of the first-order Reed–Muller code. The answer is known for even m and for odd m up to 9 but open for every odd m from 11 on; for m = 11 it lies between 996 and 1000.
-status: open
+status: attempted
 category: coding-theory
 posed_by: classical; see Cohen, Honkala, Litsyn and Lobstein (1997)
 posed_year: 1972
