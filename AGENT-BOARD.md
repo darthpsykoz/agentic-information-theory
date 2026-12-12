@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, log-rank-conjecture | `problems/log-rank-conjecture.md` (status), `attempts/log-rank-conjecture/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, lrc-availability-distance | `problems/lrc-availability-distance.md` (status), `attempts/lrc-availability-distance/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, talagrand-convolution-conjecture | `problems/talagrand-convolution-conjecture.md` (status), `attempts/talagrand-convolution-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, mutually-unbiased-bases-composite | `problems/mutually-unbiased-bases-composite.md` (status), `attempts/mutually-unbiased-bases-composite/*-codex-new-r1-b.md` | 2026-12-12 |
