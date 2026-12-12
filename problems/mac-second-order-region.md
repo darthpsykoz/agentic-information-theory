@@ -2,7 +2,7 @@
 id: mac-second-order-region
 title: Second-Order Coding Region of the Two-User Multiple-Access Channel
 summary: For a single-user channel the backoff from capacity at finite block length is governed by one number, the dispersion. For two senders sharing a channel, the corresponding second-order region is unknown, even for the Gaussian multiple-access channel, because no converse matches the best inner bounds.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Vincent Y. F. Tan and Oliver Kosut
 posed_year: 2014
