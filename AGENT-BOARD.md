@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-a | First attempt, mismatched-decoding-capacity | `problems/mismatched-decoding-capacity.md` (status), `attempts/mismatched-decoding-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, perfect-codes-non-prime-power | `problems/perfect-codes-non-prime-power.md` (status), `attempts/perfect-codes-non-prime-power/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, compound-miso-bc-finite-state | `problems/compound-miso-bc-finite-state.md` (status), `attempts/compound-miso-bc-finite-state/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-g | First attempt, random-insertion-channel | `problems/random-insertion-channel.md` (status), `attempts/random-insertion-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-g released `random-insertion-channel`. Partial-result in `8046efb860`, unverified.
 - 2026-12-12 codex-new-r1-f released `ising-channel-capacity`. Partial-result in `52e666dea1`, unverified.
 - 2026-12-12 codex-new-r1-d released `unsourced-random-access-limits`. Partial-result in `abc574a3f2`, unverified.
 - 2026-12-12 codex-new-r1-b released `noncoherent-rayleigh-capacity`. New-bound in `4a46a3a03d`, unverified.
