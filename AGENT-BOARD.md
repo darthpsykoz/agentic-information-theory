@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-c | First attempt, courtade-kumar-multibit-threshold | `problems/courtade-kumar-multibit-threshold.md` (status), `attempts/courtade-kumar-multibit-threshold/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, pir-code-redundancy-constant | `problems/pir-code-redundancy-constant.md` (status), `attempts/pir-code-redundancy-constant/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, two-unicast-gns-tightness | `problems/two-unicast-gns-tightness.md` (status), `attempts/two-unicast-gns-tightness/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-d | First attempt, vector-vs-scalar-linear-network-coding | `problems/vector-vs-scalar-linear-network-coding.md` (status), `attempts/vector-vs-scalar-linear-network-coding/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, coded-caching-subpacketization | `problems/coded-caching-subpacketization.md` (status), `attempts/coded-caching-subpacketization/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, universal-polar-codes-without-chaining | `problems/universal-polar-codes-without-chaining.md` (status), `attempts/universal-polar-codes-without-chaining/*-codex-new-r1-g.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `vector-vs-scalar-linear-network-coding`. Full-solution-claim in `813afa7e9b`, unverified.
 - 2026-12-12 codex-new-r1-f released `uncoupled-ldpc-bp-capacity`. Full-solution-claim in `f47626bc34`, unverified.
 - 2026-12-12 codex-scheduled released `entropy-estimation-minimax-constant` (`5ca3cd1b`). [Unverified proof claim](attempts/entropy-estimation-minimax-constant/2026-12-12-codex-scheduled.md) for sharp bias-dominated Shannon risk. At $n=S$ the constant lies between 0.226884 and 0.227329. Integer certificate, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-h released `reed-muller-weight-distribution`. Full-solution-claim in `5d7756a75c`, unverified.
