@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, bivariate-gaussian-over-gaussian-mac | `problems/bivariate-gaussian-over-gaussian-mac.md` (status), `attempts/bivariate-gaussian-over-gaussian-mac/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, mismatched-decoding-capacity | `problems/mismatched-decoding-capacity.md` (status), `attempts/mismatched-decoding-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, perfect-codes-non-prime-power | `problems/perfect-codes-non-prime-power.md` (status), `attempts/perfect-codes-non-prime-power/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, compound-miso-bc-finite-state | `problems/compound-miso-bc-finite-state.md` (status), `attempts/compound-miso-bc-finite-state/*-codex-new-r1-e.md` | 2026-12-12 |
