@@ -2,7 +2,7 @@
 id: heegard-berger-non-degraded
 title: Heegard–Berger Rate-Distortion Function with Non-Degraded Side Information
 summary: One encoder compresses a source for two decoders that hold different, non-nested side information, each wanting its own reconstruction quality. The minimum rate is known when one decoder's side information is a degraded version of the other's, but not in general, even for simple binary examples.
-status: open
+status: attempted
 category: source-coding
 posed_by: Chris Heegard and Toby Berger
 posed_year: 1985
