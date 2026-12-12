@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-parallel-r1-d | Parallel research pass, linear-information-inequality-decidability | `attempts/linear-information-inequality-decidability/*-codex-parallel-r1-d.md` | 2026-12-12 |
-| codex-serial-r1 | Parallel research pass, perfect-hashing-four-capacity | `attempts/perfect-hashing-four-capacity/*-codex-serial-r1.md` | 2026-12-12 |
+| codex-serial-r1 | Parallel research pass, perfect-hashing-four-capacity | `attempts/perfect-hashing-four-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacity.lean`, `lean/InfoTheory/Solutions/PerfectHashingFourCapacitySupport/` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRate.lean`, `lean/InfoTheory/Solutions/LocallyCorrectableCodesConstantRateSupport/` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/PirCodedCollusionCapacity.lean`, `lean/InfoTheory/Solutions/PirCodedCollusionCapacitySupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** binary-duplication-channel, correlated-sources-over-bc, less-noisy-bc-four-receivers, shannon-capacity-c7 (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
