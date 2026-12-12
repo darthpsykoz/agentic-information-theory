@@ -2,7 +2,7 @@
 id: hadamard-conjecture
 title: The Hadamard Matrix Conjecture
 summary: A Hadamard matrix is a square matrix of plus and minus ones whose rows are mutually orthogonal; its rows give optimal binary codes. Such matrices can exist only in orders 1, 2 and multiples of 4. Does one exist for every multiple of 4? The smallest open order is now 2396.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Jacques Hadamard; Raymond Paley
 posed_year: 1933
