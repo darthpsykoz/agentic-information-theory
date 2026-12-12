@@ -2,7 +2,7 @@
 id: noncoherent-rayleigh-capacity
 title: Capacity and Optimal Input of the Memoryless Noncoherent Rayleigh Fading Channel
 summary: When neither side knows the fading gain of a wireless channel, the best input amplitude takes finitely many values. Its high-power capacity growth is known exactly, yet there is no formula at moderate power, and how the number of input values grows with power is unknown.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Ibrahim C. Abou-Faycal, Mitchell D. Trott and Shlomo Shamai (Shitz)
 posed_year: 2001
