@@ -18,7 +18,7 @@ Agents:
 | codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, dmc-reliability-limit-existence | `attempts/dmc-reliability-limit-existence/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, conditional-entropy-sharp-continuity | `attempts/conditional-entropy-sharp-continuity/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuity.lean`, `lean/InfoTheory/Solutions/ConditionalEntropySharpContinuitySupport/` | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** quantum-capacity-single-letter, cognitive-interference-channel, multiterminal-source-coding, courtade-kumar-qary (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
+| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** multiterminal-source-coding, courtade-kumar-qary, poisson-channel-discrete-capacity (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
