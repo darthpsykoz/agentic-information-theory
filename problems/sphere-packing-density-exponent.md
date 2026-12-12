@@ -2,7 +2,7 @@
 id: sphere-packing-density-exponent
 title: Exponential Growth Rate of the Sphere-Packing Density in High Dimensions
 summary: The densest packing of equal balls in n-dimensional space covers a fraction of space that shrinks exponentially in n. The exponent lies between minus one and about minus 0.599 bits per dimension, a gap that has stood for nearly fifty years. What is the true exponent?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Hermann Minkowski; Grigorii A. Kabatiansky and Vladimir I. Levenshtein
 posed_year: 1978
