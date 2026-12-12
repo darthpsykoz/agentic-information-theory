@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Fixed-length single-user BSC feedback reliability | `attempts/bsc-feedback-reliability-function/2026-12-12-codex-scheduled.md`, supporting code in that directory | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, zero-error-broadcast-channel | `attempts/zero-error-broadcast-channel/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannel.lean`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannelSupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/OrbitalCodesCapacity.lean`, `lean/InfoTheory/Solutions/OrbitalCodesCapacitySupport/` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md`, `lean/InfoTheory/Solutions/CommonInformationExactVsWyner.lean`, `lean/InfoTheory/Solutions/CommonInformationExactVsWynerSupport/` | 2026-12-12 |
