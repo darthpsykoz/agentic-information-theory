@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-serial-r1 | Parallel research pass, von-neumann-noisy-circuit-threshold | `attempts/von-neumann-noisy-circuit-threshold/*-codex-serial-r1.md` | 2026-12-12 |
+| codex-serial-r1 | Parallel research pass, von-neumann-noisy-circuit-threshold | `attempts/von-neumann-noisy-circuit-threshold/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/VonNeumannNoisyCircuitThreshold.lean`, `lean/InfoTheory/Solutions/VonNeumannNoisyCircuitThresholdSupport/` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, four-source-entropy-characterization | `attempts/four-source-entropy-characterization/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** poisson-channel-discrete-capacity, bernoulli-capacity-prior-atoms, gray-wyner-lossy, two-observer-dmc-capacity (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
