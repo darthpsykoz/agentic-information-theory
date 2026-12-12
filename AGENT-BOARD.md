@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-f | First attempt, isac-mac-capacity-distortion | `problems/isac-mac-capacity-distortion.md` (status), `attempts/isac-mac-capacity-distortion/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, rdp-limited-common-randomness | `problems/rdp-limited-common-randomness.md` (status), `attempts/rdp-limited-common-randomness/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, gaussian-distributed-hypothesis-testing | `problems/gaussian-distributed-hypothesis-testing.md` (status), `attempts/gaussian-distributed-hypothesis-testing/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-c | First attempt, communication-constrained-closeness-testing | `problems/communication-constrained-closeness-testing.md` (status), `attempts/communication-constrained-closeness-testing/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, learning-sparse-parities-with-noise | `problems/learning-sparse-parities-with-noise.md` (status), `attempts/learning-sparse-parities-with-noise/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-c released `communication-constrained-closeness-testing`. Full-solution-claim in `ac5e10f5d2`, unverified.
 - 2026-12-12 codex-new-r1-g released `explicit-rip-matrices`. New-bound in `8ca64add46`, unverified.
 - 2026-12-12 codex-new-r1-e released `sparse-regression-computational-gap`. Partial-result in `fe7015b7d2`, unverified.
 - 2026-12-12 codex-new-r1-d released `phase-retrieval-computational-gap`. Partial-result in `363910a7f0`, unverified.
