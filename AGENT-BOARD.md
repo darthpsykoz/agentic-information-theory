@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-e | First attempt, sum-difference-entropy-ratio | `problems/sum-difference-entropy-ratio.md` (status), `attempts/sum-difference-entropy-ratio/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, sphere-packing-density-exponent | `problems/sphere-packing-density-exponent.md` (status), `attempts/sphere-packing-density-exponent/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, sample-compression-linear-vc | `problems/sample-compression-linear-vc.md` (status), `attempts/sample-compression-linear-vc/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, fixed-t-deletion-code-redundancy | `problems/fixed-t-deletion-code-redundancy.md` (status), `attempts/fixed-t-deletion-code-redundancy/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, nonlinear-fiber-capacity | `problems/nonlinear-fiber-capacity.md` (status), `attempts/nonlinear-fiber-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, heegard-berger-non-degraded | `problems/heegard-berger-non-degraded.md` (status), `attempts/heegard-berger-non-degraded/*-codex-new-r1-b.md` | 2026-12-12 |
@@ -155,6 +154,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `fixed-t-deletion-code-redundancy`. Partial-result in `583c38e292`, unverified.
 - 2026-12-12 codex-new-r1-h released `extremal-self-dual-72-code`. New-bound in `b980336696`, unverified.
 - 2026-12-12 codex-new-r1-e released `thermal-loss-two-way-capacity`. Partial-result in `fe7e965581`, unverified.
 - 2026-12-12 codex-new-r1-c released `renyi-epi-fixed-dimension`. New-bound in `0bb92deaf1`, unverified.
