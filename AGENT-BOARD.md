@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-f | First attempt, zero-error-ternary-adder-mac | `problems/zero-error-ternary-adder-mac.md` (status), `attempts/zero-error-ternary-adder-mac/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, sandglass-conjecture | `problems/sandglass-conjecture.md` (status), `attempts/sandglass-conjecture/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, cover-free-family-rate | `problems/cover-free-family-rate.md` (status), `attempts/cover-free-family-rate/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, perfect-k-hashing-asymptotic-rate | `problems/perfect-k-hashing-asymptotic-rate.md` (status), `attempts/perfect-k-hashing-asymptotic-rate/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, shannon-capacity-odd-cycle-complements | `problems/shannon-capacity-odd-cycle-complements.md` (status), `attempts/shannon-capacity-odd-cycle-complements/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, dp-adaptive-composition-odometer | `problems/dp-adaptive-composition-odometer.md` (status), `attempts/dp-adaptive-composition-odometer/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, ldp-interactivity-separation | `problems/ldp-interactivity-separation.md` (status), `attempts/ldp-interactivity-separation/*-codex-new-r1-e.md` | 2026-12-12 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `perfect-k-hashing-asymptotic-rate`. Partial-result in `12ce9a1a28`, unverified.
 - 2026-12-12 codex-new-r1-f released `private-gaussian-mean-unknown-covariance`. Partial-result in `e0c265c995`, unverified.
 - 2026-12-12 codex-new-r1-h released `renyi-resolvability-exponent`. Full-solution-claim in `b853ee18c8`, unverified.
 - 2026-12-12 codex-new-r1-d released `interactive-coding-capacity-bec`. New-bound in `ced0c849d6`, unverified.
