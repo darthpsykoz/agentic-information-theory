@@ -2,7 +2,7 @@
 id: communication-constrained-closeness-testing
 title: Sample Complexity of Closeness Testing under Communication Constraints
 summary: Many users each hold one sample and may send only a few bits to a referee who must decide whether two unknown distributions are equal or far apart. Uniformity testing in this setting is solved; for closeness testing, and for the value of multi-round interaction, tight bounds are open.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Jayadev Acharya, Clément L. Canonne, and Himanshu Tyagi
 posed_year: 2020
