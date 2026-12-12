@@ -2,7 +2,7 @@
 id: witsenhausen-counterexample
 title: Optimal Cost in Witsenhausen's Counterexample
 summary: Two controllers act in sequence on a Gaussian state; the second sees it only through noise, so the first can help by signalling through its action. Nonlinear policies beat linear ones, but the optimal cost and policy are unknown, with a factor-4.5 gap at the standard benchmark.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Hans S. Witsenhausen
 posed_year: 1968
