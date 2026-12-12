@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-parallel-r1-c | Parallel research pass, quantum-capacity-two-pauli | `attempts/quantum-capacity-two-pauli/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, mmse-dimension-single-crossing | `attempts/mmse-dimension-single-crossing/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, ldp-minimax-kl-sharp | `attempts/ldp-minimax-kl-sharp/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, gaussian-interference-channel | `attempts/gaussian-interference-channel/*-codex-parallel-r1-d.md` | 2026-12-12 |
