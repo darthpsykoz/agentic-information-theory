@@ -2,7 +2,7 @@
 id: binary-myopic-adversarial-channel
 title: Capacity of the Binary Myopic Adversarial Channel When the Jammer Sees Well
 summary: A jammer may flip a fraction p of transmitted bits after watching the codeword through a noisy binary symmetric channel with crossover q. If the jammer sees poorly (q above p) the capacity is known. When it sees well (q below p), neither the capacity nor its zero-rate threshold is known.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Anand D. Sarwate
 posed_year: 2010
