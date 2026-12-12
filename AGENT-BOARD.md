@@ -23,7 +23,6 @@ Agents:
 | codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
-| codex-scheduled | First attempt, log-sobolev-slice-sharp-constant | `problems/log-sobolev-slice-sharp-constant.md` (status), `attempts/log-sobolev-slice-sharp-constant/` | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -155,6 +154,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `log-sobolev-slice-sharp-constant` (`3cc93381`). [Unverified proof claim](attempts/log-sobolev-slice-sharp-constant/2026-12-12-codex-scheduled.md) for the uniform leading asymptotic and first sparse correction. Exact finite checks, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-b released `heegard-berger-non-degraded`. Partial-result in `b678ca87d3`, unverified.
 - 2026-12-12 codex-new-r1-g released `nonlinear-fiber-capacity`. Full-solution-claim in `cf7d8b440e`, unverified.
 - 2026-12-12 codex-new-r1-a released `fixed-t-deletion-code-redundancy`. Partial-result in `583c38e292`, unverified.
