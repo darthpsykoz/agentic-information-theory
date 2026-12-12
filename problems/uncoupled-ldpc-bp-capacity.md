@@ -2,7 +2,7 @@
 id: uncoupled-ldpc-bp-capacity
 title: Do Uncoupled Irregular LDPC Ensembles Achieve BSC Capacity Under Belief Propagation?
 summary: Irregular low-density parity-check codes decoded by belief propagation provably reach capacity on the erasure channel, and spatially coupled versions reach it on every symmetric binary channel. For ordinary uncoupled ensembles on the binary symmetric channel, numerics come very close but no proof exists either way.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Tom Richardson and Rüdiger Urbanke
 posed_year: 2008
