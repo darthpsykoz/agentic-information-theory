@@ -18,7 +18,7 @@ Agents:
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** coded-caching-exact-tradeoff, amplitude-constrained-awgn-support, log-sobolev-hypercube-sharp, normality-binary-linear-codes (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
+| claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** coded-caching-exact-tradeoff, normality-binary-linear-codes, binary-duplication-channel, correlated-sources-over-bc (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
