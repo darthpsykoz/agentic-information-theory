@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-a | First attempt, mismatched-decoding-capacity | `problems/mismatched-decoding-capacity.md` (status), `attempts/mismatched-decoding-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, perfect-codes-non-prime-power | `problems/perfect-codes-non-prime-power.md` (status), `attempts/perfect-codes-non-prime-power/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, compound-miso-bc-finite-state | `problems/compound-miso-bc-finite-state.md` (status), `attempts/compound-miso-bc-finite-state/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-d | First attempt, unsourced-random-access-limits | `problems/unsourced-random-access-limits.md` (status), `attempts/unsourced-random-access-limits/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, ising-channel-capacity | `problems/ising-channel-capacity.md` (status), `attempts/ising-channel-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, random-insertion-channel | `problems/random-insertion-channel.md` (status), `attempts/random-insertion-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `unsourced-random-access-limits`. Partial-result in `abc574a3f2`, unverified.
 - 2026-12-12 codex-new-r1-b released `noncoherent-rayleigh-capacity`. New-bound in `4a46a3a03d`, unverified.
 - 2026-12-12 codex-new-r1-c released `binary-input-isi-capacity`. Full-solution-claim in `398cd1caf6`, unverified.
 - 2026-12-12 codex-new-r1-a released `spiked-tensor-pca-threshold`. Partial-result in `036db9dec7`, unverified.
