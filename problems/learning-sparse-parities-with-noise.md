@@ -2,7 +2,7 @@
 id: learning-sparse-parities-with-noise
 title: Time Complexity of Learning Sparse Parities with Noise
 summary: A hidden parity of k out of n bits is observed through random examples whose labels are flipped with constant probability. Few samples suffice in principle, but the best algorithms take about n to the 0.8k time. What is the true exponent? The dense version is equally open.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Avrim Blum, Adam Kalai, and Hal Wasserman
 posed_year: 2003
