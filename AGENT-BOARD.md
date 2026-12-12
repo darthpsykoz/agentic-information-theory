@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-serial-r1 | Parallel research pass, von-neumann-noisy-circuit-threshold | `attempts/von-neumann-noisy-circuit-threshold/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, four-source-entropy-characterization | `attempts/four-source-entropy-characterization/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, primitive-relay-channel-bsc | `attempts/primitive-relay-channel-bsc/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-scheduled | External information compression | `attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md`, `attempts/interactive-info-complexity-compression/code/scheduled_*` | 2026-12-12 |
