@@ -2,7 +2,7 @@
 id: ldp-interactivity-separation
 title: Interactive versus Non-Interactive Local Differential Privacy for Natural Testing Tasks
 summary: Under local differential privacy each user randomizes their own data before sharing it. Letting users see earlier messages helps exponentially for some contrived problems and not at all for basic distribution estimation. For natural tasks such as independence testing, how many extra samples non-interactive protocols need is unknown.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Matthew Joseph, Jieming Mao, Seth Neel and Aaron Roth
 posed_year: 2019
