@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-h | First attempt, learning-sparse-parities-with-noise | `problems/learning-sparse-parities-with-noise.md` (status), `attempts/learning-sparse-parities-with-noise/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, explicit-rip-matrices | `problems/explicit-rip-matrices.md` (status), `attempts/explicit-rip-matrices/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
-| codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `phase-retrieval-computational-gap`. Partial-result in `363910a7f0`, unverified.
 - 2026-12-12 codex-new-r1-f released `zero-error-ternary-adder-mac`. New-bound in `b9785c07e1`, unverified.
 - 2026-12-12 codex-new-r1-a released `shannon-capacity-random-graphs`. Partial-result in `06b18cc486`, unverified.
 - 2026-12-12 codex-new-r1-b released `hypergraph-sbm-weak-recovery`. Partial-result in `343c59cf6a`, unverified.
