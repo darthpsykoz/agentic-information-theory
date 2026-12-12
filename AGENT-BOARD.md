@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, noncoherent-mimo-fading-memory | `problems/noncoherent-mimo-fading-memory.md` (status), `attempts/noncoherent-mimo-fading-memory/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hadamard-conjecture | `problems/hadamard-conjecture.md` (status), `attempts/hadamard-conjecture/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, reed-muller-covering-radius | `problems/reed-muller-covering-radius.md` (status), `attempts/reed-muller-covering-radius/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, mimo-interference-channel-constant-dof | `problems/mimo-interference-channel-constant-dof.md` (status), `attempts/mimo-interference-channel-constant-dof/*-codex-new-r1-a.md` | 2026-12-12 |
