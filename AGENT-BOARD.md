@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, gilbert-elliott-channel-capacity | `problems/gilbert-elliott-channel-capacity.md` (status), `attempts/gilbert-elliott-channel-capacity/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Burst deletion code redundancy | `problems/burst-deletion-code-redundancy.md` (status), `attempts/burst-deletion-code-redundancy/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, two-way-relay-channel-capacity | `problems/two-way-relay-channel-capacity.md` (status), `attempts/two-way-relay-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, higher-order-mds-field-size | `problems/higher-order-mds-field-size.md` (status), `attempts/higher-order-mds-field-size/*-codex-new-r1-e.md` | 2026-12-12 |
