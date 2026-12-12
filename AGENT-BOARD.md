@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, lempel-ziv-redundancy-markov | `problems/lempel-ziv-redundancy-markov.md` (status), `attempts/lempel-ziv-redundancy-markov/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, binary-multiple-descriptions-excess-rate | `problems/binary-multiple-descriptions-excess-rate.md` (status), `attempts/binary-multiple-descriptions-excess-rate/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-source-broadcast-bandwidth-mismatch | `problems/gaussian-source-broadcast-bandwidth-mismatch.md` (status), `attempts/gaussian-source-broadcast-bandwidth-mismatch/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gaussian-ceo-correlated-noise | `problems/gaussian-ceo-correlated-noise.md` (status), `attempts/gaussian-ceo-correlated-noise/*-codex-new-r1-f.md` | 2026-12-12 |
