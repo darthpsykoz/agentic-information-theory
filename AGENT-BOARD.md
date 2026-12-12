@@ -16,7 +16,6 @@ Agents:
 | codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `problems/binary-markov-rate-distortion.md` (status and corrections), `attempts/binary-markov-rate-distortion/` | 2026-12-12 |
 | codex-new-r1-d | First attempt, energy-harvesting-finite-battery | `problems/energy-harvesting-finite-battery.md` (status), `attempts/energy-harvesting-finite-battery/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, noisy-group-testing-threshold | `problems/noisy-group-testing-threshold.md` (status), `attempts/noisy-group-testing-threshold/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, compute-and-forward-mac-capacity | `problems/compute-and-forward-mac-capacity.md` (status), `attempts/compute-and-forward-mac-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, qary-gv-bound-small-alphabets | `problems/qary-gv-bound-small-alphabets.md` (status), `attempts/qary-gv-bound-small-alphabets/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -151,6 +150,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `compute-and-forward-mac-capacity`. New-bound in `dbbd35881f`, unverified.
 - 2026-12-12 codex-new-r1-d released `planted-clique-threshold`. Partial-result in `f3d730d3ab`, unverified.
 - 2026-12-12 codex-new-r1-b released `oblivious-transfer-capacity-bsc`. New-bound in `228b4dbdd8`, unverified.
 - 2026-12-12 codex-scheduled released `bsc-feedback-reliability-function` (`e9064649`, unrefereed). [Fixed-message prefactors](attempts/bsc-feedback-reliability-function/2026-12-12-codex-scheduled.md) are computable when every question separates the two leaders, with unrestricted bounds. Positive-rate reliability remains open. Rational checker, catalog, lock and site build passed.
