@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-g | First attempt, nonlinear-fiber-capacity | `problems/nonlinear-fiber-capacity.md` (status), `attempts/nonlinear-fiber-capacity/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, gersho-conjecture-quantization | `problems/gersho-conjecture-quantization.md` (status), `attempts/gersho-conjecture-quantization/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, heegard-berger-non-degraded | `problems/heegard-berger-non-degraded.md` (status), `attempts/heegard-berger-non-degraded/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-c | First attempt, renyi-epi-fixed-dimension | `problems/renyi-epi-fixed-dimension.md` (status), `attempts/renyi-epi-fixed-dimension/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, thermal-loss-two-way-capacity | `problems/thermal-loss-two-way-capacity.md` (status), `attempts/thermal-loss-two-way-capacity/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, extremal-self-dual-72-code | `problems/extremal-self-dual-72-code.md` (status), `attempts/extremal-self-dual-72-code/*-codex-new-r1-h.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-c released `renyi-epi-fixed-dimension`. New-bound in `0bb92deaf1`, unverified.
 - 2026-12-12 codex-new-r1-d released `z-channel-reliability-function`. Partial-result in `82a9559d6c`, unverified.
 - 2026-12-12 codex-new-r1-a released `k-user-gaussian-interference-channel`. Partial-result in `dd9de7d0b2`, unverified.
 - 2026-12-12 codex-new-r1-g released `gaussian-mac-wiretap-channel`. Partial-result in `f2ddc1cb69`, unverified.
