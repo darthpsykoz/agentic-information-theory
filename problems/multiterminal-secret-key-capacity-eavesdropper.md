@@ -2,7 +2,7 @@
 id: multiterminal-secret-key-capacity-eavesdropper
 title: Secret Key Capacity of Three or More Terminals with Eavesdropper Side Information
 summary: Several parties observe correlated data and talk over a public channel to agree on a shared secret key, while an eavesdropper hears everything and has correlated data of her own. Without her data the key capacity is known exactly; with it, no formula is known for three or more terminals.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Imre Csiszár and Prakash Narayan
 posed_year: 2004
