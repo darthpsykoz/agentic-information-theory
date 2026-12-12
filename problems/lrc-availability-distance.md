@@ -2,7 +2,7 @@
 id: lrc-availability-distance
 title: Optimal Minimum Distance of Locally Recoverable Codes with Availability
 summary: In distributed storage, a lost symbol should be recoverable from a few others, in several disjoint ways so that hot data can be read in parallel. What is the best minimum distance such a code can have? Known upper bounds are tight only in special parameter ranges.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Wang, Zhang and Liu; Tamo, Barg and Frolov
 posed_year: 2015
