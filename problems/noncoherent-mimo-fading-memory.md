@@ -2,7 +2,7 @@
 id: noncoherent-mimo-fading-memory
 title: High-SNR Capacity of the Noncoherent MIMO Fading Channel with Memory
 summary: In a multi-antenna wireless channel the fading gains drift over time and nobody knows them. How fast does capacity grow with power? For one antenna the growth rate is given by the zeros of the fading spectrum, but with several transmit and more receive antennas it is unknown.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Amos Lapidoth; Tobias Koch and Amos Lapidoth
 posed_year: 2005
