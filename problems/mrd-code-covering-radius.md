@@ -2,7 +2,7 @@
 id: mrd-code-covering-radius
 title: Covering Radius and Classification of Maximum Rank Distance Codes
 summary: Maximum rank distance codes are the optimal codes for matrices under the rank metric, used in network coding and cryptography. Which of them cover the space as tightly as possible, and which leave some matrix one step further away? Their classification is open even for 5-by-5 binary matrices.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Maximilien Gadouleau and Zhiyuan Yan
 posed_year: 2008
