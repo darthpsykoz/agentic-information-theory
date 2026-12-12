@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, oblivious-transfer-capacity-bsc | `problems/oblivious-transfer-capacity-bsc.md` (status), `attempts/oblivious-transfer-capacity-bsc/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, jscc-dispersion-network-degenerate | `problems/jscc-dispersion-network-degenerate.md` (status), `attempts/jscc-dispersion-network-degenerate/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, hard-square-entropy-constant | `problems/hard-square-entropy-constant.md` (status), `attempts/hard-square-entropy-constant/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, substitution-deletion-channel | `problems/substitution-deletion-channel.md` (status), `attempts/substitution-deletion-channel/*-codex-new-r1-d.md` | 2026-12-12 |
