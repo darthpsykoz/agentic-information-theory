@@ -2,7 +2,7 @@
 id: two-unicast-gns-tightness
 title: Capacity of Directed Two-Unicast Networks and the Generalized Network Sharing Bound
 summary: Two senders share a directed network, each sending to its own receiver. Even this two-session case has no known capacity formula for general link capacities. Is a simple cut-based outer bound, the generalized network sharing bound, always the exact capacity region?
-status: open
+status: attempted
 category: network-coding
 posed_by: Sudeep Kamath, David Tse and Venkat Anantharam
 posed_year: 2014
