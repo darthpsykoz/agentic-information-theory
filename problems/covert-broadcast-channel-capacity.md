@@ -2,7 +2,7 @@
 id: covert-broadcast-channel-capacity
 title: Covert Capacity Region of the Broadcast Channel and Other Multiuser Covert Channels
 summary: Covert communication hides the fact that anything is sent, which limits a sender to about the square root of the blocklength in bits. The constant is known for one user and for multiple-access channels, but not for two receivers sharing one sender without a secret key, nor for fading or general quantum channels.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Vincent Y. F. Tan and Si-Hyeon Lee; Keerthi S. K. Arumugam and Matthieu R. Bloch
 posed_year: 2019
