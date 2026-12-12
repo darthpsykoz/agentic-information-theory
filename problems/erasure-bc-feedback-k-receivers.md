@@ -2,7 +2,7 @@
 id: erasure-bc-feedback-k-receivers
 title: Feedback Capacity Region of the K-Receiver Packet Erasure Broadcast Channel (K ≥ 4)
 summary: A transmitter broadcasts packets to several receivers, each of which loses packets at random and reports back which ones arrived. Network coding of overheard packets achieves the capacity for up to three receivers, but for four or more receivers with different loss rates the exact region is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Leonidas Georgiadis and Leandros Tassiulas; Chih-Chun Wang
 posed_year: 2009
