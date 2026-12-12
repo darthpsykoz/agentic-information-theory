@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-e | First attempt, higher-order-mds-field-size | `problems/higher-order-mds-field-size.md` (status), `attempts/higher-order-mds-field-size/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, anytime-capacity-bsc-feedback | `problems/anytime-capacity-bsc-feedback.md` (status), `attempts/anytime-capacity-bsc-feedback/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, amplitude-constrained-mimo-awgn | `problems/amplitude-constrained-mimo-awgn.md` (status), `attempts/amplitude-constrained-mimo-awgn/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, mac-second-order-region | `problems/mac-second-order-region.md` (status), `attempts/mac-second-order-region/*-codex-new-r1-c.md` | 2026-12-12 |
