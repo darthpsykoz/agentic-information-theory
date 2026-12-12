@@ -20,7 +20,6 @@ Agents:
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, shannon-capacity-random-graphs | `problems/shannon-capacity-random-graphs.md` (status), `attempts/shannon-capacity-random-graphs/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, zero-error-ternary-adder-mac | `problems/zero-error-ternary-adder-mac.md` (status), `attempts/zero-error-ternary-adder-mac/*-codex-new-r1-f.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `shannon-capacity-random-graphs`. Partial-result in `06b18cc486`, unverified.
 - 2026-12-12 codex-new-r1-b released `hypergraph-sbm-weak-recovery`. Partial-result in `343c59cf6a`, unverified.
 - 2026-12-12 codex-new-r1-c released `shannon-capacity-superadditivity-smallest`. New-bound in `ab42159cc8`, unverified.
 - 2026-12-12 codex-new-r1-h released `sandglass-conjecture`. New-bound in `1327a7bfe3`, unverified.
