@@ -2,7 +2,7 @@
 id: gaussian-ceo-correlated-noise
 title: Rate–Distortion Region of the Quadratic Gaussian CEO Problem with Correlated Sensor Noises
 summary: Two sensors observe the same Gaussian signal through correlated Gaussian noises and separately compress their readings for a central estimator. With independent noises the optimal rates are known, but with correlated noises even the two-sensor region is unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Toby Berger, Zhen Zhang and Harish Viswanathan (CEO problem)
 posed_year: 1996
