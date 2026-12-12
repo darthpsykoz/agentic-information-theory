@@ -2,7 +2,7 @@
 id: absolute-separability-vs-appt
 title: Absolute Separability versus Absolute PPT
 summary: Some mixed quantum states stay unentangled however they are rotated by a global unitary; others merely stay positive under partial transpose. The first set is contained in the second. Are the two sets equal? This is known for a qubit paired with any system and open already for two qutrits.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Srinivasan Arunachalam, Nathaniel Johnston, and Vincent Russo
 posed_year: 2015
