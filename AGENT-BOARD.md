@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, ising-channel-capacity | `problems/ising-channel-capacity.md` (status), `attempts/ising-channel-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, binary-input-isi-capacity | `problems/binary-input-isi-capacity.md` (status), `attempts/binary-input-isi-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, random-insertion-channel | `problems/random-insertion-channel.md` (status), `attempts/random-insertion-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, noncoherent-rayleigh-capacity | `problems/noncoherent-rayleigh-capacity.md` (status), `attempts/noncoherent-rayleigh-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
