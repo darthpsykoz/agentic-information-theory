@@ -2,7 +2,7 @@
 id: gaussian-mac-wiretap-channel
 title: Secrecy Capacity Region of the Two-User Gaussian Multiple-Access Wiretap Channel
 summary: Two transmitters send confidential messages to one receiver while an eavesdropper listens. Cooperative jamming and structured codes help, and the high-SNR secure degrees of freedom are known to be 2/3, but the exact secrecy capacity at finite SNR is unknown, even for symmetric channel gains.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Ender Tekin and Aylin Yener
 posed_year: 2008
