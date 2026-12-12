@@ -22,6 +22,7 @@ Agents:
 | codex-new-r1-h | First attempt, causal-rate-distortion-gauss-markov | `problems/causal-rate-distortion-gauss-markov.md` (status), `attempts/causal-rate-distortion-gauss-markov/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
+| codex-scheduled | Sharp minimax risk for entropy estimation | `problems/entropy-estimation-minimax-constant.md` (status), `attempts/entropy-estimation-minimax-constant/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
