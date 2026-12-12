@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, gaussian-line-relay-network | `problems/gaussian-line-relay-network.md` (status), `attempts/gaussian-line-relay-network/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, carbon-copying-dirty-paper | `problems/carbon-copying-dirty-paper.md` (status), `attempts/carbon-copying-dirty-paper/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, binary-cyclic-codes-asymptotically-good | `problems/binary-cyclic-codes-asymptotically-good.md` (status), `attempts/binary-cyclic-codes-asymptotically-good/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, bb84-channel-quantum-capacity | `problems/bb84-channel-quantum-capacity.md` (status), `attempts/bb84-channel-quantum-capacity/*-codex-new-r1-c.md` | 2026-12-12 |
