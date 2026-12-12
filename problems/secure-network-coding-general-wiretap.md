@@ -2,7 +2,7 @@
 id: secure-network-coding-general-wiretap
 title: Secure Network Coding Capacity for General Wiretap Collections
 summary: A source multicasts a secret message through a network while an eavesdropper may tap any one set of links from a given list. If the list is all sets of k links, the answer is the min-cut minus k. For general lists no computable formula is known, and linear codes are not enough.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Ning Cai and Raymond W. Yeung
 posed_year: 2002
