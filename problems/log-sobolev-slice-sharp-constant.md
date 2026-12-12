@@ -2,7 +2,7 @@
 id: log-sobolev-slice-sharp-constant
 title: Sharp Modified Log-Sobolev Constant on the Boolean Slice, and Stability of Log-Sobolev Inequalities
 summary: Log-Sobolev constants measure how fast random walks forget their start, in the sense of entropy. For the walk that swaps an element in and out of a fixed-size subset, the order of the constant is known but not the sharp constant. A companion question asks how stable the log-Sobolev inequality is.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: folklore, following Lee and Yau
 posed_year: 1998
