@@ -2,7 +2,7 @@
 id: phase-retrieval-computational-gap
 title: Information–Computation Gap for Full Recovery in Gaussian Phase Retrieval
 summary: A signal is measured only through magnitudes of random linear projections. Exact recovery is possible in principle once measurements exceed the dimension, but known efficient algorithms need about 13 percent more. Is that narrow gap a genuine computational barrier, or can a better algorithm close it?
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Jean Barbier, Florent Krzakala, Nicolas Macris, Léo Miolane, and Lenka Zdeborová
 posed_year: 2019
