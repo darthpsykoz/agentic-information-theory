@@ -2,7 +2,7 @@
 id: trapdoor-channel-capacity
 title: Capacity of Blackwell's Trapdoor Channel Without Feedback
 summary: In Blackwell's trapdoor channel the sender drops balls into a box that already holds one, and a random one of the two falls out. With feedback the capacity is known exactly, the logarithm of the golden ratio. Without feedback it lies between 0.572 and about 0.585 bits per use.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: David Blackwell
 posed_year: 1961
