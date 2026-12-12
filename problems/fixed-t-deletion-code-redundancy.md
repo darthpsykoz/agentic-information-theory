@@ -2,7 +2,7 @@
 id: fixed-t-deletion-code-redundancy
 title: Optimal Redundancy of Two-Deletion-Correcting Binary Codes
 summary: Codes that correct a fixed number t of adversarial bit deletions need about c·log n redundant bits. For one deletion the optimal constant is known, but for two deletions it lies between 2 and 3 (the 3 from a 2026 preprint). What is the right constant?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Vladimir I. Levenshtein
 posed_year: 1966
