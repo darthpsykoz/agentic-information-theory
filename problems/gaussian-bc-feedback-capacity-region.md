@@ -2,7 +2,7 @@
 id: gaussian-bc-feedback-capacity-region
 title: Full Capacity Region of the Two-User Gaussian Broadcast Channel with Feedback
 summary: A transmitter sends separate messages to two receivers with unequal or correlated Gaussian noise and hears back everything they receive. Feedback enlarges the capacity region unless the channel is physically degraded, but the region's boundary is unknown, and so is whether linear feedback schemes are optimal on it.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Lawrence H. Ozarow and S. K. Leung-Yan-Cheong
 posed_year: 1984
