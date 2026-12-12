@@ -2,7 +2,7 @@
 id: graph-entropy-splitting-deficit
 title: Graph Entropy Splitting Deficit of Imperfect Graphs
 summary: For a perfect graph, Körner's graph entropy of the graph and of its complement add up exactly to the source entropy, for every distribution. For imperfect graphs the sum exceeds it. How large must the excess be, for odd cycles and in general? Exact values are unknown.
-status: open
+status: attempted
 category: zero-error
 posed_by: Imre Csiszár, János Körner, László Lovász, Katalin Marton, and Gábor Simonyi (perfect-graph characterization)
 posed_year: 1990
