@@ -2,7 +2,7 @@
 id: single-duplication-sticky-channel
 title: Capacity of the Single-Duplication Binary Sticky Channel
 summary: Each transmitted bit is independently either sent once or doubled. Runs never disappear, so the capacity is a one-dimensional optimization over run lengths. Still, no closed form is known, and nobody has proved that the best run-length distribution uses only finitely many lengths.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Michael Mitzenmacher
 posed_year: 2008
