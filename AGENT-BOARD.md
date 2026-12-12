@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hypergraph-sbm-weak-recovery | `problems/hypergraph-sbm-weak-recovery.md` (status), `attempts/hypergraph-sbm-weak-recovery/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-c | First attempt, shannon-capacity-superadditivity-smallest | `problems/shannon-capacity-superadditivity-smallest.md` (status), `attempts/shannon-capacity-superadditivity-smallest/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, shannon-capacity-random-graphs | `problems/shannon-capacity-random-graphs.md` (status), `attempts/shannon-capacity-random-graphs/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, zero-error-ternary-adder-mac | `problems/zero-error-ternary-adder-mac.md` (status), `attempts/zero-error-ternary-adder-mac/*-codex-new-r1-f.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-c released `shannon-capacity-superadditivity-smallest`. New-bound in `ab42159cc8`, unverified.
 - 2026-12-12 codex-new-r1-h released `sandglass-conjecture`. New-bound in `1327a7bfe3`, unverified.
 - 2026-12-12 codex-new-r1-g released `graph-entropy-splitting-deficit`. Full-solution-claim in `b934df2f67`, unverified.
 - 2026-12-12 codex-new-r1-d released `cover-free-family-rate`. Partial-result in `a46c4f9d0b`, unverified.
