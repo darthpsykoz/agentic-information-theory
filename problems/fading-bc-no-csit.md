@@ -2,7 +2,7 @@
 id: fading-bc-no-csit
 title: Capacity Region of the Two-User Fading Broadcast Channel Without Transmitter Channel Knowledge
 summary: A transmitter sends separate messages to two users over fading wireless links whose gains only the receivers know. When the two fading laws have different shapes, neither user is a degraded version of the other, and even the single-antenna two-user capacity region is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Daniela Tuninetti and Shlomo Shamai
 posed_year: 2004
