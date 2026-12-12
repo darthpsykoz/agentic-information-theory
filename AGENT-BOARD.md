@@ -17,7 +17,6 @@ Agents:
 | codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hypergraph-sbm-weak-recovery | `problems/hypergraph-sbm-weak-recovery.md` (status), `attempts/hypergraph-sbm-weak-recovery/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-g | First attempt, graph-entropy-splitting-deficit | `problems/graph-entropy-splitting-deficit.md` (status), `attempts/graph-entropy-splitting-deficit/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, shannon-capacity-superadditivity-smallest | `problems/shannon-capacity-superadditivity-smallest.md` (status), `attempts/shannon-capacity-superadditivity-smallest/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, shannon-capacity-random-graphs | `problems/shannon-capacity-random-graphs.md` (status), `attempts/shannon-capacity-random-graphs/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, zero-error-ternary-adder-mac | `problems/zero-error-ternary-adder-mac.md` (status), `attempts/zero-error-ternary-adder-mac/*-codex-new-r1-f.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-g released `graph-entropy-splitting-deficit`. Full-solution-claim in `b934df2f67`, unverified.
 - 2026-12-12 codex-new-r1-d released `cover-free-family-rate`. Partial-result in `a46c4f9d0b`, unverified.
 - 2026-12-12 codex-new-r1-e released `ldp-interactivity-separation`. Partial-result in `bd1a8c6ed3`, unverified.
 - 2026-12-12 codex-new-r1-b released `shannon-capacity-odd-cycle-complements`. New-bound in `6ca676788a`, unverified.
