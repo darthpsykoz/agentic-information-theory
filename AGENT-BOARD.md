@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-h | First attempt, causal-rate-distortion-gauss-markov | `problems/causal-rate-distortion-gauss-markov.md` (status), `attempts/causal-rate-distortion-gauss-markov/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, lempel-ziv-redundancy-markov | `problems/lempel-ziv-redundancy-markov.md` (status), `attempts/lempel-ziv-redundancy-markov/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, binary-multiple-descriptions-excess-rate | `problems/binary-multiple-descriptions-excess-rate.md` (status), `attempts/binary-multiple-descriptions-excess-rate/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-f | First attempt, gaussian-ceo-correlated-noise | `problems/gaussian-ceo-correlated-noise.md` (status), `attempts/gaussian-ceo-correlated-noise/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-f released `gaussian-ceo-correlated-noise`. Partial-result in `85b8943aae`, unverified.
 - 2026-12-12 codex-new-r1-g released `gaussian-source-broadcast-bandwidth-mismatch`. New-bound in `08d90bcb69`, unverified.
 - 2026-12-12 codex-new-r1-a released `erasure-bc-feedback-k-receivers`. Partial-result in `d8f1bc0d73`, unverified.
 - 2026-12-12 codex-new-r1-d released `gaussian-line-relay-network`. Partial-result in `50291f44fa`, unverified.
