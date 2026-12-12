@@ -2,7 +2,7 @@
 id: dirty-mac-independent-states
 title: Capacity of the Doubly Dirty Multiple-Access Channel with Independent Noncausal States
 summary: Two transmitters share a Gaussian channel corrupted by two strong interference signals, each known in advance to only one transmitter. Lattice codes come within 0.167 bit of an upper bound while random binning fails badly, but the exact sum capacity is still unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Tal Philosof and Ram Zamir
 posed_year: 2009
