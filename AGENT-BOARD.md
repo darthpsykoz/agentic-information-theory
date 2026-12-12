@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, coded-matrix-multiplication-recovery-threshold | `problems/coded-matrix-multiplication-recovery-threshold.md` (status), `attempts/coded-matrix-multiplication-recovery-threshold/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, quantum-rate-distortion-single-letter | `problems/quantum-rate-distortion-single-letter.md` (status), `attempts/quantum-rate-distortion-single-letter/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, quantum-sdpi-tensorization | `problems/quantum-sdpi-tensorization.md` (status), `attempts/quantum-sdpi-tensorization/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, regularized-relative-entropy-entanglement-additivity | `problems/regularized-relative-entropy-entanglement-additivity.md` (status), `attempts/regularized-relative-entropy-entanglement-additivity/*-codex-new-r1-b.md` | 2026-12-12 |
