@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-serial-r1 | Parallel research pass, linear-rank-entropy-region-n6 | `attempts/linear-rank-entropy-region-n6/*-codex-serial-r1.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, noisy-interactive-communication-rate | `attempts/noisy-interactive-communication-rate/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md` | 2026-12-12 |
