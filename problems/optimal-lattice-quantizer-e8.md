@@ -2,7 +2,7 @@
 id: optimal-lattice-quantizer-e8
 title: Is E8 the Optimal Lattice Quantizer in Eight Dimensions?
 summary: A lattice quantizer rounds each point to the nearest lattice point, and its quality is measured by the normalized mean-squared error. Conway and Sloane conjectured that the E8 lattice is the best such quantizer in eight dimensions, and the Leech lattice in 24. No dimension above four is settled.
-status: open
+status: attempted
 category: source-coding
 posed_by: John Conway and Neil Sloane
 posed_year: 1982
