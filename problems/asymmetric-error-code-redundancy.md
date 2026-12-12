@@ -2,7 +2,7 @@
 id: asymmetric-error-code-redundancy
 title: Optimal Size of Binary Codes Correcting a Fixed Number of Asymmetric Errors
 summary: On a Z-channel a transmitted one can turn into a zero but never the reverse. How large can a binary code of length n be if it corrects any two such errors? The size is of order 2 to the n over n squared, but the exact constant factor is unknown.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Rom Varshamov; Torleiv Kløve
 posed_year: 1973
