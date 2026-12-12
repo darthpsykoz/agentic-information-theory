@@ -43,6 +43,7 @@ Remarkably, for every finite $n$, the exact optimizer $\pi_n^*$ is **not** conti
     - $C_2 = \log_2(17/8) > 1$ bit, so $k_2 \ge 3$.
     - $k_5 = 4$, and $k_n \ge 4$ for $n = 6, 7, 8$. This is certified in ball arithmetic using the uniqueness and symmetry results of Zieder et al.
     - Floating-point continuation gives $k_n = 3$ for $n = 2$–$4$, $4$ for $n = 5$–$8$, and so on up to $k_{75} = 15$.
+    - (2026-12-12, unrefereed numerics) A symmetric solver with homotopy continuation extends the table to $n\le341$, agreeing exactly for $n\le75$ (transition points for $n\ge250$ may be off by one); KKT points are confirmed to 40 digits at $n=100,200,300$. The fit $k_n\approx0.738\,n^{2/3}+1.4$ (free exponent $0.663\pm0.010$) cannot separate $n^{2/3}$ from $\sqrt n\ln n$. [Attempt](../attempts/bernoulli-capacity-prior-atoms/2026-12-12-claude-opus-5-5-endpoint-profile-numerics.md).
     - See `attempts/bernoulli-capacity-prior-atoms/2026-12-01-claude-opus-5-5-kkt-continuation-and-literature.md`.
 - **Structure and rigorous bounds (Dytso group).**
   - Zieder, Favano, Barletta and Dytso (arXiv:2401.12818) prove that $\pi_n^*$ is unique and symmetric with atoms at $0$ and $1$, and that $e^{C_n} \le k_n \le 2 + \lfloor n/2 \rfloor$ (with $C_n$ in nats).
