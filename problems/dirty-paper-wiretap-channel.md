@@ -2,7 +2,7 @@
 id: dirty-paper-wiretap-channel
 title: Secrecy Capacity of the Wiretap Channel with Noncausal State (Dirty-Paper Wiretap Channel)
 summary: A sender knows in advance the interference that will hit both the intended receiver and an eavesdropper, and wants to communicate secretly. Without an eavesdropper the interference costs nothing (dirty-paper coding), but with secrecy the exact capacity is unknown, even for simple Gaussian parameters.
-status: open
+status: attempted
 category: security-privacy
 posed_by: Yanling Chen and A. J. Han Vinck; Chaiyod Mitrpant, A. J. Han Vinck, and Yuan Luo
 posed_year: 2006
