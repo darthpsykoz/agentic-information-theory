@@ -2,7 +2,7 @@
 id: non-grs-mds-codes
 title: Classification and Maximum Length of Non-Reed–Solomon MDS Codes
 summary: Reed–Solomon codes are the standard optimal (MDS) codes. How long can an MDS code be without being equivalent to a Reed–Solomon code? Over fields of odd order, is every MDS code of the maximal length q + 1 a Reed–Solomon code, apart from one known sporadic example?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Beniamino Segre
 posed_year: 1955
