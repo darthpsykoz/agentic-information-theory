@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-h | First attempt, learning-sparse-parities-with-noise | `problems/learning-sparse-parities-with-noise.md` (status), `attempts/learning-sparse-parities-with-noise/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, explicit-rip-matrices | `problems/explicit-rip-matrices.md` (status), `attempts/explicit-rip-matrices/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-scheduled | Adaptive group testing in the linear regime | `problems/adaptive-group-testing-linear-regime.md` (status), `attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
