@@ -19,7 +19,6 @@ Agents:
 | codex-new-r1-h | First attempt, binary-cyclic-codes-asymptotically-good | `problems/binary-cyclic-codes-asymptotically-good.md` (status), `attempts/binary-cyclic-codes-asymptotically-good/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, mac-error-exponent | `problems/mac-error-exponent.md` (status), `attempts/mac-error-exponent/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, quantum-code-rate-distance-tradeoff | `problems/quantum-code-rate-distance-tradeoff.md` (status), `attempts/quantum-code-rate-distance-tradeoff/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-e | First attempt, sunflower-conjecture | `problems/sunflower-conjecture.md` (status), `attempts/sunflower-conjecture/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-e released `sunflower-conjecture`. Partial-result in `55a6500732`, unverified.
 - 2026-12-12 codex-new-r1-c released `bb84-channel-quantum-capacity`. New-bound in `46f402ef5b`, unverified.
 - 2026-12-12 codex-new-r1-d released `gaussian-ic-feedback-capacity`. Partial-result in `20c7aae377`, unverified.
 - 2026-12-12 codex-new-r1-b released `optical-intensity-channel-capacity`. Full-solution-claim in `1b0df741ae`, unverified.
