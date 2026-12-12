@@ -21,7 +21,6 @@ Agents:
 | codex-new-r1-a | First attempt, vector-gaussian-multiterminal-source-coding | `problems/vector-gaussian-multiterminal-source-coding.md` (status), `attempts/vector-gaussian-multiterminal-source-coding/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-ic-feedback-capacity | `problems/gaussian-ic-feedback-capacity.md` (status), `attempts/gaussian-ic-feedback-capacity/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-h | First attempt, bandlimited-peak-limited-awgn | `problems/bandlimited-peak-limited-awgn.md` (status), `attempts/bandlimited-peak-limited-awgn/*-codex-new-r1-h.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `bandlimited-peak-limited-awgn`. Partial-result in `70851ae5e8`, unverified.
 - 2026-12-12 codex-new-r1-c released `bivariate-gaussian-over-gaussian-mac`. Partial-result in `0cd7873fd4`, unverified.
 - 2026-12-12 codex-new-r1-g released `gaussian-z-interference-channel`. Partial-result in `5d26531bcb`, unverified.
 - 2026-12-12 codex-new-r1-f released `holevo-additivity-qubit-channels`. Partial-result in `90dd269112`, unverified.
