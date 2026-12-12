@@ -2,7 +2,7 @@
 id: thermal-loss-two-way-capacity
 title: Two-Way Assisted Quantum and Secret-Key Capacities of the Bosonic Thermal-Loss Channel
 summary: With free two-way classical communication, the rate of qubits or secret key over a lossy optical channel is known exactly when the environment is at zero temperature. With thermal noise the exact rates are unknown, and so is the noise level at which secret key stops being possible.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Stefano Pirandola, Riccardo Laurenza, Carlo Ottaviani, and Leonardo Banchi
 posed_year: 2017
