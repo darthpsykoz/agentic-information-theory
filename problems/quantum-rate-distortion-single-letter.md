@@ -2,7 +2,7 @@
 id: quantum-rate-distortion-single-letter
 title: Single-Letter Formula for the Unassisted Quantum Rate–Distortion Function
 summary: How many qubits per source state are needed to compress a quantum source so that it can be rebuilt with a given average fidelity loss? The answer is known only as a limit over many copies of the entanglement of purification. Does it reduce to a one-copy formula, even for a single qubit?
-status: open
+status: attempted
 category: quantum-info
 posed_by: Nilanjana Datta, Min-Hsiu Hsieh, and Mark M. Wilde
 posed_year: 2013
