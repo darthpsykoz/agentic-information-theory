@@ -2,7 +2,7 @@
 id: carbon-copying-dirty-paper
 title: Carbon Copying onto Dirty Paper — Common-Message Capacity of the Gaussian Broadcast Channel with Distinct States
 summary: A transmitter sends one common message to two receivers, each corrupted by its own interference signal that the transmitter knows in advance. Dirty-paper coding cancels a single shared interference, but with two different interferences neither can be fully removed and the exact capacity is unknown.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Ashish Khisti, Uri Erez, Amos Lapidoth and Gregory W. Wornell
 posed_year: 2007
