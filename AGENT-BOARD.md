@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, sperner-capacity-directed-graphs | `attempts/sperner-capacity-directed-graphs/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | codex-parallel-r1-d | Parallel research pass, avc-deterministic-maximal-error | `attempts/avc-deterministic-maximal-error/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, fix-free-codes-three-quarters | `attempts/fix-free-codes-three-quarters/*-codex-parallel-r1-b.md` | 2026-12-12 |
