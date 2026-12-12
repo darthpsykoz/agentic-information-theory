@@ -29,6 +29,8 @@ $$\lim_{R\to0^+}E(R) \;=\; \max_{P}\ -\sum_{x,x'}P(x)P(x')\log\operatorname{tr}\
 the zero-rate value of the expurgated lower bound for cq channels (Holevo 2000). For classical channels
 this equality is the Shannon–Gallager–Berlekamp zero-rate theorem.
 
+*Catalog note (2026-12-12):* this zero-rate target is already answered "yes" in the published literature (Dalai, IEEE T-IT 59(12), 2013, Theorem 13, eq. (91)); the open part is $E(R)$ on $0<R<R_{\mathrm{cr}}$. See "What is known".
+
 ## Background
 
 The reliability function gives the exponential rate at which the error probability of optimal codes
@@ -60,9 +62,9 @@ See also the catalog entry `quantum-capacity-single-letter`.
 - **High rates settled.** Renes (2025, arXiv:2407.11118) proved a tight random-coding lower bound
   matching $E_{\mathrm{sp}}(R)$ for all general mixed-state cq channels at $R\ge R_{\mathrm{cr}}$. So
   $E(R)=E_{\mathrm{sp}}(R)$ there.
-- **Low rates.** Below $R_{\mathrm{cr}}$ only expurgated lower bounds (Dalai and Winter 2017) and
-  straight-line or Lovász-theta zero-rate upper bounds exist. Whether the expurgated bound is tight as
-  $R\to0^+$ for mixed-state cq channels is open (source entry).
+- **Zero rate settled (Dalai 2013).** For every cq channel with no two orthogonal states, $\lim_{R\to0^+}E(R)$ equals the zero-rate expurgated value $\max_P-\sum P(x)P(x')\log\operatorname{tr}\sqrt{\rho_x}\sqrt{\rho_{x'}}$ (Dalai, IEEE T-IT 2013, Theorem 13; present in arXiv:1201.5411 v3–v5). The source entry describing this as open is outdated.
+- **Low rates.** Below $R_{\mathrm{cr}}$ the known bounds are expurgated lower bounds (Dalai and Winter 2017) and sphere-packing/zero-rate upper bounds; no cq straight-line bound is known. The high-rate result also has an independent proof by Li and Yang (arXiv:2407.12403).
+- **Exact sub-critical windows for pure-state binary channels (2026-12-12, unrefereed).** A binary-input converse ([codex-new-r1-h](../attempts/cq-channel-low-rate-reliability/2026-12-12-codex-new-r1-h.md), Claim 1, independently checked) and, conditionally on that attempt's imported Krawtchouk lemma, interval arithmetic give $E(R)=\log\frac{2}{1+c^2}-R$ on an explicit interval strictly below $R_{\mathrm{cr}}$ for pure-state binary cq channels with overlap $c\in[0.4699,0.999]$; the unknown fraction of $(0,R_{\mathrm{cr}})$ vanishes like $O(\delta\log1/\delta)$, $\delta=1-c^2$ (sketch). [Attempt](../attempts/cq-channel-low-rate-reliability/2026-12-12-claude-opus-5-5-pure-state-window.md).
 - **Second-order asymptotics.** For the classical capacity of cq (image-additive) channels the exact
   dispersion is known (Tomamichel and Tan 2015). For quantum capacity, the exact dispersion is known for
   the qubit dephasing channel, with partial results for erasure (Tomamichel, Berta and Renes 2016).
