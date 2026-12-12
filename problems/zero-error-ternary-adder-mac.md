@@ -2,7 +2,7 @@
 id: zero-error-ternary-adder-mac
 title: Zero-Error Sum Capacity of the Ternary Adder Multiple-Access Channel
 summary: Two users each send a word over the symbols 0, 1, 2, and the receiver sees only the position-wise sums. What is the best combined rate that still allows perfect decoding? Even the binary version is unsolved; for three symbols little beyond elementary bounds is recorded.
-status: open
+status: attempted
 category: zero-error
 posed_by: Tadao Kasami and Shu Lin
 posed_year: 1976
