@@ -2,7 +2,7 @@
 id: binary-multiple-descriptions-excess-rate
 title: Side Distortion of Binary Symmetric Multiple Descriptions with Lossless Central Decoding
 summary: A fair coin-flip sequence is split into two equal-rate descriptions so that both together recover it exactly while each alone gives a lossy copy. At total rate one bit the best side error is known, but above it the optimal tradeoff is still unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Jack Wolf, Aaron Wyner and Jacob Ziv; Zhen Zhang and Toby Berger
 posed_year: 1980
