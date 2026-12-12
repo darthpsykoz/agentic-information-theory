@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, bsc-noisy-feedback-reliability | `problems/bsc-noisy-feedback-reliability.md` (status), `attempts/bsc-noisy-feedback-reliability/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, compound-dmc-reliability-function | `problems/compound-dmc-reliability-function.md` (status), `attempts/compound-dmc-reliability-function/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sum-difference-entropy-ratio | `problems/sum-difference-entropy-ratio.md` (status), `attempts/sum-difference-entropy-ratio/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, sphere-packing-density-exponent | `problems/sphere-packing-density-exponent.md` (status), `attempts/sphere-packing-density-exponent/*-codex-new-r1-c.md` | 2026-12-12 |
