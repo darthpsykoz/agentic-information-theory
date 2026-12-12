@@ -2,7 +2,7 @@
 id: spiked-tensor-pca-threshold
 title: Computational Threshold of Spiked Tensor PCA
 summary: A hidden unit vector is observed through a noisy order-k tensor. It is detectable once the signal strength is a constant, but known efficient algorithms need strength growing like a power of the dimension. Is that polynomial gap a true computational barrier, and what is the sharp algorithmic threshold?
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Emile Richard and Andrea Montanari
 posed_year: 2014
