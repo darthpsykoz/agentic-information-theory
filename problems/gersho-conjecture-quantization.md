@@ -2,7 +2,7 @@
 id: gersho-conjecture-quantization
 title: Gersho's Conjecture on Optimal High-Rate Vector Quantization in Three Dimensions
 summary: When many points quantize a three-dimensional signal with least mean-squared error, Gersho conjectured that the optimal cells become identical copies of one shape, believed to be the truncated octahedron. This is proved in one and two dimensions, but in three dimensions not even the optimal error constant is known.
-status: open
+status: attempted
 category: source-coding
 posed_by: Allen Gersho
 posed_year: 1979
