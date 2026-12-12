@@ -2,7 +2,7 @@
 id: extremal-self-dual-72-code
 title: Existence of an Extremal Binary Self-Dual [72, 36, 16] Code
 summary: Doubly-even self-dual binary codes have a proven ceiling on their minimum distance, and codes reaching it are called extremal. At length 72 such a code would have distance 16. Sloane asked in 1973 whether it exists; decades of symmetry exclusions have neither built one nor ruled it out.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Neil J. A. Sloane
 posed_year: 1973
