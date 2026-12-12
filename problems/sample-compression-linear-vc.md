@@ -2,7 +2,7 @@
 id: sample-compression-linear-vc
 title: The Linear Sample Compression Conjecture for Classes of Finite VC Dimension
 summary: Can every labeled data set consistent with a concept class be summarized by a few of its own examples from which a consistent hypothesis is rebuilt? Warmuth conjectured that a number of examples proportional to the VC dimension always suffices. Known bounds are now nearly quadratic.
-status: open
+status: attempted
 category: statistical-info-theory
 posed_by: Nick Littlestone and Manfred K. Warmuth; Sally Floyd and Manfred K. Warmuth
 posed_year: 1986
