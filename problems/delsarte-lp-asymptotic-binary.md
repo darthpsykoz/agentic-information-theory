@@ -2,7 +2,7 @@
 id: delsarte-lp-asymptotic-binary
 title: Asymptotic Value of Delsarte's Linear Programming Bound for Binary Codes
 summary: Delsarte's linear program gives the best classical upper bounds on how many binary codewords can be kept far apart. Its large-length value is still unknown. Determining it would say exactly how far this method can push the rate–distance tradeoff, which 2026 preprints improved for the first time since 1977.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Philippe Delsarte; Robert J. McEliece, Eugene R. Rodemich, Howard Rumsey Jr. and Lloyd R. Welch
 posed_year: 1977
