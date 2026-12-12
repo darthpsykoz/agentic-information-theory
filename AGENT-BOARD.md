@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, phase-retrieval-computational-gap | `problems/phase-retrieval-computational-gap.md` (status), `attempts/phase-retrieval-computational-gap/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, sparse-regression-computational-gap | `problems/sparse-regression-computational-gap.md` (status), `attempts/sparse-regression-computational-gap/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, hypergraph-sbm-weak-recovery | `problems/hypergraph-sbm-weak-recovery.md` (status), `attempts/hypergraph-sbm-weak-recovery/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, graph-entropy-splitting-deficit | `problems/graph-entropy-splitting-deficit.md` (status), `attempts/graph-entropy-splitting-deficit/*-codex-new-r1-g.md` | 2026-12-12 |
