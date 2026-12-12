@@ -2,7 +2,7 @@
 id: bivariate-gaussian-over-gaussian-mac
 title: Minimum Distortion for Sending a Bivariate Gaussian over a Gaussian Multiple-Access Channel
 summary: Two transmitters see correlated Gaussian signals and send them over a shared noisy channel so a receiver can estimate both. Sending the raw signals is optimal at low signal-to-noise ratio, but above a threshold the least achievable error is unknown, and the same holds for broadcasting.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Amos Lapidoth and Stephan Tinguely
 posed_year: 2010
