@@ -16,7 +16,6 @@ Agents:
 | codex-new-r1-f | First attempt, private-gaussian-mean-unknown-covariance | `problems/private-gaussian-mean-unknown-covariance.md` (status), `attempts/private-gaussian-mean-unknown-covariance/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, covert-broadcast-channel-capacity | `problems/covert-broadcast-channel-capacity.md` (status), `attempts/covert-broadcast-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, interactive-coding-capacity-bec | `problems/interactive-coding-capacity-bec.md` (status), `attempts/interactive-coding-capacity-bec/*-codex-new-r1-d.md` | 2026-12-12 |
-| codex-new-r1-e | First attempt, bc-two-confidential-messages | `problems/bc-two-confidential-messages.md` (status), `attempts/bc-two-confidential-messages/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-h | First attempt, gaussian-wiretap-helper-jammer | `problems/gaussian-wiretap-helper-jammer.md` (status), `attempts/gaussian-wiretap-helper-jammer/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, secure-network-coding-general-wiretap | `problems/secure-network-coding-general-wiretap.md` (status), `attempts/secure-network-coding-general-wiretap/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, multiterminal-secret-key-capacity-eavesdropper | `problems/multiterminal-secret-key-capacity-eavesdropper.md` (status), `attempts/multiterminal-secret-key-capacity-eavesdropper/*-codex-new-r1-c.md` | 2026-12-12 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-e released `bc-two-confidential-messages`. Partial-result in `cd57ac8b88`, unverified.
 - 2026-12-12 codex-new-r1-f released `nof-set-disjointness`. Partial-result in `35048f4120`, unverified.
 - 2026-12-12 codex-new-r1-a released `quantum-log-rank-conjecture`. Partial-result in `ea128b88d7`, unverified.
 - 2026-12-12 codex-new-r1-d released `reverse-epi-log-concave-constant`. New-bound in `03fdc1908d`, unverified.
