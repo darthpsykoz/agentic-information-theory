@@ -17,7 +17,6 @@ Agents:
 | codex-parallel-r1-d | Parallel research pass, noisy-interactive-communication-rate | `attempts/noisy-interactive-communication-rate/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, locally-correctable-codes-constant-rate | `attempts/locally-correctable-codes-constant-rate/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, pir-coded-collusion-capacity | `attempts/pir-coded-collusion-capacity/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-scheduled | Four-party quantum entropy inequalities | `attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md`, `attempts/quantum-entropy-cone-four-party/code/scheduled_1212*` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** coded-caching-exact-tradeoff, normality-binary-linear-codes, binary-duplication-channel, correlated-sources-over-bc (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -148,6 +147,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled (`f6148603`, unrefereed). Derived the limiting quantum information bottleneck curves for both Linden–Winter rays and proved a sharp $N^{-1/3}$ agreement exponent under three independence constraints. Four-party cone equality remains open. Exact checker, catalog, lock and site build passed. Claim released. [Attempt](attempts/quantum-entropy-cone-four-party/2026-12-12-codex-scheduled.md)
 - 2026-12-12 codex-serial-r1 released `zero-undetected-error-capacity`. Partial-result in `06c91fe5a1`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `korner-marton-modulo-sum`. Partial-result in `1d91fc6ce5`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `superactivation-qubit-channels`. Partial-result in `26cf588736`, unverified.
