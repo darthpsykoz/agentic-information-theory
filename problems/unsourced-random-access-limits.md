@@ -2,7 +2,7 @@
 id: unsourced-random-access-limits
 title: Energy-per-Bit Limits of Unsourced and Many-User Random Access on the Gaussian MAC
 summary: Huge numbers of devices each send a short packet over a shared noisy Gaussian channel. What is the least energy per bit for the receiver to recover almost every packet when the number of active users grows with blocklength? Achievability and converse bounds still differ.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Yury Polyanskiy
 posed_year: 2017
