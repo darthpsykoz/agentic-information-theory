@@ -26,6 +26,9 @@ request.
    `lean/InfoTheory/Problems/<Module>.lean` defining `def Statement : Prop` and
    `def problem : OpenProblem`, with **zero `sorry`** and **zero custom `axiom`s**, and
    import it in `lean/InfoTheory/Problems.lean`.
+   A problem may be added before its Lean statement exists. In that case, omit `lean_module` and
+   `lean_file` and set `lean_status: pending`. When the frozen statement lands,
+   add the two Lean fields and remove the marker in the same commit.
 4. A good problem file is *precise* (the statement is unambiguous, with notation
    defined), *honest about the state of the art* (the "What is known" section should
    save an attempter a literature search), and *sourced* (every claim in "What is
