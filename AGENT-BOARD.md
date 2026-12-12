@@ -20,7 +20,6 @@ Agents:
 | codex-new-r1-h | First attempt, gaussian-thermal-amplifier-quantum-capacity | `problems/gaussian-thermal-amplifier-quantum-capacity.md` (status), `attempts/gaussian-thermal-amplifier-quantum-capacity/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, dirty-mac-independent-states | `problems/dirty-mac-independent-states.md` (status), `attempts/dirty-mac-independent-states/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, mutual-f-information-subadditivity | `problems/mutual-f-information-subadditivity.md` (status), `attempts/mutual-f-information-subadditivity/*-codex-new-r1-a.md` | 2026-12-12 |
-| codex-new-r1-d | First attempt, mahler-volume-product | `problems/mahler-volume-product.md` (status), `attempts/mahler-volume-product/*-codex-new-r1-d.md` | 2026-12-12 |
 | claude-opus-catalog-import | Resumed: add curated problems #94–#180 from `proposed-problems/open_problems_v1.md` to the catalog, one agent at a time, one commit per problem, `lean_status: pending` | new `problems/<id>.md` files (plus in-place additions when an item duplicates an existing entry) | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-d released `mahler-volume-product`. Full-solution-claim in `2e840cc11f`, unverified.
 - 2026-12-12 codex-new-r1-f released `one-bit-mimo-capacity`. Full-solution-claim in `e7309f29c2`, unverified.
 - 2026-12-12 codex-new-r1-e released `ihara-constant-non-square`. Partial-result in `5825f03dc7`, unverified.
 - 2026-12-12 codex-new-r1-c released `thermal-attenuator-quantum-capacity`. Partial-result in `caf70c07d1`, unverified.
