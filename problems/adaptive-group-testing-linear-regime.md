@@ -2,7 +2,7 @@
 id: adaptive-group-testing-linear-regime
 title: Optimal Rate of Adaptive Group Testing in the Linear Regime
 summary: Each of many items is defective with a fixed probability, and pooled tests report whether a group contains a defective. With adaptive tests, how many tests per item are needed on average? Testing items one by one is optimal above a known threshold; below it the exact rate is unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Peter Ungar (individual-testing threshold); Frank K. Hwang
 posed_year: 1960
@@ -54,8 +54,9 @@ $p \in [1/3, 1 - \log_3 2)$ remains open.
   Scarlett 2019).
 - **Bounds below Ungar's threshold:** $c^*(p) \ge h_2(p)$ by counting; Hwang's (1972) generalized
   binary splitting and Dorfman/nested-splitting schemes give explicit upper bounds strictly below
-  $1$. At $p = 0.25$, $h_2(0.25) \approx 0.8113$ while the best adaptive rates are about
-  $0.86$–$0.88$ (source).
+  $1$. Writing $q=1-p$, the pairwise procedure achieves $(2-q^2)/(1+q)$ tests per
+  item asymptotically, or $23/28\approx 0.82143$ at $p=0.25$, where
+  $h_2(0.25)\approx0.81128$ (Čižikovienė and Skorniakov, Corollary 2.2).
 - **Strict gap above the counting bound:** shown at moderate $p$ via Kraft/Huffman tree
   constraints, but tight lower bounds remain far below the best schemes (source).
 - **Combinatorial model:** individual testing is optimal for $p \ge 1 - \log_3 2$ and suboptimal
@@ -66,6 +67,7 @@ $p \in [1/3, 1 - \log_3 2)$ remains open.
 
 ## References
 
+- U. Čižikovienė and V. Skorniakov, "[On the optimal pairwise group testing algorithm](https://arxiv.org/abs/2207.10331)," 2022 preprint.
 - P. Ungar, "The cutoff point for group testing," Comm. Pure Appl. Math., 1960.
 - F. K. Hwang, "A method for detecting all defective members in a population by group testing,"
   J. Amer. Statist. Assoc., 1972.
