@@ -2,7 +2,7 @@
 id: pir-code-redundancy-constant
 title: Leading Constant in the Redundancy of k-Server PIR Codes
 summary: PIR codes store data so that each bit can be read from k disjoint groups of servers, which makes private retrieval cheap in storage. The extra storage needed grows like a constant times the square root of the data size. The constant is known for up to four servers; what is it for five?
-status: open
+status: attempted
 category: coding-theory
 posed_by: Arman Fazeli, Alexander Vardy and Eitan Yaakobi
 posed_year: 2015
