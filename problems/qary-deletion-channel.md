@@ -2,7 +2,7 @@
 id: qary-deletion-channel
 title: Capacity and High-Deletion Limit of the q-ary Deletion Channel
 summary: Symbols from an alphabet of size q, such as the four DNA bases, are randomly deleted without trace. How much information survives per received symbol when almost everything is deleted? The exact constant is unknown for every q of at least 3, as is the capacity itself.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: folklore since Dobrushin
 posed_year: 1967
