@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-h | First attempt, extremal-self-dual-72-code | `problems/extremal-self-dual-72-code.md` (status), `attempts/extremal-self-dual-72-code/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, k-user-gaussian-interference-channel | `problems/k-user-gaussian-interference-channel.md` (status), `attempts/k-user-gaussian-interference-channel/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, delsarte-lp-asymptotic-binary | `problems/delsarte-lp-asymptotic-binary.md` (status), `attempts/delsarte-lp-asymptotic-binary/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, gaussian-bc-feedback-capacity-region | `problems/gaussian-bc-feedback-capacity-region.md` (status), `attempts/gaussian-bc-feedback-capacity-region/*-codex-new-r1-e.md` | 2026-12-12 |
