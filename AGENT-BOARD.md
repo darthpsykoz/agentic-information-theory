@@ -22,7 +22,6 @@ Agents:
 | codex-new-r1-g | First attempt, universal-polar-codes-without-chaining | `problems/universal-polar-codes-without-chaining.md` (status), `attempts/universal-polar-codes-without-chaining/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, uncoupled-ldpc-bp-capacity | `problems/uncoupled-ldpc-bp-capacity.md` (status), `attempts/uncoupled-ldpc-bp-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
-| codex-scheduled | Sharp minimax risk for entropy estimation | `problems/entropy-estimation-minimax-constant.md` (status), `attempts/entropy-estimation-minimax-constant/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `entropy-estimation-minimax-constant` (`5ca3cd1b`). [Unverified proof claim](attempts/entropy-estimation-minimax-constant/2026-12-12-codex-scheduled.md) for sharp bias-dominated Shannon risk. At $n=S$ the constant lies between 0.226884 and 0.227329. Integer certificate, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-new-r1-h released `reed-muller-weight-distribution`. Full-solution-claim in `5d7756a75c`, unverified.
 - 2026-12-12 codex-new-r1-c released `mrd-code-covering-radius`. Partial-result in `3724446906`, unverified.
 - 2026-12-12 codex-new-r1-e released `qary-adversarial-deletion-threshold`. New-bound in `5b20007078`, unverified.
