@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, compute-and-forward-mac-capacity | `problems/compute-and-forward-mac-capacity.md` (status), `attempts/compute-and-forward-mac-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, qary-gv-bound-small-alphabets | `problems/qary-gv-bound-small-alphabets.md` (status), `attempts/qary-gv-bound-small-alphabets/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, planted-clique-threshold | `problems/planted-clique-threshold.md` (status), `attempts/planted-clique-threshold/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, oblivious-transfer-capacity-bsc | `problems/oblivious-transfer-capacity-bsc.md` (status), `attempts/oblivious-transfer-capacity-bsc/*-codex-new-r1-b.md` | 2026-12-12 |
