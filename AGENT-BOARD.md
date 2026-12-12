@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-h | First attempt, renyi-resolvability-exponent | `problems/renyi-resolvability-exponent.md` (status), `attempts/renyi-resolvability-exponent/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, ldp-interactivity-separation | `problems/ldp-interactivity-separation.md` (status), `attempts/ldp-interactivity-separation/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, private-gaussian-mean-unknown-covariance | `problems/private-gaussian-mean-unknown-covariance.md` (status), `attempts/private-gaussian-mean-unknown-covariance/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, covert-broadcast-channel-capacity | `problems/covert-broadcast-channel-capacity.md` (status), `attempts/covert-broadcast-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
