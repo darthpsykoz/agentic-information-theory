@@ -2,7 +2,7 @@
 id: higher-order-mds-field-size
 title: Minimum Field Size of Higher-Order MDS Codes
 summary: Higher-order MDS codes behave like generic codes for every collection of a few coordinate subsets at once, which makes them optimal for list decoding. How large a field do they need? Even for dimension 3 and order 3, the known bounds are quadratic and cubic in the length.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Ron M. Roth; Joshua Brakensiek, Sivakanth Gopi, and Visu Makam
 posed_year: 2022
