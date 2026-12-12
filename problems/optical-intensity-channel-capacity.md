@@ -2,7 +2,7 @@
 id: optical-intensity-channel-capacity
 title: Capacity of the Free-Space Optical Intensity Channel at Finite SNR
 summary: In optical wireless links the transmitted signal is a light intensity, so it must be nonnegative and its average is limited, and Gaussian noise is added at the receiver. The best input is discrete and the capacity is known asymptotically, but no exact formula is known at moderate signal-to-noise ratio.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Amos Lapidoth, Stefan M. Moser, and Michèle A. Wigger
 posed_year: 2009
