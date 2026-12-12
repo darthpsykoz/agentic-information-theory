@@ -2,7 +2,7 @@
 id: standard-simplex-conjecture
 title: The Standard Simplex Conjecture (Plurality Is Stablest for q ≥ 3)
 summary: Split Gaussian space into q equal-measure parts so that two correlated Gaussian points most often land in the same part. For two parts the answer is a half-space. For q ≥ 3 parts the conjectured answer is the cones of a regular simplex, open beyond small correlations for q = 3.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Isaksson and Mossel
 posed_year: 2012
