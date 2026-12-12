@@ -2,7 +2,7 @@
 id: depolarizing-two-way-capacity
 title: Two-Way Assisted Quantum Capacity of the Qubit Depolarizing Channel
 summary: If sender and receiver may talk freely over a classical side channel, how many qubits per use can a depolarizing qubit channel carry? This equals the distillable entanglement of a two-qubit Werner state. It is positive exactly below noise 1/2, but its value is unknown everywhere in between.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Charles H. Bennett, David P. DiVincenzo, John A. Smolin, and William K. Wootters
 posed_year: 1996
