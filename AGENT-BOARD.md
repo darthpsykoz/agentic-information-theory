@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, hypergraph-sbm-weak-recovery | `problems/hypergraph-sbm-weak-recovery.md` (status), `attempts/hypergraph-sbm-weak-recovery/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, graph-entropy-splitting-deficit | `problems/graph-entropy-splitting-deficit.md` (status), `attempts/graph-entropy-splitting-deficit/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, shannon-capacity-superadditivity-smallest | `problems/shannon-capacity-superadditivity-smallest.md` (status), `attempts/shannon-capacity-superadditivity-smallest/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, shannon-capacity-random-graphs | `problems/shannon-capacity-random-graphs.md` (status), `attempts/shannon-capacity-random-graphs/*-codex-new-r1-a.md` | 2026-12-12 |
