@@ -2,7 +2,7 @@
 id: compound-miso-bc-finite-state
 title: Capacity Region and Degrees of Freedom of the Finite-State Compound MISO Broadcast Channel
 summary: A multi-antenna transmitter serves two users without knowing which of finitely many channel states each user sees, so its rates must work for every combination. Interference alignment gives 4/3 degrees of freedom for any finite number of states, but the exact finite-SNR capacity region is unknown even for two states per user.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Hanan Weingarten, Shlomo Shamai, and Gerhard Kramer
 posed_year: 2007
