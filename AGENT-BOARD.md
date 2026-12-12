@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-d | First attempt, amplitude-constrained-mimo-awgn | `problems/amplitude-constrained-mimo-awgn.md` (status), `attempts/amplitude-constrained-mimo-awgn/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, mac-second-order-region | `problems/mac-second-order-region.md` (status), `attempts/mac-second-order-region/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, trapdoor-channel-capacity | `problems/trapdoor-channel-capacity.md` (status), `attempts/trapdoor-channel-capacity/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, sparse-pca-computational-gap | `problems/sparse-pca-computational-gap.md` (status), `attempts/sparse-pca-computational-gap/*-codex-new-r1-b.md` | 2026-12-12 |
