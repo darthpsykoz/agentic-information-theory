@@ -2,7 +2,7 @@
 id: randomized-communication-direct-sum
 title: Direct Sum Conjecture for Randomized Communication Complexity of Total Functions
 summary: Computing k independent copies of a two-party function should cost about k times as much communication as one copy. For randomized protocols and total Boolean functions this is still unproved; the best general bound gives only the square root of k, and known counterexamples are partial functions.
-status: open
+status: attempted
 category: source-coding
 posed_by: Folklore (direct sum question; Karchmer, Raz and Wigderson)
 posed_year: 1991
