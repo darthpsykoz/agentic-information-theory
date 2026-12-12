@@ -2,7 +2,7 @@
 id: shannon-capacity-odd-cycle-complements
 title: Shannon Capacity of the Complements of Odd Cycles, Starting with the Complement of C7
 summary: The complement of a long odd cycle has no three mutually non-adjacent vertices, yet its zero-error capacity is slightly above 2. For the complement of the 7-cycle the capacity lies between about 2.031 and 2.110, and how fast the excess over 2 vanishes for longer cycles is unknown.
-status: open
+status: attempted
 category: zero-error
 posed_by: László Lovász; Tom Bohman and Ron Holzman
 posed_year: 1979
