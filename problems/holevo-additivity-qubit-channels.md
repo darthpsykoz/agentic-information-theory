@@ -2,7 +2,7 @@
 id: holevo-additivity-qubit-channels
 title: Additivity of the Holevo Capacity for All Qubit Channels
 summary: Is the classical capacity of every single-qubit quantum channel given by its one-shot Holevo quantity, so that entangled inputs across channel uses never help? This is proved for unital, entanglement-breaking and amplitude-damping-type qubit channels, but general non-unital qubit channels remain open.
-status: open
+status: attempted
 category: quantum-info
 posed_by: Folklore (qubit case of the additivity conjecture, after Hastings 2009)
 posed_year: 2009
