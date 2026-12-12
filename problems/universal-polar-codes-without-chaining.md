@@ -2,7 +2,7 @@
 id: universal-polar-codes-without-chaining
 title: Universal Polar Codes Without Chaining
 summary: Polar codes reach capacity on any known binary symmetric channel, but the bits they use depend on the channel. Can one fixed polar code with a single kernel and one blocklength reach capacity on both the binary symmetric and the erasure channel of the same capacity, without chaining blocks together?
-status: open
+status: attempted
 category: coding-theory
 posed_by: S. Hamed Hassani and Rüdiger Urbanke
 posed_year: 2014
