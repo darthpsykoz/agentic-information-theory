@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-c | First attempt, hard-square-entropy-constant | `problems/hard-square-entropy-constant.md` (status), `attempts/hard-square-entropy-constant/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, substitution-deletion-channel | `problems/substitution-deletion-channel.md` (status), `attempts/substitution-deletion-channel/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-scheduled | Fixed-length single-user BSC feedback reliability | `attempts/bsc-feedback-reliability-function/2026-12-12-codex-scheduled.md`, supporting code in that directory | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, zero-error-broadcast-channel | `attempts/zero-error-broadcast-channel/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannel.lean`, `lean/InfoTheory/Solutions/ZeroErrorBroadcastChannelSupport/` | 2026-12-12 |
