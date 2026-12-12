@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-parallel-r1-b | Parallel research pass, bsc-reliability-function | `attempts/bsc-reliability-function/*-codex-parallel-r1-b.md` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, orbital-codes-capacity | `attempts/orbital-codes-capacity/*-codex-serial-r1.md` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md` | 2026-12-12 |
+| codex-parallel-r1-d | Parallel research pass, log-sobolev-hypercube-sharp | `attempts/log-sobolev-hypercube-sharp/*-codex-parallel-r1-d.md`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharp.lean`, `lean/InfoTheory/Solutions/LogSobolevHypercubeSharpSupport/` | 2026-12-12 |
 | codex-scheduled | Binary adversarial deletion threshold and list sizes | `attempts/edit-distance-code-capacity/2026-12-12-codex-scheduled.md`, `attempts/edit-distance-code-capacity/code/scheduled_1212*.py` | 2026-12-12 |
 | codex-parallel-r1-c | Parallel research pass, common-information-exact-vs-wyner | `attempts/common-information-exact-vs-wyner/*-codex-parallel-r1-c.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3, 4 fresh agents in parallel. **In flight:** deletion-channel-small-d-asymptotics, dm-interference-channel-capacity, zero-error-mac-adder, entropic-doubling-constant (row updated as slots turn over) | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
