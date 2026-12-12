@@ -2,7 +2,7 @@
 id: vector-gaussian-multiterminal-source-coding
 title: Berger–Tung Tightness for Vector Gaussian Two-Terminal Source Coding
 summary: Two separate encoders compress correlated Gaussian vectors for a decoder that must reconstruct both to given accuracies. For scalar sources the Berger–Tung scheme with Gaussian quantizers is optimal. For vectors of dimension two or more, and for three scalar terminals, optimality is unknown.
-status: open
+status: attempted
 category: source-coding
 posed_by: Toby Berger and Sui-Yin Tung
 posed_year: 1978
