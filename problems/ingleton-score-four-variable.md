@@ -2,7 +2,7 @@
 id: ingleton-score-four-variable
 title: Maximal Ingleton Violation and Boundary Structure of the Four-Variable Entropic Cone
 summary: Four random variables can break the Ingleton inequality, a rule that all linear (vector-space) constructions obey. How badly, relative to their joint entropy? The best known violation and the best upper bound differ by almost a factor of two. Behind this lies the unknown curved boundary of the four-variable entropy region.
-status: open
+status: attempted
 category: entropy-inequalities
 posed_by: Dougherty, Freiling and Zeger (Ingleton score); Matúš (boundary structure)
 posed_year: 2011
