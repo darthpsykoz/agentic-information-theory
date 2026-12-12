@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-f | First attempt, dirty-paper-wiretap-channel | `problems/dirty-paper-wiretap-channel.md` (status), `attempts/dirty-paper-wiretap-channel/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, two-server-pir-communication | `problems/two-server-pir-communication.md` (status), `attempts/two-server-pir-communication/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, log-rank-conjecture | `problems/log-rank-conjecture.md` (status), `attempts/log-rank-conjecture/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, lrc-availability-distance | `problems/lrc-availability-distance.md` (status), `attempts/lrc-availability-distance/*-codex-new-r1-a.md` | 2026-12-12 |
