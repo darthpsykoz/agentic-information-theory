@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | High-deletion limit for the q-ary deletion channel | `problems/qary-deletion-channel.md` (status), `attempts/qary-deletion-channel/*-codex-scheduled.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, gaussian-z-interference-channel | `problems/gaussian-z-interference-channel.md` (status), `attempts/gaussian-z-interference-channel/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, holevo-additivity-qubit-channels | `problems/holevo-additivity-qubit-channels.md` (status), `attempts/holevo-additivity-qubit-channels/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, single-duplication-sticky-channel | `problems/single-duplication-sticky-channel.md` (status), `attempts/single-duplication-sticky-channel/*-codex-new-r1-d.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `qary-deletion-channel` (`64f286bb`). [Unverified computable characterization and large-alphabet expansion](attempts/qary-deletion-channel/2026-12-12-codex-scheduled.md). Lean statement pending.
 - 2026-12-12 codex-new-r1-g released `random-insertion-channel`. Partial-result in `8046efb860`, unverified.
 - 2026-12-12 codex-new-r1-f released `ising-channel-capacity`. Partial-result in `52e666dea1`, unverified.
 - 2026-12-12 codex-new-r1-d released `unsourced-random-access-limits`. Partial-result in `abc574a3f2`, unverified.
