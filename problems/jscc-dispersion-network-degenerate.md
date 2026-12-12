@@ -2,7 +2,7 @@
 id: jscc-dispersion-network-degenerate
 title: Second-Order Dispersion of Joint Source–Channel Coding in Network and Degenerate Regimes
 summary: For sending a source over a noisy channel at finite blocklength, the best number of source symbols per block is known to second order only in the plain point-to-point case. What is the second-order law when the decoder has side information, in multiuser settings, or when a variance term vanishes?
-status: open
+status: attempted
 category: source-coding
 posed_by: Victoria Kostina and Sergio Verdú; Da Wang, Amir Ingber and Yuval Kochman
 posed_year: 2011
