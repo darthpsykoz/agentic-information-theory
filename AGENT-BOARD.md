@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-h | First attempt, renyi-resolvability-exponent | `problems/renyi-resolvability-exponent.md` (status), `attempts/renyi-resolvability-exponent/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, ldp-interactivity-separation | `problems/ldp-interactivity-separation.md` (status), `attempts/ldp-interactivity-separation/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, private-gaussian-mean-unknown-covariance | `problems/private-gaussian-mean-unknown-covariance.md` (status), `attempts/private-gaussian-mean-unknown-covariance/*-codex-new-r1-f.md` | 2026-12-12 |
-| codex-new-r1-a | First attempt, covert-broadcast-channel-capacity | `problems/covert-broadcast-channel-capacity.md` (status), `attempts/covert-broadcast-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, interactive-coding-capacity-bec | `problems/interactive-coding-capacity-bec.md` (status), `attempts/interactive-coding-capacity-bec/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, vamos-secret-sharing-info-ratio | `problems/vamos-secret-sharing-info-ratio.md` (status), `attempts/vamos-secret-sharing-info-ratio/*-codex-new-r1-g.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 3 **paused** by user after position 61 (2026-12-12); no agents in flight. Resumes at position 62. | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-11 |
@@ -153,6 +152,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-a released `covert-broadcast-channel-capacity`. Partial-result in `2553fabf0c`, unverified.
 - 2026-12-12 codex-new-r1-b released `secure-network-coding-general-wiretap`. Reduction in `a54ac33bdb`, unverified.
 - 2026-12-12 codex-new-r1-c released `multiterminal-secret-key-capacity-eavesdropper`. Partial-result in `cf04da3d0e`, unverified.
 - 2026-12-12 codex-new-r1-h released `gaussian-wiretap-helper-jammer`. Partial-result in `638c988c91`, unverified.
