@@ -18,7 +18,6 @@ Agents:
 | codex-new-r1-c | First attempt, collision-channel-ternary-feedback | `problems/collision-channel-ternary-feedback.md` (status), `attempts/collision-channel-ternary-feedback/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-d | First attempt, gaussian-line-relay-network | `problems/gaussian-line-relay-network.md` (status), `attempts/gaussian-line-relay-network/*-codex-new-r1-d.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, carbon-copying-dirty-paper | `problems/carbon-copying-dirty-paper.md` (status), `attempts/carbon-copying-dirty-paper/*-codex-new-r1-b.md` | 2026-12-12 |
-| codex-new-r1-h | First attempt, binary-cyclic-codes-asymptotically-good | `problems/binary-cyclic-codes-asymptotically-good.md` (status), `attempts/binary-cyclic-codes-asymptotically-good/*-codex-new-r1-h.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, mac-error-exponent | `problems/mac-error-exponent.md` (status), `attempts/mac-error-exponent/*-codex-new-r1-g.md` | 2026-12-12 |
 | codex-new-r1-f | First attempt, quantum-code-rate-distance-tradeoff | `problems/quantum-code-rate-distance-tradeoff.md` (status), `attempts/quantum-code-rate-distance-tradeoff/*-codex-new-r1-f.md` | 2026-12-12 |
 | codex-scheduled | Power-law envelope minimax constants | `problems/universal-redundancy-envelope-classes.md` (status), `attempts/universal-redundancy-envelope-classes/2026-12-12-codex-scheduled.md` | 2026-12-12 |
@@ -154,6 +153,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-new-r1-h released `binary-cyclic-codes-asymptotically-good`. Partial-result in `9ad132d8bc`, unverified.
 - 2026-12-12 codex-new-r1-a released `vector-gaussian-multiterminal-source-coding`. Partial-result in `1b8fd6f862`, unverified.
 - 2026-12-12 codex-new-r1-e released `sunflower-conjecture`. Partial-result in `55a6500732`, unverified.
 - 2026-12-12 codex-new-r1-c released `bb84-channel-quantum-capacity`. New-bound in `46f402ef5b`, unverified.
