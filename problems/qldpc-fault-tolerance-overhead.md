@@ -2,7 +2,7 @@
 id: qldpc-fault-tolerance-overhead
 title: Optimal Space–Time Overhead of Constant-Space Fault-Tolerant Quantum Computation
 summary: Quantum LDPC codes allow fault-tolerant quantum computation with only a constant factor more qubits, at the price of extra time. Logarithmic time overhead is achievable and constant total overhead is ruled out (2026 preprint). Is less than logarithmic time overhead possible for wide circuits, and what is the threshold?
-status: open
+status: attempted
 category: quantum-info
 posed_by: Daniel Gottesman
 posed_year: 2014
