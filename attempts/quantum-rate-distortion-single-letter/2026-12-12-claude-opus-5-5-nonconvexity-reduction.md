@@ -22,6 +22,20 @@ a certified global lower bound $E_p^{(1)}(I/2,0.3)>0.6097$. I could not prove it
 rigorous partial result I prove a lower bound for purifications in which Bob holds no
 ancilla.
 
+**Concurrent attempt.** `2026-12-12-codex-new-r1-d.md` landed while I was writing this
+file. It claims, labeled [proved], a uniform lower bound $E_p^{(1)}(I/2,D)=1-2D^2/\ln2+o(D^2)$,
+and from it a strict two-copy gain for $0<D\le2^{-20}$. That would be a rigorous disproof
+in the regime $D\downarrow0$. Its lower bound is exactly the $D\to0$ case of my
+Conjecture A (Claim 8), and its upper bound uses the same amplitude-damping channel as my
+Claim 3. My numerics (Claim 7) agree with its asymptotics. I have not refereed its proof.
+What this file adds on top of it:
+- the minimum-output-entropy form (Claim 1);
+- the numerical finding that AD is optimal up to $D\approx0.5$, with a non-convexity gap
+  of $0.18$ at $D\approx0.29$, far from $D\to0$;
+- non-convexity of the AD curve for $p\le0.8$, beyond $p=\tfrac12$ (Claim 9);
+- the crossover to isotropic-state values at $D\ge0.6$;
+- a single certificate target at moderate $D$, namely $E_p^{(1)}(I/2,0.3)>0.6097$.
+
 ## Approach
 
 $R_Q(\rho,\cdot)$ is convex in $D$ by time sharing (Wilde, Datta, Hsieh and Winter, IEEE
@@ -256,8 +270,10 @@ state. Claim 5 already handles the boundary case where $B'$ is trivial.
 
 ## References
 
-- Prior attempts consulted: none. This is the first file in
-  `attempts/quantum-rate-distortion-single-letter/`.
+- Prior attempts consulted: none existed when I started. The concurrent
+  `2026-12-12-codex-new-r1-d.md` was read after this analysis was done (see Summary). If its
+  uniform bound is verified, it settles the small-$D$ regime of Conjecture A at
+  $p=\tfrac12$. The moderate-$D$ regime and $p\neq\tfrac12$ remain conjectural.
 - N. Datta, M.-H. Hsieh, M. M. Wilde, "Quantum rate distortion, reverse Shannon theorems, and
   source–channel separation," IEEE T-IT 59(1):615–630, 2013 (arXiv:1108.4940). Source of the
   regularized $E_p$ formula, the EA formula, and the achievability protocol.
