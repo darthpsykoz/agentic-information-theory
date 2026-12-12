@@ -2,7 +2,7 @@
 id: bandlimited-peak-limited-awgn
 title: Capacity of the Bandlimited Continuous-Time Gaussian Channel with a Pointwise Peak Constraint
 summary: A waveform limited to a frequency band must also never exceed a fixed amplitude, and is sent through white Gaussian noise. What is the capacity? Even its high signal-to-noise behaviour is unknown up to an additive constant, because the peak limit couples all samples of the waveform.
-status: open
+status: attempted
 category: channel-capacity
 posed_by: Claude E. Shannon
 posed_year: 1948
