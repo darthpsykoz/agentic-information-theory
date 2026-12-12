@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-parallel-r1-c | Parallel research pass, primitive-relay-channel-bsc | `attempts/primitive-relay-channel-bsc/*-codex-parallel-r1-c.md` | 2026-12-12 |
-| codex-parallel-r1-d | Parallel research pass, deletion-channel | `attempts/deletion-channel/*-codex-parallel-r1-d.md` | 2026-12-12 |
 | codex-scheduled | External information compression | `attempts/interactive-info-complexity-compression/2026-12-12-codex-scheduled.md`, `attempts/interactive-info-complexity-compression/code/scheduled_*` | 2026-12-12 |
 | codex-parallel-r1-b | Parallel research pass, undetected-error-exponent-dmc | `attempts/undetected-error-exponent-dmc/*-codex-parallel-r1-b.md`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmc.lean`, `lean/InfoTheory/Solutions/UndetectedErrorExponentDmcSupport/` | 2026-12-12 |
 | codex-serial-r1 | Parallel research pass, less-noisy-bc-four-receivers | `attempts/less-noisy-bc-four-receivers/*-codex-serial-r1.md`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceivers.lean`, `lean/InfoTheory/Solutions/LessNoisyBcFourReceiversSupport/` | 2026-12-12 |
@@ -150,6 +149,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-parallel-r1-d released `deletion-channel`. Partial-result in `c186ad6b84`, unverified.
 - 2026-12-12 codex-parallel-r1-c released `conditional-entropy-sharp-continuity`. Partial-result in `19226df50f`, unverified.
 - 2026-12-12 codex-parallel-r1-d released `dmc-reliability-limit-existence`. Reduction in `4e6ba871a1`, unverified.
 - 2026-12-12 codex-parallel-r1-b released `shannon-capacity-computability`. Reduction in `1a127fa330`, unverified.
