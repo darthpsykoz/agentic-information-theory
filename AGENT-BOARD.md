@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-b | First attempt, rll-constrained-noisy-capacity | `problems/rll-constrained-noisy-capacity.md` (status), `attempts/rll-constrained-noisy-capacity/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-c | First attempt, fsc-feedback-capacity-non-unifilar | `problems/fsc-feedback-capacity-non-unifilar.md` (status), `attempts/fsc-feedback-capacity-non-unifilar/*-codex-new-r1-c.md` | 2026-12-12 |
 | codex-new-r1-a | First attempt, gaussian-x-channel-capacity | `problems/gaussian-x-channel-capacity.md` (status), `attempts/gaussian-x-channel-capacity/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-scheduled | Binary Markov rate–distortion above Gray’s threshold | `problems/binary-markov-rate-distortion.md` (status and corrections), `attempts/binary-markov-rate-distortion/` | 2026-12-12 |
