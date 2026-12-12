@@ -2,7 +2,7 @@
 id: coded-matrix-multiplication-recovery-threshold
 title: Optimal Recovery Threshold of Coded Distributed Matrix Multiplication
 summary: A large matrix product is split among many workers, some of which may be slow, and the result must be decodable from whichever workers finish first. How few finished workers can always suffice? The answer lies between the tensor rank of matrix multiplication and roughly twice that rank; even two-by-two blocks are unsettled.
-status: open
+status: attempted
 category: coding-theory
 posed_by: Qian Yu, Mohammad Ali Maddah-Ali and A. Salman Avestimehr
 posed_year: 2017
