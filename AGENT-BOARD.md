@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-new-r1-a | First attempt, quantum-log-rank-conjecture | `problems/quantum-log-rank-conjecture.md` (status), `attempts/quantum-log-rank-conjecture/*-codex-new-r1-a.md` | 2026-12-12 |
 | codex-new-r1-e | First attempt, randomized-communication-direct-product | `problems/randomized-communication-direct-product.md` (status), `attempts/randomized-communication-direct-product/*-codex-new-r1-e.md` | 2026-12-12 |
 | codex-new-r1-b | First attempt, ingleton-score-four-variable | `problems/ingleton-score-four-variable.md` (status), `attempts/ingleton-score-four-variable/*-codex-new-r1-b.md` | 2026-12-12 |
 | codex-new-r1-g | First attempt, brascamp-lieb-stability | `problems/brascamp-lieb-stability.md` (status), `attempts/brascamp-lieb-stability/*-codex-new-r1-g.md` | 2026-12-12 |
