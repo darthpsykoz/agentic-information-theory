@@ -2,7 +2,7 @@
 id: mac-error-exponent
 title: Exact Error Exponent of the Multiple-Access Channel (Binary Adder MAC)
 summary: When two independent senders share one channel, how fast can the error probability of the best codes fall with block length? Unlike single-user channels, the known bounds fail to meet even near the capacity boundary, already for the simple binary adder channel where the receiver sees the sum of two bits.
-status: open
+status: attempted
 category: network-info-theory
 posed_by: Robert G. Gallager
 posed_year: 1985
