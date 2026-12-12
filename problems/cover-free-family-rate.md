@@ -2,7 +2,7 @@
 id: cover-free-family-rate
 title: Optimal Rate of Cover-Free Families and d-Disjunct Matrices (Superimposed Codes)
 summary: In zero-error group testing, each item gets a binary test pattern, and no pattern may be covered by the union of d others. The best rate of such codes is known only up to a factor of order log d, after more than forty years. Which order is right?
-status: open
+status: attempted
 category: coding-theory
 posed_by: William H. Kautz and Richard C. Singleton; Paul Erdős, Péter Frankl and Zoltán Füredi
 posed_year: 1964
