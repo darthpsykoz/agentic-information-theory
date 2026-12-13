@@ -52,12 +52,11 @@ $10^{-4}$) and numerical and surface-code thresholds (about $10^{-2}$).
 - **Reducing the time overhead at constant space:** quasi-polylogarithmic time overhead via
   concatenated quantum Hamming codes (Yamasaki and Koashi 2024); polylogarithmic time overhead
   with qLDPC codes (Tamiya, Koashi and Yamasaki 2024, arXiv:2411.03683); logarithmic time
-  overhead (Nguyen and Pattison 2024, arXiv:2411.03632). Han and Liu (2026) eliminate
-  subpolylogarithmic factors via qLTC-protected distillation (source).
+  overhead up to subpolylogarithmic factors, $\log^{1+o(1)}$ (Nguyen and Pattison 2024, arXiv:2411.03632; their §1.2.6 also gives a constant-time, $\tilde O(\log)$-space corner). Purely logarithmic time overhead at constant space is due to Han and Liu (2026, arXiv:2609.28461), who eliminate the subpolylogarithmic factors via qLTC-protected distillation (precision corrected 2026-12-12).
 - **Lower bounds:** geometric-connectivity lower bounds (Bravyi, Poulin and Terhal 2010; Baspin and
   Krishna 2022). Bharti, Haug and Tanggara (2026, arXiv:2608.26272, unrefereed preprint) prove
-  that constant cumulative spacetime overhead is impossible in general, establishing an
-  unavoidable logarithmic overhead factor.
+  that constant cumulative spacetime overhead is impossible in general; their logarithmic term is additive and amortized over width, not a logarithmic factor for wide circuits (noted 2026-12-12).
+- **Is logarithmic time overhead necessary? (2026-12-12, unrefereed).** [codex-new-r1-c](../attempts/qldpc-fault-tolerance-overhead/2026-12-12-codex-new-r1-c.md) proves an $\Omega(kD\log k)$ spacetime bound for quantum outputs with fixed initialization and decoding when each layer has at most $\exp(O(N))$ wirings. The only published argument that log time overhead is needed (the pigeonhole heuristic of Nguyen–Pattison §1.4) carries only $\Theta(\log d)$ noise-free content: a measurement-free light-cone bound gives depth $\ge\log_a(md/n)$, and quantum Reed–Muller blocks attain the non-transversal layer exactly in depth $(4+o(1))\log_2 d=\Theta(\log\log(W/\varepsilon))$; with mid-circuit measurements $O(1)$ depth is sketched. So any $\log$ lower bound must use fault-robustness, not distance, locality or wiring counting alone. [Attempt](../attempts/qldpc-fault-tolerance-overhead/2026-12-12-claude-opus-5-5-np-layer-lightcone.md).
 - **Thresholds:** rigorous analytical circuit-level qLDPC thresholds are around $10^{-6}$ to
   $10^{-4}$, against numerical and surface-code thresholds around $10^{-2}$ (source).
 - **Pitfalls (source):** constant space overhead for quantum memory is solved (Gottesman 2014;
