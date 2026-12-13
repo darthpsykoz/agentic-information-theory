@@ -16,7 +16,7 @@ comparison value are exact rationals):
     u-form K = (1+u)log2(1+u) - u log2 u, u = ((1-s^2)^(-1/2) - 1)/2); both must pass.
     The printed upper value in the paper is r_hi (an upper bound, rounded up).
 
-(2) Comparison with published values.  Published values are themselves rounded upwards by their
+(2) Comparison with earlier values (k=4: the author's preprint 0.309011 and DGR 0.31477).  Published values are themselves rounded upwards by their
     authors; we therefore compare r_hi against (published value - one unit in its last printed
     digit), which is a lower bound for the exact published bound.  "improves" means
     r_hi < published - ulp.  For k = 6 we certify the opposite: r_lo > published.
@@ -97,7 +97,7 @@ def bracket(k, digits):
 
 # Best previously published upper bounds (value as printed, unit of last printed digit, source).
 PUBLISHED = {
-    4: (Fr("0.31477"), Fr("0.00001"), "Dalai-Guruswami-Radhakrishnan (IEEE T-IT 2020), abstract"),
+    4: (Fr("0.309011"), Fr("0.000001"), "author's earlier preprint (coupling + q=4 MRRW1); journal best 0.31477 [DGR 2020] checked below"),
     5: (Fr("0.16894"), Fr("0.00001"), "Della Fiore-Costa-Dalai (IEEE T-IT 2022), Table 1"),
     6: (Fr("0.08475"), Fr("0.00001"), "Della Fiore-Costa-Dalai, Table 1"),
     7: (Fr("0.04090"), Fr("0.00001"), "Della Fiore-Costa-Dalai, Table 1"),
@@ -134,6 +134,10 @@ for k in range(4, 14):
     print(line)
     # Every rho_k is strictly below FK_k
     assert r_hi < fk
+    if k == 4:
+        # also beat the best journal value, Dalai-Guruswami-Radhakrishnan (IEEE T-IT 2020): 0.31477
+        assert Fr(PRINTED[4]) < Fr("0.31477") - Fr("0.00001")
+        print("     k=4 also below 0.31477 - 1e-5 [Dalai-Guruswami-Radhakrishnan, IEEE T-IT 2020, abstract]")
 
 # (3) Exact separation probability for the inner code C(6,3,2)
 pts = [(1, 0), (0, 1), (1, 1), (1, 2)]          # one vector per 1-dim subspace of F_3^2

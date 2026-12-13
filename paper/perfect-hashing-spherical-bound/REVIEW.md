@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: coding-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Note candidate, drafting pass only (Pass 0/1). New unconditional upper bound R_k <= rho_k for every k >= 4 (weighted Hansel distance + Hessian/Garding/AM-GM Euclidean embedding + Kabatiansky-Levenshtein); certified improvements over the best published values for k = 4, 5, 7, 8 and 9-13 (0.19%-7.1%), no improvement for k = 6. Every proof step re-derived while drafting; certified numerics re-run. Held at major-update: the analytic lemmas and Theorem 1 have no Lean backing (verdict NONE), and no fresh-context referee has yet reviewed the manuscript."
-next_steps: "(1) BLOCKING: Lean 4 formalization of Lemmas 2-5 and Theorem 1 in a PaperProofs module (Garding concavity, Schoenberg, Maclaurin and Kabatiansky-Levenshtein may enter as explicit cited hypotheses), or an explicit editorial ruling on Lean coverage. (2) BLOCKING: fresh-context adversarial referee pass (Pass 2) on main.tex. (3) Non-blocking source checks: DGR journal/accepted manuscript for 0.31477 vs 0.31478 (k = 4 row; full text 403 this session); first-hand reading of Garding 1959 and Renegar 2006 for the hyperbolicity facts in Lemma 4 Step 1 (confirmed here only via secondary restatements). (4) Coordinator: decide whether to cite the author's own earlier k = 4 preprint (0.309011), which the k = 4 row of Table I supersedes; register slug, stamp_paper_dates --check, check_papers --compile, rebuild site."
+verdict_summary: "Note candidate after a fresh-context Pass 2 referee (2026-12-13). Proofs of Lemmas 2-5 and Theorem 1 re-checked line by line and found correct (the weighted Hansel bound holds for every pair, so the lifted code has all pairwise inner products <= s and KL / Cohn-Zhao (2.6) applies); certified numerics re-run and reproduced. DFCD and Guruswami-Riazanov comparators re-read in DFCD arXiv v3. Gains are small (0.2-1.6% for k >= 5, nothing at k = 6). The k = 4 row repeats an earlier result of this research program and is now compared against the author's 0.309011 preprint. Scores: Correctness 4 (no Lean), Novelty 3, Significance 3, Exposition 4. Held at major-update because the Lean gate is not met."
+next_steps: "(1) BLOCKING: Lean 4 PaperProofs formalization of Lemmas 2-5 and Theorem 1. Gaarding/McLeod-Bullen-Marcus concavity, Schoenberg, Maclaurin and KL (Cohn-Zhao 2.6) may enter as cited hypotheses. (2) BLOCKING: k = 4 positioning. Referee the internal Dec 12 claim R_4 < 0.2879 (rank/Schur-product LP argument; the local matrix inequality is Lean-checked; plausible but unrefereed). If it holds and is published first as a preprint, cite it and demote the k = 4 row. (3) Non-blocking: read the DGR accepted manuscript (Thm 6: 0.31477 vs 0.31478; still HTTP 403) and Gaarding 1959 first-hand. (4) Optional strengthening: evaluate rho_k with the level-1 spherical bound of the OpenAI 2026 report once that report is independently checked. (5) Coordinator: register slug, then stamp_paper_dates --check and check_papers --compile."
 tags: [perfect-hashing, k-hash-codes, zero-error-list-decoding, hansel-lemma, spherical-codes, kabatiansky-levenshtein, hyperbolic-polynomials, certified-computation]
 ---
 
@@ -15,7 +15,8 @@ tags: [perfect-hashing, k-hash-codes, zero-error-list-decoding, hansel-lemma, sp
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`), after the drafting pass (Pass 0/1) only.
+- **Status:** `In review/revision` (`major-update`), after the drafting pass (Pass 0/1) and a fresh-context Pass 2 referee (Round 2, below).
+- **Round 2 referee scores (binding; supersede the self-scores below):** Correctness & Rigor `4/5`: every step re-checked and correct, but no Lean backing (§1.6). Novelty `3/5`. Significance `3/5`. Exposition `4/5`. Disposition: Note candidate, `major-update`.
 - **Preprint category:** `Note Preprint`. One focused theorem (a new upper bound on $R_k$ for every $k\ge4$), one reusable lemma (the embedding lemma, sharp at the uniform distribution) and a certified table. It does not change the order of $R_k$, does not improve $k=6$, and the numerical gains are 0.2–7%. That is the depth of a Note, not a Full Paper.
 - **4-axis self-scores by the drafting agent (not a referee verdict):**
   - **Correctness & Rigor:** `4/5`. Every step re-derived during drafting (log below); certified computation re-run. It cannot be `5/5` under §1.6 while Lemmas 2–5 and Theorem 1 have no Lean backing.
@@ -42,7 +43,7 @@ tags: [perfect-hashing, k-hash-codes, zero-error-list-decoding, hansel-lemma, sp
 | Lemma 5 (AM–GM identity) | none; sympy exact $n=3..8$ ((C)) | `NONE` |
 | Theorem 1 ($R_k\le\rho_k$) | none | `NONE` |
 | Proposition 1 (certified brackets, Tables I–II, comparisons) | `code/certify_bounds.py` (mpmath.iv 256-bit, exact rationals, two forms of $K$); cross-check `code/independent_checks.py` (F) | `NUMERIC` |
-| Section VI: $P=2815/46656$ and $R_6>0.0044890959$ (unnumbered remark; relies on cited Xing–Yuan Lemma 2.3) | `code/certify_bounds.py` (3); cross-check (G) | `NUMERIC` (+ `CITED`) |
+| ~~Section VI: $P=2815/46656$ and $R_6>0.0044890959$~~ (removed from `main.tex` in Round 2; code kept as auxiliary) | `code/certify_bounds.py` (3); cross-check (G) | n/a |
 | Remark 1 (Plotkin recovers FK) | elementary, proof in text; unnumbered-result status (remark) | remark |
 | Remark 2 (asymptotics) | labelled "not formally verified"; floating-point values only | remark |
 
@@ -101,9 +102,120 @@ All three were run for this round (outputs committed alongside).
 - `python3 scripts/check_papers.py --compile perfect-hashing-spherical-bound`: exit 0; no error or warning for this slug (0 errors, 0 undefined references/citations, 0 overfull hboxes, 0 hyperref warnings; the run's two warnings concern other manuscripts).
 - `python3 scripts/stamp_paper_dates.py --check`: exit 0 (date line "Draft of December 13, 2026" matches `last_reviewed`).
 
+### Round 2 (2026-12-13, fresh-context adversarial referee, Pass 2)
+
+**Scope.** I read MANUSCRIPT_STANDARDS.md, the Manuscript Protocol, `main.tex`, `references.bib`, README, this ledger and `code/`. I also read the k = 4 paper `paper/perfect-hashing-four-capacity/` (main.tex, REVIEW.md) and the k = 4 attempts dated 2026-12-03 (codex-attack) and 2026-12-12 (codex-serial-r1). I re-ran all three scripts in a fresh venv (mpmath 1.3.0, sympy 1.14.0, numpy 2.5.5). Their outputs were byte-identical to the committed ones, with run times of 2.5 s, 6.7 s and 8.7 s.
+
+**Line-by-line audit. No mathematical error found.**
+- Lemma 2: the counting of tuples, the $(k-3)$-fold covering and the multilinear coefficient are correct, and so is the degenerate case $k=4$. $g_{ab}(u)=(k-2)!/k^{k-3}$ is correct.
+- Lemma 3, Step 1: a separating coordinate must lie in $A$, and the two non-anchor words must then take both unused symbols. The identity $\sum_W\tau=\sum_C\tau$ holds because anchors have $\tau=0$. The Jensen step is correct, and $N=M-k+2\ge2$.
+- Lemma 3, Step 2: the anchor-pattern counts $\prod_jMf_{c_j}$ are exact because the symbol classes are disjoint and avoid $x_i,y_i$. The total count satisfies $(M-2)_{k-4}\ge N^{k-4}$. The summands are nonnegative and coordinates with $x_i=y_i$ are excluded.
+- **The bound holds for every pair of distinct codewords, not on average.** This is what makes the lifted code a genuine spherical code with *all* pairwise inner products $\le 1-h_n/((\FK_k+2\eta)n)$.
+- Lemma 4, Step 1: the Hessian formula for $E^{1/m}$ is correct. Real-rootedness is correct: I checked the identity $(k-m)!\,e_m(z+t\mathbf1)=\partial_t^{k-m}\prod(t+z_c)$ by comparing coefficients.
+- Lemma 4, Step 2: the identity $\sum x_ax_b\frac12(v_a-v_b)^2=-(v\cdot x)^2$ on $\mathbf1^\perp$ holds and Schoenberg's criterion applies. In the centred energy computation, both cancelling terms equal $(k-1)!E$.
+- Lemma 4, Step 3: Lemma 5 with $n=k$, followed by Maclaurin, gives $\FK_k/2$.
+- Lemma 4, boundary case and optimality: the compactness argument is correct, and the optimality bound at $u$ is correct.
+- Lemma 5: the power-sum algebra was redone by hand. Both sides equal $-p_1^3+(n+1)p_1p_2-np_3$, and the termwise AM–GM uses exponent 6.
+- Theorem 1: the Markov fraction $\eta/(\FK_k/2+\eta)$ and the unit lift are correct. Appending a coordinate cannot shrink distances. The order of choices is correct ($s$, then $\eta$, then $n$), and so is the dimension $(k-1)n+1\to\infty$.
+- KL is applied via Cohn–Zhao (2.6). I re-read (2.6) and the definition of "$\lesssim$" there in arXiv:1212.5966v2: $f\le h$ with $h\sim g$, valid for $0<\theta<\pi/2$. This gives exactly the limsup statement of Lemma 1, and the inequality is base-independent. The exclusion of $R\ge\FK_k$ via $K(0^+)=0$ and the monotone fixed-point step are correct.
+- KL cap refinement: the spherical-cap optimization of KL (Thm. 4) does not change $K$ at the thresholds used here, $s=1-\rho_k/\FK_k\in[0.002,0.22]$. I checked this with a floating-point grid, inf attained at $t=s$ for $k=4..13$. So Theorem 1 does not leave the classical optimized exponent on the table.
+- Remark 1: the identity $\sum_{x,y}\|V(x)-V(y)\|^2=2M\sum\|V\|^2-2\|\sum V\|^2$ is correct and gives $h_n\le\frac{M}{M-1}\FK_kn$. **(d) The framing is correct.** The averaging step is the Plotkin/Rankin-type "minimum ≤ average" argument for the embedded code. It reproduces $\FK_k$ exactly, and the optimality clause of Lemma 4 makes "no smaller energy constant" accurate. The analogy "Theorem 1 : FK = KL : Plotkin" is fair for a remark.
+- Remark 2: the asymptotics $K(s)\sim\frac{s^2}4\log\frac{4e}{s^2}$ and $\varepsilon_k=e^{-k/2+O(\log k)}$ are consistent. The GR relative gains ($1.33\cdot10^{-4}$ at $k=9$, $\approx1.1\cdot10^{-6}$ at $k=12$) were recomputed. The remark is correctly labelled heuristic.
+- Outward rounding (`certify_bounds.py`):
+  - The script uses exact rational inputs, `mpmath.iv` at 256 bits with outward `log` and `sqrt`, and two algebraic forms of $K$.
+  - It asserts printed $\ge r_{\rm hi}$, and printed $<$ (earlier value − last-digit unit) for $k\ne6$.
+  - For $k=6$ it asserts $r_{\rm lo}>0.08475$.
+  - Every inequality is in the right direction. The "Decrease" column was recomputed (5.3/1.5/0.19/1.05/1.6/0.97/0.58/0.34/0.20 %).
+
+**Primary sources checked this round.**
+- **DFCD, arXiv:2012.00620v3 (22 Mar 2022).** Re-read Table 1, where 0.168941/0.084751/0.040901/0.018891 carry footnote marks 1/2, giving 0.16894, 0.08475, 0.04090, 0.01889 (confirmed). Re-read Table 3, whose [10] column is Guruswami–Riazanov per DFCD's reference list: 8.4288e-3, 3.6287e-3, 1.53895e-3, 6.44678e-4, 2.672760e-4 (confirmed). Also re-read Remark 5, §5 and Table 4: §5 states "we do not provide explicit numerical improvements"; it uses a fixed pair plus $k-4$ random anchors near uniform frequencies.
+- **Costa–Dalai, arXiv:2002.11025.** Theorem 1 gives $R_5\le0.1697$ and $R_6\le0.0875$ (confirmed).
+- **Cohn–Zhao, arXiv:1212.5966v2.** Eq. (2.6) and the definition of $\lesssim$, as above.
+- **Li–Shi, arXiv:2611.08230v1.** §1.1 (survey of upper bounds, Nov 2026) lists no upper bound after DFCD. Table 3 gives no $q=6$ value.
+- **Bauschke–Güler–Lewis–Sendov, Canad. J. Math. 53(3) 2001, pp. 470–488** (Cambridge open PDF). Def. 2.6 (hyperbolicity cone $C(d)=\{x:p(x-td)\ne0\ \forall t\le0\}$), Fact 2.7, Example 2.11, Fact 2.12 (McLeod; Bullen–Marcus: $(E_l/E_{l-k})^{1/k}$ superadditive on $\R^m_{++}$) and Cor. 3.10 (Gårding's inequality: $p^{1/m}$ concave on $C(d)$ when $p(d)>0$).
+- **OpenAI, "Ten advances in mathematics and theoretical computer science"** (technical report, updated 6 Aug 2026, cdn.openai.com/pdf/ten-proofs-oai.pdf). Read Ch. 2 §1.2, eq. (10) and Thm. 1.2/Cor. 1.3: a claimed strict improvement of the optimized KL exponent for every $0<s<1$.
+- **Salmon, arXiv:2610.21263.** Abstract only: the exact rate of Delsarte's LP bound for spheres. Not cited.
+- **Not accessible:**
+  - Gårding 1959 (J. Math. Mech.): no legitimate open copy found.
+  - DGR, IEEE T-IT 66(2) 2020: the author copies at iris.unibs.it (`DGR-TIT-2018_v3.pdf`) return HTTP 403, and there is no arXiv version. The Semantic Scholar abstract gives 0.31477.
+
+**Special issues.**
+- **(a) Prior k = 4 work.**
+  - *Same method as the Dec 3 attempt.* The Dec 3 attempt (`2026-12-03-codex-attack-perfect-hashing.md`, Claim 1) derived $R_4<0.292516$ by the same pipeline: fixed-pair Hansel inequality, a Euclidean embedding with mean squared norm $\le3/16=\FK_4/2$, Markov truncation, the sphere lift, then KL. Its fixed-point equation is the same and its root identical ($r_4=0.2925153\ldots$). Only the embedding differs: it uses explicit vectors $\sqrt{(1/2-p_a)_+}\,e_a$, centred, rather than the Hessian/Gårding construction. That construction does not extend to $k\ge5$, and Lemma 4 does.
+  - *Consequence for the Note.* The Note's $k=4$ row is a re-derivation within the same research program, so there is no external priority issue. However, the $k=4$ case is not new to this program, and the Note's genuinely new content is the $k\ge5$ extension (Lemmas 2–4).
+  - *Further internal claims.* The same attempt claims $0.292365$ (Claim 2), using the unrefereed OpenAI hierarchy plus the quaternary LP bound. The Dec 12 attempt claims $R_4<0.2879$.
+  - *Assessment of 0.2879: plausible, not refereed.*
+    - The Dec 12 argument is a Delsarte-type rank argument built on rank-3 PSD coordinate kernels $K=4P\operatorname{diag}(\mathbf1-4e)P$, with $K_{aa}+K_{bb}-2K_{ab}=16(1-p_a-p_b)$ (checked).
+    - It uses a puncturing reduction to $\min p\ge0.18$, which is sound in outline: one rare symbol per coordinate is removed, and the loss is $\log_2(50/41)<r$ per punctured coordinate.
+    - It uses the local inequality $K\circ K\succeq bK+(3-cV)J$, which is Lean-checked in a Support module per the attempt.
+    - It uses a Schur-product recurrence with a $\sqrt n$-wide weighted window and a trace/rank bound, giving exponent $H_2(x_0)+x_0\log_23\approx0.2872<0.2879$.
+    - I checked the recurrence bookkeeping and the PSD congruence step and found no error. The uniform $o(1)$ control across the window still needs a full referee.
+    - If it is correct, it supersedes the Note's $k=4$ row. It is unpublished and cannot be cited in `main.tex` as it stands.
+  - *Fix applied.* `main.tex` now cites the author's verified $k=4$ preprint as an ordinary bibliographic entry (`@misc`, "Preprint", Dec. 2026, companion-page URL), following the precedent of `binary-mi-exact-moduli` and `graph-entropy-subadditivity-disproof`. Table I's $k=4$ comparator is now $0.309011$ (decrease $5.3\%$), with the caption giving the journal value $0.31477$. The contribution bullet notes that for $k=4$, Lemma 3 reduces to the fixed-pair Hansel inequality (cf. DFCD §5), so the new ingredients there are the embedding and the spherical step. `certify_bounds.py` now certifies against both 0.309011 and 0.31477.
+- **(b) Gårding / hyperbolicity.**
+  - *What is verified.* The statement used, concavity of $e_m^{1/m}$ on $\R^k_{>0}$, is correct and was verified in BGLS 2001 via two routes: Cor. 3.10 (Gårding) with Def. 2.6, and, more directly, Fact 2.12 (McLeod/Bullen–Marcus superadditivity plus 1-homogeneity).
+  - *What was imprecise.* The manuscript's claim that "the hyperbolicity cone is the connected component of $\{e_m\ne0\}$ containing $\mathbf1$" is a true classical fact, but it was cited to Gårding without a locator and is not needed.
+  - *Fix applied.* Step 1 was rewritten to cite BGLS Fact 2.12 and Cor. 3.10 and to use the definition $\{z:e_m(z+t\mathbf1)\ne0\ \forall t\ge0\}$ directly. Renegar 2006 (not read) was removed from the bibliography. Gårding 1959 itself is still not read first-hand (non-blocking: the statement is verified in a published restatement, §1.3 route 6).
+- **(c) DGR comparator.**
+  - 0.31477 is what the abstract states (Semantic Scholar). The Dec 3 attempt reports that the accepted manuscript's Theorem 6 prints 0.31478 rounded up. I could not access the accepted manuscript (403).
+  - Either value is irrelevant to correctness: $0.2925154<0.31476$.
+  - *Fix applied.* The Table I caption no longer asserts that *all* earlier values were rounded upwards; it says this only for $k\ge5$ (verified in DFCD).
+- **(d) Remark 1:** the framing is correct (see above).
+- **(e) R_6 lower-bound remark: dropped.** It was off-topic for an upper-bound Note and added a $3\cdot10^{-7}$ evaluation of an existing construction. Li–Shi Table 3 has no $q=6$ entry, so it was not wrong, merely tangential. The paragraph, its mention in the Verification paragraph and the corresponding text in Appendix B were removed. The code stays as an auxiliary check, and the README was updated.
+
+**Additional finding (positioning).**
+- The OpenAI 2026 report claims strict improvements of the KL exponent for every $s$.
+- The Discussion said "any improvement ... improves $\rho_k$" without noting that such an improvement had been announced.
+- *Fix applied.* The Discussion now cites the report (Ch. 2, Th. 1.2) as unverified and records that the KL cap refinement does not help at these angles.
+- Theorem 1 itself rightly relies only on the classical KL bound.
+
+**Novelty search.** I checked Li–Shi §1.1 (Nov 2026), the arXiv listing of k-hashing upper bounds and web searches for KL improvements, 2023–2026. I found no published upper bound on $R_k$ (unrestricted codes) after DFCD 2022 other than the author's own $k=4$ preprint, and no use of spherical codes or KL for perfect hashing outside this research program.
+
+**Leakage and format.**
+- No repository paths, agent names, catalog terms, `attempts/`, Lean identifiers or REVIEW references in `main.tex` or `references.bib`.
+- Abstract: 248 words, one paragraph, no math display, `\cite` or `\ref`.
+- IEEEkeywords present; `\thanks`, `\markboth`, `\hypersetup` and the Alphabet disclaimer as required; no `amsthm`.
+- All 21 bib entries are cited and none is missing.
+- New entries: BGLS 2001 (journal data from the PDF header), Mergen 2026 preprint (companion URL), OpenAI 2026 technical report (URL).
+
+**Build.**
+- `python3 scripts/check_papers.py --compile perfect-hashing-spherical-bound`: 0 errors (the 2 warnings concern other manuscripts), 0 undefined references or citations, 0 overfull hboxes. The PDF has 14 pages.
+- `python3 scripts/stamp_paper_dates.py --check`: exit 0.
+
+**Scores.**
+- **Correctness `4/5`:** I found no gap, but the Lean gate is unmet. Lemmas 2–5 and Theorem 1 are `NONE`.
+- **Novelty `3/5`:** the Hessian identification and the all-distribution embedding (sharp at uniform) are new and reusable. The Hansel-plus-distance idea is DGR/DFCD §5, and the $k=4$ instance predates the Note within the program.
+- **Significance `3/5`:**
+  - In its favour: the first explicit improvements for $k=5,7,8$ since 2022 and for $9\le k\le13$, from a single unconditional method.
+  - Against it: the gains are 0.2–1.6% for $k\ge5$, there is no gain at $k=6$, and the gain decays like $e^{-k/2}$. The order gap is untouched, and the KL input is reportedly already improvable.
+- **Exposition `4/5`:** a clear roadmap and barrier, short proofs, and routine material in appendices.
+- **Classification:** Note, not Full Paper.
+
+**Strongest case for rejection (referee).**
+- A strict AE would say this is a constant-level refinement. Hansel-plus-minimum-distance was already the stated next step in DFCD §5, and the only new idea is a ten-line concavity embedding. The output is gains of 0.2–1.6% for $k\ge5$ that vanish exponentially in $k$, and it misses $k=6$.
+- Within the method the numbers are not even the best obtainable: an announced 2026 spherical-code bound would lower every $\rho_k$.
+- For $k=4$ the row repeats an earlier internal derivation and would be superseded by the internal $0.2879$ argument if that holds.
+- *Why this is not fatal for a Note.* DFCD explicitly could not make §5 quantitative, and Lemma 4 is exactly the missing step, valid for every distribution and sharp at uniform. Remark 1 gives a clean structural reading of Fredman–Komlós. The result is unconditional and certified, and it improves eight published table entries.
+- *What would make it fatal.* The objection would become fatal only if the internal $k\ge5$ work or the literature already contained the embedding. I found no such source.
+
+**Remaining blockers.**
+1. Lean formalization (§1.6).
+2. A decision on the $k=4$ row once the 0.2879 claim is refereed.
+
+**Non-blocking items.**
+1. First-hand reading of the DGR accepted manuscript and of Gårding 1959.
+2. Optionally, re-evaluating $\rho_k$ with the level-1 bound of the OpenAI report after it is independently checked.
+
+**Recommendation for the k = 4 paper (not edited; outside this referee's scope).**
+- `paper/perfect-hashing-four-capacity/` remains correct as a record of $0.309011$, but it is no longer the best upper bound in this program.
+- Once this Note (or a $k=4$ write-up of 0.2925/0.2879) is validated, its Conclusion/Discussion should carry a short "subsequent developments" note pointing to the stronger bound.
+- Its optional item B2 (DGR 0.31477 vs 0.31478) is the same open check as item (c) here.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - No Lean formalization of any analytic result (blocking under §1.6).
+- The $k=4$ row re-derives an earlier internal result of this research program and may be superseded by the unrefereed internal $R_4<0.2879$ argument.
+- Theorem 1 uses the classical KL exponent; a 2026 technical report announces strict improvements (cited as unverified in Section VI).
 - Gains are small and decay exponentially in $k$; the $k=6$ case is not improved; the order of $R_k$ is untouched.
 - Comparison with published values is carried out only for $k\le13$; for $k\ge14$ improvement over Guruswami–Riazanov is expected (Remark 2) but not checked.
 - $(b,k)$-hashing with $b>k$ is not treated.
@@ -111,7 +223,7 @@ All three were run for this round (outputs committed alongside).
 ## Concrete Next Steps
 
 1. Lean 4 formalization of Lemmas 2–5 and Theorem 1 (planned PaperProofs module `PerfectHashingSpherical`), with Gårding concavity of $e_m^{1/m}$, Schoenberg's criterion, Maclaurin and the KL bound as explicit cited hypotheses if not available in Mathlib.
-2. Fresh-context adversarial referee pass (Pass 2), including the five issues above.
+2. ~~Fresh-context adversarial referee pass (Pass 2)~~ done (Round 2). New blocking item: referee the internal $R_4<0.2879$ claim and settle the $k=4$ row (cite a write-up if it is published first).
 3. Optional: read Gårding 1959 / Renegar 2006 and the DGR accepted manuscript first-hand.
 4. Optional mathematical extensions that would move this toward a Full Paper: combine the embedding with prefix conditioning (target: beat 0.08475 at $k=6$); a stability version of Lemma 4; the $(b,k)$ case.
 5. Coordinator re-verification (`stamp_paper_dates --check`, `check_papers --compile`, slug registration, site rebuild) before any validation.
