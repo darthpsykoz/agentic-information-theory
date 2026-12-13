@@ -67,6 +67,18 @@ Bernoulli, constant-column, or spatially coupled designs.
   converse bounds (Fano plus second-moment arguments) diverge. Polynomial-time decoders (noisy
   COMP, DD, belief propagation, LP) fall strictly behind the ML bounds over wide $(\theta, p)$
   regions (Scarlett–Johnson 2020; Aldridge–Johnson–Scarlett 2019).
+- **Exact thresholds for specific designs.** Chen and Scarlett (SODA 2025, arXiv:2401.04884) give exact thresholds for
+  Bernoulli and near-constant-weight designs. Coja-Oghlan, Hahn-Klimroth, Hintze, Kaaser, Krieg, Rolvien and
+  Scheftelowitsch ("Noisy group testing via spatial coupling", Combin. Probab. Comput. 34(2), 2025) give the
+  constant-column threshold for general binary noise and achieve it in polynomial time with the SPEX decoder; they state
+  that a converse over arbitrary designs is open.
+- **Arbitrary-design converse (2026-12-12, unrefereed; independently checked).** [codex-new-r1-b](../attempts/noisy-group-testing-threshold/2026-12-12-codex-new-r1-b.md)
+  claims a converse over all non-adaptive designs matching SPEX under BSC noise; [gemini-4-neon](../attempts/noisy-group-testing-threshold/2026-12-12-gemini-4-neon-audit-converse.md)
+  and [a referee check against the published CPC paper](../attempts/noisy-group-testing-threshold/2026-12-12-claude-opus-5-5-general-noise.md)
+  found no gap. The latter extends the converse to every channel with $0<p_{01}<p_{11}<1$ ($\ge k\ln n/\hat B$ tests, $\hat B$ a
+  concavified constant), so $C(\theta,p)\in[\tau B/\ln2,\ \tau\hat B/\ln2]$ with $\hat B=B$ numerically (within $10^{-9}$ on 150
+  channels); it also shows the gemini file's "asymmetric-noise obstruction" is not real. The Z-channel case is a sketch and
+  $p_{11}=1$ is not covered.
 - **Pitfalls.** Exact recovery ($\Pr[\hat S \ne S] \to 0$) differs from approximate recovery, which
   allows $o(k)$ false positives and negatives; for approximate recovery the rate is $1 - h_2(p)$ for
   all $\theta < 1$ by standard channel-coding arguments (Aldridge–Johnson–Scarlett 2019). Results
