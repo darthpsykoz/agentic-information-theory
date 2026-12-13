@@ -1,0 +1,490 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Strengthened Cutset Bound Is Not Tight for the Gaussian Primitive Relay Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Relay channel, primitive relay channel, Gaussian channel, converse, cutset bound, optimal transport, I-MMSE, Cover's relay problem}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\KL}{\mathsf{D}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\Snr}{S_{12}}
+\newcommand{\Snd}{S_{13}}
+\newcommand{\Srd}{S_{23}}
+\newcommand{\CE}{C_{\mathrm{EGN}}}
+\newcommand{\Zb}{\bar Z}
+\newcommand{\mmse}{\mathrm{mmse}}
+
+\title{The Strengthened Cutset Bound Is Not Tight for the Gaussian Primitive Relay Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by two independently written programs in outward-rounded interval arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/gaussian-primitive-relay-strict-converse.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Strict Converse for the Gaussian Primitive Relay Channel}{Strict Converse for the Gaussian Primitive Relay Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We consider the Gaussian primitive relay channel, in which a relay observes the source signal through an additive white Gaussian noise channel and forwards a rate-limited description to the destination over an orthogonal noiseless link. Outside the regime where decode-and-forward is optimal the capacity is unknown, and the best outer bound is the strengthened cutset bound of El Gamal, Gohari and Nair, which coincides with the bound by which Wu, Barnes and \"Ozg\"ur settled Cover's relay problem in the Gaussian case. We prove that this bound is never the capacity: under a per-codeword power constraint, the capacity is strictly smaller at every parameter point outside the decode-and-forward regime. An integral inequality combining Gaussian transport with the I-MMSE relation shows that near equality forces the relay output, given the codeword and the relay index, to be nearly isotropic Gaussian in a dimension-free sense. Synthetic observations of the relay output, given which (and the relay index) the relay output is exactly conditionally independent of the codeword, then let the destination emulate a Gaussian channel carrying more information than the relay index can supply. The cost of these observations is controlled by a minimum mean-square error, and the emulation error is exactly orthogonal to the codeword. At unit signal-to-noise ratios and a half-bit relay link, certified interval arithmetic gives a capacity of at most 0.7074845 bits, about 3.4e-5 bits below the bound; with the randomized power control scheme of El Gamal, Gohari and Nair, the capacity there lies in [0.632871, 0.7074845] bits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Relay channel, primitive relay channel, Gaussian channel, converse, cutset bound, optimal transport, I-MMSE relation, Cover's relay problem.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{T}{he} relay channel, introduced by van der Meulen~\cite{vanderMeulen71}, is the smallest network whose capacity is unknown. Cover and El Gamal~\cite{CoverElGamal79} established the cutset upper bound and the decode-and-forward (DF) and compress-and-forward (CF) lower bounds, and combined them in their Theorem~7. A large part of the difficulty is already present in the \emph{primitive} relay channel, where the relay-to-destination link is an orthogonal noiseless bit pipe of rate $C_0$~\cite{Zhang88,Kim07}; Zhang~\cite{Zhang88} proved a partial converse for this model, and Kim~\cite{Kim08} determined the capacity when the relay output is a function of the input and the destination output. In 1987 Cover~\cite{Cover87} asked for the smallest $C_0$ at which the primitive relay channel achieves the capacity of the channel with an unlimited relay link.
+
+This note concerns the Gaussian primitive relay channel. With unit-power input, the relay sees the input at signal-to-noise ratio (SNR) $\Snr$, the destination sees it at SNR $\Snd$, the relay link has rate $C_0$ bits per channel use, and $\Srd:=2^{2C_0}-1$. The cutset bound is achieved by DF when $\Snr\ge\Lambda:=\Snd+\Srd+\Snd\Srd$~\cite[Remark~14]{ElGamalGohariNair22}; we call $0<\Snr<\Lambda$ the non-DF regime. Wu, \"Ozg\"ur and Xie~\cite{WuOzgurXie17} improved on the cutset bound for primitive relay channels by a geometric analysis of typical sets. Wu, Barnes and \"Ozg\"ur~\cite{WuBarnesOzgur19} then answered Cover's question in the Gaussian case, showing by high-dimensional geometry that the answer is $C_0=\infty$; Barnes, Wu and \"Ozg\"ur~\cite{BarnesWuOzgur17} treated the binary symmetric case. Liu and \"Ozg\"ur~\cite{LiuOzgur20} obtained bounds through reverse hypercontractivity. El Gamal, Gohari and Nair~\cite{ElGamalGohariNair22} proved a strengthened cutset bound by traditional converse techniques; for the Gaussian primitive relay channel it reads
+\begin{equation}\label{eq:CEGN}
+C\le\CE:=\tfrac12\log_2\!\Bigl(1+\Snd+\frac{\Snr(\Snd+1)\Srd}{(\Snd+1)(\Srd+1)-1}\Bigr)\quad\text{for }\Snr\le\Lambda,
+\end{equation}
+which is~\cite[Prop.~2, eq.~(29)]{ElGamalGohariNair22}; by~\cite[Lemma~1]{ElGamalGohariNair22} it coincides with the bound of~\cite{WuBarnesOzgur19}. Bai, Wu and \"Ozg\"ur~\cite{BaiWuOzgur23} recovered it from an information-constrained transportation inequality. The auxiliary-receiver method~\cite{GohariNair22,ElGamalGohariNair22} can tighten the strengthened cutset bound for other Gaussian relay channels~\cite[Thm.~9]{ElGamalGohariNair22}, but we know of no outer bound below~\eqref{eq:CEGN} for the present channel.
+
+On the achievability side, Gaussian CF achieves $R_{\mathrm{CF}}=\frac12\log_2(1+\Snd+\Snr(\Snd+1)\Srd/(\Snr+(\Snd+1)(\Srd+1)))$~\cite[eq.~(32)]{ElGamalGohariNair22}, and El Gamal, Gohari and Nair~\cite{ElGamalGohariNairAch,ElGamalGohariNair21ITW} showed that Theorem~7 of~\cite{CoverElGamal79}, evaluated with Gaussian inputs under \emph{randomized power control}, can do better. At every point with $0<\Snr<\Lambda$ a gap remains between the inner bounds and $\CE$.
+
+\subsection{The Question and the Answer}
+
+Is the strengthened cutset bound the capacity at some non-DF point? Its value is attained by jointly Gaussian auxiliaries in a single-letter optimization, and the steps of its transport proof~\cite{BaiWuOzgur23} are all consistent with equality if the relay output, given the codeword and the relay index, is an isotropic Gaussian vector of a specific variance. No single inequality in that proof excludes this ``virtual extremizer''. We show that it is nevertheless excluded:
+
+\emph{For every $(\Snr,\Snd,C_0)\in(0,\infty)^3$ with $\Snr<\Lambda$, the capacity under a per-codeword power constraint is strictly smaller than $\CE$} (Theorem~\ref{thm:strict}).
+
+At the benchmark $\Snr=\Snd=1$, $C_0=\tfrac12$ bit, we certify $C\le0.7074845$ bits (Theorem~\ref{thm:cert}), and an evaluation of the randomized power control scheme gives $C\ge0.632871$ bits (Proposition~\ref{prop:rpc}). Table~\ref{tab:bench} places these numbers among the known bounds.
+
+\begin{table}[t]
+\caption{Bounds on the Capacity at $\Snr=\Snd=1$, $C_0=\frac12$ Bit (Bits per Channel Use)}
+\label{tab:bench}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bound & Value & Source \\
+\midrule
+Cutset bound & $0.792481$ & \cite{CoverElGamal79} \\
+Strengthened cutset bound $\CE$ & $0.707519$ & \cite[Prop.~2]{ElGamalGohariNair22}, \cite{WuBarnesOzgur19} \\
+\textbf{This note} (upper) & $\mathbf{0.7074845}$ & Theorem~\ref{thm:cert} \\
+\textbf{Randomized power control, binary} (lower) & $\mathbf{0.632871}$ & \cite[Thm.~3]{ElGamalGohariNairAch}, evaluated in Proposition~\ref{prop:rpc} \\
+Compress-and-forward & $0.631517$ & \cite{CoverElGamal79}, \cite[eq.~(32)]{ElGamalGohariNair22} \\
+Decode-and-forward & $0.5$ & \cite{CoverElGamal79}, \cite[eq.~(31)]{ElGamalGohariNair22} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Barrier, New Ingredients, and Sharpness}
+
+\emph{Strongest prior result.} The outer bound~\eqref{eq:CEGN} of~\cite{ElGamalGohariNair22,WuBarnesOzgur19}, for all $\Snr\le\Lambda$; to our knowledge, no outer bound strictly below it was known at any non-DF point.
+
+\emph{Barrier.} The transport proof of~\eqref{eq:CEGN} compares the relay output $Z$, given the codeword $X$ and the relay index $J$, with a Gaussian vector and uses a sharpened Talagrand inequality~\cite[Thm.~2.1]{BaiWuOzgur23}. That inequality is tight for every isotropic Gaussian law, so near equality in the bound says only that a correlation deficit is small. A small deficit does not by itself make the conditional law close to Gaussian in a way that survives $n\to\infty$; in particular, it does not identify the conditional mean.
+
+\emph{New ingredients.} (i) An integral inequality (Lemma~\ref{lem:tim}) that splits the Gaussian coupling along a continuum of weak observations of $Z$ and uses the I-MMSE relation~\cite{GuoShamaiVerdu05}; it converts the correlation deficit into a bound on the per-letter divergence $\kappa$ between the posterior law of $Z$ and an isotropic Gaussian, linearly and uniformly in $n$. (ii) A synthetic observation $B$ of $Z$ and $X$ for which $Z$ and $X$ are \emph{exactly} conditionally independent given $B$, the relay index and the weak observation (Lemma~\ref{lem:shift}). The destination can then estimate the unknown mean of the Gaussian approximation without knowing $X$, and so emulate an additive Gaussian noise channel from $X$ at SNR above what $Z$ carries given $J$. (iii) Two exact facts that make the emulation affordable: the information cost of $B$ is governed by $\mmse(X\mid Z)\le1/(1+\Snr)$, and the emulation error is orthogonal to $X$, so only the posterior-mean part of the decoder loss remains (Lemmas~\ref{lem:shift}--\ref{lem:trial}).
+
+\emph{Sharpness.} The argument is perturbative. The certified margins below $\CE$ range from $1.8\times10^{-7}$ to $4.6\times10^{-5}$ bits at the points of Table~\ref{tab:cert}, and the benchmark interval $[0.632871,0.7074845]$ still has width about $0.075$ bits. We discuss in Section~\ref{sec:disc} why the method cannot give a macroscopic gap.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes the model and two tools. Section~\ref{sec:near} derives the structure forced by near equality in~\eqref{eq:CEGN}. Section~\ref{sec:shift} introduces the synthetic observation and the per-SNR contradiction test. Section~\ref{sec:main} proves the main results, and Section~\ref{sec:disc} discusses limitations and open questions. Algebraic identities and the details of the certified computation are in the appendices.
+
+\section{Model and Preliminaries}\label{sec:prelim}
+
+\subsection{Channel Model}
+Logarithms are natural and information is in nats unless a value is given in bits. After normalizing the input power to one, a code of block length $n$ and rate $R$ bits consists of codewords $x(1),\dots,x(N_n)\in\R^n$ with $N_n=\lceil2^{nR}\rceil$ and $|x(w)|^2\le n$ for every $w$ (per-codeword power constraint; $|\cdot|$ is the Euclidean norm), a relay map $f:\R^n\to\{1,\dots,\lfloor2^{nC_0}\rfloor\}$, and a decoder. With $W$ uniform on the messages and $X=x(W)$, the relay and destination observe
+\begin{equation}\label{eq:model}
+Z=\sqrt{\Snr}\,X+N,\qquad Y=\sqrt{\Snd}\,X+N',
+\end{equation}
+with $N,N'\sim\cN(0,I_n)$ independent of each other and of $W$; the relay sends $J=f(Z)$, and the destination decodes from $(Y,J)$. The capacity $C=C(\Snr,\Snd,C_0)$ is the supremum of rates for which the average error probability tends to zero.
+
+\subsection{Notation}
+For random vectors $U,V$ in $\R^n$ we write $\ip UV:=\frac1n\E[U^{\mathsf T}V]$ and $\nrm U:=\ip UU^{1/2}$. We write $i(\cdot;\cdot):=\frac1nI(\cdot;\cdot)$, $h_n:=\frac1nh$, $H_n:=\frac1nH$, and $\KL(\cdot\|\cdot)$ for relative entropy. Throughout,
+\begin{gather*}
+c_0:=C_0\ln2=\tfrac12\ln(1+\Srd),\qquad \Lambda:=\Snd+\Srd+\Snd\Srd,\qquad a:=\frac{\Lambda+\Snr\Srd}{\Lambda(1+\Srd)},\\
+b:=\CE\ln2=\tfrac12\ln\bigl(a(1+\Snd)(1+\Srd)\bigr),\qquad U_0:=\tfrac12\ln\frac{1+\Snr}{a(1+\Srd)}.
+\end{gather*}
+The identity $e^{2b}=(1+\Snd)(1+\Snr\Srd/\Lambda)=a(1+\Snd)(1+\Srd)$ follows from $(1+\Snd)(1+\Srd)=\Lambda+1$. When $\Snr<\Lambda$ we have $1-a=\Srd(\Lambda-\Snr)/(\Lambda(1+\Srd))\in(0,1)$. We write $S:=(X,J)$; $S$ takes finitely many values.
+
+By Fano's inequality and data processing, every code satisfies $(1-P_e^{(n)})R\ln2\le i(X;Y,J)+(\ln2)/n$. Hence, if $i(X;Y,J)\le b-\epsilon$ for every $n$ and every code, then $C\le\CE-\epsilon/\ln2$. All our converse statements are of this form and hold for every $n$, every finite input law on the ball $\{|x|^2\le n\}$ and every measurable relay map.
+
+\subsection{Two Tools}
+
+\begin{lemma}[Gaussian coupling with prescribed correlation~{\cite[Thm.~2.1]{BaiWuOzgur23}}]\label{lem:couple}
+Let $V\in\R^n$ have a density, $\E|V|^2<\infty$ and $h(V)>-\infty$. Then there is a coupling of $V$ with $G\sim\cN(0,I_n)$ such that $\ip VG\ge e^{h_n(V)}/\sqrt{2\pi e}$. More generally, let $F$ be a random element of a Polish space such that $P_{V|F}$ has these properties almost surely and $h(V\mid F)$ is finite. Then, on an extension of the probability space, there is $G\sim\cN(0,I_n)$, independent of $F$ and conditionally independent of all other variables given $(F,V)$, with $\ip VG\ge e^{h_n(V\mid F)}/\sqrt{2\pi e}$.
+\end{lemma}
+
+\begin{IEEEproof}
+For $\lambda>0$, Talagrand's inequality~\cite{Talagrand96} $W_2^2(P_{\lambda V},\gamma_n)\le2\KL(P_{\lambda V}\|\gamma_n)$, with $\gamma_n=\cN(0,I_n)$, reads, for an optimal coupling and after division by $n$,
+$\lambda^2\nrm V^2+1-2\lambda\ip VG\le-2h_n(\lambda V)+\ln(2\pi)+\lambda^2\nrm V^2$.
+Since $h_n(\lambda V)=h_n(V)+\ln\lambda$, the choice $\lambda=\sqrt{2\pi e}\,e^{-h_n(V)}$ gives $\ip VG\ge1/\lambda$. For the conditional statement, apply this to each $P_{V|F=\phi}$, select the optimal plans measurably in $\phi$~\cite[Cor.~5.22]{Villani09}, draw $G$ from the resulting kernel given $(F,V)$ with independent randomness, and average using Jensen's inequality $\E[e^{h_n(V|F=\phi)}]\ge e^{h_n(V|F)}$. The conditional law of $G$ given $F$ is $\gamma_n$, so $G$ is independent of $F$.
+\end{IEEEproof}
+
+\begin{lemma}[Monotonicity of the Gaussian information deficit]\label{lem:deficit}
+Let $X$ be supported in $\{|x|^2\le n\}$, let $J$ be jointly distributed with $X$, and for $\gamma\ge0$ let $V_\gamma=\sqrt\gamma X+G$ with $G\sim\cN(0,I_n)$ independent of $(X,J)$. Then $\gamma\mapsto\frac12\ln(1+\gamma)-i(X;V_\gamma\mid J)$ is nondecreasing. Consequently, for $\gamma,\gamma'>0$,
+\[
+i(X;V_\gamma\mid J)\ge\tfrac12\ln\bigl(1+\min(\gamma,\gamma')\bigr)-\tfrac12\ln(1+\gamma')+i(X;V_{\gamma'}\mid J).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+By the I-MMSE relation~\cite{GuoShamaiVerdu05}, applied for each value of $J$, the derivative of $i(X;V_\gamma\mid J)$ is $\frac12\mmse_n(\gamma)$, where $\mmse_n(\gamma):=\nrm{X-\E[X|V_\gamma,J]}^2\le\min_\lambda\nrm{X-\lambda V_\gamma}^2\le\min_\lambda\bigl[(1-\lambda\sqrt\gamma)^2+\lambda^2\bigr]=1/(1+\gamma)$, using $\nrm X^2\le1$ and $\ip XG=0$. This proves monotonicity, and hence the display when $\gamma\le\gamma'$. When $\gamma>\gamma'$, $V_{\gamma'}$ is equal in law, jointly with $(X,J)$, to a scaled $V_\gamma$ plus independent Gaussian noise, so $i(X;V_\gamma|J)\ge i(X;V_{\gamma'}|J)$ by data processing.
+\end{IEEEproof}
+
+\section{Structure Forced by Near Equality}\label{sec:near}
+
+Fix a code and suppose that
+\begin{equation}\label{eq:near}
+r:=i(X;Y,J)\ge b-\epsilon\qquad\text{for some }\epsilon\ge0.
+\end{equation}
+Let $d:=e^{-2H_n(J|X)}$ and let $\sqrt k$ be the supremum of $\ip ZG$ over all joint laws of $(S,Z,G)$ that preserve the law of $(S,Z)$ and make $G\sim\cN(0,I_n)$ independent of $S$. Define
+\begin{equation}\label{eq:rhoalpha}
+\rho:=\sqrt{\frac{\Snr\Snd(1+\Srd)}{\Lambda(\Lambda+\Snr\Srd)}},\quad\alpha:=\frac{\sqrt{\Snr\Snd}\,(\Lambda+1)}{\Lambda(1+\Snr)},\quad V_0:=\bigl(\sqrt{\Snd}-\alpha\sqrt{\Snr}\bigr)^2+1+\alpha^2,
+\end{equation}
+and, for $\epsilon\ge0$,
+\begin{equation}\label{eq:kmax}
+\begin{gathered}
+d_{\min}(\epsilon):=a e^{-2\epsilon},\qquad k_{\max}(\epsilon):=\Bigl(\frac{V_0-e^{2(b-\epsilon)}(1-\rho^2)/(1+\Snr)}{2\alpha\rho}\Bigr)^2,\\
+\beta(\epsilon):=2\epsilon+\tfrac12\ln\frac{k_{\max}(\epsilon)}{a}.
+\end{gathered}
+\end{equation}
+By Lemma~\ref{lem:alg} in Appendix~\ref{app:alg}, $\rho\in(0,1)$ when $\Snr<\Lambda$, and $k_{\max}(0)=a$; hence $k_{\max}(\epsilon)\downarrow a$ and $\beta(\epsilon)\to0$ as $\epsilon\to0$.
+
+\begin{lemma}[Pinning]\label{lem:pin}
+Under~\eqref{eq:near} with $\Snr<\Lambda$:
+\begin{enumerate}
+\item $h_n(Z\mid S)=\frac12\ln(2\pi e d)$ and $d_{\min}(\epsilon)\le d\le k\le\min\{1,k_{\max}(\epsilon)\}$;
+\item $i(X;Y\mid J)\ge\frac12\ln(1+\Snd)-\epsilon-\frac12\ln(k_{\max}(\epsilon)/a)$ and $i(X;Z\mid J)\le U_0+\epsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $J=f(Z)$, $h(Z|X,J)=h(Z|X)-H(J|X)$ and $h_n(Z|X)=\frac12\ln(2\pi e)$, which gives the first identity. Since $J-X-Y$ is a Markov chain, $r=i(X;Y)+H_n(J|Y)-H_n(J|X)\le\frac12\ln(1+\Snd)+c_0-H_n(J|X)$, so $d\ge ae^{-2\epsilon}$. Lemma~\ref{lem:couple} applied given $S$ yields $k\ge d$. For any admissible $G$, $\ip ZG=\ip NG\le1$, because $X$ is $S$-measurable and $G$ is centered and independent of $S$; so $k\le1$.
+
+For the bound $k\le k_{\max}$ we follow the auxiliary construction of~\cite[Lemma~4.1]{BaiWuOzgur23}. Take an admissible $G$, a fresh $G'\sim\cN(0,I_n)$, and $Y':=\sqrt{\Snd}X+\rho G+\sqrt{1-\rho^2}G'$. Given $S$, both $Y'$ and $Y$ are $\cN(\sqrt{\Snd}X,I_n)$, so $(X,J,Y')$ and $(X,J,Y)$ are equal in law and $r=i(X;Y',J)\le i(X;Z,Y')$, as $J$ is a function of $Z$. Now $i(X;Z)\le\frac12\ln(1+\Snr)$, $h_n(Y'|X,Z)\ge h_n(Y'|X,Z,G)=\frac12\ln(2\pi e(1-\rho^2))$, and $h_n(Y'|Z)\le\frac12\ln(2\pi e\nrm{Y'-\alpha Z}^2)$. Expanding, with $\ip XN=\ip XG=\ip X{G'}=0$, $\ip{G'}N=\ip{G'}G=0$, $\ip GN=\ip GZ$ and $\nrm X\le1$,
+\[
+\nrm{Y'-\alpha Z}^2\le V_0-2\alpha\rho\ip ZG.
+\]
+Hence $b-\epsilon\le\frac12\ln\bigl((1+\Snr)(V_0-2\alpha\rho\ip ZG)/(1-\rho^2)\bigr)$, that is, $\ip ZG\le\sqrt{k_{\max}(\epsilon)}$. Taking the supremum over $G$ gives $k\le k_{\max}(\epsilon)$.
+
+For part 2, $i(X;J)=H_n(J)-H_n(J|X)\le c_0+\frac12\ln d\le c_0+\frac12\ln k_{\max}$, so $i(X;Y|J)=r-i(X;J)$ gives the first bound, using $b=c_0+\frac12\ln(a(1+\Snd))$. Also $i(X;J)=r-i(X;Y|J)\ge b-\epsilon-\frac12\ln(1+\Snd)$ and $i(X;Z|J)=i(X;Z)-i(X;J)$, which gives the second.
+\end{IEEEproof}
+
+For $t\ge0$ let $A_t:=\sqrt tZ+G_A$ with $G_A\sim\cN(0,I_n)$ independent of everything else, and define
+\begin{gather*}
+\Zb_t:=\E[Z\mid S,A_t],\qquad m(t):=\nrm{Z-\Zb_t}^2,\qquad L(t):=2\,i(Z;A_t\mid S),\\
+\kappa(t):=\tfrac1n\E\,\KL\bigl(P_{Z|S,A_t}\,\big\|\,\cN(\Zb_t,m(t)I_n)\bigr).
+\end{gather*}
+Here $m(t)>0$ is a constant (an average over $(S,A_t)$), and the reference Gaussian has the random mean $\Zb_t$ and this constant variance. By Lemma~\ref{lem:pin}, $h_n(Z|S,A_t)=\frac12\ln(2\pi ed)-\frac12L(t)$, and a direct computation gives
+\begin{equation}\label{eq:kappa}
+\kappa(t)=\tfrac12\ln\frac{m(t)e^{L(t)}}{d}\ \ge0,\qquad\text{equivalently}\qquad m(t)=d\,e^{-L(t)}e^{2\kappa(t)}.
+\end{equation}
+By the I-MMSE relation~\cite{GuoShamaiVerdu05}, applied for each value of $S$, $L(t)=\int_0^tm(s)\,ds$, and $m$ is nonincreasing.
+
+\begin{lemma}[Transport--I-MMSE inequality]\label{lem:tim}
+For every $T>0$,
+\[
+k\ge\int_0^Tm(t)^2\,dt+d\,e^{-L(T)},\qquad\text{hence}\qquad k-d\ge\int_0^Td^2e^{-2L(t)}g\bigl(\kappa(t)\bigr)\,dt,
+\]
+where $g(x):=e^{2x}(e^{2x}-1)$.
+Both inequalities are equalities when $Z$ given $S$ is $\cN(\mu(S),dI_n)$.
+\end{lemma}
+
+The first inequality refines $k\ge d$ (the case $T=0$): splitting the Gaussian coupling along a continuum of weak observations of $Z$ adds the term $\int_0^Tm^2$ in place of the part $d-de^{-L(T)}=\int_0^Tdm\,e^{-L}$ of the bound. The difference $m(m-de^{-L})$ vanishes exactly when the posterior law is Gaussian, and~\eqref{eq:kappa} expresses it through $\kappa$.
+
+\begin{IEEEproof}
+Fix $K\ge1$, $\Delta:=T/K$, $t_j:=j\Delta$, and independent $G_{A,1},\dots,G_{A,K}\sim\cN(0,I_n)$, independent of $(S,Z)$. Let $A_j:=\sqrt\Delta Z+G_{A,j}$, $F_0:=S$, $F_j:=(S,A_1,\dots,A_j)$ and $M_j:=\E[Z|F_j]$. Since $j^{-1/2}\sum_{r\le j}A_r=\sqrt{t_j}Z+(\text{standard Gaussian})$ is sufficient for $Z$ given $S$ (the orthogonal contrasts are independent of $(S,Z)$ and of this sum), $\nrm{Z-M_j}^2=m(t_j)$ and $2i(Z;A_1,\dots,A_j|S)=L(t_j)$; write $m_j:=m(t_j)$, $L_j:=L(t_j)$.
+
+\emph{Step $j\le K$.} Let $A_j^c:=A_j-\E[A_j|F_{j-1}]=\sqrt\Delta(Z-M_{j-1})+G_{A,j}$. Given $F_{j-1}$ it has a density, $\nrm{A_j^c}^2=\Delta m_{j-1}+1$, and $h_n(A_j^c|F_{j-1})=\frac12(L_j-L_{j-1})+\frac12\ln(2\pi e)$. Hence
+\[
+\tfrac2n\E\,\KL\bigl(P_{A_j^c|F_{j-1}}\big\|\gamma_n\bigr)=\Delta m_{j-1}-(L_j-L_{j-1})\le\Delta(m_{j-1}-m_j),
+\]
+because $L_j-L_{j-1}=\int_{t_{j-1}}^{t_j}m\ge\Delta m_j$. By Talagrand's inequality applied given $F_{j-1}$, with measurable selection of optimal plans~\cite[Cor.~5.22]{Villani09}, there is $G_j\sim\cN(0,I_n)$, drawn from a kernel given $(F_{j-1},A_j^c)$ with fresh randomness, such that $G_j$ is independent of $F_{j-1}$ and of $G_1,\dots,G_{j-1}$, conditionally independent of $Z$ given $F_j$, and $\nrm{A_j^c-G_j}^2\le\Delta(m_{j-1}-m_j)$. Then $\ip{M_{j-1}}{G_j}=0$ and $\ip{Z-M_j}{G_j}=0$, so
+\[
+\ip Z{G_j}=\ip{M_j-M_{j-1}}{A_j^c}+\ip{M_j-M_{j-1}}{G_j-A_j^c}.
+\]
+The first term equals $\ip{Z-M_{j-1}}{A_j^c}=\sqrt\Delta\,m_{j-1}$, because $A_j^c$ is $F_j$-measurable and $G_{A,j}$ is independent of $(Z,F_{j-1})$. Since $\nrm{M_j-M_{j-1}}^2=m_{j-1}-m_j$, the Cauchy--Schwarz inequality bounds the second term below by $-\sqrt\Delta(m_{j-1}-m_j)$. Hence $\ip Z{G_j}\ge\sqrt\Delta\,m_j\ge0$.
+
+\emph{Final step.} Since $h_n(Z|F_K)=\frac12\ln(2\pi e\,de^{-L(T)})$, Lemma~\ref{lem:couple} given $F_K$ provides $G_{K+1}\sim\cN(0,I_n)$, independent of $F_K$ and of $G_1,\dots,G_K$, with $\ip Z{G_{K+1}}\ge\sqrt{de^{-L(T)}}$.
+
+By induction on $j$, $(G_1,\dots,G_{K+1})$ are i.i.d.\ $\cN(0,I_n)$ and independent of $S$: the conditional law of $G_j$ given $F_{j-1}$ and all earlier randomness is $\gamma_n$, and $S,G_1,\dots,G_{j-1}$ are functions of these. For a unit vector $(\alpha_j)$, $G:=\sum_j\alpha_jG_j$ is therefore admissible in the definition of $k$; choosing $\alpha_j\propto\ip Z{G_j}$ gives
+$k\ge\sum_{j=1}^{K+1}\ip Z{G_j}^2\ge\sum_{j=1}^K\Delta m_j^2+de^{-L(T)}$.
+As $K\to\infty$ the Riemann sums of the bounded monotone function $m^2$ converge to $\int_0^Tm^2$. For the second form, $d-de^{-L(T)}=\int_0^Tdm(t)e^{-L(t)}dt$, so $k-d\ge\int_0^Tm(m-de^{-L})\,dt$, and~\eqref{eq:kappa} gives $m(m-de^{-L})=d^2e^{-2L}g(\kappa)$. In the Gaussian case $m(t)=d/(1+dt)$, $L(t)=\ln(1+dt)$ and $k=d$, and both sides agree.
+\end{IEEEproof}
+
+\begin{lemma}[A priori bounds]\label{lem:apriori}
+For all $t>0$:
+(i) $m(t)\le1/(1+t)$ and $L(t)\le\ln(1+t)$;
+(ii) $L(t)\ge\ln(1+dt)$ and $m(t)\le d\,e^{2\kappa(t)}/(1+dt)$;
+(iii) $L(t)^2/t+d\,e^{-L(t)}\le k$. Consequently, under~\eqref{eq:near}, if $L^+>0$ satisfies $(L^+)^2/t+d_{\min}e^{-L^+}>k_{\max}$, then $L(s)<L^+$ for all $s\le t$.
+\end{lemma}
+
+\begin{IEEEproof}
+(i) Let $v_s:=\frac1n\E[|Z-\E[Z|S]|^2\mid S=s]$. The estimator $\E[Z|s]+\lambda(A_t-\sqrt t\E[Z|s])$ with the best scalar $\lambda$ has normalized error $v_s/(1+tv_s)$. By concavity of $u\mapsto u/(1+tu)$, $m(t)\le v/(1+tv)$ with $v=\sum_sP(s)v_s=\nrm{Z-\E[Z|S]}^2\le\nrm{Z-\sqrt{\Snr}X}^2=1$. Integrate for $L$.
+(ii) By~\eqref{eq:kappa}, $(e^L)'=me^L=de^{2\kappa}\ge d$, so $e^{L(t)}\ge1+dt$; then use~\eqref{eq:kappa} again.
+(iii) Cauchy--Schwarz gives $\int_0^tm^2\ge L(t)^2/t$; apply Lemma~\ref{lem:tim} with $T=t$. The function $\varphi(\ell)=\ell^2/t+d_{\min}e^{-\ell}$ is strictly convex with $\varphi(0)=d_{\min}\le k_{\max}$, and $\varphi(L(t))\le k\le k_{\max}$ by Lemma~\ref{lem:pin}; so $\{\varphi\le k_{\max}\}$ is an interval containing $0$ and $L(t)$ but not $L^+$, which forces $L(t)<L^+$. Finally $L$ is nondecreasing.
+\end{IEEEproof}
+
+\section{The Synthetic Observation and a Per-SNR Test}\label{sec:shift}
+
+Fix $t\ge0$ and $w>0$, write $A:=A_t$, $\Zb:=\Zb_t$, $\sigma^2:=m(t)$, $\kappa:=\kappa(t)$, $q:=\sigma^2+w$, and let
+\begin{equation}\label{eq:B}
+B:=Z+w\sqrt{\Snr}\,X+\sqrt w\,G_B,\qquad\Theta:=\Zb-\sigma^2\sqrt{\Snr}\,X,\qquad\hat\Theta:=\frac qw\Bigl(\E[Z\mid A,B,J]-\frac{\sigma^2}qB\Bigr),
+\end{equation}
+with $G_B\sim\cN(0,I_n)$ independent of everything else. The vector $\Theta$ is the ``shift'' that a destination would need in order to use the Gaussian approximation of $P_{Z|S,A}$. It depends on $X$; the estimate $\hat\Theta$ is a function of $(A,B,J)$ only.
+
+\begin{lemma}[Exact properties of $B$]\label{lem:shift}
+For every code and every relay map:
+\begin{enumerate}
+\item $Z$ and $X$ are conditionally independent given $(A,B,J)$;
+\item $\E[\hat\Theta\mid X,J,A]=\Theta$ almost surely;
+\item $i(X;A,B\mid J)\le i(X;Z\mid J)+\frac12\ln\bigl(1+w\Snr/(1+\Snr)\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Given $X=x$, the triple $(Z,A,B)$ has density proportional to
+\[
+e^{-|z-\sqrt{\Snr}x|^2/2}\,e^{-|a-\sqrt tz|^2/2}\,e^{-|b-z-w\sqrt{\Snr}x|^2/(2w)},
+\]
+and $J=f(z)$. The coefficient of $z^{\mathsf T}x$ in the exponent is $\sqrt{\Snr}-\sqrt{\Snr}=0$. Hence the joint law of $(X,Z)$ given $(A,B,J)=(a,b,j)$ is proportional to $P(x)\,u(x,b)\cdot v(z,a,b)\mathbf 1\{f(z)=j\}$ for some functions $u,v$; it is a product.
+
+2) By part~1, $\E[Z|A,B,J]=\E[Z|X,A,B,J]$, so by the tower property $\E\bigl[\E[Z|A,B,J]\mid X,J,A\bigr]=\Zb$. Also $\E[B|X,J,A]=\Zb+w\sqrt{\Snr}X$. Since $\sigma^2$ is a constant, $\E[\hat\Theta|X,J,A]=\frac qw\Zb-\frac{\sigma^2}w(\Zb+w\sqrt{\Snr}X)=\Theta$.
+
+3) By the chain rule, $i(X;A,B|J)\le i(X;Z,A,B|J)=i(X;Z|J)+i(X;A,B|Z,J)$, and $i(X;A,B|Z,J)=i(X;B|Z)$ because $J$ is a function of $Z$ and $A$ is $Z$ plus noise independent of $(X,B)$. Given $Z$, $(B-Z)/\sqrt w=\sqrt{w\Snr}X+G_B$, so by the Gaussian maximum-entropy bound $i(X;B|Z)\le\frac12\ln(1+w\Snr\,\mmse_n(X|Z))$ with $\mmse_n(X|Z):=\nrm{X-\E[X|Z]}^2\le\min_\lambda\nrm{X-\lambda Z}^2\le\min_\lambda[(1-\lambda\sqrt{\Snr})^2+\lambda^2]=1/(1+\Snr)$.
+\end{IEEEproof}
+
+\begin{lemma}[Emulated Gaussian channel]\label{lem:emul}
+On an extension of the probability space there is a random vector $U=\sqrt{q\Snr}X+\tilde G$, with $\tilde G\sim\cN(0,I_n)$ independent of $(X,J,A)$, such that $\hat U:=(B-\hat\Theta)/\sqrt q$, a function of $(A,B,J)$, satisfies
+\[
+\E[\hat U-U\mid X,J,A]=0\quad\text{a.s.},\qquad\nrm{\hat U-U}\le\sqrt{2(1+\sigma^2/w)\kappa}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\tilde P$ be the law of $(S,A,Z^*,B^*)$ with $\tilde P_{S,A}=P_{S,A}$, $Z^*|S,A\sim\cN(\Zb,\sigma^2I_n)$ and $B^*=Z^*+w\sqrt{\Snr}X+\sqrt wG_B$. Under $\tilde P$, $B^*|S,A\sim\cN(\Zb+w\sqrt{\Snr}X,qI_n)$, and the posterior law of $Z^*$ given $(S,A,B^*=b)$ is $\cN\bigl(\frac{\sigma^2}qb+\frac wq\Theta,\frac{\sigma^2w}qI_n\bigr)$. Because $B$ is generated from $(S,Z)$ by the same kernel under $P$ and $\tilde P$, the chain rule gives
+\[
+n\kappa=\KL(P_{S,A,Z,B}\|\tilde P_{S,A,Z^*,B^*})=n\kappa_1+n\kappa_2,
+\]
+with $n\kappa_1:=\KL(P_{S,A,B}\|\tilde P_{S,A,B^*})$ and $n\kappa_2:=\E_P\KL(P_{Z|S,A,B}\|\tilde P_{Z^*|S,A,B^*=B})$.
+
+For any law $\mu$ with mean $m_\mu$ and $\nu=\cN(c,\tau^2I_n)$, $\KL(\mu\|\nu)\ge|m_\mu-c|^2/(2\tau^2)$ (Donsker--Varadhan with a linear test function). The mean of $P_{Z|S,A,B}$ is $\E[Z|A,B,J]$ by Lemma~\ref{lem:shift}, so $|\E[Z|A,B,J]-\frac{\sigma^2}qB-\frac wq\Theta|=\frac wq|\hat\Theta-\Theta|$, and averaging gives $\nrm{\hat\Theta-\Theta}^2\le2\sigma^2q\kappa_2/w$.
+
+Next couple $P_{B|S,A}$ with $\cN(\Zb+w\sqrt{\Snr}X,qI_n)$ given $(S,A)$ by measurably selected optimal plans~\cite[Cor.~5.22]{Villani09}, drawing $B^*$ given $(S,A,B)$ with fresh randomness. Talagrand's inequality for $\cN(c,qI_n)$ gives $\nrm{B-B^*}^2\le2q\kappa_1$, and $\E[B-B^*|S,A]=0$ because both conditional means equal $\Zb+w\sqrt{\Snr}X$. Set $U:=(B^*-\Theta)/\sqrt q$. Given $(S,A)$, $U\sim\cN(\sqrt{q\Snr}X,I_n)$ because $(\Zb+w\sqrt{\Snr}X-\Theta)/\sqrt q=\sqrt{q\Snr}X$; hence $\tilde G:=U-\sqrt{q\Snr}X$ is standard Gaussian and independent of $(S,A)$. Finally $\hat U-U=\bigl((B-B^*)-(\hat\Theta-\Theta)\bigr)/\sqrt q$ has zero conditional mean given $(X,J,A)$ by Lemma~\ref{lem:shift}, and $\nrm{\hat U-U}\le\sqrt{2\kappa_1}+\sqrt{2\sigma^2\kappa_2/w}\le\sqrt{2(1+\sigma^2/w)(\kappa_1+\kappa_2)}$.
+\end{IEEEproof}
+
+\begin{lemma}[Trial decoder]\label{lem:trial}
+Let $X$ be finitely supported in $\{|x|^2\le n\}$, $U=\sqrt\gamma X+\tilde G$ with $\tilde G\sim\cN(0,I_n)$ independent of $(X,J)$, and let $\hat U$ have finite second moment and satisfy $\ip X{\hat U-U}=0$. Then
+\[
+i(X;\hat U\mid J)\ge i(X;U\mid J)-\sqrt\gamma\,\nrm{\hat U-U}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let
+\[
+\ell(x,j,u):=\ln\frac{p_{U|X,J}(u|x,j)}{p_{U|J}(u|j)}=\sqrt\gamma u^{\mathsf T}x-\frac\gamma2|x|^2-\psi_j(u),
+\]
+where $\psi_j(u):=\ln\E[e^{\sqrt\gamma u^{\mathsf T}X-\gamma|X|^2/2}\mid J=j]$ is convex with gradient $\sqrt\gamma\,\hat x_j(u)$, $\hat x_j(u):=\E[X|U=u,J=j]$, and $|\hat x_j(u)|\le\sqrt n$. For each $(u,j)$, $x\mapsto P(x|j)e^{\ell(x,j,u)}$ is a probability mass function, so nonnegativity of relative entropy gives $i(X;\hat U|J)\ge\frac1n\E\,\ell(X,J,\hat U)$, while $i(X;U|J)=\frac1n\E\,\ell(X,J,U)$. By convexity, $\psi_J(\hat U)-\psi_J(U)\le\sqrt\gamma\,\hat x_J(\hat U)^{\mathsf T}(\hat U-U)$. Therefore
+\begin{align*}
+\tfrac1n\E[\ell(X,J,U)-\ell(X,J,\hat U)]&\le\sqrt\gamma\bigl(\ip{\hat x_J(\hat U)}{\hat U-U}-\ip X{\hat U-U}\bigr)\\
+&\le\sqrt\gamma\,\nrm{\hat U-U},
+\end{align*}
+by the hypothesis $\ip X{\hat U-U}=0$, Cauchy--Schwarz, and $\nrm{\hat x_J(\hat U)}\le1$. (The function $\ell$ grows at most linearly in $|u|$, so all expectations are finite.)
+\end{IEEEproof}
+
+Without the orthogonality hypothesis the same argument gives the loss $\sqrt\gamma\,\nrm{\hat x_J(\hat U)-X}\,\nrm{\hat U-U}$, with the cruder factor $\nrm{\hat x-X}\le2$. Combining the lemmas gives a test that every value of $t$ must pass.
+
+\begin{proposition}[Per-SNR test]\label{prop:test}
+Let $\Snr<\Lambda$ and suppose~\eqref{eq:near} holds. Define
+\[
+\Phi(q,w):=\tfrac12\ln\bigl(1+\min(q\Snr,\Snd)\bigr)-\tfrac12\ln\Bigl(1+\frac{w\Snr}{1+\Snr}\Bigr)-U_0.
+\]
+Then for every $t\ge0$ and $w>0$, with $q=m(t)+w$,
+\begin{equation}\label{eq:test}
+\Phi(q,w)\le\beta(\epsilon)+\sqrt{2\Snr\,q\,\bigl(1+m(t)/w\bigr)\,\kappa(t)}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:emul}, $\ip X{\hat U-U}=\frac1n\E[X^{\mathsf T}\E[\hat U-U|X,J,A]]=0$. Since $\hat U$ is a function of $(A,B,J)$, Lemmas~\ref{lem:trial} and~\ref{lem:emul} give
+\[
+i(X;A,B|J)\ge i(X;\hat U|J)\ge i(X;U|J)-\sqrt{2\Snr q(1+\sigma^2/w)\kappa}.
+\]
+Given $(X,J)$, $U$ and $Y$ are Gaussian observations of $X$ at SNRs $q\Snr$ and $\Snd$ with noise independent of $(X,J)$, so Lemma~\ref{lem:deficit} and Lemma~\ref{lem:pin} give
+\begin{align*}
+i(X;U|J)&\ge\tfrac12\ln(1+\min(q\Snr,\Snd))-\tfrac12\ln(1+\Snd)+i(X;Y|J)\\
+&\ge\tfrac12\ln(1+\min(q\Snr,\Snd))-\epsilon-\tfrac12\ln(k_{\max}/a).
+\end{align*}
+On the other hand, Lemmas~\ref{lem:shift} and~\ref{lem:pin} give $i(X;A,B|J)\le U_0+\epsilon+\frac12\ln(1+w\Snr/(1+\Snr))$. Comparing the two bounds yields~\eqref{eq:test}.
+\end{IEEEproof}
+
+To see why~\eqref{eq:test} must fail near equality, consider the virtual extremizer: $\epsilon=0$, $Z|S\sim\cN(\mu(S),aI_n)$. Then $\kappa\equiv0$, $\beta=0$, $m(t)=a/(1+at)$, and~\eqref{eq:test} at $t=0$ would require $\Phi(a+w,w)\le0$ for all $w>0$. The next section shows that $\sup_w\Phi(a+w,w)>0$ at every non-DF point.
+
+\section{Main Results}\label{sec:main}
+
+\begin{theorem}[The strengthened cutset bound is never tight off the DF regime]\label{thm:strict}
+For every $(\Snr,\Snd,C_0)\in(0,\infty)^3$ with $\Snr<\Lambda=\Snd+\Srd+\Snd\Srd$ there is $\epsilon_0>0$ such that every code satisfies $i(X;Y,J)<b-\epsilon_0$. Consequently
+\[
+C(\Snr,\Snd,C_0)\le\CE(\Snr,\Snd,C_0)-\epsilon_0/\ln2<\CE(\Snr,\Snd,C_0).
+\]
+\end{theorem}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:alg} there is $w_0>0$ with $\Phi(a+w_0,w_0)>0$. Since $q\mapsto\Phi(q,w_0)$ is continuous and nondecreasing, there are $\eta>0$ and $\zeta\in(0,a)$ with $\Phi(a-\zeta+w_0,w_0)\ge2\eta$. Fix $T>0$ with $a/(1+T)>a-\zeta/2$.
+
+Suppose~\eqref{eq:near} holds with some $\epsilon>0$ and write $\delta:=k_{\max}(\epsilon)-d_{\min}(\epsilon)\ge k-d$. By Lemmas~\ref{lem:tim} and~\ref{lem:apriori}(i), $\delta\ge d_{\min}^2\int_0^T(1+t)^{-2}g(\kappa(t))\,dt$. If $g(\kappa(t))>X_T:=(1+T)\delta/(d_{\min}^2T)$ for all $t\in[0,T]$, the right side would exceed $\delta$. Hence there is $t^*\in[0,T]$ with $g(\kappa(t^*))\le X_T$, and since $g(x)\ge2x$, $\kappa(t^*)\le X_T/2$. At $t^*$, by~\eqref{eq:kappa} and Lemma~\ref{lem:apriori}, $m(t^*)\ge d_{\min}e^{-L(T)}\ge d_{\min}/(1+T)$ and $m(t^*)\le1$. Apply Proposition~\ref{prop:test} at $(t^*,w_0)$:
+\[
+\Phi\Bigl(\frac{ae^{-2\epsilon}}{1+T}+w_0,w_0\Bigr)\le\beta(\epsilon)+\sqrt{\Snr(1+w_0)(1+1/w_0)X_T}.
+\]
+As $\epsilon\to0$ with $T$ fixed, $\beta(\epsilon)\to0$ and $\delta\to0$ by Lemma~\ref{lem:alg}, so $X_T\to0$ and the right side tends to $0$, while the left side is at least $2\eta$ as soon as $ae^{-2\epsilon}/(1+T)\ge a-\zeta$. Hence there is $\epsilon_0>0$ for which~\eqref{eq:near} with $\epsilon=\epsilon_0$ is impossible, for every $n$ and every code. The capacity statement follows from Fano's inequality (Section~\ref{sec:prelim}).
+\end{IEEEproof}
+
+\begin{remark}[The asymptotic slack]\label{rem:slack}
+The quantity $\Delta^*:=\sup_{w>0}\Phi(a+w,w)$ is the margin by which the virtual extremizer fails the test. By Lemma~\ref{lem:alg},
+\[
+\Delta^*=\begin{cases}\frac12\ln\Bigl(1+\dfrac{\Snr\Srd(1+\Snr)}{\Lambda(1+\Srd)(1+\Snd+(1-a)\Snr)}\Bigr),&a\Snr<\Snd,\\[2ex]\frac12\ln\Bigl(1+\dfrac{\Snd(\Lambda-\Snr)}{\Lambda(1+\Snr)}\Bigr),&a\Snr\ge\Snd.\end{cases}
+\]
+In the first case the supremum is attained at $w=\Snd/\Snr-a$; in the second it is approached as $w\downarrow0$.
+At the benchmark $\Delta^*=\frac12\ln\frac87\approx0.0668$ nats.
+\end{remark}
+
+The proof of Theorem~\ref{thm:strict} produces an explicit $\epsilon_0$, but a poor one. A better constant comes from using the integral of Lemma~\ref{lem:tim} over many values of $t$ instead of a single good $t^*$. The resulting finite computation is certified in outward-rounded interval arithmetic (Appendix~\ref{app:cert}).
+
+\begin{theorem}[Certified margins]\label{thm:cert}
+For each row of Table~\ref{tab:cert}, every code for the channel with parameters $(\Snr,\Snd,C_0)$, $C_0=\frac12\log_2(1+\Srd)$, satisfies $i(X;Y,J)<b-\epsilon$ with the listed $\epsilon$, so $C\le\CE-\epsilon/\ln2$. In particular, at $\Snr=\Snd=1$, $C_0=\frac12$ bit,
+\[
+C\le\tfrac12\log_2\tfrac83-\frac{2.38\times10^{-5}}{\ln2}\le0.7074845\text{ bits}.
+\]
+This theorem is proved by certified interval arithmetic.
+\end{theorem}
+
+\begin{table}[t]
+\caption{Certified Margins Below the Strengthened Cutset Bound (Theorem~\ref{thm:cert}); Upper Bounds Rounded Up}
+\label{tab:cert}
+\centering
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$(\Snr,\Snd,\Srd)$ & $C_0$ (bits) & $\CE$ (bits) & $\epsilon$ (nats) & $\epsilon/\ln2$ (bits) & $C\le$ (bits) \\
+\midrule
+$(1,1,1)$ & $0.5$ & $0.7075187$ & $2.38\times10^{-5}$ & $3.43\times10^{-5}$ & $0.7074845$ \\
+$(\frac12,\frac12,\frac12)$ & $0.2925$ & $0.4239985$ & $3.18\times10^{-5}$ & $4.58\times10^{-5}$ & $0.4239526$ \\
+$(2,2,2)$ & $0.7925$ & $1.0849625$ & $9.51\times10^{-6}$ & $1.37\times10^{-5}$ & $1.0849488$ \\
+$(3,3,3)$ & $1$ & $1.3390360$ & $4.11\times10^{-6}$ & $5.92\times10^{-6}$ & $1.3390301$ \\
+$(10,10,10)$ & $1.7297$ & $2.1669504$ & $1.26\times10^{-7}$ & $1.81\times10^{-7}$ & $2.1669502$ \\
+$(1,1,5)$ & $1.2925$ & $0.7702842$ & $1.9\times10^{-6}$ & $2.74\times10^{-6}$ & $0.7702815$ \\
+$(1,2,1)$ & $0.5$ & $0.9239985$ & $2.1\times10^{-6}$ & $3.03\times10^{-6}$ & $0.9239955$ \\
+$(2,1,1)$ & $0.5$ & $0.8684828$ & $5.39\times10^{-6}$ & $7.77\times10^{-6}$ & $0.8684751$ \\
+$(1,\frac12,1)$ & $0.5$ & $0.5849625$ & $1.43\times10^{-5}$ & $2.06\times10^{-5}$ & $0.5849419$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+Suppose~\eqref{eq:near} holds with the listed $\epsilon$. Partition $[0,T_{\max}]$ into bins $[t_i,t_{i+1}]$ and choose, for each bin, numbers $w_i>0$, $\kappa_i\ge0$ and $L_i^+>0$ such that either $L_i^+=\ln(1+t_{i+1})$ or $(L_i^+)^2/t_{i+1}+d_{\min}e^{-L_i^+}>k_{\max}$. By Lemma~\ref{lem:apriori}, $L(t)\le L_i^+$ on the bin. Let
+\[
+s_i^-:=d_{\min}e^{-L_i^+},\qquad s_i^+:=\min\Bigl\{\frac1{1+t_i},\frac{k_{\max}e^{2\kappa_i}}{1+k_{\max}t_i}\Bigr\}.
+\]
+If $t$ is in the bin and $\kappa(t)\le\kappa_i$, then $s_i^-\le m(t)\le s_i^+$ by~\eqref{eq:kappa}, Lemma~\ref{lem:apriori}, $d\le k_{\max}$ and the monotonicity of $x\mapsto x/(1+xt_i)$. The left side of~\eqref{eq:test} is nondecreasing in $q$ and the right side is nondecreasing in $(m(t),\kappa(t))$. Hence, if
+\begin{equation}\label{eq:bincheck}
+\Phi(s_i^-+w_i,w_i)>\beta(\epsilon)+\sqrt{2\Snr(s_i^++w_i)(1+s_i^+/w_i)\kappa_i},
+\end{equation}
+then $\kappa(t)>\kappa_i$ on the whole bin. Let $\mathcal I$ be the set of bins for which~\eqref{eq:bincheck} is certified. Since $g$ is increasing and $d\ge d_{\min}$, Lemma~\ref{lem:tim} gives
+\[
+k_{\max}-d_{\min}\ge k-d\ge\sum_{i\in\mathcal I}(t_{i+1}-t_i)\,d_{\min}^2e^{-2L_i^+}g(\kappa_i).
+\]
+For each row, the computation in Appendix~\ref{app:cert} certifies that the right side strictly exceeds $k_{\max}-d_{\min}$, a contradiction. Hence $i(X;Y,J)<b-\epsilon$ for every code, and Fano's inequality gives the capacity bound.
+\end{IEEEproof}
+
+For the lower side at the benchmark we evaluate a known scheme. Let $Q\sim\mathrm{Bern}(p)$, let $X=0$ if $Q=0$ and $X\sim\cN(0,1/p)$ if $Q=1$, and let the relay compress its output only in the ``on'' slots: $V=Z_1+G_V$ with $G_V\sim\cN(0,s^2)$ if $Q=1$ and $V$ constant if $Q=0$ (here $Z_1$ is a single-letter relay output). With $U=Q$ in~\cite[Thm.~3, eqs.~(8)--(9)]{ElGamalGohariNairAch} (equivalently, Theorem~7 of~\cite{CoverElGamal79}), and since $I(Q;Z_1)=I(Q;Y_1)$ when $\Snr=\Snd$, the rate
+\begin{equation}\label{eq:rpc}
+R_{\mathrm{RPC}}=I(Q;Y_1)+\min\Bigl\{\tfrac p2\ln\Bigl(1+\tfrac1p+\tfrac{1}{p(1+s^2)}\Bigr),\ c_0+\tfrac p2\ln\Bigl(1+\tfrac1p\Bigr)-\tfrac p2\ln\Bigl(1+\tfrac1{s^2}\Bigr)\Bigr\}\ \text{nats}
+\end{equation}
+is achievable at $\Snr=\Snd=1$, where $Y_1$ is a single-letter destination output. The Gaussian evaluation of~\cite[Thm.~3]{ElGamalGohariNairAch}, which is stated for discrete memoryless channels, follows by the standard discretization argument for Gaussian channels~\cite[Ch.~3]{ElGamalKim11}, as in~\cite[Sec.~3]{ElGamalGohariNairAch}. This is the binary case of the ``Gaussian inputs with randomized power control'' family of~\cite[Sec.~3.1]{ElGamalGohariNairAch}.
+
+\begin{proposition}[Benchmark achievable rate]\label{prop:rpc}
+At $\Snr=\Snd=1$, $C_0=\frac12$ bit, with $p=0.8515$ and $s^2=1.2252$, the rate~\eqref{eq:rpc} is at least $0.632871$ bits, which exceeds $R_{\mathrm{CF}}=\frac12\log_2\frac{12}5\le0.631518$ bits. The achievability is the cited result; the numerical value is proved by certified interval arithmetic.
+\end{proposition}
+
+\begin{IEEEproof}
+The two terms inside the minimum are closed-form logarithms. For $I(Q;Y_1)$, where $Y_1$ is $\cN(0,1)$ given $Q=0$ and $\cN(0,1+1/p)$ given $Q=1$, data processing gives $I(Q;Y_1)\ge I(Q;\pi(|Y_1|))$ for any quantizer $\pi$ of $|Y_1|$ into intervals; the cell probabilities are Gaussian integrals evaluated with rigorous enclosures of the error function (Appendix~\ref{app:cert}). The result is $I(Q;Y_1)\ge0.0154603$ nats, and the minimum in~\eqref{eq:rpc} is attained by the second term, $\ge0.4232125$ nats; so $R_{\mathrm{RPC}}\ge0.632871$ bits.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:bench}
+At $\Snr=\Snd=1$, $C_0=\frac12$ bit, $0.632871\le C\le0.7074845$ bits.
+\end{corollary}
+
+\section{Discussion}\label{sec:disc}
+
+\emph{Why the margins are small.} The loss in Lemma~\ref{lem:trial} is first order in $\nrm{\hat U-U}=O(\sqrt\kappa)$, and Lemma~\ref{lem:tim} gives $\kappa=O(\delta)=O(\epsilon)$ on average over $t$. A contradiction therefore needs $\sqrt\epsilon$ to be small compared with $\Delta^*$, so the method yields $\epsilon$ of order $(\Delta^*)^2$ times small constants. The posterior mean $\hat x_J(\hat U)$ depends on the fresh noise that also drives $\hat U-U$, so the first-order term does not vanish; removing it would require control of $\mathrm{Cov}(X|U,J)$ in operator norm, which is not available uniformly in $n$ for arbitrary codebooks. In floating-point experiments (not part of the certificate), varying the horizon $T_{\max}\in[1,3]$ and the grid exponent in $[1.2,2]$ changed the best $\epsilon$ at the benchmark only within $2.39$--$2.42\times10^{-5}$ nats. A macroscopic improvement seems to require a non-perturbative converse. The margins also decrease at high SNR (Table~\ref{tab:cert}), partly because $\Delta^*$ does.
+
+\emph{The role of the two exact facts.} If Lemma~\ref{lem:shift}(3) is replaced by the cruder bound $i(X;B|Z)\le\frac12\ln(1+w\Snr)$, which ignores the information about $X$ already contained in $Z$, the analogue of $\Delta^*$ becomes $\sup_w\frac12\ln\frac{1+\min((a+w)\Snr,\Snd)}{1+w\Snr}-U_0$. On the diagonal $\Snr=\Snd=\Srd=S$ this equals $\frac12\ln\frac{(1+aS)\,a(1+S)}{1+S}$ with $a=2/(S+2)$, and it is positive if and only if $S<2$, because $(3S+2)\cdot2/(S+2)^2>1$ exactly when $S<2$. So the MMSE bound is what makes the argument work on the whole non-DF regime. The exact unbiasedness in Lemma~\ref{lem:shift}(2), which yields the orthogonality in Lemma~\ref{lem:emul}, only improves constants: without it, the factor $1+\sigma^2/w$ in~\eqref{eq:test} becomes $1+4\sigma^2/w$.
+
+\begin{remark}[Average power constraint]\label{rem:avg}
+Suppose only the average of $|x(w)|^2/n$ over the codebook is constrained, and let $C_{\mathrm{pc}}(P)$ and $C_{\mathrm{av}}(P)$ denote the per-codeword and average-constrained capacities at input power $P$, with the noise variances and $C_0$ fixed. Concatenating a code of length $\lambda n$ at power $P_1$ with a code of length $(1-\lambda)n$ at power $P_2$ (and concatenating the relay indices) shows that $C_{\mathrm{pc}}$ is concave on the rational combinations; being nondecreasing, it is concave and hence continuous on $(0,\infty)$. By Markov's inequality, at least a fraction $\eta/(1+\eta)$ of the codewords of an average-constrained code have $|x(w)|^2\le(1+\eta)nP$; this subcode has asymptotically the same rate and an average error probability at most $(1+\eta)/\eta$ times larger. Hence $C_{\mathrm{av}}(P)\le C_{\mathrm{pc}}((1+\eta)P)$ for every $\eta>0$, and letting $\eta\downarrow0$ gives $C_{\mathrm{av}}=C_{\mathrm{pc}}$. Theorems~\ref{thm:strict} and~\ref{thm:cert} therefore also hold under the average constraint. This standard argument is included for completeness; it is not part of the certified computation.
+\end{remark}
+
+\emph{Open questions.} The capacity remains unknown at every non-DF point; at the benchmark it lies in an interval of width about $0.075$ bits. The behaviour of the capacity for small $C_0$ is also open: when $\Snr<\Snd$, elementary differentiation shows that the slope in $c_0$ at $c_0=0$ (in nats per nat) is $\Snr/\Snd$ for $\CE$ and $\Snr/(1+\Snr+\Snd)$ for $R_{\mathrm{CF}}$. It would be interesting to know which, if either, is the slope of the capacity.
+
+\emph{Verification.} The numerical statements (Theorem~\ref{thm:cert}, the value in Proposition~\ref{prop:rpc}) were certified by two independently written programs: one uses decimal arithmetic with directed rounding, the other exact rational intervals with outward rounding and its own elementary functions and bin plan; both, with exact run commands and expected outputs, are part of the supplementary verification code. The analytic lemmas are proved in the text and have not been formalized in Lean~4.
+
+\appendices
+
+\section{Algebraic Identities}\label{app:alg}
+
+\begin{lemma}\label{lem:alg}
+Let $\Snr,\Snd,\Srd>0$ with $\Snr<\Lambda$. Then:
+\begin{enumerate}
+\item $\rho\in(0,1)$, $\alpha>0$, and $(1+\Snr)(V_0-2\alpha\rho\sqrt a)=e^{2b}(1-\rho^2)$; hence $k_{\max}(0)=a$, and $k_{\max}(\epsilon)$ is continuous in $\epsilon$.
+\item $a(\Lambda+1)-(1+\Snd)-(1-a)\Snr=\dfrac{\Snr\Srd(1+\Snr)}{\Lambda(1+\Srd)}>0$ and $(1+\Snd)a(1+\Srd)-(1+\Snr)=\dfrac{\Snd(\Lambda-\Snr)}{\Lambda}>0$.
+\item $\Delta^*$ is given by Remark~\ref{rem:slack}; in particular $\Delta^*>0$ and there is $w_0>0$ with $\Phi(a+w_0,w_0)>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Write $P:=\Snr\Snd$ and $\theta:=(\Lambda+1)/(\Lambda(1+\Snr))$, so that $\alpha=\sqrt P\theta$ and $\rho\sqrt a=\sqrt P/\Lambda$. Then $\Lambda(\Lambda+\Snr\Srd)-P(1+\Srd)=\Lambda(\Lambda-\Snd)+\Snd(\Lambda-\Snr)+\Snr\Srd(\Lambda-\Snd)>0$, so $\rho<1$. Expanding, $V_0=1+\Snd-2P\theta+P\theta^2(1+\Snr)$ and $2\alpha\rho\sqrt a=2P\theta/\Lambda$, whence $V_0-2\alpha\rho\sqrt a=1+\Snd-P\theta(\Lambda+1)/\Lambda$ and
+$(1+\Snr)(V_0-2\alpha\rho\sqrt a)=(1+\Snr)(1+\Snd)-P(\Lambda+1)^2/\Lambda^2$.
+On the other side, $e^{2b}(1-\rho^2)=a(\Lambda+1)-P(\Lambda+1)/\Lambda^2$. The difference of the two right sides is $(1+\Snd)\bigl[(1+\Snr)-(\Lambda+\Snr\Srd)/\Lambda\bigr]-P(\Lambda+1)/\Lambda=(1+\Snd)\Snr(\Lambda-\Srd)/\Lambda-P(\Lambda+1)/\Lambda=0$, since $\Lambda-\Srd=\Snd(1+\Srd)$ and $(1+\Snd)(1+\Srd)=\Lambda+1$. With $\epsilon=0$ the numerator in~\eqref{eq:kmax} is therefore $2\alpha\rho\sqrt a$, so $k_{\max}(0)=a$.
+
+2) $a(\Lambda+1)-(1+\Snd)=(1+\Snd)\Snr\Srd/\Lambda$ and $(1-a)\Snr=\Snr\Srd(\Lambda-\Snr)/(\Lambda(1+\Srd))$; subtract and use $(1+\Snd)(1+\Srd)=\Lambda+1$. For the second identity, $(1+\Snd)a(1+\Srd)=(1+\Snd)(\Lambda+\Snr\Srd)/\Lambda$ and $\Srd(1+\Snd)=\Lambda-\Snd$.
+
+3) Note $e^{2U_0}=(1+\Snr)/(a(1+\Srd))$. If $a\Snr\ge\Snd$, then $\Phi(a+w,w)=\frac12\ln\frac{(1+\Snd)a(1+\Srd)}{1+\Snr}-\frac12\ln(1+\frac{w\Snr}{1+\Snr})$, which decreases in $w$ and tends to the stated value as $w\downarrow0$; it is positive by part~2. If $a\Snr<\Snd$, then for $w\le\Snd/\Snr-a$ the $w$-derivative of $\Phi(a+w,w)$ is $\frac{\Snr}2\bigl[\frac1{1+(a+w)\Snr}-\frac1{1+\Snr+w\Snr}\bigr]>0$ because $a<1$, and for larger $w$ only the subtracted term grows. At $w=\Snd/\Snr-a$, $\Phi=\frac12\ln\frac{(1+\Snd)a(1+\Srd)}{1+\Snd+(1-a)\Snr}=\frac12\ln\frac{a(\Lambda+1)}{1+\Snd+(1-a)\Snr}$, which is the stated value by part~2.
+\end{IEEEproof}
+
+\section{The Certified Computation}\label{app:cert}
+
+\emph{Converse (Theorem~\ref{thm:cert}).} We use the grid $t_i=T_{\max}(i/300)^{3/2}$ for $0\le i\le300$, with a horizon $T_{\max}\in\{1.5,2,4\}$ that depends on the row. Floating-point arithmetic is used only to \emph{choose} $(w_i,\kappa_i,L_i^+)$ for each bin; $\kappa_i$ is then shrunk by a relative factor $10^{-6}$. Every inequality used in the proof of Theorem~\ref{thm:cert}, namely the certificate for $L_i^+$, the check~\eqref{eq:bincheck}, and the final comparison of the sum with $k_{\max}-d_{\min}$, is re-evaluated in interval arithmetic on 80-digit decimals: the four arithmetic operations are computed with downward and upward rounding, and $\exp$, $\ln$ and the square root are computed at working precision and then widened by a relative $10^{-75}$, far more than their rounding error. The constants $a$, $\rho$, $\alpha$, $V_0$, $k_{\max}$ and $d_{\min}$ are evaluated directly from their definitions~\eqref{eq:rhoalpha} and~\eqref{eq:kmax}; the identities of Lemma~\ref{lem:alg} are not used. Bins whose check fails are discarded, which only lowers the sum. Between $200$ and $300$ of the $300$ bins certify, depending on the row; at the benchmark $289$ bins certify and the certified sum is at least $1.9303\times10^{-4}$, whereas $k_{\max}-d_{\min}$ is at most $1.9041\times10^{-4}$.
+
+\emph{Independent re-certification.} A second program, sharing no code with the first, uses exact rational intervals rounded outward to the grid $2^{-220}$, its own Taylor and $\operatorname{atanh}$ series with explicit remainder bounds for $\exp$ and $\ln$, a positive-term series for $\operatorname{erf}$, a rational enclosure of $\pi$, a different grid ($400$ bins, $t_i=T_{\max}(i/400)^{1.6}$), its own choice of $(w_i,\kappa_i,L_i^+)$, and the square-root-free form of~\eqref{eq:kmax},
+\[
+\sqrt{k_{\max}}=\sqrt a\Bigl(1+\bigl(V_0-2\alpha\rho\sqrt a-e^{2(b-\epsilon)}(1-\rho^2)/(1+\Snr)\bigr)\frac{\Lambda^2(1+\Snr)}{2\Snr\Snd(\Lambda+1)}\Bigr),
+\]
+in which $V_0-2\alpha\rho\sqrt a$ is rational. It certifies every row of Table~\ref{tab:cert}; at the benchmark its sum is at least $1.9329\times10^{-4}$.
+
+\emph{Achievability (Proposition~\ref{prop:rpc}).} The first program quantizes $|Y_1|$ into the cells $[k/40,(k+1)/40)$, $0\le k<560$, and $[14,\infty)$, and the second into cells of width $1/50$ up to $9$ and a tail cell; every cell has certified positive probability under both hypotheses. The two programs give $I(Q;Y_1)\ge0.01546037$ nats and $\ge0.01546074$ nats, and $R_{\mathrm{RPC}}\ge0.6328711$ and $\ge0.6328717$ bits, respectively.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The numerical results were validated by certified computation in outward-rounded interval arithmetic, by two independently written programs, and all results were cross-checked by independent AI referee agents; the analytic lemmas are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
