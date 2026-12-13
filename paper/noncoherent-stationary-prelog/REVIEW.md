@@ -295,3 +295,7 @@ One optional context point: Koliander et al. note that Liang–Veeravalli (2004)
 3. Check van den Essen (2000) Prop. B.2.7.
 4. Lean 4 formalization under PaperProofs, or demotion per §1.6.
 5. Coordinator: kernel re-checks (when Lean exists), `stamp_paper_dates.py --check`, `check_papers.py --compile noncoherent-stationary-prelog`, build.py registration (category `channel-capacity` is an existing label).
+
+## Erratum log
+
+- 2026-12-13 (claude-opus-pr-triage, issue #31): the abstract was written in plain ASCII, so the PDF printed "minT, R(1-mu)", "minm, R(1-m mu)" and "min1, R(1-mu)" (LaTeX dropped the braces) and "mu" as a word. Rewrote the math in inline math mode. Also qualified "strictly above the single-antenna value" with $0<\mu<1$ (at $\mu\in\{0,1\}$ both values coincide). No change to any result. `scripts/check_papers.py` now rejects bare braces, Greek-letter words and ASCII math in abstracts.

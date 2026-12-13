@@ -124,6 +124,22 @@ def check_paper(d: pathlib.Path, do_compile: bool) -> list[str]:
     elif re.search(r"AI \(Agentic\)|Transactions on Information Theory|Trans\.\s*\\?\s*Inf\.", mb_m.group(1)):
         errs.append("\\markboth should contain only the short paper title (no venue banner)")
 
+    # Abstract typesetting: math written as plain ASCII outside $...$ renders wrongly
+    # (LaTeX swallows bare braces, "min{T, R}" prints as "minT, R"; "mu" prints as a word).
+    abs_m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", tex_no_comments, re.S)
+    if abs_m:
+        text_part = re.sub(r"\$[^$]*\$|\\\(.*?\\\)", " ", abs_m.group(1), flags=re.S)
+        for _ in range(3):  # strip macros with (possibly nested) brace arguments
+            text_part = re.sub(r"\\[A-Za-z]+\*?(\{[^{}]*\})*", " ", text_part)
+            text_part = re.sub(r"\\.", " ", text_part)
+        if re.search(r"(?<!\\)\{[^{}]*\S[^{}]*\}", text_part):  # ignore accent groups like H{\aa}stad
+            errs.append("abstract has bare {...} outside math mode (LaTeX drops the braces); wrap math in $...$")
+        greek = re.findall(r"\b(mu|nu|epsilon|varepsilon|lambda|sigma|rho|delta|alpha)\b", text_part)
+        if greek:
+            errs.append(f"abstract spells Greek letters as words outside math mode ({', '.join(sorted(set(greek)))}); use $\\mu$ etc.")
+        if re.search(r"<=|>=|\w\^\w|\w_\w", text_part):
+            errs.append("abstract has ASCII math (<=, >=, ^, _) outside math mode")
+
     # Standalone leakage checks (non-methodology papers)
     if slug not in METHODOLOGY_SLUGS:
         for pat, desc in FORBIDDEN_PATTERNS:
