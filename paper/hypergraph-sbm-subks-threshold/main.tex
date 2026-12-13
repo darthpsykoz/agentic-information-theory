@@ -1,0 +1,845 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Information-Theoretic Weak Recovery Below the Kesten--Stigum Threshold in Sparse Hypergraph Stochastic Block Models},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Hypergraph stochastic block model, weak recovery, Kesten--Stigum threshold, statistical--computational gap, conditional entropy, Kullback--Leibler divergence, branching processes}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\HSBM}{\mathrm{HSBM}}
+\newcommand{\Pois}{\mathrm{Pois}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\dKL}{d_{\mathrm{KL}}}
+\newcommand{\Hloc}{H_{\mathrm{loc}}}
+\newcommand{\Hgauss}{H_{\mathrm{Gauss}}}
+\newcommand{\Llim}{L_{\mathrm{lim}}}
+\newcommand{\DeltaIS}{\Delta_{\mathrm{IS}}}
+
+\title{Information-Theoretic Weak Recovery Below the Kesten--Stigum Threshold in Sparse Hypergraph Stochastic Block Models}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the results in this draft are supported by
+complete analytical proofs and deterministic numerical certificates, and remain awaiting formal
+Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/hypergraph-sbm-subks-threshold.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Sub-Kesten--Stigum Weak Recovery in Hypergraph SBMs}{Sub-Kesten--Stigum Weak Recovery in Hypergraph SBMs}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a unified information-theoretic framework for weak recovery below the Kesten--Stigum threshold in the sparse assortative $d$-uniform hypergraph stochastic block model $\mathrm{HSBM}(n, d, q, a, b)$ with $q$ balanced communities and uniformity $d \ge 3$. Combining an exact union coupling of the hypergraph into hidden monochromatic signal edges and uniform background noise with a Kullback--Leibler divergence decomposition and a posterior joint-frequency argument, we show that any strictly positive linear divergence rate from the null Erd\H{o}s--R\'enyi hypergraph implies weak recovery at the exact parameters without degree perturbation. Bounding the mutual information via the signal-component progeny entropy yields a closed-form sufficient criterion that locates the large-$q$ recovery threshold in the signal degree to within $O((\log q)^{-1/3})$ of the percolation boundary $1/(d-1)$, determines the limiting mutual information per vertex, and achieves sub-Kesten--Stigum recovery down to $q_{\min}(d) = (5, 4, 3, 3, 2)$ for $d = (3, 4, 5, 6, 7)$. To recover conditional uncertainty dropped by revealing signal edges, we develop two exact-balance chain-rule lower bounds on the conditional label entropy: a local independent-set refinement giving a strict closed-form gain for all finite parameters, and an isolate-reservoir single-vertex entropy bound that survives the large-degree Kesten--Stigum scaling as a Gaussian softmax entropy. Coupled with deterministic finite-box Poisson and concavity-box certificates, this proves weak recovery strictly below the Kesten--Stigum threshold at $(d = 4, q = 3)$ and at $(d = 3, q = 4)$---strictly below the classical five-community threshold for graphs.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hypergraph stochastic block model, weak recovery, Kesten--Stigum threshold, conditional entropy, Kullback--Leibler divergence, branching processes, statistical--computational gap.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{C}{ommunity} detection in sparse random networks is a cornerstone of modern statistical information theory, exhibiting sharp phase transitions where information-theoretic recoverability separates from efficient algorithmic tractability~\cite{Abbe18}. In the sparse assortative $d$-uniform hypergraph stochastic block model $\HSBM(n, d, q, a, b)$, $n$ vertices are partitioned into $q \ge 2$ balanced communities, and each $d$-element subset of vertices ($d \ge 3$) is included as a hyperedge independently with probability $a / \binom{n-1}{d-1}$ if all $d$ vertices share a community and $b / \binom{n-1}{d-1}$ otherwise, where $a > b > 0$ are fixed constants. Writing $k := d - 1$, $p := q^{-k}$, $s := p(a - b)$, and $c := b + s = p a + (1-p)b$ for the limiting average degree, the cavity-method and belief-propagation linearization of Angelini, Caltagirone, Krzakala, and Zdeborov\'a~\cite{Angelini15} identifies the Kesten--Stigum (KS) threshold
+\begin{equation}\label{eq:ks-intro}
+K := \frac{(d-1) s^2}{c} = \frac{(d-1)\, q^{-2(d-1)} (a-b)^2}{q^{-(d-1)} a + (1 - q^{-(d-1)}) b} = 1.
+\end{equation}
+Above the KS threshold ($K > 1$), polynomial-time spectral algorithms based on non-backtracking operators achieve weak recovery~\cite{PalZhu21,StephanZhu22}, generalizing the graph-theoretic spectral thresholds~\cite{MosselNeemanSly18,AbbeSandon18}. A central open question is to determine, as a function of uniformity $d$ and community count $q$, when weak recovery is information-theoretically possible strictly below the KS threshold ($K < 1$), thereby opening a conjectured statistical--computational gap.
+
+\subsection{Prior Art and Quantitative Positioning}\label{sec:prior-art}
+
+For ordinary graphs ($d = 2$), the landscape is extensively understood. When $q = 2$, Mossel, Neeman, and Sly~\cite{MosselNeemanSly15,MosselNeemanSly18} proved that the information-theoretic threshold coincides identically with the KS threshold $K = 1$. For multi-community graphs, Banks, Moore, Neeman, and Netrapalli~\cite{BanksMooreNeemanNetrapalli16} used second-moment and mutual-information arguments to prove that weak recovery is possible strictly below the KS threshold for all $q \ge 5$ (and Abbe and Sandon~\cite{AbbeSandon18} established achievability above KS for general block models).
+
+For hypergraphs ($d \ge 3$), nearly all rigorous information-theoretic results to date have focused on the binary symmetric case $q = 2$. Gu and Polyanskiy~\cite{GuPolyanskiy23} established via broadcasting on hypertrees that the KS threshold is information-theoretically tight for $(d = 3, q = 2)$, $(d = 4, q = 2)$, and all $d \ge 5, q = 2$ with signal-to-degree ratio $\lambda := s/c \ge 1/5$. Gu and Pandey~\cite{GuPandey24} proved that for $q = 2$ in the large-degree limit, KS remains tight for $d \in \{3, 4, 5, 6\}$, whereas a sub-KS phase opens at $d \ge 7$ via an edge-count divergence bound $L > \log 2$. Recently, Gu~\cite{Gu26} extended exact binary hypertree reconstruction thresholds to all $(d = 5, q = 2)$ and broad $(d = 6, q = 2)$ regimes. On the structural side, Mossel, Sly, and Sohn~\cite{MosselSlySohn25} established general equivalence principles connecting weak recovery, hypothesis testing, and mutual information in stochastic block models and planted factor graphs.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Information-Theoretic Sub-Kesten--Stigum ($K < 1$) Community Thresholds Across Uniformities $d \ge 2$}
+\label{tab:prior-art}
+\begin{tabular}{@{}clll@{}}
+\toprule
+$d$ & Prior Sub-KS Results & Component Entropy & Isolate Reservoir \\
+    &                      & $L > (1-\kappa)\log q$ (Thm.~\ref{thm:component}) & $L + \Hloc > \log q$ (Thms.~\ref{thm:reservoir}--\ref{thm:certified}) \\
+\midrule
+$2$ & $q \ge 5$~\cite{BanksMooreNeemanNetrapalli16}; $q = 2$ KS-tight~\cite{MosselNeemanSly15} & $q \ge 9$ & --- (see Section~\ref{sec:discussion}) \\
+$3$ & $q = 2$ KS-tight~\cite{GuPolyanskiy23} & $q \ge 5$ ($s=15, b=436$) & $\bm{q \ge 4}$ ($K_0 = 0.996 < 1$) \\
+$4$ & $q = 2$ KS-tight~\cite{GuPolyanskiy23} & $q \ge 4$ ($s=6, b=103$) & $\bm{q \ge 3}$ ($s=25, b=1851$; $K_0 = 0.95$) \\
+$5$ & $q = 2$ KS-tight~\cite{Gu26} & $q \ge 3$ ($s=7, b=190$) & $q \ge 3$ \\
+$6$ & $q = 2$ large-$c$ KS-tight~\cite{GuPandey24} & $q \ge 3$ ($s=4, b=77$) & $q \ge 3$ \\
+$7$ & $q \ge 2$~\cite{GuPandey24} ($L > \log 2$) & $q \ge 2$ ($s=41, b=10046$) & $q \ge 2$ ($K_0$ reduced from $0.924$ to $< 0.89$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Positioning our work quantitatively against this literature clarifies four core aspects:
+\begin{enumerate}
+\item \emph{Strongest prior results:} For $d \ge 3$, rigorous sub-KS weak-recovery theorems were previously established only at $q = 2, d \ge 7$ via the raw mutual-information bound $I(\sigma; G) \le n \log q$ (yielding $L > \log q$, cf.~\cite{GuPandey24}), while for graphs ($d = 2$) sub-KS gaps were known starting at $q = 5$~\cite{BanksMooreNeemanNetrapalli16}. No general multi-community sub-KS threshold characterization existed for $d \in \{3, 4, 5, 6\}$, nor was it known whether higher-order hyperedges lower the sub-KS community threshold below $q = 5$ already at $d = 3$ or to $q = 3$ at $d = 4$.
+\item \emph{Technical barrier:} The raw divergence inequality $D(P_G \| Q) = n L - I(\sigma; G) + O(1) \ge n(L - \log q)$ throws away the entire conditional entropy $H(\sigma \mid G)$. Even after coupling $G$ to a hidden monochromatic signal hypergraph $H$ and applying the data-processing bound $H(\sigma \mid G) \ge H(\sigma \mid H) \approx n\kappa(s, d)\log q$, the signal-component entropy vanishes exponentially ($\kappa \to 0$) in the large-degree KS scaling $b = k s^2 / K_0 - s \to \infty$, reverting to the raw condition $L_{\lim} > \log q$, which fails at $(d = 3, q = 4)$ ($1.25 < \log 4 \approx 1.3863$) and $(d = 4, q = 3)$ ($13/12 \approx 1.0833 < \log 3 \approx 1.0986$).
+\item \emph{New analytical ingredients:} We introduce a cohesive four-part architecture: (i) an exact union coupling $G = H \cup B$ paired with a direct posterior joint-frequency proof that $\liminf_n n^{-1} D(P_G \| Q) > 0$ implies weak recovery at the exact parameters without degree perturbation; (ii) an exact branching-progeny evaluation $\lim_n n^{-1} H(\sigma \mid H) = \kappa(s, d)\log q$ and its sharp near-percolation expansion $\gamma \sim 2\epsilon^3/(3k^2)$; (iii) a local independent-set chain-rule refinement recovering a closed-form strict entropy gain $\DeltaIS^{(1)} > 0$ at every finite parameter tuple; and (iv) an \emph{isolate-reservoir} chain-rule theorem reserving $m_n = \lfloor n^{3/4} \rfloor$ isolated vertices to neutralize exact-balance coupling and yielding $\liminf_n n^{-1} H(\sigma \mid G) \ge \Hloc$, which persists as a strictly positive Gaussian softmax limit $\Hgauss(d, q; K_0) > 0$ in the large-degree regime.
+\item \emph{Sharpness and remaining gaps:} Table~\ref{tab:prior-art} summarizes the resulting sub-KS thresholds across $d \in \{2, \dots, 7\}$. The isolate-reservoir criterion breaks through the component-entropy barrier to prove sub-KS weak recovery at $(d = 4, q = 3)$ and at $(d = 3, q = 4)$---strictly below the five-community graph threshold. Conversely, we show candidly in Section~\ref{sec:discussion} why single-vertex conditioning stops short of $(d = 3, q = 3)$ and $(d = 2, q = 5)$, and confirm full consistency with every known KS-tight regime.
+\end{enumerate}
+
+\subsection{Summary of Contributions and Organization}\label{sec:contributions}
+
+Our main results are organized as follows:
+\begin{itemize}
+\item \textbf{Section~\ref{sec:model}} formalizes $\HSBM(n, d, q, a, b)$ under exact balance, proves the exact union coupling, branching-progeny conditional entropy formula $\lim_{n\to\infty} n^{-1} H(\sigma \mid H) = \kappa(s, d)\log q$, and impossibility for $ks \le 1$ including criticality (Proposition~\ref{prop:union}), and establishes the KL decomposition and non-contiguity-to-recovery theorem via the posterior joint-frequency matrix $M$ (Lemma~\ref{lem:matrix} and Theorem~\ref{thm:kl-recovery}).
+\item \textbf{Section~\ref{sec:component}} establishes the component-entropy criterion $L > (1-\kappa)\log q$, the exact large-$q$ mutual-information limit, and the $s^*(d, q, b) = 1/k + O_{d,b}((\log q)^{-1/3})$ threshold expansion (Theorem~\ref{thm:component}), followed by strict monotonicity in $b$, the large-$s$ KS limit, and the exact component-entropy thresholds $q_{\min}(d) = (5, 4, 3, 3, 2)$ for $d \in \{3, \dots, 7\}$ with explicit finite-parameter witnesses (Proposition~\ref{prop:large-s} and Table~\ref{tab:component-witnesses}).
+\item \textbf{Section~\ref{sec:conditional}} recovers the conditional entropy $I(\sigma; H \mid G)$ dropped by revealing $H$, proving both the local independent-set refinement with closed-form gain $\DeltaIS^{(1)} > 0$ (Theorem~\ref{thm:is}) and the isolate-reservoir single-vertex entropy bound $\liminf_n n^{-1} H(\sigma \mid G) \ge \Hloc(d, q, a, b)$ together with its large-degree Gaussian softmax limit $\Hgauss(d, q; K_0)$ (Theorem~\ref{thm:reservoir}).
+\item \textbf{Section~\ref{sec:certified}} establishes the deterministic concavity-box lower bound on $\Hgauss(d, q; K_0)$ (Lemma~\ref{lem:concavity-box}) and certifies sub-KS weak recovery at $(d = 4, q = 3)$ (both explicit finite-degree witnesses and $K_0 = 0.95$) and $(d = 3, q = 4)$ at $K_0 = 0.996 < 1$ (Theorem~\ref{thm:certified} and Table~\ref{tab:certified}).
+\item \textbf{Section~\ref{sec:discussion}} analyzes structural limits of single-vertex conditioning, contrasts sparse and dense regimes, and states open problems. Routine asymptotic calculus for the percolation excess function is deferred to Appendix~\ref{app:gamma}.
+\end{itemize}
+
+\section{Model, Exact Union Coupling, and Contiguity-to-Recovery Criterion}\label{sec:model}
+
+Throughout this paper, all logarithms $\log$ are natural (base $e$), and Shannon entropies $H(\cdot)$ and Kullback--Leibler divergences $D(\cdot \| \cdot)$ are measured in nats. For a probability vector $v = (v_1, \dots, v_q)$ in the simplex $\Delta_q$, we write $H(v) := -\sum_{r=1}^q v_r \log v_r$ (with $0 \log 0 := 0$), and for $x \in [0, 1]$ we write $h(x) := -x\log x - (1-x)\log(1-x)$ for the binary entropy. For $u, v \in (0, 1)$, $\dKL(\Bern(u) \| \Bern(v)) := u\log(u/v) + (1-u)\log((1-u)/(1-v))$.
+
+\subsection{The Sparse Assortative Hypergraph Stochastic Block Model}\label{sec:hsbm-def}
+
+Fix integers $d \ge 3$ and $q \ge 2$ and real parameters $a > b > 0$. Set
+\begin{equation}\label{eq:params}
+\begin{aligned}
+k &:= d - 1, & p &:= q^{-k}, & s &:= p(a - b), \\
+c &:= b + s = pa + (1-p)b, & \lambda &:= \frac{s}{c}, & K &:= \frac{k s^2}{c} = k c \lambda^2.
+\end{aligned}
+\end{equation}
+Let $N := \binom{n-1}{k}$, and assume $n$ is large enough that $N > a > b > 0$. Let
+\[
+\Omega_{n,q} := \Bigl\{\sigma \in [q]^n : \max_{r, r' \in [q]} \bigl|n_r(\sigma) - n_{r'}(\sigma)\bigr| \le 1\Bigr\}
+\]
+denote the set of balanced labelings of $[n] := \{1, \dots, n\}$, where $n_r(\sigma) := |\{v \in [n] : \sigma_v = r\}|$. Draw $\sigma \sim \Unif(\Omega_{n,q})$. Conditional on $\sigma$, the observed $d$-uniform hypergraph $G = ([n], E(G)) \sim \HSBM(n, d, q, a, b)$ includes each $d$-element subset $e \in \binom{[n]}{d}$ independently with probability
+\begin{equation}\label{eq:edge-law}
+\Prob(e \in E(G) \mid \sigma) =
+\begin{cases}
+a / N, & \text{if } \sigma_u = \sigma_v \text{ for all } u, v \in e \text{ ($e$ is monochromatic)},\\
+b / N, & \text{otherwise ($e$ is heterochromatic)}.
+\end{cases}
+\end{equation}
+We denote the marginal law of $G$ by $P_G$, its conditional law given $\sigma$ by $P_{G \mid \sigma}$, and the null Erd\H{o}s--R\'enyi $d$-uniform hypergraph law $\mathcal{H}_d(n, c/N)$ (independent edges with probability $c/N$) by $Q$. Note that for every $\sigma \in \Omega_{n,q}$, the multiset of class sizes $\{n_1(\sigma), \dots, n_q(\sigma)\}$ consists of $n \bmod q$ copies of $\lceil n/q \rceil$ and $q - (n \bmod q)$ copies of $\lfloor n/q \rfloor$. In particular, the total number of monochromatic $d$-subsets
+\begin{equation}\label{eq:mall}
+M_{\mathrm{all}} := \sum_{r=1}^q \binom{n_r(\sigma)}{d} = \bigl(p + O(1/n)\bigr)\binom{n}{d}
+\end{equation}
+is a deterministic constant independent of $\sigma \in \Omega_{n,q}$, and by Stirling's formula,
+\begin{equation}\label{eq:H-sigma}
+H(\sigma) = \log|\Omega_{n,q}| = n\log q + O(\log n).
+\end{equation}
+
+\begin{definition}[Weak Recovery]\label{def:weak-recovery}
+Given $\sigma \sim \Unif(\Omega_{n,q})$ and $G \sim \HSBM(n, d, q, a, b)$, the \emph{alignment overlap} of an estimator $\hat\sigma = \hat\sigma_n(G) \in [q]^n$ (possibly randomized) is
+\[
+\mathrm{ov}(\hat\sigma, \sigma) := \max_{\pi \in S_q} \frac{1}{n}\sum_{v=1}^n \1\{\hat\sigma_v = \pi(\sigma_v)\},
+\]
+where $S_q$ is the symmetric group on $[q]$. We say that \emph{weak recovery is possible} at $(d, q, a, b)$ if there exist a constant $\delta > 0$ and a sequence of estimators $\{\hat\sigma_n\}_{n \ge 1}$ satisfying
+\[
+\liminf_{n \to \infty} \E\bigl[\mathrm{ov}(\hat\sigma_n(G), \sigma)\bigr] \ge \frac{1}{q} + \delta.
+\]
+\end{definition}
+
+Observe that for any estimator $\hat\sigma$, averaging $\frac{1}{n}\sum_{v=1}^n \1\{\hat\sigma_v = \pi(\sigma_v)\}$ uniformly over $\pi \in S_q$ equals $1/q$ deterministically; hence $\mathrm{ov}(\hat\sigma, \sigma) \ge 1/q$ always holds.
+
+\subsection{Exact Union Coupling and Branching-Progeny Entropy}\label{sec:union}
+
+For any $s > 0$ and $k = d - 1 \ge 2$, let $u = u(s, d) \in (0, 1]$ denote the smallest root in $(0, 1]$ of the extinction equation
+\begin{equation}\label{eq:extinct}
+u = \exp\!\bigl(-s(1 - u^k)\bigr),
+\end{equation}
+and define the \emph{component-entropy factor}
+\begin{equation}\label{eq:kappa}
+\kappa(s, d) := u - \frac{k}{d}\, s u^d.
+\end{equation}
+Consider the smooth function $\psi(x) := \log x + s(1 - x^k)$ on $(0, 1]$, which satisfies $\psi(0^+) = -\infty$, $\psi(1) = 0$, and $\psi'(x) = (1 - ks x^k)/x$. When $ks \le 1$, $\psi' > 0$ on $(0, 1)$, so $u = 1$ is the unique root in $(0, 1]$ and $\kappa(s, d) = 1 - \frac{k}{d} s$. When $ks > 1$, $\psi$ achieves a strict maximum at $x_* = (ks)^{-1/k} \in (0, 1)$ with $\psi(x_*) > \psi(1) = 0$, so there is a unique root $u \in (0, x_*) \subset (0, 1)$, which satisfies
+\begin{equation}\label{eq:ks-uk}
+k s u^k < 1 \qquad \text{whenever } k s > 1.
+\end{equation}
+In particular, $u$ is the extinction probability $\Prob(T < \infty)$ of a Galton--Watson branching process whose offspring distribution is $k \cdot \Pois(s)$ (each incident hyperedge generates $k$ offspring), with total progeny $T$~\cite{Dwass69}.
+
+\begin{proposition}[Exact Union Coupling, Progeny Entropy, and Percolation Barrier]\label{prop:union}
+Fix $d \ge 3$, $q \ge 2$, and $a > b > 0$, and define $(k, p, s, c)$ as in~\eqref{eq:params}.
+\begin{enumerate}
+\item \emph{(Exact union coupling.)} For every $n$ with $N > a$, conditional on $\sigma \in \Omega_{n,q}$, let $H$ be a random $d$-uniform hypergraph containing only monochromatic edges, each included independently with probability $(a - b)/(N - b)$, and let $B \sim \mathcal{H}_d(n, b/N)$ be independent of $(\sigma, H)$. Then $G := H \cup B$ has the exact law $P_{G \mid \sigma}$ of $\HSBM(n, d, q, a, b)$, and $\sigma \to H \to G$ forms a Markov chain.
+\item \emph{(Branching-progeny conditional entropy.)} The normalized conditional entropy of $\sigma$ given the signal hypergraph $H$ satisfies
+\begin{equation}\label{eq:H-given-H}
+\lim_{n \to \infty} \frac{1}{n} H(\sigma \mid H) = \kappa(s, d)\log q.
+\end{equation}
+\item \emph{(Subcritical and critical impossibility.)} If $k s \le 1$, then weak recovery is impossible: for every sequence of estimators $\hat\sigma_n(G)$, $\lim_{n \to \infty} \E[\mathrm{ov}(\hat\sigma_n(G), \sigma)] = 1/q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part 1:} Conditional on $\sigma$, distinct $d$-subsets $e \in \binom{[n]}{d}$ are independent under $(H, B)$. If $e$ is heterochromatic, $e \notin E(H)$ almost surely, so $\Prob(e \in E(H \cup B) \mid \sigma) = b/N$. If $e$ is monochromatic,
+\[
+\Prob(e \in E(H \cup B) \mid \sigma) = \frac{b}{N} + \left(1 - \frac{b}{N}\right)\frac{a - b}{N - b} = \frac{a}{N}.
+\]
+Because $B \perp (\sigma, H)$ and $G$ is a deterministic function of $(H, B)$, $\sigma \to H \to G$ is Markov.
+
+\emph{Part 2:} For each $r \in [q]$ and $j \ge 1$, let $m_{r, j}$ be the number of connected components of $H$ of size $j$ lying in color class $r$, let $m_j := \sum_{r=1}^q m_{r, j}$, and let $\mathcal{M} := \{m_{r, j}\}_{r \in [q],\, j \ge 1}$. Inside any color class $r$ (of size $n_r = n/q + O(1)$), each vertex has $\binom{n_r - 1}{k} = p N(1 + O(1/n))$ incident monochromatic $d$-subsets, so its mean degree in $H$ is $\binom{n_r - 1}{k}\frac{a-b}{N-b} = s + O(1/n)$. A breadth-first exploration of $H$ from a uniformly chosen vertex $v$ of class $r$, halted upon exceeding $j$ vertices, couples with probability $1 - O(j^2/n)$ to a Galton--Watson hypertree with offspring law $k \cdot \Pois(s)$ and total progeny $T$. Repeating the exploration from two independent uniform vertices of class $r$ yields asymptotic independence (disjoint balls with probability $1 - O(j^2/n)$), so the variance of the fraction of class-$r$ vertices in size-$j$ components is $O(1/n)$. Dividing by $j$ and using $n_r / n \to 1/q$ gives
+\begin{equation}\label{eq:comp-conv}
+\frac{m_{r, j}}{n} \xrightarrow{\Prob} \frac{\Prob(T = j)}{q j}, \qquad \frac{m_j}{n} \xrightarrow{\Prob} \frac{\Prob(T = j)}{j} \qquad \text{for every fixed } j \ge 1,\; r \in [q].
+\end{equation}
+
+Every edge of $H$ forces its $d$ vertices to share a color, so every connected component of $H$ is monochromatic under $\sigma$. Moreover, the likelihood
+\[
+\Prob(H \mid \sigma) = \left(\frac{a-b}{N-b}\right)^{|E(H)|}\left(1 - \frac{a-b}{N-b}\right)^{M_{\mathrm{all}} - |E(H)|}
+\]
+depends on $\sigma \in \Omega_{n,q}$ solely through the constant $M_{\mathrm{all}}$ and the constraint that every component of $H$ is monochromatic. Because any relabeling of the $m_j$ size-$j$ components preserving the color counts $(m_{1,j}, \dots, m_{q,j})$ for every $j \ge 1$ preserves the global class sizes $n_r = \sum_{j \ge 1} j m_{r, j}$ (hence remains in $\Omega_{n,q}$), conditional on $(H, \mathcal{M})$ the colors of the size-$j$ components are uniformly distributed over all assignments with counts $(m_{1,j}, \dots, m_{q,j})$, independently across all sizes $j \ge 1$.
+
+For any fixed integer cutoff $J \ge 1$, conditioning on $\mathcal{M}$ gives
+\[
+\frac{1}{n} H(\sigma \mid H) \ge \frac{1}{n} H(\sigma \mid H, \mathcal{M}) = \frac{1}{n}\sum_{j \ge 1} \E\!\left[\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!}\right] \ge \sum_{j=1}^J \E\!\left[\frac{1}{n}\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!}\right].
+\]
+By Stirling's approximation, $\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!} = m_j H(m_{1,j}/m_j, \dots, m_{q,j}/m_j) + O(q\log(n+1))$ whenever $m_j \ge 1$. Using~\eqref{eq:comp-conv} and bounded convergence (each summand is bounded in $[0, \log q]$), the $j$-th expectation converges to $\frac{\Prob(T = j)}{j}\log q$. Letting $J \to \infty$ gives $\liminf_{n \to \infty} n^{-1} H(\sigma \mid H) \ge \log q \sum_{j \ge 1} \Prob(T = j)/j$. Conversely, denoting by $C(H) = \sum_{j \ge 1} m_j$ the total number of connected components of $H$, we have $H(\sigma \mid H) \le \E[C(H)]\log q$ and $C(H) \le \sum_{j=1}^J m_j + n/(J+1)$ for every $J \ge 1$. Taking expectations, using $\E[m_j]/n \to \Prob(T=j)/j$, and letting $J \to \infty$ gives $\limsup_{n\to\infty} n^{-1} H(\sigma \mid H) \le \log q \sum_{j \ge 1} \Prob(T = j)/j$.
+
+To evaluate the progeny sum, define the generating function $F(z) := \E[z^T \1_{T < \infty}]$ for $z \in [0, 1]$. Conditioning on the $\Pois(s)$ hyperedges at the root gives the functional equation
+\begin{equation}\label{eq:F-eq}
+F(z) = z \exp\!\bigl(s(F(z)^k - 1)\bigr), \qquad z \in [0, 1].
+\end{equation}
+As $z$ increases from $0$ to $1$, $F(z)$ increases strictly and smoothly from $0$ to $F(1) = u$. Rearranging~\eqref{eq:F-eq} as $\log z = \log x + s(1 - x^k)$ where $x = F(z) \in (0, u)$, and recalling from~\eqref{eq:ks-uk} that $\frac{d}{dx}(\log x + s(1 - x^k)) = \frac{1}{x}(1 - ks x^k) > 0$ throughout $(0, u)$, the change of variables $x = F(z)$ yields
+\begin{equation}\label{eq:progeny-integral}
+\begin{aligned}
+\sum_{j \ge 1} \frac{\Prob(T = j)}{j}
+  &= \int_0^1 \frac{F(z)}{z}\,dz
+   = \int_0^u x\left(\frac{1}{x} - ks x^{k-1}\right) dx \\
+  &= \int_0^u (1 - ks x^k)\,dx = u - \frac{k}{d} s u^d = \kappa(s, d).
+\end{aligned}
+\end{equation}
+This establishes~\eqref{eq:H-given-H}.
+
+\emph{Part 3:} Suppose $ks \le 1$, so $u = \Prob(T < \infty) = 1$ (including criticality $ks = 1$). Let $\hat\sigma = \hat\sigma_n(G)$ be any estimator; without loss of generality (by averaging over external randomness), $\hat\sigma$ is a deterministic function of $G = H \cup B$, hence measurable with respect to $(H, B, \mathcal{M})$. Because $B \perp (\sigma, H)$, conditioning on $(H, B, \mathcal{M})$ leaves the conditional law of $\sigma$ unchanged: the colors of the $m_j$ components of size $j$ are uniformly permuted with counts $(m_{1,j}, \dots, m_{q,j})$, independently across $j$.
+
+Fix a cutoff $J \ge 1$ and a permutation $\pi \in S_q$. For each size-$j$ component $C$ of $H$ and color $r \in [q]$, let $a_{C, r} := \frac{1}{j}|\{v \in C : \hat\sigma_v = \pi(r)\}| \in [0, 1]$ (measurable with respect to $(H, B, \mathcal{M})$), so $\sum_{r=1}^q a_{C, r} = 1$. Writing $\sigma(C) \in [q]$ for the common color of $C$, the fraction of vertices in size-$j$ components matched under $\pi$ is $W_{j, \pi} := \frac{j}{n}\sum_{C : |C| = j} X_C$, where $X_C := a_{C, \sigma(C)} \in [0, 1]$. For $m_j \ge 1$, set $p_{r, j} := m_{r,j}/m_j$. The conditional mean satisfies
+\[
+\left|\E[W_{j, \pi} \mid H, B, \mathcal{M}] - \frac{j m_j}{q n}\right| = \left|\frac{j}{n}\sum_{|C|=j}\sum_{r=1}^q a_{C,r}\!\left(p_{r,j} - \frac{1}{q}\right)\right| \le \frac{j m_j}{n}\max_{r \in [q]} \left|p_{r, j} - \frac{1}{q}\right|.
+\]
+For distinct size-$j$ components $C \ne C'$ (when $m_j \ge 2$), sampling without replacement gives
+\[
+\Cov\bigl(X_C, X_{C'} \mid H, B, \mathcal{M}\bigr) = \frac{1}{m_j - 1}\!\left[\left(\sum_{r=1}^q a_{C,r} p_{r,j}\right)\!\left(\sum_{r'=1}^q a_{C',r'} p_{r',j}\right) - \sum_{r=1}^q a_{C,r} a_{C',r} p_{r,j}\right].
+\]
+Both terms inside the brackets lie in $[0, 1]$, so $|\Cov(X_C, X_{C'} \mid H, B, \mathcal{M})| \le \frac{1}{m_j - 1}$. Since $\Var(X_C \mid H, B, \mathcal{M}) \le 1$, summing over all $m_j$ components and $m_j(m_j - 1)$ ordered pairs gives
+\[
+\Var(W_{j, \pi} \mid H, B, \mathcal{M}) \le \frac{j^2}{n^2}\!\left(m_j + m_j(m_j - 1)\frac{1}{m_j - 1}\right) = \frac{2 j^2 m_j}{n^2} \le \frac{2 j}{n},
+\]
+which also holds trivially for $m_j \in \{0, 1\}$. Setting $R_J := \frac{1}{n}\sum_{j > J} j m_j$, we have
+\[
+\mathrm{ov}(\hat\sigma, \sigma) \le \frac{1}{q}\sum_{j=1}^J \frac{j m_j}{n} + \sum_{\pi \in S_q}\sum_{j=1}^J \left|W_{j, \pi} - \frac{j m_j}{q n}\right| + R_J.
+\]
+Taking expectations, for each $j \le J$: if $\Prob(T = j) > 0$, then $p_{r, j} \xrightarrow{\Prob} 1/q$ by~\eqref{eq:comp-conv} and $\Var(W_{j,\pi} \mid H, B, \mathcal{M}) \le 2j/n \to 0$, so $\E[|W_{j,\pi} - \frac{j m_j}{qn}|] \to 0$; if $\Prob(T = j) = 0$, then $0 \le W_{j,\pi} \le j m_j / n \xrightarrow{\Prob} 0$, so $\E[|W_{j,\pi} - \frac{j m_j}{qn}|] \to 0$ as well. Meanwhile $\E[R_J] = 1 - \sum_{j=1}^J \E[j m_j / n] \to 1 - \sum_{j=1}^J \Prob(T = j) = \Prob(T > J)$. Thus $\limsup_{n\to\infty} \E[\mathrm{ov}(\hat\sigma, \sigma)] \le \frac{1}{q} + \Prob(T > J)$. Sending $J \to \infty$ gives $\Prob(T > J) \to 1 - \Prob(T < \infty) = 0$.
+\end{IEEEproof}
+
+\subsection{KL Decomposition and Non-Contiguity Implies Weak Recovery}\label{sec:kl-recovery}
+
+Define the per-vertex edge-likelihood divergence
+\begin{equation}\label{eq:L-def}
+L(d, q, a, b) := \frac{p a \log(a/c) + (1 - p) b \log(b/c)}{d}.
+\end{equation}
+We now show that any strictly positive linear KL divergence rate between $P_G$ and the null hypergraph $Q = \mathcal{H}_d(n, c/N)$ implies weak recovery at the \emph{exact} parameters $(d, q, a, b)$ without requiring degree perturbation or interpolation. The key structural step is the following elementary lemma on doubly stochastic matrices with flat matching sums.
+
+\begin{lemma}[Uniformity from Constant Permutation Sums]\label{lem:matrix}
+Let $M \in [0, 1]^{q \times q}$ satisfy $\sum_{j=1}^q M_{ij} = \sum_{i=1}^q M_{ij} = 1/q$ for all $i, j \in [q]$. If $\max_{\pi \in S_q} \sum_{i=1}^q M_{i, \pi(i)} \le 1/q$, then $M_{ij} = 1/q^2$ for all $i, j \in [q]$.
+\end{lemma}
+
+\begin{IEEEproof}
+The uniform average over all permutations satisfies
+\[
+\frac{1}{q!}\sum_{\pi \in S_q} \sum_{i=1}^q M_{i, \pi(i)} = \frac{1}{q}\sum_{i=1}^q \sum_{j=1}^q M_{ij} = \frac{1}{q}.
+\]
+Since every term $\sum_{i=1}^q M_{i, \pi(i)}$ is at most $1/q$, every permutation $\pi \in S_q$ achieves $\sum_{i=1}^q M_{i, \pi(i)} = 1/q$. Fix any distinct rows $r_1 \ne r_2$ and distinct columns $c_1 \ne c_2$. Choose $\pi \in S_q$ with $\pi(r_1) = c_1$ and $\pi(r_2) = c_2$, and define $\pi' \in S_q$ by swapping the values of $\pi$ on $\{r_1, r_2\}$ while keeping all other rows fixed. Equating the two permutation sums gives $M_{r_1, c_1} + M_{r_2, c_2} = M_{r_1, c_2} + M_{r_2, c_1}$, i.e.,
+\[
+M_{r_1, c_1} - M_{r_1, c_2} = M_{r_2, c_1} - M_{r_2, c_2}.
+\]
+This identity also holds trivially for $r_2 = r_1$. Summing over all $r_2 \in [q]$ yields
+\[
+q(M_{r_1, c_1} - M_{r_1, c_2}) = \sum_{r_2=1}^q M_{r_2, c_1} - \sum_{r_2=1}^q M_{r_2, c_2} = \frac{1}{q} - \frac{1}{q} = 0,
+\]
+so $M_{r_1, c_1} = M_{r_1, c_2}$ for all $c_1, c_2$. Because row $r_1$ sums to $1/q$, $M_{r_1, c_1} = 1/q^2$.
+\end{IEEEproof}
+
+\begin{theorem}[KL Decomposition and Non-Contiguity-to-Recovery Criterion]\label{thm:kl-recovery}
+Fix $d \ge 3$, $q \ge 2$, and $a > b > 0$.
+\begin{enumerate}
+\item \emph{(Exact KL decomposition.)} As $n \to \infty$,
+\begin{equation}\label{eq:kl-decomp}
+D(P_G \| Q) = n L(d, q, a, b) - I(\sigma; G) + O(1) = n L(d, q, a, b) - n\log q + H(\sigma \mid G) + O(\log n).
+\end{equation}
+\item \emph{(Divergence-to-recovery implication.)} If
+\begin{equation}\label{eq:pos-kl}
+\liminf_{n \to \infty} \frac{1}{n} D(P_G \| Q) > 0,
+\end{equation}
+or equivalently if
+\begin{equation}\label{eq:cond-ent-crit}
+L(d, q, a, b) + \liminf_{n \to \infty} \frac{1}{n} H(\sigma \mid G) > \log q,
+\end{equation}
+then weak recovery is possible at $(d, q, a, b)$, and in particular a single posterior draw $\hat\sigma \sim P_{\sigma \mid G}$ achieves $\liminf_{n \to \infty} \E[\mathrm{ov}(\hat\sigma, \sigma)] > 1/q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1:} By definition of KL divergence and mutual information,
+\[
+D(P_G \| Q) = \E_{\sigma, G}\!\left[\log\frac{P_{G \mid \sigma}(G)}{Q(G)} - \log\frac{P_{G \mid \sigma}(G)}{P_G(G)}\right] = \E_\sigma\bigl[D(P_{G \mid \sigma} \| Q)\bigr] - I(\sigma; G).
+\]
+For every $\sigma \in \Omega_{n,q}$, $P_{G \mid \sigma}$ and $Q$ are product Bernoulli laws over the $\binom{n}{d} = nN/d$ candidate hyperedges, of which $M_{\mathrm{all}} = (p + O(1/n))\binom{n}{d}$ are monochromatic. For $x \in \{a, b\}$,
+\[
+\dKL\bigl(\Bern(x/N) \,\|\, \Bern(c/N)\bigr) = \frac{x}{N}\log\frac{x}{c} + \frac{c - x}{N} + O(N^{-2}).
+\]
+The linear terms cancel since $p(c-a) + (1-p)(c-b) = 0$. Because the balance error contributes $O(1/n)\cdot(nN/d)\cdot O(1/N) = O(1)$ and the quadratic remainder contributes $(nN/d)\cdot O(N^{-2}) = O(n/N) = O(1/n)$ (as $k \ge 2$), we obtain
+\[
+D(P_{G \mid \sigma} \| Q) = \frac{nN}{d}\!\left[\frac{p a\log(a/c) + (1-p)b\log(b/c)}{N}\right] + O(1) = n L(d, q, a, b) + O(1).
+\]
+Substituting $I(\sigma; G) = H(\sigma) - H(\sigma \mid G)$ and~\eqref{eq:H-sigma} yields~\eqref{eq:kl-decomp}.
+
+\emph{Part 2:} Suppose to the contrary that the Bayes-posterior draw $\sigma^{(2)} \sim P_{\sigma \mid G}$ (conditionally independent of $\sigma^{(1)} := \sigma$ given $G$) satisfies $\E[\mathrm{ov}(\sigma^{(2)}, \sigma^{(1)})] \to 1/q$ along some subsequence $\{n_\ell\}$. Define the $q \times q$ empirical joint-frequency matrix $M = (M_{ij})$ by
+\[
+M_{ij} := \frac{1}{n}\bigl|\{v \in [n] : \sigma^{(1)}_v = i,\; \sigma^{(2)}_v = j\}\bigr|.
+\]
+Then $\mathrm{ov}(\sigma^{(2)}, \sigma^{(1)}) = \max_{\pi \in S_q} \sum_{i=1}^q M_{i, \pi(i)} \ge 1/q$ deterministically, so $\max_{\pi \in S_q} \sum_{i=1}^q M_{i, \pi(i)} \xrightarrow{\Prob} 1/q$ along $\{n_\ell\}$. Moreover, the row and column sums of $M$ are $n_r(\sigma^{(1)})/n = 1/q + O(1/n)$ and $n_r(\sigma^{(2)})/n = 1/q + O(1/n)$. By compactness of $[0, 1]^{q \times q}$ and Lemma~\ref{lem:matrix}, every subsequential limit in distribution of $M$ is supported on the single point $\frac{1}{q^2}\mathbf{1}\mathbf{1}^\top$, whence $M_{ij} \xrightarrow{\Prob} 1/q^2$ for all $i, j \in [q]$ along $\{n_\ell\}$.
+
+For each $e \in \binom{[n]}{d}$, let $X_e(\sigma) := \1\{e \text{ is monochromatic under } \sigma\}$. Let $e \sim \Unif\bigl(\binom{[n]}{d}\bigr)$ be independent of $(G, \sigma^{(1)}, \sigma^{(2)})$. Conditional on $(G, e)$, $X_e(\sigma^{(1)})$ and $X_e(\sigma^{(2)})$ are i.i.d.\ copies of $X_e(\sigma)$ given $G$, while $e$ is monochromatic under both $\sigma^{(1)}$ and $\sigma^{(2)}$ if and only if all $d$ vertices of $e$ fall in the same joint cell $\{v : \sigma^{(1)}_v = i, \sigma^{(2)}_v = j\}$. Therefore,
+\begin{align*}
+\E_{e, G}\!\left[\Prob(X_e = 1 \mid G)^2\right]
+  &= \E\!\left[\frac{1}{\binom{n}{d}}\sum_{i,j=1}^q \binom{n M_{ij}}{d}\right] \\
+  &= \E\!\left[\sum_{i,j=1}^q M_{ij}^d\right] + O(1/n)
+   \longrightarrow \sum_{i,j=1}^q q^{-2d} = q^{2-2d} = p^2
+\end{align*}
+along $\{n_\ell\}$ by bounded convergence. Since $\E_{e, G}[\Prob(X_e = 1 \mid G)] = M_{\mathrm{all}}/\binom{n}{d} = p + O(1/n)$, it follows that
+\begin{equation}\label{eq:post-var-zero}
+\E_{e, G}\!\left[\bigl(\Prob(X_e = 1 \mid G) - p\bigr)^2\right] \longrightarrow 0 \qquad \text{along } \{n_\ell\}.
+\end{equation}
+
+Now enumerate all $m := \binom{n}{d} = nN/d$ candidate hyperedges as $e_1, \dots, e_m$, and let $A_{t-1} := (\1_{e_1 \in E(G)}, \dots, \1_{e_{t-1} \in E(G)})$ denote the first $t - 1$ edge indicators. Conditional on $(\sigma, A_{t-1})$, edge $e_t$ is present with probability $(b + (a-b)X_{e_t})/N$, independently of $A_{t-1}$; averaging over $\sigma$ given $A_{t-1}$ gives
+\begin{align*}
+q_t &:= \Prob(e_t \in E(G) \mid A_{t-1}) = \frac{b + (a-b)\Prob(X_{e_t} = 1 \mid A_{t-1})}{N}, \\
+q_t - \frac{c}{N} &= \frac{a-b}{N}\bigl(\Prob(X_{e_t} = 1 \mid A_{t-1}) - p\bigr).
+\end{align*}
+Applying the chain rule for KL divergence together with the elementary chi-square inequality $\dKL(\Bern(u)\|\Bern(v)) \le \frac{(u-v)^2}{v(1-v)}$ (which follows immediately from $\log x \le x - 1$), we obtain
+\begin{align*}
+D(P_G \| Q) &= \sum_{t=1}^m \E_{A_{t-1}}\!\left[\dKL\bigl(\Bern(q_t) \,\|\, \Bern(c/N)\bigr)\right] \\
+&\le \frac{(a-b)^2 / N^2}{(c/N)(1 - c/N)} \sum_{t=1}^m \E\!\left[\bigl(\Prob(X_{e_t} = 1 \mid A_{t-1}) - p\bigr)^2\right].
+\end{align*}
+Because $A_{t-1}$ is $G$-measurable, $\Prob(X_{e_t} = 1 \mid A_{t-1}) = \E[\Prob(X_{e_t} = 1 \mid G) \mid A_{t-1}]$, so conditional Jensen's inequality gives $\E[(\Prob(X_{e_t} = 1 \mid A_{t-1}) - p)^2] \le \E[(\Prob(X_{e_t} = 1 \mid G) - p)^2]$. Averaging over $t = 1, \dots, m = nN/d$ and dividing by $n$ yields
+\[
+\frac{D(P_G \| Q)}{n} \le \frac{(a-b)^2}{d c (1 - c/N)}\, \E_{e, G}\!\left[\bigl(\Prob(X_e = 1 \mid G) - p\bigr)^2\right] \longrightarrow 0
+\]
+along $\{n_\ell\}$ by~\eqref{eq:post-var-zero}, contradicting~\eqref{eq:pos-kl}.
+\end{IEEEproof}
+
+\begin{remark}[Relation to Contiguity Equivalences]\label{rem:contiguity}
+Mossel, Sly, and Sohn~\cite{MosselSlySohn25} established a sweeping equivalence between weak recovery, non-contiguity, and mutual-information phase transitions for general stochastic block models and planted factor graphs. Theorem~\ref{thm:kl-recovery} gives a completely elementary, self-contained, single-page proof of the exact direction needed here—showing that $\liminf_n n^{-1} D(P_G \| Q) > 0$ implies Bayes-posterior weak recovery at the fixed parameter point $(d, q, a, b)$ without any parameter perturbation.
+\end{remark}
+
+\section{Component-Entropy Criterion, Large-\texorpdfstring{$q$}{q} Asymptotics, and Exact Large-Degree Thresholds}\label{sec:component}
+
+Combining the exact union coupling (Proposition~\ref{prop:union}) with Theorem~\ref{thm:kl-recovery} immediately yields a closed-form sufficient criterion for weak recovery that is asymptotically sharp in the large-$q$ limit and captures explicit sub-KS thresholds for all $d \ge 3$.
+
+\subsection{Component-Entropy Criterion and Large-\texorpdfstring{$q$}{q} Threshold Expansion}\label{sec:large-q}
+
+Define the \emph{percolation excess function}
+\begin{equation}\label{eq:gamma-def}
+\gamma(s, d) := \frac{k s}{d} - 1 + \kappa(s, d) = \frac{k s}{d}(1 - u^d) - (1 - u).
+\end{equation}
+For fixed $d \ge 3$, $q \ge 2$, and $b > 0$, parametrize $a = b + q^k s$ by the signal degree $s > 0$, and define the threshold
+\[
+s^*(d, q, b) := \inf\bigl\{s > 0 : \text{weak recovery is possible in } \HSBM(n, d, q, b + q^k s, b)\bigr\}.
+\]
+
+\begin{theorem}[Component-Entropy Criterion and Large-$q$ Asymptotics]\label{thm:component}
+Fix integers $d \ge 3$ and $q \ge 2$ and real parameters $a > b > 0$.
+\begin{enumerate}
+\item \emph{(Component-entropy sufficient condition.)} Weak recovery is possible in $\HSBM(n, d, q, a, b)$ whenever
+\begin{equation}\label{eq:component-crit}
+L(d, q, a, b) > \bigl(1 - \kappa(s, d)\bigr)\log q.
+\end{equation}
+In particular,~\eqref{eq:component-crit} holds whenever $\gamma(s, d)\log q > \frac{c}{d}\, h(s/c)$.
+\item \emph{(Exact large-$q$ mutual-information limit.)} Fix $d \ge 3$, $b > 0$, and $s > 0$, and set $a = b + q^k s$. Then
+\begin{equation}\label{eq:mi-limit}
+\lim_{q \to \infty} \liminf_{n \to \infty} \frac{I(\sigma; G)}{n\log q} = \lim_{q \to \infty} \limsup_{n \to \infty} \frac{I(\sigma; G)}{n\log q} = 1 - \kappa(s, d).
+\end{equation}
+\item \emph{(Sharp large-$q$ recovery threshold.)} Fix $d \ge 3$ and $b > 0$. The set of recoverable $s > 0$ at $a = b + q^k s$ is an upward-closed interval, and as $q \to \infty$,
+\begin{equation}\label{eq:s-star-asymp}
+\frac{1}{k} \le s^*(d, q, b) \le \frac{1}{k} + \frac{C_{d,b} + o(1)}{(\log q)^{1/3}}, \qquad C_{d,b} := \left(\frac{3 k^2 (b + 1/k)}{2 d}\, h\!\left(\frac{1}{k b + 1}\right)\right)^{1/3}\!.
+\end{equation}
+Consequently, for every fixed $s > 1/k$ and $b > ks^2 - s$ (so that $K = ks^2/(b+s) < 1$), weak recovery holds strictly below the Kesten--Stigum threshold for all sufficiently large $q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1:} By the data-processing inequality applied to the Markov chain $\sigma \to H \to G$ of Proposition~\ref{prop:union}(1), $H(\sigma \mid G) \ge H(\sigma \mid H)$. Applying Proposition~\ref{prop:union}(2) gives
+\begin{equation}\label{eq:H-G-ge-kappa}
+\liminf_{n \to \infty} \frac{1}{n} H(\sigma \mid G) \ge \lim_{n \to \infty} \frac{1}{n} H(\sigma \mid H) = \kappa(s, d)\log q.
+\end{equation}
+Substituting~\eqref{eq:H-G-ge-kappa} into~\eqref{eq:cond-ent-crit} of Theorem~\ref{thm:kl-recovery} immediately yields~\eqref{eq:component-crit}.
+
+For the simplified criterion, write $pa = s + pb$ and observe that for any $x, y > 0$, $(x + y)\log(x + y) > x\log x + y\log y$. Hence
+\begin{align*}
+p a \log a &= (s + pb)\log(s + pb) - (s + pb)\log p \\
+&> s\log s + pb\log(pb) - (s + pb)\log p = ks\log q + s\log s + pb\log b.
+\end{align*}
+Adding $(1-p)b\log b - c\log c$ (with $c = s + b$) gives
+\begin{equation}\label{eq:dL-lower}
+d L(d, q, a, b) > ks\log q + s\log s + b\log b - c\log c = ks\log q - c h(s/c).
+\end{equation}
+Thus $L > (1-\kappa)\log q$ holds whenever $\frac{ks}{d}\log q - \frac{c}{d}h(s/c) \ge (1-\kappa)\log q$, i.e., $\gamma(s, d)\log q \ge \frac{c}{d}h(s/c)$.
+
+\emph{Part 2:} By the Markov chain $\sigma \to H \to G$, we have $I(\sigma; G \mid H) = 0$ and therefore
+\[
+0 \le I(\sigma; H) - I(\sigma; G) = I(\sigma; H \mid G) \le H(H \mid G).
+\]
+Since $H \subseteq G$, conditional on $G$ the hypergraph $H$ is determined by the binary indicators $\{\1_{e \in E(H)} : e \in E(G)\}$. Letting $\alpha_e(G) := \Prob(e \in E(H) \mid G)$, subadditivity of entropy and concavity of $h$ yield
+\begin{align*}
+H(H \mid G) &\le \sum_{e \in \binom{[n]}{d}} \E_G\bigl[\1_{e \in E(G)}\, h(\alpha_e(G))\bigr] = \sum_{e \in \binom{[n]}{d}} \Prob(e \in E(G))\, \E\bigl[h(\alpha_e(G)) \mid e \in E(G)\bigr] \\
+&\le \sum_{e \in \binom{[n]}{d}} \Prob(e \in E(G))\, h\bigl(\Prob(e \in E(H) \mid e \in E(G))\bigr).
+\end{align*}
+By vertex symmetry of $\Omega_{n,q}$, $\Prob(e \in E(G))$ and $\Prob(e \in E(H))$ are identical for all $e \in \binom{[n]}{d}$, so $\Prob(e \in E(H) \mid e \in E(G)) = \E[|E(H)|]/\E[|E(G)|]$. Hence
+\[
+\frac{1}{n} I(\sigma; H \mid G) \le \frac{\E[|E(G)|]}{n}\, h\!\left(\frac{\E[|E(H)|]}{\E[|E(G)|]}\right) = \frac{c}{d}\, h(s/c) + O(1/n).
+\]
+Because $I(\sigma; H)/n = (H(\sigma) - H(\sigma \mid H))/n \to (1 - \kappa(s, d))\log q$ by~\eqref{eq:H-sigma} and Proposition~\ref{prop:union}(2), while $\frac{c}{d}h(s/c)$ is independent of $q$, dividing by $\log q$ and letting $q \to \infty$ proves~\eqref{eq:mi-limit}.
+
+\emph{Part 3:} To see monotonicity in $s$, suppose $s' > s > 0$ with $a' = b + q^k s'$ and $a = b + q^k s$, and set $\theta := s/s' \in (0, 1)$. Given $G' \sim \HSBM(n, d, q, a', b)$, form $G$ by independently retaining each candidate edge's indicator $G'_e$ with probability $\theta$ and replacing it with an independent $\Bern(b/N)$ draw with probability $1 - \theta$. Then heterochromatic edges remain $\Bern(b/N)$, while monochromatic edges have probability $\theta(a'/N) + (1-\theta)(b/N) = (b + \theta(a' - b))/N = a/N$. Thus $G \sim \HSBM(n, d, q, a, b)$ is a degraded channel of $G'$, so weak recovery at $s$ implies weak recovery at $s'$.
+
+The lower bound $s^*(d, q, b) \ge 1/k$ is Proposition~\ref{prop:union}(3). For the upper bound, Appendix~\ref{app:gamma} proves via implicit differentiation of~\eqref{eq:extinct} that as $\epsilon := ks - 1 \downarrow 0$,
+\begin{equation}\label{eq:gamma-asymp}
+\gamma\!\left(\frac{1 + \epsilon}{k}, d\right) = \frac{2 \epsilon^3}{3 k^2} + O(\epsilon^4).
+\end{equation}
+Meanwhile, as $\epsilon \downarrow 0$, $\frac{c}{d} h(s/c) = \frac{b + 1/k}{d} h\bigl(\frac{1}{kb + 1}\bigr) + O(\epsilon)$. Setting $\epsilon = (C_{d,b} + \eta)(\log q)^{-1/3}$ for any fixed $\eta > 0$ gives $\gamma\log q > \frac{c}{d} h(s/c)$ for all sufficiently large $q$, proving~\eqref{eq:s-star-asymp}.
+\end{IEEEproof}
+
+As an elementary finite-parameter illustration of the simplified inequality $\gamma\log q > \frac{c}{d}h(s/c)$ in Theorem~\ref{thm:component}(1), at $(d = 3, q = 64, s = 2, b = 7)$ we have $K = 8/9 < 1$, $e^{-2} \le u < 1/4$ by direct evaluation of~\eqref{eq:extinct}, $\kappa > 5/48$, and $64^{3\gamma} > 128 > \exp(9 h(2/9))$ since $9^9 = 387{,}420{,}489 < 421{,}654{,}016 = 512 \cdot 7^7$. However, dropping the loose relaxation~\eqref{eq:dL-lower} and optimizing the exact criterion~\eqref{eq:component-crit} over $(s, b)$ dramatically lowers the required community count $q$, as we now prove.
+
+\subsection{Monotonicity in \texorpdfstring{$b$}{b} and Exact Large-Degree Thresholds of the Component-Entropy Criterion}\label{sec:large-s}
+
+\begin{proposition}[Monotonicity and Exact Large-Degree Limit of $L$]\label{prop:large-s}
+Fix integers $d \ge 3$ and $q \ge 2$.
+\begin{enumerate}
+\item \emph{(Strict monotonicity in background degree.)} For every fixed $s > 0$, the function $b \mapsto L(d, q, b + q^k s, b)$ is strictly decreasing on $(0, \infty)$. Consequently, for fixed $s > 1/k$, over all $b$ satisfying $K \le 1$ (i.e., $b \ge ks^2 - s$), $L$ is uniquely maximized at the KS boundary $b = ks^2 - s$.
+\item \emph{(Large-degree KS limit.)} For any fixed $K_0 \in (0, 1]$, along the constant-$K$ trajectory $b = ks^2/K_0 - s$ (so $c = ks^2/K_0$ and $K = K_0$), as $s \to \infty$,
+\begin{equation}\label{eq:L-lim}
+\lim_{s \to \infty} L(d, q, b + q^k s, b) = \Llim(d, q; K_0) := \frac{K_0 (q^{d-1} - 1)}{2 d (d-1)}, \qquad \lim_{s \to \infty} \kappa(s, d) = 0.
+\end{equation}
+\item \emph{(Component-entropy sub-KS thresholds.)} Whenever
+\begin{equation}\label{eq:L-lim-crit}
+\frac{q^{d-1} - 1}{2 d (d-1)} > \log q,
+\end{equation}
+weak recovery is possible strictly below the KS threshold down to every $K_0 > \frac{2 d (d-1) \log q}{q^{d-1} - 1}$ for all sufficiently large $s$. In particular, for $d = (3, 4, 5, 6, 7)$, condition~\eqref{eq:L-lim-crit} holds for all $q \ge q_{\min}(d) = (5, 4, 3, 3, 2)$, respectively.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part 1:} With $s > 0$ fixed, $a = b + s/p$ and $c = b + s$ satisfy $\frac{\partial a}{\partial b} = \frac{\partial c}{\partial b} = 1$ and $pa + (1-p)b = c$. Differentiating $d L = pa\log(a/c) + (1-p)b\log(b/c)$ with respect to $b$ gives
+\begin{align*}
+d\frac{\partial L}{\partial b} &= p\log\frac{a}{c} + (1-p)\log\frac{b}{c} + pa\left(\frac{1}{a} - \frac{1}{c}\right) + (1-p)b\left(\frac{1}{b} - \frac{1}{c}\right) \\
+&= p\log\frac{a}{c} + (1-p)\log\frac{b}{c} < \log\!\left(p\frac{a}{c} + (1-p)\frac{b}{c}\right) = \log 1 = 0
+\end{align*}
+by strict concavity of $\log$, since $a > c > b$ and $p \in (0, 1)$.
+
+\emph{Part 2:} Along $b = ks^2/K_0 - s$ (for $s > K_0/k$), we have $c = ks^2/K_0$,
+\[
+\frac{a}{c} = 1 + \frac{K_0(q^k - 1)}{k s}, \qquad \frac{b}{c} = 1 - \frac{K_0}{k s}.
+\]
+Applying $(1+x)\log(1+x) = x + \frac{1}{2}x^2 + O(x^3)$ as $x \to 0$, the linear terms cancel since $p(q^k - 1) - (1-p) = 0$, while the quadratic terms yield
+\begin{align*}
+d L &= \frac{c}{2}\!\left[p\frac{K_0^2(q^k - 1)^2}{k^2 s^2} + (1 - p)\frac{K_0^2}{k^2 s^2}\right] + O(s^{-1}) \\
+&= \frac{K_0}{2k}\bigl(q^{-k}(q^k - 1)^2 + 1 - q^{-k}\bigr) + O(s^{-1}) = \frac{K_0(q^k - 1)}{2k} + O(s^{-1}).
+\end{align*}
+Dividing by $d$ gives the first limit in~\eqref{eq:L-lim}. For $\kappa(s, d)$, recall from~\eqref{eq:extinct} that $u(s, d)$ is strictly decreasing in $s$ for $s > 1/k$, so for all $s \ge 2/k$ we have $u(s, d) \le u(2/k, d) < 1$, whence $u(s, d) = \exp(-s(1 - u^k)) \le \exp(-s(1 - u(2/k, d)^k)) \to 0$ exponentially as $s \to \infty$. Thus $\kappa(s, d) = u - \frac{k}{d} s u^d \to 0$.
+
+\emph{Part 3:} Immediate from Theorem~\ref{thm:component}(1) and~\eqref{eq:L-lim}. Direct evaluation of $\frac{q^{d-1} - 1}{2d(d-1)}$ versus $\log q$ gives:
+\begin{itemize}
+\item $d = 3$: at $q = 5$, $24/12 = 2 > \log 5 \approx 1.6094$; at $q = 4$, $15/12 = 1.25 < \log 4 \approx 1.3863$.
+\item $d = 4$: at $q = 4$, $63/24 = 2.625 > \log 4$; at $q = 3$, $26/24 \approx 1.0833 < \log 3 \approx 1.0986$.
+\item $d = 5$: at $q = 3$, $80/40 = 2 > \log 3$; at $q = 2$, $15/40 = 0.375 < \log 2 \approx 0.6931$.
+\item $d = 6$: at $q = 3$, $242/60 \approx 4.0333 > \log 3$; at $q = 2$, $31/60 \approx 0.5167 < \log 2$.
+\item $d = 7$: at $q = 2$, $63/84 = 0.75 > \log 2$, recovering the binary large-degree threshold of~\cite[Corollary~3]{GuPandey24}.
+\end{itemize}
+Since $q \mapsto \frac{q^{d-1} - 1}{2d(d-1)} - \log q$ has positive derivative $\frac{q^{d-2}}{2d} - \frac{1}{q} = \frac{q^{d-1} - 2d}{2dq} > 0$ for all $q \ge q_{\min}(d)$ and $d \ge 3$ (checking $5^2 > 6$, $4^3 > 8$, $3^4 > 10$, $3^5 > 12$, $2^6 > 14$), condition~\eqref{eq:L-lim-crit} holds for all $q \ge q_{\min}(d)$.
+\end{IEEEproof}
+
+Table~\ref{tab:component-witnesses} lists explicit integer sub-KS witnesses certifying $L > (1-\kappa)\log q$ at $q = q_{\min}(d)$ for each $d \in \{3, 4, 5, 6, 7\}$, together with the limiting sub-KS ratio $K_0^{\lim} := \frac{2d(d-1)\log q}{q^{d-1}-1}$. Notably, numerical sweeps over $s \in (1/k, 10^5]$ along $K = 1$ indicate that $L < (1-\kappa)\log q$ holds throughout $K \le 1$ at $q = q_{\min}(d) - 1$; breaking past $q_{\min}(3) = 5$ and $q_{\min}(4) = 4$ therefore requires strictly improving upon the data-processing lower bound $H(\sigma \mid G) \ge H(\sigma \mid H)$.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Explicit Sub-KS Witnesses for the Component-Entropy Criterion $L > (1-\kappa)\log q$ at $q = q_{\min}(d)$}
+\label{tab:component-witnesses}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & $q_{\min}$ & $\Llim(1)$ & $\log q_{\min}$ & $s$ & $b$ & $a$ & $K = ks^2/(b+s)$ & $L - (1-\kappa)\log q$ \\
+\midrule
+$3$ & $5$ & $2.000000$ & $1.609438$ & $15$ & $436$ & $811$ & $450/451 \approx 0.997783$ & $+0.016557$ \\
+$4$ & $4$ & $2.625000$ & $1.386294$ & $6$ & $103$ & $487$ & $108/109 \approx 0.990826$ & $+0.029635$ \\
+$5$ & $3$ & $2.000000$ & $1.098612$ & $7$ & $190$ & $757$ & $196/197 \approx 0.994924$ & $+0.060691$ \\
+$6$ & $3$ & $4.033333$ & $1.098612$ & $4$ & $77$ & $1049$ & $80/81 \approx 0.987654$ & $+0.116944$ \\
+$7$ & $2$ & $0.750000$ & $0.693147$ & $41$ & $10046$ & $12670$ & $10086/10087 \approx 0.999901$ & $+0.000790$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conditional-Entropy Lower Bounds Beyond the Signal Hypergraph}\label{sec:conditional}
+
+The gap between Theorem~\ref{thm:kl-recovery} and Theorem~\ref{thm:component} is precisely the conditional mutual information
+\[
+H(\sigma \mid G) - H(\sigma \mid H) = I(\sigma; H \mid G) \ge 0.
+\]
+In the large-degree KS regime $b = ks^2/K_0 - s \to \infty$, the signal hypergraph $H$ percolates into a giant component covering $1 - O(e^{-s})$ of all vertices, driving $\kappa(s, d)\log q \to 0$. Yet $G$ itself mixes signal edges with overwhelmingly many background edges ($b / s = \Theta(s) \to \infty$), so $H(\sigma \mid G)$ remains strictly bounded away from zero even as $H(\sigma \mid H)/n \to 0$. We now introduce two exact-balance chain-rule techniques that capture this hidden conditional uncertainty in complementary regimes: a local independent-set refinement that strictly improves $\kappa(s, d)\log q$ at every finite parameter tuple, and an isolate-reservoir single-vertex entropy bound that survives the $s \to \infty$ KS limit.
+
+\subsection{Local Independent-Set Refinement}\label{sec:is-refinement}
+
+For any profile vector $\tau = (\tau_1, \dots, \tau_q) \in \Z_{\ge 0}^q$, define the local Boltzmann partition function and posterior distribution
+\begin{equation}\label{eq:local-boltzmann}
+Z(\tau) := \sum_{j=1}^q \left(\frac{a}{b}\right)^{\tau_j}, \qquad p(r \mid \tau) := \frac{(a/b)^{\tau_r}}{Z(\tau)}, \qquad r \in [q].
+\end{equation}
+Let $U = (U_1, \dots, U_n) \stackrel{\mathrm{i.i.d.}}{\sim} \Unif[0, 1]$ be auxiliary randomness independent of $(\sigma, H, B)$. We call a subset $S = S(G, U) \subseteq [n]$ a \emph{local $(G, U)$-measurable independent set} of radius $\ell \ge 1$ if: (i) no hyperedge of $G$ contains two vertices of $S$; and (ii) for every $v \in [n]$, the indicator $\1_{v \in S}$ is an isomorphism-invariant measurable function of the labeled radius-$\ell$ ball $(B_G(v, \ell), U_{B_G(v, \ell)})$ around $v$ in $G$. Let $\mathcal{T}_c$ denote the limiting rooted Poisson-$c$ Galton--Watson $d$-uniform hypertree with i.i.d.\ $\Unif[0, 1]$ vertex marks and downward broadcast labels (where each incident hyperedge at the root is independently monochromatic of the root's color with probability $pa/c$, monochromatic of another color $j$ with probability $pb/c$, and heterochromatic with probability $(1 - qp)b/c$, and each child independently initiates an unlabeled Poisson-$c$ subtree). Write $M = (M_1, \dots, M_q)$ for the root's monochromatic-other-$k$ edge profile on $\mathcal{T}_c$, and let $\rho_S(\tau) := \Prob_{\mathcal{T}_c}(v_{\mathrm{root}} \in S,\; M = \tau)$.
+
+\begin{theorem}[Independent-Set Refinement of Signal-Component Entropy]\label{thm:is}
+Fix $d \ge 3$, $q \ge 2$, and $a > b > 0$, and let $S = S(G, U)$ be any local $(G, U)$-measurable independent set of finite radius $\ell \ge 1$. Then
+\begin{equation}\label{eq:is-bound}
+\liminf_{n \to \infty} \frac{1}{n} H(\sigma \mid G) \ge \kappa(s, d)\log q + \DeltaIS(d, q, a, b; S),
+\end{equation}
+where
+\begin{equation}\label{eq:delta-is}
+\DeltaIS(d, q, a, b; S) := \sum_{\tau \in \Z_{\ge 0}^q} \rho_S(\tau)\!\left(H\bigl(p(\cdot \mid \tau)\bigr) - \frac{q}{Z(\tau)}\log q\right) \ge 0,
+\end{equation}
+with $H(p(\cdot \mid \tau)) > \frac{q}{Z(\tau)}\log q$ strictly for every $\tau \ne 0$. In particular, choosing the radius-$1$ degree-priority rule $v \in S \iff \deg_G(v) \ge 1$ and $(\deg_G(v), U_v) < (\deg_G(w), U_w)$ lexicographically for every neighbor $w$ of $v$ in $G$, and retaining only degree-$1$ vertices yields the explicit closed-form strict improvement
+\begin{equation}\label{eq:delta-is-1}
+\begin{aligned}
+\DeltaIS^{(1)}(d, q, a, b)
+  := \frac{1 - (1 - e^{-c})^d}{d}(s + qpb)
+     \Biggl[&H\!\left(\frac{a}{a + (q-1)b}, \frac{b}{a + (q-1)b}, \dots, \frac{b}{a + (q-1)b}\right) \\
+            &- \frac{qb}{a + (q-1)b}\log q\Biggr] > 0.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Because $U \perp (\sigma, H, B)$ and $\sigma \to H \to G$ is Markov, we have $H(\sigma \mid G) = H(\sigma \mid G, U)$ and $H(\sigma \mid H) = H(\sigma \mid H, G, U)$. Splitting $\sigma = (\sigma_{S^c}, \sigma_S)$ by the chain rule gives
+\begin{align}
+H(\sigma \mid G) - H(\sigma \mid H) &= \underbrace{\bigl[H(\sigma_{S^c} \mid G, U) - H(\sigma_{S^c} \mid H, G, U)\bigr]}_{=\, I(\sigma_{S^c};\, H \mid G, U) \,\ge\, 0} \nonumber\\
+&\quad + H(\sigma_S \mid G, U, \sigma_{S^c}) - H(\sigma_S \mid H, G, U, \sigma_{S^c}). \label{eq:is-split}
+\end{align}
+For each $v \in S$, let $m_v = (m_v(1), \dots, m_v(q))$ count the hyperedges $e \in E(G)$ containing $v$ whose other $k$ vertices (all lying in $S^c$, since $S$ is an independent set) all carry color $r$ under $\sigma_{S^c}$. Partition $S$ by profile into $S_\tau := \{v \in S : m_v = \tau\}$ and set $c_{\tau, r} := |\{v \in S_\tau : \sigma_v = r\}|$ and $\mathcal{C} := \{c_{\tau, r}\}_{\tau, r}$.
+
+\emph{Step 1 (Lower bound on $H(\sigma_S \mid G, U, \sigma_{S^c})$):} Conditioning further on $\mathcal{C}$, observe that $\sigma_{S^c}$ together with $\mathcal{C}$ fixes all global class sizes $n_r(\sigma) = |\{v \in S^c : \sigma_v = r\}| + \sum_\tau c_{\tau, r}$, hence preserves membership in $\Omega_{n,q}$ and fixes $M_{\mathrm{all}}$. Because no hyperedge contains two vertices of $S$, the total number of present monochromatic edges touching $S$ equals $\sum_{\tau, r} \tau_r c_{\tau, r}$, which is completely fixed by $\mathcal{C}$. Therefore every assignment $\tilde\sigma_S$ consistent with $\mathcal{C}$ has the exact same likelihood $P_{G \mid \tilde\sigma}(G)$, so conditional on $(G, U, \sigma_{S^c}, \mathcal{C})$, $\sigma_S$ is uniformly permuted within each $S_\tau$, independently across $\tau$:
+\[
+\frac{1}{n} H(\sigma_S \mid G, U, \sigma_{S^c}) \ge \frac{1}{n} H(\sigma_S \mid G, U, \sigma_{S^c}, \mathcal{C}) = \sum_{\tau} \E\!\left[\frac{1}{n}\log\frac{|S_\tau|!}{\prod_{r=1}^q c_{\tau, r}!}\right].
+\]
+On the limiting rooted broadcast hypertree $\mathcal{T}_c$, conditional on the root color $\sigma_v = r$ and the monochromatic profile $m_v = \tau$, the number of heterochromatic edges incident to $v$ is an independent $\Pois((1 - qp)b)$ variable (law independent of $r$), and each child initiates an independent Poisson-$c$ subtree whose unlabeled topology is completely independent of its color (since every color has the same total edge rate $c$). Because $S = S(G, U)$ depends only on the unlabeled radius-$\ell$ topology and $U$, on $\mathcal{T}_c$ we have the conditional independence $\1_{v \in S} \perp \sigma_v \mid m_v$, whence $\Prob_{\mathcal{T}_c}(v \in S, m_v = \tau, \sigma_v = r) = \rho_S(\tau) p(r \mid \tau)$. By local weak convergence of bounded-depth neighborhoods from one and two uniform roots, $|S_\tau|/n \xrightarrow{\Prob} \rho_S(\tau)$ and $c_{\tau, r}/n \xrightarrow{\Prob} \rho_S(\tau) p(r \mid \tau)$ for every fixed $\tau \in \Z_{\ge 0}^q$. Applying Stirling's formula to each fixed $\tau$ and Fatou's lemma over $\tau$ yields
+\begin{equation}\label{eq:is-lb}
+\liminf_{n \to \infty} \frac{1}{n} H(\sigma_S \mid G, U, \sigma_{S^c}) \ge \sum_{\tau \in \Z_{\ge 0}^q} \rho_S(\tau)\, H\bigl(p(\cdot \mid \tau)\bigr).
+\end{equation}
+
+\emph{Step 2 (Upper bound on $H(\sigma_S \mid H, G, U, \sigma_{S^c})$):} Conditional on $(H, G, U, \sigma_{S^c})$, any vertex $v \in S$ with $\deg_H(v) \ge 1$ has an incident monochromatic signal edge whose other $k$ vertices lie in $S^c$, uniquely determining $\sigma_v$, whereas any $v \in S$ with $\deg_H(v) = 0$ has at most $q$ possible colors. Hence
+\[
+\frac{1}{n} H(\sigma_S \mid H, G, U, \sigma_{S^c}) \le \frac{1}{n}\E\bigl[|\{v \in S : \deg_H(v) = 0\}|\bigr]\log q = \Prob(v_0 \in S,\; \deg_H(v_0) = 0)\log q
+\]
+for a uniformly chosen vertex $v_0 \in [n]$. Conditional on $(G, U, \sigma)$, since $U \perp H$ and $G = H \cup B$, each monochromatic edge of $G$ independently avoids $H$ with probability $\frac{(b/N)(1 - (a-b)/(N-b))}{a/N} = \frac{b(N-a)}{a(N-b)} = \frac{b}{a} + O(1/N)$. Because $S$ is an independent set, the number of monochromatic edges of $G$ incident to $v_0 \in S$ is $m_{v_0}(\sigma_{v_0})$, so $\Prob(\deg_H(v_0) = 0 \mid G, U, \sigma) = (\frac{b}{a} + O(1/N))^{m_{v_0}(\sigma_{v_0})}$ on $\{v_0 \in S\}$. By local weak convergence and bounded convergence,
+\begin{align}
+\lim_{n \to \infty} \Prob(v_0 \in S,\; \deg_H(v_0) = 0) &= \sum_{\tau \in \Z_{\ge 0}^q} \rho_S(\tau) \sum_{r=1}^q p(r \mid \tau)\left(\frac{b}{a}\right)^{\tau_r} = \sum_{\tau \in \Z_{\ge 0}^q} \rho_S(\tau) \frac{q}{Z(\tau)}. \label{eq:is-ub}
+\end{align}
+Substituting~\eqref{eq:is-lb},~\eqref{eq:is-ub}, and Proposition~\ref{prop:union}(2) into~\eqref{eq:is-split} yields~\eqref{eq:is-bound}--\eqref{eq:delta-is}.
+
+\emph{Step 3 (Strict positivity and closed-form degree-$1$ bound):} For $\tau = 0$, $Z(0) = q$ and $H(p(\cdot \mid 0)) - \frac{q}{Z(0)}\log q = 0$. For every $\tau \ne 0$, since $a > b$ we have $Z(\tau) > q$ and $p(r \mid \tau) \ge 1/Z(\tau)$ for all $r$, allowing the convex decomposition
+\[
+p(\cdot \mid \tau) = \frac{q}{Z(\tau)}\,\Unif([q]) + \left(1 - \frac{q}{Z(\tau)}\right)\tilde p(\cdot \mid \tau), \qquad \tilde p(r \mid \tau) := \frac{(a/b)^{\tau_r} - 1}{Z(\tau) - q}.
+\]
+By concavity of Shannon entropy, $H(p(\cdot \mid \tau)) \ge \frac{q}{Z(\tau)}\log q + (1 - \frac{q}{Z(\tau)}) H(\tilde p(\cdot \mid \tau))$. If $\tilde p(\cdot \mid \tau) \ne \Unif([q])$, strict concavity of $H$ makes this inequality strict; if $\tilde p(\cdot \mid \tau) = \Unif([q])$ (when all $\tau_r$ are equal and $\ge 1$), then $H(\tilde p(\cdot \mid \tau)) = \log q > 0$ and $1 - q/Z(\tau) > 0$. Thus every $\tau \ne 0$ satisfies $H(p(\cdot \mid \tau)) > \frac{q}{Z(\tau)}\log q$.
+
+Finally, for the degree-priority rule, a vertex $v$ with $\deg_G(v) = 1$ on $\mathcal{T}_c$ has $k$ neighbors in its unique hyperedge whose excess degrees are i.i.d.\ $\Pois(c)$, so the number $R$ of neighbors with total degree $1$ is $\Bin(k, e^{-c})$. Because $v$ automatically beats all neighbors of degree $\ge 2$ and ties with its $R$ degree-$1$ neighbors,
+\[
+\Prob_{\mathcal{T}_c}(v \in S \mid \deg_G(v) = 1) = \E\!\left[\frac{1}{1 + R}\right] = \frac{1 - (1 - e^{-c})^{k+1}}{(k+1) e^{-c}} = \frac{1 - (1 - e^{-c})^d}{d e^{-c}}.
+\]
+Meanwhile, the event $\{\deg_G(v) = 1,\; \sum_r m_v(r) = 1\}$ has probability $(pa + (q-1)pb)e^{-c} = (s + qpb)e^{-c}$ (since total monochromatic-other-$k$ edges are $\Pois(s + qpb)$ and heterochromatic edges are independently $\Pois((1-qp)b)$). Multiplying by $\Prob_{\mathcal{T}_c}(v \in S \mid \deg_G(v) = 1)$ cancels $e^{-c}$ and gives~\eqref{eq:delta-is-1}.
+\end{IEEEproof}
+
+\subsection{The Isolate-Reservoir Single-Vertex Conditional Entropy Theorem}\label{sec:reservoir}
+
+While Theorem~\ref{thm:is} strictly improves $\kappa(s, d)\log q$ at every finite $(d, q, a, b)$, any independent set in a Poisson-$c$ hypergraph has density $O(1/c) = O(1/(ks^2))$ as $s \to \infty$ along $K = K_0$, so $\DeltaIS \to 0$ in the large-degree limit. To obtain a conditional entropy bound that remains strictly positive as $s \to \infty$, we abandon independent sets and apply the chain rule directly to all vertices outside a vanishingly small reservoir of isolated vertices. The isolated reservoir plays a crucial analytical role: it absorbs the exact-balance constraint cleanly, allowing us to condition on every other label in the hypergraph while keeping the single-vertex posterior strictly non-degenerate.
+
+Define the single-vertex local conditional entropy
+\begin{equation}\label{eq:Hloc-def}
+\Hloc(d, q, a, b) := \E_M\!\left[H\bigl(p(\cdot \mid M)\bigr)\right]
+= \E_M\!\left[H\!\left(\frac{(a/b)^{M_r}}{\sum_{j=1}^q (a/b)^{M_j}}\right)_{r=1}^q\right],
+\end{equation}
+where $M_1 \sim \Pois(pa)$ and $M_2, \dots, M_q \stackrel{\mathrm{i.i.d.}}{\sim} \Pois(pb)$ are mutually independent, and for $K_0 > 0$ define the Gaussian softmax entropy
+\begin{equation}\label{eq:Hgauss-def}
+\Hgauss(d, q; K_0) := \E_Z\!\left[H\!\left(\frac{e^{Z_1}}{\sum_{j=1}^q e^{Z_j}}, \dots, \frac{e^{Z_q}}{\sum_{j=1}^q e^{Z_j}}\right)\right],
+\end{equation}
+where $Z_1 \sim \mathcal{N}(\mu, \mu)$ and $Z_2, \dots, Z_q \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \mu)$ are mutually independent with signal-to-noise parameter
+\begin{equation}\label{eq:mu-def}
+\mu := \frac{K_0}{p k} = \frac{K_0 q^{d-1}}{d - 1}.
+\end{equation}
+
+\begin{theorem}[Isolate-Reservoir Single-Vertex Conditional Entropy Bound]\label{thm:reservoir}
+Fix integers $d \ge 3$ and $q \ge 2$ and real parameters $a > b > 0$.
+\begin{enumerate}
+\item \emph{(Single-vertex conditional entropy bound.)} Under exact balance,
+\begin{equation}\label{eq:H-G-ge-Hloc}
+\liminf_{n \to \infty} \frac{1}{n} H(\sigma \mid G) \ge \Hloc(d, q, a, b).
+\end{equation}
+\item \emph{(Unified weak-recovery criterion.)} Weak recovery holds in $\HSBM(n, d, q, a, b)$ whenever
+\begin{equation}\label{eq:unified-crit}
+L(d, q, a, b) + \max\Bigl(\kappa(s, d)\log q + \DeltaIS(d, q, a, b; S),\; \Hloc(d, q, a, b)\Bigr) > \log q.
+\end{equation}
+\item \emph{(Large-degree Gaussian softmax limit.)} For any fixed $K_0 \in (0, 1]$, along $b = ks^2/K_0 - s$ as $s \to \infty$,
+\begin{equation}\label{eq:Hloc-to-Hgauss}
+\lim_{s \to \infty} \Hloc(d, q, b + q^k s, b) = \Hgauss(d, q; K_0) > 0.
+\end{equation}
+Consequently, whenever
+\begin{equation}\label{eq:gauss-crit}
+\frac{K_0(q^{d-1} - 1)}{2 d (d-1)} + \Hgauss(d, q; K_0) > \log q,
+\end{equation}
+weak recovery is possible in $\HSBM(n, d, q, b + q^k s, b)$ with $b = ks^2/K_0 - s$ (so $K = K_0$) for all sufficiently large $s$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1:} Let $I(G) := \{w \in [n] : \deg_G(w) = 0\}$ denote the set of isolated vertices of $G$, let $I_r(G) := \{w \in I(G) : \sigma_w = r\}$, and set $m_n := \lfloor n^{3/4} \rfloor$. Conditional on $\sigma \in \Omega_{n,q}$, for any vertex $v$ with $\sigma_v = r$,
+\[
+\Prob(v \in I(G) \mid \sigma) = \left(1 - \frac{a}{N}\right)^{\binom{n_r - 1}{k}}\left(1 - \frac{b}{N}\right)^{N - \binom{n_r - 1}{k}} = e^{-c} + O(1/n).
+\]
+For any two distinct vertices $v \ne w$, the number of $d$-subsets containing both $v$ and $w$ is $\binom{n-2}{d-2} = O(N/n)$, so $\Prob(v, w \in I(G) \mid \sigma) = e^{-2c} + O(1/n)$. Hence $\Var(|I_r(G)|/n \mid \sigma) = O(1/n)$, which implies
+\begin{equation}\label{eq:isolates-conc}
+\frac{|I_r(G)|}{n} \xrightarrow{\Prob} \frac{e^{-c}}{q} \quad \forall r \in [q], \qquad \frac{|I(G)|}{n} \xrightarrow{\Prob} e^{-c} > 0.
+\end{equation}
+In particular, the event $E_n := \{|I(G)| \ge m_n\}$ satisfies $\Prob(E_n) \to 1$.
+
+Using auxiliary randomness $U \perp (\sigma, G)$, let $R = R(G, U)$ be a uniformly random $m_n$-element subset of $I(G)$ on $E_n$, and $R := \emptyset$ on $E_n^c$. Let $\bm{n} := (n_1(\sigma), \dots, n_q(\sigma))$ denote the class-size vector of $\sigma$. For any fixed realization $(G = g, U = u, \bm{n} = \nu)$, the subset $R = R(g, u)$ is deterministic. Enumerating $[n] \setminus R = \{v_1, \dots, v_M\}$ and applying the chain rule followed by conditioning reduces entropy gives
+\begin{align*}
+H(\sigma \mid G = g, U = u, \bm{n} = \nu) &\ge H(\sigma_{[n]\setminus R} \mid G = g, U = u, \bm{n} = \nu) \\
+&= \sum_{j=1}^M H(\sigma_{v_j} \mid G = g, U = u, \bm{n} = \nu, \sigma_{v_1}, \dots, \sigma_{v_{j-1}}) \\
+&\ge \sum_{v \notin R} H\bigl(\sigma_v \mid G = g, U = u, \bm{n} = \nu, \sigma_{[n]\setminus(R \cup \{v\})}\bigr).
+\end{align*}
+Since $H(\sigma \mid G) = H(\sigma \mid G, U) \ge H(\sigma \mid G, U, \bm{n})$, taking expectations over $(G, U, \bm{n})$, restricting to $E_n$, and invoking vertex symmetry (fixing vertex $v_0 := 1$) yields
+\begin{equation}\label{eq:reservoir-chain}
+\frac{1}{n} H(\sigma \mid G) \ge \E\!\left[\1_{E_n \cap \{v_0 \notin R\}}\, H\bigl(\sigma_{v_0} \mid G, U, \bm{n}, \sigma_{[n]\setminus(R \cup \{v_0\})}\bigr)\right].
+\end{equation}
+
+On the event $E_n \cap \{v_0 \notin R\}$, every vertex of $R$ is isolated in $G$, so no hyperedge of $G$ touches $R$, and for every hyperedge incident to $v_0$ all $k$ remaining vertices lie in $[n] \setminus (R \cup \{v_0\})$. Let $m_{v_0}(r)$ count the hyperedges of $G$ incident to $v_0$ whose other $k$ vertices all have color $r$. Given $(G, U, \bm{n}, \sigma_{[n]\setminus(R \cup \{v_0\})})$, the remaining color-$r$ budget inside $R \cup \{v_0\}$,
+\[
+c_r := n_r(\sigma) - \bigl|\{w \in [n] \setminus (R \cup \{v_0\}) : \sigma_w = r\}\bigr| = \bigl|\{w \in R \cup \{v_0\} : \sigma_w = r\}\bigr|,
+\]
+is completely determined (with $\sum_{r=1}^q c_r = m_n + 1$). Because $\bm{n}$ fixes $M_{\mathrm{all}}$, absent edges cancel in the likelihood ratio, and every balanced completion on $R \cup \{v_0\}$ assigning $\sigma_{v_0} = r$ has identical likelihood proportional to $\rho_n^{m_{v_0}(r)}$, where $\rho_n := \frac{a(1 - b/N)}{b(1 - a/N)} \to a/b$. Moreover, the number of completions on $R$ consistent with $\sigma_{v_0} = r$ is $\frac{m_n!}{(c_r - 1)! \prod_{j \ne r} c_j!} = \frac{m_n!}{\prod_{j=1}^q c_j!}\, c_r$ (vanishing when $c_r = 0$). Since $U \perp (\sigma, G)$, the exact finite-$n$ posterior is
+\begin{equation}\label{eq:exact-post}
+\Prob\bigl(\sigma_{v_0} = r \mid G, U, \bm{n}, \sigma_{[n]\setminus(R \cup \{v_0\})}\bigr) = \frac{c_r\, \rho_n^{m_{v_0}(r)}}{\sum_{j=1}^q c_j\, \rho_n^{m_{v_0}(j)}}, \qquad r \in [q].
+\end{equation}
+
+To pass to the $n \to \infty$ limit, write $\tilde c_r := |\{w \in R : \sigma_w = r\}|$. On $E_n$, conditional on $(G, \sigma)$, $\tilde c_r$ follows a $\mathrm{Hypergeometric}(|I(G)|, |I_r(G)|, m_n)$ distribution, so $\E[\tilde c_r/m_n \mid G, \sigma] = |I_r(G)|/|I(G)|$ and $\Var(\tilde c_r/m_n \mid G, \sigma) \le \frac{1}{4 m_n} \to 0$. Combining with~\eqref{eq:isolates-conc} gives $\tilde c_r/m_n \xrightarrow{\Prob} 1/q$. Since $c_r = \tilde c_r + \1_{\sigma_{v_0} = r}$ on $E_n \cap \{v_0 \notin R\}$ and $\Prob(v_0 \in R) = \frac{1}{n}\E[|R|] \le m_n/n = O(n^{-1/4}) \to 0$, we have $\Prob(E_n \cap \{v_0 \notin R\}) \to 1$ and $c_r/(m_n + 1) \xrightarrow{\Prob} 1/q$ for every $r \in [q]$. Meanwhile, conditional on $\sigma$, the candidate monochromatic $d$-subsets $\{v_0, u_1, \dots, u_k\}$ with $u_1, \dots, u_k$ all in class $r$ are pairwise disjoint across $r \in [q]$, so $(m_{v_0}(1), \dots, m_{v_0}(q))$ are exact independent Binomial random variables:
+\[
+m_{v_0}(\sigma_{v_0}) \sim \Bin\!\left(\binom{n_{\sigma_{v_0}} - 1}{k},\, \frac{a}{N}\right), \qquad m_{v_0}(r) \sim \Bin\!\left(\binom{n_r}{k},\, \frac{b}{N}\right) \quad (r \ne \sigma_{v_0}).
+\]
+Reordering the coordinates so that slot $1$ corresponds to $\sigma_{v_0}$ leaves the Shannon entropy of~\eqref{eq:exact-post} invariant, and the reordered tuple converges in distribution to independent $M_1 \sim \Pois(pa)$ and $M_2, \dots, M_q \stackrel{\mathrm{i.i.d.}}{\sim} \Pois(pb)$. Since $c_r/(m_n + 1) \xrightarrow{\Prob} 1/q$, $\rho_n \to a/b$, and Shannon entropy is continuous and bounded in $[0, \log q]$ on the simplex, Slutsky's theorem, the continuous mapping theorem, and bounded convergence applied to~\eqref{eq:reservoir-chain}--\eqref{eq:exact-post} establish~\eqref{eq:H-G-ge-Hloc}.
+
+\emph{Part 2:} Combine~\eqref{eq:H-G-ge-Hloc}, Theorem~\ref{thm:is}, and Theorem~\ref{thm:kl-recovery}(2).
+
+\emph{Part 3:} Along $b = ks^2/K_0 - s$ as $s \to \infty$, we have $\frac{a}{b} = 1 + \frac{s}{pb} = 1 + \frac{K_0}{pks} + O(s^{-2})$, so $\log(a/b) = \frac{K_0}{pks} + O(s^{-2})$. Subtracting the common shift $pb\log(a/b)$ from every exponent leaves the softmax probabilities in~\eqref{eq:Hloc-def} unchanged. Define the centered, rescaled variables
+\[
+Y_r^{(s)} := (M_r - pb)\log(a/b), \qquad r \in [q].
+\]
+Then $Y_1^{(s)}, \dots, Y_q^{(s)}$ are mutually independent with means and variances
+\begin{align*}
+\E[Y_1^{(s)}] &= p(a - b)\log(a/b) = s\log(a/b) = \mu + O(s^{-1}), \\
+\Var(Y_1^{(s)}) &= pa\bigl(\log(a/b)\bigr)^2 = \mu + O(s^{-1}), \\
+\E[Y_r^{(s)}] &= 0, \qquad \Var(Y_r^{(s)}) = pb\bigl(\log(a/b)\bigr)^2 = \mu + O(s^{-1}) \quad (r \ge 2),
+\end{align*}
+where $\mu = K_0/(pk) = K_0 q^{d-1}/(d-1)$. Since $pb \to \infty$ and $pa \to \infty$, the Poisson central limit theorem gives $(Y_1^{(s)}, \dots, Y_q^{(s)}) \xrightarrow{d} (Z_1, \dots, Z_q)$ with independent components $Z_1 \sim \mathcal{N}(\mu, \mu)$ and $Z_2, \dots, Z_q \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \mu)$. By continuity and boundedness of $y \mapsto H(\mathrm{softmax}(y))$ on $\R^q$, we obtain $\Hloc(d, q, b + q^k s, b) \to \Hgauss(d, q; K_0)$ as $s \to \infty$. Positivity $\Hgauss(d, q; K_0) > 0$ holds because $H(\mathrm{softmax}(z)) > 0$ for every $z \in \R^q$. Combining~\eqref{eq:Hloc-to-Hgauss} with Proposition~\ref{prop:large-s}(2) and~\eqref{eq:unified-crit} yields~\eqref{eq:gauss-crit}.
+\end{IEEEproof}
+
+\section{Certified Sub-Kesten--Stigum Gaps at \texorpdfstring{$(d = 4, q = 3)$}{(d = 4, q = 3)} and \texorpdfstring{$(d = 3, q = 4)$}{(d = 3, q = 4)}}\label{sec:certified}
+
+We now apply Theorem~\ref{thm:reservoir} to prove that weak recovery holds strictly below the Kesten--Stigum threshold at both $(d = 4, q = 3)$ and $(d = 3, q = 4)$, breaking strictly past the component-entropy thresholds $q_{\min}(4) = 4$ and $q_{\min}(3) = 5$ of Proposition~\ref{prop:large-s}. To avoid any Monte Carlo sampling uncertainty, we certify both the finite-$s$ Poisson expectation $\Hloc$ and the $q$-dimensional Gaussian integral $\Hgauss$ using deterministic lower bounds.
+
+\subsection{Deterministic Finite-Box Poisson and Concavity-Box Lower Bounds}\label{sec:cert-lemmas}
+
+For finite $(d, q, a, b)$, every term in $\Hloc(d, q, a, b) = \sum_{m \in \Z_{\ge 0}^q} \Prob(M = m) H(p(\cdot \mid m))$ is nonnegative; hence summing over any finite box $\mathcal{F} \subset \Z_{\ge 0}^q$ gives a deterministic lower bound
+\begin{equation}\label{eq:poisson-box}
+\Hloc(d, q, a, b) \ge \sum_{m \in \mathcal{F}} \Prob(M = m)\, H\bigl(p(\cdot \mid m)\bigr).
+\end{equation}
+For the Gaussian softmax limit $\Hgauss(d, q; K_0)$, we establish the following deterministic box inequality exploiting the concavity of $\phi(x) := -x\log x$.
+
+\begin{lemma}[Deterministic Concavity-Box Lower Bound on $\Hgauss$]\label{lem:concavity-box}
+Fix $d \ge 3$, $q \ge 2$, $K_0 > 0$, truncation radius $B > 0$, and grid size $N \ge 1$. Set $\mu := K_0 q^{d-1}/(d-1)$, $h := 2B/N$, $\delta := h\sqrt{\mu}$, $t_j := -B + j h$ ($0 \le j \le N$), $m_j := (t_j + t_{j+1})/2$, and $\pi_j := \Phi(t_{j+1}) - \Phi(t_j)$ ($0 \le j \le N - 1$), where $\Phi$ is the standard normal cumulative distribution function. For each multi-index $\bm{j} = (j_1, \dots, j_q) \in \{0, \dots, N - 1\}^q$, set
+\[
+z_1^{\mathrm{mid}}(\bm{j}) := \mu + \sqrt{\mu}\, m_{j_1}, \qquad z_r^{\mathrm{mid}}(\bm{j}) := \sqrt{\mu}\, m_{j_r} \quad (2 \le r \le q),
+\]
+$w_r(\bm{j}) := \exp\bigl(z_r^{\mathrm{mid}}(\bm{j}) - \max_{\ell \in [q]} z_\ell^{\mathrm{mid}}(\bm{j})\bigr)$, $W(\bm{j}) := \sum_{\ell=1}^q w_\ell(\bm{j})$, and
+\begin{equation}\label{eq:lo-hi}
+\mathrm{lo}_r(\bm{j}) := \frac{w_r(\bm{j})}{w_r(\bm{j}) + e^\delta\bigl(W(\bm{j}) - w_r(\bm{j})\bigr)}, \qquad \mathrm{hi}_r(\bm{j}) := \frac{e^\delta w_r(\bm{j})}{e^\delta w_r(\bm{j}) + \bigl(W(\bm{j}) - w_r(\bm{j})\bigr)}.
+\end{equation}
+Then with $\phi(x) := -x\log x$ on $[0, 1]$ ($\phi(0) = \phi(1) = 0$),
+\begin{equation}\label{eq:concavity-box}
+\Hgauss(d, q; K_0) \ge \sum_{\bm{j} \in \{0, \dots, N-1\}^q} \left(\prod_{r=1}^q \pi_{j_r}\right) \sum_{r=1}^q \min\Bigl(\phi\bigl(\mathrm{lo}_r(\bm{j})\bigr),\; \phi\bigl(\mathrm{hi}_r(\bm{j})\bigr)\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Represent $Z_1 = \mu + \sqrt{\mu}\, G_1$ and $Z_r = \sqrt{\mu}\, G_r$ ($2 \le r \le q$) with $G = (G_1, \dots, G_q) \sim \mathcal{N}(0, I_q)$. Partition $[-B, B]^q$ into the $N^q$ boxes $\mathcal{B}_{\bm{j}} := \prod_{r=1}^q [t_{j_r}, t_{j_r+1}]$, each having Gaussian probability $\Prob(G \in \mathcal{B}_{\bm{j}}) = \prod_{r=1}^q \pi_{j_r}$. For any $g \in \mathcal{B}_{\bm{j}}$, the induced vector $z = z(g)$ satisfies $|z_r - z_r^{\mathrm{mid}}(\bm{j})| \le \frac{1}{2} h\sqrt{\mu} = \delta/2$ for every $r \in [q]$. Consequently, for every $j \ne r$,
+\[
+(z_j^{\mathrm{mid}} - z_r^{\mathrm{mid}}) - \delta \le z_j - z_r \le (z_j^{\mathrm{mid}} - z_r^{\mathrm{mid}}) + \delta.
+\]
+Exponentiating and summing over $j \ne r$ yields
+\[
+e^{-\delta}\frac{W(\bm{j}) - w_r(\bm{j})}{w_r(\bm{j})} \le \sum_{j \ne r} e^{z_j - z_r} \le e^\delta \frac{W(\bm{j}) - w_r(\bm{j})}{w_r(\bm{j})},
+\]
+and taking reciprocals in $p_r(z) = (1 + \sum_{j \ne r} e^{z_j - z_r})^{-1}$ gives the exact pointwise sandwich $\mathrm{lo}_r(\bm{j}) \le p_r(z) \le \mathrm{hi}_r(\bm{j})$ on $\mathcal{B}_{\bm{j}}$. Because $\phi''(x) = -1/x < 0$ on $(0, 1)$, $\phi$ is concave on $[0, 1]$ and attains its minimum on any closed subinterval $[\mathrm{lo}_r(\bm{j}), \mathrm{hi}_r(\bm{j})] \subseteq [0, 1]$ at an endpoint:
+\[
+\phi\bigl(p_r(z)\bigr) \ge \min\Bigl(\phi\bigl(\mathrm{lo}_r(\bm{j})\bigr),\; \phi\bigl(\mathrm{hi}_r(\bm{j})\bigr)\Bigr) \qquad \forall g \in \mathcal{B}_{\bm{j}}.
+\]
+Summing over $r = 1, \dots, q$, integrating over $\mathcal{B}_{\bm{j}}$, summing over $\bm{j} \in \{0, \dots, N-1\}^q$, and dropping the nonnegative integral over $\R^q \setminus [-B, B]^q$ establishes~\eqref{eq:concavity-box}.
+\end{IEEEproof}
+
+Note that by permutation symmetry of $(G_2, \dots, G_q)$, evaluating~\eqref{eq:concavity-box} requires only $N\binom{N + q - 2}{q - 1}$ distinct ordered tuples $j_2 \le \dots \le j_q$ weighted by their multinomial multiplicities, making fine grids such as $N = 120$ ($q = 3$) and $N = 110$ ($q = 4$) effortless to compute exactly in seconds.
+
+\subsection{Sub-Kesten--Stigum Recovery at \texorpdfstring{$(d = 4, q = 3)$}{(d = 4, q = 3)} and \texorpdfstring{$(d = 3, q = 4)$}{(d = 3, q = 4)}}\label{sec:subks-main}
+
+\begin{theorem}[Sub-Kesten--Stigum Weak Recovery at $(d = 4, q = 3)$ and $(d = 3, q = 4)$]\label{thm:certified}
+Using the deterministic lower bounds~\eqref{eq:poisson-box} and~\eqref{eq:concavity-box} (evaluated numerically in IEEE~754 double precision via the companion verification script, with outward-rounded margins exceeding $4.2 \times 10^{-4}$), weak recovery holds strictly below the Kesten--Stigum threshold in the following regimes:
+\begin{enumerate}
+\item \emph{($4$-uniform hypergraphs, $q = 3$ communities, explicit finite degree):} At $(s = 25, b = 1851, a = 2526)$, which has $K = 1875/1876 < 1$, we have
+\begin{align*}
+L(4, 3, 2526, 1851) + \Hloc(4, 3, 2526, 1851)
+  &\ge 0.979844 + 0.119778 \\
+  &= 1.099622 > 1.098613 > \log 3,
+\end{align*}
+and at $(s = 30, b = 2671, a = 3481)$ ($K = 2700/2701 < 1$), $L + \Hloc \ge 1.109229 > \log 3$.
+\item \emph{($4$-uniform hypergraphs, $q = 3$ communities, large degree):} At $K_0 = 0.95 < 1$, Lemma~\ref{lem:concavity-box} with $(B = 4.6, N = 120)$ gives
+\begin{align*}
+\Llim(4, 3; 0.95) + \Hgauss(4, 3; 0.95)
+  &\ge 1.029166 + 0.085979 \\
+  &= 1.115145 > 1.098613 > \log 3,
+\end{align*}
+so weak recovery holds at $K = 0.95 < 1$ for all sufficiently large $s$ with $b = 3s^2/0.95 - s$.
+\item \emph{($3$-uniform hypergraphs, $q = 4$ communities, large degree):} At $K_0 = 0.996 < 1$, Lemma~\ref{lem:concavity-box} with $(B = 4.6, N = 110)$ gives
+\begin{align*}
+\Llim(3, 4; 0.996) + \Hgauss(3, 4; 0.996)
+  &\ge 1.245000 + 0.141720 \\
+  &= 1.386720 > 1.386295 > \log 4,
+\end{align*}
+so there exists $s_0 < \infty$ such that for all $s \ge s_0$ and $b = 2s^2/0.996 - s$, $\HSBM(n, 3, 4, b + 16 s, b)$ has $K = 0.996 < 1$ and admits weak recovery.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+For Part~1, evaluate~\eqref{eq:poisson-box} over the finite box $\mathcal{F} = [31, 156] \times [14, 123]^2$ at $(s = 25, b = 1851)$ (where $pa = 2526/27 \approx 93.556$, $pb = 1851/27 \approx 68.556$, and $\Prob(M \in \mathcal{F}) > 1 - 10^{-8}$) and over $\mathcal{F} = [56, 202] \times [35, 163]^2$ at $(s = 30, b = 2671)$, and apply Theorem~\ref{thm:reservoir}(2). For Parts~2 and~3, evaluate the finite sum~\eqref{eq:concavity-box} of Lemma~\ref{lem:concavity-box} at the stated $(K_0, B, N)$ parameters and apply Theorem~\ref{thm:reservoir}(3). All lower bounds above are rounded downward and all $\log q$ thresholds are rounded upward; the certified positive margins are summarized in Table~\ref{tab:certified}.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Deterministic Sub-KS Certificates (Upper Block) and Consistency Checks Against KS-Tight Regimes (Lower Block)}
+\label{tab:certified}
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+$(d, q)$ & Regime / Method & $K_0$ or $K$ & $L$ or $\Llim$ & $\Hloc$ or $\Hgauss$ & Sum & $\log q$ & Margin \\
+\midrule
+$(4, 3)$ & Poisson box ($s=25, b=1851$) & $0.999467$ & $0.979844$ & $\ge 0.119778$ & $\ge 1.099622$ & $1.098613$ & $\ge +0.001009$ \\
+$(4, 3)$ & Poisson box ($s=30, b=2671$) & $0.999630$ & $0.995083$ & $\ge 0.114146$ & $\ge 1.109229$ & $1.098613$ & $\ge +0.010616$ \\
+$(4, 3)$ & Gauss box ($B=4.6, N=120$) & $1.000000$ & $1.083333$ & $\ge 0.075703$ & $\ge 1.159036$ & $1.098613$ & $\ge +0.060423$ \\
+$(4, 3)$ & Gauss box ($B=4.6, N=120$) & $0.950000$ & $1.029166$ & $\ge 0.085979$ & $\ge 1.115145$ & $1.098613$ & $\ge +0.016532$ \\
+$(3, 4)$ & Gauss box ($B=4.6, N=110$) & $1.000000$ & $1.250000$ & $\ge 0.140462$ & $\ge 1.390462$ & $1.386295$ & $\ge +0.004167$ \\
+$(3, 4)$ & Gauss box ($B=4.6, N=110$) & $0.996000$ & $1.245000$ & $\ge 0.141720$ & $\ge 1.386720$ & $1.386295$ & $\ge +0.000425$ \\
+\midrule
+$(2, 4)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $0.750000$ & $\approx 0.4671$ & $\approx 1.2171$ & $1.3863$ & $\approx -0.1692$ \\
+$(4, 2)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $0.291667$ & $\approx 0.2889$ & $\approx 0.5805$ & $0.6931$ & $\approx -0.1126$ \\
+$(5, 2)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $0.375000$ & $\approx 0.1930$ & $\approx 0.5680$ & $0.6931$ & $\approx -0.1251$ \\
+$(6, 2)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $0.516667$ & $\approx 0.0955$ & $\approx 0.6122$ & $0.6931$ & $\approx -0.0810$ \\
+$(3, 3)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $0.666667$ & $\approx 0.2985$ & $\approx 0.9652$ & $1.0986$ & $\approx -0.1334$ \\
+$(2, 5)$ & Monte Carlo check ($5\times 10^5$) & $1.000000$ & $1.000000$ & $\approx 0.4422$ & $\approx 1.4422$ & $1.6094$ & $\approx -0.1672$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Reproducible Verification Scope]\label{rem:verification}
+All numerical checks—including independent verification of the progeny integral~\eqref{eq:progeny-integral} against the Otter--Dwass series $\Prob(T = 1 + km) = \frac{1}{1+km} e^{-(1+km)s} ((1+km)s)^m / m!$~\cite{Dwass69}, the expansion~\eqref{eq:gamma-asymp}, the explicit integer witnesses in Table~\ref{tab:component-witnesses}, the closed-form gain $\DeltaIS^{(1)}$, and the deterministic Poisson and concavity-box certificates in Table~\ref{tab:certified}—are implemented in a self-contained reproducible Python verification script archived at the companion repository listed on the first page. The deterministic box margins in Theorem~\ref{thm:certified} exceed $4.2 \times 10^{-4}$ (over eleven orders of magnitude above IEEE~754 machine epsilon); full formalization of the analytical theorems and exact interval arithmetic in Lean~4 remains an open engineering step.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+Theorem~\ref{thm:certified} demonstrates that higher-order hypergraph interactions lower the community count required for a sub-Kesten--Stigum statistical--computational gap: whereas graphs ($d = 2$) exhibit a sub-KS phase starting at $q = 5$~\cite{BanksMooreNeemanNetrapalli16}, $3$-uniform hypergraphs already admit weak recovery strictly below KS at $q = 4$, and $4$-uniform hypergraphs already do so at $q = 3$. At the same time, the lower block of Table~\ref{tab:certified} provides both a sanity check and a sharp diagnostic of the limits of our framework:
+\begin{enumerate}
+\item \emph{Consistency with KS-tightness theorems:} At $(d = 2, q = 4)$ and $(d \in \{4, 5, 6\}, q = 2)$, where KS-tightness is either established~\cite{GuPolyanskiy23,GuPandey24,Gu26} or conjectured, $\Llim + \Hgauss - \log q$ is strictly negative (ranging from $-0.081$ to $-0.169$).
+\item \emph{Why single-vertex conditioning misses $(d = 2, q = 5)$ and $(d = 3, q = 3)$:} At $(d = 2, q = 5)$ (where sub-KS recovery holds~\cite{BanksMooreNeemanNetrapalli16}), $\Llim + \Hgauss(2, 5; 1) - \log 5 \approx -0.167 < 0$; similarly at $(d = 3, q = 3)$, $\Llim + \Hgauss(3, 3; 1) - \log 3 \approx -0.133 < 0$. The precise information-theoretic obstruction is that the chain-rule step $H(\sigma_v \mid G, \sigma_{v_1}, \dots, \sigma_{v_{j-1}}) \ge H(\sigma_v \mid G, \sigma_{[n]\setminus(R \cup \{v\})})$ reveals \emph{all} remaining labels in the hypergraph. Consequently, vertex $v$ observes the full-information Gaussian channel with signal-to-noise ratio $\mu = K_0 q^{d-1}/(d-1)$, rather than the smaller self-consistent belief-propagation effective signal-to-noise ratio governing the true Bethe free energy. Conditioning on full neighborhoods underestimates $n^{-1} H(\sigma \mid G)$ by precisely the gap between the full-revelation single-site entropy and the replica-symmetric cavity entropy.
+\item \emph{Complementarity of $\DeltaIS$ and $\Hloc$:} In the sparse near-percolation regime ($ks \approx 1$), the bound $\kappa(s, d)\log q + \DeltaIS$ dominates $\Hloc$ because $\kappa(s, d) \approx 1 - (k/d)s$ captures macroscopic ambiguity across disconnected signal components, whereas at moderate-to-large degree $\kappa \to 0$ and $\DeltaIS = O(1/c) \to 0$ while $\Hloc \to \Hgauss > 0$. Moreover, along the near-zero-noise boundary $b = ks^2 - s \downarrow 0$ ($\epsilon = ks - 1 \downarrow 0$),
+\begin{align*}
+L - (1-\kappa)\log q &= -\frac{1-p}{dk}\,\epsilon\log(1/\epsilon) + O(\epsilon), \\
+\DeltaIS &\le \frac{(q-1)p}{k}\,\epsilon\log(1/\epsilon) + O(\epsilon).
+\end{align*}
+Because $(q-1)p < (1-p)/d$ for both $(d = 3, q = 4)$ ($3/16 < 15/48$) and $(d = 4, q = 3)$ ($2/27 < 26/108$), the near-percolation regime stays negative and the large-degree isolate-reservoir bound is genuinely essential for Theorem~\ref{thm:certified}.
+\end{enumerate}
+
+Two natural open problems emerge directly from this work:
+\begin{itemize}
+\item \textbf{Status of $(d = 3, q = 3)$:} Does the $3$-uniform, $3$-community assortative $\HSBM(n, 3, 3, a, b)$ exhibit a sub-Kesten--Stigum weak-recovery phase, or is $K = 1$ information-theoretically tight? Answering this requires either a tighter conditional-entropy lower bound (e.g., via cavity interpolation or second-moment methods on the partition function) or a $3$-state hypertree non-reconstruction proof.
+\item \textbf{Exact information-theoretic threshold and mutual-information formula for general $(d, q)$:} While Theorem~\ref{thm:component} determines the limiting mutual information as $q \to \infty$ and locates the threshold to within $O((\log q)^{-1/3})$ of $1/(d-1)$, establishing the exact replica-symmetric Bethe free-energy variational formula for $\lim_{n\to\infty} n^{-1} I(\sigma; G)$ across all fixed $(d, q, a, b)$ remains open.
+\end{itemize}
+
+\appendices
+
+\section{Asymptotic Expansion of the Percolation Excess Function \texorpdfstring{$\gamma(s, d)$}{gamma(s, d)}}\label{app:gamma}
+
+We prove the expansion~\eqref{eq:gamma-asymp} used in Theorem~\ref{thm:component}(3). For $s > 1/k$, let $u = u(s, d) \in (0, 1)$ be the unique solution of $\log u = -s(1 - u^k)$. By~\eqref{eq:ks-uk}, $1 - ks u^k > 0$, so by the implicit function theorem $u(s)$ is smooth on $(1/k, \infty)$ and satisfies
+\[
+\frac{u'}{u} = -(1 - u^k) + ks u^{k-1} u' \implies (1 - ks u^k) u' = -u(1 - u^k).
+\]
+Differentiating $\kappa(s, d) = u - \frac{k}{d} s u^d$ and using $u \cdot u^k = u^d$ and $1 - \frac{k}{d} = \frac{1}{d}$ yields
+\[
+\kappa'(s) = (1 - ks u^k) u' - \frac{k}{d} u^d = -u(1 - u^k) - \frac{k}{d} u^d = -u + \frac{1}{d} u^d.
+\]
+Hence the derivative of $\gamma(s, d) = \frac{k s}{d} - 1 + \kappa(s, d)$ is
+\begin{equation}\label{eq:gamma-prime}
+\gamma'(s) = \frac{k}{d} - u + \frac{1}{d} u^d.
+\end{equation}
+Notice that at $u = 1$, $\frac{k}{d} - 1 + \frac{1}{d} = 0$, while $\frac{d}{du}\bigl(\frac{k}{d} - u + \frac{1}{d} u^d\bigr) = u^{d-1} - 1 < 0$ on $(0, 1)$, so $\gamma'(s) > 0$ for all $s > 1/k$.
+
+Now set $\epsilon := ks - 1 \downarrow 0$ and $\delta := 1 - u \downarrow 0$. Expanding $u^d = (1 - \delta)^d = 1 - d\delta + \frac{d(d-1)}{2}\delta^2 + O(\delta^3)$ in~\eqref{eq:gamma-prime} gives
+\[
+\gamma'(s) = \frac{d-1}{d} - (1 - \delta) + \frac{1}{d}\!\left(1 - d\delta + \frac{d(d-1)}{2}\delta^2 + O(\delta^3)\right) = \frac{k}{2}\delta^2 + O(\delta^3).
+\]
+Meanwhile, rewriting~\eqref{eq:extinct} as $ks = \frac{-k\log(1-\delta)}{1 - (1-\delta)^k}$ and expanding numerator and denominator as $\delta \downarrow 0$ gives
+\[
+1 + \epsilon = ks = \frac{k(\delta + \frac{1}{2}\delta^2 + O(\delta^3))}{k\delta - \frac{k(k-1)}{2}\delta^2 + O(\delta^3)} = \frac{1 + \frac{1}{2}\delta + O(\delta^2)}{1 - \frac{k-1}{2}\delta + O(\delta^2)} = 1 + \frac{k}{2}\delta + O(\delta^2).
+\]
+Inverting yields $\delta = \frac{2\epsilon}{k} + O(\epsilon^2)$, whence $\gamma'\bigl(\frac{1+\epsilon}{k}\bigr) = \frac{2\epsilon^2}{k} + O(\epsilon^3)$. Since $\gamma(1/k, d) = 0$, integrating with respect to $s = (1 + t)/k$ ($ds = dt/k$) from $t = 0$ to $t = \epsilon$ gives
+\[
+\gamma\!\left(\frac{1+\epsilon}{k}, d\right) = \int_0^\epsilon \left(\frac{2 t^2}{k} + O(t^3)\right)\frac{dt}{k} = \frac{2\epsilon^3}{3 k^2} + O(\epsilon^4),
+\]
+proving~\eqref{eq:gamma-asymp}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main analytical results are supported by complete proofs and deterministic numerical verification, and have not yet undergone formal Lean~4 mechanization or separate human peer review.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
