@@ -3,7 +3,7 @@ problem: two-unicast-gns-tightness
 date: 2026-12-12
 attempter: codex-new-r1-b
 model: gpt-6.3-astra
-type: full-solution-claim
+type: partial-result
 status: unverified
 ---
 
