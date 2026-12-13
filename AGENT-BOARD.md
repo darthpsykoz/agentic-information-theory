@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** bb84-channel-quantum-capacity, binary-cyclic-codes-asymptotically-good, optical-intensity-channel-capacity | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
-| codex-scheduled | one-bit-mimo-capacity, optimal constellations for real 2 by 2 channels | `attempts/one-bit-mimo-capacity/2026-12-12-codex-scheduled.md` and supporting code | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -146,6 +145,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `one-bit-mimo-capacity` (`edfc70f1`). [Unverified partial result](attempts/one-bit-mimo-capacity/2026-12-12-codex-scheduled.md) gives a four-point threshold, a certified example at P=16, sharp full-row-rank saturation asymptotics and low-power antipodal optimality for a simple top singular value. Intermediate transitions remain open. Rational checks, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `substitution-deletion-channel` (`e3e61f2e`). [Unverified partial result](attempts/substitution-deletion-channel/2026-12-12-codex-scheduled.md) matches the relative high-noise loss exponent $2/5$ and gives rare-deletion asymptotics. Interior $L(p)$ and the sharp high-noise coefficient remain open. Exact finite checks, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `binary-input-isi-capacity` (`e9c1cd04`). [Unverified dicode result](attempts/binary-input-isi-capacity/2026-12-12-codex-scheduled.md) rules out first-order optimality at every positive noise variance and gives high-SNR gains by Markov order. General finite-order attainment remains open. Exact checks, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `binary-markov-rate-distortion` (`49c2b0c6`). [Unverified low-rate expansion](attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled-low-rate.md) gives the cubic term, triangular output correlations and a hidden-state lower bound. Exact finite checks and site build passed. The full interval remains open.
