@@ -1,0 +1,860 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Quenched Renyi Resolvability Exponents and First-Order Thresholds for Orders alpha >= 2},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Channel resolvability, soft covering, Renyi divergence, error exponents, quenched average, annealed average, wiretap channel, strong secrecy}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\pos}[1]{\bigl[#1\bigr]_+}
+\newcommand{\norm}[2]{\|#1\|_{#2}}
+\newcommand{\Eann}{E_{\mathrm{iid}}^{\mathrm{ann}}}
+\newcommand{\Rqu}{R_{\alpha,\mathrm{iid}}^{\mathrm{quenched}}}
+\newcommand{\Rann}{R_{\alpha,\mathrm{iid}}^{\mathrm{ann}}}
+
+\title{Exact Quenched R\'enyi Resolvability Exponents and First-Order Thresholds for Orders $\alpha \ge 2$}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytical proofs were independently
+audited and cross-checked with exact numerical evaluations.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/quenched-renyi-resolvability.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Quenched R\'enyi Resolvability Exponents and Thresholds}{Quenched R\'enyi Resolvability Exponents and Thresholds}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact i.i.d.\ random-coding decay exponent and first-order rate threshold for expected (quenched) R\'enyi channel resolvability of every finite order $\alpha \in [2,\infty)$ over arbitrary discrete memoryless channels. For a random codebook of size $M = \lceil 2^{nR} \rceil$ drawn i.i.d.\ from an input distribution $P_X$, the quenched divergence averages the R\'enyi divergence outside the logarithm, whereas the joint (annealed) conditional R\'enyi divergence averages the likelihood moment inside the logarithm. Although the two averages coincide at order one, we show that for every order at least two they are governed by distinct single-letter laws. First, we establish a non-asymptotic one-shot sandwich with explicit constants depending solely on $\alpha$, combining whole-codeword two-scale truncation, a nonnegative Bregman remainder, and a self-contained Rosenthal-type telescoping bootstrap for the upper bound with symmetrization, Rademacher randomization, pointwise Paley--Zygmund concentration, and single-row H\"older anti-cancellation for the converse. Applying the method of types yields the exact quenched exponent for every nonnegative rate, together with an elementary dual expression and a necessary-and-sufficient criterion for equality with the annealed exponent. We further derive the exact quenched first-order threshold, prove a strict three-way ordering separating deterministic, quenched i.i.d., and annealed i.i.d.\ thresholds, exhibit regimes where quenched divergence decays exponentially while annealed divergence grows linearly, establish strict separation already at order two, and obtain matching semantic order-$\alpha$ R\'enyi secrecy exponents for wiretap channels.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Channel resolvability, soft covering, R\'enyi divergence, error exponents, quenched and annealed averages, method of types, wiretap channel, semantic secrecy.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{hannel} resolvability, introduced by Han and Verd\'u~\cite{HanVerdu93} and rooted in Wyner's soft-covering lemma~\cite{Wyner75}, asks for the minimum codebook rate needed for the channel output induced by a uniformly chosen codeword to approximate a target product output distribution. Beyond output-statistics approximation and identification capacity~\cite{Hayashi06}, soft covering is a foundational tool in distributed channel synthesis~\cite{Cuff13}, physical-layer strong secrecy for wiretap channels~\cite{Hayashi06,Hayashi11,PariziTelatarMerhav17}, and privacy amplification~\cite{Hayashi11}.
+
+Let $W(y \mid x)$ be a discrete memoryless channel (DMC) with finite alphabets $\cX$ and $\cY$, let $P = P_X$ be an input distribution, and let $P_Y = P_X W$ be the induced output distribution. A random i.i.d.\ codebook $\cC_n = (X^n(1),\dots,X^n(M))$ of rate $R \ge 0$ and size $M = \lceil 2^{nR} \rceil$, with codewords drawn independently from $P^{\otimes n}$, induces the output distribution
+\begin{equation}\label{eq:induced-output}
+Q_{\cC_n}(y^n) = \frac{1}{M} \sum_{m=1}^{M} W^n\bigl(y^n \mid X^n(m)\bigr).
+\end{equation}
+When approximation error is measured by the R\'enyi divergence $D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})$ of order $\alpha \in (1,\infty)$~\cite{vanErvenHarremoes14}, two fundamentally different ensemble averages arise:
+\begin{enumerate}
+  \item The \emph{quenched} (expected) R\'enyi divergence, which places the codebook expectation outside the logarithm:
+  \begin{equation}\label{eq:quenched-def}
+  \E_{\cC_n}\!\left[D_\alpha\bigl(Q_{\cC_n} \,\|\, P_Y^{\otimes n}\bigr)\right]
+  = \frac{1}{\alpha - 1}\,\E_{\cC_n}\!\left[\log_2 \sum_{y^n} P_Y^{\otimes n}(y^n) \left(\frac{Q_{\cC_n}(y^n)}{P_Y^{\otimes n}(y^n)}\right)^\alpha\right].
+  \end{equation}
+  \item The \emph{annealed} (joint) conditional R\'enyi divergence, which places the codebook expectation inside the logarithm:
+  \begin{equation}\label{eq:annealed-def}
+  D_\alpha\bigl(Q_{Y^n \mid \cC_n} \,\|\, P_Y^{\otimes n} \mid P_{\cC_n}\bigr)
+  = \frac{1}{\alpha - 1}\log_2 \E_{\cC_n}\!\left[\sum_{y^n} P_Y^{\otimes n}(y^n) \left(\frac{Q_{\cC_n}(y^n)}{P_Y^{\otimes n}(y^n)}\right)^\alpha\right].
+  \end{equation}
+\end{enumerate}
+At order $\alpha = 1$ (Kullback--Leibler divergence), linearity of expectation makes the two quantities identical:
+$\E_{\cC_n}[D_1(Q_{\cC_n} \,\|\, P_Y^{\otimes n})] = D_1(Q_{Y^n \mid \cC_n} \,\|\, P_Y^{\otimes n} \mid P_{\cC_n})$.
+For every $\alpha > 1$, however, Jensen's inequality yields only the one-sided comparison
+\begin{equation}\label{eq:jensen-gap}
+\E_{\cC_n}\!\left[D_\alpha\bigl(Q_{\cC_n} \,\|\, P_Y^{\otimes n}\bigr)\right]
+\le D_\alpha\bigl(Q_{Y^n \mid \cC_n} \,\|\, P_Y^{\otimes n} \mid P_{\cC_n}\bigr).
+\end{equation}
+Intuitively, a single atypical codeword drawn with exponentially small probability can carry an exponentially large likelihood moment $\int L_i^\alpha\,d\nu$ that dominates the annealed expectation inside~\eqref{eq:annealed-def}, whereas outside the logarithm in~\eqref{eq:quenched-def} the worst-case R\'enyi divergence of any codebook is capped linearly at $n\log_2(1/\min_y P_Y(y))$. Determining whether this logarithmic cap changes the exponential decay rate—and finding the exact quenched exponent
+\begin{equation}\label{eq:quenched-exp-def}
+E_{\mathrm{iid}}(R,\alpha) := \lim_{n\to\infty} -\frac{1}{n}\log_2 \E_{\cC_n}\!\left[D_\alpha\bigl(Q_{\cC_n} \,\|\, P_Y^{\otimes n}\bigr)\right]
+\end{equation}
+together with its first-order threshold—is the problem resolved in this paper for all $\alpha \in [2,\infty)$.
+
+\subsection{Prior Art and Quantitative Positioning}
+To position our results precisely against the literature, we summarize the strongest existing benchmarks, the technical barrier separating annealed from quenched analysis, the new analytical mechanism introduced here, and the sharpness of the resulting characterization.
+
+\emph{Strongest existing results.}
+For Kullback--Leibler divergence ($\alpha = 1$), Hayashi~\cite{Hayashi06,Hayashi11} and Parizi, Telatar, and Merhav~\cite{PariziTelatarMerhav17} established the exact i.i.d.\ random-coding resolvability exponent $\max_{\rho \in [0,1]} \rho\bigl(R - D_{1+\rho}(P_{XY} \,\|\, P_X \times P_Y)\bigr)$ above the first-order threshold $I(X;Y)$. For total variation distance, Cuff~\cite{Cuff13,Cuff16} analyzed soft covering and its high-probability concentration, and Yagli and Cuff~\cite{YagliCuff19} obtained the exact i.i.d.\ random-coding exponent. For R\'enyi divergence, Yu and Tan~\cite{YuTan19} formulated R\'enyi resolvability using the annealed conditional divergence~\eqref{eq:annealed-def}, determined the exact annealed i.i.d.\ exponent for $\alpha \in [0,2] \cup \{\infty\}$, and left $\alpha \in (2,\infty)$ with non-matching bounds~\cite[Remark~18]{YuTan19}. More recently, Yu~\cite{Yu25} resolved the \emph{annealed} i.i.d.\ random-coding exponent for all $\alpha \in [2,\infty)$ (and in fact across the full R\'enyi parameter range), showing in~\cite[Theorem~4]{Yu25} (arXiv:2402.07660, Eq.~(25)) that for every $R > D_\alpha(P_{XY} \,\|\, P_X \times P_Y)$,
+\begin{align}\label{eq:yu-annealed-exp}
+\Eann(R,\alpha)
+&:= \lim_{n\to\infty} -\frac{1}{n}\log_2 D_\alpha\bigl(Q_{Y^n \mid \cC_n} \,\|\, P_Y^{\otimes n} \mid P_{\cC_n}\bigr) \nonumber \\
+&\;= \min\Bigl\{R - D_2(P_{XY} \,\|\, P_X P_Y),\;
+(\alpha - 1)\bigl(R - D_\alpha(P_{XY} \,\|\, P_X P_Y)\bigr)\Bigr\},
+\end{align}
+where we abbreviate $P_X P_Y := P_X \times P_Y$. In particular, even at $\alpha = 2$, the annealed divergence satisfies the exact identity $D_2(Q_{Y^n \mid \cC_n} \,\|\, P_Y^{\otimes n} \mid P_{\cC_n}) = \log_2\bigl(1 + (2^{n D_2(P_{XY} \| P_X P_Y)} - 1)/M\bigr)$, giving annealed threshold $D_2(P_{XY} \,\|\, P_X P_Y)$ and exponent $\pos{R - D_2(P_{XY} \,\|\, P_X P_Y)}$.
+
+\emph{The technical barrier.}
+Annealed methods evaluate $\E_{\cC_n}[\int S_n^\alpha\,d\nu_n]$ directly via moment expansions or packing--covering arguments~\cite{YuTan19,Yu25} and cannot distinguish whether a large moment stems from typical codebooks or from rare atypical codewords. Conversely, applying Jensen's inequality~\eqref{eq:jensen-gap} to~\eqref{eq:yu-annealed-exp} produces only the lower bound $E_{\mathrm{iid}}(R,\alpha) \ge \Eann(R,\alpha)$, which we prove is strictly loose whenever high-moment input symbols drive rare atypical types—even at $\alpha = 2$, and even at rates well below $D_\alpha(P_{XY} \,\|\, P_X P_Y)$ where the annealed divergence blows up linearly in $n$.
+
+\emph{New analytical ingredients.}
+We bypass moment expansion inside the logarithm through a direct non-asymptotic sandwich for $\E_{\cC}[D_\alpha(Q_{\cC} \,\|\, \nu)]$:
+\begin{itemize}
+  \item On the achievability side, we truncate \emph{whole codewords} whose $L_2$ or $L_\alpha$ density norm exceeds the scale threshold $M$ ($A_r \le M^r$ for $r \in \{2,\alpha\}$). Because discarding bad codewords breaks probability normalization off the all-good event, we pass through the \emph{nonnegative Bregman remainder} $f(u) = u^\alpha - 1 - \alpha(u - 1) \ge 0$ and prove a self-contained Rosenthal-type~\cite{Rosenthal70} telescoping bootstrap for $\E[T^\alpha]$ with explicit $\alpha$-only constants, combined with the unconditional maximum-density cap $D_\alpha \le \log_2(1/\nu_{\min})$ on the bad-codebook event.
+  \item On the converse side, we match the exact same truncated two-scale functional $B_r = M\E[1 \wedge (A_r / M^r)]$ by bounding $f(u)$ below by both $(\alpha-1)(u-1)^2$ and $|u-1|^\alpha$, symmetrizing with an independent codebook copy, inserting independent Rademacher signs, applying pointwise Paley--Zygmund concentration, passing through a scale-invariant truncation inequality, and establishing a single-row H\"older anti-cancellation lemma.
+\end{itemize}
+
+\emph{Sharpness and remaining scope.}
+For all $\alpha \in [2,\infty)$ and all $R \ge 0$, the upper and lower one-shot bounds agree exponentially, yielding an exact single-letter formula for both $E_{\mathrm{iid}}(R,\alpha)$ and the quenched first-order threshold $\Rqu(P,W)$, together with exact criteria separating quenched from annealed behavior. Table~\ref{tab:comparison} summarizes the quantitative landscape across $\alpha = 1$, $\alpha = 2$, and $\alpha > 2$. The structural barriers preventing direct extension to $\alpha \in (1,2)$ and the open deterministic best-codebook exponent problem are discussed in Section~\ref{sec:discussion}.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Annealed vs.\ Quenched i.i.d.\ R\'enyi Resolvability Across Orders $\alpha \ge 1$ (with $Z_r(s) := \sum_x P(x) a_r(x)^s$)}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Order & Ensemble Convention & Exact First-Order i.i.d.\ Threshold & Exact i.i.d.\ Exponent (Above Threshold) \\
+\midrule
+$\alpha = 1$ & Annealed $=$ Quenched~\cite{Hayashi06,Hayashi11,PariziTelatarMerhav17} & $I(X;Y)$ & $\max_{\rho \in [0,1]} \rho\bigl(R - D_{1+\rho}(P_{XY}\|P_X P_Y)\bigr)$ \\
+\midrule
+$\alpha = 2$ & Annealed~\cite{YuTan19} & $D_2(P_{XY}\|P_X P_Y)$ & $R - D_2(P_{XY}\|P_X P_Y)$ \\
+$\alpha = 2$ & \textbf{Quenched (this work)} & $\inf_{s \in (1/2,1]} \frac{\log_2 Z_2(s)}{2s - 1}$ & $\max_{s \in [0,1]} \bigl\{(2s-1)R - \log_2 Z_2(s)\bigr\}$ \\
+\midrule
+$\alpha > 2$ & Annealed~\cite{Yu25} & $D_\alpha(P_{XY}\|P_X P_Y)$ & $\min_{r \in \{2,\alpha\}} (r-1)\bigl(R - D_r(P_{XY}\|P_X P_Y)\bigr)$ \\
+$\alpha > 2$ & \textbf{Quenched (this work)} & $\max_{r \in \{2,\alpha\}} \inf_{s \in (1/r,1]} \frac{\log_2 Z_r(s)}{sr - 1}$ & $\min_{r \in \{2,\alpha\}} \max_{s \in [0,1]} \bigl\{(sr-1)R - \log_2 Z_r(s)\bigr\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Contributions}
+Our main results are organized as follows:
+\begin{itemize}
+  \item \textbf{Non-asymptotic one-shot sandwich with explicit constants (Theorem~\ref{thm:oneshot}):} For any finite-alphabet channel, any $\alpha \in [2,\infty)$, and any codebook size $M \ge 1$, $\E_{\cC}[D_\alpha(Q_{\cC} \,\|\, \nu)]$ is sandwiched between $\max_{r \in \{2,\alpha\}} c_{\mathrm{lo}}(\alpha,r)(1 \wedge B_r')$ and $C_{\mathrm{up}}(\alpha)(1 + \log_2(1/\nu_{\min}))(1 \wedge (B_2 + B_\alpha))$, with closed-form constants depending solely on $\alpha$.
+  \item \textbf{Exact single-letter quenched exponent for all $\alpha \ge 2$ (Theorem~\ref{thm:asymptotic}):} For every non-degenerate DMC and every $R \ge 0$, the limit $E_{\mathrm{iid}}(R,\alpha)$ exists and equals $\pos{\min(F_2(R), F_\alpha(R)) - R}$, where $F_r(R) = \min_V \{D(V \,\|\, P) + \pos{rR - h_r(V)}\}$.
+  \item \textbf{Elementary minimax dual and exact quenched-vs-annealed criterion (Theorem~\ref{thm:dual}):} We prove directly via exponential tilting that $F_r(R) - R = \max_{s \in [0,1]} \phi_r(s;R)$ with $\phi_r(s;R) = (sr - 1)R - \log_2 \sum_x P(x) a_r(x)^s$, recovering Yu's annealed exponent~\cite{Yu25} as the boundary evaluation $s = 1$. For $R > D_\alpha(P_{XY} \,\|\, P_X P_Y)$, quenched and annealed exponents coincide if and only if some minimizing branch $r \in \arg\min_{r' \in \{2,\alpha\}} \phi_{r'}(1;R)$ satisfies $rR \ge \E_{Q_r}[\log_2 a_r(X)]$.
+  \item \textbf{Exact quenched first-order threshold and phase characterization (Theorem~\ref{thm:threshold}):} We prove the exact quenched threshold $\Rqu(P,W)$, establish the universal sandwich $I(X;Y) \le \E_P[D_\alpha(W(\cdot \mid X) \,\|\, P_Y)] \le \Rqu(P,W) \le D_\alpha(P_{XY} \,\|\, P_X P_Y)$, and prove that strict inequality $\Rqu(P,W) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$ holds if and only if $\E_{Q_\alpha}[\log_2 a_\alpha(X)] > \alpha D_\alpha(P_{XY} \,\|\, P_X P_Y)$.
+  \item \textbf{Explicit separations and three-way ordering (Theorem~\ref{thm:separation}):} On the binary identity channel $W = I_2$, we give purely elementary rational proofs of (i) strict exponent separation above the annealed threshold at $P = (1/64, 63/64)$, $\alpha = 3$, $R = 13/4$ ($E_{\mathrm{iid}} \ge 5/8 > 1/2 > \Eann$); (ii) strict threshold and exponent separation already at $\alpha = 2$; (iii) strict three-way first-order threshold separation $R_3^*(P, I_2) \le 1 < 3/2 < R_{3,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2) \le 2 < 3 < D_3(P_{XY} \,\|\, P_X P_Y)$; and (iv) a regime at $P = (1/16, 15/16)$, $\alpha = 3$, $R = 1.85$ where quenched divergence decays exponentially while annealed divergence diverges linearly in $n$.
+  \item \textbf{Wiretap expected and semantic R\'enyi secrecy (Corollary~\ref{cor:wiretap}):} Analyzing plain i.i.d.\ wiretap random binning via the quenched average, followed by Markov's inequality and message expurgation, achieves semantic (worst-case-message) order-$\alpha$ R\'enyi secrecy with exponent $E_{\mathrm{iid}}(R_r, \alpha)$ at all confounding rates $R_r > \Rqu(P_X, W_{Z|X})$, strictly improving on the annealed random-coding secrecy rate whenever $\Rqu(P_X, W_{Z|X}) < D_\alpha(P_{XZ} \,\|\, P_X P_Z)$.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation and basic single-letter identities. Section~\ref{sec:oneshot} proves the one-shot sandwich theorem (Theorem~\ref{thm:oneshot}), relegating routine pointwise calculus inequalities to Appendix~\ref{app:bregman}. Section~\ref{sec:asymptotic} derives the exact asymptotic exponent, minimax dual, equality criterion, and quenched first-order threshold (Theorems~\ref{thm:asymptotic}--\ref{thm:threshold}). Section~\ref{sec:separation} establishes the explicit separation phenomena and benchmarks (Theorem~\ref{thm:separation}). Section~\ref{sec:wiretap} develops the wiretap secrecy application (Corollary~\ref{cor:wiretap}), and Section~\ref{sec:discussion} discusses structural obstructions for $\alpha \in (1,2)$ and open problems.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+All alphabets $\cX,\cY$ are finite, and $\cP(\cX)$ denotes the probability simplex on $\cX$. All logarithms are base~$2$ ($\log_2$), while $\ln$ denotes the natural logarithm. For real numbers $u,v$, write $u \wedge v := \min(u,v)$ and $\pos{u} := \max(u,0)$.
+
+Given an input distribution $P \in \cP(\cX)$ and a stochastic matrix (channel) $W \colon \cX \to \cP(\cY)$, let $P_Y = P W$ denote the output marginal $P_Y(y) = \sum_{x \in \cX} P(x) W(y \mid x)$, and let $P_{XY}(x,y) = P(x) W(y \mid x)$. Since any $x \notin \supp(P)$ is never drawn under $P^{\otimes n}$ and any $y \notin \supp(P_Y)$ satisfies $W(y \mid x) = 0$ for all $x \in \supp(P)$, we restrict without loss of generality to the supports $\supp(P) = \{x \in \cX : P(x) > 0\}$ and $\supp(P_Y) = \{y \in \cY : P_Y(y) > 0\}$. Write $P_{Y,\min} := \min_{y \in \supp(P_Y)} P_Y(y) > 0$.
+
+For a probability distribution $\nu$ on a finite set $\cZ$ and a function $g \colon \supp(\nu) \to \R$, we write
+\[
+\int g\,d\nu := \sum_{z \in \supp(\nu)} \nu(z)\,g(z),
+\qquad
+\norm{g}{r} := \left(\int |g|^r\,d\nu\right)^{1/r} \quad (r \ge 1).
+\]
+For $Q \in \cP(\cZ)$ absolutely continuous with respect to $\nu$ ($Q \ll \nu$), the Kullback--Leibler divergence is $D(Q \,\|\, \nu) = \sum_{z \in \supp(Q)} Q(z)\log_2(Q(z)/\nu(z))$, and the R\'enyi divergence of order $\alpha \in (1,\infty)$ is~\cite{vanErvenHarremoes14}
+\begin{equation}\label{eq:renyi-def}
+D_\alpha(Q \,\|\, \nu) := \frac{1}{\alpha - 1}\log_2 \int \left(\frac{dQ}{d\nu}\right)^\alpha d\nu,
+\end{equation}
+where $(dQ/d\nu)(z) = Q(z)/\nu(z)$ for $z \in \supp(\nu)$. We also use $D_\infty(Q \,\|\, \nu) := \max_{z \in \supp(\nu)} \log_2(Q(z)/\nu(z))$.
+
+For $r \in [2,\infty)$, define the single-letter $r$th likelihood moment function on $\supp(P)$,
+\begin{equation}\label{eq:ar-def}
+a_r(x) := \sum_{y \in \supp(P_Y)} P_Y(y) \left(\frac{W(y \mid x)}{P_Y(y)}\right)^r,
+\qquad x \in \supp(P),
+\end{equation}
+the linear functional on $\cP(\supp P)$,
+\begin{equation}\label{eq:hr-def}
+h_r(V) := \sum_{x \in \supp(P)} V(x)\log_2 a_r(x),
+\qquad V \in \cP(\supp P),
+\end{equation}
+the primal rate-exponent functional for $R \ge 0$,
+\begin{equation}\label{eq:Fr-def}
+F_r(R) := \min_{V \in \cP(\supp P)} \Bigl\{ D(V \,\|\, P) + \pos{rR - h_r(V)} \Bigr\},
+\end{equation}
+and the dual objective for $s \in [0,1]$ and $R \ge 0$,
+\begin{equation}\label{eq:phir-def}
+\phi_r(s;R) := (sr - 1)R - \log_2 Z_r(s),
+\qquad
+Z_r(s) := \sum_{x \in \supp(P)} P(x)\,a_r(x)^s.
+\end{equation}
+We call the pair $(P,W)$ \emph{degenerate} (or \emph{constant-row}) if $W(\cdot \mid x) = P_Y$ for every $x \in \supp(P)$, and \emph{non-degenerate} otherwise. The following elementary identities connect~\eqref{eq:ar-def}--\eqref{eq:phir-def} to standard R\'enyi divergences:
+\begin{itemize}
+  \item By strict convexity of $u \mapsto u^r$ on $[0,\infty)$ ($r \ge 2$) and Jensen's inequality with respect to $P_Y$,
+  \begin{equation}\label{eq:ar-ge-1}
+  a_r(x) \ge \left(\sum_{y \in \supp(P_Y)} W(y \mid x)\right)^r = 1
+  \qquad \text{for all } x \in \supp(P),
+  \end{equation}
+  with equality if and only if $W(\cdot \mid x) = P_Y$. Hence $\log_2 a_r(x) = (r - 1)D_r(W(\cdot \mid x) \,\|\, P_Y) \ge 0$, $h_r(V) \ge 0$ for all $V \in \cP(\supp P)$, and $h_r(P) > 0$ whenever $(P,W)$ is non-degenerate.
+  \item At $s = 1$,
+  \begin{equation}\label{eq:Z1-Dr}
+  \log_2 Z_r(1) = \log_2 \sum_{x,y} P(x) P_Y(y) \left(\frac{W(y \mid x)}{P_Y(y)}\right)^r = (r - 1)\,D_r(P_{XY} \,\|\, P_X P_Y),
+  \end{equation}
+  so $\phi_r(1;R) = (r - 1)\bigl(R - D_r(P_{XY} \,\|\, P_X P_Y)\bigr)$.
+\end{itemize}
+
+\section{One-Shot Sandwich Bounds with Explicit Constants}\label{sec:oneshot}
+We begin with a completely general one-shot result for a single channel use $W \colon \cX \to \cP(\cY)$ with input law $P$ and output marginal $\nu = PW$ (restricted to supports), with $\nu_{\min} := \min_{y \in \supp(\nu)} \nu(y) > 0$. Let $X_1,\dots,X_M \stackrel{\mathrm{i.i.d.}}{\sim} P$ ($M \ge 1$), define the likelihood ratios
+\[
+L_i(y) := \frac{W(y \mid X_i)}{\nu(y)}, \qquad S(y) := \frac{1}{M}\sum_{i=1}^{M} L_i(y),
+\]
+so that $Q_{\cC} = S\nu$, $\E[L_i(y)] = 1$ for every $y \in \supp(\nu)$, and $\int L_i\,d\nu = 1$ surely. For $r \in \{2,\alpha\}$, define the single-codeword likelihood moment and its scaled and truncated expectations:
+\begin{equation}\label{eq:oneshot-quantities}
+A_r := \norm{L_1}{r}^r = \int L_1^r\,d\nu, \qquad
+t_r := \frac{A_r}{M^r}, \qquad
+B_r := M\,\E[1 \wedge t_r], \qquad
+B_r' := M\,\E\bigl[(1 \wedge t_r)\ind{A_r \ge 4^r}\bigr].
+\end{equation}
+
+\emph{Proof roadmap.}
+Why do $B_2$ and $B_\alpha$—truncated at $t_r = A_r/M^r = 1$—govern $\E[D_\alpha(S\nu \,\|\, \nu)]$?
+On the upper-bound side, if any codeword $i$ has $t_2(i) > 1$ or $t_\alpha(i) > 1$, we declare the codebook ``bad'' and pay the deterministic ceiling $D_\alpha \le \log_2(1/\nu_{\min})$ multiplied by the union-bound probability $B_2 + B_\alpha$. On the ``all-good'' event, every codeword has $L_i$ replaced by the truncated variable $U_i = L_i\ind{\mathrm{good}}$. Because $\int U_i\,d\nu$ is no longer $1$ off the all-good event, naively bounding $\E[\int T^\alpha\,d\nu - 1]$ could suffer negative cancellations; replacing $u^\alpha - 1$ by the nonnegative Bregman divergence $f(u) = u^\alpha - 1 - \alpha(u-1) \ge 0$ restores exact agreement on the all-good event while preserving nonnegativity everywhere. A martingale-like telescoping decomposition of $T = M^{-1}\sum_i U_i$ coupled with H\"older's inequality then reduces $\int \E[f(T)]\,d\nu$ directly to $B_2 + B_\alpha$.
+On the lower-bound side, $f(u)$ dominates both $(u-1)^2$ and $|u-1|^\alpha$, so $D_\alpha \gtrsim 1 \wedge \norm{S - 1}{r}^r$ for both $r \in \{2,\alpha\}$. Symmetrizing with an independent copy $S'$, randomizing signs with Rademacher variables, extracting a pointwise $1/12$ mass via Paley--Zygmund, and preventing cancellation in $L_1 - L_1'$ via H\"older's inequality recovers $1 \wedge B_r'$ up to a pure $\alpha$-only factor.
+
+\begin{theorem}[One-Shot Sandwich for Expected R\'enyi Divergence]\label{thm:oneshot}
+For every finite-alphabet channel $W \colon \cX \to \cP(\cY)$, input law $P$ with output marginal $\nu = PW$, order $\alpha \in [2,\infty)$, and codebook size $M \ge 1$,
+\begin{equation}\label{eq:oneshot-sandwich}
+\max_{r \in \{2,\alpha\}} c_{\mathrm{lo}}(\alpha,r)\,(1 \wedge B_r')
+\;\le\;
+\E_{\cC}\!\left[D_\alpha(Q_{\cC} \,\|\, \nu)\right]
+\;\le\;
+C_{\mathrm{up}}(\alpha)\bigl(1 + \log_2(1/\nu_{\min})\bigr)\bigl[1 \wedge (B_2 + B_\alpha)\bigr],
+\end{equation}
+where the explicit $\alpha$-only constants are given by
+\begin{equation}\label{eq:clo-def}
+c_{\mathrm{lo}}(\alpha,r) := \frac{1 - e^{-1}}{12(\alpha - 1)\,2^{\frac{5}{2}r + 1}},
+\end{equation}
+for $\alpha > 2$,
+\begin{align}\label{eq:Cup-def}
+C_1(\alpha) &:= \tfrac{1}{2}\alpha(\alpha - 1)\,2^{\alpha - 2}, &
+C_2(\alpha) &:= 2^\alpha C_1(\alpha), \nonumber \\
+C_3(\alpha) &:= \max\bigl((4 C_2(\alpha))^{\alpha/2},\,\alpha - 1\bigr), &
+C_{\mathrm{up}}(\alpha) &:= \max\!\left(1,\,\frac{2 C_3(\alpha)}{(\alpha - 1)\ln 2}\right),
+\end{align}
+and for $\alpha = 2$, the right-hand side holds with $B_2 + B_\alpha$ sharpened to $B_2$ and $C_{\mathrm{up}}(2) := \frac{2}{\ln 2}$.
+\end{theorem}
+
+The proof relies on the following pointwise properties of the Bregman remainder
+\begin{equation}\label{eq:bregman-f}
+f(u) := u^\alpha - 1 - \alpha(u - 1), \qquad u \ge 0,
+\end{equation}
+whose elementary calculus proof is deferred to Appendix~\ref{app:bregman}.
+
+\begin{lemma}[Pointwise Bregman and Taylor Inequalities]\label{lem:bregman}
+Let $\alpha \in [2,\infty)$ and $f(u) = u^\alpha - 1 - \alpha(u - 1)$ on $[0,\infty)$.
+\begin{enumerate}
+  \item For every $u \ge 0$, $f(u) \ge (\alpha - 1)(u - 1)^2 \ge 0$ and $f(u) \ge |u - 1|^\alpha$.
+  \item For every $\mu \in [0,1]$, $f(\mu) \le (\alpha - 1)(1 - \mu)$.
+  \item If $\alpha > 2$, then for all $s \ge 0$ and $d \in \R$ with $s + d \ge 0$,
+  \begin{equation}\label{eq:taylor-bound}
+  (s + d)^\alpha - s^\alpha - \alpha s^{\alpha - 1} d
+  \;\le\; C_1(\alpha)\bigl(s^{\alpha - 2} d^2 + |d|^\alpha\bigr),
+  \end{equation}
+  where $C_1(\alpha) = \frac{1}{2}\alpha(\alpha - 1) 2^{\alpha - 2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:oneshot}]
+We prove the upper and lower inequalities separately.
+
+\emph{Part 1: Upper bound.}
+First note the unconditional maximum-density cap: for every realization of $\cC$ and every $y \in \supp(\nu)$, $Q_{\cC}(y) \le 1$, so $S(y) = Q_{\cC}(y)/\nu(y) \le 1/\nu_{\min}$. Hence
+\[
+\int S^\alpha\,d\nu \le \nu_{\min}^{-(\alpha - 1)} \int S\,d\nu = \nu_{\min}^{-(\alpha - 1)},
+\]
+which gives
+\begin{equation}\label{eq:max-density-cap}
+D_\alpha(S\nu \,\|\, \nu) \le \log_2(1/\nu_{\min}) \qquad \text{surely}.
+\end{equation}
+
+Call codeword $i \in \{1,\dots,M\}$ \emph{good} if $t_2(i) \le 1$ and $t_\alpha(i) \le 1$ (where $t_r(i) := \norm{L_i}{r}^r/M^r$), and \emph{bad} otherwise. Let $\mathcal{G}$ be the event that all $M$ codewords are good, and $\mathcal{B} = \mathcal{G}^c$. Since $\ind{t_r > 1} \le 1 \wedge t_r$, a union bound gives
+\begin{equation}\label{eq:bad-prob}
+\P(\text{row } 1 \text{ bad}) \le \E[1 \wedge t_2] + \E[1 \wedge t_\alpha] = \frac{B_2 + B_\alpha}{M},
+\qquad
+\P(\mathcal{B}) \le M\,\P(\text{row } 1 \text{ bad}) \le B_2 + B_\alpha,
+\end{equation}
+with the redundant $B_\alpha$ term omitted when $\alpha = 2$ (yielding $\P(\mathcal{B}) \le B_2$). By~\eqref{eq:max-density-cap} and~\eqref{eq:bad-prob},
+\begin{equation}\label{eq:bad-contrib}
+\E\bigl[D_\alpha(S\nu \,\|\, \nu)\ind{\mathcal{B}}\bigr]
+\le \log_2(1/\nu_{\min})\,(B_2 + B_\alpha).
+\end{equation}
+
+On the all-good event $\mathcal{G}$, set $U_i := L_i\ind{\text{row } i \text{ good}}$ and $T := \frac{1}{M}\sum_{i=1}^{M} U_i$. On $\mathcal{G}$ we have $T = S$ and $\int T\,d\nu = 1$, so $\int f(T)\,d\nu = \int T^\alpha\,d\nu - 1$. Using $\log_2(z) = \frac{\ln z}{\ln 2} \le \frac{z - 1}{\ln 2}$ for $z > 0$ together with $f(T) \ge 0$ everywhere (Lemma~\ref{lem:bregman}(1)),
+\begin{equation}\label{eq:good-bregman}
+(\alpha - 1)\,\E\bigl[D_\alpha(S\nu \,\|\, \nu)\ind{\mathcal{G}}\bigr]
+\le \frac{1}{\ln 2}\,\E\!\left[\ind{\mathcal{G}} \int f(T)\,d\nu\right]
+\le \frac{1}{\ln 2} \int \E[f(T)]\,d\nu.
+\end{equation}
+
+Fix $y \in \supp(\nu)$ and suppress the argument $y$ in $U_i, T$. Write
+\[
+\mu := \E[U_1], \qquad v := \frac{\E[U_1^2]}{M}, \qquad b := \frac{\E[U_1^\alpha]}{M^{\alpha - 1}}, \qquad z := \E[T^\alpha].
+\]
+Since $0 \le U_1 \le L_1$ and $\E[L_1] = 1$, we have $\mu \in [0,1]$.
+
+\emph{Case $\alpha = 2$.}
+Here $f(u) = (u - 1)^2$, so independence of $U_1,\dots,U_M$ yields
+\[
+\E[f(T)] = \Var(T) + (\mu - 1)^2 = \frac{\Var(U_1)}{M} + (1 - \mu)^2 \le v + (1 - \mu).
+\]
+
+\emph{Case $\alpha > 2$.}
+Define the Doob martingale $T_i := \E[T \mid U_1,\dots,U_i] = \frac{1}{M}\sum_{j=1}^{i} U_j + \frac{M - i}{M}\mu \ge 0$ for $i = 0,1,\dots,M$, so $T_0 = \mu$, $T_M = T$, and $T_i = T_{i-1} + d_i$ where $d_i := (U_i - \mu)/M$ is centered and independent of $T_{i-1}$. By conditional Jensen's inequality, $\E[T_{i-1}^\alpha] \le \E[T^\alpha] = z$, and hence $\E[T_{i-1}^{\alpha - 2}] \le (\E[T_{i-1}^\alpha])^{1 - 2/\alpha} \le z^{1 - 2/\alpha}$. Applying Lemma~\ref{lem:bregman}(3) to $(s,d) = (T_{i-1}, d_i)$ and taking expectations (using $\E[T_{i-1}^{\alpha - 1} d_i] = 0$),
+\[
+\E[T_i^\alpha] - \E[T_{i-1}^\alpha]
+\le C_1(\alpha)\Bigl(\E[T_{i-1}^{\alpha - 2}]\,\E[d_i^2] + \E[|d_i|^\alpha]\Bigr).
+\]
+Observe that $\E[d_i^2] = \Var(U_1)/M^2 \le v/M$ and, by convexity of $t \mapsto t^\alpha$ and $\mu^\alpha \le \E[U_1^\alpha]$,
+\[
+\E[|d_i|^\alpha] = \frac{\E[|U_1 - \mu|^\alpha]}{M^\alpha}
+\le \frac{2^{\alpha - 1}(\E[U_1^\alpha] + \mu^\alpha)}{M^\alpha}
+\le \frac{2^\alpha \E[U_1^\alpha]}{M^\alpha}
+= \frac{2^\alpha b}{M}.
+\]
+Summing $i = 1,\dots,M$ yields the self-bounding inequality
+\begin{equation}\label{eq:bootstrap}
+z - \mu^\alpha \le C_2(\alpha)\bigl(v z^{1 - 2/\alpha} + b\bigr),
+\qquad C_2(\alpha) = 2^\alpha C_1(\alpha).
+\end{equation}
+We now bootstrap~\eqref{eq:bootstrap} to eliminate $z$:
+\begin{itemize}
+  \item If $z \le 2$, then $z^{1 - 2/\alpha} \le 2$, so $z - \mu^\alpha \le 2 C_2(\alpha)(v + b)$.
+  \item If $z > 2$, then $\mu^\alpha \le 1 < z/2$ implies $z/2 \le z - \mu^\alpha \le 2 C_2(\alpha)\max(v z^{1 - 2/\alpha}, b)$. Hence either $z \le 4 C_2(\alpha) b$ or $z^{2/\alpha} \le 4 C_2(\alpha) v$, i.e., $z \le (4 C_2(\alpha))^{\alpha/2} v^{\alpha/2}$.
+\end{itemize}
+Next, apply H\"older's inequality to $U_1^2 = U_1^{\frac{\alpha - 2}{\alpha - 1}} U_1^{\frac{\alpha}{\alpha - 1}}$ with conjugate exponents $\frac{\alpha - 1}{\alpha - 2}$ and $\alpha - 1$:
+\[
+\E[U_1^2] \le (\E[U_1])^{\frac{\alpha - 2}{\alpha - 1}} (\E[U_1^\alpha])^{\frac{1}{\alpha - 1}}
+\implies
+v^{\alpha - 1} = \frac{(\E[U_1^2])^{\alpha - 1}}{M^{\alpha - 1}} \le \mu^{\alpha - 2} b \le b,
+\]
+since $\mu \in [0,1]$ and $\alpha > 2$. Because $1 < \alpha/2 < \alpha - 1$, splitting at $v = 1$ gives $v^{\alpha/2} \le v$ when $v \le 1$ and $v^{\alpha/2} \le v^{\alpha - 1} \le b$ when $v > 1$, so $v^{\alpha/2} \le v + b$ unconditionally. Moreover, $4 C_2(\alpha) = \alpha(\alpha - 1) 2^{2\alpha - 1} > 16$ and $\alpha/2 > 1$, so $2 C_2(\alpha) < 4 C_2(\alpha) < (4 C_2(\alpha))^{\alpha/2}$. Combining the two cases ($z \le 2$ and $z > 2$) therefore yields
+\[
+z - \mu^\alpha \le (4 C_2(\alpha))^{\alpha/2}(v + b).
+\]
+Since $\E[f(T)] = (z - \mu^\alpha) + f(\mu)$ and $f(\mu) \le (\alpha - 1)(1 - \mu)$ by Lemma~\ref{lem:bregman}(2), we conclude that for every $y \in \supp(\nu)$,
+\begin{equation}\label{eq:pointwise-EfT}
+\E[f(T)] \le C_3(\alpha)\bigl(v + b + (1 - \mu)\bigr),
+\qquad C_3(\alpha) = \max\bigl((4 C_2(\alpha))^{\alpha/2},\,\alpha - 1\bigr).
+\end{equation}
+
+We now integrate~\eqref{eq:pointwise-EfT} against $\nu$. Because $t_r \le 1$ on the event that row~$1$ is good,
+\begin{align*}
+\int v\,d\nu &= \frac{1}{M}\,\E\bigl[A_2\ind{\text{row } 1 \text{ good}}\bigr]
+= M\,\E\bigl[t_2\ind{\text{row } 1 \text{ good}}\bigr] \le M\,\E[1 \wedge t_2] = B_2, \\
+\int b\,d\nu &= \frac{1}{M^{\alpha - 1}}\,\E\bigl[A_\alpha\ind{\text{row } 1 \text{ good}}\bigr]
+= M\,\E\bigl[t_\alpha\ind{\text{row } 1 \text{ good}}\bigr] \le M\,\E[1 \wedge t_\alpha] = B_\alpha,
+\end{align*}
+and since $\int L_1\,d\nu = 1$ surely,
+\[
+\int (1 - \mu)\,d\nu
+= 1 - \E\!\left[\ind{\text{row } 1 \text{ good}} \int L_1\,d\nu\right]
+= \P(\text{row } 1 \text{ bad})
+\le \frac{B_2 + B_\alpha}{M} \le B_2 + B_\alpha
+\]
+(and $\le B_2$ when $\alpha = 2$). Substituting these three bounds into~\eqref{eq:good-bregman} and adding~\eqref{eq:bad-contrib} gives
+\[
+\E[D_\alpha(S\nu \,\|\, \nu)]
+\le \left(\log_2(1/\nu_{\min}) + \frac{2 C_3(\alpha)}{(\alpha - 1)\ln 2}\right)(B_2 + B_\alpha)
+\le C_{\mathrm{up}}(\alpha)\bigl(1 + \log_2(1/\nu_{\min})\bigr)(B_2 + B_\alpha)
+\]
+for $\alpha > 2$ (and with $B_2$ and $C_{\mathrm{up}}(2) = 2/\ln 2$ when $\alpha = 2$). Finally, pairing this inequality with the unconditional cap $\E[D_\alpha(S\nu \,\|\, \nu)] \le \log_2(1/\nu_{\min}) \le C_{\mathrm{up}}(\alpha)(1 + \log_2(1/\nu_{\min}))$ replaces $(B_2 + B_\alpha)$ by $1 \wedge (B_2 + B_\alpha)$, establishing the upper bound of~\eqref{eq:oneshot-sandwich}.
+
+\emph{Part 2: Lower bound.}
+Fix $r \in \{2,\alpha\}$. By Lemma~\ref{lem:bregman}(1) and $\alpha \ge 2$, we have $f(u) \ge |u - 1|^r$ for every $u \ge 0$. Since $\int S\,d\nu = 1$, it follows that $\int S^\alpha\,d\nu = 1 + \int f(S)\,d\nu \ge 1 + \norm{S - 1}{r}^r$. By concavity of $x \mapsto \log_2(1 + x)$ on $[0,1]$ and monotonicity on $[1,\infty)$, we have $\log_2(1 + x) \ge 1 \wedge x$ for all $x \ge 0$, whence
+\begin{equation}\label{eq:lb-step1}
+D_\alpha(S\nu \,\|\, \nu) \ge \frac{1}{\alpha - 1}\bigl(1 \wedge \norm{S - 1}{r}^r\bigr).
+\end{equation}
+
+Let $S' = \frac{1}{M}\sum_{i=1}^{M} L_i'$ be an independent copy of $S$. By Minkowski's inequality and convexity of $t \mapsto t^r$,
+\[
+\norm{S - S'}{r}^r \le \bigl(\norm{S - 1}{r} + \norm{S' - 1}{r}\bigr)^r
+\le 2^{r - 1}\bigl(\norm{S - 1}{r}^r + \norm{S' - 1}{r}^r\bigr).
+\]
+For any $x,y \ge 0$ and $c \ge 1$, one checks directly that $1 \wedge (c(x+y)) \le c((1 \wedge x) + (1 \wedge y))$ (trivial if $x \ge 1$ or $y \ge 1$, and immediate otherwise). Applying this with $c = 2^{r-1}$, taking expectations, and using~\eqref{eq:lb-step1},
+\begin{equation}\label{eq:lb-symm}
+\E\bigl[1 \wedge \norm{S - S'}{r}^r\bigr]
+\le 2^r\,\E\bigl[1 \wedge \norm{S - 1}{r}^r\bigr]
+\le (\alpha - 1)\,2^r\,\E[D_\alpha(S\nu \,\|\, \nu)].
+\end{equation}
+
+Put $g_i := (L_i - L_i')/M$. Because $g_1,\dots,g_M$ are independent and symmetric ($g_i \stackrel{d}{=} -g_i$), inserting independent Rademacher signs $\epsilon_1,\dots,\epsilon_M \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}\{-1,+1\}$ (independent of $(g_i)$) preserves the distribution of $\sum_{i=1}^{M} g_i = S - S'$. Condition on $g_1,\dots,g_M$, and set $w(y) := \sum_{i=1}^{M} g_i(y)^2$ and $X(y) := \sum_{i=1}^{M} \epsilon_i g_i(y)$. At every $y \in \supp(\nu)$, direct expansion gives $\E_\epsilon[X(y)^2] = w(y)$ and
+\[
+\E_\epsilon[X(y)^4] = \sum_{i=1}^{M} g_i(y)^4 + 3 \sum_{i \ne j} g_i(y)^2 g_j(y)^2 = 3 w(y)^2 - 2\sum_{i=1}^{M} g_i(y)^4 \le 3 w(y)^2.
+\]
+If $w(y) > 0$, the Paley--Zygmund (Cauchy--Schwarz) inequality gives
+\begin{align*}
+\frac{w(y)}{2}
+&\le \E_\epsilon\bigl[X(y)^2 \ind{X(y)^2 \ge w(y)/2}\bigr] \\
+&\le \bigl(\E_\epsilon[X(y)^4]\bigr)^{1/2} \P_\epsilon\bigl(X(y)^2 \ge w(y)/2\bigr)^{1/2}
+\le \sqrt{3}\,w(y)\,\P_\epsilon\bigl(X(y)^2 \ge w(y)/2\bigr)^{1/2},
+\end{align*}
+so $\P_\epsilon(X(y)^2 \ge w(y)/2) \ge 1/12$; this inequality holds trivially ($1 \ge 1/12$) when $w(y) = 0$.
+
+Define $H(\epsilon) := \int \ind{X^2 \ge w/2}\,w^{r/2}\,d\nu$ and $K := \int w^{r/2}\,d\nu$. Then $0 \le H(\epsilon) \le K$, $\E_\epsilon[H] \ge K/12$, and $\norm{\sum_{i=1}^{M} \epsilon_i g_i}{r}^r = \int |X|^r\,d\nu \ge 2^{-r/2} H(\epsilon)$ for every realization of $\epsilon$. Since $2^{-r/2} \le 1$ and $0 \le H \le K$, we have the deterministic truncation inequality
+\[
+1 \wedge (2^{-r/2} H) \ge 2^{-r/2}\,\frac{H}{\max(1,K)}
+\]
+(if $2^{-r/2} H \le 1$, the left side equals $2^{-r/2} H$; if $2^{-r/2} H > 1$, the left side equals $1 \ge 2^{-r/2} \ge 2^{-r/2} H / \max(1,K)$). Taking $\E_\epsilon$ gives
+\begin{equation}\label{eq:lb-pz}
+\E_\epsilon\!\left[1 \wedge \left\|\sum_{i=1}^{M} \epsilon_i g_i\right\|_r^r\right]
+\ge \frac{2^{-r/2}}{\max(1,K)}\,\E_\epsilon[H]
+\ge \frac{2^{-r/2}}{12}\cdot \frac{K}{\max(1,K)}
+= \frac{2^{-r/2}}{12}\,(1 \wedge K).
+\end{equation}
+
+Because $r/2 \ge 1$, superadditivity of $u \mapsto u^{r/2}$ on $[0,\infty)$ gives $w^{r/2} = (\sum_i g_i^2)^{r/2} \ge \sum_i |g_i|^r$, so $K \ge \sum_{i=1}^{M} \norm{g_i}{r}^r \ge \sum_{i=1}^{M} Z_i$, where $Z_i := 1 \wedge \norm{g_i}{r}^r \in [0,1]$ are i.i.d. For any $z_1,\dots,z_M \in [0,1]$, induction yields $1 \wedge \sum_{i=1}^{M} z_i \ge 1 - \prod_{i=1}^{M} (1 - z_i)$ (Weierstrass's inequality). Taking expectations over $(g_i)$ and using independence of $Z_i$, $1 - u \le e^{-u}$, and concavity of $t \mapsto 1 - e^{-t}$ on $[0,1]$,
+\begin{equation}\label{eq:lb-weierstrass}
+\E[1 \wedge K]
+\ge \E\!\left[1 \wedge \sum_{i=1}^{M} Z_i\right]
+\ge 1 - \bigl(1 - \E[Z_1]\bigr)^M
+\ge 1 - e^{-M\,\E[Z_1]}
+\ge (1 - e^{-1})\bigl(1 \wedge (M\,\E[Z_1])\bigr).
+\end{equation}
+
+Finally, to lower-bound $M\,\E[Z_1]$, condition on any realization of $L = L_1$ satisfying $\norm{L}{r} \ge 4$ (equivalently $A_r \ge 4^r$), and consider the nonnegative random variable $J := \int L^{r-1} L'\,d\nu$, where $L' = L_1'$ is independent of $L$. Since $\E_{L'}[L'(y)] = 1$ pointwise and $\nu$ is a probability measure, Jensen's inequality (with exponent $(r-1)/r \in (0,1)$) yields
+\[
+\E_{L'}[J \mid L] = \int L^{r-1}\,d\nu \le \left(\int L^r\,d\nu\right)^{(r-1)/r} = \norm{L}{r}^{r-1} = \frac{A_r}{\norm{L}{r}} \le \frac{A_r}{4}.
+\]
+By Markov's inequality, $\P_{L'}(J \le A_r/2 \mid L) \ge 1/2$. On $\{J \le A_r/2\}$, H\"older's inequality with conjugate exponents $(r/(r-1), r)$ yields
+\[
+\frac{A_r}{2}
+\le A_r - J
+= \int L^{r-1}(L - L')\,d\nu
+\le \norm{L}{r}^{r-1}\,\norm{L - L'}{r},
+\]
+so $\norm{L - L'}{r} \ge \frac{1}{2}\norm{L}{r}$ and hence $\norm{g_1}{r}^r = \norm{L - L'}{r}^r / M^r \ge 2^{-r} t_r$. Therefore $Z_1 = 1 \wedge \norm{g_1}{r}^r \ge 2^{-r}(1 \wedge t_r)$ on $\{A_r \ge 4^r\} \cap \{J \le A_r/2\}$. Averaging over $L'$ and then $L$ gives
+\begin{equation}\label{eq:lb-anticancel}
+M\,\E[Z_1] \ge 2^{-r - 1} M\,\E\bigl[(1 \wedge t_r)\ind{A_r \ge 4^r}\bigr] = 2^{-r - 1} B_r'.
+\end{equation}
+Combining~\eqref{eq:lb-symm}, \eqref{eq:lb-pz}, \eqref{eq:lb-weierstrass}, and~\eqref{eq:lb-anticancel} (noting $1 \wedge (2^{-r-1} B_r') \ge 2^{-r-1}(1 \wedge B_r')$) yields
+\[
+\E[D_\alpha(S\nu \,\|\, \nu)]
+\ge \frac{1 - e^{-1}}{12(\alpha - 1)\,2^{r + r/2 + r + 1}}\,(1 \wedge B_r')
+= c_{\mathrm{lo}}(\alpha,r)\,(1 \wedge B_r').
+\]
+Taking the maximum over $r \in \{2,\alpha\}$ completes the proof.
+\end{IEEEproof}
+
+\section{Exact Asymptotic Exponent, Minimax Dual, and Quenched Threshold}\label{sec:asymptotic}
+We now specialize Theorem~\ref{thm:oneshot} to $n$ uses of a DMC $W$, where $\nu = P_Y^{\otimes n}$ has $\log_2(1/\nu_{\min}) = n\log_2(1/P_{Y,\min})$, $M = \lceil 2^{nR} \rceil$, and $A_r(X^n) = \prod_{k=1}^{n} a_r(X_k)$.
+
+\begin{theorem}[Exact Quenched i.i.d.\ R\'enyi Resolvability Exponent]\label{thm:asymptotic}
+Let $W \colon \cX \to \cP(\cY)$ be a finite-alphabet DMC, $P \in \cP(\cX)$, $\alpha \in [2,\infty)$, and $R \ge 0$.
+\begin{enumerate}
+  \item If $(P,W)$ is degenerate ($W(\cdot \mid x) = P_Y$ for all $x \in \supp(P)$), then $D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n}) = 0$ surely for every $n \ge 1$, so $E_{\mathrm{iid}}(R,\alpha) = +\infty$.
+  \item If $(P,W)$ is non-degenerate, the limit $E_{\mathrm{iid}}(R,\alpha)$ in~\eqref{eq:quenched-exp-def} exists and equals
+  \begin{equation}\label{eq:exact-exp-primal}
+  E_{\mathrm{iid}}(R,\alpha) = \pos{\min\bigl(F_2(R),\, F_\alpha(R)\bigr) - R}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Part~1 is immediate because $Q_{\cC_n} = P_Y^{\otimes n}$ surely. Assume now that $(P,W)$ is non-degenerate, and fix $r \in \{2,\alpha\}$. Let $\cT_n$ denote the set of empirical types of length-$n$ sequences in $(\supp P)^n$, and let $T_V \subset (\supp P)^n$ be the type class of $V \in \cT_n$. By standard method-of-types bounds~\cite{CsiszarKorner11}, $|\cT_n| \le (n+1)^{|\supp P|}$ and
+\begin{equation}\label{eq:type-bounds}
+(n + 1)^{-|\supp P|} 2^{-n D(V \| P)} \le P^{\otimes n}(T_V) \le 2^{-n D(V \| P)}
+\qquad \text{for all } V \in \cT_n.
+\end{equation}
+For every $x^n \in T_V$, multiplicativity gives $A_r(x^n) = \prod_{x \in \supp(P)} a_r(x)^{n V(x)} = 2^{n h_r(V)}$. Because $M = \lceil 2^{nR} \rceil$ satisfies $2^{nR} \le M \le 2^{nR + 1}$ for every $R \ge 0$ and $n \ge 1$, we have
+\begin{equation}\label{eq:ceiling-sandwich}
+2^{-r}\,2^{-n\pos{rR - h_r(V)}}
+\;\le\;
+1 \wedge \frac{2^{n h_r(V)}}{M^r}
+\;\le\;
+2^{-n\pos{rR - h_r(V)}}.
+\end{equation}
+Write $\Phi_r(V) := D(V \,\|\, P) + \pos{rR - h_r(V)}$. Summing over $V \in \cT_n$ and using~\eqref{eq:type-bounds}--\eqref{eq:ceiling-sandwich},
+\[
+B_r = M \sum_{V \in \cT_n} P^{\otimes n}(T_V)\left(1 \wedge \frac{2^{n h_r(V)}}{M^r}\right)
+\le 2^{nR + 1}\,(n + 1)^{|\supp P|}\,2^{-n F_r(R)},
+\]
+since $\Phi_r(V) \ge F_r(R)$ for all $V \in \cT_n \subset \cP(\supp P)$. Hence
+\begin{equation}\label{eq:Br-liminf}
+\liminf_{n\to\infty} -\frac{1}{n}\log_2 B_r \ge F_r(R) - R.
+\end{equation}
+
+For the matching lower bound on $B_r'$, continuity of $\Phi_r$ on the compact simplex $\cP(\supp P)$ guarantees existence of a minimizer $V^* \in \cP(\supp P)$ with $\Phi_r(V^*) = F_r(R)$. We claim that $h_r(V^*) > 0$. Indeed, since $(P,W)$ is non-degenerate,~\eqref{eq:ar-ge-1} implies $h_r(P) > 0$. For any $V \in \cP(\supp P)$ with $h_r(V) = 0$:
+\begin{itemize}
+  \item if $R > 0$, then $\Phi_r(V) = D(V \,\|\, P) + rR \ge rR > \pos{rR - h_r(P)} = \Phi_r(P)$;
+  \item if $R = 0$, then $h_r(V) = 0 < h_r(P)$ forces $V \ne P$, so $\Phi_r(V) = D(V \,\|\, P) > 0 = \Phi_r(P)$.
+\end{itemize}
+Thus $h_r(V^*) > 0$ in all cases. Choose a sequence of types $V_n \in \cT_n$ converging to $V^*$ as $n \to \infty$. By continuity of $h_r$, we have $h_r(V_n) \ge \frac{1}{2} h_r(V^*) > 0$ for all sufficiently large $n$, whence $n h_r(V_n) \ge 2r$ and $A_r(x^n) = 2^{n h_r(V_n)} \ge 4^r$ for every $x^n \in T_{V_n}$ and all large $n$. Retaining only the type class $T_{V_n}$ in $B_r'$ and applying~\eqref{eq:type-bounds}--\eqref{eq:ceiling-sandwich} gives, for all large $n$,
+\[
+B_r' \ge 2^{nR}\,(n + 1)^{-|\supp P|}\,2^{-r}\,2^{-n \Phi_r(V_n)}.
+\]
+Taking $-\frac{1}{n}\log_2$ and letting $n \to \infty$ yields $\limsup_{n\to\infty} -\frac{1}{n}\log_2 B_r' \le \lim_{n\to\infty} \Phi_r(V_n) - R = F_r(R) - R$. Since $B_r' \le B_r$, combining with~\eqref{eq:Br-liminf} proves that
+\begin{equation}\label{eq:Br-limit}
+\lim_{n\to\infty} -\frac{1}{n}\log_2 B_r = \lim_{n\to\infty} -\frac{1}{n}\log_2 B_r' = F_r(R) - R
+\qquad \text{for } r \in \{2,\alpha\}.
+\end{equation}
+
+Now apply Theorem~\ref{thm:oneshot}. Because $-\frac{1}{n}\log_2(1 \wedge u) = \pos{-\frac{1}{n}\log_2 u}$ for every $u > 0$, continuity of $x \mapsto \pos{x}$ together with~\eqref{eq:Br-limit} and the subexponential prefactors $\frac{1}{n}\log_2\bigl(C_{\mathrm{up}}(\alpha)(1 + n\log_2(1/P_{Y,\min}))\bigr) \to 0$ and $\frac{1}{n}\log_2 c_{\mathrm{lo}}(\alpha,r) \to 0$ gives
+\begin{align*}
+\liminf_{n\to\infty} -\frac{1}{n}\log_2 \E_{\cC_n}\bigl[D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})\bigr]
+&\ge \lim_{n\to\infty} \pos{-\frac{1}{n}\log_2(B_2 + B_\alpha)}
+= \pos{\min(F_2(R), F_\alpha(R)) - R}, \\
+\limsup_{n\to\infty} -\frac{1}{n}\log_2 \E_{\cC_n}\bigl[D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})\bigr]
+&\le \lim_{n\to\infty} \pos{-\frac{1}{n}\log_2 \max(B_2', B_\alpha')}
+= \pos{\min(F_2(R), F_\alpha(R)) - R},
+\end{align*}
+which completes the proof.
+\end{IEEEproof}
+
+Next, we dualize $F_r(R) - R$ directly—without invoking external minimax machinery—to expose the exact relationship between the quenched exponent and Yu's annealed exponent~\cite{Yu25}. For $r \in [2,\infty)$ and $s \in [0,1]$, define the exponentially tilted input distribution
+\begin{equation}\label{eq:tilted-law}
+V_{r,s}(x) := \frac{P(x)\,a_r(x)^s}{Z_r(s)}, \qquad x \in \supp(P),
+\qquad \text{and } Q_r := V_{r,1}.
+\end{equation}
+
+\begin{theorem}[Exact Minimax Dual and Quenched-vs-Annealed Criterion]\label{thm:dual}
+Let $(P,W)$ be a finite-alphabet DMC pair and $\alpha \in [2,\infty)$.
+\begin{enumerate}
+  \item For every $r \in [2,\infty)$ and $R \ge 0$,
+  \begin{equation}\label{eq:dual-identity}
+  F_r(R) - R = \max_{s \in [0,1]} \phi_r(s;R)
+  = \max_{s \in [0,1]} \left\{(sr - 1)R - \log_2 \sum_{x \in \supp(P)} P(x)\,a_r(x)^s\right\},
+  \end{equation}
+  where $\phi_r(\cdot;R)$ is concave on $[0,1]$ with derivative $\phi_r'(s;R) = rR - h_r(V_{r,s})$. If $s^* \in [0,1]$ maximizes $\phi_r(\cdot;R)$, then $V_{r,s^*}$ attains the primal minimum $F_r(R)$.
+  \item For every non-degenerate $(P,W)$ and every $R \ge 0$,
+  \begin{equation}\label{eq:dual-exp}
+  E_{\mathrm{iid}}(R,\alpha) = \pos{\min_{r \in \{2,\alpha\}} \max_{s \in [0,1]} \phi_r(s;R)}.
+  \end{equation}
+  \item For every $R > D_\alpha(P_{XY} \,\|\, P_X P_Y)$, comparing~\eqref{eq:dual-exp} with the annealed exponent~\eqref{eq:yu-annealed-exp} ($\Eann(R,\alpha) = \min\{\phi_2(1;R), \phi_\alpha(1;R)\} > 0$), we have $E_{\mathrm{iid}}(R,\alpha) \ge \Eann(R,\alpha)$, with equality if and only if there exists a minimizing branch $r \in \arg\min_{r' \in \{2,\alpha\}} \phi_{r'}(1;R)$ satisfying
+  \begin{equation}\label{eq:eq-criterion}
+  rR \ge \E_{Q_r}[\log_2 a_r(X)].
+  \end{equation}
+  In particular, equality $E_{\mathrm{iid}}(R,\alpha) = \Eann(R,\alpha)$ holds for all $R > D_\alpha(P_{XY} \,\|\, P_X P_Y)$ whenever $a_2$ and $a_\alpha$ are constant on $\supp(P)$, and holds on every DMC for all sufficiently large $R \ge \max_{r \in \{2,\alpha\}} \frac{1}{r}\E_{Q_r}[\log_2 a_r(X)]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+1) For any $V \in \cP(\supp P)$ and $s \in [0,1]$, direct substitution of~\eqref{eq:tilted-law} yields the identity
+\begin{equation}\label{eq:gibbs-tilt}
+D(V \,\|\, P) - s h_r(V) = D(V \,\|\, V_{r,s}) - \log_2 Z_r(s).
+\end{equation}
+Since $\pos{rR - h_r(V)} \ge s(rR - h_r(V))$ and $D(V \,\|\, V_{r,s}) \ge 0$, we obtain weak duality:
+\[
+D(V \,\|\, P) + \pos{rR - h_r(V)} - R
+\ge D(V \,\|\, V_{r,s}) + (sr - 1)R - \log_2 Z_r(s)
+\ge \phi_r(s;R),
+\]
+so $F_r(R) - R \ge \max_{s \in [0,1]} \phi_r(s;R)$.
+
+Differentiating $\phi_r(s;R)$ with respect to $s \in [0,1]$ gives $\phi_r'(s;R) = rR - h_r(V_{r,s})$ and $\phi_r''(s;R) = -(\ln 2)\,\Var_{V_{r,s}}(\log_2 a_r(X)) \le 0$, so $\phi_r(\cdot;R)$ is smooth and concave on $[0,1]$. Let $s^* \in [0,1]$ maximize $\phi_r(\cdot;R)$, and set $V^* := V_{r,s^*}$.
+\begin{itemize}
+  \item If $s^* = 0$, then $\phi_r'(0;R) = rR - h_r(V^*) \le 0$, so $\pos{rR - h_r(V^*)} = 0 = s^*(rR - h_r(V^*))$.
+  \item If $s^* = 1$, then $\phi_r'(1;R) = rR - h_r(V^*) \ge 0$, so $\pos{rR - h_r(V^*)} = rR - h_r(V^*) = s^*(rR - h_r(V^*))$.
+  \item If $s^* \in (0,1)$, then $\phi_r'(s^*;R) = rR - h_r(V^*) = 0$, so again $\pos{rR - h_r(V^*)} = 0 = s^*(rR - h_r(V^*))$.
+\end{itemize}
+In all three cases, evaluating~\eqref{eq:gibbs-tilt} at $V = V^*$ gives
+\[
+F_r(R) - R \le D(V^* \,\|\, P) + s^*(rR - h_r(V^*)) - R = D(V^* \,\|\, V^*) + \phi_r(s^*;R) = \phi_r(s^*;R),
+\]
+proving~\eqref{eq:dual-identity} and optimality of $V^* = V_{r,s^*}$.
+
+2) Immediate from Theorem~\ref{thm:asymptotic} and~\eqref{eq:dual-identity}.
+
+3) Let $R > D_\alpha(P_{XY} \,\|\, P_X P_Y)$. By~\eqref{eq:Z1-Dr} and monotonicity of R\'enyi divergence in $\alpha$~\cite{vanErvenHarremoes14}, $D_2(P_{XY} \,\|\, P_X P_Y) \le D_\alpha(P_{XY} \,\|\, P_X P_Y) < R$, so $m := \min\{\phi_2(1;R), \phi_\alpha(1;R)\} > 0$. By concavity of $\phi_r(\cdot;R)$ on $[0,1]$, we have $\max_{s \in [0,1]} \phi_r(s;R) = \phi_r(1;R)$ if and only if $\phi_r'(1;R) = rR - \E_{Q_r}[\log_2 a_r(X)] \ge 0$. Let $\mathcal{R}_{\min} := \{r \in \{2,\alpha\} : \phi_r(1;R) = m\}$.
+\begin{itemize}
+  \item If there exists $r \in \mathcal{R}_{\min}$ with $\phi_r'(1;R) \ge 0$, then $m \le \min_{r' \in \{2,\alpha\}} \max_{s \in [0,1]} \phi_{r'}(s;R) \le \max_{s \in [0,1]} \phi_r(s;R) = \phi_r(1;R) = m$, so $E_{\mathrm{iid}}(R,\alpha) = m = \Eann(R,\alpha)$.
+  \item Conversely, if $\phi_r'(1;R) < 0$ for every $r \in \mathcal{R}_{\min}$, then $\max_{s \in [0,1]} \phi_r(s;R) > \phi_r(1;R) = m$ for all $r \in \mathcal{R}_{\min}$, while any $r' \in \{2,\alpha\} \setminus \mathcal{R}_{\min}$ already satisfies $\max_{s \in [0,1]} \phi_{r'}(s;R) \ge \phi_{r'}(1;R) > m$; hence $E_{\mathrm{iid}}(R,\alpha) > m = \Eann(R,\alpha)$.
+\end{itemize}
+Finally, if $a_r(x) \equiv a_r$ is constant on $\supp(P)$, then $\E_{Q_r}[\log_2 a_r(X)] = \log_2 a_r = (r - 1)D_r(P_{XY} \,\|\, P_X P_Y) < r D_r(P_{XY} \,\|\, P_X P_Y) < rR$ for every $R > D_\alpha(P_{XY} \,\|\, P_X P_Y)$, so~\eqref{eq:eq-criterion} holds for all such $R$.
+\end{IEEEproof}
+
+We next determine the exact first-order quenched resolvability threshold—the sharp transition between exponential decay and bounded-away-from-zero expected divergence—and characterize precisely when it falls strictly below the annealed threshold $D_\alpha(P_{XY} \,\|\, P_X P_Y)$.
+
+\begin{theorem}[Exact Quenched First-Order Threshold]\label{thm:threshold}
+Let $(P,W)$ be non-degenerate and $\alpha \in [2,\infty)$. Define
+\begin{equation}\label{eq:quenched-threshold}
+\Rqu(P,W) := \max_{r \in \{2,\alpha\}} R_{r,\mathrm{th}}(P,W),
+\qquad
+R_{r,\mathrm{th}}(P,W) := \inf_{s \in (1/r,1]} \frac{\log_2 \sum_{x \in \supp(P)} P(x)\,a_r(x)^s}{sr - 1}.
+\end{equation}
+\begin{enumerate}
+  \item \emph{Sharp threshold and strong converse in expectation:} If $R > \Rqu(P,W)$, then $E_{\mathrm{iid}}(R,\alpha) > 0$ and $\E_{\cC_n}[D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})] \to 0$ exponentially fast. If $R < \Rqu(P,W)$, then
+  \begin{equation}\label{eq:strong-converse-exp}
+  \liminf_{n\to\infty} \E_{\cC_n}\!\left[D_\alpha\bigl(Q_{\cC_n} \,\|\, P_Y^{\otimes n}\bigr)\right]
+  \ge \min_{r \in \{2,\alpha\}} c_{\mathrm{lo}}(\alpha,r) > 0.
+  \end{equation}
+  \item \emph{Universal sandwich:}
+  \begin{equation}\label{eq:threshold-sandwich}
+  I(X;Y)
+  \;\le\; \E_P\bigl[D_\alpha\bigl(W(\cdot \mid X) \,\|\, P_Y\bigr)\bigr]
+  \;\le\; \Rqu(P,W)
+  \;\le\; D_\alpha(P_{XY} \,\|\, P_X P_Y).
+  \end{equation}
+  \item \emph{Exact strict-separation criterion:} Strict inequality $\Rqu(P,W) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$ holds if and only if
+  \begin{equation}\label{eq:strict-thresh-iff}
+  \E_{Q_\alpha}[\log_2 a_\alpha(X)] > \alpha\,D_\alpha(P_{XY} \,\|\, P_X P_Y).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+1) Fix $r \in \{2,\alpha\}$ and $R \ge 0$. For $s \in [0,1/r]$, we have $(sr - 1)R \le 0$ and $\log_2 Z_r(s) \ge 0$ (since $a_r(x) \ge 1$), so $\phi_r(s;R) \le 0$. Consequently, by Theorem~\ref{thm:dual},
+\[
+F_r(R) - R > 0
+\iff \exists\,s \in (1/r,1] \text{ with } \phi_r(s;R) > 0
+\iff R > R_{r,\mathrm{th}}(P,W).
+\]
+Taking the minimum over $r \in \{2,\alpha\}$ yields $\min(F_2(R), F_\alpha(R)) - R > 0$ whenever $R > \Rqu(P,W)$, so $E_{\mathrm{iid}}(R,\alpha) > 0$ by Theorem~\ref{thm:asymptotic}. Conversely, suppose $0 \le R < \Rqu(P,W)$. If $R = 0$, then $M = 1$ gives $Q_{\cC_n} = W^n(\cdot \mid X^n(1))$, so $\E[D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})] = n\,\E_P[D_\alpha(W(\cdot \mid X) \,\|\, P_Y)] = \frac{n}{\alpha - 1} h_\alpha(P) \to +\infty$, which trivially satisfies~\eqref{eq:strong-converse-exp}. If $R \in (0, \Rqu(P,W))$, pick $r \in \{2,\alpha\}$ with $R < R_{r,\mathrm{th}}(P,W)$. Then $\phi_r(s;R) < 0$ for every $s \in (1/r,1]$, while for $s \in [0,1/r]$ we have $\phi_r(s;R) \le (sr - 1)R - s h_r(P) < 0$ (since $h_r(P) > 0$, $R > 0$, and $sr - 1 \le 0$ with strict inequality at $s = 0$). By compactness of $[0,1]$ and continuity of $\phi_r(\cdot;R)$, $\max_{s \in [0,1]} \phi_r(s;R) = F_r(R) - R < 0$, so~\eqref{eq:Br-limit} implies $B_r' \to \infty$ exponentially fast, whence $1 \wedge B_r' = 1$ for all large $n$ and Theorem~\ref{thm:oneshot} yields~\eqref{eq:strong-converse-exp}.
+
+2) Evaluating~\eqref{eq:quenched-threshold} at $s = 1$ gives $R_{r,\mathrm{th}}(P,W) \le \frac{\log_2 Z_r(1)}{r - 1} = D_r(P_{XY} \,\|\, P_X P_Y) \le D_\alpha(P_{XY} \,\|\, P_X P_Y)$ for $r \in \{2,\alpha\}$, establishing the upper bound of~\eqref{eq:threshold-sandwich}. For the lower bound, Jensen's inequality on $\log_2 Z_\alpha(s)$ gives $\log_2 Z_\alpha(s) \ge s h_\alpha(P) = s(\alpha - 1)\E_P[D_\alpha(W(\cdot \mid X) \,\|\, P_Y)]$. Since $s \in (1/\alpha, 1]$ satisfies $s(\alpha - 1) = s\alpha - s \ge s\alpha - 1 > 0$, we have $\frac{s(\alpha - 1)}{s\alpha - 1} \ge 1$ for every $s \in (1/\alpha, 1]$, whence
+\[
+\Rqu(P,W) \ge R_{\alpha,\mathrm{th}}(P,W) \ge \E_P\bigl[D_\alpha\bigl(W(\cdot \mid X) \,\|\, P_Y\bigr)\bigr] \ge \E_P\bigl[D_1\bigl(W(\cdot \mid X) \,\|\, P_Y\bigr)\bigr] = I(X;Y),
+\]
+using monotonicity of $D_\alpha$ in $\alpha$~\cite{vanErvenHarremoes14}.
+
+3) Define $g(s) := \log_2 Z_\alpha(s) - (\alpha s - 1) D_\alpha(P_{XY} \,\|\, P_X P_Y)$ on $[0,1]$. Because $\log_2 Z_\alpha$ is convex, $g$ is convex on $[0,1]$ with $g(1) = 0$ and $g'(1) = \E_{Q_\alpha}[\log_2 a_\alpha(X)] - \alpha D_\alpha(P_{XY} \,\|\, P_X P_Y)$. Notice that $R_{\alpha,\mathrm{th}}(P,W) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$ if and only if there exists $s \in (1/\alpha, 1)$ with $g(s) < 0$.
+\begin{itemize}
+  \item If $g'(1) > 0$, then $g(1 - \varepsilon) < 0$ for small $\varepsilon > 0$ with $1 - \varepsilon \in (1/\alpha, 1)$, so $R_{\alpha,\mathrm{th}}(P,W) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$.
+  \item If $g'(1) \le 0$, then convexity gives $g(s) \ge g(1) + g'(1)(s - 1) \ge 0$ for all $s \in [0,1]$, so $R_{\alpha,\mathrm{th}}(P,W) = D_\alpha(P_{XY} \,\|\, P_X P_Y)$.
+\end{itemize}
+Thus $R_{\alpha,\mathrm{th}}(P,W) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$ if and only if~\eqref{eq:strict-thresh-iff} holds. When $\alpha = 2$, $\Rqu = R_{2,\mathrm{th}}$ and we are done. When $\alpha > 2$, either $D_2(P_{XY} \,\|\, P_X P_Y) < D_\alpha(P_{XY} \,\|\, P_X P_Y)$, in which case $R_{2,\mathrm{th}} \le D_2 < D_\alpha$ so $\Rqu < D_\alpha \iff R_{\alpha,\mathrm{th}} < D_\alpha$; or $D_2 = D_\alpha$, in which case strict monotonicity of R\'enyi divergence~\cite{vanErvenHarremoes14} forces $W(y \mid x)/P_Y(y)$ to equal a constant $c > 1$ on $\supp(P_{XY})$, hence $a_\alpha(x) = \sum_y W(y \mid x) c^{\alpha - 1} = c^{\alpha - 1}$ is constant on $\supp(P)$, giving both $R_{\alpha,\mathrm{th}} = D_\alpha$ and $\E_{Q_\alpha}[\log_2 a_\alpha(X)] = (\alpha - 1)D_\alpha < \alpha D_\alpha$. Thus~\eqref{eq:strict-thresh-iff} is necessary and sufficient in all cases.
+\end{IEEEproof}
+
+\section{Explicit Separation Phenomena and Benchmarks}\label{sec:separation}
+We now demonstrate quantitatively that the quenched and annealed regimes separate sharply across both exponents and first-order thresholds, including at order $\alpha = 2$, and that quenched divergence can decay exponentially while annealed divergence diverges linearly. Every strict separation claim in Theorem~\ref{thm:separation} is proved using elementary rational arithmetic; high-precision numerical values for these benchmarks and a noisy skewed binary symmetric channel (BSC) are collected in Table~\ref{tab:benchmarks}.
+
+Let $R_\alpha^*(P,W)$ denote the deterministic (best-codebook) first-order R\'enyi resolvability threshold: the infimum of rates $R \ge 0$ for which there exists a sequence of deterministic codebooks $\cC_n$ of size $M = \lceil 2^{nR} \rceil$ satisfying $D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n}) \to 0$.
+
+\begin{theorem}[Strict Quenched-vs-Annealed Separations on the Binary Identity Channel]\label{thm:separation}
+Let $W = I_2$ be the noiseless binary identity channel on $\{0,1\}$.
+\begin{enumerate}
+  \item \emph{Strict exponent separation above the annealed threshold ($\alpha = 3$):} Take $P = (1/64, 63/64)$ and $R = 13/4$. Then $R > D_3(P_{XY} \,\|\, P_X P_Y) > 3 > 1 \ge R_\infty^*(P,I_2) \ge R_3^*(P,I_2)$, and
+  \begin{equation}\label{eq:sep-exp-a3}
+  E_{\mathrm{iid}}\!\left(\tfrac{13}{4}, 3\right) \ge \frac{5}{8} > \frac{1}{2} > \Eann\!\left(\tfrac{13}{4}, 3\right).
+  \end{equation}
+  \item \emph{Strict threshold and exponent separation at $\alpha = 2$:} Take $P = (1/64, 63/64)$ and $\alpha = 2$. Then
+  \begin{equation}\label{eq:sep-a2}
+  R_{2,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2) \le \frac{3}{2}\log_2\!\left(\frac{3}{2}\right) < 1 = D_2(P_{XY} \,\|\, P_X P_Y),
+  \end{equation}
+  and at $R = 6/5 > D_2(P_{XY} \,\|\, P_X P_Y)$,
+  \begin{equation}\label{eq:sep-exp-a2}
+  E_{\mathrm{iid}}\!\left(\tfrac{6}{5}, 2\right) > \frac{4}{5} - \log_2\!\left(\frac{3}{2}\right) > \frac{1}{5} = \Eann\!\left(\tfrac{6}{5}, 2\right).
+  \end{equation}
+  \item \emph{Three-way first-order threshold separation ($\alpha = 3$):} For $P = (1/64, 63/64)$,
+  \begin{equation}\label{eq:three-way}
+  R_3^*(P, I_2) \le 1 < \frac{3}{2} < R_{3,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2) \le 2 < 3 < D_3(P_{XY} \,\|\, P_X P_Y) = R_{3,\mathrm{iid}}^{\mathrm{ann}}(P, I_2).
+  \end{equation}
+  \item \emph{Exponential quenched decay with linear annealed divergence:} Take $P = (1/16, 15/16)$, $\alpha = 3$, and $R = 37/20 = 1.85$. Then $E_{\mathrm{iid}}(37/20, 3) > 3/160 > 0$, so $\E_{\cC_n}[D_3(Q_{\cC_n} \,\|\, P^{\otimes n})] \to 0$ exponentially fast, whereas the annealed conditional R\'enyi divergence diverges linearly:
+  \begin{equation}\label{eq:linear-blowup}
+  D_3\bigl(Q_{Y^n \mid \cC_n} \,\|\, P^{\otimes n} \mid P_{\cC_n}\bigr)
+  = n\bigl(D_3(P_{XY} \,\|\, P_X P_Y) - R\bigr) + O(1),
+  \qquad D_3(P_{XY} \,\|\, P_X P_Y) - R > \frac{3}{20}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+For $W = I_2$ and $P = (q, 1-q)$ with $q \in (0,1)$, we have $P_Y = P$, $a_r(x) = P(x)^{1 - r}$, $Z_2(1) = \sum_x P(x) P(x)^{-1} = 2$ (so $D_2(P_{XY} \,\|\, P_X P_Y) = 1$), and $c := Z_3(1) = \frac{1}{q} + \frac{1}{1-q}$ (so $D_3(P_{XY} \,\|\, P_X P_Y) = \frac{1}{2}\log_2 c$).
+
+\emph{Exact cubic moment identity and deterministic threshold bound.}
+For any binary distribution $P = (q, 1-q)$ on $W = I_2$ and any $M \ge 1$, expanding $S_n^3 = M^{-3}\sum_{i,j,k=1}^{M} L_i L_j L_k$ into $M(M-1)(M-2)$ triples of distinct indices (contributing $1$ each), $3M(M-1)$ triples with two equal indices (contributing $\E\int L_1^2\,d\nu_n = Z_2(1)^n = 2^n$ each), and $M$ triples with all three equal (contributing $\E\int L_1^3\,d\nu_n = c^n$ each) yields
+\begin{equation}\label{eq:cubic-moment-exact}
+\E_{\cC_n}\!\left[\int S_n^3\,d\nu_n\right] - 1
+= \frac{(M-1)(M-2) + 3(M-1) 2^n + c^n - M^2}{M^2}
+= \frac{3(M - 1)(2^n - 1) + c^n - 1}{M^2}.
+\end{equation}
+For the deterministic threshold bound $R_\infty^*(P, I_2) \le 1$, fix any $R > 1$ and $M = \lceil 2^{nR} \rceil$. The integer capacities $u(x^n) := \lfloor (M + 2^n) P^{\otimes n}(x^n) \rfloor$ satisfy $\sum_{x^n \in \{0,1\}^n} u(x^n) > \sum_{x^n} \bigl((M + 2^n) P^{\otimes n}(x^n) - 1\bigr) = M$, so there exist nonnegative integers $m(x^n) \le u(x^n)$ summing to $M$. Forming a deterministic codebook $\cC_n$ with multiplicity $m(x^n)$ at each $x^n$ yields $Q_{\cC_n}(x^n) / P^{\otimes n}(x^n) = m(x^n) / (M P^{\otimes n}(x^n)) \le 1 + 2^n / M$, hence $D_3(Q_{\cC_n} \,\|\, P^{\otimes n}) \le D_\infty(Q_{\cC_n} \,\|\, P^{\otimes n}) \le \log_2(1 + 2^n / M) \to 0$. Thus $R_3^*(P, I_2) \le R_\infty^*(P, I_2) \le 1$.
+
+\emph{Proof of (1).}
+Set $q = 1/64$ and $R = 13/4$. Then $c = 64 + 64/63 \in (64, 66)$, so $6 < \log_2 c < 13/2$ (as $66^2 = 4356 < 8192 = 2^{13}$) and $3 < D_3(P_{XY} \,\|\, P_X P_Y) < 13/4 = R$. By Theorem~\ref{thm:dual}, evaluating the two branches at $(r,s) = (2,1)$ and $(r,s) = (3,1/2)$ gives
+\begin{align*}
+\phi_2(1; \tfrac{13}{4}) &= \frac{13}{4} - \log_2 2 = \frac{9}{4}, \\
+\phi_3(\tfrac{1}{2}; \tfrac{13}{4}) &= \left(\frac{3}{2} - 1\right)\frac{13}{4} - \log_2\!\left(\frac{1}{64}\cdot 64 + \frac{63}{64}\cdot\frac{64}{63}\right) = \frac{13}{8} - 1 = \frac{5}{8},
+\end{align*}
+so $E_{\mathrm{iid}}(13/4, 3) \ge \min(9/4, 5/8) = 5/8$. Meanwhile,~\eqref{eq:cubic-moment-exact} gives directly (and independently confirms~\cite[Theorem~4]{Yu25}) that since $M \asymp 2^{13n/4}$, both terms in~\eqref{eq:cubic-moment-exact} decay exponentially and
+\[
+\Eann\!\left(\tfrac{13}{4}, 3\right) = \min\bigl(R - 1,\; 2R - \log_2 c\bigr) = \frac{13}{2} - \log_2\!\left(64 + \frac{64}{63}\right) < \frac{13}{2} - 6 = \frac{1}{2},
+\]
+establishing~\eqref{eq:sep-exp-a3}.
+
+\emph{Proof of (2).}
+For $q = 1/64$ and $\alpha = 2$, evaluate~\eqref{eq:quenched-threshold} at $s = 5/6$: since $q^{1/6} = (1/64)^{1/6} = 1/2$ and $(63/64)^{1/6} < 1$, we have $Z_2(5/6) = q^{1/6} + (1 - q)^{1/6} < 3/2$. Because $(3/2)^5 = 243/32 < 256/32 = 8 = 2^3$, we have $\log_2(3/2) < 3/5$, and therefore
+\[
+R_{2,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2)
+\le \frac{\log_2 Z_2(5/6)}{2(5/6) - 1}
+< \frac{3}{2}\log_2\!\left(\frac{3}{2}\right)
+< \frac{9}{10} < 1 = D_2(P_{XY} \,\|\, P_X P_Y).
+\]
+At $R = 6/5$, Theorem~\ref{thm:dual} at $s = 5/6$ gives
+\[
+E_{\mathrm{iid}}\!\left(\tfrac{6}{5}, 2\right)
+\ge \phi_2(\tfrac{5}{6}; \tfrac{6}{5})
+= \frac{2}{3}\cdot\frac{6}{5} - \log_2 Z_2(\tfrac{5}{6})
+> \frac{4}{5} - \log_2\!\left(\frac{3}{2}\right)
+> \frac{4}{5} - \frac{3}{5} = \frac{1}{5} = R - 1 = \Eann\!\left(\tfrac{6}{5}, 2\right).
+\]
+
+\emph{Proof of (3).}
+We already proved $R_3^*(P,I_2) \le 1$ and $3 < D_3(P_{XY} \,\|\, P_X P_Y) = R_{3,\mathrm{iid}}^{\mathrm{ann}}(P,I_2)$ (since by~\eqref{eq:cubic-moment-exact}, $D_3(Q_{Y^n|\cC_n} \,\|\, P^{\otimes n} \mid P_{\cC_n}) \to 0$ iff $R > \frac{1}{2}\log_2 c = D_3$). For the upper bound on $R_{3,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2)$, evaluating~\eqref{eq:quenched-threshold} at $s = 1/2$ for $r = 3$ gives $Z_3(1/2) = 1 + 1 = 2$, so $R_{3,\mathrm{th}} \le \frac{\log_2 2}{3/2 - 1} = 2$; combined with $R_{2,\mathrm{th}} < 1$ from~(2), this gives $R_{3,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2) \le 2$. For the lower bound, test the primal objective~\eqref{eq:Fr-def} at $R = 3/2$ and $V = (3/8, 5/8)$:
+\[
+h_3(V) = \frac{3}{8}\log_2(64^2) + \frac{5}{8}\log_2\!\left(\frac{64}{63}\right)^2 > \frac{3}{8}\cdot 12 = \frac{9}{2} = 3R,
+\]
+so $\pos{3R - h_3(V)} = 0$. Meanwhile, since $40/63 < 2/3$ (as $120 < 126$) and $4 < 9$,
+\[
+24^3 \cdot \left(\frac{40}{63}\right)^5 < 24^3 \cdot \left(\frac{2}{3}\right)^5 = \frac{2^{14}}{9} < 2^{12},
+\]
+whence
+\[
+D(V \,\|\, P) = \frac{3}{8}\log_2(24) + \frac{5}{8}\log_2\!\left(\frac{40}{63}\right)
+= \frac{1}{8}\log_2\!\left(24^3 \left(\frac{40}{63}\right)^5\right) < \frac{12}{8} = \frac{3}{2} = R.
+\]
+Hence $F_3(3/2) - 3/2 \le D(V \,\|\, P) - 3/2 < 0$, which by Theorem~\ref{thm:threshold} implies $R_{3,\mathrm{iid}}^{\mathrm{quenched}}(P, I_2) > 3/2$.
+
+\emph{Proof of (4).}
+Set $q = 1/16$, $\alpha = 3$, and $R = 37/20 = 1.85$. Then $c = 16 + 16/15 = 256/15 > 16 = 2^4$, so $D_3(P_{XY} \,\|\, P_X P_Y) = \frac{1}{2}\log_2(256/15) = 4 - \frac{1}{2}\log_2 15 > 2$ (as $15 < 16$), hence $D_3(P_{XY} \,\|\, P_X P_Y) - R > 2 - 37/20 = 3/20$. Since $c^n / M^2 \asymp 2^{2n(D_3 - R)}$ grows exponentially and dominates $3(M-1)(2^n - 1)/M^2 \asymp 2^{n(1 - R)} \to 0$, taking $\frac{1}{2}\log_2$ in~\eqref{eq:cubic-moment-exact} yields~\eqref{eq:linear-blowup}. For the quenched exponent, evaluate Theorem~\ref{thm:dual} at $(r,s) = (2,1)$ and $(r,s) = (3,5/8)$:
+\begin{itemize}
+  \item $\phi_2(1; 37/20) = 37/20 - 1 = 17/20$.
+  \item At $s = 5/8$, $1 - 2s = -1/4$, so $Z_3(5/8) = (1/16)^{-1/4} + (15/16)^{-1/4} = 2 + (16/15)^{1/4}$. By Bernoulli's inequality $(1 + x)^{1/4} < 1 + x/4$ ($x > 0$), $(16/15)^{1/4} < 1 + 1/60 = 61/60$, so $Z_3(5/8) < 181/60$. Because $(181/60)^5 = 249.825\ldots < 256 = 2^8$ (exact integer check: $181^5 = 194{,}264{,}509{,}881 < 199{,}065{,}600{,}000 = 256 \cdot 60^5$), we have $\log_2 Z_3(5/8) < 8/5$. Therefore
+  \[
+  \phi_3(\tfrac{5}{8}; \tfrac{37}{20})
+  = \left(\frac{15}{8} - 1\right)\frac{37}{20} - \log_2 Z_3(\tfrac{5}{8})
+  > \frac{259}{160} - \frac{8}{5} = \frac{3}{160} > 0.
+  \]
+\end{itemize}
+Hence $E_{\mathrm{iid}}(37/20, 3) > 3/160 > 0$, proving exponential decay of $\E_{\cC_n}[D_3(Q_{\cC_n} \,\|\, P^{\otimes n})]$.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\caption{Quenched vs.\ Annealed Thresholds and Exponents on Representative DMCs ($D_\alpha := D_\alpha(P_{XY}\|P_X P_Y)$)}
+\label{tab:benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Channel $(P, W)$ & $\alpha$ & Rate $R$ & $\Rqu$ & $D_\alpha$ & $E_{\mathrm{iid}}(R,\alpha)$ & $\Eann(R,\alpha)$ \\
+\midrule
+$I_2$, $P = (1/64, 63/64)$ & $3$ & $3.25$ & $1.999979$ & $3.011360$ & $0.927282$ & $0.477280$ \\
+$I_2$, $P = (1/64, 63/64)$ & $2$ & $1.20$ & $0.861415$ & $1.000000$ & $0.230399$ & $0.200000$ \\
+$I_2$, $P = (1/16, 15/16)$ & $3$ & $1.85$ & $1.819786$ & $2.046555$ & $0.027773$ & diverges ($+0.1966n$) \\
+$\mathrm{BSC}(0.10)$, $P = (0.05, 0.95)$ & $4$ & $1.45$ & $0.806831$ & $1.232359$ & $0.888112$ & $0.652922$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Noisy-Channel Separation and Numerical Cross-Check]
+The quenched-vs-annealed gap is not confined to noiseless channels. As recorded in the final row of Table~\ref{tab:benchmarks}, for a skewed binary symmetric channel $\mathrm{BSC}(0.10)$ with input prior $P = (0.05, 0.95)$ and $\alpha = 4$, one has $I(X;Y) \approx 0.1152$, $R_{4,\mathrm{iid}}^{\mathrm{quenched}} \approx 0.8068 < D_4(P_{XY} \,\|\, P_X P_Y) \approx 1.2324$, and at $R = 1.45$ the quenched exponent $E_{\mathrm{iid}}(1.45, 4) \approx 0.8881$ (attained at $s^* \approx 0.7287$) strictly exceeds the annealed exponent $\Eann(1.45, 4) \approx 0.6529$. In addition to the analytical proofs above, exact multinomial enumeration over all codebook compositions on $300$ random and adversarial channels (covering extreme priors, zero-entry channels, and non-integer orders $\alpha \in [2.01, 5.5]$) confirmed zero violations of the explicit one-shot constants in Theorem~\ref{thm:oneshot}.
+\end{remark}
+
+\section{Application to Wiretap Channels Under Expected and Semantic R\'enyi Secrecy}\label{sec:wiretap}
+Consider a discrete memoryless wiretap channel $W_{Y,Z \mid X}$ with legitimate channel marginal $W_{Y \mid X}$, eavesdropper channel marginal $W_{Z \mid X}$, input distribution $P_X$, and target eavesdropper distribution $P_Z = P_X W_{Z \mid X}$~\cite{Wyner75,Hayashi06,PariziTelatarMerhav17,YuTan19}. In standard random wiretap binning with message rate $R_m > 0$ and local-randomness (confounding) rate $R_r \ge 0$, let $M_m = \lceil 2^{n R_m} \rceil$ and $M_r = \lceil 2^{n R_r} \rceil$. For each message $w \in \{1,\dots,M_m\}$, draw a subcodebook $\cC_n(w) = (X^n(w,1),\dots,X^n(w,M_r))$ i.i.d.\ from $P_X^{\otimes n}$ (independently across $w$). To send message $w$, the encoder draws $J \sim \mathrm{Unif}\{1,\dots,M_r\}$ and transmits $X^n(w,J)$, inducing the eavesdropper output distribution $Q_{\cC_n(w)}(z^n) = \frac{1}{M_r}\sum_{j=1}^{M_r} W_{Z \mid X}^n(z^n \mid X^n(w,j))$.
+
+For any fixed wiretap codebook $c_n$, let $P_e(w \mid c_n)$ denote the legitimate receiver's decoding error probability given message $w$. The average per-message order-$\alpha$ R\'enyi secrecy metric is $\frac{1}{M_m}\sum_{w=1}^{M_m} D_\alpha(Q_{c_n(w)} \,\|\, P_Z^{\otimes n})$, while the stronger \emph{semantic} (worst-case-message) order-$\alpha$ R\'enyi secrecy metric is $\max_{w} D_\alpha(Q_{c_n(w)} \,\|\, P_Z^{\otimes n})$, which dominates both $D_\alpha(Q_{Z^n \mid W, c_n} \,\|\, P_Z^{\otimes n} \mid P_W)$ and mutual-information leakage $I(W; Z^n \mid \cC_n = c_n)$ uniformly over every message distribution $P_W$.
+
+\begin{corollary}[Expected and Semantic Order-$\alpha$ R\'enyi Secrecy from i.i.d.\ Ensembles]\label{cor:wiretap}
+Let $W_{Y,Z \mid X}$ be a discrete memoryless wiretap channel, $P_X \in \cP(\cX)$ be non-degenerate on $W_{Z \mid X}$, and $\alpha \in [2,\infty)$.
+\begin{enumerate}
+  \item For every $R_m > 0$ and $R_r \ge 0$, the exact i.i.d.\ random-coding exponent of the ensemble-averaged per-message R\'enyi divergence equals the quenched resolvability exponent of $(P_X, W_{Z \mid X})$:
+  \begin{equation}\label{eq:wiretap-exp}
+  \lim_{n\to\infty} -\frac{1}{n}\log_2 \E_{\cC_n}\!\left[\frac{1}{M_m}\sum_{w=1}^{M_m} D_\alpha\bigl(Q_{\cC_n(w)} \,\|\, P_Z^{\otimes n}\bigr)\right]
+  = E_{\mathrm{iid}}(R_r, \alpha).
+  \end{equation}
+  \item Whenever $R_m > 0$ and $R_r > \Rqu(P_X, W_{Z \mid X})$ satisfy $R_m + R_r < I(X;Y)$, there exists a sequence of deterministic wiretap codebooks $\{c_n\}$ of message size $M_m = \lceil 2^{n R_m} \rceil$ achieving simultaneously vanishing maximal decoding error probability $\max_{w \in [M_m]} P_e(w \mid c_n) \to 0$ and semantic order-$\alpha$ R\'enyi secrecy
+  \begin{equation}\label{eq:wiretap-semantic}
+  \liminf_{n\to\infty} -\frac{1}{n}\log_2 \max_{w \in [M_m]} D_\alpha\bigl(Q_{c_n(w)} \,\|\, P_Z^{\otimes n}\bigr)
+  \;\ge\; E_{\mathrm{iid}}(R_r, \alpha) > 0.
+  \end{equation}
+  In particular, i.i.d.\ random binning with message expurgation achieves semantic order-$\alpha$ R\'enyi secrecy at all message rates $R_m < \pos{I(X;Y) - \Rqu(P_X, W_{Z \mid X})}$, strictly improving on the annealed random-coding secrecy rate $I(X;Y) - D_\alpha(P_{XZ} \,\|\, P_X P_Z)$ whenever $\E_{Q_\alpha}[\log_2 a_\alpha(X)] > \alpha D_\alpha(P_{XZ} \,\|\, P_X P_Z)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+1) By identical marginal distribution of the subcodebooks $\cC_n(w)$ across $w \in \{1,\dots,M_m\}$,
+\[
+\E_{\cC_n}\!\left[\frac{1}{M_m}\sum_{w=1}^{M_m} D_\alpha\bigl(Q_{\cC_n(w)} \,\|\, P_Z^{\otimes n}\bigr)\right]
+= \E_{\cC_n(1)}\!\left[D_\alpha\bigl(Q_{\cC_n(1)} \,\|\, P_Z^{\otimes n}\bigr)\right],
+\]
+so~\eqref{eq:wiretap-exp} follows immediately from Theorem~\ref{thm:asymptotic}.
+
+2) Draw a larger i.i.d.\ wiretap codebook $\widetilde{\cC}_n$ with $2 M_m$ independent message subcodebooks of size $M_r = \lceil 2^{n R_r} \rceil$. Since the total codebook rate satisfies $\frac{1}{n}\log_2(2 M_m M_r) \to R_m + R_r < I(X;Y)$, standard random-coding channel coding for $W_{Y \mid X}$~\cite{CsiszarKorner11} (decoding $(w,j)$ jointly at the legitimate receiver) gives $\varepsilon_n := \E[P_e(\widetilde{\cC}_n)] \to 0$, where $P_e(\widetilde{\cC}_n) := \frac{1}{2 M_m}\sum_{w=1}^{2 M_m} P_e(w \mid \widetilde{\cC}_n)$. Meanwhile, letting $L_\alpha(\widetilde{\cC}_n) := \frac{1}{2 M_m}\sum_{w=1}^{2 M_m} D_\alpha(Q_{\widetilde{\cC}_n(w)} \,\|\, P_Z^{\otimes n})$, we have $\delta_n := \E[L_\alpha(\widetilde{\cC}_n)] = \E_{\cC_n(1)}[D_\alpha(Q_{\cC_n(1)} \,\|\, P_Z^{\otimes n})]$ with $-\frac{1}{n}\log_2 \delta_n \to E_{\mathrm{iid}}(R_r,\alpha) > 0$.
+
+By Markov's inequality on nonnegative random variables, $\P(P_e(\widetilde{\cC}_n) > 3\varepsilon_n) \le 1/3$ and $\P(L_\alpha(\widetilde{\cC}_n) > 3\delta_n) \le 1/3$ (with probability $0$ if an expectation vanishes), so there exists a deterministic realization $\widetilde{c}_n$ with $P_e(\widetilde{c}_n) \le 3\varepsilon_n$ and $L_\alpha(\widetilde{c}_n) \le 3\delta_n$. Applying Markov's inequality again to the uniform distribution over $w \in \{1,\dots,2 M_m\}$, strictly fewer than $M_m/2$ messages satisfy $P_e(w \mid \widetilde{c}_n) > 12\varepsilon_n$, and strictly fewer than $M_m/2$ messages satisfy $D_\alpha(Q_{\widetilde{c}_n(w)} \,\|\, P_Z^{\otimes n}) > 12\delta_n$. Deleting these at most $M_m$ messages leaves at least $M_m$ surviving messages; retaining any $M_m$ of them forms a wiretap codebook $c_n$ without increasing any surviving message's decoding error probability or altering its eavesdropper output law $Q_{c_n(w)}$. Thus $\max_{w \in [M_m]} P_e(w \mid c_n) \le 12\varepsilon_n \to 0$ and $\max_{w \in [M_m]} D_\alpha(Q_{c_n(w)} \,\|\, P_Z^{\otimes n}) \le 12\delta_n$, yielding~\eqref{eq:wiretap-semantic}. The final statement follows from Theorem~\ref{thm:threshold}(3).
+\end{IEEEproof}
+
+\section{Discussion, Obstructions for \texorpdfstring{$\alpha \in (1,2)$}{alpha in (1,2)}, and Open Problems}\label{sec:discussion}
+We conclude by highlighting the structural reasons why our proof requires $\alpha \ge 2$ and noting the natural open questions that remain.
+
+\emph{Two structural obstructions for $\alpha \in (1,2)$.}
+Attempting to extend Theorem~\ref{thm:oneshot} directly to $\alpha \in (1,2)$ fails at two distinct points:
+\begin{enumerate}
+  \item \emph{Upper-bound regularity and interpolation failure:} When $\alpha \in (1,2)$, $u \mapsto u^\alpha$ fails to be $C^2$ at $u = 0$ ($\alpha - 2 < 0$), so the integral Taylor bound~\eqref{eq:taylor-bound} diverges near $s = 0$. Furthermore, in the bootstrapping step, the H\"older reduction $v^{\alpha/2} \le v + b$ breaks down because both $\alpha/2 < 1$ and $\alpha - 1 < 1$; indeed, for $\alpha \in (1,2)$ the Bregman remainder $f(u) = u^\alpha - 1 - \alpha(u - 1)$ behaves quadratically near $u = 1$ but grows only like $|u - 1|^\alpha \ll (u - 1)^2$ as $u \to \infty$, reversing the relative ordering of the $L_2$ and $L_\alpha$ regimes.
+  \item \emph{Lower-bound superadditivity reversal:} In the Rademacher lower bound, passing from the square function $w = \sum_{i=1}^{M} g_i^2$ to the sum of single-row norms used $(\sum_i g_i^2)^{r/2} \ge \sum_i |g_i|^r$, which holds for $r \ge 2$ and reverses direction when $r = \alpha \in (1,2)$.
+\end{enumerate}
+Accordingly, determining the exact quenched exponent $E_{\mathrm{iid}}(R,\alpha)$ for $\alpha \in (1,2)$ appears to require a genuinely different interpolation between small-deviation ($L_2$) and large-deviation ($L_\alpha$) regimes, likely involving a hybrid functional such as $\min(|u-1|^2, |u-1|^\alpha)$ rather than $\max(B_2, B_\alpha)$.
+
+\emph{Additional open directions.}
+Three further problems remain open: (i) determining the best-codebook (expurgated/shaped deterministic) R\'enyi resolvability exponent $E_{\mathrm{res}}^*(R,\alpha) = \sup_{\{\cC_n\}} \liminf_{n\to\infty} -\frac{1}{n}\log_2 D_\alpha(Q_{\cC_n} \,\|\, P_Y^{\otimes n})$ for $\alpha \ge 1$, and deciding whether deterministic codebooks strictly beat $E_{\mathrm{iid}}(R,\alpha)$ at rates $R > \Rqu(P,W)$; (ii) extending the quenched-vs-annealed separation and one-shot sandwich of Theorem~\ref{thm:oneshot} to continuous-alphabet channels under cost constraints; and (iii) establishing the noncommutative counterpart for classical--quantum soft covering under sandwiched and Petz R\'enyi divergences of order $\alpha \ge 2$.
+
+\begin{remark}[Verification Status]
+The proofs of Theorems~\ref{thm:oneshot}--\ref{thm:separation}, Corollary~\ref{cor:wiretap}, and Lemma~\ref{lem:bregman} are completely self-contained and analytically verified, and the explicit one-shot constants and asymptotic benchmarks have been cross-checked numerically via exact multinomial enumeration and high-precision arithmetic. Machine-checked Lean~4 formalization of the main theorems is left for future work.
+\end{remark}
+
+\appendices
+\section{Proof of Lemma~\ref{lem:bregman}}\label{app:bregman}
+Let $\alpha \in [2,\infty)$ and $f(u) = u^\alpha - 1 - \alpha(u - 1)$ for $u \ge 0$.
+
+\emph{Proof of (1).}
+First define $g(u) := f(u) - (\alpha - 1)(u - 1)^2$ on $[0,\infty)$. If $\alpha = 2$, then $g(u) \equiv 0$ identically. Suppose $\alpha > 2$. Direct differentiation gives $g(0) = g(1) = g'(1) = 0$, $g'(0) = \alpha - 2 > 0$, and
+\[
+g''(u) = (\alpha - 1)\bigl(\alpha u^{\alpha - 2} - 2\bigr).
+\]
+Thus $g''(u) < 0$ on $(0, u_0)$ and $g''(u) > 0$ on $(u_0, \infty)$, where $u_0 := (2/\alpha)^{1/(\alpha - 2)} \in (0,1)$. Consequently, $g'$ is strictly decreasing on $[0, u_0]$ and strictly increasing on $[u_0, \infty)$. Since $g'(0) > 0$ and $g'(1) = 0$, we must have $g'(u_0) < 0$, so $g'$ has a unique root $u_1 \in (0, u_0)$ and $g'(u) > 0$ for all $u > 1$. Therefore $g$ increases from $g(0) = 0$ on $[0, u_1]$, decreases to $g(1) = 0$ on $[u_1, 1]$, and increases on $[1, \infty)$, proving $g(u) \ge 0$ for all $u \ge 0$.
+
+Next, to prove $f(u) \ge |u - 1|^\alpha$ on $[0,\infty)$:
+\begin{itemize}
+  \item For $u \in [0,1]$, $|u - 1|^\alpha = (1 - u)^\alpha \le (1 - u)^2 \le (\alpha - 1)(u - 1)^2 \le f(u)$.
+  \item For $u \ge 1$, set $t = u - 1 \ge 0$ and $\psi(t) := (1 + t)^\alpha - 1 - \alpha t - t^\alpha$. Then $\psi(0) = 0$ and $\psi'(t) = \alpha\bigl((1 + t)^{\alpha - 1} - 1 - t^{\alpha - 1}\bigr) \ge 0$ because $x \mapsto x^{\alpha - 1}$ is superadditive on $[0,\infty)$ for $\alpha - 1 \ge 1$. Hence $\psi(t) \ge 0$.
+\end{itemize}
+
+\emph{Proof of (2).}
+For $\mu \in [0,1]$ and $\alpha \ge 2$, we have $\mu^\alpha \le \mu$, so
+\[
+f(\mu) = \mu^\alpha - 1 - \alpha(\mu - 1) = (\alpha - 1)(1 - \mu) - (\mu - \mu^\alpha) \le (\alpha - 1)(1 - \mu).
+\]
+
+\emph{Proof of (3).}
+Assume $\alpha > 2$, $s \ge 0$, and $s + d \ge 0$. Since $\alpha - 2 > 0$, the function $\varphi(t) := (s + td)^\alpha$ is $C^2$ on $[0,1]$ (including at endpoints where $s + td = 0$). Taylor's theorem with integral remainder gives
+\[
+(s + d)^\alpha - s^\alpha - \alpha s^{\alpha - 1} d
+= \alpha(\alpha - 1) d^2 \int_0^1 (1 - t)(s + td)^{\alpha - 2}\,dt.
+\]
+For every $t \in [0,1]$, $0 \le s + td \le s + |d|$, so $(s + td)^{\alpha - 2} \le (s + |d|)^{\alpha - 2}$. Using $\int_0^1 (1 - t)\,dt = \frac{1}{2}$ and the elementary inequality $(a + b)^q \le (2\max(a,b))^q \le 2^q(a^q + b^q)$ valid for all $a,b \ge 0$ and $q = \alpha - 2 > 0$, we obtain
+\begin{align*}
+(s + d)^\alpha - s^\alpha - \alpha s^{\alpha - 1} d
+&\le \frac{\alpha(\alpha - 1)}{2}\,d^2\,(s + |d|)^{\alpha - 2} \\
+&\le \frac{\alpha(\alpha - 1)}{2}\,2^{\alpha - 2}\bigl(s^{\alpha - 2} d^2 + |d|^\alpha\bigr)
+= C_1(\alpha)\bigl(s^{\alpha - 2} d^2 + |d|^\alpha\bigr).
+\end{align*}
+This completes the proof.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytical proofs were independently audited and cross-checked with exact numerical evaluations by independent AI referee agents; no separate human review was performed, and machine-checked Lean~4 formalization is planned in subsequent work.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

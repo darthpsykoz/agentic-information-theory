@@ -1,0 +1,1659 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Support Monotonicity, Exact Binary Optimality, and High-SNR Asymptotics of the Noncoherent Rayleigh Fading Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Noncoherent Rayleigh fading, capacity-achieving input distribution, support cardinality, monotonicity, high-SNR asymptotics, fading number, Mellin transform, certified interval arithmetic}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sinc}{\operatorname{sinc}}
+
+\title{Support Monotonicity, Exact Binary Optimality, and High-SNR Asymptotics of the Noncoherent Rayleigh Fading Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the binary-to-ternary threshold certificate is
+validated by exact integer-grid interval arithmetic, and all analytic proofs were cross-checked by
+independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/noncoherent-rayleigh-support-monotonicity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Support Monotonicity and High-SNR Asymptotics of Noncoherent Rayleigh Fading}{Support Monotonicity and High-SNR Asymptotics of Noncoherent Rayleigh Fading}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the global evolution of the capacity-achieving input support and sharpen the high-SNR
+asymptotics of the discrete-time memoryless noncoherent Rayleigh flat-fading channel under an
+average power constraint $P > 0$. First, we prove that the optimal support cardinality $K^*(P)$ is
+globally nondecreasing and left-continuous on $(0,\infty)$, attains every integer $m \ge 2$, and
+increases exclusively by unit $+1$ jumps at locally finite thresholds
+$0 < P_2 < P_3 < \cdots \to \infty$. The proof pairs a multiplicity-saturated exponential-polynomial
+contact test with an implicit-function and common-dilation velocity argument showing that the
+slowest persisting rate crosses the power multiplier with slope $dr_m/d\lambda < 1$. Above each
+$P_m$, a new mass point enters from infinite amplitude with rate $s \sim \delta/\log(1/\delta)$
+and probability $\log(1/p) \sim (C'(P_m)/\delta)\log^2(1/\delta)$, where $\delta$ is the continued
+rate excess. By certified integer-grid Krawczyk interval arithmetic, binary signaling is optimal
+precisely on $(0,P_2]$ with $0.4578432399 < P_2 < 0.4578432400$, overturning the folklore estimate
+$P_0 \approx 1.0$ and explaining it via the tiny third-atom mass above $P_2$. Second, comparing
+the optimal output survival function against $cE_1(\lambda t)$ yields
+$\int_0^\infty [S(t)-cE_1(\lambda t)]^2\,dt \le 4c$. Via Mellin--Plancherel inversion, this raises
+the cardinality lower bound to $\liminf_{P\to\infty} K^*(P)/\log^2(1+P) \ge 1/(4\pi^2)$ and
+sharpens the Lapidoth--Moser expansion to $C(P) = \log V - 1 - \gamma + 1/V + O(P^{-1/2})$, where
+$V - \log V = \log(1+P) + d$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Capacity-achieving input distribution, fading number, high-SNR asymptotics, interval arithmetic,
+Mellin transform, noncoherent Rayleigh fading, support cardinality monotonicity.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{n} wireless communication without channel state information at either the
+transmitter or receiver, the discrete-time memoryless noncoherent Rayleigh flat-fading channel
+\begin{equation}\label{eq:channel-model}
+  Y = H X + Z, \qquad H, Z \stackrel{\text{i.i.d.}}{\sim} \mathcal{CN}(0,1),
+\end{equation}
+subject to the average power constraint $\E[|X|^2] \le P$, serves as the canonical benchmark for
+noncoherent signaling. In a foundational paper, Abou-Faycal, Trott, and
+Shamai~\cite{AbouFaycalTrottShamai2001} proved that, in stark contrast to coherent fading, the
+capacity-achieving input amplitude $|X|$ is unique and discrete with finitely many mass points
+(always including a mass point at zero), and presented numerical evidence suggesting that a binary
+input $\{0, \sqrt{P/p}\}$ is optimal at low signal-to-noise ratio (SNR) up to $P \approx 1.0$, with
+additional mass points appearing as $P$ grows. Subsequent studies examined computational algorithms
+for discrete optimal distributions~\cite{HuangMeyn2005}, numerical constellations for noncoherent
+Rayleigh fading~\cite{PereraNguyenPollockAbhayapala2006}, related noncoherent phase-noise and
+amplitude-constrained models~\cite{Smith1971,KatzShamai2004,FahsAbouFaycal2018,DytsoGoldenbaumPoorShamai2019},
+and recently a comprehensive analytical treatment of the noncoherent Rayleigh optimal input by
+Favano, Barletta, Dytso, and Kramer~\cite{FavanoBarlettaDytsoKramer2025}.
+
+Despite a quarter century of progress, four central structural and quantitative questions remained
+open for the average-power-constrained channel~\eqref{eq:channel-model}:
+\begin{enumerate}
+  \item \emph{Global monotonicity of support cardinality:} Letting $K^*(P) = |\supp(|X^*_P|)|$
+  denote the number of optimal amplitude mass points at power $P > 0$, is $K^*(P)$ nondecreasing in
+  $P$, and how do mass points enter or leave the support?
+  \item \emph{Exact low-SNR binary optimality:} Under an average power constraint alone (without an
+  auxiliary peak bound), does binary signaling remain optimal on a nontrivial interval $(0, P_2]$,
+  and what is the exact transition threshold $P_2$? As cautioned in~\cite{FavanoBarlettaDytsoKramer2025},
+  even the existence of an exact average-only binary optimality threshold lacked a rigorous proof,
+  while numerical experiments~\cite{AbouFaycalTrottShamai2001,PereraNguyenPollockAbhayapala2006}
+  consistently placed the cutoff near $P \approx 1.0$.
+  \item \emph{High-SNR support growth:} The strongest existing lower bound on $K^*(P)$ under an
+  active average power constraint is of order $\Omega(\log(1+P))$~\cite[eq.~(56)]{FavanoBarlettaDytsoKramer2025}.
+  Does $K^*(P)$ grow strictly faster than $\log P$?
+  \item \emph{Subleading high-SNR capacity expansion:} Lapidoth and
+  Moser~\cite{LapidothMoser2003} established the double-logarithmic asymptotic law
+  \begin{equation}\label{eq:lm-expansion}
+    C(P) = \log\log P - 1 - \gamma + o(1) \qquad (P \to \infty),
+  \end{equation}
+  where $\gamma \approx 0.57721566$ is Euler's constant and $\chi = -1 - \gamma$ is the fading
+  number. How fast does the $o(1)$ remainder vanish, and what are its leading logarithmic terms?
+\end{enumerate}
+
+This paper resolves the first two questions completely and achieves sharp, order-of-magnitude
+advances on the third and fourth.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To situate our results precisely within the literature, we address the four benchmark criteria of
+prior art, technical obstruction, new analytical ingredients, and sharpness:
+
+\begin{itemize}
+  \item \emph{Strongest existing results:} For~\eqref{eq:channel-model} under $\E[|X|^2]\le P$,
+  Abou-Faycal, Trott, and Shamai~\cite{AbouFaycalTrottShamai2001} proved finiteness of $K^*(P)$
+  and presence of the zero atom; Lapidoth and Moser~\cite{LapidothMoser2003} established
+  $C(P) = \log\log P - 1 - \gamma + o(1)$; and Favano, Barletta, Dytso, and
+  Kramer~\cite{FavanoBarlettaDytsoKramer2025} derived the exponential-rate Karush--Kuhn--Tucker
+  (KKT) framework, the necessary slow-rate inequality $r_m \le \lambda$, and the high-SNR lower
+  bound $K^*(P) = \Omega(\log(1+P))$. For the amplitude-constrained additive white Gaussian noise
+  (AWGN) channel, Barletta and Dytso~\cite{BarlettaDytso2026} characterized local support stability
+  and multiplicity saturation, and Firdaus, Barletta, and Dytso~\cite{FirdausBarlettaDytso2026}
+  established an $A^{4/3}$ cardinality lower bound via Gaussian deconvolution.
+  \item \emph{Specific technical barriers:} In support-evolution analysis, zero-counting and
+  oscillation methods~\cite{FavanoBarlettaDytsoKramer2025,BarlettaDytso2026} rule out extraneous
+  contacts at finite amplitudes, but leave open two decisive obstructions: (i)~how to rule out
+  non-monotone crossings where an $m$-point stationary branch leaves and re-enters feasibility as
+  the power multiplier $\lambda = C'(P)$ varies, since differentiating the contact equations at a
+  fixed endpoint yields no a priori common sign for the velocities of interior atoms; and (ii)~how
+  to control an incoming atom escaping toward infinite amplitude (zero exponential rate). At high
+  SNR, output-entropy and moment comparisons yield only $\Omega(\log(1+P))$ atoms and $o(1)$
+  capacity control because they do not exploit the quantitative flatness of the output survival
+  function in linear output-power coordinates.
+  \item \emph{New analytical ingredients:} On the structural side (Part~I), we show that the
+  $2m-1$ contact equations plus the single scalar test $r_m \le \lambda$ are both necessary and
+  sufficient for global optimality, saturating the exponential-polynomial zero bound. To determine
+  the crossing direction $v_m = dr_m/d\lambda < 1$ at $r_m = \lambda$, we differentiate the contact
+  equations \emph{after applying a common exponential dilation} $k = e^{-c\epsilon}$, which forces
+  all rate velocities strictly negative while keeping at least one relative velocity against the
+  multiplier strictly positive. Combined with a saturated eventual-sign propagation lemma for
+  exponential polynomials (whose sign reverses in the degenerate degree-zero last block), this
+  forces $v_m < 1$ at every transition. On the high-SNR side (Part~II), we reweight the KKT
+  inequality by $1/r$ and integrate by parts against the logarithmic mean $\ell(F,G)$ of the
+  optimal output density $f$ and the continuous comparator $g(t) = c e^{-\lambda t}/t$. Because
+  both $f$ and $g$ satisfy $-W' \ge W^2$, we obtain $\ell' \ge 1$ everywhere and hence a uniform
+  unweighted $L^2$ survival bound $\int_0^\infty [S(t)-cE_1(\lambda t)]^2\,dt \le 4c$ in linear
+  output power. Passing to logarithmic amplitude coordinates via Mellin--Plancherel transforms
+  delivers exponentially growing resolution in $x = \log(1+|X|^2)$, bounding individual atom masses
+  and yielding a second-order ordinary differential equation (ODE) for the Legendre scale
+  $R(U) = 1/c$.
+  \item \emph{Sharpness and remaining gaps:} Part~I completely resolves global monotonicity, unit
+  jumps, exact binary optimality on $(0,P_2]$, and the exact leading asymptotics of every incoming
+  atom; our certified enclosure pins $P_2$ to ten decimal digits. Part~II yields an exact
+  power-law remainder $O(P^{-1/2})$ for $C(P)$ (capturing all logarithmic orders up to a single
+  finite constant $d \approx 2.576$) and raises the cardinality lower bound by a full logarithmic
+  factor to $\frac{1}{4\pi^2}\log^2(1+P)$. Determining a matching high-SNR upper bound on $K^*(P)$,
+  identifying $d$ in closed form, and extending the crossing-direction proof to peak-constrained
+  Rayleigh fading remain open.
+\end{itemize}
+
+Table~\ref{tab:prior-art} summarizes the quantitative improvements over the literature.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison With Prior Art for the Average-Power-Constrained Noncoherent Rayleigh Channel}
+\label{tab:prior-art}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.2in}>{\raggedright\arraybackslash}p{2.3in}>{\raggedright\arraybackslash}p{2.55in}@{}}
+\toprule
+Property & Strongest Prior Result & Present Paper \\
+\midrule
+Support monotonicity of $K^*(P)$ &
+  Open; local stability only for peak-constrained AWGN~\cite{BarlettaDytso2026}; $r_m \le \lambda$ necessary~\cite{FavanoBarlettaDytsoKramer2025}. &
+  Globally nondecreasing, left-continuous, unit $+1$ jumps from $\infty$; all $m \ge 2$ occur (Thms.~\ref{thm:contact}--\ref{thm:monotonicity}, Cor.~\ref{cor:binary-staircase}). \\
+\addlinespace[3pt]
+Low-SNR binary optimality &
+  Unproved under average power alone~\cite{FavanoBarlettaDytsoKramer2025}; numerical folklore $P_0 \approx 1.0$~\cite{AbouFaycalTrottShamai2001,PereraNguyenPollockAbhayapala2006}. &
+  Exact binary optimality on $(0, P_2]$ with certified $0.4578432399 < P_2 < 0.4578432400$ (Thm.~\ref{thm:first-transition}, Cor.~\ref{cor:binary-staircase}). \\
+\addlinespace[3pt]
+Incoming-atom law above $P_m$ &
+  Unknown; third atom unseen numerically below $P \approx 1.0$. &
+  $s \sim \delta/\log(1/\delta)$, $\log(1/p) \sim (C'(P_m)/\delta)\log^2(1/\delta)$; $p_3 \approx 1.7\times 10^{-43}$ at $P = 0.646$ (Thm.~\ref{thm:monotonicity}). \\
+\addlinespace[3pt]
+High-SNR support lower bound &
+  $K^*(P) = \Omega(\log(1+P))$~\cite[eq.~(56)]{FavanoBarlettaDytsoKramer2025}. &
+  $\liminf_{P\to\infty} K^*(P)/\log^2(1+P) \ge 1/(4\pi^2)$ plus local density on $(sL, qL)$ (Thm.~\ref{thm:card-lower}). \\
+\addlinespace[3pt]
+High-SNR capacity expansion &
+  $C(P) = \log\log P - 1 - \gamma + o(1)$~\cite{LapidothMoser2003}. &
+  $C(P) = \log V - 1 - \gamma + 1/V + O(P^{-1/2})$ with $V - \log V = \log(1+P) + d$ (Thm.~\ref{thm:capacity-expansion}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Main Contributions}
+Our main contributions are organized into two cohesive parts:
+\begin{enumerate}
+  \item \emph{Contact saturation and crossing direction (Theorems~\ref{thm:contact} and~\ref{thm:crossing}):}
+  In exponential-rate coordinates $r = (1+|X|^2)^{-1} \in (0,1]$, a finite mixture
+  $F(t) = \sum_{i=1}^m a_i e^{-r_i t}$ with $1 = r_1 > r_2 > \cdots > r_m > 0$ is optimal for
+  power multiplier $\lambda > 0$ if and only if $L(r_i) = 0$ ($1 \le i \le m$), $L'(r_i) = 0$
+  ($2 \le i \le m$), and $r_m \le \lambda$. Every interior contact is an exact double zero
+  ($L''(r_i) > 0$), the endpoint contact is simple ($L'(1) < 0$), and $r_{m-1} > \lambda$. The
+  contact equations define a smooth local continuation $(a(\lambda), r(\lambda))$, and at every
+  boundary point $r_m(\lambda) = \lambda$ the slowest rate crosses with strictly sub-unit slope
+  $dr_m/d\lambda < 1$.
+  \item \emph{Global staircase and incoming-atom asymptotics (Theorem~\ref{thm:monotonicity}):}
+  $K^*(P)$ is nondecreasing and left-continuous on $(0,\infty)$, with locally finite transition
+  points $P_m$ where $K^*$ jumps from $m$ to $m+1$. As $P \downarrow P_m$, letting
+  $\delta = r_m^{\mathrm{cont}}(\lambda) - \lambda > 0$ denote the continued rate excess over
+  $\lambda = C'(P)$, the new atom enters from infinite amplitude with rate
+  $s \sim \delta/\log(1/\delta)$ and probability
+  $\log(1/p) \sim (C'(P_m)/\delta)\log^2(1/\delta)$.
+  \item \emph{Certified exact binary threshold (Theorem~\ref{thm:first-transition} and Corollary~\ref{cor:binary-staircase}):}
+  Using exact outward-rounded integer-grid interval arithmetic and a Krawczyk/Brouwer fixed-point
+  certificate, we prove that the unique binary transition occurs at
+  $0.4578432399 < P_2 < 0.4578432400$. Consequently, $K^*(P) = 2$ if and only if
+  $0 < P \le P_2$, and every integer $m \ge 2$ is attained with a unique exit threshold $P_m$.
+  The incoming-atom law directly explains why prior numerical
+  studies~\cite{AbouFaycalTrottShamai2001,PereraNguyenPollockAbhayapala2006} reported binary
+  optimality up to $P \approx 1.0$: at $P = 0.6459$, the third atom carries probability
+  $p_3 \approx 1.7\times 10^{-43}$, and even at $P = 0.9220$ it remains $p_3 \approx 5.1\times 10^{-11}$.
+  \item \emph{Survival-function $L^2$ bound, quadratic-log cardinality, and sharp capacity expansion
+  (Proposition~\ref{prop:monotone-transforms} and Theorems~\ref{thm:l2-survival}--\ref{thm:capacity-expansion}):}
+  We first establish strict monotonicity in $P$ of the weighted rate transforms
+  $\frac{1}{c}\int (r^2+a^2)^{-1}\,d\mu$ for every $a \ge 0$. Applying the same logarithmic-mean
+  machinery to the continuous comparator $g(t) = c e^{-\lambda t}/t$ yields the uniform bound
+  $\int_0^\infty [S(t) - c E_1(\lambda t)]^2\,dt \le 4c$ for all $0 < \lambda \le 1$. Via
+  Mellin--Plancherel inversion and localized sinc-Gaussian test functions, this implies the local
+  density bound $\liminf_{P\to\infty} \#(\supp \mu \cap (sL, qL))/L^2 \ge (q^2-s^2)/(4\pi^2)$ for
+  all $0 \le s < q \le 1$ (where $L = \log(1+P)$), and in particular
+  $\liminf_{P\to\infty} K^*(P)/\log^2(1+P) \ge 1/(4\pi^2)$. Integrating the survival error against
+  a tail-mass bin bound yields the ODE $R'(U) = 1 + O(U^{3/2}e^{-U/2})$ for $R(U) = 1/c$, whence
+  $C(P) = \log V - 1 - \gamma + 1/V + O(P^{-1/2})$ where $V - \log V = L + d$.
+\end{enumerate}
+
+\begin{remark}[Verification Scope]
+The analytic results (Propositions~\ref{prop:kkt} and~\ref{prop:monotone-transforms},
+Theorems~\ref{thm:contact}--\ref{thm:monotonicity} and~\ref{thm:l2-survival}--\ref{thm:capacity-expansion},
+and Corollary~\ref{cor:binary-staircase}) are proved by self-contained mathematical arguments
+given in full below and have been cross-checked by independent agents (formal machine-checked
+Lean~4 formalization of these analytic theorems is planned as follow-up work).
+Theorem~\ref{thm:first-transition} is proved by a self-contained, standard-library Python
+certificate using exact outward-rounded integer-grid interval arithmetic (grid spacing $10^{-32}$)
+with exact rational tail bounds; the verification script is archived in the public supplementary
+repository linked on the first page.
+\end{remark}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes the exponential-rate reduction, basic regularity of $C(P)$,
+and the Laplace-transform KKT formulation. Section~\ref{sec:monotonicity} develops Part~I:
+contact multiplicity saturation, the dilation crossing-direction theorem, global support
+monotonicity, and the incoming-atom asymptotics. Section~\ref{sec:binary-threshold} proves the
+certified binary threshold $P_2$, deduces the full integer staircase, and reconciles $P_2$ with
+prior numerical studies through explicit transition tables. Section~\ref{sec:high-snr} develops
+Part~II: monotone transforms, the $L^2$ survival bound, the $\frac{1}{4\pi^2}\log^2(1+P)$
+cardinality lower bound, and the $O(P^{-1/2})$ capacity expansion. Section~\ref{sec:conclusion}
+concludes with open problems. Technical details of the interval certificate and auxiliary analytic
+estimates are deferred to Appendices~\ref{app:interval} and~\ref{app:estimates}.
+
+\section{Channel Model, Exponential-Rate Reduction, and KKT Formulation}\label{sec:prelim}
+
+All logarithms are natural (information is measured in nats), and we write $h = 1 + \gamma$,
+where $\gamma = -\int_0^\infty e^{-u}\log u\,du$ is Euler's constant. For the memoryless
+noncoherent Rayleigh fading channel~\eqref{eq:channel-model}, conditioned on $X = x$, the output
+satisfies $Y \sim \mathcal{CN}(0, 1 + |x|^2)$. Thus $t = |Y|^2$ is a sufficient statistic, and
+given $X = x$, $t$ is exponentially distributed with rate
+\begin{equation}
+  r = \frac{1}{1 + |x|^2} \in (0, 1], \qquad x_{\log} \coloneqq \log(1 + |x|^2) = -\log r \ge 0.
+\end{equation}
+To keep notation transparent between Part~I (where rate coordinates $r \in (0,1]$ are natural)
+and Part~II (where log-amplitude coordinates $x = -\log r \ge 0$ are natural), we denote the
+exponential channel transition density by
+\begin{equation}
+  p_r(t) = r e^{-rt}, \qquad t > 0,\; r > 0,
+\end{equation}
+and let $\E_r[\varphi(t)] = \int_0^\infty \varphi(t) p_r(t)\,dt$. The average power constraint
+$\E[|X|^2] \le P$ is equivalent to the mean-output-power budget
+\begin{equation}
+  \E\!\left[\frac{1}{r}\right] \le B \coloneqq 1 + P, \qquad L \coloneqq \log B = \log(1+P).
+\end{equation}
+Let $\mu$ denote an input probability measure (viewed interchangeably on $r \in (0,1]$ or on
+$x = -\log r \in [0,\infty)$), with induced output density $f(t) = \int p_r(t)\,d\mu$ and output
+survival function $S(t) = \int_t^\infty f(u)\,du = \int e^{-rt}\,d\mu$. The channel capacity is
+\begin{equation}
+  C(P) = \max_{\E[1/r] \le B} I(X; Y)
+       = \max_{\E[1/r] \le B} \int D(p_r \Vert f)\,d\mu,
+\end{equation}
+where $D(p \Vert q) = \int_0^\infty p(t)\log\frac{p(t)}{q(t)}\,dt$ is the Kullback--Leibler
+divergence. At $P = 0$, only $r = 1$ ($X = 0$) is feasible, so $C(0) = 0$ and $K^*(0) = 1$.
+
+\begin{proposition}[Regularity and KKT Optimality]\label{prop:kkt}
+For every $P > 0$, the following hold:
+\begin{enumerate}
+  \item \emph{Uniqueness and finite discrete support~\cite{AbouFaycalTrottShamai2001,FavanoBarlettaDytsoKramer2025}:}
+  There exists a unique capacity-achieving input law $\mu = \mu_P$; its support is finite, contains
+  $r_1 = 1$ (zero amplitude), and has cardinality $K^*(P) \ge 2$.
+  \item \emph{Capacity bounds and strict concavity:} The function $P \mapsto C(P)$ is strictly
+  concave, continuously differentiable, and strictly increasing on $(0,\infty)$, with
+  \begin{equation}\label{eq:cap-bounds}
+    \log L - h \le C(P) \le \min\bigl\{\log B,\; \log(1+L) + \kappa_0\bigr\}
+  \end{equation}
+  for all $P > 0$ (where the lower bound applies for $B > e$ and $\kappa_0$ is an absolute
+  constant). Its derivative $\lambda = C'(P) > 0$ is continuous and strictly decreasing on
+  $(0,\infty)$, and the power constraint binds: $\E[1/r] = B$.
+  \item \emph{KKT characterization:} Let $J(\lambda) = \sup_{B' \ge 1}\{C(B'-1) - \lambda B'\} =
+  C(P) - \lambda B$, $M = \exp(h + J)$, $c = 1/M = \exp(-h-J)$, and $F(t) = M f(t)$. Define
+  \begin{equation}\label{eq:U-L-def}
+    U(t) \coloneqq \log(t F(t)) + \lambda t, \qquad
+    L(z) \coloneqq \int_0^\infty e^{-zt} U(t)\,dt \quad (z > 0).
+  \end{equation}
+  Then for every $z > 0$,
+  \begin{equation}\label{eq:zL-identity}
+    z L(z) = J + \frac{\lambda}{z} - D(p_z \Vert f)
+           = \int_0^\infty p_z(t)\log\frac{f(t)}{g(t)}\,dt, \qquad
+    g(t) \coloneqq \frac{c e^{-\lambda t}}{t}.
+  \end{equation}
+  Consequently, $L(z) \ge 0$ for all $z \in (0,1]$, with equality for every $z \in \supp(\mu)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Part~1 is established in~\cite{AbouFaycalTrottShamai2001} (and in rate coordinates
+in~\cite{FavanoBarlettaDytsoKramer2025}); $K^*(P) \ge 2$ follows because $C(P) > 0$ for $P > 0$.
+
+For Part~2, maximum differential entropy of a positive random variable of mean $B$ gives
+$h(t) \le 1 + \log B$, while $h(t \mid X) = \E[1 - \log r] \ge 1$, so $C(P) \le \log B$.
+Similarly, writing $\log t = x + \log E$ where $E \sim \mathrm{Exp}(1)$ is independent of $x$ and
+$h(\log E) = 1 + \gamma = h$, we have $\E|\log t| \le \E[x] + \E|\log E| \le L + \E|\log E|$ by
+Jensen's inequality ($\E[x] \le \log \E[e^x] \le L$). Comparing $\log t$ with a centered Laplace
+density of scale $1 + L$ gives $h(\log t) \le \log(2e(1 + L + \E|\log E|))$, hence
+$C(P) = h(\log t) - h \le \log(1+L) + \kappa_0$. For the lower bound when $B > e$, taking
+$x \sim \mathrm{Unif}[0, L]$ satisfies $\E[e^x] = (B-1)/L < B$ and yields
+$I(X;Y) = h(x + \log E) - h \ge h(x) - h = \log L - h$. Thus $C(P)$ is concave, finite, and
+unbounded on $[0,\infty)$, so every supporting slope $\lambda$ of $C$ at $P > 0$ is strictly
+positive and the budget binds. If two distinct powers $P_1 \neq P_2$ shared a supporting slope
+$\lambda$, then their optimizers would both maximize $C(B'-1) - \lambda B'$; however, their output
+means $B_1 \neq B_2$ imply distinct output densities $f_1 \neq f_2$, and strict concavity of output
+differential entropy $f \mapsto h(f)$ would force the midpoint mixture to achieve a strictly larger
+value of $I - \lambda \E[1/r]$, a contradiction. Thus $C$ is strictly concave, and supporting
+slopes decrease strictly with $P$.
+
+For Part~3, maximizing $I(X;Y) - \lambda \E[1/r]$ over all probability measures on $(0,1]$ yields
+the standard KKT condition~\cite[Lemma~1]{FavanoBarlettaDytsoKramer2025}:
+\begin{equation}\label{eq:kkt-kl}
+  D(p_z \Vert f) \le J + \frac{\lambda}{z} \qquad \text{for all } z \in (0,1],
+\end{equation}
+with equality on $\supp(\mu)$ (the directional derivative toward a point mass at $z$ is justified
+by dominated convergence because $f(0)e^{-t} \le f(t) \le 1$ and $\int t p_z(t)\,dt = 1/z < \infty$).
+Subtracting the equality~\eqref{eq:kkt-kl} at two distinct support points $r_1 = 1 > r_2$
+determines $\lambda$ uniquely from $f$, proving that $C$ is continuously differentiable with
+$\lambda = C'(P)$ continuous and strictly decreasing on $(0,\infty)$. Finally, since
+$\E_z[\log t] = -\gamma - \log z$ and $D(p_z \Vert f) = \log z - 1 - \E_z[\log f(t)]$,
+\begin{align*}
+  z L(z) &= \E_z[\log t + \log M + \log f(t) + \lambda t] \\
+         &= (-\gamma - \log z) + (1 + \gamma + J) + \E_z[\log f(t)] + \frac{\lambda}{z}
+         = J + \frac{\lambda}{z} - D(p_z \Vert f).
+\end{align*}
+Rewriting $\log(t F(t)) + \lambda t = \log(f(t)/g(t))$ with $g(t) = c e^{-\lambda t}/t$ gives the
+second equality in~\eqref{eq:zL-identity}, and~\eqref{eq:kkt-kl} translates directly to $L(z) \ge 0$
+on $(0,1]$ with equality on $\supp(\mu)$.
+\end{IEEEproof}
+
+\section{Part I: Contact Saturation, Crossing Direction, and Global Support Monotonicity}\label{sec:monotonicity}
+
+Before presenting the technical proofs, we outline the architecture of Part~I:
+\begin{enumerate}
+  \item \emph{Multiplicity saturation (Theorem~\ref{thm:contact}):} Representing an $m$-point
+  mixture as $F(t) = \sum_{i=1}^m a_i e^{-r_i t}$ with $1 = r_1 > \cdots > r_m > 0$ and $a_i > 0$,
+  we show that the $2m-1$ contact equalities $L(r_i) = 0$ ($1 \le i \le m$), $L'(r_i) = 0$
+  ($2 \le i \le m$), together with the single scalar inequality $r_m \le \lambda$, are both
+  necessary and sufficient for optimality. Applying the differential operator
+  $\prod_{r_i > \lambda}(D + r_i)^2$ to $tF(t)U'(t)$ eliminates all fast blocks while leaving a
+  strictly positive function, proving that $L$ has at most $2m-1$ zeros counting multiplicity—an
+  exact match with the $2m-1$ contact conditions.
+  \item \emph{Dilation crossing direction (Theorem~\ref{thm:crossing}):} By the implicit function
+  theorem (Lemma~\ref{lem:jacobian}), the $2m-1$ contact equalities continue smoothly in $\lambda$.
+  At a boundary point $r_m(\lambda) = \lambda$, assuming for contradiction that $v_m = dr_m/d\lambda \ge 1$,
+  we move to $\lambda - \epsilon$ and apply a common exponential dilation $k = e^{-c\epsilon}$
+  chosen so that every dilated rate velocity $A_i$ is negative while at least one relative velocity
+  $B_j$ against the multiplier is positive. The derivative $Z$ of the dilated functional $L$ then
+  forces the associated exponential polynomial $N$ to saturate its zero count, and Lemma~\ref{lem:sign}
+  shows that its eventual sign contradicts the tail behavior of $N/F$. Thus $v_m < 1$.
+  \item \emph{Global monotonicity and incoming-atom asymptotics (Theorem~\ref{thm:monotonicity}):}
+  Weak continuity of optimizers in rate coordinates and strict local convexity ($L''(r_i) > 0$)
+  confine any local change to a single atom near $r = 0$. The strict crossing slope $v_m < 1$
+  ensures that $K^*$ stays constant at $m$ for $P \le P_m$ and jumps to $m+1$ for $P > P_m$.
+  Expanding $U(t)$ as a piecewise-linear hinge function against the incoming test rate $s \to 0$
+  yields the exact super-exponential entry laws for $s$ and $p$.
+\end{enumerate}
+
+\subsection{Multiplicity-Saturated Contact Characterization}
+
+We begin with two elementary zero-counting lemmas, counting zeros with multiplicity on $(0,\infty)$.
+
+\begin{lemma}[Exponential-Polynomial and Laplace Zero Counts]\label{lem:zero-counts}
+Let $D = d/dt$.
+\begin{enumerate}
+  \item Let $Q(t) = \sum_{i=1}^k P_i(t) e^{-r_i t}$ be an exponential polynomial with distinct real
+  exponents $r_1, \dots, r_k$ and polynomials $P_i$ of degrees at most $d_i \ge 0$. If $Q \not\equiv 0$,
+  then $Q$ has at most $\sum_{i=1}^k (d_i + 1) - 1$ zeros on $(0,\infty)$ counting multiplicity.
+  In particular, the functions $\{t^j e^{-r_i t} : 1 \le i \le k,\, 0 \le j \le d_i\}$ are linearly
+  independent on $(0,\infty)$.
+  \item Let $V : (0,\infty) \to \R$ be continuous, not identically zero, with at most $k$ sign
+  changes on $(0,\infty)$, and suppose $\int_0^\infty e^{-zt} |V(t)|\,dt < \infty$ for all $z > 0$.
+  Then its Laplace transform $\mathcal{L}[V](z) = \int_0^\infty e^{-zt} V(t)\,dt$ has at most $k$
+  zeros on $(0,\infty)$ counting multiplicity.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For Part~1, for any $b \in \R$ and smooth $f$, $(e^{bt}f)' = e^{bt}(D+b)f$. By Rolle's theorem
+between consecutive distinct positive roots of $f$ and multiplicity reduction by $1$ at each
+multiple root, $(D+b)f$ has at least $Z(f) - 1$ positive zeros counting multiplicity, where $Z(f)$
+is the zero count of $f$. Now choose an index $j$ with $P_j \not\equiv 0$ and apply the operator
+$\prod_{i \neq j}(D + r_i)^{d_i + 1}$, which consists of $\sum_{i \neq j}(d_i + 1)$ first-order
+factors. Each factor $(D + r_i)$ kills a degree-$0$ term in block $i$ and reduces the degree of
+block $i$ by $1$, while multiplying the leading coefficient of $P_j$ by $(r_i - r_j) \neq 0$
+without changing $\deg(P_j)$. The result is $\widetilde{P}_j(t) e^{-r_j t}$ with
+$\deg(\widetilde{P}_j) = \deg(P_j) \le d_j$ and nonzero leading coefficient; hence it has at most
+$d_j$ zeros. Adding back at most one zero per factor gives $Z(Q) \le d_j + \sum_{i \neq j}(d_i+1)
+= \sum_{i=1}^k(d_i+1) - 1$. The same elimination proves linear independence because a nontrivial
+combination leaves a nonzero polynomial $\widetilde{P}_j$.
+
+For Part~2, suppose for contradiction that $\mathcal{L}[V]$ has at least $k+1$ zeros counting
+multiplicity on $(0,\infty)$: distinct roots $z_1, \dots, z_\ell > 0$ of multiplicities
+$m_1, \dots, m_\ell$ with $\sum_{r=1}^\ell m_r \ge k+1$. Differentiating under the integral sign
+(justified by exponential domination) shows that $V$ is orthogonal on $(0,\infty)$ to all $k+1$
+functions $t^j e^{-z_r t}$ ($1 \le r \le \ell$, $0 \le j \le m_r - 1$). Let $0 < t_1 < \cdots < t_s$
+($s \le k$) be the sign-change points of $V$. Since $k+1 > s$, there exists a nontrivial linear
+combination $W(t)$ of these $k+1$ functions vanishing at $t_1, \dots, t_s$ (and at $k - s$
+additional arbitrary positive points if $s < k$, or simply take any nontrivial combination
+vanishing at $t_1, \dots, t_s$ with at most $k$ zeros). More cleanly, take a linear combination $W$
+of $s+1 \le k+1$ of these functions (keeping consecutive powers $0, \dots, j_r$ at each root)
+vanishing at $t_1, \dots, t_s$. By Part~1, $W \not\equiv 0$ has at most $s$ zeros counting
+multiplicity on $(0,\infty)$; hence its only zeros are simple zeros at $t_1, \dots, t_s$. Choosing
+the sign of $W$ so that $W(t) V(t) \ge 0$ everywhere (and strictly positive on an open interval,
+as $V \not\equiv 0$ is continuous) yields $\int_0^\infty W(t)V(t)\,dt > 0$, contradicting
+orthogonality.
+\end{IEEEproof}
+
+\begin{theorem}[Exact Contact Characterization and Multiplicity Saturation]\label{thm:contact}
+Fix $\lambda > 0$ and $m \ge 2$. Consider an ordered positive exponential mixture
+\begin{equation}\label{eq:F-mixture}
+  F(t) = \sum_{i=1}^m a_i e^{-r_i t}, \qquad 1 = r_1 > r_2 > \cdots > r_m > 0, \quad a_i > 0,
+\end{equation}
+and define $U(t) = \log(t F(t)) + \lambda t$ and $L(z) = \int_0^\infty e^{-zt} U(t)\,dt$. Then $F$
+arises from the capacity-achieving input law at the unique power $P > 0$ with $C'(P) = \lambda$
+(via $M = \sum_{i=1}^m a_i/r_i$, $p_i = a_i/(M r_i)$, $B = \sum_{i=1}^m p_i/r_i$, $P = B - 1$,
+and $C(P) = \log M - h + \lambda B$) if and only if
+\begin{equation}\label{eq:contact-test}
+  L(r_i) = 0 \quad (1 \le i \le m), \qquad
+  L'(r_i) = 0 \quad (2 \le i \le m), \qquad
+  r_m \le \lambda.
+\end{equation}
+Moreover, whenever~\eqref{eq:contact-test} holds:
+\begin{enumerate}
+  \item $r_{m-1} > \lambda$ (so exactly one support rate satisfies $r_i \le \lambda$);
+  \item every zero of $L$ in~\eqref{eq:contact-test} has exact multiplicity, with
+  \begin{equation}\label{eq:strict-curv}
+    L'(1) < 0, \qquad L''(r_i) > 0 \quad (2 \le i \le m);
+  \end{equation}
+  \item $L(z) > 0$ for all $z \in (0, 1) \setminus \{r_2, \dots, r_m\}$, and $L(z) < 0$ for all
+  $z > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Necessity:} If $F = M f$ is optimal for $\lambda = C'(P)$, then by Proposition~\ref{prop:kkt},
+$L \ge 0$ on $(0,1]$ with equality at $r_1, \dots, r_m$. Since $r_2, \dots, r_m$ are interior
+minima of $L$ in $(0,1)$, $L'(r_i) = 0$ for $2 \le i \le m$. Factoring out the slowest exponential
+$F(t) = a_m e^{-r_m t}(1 + \sum_{i<m}\frac{a_i}{a_m}e^{-(r_i-r_m)t})$ yields
+\begin{equation}\label{eq:zL-small-z}
+  z L(z) = \frac{\lambda - r_m}{z} - \log z + \log a_m - \gamma + O(z) \qquad (z \downarrow 0).
+\end{equation}
+If $r_m > \lambda$, then $z L(z) \to -\infty$ as $z \downarrow 0$, violating $L \ge 0$ on $(0,1]$.
+Hence $r_m \le \lambda$.
+
+\emph{Sufficiency and saturation:} Suppose~\eqref{eq:contact-test} holds. Let $b = \#\{i : r_i > \lambda\}$.
+Since $r_m \le \lambda$, we have $b \le m - 1$. Differentiating $U(t) = \log t + \log F(t) + \lambda t$
+gives
+\begin{equation}\label{eq:tFUprime}
+  t F(t) U'(t) = \sum_{i=1}^m a_i\bigl[1 + (\lambda - r_i) t\bigr] e^{-r_i t}.
+\end{equation}
+Apply the differential operator $\mathcal{D}_+ = \prod_{r_i > \lambda} (D + r_i)^2$ of order $2b$
+to~\eqref{eq:tFUprime}. Every block with $r_i > \lambda$ is annihilated because $(D + r_i)^2$ kills
+polynomials of degree at most $1$ multiplying $e^{-r_i t}$. On every surviving block with
+$r_k \le \lambda$, the initial polynomial $Q_k(t) = a_k[1 + (\lambda - r_k)t]$ has nonnegative
+coefficients and strictly positive constant term $a_k > 0$. Applying a single factor $(D + r_i)$
+with $r_i > \lambda \ge r_k$ maps $Q(t) e^{-r_k t}$ to $[Q'(t) + (r_i - r_k)Q(t)] e^{-r_k t}$,
+which preserves nonnegativity of all coefficients and strict positivity of the constant term
+because $r_i - r_k > 0$. Since $r_m \le \lambda$, at least one block survives, so
+$\mathcal{D}_+(t F U') > 0$ identically on $(0,\infty)$ (zero positive roots).
+
+By the Rolle argument in Lemma~\ref{lem:zero-counts}(1), each of the $2b$ factors $(D+r_i)$ loses
+at most one zero counting multiplicity, so $t F(t) U'(t)$—and hence $U'(t)$—has at most $2b$ zeros
+on $(0,\infty)$. By Rolle's theorem, $U$ has at most $2b + 1$ zeros (and hence at most $2b + 1$
+sign changes) on $(0,\infty)$. Since $U(t) = \log t + O(1 + t)$ is integrable against $e^{-zt}$
+for every $z > 0$ and $U \not\equiv 0$, Lemma~\ref{lem:zero-counts}(2) implies that $L$ has at
+most $2b + 1$ zeros on $(0,\infty)$ counting multiplicity.
+
+On the other hand, the contact equalities in~\eqref{eq:contact-test} already supply at least
+$1 + 2(m-1) = 2m - 1$ zeros of $L$ counting multiplicity. Therefore,
+\begin{equation}
+  2m - 1 \le \#\text{zeros}(L) \le 2b + 1 \le 2(m-1) + 1 = 2m - 1.
+\end{equation}
+All inequalities must be equalities: $b = m - 1$ (so $r_{m-1} > \lambda \ge r_m$), $r_1 = 1$ is a
+simple zero of $L$, each $r_i$ ($2 \le i \le m$) is an exact double zero of $L$, and $L$ has no
+other zeros on $(0,\infty)$. As $z \to \infty$, $F(t) = F(0) + O(t)$ implies
+\begin{equation}
+  z L(z) = -\log z + \log F(0) - \gamma + O(z^{-1}) \to -\infty.
+\end{equation}
+Hence $L(z) < 0$ for all $z > 1$. Because $r_1 = 1$ is simple, $L'(1) < 0$, and $L$ becomes
+strictly positive just below $1$. Because every zero in $(0,1)$ is an exact double zero, $L$ never
+changes sign on $(0,1)$, so $L''(r_i) > 0$ for $2 \le i \le m$ and $L(z) > 0$ on
+$(0,1) \setminus \{r_2, \dots, r_m\}$.
+
+Finally, recover $M = \sum_{i=1}^m a_i/r_i$, $p_i = a_i/(M r_i)$ (so $\sum_i p_i = 1$),
+$f = F/M = \sum_i p_i p_{r_i}$, $B = \sum_i p_i/r_i$, and $J = \log M - h$. By~\eqref{eq:zL-identity},
+$L \ge 0$ on $(0,1]$ implies $D(p_z \Vert f) \le J + \lambda/z$ for all $z \in (0,1]$ with
+equality on $\{r_1, \dots, r_m\}$. For any competitor input law $\nu$ with induced output density
+$f_\nu$,
+\begin{equation*}
+  I(\nu) - \lambda \E_\nu[1/r]
+  = \int D(p_z \Vert f)\,d\nu - D(f_\nu \Vert f) - \lambda \E_\nu[1/r]
+  \le J - D(f_\nu \Vert f) \le J,
+\end{equation*}
+with equality attained by $\mu = \sum_{i=1}^m p_i \delta_{r_i}$. By strict concavity of $C$,
+$\mu$ is the unique capacity-achieving law at $P = B - 1$ with $C'(P) = \lambda$ and
+$C(P) = J + \lambda B = \log M - h + \lambda B$.
+\end{IEEEproof}
+
+\subsection{Smooth Continuation and the Dilation Crossing-Direction Theorem}
+
+To analyze how an $m$-point stationary constellation evolves as $\lambda$ varies, we first show
+that the $2m-1$ contact equalities in~\eqref{eq:contact-test} define a smooth local curve in the
+parameters $(a_1, \dots, a_m, r_2, \dots, r_m)$ (with $r_1 = 1$ fixed).
+
+\begin{lemma}[Invertibility of the Contact Jacobian]\label{lem:jacobian}
+Suppose $F(t) = \sum_{i=1}^m a_i e^{-r_i t}$ satisfies~\eqref{eq:contact-test} at $\lambda_0 > 0$.
+Then the map
+\begin{equation*}
+  \Phi(a_1,\dots,a_m, r_2,\dots,r_m;\, \lambda)
+  = \bigl(L(r_1),\dots,L(r_m), L'(r_2),\dots,L'(r_m)\bigr) \in \R^{2m-1}
+\end{equation*}
+is $C^\infty$ in a neighborhood of $(a, r, \lambda_0)$, and its Jacobian with respect to
+$(a_1,\dots,a_m, r_2,\dots,r_m)$ is invertible at $(a, r, \lambda_0)$. Consequently, there exists
+a unique $C^\infty$ local solution $\lambda \mapsto (a^{\mathrm{cont}}(\lambda), r^{\mathrm{cont}}(\lambda))$
+passing through $(a,r)$ at $\lambda_0$ with $\Phi(a^{\mathrm{cont}}(\lambda), r^{\mathrm{cont}}(\lambda); \lambda) = 0$.
+\end{lemma}
+
+\begin{IEEEproof}
+On a small neighborhood where $a_i$ and $r_i$ remain strictly positive and bounded away from $0$,
+$e^{-r_i t}/F(t) \le 1/a_i$, so all partial derivatives of $\log F(t)$ with respect to $(a, r)$
+are polynomially bounded in $t$. Exponential decay of $e^{-zt}$ for $z > 0$ justifies arbitrary
+differentiation under the integral sign, so $\Phi$ is $C^\infty$.
+
+To prove invertibility of the Jacobian at fixed $\lambda = \lambda_0$, let
+$(\dot a_1, \dots, \dot a_m, \dot r_2, \dots, \dot r_m)$ lie in its kernel (with $\dot r_1 = 0$),
+and define
+\begin{equation*}
+  N_0(t) = \sum_{i=1}^m (\dot a_i - a_i \dot r_i t) e^{-r_i t}, \qquad
+  Z_0(z) = \int_0^\infty e^{-zt} \frac{N_0(t)}{F(t)}\,dt.
+\end{equation*}
+Then $Z_0(z)$ is the partial derivative of $L(z)$ along $(\dot a, \dot r)$ at fixed $z$, and
+$Z_0'(z) = -\int_0^\infty t e^{-zt}(N_0(t)/F(t))\,dt$. Differentiating the $2m-1$ contact
+equations $L(r_i) = 0$ ($1 \le i \le m$) and $L'(r_i) = 0$ ($2 \le i \le m$) gives
+$Z_0(r_i) + L'(r_i)\dot r_i = 0$ (hence $Z_0(r_i) = 0$ for all $1 \le i \le m$, using $\dot r_1=0$
+and $L'(r_i)=0$ for $i \ge 2$) and $Z_0'(r_i) + L''(r_i)\dot r_i = 0$ for $2 \le i \le m$.
+Therefore,
+\begin{align*}
+  \int_0^\infty \frac{N_0(t)^2}{F(t)}\,dt
+  &= \sum_{i=1}^m \int_0^\infty (\dot a_i - a_i \dot r_i t) e^{-r_i t} \frac{N_0(t)}{F(t)}\,dt \\
+  &= \sum_{i=1}^m \bigl[\dot a_i Z_0(r_i) + a_i \dot r_i Z_0'(r_i)\bigr]
+  = -\sum_{i=2}^m a_i L''(r_i) \dot r_i^2 \le 0,
+\end{align*}
+where the last inequality uses $a_i > 0$ and $L''(r_i) > 0$ from~\eqref{eq:strict-curv}. Since
+$F > 0$, we must have $N_0 \equiv 0$, and linear independence (Lemma~\ref{lem:zero-counts}(1))
+forces $\dot a_i = 0$ and $\dot r_i = 0$ for all $i$. The implicit function theorem completes the
+proof.
+\end{IEEEproof}
+
+The crossing-direction proof requires a sharp sign rule when an exponential polynomial achieves the
+maximum number of sign changes permitted by Lemma~\ref{lem:zero-counts}(1).
+
+\begin{lemma}[Saturated Eventual-Sign Propagation]\label{lem:sign}
+Let $N(t) = \sum_{i=1}^m P_i(t) e^{-r_i t}$ with $r_1 > r_2 > \cdots > r_m > 0$, where $\deg(P_i) \le d_i$
+with $d_1 = \cdots = d_{m-1} = 1$ and $d_m \in \{0, 1\}$. Put $M_{\max} = \sum_{i=1}^m (d_i + 1) - 1$
+($M_{\max} = 2m-1$ if $d_m = 1$, and $M_{\max} = 2m-2$ if $d_m = 0$). Fix $j \in \{1, \dots, m-1\}$
+and suppose the linear coefficient $\beta_j$ of $P_j(t) = \alpha_j + \beta_j t$ is nonzero. If $N$
+has at least $M_{\max}$ sign changes on $(0,\infty)$, then $N$ has exact zero count $M_{\max}$,
+and its eventual sign $\sigma \in \{-1, +1\}$ as $t \to \infty$ satisfies
+\begin{equation}\label{eq:sign-rule}
+  \sigma =
+  \begin{cases}
+    \operatorname{sgn}(\beta_j), & \text{if } d_m = 1, \\
+    -\operatorname{sgn}(\beta_j), & \text{if } d_m = 0.
+  \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:zero-counts}(1), $N$ has at most $M_{\max}$ zeros on $(0,\infty)$ counting
+multiplicity; having at least $M_{\max}$ sign changes forces $N$ to have exactly $M_{\max}$ simple
+positive zeros and no other zeros. We eliminate all blocks $i \neq j$ by applying, one first-order
+factor at a time, the $M_{\max} - 1$ operators in $\mathcal{D} = \prod_{i \neq j}(D + r_i)^{d_i + 1}$,
+producing a sequence $f_0 = N, f_1, \dots, f_{M_{\max}-1} = \mathcal{D}N$.
+
+We verify by induction on $s = 0, \dots, M_{\max} - 2$ that $f_s$ has exactly $K_s = M_{\max} - s$
+simple positive zeros $0 < t_1 < \cdots < t_{K_s}$ and eventual sign $\sigma$ on $(t_{K_s}, \infty)$.
+At step $s$, $f_{s+1} = (D + \rho) f_s = e^{-\rho t}(e^{\rho t} f_s)'$ has upper zero bound
+$K_{s+1} = K_s - 1 \ge 1$ by Lemma~\ref{lem:zero-counts}(1) (as the total degree-plus-one sum
+drops by $1$ with each factor). Since $K_s \ge 2$, Rolle's theorem applied to $e^{\rho t} f_s$
+supplies at least one zero of $f_{s+1}$ in each of the $K_s - 1$ open intervals
+$(t_\ell, t_{\ell+1})$. This accounts for all $K_{s+1}$ zeros of $f_{s+1}$, so every zero of
+$f_{s+1}$ is simple and lies strictly below $t_{K_s}$. Moreover, because $t_{K_s}$ is a simple zero
+of $e^{\rho t} f_s$ and $\sigma e^{\rho t} f_s(t) > 0$ for all $t > t_{K_s}$, we have
+$\sigma (e^{\rho t} f_s)'(t_{K_s}) > 0$, hence $\sigma f_{s+1}(t_{K_s}) > 0$. Because $f_{s+1}$
+has no zeros in $[t_{K_s}, \infty)$, its eventual sign is also $\sigma$.
+
+At $s = M_{\max} - 1$, $K_{M_{\max}-1} = 1$, and
+\begin{equation*}
+  f_{M_{\max}-1}(t) = \mathcal{D}N(t) = (c_1 t + c_0) e^{-r_j t}, \qquad
+  c_1 = \beta_j \prod_{i \neq j} (r_i - r_j)^{d_i + 1}.
+\end{equation*}
+Its eventual sign as $t \to \infty$ is $\operatorname{sgn}(c_1)$, which must equal $\sigma$. For
+every $i \notin \{j, m\}$, $d_i + 1 = 2$ is even, so $(r_i - r_j)^2 > 0$. For $i = m$, we have
+$r_m - r_j < 0$ (since $j < m$). Thus $(r_m - r_j)^{d_m + 1}$ is positive when $d_m = 1$ and
+strictly negative when $d_m = 0$, proving~\eqref{eq:sign-rule}.
+\end{IEEEproof}
+
+\begin{theorem}[Crossing-Direction Inequality]\label{thm:crossing}
+Suppose $F(t) = \sum_{i=1}^m a_i e^{-r_i t}$ satisfies~\eqref{eq:contact-test} at a boundary
+multiplier $\lambda > 0$ where $r_m = \lambda$. Let $(a^{\mathrm{cont}}(\cdot), r^{\mathrm{cont}}(\cdot))$
+be the smooth local continuation from Lemma~\ref{lem:jacobian}, and set $v_i = dr_i^{\mathrm{cont}}/d\lambda$
+at $\lambda$ (with $v_1 = 0$). Then
+\begin{equation}\label{eq:crossing-ineq}
+  v_m = \left.\frac{dr_m^{\mathrm{cont}}}{d\lambda}\right|_{\text{at } r_m = \lambda} < 1.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Suppose for contradiction that $v_m \ge 1$. For small $\epsilon \in \R$ and a scalar dilation rate
+$c > 0$ to be chosen shortly, move along the smooth branch to multiplier $\lambda - \epsilon$,
+letting $F_\epsilon(t) = \sum_{i=1}^m a_i(\lambda-\epsilon) e^{-r_i(\lambda-\epsilon) t}$ with
+associated $U_\epsilon$ and $L_\epsilon$, and apply a common exponential dilation $k = e^{-c\epsilon}$:
+\begin{equation*}
+  \widetilde{F}_\epsilon(t) = k F_\epsilon(k t) = \sum_{i=1}^m \widetilde{a}_i(\epsilon) e^{-\widetilde{r}_i(\epsilon) t},
+  \qquad \widetilde{r}_i(\epsilon) = k r_i(\lambda - \epsilon),
+  \qquad \widetilde{\lambda}(\epsilon) = k(\lambda - \epsilon),
+\end{equation*}
+where $\widetilde{a}_i(\epsilon) = k a_i(\lambda - \epsilon)$. Define
+$\widetilde{U}_\epsilon(t) = \log(t \widetilde{F}_\epsilon(t)) + \widetilde{\lambda}(\epsilon) t$
+and $\widetilde{L}_\epsilon(z) = \int_0^\infty e^{-zt} \widetilde{U}_\epsilon(t)\,dt$. By direct
+substitution, $\widetilde{U}_\epsilon(t) = U_\epsilon(k t)$ and
+$\widetilde{L}_\epsilon(z) = k^{-1} L_\epsilon(z/k)$. Hence all $2m-1$ contact equalities are
+preserved identically in $\epsilon$:
+\begin{equation}\label{eq:dilated-contacts}
+  \widetilde{L}_\epsilon(\widetilde{r}_i(\epsilon)) = 0 \quad (1 \le i \le m), \qquad
+  \widetilde{L}_\epsilon'(\widetilde{r}_i(\epsilon)) = 0 \quad (2 \le i \le m).
+\end{equation}
+Differentiating at $\epsilon = 0$, the dilated rate velocities $A_i = \widetilde{r}_i'(0)$,
+multiplier velocity $\Lambda = \widetilde{\lambda}'(0)$, and relative velocities $B_i = A_i - \Lambda$
+are
+\begin{equation*}
+  A_i = -v_i - c r_i, \qquad
+  \Lambda = -1 - c \lambda, \qquad
+  B_i = 1 - v_i - c(r_i - \lambda) \qquad (1 \le i \le m).
+\end{equation*}
+Put $c_0 = \max_{1 \le i \le m}(-v_i / r_i)$. Since $v_1 = 0$ and $r_1 = 1$, $c_0 \ge 0$. Let $j$
+be an index attaining the maximum $c_0 = -v_j / r_j$. At $c = c_0$,
+\begin{equation*}
+  B_j = 1 + c_0 r_j - c_0(r_j - \lambda) = 1 + c_0 \lambda \ge 1 > 0.
+\end{equation*}
+Choose $c > c_0$ sufficiently close to $c_0$ so that
+\begin{equation*}
+  A_i < 0 \quad (1 \le i \le m), \qquad B_j > 0.
+\end{equation*}
+Because $r_m = \lambda$ and we assumed $v_m \ge 1$, we have $B_m = 1 - v_m \le 0$. In particular,
+$j < m$.
+
+Now set $Z(z) = \left.\partial_\epsilon \widetilde{L}_\epsilon(z)\right|_{\epsilon=0}$. Writing
+$b_i = \widetilde{a}_i'(0)$, differentiating $\widetilde{U}_\epsilon(t)$ at $\epsilon = 0$ gives
+\begin{equation*}
+  \left.\partial_\epsilon \widetilde{U}_\epsilon(t)\right|_{\epsilon=0}
+  = \frac{\sum_{i=1}^m (b_i - a_i A_i t) e^{-r_i t}}{F(t)} + \Lambda t
+  = \frac{N(t)}{F(t)}, \qquad
+  N(t) \coloneqq \sum_{i=1}^m (b_i - a_i B_i t) e^{-r_i t},
+\end{equation*}
+so $Z = \mathcal{L}[N/F]$. Note that the linear coefficient of block $j$ in $N$ is
+$\beta_j = -a_j B_j < 0$. Differentiating~\eqref{eq:dilated-contacts} at $\epsilon = 0$ and
+recalling $L'(1) < 0$, $L'(r_i) = 0$, and $L''(r_i) > 0$ ($2 \le i \le m$) from~\eqref{eq:strict-curv}
+gives
+\begin{equation*}
+  Z(1) = -A_1 L'(1) < 0, \qquad
+  Z(r_i) = 0 \quad (2 \le i \le m), \qquad
+  Z'(r_i) = -A_i L''(r_i) > 0 \quad (2 \le i \le m).
+\end{equation*}
+These signs force at least $2m - 2$ distinct zeros of $Z$ in $[r_m, 1)$: the $m-1$ roots
+$r_2, \dots, r_m$, one root in each open interval $(r_{i+1}, r_i)$ ($2 \le i \le m-1$) because
+$Z'(r_{i+1}) > 0$ and $Z'(r_i) > 0$, and one root in $(r_2, 1)$ because $Z'(r_2) > 0$ and
+$Z(1) < 0$. Moreover, $Z(z) < 0$ for $z$ just below $r_m$. Consequently, whenever $N(t)/F(t)$
+tends either to $+\infty$ or to a strictly positive constant as $t \to \infty$, we have
+$Z(z) \to +\infty$ as $z \downarrow 0$, forcing an additional zero in $(0, r_m)$ and hence at least
+$2m - 1$ zeros of $Z$ on $(0,\infty)$.
+
+We now test the two possible cases for $B_m = 1 - v_m \le 0$ against Lemma~\ref{lem:zero-counts}(2)
+and Lemma~\ref{lem:sign}:
+\begin{itemize}
+  \item \emph{Case 1: $B_m < 0$.} Then $-a_m B_m > 0$, so $N(t)/F(t) \sim (-B_m) t \to +\infty$ as
+  $t \to \infty$. Thus $Z$ has at least $2m-1$ zeros, so $N$ has at least $2m-1$ sign changes by
+  Lemma~\ref{lem:zero-counts}(2). Applying Lemma~\ref{lem:sign} with $d_m = 1$ ($M_{\max} = 2m-1$)
+  forces the eventual sign of $N$ to equal $\operatorname{sgn}(-a_j B_j) = -1$, contradicting
+  $N(t)/F(t) \to +\infty$.
+  \item \emph{Case 2: $B_m = 0$.} Then block $m$ of $N$ has degree $0$: $P_m(t) \equiv b_m$.
+  \begin{itemize}
+    \item If $b_m = 0$, the last block vanishes identically, so $N$ is an exponential polynomial on
+    $m-1$ blocks of degree $1$, which has at most $2(m-1) - 1 = 2m - 3$ zeros by
+    Lemma~\ref{lem:zero-counts}(1), contradicting that $Z$ has at least $2m-2$ zeros.
+    \item If $b_m > 0$, then $N(t)/F(t) \to b_m/a_m > 0$ as $t \to \infty$, so $Z$ has at least
+    $2m-1$ zeros, requiring at least $2m-1$ sign changes of $N$; this contradicts
+    Lemma~\ref{lem:zero-counts}(1) with $d_m = 0$ (which allows at most $2m-2$ zeros).
+    \item If $b_m < 0$, then $N$ has eventual sign $\sigma = -1$ and at least $2m-2$ sign changes
+    (from the $2m-2$ zeros of $Z$). Applying Lemma~\ref{lem:sign} with $d_m = 0$ ($M_{\max} = 2m-2$)
+    forces the eventual sign of $N$ to be $-\operatorname{sgn}(-a_j B_j) = +1$, contradicting
+    $\sigma = -1$.
+  \end{itemize}
+\end{itemize}
+Every case yields a contradiction; hence $v_m < 1$.
+\end{IEEEproof}
+
+\subsection{Global Monotonicity, Unit Jumps, and Incoming-Atom Asymptotics}
+
+\begin{theorem}[Global Monotonicity, Staircase Structure, and Incoming-Atom Law]\label{thm:monotonicity}
+The optimal support cardinality $K^*(P)$ on $(0,\infty)$ satisfies:
+\begin{enumerate}
+  \item \emph{Global monotonicity and unit jumps:} $K^*(P)$ is nondecreasing and left-continuous on
+  $(0,\infty)$. Its points of discontinuity form a locally finite set in $(0,\infty)$; at each
+  transition power $P_m > 0$, $K^*$ equals $m$ on a left neighborhood of $P_m$ and at $P_m$ itself
+  (where $r_m = C'(P_m)$), and equals $m+1$ on a right neighborhood of $P_m$.
+  \item \emph{Incoming-atom asymptotics:} Approaching any transition $P_m$ from above ($P \downarrow P_m$),
+  let $\lambda = C'(P) \uparrow \lambda_0 = C'(P_m)$ and let
+  $\delta = r_m^{\mathrm{cont}}(\lambda) - \lambda > 0$ denote the rate excess of the smooth
+  $m$-point continuation over $\lambda$ (so $\delta \sim (1 - v_m)(\lambda_0 - \lambda)$). Then
+  the incoming smallest rate $s = r_{m+1}(P) \to 0$ and its probability mass $p = p_{m+1}(P) \to 0$
+  satisfy
+  \begin{equation}\label{eq:incoming-asymp}
+    s \sim \frac{\delta}{\log(1/\delta)}, \qquad
+    \log\frac{1}{p} \sim \frac{C'(P_m)}{\delta}\log^2\!\left(\frac{1}{\delta}\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Weak continuity of optimal laws):} Fix $P > 0$ with optimal rate law $\mu$, output
+density $f$, support $1 = r_1 > \cdots > r_m > 0$, multiplier $\lambda = C'(P)$, and scale $M$.
+Let $P_n \to P$ with corresponding optimal objects $\mu_n, f_n, \lambda_n, M_n, L_n$. Testing $\mu_n$
+in the KKT inequality~\eqref{eq:kkt-kl} for $f$ at power $P$ gives
+\begin{equation*}
+  C(P_n) = \int D(p_r \Vert f)\,d\mu_n - D(f_n \Vert f)
+         \le C(P) + \lambda(P_n - P) - D(f_n \Vert f),
+\end{equation*}
+hence $D(f_n \Vert f) \le C(P) + \lambda(P_n - P) - C(P_n) \to 0$ by continuity of $C$. By Pinsker's
+inequality, $\|f_n - f\|_{L^1} \to 0$, so the survival functions
+$S_n(t) = \int e^{-rt}\,d\mu_n(r)$ converge pointwise to $S(t) = \int e^{-rt}\,d\mu(r)$ for every
+$t \ge 0$. On the compact interval $[0,1]$, polynomials in $e^{-r}$ are uniformly dense in
+$C([0,1])$ by Stone--Weierstrass, so $\mu_n$ converges weakly on $[0,1]$ to $\mu$ (in particular,
+no mass escapes to $0$). Consequently, $f_n(t) \to f(t)$ for every $t \ge 0$ (including
+$f_n(0) \to f(0) > 0$), while $\lambda_n \to \lambda$ and $M_n = \exp(h + C(P_n) - \lambda_n B_n) \to M$.
+
+\emph{Step 2 (Local stability of contacts):} Since $f_n(0) e^{-t} \le f_n(t) \le 1$, we have
+$|U_n(t)| \le C_0 + |\log t| + C_1 t$ uniformly in $n$. Dominated convergence implies that
+$L_n, L_n', L_n''$ converge uniformly to $L, L', L''$ on every compact subset of $(0,\infty)$.
+Choose pairwise disjoint compact neighborhoods $I_1 = [1-\eta, 1]$ and
+$I_i = [r_i - \eta, r_i + \eta]$ ($2 \le i \le m$) inside $(0,1]$ such that $L' < 0$ on $I_1$,
+$L'' > 0$ on $I_i$ ($2 \le i \le m$), and $r_m - \eta > \lambda/2$ whenever $r_m > \lambda/2$ (in
+general, fix a cutoff $\rho \in (0, \min(r_m - \eta, \lambda/2))$). For all large $n$:
+\begin{itemize}
+  \item $L_n' < 0$ on $I_1$, so $1$ is the unique contact in $I_1$;
+  \item $L_n'' > 0$ on each $I_i$ ($2 \le i \le m$), so $I_i$ contains at most one contact of $L_n$,
+  and weak convergence $\mu_n \Rightarrow \mu$ guarantees at least one;
+  \item on $[\rho, 1] \setminus \bigcup_{i=1}^m I_i$, $L$ has a strictly positive minimum, so
+  $L_n > 0$ there and $\mu_n$ has no atoms in that set;
+  \item on $(0, \rho)$, since $\rho < \lambda_n$ for all large $n$, Theorem~\ref{thm:contact}(1)
+  permits at most one support point of $\mu_n$ below $\rho$.
+\end{itemize}
+Thus for all sufficiently large $n$, $K^*(P_n) \in \{m, m+1\}$; the $m$ persisting rates and
+coefficients converge to $(r_i, a_i)$, and any $(m+1)$-st atom has rate $s_n \to 0$ and mass
+$p_n \to 0$ (by weak convergence to $\mu$, which puts zero mass on $[0, \rho)$).
+
+\emph{Step 3 (Local monotonicity and local finiteness):} Consider the smooth $m$-point branch
+$(a^{\mathrm{cont}}(\lambda'), r^{\mathrm{cont}}(\lambda'))$ from Lemma~\ref{lem:jacobian} near
+$\lambda = C'(P)$.
+\begin{itemize}
+  \item If $r_m < \lambda$, then $r_m^{\mathrm{cont}}(\lambda') < \lambda'$ for all $\lambda'$ near
+  $\lambda$. By Theorem~\ref{thm:contact}, this branch is optimal for every nearby $\lambda'$, so
+  by uniqueness of the optimizer at each multiplier, $K^*(P') = m$ on a two-sided neighborhood of
+  $P$.
+  \item If $r_m = \lambda$, then Theorem~\ref{thm:crossing} gives
+  $\frac{d}{d\lambda}(r_m^{\mathrm{cont}}(\lambda) - \lambda) = v_m - 1 < 0$. Hence for nearby
+  $\lambda' > \lambda$ (i.e., $P' < P$), $r_m^{\mathrm{cont}}(\lambda') < \lambda'$, so the branch
+  passes~\eqref{eq:contact-test} and $K^*(P') = m$ on a left neighborhood of $P$. Conversely, for
+  nearby $\lambda' < \lambda$ (i.e., $P' > P$), $r_m^{\mathrm{cont}}(\lambda') > \lambda'$, so the
+  $m$-point branch fails~\eqref{eq:contact-test}. If $K^*(P')$ were $m$ for $P'$ arbitrarily close
+  to $P$ on the right, its parameters would converge to $(a, r)$ by Step~2 and hence coincide with
+  the unique local solution $(a^{\mathrm{cont}}(\lambda'), r^{\mathrm{cont}}(\lambda'))$ of
+  Lemma~\ref{lem:jacobian}, a contradiction. Because Step~2 restricts $K^*(P')$ to $\{m, m+1\}$,
+  we conclude $K^*(P') = m + 1$ on a right neighborhood of $P$.
+\end{itemize}
+Thus every $P > 0$ has a neighborhood on which $K^*$ either is constant or makes a single upward
+jump from $m$ (on the left and at $P$) to $m+1$ (on the right). Compactness of any closed interval
+$[P_{\min}, P_{\max}] \subset (0,\infty)$ yields a finite open cover, proving Part~1.
+
+\emph{Step 4 (Incoming-atom asymptotics):} Fix a transition $P_m$ with $\lambda_0 = C'(P_m)$, and
+let $P \downarrow P_m$ with $\lambda = C'(P) \uparrow \lambda_0$. Denote the slowest persisting
+rate and its coefficient by $r \to \lambda_0$ and $a \to a_m > 0$, and the incoming $(m+1)$-st
+rate and coefficient by $s \to 0$ and $b = M p s \to 0$. Put
+\begin{equation*}
+  d_0 \coloneqq r - \lambda > 0, \qquad
+  w \coloneqq r - s \to \lambda_0, \qquad
+  T \coloneqq \frac{\log(a/b)}{w} \to \infty, \qquad
+  k \coloneqq s T.
+\end{equation*}
+Here $d_0 > 0$ follows from Theorem~\ref{thm:contact}(1) applied to the $(m+1)$-point optimizer
+(since $r$ is the second-smallest rate). Writing $F(t) = a e^{-rt}(1 + e^{w(t-T)} + \sum_{i<m}
+\frac{a_i}{a} e^{-(r_i-r)t})$ and using $0 \le \log(1 + e^u) - u_+ \le e^{-|u|}$ together with
+uniform exponential decay of the faster persisting ratios (since $r_{m-1} - r$ stays bounded away
+from $0$), we obtain uniformly for $t > 0$,
+\begin{equation}\label{eq:U-hinge}
+  U(t) = \log(at) - d_0 t + w(t - T)_+ + R(t), \qquad
+  |R(t)| \le C_1 e^{-c_1 t} + e^{-w|t - T|},
+\end{equation}
+for constants $C_1, c_1 > 0$ independent of $P$ near $P_m$. Since $(1+u)e^{-u} \le 1$ for all
+$u \ge 0$, we have $(1 + st) p_s(t) \le s$, so
+\begin{equation*}
+  \int_0^\infty |R(t)| (1 + st) p_s(t)\,dt
+  \le s \int_0^\infty \bigl(C_1 e^{-c_1 t} + e^{-w|t-T|}\bigr)\,dt
+  \le s\!\left(\frac{C_1}{c_1} + \frac{2}{w}\right) = O(s).
+\end{equation*}
+The double contact $L(s) = L'(s) = 0$ is equivalent to $\int_0^\infty U(t) p_s(t)\,dt = 0$ and
+$\int_0^\infty U(t) (st - 1) p_s(t)\,dt = 0$. Setting $A = \log(1/s) + \log a - \gamma$, direct
+integration (using $\E[(E-1)\log E] = 1$, $\int_0^\infty (t-T)_+ p_s(t)\,dt = e^{-k}/s$, and
+$\int_0^\infty (t-T)_+(st-1)p_s(t)\,dt = (1+k)e^{-k}/s$) yields
+\begin{equation}\label{eq:hinge-pair}
+  \frac{d_0}{s} = A + \frac{w}{s} e^{-k} + O(s)
+                = 1 + (1 + k)\frac{w}{s} e^{-k} + O(s).
+\end{equation}
+Subtracting the two right-hand sides gives $w k e^{-k} = s(A - 1 + O(s))$. Moreover, from the
+first equality in~\eqref{eq:hinge-pair}, $w e^{-k} = d_0 - s A + O(s^2) \to 0$, so $k \to \infty$.
+Taking logarithms of $w k e^{-k} = s(\log(1/s) + O(1))$ gives
+\begin{equation*}
+  k - \log k = \log(1/s) - \log\log(1/s) + O(1),
+\end{equation*}
+whence $k \sim \log(1/s)$ and therefore $(w/s) e^{-k} = (A - 1 + O(s))/k \to 1$. Substituting into
+the first equality of~\eqref{eq:hinge-pair} and into $b = M p s = a e^{-wk/s}$ gives
+\begin{equation}\label{eq:d0-logp-s}
+  d_0 \sim s \log(1/s), \qquad
+  \log\frac{1}{p} = \frac{w k}{s} + \log\frac{M s}{a} \sim \frac{\lambda_0}{s}\log\frac{1}{s}.
+\end{equation}
+Finally, as shown in Appendix~\ref{app:estimates} (Lemma~\ref{lem:perturbation}), omitting the
+incoming term $b e^{-st}$ perturbs the $2m-1$ contact equations at the persisting rates by
+$O(\sqrt{b})$, so Lemma~\ref{lem:jacobian} yields $|d_0 - \delta| = O(\sqrt{b})$. Since
+$\log(1/\sqrt{b}) \sim \frac{\lambda_0}{2s}\log(1/s) \gg \log(1/d_0)$, we have $\sqrt{b} = o(d_0)$,
+hence $d_0 \sim \delta \sim (1 - v_m)(\lambda_0 - \lambda)$. Inverting $d_0 \sim s\log(1/s)$ gives
+$\log(1/s) \sim \log(1/\delta)$ and $s \sim \delta/\log(1/\delta)$, which substituted
+into~\eqref{eq:d0-logp-s} proves~\eqref{eq:incoming-asymp}.
+\end{IEEEproof}
+
+\section{Exact Binary Optimality Threshold and Numerical Resolution of the Folklore Cutoff}\label{sec:binary-threshold}
+
+Theorem~\ref{thm:monotonicity} reduces the identification of the exact binary optimality regime to
+certifying a single binary boundary solution of~\eqref{eq:contact-test} with $m = 2$ and
+$r_2 = \lambda$.
+
+\begin{theorem}[Certified First Transition Threshold]\label{thm:first-transition}
+Proved by certified interval arithmetic: there exists a unique binary ($m=2$) solution
+of~\eqref{eq:contact-test} with $r_2 = \lambda$. Its power $P_2$ satisfies
+\begin{equation}\label{eq:P2-bounds}
+  0.4578432399 < P_2 < 0.4578432400.
+\end{equation}
+In dilated coordinates $R = 1/r_2 = 1 + d$ and $K = a_1/a_2$, the unique solution $(d^*, K^*)$
+lies in the certified box
+\begin{equation*}
+  [4.546318000197313 \pm 10^{-10}] \times [49.527827820501834 \pm 10^{-10}].
+\end{equation*}
+\end{theorem}
+
+\begin{corollary}[Exact Binary Regime and Full Integer Staircase]\label{cor:binary-staircase}
+For the average-power-constrained noncoherent Rayleigh channel:
+\begin{enumerate}
+  \item $K^*(P) = 2$ if and only if $0 < P \le P_2$, where $0.4578432399 < P_2 < 0.4578432400$.
+  \item $K^*(P)$ attains every integer value $m \ge 2$ on $(0,\infty)$, and each $m \ge 2$ has a
+  unique exit threshold $P_m$ ($0 < P_2 < P_3 < \cdots \to \infty$), uniquely characterized as the
+  sole ordered positive solution of~\eqref{eq:contact-test} with $r_1 = 1$ and $r_m = \lambda$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:first-transition}]
+For $m = 2$ with $r_2 = \lambda$, dilate all rates by $1/\lambda$ so that the slow rate and
+multiplier are both $1$, the fast rate is $R = 1/\lambda = 1 + d$ ($d > 0$), and the mixture is
+$a(e^{-t} + K e^{-Rt})$ with $K = a_1/a_2 > 0$. Then $U(t) = \log(at) + g(t)$ with
+$g(t) = \log(1 + K e^{-dt})$. Choosing $\log a = \gamma - \E_1[g]$ enforces the slow contact
+$L(1) = 0$, while the fast contact $L(R) = 0$ and slow derivative $L'(1) = 0$ reduce to
+\begin{equation}\label{eq:binary-dilated}
+  \E_R[g] - \E_1[g] = \log(1 + d), \qquad
+  \E_1[(1 - t) g(t)] = 1.
+\end{equation}
+Rescaling back to fast rate $r_1 = 1$ yields slow probability $p_2 = R/(K + R)$ and average power
+$P = p_2(R - 1) = d(1 + d)/(K + 1 + d)$.
+
+Writing $q = K/(1+K)$ and expanding $g(t) = \log(1+K) - \sum_{n=1}^\infty q^n (1 - e^{-dt})^n / n$,
+beta-integral evaluation (detailed in Appendix~\ref{app:interval}) transforms~\eqref{eq:binary-dilated}
+into $G(d, K) = (0, 0)$, where
+\begin{equation}\label{eq:G-series}
+  G(d, K) = \left(\sum_{n=1}^\infty W_n V_n - \log(1 + d),\;
+                  \sum_{n=1}^\infty \frac{W_n H_n}{n} - 1\right),
+\end{equation}
+with $W_n = q^n \prod_{j=1}^n \frac{j d}{1 + j d}$, $H_n = \sum_{j=1}^n \frac{1}{1+jd}$, and
+$V_n = (n + 1 + 1/d)^{-1}$.
+
+On the domain $4 < d < 5$, $49 < K < 50$, Appendix~\ref{app:interval} proves that every term of
+$G$ and its Jacobian $G'$ is bounded in magnitude by $4n(50/51)^n$, and that truncating the series
+at $N = 3000$ together with $100$ terms of $\log(1+d) = 2\operatorname{arctanh}(d/(2+d))$ incurs
+a rigorous total truncation error strictly below $10^{-19}$ in exact rational arithmetic. Let
+\begin{equation*}
+  x_0 = (4.546318000197313,\; 49.527827820501834), \qquad
+  D = [-10^{-10}, 10^{-10}]^2, \qquad
+  Q = \begin{pmatrix} 9.485 & -11.422 \\ 112.24 & 16.70 \end{pmatrix}.
+\end{equation*}
+Note explicitly that $Q$ is nonsingular:
+\begin{equation*}
+  \det(Q) = 9.485 \times 16.70 - (-11.422) \times 112.24 = 158.3995 + 1282.00528 = 1440.40478 \neq 0.
+\end{equation*}
+Evaluating all operations with outward-rounded exact integer-grid interval arithmetic of spacing
+$10^{-32}$ certifies the Krawczyk inclusion
+\begin{equation}\label{eq:krawczyk}
+  -Q G(x_0) + \bigl(I - Q G'(x_0 + D)\bigr) D \subset \operatorname{int}(D).
+\end{equation}
+By the mean-value theorem and Brouwer's fixed-point theorem, the map $y \mapsto y - Q G(y)$ has a
+fixed point $(d^*, K^*) \in x_0 + D$. Since $\det(Q) \neq 0$, $G(d^*, K^*) = 0$, and the contractivity
+of~\eqref{eq:krawczyk} further guarantees local uniqueness. Evaluating $P = d(1+d)/(K + 1 + d)$ in
+outward-rounded interval arithmetic over $x_0 + D$ certifies $0.4578432399 < P_2 < 0.4578432400$.
+Global uniqueness of the binary boundary solution follows immediately from Theorem~\ref{thm:monotonicity}
+(since $K^*$ is nondecreasing and cannot revisit $2$ after jumping to $3$).
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:binary-staircase}]
+By Theorem~\ref{thm:first-transition} and Theorem~\ref{thm:contact}, the certified boundary
+solution is the unique capacity-achieving input at $P_2$, where $K^*(P_2) = 2$ and
+$K^*(P_2^+) = 3$. Since $K^*(P) \ge 2$ for all $P > 0$ (Proposition~\ref{prop:kkt}(1)) and $K^*$
+is nondecreasing and left-continuous (Theorem~\ref{thm:monotonicity}(1)), we have $K^*(P) = 2$ for
+all $P \in (0, P_2]$ and $K^*(P) \ge 3$ for all $P > P_2$. Furthermore, $C(P) \le \log K^*(P)$
+(as mutual information cannot exceed input entropy) and $C(P) \to \infty$ as $P \to \infty$
+(Proposition~\ref{prop:kkt}(2)), so $K^*(P) \to \infty$. Because $K^*$ starts at $2$ and changes
+only by unit $+1$ jumps, it attains every integer $m \ge 2$ on a nonempty half-open interval
+$(P_{m-1}, P_m]$ (with $P_1 = 0$). At each exit threshold $P_m$, the optimal law satisfies
+\eqref{eq:contact-test} with $r_m = \lambda$, and conversely any solution of~\eqref{eq:contact-test}
+with $r_m = \lambda$ is an optimal $m$-point transition law by Theorems~\ref{thm:contact}
+and~\ref{thm:monotonicity}, hence uniquely coincides with the optimizer at $P_m$.
+\end{IEEEproof}
+
+\subsection{Why Prior Numerical Studies Reported \texorpdfstring{$P_0 \approx 1.0$}{P0 approx 1.0}, and Higher Transitions}
+
+A striking consequence of Theorem~\ref{thm:first-transition} is that binary optimality actually
+terminates at $P_2 \approx 0.45784324$ ($-3.39\text{ dB}$)—less than half the longstanding
+numerical estimate $P_0 \approx 1.0$ ($0\text{ dB}$) reported in~\cite{AbouFaycalTrottShamai2001,PereraNguyenPollockAbhayapala2006}.
+Theorem~\ref{thm:monotonicity}(2) supplies the exact mathematical explanation: just above $P_2$,
+the incoming third atom enters from infinite amplitude with \emph{super-exponentially} small mass
+$\log(1/p_3) \sim (C'(P_2)/\delta)\log^2(1/\delta)$, which lies far below double-precision machine
+epsilon across the entire interval $(0.458, 0.85)$.
+
+To illustrate Theorems~\ref{thm:crossing}--\ref{thm:first-transition} and~\ref{thm:capacity-expansion}
+concretely (these numerical illustrations are not part of the formal proofs above),
+Table~\ref{tab:transitions} lists the first three transition thresholds $P_2, P_3, P_4$ computed by
+direct high-precision quadrature of the contact system~\eqref{eq:contact-test} with $r_m = \lambda$,
+confirming $v_m = dr_m/d\lambda < 1$ at every transition and tracking the high-SNR quantity
+$R(U) - U$ from Theorem~\ref{thm:capacity-expansion}. Specifically, at $P_2 \approx 0.4578432399$
+the optimal binary law has support rates $(1,\, 0.180300)$ (amplitudes $0$ and $2.132210$) with
+probabilities $(0.899294,\, 0.100706)$; at $P_3 \approx 3.1234460944$ the optimal ternary law has
+support rates $(1,\, 0.100078,\, 0.043632)$ with probabilities $(0.709706,\, 0.250605,\, 0.039689)$.
+Table~\ref{tab:incoming} tracks the exact
+ternary ($m=3$) KKT solution in $(T, k)$ coordinates as $P \downarrow P_2$: at $P = 0.9220$, the
+third atom carries mass $p_3 \approx 5.1 \times 10^{-11}$; at $P = 0.6459$, its mass plunges to
+$p_3 \approx 1.7 \times 10^{-43}$; and at $P = 0.4699$, $p_3 \approx 10^{-2341}$, while both
+asymptotic ratios from~\eqref{eq:incoming-asymp} approach unity. Any direct optimization of
+$I(X;Y)$ in double precision is therefore fundamentally blind to the ternary regime over
+$(P_2, 0.9)$, fully explaining the historical $P_0 \approx 1.0$ figure.
+
+\begin{table}[!t]
+\centering
+\caption{First Three Support Transitions $P_2, P_3, P_4$ (Direct Quadrature; $P_2$ Certified by Theorem~\ref{thm:first-transition})}
+\label{tab:transitions}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$m$ & $P_m$ & $\lambda_m = C'(P_m)$ & $v_m = dr_m/d\lambda$ & $C(P_m)$ (nats) & $R(U_m) - U_m$ \\
+\midrule
+$2$ & $0.4578432399$ & $0.180300$ & $0.396743$ & $0.118578$ & $2.4780$ \\
+$3$ & $3.1234460944$ & $0.043632$ & $0.453290$ & $0.340775$ & $2.5543$ \\
+$4$ & $9.957914\phantom{0000}$ & $0.013343$ & $0.472479$ & $0.517150$ & $2.5702$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Exact Ternary ($m=3$) Incoming-Atom Profile Approaching $P_2 \approx 0.45784324$ From Above}
+\label{tab:incoming}
+\footnotesize
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$P$ & Incoming rate $s = r_3$ & Amplitude $|X_3| = \sqrt{1/s-1}$ & $\log(1/p_3)$ & Incoming mass $p_3$ \\
+\midrule
+$1.5804$ & $4.49 \times 10^{-2}$ & $4.61$ & $7.0$ & $9.1 \times 10^{-4}$ \\
+$0.9220$ & $2.14 \times 10^{-2}$ & $6.76$ & $23.7$ & $5.1 \times 10^{-11}$ \\
+$0.6459$ & $7.15 \times 10^{-3}$ & $11.78$ & $98.5$ & $1.7 \times 10^{-43}$ \\
+$0.5143$ & $1.58 \times 10^{-3}$ & $25.14$ & $611.0$ & $\approx 10^{-265}$ \\
+$0.4699$ & $2.38 \times 10^{-4}$ & $64.81$ & $5389.5$ & $\approx 10^{-2341}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Part II: Survival-Function \texorpdfstring{$L^2$}{L2} Approximation, Quadratic-Log Support Growth, and Sharp High-SNR Capacity}\label{sec:high-snr}
+
+We now turn to the global comparison of optimal distributions across powers and to the high-SNR
+regime $P \to \infty$. Throughout this section, we work primarily in log-amplitude coordinates
+$x = -\log r = \log(1 + |X|^2) \ge 0$, with $r = e^{-x} \in (0,1]$, $B = 1 + P$, $L = \log B$,
+$U = \log(1/\lambda)$, and $c = \exp(-h - J(\lambda)) = 1/M$.
+
+A central algebraic identity drives all results in Part~II: for any two positive decreasing smooth
+functions $F, G : (0,\infty) \to (0,\infty)$, define their reciprocal logarithmic mean
+\begin{equation}\label{eq:log-mean}
+  \ell(t) \coloneqq \int_0^1 \frac{dz}{z F(t) + (1-z) G(t)}, \qquad
+  \log\frac{F(t)}{G(t)} = \ell(t)\bigl(F(t) - G(t)\bigr).
+\end{equation}
+Whenever $F' < 0$ and $G' < 0$, $\ell$ is strictly increasing ($\ell' > 0$). Multiplying
+$\log(F/G)$ by a carefully weighted mixture difference turns the KKT pairing into a positive
+quadratic energy via integration by parts.
+
+\subsection{Monotone Rate Transforms and the Continuous Comparator Bound}
+
+We first record a global family of strictly monotone functionals of the optimal law across powers.
+
+\begin{proposition}[Strict Monotonicity of Weighted Rate Transforms]\label{prop:monotone-transforms}
+For every $a \ge 0$, the quantity
+\begin{equation*}
+  \mathcal{T}_a(P) \coloneqq \frac{1}{c(P)} \int \frac{d\mu_P(x)}{r^2 + a^2}
+\end{equation*}
+is strictly increasing in $P > 0$.
+\end{proposition}
+
+\begin{IEEEproof}
+Take $P_2 > P_1 > 0$ with multipliers $\lambda_1 > \lambda_2 > 0$ (Proposition~\ref{prop:kkt}(2)),
+optimal output densities $f_1, f_2$, scales $c_1, c_2$, and input laws $\mu_1, \mu_2$. Set
+$F = f_2/c_2$, $G = f_1/c_1$, and $\sigma = \mu_2/c_2 - \mu_1/c_1$. Define the weight
+$w(r) = r/(r^2 + a^2)$ together with
+\begin{equation*}
+  H(t) \coloneqq \int w(r) p_r(t)\,d\sigma, \qquad
+  Q(t) \coloneqq \int_t^\infty H(v)\,dv = \int \frac{e^{-rt}}{r^2 + a^2}\,d\sigma.
+\end{equation*}
+Direct differentiation gives $Q' = -H$ and $-H' + a^2 Q = \int (r^2 + a^2)\frac{r}{r^2+a^2}e^{-rt}\,d\sigma
+= F - G$. By~\eqref{eq:zL-identity}, the two KKT log-tests at $P_2$ and $P_1$ satisfy
+\begin{equation*}
+  \int_0^\infty p_r(t)\bigl[\log(F(t)/G(t)) + (\lambda_2 - \lambda_1)t\bigr]\,dt
+  \begin{cases}
+    \le 0, & r \in \supp(\mu_2), \\
+    \ge 0, & r \in \supp(\mu_1).
+  \end{cases}
+\end{equation*}
+Multiplying by $-w(r)$ and integrating against $d\sigma$ (which puts positive weights on $\supp(\mu_2)$
+and negative weights on $\supp(\mu_1)$) yields
+\begin{align*}
+  (\lambda_1 - \lambda_2) \int \frac{d\sigma}{r^2 + a^2}
+  &\ge \int_0^\infty H(t)\log\frac{F(t)}{G(t)}\,dt
+  = \int_0^\infty \ell(t) H(t)\bigl(-H'(t) + a^2 Q(t)\bigr)\,dt \\
+  &= -\frac{1}{2}\int_0^\infty \ell(t)\frac{d}{dt}\bigl(H(t)^2 + a^2 Q(t)^2\bigr)\,dt \\
+  &= \frac{1}{2}\ell(0)\bigl(H(0)^2 + a^2 Q(0)^2\bigr)
+     + \frac{1}{2}\int_0^\infty \ell'(t)\bigl(H(t)^2 + a^2 Q(t)^2\bigr)\,dt > 0.
+\end{align*}
+The vanishing of the boundary term at $t = \infty$ is justified in Appendix~\ref{app:estimates}
+(Lemma~\ref{lem:ibp-boundary}). Strict positivity holds because $\ell' > 0$ everywhere and
+$H \not\equiv 0$ (since $P_2 > P_1$ implies $\mu_2 \neq \mu_1$, hence $\sigma \neq 0$ by
+linear independence of exponentials). Dividing by $\lambda_1 - \lambda_2 > 0$ gives
+$\mathcal{T}_a(P_2) > \mathcal{T}_a(P_1)$.
+\end{IEEEproof}
+
+\begin{remark}[Why Transform Ordering Alone Does Not Imply Support Monotonicity]
+Although Proposition~\ref{prop:monotone-transforms} provides an infinite family of strictly ordered
+transforms across powers, it cannot by itself rule out atom loss: for example, the test measures
+$\nu_1 = \delta_1 + \delta_{1/2} + \delta_{1/3}$ and $\nu_2 = 2\delta_1 + 2\delta_{1/4}$ in rate
+coordinates satisfy $\int (r^2+a^2)^{-1}\,d\nu_2 > \int (r^2+a^2)^{-1}\,d\nu_1$ for all $a \ge 0$
+while dropping from three atoms to two. This explains why the dilation crossing-direction method of
+Part~I was essential to prove Theorem~\ref{thm:monotonicity}.
+\end{remark}
+
+Setting $a = 0$ in the same construction and replacing the second optimizer by the continuous KKT
+reference density $g(t) = c e^{-\lambda t}/t$ yields a remarkably sharp unweighted $L^2$
+approximation for the optimal survival function $S(t) = \int e^{-rt}\,d\mu$.
+
+\begin{theorem}[Uniform $L^2$ Survival-Function Approximation]\label{thm:l2-survival}
+For every $P > 0$ with $0 < \lambda = C'(P) \le 1$, let $S(t) = \int e^{-rt}\,d\mu$ be the optimal
+output survival function, $c = \exp(-h - J(\lambda))$, and $E_1(z) = \int_z^\infty e^{-v} v^{-1}\,dv$
+be the exponential integral. Then
+\begin{equation}\label{eq:l2-survival}
+  \int_0^\infty \bigl[S(t) - c E_1(\lambda t)\bigr]^2\,dt \le 4c.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Observe that the continuous reference $g(t) = c e^{-\lambda t}/t$ is the exact exponential mixture
+$g(t) = \int_{-\infty}^U p_{e^{-x}}(t)\,d\nu(x)$ with respect to the truncated Lebesgue measure
+$\nu(dx) = c\,\mathbf{1}_{(-\infty, U]}(x)\,dx$ (in rate coordinates, $d\nu(r) = c\,\mathbf{1}_{[\lambda,\infty)}(r)\,dr/r$),
+which extends into the forbidden region $r > 1$ ($x < 0$). Similarly,
+$c E_1(\lambda t) = \int_{-\infty}^U e^{-e^{-x}t}\,d\nu(x)$. Set
+\begin{equation*}
+  H(t) \coloneqq S(t) - c E_1(\lambda t) = \int \frac{p_r(t)}{r}\,d(\mu - \nu),
+\end{equation*}
+so that $-H'(t) = f(t) - g(t)$.
+
+We first verify that $\ell'(t) \ge 1$ for every $t > 0$, where $\ell$ is defined in~\eqref{eq:log-mean}
+with $F = f$ and $G = g$. Because $J(\lambda) = \sup_{B'\ge 1}\{C(B'-1)-\lambda B'\} \ge C(0) - \lambda = -\lambda$
+and $\lambda \le 1$, we have
+\begin{equation}\label{eq:c-lt-1}
+  c = \exp(-h - J(\lambda)) \le e^{\lambda - 1 - \gamma} \le e^{-\gamma} < 1.
+\end{equation}
+By Cauchy--Schwarz, $-f'(t) = \int r^2 e^{-rt}\,d\mu \ge \bigl(\int r e^{-rt}\,d\mu\bigr)^2 = f(t)^2$.
+For $g$, using $c < 1$ we have
+\begin{equation*}
+  -g'(t) = \left(\lambda + \frac{1}{t}\right) g(t) > \frac{c e^{-\lambda t}}{t} g(t) = g(t)^2.
+\end{equation*}
+By convexity of $u \mapsto u^2$, every convex combination $W(t) = z f(t) + (1-z) g(t)$ ($z \in [0,1]$)
+satisfies $-W'(t) \ge z f(t)^2 + (1-z) g(t)^2 \ge W(t)^2$, and hence
+\begin{equation*}
+  \ell'(t) = \int_0^1 \frac{-W'(t)}{W(t)^2}\,dz \ge 1 \qquad (t > 0).
+\end{equation*}
+Integrating by parts (with both boundary terms at $t \downarrow 0$ and $t \to \infty$ shown to
+vanish in Lemma~\ref{lem:ibp-boundary} of Appendix~\ref{app:estimates}) yields
+\begin{equation}\label{eq:ibp-lower}
+  \frac{1}{2}\int_0^\infty H(t)^2\,dt
+  \le \frac{1}{2}\int_0^\infty \ell'(t) H(t)^2\,dt
+  = \int_0^\infty H(t) \log\frac{f(t)}{g(t)}\,dt.
+\end{equation}
+
+We now upper-bound the right-hand side of~\eqref{eq:ibp-lower} via Fubini's theorem (justified in
+Lemma~\ref{lem:ibp-boundary} since $|\log(f/g)| = O(1 + t + |\log t|)$ and $\nu$ has weighted rate
+measure $c\,dr/r^2$ on $[\lambda, \infty)$):
+\begin{equation*}
+  \int_0^\infty H(t) \log\frac{f(t)}{g(t)}\,dt
+  = \int \left(\int_0^\infty p_r(t) \log\frac{f(t)}{g(t)}\,dt\right) \frac{d(\mu - \nu)(r)}{r}.
+\end{equation*}
+By~\eqref{eq:zL-identity}, the inner integral equals $r L(r)$, which vanishes on $\supp(\mu)$ and
+is nonnegative for all $r \in [\lambda, 1]$. Thus only the forbidden region $r > 1$ (where
+$\mu - \nu = -\nu$) can contribute positively:
+\begin{equation}\label{eq:forbidden-integral}
+  \int_0^\infty H(t) \log\frac{f(t)}{g(t)}\,dt
+  \le c \int_1^\infty \left(-\int_0^\infty p_r(t)\log\frac{f(t)}{g(t)}\,dt\right) \frac{dr}{r^2}.
+\end{equation}
+For any $r > 1$, the monotonicity of $f$ gives $f(t) \ge f(0) e^{-t}$ (since $r_i \le 1$ for all
+support rates). Moreover, the KKT contact at $r_1 = 1$ gives
+$\int_0^\infty p_1(t)\log f(t)\,dt = \int_0^\infty p_1(t)\log g(t)\,dt = \log c + \gamma - \lambda$,
+while $f(t) \le f(0)$ implies $\log f(0) \ge \int_0^\infty p_1(t)\log f(t)\,dt = \log c + \gamma - \lambda$.
+Substituting $f(t) \ge f(0) e^{-t}$ and $g(t) = c e^{-\lambda t}/t$ into the inner integral gives
+\begin{align*}
+  \int_0^\infty p_r(t)\log\frac{f(t)}{g(t)}\,dt
+  &\ge \log f(0) - \frac{1}{r} - \log c + \frac{\lambda}{r} + \E_r[\log t] \\
+  &\ge (\log c + \gamma - \lambda) - \log c + \frac{\lambda - 1}{r} - \gamma - \log r \\
+  &= -\lambda - \log r + \frac{\lambda - 1}{r} \ge -1 - \log r,
+\end{align*}
+where the last inequality holds because $(1 - \lambda)(1 - 1/r) \ge 0$ for $\lambda \le 1 < r$.
+Plugging this into~\eqref{eq:forbidden-integral} gives
+\begin{equation*}
+  \frac{1}{2}\int_0^\infty H(t)^2\,dt
+  \le c \int_1^\infty \frac{1 + \log r}{r^2}\,dr = 2c,
+\end{equation*}
+which proves~\eqref{eq:l2-survival}.
+\end{IEEEproof}
+
+\subsection{Mellin--Plancherel Atom Resolution and Quadratic-Log Support Lower Bound}
+
+Theorem~\ref{thm:l2-survival} holds in linear output power $t$, which means that in logarithmic
+amplitude coordinates $x = -\log r$ its resolving power grows exponentially with $x$. Converting
+\eqref{eq:l2-survival} to a weighted Fourier energy via the Mellin transform resolves individual
+atoms uniformly across $(sL, qL)$ and yields a quadratic-logarithmic cardinality lower bound.
+
+\begin{theorem}[Local Support Density and Quadratic-Log Cardinality Lower Bound]\label{thm:card-lower}
+Let $\mu = \mu_P$ be the optimal input law in log-amplitude coordinates $x = \log(1+|X|^2) \ge 0$,
+and let $L = \log(1 + P)$. For every $0 \le s < q \le 1$,
+\begin{equation}\label{eq:local-density}
+  \liminf_{P \to \infty} \frac{\#\bigl(\supp(\mu_P) \cap (sL, qL)\bigr)}{L^2}
+  \ge \frac{q^2 - s^2}{4\pi^2}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:card-lower}
+  \liminf_{P \to \infty} \frac{K^*(P)}{\log^2(1+P)} \ge \frac{1}{4\pi^2}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+For large $P$, concavity of $C$ and~\eqref{eq:cap-bounds} imply
+$\lambda = C'(P) \le C(P)/P = O((\log L)/P) \le 1$, so $U = \log(1/\lambda) \ge L - O(\log L)$,
+and $J(\lambda) = C(P) - \lambda B \le C(P) \le \log(1+L) + \kappa_0$, so $1/c = e^{h+J} = O(L)$.
+
+Define the finite signed Borel measure $dm(x) = e^{x/2}\,d(\mu - \nu)(x)$ on $\R$ (finite because
+$\mu$ has finite support and $\int_{-\infty}^U e^{x/2}\,dx = 2 e^{U/2} < \infty$). Under the
+change of variables $t = e^y$ ($y \in \R$),
+\begin{equation*}
+  e^{y/2} H(e^y) = \int_{-\infty}^\infty e^{(y-x)/2} \exp(-e^{y-x})\,e^{x/2}\,d(\mu-\nu)(x)
+                 = (K * m)(y),
+\end{equation*}
+where $K(w) = e^{w/2}\exp(-e^w)$. Using the Fourier convention
+$\widehat{\psi}(\xi) = \int_{-\infty}^\infty \psi(w) e^{-i\xi w}\,dw$, we have
+\begin{equation*}
+  \widehat{K}(\xi) = \int_{-\infty}^\infty e^{(1/2 - i\xi)w}\exp(-e^w)\,dw
+                   = \int_0^\infty u^{-1/2 - i\xi} e^{-u}\,du = \Gamma\!\left(\tfrac{1}{2} - i\xi\right),
+\end{equation*}
+so Euler's reflection formula gives $|\widehat{K}(\xi)|^2 = \pi/\cosh(\pi\xi)$. Applying
+Plancherel's identity to $\int_{-\infty}^\infty |e^{y/2} H(e^y)|^2\,dy = \int_0^\infty H(t)^2\,dt \le 4c$
+(Theorem~\ref{thm:l2-survival}) yields the weighted Fourier energy bound
+\begin{equation}\label{eq:mellin-energy}
+  \int_{-\infty}^\infty |\widehat{m}(\xi)|^2 \frac{\pi}{\cosh(\pi\xi)}\,d\xi \le 8\pi c.
+\end{equation}
+
+For any $T \ge 0$, introduce the nonnegative localized test function
+\begin{equation*}
+  \phi_T(v) \coloneqq e^{-v^2/2}\sinc^2\!\left(\frac{Tv}{2}\right), \qquad
+  \sinc(z) \coloneqq \frac{\sin z}{z} \quad (\sinc(0) = 1),
+\end{equation*}
+with $\phi_0(v) = e^{-v^2/2}$. As shown in Lemma~\ref{lem:fourier-test} of Appendix~\ref{app:estimates},
+Fourier inversion, Cauchy--Schwarz against~\eqref{eq:mellin-energy}, and the fact that
+$\sinc^2(Tv/2)$ is the characteristic function of a probability density on $[-T,T]$ imply the
+uniform error bound
+\begin{equation}\label{eq:test-bound}
+  \left|\int_{-\infty}^\infty \phi_T(x - u)\,d(\mu - \nu)(x)\right|
+  \le C_2 \sqrt{c}\,\exp\!\left(\frac{\pi T - u}{2}\right)
+  \qquad (u \in \R,\; T \ge 0),
+\end{equation}
+where $C_2 > 0$ is an absolute constant.
+
+Fix $0 < \alpha < \beta < 1$. First, for every $u \in [\alpha L, \beta L]$ and sufficiently large
+$L$, set $T = (u - 10\log L)/\pi > 0$. Then $T = (1 + o(1))u/\pi$ and
+$\exp((\pi T - u)/2) = L^{-5}$. Since $\phi_T \ge 0$, $\phi_T(0) = 1$, and
+$\int_{-\infty}^\infty \phi_T(v)\,dv \le \int_{-\infty}^\infty \sinc^2(Tv/2)\,dv = 2\pi/T$,
+\eqref{eq:test-bound} together with $1/\sqrt{c} = O(\sqrt{L})$ yields
+\begin{equation}\label{eq:atom-upper}
+  \mu\{u\} \le \int \phi_T(x - u)\,d\mu(x)
+           \le c \int \phi_T(x - u)\,dx + C_2 \sqrt{c}\,L^{-5}
+           \le \frac{2\pi c}{T} + O(c L^{-9/2})
+           = \frac{(2\pi^2 + o(1))c}{u},
+\end{equation}
+uniformly for $u \in [\alpha L, \beta L]$.
+
+Second, take $T = 0$ in~\eqref{eq:test-bound} and divide by $\sqrt{2\pi}$. Letting
+$g_\mu(u) = (2\pi)^{-1/2} \int e^{-(x-u)^2/2}\,d\mu(x)$ be the standard Gaussian smoothing of $\mu$,
+we have uniformly on $[\alpha L, \beta L]$:
+\begin{equation*}
+  |g_\mu(u) - g_\nu(u)| \le \frac{C_2}{\sqrt{2\pi}}\sqrt{c}\,e^{-u/2}
+                        = O\!\left(c L^{1/2} e^{-\alpha L/2}\right) = o(c),
+\end{equation*}
+while $g_\nu(u) = c(1 - \Phi(u - U)) = (1 - o(1))c$ because $U - \beta L \ge (1-\beta)L - O(\log L) \to \infty$.
+Hence $g_\mu(u) = (1 + o(1))c$ uniformly on $[\alpha L, \beta L]$.
+
+Now integrate $u g_\mu(u)$ over $I_L = [\alpha L + \sqrt{L},\, \beta L - \sqrt{L}]$. On the one
+hand,
+\begin{equation}\label{eq:gauss-lhs}
+  \int_{I_L} u g_\mu(u)\,du = (1 - o(1)) c \frac{(\beta^2 - \alpha^2) L^2}{2}.
+\end{equation}
+On the other hand, expanding $g_\mu$ atom by atom gives
+\begin{equation*}
+  \int_{I_L} u g_\mu(u)\,du
+  = \sum_{x \in \supp(\mu)} \mu\{x\} \int_{I_L} \frac{u}{\sqrt{2\pi}} e^{-(x-u)^2/2}\,du.
+\end{equation*}
+For every $x \notin (\alpha L, \beta L)$, we have $|x - u| \ge \sqrt{L}$ on $I_L$, so
+$\int_{I_L} \frac{u}{\sqrt{2\pi}} e^{-(x-u)^2/2}\,du \le \beta L \cdot \Pr(|Z| \ge \sqrt{L}) \le \beta L e^{-L/2}$,
+and the total contribution of all atoms outside $(\alpha L, \beta L)$ is at most
+$\beta L e^{-L/2} = o(c L^2)$ (using $1/c = O(L)$). For each atom $x \in (\alpha L, \beta L)$,
+the Gaussian first absolute moment gives
+$\int_{I_L} \frac{u}{\sqrt{2\pi}} e^{-(x-u)^2/2}\,du \le x + \sqrt{2/\pi} < x + 1$, so by
+\eqref{eq:atom-upper} each such atom contributes at most
+$(x + 1)\mu\{x\} \le (2\pi^2 + o(1))c$. Combining with~\eqref{eq:gauss-lhs} yields
+\begin{equation*}
+  (1 - o(1)) \frac{c L^2 (\beta^2 - \alpha^2)}{2}
+  \le (2\pi^2 + o(1)) c\,\#\bigl(\supp(\mu) \cap (\alpha L, \beta L)\bigr) + o(c L^2).
+\end{equation*}
+Dividing by $2\pi^2 c L^2$ gives
+$\liminf_{P\to\infty} \#(\supp(\mu) \cap (\alpha L, \beta L))/L^2 \ge (\beta^2 - \alpha^2)/(4\pi^2)$.
+Since $(\alpha L, \beta L) \subset (sL, qL)$ for all $s < \alpha < \beta < q$, letting
+$\alpha \downarrow s$ and $\beta \uparrow q$ proves~\eqref{eq:local-density}, and taking $s = 0$,
+$q = 1$ yields~\eqref{eq:card-lower}.
+\end{IEEEproof}
+
+\subsection{High-SNR Capacity Expansion to Order \texorpdfstring{$O(P^{-1/2})$}{O(P^(-1/2))}}
+
+Integrating the survival difference $H = S - c E_1(\lambda t)$ over $(0,\infty)$ links the average
+power budget $B$ directly to $c/\lambda$, yielding a sharp ODE for the Legendre scale
+$R(U) = 1/c = \exp(h + J(e^{-U}))$ and sharpening the Lapidoth--Moser expansion~\eqref{eq:lm-expansion}
+by all logarithmic orders up to a single additive constant.
+
+\begin{theorem}[Sharpened High-SNR Capacity Expansion]\label{thm:capacity-expansion}
+There exists a finite constant $d \in \R$ such that, letting $V > 1$ denote the unique root larger
+than $1$ of $V - \log V = L + d$ for sufficiently large $L = \log(1+P)$,
+\begin{equation}\label{eq:cap-V}
+  C(P) = \log V - 1 - \gamma + \frac{1}{V} + O\!\left(e^{-L/2}\right)
+       = \log V - 1 - \gamma + \frac{1}{V} + O\!\left(P^{-1/2}\right).
+\end{equation}
+In particular,
+\begin{equation}\label{eq:cap-log-series}
+  C(P) = \log L - 1 - \gamma + \frac{\log L + d + 1}{L} + O\!\left(\frac{\log^2 L}{L^2}\right).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Parametrize by $U = \log(1/\lambda) \to \infty$ ($\lambda = e^{-U} \downarrow 0$), and let
+$B = B(\lambda) = 1 + P(\lambda)$ be the unique maximizing budget for
+$J(\lambda) = \sup_{B'\ge 1}\{C(B'-1) - \lambda B'\}$. Since $C$ is unbounded, $B(\lambda) \to \infty$
+as $U \to \infty$. From $J(\lambda) \ge -\lambda$ and~\eqref{eq:cap-bounds}, we have
+$\lambda B \le C(B-1) + \lambda \le \log B + \lambda$, so $L = \log B = O(U)$ and
+$R(U) \coloneqq 1/c = \exp(h + J(e^{-U})) = O(1 + L) = O(U)$.
+
+Because $\int_0^\infty S(t)\,dt = \E[1/r] = B$ and $\int_0^\infty E_1(v)\,dv = 1$, we have
+\begin{equation*}
+  B - \frac{c}{\lambda} = \int_0^\infty H(t)\,dt.
+\end{equation*}
+Split this integral at $T = U^2/\lambda$. On $[0, T]$, Cauchy--Schwarz and Theorem~\ref{thm:l2-survival}
+give
+\begin{equation*}
+  \left|\int_0^T H(t)\,dt\right| \le \sqrt{T} \left(\int_0^\infty H(t)^2\,dt\right)^{1/2}
+  \le 2\sqrt{c T} = 2 U \sqrt{\frac{c}{\lambda}}.
+\end{equation*}
+For the reference tail on $[T, \infty)$, $E_1(v) \le e^{-v}/v \le e^{-v}$ ($v \ge 1$) implies
+\begin{equation*}
+  c \int_T^\infty E_1(\lambda t)\,dt = \frac{c}{\lambda}\int_{U^2}^\infty E_1(v)\,dv
+  \le \frac{c}{\lambda} e^{-U^2}.
+\end{equation*}
+For the optimal survival tail $\int_T^\infty S(t)\,dt = \int e^x \exp(-T e^{-x})\,d\mu(x)$, the
+contribution from $e^x \le U/\lambda$ satisfies $T e^{-x} \ge U$ and hence is at most $B e^{-U}$.
+To bound the region $e^x > U/\lambda$, consider any unit bin $[j, j+1)$ ($j \ge 0$) with mass
+$p = \mu([j, j+1)) > 0$. On $[j, j+1)$ we have $r = e^{-x} \in (e^{-j-1}, e^{-j}]$, so
+$f(t) \ge p e^{-j-1}\exp(-e^{-j} t)$ for all $t > 0$. Evaluating the KKT equality at any support
+point $x_0 \in [j, j+1)$ (with rate $r_0 = e^{-x_0}$) gives
+\begin{equation*}
+  J + \lambda e^j \le J + \frac{\lambda}{r_0} = D(p_{r_0} \Vert f)
+  \le \log r_0 + j + \frac{e^{-j}}{r_0} - \log p \le e - \log p,
+\end{equation*}
+where we used $\log r_0 + j \le 0$ and $e^{-j}/r_0 \le e$. Hence
+$p \le e^{e+h} c \exp(-\lambda e^j)$. Partitioning $\{x : e^x > U/\lambda\}$ into bins
+$[j_0 + n, j_0 + n + 1)$ ($n = 0, 1, \dots$) with $j_0 = \log(U/\lambda)$ yields
+\begin{equation*}
+  \int_{e^x > U/\lambda} e^x \exp(-T e^{-x})\,d\mu(x)
+  \le \sum_{n=0}^\infty \frac{e U}{\lambda} e^n \cdot e^{e+h} c \exp(-U e^n)
+  = O\!\left(\frac{c U}{\lambda} e^{-U}\right),
+\end{equation*}
+since $\sum_{n=0}^\infty e^n \exp(-U e^n) = O(e^{-U})$ for $U \ge 1$. Combining the three tail
+estimates and multiplying by $\lambda$ (noting $\lambda B \le L + \lambda = O(U)$ and $c < 1$) gives
+\begin{equation}\label{eq:lambdaB-approx}
+  \lambda B = c + O\!\left(U\sqrt{c\lambda} + U e^{-U}\right).
+\end{equation}
+
+Next, we differentiate $J(\lambda)$. For any $\lambda_1, \lambda_2 > 0$, the definition of $J$
+gives $(\lambda_2 - \lambda_1) B(\lambda_2) \le J(\lambda_1) - J(\lambda_2) \le (\lambda_2 - \lambda_1) B(\lambda_1)$.
+Because $B(\lambda)$ is the inverse of the continuous strictly decreasing function $P \mapsto C'(P)$
+(Proposition~\ref{prop:kkt}(2)), $B(\lambda)$ is continuous in $\lambda > 0$, whence
+$J'(\lambda) = -B(\lambda)$. Differentiating $R(U) = \exp(h + J(e^{-U})) = 1/c$ and substituting
+\eqref{eq:lambdaB-approx} together with $R(U) = O(U)$ and $\lambda = e^{-U}$ gives
+\begin{equation}\label{eq:R-ode}
+  R'(U) = R(U)\lambda B = 1 + O\!\left(U \sqrt{R(U)\lambda} + U R(U) e^{-U}\right)
+        = 1 + O\!\left(U^{3/2} e^{-U/2}\right).
+\end{equation}
+Since $\int_1^\infty U^{3/2} e^{-U/2}\,dU < \infty$, integrating~\eqref{eq:R-ode} establishes that
+the limit $d \coloneqq \lim_{U\to\infty}(R(U) - U)$ exists and is finite, with
+\begin{equation}\label{eq:R-asymp}
+  R(U) = U + d + O\!\left(U^{3/2} e^{-U/2}\right).
+\end{equation}
+
+To return from $U$ to $L = \log B$, take logarithms of $R'(U) = R(U) e^{-U} B$:
+\begin{equation}\label{eq:L-from-U}
+  L = U - \log R(U) + \log R'(U).
+\end{equation}
+From~\eqref{eq:R-ode}--\eqref{eq:L-from-U}, $U = L + \log L + O(1)$, so
+$e^{-U/2} = \Theta(L^{-1/2} e^{-L/2})$ and consequently
+\begin{equation*}
+  U^{3/2} e^{-U/2} = O\!\left(L e^{-L/2}\right), \qquad
+  R'(U) - 1 = O\!\left(L e^{-L/2}\right), \qquad
+  \log R'(U) = O\!\left(L e^{-L/2}\right).
+\end{equation*}
+Substituting $U = R(U) - d + O(L e^{-L/2})$ into~\eqref{eq:L-from-U} gives
+\begin{equation*}
+  R(U) - \log R(U) = L + d + O\!\left(L e^{-L/2}\right).
+\end{equation*}
+For sufficiently large $L$, let $V > 1$ be the unique root of $V - \log V = L + d$ larger than $1$.
+Since $\frac{d}{dv}(v - \log v) = 1 - 1/v \ge 1/2$ for $v \ge 2$, the mean-value theorem yields
+\begin{equation*}
+  |R(U) - V| = O\!\left(L e^{-L/2}\right).
+\end{equation*}
+Finally, express $C(P) = J(\lambda) + \lambda B = \log R(U) - h + R'(U)/R(U)$. Comparing against
+$\log V - h + 1/V$ and using $R(U) \sim V \sim L$, both error terms are divided by $L$:
+\begin{align*}
+  |\log R(U) - \log V| &= O\!\left(\frac{|R(U) - V|}{V}\right) = O\!\left(e^{-L/2}\right), \\
+  \left|\frac{R'(U)}{R(U)} - \frac{1}{V}\right|
+  &\le \frac{|R'(U) - 1|}{R(U)} + \frac{|V - R(U)|}{R(U) V}
+  = O\!\left(e^{-L/2}\right).
+\end{align*}
+Since $e^{-L/2} = (1+P)^{-1/2} = \Theta(P^{-1/2})$, this proves~\eqref{eq:cap-V}. Expanding the
+implicit equation $V = L + d + \log V$ gives $V = L + \log L + d + O((\log L)/L)$, whence
+$\log V = \log L + (\log L + d)/L + O((\log^2 L)/L^2)$ and $1/V = 1/L + O((\log L)/L^2)$,
+yielding~\eqref{eq:cap-log-series}.
+\end{IEEEproof}
+
+\begin{remark}[Numerical Value of the High-SNR Constant $d$]
+Because $R(U) - U = d + O(U^{3/2} e^{-U/2})$ converges rapidly, the first three transition points
+in Table~\ref{tab:transitions} already locate $d$ accurately: $R(U) - U$ equals $2.4780$ at $P_2$
+($U = 1.713$), $2.5543$ at $P_3$ ($U = 3.132$), and $2.5702$ at $P_4$ ($U = 4.317$, where
+$R'(U) = 1.00694$), indicating $d \approx 2.576$.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a unified global and asymptotic theory for the capacity-achieving input of the
+memoryless noncoherent Rayleigh flat-fading channel under an average power constraint. Part~I
+resolved the 25-year-old monotonicity and binary-optimality problems of Abou-Faycal, Trott, and
+Shamai~\cite{AbouFaycalTrottShamai2001}: $K^*(P)$ forms a locally finite unit-step staircase
+taking every integer $m \ge 2$, binary signaling is optimal precisely on $(0, P_2]$ with
+$0.4578432399 < P_2 < 0.4578432400$, and the super-exponential entry law
+$\log(1/p) \sim (C'(P_m)/\delta)\log^2(1/\delta)$ explains why numerical studies historically
+misidentified the binary cutoff near $P \approx 1.0$. Part~II introduced a continuous
+exponential-integral $L^2$ survival comparator that simultaneously raises the high-SNR cardinality
+lower bound to $\liminf_{P\to\infty} K^*(P)/\log^2(1+P) \ge 1/(4\pi^2)$ and sharpens the
+Lapidoth--Moser capacity expansion to $C(P) = \log V - 1 - \gamma + 1/V + O(P^{-1/2})$.
+
+Several natural open problems remain:
+\begin{enumerate}
+  \item \emph{Matching high-SNR upper bound on $K^*(P)$:} Does $K^*(P) = \Theta(\log^2 P)$ as
+  $P \to \infty$, and is the Mellin--Plancherel constant $1/(4\pi^2)$ sharp (or improvable)?
+  \item \emph{Closed form for the constant $d$:} Can the asymptotic constant
+  $d = \lim_{U\to\infty}(R(U) - U) \approx 2.576$ in Theorem~\ref{thm:capacity-expansion} be
+  identified analytically, or related to an explicit variational functional of the limiting
+  stationary lattice in log-amplitude coordinates?
+  \item \emph{Peak-plus-average power constraints:} When an additional peak amplitude bound
+  $|X| \le A$ is imposed, the smallest admissible rate $r_{\min} = (1+A^2)^{-1}$ can become an
+  active boundary contact, obstructing the interior derivative condition $L'(r_m) = 0$ used in
+  Theorem~\ref{thm:crossing}. Extending global support monotonicity to peak-constrained Rayleigh
+  fading—and to the amplitude-constrained AWGN channel~\cite{BarlettaDytso2026}—remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Technical Details of the Certified Interval Proof of Theorem~\ref{thm:first-transition}}\label{app:interval}
+
+We verify here the series representation~\eqref{eq:G-series}, its exact Jacobian, and the rational
+tail bounds used in the certified interval proof of Theorem~\ref{thm:first-transition}.
+
+\subsection{Series Representation and Jacobian}
+Recall $g(t) = \log(1 + K e^{-dt})$ with $R = 1 + d > 1$, $K > 0$, and $q = K/(1+K) \in (0,1)$.
+Factoring $1 + K e^{-dt} = (1+K)\bigl[1 - q(1 - e^{-dt})\bigr]$ and expanding $-\log(1 - u) =
+\sum_{n=1}^\infty u^n / n$ gives
+\begin{equation*}
+  g(t) = \log(1 + K) - \sum_{n=1}^\infty \frac{q^n}{n} (1 - e^{-dt})^n.
+\end{equation*}
+For any $z > 0$, substituting $u = e^{-dt}$ in the beta integral yields
+\begin{equation*}
+  \E_z\!\left[(1 - e^{-dt})^n\right]
+  = \frac{z}{d} \int_0^1 u^{z/d - 1} (1 - u)^n\,du
+  = \frac{z}{d}\,\frac{\Gamma(z/d)\,\Gamma(n+1)}{\Gamma(z/d + n + 1)}
+  = \prod_{j=1}^n \frac{j d}{z + j d}.
+\end{equation*}
+At $z = 1$, multiplying by $q^n$ gives $W_n = q^n \prod_{j=1}^n \frac{jd}{1+jd}$. At $z = R = 1+d$,
+the ratio of the expectation at $R$ to that at $1$ telescopes to
+\begin{equation*}
+  \frac{\prod_{j=1}^n \frac{jd}{1 + (j+1)d}}{\prod_{j=1}^n \frac{jd}{1 + jd}}
+  = \frac{1 + d}{1 + (n+1)d} = \left(1 + \frac{1}{d}\right) V_n,
+\end{equation*}
+where $V_n = (n + 1 + 1/d)^{-1}$. Since $1 - (1 + 1/d) V_n = n V_n$, we obtain
+\begin{equation*}
+  \E_R[g] - \E_1[g] = \sum_{n=1}^\infty \frac{q^n}{n}\bigl(\E_1[(1-e^{-dt})^n] - \E_R[(1-e^{-dt})^n]\bigr)
+                     = \sum_{n=1}^\infty W_n V_n,
+\end{equation*}
+yielding the first component $G_1(d, K) = \sum_{n=1}^\infty W_n V_n - \log(1+d)$. For the second
+component, note that $\frac{d}{dz}\E_z[g]\big|_{z=1} = \E_1[(1 - t) g(t)]$. Differentiating
+$\log \prod_{j=1}^n \frac{jd}{z+jd}$ with respect to $z$ at $z = 1$ yields $-H_n = -\sum_{j=1}^n (1+jd)^{-1}$,
+so
+\begin{equation*}
+  \E_1[(1-t)g(t)] = \sum_{n=1}^\infty \frac{W_n H_n}{n},
+\end{equation*}
+yielding $G_2(d, K) = \sum_{n=1}^\infty W_n H_n / n - 1$.
+
+Differentiating term by term (justified by uniform exponential convergence for $q < 1$):
+\begin{equation*}
+  \frac{\partial W_n}{\partial d} = \frac{W_n H_n}{d}, \qquad
+  \frac{\partial W_n}{\partial K} = \frac{n W_n}{K(1+K)}, \qquad
+  \frac{\partial V_n}{\partial d} = \frac{V_n^2}{d^2}, \qquad
+  \frac{\partial H_n}{\partial d} = -J_n \coloneqq -\sum_{j=1}^n \frac{j}{(1+jd)^2}.
+\end{equation*}
+Hence the four Jacobian entries are
+\begin{align*}
+  \frac{\partial G_1}{\partial d} &= -\frac{1}{1+d} + \sum_{n=1}^\infty \frac{W_n V_n}{d}\left(H_n + \frac{V_n}{d}\right), \\
+  \frac{\partial G_1}{\partial K} &= \sum_{n=1}^\infty \frac{n W_n V_n}{K(1+K)}, \\
+  \frac{\partial G_2}{\partial d} &= \sum_{n=1}^\infty \frac{W_n}{n}\left(\frac{H_n^2}{d} - J_n\right), \\
+  \frac{\partial G_2}{\partial K} &= \sum_{n=1}^\infty \frac{W_n H_n}{K(1+K)}.
+\end{align*}
+
+\subsection{Explicit Rational Tail Bounds and Integer-Grid Outward Rounding}
+On the box $4 < d < 5$, $49 < K < 50$, we have $q = K/(1+K) < 50/51$, $0 < W_n \le q^n$,
+$0 < V_n < 1/n$, $0 < H_n < n$, and $0 < J_n < n$. Checking every summand in $G$ and $G'$:
+\begin{itemize}
+  \item $0 < W_n V_n < q^n / n \le 4n q^n$ and $0 < W_n H_n / n < q^n \le 4n q^n$;
+  \item $\frac{W_n V_n}{d}(H_n + \frac{V_n}{d}) < \frac{q^n}{4n}(n + \frac{1}{4n}) < q^n \le 4n q^n$;
+  \item $\frac{n W_n V_n}{K(1+K)} < \frac{q^n}{2450} \le 4n q^n$ and $\frac{W_n H_n}{K(1+K)} < \frac{n q^n}{2450} \le 4n q^n$;
+  \item $\left|\frac{W_n}{n}\left(\frac{H_n^2}{d} - J_n\right)\right| \le \frac{q^n}{n}\max\left(\frac{n^2}{4}, n\right) \le \frac{n}{4} q^n + q^n \le 4n q^n$.
+\end{itemize}
+Thus every omitted series tail after $N = 3000$ terms is bounded in absolute value by
+\begin{equation*}
+  \sum_{n=3001}^\infty 4n \left(\frac{50}{51}\right)^n
+  = 4\left(\frac{50}{51}\right)^{3001}\left(3001\cdot 51 + 50\cdot 51\right).
+\end{equation*}
+For $\log(1+d) = 2\sum_{i=0}^\infty \frac{x^{2i+1}}{2i+1}$ with $x = d/(2+d) \in (2/3, 5/7)$,
+truncating after $100$ terms ($i = 0, \dots, 99$) incurs an error at most
+$2(5/7)^{201}/(1 - (5/7)^2)$. Exact rational arithmetic verifies that the sum of these two
+bounds is strictly less than $10^{-19}$.
+
+Every interval is represented by exact signed integers $(\underline{a}, \overline{a})$ encoding
+$[\underline{a}/S, \overline{a}/S]$ with $S = 10^{32}$. Addition and negation are exact, while
+multiplication and positive division round lower endpoints down via integer floor division
+$\lfloor \cdot / S \rfloor$ and upper endpoints up via $-\lfloor (-\cdot)/S \rfloor$. Adding
+$[-10^{-19}, 10^{-19}]$ to each truncated component of $G(x_0)$ and $G'(x_0 + D)$ guarantees
+mathematically rigorous enclosures, and the verified strict inclusion~\eqref{eq:krawczyk} together
+with $\det(Q) = 1440.40478 \neq 0$ certifies Theorem~\ref{thm:first-transition}.
+
+\section{Auxiliary Analytic Estimates}\label{app:estimates}
+
+\begin{lemma}[Boundary Terms and Fubini Justification]\label{lem:ibp-boundary}
+In Proposition~\ref{prop:monotone-transforms}, $\lim_{t\to\infty}\ell(t)(H(t)^2 + a^2 Q(t)^2) = 0$.
+In Theorem~\ref{thm:l2-survival}, $\lim_{t\downarrow 0}\ell(t)H(t)^2 = 0$,
+$\lim_{t\to\infty}\ell(t)H(t)^2 = 0$, and the application of Fubini's theorem
+to $\int_0^\infty H(t)\log(f(t)/g(t))\,dt$ is valid.
+\end{lemma}
+
+\begin{IEEEproof}
+For any positive numbers $u, v > 0$, letting $M = \max(u, v)$ and $m = \min(u, v)$, the identity
+$\ell(u, v) = (\log(M/m))/(M - m)$ implies the elementary bound
+\begin{equation}\label{eq:ell-bound}
+  \ell(u, v) M \le 2 + 2|\log(u/v)|.
+\end{equation}
+Indeed, if $M/m \le 2$ then $\ell(u,v) M \le M/m \le 2$, while if $M/m > 2$ then
+$M/(M - m) < 2$ and $\ell(u, v) M = \frac{M}{M-m}\log(M/m) \le 2\log(M/m)$.
+
+In Proposition~\ref{prop:monotone-transforms}, $F = f_2/c_2$ and $G = f_1/c_1$ are finite positive
+exponential mixtures, so $|\log(F(t)/G(t))| = O(1 + t)$ and $|H(t)|, |Q(t)| = O(F(t) + G(t))$
+as $t \to \infty$. By~\eqref{eq:ell-bound},
+$\ell(t)(H(t)^2 + a^2 Q(t)^2) = O\bigl((1 + t)(F(t) + G(t))\bigr) \to 0$ as $t \to \infty$.
+
+In Theorem~\ref{thm:l2-survival}, $f(t)$ is a finite positive exponential mixture and
+$g(t) = c e^{-\lambda t}/t$. As $t \downarrow 0$, $g(t) \sim c/t$, $f(t) \to f(0) > 0$,
+$\ell(t) = O(t|\log t|)$, and $H(t) = S(t) - c E_1(\lambda t) = O(1 + |\log t|)$, so
+$\ell(t) H(t)^2 = O(t|\log t|^3) \to 0$. As $t \to \infty$, $E_1(\lambda t) \le e^{-\lambda t}/(\lambda t)
+= g(t)/(\lambda c)$, so $|H(t)| = O(f(t) + g(t))$ and $|\log(f(t)/g(t))| = O(1 + t)$. By
+\eqref{eq:ell-bound}, $\ell(t) H(t)^2 = O\bigl((1 + t)(f(t) + g(t))\bigr) \to 0$. Finally, for
+fixed $P > 0$, $|\log(f(t)/g(t))| \le C_3(1 + t + |\log t|)$, so
+\begin{equation*}
+  \int_0^\infty p_r(t) \left|\log\frac{f(t)}{g(t)}\right| dt
+  \le C_3\!\left(1 + \frac{1}{r} + \gamma + |\log r|\right),
+\end{equation*}
+which is integrable against both $r^{-1}\,d\mu(r)$ (finite support) and $c r^{-2}\,\mathbf{1}_{[\lambda,\infty)}(r)\,dr$.
+Hence Fubini's theorem applies.
+\end{IEEEproof}
+
+\begin{lemma}[Incoming-Atom Perturbation Bound]\label{lem:perturbation}
+Under the hypotheses and notation of Step~4 of Theorem~\ref{thm:monotonicity}, let
+$\delta = r_m^{\mathrm{cont}}(\lambda) - \lambda$. Then $|d_0 - \delta| = O(\sqrt{b})$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $F(t) = F_{\mathrm{per}}(t) + b e^{-st}$, where $F_{\mathrm{per}}(t) = \sum_{i=1}^m a_i e^{-r_i t}$
+retains the persisting parameters $(a_1, \dots, a_m, r_1, \dots, r_m)$ with $r_m = r$ and $a_m = a$,
+and let $L_{\mathrm{per}}(z)$ be the corresponding functional for $F_{\mathrm{per}}$ at multiplier
+$\lambda$. Using $F_{\mathrm{per}}(t) \ge a e^{-rt}$ and the elementary inequality
+$0 \le \log(1 + u) \le 2\sqrt{u}$ for all $u \ge 0$ (as $\frac{d}{du}(2\sqrt{u} - \log(1+u)) =
+\frac{(\sqrt{u}-1/2)^2 + 3/4}{\sqrt{u}(1+u)} > 0$), we obtain
+\begin{equation*}
+  0 \le \log F(t) - \log F_{\mathrm{per}}(t)
+      \le \log\!\left(1 + \frac{b}{a} e^{(r-s)t}\right)
+      \le 2\sqrt{\frac{b}{a}}\,e^{\frac{r-s}{2}t}.
+\end{equation*}
+For every persisting rate $r_i \ge r$, we have $r_i - \frac{r-s}{2} \ge \frac{r+s}{2} > \frac{r}{2}$,
+which stays bounded away from $0$ as $P \downarrow P_m$ (since $r \to \lambda_0 > 0$). Integrating
+against $e^{-r_i t}$ and $t e^{-r_i t}$ shows that
+$|L(r_i) - L_{\mathrm{per}}(r_i)| = O(\sqrt{b})$ ($1 \le i \le m$) and
+$|L'(r_i) - L_{\mathrm{per}}'(r_i)| = O(\sqrt{b})$ ($2 \le i \le m$). Since $L(r_i) = 0$ and
+$L'(r_i) = 0$ ($i \ge 2$), the persisting vector $(a_1,\dots,a_m, r_2,\dots,r_m)$ satisfies
+$\|\Phi(a, r;\, \lambda)\| = O(\sqrt{b})$. By Lemma~\ref{lem:jacobian}, the Jacobian of $\Phi$
+with respect to $(a, r)$ is uniformly invertible in a neighborhood of the transition point, so
+$\|(a, r) - (a^{\mathrm{cont}}(\lambda), r^{\mathrm{cont}}(\lambda))\| = O(\sqrt{b})$. In
+particular, $|d_0 - \delta| = |r - r_m^{\mathrm{cont}}(\lambda)| = O(\sqrt{b})$.
+\end{IEEEproof}
+
+\begin{lemma}[Localized Fourier Test Bound]\label{lem:fourier-test}
+Under the notation of Theorem~\ref{thm:card-lower}, there exists an absolute constant $C_2 > 0$
+such that~\eqref{eq:test-bound} holds for all $u \in \R$ and $T \ge 0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $g_0(v) = e^{-v^2/2 - v/2}$ and $\eta_T(v) = g_0(v)\sinc^2(Tv/2) = e^{-v/2}\phi_T(v)$. Then
+\begin{equation*}
+  \int_{-\infty}^\infty \phi_T(x - u)\,d(\mu - \nu)(x)
+  = e^{-u/2} \int_{-\infty}^\infty \eta_T(x - u)\,dm(x).
+\end{equation*}
+Because $\eta_T$ is real-valued, smooth, and rapidly decaying, Fourier inversion
+$\eta_T(v) = (2\pi)^{-1}\int_{-\infty}^\infty e^{i\xi v} \widehat{\eta}_T(\xi)\,d\xi$ together with
+Fubini's theorem (valid since $m$ is a finite real signed measure) gives
+\begin{equation*}
+  \int_{-\infty}^\infty \eta_T(x - u)\,dm(x)
+  = \frac{1}{2\pi}\int_{-\infty}^\infty e^{-i\xi u} \widehat{\eta}_T(\xi) \overline{\widehat{m}(\xi)}\,d\xi.
+\end{equation*}
+Applying Cauchy--Schwarz with weight $\pi/\cosh(\pi\xi)$ and~\eqref{eq:mellin-energy} yields
+\begin{equation}\label{eq:cs-eta}
+  \left|\int_{-\infty}^\infty \eta_T(x - u)\,dm(x)\right|
+  \le \frac{\sqrt{8\pi c}}{2\pi} \left(\int_{-\infty}^\infty |\widehat{\eta}_T(\xi)|^2 \frac{\cosh(\pi\xi)}{\pi}\,d\xi\right)^{1/2}.
+\end{equation}
+For $T > 0$, $\sinc^2(Tv/2) = \int_{-T}^T e^{i\omega v} \rho_T(\omega)\,d\omega$, where
+$\rho_T(\omega) = \frac{1}{T}(1 - |\omega|/T)_+$ is a probability density on $[-T,T]$ (the
+convolution of two $\mathrm{Unif}[-T/2, T/2]$ densities). Hence
+$\widehat{\eta}_T(\xi) = \int_{-T}^T \widehat{g}_0(\xi - \omega)\rho_T(\omega)\,d\omega$ (which
+holds trivially for $T = 0$ with $\rho_0 = \delta_0$). By Jensen's inequality and the bound
+$\cosh(\pi(\zeta + \omega)) \le e^{\pi|\omega|}\cosh(\pi\zeta) \le e^{\pi T}\cosh(\pi\zeta)$
+for $|\omega| \le T$,
+\begin{align*}
+  \int_{-\infty}^\infty |\widehat{\eta}_T(\xi)|^2 \cosh(\pi\xi)\,d\xi
+  &\le \int_{-T}^T \rho_T(\omega) \left(\int_{-\infty}^\infty |\widehat{g}_0(\xi - \omega)|^2 \cosh(\pi\xi)\,d\xi\right) d\omega \\
+  &\le e^{\pi T} \int_{-\infty}^\infty |\widehat{g}_0(\zeta)|^2 \cosh(\pi\zeta)\,d\zeta
+  = C_0 e^{\pi T},
+\end{align*}
+where $C_0 = \int_{-\infty}^\infty |\widehat{g}_0(\zeta)|^2 \cosh(\pi\zeta)\,d\zeta < \infty$
+because $|\widehat{g}_0(\zeta)| = \sqrt{2\pi}\,e^{1/8 - \zeta^2/2}$. Substituting into~\eqref{eq:cs-eta}
+and multiplying by $e^{-u/2}$ proves~\eqref{eq:test-bound} with $C_2 = \sqrt{2 C_0}/\pi$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The binary-to-ternary threshold
+enclosure in Theorem~\ref{thm:first-transition} was validated by certified integer-grid interval
+arithmetic, and all analytic proofs were cross-checked by independent AI referee agents; formal
+Lean~4 verification of the analytic theorems is planned as follow-up work, and no separate human
+review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

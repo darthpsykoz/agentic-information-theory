@@ -1,0 +1,730 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exponential Separation Between Communication Complexity and External Information Complexity for Total Boolean Functions via Global Hypercontractivity},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Communication complexity, external information complexity, interactive compression, global hypercontractivity, search-to-decision lifting, Boolean functions}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ICext}{\mathrm{IC}^{\mathrm{ext}}}
+\newcommand{\ICint}{\mathrm{IC}^{\mathrm{int}}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\mathrm{Unif}}
+
+\title{Exponential Separation Between Communication Complexity and External Information Complexity for Total Boolean Functions via Global Hypercontractivity}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+reproducible exact finite consistency checks accompany the preprint, while Lean~4 formalization
+is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/boolean-external-ic-separation.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Exponential Separation of Communication and External Information}{Exponential Separation of Communication and External Information}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish an exponential separation between single-shot distributional communication complexity and external information complexity for total Boolean functions under correlated input distributions. Our core contribution is a general search-to-Boolean lifting theorem whose communication overhead and success probability are completely independent of the search universe size $n$. Given any finite search relation with nonempty valid answer sets over $[n]$ and any input distribution, we augment each party's input with an $n$-entry table over an inner-product-plus-mask alphabet and plant a common uniform hidden bit across every jointly valid coordinate. Combining a greedy global slice decomposition of protocol rectangles, the Keller--Lifshitz--Marcus sharp level-$d$ inequality for global functions on finite product spaces, and an asymmetric small-side hashing protocol, we prove that any length-$D$ protocol predicting the lifted total Boolean function with distributional error at most $1/3$ yields a public-coin search protocol with local outputs, communication at most $D + 4(q+2)(D+16) + 2$ bits, and success probability exceeding $3/(32(D+16))$, whenever the gadget width $q$ satisfies $2^{q/2} \ge 64 C_0 (D+16)$ for a universal constant $C_0$. Specializing this lift with $q = 4k$ to the hidden layers search problem of Ganor, Kol, and Raz yields, for all sufficiently large $k$, a total Boolean function and correlated law admitting a zero-error protocol of external information cost at most $12k + 2$ bits, whereas error at most $1/3$ requires strictly more than $\lfloor 2^k/(32k) \rfloor$ bits of communication. Product distributions and off-support worst-case-correct protocols remain open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Communication complexity, external information complexity, interactive compression, global hypercontractivity, search-to-Boolean lifting, hidden layers game.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{I}{nteractive} information complexity, introduced by Chakrabarti, Shi, Wirth, and Yao~\cite{ChakrabartiShiWirthYao01} and developed into a general compression framework by Barak, Braverman, Chen, and Rao~\cite{BarakBravermanChenRao13} and Braverman~\cite{Braverman15}, quantifies the minimum Shannon mutual information that an interactive protocol must reveal about the parties' inputs in order to solve a distributed task. For a two-party public-coin randomized protocol $\pi$ running on inputs $(X,Y) \sim \mu$ with public randomness $R$ and transcript $\Pi$, its \emph{external information cost} is $\ICext(\pi, \mu) := I(X,Y; \Pi \mid R)$, measuring what an outside observer learns from the conversation, while its \emph{internal information cost} is $\ICint(\pi, \mu) := I(X; \Pi \mid Y, R) + I(Y; \Pi \mid X, R)$, measuring what the parties learn about each other's inputs. One always has $\ICint(\pi, \mu) \le \ICext(\pi, \mu) \le C(\pi)$, where $C(\pi)$ is the communication length in bits, with $\ICint(\pi, \mu) = \ICext(\pi, \mu)$ whenever $\mu$ is a product distribution.
+
+In the amortized setting of $m$ independent copies, Braverman and Rao~\cite{BravermanRao14} proved that amortized communication complexity equals internal information complexity exactly---the interactive analogue of Shannon's source coding theorem. By contrast, \emph{single-shot interactive compression} asks whether a single execution of a protocol $\pi$ can be simulated using communication bounded solely as a function of its information cost $I$, independent of its original length $C(\pi)$. While Braverman~\cite{Braverman15} established the universal single-shot upper bound $2^{O(I)}$ for internal (and hence external) information cost, a sequence of landmark works revealed a dramatic divergence between internal information, product distributions, and external information.
+
+\subsection{Quantitative Positioning Against Prior Art}
+
+Table~\ref{tab:prior-art} summarizes the sharpest known upper and lower bounds across the principal regimes of single-shot interactive compression. Four specific benchmarks frame our contribution:
+
+\begin{table}[!t]
+\centering
+\caption{Landscape of Single-Shot Interactive Compression Bounds and Separations}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Reference & Setting & Task Class & Best Bound / Gap & Type \\
+\midrule
+BBCR~\cite{BarakBravermanChenRao13} & Internal / External & General & $\tilde{O}(\sqrt{C I^{\mathrm{int}}})$, $O(I^{\mathrm{ext}}\operatorname{polylog} C)$ & Upper \\
+Braverman~\cite{Braverman15} & Internal ($\mu$ general) & General & $2^{O(I^{\mathrm{int}})}$ & Upper \\
+BGPW~\cite{BravermanGargPankratovWeinstein13} & Internal ($r$ rounds) & General & $O(I^{\mathrm{int}} + r\log(r/\varepsilon))$ & Upper \\
+GKR~\cite{GanorKolRaz14,GanorKolRaz16} & Internal ($\mu$ corr.) & Boolean fn. & $I^{\mathrm{int}} = O(k)$ vs.\ $C = 2^{\Omega(k)}$ & Lower \\
+Rao--Sinha~\cite{RaoSinha18} & Internal ($\mu$ corr.) & Boolean fn. & $I^{\mathrm{int}} = O(k)$ vs.\ $C = 2^{\Omega(k)}$ & Lower \\
+Kol~\cite{Kol16} & Product $\mu$ & General & $O((I^{\mathrm{ext}})^2 \operatorname{polylog} I^{\mathrm{ext}})$ & Upper \\
+Sherstov~\cite{Sherstov18} & Product $\mu$ & General & $O(I^{\mathrm{ext}} \log^2 I^{\mathrm{ext}})$ & Upper \\
+GKR~\cite{GanorKolRaz21} & External ($\mu$ corr.) & Search rel. & $I^{\mathrm{ext}} = O(k)$ vs.\ $C \ge 2^k$ & Lower \\
+Braverman--Kol~\cite{BravermanKol18} & External ($\mu$ corr.) & General & $\operatorname{poly}(I^{\mathrm{ext}})\cdot\log\log C$ & Upper \\
+Braverman--Minzer~\cite{BravermanMinzer21} & Ext.\ vs.\ Int. & Boolean fn. & $I^{\mathrm{int}} = O(k)$ vs.\ $I^{\mathrm{ext}} = 2^{\Omega(k)}$ & Lower \\
+\textbf{This work} & \textbf{External ($\mu$ corr.)} & \textbf{Total Boolean} & \textbf{$I^{\mathrm{ext}} \le 12k+2$ vs.\ $C > \lfloor 2^k/(32k)\rfloor$} & \textbf{Lower} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+  \item \emph{Strongest existing results.} For \emph{internal} information cost under correlated distributions, Ganor, Kol, and Raz~\cite{GanorKolRaz14,GanorKolRaz16} and Rao and Sinha~\cite{RaoSinha18} proved an exponential separation $2^{\Omega(I)}$ even for Boolean functions, matching Braverman's $2^{O(I)}$ upper bound up to the exponent constant (whereas $r$-round protocols compress to $O(I + r\log(r/\varepsilon))$~\cite{BravermanGargPankratovWeinstein13}). Under \emph{product} distributions (where $\ICint = \ICext$), Kol~\cite{Kol16} obtained the first $C$-independent polynomial compression $O(I^2 \operatorname{polylog} I)$, which Sherstov~\cite{Sherstov18} sharpened to $O(I \log^2 I)$. For \emph{external} information cost under general correlated distributions, Ganor, Kol, and Raz~\cite{GanorKolRaz21} proved an exponential separation ($O(k)$ external information vs.\ $2^k$ communication) for a multi-output \emph{search problem}---the hidden layers game---while Braverman and Kol~\cite{BravermanKol18} showed that every protocol compresses to $\operatorname{poly}(\ICext)\cdot\log\log C(\pi)$ bits. Subsequently, Braverman and Minzer~\cite{BravermanMinzer21} separated external from internal information complexity exponentially for Boolean functions (and achieved a near-quadratic separation between amortized zero-error communication and external information), leaving open whether single-shot communication complexity and external information complexity can be exponentially separated for a \emph{Boolean function}.
+  \item \emph{Specific technical barrier.} Three structural obstructions blocked direct reductions from the hidden layers search separation~\cite{GanorKolRaz21} to a Boolean function. First, \emph{answer non-uniqueness}: a low-information search protocol for hidden layers visits a random leaf in the valid set $V(x,y)$ depending on its private randomness, so deterministic Boolean encodings of a single canonical answer (such as Goldreich--Levin inner-product parities) cannot be evaluated by the source protocol. Second, \emph{universe-size explosion}: the hidden layers game takes place on a $2^{4k}$-ary tree of tower-exponential height $h$, so the number of leaves $n = 2^{4kh}$ satisfies $\log\log n \ge 2^{\Omega(k)}$ (consistent with Braverman--Kol~\cite{BravermanKol18}). Any search-to-decision lift whose communication overhead or success degradation depends even logarithmically on $n$ obliterates the $2^k$ lower bound. Third, \emph{conditioning amplification on large-alphabet product spaces}: replacing a single leaf by a planted bit across all of $V(x,y)$ creates a likelihood ratio over $\Omega^n$ where $|\Omega| = 2^{q+1}$ grows exponentially in $k$. Controlling rare transcript rectangles via total variation fails because fixing $s$ coordinates can amplify likelihood ratios by $2^s$, while classical Bonami--Beckner hypercontractivity degrades with $|\Omega|$.
+  \item \emph{New conceptual and analytical ingredients.} We overcome all three barriers simultaneously via a new $n$-independent search-to-Boolean lift (Theorem~\ref{thm:lift}). Each party receives a private table indexed by all $n$ candidate answers over the alphabet $\Omega = \F_2^q \times \F_2$, and a single uniform bit $z \in \{0,1\}$ is planted simultaneously across every valid coordinate $i \in V(x,y)$ via the zero-mean inner-product-plus-mask gadget $g((u,a),(v,b)) = u \cdot v + a + b \pmod 2$. On the upper-bound side, the source protocol simply walks to \emph{any} valid leaf $i \in V(x,y)$ and reveals $U_i$ and $g(U_i, W_i)$, adding only $q+2$ bits of external information. On the lower-bound side, we run an alleged length-$D$ predictor on independent uniform tables (the null law), greedily partition each dense rectangle side into $2$-global pieces with fixed set $|J| \le B = D+16$ and conditional density $p \ge 2^{-B}$, and apply the sharp level-$d$ inequality of Keller, Lifshitz, and Marcus~\cite{KellerLifshitzMarcus23}---whose universal constant is completely independent of both $n$ and $|\Omega|$---to annihilate the entire Fourier contribution from coordinates fixed by neither party. Any non-negligible likelihood bias therefore forces a valid coordinate in $(J_F \cap P_G) \cup (J_G \cap P_F)$, where $P_F, P_G$ are locally computable heavy-coordinate lists of size at most $2^{4H}$ ($H = (q+2)B$). Crucially, although $P_F$ and $P_G$ are exponentially large in $D$, the party holding the \emph{small} fixed set ($|J| \le B$) guesses uniformly from $J$ and transmits a $(4H+2)$-bit universal hash that the receiver uniquely decodes within its own $P$-list---using zero bits depending on $n$.
+  \item \emph{Sharpness and exact scope.} Specializing Theorem~\ref{thm:lift} with $q = 4k$ to hidden layers (Theorem~\ref{thm:separation}) establishes an $\Omega(2^k/k)$ versus $12k + 2$ separation for total Boolean functions under correlated distributions, matching Braverman's $2^{O(I)}$ compression upper bound up to the constant in the exponent. At the same time, we delineate the exact scope cleanly: the separation holds for distributional error ($0 \to 1/3$) under correlated input laws $\mu$; the two complementary questions of linear compression under \emph{product} distributions (between $\Omega(I)$ and Sherstov's $O(I\log^2 I)$~\cite{Sherstov18}) and of protocols that are \emph{worst-case correct} on every input outside $\supp(\mu)$ remain open.
+\end{enumerate}
+
+\subsection{Summary of Main Results}
+
+Our first main result (Theorem~\ref{thm:lift}) is a general, completely $n$-independent search-to-Boolean lifting theorem: for any finite search relation $V : \cX \times \cY \to 2^{[n]} \setminus \{\varnothing\}$, any distribution $\eta$ on $\cX \times \cY$, and parameters $q \ge 2$, $D \ge 0$, $B = D+16$, $H = (q+2)B$ satisfying $2^{q/2} \ge 64 C_0 B$ (for a universal constant $C_0$), if the lifted total Boolean function $f_{V,q}$ can be computed with error at most $1/3$ under the planted law $\mu_{\eta,V,q}$ using $D$ bits of communication, then $V$ admits a public-coin search protocol with local outputs, communication at most $D + 4H + 2$ bits, and success probability strictly greater than $3/(32B)$ under $\eta$.
+
+Our second main result (Theorem~\ref{thm:separation}) specializes Theorem~\ref{thm:lift} with $q = 4k$ and $D = \lfloor 2^k/(32k) \rfloor$ to the hidden layers search game~\cite{GanorKolRaz21}, obtaining for all sufficiently large $k$ a finite total Boolean function $f_k$ and correlated law $\mu_k$ with a zero-error protocol of external information cost at most $12k + 2$ bits, yet no length-$\lfloor 2^k/(32k) \rfloor$ protocol of distributional error at most $1/3$. Consequently (Corollary~\ref{cor:no-subexp}), no subexponential function $2^{o(I)}$---and in particular no linear or polynomial bound---compresses external information complexity for total Boolean functions under correlated distributions.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation, interactive protocol conventions, Efron--Stein decompositions, and the Keller--Lifshitz--Marcus global level inequality. Section~\ref{sec:lift} constructs the planted Boolean lift and proves Theorem~\ref{thm:lift} through five modular lemmas. Section~\ref{sec:separation} specializes the lift to the hidden layers game and proves Theorem~\ref{thm:separation} and Corollary~\ref{cor:no-subexp}. Section~\ref{sec:discussion} discusses conceptual obstacles overcome, exact scope, and open problems. Appendix~\ref{app:arithmetic} collects the elementary scalar parameter verifications.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+All logarithms $\log_2$ are base~$2$, and all entropies $H(\cdot)$ and conditional mutual informations $I(A;B \mid C)$ are measured in bits. For an integer $n \ge 1$, write $[n] := \{1, \dots, n\}$. For a set $\Omega$, a subset $J \subseteq [n]$, and a vector $u \in \Omega^n$, denote by $u_J \in \Omega^J$ the restriction of $u$ to coordinates in $J$.
+
+\subsection{Interactive Protocols and Information Complexity}
+
+Let $\cX$ and $\cY$ be finite input alphabets, and let $\mu$ be a probability distribution on $\cX \times \cY$. A two-party randomized interactive protocol $\pi$ of length $D \ge 0$ is specified by finite probability spaces for public randomness $R_{\mathrm{pub}}$ and independent private randomness $(R_A, R_B)$, together with a rooted binary protocol tree of depth $D$ whose internal nodes are labeled by either Alice or Bob. On inputs $(x,y)$ and coin realizations $(r_{\mathrm{pub}}, r_A, r_B)$, the party owning the current node sends a bit depending only on its input, $(r_{\mathrm{pub}}, r_{\text{priv}})$, and the history so far, producing a transcript $T \in \{0,1\}^D$.
+
+When computing a \emph{Boolean function} $f : \cX \times \cY \to \{0,1\}$, we take the protocol output $\mathrm{out}(T, R_{\mathrm{pub}}) \in \{0,1\}$ to be determined by the transcript and public randomness; allowing local Boolean outputs instead changes the communication length by at most $1$ bit (one party appends its output bit). The distributional error of $\pi$ under $\mu$ is $\Prb[\mathrm{out}(T, R_{\mathrm{pub}}) \ne f(X,Y)]$, where $(X,Y) \sim \mu$ is independent of $(R_{\mathrm{pub}}, R_A, R_B)$.
+
+When solving a \emph{search relation} specified by nonempty valid answer sets $V(x,y) \subseteq [n]$ for each $(x,y) \in \cX \times \cY$, a protocol with \emph{local outputs} specifies functions $i_A(x, T, R_{\mathrm{pub}}, R_A) \in [n]$ and $i_B(y, T, R_{\mathrm{pub}}, R_B) \in [n]$; the protocol \emph{succeeds} on $(x,y)$ if $i_A = i_B \in V(x,y)$ (disagreement counts as failure). Note that local outputs need not be reconstructible by an outside observer from $(T, R_{\mathrm{pub}})$ alone.
+
+For fixed $(r_{\mathrm{pub}}, r_A, r_B)$, the resulting deterministic protocol $\tau$ partitions $\cX \times \cY$ into combinatorial rectangles: for each transcript $t \in \{0,1\}^D$, the set $\{(x,y) : \tau(x,y) = t\}$ has the product form $\cX_t \times \cY_t$, since each party can check consistency of its own messages against $t$ locally.
+
+The \emph{external information cost} of a protocol $\pi$ under $(X,Y) \sim \mu$ is
+\begin{equation}\label{eq:ic-ext}
+  \ICext(\pi, \mu) := I(X, Y; T \mid R_{\mathrm{pub}}),
+\end{equation}
+and its \emph{internal information cost} is $\ICint(\pi, \mu) := I(X; T \mid Y, R_{\mathrm{pub}}) + I(Y; T \mid X, R_{\mathrm{pub}})$. By the chain rule and nonnegativity of conditional entropy, $0 \le \ICint(\pi, \mu) \le \ICext(\pi, \mu) \le D$.
+
+\subsection{Efron--Stein Decomposition and Global Hypercontractivity}
+
+Let $(\Omega, \nu)$ be a finite probability space equipped with the uniform measure $\nu = \Unif(\Omega)$, and consider the product space $(\Omega^n, \nu^{\otimes n})$ with inner product $\langle F, G \rangle := \E_{U \sim \nu^{\otimes n}}[F(U) G(U)]$ and norm $\|F\|_2 := \langle F, F \rangle^{1/2}$. For each coordinate $i \in [n]$, define the coordinate averaging operator $E_i$ and zero-mean difference operator $D_i := I - E_i$ by
+\[
+  (E_i F)(u) := \E_{U_i \sim \nu}\bigl[F(u_1, \dots, u_{i-1}, U_i, u_{i+1}, \dots, u_n)\bigr].
+\]
+The operators $\{E_i, D_i : i \in [n]\}$ are pairwise commuting orthogonal projections on $L^2(\Omega^n, \nu^{\otimes n})$ with $E_i D_i = 0$ and $E_i + D_i = I$. For each subset $S \subseteq [n]$, the \emph{Efron--Stein component} of $F$ on $S$ is
+\[
+  F_S := \Bigl(\prod_{i \in S} D_i \prod_{j \notin S} E_j\Bigr) F.
+\]
+Then $F = \sum_{S \subseteq [n]} F_S$, the components $\{F_S\}_{S \subseteq [n]}$ are pairwise orthogonal with $F_\varnothing = \E[F]$, each $F_S$ depends only on $u_S$ and satisfies $E_i F_S = 0$ for every $i \in S$, and Parseval's identity holds:
+\begin{equation}\label{eq:parseval}
+  \|F\|_2^2 = \sum_{S \subseteq [n]} \|F_S\|_2^2.
+\end{equation}
+For each integer $d \ge 0$, write $F^{=d} := \sum_{|S|=d} F_S$ for the degree-$d$ homogeneous part, so $\|F^{=d}\|_2^2 = \sum_{|S|=d} \|F_S\|_2^2$. For any $T \subseteq [n]$ and $t \in \Omega^T$, denote by $f_{T \to t} : \Omega^{[n]\setminus T} \to \R$ the restricted function obtained by fixing $u_T = t$.
+
+A Boolean-valued function $f : (\Omega^n, \nu^{\otimes n}) \to \{0,1\}$ is \emph{$r$-global} (up to degree $d$) if conditioning on at most $d$ coordinates increases its expectation by at most a factor $r^{|T|}$. We rely on the following sharp level-$d$ inequality of Keller, Lifshitz, and Marcus~\cite[Theorem~1.4]{KellerLifshitzMarcus23}.
+
+\begin{proposition}[Global Level-$d$ Inequality~\cite{KellerLifshitzMarcus23}]\label{prop:klm}
+There exists an absolute constant $C > 0$ and a fixed logarithm base $b_0 > 1$ (independent of $n$, $|\Omega|$, $r$, and $d$) such that for any finite probability space $(\Omega, \nu)$, any $f : (\Omega^n, \nu^{\otimes n}) \to \{0,1\}$, any $r > 1$, and any integer $1 \le d \le \frac{1}{4}\log_{b_0}(1/\E[f])$, if
+\[
+  \E\bigl[f_{T \to t}\bigr] \le r^{|T|} \E[f] \qquad \text{for all } T \subseteq [n] \text{ with } |T| \le d \text{ and all } t \in \Omega^T,
+\]
+then
+\begin{equation}\label{eq:klm}
+  \|f^{=d}\|_2^2 \le \E[f]^2 \left(\frac{C r^2 \log_{b_0}(1/\E[f])}{d}\right)^d.
+\end{equation}
+\end{proposition}
+
+Crucially, $C$ in~\eqref{eq:klm} has no dependence on either the dimension $n$ or the alphabet size $|\Omega|$.
+
+\section{The \texorpdfstring{$n$}{n}-Independent Search-to-Boolean Lift}\label{sec:lift}
+
+\subsection{Construction of the Planted Boolean Lift}
+
+Fix an integer gadget width $q \ge 2$, and set
+\begin{equation}\label{eq:gadget-def}
+  \Omega := \F_2^q \times \F_2, \qquad M := |\Omega| = 2^{q+1}.
+\end{equation}
+Define the inner-product-plus-mask gadget $g : \Omega \times \Omega \to \{0,1\}$ and its sign kernel $K : \Omega \times \Omega \to \{-1, +1\}$ by
+\begin{equation}\label{eq:kernel-def}
+  g\bigl((u,a),(v,b)\bigr) := u \cdot v + a + b \pmod 2,
+  \qquad
+  K(s,t) := (-1)^{g(s,t)},
+\end{equation}
+where $u \cdot v = \sum_{j=1}^q u_j v_j \pmod 2$. The single-bit masks $a, b \in \F_2$ guarantee that $K$ has zero row and column means everywhere, including at $u = 0$ and $v = 0$.
+
+Now let $V : \cX \times \cY \to 2^{[n]} \setminus \{\varnothing\}$ be any finite search relation with nonempty valid sets $V(x,y) \subseteq [n]$, and let $\eta$ be any probability distribution on $\cX \times \cY$. We define a correlated input distribution $\mu_{\eta,V,q}$ on $(\cX \times \Omega^n) \times (\cY \times \Omega^n)$ and a \emph{total} Boolean function $f_{V,q} : (\cX \times \Omega^n) \times (\cY \times \Omega^n) \to \{0,1\}$ as follows:
+\begin{itemize}
+  \item \emph{Planted input distribution $\mu_{\eta,V,q}$:} Draw $(x,y) \sim \eta$ and an independent uniform bit $z \sim \Unif(\{0,1\})$. Conditional on $(x,y,z)$, generate coordinate pairs $(U_i, W_i) \in \Omega \times \Omega$ independently across $i \in [n]$:
+    \begin{itemize}
+      \item for each $i \in V(x,y)$, draw $(U_i, W_i)$ uniformly from $\{(s,t) \in \Omega^2 : g(s,t) = z\}$;
+      \item for each $i \in [n] \setminus V(x,y)$, draw $(U_i, W_i)$ uniformly from $\Omega \times \Omega$.
+    \end{itemize}
+    Alice receives $(x, U)$ and Bob receives $(y, W)$.
+  \item \emph{Total Boolean function $f_{V,q}$:} On every input pair $((x,U),(y,W)) \in (\cX \times \Omega^n) \times (\cY \times \Omega^n)$, define
+    \begin{equation}\label{eq:lifted-f}
+      f_{V,q}\bigl((x,U),(y,W)\bigr) := g\bigl(U_{j(x,y)}, W_{j(x,y)}\bigr),
+      \qquad j(x,y) := \min V(x,y).
+    \end{equation}
+\end{itemize}
+Because $V(x,y)$ is nonempty for every $(x,y) \in \cX \times \cY$, the function $f_{V,q}$ is well-defined on the entire product domain $(\cX \times \Omega^n) \times (\cY \times \Omega^n)$. Moreover, under $\mu_{\eta,V,q}$, every valid coordinate $i \in V(x,y)$ satisfies $g(U_i, W_i) = z$ almost surely; hence $f_{V,q}((x,U),(y,W)) = z$ almost surely, and any party that locates \emph{any} valid index $i \in V(x,y)$ can read off the target bit $z$ by evaluating $g(U_i, W_i)$ at that index rather than needing to locate $\min V(x,y)$.
+
+For the analysis, we compare $\mu_{\eta,V,q}$ against the \emph{null law} $\mu_{\mathrm{null}}$ in which $(x,y) \sim \eta$ and $(U,W) \sim \Unif(\Omega^n) \times \Unif(\Omega^n)$ are mutually independent. Write $\E_{\mathrm{null}}[\cdot]$ and $\Prb_{\mathrm{null}}[\cdot]$ for expectations and probabilities with respect to $(U,W) \sim \Unif(\Omega^n)^2$ (with $(x,y)$ fixed or drawn from $\eta$, as clear from context).
+
+\subsection{Main Lifting Theorem and Proof Roadmap}
+
+\begin{theorem}[$n$-Independent Distributional Search-to-Boolean Lift]\label{thm:lift}
+There exists an absolute constant $C_0 > 0$ such that the following holds. Let $V : \cX \times \cY \to 2^{[n]} \setminus \{\varnothing\}$ be any finite search relation, let $\eta$ be any distribution on $\cX \times \cY$, and let $q \ge 2$ and $D \ge 0$ be integers. Set
+\begin{equation}\label{eq:BH-def}
+  B := D + 16, \qquad H := (q + 2) B,
+\end{equation}
+and suppose that
+\begin{equation}\label{eq:spectral-cond}
+  2^{q/2} \ge 64 C_0 B.
+\end{equation}
+If there exists a randomized interactive protocol of length $D$ (with transcript- and public-seed-determined output) computing the total Boolean function $f_{V,q}$ with distributional error at most $1/3$ under $\mu_{\eta,V,q}$, then there exists a public-coin randomized interactive search protocol for $V$ with local outputs, total communication at most $D + 4H + 2$ bits, and success probability strictly greater than $3/(32B)$ under $\eta$.
+\end{theorem}
+
+\begin{remark}[Independence of $n$ and Protocol Conventions]\label{rem:lift-conventions}
+No parameter in Theorem~\ref{thm:lift}---neither the constant $C_0$, the communication cost $D + 4H + 2$, the spectral threshold~\eqref{eq:spectral-cond}, nor the success probability $3/(32B)$---depends on the universe size $n$. Furthermore, if the Boolean predictor is permitted private local outputs instead of transcript-determined output, having Alice transmit her output bit adds $1$ bit to $D$; similarly, enforcing strict $1$-bit alternating turns for the $(4H+2)$-bit hash at most doubles the hash term to $8H+4$.
+\end{remark}
+
+\emph{Proof roadmap.} The proof proceeds in five clean steps:
+\begin{enumerate}
+  \item \emph{Spectral expansion (Lemma~\ref{lem:gadget}):} Show that $K$ has zero row/column means and operator norm $\lambda = 2^{-q/2}$, so the Radon--Nikodym derivative $L_z(U,W)$ of the planted law expands diagonally across Efron--Stein components $F_S, G_S$.
+  \item \emph{Greedy global slicing (Lemma~\ref{lem:slice}):} Partition each dense transcript rectangle side $A \subseteq \Omega^n$ (discarding $< 2^{-8}$ mass) into disjoint pieces fixing at most $|J| \le B$ coordinates whose free-space indicator is $2$-global with density $p \ge 2^{-B}$ and squared $L^2$-norm $\|F\|_2^2 \le 2^H$.
+  \item \emph{Free-space level-$d$ decay (Lemma~\ref{lem:level}):} Combine Proposition~\ref{prop:klm} (for small $d$) with Parseval's identity (for large $d$) to bound the free-space level-$d$ mass of every piece by $(C_0 B)^d$, independently of $n$ and $M$.
+  \item \emph{Heavy-coordinate lists and pseudorandomness (Lemma~\ref{lem:nonhit}):} Define locally computable lists $P_F, P_G$ of size $< 2^{4H}$ capturing all coordinates with non-negligible $\lambda$-weighted Fourier energy. Whenever $V(x,y)$ misses $(J_F \cap P_G) \cup (J_G \cap P_F)$ (a ``non-hit''), a three-way Fourier split proves $|\E_{\mathrm{null}}[F G L_z] - 1| < 1/16$ for both $z \in \{0,1\}$.
+  \item \emph{Null-to-planted error transfer and small-side hashing (Lemma~\ref{lem:hit} and completion):} Running a fixed-coin predictor on the null law discards probability at most $3/256$. Summing disjoint non-hit pieces directly in $(U,W,z)$ space forces undiscarded hit probability $p_* > 1/4$. In the search protocol, the parties simulate the predictor on shared null tables, pick a random sender and slot in its small fixed set $J$ ($|J| \le B$), and send a $(4H+2)$-bit universal hash that the receiver uniquely decodes inside its $P$-list.
+\end{enumerate}
+
+\subsection{Modular Lemmas and Proof of Theorem~\ref{thm:lift}}
+
+\begin{lemma}[Gadget Balance, Spectral Contraction, and Likelihood Expansion]\label{lem:gadget}
+Let $g$, $K$, and $\Omega$ be defined by~\eqref{eq:gadget-def}--\eqref{eq:kernel-def}, with $\nu = \Unif(\Omega)$ and $\lambda := 2^{-q/2}$.
+\begin{enumerate}
+  \item[(a)] For every $s, t \in \Omega$, $\E_{T \sim \nu}[K(s, T)] = \E_{S \sim \nu}[K(S, t)] = 0$, and $\Prb_{S,T \sim \nu}[g(S,T) = z] = 1/2$ for both $z \in \{0,1\}$.
+  \item[(b)] The averaging operator $(T_K h)(s) := \E_{T \sim \nu}[K(s,T) h(T)]$ on $L^2(\Omega, \nu)$ satisfies $\|T_K\|_{2 \to 2} = \lambda$. Consequently, for any $S \subseteq [n]$, the tensor operator $T_K^{\otimes S}$ (acting as $T_K$ on coordinates in $S$ and as the identity on $[n]\setminus S$) satisfies $\|T_K^{\otimes S}\|_{2 \to 2} = \lambda^{|S|}$ on $L^2(\Omega^n, \nu^{\otimes n})$.
+  \item[(c)] Conditional on $(x,y,z)$ with $V := V(x,y)$, the Radon--Nikodym derivative of $\mu_{\eta,V,q}(\cdot \mid x,y,z)$ relative to $\nu^{\otimes n} \times \nu^{\otimes n}$ is
+    \begin{equation}\label{eq:likelihood}
+      L_z(U,W) := \prod_{i \in V}\bigl(1 + (-1)^z K(U_i, W_i)\bigr).
+    \end{equation}
+    Moreover, for any $F, G \in L^2(\Omega^n, \nu^{\otimes n})$ with $\E[F] = \E[G] = 1$,
+    \begin{equation}\label{eq:likelihood-exp}
+      \E_{\mathrm{null}}\bigl[F(U) G(W) L_z(U,W)\bigr] - 1
+      = \sum_{\varnothing \ne S \subseteq V} (-1)^{z|S|} \bigl\langle F_S,\, T_K^{\otimes S} G_S \bigr\rangle,
+    \end{equation}
+    and each summand obeys $\bigl|\langle F_S, T_K^{\otimes S} G_S \rangle\bigr| \le \lambda^{|S|} \|F_S\|_2 \|G_S\|_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) Write $s = (u,a)$ and $t = (v,b)$. Then $K((u,a),(v,b)) = (-1)^{u \cdot v}(-1)^a (-1)^b$. Averaging over uniform $b \in \F_2$ gives $\E_b[(-1)^b] = 0$ for every $(u,a,v)$, so $\E_T[K(s,T)] = 0$; symmetrically $\E_S[K(S,t)] = 0$. Since $2\,\ind_{\{g(s,t)=z\}} = 1 + (-1)^z K(s,t)$, taking expectation yields $\Prb[g(S,T) = z] = 1/2$.
+
+(b) Under the identification $L^2(\Omega, \nu) \cong L^2(\F_2^q, \nu_q) \otimes L^2(\F_2, \nu_1)$, the factorization $K((u,a),(v,b)) = (-1)^{u \cdot v} (-1)^{a+b}$ yields $T_K = T_{H_q} \otimes T_S$, where
+\[
+  (T_{H_q} \phi)(u) = 2^{-q} \sum_{v \in \F_2^q} (-1)^{u \cdot v} \phi(v),
+  \qquad
+  (T_S \psi)(a) = \frac{1}{2}\sum_{b \in \F_2} (-1)^{a+b}\psi(b).
+\]
+Direct computation gives $T_{H_q}^* = T_{H_q}$ and $T_{H_q}^2 = 2^{-q} I$, since $2^{-2q}\sum_{v \in \F_2^q} (-1)^{(u+u')\cdot v} = 2^{-q}\ind_{\{u=u'\}}$, whence $\|T_{H_q}\|_{2 \to 2} = 2^{-q/2} = \lambda$. Meanwhile, $T_S \psi = (-1)^\cdot \langle (-1)^\cdot, \psi \rangle_{\nu_1}$ is the rank-$1$ orthogonal projection onto the unit vector $a \mapsto (-1)^a$ in $L^2(\F_2, \nu_1)$, so $\|T_S\|_{2 \to 2} = 1$. Therefore $\|T_K\|_{2 \to 2} = \|T_{H_q}\|_{2 \to 2}\,\|T_S\|_{2 \to 2} = \lambda$, and tensoring over coordinates in $S$ gives $\|T_K^{\otimes S}\|_{2 \to 2} = \lambda^{|S|}$.
+
+(c) For each $i \in V$, conditioning uniform $(U_i, W_i)$ on $\{g(U_i, W_i) = z\}$ multiplies the density by $2\,\ind_{\{g(s,t)=z\}} = 1 + (-1)^z K(s,t) \in \{0, 2\}$, while coordinates outside $V$ retain uniform density $1$. Independence across coordinates gives~\eqref{eq:likelihood}. Expanding the product in~\eqref{eq:likelihood} yields
+\[
+  L_z(U,W) = 1 + \sum_{\varnothing \ne S \subseteq V} (-1)^{z|S|} \prod_{i \in S} K(U_i, W_i).
+\]
+The $S = \varnothing$ term contributes $\E[F]\E[G] = 1$. For any nonempty $S \subseteq V$, substitute the Efron--Stein expansions $F = \sum_{A \subseteq [n]} F_A$ and $G = \sum_{B \subseteq [n]} G_B$ into $\E_{\mathrm{null}}[F(U) G(W) \prod_{i \in S} K(U_i, W_i)]$:
+\begin{itemize}
+  \item If $j \in A \setminus S$, then $K$ does not involve $U_j$ and $\E_{U_j}[F_A(U)] = (E_j F_A)(U) = 0$; symmetrically, the term vanishes whenever $B \setminus S \ne \varnothing$.
+  \item If $j \in S \setminus A$, then $F_A(U)$ does not depend on $U_j$, so integrating over $U_j$ first yields $\E_{U_j}[K(U_j, W_j)] = 0$ by part~(a); symmetrically, the term vanishes whenever $S \setminus B \ne \varnothing$.
+\end{itemize}
+Thus only $A = B = S$ survives. Since $F_S(U)$ and $G_S(W)$ depend only on coordinates in $S$,
+\[
+  \E_{\mathrm{null}}\Bigl[F_S(U) G_S(W) \prod_{i \in S} K(U_i, W_i)\Bigr]
+  = \bigl\langle F_S,\, T_K^{\otimes S} G_S \bigr\rangle,
+\]
+establishing~\eqref{eq:likelihood-exp}. The magnitude bound follows immediately from Cauchy--Schwarz and part~(b).
+\end{IEEEproof}
+
+\begin{lemma}[Greedy Global Slice Decomposition]\label{lem:slice}
+Let $D \ge 0$, $B = D + 16$, $H = (q + 2)B$, and let $A \subseteq \Omega^n$ satisfy $\nu^{\otimes n}(A) \ge 2^{-D-8}$. There exists a deterministic partition $A = R_{\mathrm{rem}} \sqcup \bigsqcup_{\ell=1}^L P_\ell$ into disjoint nonempty subsets $P_1, \dots, P_L$ and a remainder $R_{\mathrm{rem}}$ such that:
+\begin{enumerate}
+  \item[(a)] $\Prb_{\mathrm{null}}[U \in R_{\mathrm{rem}} \mid U \in A] < 2^{-8}$;
+  \item[(b)] each piece has the cylinder-slice form
+    \[
+      P_\ell = \bigl\{u \in \Omega^n : u_{J_\ell} = s_\ell \text{ and } u_{[n]\setminus J_\ell} \in E_\ell\bigr\}
+    \]
+    for a subset $J_\ell \subseteq [n]$ with $|J_\ell| \le B$, a string $s_\ell \in \Omega^{J_\ell}$, and an event $E_\ell \subseteq \Omega^{[n]\setminus J_\ell}$ of free-space density $p_\ell := \Prb_{\mathrm{null}}[U_{[n]\setminus J_\ell} \in E_\ell] \ge 2^{|J_\ell| - B} \ge 2^{-B}$;
+  \item[(c)] each free-space event $E_\ell$ is $2$-global: for every $T \subseteq [n] \setminus J_\ell$ and every $t \in \Omega^T$,
+    \begin{equation}\label{eq:globalness}
+      \Prb_{\mathrm{null}}\bigl[U_{[n]\setminus J_\ell} \in E_\ell \;\big|\; U_T = t\bigr] \le 2^{|T|} p_\ell;
+    \end{equation}
+  \item[(d)] the normalized piece density $F_\ell := \ind_{P_\ell} / \nu^{\otimes n}(P_\ell) = M^{|J_\ell|} \ind_{\{U_{J_\ell} = s_\ell\}} \ind_{\{U_{[n]\setminus J_\ell} \in E_\ell\}} / p_\ell$ satisfies $\E_{\mathrm{null}}[F_\ell] = 1$ and
+    \begin{equation}\label{eq:L2-bound}
+      \|F_\ell\|_2^2 = \frac{M^{|J_\ell|}}{p_\ell} \le 2^H.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Initialize $R \leftarrow A$. While $\nu^{\otimes n}(R) \ge 2^{-B}$, choose a pair $(J, s)$ with $J \subseteq [n]$ and $s \in \Omega^J$ maximizing the score
+\[
+  \Phi_R(J, s) := 2^{-|J|} \Prb_{\mathrm{null}}\bigl[U \in R \;\big|\; U_J = s\bigr],
+\]
+breaking ties deterministically (for instance lexicographically). Because $\nu = \Unif(\Omega)$ assigns strictly positive mass $M^{-|J|}$ to every cylinder $\{U_J = s\}$, the score is well-defined on every pair $(J, s)$.
+
+Evaluating at the empty restriction $J = \varnothing$ yields
+\[
+  2^{-|J|} p = \Phi_R(J, s) \ge \Phi_R(\varnothing, \varnothing) = \nu^{\otimes n}(R) \ge 2^{-B},
+\]
+where $p := \Prb_{\mathrm{null}}[U \in R \mid U_J = s] \le 1$. Consequently, $2^{-|J|} \ge 2^{-|J|} p \ge 2^{-B}$, so $|J| \le B$, and $p \ge 2^{|J| - B} \ge 2^{-B} > 0$. Define the extracted piece $P := R \cap \{u : u_J = s\}$, whose free-space projection $E := \{v \in \Omega^{[n]\setminus J} : (s, v) \in R\}$ has density $p$ and full-space measure $\nu^{\otimes n}(P) = M^{-|J|} p > 0$. Record $P$, update $R \leftarrow R \setminus P$, and repeat. Since $\Omega^n$ is finite and every step removes a nonempty subset $P$, the loop terminates with a final remainder $R_{\mathrm{rem}}$ of density $\nu^{\otimes n}(R_{\mathrm{rem}}) < 2^{-B}$.
+
+Part~(a) follows by dividing by the initial density $\nu^{\otimes n}(A) \ge 2^{-D-8}$:
+\[
+  \Prb_{\mathrm{null}}[U \in R_{\mathrm{rem}} \mid U \in A] = \frac{\nu^{\otimes n}(R_{\mathrm{rem}})}{\nu^{\otimes n}(A)} < \frac{2^{-B}}{2^{-D-8}} = 2^{-8}.
+\]
+Part~(b) holds by the inequalities proved above. For part~(c), fix any $T \subseteq [n] \setminus J$ and $t \in \Omega^T$, and let $R$ denote the remainder immediately before $P$ was extracted. Comparing the composite restriction $(J \cup T, (s, t))$ against the maximizer $(J, s)$ gives
+\[
+  2^{-|J| - |T|} \Prb_{\mathrm{null}}\bigl[U_{[n]\setminus J} \in E \;\big|\; U_T = t\bigr]
+  = \Phi_R\bigl(J \cup T, (s, t)\bigr)
+  \le \Phi_R(J, s)
+  = 2^{-|J|} p,
+\]
+which rearranges to~\eqref{eq:globalness} (including the boundary cases $p = 1$ and $J = [n]$). Finally, for part~(d), $F := \ind_P / \nu^{\otimes n}(P) = M^{|J|} \ind_{\{U_J = s\}} \ind_E / p$ clearly has mean $1$ and squared $L^2$-norm
+\[
+  \|F\|_2^2 = \frac{1}{\nu^{\otimes n}(P)} = \frac{M^{|J|}}{p} \le \frac{2^{(q+1)B}}{2^{-B}} = 2^{(q+2)B} = 2^H,
+\]
+using $M = 2^{q+1}$, $|J| \le B$, and $p \ge 2^{-B}$.
+\end{IEEEproof}
+
+\begin{lemma}[Free-Space Level-$d$ Mass Bound]\label{lem:level}
+There exists an absolute constant $C_0 > 0$ (depending only on the universal constants $C$ and $b_0$ in Proposition~\ref{prop:klm}) such that for every piece $P$ produced by Lemma~\ref{lem:slice} with fixed set $J$ and normalized density $F$, and for every integer $d \ge 1$,
+\begin{equation}\label{eq:level-bound}
+  \sum_{\substack{|S| = d \\ S \cap J = \varnothing}} \|F_S\|_2^2 \le (C_0 B)^d.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $C > 0$ and $b_0 > 1$ be the absolute constants from Proposition~\ref{prop:klm}, and set
+\[
+  C_0 := \max\bigl\{4 C \log_{b_0} 2,\; b_0^4\bigr\}.
+\]
+If $J = [n]$, there is no subset $S \subseteq [n]$ with $|S| = d \ge 1$ and $S \cap J = \varnothing$, so the left-hand side of~\eqref{eq:level-bound} is $0$ and the bound is trivial. Suppose now that $[n] \setminus J \ne \varnothing$, and let $E \subseteq \Omega^{[n]\setminus J}$ be the free-space event of density $p \in [2^{-B}, 1]$.
+
+Because $F(u) = \bigl(M^{|J|}\ind_{\{u_J = s\}}\bigr) \cdot \bigl(\ind_E(u_{[n]\setminus J}) / p\bigr)$ is a product of a function of $u_J$ (with mean $1$) and a function of $u_{[n]\setminus J}$, for every $S \subseteq [n] \setminus J$ applying $\prod_{j \in J} E_j$ averages the fixed factor to $1$. Hence $F_S(u) = p^{-1} (\ind_E)_S(u_{[n]\setminus J})$, and therefore
+\[
+  \sum_{\substack{|S| = d \\ S \cap J = \varnothing}} \|F_S\|_2^2
+  = \frac{1}{p^2} \bigl\|(\ind_E)^{=d}\bigr\|_2^2,
+\]
+where the degree-$d$ projection $(\ind_E)^{=d}$ is taken on the free product space $\Omega^{[n]\setminus J}$. We split into two exhaustive cases:
+\begin{itemize}
+  \item \emph{Case 1: $1 \le d \le \frac{1}{4}\log_{b_0}(1/p)$.} By Lemma~\ref{lem:slice}(c), the indicator $f := \ind_E$ satisfies the hypothesis of Proposition~\ref{prop:klm} with $r = 2$ and $\E[f] = p$. Applying~\eqref{eq:klm} and dividing by $p^2$ yields
+    \[
+      \frac{1}{p^2}\bigl\|(\ind_E)^{=d}\bigr\|_2^2
+      \le \left(\frac{4 C \log_{b_0}(1/p)}{d}\right)^d
+      \le \bigl(4 C (\log_{b_0} 2) B\bigr)^d
+      \le (C_0 B)^d,
+    \]
+    since $p \ge 2^{-B}$ implies $\log_{b_0}(1/p) \le B \log_{b_0} 2$ and $d \ge 1$.
+  \item \emph{Case 2: $d > \frac{1}{4}\log_{b_0}(1/p)$.} This case automatically covers $p > b_0^{-4}$ (including $p = 1$). Here $1/p < b_0^{4d}$, and Parseval's identity~\eqref{eq:parseval} on $\Omega^{[n]\setminus J}$ alone gives
+    \[
+      \frac{1}{p^2}\bigl\|(\ind_E)^{=d}\bigr\|_2^2
+      \le \frac{1}{p^2} \|\ind_E\|_2^2
+      = \frac{1}{p}
+      < b_0^{4d}
+      \le (C_0 B)^d,
+    \]
+    since $B = D + 16 \ge 16 > 1$ and $C_0 \ge b_0^4$.
+\end{itemize}
+Both cases establish~\eqref{eq:level-bound}.
+\end{IEEEproof}
+
+\begin{lemma}[Heavy-Coordinate Lists and Non-Hit Pseudorandomness]\label{lem:nonhit}
+Assume $q \ge 2$, $B = D + 16$, $H = (q + 2)B$, $\lambda = 2^{-q/2}$, and $2^{q/2} \ge 64 C_0 B$ where $C_0$ is the constant from Lemma~\ref{lem:level}. For every piece $P$ produced by Lemma~\ref{lem:slice} with fixed set $J_F$ and normalized density $F$, define its locally computable heavy-coordinate list
+\begin{equation}\label{eq:heavy-list}
+  P_F := \left\{ i \in [n] : \sum_{S \ni i} \lambda^{|S|} \|F_S\|_2^2 > 2^{-3H} \right\}.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[(a)] $|P_F| < 2^{4H}$;
+  \item[(b)] for any pair of pieces $(F, G)$ (with fixed sets $J_F, J_G$ and lists $P_F, P_G$) and any valid set $V \subseteq [n]$ satisfying the \emph{non-hit} condition
+    \begin{equation}\label{eq:nonhit}
+      V \cap \bigl((J_F \cap P_G) \cup (J_G \cap P_F)\bigr) = \varnothing,
+    \end{equation}
+    both bits $z \in \{0,1\}$ satisfy
+    \begin{equation}\label{eq:nonhit-bound}
+      \bigl|\E_{\mathrm{null}}\bigl[F(U) G(W) L_z(U,W)\bigr] - 1\bigr| < \frac{1}{16}.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) Since $q \ge 2$, we have $\lambda = 2^{-q/2} \le 1/2$, so $d \lambda^d \le d \cdot 2^{-d} \le 1/2 < 1$ for every integer $d \ge 1$. Summing the coordinate scores in~\eqref{eq:heavy-list} over all $i \in [n]$ and applying Parseval's identity~\eqref{eq:parseval} and~\eqref{eq:L2-bound} gives
+\[
+  \sum_{i=1}^n \sum_{S \ni i} \lambda^{|S|} \|F_S\|_2^2
+  = \sum_{\varnothing \ne S \subseteq [n]} |S|\lambda^{|S|} \|F_S\|_2^2
+  \le \sum_{\varnothing \ne S \subseteq [n]} \|F_S\|_2^2
+  = \|F\|_2^2 - 1
+  < 2^H.
+\]
+Each $i \in P_F$ contributes strictly more than $2^{-3H}$ to the left-hand side, so $|P_F| \cdot 2^{-3H} < 2^H$, proving $|P_F| < 2^{4H}$.
+
+(b) By Lemma~\ref{lem:gadget}(c),
+\[
+  \bigl|\E_{\mathrm{null}}[F(U) G(W) L_z(U,W)] - 1\bigr|
+  \le \sum_{\varnothing \ne S \subseteq V} \lambda^{|S|} \|F_S\|_2 \|G_S\|_2.
+\]
+Every nonempty subset $S \subseteq V$ belongs to at least one of the three collections:
+\begin{align*}
+  \mathcal{S}_0 &:= \{S \subseteq V : S \ne \varnothing,\; S \cap (J_F \cup J_G) = \varnothing\}, \\
+  \mathcal{S}_1 &:= \{S \subseteq V : S \cap J_F \ne \varnothing\}, \\
+  \mathcal{S}_2 &:= \{S \subseteq V : S \cap J_G \ne \varnothing\}.
+\end{align*}
+Since every summand is nonnegative, the total sum is bounded by the sum over $\mathcal{S}_0$, $\mathcal{S}_1$, and $\mathcal{S}_2$ (terms intersecting both $J_F$ and $J_G$ are counted twice, only strengthening the upper bound). We bound each collection separately:
+
+\emph{Contribution of $\mathcal{S}_0$:} Grouping by degree $d = |S| \ge 1$, applying Cauchy--Schwarz at each degree, and invoking Lemma~\ref{lem:level} for both $F$ and $G$ yields
+\begin{align*}
+  \sum_{S \in \mathcal{S}_0} \lambda^{|S|} \|F_S\|_2 \|G_S\|_2
+  &\le \sum_{d \ge 1} \lambda^d
+    \left(\sum_{\substack{|S|=d \\ S \cap J_F = \varnothing}} \|F_S\|_2^2\right)^{\!1/2}
+    \left(\sum_{\substack{|S|=d \\ S \cap J_G = \varnothing}} \|G_S\|_2^2\right)^{\!1/2} \\
+  &\le \sum_{d \ge 1} (\lambda C_0 B)^d
+  \le \sum_{d \ge 1} 64^{-d} = \frac{1}{63},
+\end{align*}
+using $\lambda C_0 B = 2^{-q/2} C_0 B \le 1/64$ from~\eqref{eq:spectral-cond}.
+
+\emph{Contribution of $\mathcal{S}_1$:} By the non-hit condition~\eqref{eq:nonhit}, every coordinate $i \in V \cap J_F$ lies outside $P_G$, so $\sum_{S \ni i} \lambda^{|S|} \|G_S\|_2^2 \le 2^{-3H}$. Since $|V \cap J_F| \le |J_F| \le B$, summing over $i \in V \cap J_F$ gives
+\[
+  \sum_{S \in \mathcal{S}_1} \lambda^{|S|} \|G_S\|_2^2
+  \le \sum_{i \in V \cap J_F} \sum_{S \ni i} \lambda^{|S|} \|G_S\|_2^2
+  \le B \cdot 2^{-3H}.
+\]
+Meanwhile, $\lambda^{|S|} \le 1$ and~\eqref{eq:L2-bound} give $\sum_{S \in \mathcal{S}_1} \lambda^{|S|} \|F_S\|_2^2 \le \|F\|_2^2 \le 2^H$. Weighted Cauchy--Schwarz therefore yields
+\begin{align*}
+  \sum_{S \in \mathcal{S}_1} \lambda^{|S|} \|F_S\|_2 \|G_S\|_2
+  &\le \left(\sum_{S \in \mathcal{S}_1} \lambda^{|S|} \|F_S\|_2^2\right)^{\!1/2}
+    \left(\sum_{S \in \mathcal{S}_1} \lambda^{|S|} \|G_S\|_2^2\right)^{\!1/2} \\
+  &\le \sqrt{2^H} \cdot \sqrt{B \cdot 2^{-3H}}
+  = \sqrt{B}\, 2^{-H}.
+\end{align*}
+
+\emph{Contribution of $\mathcal{S}_2$:} Reversing the roles of $F$ and $G$ yields the identical bound $\sqrt{B}\, 2^{-H}$.
+
+Adding the three bounds gives
+\[
+  \bigl|\E_{\mathrm{null}}[F(U) G(W) L_z(U,W)] - 1\bigr|
+  \le \frac{1}{63} + 2\sqrt{B}\, 2^{-H}
+  < \frac{1}{16},
+\]
+where the final strict inequality holds for all $B \ge 16$ and $H = (q+2)B \ge 4B$ (verified in Lemma~\ref{lem:app-scalars}(a) of Appendix~\ref{app:arithmetic}).
+\end{IEEEproof}
+
+\begin{lemma}[Null Discard Bound and Hit Probability Lower Bound]\label{lem:hit}
+Under the hypotheses of Theorem~\ref{thm:lift}, fix coin realizations of the length-$D$ Boolean predictor to obtain a deterministic length-$D$ protocol $\tau$ (with transcript-determined output $b_t \in \{0,1\}$ on each transcript $t \in \{0,1\}^D$) whose distributional error under $\mu_{\eta,V,q}$ is at most $1/3$. For each $(x,y) \in \cX \times \cY$ and $t \in \{0,1\}^D$, let $A_{x,t} \times A'_{y,t} \subseteq \Omega^n \times \Omega^n$ be the combinatorial rectangle of table pairs producing transcript $t$, with uniform densities $\alpha_{x,t} := \nu^{\otimes n}(A_{x,t})$ and $\beta_{y,t} := \nu^{\otimes n}(A'_{y,t})$.
+
+Run $\tau((x,U),(y,W))$ under the null law $((x,y) \sim \eta$ and independent $(U,W) \sim \Unif(\Omega^n)^2)$ to obtain transcript $T$. Call $T$ \emph{heavy} if $\min(\alpha_{x,T}, \beta_{y,T}) \ge 2^{-D-8}$ and \emph{light} otherwise. On every heavy transcript $t$, apply Lemma~\ref{lem:slice} locally to $A_{x,t}$ (producing remainder $R_{x,t}$ and pieces $\{P_{x,t,a}\}$) and independently to $A'_{y,t}$ (producing remainder $R'_{y,t}$ and pieces $\{Q_{y,t,b}\}$). Define the \emph{discard event}
+\[
+  \cD := \{T \text{ is light}\} \cup \{T \text{ is heavy},\; U \in R_{x,T}\} \cup \{T \text{ is heavy},\; W \in R'_{y,T}\},
+\]
+and let $\cH$ be the event that the run is undiscarded ($\notin \cD$) and the resulting piece pair $(F, G)$ is a \emph{hit}, meaning $V(x,y) \cap \bigl((J_F \cap P_G) \cup (J_G \cap P_F)\bigr) \ne \varnothing$. Then:
+\begin{enumerate}
+  \item[(a)] $\Prb_{\mathrm{null}}[\cD \mid x,y] < 3/256$ for every $(x,y) \in \cX \times \cY$;
+  \item[(b)] $p_* := \Prb_{(x,y)\sim\eta,\, \mathrm{null}}[\cH] > 1/4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $(x,y) \in \cX \times \cY$ and write $V := V(x,y)$. Under $\nu^{\otimes n} \times \nu^{\otimes n}$, each transcript $t \in \{0,1\}^D$ occurs with probability $\alpha_{x,t} \beta_{y,t}$.
+
+(a) Every light transcript $t$ satisfies $\alpha_{x,t} \beta_{y,t} \le \min(\alpha_{x,t}, \beta_{y,t}) < 2^{-D-8}$. Summing over the at most $2^D$ transcripts gives
+\[
+  \Prb_{\mathrm{null}}[T \text{ is light} \mid x,y]
+  = \sum_{t \text{ light}} \alpha_{x,t} \beta_{y,t}
+  < 2^D \cdot 2^{-D-8} = \frac{1}{256}.
+\]
+Conditional on $(x,y)$ and any heavy transcript $t$, $(U,W)$ is uniform on $A_{x,t} \times A'_{y,t}$, so Lemma~\ref{lem:slice}(a) yields $\Prb_{\mathrm{null}}[U \in R_{x,t} \mid x,y, T=t] < 1/256$ and $\Prb_{\mathrm{null}}[W \in R'_{y,t} \mid x,y, T=t] < 1/256$. Averaging over heavy transcripts and applying the union bound gives
+\[
+  \Prb_{\mathrm{null}}[\cD \mid x,y] < \frac{1}{256} + \frac{1}{256} + \frac{1}{256} = \frac{3}{256}.
+\]
+
+(b) Let $\cN_{x,y}$ be the collection of all undiscarded non-hit triples $(t, a, b)$, i.e., heavy transcripts $t$ together with piece indices $(a,b)$ such that $(P_{x,t,a}, Q_{y,t,b})$ satisfies~\eqref{eq:nonhit}. The product sets $\{P_{x,t,a} \times Q_{y,t,b} : (t,a,b) \in \cN_{x,y}\}$ are pairwise disjoint subsets of $\Omega^n \times \Omega^n$, and on each one $\tau$ outputs $b_t$.
+
+Under the planted law $\mu_{\eta,V,q}$ conditioned on $(x,y)$, the target bit $z$ is uniform on $\{0,1\}$ and $f_{V,q}((x,U),(y,W)) = z$ almost surely, so every event $(U,W) \in P_{x,t,a} \times Q_{y,t,b}$ with $z = 1 - b_t$ produces an error of $\tau$. Summing over these pairwise disjoint events directly in the joint $(U,W,z)$ space---crucially \emph{before} conditioning on $T$, so no upper bound on the planted mass of discarded or hit pieces is needed---gives
+\begin{align*}
+  \Prb_{\mathrm{planted}}[\tau \ne f_{V,q} \mid x,y]
+  &\ge \sum_{(t,a,b) \in \cN_{x,y}} \frac{1}{2}\,
+    \Prb_{\mathrm{planted}}\bigl[(U,W) \in P_{x,t,a} \times Q_{y,t,b} \;\big|\; x,y,\, z = 1 - b_t\bigr] \\
+  &= \frac{1}{2} \sum_{(t,a,b) \in \cN_{x,y}} \nu^{\otimes n}(P_{x,t,a})\, \nu^{\otimes n}(Q_{y,t,b})\,
+    \E_{\mathrm{null}}\bigl[F_{x,t,a}(U) G_{y,t,b}(W) L_{1-b_t}(U,W)\bigr] \\
+  &\ge \frac{15}{32} \sum_{(t,a,b) \in \cN_{x,y}} \nu^{\otimes n}(P_{x,t,a})\, \nu^{\otimes n}(Q_{y,t,b}) \\
+  &= \frac{15}{32}\Bigl(1 - \Prb_{\mathrm{null}}[\cD \mid x,y] - \Prb_{\mathrm{null}}[\cH \mid x,y]\Bigr),
+\end{align*}
+where the second inequality applies Lemma~\ref{lem:nonhit}(b) ($\E_{\mathrm{null}}[F G L_{1-b_t}] > 15/16$) to every non-hit pair, and the final equality holds because $(\cD, \cH, \bigsqcup_{(t,a,b)\in\cN_{x,y}} P_{x,t,a} \times Q_{y,t,b})$ partitions $\Omega^n \times \Omega^n$. Taking expectation over $(x,y) \sim \eta$ and using part~(a) together with the error hypothesis of $\tau$ yields
+\[
+  \frac{1}{3} \ge \Prb_{\mathrm{planted}}[\tau \ne f_{V,q}]
+  \ge \frac{15}{32}\left(1 - \frac{3}{256} - p_*\right).
+\]
+Since $\frac{15}{32}(1 - \frac{3}{256} - \frac{1}{4}) = \frac{2835}{8192} > \frac{1}{3}$ (Lemma~\ref{lem:app-scalars}(a)), we conclude that $p_* > 1/4$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:lift}]
+Let $\tau$ be the deterministic length-$D$ protocol from Lemma~\ref{lem:hit}. We construct the following public-coin randomized search protocol for $V$ with local outputs, using shared randomness independent of $(x,y) \sim \eta$:
+\begin{enumerate}
+  \item \emph{Shared randomness:} Draw independent uniform tables $U, W \sim \Unif(\Omega^n)$, a uniform sender bit $c \in \{\mathrm{A}, \mathrm{B}\}$, a uniform slot index $s \in [B]$, and a uniformly random hash function $h : [n] \to \{0,1\}^{4H+2}$ (or any pairwise-independent family of hash functions $[n] \to \{0,1\}^{4H+2}$).
+  \item \emph{Simulation ($D$ bits):} Alice and Bob execute the deterministic protocol $\tau((x,U),(y,W))$, exchanging $D$ bits to obtain transcript $T \in \{0,1\}^D$.
+  \item \emph{Local decomposition ($0$ bits):} Using only $(x, T, U)$, Alice computes $A_{x,T}$ and its density $\alpha_{x,T}$; if $\alpha_{x,T} \ge 2^{-D-8}$ and $U \notin R_{x,T}$, she identifies her unique piece $P_{x,T,a}$ containing $U$ and computes its ordered fixed set $J_F$ ($|J_F| \le B$) and heavy-coordinate list $P_F$ ($|P_F| < 2^{4H}$). Symmetrically, using only $(y, T, W)$, Bob computes $J_G$ and $P_G$ when his side is not discarded. Neither party uses the other's input or table during this step.
+  \item \emph{Asymmetric small-side guessing and hashing ($4H+2$ bits):} The party designated by $c$ acts as the \emph{sender} and the other as the \emph{receiver}. If the sender's side is undiscarded and $s \le |J_{\mathrm{sender}}|$, the sender sets $i^* \in [n]$ to be the $s$-th element of $J_{\mathrm{sender}}$; otherwise the sender sets $i^* := 1$ (a fixed default). The sender outputs $i^*$ locally and transmits the $(4H+2)$-bit digest $m := h(i^*)$ to the receiver.
+  \item \emph{Local decoding ($0$ bits):} If the receiver's side is undiscarded and there exists a unique index $j^* \in P_{\mathrm{receiver}}$ with $h(j^*) = m$, the receiver outputs $j^*$ locally; otherwise the receiver outputs the default index $1$.
+\end{enumerate}
+
+\emph{Communication cost:} The protocol transmits $D$ bits in Step~2 and $4H + 2$ bits in Step~4, for a total of $D + 4H + 2$ bits.
+
+\emph{Success probability:} Condition on any realization of $(x,y,U,W)$ in the undiscarded hit event $\cH$, which occurs with probability $p_* > 1/4$ by Lemma~\ref{lem:hit}(b). By definition of $\cH$, neither side is discarded and at least one of $V(x,y) \cap J_F \cap P_G$ or $V(x,y) \cap J_G \cap P_F$ is nonempty. Because $(c, s)$ is uniform on $\{\mathrm{A}, \mathrm{B}\} \times [B]$ and independent of $(x,y,U,W)$, and $|J_{\mathrm{sender}}| \le B$, the probability that $c$ selects the nonempty side and $s$ selects an element $i^* \in V(x,y) \cap J_{\mathrm{sender}} \cap P_{\mathrm{receiver}}$ is at least $1/(2B)$.
+
+Condition further on such a valid selection $i^* \in V(x,y) \cap J_{\mathrm{sender}} \cap P_{\mathrm{receiver}}$. Because $h$ is independent of $(x,y,U,W,c,s)$ and pairwise independent, each distinct index $i' \in P_{\mathrm{receiver}} \setminus \{i^*\}$ satisfies $\Prb_h[h(i') = h(i^*)] = 2^{-(4H+2)}$. By the union bound and Lemma~\ref{lem:nonhit}(a) ($|P_{\mathrm{receiver}}| < 2^{4H}$),
+\[
+  \Prb_h\bigl[\exists\, i' \in P_{\mathrm{receiver}} \setminus \{i^*\} : h(i') = h(i^*)\bigr]
+  \le \bigl(|P_{\mathrm{receiver}}| - 1\bigr) 2^{-(4H+2)}
+  < 2^{4H} \cdot 2^{-(4H+2)} = \frac{1}{4}.
+\]
+When no such collision occurs, $i^*$ is the unique match in $P_{\mathrm{receiver}}$, so both parties locally output the same valid answer $i^* \in V(x,y)$. Combining the three independent probabilities gives overall success probability
+\[
+  \Prb\bigl[i_A = i_B \in V(x,y)\bigr]
+  > \frac{1}{4} \cdot \frac{1}{2B} \cdot \frac{3}{4}
+  = \frac{3}{32B},
+\]
+completing the proof of Theorem~\ref{thm:lift}.
+\end{IEEEproof}
+
+\section{Exponential Separation for Total Boolean Functions}\label{sec:separation}
+
+We now specialize Theorem~\ref{thm:lift} to the hidden layers search game of Ganor, Kol, and Raz~\cite{GanorKolRaz21}.
+
+\subsection{The Hidden Layers Search Problem}
+
+For each integer parameter $k \ge 1$, the hidden layers game $\mathrm{HL}_k$~\cite[Sec.~2]{GanorKolRaz21} is defined on a complete $2^{4k}$-ary rooted tree $\mathcal{T}_k$ of even height $h = h(k) \ge 2$ whose leaves are identified with $[n_k]$, where $n_k := 2^{4kh}$. Each internal vertex at depth $\ell \in \{0, 1, \dots, h-1\}$ has $2^{4k}$ outgoing edges labeled by $\{0,1\}^{4k}$.
+\begin{itemize}
+  \item Alice's input $x = (a, \sigma_A)$ consists of an \emph{even} hidden layer $a \in \{0, 2, \dots, h-2\}$ together with a prescription $\sigma_A$ assigning one outgoing edge label in $\{0,1\}^{4k}$ to every vertex at depth $a$.
+  \item Bob's input $y = (b, \sigma_B)$ consists of an \emph{odd} hidden layer $b \in \{1, 3, \dots, h-1\}$ together with a prescription $\sigma_B$ assigning one outgoing edge label in $\{0,1\}^{4k}$ to every vertex at depth $b$.
+  \item A leaf $i \in [n_k]$ belongs to the valid set $V_k(x,y)$ if the root-to-leaf path to $i$ follows $\sigma_A$ at depth $a$ and $\sigma_B$ at depth $b$.
+\end{itemize}
+Because $a$ is even and $b$ is odd, we always have $a \ne b$, so every input pair $(x,y)$ has exactly $2^{4k(h-2)} \ge 1$ valid leaves; in particular, $V_k(x,y) \ne \varnothing$ everywhere.
+
+We rely on the distributional communication lower bound of Ganor, Kol, and Raz~\cite[Theorem~1 and Sec.~2]{GanorKolRaz21}, stated explicitly in the local-output search model required by Theorem~\ref{thm:lift}:
+
+\begin{proposition}[Hidden Layers Local-Output Search Hardness~\cite{GanorKolRaz21}]\label{prop:gkr}
+There exists an integer $k_{\mathrm{HL}} \ge 1$ such that for every $k \ge k_{\mathrm{HL}}$, there is a probability distribution $\eta_k$ on the input pairs $(x,y)$ of $\mathrm{HL}_k$ for which every public-coin randomized interactive protocol with local outputs and total communication at most $2^k$ bits succeeds in outputting a common valid leaf $i^* \in V_k(x,y)$ with probability at most $2^{-k}$ under $\eta_k$.
+\end{proposition}
+
+\subsection{Zero-Error Low-External-Information Source Protocol}
+
+Fix $q := 4k$ and form the lifted total Boolean function $f_k := f_{V_k, 4k}$ and correlated input law $\mu_k := \mu_{\eta_k, V_k, 4k}$ as in Section~\ref{sec:lift}.
+
+\begin{lemma}[External Information Upper Bound]\label{lem:source-ic}
+For every integer $k \ge 1$ and any distribution $\eta_k$ on the inputs of $\mathrm{HL}_k$, there exists a private-coin randomized interactive protocol $\pi_k$ (with constant public randomness and transcript-determined output, implementable with strict $1$-bit alternating messages) that computes the total Boolean function $f_k$ with zero error under $\mu_k$ and satisfies
+\begin{equation}\label{eq:source-ic}
+  \ICext(\pi_k, \mu_k) \le 12k + 2 \quad \text{bits}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Given inputs $(x, U) = ((a, \sigma_A), U)$ for Alice and $(y, W) = ((b, \sigma_B), W)$ for Bob, define $\pi_k$ in two phases using only independent uniform private coins:
+\begin{enumerate}
+  \item \emph{Tree walk ($4kh$ bits):} Starting at the root of $\mathcal{T}_k$, the parties alternate along depths $\ell = 0, 1, \dots, h-1$: Alice speaks at even depths and Bob speaks at odd depths. At depth $\ell$, let $v_\ell$ be the current vertex. If $\ell$ is the speaker's hidden layer ($a$ for Alice, $b$ for Bob), the speaker sends the $4k$-bit prescribed edge label $\sigma(v_\ell)$; otherwise the speaker draws a fresh uniform edge label in $\{0,1\}^{4k}$ from private randomness and sends it. Let $T_{\mathrm{walk}} \in (\{0,1\}^{4k})^h$ denote the resulting path transcript, and let $i(T_{\mathrm{walk}}) \in [n_k]$ be the leaf it reaches.
+  \item \emph{Leaf gadget evaluation ($4k + 2$ bits):} Alice transmits $M_A := U_{i(T_{\mathrm{walk}})} \in \Omega$ ($q + 1 = 4k + 1$ bits). Bob locally evaluates $M_B := g\bigl(M_A, W_{i(T_{\mathrm{walk}})}\bigr) \in \{0,1\}$ and sends the single bit $M_B$. The protocol output is the transcript bit $M_B$.
+\end{enumerate}
+
+\emph{Zero distributional error:} By construction, the root-to-leaf path $T_{\mathrm{walk}}$ follows $\sigma_A$ at depth $a$ and $\sigma_B$ at depth $b$, so $i(T_{\mathrm{walk}}) \in V_k(x,y)$ deterministically on every input pair $(x,y)$. Under $\mu_k$, every valid leaf $i \in V_k(x,y)$ satisfies $g(U_i, W_i) = z = f_k((x,U),(y,W))$ almost surely. Hence $M_B = f_k((x,U),(y,W))$ with probability $1$ under $\mu_k$.
+
+\emph{External information bound:} Let $T := (T_{\mathrm{walk}}, M_A, M_B)$ be the full transcript. Since $T_{\mathrm{walk}}$ takes values in $\{0,1\}^{4kh}$, we have $H(T_{\mathrm{walk}}) \le 4kh$. On the other hand, conditioned on any fixed augmented input tuple $(x,u,y,w)$, exactly two of the $h$ steps in $T_{\mathrm{walk}}$ are deterministic (depths $a$ and $b$), while the remaining $h - 2$ steps are independent uniform draws from $\{0,1\}^{4k}$. Therefore
+\[
+  H\bigl(T_{\mathrm{walk}} \;\big|\; X, U, Y, W\bigr) = 4k(h - 2),
+\]
+which implies
+\[
+  I\bigl(X, U, Y, W;\, T_{\mathrm{walk}}\bigr)
+  = H(T_{\mathrm{walk}}) - H\bigl(T_{\mathrm{walk}} \;\big|\; X, U, Y, W\bigr)
+  \le 4kh - 4k(h - 2) = 8k.
+\]
+By the chain rule for mutual information and the fact that $(M_A, M_B)$ occupies $4k + 2$ bits,
+\begin{align*}
+  \ICext(\pi_k, \mu_k)
+  &= I\bigl(X, U, Y, W;\, T_{\mathrm{walk}}, M_A, M_B\bigr) \\
+  &= I\bigl(X, U, Y, W;\, T_{\mathrm{walk}}\bigr)
+    + I\bigl(X, U, Y, W;\, M_A, M_B \;\big|\; T_{\mathrm{walk}}\bigr) \\
+  &\le 8k + H(M_A, M_B \mid T_{\mathrm{walk}})
+  \le 8k + (4k + 2) = 12k + 2.
+\end{align*}
+Finally, to implement $\pi_k$ in a strictly alternating $1$-bit-per-round protocol tree, each multi-bit message is sent one bit at a time interleaved with deterministic dummy $0$ bits from the non-speaking party. Because inserting and removing deterministic padding at fixed positions are bijections on the transcript support, this preserves both zero distributional error and the exact external information cost $I(X, U, Y, W; T) \le 12k + 2$.
+\end{IEEEproof}
+
+\subsection{Main Separation Theorem}
+
+\begin{theorem}[Exponential Separation for Total Boolean Functions]\label{thm:separation}
+Assuming Proposition~\ref{prop:gkr}, there exists an integer $k_0 \ge 16$ such that for every integer $k \ge k_0$, the finite total Boolean function $f_k$ and correlated input distribution $\mu_k$ satisfy:
+\begin{enumerate}
+  \item[(a)] there exists a private-coin interactive protocol $\pi_k$ with $\Prb_{\mu_k}[\pi_k \ne f_k] = 0$ and $\ICext(\pi_k, \mu_k) \le 12k + 2$ bits;
+  \item[(b)] every public- and private-coin interactive protocol $\pi'$ computing $f_k$ with distributional error $\Prb_{\mu_k}[\pi' \ne f_k] \le 1/3$ requires communication length strictly greater than $\lfloor 2^k / (32k) \rfloor$ bits.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $C_0 > 0$ be the absolute constant of Theorem~\ref{thm:lift}, let $k_{\mathrm{HL}}$ be the threshold of Proposition~\ref{prop:gkr}, and set
+\[
+  k_0 := \max\bigl\{16,\; k_{\mathrm{HL}},\; \lceil \log_2(64 C_0) \rceil\bigr\}.
+\]
+Fix any $k \ge k_0$. Part~(a) is given directly by Lemma~\ref{lem:source-ic}.
+
+For part~(b), suppose for contradiction that there exists a randomized interactive protocol $\pi'$ of communication length at most $D := \lfloor 2^k / (32k) \rfloor$ computing $f_k$ with distributional error at most $1/3$ under $\mu_k$. By padding unused branches with dummy bits if necessary, assume $\pi'$ has exact length $D$. Set $q := 4k$, $B := D + 16$, and $H := (q + 2)B = (4k + 2)B$.
+
+We verify the hypotheses of Theorem~\ref{thm:lift} for $(V_k, \eta_k, q, D)$: clearly $q = 4k \ge 64 \ge 2$, and since $k \ge 16$ implies $B \le \frac{2^k}{32k} + 16 < 2^k$ (Lemma~\ref{lem:app-scalars}(b) of Appendix~\ref{app:arithmetic}) while $2^k \ge 64 C_0$ by choice of $k_0$, we have
+\[
+  64 C_0 B < 64 C_0 \cdot 2^k \le 2^{2k} = 2^{q/2},
+\]
+verifying~\eqref{eq:spectral-cond}. Applying Theorem~\ref{thm:lift} therefore yields a public-coin interactive search protocol for $\mathrm{HL}_k$ with local outputs, total communication at most $D + 4H + 2$ bits, and success probability strictly greater than $3/(32B)$ under $\eta_k$.
+
+By Lemma~\ref{lem:app-scalars}(b)--(c) in Appendix~\ref{app:arithmetic}, every $k \ge 16$ satisfies
+\[
+  D + 4H + 2 \le 2^k
+  \qquad \text{and} \qquad
+  \frac{3}{32B} > 2^{-k}.
+\]
+Hence this search protocol solves $\mathrm{HL}_k$ under $\eta_k$ using at most $2^k$ bits of communication with success probability strictly exceeding $2^{-k}$, contradicting Proposition~\ref{prop:gkr}.
+\end{IEEEproof}
+
+\begin{corollary}[Failure of Subexponential External-Information Compression]\label{cor:no-subexp}
+Under Proposition~\ref{prop:gkr}, there does not exist any constant $C > 0$---nor any subexponential function $\Phi(I) = 2^{o(I)}$---such that every two-party randomized interactive protocol $\pi$ computing a finite total Boolean function $f$ with distributional error at most $1/10$ under an input law $\mu$ can be compressed to a protocol $\pi'$ of length at most $\Phi(\ICext(\pi, \mu))$ computing $f$ with distributional error at most $1/3$ under $\mu$.
+\end{corollary}
+
+\begin{IEEEproof}
+For $k \ge k_0$, Theorem~\ref{thm:separation} provides $(f_k, \mu_k)$ and a protocol $\pi_k$ with distributional error $0 \le 1/10$ and $I_k := \ICext(\pi_k, \mu_k) \le 12k + 2$, yet every error-$1/3$ protocol for $(f_k, \mu_k)$ has length strictly greater than $\lfloor 2^k / (32k) \rfloor = 2^{\Omega(I_k)}$. For any function $\Phi(I) = 2^{o(I)}$ (in particular $\Phi(I) = C(I+1)$), eventually $\Phi(I_k) \le \lfloor 2^k / (32k) \rfloor$, yielding a contradiction.
+\end{IEEEproof}
+
+\begin{remark}[Finite Consistency Verification and Formalization Scope]\label{rem:verification}
+Exact rational and combinatorial regression checks accompanying the supplementary archive independently validate the core finite-dimensional mechanisms of Section~\ref{sec:lift} and Appendix~\ref{app:arithmetic}: (i)~zero row/column means and the Gram identity $(K K^\top)^2 = 2^{-q} M^2 K K^\top$ for $q = 1, \dots, 5$; (ii)~the greedy slice decomposition and $2$-globalness inequality~\eqref{eq:globalness} exhaustively across all $65{,}535$ nonempty subsets for $q = 1, n = 2$ ($74{,}215$ extracted pieces); (iii)~the Efron--Stein likelihood expansion~\eqref{eq:likelihood-exp} and tensor contraction bound across all $24{,}576$ point-mass basis cases for $q = 2, n = 2$; and (iv)~all scalar inequalities of Appendix~\ref{app:arithmetic} for $16 \le k \le 512$. These finite checks verify algebraic consistency without establishing Proposition~\ref{prop:klm} or Proposition~\ref{prop:gkr}; full machine-checked Lean~4 formalization of Theorem~\ref{thm:lift} and Theorem~\ref{thm:separation} (modulo the cited external propositions) is ongoing.
+\end{remark}
+
+\section{Discussion, Exact Scope, and Open Problems}\label{sec:discussion}
+
+\subsection{Compatibility with Upper Bounds}
+
+Theorem~\ref{thm:separation} sits cleanly between the two sharpest general single-shot compression upper bounds in the literature:
+\begin{itemize}
+  \item \emph{Braverman's $2^{O(I)}$ upper bound~\cite{Braverman15}:} Every protocol of internal (and hence external) information cost $I$ compresses to $2^{O(I)}$ bits. Theorem~\ref{thm:separation} yields $I \le 12k + 2$ versus communication $\Omega(2^k/k) = 2^{\Omega(I)}$, matching Braverman's bound up to the constant factor in the exponent.
+  \item \emph{Braverman--Kol's $\operatorname{poly}(\ICext)\cdot\log\log C(\pi)$ upper bound~\cite{BravermanKol18}:} No contradiction arises because the source protocol $\pi_k$ in Lemma~\ref{lem:source-ic} walks a tree of height $h(k)$ that is tower-exponential in $k$ in the hidden layers construction~\cite{GanorKolRaz21}, so $\log\log C(\pi_k) = \log\log(4kh(k) + 4k + 2)$ is itself at least $2^{\Omega(k)}$.
+\end{itemize}
+
+\subsection{Why Simpler Reductions Fail}
+
+The design of Theorem~\ref{thm:lift} reflects four structural obstacles encountered by more direct approaches:
+\begin{enumerate}
+  \item \emph{Unique-answer parity reductions fail under non-uniqueness.} Taking a Goldreich--Levin parity $\langle i, r \rangle$ of an answer $i \in V(x,y)$ only defines a Boolean function when $|V(x,y)| = 1$; for hidden layers, $|V_k(x,y)| = 2^{4k(h-2)}$ and the source protocol outputs a random valid leaf. Planting a \emph{common} hidden bit $z$ across every valid coordinate eliminates ambiguity on the upper-bound side.
+  \item \emph{Total-variation truncation fails on rare cylinders.} Fixing $|J| = s$ coordinates in a slice can amplify the likelihood ratio of a coordinate test by $2^s$, destroying any crude additive total-variation approximation. Measuring coordinate energy through the $\lambda$-weighted $L^2$ score $\sum_{S \ni i} \lambda^{|S|} \|F_S\|_2^2$ with an exponentially small threshold $2^{-3H}$ absorbs the $2^H$ norm cost of conditioning on all fixed coordinates simultaneously.
+  \item \emph{Classical hypercontractivity fails at large alphabet size.} Because $M = 2^{q+1} = 2^{4k+1}$ grows exponentially in $k$, standard $p$-biased or hypercube hypercontractivity incurs a $\log M$ or $M$ penalty that overwhelms $\lambda = 2^{-q/2}$. The alphabet-independent global level inequality of Keller, Lifshitz, and Marcus~\cite{KellerLifshitzMarcus23} is therefore genuinely load-bearing.
+  \item \emph{Symmetric guessing from heavy-coordinate lists loses the exponent.} Because $|P_F|$ can be as large as $2^{4H} = 2^{\Theta(k D)}$, guessing uniformly from $P_F$ would achieve success probability $2^{-\Theta(k D)} \ll 2^{-k}$. Exploiting the asymmetry $|J_F| \le B \ll |P_G| < 2^{4H}$---guessing from the small fixed set and transmitting a $(4H+2)$-bit hash decoded locally in the large list---reduces the success loss from exponential in $H$ to polynomial ($O(1/B)$) with zero dependence on $n$.
+\end{enumerate}
+
+\subsection{Exact Scope and Open Problems}
+
+Three natural questions remain open beyond the scope of Theorems~\ref{thm:lift} and~\ref{thm:separation}:
+\begin{enumerate}
+  \item \emph{Product distributions.} Under $\mu_k$, Alice's and Bob's inputs are correlated both through $\eta_k$ and through the planted constraint $g(U_i, W_i) = z$ on $V_k(x,y)$. Whether linear compression $O(I)$ is achievable for all product distributions $\mu = \mu_X \times \mu_Y$---closing the polylogarithmic gap to Sherstov's $O(I \log^2 I)$ bound~\cite{Sherstov18}---remains open.
+  \item \emph{Worst-case-correct protocols for total Boolean functions.} Our source protocol $\pi_k$ achieves zero error on $\supp(\mu_k)$ (so it is worst-case correct as a partial Boolean function on $\supp(\mu_k)$), but outside $\supp(\mu_k)$ the entries $g(U_i, W_i)$ may vary across $i \in V_k(x,y)$ and $\pi_k$ need not equal $f_k((x,U),(y,W)) = g(U_{\min V_k(x,y)}, W_{\min V_k(x,y)})$. Whether an exponential external-information separation exists when the source protocol is required to be worst-case correct on \emph{every} input of a total Boolean function remains open.
+  \item \emph{Broader applications of $n$-independent lifting.} Because Theorem~\ref{thm:lift} imposes no restriction on the answer universe size $n$ and only assumes nonempty valid sets $V(x,y) \subseteq [n]$, it applies verbatim to any search relation with a low-information protocol and a local-output communication lower bound (such as communication games arising in local differential privacy and bounded-round interactive compression). Determining the optimal round dependence of internal information compression beyond~\cite{BravermanGargPankratovWeinstein13} also remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Verification of Elementary Scalar Inequalities}\label{app:arithmetic}
+
+\begin{lemma}[Scalar Budgets for Theorems~\ref{thm:lift} and~\ref{thm:separation}]\label{lem:app-scalars}
+The following exact inequalities hold:
+\begin{enumerate}
+  \item[(a)] For every integer $B \ge 16$ and $H \ge 4B$,
+    \[
+      \frac{1}{63} + 2\sqrt{B}\, 2^{-H} < \frac{1}{16}
+      \qquad \text{and} \qquad
+      \frac{15}{32}\left(1 - \frac{3}{256} - \frac{1}{4}\right) > \frac{1}{3}.
+    \]
+  \item[(b)] For every integer $k \ge 16$, with $D = \lfloor 2^k / (32k) \rfloor$, $B = D + 16$, and $H = (4k + 2)B$,
+    \[
+      B < 2^k \qquad \text{and} \qquad D + 4H + 2 \le 2^k.
+    \]
+  \item[(c)] For the same parameters and every integer $k \ge 16$,
+    \[
+      \frac{3}{32B} > 2^{-k}.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) For $B \ge 1$, the ratio of consecutive values of $\psi(B) := \sqrt{B}\, 2^{-4B}$ satisfies $\psi(B+1)/\psi(B) = \sqrt{1 + 1/B} \cdot 2^{-4} \le \sqrt{2}/16 < 1$, so $\psi$ is strictly decreasing on $[1, \infty)$. For $B \ge 16$ and $H \ge 4B$, this gives
+\[
+  2\sqrt{B}\, 2^{-H} \le 2\psi(16) = 2 \cdot 4 \cdot 2^{-64} = 2^{-61},
+\]
+and therefore $\frac{1}{63} + 2\sqrt{B}\, 2^{-H} \le \frac{1}{63} + 2^{-61} < \frac{1}{16}$ (since $\frac{1}{16} - \frac{1}{63} = \frac{47}{1008} > 2^{-61}$). For the second inequality,
+\[
+  \frac{15}{32}\left(1 - \frac{3}{256} - \frac{1}{4}\right)
+  = \frac{15}{32} \cdot \frac{189}{256}
+  = \frac{2835}{8192}
+  > \frac{1}{3},
+\]
+as $3 \times 2835 = 8505 > 8192$.
+
+(b) For every $k \ge 16$, $D \le 2^k / (32k)$ gives
+\[
+  B = D + 16 \le \frac{2^k}{32 \cdot 16} + 16 = \frac{2^k}{512} + 16 < 2^k,
+\]
+since $16 < 2^{15} \le 2^{k-1}$. Expanding $D + 4H + 2$ yields
+\begin{align*}
+  D + 4H + 2
+  &= D + 4(4k + 2)(D + 16) + 2 \\
+  &= (16k + 9)D + 256k + 130 \\
+  &\le \left(\frac{1}{2} + \frac{9}{32k}\right) 2^k + 256k + 130.
+\end{align*}
+For $k \ge 16$, we have $\frac{9}{32k} \le \frac{9}{512} < \frac{1}{4}$, so $\left(\frac{1}{2} + \frac{9}{32k}\right) 2^k < \frac{3}{4}\, 2^k$. Moreover, $256k + 130 \le \frac{1}{4}\, 2^k$ holds for all $k \ge 16$ by induction: at $k = 16$, $256(16) + 130 = 4226 \le 16384 = \frac{1}{4}\, 2^{16}$, and incrementing $k$ by $1$ adds $256$ to the left-hand side while adding $\frac{1}{4}\, 2^k \ge 16384$ to the right-hand side. Summing the two inequalities gives $D + 4H + 2 < \frac{3}{4}\, 2^k + \frac{1}{4}\, 2^k = 2^k$.
+
+(c) For $k \ge 16$, $D \le 2^k/(32k)$ implies
+\[
+  32B = 32D + 512 \le \frac{2^k}{k} + 512 \le \frac{2^k}{16} + \frac{2^k}{16} = \frac{2^k}{8} < 3 \cdot 2^k,
+\]
+since $512 < 4096 = 2^{16}/16 \le 2^k / 16$. Dividing by $32B \cdot 2^k$ yields $3/(32B) > 2^{-k}$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and cross-checked by independent AI agents alongside exact finite consistency checks; no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
