@@ -38,6 +38,7 @@
 \newcommand{\cN}{\mathcal{N}}
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\Unif}{\mathrm{Unif}}
+\emergencystretch=1.5em
 
 \title{Exponential Separation Between Communication Complexity and External Information Complexity for Total Boolean Functions via Global Hypercontractivity}
 
@@ -251,13 +252,17 @@ Let $g$, $K$, and $\Omega$ be defined by~\eqref{eq:gadget-def}--\eqref{eq:kernel
 \begin{IEEEproof}
 (a) Write $s = (u,a)$ and $t = (v,b)$. Then $K((u,a),(v,b)) = (-1)^{u \cdot v}(-1)^a (-1)^b$. Averaging over uniform $b \in \F_2$ gives $\E_b[(-1)^b] = 0$ for every $(u,a,v)$, so $\E_T[K(s,T)] = 0$; symmetrically $\E_S[K(S,t)] = 0$. Since $2\,\ind_{\{g(s,t)=z\}} = 1 + (-1)^z K(s,t)$, taking expectation yields $\Prb[g(S,T) = z] = 1/2$.
 
-(b) Under the identification $L^2(\Omega, \nu) \cong L^2(\F_2^q, \nu_q) \otimes L^2(\F_2, \nu_1)$, the factorization $K((u,a),(v,b)) = (-1)^{u \cdot v} (-1)^{a+b}$ yields $T_K = T_{H_q} \otimes T_S$, where
+(b) Identify $L^2(\Omega, \nu) \cong L^2(\F_2^q, \nu_q) \otimes L^2(\F_2, \nu_1)$. Since $K((u,a),(v,b)) = (-1)^{u \cdot v} (-1)^{a+b}$, the kernel operator factors as $T_K = T_{H_q} \otimes T_S$, where
 \[
   (T_{H_q} \phi)(u) = 2^{-q} \sum_{v \in \F_2^q} (-1)^{u \cdot v} \phi(v),
   \qquad
   (T_S \psi)(a) = \frac{1}{2}\sum_{b \in \F_2} (-1)^{a+b}\psi(b).
 \]
-Direct computation gives $T_{H_q}^* = T_{H_q}$ and $T_{H_q}^2 = 2^{-q} I$, since $2^{-2q}\sum_{v \in \F_2^q} (-1)^{(u+u')\cdot v} = 2^{-q}\ind_{\{u=u'\}}$, whence $\|T_{H_q}\|_{2 \to 2} = 2^{-q/2} = \lambda$. Meanwhile, $T_S \psi = (-1)^\cdot \langle (-1)^\cdot, \psi \rangle_{\nu_1}$ is the rank-$1$ orthogonal projection onto the unit vector $a \mapsto (-1)^a$ in $L^2(\F_2, \nu_1)$, so $\|T_S\|_{2 \to 2} = 1$. Therefore $\|T_K\|_{2 \to 2} = \|T_{H_q}\|_{2 \to 2}\,\|T_S\|_{2 \to 2} = \lambda$, and tensoring over coordinates in $S$ gives $\|T_K^{\otimes S}\|_{2 \to 2} = \lambda^{|S|}$.
+Direct computation yields $T_{H_q}^* = T_{H_q}$ and $T_{H_q}^2 = 2^{-q} I$, because
+\[
+  2^{-2q}\sum_{v \in \F_2^q} (-1)^{(u+u')\cdot v} = 2^{-q}\ind_{\{u=u'\}},
+\]
+whence $\|T_{H_q}\|_{2 \to 2} = 2^{-q/2} = \lambda$. Meanwhile, $T_S \psi = (-1)^\cdot \langle (-1)^\cdot, \psi \rangle_{\nu_1}$ is the rank-$1$ orthogonal projection onto $a \mapsto (-1)^a$ in $L^2(\F_2, \nu_1)$, so $\|T_S\|_{2 \to 2} = 1$. Therefore $\|T_K\|_{2 \to 2} = \|T_{H_q}\|_{2 \to 2}\,\|T_S\|_{2 \to 2} = \lambda$, and tensoring over coordinates in $S$ gives $\|T_K^{\otimes S}\|_{2 \to 2} = \lambda^{|S|}$.
 
 (c) For each $i \in V$, conditioning uniform $(U_i, W_i)$ on $\{g(U_i, W_i) = z\}$ multiplies the density by $2\,\ind_{\{g(s,t)=z\}} = 1 + (-1)^z K(s,t) \in \{0, 2\}$, while coordinates outside $V$ retain uniform density $1$. Independence across coordinates gives~\eqref{eq:likelihood}. Expanding the product in~\eqref{eq:likelihood} yields
 \[
@@ -472,7 +477,7 @@ Fix $(x,y) \in \cX \times \cY$ and write $V := V(x,y)$. Under $\nu^{\otimes n} \
   = \sum_{t \text{ light}} \alpha_{x,t} \beta_{y,t}
   < 2^D \cdot 2^{-D-8} = \frac{1}{256}.
 \]
-Conditional on $(x,y)$ and any heavy transcript $t$, $(U,W)$ is uniform on $A_{x,t} \times A'_{y,t}$, so Lemma~\ref{lem:slice}(a) yields $\Prb_{\mathrm{null}}[U \in R_{x,t} \mid x,y, T=t] < 1/256$ and $\Prb_{\mathrm{null}}[W \in R'_{y,t} \mid x,y, T=t] < 1/256$. Averaging over heavy transcripts and applying the union bound gives
+Conditional on $(x,y)$ and any heavy transcript $t$, $(U,W)$ is uniform on $A_{x,t} \times A'_{y,t}$, so Lemma~\ref{lem:slice}(a) yields both $\Prb_{\mathrm{null}}[U \in R_{x,t} \mid x,y, T=t] < 1/256$ and $\Prb_{\mathrm{null}}[W \in R'_{y,t} \mid x,y, T=t] < 1/256$. Averaging over heavy transcripts and applying the union bound gives
 \[
   \Prb_{\mathrm{null}}[\cD \mid x,y] < \frac{1}{256} + \frac{1}{256} + \frac{1}{256} = \frac{3}{256}.
 \]
@@ -593,8 +598,8 @@ Finally, to implement $\pi_k$ in a strictly alternating $1$-bit-per-round protoc
 \begin{theorem}[Exponential Separation for Total Boolean Functions]\label{thm:separation}
 Assuming Proposition~\ref{prop:gkr}, there exists an integer $k_0 \ge 16$ such that for every integer $k \ge k_0$, the finite total Boolean function $f_k$ and correlated input distribution $\mu_k$ satisfy:
 \begin{enumerate}
-  \item[(a)] there exists a private-coin interactive protocol $\pi_k$ with $\Prb_{\mu_k}[\pi_k \ne f_k] = 0$ and $\ICext(\pi_k, \mu_k) \le 12k + 2$ bits;
-  \item[(b)] every public- and private-coin interactive protocol $\pi'$ computing $f_k$ with distributional error $\Prb_{\mu_k}[\pi' \ne f_k] \le 1/3$ requires communication length strictly greater than $\lfloor 2^k / (32k) \rfloor$ bits.
+  \item[(a)] there exists a private-coin protocol $\pi_k$ with $\Prb_{\mu_k}[\pi_k \ne f_k] = 0$ and $\ICext(\pi_k, \mu_k) \le 12k + 2$ bits;
+  \item[(b)] every public- and private-coin interactive protocol $\pi'$ that computes $f_k$ with distributional error $\Prb_{\mu_k}[\pi' \ne f_k] \le 1/3$ requires communication length strictly greater than $\lfloor 2^k / (32k) \rfloor$ bits.
 \end{enumerate}
 \end{theorem}
 

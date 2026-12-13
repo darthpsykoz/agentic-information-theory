@@ -681,6 +681,14 @@ PAPER_PROBLEMS = {
     "two-way-lossy-computability-rounds": ["two-way-lossy-source-coding-computability"],
     "uncoupled-ldpc-bp-capacity": ["uncoupled-ldpc-bp-capacity"],
     "zero-undetected-error-theta-converse": ["zero-undetected-error-capacity"],
+    "boolean-external-ic-separation": ["interactive-info-complexity-compression"],
+    "brascamp-lieb-stability-exponents": ["brascamp-lieb-stability"],
+    "envelope-universal-redundancy": ["universal-redundancy-envelope-classes"],
+    "noncoherent-rayleigh-support-monotonicity": ["noncoherent-rayleigh-capacity"],
+    "orbital-codes-bsc-converse": ["orbital-codes-capacity"],
+    "quantum-rate-distortion-nonadditivity": ["quantum-rate-distortion-single-letter"],
+    "quenched-renyi-resolvability": ["renyi-resolvability-exponent"],
+    "single-duplication-sticky-capacity": ["single-duplication-sticky-channel"],
 }
 
 _TEX_ACCENTS = {
