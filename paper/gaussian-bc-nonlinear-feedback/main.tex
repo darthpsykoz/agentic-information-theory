@@ -1,0 +1,353 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Nonlinear Feedback Beats Linear Feedback on the Gaussian Broadcast Channel at Low SNR},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Broadcast channel, feedback, linear-feedback schemes, sum capacity, low SNR, capacity per unit energy, mismatched decoding, computer-assisted proof}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\CFB}{C_{\mathrm{FB},\Sigma}}
+\newcommand{\CLF}{C_{\mathrm{LF},\Sigma}}
+\newcommand{\RegLF}{\mathcal{C}_{\mathrm{LF}}}
+\newcommand{\RegFB}{\mathcal{C}_{\mathrm{FB}}}
+
+\title{Nonlinear Feedback Beats Linear Feedback on the Gaussian Broadcast Channel at Low SNR}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the main numerical result is certified by exact rational arithmetic in two independent programs, the closed form of the linear-feedback benchmark is verified in Lean~4, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/gaussian-bc-nonlinear-feedback.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Nonlinear Feedback on the Gaussian Broadcast Channel}{Nonlinear Feedback on the Gaussian Broadcast Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+On the two-user Gaussian broadcast channel with independent noises and perfect output feedback, the best known sum rates come from linear-feedback schemes, in which the input is a message-dependent term plus a linear function of past outputs. The linear-feedback capacity region is known, and it has been open whether the control-theoretic linear schemes achieve the feedback sum capacity of the symmetric channel. We show that they do not at low signal-to-noise ratio. Every linear-feedback scheme has sum rate strictly below half a nat per unit of received energy. We construct an explicit 81-letter scheme whose last input multiplies each user's message by its own receiver's past observation of the other user's signal, and we prove that it achieves at least 0.501299 nats per unit energy. Hence the feedback sum capacity strictly exceeds the linear-feedback sum capacity for every power up to 0.0027945 times the noise variance; at power 0.001574 the certified gain is 0.3 percent. The minimum sum energy per bit drops below minus 1.603 dB, whereas every linear-feedback scheme needs more than minus 1.592 dB. For noise variance ratios 4 and 1/4, explicit rate pairs outside the linear-feedback capacity region follow likewise. The proof uses mismatched decoding with a polynomial metric and an elementary polynomial bound on the logarithm of the hyperbolic cosine. The resulting Gaussian moments are evaluated exactly in rational arithmetic, so the certificate has no asymptotic remainder.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Broadcast channel, feedback, linear-feedback schemes, sum capacity, low SNR, capacity per unit energy, mismatched decoding, computer-assisted proof.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{F}{eedback} does not increase the capacity of a memoryless point-to-point channel~\cite{Shannon1956}, nor the capacity region of a physically degraded broadcast channel (BC)~\cite{ElGamal1978}. The two-user Gaussian BC with independent noises is only stochastically degraded, and Ozarow and Leung~\cite{OzarowLeung1984} showed that perfect output feedback strictly enlarges its capacity region. Their scheme extends the Schalkwijk--Kailath scheme~\cite{SchalkwijkKailath1966}: the transmitter refines each receiver's estimate of its message point by sending linear estimation errors. Larger achievable regions followed from Kramer's feedback strategies~\cite{Kramer2002} and from control-theoretic codes designed with Bode-integral and linear-quadratic-Gaussian (LQG) tools~\cite{Elia2004,WuVishwanathArapostathis2005,ArdestanizadehMineroFranceschetti2012}. Gastpar, Lapidoth, Steinberg and Wigger gave schemes whose sum rate is optimal up to a vanishing gap at high SNR, for most noise correlations~\cite{GastparLapidothSteinbergWigger2014}. The schemes of~\cite{OzarowLeung1984,Kramer2002,Elia2004,WuVishwanathArapostathis2005,ArdestanizadehMineroFranceschetti2012} are \emph{linear-feedback} schemes~\cite[Sec.~I]{BelhadjAmorSteinbergWigger2015}: the input at time $t$ is a message-dependent symbol plus a linear combination of past channel outputs. Nonlinear feedback schemes have been designed for general broadcast channels~\cite{ShayevitzWigger2013,VenkataramananPradhan2013,WuWigger2016}, but when specialized to the scalar Gaussian BC they are outperformed by the linear schemes~\cite[Sec.~I]{BelhadjAmorSteinbergWigger2015}. A posterior-matching scheme~\cite{TruongYamamoto2017} attains the linear-feedback sum capacity of the symmetric channel; it is not shown to exceed it. The feedback capacity region itself remains unknown even with two receivers and scalar signals.
+
+Belhadj Amor, Steinberg and Wigger~\cite{BelhadjAmorSteinbergWigger2015} determined the \emph{linear-feedback} capacity region of the two-user scalar Gaussian BC. By a MAC--BC duality for linear-feedback schemes, it equals Ozarow's feedback capacity region of the dual Gaussian multiple-access channel under a sum-power constraint~\cite{Ozarow1984}. In particular, the control-theoretic schemes~\cite{Elia2004,ArdestanizadehMineroFranceschetti2012} are sum-rate optimal among linear-feedback schemes on the symmetric channel. Whether they achieve the feedback sum capacity was left open: ``It is unknown whether the schemes in [3], [4], and [5] achieve the sum-capacity with perfect feedback for symmetric BCs''~\cite[Sec.~I]{BelhadjAmorSteinbergWigger2015}, where [3]--[5] there are~\cite{Elia2004}, \cite{WuVishwanathArapostathis2005} and~\cite{ArdestanizadehMineroFranceschetti2012}. For the related setting of a \emph{common} message, Wu, Minero and Wigger showed that linear-feedback schemes with a message point are strictly suboptimal~\cite{WuMineroWigger2014}; with a common message, however, feedback does not increase capacity at all, and their result does not bear on private messages.
+
+This paper answers the sum-capacity question in the negative at low SNR. Let $\CFB(P)$ and $\CLF(P)$ denote the feedback and linear-feedback sum capacities, in bits per channel use, of the symmetric channel with unit noise variances and power $P$. Our main results are as follows.
+\begin{itemize}
+\item For every $0<P\le 2.794\times10^{-3}$, $\CFB(P)>\CLF(P)$ (Theorem~\ref{thm:sum}). For every $0<P\le1.574\times10^{-3}$, $\CFB(P)\ge0.501299\,P/\ln2$, while $\CLF(P)<0.5\,P/\ln2$. At $P_0\approx1.574026\times10^{-3}$, every sum rate below $1.138371\times10^{-3}$ bits per channel use is achievable, while $\CLF(P_0)<1.134974\times10^{-3}$.
+\item Consequently, the capacity per unit energy of the sum rate~\cite{Verdu1990} is at least $0.501299$ nats with nonlinear feedback, against exactly $\tfrac12$ nat for linear feedback and for no feedback (Corollary~\ref{cor:slope}). In wideband terms~\cite{Verdu2002}, the minimum sum energy per bit drops from $\ln2$ ($-1.592$~dB), which no linear-feedback scheme reaches at any SNR, to at most $-1.603$~dB.
+\item For noise variances $(\sigma_1^2,\sigma_2^2)=(1,4)$ and $(4,1)$, explicit achievable rate pairs lie outside the linear-feedback capacity region for every $P$ up to $4.973\times10^{-3}$ and $5.118\times10^{-3}$, respectively (Theorem~\ref{thm:asym}).
+\end{itemize}
+
+\begin{table}[t]
+\caption{Sum Rate of the Symmetric Gaussian BC With Feedback at Low SNR (Unit Noise Variances)}
+\label{tab:prior}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Scheme or bound & slope (nats/unit energy) & regime \\
+\midrule
+No feedback (single-user capacity) & $=1/2$ & all $P$ \\
+$\CLF$, attained by~\cite{Elia2004,ArdestanizadehMineroFranceschetti2012} & $=1/2$; $\CLF(P)<P/(2\ln 2)$ & all $P$ (Prop.~\ref{prop:lf}) \\
+Any linear-feedback scheme, e.g.,~\cite{OzarowLeung1984,Kramer2002} & $\le1/2$ & all $P$ \\
+Posterior matching~\cite{TruongYamamoto2017} & $=1/2$ (attains $\CLF$) & all $P$ \\
+Cut-set (full cooperation) bound & $\le 1$ & all $P$ \\
+\midrule
+This paper: explicit nonlinear scheme & $\ge 0.501299$ & $P\le1.574\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prior} places the result. Three points answer what was missing before.
+
+\emph{Strongest prior result.} The linear-feedback sum capacity is known in closed form~\cite[Cor.~3]{BelhadjAmorSteinbergWigger2015}, and it is attained by the control-theoretic schemes. To our knowledge, no scheme of any kind was known to exceed it at any SNR. At low SNR every known scheme has slope at most $\tfrac12$, the slope without feedback.
+
+\emph{Barrier.} A nonlinear scheme that beats linear feedback at low SNR does so by a tiny margin; heuristically, in our scheme the gain appears only at fourth order in the signal amplitude. Its receivers see non-Gaussian outputs that mix over the other user's message and over products of noise terms, so their mutual informations have no closed form. A perturbative expansion can suggest a gain, but its remainder must be controlled uniformly. That is hard to make explicit for blocks of dozens of letters, and the constants it gives are very loose.
+
+\emph{New ingredient.} We avoid both mutual information and remainders. Each receiver decodes with a mismatched binary metric $e^{uT}/(2\cosh T)$, where $T$ is a polynomial in its outputs. A short random-coding argument (Lemma~\ref{lem:coding}) shows that $\E[UT]-\E\ln\cosh T$ nats per superletter are achievable. An elementary bound $\ln\cosh y\le y^2/2-y^4/12+y^6/45$ (Lemma~\ref{lem:lncosh}) turns this into a polynomial in four moments of $T$. Since the scheme is polynomial in the messages and the Gaussian noise, these moments are exact rationals. The comparison with linear feedback is therefore decided by a sign test on an exact rational number, at a fixed finite amplitude.
+
+\emph{Sharpness.} The gain is small: $0.26$ percent in slope, $0.011$~dB in energy per bit. It is certified only for $P\le 2.794\times10^{-3}$, and we do not know whether nonlinear feedback beats linear feedback at moderate or high SNR. The slope of $\CFB$ is now known to lie in $[0.501299,1]$; locating it is open.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} sets up the model and the linear-feedback benchmark. Section~\ref{sec:cert} proves the certificate lemmas. Section~\ref{sec:scheme} defines the nonlinear scheme and states the exact computation. Section~\ref{sec:main} proves the main theorems. Section~\ref{sec:disc} discusses limitations and open problems. Appendix~\ref{app:exact} describes the exact evaluation and its cross-checks.
+
+\section{Model and the Linear-Feedback Benchmark}\label{sec:prelim}
+
+\subsection{Channel, Codes and Capacity}
+The channel is
+\begin{equation}\label{eq:channel}
+Y_{k,t}=X_t+Z_{k,t},\qquad k\in\{1,2\},\ t=1,2,\dots,
+\end{equation}
+where $\{Z_{1,t}\}$ and $\{Z_{2,t}\}$ are independent i.i.d.\ sequences with $Z_{k,t}\sim\N(0,\sigma_k^2)$. Messages $M_1,M_2$ are independent and uniform on $\{1,\dots,\lfloor2^{\ell R_1}\rfloor\}$ and $\{1,\dots,\lfloor2^{\ell R_2}\rfloor\}$ and independent of the noise. A feedback code of blocklength $\ell$ uses Borel encoders $X_t=\varphi_t(M_1,M_2,Y_1^{t-1},Y_2^{t-1})$ and Borel decoders $\hat M_k=\phi_k(Y_k^\ell)$. It satisfies the power constraint $P$ if
+\begin{equation}\label{eq:power}
+\sum_{t=1}^{\ell}\E[X_t^2]\le \ell P,
+\end{equation}
+with the expectation over messages and noise. A rate pair is achievable if there are codes of every blocklength $\ell$ meeting~\eqref{eq:power} whose error probability $\Pr[(\hat M_1,\hat M_2)\ne(M_1,M_2)]$ tends to zero. The feedback capacity region $\RegFB(P;\sigma_1^2,\sigma_2^2)$ is the closure of the set of achievable pairs, and $\CFB(P;\sigma_1^2,\sigma_2^2)$ is the supremum of $R_1+R_2$ over it. This is the model of~\cite[Sec.~III-A]{BelhadjAmorSteinbergWigger2015}, after the receiver-wise rescaling $Y_k\mapsto Y_k/\sigma_k$, which turns~\eqref{eq:channel} into a channel with gains $h_k=1/\sigma_k$ and unit noise variances. Rates are in bits per channel use; inside proofs we use nats. When $\sigma_1^2=\sigma_2^2=1$ we write $\CFB(P)$.
+
+\subsection{Linear-Feedback Schemes}
+A code is a \emph{linear-feedback} code~\cite[eq.~(13)]{BelhadjAmorSteinbergWigger2015} if
+\begin{equation}\label{eq:lf}
+X_t=W_t+\sum_{k=1}^2\sum_{\tau=1}^{t-1}a_{k,\tau,t}Y_{k,\tau},\qquad W_t=\xi_t(M_1,M_2),
+\end{equation}
+for real coefficients $a_{k,\tau,t}$ and arbitrary maps $\xi_t$. Rescaling the outputs preserves this form. By~\cite[Cor.~2 and eqs.~(26)--(28)]{BelhadjAmorSteinbergWigger2015}, the linear-feedback capacity region, i.e., the set of rate pairs achievable by linear-feedback codes, is the region $\RegLF(P;\sigma_1^2,\sigma_2^2)$ of all $(R_1,R_2)\ge0$ for which there exist $P_1,P_2\ge0$ with $P_1+P_2=P$ and $\rho\in[0,1]$ such that, with $h_k=1/\sigma_k$,
+\begin{align}
+R_k&\le\tfrac12\log_2\bigl(1+h_k^2P_k(1-\rho^2)\bigr),\qquad k=1,2,\label{eq:lf-ind}\\
+R_1+R_2&\le\tfrac12\log_2\bigl(1+h_1^2P_1+h_2^2P_2+2h_1h_2\sqrt{P_1P_2}\,\rho\bigr).\label{eq:lf-sum}
+\end{align}
+Let $\CLF(P;\sigma_1^2,\sigma_2^2)$ be the maximum of $R_1+R_2$ over $\RegLF$, and write $\CLF(P)$ when $\sigma_1^2=\sigma_2^2=1$.
+
+\begin{proposition}[Closed form of the linear-feedback sum capacity]\label{prop:lf}
+Let $h\ne0$, $P>0$, and let $\mathcal R_h(P)$ denote the region~\eqref{eq:lf-ind}--\eqref{eq:lf-sum} with $h_1=h_2=h$. The cubic $(t+1)^2(t-1)=2h^2Pt$ has a root $t>1$, and for any such root
+\[
+\max\{R_1+R_2:(R_1,R_2)\in\mathcal R_h(P)\}=\log_2 t<\frac{h^2P}{2\ln 2}.
+\]
+In particular $\CLF(P)=\log_2t$ with $(t+1)^2(t-1)=2Pt$, and $\CLF(P)<P/(2\ln2)$ for every $P>0$.
+\end{proposition}
+
+\begin{IEEEproof}
+Write $a=h^2P$ and $g(t)=(t+1)^2(t-1)-2at$. Since $g(1)=-2a<0$ and $g(1+2a)\ge0$, a root $t>1$ exists; $g$ is convex on $[1,\infty)$, so the root is unique. \emph{Upper bound.} Let $(R_1,R_2)\in\mathcal R_h(P)$ with parameters $(P_1,P_2,\rho)$. By $2\sqrt{P_1P_2}\le P$, \eqref{eq:lf-sum} gives $2(R_1+R_2)\ln2\le\ln(1+a(1+\rho))$. By concavity of $\ln$ and $P_1+P_2=P$, \eqref{eq:lf-ind} gives $(R_1+R_2)\ln2\le\ln(1+a(1-\rho^2)/2)$. If $1+a(1+\rho)\le t^2$, the first bound gives $R_1+R_2\le\log_2t$. Otherwise $x:=a(1+\rho)>x_0:=t^2-1$. From $g(t)=0$ one gets $a\le x_0$, so $x\mapsto 2ax-x^2=a^2(1-\rho^2)$ is decreasing on $[x_0,\infty)$, and $2ax_0-x_0^2\le2a(t-1)$, again from $g(t)=0$. Hence $a(1-\rho^2)/2\le t-1$ and the second bound gives $R_1+R_2\le\log_2t$. \emph{Attainment.} The choice $P_1=P_2=P/2$, $\rho=(t^2-1)/a-1\in[0,1]$ and $R_1=R_2=\tfrac12\log_2t$ satisfies~\eqref{eq:lf-ind}--\eqref{eq:lf-sum}, with equality in all three constraints. \emph{Strict slope bound.} Suppose $\ln t\ge a/2$, and let $s=e^{a/2}\le t$. Then $s-1\ge a/2$, and with $v=s-1$, $u=a/2$ one checks $g(s)=4(v-u)(1+v)+v^3>0$. The identity $t\,g(s)-s\,g(t)=(s-t)\bigl(st(s+t+1)+1\bigr)$ and $g(t)=0$ give $t\,g(s)\le0$, a contradiction. Hence $\log_2t<a/(2\ln2)$.
+\end{IEEEproof}
+
+The closed form is equivalent to~\cite[Cor.~3]{BelhadjAmorSteinbergWigger2015}, which expresses $\CLF$ through the root of a quartic; we use the cubic form because it makes the strict slope bound transparent. The next lemma, a weighted version of the slope bound, holds for unequal noise variances.
+
+\begin{lemma}[Weighted barrier]\label{lem:barrier}
+For all $\sigma_1^2,\sigma_2^2>0$ and $P>0$, every $(R_1,R_2)\in\RegLF(P;\sigma_1^2,\sigma_2^2)$ satisfies
+\[
+(\sigma_1^2R_1+\sigma_2^2R_2)\ln 2\le\tfrac12P,
+\]
+with strict inequality unless $R_1=R_2=0$. Consequently $\max_{\RegLF}(\sigma_1^2R_1+\sigma_2^2R_2)<P/(2\ln2)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix parameters $(P_1,P_2,\rho)$ for $(R_1,R_2)$ and let $x_k=h_k^2P_k(1-\rho^2)\ge0$. By~\eqref{eq:lf-ind} and $\ln(1+x)\le x$, $\sigma_k^2R_k\ln2\le\tfrac12\sigma_k^2x_k=\tfrac12P_k(1-\rho^2)$, and the inequality is strict when $R_k>0$, because then $x_k>0$ and $\ln(1+x_k)<x_k$. Summing gives $(\sigma_1^2R_1+\sigma_2^2R_2)\ln2\le\tfrac12(1-\rho^2)P\le\tfrac12P$, strictly if $(R_1,R_2)\ne(0,0)$. The region is compact: it is the projection of a closed subset of the compact set $[0,\tfrac12\log_2(1+(h_1+h_2)^2P)]^2\times[0,P]\times[0,1]$. A continuous function attains its maximum on it, and at the maximizer the value is $<P/(2\ln2)$, including at the origin.
+\end{IEEEproof}
+
+For $\sigma_1^2=\sigma_2^2=1$ and no feedback, the two receivers have the same conditional output law, so receiver~1 can decode both messages, and the sum capacity is the single-user capacity $\tfrac12\log_2(1+P)$~\cite{ElGamalKim2011}. Codes without feedback are linear-feedback codes, so $\tfrac12\log_2(1+P)\le\CLF(P)<P/(2\ln2)$ by Proposition~\ref{prop:lf}; both sum capacities have low-SNR slope exactly $\tfrac12$ nat per unit energy. Giving both outputs to a single receiver yields a point-to-point channel with feedback and signal-to-noise ratio $2P$, whose capacity feedback does not increase~\cite{Shannon1956,ElGamalKim2011}. Hence $\CFB(P)\le\tfrac12\log_2(1+2P)$, and the slope of $\CFB$ is at most $1$.
+
+\section{A Certificate for Feedback Schemes}\label{sec:cert}
+
+We use a finite feedback scheme as a superletter. An \emph{$n$-letter binary scheme} is a family of Borel maps $g_i:\{\pm1\}^2\times\R^{i-1}\times\R^{i-1}\to\R$, $i=1,\dots,n$. Driven by inputs $U=(U_1,U_2)$, uniform on $\{\pm1\}^2$ and independent of the noise, it produces $X_i=g_i(U_1,U_2,Y_1^{i-1},Y_2^{i-1})$ and outputs $Y_{k,i}=X_i+Z_{k,i}$ as in~\eqref{eq:channel}. Its conditional energy is $e(u)=\E[\sum_{i=1}^nX_i^2\mid U=u]$.
+
+\begin{lemma}[Polynomial bound on $\ln\cosh$]\label{lem:lncosh}
+For every real $y$,
+\[
+\ln\cosh y\le\frac{y^2}{2}-\frac{y^4}{12}+\frac{y^6}{45}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\varphi(y)$ be the right side minus the left side. It is even with $\varphi(0)=0$, so it suffices to show $\varphi'\ge0$ on $[0,\infty)$. Here $\varphi'(y)=\psi(y):=y-y^3/3+2y^5/15-\tanh y$, with $\psi(0)=0$ and $\psi'(y)=\tanh^2y-y^2+\tfrac23y^4$. For $y\ge0$, $\tanh y\ge y-y^3/3$, since the difference vanishes at $0$ and has derivative $y^2-\tanh^2y\ge0$. If $0\le y\le\sqrt3$, then $y-y^3/3\ge0$, so $\tanh^2y\ge y^2-\tfrac23y^4+\tfrac19y^6$ and $\psi'(y)\ge y^6/9\ge0$. If $y>\sqrt3$, then $y^2-\tfrac23y^4<0$ and $\psi'(y)>0$. Hence $\psi\ge0$ and $\varphi\ge0$ on $[0,\infty)$.
+\end{IEEEproof}
+
+\begin{lemma}[Superletter coding with a binary mismatched metric]\label{lem:coding}
+Let an $n$-letter binary scheme have $e(u)=E$ for all $u\in\{\pm1\}^2$, with $0<E<\infty$. For $k=1,2$ let $F_k:\R^n\to\R$ be Borel with $\E|F_k(Y_k^n)|<\infty$, let $s_k\in\R$, and set $T_k=s_kF_k(Y_k^n)$ and
+\begin{equation}\label{eq:mu}
+\mu_k=\E[U_kT_k]-\E[\ln\cosh T_k]\quad\text{(nats)}.
+\end{equation}
+Assume $\mu_1,\mu_2>0$. Then for every $P\in(0,E/n]$, every pair with $0\le R_k<P\mu_k/(E\ln2)$, $k=1,2$, is achievable on~\eqref{eq:channel} under power $P$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\lambda=nP/E\in(0,1]$. Fix $R_1,R_2$ as stated and choose $\theta_k$ with $nR_k\ln2/\lambda<\theta_k<\mu_k$. For a blocklength $\ell$, let $N=\lfloor\lambda\ell/n\rfloor$ and $\mathcal M_k=\{1,\dots,\lfloor2^{\ell R_k}\rfloor\}$.
+
+\emph{Code ensemble.} Draw codewords $\bm u_k(m)=(u_{k,1}(m),\dots,u_{k,N}(m))$, $m\in\mathcal M_k$, with all entries i.i.d.\ uniform on $\{\pm1\}$, independently for $k=1,2$. To send $(m_1,m_2)$, the transmitter runs the scheme $N$ times on consecutive blocks of $n$ letters. Block $j$ uses inputs $(u_{1,j}(m_1),u_{2,j}(m_2))$ and only the feedback received within block $j$. The remaining $\ell-Nn$ letters are $0$. This encoder is causal and Borel.
+
+\emph{Power.} Fix any codebook and message pair. Block $j$ has expected energy $e(u)$ with $u=(u_{1,j}(m_1),u_{2,j}(m_2))$, and $e(u)=E$ by assumption. The total is $NE\le\lambda\ell E/n=\ell P$, so~\eqref{eq:power} holds for every codebook.
+
+\emph{Decoder.} Let $\bm y_{k,j}\in\R^n$ be receiver $k$'s outputs in block $j$, and let
+\[
+q_k(u\mid\bm y)=\frac{e^{us_kF_k(\bm y)}}{2\cosh(s_kF_k(\bm y))},\qquad u\in\{\pm1\},
+\]
+a probability mass function on $\{\pm1\}$. Receiver $k$ computes
+\begin{align*}
+\Lambda_k(m)&=\sum_{j=1}^N\ln\bigl(2q_k(u_{k,j}(m)\mid\bm y_{k,j})\bigr)\\
+&=\sum_{j=1}^N\bigl[u_{k,j}(m)s_kF_k(\bm y_{k,j})-\ln\cosh(s_kF_k(\bm y_{k,j}))\bigr]
+\end{align*}
+and outputs the unique $m$ with $\Lambda_k(m)>N\theta_k$, or declares an error if there is none or more than one.
+
+\emph{Error analysis.} By the symmetry of the ensemble, it suffices to bound the ensemble-average error for a fixed message pair $(m_1,m_2)$. The tuples (inputs and outputs of block $j$), $j=1,\dots,N$, are i.i.d.\ with the law of $(U_1,U_2,Y_1^n,Y_2^n)$ under the scheme. The summands of $\Lambda_k(m_k)$ are therefore i.i.d.\ with mean $\mu_k$, and integrable because $|uT-\ln\cosh T|\le2|T|$. By the weak law of large numbers, $\Pr[\Lambda_k(m_k)\le N\theta_k]\to0$ as $\ell\to\infty$. For $m\ne m_k$, the codeword $\bm u_k(m)$ is independent of receiver $k$'s outputs, and its entries are i.i.d.\ uniform. Given the outputs, $\E\,e^{\Lambda_k(m)}=\prod_j\sum_{u=\pm1}\tfrac12\cdot2q_k(u\mid\bm y_{k,j})=1$. By Markov's inequality $\Pr[\Lambda_k(m)>N\theta_k]\le e^{-N\theta_k}$, and the union bound over $m\ne m_k$ gives at most $2^{\ell R_k}e^{-N\theta_k}\le\exp\bigl(\ell(R_k\ln2-\lambda\theta_k/n)+\theta_k\bigr)$, which tends to $0$ by the choice of $\theta_k$. Adding the two receivers' error events, the ensemble-average error probability tends to $0$. Hence for each $\ell$ some deterministic codebook has error probability at most the ensemble average, and it meets the power constraint.
+\end{IEEEproof}
+
+\begin{remark}
+By Gibbs' inequality $\mu_k\le I(U_k;Y_k^n)$, so Lemma~\ref{lem:coding} gives up something relative to superletter coding with joint typicality. In return it needs neither output densities nor mutual informations, and it is valid at any finite amplitude. The quantity $\mu_k$ is a generalized mutual information of the kind studied in mismatched decoding~\cite{GantiLapidothTelatar2000}. We include the short proof because here each superletter contains feedback and has continuous outputs, and because the power constraint has to hold for every codebook.
+\end{remark}
+
+\begin{corollary}[Moment bound]\label{cor:moment}
+In Lemma~\ref{lem:coding}, if in addition $\E F_k(Y_k^n)^6<\infty$, then $\mu_k\ge B_k$, where
+\begin{equation}\label{eq:Bk}
+B_k=s_k\,\E[U_kF_k]-\frac{s_k^2}{2}\E[F_k^2]+\frac{s_k^4}{12}\E[F_k^4]-\frac{s_k^6}{45}\E[F_k^6],\qquad F_k=F_k(Y_k^n).
+\end{equation}
+\end{corollary}
+
+\begin{IEEEproof}
+Apply Lemma~\ref{lem:lncosh} to $y=s_kF_k$ and take expectations.
+\end{IEEEproof}
+
+\section{A Three-Phase Nonlinear Scheme}\label{sec:scheme}
+
+\subsection{The Scheme}
+Let $a_k=1/\sigma_k^2$. Fix an integer $R\ge1$, let $n=2R+1$ (so $R=20$ in rows A, C, D and $R=40$ in row B of Table~\ref{tab:cert}), and fix parameters $\varepsilon>0$ and $c_0,c_1,\rho_1,\rho_2,\zeta\in\R$. Write $S_{k0}=\sum_{j=1}^{R}Y_{k,j}$ and $S_{k1}=\sum_{j=R+1}^{2R}Y_{k,j}$ for receiver $k$'s output sums over the first two phases.
+\begin{itemize}
+\item \emph{Phase 0} ($1\le i\le R$): $X_i=-\varepsilon c_0U_2-\varepsilon^2a_2c_0^2\sum_{j<i}Y_{2,j}$.
+\item \emph{Phase 1} ($R<i\le2R$): $X_i=\varepsilon c_1U_1-\varepsilon^2a_1c_1^2\sum_{R<j<i}Y_{1,j}-\varepsilon^2\zeta\,U_1U_2S_{10}$.
+\item \emph{Phase 2} ($i=n$): $X_n=\varepsilon\bigl(-\rho_1U_1S_{10}+\rho_2U_2S_{21}\bigr)+\varepsilon^2\bigl(a_1\rho_1c_1S_{10}S_{11}+a_2\rho_2c_0S_{21}S_{20}\bigr)$.
+\end{itemize}
+Each $X_i$ is a polynomial in $U_1,U_2$ and strictly past outputs, so the scheme is causal. Phases 0 and 1 are Schalkwijk--Kailath-type linear refinements of $U_2$ for receiver~2 and of $U_1$ for receiver~1. Each receiver overhears the other's phase. The scheme is not of the form~\eqref{eq:lf}, because the terms $U_1U_2S_{10}$, $U_1S_{10}$, $U_2S_{21}$, $S_{10}S_{11}$ and $S_{21}S_{20}$ multiply a message by an output, or an output by an output. The last letter carries information for both receivers at once. Receiver~1 knows $S_{10}$, so the component $-\varepsilon\rho_1U_1S_{10}$ reaches it as a known-gain antipodal signal. Receiver~1's phase-0 output $S_{10}$ is also correlated with $U_2$, and the transmitter, which knows $S_{10}$ through feedback, uses that correlation. Receiver~2 is treated symmetrically through $S_{21}$. A linear scheme cannot form these products. The test statistics are
+\begin{equation}\label{eq:F}
+F_1=a_1\bigl(c_1S_{11}-\rho_1S_{10}Y_{1,n}\bigr),\qquad F_2=a_2\bigl(-c_0S_{20}+\rho_2S_{21}Y_{2,n}\bigr),
+\end{equation}
+each a function of one receiver's outputs only.
+
+\begin{remark}[Heuristic origin; not used in the proofs]
+$F_k$ is the term of order $\varepsilon$ in an expansion of receiver $k$'s log-likelihood ratio for $U_k$ in powers of $\varepsilon$. To second order in $\varepsilon$, every scheme of this kind has $\sigma_1^2I(U_1;Y_1^n)+\sigma_2^2I(U_2;Y_2^n)=\tfrac12E+O(\varepsilon^4)$. A perturbative calculation, which we do not make rigorous, indicates that the $\varepsilon^4$ coefficient can be positive once $R\ge5$. This guided the choice of the scheme; nothing below depends on the expansion.
+\end{remark}
+
+\begin{lemma}[Equal conditional energies]\label{lem:energy}
+For every choice of parameters, $e(u_1,u_2)$ is the same for all four $(u_1,u_2)\in\{\pm1\}^2$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $Z^{(p)}$ denote both receivers' noise in phase $p$. Consider the map $\alpha$ that negates $(U_2,Z^{(0)},Z^{(2)})$. Phase 0 is linear and homogeneous in $(U_2,Z^{(0)})$, so it negates every phase-0 input and output, and hence $S_{10},S_{20}$. The product $U_1U_2S_{10}$ is unchanged, so by induction phase 1 is unchanged. In $X_n$ each of the four products $U_1S_{10}$, $U_2S_{21}$, $S_{10}S_{11}$, $S_{21}S_{20}$ changes sign, so $X_n\mapsto-X_n$. Next, consider the map $\beta$ that negates $(U_1,U_2,Z^{(0)},Z^{(1)})$. Phase 0 is negated as before. Then $U_1U_2S_{10}\mapsto-U_1U_2S_{10}$, so by induction every phase-1 input and output is negated, and each of the four products in $X_n$ is unchanged. Both maps preserve the law of the noise and leave $\sum_iX_i^2$ unchanged, so the conditional law of $\sum_iX_i^2$ given $U=u$ coincides with that given the image of $u$. Hence $e(u_1,u_2)=e(u_1,-u_2)=e(-u_1,-u_2)$, which covers all four pairs.
+\end{IEEEproof}
+
+\subsection{Exact Certificates}
+Conditionally on $(U_1,U_2)=u$, phases 0 and 1 are affine in the Gaussian noise. The term $u_1u_2S_{10}$ is affine in the phase-0 noise. So $(S_{20},S_{10},S_{11},S_{21})$ is jointly Gaussian given $u$, with rational mean and covariance whenever the parameters are rational. $X_n$ and $F_k$ are polynomials of degree at most $2$ and $3$ in these sums and $Z_{k,n}$. Every moment in~\eqref{eq:Bk}, and the energy $E$, is therefore a polynomial moment of a Gaussian vector with rational mean and covariance. By Isserlis' theorem~\cite{Isserlis1918} it is an exact rational number. Appendix~\ref{app:exact} describes two independent evaluations.
+
+\begin{table}[t]
+\caption{Certified Schemes ($c_1=1$; $W/E$ and $P_0=E/n$ Rounded Down)}
+\label{tab:cert}
+\centering
+\setlength{\tabcolsep}{2pt}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+row & $(\sigma_1^2,\sigma_2^2)$ & $n$ & $(\varepsilon,\,c_0,\,\rho_1,\,\rho_2,\,\zeta)$ & $(s_1,s_2)$ & $W/E\ge$ & $P_0\ge$ \\
+\midrule
+A & $(1,1)$ & $41$ & $(27/545,921/911,218/537,218/537,85/664)$ & $(17/331,25/489)$ & $0.501022$ & $2.794542\times10^{-3}$ \\[2pt]
+B & $(1,1)$ & $81$ & $(12/323,1011/1000,110/279,110/279,17/145)$ & $(31/802,1/26)$ & $0.501299$ & $1.574026\times10^{-3}$ \\[2pt]
+C & $(1,4)$ & $41$ & $(39/724,307/212,118/325,251/900,57/830)$ & $(53/947,43/783)$ & $0.500636$ & $4.973370\times10^{-3}$ \\[2pt]
+D & $(4,1)$ & $41$ & $(31/402,301/422,53/249,117/415,31/601)$ & $(41/519,2/25)$ & $0.500891$ & $5.118417\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Exact computation; numerically proved]\label{prop:cert}
+For each row of Table~\ref{tab:cert}, with the parameters and $(s_1,s_2)$ listed, let $E$ be the expected block energy and $B_1,B_2$ the quantities~\eqref{eq:Bk}. Let $W=\sigma_1^2B_1+\sigma_2^2B_2$. Then $B_1,B_2>0$, and $W/E$ and $E/n$ are at least the values listed (with $E\approx0.114576$, $0.127496$, $0.203908$ and $0.209855$ for rows A--D). In particular $W>E/2$ in every row. Row B has $B_1\ge0.031831$, $B_2\ge0.032082$ and $E\le0.127497$.
+\end{proposition}
+
+\begin{IEEEproof}
+This is a finite computation in exact rational arithmetic (Appendix~\ref{app:exact}). Two independent programs return identical rationals $E,B_1,B_2$ for all four rows, and every inequality is decided on exact rationals. For row~B the numerator of $W-E/2$ has 31\,427 bits.
+\end{IEEEproof}
+
+\section{Main Results}\label{sec:main}
+
+\begin{theorem}[Nonlinear feedback beats linear feedback in sum rate]\label{thm:sum}
+On the symmetric channel $\sigma_1^2=\sigma_2^2=1$:
+\begin{enumerate}
+\item for every $0<P\le P_A:=E_A/41$ ($\ge2.794542\times10^{-3}$),
+\[
+\CFB(P)\ge0.501022\,\frac{P}{\ln2}>\frac{P}{2\ln2}>\CLF(P);
+\]
+\item for every $0<P\le P_0:=E_B/81$ ($\ge1.574026\times10^{-3}$), $\CFB(P)\ge0.501299\,P/\ln2$.
+\end{enumerate}
+Here $E_A,E_B$ are the energies of rows A and B. At $P=P_0$, every pair $(R_1,R_2)$ with $R_1<5.669448\times10^{-4}$ and $R_2<5.714268\times10^{-4}$ is achievable, so $\CFB(P_0)\ge1.138371\times10^{-3}$, whereas $\CLF(P_0)<1.134974\times10^{-3}$. Consequently, no linear-feedback scheme, in particular none of the control-theoretic schemes of~\cite{Elia2004,ArdestanizadehMineroFranceschetti2012}, achieves the feedback sum capacity of the symmetric Gaussian BC for any $P\le P_A$.
+\end{theorem}
+
+\begin{IEEEproof}
+Take row B, with $F_k$ from~\eqref{eq:F}. The scheme has equal conditional energies $E=E_B$ by Lemma~\ref{lem:energy}. $F_k$ is a polynomial in jointly Gaussian variables, so all its moments are finite. Corollary~\ref{cor:moment} and Proposition~\ref{prop:cert} give $\mu_k\ge B_k>0$. By Lemma~\ref{lem:coding}, for every $P\in(0,P_0]$ all pairs with $R_k<P\mu_k/(E\ln2)$ are achievable. Hence
+\[
+\CFB(P)\ge\frac{P(\mu_1+\mu_2)}{E\ln2}\ge\frac{P\,W}{E\ln2}\ge0.501299\,\frac{P}{\ln2}.
+\]
+The same argument with row A gives the first inequality of item 1. The last inequality of item 1 is Proposition~\ref{prop:lf} with $h=1$. At $P=P_0=E/n$ the thresholds are $B_k/(n\ln2)$, which evaluate to the stated numbers (rounded down). The bound $\CLF(P_0)<1.134974\times10^{-3}$ follows from Proposition~\ref{prop:lf}, with the root $t$ of $(t+1)^2(t-1)=2P_0t$ bracketed by exact rational bisection and the logarithm evaluated with directed rounding. Every linear-feedback scheme achieves only pairs in $\RegLF$, so its sum rate is at most $\CLF(P)<\CFB(P)$.
+\end{IEEEproof}
+
+The certified sum rate at $P_0$ exceeds $\CLF(P_0)$ by a factor of at least $1.00299$; with row A at $P=P_A$ the factor is at least $1.00274$.
+
+\begin{corollary}[Capacity per unit energy and minimum energy per bit]\label{cor:slope}
+On the symmetric channel,
+\[
+\liminf_{P\downarrow0}\frac{\CFB(P)\ln2}{P}\ge0.501299,\qquad \lim_{P\downarrow0}\frac{\CLF(P)\ln2}{P}=\frac12 .
+\]
+With $N_0=2$ the two-sided noise spectral density and $E_b/N_0=P/(2R)$ for a total rate of $R$ bits per channel use, nonlinear feedback achieves $E_b/N_0\le\ln2/(2\cdot0.501299)$, which is below $-1.6030$~dB. Every linear-feedback code with positive sum rate has $E_b/N_0>\ln 2$ ($-1.5917$~dB) at every power.
+\end{corollary}
+
+\begin{IEEEproof}
+The first bound is Theorem~\ref{thm:sum}(2). The second follows from the sandwich $\tfrac12\log_2(1+P)\le\CLF(P)<P/(2\ln2)$ established after Lemma~\ref{lem:barrier}.
+
+For the energy per bit, in row~B the ratio $W/E$ exceeds $0.501299$ strictly, so
+\[
+\frac{P_0(\mu_1+\mu_2)}{E\ln2}\ge\frac{P_0W}{E\ln2}>0.501299\,\frac{P_0}{\ln2},
+\]
+and by Lemma~\ref{lem:coding} the sum rate $R=0.501299\,P_0/\ln2$ is achievable at $P_0$ and gives $P_0/(2R)=\ln2/(2\cdot0.501299)$. For a linear-feedback code at power $P$ and sum rate $R>0$, the pair is in $\RegLF$ and $R\le\CLF(P)<P/(2\ln2)$, so $P/(2R)>\ln2$.
+\end{IEEEproof}
+
+\begin{theorem}[Rate pairs outside the linear-feedback region]\label{thm:asym}
+Let $(\sigma_1^2,\sigma_2^2)=(1,4)$ and $0<P\le E_C/41$ ($\ge4.973370\times10^{-3}$), or $(\sigma_1^2,\sigma_2^2)=(4,1)$ and $0<P\le E_D/41$ ($\ge5.118417\times10^{-3}$). Then there is an achievable pair $(R_1,R_2)$ with $\sigma_1^2R_1+\sigma_2^2R_2>P/(2\ln2)$. Hence $\RegLF(P;\sigma_1^2,\sigma_2^2)\subsetneq\RegFB(P;\sigma_1^2,\sigma_2^2)$. The same holds for $\sigma_1^2=\sigma_2^2=1$ and every $0<P\le P_A$.
+\end{theorem}
+
+\begin{IEEEproof}
+Take row C or D. As in the proof of Theorem~\ref{thm:sum}, all pairs with $R_k<P\mu_k/(E\ln2)$ are achievable, and $\sigma_1^2\mu_1+\sigma_2^2\mu_2\ge W>E/2$ by Proposition~\ref{prop:cert}. So achievable pairs have weighted sums arbitrarily close to $PW/(E\ln2)>P/(2\ln2)$. By Lemma~\ref{lem:barrier}, no such pair lies in $\RegLF$. Since $\RegLF\subseteq\RegFB$, the inclusion is strict. Row A gives the symmetric statement.
+\end{IEEEproof}
+
+\begin{remark}[Formal and computational verification]
+Proposition~\ref{prop:lf} has been formally verified in Lean~4 with Mathlib, for the region~\eqref{eq:lf-ind}--\eqref{eq:lf-sum} as stated. Proposition~\ref{prop:cert} is a finite computation in exact rational arithmetic, reproduced bit for bit by two independent programs. Lemmas~\ref{lem:barrier}--\ref{lem:energy}, Corollaries~\ref{cor:moment}--\ref{cor:slope} and Theorems~\ref{thm:sum}--\ref{thm:asym} are proved in the text and have not been formalized. The supplementary code reproduces every number in the paper.
+\end{remark}
+
+\section{Discussion}\label{sec:disc}
+
+\emph{What the result shows.} A linear-feedback scheme cannot make the transmitted symbol depend on a product of a message and an output. On the symmetric BC at low SNR this is a real loss: the transmitter can modulate each user's bit by that user's own receiver's past observation of the other user's signal, which it learns through feedback, and so serve both receivers with one symbol more efficiently than any linear combination allows. The gain is numerically small and, heuristically, a fourth-order effect in the amplitude. It nevertheless shows that, at low SNR, the linear-feedback region, the best known inner bound, is not the feedback capacity region. It also shows that the sum-rate capacity per unit energy of the symmetric Gaussian BC is strictly larger with feedback than without. For a single Gaussian channel, feedback cannot change capacity per unit energy~\cite{Shannon1956,PolyanskiyPoorVerdu2011}; on the BC the gain comes from feedback across users.
+
+\emph{Method.} The certificate combines a mismatched binary decoding metric, the polynomial bound of Lemma~\ref{lem:lncosh}, and exact Gaussian moments. It applies to any feedback scheme that is polynomial in its inputs and in Gaussian noise. It needs no likelihood expansion, density bound or remainder estimate. Its cost is the degree of $F_k^6$ and the length of the exact rationals. Row B needs moments of degree 18 and rationals of about $3\times10^4$ bits, which takes about a minute.
+
+\emph{Limitations and open problems.}
+\begin{enumerate}
+\item \emph{Size and range.} The certified slope gain is $0.26$ percent, and the separation is proved only for $P\le2.794\times10^{-3}$ (symmetric). We have certified the three-phase family only up to $R=40$; the margin grows from row~A to row~B, but we have not determined how far this family, or richer nonlinear structures, can raise the slope.
+\item \emph{Slope.} The low-SNR slope $\kappa=\liminf_{P\downarrow0}\CFB(P)\ln2/P$ lies in $[0.501299,1]$. The upper end is the cut-set bound; outer bounds specific to the BC with feedback~\cite{OzarowLeung1984,Bhaskaran2008} may narrow it, and we have not evaluated them. Determining $\kappa$ is open.
+\item \emph{Moderate and high SNR.} At high SNR the sum capacity is known up to a vanishing gap~\cite{GastparLapidothSteinbergWigger2014}. Whether $\CFB(P)>\CLF(P)$ for every $P>0$ is open.
+\item \emph{Correlated noises.} We treat independent noises only.
+\end{enumerate}
+
+\appendices
+
+\section{Exact Evaluation and Cross-Checks}\label{app:exact}
+
+\emph{Engine 1.} Phases 0 and 1 are linear recursions. Their coefficients on $U_2$, on $V=U_1U_2S_{10}$ and on the individual noise samples are propagated exactly. All downstream quantities depend on the phase-0 and phase-1 noise only through a few linear forms. An exact $2\times2$ $LDL^\top$ step in each phase writes each correlated pair as $(e_1,te_1+e_2)$, with independent $e_i$ of rational variance. Together with $Z_{1,n},Z_{2,n}$, this gives eight independent centred Gaussians with rational variances and the two Rademacher inputs. $X_n$ and $F_k$ become sparse polynomials with rational coefficients. $\E[U_kF_k]$ and $\E[F_k^2]$ follow from $\E\xi^{2m}=(2m-1)!!\,v^m$. $\E[F_k^4]=\E[(F_k^2)^2]$, $\E[F_k^6]=\E[(F_k^3)^2]$ and $\E[X_n^2]$ follow from expansion in a product Hermite basis and orthogonality; odd powers of standard deviations pair up, so the results are rational. The phase energies are exact quadratic forms.
+
+\emph{Engine 2.} Independently, for each $u\in\{\pm1\}^2$, the program builds every input and output of phases 0 and 1 as an exact affine form in the $4R$ original noise variables. It forms the exact mean vector and $4\times4$ covariance of $(S_{20},S_{10},S_{11},S_{21})$, expands $X_n$, $F_k$, $F_k^2$, $F_k^4$ and $F_k^6$ as integer-coefficient polynomials in the centred sums and $Z_{k,n}$, and evaluates every monomial moment by Isserlis' recursion in scaled integer arithmetic. It then averages over the four values of $u$. It shares no code with Engine 1 and uses neither the $LDL^\top$ step nor the Hermite expansion.
+
+\emph{Agreement.} For all four rows of Table~\ref{tab:cert}, the two engines return identical rationals $E$, $B_1$, $B_2$. Engine 2 also confirms that the four conditional energies are equal rationals, as Lemma~\ref{lem:energy} predicts. The sign of $W-E/2$ and the floors in Table~\ref{tab:cert} are decided on exact rationals. The derived constants in Theorem~\ref{thm:sum} are rounded conservatively: the rate thresholds and $P_0$ down, and the bound on $\CLF(P_0)$ up, using a rational bracket of the cubic root and 60-digit decimal logarithms with a $10^{-40}$ safety margin.
+
+\emph{Monte Carlo.} A letter-by-letter simulation of the scheme in its original form ($2\times10^7$ samples per row, no reduction) reproduces the exact energies of rows A and B within $1.2$ standard errors. The values of~\eqref{eq:Bk} computed from simulated moments agree with the exact $B_k$ to within $10^{-4}$, and the simulated $\E[U_kT_k]-\E\ln\cosh T_k$ is consistent with $\mu_k\ge B_k$. This is a sanity check only; the margins $W-E/2$ are too small to be resolved by simulation, and the proof does not use it.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main numerical result was validated by an exact rational computation reproduced by two independent programs, the closed form of the linear-feedback benchmark was verified in Lean~4, and all results were cross-checked by independent AI referee agents; the remaining lemmas and theorems are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
