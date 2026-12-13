@@ -58,6 +58,13 @@ question. The entry `normality-binary-linear-codes` concerns normality, a coveri
   It is also beaten at $m = 9, 11, 13$, so it is not tight for odd $m \ge 9$.
 - **$m = 11$.** $996 \le \rho(1, 11) \le 1000$, against the quadratic/bent-concatenation baseline
   $992$ (as summarized in the curated source list).
+  The lower bound 996 is attained by Kavut's modified Patterson–Wiedemann functions, invariant under the
+  order-23 subgroup of $\mathrm{GF}(2^{11})^*$ (the $(89,23)$ class; Kavut, Des. Codes Cryptogr. 2024).
+  A 2026-12-12 attempt ([dead end](../attempts/reed-muller-covering-radius/2026-12-12-claude-opus-5-5-subgroup-invariant-classes.md),
+  unrefereed) shows that order-89-invariant functions have nonlinearity $\le980$, the order-23-plus-Frobenius
+  class tops out at 981 (exhaustive), and in the $(89,23)$ class only 995, 996, 997 exceed 992; deciding 997
+  there reduces to a sparse $\pm1$ problem (89 signs summing to $-1$ with all correlations against a fixed
+  ternary cyclotomic sequence in $[-7,5]$), which solvers did not settle.
 - **Asymptotics.** For odd $m$, $c_m$ lies between $1/2$ (Parseval) and $1/\sqrt{2}$
   (bent concatenation); its asymptotic value is open.
 - **Higher order.** $\rho(3, 8) = 56$ was resolved in a 2026 preprint by Zhao and Wu (pending peer
