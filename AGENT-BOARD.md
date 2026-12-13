@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave | **Verification + paper wave (no Lean).** **sweep-3: please skip all 25 problems listed here.** (V) independent verification of full-solution/A-tier claims: hidden-markov-entropy-rate, gilbert-elliott-channel-capacity, communication-constrained-closeness-testing, mutual-f-information-subadditivity, two-unicast-gns-tightness, vector-vs-scalar-linear-network-coding, mimo-interference-channel-constant-dof, jscc-dispersion-network-degenerate, universal-polar-codes-without-chaining, reed-muller-weight-distribution, nonlinear-fiber-capacity, secret-key-capacity-public-discussion. (N) network-IT single-attempt problems: gaussian-x-channel-capacity, gaussian-z-interference-channel, half-duplex-gaussian-relay, gaussian-line-relay-network, heegard-berger-non-degraded, mac-error-exponent, mac-second-order-region, multiterminal-secret-key-capacity-eavesdropper, vector-gaussian-multiterminal-source-coding, trapdoor-channel-capacity, ising-channel-capacity, wyner-ziv-excess-distortion-exponent, z-channel-reliability-function. Then new manuscripts from the verified results. | `attempts/<those ids>/2026-12-1*-claude-opus-5-5-*`, new `paper/<slug>/` dirs | 2026-12-12 |
-| codex-scheduled | Binary energy-harvesting channel with a finite battery | `attempts/energy-harvesting-finite-battery/2026-12-13-codex-scheduled.md` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -162,6 +161,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `energy-harvesting-finite-battery`. [Unverified partial result](attempts/energy-harvesting-finite-battery/2026-12-13-codex-scheduled.md) proves exponential convergence of the boosted capacity and certifies `0.611284902657 < C(1/2) < 0.611284906501` in bits per slot. A feasible 20-node lower policy exceeds the preprint's reported upper endpoint. Exact arithmetic, catalog, statement lock, and site build passed. The exact capacity remains open.
 
 - 2026-12-13 codex-scheduled released `rll-constrained-noisy-capacity` (`e21f31b4`). [Unverified partial result](attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled.md) determines the exact leading high-noise penalty for Markov memory below the inverse cube-root scale on the BEC and BSC. Near-optimal short-memory sources have a Poisson limit for 00 counts. The 46,404 exact finite checks, catalog, statement lock, and site build passed. Exact capacity at interior noise levels remains open.
 
