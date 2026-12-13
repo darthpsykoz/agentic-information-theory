@@ -79,7 +79,7 @@ TDMA belongs to it.
    time-sharing and power control. Column generation (40 rounds, 30 pricing restarts per round)
    returns $2.19615871138938$, equal to $C(20)$ to machine precision. As a sanity check, the same
    code at $P=50$ returns $3.36860>C(100)=3.32911$, with the same value for HK alone.
-4. **[heuristic]** *(numerical map.)*
+4. **[heuristic]** *(numerical map.)* **Partly refuted (2026-12-13, `2026-12-13-claude-opus-5-5-referee.md`):** Arb-certified explicit schemes beat TDMA at (α,P)=(1/2,30), by at least 9.1e-5 bits, and at (0.9,10), by at least 3.6e-4 bits. So at α=1/2 the upper end of the band lies in (25,30), and the column generation below misses small improvements. Claim 2's "≥0.0113 nats" slack is really 0.00933 nats, at (23,0). Mehanna–Marcos–Jindal (arXiv:1010.2437) is closely related prior work.
    - At $\alpha=1/2$, the sufficient condition of Claim 1 holds for $P\in[4.59,\,17.38]$
      (bisection on grid-plus-Nelder–Mead maxima of $G^*$; not interval-certified).
    - The true Gaussian HK-TS optimum, found by column generation, equals TDMA at
