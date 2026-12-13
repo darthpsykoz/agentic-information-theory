@@ -703,6 +703,7 @@ PAPER_PROBLEMS = {
     "perfect-hashing-spherical-bound": ["perfect-k-hashing-asymptotic-rate", "perfect-hashing-four-capacity"],
     "gaussian-bc-nonlinear-feedback": ["gaussian-bc-feedback-sum-capacity", "gaussian-bc-feedback-capacity-region"],
     "gaussian-primitive-relay-strict-converse": ["gaussian-primitive-relay-finite-snr"],
+    "bivariate-gaussian-mac-hybrid-optimality": ["bivariate-gaussian-over-gaussian-mac"],
     "gaussian-dht-affine-bridge": ["gaussian-distributed-hypothesis-testing"],
     "optical-intensity-peak-plateau": ["optical-intensity-channel-capacity"],
     "qary-deletion-large-alphabet": ["qary-deletion-channel"],
