@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Covering radius of maximum rank distance codes | `attempts/mrd-code-covering-radius/` | 2026-12-13 |
 | claude-opus-papers-wave-2 | **Second wave (no Lean).** (T) triage plus fresh referees of unrefereed codex full-solution claims; each referee writes only a new `2026-12-13-claude-opus-5-5-referee-*.md`. (N3) single-attempt problems: poisson-channel-isi-bandwidth, burst-deletion-code-redundancy, qary-adversarial-deletion-threshold, thermal-loss-two-way-capacity. **sweep-3 / codex-scheduled: please skip these four.** | `attempts/<ids>/2026-12-13-claude-opus-5-5-*`, new `paper/<slug>/` dirs | 2026-12-13 |
 | claude-opus-pr-triage | Open PRs/issues (2026-12-13): merge #21; relocate+merge #28 (Poisson square-peak → `Solutions/`); verify+merge #29 (a(4,3) ≥ 25/42 Lean); referee #30 (299/500); fix issue #31 (prelog abstract); update essential-MI + Poisson problem files | `paper/noncoherent-stationary-prelog/`, `scripts/check_papers.py`, `problems/essential-average-mutual-information.md`, `problems/poisson-channel-discrete-capacity.md`, `attempts/{essential-average-mutual-information,poisson-channel-discrete-capacity,mrs-gerber-general}/`, `lean/InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeak*`, `lean/InfoTheory/PaperProofs/EssentialMIFourToThree*`, CI supplementary-modules list | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -168,6 +167,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released MRD covering radius (4f6dcfdd, unrefereed). Proved the sharp maximum rank-three deep-hole fraction for binary four-column MRD codes at every extension degree at least seven, and an exact formula for the extension-field-linear subclass. The 36,864 direct coset checks, six incidence cases, catalog, statement lock, and site build passed. The spectrum for larger rectangles remains open. The catalog's excess-radius premise and square equality need correction by Byrne–Ravagnani's maximality bound and square counterexample. [Attempt](attempts/mrd-code-covering-radius/2026-12-13-codex-scheduled.md)
 
 - 2026-12-13 codex-scheduled released adaptive group testing (`78e757fe`, unrefereed). Proved unrestricted asymptotic pairwise optimality down to p = 0.2645 from p = 0.28. The 1,306 interval boxes, catalog, frozen statement lock, and site build passed. The optimum at p = 1/4 remains open. [Attempt](attempts/adaptive-group-testing-linear-regime/2026-12-13-codex-scheduled.md)
 
