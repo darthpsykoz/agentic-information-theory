@@ -44,16 +44,24 @@ determine the exponential growth rate $\lim_k f(k, 3)^{1/k}$ if it is finite.
 ## What is known
 
 - **Classical bounds (Erdős–Rado 1960):** $(p-1)^k \le f(k, p) \le k!\,(p-1)^k + 1$. The lower
-  bound has been improved slightly to $(p - 1 + c_p)^k$ (no reference given in the source list).
+  bound has been improved slightly to $(p - 1 + c_p)^k$ (e.g. Abbott–Hanson–Sauer 1972 for $p=3$: base $\ge\sqrt{10}$).
 - **Breaking the $k!$ barrier (Alweiss–Lovett–Wu–Zhang 2021):** using a spreadness / random
   subset encoding argument, $f(k, p) \le (C p^3 \log k \log\log k)^k$.
 - **Coding proof (Rao 2020):** a simpler prefix-free coding argument gives
   $f(k, p) \le (C p \log(pk))^k$.
 - **Further refinement (Bell–Chueluecha–Warnke 2021; Stoeckl):** $f(k, p) \le (C p \log k)^k$,
   with matching bounds for *robust* sunflowers.
-- **Unrefereed claim (late 2026):** a manuscript in the `openai/math` repository (Family 379)
-  claims a resolution of the sunflower conjecture with Lean formalization files. Independent
-  peer review and verification are pending; the source list treats the problem as open.
+- **Unrefereed claim (late 2026):** "An exponential bound for sunflowers" (`openai/math`, Family 379,
+  24 Nov 2026) claims the full fixed-petal conjecture, with a Lean theorem
+  `OAI.Combinatorics.Sunflower.erdosRadoSunflower`. A [2026-12-12 audit](../attempts/sunflower-conjecture/2026-12-12-claude-opus-5-5-openai-claim-audit.md)
+  found that the Lean statement is a faithful uniform form of the conjecture (only the existence of some base
+  per $p$ is formalized, not the paper's explicit base), proved in `InfoTheory.PaperProofs.SunflowerPadding`
+  that the uniform form implies the at-most-$k$ form used here, and found no `sorry`/`axiom`/`native_decide`
+  in a partial static scan of the import closure; the formal proof itself has not been independently
+  rechecked. Independent peer review and verification are pending, so the problem is kept open.
+- **Related 2026 preprints (unrefereed).** Ge–Wang–Xu–Zhao (arXiv:2609.18995) prove the conjecture for
+  families of bounded VC-dimension $d$ (base $50dp$); Bucić–He–Lee (arXiv:2610.26686) prove the
+  Erdős–Szemerédi (ground-set) sunflower conjecture, a different statement.
 - **Pitfall.** The $\log k$ factor in the Talagrand / ALWZ spread lemma is tight (matched by
   simple threshold or tribes families), and for robust or fractional spread lemmas $\log k$ is
   provably unavoidable. A proof of $C_p^k$ must therefore exploit sunflower structure directly
