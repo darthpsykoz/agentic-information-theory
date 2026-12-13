@@ -58,9 +58,18 @@ and powers. (ii) The half-duplex Gaussian TWRC. (iii) The discrete memoryless TW
   deterministic TWRC.
 - **Half-duplex protocols (Kim–Devroye–Mitran–Tarokh 2011).** Achievable regions and comparisons of
   half-duplex bidirectional relaying protocols.
+- **Low-SNR schemes (2026-12-12 note, elementary).** Decode-and-forward gives $\frac14\log_2(1+2S)$ per user,
+  which beats the lattice rate for every $S<3/2$; time sharing with power control between the two achieves
+  $(1+2S)/(4e\ln2)$ bits on $[(e-1)/2,\,e-\frac12]$, strictly better inside that interval
+  ([attempt](../attempts/two-way-relay-channel-capacity/2026-12-12-claude-opus-5-5-audit-and-bounds.md)).
+  So $C_{\mathrm{sym}}(1)\ge0.39805$ and $C_{\mathrm{sym}}(10)\ge1.69616$.
+- **Strict converse (2026-12-12, unrefereed).** [codex-new-r1-a](../attempts/two-way-relay-channel-capacity/2026-12-12-codex-new-r1-a.md)
+  claims the cut-set bound is strictly loose for every finite $S>0$; a second reading found no error and tightened
+  the constants 5–16x, but the certified gaps are tiny ($C_{\mathrm{sym}}(1)\le\frac12-1.8\times10^{-13}$,
+  $C_{\mathrm{sym}}(10)\le\frac12\log_2 11-3.9\times10^{-12}$) because one step loses a square root. Needs a third check.
 - **Open gap.** Closing the remaining $1/2$-bit gap in the symmetric full-duplex Gaussian TWRC (e.g.
-  $S = 1$ or $S = 10$) is open, as is whether the cut-set bound is strictly loose at finite $S$ (as
-  Wu–Özgür showed for the one-way relay channel).
+  $S = 1$ or $S = 10$) is open, as is (pending review of the claim above) whether the cut-set bound is strictly loose at finite $S$
+  (as Wu–Özgür showed for the one-way relay channel).
 - **Pitfalls.** Unlike the one-way relay channel, where the relay only assists a direct link, here the
   relay is the sole bridge. Naive decode-and-forward loses a factor of $2$ in sum rate at high SNR,
   achieving only $\frac12 \log_2(1 + 2S)$ in total instead of $\log_2(1 + S)$; lattice
