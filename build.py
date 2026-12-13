@@ -720,6 +720,7 @@ PAPER_PROBLEMS = {
         "thermal-attenuator-quantum-capacity",
     ],
     "spherical-code-entropy-barriers": ["spherical-code-rate-exponent"],
+    "dimension10-mub-rigidity": ["mutually-unbiased-bases-composite"],
 }
 
 _TEX_ACCENTS = {
