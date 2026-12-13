@@ -1,13 +1,14 @@
 ---
 paper: ising-channel-capacity-bracket
 editorial_status: major-update
+paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Draft Note: certified bracket 0.5441143 <= C_Ising <= 0.5448162 for the Ising channel without feedback (exact rational certificates, two independent upper-bound verifiers), plus two literature corrections (Huleihel et al. 2021 Thm 8 evaluates to <= 0.5480044, not 0.5482; Sharov-Roth 2017 Thm 2.1 false for Markov order >= 3, so the quoted lower bound 0.5451 is invalid); numeric results certified, two short analytic lemmas not yet Lean-formalized."
-next_steps: "(1) Fresh-context adversarial referee pass (Pass 2). (2) Lean formalization of Lemma 1 (de Bruijn dual bound) and Lemma 2 (Birch-type lower bound) under lean/InfoTheory/PaperProofs/, or explicit editorial ruling that they may remain as proved-in-text lemmas. (3) Optional: read Berger-Bonomi 1990 and Mohanan-Thangaraj 2019 full texts (paywalled; not accessed)."
+verdict_summary: "Note track, held at major-update: certified bracket 0.5441143 <= C_Ising <= 0.5448162 and the Sharov-Roth Thm 2.1 counterexample were independently re-derived and re-computed by a fresh-context referee (no mathematical error found in any numbered result); remaining blocker is the Lean gate for Lemmas 1-2, on which Theorems 1-2 depend."
+next_steps: "(1) Formalize Lemma 1 (de Bruijn dual bound with potential certificate) and Lemma 2 (Birch-type bound for stationary order-mu inputs) under lean/InfoTheory/PaperProofs/, or obtain an explicit editorial ruling. (2) Optional: read Mohanan-Thangaraj 2019 and Berger-Bonomi 1990 full texts if a legitimate copy appears. (3) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
 tags: [ising-channel, finite-state-channels, channel-capacity, dual-capacity-bound, markov-test-distributions, maximum-cycle-mean, birch-bounds, certified-computation, literature-correction]
 ---
 
@@ -126,3 +127,78 @@ Novelty search (2026-12-13): arXiv API query `all:"Ising channel"` (all results 
    - (e) Judge whether Novelty is ≥ 3.
 2. Lean formalization of Lemma 1 and Lemma 2 under `lean/InfoTheory/PaperProofs/IsingChannelBracket.lean`, or an editorial ruling.
 3. Coordinator: `stamp_paper_dates.py --check`, `check_papers.py --compile`, register slug, rebuild site.
+
+### Round 2 — fresh-context referee (2026-12-13, Pass 2, adversarial)
+
+The referee did not write the manuscript. It read `MANUSCRIPT_STANDARDS.md`, the AGENTS.md manuscript protocol, the template, `main.tex`, `references.bib`, `README.md`, this ledger, the code, and the three attempts in `attempts/ising-channel-capacity/`. Primary sources were downloaded and read as text (see the literature addendum below).
+
+**Scores (four axes).**
+- **Correctness & Rigor: `4/5`.** No mathematical error was found in any numbered result. Lemmas 1 and 2 were re-derived independently and all four certified computations were re-run, three of them with independent code. The score is below `5/5` for two reasons. Lemmas 1 and 2 are numbered results without Lean backing, which §1.6 forbids, and Theorems 1 and 2 rest on them, so the analytic step is not covered by the NUMERIC label. Second, the abstract contained one false sentence (fixed, see below).
+- **Originality & Technical Novelty: `3/5`.**
+  - The upper-bound method is not new. It is the dual bound with Markov test distributions, evaluated as a maximum cycle mean on an input-window graph (Thangaraj 2017, Sec. II–III, and Huleihel et al. 2021, Thms 5–6, App. E). Huleihel et al. explicitly say that higher orders were evaluated and give "minor improvement".
+  - What is new is the following:
+    - (a) The potential/Bellman-inequality certificate, which makes the bounds exactly checkable.
+    - (b) The first published values at orders 4–10, which turn out to be not so minor: $3.2\times10^{-3}$.
+    - (c) The first certified lower bound above the first-order Markov value $0.5111$ of Iyengar–Siegel–Wolf.
+    - (d) The refutation of Sharov–Roth Thm 2.1. This is a genuine, structurally explained error in an IEEE T-IT theorem, and its lower bound $0.5451$ is quoted as state of the art by Huleihel et al.
+  - (d) alone clears the Note bar. The convexity remark is elementary, and the text now says so.
+- **Significance & Scope: `3/5`.** The Ising channel is a classical open problem. Before this paper the literature's bracket $[0.5451, 0.5482]$ was in fact invalid at its lower end. The paper replaces it with a correct certified bracket of width $7\times10^{-4}$. The exact value remains open and no structural insight into the optimizer is offered.
+- **Clarity, Conciseness & Exposition: `4/5`.** The roadmap, barrier, and sharpness paragraphs are clear. The certification mechanics are in the appendix, and Table I answers the §1.5.3 positioning questions. It is not higher because a few numerical side claims needed tightening (fixed below).
+
+**Strongest case for rejection.** The upper bound is the textbook dual bound run at a higher Markov order than Huleihel et al., who anticipated exactly this. It moves a non-tight number by $3\times10^{-3}$ without closing the gap or revealing anything about the optimal input. What remains is an erratum to Sharov–Roth, which a T-IT editor might prefer as a short correspondence rather than a paper. **Rebuttal (accepted for a Note):** the erratum invalidates the lower bound that the field currently quotes. The counterexample is not a degenerate loophole: it is a genuine stationary chain with all transition probabilities in $(0,1)$, the faulty conditional-independence step is identified, and the first-order case is shown to survive. The certified two-sided bracket is the first correct statement of where $C_{\rm Is}$ lies, and its width $7\times10^{-4}$ is about $50\times$ narrower than the best valid prior bracket $[0.5111, 0.5480]$.
+
+**Independent re-derivations.**
+- **Lemma 1.** Checked the golden formula $I = \sum_x P(x)D(P_{Y|x}\|Q^n) - D(P_Y\|Q^n)$ with $Q^n>0$, and checked that $D = m - \#\text{flips}(x_0^m) + \sum_{t>m} r_Q(x_{t-m-1}^t)$. The window–output alignment is right: $s=1$ maps to $Y_{t-m}$ and $s=m+1$ to $Y_t$. The telescoping orientation matches (6): edge $w_1^{m+1}\to w_2^{m+2}$, and the boundary term is $\varphi(x_{n-m}^n)-\varphi(x_0^m)\le\operatorname{span}\varphi$. For $\min_\varphi$, longest-path potentials for the weights $r-\rho$ are finite because the graph is finite with no positive cycle, and they give $\bar\rho\le\rho$. Also checked Remark 1's tangent-cut description: $2^{-L_0}+2^{-L_1}\le1$ holds iff $qL_0+(1-q)L_1\ge h(q)$ for all $q$, by Gibbs in one direction and $q_i = 2^{-L_i}/S$ in the other. All correct.
+- **Lemma 2.**
+  - $I(X_1^n;Y_1^n)\ge I(X_1^n;Y_2^n)$, and stationarity shifts this to $H(Y_1^{n-1})-(n-1)p_f$. $V_t=(S_t,Y_t)$ is Markov because $Z$ is i.i.d. and $S$ is first-order. Birch's bound appears in Cover–Thomas 2nd ed. as Thm 4.5.1.
+  - Dropping $Y_1$: $(X_0,Z_1)\perp(X_2^{k+1},Z_2^{k+1})\mid S_1$. For $\mu\ge2$ this holds because $X_0,X_1\in S_1$; for $\mu=1$ it follows from the Markov property.
+  - Correct. Ergodicity is indeed not needed.
+- **Sharov–Roth App. A.** Read in the authors' accepted manuscript, pp. 16–17: eqs. (38)–(40) and the sentence "Yi does not depend on Y1^{i−ζ} given X_{i−ζ}". The channel alignment $Y_t = X_{t-Z_t}$ (their eq. (1)) matches the manuscript's convention. The manuscript's diagnosis is accurate. The needed independence $Y_i\perp Y_1^{i-\zeta}\mid(Y_{i-\zeta+1}^{i-1},X_{i-\zeta})$ holds for $\mu=1$ and fails generically for $\mu\ge2$, and the remaining steps (38), (39), chain rule, conditioning, and shift are valid for all $\mu$. Remark A.1 (Markov sources achieve capacity) does not rescue the step. The correction is stated respectfully and precisely. It names the theorem (Thm 2.1 at $p=1/2$, $\zeta=3$, every $\mu\ge3$) and gives an explicit dyadic counterexample in Table IV. It says what survives ($\mu=1$; $\mu=2$ is undecided and labelled as such) and what is not re-examined (Thm 2.2).
+
+**Re-runs (Apple Silicon, 10 cores, Python 3.14.3; all from `code/`).**
+
+| Command | Result | Wall |
+|---|---|---|
+| `referee_verify_exact.py m cert/Lq_m$m.npy`, m=3..10 | identical to Table II in every digit (m=10: `544816109234e-12`) | ~3 s |
+| `verify_upper.py` m=3, 10 | `0.547993472050159`, `0.544816109223856` | ~1 s |
+| **new** `referee2_upper_indep.py` m=3..10 (referee's own: Decimal-ln trusted base, own bisection/Bellman–Ford potentials) | m=3 `547993472061e-12` … m=10 `544816109235e-12`; all within $10^{-12}$ of Table II | 3.7 s |
+| `REFEREE_NPROC=7 referee_markov.py exact cert/K8sym.npy 8 17 24` (15-min alarm) | `RIGOROUS lower bound C_Ising >= 0.544114314763368` (identical) | 260.5 s |
+| **new** `referee2_lower_indep.py cert/K8sym.npy 8 12` (own float forward recursion) | `0.5436778118` (Table III: 0.543677811) | 1.8 s |
+| `referee_sr_counterexample.py` | (3,3) `0.565467524364`; (4,3) `0.565467510278`; (4,4) `0.545819599422` | 0.2 s |
+| **new** `referee2_sr_indep.py` (own enumeration of $X_{-1}^4$, $Z_2^4$ under the stationary law) | SR quantity `0.5654675243639` and flip probability `0.311545791513` agree to 12 digits | <1 s |
+| `hspks_thm8_check.py` | four constraints $>0$; objective $\le 0.548004336273$ | 0.2 s |
+| `referee_bruteforce.py 3 11` | max deviation `7.99e-15` | 1 s |
+| **new** `isw_first_order.py` | `(0.51111838…, β=0.307)` | <1 s |
+
+**Rounding audit.** In `referee_verify_exact.py` the series powers are rounded toward zero, and the remainder includes $4N\cdot2^{-160}$, which dominates the propagated rounding. For $k<0$, the lower end of $\ln x$ uses $k\cdot\ln2_{\rm hi}$. $-\log_2 q$ is bounded above by $-(\ln q)_{\rm lo}/(\ln 2)_{\rm lo}$, and the final decimal is the ceiling. The index convention `Lup[2c+y]` with $y$ the $(m+1)$-bit output integer is consistent. In `referee_markov.py`, the denominators $2^{(B+1)t}$ are exact, the sums equal to $2^{\rm den}$ are asserted, and the 50-digit `Decimal` error is $\ll10^{-30}$ margin. Every printed number has the correct direction:
+- upper bounds: $0.544816109234\to0.54481611\to0.5448162$; $0.547993472061\to0.54799348$; $0.548004336273\to0.54800434\to0.5480044$;
+- lower bounds: $0.544114314763\to0.544114314\to0.5441143$; $0.565467524364\to0.56546752$ (and $0.5654$ in the abstract); $0.5111184\to0.5111$.
+
+The code comment "|z| <= 1/7" in `ln_enclosure` is slightly off (the true bound is $1/5$), but this is harmless because the assert is $\le1/3$ and the remainder uses the actual $z$.
+
+**Errors found and fixes applied (in `main.tex` unless noted).**
+1. **Abstract, false claim.** The abstract said the counterexample value $0.5654$ is "above all published upper bounds on the capacity without feedback". The published Berger–Bonomi upper bound is $0.6723$, so this was false. Changed to "above the best published upper bounds, including their own". Also "corrects two published statements" became "bears on two published results", because the Huleihel et al. item is a sharper evaluation, not an error. The abstract is now 247 words.
+2. **Missing prior art.** The manuscript did not cite Iyengar–Siegel–Wolf 2011 (IEEE Trans. Magn. 47(1):35–45, DOI verified via Crossref; arXiv:1010.4603 read). They introduced the generalized channel and gave first-order Markov bounds. Their $L^{M1}_2$ at $p=1/2$, maximized over $\beta$, gives a valid $C\ge0.5111$. This was re-computed in `code/isw_first_order.py` and matches the $0.511$ tick in SR Fig. 4 and their $\beta^*(1/2)\approx0.31$. With $0.5451$ invalid, this is the best valid published lower bound, so it is now cited in Section I, in Table I, and in contribution 2. The added bib entry is cited.
+3. **Theorem 2 wording.** It said the stored kernel's "transition probabilities are multiples of $2^{-24}$". In fact `cert/K8sym.npy` holds floats (min $9.3\times10^{-14}$), and the verifier rounds them to the $2^{-24}$ grid, so 63 entries become 0 and 63 become 1. The statement now defines $K_8$ as the rounded kernel and notes that the stationary law is unique. Uniqueness holds because the exact elimination with the normalization row is nonsingular. Validity is unaffected.
+4. **"$U_m$ decreases strictly from $m=4$ to $m=10$".** Only upper bounds on $U_m$ are certified, and a lower bound exists only at $m=6$, so this was unproved. It now reads "the certified bounds decrease strictly".
+5. **Conclusion.** The text said the lower bound moves "by about $3\times10^{-5}$ per step of $k$". Table III gives $5.2\times10^{-5}$ per step on $k=14\to17$, so the text now says that.
+6. **Convexity novelty claim.** The convexity in $(\bar\rho,\varphi,L)$ is equally valid for Thangaraj's memoryless constrained channels, since there too the state lies in the window. The text now says the observation is elementary and general, instead of "answers, for this channel".
+7. `README.md`: lists the new scripts.
+
+After the fixes, `python3 scripts/check_papers.py --compile ising-channel-capacity-bracket` gives 0 errors with no warning for this slug (0 undefined, 0 overfull; the two warnings belong to other papers). The new manuscript wording is free of leakage (grep for catalog/frozen/InfoTheory/attempts/REVIEW/CI/agent names: only the required `\thanks` and Acknowledgment disclosures). All 19 bib entries are cited, and no `amsthm` or `\tableofcontents` is used.
+
+**Literature addendum (versions read by the Round-2 referee).**
+
+| Reference | Version | What was checked |
+|---|---|---|
+| Sharov–Roth 2017 | authors' accepted manuscript (`ronny.cswp.cs.technion.ac.il/.../bellman.pdf`) | eq. (1) and alignment, Thm 2.1 / eq. (4) verbatim, Fig. 4 ticks 0.511/0.545/0.551, Remark A.1, App. A eqs. (38)–(40) |
+| Huleihel et al. 2021 | arXiv:1911.02113v3 | Sec. V-B, eq. (19), Thm 8 and eq. (20) (constraint polynomials identical to `hspks_thm8_check.py`), "approximately 0.5482", "minor improvement … when k is increased"; no convexity claim; cites Mohanan–Thangaraj only generically, and in 2021 still names SR as the best Ising bounds, so no Thangaraj-group Ising bound exists |
+| Thangaraj 2017 | arXiv:1609.00189v2 | Thm 1 / Cor. 2 (cycle-metric equalization, KKT constraint); "nonlinear and may not be convex" (Sec. III end) and Sec. IV; channels are memoryless with runlength-constrained inputs (BSC/BEC/BIAWGN); no Ising channel |
+| Iyengar–Siegel–Wolf 2011 | arXiv:1010.4603 | symmetric Markov-1 bounds $L^{M1}_{0,1,2}$, $U^{M1}_{0,1,2}$, $\beta^*(1/2)\approx0.31$ |
+| Elishco–Permuter 2014 | arXiv:1205.4674 | $0.5031\le C\le0.6723$ reported for Berger–Bonomi; $0.575522$ |
+| Huang–Kavčić–Ma (arXiv:0904.1150v6) | arXiv | noncontrollable FSCs only; no Ising; not relevant |
+| Mohanan–Thangaraj 2019 | not accessible (no arXiv/author copy found; dblp confirms metadata) | abstract only: Gaussian single-tap ISI/dicode; it is not plausible that it contains Ising results, because Huleihel et al. (2021, citing it) still name SR as the Ising state of the art. Non-blocking. |
+
+Novelty search (2026-12-13): web searches for non-feedback Ising capacity bounds 2023–2025, Mohanan–Thangaraj, the ISIT 2018 Mohanan–Rajagopalan–Thangaraj paper, and Poset-Markov channels (arXiv:2506.19305, feedback only). These found no prior certified bracket, no erratum to SR Thm 2.1, and no non-feedback upper bound below $0.5480$.
+
+**Disposition.** Note (`paper_type: note`). `editorial_status` stays `major-update`. The only remaining **blocking** item is the §1.6 Lean gate: Lemmas 1 and 2 are numbered results without Lean backing, and Theorems 1 and 2 depend on them. Lemma 1 is finite-$n$ algebra (golden formula, telescoping, longest-path potential) plus a limit, and is a realistic formalization target. Lemma 2 needs Birch's inequality for a function of a stationary Markov chain, which is heavier. An editorial ruling is the alternative. Non-blocking: Berger–Bonomi and Mohanan–Thangaraj full texts. The SR IEEE Xplore version was not read; the accepted manuscript suffices under §1.3. Not `t-it-ready`.

@@ -14,5 +14,7 @@
   - `referee_markov.py` — exact Birch lower bound (Theorem 2) and floating-point Birch brackets; `markov_input.py` — kernel search and float Birch brackets.
   - `hspks_thm8_check.py` — exact feasibility and objective enclosure for Theorem 8 of Huleihel et al. (Proposition 1); `slsqp_thm8.py` — floating-point minimization of the same objective.
   - `referee_sr_counterexample.py` — exact evaluation of the Sharov–Roth quantity for explicit chains (Proposition 2).
+  - `isw_first_order.py` — floating-point evaluation of the first-order Markov lower bound of Iyengar–Siegel–Wolf (prior-art value 0.5111 quoted in Section I).
   - `referee_bruteforce.py`, `check_bruteforce.py` — brute-force checks of the de Bruijn walk decomposition.
+  - `referee2_upper_indep.py`, `referee2_lower_indep.py`, `referee2_sr_indep.py` — Round-2 referee re-implementations (upper certificate with Decimal-ln trusted base; float Birch bound; float SR quantity).
   - `cert/` — kernels: `Lq_m{3..10}.npy` (test kernels), `K8sym.npy` (order-8 input), `K_sr_*.npy` (auxiliary inputs).
