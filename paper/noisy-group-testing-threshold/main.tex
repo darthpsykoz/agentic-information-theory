@@ -1,0 +1,1060 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Exact-Recovery Threshold of Symmetric-Noise Non-Adaptive Group Testing for Arbitrary Designs},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Group testing, non-adaptive testing, binary symmetric channel, exact recovery, strong converse, Harris inequality, Fourier--Walsh expansion, spatial coupling}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\Qlaw}{\mathbb{Q}}
+\newcommand{\Plaw}{\mathbb{P}}
+
+\title{The Exact-Recovery Threshold of Symmetric-Noise Non-Adaptive Group Testing for Arbitrary Designs}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by an independent adversarial
+referee agent; the results in this draft are supported by complete analytical proofs and reproducible
+numerical checks, and remain awaiting formal Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/noisy-group-testing-threshold.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Exact-Recovery Threshold of Noisy Non-Adaptive Group Testing}{Exact-Recovery Threshold of Noisy Non-Adaptive Group Testing}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact information-theoretic exact-recovery threshold of non-adaptive group testing under symmetric binary-symmetric-channel noise for arbitrary (deterministic or randomized) measurement designs across the entire sublinear sparsity and noise parameter space. Among $n$ items with $k = \lfloor n^\theta \rfloor$ uniform defectives, $\theta \in (0,1)$, each pooled test passes the disjunction of its included items through an independent binary symmetric channel with crossover probability $p \in (0,1/2)$. We prove a strong converse showing that below $k \ln n / B(\theta,p)$ tests, exact recovery fails with probability tending to one for every measurement matrix and every decoder, where $B(\theta,p)$ is a single-letter variational maximum over normalized pool sizes in $[\ln 2, 1]$ trading off per-test mutual information against an exponentially tilted defective-deletion exponent. The converse introduces a $(k-1)$-support deletion comparison that bypasses dependent false-positive swaps, combines inhomogeneous row-wise maximization with a running-maximum convex minorant and Harris's inequality to decouple arbitrary overlapping and repeated rows, controls the tilted walk via Kolmogorov's maximal inequality, concentrates the weak-evidence count by a Fourier--Walsh variance bound before uniform without-replacement completion, and collapses heterogeneous row weights via strict concavity on $[\ln 2,1]$. Exact convex duality matches this universal converse to the known polynomial-time spatially coupled achievability threshold, characterizing the complete three-regime phase diagram and clarifying what separates symmetric noise from general asymmetric and one-sided channels.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Group testing, non-adaptive measurement designs, binary symmetric channel, exact recovery, strong converse, Harris inequality, Fourier--Walsh expansion, spatial coupling.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{G}{roup} testing, introduced by Dorfman~\cite{Dorfman43}, seeks to identify a small subset $S \subseteq \{1,\dots,n\}$ of $k$ defective items from a population of size $n$ using as few pooled binary tests as possible. In the canonical sublinear sparsity regime $k = \lfloor n^\theta \rfloor$ with $\theta \in (0,1)$ and $S$ drawn uniformly from all $k$-subsets of $\{1,\dots,n\}$, the information-theoretic yardstick is the counting bound $\log_2 \binom{n}{k} \sim (1-\theta) k \log_2 n$. In \emph{non-adaptive} group testing, all $T$ test pools are specified in advance by a binary measurement matrix $M \in \{0,1\}^{T \times n}$ (deterministic or randomized, independent of $S$), and a decoder observes the $T$ noisy test outcomes and outputs an estimate $\hat S$. Under symmetric binary-symmetric-channel ($\mathrm{BSC}(p)$) noise with crossover probability $p \in (0,1/2)$, each test flips the noiseless Boolean disjunction of its pool independently with probability $p$. A central problem surveyed by Aldridge, Johnson, and Scarlett~\cite{AldridgeJohnsonScarlett19} is to determine the exact-recovery capacity $C(\theta,p)$, defined as the supremum of rates $R > 0$ for which exact recovery $\Prob(\hat S \ne S) \to 0$ is achievable with $T \le \log_2\binom{n}{k}/R$ tests using \emph{arbitrary} non-adaptive measurement designs.
+
+In the noiseless limit ($p = 0$), this question was completely resolved by Coja-Oghlan, Gebhard, Hahn-Klimroth, and Loick~\cite{CojaOghlanEtAl20TIT,CojaOghlanEtAl21CPC}: for every $\theta \in (0,1)$, the exact non-adaptive threshold over all measurement matrices is
+\begin{equation}\label{eq:noiseless-threshold}
+  m_{\inf}(n,k)
+  = \max\!\left\{\frac{1-\theta}{\ln 2},\; \frac{\theta}{(\ln 2)^2}\right\} k \ln n,
+\end{equation}
+which is attained in polynomial time by spatially coupled test designs. Thus non-adaptive testing matches the counting bound ($C(\theta,0) = 1$) if and only if $\theta \le \frac{\ln 2}{1+\ln 2} \approx 0.4094$, and incurs a strict non-adaptivity penalty above that critical sparsity.
+
+Under $\mathrm{BSC}(p)$ noise with $p \in (0,1/2)$, understanding the arbitrary-design exact-recovery threshold proved substantially harder. For sufficiently small $\theta$, Scarlett and Cevher~\cite{ScarlettCevher16SODA,ScarlettCevher16ISIT,ScarlettCevher17} proved that random Bernoulli designs with maximum-likelihood (ML) decoding achieve the channel-capacity counting bound $C(\theta,p) = 1 - h_2(p)$, where $h_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$, matching the universal Fano converse. (By contrast, under \emph{approximate} recovery allowing $o(k)$ errors, rate $1 - h_2(p)$ is achievable for all $\theta \in (0,1)$~\cite{AldridgeJohnsonScarlett19,CojaOghlanEtAl25}.) For moderate and large $\theta$, however, exact recovery exhibits a gap below $1 - h_2(p)$ whose precise value over arbitrary matrices remained open~\cite{AldridgeJohnsonScarlett19,ScarlettJohnson20}.
+
+Two major recent advances established sharp thresholds for \emph{structured random ensembles}. First, Chen and Scarlett~\cite{ChenScarlett25} derived exact asymptotic exact-recovery thresholds for i.i.d.\ Bernoulli designs and near-constant-column-weight designs under optimal ML decoding. Second, Coja-Oghlan, Hahn-Klimroth, Hintze, Kaaser, Krieg, Rolvien, and Scheftelowitsch~\cite{CojaOghlanEtAl25} developed a spatially coupled design paired with a polynomial-time exact-recovery algorithm (SPEX) that achieves the constant-column-weight threshold across the entire parameter space $(\theta,p) \in (0,1)\times(0,1/2)$, together with a matching converse restricted to constant-column-weight ensembles~\cite[Theorem~1.4]{CojaOghlanEtAl25}. Whether a cleverly constructed inhomogeneous, correlated, or deterministic measurement matrix could outperform constant-column and spatially coupled designs—and thereby surpass the SPEX threshold—remained an open problem~\cite{AldridgeJohnsonScarlett19,ChenScarlett25,CojaOghlanEtAl25}.
+
+\subsection{Main Contributions and Quantitative Positioning Against Prior Art}
+
+We settle this question completely for symmetric $\mathrm{BSC}(p)$ noise across the entire square $(\theta,p) \in (0,1) \times (0,1/2)$. Specifically, we prove an unrestricted \emph{strong converse} holding for every sequence of deterministic or randomized non-adaptive measurement matrices $M \in \{0,1\}^{T \times n}$ and every decoder, and show by exact convex duality that its single-letter variational constant coincides identically with the spatially coupled SPEX achievability threshold of~\cite{CojaOghlanEtAl25}. Consequently, spatially coupled designs with polynomial-time decoding are information-theoretically optimal among \emph{all} non-adaptive designs for every $(\theta,p) \in (0,1)\times(0,1/2)$.
+
+Table~\ref{tab:prior-art} positions our results quantitatively against the strongest prior literature, identifying the specific technical barrier overcome, the new analytical ingredients introduced, and the sharpness attained.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Positioning Against Strongest Prior Results in Non-Adaptive Group Testing}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}%
+>{\raggedright\arraybackslash}p{2.3cm}%
+>{\raggedright\arraybackslash}p{3.4cm}%
+>{\raggedright\arraybackslash}p{3.1cm}%
+>{\raggedright\arraybackslash}p{3.4cm}%
+>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Setting} & \textbf{Strongest Prior Result} & \textbf{Technical Barrier} & \textbf{New Ingredient} & \textbf{Our Result \& Sharpness} \\
+\midrule
+Noiseless ($p=0$), arbitrary designs &
+Exact threshold $m_{\inf}$ in~\eqref{eq:noiseless-threshold}~\cite{CojaOghlanEtAl21CPC}. &
+Relies on hard masking ($0$ cannot flip to $1$), which breaks under $\mathrm{BSC}(p)$. &
+Soft log-likelihood deletion comparison with exponential tilting. &
+Recovered exactly as the $p \to 0^+$ limit (Proposition~\ref{prop:phase}). \\
+\addlinespace[4pt]
+$\mathrm{BSC}(p)$, small $\theta$, arbitrary designs &
+$C(\theta,p) = 1 - h_2(p)$ for $\theta$ small enough~\cite{ScarlettCevher16SODA,ScarlettCevher16ISIT,ScarlettCevher17}. &
+Global Fano / information-spectrum converse ignores local defective masking. &
+Simultaneous global $I(x)$ and local tilted-deletion $F(x)$ constraints. &
+Exact boundary $\theta_0(p)$ characterized; $C(\theta,p) = 1-h_2(p)$ iff $\theta \le \theta_0(p)$. \\
+\addlinespace[4pt]
+$\mathrm{BSC}(p)$, restricted random ensembles &
+Exact ML thresholds for Bernoulli / near-constant-column~\cite{ChenScarlett25}; poly-time SPEX achievability \& constant-column converse~\cite{CojaOghlanEtAl25}. &
+Ensemble converses exploit i.i.d.\ or regular column symmetry and homogeneous pool sizes. &
+Row trimming, degree-$D$ hub revelation, row-wise $\max_s$ accounting, Harris/FKG decoupling, Fourier--Walsh concentration, and concavity on $[\ln 2,1]$. &
+Matches SPEX threshold identically via exact convex duality (Proposition~\ref{prop:duality}). \\
+\addlinespace[4pt]
+$\mathrm{BSC}(p)$, \textbf{arbitrary designs}, all $(\theta,p)\in(0,1)\times(0,1/2)$ &
+Gap between Fano upper bound $1-h_2(p)$ and SPEX / ML achievability for $\theta > \theta_0(p)$~\cite{AldridgeJohnsonScarlett19,ChenScarlett25,CojaOghlanEtAl25}. &
+Correlated overlaps, repeated rows, high-degree hubs, and heterogeneous row/column weights defeat swap converses. &
+$(k-1)$-support deletion + running-maximum convex minorant + Harris/FKG + Kolmogorov tilt + Fourier--Walsh + uniform completion. &
+\textbf{Exact strong converse} $C(\theta,p) = \tau B(\theta,p)/\ln 2$ across all $(\theta,p)$ (Theorem~\ref{thm:main}). \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Four further structural findings emerge from the proof:
+\begin{enumerate}
+  \item \emph{Exact single-letter formula:} Writing $\tau = 1-\theta$, $\lambda = \ln((1-p)/p)$, and $h(u) = -u\ln u - (1-u)\ln(1-u)$ (in nats), define for $x \ge 0$ and $s \in [0, 1/2]$ the per-test mutual information $I(x) = h(p + (1-2p)e^{-x}) - h(p)$ and the deletion-exponent function $F(x) = \max_{0 \le s \le 1/2} \frac{x g_s(e^{-x})}{\theta + s\tau}$, where $g_s(q) = -\ln(1 - q a(s))$ and $a(s) = 1 - (1-p)e^{-s\lambda} - p e^{s\lambda}$. Then $C(\theta,p) = \tau B(\theta,p)/\ln 2$, where $B(\theta,p) = \max_{x \in [\ln 2, 1]} \min\{I(x)/\tau, F(x)\}$ (Theorem~\ref{thm:main}).
+  \item \emph{No benefit from heterogeneous pool sizes:} Because clipping $x \ge 0$ to $[\ln 2, 1]$ weakly increases both $I(x)$ and $F(x)$ and both functions are strictly concave on $[\ln 2, 1]$ (Proposition~\ref{prop:concavity}), mixing large and small test pools cannot beat a uniform normalized pool size $x^*(\theta,p) \in [\ln 2, 1]$.
+  \item \emph{Exact three-regime phase diagram:} For every $p \in (0,1/2)$, there exist unique critical sparsity exponents $0 < \theta_0(p) < \theta_1(p) < 1$ partitioning $(0,1)$ into an \emph{information-limited} regime ($\theta \le \theta_0(p)$, $x^* = \ln 2$, $C(\theta,p) = 1 - h_2(p)$), a \emph{balanced crossing} regime ($\theta_0(p) < \theta < \theta_1(p)$, $x^* \in (\ln 2, x_F)$ solving $I(x^*)/\tau = F(x^*)$), and a \emph{deletion-limited} regime ($\theta \ge \theta_1(p)$, $x^* = x_F(\theta,p) \in (\ln 2, 1)$ maximizing $F$), with the balanced window collapsing to $\frac{\ln 2}{1+\ln 2}$ as $p \to 0^+$ (Proposition~\ref{prop:phase}).
+  \item \emph{Scope boundary for asymmetric and one-sided channels:} Our analysis explains why the deletion-comparison tilting retains nonnegative drift ($s^*(x) < s_0$) across all interior asymmetric channels $0 < p_{01} < p_{11} < 1$, while pinpointing the two remaining obstructions outside symmetric $\mathrm{BSC}(p)$ noise: channel-dependent clipping and concavity when $x_I(p_{01}, p_{11}) \ne \ln 2$, and unbounded likelihood steps on one-sided boundary channels ($p_{01} = 0$ or $p_{11} = 1$) (Section~\ref{sec:discussion}).
+\end{enumerate}
+
+\subsection{Proof Architecture and High-Level Intuition}
+
+Establishing a universal converse for arbitrary noisy designs faces five compounding obstacles: (i) arbitrarily heavy rows or high-degree ``hub'' columns can induce long-range dependencies; (ii) direct swap converses (comparing $S$ to $(S \setminus \{i\}) \cup \{j\}$) must control dependent false-positive log-likelihood scores across overlapping pools; (iii) an arbitrary matrix may mix different row weights within a single column and across columns; (iv) a column's incident pools may overlap arbitrarily or even be duplicated verbatim, destroying independence of masking indicators; and (v) the exact terminal lower tail $\Prob(S_u \le t)$ of a $\pm\lambda$ random walk is not even monotone in the number of steps $u$ due to lattice parity effects.
+
+Our proof dismantles these five obstacles in sequence:
+\begin{enumerate}
+  \item \emph{Regularization without loss (Section~\ref{sec:info}):} After fixing a deterministic matrix by averaging, rows of weight $> 4nL/k$ are almost surely positive and are zeroed out; the remaining $O(nL^2)$ incidences force at most $|H| = O(n/L^2)$ columns to have degree $> D = \lceil L^4 \rceil$. Revealing the statuses of $H$ and deleting $H$ from all rows allows exact simulation of the original outputs while costing only $O(k/L) = o(kL)$ nats of information. With all column degrees capped at $D$, a Doob-martingale transposition coupling bounds the variance of the test log-likelihood ratio by $O(k D^2 + T) = o((kL)^2)$, yielding the global constraint $\sum_{j=1}^T I(x_j) \ge (\tau - o(1)) k L$ via the Verd\'u--Han inequality~\cite{VerduHan94}.
+  \item \emph{Auxiliary $(k-1)$-support deletion comparison (Section~\ref{sec:deletion}):} Rather than swapping defectives with non-defectives, we compare $P_S$ directly against $P_{S \setminus \{i\}}$ on auxiliary supports of size $k-1$. Because distinct extensions $S' \cup \{i\}$ of a fixed $(k-1)$-subset $S'$ receive disjoint decoder probabilities summing to at most $1$, any successful decoder must ensure that every unrevealed defective $i \in S \setminus H$ achieves deletion log-likelihood ratio $W_i > t = (\tau - \eta)L$. Crucially, $W_i$ depends only on rows in which $i$ is the \emph{unique} defective, so the scores $\{W_i : i \in S \setminus H\}$ are conditionally independent given $S$ for \emph{every} matrix (including matrices with repeated rows).
+  \item \emph{Inhomogeneous row-wise maximization:} Assigning each unrevealed item $i \notin H$ the budget $c_i = \sum_{j \ni i} \max_{s \in [0,1/2]} g_s(q_j)/b_s$ places $\max_s$ \emph{inside} the sum over incident rows. Double-counting incidences relates $\frac{1}{n}\sum_{i \notin H} c_i$ to $\frac{1}{k}\sum_j F(x_j)$; hence if $\sum_j F(x_j) \le (1-3\delta)kL$, a linear fraction $|J| = \Omega(n)$ of items satisfy the tilted cumulant bound $G_i(s) \le (1-\delta)b_s L$ \emph{simultaneously for all $s \in [0,1/2]$}, defeating arbitrary within-column row-weight heterogeneity.
+  \item \emph{Running-maximum convex minorant, Harris/FKG decoupling, and exponential tilting:} To restore monotonicity despite lattice parity, we replace the terminal event $\{S_u \le t\}$ by the running-maximum event $\{\max_{0 \le r \le u} S_r \le t\}$ with probability $w(u)$, and average its tail into $f(u) = \frac{1}{D+1}\sum_{v=u}^D w(v)$ on $\{0,\dots,D\}$. This $f$ is non-increasing, discrete-convex, and within a polynomial factor $1/(D+1)$ of $w(u)$. On a slightly thinned i.i.d.\ background $A \sim \mathrm{Bernoulli}(\rho)^{\otimes n}$ with $\rho = (1-1/L)k/n$, sequential hybrid replacement plus Harris's inequality~\cite{Harris60,FKG71} proves $\E[f(U_i)] \ge \E[f(V_i)]$, turning arbitrary row overlaps and duplicates into an advantage for the converse. In the resulting independent model, exponential tilting at the unique drift-matched $s \in [0,1/2]$ keeps all partial-sum means nonnegative and variance $O(L)$, so Kolmogorov's maximal inequality~\cite{Billingsley95} yields $\E[w(V_i)] \ge n^{-\theta + \delta\theta/2}$.
+  \item \emph{Fourier--Walsh concentration, exchangeable completion, and concavity (Sections~\ref{sec:deletion}--\ref{sec:concavity}):} Expanding $X_i = \1_{\{i \notin A\}} f(U_i)$ in the orthonormal Fourier--Walsh basis of $\mathrm{Bernoulli}(\rho)^{\otimes n}$ shows $\Var(\sum_{i \in J} X_i) \le K \mu = o(\mu^2)$ because each background bit influences at most $K = 1 + 4DnL/k$ items. Completing $A$ uniformly without replacement to a $k$-subset $S$ produces an exact uniform support in which $W_{\mathrm{samp}} = \sum_{i \in J \cap (S \setminus A)} X_i \to \infty$ in probability, forcing $\Prob(\forall i \in S \setminus H : W_i > t) \le \E[e^{-W_{\mathrm{samp}}}] + o(1) = o(1)$ and contradicting nonvanishing success. Finally, clipping and strict concavity of $I$ and $F$ on $[\ln 2, 1]$ aggregate the two row-sum inequalities via Jensen's inequality into $T B(\theta,p) \ge (1-o(1))kL$.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:model} formulates the model and states Theorem~\ref{thm:main} and Proposition~\ref{prop:phase} together with numerical evaluations in Table~\ref{tab:numerics}. Section~\ref{sec:info} establishes the trimming reduction and the global information-spectrum bound. Section~\ref{sec:deletion} proves the local deletion evidence bound via Lemmas~\ref{lem:deletion}--\ref{lem:completion}. Section~\ref{sec:concavity} establishes clipping and strict concavity on $[\ln 2,1]$, proves exact convex duality with the SPEX threshold, and completes the proofs of Theorem~\ref{thm:main} and Proposition~\ref{prop:phase}. Section~\ref{sec:discussion} discusses the extension to asymmetric and one-sided channels together with open problems. Routine second-derivative calculations for $F'' < 0$ and uniform row-probability estimates are deferred to Appendices~\ref{app:concavity} and~\ref{app:uniform}.
+
+\section{Problem Formulation and Main Results}\label{sec:model}
+
+Fix a sparsity exponent $\theta \in (0,1)$ and a symmetric noise parameter $p \in (0, 1/2)$. Set
+\begin{equation}\label{eq:params}
+  \tau := 1 - \theta \in (0,1), \qquad
+  \lambda := \ln\frac{1-p}{p} > 0, \qquad
+  k := \lfloor n^\theta \rfloor, \qquad
+  L := \ln n.
+\end{equation}
+Throughout the paper, $\ln$ denotes the natural logarithm, $h(u) := -u\ln u - (1-u)\ln(1-u)$ is the binary entropy in nats (with $0\ln 0 := 0$), $h_2(u) := h(u)/\ln 2$ is the binary entropy in bits, and $\DKL(u \| v) := u\ln(u/v) + (1-u)\ln((1-u)/(1-v))$ is the binary Kullback--Leibler divergence in nats. Write $[n] := \{1,\dots,n\}$ and $\calS_m := \binom{[n]}{m}$ for the collection of $m$-element subsets of $[n]$.
+
+A defective set $S \in \calS_k$ is chosen uniformly at random. A \emph{non-adaptive measurement design} with $T = T_n$ tests is a (possibly random) binary matrix $M \in \{0,1\}^{T \times n}$ drawn independently of $S$ and the channel noise. Identifying each row $j \in [T]$ with its test pool $R_j^{(0)} := \{i \in [n] : M_{ji} = 1\}$, the test outputs $Y^{(0)} = (Y_1^{(0)},\dots,Y_T^{(0)}) \in \{0,1\}^T$ are generated by passing the Boolean disjunction through independent $\mathrm{BSC}(p)$ channels:
+\begin{equation}\label{eq:channel}
+  Y_j^{(0)} = \1\!\left\{R_j^{(0)} \cap S \ne \emptyset\right\} \oplus Z_j,
+  \qquad Z_1,\dots,Z_T \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Bernoulli}(p),
+\end{equation}
+where $\oplus$ denotes addition modulo $2$ and $(Z_1,\dots,Z_T)$ is independent of $(M, S)$. A (possibly randomized) \emph{decoder} is a Markov kernel $D(\cdot \mid M, y)$ outputting an estimate $\hat S \subseteq [n]$ given $(M, Y^{(0)})$.
+
+\begin{definition}[Achievable Rate and Exact-Recovery Capacity]\label{def:capacity}
+A rate $R > 0$ (in bits per test) is \emph{achievable} under exact recovery if there exists a sequence of non-adaptive designs with $T_n \le \log_2\binom{n}{k}/R$ tests and decoders $\hat S_n$ such that $\Prob(\hat S_n \ne S) \to 0$ as $n \to \infty$. The \emph{exact-recovery capacity} is
+\[
+  C(\theta, p) := \sup\{R > 0 : R \text{ is achievable}\}.
+\]
+\end{definition}
+
+Because $\log_2\binom{n}{k} = (1 + o(1)) \frac{\tau}{\ln 2} k L$, a rate $R$ corresponds to $T_n \sim \frac{\tau}{R \ln 2} k L$ tests.
+
+To state our single-letter characterization, define for $s \in [0, 1/2]$ and $q \in [0, 1]$ the functions
+\begin{align}
+  a(s) &:= 1 - (1-p)e^{-s\lambda} - p e^{s\lambda}, \label{eq:def-a}\\
+  g_s(q) &:= -\ln\bigl(1 - q a(s)\bigr), \label{eq:def-g}\\
+  b_s &:= \theta + s \tau = s + (1-s)\theta. \label{eq:def-b}
+\end{align}
+Note that $a(0) = 0$, $a'(s) = \lambda((1-p)e^{-s\lambda} - p e^{s\lambda}) > 0$ on $[0, 1/2)$, $a'(1/2) = 0$, and $a(s)$ attains its maximum $a(1/2) = 1 - 2\sqrt{p(1-p)} \in (0,1)$ at $s = 1/2$; hence $0 \le q a(s) < 1$ and $g_s(q) \in [0, -\ln(1-a(1/2))]$ is finite and smooth on $[0,1] \times [0,1/2]$. For normalized pool size $x \ge 0$, define the per-test mutual information and deletion-exponent functionals
+\begin{align}
+  I(x) &:= h\!\left(p + (1-2p)e^{-x}\right) - h(p), \label{eq:def-I}\\
+  F(x) &:= \max_{0 \le s \le 1/2} \frac{x g_s(e^{-x})}{b_s}, \label{eq:def-F}
+\end{align}
+and define the single-letter threshold constant
+\begin{equation}\label{eq:def-B}
+  B(\theta, p) := \max_{x \in [\ln 2, 1]} \min\!\left\{\frac{I(x)}{\tau},\; F(x)\right\}.
+\end{equation}
+Continuity of $I$ and $F$ on $[\ln 2, 1]$ ensures that the maximum in~\eqref{eq:def-B} is attained; in fact, strict concavity (Proposition~\ref{prop:concavity}) implies that the maximizer $x^*(\theta,p) \in [\ln 2, 1]$ is unique.
+
+\begin{theorem}[Exact-Recovery Capacity and Strong Converse for Arbitrary Designs]\label{thm:main}
+Fix any $\theta \in (0,1)$ and $p \in (0, 1/2)$.
+\begin{enumerate}
+  \item \emph{(Strong converse for arbitrary designs)} For every fixed $\varepsilon \in (0,1)$ and every sequence of (deterministic or randomized) non-adaptive designs with $T_n \le (1-\varepsilon) k L / B(\theta,p)$ tests and decoders $\hat S_n$,
+  \[
+    \lim_{n \to \infty} \Prob(\hat S_n = S) = 0.
+  \]
+  \item \emph{(Matching polynomial-time achievability and exact capacity)} Every rate $R < \tau B(\theta,p)/\ln 2$ is achievable (in polynomial time via spatially coupled designs and the SPEX decoder of~\cite{CojaOghlanEtAl25}). Consequently,
+  \begin{equation}\label{eq:capacity-formula}
+    C(\theta, p) = \frac{\tau B(\theta, p)}{\ln 2},
+  \end{equation}
+  and the minimal test count required for exact recovery is $(1 + o(1)) k \ln n / B(\theta, p)$.
+\end{enumerate}
+\end{theorem}
+
+The variational formula~\eqref{eq:def-B} also yields a complete, explicit description of the phase diagram over $(\theta,p) \in (0,1)\times(0,1/2)$ and recovers both the small-$\theta$ Scarlett--Cevher regime~\cite{ScarlettCevher16SODA,ScarlettCevher17} and the noiseless Coja-Oghlan et al.\ threshold~\cite{CojaOghlanEtAl21CPC}.
+
+\begin{proposition}[Three-Regime Phase Diagram and Limiting Cases]\label{prop:phase}
+Fix $p \in (0, 1/2)$.
+\begin{enumerate}
+  \item For every $\theta \in (0,1)$, $F(\cdot;\theta)$ has a unique maximizer $x_F(\theta,p) \in (\ln 2, 1)$, and $\theta \mapsto x_F(\theta,p)$ is strictly decreasing on $(0,1)$.
+  \item There exist unique critical exponents $0 < \theta_0(p) < \theta_1(p) < 1$, defined respectively by $F(\ln 2; \theta_0(p)) = I(\ln 2)/(1-\theta_0(p))$ and $F(x_F(\theta_1(p),p); \theta_1(p)) = I(x_F(\theta_1(p),p))/(1-\theta_1(p))$, such that the unique maximizer $x^*(\theta,p)$ of~\eqref{eq:def-B} satisfies:
+  \begin{itemize}
+    \item \emph{Information-limited regime} ($\theta \in (0, \theta_0(p)]$): $x^*(\theta,p) = \ln 2$ and $C(\theta,p) = 1 - h_2(p)$;
+    \item \emph{Balanced crossing regime} ($\theta \in (\theta_0(p), \theta_1(p))$): $x^*(\theta,p) \in (\ln 2, x_F(\theta,p))$ is the unique solution of $I(x)/\tau = F(x)$, and $C(\theta,p) < 1 - h_2(p)$;
+    \item \emph{Deletion-limited regime} ($\theta \in [\theta_1(p), 1)$): $x^*(\theta,p) = x_F(\theta,p) \in (\ln 2, 1)$ and $C(\theta,p) = \tau F(x_F(\theta,p))/\ln 2 < 1 - h_2(p)$.
+  \end{itemize}
+  \item \emph{(Noiseless limit)} For every fixed $\theta \in (0,1)$, as $p \to 0^+$,
+  \[
+    \lim_{p \to 0^+} B(\theta, p) = \min\!\left\{\frac{\ln 2}{1-\theta},\; \frac{(\ln 2)^2}{\theta}\right\},
+  \]
+  recovering the noiseless threshold~\eqref{eq:noiseless-threshold}, and $\lim_{p \to 0^+} \theta_0(p) = \lim_{p \to 0^+} \theta_1(p) = \frac{\ln 2}{1 + \ln 2}$.
+\end{enumerate}
+\end{proposition}
+
+Table~\ref{tab:numerics} illustrates the exact threshold, critical boundaries $\theta_0(p) < \theta_1(p)$, optimal normalized pool size $x^*(\theta,p)$, and optimal Chernoff tilt $s^*(x^*)$ across representative noise and sparsity levels (computed numerically from~\eqref{eq:def-B} to double precision and rounded to four decimal places). Notably, even moderate symmetric noise ($p = 0.05$ or $0.10$) dramatically shrinks the information-limited regime $\theta_0(p)$ well below the noiseless threshold $\frac{\ln 2}{1+\ln 2} \approx 0.4094$, opening a distinct balanced crossing window $(\theta_0(p), \theta_1(p))$ and pushing the optimal normalized pool size $x^*$ strictly above $\ln 2 \approx 0.6931$ toward $1$.
+
+\begin{table*}[t]
+\centering
+\caption{Numerical Evaluation of Theorem~\ref{thm:main} and Proposition~\ref{prop:phase} (Values Rounded to Four Decimal Places)}
+\label{tab:numerics}
+\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$p$ & $1 - h_2(p)$ & $\theta_0(p)$ & $\theta_1(p)$ & $\theta$ & $x^*(\theta,p)$ & $s^*(x^*)$ & $C(\theta,p)$ (Regime) \\
+\midrule
+$0.01$ & $0.9192$ & $0.1537$ & $0.1627$ & $0.10$ & $0.6931$ & $0.2196$ & $0.9192$ (info-limited) \\
+$0.01$ & $0.9192$ & $0.1537$ & $0.1627$ & $0.16$ & $0.7941$ & $0.2591$ & $0.9128$ (balanced) \\
+$0.01$ & $0.9192$ & $0.1537$ & $0.1627$ & $0.50$ & $0.8002$ & $0.3977$ & $0.3555$ (deletion-limited) \\
+\midrule
+$0.10$ & $0.5310$ & $0.0633$ & $0.0845$ & $0.05$ & $0.6931$ & $0.1857$ & $0.5310$ (info-limited) \\
+$0.10$ & $0.5310$ & $0.0633$ & $0.0845$ & $0.08$ & $0.8887$ & $0.2192$ & $0.5164$ (balanced) \\
+$0.10$ & $0.5310$ & $0.0633$ & $0.0845$ & $0.20$ & $0.9284$ & $0.3072$ & $0.3527$ (deletion-limited) \\
+$0.10$ & $0.5310$ & $0.0633$ & $0.0845$ & $0.50$ & $0.9179$ & $0.4133$ & $0.1582$ (deletion-limited) \\
+$0.10$ & $0.5310$ & $0.0633$ & $0.0845$ & $0.80$ & $0.9155$ & $0.4718$ & $0.0514$ (deletion-limited) \\
+\midrule
+$0.25$ & $0.1887$ & $0.0353$ & $0.0596$ & $0.20$ & $0.9781$ & $0.3092$ & $0.1114$ (deletion-limited) \\
+$0.25$ & $0.1887$ & $0.0353$ & $0.0596$ & $0.50$ & $0.9750$ & $0.4143$ & $0.0501$ (deletion-limited) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{remark}[Verification Status]\label{rem:verification}
+All theorems, propositions, and lemmas in this paper are established by self-contained analytical proofs below, and the calculus bounds, finite-$n$ Harris/FKG and Fourier--Walsh inequalities, and SPEX convex-duality identity were additionally stress-tested numerically (matching $1/F(x)$ to the SPEX KL threshold to relative accuracy $4 \times 10^{-13}$). Formal mechanization of the proofs in Lean~4 has not yet been completed and is left for follow-up verification; supplementary scripts and verification artifacts are archived at the repository linked on the title page.
+\end{remark}
+
+\section{Trimming, Revelation, and the Global Information Bound}\label{sec:info}
+
+Throughout Sections~\ref{sec:info} and~\ref{sec:deletion}, fix $\theta \in (0,1)$, $p \in (0, 1/2)$, and a sequence (or subsequence) of population sizes $n \to \infty$ along which a sequence of non-adaptive designs with $T = T_n = O(kL)$ tests and decoders $\hat S_n$ satisfies $\Prob(\hat S_n = S) \ge \gamma$ for some constant $\gamma > 0$. By averaging $\Prob(\hat S_n = S \mid M)$ over the randomness of the measurement matrix $M$, we may fix for each $n$ a deterministic matrix $M^{(0)} \in \{0,1\}^{T \times n}$ achieving $\Prob(\hat S_n = S) \ge \gamma$ under a (possibly randomized) Markov-kernel decoder $D_0(\cdot \mid y^{(0)})$.
+
+We first regularize $M^{(0)}$ so that both maximum row weight and maximum column degree are tightly controlled while preserving the success probability up to $o(1)$.
+
+\begin{lemma}[Row-Size Trimming and High-Degree Column Revelation]\label{lem:trim}
+Under the standing hypotheses ($T = O(kL)$ and $\Prob(\hat S_n = S) \ge \gamma > 0$ for deterministic $M^{(0)}$), let $D := \lceil L^4 \rceil$. Construct:
+\begin{enumerate}
+  \item $M^{(1)} \in \{0,1\}^{T \times n}$ by replacing every row $j$ of $M^{(0)}$ of weight $r_j^{(0)} := |R_j^{(0)}| > 4nL/k$ with the all-zero row;
+  \item the high-degree column set $H := \{i \in [n] : \deg_{M^{(1)}}(i) > D\}$; and
+  \item $M^{(2)} \in \{0,1\}^{T \times n}$ by zeroing out all columns $i \in H$ in $M^{(1)}$, with rows $R_j := R_j^{(1)} \setminus H$, row sizes $r_j := |R_j| \le 4nL/k$, and normalized sizes $x_j := k r_j / n \in [0, 4L]$.
+\end{enumerate}
+Then $|H| = O(n / L^2)$, every column of $M^{(2)}$ has degree at most $D$ (and columns in $H$ have degree $0$), and there exists a Markov-kernel decoder $D_{\mathrm{mod}}(\cdot \mid o)$ observing $O := (X_H, Y)$—where $X_H := (\1\{h \in S\})_{h \in H}$ and $Y = (Y_1,\dots,Y_T)$ are the $\mathrm{BSC}(p)$ test outputs of $M^{(2)}$—whose exact-recovery probability satisfies $\Prob(\hat S_{\mathrm{mod}} = S) \ge \gamma - o(1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mathcal{B} := \{j \in [T] : r_j^{(0)} > 4nL/k\}$ be the set of trimmed rows, and let $E_{\mathrm{big}}$ be the event that $R_j^{(0)} \cap S \ne \emptyset$ for every $j \in \mathcal{B}$. For each $j \in \mathcal{B}$, if $r_j^{(0)} > n - k$ then $\Prob(R_j^{(0)} \cap S = \emptyset) = 0$; otherwise,
+\[
+  \Prob(R_j^{(0)} \cap S = \emptyset)
+  = \prod_{\ell=0}^{k-1} \left(1 - \frac{r_j^{(0)}}{n - \ell}\right)
+  \le \left(1 - \frac{r_j^{(0)}}{n}\right)^k
+  \le \exp\!\left(-\frac{k r_j^{(0)}}{n}\right)
+  < e^{-4L} = n^{-4}.
+\]
+By a union bound, $\Prob(E_{\mathrm{big}}^c) \le T n^{-4} = O(k L n^{-4}) = o(1)$.
+
+In $M^{(1)}$, each row has weight at most $4nL/k$, so the total number of ones in $M^{(1)}$ is at most $T \cdot (4nL/k) = O(n L^2)$. Consequently,
+\[
+  |H| \le \frac{1}{D} \sum_{i=1}^n \deg_{M^{(1)}}(i) = O\!\left(\frac{n L^2}{L^4}\right) = O\!\left(\frac{n}{L^2}\right),
+\]
+and every column of $M^{(2)}$ has degree at most $D$.
+
+Now define a randomized channel simulator mapping $O = (X_H, Y)$ to $\tilde Y = (\tilde Y_1,\dots,\tilde Y_T) \in \{0,1\}^T$ as follows: for each $j \in [T]$, if $j \in \mathcal{B}$ or if $R_j^{(1)} \cap H$ contains at least one index $h \in H$ with $X_h = 1$ (an event measurable from $X_H$), draw $\tilde Y_j \sim \mathrm{Bernoulli}(1-p)$ independently; otherwise set $\tilde Y_j := Y_j$. On the event $E_{\mathrm{big}}$, every row $j \in \mathcal{B}$ satisfies $R_j^{(0)} \cap S \ne \emptyset$ (so $Y_j^{(0)} \sim \mathrm{Bernoulli}(1-p)$), while for every $j \notin \mathcal{B}$, $R_j^{(0)} \cap S = (R_j^{(1)} \cap H \cap S) \cup (R_j \cap S)$, so $\tilde Y_j$ has the exact conditional distribution of $Y_j^{(0)}$ given $S$, independently across $j$. Hence, defining $D_{\mathrm{mod}}(\cdot \mid o)$ as the composition of this simulator with $D_0$, the total variation distance between $(S, \tilde Y)$ and $(S, Y^{(0)})$ is at most $\Prob(E_{\mathrm{big}}^c) = o(1)$, yielding $\Prob(\hat S_{\mathrm{mod}} = S) \ge \gamma - \Prob(E_{\mathrm{big}}^c) = \gamma - o(1)$.
+\end{IEEEproof}
+
+For any subset $S' \subseteq [n]$, denote by $P_{S'}$ the probability law of the modified observation $O = (X_H, Y)$ when the true defective set is $S'$ (where $X_H$ is the deterministic indicator vector of $S' \cap H$ and $Y_1,\dots,Y_T$ are independent with $Y_j \sim \mathrm{Bernoulli}(1-p)$ if $R_j \cap S' \ne \emptyset$ and $\mathrm{Bernoulli}(p)$ otherwise). We now establish the first of our two row-sum lower bounds.
+
+\begin{proposition}[Global Information-Spectrum Bound]\label{prop:info}
+Under the hypotheses and construction of Lemma~\ref{lem:trim}, the normalized row sizes $x_j = k r_j / n$ of $M^{(2)}$ satisfy
+\begin{equation}\label{eq:info-bound}
+  \sum_{j=1}^T I(x_j) \ge (\tau - o(1)) k L.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Define the reference product measure $Q(x_H, y) := Q_H(x_H) Q_Y(y)$ on $\{0,1\}^{|H|} \times \{0,1\}^T$ as the product of the individual unconditional marginals of $O = (X_H, Y)$ under uniform $S \in \calS_k$:
+\[
+  Q_H(x_H) := \prod_{h \in H} q_H(x_h),
+  \qquad
+  Q_Y(y) := \prod_{j=1}^T q_j(y_j),
+\]
+where $q_H(1) := k/n$, $q_H(0) := 1 - k/n$, and for each row $j \in [T]$, letting $e_j := \Prob(R_j \cap S = \emptyset) = \prod_{\ell=0}^{k-1}(1 - r_j/(n-\ell))$,
+\[
+  q_j(0) := \Prob(Y_j = 0) = e_j(1-p) + (1-e_j)p = p + (1-2p)e_j,
+  \qquad
+  q_j(1) := 1 - q_j(0).
+\]
+Since $k/n \in (0,1)$ (for large $n$) and $p \in (0,1/2)$, $Q(o) > 0$ everywhere. Under $(S, O)$, the information density decomposes as
+\[
+  \ln\frac{P_S(O)}{Q(O)} = L_{\mathrm{rev}} + L_{\mathrm{test}},
+\]
+where
+\[
+  L_{\mathrm{rev}} := \ln\frac{P_S(X_H)}{Q_H(X_H)} = \sum_{h \in H} \ln\frac{1}{q_H(X_h)},
+  \qquad
+  L_{\mathrm{test}} := \sum_{j=1}^T \ln\frac{P_S(Y_j)}{q_j(Y_j)}.
+\]
+
+\emph{Step 1 (Revealed-column term):} Since $q_H(x) \in (0,1)$, we have $L_{\mathrm{rev}} \ge 0$ pointwise, and its expectation under uniform $S$ is
+\[
+  \E[L_{\mathrm{rev}}] = |H| h(k/n) = O\!\left(\frac{n}{L^2} \cdot \frac{k L}{n}\right) = O\!\left(\frac{k}{L}\right) = o(kL).
+\]
+By Markov's inequality, $L_{\mathrm{rev}} = o_{\Prob}(kL)$.
+
+\emph{Step 2 (Expectation of the test term):} For each row $j$, the expectation of $\ln(P_S(Y_j)/q_j(Y_j))$ equals the mutual information $I(S; Y_j) = h(q_j(0)) - h(p) = h(p + (1-2p)e_j) - h(p)$. By Lemma~\ref{lem:uniform-ej} in Appendix~\ref{app:uniform}, $e_j = e^{-x_j} + o(1)$ uniformly over all $j \in [T]$. Since $q_j(0)$ and $p + (1-2p)e^{-x_j}$ both lie in $[p, 1-p]$, where $|h'(u)| = |\ln((1-u)/u)| \le \lambda$, the function $h$ is $\lambda$-Lipschitz on $[p, 1-p]$. Therefore,
+\[
+  \E[L_{\mathrm{test}}]
+  = \sum_{j=1}^T \bigl(h(p + (1-2p)e_j) - h(p)\bigr)
+  = \sum_{j=1}^T I(x_j) + o(T)
+  = \sum_{j=1}^T I(x_j) + o(kL).
+\]
+
+\emph{Step 3 (Doob-martingale variance bound):} Represent $S = \{v_1,\dots,v_k\}$, where $(v_1,\dots,v_k)$ is a uniformly random ordered $k$-tuple of distinct elements of $[n]$, independent of the i.i.d.\ $\mathrm{Bernoulli}(p)$ noise bits $Z_1,\dots,Z_T$. Define the filtration $\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \dots \subseteq \mathcal{F}_{k+T}$ by exposing $v_1,\dots,v_k$ one by one and then $Z_1,\dots,Z_T$ one by one, and let $M_t := \E[L_{\mathrm{test}} \mid \mathcal{F}_t]$.
+
+For $1 \le t \le k$, condition on $(v_1,\dots,v_{t-1})$ and consider any two distinct choices $v_t = a$ and $v_t = b$ in $[n] \setminus \{v_1,\dots,v_{t-1}\}$. Couple the remaining draws $(v_{t+1},\dots,v_k)$ under $v_t = a$ and $v_t = b$ by transposing the labels $a \leftrightarrow b$ whenever they appear in $(v_{t+1},\dots,v_k)$, while using identical noise bits $(Z_1,\dots,Z_T)$. The resulting unordered $k$-subsets $S^{(a)}$ and $S^{(b)}$ either coincide (if $b$ appears among the remaining draws under $v_t = a$) or differ by replacing $a$ with $b$. Because every column of $M^{(2)}$ has degree at most $D$, at most $2D$ rows $j \in [T]$ have different noiseless outputs under $S^{(a)}$ and $S^{(b)}$. Moreover, for every row $j$, $P_S(Y_j) \in \{p, 1-p\}$ and $q_j(Y_j) \in [p, 1-p]$, so $\ln(P_S(Y_j)/q_j(Y_j)) \in [-\lambda, \lambda]$. Altering one row thus changes its log-ratio by at most $2\lambda$, yielding
+\[
+  |L_{\mathrm{test}}(S^{(a)}, Z) - L_{\mathrm{test}}(S^{(b)}, Z)| \le 4\lambda D,
+\]
+and hence $|M_t - M_{t-1}| \le 4\lambda D$ almost surely for all $1 \le t \le k$.
+
+For $t = k + j$ ($1 \le j \le T$), flipping $Z_j$ while holding $S$ and all other noise bits fixed alters only the $j$-th summand of $L_{\mathrm{test}}$, so $|M_{k+j} - M_{k+j-1}| \le 2\lambda$ almost surely. By orthogonality of martingale differences,
+\[
+  \Var(L_{\mathrm{test}})
+  = \sum_{t=1}^{k+T} \E\bigl[(M_t - M_{t-1})^2\bigr]
+  \le 16\lambda^2 k D^2 + 4\lambda^2 T
+  = O(k L^8 + k L)
+  = o\bigl((kL)^2\bigr),
+\]
+since $k = \lfloor n^\theta \rfloor$ grows polynomially in $n$. By Chebyshev's inequality, $L_{\mathrm{test}} = \sum_{j=1}^T I(x_j) + o_{\Prob}(kL)$, and combining Steps~1--3 yields
+\begin{equation}\label{eq:info-density-upper}
+  \ln\frac{P_S(O)}{Q(O)} \le \sum_{j=1}^T I(x_j) + o_{\Prob}(kL).
+\end{equation}
+
+\emph{Step 4 (Verd\'u--Han information-spectrum inequality):} For any threshold $u \in \R$, changing measure from $P_S$ to $Q$ gives the standard Verd\'u--Han bound~\cite{VerduHan94}:
+\begin{align*}
+  \Prob\!\left(\hat S_{\mathrm{mod}} = S,\; \ln\frac{P_S(O)}{Q(O)} \le u\right)
+  &= \frac{1}{\binom{n}{k}} \sum_{S \in \calS_k} \sum_{o : P_S(o) \le e^u Q(o)} P_S(o) D_{\mathrm{mod}}(S \mid o) \\
+  &\le \frac{e^u}{\binom{n}{k}} \sum_{o} Q(o) \sum_{S \in \calS_k} D_{\mathrm{mod}}(S \mid o)
+  \le \frac{e^u}{\binom{n}{k}}.
+\end{align*}
+Since $\Prob(\hat S_{\mathrm{mod}} = S) \ge \gamma - o(1) > 0$, choosing $u = \sum_{j=1}^T I(x_j) + \delta_n k L$ with $\delta_n \to 0$ slowly enough that $\Prob(\ln(P_S(O)/Q(O)) > u) \to 0$ (possible by~\eqref{eq:info-density-upper}) forces $e^u / \binom{n}{k} \ge \gamma/2$ for all large $n$. Because $\ln\binom{n}{k} = k\ln(n/k) + O(k) = (\tau + o(1)) k L$, taking logarithms yields $\sum_{j=1}^T I(x_j) \ge (\tau - o(1)) k L$.
+\end{IEEEproof}
+
+\section{Deletion Comparison and the Local Evidence Bound}\label{sec:deletion}
+
+We now establish the second row-sum lower bound, $\sum_{j=1}^T F(x_j) \ge (1 - o(1)) k L$, which captures the local requirement that no unrevealed defective $i \in S \setminus H$ can be masked or overwhelmed by noise. The argument is organized into four modular lemmas—deletion comparison, Harris/FKG decoupling via a running-maximum convex minorant, exponential tilting with Kolmogorov's maximal inequality, and Fourier--Walsh concentration with exchangeable completion—assembled in Proposition~\ref{prop:deletion}.
+
+\subsection{Auxiliary $(k-1)$-Support Deletion Comparison}
+
+For $S \in \calS_k$ and any unrevealed defective $i \in S \setminus H$, define the deletion log-likelihood ratio
+\begin{equation}\label{eq:def-Wi}
+  W_i := \ln\frac{P_S(O)}{P_{S \setminus \{i\}}(O)}.
+\end{equation}
+Because $i \notin H$, the sets $S$ and $S \setminus \{i\}$ agree on $H$, so $P_S(X_H) = P_{S \setminus \{i\}}(X_H)$ and $P_S, P_{S \setminus \{i\}}$ have identical support. Let $\calU_i(S) := \{j \in [T] : R_j \cap S = \{i\}\}$ be the set of tests in $M^{(2)}$ in which $i$ is the \emph{unique} defective. For every row $j \notin \calU_i(S)$, the noiseless output of row $j$ is identical under $S$ and $S \setminus \{i\}$, so row $j$ cancels from~\eqref{eq:def-Wi}. For every row $j \in \calU_i(S)$, the noiseless output is $1$ under $S$ and $0$ under $S \setminus \{i\}$, so row $j$ contributes $+\lambda$ if $Y_j = 1$ (probability $1-p$ under $P_S$) and $-\lambda$ if $Y_j = 0$ (probability $p$ under $P_S$).
+
+\begin{lemma}[$(k-1)$-Support Deletion Comparison]\label{lem:deletion}
+Fix any $\eta \in (0, \tau)$ and set $t := (\tau - \eta) L$. Under the modified observation law and decoder $D_{\mathrm{mod}}$ of Lemma~\ref{lem:trim}:
+\begin{enumerate}
+  \item The joint probability of exact recovery and a weak deletion score satisfies
+  \begin{equation}\label{eq:deletion-bound}
+    \Prob\!\left(\hat S_{\mathrm{mod}} = S,\; \exists\, i \in S \setminus H : W_i \le t\right)
+    \le e^t \frac{\binom{n}{k-1}}{\binom{n}{k}} = O(n^{-\eta}) = o(1).
+  \end{equation}
+  \item Conditional on $S$, the random variables $\{W_i : i \in S \setminus H\}$ are mutually independent, and each $W_i$ is the sum of $u_i(S) := |\calU_i(S)|$ i.i.d.\ random variables taking value $+\lambda$ with probability $1-p$ and $-\lambda$ with probability $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For Part~(1), apply a union bound over $i \in S \setminus H$, change measure from $P_S$ to $P_{S \setminus \{i\}}$ on $\{W_i \le t\}$, and re-index the pair $(S, i)$ by $(S', i)$ with $S' := S \setminus \{i\} \in \calS_{k-1}$ and $i \in ([n] \setminus H) \setminus S'$:
+\begin{align*}
+  \Prob\!\left(\hat S_{\mathrm{mod}} = S,\; \exists\, i \in S \setminus H : W_i \le t\right)
+  &\le \frac{1}{\binom{n}{k}} \sum_{S \in \calS_k} \sum_{i \in S \setminus H} \sum_{o : P_S(o) \le e^t P_{S \setminus \{i\}}(o)} P_S(o) D_{\mathrm{mod}}(S \mid o) \\
+  &\le \frac{e^t}{\binom{n}{k}} \sum_{S' \in \calS_{k-1}} \sum_{o} P_{S'}(o) \sum_{i \in ([n] \setminus H) \setminus S'} D_{\mathrm{mod}}(S' \cup \{i\} \mid o) \\
+  &\le e^t \frac{\binom{n}{k-1}}{\binom{n}{k}},
+\end{align*}
+where the last inequality holds because for every fixed $S' \in \calS_{k-1}$ and observation $o$, the subsets $S' \cup \{i\}$ are pairwise distinct elements of $\calS_k$, so their decoder probabilities sum to at most $1$. Since $\binom{n}{k-1}/\binom{n}{k} = k/(n-k+1) = O(n^{\theta - 1}) = O(n^{-\tau})$ and $e^t = n^{\tau - \eta}$, the bound is $O(n^{-\eta}) = o(1)$.
+
+For Part~(2), the row sets $\{\calU_i(S) : i \in S \setminus H\}$ are pairwise disjoint (each row $j$ can contain at most one unique defective in $S$, even if $M^{(2)}$ has repeated rows). Since the channel noises $Z_1,\dots,Z_T$ are independent of each other and of $S$, the scores $\{W_i : i \in S \setminus H\}$ are conditionally independent given $S$ with the stated i.i.d.\ sum distribution.
+\end{IEEEproof}
+
+\subsection{Running-Maximum Convex Minorant and Harris/FKG Decoupling}
+
+Introduce a slightly thinned i.i.d.\ background set $A \subseteq [n]$ in which each item $v \in [n]$ is included independently with probability
+\begin{equation}\label{eq:def-rho}
+  \rho := \left(1 - \frac{1}{L}\right)\frac{k}{n}.
+\end{equation}
+For each nonempty row $j \in [T]$ ($r_j \ge 1$), set $q_j := (1-\rho)^{r_j - 1}$. For each unrevealed item $i \notin H$, let $j_1,\dots,j_d$ ($0 \le d \le D$) be the rows of $M^{(2)}$ containing $i$, and define
+\[
+  I_m := \1\!\left\{(R_{j_m} \setminus \{i\}) \cap A = \emptyset\right\} \quad (1 \le m \le d),
+  \qquad
+  U_i := \sum_{m=1}^d I_m.
+\]
+Thus $U_i$ counts how many rows incident to $i$ avoid the background $A \setminus \{i\}$. Each indicator $I_m$ has marginal $\Prob(I_m = 1) = q_{j_m}$ (including singleton rows $r_{j_m} = 1$, where $I_m \equiv 1$ and $q_{j_m} = 1$), but the indicators $(I_1,\dots,I_d)$ can be strongly correlated when rows overlap or repeat. Let $I'_1,\dots,I'_d$ be independent $\mathrm{Bernoulli}(q_{j_m})$ random variables independent of $A$, and set $V_i := \sum_{m=1}^d I'_m$.
+
+Let $\xi_1, \xi_2, \dots$ be i.i.d.\ random variables taking value $+\lambda$ with probability $1-p$ and $-\lambda$ with probability $p$, with partial sums $S_r := \sum_{\ell=1}^r \xi_\ell$ ($S_0 := 0$). For integers $0 \le u \le D$ and $t > 0$, define the running-maximum survival probability and its averaged minorant
+\begin{equation}\label{eq:def-wf}
+  w(u) := \Prob\!\left(\max_{0 \le r \le u} S_r \le t\right),
+  \qquad
+  f(u) := \frac{1}{D+1} \sum_{v=u}^D w(v).
+\end{equation}
+Notice that $w(0) = 1$ (since $t > 0$) and $w(u)$ is non-increasing in $u$, whereas the terminal probability $\Prob(S_u \le t)$ can oscillate with $u$ due to lattice parity.
+
+\begin{lemma}[Convex Minorant and Harris/FKG Decoupling]\label{lem:harris}
+For every $t > 0$ and every $i \notin H$:
+\begin{enumerate}
+  \item On $\{0,\dots,D\}$, $f$ is non-increasing and discrete-convex (i.e., $f(u+1) - f(u)$ is non-decreasing in $u \in \{0,\dots,D-1\}$), and satisfies
+  \begin{equation}\label{eq:f-sandwich}
+    \frac{w(u)}{D+1} \le f(u) \le w(u) \qquad \text{for all } 0 \le u \le D.
+  \end{equation}
+  \item Decoupling the row indicators weakly decreases the expectation of $f$:
+  \begin{equation}\label{eq:harris-decouple}
+    \E[f(U_i)] \ge \E[f(V_i)].
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For Part~(1), for $0 \le u \le D-1$ we have the telescoping difference $f(u+1) - f(u) = -w(u)/(D+1) \le 0$, so $f$ is non-increasing. Since $w$ is non-increasing, $u \mapsto -w(u)/(D+1)$ is non-decreasing, so $f$ is discrete-convex on $\{0,\dots,D\}$. Finally, $f(u) \ge w(u)/(D+1)$ by keeping only the $v = u$ term, and $f(u) \le \frac{D-u+1}{D+1} w(u) \le w(u)$ since $w(v) \le w(u)$ for $v \ge u$.
+
+For Part~(2), if $d = 0$ then $U_i = V_i = 0$ and~\eqref{eq:harris-decouple} holds with equality. For $d \ge 1$, interpolate between $U_i$ and $V_i$ by replacing $I_1,\dots,I_d$ one at a time with $I'_1,\dots,I'_d$. At step $m \in \{1,\dots,d\}$, set $\tilde U_m := \sum_{\ell < m} I'_\ell + \sum_{\ell > m} I_\ell \in \{0,\dots,D-1\}$ and define the discrete slope $\Delta f(r) := f(r+1) - f(r)$. Because $I'_m$ is independent of $\tilde U_m$ and has the same mean $q_{j_m}$ as $I_m$,
+\begin{align*}
+  \E[f(\tilde U_m + I_m)] - \E[f(\tilde U_m + I'_m)]
+  &= \E\bigl[I_m \Delta f(\tilde U_m)\bigr] - \E[I'_m]\,\E\bigl[\Delta f(\tilde U_m)\bigr] \\
+  &= \Cov\bigl(I_m,\, \Delta f(\tilde U_m)\bigr) \\
+  &= \E_{I'_{<m}}\!\left[\Cov\bigl(I_m,\, \Delta f(\tilde U_m) \mid I'_{<m}\bigr)\right],
+\end{align*}
+where the law of total covariance drops the between-group term because $I_m$ is independent of $I'_{<m} := (I'_1,\dots,I'_{m-1})$ (so $\E[I_m \mid I'_{<m}] = q_{j_m}$ is constant). Conditional on $I'_{<m}$, both $I_m$ and $\tilde U_m$ are coordinatewise non-increasing functions of the independent Bernoulli variables $(\1\{v \in A\})_{v \in [n] \setminus \{i\}}$. Because $f$ is discrete-convex, $\Delta f$ is non-decreasing, so $\Delta f(\tilde U_m)$ is also a non-increasing function of $(\1\{v \in A\})_{v \ne i}$. By Harris's correlation inequality~\cite{Harris60} (the product-measure case of the FKG inequality~\cite{FKG71}), $\Cov(I_m, \Delta f(\tilde U_m) \mid I'_{<m}) \ge 0$ pointwise in $I'_{<m}$. Summing over $m = 1,\dots,d$ yields $\E[f(U_i)] \ge \E[f(V_i)]$.
+\end{IEEEproof}
+
+\subsection{Exponential Tilting and Kolmogorov Maximal Tail Bound}
+
+For each unrevealed item $i \notin H$, define the row-wise maximized local budget
+\begin{equation}\label{eq:def-ci}
+  c_i := \sum_{j : i \in R_j} \max_{0 \le s \le 1/2} \frac{g_s(q_j)}{b_s}.
+\end{equation}
+Crucially, placing $\max_{0 \le s \le 1/2}$ \emph{inside} the sum over incident rows ensures that the cumulant generating function of the independent model satisfies
+\begin{equation}\label{eq:Gi-dom}
+  G_i(s) := \sum_{j : i \in R_j} g_s(q_j) \le b_s c_i \qquad \text{simultaneously for all } s \in [0, 1/2].
+\end{equation}
+
+\begin{lemma}[Uniform Tilted Tail Lower Bound]\label{lem:tilt}
+Fix $\delta \in (0, 1/3)$ and $\eta \in (0, \min\{\tau, \delta\theta/2\})$, and set $t := (\tau - \eta) L$. Then uniformly over all $i \notin H$ with $c_i \le (1-\delta) L$, for all sufficiently large $n$,
+\begin{equation}\label{eq:tilt-bound}
+  \E[w(V_i)] \ge n^{-\theta + \delta\theta/2}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $i \notin H$ with $c_i \le (1-\delta) L$, and let $j_1,\dots,j_d$ be the rows of $M^{(2)}$ containing $i$. If $d = 0$, then $V_i \equiv 0$ and $\E[w(V_i)] = w(0) = 1 \ge n^{-\theta + \delta\theta/2}$, so assume $d \ge 1$. Consider independent random variables $\zeta_1,\dots,\zeta_d$ defined by $\zeta_m := I'_m \xi_m$, so $\zeta_m = 0$ with probability $1 - q_{j_m}$, $+\lambda$ with probability $q_{j_m}(1-p)$, and $-\lambda$ with probability $q_{j_m} p$. Let $\tilde S_r := \sum_{m=1}^r \zeta_m$ ($0 \le r \le d$) and $W := \tilde S_d$. Because zero increments do not change the running maximum of partial sums, conditioning on $(I'_1,\dots,I'_d)$ yields
+\[
+  \E[w(V_i)] = \Plaw\!\left(\max_{0 \le r \le d} \tilde S_r \le t\right).
+\]
+Furthermore, for each $m$, $\E[e^{-s \zeta_m}] = (1 - q_{j_m}) + q_{j_m}((1-p)e^{-s\lambda} + p e^{s\lambda}) = 1 - q_{j_m} a(s)$, so the cumulant function is
+\[
+  -\ln \E[e^{-s W}] = \sum_{m=1}^d g_s(q_{j_m}) = G_i(s) \le (1-\delta) b_s L \qquad \text{for all } s \in [0, 1/2]
+\]
+by~\eqref{eq:Gi-dom}.
+
+For any $s \in [0, 1/2]$, define the exponentially tilted probability measure $\Qlaw_s$ by
+\[
+  \frac{d\Qlaw_s}{d\Plaw} := \exp\bigl(-s W + G_i(s)\bigr).
+\]
+Under $\Qlaw_s$, the increments $\zeta_1,\dots,\zeta_d$ remain independent; differentiating $G_i(s) = -\ln\E_{\Plaw}[e^{-sW}]$ yields the increment means
+\[
+  \mu_m(s) := \E_{\Qlaw_s}[\zeta_m] = \frac{q_{j_m} a'(s)}{1 - q_{j_m} a(s)} \ge 0 \qquad (s \in [0, 1/2]),
+\]
+since $a'(s) \ge 0$ on $[0, 1/2]$ with $a'(1/2) = 0$. Consequently, the partial-sum means $m_r(s) := \E_{\Qlaw_s}[\tilde S_r] = \sum_{\ell=1}^r \mu_\ell(s)$ are non-decreasing in $r$ and satisfy $0 \le m_r(s) \le m_d(s) = G_i'(s)$ for all $0 \le r \le d$, with $G_i'(1/2) = 0$. Moreover, under $\Qlaw_s$, the probability that $\zeta_m \ne 0$ is
+\[
+  \tilde q_{j_m}(s) = \frac{q_{j_m}(1 - a(s))}{1 - q_{j_m} a(s)} \le q_{j_m}
+\]
+(since $a(s) \ge 0$ and $q_{j_m} \in [0,1]$). Because $|\zeta_m| \le \lambda$ and $g_{1/2}(q) = -\ln(1 - q a(1/2)) \ge q a(1/2)$, the total variance under $\Qlaw_s$ satisfies the uniform bound
+\begin{equation}\label{eq:tilt-var}
+  \Var_{\Qlaw_s}(W)
+  \le \lambda^2 \sum_{m=1}^d \tilde q_{j_m}(s)
+  \le \lambda^2 \sum_{m=1}^d q_{j_m}
+  \le \frac{\lambda^2}{a(1/2)} G_i(1/2)
+  \le \frac{\lambda^2}{a(1/2)} L,
+\end{equation}
+using $b_{1/2} = \frac{1+\theta}{2} < 1$ and $G_i(1/2) \le (1-\delta)b_{1/2} L \le L$.
+
+Set $m_n := L^{2/3}$, so $t - 2m_n > 0$ for all large $n$. Choose $s \in [0, 1/2]$ as follows: if $G_i'(0) \le t - 2m_n$, set $s := 0$; otherwise, since $G_i'$ is continuous on $[0, 1/2]$ with $G_i'(0) > t - 2m_n > 0 = G_i'(1/2)$, pick $s \in (0, 1/2)$ such that $G_i'(s) = t - 2m_n$. Define the centered-deviation event
+\[
+  E := \left\{\max_{0 \le r \le d} \bigl|\tilde S_r - m_r(s)\bigr| \le m_n\right\}.
+\]
+By Kolmogorov's maximal inequality for sums of independent zero-mean variables~\cite[Theorem~22.4]{Billingsley95} and~\eqref{eq:tilt-var},
+\[
+  \Qlaw_s(E) \ge 1 - \frac{\Var_{\Qlaw_s}(W)}{m_n^2} \ge 1 - \frac{\lambda^2}{a(1/2)} L^{-1/3} = 1 - o(1),
+\]
+uniformly over $i$. On the event $E$:
+\begin{itemize}
+  \item Every partial sum obeys $\tilde S_r \le m_r(s) + m_n \le G_i'(s) + m_n \le (t - 2m_n) + m_n < t$;
+  \item The terminal tilt satisfies $s W \ge s(t - 3m_n)$ (trivially if $s = 0$, and because $W = \tilde S_d \ge G_i'(s) - m_n = t - 3m_n$ if $s > 0$).
+\end{itemize}
+Undoing the exponential tilt on $E$ gives
+\begin{align*}
+  \E[w(V_i)]
+  \ge \E_{\Qlaw_s}\!\left[e^{s W - G_i(s)} \1_E\right]
+  &\ge \Qlaw_s(E) \exp\!\bigl(-G_i(s) + s(t - 3m_n)\bigr) \\
+  &\ge (1 - o(1)) \exp\!\Bigl(\bigl(-(1-\delta) b_s + s(\tau - \eta)\bigr) L - 3 s L^{2/3}\Bigr).
+\end{align*}
+Using $b_s = \theta + s\tau$, the coefficient of $L$ in the exponent simplifies to
+\[
+  -(1-\delta)(\theta + s\tau) + s\tau - s\eta
+  = -\theta + \delta b_s - s\eta
+  \ge -\theta + \delta\theta - \frac{1}{2}\eta
+  > -\theta + \frac{3}{4}\delta\theta,
+\]
+since $s \in [0, 1/2]$ and $\eta < \delta\theta/2$. Because $3 s L^{2/3} \le \frac{3}{2} L^{2/3} = o(L)$, we conclude that $\E[w(V_i)] \ge n^{-\theta + \delta\theta/2}$ for all sufficiently large $n$, uniformly over all $i \notin H$ with $c_i \le (1-\delta) L$.
+\end{IEEEproof}
+
+\subsection{Fourier--Walsh Concentration and Exchangeable Completion}
+
+Let $J \subseteq [n] \setminus H$ be a deterministic set of unrevealed items of size $|J| = \Omega(n)$ such that $c_i \le (1-\delta) L$ for every $i \in J$. Define the bounded random variables
+\begin{equation}\label{eq:def-Xi}
+  X_i := \1\{i \notin A\}\, f(U_i) \in [0, 1] \qquad (i \in J),
+\end{equation}
+which are measurable functions of the i.i.d.\ $\mathrm{Bernoulli}(\rho)$ background $A$.
+
+\begin{lemma}[Fourier--Walsh Concentration and Exchangeable Completion]\label{lem:completion}
+Suppose $J \subseteq [n] \setminus H$ is a deterministic set with $|J| = \Omega(n)$ and $c_i \le (1-\delta) L$ for every $i \in J$, with $\delta \in (0, 1/3)$, $\eta \in (0, \min\{\tau, \delta\theta/2\})$, and $t := (\tau - \eta) L$. Then for the uniform $k$-subset $S \in \calS_k$,
+\begin{equation}\label{eq:all-strong-vanishes}
+  \Prob\!\left(\forall\, i \in S \setminus H : W_i > t\right) = o(1).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Step 1 (Lower bound on $\mu := \E[\sum_{i \in J} X_i]$):} For each $i \in J$, $U_i$ depends only on $A \setminus \{i\}$ and is therefore independent of $\1\{i \notin A\}$. By Lemmas~\ref{lem:harris} and~\ref{lem:tilt},
+\[
+  \E[X_i] = (1-\rho)\,\E[f(U_i)] \ge (1-\rho)\,\E[f(V_i)] \ge \frac{1-\rho}{D+1}\,\E[w(V_i)] \ge \frac{1-\rho}{D+1} n^{-\theta + \delta\theta/2}.
+\]
+Summing over $|J| = \Omega(n)$ and using $1 - \rho = 1 - o(1)$ and $D + 1 = \lceil L^4 \rceil + 1$ yields
+\begin{equation}\label{eq:mu-lower}
+  \mu = \sum_{i \in J} \E[X_i] \ge n^{1 - \theta + \delta\theta/3}
+\end{equation}
+for all sufficiently large $n$.
+
+\emph{Step 2 (Fourier--Walsh variance bound):} Each background bit $A_v := \1\{v \in A\}$ ($v \in [n]$) appears in at most $D$ rows of $M^{(2)}$, each of size at most $4nL/k$. Thus $A_v$ can influence $X_i$ only if $i = v$ or if $i$ shares a row of $M^{(2)}$ with $v$, which happens for at most
+\[
+  K := 1 + \frac{4 D n L}{k} = O\bigl(n^{1-\theta} L^5\bigr)
+\]
+indices $i \in J$. Let $\{\chi_U : U \subseteq [n]\}$ denote the orthonormal Fourier--Walsh basis of the product space $L^2(\{0,1\}^n, \mathrm{Bernoulli}(\rho)^{\otimes n})$, defined by
+\[
+  \chi_U(A) := \prod_{v \in U} \frac{A_v - \rho}{\sqrt{\rho(1-\rho)}},
+\]
+and write $X_i = \sum_{U \subseteq [n]} \hat X_i(U) \chi_U$. If $X_i$ does not depend on coordinate $v \in U$, then $\hat X_i(U) = 0$. Therefore, for every nonempty subset $U \subseteq [n]$, choosing any element $v \in U$ shows that at most $K$ indices $i \in J$ have $\hat X_i(U) \ne 0$. Applying Parseval's identity and the Cauchy--Schwarz inequality coefficientwise yields
+\[
+  \Var\!\left(\sum_{i \in J} X_i\right)
+  = \sum_{U \ne \emptyset} \left(\sum_{i \in J} \hat X_i(U)\right)^2
+  \le K \sum_{U \ne \emptyset} \sum_{i \in J} \hat X_i(U)^2
+  = K \sum_{i \in J} \Var(X_i)
+  \le K \mu,
+\]
+where the last step uses $\Var(X_i) \le \E[X_i^2] \le \E[X_i]$ since $X_i \in [0, 1]$. By~\eqref{eq:mu-lower},
+\[
+  \frac{\Var(\sum_{i \in J} X_i)}{\mu^2}
+  \le \frac{K}{\mu}
+  = O\bigl(L^5 n^{-\delta\theta/3}\bigr) = o(1).
+\]
+
+\emph{Step 3 (High-probability good background):} Since $|A| \sim \mathrm{Binomial}(n, \rho)$ has mean $k - k/L$ and variance $n\rho(1-\rho) \le k$, Chebyshev's inequality gives
+\[
+  \Prob\!\left(|A| > k - \frac{k}{2L}\right) \le \frac{k}{(k/(2L))^2} = \frac{4L^2}{k} = o(1).
+\]
+Combining this with Step~2 via Chebyshev's inequality, the event
+\[
+  E_{\mathrm{good}} := \left\{\sum_{i \in J} X_i \ge \frac{\mu}{2} \;\text{ and }\; |A| \le k - \frac{k}{2L}\right\}
+\]
+satisfies $\Prob(E_{\mathrm{good}}) = 1 - o(1)$.
+
+\emph{Step 4 (Exchangeable completion to uniform $S \in \calS_k$):} Couple $A$ with a uniform $k$-subset $S \in \calS_k$ as follows: if $|A| \le k$, form $S$ by adjoining to $A$ a uniformly random $(k - |A|)$-subset of $[n] \setminus A$ drawn without replacement; if $|A| > k$, draw $S$ uniformly from $\calS_k$ independently of $A$. Because the distribution of $A$ and the completion rule are invariant under all permutations of $[n]$, the resulting subset $S$ is exactly uniform on $\calS_k$.
+
+Condition on any realization of $A \in E_{\mathrm{good}}$, so $A \subseteq S$, $m_A := k - |A| \ge k/(2L)$, and $N_A := n - |A| \le n$. Consider the sampled weight
+\[
+  W_{\mathrm{samp}} := \sum_{i \in J \cap (S \setminus A)} X_i = \sum_{i \in J \setminus A} X_i \1\{i \in S \setminus A\}.
+\]
+Since $X_i = 0$ for all $i \in A$, we have $\sum_{i \in J \setminus A} X_i = \sum_{i \in J} X_i \ge \mu/2$, and hence
+\[
+  \E[W_{\mathrm{samp}} \mid A]
+  = \frac{m_A}{N_A} \sum_{i \in J \setminus A} X_i
+  \ge \frac{k}{2 n L} \cdot \frac{\mu}{2}
+  = \frac{k \mu}{4 n L}
+  \ge \frac{n^{\delta\theta/3}}{5 L} \to \infty
+\]
+uniformly over $A \in E_{\mathrm{good}}$ (using $k/n \sim n^{\theta - 1}$ and~\eqref{eq:mu-lower}). Moreover, for distinct $i, i' \in J \setminus A$, sampling without replacement has nonpositive pairwise covariance
+\[
+  \Cov\bigl(\1\{i \in S \setminus A\},\, \1\{i' \in S \setminus A\} \mid A\bigr)
+  = -\frac{m_A(N_A - m_A)}{N_A^2(N_A - 1)} \le 0.
+\]
+Since $X_i \in [0, 1]$, dropping the nonpositive cross-terms gives
+\[
+  \Var(W_{\mathrm{samp}} \mid A)
+  \le \sum_{i \in J \setminus A} X_i^2 \Var(\1\{i \in S \setminus A\} \mid A)
+  \le \frac{m_A}{N_A} \sum_{i \in J \setminus A} X_i
+  = \E[W_{\mathrm{samp}} \mid A].
+\]
+By Chebyshev's inequality, $W_{\mathrm{samp}} \to \infty$ in probability.
+
+\emph{Step 5 (Conclusion):} Whenever $A \in E_{\mathrm{good}}$, we have $A \subseteq S$, so for every $i \in J \cap (S \setminus A)$, every row $j$ containing $i$ with $R_j \cap S = \{i\}$ also satisfies $(R_j \setminus \{i\}) \cap A = \emptyset$. Therefore $u_i(S) = |\calU_i(S)| \le U_i$. Because $W_i$ has the law of $S_{u_i(S)}$ given $(S, A)$ (the noise $Z$ is independent of $(S, A)$), the event $\{\max_{0 \le r \le u_i(S)} S_r \le t\}$ implies $\{W_i \le t\}$, so monotonicity of $w$ and~\eqref{eq:f-sandwich} give
+\[
+  \Prob(W_i \le t \mid S, A) \ge w(u_i(S)) \ge w(U_i) \ge f(U_i) = X_i.
+\]
+Since $J \cap (S \setminus A) \subseteq S \setminus H$ and the scores $\{W_i : i \in S \setminus H\}$ are conditionally independent given $(S, A)$ (Lemma~\ref{lem:deletion}(2)),
+\[
+  \Prob\!\left(\forall\, i \in S \setminus H : W_i > t \mid S, A\right)
+  \le \prod_{i \in J \cap (S \setminus A)} (1 - X_i)
+  \le e^{-W_{\mathrm{samp}}}
+\]
+on $E_{\mathrm{good}}$. Taking expectations and using $\Prob(E_{\mathrm{good}}^c) = o(1)$ together with bounded convergence for $e^{-W_{\mathrm{samp}}} \le 1$ yields~\eqref{eq:all-strong-vanishes}.
+\end{IEEEproof}
+
+\subsection{Assembling the Local Deletion Evidence Bound}
+
+\begin{proposition}[Local Deletion Evidence Bound]\label{prop:deletion}
+Under the hypotheses and construction of Lemma~\ref{lem:trim}, the normalized row sizes $x_j = k r_j / n$ of $M^{(2)}$ satisfy
+\begin{equation}\label{eq:deletion-sum-bound}
+  \sum_{j=1}^T F(x_j) \ge (1 - o(1)) k L.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Because every row $R_j$ of $M^{(2)}$ is contained in $[n] \setminus H$ and has size $r_j = n x_j / k$, double-counting incidences between $[n] \setminus H$ and $[T]$ yields the exact identity
+\[
+  \frac{1}{n} \sum_{i \notin H} c_i
+  = \frac{1}{n} \sum_{j : r_j \ge 1} r_j \max_{0 \le s \le 1/2} \frac{g_s(q_j)}{b_s}
+  = \frac{1}{k} \sum_{j : r_j \ge 1} x_j \max_{0 \le s \le 1/2} \frac{g_s(q_j)}{b_s}.
+\]
+By Lemma~\ref{lem:uniform-F} in Appendix~\ref{app:uniform}, $x_j \max_{0 \le s \le 1/2} [g_s(q_j)/b_s] = F(x_j) + o(1)$ uniformly over all nonempty rows $1 \le r_j \le 4nL/k$ (while empty rows have $x_j = 0$ and $F(0) = 0$). Since $T = O(kL)$,
+\begin{equation}\label{eq:ci-average}
+  \frac{1}{n} \sum_{i \notin H} c_i = \frac{1}{k} \sum_{j=1}^T F(x_j) + o(L).
+\end{equation}
+
+Suppose for contradiction that~\eqref{eq:deletion-sum-bound} fails. Passing to a further subsequence, there exists a fixed $\delta \in (0, 1/3)$ such that $\sum_{j=1}^T F(x_j) \le (1 - 3\delta) k L$ along the subsequence. Then~\eqref{eq:ci-average} implies $\frac{1}{n}\sum_{i \notin H} c_i \le (1 - 2\delta) L$ for all sufficiently large $n$. Let $J := \{i \notin H : c_i \le (1-\delta) L\}$. Since $c_i \ge 0$, Markov's inequality gives
+\[
+  \bigl|([n] \setminus H) \setminus J\bigr|
+  \le \frac{\sum_{i \notin H} c_i}{(1-\delta) L}
+  \le \frac{1 - 2\delta}{1 - \delta} n,
+\]
+and since $|H| = O(n/L^2) = o(n)$, we obtain
+\[
+  |J| \ge \left(1 - \frac{1-2\delta}{1-\delta}\right) n - |H| = \left(\frac{\delta}{1-\delta} - o(1)\right) n = \Omega(n).
+\]
+Choose $\eta \in (0, \min\{\tau, \delta\theta/2\})$ and set $t := (\tau - \eta) L$. By Lemmas~\ref{lem:deletion}(1) and~\ref{lem:completion},
+\[
+  \Prob(\hat S_{\mathrm{mod}} = S)
+  \le \Prob\!\left(\hat S_{\mathrm{mod}} = S,\; \exists\, i \in S \setminus H : W_i \le t\right)
+  + \Prob\!\left(\forall\, i \in S \setminus H : W_i > t\right)
+  = o(1),
+\]
+contradicting $\Prob(\hat S_{\mathrm{mod}} = S) \ge \gamma - o(1) > 0$. This proves~\eqref{eq:deletion-sum-bound}.
+\end{IEEEproof}
+
+\section{Clipping, Strict Concavity, SPEX Duality, and Proof of Main Results}\label{sec:concavity}
+
+To convert the two heterogeneous row-sum constraints~\eqref{eq:info-bound} and~\eqref{eq:deletion-sum-bound} into a single-letter bound at a common normalized pool size $\bar x \in [\ln 2, 1]$, we show that clipping $x \ge 0$ to $[\ln 2, 1]$ weakly increases both $I(x)$ and $F(x)$, and that both functions are strictly concave on $[\ln 2, 1]$.
+
+\begin{proposition}[Clipping Monotonicity and Strict Concavity on \texorpdfstring{$[\ln 2, 1]$}{[ln 2, 1]}]\label{prop:concavity}
+For every $\theta \in (0,1)$ and $p \in (0, 1/2)$, define $\mathrm{clip}(x) := \min\{1, \max\{\ln 2, x\}\}$ for $x \ge 0$. Then:
+\begin{enumerate}
+  \item $I(\mathrm{clip}(x)) \ge I(x)$ and $F(\mathrm{clip}(x)) \ge F(x)$ for all $x \ge 0$.
+  \item Both $I$ and $F$ are twice continuously differentiable and strictly concave on $[\ln 2, 1]$, with $I''(x) < 0$ and $F''(x) < 0$ for all $x \in [\ln 2, 1]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part (1) and concavity for $I$:} Write $u(x) := p + (1-2p)e^{-x}$, so $u'(x) = -(u(x) - p) < 0$ and $u(\ln 2) = 1/2$. Thus $u(x) \ge 1/2$ for $x \le \ln 2$ and $u(x) \le 1/2$ for $x \ge \ln 2$. Since $h$ is maximized at $1/2$, $I(x) = h(u(x)) - h(p)$ increases strictly on $[0, \ln 2]$ and decreases strictly on $[\ln 2, \infty)$; in particular $I(\mathrm{clip}(x)) \ge I(x)$ for all $x \ge 0$. Differentiating twice gives $I'(x) = -(u - p)\ln((1-u)/u)$ and
+\[
+  I''(x) = (u - p)\left[\ln\frac{1-u}{u} - \frac{u - p}{u(1-u)}\right].
+\]
+For $x \in [\ln 2, 1]$, we have $u \in [u(1), 1/2]$, where $u(1) = p + (1-2p)e^{-1} > \frac{1+p}{3}$ because $(e^{-1} - \frac{1}{3})(1-2p) > 0$. Hence $1 - 2u < u - p$. Applying $\ln((1-u)/u) = \ln(1 + (1-2u)/u) \le (1-2u)/u$ and $1 - u \in [1/2, 1)$ gives
+\[
+  \ln\frac{1-u}{u} - \frac{u-p}{u(1-u)}
+  \le \frac{1-2u}{u} - \frac{u-p}{u(1-u)}
+  < \frac{1-2u}{u} - \frac{u-p}{u} < 0,
+\]
+so $I''(x) < 0$ on $[\ln 2, 1]$.
+
+\emph{Part (1) for $F$:} Fix any $s \in (0, 1/2]$ and abbreviate $a := a(s) \in (0, 1)$, $v := a e^{-x} \in (0, a]$, $r := v/(1-v)$, $g := -\ln(1-v)$, and $J(x, s) := x g / b_s$. Differentiating with respect to $x$ (using $v_x = -v$ and $g_x = -r$) gives
+\begin{equation}\label{eq:Jx-formula}
+  b_s J_x(x, s) = g - x r.
+\end{equation}
+For $x \ge 1$, the elementary bound $-\ln(1-v) < v/(1-v)$ for $v \in (0,1)$ gives $g < r \le x r$, so $J_x(x, s) < 0$.
+
+For $0 < x \le \ln 2$, consider the ratio $\rho(v) := g/r = -(1-v)\ln(1-v)/v$ on $(0, 1)$. Its derivative is $\rho'(v) = (\ln(1-v) + v)/v^2 < 0$, so $\rho$ is strictly decreasing on $(0, 1)$. Since $v = a e^{-x} < e^{-x} =: z \in [1/2, 1)$, we obtain
+\[
+  \frac{g}{r} = \rho(v) > \rho(z) = -\frac{1-z}{z}\ln(1-z).
+\]
+Now $\phi(z) := z \ln z - (1-z)\ln(1-z)$ satisfies $\phi(1/2) = \phi(1) = 0$ and $\phi''(z) = (1-2z)/(z(1-z)) < 0$ on $(1/2, 1)$, so $\phi$ is strictly concave on $[1/2, 1]$ with $\phi(z) > 0$ on $(1/2, 1)$ and $\phi(z) \ge 0$ on $[1/2, 1]$. Rearranging $\phi(z) \ge 0$ gives $-(1-z)\ln(1-z)/z \ge -\ln z = x$. Thus $g/r > x$ and $J_x(x, s) > 0$ for all $x \in (0, \ln 2]$ and $s \in (0, 1/2]$. Since $J(x, 0) \equiv 0$, taking the maximum over $s \in [0, 1/2]$ shows that $F$ is strictly increasing on $[0, \ln 2]$ and strictly decreasing on $[1, \infty)$, proving $F(\mathrm{clip}(x)) \ge F(x)$ for all $x \ge 0$.
+
+\emph{Part (2) for $F$:} The verification that $s^*(x) = \arg\max_{s \in [0,1/2]} J(x, s)$ is unique, interior in $(0, 1/2)$, and smooth on $[\ln 2, 1]$, together with the exact second-derivative bound $F''(x) = J_{xx} - J_{xs}^2/J_{ss} < 0$, is a self-contained calculus calculation given in Appendix~\ref{app:concavity}.
+\end{IEEEproof}
+
+Next, we establish exact convex duality between $1/F(x)$ and the local KL-divergence threshold governing the spatially coupled SPEX algorithm of Coja-Oghlan et al.~\cite{CojaOghlanEtAl25}. For a normalized pool size $x > 0$ and test-count multiplier $\beta > 0$ (corresponding to $T \sim \beta k L$ tests and expected pool size $x n / k$), define for $y, z \in [0, 1]$ the two KL-divergence rate functionals
+\begin{align}
+  A_z(y) &:= \beta x \bigl[\DKL(y \| e^{-x}) + y \DKL(z \| 1-p)\bigr], \label{eq:spex-A}\\
+  B_z(y) &:= \beta x \bigl[\DKL(y \| e^{-x}) + y \DKL(z \| p)\bigr]. \label{eq:spex-B}
+\end{align}
+In the symmetric-noise specialization ($p_{01} = p$, $p_{11} = 1-p$) of~\cite{CojaOghlanEtAl25}, the local exact-recovery condition for SPEX at normalized pool size $x$ and rate multiplier $\beta$ requires that for every $y \in [0, 1]$ with $B_p(y) = A_{1-p}(y) = \beta x \DKL(y \| e^{-x}) < \theta$:
+\begin{equation}\label{eq:spex-local}
+  A_p(y) > \theta, \quad \text{and the unique } z^*(y) \in (p, 1-p) \text{ with } A_{z^*(y)}(y) = \theta \text{ satisfies } B_{z^*(y)}(y) > 1
+\end{equation}
+with uniform positive slack over all admissible $y$ (together with the global information condition $\beta I(x) > \tau$).
+
+\begin{proposition}[Exact Convex Duality with the SPEX Local KL Threshold]\label{prop:duality}
+Fix $\theta \in (0,1)$, $p \in (0, 1/2)$, and $x > 0$.
+\begin{enumerate}
+  \item If $\beta > 1/F(x)$, then the SPEX local conditions~\eqref{eq:spex-local} hold with uniform positive slack: writing $s^* = s^*(x) \in (0, 1/2)$ for the unique maximizer of~\eqref{eq:def-F} and $\Delta := \beta x g_{s^*}(e^{-x}) - b_{s^*} > 0$, every $y \in [0,1]$ with $\beta x \DKL(y \| e^{-x}) < \theta$ satisfies $y > 0$, $A_p(y) > \theta + \frac{s^*(1-\theta) + \Delta}{1 - s^*}$, and $B_{z^*(y)}(y) \ge 1 + \frac{\Delta}{s^*}$.
+  \item Conversely, at $\beta = 1/F(x)$, there exists $(y_0, z_0) \in (0,1) \times (p, 1-p)$ with $\beta x \DKL(y_0 \| e^{-x}) < \theta$, $A_{z_0}(y_0) = \theta$, and $B_{z_0}(y_0) = 1$. Hence the local SPEX threshold equals $1/F(x)$ identically.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+For any $y, z \in [0, 1]$, consider the three probability distributions on $\{0, 1, 2\}$ defined by
+\begin{align*}
+  P &:= \bigl(1-y,\; yz,\; y(1-z)\bigr), \\
+  Q_1 &:= \bigl(1-e^{-x},\; e^{-x}(1-p),\; e^{-x}p\bigr), \qquad
+  Q_0 := \bigl(1-e^{-x},\; e^{-x}p,\; e^{-x}(1-p)\bigr).
+\end{align*}
+Direct expansion of the ternary KL divergence yields the exact identities
+\begin{align*}
+  \DKL(P \| Q_1) &= \DKL(y \| e^{-x}) + y \DKL(z \| 1-p) = \frac{A_z(y)}{\beta x}, \\
+  \DKL(P \| Q_0) &= \DKL(y \| e^{-x}) + y \DKL(z \| p) = \frac{B_z(y)}{\beta x}.
+\end{align*}
+For any $s \in (0, 1/2)$, define the normalized geometric mixture $R_s(\omega) := Q_1(\omega)^{1-s} Q_0(\omega)^s / Z(s)$, whose normalizing constant is
+\[
+  Z(s) = (1 - e^{-x}) + e^{-x}\bigl((1-p)^{1-s} p^s + p^{1-s}(1-p)^s\bigr) = 1 - e^{-x} a(s),
+\]
+using $(1-p)^{1-s}p^s = (1-p)e^{-s\lambda}$ and $p^{1-s}(1-p)^s = p e^{s\lambda}$. Therefore, for every $P$,
+\begin{align}
+  (1-s)\DKL(P \| Q_1) + s \DKL(P \| Q_0)
+  &= \sum_{\omega=0}^2 P(\omega)\ln\frac{P(\omega)}{Q_1(\omega)^{1-s} Q_0(\omega)^s} \nonumber\\
+  &= \DKL(P \| R_s) - \ln Z(s)
+  = \DKL(P \| R_s) + g_s(e^{-x}). \label{eq:geom-mix}
+\end{align}
+Multiplying~\eqref{eq:geom-mix} by $\beta x$ and setting $s = s^*(x) \in (0, 1/2)$ (unique and interior by Lemma~\ref{lem:interior-s} in Appendix~\ref{app:concavity}) yields, for all $y, z \in [0, 1]$,
+\begin{equation}\label{eq:dual-ineq}
+  (1-s^*) A_z(y) + s^* B_z(y)
+  = \beta x \bigl(\DKL(P \| R_{s^*}) + g_{s^*}(e^{-x})\bigr)
+  \ge \beta x g_{s^*}(e^{-x})
+  = (1-s^*)\theta + s^* + \Delta,
+\end{equation}
+where $\Delta := \beta x g_{s^*}(e^{-x}) - b_{s^*}$.
+
+\emph{Part (1):} If $\beta > 1/F(x)$, then $\Delta > 0$. For any $y \in [0, 1]$ with $B_p(y) = A_{1-p}(y) = \beta x \DKL(y \| e^{-x}) < \theta$, evaluating~\eqref{eq:dual-ineq} at $z = p$ gives
+\[
+  (1-s^*) A_p(y) > (1-s^*)\theta + s^*(1 - \theta) + \Delta,
+\]
+so $A_p(y) > \theta + \frac{s^*(1-\theta) + \Delta}{1 - s^*} > \theta$. In particular $y > 0$, because at $y = 0$ one has $A_p(0) = B_p(0) < \theta$, a contradiction. For any such $y > 0$, the map $z \mapsto A_z(y)$ is continuous and strictly decreasing on $[p, 1-p]$ with $A_p(y) > \theta > A_{1-p}(y)$, so there is a unique $z^*(y) \in (p, 1-p)$ with $A_{z^*(y)}(y) = \theta$. Substituting $z = z^*(y)$ into~\eqref{eq:dual-ineq} immediately yields $B_{z^*(y)}(y) \ge 1 + \Delta / s^* > 1$ uniformly over all admissible $y$.
+
+\emph{Part (2):} At $\beta = 1/F(x)$, we have $\Delta = 0$ and $\beta x g_{s^*}(e^{-x}) = b_{s^*}$. Choose $(y_0, z_0)$ so that $P = R_{s^*}$, namely
+\[
+  y_0 := \frac{e^{-x}(1 - a(s^*))}{1 - e^{-x} a(s^*)} \in (0, 1),
+  \qquad
+  z_0 := \frac{(1-p)e^{-s^*\lambda}}{1 - a(s^*)} \in (1/2, 1-p) \subset (p, 1-p).
+\]
+Then $\DKL(P \| R_{s^*}) = 0$, so~\eqref{eq:dual-ineq} holds with equality: $(1-s^*) A_{z_0}(y_0) + s^* B_{z_0}(y_0) = (1-s^*)\theta + s^*$. On the other hand, differentiating $-\ln Z(s) = g_s(e^{-x})$ at $s = s^*$ gives
+\[
+  g'_{s^*}(e^{-x}) = \sum_{\omega=0}^2 R_{s^*}(\omega)\ln\frac{Q_1(\omega)}{Q_0(\omega)} = \DKL(R_{s^*} \| Q_0) - \DKL(R_{s^*} \| Q_1) = \frac{B_{z_0}(y_0) - A_{z_0}(y_0)}{\beta x}.
+\]
+Stationarity of $s \mapsto g_s(e^{-x})/b_s$ at the interior maximizer $s^*$ states $b_{s^*} g'_{s^*}(e^{-x}) = \tau g_{s^*}(e^{-x})$, whence
+\[
+  B_{z_0}(y_0) - A_{z_0}(y_0) = \beta x g'_{s^*}(e^{-x}) = \tau \frac{\beta x g_{s^*}(e^{-x})}{b_{s^*}} = 1 - \theta.
+\]
+Solving the linear system $(1-s^*)A_{z_0}(y_0) + s^* B_{z_0}(y_0) = (1-s^*)\theta + s^*$ and $B_{z_0}(y_0) - A_{z_0}(y_0) = 1 - \theta$ uniquely gives $A_{z_0}(y_0) = \theta$ and $B_{z_0}(y_0) = 1$. Finally, since $y_0 > 0$ and $z_0 \ne 1-p$, $\beta x \DKL(y_0 \| e^{-x}) = A_{z_0}(y_0) - \beta x y_0 \DKL(z_0 \| 1-p) < \theta$.
+\end{IEEEproof}
+
+We now assemble the proofs of Theorem~\ref{thm:main} and Proposition~\ref{prop:phase}.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+\emph{Part (1) (Strong converse):} Fix $\varepsilon \in (0, 1)$ and suppose for contradiction that there exists a sequence of (deterministic or randomized) non-adaptive designs with $T_n \le (1-\varepsilon) k L / B(\theta,p)$ tests and decoders $\hat S_n$ such that $\limsup_{n \to \infty} \Prob(\hat S_n = S) > 0$. Passing to a subsequence along which $\Prob(\hat S_n = S) \ge \gamma > 0$, we have $T_n = O(kL)$, so Lemma~\ref{lem:trim} and Propositions~\ref{prop:info} and~\ref{prop:deletion} apply and produce a deterministic matrix $M^{(2)}$ whose normalized row sizes $x_1,\dots,x_T \ge 0$ satisfy both~\eqref{eq:info-bound} and~\eqref{eq:deletion-sum-bound}.
+
+Note that $T = T_n \ge 1$ for all sufficiently large $n$ (since~\eqref{eq:info-bound} yields $\sum_{j=1}^T I(x_j) \ge (\tau - o(1)) k L > 0$). Let $\tilde x_j := \mathrm{clip}(x_j) \in [\ln 2, 1]$ for $j \in [T]$, and set $\bar x := \frac{1}{T}\sum_{j=1}^T \tilde x_j \in [\ln 2, 1]$. By Proposition~\ref{prop:concavity} (clipping monotonicity and concavity on $[\ln 2, 1]$) and Jensen's inequality,
+\begin{align*}
+  T B(\theta, p)
+  &\ge T \min\!\left\{\frac{I(\bar x)}{\tau},\; F(\bar x)\right\} \\
+  &\ge \min\!\left\{\frac{1}{\tau}\sum_{j=1}^T I(\tilde x_j),\; \sum_{j=1}^T F(\tilde x_j)\right\} \\
+  &\ge \min\!\left\{\frac{1}{\tau}\sum_{j=1}^T I(x_j),\; \sum_{j=1}^T F(x_j)\right\}
+  \ge (1 - o(1)) k L,
+\end{align*}
+contradicting $T_n \le (1-\varepsilon) k L / B(\theta, p)$ for large $n$. Thus $\Prob(\hat S_n = S) \to 0$.
+
+\emph{Part (2) (Achievability and exact capacity):} Let $x^* \in [\ln 2, 1]$ attain $B(\theta, p)$ in~\eqref{eq:def-B}, and fix any $\beta > 1/B(\theta, p)$. Then both $\beta I(x^*) > \tau$ and $\beta > 1/F(x^*)$ hold strictly. By Proposition~\ref{prop:duality}(1), the local KL-divergence conditions~\eqref{eq:spex-local} of Coja-Oghlan et al.~\cite{CojaOghlanEtAl25} hold with uniform positive slack (and continue to hold for a slightly smaller $\beta' \in (1/B(\theta,p), \beta)$). By~\cite[Theorem~1.3]{CojaOghlanEtAl25} (applied with normalized pool size $x^*$, symmetric noise parameters $p_{01} = p$ and $p_{11} = 1-p$, and rate scaling $c = \beta'/\tau$ relative to $\lceil N^\theta \rceil \ln(N/\lceil N^\theta \rceil) \sim \tau \lceil N^\theta \rceil \ln N$), for every fixed error tolerance $\varepsilon_0 > 0$, spatially coupled designs with at most $\beta' \lceil N^\theta \rceil \ln N$ tests paired with the polynomial-time SPEX decoder recover a uniform defective set of size $\lceil N^\theta \rceil$ among $N$ items with error probability at most $\varepsilon_0$ for all sufficiently large $N$.
+
+To match the floor convention $k = \lfloor n^\theta \rfloor$ of Section~\ref{sec:model}, set $N := n + 2$. For all large $n$, $(n+2)^\theta - n^\theta \in (0, 1)$, so $d_n := \lceil N^\theta \rceil - \lfloor n^\theta \rfloor \in \{0, 1, 2\}$. Given an unknown uniform $k$-subset $S \in \calS_k$, append $d_n$ known defective dummy items and $2 - d_n$ known non-defective dummy items to form an $N$-item instance, apply a uniformly random permutation $\pi$ of $[N]$ (shared with the decoder), simulate any test containing a permuted defective dummy by an independent $\mathrm{Bernoulli}(1-p)$ bit (and simply omit non-defective dummies from pools), run SPEX, and invert $\pi$. Because the padded defective set is uniform over $\binom{[N]}{\lceil N^\theta \rceil}$ and $\beta' \lceil N^\theta \rceil \ln N \le \beta k L$ for all sufficiently large $n$ (as $\beta' < \beta$ and $\lceil N^\theta \rceil \ln N = (1 + o(1)) k L$), this reduces our model to that of~\cite[Theorem~1.3]{CojaOghlanEtAl25} within $\beta k L$ tests. Taking $\varepsilon_0 \downarrow 0$ along a diagonal sequence yields $\Prob(\hat S_n \ne S) \to 0$ with $T_n \le \beta k L$ tests (using $0$ tests at finitely many exceptional sizes $n$ if needed). Since $\log_2\binom{n}{k} \sim (\tau/\ln 2) k L$, every rate $R < \tau / (\beta \ln 2)$ is achievable. Letting $\beta \downarrow 1/B(\theta,p)$ gives $C(\theta,p) \ge \tau B(\theta,p)/\ln 2$, and Part~(1) yields the matching upper bound $C(\theta,p) \le \tau B(\theta,p)/\ln 2$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:phase}]
+\emph{Part (1):} Fix $p \in (0, 1/2)$ and $\theta \in (0, 1)$. By the envelope theorem and~\eqref{eq:Jx-formula}, $F_x(x; \theta) = J_x(x, s^*(x; \theta); \theta) = (g - xr)/b_{s^*}$ on $[\ln 2, 1]$. The proof of Proposition~\ref{prop:concavity}(1) already showed $J_x(\ln 2, s) > 0$ and $J_x(1, s) < 0$ for every $s \in (0, 1/2]$, so $F_x(\ln 2; \theta) > 0$ and $F_x(1; \theta) < 0$. By strict concavity $F_{xx} < 0$ (Proposition~\ref{prop:concavity}(2)), $F(\cdot; \theta)$ has a unique maximizer $x_F(\theta, p) \in (\ln 2, 1)$, characterized by $g - xr = 0$ at $s = s^*$.
+
+To prove $\theta \mapsto x_F(\theta, p)$ is strictly decreasing, recall that $s^* = s^*(x; \theta) \in (0, 1/2)$ uniquely solves $\psi(s; \theta) := b_s g'_s(e^{-x}) - (1-\theta) g_s(e^{-x}) = 0$, i.e., $g'_s / g_s = (1-\theta)/(\theta + s(1-\theta))$. Since $s \mapsto g'_s / g_s$ is strictly decreasing (by strict concavity of $g_s$ in $s$) while $\theta \mapsto (1-\theta)/(\theta + s(1-\theta))$ is strictly decreasing for fixed $s$, implicit differentiation gives $\partial s^* / \partial \theta > 0$. Next, holding $x$ fixed and differentiating $g - xr$ with respect to $a = a(s)$ (using $v = a e^{-x}$, $g_a = r/a$, $r_a = r/(a(1-v))$) gives
+\[
+  \frac{\partial(g - xr)}{\partial a} = \frac{r}{a}\left(1 - \frac{x}{1-v}\right).
+\]
+At $x = x_F$, we have $x = g/r = -(1-v)\ln(1-v)/v > 1 - v$ (since $-\ln(1-v) > v$ for $v > 0$), so $\frac{\partial(g-xr)}{\partial a} < 0$. Because $g - xr = 0$ at $x = x_F$ (so differentiating the denominator $1/b_{s^*}$ contributes $0$), while $a'(s^*) > 0$ and $\partial s^*/\partial \theta > 0$, we obtain
+\[
+  \frac{\partial F_x}{\partial \theta}\Big|_{x = x_F}
+  = \frac{1}{b_{s^*}} \frac{\partial(g - xr)}{\partial a} a'(s^*) \frac{\partial s^*}{\partial \theta} < 0.
+\]
+Since $F_{xx}(x_F; \theta) < 0$, implicit differentiation yields $\frac{d x_F}{d\theta} = -(\partial F_x / \partial \theta)/F_{xx} < 0$.
+
+\emph{Part (2):} For every $x \in [\ln 2, 1]$ and $s \in (0, 1/2)$, $b_s(\theta) = s + (1-s)\theta$ increases strictly with $\theta$, so $\theta \mapsto F(x; \theta)$ and $\theta \mapsto F(x_F(\theta, p); \theta)$ are strictly decreasing on $(0, 1)$. Meanwhile, $\theta \mapsto I(\ln 2)/(1-\theta)$ is strictly increasing, and since $x_F(\theta, p)$ is strictly decreasing while $I$ is strictly decreasing on $[\ln 2, 1]$, $\theta \mapsto I(x_F(\theta, p))/(1-\theta)$ is also strictly increasing on $(0, 1)$.
+
+As $\theta \to 0^+$, strict concavity of $s \mapsto g_s(e^{-x})$ with $g_0 = 0$ gives
+\[
+  \lim_{\theta \to 0^+} F(x; \theta) = \sup_{0 < s \le 1/2} \frac{x g_s(e^{-x})}{s} = x g'_0(e^{-x}) = x e^{-x} (1-2p)\lambda.
+\]
+At $x = \ln 2$, we claim that $\frac{\ln 2}{2}(1-2p)\lambda > \ln 2 - h(p) = I(\ln 2)$ for all $p \in (0, 1/2)$. Indeed, set $\psi_0(p) := \frac{1}{4}(1-2p)\ln\frac{1-p}{p} - (\ln 2 - h(p))$ for $p \in (0, 1/2)$. Then $\psi_0(1/2) = 0$, and setting $u := 1 - 2p \in (0, 1)$,
+\[
+  \psi'_0(p)
+  = \frac{1}{2}\ln\frac{1-p}{p} - \frac{1-2p}{4p(1-p)}
+  = \frac{1}{2}\ln\frac{1+u}{1-u} - \frac{u}{1-u^2}
+  = \sum_{m=0}^\infty \left(\frac{1}{2m+1} - 1\right) u^{2m+1} < 0.
+\]
+Hence $\psi_0(p) > 0$, and since $\ln 2 > 1/2$,
+\[
+  I(\ln 2) < \frac{1}{4}(1-2p)\lambda < \frac{\ln 2}{2}(1-2p)\lambda = \lim_{\theta \to 0^+} F(\ln 2; \theta).
+\]
+As $\theta \to 1^-$, $I(x)/(1-\theta) \to +\infty$ uniformly on $[\ln 2, 1]$, whereas
+\[
+  F(x; \theta) \le \theta^{-1} \max_{u \in [\ln 2, 1]} u g_{1/2}(e^{-u}) = O(1).
+\]
+
+By continuity and strict monotonicity, there exist unique roots $\theta_0(p), \theta_1(p) \in (0, 1)$ solving $F(\ln 2; \theta) = I(\ln 2)/(1-\theta)$ and $F(x_F(\theta,p); \theta) = I(x_F(\theta,p))/(1-\theta)$, respectively. At $\theta = \theta_0(p)$, $x_F(\theta_0, p) > \ln 2$ implies $F(x_F; \theta_0) > F(\ln 2; \theta_0) = I(\ln 2)/(1-\theta_0) > I(x_F)/(1-\theta_0)$, so $\theta_0(p) < \theta_1(p)$. Because $I(x)/\tau$ is strictly decreasing on $[\ln 2, 1]$ while $F(x)$ increases strictly on $[\ln 2, x_F]$ and decreases strictly on $[x_F, 1]$, the three regimes for $x^*(\theta, p)$ follow immediately (with $I(\ln 2)/\ln 2 = 1 - h_2(p)$).
+
+\emph{Part (3):} Fix $\theta \in (0, 1)$. As $p \to 0^+$, $I(x) \to h(e^{-x})$ uniformly on $[\ln 2, 1]$. For $F(x)$, since $a(s) < 1$ and $b_s \ge \theta$, we have $F(x) \le \frac{-x\ln(1 - e^{-x})}{\theta}$ for all $p \in (0, 1/2)$. Conversely, choosing $s_p := (\ln(1/p))^{-1/2} \to 0^+$ gives $p^{s_p} = \exp(-(\ln(1/p))^{1/2}) \to 0$, so $a(s_p) = 1 - (1-p)^{1-s_p} p^{s_p} - p^{1-s_p}(1-p)^{s_p} \to 1$ and $b_{s_p} \to \theta$, whence $F(x) \ge \frac{x g_{s_p}(e^{-x})}{b_{s_p}} \to \frac{-x\ln(1-e^{-x})}{\theta}$ uniformly on $[\ln 2, 1]$. Because $\frac{d}{dx}[-x\ln(1-e^{-x})] = -\ln(1-e^{-x}) - \frac{x}{e^x - 1} = \frac{\phi(e^{-x})}{1 - e^{-x}} \le 0$ on $[\ln 2, 1]$ (with strict inequality for $x > \ln 2$, since $\phi(z) = -\phi(1-z) < 0$ for $z \in (0, 1/2)$ by Proposition~\ref{prop:concavity}(1)), both $h(e^{-x})$ and $-x\ln(1-e^{-x})$ are strictly decreasing on $[\ln 2, 1]$ and maximized at $x = \ln 2$. Thus
+\[
+  \lim_{p \to 0^+} B(\theta, p) = \min\!\left\{\frac{h(1/2)}{1-\theta},\; \frac{-(\ln 2)\ln(1/2)}{\theta}\right\} = \min\!\left\{\frac{\ln 2}{1-\theta},\; \frac{(\ln 2)^2}{\theta}\right\}.
+\]
+Moreover, for each fixed $\theta \in (0, 1)$, uniform convergence of $F(\cdot; \theta)$ to the strictly decreasing limit $-x\ln(1-e^{-x})/\theta$ on $[\ln 2, 1]$ forces $x_F(\theta, p) \to \ln 2$ as $p \to 0^+$. Hence for any fixed $\theta < \frac{\ln 2}{1+\ln 2}$ we have $F(\ln 2; \theta) > I(\ln 2)/(1-\theta)$ for all small $p$, while for any fixed $\theta > \frac{\ln 2}{1+\ln 2}$ we have $F(x_F(\theta,p); \theta) < I(x_F(\theta,p))/(1-\theta)$ for all small $p$, yielding $\lim_{p \to 0^+} \theta_0(p) = \lim_{p \to 0^+} \theta_1(p) = \frac{\ln 2}{1 + \ln 2}$.
+\end{IEEEproof}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+Theorem~\ref{thm:main} settles the exact-recovery threshold of non-adaptive group testing under symmetric $\mathrm{BSC}(p)$ noise for arbitrary measurement designs, showing that no inhomogeneous, correlated, or deterministic matrix can improve even the leading constant over spatially coupled designs with polynomial-time SPEX decoding~\cite{CojaOghlanEtAl25}. Three natural directions remain open.
+
+\begin{remark}[Extension to Asymmetric and One-Sided Noise Channels]\label{rem:asymmetric}
+Consider a general binary memoryless test channel with false-positive probability $p_{01} \in [0, 1)$ and true-positive probability $p_{11} \in (p_{01}, 1]$. In the interior regime $0 < p_{01} < p_{11} < 1$, each unmasked test $j \in \calU_i(S)$ in the deletion comparison of Section~\ref{sec:deletion} contributes a finite log-likelihood ratio $\lambda_+ := \ln(p_{11}/p_{01}) > 0$ with probability $p_{11}$ and $\lambda_- := \ln((1-p_{11})/(1-p_{01})) < 0$ with probability $1 - p_{11}$. The tilted cumulant function becomes $g_s^{\mathrm{asym}}(q) = -\ln(1 - q a_{\mathrm{asym}}(s))$ with
+\[
+  a_{\mathrm{asym}}(s) := 1 - p_{11}^{1-s} p_{01}^s - (1-p_{11})^{1-s}(1-p_{01})^s, \qquad s \in [0, 1],
+\]
+which is strictly concave on $[0, 1]$ and attains its unique maximum at $s_0 \in (0, 1)$ solving $a'_{\mathrm{asym}}(s_0) = 0$. Remarkably, the nonnegative-drift tilting property of Section~\ref{sec:deletion} does \emph{not} rely on symmetry: because $a'_{\mathrm{asym}}(s_0) = 0$ implies $(g^{\mathrm{asym}})'_{s_0}(e^{-x}) = 0$, the first-order derivative numerator $b_s (g^{\mathrm{asym}})'_s(e^{-x}) - \tau g_s^{\mathrm{asym}}(e^{-x})$ equals $-\tau g_{s_0}^{\mathrm{asym}}(e^{-x}) < 0$ at $s = s_0$, so the unique Chernoff maximizer $s^*(x)$ of $x g_s^{\mathrm{asym}}(e^{-x}) / b_s$ still lies strictly in $(0, s_0)$ for every $0 < p_{01} < p_{11} < 1$. (By contrast, a non-defective insertion comparison tilting $Q_0$ toward $Q_1$ operates at $1 - s^* > 1 - s_0$ with negative tilted drift even under symmetric noise.)
+
+Two genuine barriers nonetheless separate general asymmetric channels from our symmetric $\mathrm{BSC}(p)$ theorem. First, when $p_{01} \ne 1 - p_{11}$ we have $h(p_{01}) \ne h(p_{11})$, so the mutual information $I_{\mathrm{asym}}(x) = h((1-e^{-x})p_{11} + e^{-x}p_{01}) - (1-e^{-x})h(p_{11}) - e^{-x}h(p_{01})$ is no longer maximized at $x = \ln 2$; its maximizer $x_I(p_{01}, p_{11})$ moves strictly below $\ln 2$ whenever $p_{01} + p_{11} < 1$ (approaching $-\ln(1-e^{-1}) \approx 0.4587$ in the very noisy Z-channel limit $p_{01} = 0, p_{11} \to 0^+$), where our elementary $[\ln 2, 1]$ concavity estimates ($u(1) > (1+p)/3$, $v \le a/2$, and $r^2/M \le 1/4$ in Proposition~\ref{prop:concavity} and Appendix~\ref{app:concavity}) do not apply verbatim and require a channel-dependent concavity proof on $[x_I, 1]$ together with asymmetric SPEX duality. Second, on the one-sided boundary channels—the Z-channel ($p_{01} = 0, p_{11} < 1$) and the reverse Z-channel ($p_{01} > 0, p_{11} = 1$)—one of $\lambda_+$ or $\lambda_-$ becomes infinite, breaking the bounded-difference martingale bound in Proposition~\ref{prop:info} and the finite tilted-walk variance bound in Lemma~\ref{lem:tilt} while pushing $s^*$ to the boundary $0^+$ or $1$. Completing a unified arbitrary-design converse across all asymmetric and one-sided channels remains an appealing open problem.
+\end{remark}
+
+Two further open questions merit investigation:
+\begin{enumerate}
+  \item \emph{Second-order asymptotics and the critical window:} Theorem~\ref{thm:main} establishes the sharp first-order constant $T^* = (1 + o(1)) k \ln n / B(\theta, p)$ with a strong converse. Determining the width of the phase transition (the scaling of $\Delta T_n$ around $k \ln n / B(\theta,p)$ where the optimal error probability transitions from $o(1)$ to $1 - o(1)$) for arbitrary designs—and whether spatially coupled designs remain second-order optimal—is open.
+  \item \emph{Sparsity-constrained noisy designs and formal verification:} Extending the arbitrary-design converse to test matrices with hard pool-size or column-degree constraints (e.g., $r_j \le \Gamma$ or $\deg(i) \le \Delta$, which strictly restrict the feasible domain of $x_j$ in Propositions~\ref{prop:info} and~\ref{prop:deletion}), and completing a full kernel-checked Lean~4 formalization of Theorem~\ref{thm:main}, remain valuable directions for future work.
+\end{enumerate}
+
+\appendices
+
+\section{Strict Concavity of \texorpdfstring{$F$}{F} on \texorpdfstring{$[\ln 2, 1]$}{[ln 2, 1]}}\label{app:concavity}
+
+Fix $\theta \in (0, 1)$ and $p \in (0, 1/2)$, and recall $J(x, s) := x g_s(e^{-x}) / b_s$ for $x > 0$ and $s \in [0, 1/2]$. We first confirm that the inner maximizer $s^*(x)$ is unique, interior, and smooth.
+
+\begin{lemma}[Unique Interior Maximizer]\label{lem:interior-s}
+For every $x > 0$, the function $s \mapsto J(x, s)$ attains its unique maximum on $[0, 1/2]$ at an interior point $s^*(x) \in (0, 1/2)$ that is continuously differentiable in $x$ and solves
+\begin{equation}\label{eq:s-foc}
+  b_s g'_s(e^{-x}) - \tau g_s(e^{-x}) = 0,
+\end{equation}
+where primes denote differentiation with respect to $s$.
+\end{lemma}
+
+\begin{IEEEproof}
+For fixed $x > 0$, let $Z$ be a random variable taking value $0$ with probability $1 - e^{-x}$, $+\lambda$ with probability $e^{-x}(1-p)$, and $-\lambda$ with probability $e^{-x} p$, so that $\ln\E[e^{-sZ}] = -g_s(e^{-x})$. For every $s \in \R$, differentiating twice gives $-g''_s(e^{-x}) = \Var_{\tilde\Qlaw_s}(Z)$, where $\tilde\Qlaw_s$ is the tilted law $\tilde\Qlaw_s(Z = z) \propto e^{-sz}\Plaw(Z = z)$. Since $x > 0$ and $p \in (0, 1/2)$, $Z$ places strictly positive mass on all three distinct values $\{0, +\lambda, -\lambda\}$ under $\tilde\Qlaw_s$, so $\Var_{\tilde\Qlaw_s}(Z) > 0$; hence $g''_s(e^{-x}) < 0$ for all $s \in [0, 1/2]$.
+
+Now $J_s(x, s) = \frac{x}{b_s^2} \psi(s)$, where $\psi(s) := b_s g'_s(e^{-x}) - \tau g_s(e^{-x})$. Differentiating yields
+\[
+  \psi'(s) = \tau g'_s(e^{-x}) + b_s g''_s(e^{-x}) - \tau g'_s(e^{-x}) = b_s g''_s(e^{-x}) < 0
+\]
+for all $s \in [0, 1/2]$. At the endpoints,
+\[
+  \psi(0) = \theta e^{-x} a'(0) = \theta e^{-x} (1-2p)\lambda > 0,
+  \qquad
+  \psi(1/2) = -\tau g_{1/2}(e^{-x}) < 0
+\]
+(using $g_0 = 0$ and $a'(1/2) = 0$). Therefore $\psi$ has a unique zero $s^*(x) \in (0, 1/2)$, which is the unique maximizer of $J(x, \cdot)$ on $[0, 1/2]$. Because $\psi'(s^*(x)) = b_{s^*} g''_{s^*} < 0$, the implicit function theorem guarantees that $x \mapsto s^*(x)$ is smooth on $(0, \infty)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:concavity}(2) for $F$]
+Fix $x \in [\ln 2, 1]$ and evaluate all quantities at $s = s^*(x) \in (0, 1/2)$. Abbreviate $a := a(s) \in (0, 1)$, $a' := a'(s) > 0$, $a'' := a''(s) < 0$, $v := a e^{-x}$, $r := v/(1-v)$, $g := -\ln(1-v)$, and $A_1 := a'/a > 0$. Recall $g_x = -r$, $r_x = -r(1+r)$, $g' = A_1 r$, and $r' = A_1 r (1+r)$. Also note that~\eqref{eq:s-foc} reads $\tau = b_s g'/g = b_s A_1 r / g$.
+
+We compute the three second partial derivatives of $J(x, s) = x g / b_s$ at $s = s^*(x)$:
+\begin{enumerate}
+  \item From $b_s J_x = g - x r$, differentiating in $x$ gives
+  \begin{equation}\label{eq:Jxx}
+    b_s J_{xx} = g_x - r - x r_x = r\bigl[-2 + x(1 + r)\bigr].
+  \end{equation}
+  \item From $b_s^2 J_s = x(b_s g' - \tau g)$ and $J_s(x, s^*) = 0$, differentiating in $s$ gives $b_s J_{ss} = x g''$. Using $g' = \frac{a' e^{-x}}{1 - a e^{-x}}$ and $r = \frac{a e^{-x}}{1 - a e^{-x}}$,
+  \[
+    g'' = \frac{a'' e^{-x}(1 - a e^{-x}) + (a' e^{-x})^2}{(1 - a e^{-x})^2}
+    = r \frac{a''}{a} + r^2 A_1^2
+    = -r A_1^2 M,
+  \]
+  where
+  \begin{equation}\label{eq:def-M}
+    M := -\frac{a a''}{(a')^2} - r.
+  \end{equation}
+  Thus
+  \begin{equation}\label{eq:Jss}
+    b_s J_{ss} = -x r A_1^2 M.
+  \end{equation}
+  \item Differentiating $b_s J_x = g - x r$ with respect to $s$ and substituting $b'_s = \tau = b_s A_1 r / g$ yields
+  \begin{align}
+    b_s J_{xs}
+    &= g' - x r' - \tau J_x
+    = A_1 r - x A_1 r (1+r) - \frac{A_1 r}{g}(g - xr) \nonumber\\
+    &= -x r A_1\!\left(1 + r - \frac{r}{g}\right). \label{eq:Jxs}
+  \end{align}
+\end{enumerate}
+
+We now bound $M$ from below and $1 + r - r/g$ from above. From~\eqref{eq:def-a},
+\[
+  1 - a = (1-p)e^{-s\lambda} + p e^{s\lambda}, \qquad
+  a' = \lambda\bigl((1-p)e^{-s\lambda} - p e^{s\lambda}\bigr), \qquad
+  -a'' = \lambda^2(1 - a).
+\]
+Since $|a'| \le \lambda(1-a)$, we have $(1-a)(-a'') = \lambda^2(1-a)^2 \ge (a')^2$, i.e., $-a''/(a')^2 \ge 1/(1-a)$. Because $x \ge \ln 2$, we have $v = a e^{-x} \le a/2$, so $r = v/(1-v) \le \frac{a/2}{1 - a/2} = \frac{a}{2-a}$. Therefore,
+\[
+  M = -\frac{a a''}{(a')^2} - r
+  \ge \frac{a}{1-a} - \frac{a}{2-a}
+  = \frac{a}{(1-a)(2-a)}
+  \ge \frac{a}{2(1-a)} > 0.
+\]
+Next, the elementary inequalities $v \le g = -\ln(1-v) \le \frac{v}{1-v} = r$ imply $1 \le r/g \le r/v = 1 + r$, and hence
+\[
+  0 \le 1 + r - \frac{r}{g} \le r.
+\]
+Consequently,
+\[
+  \frac{r^2}{M}
+  \le \left(\frac{a}{2-a}\right)^2 \cdot \frac{2(1-a)}{a}
+  = \frac{2a(1-a)}{(2-a)^2}
+  \le \frac{1}{4},
+\]
+where the last inequality is equivalent to $(2-a)^2 - 8a(1-a) = (3a - 2)^2 \ge 0$.
+
+Finally, differentiating $F(x) = J(x, s^*(x))$ twice gives the Schur-complement identity $F''(x) = J_{xx} - J_{xs}^2/J_{ss}$ (as $J_{ss} < 0$). Substituting~\eqref{eq:Jxx}, \eqref{eq:Jss}, and~\eqref{eq:Jxs} yields
+\begin{align*}
+  b_s F''(x)
+  &= r\bigl[-2 + x(1+r)\bigr] + x r \frac{(1 + r - r/g)^2}{M} \\
+  &\le r\left[-2 + x(1+r) + x \frac{r^2}{M}\right].
+\end{align*}
+On $x \in [\ln 2, 1]$, we have $a < 1$, so $1 + r = \frac{1}{1 - a e^{-x}} < \frac{1}{1 - e^{-x}}$. Since $x \mapsto \frac{x}{1 - e^{-x}}$ is strictly increasing on $(0, \infty)$ (its derivative has numerator $1 - (1+x)e^{-x} > 0$), we obtain
+\[
+  x(1 + r) < \frac{x}{1 - e^{-x}} \le \frac{1}{1 - e^{-1}} < \frac{7}{4}
+\]
+(as $4 < 7(1 - e^{-1}) \iff e > 7/3$). Combining this with $x \le 1$ and $r^2/M \le 1/4$ gives
+\[
+  b_s F''(x) < r\left(-2 + \frac{7}{4} + \frac{1}{4}\right) = 0,
+\]
+proving $F''(x) < 0$ for every $x \in [\ln 2, 1]$.
+\end{IEEEproof}
+
+\section{Uniform Asymptotic Approximations for Row Probabilities}\label{app:uniform}
+
+Recall $k = \lfloor n^\theta \rfloor$ ($\theta \in (0,1)$), $L = \ln n$, $\rho = (1 - 1/L)k/n$, and $x_j = k r_j / n$ for rows $R_j$ of $M^{(2)}$ satisfying $0 \le r_j \le 4nL/k$.
+
+\begin{lemma}[Uniform Empty-Pool Probability]\label{lem:uniform-ej}
+Let $e_j := \prod_{\ell=0}^{k-1}(1 - r_j/(n-\ell))$. Then
+\[
+  \max_{1 \le j \le T} \bigl|e_j - e^{-x_j}\bigr| = o(1) \qquad \text{as } n \to \infty.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+For $r_j = 0$, $e_j = 1 = e^{-x_j}$. For $1 \le r_j \le 4nL/k$, since $k = \lfloor n^\theta \rfloor$ with $\theta \in (0,1)$, we have $\frac{r_j}{n-k} = O(L/k) = o(1)$ uniformly in $j$. For $n$ large enough that $\frac{r_j}{n-k} \le \frac{1}{2}$, expanding $\ln(1-u) = -u + O(u^2)$ on $[0, 1/2]$ and $\frac{1}{n-\ell} = \frac{1}{n} + O\!\left(\frac{k}{n^2}\right)$ for $0 \le \ell < k$ yields
+\begin{align*}
+  \ln e_j
+  &= \sum_{\ell=0}^{k-1} \ln\!\left(1 - \frac{r_j}{n-\ell}\right)
+  = -\sum_{\ell=0}^{k-1} \left(\frac{r_j}{n} + O\!\left(\frac{r_j k}{n^2}\right) + O\!\left(\frac{r_j^2}{n^2}\right)\right) \\
+  &= -x_j + O\!\left(\frac{x_j k}{n} + \frac{x_j^2}{k}\right)
+  = -x_j + O\!\left(\frac{k L}{n} + \frac{L^2}{k}\right)
+  = -x_j + o(1),
+\end{align*}
+uniformly in $j$ (using $x_j \le 4L$ and $0 < \theta < 1$). Since $u \mapsto e^{-u}$ is $1$-Lipschitz on $[0, \infty)$ and both $-\ln e_j$ and $x_j$ are nonnegative, $|e_j - e^{-x_j}| \le |\ln e_j + x_j| = o(1)$ uniformly in $j$.
+\end{IEEEproof}
+
+\begin{lemma}[Uniform Approximation of the Row-Wise Deletion Term]\label{lem:uniform-F}
+For each nonempty row $j$ ($1 \le r_j \le 4nL/k$) with $q_j := (1-\rho)^{r_j - 1}$,
+\[
+  \max_{j : r_j \ge 1} \left|x_j \max_{0 \le s \le 1/2} \frac{g_s(q_j)}{b_s} - F(x_j)\right| = o(1) \qquad \text{as } n \to \infty.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\Phi(q) := \max_{0 \le s \le 1/2} g_s(q)/b_s$ for $q \in [0, 1]$. For every $s \in [0, 1/2]$ and $q \in [0, 1]$, we have $0 \le a(s) \le a(1/2) < 1$ and $b_s \ge \theta > 0$, so
+\[
+  0 \le \frac{\partial}{\partial q}\left(\frac{g_s(q)}{b_s}\right)
+  = \frac{a(s)}{b_s(1 - q a(s))}
+  \le \frac{a(1/2)}{\theta(1 - a(1/2))} =: C_{p,\theta} < \infty.
+\]
+Hence $\Phi$ is $C_{p,\theta}$-Lipschitz on $[0, 1]$ with $\Phi(0) = 0$, and in particular $0 \le \Phi(q) \le C_{p,\theta} q$.
+
+Fix any $\varepsilon > 0$, and choose $M \ge 2$ large enough that $3 C_{p,\theta} M e^{-M/2} < \varepsilon$. We split into two regimes for $n$ sufficiently large (such that $1 - 1/L \ge 1/2$ and $e^\rho \le 2$):
+\begin{enumerate}
+  \item \emph{Large pools ($x_j \ge M$):} Using $1 - \rho \le e^{-\rho}$ and $\rho r_j = (1 - 1/L) x_j \ge x_j/2$,
+  \[
+    q_j = (1-\rho)^{r_j - 1} \le e^{\rho} e^{-\rho r_j} \le 2 e^{-x_j/2}.
+  \]
+  Hence both $x_j \Phi(q_j) \le 2 C_{p,\theta} x_j e^{-x_j/2}$ and $F(x_j) = x_j \Phi(e^{-x_j}) \le C_{p,\theta} x_j e^{-x_j}$ are bounded by $2 C_{p,\theta} M e^{-M/2}$ (since $x \mapsto x e^{-x/2}$ decreases on $[2, \infty)$), so $|x_j \Phi(q_j) - F(x_j)| \le 3 C_{p,\theta} M e^{-M/2} < \varepsilon$.
+  \item \emph{Bounded pools ($0 < x_j < M$, including singleton rows $r_j = 1$):} Using $-\ln(1-\rho) = \rho + O(\rho^2)$ and $\rho(r_j - 1) = (1 - 1/L) x_j - \rho$,
+  \[
+    \bigl|\ln q_j + x_j\bigr|
+    = \bigl|(r_j - 1)\ln(1-\rho) + x_j\bigr|
+    \le \frac{x_j}{L} + \rho + O(r_j \rho^2)
+    = O\!\left(\frac{M}{L} + \frac{M k}{n}\right) = o(1)
+  \]
+  uniformly over $0 < x_j < M$. Since $u \mapsto e^{-u}$ is $1$-Lipschitz on $[0, \infty)$ and $\Phi$ is $C_{p,\theta}$-Lipschitz on $[0, 1]$,
+  \[
+    \bigl|x_j \Phi(q_j) - F(x_j)\bigr|
+    \le M C_{p,\theta} \bigl|q_j - e^{-x_j}\bigr|
+    \le M C_{p,\theta} \bigl|\ln q_j + x_j\bigr|
+    < \varepsilon
+  \]
+  for all sufficiently large $n$.
+\end{enumerate}
+Since $\varepsilon > 0$ was arbitrary, the uniform convergence follows.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results are supported by complete analytical proofs and reproducible numerical stress tests and were cross-checked by an independent AI referee agent; formal Lean~4 mechanization remains pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

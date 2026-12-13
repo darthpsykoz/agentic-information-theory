@@ -664,6 +664,23 @@ PAPER_PROBLEMS = {
     "witsenhausen-forest-subadditivity": ["graph-entropy-subadditivity"],
     "zero-error-broadcast-c5": ["zero-error-broadcast-channel"],
     "zero-error-feedback-variable-length": ["zero-error-feedback-variable-length"],
+    "adversarial-deletion-threshold": ["edit-distance-code-capacity"],
+    "boolean-slice-sharp-mlsi": ["log-sobolev-slice-sharp-constant"],
+    "correlated-sources-bc-separation": ["correlated-sources-over-bc"],
+    "covert-communication-second-order": ["covert-communication-second-order"],
+    "css-qldpc-gv-tradeoff": ["quantum-ldpc-rate-distance"],
+    "dirty-paper-wiretap-capacity": ["dirty-paper-wiretap-channel"],
+    "entropy-estimation-minimax-constant": ["entropy-estimation-minimax-constant"],
+    "fix-free-kraft-extensions": ["fix-free-codes-three-quarters"],
+    "gaussian-erasure-fading-dispersion": ["gaussian-erasure-channel-dispersion"],
+    "noisy-group-testing-threshold": ["noisy-group-testing-threshold"],
+    "qubit-capacity-unbounded-horizon": ["quantum-capacity-single-letter"],
+    "qubit-private-quantum-gap": ["private-vs-quantum-capacity-gap"],
+    "reed-muller-general-dmc": ["reed-muller-capacity-general-dmc"],
+    "strict-linear-iip-undecidability": ["linear-information-inequality-decidability", "entropy-region-decidability"],
+    "two-way-lossy-computability-rounds": ["two-way-lossy-source-coding-computability"],
+    "uncoupled-ldpc-bp-capacity": ["uncoupled-ldpc-bp-capacity"],
+    "zero-undetected-error-theta-converse": ["zero-undetected-error-capacity"],
 }
 
 _TEX_ACCENTS = {

@@ -1,0 +1,726 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Universal Privacy--Coherence Ceilings and Shared-Bias Private Thresholds for Qubit Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum capacity, private classical capacity, qubit channels, Pauli channels, symmetric extension, degradable extensions, local asymptotic normality, Wigner--Yanase metric, quantum Chernoff bound}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\hbin}{h_2}
+\newcommand{\Dtwo}{D_2}
+\newcommand{\FWY}{F_{\mathrm{WY}}}
+\newcommand{\FLM}{F_{\mathrm{LM}}}
+\newcommand{\FAM}{F_{\mathrm{AM}}}
+\newcommand{\MWY}{M_{\mathrm{WY}}}
+\newcommand{\MLM}{M_{\mathrm{LM}}}
+\newcommand{\MAM}{M_{\mathrm{AM}}}
+
+\title{Universal Privacy--Coherence Ceilings and Shared-Bias Private Thresholds for Qubit Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the foundational inequality $Q\le P$ is validated by a machine-checked Lean~4 proof, all scalar inequalities and root brackets are certified by exact rational arithmetic, and the analytic proofs are cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/qubit-private-quantum-gap.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Privacy--Coherence Ceilings and Thresholds for Qubit Channels}{Privacy--Coherence Ceilings and Thresholds for Qubit Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Whether a qubit-to-qubit quantum channel can have zero quantum capacity yet strictly positive private classical capacity remains a central open problem in quantum information theory, and the maximum possible separation between private and quantum capacities for qubits is unknown. We advance this problem simultaneously from above and below. First, we establish a universal qubit ceiling proving that for every qubit-to-qubit channel, including nonunital channels, the private capacity exceeds the single-letter maximized coherent information by at most $C = (\frac{1}{3}-p_0)\log_2((1-x_0)/x_0) < 0.221272$ bits, where $x_0=(3-\sqrt{5})/4$ and $h_2(p_0)+p_0=1$. This more than halves the prior half-bit ceiling, extends additively to arbitrary tensor products of qubit channels paired with any antidegradable auxiliary channel, and bounds the gap between one-way distillable key and the hashing lower bound by the same constant $C$ for all two-qubit states. Second, we construct a hierarchical product-basis encoder using a secret shared Gaussian bias per block and analyze it via reverse quantum local asymptotic normality and an infinite-dimensional Chernoff lower bound, proving strictly positive private capacity for the qubit depolarizing channel up to total Pauli error $0.22662194$ (six-state bit error exceeding $15.108\%$), for the two-Pauli channel up to $0.27599385$, and for any equal-error Pauli channel up to bit and phase error $1-\sqrt{3}/2 > 13.397\%$. Third, we derive an elementary finite-dimensional Wigner--Yanase repetition threshold that closes the long-repetition asymptote for Pauli channels and unifies single-use, repetition, and measured less-noisy thresholds through Petz's three canonical monotone metrics.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Quantum capacity, private classical capacity, qubit channels, Pauli channels, symmetric extension, degradable extensions, local asymptotic normality, Wigner--Yanase metric, quantum Chernoff bound.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{E}{very} quantum communication protocol can be converted into a private classical communication protocol by transmitting halves of maximally entangled states and measuring in a shared basis, so the quantum capacity $Q(\calN)$ and private classical capacity $P(\calN)$ of any finite-dimensional quantum channel $\calN$ satisfy $0\le Q(\calN)\le P(\calN)$~\cite{Devetak2005TIT,CaiWinterYeung2004}. A landmark discovery of Horodecki, Horodecki, Horodecki, and Oppenheim~\cite{Horodecki2005PRL,Horodecki2008TIT} refuted the early conjecture that privacy requires quantum coherence: using bound-entangled private states, they constructed channels in dimension $d\ge 4$ with $Q(\calN)=0$ yet $P(\calN)>0$. Subsequent breakthroughs revealed extensive nonadditivity of private capacity~\cite{SmithSmolin2009PRL,LiWinterZouGuo2009PRL} and near-maximal separations in high dimension, with $Q(\calN)\le 1$ (or $Q(\calN)=0$) and $P(\calN)=\frac{1}{2}\log_2 d - O(1)$~\cite{LeungLiSmithSmolin2014PRL}.
+
+In stark contrast, the smallest nontrivial system---qubit-to-qubit channels ($d_1=d_2=2$)---resists every known construction and impossibility proof. Because all two-qubit states with positive partial transpose (PPT) are separable, Horodecki-type PPT channels cannot exist on qubits. Furthermore, combining the classification of qubit channels with qubit environments~\cite{WolfPerezGarcia2007PRA} with the equality $P=Q$ for degradable channels~\cite{Smith2008PRA} forces any putative qubit channel with $Q(\calN)=0<P(\calN)$ to have Choi rank $3$ or $4$ and to be neither degradable, antidegradable, nor entanglement-breaking. The qubit depolarizing channel $\calD_p(\rho)=(1-p)\rho+\frac{p}{3}(X\rho X+Y\rho Y+Z\rho Z)$ illustrates the persistent gap between achievability and converse: degenerate quantum codes certify $Q(\calD_p)>0$ up to $p\approx 0.191$~\cite{SmithSmolin2007PRL,FernWhaley2008PRA,BauschLeditzky2021SICOMP}, noisy preprocessing and structured block codes certify $P(\calD_p)>0$ well beyond $0.191$~\cite{RenesSmith2007PRL,SmithRenesSmolin2008PRL,KernRenes2008QIC}, while antidegradability proves $Q(\calD_p)=P(\calD_p)=0$ only for $p\ge 1/4$.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To position our contributions precisely, we examine the strongest existing bounds in both directions and the barriers that held them back:
+\begin{enumerate}
+\item \emph{Universal upper bounds on the qubit privacy--coherence gap:} Leung \emph{et al.}~\cite{LeungLiSmithSmolin2014PRL} established $P(\calN)\le \frac{1}{2}(\log_2 d_1 + Q(\calN))$ for every channel of input dimension $d_1$, yielding for qubits ($d_1=2$) the universal ceiling $P(\calN)-Q(\calN)\le \frac{1}{2}$~bit (and $P(\calN)\le \frac{1}{2}$ when $Q(\calN)=0$). Channel-specific upper bounds via approximate degradability~\cite{SutterScholzWinterRenner2017TIT}, flagged extensions~\cite{KianvashFanizzaGiovannetti2022Quantum}, or convex Choi decompositions~\cite{LeditzkyDattaSmith2018TIT,Smith2008PRA} sharpen individual channels (notably depolarizing noise) but had not produced a sharper universal ceiling valid over \emph{all} qubit channels, including nonunital ones. The technical barrier is that decomposing a general two-qubit Choi state into rank-two components yields components whose reference marginals do not match the maximally mixed input, obstructing channel-level convex combinations, while naive interpolation to a symmetrically extendible boundary state fails when the receiver marginal is biased ($S(J_B)<1$).
+
+\item \emph{Achievable private-capacity noise thresholds for Pauli channels:} For the symmetric six-state source (corresponding to $\calD_p$ with bit error rate $q=2p/3$) and the BB84 source (equal bit and phase error $q$), noisy preprocessing alone achieves positive rates up to $q=14.11\%$ ($p\approx 0.2117$) and $q=12.41\%$ respectively~\cite{RenesSmith2007PRL,KernRenes2008QIC}. Combining noisy preprocessing with structured repetition codes of blocklengths $m=300$--$500$, Smith, Renes, and Smolin~\cite{SmithRenesSmolin2008PRL} and Kern and Renes~\cite{KernRenes2008QIC} raised these benchmarks to $14.5930\%$ ($p\approx 0.2189$) for six-state and $12.9379\%$ for BB84, leaving the $m\to\infty$ repetition asymptote open for six-state and conjecturing that BB84 never exceeds roughly $13\%$ even asymptotically. On the converse side, Renner, Gisin, and Kraus~\cite{RennerGisinKraus2005PRA} showed that fixed projective attacks on Eve rule out positive one-way rates above $q\approx 16.24\%$ ($p\approx 0.2437$) for six-state and $q=\frac{1}{2}-\frac{1}{2\sqrt{2}}\approx 14.645\%$ for BB84. The technical barrier to pushing achievability beyond $14.6\%$ / $13\%$ was two-fold: finite-blocklength rate evaluations become intractable as $m$ grows, and plain repetition fixes a single deterministic letter bias across the block, leaving Eve's quantum environment with unnecessary coherence along the signal quadrature.
+\end{enumerate}
+
+Table~\ref{tab:prior-art} summarizes how the theorems in this paper advance both frontiers.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Positioning Against Strongest Prior Benchmarks}
+\label{tab:prior-art}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity / Regime & Strongest Prior Result & This Paper & Mechanism \\
+\midrule
+Universal qubit $P-Q$ & $\le 0.500000$ bits~\cite{LeungLiSmithSmolin2014PRL} & $< 0.221272$ bits (Thm.~\ref{thm:universal-ceiling}) & Marginal-dependent ext. \\
+Universal qubit $P-Q^{(1)}$ & $\le 0.500000$ bits~\cite{LeungLiSmithSmolin2014PRL} & $< 0.221272$ bits (Thm.~\ref{thm:universal-ceiling}) & Fixed-obs.\ + ray interp. \\
+Two-qubit $K_\to - [I]_+$ & $\le 0.500000$ bits & $< 0.221272$ bits (Thm.~\ref{thm:state-ceiling}) & Coherent degradable purif. \\
+Depolarizing $P(\calD_p)>0$ & $p \le 0.218895$~\cite{KernRenes2008QIC} & $p \le 0.22662194$ (Thm.~\ref{thm:pauli-shared-bias}) & Shared bias + QLAN \\
+Six-state i.i.d.\ $K_\to>0$ & $q \le 14.5930\%$~\cite{KernRenes2008QIC} & $q > 15.108\%$ (Thm.~\ref{thm:pauli-shared-bias}) & Public mask + shared bias \\
+BB84 equal-err.\ $K_\to>0$ & $q \le 12.9379\%$~\cite{KernRenes2008QIC} & $q < 1-\frac{\sqrt{3}}{2}$ ($>13.397\%$) & Pure-Eve red.\ + QLAN \\
+Plain rep.\ asymptote & Open; ${\approx}13\%$ BB84~\cite{KernRenes2008QIC} & WY law: $14.833\%$, $13.115\%$ & Block Chernoff + WY \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Main Contributions}
+We overcome both barriers via three cohesive analytical developments:
+\begin{enumerate}
+\item \emph{Input-marginal-dependent degradable extensions and the $0.221272$-bit ceiling (Section~\ref{sec:ceiling}):} Rather than decomposing the Choi state of a channel at the maximally mixed input, we choose a rank-at-most-two convex decomposition \emph{separately at each single-letter input marginal} $\rho_i$ of an arbitrary block ensemble, using Chen et al.'s two-qubit symmetric extendibility criterion~\cite{ChenJiKribsLutkenhausZeng2014PRA} to turn every term into a degradable component on $\supp(\rho_i)$. Combining a new \emph{fixed-observable} rank-two decomposition lemma (Lemma~\ref{lem:fixed-obs}) with concave boundary-entropy interpolation along the fixed-eigenvector spectral ray $J(t)=(1-t)\phi+t\sigma$ (Lemma~\ref{lem:ray-interp}) and a self-contained three-outcome entropy--$\ell_{1/2}$ bound (Lemma~\ref{lem:sakai-iwata}), we prove $P(\calN)-Q^{(1)}(\calN)\le C<0.221272$~bits for every qubit channel $\calN$ (Theorem~\ref{thm:universal-ceiling}), with an additive product-channel version allowing arbitrary antidegradable side channels and a state-level counterpart $K_\to(J)\le [I(J)]_+ + C\le D_\to(J)+C$ for all two-qubit states (Theorem~\ref{thm:state-ceiling}). We also prove that $C$ is sharp for our spectral inequalities (Proposition~\ref{prop:spectral-sharp}) and diagnose why zero extension cost characterizes antidegradability.
+
+\item \emph{Shared-bias encoders and reverse quantum local asymptotic normality (Section~\ref{sec:shared-bias}):} To defeat Eve beyond deterministic repetition, we draw a single secret Gaussian bias $z\sim N(U,T)$ shared across an $m$-letter inner block of independent $Z$-basis letters of mean $\operatorname{clip}(z/\sqrt{m},-1,1)$, and redraw $z$ independently across $k$ outer repetitions of the message bit $U\in\{-1,+1\}$. Crucially, we apply Gu\c{t}\u{a} and Kahn's quantum local asymptotic normality (QLAN)~\cite{GutaKahn2006PRA} in the \emph{reverse} (simulation) direction, proving that a limiting classical-plus-oscillator experiment simulates Eve's finite block in vanishing trace norm. Combining exact Gaussian quantum affinity~\cite{PirandolaLloyd2008PRA} with a self-contained infinite-dimensional Nussbaum--Szko\l{}a lower bound~\cite{NussbaumSzkola2009AoS} (Lemma~\ref{lem:inf-ns}) and choosing parameters in strict order $T\to k\to m$ yields a closed-form sufficient criterion for $P>0$ (Theorem~\ref{thm:shared-bias-general}). Instantiating it on Pauli channels (Theorem~\ref{thm:pauli-shared-bias}) establishes $P(\calD_p)>0$ through $p=0.22662194$ (six-state QBER $>15.108\%$), $P>0$ for the two-Pauli channel through $p=0.27599385$, and $P>0$ for every equal-error Pauli channel through $q<1-\sqrt{3}/2\approx 13.397\%$, with immediate one-way key distillation counterparts for fixed i.i.d.\ sources.
+
+\item \emph{Elementary Wigner--Yanase repetition threshold and monotone-metric trichotomy (Section~\ref{sec:trichotomy}):} Setting the shared-bias variance to $T=0$ admits a completely finite-dimensional proof using exact one-letter affinities and the quantum Chernoff bound~\cite{Audenaert2007PRL,NussbaumSzkola2009AoS}, yielding the closed-form Wigner--Yanase repetition threshold $\eta^2>\FWY(p_0,p_z)+\FWY(p_x,p_y)$ (Theorem~\ref{thm:wy-threshold}). This reveals a unifying geometric law (Theorem~\ref{thm:trichotomy}): evaluating the exact same Pauli coherence functional $F_M(p_0,p_z)+F_M(p_x,p_y)$ across Petz's three canonical operator means~\cite{Petz1996LAA} reproduces (i)~the single-use threshold via the logarithmic mean (Kubo--Mori metric), (ii)~the long-repetition threshold via the Wigner--Yanase mean, and (iii)~the measured less-noisy product-basis impossibility threshold via the arithmetic mean (SLD metric~\cite{BraunsteinCaves1994PRL}), strictly ordered as $p_{\mathrm{LM}}<p_{\mathrm{WY}}<p_{\mathrm{SB}}<p_{\mathrm{AM}}$ in every Pauli family.
+\end{enumerate}
+
+\subsection{Limitations and Open Frontier}
+Neither the upper nor the lower bound resolves whether a qubit channel with $Q(\calN)=0<P(\calN)$ exists. For $\calD_p$, our results widen the strict candidate window where $P(\calD_p)>0$ is proved while $Q(\calD_p)$ remains unknown to $p\in(\approx 0.191,\,0.22662194]$, while capping any putative $Q=0$ qubit witness at $P(\calN)<0.221272$~bits.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation and standard capacity formulas. Section~\ref{sec:ceiling} proves the universal $0.221272$-bit qubit ceiling (Theorems~\ref{thm:universal-ceiling}--\ref{thm:state-ceiling}). Section~\ref{sec:shared-bias} proves the shared-bias QLAN lower bounds (Theorems~\ref{thm:shared-bias-general}--\ref{thm:pauli-shared-bias}). Section~\ref{sec:trichotomy} develops the elementary Wigner--Yanase repetition threshold and the monotone-metric trichotomy (Theorems~\ref{thm:wy-threshold}--\ref{thm:trichotomy}). Section~\ref{sec:discussion} discusses remaining obstructions and verification status. Appendices~\ref{app:certificates} and~\ref{app:trichotomy-proofs} contain the certified rational interval arguments and self-contained proofs of the single-use and measured less-noisy endpoints.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+All Hilbert spaces in Sections~\ref{sec:ceiling} and~\ref{sec:trichotomy} are finite-dimensional; Section~\ref{sec:shared-bias} additionally uses a single-mode bosonic Hilbert space for the limiting oscillator. Throughout, $\log_2$ denotes the base-$2$ logarithm, $\ln$ denotes the natural logarithm, $[z]_+\coloneqq\max(0,z)$, and $\hbin(t)\coloneqq -t\log_2 t-(1-t)\log_2(1-t)$ is the binary entropy in bits (with $0\log_2 0\coloneqq 0$). The von Neumann entropy of a density operator $\rho$ in bits is $S(\rho)\coloneqq -\Tr(\rho\log_2\rho)$, and the quantum relative entropy is $\Dtwo(\rho\|\sigma)\coloneqq\Tr[\rho(\log_2\rho-\log_2\sigma)]$ when $\supp(\rho)\subseteq\supp(\sigma)$ and $+\infty$ otherwise. For a classical-quantum state $\rho_{UB}=\sum_u \pi_u |u\rangle\langle u|_U\otimes \rho_{B,u}$, the Holevo information is $I(U;B)=\chi(\{\pi_u,\rho_{B,u}\})\coloneqq S(\sum_u \pi_u \rho_{B,u})-\sum_u \pi_u S(\rho_{B,u})$ and the conditional entropy is $H(U|B)\coloneqq S(\rho_{UB})-S(\rho_B)=H(U)-I(U;B)$.
+
+Let $\calN:\calL(A)\to\calL(B)$ be a completely positive trace-preserving (CPTP) map with Stinespring isometry $V:A\to B\otimes E$, so $\calN(\rho)=\Tr_E(V\rho V^\dagger)$ and its complementary channel is $\calN^c(\rho)=\Tr_B(V\rho V^\dagger)$. The coherent information of $\calN$ at $\rho\in\calD(A)$ is $I_c(\rho,\calN)\coloneqq S(\calN(\rho))-S(\calN^c(\rho))$, which equals $I(R\rangle B)_J\coloneqq S(J_B)-S(J_{RB})$ for the state $J_{RB}=(\id_R\otimes\calN)(|\psi_\rho\rangle\langle\psi_\rho|)$ with $|\psi_\rho\rangle_{RA}$ purifying $\rho$. The single-letter maximized coherent information is $Q^{(1)}(\calN)\coloneqq\sup_{\rho\in\calD(A)} I_c(\rho,\calN)\ge 0$ (nonnegative by evaluating at any pure input). By the Lloyd--Shor--Devetak and Devetak--Cai--Winter--Yeung theorems~\cite{Devetak2005TIT,CaiWinterYeung2004}, the quantum capacity $Q(\calN)$ and private classical capacity $P(\calN)$ are
+\begin{align}
+Q(\calN) &= \sup_{n\ge 1}\frac{1}{n}\sup_{\rho\in\calD(A^{\otimes n})} I_c(\rho,\calN^{\otimes n}), \label{eq:def-Q}\\
+P(\calN) &= \sup_{n\ge 1}\frac{1}{n}\sup_{\{\pi_u,\rho_u\}} \bigl[\chi(\{\pi_u,\calN^{\otimes n}(\rho_u)\}) - \chi(\{\pi_u,(\calN^c)^{\otimes n}(\rho_u)\})\bigr], \label{eq:def-P}
+\end{align}
+where the inner supremum in~\eqref{eq:def-P} ranges over all finite ensembles $\{\pi_u,\rho_u\}$ on $A^{\otimes n}$. Decomposing any $\rho$ into its spectral pure-state ensemble gives $\chi_B-\chi_E=I_c(\rho,\calN^{\otimes n})$, whence $Q^{(1)}(\calN)\le Q(\calN)\le P(\calN)$ (machine-checked in Lean~4; see Section~\ref{sec:discussion}). The single-letter private information is $P^{(1)}(\calN)\coloneqq\sup_{\{\pi_u,\rho_u\}}[\chi_B-\chi_E]$ at $n=1$. Note the identity
+\begin{equation}\label{eq:priv-jensen}
+\chi(\{\pi_u,\calN(\rho_u)\}) - \chi(\{\pi_u,\calN^c(\rho_u)\})
+= I_c(\bar\rho,\calN) - \sum_u \pi_u I_c(\rho_u,\calN), \qquad \bar\rho=\sum_u\pi_u\rho_u.
+\end{equation}
+A channel $\calN$ is \emph{degradable} if $\calD\circ\calN=\calN^c$ for some CPTP map $\calD$, and \emph{antidegradable} if $\calA\circ\calN^c=\calN$ for some CPTP map $\calA$. A bipartite state $J_{RB}$ is \emph{2-extendible on $B$} (symmetrically extendible) if there exists a tripartite state $\omega_{RBB'}$ with $\Tr_{B'}\omega_{RBB'}=\Tr_B\omega_{RBB'}=J_{RB}$ (under $B'\cong B$).
+
+For a bipartite state $J_{RB}$ purified by $|\psi\rangle_{RBE}$, its one-way distillable key $K_\to(J_{RB})$ and one-way distillable entanglement $D_\to(J_{RB})$ (with public communication from $R$ to $B$ only) satisfy the Devetak--Winter characterization~\cite{DevetakWinter2005}:
+\begin{equation}\label{eq:dw-key}
+K_\to(J_{RB}) = \lim_{n\to\infty}\frac{1}{n}\sup_{\Lambda_R, P_{T|X}} \bigl[I(X;B^n|T) - I(X;E^n|T)\bigr], \qquad D_\to(J_{RB})\ge [I(R\rangle B)_J]_+,
+\end{equation}
+where $\Lambda_R$ is a POVM on $R^n$ with classical outcome $X$ and $T$ is generated from $X$ via a classical channel $P_{T|X}$.
+
+We denote the Pauli matrices by $\sigma_0=I$, $\sigma_1=X$, $\sigma_2=Y$, $\sigma_3=Z$. A qubit Pauli channel with probability law $(p_0,p_x,p_y,p_z)$ acts as $\calN(\rho)=p_0\rho+p_x X\rho X+p_y Y\rho Y+p_z Z\rho Z$. The qubit depolarizing channel $\calD_p$ has law $(1-p,p/3,p/3,p/3)$ (where $p$ is total Pauli error probability, so the $Z$-basis bit error rate is $q=2p/3$); the two-Pauli channel has law $(1-p,p/2,0,p/2)$; and the independent-error BB84 channel has law $((1-q)^2,q(1-q),q^2,q(1-q))$. The quantum affinity (Bhattacharyya coefficient) of two states $\rho,\sigma$ is $A(\rho,\sigma)\coloneqq\Tr(\sqrt{\rho}\sqrt{\sigma})$.
+
+\section{Universal Privacy--Coherence Ceiling for Qubit Channels}\label{sec:ceiling}
+
+\subsection{Statement of Main Upper Bounds}
+Define the algebraic constant $x_0$, the root $p_0$, and the universal constant $C$ by
+\begin{equation}\label{eq:def-C}
+x_0 \coloneqq \frac{3-\sqrt{5}}{4}, \qquad
+\hbin(p_0) + p_0 = 1 \ \ \Bigl(0<p_0<\frac{1}{2}\Bigr), \qquad
+C \coloneqq \Bigl(\frac{1}{3}-p_0\Bigr)\log_2\frac{1-x_0}{x_0}.
+\end{equation}
+Since $p\mapsto \hbin(p)+p$ is strictly increasing on $[0,1/2]$ from $0$ to $3/2$, the root $p_0$ is unique. Exact rational certification (Appendix~\ref{app:certificates}) establishes the bracket
+\begin{equation}\label{eq:C-bracket}
+0.221271153091 < C < 0.221271153092\text{ bits},
+\end{equation}
+so in particular $C<0.221272$ bits.
+
+\begin{theorem}[Universal Qubit Privacy--Coherence Ceiling]\label{thm:universal-ceiling}
+Let $\calN_1,\dots,\calN_r:\calL(\mathbb{C}^2)\to\calL(\mathbb{C}^2)$ be arbitrary qubit-to-qubit quantum channels (not necessarily unital), and let $\calM$ be any finite-dimensional antidegradable channel. For every finite input ensemble $\{\pi_u,\sigma_u\}$ on the joint input space of $\calK\coloneqq (\bigotimes_{i=1}^r \calN_i)\otimes\calM$ (allowing arbitrary entangled code states),
+\begin{equation}\label{eq:product-ceiling}
+\chi\bigl(\{\pi_u,\calK(\sigma_u)\}\bigr) - \chi\bigl(\{\pi_u,\calK^c(\sigma_u)\}\bigr)
+\le \sum_{i=1}^r \bigl(Q^{(1)}(\calN_i) + C\bigr).
+\end{equation}
+The auxiliary channel $\calM$ may be omitted. Consequently, every qubit-to-qubit channel $\calN$ satisfies
+\begin{equation}\label{eq:qubit-ceiling}
+P(\calN) - Q(\calN) \le P(\calN) - Q^{(1)}(\calN) \le C < 0.221272\text{ bits}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:q-nonadd-and-witness}
+Every qubit-to-qubit channel $\calN$ satisfies $Q(\calN)-Q^{(1)}(\calN)\le C < 0.221272$~bits. Moreover, any qubit-to-qubit channel with $Q(\calN)=0$ has $P(\calN)\le C < 0.221272$~bits (and must have Choi rank $3$ or $4$).
+\end{corollary}
+
+\begin{theorem}[Two-Qubit One-Way Key vs.\ Hashing Ceiling]\label{thm:state-ceiling}
+For every two-qubit state $J_{RB}$ with Eve holding a purification,
+\begin{equation}\label{eq:state-ceiling}
+K_\to(J_{RB}) \le [I(R\rangle B)_J]_+ + C \le D_\to(J_{RB}) + C.
+\end{equation}
+\end{theorem}
+
+\subsection{Proof Roadmap}
+The proof proceeds in three modular stages:
+\begin{enumerate}
+\item \emph{Input-marginal-dependent coherent degradable extension (Section~\ref{sec:ext}):} For any two-qubit state $J_{RB}$, define the convex roof $F(J)$ of $[I(J_j)]_+$ over convex decompositions into rank-at-most-two states. Using Chen et al.'s criterion~\cite{ChenJiKribsLutkenhausZeng2014PRA}, every rank-two component with $I>0$ admits a qubit-environment degrading map, while every 2-extendible component refines into swap eigenstates of cost zero. Coherently superposing their purifications with orthogonal receiver/environment flags yields a degradable extension $\widehat{\calN}_i$ on $\supp(\rho_i)$ for each single-letter marginal $\rho_i$ of an arbitrary block ensemble, giving $\chi_B-\chi_E\le \sum_i F(J_i)$ and $K_\to(J)\le F(J)$.
+\item \emph{Spectral upper bounds on $G(J)\coloneqq F(J)-[I(J)]_+$ (Section~\ref{sec:spectral}):} Parameterizing a non-extendible two-qubit state along its spectral ray $J(t)=(1-t)\phi+t\sigma$ from its unique top eigenprojector $\phi$, we prove two sharp bounds on $G(J)$: a fixed-observable rank-two bound (Lemma~\ref{lem:fixed-obs}) and a concave boundary-entropy interpolation bound to the first extendible point $a\in(p,A]$ (Lemma~\ref{lem:ray-interp}).
+\item \emph{Uniform optimization over tail spectra (Section~\ref{sec:uniform-C} and Appendix~\ref{app:certificates}):} Bounding the tail entropy $H(q)$ in terms of $m=(\sum_{i=1}^3\sqrt{q_i})^2$ via a self-contained three-outcome extremal lemma (Lemma~\ref{lem:sakai-iwata}), we verify $G(J)\le C$ uniformly across $m\in[1,3]$ using an analytic derivative sign proof on the central neighborhood $m\in[1.9,2.04]$ and exact rational interval certification on the remaining domain.
+\end{enumerate}
+
+\subsection{Marginal-Dependent Degradable Extension}\label{sec:ext}
+For a two-qubit state $J=J_{RB}$, write $I(J)\coloneqq I(R\rangle B)_J=S(J_B)-S(J_{RB})$ and define
+\begin{equation}\label{eq:def-F}
+F(J) \coloneqq \inf\Bigl\{\sum_j w_j [I(J_j)]_+ : J = \sum_j w_j J_j,\ w_j>0,\ \sum_j w_j=1,\ \operatorname{rank}(J_j)\le 2\Bigr\},
+\end{equation}
+where the infimum runs over finite convex decompositions into two-qubit density matrices of rank at most $2$. Clearly $F$ is convex on the set of two-qubit states.
+
+\begin{lemma}[Rank-Two Dichotomy and Zero-Cost Extendible States]\label{lem:rank2-dichotomy}
+\begin{enumerate}
+\item A two-qubit state $J_{RB}$ is 2-extendible on $B$ if and only if~\cite[Thm.~1]{ChenJiKribsLutkenhausZeng2014PRA}
+\begin{equation}\label{eq:chen-criterion}
+\Tr(J_B^2) \ge \Tr(J^2) - 4\sqrt{\det J}.
+\end{equation}
+\item Any bipartite state $J_{RB}$ (in arbitrary finite dimensions) that is 2-extendible on $B$ admits a finite convex decomposition $J_{RB}=\sum_k \lambda_k \sigma_k$ into states with purifications $|\psi_k\rangle_{RBB'}$ satisfying $S_{BB'}|\psi_k\rangle=\pm|\psi_k\rangle$ (where $S_{BB'}$ swaps $B$ and $B'$). Consequently $\sigma_k=\Tr_{B'}|\psi_k\rangle\langle\psi_k|$ has $I(\sigma_k)=0$, the identity map $B\to B'$ degrades $RB$ to $RB'$, and when $B$ is a qubit each $\sigma_k$ has rank at most $2$, so $F(J)=0$.
+\item Every two-qubit state $J_{RB}$ of rank at most $2$ with $I(J)\le 0$ is 2-extendible on $B$. Every two-qubit state $J_{RB}$ of rank at most $2$ with $I(J)>0$ has a purification $|\psi\rangle_{RBE}$ with $E\cong\mathbb{C}^2$ and a CPTP map $\calD:B\to E$ satisfying $(\id_R\otimes\calD)(J_{RB})=J_{RE}$~\cite{LeditzkyDattaSmith2018TIT}.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Part~(1) is~\cite[Thm.~1]{ChenJiKribsLutkenhausZeng2014PRA}. For Part~(2), let $\omega_{RBB'}$ extend $J_{RB}$ symmetrically and set $\tilde\omega_{RBB'}=\frac{1}{2}(\omega_{RBB'}+S_{BB'}\omega_{RBB'}S_{BB'})$. Then $\Tr_{B'}\tilde\omega=J_{RB}$ and $[\tilde\omega,S_{BB'}]=0$. Jointly diagonalizing $\tilde\omega$ and the Hermitian involution $S_{BB'}$ yields $\tilde\omega=\sum_k \lambda_k |\psi_k\rangle\langle\psi_k|_{RBB'}$ with $S_{BB'}|\psi_k\rangle=\pm|\psi_k\rangle$. For each $k$, the reduced states on $RB$ and $RB'$ coincide (so $\id:B\to B'$ maps $\sigma_{k,RB}$ to $\sigma_{k,RB'}$) and $S(RB)_{\psi_k}=S(B')_{\psi_k}=S(B)_{\psi_k}$, giving $I(\sigma_k)=0$. When $\dim B'=2$, the Schmidt rank of $|\psi_k\rangle$ across $RB:B'$ is at most $2$, so $\operatorname{rank}(\sigma_k)\le 2$ and $F(J)=0$.
+
+For Part~(3), let $\operatorname{rank}(J_{RB})\le 2$ and purify to a three-qubit state $|\psi\rangle_{RBE}$. Then $\det(J_{RB})=0$ and $\Tr(J_{RB}^2)=\Tr(J_E^2)$. Because qubit entropy is strictly decreasing in purity $\Tr(\rho^2)$, $I(J)\le 0 \iff S(J_B)\le S(J_E) \iff \Tr(J_B^2)\ge \Tr(J_E^2)=\Tr(J_{RB}^2)$, which is~\eqref{eq:chen-criterion}, so $J_{RB}$ is 2-extendible on $B$. Conversely, if $I(J)>0$, then $\Tr(J_E^2)>\Tr(J_B^2)=\Tr(J_{RE}^2)$ and $\det(J_{RE})=0$ (since $B$ is a qubit), so by~\eqref{eq:chen-criterion} applied to $J_{RE}$, $J_{RE}$ is 2-extendible on $E$: there exists $\omega_{REE'}$ with marginals $J_{RE}$ and $J_{RE'}=J_{RE}$. Purifying $\omega_{REE'}$ to $|\Psi\rangle_{REE'F}$ and applying Uhlmann's uniqueness of purifications of $J_{RE}$ gives an isometry $V:B\to E'F$ with $(I_{RE}\otimes V)|\psi\rangle_{RBE}=|\Psi\rangle_{REE'F}$. Setting $\calD(\cdot)\coloneqq\Tr_F(V(\cdot)V^\dagger)$ yields $(\id_R\otimes\calD)(J_{RB})=\Tr_{EF}|\Psi\rangle\langle\Psi|=\Tr_E\omega_{REE'}=J_{RE}$.
+\end{IEEEproof}
+
+\begin{proposition}[Common Degradable Extension Reduction]\label{prop:common-ext}
+\begin{enumerate}
+\item Under the hypotheses of Theorem~\ref{thm:universal-ceiling}, let $\bar\sigma=\sum_u \pi_u \sigma_u$, let $\rho_i=\Tr_{\setminus i}\bar\sigma$ be the $i$-th qubit marginal of $\bar\sigma$, and let $J_i\coloneqq (\id_R\otimes\calN_i)(|\psi_{\rho_i}\rangle\langle\psi_{\rho_i}|)$ for a purification $|\psi_{\rho_i}\rangle$ of $\rho_i$. Then
+\begin{equation}\label{eq:priv-le-sumF}
+\chi\bigl(\{\pi_u,\calK(\sigma_u)\}\bigr) - \chi\bigl(\{\pi_u,\calK^c(\sigma_u)\}\bigr)
+\le \sum_{i=1}^r F(J_i).
+\end{equation}
+\item For every two-qubit state $J_{RB}$, $K_\to(J_{RB})\le F(J_{RB})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Given a two-qubit state $J_{RB}$ and any finite rank-at-most-two decomposition $J_{RB}=\sum_j w_j J_j$, refine each $I(J_j)\le 0$ term into swap eigenstates via Lemma~\ref{lem:rank2-dichotomy}(2)--(3). After relabeling, we have $J_{RB}=\sum_j w_j J_j$ where every term has a purification $|\psi_j\rangle_{RBE}$ (with $E\cong\mathbb{C}^2$), $I(J_j)\ge 0$, and a degrading map $\calD_j:B\to E$ satisfying $(\id_R\otimes\calD_j)(J_{j,RB})=J_{j,RE}$, with total cost $c\coloneqq\sum_j w_j I(J_j)=\sum_j w_j [I(J_j)]_+$. Form the coherent purification
+\begin{equation}\label{eq:coherent-pur}
+|\Psi\rangle_{R\widehat B\widehat E} \coloneqq \sum_j \sqrt{w_j}\,|\psi_j\rangle_{RBE}\otimes |j\rangle_{F_B}\otimes |j\rangle_{F_E},
+\qquad \widehat B\coloneqq B F_B,\quad \widehat E\coloneqq E F_E,
+\end{equation}
+where $\{|j\rangle\}$ are orthonormal flag states. Tracing out $F_B\widehat E$ yields $\sum_j w_j J_{j,RB}=J_{RB}$ (the orthogonal flags decohere all cross-terms). Likewise, $\rho_{R\widehat B}=\sum_j w_j J_{j,RB}\otimes|j\rangle\langle j|_{F_B}$ and $\rho_{R\widehat E}=\sum_j w_j J_{j,RE}\otimes|j\rangle\langle j|_{F_E}$. Reading $F_B$, conditionally applying $\calD_j:B\to E$, and copying $j$ into $F_E$ defines a CPTP degrading map $\widehat\calD:\widehat B\to\widehat E$ satisfying $(\id_R\otimes\widehat\calD)(\rho_{R\widehat B})=\rho_{R\widehat E}$. Moreover, the flag entropies cancel, so
+\begin{equation}\label{eq:enlarged-ci}
+S(\widehat B)_\Psi - S(\widehat E)_\Psi = \sum_j w_j\bigl(S(J_{j,B}) - S(J_{j,E})\bigr) = \sum_j w_j I(J_j) = c.
+\end{equation}
+
+For Part~(1), fix a channel $\calN_i$ and marginal $\rho_i$ with support $A_{i,0}\coloneqq\supp(\rho_i)$ and purification $|\psi_{\rho_i}\rangle_{RA_i}=\sum_{k=1}^{r_i}\sqrt{\lambda_k}|e_k\rangle_R|f_k\rangle_{A_i}$ ($\lambda_k>0$). Because $\Tr_{\widehat B\widehat E}|\Psi\rangle\langle\Psi|=J_{i,R}=\Tr_{A_i}|\psi_{\rho_i}\rangle\langle\psi_{\rho_i}|$, Uhlmann's theorem yields an isometry $\widehat V_i:A_{i,0}\to\widehat B_i\widehat E_i$ such that $(I_R\otimes\widehat V_i)|\psi_{\rho_i}\rangle=|\Psi\rangle_{R\widehat B_i\widehat E_i}$. Define $\widehat\calN_i(X)\coloneqq\Tr_{\widehat E_i}(\widehat V_i X\widehat V_i^\dagger)$ and $\widehat\calN_i^c(X)\coloneqq\Tr_{\widehat B_i}(\widehat V_i X\widehat V_i^\dagger)$ on $\calL(A_{i,0})$. Because $(\id_R\otimes(\Tr_{F_{B_i}}\circ\widehat\calN_i))(|\psi_{\rho_i}\rangle\langle\psi_{\rho_i}|)=J_{i,RB}=(\id_R\otimes\calN_i)(|\psi_{\rho_i}\rangle\langle\psi_{\rho_i}|)$, applying $\langle e_k|_R(\cdot)|e_l\rangle_R$ and dividing by $\sqrt{\lambda_k\lambda_l}>0$ proves $\Tr_{F_{B_i}}\circ\widehat\calN_i=\calN_i$ on every matrix unit $|f_k\rangle\langle f_l|$, hence on all of $\calL(A_{i,0})$. By the identical matrix-unit argument, $\widehat\calD_i\circ\widehat\calN_i=\widehat\calN_i^c$ on all of $\calL(A_{i,0})$, so $\widehat\calN_i$ is degradable on $A_{i,0}$. Furthermore, $\widehat V_i:A_{i,0}\to B_i\otimes(F_{B_i}\widehat E_i)$ is a Stinespring dilation of $\calN_i|_{A_{i,0}}$; by Stinespring uniqueness on $A_{i,0}$, there is a CPTP map $\calS_i:E_i\to F_{B_i}\widehat E_i$ simulating $\Tr_{B_i}(\widehat V_i(\cdot)\widehat V_i^\dagger)$ from $\calN_i^c|_{A_{i,0}}$, and discarding $F_{B_i}$ gives a CPTP map $\calT_i:E_i\to\widehat E_i$ with $\calT_i\circ\calN_i^c=\widehat\calN_i^c$ on $\calL(A_{i,0})$. For the antidegradable auxiliary channel $\calM$, its joint state $J_M$ at marginal $\rho_M$ is 2-extendible on $B_M$ (by applying its antidegrading map to $E_M$), so Lemma~\ref{lem:rank2-dichotomy}(2) produces an analogous degradable extension $\widehat\calM$ on $A_{M,0}\coloneqq\supp(\rho_M)$ with $I_c(\rho_M,\widehat\calM)=0$.
+
+Omitting zero-weight terms without loss of generality, since $\sigma_u\ge 0$ and $\pi_u>0$, every ensemble state $\sigma_u$ is supported on $\bigotimes_{i=1}^r A_{i,0}\otimes A_{M,0}$. Set $\widehat\calK\coloneqq(\bigotimes_{i=1}^r\widehat\calN_i)\otimes\widehat\calM$. Data processing of Holevo information on both sides gives
+\[
+\chi_B - \chi_E \le \chi_{\widehat B} - \chi_{\widehat E} = I_c(\bar\sigma,\widehat\calK) - \sum_u \pi_u I_c(\sigma_u,\widehat\calK).
+\]
+Because $\widehat\calK$ is degradable (via $\bigotimes_i\widehat\calD_i\otimes\widehat\calD_M$), decomposing any $\sigma_u=\sum_k q_k|\phi_k\rangle\langle\phi_k|$ and applying Holevo data processing gives $I_c(\sigma_u,\widehat\calK)=\chi(\{q_k,\widehat\calK(\phi_k)\})-\chi(\{q_k,\widehat\calK^c(\phi_k)\})\ge 0$ (as pure inputs have equal output and environment entropies). Next, total correlation $\sum_\alpha S(\widehat B_\alpha)-S(\widehat B_{\mathrm{tot}})=\Dtwo(\rho_{\widehat B_{\mathrm{tot}}}\|\bigotimes_\alpha\rho_{\widehat B_\alpha})$ cannot increase under the product degrading map, giving subadditivity $I_c(\bar\sigma,\widehat\calK)\le \sum_{i=1}^r I_c(\rho_i,\widehat\calN_i)+I_c(\rho_M,\widehat\calM)=\sum_{i=1}^r c_i$. Taking infima over decompositions of each $J_i$ yields~\eqref{eq:priv-le-sumF}.
+
+For Part~(2), let $J_{RB}$ have a decomposition of cost $c$ and coherent purification $|\Psi\rangle_{R\widehat B\widehat E}$ in~\eqref{eq:coherent-pur}, realized as $(I_R\otimes\widehat V)|\psi_{J_R}\rangle_{RA_0}$ with degradable channel $\widehat\calN:\calL(A_0)\to\calL(\widehat B)$ and $I_c(\rho_0,\widehat\calN)=c$ (where $\rho_0=\Tr_R|\psi_{J_R}\rangle\langle\psi_{J_R}|$). Since $|\Psi\rangle_{RB(F_B\widehat E)}$ purifies $J_{RB}$, the original purifying Eve $E$ simulates $\widehat E$. For any $n$, any POVM $\Lambda_R$ on $R^n$ with outcome $X$, and any $P_{T|X}$, data processing yields $I(X;B^n|T)-I(X;E^n|T)\le I(X;\widehat B^n|T)-I(X;\widehat E^n|T)$. The POVM steers $A_0^{\otimes n}$ into states $\sigma_x$ averaging to $\rho_0^{\otimes n}$; conditional on $T=t$, let $\bar\sigma_t=\sum_x P_{X|T=t}(x)\sigma_x$. Because $\widehat\calN^{\otimes n}$ is degradable, $I(X;\widehat B^n|T=t)-I(X;\widehat E^n|T=t)\le I_c(\bar\sigma_t,\widehat\calN^{\otimes n})$, and concavity of coherent information for degradable channels (by~\eqref{eq:priv-jensen} and degradability) yields
+\[
+\sum_t P_T(t)\, I_c(\bar\sigma_t,\widehat\calN^{\otimes n}) \le I_c(\rho_0^{\otimes n},\widehat\calN^{\otimes n}) = n I_c(\rho_0,\widehat\calN) = n c.
+\]
+Dividing by $n$, taking the supremum and limit in~\eqref{eq:dw-key}, and taking the infimum over decompositions gives $K_\to(J_{RB})\le F(J_{RB})$.
+\end{IEEEproof}
+
+\subsection{Spectral Gap Bounds via Fixed Observable and Ray Interpolation}\label{sec:spectral}
+By Proposition~\ref{prop:common-ext} and $[I(J_i)]_+\le Q^{(1)}(\calN_i)$, proving Theorems~\ref{thm:universal-ceiling} and~\ref{thm:state-ceiling} reduces entirely to proving the state-level inequality
+\begin{equation}\label{eq:G-bound}
+G(J) \coloneqq F(J) - [I(J)]_+ \le C
+\end{equation}
+for every two-qubit density matrix $J=J_{RB}$.
+
+If $J$ is 2-extendible on $B$, then $F(J)=0$ by Lemma~\ref{lem:rank2-dichotomy}(2), so $G(J)\le 0$. In particular, if $\lambda_{\max}(J)\le 1/2$, then $\Tr(J^2)\le \lambda_{\max}(J)\le 1/2\le\Tr(J_B^2)$ and~\eqref{eq:chen-criterion} implies $J$ is 2-extendible. If $J$ is pure ($\lambda_{\max}(J)=1$), it has rank $1$ and $G(J)=0$. We therefore assume $J$ is non-extendible and mixed, so $\lambda_{\max}(J)=1-p$ with $0<p<1/2$, and its top eigenprojector $\phi$ is unique. Write
+\begin{equation}\label{eq:ray}
+J = J(p), \qquad J(t)\coloneqq (1-t)\phi + t\sigma \quad (t\in[0,1]),
+\end{equation}
+where $\sigma$ is a density matrix on $\phi^\perp$ with eigenvalues $q=(q_1,q_2,q_3)$ (including zeros, $\sum_{i=1}^3 q_i=1$). Because $\phi\perp\sigma$, $S(J(t))=\hbin(t)+t H$, where $H\coloneqq H(q)$ is the Shannon entropy of $q$ in bits. Set
+\begin{equation}\label{eq:m-A}
+m \coloneqq \Bigl(\sum_{i=1}^3 \sqrt{q_i}\Bigr)^2 \in [1,3], \qquad
+A \coloneqq \frac{1}{1+m} \in \Bigl[\frac{1}{4},\frac{1}{2}\Bigr].
+\end{equation}
+
+\begin{lemma}[Fixed-Observable Rank-Two Bound]\label{lem:fixed-obs}
+For every $t\in[0,1]$,
+\begin{equation}\label{eq:fixed-obs}
+F(J(t)) \le \bigl[S(J(t)_B) - \hbin(t)\bigr]_+.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:gap-basic}
+G(J) \le \min\bigl\{p H,\ 1 - \hbin(p)\bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Choose a unit vector $\hat n\in\mathbb{R}^3$ parallel to the Bloch vector $v_B$ of $J(t)_B$ (arbitrary if $v_B=0$), and define the Hermitian observable $O\coloneqq I_R\otimes(\hat n\cdot\vec\sigma_B)$. We claim $\sigma$ admits a finite convex decomposition $\sigma=\sum_j \alpha_j |\psi_j\rangle\langle\psi_j|$ into pure states in $\supp(\sigma)\subseteq\phi^\perp$ with $\Tr(O|\psi_j\rangle\langle\psi_j|)=\Tr(O\sigma)$ for every $j$. Proceed by induction on $r=\operatorname{rank}(\sigma)$: if $r=1$ there is nothing to show; if $r\ge 2$, the real space of Hermitian operators on $\supp(\sigma)$ has dimension $r^2\ge 4>2$, so there exists a nonzero Hermitian operator $X$ on $\supp(\sigma)$ with $\Tr(X)=0$ and $\Tr(OX)=0$. Because $\sigma>0$ on $\supp(\sigma)$ and $X$ has both positive and negative eigenvalues, choosing $\lambda_\pm>0$ at the two positivity boundary points $\sigma_\pm\coloneqq\sigma\pm\lambda_\pm X\ge 0$ strictly reduces the rank while preserving unit trace and $\Tr(O\sigma_\pm)=\Tr(O\sigma)$, and $\sigma=\frac{\lambda_-}{\lambda_++\lambda_-}\sigma_+ + \frac{\lambda_+}{\lambda_++\lambda_-}\sigma_-$.
+
+Now set $J_j\coloneqq(1-t)\phi+t|\psi_j\rangle\langle\psi_j|$. Then $J(t)=\sum_j\alpha_j J_j$, each $J_j$ has rank at most $2$, and $S(J_j)=\hbin(t)$ by orthogonality $|\psi_j\rangle\perp\phi$. The Bloch vector $v_j$ of $(J_j)_B$ satisfies $\hat n\cdot v_j=\Tr(O J_j)=\Tr(O J(t))=\|v_B\|$, so $\|v_j\|\ge\|v_B\|$ and hence $S((J_j)_B)\le S(J(t)_B)$. Thus $I(J_j)\le S(J(t)_B)-\hbin(t)$, and averaging over $j$ gives~\eqref{eq:fixed-obs}. Evaluating~\eqref{eq:fixed-obs} at $t=p$ yields $F(J)\le [S(J_B)-\hbin(p)]_+$, while $I(J)=S(J_B)-\hbin(p)-pH$. Using $[u]_+-[u-pH]_+\le pH$ and $S(J_B)\le 1$ yields~\eqref{eq:gap-basic}.
+\end{IEEEproof}
+
+\begin{lemma}[Spectral Ray Interpolation Bound]\label{lem:ray-interp}
+For any non-extendible two-qubit state $J=J(p)$, we have $p<A$. Moreover, for every $x$ satisfying $2/25\le x\le p$,
+\begin{equation}\label{eq:gap-interp}
+G(J) \le \left[(A-p)\frac{1-\hbin(x)}{A-x} - \bigl[1-\hbin(p)-pH\bigr]_+\right]_+.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $b_0=\sqrt{1-t}$ and $b_i=\sqrt{tq_i}$ ($i=1,2,3$) be the square roots of the eigenvalues of $J(t)$, so $\sum_{i=0}^3 b_i^2=1$. Direct polynomial expansion (Heron's identity) gives
+\begin{equation}\label{eq:heron}
+1 - 2\sum_{i=0}^3 b_i^4 + 8\prod_{i=0}^3 b_i = \prod_{i=0}^3\Bigl(\sum_{j=0}^3 b_j - 2b_i\Bigr).
+\end{equation}
+At $t=A=1/(1+m)$, we have $b_0=\sqrt{m/(1+m)}=b_1+b_2+b_3$, so the $i=0$ factor on the right vanishes, yielding $\Tr(J(A)^2)-4\sqrt{\det J(A)}=1/2\le\Tr(J(A)_B^2)$. Thus $J(A)$ is 2-extendible by~\eqref{eq:chen-criterion}. Since $\lambda_{\max}(J(1/2))=1/2$, $J(1/2)$ is also 2-extendible, and by convexity of 2-extendible states $J(t)$ is 2-extendible for all $t\in[A,1/2]$. Hence $p<A$.
+
+Let $a\in(p,A]$ be the smallest $t>p$ at which $J(t)$ is 2-extendible. By continuity in~\eqref{eq:chen-criterion}, $\Tr(J(a)_B^2)=\Tr(J(a)^2)-4\sqrt{\det J(a)}$. For any qubit state $\rho$, $y=2(1-\Tr\rho^2)\in[0,1]$ determines its entropy via $\phi(y)\coloneqq\hbin\bigl(\frac{1-\sqrt{1-y}}{2}\bigr)$. Define
+\[
+y(t) \coloneqq 2\bigl(1 - \Tr J(t)^2 + 4\sqrt{\det J(t)}\bigr)
+= 4t - 2\Bigl(1+\sum_{i=1}^3 q_i^2\Bigr)t^2 + 8\sqrt{q_1 q_2 q_3}\,t^{3/2}\sqrt{1-t},
+\]
+and $s(t)\coloneqq\phi(y(t))$, so $S(J(a)_B)=s(a)$. For all $t\in[0,A]$:
+\begin{itemize}
+\item $y(t)\ge 4t-4t^2=4t(1-t)$, which implies $s(t)\ge \phi(4t(1-t))=\hbin(t)$ (since $t\le A\le 1/2$);
+\item $1-y(t)=-\prod_{i=0}^3(\sum_j b_j-2b_i)\ge 0$ by~\eqref{eq:heron}, since $t\le A$ implies $b_1+b_2+b_3\le b_0$ (so the $i=0$ factor is nonpositive while the other three factors are nonnegative), with equality $y(A)=1$ and $s(A)=1$.
+\end{itemize}
+Furthermore, $y$ is concave on $[2/25,A]$: since $\sum_{i=1}^3 q_i^2\ge 1/3$ and $\sqrt{q_1 q_2 q_3}\le 1/\sqrt{27}$, differentiating $t^{3/2}(1-t)^{1/2}$ twice and discarding the two negative terms yields
+\[
+y''(t) \le -\frac{16}{3} + \frac{8}{\sqrt{27}}\cdot\frac{3}{4\sqrt{t}}\sqrt{1-t}
+\le -\frac{16}{3} + \frac{6}{\sqrt{27 t}} < 0 \qquad \Bigl(t\ge\frac{2}{25}\Bigr),
+\]
+because $(6/\sqrt{54/25})^2=50/3 < 256/9=(16/3)^2$. Meanwhile, $\phi(y)=1-\frac{1}{\ln 2}\sum_{k=1}^\infty \frac{(1-y)^k}{2k(2k-1)}$ is strictly increasing and concave on $[0,1]$. Hence $s(t)=\phi(y(t))$ is concave on $[x,A]$ for any $2/25\le x\le p$. Since $a\in(p,A]\subseteq[x,A]$, $s(x)\ge\hbin(x)$, and $s(A)=1$, concavity gives
+\begin{equation}\label{eq:Sa-lower}
+S(J(a)_B) = s(a) \ge 1 - (A-a)L, \qquad L\coloneqq \frac{1-\hbin(x)}{A-x}.
+\end{equation}
+
+Now write $J(p)=w J(x)+(1-w)J(a)$ with $w=(a-p)/(a-x)\in(0,1]$. By convexity of $F$, $F(J(a))=0$, and Lemma~\ref{lem:fixed-obs}, $F(J)\le w[S(J(x)_B)-\hbin(x)]_+$. If $S(J(x)_B)\le\hbin(x)$, then $F(J)=0$ and~\eqref{eq:gap-interp} is trivial. Otherwise $S(J(x)_B)>\hbin(x)$, giving first
+\[
+F(J) \le w\bigl(S(J(x)_B)-\hbin(x)\bigr) \le \frac{a-p}{a-x}(1-\hbin(x)) \le \frac{A-p}{A-x}(1-\hbin(x)) = (A-p)L
+\]
+(since $a\mapsto(a-p)/(a-x)$ is nondecreasing for $p\ge x$), and second, by concavity of $S(J_B)\ge w S(J(x)_B)+(1-w)S(J(a)_B)$ together with~\eqref{eq:Sa-lower},
+\begin{align*}
+F(J) - I(J)
+&\le w\bigl(S(J(x)_B)-\hbin(x)\bigr) - \bigl(S(J_B)-\hbin(p)-pH\bigr) \\
+&\le \hbin(p) + pH - w\hbin(x) - (1-w)\bigl(1-(A-a)L\bigr) \\
+&= \hbin(p) + pH - 1 + \bigl[w(A-x) + (1-w)(A-a)\bigr]L \\
+&= (A-p)L - \bigl(1-\hbin(p)-pH\bigr),
+\end{align*}
+using the exact identity $w(A-x)+(1-w)(A-a)=\frac{(a-p)(A-x)+(p-x)(A-a)}{a-x}=A-p$. Combining the two bounds proves~\eqref{eq:gap-interp}.
+\end{IEEEproof}
+
+\subsection{Uniform Constant Certification and Spectral Sharpness}\label{sec:uniform-C}
+To eliminate the tail spectrum $q=(q_1,q_2,q_3)$, we bound $H(q)$ in terms of $m=(\sum_{i=1}^3\sqrt{q_i})^2$. For all $m\in[1,3]$, Jensen's inequality on $\log_2$ gives $H(q)=2\sum_{q_i>0} q_i\log_2(1/\sqrt{q_i})\le \log_2 m$ (monotonicity of R\'enyi entropy $H_1\le H_{1/2}$). For $m\in[2,3]$, we need the sharp three-outcome upper bound (the $n=3,\alpha=1/2$ specialization of Sakai and Iwata~\cite{SakaiIwata2016ISITA}), for which we provide a brief self-contained proof.
+
+\begin{lemma}[Three-Outcome Entropy vs.\ $\ell_{1/2}$-Norm Bound]\label{lem:sakai-iwata}
+For every probability vector $q=(q_1,q_2,q_3)$ with $m=(\sum_{i=1}^3\sqrt{q_i})^2\in[2,3]$, let $t\in[0,1]$ be the unique root of $m=\frac{(2+t)^2}{2+t^2}$. Then
+\begin{equation}\label{eq:B-of-t}
+H(q) \le B(t) \coloneqq \log_2(2+t^2) - \frac{2t^2\log_2 t}{2+t^2} \quad \text{(with } B(0)=1\text{)},
+\end{equation}
+attained by $q\propto(1,1,t^2)$, and both $m(t)$ and $B(t)$ are strictly increasing on $[0,1]$.
+\end{lemma}
+
+\begin{IEEEproof}
+Differentiation gives $m'(t)=\frac{4(2+t)(1-t)}{(2+t^2)^2}>0$ and $B'(t)=\frac{-8t\ln t}{(2+t^2)^2\ln 2}>0$ on $(0,1)$, with $m(0)=2$, $m(1)=3$, $B(0)=1$, $B(1)=\log_2 3$. Let $x_i=\sqrt{q_i}\ge 0$, so $\sum x_i^2=1$ and $\sum x_i=\sqrt{m}$. If $m=2$, $H(q)\le\log_2 2=1=B(0)$; if $m=3$, $q=(1/3,1/3,1/3)$ and $H(q)=\log_2 3=B(1)$. For $m\in(2,3)$, any maximizer has all $x_i>0$ (if one $x_i=0$, Cauchy--Schwarz forces $\sum x_i\le\sqrt{2}$). Lagrange multipliers yield $x_i\ln x_i+\alpha x_i+\beta=0$ for $i=1,2,3$. Because $x\mapsto x\ln x+\alpha x+\beta$ is strictly convex on $(0,\infty)$, it has at most two positive zeros, so at least two $x_i$ coincide: $q\propto(1,1,t^2)$ for some $t>0$ with $m(t)=m$.
+
+The equation $m(t)=m$ has exactly two positive roots, $t_1\in(0,1)$ and $t_2\in(1,4)$, related by $(2t_1+1)(2t_2+1)=9$, i.e., $t_2=(4-t_1)/(2t_1+1)$. Along either branch, $\frac{d(\ln 2\cdot B)}{dm}=\frac{2t\ln t}{(2+t)(t-1)}=:g(t)$. Because $(2+t_2)(t_2-1)=\frac{9}{(2t_1+1)^2}(2+t_1)(1-t_1)$, we have $g(t_2)-g(t_1)=\frac{2}{(2+t_1)(1-t_1)}\Delta(t_1)$, where $\Delta(t)\coloneqq\frac{(2t+1)(4-t)}{9}\ln\frac{4-t}{2t+1}+t\ln t$. Using $\ln u\le u-1$ at $u=(4-t)/(2t+1)>1$ gives
+\[
+\Delta''(t) = -\frac{4}{9}\ln\frac{4-t}{2t+1} - \frac{7-4t}{(4-t)(2t+1)} + \frac{1}{t}
+\ge \frac{4(1-t)(3-t+t^2)+18t^2}{3t(4-t)(2t+1)} > 0
+\]
+for all $t\in(0,1)$. Since $\Delta(1)=\Delta'(1)=0$, it follows that $\Delta(t)>0$ on $(0,1)$, hence $g(t_1)<g(t_2)$ and $B(t_1)-B(t_2)=\frac{1}{\ln 2}\int_m^3(g(t_2(s))-g(t_1(s)))\,ds>0$. Thus the unique maximizer is $t_1\in(0,1)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorems~\ref{thm:universal-ceiling} and~\ref{thm:state-ceiling}]
+By Proposition~\ref{prop:common-ext}, it suffices to prove $G(J)\le C$ for every non-extendible mixed two-qubit state $J=J(p)$ ($0<p<A$). Suppose for a given regime we have upper bounds $H\le B$, $A\le D\le 1/2$, and $L\ge\frac{1-\hbin(x)}{D-x}$, and a target $c>0$. Set $u\coloneqq D-c/L$. We claim that the scalar test
+\begin{equation}\label{eq:scalar-test}
+\frac{2}{25}\le x < u < D, \qquad xB\le c, \qquad \hbin(u)+uB\le 1, \qquad \hbin'(u)+B\ge L
+\end{equation}
+implies $G(J)\le c$ for all $p\in(0,A)$. Indeed: (i)~if $p\le x$, then~\eqref{eq:gap-basic} gives $G(J)\le pH\le xB\le c$; (ii)~if $p\ge u$, then~\eqref{eq:gap-interp} (dropping $-[\cdot]_+$) gives $G(J)\le (D-p)L\le (D-u)L=c$ (as $A\mapsto(A-p)/(A-x)$ increases in $A$ for $x\le p$); (iii)~if $x<p<u$, since $u<D\le 1/2$, $p\mapsto \hbin(p)+pB$ is strictly increasing on $[0,u]$, so $1-\hbin(p)-pH\ge 1-\hbin(p)-pB>0$, and~\eqref{eq:gap-interp} gives $G(J)\le \psi(p)\coloneqq (D-p)L+\hbin(p)+pB-1$. By concavity of $\hbin$, $\psi'(p)\ge\psi'(u)=\hbin'(u)+B-L\ge 0$ on $[x,u]$, so $\psi(p)\le\psi(u)=c+\hbin(u)+uB-1\le c$.
+
+We partition $m\in[1,3]$ into three regimes, whose rational inequalities are certified in Appendix~\ref{app:certificates}:
+\begin{enumerate}
+\item \emph{Low-$m$ regime ($1\le m\le 1.9$):} Using $H\le\log_2(1.9)$ in~\eqref{eq:gap-basic} and splitting at $p=0.235$, both $0.235\log_2(1.9)$ and $1-\hbin(0.235)$ lie strictly below $C$.
+\item \emph{Central regime ($1.9\le m\le 2$, or $m\ge 2$ with $0\le t\le 1/50$, so $m\le 2.04$):} Take $x=x_0$, $D=A$, $c=C$, and $B(m)=1+\frac{m-2}{2\ln 2}$ for $m\le 2$ (tangent to $\log_2 m$) and $B(m)=1+\frac{m-2}{5}$ for $m\ge 2$. For $t\in[0,1/50]$, $m-2=t\frac{4-t}{2+t^2}\ge t$, and by $\log_2(1+t^2/2)\le t^2/(2\ln 2)$ and monotonicity of $t\log_2(1/t)$ on $(0,1/50]$, $B(t)-1\le t\bigl(\frac{t}{2\ln 2}+t\log_2\frac{1}{t}\bigr)\le \frac{t}{5}\le \frac{m-2}{5}$. The algebraic identity $8x_0(1-x_0)^2=1$ yields $1-\hbin(x_0)=(\frac{1}{3}-x_0)\hbin'(x_0)$, so writing $b\coloneqq 1-C/(1-\hbin(x_0))$ gives $u(m)=x_0+b(A(m)-x_0)$ with $u(2)=p_0$. The certified rational bounds in Appendix~\ref{app:certificates} verify $x_0B<C$, $\hbin'(u)+B\ge L$, and show that $\frac{d}{dm}[\hbin(u)+uB]=uB'(m)-b(\hbin'(u)+B)/(1+m)^2$ is strictly positive on $[1.9,2)$ and strictly negative on $(2,2.04]$. Hence $\hbin(u)+uB$ attains its unique maximum $1$ at $m=2$, verifying~\eqref{eq:scalar-test} with $c=C$.
+\item \emph{High-$m$ regime ($t\in[1/50,1]$):} Partition $[1/50,1]$ into $98$ subintervals $[i/100,(i+1)/100]$ ($2\le i\le 99$). On each subinterval, monotonicity of $m(t)$ and $B(t)$ (Lemma~\ref{lem:sakai-iwata}) gives valid upper bounds $D=A(i/100)$ and $B\ge B((i+1)/100)$. Exact rational interval arithmetic (Appendix~\ref{app:certificates}) verifies~\eqref{eq:scalar-test} with $c=0.221271<C$ on all $98$ subintervals.
+\end{enumerate}
+This proves $G(J)\le C$ for every two-qubit state $J$, establishing Theorems~\ref{thm:universal-ceiling} and~\ref{thm:state-ceiling}. For Corollary~\ref{cor:q-nonadd-and-witness}, $Q-Q^{(1)}\le P-Q^{(1)}\le C$; the Choi-rank restriction follows from~\cite{WolfPerezGarcia2007PRA,Smith2008PRA}.
+\end{IEEEproof}
+
+\begin{proposition}[State-Dependent Bound and Sharpness of $C$]\label{prop:spectral-sharp}
+For every two-qubit state $J$, $G(J)$ obeys~\eqref{eq:gap-basic} and~\eqref{eq:gap-interp}; in particular $G(J)=0$ whenever $\operatorname{rank}(J)\le 2$. Moreover, $C$ is sharp for the spectral bounds~\eqref{eq:gap-basic}--\eqref{eq:gap-interp} alone: at the Bell-diagonal state with spectrum $(1-p_0,p_0/2,p_0/2,0)$, \eqref{eq:gap-basic} gives $p_0>C$, while the infimum of~\eqref{eq:gap-interp} over $x\in[2/25,p_0]$ equals $C$ exactly (attained at $x=x_0$).
+\end{proposition}
+
+\begin{IEEEproof}
+At $q=(1/2,1/2,0)$, we have $H=1$, $m=2$, $A=1/3$, and at $p=p_0$, $1-\hbin(p_0)-p_0 H=0$. Thus~\eqref{eq:gap-basic} evaluates to $\min\{p_0,1-\hbin(p_0)\}=p_0>0.227>C$, while~\eqref{eq:gap-interp} reduces to $(\frac{1}{3}-p_0)\frac{1-\hbin(x)}{1/3-x}$. Minimizing the chord slope $\frac{1-\hbin(x)}{1/3-x}$ over $x\in(0,1/3)$ gives the tangency condition $1-\hbin(x)=(\frac{1}{3}-x)\hbin'(x)$, whose unique solution is $x_0$, where the chord slope is $\hbin'(x_0)=\log_2((1-x_0)/x_0)$ and the bound equals $C$.
+\end{IEEEproof}
+
+\begin{remark}[Antidegradability Barrier for Zero Extension Cost]\label{rem:ad-barrier}
+Could one certify $P(\calN)=0$ for a non-antidegradable qubit channel by showing $F(J_i)=0$ at every input marginal? No: because the graph of $[I(\cdot)]_+$ on rank-at-most-two states is compact, its convex hull is compact and the infimum in~\eqref{eq:def-F} is attained. Already at the maximally mixed input, $F(J_\calN)=0$ forces every component in an optimal decomposition of the Choi state $J_\calN$ to have $I(J_j)\le 0$, hence to be 2-extendible by Lemma~\ref{lem:rank2-dichotomy}(3). By convexity, $J_\calN$ itself is 2-extendible on $B$, which is equivalent to antidegradability of $\calN$. Thus $F=0$ characterizes antidegradability identically, even allowing input-dependent decompositions.
+\end{remark}
+
+\section{Shared-Bias Private Coding and Reverse QLAN}\label{sec:shared-bias}
+
+\subsection{General Binary Experiment and Pauli Thresholds}
+We now construct diagonal product-basis encoders that push positive private capacity well beyond all previous benchmarks. Consider a binary-input memoryless experiment where sending a letter $X\in\{-1,+1\}$ of mean $x\in[-1,1]$ yields:
+\begin{itemize}
+\item \emph{Bob:} a classical sign $Y_B\in\{-1,+1\}$ of mean $\sqrt{\beta}\,x$, with $0<\beta\le 1$;
+\item \emph{Eve:} a direct sum of three orthogonal branches selected by input-independent flags with probabilities $c\ge 0$, $w>0$, and $1-c-w\ge 0$:
+\begin{enumerate}
+\item a classical sign of mean $x$ (probability $c$),
+\item a qubit in state $\tau(x)=\frac{1}{2}(I+rZ+\sqrt{1-r^2}\,xX)$ with $0<r<1$ (probability $w$),
+\item a fixed state independent of $x$ (probability $1-c-w$).
+\end{enumerate}
+\end{itemize}
+Set $j\coloneqq w(1-r^2)>0$.
+
+\begin{theorem}[Shared-Bias Privacy Criterion]\label{thm:shared-bias-general}
+In the binary experiment above, if
+\begin{equation}\label{eq:sb-criterion}
+\beta > c + \frac{j}{g_\infty}, \qquad
+g_\infty \coloneqq 1 - \frac{r^2}{2\Bigl(1 + \sqrt{1 - \frac{r^2 c}{c+j}}\Bigr)},
+\end{equation}
+then there exists a finite blocklength $n=mk$ and a finite two-state randomized binary block encoder on $\{-1,+1\}^n$ (diagonal in the product basis) achieving strictly positive private information $I(U;B^n)-I(U;E^n)>0$.
+\end{theorem}
+
+\begin{theorem}[New Private-Capacity and One-Way Key Thresholds for Pauli Channels]\label{thm:pauli-shared-bias}
+\begin{enumerate}
+\item \emph{Depolarizing channel:} For $\calD_p$ with Pauli law $(1-p,p/3,p/3,p/3)$, $P(\calD_p)>0$ for all $0\le p < p_3$, where $p_3$ is the unique root in $(0,0.3)$ of equality in~\eqref{eq:sb-criterion} (with parameters~\eqref{eq:pauli-params} below, $d=3$) and satisfies
+\begin{equation}\label{eq:p3-bracket}
+0.22662194 < p_3 < 0.22662195.
+\end{equation}
+In particular, $P(\calD_p)>0$ throughout $[0,0.22662194]$ using only $Z^{\otimes n}$-diagonal code states, and strict nonadditivity $P^{(1)}(\calD_p)=0<P(\calD_p)$ holds on $[p_{\mathrm{LM}},p_3)$, where $0.21167813 < p_{\mathrm{LM}} < 0.21167814$.
+\item \emph{Two-Pauli channel:} For the law $(1-p,p/2,0,p/2)$, $P>0$ for all $0\le p < p_2$, where $p_2$ is the unique root in $(0,0.3)$ of equality in~\eqref{eq:sb-criterion} ($d=2$) and satisfies
+\begin{equation}\label{eq:p2-bracket}
+0.27599385 < p_2 < 0.27599386.
+\end{equation}
+\item \emph{Equal-error Pauli channels (BB84-type):} For any Pauli channel whose bit error rate $p_x+p_y$ and phase error rate $p_y+p_z$ both equal $q$, $P>0$ for all
+\begin{equation}\label{eq:bb84-bound}
+0 \le q < 1 - \frac{\sqrt{3}}{2} \in (0.13397459,\,0.13397460).
+\end{equation}
+\item \emph{One-way distillable key of fixed i.i.d.\ sources:} The corresponding i.i.d.\ sources (obtained by sending half of a Bell pair through the Pauli channel and measuring Alice and Bob in the $Z$ basis, with Eve holding the purification) satisfy $K_\to>0$ across the exact same noise intervals: bit error rate $q<\frac{2}{3}p_3$ (exceeding $15.108\%$) for the symmetric six-state source, and $q<1-\frac{\sqrt{3}}{2}$ (exceeding $13.397\%$) for any equal-error Bell-diagonal BB84 source.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Proof of Theorem~\ref{thm:shared-bias-general}}
+\emph{Encoder architecture:} For a uniform message bit $U\in\{-1,+1\}$ and parameters $T>0$, $k\ge 1$, $m\ge 1$ (chosen in strict order $T\to k\to m$), independently draw $k$ block biases $z_1,\dots,z_k\sim N(U,T)$. In block $r\in\{1,\dots,k\}$, send $m$ independent signs in $\{-1,+1\}$ of common conditional mean $x_r=\operatorname{clip}(z_r/\sqrt{m},-1,1)$. Although $z_r$ is continuous, integrating over $z_r$ defines two valid probability distributions on $\{-1,+1\}^{mk}$ (hence a two-state diagonal input ensemble).
+
+\emph{Step 1 (Bob's limiting error exponent):} Fix $T$ and $k$, and let $m\to\infty$. Conditional on $z_r$, Bob's normalized block sum $S_{m,r}=\frac{1}{\sqrt{m}}\sum_{i=1}^m Y_{B,r,i}$ has mean $\sqrt{\beta}\,\sqrt{m}\operatorname{clip}(z_r/\sqrt{m},-1,1)\to\sqrt{\beta}\,z_r$ and variance $1-\beta x_r^2\to 1$. By the bounded triangular-array central limit theorem and dominated convergence over $z_r\sim N(U,T)$, $S_{m,r}\mid U \xrightarrow{d} N(\sqrt{\beta}\,U, 1+\beta T)$ independently across $r=1,\dots,k$. Decoding by $\hat U=\operatorname{sign}(\sum_{r=1}^k S_{m,r})$ has limiting error probability $\Phi\bigl(-\sqrt{k\beta/(1+\beta T)}\bigr)$ (no boundary atom in the Gaussian limit). By the standard Gaussian tail bound $\Phi(-a)\le\frac{1}{2}e^{-a^2/2}$ ($a>0$), the limiting Bob error is strictly below $e^{-kD_B}$, where
+\begin{equation}\label{eq:DB}
+D_B \coloneqq \frac{\beta}{2(1+\beta T)}.
+\end{equation}
+
+\emph{Step 2 (Reverse QLAN simulation of Eve):} We construct a sequence of CPTP simulator channels $\calS_m$ (independent of $z$ and $U$) mapping a limiting classical-plus-oscillator experiment to Eve's finite $m$-letter block with trace-norm error tending to $0$ as $m\to\infty$, averaged over $z\sim N(U,T)$ for each $U=\pm 1$. In the limiting experiment, conditional on $z$, Eve holds independently:
+\begin{itemize}
+\item a classical Gaussian variable $Y\sim N(\sqrt{c}\,z,1)$ (omitted if $c=0$);
+\item a single-mode displaced thermal oscillator with means $(\sqrt{j}\,z,0)$ and symmetrized covariance $I_2$ in quadratures $Q,P$ satisfying $[Q,P]=2irI$ (equivalently $Q=\sqrt{r}(a+a^\dagger)$, $P=-i\sqrt{r}(a-a^\dagger)$ with $[a,a^\dagger]=I$ and thermal geometric ratio $\lambda_0=(1-r)/(1+r)$).
+\end{itemize}
+Crucially, simulating the finite block \emph{from} the limiting experiment ensures that any finite measurement by Eve can be pulled back through $\calS_m^{\otimes k}$, preventing any overestimate of privacy.
+
+To construct $\calS_m$, sample the $m$ branch flags independently with the true probabilities $(c,w,1-c-w)$, obtaining classical count $l$ and qubit count $h$. Under the natural i.i.d.\ coupling, $l/m\to c$ and $h/m\to w$ almost surely. Fix a typical flag trajectory and a finite $z\in\mathbb{R}$:
+\begin{itemize}
+\item \emph{Classical branch ($c>0$):} Round $Y$ to the nearest allowed normalized sum $\hat s$ on the grid $\{-l/\sqrt{l},(-l+2)/\sqrt{l},\dots,l/\sqrt{l}\}$ (spacing $2/\sqrt{l}$) and output a uniformly random sign string of sum $\sqrt{l}\,\hat s$. By Stirling's local limit theorem, on every bounded interval $[-R,R]$, both the binomial masses and the binned $N(\sqrt{c}\,z,1)$ probabilities equal $(2/\sqrt{l})[\varphi(\hat s-\sqrt{c}\,z)+o(1)]$ uniformly (since $l/m\to c$, where $\varphi$ is the standard normal density), while tails outside $[-R,R]$ vanish uniformly as $R\to\infty$ by Chebyshev's inequality (as both distributions have mean $\sqrt{c}\,z+o(1)$ and variance at most $1$). Hence the total variation distance vanishes.
+\item \emph{Qubit branch:} Write $d=\sqrt{1-r^2}$ and set $u_y=-dz\sqrt{h/m}/(2r)$. Consider the rotated qubit state $\tilde\tau_h(u_y)\coloneqq e^{iu_y Y/\sqrt{h}}\tau(0)e^{-iu_y Y/\sqrt{h}}$. Because $e^{i\theta Y}Ze^{-i\theta Y}=\cos(2\theta)Z-\sin(2\theta)X$, the state $\tilde\tau_h(u_y)$ has Bloch vector $(dz/\sqrt{m},0,r)+O_z(m^{-1})$. Since $\tau(0)$ has full rank ($0<r<1$), the single-site relative entropy satisfies $D(\tau(x)\|\tilde\tau_h(u_y))=O_z(m^{-2})$ (the linear term vanishes on traceless differences), so additivity and Pinsker's inequality yield
+\[
+\bigl\|\tau(x)^{\otimes h}-\tilde\tau_h(u_y)^{\otimes h}\bigr\|_1 = O_z(m^{-1/2}) \to 0.
+\]
+By Gu\c{t}\u{a} and Kahn~\cite[Thm.~1.1]{GutaKahn2006PRA}, for every radius $M>0$ there exist reverse CPTP channels $S_{h,M}$ from the oscillator to $h$ qubits whose trace-norm error against $\tilde\tau_h(u_y)^{\otimes h}$ vanishes uniformly on $|u_y|\le M$ when the oscillator has position mean $-2ru_y=dz\sqrt{h/m}$ and thermal ratio $(1-r)/(1+r)$. Choosing $M(h)\to\infty$ slowly along a diagonal sequence so that the uniform error still vanishes, and using trace-norm continuity of displaced thermal states in displacement (so that $\|\phi(\sqrt{j}\,z)-\phi(dz\sqrt{h/m})\|_1\to 0$ as $h/m\to w$) together with contractivity of $S_{h,M(h)}$, we obtain
+\[
+\bigl\|S_{h,M(h)}(\phi(\sqrt{j}\,z))-\tau(x)^{\otimes h}\bigr\|_1 \to 0.
+\]
+\item \emph{Reassembly:} Insert the $m-l-h$ fixed states and restore the flag order. Because trace-norm error is bounded by $2$, dominated convergence removes the conditioning on both the flags and $z$ (including the clipping event $|z|>\sqrt{m}$). For fixed $k$, the telescoping product bound $\|\rho^{\otimes k}-\sigma^{\otimes k}\|_1\le k\|\rho-\sigma\|_1$ implies that $\calS_m^{\otimes k}$ simulates Eve's $k$-block state to within $o_m(1)$ in trace norm, so Eve's optimal finite error satisfies $e_E^{\mathrm{fin}}(m,k)\ge e_E^{\mathrm{lim}}(k)-o_m(1)$.
+\end{itemize}
+
+\emph{Step 3 (Exact affinity of the limiting experiment):} Conditional on $U=\pm 1$, $Y\sim N(\sqrt{c}\,U,1+cT)$ with density $f_\pm(y)$. Conditional on $(Y,U)$, the posterior law of $z$ is Gaussian with mean $(U+\sqrt{c}\,TY)/(1+cT)$ and variance $t\coloneqq T/(1+cT)$. Applying the reversible $Y$-dependent displacement $-\sqrt{jc}\,TY/(1+cT)$ to the oscillator yields, independently of $Y$ given $U$, a Gaussian state $\rho_\pm$ with means $(\pm\sqrt{j}/(1+cT),0)$ and covariance $\operatorname{diag}(v,1)$ in $(Q,P)$, where $v\coloneqq 1+jt$.
+
+In canonical quadratures $(q,p)=(Q/\sqrt{2r},P/\sqrt{2r})$ (vacuum variance $1/2$), $\rho_\pm$ has covariance $\operatorname{diag}(v/(2r),1/(2r))$, symplectic eigenvalue $\nu=\sqrt{v}/r$, and thermal ratio $\lambda=(\nu-1)/(\nu+1)$. Squeezing by $v^{-1/4}$ makes $\rho_\pm$ displaced thermal states with equal quadrature variance $\nu/2$ and separation $\Delta q'=\Delta Q/(\sqrt{2r}\,v^{1/4})$, where $\Delta Q=2\sqrt{j}/(1+cT)$. Taking the operator square root replaces $\lambda$ by $\sqrt{\lambda}$, hence replaces $\nu$ by $\tilde\nu=\frac{1+\sqrt{\lambda}}{1-\sqrt{\lambda}}=\nu+\sqrt{\nu^2-1}$~\cite{PirandolaLloyd2008PRA}. Evaluating the Wigner-function overlap $\operatorname{Tr}(\sqrt{\rho_+}\sqrt{\rho_-})=\operatorname{Tr}(\tilde\rho_+\tilde\rho_-)/\operatorname{Tr}(\tilde\rho^2)=\exp(-(\Delta q')^2/(2\tilde\nu))$ gives
+\[
+2\tilde\nu\cdot 2r\sqrt{v} = 4\bigl(v+\sqrt{v(v-r^2)}\bigr) = 8f(v), \qquad
+f(v)\coloneqq \frac{v+\sqrt{v(v-r^2)}}{2},
+\]
+so $\Tr(\sqrt{\rho_+}\sqrt{\rho_-})=\exp(-(\Delta Q)^2/(8f(v)))=\exp(-j/(2(1+cT)^2 f(v)))$. Multiplying by the classical Gaussian affinity $\int\sqrt{f_+f_-}=\exp(-c/(2(1+cT)))$ yields the total one-block affinity $A=e^{-D_E}$ with
+\begin{equation}\label{eq:DE}
+D_E \coloneqq -\ln A = \frac{c}{2(1+cT)} + \frac{j}{2(1+cT)^2 f(v)}.
+\end{equation}
+
+\emph{Step 4 (Self-contained infinite-dimensional testing lower bound and min-entropy bound):}
+\begin{lemma}[Infinite-Dimensional Nussbaum--Szko\l{}a Lower Bound]\label{lem:inf-ns}
+For the limiting experiment above with $k$ i.i.d.\ blocks, there exists a finite constant $\sigma_L\ge 0$ (depending only on $c,j,r,T$) such that Eve's optimal equal-prior error probability satisfies
+\begin{equation}\label{eq:inf-ns}
+e_E^{\mathrm{lim}}(k) \ge \frac{1}{4}\exp\Bigl(-kD_E - \frac{1}{2}\sigma_L\sqrt{k}\Bigr) \qquad (\forall k\ge 1).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\rho_+=\sum_{i=0}^\infty \lambda_i |e_i\rangle\langle e_i|$ in its squeezed displaced Fock basis ($\lambda_i=(1-\lambda)\lambda^i>0$), and let $\Pi$ be the self-adjoint parity unitary ($\Pi Q\Pi=-Q,\Pi P\Pi=-P$). Then $\rho_-=\Pi\rho_+\Pi=\sum_{h=0}^\infty\lambda_h|g_h\rangle\langle g_h|$ with $g_h=\Pi e_h$, and $|\langle e_h,g_i\rangle|=|\langle e_h,\Pi e_i\rangle|=|\langle g_h,e_i\rangle|=|\langle e_i,g_h\rangle|$. Following~\cite{NussbaumSzkola2009AoS}, define the probability densities on $\mathbb{R}\times\mathbb{N}\times\mathbb{N}$
+\[
+a(y,i,h)\coloneqq f_+(y)\lambda_i|\langle e_i,g_h\rangle|^2, \qquad
+b(y,i,h)\coloneqq f_-(y)\lambda_h|\langle e_i,g_h\rangle|^2,
+\]
+which satisfy $a(-y,h,i)=b(y,i,h)$ and have affinity $A=e^{-D_E}$. For any measurable family of $k$-mode test effects $0\le M(y^k)\le I$ guessing $+$, writing $I=(I-M)+M$ in $\langle e_{\mathbf i},g_{\mathbf h}\rangle$ and applying $|u+v|^2\le 2|u|^2+2|v|^2$, completeness of $\{g_{\mathbf h}\}$ and $\{e_{\mathbf i}\}$, and $(I-M)^2\le I-M$, $M^2\le M$ gives
+\[
+\int\min(a^{\otimes k},b^{\otimes k})
+\le 2\int f_+^{\otimes k}\Tr\bigl((I-M)\rho_+^{\otimes k}\bigr)\,dy^k
+  + 2\int f_-^{\otimes k}\Tr\bigl(M\rho_-^{\otimes k}\bigr)\,dy^k
+= 4 e_E^{\mathrm{lim}}(k).
+\]
+On the common support $\{a>0\}=\{b>0\}$, let $L(y,i,h)\coloneqq\ln(a/b)=\frac{2\sqrt{c}}{1+cT}y+(i-h)\ln\lambda$. Under the tilted law $d\mu=\sqrt{ab}/A$, $L$ has mean $0$ by symmetry and finite variance $\sigma_L^2=\mathbb{E}_\mu[L^2]<\infty$ (the $y$ marginal is $N(0,1+cT)$, while $\sum_{i,h}(i-h)^2\sqrt{\lambda_i\lambda_h}|\langle e_i,g_h\rangle|^2\le 4\sum_i i^2\sqrt{\lambda_i}<\infty$). Using $\min(u,v)=\sqrt{uv}\exp(-|\ln(u/v)|/2)$, Jensen's inequality, and Cauchy--Schwarz over $k$ i.i.d.\ samples from $\mu$ gives
+\[
+\int\min(a^{\otimes k},b^{\otimes k})
+= A^k\,\mathbb{E}\exp\Bigl(-\frac{1}{2}\Bigl|\sum_{r=1}^k L_r\Bigr|\Bigr)
+\ge A^k\exp\Bigl(-\frac{1}{2}\sigma_L\sqrt{k}\Bigr),
+\]
+proving~\eqref{eq:inf-ns}.
+\end{IEEEproof}
+
+\begin{lemma}[Conditional Min-Entropy Lower Bound]\label{lem:min-ent}
+For any finite-dimensional binary classical-quantum state $\rho_{UE}=\frac{1}{2}|+\rangle\langle +|\otimes\rho_{E,+}+\frac{1}{2}|-\rangle\langle -|\otimes\rho_{E,-}$ with optimal binary discrimination error $e_E$,
+\begin{equation}\label{eq:min-ent}
+H(U|E) \ge -\log_2(1-e_E) \ge \frac{e_E}{\ln 2}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Set $A_\pm=\frac{1}{2}\rho_{E,\pm}$ and $K=A_-+(A_+-A_-)_+$. Then $K\ge A_\pm$, $\rho_{UE}\le I_U\otimes K$, and by Helstrom's theorem $\Tr K=1-e_E$. Setting $\sigma_E=K/\Tr K$, operator monotonicity of $\log_2$ (applied to $\rho_{UE}+\varepsilon I\le I_U\otimes(K+\varepsilon I)$ as $\varepsilon\downarrow 0$) yields $\Dtwo(\rho_{UE}\|I_U\otimes\sigma_E)\le\log_2(\Tr K)=\log_2(1-e_E)$. Since $\Dtwo(\rho_{UE}\|I_U\otimes\sigma_E)=-H(U|E)+\Dtwo(\rho_E\|\sigma_E)\ge -H(U|E)$, we obtain $H(U|E)\ge -\log_2(1-e_E)\ge e_E/\ln 2$.
+\end{IEEEproof}
+
+\emph{Step 5 (Algebraic reduction and quantifier order):} Comparing~\eqref{eq:DB} and~\eqref{eq:DE},
+\[
+\frac{\beta}{1+\beta T} - \frac{c}{1+cT} = \frac{\beta-c}{(1+\beta T)(1+cT)},
+\]
+so $D_B>D_E$ holds if and only if $(\beta-c)f(v)(1+cT)>j(1+\beta T)=j(1+cT)+j(\beta-c)T$. Dividing by $1+cT$ and substituting $t=T/(1+cT)$ and $jt=v-1$ gives the exact equivalence
+\begin{equation}\label{eq:DB-gt-DE}
+D_B > D_E \iff (\beta-c)\bigl[f(v)-jt\bigr] > j, \qquad
+f(v)-jt = 1 - \frac{r^2}{2\bigl(1+\sqrt{1-r^2/v}\bigr)}.
+\end{equation}
+As $T\to\infty$, $v=(1+(c+j)T)/(1+cT)$ increases strictly to $(c+j)/c$ (or $+\infty$ if $c=0$), so $f(v)-jt$ increases strictly to $g_\infty$. Under~\eqref{eq:sb-criterion}, we first pick a finite $T>0$ such that $D_B>D_E>0$. Next, fix $k\ge 1$ large enough that $e^{-kD_B}<1/2$ and $\hbin(e^{-kD_B})<\frac{1}{8\ln 2}\exp(-kD_E-\frac{1}{2}\sigma_L\sqrt{k})$ (possible since $\hbin(e^{-kD_B})=O(ke^{-kD_B})$ decays faster than $e^{-kD_E-O(\sqrt{k})}$). Finally, with $T,k$ fixed, take $m$ large enough that $e_B^{\mathrm{fin}}(m,k)\le e^{-kD_B}$ (by Step~1) and $e_E^{\mathrm{fin}}(m,k)>\frac{1}{8}\exp(-kD_E-\frac{1}{2}\sigma_L\sqrt{k})$ (by Step~2 and Lemma~\ref{lem:inf-ns}). Fano's inequality and Lemma~\ref{lem:min-ent} then give $H(U|B^n)\le\hbin(e^{-kD_B})<H(U|E^n)$, hence $I(U;B^n)-I(U;E^n)>0$. This proves Theorem~\ref{thm:shared-bias-general}.\hfill$\blacksquare$
+
+\subsection{Proof of Theorem~\ref{thm:pauli-shared-bias}}
+\begin{IEEEproof}
+For the Pauli laws $(1-p,p/3,p/3,p/3)$ ($d=3$) and $(1-p,p/2,0,p/2)$ ($d=2$) with $a=1-p$, $b=p/d$, and $Z$-basis inputs $\rho(x)=(I+xZ)/2$, Bob receives a binary symmetric channel of reliability $a-(d-2)b$. In the Kraus basis $(I,Z,X,Y)$, the Gram matrix $\Tr(K_i\rho(x)K_h^\dagger)$ decouples into two $2\times 2$ blocks: $(I,Z)$ gives $\binom{a\ \ \ \sqrt{ab}x}{\sqrt{ab}x\ \ \ b}$, a qubit $\tau(x)$ of weight $w=a+b$ and $r=(a-b)/(a+b)$; $(X,Y)$ gives $b\binom{1\ \ -ix}{ix\ \ \ 1}$ for $d=3$ (a classical sign of mean $x$ and weight $c=2b$ after a fixed unitary) and a fixed state of weight $b$ for $d=2$ ($c=0$). Thus the experiment of Theorem~\ref{thm:shared-bias-general} applies with
+\begin{equation}\label{eq:pauli-params}
+w = a+b, \quad r = \frac{a-b}{a+b}, \quad j = \frac{4ab}{a+b}, \quad
+c = 2(d-2)b, \quad \beta = \bigl(a-(d-2)b\bigr)^2.
+\end{equation}
+At $p=0$, $P(\id)=1>0$. For $0<p<0.3$, set $s=b/a\in(0,3/14)$; then $\beta>c$ and $0<r<1$, and
+\[
+\frac{j}{\beta-c} = \begin{cases}
+\dfrac{4s(1+2s)}{1+s} & (d=2),\\[1.2ex]
+\dfrac{4s(1+3s)}{(1+s)(1-4s-5s^2)} & (d=3).
+\end{cases}
+\]
+In both cases $j/(\beta-c)=4s\psi_d(s)$ where $\psi_d(0)=1$ and $\psi_d'(s)>0$ on the range (for $d=3$, $(\ln\psi_3)'=\frac{3}{1+3s}-\frac{2}{1+s}+\frac{5}{1-5s}>0$ on $s\in[0,1/5)$), so $\frac{d}{ds}[j/(\beta-c)]\ge 4$. Conversely, $|(r^2)'|=4(1-s)/(1+s)^3\le 4$, and $u\coloneqq r^2c/(c+j)$ is either $0$ ($d=2$) or $(1-s)^2/((1+s)(3+s))\in(0,1/3]$ ($d=3$), whose derivative satisfies $|u'|\le \frac{2}{3}+\frac{1}{3}+\frac{1}{9}=\frac{10}{9}$. Thus $|g_\infty'(s)|\le 2+\frac{10/9}{4\sqrt{2/3}}<2.4<4$, proving that $j/(\beta-c)-g_\infty$ is strictly increasing in $p\in(0,0.3)$ and negative near $0$. Exact rational sign certificates (Appendix~\ref{app:certificates}) establish the unique crossings in~\eqref{eq:p3-bracket} and~\eqref{eq:p2-bracket}. For $d=3$, combining with the single-use threshold $p_{\mathrm{LM}}$ (Theorem~\ref{thm:trichotomy}) gives $P^{(1)}(\calD_p)=0<P(\calD_p)$ on $[p_{\mathrm{LM}},p_3)$.
+
+For Part~(3), let $\calN$ be any Pauli channel with bit error $p_x+p_y=q$ and phase error $p_y+p_z=q$, and set $r=1-2q\in(0,1)$ (the $q=0$ case is the identity channel). Bob's $Z$-basis reliability is $r$ ($\beta=r^2$). Let $V:A\to BE$ be a Stinespring isometry for $\calN$, and consider the two unit vectors $|\Phi_0\rangle=V|0\rangle$ and $|\Phi_1\rangle=(X_B\otimes I_E)V|1\rangle$, whose reduced states on $E$ are $\calN^c(|0\rangle\langle 0|)$ and $\calN^c(|1\rangle\langle 1|)$. Their inner product is $\langle\Phi_0|\Phi_1\rangle=\langle 0|\calN^\dagger(X)|1\rangle=1-2(p_y+p_z)=r$, identical to the overlap of the pure states $\tau(\pm 1)=\frac{1}{2}(I+rZ\pm\sqrt{1-r^2}X)$. Hence an isometry and partial trace of $B$ map $\tau(x)$ to $\calN^c(\rho(x))$ for all $x\in[-1,1]$. Giving Eve the stronger pure-letter channel ($w=1,c=0,j=1-r^2$) in Theorem~\ref{thm:shared-bias-general} gives $g_\infty=1-r^2/4$, so~\eqref{eq:sb-criterion} reads $r^2(1-r^2/4)>1-r^2$, i.e., $r>\sqrt{3}-1$, equivalently $q<1-\sqrt{3}/2$.
+
+For Part~(4), on $n$ raw $Z$-measured bits $R^n$ of the i.i.d.\ source, Alice independently samples $(U,S)$ from the diagonal channel encoder and announces the public mask $F=R^n\oplus S$. Because $R^n$ is uniform and independent of $(U,S)$, $F$ is independent of $(U,S)$. Conditional on $F=f$, Bob flips his outcomes by $f$ to recover the exact channel receiver distribution, while Pauli covariance implements input bit flips on Eve by the fixed diagonal unitary $D_X=\operatorname{diag}(1,1,-1,-1)$ on the Kraus labels $(I,X,Y,Z)$. Thus $I(U;B^nF)-I(U;E^nF)=I(U;B^n|F)-I(U;E^n|F)>0$, and the Devetak--Winter key-rate theorem~\cite{DevetakWinter2005} applied to i.i.d.\ copies of this processed $n$-letter source yields $K_\to>0$.
+\end{IEEEproof}
+
+\section{Wigner--Yanase Repetition Threshold and Monotone-Metric Trichotomy}\label{sec:trichotomy}
+
+\subsection{Elementary Finite-Dimensional Repetition Threshold}
+The proof of Theorem~\ref{thm:shared-bias-general} uses reverse QLAN and an infinite-dimensional oscillator. When the shared bias is turned off ($T=0$), a completely elementary finite-dimensional argument based on the quantum Chernoff bound yields a closed-form threshold for arbitrary Pauli channels and resolves the long-repetition asymptote left open in~\cite{SmithRenesSmolin2008PRL,KernRenes2008QIC}.
+
+For any symmetric operator mean $M(u,v)$ on $(0,\infty)^2$, define the coherence functional
+\begin{equation}\label{eq:FM}
+F_M(u,v) \coloneqq \frac{2uv}{M(u,v)} \quad (u,v>0), \qquad F_M(u,v)\coloneqq 0 \quad (uv=0).
+\end{equation}
+We consider Petz's three canonical operator means~\cite{Petz1996LAA}: the logarithmic mean $\MLM(u,v)=(u-v)/\ln(u/v)$ (with $\MLM(u,u)=u$), the Wigner--Yanase (Hellinger) mean $\MWY(u,v)=((\sqrt{u}+\sqrt{v})/2)^2$, and the arithmetic mean $\MAM(u,v)=(u+v)/2$.
+
+\begin{theorem}[Block Chernoff Criterion and Wigner--Yanase Repetition Threshold]\label{thm:wy-threshold}
+\begin{enumerate}
+\item \emph{Block Chernoff criterion:} Let $\rho_\pm$ be states on $A^{\otimes n}$ such that some unitary $U_E$ on $E^{\otimes n}$ swaps Eve's outputs $\rho^E_\pm\coloneqq(\calN^c)^{\otimes n}(\rho_\pm)$, and put $\rho^B_\pm\coloneqq\calN^{\otimes n}(\rho_\pm)$. Let $A_B=A(\rho^B_+,\rho^B_-)$ and $A_E=A(\rho^E_+,\rho^E_-)$. If $A_B<A_E$, then $P(\calN)>0$, witnessed by $\{\frac{1}{2},\rho_\pm^{\otimes k}\}$ for sufficiently large finite $k$.
+\item \emph{Exact one-letter Pauli affinities:} For any qubit Pauli channel $(p_0,p_x,p_y,p_z)$ with $Z$-axis reliability $\eta\coloneqq p_0+p_z-p_x-p_y$ and letters $\rho(\pm x)=(I\pm xZ)/2$, for $x\in[-1,1]\setminus\{0\}$ (and $A_B(0)=A_E(0)=1$),
+\begin{align}
+A_B(x) &= \sqrt{1-\eta^2 x^2}, \nonumber\\
+A_E(x) &= \sum_{(u,v)\in\{(p_0,p_z),(p_x,p_y)\}} (u+v)\left[1-\bigl(1-d\sqrt{1-x^2}\bigr)\frac{d^2 x^2}{r^2+d^2 x^2}\right], \label{eq:exact-aff}
+\end{align}
+where for each nonzero block $(u,v)$, $r=(u-v)/(u+v)$ and $d=2\sqrt{uv}/(u+v)$ (omitting blocks with $u+v=0$).
+\item \emph{Wigner--Yanase threshold:} If
+\begin{equation}\label{eq:wy-cond}
+\eta^2 > \FWY(p_0,p_z) + \FWY(p_x,p_y),
+\end{equation}
+then $P(\calN)>0$, witnessed by small-bias $Z$-basis repetition. The resulting roots are $p_{\mathrm{WY}}=0.22249831\ldots$ (six-state QBER $14.833\%$) for depolarizing, $q_{\mathrm{WY}}=0.13115101\ldots$ ($13.115\%$) for independent-error BB84, and $p_{\mathrm{WY},2}=0.27183679\ldots$ for two-Pauli, with exact rational certificates $A_B(x)<A_E(x)$ at $p=0.2224$ ($x=0.07$), $q=0.1311$ ($x=0.05$), and $p=0.2717$ ($x=0.05$), extending to all smaller noise levels for depolarizing and BB84 by channel divisibility.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+For Part~(1), by the quantum Bhattacharyya upper bound~\cite[Thm.~1]{Audenaert2007PRL}, Bob's optimal $k$-copy error obeys $e_B(k)\le\frac{1}{2}A_B^k$, so $H(U|B^k)\le\hbin(\frac{1}{2}A_B^k)=O(kA_B^k)$. For Eve, $Q(s)\coloneqq\Tr((\rho^E_+)^s(\rho^E_-)^{1-s})$ is convex on $[0,1]$ and satisfies $Q(s)=Q(1-s)$ via $U_E$, so $\min_{s\in[0,1]}Q(s)=Q(1/2)=A_E$. By the quantum Chernoff lower bound~\cite{NussbaumSzkola2009AoS} and Lemma~\ref{lem:min-ent}, $H(U|E^k)\ge e_E(k)/\ln 2 = A_E^k e^{-o(k)}$. If $A_B<A_E$, then $H(U|E^k)>H(U|B^k)$ for large finite $k$, giving $P(\calN)>0$.
+
+For Part~(2), $A_B(x)=\sqrt{1-\eta^2 x^2}$ is immediate for a BSC of reliability $\eta$. As in Theorem~\ref{thm:pauli-shared-bias}, Eve's output splits into two orthogonal $2\times 2$ blocks $(p_0,p_z)$ and $(p_x,p_y)$ with input-independent weights $u+v$ and normalized states $\tau(\pm x)=\frac{1}{2}(I+rZ\pm dxX)$ (after a fixed diagonal phase on $(X,Y)$). Each $\tau(\pm x)$ has Bloch length $L=\sqrt{r^2+d^2x^2}$ and $\sqrt{1-L^2}=d\sqrt{1-x^2}=:s$. Writing $\sqrt{\tau(\pm x)}=\alpha I+\beta(\hat n_\pm\cdot\vec\sigma)$ gives $2\alpha^2=(1+s)/2$, $2\beta^2=(1-s)/2$, and $\hat n_+\cdot\hat n_-=1-2d^2x^2/L^2$, whence $\Tr(\sqrt{\tau(x)}\sqrt{\tau(-x)})=2\alpha^2+2\beta^2(\hat n_+\cdot\hat n_-)=1-(1-s)\frac{d^2x^2}{r^2+d^2x^2}$, yielding~\eqref{eq:exact-aff} (including the limit $r=0,d=1$, which gives $\sqrt{1-x^2}$).
+
+For Part~(3), expanding~\eqref{eq:exact-aff} as $x\to 0$ gives $A_B(x)=1-\frac{1}{2}\eta^2 x^2+O(x^4)$ and, for each block (using $r^2=1-d^2=(1-d)(1+d)$ when $r\ne 0$, and direct expansion when $r=0$),
+\[
+(u+v)\Bigl[1-\frac{d^2}{1+d}x^2+O(x^4)\Bigr] = (u+v) - \frac{1}{2}\FWY(u,v)x^2 + O(x^4),
+\]
+because $(u+v)\frac{d^2}{1+d}=\frac{4uv}{(\sqrt{u}+\sqrt{v})^2}=\frac{1}{2}\FWY(u,v)$. Under~\eqref{eq:wy-cond}, $A_B(x)<A_E(x)$ for small $x>0$, and $U_E=\operatorname{diag}(1,1,-1,-1)$ in the $(I,X,Y,Z)$ Kraus basis swaps Eve's outputs, so Part~(1) yields $P(\calN)>0$. Exact outward-rounded rational certificates at the stated $(p,x)$ points are verified in Appendix~\ref{app:certificates}. For depolarizing ($\calD_{p'}=\calD_\theta\circ\calD_p$) and independent BB84, higher noise is receiver post-processing of lower noise, extending $P>0$ to all smaller noise levels.
+\end{IEEEproof}
+
+\subsection{The Monotone-Metric Trichotomy}\label{sec:metric-trichotomy}
+Evaluating the single functional $F_M(p_0,p_z)+F_M(p_x,p_y)$ at Petz's three canonical operator means unifies the entire hierarchy of product-basis privacy thresholds.
+
+\begin{theorem}[Monotone-Metric Trichotomy for Pauli Channels]\label{thm:trichotomy}
+Let $\calN$ be a qubit Pauli channel with law $(p_0,p_x,p_y,p_z)$ and axis reliabilities $\eta_j\coloneqq p_0+p_j-p_k-p_l$ (for each $j\in\{1,2,3\}$ with $\{k,l\}=\{1,2,3\}\setminus\{j\}$). Define the three metric functionals
+\[
+J_M(j) \coloneqq F_M(p_0,p_j) + F_M(p_k,p_l), \qquad M\in\{\MLM,\MWY,\MAM\}.
+\]
+\begin{enumerate}
+\item \emph{Pointwise metric ordering:} Because $\MLM(u,v)\le\MWY(u,v)\le\MAM(u,v)$ for all $u,v>0$ (strict for $u\ne v$), we have $J_{\mathrm{LM}}(j)\ge J_{\mathrm{WY}}(j)\ge J_{\mathrm{AM}}(j)$ for every axis $j$.
+\item \emph{Logarithmic mean (Kubo--Mori / single-use):} $\eta_j^2 > J_{\mathrm{LM}}(j)$ holds if and only if small antipodal states $(I\pm r\sigma_j)/2$ have strictly positive single-use private information. For the depolarizing channel $\calD_p$, this criterion is \emph{necessary and sufficient} over all unrestricted single-use ensembles: $P^{(1)}(\calD_p)>0 \iff p<p_{\mathrm{LM}}\in(0.21167813,0.21167814)$, attained by equiprobable antipodal mixed pairs.
+\item \emph{Wigner--Yanase mean (long repetition):} $\eta_j^2 > J_{\mathrm{WY}}(j)$ implies $P(\calN)>0$ via small-bias $\sigma_j$-basis repetition (Theorem~\ref{thm:wy-threshold}), and coincides with the $T=0$ specialization of Theorem~\ref{thm:shared-bias-general} whenever $p_k=p_l$ or $p_k p_l=0$ (as in the depolarizing and two-Pauli families).
+\item \emph{Arithmetic mean (SLD / measured less-noisy converse):} For any unit Bloch vector $v$, Eve's outputs on $(I\pm v\cdot\vec\sigma)/2$ admit a fixed classical measurement whose output is less noisy than Bob's if and only if $\sum_{j=1}^3 v_j^2 J_{\mathrm{AM}}(j) \ge \sum_{j=1}^3 v_j^2 \eta_j^2$. Whenever $\eta_j^2\le J_{\mathrm{AM}}(j)$ holds at every site of a product Pauli basis, every $n$-letter ensemble diagonal in that product basis satisfies $I(U;B^n)\le I(U;E^n)$, and every arbitrary quantum block ensemble $\{\pi_u,\rho_u\}$ obeys the coherence bound
+\begin{equation}\label{eq:coherence-bound}
+I(U;B^n) - I(U;E^n) \le \sum_u \pi_u \Dtwo(\rho_u\|\Delta\rho_u),
+\end{equation}
+where $\Delta$ denotes complete dephasing in that product Pauli basis.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Part~(1): $\MWY\le\MAM$ is AM--GM; for $t=\sqrt{u/v}>1$, setting $z=(t-1)/(t+1)\in(0,1)$ gives $\ln t=2\sum_{k\ge 0} z^{2k+1}/(2k+1)>2z=\frac{2(t-1)}{t+1}$, which rearranges to $\MLM(u,v)<\MWY(u,v)$. Part~(3) is Theorem~\ref{thm:wy-threshold}, and setting $T=0$ ($v=1$) in~\eqref{eq:DB-gt-DE} gives $\beta>c+j/f(1)=c+2w(1-r^2)/(1+\sqrt{1-r^2})=J_{\mathrm{WY}}(3)$ identically. Parts~(2) and~(4) are proved completely in Appendix~\ref{app:trichotomy-proofs}.
+\end{IEEEproof}
+
+Table~\ref{tab:hierarchy} displays the complete ordered hierarchy across all three canonical Pauli channel families, showing how the shared-bias threshold $p_{\mathrm{SB}}$ sits strictly between $p_{\mathrm{WY}}$ and $p_{\mathrm{AM}}$ and decomposes the total gain over prior repetition benchmarks into two clean components: plain asymptotic repetition ($p_{\mathrm{LM}}\to p_{\mathrm{WY}}$) plus shared-bias variance ($p_{\mathrm{WY}}\to p_{\mathrm{SB}}$). Notably, for the independent-error BB84 family, the SLD threshold $q_{\mathrm{AM}}=\frac{1}{2}-\frac{1}{2\sqrt{2}}$ coincides identically with the antidegradability threshold (since $\Tr(J^2)-4\sqrt{\det J}=(1-2q)^2=\frac{1}{2}$ at $q=q_{\mathrm{AM}}$).
+
+\begin{table}[!t]
+\centering
+\caption{Ordered Hierarchy of Privacy Thresholds Across Qubit Pauli Channel Families}
+\label{tab:hierarchy}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Threshold / Criterion & Depolarizing ($p$) & 6-State QBER ($2p/3$) & Two-Pauli ($p$) & Indep.\ BB84 ($q$) \\
+\midrule
+Single-use $Q^{(1)}>0$ (hashing) & $0.189289$ & $12.619\%$ & $0.227092$ & $11.002\%$ \\
+Degenerate-code $Q>0$~\cite{FernWhaley2008PRA,BauschLeditzky2021SICOMP} & ${\approx}\,0.1913$ & ${\approx}\,12.75\%$ & ${\approx}\,0.228$ & ${\approx}\,11.00\%$ \\
+Single-use $P^{(1)}>0$ (Kubo--Mori $M_{\mathrm{LM}}$) & $0.21167813$ & $14.1118\%$ & $0.25963495^*$ & $12.4120\%$ \\
+Prior finite-block rep.~\cite{KernRenes2008QIC} & $0.218895$ & $14.5930\%$ & --- & $12.9379\%$ \\
+\textbf{Asymptotic rep.\ (Wigner--Yanase $M_{\mathrm{WY}}$)} & $\mathbf{0.22249831}$ & $\mathbf{14.8332\%}$ & $\mathbf{0.27183679}$ & $\mathbf{13.1151\%}$ \\
+\textbf{Shared-bias QLAN ($p_{\mathrm{SB}}$, Thm.~\ref{thm:pauli-shared-bias})} & $\mathbf{> 0.22662194}$ & $\mathbf{> 15.1081\%}$ & $\mathbf{> 0.27599385}$ & $\mathbf{> 13.3974\%^\dagger}$ \\
+Measured less-noisy converse (SLD $M_{\mathrm{AM}}$) & $0.24365185$ & $16.2435\%$ & $0.29843789$ & $14.6447\%$ \\
+Antidegradability ($P=Q=0$) & $0.25000000$ & $16.6667\%$ & $0.33333334$ & $14.6447\%$ \\
+\bottomrule
+\multicolumn{5}{@{}l@{}}{\footnotesize $^*$Centered single-use threshold for two-Pauli. $^\dagger$Holds for \emph{all} Pauli laws with equal bit/phase error $q$ ($1-\sqrt{3}/2$).}\\
+\multicolumn{5}{@{}l@{}}{\footnotesize Achievability thresholds are rounded down; converse thresholds (SLD, antidegradability) are rounded up.}
+\end{tabular}
+\end{table}
+
+\begin{remark}[Finite-Block Corroboration Beyond $p_{\mathrm{WY}}$]\label{rem:finite-block}
+Independent double-precision Schur--Weyl evaluations of the block affinities $(A_B,A_E)$ for a 9-point discretized Gaussian shared-bias encoder on $\calD_{0.223}$ (strictly above $p_{\mathrm{WY}}=0.2224983\ldots$) yield $\ln A_B-\ln A_E\approx -1.27\times 10^{-4}$ at $m=24$, $-7.20\times 10^{-4}$ at $m=40$, and $-1.16\times 10^{-3}$ at $m=56$. Although these double-precision computations are not interval-certified, they provide a QLAN-free finite-dimensional corroboration of the shared-bias gain beyond plain repetition. Conversely, grid searches over $x\in(0,1]$ support that $p_{\mathrm{WY}}$ is the exact threshold of single-letter preprocessing plus repetition, while Gaussian-codebook mutual-information evaluations without outer repetition underperform the Chernoff exponent comparison, showing that outer repetition is essential in Theorem~\ref{thm:shared-bias-general}.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+Our results sharpen the qubit privacy--coherence problem from both sides while illuminating the exact structural obstructions that remain:
+\begin{enumerate}
+\item \emph{Closing the depolarizing window:} For $\calD_p$, $P(\calD_p)>0$ is now proved up to $p=0.22662194$, whereas the strongest known degenerate codes prove $Q(\calD_p)>0$ only near $p\approx 0.191$. Proving $Q(\calD_p)=0$ at any point in $(0.191,0.22662194]$ would immediately resolve the existence of a $Q=0<P$ qubit channel. However, Remark~\ref{rem:ad-barrier} shows that any upper bound derived from a degradable extension that simultaneously bounds $P$ and $Q$ must stay strictly positive whenever $P>0$; breaking the $p=1/4$ antidegradability barrier for $Q(\calD_p)$ therefore requires a genuinely quantum converse that does \emph{not} upper bound private capacity.
+\item \emph{Tightening the universal ceiling $C$:} By Proposition~\ref{prop:spectral-sharp}, $C<0.221272$~bits is sharp for the spectral bounds~\eqref{eq:gap-basic}--\eqref{eq:gap-interp}, which use only the eigenvalues of $J$ and a single-observable constraint on $J_B$. Incorporating richer geometric constraints on the two-qubit Choi state (or directly bounding $P-Q$ rather than $P-Q^{(1)}$) could tighten the universal ceiling further; determining $\sup_{\calN:2\to 2}[P(\calN)-Q(\calN)]$ remains wide open.
+\item \emph{Bridging $p_{\mathrm{SB}}$ to $p_{\mathrm{AM}}$:} For diagonal product-basis encoders on $\calD_p$, a gap remains between our shared-bias lower bound $p_3\approx 0.22662$ and the SLD measured less-noisy converse $p_{\mathrm{AM}}\approx 0.24365$ (and between $13.397\%$ and $14.645\%$ for BB84). Whether iterated shared-bias hierarchies or non-Gaussian bias priors can approach $p_{\mathrm{AM}}$ is an intriguing open question.
+\end{enumerate}
+
+\begin{remark}[Scope of Formal and Certified Verification]\label{rem:verification}
+The foundational inequality $Q(\calN)\le P(\calN)$ for the regularized capacity definitions~\eqref{eq:def-Q}--\eqref{eq:def-P} has been formally verified in Lean~4 using Mathlib (relying solely on standard axioms). All numerical brackets and interval decompositions entering Theorems~\ref{thm:universal-ceiling}, \ref{thm:state-ceiling}, \ref{thm:pauli-shared-bias}, \ref{thm:wy-threshold}, and~\ref{thm:trichotomy}---namely~\eqref{eq:C-bracket}, the central and $98$-subinterval checks of Appendix~\ref{app:certificates}, the root brackets~\eqref{eq:p3-bracket}--\eqref{eq:bb84-bound}, the three rational affinity certificates in Theorem~\ref{thm:wy-threshold}(3), and the depolarizing and two-Pauli single-use/SLD brackets in Theorem~\ref{thm:trichotomy} and Appendix~\ref{app:trichotomy-proofs}---are certified by reproducible exact rational arithmetic scripts archived in the public verification repository. Formalization of the analytic quantum-channel proofs (Theorems~\ref{thm:universal-ceiling}--\ref{thm:trichotomy}) in Lean~4 remains ongoing work.
+\end{remark}
+
+\appendices
+
+\section{Certified Rational Verification Details}\label{app:certificates}
+Every numerical inequality in Theorems~\ref{thm:universal-ceiling}, \ref{thm:state-ceiling}, \ref{thm:pauli-shared-bias}, and~\ref{thm:wy-threshold}(3) is certified using exact rational arithmetic with outward rounding, avoiding floating-point error.
+
+\subsection{Logarithm Enclosures and Constants for Theorems~\ref{thm:universal-ceiling} and~\ref{thm:state-ceiling}}
+For any rational $x>0$, exact power-of-two scaling writes $x=2^k y$ with $y\in[1,2]$ and $k\in\mathbb{Z}$. Putting $z=(y-1)/(y+1)\in[0,1/3]$, the positive series $\ln y = 2\sum_{r=0}^\infty \frac{z^{2r+1}}{2r+1}$ truncated at $16$ terms yields exact rational bounds
+\[
+\underline{\ln}(y) \coloneqq 2\sum_{r=0}^{15}\frac{z^{2r+1}}{2r+1} \le \ln y \le \underline{\ln}(y) + \frac{2z^{33}}{33(1-z^2)} =: \overline{\ln}(y).
+\]
+Dividing by $[\underline{\ln}(2),\overline{\ln}(2)]$ and rounding outwards to multiples of $10^{-16}$ produces rigorous intervals $[\underline{\log}_2(x),\overline{\log}_2(x)]$, from which outward-rounded bounds on $\hbin(p)$ and $\hbin'(p)=\log_2((1-p)/p)$ follow immediately.
+
+\emph{Brackets for $x_0$, $p_0$, and $C$:} Putting $x_l=0.19098300562505$ and $x_h=0.19098300562506$, exact squaring verifies $(3-4x_h)^2<5<(3-4x_l)^2$, proving $x_l<x_0<x_h$. Putting $p_l=0.22709219521934$ and $p_h=0.22709219521935$, the rational entropy enclosures verify $\overline{\hbin}(p_l)+p_l<1<\underline{\hbin}(p_h)+p_h$, proving $p_l<p_0<p_h$. By monotonicity,
+\[
+0.221271153091 < \Bigl(\frac{1}{3}-p_h\Bigr)\underline{\hbin}'(x_h) < C < \Bigl(\frac{1}{3}-p_l\Bigr)\overline{\hbin}'(x_l) < 0.221271153092,
+\]
+establishing~\eqref{eq:C-bracket}.
+
+\emph{Low-$m$ and central regimes:} Exact rational evaluation confirms $0.235\,\overline{\log}_2(1.9) < C$ and $1-\underline{\hbin}(0.235)<C$, settling $m\le 1.9$. On $[1.9,2.04]$, the rational enclosures confirm $0.253<b<0.254$, $0.69<\ln 2<0.70$, $0.225<u(m)<0.231$, $1.7<\hbin'(u)<1.8$, $L<2.16$, and $0.92<B<1.01$. Hence $x_0B<0.191\cdot 1.01<C$, $\hbin'(u)+B>2.62>2.16>L$, and the derivative of $\hbin(u)+uB$ obeys
+\[
+\frac{0.225}{1.40} > \frac{0.254\cdot 2.8}{2.9^2} \quad (m\in[1.9,2)), \qquad
+\frac{0.231}{5} < \frac{0.253\cdot 2.7}{3.04^2} \quad (m\in(2,2.04]),
+\]
+certifying the unique maximum $1$ at $m=2$.
+
+\emph{High-$m$ subintervals:} On each $[t_L,t_R]=[i/100,(i+1)/100]$ ($2\le i\le 99$), we set $m_L=(2+t_L)^2/(2+t_L^2)$, $D=1/(1+m_L)$, $B=\overline{\log}_2(2+t_R^2)-\frac{2t_R^2}{2+t_R^2}\underline{\log}_2(t_R)$ (outwardly rounded up since $\log_2 t_R\le 0$), $z=m_L-2$, $x=0.191/(1+0.9z+0.47z^2)$, $L=(1-\underline{\hbin}(x))/(D-x)$, and $u=D-0.221271/L$. All $98$ intervals pass $2/25\le x<u<D$, $xB<0.221271$, $\overline{\hbin}(u)+uB<1$, and $\underline{\hbin}'(u)+B>L$ in exact rational arithmetic.
+
+\subsection{Exact Sign Certificates for Theorems~\ref{thm:pauli-shared-bias} and~\ref{thm:wy-threshold}}
+In~\eqref{eq:sb-criterion}, clearing positive denominators expresses $\beta>c+j/g_\infty$ as $S(1+\sqrt{R})>r^2$, where $S=2(1-j/(\beta-c))>0$ and $R=1-r^2 c/(c+j)>0$ are rational functions of $p$. This holds if and only if $r^2-S<0$ or $S^2 R>(r^2-S)^2$. Exact rational evaluation confirms this sign is positive at $p=0.22662194$ ($d=3$) and $p=0.27599385$ ($d=2$), and negative at $p=0.22662195$ ($d=3$) and $p=0.27599386$ ($d=2$), certifying~\eqref{eq:p3-bracket}--\eqref{eq:p2-bracket}; moreover, at both lower endpoints the finite-variance test~\eqref{eq:DB-gt-DE} already passes at $T=10^9$ (and fails at $T=0$), and $\frac{2}{3}\cdot 0.22662194>0.151081$ while $(1-0.13397459)^2>3/4>(1-0.13397460)^2$.
+
+For Theorem~\ref{thm:wy-threshold}(3), integer square roots scaled by $N=10^{40}$ yield outward-rounded rational bounds $\overline{A}_B(x)\ge\sqrt{1-\eta^2 x^2}$ and $\underline{A}_E(x)\le A_E(x)$ (using that $1-(1-y)t$ is increasing in $y=d\sqrt{1-x^2}$ with $t=d^2x^2/(r^2+d^2x^2)\in[0,1]$ exact rational). Exact arithmetic verifies $\overline{A}_B<\underline{A}_E$ (outward-rounded to $15$ decimals) at $(p,x)=(0.2224,0.07)$ for depolarizing ($A_B<0.998786844016058<0.998787256520469<A_E$), $(q,x)=(0.1311,0.05)$ for BB84 ($A_B<0.999319332295739<0.999319588544331<A_E$), and $(p,x)=(0.2717,0.05)$ for two-Pauli ($A_B<0.999336753939832<0.999337069004570<A_E$).
+
+\section{Self-Contained Proofs of the Kubo--Mori and SLD Endpoints}\label{app:trichotomy-proofs}
+To make Theorem~\ref{thm:trichotomy} self-contained, we prove Parts~(2) and~(4) concisely.
+
+\subsection{Exact Single-Use Depolarizing Threshold (Theorem~\ref{thm:trichotomy}(2))}
+For a general Pauli channel and $\rho_\pm(r)=(I\pm r\sigma_j)/2$, let $g(z)\coloneqq\sum_{m\ge 1}\frac{z^m}{2m(2m-1)}$ (so $S_{\mathrm{nat}}((1+r)/2)=\ln 2-g(r^2)$). Writing $f(r)$ for $I_c(\rho_\pm(r),\calN)$ in nats, each nonzero $2\times 2$ Eve block $(u,v)\in\{(p_0,p_j),(p_k,p_l)\}$ has weight $w=u+v$, $s=((u-v)/w)^2$, $t=4uv/w^2=1-s$, and contributes $w[g(s+tr^2)-g(s)]$ to $f(r)-f(0)$, while Bob contributes $-g(\eta_j^2 r^2)$. Expanding around $r=0$ gives $f(r)-f(0)=\frac{1}{2}[J_{\mathrm{LM}}(j)-\eta_j^2]r^2+O(r^4)$ (since $2wt g'(s)=\FLM(u,v)$), showing via~\eqref{eq:priv-jensen} that $\eta_j^2>J_{\mathrm{LM}}(j)$ implies strictly positive private information for small $r>0$ while $\eta_j^2<J_{\mathrm{LM}}(j)$ gives negative private information. Moreover, using $g'(z)=\frac{1}{2}\int_0^1(1-zx^2)^{-1}\,dx$, substituting $y=\sqrt{t}\,x/\sqrt{1-sx^2}$ in each block with $uv>0$, and integrating by parts yields, for $0\le r<1$,
+\[
+f''(r) = \sum_{m=0}^\infty (A_m-\eta_j^{2m+2})r^{2m}, \qquad
+A_m = \sum_{(u,v):\,uv>0} wt\Bigl(1+\int_0^1\frac{sy^{2m+2}}{(t+sy^2)^{3/2}}\,dy\Bigr),
+\]
+so $\{A_m\}$ is a moment sequence on $[0,1]$ with $A_0=J_{\mathrm{LM}}(j)$ and $A_1=\sum_{uv>0}6wt^2g''(s)$. Comparing series coefficients in
+\[
+\frac{3}{2}g''(s) = \frac{3}{4}\sum_{n=0}^\infty \frac{n+1}{2n+3}s^n, \qquad
+g'(s)^2 = \frac{1}{4}\sum_{n=0}^\infty \Bigl(\frac{1}{n+1}\sum_{k=0}^n\frac{1}{2k+1}\Bigr)s^n
+\]
+shows $\frac{3}{2}g''(s)\ge g'(s)^2$ on $[0,1)$, so Cauchy--Schwarz across the two blocks yields $A_1 \ge \sum_{w>0}(A_0^{(u,v)})^2/w$, which is at least $A_0^2$. Hence at $A_0=J_{\mathrm{LM}}(j)=\eta_j^2$, log-convexity of $\{A_m\}$ yields $A_m\ge\eta_j^{2m+2}$ for every $m$, so $f''(r)\ge 0$ and $I_c(0)-I_c(r)\le 0$ for all $r\in[0,1)$, completing the equivalence.
+
+For $\calD_p$ ($0<p<3/4$), $I_c$ is radial on the Bloch ball; write $f_p(r)$ for $I_c$ in nats at radius $r$, with $a=1-p$, $b=p/3$, $\eta=a-b$, $u=a+b$, $s=(\eta/u)^2$, and $t=4ab/u^2=1-s$. The block expansion above specializes to
+\[
+f_p''(r) = \sum_{m=0}^\infty (A_m-\eta^{2m+2})r^{2m}, \qquad
+A_m = 2b + ut + ut\int_0^1 \frac{s y^{2m+2}}{(t+sy^2)^{3/2}}\,dy.
+\]
+Hence $\{A_m\}$ is the moment sequence of a positive measure on $[0,1]$ with an atom at $1$, so $\{A_m/\eta^{2m+2}\}$ is log-convex and tends to $+\infty$. Its constant term is $A_0-\eta^2=J_{\mathrm{LM}}-\eta^2=2b+\frac{2ab}{a-b}\ln(a/b)-\eta^2$, which is strictly increasing in $p\in(0,3/4)$ (as receiver post-processing makes Eve's antipodal Holevo curvature $A_0/2$ nondecreasing while $\eta^2$ strictly decreases). Rational truncation of $\ln(a/b)$ locates its unique root $p_{\mathrm{LM}}\in(0.21167813,0.21167814)$. On $[0.21,0.22]$, $u\ge 0.85$, $t\ge 0.29$, $s\ge 0.68$, $2b\ge 0.14$, $\eta\le 0.72$, and $g''(s)\ge 1/6+s/5$ give $A_1-\eta^4\ge 0.14+6(0.85)(0.29)^2(1/6+0.68/5)-(0.72)^4=5391/5000000>0$. At $p=p_{\mathrm{LM}}$, $A_0=\eta^2$ and $A_1>\eta^4$, so log-convexity forces $A_m\ge\eta^{2m+2}$ for all $m$, making $f_{p_{\mathrm{LM}}}$ convex and nondecreasing in $r$ (hence convex on the Bloch ball), which implies $P^{(1)}(\calD_{p_{\mathrm{LM}}})=0$ by~\eqref{eq:priv-jensen}. Post-processing extends $P^{(1)}(\calD_p)=0$ to $p\le 3/4$ (and $\calD_p$ is entanglement-breaking for $p\ge 3/4$). For $0<p<p_{\mathrm{LM}}$, $A_0<\eta^2$ and log-convexity implies $f_p''$ changes sign once from negative to positive, so $f_p$ has a unique interior minimum $r_p\in(0,1)$ and its lower convex envelope is constant on the ball of radius $r_p$, showing $P^{(1)}(\calD_p)=(f_p(0)-f_p(r_p))/\ln 2>0$, attained by equiprobable antipodal states of radius $r_p$.
+
+\subsection{Measured Less-Noisy SLD Converse and Coherence Bound (Theorem~\ref{thm:trichotomy}(4))}
+For any Pauli channel and unit Bloch vector $v$, Bob's outputs on $\rho(r)=\frac{1}{2}(I+r\,v\cdot\vec\sigma)$ form a BSC of reliability $\kappa(v)=(\sum_j v_j^2\eta_j^2)^{1/2}$. Using Kraus operators $\sqrt{p_i}W_i$ with $W_0=I$ and $W_j=i\sigma_j$ ($j\ne 0$), Eve's state is $\tau+rT$ where $\tau=\operatorname{diag}(p_i)$ is real and $T$ is Hermitian and purely imaginary ($\overline{T}=-T$). On $\supp(\tau)$, the symmetric logarithmic derivative (SLD) $L$ solving $T=(\tau L+L\tau)/2$ has entries $L_{ih}=2T_{ih}/(p_i+p_h)$, satisfies $\overline{L}=-L$, and has eigenvalues in $\pm s$ pairs ($|s|\le 1$) with equal weights $q_s=q_{-s}=\Tr(\tau P_s)$ and $\Tr(\tau L^2)=\sum_j v_j^2 J_{\mathrm{AM}}(j)=:J(v)$.
+
+Measuring Eve with the spectral projections $\{P_s\}$ of $L$ gives classical output $Z_r$ with probabilities $q_s(1+rs)$ and Fisher information
+\[
+F_Z(r) = \sum_s \frac{q_s s^2}{1-r^2 s^2} \ge \frac{J(v)}{1-r^2 J(v)} \qquad (|r|<1)
+\]
+by Jensen's inequality for the convex increasing map $x\mapsto x/(1-r^2 x)$ on $[0,1]$. If $J(v)\ge\kappa(v)^2$, then $F_Z(r)\ge \kappa(v)^2/(1-r^2\kappa(v)^2)=F_Y(r)$ for all $|r|<1$, so $r\mapsto H(Z_r)-H(Y_r)$ is concave on $[-1,1]$ (since $H''=-F/\ln 2$), making $Z$ less noisy than Bob's output $Y$~\cite{HircheRouzeStilckFranca2022Quantum}. Conversely, by the SLD Fisher-information upper bound~\cite{BraunsteinCaves1994PRL}, every POVM on Eve has $F_Z(0)\le J(v)$, so if $J(v)<\kappa(v)^2$ then small equiprobable biases $\pm\varepsilon$ give $I(U;Y)>I(U;Z)$ for every fixed measurement.
+
+On $n$ uses with a product basis satisfying $J(v_i)\ge\kappa(v_i)^2$ at each site $i$, measuring Eve locally yields $Z^n$ with $I(U;E^n)\ge I(U;Z^n)$. Coupling independent $(Y_i,Z_i)$ conditional on $X^n$ and setting $G_i=(Z^{i-1},Y_{i+1}^n)$, the less-noisy inequality gives $I(U;Z_i|G_i)\ge I(U;Y_i|G_i)$ at each site, telescoping to $I(U;Z^n)\ge I(U;Y^n)=I(U;B^n)$ for every diagonal block encoder. Finally, when each site uses a Pauli basis $\sigma_{j_i}$, the input dephasing twirl $\Delta$ intertwines $\calN^{\otimes n}$ with receiver dephasing $\Delta_B$ and $(\calN^c)^{\otimes n}$ with environment dephasing $\Delta_E$ (via Pauli covariance). Thus $I(U;E^n)\ge I(U;\Delta_E(E^n))\ge I(U;\Delta_B(B^n))$, and writing $\omega_u\coloneqq\calN^{\otimes n}(\rho_u)$, the pinching identity $S(\Delta_B\omega)-S(\omega)=\Dtwo(\omega\|\Delta_B\omega)$ and relative-entropy data processing yield
+\begin{align*}
+I(U;B^n) - I(U;E^n)
+&\le I(U;B^n) - I(U;\Delta_B(B^n)) \\
+&\le \sum_u \pi_u \Dtwo(\omega_u\|\Delta_B\omega_u)
+\le \sum_u \pi_u \Dtwo(\rho_u\|\Delta\rho_u),
+\end{align*}
+proving~\eqref{eq:coherence-bound}. For depolarizing noise ($q=2p/3$), $J_{\mathrm{AM}}\ge\eta^2$ becomes $4q^3-12q^2+8q-1\ge 0$ (equivalently $32p^3-144p^2+144p-27\ge 0$), recovering the $16.2435\%$ cutoff of~\cite{RennerGisinKraus2005PRA} ($p_{\mathrm{AM}}\in(0.24365184,0.24365185)$); for two-Pauli it becomes $p^2-7p+2\le 0$ ($p_{\mathrm{AM},2}=(7-\sqrt{41})/2\in(0.29843788,0.29843789)$); and for independent BB84 it gives $q\ge \frac{1}{2}-\frac{1}{2\sqrt{2}}$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The inequality $Q\le P$ is validated by a machine-checked Lean~4 proof, all scalar inequalities and threshold brackets are certified by exact rational arithmetic, and the analytic proofs were cross-checked by independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

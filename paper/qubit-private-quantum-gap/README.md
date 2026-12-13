@@ -1,0 +1,10 @@
+# Universal Privacy--Coherence Ceilings and Shared-Bias Private Thresholds for Qubit Channels
+
+**Plain-language summary:** In quantum communication, sending secret classical bits privately over a noisy channel is always at least as easy as sending fragile quantum states coherently. In four or more dimensions, channels exist that cannot send quantum states at all yet still transmit secret classical keys; for single-qubit channels, however, whether privacy can outlive quantum coherence—and how large the gap between private and quantum capacity can be—remains open. This paper attacks the qubit problem from both directions simultaneously. From above, it proves a universal ceiling showing that for every qubit-to-qubit channel, private capacity exceeds single-use maximized coherent information by at most $0.221272$ bits (more than halving the previous $0.5$-bit ceiling, and bounding the gap between one-way distillable key and the hashing rate by the same constant for every two-qubit state). From below, it introduces a product-basis encoder that shares a secret random Gaussian bias across each block and proves via reverse quantum local asymptotic normality that the qubit depolarizing channel retains strictly positive private capacity up to total Pauli error $0.22662194$ (over $15.108\%$ six-state bit error), the two-Pauli channel up to $0.27599385$, and every equal-error BB84-type Pauli channel up to $1-\sqrt{3}/2 \approx 13.397\%$. Finally, it derives an elementary finite-dimensional Wigner--Yanase repetition threshold that closes the long-blocklength asymptote for Pauli channels and unifies single-use, repetition, and measured less-noisy thresholds through Petz's three canonical monotone metrics. The foundational inequality $Q\le P$ is kernel-verified in Lean 4 and all numerical brackets are certified by exact rational arithmetic, while Lean 4 formalization of the analytic channel theorems remains ongoing.
+
+## Files
+
+- `main.tex` — Standalone IEEEtran manuscript source.
+- `references.bib` — Complete BibTeX bibliography.
+- `main.pdf` — Compiled PDF.
+- `REVIEW.md` — Peer-review ledger, primary-source log, and Paper-to-Lean verification map.

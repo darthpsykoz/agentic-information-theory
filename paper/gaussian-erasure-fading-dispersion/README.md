@@ -1,0 +1,10 @@
+# Second- and Third-Order Coding Rates for Coherent Scalar Fading and Gaussian Erasure Channels Without Peak-Power Constraints
+
+**Plain-language summary:** When transmitting over a wireless fading channel or a Gaussian channel whose symbols are randomly erased, the transmitter is usually limited only by the total energy of each codeword, without a separate ceiling on individual symbols. Prior finite-blocklength converses either assumed an artificial per-symbol peak-power cap or left open how to control codewords with spiky symbols or non-Gaussian amplitude profiles. This paper closes both gaps for general real scalar coherent i.i.d. fading channels and for the Gaussian erasure channel at every erasure probability. First, under only a finite second logarithmic moment of the fading gain, it proves the exact second-order normal approximation without any peak-power restriction, showing that the true dispersion strictly exceeds the equal-energy shell variance by a fading-coupling term equal to $\tfrac{1}{2}\operatorname{Var}((1+PH^2)^{-1})$ (which equals $P^2/[8(1+P)^2]$ for fair Gaussian erasures). Second, under a finite third logarithmic moment, it establishes the universal third-order coding rate $\tfrac{1}{2}\ln n + O(1)$ under both inequality and exact block-power constraints, via a three-component auxiliary output reference combining clipped quartic and one-sided sextic Hermite tilts with a wide-Gaussian cap, matched on the achievability side by a two-band posterior Fourier-inversion bound. Core probabilistic and algebraic building blocks—including a non-i.i.d. Lindeberg replacement theorem, a finite-code likelihood-tail converse, a state-scaled Cauchy cap, and the variance-gap identities—are machine-checked in Lean 4, while full operational formalization of the asymptotic theorems remains in progress.
+
+## Files
+
+- `main.tex`: standalone manuscript (`IEEEtran` single-column draft format).
+- `references.bib`: BibTeX bibliography.
+- `REVIEW.md`: peer-review ledger, paper-to-Lean verification map, and primary-source log.
+- `main.pdf`: compiled PDF (Tectonic).

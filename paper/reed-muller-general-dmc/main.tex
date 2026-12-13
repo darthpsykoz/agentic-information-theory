@@ -1,0 +1,1450 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Reed--Muller Codes Achieve Uniform-Input Mutual Information on General Binary-Input DMCs},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Reed--Muller codes, discrete memoryless channels, asymmetric channels, Z-channel, uniform-input mutual information, MAP decoding, hypercontractivity}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\GA}{\mathrm{GA}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\maj}{\operatorname{maj}}
+\newcommand{\Iunif}{I_{\mathrm{unif}}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Reed--Muller Codes Achieve Uniform-Input Mutual Information on General Binary-Input DMCs}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the foundational restriction-gluing and
+joint-mass factorization theorems are validated by Lean~4 proofs, and the complete analytic
+argument has been cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/reed-muller-general-dmc.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Reed--Muller Codes on General Binary-Input DMCs}{Reed--Muller Codes on General Binary-Input DMCs}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We prove that plain binary Reed--Muller codes $\mathrm{RM}(m,r)$---without random cosets,
+dithering, or affine scrambling---achieve the uniform-input mutual information
+$I_{\mathrm{unif}}(W)$ under average block maximum a posteriori (block-MAP) decoding on every
+finite binary-input discrete memoryless channel (DMC) $W$, including asymmetric channels such as
+the binary Z-channel and channels with zero-probability transitions. Specifically, for every
+finite binary-input DMC $W$ with $I_{\mathrm{unif}}(W) > 0$ and every sequence of orders
+$(r_m)$ whose code rates converge to $\rho \in (0, I_{\mathrm{unif}}(W))$, both the extrinsic
+bit-MAP error probability and the optimal average block-MAP error probability decay at least as
+fast as $2^{-\Omega(\sqrt{m}\log m)}$. All prior capacity proofs for Reed--Muller codes on
+general symmetric channels relied crucially on binary memoryless symmetric (BMS) channel
+structure, such as reduction to the all-zero codeword, log-likelihood ratio symmetry, or BMS
+degradation orderings. We bypass this symmetry barrier by decomposing functions of the joint
+word-and-observation process $Z_x = (X_x, Y_x)$ across linear subspaces of $\mathbb{F}_2^n$.
+Conditional expectations onto joint restrictions commute and multiply by intersection, yielding
+an orthogonal subspace-lattice decomposition, exact four-subspace moment matching to the
+i.i.d.\ product measure for $4d \le r \le n$, an elementary inductive product hypercontractivity
+inequality, symmetry-free two- and three-hyperplane error recursions, and a self-contained
+directional-derivative list-decoding bound via the symmetric Bhattacharyya parameter.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Asymmetric channels, block-MAP decoding, channel capacity, discrete memoryless channels,
+hypercontractivity, Reed--Muller codes, uniform-input mutual information, Z-channel.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{ntroduced} by Muller~\cite{Muller1954} and Reed~\cite{Reed1954} over seven
+decades ago, binary Reed--Muller (RM) codes are among the oldest, simplest, and most symmetric
+families of algebraic error-correcting codes. For integers $0 \le r \le m$, the code
+$\RM(m,r)$ consists of all evaluations on $\F_2^m$ of $m$-variate multilinear Boolean
+polynomials of degree at most $r$, giving blocklength $N = 2^m$, dimension
+$k(m,r) = \sum_{j=0}^r \binom{m}{j}$, and rate $b(m,r) = k(m,r)/2^m$. Because $\RM(m,r)$ is
+invariant under the entire general affine group $\GA(m,2)$, it was long conjectured in coding
+theory folklore---see, e.g., Costello and Forney~\cite{CostelloForney2007} and the survey by
+Abbe, Shpilka, and Ye~\cite{AbbeShpilkaYe2021}---that plain Reed--Muller codes achieve Shannon
+capacity under maximum a posteriori (MAP) decoding across broad classes of channels.
+
+Over the past decade, a celebrated sequence of breakthroughs resolved this conjecture for every
+binary-input memoryless symmetric (BMS) channel. Following foundational weight-enumerator and
+extreme-rate analyses by Abbe, Shpilka, and Wigderson~\cite{AbbeShpilkaWigderson2015} and
+Sberlo and Shpilka~\cite{SberloShpilka2020}, Kudekar \emph{et al.}~\cite{KudekarEtAl2017}
+proved that $\RM(m,r)$ achieves capacity on the binary erasure channel (BEC) under both bit-MAP
+and block-MAP decoding by combining double transitivity with sharp thresholds for monotone
+Boolean functions. Reeves and Pfister~\cite{ReevesPfister2024} subsequently proved bit-MAP
+capacity achievement on all BMS channels via nested code chains, generalized EXIT (GEXIT)
+relations, and BMS degradation orderings. Shortly thereafter, Abbe and
+Sandon~\cite{AbbeSandon2023} established block-MAP capacity achievement on all BMS channels
+through a boosting argument on conditional entropies of syndrome projections combined with
+weight-enumerator list decoding. Recent works have further developed polarization via the
+polynomial Freiman--Ruzsa theorem~\cite{AbbeSandonShashkovViazovska2026}, simplified nested-code
+proofs on BMS channels and block-error decay on the BSC~\cite{PfisterReeves2026}, and
+quasilinear-time decoding for tensor RM codes on the BSC~\cite{AbbeSandonSprumont2026}, alongside
+practical low-complexity decoders such as recursive projection-aggregation~\cite{YeAbbe2020}.
+
+Yet all of these capacity proofs for plain binary RM codes depend fundamentally on BMS channel
+symmetry. On an arbitrary (possibly asymmetric) finite binary-input discrete memoryless channel
+(DMC) $W : \{0,1\} \to \mathcal{Y}$---for instance, the binary Z-channel---every binary linear
+code containing the all-ones codeword induces a uniform marginal on each transmitted bit, so the
+largest communication rate it can possibly achieve is the \emph{uniform-input mutual
+information} (also called symmetric capacity~\cite{Gallager1968})
+\begin{equation}
+  \Iunif(W) := I(U; Y), \qquad U \sim \Unif(\{0,1\}),\quad Y \sim W(\cdot \mid U).
+  \label{eq:iunif-def}
+\end{equation}
+Recently, Pfister, Kashyap, Chamberland, and Reeves~\cite{PfisterKashyapChamberlandReeves2026}
+proved that binary RM codes augmented with \emph{random per-block affine scrambling} achieve
+$\Iunif$ under bit-error decoding on indecomposable finite-state channels (leaving block error
+open), and noted that adding a \emph{random coset} to each RM code achieves $\Iunif(W)$ on
+asymmetric memoryless channels by symmetrizing the effective channel. However, whether
+\emph{plain} (unscrambled, coset-free) binary Reed--Muller codes achieve $\Iunif(W)$ under
+block-MAP decoding on every finite binary-input DMC remained open.
+
+In this paper, we resolve this question in the affirmative.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison of Capacity Results for Binary Reed--Muller Codes}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Reference & Channel Class & Code Variant & Criterion & Rate & Error Decay \\
+\midrule
+Kudekar \emph{et al.}~\cite{KudekarEtAl2017} & BEC & Plain $\RM(m,r)$ & Bit \& block MAP & $C(W)$ & $o(1)$ \\
+Reeves--Pfister~\cite{ReevesPfister2024} & All BMS & Plain $\RM(m,r)$ & Bit MAP & $C(W)$ & $o(1)$ \\
+Abbe--Sandon~\cite{AbbeSandon2023} & All BMS & Plain $\RM(m,r)$ & Block MAP & $C(W)$ & $2^{-2^{\Omega(\sqrt{m})}}$ \\
+Abbe \emph{et al.}~\cite{AbbeSandonShashkovViazovska2026} & All BMS & Plain $\RM(m,r)$ & Bit MAP & $C(W)$ & $o(1)$ \\
+Pfister--Reeves~\cite{PfisterReeves2026} & BMS (BSC) & Plain $\RM(m,r)$ & Bit (BSC block) & $C(W)$ & $2^{-\Omega(\sqrt{m}\log m)}$ (BSC) \\
+Pfister \emph{et al.}~\cite{PfisterKashyapChamberlandReeves2026} & FSC / asym.\ DMC & Scrambled / coset & Bit / symbol & $\Iunif(W)$ & $o(1)$ \\
+\textbf{This work} & \textbf{All finite DMCs} & \textbf{Plain $\RM(m,r)$} & \textbf{Bit \& block MAP} & $\Iunif(W)$ & $2^{-\Omega(\sqrt{m}\log m)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Symmetry Barrier on Asymmetric DMCs}
+
+Why did BMS proof techniques not carry over directly to general asymmetric DMCs? Three distinct
+obstructions intervene:
+\begin{enumerate}
+  \item \emph{Failure of the all-zero codeword reduction and coset invariance.} On a BMS channel,
+  symmetry allows one to condition on the all-zero codeword $X = 0$ without loss of generality,
+  identifying the channel output with an independent noise vector whose error events are invariant
+  under codeword translation. On an asymmetric DMC such as the Z-channel $Z(d)$ ($W(0\mid 0)=1$,
+  $W(0\mid 1)=d$), translating $X \mapsto X + c$ alters the output distribution drastically;
+  observing $Y_x = 1$ deterministically forces $X_x = 1$. Attempting to symmetrize a plain linear
+  code by comparing $W$ to a BMS channel with the same uniform-input mutual information fails
+  whenever the optimal input distribution is nonuniform, because any single-letter BMS
+  comparison suffers a strictly positive alignment loss.
+  \item \emph{Failure of LLR symmetry and BMS degradation orderings.} On a BMS channel, the
+  extrinsic log-likelihood ratio (LLR) satisfies $p(L \mid X_0 = 1) = p(-L \mid X_0 = 0)$ and
+  $p(-L \mid X_0 = 0) = e^{-L} p(L \mid X_0 = 0)$, and channels are partially ordered by BMS
+  degradation between the BSC and BEC of matching capacity. On a general DMC, the conditional
+  distributions of the posterior bias $T_n = \E[(-1)^{X_0} \mid Y_{E \setminus \{0\}}]$ given
+  $X_0 = 0$ and given $X_0 = 1$ can be wildly asymmetric, and zero transition probabilities make
+  infinite LLRs asymmetric across inputs.
+  \item \emph{Failure of conditional independence given outputs alone.} In nested-subspace
+  analyses, one wishes to control the correlation between two estimators computed on distinct
+  hyperplanes $H_1, H_2 \le \F_2^{n+1}$ intersecting in $J = H_1 \cap H_2$. Even for a
+  memoryless channel, the channel outputs $Y|_{H_1}$ and $Y|_{H_2}$ are \emph{not} conditionally
+  independent given $Y|_J$, because the hidden polynomial coefficients of $X$ supported on $J$
+  create statistical dependence between $X|_{H_1 \setminus J}$ and $X|_{H_2 \setminus J}$ through
+  the shared restriction $X|_J$.
+\end{enumerate}
+
+\subsection{Main Results and Conceptual Ingredients}
+
+Our main theorem shows that plain binary Reed--Muller codes achieve every rate below $\Iunif(W)$
+with sub-exponential block-MAP error decay on every finite binary-input DMC.
+
+\begin{theorem}[Block-MAP Error Decay Below Uniform-Input Mutual Information]\label{thm:main}
+Let $W : \{0,1\} \to \mathcal{Y}$ be any finite binary-input DMC with $\Iunif(W) > 0$, let
+$\rho \in (0, \Iunif(W))$, and let $(r_m)_{m \ge 1}$ be a sequence of integers with
+$0 \le r_m \le m$ and $b(m, r_m) = 2^{-m}\sum_{j=0}^{r_m} \binom{m}{j} \to \rho$ as
+$m \to \infty$. Then there exist constants $c_0 > 0$ and $m_0 \ge 1$ (depending only on $W$,
+$\rho$, and the sequence $(r_m)$) such that for every $m \ge m_0$:
+\begin{enumerate}
+  \item the extrinsic bit-MAP error probability of $\RM(m, r_m)$ over $W$ satisfies
+  \begin{equation}
+    p_m(r_m) \le 2^{-c_0 \sqrt{m} \log_2 m};
+    \label{eq:thm-bit-decay}
+  \end{equation}
+  \item the optimal average block-MAP error probability of $\RM(m, r_m)$ over $W$ satisfies
+  \begin{equation}
+    P_B^{\mathrm{MAP}}\big(\RM(m, r_m), W\big) \le 5 \cdot 2^{-(c_0/2)\sqrt{m}\log_2 m},
+    \label{eq:thm-block-decay}
+  \end{equation}
+  and in particular $P_B^{\mathrm{MAP}}(\RM(m, r_m), W) \le 2^{-u\sqrt{m}\log_2 m}$ for any
+  $u \in (0, c_0/2)$ and all sufficiently large $m$.
+\end{enumerate}
+\end{theorem}
+
+Choosing $r_m$ minimally above a midpoint rate immediately yields capacity achievement up to
+$\Iunif(W)$ across all rates and tolerances.
+
+\begin{corollary}[Universal Achievability of $\Iunif(W)$]\label{cor:capacity}
+For every finite binary-input DMC $W : \{0,1\} \to \mathcal{Y}$, every target rate $R$ with
+$0 \le R < \Iunif(W)$, and every $\varepsilon > 0$, there exists $m_0 \ge 1$ such that for every
+$m \ge m_0$, there exist an integer $r \in \{0, \dots, m\}$ and a deterministic decoder
+$\mathrm{dec} : \mathcal{Y}^{\F_2^m} \to \RM(m,r)$ satisfying
+\begin{equation}
+  \frac{\dim_{\F_2} \RM(m, r)}{2^m} \ge R
+  \qquad\text{and}\qquad
+  P_B\big(\RM(m, r), W, \mathrm{dec}\big) \le \varepsilon.
+  \label{eq:cor-capacity}
+\end{equation}
+\end{corollary}
+
+The proof is completely self-contained (beyond Hoeffding's inequality~\cite{Hoeffding1963}) and
+combines four ingredients that eliminate every reliance on channel symmetry:
+\begin{enumerate}
+  \item \emph{Joint word-and-observation subspace projections.} Rather than conditioning on
+  channel outputs alone or reducing to $X = 0$, we work in the Hilbert space
+  $L^2(\supp(Z), \mu)$ of the \emph{joint} process $Z_x = (X_x, Y_x)$, $x \in \F_2^n$, where
+  $X \sim \Unif(\RM(n,r))$ and $Y \sim W^{\otimes 2^n}(\cdot \mid X)$. All conditioning on hidden
+  codeword bits is purely an analytical device; the decoders themselves use only channel outputs.
+  For every pair of linear subspaces $U, V \le \F_2^n$, compatible RM restrictions glue via an
+  explicit linear-projection involution, proving $Z|_U \perp Z|_V \mid Z|_{U \cap V}$ on the
+  entire support of $Z$---even when $W$ has zero transition probabilities. Thus the conditional
+  expectation operators $P_U f = \E[f \mid Z|_U]$ commute and satisfy $P_U P_V = P_{U \cap V}$,
+  inducing an orthogonal subspace-lattice decomposition $f = \sum_{L \le \F_2^n} f_L$ and an exact
+  hyperplane-energy identity for $\GL(n,2)$-invariant functions (Lemmas~\ref{lem:gluing}
+  and~\ref{lem:subspace-decomp}).
+  \item \emph{Four-subspace exact moment matching and elementary product hypercontractivity.}
+  Whenever $4d \le r \le n$, any four subspaces $L_1, \dots, L_4 \le \F_2^n$ of dimension at most
+  $d$ span a subspace $S$ of dimension at most $4d \le r$, on which $X|_S$ is uniform over
+  \emph{all} binary functions $\F_2^S$ and $Z|_S$ has the exact i.i.d.\ product law
+  $\mathcal{L}(Z_0)^{\otimes S}$. Consequently, the second and fourth moments of the low-degree
+  component $G = \sum_{\dim L \le d} f_L$ under the RM joint law coincide identically with those
+  under the i.i.d.\ product law $\mathcal{L}(Z_0)^{\otimes \F_2^n}$, with exact support matching
+  even when $W$ has zero transition probabilities. We prove an elementary inductive $L^4$--$L^2$
+  hypercontractivity inequality $\|F\|_4^2 \le C^k \|F\|_2^2$ (with
+  $C = \max(4, \sqrt{3/\lambda})$, where $\lambda$ is the minimum positive atom mass of $Z_0$)
+  for sums of $k$-site functions on any finite product space (Lemma~\ref{lem:hypercontractivity}),
+  yielding the sharp small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$
+  (Theorem~\ref{thm:small-event}).
+  \item \emph{Symmetry-free extrinsic posterior projection and two-phase boosting.} Writing
+  $S = (-1)^{X_0}$ and $T_n = \E[S \mid Y_{E_n \setminus \{0\}}]$ with $a_n = \E[T_n^2]$,
+  fairness of $X_0$ (from $1 \in \RM(n,r)$) and memorylessness ($Y_0 \perp Y_{E_n \setminus \{0\}}
+  \mid X_0$) yield the exact identity $P_{\{0\}} T_n = a_n S$ on \emph{every} binary-input DMC
+  (Lemma~\ref{lem:origin-proj}), because only the first conditional moment $\E[T_n \mid S]$
+  enters. Adapting the two- and three-hyperplane estimators of
+  Pfister--Reeves~\cite{PfisterReeves2026} to the joint projection algebra (requiring only
+  pairwise intersections $H_i \cap H_j$, never joint independence of three hyperplanes) gives the
+  recursions $(1 - a_{n+1})/a_{n+1} \le \frac{3}{4}(1 - a_n)/a_n$ and
+  $p_{n+1} \le 3(C^{2^d} p_n^{3/2} + 2^{-d} p_n)$ (Lemma~\ref{lem:recursions}). Initialized from
+  the chain-rule entropy lower bound $\sqrt{a_n} \ge \Iunif(W) - b(n,r)$ (Lemma~\ref{lem:init}),
+  a two-phase schedule across $2\lfloor \gamma \sqrt{m}\rfloor$ dimensions drives $p_m$ down to
+  $2^{-c_0 \sqrt{m} \log_2 m}$.
+  \item \emph{Directional-derivative weight count and symmetric Bhattacharyya list-ML decoding.}
+  Following the list-decoding paradigm of Abbe and
+  Sandon~\cite{AbbeSandon2023} and the directional-derivative perspective of Sberlo and
+  Shpilka~\cite{SberloShpilka2020}, we give a short, self-contained probabilistic majority proof
+  that the logarithm of the number of codewords in $\RM(m, r_m)$ of weight at most $2^{m-\ell}$ is
+  $o(2^{m-\ell})$ uniformly over $u\sqrt{m}\log_2 m \le \ell \le r_m$ whenever
+  $r_m = m/2 + O(\sqrt{m})$ (Lemma~\ref{lem:deriv-count}). Listing all codewords within Hamming
+  distance $2^{m-L-1}$ of the extrinsic bit-MAP estimates and outputting a list-ML codeword errs
+  (when the true word is listed) with probability controlled by an \emph{unconditioned} union bound
+  using the Bhattacharyya coefficient $B(W) = \sum_y \sqrt{W(y\mid 0) W(y\mid 1)} < 1$
+  (Lemma~\ref{lem:bhattacharyya}). Because $B(W)$ is symmetric in $(0,1)$, the pairwise error
+  bound $B(W)^{d_H(c,c')}$ depends purely on Hamming weight even for arbitrarily asymmetric DMCs.
+\end{enumerate}
+
+\begin{remark}[Sharpness and Comparison to Shannon Capacity]\label{rem:sharpness}
+Since $\RM(m,r)$ is $\F_2$-linear and contains the all-ones codeword, every transmitted coordinate
+$X_x$ is uniform on $\{0,1\}$ under a uniform message. By memorylessness and subadditivity of
+entropy, $I(X;Y) = H(Y) - H(Y \mid X) \le \sum_x (H(Y_x) - H(Y_x \mid X_x)) = 2^m \Iunif(W)$, so
+Fano's inequality precludes any vanishing-error sequence of Reed--Muller codes at rates strictly
+above $\Iunif(W)$. Thus Corollary~\ref{cor:capacity} is tight for every finite binary-input DMC
+$W$. Whenever uniform input is capacity-achieving (including all BMS channels and symmetric-optimum
+asymmetric channels), plain RM codes achieve the full Shannon capacity $C(W)$; when the
+capacity-achieving input distribution is nonuniform (as on the Z-channel), achieving $C(W) >
+\Iunif(W)$ strictly requires nonlinear shaping, as in asymmetric polar
+codes~\cite{Arikan2009,HondaYamamoto2013}.
+\end{remark}
+
+\begin{remark}[Formal Verification Status]\label{rem:formal}
+The algebraic and probabilistic foundation of Section~\ref{sec:projections}---specifically,
+linear-substitution closure of $\RM(n,r)$, the linear-projection gluing involution, the exact
+fiber-cardinality multiplication identity, and the cross-multiplied joint-mass factorization
+$M_U M_V = M_{U \cup V} M_{U \cap V}$ covering zero-probability transitions---together with
+basic properties of the code family and block-error functional, has been formally verified in
+Lean~4 against Mathlib (depending only on standard Lean axioms) and is available in the public
+archive linked above. The remaining analytical steps (the $L^2$ subspace-lattice decomposition,
+product hypercontractivity, hyperplane recursions, directional-derivative count, and list-ML
+bound) are presented here with complete, self-contained mathematical proofs; end-to-end Lean~4
+formalization of those steps is ongoing.
+\end{remark}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} sets notation and basic properties of binary Reed--Muller codes and
+finite binary-input DMCs (with routine algebraic proofs deferred to Appendix~\ref{app:basics}).
+Section~\ref{sec:projections} develops the joint word-and-observation subspace projection
+calculus, four-subspace moment matching, elementary product hypercontractivity, and the
+hyperplane energy and small-event bounds. Section~\ref{sec:bit-map} proves the symmetry-free
+origin-projection identity, the two- and three-hyperplane recursions, the entropy initialization
+bound, and the $2^{-\Omega(\sqrt{m}\log m)}$ extrinsic bit-MAP error decay.
+Section~\ref{sec:block-map} proves the directional-derivative weight-enumerator bound, the
+symmetric Bhattacharyya list-ML union bound, Theorem~\ref{thm:main}, and
+Corollary~\ref{cor:capacity}. Section~\ref{sec:discussion} illustrates the method on the binary
+Z-channel and discusses remaining open problems.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout the paper, all logarithms in entropies and mutual informations are base~$2$, with the
+standard continuity convention $0 \log_2 0 = 0$. The binary entropy function is
+$h_2(q) := -q \log_2 q - (1-q)\log_2(1-q)$ for $q \in [0,1]$.
+
+\subsection{Binary Reed--Muller Codes}
+
+For an integer $n \ge 0$, write $E_n := \F_2^n$ (or simply $E$ when $n$ is fixed). For each
+subset $S \subseteq \{1, \dots, n\}$, the corresponding multilinear monomial
+$m_S : E_n \to \F_2$ is $m_S(x) := \prod_{j \in S} x_j$, with $m_\emptyset \equiv 1$. For any
+integer $r \ge 0$, the binary Reed--Muller code $\RM(n,r)$ is the $\F_2$-linear subspace of
+$\F_2^{E_n}$ spanned by all monomials of degree at most $r$:
+\begin{equation}
+  \RM(n,r) := \operatorname{span}_{\F_2}\big\{ m_S : S \subseteq \{1,\dots,n\},\ |S| \le r \big\}.
+  \label{eq:rm-def}
+\end{equation}
+Notice that when $r \ge n$, every subset $S \subseteq \{1,\dots,n\}$ satisfies $|S| \le r$, so
+$\RM(n,r) = \RM(n,n) = \F_2^{E_n}$; this convention ensures that restricting $\RM(n,r)$ to an
+arbitrary linear subspace $U \le E_n$ of dimension $k$ always yields $\RM(k,r)$ without tracking
+$\min(r,k)$.
+
+Let $\wt(f) := |\{x \in E_n : f(x) = 1\}|$ denote the Hamming weight of $f : E_n \to \F_2$, and
+$d_H(f,g) := \wt(f - g)$ the Hamming distance. We record the classical structural properties of
+$\RM(n,r)$ in the following proposition; for completeness, a brief self-contained proof is
+included in Appendix~\ref{app:basics}.
+
+\begin{proposition}[Basic Structure of $\RM(n,r)$]\label{prop:rm-basics}
+For all integers $n \ge 0$ and $r \ge 0$:
+\begin{enumerate}
+  \item The monomials $\{m_S : |S| \le \min(r,n)\}$ form an $\F_2$-basis of $\RM(n,r)$. Hence
+  for $0 \le r \le n$,
+  \begin{equation}
+    k(n,r) := \dim_{\F_2} \RM(n,r) = \sum_{j=0}^{r} \binom{n}{j},
+    \qquad
+    b(n,r) := \frac{k(n,r)}{2^n} = \Prob\big(\Bin(n, \tfrac{1}{2}) \le r\big).
+    \label{eq:rm-dim}
+  \end{equation}
+  \item The constant all-ones function $1 = m_\emptyset$ belongs to $\RM(n,r)$.
+  \item Every affine map $\phi(x) = Ax + v$ ($A \in \F_2^{n \times n}$, $v \in E_n$) preserves
+  $\RM(n,r)$ under precomposition: $f \in \RM(n,r) \implies f \circ \phi \in \RM(n,r)$. In
+  particular, $\RM(n,r)$ is invariant under the general affine group $\GA(n,2)$.
+  \item For $0 \le r \le n$, every nonzero codeword $f \in \RM(n,r) \setminus \{0\}$ has Hamming
+  weight $\wt(f) \ge 2^{n-r}$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Finite Binary-Input DMCs and Joint Process}
+
+A finite binary-input discrete memoryless channel (DMC) is a stochastic transition matrix
+$W : \{0,1\} \to \mathcal{Y}$ with finite output alphabet $\mathcal{Y}$ ($|\mathcal{Y}| \ge 1$),
+satisfying $W(y \mid x) \ge 0$ and $\sum_{y \in \mathcal{Y}} W(y \mid x) = 1$ for each
+$x \in \{0,1\}$. Zero transition probabilities $W(y \mid x) = 0$ are explicitly allowed. Over
+blocklength $N = 2^n$, the $N$-fold product channel assigns to input $c \in \F_2^{E_n}$ and
+output $y \in \mathcal{Y}^{E_n}$ the probability
+\begin{equation}
+  W^{\otimes 2^n}(y \mid c) := \prod_{x \in E_n} W(y_x \mid c_x),
+  \label{eq:dmc-block}
+\end{equation}
+where we identify $\F_2$ with $\{0,1\}$.
+
+For a finite code $C \subseteq \F_2^{E_m}$ ($|C| \ge 1$) and a deterministic decoder
+$\mathrm{dec} : \mathcal{Y}^{E_m} \to \F_2^{E_m}$, the average block decoding error probability
+over $W$ is
+\begin{equation}
+  P_B(C, W, \mathrm{dec}) := \frac{1}{|C|} \sum_{c \in C} \sum_{\substack{y \in \mathcal{Y}^{E_m} :\\ \mathrm{dec}(y) \ne c}} W^{\otimes 2^m}(y \mid c),
+  \label{eq:block-error}
+\end{equation}
+and the optimal average block-MAP error probability is
+$P_B^{\mathrm{MAP}}(C, W) := \min_{\mathrm{dec}} P_B(C, W, \mathrm{dec})$.
+
+For fixed $n, r \ge 0$, let $X \sim \Unif(\RM(n,r))$ be a uniformly random codeword, let
+$Y \sim W^{\otimes 2^n}(\cdot \mid X)$ be the channel output, and define the \emph{joint
+word-and-observation process} $Z = (Z_x)_{x \in E_n}$ by
+\begin{equation}
+  Z_x := (X_x, Y_x) \in \{0,1\} \times \mathcal{Y}, \qquad x \in E_n.
+  \label{eq:joint-process}
+\end{equation}
+Let $\mu$ denote the law of $Z$, with finite support $\supp(Z) = \{z : \mu(z) > 0\}$. Because
+$1 \in \RM(n,r)$ and $\RM(n,r)$ is $\F_2$-linear, $X + 1$ has the same law as $X$, so every
+coordinate $X_x$ is uniform on $\{0,1\}$. By memorylessness, every $Z_x$ has the same marginal
+distribution $\nu := \mathcal{L}(Z_0)$ given by $\nu(x, y) = \frac{1}{2} W(y \mid x)$. Since
+$\mathcal{Y}$ is finite and $\sum_{x,y} \nu(x,y) = 1$, the minimum positive atom mass of $Z_0$,
+\begin{equation}
+  \lambda := \min\big\{ \nu(z) : z \in \{0,1\} \times \mathcal{Y},\ \nu(z) > 0 \big\},
+  \label{eq:lambda-def}
+\end{equation}
+satisfies $0 < \lambda \le \frac{1}{2}$ (as every atom has mass at most $\frac{1}{2}$). We define
+the channel-dependent constant
+\begin{equation}
+  C := \max\!\left(4, \sqrt{\frac{3}{\lambda}}\right) \ge 4.
+  \label{eq:C-def}
+\end{equation}
+Finally, because $\RM(n,r)$ is $\GA(n,2)$-invariant (Proposition~\ref{prop:rm-basics}) and the
+product channel~\eqref{eq:dmc-block} is permutation-invariant across coordinates, the joint law
+$\mu$ of $Z$ is invariant under all affine coordinate transformations $Z \mapsto Z \circ \phi$
+($\phi \in \GA(n,2)$), and in particular under the linear group $\GL(E_n)$ (which fixes the
+origin $0 \in E_n$).
+
+\section{Joint Subspace Projection Calculus and Hypercontractive Bounds}\label{sec:projections}
+
+Fix $n \ge 0$, $r \ge 0$, and $E = E_n = \F_2^n$. For each linear subspace $U \le E$, denote by
+$Z|_U = (Z_x)_{x \in U}$ the restriction of the joint process to $U$, and let
+$P_U : L^2(\supp(Z), \mu) \to L^2(\supp(Z), \mu)$ be the orthogonal conditional-expectation
+projection
+\begin{equation}
+  (P_U f)(z) := \E\big[f(Z) \mid Z|_U = z|_U\big], \qquad z \in \supp(Z).
+  \label{eq:PU-def}
+\end{equation}
+Because $Z$ takes values in a finite set, $P_U$ is a well-defined self-adjoint orthogonal
+projection on the finite-dimensional Hilbert space $L^2(\supp(Z), \mu)$ equipped with
+$\langle f, g \rangle = \E[f(Z) g(Z)]$ and $\|f\|_p = (\E[|f(Z)|^p])^{1/p}$.
+
+\subsection{Restriction Gluing and Commuting Joint Projections}
+
+The key structural property of the joint process $Z = (X, Y)$ is that conditioning on $Z|_{U \cap V}$
+completely decouples $Z|_U$ and $Z|_V$ for every finite binary-input DMC. For any subset
+$S \subseteq E$ and word $f : E \to \F_2$, write
+$F_S(f) := \{c \in \RM(n,r) : c|_S = f|_S\}$ for the restriction fiber and
+\begin{equation}
+  M_S(f, y) := \frac{|F_S(f)|}{|\RM(n,r)|} \prod_{x \in S} W(y_x \mid f_x)
+  \label{eq:joint-mass}
+\end{equation}
+for the joint restriction mass of $(f|_S, y|_S)$.
+
+\begin{lemma}[Restriction Gluing and Commuting Projections]\label{lem:gluing}
+Let $U, V \le E$ be arbitrary linear subspaces.
+\begin{enumerate}
+  \item \emph{(Gluing involution and fiber cardinality)} For any $f, g : E \to \F_2$ agreeing on
+  $U \cap V$,
+  \begin{equation}
+    |F_U(f)| \cdot |F_V(g)| = |F_U(f) \cap F_V(g)| \cdot |F_{U \cap V}(f)|.
+    \label{eq:fiber-card}
+  \end{equation}
+  \item \emph{(Joint-mass factorization)} For any $f : E \to \F_2$ and $y : E \to \mathcal{Y}$,
+  \begin{equation}
+    M_U(f, y) \, M_V(f, y) = M_{U \cup V}(f, y) \, M_{U \cap V}(f, y),
+    \label{eq:mass-factor}
+  \end{equation}
+  and $\Prob(Z|_S = (f|_S, y|_S)) = M_S(f, y)$ for every $S \subseteq E$.
+  \item \emph{(Marginal law and commuting projections)} Under $\mu$, the restriction $Z|_U$ has
+  the exact joint law of $\RM(\dim U, r)$ over $W$ (via any linear isomorphism
+  $E_{\dim U} \xrightarrow{\sim} U$), $Z|_U$ and $Z|_V$ are conditionally independent given
+  $Z|_{U \cap V}$, and on $L^2(\supp(Z), \mu)$,
+  \begin{equation}
+    P_U P_V = P_{U \cap V}.
+    \label{eq:proj-commute}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~1:} Choose a complement $Q$ of $U \cap V$ inside $V$ (so $V = (U \cap V) \oplus Q$),
+and note that $Q \cap U = \{0\}$. Choose a complement $K$ of $U$ in $E$ containing $Q$ (so
+$E = U \oplus K$ with $Q \le K$), and let $p : E \to E$ be the linear projection onto $U$ along
+$K$. Then $p(x) \in U$ for all $x \in E$, $p(x) = x$ for all $x \in U$, and for every
+$x = u + q \in V$ ($u \in U \cap V$, $q \in Q \le K$), $p(x) = u \in U \cap V$.
+
+For any two codewords $a, b \in \RM(n,r)$, define
+\begin{equation}
+  \operatorname{mix}(a,b)(x) := a(p(x)) + b(x) - b(p(x)), \qquad x \in E.
+  \label{eq:mix-def}
+\end{equation}
+By Proposition~\ref{prop:rm-basics}(3), precomposition with the linear map $p$ preserves
+$\RM(n,r)$, so $\operatorname{mix}(a,b) \in \RM(n,r)$. For $x \in U$, $p(x) = x$ gives
+$\operatorname{mix}(a,b)(x) = a(x)$. For $x \in V$, $p(x) \in U \cap V$, so whenever $a$ and $b$
+agree on $U \cap V$ we obtain $\operatorname{mix}(a,b)(x) = b(x)$. Moreover, for arbitrary
+$a, b \in \RM(n,r)$ and every $x \in E$, since $p(x) \in U$ we have
+$\operatorname{mix}(a,b)(p(x)) = a(p(x))$ and $\operatorname{mix}(b,a)(p(x)) = b(p(x))$, whence
+\begin{align}
+  \operatorname{mix}\big(\operatorname{mix}(a,b),\, \operatorname{mix}(b,a)\big)(x)
+  &= a(p(x)) + \big(b(p(x)) + a(x) - a(p(x))\big) - b(p(x))
+   = a(x).
+  \label{eq:mix-invol}
+\end{align}
+Now let $A := F_U(f)$, $B := F_V(g)$, and $J := F_{U \cap V}(f) = F_{U \cap V}(g)$. For any
+$(a, b) \in A \times B$, $a$ and $b$ agree on $U \cap V$, so
+$\operatorname{mix}(a,b) \in A \cap B$ and $\operatorname{mix}(b,a) \in J$. Conversely, for any
+$(c, d) \in (A \cap B) \times J$, $c$ and $d$ agree on $U \cap V$, so
+$\operatorname{mix}(c,d) \in A$ and $\operatorname{mix}(d,c) \in B$. By~\eqref{eq:mix-invol},
+the maps $(a,b) \mapsto (\operatorname{mix}(a,b), \operatorname{mix}(b,a))$ and
+$(c,d) \mapsto (\operatorname{mix}(c,d), \operatorname{mix}(d,c))$ are mutual inverses between
+$A \times B$ and $(A \cap B) \times J$. Taking cardinalities yields~\eqref{eq:fiber-card}
+(including when either side is zero).
+
+\emph{Part~2:} For any subset $S \subseteq E$, marginalizing the full joint probability over
+all $y_x$ ($x \notin S$) uses $\sum_{y_x \in \mathcal{Y}} W(y_x \mid c_x) = 1$, giving
+\begin{align}
+  \Prob\big(Z|_S = (f|_S, y|_S)\big)
+  &= \frac{1}{|\RM(n,r)|} \sum_{c \in F_S(f)} \prod_{x \in S} W(y_x \mid f_x)
+     \prod_{x \notin S} \sum_{y'_x \in \mathcal{Y}} W(y'_x \mid c_x)
+   = M_S(f, y).
+\end{align}
+Setting $g = f$ in~\eqref{eq:fiber-card} gives
+$|F_U(f)| \cdot |F_V(f)| = |F_{U \cup V}(f)| \cdot |F_{U \cap V}(f)|$ since
+$F_U(f) \cap F_V(f) = F_{U \cup V}(f)$. Multiplying by
+\begin{equation}
+  \left(\prod_{x \in U} W(y_x \mid f_x)\right) \left(\prod_{x \in V} W(y_x \mid f_x)\right)
+  = \left(\prod_{x \in U \cup V} W(y_x \mid f_x)\right) \left(\prod_{x \in U \cap V} W(y_x \mid f_x)\right)
+\end{equation}
+and dividing by $|\RM(n,r)|^2$ establishes~\eqref{eq:mass-factor}.
+
+\emph{Part~3:} Extending a basis of $U$ to a basis of $E$ gives linear coordinates
+$(z_1, \dots, z_n)$ in which $U = \{z_{k+1} = \dots = z_n = 0\}$ ($k = \dim U$). By
+Proposition~\ref{prop:rm-basics}(1)--(3), a uniform codeword $X \in \RM(n,r)$ is generated by
+independent uniform coefficients on all multilinear monomials of degree at most $r$ in
+$(z_1, \dots, z_n)$. Restricting to $U$ sets $z_{k+1} = \dots = z_n = 0$, annihilating all
+monomials involving $\{k+1, \dots, n\}$ and leaving independent uniform coefficients on all
+monomials of degree at most $r$ in $(z_1, \dots, z_k)$. Hence $X|_U \sim \Unif(\RM(k,r))$, and by
+memorylessness $Z|_U$ has the joint law of $\RM(k,r)$ over $W$.
+
+Next, let $(z_U, z_V)$ be any pair of compatible configurations on $U$ and $V$ (agreeing on
+$U \cap V$, where we write $z_{U \cap V}$) with $\Prob(Z|_{U \cap V} = z_{U \cap V}) > 0$.
+Choose any ambient $(f,y)$ extending $(z_U, z_V)$. By Part~2,
+\begin{equation}
+  \Prob(Z|_U = z_U)\,\Prob(Z|_V = z_V) = \Prob(Z|_U = z_U, Z|_V = z_V)\,\Prob(Z|_{U \cap V} = z_{U \cap V}).
+\end{equation}
+Dividing by $\Prob(Z|_{U \cap V} = z_{U \cap V})^2 > 0$ yields
+$\Prob(Z|_U = z_U, Z|_V = z_V \mid Z|_{U \cap V} = z_{U \cap V}) =
+\Prob(Z|_U = z_U \mid Z|_{U \cap V} = z_{U \cap V})\,
+\Prob(Z|_V = z_V \mid Z|_{U \cap V} = z_{U \cap V})$,
+proving conditional independence $Z|_U \perp Z|_V \mid Z|_{U \cap V}$.
+
+Finally, for any $f \in L^2(\supp(Z), \mu)$, let $h := P_V f = \E[f \mid Z|_V]$. Since $h$ is a
+function of $Z|_V$ and $Z|_U \perp Z|_V \mid Z|_{U \cap V}$, we have
+$\E[h \mid Z|_U] = \E[h \mid Z|_{U \cap V}]$ everywhere on $\supp(Z)$. By the tower property
+(as $U \cap V \subseteq V$),
+\begin{equation}
+  P_U P_V f = \E[h \mid Z|_U] = \E\big[\E[f \mid Z|_V] \mid Z|_{U \cap V}\big]
+  = \E[f \mid Z|_{U \cap V}] = P_{U \cap V} f.
+\end{equation}
+\end{IEEEproof}
+
+\subsection{Orthogonal Subspace-Lattice Decomposition and Hyperplane Energy}
+
+\begin{lemma}[Subspace-Lattice Decomposition and Hyperplane Energy Bound]\label{lem:subspace-decomp}
+For every $n \ge 0$, every $f \in L^2(\supp(Z), \mu)$ admits a unique orthogonal decomposition
+\begin{equation}
+  f = \sum_{L \le E} f_L
+  \label{eq:lattice-decomp}
+\end{equation}
+indexed by linear subspaces $L \le E$, such that $P_U f = \sum_{L \le U} f_L$ for every
+$U \le E$ (and in particular $P_L f_L = f_L$, so $f_L$ is a function of $Z|_L$).
+
+Moreover, if $n \ge 1$ and $f$ is $\GL(E)$-invariant (i.e., $f(z \circ A) = f(z)$ for all
+$A \in \GL(E)$ and $z \in \supp(Z)$), then $\|P_H f\|_2^2$ is identical for every hyperplane
+$H \le E$ ($\dim H = n - 1$) and satisfies
+\begin{equation}
+  \|P_H f\|_2^2 = \sum_{L \le E} \frac{2^{n - \dim L} - 1}{2^n - 1} \|f_L\|_2^2
+  \le \|P_{\{0\}} f\|_2^2 + \frac{1}{2} \|f - P_{\{0\}} f\|_2^2.
+  \label{eq:hyperplane-energy}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:gluing}(3), $\{P_U : U \le E\}$ is a finite commuting family of self-adjoint
+orthogonal projections on the finite-dimensional Hilbert space $L^2(\supp(Z), \mu)$. Hence there
+exists a simultaneous orthonormal eigenbasis $\mathcal{B}$, where each $P_U e \in \{0, e\}$ for
+every $e \in \mathcal{B}$ and $U \le E$. For each $e \in \mathcal{B}$, consider
+$\mathcal{F}(e) := \{U \le E : P_U e = e\}$. Clearly $E \in \mathcal{F}(e)$ since $P_E = I$. If
+$U \in \mathcal{F}(e)$ and $U \le W$, then $P_W e = P_W P_U e = P_{W \cap U} e = P_U e = e$, so
+$\mathcal{F}(e)$ is upward closed. If $U, V \in \mathcal{F}(e)$, then
+$P_{U \cap V} e = P_U P_V e = e$, so $\mathcal{F}(e)$ is closed under intersection. Since
+$\mathcal{F}(e)$ is finite and nonempty, it has a unique minimum subspace $L(e) \le E$, and
+$P_U e = e \iff L(e) \le U$. Setting $V_L := \operatorname{span}\{e \in \mathcal{B} : L(e) = L\}$
+gives an orthogonal direct sum $L^2(\supp(Z), \mu) = \bigoplus_{L \le E} V_L$ such that $P_U$ is
+the orthogonal projection onto $\bigoplus_{L \le U} V_L$. Writing $f_L$ for the orthogonal
+projection of $f$ onto $V_L$ proves~\eqref{eq:lattice-decomp} and $P_U f = \sum_{L \le U} f_L$.
+Uniqueness follows by induction on $\dim L$ from $f_L = P_L f - \sum_{K < L} f_K$.
+
+Now assume $n \ge 1$ and $f$ is $\GL(E)$-invariant. Since $\GL(E)$ acts transitively on the
+$2^n - 1$ hyperplanes of $E$ and preserves $\mu$, the quantity $\|P_H f\|_2^2$ is independent of
+the choice of hyperplane $H$. Each hyperplane is the kernel $\ker(\ell)$ of a unique nonzero
+linear functional $\ell \in E^* \setminus \{0\}$. For any subspace $L \le E$ of dimension $k$, the
+annihilator $L^\perp = \{\ell \in E^* : \ell|_L = 0\}$ has dimension $n - k$, so exactly
+$2^{n - k} - 1$ hyperplanes contain $L$. Averaging $\|P_H f\|_2^2 = \sum_{L \le H} \|f_L\|_2^2$
+over all $2^n - 1$ hyperplanes gives the equality in~\eqref{eq:hyperplane-energy}. For
+$L = \{0\}$ ($\dim L = 0$), the weight is $1$ and $f_{\{0\}} = P_{\{0\}} f$. For every subspace
+$L$ with $\dim L \ge k \ge 1$,
+\begin{equation}
+  \frac{2^{n - \dim L} - 1}{2^n - 1} \le \frac{2^{n - k} - 1}{2^n - 1}
+  = \frac{2^n - 2^k}{2^k(2^n - 1)} < 2^{-k}.
+  \label{eq:weight-bound}
+\end{equation}
+Applying~\eqref{eq:weight-bound} with $k = 1$ and orthogonality
+$\sum_{\dim L \ge 1} \|f_L\|_2^2 = \|f - P_{\{0\}} f\|_2^2$ yields the inequality
+in~\eqref{eq:hyperplane-energy}.
+\end{IEEEproof}
+
+\subsection{Elementary Product Hypercontractivity and Small-Event Bound}
+
+To turn the orthogonal decomposition into a small-event correlation bound without relying on
+channel symmetry or binary noise-operator theory, we establish an elementary $L^4$--$L^2$
+hypercontractivity inequality for sums of low-site functions on an arbitrary finite product
+probability space.
+
+\begin{lemma}[Elementary Product Hypercontractivity]\label{lem:hypercontractivity}
+Let $\nu$ be a probability distribution on a finite set $\mathcal{Z}$ with minimum positive atom
+mass $\lambda := \min\{\nu(z) : \nu(z) > 0\} > 0$, and let $C := \max(4, \sqrt{3/\lambda})$.
+Let $Z_1, \dots, Z_N \stackrel{\text{i.i.d.}}{\sim} \nu$ ($N \ge 0$). If
+$F : \supp(\nu)^N \to \R$ can be written as a finite sum $F = \sum_\alpha g_\alpha$, where each
+summand $g_\alpha$ depends on at most $k \ge 0$ coordinates of $(Z_1, \dots, Z_N)$, then
+\begin{equation}
+  \|F\|_4^2 \le C^k \|F\|_2^2.
+  \label{eq:prod-hyper}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+We first prove the one-site inequality: for any $a \in \R$ and any centered function
+$h : \supp(\nu) \to \R$ ($\E[h] = 0$) with variance $v := \E[h^2]$,
+\begin{equation}
+  \E\big[(a + h)^4\big] \le (a^2 + C v)^2.
+  \label{eq:one-site}
+\end{equation}
+Indeed, expanding the fourth power and applying AM--GM ($4|a h^3| = 2 \cdot 2(|a h|\cdot h^2)
+\le 2(a^2 h^2 + h^4) = 2a^2 h^2 + 2h^4$) gives
+\begin{equation}
+  \E\big[(a + h)^4\big] = a^4 + 6a^2 v + 4a\E[h^3] + \E[h^4] \le a^4 + 8a^2 v + 3\E[h^4].
+\end{equation}
+For every $z \in \supp(\nu)$, $\lambda h(z)^2 \le \nu(z) h(z)^2 \le v$, so
+$\|h\|_\infty^2 \le v / \lambda$ and hence $\E[h^4] \le \|h\|_\infty^2 \E[h^2] \le v^2/\lambda$.
+Since $2C \ge 8$ and $C^2 \ge 3/\lambda$,
+\begin{equation}
+  \E\big[(a + h)^4\big] \le a^4 + 8a^2 v + \frac{3}{\lambda} v^2
+  \le a^4 + 2C a^2 v + C^2 v^2 = (a^2 + C v)^2,
+\end{equation}
+proving~\eqref{eq:one-site}.
+
+We now prove~\eqref{eq:prod-hyper} by induction on $N \ge 0$ (simultaneously for all $k \ge 0$).
+If $N = 0$ or $k = 0$, then $F$ is constant, so $\|F\|_4^2 = F^2 = \|F\|_2^2 \le C^k \|F\|_2^2$
+because $C \ge 4 \ge 1$. Now assume $N \ge 1$, $k \ge 1$, and that~\eqref{eq:prod-hyper} holds
+on $N - 1$ sites for all site limits. Let $\{e_0 \equiv 1, e_1, \dots, e_{q-1}\}$ be an
+orthonormal basis of $L^2(\supp(\nu), \nu)$ ($q = |\supp(\nu)| \ge 1$), so $\E[e_j(Z_N)] = 0$ for
+$j \ge 1$. Write $Z_{<N} := (Z_1, \dots, Z_{N-1})$ and expand $F$ in this basis on site $N$:
+\begin{equation}
+  F(Z_1, \dots, Z_N) = A(Z_{<N}) + \sum_{j=1}^{q-1} B_j(Z_{<N})\, e_j(Z_N),
+  \label{eq:site-peel}
+\end{equation}
+where $A = \E_{Z_N}[F]$ and $B_j = \E_{Z_N}[F\, e_j(Z_N)]$. For each summand $g_\alpha$ depending
+on a coordinate subset $S_\alpha \subseteq \{1,\dots,N\}$ with $|S_\alpha| \le k$, the expectation
+$\E_{Z_N}[g_\alpha]$ depends only on $S_\alpha \setminus \{N\}$ (of size at most $k$). Moreover,
+if $N \notin S_\alpha$ then $\E_{Z_N}[g_\alpha e_j(Z_N)] = g_\alpha \E[e_j(Z_N)] = 0$, whereas if
+$N \in S_\alpha$ then $\E_{Z_N}[g_\alpha e_j(Z_N)]$ depends only on $S_\alpha \setminus \{N\}$
+(of size at most $k - 1$). By linearity, $A$ is a sum of functions each using at most $k$ of the
+$N - 1$ sites, and each $B_j$ is a sum of functions each using at most $k - 1$ sites.
+
+Conditioned on $Z_{<N}$, the term $h(Z_N) := \sum_{j=1}^{q-1} B_j(Z_{<N}) e_j(Z_N)$ is centered
+with conditional variance $\sum_{j=1}^{q-1} B_j(Z_{<N})^2$ by Parseval's identity. Applying the
+one-site bound~\eqref{eq:one-site} conditionally given $Z_{<N}$ yields
+\begin{equation}
+  \E\big[F^4 \mid Z_{<N}\big] \le \left(A^2 + C \sum_{j=1}^{q-1} B_j^2\right)^{\!2}.
+\end{equation}
+Taking expectations over $Z_{<N}$, taking square roots, and applying Minkowski's triangle
+inequality in $L^2(Z_{<N})$ gives
+\begin{align}
+  \|F\|_4^2
+  = \big(\E\big[\E[F^4 \mid Z_{<N}]\big]\big)^{1/2}
+  &\le \left\|A^2 + C \sum_{j=1}^{q-1} B_j^2\right\|_{L^2(Z_{<N})} \nonumber\\
+  &\le \|A^2\|_{2} + C \sum_{j=1}^{q-1} \|B_j^2\|_{2}
+   = \|A\|_4^2 + C \sum_{j=1}^{q-1} \|B_j\|_4^2.
+\end{align}
+By the induction hypothesis on $N - 1$ sites and Parseval's identity
+$\|F\|_2^2 = \|A\|_2^2 + \sum_{j=1}^{q-1} \|B_j\|_2^2$,
+\begin{equation}
+  \|F\|_4^2 \le C^k \|A\|_2^2 + C \cdot C^{k-1} \sum_{j=1}^{q-1} \|B_j\|_2^2
+  = C^k \|F\|_2^2,
+\end{equation}
+completing the induction.
+\end{IEEEproof}
+
+\begin{theorem}[Hypercontractive Small-Event Hyperplane Bound]\label{thm:small-event}
+Let $n \ge 1$ and let $d \ge 0$ be an integer satisfying $4d \le r \le n$. Let
+$f : \supp(Z) \to \{0,1\}$ be a $\GL(E)$-invariant indicator function with mean $p := \E[f]$.
+Then for every hyperplane $H \le E$,
+\begin{equation}
+  \|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p,
+  \label{eq:small-event}
+\end{equation}
+where $C = \max(4, \sqrt{3/\lambda})$ depends only on $W$.
+\end{theorem}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:subspace-decomp} (since $n \ge 1$), decompose
+\begin{equation}
+  \|P_H f\|_2^2
+  = \sum_{\dim L \le d} \frac{2^{n - \dim L} - 1}{2^n - 1} \|f_L\|_2^2
+    + \sum_{\dim L > d} \frac{2^{n - \dim L} - 1}{2^n - 1} \|f_L\|_2^2.
+  \label{eq:split-deg}
+\end{equation}
+For the tail sum, every subspace with $\dim L > d$ satisfies $\dim L \ge d + 1 \ge 1$, so by
+\eqref{eq:weight-bound} its weight is strictly less than $2^{-(d+1)} < 2^{-d}$. Since $f$ is
+$\{0,1\}$-valued, $\|f\|_2^2 = \E[f^2] = p$, so
+\begin{equation}
+  \sum_{\dim L > d} \frac{2^{n - \dim L} - 1}{2^n - 1} \|f_L\|_2^2
+  \le 2^{-d} \sum_{L \le E} \|f_L\|_2^2 = 2^{-d} p.
+  \label{eq:tail-bound}
+\end{equation}
+
+For the low-dimension part, set $G := \sum_{\dim L \le d} f_L$. Since every weight in the first
+sum of~\eqref{eq:split-deg} is at most $1$, orthogonality gives
+$\sum_{\dim L \le d} \frac{2^{n - \dim L} - 1}{2^n - 1} \|f_L\|_2^2 \le \|G\|_2^2$. We now
+transfer the second and fourth moments of $G$ from the RM law $\mu$ to the i.i.d.\ product law
+$\mu_{\mathrm{prod}} := \nu^{\otimes E}$ on $\supp(\nu)^E$.
+
+Let $S \le E$ be any linear subspace with $\dim S \le r$. By Lemma~\ref{lem:gluing}(3), the
+marginal $X|_S$ is uniform on $\RM(\dim S, r) = \F_2^S$ (because every monomial in $\dim S$
+variables has degree at most $\dim S \le r$). By memorylessness of $W$, the restriction $Z|_S$
+under $\mu$ has the \emph{exact} product law $\nu^{\otimes S}$. Two consequences follow
+immediately:
+\begin{itemize}
+  \item For every $L \le E$ with $\dim L \le d \le r$, we have $\supp_\mu(Z|_L) = \supp(\nu)^L$.
+  Thus each $f_L$ (which is a function of $Z|_L$ on $\supp(Z) \subseteq \supp(\nu)^E$) induces a
+  unique function on $\supp(\nu)^L$ and extends unambiguously as a function of $z|_L$ to all of
+  $\supp(\nu)^E$, even when $W$ has zero transition probabilities.
+  \item For any four subspaces $L_1, L_2, L_3, L_4 \le E$ of dimension at most $d$, their sum
+  $S := L_1 + L_2 + L_3 + L_4$ satisfies $\dim S \le 4d \le r$, so $Z|_S$ has the exact product
+  law $\nu^{\otimes S}$.
+\end{itemize}
+Expanding $G^2 = \sum_{\dim L_1, \dim L_2 \le d} f_{L_1} f_{L_2}$ and
+$G^4 = \sum_{\dim L_1, \dots, \dim L_4 \le d} f_{L_1} f_{L_2} f_{L_3} f_{L_4}$ term by term,
+each product depends only on $Z|_S$ for a subspace $S$ of dimension at most $4d \le r$, so
+\begin{equation}
+  \E_\mu[G^2] = \E_{\mathrm{prod}}[G^2], \qquad \E_\mu[G^4] = \E_{\mathrm{prod}}[G^4].
+  \label{eq:moment-match}
+\end{equation}
+Under $\mu_{\mathrm{prod}}$, each summand $f_L$ in $G$ depends on $|L| = 2^{\dim L} \le 2^d$
+sites (overlapping sites such as $0 \in L$ are permitted by Lemma~\ref{lem:hypercontractivity}).
+Applying Lemma~\ref{lem:hypercontractivity} with $N = 2^n$ and $k = 2^d$, together
+with~\eqref{eq:moment-match}, gives
+\begin{equation}
+  \|G\|_{4, \mu} = \|G\|_{4, \mathrm{prod}} \le C^{2^d / 2} \|G\|_{2, \mathrm{prod}}
+  = C^{2^d / 2} \|G\|_{2, \mu}.
+  \label{eq:G-hyper}
+\end{equation}
+Finally, by orthogonality of $\{f_L\}$ in $L^2(\supp(Z), \mu)$, H\"older's inequality (with
+exponents $4/3$ and $4$), and~\eqref{eq:G-hyper},
+\begin{equation}
+  \|G\|_{2, \mu}^2 = \langle f, G \rangle_\mu = \E_\mu[f G]
+  \le \|f\|_{4/3, \mu} \|G\|_{4, \mu}
+  = p^{3/4} \|G\|_{4, \mu}
+  \le p^{3/4} C^{2^d / 2} \|G\|_{2, \mu}.
+\end{equation}
+If $\|G\|_{2, \mu} = 0$ then $\|G\|_{2, \mu}^2 = 0 \le C^{2^d} p^{3/2}$; otherwise dividing by
+$\|G\|_{2, \mu}$ and squaring yields $\|G\|_{2, \mu}^2 \le C^{2^d} p^{3/2}$. Combining this with
+\eqref{eq:tail-bound} establishes~\eqref{eq:small-event}.
+\end{IEEEproof}
+
+\section{Symmetry-Free Extrinsic Bit-MAP Error Boosting}\label{sec:bit-map}
+
+Fix a degree parameter $r \ge 0$ and let the dimension $n \ge r$ vary. On $E_n = \F_2^n$, let
+$S := (-1)^{X_0} \in \{-1, +1\}$ represent the bit at the origin, and define the \emph{extrinsic
+posterior bias}
+\begin{equation}
+  T_n(y_{E_n \setminus \{0\}}) := \E\big[S \mid Y_{E_n \setminus \{0\}} = y_{E_n \setminus \{0\}}\big]
+  \label{eq:Tn-def}
+\end{equation}
+for all $y_{E_n \setminus \{0\}}$ of positive probability, defaulting to $0$ on zero-probability
+observations. Write $a_n := \E[T_n^2] \in [0, 1]$, and define the fixed sign decision
+$\hat{X}_0 := \ind\{T_n < 0\}$ (breaking ties $T_n = 0$ to bit $0$). Since
+$\Prob(X_0 = 0 \mid Y_{E_n \setminus \{0\}}) = (1 + T_n)/2$ and
+$\Prob(X_0 = 1 \mid Y_{E_n \setminus \{0\}}) = (1 - T_n)/2$, the decision $\hat{X}_0$ attains the
+optimal extrinsic bit-MAP error probability
+\begin{equation}
+  p_n := \min_{\hat{x}(Y_{E_n \setminus \{0\}})} \Prob\big(\hat{x}(Y_{E_n \setminus \{0\}}) \ne X_0\big)
+  = \Prob(\hat{X}_0 \ne X_0) = \frac{1 - \E[|T_n|]}{2}.
+  \label{eq:pn-def}
+\end{equation}
+Because $\GL(E_n)$ preserves the joint law of $(X, Y)$, fixes $0$, and permutes
+$E_n \setminus \{0\}$, the posterior bias $T_n$, the sign decision $\hat{X}_0$, and the error
+indicator $f_n := \ind\{\hat{X}_0 \ne X_0\}$ are all $\GL(E_n)$-invariant functions of $Z$.
+
+\subsection{Origin Projection Without Channel Symmetry}
+
+\begin{lemma}[Extrinsic Origin Projection]\label{lem:origin-proj}
+For every $n \ge r \ge 0$ and every finite binary-input DMC $W$,
+\begin{equation}
+  P_{\{0\}} T_n = a_n S.
+  \label{eq:origin-proj}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Because $T_n$ is a function of $Y_{E_n \setminus \{0\}}$ and channel memorylessness implies that
+$Y_0$ is conditionally independent of $(X_{E_n \setminus \{0\}}, Y_{E_n \setminus \{0\}})$ given
+$X_0$, we have $Y_0 \perp T_n \mid X_0$. Consequently,
+\begin{equation}
+  P_{\{0\}} T_n = \E[T_n \mid X_0, Y_0] = \E[T_n \mid X_0] = \E[T_n \mid S].
+\end{equation}
+Since $S \in \{-1, +1\}$, every real-valued function of $S$ has the unique affine representation
+$\E[T_n \mid S] = \alpha + \beta S$ for constants $\alpha, \beta \in \R$. By
+Proposition~\ref{prop:rm-basics}(2), $X_0$ is uniform on $\{0,1\}$, so $\E[S] = 0$ and $S^2 = 1$.
+Taking expectations and using the tower property yields
+\begin{align}
+  \alpha &= \E[\alpha + \beta S] = \E\big[\E[T_n \mid S]\big] = \E[T_n] = \E[S] = 0, \\
+  \beta  &= \E[S(\alpha + \beta S)] = \E[S T_n]
+          = \E\big[\E[S \mid Y_{E_n \setminus \{0\}}] T_n\big] = \E[T_n^2] = a_n,
+\end{align}
+which gives $P_{\{0\}} T_n = a_n S$.
+\end{IEEEproof}
+
+\begin{remark}[Why Channel Symmetry Is Unnecessary]\label{rem:no-sym}
+On an asymmetric channel such as $Z(d)$, the conditional laws of $T_n \mid (S = +1)$ and
+$-T_n \mid (S = -1)$ differ markedly. Nevertheless,~\eqref{eq:origin-proj} holds identically on
+every DMC because $P_{\{0\}} T_n$ depends solely on the conditional \emph{means}
+$\E[T_n \mid S = \pm 1]$, and $\E[T_n] = 0$ forces $\E[T_n \mid S = +1] = -\E[T_n \mid S = -1]
+= a_n$.
+\end{remark}
+
+\subsection{Two-Hyperplane and Three-Hyperplane Recursions}
+
+\begin{lemma}[Hyperplane Boosting Recursions]\label{lem:recursions}
+Let $r \ge 0$ and $n \ge \max(r, 1)$.
+\begin{enumerate}
+  \item \emph{(Two-hyperplane variance recursion)} If $a_n > 0$, then $a_{n+1} > 0$ and
+  \begin{equation}
+    \frac{1 - a_{n+1}}{a_{n+1}} \le \frac{3}{4} \frac{1 - a_n}{a_n}.
+    \label{eq:two-hp}
+  \end{equation}
+  \item \emph{(Three-hyperplane small-error recursion)} For every integer $d \ge 0$ with
+  $4d \le r \le n$,
+  \begin{equation}
+    p_{n+1} \le 3\big(C^{2^d} p_n^{3/2} + 2^{-d} p_n\big),
+    \label{eq:three-hp}
+  \end{equation}
+  where $C = \max(4, \sqrt{3/\lambda})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Work in dimension $n + 1$ on $E_{n+1} = \F_2^{n+1}$. Because $n \ge 1$, $E_{n+1}$ contains
+$2^{n+1} - 1 \ge 3$ distinct hyperplanes. For any hyperplane $H \le E_{n+1}$,
+Lemma~\ref{lem:gluing}(3) implies that $Z \circ \phi$ has the exact dimension-$n$ RM joint law
+for every linear isomorphism $\phi : E_n \xrightarrow{\sim} H$. Since $T_n$ and $f_n$ are
+$\GL(E_n)$-invariant, the induced random variables
+$T^{(H)} := T_n((Y \circ \phi)|_{E_n \setminus \{0\}})$ and $f^{(H)} := f_n(Z \circ \phi)$ are
+independent of the choice of $\phi$, are $Z|_H$-measurable (with $T^{(H)}$ depending only on
+$Y|_{H \setminus \{0\}}$), and have the same marginal laws as $T_n$ and $f_n$, respectively. Moreover, for any two distinct
+hyperplanes $H_1, H_2 \le E_{n+1}$, their intersection $J := H_1 \cap H_2$ has dimension $n - 1$
+and is therefore a hyperplane inside both $H_1$ and $H_2$.
+
+\emph{Part~1:} Choose two distinct hyperplanes $H_1, H_2 \le E_{n+1}$, set
+$T^{(i)} := T^{(H_i)}$, and let $J := H_1 \cap H_2$. Because $P_{H_i} T^{(i)} = T^{(i)}$,
+self-adjointness, Lemma~\ref{lem:gluing}(3) ($P_{H_1} P_{H_2} = P_J$), and Cauchy--Schwarz give
+\begin{equation}
+  \E\big[T^{(1)} T^{(2)}\big]
+  = \langle P_{H_1} T^{(1)}, P_{H_2} T^{(2)} \rangle
+  = \langle P_J T^{(1)}, P_J T^{(2)} \rangle
+  \le \|P_J T^{(1)}\|_2 \|P_J T^{(2)}\|_2.
+\end{equation}
+Computing $\|P_J T^{(i)}\|_2^2$ inside the dimension-$n$ marginal on $H_i$ (using $n \ge 1$,
+Lemma~\ref{lem:subspace-decomp}, and Lemma~\ref{lem:origin-proj}), we obtain
+\begin{equation}
+  \|P_J T^{(i)}\|_2^2 \le \|P_{\{0\}} T_n\|_2^2 + \frac{1}{2} \|T_n - P_{\{0\}} T_n\|_2^2
+  = a_n^2 + \frac{1}{2}(a_n - a_n^2),
+\end{equation}
+since $\|P_{\{0\}} T_n\|_2^2 = \E[(a_n S)^2] = a_n^2$ and
+$\|T_n - P_{\{0\}} T_n\|_2^2 = \|T_n\|_2^2 - \|P_{\{0\}} T_n\|_2^2 = a_n - a_n^2$.
+Form the extrinsic estimator $A := \frac{1}{2}(T^{(1)} + T^{(2)})$, which depends only on
+$Y_{E_{n+1} \setminus \{0\}}$. Then $\E[S A] = \frac{1}{2}(\E[S T^{(1)}] + \E[S T^{(2)}]) = a_n$
+and
+\begin{equation}
+  \E[A^2] = \frac{1}{4}\big(2 a_n + 2\E[T^{(1)} T^{(2)}]\big)
+  \le a_n^2 + \frac{3}{4}(a_n - a_n^2) = a_n\left(a_n + \frac{3}{4}(1 - a_n)\right).
+\end{equation}
+By the tower property ($A$ is $Y_{E_{n+1} \setminus \{0\}}$-measurable) and Cauchy--Schwarz,
+\begin{equation}
+  a_n = \E[S A] = \E[T_{n+1} A] \le \sqrt{\E[T_{n+1}^2]\,\E[A^2]} = \sqrt{a_{n+1}\,\E[A^2]}.
+\end{equation}
+Assuming $a_n > 0$, this forces $a_{n+1} > 0$. Squaring and dividing by $a_n > 0$ yields
+$a_n \le a_{n+1}(a_n + \frac{3}{4}(1 - a_n))$, and rearranging gives
+$a_n(1 - a_{n+1}) \le \frac{3}{4} a_{n+1}(1 - a_n)$. Dividing by $a_n a_{n+1} > 0$
+yields~\eqref{eq:two-hp}.
+
+\emph{Part~2:} Choose three distinct hyperplanes $H_1, H_2, H_3 \le E_{n+1}$, let
+$\hat{X}_0^{(i)} := \ind\{T^{(H_i)} < 0\}$ be the corresponding extrinsic sign decisions, and
+let $f^{(i)} := \ind\{\hat{X}_0^{(i)} \ne X_0\} = f^{(H_i)}$ be their error indicators. Because
+$0 \in H_i$, each $f^{(i)}$ is $Z|_{H_i}$-measurable. Define the majority decision
+$\hat{X}_0^{\mathrm{maj}} := \maj(\hat{X}_0^{(1)}, \hat{X}_0^{(2)}, \hat{X}_0^{(3)})$, which
+depends only on $Y_{E_{n+1} \setminus \{0\}}$. A majority error occurs if and only if at least
+two of the three estimators err, so
+\begin{equation}
+  \ind\big\{\hat{X}_0^{\mathrm{maj}} \ne X_0\big\}
+  \le f^{(1)} f^{(2)} + f^{(1)} f^{(3)} + f^{(2)} f^{(3)}.
+\end{equation}
+For each pair $1 \le i < j \le 3$, letting $J_{ij} := H_i \cap H_j$, Lemma~\ref{lem:gluing}(3),
+Cauchy--Schwarz, and Theorem~\ref{thm:small-event} (applied on the dimension-$n$ marginal $H_i$
+with $n \ge 1$ and $4d \le r \le n$) yield
+\begin{equation}
+  \E\big[f^{(i)} f^{(j)}\big]
+  = \langle P_{J_{ij}} f^{(i)}, P_{J_{ij}} f^{(j)} \rangle
+  \le \|P_{J_{ij}} f^{(i)}\|_2 \|P_{J_{ij}} f^{(j)}\|_2
+  \le C^{2^d} p_n^{3/2} + 2^{-d} p_n.
+\end{equation}
+Summing over the three pairs and invoking optimality of extrinsic bit-MAP decoding
+gives~\eqref{eq:three-hp}. Notice that no joint independence of the three hyperplanes is needed.
+\end{IEEEproof}
+
+\subsection{Entropy Initialization and Two-Phase Schedule}
+
+\begin{lemma}[Entropy Initialization]\label{lem:init}
+For all integers $0 \le r \le n$ and every finite binary-input DMC $W$,
+\begin{equation}
+  \Iunif(W) - b(n, r) \le I(Y_0; Y_{E_n \setminus \{0\}})
+  \le I(S; Y_{E_n \setminus \{0\}}) \le \E[|T_n|] \le \sqrt{a_n}.
+  \label{eq:init-chain}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Enumerate $E_n = \{x_1, \dots, x_{2^n}\}$. By the chain rule and conditioning reduces entropy,
+\begin{equation}
+  H(Y) = \sum_{j=1}^{2^n} H(Y_{x_j} \mid Y_{x_1}, \dots, Y_{x_{j-1}})
+  \ge \sum_{j=1}^{2^n} H(Y_{x_j} \mid Y_{E_n \setminus \{x_j\}}).
+\end{equation}
+Subtracting both sides from $\sum_{x \in E_n} H(Y_x)$ and invoking translation invariance of
+$\RM(n,r)$ (Proposition~\ref{prop:rm-basics}(3)) gives
+\begin{equation}
+  2^n I(Y_0; Y_{E_n \setminus \{0\}}) = \sum_{x \in E_n} I(Y_x; Y_{E_n \setminus \{x\}})
+  \ge \sum_{x \in E_n} H(Y_x) - H(Y).
+\end{equation}
+By memorylessness, $H(Y \mid X) = \sum_{x \in E_n} H(Y_x \mid X_x)$, and since each $X_x$ is
+uniform on $\{0,1\}$,
+\begin{align}
+  \sum_{x \in E_n} H(Y_x) - H(Y)
+  &= \sum_{x \in E_n} \big(H(Y_x) - H(Y_x \mid X_x)\big) - \big(H(Y) - H(Y \mid X)\big) \nonumber\\
+  &= 2^n \Iunif(W) - I(X; Y) \ge 2^n \big(\Iunif(W) - b(n, r)\big),
+\end{align}
+using $I(X; Y) \le H(X) = \log_2 |\RM(n,r)| = 2^n b(n,r)$ (Proposition~\ref{prop:rm-basics}(1)).
+Dividing by $2^n$ proves the first inequality in~\eqref{eq:init-chain}.
+
+By memorylessness, $Y_0 - S - Y_{E_n \setminus \{0\}}$ is a Markov chain, so the data-processing
+inequality gives $I(Y_0; Y_{E_n \setminus \{0\}}) \le I(S; Y_{E_n \setminus \{0\}})$. Since $S$
+is uniform on $\{-1, +1\}$ with $\Prob(S = +1 \mid Y_{E_n \setminus \{0\}}) = (1 + T_n)/2$,
+\begin{equation}
+  I(S; Y_{E_n \setminus \{0\}}) = H(S) - H(S \mid Y_{E_n \setminus \{0\}})
+  = 1 - \E\!\left[h_2\!\left(\frac{1 + |T_n|}{2}\right)\right].
+\end{equation}
+Because $h_2$ is concave on $[1/2, 1]$ with $h_2(1/2) = 1$ and $h_2(1) = 0$, the secant chord
+satisfies $h_2((1 + t)/2) \ge 1 - t$ for all $t \in [0, 1]$, giving
+$I(S; Y_{E_n \setminus \{0\}}) \le \E[|T_n|]$. Finally, Cauchy--Schwarz yields
+$\E[|T_n|] \le \sqrt{\E[T_n^2]} = \sqrt{a_n}$.
+\end{IEEEproof}
+
+We also need the elementary Pascal rate-step bound (proved self-containedly in
+Appendix~\ref{app:basics}): for every integer $n \ge 1$ and $0 \le r \le n - 1$,
+\begin{equation}
+  0 \le b(n - 1, r) - b(n, r) = 2^{-n} \binom{n - 1}{r} \le \frac{1}{2\sqrt{n}}.
+  \label{eq:pascal-step}
+\end{equation}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}(1)]
+Write $I := \Iunif(W) \in (0, 1]$ and $\Delta_0 := (I - \rho)/2 > 0$. Since
+$b(m, r_m) = \Prob(\Bin(m, 1/2) \le r_m) \to \rho \in (0, 1)$, let
+$\eta := \frac{1}{2}\min(\rho, 1 - \rho) > 0$; for all sufficiently large $m$,
+$\eta \le b(m, r_m) \le 1 - \eta$. By Chebyshev's inequality for $B_m \sim \Bin(m, 1/2)$
+(mean $m/2$, variance $m/4$), setting $K := 1/\sqrt{2\eta}$ gives
+$\Prob(|B_m - m/2| \ge K\sqrt{m}) \le 1/(4K^2) = \eta/2 < \eta$, which forces
+\begin{equation}
+  \left|r_m - \frac{m}{2}\right| \le K \sqrt{m}
+  \label{eq:rm-order-loc}
+\end{equation}
+for all sufficiently large $m$.
+
+Set $\gamma := \Delta_0 / 4 > 0$ and $s := \lfloor \gamma \sqrt{m} \rfloor$. For all sufficiently
+large $m$, we have $b(m, r_m) \le \rho + \Delta_0/2$ and $m - 2s \ge \max(r_m, m/2, 1)$ (since
+$m - 2s - r_m = m/2 - O(\sqrt{m})$). Summing the Pascal step bound~\eqref{eq:pascal-step} from
+$n = m - 2s + 1$ to $n = m$ gives
+\begin{equation}
+  b(m - 2s, r_m) - b(m, r_m) \le \sum_{n = m - 2s + 1}^{m} \frac{1}{2\sqrt{n}}
+  \le \frac{s}{\sqrt{m - 2s}} \le \sqrt{2}\,\gamma < \frac{\Delta_0}{2}.
+\end{equation}
+Hence $b(m - 2s, r_m) \le \rho + \Delta_0 = I - \Delta_0$. By Lemma~\ref{lem:init},
+$a_{m - 2s}(r_m) \ge \Delta_0^2 > 0$.
+
+\emph{Phase~1 (variance boosting, $n = m - 2s \to m - s$):} Applying Lemma~\ref{lem:recursions}(1)
+iteratively for $s$ steps (with degree fixed at $r = r_m$) yields
+\begin{equation}
+  \frac{1 - a_{m - s}}{a_{m - s}} \le \left(\frac{3}{4}\right)^{\!s} \frac{1 - a_{m - 2s}}{a_{m - 2s}}
+  \le \frac{1}{\Delta_0^2} \left(\frac{3}{4}\right)^{\!s}.
+\end{equation}
+Since $|T_n| \le 1$, we have $\E[|T_n|] \ge \E[T_n^2] = a_n$ and
+$1 - a_n \le (1 - a_n)/a_n$, so
+\begin{equation}
+  p_{m - s} = \frac{1 - \E[|T_{m - s}|]}{2} \le \frac{1 - a_{m - s}}{2}
+  \le \frac{1}{2\Delta_0^2} \left(\frac{3}{4}\right)^{\!s}.
+\end{equation}
+Putting $c_1 := \frac{\gamma}{2}\ln(4/3) > 0$, we obtain $p_{m - s} \le e^{-c_1 \sqrt{m}}$ for
+all sufficiently large $m$.
+
+\emph{Phase~2 (hypercontractive majority boosting, $n = m - s \to m$):} Set
+$d := \lfloor \frac{1}{4}\log_2 m \rfloor$. For all sufficiently large $m$, we have $d \ge 1$,
+$4d \le \log_2 m \le r_m \le m - s$, $2^d \le m^{1/4}$, and $2^{-d} \le 2 m^{-1/4}$. Whenever
+$m - s \le n \le m - 1$ and $p_n \le e^{-c_1 \sqrt{m}}$, Lemma~\ref{lem:recursions}(2) gives
+\begin{equation}
+  p_{n+1} \le 3\big(C^{2^d} \sqrt{p_n} + 2^{-d}\big) p_n
+  \le 3\big(C^{m^{1/4}} e^{-(c_1/2)\sqrt{m}} + 2 m^{-1/4}\big) p_n.
+\end{equation}
+Since $m^{1/4}\ln C - (c_1/2)\sqrt{m} \to -\infty$ as $m \to \infty$, for all sufficiently large
+$m$ the prefactor satisfies
+\begin{equation}
+  3\big(C^{m^{1/4}} e^{-(c_1/2)\sqrt{m}} + 2 m^{-1/4}\big) \le m^{-1/5} < 1.
+\end{equation}
+By induction over the $s$ steps from $n = m - s$ to $n = m$, the condition
+$p_n \le e^{-c_1 \sqrt{m}}$ is preserved throughout, yielding
+\begin{equation}
+  p_m(r_m) \le m^{-s/5} p_{m-s} \le 2^{-(s/5)\log_2 m}.
+\end{equation}
+Since $s = \lfloor \gamma \sqrt{m} \rfloor \ge (\gamma/2)\sqrt{m}$ for large $m$, setting
+$c_0 := \gamma/10 > 0$ establishes~\eqref{eq:thm-bit-decay}.
+\end{IEEEproof}
+
+\section{Directional-Derivative Weight Bound and Block-MAP Capacity}\label{sec:block-map}
+
+We now convert the extrinsic bit-MAP decay~\eqref{eq:thm-bit-decay} into optimal average
+block-MAP error decay on every finite binary-input DMC.
+
+\subsection{Self-Contained Directional-Derivative Weight Bound}
+
+The following lemma adapts the directional-derivative counting strategy of Sberlo and
+Shpilka~\cite{SberloShpilka2020} to the exact weight window needed for list-ML decoding, with a
+short self-contained proof.
+
+\begin{lemma}[Directional-Derivative Weight-Enumerator Bound]\label{lem:deriv-count}
+Let $(r_m)_{m \ge 1}$ be a sequence of integers with $0 \le r_m \le m$ and
+$|r_m - m/2| \le K\sqrt{m}$ for a constant $K \ge 0$, and fix any $u > 0$. Then for every
+$\delta > 0$, there exists $m_2(\delta, u, K) \ge 1$ such that for all $m \ge m_2$ and every
+integer $\ell$ satisfying $u\sqrt{m}\log_2 m \le \ell \le r_m$,
+\begin{equation}
+  \log_2 \big|\big\{f \in \RM(m, r_m) : \wt(f) \le 2^{m - \ell}\big\}\big| \le \delta \cdot 2^{m - \ell}.
+  \label{eq:deriv-count}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Take $m$ large enough that $u\sqrt{m}\log_2 m \ge 3$ and $m/2 - K\sqrt{m} \ge 0$. Fix any integer
+$\ell$ with $u\sqrt{m}\log_2 m \le \ell \le r_m$, and put $t := \ell - 3$, so
+$0 \le t \le r_m - 3 < m$.
+
+Fix $f \in \RM(m, r_m)$ with $\wt(f) \le 2^{m - \ell}$. For any $t$-dimensional linear subspace
+$U \le \F_2^m$, define its $U$-directional derivative $D_U f : \F_2^m \to \F_2$ by
+\begin{equation}
+  (D_U f)(x) := \sum_{v \in U} f(x + v) \pmod{2}.
+  \label{eq:deriv-def}
+\end{equation}
+For fixed $x \in \F_2^m$, $(D_U f)(x) \ne f(x)$ only if $f(x + v) = 1$ for some
+$v \in U \setminus \{0\}$. Let $U$ be drawn uniformly at random among all $t$-dimensional
+subspaces of $\F_2^m$. By $\GL(m,2)$-transitivity on $\F_2^m \setminus \{0\}$, each fixed
+nonzero $v$ belongs to $U$ with probability $(2^t - 1)/(2^m - 1)$. Taking a union bound over the
+at most $\wt(f) \le 2^{m - \ell}$ nonzero vectors $v$ with $f(x + v) = 1$ gives
+\begin{equation}
+  \Prob_U\big((D_U f)(x) \ne f(x)\big)
+  \le \frac{(2^t - 1)\, 2^{m - \ell}}{2^m - 1}
+  = \frac{2^{m - 3} - 2^{m - \ell}}{2^m - 1} \le \frac{1}{8},
+\end{equation}
+since $2^{m - \ell} \ge 1 > 1/8$.
+
+Now draw $M := 4m + 1$ independent uniform $t$-dimensional subspaces $U_1, \dots, U_M$. At any
+fixed $x \in \F_2^m$, the pointwise majority $\maj((D_{U_1} f)(x), \dots, (D_{U_M} f)(x))$
+differs from $f(x)$ only if at least $2m + 1$ of the $M$ subspaces fail, which occurs with
+probability at most
+\begin{equation}
+  \sum_{j = 2m + 1}^{4m + 1} \binom{4m + 1}{j} \left(\frac{1}{8}\right)^{\!j}
+  \le 2^{4m + 1} \left(\frac{1}{8}\right)^{\!2m + 1} = 2^{-2m - 2} < 2^{-m}.
+\end{equation}
+By a union bound over all $2^m$ points $x \in \F_2^m$, with strictly positive probability we have
+$f(x) = \maj((D_{U_1} f)(x), \dots, (D_{U_M} f)(x))$ for \emph{every} $x \in \F_2^m$. Hence
+every $f \in \RM(m, r_m)$ of weight at most $2^{m - \ell}$ is uniquely specified by some tuple
+$(U_1, \dots, U_M)$ together with $(D_{U_1} f, \dots, D_{U_M} f)$.
+
+We count the number of bits required to specify each pair $(U, D_U f)$:
+\begin{itemize}
+  \item Specifying $U$ via an ordered basis $(u_1, \dots, u_t) \in (\F_2^m)^t$ requires at most
+  $mt \le m^2$ bits.
+  \item Given $U$, fix a canonical basis $(e_1, \dots, e_m)$ of $\F_2^m$ whose first $t$ vectors
+  span $U$, and write $f$ in the induced linear coordinates $(z_1, \dots, z_m)$ as a multilinear
+  polynomial of degree at most $r_m$ (Proposition~\ref{prop:rm-basics}(3)). Summing a monomial
+  $\prod_{j \in S} z_j$ over $(z_1, \dots, z_t) \in \F_2^t$ yields $0 \pmod 2$ whenever
+  $\{1, \dots, t\} \not\subseteq S$ (as each omitted variable in $\{1, \dots, t\}$ contributes a
+  factor of $2$), and strips $(z_1, \dots, z_t)$ when $\{1, \dots, t\} \subseteq S$. Hence
+  $D_U f$ is a polynomial of degree at most $r_m - t$ in the $m - t$ variables
+  $(z_{t+1}, \dots, z_m)$ alone, lying in an $\F_2$-vector space of dimension at most
+  \begin{equation}
+    K(m, r_m, t) := \sum_{j = 0}^{r_m - t} \binom{m - t}{j}.
+  \end{equation}
+\end{itemize}
+Put $N' := m - t \in [3, m]$ and
+$\Delta := \frac{N'}{2} - (r_m - t) = \frac{t}{2} + \left(\frac{m}{2} - r_m\right)$.
+Since $t = \ell - 3 \ge u\sqrt{m}\log_2 m - 3$ and $|m/2 - r_m| \le K\sqrt{m}$, for all
+sufficiently large $m$ we have $\Delta \ge \frac{u}{4}\sqrt{m}\log_2 m > 0$. By Hoeffding's
+inequality~\cite{Hoeffding1963} applied to $\Bin(N', 1/2)$,
+\begin{align}
+  K(m, r_m, t)
+  &= 2^{m - t}\, \Prob\!\left(\Bin(N', \tfrac{1}{2}) \le \frac{N'}{2} - \Delta\right) \nonumber\\
+  &\le 8 \cdot 2^{m - \ell} \exp\!\left(-\frac{2\Delta^2}{N'}\right)
+   \le 8 \cdot 2^{m - \ell} \exp\!\left(-\frac{u^2}{8}(\log_2 m)^2\right).
+\end{align}
+Multiplying the per-subspace bit count $m^2 + K(m, r_m, t)$ by $M = 4m + 1$ gives
+\begin{equation}
+  \frac{\log_2 \big|\big\{f \in \RM(m, r_m) : \wt(f) \le 2^{m - \ell}\big\}\big|}{2^{m - \ell}}
+  \le (4m + 1)\left(\frac{m^2}{2^{m - \ell}} + 8 \exp\!\left(-\frac{u^2}{8}(\log_2 m)^2\right)\right).
+\end{equation}
+Because $m - \ell \ge m - r_m \ge m/2 - K\sqrt{m}$, the right-hand side vanishes as
+$m \to \infty$ uniformly over all integers $\ell \in [u\sqrt{m}\log_2 m, r_m]$,
+proving~\eqref{eq:deriv-count}.
+\end{IEEEproof}
+
+\subsection{Symmetric Bhattacharyya Bound and Proof of Theorem~\ref{thm:main}(2)}
+
+For any finite binary-input DMC $W$, define the Bhattacharyya coefficient
+\begin{equation}
+  B(W) := \sum_{y \in \mathcal{Y}} \sqrt{W(y \mid 0)\, W(y \mid 1)} \in [0, 1].
+  \label{eq:bhatt-def}
+\end{equation}
+Crucially, $B(W)$ is symmetric in the two inputs $0$ and $1$, even when $W$ itself is completely
+asymmetric.
+
+\begin{lemma}[Symmetric Pairwise Bhattacharyya Bound]\label{lem:bhattacharyya}
+For any finite binary-input DMC $W$:
+\begin{enumerate}
+  \item $B(W) < 1$ if and only if $\Iunif(W) > 0$.
+  \item For every blocklength $N \ge 1$ and every pair of binary words $c, c' \in \{0,1\}^N$ at
+  Hamming distance $w = d_H(c, c') \ge 1$,
+  \begin{equation}
+    \sum_{\substack{y \in \mathcal{Y}^N :\\ W^{\otimes N}(y \mid c') \ge W^{\otimes N}(y \mid c)}}
+      W^{\otimes N}(y \mid c) \le B(W)^w.
+    \label{eq:bhatt-pair}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~1:} By Cauchy--Schwarz,
+$B(W) \le (\sum_y W(y\mid 0))^{1/2} (\sum_y W(y\mid 1))^{1/2} = 1$, with equality if and only if
+the probability distributions $W(\cdot \mid 0)$ and $W(\cdot \mid 1)$ coincide, which is
+equivalent to $\Iunif(W) = 0$.
+
+\emph{Part~2:} Whenever $W^{\otimes N}(y \mid c') \ge W^{\otimes N}(y \mid c) \ge 0$, we have
+$W^{\otimes N}(y \mid c) \le [W^{\otimes N}(y \mid c)\, W^{\otimes N}(y \mid c')]^{1/2}$.
+Summing over all $y \in \mathcal{Y}^N$ yields
+\begin{align}
+  \sum_{y : W^{\otimes N}(y \mid c') \ge W^{\otimes N}(y \mid c)} W^{\otimes N}(y \mid c)
+  &\le \sum_{y \in \mathcal{Y}^N} \sqrt{W^{\otimes N}(y \mid c)\, W^{\otimes N}(y \mid c')} \nonumber\\
+  &= \prod_{j=1}^N \sum_{y_j \in \mathcal{Y}} \sqrt{W(y_j \mid c_j)\, W(y_j \mid c'_j)}
+   = B(W)^w,
+\end{align}
+since every coordinate with $c_j = c'_j$ contributes $\sum_{y_j} W(y_j \mid c_j) = 1$, while
+every coordinate with $c_j \ne c'_j$ contributes $B(W)$ regardless of whether $(c_j, c'_j)$ is
+$(0,1)$ or $(1,0)$. Note that this holds equally when $B(W) = 0$ (since $w \ge 1$).
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}(2)]
+Let $c_0 > 0$ be the constant from Theorem~\ref{thm:main}(1), so $p_m(r_m) \le 2^{-c_0 \sqrt{m} \log_2 m}$
+for all sufficiently large $m$, and recall from~\eqref{eq:rm-order-loc} that
+$|r_m - m/2| \le K\sqrt{m}$. Put $u_1 := c_0 / 2 > 0$ (so
+$p_m(r_m) \le 2^{-2u_1 \sqrt{m} \log_2 m}$) and $L := \lceil u_1 \sqrt{m} \log_2 m \rceil$. Take $m$
+large enough that $1 \le L \le r_m \le m - 1$ (so $m - L - 1 \ge 0$).
+
+Define a deterministic two-stage list-ML decoder $\mathrm{dec} : \mathcal{Y}^{E_m} \to \RM(m, r_m)$
+as follows:
+\begin{enumerate}
+  \item For each coordinate $x \in E_m$, apply the extrinsic bit-MAP decision rule
+  $\hat{X}_x(Y) := \hat{X}_0\big((Y \circ \tau_x)|_{E_m \setminus \{0\}}\big)$ using the
+  translation $\tau_x(v) = v + x$ (which depends only on $Y_{E_m \setminus \{x\}}$), forming the
+  hard-decision word $\hat{X}(Y) \in \F_2^{E_m}$.
+  \item Form the Hamming-ball list
+  \begin{equation}
+    \mathcal{L}(Y) := \big\{c \in \RM(m, r_m) : d_H(c, \hat{X}(Y)) \le 2^{m - L - 1}\big\}.
+  \end{equation}
+  \item Output a maximizer $\arg\max_{c \in \mathcal{L}(Y)} W^{\otimes 2^m}(Y \mid c)$
+  (breaking ties by a fixed deterministic ordering of $\RM(m, r_m)$, and outputting $0$ if
+  $\mathcal{L}(Y) = \emptyset$).
+\end{enumerate}
+
+By optimality of block-MAP decoding,
+\begin{equation}
+  P_B^{\mathrm{MAP}}\big(\RM(m, r_m), W\big)
+  \le \Prob\big(\mathrm{dec}(Y) \ne X\big)
+  \le \Prob\big(X \notin \mathcal{L}(Y)\big)
+      + \Prob\big(\mathrm{dec}(Y) \ne X,\ X \in \mathcal{L}(Y)\big).
+  \label{eq:list-split}
+\end{equation}
+For the first term, translation invariance of $\RM(m, r_m)$ gives
+$\E[d_H(\hat{X}(Y), X)] = 2^m p_m(r_m)$. By Markov's inequality,
+\begin{equation}
+  \Prob\big(X \notin \mathcal{L}(Y)\big)
+  = \Prob\big(d_H(\hat{X}(Y), X) > 2^{m - L - 1}\big)
+  \le \frac{2^m p_m(r_m)}{2^{m - L - 1}}
+  = 2^{L + 1} p_m(r_m)
+  \le 4 \cdot 2^{-u_1 \sqrt{m} \log_2 m},
+  \label{eq:list-miss}
+\end{equation}
+since $L < u_1 \sqrt{m} \log_2 m + 1$.
+
+For the second term, on the event $\{X \in \mathcal{L}(Y),\ \mathrm{dec}(Y) \ne X\}$, the
+output $c' = \mathrm{dec}(Y)$ belongs to $\mathcal{L}(Y) \setminus \{X\}$, satisfies
+$W^{\otimes 2^m}(Y \mid c') \ge W^{\otimes 2^m}(Y \mid X)$, and by the triangle inequality
+satisfies
+\begin{equation}
+  d_H(X, c') \le d_H(X, \hat{X}(Y)) + d_H(\hat{X}(Y), c')
+  \le 2^{m - L - 1} + 2^{m - L - 1} = 2^{m - L}.
+\end{equation}
+Conditioning on $X = c$ and dropping the list-membership restriction (pure event inclusion---no
+independence from $\mathcal{L}(Y)$ is required), a union bound over all competitors
+$c' \in \RM(m, r_m) \setminus \{c\}$ with $d_H(c, c') \le 2^{m - L}$, together with
+Lemma~\ref{lem:bhattacharyya}(2) and linearity of $\RM(m, r_m)$ ($f = c' - c \in \RM(m, r_m)$),
+gives
+\begin{align}
+  &\Prob\big(\mathrm{dec}(Y) \ne X,\ X \in \mathcal{L}(Y) \mid X = c\big) \nonumber\\
+  &\qquad \le \sum_{\substack{c' \in \RM(m, r_m) \setminus \{c\} :\\ d_H(c, c') \le 2^{m - L}}}
+       \Prob\big(W^{\otimes 2^m}(Y \mid c') \ge W^{\otimes 2^m}(Y \mid c) \mid X = c\big) \nonumber\\
+  &\qquad \le \sum_{\substack{f \in \RM(m, r_m) \setminus \{0\} :\\ \wt(f) \le 2^{m - L}}} B(W)^{\wt(f)}.
+  \label{eq:list-ml-union}
+\end{align}
+By Proposition~\ref{prop:rm-basics}(4), every $f \in \RM(m, r_m) \setminus \{0\}$ has
+$\wt(f) \ge 2^{m - r_m} \ge 1$. If $B(W) = 0$, the right-hand side of~\eqref{eq:list-ml-union} is
+identically $0$. Otherwise, since $\Iunif(W) > 0$, Lemma~\ref{lem:bhattacharyya}(1) gives
+$B(W) \in (0, 1)$, so $\beta := -\log_2 B(W) > 0$. For all sufficiently large $m$, we have
+$L \le r_m$, and the dyadic shells $2^{m - \ell - 1} < \wt(f) \le 2^{m - \ell}$ for
+$\ell \in \{L, L + 1, \dots, r_m\}$ cover the entire range $[2^{m - r_m}, 2^{m - L}]$. Applying
+Lemma~\ref{lem:deriv-count} with $u = u_1$ and $\delta = \beta / 4 > 0$ (noting
+$L \ge u_1 \sqrt{m} \log_2 m$), for all sufficiently large $m$ the sum~\eqref{eq:list-ml-union}
+is bounded by
+\begin{align}
+  \sum_{\ell = L}^{r_m} \big|\big\{f \in \RM(m, r_m) : \wt(f) \le 2^{m - \ell}\big\}\big| \cdot B(W)^{2^{m - \ell - 1}}
+  &\le \sum_{\ell = L}^{r_m} 2^{(\beta/4) 2^{m - \ell}} \cdot 2^{-(\beta/2) 2^{m - \ell}} \nonumber\\
+  &= \sum_{\ell = L}^{r_m} 2^{-(\beta/4) 2^{m - \ell}}
+   \le m \cdot 2^{-(\beta/4) 2^{m - r_m}}.
+  \label{eq:shell-sum}
+\end{align}
+Because $m - r_m \ge m/2 - K\sqrt{m}$, the double-exponential bound~\eqref{eq:shell-sum} is at
+most $2^{-u_1 \sqrt{m} \log_2 m}$ for all sufficiently large $m$. Averaging over $X = c$ and
+combining~\eqref{eq:list-split}, \eqref{eq:list-miss}, and~\eqref{eq:shell-sum} gives
+\begin{equation}
+  P_B^{\mathrm{MAP}}\big(\RM(m, r_m), W\big) \le 5 \cdot 2^{-u_1 \sqrt{m} \log_2 m}
+  = 5 \cdot 2^{-(c_0/2)\sqrt{m}\log_2 m}
+\end{equation}
+for all sufficiently large $m$, proving~\eqref{eq:thm-block-decay}.
+\end{IEEEproof}
+
+\subsection{Proof of Corollary~\ref{cor:capacity}}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:capacity}]
+Because $0 \le R < \Iunif(W) \le 1$, we have $\Iunif(W) > 0$. Set
+$\rho := (R + \Iunif(W))/2 \in (0, \Iunif(W))$. For every $m \ge 1$, since $b(m, m) = 1 > \rho$,
+we may define
+\begin{equation}
+  r_m := \min\big\{r \in \{0, \dots, m\} : b(m, r) \ge \rho\big\}.
+\end{equation}
+Then $0 \le r_m \le m$ and $b(m, r_m) \ge \rho > R$ for all $m \ge 1$. For $m > \log_2(1/\rho)$,
+we have $b(m, 0) = 2^{-m} < \rho$, so $r_m \ge 1$, and by minimality of $r_m$ together with
+Lemma~\ref{lem:binomial} in Appendix~\ref{app:basics},
+\begin{equation}
+  0 \le b(m, r_m) - \rho < b(m, r_m) - b(m, r_m - 1) = 2^{-m}\binom{m}{r_m} \le \frac{1}{\sqrt{m + 1}}.
+\end{equation}
+Thus $b(m, r_m) \to \rho \in (0, \Iunif(W))$ as $m \to \infty$. By Theorem~\ref{thm:main}(2),
+there exists $m_0 \ge 1$ such that for all $m \ge m_0$,
+$P_B^{\mathrm{MAP}}(\RM(m, r_m), W) \le \varepsilon$, so choosing a deterministic block-MAP
+decoder $\mathrm{dec} : \mathcal{Y}^{\F_2^m} \to \RM(m, r_m)$ (which always attains
+$P_B^{\mathrm{MAP}}$ since outputting a non-codeword never reduces error)
+achieves~\eqref{eq:cor-capacity}.
+\end{IEEEproof}
+
+\section{Example, Discussion, and Open Problems}\label{sec:discussion}
+
+\subsection{Illustrative Example: The Binary Z-Channel}
+
+\begin{example}[Binary Z-Channel $Z(d)$]\label{ex:z-channel}
+Consider the binary Z-channel $W = Z(d)$ with parameter $d \in (0, 1)$, defined by
+$W(0 \mid 0) = 1$, $W(1 \mid 0) = 0$, $W(0 \mid 1) = d$, and $W(1 \mid 1) = 1 - d$. Every
+asymmetric obstruction discussed in Section~I is present simultaneously on $Z(d)$:
+\begin{itemize}
+  \item $W$ has a zero transition probability $W(1 \mid 0) = 0$, so the output $Y = 1$ reveals
+  $X = 1$ with certainty while $Y = 0$ leaves uncertainty;
+  \item the uniform-input mutual information is
+  $\Iunif(Z(d)) = h_2\big(\frac{1 - d}{2}\big) - \frac{1}{2} h_2(d)$, which is strictly smaller
+  than the Shannon capacity $C(Z(d)) = \log_2(1 + (1 - d) d^{d/(1 - d)})$;
+  \item the positive atoms of $Z_0 = (X_0, Y_0)$ are $(0,0)$ with mass $\frac{1}{2}$, $(1,0)$
+  with mass $\frac{d}{2}$, and $(1,1)$ with mass $\frac{1 - d}{2}$, while $(0,1)$ has mass $0$,
+  so $\lambda = \frac{1}{2}\min(d, 1 - d) > 0$ and
+  $C = \max(4, \sqrt{6/\min(d, 1 - d)})$;
+  \item the Bhattacharyya coefficient is $B(Z(d)) = \sqrt{d} \in (0, 1)$.
+\end{itemize}
+In our proof, the forbidden atom $(0,1)$ never causes division by zero or support mismatch:
+Lemma~\ref{lem:gluing} holds on $\supp(Z)$ via the cross-multiplied mass
+identity~\eqref{eq:mass-factor}, and for $4d_{\mathrm{deg}} \le r \le n$ every low-dimensional
+subspace $L$ has exact support $\supp_\mu(Z|_L) = \{(0,0), (1,0), (1,1)\}^L = \supp(\nu)^L$.
+Likewise, $P_{\{0\}} T_n = a_n S$ holds without equality of the conditional laws of
+$T_n \mid (X_0 = 0)$ and $-T_n \mid (X_0 = 1)$, and the pairwise list-ML error is uniformly
+bounded by $d^{d_H(c, c')/2}$ regardless of how the differing coordinates split between
+$0 \to 1$ and $1 \to 0$. Thus Theorem~\ref{thm:main} proves that plain $\RM(m, r_m)$ achieves
+every rate below $\Iunif(Z(d))$ with block-MAP error $2^{-\Omega(\sqrt{m}\log m)}$.
+\end{example}
+
+\subsection{Discussion and Open Problems}
+
+The joint word-and-observation projection framework cleanly separates the \emph{algebraic
+symmetry of the code} ($\GA(n,2)$-invariance and subspace restriction gluing) from the
+\emph{symmetry of the channel}. In fact, once the joint process $Z_x = (X_x, Y_x)$ is used as the
+conditioning sigma-algebra in the analysis, channel symmetry is never invoked anywhere in the
+proof---not in the projection algebra, not in hypercontractivity, not in the extrinsic posterior
+projection $P_{\{0\}} T_n = a_n S$, and not in the Bhattacharyya list-ML step.
+
+Several compelling problems remain open:
+\begin{enumerate}
+  \item \emph{Polynomial-time decoding up to $\Iunif(W)$.} Just as on the BSC, Theorem~\ref{thm:main}
+  uses MAP (or list-ML) decoding, which is not known to run in polynomial time. Designing an
+  efficient decoder for plain $\RM(m,r)$ achieving $\Iunif(W)$ on asymmetric DMCs---or even
+  capacity on the BSC---remains a central open problem.
+  \item \emph{Sharp block-error exponents.} On BMS channels, Abbe and
+  Sandon~\cite{AbbeSandon2023} achieved block-MAP error decay $2^{-2^{\Omega(\sqrt{m})}}$,
+  whereas Theorem~\ref{thm:main} yields $2^{-\Omega(\sqrt{m}\log m)}$ (matching the BSC
+  hypercontractive decay in~\cite{PfisterReeves2026}). Determining whether $2^{-2^{\Omega(\sqrt{m})}}$
+  or even faster error decay holds on general asymmetric DMCs is open.
+  \item \emph{Maximal vs.\ average block error on asymmetric channels.} On BMS channels,
+  codeword symmetry implies that every codeword has identical block-MAP error probability, so
+  average and maximal block error coincide. On an asymmetric DMC such as $Z(d)$, however,
+  codewords of very different Hamming weights experience different error probabilities (for
+  example, the all-zero codeword $0$ produces $Y = 0$ deterministically on $Z(d)$, whereas the
+  all-ones codeword $1$ is far more confusable). Theorem~\ref{thm:main} proves vanishing
+  \emph{average} block-MAP error over $\Unif(\RM(m,r))$; characterizing the maximal block error
+  of plain RM codes (or identifying the largest subcode with vanishing maximal error) on
+  asymmetric DMCs remains open.
+  \item \emph{Non-binary alphabets and channels with memory.} Extending the joint-projection
+  method to $q$-ary Reed--Muller codes (where the monomial degree algebra and subspace lattice
+  generalize over $\F_q$) and to indecomposable finite-state channels without the random affine
+  scrambling of~\cite{PfisterKashyapChamberlandReeves2026} are natural directions for future work.
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+
+We proved that plain binary Reed--Muller codes achieve the uniform-input mutual information
+$\Iunif(W)$ under optimal average block-MAP decoding on every finite binary-input discrete
+memoryless channel $W$, with error probability decaying at least as fast as
+$2^{-\Omega(\sqrt{m}\log m)}$ at every rate converging below $\Iunif(W)$. The key conceptual
+shift---analyzing commuting conditional expectation projections onto joint word-and-observation
+subspace restrictions $Z|_U = (X|_U, Y|_U)$ together with four-subspace moment matching and
+elementary product hypercontractivity---completely removes the BMS channel symmetry barrier
+while keeping the proof short and self-contained.
+
+\appendices
+\section{Elementary Properties of Reed--Muller Codes and Binomial Bounds}\label{app:basics}
+
+For completeness, we provide short self-contained proofs of Proposition~\ref{prop:rm-basics} and
+the binomial step bound~\eqref{eq:pascal-step}.
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:rm-basics}]
+\emph{Part~1:} Order all subsets $S \subseteq \{1,\dots,n\}$ by nondecreasing cardinality $|S|$,
+and for each $S$ let $\ind_S \in \F_2^n$ be its indicator vector ($(\ind_S)_j = 1 \iff j \in S$).
+Then $m_T(\ind_S) = 1$ if $T \subseteq S$ and $0$ otherwise. Thus the $2^n \times 2^n$ evaluation
+matrix $(m_T(\ind_S))_{T,S}$ is upper unitriangular (ones on the diagonal, zeros whenever
+$|T| > |S|$ or $|T| = |S|$ with $T \ne S$), so all $2^n$ multilinear monomials are linearly
+independent over $\F_2$. Restricting to $\{m_S : |S| \le \min(r,n)\}$ yields a basis of
+$\RM(n,r)$ of size $\sum_{j=0}^r \binom{n}{j}$ for $0 \le r \le n$, giving~\eqref{eq:rm-dim}.
+
+\emph{Part~2:} Since $|\emptyset| = 0 \le r$, $1 = m_\emptyset \in \RM(n,r)$.
+
+\emph{Part~3:} In $\F_2$, every variable is idempotent ($x_i^2 = x_i$), so multiplying two
+monomials gives $m_S m_T = m_{S \cup T}$ of degree $|S \cup T| \le |S| + |T|$. Consequently, the
+product of a function in $\RM(n,r_1)$ and a function in $\RM(n,r_2)$ lies in $\RM(n, r_1 + r_2)$.
+For any affine map $\phi(x) = Ax + v$, each coordinate $\phi_i(x)$ is an affine linear form in
+$\RM(n,1)$, so for every $|S| \le r$ the composition
+$(m_S \circ \phi)(x) = \prod_{i \in S} \phi_i(x)$ lies in $\RM(n, |S|) \subseteq \RM(n,r)$. By
+linearity, $f \circ \phi \in \RM(n,r)$ for all $f \in \RM(n,r)$.
+
+\emph{Part~4:} Let $f \in \RM(n,r) \setminus \{0\}$ and write $f = \sum_{|S| \le r} c_S m_S$
+uniquely in the monomial basis. Choose a subset $T$ of maximum cardinality $d = |T| \le r$ with
+$c_T = 1$. Fix any assignment $z \in \F_2^{\{1,\dots,n\} \setminus T}$ to the remaining $n - d$
+coordinates, and sum $f(x)$ over the $2^d$ points of the parallel $d$-dimensional affine flat
+$F_z := \{x \in \F_2^n : x_j = z_j \ \forall j \notin T\}$. For every $S$ with $c_S = 1$ and
+$S \ne T$, maximality of $|T|$ implies $T \not\subseteq S$, so some $i \in T \setminus S$ is
+missing from $m_S$; summing $m_S$ over $x_i \in \{0,1\}$ gives $2 \equiv 0 \pmod 2$. Meanwhile,
+$\sum_{x \in F_z} m_T(x) = 1 \pmod 2$ (only the point with $x_j = 1$ for all $j \in T$
+contributes $1$). Hence $\sum_{x \in F_z} f(x) = 1 \pmod 2$, so $f$ takes the value $1$ at least
+once on each of the $2^{n - d}$ disjoint flats $F_z$. Thus $\wt(f) \ge 2^{n - d} \ge 2^{n - r}$.
+\end{IEEEproof}
+
+\begin{lemma}[Elementary Central Binomial Bound and Pascal Rate Step]\label{lem:binomial}
+For every integer $N \ge 0$ and every integer $r$ with $0 \le r \le N$,
+\begin{equation}
+  \binom{N}{r} \le \frac{2^N}{\sqrt{N + 1}}.
+  \label{eq:binom-bound}
+\end{equation}
+Consequently, for every $n \ge 1$ and $0 \le r \le n - 1$,
+\begin{equation}
+  0 \le b(n - 1, r) - b(n, r) = 2^{-n} \binom{n - 1}{r} \le \frac{1}{2\sqrt{n}}.
+  \label{eq:pascal-app}
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $\binom{N}{r} \le \binom{N}{\lfloor N/2 \rfloor}$, it suffices to prove~\eqref{eq:binom-bound}
+for $r = \lfloor N/2 \rfloor$. For even $N = 2k$ ($k \ge 0$), we proceed by induction on $k$. At
+$k = 0$, $\binom{0}{0} = 1 = 2^0 / \sqrt{1}$. For the inductive step,
+$(2k + 1)(2k + 3) = 4k^2 + 8k + 3 < (2k + 2)^2$, so
+\begin{equation}
+  \frac{\binom{2k + 2}{k + 1}}{4\binom{2k}{k}}
+  = \frac{2k + 1}{2k + 2}
+  < \sqrt{\frac{2k + 1}{2k + 3}},
+\end{equation}
+which preserves $\binom{2k}{k} \le 2^{2k}/\sqrt{2k + 1}$. For odd $N = 2k + 1$ ($k \ge 0$),
+$\binom{2k + 1}{k} = \frac{1}{2}\binom{2k + 2}{k + 1} \le \frac{2^{2k + 1}}{\sqrt{2k + 3}}
+< \frac{2^{2k + 1}}{\sqrt{2k + 2}} = \frac{2^N}{\sqrt{N + 1}}$, proving~\eqref{eq:binom-bound}.
+
+For~\eqref{eq:pascal-app}, applying Pascal's identity $\binom{n}{j} = \binom{n - 1}{j} +
+\binom{n - 1}{j - 1}$ (with $\binom{n - 1}{-1} = 0$) gives
+\begin{align}
+  b(n, r) &= 2^{-n} \sum_{j = 0}^{r} \binom{n - 1}{j} + 2^{-n} \sum_{j = 0}^{r - 1} \binom{n - 1}{j} \nonumber\\
+  &= 2^{-(n - 1)} \sum_{j = 0}^{r} \binom{n - 1}{j} - 2^{-n} \binom{n - 1}{r}
+   = b(n - 1, r) - 2^{-n} \binom{n - 1}{r}.
+\end{align}
+Applying~\eqref{eq:binom-bound} with $N = n - 1$ yields
+$2^{-n}\binom{n - 1}{r} \le 2^{-n} \cdot 2^{n - 1}/\sqrt{n} = 1/(2\sqrt{n})$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The foundational restriction-gluing
+and joint-mass factorization theorems were validated by machine-checked Lean~4 proofs, and the
+complete analytic argument was cross-checked by independent AI referee agents and finite-dimensional
+exact enumeration; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

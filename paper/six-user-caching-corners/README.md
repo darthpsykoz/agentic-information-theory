@@ -2,7 +2,7 @@
 
 **Plain-language summary:** Six users each save a third of a file library before deciding what to request. For libraries of six, eight or nine files, the server must sometimes send at least four thirds of a file, even if the users store mixtures of files. A scheme sending twenty short messages reaches that limit.
 
-This is a draft Note awaiting independent review. See [editorial review](REVIEW.md).
+Verified Note Preprint. See [editorial review](REVIEW.md).
 
 ## Supplementary verification
 

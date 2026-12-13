@@ -1,0 +1,1058 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Sharp Uniform Asymptotic Modified Log-Sobolev Constant on the Boolean Slice},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Bernoulli-Laplace model, Boolean slice, Johnson graph, logarithmic Sobolev inequality, Markov chains, modified logarithmic Sobolev constant, relative entropy decay}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cS}{\mathcal{S}}
+
+\title{The Sharp Uniform Asymptotic Modified Log-Sobolev Constant on the Boolean Slice}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+reproducible finite consistency and high-precision arithmetic checks accompany the preprint,
+while full Lean~4 formalization is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/boolean-slice-sharp-mlsi.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Sharp Uniform Asymptotic MLSI Constant on the Boolean Slice}{Sharp Uniform Asymptotic MLSI Constant on the Boolean Slice}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the sharp uniform leading-order asymptotics of the modified logarithmic Sobolev constant $\rho_0(n, k)$ for the Bernoulli--Laplace (swap) Markov chain on the Boolean slice of $k$-element subsets of $\{1, \dots, n\}$, where each allowed swap occurs at rate $1/n^2$. Let $c(p) \in [1, 2]$ denote the optimal modified log-Sobolev constant of a single Bernoulli$(p)$ coordinate under unit-rate refreshment, defined as the infimum of $(x - p)\log\bigl(\frac{x(1 - p)}{p(1 - x)}\bigr) / d(x, p)$ over $x \in (0, 1) \setminus \{p\}$, where $d(x, p)$ is the binary Kullback--Leibler divergence. We prove that $n\rho_0(n, k) = c(k/n) + O\bigl((\log\log n)/(\log n)^2\bigr)$ uniformly over all $1 \le k \le n - 1$. At half filling this yields $n\rho_0(n, \lfloor n/2 \rfloor) = 2 - O(n^{-1/2})$, doubling the best previously known asymptotic lower bound from $1$ to the spectral-gap ceiling $2$, while in the sparse regime $L = \log(n/\min(k, n - k)) \to \infty$ it establishes the exact correction $n\rho_0(n, k) = 1 + 1/L + O((\log L)/L^2)$. The proof combines a local two-site Fenchel--Young comparison using clipped log-odds potentials with an exact telescoping variance-reduction identity under random-order coordinate revelation, paired in the sparse regime with a reverse-KL enhancement of uniform-matroid entropy contraction. We also give an explicit finite elementary approximant with no continuous optimization and prove via radially symmetric witnesses that $n\rho_0(n, k) < c(k/n)$ strictly at $(4, 2)$, $(5, 2)$, and $(6, 3)$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bernoulli--Laplace model, Boolean slice, Johnson graph, logarithmic Sobolev inequality, Markov chains, modified logarithmic Sobolev constant, relative entropy decay.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{L}{ogarithmic} Sobolev inequalities, introduced by Gross~\cite{Gross75} and developed for finite Markov chains by Diaconis and Saloff-Coste~\cite{DiaconisSaloffCoste96}, govern hypercontractivity, concentration of measure, and mixing times of reversible semigroups. In discrete settings, however, the standard logarithmic Sobolev constant $\rho$ can be strictly smaller in order than the optimal exponential decay rate of Kullback--Leibler (KL) divergence along the Markov semigroup. This observation motivated the systematic study of the \emph{modified} logarithmic Sobolev inequality (MLSI) and its constant $\rho_0$~\cite{GaoQuastel03,Goel04,BobkovTetali06}, which characterizes the exact exponential contraction rate of relative entropy and directly controls strong data-processing constants and sub-Gaussian concentration.
+
+The canonical non-product testbed for discrete functional inequalities with a conservation law is the \emph{Boolean slice} $\binom{[n]}{k}$, the collection of $k$-element subsets of $[n] := \{1, \dots, n\}$, endowed with the uniform distribution $\mu$ and the \emph{Bernoulli--Laplace} (or swap) Markov chain. From a state $S \in \binom{[n]}{k}$, each swap moving an occupied coordinate $i \in S$ to an unoccupied coordinate $j \notin S$ produces $S^{ij} := (S \setminus \{i\}) \cup \{j\}$ at rate $1/n^2$. The associated Dirichlet form is
+\begin{equation}\label{eq:dirichlet}
+  \cE(f, g)
+  := \frac{1}{2n^2}\, \E_{S \sim \mu} \sum_{i \in S,\, j \notin S}
+  \bigl(f(S^{ij}) - f(S)\bigr)\bigl(g(S^{ij}) - g(S)\bigr).
+\end{equation}
+Writing $\Ent_\mu(f) := \E_\mu[f \log f] - \E_\mu[f] \log \E_\mu[f]$ (with natural logarithms throughout), the modified and standard log-Sobolev constants are
+\begin{equation}\label{eq:mlsi-def}
+  \rho_0(n, k) := \inf_{f > 0,\; f \ne \mathrm{const}} \frac{\cE(f, \log f)}{\Ent_\mu(f)},
+  \qquad
+  \rho(n, k) := \inf_{f > 0,\; f \ne \mathrm{const}} \frac{\cE(\sqrt{f}, \sqrt{f})}{\Ent_\mu(f)}.
+\end{equation}
+Because the Hamming weight $|S| = k$ is conserved, standard product-space tensorization fails, and determining the sharp leading constant of $\rho_0(n, k)$ uniformly across all $1 \le k \le n - 1$ has remained open since the work of Lee and Yau~\cite{LeeYau98}.
+
+\subsection{Prior Art, Normalization, and Technical Barriers}
+A wide range of methods has been brought to bear on the Bernoulli--Laplace model and its generalizations under differing rate normalizations; Table~\ref{tab:prior-art} translates the principal results into the common rescaled quantity
+\begin{equation}\label{eq:R-def}
+  R(n, k) := n\rho_0(n, k),
+\end{equation}
+which equals the MLSI constant when each allowed swap runs at rate $1/n$ (so that every coordinate is refreshed at unit rate, matching the scaling of Salez~\cite{Salez21}). Under swap rate $1/n^2$, the Johnson graph $J(n, k)$ has first nonzero Laplacian eigenvalue $\Lambda_1 = n$, so the Markov generator has spectral gap $\lambda_1(n, k) = 1/n$. By the universal inequality $\rho_0 \le 2\lambda_1$~\cite{BobkovTetali06}, we always have $R(n, k) \le 2$.
+
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Comparison of Log-Sobolev Bounds on the Boolean Slice $\binom{[n]}{k}$ ($1 \le k \le n/2$, $p = k/n$, $N = n - k + 1$, $L = \log(1/p)$)}
+  \label{tab:prior-art}
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    Reference & Constant & Original Rate & Rescaled Bound ($R = n\rho_0$) & Half Filling & Sparse ($p \to 0$) \\
+    \midrule
+    Lee--Yau~\cite{LeeYau98} & Std.\ $\rho$ & Swap $1/n^2$ & $n\rho = \Theta(1/L)$ & $\Theta(1)$ & $\Theta(1/L)$ \\
+    Gao--Quastel~\cite{GaoQuastel03}; Goel~\cite{Goel04} & Mod.\ $\rho_0$ & Total / swap & $R = \Omega(1)$ & $\Omega(1)$ & $\Omega(1)$ \\
+    Bobkov--Tetali~\cite{BobkovTetali06} & Mod.\ $\rho_0$ & General discrete & $R \le 2n\lambda_1 = 2$ (upper) & $\le 2$ & $\le 2$ \\
+    Caputo et al.~\cite{CaputoDaiPraPosta09} & Mod.\ $\rho_0$ & Swap $1/n$ & $R \ge 1$ & $\ge 1$ & $\ge 1$ \\
+    Erbar--Maas--Tetali~\cite{ErbarMaasTetali15} & Mod.\ $\rho_0$ & Total exit $1$ & $1 + \frac{2}{n} \le R \le 2$ & $\ge 1 + \frac{2}{n}$ & $\ge 1 + \frac{2}{n}$ \\
+    Cryan--Guo--Mousa~\cite{CryanGuoMousa21} & Mod.\ $\rho_0$ & Down-up walk & $R \ge N/n$ (forward KL) & $\ge 1/2$ & $\ge 1 - p$ \\
+    Salez~\cite{Salez21}; Filmus et al.~\cite{FilmusODonnellWu22} & Std.\ $\rho$ & Swap $1/n$ & Sharp-order multislice $\rho$ & $\Theta(1)$ & $\Theta(1/L)$ \\
+    Hermon--Salez~\cite{HermonSalez23} & Mod.\ $\rho_0$ & Exit rate $\le 1$ & $\alpha(Q) \ge \frac{1}{2k}$ (all SCP) & $\Omega(1)$ & $\Omega(1)$ \\
+    \midrule
+    \textbf{This paper (Thm.~\ref{thm:main})} & \textbf{Mod.\ $\rho_0$} & \textbf{Swap $1/n^2$} & $c(p) - \frac{1492}{\sqrt{k}} \le R \le c(p)$ & $\mathbf{2 - O(n^{-1/2})}$ & $\mathbf{1 + \frac{1}{L} + O\!\left(\frac{\log L}{L^2}\right)}$ \\
+    & & & $R \ge \frac{N}{n}\bigl(1 + \frac{1}{1+\log N}\bigr)$ & & \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Four landmarks frame the sharp-constant problem:
+\begin{enumerate}
+  \item \emph{Standard vs.\ modified order:} Lee and Yau~\cite{LeeYau98} proved that the standard constant satisfies $\rho(n, k) = \Theta\bigl(1/(n\log(n^2/(k(n-k))))\bigr)$; sharp-order multislice generalizations were later established by Salez~\cite{Salez21} and Filmus, O'Donnell, and Wu~\cite{FilmusODonnellWu22}. By contrast, Gao and Quastel~\cite{GaoQuastel03} and Goel~\cite{Goel04} proved $\rho_0(n, k) = \Omega(1/n)$ without logarithmic loss.
+  \item \emph{Bochner--Bakry--\'Emery and discrete Ricci curvature:} Caputo, Dai Pra, and Posta~\cite{CaputoDaiPraPosta09} (Theorem~5.1 and Section~5) proved convex entropy decay for the homogeneous Bernoulli--Laplace model, yielding $R(n, k) \ge 1$. Erbar, Maas, and Tetali~\cite{ErbarMaasTetali15} (Theorem~1.1 and p.~785) established an entropic Ricci curvature lower bound $\kappa \ge \frac{n + 2}{2k(n - k)}$ for the chain normalized to total jump rate $1$ (rate $\frac{1}{k(n-k)}$ per swap), implying MLSI constant $\rho_0 \ge 2\kappa \ge \frac{n + 2}{k(n - k)}$; rescaling by $\frac{k(n-k)}{n}$ yields the sharpest previous lower bound $R(n, k) \ge 1 + 2/n$, leaving a factor-of-$2$ gap against the spectral-gap ceiling $2$ at half filling.
+  \item \emph{Negative dependence and entropy contraction:} Cryan, Guo, and Mousa~\cite{CryanGuoMousa21} established MLSI bounds for strongly log-concave distributions (including uniform matroids, hence uniform slices) via one-step entropy contraction, and Hermon and Salez~\cite{HermonSalez23} (Theorem~2) proved $\alpha(Q) \ge \frac{1}{2k}$ for a normalized local walk on arbitrary $k$-homogeneous measures satisfying the stochastic covering property (SCP). These general frameworks achieve optimal order across broad classes of measures, but do not capture the sharp leading constant $c(k/n)$ on the uniform slice.
+  \item \emph{The technical barrier:} Why did every previous lower bound stall at $R \ge 1 + o(1)$ even at half filling? If one reveals coordinates in random order and bounds each conditional one-bit KL divergence $d(x_i, q_m)$ by projecting the swap Dirichlet form onto coordinate $i$ alone, every swap edge $(i, j)$ is charged twice---once at $i$ and once at $j$---incurring an intrinsic factor-of-$2$ loss that caps the method at $R \ge c(p)/2$ (namely $1$ at half filling). Conversely, a two-site projection avoids double-counting only by retaining joint two-bit probabilities $a_{ij} = \nu(X_i = 1, X_j = 0) = x_i(1 - x_j) - K_{ij}$, which introduces the covariance matrix $K_{ij} = \Cov_\nu(X_i, X_j)$. Ignoring $K_{ij}$ is invalid even at equilibrium (where $K_{ij} = -q(1 - q)/(m - 1)$), and bounding the accumulated covariance error independently of the tilt $f$ would fail as $D(\nu\|\mu) \downarrow 0$.
+\end{enumerate}
+
+\subsection{Main Contributions}
+Let $d(x, p) := x\log(x/p) + (1 - x)\log\bigl((1 - x)/(1 - p)\bigr)$ denote the binary KL divergence for $x, p \in (0, 1)$, let $\ell(x) := \log\bigl(x/(1 - x)\bigr)$ be the log-odds function, and define the single-coordinate constant
+\begin{equation}\label{eq:c-def}
+  c(p) := \inf_{0 < x < 1,\; x \ne p} \frac{(x - p)\bigl(\ell(x) - \ell(p)\bigr)}{d(x, p)}
+  = 1 + \inf_{0 < x < 1,\; x \ne p} \frac{d(p, x)}{d(x, p)}.
+\end{equation}
+Testing the MLSI quotient on a one-coordinate tilt (a ``dictator'' tilt depending on a single bit $X_1$) yields the exact upper bound $R(n, k) \le c(k/n)$ for every $n \ge 2$ and $1 \le k \le n - 1$ (Lemma~\ref{lem:upper-bound}). Our main theorem proves that this single-coordinate bound is uniformly sharp across the entire slice, with explicit non-asymptotic rates in both the dense and sparse regimes.
+
+\begin{theorem}[Non-Asymptotic Bounds and Sharp Uniform Asymptotics]\label{thm:main}
+  For all integers $n \ge 2$ and $1 \le k \le n - 1$, set $k_* := \min(k, n - k)$, $p := k/n$, $N := n - k_* + 1$, and $R(n, k) := n\rho_0(n, k)$. Then:
+  \begin{enumerate}
+    \item[(a)] \emph{(Dense-regime sharp lower bound)}
+      \begin{equation}\label{eq:dense-bound}
+        0 \le c(p) - R(n, k) \le \frac{1492}{\sqrt{k_*}}.
+      \end{equation}
+    \item[(b)] \emph{(Sparse-regime lower bound)}
+      \begin{equation}\label{eq:sparse-bound}
+        R(n, k) \ge \frac{N}{n}\left(1 + \frac{1}{1 + \log N}\right).
+      \end{equation}
+    \item[(c)] \emph{(Uniform sharp asymptotics)} As $n \to \infty$, uniformly over all $1 \le k \le n - 1$,
+      \begin{equation}\label{eq:uniform-asymp}
+        n\rho_0(n, k) = c(k/n) + O\!\left(\frac{\log\log n}{(\log n)^2}\right).
+      \end{equation}
+      In particular, at half filling $n\rho_0(n, \lfloor n/2 \rfloor) = 2 - O(n^{-1/2})$, and whenever $L := \log(n/k_*) \to \infty$,
+      \begin{equation}\label{eq:sparse-asymp}
+        n\rho_0(n, k) = 1 + \frac{1}{L} + O\!\left(\frac{\log L}{L^2}\right).
+      \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+The function $c(p)$ is defined by a one-dimensional infimum. Our next result provides an explicit finite elementary approximant $\varphi_{\mathrm{grid}}(n, k)$ requiring no continuous optimization that achieves the same uniform asymptotic ratio. Write $s(a) := (1 + e^{-a})^{-1}$ for the logistic function, and set $F(a, 0) := 2$ and
+\begin{equation}\label{eq:F-def}
+  F(a, t) := \frac{\bigl(s(a + t) - s(a)\bigr)t}{d\bigl(s(a + t), s(a)\bigr)}, \qquad t \in \R \setminus \{0\}.
+\end{equation}
+
+\begin{proposition}[Elementary Finite Approximant]\label{prop:grid}
+  For all $n \ge 2$ and $1 \le k \le n - 1$, let $M_n := \lceil 8 n \log(e n) \rceil$ and define
+  \begin{equation}\label{eq:phi-grid}
+    \varphi_{\mathrm{grid}}(n, k) := \frac{1}{n} \min_{\substack{j \in \Z \\ |j| \le M_n}} F\bigl(\ell(k/n),\, j/n\bigr).
+  \end{equation}
+  Then $1 \le n\varphi_{\mathrm{grid}}(n, k)/c(k/n) \le e^{1/n}$ for all $n \ge 2$ and $1 \le k \le n - 1$; consequently, $\rho_0(n, k)/\varphi_{\mathrm{grid}}(n, k) \to 1$ as $n \to \infty$ uniformly over $1 \le k \le n - 1$.
+\end{proposition}
+
+Given that $R(n, k) \le c(k/n)$ holds for every finite $(n, k)$ and becomes tight as $n \to \infty$, a natural question is whether $R(n, k) = c(k/n)$ holds \emph{exactly} for all finite $(n, k)$ (as appears numerically for $k = 1$, the complete graph $K_n$). Our third result proves that this fails strictly on small slices: radially symmetric distributions centered at a single $k$-set strictly beat all one-coordinate tilts.
+
+\begin{proposition}[Strict Finite-Size Non-Dictator Separation]\label{prop:separation}
+  For $(n, k) \in \{(4, 2), (5, 2), (6, 3)\}$, the modified log-Sobolev constant satisfies $R(n, k) < c(k/n)$ strictly. Specifically, radially symmetric distributions $\nu(S) \propto w_{|S \cap S_0|}$ around a fixed $k$-set $S_0 \in \binom{[n]}{k}$ with integer weight vectors $w = (1, 2, 5)$ for $(4, 2)$, $w = (3, 7, 21)$ for $(5, 2)$, and $w = (13, 25, 53, 134)$ for $(6, 3)$ certify
+  \begin{align}
+    R(4, 2) &< 1.989381 < 2 = c(1/2), \label{eq:sep-42}\\
+    R(5, 2) &< 1.981889 < 1.985 \le c(2/5), \label{eq:sep-52}\\
+    R(6, 3) &< 1.999222 < 2 = c(1/2). \label{eq:sep-63}
+  \end{align}
+\end{proposition}
+
+\subsection{Proof Overview and Organization}
+To overcome the edge double-counting barrier without losing control as $D(\nu\|\mu) \downarrow 0$, we introduce three interlocking ingredients:
+\begin{enumerate}
+  \item \emph{Clipped log-odds Fenchel comparison (Section~\ref{sec:local}):} On any conditional $m$-site slice with occupation fraction $q \in (0, 1/2]$, we project each swap divergence onto its two participating bits and apply the Fenchel--Young inequality with difference potentials $h_i - h_j$, where $h_i$ is obtained by clipping $\ell(x_i) - \ell(q)$ to an explicit asymmetric interval $[L_-, L_+]$. Clipping preserves the sharp one-bit lower bound $b_i h_i \ge c(q) d(x_i, q)$, forces the independent-product term to have favorable sign by monotonicity, and bounds the clipped odds uniformly in $[q/16, 16]$. Centering the remaining covariance quadratic form $v^\top K u$ using $K\mathbf{1} = 0$ isolates the centered conditional-covariance energy $T$.
+  \item \emph{Exact telescoping variance reduction (Section~\ref{sec:revelation}):} Revealing coordinates of $X \sim \nu$ in uniform random order decomposes $D(\nu\|\mu) = \sum_{m=2}^n \E[A_m/m]$ while preserving an exact hypergeometric reweighting identity for the conditional Dirichlet energy $I_m$. Crucially, the mean squared marginal deviation $B_m = m^{-1}\sum_i (x_i - q_m)^2$ obeys the exact martingale-like recursion $\E[B_{m-1} \mid \cF_m] = (1 - (m-1)^{-2})B_m + T_m$. Telescoping from $m = n$ down to $m = 1$ yields the clean relative bound $\sum_{m=2}^n \E[T_m] \le I_n/n$ (with constant $1$), controlling the accumulated covariance error relative to $I_n$ uniformly over arbitrarily small tilts and yielding Theorem~\ref{thm:main}(a).
+  \item \emph{Reverse-KL enhancement in the sparse regime (Section~\ref{sec:sparse}):} When $k_* < (\log n)^4$, we instead list the $k_*$ occupied coordinates in random order. Uniform-matroid entropy contraction gives $h_{k_*} \ge D(\nu\|\mu)/k_*$, while an exact last-draw identity expresses $I_n$ via the \emph{symmetrized} KL divergence $D(\pi\|U) + D(U\|\pi)$. Bounding $D(\pi\|U) \le (1 + \log N) D(U\|\pi)$ yields Theorem~\ref{thm:main}(b), which splices seamlessly with Theorem~\ref{thm:main}(a) at $k_* = (\log n)^4$ to prove Theorem~\ref{thm:main}(c).
+\end{enumerate}
+
+Section~\ref{sec:prelim} establishes notation, normalizations, and the analytic properties of $c(p)$. Section~\ref{sec:local} proves the local clipped-potential slice inequality with explicit universal constants. Section~\ref{sec:revelation} develops the random-order revelation identities and proves Theorem~\ref{thm:main}(a). Section~\ref{sec:sparse} proves Theorem~\ref{thm:main}(b)--(c) and Proposition~\ref{prop:grid}. Section~\ref{sec:finite} proves Proposition~\ref{prop:separation} and presents complementary numerical experiments on small slices. Section~\ref{sec:conclusion} discusses open problems. Routine elementary analytic verifications are collected in Appendix~\ref{app:analytic}.
+
+\begin{remark}[Verification Scope]
+  Every proof in this paper is completely analytical, except that the final numerical comparisons in~\eqref{eq:sep-42}--\eqref{eq:sep-63} evaluate explicit finite linear combinations of logarithms of small rational numbers (verified to $50$ decimal digits with outward rounding). Supplementary exact rational consistency checks of the conditional-slice identities across all $2 \le n \le 8$ and $1 \le k \le n/2$ and accompanying verification records are archived in the companion repository; full machine-checked formalization in Lean~4 is left for follow-up work.
+\end{remark}
+
+\section{Preliminaries, Normalization, and the Constant \texorpdfstring{$c(p)$}{c(p)}}\label{sec:prelim}
+
+Throughout, $\log$ denotes the natural logarithm. Fix integers $n \ge 2$ and $1 \le k \le n - 1$, and write $p := k/n$. We identify each subset $S \in \binom{[n]}{k}$ with its indicator vector $X = (X_1, \dots, X_n) \in \{0, 1\}^n$ satisfying $\sum_{i=1}^n X_i = k$.
+
+Let $f : \binom{[n]}{k} \to (0, \infty)$ be strictly positive and normalized so that $\E_\mu[f] = 1$, and let $\nu := f\mu$ be the corresponding strictly positive probability distribution on $\binom{[n]}{k}$. Then $\Ent_\mu(f) = D(\nu\|\mu)$, where $D(\nu\|\mu) := \sum_S \nu(S)\log(\nu(S)/\mu(S))$. For distinct coordinates $i, j \in [n]$, let $\tau_{ij}$ denote the transposition swapping coordinates $i$ and $j$, and let $\nu^{ij} := \nu \circ \tau_{ij}$ be the swapped distribution. Define the rescaled swap Dirichlet energy on an $m$-site slice ($m \ge 2$) by
+\begin{equation}\label{eq:Im-def}
+  I_m(\nu) := \frac{1}{m} \sum_{1 \le i < j \le m} D(\nu\|\nu^{ij}).
+\end{equation}
+Because $\tau_{ij}$ is an involution, swapping the indices in the sum gives $D(\nu\|\nu^{ij}) = D(\nu^{ij}\|\nu)$ and
+\begin{equation}\label{eq:D-sym}
+  D(\nu\|\nu^{ij})
+  = \frac{1}{2} \sum_{S} \bigl(\nu(S) - \nu(\tau_{ij} S)\bigr)
+  \log\frac{\nu(S)}{\nu(\tau_{ij} S)}.
+\end{equation}
+Terms with $i, j \in S$ or $i, j \notin S$ vanish since $\tau_{ij} S = S$. Each unordered neighboring pair $\{S, S^{ij}\}$ of the Johnson graph $J(n, k)$ is counted once by the ordered pair $(i, j)$ with $i < j$, and twice in the double sum $\sum_S \sum_{i \in S, j \notin S}$ in~\eqref{eq:dirichlet}. Comparing~\eqref{eq:dirichlet} with~\eqref{eq:Im-def}--\eqref{eq:D-sym} therefore yields the exact identity
+\begin{equation}\label{eq:In-identity}
+  I_n(\nu) = n\,\cE(f, \log f)
+  = \frac{1}{n} \sum_{\{S, S'\} \in E(J(n, k))}
+  \bigl(\nu(S) - \nu(S')\bigr)\log\frac{\nu(S)}{\nu(S')},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:R-variational}
+  R(n, k) = n\rho_0(n, k) = \inf_{\nu > 0,\; \nu \ne \mu} \frac{I_n(\nu)}{D(\nu\|\mu)}.
+\end{equation}
+Note that complementation $S \mapsto [n] \setminus S$ is an automorphism of $J(n, k)$ mapping $\binom{[n]}{k}$ bijectively onto $\binom{[n]}{n - k}$, so $R(n, k) = R(n, n - k)$ and $c(k/n) = c((n - k)/n)$. Whenever convenient, we may therefore assume without loss of generality that $1 \le k \le n/2$, i.e., $p \le 1/2$.
+
+\begin{lemma}[Single-Coordinate Upper Bound]\label{lem:upper-bound}
+  For every integer $n \ge 2$ and every $1 \le k \le n - 1$, one has $R(n, k) \le c(k/n)$.
+\end{lemma}
+
+\begin{IEEEproof}
+  Fix $x \in (0, 1) \setminus \{p\}$ and define the strictly positive one-coordinate tilt $\nu$ on $\binom{[n]}{k}$ by setting $\nu(X_1 = 1) = x$, $\nu(X_1 = 0) = 1 - x$, and taking the conditional law of $(X_2, \dots, X_n)$ given $X_1$ to be uniform on the remaining slice:
+  \[
+    \nu(S) =
+    \begin{cases}
+      x / \binom{n - 1}{k - 1}, & 1 \in S, \\
+      (1 - x) / \binom{n - 1}{k}, & 1 \notin S.
+    \end{cases}
+  \]
+  Then the likelihood ratio $\nu(S)/\mu(S)$ equals $x/p$ when $1 \in S$ and $(1 - x)/(1 - p)$ when $1 \notin S$, so $D(\nu\|\mu) = d(x, p)$. For any pair $(i, j)$ with $2 \le i < j \le n$, $\nu^{ij} = \nu$ and $D(\nu\|\nu^{ij}) = 0$. For each of the $n - 1$ pairs $(1, j)$ with $2 \le j \le n$, we have $\nu(X_1 = 1, X_j = 0) = x\frac{n - k}{n - 1}$ and $\nu(X_1 = 0, X_j = 1) = (1 - x)\frac{k}{n - 1}$, while $\log(\nu(S)/\nu(\tau_{1j} S)) = \pm(\ell(x) - \ell(p))$ according as $X_1 = 1, X_j = 0$ or $X_1 = 0, X_j = 1$. Hence
+  \[
+    D(\nu\|\nu^{1j})
+    = \left(x\frac{n - k}{n - 1} - (1 - x)\frac{k}{n - 1}\right)\bigl(\ell(x) - \ell(p)\bigr)
+    = \frac{n}{n - 1}(x - p)\bigl(\ell(x) - \ell(p)\bigr).
+  \]
+  Summing over $j = 2, \dots, n$ and dividing by $n$ gives $I_n(\nu) = (x - p)(\ell(x) - \ell(p))$. Dividing by $D(\nu\|\mu) = d(x, p)$ and taking the infimum over $x \in (0, 1) \setminus \{p\}$ yields $R(n, k) \le c(p)$.
+\end{IEEEproof}
+
+We now record the analytic properties of $c(p)$ used throughout the proof. Write $w(z) := s'(z) = s(z)(1 - s(z)) = \frac{e^{-z}}{(1 + e^{-z})^2}$ for the derivative of the logistic function $s(z) = (1 + e^{-z})^{-1}$.
+
+\begin{lemma}[Analytic Properties of $c(p)$]\label{lem:c-props}
+  For $p, q \in (0, 1)$, let $F(a, t)$ be defined by~\eqref{eq:F-def} with $F(a, 0) = 2$. Then:
+  \begin{enumerate}
+    \item[(a)] For all $a \in \R$ and $t \in \R$,
+      \begin{equation}\label{eq:F-integral}
+        F(a, t) = \frac{\int_0^1 w(a + ut)\,du}{\int_0^1 u\, w(a + ut)\,du},
+      \end{equation}
+      and $c(p) = \inf_{t \in \R} F(\ell(p), t) = c(1 - p) \in [1, 2]$, with $c(1/2) = 2$.
+    \item[(b)] For all $a, t, h \in \R$, shifting either argument of $F$ by $h$ satisfies
+      \begin{equation}\label{eq:F-lipschitz}
+        e^{-2|h|} F(a, t) \le F(a + h, t) \le e^{2|h|} F(a, t),
+        \qquad
+        e^{-2|h|} F(a, t) \le F(a, t + h) \le e^{2|h|} F(a, t).
+      \end{equation}
+      In particular, $|\log c(p) - \log c(q)| \le 2|\ell(p) - \ell(q)|$ for all $p, q \in (0, 1)$.
+    \item[(c)] For every $q \in (0, 1/2]$,
+      \begin{equation}\label{eq:c-global-L}
+        \bigl(c(q) - 1\bigr)\log(1/q) \le 2.
+      \end{equation}
+    \item[(d)] For every $p \in (0, 1/2]$ with $L := \log(1/p)$, one has $c(p) \ge 1 + \frac{1}{1 + L}$. Moreover, as $L \to \infty$,
+      \begin{equation}\label{eq:c-sparse}
+        c(p) = 1 + \frac{1}{L} + O\!\left(\frac{\log L}{L^2}\right).
+      \end{equation}
+  \end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+  (a) A direct expansion shows $(x - p)(\ell(x) - \ell(p)) = d(x, p) + d(p, x)$, yielding the second equality in~\eqref{eq:c-def}. Since $d(p, x) \ge 0$, $c(p) \ge 1$. Substituting $a = \ell(p)$ and $x = s(a + t)$ gives $\frac{d}{dt} d(s(a + t), p) = \bigl(\ell(s(a + t)) - \ell(p)\bigr) s'(a + t) = t w(a + t)$. Integrating from $0$ to $t$ via $u \mapsto u t$ gives
+  \[
+    s(a + t) - s(a) = t \int_0^1 w(a + ut)\,du,
+    \qquad
+    d\bigl(s(a + t), s(a)\bigr) = t^2 \int_0^1 u\, w(a + ut)\,du,
+  \]
+  which yields~\eqref{eq:F-integral} for all $t \ne 0$, and also shows $\lim_{t \to 0} F(a, t) = 2 = F(a, 0)$, whence $c(p) \le 2$. Symmetry $c(p) = c(1 - p)$ follows from $F(-a, -t) = F(a, t)$. At $a = 0$ ($p = 1/2$), $w(z) = w(-z)$ is strictly decreasing in $|z|$, so for every $t \ne 0$ the function $u \mapsto w(ut)$ is strictly decreasing on $[0, 1]$. Pairing $u$ with $1 - u$ gives
+  \[
+    \int_0^1 (1 - 2u) w(ut)\,du
+    = \int_0^{1/2} (1 - 2u)\bigl(w(ut) - w((1 - u)t)\bigr)\,du > 0,
+  \]
+  so $\int_0^1 w(ut)\,du > 2 \int_0^1 u\, w(ut)\,du$, i.e., $F(0, t) > 2$ for all $t \ne 0$, proving $c(1/2) = 2$.
+
+  (b) Because $(\log w)'(z) = 1 - 2s(z) \in (-1, 1)$ for all $z \in \R$, we have $e^{-|z - z'|} w(z') \le w(z) \le e^{|z - z'|} w(z')$. Shifting $a \mapsto a + h$ or $t \mapsto t + h$ moves $a + ut$ by at most $|h|$ for every $u \in [0, 1]$, so both numerator and denominator in~\eqref{eq:F-integral} change by a factor in $[e^{-|h|}, e^{|h|}]$. Their ratio therefore changes by a factor in $[e^{-2|h|}, e^{2|h|}]$, establishing~\eqref{eq:F-lipschitz}. Taking the infimum over $t$ yields $|\log c(p) - \log c(q)| \le 2|\ell(p) - \ell(q)|$.
+
+  (c) The global bound~\eqref{eq:c-global-L} is an elementary consequence of testing $x = 1/2$ in~\eqref{eq:c-def} and is proved in Appendix~\ref{app:analytic} (Lemma~\ref{lem:app-clip}).
+
+  (d) For any $x \in (0, 1)$ and $p \in (0, 1/2]$, both likelihood ratios $t_1 := x/p$ and $t_2 := (1 - x)/(1 - p)$ lie in $(0, 1/p]$ (since $1/(1 - p) \le 2 \le 1/p$). Applying the scalar inequality $t\log t - t + 1 \le (1 + \log M)(t - 1 - \log t)$ for $0 < t \le M$ (Lemma~\ref{lem:app-scalar} in Appendix~\ref{app:analytic}) with $M = 1/p$ at $t_1$ and $t_2$ and averaging with weights $p$ and $1 - p$ gives
+  \begin{align*}
+    d(x, p)
+    &= p(t_1 \log t_1 - t_1 + 1) + (1 - p)(t_2 \log t_2 - t_2 + 1) \\
+    &\le (1 + L)\bigl(p(t_1 - 1 - \log t_1) + (1 - p)(t_2 - 1 - \log t_2)\bigr)
+    = (1 + L)\, d(p, x),
+  \end{align*}
+  so $c(p) \ge 1 + \frac{1}{1 + L}$. For the matching upper bound as $L \to \infty$, take $L \ge 4$ and set $x := 1/L \in (0, 1/4]$. Since $p = e^{-L} < 1/L = x$, we have $p\log(p/x) < 0$ and $(1 - p)\log(1 - p) < 0$, so
+  \[
+    d(p, x) < -\log(1 - 1/L) = \sum_{r=1}^{\infty} \frac{1}{r L^r} \le \frac{1}{L} + \frac{1}{L^2}.
+  \]
+  In the reverse direction, using $-(1 - x)\log(1 - p) > 0$ and $(1 - x)\log(1 - x) > -x$ for $x \in (0, 1)$ (since $\frac{d}{dx}[(1 - x)\log(1 - x) + x] = -\log(1 - x) > 0$), we get
+  \[
+    d(x, p) = x(L - \log L) + (1 - x)\log(1 - x) - (1 - x)\log(1 - p)
+    > 1 - \frac{1 + \log L}{L}.
+  \]
+  For $L \ge 4$, $u := (1 + \log L)/L \le (1 + \log 4)/4 < 2/3$, so $(1 - u)^{-1} \le 1 + 3u$ and hence
+  \[
+    c(p) - 1 \le \frac{d(p, x)}{d(x, p)}
+    \le \left(\frac{1}{L} + \frac{1}{L^2}\right)\left(1 + \frac{3(1 + \log L)}{L}\right)
+    = \frac{1}{L} + O\!\left(\frac{\log L}{L^2}\right).
+  \]
+  Combining the upper and lower bounds establishes~\eqref{eq:c-sparse}.
+\end{IEEEproof}
+
+\section{Local Clipped-Potential Comparison on a Conditional Slice}\label{sec:local}
+
+In this section we work on a single slice of $m \ge 2$ sites with fixed Hamming weight $m q$, where $q \in (0, 1)$ and $mq \in \{1, \dots, m - 1\}$. Let $\nu$ be a strictly positive probability distribution on $\binom{[m]}{mq}$, and write $X = (X_1, \dots, X_m) \sim \nu$. Introduce the local quantities
+\begin{equation}\label{eq:local-defs}
+  x_i := \nu(X_i = 1), \quad b_i := x_i - q, \quad s_i := x_i(1 - x_i), \quad K_{ij} := \Cov_\nu(X_i, X_j),
+\end{equation}
+along with the summed one-bit divergence and the centered conditional-covariance energy
+\begin{equation}\label{eq:AT-defs}
+  A := \sum_{i=1}^m d(x_i, q),
+  \qquad
+  T := \frac{1}{m(m - 1)} \sum_{i \ne j} \frac{\bigl(K_{ij} + s_i/(m - 1)\bigr)^2}{s_i}.
+\end{equation}
+Because $\nu$ is strictly positive on a non-forced slice ($1 \le mq \le m - 1$), every coordinate satisfies $x_i \in (0, 1)$, so $s_i > 0$, and every ordered pair $i \ne j$ has positive two-site flux
+\begin{equation}\label{eq:aij-def}
+  a_{ij} := \nu(X_i = 1, X_j = 0) = x_i(1 - x_j) - K_{ij} > 0.
+\end{equation}
+On forced (deterministic) slices $mq \in \{0, m\}$, we adopt the convention $I_m = A = T = 0$. Notice that $I_m$, $A$, $T$, and $c(q)$ are all invariant under bit complementation $X \mapsto \mathbf{1} - X$ (which replaces $q$ by $1 - q$, $x_i$ by $1 - x_i$, $b_i$ by $-b_i$, and preserves $s_i$ and $K_{ij}$). Without loss of generality we assume $q \in (0, 1/2]$ throughout the rest of this section; for general $q \in (0, 1)$, every occurrence of $q$ in the error denominators below is simply $\tilde{q} := \min(q, 1 - q)$.
+
+We begin with the basic two-site projection and the crude factor-$2$ bound.
+
+\begin{lemma}[Two-Site Projection and Crude Bound]\label{lem:crude-bound}
+  For any strictly positive law $\nu$ on $\binom{[m]}{mq}$ ($m \ge 2$, $1 \le mq \le m - 1$),
+  \begin{equation}\label{eq:two-site-dpi}
+    m I_m \ge \sum_{i \ne j} a_{ij} \log\frac{a_{ij}}{a_{ji}}
+  \end{equation}
+  and
+  \begin{equation}\label{eq:crude-A}
+    A \le 2 I_m.
+  \end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+  For each unordered pair $\{i, j\}$ with $i < j$, projecting $\nu$ and $\nu^{ij}$ onto the two-bit marginal $(X_i, X_j)$ and applying the data-processing inequality for KL divergence gives
+  \[
+    D(\nu\|\nu^{ij})
+    \ge a_{ij}\log\frac{a_{ij}}{a_{ji}} + a_{ji}\log\frac{a_{ji}}{a_{ij}}.
+  \]
+  Summing over all $i < j$ yields~\eqref{eq:two-site-dpi}. For each fixed $i \in [m]$, the conservation law $\sum_{j=1}^m X_j = mq$ implies
+  \begin{align*}
+    \sum_{j \ne i} a_{ij}
+    &= \E_\nu\bigl[X_i (m - mq - (1 - X_i))\bigr] = m(1 - q)x_i, \\
+    \sum_{j \ne i} a_{ji}
+    &= \E_\nu\bigl[(1 - X_i)(mq - X_i)\bigr] = mq(1 - x_i).
+  \end{align*}
+  Applying the log-sum inequality to each row $i$ of~\eqref{eq:two-site-dpi} gives
+  \[
+    m I_m \ge \sum_{i=1}^m m(1 - q)x_i \log\frac{(1 - q)x_i}{q(1 - x_i)}
+    = m(1 - q)\sum_{i=1}^m x_i\bigl(\ell(x_i) - \ell(q)\bigr).
+  \]
+  Applying the log-sum inequality to each column $j$ (equivalently, swapping $a_{ij}$ and $a_{ji}$ via the symmetry of~\eqref{eq:two-site-dpi}) gives
+  \[
+    m I_m \ge \sum_{j=1}^m mq(1 - x_j)\log\frac{q(1 - x_j)}{(1 - q)x_j}
+    = -mq\sum_{j=1}^m (1 - x_j)\bigl(\ell(x_j) - \ell(q)\bigr).
+  \]
+  Adding the two inequalities yields
+  \[
+    2 m I_m \ge m \sum_{i=1}^m \bigl((1 - q)x_i - q(1 - x_i)\bigr)\bigl(\ell(x_i) - \ell(q)\bigr)
+    = m \sum_{i=1}^m b_i\bigl(\ell(x_i) - \ell(q)\bigr).
+  \]
+  Since $b_i(\ell(x_i) - \ell(q)) = d(x_i, q) + d(q, x_i) \ge d(x_i, q)$, dividing by $m$ gives $A \le 2 I_m$.
+\end{IEEEproof}
+
+Notice that the last line of the proof above actually gives $2 I_m \ge c(q) A$, illustrating the exact factor-of-$2$ double-counting barrier. To remove this factor of $2$, we introduce clipped log-odds potentials. For $q \in (0, 1/2]$, define the asymmetric clipping thresholds
+\begin{equation}\label{eq:clip-thresholds}
+  L_- := -c(q)\frac{-\log(1 - q)}{q},
+  \qquad
+  L_+ := c(q)\frac{\log(1/q)}{1 - q}.
+\end{equation}
+For each $i \in [m]$, define the clipped log-odds shift $h_i$, the clipped odds $r_i$, the clipped probability $y_i$, and the centered odds perturbations $u_i, v_i$ by
+\begin{align}
+  h_i &:= \min\!\bigl(L_+,\, \max(L_-,\, \ell(x_i) - \ell(q))\bigr), \label{eq:hi-def}\\
+  r_i &:= \exp\bigl(\ell(q) + h_i\bigr), \qquad r_* := \frac{q}{1 - q}, \qquad y_i := \frac{r_i}{1 + r_i}, \label{eq:ri-def}\\
+  u_i &:= r_i - r_*, \qquad v_i := \frac{1}{r_i} - \frac{1}{r_*}. \label{eq:ui-vi-def}
+\end{align}
+
+\begin{lemma}[Explicit Clipping Bounds]\label{lem:clip-bounds}
+  For $q \in (0, 1/2]$ and every $x_i \in (0, 1)$, the quantities in~\eqref{eq:clip-thresholds}--\eqref{eq:ui-vi-def} satisfy:
+  \begin{enumerate}
+    \item[(a)] $b_i h_i \ge c(q)\, d(x_i, q)$;
+    \item[(b)] $\dfrac{q}{16} < \dfrac{q}{16(1 - q)} \le r_i \le 16$ and $y_i$ lies between $q$ and $x_i$ with $\dfrac{q}{16} < y_i \le \dfrac{16}{17}$;
+    \item[(c)] $|u_i| \le 34\, |b_i|$, $s_i |v_i| \le \dfrac{2|b_i|}{q}$, and $s_i v_i^2 \le \dfrac{32\, d(x_i, q)}{q^2}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+  (a) If $h_i = \ell(x_i) - \ell(q)$ (unclipped), then $b_i h_i \ge c(q) d(x_i, q)$ holds directly by the definition~\eqref{eq:c-def} of $c(q)$. If $h_i$ is lower-clipped, then $\ell(x_i) - \ell(q) < L_- < 0$, so $0 < x_i < q$ and $b_i = -(q - x_i) < 0$. By convexity of $x \mapsto d(x, q)$ on $[0, q]$ with $d(q, q) = 0$ and $d(0, q) = -\log(1 - q)$, the secant bound gives $d(x_i, q) \le \frac{q - x_i}{q}(-\log(1 - q))$, hence
+  \[
+    b_i h_i = (q - x_i)(-L_-) = c(q)\frac{q - x_i}{q}\bigl(-\log(1 - q)\bigr) \ge c(q)\, d(x_i, q).
+  \]
+  Similarly, if $h_i$ is upper-clipped, then $q < x_i < 1$, and convexity of $d(\cdot, q)$ on $[q, 1]$ with $d(1, q) = \log(1/q)$ gives $d(x_i, q) \le \frac{x_i - q}{1 - q}\log(1/q)$, so
+  \[
+    b_i h_i = (x_i - q) L_+ = c(q)\frac{x_i - q}{1 - q}\log(1/q) \ge c(q)\, d(x_i, q).
+  \]
+
+  (b) Because $L_- < 0 < L_+$, $h_i$ lies between $0$ and $\ell(x_i) - \ell(q)$, so $r_i = \exp(\ell(q) + h_i)$ lies between $r_*$ and $\frac{x_i}{1 - x_i}$, and hence $y_i = r_i/(1 + r_i)$ lies between $q$ and $x_i$. For the lower bound on $r_i$, since $q \mapsto -\log(1 - q)$ is convex and vanishes at $0$, the slope $\frac{-\log(1 - q)}{q}$ is increasing on $(0, 1/2]$, attaining its maximum $2\log 2$ at $q = 1/2$. As $c(q) \le 2$, we have $|L_-| \le 4\log 2$, so
+  \[
+    r_i \ge \frac{q}{1 - q} e^{-4\log 2} = \frac{q}{16(1 - q)} > \frac{q}{16},
+  \]
+  and since $r \mapsto r/(1 + r)$ is increasing,
+  \[
+    y_i \ge \frac{q / (16(1 - q))}{1 + q / (16(1 - q))} = \frac{q}{16 - 15q} > \frac{q}{16}.
+  \]
+  For the upper bound on $r_i$, Lemma~\ref{lem:app-clip} in Appendix~\ref{app:analytic} proves $\ell(q) + L_+ \le 4\log 2$ for all $q \in (0, 1/2]$. Hence $r_i \le e^{4\log 2} = 16$ and $y_i = r_i/(1 + r_i) \le 16/17$.
+
+  (c) Since $y_i$ lies between $q$ and $x_i$, $|y_i - q| \le |x_i - q| = |b_i|$. Using $1 - y_i \ge 1/17$ and $1 - q \ge 1/2$,
+  \[
+    |u_i| = \left|\frac{y_i}{1 - y_i} - \frac{q}{1 - q}\right|
+    = \frac{|y_i - q|}{(1 - y_i)(1 - q)}
+    \le \frac{|b_i|}{(1/17)(1/2)} = 34\, |b_i|.
+  \]
+  For $v_i$, observe that
+  \[
+    |v_i| = \left|\frac{1 - y_i}{y_i} - \frac{1 - q}{q}\right| = \frac{|y_i - q|}{q y_i} \le \frac{|b_i|}{q y_i}.
+  \]
+  We now consider the two cases $x_i \le q$ and $x_i > q$, using $s_i = x_i(1 - x_i) \le x_i$ and the elementary lower bound $d(x_i, q) \ge \frac{b_i^2}{2\max(x_i, q)}$ (Lemma~\ref{lem:app-kl} in Appendix~\ref{app:analytic}):
+  \begin{itemize}
+    \item If $x_i \le q$, then $x_i \le y_i \le q$ and $y_i > q/16$, so $x_i/y_i \le 1$ and hence
+      \[
+        s_i |v_i| \le \frac{x_i}{y_i}\frac{|b_i|}{q} \le \frac{|b_i|}{q},
+        \qquad
+        s_i v_i^2 \le \frac{x_i}{y_i}\frac{b_i^2}{q^2 y_i} \le \frac{16\, b_i^2}{q^3} \le \frac{32\, d(x_i, q)}{q^2}.
+      \]
+    \item If $x_i > q$, then either $h_i$ is unclipped, in which case $y_i = x_i$, or $h_i = L_+$. In the latter case, since $c(q) \ge 1$,
+      \[
+        \ell(q) + L_+ = -\log(1 - q) + \frac{(c(q) - 1 + q)\log(1/q)}{1 - q} > 0,
+      \]
+      so $r_i > 1$ and $y_i > 1/2 > x_i/2$. Thus $y_i \ge x_i/2$ always holds when $x_i > q$, giving
+      \[
+        s_i |v_i| \le \frac{x_i}{y_i}\frac{|b_i|}{q} \le \frac{2|b_i|}{q},
+        \qquad
+        s_i v_i^2 \le \frac{x_i}{y_i}\frac{b_i^2}{q^2 y_i} \le \frac{4 b_i^2}{q^2 x_i} \le \frac{8\, d(x_i, q)}{q^2}.
+      \]
+  \end{itemize}
+  Combining both cases completes the proof.
+\end{IEEEproof}
+
+We now establish the main local slice inequality with explicit universal constants.
+
+\begin{proposition}[Local Clipped-Potential Slice Inequality]\label{prop:local}
+  For any integer $m \ge 2$, any $q \in (0, 1)$ with $mq \in \{1, \dots, m - 1\}$, and any strictly positive probability law $\nu$ on $\binom{[m]}{mq}$, let $\tilde{q} := \min(q, 1 - q)$. Then
+  \begin{equation}\label{eq:local-ineq}
+    c(q)\, A \le I_m + \frac{68\, A}{m \tilde{q}} + 136\sqrt{2}\,\sqrt{\frac{m A T}{\tilde{q}}}.
+  \end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+  By complementation invariance we may assume $q \in (0, 1/2]$, so $\tilde{q} = q$. Apply the Fenchel--Young inequality
+  \[
+    a\log\frac{a}{b} \ge a z - b(e^z - 1) + a - b \qquad (a, b > 0,\; z \in \R),
+  \]
+  which follows from $e^u \ge 1 + u$ at $u = z - \log(a/b)$, to each ordered pair $(i, j)$ ($i \ne j$) in~\eqref{eq:two-site-dpi} with $a = a_{ij}$, $b = a_{ji}$, and $z = h_i - h_j$. Because $\sum_{i \ne j} (a_{ij} - a_{ji}) = 0$ by antisymmetry and $e^{h_i - h_j} = r_i / r_j$, this yields
+  \begin{equation}\label{eq:fenchel-step}
+    m I_m \ge \sum_{i \ne j} a_{ij}(h_i - h_j) - \sum_{i \ne j} a_{ji}\!\left(\frac{r_i}{r_j} - 1\right).
+  \end{equation}
+  We simplify each of the two sums on the right-hand side of~\eqref{eq:fenchel-step}.
+
+  \emph{Linear term.} Using the row and column sums from Lemma~\ref{lem:crude-bound},
+  \begin{align*}
+    \sum_{i \ne j} a_{ij}(h_i - h_j)
+    &= \sum_{i=1}^m h_i \sum_{j \ne i} (a_{ij} - a_{ji}) \\
+    &= \sum_{i=1}^m h_i \bigl(m(1 - q)x_i - mq(1 - x_i)\bigr)
+    = m \sum_{i=1}^m b_i h_i \ge m c(q)\, A,
+  \end{align*}
+  where the final step uses Lemma~\ref{lem:clip-bounds}(a).
+
+  \emph{Exponential term.} Substitute $a_{ji} = x_j(1 - x_i) - K_{ji} = x_j(1 - x_i) - K_{ij}$ (by symmetry $K_{ji} = K_{ij}$) into the second sum in~\eqref{eq:fenchel-step}:
+  \begin{equation}\label{eq:exp-split}
+    -\sum_{i \ne j} a_{ji}\!\left(\frac{r_i}{r_j} - 1\right)
+    = -\sum_{i \ne j} x_j(1 - x_i)\!\left(\frac{r_i}{r_j} - 1\right)
+    + \sum_{i \ne j} K_{ij}\!\left(\frac{r_i}{r_j} - 1\right).
+  \end{equation}
+  We claim that the independent-product sum has favorable sign:
+  \begin{equation}\label{eq:indep-sign}
+    -\sum_{i \ne j} x_j(1 - x_i)\!\left(\frac{r_i}{r_j} - 1\right) \ge 0.
+  \end{equation}
+  Indeed, pair each unordered pair $\{i, j\}$ assuming without loss of generality that $x_i \ge x_j$. Because the clipping map $z \mapsto \min(L_+, \max(L_-, z))$ is nondecreasing and $1$-Lipschitz, we have $0 \le h_i - h_j \le \ell(x_i) - \ell(x_j)$, and exponentiating gives
+  \[
+    1 \le \frac{r_i}{r_j} \le \frac{x_i(1 - x_j)}{x_j(1 - x_i)}.
+  \]
+  Setting $\rho := r_i / r_j \ge 1$, the combined contribution of $(i, j)$ and $(j, i)$ to the left-hand side of~\eqref{eq:indep-sign} is
+  \begin{align*}
+    -x_j(1 - x_i)(\rho - 1) - x_i(1 - x_j)\!\left(\frac{1}{\rho} - 1\right)
+    &= \frac{\rho - 1}{\rho}\bigl(x_i(1 - x_j) - \rho\, x_j(1 - x_i)\bigr) \ge 0,
+  \end{align*}
+  proving~\eqref{eq:indep-sign}.
+
+  For the covariance sum in~\eqref{eq:exp-split}, swap the dummy indices $i \leftrightarrow j$, include the vanishing diagonal terms $K_{ii}(r_i/r_i - 1) = 0$, and use the conservation identity $\sum_{j=1}^m K_{ij} = \Cov_\nu(X_i, mq) = 0$ (i.e., $K\mathbf{1} = 0$) to center both factors around $r_*$ and $1/r_*$:
+  \begin{equation}\label{eq:cov-center}
+    \sum_{i \ne j} K_{ij}\!\left(\frac{r_i}{r_j} - 1\right)
+    = \sum_{i, j=1}^m K_{ij} \frac{r_j}{r_i}
+    = \sum_{i, j=1}^m K_{ij}\!\left(\frac{1}{r_i} - \frac{1}{r_*}\right)(r_j - r_*)
+    = \sum_{i, j=1}^m K_{ij} v_i u_j.
+  \end{equation}
+  Combining~\eqref{eq:fenchel-step}--\eqref{eq:cov-center} yields
+  \begin{equation}\label{eq:master-local}
+    m I_m \ge m c(q)\, A + \sum_{i, j=1}^m K_{ij} v_i u_j.
+  \end{equation}
+
+  \emph{Bounding the covariance remainder.} In each row $i$, separate the diagonal entry $K_{ii} = s_i$ and the equilibrium off-diagonal baseline $-s_i/(m - 1)$:
+  \begin{equation}\label{eq:cov-decomp}
+    \sum_{i, j=1}^m K_{ij} v_i u_j
+    = \sum_{i=1}^m s_i v_i\!\left(u_i - \frac{1}{m - 1}\sum_{j \ne i} u_j\right)
+    + \sum_{i \ne j} \!\left(K_{ij} + \frac{s_i}{m - 1}\right) v_i u_j.
+  \end{equation}
+  For the first sum in~\eqref{eq:cov-decomp}, Lemma~\ref{lem:clip-bounds}(c), the elementary inequality $2|b_i b_j| \le b_i^2 + b_j^2$, and the Pinsker bound $2 b_i^2 \le d(x_i, q)$ (Lemma~\ref{lem:app-kl} in Appendix~\ref{app:analytic}) give
+  \begin{align}
+    \left|\sum_{i=1}^m s_i v_i\!\left(u_i - \frac{1}{m - 1}\sum_{j \ne i} u_j\right)\right|
+    &\le \sum_{i=1}^m \frac{2|b_i|}{q}\cdot 34\!\left(|b_i| + \frac{1}{m - 1}\sum_{j \ne i} |b_j|\right) \nonumber\\
+    &\le \frac{68}{q} \cdot 2 \sum_{i=1}^m b_i^2
+    \le \frac{68\, A}{q}. \label{eq:diag-bound}
+  \end{align}
+  For the second (residual) sum in~\eqref{eq:cov-decomp}, write the summand as $\frac{K_{ij} + s_i/(m-1)}{\sqrt{s_i}} \cdot (\sqrt{s_i}\, v_i u_j)$ and apply the Cauchy--Schwarz inequality over all ordered pairs $i \ne j$:
+  \begin{align*}
+    \left|\sum_{i \ne j} \!\left(K_{ij} + \frac{s_i}{m - 1}\right) v_i u_j\right|
+    &\le \sqrt{m(m - 1)T}\,
+    \left(\sum_{i=1}^m s_i v_i^2\right)^{1/2}
+    \left(\sum_{j=1}^m u_j^2\right)^{1/2}.
+  \end{align*}
+  By Lemma~\ref{lem:clip-bounds}(c), $\sum_i s_i v_i^2 \le 32 A / q^2$ and $\sum_j u_j^2 \le 34^2 \sum_j b_j^2$. Moreover, since $x_j \in (0, 1)$ and $\sum_j x_j = mq$, we have $\sum_j b_j^2 = \sum_j x_j^2 - mq^2 \le \sum_j x_j = mq$. Substituting these bounds together with $\sqrt{m(m - 1)} \le m$ gives
+  \begin{equation}\label{eq:res-bound}
+    \left|\sum_{i \ne j} \!\left(K_{ij} + \frac{s_i}{m - 1}\right) v_i u_j\right|
+    \le m\sqrt{T} \cdot \frac{\sqrt{32\, A}}{q} \cdot 34\sqrt{mq}
+    = 136\sqrt{2}\, m \sqrt{\frac{m A T}{q}}.
+  \end{equation}
+  Inserting~\eqref{eq:cov-decomp}--\eqref{eq:res-bound} into~\eqref{eq:master-local} and dividing by $m$ proves~\eqref{eq:local-ineq}.
+\end{IEEEproof}
+
+\section{Random-Order Coordinate Revelation and Proof of Theorem~\ref{thm:main}(a)}\label{sec:revelation}
+
+Fix $n \ge 2$, $1 \le k \le n/2$, and a strictly positive probability distribution $\nu$ on $\binom{[n]}{k}$, and write $H := D(\nu\|\mu)$ and $p := k/n \le 1/2$. Let $X \sim \nu$, and independently choose a uniformly random permutation $\sigma$ of $[n]$. Reveal the coordinates of $X$ sequentially in the order $\sigma(1), \sigma(2), \dots, \sigma(n)$.
+
+At \emph{stage} $m \in \{1, \dots, n\}$, exactly $n - m$ coordinates have been revealed and $m$ coordinates $U_m := \{\sigma(n - m + 1), \dots, \sigma(n)\}$ remain unseen. Let $\cF_m$ denote the $\sigma$-algebra generated by the ordered tuple of revealed indices and their observed values $\bigl((\sigma(1), X_{\sigma(1)}), \dots, (\sigma(n - m), X_{\sigma(n - m)})\bigr)$. Conditioned on $\cF_m$, the unseen bits $X|_{U_m}$ follow a strictly positive law $\nu_m$ on the $m$-site slice of Hamming weight $m q_m := k - \sum_{r=1}^{n-m} X_{\sigma(r)}$, with remaining occupation fraction $q_m \in \{0, 1/m, \dots, 1\}$. Let $A_m, I_m, T_m$ denote the local quantities of Section~\ref{sec:local} evaluated on the conditional law $\nu_m$ (with $A_m = I_m = T_m = 0$ on forced slices $q_m \in \{0, 1\}$), and define the mean squared marginal deviation
+\begin{equation}\label{eq:Bm-def}
+  B_m := \frac{1}{m} \sum_{i \in U_m} (x_i^{(m)} - q_m)^2,
+\end{equation}
+where $x_i^{(m)} := \nu_m(X_i = 1)$ for $i \in U_m$ (note $B_1 = 0$ identically, since $X_i = q_1$ deterministically when $m = 1$).
+
+\begin{lemma}[Exact Random-Order Revelation Identities]\label{lem:revelation}
+  Under the random-order coordinate revelation of $X \sim \nu$:
+  \begin{enumerate}
+    \item[(a)] \emph{(KL chain rule)}
+      \begin{equation}\label{eq:chain-rule}
+        H = D(\nu\|\mu) = \sum_{m=2}^n \E\!\left[\frac{A_m}{m}\right].
+      \end{equation}
+    \item[(b)] \emph{(Weighted Dirichlet energy identity)} For every $m \in \{2, \dots, n\}$ and every function $g : \{0, 1, \dots, m\} \to \R$,
+      \begin{equation}\label{eq:energy-reweight}
+        \E\!\left[I_m\, g(mq_m)\right] = \frac{m - 1}{n - 1}\, I_n\, \E\!\left[g(J_m)\right],
+      \end{equation}
+      where $J_m \sim 1 + \operatorname{Hypergeom}(n - 2, k - 1, m - 2)$ (population $n - 2$, successes $k - 1$, draws $m - 2$; for $n = 2$, $J_2 := 1$). In particular, for every $m \in \{2, \dots, n\}$,
+      \begin{equation}\label{eq:Am-bound}
+        \E\!\left[\frac{A_m}{m}\right] \le \frac{2(m - 1)}{m(n - 1)}\, I_n \le \frac{2 I_n}{n}.
+      \end{equation}
+    \item[(c)] \emph{(Telescoping variance-reduction identity)} For every $m \in \{2, \dots, n\}$,
+      \begin{equation}\label{eq:Bm-recursion}
+        \E[B_{m - 1} \mid \cF_m] = \left(1 - \frac{1}{(m - 1)^2}\right) B_m + T_m,
+      \end{equation}
+      and consequently
+      \begin{equation}\label{eq:Tm-sum}
+        \sum_{m=2}^n \E[T_m] = -B_n + \sum_{m=2}^n \frac{\E[B_m]}{(m - 1)^2} \le \frac{I_n}{n}.
+      \end{equation}
+  \end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+  (a) For any fixed ordering $\sigma$ of $[n]$, the chain rule for KL divergence against the uniform slice $\mu$ gives $D(\nu\|\mu) = \sum_{m=2}^n \E[d(x_{\sigma(n-m+1)}^{(m)}, q_m)]$, because under $\mu$ conditioned on the first $n - m$ revealed bits, the next bit is Bernoulli$(q_m)$, and the last bit ($m = 1$) is determined. Averaging over the uniformly random choice of the next coordinate $\sigma(n - m + 1) \in U_m$ conditioned on $\cF_m$ yields~\eqref{eq:chain-rule}.
+
+  (b) By~\eqref{eq:In-identity} applied to each conditional slice $\nu_m$, for a fixed realization $E_m$ of the revealed prefix $\cF_m$ with positive probability $P(E_m)$ and unseen set $U_m$,
+  \[
+    I_m = \frac{1}{m} \sum_{\substack{\{S, S'\} \in E(J(n, k)) \\ S|_{[n]\setminus U_m} = S'|_{[n]\setminus U_m} = E_m}}
+    \left(\frac{\nu(S)}{P(E_m)} - \frac{\nu(S')}{P(E_m)}\right)
+    \log\frac{\nu(S)}{\nu(S')},
+  \]
+  because the common normalizer $P(E_m)$ cancels inside the logarithm and any pair $\{S, S'\}$ differing at two sites in $U_m$ agrees on all revealed sites $[n] \setminus U_m$. Multiplying by $P(E_m) g(mq_m)$ and summing over all prefixes $E_m$ and all choices of the $(n - m)$-set $[n] \setminus U_m$ (which occurs with probability $\binom{n}{m}^{-1}$), each unordered edge $\{S, S'\} \in E(J(n, k))$ appears precisely when both of its swapped sites lie in $U_m$. For a fixed edge $\{S, S'\}$, let $i, j$ be the two sites where $S$ and $S'$ differ. The probability that $\{i, j\} \subseteq U_m$ is $\frac{m(m - 1)}{n(n - 1)}$. Conditioned on $\{i, j\} \subseteq U_m$, the remaining $m - 2$ sites of $U_m \setminus \{i, j\}$ form a uniform $(m - 2)$-subset of $[n] \setminus \{i, j\}$, among which $S$ (and $S'$) has exactly $k - 1$ ones. Because $S$ has exactly one $1$ among $\{i, j\}$, the remaining number of ones $mq_m$ has law $J_m \sim 1 + \operatorname{Hypergeom}(n - 2, k - 1, m - 2)$, independent of $\{S, S'\}$. Thus
+  \begin{align*}
+    \E\!\left[I_m\, g(mq_m)\right]
+    &= \frac{1}{m}\cdot \frac{m(m - 1)}{n(n - 1)} \sum_{\{S, S'\} \in E(J(n, k))}
+    \bigl(\nu(S) - \nu(S')\bigr)\log\frac{\nu(S)}{\nu(S')} \cdot \E\!\left[g(J_m)\right] \\
+    &= \frac{m - 1}{n - 1}\, I_n\, \E\!\left[g(J_m)\right],
+  \end{align*}
+  proving~\eqref{eq:energy-reweight}. Taking $g \equiv 1$ together with Lemma~\ref{lem:crude-bound} ($A_m \le 2 I_m$) gives
+  \[
+    \E\!\left[\frac{A_m}{m}\right]
+    \le \frac{2}{m}\E[I_m]
+    = \frac{2(m - 1)}{m(n - 1)} I_n
+    \le \frac{2 I_n}{n},
+  \]
+  where the final inequality uses $\frac{m - 1}{m} = 1 - \frac{1}{m} \le 1 - \frac{1}{n} = \frac{n - 1}{n}$ for $2 \le m \le n$.
+
+  (c) Condition on $\cF_m$. On a forced slice ($q_m \in \{0, 1\}$), $B_m = T_m = B_{m - 1} = 0$ identically. Otherwise $1 \le mq_m \le m - 1$, and drop superscripts $(m)$ for readability. Let $i \in U_m$ be the uniformly random coordinate revealed next. Since $X_i$ is binary with mean $x_i$ and variance $s_i > 0$, conditional expectation of any $X_j$ ($j \in U_m \setminus \{i\}$) given $X_i$ is affine:
+  \[
+    \E[X_j \mid \cF_m, i, X_i] = x_j + \frac{K_{ij}}{s_i}(X_i - x_i).
+  \]
+  The new remaining occupation fraction is $q_{m - 1} = \frac{mq_m - X_i}{m - 1} = q_m - \frac{X_i - q_m}{m - 1} = q_m - \frac{b_i}{m - 1} - \frac{X_i - x_i}{m - 1}$. Subtracting gives the new marginal deviation at site $j \ne i$:
+  \[
+    x_j^{(m - 1)} - q_{m - 1}
+    = \left(b_j + \frac{b_i}{m - 1}\right)
+    + \left(\frac{K_{ij}}{s_i} + \frac{1}{m - 1}\right)(X_i - x_i).
+  \]
+  Because $\E[X_i - x_i \mid \cF_m, i] = 0$ and $\E[(X_i - x_i)^2 \mid \cF_m, i] = s_i$, squaring and taking expectation over $X_i$ gives
+  \[
+    \E\!\left[(x_j^{(m - 1)} - q_{m - 1})^2 \;\middle|\; \cF_m, i\right]
+    = \left(b_j + \frac{b_i}{m - 1}\right)^2
+    + \frac{\bigl(K_{ij} + s_i/(m - 1)\bigr)^2}{s_i}.
+  \]
+  Averaging over the $m(m - 1)$ ordered pairs $(i, j)$ of distinct elements in $U_m$, the second term yields precisely $T_m$, while for the first term, using $\sum_{i \in U_m} b_i = 0$ (so $\sum_{i \ne j} b_i b_j = -\sum_i b_i^2 = -m B_m$),
+  \begin{align*}
+    \frac{1}{m(m - 1)} \sum_{i \ne j} \left(b_j^2 + \frac{2 b_i b_j}{m - 1} + \frac{b_i^2}{(m - 1)^2}\right)
+    &= B_m - \frac{2 B_m}{(m - 1)^2} + \frac{B_m}{(m - 1)^2} \\
+    &= \left(1 - \frac{1}{(m - 1)^2}\right) B_m.
+  \end{align*}
+  This establishes~\eqref{eq:Bm-recursion}. Taking total expectations, rearranging as $\E[T_m] = \E[B_{m - 1}] - \E[B_m] + \frac{\E[B_m]}{(m - 1)^2}$, and summing over $m = 2, \dots, n$ (with $B_1 = 0$) gives the equality in~\eqref{eq:Tm-sum}. Finally, by Lemma~\ref{lem:app-kl} ($2 b_i^2 \le d(x_i, q_m)$) and the middle bound in~\eqref{eq:Am-bound},
+  \[
+    \E[B_m] \le \frac{1}{2}\E\!\left[\frac{A_m}{m}\right] \le \frac{m - 1}{m(n - 1)}\, I_n.
+  \]
+  Substituting this into~\eqref{eq:Tm-sum} and dropping $-B_n \le 0$ yields the exact telescoping bound
+  \[
+    \sum_{m=2}^n \E[T_m]
+    \le \frac{I_n}{n - 1} \sum_{m=2}^n \frac{1}{m(m - 1)}
+    = \frac{I_n}{n - 1}\left(1 - \frac{1}{n}\right)
+    = \frac{I_n}{n}.
+  \]
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}(a)]
+  By complementation symmetry, assume $1 \le k \le n/2$, so $k_* = k$ and $p = k/n \le 1/2$. Let $\nu > 0$ be any non-uniform law on $\binom{[n]}{k}$ with $H = D(\nu\|\mu)$ and $I_n = I_n(\nu)$. We split the stages $m \in \{2, \dots, n\}$ in~\eqref{eq:chain-rule} at $m_0 := \lceil n/k \rceil$ (note $m_0 \ge 2$ since $k \le n/2$).
+
+  \emph{Step 1: Small stages ($2 \le m < n/k$).} The number of integers $m$ with $2 \le m < n/k$ is $m_0 - 2 < n/k$. Since $c(p) \le 2$ and $\E[A_m/m] \le 2 I_n/n$ by~\eqref{eq:Am-bound},
+  \begin{equation}\label{eq:small-stages}
+    \sum_{2 \le m < n/k} c(p)\, \E\!\left[\frac{A_m}{m}\right]
+    \le \frac{n}{k} \cdot 2 \cdot \frac{2 I_n}{n}
+    = \frac{4 I_n}{k}
+    \le \frac{4 I_n}{\sqrt{k}}.
+  \end{equation}
+
+  \emph{Step 2: Large stages ($m_0 \le m \le n$, so $mp \ge 1$).} Call stage $m$ \emph{good} if $|q_m - p| \le p/2$, and \emph{bad} otherwise. On a good stage, since $p \le 1/2$, we have $q_m \in [p/2, 3p/2] \subseteq [p/2, 3/4]$, hence $\tilde{q}_m = \min(q_m, 1 - q_m) \ge \min(p/2, 1/4) = p/2$. Moreover, on $[p/2, 3/4]$ the concave function $\xi(1 - \xi)$ attains its minimum at an endpoint and satisfies
+  \[
+    \xi(1 - \xi) \ge \min\!\left(\frac{p}{2}\left(1 - \frac{p}{2}\right),\, \frac{3}{16}\right) \ge \frac{3p}{8}.
+  \]
+  Hence $|\ell(q_m) - \ell(p)| \le \frac{8}{3p}|q_m - p|$. Using $|a - b| \le \max(a, b)\,|\log a - \log b|$ for $a, b > 0$, $c \le 2$, and Lemma~\ref{lem:c-props}(b), we get
+  \[
+    |c(q_m) - c(p)| \le 2|\log c(q_m) - \log c(p)| \le 4|\ell(q_m) - \ell(p)| \le \frac{32}{3}\frac{|q_m - p|}{p}.
+  \]
+  Applying Proposition~\ref{prop:local} divided by $m$ with $\tilde{q}_m \ge p/2$ therefore yields, on every good stage,
+  \begin{equation}\label{eq:large-stage-ineq}
+    c(p)\frac{A_m}{m}
+    \le \frac{I_m}{m}
+    + \frac{32}{3}\frac{|q_m - p|}{p}\frac{A_m}{m}
+    + \frac{136\, A_m}{m^2 p}
+    + 272\sqrt{T_m \frac{A_m}{mp}},
+  \end{equation}
+  where we used $68/(p/2) = 136/p$ and $136\sqrt{2}/\sqrt{p/2} = 272/\sqrt{p}$. On a bad stage ($|q_m - p| > p/2$), the second term on the right-hand side of~\eqref{eq:large-stage-ineq} is already at least $\frac{32}{3}\cdot\frac{1}{2}\frac{A_m}{m} = \frac{16}{3}\frac{A_m}{m} \ge c(p)\frac{A_m}{m}$, while all other terms are nonnegative. Hence~\eqref{eq:large-stage-ineq} holds unconditionally on every stage $m \ge m_0$.
+
+  \emph{Step 3: Summing expectations over $m_0 \le m \le n$.} We bound the expectation of each of the four terms on the right-hand side of~\eqref{eq:large-stage-ineq}.
+  \begin{enumerate}
+    \item \emph{Leading energy term.} By~\eqref{eq:energy-reweight} with $g \equiv 1$, $\E[I_m/m] = \frac{m - 1}{m(n - 1)}I_n \le \frac{I_n}{n - 1}$. Summing over the at most $n - 1$ indices $m \in \{m_0, \dots, n\} \subseteq \{2, \dots, n\}$ gives
+      \begin{equation}\label{eq:term1}
+        \sum_{m = m_0}^n \E\!\left[\frac{I_m}{m}\right] \le I_n.
+      \end{equation}
+    \item \emph{Concentration of $q_m$ around $p$.} Using $A_m \le 2 I_m$ (Lemma~\ref{lem:crude-bound}) and~\eqref{eq:energy-reweight} with $g(r) = |r/m - p| = |r - mp|/m$,
+      \begin{align*}
+        \E\!\left[\frac{|q_m - p|}{p}\frac{A_m}{m}\right]
+        &\le \frac{2}{mp}\E\!\left[|q_m - p|\, I_m\right] \\
+        &= \frac{2(m - 1)}{m^2 p(n - 1)} I_n\, \E\!\left[|J_m - mp|\right]
+        \le \frac{2 I_n}{m p n}\, \E\!\left[|J_m - mp|\right],
+      \end{align*}
+      where the last inequality again uses $\frac{m - 1}{m} \le \frac{n - 1}{n}$. We bound $\E[|J_m - mp|] \le |\E[J_m] - mp| + \sqrt{\Var(J_m)}$. For $n = 2$, $k = 1$, $m = 2$, we have $J_2 = 1 = mp$ deterministically. For $n \ge 3$, $J_m \sim 1 + \operatorname{Hypergeom}(n - 2, k - 1, m - 2)$ has mean
+      \[
+        \E[J_m] - mp
+        = 1 + \frac{(m - 2)(k - 1)}{n - 2} - \frac{mk}{n}
+        = \frac{(n - m)(n - 2k)}{n(n - 2)}
+        = (1 - 2p)\frac{n - m}{n - 2} \in [0, 1],
+      \]
+      since $p \le 1/2$ and $2 \le m \le n$. For the variance, if $n = 3$ then $k = 1$ and $J_m = 1$ deterministically ($\Var(J_m) = 0$); if $n \ge 4$, the standard hypergeometric variance formula (with finite-population factor $\frac{n - m}{n - 3} \le 1$ for $m \ge 3$, and $m - 2 = 0$ for $m = 2$) gives
+      \[
+        \Var(J_m)
+        = (m - 2)\frac{k - 1}{n - 2}\left(1 - \frac{k - 1}{n - 2}\right)\frac{n - m}{n - 3}
+        \le (m - 2)\frac{k - 1}{n - 2}
+        \le (m - 2)\frac{k}{n}
+        \le mp,
+      \]
+      where $\frac{k - 1}{n - 2} \le \frac{k}{n}$ holds precisely because $2k \le n$ (i.e., $k \le n/2$). Since $mp \ge 1$ for $m \ge m_0$, we conclude $\E[|J_m - mp|] \le 1 + \sqrt{mp} \le 2\sqrt{mp}$. Therefore,
+      \begin{align}
+        \frac{32}{3}\sum_{m = m_0}^n \E\!\left[\frac{|q_m - p|}{p}\frac{A_m}{m}\right]
+        &\le \frac{128}{3}\frac{I_n}{n\sqrt{p}} \sum_{m = 2}^n m^{-1/2} \nonumber\\
+        &\le \frac{128}{3}\frac{I_n}{n\sqrt{p}} \int_1^n x^{-1/2}\,dx
+        \le \frac{256}{3}\frac{I_n}{\sqrt{k}}. \label{eq:term2}
+      \end{align}
+    \item \emph{Diagonal and equilibrium-covariance term.} Using $\E[A_m/m] \le 2 I_n/n$ from~\eqref{eq:Am-bound},
+      \[
+        136\sum_{m = m_0}^n \E\!\left[\frac{A_m}{m^2 p}\right]
+        \le \frac{272\, I_n}{np} \sum_{m = m_0}^n \frac{1}{m}
+        = \frac{272\, I_n}{k} \sum_{m = m_0}^n \frac{1}{m}.
+      \]
+      Because $m_0 = \lceil n/k \rceil \ge \max(2, n/k)$, we have
+      \[
+        \sum_{m = m_0}^n \frac{1}{m}
+        \le \frac{1}{m_0} + \int_{m_0}^n \frac{dx}{x}
+        \le \frac{1}{2} + \log\frac{n}{m_0}
+        \le \frac{1}{2} + \log k.
+      \]
+      For all $x \ge 1$, the function $(\frac{1}{2} + \log x)/\sqrt{x}$ attains its global maximum at $x = e^{3/2}$ with value $2 e^{-3/4} < 0.945 < 1$, so $(\frac{1}{2} + \log k)/k \le 1/\sqrt{k}$. Hence
+      \begin{equation}\label{eq:term3}
+        136\sum_{m = m_0}^n \E\!\left[\frac{A_m}{m^2 p}\right]
+        \le \frac{272\, I_n}{\sqrt{k}}.
+      \end{equation}
+    \item \emph{Residual covariance term.} Applying the Cauchy--Schwarz inequality over both stages and histories, then~\eqref{eq:Tm-sum} and~\eqref{eq:Am-bound},
+      \begin{align}
+        272\sum_{m = m_0}^n \E\!\left[\sqrt{T_m\frac{A_m}{mp}}\right]
+        &\le 272\left(\sum_{m=2}^n \E[T_m]\right)^{1/2}
+        \left(\frac{1}{p}\sum_{m = m_0}^n \E\!\left[\frac{A_m}{m}\right]\right)^{1/2} \nonumber\\
+        &\le 272\sqrt{\frac{I_n}{n}} \cdot \sqrt{\frac{1}{p} \cdot n \cdot \frac{2 I_n}{n}}
+        = 272\sqrt{2}\,\frac{I_n}{\sqrt{k}}. \label{eq:term4}
+      \end{align}
+  \end{enumerate}
+
+  \emph{Step 4: Conclusion.} Combining~\eqref{eq:chain-rule}, \eqref{eq:small-stages}, and~\eqref{eq:term1}--\eqref{eq:term4} yields
+  \[
+    c(p)\, H \le \left(1 + \frac{C_1}{\sqrt{k}}\right) I_n,
+    \qquad
+    C_1 := 4 + \frac{256}{3} + 272 + 272\sqrt{2} < 746.
+  \]
+  Taking the infimum of $I_n/H$ over all non-uniform $\nu > 0$ gives $R(n, k) \ge c(p)/(1 + C_1/\sqrt{k})$. Together with Lemma~\ref{lem:upper-bound} ($R(n, k) \le c(p)$), $c(p) \le 2$, and $1 - (1 + u)^{-1} \le u$ for $u \ge 0$, we obtain
+  \[
+    0 \le c(p) - R(n, k) \le c(p)\frac{C_1/\sqrt{k}}{1 + C_1/\sqrt{k}} \le \frac{2 C_1}{\sqrt{k}} < \frac{1492}{\sqrt{k}},
+  \]
+  which proves~\eqref{eq:dense-bound}.
+\end{IEEEproof}
+
+\section{Sparse-Slice Bound, Uniformity, and Finite Approximant}\label{sec:sparse}
+
+When $k_*$ is small (such as $k_* = O(1)$), the $O(k_*^{-1/2})$ error in Theorem~\ref{thm:main}(a) is not small. To cover the sparse regime and achieve uniformity over all $1 \le k \le n - 1$, we use a dual revelation scheme that exposes the $k$ \emph{occupied} elements of $S \sim \nu$ in uniformly random order.
+
+Fix $1 \le k \le n/2$, put $N := n - k + 1$, and let $\nu$ be a strictly positive probability law on $\binom{[n]}{k}$. Draw $S \sim \nu$ and list its $k$ elements as a uniformly random permutation $(Y_1, \dots, Y_k)$ of $S$. Let $\widetilde{\nu}$ be the induced law on ordered $k$-tuples of distinct elements of $[n]$, and let $\widetilde{\mu}$ be the corresponding law when $S \sim \mu$ (uniform sampling without replacement from $[n]$). Because the $k!$ orderings of each set $S$ are equiprobable under both $\widetilde{\nu}$ and $\widetilde{\mu}$, we have $D(\widetilde{\nu}\|\widetilde{\mu}) = D(\nu\|\mu) = H$. Let
+\[
+  h_j := \E\!\left[D\!\left(\mathrm{Law}(Y_j \mid Y_1, \dots, Y_{j-1}) \,\|\, \mathrm{Unif}([n] \setminus \{Y_1, \dots, Y_{j-1}\})\right)\right]
+  \qquad (1 \le j \le k)
+\]
+denote the expected conditional KL divergence of draw $j$ relative to the uniform distribution on the $n - j + 1$ remaining elements.
+
+\begin{lemma}[Uniform-Matroid Contraction and Last-Draw Identity]\label{lem:sparse}
+  For any strictly positive law $\nu$ on $\binom{[n]}{k}$ ($1 \le k \le n/2$, $N = n - k + 1$):
+  \begin{enumerate}
+    \item[(a)] $H = \sum_{j=1}^k h_j$, and $h_1 \le h_2 \le \dots \le h_k$; in particular, $h_k \ge H/k$.
+    \item[(b)] Conditioned on the unordered prefix $B := \{Y_1, \dots, Y_{k-1}\}$ of size $k - 1$, let $\pi$ denote the conditional distribution of the last draw $Y_k$ on $[n] \setminus B$, and let $U$ denote the uniform distribution on the $N$ elements of $[n] \setminus B$. Then
+      \begin{equation}\label{eq:last-draw-I}
+        I_n(\nu) = \frac{k N}{n}\, \E\!\left[D(\pi\|U) + D(U\|\pi)\right].
+      \end{equation}
+  \end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+  (a) The identity $H = \sum_{j=1}^k h_j$ is the KL chain rule for $D(\widetilde{\nu}\|\widetilde{\mu})$. To prove $h_j \le h_{j+1}$ for $1 \le j \le k - 1$, fix any prefix $(y_1, \dots, y_{j-1})$ leaving $M := n - j + 1 \ge 2$ available elements, and let $(W_1, W_2) := (Y_j, Y_{j+1})$ conditioned on that prefix. By exchangeability of $(Y_j, \dots, Y_k)$, $W_1$ and $W_2$ have the same marginal distribution $\pi_j$ on the $M$ available elements and satisfy $W_1 \ne W_2$ almost surely. Let $H(\cdot)$ denote Shannon entropy. Then the conditional contributions to $h_j$ and $h_{j+1}$ are
+  \[
+    \log M - H(W_1)
+    \qquad \text{and} \qquad
+    \log(M - 1) - H(W_2 \mid W_1) = \log(M - 1) - H(W_1) + I(W_1; W_2),
+  \]
+  respectively, where $I(W_1; W_2) = D(P_{W_1, W_2}\,\|\,\pi_j \otimes \pi_j)$ is the conditional mutual information. Projecting $P_{W_1, W_2}$ and $\pi_j \otimes \pi_j$ onto the event $\{W_1 \ne W_2\}$ (which has probability $1$ under $P_{W_1, W_2}$ and probability $1 - \sum_i \pi_j(i)^2$ under $\pi_j \otimes \pi_j$) via the data-processing inequality, and applying Cauchy--Schwarz ($\sum_i \pi_j(i)^2 \ge 1/M$), gives
+  \[
+    I(W_1; W_2) \ge -\log\!\left(1 - \sum_i \pi_j(i)^2\right) \ge -\log\!\left(1 - \frac{1}{M}\right) = \log\frac{M}{M - 1}.
+  \]
+  Hence $\log(M - 1) - H(W_2 \mid W_1) \ge \log M - H(W_1)$. Averaging over the prefix gives $h_{j+1} \ge h_j$ (recovering the uniform-matroid instance of~\cite{CryanGuoMousa21}), so $h_k \ge \frac{1}{k}\sum_{j=1}^k h_j = H/k$.
+
+  (b) For each unordered $(k - 1)$-subset $B \in \binom{[n]}{k - 1}$, the probability that $\{Y_1, \dots, Y_{k-1}\} = B$ is $P(B) = \frac{1}{k} \sum_{i \notin B} \nu(B \cup \{i\})$, and conditioned on $B$ the last draw has mass $\pi(i) = \nu(B \cup \{i\}) / (k P(B))$ for $i \in [n] \setminus B$. Since $U(i) = 1/N$ on $[n] \setminus B$, we have
+  \begin{align*}
+    D(\pi\|U) + D(U\|\pi)
+    &= \sum_{i \notin B} \left(\pi(i) - \frac{1}{N}\right)\log\bigl(N\pi(i)\bigr) \\
+    &= \frac{1}{N} \sum_{\substack{\{i, j\} \subset [n] \setminus B \\ i \ne j}}
+    \bigl(\pi(i) - \pi(j)\bigr)\log\frac{\pi(i)}{\pi(j)}.
+  \end{align*}
+  Multiplying by $\frac{k N}{n} P(B)$ and summing over all $B \in \binom{[n]}{k - 1}$, note that $k P(B)\pi(i) = \nu(B \cup \{i\})$, and every unordered edge $\{S, S'\} \in E(J(n, k))$ determines a unique $(k - 1)$-set $B = S \cap S'$ together with the unique pair $\{i, j\} = S \triangle S' \subset [n] \setminus B$. Comparing with~\eqref{eq:In-identity} establishes~\eqref{eq:last-draw-I}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}(b)--(c)]
+  \emph{Part (b).} Assume without loss of generality $1 \le k \le n/2$, so $k_* = k$ and $N = n - k + 1$. Conditioned on the unordered prefix $B$, every likelihood ratio $t_i := N\pi(i) = \pi(i)/U(i)$ ($i \notin B$) satisfies $0 < t_i \le N$. Applying the scalar inequality $t\log t - t + 1 \le (1 + \log N)(t - 1 - \log t)$ (Lemma~\ref{lem:app-scalar} in Appendix~\ref{app:analytic}) to each $t_i$ and averaging uniformly over $i \in [n] \setminus B$ yields
+  \[
+    D(\pi\|U) \le (1 + \log N)\, D(U\|\pi).
+  \]
+  Substituting $D(U\|\pi) \ge \frac{1}{1 + \log N} D(\pi\|U)$ into~\eqref{eq:last-draw-I} and using $\E[D(\pi\|U)] = h_k \ge H/k$ from Lemma~\ref{lem:sparse}(a) gives
+  \[
+    I_n(\nu)
+    \ge \frac{k N}{n}\left(1 + \frac{1}{1 + \log N}\right) h_k
+    \ge \frac{N}{n}\left(1 + \frac{1}{1 + \log N}\right) H.
+  \]
+  Dividing by $H$ and taking the infimum over $\nu$ establishes~\eqref{eq:sparse-bound}.
+
+  \emph{Part (c).} Fix $n \ge 3$ and $1 \le k \le n - 1$, and write $k_* = \min(k, n - k)$, $p_* = k_*/n \le 1/2$, and $L = \log(1/p_*)$. We consider two regimes separated at $k_* = (\log n)^4$:
+  \begin{itemize}
+    \item If $k_* \ge (\log n)^4$, then Theorem~\ref{thm:main}(a) immediately gives
+      \[
+        0 \le c(k/n) - R(n, k) \le \frac{1492}{\sqrt{k_*}} \le \frac{1492}{(\log n)^2} = O\!\left(\frac{\log\log n}{(\log n)^2}\right).
+      \]
+    \item If $1 \le k_* < (\log n)^4$, then $N = n - k_* + 1$ satisfies $1 - (\log n)^4/n \le N/n \le 1$ and $\log N \le \log n$, so Theorem~\ref{thm:main}(b) gives
+      \[
+        R(n, k) \ge \left(1 - \frac{(\log n)^4}{n}\right)\left(1 + \frac{1}{1 + \log n}\right)
+        = 1 + \frac{1}{\log n} - O\!\left(\frac{1}{(\log n)^2}\right).
+      \]
+      Meanwhile, $L = \log n - \log k_* \ge \log n - 4\log\log n$ (so $L \ge \frac{1}{2}\log n$ for all sufficiently large $n$), and Lemma~\ref{lem:c-props}(d) yields
+      \[
+        c(k/n) = c(p_*) \le 1 + \frac{1}{L} + O\!\left(\frac{\log L}{L^2}\right)
+        = 1 + \frac{1}{\log n} + O\!\left(\frac{\log\log n}{(\log n)^2}\right),
+      \]
+      since $\frac{1}{L} - \frac{1}{\log n} = \frac{\log k_*}{L\log n} \le \frac{4\log\log n}{(\frac{1}{2}\log n)\log n}$. Subtracting the two estimates gives $0 \le c(k/n) - R(n, k) = O\bigl((\log\log n)/(\log n)^2\bigr)$.
+  \end{itemize}
+  Combining both regimes proves the uniform asymptotic~\eqref{eq:uniform-asymp}. At half filling $k = \lfloor n/2 \rfloor$, we have $k_* = \lfloor n/2 \rfloor$ and $|p - 1/2| \le 1/(2n)$. By Lemma~\ref{lem:c-props}(b), $2 - c(p) = O(n^{-1})$ (in fact $O(n^{-2})$ by Remark~\ref{rem:convex-lb} below), so Theorem~\ref{thm:main}(a) yields $R(n, \lfloor n/2 \rfloor) = 2 - O(n^{-1/2})$. Finally, whenever $L = \log(n/k_*) \to \infty$, since $L \le \log n$ and $u \mapsto (\log u)/u^2$ is decreasing on $[e^{1/2}, \infty)$, the uniform error $O\bigl((\log\log n)/(\log n)^2\bigr)$ is absorbed into $O\bigl((\log L)/L^2\bigr)$, and combining~\eqref{eq:uniform-asymp} with~\eqref{eq:c-sparse} yields~\eqref{eq:sparse-asymp}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:grid}]
+  Because $F(-a, -t) = F(a, t)$ and the grid $\{j/n : |j| \le M_n\}$ is symmetric about $0$, we may assume $1 \le k \le n/2$, so $p = k/n \in [1/n, 1/2]$. Clearly $n\varphi_{\mathrm{grid}}(n, k) \ge \inf_{t \in \R} F(\ell(p), t) = c(p)$.
+
+  For the upper bound, we first show that $F(\ell(p), t) > 2$ whenever $|t| \ge 8\log(e n)$. Write $x := s(\ell(p) + t)$, so $\frac{x}{1 - x} = \frac{p}{1 - p} e^t$.
+  \begin{itemize}
+    \item If $t \ge 8\log(e n)$, then $e^t \ge e^8 n^8$. Since $p \ge 1/n$ and $1 - p < 1$, we have
+      \[
+        \frac{x}{1 - x} \ge \frac{1}{n} e^8 n^8 = e^8 n^7 > 3 \ge \frac{1 + p}{1 - p},
+      \]
+      whence $x > (1 + p)/2$ and $x - p > (1 - p)/2 \ge 1/4$. By convexity of $d(\cdot, p)$ on $[0, 1]$, $d(x, p) \le \max(\log\frac{1}{p}, \log\frac{1}{1 - p}) = \log\frac{1}{p} \le \log n$. Therefore
+      \[
+        (x - p)t > \frac{1}{4}\cdot 8\log(e n) = 2\log(e n) > 2\log n \ge 2 d(x, p),
+      \]
+      giving $F(\ell(p), t) > 2$.
+    \item If $t \le -8\log(e n)$, then since $1 - p \ge 1/2$ and $n \ge 2$,
+      \[
+        x < \frac{x}{1 - x} = \frac{p}{1 - p} e^t \le 2p (e n)^{-8} < \frac{p}{2},
+      \]
+      so $p - x > p/2$. By convexity of $d(\cdot, p)$ on $[0, p]$ and $\frac{-\log(1 - p)}{p} \le 2\log 2 < 2$, we have $d(x, p) \le d(0, p) = -\log(1 - p) < 2p$. Thus
+      \[
+        (x - p)t = (p - x)(-t) > \frac{p}{2}\cdot 8\log(e n) = 4p\log(e n) > 4p > 2 d(x, p),
+      \]
+      so again $F(\ell(p), t) > 2$.
+  \end{itemize}
+  Since $c(p) \le 2 = F(\ell(p), 0)$, every $t \in \R$ with $F(\ell(p), t) \le 2$ lies in $(-8\log(e n), 8\log(e n)) \subseteq [-M_n/n, M_n/n]$, whence $c(p) = \inf_{|t| \le M_n/n} F(\ell(p), t)$. For any $t \in [-M_n/n, M_n/n]$, choosing the nearest grid point $j/n$ with $|j| \le M_n$ gives $|j/n - t| \le 1/(2n)$, so Lemma~\ref{lem:c-props}(b) implies $F(\ell(p), j/n) \le e^{2/(2n)} F(\ell(p), t) = e^{1/n} F(\ell(p), t)$. Taking the infimum over $t$ yields $n\varphi_{\mathrm{grid}}(n, k) \le e^{1/n} c(p)$. Uniform convergence $\rho_0(n, k)/\varphi_{\mathrm{grid}}(n, k) \to 1$ then follows from Theorem~\ref{thm:main}(c) and $c(k/n) \ge 1$.
+\end{IEEEproof}
+
+\section{Strict Finite-Size Non-Dictator Separation and Numerical Exploration}\label{sec:finite}
+
+Theorem~\ref{thm:main} proves that single-coordinate tilts determine the sharp asymptotic constant $c(k/n)$ uniformly as $n \to \infty$. In this section we prove Proposition~\ref{prop:separation}, showing that the gap $c(k/n) - R(n, k)$ is strictly positive for small finite $(n, k)$, and summarize numerical optimization across all slices with $n \le 8$.
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:separation}]
+  Fix a reference $k$-set $S_0 \in \binom{[n]}{k}$ and partition $\binom{[n]}{k}$ into radial shells $\cS_j := \{S \in \binom{[n]}{k} : |S \cap S_0| = j\}$ for $0 \le j \le k$. The cardinality of shell $j$ is $m_j := |\cS_j| = \binom{k}{j}\binom{n - k}{k - j}$. From any $S \in \cS_j$ ($0 \le j \le k - 1$), a swap moves $S$ into $\cS_{j + 1}$ precisely when it removes one of the $k - j$ elements of $S \setminus S_0$ and inserts one of the $k - j$ elements of $S_0 \setminus S$; hence the number of unordered edges of $J(n, k)$ between $\cS_j$ and $\cS_{j + 1}$ is $E_j := m_j (k - j)^2$.
+
+  Given positive integer weights $w_0, w_1, \dots, w_k$, let $Z := \sum_{j=0}^k m_j w_j$ and define the radially symmetric probability distribution $\nu(S) := \nu_j := w_j / Z$ for $S \in \cS_j$. Edges within a shell contribute zero to~\eqref{eq:In-identity}, so
+  \begin{equation}\label{eq:radial-formulas}
+    I_n(\nu) = \frac{1}{n} \sum_{j=0}^{k - 1} E_j (\nu_j - \nu_{j + 1})\log\frac{\nu_j}{\nu_{j + 1}},
+    \qquad
+    H(\nu) = \sum_{j=0}^k m_j \nu_j \log\!\left(\binom{n}{k}\nu_j\right).
+  \end{equation}
+
+  \emph{Step 1: Analytical lower bound $c(2/5) \ge 1.985$.} Set $p := 2/5$, $\lambda := 1.985 = 397/200$, and consider
+  \[
+    \Phi(x) := (x - p)\bigl(\ell(x) - \ell(p)\bigr) - \lambda\, d(x, p), \qquad x \in (0, 1).
+  \]
+  Then $\Phi(p) = \Phi'(p) = 0$, $\Phi'(x) = (1 - \lambda)(\ell(x) - \ell(p)) + \frac{x - p}{x(1 - x)}$, and
+  \[
+    \Phi''(x) = \frac{1 - \lambda}{x(1 - x)} + \frac{x(1 - x) - (x - p)(1 - 2x)}{x^2(1 - x)^2}
+    = \frac{Q(x)}{x^2(1 - x)^2},
+  \]
+  where $Q(x) := \lambda x^2 + (1 - \lambda - 2p) x + p = 1.985 x^2 - 1.785 x + 0.4$. Direct substitution gives $Q(0.4) = 0.0036 > 0$, $Q(0.47) = -0.0004635 < 0$, and $Q(0.5) = 0.00375 > 0$. Hence $Q$ has two real roots $r_1 < r_2$ satisfying $0.4 < r_1 < 0.47 < r_2 < 0.5$, with $Q(x) > 0$ on $(0, r_1) \cup (r_2, 1)$ and $Q(x) < 0$ on $(r_1, r_2)$. Consequently:
+  \begin{itemize}
+    \item On $(0, r_1]$, $\Phi$ is convex with $\Phi(p) = \Phi'(p) = 0$, so $\Phi(x) \ge 0$ for all $x \in (0, r_1]$ and in particular $\Phi(r_1) \ge 0$.
+    \item On $[r_2, 1)$, $\Phi$ is convex. At $x = 1/2 > r_2$, exact evaluation gives
+      \begin{align*}
+        \Phi(1/2) &= \frac{1}{10}\log\frac{3}{2} - \frac{1.985}{2}\log\frac{25}{24} > 3.068 \times 10^{-5}, \\
+        \Phi'(1/2) &= 0.4 - 0.985\log\frac{3}{2} \in (6.168 \times 10^{-4},\; 6.169 \times 10^{-4}).
+      \end{align*}
+      By convexity on $[r_2, 1)$ and $r_2 > 0.47$, every $x \in [r_2, 1)$ satisfies
+      \begin{align*}
+        \Phi(x)
+        &\ge \Phi(1/2) + \Phi'(1/2)(x - 1/2)
+        \ge \Phi(1/2) - 0.03\,\Phi'(1/2) \\
+        &> 3.068 \times 10^{-5} - 0.03 \cdot 6.169 \times 10^{-4}
+        > 1.217 \times 10^{-5} > 0.
+      \end{align*}
+    \item On $[r_1, r_2]$, $\Phi$ is concave, so $\Phi(x) \ge \min(\Phi(r_1), \Phi(r_2)) \ge 0$.
+  \end{itemize}
+  Thus $\Phi(x) \ge 0$ for all $x \in (0, 1)$, proving $c(2/5) \ge 1.985$.
+
+  \emph{Step 2: Explicit witness evaluations.} Applying~\eqref{eq:radial-formulas} to each integer weight vector and evaluating the resulting closed-form linear combinations of logarithms (verified to $50$ decimal digits with outward rounding) gives:
+  \begin{enumerate}
+    \item For $(n, k) = (4, 2)$: $(m_0, m_1, m_2) = (1, 4, 1)$, $(E_0, E_1) = (4, 4)$, and $w = (1, 2, 5)$ gives $Z = 14$,
+      \begin{align*}
+        14 I_4(\nu) &= 3\log 5 - 2\log 2 < 3.4420194, \\
+        14 H(\nu) &= \log\frac{3}{7} + 8\log\frac{6}{7} + 5\log\frac{15}{7} > 1.7301969,
+      \end{align*}
+      yielding $R(4, 2) \le I_4(\nu)/H(\nu) = 1.98938008\dots < 1.989381 < 2 = c(1/2)$.
+    \item For $(n, k) = (5, 2)$: $(m_0, m_1, m_2) = (3, 6, 1)$, $(E_0, E_1) = (12, 6)$, and $w = (3, 7, 21)$ gives $Z = 72$,
+      \begin{align*}
+        72 I_5(\nu) &= \frac{48\log 7 + 36\log 3}{5} < 26.590746, \\
+        72 H(\nu) &= 9\log\frac{5}{12} + 42\log\frac{35}{36} + 21\log\frac{35}{12} > 13.416874,
+      \end{align*}
+      yielding $R(5, 2) \le I_5(\nu)/H(\nu) = 1.98188829\dots < 1.981889 < 1.985 \le c(2/5)$.
+    \item For $(n, k) = (6, 3)$: $(m_0, m_1, m_2, m_3) = (1, 9, 9, 1)$, $(E_0, E_1, E_2) = (9, 36, 9)$, and $w = (13, 25, 53, 134)$ gives $Z = 849$,
+      \begin{align*}
+        849 I_6(\nu) &= 18\log\frac{25}{13} + 168\log\frac{53}{25} + \frac{243}{2}\log\frac{134}{53} < 250.705648, \\
+        849 H(\nu) &= 13\log\frac{260}{849} + 225\log\frac{500}{849} + 477\log\frac{1060}{849} + 134\log\frac{2680}{849} > 125.401629,
+      \end{align*}
+      yielding $R(6, 3) \le I_6(\nu)/H(\nu) = 1.99922161\dots < 1.999222 < 2 = c(1/2)$.
+  \end{enumerate}
+  This completes the proof of~\eqref{eq:sep-42}--\eqref{eq:sep-63}.
+\end{IEEEproof}
+
+\begin{remark}[A Global Elementary Lower Bound on $c(p)$]\label{rem:convex-lb}
+  The quadratic $Q(x) = \lambda x^2 + (1 - \lambda - 2p) x + p$ from Step~1 of the proof above has discriminant $(1 - \lambda - 2p)^2 - 4\lambda p = (\lambda - 1)^2 - 4p(1 - p)$. Hence $Q(x) \ge 0$ for all $x \in \R$ whenever $\lambda \le 1 + 2\sqrt{p(1 - p)}$, which immediately yields the global closed-form lower bound $c(p) \ge 1 + 2\sqrt{p(1 - p)}$ for all $p \in (0, 1)$ (cf.~\cite{BobkovTetali06}). In particular, $2 - c(p) \le 4(p - 1/2)^2$ near $p = 1/2$.
+\end{remark}
+
+To place Proposition~\ref{prop:separation} in context, Table~\ref{tab:small-slices} reports unrestricted numerical minimization of $R(n, k)$ and the standard constant $n\rho(n, k)$ across all slices with $2 \le n \le 8$ and $1 \le k \le n/2$, alongside $c(k/n)$ and the sparse lower bound~\eqref{eq:sparse-bound}. (These numerical entries are exploratory rather than formally certified lower bounds on $R(n, k)$.) The table highlights two striking phenomena: first, the strict non-dictator dip $R(n, k) < c(k/n)$ appears at $(4, 2)$, $(5, 2)$, and $(6, 3)$ and disappears numerically at $(8, 4)$ (and over all radial distributions tested on $(2k, k)$ for $k \le 30$) as well as for $k = 1$ (tested up to $n = 20$); second, the modified constant $R(n, k)$ strictly exceeds $4n\rho(n, k)$ on every slice with $n \ge 3$, reflecting the clean separation between $\rho_0$ and $\rho$.
+
+\begin{table}[t]
+  \centering
+  \caption{Exploratory Numerical Minimization on Small Slices ($2 \le n \le 8$, $1 \le k \le n/2$)}
+  \label{tab:small-slices}
+  \begin{tabular}{@{}rrrrrrrr@{}}
+    \toprule
+    $(n, k)$ & $\binom{n}{k}$ & $R_{\mathrm{num}}(n, k)$ & $c(k/n)$ & $c - R_{\mathrm{num}}$ & Sparse LB~\eqref{eq:sparse-bound} & $n\rho_{\mathrm{num}}$ & $4n\rho_{\mathrm{num}}$ \\
+    \midrule
+    $(2, 1)$ &  2 & 2.000000 & 2.000000 & 0.000000 & 1.590616 & 0.500000 & 2.000000 \\
+    $(3, 1)$ &  3 & 1.961649 & 1.961649 & 0.000000 & 1.476505 & 0.480898 & 1.923593 \\
+    $(4, 1)$ &  4 & 1.909413 & 1.909413 & 0.000000 & 1.419060 & 0.455120 & 1.820478 \\
+    $(4, 2)$ &  6 & \textbf{1.989306} & 2.000000 & \textbf{0.010694} & 1.107379 & 0.475610 & 1.902441 \\
+    $(5, 1)$ &  5 & 1.863742 & 1.863742 & 0.000000 & 1.383224 & 0.432809 & 1.731234 \\
+    $(5, 2)$ & 10 & \textbf{1.981849} & 1.986503 & \textbf{0.004654} & 1.135248 & 0.460953 & 1.843811 \\
+    $(6, 1)$ &  6 & 1.825359 & 1.825359 & 0.000000 & 1.358197 & 0.414223 & 1.656893 \\
+    $(6, 2)$ & 15 & 1.961649 & 1.961649 & 0.000000 & 1.152687 & 0.445442 & 1.781770 \\
+    $(6, 3)$ & 20 & \textbf{1.999222} & 2.000000 & \textbf{0.000778} & 0.946040 & 0.454831 & 1.819325 \\
+    $(7, 2)$ & 21 & 1.935024 & 1.935024 & 0.000000 & 1.164169 & 0.431042 & 1.724167 \\
+    $(7, 3)$ & 35 & 1.993155 & 1.993155 & 0.000000 & 0.988017 & 0.445335 & 1.781341 \\
+    $(8, 2)$ & 28 & 1.909413 & 1.909413 & 0.000000 & 1.172022 & 0.418107 & 1.672428 \\
+    $(8, 3)$ & 56 & 1.978762 & 1.978762 & 0.000000 & 1.018648 & 0.435162 & 1.740646 \\
+    $(8, 4)$ & 70 & 2.000000 & 2.000000 & 0.000000 & 0.864515 & 0.440525 & 1.762100 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have determined the sharp uniform leading-order asymptotics of the modified log-Sobolev constant on the Boolean slice, proving $n\rho_0(n, k) = c(k/n) + O\bigl((\log\log n)/(\log n)^2\bigr)$ uniformly across all $1 \le k \le n - 1$, doubling the prior half-filling lower bound from $1$ to $2$, pinning down the exact $1/\log(n/k_*)$ sparse-regime correction, and demonstrating strict finite-size non-dictator separation at $(4, 2)$, $(5, 2)$, and $(6, 3)$. The core mechanism---combining clipped log-odds Fenchel duality with an exact telescoping conditional-covariance recursion under random-order revelation---avoids edge double-counting while controlling non-product covariance errors relative to the Dirichlet energy uniformly down to infinitesimal tilts.
+
+Four natural open problems remain:
+\begin{enumerate}
+  \item \emph{Exact finite-size dictator threshold:} Does $R(n, k) = c(k/n)$ hold exactly for all $k = 1$ (the complete graph $K_n$), and for all sufficiently large $k$ at half filling ($n = 2k$), or do non-radial minimizers produce a tiny strict separation on larger slices?
+  \item \emph{Optimal convergence rate:} Can the dense-regime remainder $O(k_*^{-1/2})$ in Theorem~\ref{thm:main}(a) be sharpened to $O(k_*^{-1})$ or $O(n^{-1})$, and can the uniform error $O\bigl((\log\log n)/(\log n)^2\bigr)$ be tightened?
+  \item \emph{Multislice and symmetric group:} Extending the clipped-potential and telescoping covariance method to the general \emph{multislice}~\cite{Salez21,FilmusODonnellWu22} and to the symmetric group $S_n$ under random transpositions---where the sharp leading MLSI constant also remains open---is a promising direction.
+  \item \emph{Standard log-Sobolev constant $\rho(n, k)$:} Determining the sharp uniform leading constant of the standard constant $\rho(n, k)$ on the Boolean slice remains open even at half filling, where Table~\ref{tab:small-slices} already shows $4n\rho(8, 4) \approx 1.762 < 2$.
+\end{enumerate}
+
+\appendices
+
+\section{Elementary Analytic Lemmas}\label{app:analytic}
+
+This appendix collects the self-contained analytic estimates used in Sections~\ref{sec:prelim}--\ref{sec:sparse}.
+
+\begin{lemma}[Global Bound on $(c(q) - 1)\log(1/q)$ and Upper Clip Threshold]\label{lem:app-clip}
+  For every $q \in (0, 1/2]$, let $L := \log(1/q)$ and $L_+ := c(q)L/(1 - q)$. Then
+  \begin{equation}\label{eq:app-clip-bounds}
+    \bigl(c(q) - 1\bigr) L \le 2
+    \qquad \text{and} \qquad
+    \ell(q) + L_+ \le 4\log 2.
+  \end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+  Observe first that
+  \begin{equation}\label{eq:app-ell-Lp}
+    \ell(q) + L_+ = \log\frac{q}{1 - q} + \frac{c(q) L}{1 - q}
+    = -\log(1 - q) + \frac{\bigl(c(q) - 1\bigr)L + q L}{1 - q}.
+  \end{equation}
+  We treat $q \in [e^{-2}, 1/2]$ and $q \in (0, e^{-2}]$ separately.
+
+  \emph{Case 1: $q \in [e^{-2}, 1/2]$.} Here $L \le 2$ and $c(q) \le 2$ (Lemma~\ref{lem:c-props}(a)), so $(c(q) - 1)L \le 2$ immediately. Moreover, by~\eqref{eq:app-ell-Lp}, $\ell(q) + L_+ \le f_2(q) := -\log(1 - q) + \frac{1 + q}{1 - q}\log(1/q)$. Differentiating yields
+  \[
+    f_2'(q) = \frac{1}{1 - q} - \frac{1 + q}{q(1 - q)} - \frac{2\log q}{(1 - q)^2}
+    = \frac{q - 1 - 2q\log q}{q(1 - q)^2}.
+  \]
+  The numerator $g(q) := q - 1 - 2q\log q$ satisfies $g'(q) = -1 - 2\log q > 0$ on $(0, e^{-1/2}) \supset (0, 1/2]$, so $g$ is strictly increasing and changes sign at most once on $[e^{-2}, 1/2]$. Thus $f_2$ is strictly quasiconvex on $[e^{-2}, 1/2]$ and attains its maximum at an endpoint:
+  \[
+    f_2(e^{-2}) = -\log(1 - e^{-2}) + 2\frac{1 + e^{-2}}{1 - e^{-2}} < 2.7715 < 2.7725 < 4\log 2 = f_2(1/2).
+  \]
+
+  \emph{Case 2: $q \in (0, e^{-2}]$ (so $L \ge 2$).} Testing $x = 1/2$ in~\eqref{eq:c-def} gives
+  \[
+    c(q) - 1 \le \frac{d(q, 1/2)}{d(1/2, q)} = \frac{2\bigl(\log 2 - h(q)\bigr)}{L - 2\log 2 - \log(1 - q)},
+  \]
+  where $h(q) := q L - (1 - q)\log(1 - q)$. Using $-\log(1 - q) \ge q$, we have $h(q) \ge q L + q(1 - q)$ and $L - 2\log 2 - \log(1 - q) \ge L - 2\log 2 + q > 0$ (since $L \ge 2 > 2\log 2$). Therefore $(c(q) - 1)L \le 2$ follows once we verify
+  \[
+    \bigl(\log 2 - q L - q(1 - q)\bigr) L \le L - 2\log 2 + q,
+  \]
+  which rearranges (writing $q = e^{-L}$) to $\psi(L) \ge 2\log 2$, where
+  \[
+    \psi(L) := (1 - \log 2) L + e^{-L}(L^2 + L + 1) - e^{-2L} L.
+  \]
+  Differentiating gives $\psi'(L) = (1 - \log 2) - L(L - 1)e^{-L} + (2L - 1)e^{-2L}$. Note that $L \mapsto L(L - 1)e^{-L}$ has derivative $-(L^2 - 3L + 1)e^{-L}$, so on $[2, \infty)$ it achieves its global maximum at $L_* := (3 + \sqrt{5})/2$ with value $L_*(L_* - 1)e^{-L_*} < 0.30901$, and is strictly decreasing on $[L_*, \infty)$. Meanwhile, $L \mapsto (2L - 1)e^{-2L}$ has derivative $4(1 - L)e^{-2L} < 0$ on $[2, \infty)$, so it is positive and decreasing.
+  \begin{itemize}
+    \item For $L \in [2, 3.5]$, $(2L - 1)e^{-2L} \ge 6 e^{-7} > 0.00547$, so
+      \[
+        \psi'(L) > 0.30685 - 0.30901 + 0.00547 = 0.00331 > 0.
+      \]
+    \item For $L \ge 3.5 > L_*$, $L(L - 1)e^{-L} \le 3.5 \cdot 2.5\, e^{-3.5} = 8.75 e^{-3.5} < 0.2643 < 0.30685 < 1 - \log 2$, so $\psi'(L) > 0$.
+  \end{itemize}
+  Hence $\psi$ is strictly increasing on $[2, \infty)$, so for all $L \ge 2$,
+  \[
+    \psi(L) \ge \psi(2) = 2(1 - \log 2) + 7 e^{-2} - 2 e^{-4} > 1.5244 > 1.3863 > 2\log 2,
+  \]
+  proving $(c(q) - 1)L \le 2$. Finally, substituting $(c(q) - 1)L \le 2$ into~\eqref{eq:app-ell-Lp} and noting that $-\log(1 - q)$, $(1 - q)^{-1}$, and $q\log(1/q)$ are all strictly increasing on $(0, e^{-2}] \subset (0, e^{-1}]$, we conclude
+  \[
+    \ell(q) + L_+ \le -\log(1 - e^{-2}) + \frac{2 + 2 e^{-2}}{1 - e^{-2}} = f_2(e^{-2}) < 4\log 2.
+  \]
+\end{IEEEproof}
+
+\begin{lemma}[Binary KL Quadratic Lower Bounds]\label{lem:app-kl}
+  For all $x, q \in (0, 1)$,
+  \begin{equation}\label{eq:app-kl-bounds}
+    d(x, q) \ge 2(x - q)^2
+    \qquad \text{and} \qquad
+    d(x, q) \ge \frac{(x - q)^2}{2\max(x, q)}.
+  \end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+  Fixing $q \in (0, 1)$, we have $d(q, q) = 0$, $\frac{\partial}{\partial x} d(x, q)\big|_{x=q} = 0$, and $\frac{\partial^2}{\partial x^2} d(x, q) = \frac{1}{x(1 - x)}$. By Taylor's theorem with integral remainder,
+  \[
+    d(x, q) = \int_q^x \frac{x - \xi}{\xi(1 - \xi)}\, d\xi.
+  \]
+  Every $\xi$ between $q$ and $x$ satisfies both $\xi(1 - \xi) \le 1/4$ and $\xi(1 - \xi) \le \xi \le \max(x, q)$. Applying $\frac{1}{\xi(1 - \xi)} \ge 4$ and $\frac{1}{\xi(1 - \xi)} \ge \frac{1}{\max(x, q)}$ to the integral (whose integrand has constant sign on $[q, x]$ or $[x, q]$) yields both inequalities in~\eqref{eq:app-kl-bounds}.
+\end{IEEEproof}
+
+\begin{lemma}[Scalar Reverse-to-Forward KL Inequality]\label{lem:app-scalar}
+  For every $M \ge 1$ and every $t \in (0, M]$,
+  \begin{equation}\label{eq:app-scalar}
+    t\log t - t + 1 \le (1 + \log M)(t - 1 - \log t).
+  \end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+  Define $\Delta(t) := (1 + \log M)(t - 1 - \log t) - (t\log t - t + 1)$. Then $\Delta(1) = 0$ and
+  \[
+    \Delta'(t) = (1 + \log M)\frac{t - 1}{t} - \log t
+    = \frac{t - 1}{t}\!\left(1 + \log M - \frac{t\log t}{t - 1}\right)
+    \qquad (t \ne 1).
+  \]
+  For $0 < t < 1$, $\log(1/t) \le 1/t - 1 = (1 - t)/t$, so $\frac{t\log t}{t - 1} = \frac{t\log(1/t)}{1 - t} \le 1 \le 1 + \log M$; since $(t - 1)/t < 0$, this gives $\Delta'(t) \le 0$. For $1 < t \le M$, $\log t \le t - 1$ implies
+  \[
+    \frac{t\log t}{t - 1} = \log t + \frac{\log t}{t - 1} \le \log M + 1;
+  \]
+  since $(t - 1)/t > 0$, this gives $\Delta'(t) \ge 0$. Hence $\Delta$ decreases on $(0, 1]$ and increases on $[1, M]$, so $\Delta(t) \ge \Delta(1) = 0$ on $(0, M]$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and cross-checked by independent AI agents alongside exact finite consistency and high-precision numerical checks; no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

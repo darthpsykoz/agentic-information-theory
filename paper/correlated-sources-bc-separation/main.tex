@@ -1,0 +1,991 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Exact Worst-Case Loss of Gray-Wyner Source-Channel Separation Over Two-Receiver Broadcast Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Broadcast channels, correlated sources, Gray-Wyner network, source-channel separation, joint source-channel coding, deterministic broadcast channels, projective planes, more-capable broadcast channels}
+}
+
+% IEEEtran native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\BEC}{\mathrm{BEC}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\rhobc}{\rho_{\mathrm{BC}}^*}
+\newcommand{\rhosep}{\rho_{\mathrm{sep}}}
+\newcommand{\rhotriv}{\rho_{\mathrm{sep}}^{\mathrm{triv}}}
+\newcommand{\RGW}{\mathcal{R}_{\mathrm{GW}}}
+\newcommand{\RGWtriv}{\mathcal{R}_{\mathrm{GW}}^{\mathrm{triv}}}
+\newcommand{\Rpriv}{R_{\mathrm{priv}}}
+\newcommand{\Rjoint}{R_{\mathrm{joint}}}
+\newcommand{\LPT}{\mathrm{LP}_T}
+
+\title{The Exact Worst-Case Loss of Gray--Wyner Source--Channel Separation Over Two-Receiver Broadcast Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; core algebraic, combinatorial, finite-block, and linear-programming components are verified in Lean~4, while full end-to-end formalization is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/correlated-sources-bc-separation.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Exact Worst-Case Separation Loss Over Broadcast Channels}{Exact Worst-Case Separation Loss Over Broadcast Channels}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact worst-case multiplicative rate loss of Gray--Wyner source--channel separation relative to optimal joint source--channel coding over all finite-alphabet correlated two-component discrete memoryless sources $P_{UV}$ and all finite-alphabet two-receiver discrete memoryless broadcast channels $W$. Writing $\rho_{\mathrm{BC}}^*(P_{UV},W)$ for the optimal lossless transmission ratio and $\rho_{\mathrm{sep}}(P_{UV},W)$ for the optimal ratio achievable by separating a Gray--Wyner source code from a three-message broadcast channel code, we prove that $\inf_{P_{UV},W} \rho_{\mathrm{sep}}/\rho_{\mathrm{BC}}^* = (3-\sqrt{2})/2 \approx 0.7929$, equivalently $\sup_{P_{UV},W} \rho_{\mathrm{BC}}^*/\rho_{\mathrm{sep}} = (6+2\sqrt{2})/7 \approx 1.2612$, and that trivial-split separation using only $W_s \in \{\emptyset,U,V\}$ already attains this universal constant. Using operational virtual-channel extraction (distributed leftover hashing and multi-phase joint common-message coding), we derive both an explicit closed-form bound $\max(R_{\mathrm{priv}},R_{\mathrm{joint}})$—exact across the entire equal-marginal diagonal $\max(t/2,(t^2-4t+7)/4)$ via random bipartite graphs $G(M,M,M^{t-2})$—and a sharper 12-variable linear-program bound $\kappa(h)$ for unequal marginals that matches asymmetric random bipartite graph channels and strictly improves $\max(R_{\mathrm{priv}},R_{\mathrm{joint}})$ off the diagonal, e.g., $\kappa(1,3/5,13/10)=251/302 > 1643/2000$. Explicitly, projective-plane incidence graphs $\mathrm{PG}(2,q)$ attain exact asymptotic ratio $13/16=0.8125$ via Jensen and Riesz--Thorin spectral bounds. Finally, extending the exactness of separation on more-capable channels, we establish a quantitative stability sandwich $\max(\Gamma_0,\Gamma'_0) \le \rho_{\mathrm{sep}} \le \rho_{\mathrm{BC}}^* \le \max(\Gamma_0,\Gamma'_0) + \Delta(W)/H(U,V)$ proving that every near-extremal channel must lie far from the more-capable class.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Broadcast channels, correlated sources, Gray--Wyner network, source--channel separation, joint source--channel coding, deterministic broadcast channels, projective planes, Riesz--Thorin interpolation, more-capable broadcast channels.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{S}{ending} a pair of correlated discrete memoryless sources $(U^k,V^k)\sim P_{UV}^{\otimes k}$ losslessly to two receivers over a discrete memoryless broadcast channel (DMBC) $W(y_1,y_2\mid x)$—with Receiver~$1$ recovering $U^k$ and Receiver~$2$ recovering $V^k$—is one of the foundational open problems of network information theory~\cite{Cover1972,HanCosta1987,ElGamalKim2011}. Unlike point-to-point communication, where Shannon's separation theorem is exact, transmitting correlated sources over a broadcast channel exhibits a strict gap between joint source--channel coding (JSCC) and classical source--channel separation: Han and Costa~\cite{HanCosta1987} showed on the deterministic Blackwell broadcast channel with a uniform triangular binary source that uncoded JSCC strictly outperforms every separated architecture combining a Gray--Wyner lossless source code~\cite{GrayWyner1974} with a three-message broadcast channel code~\cite{KornerMarton1977,ElGamal1979,Marton1979,Han1981}.
+
+Subsequent work established both structural refinements and exact or approximate separation theorems. Kramer and Nair~\cite{KramerNair2009} corrected a technical flaw in the achievability proof of~\cite{HanCosta1987}. Kramer, Liang, and Shamai~\cite{KramerLiangShamai2009} (Theorem~4) proved that on more-capable DMBCs~\cite{ElGamal1979}—and hence on all stochastically degraded DMBCs—layered source--channel separation (sending one source as a common message and the other as a private refinement via superposition coding~\cite{KornerMarton1977}) is exactly optimal for arbitrary correlated sources. Tuncel~\cite{Tuncel2006} solved the side-information broadcast problem; Kang and Ulukus~\cite{KangUlukus2011}, Gohari and Anantharam~\cite{GohariAnantharam2014}, and Khezeli and Chen~\cite{KhezeliChen2015,KhezeliChen2016} developed non-trivial outer bounds and separation regimes; and Minero, Lim, and Kim~\cite{MineroLimKim2015} unified separated and uncoded schemes through hybrid coding. On the quantitative side, Tian, Chen, Diggavi, and Shamai~\cite{TianChenDiggaviShamai2014} and Mendlovic and Feder~\cite{MendlovicFeder2014} established bounded multiplicative or additive separation losses in several network and mass-broadcasting topologies.
+
+Yet for the canonical two-receiver broadcast channel with arbitrary correlated sources, three basic quantitative questions remained unresolved:
+\begin{enumerate}
+\item Over all finite-alphabet correlated sources $P_{UV}$ and all finite-alphabet two-receiver DMBCs $W$, what is the exact worst-case multiplicative rate loss of Gray--Wyner source--channel separation relative to optimal JSCC?
+\item Given a fixed source entropy profile $h=(H(U),H(V),H(U,V))$, what is the exact worst-case separation ratio across all DMBCs, both on the equal-marginal diagonal $H(U)=H(V)$ and off the diagonal $H(U)\neq H(V)$?
+\item How does separation optimality degrade quantitatively as a channel moves away from the more-capable class of Kramer, Liang, and Shamai~\cite{KramerLiangShamai2009}?
+\end{enumerate}
+
+Writing $\rhobc(P_{UV},W)$ for the supremum of lossless transmission ratios $k/n$ achievable by arbitrary JSCC codes and $\rhosep(P_{UV},W)$ for the supremum achievable by separating a Gray--Wyner source code from a three-message broadcast channel code, a trivial time-sharing argument between the two single-receiver point-to-point channels gives $\rhosep(P_{UV},W)/\rhobc(P_{UV},W)\ge 1/2$. Conversely, the Han--Costa Blackwell example yields a separation ratio of approximately $0.8772$~\cite{HanCosta1987,ElGamalKim2011}. Between $0.5000$ and $0.8772$, the exact worst-case constant was unknown.
+
+\subsection{Main Contributions and Positioning}\label{sec:contributions}
+
+We resolve the first question completely, characterize the entropy-dependent worst-case curve both on and off the equal-marginal diagonal, construct an explicit algebraic near-extremal family, and establish a quantitative stability theorem around the more-capable class. Table~\ref{tab:positioning} places our results alongside prior benchmarks. Our five main contributions are:
+
+\begin{enumerate}
+\item \emph{Exact universal separation constant (Theorem~\ref{thm:main}):} Over all finite-alphabet 2-DMSs $P_{UV}$ with $H(U,V)>0$ and all finite-alphabet two-receiver DMBCs $W$ with $\rhobc(P_{UV},W)>0$,
+\begin{equation}\label{eq:intro-const}
+\inf_{P_{UV},\,W} \frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)}
+= \inf_{P_{UV},\,W} \frac{\rhotriv(P_{UV},W)}{\rhobc(P_{UV},W)}
+= \frac{3-\sqrt{2}}{2} \approx 0.79289322,
+\end{equation}
+equivalently $\sup_{P_{UV},W} \rhobc/\rhosep = (6+2\sqrt{2})/7 \approx 1.26120387$. In particular, even \emph{trivial-split} Gray--Wyner separation—using only the three degenerate auxiliaries $W_s\in\{\emptyset,U,V\}$ and time-sharing—achieves the exact worst-case constant, never losing more than $20.72\%$ of the optimal JSCC transmission ratio.
+\item \emph{Operational virtual-channel extraction and equal-marginal closed form (Lemma~\ref{lem:extract} and Theorem~\ref{thm:main}):} Rather than attempting to single-letterize the general DMBC capacity region $\cC(W)$, we extract reliable broadcast channel codes \emph{operationally} from any reliable JSCC code for $(P_{UV},W)$. Distributed leftover hashing extracts the pure-private rate pentagon $(0,\rho^* r_1,\rho^* r_2)\in\cC(W)$ for $r_1\le H(U)$, $r_2\le H(V)$, $r_1+r_2\le H(U,V)$, while a new \emph{two-phase joint common-message coding} construction lifts the extractable common rate to $\rho^*\min(\theta H(U)+(1-\theta)I(U;V),\,\theta I(U;V)+(1-\theta)H(V))$ with simultaneous private rates $\rho^*((1-\theta)H(U\mid V),\theta H(V\mid U))$. Optimizing these two operational modes against trivial Gray--Wyner splits yields the closed-form lower bound $\max(\Rpriv(P_{UV}),\Rjoint(P_{UV}))$ for every entropy triple $(H(U),H(V),H(U,V))$, specializing on equal-marginal sources ($H(U)=H(V)$, $t:=H(U,V)/H(U)\in[1,2]$) to $\max(t/2,(t^2-4t+7)/4)$ and proving asymptotic optimality of separation whenever $I(U;V)/(H(U)+H(V))\to 0$ or $\min(H(U\mid V)/H(U),H(V\mid U)/H(V))\to 0$.
+\item \emph{Matching random bipartite deterministic graph channels across $t\in(1,2)$ and explicit projective-plane family $\PG(2,q)$ (Proposition~\ref{prop:bucketing}, Theorems~\ref{thm:random-graphs} and~\ref{thm:pg2q}):} For any bipartite graph $G=(\cU,\cV,E)$, the deterministic DMBC $W_G$ with input $E$ and outputs $Y_1(u,v)=u$, $Y_2(u,v)=v$ under uniform edge source $P_G=\Unif(E)$ satisfies $\rhobc(P_G,W_G)=1$. Applying Lagrangian duality to the Gray--Wyner converse~\cite{GrayWyner1974} and Han's deterministic-BC capacity region~\cite{Han1981} together with a general dyadic probability bucketing inequality (Proposition~\ref{prop:bucketing}) on Erd\H{o}s--R\'enyi bipartite graphs $G(M,M,M^{t-2})$ matches the entire equal-marginal curve $\max(t/2,(t^2-4t+7)/4)$ for every $t\in(1,2)$, attaining $(3-\sqrt{2})/2$ at $t=3-\sqrt{2}$. Explicitly, for point--line incidence graphs of projective planes $\PG(2,q)$, a direct spectral proof combining Jensen's inequality with Riesz--Thorin interpolation on $R=A-\frac{q+1}{q^2+q+1}J$ yields a closed-form finite-$q$ bound converging to $13/16=0.8125$ at rate $O(1/\log q)$—proving $\rhosep<1$ at $q=7$ and strictly beating the Blackwell separation ratio $\approx 0.8772$ at $q=128$.
+\item \emph{Asymmetric unequal-marginal LP curve $\kappa(h)$ (Lemmas~\ref{lem:equalization}--\ref{lem:dominance} and Theorem~\ref{thm:asymmetric-lp}):} While $\max(\Rpriv,\Rjoint)$ is exact on the equal-marginal diagonal and yields the universal constant $(3-\sqrt{2})/2$, we show it is \emph{not} sharp when $H(U)\neq H(V)$. Optimizing over all time-sharings of the four degenerate Gray--Wyner splits $W_s\in\{\emptyset,U,V,(U,V)\}$ against concatenated pure-private hashing, three-phase joint common-message coding, and rate splitting produces a 12-variable linear program $\kappa(h)$ obeying $\rhosep/\rhobc\ge\kappa(h)\ge\max(\Rpriv,\Rjoint)$ for every $(P_{UV},W)$ in the open entropy cone $\cK^\circ$. Via an equalization lemma ($\kappa(h)=\LPT(h)$) and a convex-hull dominance lemma, asymmetric random bipartite graph channels $G(M_1,M_2,2^{-IL})$ achieve $\limsup_{L\to\infty}\rhosep(P_L,W_L)\le\kappa(h)$. On the equal-marginal diagonal, $\kappa(h)$ collapses identically to $\max(t/2,(t^2-4t+7)/4)$; off the diagonal, an explicit primal--dual certificate at $h_0=(1,3/5,13/10)$ establishes the strict separation $\kappa(h_0)=251/302\approx 0.831126 > 1643/2000=0.8215$, beating $\max(\Rpriv(h_0),\Rjoint(h_0))$.
+\item \emph{Quantitative near-more-capable stability sandwich (Theorem~\ref{thm:near-mc} and Proposition~\ref{prop:bsc-bec}):} Extending Kramer, Liang, and Shamai's exact separation theorem on more-capable DMBCs~\cite{KramerLiangShamai2009}, we prove for \emph{every} finite-alphabet DMBC $W$ and source $P_{UV}$ that
+\begin{align}\label{eq:intro-mc}
+\max(\Gamma_0,\Gamma'_0) &\le \rhotriv(P_{UV},W) \le \rhosep(P_{UV},W) \le \rhobc(P_{UV},W) \nonumber\\
+&\le \max(\Gamma_0,\Gamma'_0) + \frac{\min\{\Delta_{1\to 2}(W),\,\Delta_{2\to 1}(W)\}}{H(U,V)},
+\end{align}
+where $\Gamma_0,\Gamma'_0$ are single-letter superposition ratios and $\Delta_{1\to 2}(W),\Delta_{2\to 1}(W)$ are explicit total-variation/Fano defects measuring distance to the more-capable class. Consequently, any sequence attaining the worst-case constant $(3-\sqrt{2})/2$ at $\rhobc=1$ must satisfy $\min\{\Delta_{1\to 2},\Delta_{2\to 1}\}\ge(\frac{\sqrt{2}-1}{2}-o(1))H(U,V)$.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Benchmarks for Source--Channel Separation Over Two-Receiver Broadcast Channels}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result / Instance & Ratio $\rhosep/\rhobc$ & Scope & Method \\
+\midrule
+Point-to-point Shannon & $= 1$ & Single receiver & Shannon source--channel coding \\
+More-capable DMBCs~\cite{KramerLiangShamai2009} & $= 1$ & $W_1\succeq_{\mathrm{mc}} W_2$ or $W_2\succeq_{\mathrm{mc}} W_1$ & Layered superposition separation \\
+Near-more-capable (Thm.~\ref{thm:near-mc}) & $\ge 1 - \frac{\min(\Delta_{1\to 2},\Delta_{2\to 1})}{\rhobc H(U,V)}$ & All $(P_{UV},W)$ & Letterwise coupling + Fano converse \\
+Trivial time-sharing & $\ge 1/2 = 0.5000$ & All $(P_{UV},W)$ & Single-receiver time-sharing \\
+Han--Costa Blackwell~\cite{HanCosta1987} & $\approx 0.8772$ & Uniform triangular source & Uncoded JSCC vs.\ GW + Han \\
+Projective planes $\PG(2,q)$ (Thm.~\ref{thm:pg2q}) & $\to 13/16 = 0.8125$ & Explicit family ($t\to 3/2$) & Jensen + Riesz--Thorin on $A-\frac{d}{M}J$ \\
+Asymmetric LP $\kappa(h)$ (Thm.~\ref{thm:asymmetric-lp}) & $\ge\kappa(h)$; $\frac{251}{302}$ at $(1,\frac{3}{5},\frac{13}{10})$ & Unequal marginals $h\in\cK^\circ$ & 12-var LP + asymmetric random graphs \\
+Random $G(M,M,M^{t-2})$ (Thm.~\ref{thm:random-graphs}) & $\to \max(\frac{t}{2},\frac{t^2-4t+7}{4})$ & Equal marginals $t\in(1,2)$ & Lagrangian duality + bucketing \\
+Universal lower bound (Thm.~\ref{thm:main}) & $\ge \frac{3-\sqrt{2}}{2} \approx 0.7929$ & All finite $(P_{UV},W)$ (exact) & Virtual extraction + trivial splits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:formulation} defines the operational JSCC and Gray--Wyner separation ratios, verifies operational achievability of $\rhosep$ (Proposition~\ref{prop:sep-ach}), and states Theorems~\ref{thm:main}--\ref{thm:pg2q}. Section~\ref{sec:lower} proves the Operational Virtual-Channel Extraction Lemma (Lemma~\ref{lem:extract}) and the universal lower-bound portion of Theorem~\ref{thm:main}. Section~\ref{sec:upper} proves the dyadic-bucketing upper bound for deterministic graph channels (Proposition~\ref{prop:bucketing}) and Theorem~\ref{thm:random-graphs}, completing the exactness of $(3-\sqrt{2})/2$. Section~\ref{sec:pg2q} proves the explicit projective-plane bound (Theorem~\ref{thm:pg2q}) and reports exact outward-rounded finite-$q$ values. Section~\ref{sec:asymmetric} develops the asymmetric unequal-marginal LP curve $\kappa(h)$ (Lemmas~\ref{lem:equalization}--\ref{lem:dominance} and Theorem~\ref{thm:asymmetric-lp}). Section~\ref{sec:near-mc} establishes the near-more-capable stability sandwich (Theorem~\ref{thm:near-mc}) and its explicit $\BEC/\BSC$ specialization (Proposition~\ref{prop:bsc-bec}). Section~\ref{sec:discussion} discusses structural implications, open questions, and formal verification status. Appendix~\ref{app:lagrangian} derives the Gray--Wyner and Han~\cite{Han1981} Lagrangian relaxation.
+
+\section{Problem Formulation and Main Results}\label{sec:formulation}
+
+All logarithms $\log_2$ are base~$2$, $\ln$ denotes the natural logarithm, $h_2(p):=-p\log_2 p-(1-p)\log_2(1-p)$ denotes binary entropy, and all entropies and mutual informations are in bits. For an integer $L\ge 1$, $[L]:=\{1,\dots,L\}$. For discrete probability distributions $P,Q$ on a common finite alphabet, $\|P-Q\|_1 := \sum_z |P(z)-Q(z)|$ denotes the $L_1$ distance and $d_{\mathrm{TV}}(P,Q):=\frac{1}{2}\|P-Q\|_1$ denotes total variation distance.
+
+\subsection{Operational JSCC and Gray--Wyner Separation}\label{sec:defs}
+
+Let $P_{UV}$ be a probability mass function on a finite product alphabet $\cU\times\cV$ with joint entropy $H(U,V)>0$, and let $W(y_1,y_2\mid x)$ be a finite-alphabet two-receiver DMBC with input alphabet $\cX$ and output alphabets $\cY_1,\cY_2$.
+
+\emph{Operational JSCC transmission ratio.} For source blocklength $k\ge 1$ and channel blocklength $n\ge 1$, a deterministic $(k,n)$ JSCC code consists of an encoder $f:\cU^k\times\cV^k\to\cX^n$ and two decoders $\mathrm{dec}_1:\cY_1^n\to\cU^k$ and $\mathrm{dec}_2:\cY_2^n\to\cV^k$. Under $(U^k,V^k)\sim P_{UV}^{\otimes k}$ and $(Y_1^n,Y_2^n)\sim W^{\otimes n}(\cdot,\cdot\mid f(U^k,V^k))$, its joint decoding error probability is
+\[
+P_e(f,\mathrm{dec}_1,\mathrm{dec}_2) := \Prob\bigl(\mathrm{dec}_1(Y_1^n)\neq U^k \;\text{ or }\; \mathrm{dec}_2(Y_2^n)\neq V^k\bigr).
+\]
+A real number $\rho\ge 0$ is \emph{operationally transmissible} for $(P_{UV},W)$ if there exists a sequence of $(k_n,n)$ deterministic JSCC codes with $k_n=\lfloor \rho n\rfloor$ (for all $n$ with $k_n\ge 1$) such that $P_e(f_n,\mathrm{dec}_{1,n},\mathrm{dec}_{2,n})\to 0$ as $n\to\infty$ (by convention $\rho=0$ is always transmissible). The \emph{optimal lossless transmission ratio} is
+\[
+\rhobc(P_{UV},W) := \sup\bigl\{\rho\ge 0 : \rho \text{ is operationally transmissible for } (P_{UV},W)\bigr\}.
+\]
+
+\emph{Gray--Wyner region and broadcast capacity region.} The Gray--Wyner lossless source-coding rate region $\RGW(P_{UV})\subset\R_{\ge 0}^3$~\cite{GrayWyner1974} is the closure of the convex hull of the set of triples $(R_0,R_1,R_2)\in\R_{\ge 0}^3$ for which there exists a finite-alphabet auxiliary random variable $W_s$ jointly distributed with $(U,V)\sim P_{UV}$ satisfying
+\begin{equation}\label{eq:gw-region}
+R_0 \ge I(U,V;W_s), \qquad R_1 \ge H(U\mid W_s), \qquad R_2 \ge H(V\mid W_s).
+\end{equation}
+Restricting $W_s$ to the three trivial choices $W_s=\emptyset$, $W_s=U$, and $W_s=V$ and taking convex combinations yields the \emph{trivial-split Gray--Wyner region}
+\begin{equation}\label{eq:gw-triv}
+\begin{aligned}
+\RGWtriv(P_{UV}) &:= \conv\bigl\{(0,H(U),H(V)),\; (H(U),0,H(V\mid U)), \\
+&\qquad\qquad (H(V),H(U\mid V),0)\bigr\} + \R_{\ge 0}^3 \subseteq \RGW(P_{UV}).
+\end{aligned}
+\end{equation}
+(Note that the fourth degenerate auxiliary $W_s=(U,V)$ yields $(H(U,V),0,0)\in\RGW(P_{UV})$, which will also enter our unequal-marginal linear program in Section~\ref{sec:asymmetric}.) Let $\cC(W)\subset\R_{\ge 0}^3$ denote the operational capacity region of the DMBC $W$ for sending three independent uniform messages $(M_0,M_1,M_2)$—common message $M_0$ to both receivers, private message $M_1$ to Receiver~$1$, and private message $M_2$ to Receiver~$2$—under vanishing average joint error probability~\cite{ElGamalKim2011}. By definition $\cC(W)$ is closed, convex, and downward-closed in $\R_{\ge 0}^3$.
+
+We define the \emph{Gray--Wyner separation ratio} and \emph{trivial-split separation ratio} by
+\begin{align}
+\rhosep(P_{UV},W) &:= \sup\bigl\{\rho\ge 0 : \rho\,\RGW(P_{UV}) \cap \cC(W) \neq \emptyset\bigr\}, \label{eq:rhosep-def}\\
+\rhotriv(P_{UV},W) &:= \sup\bigl\{\rho\ge 0 : \rho\,\RGWtriv(P_{UV}) \cap \cC(W) \neq \emptyset\bigr\}. \label{eq:rhotriv-def}
+\end{align}
+Clearly $0\le \rhotriv(P_{UV},W)\le \rhosep(P_{UV},W)$. The following proposition verifies that every rate below $\rhosep(P_{UV},W)$ is operationally transmissible without assuming maximal-error equivalence for three-message broadcast channels.
+
+\begin{proposition}[Operational Achievability of Separation]\label{prop:sep-ach}
+For every finite-alphabet 2-DMS $P_{UV}$ with $H(U,V)>0$ and every finite-alphabet two-receiver DMBC $W$,
+\[
+\rhotriv(P_{UV},W) \le \rhosep(P_{UV},W) \le \rhobc(P_{UV},W).
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+If $\rhosep(P_{UV},W)=0$, the claim is trivial. Otherwise fix any $\rho\in(0,\rhosep(P_{UV},W))$. Choose $\rho'\in(\rho,\rhosep(P_{UV},W)]$ and a rate triple $(r_0,r_1,r_2)\in\RGW(P_{UV})$ with $\rho'(r_0,r_1,r_2)\in\cC(W)$. For each pipe $j\in\{0,1,2\}$: if $r_j>0$, pick $\tilde r_j\in(\rho r_j,\rho' r_j)$; if $r_j=0$, set $\tilde r_j=0$. For large $n$ and $k=\lfloor \rho n\rfloor$, define source message sizes $L_j:=\lceil 2^{n\tilde r_j}\rceil$ when $r_j>0$ and $L_j:=1$ when $r_j=0$. By Carath\'eodory's support lemma, $\RGW(P_{UV})$ is achieved by finite-alphabet auxiliaries without taking closure, so any zero-rate pipe $r_j=0$ has vanishing corresponding mutual information or conditional entropy on every time-sharing component; hence by Gray--Wyner achievability~\cite{GrayWyner1974} (using strong/letter typicality, so that any zero-rate pipe carries a constant message in $[1]$), there exist a source encoder $(U^k,V^k)\mapsto (M_0,M_1,M_2)\in [L_0]\times[L_1]\times[L_2]$ and decoders with source error $\epsilon_n^{\mathrm{src}}\to 0$. Since $(\rho' r_0,\rho' r_1,\rho' r_2)\in\cC(W)$ is a limit of operationally achievable triples and $\tilde r_j < \rho' r_j$ on every active pipe, there exists an operationally achievable triple $(R_0^*,R_1^*,R_2^*)$ with $R_j^*>\tilde r_j$ whenever $r_j>0$ (and $R_j^*\ge 0$ when $r_j=0$), giving length-$n$ broadcast channel codes on $[M_0^{\mathrm{ch}}]\times[M_1^{\mathrm{ch}}]\times[M_2^{\mathrm{ch}}]$ with $M_j^{\mathrm{ch}}:=\max(1,\lfloor 2^{n R_j^*}\rfloor)\ge L_j$ (for all large $n$) and average joint error $\epsilon_n^{\mathrm{ch}}\to 0$. Embed $[L_j]\subseteq [M_j^{\mathrm{ch}}]$, draw an independent uniform key $(K_0,K_1,K_2)\sim\Unif([M_0^{\mathrm{ch}}]\times[M_1^{\mathrm{ch}}]\times[M_2^{\mathrm{ch}}])$, transmit $\widetilde M_j := (M_j+K_j)\bmod M_j^{\mathrm{ch}}$, and subtract $K_j$ modulo $M_j^{\mathrm{ch}}$ before source decoding. For every realization of $(M_0,M_1,M_2)$, the tuple $(\widetilde M_0,\widetilde M_1,\widetilde M_2)$ is uniform on $[M_0^{\mathrm{ch}}]\times[M_1^{\mathrm{ch}}]\times[M_2^{\mathrm{ch}}]$, so the expected joint error over $(K_0,K_1,K_2)$ is at most $\epsilon_n^{\mathrm{src}}+\epsilon_n^{\mathrm{ch}}\to 0$. Fixing a deterministic key achieving at most the average produces deterministic $(k,n)$ JSCC codes with vanishing error, proving $\rho\le \rhobc(P_{UV},W)$. Letting $\rho\uparrow \rhosep(P_{UV},W)$ completes the proof.
+\end{IEEEproof}
+
+\subsection{Universal Constant, Equal-Marginal Curve, and Explicit Family}\label{sec:main-theorems}
+
+For any finite-alphabet 2-DMS $P_{UV}$ with $H(U,V)>0$, write $h_1:=H(U)$, $h_2:=H(V)$, $h_{12}:=H(U,V)$, $a:=H(U\mid V)$, and $b:=H(V\mid U)$, and define
+\begin{equation}\label{eq:rpriv-rjoint}
+\Rpriv(P_{UV}) := \frac{h_{12}}{h_1+h_2}, \qquad
+\Rjoint(P_{UV}) := \begin{cases}
+1, & \text{if } a=0 \text{ or } b=0,\\[4pt]
+1 - \dfrac{ab\,(h_1 b + h_2 a - ab)}{h_1 h_2 (a+b)^2}, & \text{if } a>0 \text{ and } b>0.
+\end{cases}
+\end{equation}
+
+\begin{theorem}[Universal Separation Lower Bound and Exact Worst-Case Constant]\label{thm:main}
+Let $P_{UV}$ be any finite-alphabet 2-DMS with $H(U,V)>0$, and let $W$ be any finite-alphabet two-receiver DMBC with $\rhobc(P_{UV},W)>0$. Then
+\begin{equation}\label{eq:thm1-general}
+\frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)}
+\ge \frac{\rhotriv(P_{UV},W)}{\rhobc(P_{UV},W)}
+\ge \max\bigl(\Rpriv(P_{UV}),\;\Rjoint(P_{UV})\bigr).
+\end{equation}
+In particular:
+\begin{enumerate}
+\item Whenever $H(U)=H(V)>0$ and $t:=H(U,V)/H(U)\in[1,2]$,
+\begin{equation}\label{eq:thm1-sym}
+\frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)}
+\ge \frac{\rhotriv(P_{UV},W)}{\rhobc(P_{UV},W)}
+\ge \max\!\left(\frac{t}{2},\;\frac{t^2-4t+7}{4}\right).
+\end{equation}
+\item Universally over all finite-alphabet pairs $(P_{UV},W)$ with $H(U,V)>0$ and $\rhobc(P_{UV},W)>0$,
+\begin{equation}\label{eq:thm1-universal}
+\inf_{P_{UV},\,W} \frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)}
+= \inf_{P_{UV},\,W} \frac{\rhotriv(P_{UV},W)}{\rhobc(P_{UV},W)}
+= \frac{3-\sqrt{2}}{2} \approx 0.79289322,
+\end{equation}
+equivalently $\sup_{P_{UV},W} \rhobc(P_{UV},W)/\rhosep(P_{UV},W) = (6+2\sqrt{2})/7 \approx 1.26120387$. Moreover, $\max(\Rpriv(P_{UV}),\Rjoint(P_{UV}))=(3-\sqrt{2})/2$ holds if and only if $H(U)=H(V)$ and $H(U,V)=(3-\sqrt{2})H(U)$.
+\item Separation is asymptotically optimal ($\rhosep/\rhobc\to 1$) whenever $I(U;V)/(H(U)+H(V))\to 0$ or $\min(H(U\mid V)/H(U),\,H(V\mid U)/H(V))\to 0$.
+\end{enumerate}
+\end{theorem}
+
+As shown in Theorem~\ref{thm:random-graphs} below, the equal-marginal curve~\eqref{eq:thm1-sym} is exact for every $t\in(1,2)$, whereas for unequal marginals $H(U)\neq H(V)$ the closed form $\max(\Rpriv,\Rjoint)$ is strictly tightened by the 12-variable linear program $\kappa(h)$ of Section~\ref{sec:asymmetric} without changing the equal-marginal diagonal or the universal constant $(3-\sqrt{2})/2$.
+
+To establish exactness across the equal-marginal curve~\eqref{eq:thm1-sym}, we study deterministic bipartite graph broadcast channels. Given a bipartite graph $G=(\cU,\cV,E)$ with $|E|\ge 2$, let $W_G$ be the deterministic DMBC with input alphabet $E$ and outputs $Y_1(u,v)=u$, $Y_2(u,v)=v$, and let $P_G:=\Unif(E)$ be the uniform edge source.
+
+\begin{theorem}[Sharpness Across All $t\in(1,2)$ via Random Bipartite Graphs]\label{thm:random-graphs}
+For every $t\in(1,2)$, there exists a sequence of bipartite graphs $G_M=(\cU_M,\cV_M,E_M)$ with $|\cU_M|=|\cV_M|=M$ (drawn from the Erd\H{o}s--R\'enyi model $G(M,M,M^{t-2})$) such that for $P_M:=P_{G_M}$ and $W_M:=W_{G_M}$:
+\begin{enumerate}
+\item $H(U)/\log_2 M\to 1$, $H(V)/\log_2 M\to 1$, $H(U,V)/\log_2 M\to t$, and $\rhobc(P_M,W_M)=1$ for all $M$;
+\item $\displaystyle\lim_{M\to\infty}\rhosep(P_M,W_M) = \lim_{M\to\infty}\rhotriv(P_M,W_M) = \max\!\left(\frac{t}{2},\;\frac{t^2-4t+7}{4}\right)$.
+\end{enumerate}
+In particular, evaluating at $t=3-\sqrt{2}$ establishes the exactness of the infima in~\eqref{eq:thm1-universal}.
+\end{theorem}
+
+Finally, we exhibit an explicit algebraic graph family whose asymptotic separation ratio approaches $13/16=0.8125$—within $0.0197$ of the universal optimum $(3-\sqrt{2})/2$—with a closed-form non-asymptotic upper bound.
+
+\begin{theorem}[Explicit Projective-Plane Family $\PG(2,q)$ Reaching $13/16$]\label{thm:pg2q}
+For every prime power $q\ge 2$, let $G_q$ be the point--line incidence graph of the projective plane $\PG(2,q)$, with $M:=q^2+q+1$ vertices on each side, regular degree $d:=q+1$, and $|E|=Md$. Set $P_q:=P_{G_q}$ and $W_q:=W_{G_q}$. Then $\rhobc(P_q,W_q)=1$, and for every $\lambda\in[0,1]$, setting $c:=(1+\lambda)/2$ and $c':=1/(1+\lambda)$, whenever the denominator below is positive,
+\begin{equation}\label{eq:pg2q-finite}
+\rhosep(P_q,W_q) \le \frac{2c\log_2 M + \log_2\!\bigl((q+1)M^{1-2c}+q^{1-c}\bigr)}{(1+\lambda)\Bigl(\log_2(M(q+1)) - \log_2\!\bigl((q+1)M^{1-2c'}+q^{1-c'}\bigr)\Bigr)}.
+\end{equation}
+In particular, taking $\lambda=1/2$ yields $\rhosep(P_q,W_q)\le \frac{13}{16}+O(1/\log q)$ and hence
+\begin{equation}\label{eq:pg2q-limit}
+\lim_{q\to\infty}\rhosep(P_q,W_q) = \lim_{q\to\infty}\rhotriv(P_q,W_q) = \frac{13}{16} = 0.8125.
+\end{equation}
+\end{theorem}
+
+\section{Operational Virtual-Channel Extraction and Universal Lower Bound}\label{sec:lower}
+
+The key obstacle in proving a universal lower bound on $\rhosep/\rhobc$ is that no tractable single-letter characterization of $\cC(W)$ is known for general two-receiver DMBCs $W$. We circumvent this obstacle completely by treating any reliable JSCC code as a black-box virtual channel and constructing reliable broadcast channel codes directly on top of it.
+
+\begin{lemma}[Operational Virtual-Channel Extraction]\label{lem:extract}
+For every finite-alphabet 2-DMS $P_{UV}$ and every finite-alphabet two-receiver DMBC $W$, write $\rho^*:=\rhobc(P_{UV},W)$.
+\begin{enumerate}
+\item[(a)] For every $(r_1,r_2)\in\R_{\ge 0}^2$ with $r_1\le H(U)$, $r_2\le H(V)$, and $r_1+r_2\le H(U,V)$,
+\begin{equation}\label{eq:extract-a}
+(0,\;\rho^* r_1,\;\rho^* r_2) \in \cC(W).
+\end{equation}
+\item[(b)] For every $\theta\in[0,1]$,
+\begin{equation}\label{eq:extract-b}
+\begin{aligned}
+\rho^*\Bigl(\min\bigl(\theta H(U)+(1-\theta)I(U;V),\;\theta I(U;V)+(1-\theta)H(V)\bigr), &\\
+(1-\theta)H(U\mid V),\;\theta H(V\mid U)\Bigr) &\in \cC(W).
+\end{aligned}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+If $\rho^*=0$, both parts hold trivially because $(0,0,0)\in\cC(W)$. Assume $\rho^*>0$. Since $\cC(W)$ is closed, it suffices to prove achievability for every fixed $\rho\in(0,\rho^*)$ and every strictly interior rate triple. Fix $\rho\in(0,\rho^*)$ and $\epsilon>0$. By definition of $\rhobc(P_{UV},W)$, for all sufficiently large $n$ and $k=\lfloor\rho n\rfloor$, there exists a deterministic $(k,n)$ JSCC code $(f_n,\mathrm{dec}_{1,n},\mathrm{dec}_{2,n})$ with joint error probability $\delta_n\to 0$.
+
+\emph{Proof of Part~(a) (Distributed leftover hashing).} Suppose first that $r_1>0$ and $r_2>0$ satisfy $r_1<H(U)-2\epsilon$, $r_2<H(V)-2\epsilon$, and $r_1+r_2<H(U,V)-2\epsilon$. Set $M_1:=\lfloor 2^{k r_1}\rfloor$ and $M_2:=\lfloor 2^{k r_2}\rfloor$. Define the weak jointly typical set
+\begin{align*}
+\cT := \Bigl\{(u^k,v^k)\in\cU^k\times\cV^k :\; & P^k(u^k,v^k)\le 2^{-k(H(U,V)-\epsilon)},\\
+& P_U^k(u^k)\le 2^{-k(H(U)-\epsilon)},\; P_V^k(v^k)\le 2^{-k(H(V)-\epsilon)}\Bigr\},
+\end{align*}
+so that $\eta_k := 1-P^k(\cT)\to 0$ by the weak law of large numbers. Draw independent uniformly random hash functions $B_1:\cU^k\to[M_1]$ and $B_2:\cV^k\to[M_2]$. For each $(m_1,m_2)\in[M_1]\times[M_2]$, put
+\[
+q(m_1,m_2) := \sum_{(u^k,v^k)\in\cT} P^k(u^k,v^k)\,\ind\{B_1(u^k)=m_1,\; B_2(v^k)=m_2\}.
+\]
+Then $\E[q(m_1,m_2)]=P^k(\cT)/(M_1 M_2)$, and expanding the expected squared deviation yields
+\begin{align*}
+\E\!\sum_{m_1,m_2}\!\left(q(m_1,m_2)-\frac{P^k(\cT)}{M_1 M_2}\right)^2
+&= \sum_{(u^k,v^k),(\tilde u^k,\tilde v^k)\in\cT} P^k(u^k,v^k)P^k(\tilde u^k,\tilde v^k) \\
+&\qquad\times \left(\Prob\bigl(B_1(u^k)=B_1(\tilde u^k),\;B_2(v^k)=B_2(\tilde v^k)\bigr)-\frac{1}{M_1 M_2}\right).
+\end{align*}
+The parenthetical covariance factor vanishes when $u^k\neq\tilde u^k$ and $v^k\neq\tilde v^k$; is at most $1$ when $(u^k,v^k)=(\tilde u^k,\tilde v^k)$; is at most $1/M_2$ when $u^k=\tilde u^k, v^k\neq\tilde v^k$; and is at most $1/M_1$ when $u^k\neq\tilde u^k, v^k=\tilde v^k$. Bounding the three nonzero diagonal/semi-diagonal sums via the defining probability upper bounds of $\cT$ gives
+\[
+\E\!\sum_{m_1,m_2}\!\left(q(m_1,m_2)-\frac{P^k(\cT)}{M_1 M_2}\right)^2
+\le 2^{-k(H(U,V)-\epsilon)} + \frac{2^{-k(H(U)-\epsilon)}}{M_2} + \frac{2^{-k(H(V)-\epsilon)}}{M_1}.
+\]
+Applying Cauchy--Schwarz over the $M_1 M_2$ bins and the triangle inequality (accounting for mass $\eta_k$ outside $\cT$) yields
+\begin{equation}\label{eq:lhl-l1}
+\begin{aligned}
+\E_{B_1,B_2}\bigl\|P_{B_1(U^k),B_2(V^k)} - \Unif([M_1]\times[M_2])\bigr\|_1
+&\le 2\eta_k + \bigl(2^{k(r_1+r_2-H(U,V)+\epsilon)} \\
+&\quad + 2^{k(r_1-H(U)+\epsilon)} + 2^{k(r_2-H(V)+\epsilon)}\bigr)^{1/2}
+=: \varepsilon_k \to 0.
+\end{aligned}
+\end{equation}
+(If $r_1=0$ and $0<r_2<H(V)-2\epsilon$, replace $B_1$ by the constant map into $[1]$ and omit the $P_U^k$ and $P^k$ collisions; the exact same single-variable leftover hash calculation yields $\E_{B_2}\|P_{B_2(V^k)}-\Unif([M_2])\|_1\le 2\eta_k+\sqrt{2^{k(r_2-H(V)+\epsilon)}}\to 0$, which remains valid even when $H(U)=0$. The case $r_2=0$ is symmetric, and $r_1=r_2=0$ is trivial.)
+
+Fix deterministic hashes $(B_1,B_2)$ achieving at most $\varepsilon_k$ in~\eqref{eq:lhl-l1}. Define a randomized broadcast channel code for $(M_1,M_2)\sim\Unif([M_1]\times[M_2])$: given $(m_1,m_2)$, if $P(B_1(U^k)=m_1,B_2(V^k)=m_2)>0$, sample $(\widetilde U^k,\widetilde V^k)$ from the posterior $P_{U^k V^k\mid B_1(U^k)=m_1,B_2(V^k)=m_2}$ (otherwise set $(\widetilde U^k,\widetilde V^k)$ to a fixed pair) and transmit $X^n=f_n(\widetilde U^k,\widetilde V^k)$. Receiver~$1$ outputs $\hat m_1:=B_1(\mathrm{dec}_{1,n}(Y_1^n))$ and Receiver~$2$ outputs $\hat m_2:=B_2(\mathrm{dec}_{2,n}(Y_2^n))$. Comparing the simulated joint law $Q(m_1,m_2,u^k,v^k):=\frac{1}{M_1 M_2}P_{U^k V^k\mid B_1(U^k)=m_1,B_2(V^k)=m_2}(u^k,v^k)$ (on positively weighted bins) to the true joint law $P_{B_1(U^k),B_2(V^k),U^k,V^k}$, both share the exact same posterior kernel on every positively weighted bin, so
+\[
+d_{\mathrm{TV}}\bigl(Q_{M_1,M_2,\widetilde U^k,\widetilde V^k},\; P_{B_1(U^k),B_2(V^k),U^k,V^k}\bigr)
+= \frac{1}{2}\bigl\|P_{B_1(U^k),B_2(V^k)} - \Unif([M_1]\times[M_2])\bigr\|_1 \le \frac{\varepsilon_k}{2}.
+\]
+Under $P_{B_1(U^k),B_2(V^k),U^k,V^k}$, whenever $\mathrm{dec}_{1,n}(Y_1^n)=U^k$ and $\mathrm{dec}_{2,n}(Y_2^n)=V^k$ we automatically recover $(B_1(U^k),B_2(V^k))=(M_1,M_2)$ with error at most $\delta_n$. By the coupling property of total variation distance, the average error of the randomized broadcast code is at most $\delta_n+\varepsilon_k/2\to 0$. Derandomizing the encoder's local sampling randomness by averaging (equivalently, choosing a minimum-error source word in each nonempty fiber) yields a deterministic broadcast code achieving rates $(\rho r_1,\rho r_2)$. Letting $\epsilon\downarrow 0$ and $\rho\uparrow\rho^*$ establishes~\eqref{eq:extract-a}.
+
+\emph{Proof of Part~(b) (Two-phase joint common-message coding).} By closure of $\cC(W)$, it suffices to treat $\theta\in(0,1)$. For large $n$, split the $n$ channel uses into two independent blocks of lengths $n_1:=\lfloor\theta n\rfloor$ and $n_2:=n-n_1$, with $k_1:=\lfloor\rho n_1\rfloor$, $k_2:=\lfloor\rho n_2\rfloor$, and $k:=k_1+k_2$, so $k_1/n\to\rho\theta$ and $k_2/n\to\rho(1-\theta)$. Let $(f^{(1)},\mathrm{dec}_1^{(1)},\mathrm{dec}_2^{(1)})$ and $(f^{(2)},\mathrm{dec}_1^{(2)},\mathrm{dec}_2^{(2)})$ be reliable $(k_1,n_1)$ and $(k_2,n_2)$ JSCC codes with errors $\delta_{n_1},\delta_{n_2}\to 0$.
+
+Define $R_0^{\max}:=\min(\theta H(U)+(1-\theta)I(U;V),\,\theta I(U;V)+(1-\theta)H(V))$. Fix rates $R_0,R_1,R_2\ge 0$ satisfying
+\begin{align*}
+R_0 &< R_0^{\max}-5\epsilon \quad (\text{or } R_0=0 \text{ if } R_0^{\max}=0),\\
+R_1 &< (1-\theta)(H(U\mid V)-2\epsilon) \quad (\text{or } R_1=0 \text{ if } H(U\mid V)=0),\\
+R_2 &< \theta(H(V\mid U)-2\epsilon) \quad (\text{or } R_2=0 \text{ if } H(V\mid U)=0).
+\end{align*}
+(Note that $R_0^{\max}=0$ occurs only if $H(U)=0$ or $H(V)=0$, in which case $M_0=1$ and the wrong-message packing bound below is vacuous.) Set $M_j:=\lfloor 2^{k R_j}\rfloor$ when $R_j>0$ and $M_j:=1$ when $R_j=0$ ($j\in\{0,1,2\}$). For blocklength $m$, let $\cT_\epsilon^{(m)}(U,V)$ be the two-sided weak jointly typical set where $P_U^m(u^m)\in[2^{-m(H(U)+\epsilon)},2^{-m(H(U)-\epsilon)}]$, $P_V^m(v^m)\in[2^{-m(H(V)+\epsilon)},2^{-m(H(V)-\epsilon)}]$, and $P_{UV}^m(u^m,v^m)\in[2^{-m(H(U,V)+\epsilon)},2^{-m(H(U,V)-\epsilon)}]$, with marginal projections $\cT_\epsilon^{(m)}(U)$ and $\cT_\epsilon^{(m)}(V)$. Every $(u^m,v^m)\in\cT_\epsilon^{(m)}(U,V)$ satisfies $P_{V\mid U}^m(v^m\mid u^m)\in[2^{-m(H(V\mid U)+2\epsilon)},2^{-m(H(V\mid U)-2\epsilon)}]$ and symmetrically for $P_{U\mid V}^m$.
+
+Generate a random codebook and random hashes independently:
+\begin{itemize}
+\item For each $m_0\in[M_0]$, draw $U_1^{k_1}(m_0)\sim P_U^{\otimes k_1}$ and $V_2^{k_2}(m_0)\sim P_V^{\otimes k_2}$ independently.
+\item Draw uniformly random hashes $B_2:\cV^{k_1}\to[M_2]$ and $B_1:\cU^{k_2}\to[M_1]$ (constant maps if $M_j=1$).
+\end{itemize}
+\emph{Encoding} uniform $(M_0,M_1,M_2)\in[M_0]\times[M_1]\times[M_2]$:
+\begin{itemize}
+\item \emph{Block~$1$:} Set $\widetilde U_1^{k_1}:=U_1^{k_1}(M_0)$, sample $\widetilde V_1^{k_1}$ from $P_{V^{k_1}\mid U^{k_1}=\widetilde U_1^{k_1},\,B_2(V^{k_1})=M_2}$ (if positive probability, else arbitrary), and send $f^{(1)}(\widetilde U_1^{k_1},\widetilde V_1^{k_1})$ over the first $n_1$ channel uses.
+\item \emph{Block~$2$:} Set $\widetilde V_2^{k_2}:=V_2^{k_2}(M_0)$, sample $\widetilde U_2^{k_2}$ from $P_{U^{k_2}\mid V^{k_2}=\widetilde V_2^{k_2},\,B_1(U^{k_2})=M_1}$ (if positive probability, else arbitrary), and send $f^{(2)}(\widetilde U_2^{k_2},\widetilde V_2^{k_2})$ over the remaining $n_2$ channel uses.
+\end{itemize}
+\emph{Decoding:} Receiver~$1$ runs the two JSCC decoders to obtain $(\hat U_1^{k_1},\hat U_2^{k_2})$, looks for a unique $m_0'\in[M_0]$ such that $U_1^{k_1}(m_0')=\hat U_1^{k_1}$ and $(\hat U_2^{k_2},V_2^{k_2}(m_0'))\in\cT_\epsilon^{(k_2)}(U,V)$, and outputs $\hat M_0=m_0'$ and $\hat M_1=B_1(\hat U_2^{k_2})$. Receiver~$2$ runs its JSCC decoders to obtain $(\hat V_1^{k_1},\hat V_2^{k_2})$, looks for a unique $m_0'\in[M_0]$ such that $(U_1^{k_1}(m_0'),\hat V_1^{k_1})\in\cT_\epsilon^{(k_1)}(U,V)$ and $V_2^{k_2}(m_0')=\hat V_2^{k_2}$, and outputs $\hat M_0=m_0'$ and $\hat M_2=B_2(\hat V_1^{k_1})$.
+
+\emph{Error analysis (averaged over random codebook, hashes, and messages):}
+\begin{enumerate}
+\item \emph{Conditional leftover hashing on joint triples.} For any $u^{k_1}\in\cT_\epsilon^{(k_1)}(U)$ (when $R_2>0$), restrict $P_{V^{k_1}\mid U^{k_1}=u^{k_1}}$ to the slice $\cT_{u^{k_1}}:=\{v^{k_1}:(u^{k_1},v^{k_1})\in\cT_\epsilon^{(k_1)}(U,V)\}$, on which every point has mass at most $2^{-k_1(H(V\mid U)-2\epsilon)}$. By the same second-moment calculation as in Part~(a),
+\[
+\E_{B_2}\bigl\|P_{B_2(V^{k_1})\mid U^{k_1}=u^{k_1}}-\Unif([M_2])\bigr\|_1
+\le 2\bigl(1-P_{V^{k_1}\mid u^{k_1}}(\cT_{u^{k_1}})\bigr) + \sqrt{M_2\,2^{-k_1(H(V\mid U)-2\epsilon)}}.
+\]
+Averaging over $U_1^{k_1}(M_0)\sim P_U^{\otimes k_1}$ and noting that $P_{UV}^{\otimes k_1}(\cT_\epsilon^{(k_1)}(U,V))\to 1$ while $k R_2 < k_1(H(V\mid U)-2\epsilon)-\Omega(k)$ for large $n$ (since $k_1/k\to\theta$), the expected joint total variation distance between the Block-$1$ simulated triple $(M_2,\widetilde U_1^{k_1},\widetilde V_1^{k_1})$ and the true triple $(B_2(V_1^{k_1}),U_1^{k_1},V_1^{k_1})$ vanishes: $\varepsilon_{1,n}\to 0$ (and $\varepsilon_{1,n}=0$ if $R_2=0$). Symmetrically, the expected joint total variation distance between $(M_1,\widetilde U_2^{k_2},\widetilde V_2^{k_2})$ and $(B_1(U_2^{k_2}),U_2^{k_2},V_2^{k_2})$ vanishes: $\varepsilon_{2,n}\to 0$.
+\item \emph{JSCC decoding, hash consistency, and true-message typicality.} By the joint total variation bounds in~(1), the expected probability that any of the four JSCC reconstructions fails, or that $B_2(\widetilde V_1^{k_1})\neq M_2$, or that $B_1(\widetilde U_2^{k_2})\neq M_1$, or that $(U_1^{k_1}(M_0),\widetilde V_1^{k_1})\notin\cT_\epsilon^{(k_1)}(U,V)$, or that $(\widetilde U_2^{k_2},V_2^{k_2}(M_0))\notin\cT_\epsilon^{(k_2)}(U,V)$, is at most $\delta_{n_1}+\delta_{n_2}+\varepsilon_{1,n}+\varepsilon_{2,n}+o(1)\to 0$.
+\item \emph{Packing bound for wrong $m_0'\neq M_0$.} If $M_0=1$, no wrong $m_0'$ exists. Otherwise, condition on the realized $(U_1^{k_1}(M_0),\widetilde U_2^{k_2})=(u_1,u_2)\in\cT_\epsilon^{(k_1)}(U)\times\cT_\epsilon^{(k_2)}(U)$ (probability $1-o(1)$). For every $m_0'\neq M_0$, the pair $(U_1^{k_1}(m_0'),V_2^{k_2}(m_0'))\sim P_U^{\otimes k_1}\otimes P_V^{\otimes k_2}$ is independent of $(U_1^{k_1}(M_0),\widetilde U_2^{k_2})$. Therefore $\Prob(U_1^{k_1}(m_0')=u_1)=P_U^{k_1}(u_1)\le 2^{-k_1(H(U)-\epsilon)}$. Moreover, every $v_2$ with $(u_2,v_2)\in\cT_\epsilon^{(k_2)}(U,V)$ has $P_{V\mid U}^{k_2}(v_2\mid u_2)\ge 2^{-k_2(H(V\mid U)+2\epsilon)}$, so there are at most $2^{k_2(H(V\mid U)+2\epsilon)}$ such $v_2$, each of probability $P_V^{k_2}(v_2)\le 2^{-k_2(H(V)-\epsilon)}$; hence
+\[
+\Prob\bigl((u_2,V_2^{k_2}(m_0'))\in\cT_\epsilon^{(k_2)}(U,V)\bigr)
+\le 2^{k_2(H(V\mid U)+2\epsilon)}\,2^{-k_2(H(V)-\epsilon)} = 2^{-k_2(I(U;V)-3\epsilon)}.
+\]
+By independence of the two blocks and the union bound over $m_0'\neq M_0$, Receiver~$1$'s wrong-$m_0'$ collision probability is at most
+\[
+M_0\,2^{-k_1(H(U)-\epsilon)-k_2(I(U;V)-3\epsilon)}
+\le 2^{k\bigl(R_0 - \frac{k_1}{k}(H(U)-\epsilon) - \frac{k_2}{k}(I(U;V)-3\epsilon)\bigr)} \to 0,
+\]
+because $k_1/k\to\theta$, $k_2/k\to 1-\theta$, and $R_0<\theta H(U)+(1-\theta)I(U;V)-5\epsilon$. Symmetrically, Receiver~$2$'s wrong-$m_0'$ collision probability vanishes because $R_0<\theta I(U;V)+(1-\theta)H(V)-5\epsilon$.
+\item \emph{Derandomization.} Fixing a deterministic codebook, deterministic hashes $(B_1,B_2)$, and deterministic encoder realizations for each $(m_0,m_1,m_2)$ achieving at most the average error proves $(\rho R_0,\rho R_1,\rho R_2)\in\cC(W)$. Letting $\epsilon\downarrow 0$ and $\rho\uparrow\rho^*$ establishes~\eqref{eq:extract-b}.
+\end{enumerate}
+\end{IEEEproof}
+
+\subsection{Proof of the Lower-Bound Half of Theorem~\ref{thm:main}}\label{sec:lower-proof}
+
+Write $I:=I(U;V)=h_1+h_2-h_{12}\ge 0$, $a:=H(U\mid V)=h_{12}-h_2\ge 0$, $b:=H(V\mid U)=h_{12}-h_1\ge 0$, and $\rho^*:=\rhobc(P_{UV},W)>0$.
+
+\emph{Strategy 1 (Pure-private bound $\Rpriv$).} Set $r_1:=\frac{h_{12}}{h_1+h_2}h_1$ and $r_2:=\frac{h_{12}}{h_1+h_2}h_2$. Since $h_{12}\le h_1+h_2$, we have $0\le r_1\le h_1$, $0\le r_2\le h_2$, and $r_1+r_2=h_{12}$. By Lemma~\ref{lem:extract}(a), $(0,\rho^* r_1,\rho^* r_2)\in\cC(W)$. Because $(0,h_1,h_2)\in\RGWtriv(P_{UV})$, we obtain $\rhotriv(P_{UV},W)/\rho^*\ge h_{12}/(h_1+h_2)=\Rpriv(P_{UV})$.
+
+\emph{Strategy 2 (Two-phase joint bound $\Rjoint$).} If $a=0$, then $I=h_1$; setting $\theta=1$ in Lemma~\ref{lem:extract}(b) gives $(\rho^* h_1,0,\rho^* b)\in\cC(W)$, which matches $(h_1,0,b)\in\RGWtriv(P_{UV})$ at ratio $1$. Symmetrically, $b=0$ yields ratio $1$ via $\theta=0$. Now suppose $a>0$ and $b>0$ (hence $h_1=I+a>0$ and $h_2=I+b>0$). Define
+\begin{align*}
+\theta &:= \frac{b}{a+b}\in(0,1), &
+\alpha_0 &:= \frac{a^2 b^2}{h_1 h_2(a+b)^2}>0, \\
+\alpha_1 &:= \frac{b}{a+b} - \alpha_0\frac{h_2}{b}, &
+\alpha_2 &:= \frac{a}{a+b} - \alpha_0\frac{h_1}{a}.
+\end{align*}
+Both $\alpha_1$ and $\alpha_2$ are nonnegative: $\alpha_1 = \frac{b}{a+b}\bigl(1-\frac{a^2}{h_1(a+b)}\bigr)\ge 0$ because $a\le h_1$ and $a<a+b$, and symmetrically $\alpha_2 = \frac{a}{a+b}\bigl(1-\frac{b^2}{h_2(a+b)}\bigr)\ge 0$. Set $\gamma:=\alpha_0+\alpha_1+\alpha_2>0$. By convexity of $\RGWtriv(P_{UV})$, the triple
+\[
+(R_0^{\mathrm{GW}},R_1^{\mathrm{GW}},R_2^{\mathrm{GW}}) := \alpha_0(0,h_1,h_2) + \alpha_1(h_1,0,b) + \alpha_2(h_2,a,0)
+\]
+belongs to $\gamma\,\RGWtriv(P_{UV})$. Direct substitution yields
+\begin{align*}
+R_0^{\mathrm{GW}} &= \alpha_1 h_1 + \alpha_2 h_2
+= \frac{bh_1+ah_2}{a+b} - \alpha_0\frac{h_1 h_2(a+b)}{ab}
+= \frac{b(I+a)+a(I+b)-ab}{a+b} = I + \frac{ab}{a+b},\\
+R_1^{\mathrm{GW}} &= \alpha_0 h_1 + \alpha_2 a = \frac{a^2}{a+b} = (1-\theta)a, \qquad
+R_2^{\mathrm{GW}} = \alpha_0 h_2 + \alpha_1 b = \frac{b^2}{a+b} = \theta b.
+\end{align*}
+On the channel side, evaluating Lemma~\ref{lem:extract}(b) at $\theta=b/(a+b)$ equalizes the two arguments of $\min$ to $\theta h_1+(1-\theta)I=\theta I+(1-\theta)h_2=I+\frac{ab}{a+b}$, giving $\rho^*(R_0^{\mathrm{GW}},R_1^{\mathrm{GW}},R_2^{\mathrm{GW}})\in\cC(W)$. Therefore
+\[
+\frac{\rhotriv(P_{UV},W)}{\rho^*} \ge \gamma = 1 + \alpha_0\!\left(1-\frac{h_2}{b}-\frac{h_1}{a}\right)
+= 1 - \frac{ab\,(h_1 b + h_2 a - ab)}{h_1 h_2(a+b)^2} = \Rjoint(P_{UV}).
+\]
+Combining Strategies~1 and~2 proves~\eqref{eq:thm1-general}.
+
+\emph{Proof of Part~(1) (Equal marginal entropies).} When $h_1=h_2=h>0$ and $h_{12}=th$ with $t\in[1,2]$, we have $a=b=(t-1)h$, so $\Rpriv=t/2$. For $t>1$,
+\[
+\Rjoint = 1 - \frac{(t-1)^2\bigl(2(t-1)-(t-1)^2\bigr)}{4(t-1)^2} = 1 - \frac{2t-2-(t^2-2t+1)}{4} = \frac{t^2-4t+7}{4},
+\]
+which also equals $1$ at $t=1$, establishing~\eqref{eq:thm1-sym}.
+
+\emph{Proof of Part~(2) (Global minimum $(3-\sqrt{2})/2$ and equality condition).} If $I=0$, then $\Rpriv=1$; if $a=0$ or $b=0$, then $\Rjoint=1$. Assume $I,a,b>0$, and by scale invariance normalize $I=1$, so $h_1=1+a$, $h_2=1+b$, and $h_{12}=1+a+b$. Put $S:=a+b>0$ and $P:=ab\in(0,S^2/4]$.
+\begin{itemize}
+\item First, $\Rpriv=(1+S)/(2+S)=1-1/(2+S)$ is strictly increasing in $S$, and $\Rpriv\ge(3-\sqrt{2})/2$ if and only if $2+S\ge 2/(\sqrt{2}-1)=2+2\sqrt{2}$, i.e., $S\ge 2\sqrt{2}$.
+\item Second, since $h_1 h_2 = 1+S+P$ and $h_1 b + h_2 a - ab = S+P$,
+\[
+\Rjoint = 1 - \frac{P(S+P)}{S^2(1+S+P)}.
+\]
+For fixed $S>0$, the map $g_S(P):=P(S+P)/(1+S+P)$ has derivative
+\[
+g_S'(P) = \frac{S(1+S)+2P(1+S)+P^2}{(1+S+P)^2} > 0,
+\]
+so $\Rjoint$ is strictly decreasing in $P$. By AM--GM ($P\le S^2/4$, with equality iff $a=b=S/2$),
+\[
+\Rjoint \ge 1 - \frac{(S^2/4)(S+S^2/4)}{S^2(1+S+S^2/4)} = 1 - \frac{S(4+S)}{4(2+S)^2} = \frac{3}{4} + \frac{1}{(2+S)^2},
+\]
+which is strictly decreasing in $S$. Hence for all $S\le 2\sqrt{2}$,
+\[
+\Rjoint \ge \frac{3}{4} + \frac{1}{(2+2\sqrt{2})^2} = \frac{3}{4} + \frac{(\sqrt{2}-1)^2}{4} = \frac{3-\sqrt{2}}{2}.
+\]
+\end{itemize}
+Combining both regimes proves $\max(\Rpriv,\Rjoint)\ge(3-\sqrt{2})/2$ everywhere, with equality if and only if $S=2\sqrt{2}$ and $P=S^2/4$, i.e., $a=b=\sqrt{2}I$, equivalently $H(U)=H(V)$ and $H(U,V)=\frac{1+2\sqrt{2}}{1+\sqrt{2}}H(U)=(3-\sqrt{2})H(U)$. (Exactness of the infima in~\eqref{eq:thm1-universal} follows from Theorem~\ref{thm:random-graphs}, proved in Section~\ref{sec:upper}.)
+
+\emph{Proof of Part~(3) (Asymptotic optimality limits).} Immediately $\Rpriv=1-I/(h_1+h_2)\to 1$ as $I/(h_1+h_2)\to 0$. For the near-functional limit, note that for $a,b>0$ we may factor
+\[
+1-\Rjoint = \frac{a}{h_1}\cdot\frac{b}{a+b}\cdot\frac{I(a+b)+ab}{h_2(a+b)} \le \frac{a}{h_1},
+\]
+since $b/(a+b)\le 1$ and $I(a+b)+ab = h_2 a + I b \le h_2(a+b)$ (as $I\le h_2$). Symmetrically, $1-\Rjoint\le b/h_2$, so $1-\Rjoint\le\min(a/h_1,b/h_2)\to 0$ (which also holds trivially when $a=0$ or $b=0$).
+
+\section{Dyadic-Bucketing Converse and Matching Random Graph Channels}\label{sec:upper}
+
+We now prove the matching upper bounds on deterministic bipartite graph channels $W_G$ with uniform edge source $P_G=\Unif(E)$. For any subsets $S\subseteq\cU$ and $T\subseteq\cV$, write $e_G(S,T):=|E\cap(S\times T)|$.
+
+\begin{proposition}[Dyadic-Bucketing Separation Upper Bound]\label{prop:bucketing}
+Let $G=(\cU,\cV,E)$ be a bipartite graph with $|\cU|=|\cV|=M\ge 2$ and $|E|\ge 2$. Then $\rhobc(P_G,W_G)=1$. Suppose $g:[0,1]^2\to\R_{\ge 0}$ is nondecreasing in each coordinate with $g(0,0)=0$, and $K_M\ge 0$ satisfies
+\begin{equation}\label{eq:edge-profile}
+\log_2 e_G(S,T) \le g\!\left(\frac{\log_2|S|}{\log_2 M},\;\frac{\log_2|T|}{\log_2 M}\right)\log_2 M + K_M
+\end{equation}
+for all nonempty $S\subseteq\cU$, $T\subseteq\cV$ with $e_G(S,T)\ge 1$. For $c\in[1/2,1]$, define
+\begin{align*}
+\Phi_g(c) &:= \sup_{(x,y)\in[0,1]^2}\bigl(g(x,y)-c(x+y)\bigr), \\
+E_M(c) &:= K_M + 2\log_2(\lceil 2\log_2 M\rceil+1) + \frac{4\log_2 M}{M} + 2c.
+\end{align*}
+Then $0\le\Phi_g(c)\le g(1,1)<\infty$, and for every probability distribution $\mu$ supported on $E(G)$ and every $c\in[1/2,1]$,
+\begin{equation}\label{eq:star-entropy}
+H_\mu(U,V) - c\bigl(H_\mu(U)+H_\mu(V)\bigr) \le \Phi_g(c)\log_2 M + E_M(c).
+\end{equation}
+Consequently, for every $\lambda\in[0,1]$, setting $c:=(1+\lambda)/2$ and $c':=1/(1+\lambda)$, whenever the denominator below is positive,
+\begin{equation}\label{eq:prop-sep-bound}
+\rhosep(P_G,W_G) \le \frac{\bigl(2c+\Phi_g(c)\bigr)\log_2 M + E_M(c)}{(1+\lambda)\log_2|E| - (1+\lambda)\bigl(\Phi_g(c')\log_2 M + E_M(c')\bigr)}.
+\end{equation}
+\end{proposition}
+
+(Using $\sup$ rather than $\max$ in $\Phi_g(c)$ is necessary for general coordinatewise monotone $g$, since a step profile such as $g(x,y)=\ind\{x>0\}$ does not attain its supremum; for the continuous profile $g_t$ in Theorem~\ref{thm:random-graphs}, the supremum is attained.)
+
+\begin{IEEEproof}
+\emph{Joint ratio $\rhobc(P_G,W_G)=1$.} For any $\rho\le 1$ and $k=\lfloor\rho n\rfloor\le n$, uncoded transmission maps each source edge $(u_i,v_i)\in E$ ($1\le i\le k$) to channel input $x_i=(u_i,v_i)$ (and a fixed edge for $i>k$), yielding zero decoding error; hence $\rhobc(P_G,W_G)\ge 1$. Conversely, for any deterministic $(k,n)$ JSCC code, the encoder must be injective on the set of edge sequences in $E^k$ that are decoded without error, because the two deterministic channel outputs uniquely determine the encoded sequence in $E^n$. Hence the success probability is at most $|E|^n/|E|^k$. If $\rho>1$, then eventually $k=\lfloor\rho n\rfloor\ge n+1$, so the success probability is at most $1/|E|\le 1/2$, contradicting vanishing error. Thus $\rhobc(P_G,W_G)=1$.
+
+\emph{Dyadic-bucketing entropy bound~\eqref{eq:star-entropy}.} Fix any distribution $\mu$ on $E(G)$ and $c\in[1/2,1]$, and set $L:=\lceil 2\log_2 M\rceil$. Partition $\cU$ into $S_i:=\{u\in\cU: 2^{-i}<\mu_U(u)\le 2^{-(i-1)}\}$ ($i=1,\dots,L$) and $S_0:=\{u\in\cU: \mu_U(u)\le 2^{-L}\}$, and similarly partition $\cV$ into $T_1,\dots,T_L,T_0$. Let $I,J\in\{0,\dots,L\}$ denote the bucket indices of $(U,V)\sim\mu$, and write $w_{ij}:=\mu(S_i\times T_j)$ and $w_{\mathrm{tail}}:=\Prob(I=0 \text{ or } J=0)$.
+\begin{enumerate}
+\item Since $2^{-L}\le M^{-2}$, we have $\mu_U(S_0)\le M\cdot M^{-2}=M^{-1}$ and $\mu_V(T_0)\le M^{-1}$, so $w_{\mathrm{tail}}\le 2/M$.
+\item By the chain rule and $\log_2|E|\le 2\log_2 M$, restricting the double sum to pairs with $w_{ij}>0$ (hence $e_G(S_i,T_j)\ge 1$),
+\begin{align*}
+H_\mu(U,V) &\le H(I,J) + H_\mu(U,V\mid I,J) \\
+&\le 2\log_2(L+1) + \frac{4\log_2 M}{M} + \sum_{\substack{1\le i,j\le L \\ w_{ij}>0}} w_{ij}\log_2 e_G(S_i,T_j).
+\end{align*}
+\item For every $i\ge 1$ with $S_i\neq\emptyset$, $1\ge\mu_U(S_i)>|S_i|2^{-i}$ and $|S_i|\le M$, so $\log_2|S_i|\le \tilde i:=\min(i,\log_2 M)\ge 1$; likewise $\log_2|T_j|\le \tilde j:=\min(j,\log_2 M)\ge 1$. Putting $x_i:=\tilde i/\log_2 M\in[0,1]$ and $y_j:=\tilde j/\log_2 M\in[0,1]$, monotonicity of $g$ in~\eqref{eq:edge-profile} yields $\log_2 e_G(S_i,T_j)\le g(x_i,y_j)\log_2 M + K_M$ whenever $w_{ij}>0$.
+\item For every $u\in S_i$ ($i\ge 1$), $\log_2(1/\mu_U(u))\ge i-1\ge \tilde i-1\ge 0$, so
+\[
+H_\mu(U) \ge \sum_{i=1}^L \mu_U(S_i)(\tilde i-1) \ge \sum_{\substack{1\le i,j\le L \\ w_{ij}>0}} w_{ij}\tilde i - 1, \qquad
+H_\mu(V) \ge \sum_{\substack{1\le i,j\le L \\ w_{ij}>0}} w_{ij}\tilde j - 1.
+\]
+\item Combining (2)--(4) with $\sum_{i,j\ge 1, w_{ij}>0} w_{ij} = 1-w_{\mathrm{tail}}\le 1$ and $0=g(0,0)\le\Phi_g(c)\le g(1,1)$ gives
+\[
+H_\mu(U,V)-c\bigl(H_\mu(U)+H_\mu(V)\bigr)
+\le \Phi_g(c)\log_2 M + K_M + 2\log_2(L+1) + \frac{4\log_2 M}{M} + 2c,
+\]
+proving~\eqref{eq:star-entropy}.
+\end{enumerate}
+
+\emph{Lagrangian separation upper bound~\eqref{eq:prop-sep-bound}.} By Appendix~\ref{app:lagrangian} (combining the Gray--Wyner converse~\cite{GrayWyner1974} with Han's deterministic-BC capacity region~\cite{Han1981}), for any $\rho>0$ with $\rho\,\RGW(P_G)\cap\cC(W_G)\neq\emptyset$ and any $\lambda\in[0,1]$ with $c=(1+\lambda)/2\in[1/2,1]$ and $c'=1/(1+\lambda)\in[1/2,1]$, every $(R_0,R_1,R_2)\in\RGW(P_G)$ satisfies
+\begin{equation}\label{eq:weighted-source}
+(1+\lambda)R_0 + R_1 + R_2 \ge (1+\lambda)\Bigl(\log_2|E| - \sup_{\mu\in\Delta(E)}\bigl[H_\mu(U,V)-c'\bigl(H_\mu(U)+H_\mu(V)\bigr)\bigr]\Bigr),
+\end{equation}
+while every $(R_0,R_1,R_2)\in\cC(W_G)$ satisfies
+\begin{equation}\label{eq:weighted-channel}
+(1+\lambda)R_0 + R_1 + R_2 \le 2c\log_2 M + \sup_{\mu\in\Delta(E)}\bigl[H_\mu(U,V)-c\bigl(H_\mu(U)+H_\mu(V)\bigr)\bigr].
+\end{equation}
+Applying~\eqref{eq:star-entropy} at $c'$ in~\eqref{eq:weighted-source} and at $c$ in~\eqref{eq:weighted-channel}, and dividing the upper bound by the positive lower bound, yields~\eqref{eq:prop-sep-bound}.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:random-graphs}}\label{sec:random-proof}
+
+Fix $t\in(1,2)$ and draw a random bipartite graph $G\sim G(M,M,p)$ with $p:=M^{t-2}$ (each of the $M^2$ edges included independently with probability $p$; see~\cite{AlonSpencer2016}). Set $\delta_M:=M^{-(t-1)/3}\to 0$.
+
+\emph{Step 1 (Degree concentration).} Every vertex degree is $\Bin(M,p)$ with mean $\mu_d:=M^{t-1}$. By the multiplicative Chernoff bound, $\Prob(|\deg(v)-\mu_d|>\delta_M\mu_d)\le 2\exp(-\delta_M^2\mu_d/3)=2\exp(-M^{(t-1)/3}/3)$, so a union bound over all $2M$ vertices gives failure probability at most $4M\exp(-M^{(t-1)/3}/3)\to 0$. On this event (for $M$ large enough that $\delta_M\le 1/2$), every vertex has degree in $[(1-\delta_M)M^{t-1},(1+\delta_M)M^{t-1}]$, $|E|\in[(1-\delta_M)M^t,(1+\delta_M)M^t]$, and $P_G=\Unif(E)$ satisfies $P_U(u)=\deg(u)/|E|\in[\frac{1-\delta_M}{(1+\delta_M)M},\frac{1+\delta_M}{(1-\delta_M)M}]$, whence $H(U)=\log_2 M-O(\delta_M)$, $H(V)=\log_2 M-O(\delta_M)$, and $H(U,V)=\log_2|E|=t\log_2 M+O(\delta_M)$.
+
+\emph{Step 2 (Uniform subset edge density).} Set $C:=10$. For nonempty $S\subseteq\cU$, $T\subseteq\cV$ with $s=|S|$, $r=|T|$, define $K(s,r):=\lceil C\max(srp,s+r)\log_2 M\rceil$. For $M\ge 2$, $C\log_2 M\ge 10>e^2$, so $K(s,r)\ge e^2 srp$. Applying Markov's inequality to $e^{\theta X}$ for $X=e_G(S,T)\sim\Bin(sr,p)$ with $e^\theta:=K/(srp)\ge e^2$ and $1+x\le e^x$ yields
+\begin{align*}
+\Prob\bigl(e_G(S,T)\ge K\bigr)
+&\le \left(\frac{srp}{K}\right)^K (1-p+pe^\theta)^{sr}
+\le \left(\frac{esrp}{K}\right)^K \\
+&\le e^{-K} \le e^{-C(s+r)\log_2 M} = M^{-(C/\ln 2)(s+r)}.
+\end{align*}
+Since $\binom{M}{s}\binom{M}{r}\le M^{s+r}$ and $C/\ln 2-1>13$, a union bound over all nonempty $(S,T)$ gives failure probability at most
+\[
+\sum_{s=1}^M\sum_{r=1}^M M^{-(C/\ln 2-1)(s+r)} \le \left(\frac{M^{-13}}{1-M^{-13}}\right)^2 \to 0.
+\]
+Hence for all sufficiently large $M$, there exists a deterministic graph $G_M$ satisfying both Step~1 and $e_{G_M}(S,T)\le 20\max(|S||T|M^{t-2},|S|,|T|)\log_2 M$ for all nonempty $S,T$.
+
+\emph{Step 3 (Exact evaluation of $\Phi_{g_t}(c)$).} Combining Steps~1 and~2, $G_M$ satisfies~\eqref{eq:edge-profile} with $K_M:=\log_2(20\log_2 M)\ge 1$ and the coordinatewise nondecreasing profile
+\[
+g_t(x,y) := \min\bigl(x+t-1,\; y+t-1,\; \max(x,\,y,\,x+y+t-2)\bigr).
+\]
+We claim that for every $t\in[1,2]$ and $c\in[1/2,1]$, the supremum $\Phi_{g_t}(c)$ is attained as a maximum and equals
+\begin{equation}\label{eq:phigt}
+\Phi_{g_t}(c) = \max_{(x,y)\in[0,1]^2}\bigl(g_t(x,y)-c(x+y)\bigr) = \max\bigl(0,\;(t-1)(1-c),\; t-2c\bigr).
+\end{equation}
+Indeed, by symmetry assume $x\le y$, so $g_t(x,y)=\min(x+t-1,\max(y,x+y+t-2))$.
+\begin{itemize}
+\item If $x\le 2-t$, then $\max(y,x+y+t-2)=y$. When $y\le x+t-1$, $g_t(x,y)-c(x+y)=(1-c)y-cx\le (1-c)(x+t-1)-cx=(t-1)(1-c)+(1-2c)x\le(t-1)(1-c)$ (using $c\ge 1/2$). When $y>x+t-1$, $g_t(x,y)-c(x+y)=(x+t-1)-c(x+y)<(x+t-1)-c(2x+t-1)=(t-1)(1-c)+(1-2c)x\le(t-1)(1-c)$.
+\item If $x>2-t$, then $\max(y,x+y+t-2)=x+y+t-2\le x+t-1$ (as $y\le 1$), so $g_t(x,y)-c(x+y)=(1-c)(x+y)+t-2\le 2(1-c)+t-2=t-2c$ (using $c\le 1$ and $x,y\le 1$).
+\end{itemize}
+Since $(0,0)$, $(0,t-1)$, and $(1,1)$ attain $0$, $(t-1)(1-c)$, and $t-2c$,~\eqref{eq:phigt} holds.
+
+\emph{Step 4 (Exact matching at $\lambda=2-t$).} Evaluate Proposition~\ref{prop:bucketing} at $\lambda:=2-t\in(0,1)$, so $1+\lambda=3-t$, $c=(3-t)/2\in(1/2,1)$, and $c'=1/(3-t)\in(1/2,1)$:
+\begin{itemize}
+\item At $c'$: both $(t-1)(1-c')$ and $t-2c'$ equal $\frac{(t-1)(2-t)}{3-t}\ge 0$, so $\Phi_{g_t}(c')=\frac{(t-1)(2-t)}{3-t}$. The leading coefficient of the denominator in~\eqref{eq:prop-sep-bound} collapses identically:
+\[
+(3-t)t - (3-t)\Phi_{g_t}(c') = (3-t)t - (t-1)(2-t) \equiv 2.
+\]
+\item At $c$: $(t-1)(1-c)=\frac{(t-1)^2}{2}\ge 0$ and $t-2c=2t-3$. Dividing the leading coefficient of the numerator by $2$ yields
+\[
+\frac{(3-t)+\max\!\bigl(\frac{(t-1)^2}{2},\,2t-3\bigr)}{2} = \max\!\left(\frac{t^2-4t+7}{4},\;\frac{t}{2}\right).
+\]
+\end{itemize}
+Because $E_M(c),E_M(c')=O(\log\log M)=o(\log_2 M)$ and $\log_2|E|/\log_2 M\to t$,~\eqref{eq:prop-sep-bound} yields $\limsup_{M\to\infty}\rhosep(P_M,W_M)\le \max(t/2,(t^2-4t+7)/4)$. Meanwhile, Theorem~\ref{thm:main} (by continuity of $\Rpriv,\Rjoint$ as $H(U)/\log_2 M,H(V)/\log_2 M\to 1$ and $H(U,V)/\log_2 M\to t$) gives $\liminf_{M\to\infty}\rhotriv(P_M,W_M)\ge \max(t/2,(t^2-4t+7)/4)$. This proves Theorem~\ref{thm:random-graphs} and, setting $t=3-\sqrt{2}$, completes Theorem~\ref{thm:main}.
+
+\section{Explicit Algebraic Family: Projective Planes \texorpdfstring{$\PG(2,q)$}{PG(2,q)}}\label{sec:pg2q}
+
+The random bipartite graphs of Theorem~\ref{thm:random-graphs} are non-explicit, and dyadic bucketing introduces $O(\log\log M)$ slack. For the point--line incidence graphs of projective planes $\PG(2,q)$ (a classical spectral expander family; cf.~\cite{AlonChung1988}), a direct spectral proof eliminates dyadic bucketing altogether and yields a sharp non-asymptotic bound.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:pg2q}]
+As in Proposition~\ref{prop:bucketing}, uncoded transmission and the counting converse give $\rhobc(P_q,W_q)=1$. Let $A\in\{0,1\}^{M\times M}$ be the line--point incidence matrix of $\PG(2,q)$, defined by $A_{vu}:=\ind\{(u,v)\in E\}$ with rows indexed by lines $v\in\cV$ and columns by points $u\in\cU$, where $M=q^2+q+1$ and $d=q+1$. Because every point lies on $q+1$ lines, every line contains $q+1$ points, and every pair of distinct points determines a unique line, $A\mathbf{1}=A^T\mathbf{1}=d\mathbf{1}$ and $A^T A=qI+J$ (where $J$ is the all-ones matrix). Set $R:=A-\frac{d}{M}J$. Then:
+\begin{enumerate}
+\item $R^T R = A^T A - \frac{d^2}{M}J = qI + \bigl(1-\frac{(q+1)^2}{q^2+q+1}\bigr)J = q\bigl(I-\frac{1}{M}J\bigr)$, so $\|R\|_{2\to 2}=\sqrt{q}$.
+\item Every entry of $R$ lies in $\{-d/M,\,1-d/M\}$, and since $d/M=(q+1)/(q^2+q+1)\le 3/7 < 1/2$ for all $q\ge 2$, we have $\|R\|_{1\to\infty}=\max_{v,u}|R_{vu}|=1-d/M<1$.
+\item Viewing $R:\C^M\to\C^M$ (whose $1\to\infty$ and $2\to 2$ norms over $\C$ equal those over $\R$), applying the Riesz--Thorin interpolation theorem~\cite{SteinShakarchi2011} between $(p_0,q_0)=(1,\infty)$ and $(p_1,q_1)=(2,2)$ with weight $\theta:=2(1-c)\in[0,1]$ (for any $c\in[1/2,1]$, giving $p_\theta=1/c$ and $q_\theta=1/(1-c)$) yields
+\begin{equation}\label{eq:riesz-thorin}
+\|R\|_{1/c\to 1/(1-c)} \le \|R\|_{1\to\infty}^{1-\theta}\,\|R\|_{2\to 2}^{\theta} \le 1^{2c-1}(\sqrt{q})^{2(1-c)} = q^{1-c}.
+\end{equation}
+\end{enumerate}
+
+Now let $\mu$ be any probability distribution supported on $E(G_q)$ with marginals $p:=\mu_U$ and $\tilde q:=\mu_V$, and fix $c\in[1/2,1]$. Put $x_u:=p_u^c$ and $y_v:=\tilde q_v^c$, so $\|x\|_{1/c}=\|y\|_{1/c}=1$, and by H\"older's inequality $\|x\|_1\le M^{1-c}$ and $\|y\|_1\le M^{1-c}$. Applying Jensen's inequality (concavity of $\log_2$), $A=\frac{d}{M}J+R$, H\"older's inequality with conjugates $(1/c,1/(1-c))$, and~\eqref{eq:riesz-thorin},
+\begin{align}
+H_\mu(U,V) - c\bigl(H_\mu(U)+H_\mu(V)\bigr)
+&= \sum_{\substack{(u,v)\in E \\ \mu(u,v)>0}} \mu(u,v)\log_2\frac{p_u^c \tilde q_v^c}{\mu(u,v)}
+\le \log_2\!\left(\sum_{(u,v)\in E} p_u^c \tilde q_v^c\right) \nonumber\\
+&= \log_2\langle y,Ax\rangle
+= \log_2\!\left(\frac{d}{M}\|x\|_1\|y\|_1 + \langle y,Rx\rangle\right) \nonumber\\
+&\le \log_2\!\bigl(d M^{1-2c} + \|y\|_{1/c}\|Rx\|_{1/(1-c)}\bigr) \nonumber\\
+&\le \log_2\!\bigl((q+1)M^{1-2c} + q^{1-c}\bigr). \label{eq:pg2q-entropy}
+\end{align}
+
+Substituting~\eqref{eq:pg2q-entropy} at $c=(1+\lambda)/2$ and $c'=1/(1+\lambda)$ into~\eqref{eq:weighted-source}--\eqref{eq:weighted-channel} (with $|E|=M(q+1)$) immediately establishes~\eqref{eq:pg2q-finite}. Evaluating~\eqref{eq:pg2q-finite} at $\lambda=1/2$ ($c=3/4$, $c'=2/3$, using $\log_2 M = 2\log_2 q + O(1/q)$):
+\begin{itemize}
+\item Numerator: $\frac{3}{2}\log_2 M + \log_2\bigl((q+1)M^{-1/2}+q^{1/4}\bigr) = 3\log_2 q + \frac{1}{4}\log_2 q + O(1) = \frac{13}{4}\log_2 q + O(1)$.
+\item Denominator: $\frac{3}{2}\bigl(\log_2(M(q+1)) - \log_2((q+1)M^{-1/3}+q^{1/3})\bigr) = \frac{3}{2}\bigl(3\log_2 q - \frac{1}{3}\log_2 q + O(1)\bigr) = 4\log_2 q + O(1)$.
+\end{itemize}
+The ratio is $\frac{13}{16}+O(1/\log q)$. On the other hand, since $G_q$ is regular, $H(U)=H(V)=\log_2 M$ and $t_q:=H(U,V)/H(U)=\log_2(M(q+1))/\log_2 M\to 3/2$. Applying Theorem~\ref{thm:main}(1) at $t_q\to 3/2$ yields $\liminf_{q\to\infty}\rhotriv(P_q,W_q)\ge \max(3/4,\,((3/2)^2-6+7)/4)=13/16$, proving~\eqref{eq:pg2q-limit}.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\caption{Outward-Rounded Finite-$q$ Separation Upper Bounds From Theorem~\ref{thm:pg2q} vs.\ Theorem~\ref{thm:main}(1)}
+\label{tab:pg2q}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rcccl@{}}
+\toprule
+Prime power $q$ & Vertices $M=q^2+q+1$ & $\lambda$ & Upper bound on $\rhosep(P_q,W_q)$ & Theorem~\ref{thm:main}(1) lower bound \\
+\midrule
+$7$     & $57$         & $0.50$ & $\le 0.992301$ & $\ge 0.808970$ \\
+$128$   & $16\,513$    & $0.50$ & $\le 0.872421$ & $\ge 0.812400$ \\
+$128$   & $16\,513$    & $0.42$ & $\le 0.867977$ & $\ge 0.812400$ \\
+$65\,536$ & $4\,295\,032\,833$ & $0.50$ & $\le 0.833400$ & $\ge 0.812499$ \\
+$q\to\infty$ & $\to\infty$ & $0.50$ & $\to 13/16 = 0.8125$ & $\to 13/16 = 0.8125$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pg2q} records rigorously outward-rounded evaluations of the closed-form bound~\eqref{eq:pg2q-finite}. Already at $q=7$ ($M=57$) the bound proves $\rhosep(P_7,W_7)\le 0.992301<1$, and at $q=128$ ($\lambda=0.42$) it yields $\rhosep(P_{128},W_{128})\le 0.867977$, strictly below the Han--Costa Blackwell separation ratio $\approx 0.8772$~\cite{HanCosta1987}.
+
+\section{Asymmetric Unequal-Marginal Separation Curve}\label{sec:asymmetric}
+
+Theorem~\ref{thm:random-graphs} establishes that $\max(\Rpriv,\Rjoint)$ is exact across the entire equal-marginal diagonal $H(U)=H(V)$ and determines the universal constant $(3-\sqrt{2})/2$. When $H(U)\neq H(V)$, however, combining only the two isolated operating modes of Section~\ref{sec:lower-proof} leaves room to mix pure-private-phase hashing with multi-phase common-message coding and rate splitting. Optimizing over all such combinations yields a 12-variable linear program $\kappa(h)$ that strictly sharpens $\max(\Rpriv,\Rjoint)$ off the diagonal while matching asymmetric random bipartite graph channels.
+
+\subsection{The 12-Variable Linear Program \texorpdfstring{$\kappa(h)$}{kappa(h)} and Han-Form Program \texorpdfstring{$\LPT(h)$}{LP\_T(h)}}\label{sec:lp-defs}
+
+For an entropy triple $h=(h_1,h_2,h_{12})\in\R^3$, write $a:=h_{12}-h_2$, $b:=h_{12}-h_1$, and $I:=h_1+h_2-h_{12}$. Define the open entropy cone
+\[
+\cK^\circ := \bigl\{h=(h_1,h_2,h_{12})\in\R^3 : I>0,\; a>0,\; b>0\bigr\}.
+\]
+(Outside $\cK^\circ$, either $I=0$ or $a=0$ or $b=0$, so Theorem~\ref{thm:main} already gives $\rhotriv/\rhobc=\rhosep/\rhobc=1$.) Define the four degenerate conditional-entropy profiles
+\[
+F := (h_1,h_2,h_{12}), \qquad
+B^* := (0,b,b), \qquad
+A^* := (a,0,a), \qquad
+O := (0,0,0),
+\]
+corresponding to $(H(U\mid W),H(V\mid W),H(U,V\mid W))$ for $W\in\{\emptyset,U,V,(U,V)\}$, and set $T:=\{F,B^*,A^*,O\}\subset\R^3$.
+
+Given $h\in\cK^\circ$, define the \emph{asymmetric separation linear program} $\kappa(h)$ over 12 nonnegative variables—scaled Gray--Wyner weights $\nu=(\nu_0,\nu_1,\nu_2,\nu_3)\in\R_{\ge 0}^4$ on $W_s\in\{\emptyset,U,V,(U,V)\}$, channel phase fractions $\mu=(\mu_0,\mu_1,\mu_2,\mu_3)\in\R_{\ge 0}^4$ with $\sum_{j=0}^3\mu_j=1$, rate-splitting variables $(s_1,s_2)\in\R_{\ge 0}^2$, and pure-private-phase hash rates $(p_1,p_2)\in\R_{\ge 0}^2$—as $\kappa(h):=\max(\nu_0+\nu_1+\nu_2+\nu_3)$ subject to
+\begin{equation}\label{eq:kappa-lp}
+\begin{aligned}
+D_0 + s_1 + s_2 &\le \mu_1 h_1 + \mu_2 I + \mu_3 h_1, &
+D_0 + s_1 + s_2 &\le \mu_1 I + \mu_2 h_2 + \mu_3 h_2, \\
+D_1 &\le s_1 + p_1 + \mu_2 a, &
+D_2 &\le s_2 + p_2 + \mu_1 b, \\
+p_1 &\le \mu_0 h_1, \qquad p_2 \le \mu_0 h_2, &
+p_1 + p_2 &\le \mu_0 h_{12},
+\end{aligned}
+\end{equation}
+where the Gray--Wyner demands are
+\begin{equation}\label{eq:gw-demands}
+D_0 := \nu_1 h_1 + \nu_2 h_2 + \nu_3 h_{12}, \qquad
+D_1 := \nu_0 h_1 + \nu_2 a, \qquad
+D_2 := \nu_0 h_2 + \nu_1 b.
+\end{equation}
+
+On the converse side, define the \emph{Han-form linear program} $\LPT(h):=\max(\nu_0+\nu_1+\nu_2+\nu_3)$ over $\nu\in\R_{\ge 0}^4$ and $\mu\in\R_{\ge 0}^4$ with $\sum_{j=0}^3\mu_j=1$ subject to
+\begin{equation}\label{eq:lpt-lp}
+\begin{aligned}
+D_0 &\le \min(I_1,I_2), &
+D_0 + D_1 &\le h_1, \\
+D_0 + D_2 &\le h_2, &
+D_0 + D_1 + D_2 &\le \min(I_1,I_2) + E,
+\end{aligned}
+\end{equation}
+where
+\begin{align*}
+I_1 &:= h_1 - \mu_0 h_1 - \mu_2 a = \mu_1 h_1 + \mu_2 I + \mu_3 h_1, \\
+I_2 &:= h_2 - \mu_0 h_2 - \mu_1 b = \mu_1 I + \mu_2 h_2 + \mu_3 h_2, \\
+E &:= \mu_0 h_{12} + \mu_1 b + \mu_2 a.
+\end{align*}
+Both feasible regions are nonempty and compact (since $D_0+D_1+D_2\ge h_{12}\sum_i\nu_i$ and $D_0+D_1+D_2\le h_1+h_2$), so both maxima are attained and positively homogeneous of degree~$0$ in $h$.
+
+\subsection{Equalization and Convex-Hull Dominance}\label{sec:asym-lemmas}
+
+\begin{lemma}[Equalization and Equal-Marginal Collapse]\label{lem:equalization}
+For every $h=(h_1,h_2,h_{12})\in\cK^\circ$,
+\begin{equation}\label{eq:equalization}
+\kappa(h) = \LPT(h).
+\end{equation}
+Moreover, on the equal-marginal diagonal $h_1=h_2>0$ with $t:=h_{12}/h_1\in(1,2)$,
+\begin{equation}\label{eq:kappa-diag}
+\kappa(h) = \LPT(h) = \max\bigl(\Rpriv(h),\;\Rjoint(h)\bigr) = \max\!\left(\frac{t}{2},\;\frac{t^2-4t+7}{4}\right).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Step 1: $\kappa(h)\le\LPT(h)$.} Let $(\nu,\mu,s,p)$ be feasible for~\eqref{eq:kappa-lp}, and set $m:=\min(I_1,I_2)$. Then $D_0\le D_0+s_1+s_2\le m$; $D_0+D_1\le (D_0+s_1+s_2)+p_1+\mu_2 a\le I_1+\mu_0 h_1+\mu_2 a=h_1$; symmetrically $D_0+D_2\le h_2$; and $D_0+D_1+D_2\le (D_0+s_1+s_2)+(p_1+p_2)+\mu_2 a+\mu_1 b\le m+\mu_0 h_{12}+\mu_2 a+\mu_1 b=m+E$. Thus $(\nu,\mu)$ is feasible for~\eqref{eq:lpt-lp}, proving $\kappa(h)\le\LPT(h)$.
+
+\emph{Step 2: Equalizing $I_1$ and $I_2$ inside $\LPT(h)$.} Let $(\nu,\mu)$ be feasible for~\eqref{eq:lpt-lp}, and suppose $I_1>I_2$, so $m=I_2$. Consider shifting mass $\delta>0$ into $\mu_2$:
+\begin{itemize}
+\item From $\mu_1$ to $\mu_2$: $\Delta I_2=\delta b>0$, $\Delta(I_2+E)=\delta b+\delta(a-b)=\delta a>0$, and $\Delta(I_1-I_2)=-\delta(a+b)<0$.
+\item From $\mu_0$ to $\mu_2$: $\Delta I_2=\delta h_2>0$, $\Delta(I_2+E)=\delta h_2-\delta h_2=0$, and $\Delta(I_1-I_2)=-\delta b<0$.
+\item From $\mu_3$ to $\mu_2$: $\Delta I_2=0$, $\Delta(I_2+E)=\delta a>0$, and $\Delta(I_1-I_2)=-\delta a<0$.
+\end{itemize}
+Each move strictly decreases $I_1-I_2$ (as $a,b>0$) while keeping $I_2$ and $I_2+E$ nondecreasing, and $D_0+D_j\le h_j$ does not depend on $\mu$. If all mass of $\mu_0,\mu_1,\mu_3$ were moved to $\mu_2$, we would reach $\mu_2=1$, where $I_1-I_2=I-h_2=-b<0$. Stopping when $I_1-I_2=0$ produces a feasible $\mu'$ with $I_1(\mu')=I_2(\mu')$ and the same $\nu$. The case $I_2>I_1$ is symmetric (moving mass into $\mu_1$).
+
+\emph{Step 3: At $I_1=I_2=m$, every $\LPT(h)$-feasible pair is $\kappa(h)$-feasible.} Given $(\nu,\mu)$ feasible for~\eqref{eq:lpt-lp} with $I_1=I_2=m$, put $\sigma:=m-D_0\ge 0$, $x_1:=\max(D_1-\mu_2 a,0)$, and $x_2:=\max(D_2-\mu_1 b,0)$. Using $I_1=I_2=m$,~\eqref{eq:lpt-lp} gives $x_1\le\mu_0 h_1+\sigma$, $x_2\le\mu_0 h_2+\sigma$, and $x_1+x_2\le\mu_0 h_{12}+\sigma$ (verified directly across all four sign combinations of $D_1-\mu_2 a$ and $D_2-\mu_1 b$, using $h_1,h_2\le h_{12}$). Define
+\[
+p_1 := \min(x_1,\;\mu_0 h_1), \quad
+p_2 := \min(x_2,\;\mu_0 h_{12}-p_1,\;\mu_0 h_2), \quad
+s_1 := x_1-p_1, \quad
+s_2 := x_2-p_2.
+\]
+Clearly $p_1,p_2,s_1,s_2\ge 0$ (as $p_1\le\mu_0 h_1\le\mu_0 h_{12}$), $(p_1,p_2)$ lies in the scaled pentagon $\{p_1\le\mu_0 h_1, p_2\le\mu_0 h_2, p_1+p_2\le\mu_0 h_{12}\}$, and $s_1+p_1=x_1\ge D_1-\mu_2 a$, $s_2+p_2=x_2\ge D_2-\mu_1 b$. To verify $s_1+s_2\le\sigma$:
+\begin{itemize}
+\item if $p_2=x_2$, then $s_2=0$ and $s_1+s_2=(x_1-\mu_0 h_1)^+\le\sigma$;
+\item if $p_2=\mu_0 h_{12}-p_1$, then $s_1+s_2=x_1+x_2-\mu_0 h_{12}\le\sigma$;
+\item if $p_2=\mu_0 h_2 < \mu_0 h_{12}-p_1$, then necessarily $p_1<\mu_0 h_1$ (since $h_1+h_2>h_{12}$), hence $p_1=x_1$, $s_1=0$, and $s_1+s_2=x_2-\mu_0 h_2\le\sigma$.
+\end{itemize}
+Thus $D_0+s_1+s_2\le D_0+\sigma=m=I_1=I_2$, completing the proof of~\eqref{eq:equalization}.
+
+\emph{Step 4: Equal-marginal collapse~\eqref{eq:kappa-diag}.} By scale invariance set $h=(1,1,t)$ with $t\in(1,2)$, so $a=b=t-1$ and $I=2-t$. Strategy~1 ($\nu_0=\Rpriv$, $\mu_0=1$, $p=\Rpriv(1,1)$) and Strategy~2 ($\nu=(\alpha_0,\alpha_1,\alpha_2,0)$, $\mu=(0,1/2,1/2,0)$, $s=p=0$) of Section~\ref{sec:lower-proof} are feasible for~\eqref{eq:kappa-lp}, giving $\kappa(1,1,t)\ge\max(t/2,(t^2-4t+7)/4)$. Conversely, for any $(\nu,\mu)$ feasible for $\LPT(1,1,t)$, multiply $D_0\le\min(I_1,I_2)\le\frac{1}{2}(I_1+I_2)$ by $\lambda=2-t>0$ and add $D_0+D_1+D_2\le\frac{1}{2}(I_1+I_2)+E$:
+\begin{align*}
+(3-t)D_0 + D_1 + D_2
+&= 2(\nu_0+\nu_1+\nu_2) + t(3-t)\nu_3
+\ge 2(\nu_0+\nu_1+\nu_2+\nu_3),
+\end{align*}
+since $t(3-t)=2+(t-1)(2-t)\ge 2$. On the right-hand side, $I_1+I_2=(3-t)(\mu_1+\mu_2)+2\mu_3$ and $E=t\mu_0+(t-1)(\mu_1+\mu_2)$, so
+\[
+\frac{3-t}{2}(I_1+I_2) + E
+= t\mu_0 + \frac{t^2-4t+7}{2}(\mu_1+\mu_2) + (3-t)\mu_3
+\le \max\!\left(t,\;\frac{t^2-4t+7}{2}\right),
+\]
+because $3-t=\frac{t^2-4t+7-(t-1)^2}{2}\le\frac{t^2-4t+7}{2}$ and $\sum\mu_j=1$. Dividing by~$2$ gives $\LPT(1,1,t)\le\max(t/2,(t^2-4t+7)/4)$, establishing~\eqref{eq:kappa-diag}.
+\end{IEEEproof}
+
+\begin{lemma}[Convex-Hull Dominance]\label{lem:dominance}
+For $h=(h_1,h_2,h_{12})\in\cK^\circ$, define the asymmetric edge-count profile
+\begin{equation}\label{eq:asym-profile}
+g(x,y) := \min\bigl\{x+b,\; y+a,\; \max(x,\,y,\,x+y-I)\bigr\}, \qquad (x,y)\in[0,h_1]\times[0,h_2].
+\end{equation}
+Then for every $(x,y)\in[0,h_1]\times[0,h_2]$, there exists $c=(c_x,c_y,c_e)\in\conv(T)$ such that $c_x\le x$, $c_y\le y$, and $c_e\ge g(x,y)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Split into three cases according to which term attains $\max(x,y,x+y-I)$:
+\begin{itemize}
+\item \emph{Case (A): $\max(x,y,x+y-I)=x$.} Here $g(x,y)=\min(x,y+a)$. If $x\le a$, take $c=\frac{x}{a}A^*+(1-\frac{x}{a})O=(x,0,x)\in\conv(T)$, which satisfies $c_x=x$, $c_y=0\le y$, and $c_e=x\ge g(x,y)$. If $x>a$, set $s:=\min(y/h_2,(x-a)/I)\in[0,1]$ (valid since $x\le h_1=a+I$) and take $c=(1-s)A^*+sF=(a+sI,\,sh_2,\,a+sh_2)\in\conv(T)$ (using $h_{12}-a=h_2$). Then $c_x\le x$, $c_y\le y$; if $s=y/h_2$ then $c_e=a+y\ge g(x,y)$, while if $s=(x-a)/I$ then $c_e=a+(x-a)\frac{h_2}{I}\ge x\ge g(x,y)$ since $h_2=I+b>I$.
+\item \emph{Case (B): $\max(x,y,x+y-I)=y$.} Symmetric to Case~(A), using $B^*$ and $F$ (with $h_{12}-b=h_1>I$).
+\item \emph{Case (C): $\max(x,y,x+y-I)=x+y-I$.} If $x/a+y/b\le 1$, take $c=\frac{x}{a}A^*+\frac{y}{b}B^*+(1-\frac{x}{a}-\frac{y}{b})O=(x,y,x+y)\in\conv(T)$, whose third coordinate satisfies $x+y\ge x+y-I\ge g(x,y)$. Otherwise $x/a+y/b>1$. Set
+\[
+\lambda_F := \frac{x/a+y/b-1}{h_1/a+h_2/b-1}\in(0,1], \qquad
+\lambda_A := \frac{x-\lambda_F h_1}{a}, \qquad
+\lambda_B := \frac{y-\lambda_F h_2}{b},
+\]
+which satisfy $\lambda_A+\lambda_B+\lambda_F=1$ (as $h_1/a+h_2/b-1=1+I/a+I/b>1$). If $\lambda_A\ge 0$ and $\lambda_B\ge 0$, then $c=\lambda_A A^*+\lambda_B B^*+\lambda_F F\in\conv(T)$ has $c_x=x$, $c_y=y$, and $c_e=(x-\lambda_F h_1)+(y-\lambda_F h_2)+\lambda_F h_{12}=x+y-\lambda_F I\ge x+y-I\ge g(x,y)$. If $\lambda_A<0$, algebraic rearrangement gives $y>b+\frac{I}{h_1}x$; taking $c=(1-\frac{x}{h_1})B^*+\frac{x}{h_1}F=(x,\,b+\frac{I}{h_1}x,\,b+x)\in\conv(T)$ satisfies $c_x=x$, $c_y<y$, and $c_e=b+x\ge g(x,y)$. Symmetrically, if $\lambda_B<0$, then $x>a+\frac{I}{h_2}y$, and $c=(1-\frac{y}{h_2})A^*+\frac{y}{h_2}F=(a+\frac{I}{h_2}y,\,y,\,a+y)\in\conv(T)$ satisfies $c_x<x$, $c_y=y$, and $c_e=a+y\ge g(x,y)$.
+\end{itemize}
+\end{IEEEproof}
+
+\subsection{Asymmetric Separation Theorem and Certified Off-Diagonal Gap}\label{sec:asym-thm}
+
+\begin{theorem}[Asymmetric Unequal-Marginal LP Bound, Random Graph Matching, and Strict Off-Diagonal Separation]\label{thm:asymmetric-lp}
+Let $h=(h_1,h_2,h_{12})\in\cK^\circ$.
+\begin{enumerate}
+\item \emph{Universal LP lower bound:} For every finite-alphabet 2-DMS $P_{UV}$ with entropy triple $h(P_{UV})=h$ and every finite-alphabet two-receiver DMBC $W$ with $\rhobc(P_{UV},W)>0$,
+\begin{equation}\label{eq:kappa-lb}
+\frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)}
+\ge \kappa(h)
+\ge \max\bigl(\Rpriv(P_{UV}),\;\Rjoint(P_{UV})\bigr).
+\end{equation}
+\item \emph{Matching asymmetric random bipartite graph upper bound:} There exists a sequence of bipartite graphs $G_L=(\cU_L,\cV_L,E_L)$ with $|\cU_L|=M_1:=\lfloor 2^{h_1 L}\rfloor$ and $|\cV_L|=M_2:=\lfloor 2^{h_2 L}\rfloor$ (drawn from $G(M_1,M_2,2^{-IL})$) such that for $P_L:=P_{G_L}$ and $W_L:=W_{G_L}$:
+\begin{equation}\label{eq:asym-graph-ub}
+\rhobc(P_L,W_L) = 1, \qquad
+\frac{h(P_L)}{L} \to h, \qquad
+\limsup_{L\to\infty} \rhosep(P_L,W_L) \le \LPT(h) = \kappa(h).
+\end{equation}
+\item \emph{Exact off-diagonal strict separation:} At $h_0:=(1,\frac{3}{5},\frac{13}{10})\in\cK^\circ$ (where $a=\frac{7}{10}$, $b=I=\frac{3}{10}$),
+\begin{align}\label{eq:exact-251-302}
+\kappa(h_0) = \frac{251}{302} \approx 0.831126
+&> \frac{1643}{2000} = 0.8215 \nonumber\\
+&= \max\!\left(\frac{13}{16},\;\frac{1643}{2000}\right)
+= \max\bigl(\Rpriv(h_0),\;\Rjoint(h_0)\bigr),
+\end{align}
+with exact excess $\kappa(h_0)-\max(\Rpriv(h_0),\Rjoint(h_0))=2907/302000>0.009625$. Moreover, the primal optimum at $h_0$ has $\nu_3=0$, so every $(P_{UV},W)$ with $h(P_{UV})$ proportional to $h_0$ satisfies even $\rhotriv(P_{UV},W)/\rhobc(P_{UV},W)\ge 251/302$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of Part~(1).} Fix any feasible $(\nu,\mu,s,p)$ for~\eqref{eq:kappa-lp} with $\sum_i\nu_i>0$, and set $\rho^*:=\rhobc(P_{UV},W)>0$. We show that $\rho^*(D_0,D_1,D_2)\in\cC(W)$ by extending Lemma~\ref{lem:extract} with three ingredients:
+\begin{itemize}
+\item \emph{Three-phase joint common-message coding (adding a $UV$ block of fraction $\mu_3$):} Partition the $(1-\mu_0)n$ common-bearing channel uses into three independent blocks of relative lengths $\mu_1,\mu_2,\mu_3$ (with respect to total $n$). Blocks~$1$ and~$2$ operate exactly as in Lemma~\ref{lem:extract}(b). In Block~$3$ (length $n_3\approx\mu_3 n$, $k_3=\lfloor\rho n_3\rfloor$), generate $(U_3^{k_3}(m_0),V_3^{k_3}(m_0))\sim P_{UV}^{\otimes k_3}$ independently for each $m_0\in[M_0]$ and transmit it directly via a $(k_3,n_3)$ JSCC code (no hash). Receiver~$1$ requires an exact match $U_3^{k_3}(m_0')=\hat U_3^{k_3}$ in addition to its Block~$1$ and Block~$2$ tests, and Receiver~$2$ requires $V_3^{k_3}(m_0')=\hat V_3^{k_3}$. Since $(U_3^{k_3}(M_0),V_3^{k_3}(M_0))$ is already $P_{UV}^{\otimes k_3}$-distributed, the JSCC error bound applies directly, and for every $m_0'\neq M_0$ the independent Block-$3$ collision probability is at most $2^{-k_3(h_1-\epsilon)}$ at Receiver~$1$ and $2^{-k_3(h_2-\epsilon)}$ at Receiver~$2$. Multiplying the independent per-block collision probabilities yields
+\[
+\rho^*\Bigl(\min(\mu_1 h_1+\mu_2 I+\mu_3 h_1,\;\mu_1 I+\mu_2 h_2+\mu_3 h_2),\;\mu_2 a,\;\mu_1 b\Bigr) \in \cC(W).
+\]
+\item \emph{Concatenation with the pure-private phase:} Prepending an independent block of relative length $\mu_0$ running the Lemma~\ref{lem:extract}(a) code at hash rates $(p_1,p_2)/\mu_0$ (which lie in the pentagon $\{r_1\le h_1,r_2\le h_2,r_1+r_2\le h_{12}\}$; omit if $\mu_0=0$) adds $(0,\rho^* p_1,\rho^* p_2)$ to the achievable rate triple.
+\item \emph{Rate splitting and downward closure:} Embedding private message parts of rates $\rho^* s_1,\rho^* s_2$ inside the common message (since both receivers decode the common message) shifts $(\rho^*(D_0+s_1+s_2),\rho^*(p_1+\mu_2 a),\rho^*(p_2+\mu_1 b))\in\cC(W)$ to $(\rho^* D_0,\rho^*(s_1+p_1+\mu_2 a),\rho^*(s_2+p_2+\mu_1 b))\in\cC(W)$, and downward closure gives $\rho^*(D_0,D_1,D_2)\in\cC(W)$.
+\end{itemize}
+On the source side, $(D_0,D_1,D_2)/\sum_i\nu_i$ is a convex combination of $(0,h_1,h_2)$, $(h_1,0,b)$, $(h_2,a,0)$, and $(h_{12},0,0)$, all of which belong to $\RGW(P_{UV})$ (via $W_s\in\{\emptyset,U,V,(U,V)\}$). Hence $(\rho^*\sum_i\nu_i)\RGW(P_{UV})\cap\cC(W)\neq\emptyset$, proving $\rhosep/\rhobc\ge\kappa(h)$. As noted in the proof of Lemma~\ref{lem:equalization}, Strategies~1 and~2 of Section~\ref{sec:lower-proof} are feasible for~\eqref{eq:kappa-lp}, so $\kappa(h)\ge\max(\Rpriv,\Rjoint)$.
+
+\emph{Proof of Part~(2).} Fix $h\in\cK^\circ$, set $M_1:=\lfloor 2^{h_1 L}\rfloor$, $M_2:=\lfloor 2^{h_2 L}\rfloor$, $M:=\max(M_1,M_2)$, $p:=2^{-IL}$, and draw $G\sim G(M_1,M_2,p)$. Since expected degrees are $M_2 p=2^{bL}(1-o(1))$ on $\cU$ and $M_1 p=2^{aL}(1-o(1))$ on $\cV$ with $a,b>0$, the Chernoff and union bounds of Section~\ref{sec:random-proof} (with $\delta_L:=2^{-\min(a,b)L/3}$ and $C=10$) yield deterministic graphs $G_L$ satisfying:
+\begin{enumerate}
+\item $\rhobc(P_L,W_L)=1$ and $h(P_L)/L\to h$ as $L\to\infty$;
+\item every nonempty $S\subseteq\cU_L$, $T\subseteq\cV_L$ obeys $e_{G_L}(S,T)\le 20\max(|S||T|2^{-IL},\,|S|,\,|T|)\log_2 M$ along with the degree bounds $e_{G_L}(S,T)\le |S|(1+\delta_L)2^{bL}$ and $e_{G_L}(S,T)\le |T|(1+\delta_L)2^{aL}$, whence
+\[
+\log_2 e_{G_L}(S,T) \le L\,g\!\left(\frac{\log_2|S|}{L},\;\frac{\log_2|T|}{L}\right) + K_L, \qquad K_L = O(\log L),
+\]
+with $g$ as in~\eqref{eq:asym-profile}.
+\end{enumerate}
+Now run the dyadic-bucketing argument of Proposition~\ref{prop:bucketing} on any distribution $\mu$ supported on $E(G_L)$ using $B:=\lceil 2\log_2 M\rceil$ buckets per side. For $i,j\ge 1$ with $w_{ij}>0$, set $\tilde i:=\min(i,\log_2 M_1)\le h_1 L$, $\tilde j:=\min(j,\log_2 M_2)\le h_2 L$, $x_i:=\tilde i/L\in[0,h_1]$, and $y_j:=\tilde j/L\in[0,h_2]$. By Lemma~\ref{lem:dominance}, each active pair $(x_i,y_j)$ is dominated by some $c^{(ij)}=(c_x^{(ij)},c_y^{(ij)},c_e^{(ij)})\in\conv(T)$ with $c_x^{(ij)}\le x_i$, $c_y^{(ij)}\le y_j$, and $c_e^{(ij)}\ge g(x_i,y_j)$. Absorbing the tail mass $w_{\mathrm{tail}}\le 2/M$ into $O=(0,0,0)\in T$, the convex combination $(A,B,E):=w_{\mathrm{tail}}O+\sum_{i,j\ge 1,w_{ij}>0}w_{ij}c^{(ij)}\in\conv(T)$ satisfies
+\begin{equation}\label{eq:asym-bucket}
+H_\mu(U) \ge LA - 1, \qquad
+H_\mu(V) \ge LB - 1, \qquad
+H_\mu(U,V) \le LE + \eta_L,
+\end{equation}
+where $\eta_L:=2\log_2(B+1)+\frac{2\log_2(M_1 M_2)}{M}+K_L=O(\log L)=o(L)$.
+
+For each large $L$, choose $\rho_L\in[0,1]$ with $\rho_L\ge\rhosep(P_L,W_L)-1/L$ and $\rho_L\RGW(P_L)\cap\cC(W_L)\neq\emptyset$ (if $\rhosep(P_L,W_L)=0$, set $\rho_L=0$). Because convex combinations in both the Gray--Wyner region~\cite{GrayWyner1974} and Han's deterministic-BC capacity region~\cite{Han1981} are absorbed into a single finite auxiliary via a time-sharing variable $Q$ (and both single-auxiliary characterizations are closed by Carath\'eodory's support lemma and compactness of the finite-alphabet probability simplex), there exist a rate triple $(R_0,R_1,R_2)$ and finite auxiliaries $W_s$ (for $(U,V)\sim P_L$) and $W$ (with $W-X-(Y_1,Y_2)$ under $W_L$) satisfying~\eqref{eq:gw-region} (scaled by $\rho_L$),~\eqref{eq:app-han1}--\eqref{eq:app-han2}, and $R_0+R_j\le H(Y_j)$ ($j=1,2$). Applying~\eqref{eq:asym-bucket} conditionally on each value of $W_s$ and averaging yields a point $(A',B',E')\in\conv(T)$—represented by convex weights $\tilde\nu\in\Delta_3$ with $A'=\tilde\nu_0 h_1+\tilde\nu_2 a$, $B'=\tilde\nu_0 h_2+\tilde\nu_1 b$, $E'=\tilde\nu_0 h_{12}+\tilde\nu_1 b+\tilde\nu_2 a$—such that, setting $\nu^{(L)}:=\rho_L\tilde\nu$ (so $\sum_i\nu_i^{(L)}=\rho_L$),
+\[
+\frac{R_0}{L} \ge D_0(\nu^{(L)}) - o(1), \qquad
+\frac{R_1}{L} \ge D_1(\nu^{(L)}) - o(1), \qquad
+\frac{R_2}{L} \ge D_2(\nu^{(L)}) - o(1),
+\]
+using $H_{P_L}(U,V)/L\to h_{12}$ and $h_{12}-E'=\tilde\nu_1 h_1+\tilde\nu_2 h_2+\tilde\nu_3 h_{12}$. Applying~\eqref{eq:asym-bucket} conditionally on each value of $W$ and averaging yields weights $\mu^{(L)}\in\Delta_3$ with $H(Y_1\mid W)\ge L(\mu_0^{(L)}h_1+\mu_2^{(L)}a)-1$, $H(Y_2\mid W)\ge L(\mu_0^{(L)}h_2+\mu_1^{(L)}b)-1$, and $H(Y_1,Y_2\mid W)\le L E(\mu^{(L)})+\eta_L$. Since $H(Y_j)\le\log_2 M_j\le h_j L$, Han's four inequalities imply that $(\nu^{(L)},\mu^{(L)})$ satisfies~\eqref{eq:lpt-lp} up to additive slack $o(1)$ as $L\to\infty$. Extracting a convergent subsequence of $(\nu^{(L)},\mu^{(L)})\in[0,1]^4\times\Delta_3$ along which $\rho_L\to\limsup_{L\to\infty}\rhosep(P_L,W_L)$ yields a feasible point of $\LPT(h)$, proving $\limsup_{L\to\infty}\rhosep(P_L,W_L)\le\LPT(h)=\kappa(h)$.
+
+\emph{Proof of Part~(3).} At $h_0=(1,\frac{3}{5},\frac{13}{10})$, direct substitution in~\eqref{eq:rpriv-rjoint} gives $\Rpriv(h_0)=\frac{13/10}{8/5}=\frac{13}{16}=0.8125$ and $\Rjoint(h_0)=1-\frac{(7/10)(3/10)(3/10+21/50-21/100)}{(1)(3/5)(1)^2}=\frac{1643}{2000}=0.8215$. For $\kappa(h_0)$:
+\begin{itemize}
+\item \emph{Primal certificate ($\kappa(h_0)\ge 251/302$):} Set $\nu=(\frac{81}{302},0,\frac{85}{151},0)$, $\mu=(\frac{51}{151},\frac{30}{151},\frac{70}{151},0)$, $s=(0,0)$, and $p=(\frac{51}{151},\frac{153}{1510})$. Every variable is nonnegative, $\sum_j\mu_j=1$, $D_0=\frac{51}{151}=\mu_1+\frac{3}{10}\mu_2=\frac{3}{10}\mu_1+\frac{3}{5}\mu_2$, $D_1=\frac{81}{302}+\frac{119}{302}=\frac{100}{151}=p_1+\frac{7}{10}\mu_2$, $D_2=\frac{243}{1510}=p_2+\frac{3}{10}\mu_1$, $p_1=\mu_0$, $p_2=\frac{3}{10}\mu_0\le\frac{3}{5}\mu_0$, and $p_1+p_2=\frac{13}{10}\mu_0$. The objective is $\nu_0+\nu_2=\frac{81+170}{302}=\frac{251}{302}$, and since $\nu_3=0$, $\mu_3=0$, and $s=0$, this operating point uses only $\RGWtriv(P_{UV})$ and Lemma~\ref{lem:extract}.
+\item \emph{Dual certificate ($\kappa(h_0)\le 251/302$):} Rewriting each of the seven inequalities of~\eqref{eq:kappa-lp} with $(\nu,s,p)$ on the left and $\mu$ on the right (in order: common-1, common-2, private-1, private-2, $p_1\le\mu_0$, $p_2\le\frac{3}{5}\mu_0$, $p_1+p_2\le\frac{13}{10}\mu_0$), multiplying by the nonnegative multipliers $\frac{1}{151}(85,50,100,85,15,0,85)$, and summing gives left-hand side
+\[
+\nu_0 + \frac{321}{302}\nu_1 + \nu_2 + \frac{351}{302}\nu_3 + \frac{35}{151}s_1 + \frac{50}{151}s_2 + 0\cdot p_1 + 0\cdot p_2 \ge \nu_0+\nu_1+\nu_2+\nu_3,
+\]
+while the right-hand side is $\frac{251}{302}(\mu_0+\mu_1+\mu_2+\frac{230}{251}\mu_3)\le\frac{251}{302}$.
+\end{itemize}
+Hence $\kappa(h_0)=251/302>1643/2000$.
+\end{IEEEproof}
+
+\begin{remark}[Continuity of $\kappa(h)$ and Three-Branch Numerical Structure]\label{rem:asymmetric-remarks}
+Two natural follow-up observations remain unproved and are stated here only as remarks:
+\begin{enumerate}
+\item \emph{Exact limit along asymmetric random graphs:} Combining~\eqref{eq:kappa-lb} and~\eqref{eq:asym-graph-ub} gives $\kappa(h(P_L))\le\rhosep(P_L,W_L)$ and $\limsup_{L\to\infty}\rhosep(P_L,W_L)\le\kappa(h)$ with $h(P_L)/L\to h$. Concluding $\lim_{L\to\infty}\rhosep(P_L,W_L)=\kappa(h)$—and thus that $\kappa(h)$ equals the exact localized infimum over all sources with normalized entropy triple near $h$—requires lower semicontinuity of $\kappa$ on $\cK^\circ$. This is expected via relative-perturbation rescaling of the LP variables $(\nu,s,p)$ at fixed $\mu$, but is not formally proved here.
+\item \emph{Numerical three-branch closed form:} For $h_1\ge h_2$, optimizing the blend basis active at $h_0$ (mixing $W_s\in\{\emptyset,V\}$ against the pure-private, $U$, and $V$ phases with pure-private-phase hashes at $(h_1,b)$ and equalized common capacities $\mu_1 a=\mu_2 b$) produces the explicit candidate branch
+\[
+\kappa_{\mathrm{blend}}(h) := \frac{b}{h_2} + \frac{h_1 I^2(a+b)}{h_2\bigl(h_1 h_2(a+b) - a^2 b\bigr)},
+\]
+valid wherever its pure-private-phase weight $\mu_0:=1-\frac{(a+b)h_1 I}{h_1 h_2(a+b)-a^2 b}$ is nonnegative. Wherever feasible, $\kappa_{\mathrm{blend}}(h)$ is a proved lower bound on $\kappa(h)$ by Theorem~\ref{thm:asymmetric-lp}(1). Numerically, across a $9\,900$-point grid ($h_1=1$, $h_2=i/100$, $h_{12}=1+h_2 j/100$), $\kappa(h)$ agrees with $\max(\Rpriv(h),\Rjoint(h),\kappa_{\mathrm{blend}}(h))$ within solver tolerance $10^{-7}$ at every grid point (with the three branches active on $46\%$, $35\%$, and $19\%$ of grid points, respectively, and a largest gain of $\approx 0.01245$ over $\max(\Rpriv,\Rjoint)$ near $(1,0.5417,1.2753)$). Proving algebraically that no fourth LP basis can ever beat these three branches remains open.
+\end{enumerate}
+\end{remark}
+
+\section{Near-More-Capable Stability of Separation}\label{sec:near-mc}
+
+The extremal channels of Theorems~\ref{thm:random-graphs}--\ref{thm:asymmetric-lp} are symmetric or sparse bipartite deterministic graph channels, in which neither receiver dominates the other. At the opposite extreme, Kramer, Liang, and Shamai~\cite{KramerLiangShamai2009} (Theorem~4) proved that whenever a DMBC is \emph{more capable}—meaning one receiver's marginal channel uniformly dominates the other's in mutual information~\cite{ElGamal1979}—layered source--channel separation is exact ($\rhosep=\rhobc$). We now make this exactness quantitatively robust across \emph{all} two-receiver DMBCs, showing that separation loss is controlled by total-variation distance to the more-capable class.
+
+\subsection{More-Capable Defect and Stability Sandwich}\label{sec:mc-defs}
+
+Let $W(y_1,y_2\mid x)$ be a finite-alphabet DMBC with marginals $W_1(y_1\mid x)$ and $W_2(y_2\mid x)$ on alphabets $\cY_1,\cY_2$. A pair of discrete memoryless channels $(\tilde W_1,\tilde W_2)$ on common input alphabet $\cX$ is \emph{more capable}, written $\tilde W_1\succeq_{\mathrm{mc}}\tilde W_2$, if $I(X;\tilde Y_1)\ge I(X;\tilde Y_2)$ for every input distribution $p_X$ on $\cX$. For an integer $b\ge 1$ and $\delta\in[0,1]$, define the Fano modulus
+\[
+F_b(\delta) := \begin{cases}
+0, & b=1,\\
+h_2(\theta) + \theta\log_2(b-1), & b\ge 2,\quad \theta:=\min(\delta,\,1-1/b).
+\end{cases}
+\]
+Note that $F_b$ is nondecreasing on $[0,1]$, and by Fano's inequality any pair of random variables $(Y,\tilde Y)$ on an alphabet of size $b$ with $\Prob(Y\neq\tilde Y)\le\delta$ satisfies $H(Y\mid\tilde Y)\le F_b(\delta)$ and $H(\tilde Y\mid Y)\le F_b(\delta)$.
+
+For any source $P_{UV}$ with $H(U,V)>0$, any DMBC $W$, and any $\Delta\ge 0$, define the single-letter superposition functional
+\begin{equation}\label{eq:gamma-delta}
+\Gamma_\Delta(P_{UV},W) := \max_{\substack{p(w,x)\\ |\cW|\le |\cX|+1}}
+\min\left\{\frac{I(W;Y_2)}{H(V)},\; \frac{I(W;Y_2)+I(X;Y_1\mid W)}{H(U,V)},\; \frac{I(X;Y_1)+\Delta}{H(U,V)}\right\},
+\end{equation}
+where $W-X-(Y_1,Y_2)$ under $W$ and the first term is omitted (treated as $+\infty$) when $H(V)=0$. Set $\Gamma_0:=\Gamma_0(P_{UV},W)$. Define the \emph{total-variation more-capable defect}
+\begin{equation}\label{eq:mc-defect}
+\Delta_{1\to 2}(W) := \inf\Bigl\{F_{|\cY_1|}(\delta_1)+F_{|\cY_2|}(\delta_2) : \tilde W_1\succeq_{\mathrm{mc}}\tilde W_2,\; \delta_j=\max_{x\in\cX} d_{\mathrm{TV}}\bigl(W_j(\cdot\mid x),\tilde W_j(\cdot\mid x)\bigr)\Bigr\},
+\end{equation}
+where the infimum runs over all DMC pairs $(\tilde W_1,\tilde W_2)$ on the same alphabets $(\cX,\cY_1,\cY_2)$. Define $\Gamma'_\Delta$, $\Gamma'_0$, and $\Delta_{2\to 1}(W)$ symmetrically by swapping $(U,Y_1,W_1)$ and $(V,Y_2,W_2)$, and write $\Delta(W):=\min\{\Delta_{1\to 2}(W),\,\Delta_{2\to 1}(W)\}$ for the two-sided more-capable defect.
+
+\begin{theorem}[Near-More-Capable Stability Sandwich]\label{thm:near-mc}
+Let $P_{UV}$ be any finite-alphabet 2-DMS with $H(U,V)>0$, and let $W$ be any finite-alphabet two-receiver DMBC.
+\begin{enumerate}
+\item \emph{Superposition separation lower bound:} $\max(\Gamma_0,\Gamma'_0)\le\rhotriv(P_{UV},W)\le\rhosep(P_{UV},W)\le\rhobc(P_{UV},W)$.
+\item \emph{Exactness on more-capable DMBCs (Kramer--Liang--Shamai~\cite{KramerLiangShamai2009}, Thm.~4):} If $W_1\succeq_{\mathrm{mc}} W_2$, then $\rhobc(P_{UV},W)=\rhosep(P_{UV},W)=\rhotriv(P_{UV},W)=\Gamma_0$ (and symmetrically $\Gamma'_0$ if $W_2\succeq_{\mathrm{mc}} W_1$).
+\item \emph{Quantitative stability sandwich:} For every more-capable pair $\tilde W_1\succeq_{\mathrm{mc}}\tilde W_2$ at marginal total-variation distances $\delta_1,\delta_2$,
+\begin{equation}\label{eq:mc-sandwich-raw}
+\rhobc(P_{UV},W) \le \Gamma_{F_{|\cY_1|}(\delta_1)+F_{|\cY_2|}(\delta_2)}(P_{UV},W).
+\end{equation}
+Consequently,
+\begin{align}\label{eq:mc-sandwich}
+0 \le \rhobc(P_{UV},W) - \rhosep(P_{UV},W)
+&\le \rhobc(P_{UV},W) - \max(\Gamma_0,\Gamma'_0) \nonumber\\
+&\le \frac{\min\{\Delta_{1\to 2}(W),\,\Delta_{2\to 1}(W)\}}{H(U,V)},
+\end{align}
+and whenever $\rhobc(P_{UV},W)>0$,
+\[
+\frac{\rhosep(P_{UV},W)}{\rhobc(P_{UV},W)} \ge 1 - \frac{\min\{\Delta_{1\to 2}(W),\,\Delta_{2\to 1}(W)\}}{\rhobc(P_{UV},W)\,H(U,V)}.
+\]
+\item \emph{Necessary defect of near-extremal channels:} Along any sequence $(P_m,W_m)$ attaining the worst-case separation ratio $\rhosep(P_m,W_m)\to (3-\sqrt{2})/2$ with $\rhobc(P_m,W_m)=1$,
+\[
+\min\{\Delta_{1\to 2}(W_m),\,\Delta_{2\to 1}(W_m)\} \ge \left(\frac{\sqrt{2}-1}{2}-o(1)\right)H(U_m,V_m).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of Part~(1).} Fix any $p(w,x)$ and any $\rho\in(0,\Gamma_0)$. Consider the trivial-split Gray--Wyner vertex $(H(V),H(U\mid V),0)\in\RGWtriv(P_{UV})$ (auxiliary $W_s=V$), giving rate triple $(R_0,R_1,0)=\rho(H(V),H(U\mid V),0)$ with $R_0+R_1=\rho H(U,V)$. By superposition coding with rate splitting for broadcast channels with degraded message sets~\cite{KornerMarton1977} (see also~\cite[Thm.~8.1 and Sec.~8.3]{ElGamalKim2011}), $(R_0,R_1,0)\in\cC(W)$ whenever there exists $R_{10}\in[0,R_1]$ such that $R_0+R_{10}\le I(W;Y_2)$, $R_1-R_{10}\le I(X;Y_1\mid W)$, and $R_0+R_1\le I(X;Y_1)$. Eliminating $R_{10}$ gives precisely the three inequalities $R_0\le I(W;Y_2)$, $R_0+R_1\le I(W;Y_2)+I(X;Y_1\mid W)$, and $R_0+R_1\le I(X;Y_1)$, which hold because $\rho<\Gamma_0$. Thus $\rho\le\rhotriv(P_{UV},W)$. Letting $\rho\uparrow\Gamma_0$, applying Proposition~\ref{prop:sep-ach}, and repeating symmetrically for $\Gamma'_0$ proves Part~(1).
+
+\emph{Proof of Part~(3) (and Part~(2) at $\delta_1=\delta_2=0$).} Fix any more-capable pair $\tilde W_1\succeq_{\mathrm{mc}}\tilde W_2$ at marginal TV distances $\delta_1,\delta_2$, and set $\Delta:=F_{|\cY_1|}(\delta_1)+F_{|\cY_2|}(\delta_2)$. If $\rhobc(P_{UV},W)=0$,~\eqref{eq:mc-sandwich-raw} is trivial since $\Gamma_\Delta\ge 0$. Otherwise fix any operationally transmissible $\rho>0$, and take a sequence of $(k,n)$ deterministic JSCC codes ($k=\lfloor\rho n\rfloor\to\infty$) with joint error $\delta_n\to 0$. By Fano's inequality, $H(U^k\mid Y_1^n)\le k\epsilon_n$ and $H(V^k\mid Y_2^n)\le k\epsilon_n$ with $\epsilon_n\to 0$. Define $W_i:=(V^k,Y_1^{i-1},Y_{2,i+1}^n)$ for $i\in[n]$. Because the channel is memoryless without feedback and $X^n=f_n(U^k,V^k)$, the Markov chain $(U^k,W_i)-X_i-(Y_{1i},Y_{2i})$ holds for every $i$.
+
+\begin{itemize}
+\item \emph{(a) Common-message bound:} By the chain rule and conditioning reducing entropy,
+\[
+kH(V) \le I(V^k;Y_2^n)+k\epsilon_n \le \sum_{i=1}^n I(V^k,Y_{2,i+1}^n,Y_1^{i-1};Y_{2i})+k\epsilon_n = \sum_{i=1}^n I(W_i;Y_{2i})+k\epsilon_n.
+\]
+\item \emph{(b) Superposition bound:} Because $X^n=f_n(U^k,V^k)$ is deterministic and the channel is memoryless, $I(Y_{2,i+1}^n;Y_{1i}\mid U^k,V^k,Y_1^{i-1})=0$, whence $I(U^k;Y_{1i}\mid V^k,Y_1^{i-1})=I(U^k,Y_{2,i+1}^n;Y_{1i}\mid V^k,Y_1^{i-1})=I(Y_{2,i+1}^n;Y_{1i}\mid V^k,Y_1^{i-1})+I(U^k;Y_{1i}\mid W_i)$. Using $H(U^k\mid Y_1^n,V^k)\le H(U^k\mid Y_1^n)$, Csisz\'ar's sum identity $\sum_{i=1}^n I(Y_{2,i+1}^n;Y_{1i}\mid V^k,Y_1^{i-1})=\sum_{i=1}^n I(Y_1^{i-1};Y_{2i}\mid V^k,Y_{2,i+1}^n)$, and conditioning reducing entropy ($I(V^k,Y_1^{i-1};Y_{2i}\mid Y_{2,i+1}^n)\le I(W_i;Y_{2i})$),
+\begin{align*}
+kH(U,V) &\le I(V^k;Y_2^n) + I(U^k;Y_1^n\mid V^k) + 2k\epsilon_n \\
+&= \sum_{i=1}^n \bigl[I(V^k,Y_1^{i-1};Y_{2i}\mid Y_{2,i+1}^n) + I(U^k;Y_{1i}\mid W_i)\bigr] + 2k\epsilon_n \\
+&\le \sum_{i=1}^n \bigl[I(W_i;Y_{2i}) + I(U^k;Y_{1i}\mid W_i)\bigr] + 2k\epsilon_n \\
+&\le \sum_{i=1}^n \bigl[I(W_i;Y_{2i}) + I(X_i;Y_{1i}\mid W_i)\bigr] + 2k\epsilon_n,
+\end{align*}
+where the last step uses $(U^k,W_i)-X_i-Y_{1i}$.
+\item \emph{(c) Coupled more-capable bound:} Expanding $H(U^k,V^k)=H(U^k)+H(V^k\mid U^k)$ and using $X^n=f_n(U^k,V^k)$ with $Y_2^n-X^n-(U^k,V^k)$ gives
+\[
+kH(U,V) \le I(U^k;Y_1^n) + I(V^k;Y_2^n\mid U^k) + 2k\epsilon_n = I(U^k;Y_1^n) + I(X^n;Y_2^n\mid U^k) + 2k\epsilon_n.
+\]
+For each $x\in\cX$ and $j\in\{1,2\}$, let $Q_j(y_j,\tilde y_j\mid x)$ be a maximal coupling of $W_j(\cdot\mid x)$ and $\tilde W_j(\cdot\mid x)$, so $\Prob(Y_{ji}\neq\tilde Y_{ji}\mid X_i=x)=d_{\mathrm{TV}}(W_j(\cdot\mid x),\tilde W_j(\cdot\mid x))\le\delta_j$. Generate $\tilde Y_{ji}$ from $(X_i,Y_{ji})$ via the conditional kernel $Q_j(\tilde y_j\mid y_j,x)$, independently across $i\in[n]$ and conditionally independent of $(U^k,V^k)$ given $(X^n,Y_j^n)$. Then $\tilde Y_j^n$ given $X^n$ has the memoryless law $\tilde W_j^{\otimes n}(\cdot\mid X^n)$ (independent of $U^k$ given $X^n$), and Fano's inequality gives
+\begin{align*}
+H(Y_2^n\mid\tilde Y_2^n) &\le \sum_{i=1}^n H(Y_{2i}\mid\tilde Y_{2i}) \le n F_{|\cY_2|}(\delta_2), \\
+H(\tilde Y_1^n\mid Y_1^n) &\le \sum_{i=1}^n H(\tilde Y_{1i}\mid Y_{1i}) \le n F_{|\cY_1|}(\delta_1).
+\end{align*}
+Applying the data-processing/chain-rule Fano shift at each receiver together with the $n$-letter tensorization of the more-capable property $\tilde W_1\succeq_{\mathrm{mc}}\tilde W_2$ (applied to each conditional input distribution $P_{X^n\mid U^k=u^k}$ and averaged over $u^k$, via $I(X^n;\tilde Y_1^n)-I(X^n;\tilde Y_2^n)=\sum_{i=1}^n[I(X_i;\tilde Y_{1i}\mid T_i)-I(X_i;\tilde Y_{2i}\mid T_i)]\ge 0$ with $T_i=(\tilde Y_1^{i-1},\tilde Y_{2,i+1}^n)$; see~\cite{ElGamal1979,ElGamalKim2011}), we obtain
+\begin{align*}
+I(X^n;Y_2^n\mid U^k)
+&\le I(X^n;Y_2^n,\tilde Y_2^n\mid U^k)
+\le I(X^n;\tilde Y_2^n\mid U^k) + H(Y_2^n\mid\tilde Y_2^n) \\
+&\le I(X^n;\tilde Y_1^n\mid U^k) + n F_{|\cY_2|}(\delta_2) \\
+&\le I(X^n;Y_1^n\mid U^k) + H(\tilde Y_1^n\mid Y_1^n) + n F_{|\cY_2|}(\delta_2) \\
+&\le I(X^n;Y_1^n\mid U^k) + n\Delta.
+\end{align*}
+Since $I(U^k;Y_1^n)+I(X^n;Y_1^n\mid U^k)=I(U^k,X^n;Y_1^n)=I(X^n;Y_1^n)\le\sum_{i=1}^n I(X_i;Y_{1i})$, we conclude
+\[
+kH(U,V) \le \sum_{i=1}^n I(X_i;Y_{1i}) + n\Delta + 2k\epsilon_n.
+\]
+\end{itemize}
+\emph{Single-letterization.} Let $Q\sim\Unif([n])$, $W:=(W_Q,Q)$, $X:=X_Q$, and $(Y_1,Y_2):=(Y_{1Q},Y_{2Q})$. Then $W-X-(Y_1,Y_2)$, $I(W;Y_2)\ge\frac{1}{n}\sum_{i=1}^n I(W_i;Y_{2i})$, $I(X;Y_1\mid W)=\frac{1}{n}\sum_{i=1}^n I(X_i;Y_{1i}\mid W_i)$, and $I(X;Y_1)\ge I(X;Y_1\mid Q)=\frac{1}{n}\sum_{i=1}^n I(X_i;Y_{1i})$. By the Carath\'eodory support lemma~\cite[App.~C]{ElGamalKim2011}, $|\cW|\le |\cX|+1$ suffices to preserve $p_X$, $H(Y_1\mid W)$, and $H(Y_2\mid W)$. Dividing (a)--(c) by $n$, letting $n\to\infty$ (so $k/n\to\rho$ and $\epsilon_n\to 0$), and invoking compactness of the simplex of $p(w,x)$ yields $\rho\le\Gamma_\Delta(P_{UV},W)$, proving~\eqref{eq:mc-sandwich-raw}.
+
+Since $\min\{r_1,r_2,r_3+\delta\}\le\min\{r_1,r_2,r_3\}+\delta$ termwise at any $p(w,x)$, we have $\Gamma_\Delta(P_{UV},W)\le\Gamma_0(P_{UV},W)+\Delta/H(U,V)$. Taking the infimum over all $\tilde W_1\succeq_{\mathrm{mc}}\tilde W_2$ yields $\rhobc-\Gamma_0\le\Delta_{1\to 2}(W)/H(U,V)$, and symmetrically $\rhobc-\Gamma'_0\le\Delta_{2\to 1}(W)/H(U,V)$; hence $\rhobc-\max(\Gamma_0,\Gamma'_0)\le\min(\rhobc-\Gamma_0,\rhobc-\Gamma'_0)\le\min\{\Delta_{1\to 2}(W),\Delta_{2\to 1}(W)\}/H(U,V)$, which together with Part~(1) proves~\eqref{eq:mc-sandwich}. Setting $\tilde W=W$ when $W_1\succeq_{\mathrm{mc}} W_2$ gives $\Delta_{1\to 2}(W)=0$ and Part~(2). Finally, substituting $\rhobc=1$ and $\rhosep\to(3-\sqrt{2})/2$ into~\eqref{eq:mc-sandwich} yields $\min\{\Delta_{1\to 2},\Delta_{2\to 1}\}/H(U,V)\ge 1-(3-\sqrt{2})/2-o(1)=(\sqrt{2}-1)/2-o(1)$, proving Part~(4).
+\end{IEEEproof}
+
+\subsection{Explicit Defect Bound on the \texorpdfstring{$\BEC/\BSC$}{BEC/BSC} Broadcast Channel}\label{sec:bsc-bec}
+
+\begin{proposition}[Explicit More-Capable Defect for $\BEC(e)/\BSC(p)$]\label{prop:bsc-bec}
+Let $W$ be a binary-input two-receiver DMBC with marginals $W_1=\BEC(e)$ and $W_2=\BSC(p)$, where $p\in[0,1/2]$ and $e\in[0,1]$. If $e\le h_2(p)$, then $W_1\succeq_{\mathrm{mc}} W_2$ and $\Delta_{1\to 2}(W)=0$. If $e>h_2(p)$, then letting $p'\in(p,1/2]$ be the unique solution to $h_2(p')=e$,
+\begin{equation}\label{eq:bsc-bec-defect}
+\Delta_{1\to 2}(W) \le \min\bigl\{F_3(e-h_2(p)),\; h_2(p'-p)\bigr\}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Write $u*v:=u(1-v)+(1-u)v$ for binary convolution. By Mrs.~Gerber's lemma~\cite{WynerZiv1973}, $v\mapsto h_2(h_2^{-1}(v)*p)$ is convex on $[0,1]$, so its chord from $(0,h_2(p))$ to $(1,1)$ gives $h_2(\pi*p)-h_2(p)\le(1-h_2(p))h_2(\pi)$ for all $\pi\in[0,1/2]$ (and by symmetry for $\pi\in[1/2,1]$). Thus $I(X;\BSC(p))\le (1-e')H(X)=I(X;\BEC(e'))$ whenever $e'\le h_2(p)$ (and this condition is necessary at $\pi=1/2$). Hence $\Delta_{1\to 2}(W)=0$ for $e\le h_2(p)$. For $e>h_2(p)$, two explicit more-capable approximants yield~\eqref{eq:bsc-bec-defect}:
+\begin{enumerate}
+\item $\tilde W_1=\BEC(h_2(p))$, $\tilde W_2=W_2$: each row of $W_1$ and $\tilde W_1$ has TV distance $\delta_1=e-h_2(p)$ on $|\cY_1|=3$ outputs and $\delta_2=0$, contributing $F_3(e-h_2(p))$.
+\item $\tilde W_1=W_1$, $\tilde W_2=\BSC(p')$ with $h_2(p')=e$: here $\delta_1=0$ and $\delta_2=p'-p\le 1/2$ on $|\cY_2|=2$ outputs, contributing $F_2(p'-p)=h_2(p'-p)$.
+\end{enumerate}
+\end{IEEEproof}
+
+\begin{remark}[Numerical Illustration on $\BEC/\BSC$]\label{rem:near-mc-numeric}
+To illustrate Theorem~\ref{thm:near-mc} and Proposition~\ref{prop:bsc-bec} (via uncertified floating-point optimization, not a formal bound), consider the doubly symmetric binary source $\mathrm{DSBS}(0.11)$ ($H(U,V)\approx 1.499916$) over $W_1=\BEC(0.5)$, $W_2=\BSC(0.1)$ (where $h_2(0.1)\approx 0.468996<0.5$, so $W$ is not more capable). Proposition~\ref{prop:bsc-bec} yields $\Delta_{1\to 2}(W)\le\min\{F_3(0.031004),h_2(p'-0.1)\}\approx\min\{0.23041,0.08098\}=0.08098$, giving additive separation-gap bound $\Delta_{1\to 2}/H(U,V)\approx 0.05399$. Multistart numerical search over $|\cW|=3$ yields $\Gamma_0\approx 0.33335\approx(1-e)/H(U,V)$, confining $\rhobc$ to roughly $[0.33335,0.38734]$, well below the single-receiver cut-set bound $1-e=0.5$.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+\subsection{Why Trivial Splits Suffice in the Worst Case}\label{sec:triv-suffice}
+
+A notable structural consequence of Theorems~\ref{thm:main},~\ref{thm:random-graphs}, and~\ref{thm:asymmetric-lp} is that the worst-case separation ratio $(3-\sqrt{2})/2$—and indeed the entire equal-marginal curve $\max(t/2,(t^2-4t+7)/4)$—does not change when general Gray--Wyner auxiliary random variables $W_s$ are restricted to the three trivial splits $W_s\in\{\emptyset,U,V\}$, and even off the equal-marginal diagonal the sharp LP bound $\kappa(h)$ uses only the four degenerate deterministic auxiliaries $W_s\in\{\emptyset,U,V,(U,V)\}$. On structured small instances such as the Han--Costa Blackwell source, nontrivial Gray--Wyner auxiliaries strictly improve $\rhosep$ over $\rhotriv$; on sparse pseudorandom graph channels, however, the expander edge-density profile prevents any nontrivial auxiliary $W_s$ from simultaneously compressing both $H(U\mid W_s)$ and $H(V\mid W_s)$ faster than convex combinations of the degenerate vertices. At the same time, Theorem~\ref{thm:near-mc} explains why all near-extremal channels must exhibit strong two-sided asymmetry between receivers: any channel within small total-variation distance of the more-capable class necessarily has near-unit separation ratio.
+
+\subsection{Open Questions}\label{sec:open}
+
+Several natural questions remain open:
+\begin{enumerate}
+\item \emph{Continuity and closed form of $\kappa(h)$:} Proving lower semicontinuity of $\kappa$ on $\cK^\circ$ would upgrade~\eqref{eq:asym-graph-ub} to the exact limit $\lim_{L\to\infty}\rhosep(P_L,W_L)=\kappa(h)$ at every asymmetric entropy triple. Likewise, proving algebraically that $\kappa(h)=\max(\Rpriv(h),\Rjoint(h),\kappa_{\mathrm{blend}}(h))$ everywhere on $\cK^\circ$ (Remark~\ref{rem:asymmetric-remarks}) would yield a complete closed-form solution of the 12-variable LP.
+\item \emph{Explicit algebraic family reaching $(3-\sqrt{2})/2$:} Projective planes $\PG(2,q)$ have edge-density exponent $t=3/2$, achieving $13/16=0.8125$. Constructing explicit spectral bipartite graphs with exponent $t=3-\sqrt{2}\approx 1.5858$ (for instance via generalized polygons or algebraic-geometric incidence graphs) would yield an explicit family attaining $(3-\sqrt{2})/2$.
+\item \emph{Multi-receiver generalization ($K\ge 3$):} What is the exact worst-case separation constant for $K\ge 3$ correlated sources over a $K$-receiver DMBC? The trivial time-sharing bound decays as $1/K$, whereas multi-phase operational virtual-channel extraction may yield a strictly larger exact constant.
+\item \emph{Sharper non-TV more-capable defects:} The coupling defect $\Delta(W)$ in Theorem~\ref{thm:near-mc} scales as $O(\delta\log(1/\delta))$ via letterwise Fano bounds. Because a single-letter condition $I(X;Y_2)-I(X;Y_1)\le\eta$ does not directly tensorize under Csisz\'ar telescoping, finding a sharper tensorizing structural defect remains open.
+\end{enumerate}
+
+\begin{remark}[Formal Verification Status]\label{rem:verification}
+A substantial subset of the mathematical components in this manuscript has been formally verified in Lean~4 using only standard axioms, with full source code archived in the companion repository: (i) finite-block one-time-pad code composition for Proposition~\ref{prop:sep-ach}, Gray--Wyner cut bounds, and boundedness of $\rhosep$ and $\rhotriv$; (ii) the finite-block private-code extraction and fiber-derandomization step of Lemma~\ref{lem:extract}(a); (iii) the entire algebraic and optimization core of Theorem~\ref{thm:main} (closed-form equivalence, equal-marginal specialization, global minimum $(3-\sqrt{2})/2$ and uniqueness condition, reciprocal $(6+2\sqrt{2})/7$, asymptotic optimality limits, and rate matching conditional on operational extraction); (iv) $\rhobc(P_G,W_G)=1$ for every bipartite graph with $|E|\ge 2$, the weighted separation ratio bound, exact evaluation of $\Phi_{g_t}(c)$ and the tuned matching identities of Theorem~\ref{thm:random-graphs}, and a counterexample showing that $\sup$ cannot be replaced by $\max$ for general monotone $g$ in Proposition~\ref{prop:bucketing}; (v) the projective-plane incidence construction and Gram matrix $A^T A=qI+J$, $\rhobc(P_q,W_q)=1$, Jensen's edge-affinity entropy step~\eqref{eq:pg2q-entropy}, exact rational certificates showing the scalar bound~\eqref{eq:pg2q-finite} is below $0.9924$ at $q=7$ and below $0.8680$ at $q=128$, and the limit $13/16$ as $q\to\infty$; and (vi) exact primal--dual verification of $\kappa(1,3/5,13/10)=251/302>1643/2000$ in Theorem~\ref{thm:asymmetric-lp}(3). The remaining asymptotic and analytic components—Gray--Wyner achievability, asymptotic leftover hashing and multi-phase packing, dyadic bucketing, probabilistic existence of random graphs, Han's converse, Riesz--Thorin interpolation, the general operational and graph proofs of Theorem~\ref{thm:asymmetric-lp}(1)--(2), and Theorem~\ref{thm:near-mc} / Proposition~\ref{prop:bsc-bec}—are proved mathematically in this preprint and are not yet formalized in Lean~4.
+\end{remark}
+
+\appendices
+
+\section{Lagrangian Relaxation of Gray--Wyner and Han's Capacity Region}\label{app:lagrangian}
+
+For completeness, we derive the weighted source and channel bounds~\eqref{eq:weighted-source}--\eqref{eq:weighted-channel} used in Proposition~\ref{prop:bucketing} and Theorem~\ref{thm:pg2q}. Let $G=(\cU,\cV,E)$ be a bipartite graph with $|\cU|=|\cV|=M\ge 2$ and $|E|\ge 2$, $P_G=\Unif(E)$, and $W_G$ the deterministic DMBC with input $X=(U,V)\in E$ and outputs $Y_1=U$, $Y_2=V$. Fix $\lambda\in[0,1]$, $c:=(1+\lambda)/2\in[1/2,1]$, and $c':=1/(1+\lambda)\in[1/2,1]$.
+
+\emph{Source lower bound~\eqref{eq:weighted-source}.} For any single-auxiliary triple $(R_0,R_1,R_2)$ satisfying~\eqref{eq:gw-region} with auxiliary $W_s$ jointly distributed with $(U,V)\sim P_G$, using $I(U,V;W_s)=\log_2|E|-H(U,V\mid W_s)$ gives
+\begin{align*}
+(1+\lambda)R_0 + R_1 + R_2
+&\ge (1+\lambda)I(U,V;W_s) + H(U\mid W_s) + H(V\mid W_s) \\
+&= (1+\lambda)\Bigl(\log_2|E| - \bigl[H(U,V\mid W_s)-c'\bigl(H(U\mid W_s)+H(V\mid W_s)\bigr)\bigr]\Bigr) \\
+&\ge (1+\lambda)\Bigl(\log_2|E| - \sup_{\mu\in\Delta(E)}\bigl[H_\mu(U,V)-c'\bigl(H_\mu(U)+H_\mu(V)\bigr)\bigr]\Bigr),
+\end{align*}
+because $H(U,V\mid W_s)-c'(H(U\mid W_s)+H(V\mid W_s))$ is the expectation over $W_s$ of $H_\mu(U,V)-c'(H_\mu(U)+H_\mu(V))$ for $\mu=P_{UV\mid W_s=w_s}\in\Delta(E)$. Since the weighted linear functional $(1+\lambda)R_0+R_1+R_2$ is affine and continuous, this lower bound persists under convex combinations and closure, hence holds for all $(R_0,R_1,R_2)\in\RGW(P_G)$.
+
+\emph{Channel upper bound~\eqref{eq:weighted-channel}.} By Han's characterization~\cite{Han1981} of the capacity region $\cC(W_G)$ of any deterministic DMBC with a common message, every $(R_0,R_1,R_2)\in\cC(W_G)$ satisfies, for some joint distribution $P_{W,X}$ (so $W-X-(Y_1,Y_2)$),
+\begin{align}
+R_0 &\le \min\bigl(I(W;Y_1),\; I(W;Y_2)\bigr), \label{eq:app-han1}\\
+R_0 + R_1 + R_2 &\le \min\bigl(I(W;Y_1),\; I(W;Y_2)\bigr) + H(Y_1,Y_2\mid W), \label{eq:app-han2}
+\end{align}
+together with $R_0+R_j\le H(Y_j)$ ($j=1,2$). Write $\bar I := \frac{1}{2}(I(W;Y_1)+I(W;Y_2))\ge \min(I(W;Y_1),I(W;Y_2))$. Multiplying~\eqref{eq:app-han1} by $\lambda$ and adding~\eqref{eq:app-han2} yields
+\begin{align*}
+(1+\lambda)R_0 + R_1 + R_2
+&\le (1+\lambda)\bar I + H(Y_1,Y_2\mid W) \\
+&= c\bigl(H(Y_1)+H(Y_2)\bigr) + \bigl[H(Y_1,Y_2\mid W)-c\bigl(H(Y_1\mid W)+H(Y_2\mid W)\bigr)\bigr] \\
+&\le 2c\log_2 M + \sup_{\mu\in\Delta(E)}\bigl[H_\mu(U,V)-c\bigl(H_\mu(U)+H_\mu(V)\bigr)\bigr],
+\end{align*}
+using $H(Y_1),H(Y_2)\le\log_2 M$ and averaging over $W$ with each conditional law $P_{Y_1 Y_2\mid W=w}$ supported on $E(G)$. (Alternatively,~\eqref{eq:weighted-channel} also follows directly from Fano's inequality and the chain rule on length-$n$ operational broadcast codes without invoking Han's single-letter theorem, by conditioning at time $i$ on $(M_0,Y_1^{i-1},Y_2^{i-1})$.)
+
+\section*{Acknowledgment}
+
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+This manuscript was prepared with the assistance of AI research agents for proof exploration, Lean~4 formalization of verified components, manuscript drafting, and independent fresh-context referee review. Full end-to-end Lean~4 formalization of the remaining asymptotic and analytic proofs is in progress; no separate human peer review has been performed.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

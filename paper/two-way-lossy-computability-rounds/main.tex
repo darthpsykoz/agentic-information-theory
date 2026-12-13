@@ -1,0 +1,1441 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Computability, Finite-Round Convergence Rates, and Strict Three-Message Gains in Interactive Two-Way Lossy Source Coding},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Interactive source coding, two-way lossy source coding, rate-distortion theory, computability, separately concave envelope, finite-round convergence, interval arithmetic}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\conc}{conc}
+\DeclareMathOperator{\sconc}{sconc}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Vol}{Vol}
+\DeclareMathOperator{\TV}{TV}
+
+\title{Computability, Finite-Round Convergence Rates, and Strict Three-Message Gains in Interactive Two-Way Lossy Source Coding}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the three-message separation theorem is
+validated by certified exact rational and outward-rounded interval arithmetic, and all analytical
+proofs were cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/two-way-lossy-computability-rounds.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Computability, Round Rates, and Three-Message Gains in Two-Way Lossy Source Coding}{Computability, Round Rates, and Three-Message Gains in Two-Way Lossy Source Coding}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We resolve three fundamental questions concerning Kaspi's interactive two-way lossy source coding
+problem for finite-alphabet correlated memoryless sources with bounded nonnegative single-letter
+distortion measures and an unrestricted finite number of alternating rounds. Working in a
+homogeneous likelihood-simplex coordinate system where interactive protocols correspond to
+alternating convex split trees and the infinite-round penalized objective is the least separately
+concave majorant of an unnormalized terminal reward, we establish a dimension-free continuity
+modulus valid across boundary zeros and a three-round exact-zero distortion repair.
+First, via a new $L^1$-defect mollification stability theorem for separately concave envelopes,
+we derive the first explicit closed-form convergence rates for both Ma and Ishwar's alternating
+concave-envelope iteration and the $q$-round operational sum-rate: for strictly positive distortion
+thresholds the excess sum-rate decays distribution-freely as
+$\tilde{O}(q^{-1/(k+\ell+1)})$ for alphabet sizes $k$ and $\ell$, while on zero-distortion faces
+it decays as $\tilde{O}(q^{-1/(3(k+\ell)+1)})$, yielding explicit a priori round-complexity bounds.
+Second, we prove that the unrestricted infinite-round sum-rate-distortion function is
+algorithmically computable on all rational instances, including zero-distortion thresholds and
+sources with zero masses, and construct an explicit rational linear program via tensor Bernstein
+majorants that achieves polynomial time for fixed source alphabets. Third, answering a question of
+Kaspi and Ma--Ishwar for lossy reproduction, we prove by exact rational and outward-rounded
+interval arithmetic that three interactive messages strictly beat every two-message protocol on an
+explicit binary source under Hamming distortion.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Interactive source coding, two-way lossy source coding, rate--distortion theory, computability,
+separately concave envelope, finite-round convergence, interval arithmetic.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{n} Kaspi's two-way lossy source coding problem~\cite{Kaspi1985}, two terminals
+observe correlated discrete memoryless sources $X^n$ and $Y^n$ drawn i.i.d.\ from a joint
+distribution $P_{XY}$ on finite alphabets $\mathcal{X} \times \mathcal{Y}$ with
+$|\mathcal{X}| = k$ and $|\mathcal{Y}| = \ell$. The terminals exchange $q$ alternating messages so
+that Terminal~2 reconstructs $X^n$ within expected single-letter distortion $D_1$ under
+$d_1 : \mathcal{X} \times \mathcal{X} \to \mathbb{R}_{\ge 0}$ and Terminal~1 reconstructs $Y^n$
+within expected distortion $D_2$ under $d_2 : \mathcal{Y} \times \mathcal{Y} \to \mathbb{R}_{\ge 0}$,
+where both distortion measures satisfy $d_1(x, x) = 0$ and $d_2(y, y) = 0$.
+Kaspi~\cite{Kaspi1985} (see also~\cite{ElGamalKim2010,ElGamalKim2011}) established an exact
+single-letter characterization of the $q$-round rate--distortion region for every \emph{fixed}
+number of rounds $q$, expressed via $q$ auxiliary random variables satisfying alternating Markov
+chains. When the number of rounds is unrestricted, the optimal interactive sum-rate
+$R_{\mathrm{sum}}^*(P_{XY}, d_1, d_2, D_1, D_2) = \inf_{q \ge 1} R_{\mathrm{sum}}^{(q)}(P_{XY}, d_1, d_2, D_1, D_2)$
+is the limit of the nonincreasing fixed-round optima.
+
+When both reconstructions are lossless ($D_1 = D_2 = 0$ with $d_i$ strictly positive off the
+diagonal), Slepian--Wolf coding~\cite{SlepianWolf1973} achieves the cut-set bound
+$H(X \mid Y) + H(Y \mid X)$ in two non-interactive rounds, so interaction offers no gain. When
+only one terminal reconstructs ($D_2 = \infty$), Wyner--Ziv coding~\cite{WynerZiv1976} is optimal
+in one round. For general two-way \emph{lossy} source coding, however, interaction can strictly
+reduce the sum-rate because messages from one terminal act as coded encoder side information for
+subsequent messages in the reverse direction~\cite{Kaspi1985,MaIshwar2010}. Building on Kaspi's
+theorem, Ma and Ishwar~\cite{MaIshwar2011,MaIshwar2013} characterized the infinite-message limit
+as the fixed point of an alternating lower-convex-envelope (equivalently, upper-concave-envelope)
+operator on the space of conditional distributions. Yet three foundational questions emphasized
+by Kaspi~\cite{Kaspi1985}, El Gamal and Kim~\cite{ElGamalKim2010,ElGamalKim2011}, and Ma and
+Ishwar~\cite{MaIshwar2010,MaIshwar2013} have remained open:
+
+\begin{enumerate}
+\item \emph{Quantitative round convergence:} Ma and Ishwar~\cite{MaIshwar2013} proved
+pointwise convergence of the alternating envelope iteration to the infinite-round optimum, but
+provided no convergence rate for $R_{\mathrm{sum}}^{(q)} - R_{\mathrm{sum}}^*$, no stopping
+guarantee in terms of iterate increments, and no a priori upper bound $Q(\varepsilon)$ on the
+number of rounds needed to come within $\varepsilon$ of $R_{\mathrm{sum}}^*$.
+\item \emph{Algorithmic computability and complexity:} Because $R_{\mathrm{sum}}^{(q)}$ is nonincreasing
+in $q$ and the auxiliary alphabet bounds grow exponentially in $q$, upper-semicomputability of
+$R_{\mathrm{sum}}^*$ is immediate, whereas certifying matching lower bounds on the infinite-round
+limit---and handling zero-distortion faces ($D_i = 0$) and sources with zero probabilities---remained
+unresolved. In theoretical computer science, Braverman and Schneider~\cite{BravermanSchneider2016}
+proved computability of zero-error Boolean function information complexity via protocol compression
+with round bound $(N \varepsilon^{-1})^{O(N)}$, but their argument relies on exact function
+evaluation and does not cover general bounded-loss rate--distortion constraints.
+\item \emph{Strict gains beyond two messages for lossy reproduction:} While Ma and
+Ishwar~\cite{MaIshwar2011,MaIshwar2013} and Braverman \emph{et
+al.}~\cite{BravermanGargPankratovWeinstein2013} proved that infinitely many messages strictly beat
+any finite number of messages for zero-error \emph{function computation} (specifically, the Boolean
+AND function, with $\Theta(1/q^2)$ convergence), those constructions rely on infinite-valued or
+joint-input distortion functions~\cite{Ishwar2014}. For standard bounded single-letter lossy
+\emph{reproduction} ($d_1(x, \hat{x})$, $d_2(y, \hat{y})$), Ma and Ishwar~\cite{MaIshwar2010}
+showed that two messages strictly beat one (Wyner--Ziv), while leaving open whether three or more
+messages can ever strictly improve upon two~\cite{Kaspi1985,MaIshwar2010,MaIshwar2013}.
+\end{enumerate}
+
+\subsection{Main Contributions and Quantitative Positioning}
+
+We unify all three questions through a \emph{homogeneous likelihood-simplex representation} on the
+compact product $S = \Delta_k \times \Delta_\ell$ induced by an independent uniform reference
+prior. Under this representation, every interactive protocol is an alternating convex split tree
+whose reference weights multiply cleanly along paths even when the true source $P_{XY}$ has zeros,
+the penalized $q$-round sum-rate equals $C_P - k\ell\, G_{\lambda, i}^{(q)}(s_0)$ for an
+alternating upper-concave-envelope sequence starting from a continuous unnormalized terminal reward
+$F_\lambda$, and the infinite-round penalized optimum equals $C_P - k\ell\, G_\lambda(s_0)$ where
+$G_\lambda = \sconc(F_\lambda)$ is the least separately concave majorant on $S$. A dummy-symbol
+total-variation coupling yields an explicit continuity modulus $\omega_\lambda$ shared uniformly
+by $F_\lambda$, every iterate $G_{\lambda, i}^{(q)}$, and $G_\lambda$ across all of $S$ including
+boundary zeros (Lemma~\ref{lem:modulus}), and a combinatorial row/column deletion yields a
+three-round exact-zero distortion repair (Proposition~\ref{prop:repair}).
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison with Prior Art on Interactive Two-Way Source Coding}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Reference & Problem Class & Computability / Complexity & $q$-Round Rate & Separation \\
+\midrule
+Kaspi~\cite{Kaspi1985} & General lossy & Fixed-$q$ single-letter & None & Open ($q \ge 2$) \\
+Ma--Ishwar~\cite{MaIshwar2010} & General lossy & Fixed-$q$ envelope & None & $q=2$ vs.\ $q=1$ \\
+Ma--Ishwar~\cite{MaIshwar2011,MaIshwar2013} & Function / lossy & Limit envelope (no rate) & Pointwise only & All $q$ (0-err AND) \\
+Braverman \emph{et al.}~\cite{BravermanGargPankratovWeinstein2013} & Zero-error AND & Exact constant $C_\wedge$ & $\Theta(1/q^2)$ (AND) & All $q$ (0-err AND) \\
+Braverman--Schneider~\cite{BravermanSchneider2016} & Zero-err Boolean & Computable, $(N/\varepsilon)^{O(N)}$ & Explicit (0-err) & N/A \\
+\textbf{This paper} & \textbf{General lossy} & \textbf{Computable; poly-time LP} & $\tilde{O}(q^{-\frac{1}{k+\ell+1}})$ ($D>0$) & $\bm{q=3}$ \textbf{vs.}\ $\bm{q=2}$ \\
+ & \textbf{($D_i \ge 0$, $P$ zeros)} & \textbf{for fixed $(k,\ell)$} & $\tilde{O}(q^{-\frac{1}{3(k+\ell)+1}})$ ($D_i=0$) & \textbf{(binary Hamming)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to prior art (summarized in Table~\ref{tab:comparison}), our paper makes three main
+contributions and clarifies the specific technical barriers overcome and remaining gaps:
+
+\begin{enumerate}
+\item \emph{$L^1$-defect stability and explicit $q$-round convergence rates (Section~\ref{sec:rates}):}
+Prior alternating-envelope analyses lacked a convergence rate because the one-step concavification
+defect $e_r = H_\lambda^{(r+1)} - H_\lambda^{(r)}$ is neither contractive in $L^\infty$ nor
+directly controllable pointwise without paying an $\varepsilon$-net volume factor that degrades
+the exponent. Our new ingredient is an \emph{$L^1$-defect mollification stability theorem}
+(Theorem~\ref{thm:stability}): telescoping the Lebesgue integral of the monotone iterates from
+$r = 2$ (where $H_\lambda^{(2)} \ge 0$ independently of $\lambda$ by two-round full reveal) to
+$Q - 1$ locates an iterate $h$ that is exact concave in one factor with average concavity defect
+at most $\log_2(k\ell)/(Q - 2)$ in the other; applying a $C^2$ product mollifier to the exact
+decomposition $h = \hat{h} - e$ controls the positive part of the Hessian linearly in $\int_S e$,
+yielding an exact separately concave majorant uniformly close to $h$. Combined with unrelaxed
+Slater duality when $D_1, D_2 > 0$, this gives the first closed-form \emph{distribution-free}
+operational convergence rate (Theorems~\ref{thm:mi-rate} and~\ref{thm:op-rate}):
+\begin{equation*}
+  R_{\mathrm{sum}, i}^{(q)}(D) - R_{\mathrm{sum}}^*(D)
+  = \tilde{O}_{k,\ell}\!\left(\left(1 + \frac{D_{\max}}{D_{\min}}\right)^{\frac{k+\ell}{k+\ell+1}} q^{-\frac{1}{k+\ell+1}}\right)
+\end{equation*}
+for all $q \ge 4$ (in particular $\tilde{O}(q^{-1/5})$ for binary sources, completely independent
+of $P_{XY}$ and $p_{\min}$). When $D_1 = 0$ or $D_2 = 0$ (including off-diagonal zero distortions),
+combining partial relaxation with the three-round exact-zero repair yields an explicit
+$\tilde{O}(q^{-\frac{1}{3(k+\ell)+1}})$ rate for all $q \ge 7$ ($\tilde{O}(q^{-1/13})$ for binary
+sources). Inverting these bounds yields explicit polynomial-in-$1/\varepsilon$ round bounds
+$Q(\varepsilon)$ (Corollary~\ref{cor:round-bound}).
+
+\item \emph{Algorithmic computability and fixed-alphabet polynomial-time LP approximation
+(Section~\ref{sec:lp}):}
+While Corollary~\ref{cor:round-bound} already gives a direct finite-round-truncation computability
+proof, optimizing over a tree of depth $Q(\varepsilon)$ incurs exponential size
+$\max(k, \ell)^{Q(\varepsilon)}$. To overcome this complexity barrier, we construct explicit
+finite-degree tensor Bernstein polynomial majorants of $G_\lambda$ using a $C^3$ product
+mollifier with an exact derivative bound, and enforce majorization and separate concavity via
+linear constraints on rational state and direction grids (Theorem~\ref{thm:lp}). Together with
+unrelaxed Slater duality ($D > 0$) and the three-round zero repair ($D_i = 0$), this yields a
+uniform halting algorithm for computing $R_{\mathrm{sum}}^*$ to any rational accuracy
+$\varepsilon > 0$ on all rational instances, running in \emph{polynomial time} for fixed $(k, \ell)$
+in $1/\varepsilon$, $D_{\max}/D_{\min}$ (when $D_1, D_2 > 0$, independent of $1/p_{\min}$), or
+$1/p_{\min}$, $D_{\max}/d_{\min}^+$, $D_{\max}/D_+$ (when $D_i = 0$), and input bit length
+(Theorem~\ref{thm:polytime}).
+
+\item \emph{Strict three-message separation for lossy reproduction (Section~\ref{sec:three-vs-two}):}
+We first note a structural obstruction explaining why Boolean AND cannot be embedded verbatim into
+single-letter lossy reproduction even at $D = (0, 0)$ (Remark~\ref{rem:zero-face}): the zero-error
+requirement on column $y$ depends on $y$ only through $\supp(P_{XY}(\cdot, y))$. Overcoming this
+by targeting interior Hamming distortions on an asymmetric binary source
+$P_{XY} = \frac{1}{25}\begin{psmallmatrix} 4 & 9 \\ 8 & 4 \end{psmallmatrix}$ with exact involution
+symmetry $(X, Y) \mapsto (1 - Y, 1 - X)$, we prove by exact rational arithmetic and outward-rounded
+IEEE-754 interval branch-and-bound over dual affine majorants (Theorem~\ref{thm:three-vs-two})
+that at $D^\star = (0.0941, 0.0945)$,
+\begin{equation*}
+  R_{\mathrm{sum}, 1}^{(3)}(D^\star) \le 0.939706 \;<\; 0.947624 \le R_{\mathrm{sum}}^{(2)}(D^\star),
+\end{equation*}
+where the lower bound holds over both message orders ($1 \to 2$ and $2 \to 1$) and arbitrary
+time-sharing between them. This resolves the $q = 3$ vs.\ $q = 2$ case of the Kaspi / Ma--Ishwar
+question with a certified gap of at least $0.007918$ bits.
+\end{enumerate}
+
+\emph{Sharpness and remaining gaps:} Our upper bound $\tilde{O}(q^{-1/(k+\ell+1)})$ is the first
+quantitative rate for general lossy two-way coding, whereas the only known general lower bound for
+lossy reproduction is our strict positivity at $q = 2$ (Theorem~\ref{thm:three-vs-two}); closing
+the gap between dimension-dependent decay $q^{-1/(k+\ell+1)}$ and the $\Theta(1/q^2)$ behavior of
+zero-error AND, proving strict suboptimality for every finite $q$ in lossy reproduction, and
+extracting near-optimal interactive protocols in polynomial time remain open (Section~\ref{sec:discussion}).
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the operational model, develops the homogeneous likelihood-simplex
+representation, proves the dimension-free continuity modulus (Lemma~\ref{lem:modulus}), and
+establishes the three-round exact-zero repair (Proposition~\ref{prop:repair}).
+Section~\ref{sec:rates} proves the $L^1$-defect stability theorem (Theorem~\ref{thm:stability}) and
+derives the explicit convergence rates and round bounds (Theorems~\ref{thm:mi-rate}
+and~\ref{thm:op-rate}, Corollary~\ref{cor:round-bound}). Section~\ref{sec:lp} constructs the
+explicit rational linear program and establishes computability and fixed-alphabet polynomial-time
+complexity (Theorems~\ref{thm:lp} and~\ref{thm:polytime}). Section~\ref{sec:three-vs-two} proves
+the certified three-message separation (Theorem~\ref{thm:three-vs-two}).
+Section~\ref{sec:discussion} discusses open problems. Routine Bernstein derivative calculations and
+outward-rounded interval arithmetic details are collected in Appendices~\ref{app:bernstein}
+and~\ref{app:interval}.
+
+\section{Preliminaries and Likelihood-Simplex Representation}\label{sec:prelim}
+
+Throughout, $\log_2$ denotes the base-$2$ logarithm, $\ln$ denotes the natural logarithm,
+$h_2(x) := -x \log_2 x - (1 - x) \log_2(1 - x)$ is the binary entropy on $[0, 1]$ with
+$0 \log_2 0 := 0$, and $\Delta_m$ denotes the probability simplex
+$\{a \in \mathbb{R}_{\ge 0}^m : \sum_{i=1}^m a_i = 1\}$ in $\mathbb{R}^m$.
+
+\subsection{Operational Model and Kaspi's Fixed-Round Characterization}
+
+Let $(X, Y) \sim P_{XY}$ be a discrete memoryless source on finite alphabets
+$\mathcal{X} \times \mathcal{Y}$ with $|\mathcal{X}| = k \ge 1$, $|\mathcal{Y}| = \ell \ge 1$,
+and $K := k\ell$. Let $d_1 : \mathcal{X} \times \mathcal{X} \to \mathbb{R}_{\ge 0}$ and
+$d_2 : \mathcal{Y} \times \mathcal{Y} \to \mathbb{R}_{\ge 0}$ be bounded nonnegative single-letter
+distortion measures with zero diagonals: $d_1(x, x) = 0$ for all $x \in \mathcal{X}$ and
+$d_2(y, y) = 0$ for all $y \in \mathcal{Y}$. Note that off-diagonal entries of $d_1, d_2$ may be
+zero, and entries of $P_{XY}$ may be zero. Write
+$D_{\max, i} := \max d_i$, $D_{\max} := \max(D_{\max, 1}, D_{\max, 2})$,
+$M := \log_2 K$, $C_P := H(X \mid Y) + H(Y \mid X) \le M$, and
+$p_{\min} := \min\{P_{XY}(x, y) : P_{XY}(x, y) > 0\} > 0$.
+
+In an alternating $q$-round block protocol of blocklength $n$ starting at Terminal~$1$ with message
+alphabet sizes $M_1, \dots, M_q \ge 1$, Terminal~$1$ sends $W_1 = f_1(X^n) \in \{1, \dots, M_1\}$
+in round~$1$, Terminal~$2$ sends $W_2 = f_2(Y^n, W_1) \in \{1, \dots, M_2\}$ in round~$2$, and in
+general Terminal~$1$ sends $W_r = f_r(X^n, W^{r-1})$ for odd $r$ while Terminal~$2$ sends
+$W_r = f_r(Y^n, W^{r-1})$ for even $r$. After round $q$, Terminal~$2$ outputs
+$\hat{X}^n = g_1(Y^n, W^q)$ and Terminal~$1$ outputs $\hat{Y}^n = g_2(X^n, W^q)$. Protocols
+starting at Terminal~$2$ are defined symmetrically. A sum-rate $R \ge 0$ is $q$-round achievable
+(starting at Terminal~$i \in \{1, 2\}$) at distortion pair $D = (D_1, D_2) \in \mathbb{R}_{\ge 0}^2$
+if for every $\varepsilon > 0$ and all sufficiently large $n$ there exists a $q$-round protocol
+starting at Terminal~$i$ with $\frac{1}{n}\log_2(\prod_{r=1}^q M_r) \le R + \varepsilon$,
+$\frac{1}{n}\sum_{j=1}^n \mathbb{E}[d_1(X_j, \hat{X}_j)] \le D_1 + \varepsilon$, and
+$\frac{1}{n}\sum_{j=1}^n \mathbb{E}[d_2(Y_j, \hat{Y}_j)] \le D_2 + \varepsilon$. Let
+$R_{\mathrm{sum}, i}^{(q)}(D)$ be the infimum of $q$-round achievable sum-rates starting at
+Terminal~$i$, let $R_{\mathrm{sum}}^{(q)}(D)$ be the infimum achievable by $q$-round protocols
+with arbitrary time-sharing between the two starting orders, and let
+\begin{equation}\label{eq:rstar-def}
+  R_{\mathrm{sum}}^*(D) := \inf_{q \ge 1} R_{\mathrm{sum}, 1}^{(q)}(D)
+  = \inf_{q \ge 1} R_{\mathrm{sum}}^{(q)}(D)
+\end{equation}
+be the unrestricted infinite-round minimum sum-rate (the two infima coincide because prepending a
+constant dummy message swaps the starting terminal at the cost of one round).
+
+By Kaspi's fixed-round coding theorem~\cite{Kaspi1985} (see also~\cite[Sec.~21.3]{ElGamalKim2010} and~\cite{ElGamalKim2011,MaIshwar2013}), a rate pair $(R_1, R_2)$ is $q$-round achievable starting at
+Terminal~$1$ at distortion $D = (D_1, D_2)$ if and only if there exist finite-alphabet auxiliary
+random variables $U^q = (U_1, \dots, U_q)$ satisfying the alternating Markov chains
+\begin{equation}\label{eq:markov}
+  U_r - (X, U^{r-1}) - Y \quad (r \text{ odd}), \qquad
+  U_r - (Y, U^{r-1}) - X \quad (r \text{ even}),
+\end{equation}
+and deterministic reconstruction maps $\hat{x}(Y, U^q)$ and $\hat{y}(X, U^q)$ such that
+$\mathbb{E}[d_1(X, \hat{x})] \le D_1$, $\mathbb{E}[d_2(Y, \hat{y})] \le D_2$,
+$R_1 \ge \sum_{r \text{ odd}} I(X; U_r \mid Y, U^{r-1})$, and
+$R_2 \ge \sum_{r \text{ even}} I(Y; U_r \mid X, U^{r-1})$.
+Setting $T := U^q$ and noting that $I(X; U_r \mid Y, U^{r-1}) = 0$ for even $r$ and
+$I(Y; U_r \mid X, U^{r-1}) = 0$ for odd $r$ by~\eqref{eq:markov}, the chain rule collapses the
+sum-rate of an auxiliary protocol tree $\pi$ to
+\begin{equation}\label{eq:sum-rate-telescope}
+  r(\pi) := I(X; T \mid Y) + I(Y; T \mid X) = C_P - H(X \mid Y, T) - H(Y \mid X, T).
+\end{equation}
+Denote the expected distortions of $\pi$ by $\delta(\pi) = (\delta_1(\pi), \delta_2(\pi))$.
+
+Let $\mathcal{C}_i^{(q)} \subset \mathbb{R}_{\ge 0}^3$ be the closure of the upward closure of
+$\{(r(\pi), \delta_1(\pi), \delta_2(\pi))\}$ over all $q$-round alternating auxiliary trees $\pi$
+starting at Terminal~$i$, and let $\mathcal{C} := \overline{\bigcup_{q \ge 1} \mathcal{C}_1^{(q)}}$.
+Then $R_{\mathrm{sum}, i}^{(q)}(D) = \inf\{R : (R, D_1, D_2) \in \mathcal{C}_i^{(q)}\}$ and
+$R_{\mathrm{sum}}^*(D) = \inf\{R : (R, D_1, D_2) \in \mathcal{C}\}$. Note that each
+$\mathcal{C}_i^{(q)}$ is convex with \emph{zero} extra rounds: to mix two $q$-round trees
+$\pi^{(1)}, \pi^{(2)}$ starting at Terminal~$1$ with weights $(p, 1 - p)$, Terminal~$1$ draws an
+independent bit $W \sim \mathrm{Bern}(p)$ and appends $W$ to its round-$1$ message (incurring
+$I(X; W \mid Y) = 0$ and preserving $(W, U_1) - X - Y$), after which both terminals execute
+$\pi^{(W)}$. Similarly, $\mathcal{C}$ is closed, convex, and upward closed, and for $q \ge 2$ the
+two-round full-reveal protocol ($U_1 = X$, $U_2 = Y$, reconstructing $\hat{X} = X$ and $\hat{Y} = Y$)
+places $(C_P, 0, 0)$ in $\mathcal{C}_i^{(q)} \subset \mathcal{C}$.
+
+For any Lagrangian penalty $\lambda = (\lambda_1, \lambda_2) \in \mathbb{R}_{\ge 0}^2$, define
+\begin{equation}\label{eq:phi-def}
+  \Phi_i^{(q)}(\lambda) := \inf_{\pi \in \Pi_i^{(q)}} \bigl(r(\pi) + \lambda \cdot \delta(\pi)\bigr),
+  \qquad
+  \Phi^*(\lambda) := \inf_{q \ge 1} \Phi_1^{(q)}(\lambda),
+\end{equation}
+where $\Pi_i^{(q)}$ is the set of $q$-round alternating auxiliary trees starting at Terminal~$i$.
+
+\begin{proposition}[Exact Convex Duality]\label{prop:duality}
+For every $q \ge 2$, every $i \in \{1, 2\}$, and every $D = (D_1, D_2) \in \mathbb{R}_{\ge 0}^2$,
+\begin{equation}\label{eq:duality}
+  R_{\mathrm{sum}, i}^{(q)}(D) = \sup_{\lambda \in \mathbb{R}_{\ge 0}^2} \bigl(\Phi_i^{(q)}(\lambda) - \lambda \cdot D\bigr),
+  \qquad
+  R_{\mathrm{sum}}^*(D) = \sup_{\lambda \in \mathbb{R}_{\ge 0}^2} \bigl(\Phi^*(\lambda) - \lambda \cdot D\bigr).
+\end{equation}
+Moreover, for arbitrary time-sharing between starting orders,
+\begin{equation*}
+  R_{\mathrm{sum}}^{(q)}(D) \ge \sup_{\lambda \in \mathbb{R}_{\ge 0}^2} \Bigl(\min\bigl\{\Phi_1^{(q)}(\lambda),\, \Phi_2^{(q)}(\lambda)\bigr\} - \lambda \cdot D\Bigr).
+\end{equation*}
+\end{proposition}
+
+\begin{IEEEproof}
+Weak duality ($\ge$) is immediate from~\eqref{eq:phi-def}. For strong duality ($\le$), fix $\nu > 0$
+and consider $(R_{\mathrm{sum}, i}^{(q)}(D) - \nu, D_1, D_2) \notin \mathcal{C}_i^{(q)}$. Since
+$\mathcal{C}_i^{(q)}$ is closed, convex, and upward closed, strict hyperplane separation yields
+$(\alpha, \mu_1, \mu_2) \in \mathbb{R}_{\ge 0}^3 \setminus \{0\}$ such that
+$\alpha (R_{\mathrm{sum}, i}^{(q)}(D) - \nu) + \mu \cdot D < \inf_{(r, \delta) \in \mathcal{C}_i^{(q)}} (\alpha r + \mu \cdot \delta)$.
+Because $(C_P, 0, 0) \in \mathcal{C}_i^{(q)}$ and $D \ge 0$, we cannot have $\alpha = 0$ (as that
+would give $\mu \cdot D < 0$). Dividing by $\alpha > 0$ and setting $\lambda = \mu / \alpha \ge 0$
+gives $\Phi_i^{(q)}(\lambda) - \lambda \cdot D > R_{\mathrm{sum}, i}^{(q)}(D) - \nu$. Letting
+$\nu \downarrow 0$ proves the first equality; the same argument on $\mathcal{C}$ proves the second.
+The time-sharing lower bound follows from linearity of $r + \lambda \cdot \delta$.
+\end{IEEEproof}
+
+\subsection{Homogeneous Likelihood-Simplex Representation}
+
+Let $S := \Delta_k \times \Delta_\ell$ with uniform root
+$s_0 := (\frac{1}{k}\mathbf{1}_k, \frac{1}{\ell}\mathbf{1}_\ell) \in S$. For each
+$s = (a, b) \in S$, define the unnormalized joint table $u_s(x, y) := P_{XY}(x, y) a_x b_y$, its
+total mass $Z(s) := \sum_{x, y} u_s(x, y)$ (so $Z(s_0) = 1/K$), and the unnormalized marginals
+$r_x(s) := \sum_y u_s(x, y)$ and $c_y(s) := \sum_x u_s(x, y)$. Define the unnormalized residual
+entropy reward and Bayes distortion losses on $S$ by
+\begin{align}
+  B(s) &:= -2 \sum_{x, y} u_s(x, y) \log_2 u_s(x, y) + \sum_{y \in \mathcal{Y}} c_y(s) \log_2 c_y(s)
+           + \sum_{x \in \mathcal{X}} r_x(s) \log_2 r_x(s), \label{eq:B-def} \\
+  L_1(s) &:= \sum_{y \in \mathcal{Y}} \min_{\hat{x} \in \mathcal{X}} \sum_{x \in \mathcal{X}} u_s(x, y) d_1(x, \hat{x}),
+  \qquad
+  L_2(s) := \sum_{x \in \mathcal{X}} \min_{\hat{y} \in \mathcal{Y}} \sum_{y \in \mathcal{Y}} u_s(x, y) d_2(y, \hat{y}). \label{eq:L-def}
+\end{align}
+Whenever $Z(s) > 0$, direct algebra verifies $B(s) = Z(s)[H(X \mid Y) + H(Y \mid X)]_{u_s / Z(s)}$,
+and when $Z(s) = 0$ we have $B(s) = L_1(s) = L_2(s) = 0$. All three functions are positively
+$1$-homogeneous in the table $u_s$. For $\lambda = (\lambda_1, \lambda_2) \in \mathbb{R}_{\ge 0}^2$,
+set
+\begin{equation}\label{eq:F-def}
+  F_\lambda(s) := B(s) - \lambda_1 L_1(s) - \lambda_2 L_2(s).
+\end{equation}
+
+Run any finite alternating protocol tree $\pi$ on the uniform independent reference prior
+$Q_0(x, y) := 1/K$ on $\mathcal{X} \times \mathcal{Y}$. By induction on prefix depth, since each
+message kernel depends only on the current speaker's symbol and the past transcript, the reference
+law factorizes at every reference-positive prefix $t$ as
+$Q_0(x, y, t) = \omega_t a_x^{(t)} b_y^{(t)}$, where $\omega_t := Q_0(T = t) > 0$ and
+$s_t := (a^{(t)}, b^{(t)}) \in S$, starting from $\omega_\emptyset = 1$ and $s_\emptyset = s_0$.
+At such a prefix $t$, a Terminal-$1$ message kernel $K(m \mid x)$ splits $a^{(t)}$ as
+$a^{(t)} = \sum_m v_m a^{(t, m)}$ while keeping $b^{(t)}$ fixed, where
+\begin{equation*}
+  v_m = \sum_{x \in \mathcal{X}} a_x^{(t)} K(m \mid x), \qquad
+  a_x^{(t, m)} = \frac{a_x^{(t)} K(m \mid x)}{v_m}, \qquad
+  \omega_{t, m} = \omega_t v_m.
+\end{equation*}
+Conversely, any finite convex split
+$a^{(t)} = \sum_m v_m a^{(t, m)}$ is implemented by the stochastic kernel setting
+$K(m \mid x) = v_m a_x^{(t, m)} / a_x^{(t)}$ whenever $a_x^{(t)} > 0$, and $K(m \mid x) = v_m$
+whenever $a_x^{(t)} = 0$. Terminal~$2$ symmetrically splits $b^{(t)}$ keeping $a^{(t)}$ fixed.
+Because $P_{XY}(x, y) = K P_{XY}(x, y) Q_0(x, y)$ and $Q_0$ has full support, every reference-zero
+leaf carries zero true mass, and the true joint law at each reference-positive leaf $t$ is
+\begin{equation}\label{eq:reweight}
+  P(x, y, t) = K \omega_t P_{XY}(x, y) a_x^{(t)} b_y^{(t)} = K \omega_t u_{s_t}(x, y),
+\end{equation}
+with $\sum_t \omega_t = 1$. Substituting~\eqref{eq:reweight} into~\eqref{eq:sum-rate-telescope}
+and optimizing deterministic leaf reconstructions gives
+$r(\pi) + \lambda \cdot \delta^*(\pi) = C_P - K \sum_t \omega_t F_\lambda(s_t)$.
+
+Define the partial upper concave envelopes on $S$ by
+$(\conc_a f)(a, b) := \sup\{\sum_j v_j f(a^{(j)}, b) : v_j \ge 0, \sum_j v_j = 1, \sum_j v_j a^{(j)} = a\}$
+and symmetrically $(\conc_b f)(a, b)$. Define the two alternating envelope families by
+$G_{\lambda, 1}^{(0)} = G_{\lambda, 2}^{(0)} := F_\lambda$ and, for $q \ge 0$,
+\begin{equation}\label{eq:G-alt}
+  G_{\lambda, 1}^{(q+1)} := \conc_a\bigl(G_{\lambda, 2}^{(q)}\bigr), \qquad
+  G_{\lambda, 2}^{(q+1)} := \conc_b\bigl(G_{\lambda, 1}^{(q)}\bigr).
+\end{equation}
+We also define the single bottom-up alternating sequence $H_\lambda^{(0)} := F_\lambda$,
+$H_\lambda^{(r+1)} := \conc_a(H_\lambda^{(r)})$ for even $r$, and
+$H_\lambda^{(r+1)} := \conc_b(H_\lambda^{(r)})$ for odd $r$ (and symmetrically
+$\widetilde{H}_\lambda^{(r)}$ starting with $\conc_b$). Note that $H_\lambda^{(r)}$ equals
+$G_{\lambda, 1}^{(r)}$ for odd $r$ and $G_{\lambda, 2}^{(r)}$ for even $r$, and by order
+preservation of $\conc_a, \conc_b$ we have $H_\lambda^{(q-1)} \le G_{\lambda, 1}^{(q)}$ and
+$\widetilde{H}_\lambda^{(q-1)} \le G_{\lambda, 2}^{(q)}$ for every $q \ge 1$.
+Let $G_\lambda := \sconc(F_\lambda)$ denote the pointwise least separately concave majorant of
+$F_\lambda$ on $S$ (i.e., the least function $g \ge F_\lambda$ that is concave in $a$ for each
+fixed $b$ and concave in $b$ for each fixed $a$). By induction on $q$ and Jensen's inequality at
+each split, this likelihood-coordinate formulation reproduces Ma and Ishwar's envelope
+characterization~\cite{MaIshwar2013}:
+\begin{equation}\label{eq:envelope-id}
+  \Phi_i^{(q)}(\lambda) = C_P - K\, G_{\lambda, i}^{(q)}(s_0) \quad (q \ge 1,\; i \in \{1, 2\}),
+  \qquad
+  \Phi^*(\lambda) = C_P - K\, G_\lambda(s_0),
+\end{equation}
+with $G_\lambda(s) = \sup_{r \ge 0} H_\lambda^{(r)}(s) = \sup_{q \ge 1} G_{\lambda, i}^{(q)}(s)$
+for all $s \in S$.
+
+\subsection{Dimension-Free Continuity Modulus}
+
+Define the full-simplex $\ell_\infty$-distance on $S = \Delta_k \times \Delta_\ell$ by
+$\|s - s'\|_\infty^{\mathrm{full}} := \max(\|a - a'\|_\infty, \|b - b'\|_\infty)$. The following
+lemma provides a uniform continuity modulus independent of tree depth, transcript alphabet size,
+and source support.
+
+\begin{lemma}[Dimension-Free Continuity Modulus]\label{lem:modulus}
+For every $\lambda \in \mathbb{R}_{\ge 0}^2$, let
+$A_0(\lambda) := \log_2(k\ell) + \lambda_1 D_{\max, 1} + \lambda_2 D_{\max, 2}$ and
+\begin{equation}\label{eq:omega-def}
+  \omega_\lambda(v) := A_0(\lambda) \min(1, 2v) + 2\, h_2\bigl(\min(2v, 1/2)\bigr), \qquad v \ge 0.
+\end{equation}
+Then $F_\lambda$, every iterate $G_{\lambda, i}^{(q)}$ and $H_\lambda^{(r)}$, and $G_\lambda$
+all share the continuity modulus $\omega_\lambda$ with respect to $\|\cdot\|_\infty^{\mathrm{full}}$
+on $S$: for any $f \in \{F_\lambda, G_{\lambda, i}^{(q)}, H_\lambda^{(r)}, G_\lambda\}$ and all
+$s, s' \in S$, $|f(s) - f(s')| \le \omega_\lambda(\|s - s'\|_\infty^{\mathrm{full}})$.
+\end{lemma}
+
+\begin{IEEEproof}
+For any $s = (a, b)$ and $s' = (a', b')$ in $S$,
+\begin{align*}
+  \|u_s - u_{s'}\|_1
+  &= \sum_{x, y} P_{XY}(x, y) |a_x b_y - a'_x b'_y| \\
+  &\le \sum_{x, y} P_{XY}(x, y)\bigl(|a_x - a'_x| b_y + a'_x |b_y - b'_y|\bigr)
+   \le \|a - a'\|_\infty + \|b - b'\|_\infty,
+\end{align*}
+and also $\|u_s - u_{s'}\|_1 \le \sum_{x, y} P_{XY}(x, y)\max(a_x b_y, a'_x b'_y) \le 1$, so
+$\|u_s - u_{s'}\|_1 \le \min(1, 2\|s - s'\|_\infty^{\mathrm{full}}) =: \bar{v}$.
+
+Fix any finite alternating split tree $\pi$ starting at $s$, convert its splits into stochastic
+kernels $K_1, \dots, K_q$, and attach Bayes-optimal deterministic leaf maps
+$(\varphi_{1, t}, \varphi_{2, t})$. Apply the same kernels to the subprobabilities $u_s$ and
+$u_{s'}$, augmenting each by a fresh paired dummy symbol $(\bot, \bot)$ of mass $1 - Z(s)$ (resp.\
+$1 - Z(s')$) that emits a fresh dummy transcript $\bot$ and incurs zero distortion. Let $P^{(s)}$
+and $P^{(s')}$ denote the resulting probability laws on
+$(\mathcal{X} \cup \{\bot\}) \times (\mathcal{Y} \cup \{\bot\}) \times (\mathcal{T} \cup \{\bot\})$.
+Since $\sum_t K(t \mid x, y) = 1$ for every $(x, y)$, their total variation distance satisfies
+\begin{equation*}
+  v := \TV\bigl(P^{(s)}, P^{(s')}\bigr)
+  = \frac{1}{2}\bigl(\|u_s - u_{s'}\|_1 + |Z(s) - Z(s')|\bigr)
+  \le \|u_s - u_{s'}\|_1 \le \bar{v}.
+\end{equation*}
+Write $P^{(s)} = (1 - v)\tilde{R} + v P_1$ and $P^{(s')} = (1 - v)\tilde{R} + v P_2$ via the
+common component $\min(P^{(s)}, P^{(s')})$ of mass $1 - v$ and a binary mixture flag
+$W \sim \mathrm{Bern}(v)$ (if $v = 0$ the laws coincide). Then
+\begin{equation*}
+  H_{P^{(s)}}(X \mid Y, T) = (1 - v) H_{\tilde{R}}(X \mid Y, T) + v H_{P_1}(X \mid Y, T) + I_{P^{(s)}}(X; W \mid Y, T).
+\end{equation*}
+Under $P_1$ and $P_2$, conditioning on $Y = \bot$ forces $X = \bot$ deterministically (entropy
+zero), while conditioning on $Y \in \mathcal{Y}$ confines $X$ to $\mathcal{X}$ of size $k$, so
+$0 \le H_{P_j}(X \mid Y, T) \le \log_2 k$. Likewise $0 \le I(X; W \mid Y, T) \le H(W) = h_2(v)$.
+Subtracting the identities for $P^{(s)}$ and $P^{(s')}$ yields
+$|H_{P^{(s)}}(X \mid Y, T) - H_{P^{(s')}}(X \mid Y, T)| \le v \log_2 k + h_2(v)$, and
+symmetrically $|H_{P^{(s)}}(Y \mid X, T) - H_{P^{(s')}}(Y \mid X, T)| \le v \log_2 \ell + h_2(v)$.
+Each distortion expectation lies in $[0, D_{\max, i}]$ and shifts by at most $v D_{\max, i}$.
+Because the unnormalized payoff of $(\pi, \varphi_1, \varphi_2)$ at $s$ equals
+$H_{P^{(s)}}(X \mid Y, T) + H_{P^{(s)}}(Y \mid X, T) - \sum_{i=1}^2 \lambda_i \mathbb{E}_{P^{(s)}}[d_i]$
+(including leaves with $Z(s_t) = 0$) and running the same kernels at $s'$ defines a valid tree of
+the same depth and order whose payoff is at most the corresponding envelope $f(s')$, taking the
+supremum over all such trees $\pi$ at $s$ gives
+$f(s') \ge f(s) - \omega_\lambda(\|s - s'\|_\infty^{\mathrm{full}})$ using
+$h_2(v) \le h_2(\min(\bar{v}, 1/2))$. Reversing $s$ and $s'$ proves the claim for $F_\lambda$ and
+every $G_{\lambda, i}^{(q)}$ (hence every $H_\lambda^{(r)}$), and taking the pointwise supremum over
+$r$ extends the same modulus to $G_\lambda = \sup_{r \ge 0} H_\lambda^{(r)}$.
+\end{IEEEproof}
+
+\subsection{Three-Round Exact-Zero Distortion Repair}
+
+When $D_1 = 0$ or $D_2 = 0$, a protocol with small positive distortion $\tau$ cannot simply be
+mixed with full reveal to achieve \emph{exact} zero distortion. The next proposition repairs any
+$q$-round tree into an exact-zero tree in at most three extra alternating rounds, without
+increasing any remaining distortion and handling arbitrary zero source masses and off-diagonal
+zero distortions.
+
+\begin{proposition}[Three-Round Exact-Zero Repair]\label{prop:repair}
+Let $J \subseteq \{1, 2\}$ be a nonempty set of hard-zero coordinates, and suppose
+$d_{\min}^+ := \min\{d_j(x, \hat{x}) > 0 : j \in J\} > 0$ (if all entries of $d_j$ for $j \in J$
+vanish identically, zero extra rounds suffice). For any $q$-round alternating auxiliary tree $\pi$
+with total $J$-distortion $\tau := \sum_{j \in J} \delta_j(\pi)$, there exists a $(q + 3)$-round
+alternating auxiliary tree $\pi'$ (with the same starting terminal) satisfying
+$\delta_j(\pi') = 0$ for all $j \in J$, $\delta_i(\pi') \le \delta_i(\pi)$ for all $i \notin J$,
+and $r(\pi') - r(\pi) \le \Psi(\tau)$, where
+\begin{equation}\label{eq:psi-def}
+  \Psi(\tau) := \min\!\left\{\log_2 K,\; h_2\bigl(\min(\theta, 1/2)\bigr) + \theta(\log_2 3 + \log_2 K)\right\},
+  \quad
+  \theta := \min\!\left\{1,\; K \sqrt{\frac{\tau}{p_{\min} d_{\min}^+}}\right\}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Represent $\pi$ by its reference-positive leaves $t$ with weights $\omega_t$, posteriors
+$s_t = (a^{(t)}, b^{(t)})$, and deterministic leaf maps $(\varphi_{1, t}, \varphi_{2, t})$. At each
+leaf $t$, call $(x, y) \in \mathcal{X} \times \mathcal{Y}$ \emph{bad} if
+$P_{XY}(x, y) a_x^{(t)} b_y^{(t)} > 0$ and $\sum_{j \in J} d_j(x_j, \varphi_{j, t}(x_{3-j})) > 0$
+(writing $x_1 = x$, $x_2 = y$). Partition the bad pairs into deleted rows and deleted columns:
+\begin{align*}
+  R_t &:= \bigl\{x \in \mathcal{X} : \exists y \text{ with } (x, y) \text{ bad and } a_x^{(t)} \le b_y^{(t)}\bigr\}, \\
+  C_t &:= \bigl\{y \in \mathcal{Y} : \exists x \text{ with } (x, y) \text{ bad and } b_y^{(t)} < a_x^{(t)}\bigr\}.
+\end{align*}
+Every pair $(x, y) \in (\mathcal{X} \setminus R_t) \times (\mathcal{Y} \setminus C_t)$ with
+$P_{XY}(x, y) a_x^{(t)} b_y^{(t)} > 0$ incurs exact zero $J$-distortion under
+$(\varphi_{1, t}, \varphi_{2, t})$.
+
+Set $E_1 := \mathbf{1}[X \in R_T]$, $E_2 := \mathbf{1}[Y \in C_T]$, and
+$E := \mathbf{1}[E_1 = 1 \text{ or } E_2 = 1]$. At leaf $t$, let
+$L_t := \sum_{x, y} u_{s_t}(x, y) \sum_{j \in J} d_j(x_j, \varphi_{j, t}(x_{3-j}))$. Every bad pair
+contributes at least $p_{\min} d_{\min}^+ a_x^{(t)} b_y^{(t)}$ to $L_t$, so
+$\sum_{\text{bad}} a_x^{(t)} b_y^{(t)} \le L_t / (p_{\min} d_{\min}^+)$. Choosing one witnessing
+bad pair $(x, y(x))$ for each $x \in R_t$ and one witnessing bad pair $(x(y), y)$ for each
+$y \in C_t$ produces disjoint collections of bad pairs (by $a_x^{(t)} \le b_y^{(t)}$ versus
+$b_y^{(t)} < a_x^{(t)}$), with $a_x^{(t)} \le \sqrt{a_x^{(t)} b_{y(x)}^{(t)}}$ and
+$b_y^{(t)} < \sqrt{a_{x(y)}^{(t)} b_y^{(t)}}$. Since $\sum_y P_{XY}(x, y) b_y^{(t)} \le 1$ and
+$\sum_x P_{XY}(x, y) a_x^{(t)} \le 1$, Cauchy--Schwarz bounds the unnormalized deleted mass at
+leaf $t$ by
+\begin{equation*}
+  \sum_{(x, y) \in (R_t \times \mathcal{Y}) \cup (\mathcal{X} \times C_t)} u_{s_t}(x, y)
+  \le \sum_{x \in R_t} a_x^{(t)} + \sum_{y \in C_t} b_y^{(t)}
+  \le \sum_{(x, y)\text{ bad}} \sqrt{a_x^{(t)} b_y^{(t)}}
+  \le \sqrt{\frac{K L_t}{p_{\min} d_{\min}^+}}.
+\end{equation*}
+Since $K \sum_t \omega_t L_t = \tau$ by~\eqref{eq:reweight}, Jensen's inequality gives
+\begin{equation*}
+  e := \Pr(E = 1) \le K \sum_t \omega_t \sqrt{\frac{K L_t}{p_{\min} d_{\min}^+}}
+  \le K \sqrt{\frac{\tau}{p_{\min} d_{\min}^+}},
+\end{equation*}
+so $e \le \theta$.
+
+Assume without loss of generality that Terminal~$1$ speaks next after leaf $T$ (otherwise swap
+the roles of the two terminals), and append three deterministic alternating rounds:
+\begin{itemize}
+\item \emph{Extra round~$1$ (Terminal~$1$):} send $V_1 = (1, X)$ if $E_1 = 1$, else $V_1 = 0$.
+\item \emph{Extra round~$2$ (Terminal~$2$):} send $V_2 = Y$ if $E_1 = 1$; send $V_2 = (1, Y)$ if
+$E_1 = 0$ and $E_2 = 1$; send $V_2 = 0$ if $E_1 = E_2 = 0$.
+\item \emph{Extra round~$3$ (Terminal~$1$):} send $V_3 = X$ if $E_1 = 0$ and $E_2 = 1$; else send
+$V_3 = 0$.
+\end{itemize}
+Whenever $E = 1$, both terminals learn $(X, Y)$ exactly and output $(X, Y)$ with zero distortion
+(by zero diagonals); whenever $E = 0$, they keep $(\varphi_{1, T}, \varphi_{2, T})$. Thus
+$\delta_j(\pi') = 0$ for $j \in J$ and $\delta_i(\pi') \le \delta_i(\pi)$ for $i \notin J$.
+The three extra rounds obey the alternating Markov chains and add sum-rate at most
+\begin{align*}
+  I(X; V_1 \mid Y, T) &\le H(V_1 \mid T) \le H(E_1 \mid T) + \Pr(E_1 = 1)\log_2 k, \\
+  I(Y; V_2 \mid X, T, V_1) &\le \Pr(E_1 = 0) H(E_2 \mid T, E_1 = 0) \\
+                           &\quad + \bigl(\Pr(E_1 = 1) + \Pr(E_1 = 0, E_2 = 1)\bigr)\log_2 \ell, \\
+  I(X; V_3 \mid Y, T, V_1, V_2) &\le \Pr(E_1 = 0, E_2 = 1)\log_2 k.
+\end{align*}
+Since $H(E_1 \mid T) + \Pr(E_1 = 0) H(E_2 \mid T, E_1 = 0) \le H(E_1, E_2 \mid T) \le H(E_1, E_2)$
+and $\Pr(E_1 = 1) + \Pr(E_1 = 0, E_2 = 1) = e$, the total rate increase is at most
+$H(E_1, E_2) + e \log_2 K$. Because $(E_1, E_2) = (0, 0)$ with probability $1 - e$ and the
+remaining three outcomes have total probability $e$, we have
+$H(E_1, E_2) \le h_2(e) + e \log_2 3 \le h_2(\min(e, 1/2)) + e \log_2 3$. Combining with the
+trivial upper bound $r(\pi') - r(\pi) \le C_P \le \log_2 K$ and monotonicity in $e \le \theta$
+yields $r(\pi') - r(\pi) \le \Psi(\tau)$.
+\end{IEEEproof}
+
+\section{\texorpdfstring{$L^1$}{L1}-Defect Stability and Explicit \texorpdfstring{$q$}{q}-Round Convergence Rates}\label{sec:rates}
+
+If $k = 1$ or $\ell = 1$, one source is deterministic and a single round (point-to-point
+rate--distortion coding) achieves $R_{\mathrm{sum}}^*(D)$. Throughout this section we therefore
+assume $k, \ell \ge 2$ and set $d_a := k - 1 \ge 1$, $d_b := \ell - 1 \ge 1$,
+$d := d_a + d_b = k + \ell - 2 \ge 2$, and $N := k + \ell = d + 2 \ge 4$.
+
+\subsection{\texorpdfstring{$L^1$}{L1}-Defect Mollification Stability}
+
+Identify $S = \Delta_k \times \Delta_\ell$ with the affine simplex product
+$\tilde{S} := \tilde{\Delta}_k \times \tilde{\Delta}_\ell \subset \mathbb{R}^{d_a} \times \mathbb{R}^{d_b}$
+by omitting the last coordinate of each simplex, where
+$\tilde{\Delta}_m := \{u \in \mathbb{R}_{\ge 0}^{m-1} : \sum_{i=1}^{m-1} u_i \le 1\}$ has
+Lebesgue volume $\Vol(\tilde{\Delta}_m) = 1/(m - 1)!$ and
+$\Vol(\tilde{S}) = 1 / ((k - 1)!(\ell - 1)!)$. Define the enclosing ball radius squared
+$R_2^2 := \frac{1}{4}$ and $R_m^2 := \frac{m - 2}{m - 1}$ for $m \ge 3$, and set
+\begin{equation}\label{eq:kappa-def}
+  \kappa(k, \ell) := \frac{3675}{512} \left(\frac{35}{32}\right)^{k+\ell-4}
+  \frac{\bigl(k(k-1)\bigr)^{k-1}\bigl(\ell(\ell-1)\bigr)^{\ell-1}}{(k-1)!(\ell-1)!}\,
+  \max\!\Bigl(R_k^2 (k-1)^3 k^2,\; R_\ell^2 (\ell-1)^3 \ell^2\Bigr).
+\end{equation}
+In particular, for binary sources ($k = \ell = 2$), $\kappa(2, 2) = \frac{3675}{128} = 28.7109375$.
+
+\begin{theorem}[$L^1$-Defect Stability of Separately Concave Envelopes]\label{thm:stability}
+Let $k, \ell \ge 2$, and let $h : S \to \mathbb{R}$ be continuous with full-simplex
+$\ell_\infty$-continuity modulus $\omega$. Assume $h$ is concave in its first factor $a \in \Delta_k$
+(resp.\ second factor $b \in \Delta_\ell$), and let $e := \conc_b(h) - h \ge 0$ (resp.\
+$e := \conc_a(h) - h \ge 0$). Then for every $\eta \in (0, 1]$,
+\begin{equation}\label{eq:stability}
+  \sup_{s \in S} \bigl(\sconc(h)(s) - h(s)\bigr)
+  \le 2\omega(\eta) + \frac{\kappa(k, \ell)}{2\,\Vol(\tilde{S})\,\eta^{k+\ell}} \int_{\tilde{S}} e(z)\,dz.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Assume without loss of generality that $h$ is concave in the first block $u \in \tilde{\Delta}_k$,
+and set $\hat{h} := \conc_b(h)$ and $e := \hat{h} - h \ge 0$ (the symmetric case swaps $k$ and
+$\ell$). Fix $\eta \in (0, 1]$ and $\epsilon_0 \in (0, 1)$, and set
+\begin{equation*}
+  \rho_1 := (1 - \epsilon_0)\frac{\eta}{k(k - 1)}, \qquad
+  \rho_2 := (1 - \epsilon_0)\frac{\eta}{\ell(\ell - 1)}.
+\end{equation*}
+Consider the affine contraction
+$T_\eta(u, v) := (1 - \eta)(u, v) + \eta(\frac{1}{k}\mathbf{1}_{d_a}, \frac{1}{\ell}\mathbf{1}_{d_b})$.
+For every $x = (u, v) \in \tilde{S}$ and every
+$w = (w^{(1)}, w^{(2)}) \in [-\rho_1, \rho_1]^{d_a} \times [-\rho_2, \rho_2]^{d_b}$, each retained
+first-block coordinate of $T_\eta(x) - w$ satisfies
+$(1 - \eta) u_i + \frac{\eta}{k} - w_i^{(1)} \ge \frac{\eta}{k} - \rho_1 \ge \frac{\epsilon_0 \eta}{k} > 0$,
+and the omitted $k$-th coordinate satisfies
+$(1 - \eta) u_k + \frac{\eta}{k} + \sum_{i=1}^{k-1} w_i^{(1)} \ge \frac{\eta}{k} - (k - 1)\rho_1 = \frac{\epsilon_0 \eta}{k} > 0$.
+The same margin $\frac{\epsilon_0 \eta}{\ell} > 0$ holds in the second block. Hence there exists an
+open neighborhood $U \supset \tilde{S}$ such that $T_\eta(x) - w \in \mathrm{int}(\tilde{S})$ for
+all $x \in U$ and $w \in [-\rho_1, \rho_1]^{d_a} \times [-\rho_2, \rho_2]^{d_b}$. Moreover, for
+every $x \in \tilde{S}$ and such $w$, the full-simplex displacement in block~$1$ obeys
+\begin{align*}
+  \bigl|(1 - \eta) u_i + \tfrac{\eta}{k} - w_i^{(1)} - u_i\bigr|
+  &\le \eta\left(1 - \frac{1}{k}\right) + \frac{\eta}{k(k - 1)} \le \eta \qquad (1 \le i \le k - 1), \\
+  \bigl|(1 - \eta) u_k + \tfrac{\eta}{k} + \sum_{i=1}^{k-1} w_i^{(1)} - u_k\bigr|
+  &\le \eta\left(1 - \frac{1}{k}\right) + \frac{\eta}{k} = \eta,
+\end{align*}
+and symmetrically in block~$2$, so $\|(T_\eta(x) - w) - x\|_\infty^{\mathrm{full}} \le \eta$.
+
+Let $\phi(t) := \frac{35}{32}(1 - t^2)^3 \mathbf{1}_{[-1, 1]}(t)$. Direct calculation confirms
+$\phi \in C_c^2(\mathbb{R})$, $\phi \ge 0$, $\int_{-1}^1 \phi(t)\,dt = 1$,
+$\phi(\pm 1) = \phi'(\pm 1) = \phi''(\pm 1) = 0$, and exact supremum norms
+\begin{equation*}
+  \|\phi\|_\infty = \frac{35}{32}, \quad
+  \|\phi'\|_\infty = \frac{21}{5\sqrt{5}}, \quad
+  \|\phi''\|_\infty = \frac{105}{16}, \quad
+  C_2 := \|\phi''\|_\infty \|\phi\|_\infty = \frac{3675}{512} > \|\phi'\|_\infty^2.
+\end{equation*}
+Form the product mollifier
+$K_{\rho_1, \rho_2}(w) := \bigl(\prod_{i=1}^{d_a} \rho_1^{-1}\phi(w_i^{(1)}/\rho_1)\bigr)\bigl(\prod_{j=1}^{d_b} \rho_2^{-1}\phi(w_j^{(2)}/\rho_2)\bigr) \in C_c^2(\mathbb{R}^d)$,
+and define on $U$:
+\begin{equation}\label{eq:mollified-g}
+  g(x) := \int_{\mathbb{R}^d} K_{\rho_1, \rho_2}(w)\, h\bigl(T_\eta(x) - w\bigr)\,dw
+       = \int_{\tilde{S}} K_{\rho_1, \rho_2}\bigl(T_\eta(x) - z\bigr)\, h(z)\,dz,
+\end{equation}
+where $z = T_\eta(x) - w$ has unit Jacobian and $z \mapsto K_{\rho_1, \rho_2}(T_\eta(x) - z)$ is
+compactly supported in $\mathrm{int}(\tilde{S})$ for all $x \in U$. Thus $g \in C^2(U)$ satisfies:
+\begin{enumerate}
+\item \emph{Uniform proximity:} Since $\|(T_\eta(x) - w) - x\|_\infty^{\mathrm{full}} \le \eta$ on
+$\supp(K_{\rho_1, \rho_2})$, $|g(x) - h(x)| \le \omega(\eta)$ for all $x \in \tilde{S}$.
+\item \emph{Exact first-block concavity:} For fixed $w$ and $v$, $u \mapsto h(T_\eta(u, v) - w)$ is
+concave in $u$ and $K_{\rho_1, \rho_2} \ge 0$, so $H_{uu} g(x) \preceq 0$ on $\tilde{S}$.
+\item \emph{Second-block Hessian bound:} Substituting $h = \hat{h} - e$ into~\eqref{eq:mollified-g}
+decomposes $g = \hat{g} - E$ on $U$, where $\hat{g}, E \in C^2(U)$ are the convolutions of
+$\hat{h}$ and $e$. Because $\hat{h}$ is concave in $v$ and $K_{\rho_1, \rho_2} \ge 0$,
+$H_{vv}\hat{g}(x) \preceq 0$ on $\tilde{S}$. Differentiating $E$ twice under the integral sign in
+any unit direction $\xi \in \mathbb{R}^{d_b}$ ($\|\xi\|_2 = 1$), using $e(z) \ge 0$ and
+$(1 - \eta)^2 \le 1$, gives
+\begin{equation*}
+  \xi^\top H_{vv} g(x) \xi \le -\xi^\top H_{vv} E(x) \xi
+  \le \left(\sup_{w \in \mathbb{R}^d} \sum_{i, j=1}^{d_b} |\xi_i \xi_j|\,|\partial_{v_i}\partial_{v_j} K_{\rho_1, \rho_2}(w)|\right) \int_{\tilde{S}} e(z)\,dz.
+\end{equation*}
+For every $i, j \in \{1, \dots, d_b\}$ (including $d = 2$ where $d - 2 = 0$),
+$|\partial_{v_i}\partial_{v_j} K_{\rho_1, \rho_2}(w)| \le C_2 \|\phi\|_\infty^{d-2} \rho_1^{-d_a} \rho_2^{-(d_b+2)}$,
+because $\|\phi''\|_\infty \|\phi\|_\infty = C_2$ when $i = j$ and $\|\phi'\|_\infty^2 < C_2$ when
+$i \neq j$. Since $\sum_{i, j=1}^{d_b} |\xi_i \xi_j| = \|\xi\|_1^2 \le d_b \|\xi\|_2^2 = d_b$, we
+obtain $H_{vv} g(x) \preceq \beta I_{d_b}$ on $\tilde{S}$ with
+\begin{equation}\label{eq:beta-def}
+  \beta := \frac{C_2 d_b \|\phi\|_\infty^{d-2}}{\rho_1^{d_a}\rho_2^{d_b+2}} \int_{\tilde{S}} e(z)\,dz.
+\end{equation}
+\end{enumerate}
+
+Now enclose $\tilde{\Delta}_\ell$ in a Euclidean ball centered at $c_2 = \frac{1}{2}$ (if
+$\ell = 2$) or $c_\ell = \frac{1}{\ell - 1}\mathbf{1}_{\ell - 1}$ (if $\ell \ge 3$). By convexity
+of $\|v - c_\ell\|_2^2$, its maximum over $\tilde{\Delta}_\ell$ is attained at the vertices
+$\{0, e_1, \dots, e_{\ell - 1}\}$ and equals $R_\ell^2$ (specifically, $\|0 - c_\ell\|_2^2 = \frac{1}{\ell-1}$
+and $\|e_i - c_\ell\|_2^2 = \frac{\ell - 2}{\ell - 1}$ for $\ell \ge 3$). Define
+\begin{equation*}
+  \widetilde{g}(u, v) := g(u, v) + \frac{\beta}{2}\bigl(R_\ell^2 - \|v - c_\ell\|_2^2\bigr) + \omega(\eta).
+\end{equation*}
+On $\tilde{S}$, $H_{uu} \widetilde{g} = H_{uu} g \preceq 0$ and
+$H_{vv} \widetilde{g} = H_{vv} g - \beta I_{d_b} \preceq 0$, so $\widetilde{g}$ is separately
+concave on $\tilde{S}$; moreover $\widetilde{g} \ge g + \omega(\eta) \ge h$. Since $\sconc(h)$ is
+the least separately concave majorant of $h$,
+\begin{equation*}
+  \sconc(h)(x) \le \widetilde{g}(x) \le h(x) + 2\omega(\eta) + \frac{\beta R_\ell^2}{2} \qquad \forall x \in \tilde{S}.
+\end{equation*}
+Letting $\epsilon_0 \downarrow 0$ in~\eqref{eq:beta-def} and substituting
+$\Vol(\tilde{S})^{-1} = (k - 1)!(\ell - 1)!$ yields~\eqref{eq:stability}.
+\end{IEEEproof}
+
+\subsection{Explicit Convergence Rates for Ma--Ishwar's Iteration and Operational Sum-Rate}
+
+For integers $Q \ge 3$, $k, \ell \ge 2$ ($N = k + \ell$, $M = \log_2(k\ell)$), and any $A_0 \ge M$,
+define the closed-form error function
+\begin{equation}\label{eq:E-def}
+  \mathcal{E}(Q; k, \ell, A_0) := \left(2 + \frac{2}{A_0}\log_2\!\left(\frac{e}{2\eta_*}\right)\right)
+  (4 A_0)^{\frac{N}{N+1}} \left(\frac{\kappa(k, \ell) M}{2(Q - 2)}\right)^{\frac{1}{N+1}},
+\end{equation}
+where $\eta_* := \min\!\left\{\frac{1}{4},\; \left(\frac{\kappa(k, \ell) M}{8 A_0 (Q - 2)}\right)^{\frac{1}{N+1}}\right\}$.
+
+\begin{theorem}[Explicit Convergence Rate of Ma--Ishwar's Alternating Envelope]\label{thm:mi-rate}
+For every finite-alphabet source $P_{XY}$ on $\mathcal{X} \times \mathcal{Y}$ with $k, \ell \ge 2$,
+bounded nonnegative zero-diagonal distortions $d_1, d_2$, penalty
+$\lambda = (\lambda_1, \lambda_2) \in \mathbb{R}_{\ge 0}^2$, any upper bound
+$A_0 \ge A_0(\lambda) := M + \lambda_1 D_{\max, 1} + \lambda_2 D_{\max, 2}$, and integer $Q \ge 3$,
+both bottom-up alternating sequences $H_\lambda^{(Q)}$ and $\widetilde{H}_\lambda^{(Q)}$ satisfy
+\begin{equation}\label{eq:mi-rate}
+  \sup_{s \in S} \bigl(G_\lambda(s) - H_\lambda^{(Q)}(s)\bigr) \le \mathcal{E}(Q; k, \ell, A_0).
+\end{equation}
+Consequently, for every $q \ge 4$, both starting orders $i \in \{1, 2\}$, and every
+$A_0 \ge A_0(\lambda)$,
+\begin{equation}\label{eq:phi-rate}
+  0 \le \Phi_i^{(q)}(\lambda) - \Phi^*(\lambda)
+  \le K\, \mathcal{E}(q - 1; k, \ell, A_0)
+  = \tilde{O}_{k, \ell}\!\left(A_0^{\frac{k+\ell}{k+\ell+1}}\, q^{-\frac{1}{k+\ell+1}}\right).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+First, we verify $0 \le H_\lambda^{(2)}(s) \le H_\lambda^{(r)}(s) \le M$ for all $r \ge 2$ and
+$s \in S$. The upper bound holds since $F_\lambda(s) \le B(s) \le Z(s) \log_2 K \le M$ and
+$\conc_a, \conc_b$ preserve constants. For the lower bound, at every vertex $(e_x, e_y) \in S$,
+$u_{(e_x, e_y)}$ is supported on the single pair $(x, y)$, so $B(e_x, e_y) = 0$ and constant
+reconstructions give $L_1(e_x, e_y) = L_2(e_x, e_y) = 0$ by zero diagonals; hence
+$F_\lambda(e_x, e_y) = 0$ and
+$H_\lambda^{(2)}(a, b) = \conc_b(\conc_a F_\lambda)(a, b) \ge \sum_{x, y} a_x b_y F_\lambda(e_x, e_y) = 0$.
+
+Set $\mathcal{I}_r := \frac{1}{\Vol(\tilde{S})} \int_{\tilde{S}} H_\lambda^{(r)}(z)\,dz$. Since
+$0 \le \mathcal{I}_2 \le \mathcal{I}_3 \le \dots \le \mathcal{I}_Q \le M$, single-step telescoping
+gives $\sum_{r=2}^{Q-1} (\mathcal{I}_{r+1} - \mathcal{I}_r) = \mathcal{I}_Q - \mathcal{I}_2 \le M$.
+Hence there exists $r \in \{2, \dots, Q - 1\}$ with
+$\mathcal{I}_{r+1} - \mathcal{I}_r \le M / (Q - 2)$. Put $h := H_\lambda^{(r)}$. Because $r \ge 2$,
+$h$ is exact concave in one factor (in $a$ if $r$ is odd, in $b$ if $r$ is even), and its concavity
+defect in the other factor is $e := H_\lambda^{(r+1)} - H_\lambda^{(r)} \ge 0$, satisfying
+$\frac{1}{\Vol(\tilde{S})} \int_{\tilde{S}} e(z)\,dz \le \frac{M}{Q - 2}$. By Lemma~\ref{lem:modulus},
+$h$ has full-simplex modulus $\omega_\lambda$, and since $F_\lambda \le h \le G_\lambda$ we have
+$\sconc(h) = G_\lambda$. Applying Theorem~\ref{thm:stability} to $h$ and using monotonicity
+$h \le H_\lambda^{(Q)}$ yields, for every $\eta \in (0, 1]$,
+\begin{equation}\label{eq:eta-opt}
+  \sup_{s \in S} \bigl(G_\lambda(s) - H_\lambda^{(Q)}(s)\bigr)
+  \le 2 \omega_\lambda(\eta) + \frac{\kappa(k, \ell) M}{2 (Q - 2) \eta^N}.
+\end{equation}
+
+For all $x \in (0, 1]$, $-(1 - x)\ln(1 - x) \le x$ implies $h_2(x) \le x \log_2(e / x)$. Thus for
+any $A_0 \ge A_0(\lambda)$ and every $\eta \in (0, 1/4]$,
+$2 \omega_\lambda(\eta) \le 4 A_0(\lambda)\eta + 8\eta \log_2(e/(2\eta)) \le 4 A_0 \eta + 8\eta \log_2(e/(2\eta))$.
+Write $K_1 := \frac{1}{2}\kappa(k, \ell) M$ and let $\eta_*$ be as in~\eqref{eq:E-def} for this $A_0$.
+If $\eta_* < 1/4$, then
+$4 A_0 \eta_* = K_1 / ((Q - 2)\eta_*^N) = (4 A_0)^{\frac{N}{N+1}} (K_1 / (Q - 2))^{\frac{1}{N+1}}$,
+and substituting $\eta = \eta_*$ into~\eqref{eq:eta-opt} gives~\eqref{eq:mi-rate}. If
+$\eta_* = 1/4$, then $K_1 / (4 A_0(Q - 2)) \ge 4^{-(N+1)}$, so
+$(4 A_0)^{\frac{N}{N+1}} (K_1 / (Q - 2))^{\frac{1}{N+1}} \ge A_0 \ge A_0(\lambda) \ge M$; since
+$2 + \frac{2}{A_0}\log_2(2e) > 2$, we have $\mathcal{E}(Q; k, \ell, A_0) > 2M > M \ge G_\lambda - H_\lambda^{(Q)}$
+automatically. The proof for $\widetilde{H}_\lambda^{(Q)}$ is identical. Finally, for $q \ge 4$,
+$H_\lambda^{(q-1)} \le G_{\lambda, 1}^{(q)}$ and $\widetilde{H}_\lambda^{(q-1)} \le G_{\lambda, 2}^{(q)}$,
+so~\eqref{eq:envelope-id} gives~\eqref{eq:phi-rate}.
+\end{IEEEproof}
+
+\begin{theorem}[Explicit Operational Finite-Round Convergence Rates]\label{thm:op-rate}
+Let $k, \ell \ge 2$, $i \in \{1, 2\}$, and $D = (D_1, D_2) \in \mathbb{R}_{\ge 0}^2$.
+\begin{enumerate}
+\item[(a)] \emph{Interior distortion thresholds ($D_1, D_2 > 0$, distribution-free):} Put
+$D_{\min} := \min(D_1, D_2) > 0$. For every joint distribution $P_{XY}$ and every $q \ge 4$,
+\begin{align}\label{eq:op-rate-int}
+  0 \le R_{\mathrm{sum}, i}^{(q)}(D) - R_{\mathrm{sum}}^*(D)
+  &\le K\, \mathcal{E}\!\left(q - 1; k, \ell, M\left(1 + \frac{D_{\max}}{D_{\min}}\right)\right) \nonumber\\
+  &= \tilde{O}_{k, \ell}\!\left(\left(1 + \frac{D_{\max}}{D_{\min}}\right)^{\frac{k+\ell}{k+\ell+1}} q^{-\frac{1}{k+\ell+1}}\right).
+\end{align}
+In particular, for binary sources ($k = \ell = 2$), the excess sum-rate decays as
+$\tilde{O}((1 + D_{\max}/D_{\min})^{4/5}\, q^{-1/5})$, independently of $P_{XY}$.
+\item[(b)] \emph{Zero-distortion face ($J := \{j : D_j = 0\} \neq \emptyset$):} Assume
+$d_{\min}^+ = \min\{d_j(x, \hat{x}) > 0 : j \in J\} > 0$ and let
+$D_+ := \min_{j \notin J} D_j$ (or $+\infty$ if $J = \{1, 2\}$). For every $q \ge 7$ and every
+finite $t \in (0, D_+]$,
+\begin{equation}\label{eq:op-rate-zero}
+  0 \le R_{\mathrm{sum}, i}^{(q)}(D) - R_{\mathrm{sum}}^*(D)
+  \le K\, \mathcal{E}\!\left(q - 4; k, \ell, M\left(1 + \frac{D_{\max}}{t}\right)\right) + \Psi(|J|t).
+\end{equation}
+Choosing $t = \min(D_+,\, (q - 6)^{-\frac{2}{3(k+\ell)+1}})$ yields an explicit closed-form bound
+decaying as $\tilde{O}(q^{-\frac{1}{3(k+\ell)+1}})$ (with prefactor depending on
+$k, \ell, D_{\max}, D_+, p_{\min}, d_{\min}^+$; in particular $\tilde{O}(q^{-1/13})$ for binary
+sources).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+For~(a), fix $q \ge 4$. For any $\lambda \in \mathbb{R}_{\ge 0}^2$ with
+$\lambda_1 + \lambda_2 > C_P / D_{\min}$, testing two-round full reveal yields
+$\Phi_i^{(q)}(\lambda) \le C_P$, whence
+$\Phi_i^{(q)}(\lambda) - \lambda \cdot D \le C_P - (\lambda_1 + \lambda_2) D_{\min} < 0 \le \Phi_i^{(q)}(0)$.
+Thus the supremum for $R_{\mathrm{sum}, i}^{(q)}(D)$ in Proposition~\ref{prop:duality} may be
+restricted to the compact simplex $\Lambda := \{\lambda \ge 0 : \lambda_1 + \lambda_2 \le C_P / D_{\min}\}$.
+On $\Lambda$, since $C_P \le M$, we have
+$A_0(\lambda) \le M(1 + D_{\max}/D_{\min}) =: A_0^{\max}$. Applying Proposition~\ref{prop:duality}
+and Theorem~\ref{thm:mi-rate} with the common upper bound $A_0 = A_0^{\max} \ge A_0(\lambda)$
+uniformly over $\Lambda$ yields~\eqref{eq:op-rate-int}:
+\begin{equation*}
+  R_{\mathrm{sum}, i}^{(q)}(D) - R_{\mathrm{sum}}^*(D)
+  \le \sup_{\lambda \in \Lambda} \bigl(\Phi_i^{(q)}(\lambda) - \Phi^*(\lambda)\bigr)
+  \le K\, \mathcal{E}\bigl(q - 1; k, \ell, A_0^{\max}\bigr).
+\end{equation*}
+
+For~(b), fix $q \ge 7$ and finite $t \in (0, D_+]$, and define $D^{(t)}$ by $D_j^{(t)} = t$ for
+$j \in J$ and $D_j^{(t)} = D_j$ for $j \notin J$, so $\min_j D_j^{(t)} = t > 0$. Applying
+part~(a) at $(q - 3) \ge 4$ rounds gives
+$R_{\mathrm{sum}, i}^{(q-3)}(D^{(t)}) - R_{\mathrm{sum}}^*(D^{(t)}) \le K\,\mathcal{E}(q - 4; k, \ell, M(1 + D_{\max}/t))$.
+For any $\nu > 0$, select a $(q - 3)$-round tree $\pi \in \Pi_i^{(q-3)}$ with
+$r(\pi) \le R_{\mathrm{sum}, i}^{(q-3)}(D^{(t)}) + \nu$, $\delta_j(\pi) \le t + \nu$ ($j \in J$),
+and $\delta_j(\pi) \le D_j + \nu$ ($j \notin J$). Proposition~\ref{prop:repair} produces a
+$q$-round tree $\pi' \in \Pi_i^{(q)}$ with $\delta_j(\pi') = 0 = D_j$ ($j \in J$),
+$\delta_j(\pi') \le D_j + \nu$ ($j \notin J$), and
+$r(\pi') \le R_{\mathrm{sum}, i}^{(q-3)}(D^{(t)}) + \nu + \Psi(|J|(t + \nu))$.
+Letting $\nu \downarrow 0$ and using closedness of $\mathcal{C}_i^{(q)}$ and continuity of $\Psi$
+yields $R_{\mathrm{sum}, i}^{(q)}(D) \le R_{\mathrm{sum}, i}^{(q-3)}(D^{(t)}) + \Psi(|J|t)$.
+Since $R_{\mathrm{sum}}^*(D^{(t)}) \le R_{\mathrm{sum}}^*(D)$,~\eqref{eq:op-rate-zero} follows.
+Balancing the two terms $\tilde{O}(t^{-\frac{N}{N+1}} (q - 6)^{-\frac{1}{N+1}})$ and
+$\tilde{O}(\sqrt{t})$ selects $t = \min(D_+,\, (q - 6)^{-\frac{2}{3N+1}})$ and gives the stated
+exponent.
+\end{IEEEproof}
+
+\begin{corollary}[Explicit A Priori Round-Complexity Bound]\label{cor:round-bound}
+For every $\varepsilon \in (0, 1]$, Theorem~\ref{thm:op-rate} yields an explicit closed-form
+integer $Q(\varepsilon)$ such that $R_{\mathrm{sum}, i}^{(Q(\varepsilon))}(D) \le R_{\mathrm{sum}}^*(D) + \varepsilon$:
+when $D_1, D_2 > 0$,
+$Q(\varepsilon) = \tilde{O}_{k, \ell}((1 + D_{\max}/D_{\min})^{k+\ell} \varepsilon^{-(k+\ell+1)})$
+(independent of $P_{XY}$); when $J \neq \emptyset$ (after dropping any coordinate $j \in J$ with
+$d_j \equiv 0$, where $D_j = 0$ holds trivially),
+$Q(\varepsilon) = \tilde{O}(\varepsilon^{-(3(k+\ell)+1)})$ with polynomial dependence on
+$1/p_{\min}$, $D_{\max}/d_{\min}^+$, and $D_{\max}/D_+$ (if $|J| = 1$).
+\end{corollary}
+
+\section{Computability and Fixed-Alphabet Polynomial-Time Linear Programming}\label{sec:lp}
+
+Corollary~\ref{cor:round-bound} immediately implies that $R_{\mathrm{sum}}^*(D)$ is computable by
+reducing the infinite-round problem to Kaspi's fixed-$Q(\varepsilon)$-round problem over
+Carath\'eodory-bounded rational trees (of branching factor at most $k$ and $\ell$ at alternating
+levels). However, optimizing over a tree of depth $Q(\varepsilon)$ has size exponential in
+$Q(\varepsilon)$. We now bypass protocol-tree enumeration entirely by constructing an explicit
+rational linear program (LP) over tensor Bernstein polynomial majorants of $G_\lambda$, achieving
+\emph{polynomial time} in $1/\varepsilon$ for fixed source alphabets $(k, \ell)$ while remaining a
+uniform halting algorithm for arbitrary $(k, \ell)$.
+
+\subsection{Explicit Bernstein Degree Bound and Rational Linear Program}
+
+Work in affine coordinates on $\tilde{S} = \tilde{\Delta}_k \times \tilde{\Delta}_\ell \subset [0, 1]^d$,
+where $d = k + \ell - 2$ (if $d = 0$, i.e.\ $k = \ell = 1$, $G_\lambda(s_0) = F_\lambda(s_0)$ is
+computed directly). Assume $d \ge 1$. For any $x, x' \in \tilde{S}$ with $\|x - x'\|_\infty \le v$,
+restoring the omitted simplex coordinates changes the $k$-th and $\ell$-th entries by at most
+$(k - 1)v$ and $(\ell - 1)v$, so $\|u_x - u_{x'}\|_1 \le \min(1, (k + \ell)v) =: b_v$. By the proof
+of Lemma~\ref{lem:modulus}, $F_\lambda$ and $G_\lambda$ share the affine-coordinate modulus
+\begin{equation}\label{eq:omega-aff}
+  \omega_\lambda^{\mathrm{aff}}(v) := A_0(\lambda) b_v + 2\, h_2\bigl(\min(b_v, 1/2)\bigr).
+\end{equation}
+Set the rational upper bound $M_0 := \lceil \log_2(k\ell) \rceil \ge M$, so
+$0 \le G_\lambda(x) \le M_0$ on $\tilde{S}$, and put $U := M_0 + 1$.
+
+Fix $\lambda \in \mathbb{Q}_{\ge 0}^2$ and rational tolerance $\varepsilon \in (0, 1]$. Define
+\begin{equation*}
+  \alpha := \frac{\varepsilon}{16(d + 1)},
+  \qquad
+  \text{rational } \eta \in (0, 1/4] \text{ with } \omega_\lambda^{\mathrm{aff}}(2\eta) \le \frac{\varepsilon}{16},
+  \qquad
+  \rho := \frac{\eta}{4(d + 1)^2}.
+\end{equation*}
+Note that since $h_2(y) \le 4\sqrt{y}$ on $[0, 1/2]$ (using $-y \ln y \le (2/e)\sqrt{y}$,
+$-(1 - y)\ln(1 - y) \le y$, and $\ln 2 > 1/2$), one can select $\eta$ with $1/\eta$ polynomial in
+$(k + \ell)$, $A_0(\lambda)$, and $1/\varepsilon$. Let $B_0 := M_0 \cdot 46^3 \rho^{-3}$, and choose
+an integer Bernstein degree $n \ge 2$ such that
+\begin{equation}\label{eq:bernstein-n}
+  \frac{3 B_0 (d + 1)}{\sqrt{n}} \le \min\!\left\{\frac{\varepsilon}{16},\; \frac{\alpha}{2d}\right\}.
+\end{equation}
+
+Represent a candidate polynomial $P$ of coordinatewise degree $n$ in the tensor Bernstein basis on
+$[0, 1]^d$,
+\begin{equation}\label{eq:bernstein-rep}
+  P(x) = \sum_{j \in \{0, \dots, n\}^d} c_j \prod_{i=1}^d \binom{n}{j_i} x_i^{j_i}(1 - x_i)^{n - j_i},
+\end{equation}
+with decision variables $c_j \in [-U, U]$. Let $S_N \subset \tilde{S}$ be the rational simplex grid
+with denominator $N$ in each factor (having affine covering radius $h := 1/N$ by rounding each
+retained coordinate down to $\frac{1}{N}\mathbb{Z}$ and assigning the remainder to the omitted
+coordinate). For each positive block dimension $b \in \{k - 1, \ell - 1\}$, let $V_J^{(b)}$ be the
+rational direction grid on the boundary $\partial[-1, 1]^b$ of mesh $h' := 1/J$ (vectors with at
+least one coordinate equal to $\pm 1$ and all other coordinates in $\frac{1}{J}\mathbb{Z} \cap [-1, 1]$).
+Choose positive integers $N$ and $J$ satisfying
+\begin{equation}\label{eq:mesh-bounds}
+  2 U n d h + \omega_\lambda^{\mathrm{aff}}(h) \le \frac{\varepsilon}{8},
+  \qquad
+  8 U n^3 d^3 h + 8 U n^2 d^2 h' \le \frac{\alpha}{2}.
+\end{equation}
+At every grid point $z \in S_N$, compute a certified rational upper enclosure $\overline{F}(z)$
+satisfying $F_\lambda(z) \le \overline{F}(z) \le F_\lambda(z) + \varepsilon / 16$ via range
+reduction and the rational $\operatorname{atanh}$ series (Appendix~\ref{app:interval}). Consider the
+rational linear program:
+\begin{equation}\label{eq:lp}
+  L_{\mathrm{LP}} := \min_{\{c_j \in [-U, U]\}} P(s_0)
+  \quad \text{subject to} \quad
+  \begin{cases}
+    P(z) \ge \overline{F}(z) + \dfrac{\varepsilon}{8}, & \forall z \in S_N, \\[1.2ex]
+    v^\top H_{bb} P(z) v \le -\alpha, & \forall z \in S_N,\; \forall b,\; \forall v \in V_J^{(b)},
+  \end{cases}
+\end{equation}
+where $H_{bb} P(z)$ denotes the diagonal Hessian block of $P$ at $z$ corresponding to block $b$.
+
+\begin{theorem}[Explicit Bernstein LP for the Separately Concave Envelope]\label{thm:lp}
+The rational linear program~\eqref{eq:lp} is feasible, and its optimal value $L_{\mathrm{LP}}$
+satisfies
+\begin{equation}\label{eq:lp-sandwich}
+  G_\lambda(s_0) \le L_{\mathrm{LP}} \le G_\lambda(s_0) + \frac{5}{8}\varepsilon < G_\lambda(s_0) + \varepsilon.
+\end{equation}
+For fixed alphabet sizes $(k, \ell)$, the number of variables, number of constraints, and bit
+lengths of all coefficients in~\eqref{eq:lp} are polynomial in $1/\varepsilon$, $A_0(\lambda)$,
+and the input bit length; hence $L_{\mathrm{LP}}$ is computable in polynomial time.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step~1 (Soundness of every feasible $P$):} Let $P$ be any feasible polynomial of~\eqref{eq:lp}
+with coefficients $c_j \in [-U, U]$. Differentiating~\eqref{eq:bernstein-rep} $q$ times yields a
+Bernstein combination of $q$-th order forward differences of $c_j$ multiplied by at most $n^q$;
+since $|c_j| \le U$, every partial derivative of order $q \in \{1, 2, 3\}$ satisfies
+$|\partial^\gamma P(x)| \le 2^q U n^q$ on $[0, 1]^d$. For any $x \in \tilde{S}$, pick $z \in S_N$
+with $\|x - z\|_\infty \le h$. By the first condition in~\eqref{eq:mesh-bounds},
+\begin{equation*}
+  P(x) \ge P(z) - 2 U n d h \ge \overline{F}(z) + \frac{\varepsilon}{8} - 2 U n d h
+  \ge F_\lambda(x) + \frac{\varepsilon}{8} - 2 U n d h - \omega_\lambda^{\mathrm{aff}}(h) \ge F_\lambda(x),
+\end{equation*}
+so $P \ge F_\lambda$ everywhere on $\tilde{S}$. For separate concavity, fix any nonempty block of
+dimension $b \le d$, any $x \in \tilde{S}$, and any direction $w \in \partial[-1, 1]^b$. Pick
+$z \in S_N$ with $\|x - z\|_\infty \le h$ and $v \in V_J^{(b)}$ with $\|w - v\|_\infty \le h'$.
+Each Hessian entry shifts from $x$ to $z$ by at most $8 U n^3 d h$, so
+$|w^\top (H_{bb} P(x) - H_{bb} P(z)) w| \le b^2 (8 U n^3 d h) \le 8 U n^3 d^3 h$. Likewise,
+$|w_i w_j - v_i v_j| \le 2 h'$ and $|(H_{bb} P(z))_{ij}| \le 4 U n^2$, so
+$|w^\top H_{bb} P(z) w - v^\top H_{bb} P(z) v| \le 8 U n^2 b^2 h' \le 8 U n^2 d^2 h'$. By the
+second condition in~\eqref{eq:mesh-bounds},
+$w^\top H_{bb} P(x) w \le v^\top H_{bb} P(z) v + \frac{\alpha}{2} \le -\frac{\alpha}{2} < 0$.
+By homogeneity in $w$, both diagonal Hessian blocks of $P$ are negative definite everywhere on
+$\tilde{S}$, so $P$ is separately concave on $\tilde{S}$. Since $G_\lambda$ is the least
+separately concave majorant of $F_\lambda$, $P \ge G_\lambda$ on $\tilde{S}$, whence
+$L_{\mathrm{LP}} \ge G_\lambda(s_0)$.
+
+\emph{Step~2 (Feasibility and upper bound via a $C^3$ smoothed Bernstein witness):} Extend
+$G_\lambda$ to $\widetilde{G}(z) := G_\lambda(\Pi_{\tilde{S}}(z))$ on $\mathbb{R}^d$ via Euclidean
+projection onto $\tilde{S}$, so $0 \le \widetilde{G} \le M_0$ everywhere. Let
+$\psi(t) := \frac{315}{256}(1 - t^2)^4 \mathbf{1}_{[-1, 1]}(t) \in C_c^3(\mathbb{R})$ and
+$K_\rho(w) := \prod_{i=1}^d \rho^{-1}\psi(w_i / \rho)$, and define
+\begin{equation*}
+  g(x) := \int_{\mathbb{R}^d} \widetilde{G}(z)\, K_\rho\bigl(T_\eta(x) - z\bigr)\,dz, \qquad x \in [0, 1]^d,
+\end{equation*}
+with $T_\eta(x) = (1 - \eta)x + \eta s_0$. For every $x \in \tilde{S}$, each barycentric
+coordinate of $T_\eta(x)$ is at least $\eta / \max(k, \ell) \ge \eta / (d + 1)$, and shifting by
+$\|w\|_\infty \le \rho = \eta / (4(d + 1)^2)$ changes any barycentric coordinate by at most
+$d \rho < \frac{\eta}{4(d + 1)}$, keeping $T_\eta(x) - w \in \mathrm{int}(\tilde{S})$ where
+$\Pi_{\tilde{S}}$ is the identity. Hence $g$ is separately concave on $\tilde{S}$ (so
+$H_{bb} g(x) \preceq 0$ on $\tilde{S}$), satisfies $0 \le g \le M_0$ on $[0, 1]^d$, and satisfies
+$|g(x) - G_\lambda(x)| \le \omega_\lambda^{\mathrm{aff}}(2\eta) \le \varepsilon / 16$ on
+$\tilde{S}$ (since $\|T_\eta(x) - w - x\|_\infty \le \eta + \rho \le 2\eta$).
+
+As verified in Appendix~\ref{app:bernstein}, $\max_{1 \le r \le 3} \|\psi^{(r)}\|_{L^1([-1, 1])} \le 46$,
+so every partial derivative of $g$ of order $1 \le |\gamma| \le 3$ obeys
+$|\partial^\gamma g(x)| \le M_0 \cdot 46^3 \rho^{-3} = B_0$ on $[0, 1]^d$. By Lemma~\ref{lem:bernstein}
+(Appendix~\ref{app:bernstein}) and~\eqref{eq:bernstein-n}, the degree-$n$ tensor Bernstein
+approximant $\mathcal{B}_n g$ satisfies $\|\mathcal{B}_n g - g\|_\infty \le \varepsilon / 16$ and
+$\|\partial_r \partial_s (\mathcal{B}_n g) - \partial_r \partial_s g\|_\infty \le \alpha / (2d)$
+on $[0, 1]^d$. Define
+\begin{equation*}
+  P_*(x) := (\mathcal{B}_n g)(x) - \alpha \sum_{i=1}^d x_i^2 + \frac{\varepsilon}{2}.
+\end{equation*}
+Since $x_i^2$ has tensor Bernstein coefficients $j_i(j_i - 1)/(n(n - 1)) \in [0, 1]$,
+$\mathcal{B}_n g$ has coefficients in $[0, M_0]$, and $\alpha d < \varepsilon / 16$, every Bernstein
+coefficient of $P_*$ lies in $[0, M_0 + \varepsilon/2] \subset [-U, U]$. On $\tilde{S}$,
+\begin{equation*}
+  \frac{5}{16}\varepsilon
+  \le \frac{\varepsilon}{2} - \frac{\varepsilon}{16} - \frac{\varepsilon}{16} - \alpha d
+  \le P_*(x) - G_\lambda(x)
+  \le \frac{\varepsilon}{2} + \frac{\varepsilon}{16} + \frac{\varepsilon}{16}
+  = \frac{5}{8}\varepsilon.
+\end{equation*}
+Thus at every $z \in S_N$,
+$P_*(z) \ge F_\lambda(z) + \frac{5}{16}\varepsilon \ge \overline{F}(z) + \frac{1}{4}\varepsilon > \overline{F}(z) + \frac{1}{8}\varepsilon$.
+Moreover, in each nonempty block $b$, the entrywise Hessian error $\le \alpha / (2d)$ has spectral
+norm at most $\alpha / 2$, so $H_{bb} P_*(z) \preceq H_{bb} g(z) + (\frac{\alpha}{2} - 2\alpha) I_b \preceq -\frac{3}{2}\alpha I_b$.
+Since every $v \in V_J^{(b)}$ satisfies $\|v\|_2^2 \ge \|v\|_\infty^2 = 1$, we have
+$v^\top H_{bb} P_*(z) v \le -\frac{3}{2}\alpha < -\alpha$. Hence $P_*$ is feasible for~\eqref{eq:lp},
+proving $L_{\mathrm{LP}} \le P_*(s_0) \le G_\lambda(s_0) + \frac{5}{8}\varepsilon$.
+
+\emph{Step~3 (Complexity):} For fixed $(k, \ell)$, $d$ is fixed, $1/\eta$, $1/\rho$, $B_0$, $n$,
+$N$, and $J$ are all polynomial in $1/\varepsilon$ and $A_0(\lambda)$, so the number of variables
+$(n + 1)^d$ and constraints $O(N^d J^{d-1})$ are polynomial in those quantities, and all rational
+constraint coefficients (including range-reduced $\operatorname{atanh}$ enclosures of
+$\overline{F}(z)$) have polynomial bit length. Solving the rational LP via Khachiyan's ellipsoid
+method~\cite{Khachiyan1980} runs in polynomial time.
+\end{IEEEproof}
+
+\subsection{Algorithmic Computability and Complexity of \texorpdfstring{$R_{\mathrm{sum}}^*$}{R*}}
+
+Combining Theorem~\ref{thm:lp} with unrelaxed Slater duality (for $D_1, D_2 > 0$) and
+Proposition~\ref{prop:repair} (when $D_i = 0$) yields our main computability and complexity theorem.
+
+\begin{theorem}[Computability and Fixed-Alphabet Polynomial-Time Approximation]\label{thm:polytime}
+There is a uniform halting algorithm that, given any rational instance
+$(P_{XY}, d_1, d_2, D_1, D_2)$ (with arbitrary zero probabilities, off-diagonal zero distortions,
+and $D_i \ge 0$) and any rational tolerance $\gamma \in (0, 1]$, outputs a rational estimate
+$\widehat{R}$ satisfying $|\widehat{R} - R_{\mathrm{sum}}^*(P_{XY}, d_1, d_2, D_1, D_2)| \le \gamma$.
+Moreover, for fixed alphabet sizes $(k, \ell)$:
+\begin{enumerate}
+\item[(a)] If $D_1, D_2 > 0$, the algorithm runs in time polynomial in $1/\gamma$,
+$D_{\max}/D_{\min}$, and the bit length of the rational instance (independent of $1/p_{\min}$).
+\item[(b)] If $J = \{j : D_j = 0\} \neq \emptyset$ (with $d_{\min}^+ > 0$), the algorithm runs in
+time polynomial in $1/\gamma$, $1/p_{\min}$, $D_{\max}/d_{\min}^+$, $D_{\max}/D_+$ (if $|J| = 1$),
+and the bit length of the rational instance.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+If $k = \ell = 1$, then $R_{\mathrm{sum}}^*(D) = 0$ and the algorithm outputs $\widehat{R} = 0$
+directly. Assume $d = k + \ell - 2 \ge 1$. First, for any coordinate $j \in J$ whose distortion
+table $d_j$ vanishes identically, $\delta_j(\pi) = 0$ holds automatically for every protocol, so
+replacing $D_j = 0$ by $D_j = 1$ (and removing $j$ from $J$) leaves $R_{\mathrm{sum}}^*(D)$
+unchanged. After this reduction, either $J = \emptyset$ (case~(a)) or $d_{\min}^+ > 0$ (case~(b)).
+
+Let $D' \in \mathbb{Q}_{>0}^2$ be defined as follows. In case~(a), set $D' := D$ directly, so
+$R_{\mathrm{sum}}^*(D) - R_{\mathrm{sum}}^*(D') = 0$. In case~(b), using $h_2(y) \le 4\sqrt{y}$ on
+$[0, 1/2]$, choose a rational $t$ satisfying $0 < t \le D_+$ and $\Psi(|J|t) \le \gamma / 4$ so
+that $D_{\max} / t$ is polynomial in $K$, $1/\gamma$, $1/p_{\min}$, $D_{\max}/d_{\min}^+$, and
+$D_{\max}/D_+$ (if $|J| = 1$), and define $D'_j := t$ for $j \in J$ and $D'_j := D_j$ for
+$j \notin J$. By Proposition~\ref{prop:repair} (as in the proof of Theorem~\ref{thm:op-rate}(b),
+passing to the infimum over $q$),
+$0 \le R_{\mathrm{sum}}^*(D) - R_{\mathrm{sum}}^*(D') \le \Psi(|J|t) \le \gamma / 4$.
+
+In both cases, $D'_1, D'_2 > 0$. For any $\lambda \in \mathbb{R}_{\ge 0}^2$ with
+$\lambda_i > M_0 / D'_i$ for either $i \in \{1, 2\}$, two-round full reveal gives
+$\Phi^*(\lambda) - \lambda \cdot D' \le C_P - \lambda_i D'_i < 0 \le \Phi^*(0)$. Hence
+Proposition~\ref{prop:duality} restricts the dual supremum to the rectangle
+$\mathcal{R} := [0, M_0 / D'_1] \times [0, M_0 / D'_2]$:
+\begin{equation*}
+  R_{\mathrm{sum}}^*(D') = \sup_{\lambda \in \mathcal{R}} \psi(\lambda),
+  \qquad
+  \psi(\lambda) := C_P - K G_\lambda(s_0) - \lambda \cdot D'.
+\end{equation*}
+Since every tree has distortions in $[0, D_{\max, i}]$, $\Phi^*(\lambda)$ is $D_{\max, i}$-Lipschitz
+in $\lambda_i$, so $|\psi(\lambda) - \psi(\lambda')| \le \sum_{i=1}^2 (D_{\max, i} + D'_i)|\lambda_i - \lambda'_i|$.
+Cover $\mathcal{R}$ by a rational product grid $\mathcal{G} = \mathcal{G}_1 \times \mathcal{G}_2$
+with axis-$i$ step size $\Delta_i > 0$ satisfying $(D_{\max, i} + D'_i)\Delta_i \le \gamma / 16$
+(so $|\mathcal{G}_i| = O(\frac{M_0}{\gamma}(1 + D_{\max, i}/D'_i))$, independent of large $D'_i$,
+and $|\psi(\lambda) - \psi(\lambda')| \le \gamma / 8$ to the nearest grid point). Moreover, every
+$\lambda \in \mathcal{R}$ satisfies
+$A_0(\lambda) \le M + M_0(D_{\max, 1}/D'_1 + D_{\max, 2}/D'_2)$. Compute a rational approximation
+$\widehat{C}_P$ with $|\widehat{C}_P - C_P| \le \gamma / 8$, and at each $\lambda \in \mathcal{G}$
+solve the LP~\eqref{eq:lp} of Theorem~\ref{thm:lp} with tolerance $\varepsilon := \gamma / (8K)$
+to obtain $L_{\mathrm{LP}}(\lambda) \in [G_\lambda(s_0), G_\lambda(s_0) + \gamma / (8K)]$. Set
+\begin{equation*}
+  \widehat{R} := \max_{\lambda \in \mathcal{G}} \bigl(\widehat{C}_P - K L_{\mathrm{LP}}(\lambda) - \lambda \cdot D'\bigr).
+\end{equation*}
+Then $|\widehat{R} - R_{\mathrm{sum}}^*(D')| \le \frac{\gamma}{8} + \frac{\gamma}{8} + \frac{\gamma}{8} = \frac{3}{8}\gamma$,
+so $|\widehat{R} - R_{\mathrm{sum}}^*(D)| \le \frac{3}{8}\gamma + \frac{\gamma}{4} < \gamma$.
+For fixed $(k, \ell)$, both the grid size $|\mathcal{G}|$ and each LP call are polynomial in the
+stated parameters; for variable $(k, \ell)$, the procedure is finite and halts uniformly on every
+rational input.
+\end{IEEEproof}
+
+\begin{remark}[Two-Sided Certified Witnesses]\label{rem:two-sided}
+Theorem~\ref{thm:lp} provides explicit certified \emph{lower} bounds on $R_{\mathrm{sum}}^*(D)$
+(since every feasible polynomial $P$ satisfies $P(s_0) \ge G_\lambda(s_0)$, giving
+$C_P - K P(s_0) - \lambda \cdot D \le R_{\mathrm{sum}}^*(D)$). Pairing these lower certificates
+with an enumeration of finite rational protocol trees satisfying the exact distortion constraints
+$\delta_i(\pi) \le D_i$ (whose feasibility on zero-distortion faces is guaranteed by
+Proposition~\ref{prop:repair}, with rational kernel approximations preserving support) also yields
+explicit two-sided stopping intervals together with a concrete rational protocol witness.
+\end{remark}
+
+\section{Strict Three-Message Separation for Lossy Source Reproduction}\label{sec:three-vs-two}
+
+Theorem~\ref{thm:op-rate} upper-bounds $R_{\mathrm{sum}}^{(q)}(D) - R_{\mathrm{sum}}^*(D)$ for
+all $q$. A complementary question, posed by Kaspi~\cite{Kaspi1985} and highlighted as open by Ma
+and Ishwar~\cite{MaIshwar2010,MaIshwar2013}, asks for lower bounds: in bounded single-letter lossy
+\emph{reproduction}, can three messages ever strictly outperform two? Before presenting our
+certified separation, we briefly explain why the known infinite-round separations for zero-error
+Boolean AND computation~\cite{MaIshwar2011,MaIshwar2013,BravermanGargPankratovWeinstein2013} do
+not transfer verbatim.
+
+\begin{remark}[Obstruction to Embedding AND on the Zero-Distortion Face]\label{rem:zero-face}
+Consider the zero-distortion face $D = (0, 0)$ with general nonnegative single-letter distortion
+tables $d_1(x, \hat{x})$ and $d_2(y, \hat{y})$ (allowing off-diagonal zeros). Terminal~$2$ achieves
+zero distortion at a leaf $t$ if and only if for each $y \in \mathcal{Y}$, the conditional support
+$\{x : P(x, y, t) > 0\}$ admits a common zero-distortion symbol $\hat{x}(y, t)$. Because $d_1$
+does not depend on $y$, the admissible support family is identical for every column $y$ and the
+requirement on column $y$ depends on $y$ \emph{only through} $\supp(P_{XY}(\cdot, y))$. In
+particular, whenever $P_{XY}$ has product support (or any common-part block structure independent
+of the Boolean inputs), the columns corresponding to $y = 0$ and $y = 1$ have identical supports
+and hence identical reconstruction requirements, whereas Boolean AND requires learning $x$ when
+$y = 1$ and not when $y = 0$. Thus zero-error AND does not embed directly into single-letter lossy
+reproduction at $D = (0, 0)$.
+\end{remark}
+
+We instead examine an interior lossy instance on binary alphabets $\mathcal{X} = \mathcal{Y} = \{0, 1\}$
+with Hamming distortions $d_1(x, \hat{x}) = \mathbf{1}[x \neq \hat{x}]$,
+$d_2(y, \hat{y}) = \mathbf{1}[y \neq \hat{y}]$, joint distribution
+\begin{equation}\label{eq:P-instance}
+  P_{XY} = \frac{1}{25} \begin{pmatrix} 4 & 9 \\ 8 & 4 \end{pmatrix},
+\end{equation}
+and Lagrangian penalty $\lambda = (3, 3)$. Parameterize $S = \Delta_2 \times \Delta_2$ by
+$a = (t, 1 - t)$ and $b = (s, 1 - s)$ for $(t, s) \in [0, 1]^2$, with uniform root
+$s_0 = (\frac{1}{2}, \frac{1}{2})$. Notice that~\eqref{eq:P-instance} enjoys an exact involution
+symmetry under $(X, Y) \mapsto (1 - Y, 1 - X)$: substituting $(t, s) \mapsto (1 - s, 1 - t)$
+swaps $u_{00} \leftrightarrow u_{11}$ and leaves $u_{01}$ and $u_{10}$ invariant, so
+$F_{(3, 3)}(1 - s, 1 - t) = F_{(3, 3)}(t, s)$ identically on $[0, 1]^2$. Consequently,
+\begin{equation}\label{eq:sym}
+  \Phi_1^{(q)}(3, 3) = \Phi_2^{(q)}(3, 3) \qquad \forall q \ge 1.
+\end{equation}
+
+\begin{table}[!t]
+\centering
+\caption{Exact Rational Six-Leaf Three-Message Split Tree ($1 \to 2 \to 1$) for $P_{XY} = \frac{1}{25}\protect\begin{psmallmatrix} 4 & 9 \\ 8 & 4 \protect\end{psmallmatrix}$}
+\label{tab:leaves}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Leaf $(m_1, m_2, m_3)$ & Exact Reference Weight $\omega_\ell$ & Likelihood $t_\ell$ & Likelihood $s_\ell$ \\
+\midrule
+$(0, 0, 0)$ & $22006080 / 110639893 \approx 0.198898$ & $11 / 200 = 0.05500$ & $51 / 800 = 0.06375$ \\
+$(0, 0, 1)$ & $2485872 / 110639893 \approx 0.022468$  & $129 / 160 = 0.80625$ & $51 / 800 = 0.06375$ \\
+$(0, 1, 0)$ & $98767 / 368186 \approx 0.268253$       & $21 / 160 = 0.13125$  & $43 / 50 = 0.86000$ \\
+$(1, 0, 0)$ & $3481 / 12138 \approx 0.286785$         & $683 / 800 = 0.85375$ & $31 / 200 = 0.15500$ \\
+$(1, 1, 0)$ & $90919 / 3696021 \approx 0.024599$      & $141 / 800 = 0.17625$ & $377 / 400 = 0.94250$ \\
+$(1, 1, 1)$ & $735494 / 3696021 \approx 0.198996$     & $15 / 16 = 0.93750$   & $377 / 400 = 0.94250$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Certified Three-Message Separation]\label{thm:three-vs-two}
+For the binary source $P_{XY}$ in~\eqref{eq:P-instance} with Hamming distortions $d_1 = d_2 = d_H$
+and penalty $\lambda = (3, 3)$, the following inequalities hold (proved by exact rational arithmetic
+and certified outward-rounded IEEE-754 interval arithmetic):
+\begin{enumerate}
+\item[(a)] \emph{Three-message achievability:} The six-leaf rational three-message protocol
+($1 \to 2 \to 1$) in Table~\ref{tab:leaves} satisfies the Kaspi Markov chains~\eqref{eq:markov}
+identically and achieves exact rational distortions
+\begin{equation*}
+  D_1 = \frac{1811071319343047}{19251341382000000} < 0.094076,
+  \qquad
+  D_2 = \frac{104354338223}{1104558000000} < 0.094477,
+\end{equation*}
+sum-rate $R \le 0.939706$~bits, and penalized objective
+\begin{equation}\label{eq:phi3-ub}
+  \Phi_1^{(3)}(3, 3) \le 1.505359\text{~bits}.
+\end{equation}
+\item[(b)] \emph{Two-message converse:} Every two-message protocol in either order ($1 \to 2$ or
+$2 \to 1$) satisfies
+\begin{equation}\label{eq:phi2-lb}
+  \min\bigl\{\Phi_1^{(2)}(3, 3),\; \Phi_2^{(2)}(3, 3)\bigr\} \ge 1.513424\text{~bits},
+\end{equation}
+a certified penalized separation of at least $0.008065$~bits.
+\item[(c)] \emph{Constrained sum-rate separation:} At $D^\star := (0.0941, 0.0945)$,
+\begin{equation}\label{eq:rate-sep}
+  R_{\mathrm{sum}}^*(D^\star) \le R_{\mathrm{sum}, 1}^{(3)}(D^\star) \le 0.939706
+  \;<\; 0.947624 \le R_{\mathrm{sum}}^{(2)}(D^\star),
+\end{equation}
+where $R_{\mathrm{sum}}^{(2)}(D^\star)$ permits arbitrary time-sharing between both two-message
+orders. Thus three interactive messages strictly reduce the sum-rate by at least $0.007918$~bits at
+$D^\star$ (and by at least $0.008065$~bits at the exact pair $(D_1, D_2)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a):} In the tree of Table~\ref{tab:leaves}, Message~$1$ (Terminal~$1$) splits
+$t_0 = \frac{1}{2}$ into $t_1 \in \{\frac{21}{160}, \frac{683}{800}\}$ with exact weights
+$\frac{283}{578}$ and $\frac{295}{578}$. Message~$2$ (Terminal~$2$) splits $s_0 = \frac{1}{2}$ into
+$\{\frac{51}{800}, \frac{43}{50}\}$ on branch $m_1 = 0$ and into
+$\{\frac{31}{200}, \frac{377}{400}\}$ on branch $m_1 = 1$. Message~$3$ (Terminal~$1$) leaves
+branches $(0, 1)$ and $(1, 0)$ unsplit and splits $t_1$ into $\{\frac{11}{200}, \frac{129}{160}\}$
+on $(0, 0)$ and into $\{\frac{141}{800}, \frac{15}{16}\}$ on $(1, 1)$. Converting each convex
+split into its exact rational stochastic kernel $K_1(m_1 \mid x)$, $K_2(m_2 \mid y, m_1)$,
+$K_3(m_3 \mid x, m_1, m_2)$ guarantees the Markov chains~\eqref{eq:markov} algebraically, and
+exact rational arithmetic confirms $\sum_\ell \omega_\ell = 1$,
+$\sum_\ell 4\omega_\ell u_{s_\ell}(x, y) = P_{XY}(x, y)$ identically, and the stated exact rational
+values of $D_1, D_2$. Evaluating $C_P$ and the residual conditional entropies via exact rational
+range-reduced $\operatorname{atanh}$ series with certified truncation remainders
+(Appendix~\ref{app:interval}) encloses
+$C_P \in [1.807675306521, 1.807675306522]$,
+$R \in [0.939705348394, 0.939705348395]$, and
+$\Phi_1^{(3)}(3, 3) \le 1.505358879991 < 1.505359$.
+
+\emph{Part~(b):} By~\eqref{eq:envelope-id}, certifying $\Phi_1^{(2)}(3, 3) \ge C_P - 4c$ is
+equivalent to certifying $G_{(3,3), 1}^{(2)}(\frac{1}{2}, \frac{1}{2}) = (\conc_t \conc_s F_{(3,3)})(\frac{1}{2}, \frac{1}{2}) \le c$.
+Observe that if there exist a real constant $m$ and a function $m' : [0, 1] \to \mathbb{R}$ such
+that
+\begin{equation}\label{eq:dual-cert}
+  F_{(3, 3)}(t, s) - m'(t)\bigl(s - \tfrac{1}{2}\bigr) - m\bigl(t - \tfrac{1}{2}\bigr) \le c
+  \qquad \forall (t, s) \in [0, 1]^2,
+\end{equation}
+then for each fixed $t \in [0, 1]$, the affine function
+$s \mapsto c + m(t - \frac{1}{2}) + m'(t)(s - \frac{1}{2})$ majorizes $F_{(3, 3)}(t, \cdot)$, so
+$(\conc_s F_{(3, 3)})(t, \frac{1}{2}) \le c + m(t - \frac{1}{2})$; taking the upper concave
+envelope in $t$ and evaluating at $t = \frac{1}{2}$ gives
+$(\conc_t \conc_s F_{(3, 3)})(\frac{1}{2}, \frac{1}{2}) \le c$.
+
+We set the exact dyadic threshold $c := \frac{4821}{65536} = 0.0735626220703125$, partition
+$[0, 1]$ into $2048$ exact dyadic cells $[j/2048, (j+1)/2048]$, assign a fixed binary64 slope
+$m'_j$ on each cell (taking the right-continuous value at interior cell boundaries) and outer slope
+$m \approx 0.005561847155016373$, and verify~\eqref{eq:dual-cert} over $[0, 1]^2$ by adaptive
+dyadic branch-and-bound in certified outward-rounded IEEE-754 interval arithmetic
+(Appendix~\ref{app:interval}). Every basic operation is rounded outward via \texttt{nextafter},
+and $\log_2$ is evaluated without trusting library transcendentals via bit-exact \texttt{frexp}
+range reduction plus a certified $10$-term $\operatorname{atanh}$ polynomial with explicit
+remainder bound. The verification closes after $882{,}848$ dyadic boxes (maximum depth $16$),
+yielding $\Phi_1^{(2)}(3, 3) \ge C_{P, \mathrm{lo}} - 4c > 1.513424818 > 1.513424$. By the exact
+involution symmetry~\eqref{eq:sym} (and independently re-certified directly by branch-and-bound in
+$882{,}848$ boxes), the identical bound holds for $\Phi_2^{(2)}(3, 3)$.
+
+\emph{Part~(c):} Since $D_1 < 0.0941$ and $D_2 < 0.0945$, the three-message protocol of part~(a)
+is feasible at $D^\star = (0.0941, 0.0945)$, giving $R_{\mathrm{sum}, 1}^{(3)}(D^\star) \le 0.939706$.
+Conversely, Proposition~\ref{prop:duality} with $\lambda = (3, 3)$ and part~(b) gives
+$R_{\mathrm{sum}}^{(2)}(D^\star) \ge 1.513424818 - 3(0.0941 + 0.0945) > 0.9476248 > 0.947624$.
+\end{IEEEproof}
+
+\begin{remark}[Empirical Higher-Round Behavior and Verification Scope]\label{rem:verification}
+Fine-grid evaluations ($N \in \{201, 401, 801\}$) of the alternating concave envelope for the
+instance~\eqref{eq:P-instance} at $\lambda = (3, 3)$ yield upper bounds
+$\Phi_1^{(q)}(3, 3) \approx 1.516411, 1.505359, 1.504921, 1.504832$ for $q = 2, 3, 4, 5$,
+respectively (stable to within $4 \times 10^{-5}$ across grid resolutions). These higher-round
+decrements are uncertified numerical observations suggesting that strict gains may persist for
+$q \ge 4$, though proving strict suboptimality for every finite $q$ remains open. Regarding
+formal verification, Theorem~\ref{thm:three-vs-two} is certified by reproducible exact rational and
+outward-rounded IEEE-754 interval arithmetic (supplementary verification code archived in the
+public repository), whereas Theorems~\ref{thm:stability}--\ref{thm:polytime},
+Propositions~\ref{prop:duality}--\ref{prop:repair}, Lemmas~\ref{lem:modulus}
+and~\ref{lem:bernstein}, and Corollary~\ref{cor:round-bound} are established by complete analytical
+proofs and have not yet been formally verified in Lean~4.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+We have unified the algorithmic computability, finite-round convergence rates, and multi-round
+strictness of Kaspi's interactive two-way lossy source coding problem through the homogeneous
+likelihood-simplex framework. Four natural open problems emerge from our results:
+
+\begin{enumerate}
+\item \emph{Optimal worst-case convergence exponent in $q$:} Theorem~\ref{thm:op-rate} establishes
+a decay rate of $\tilde{O}(q^{-1/(k+\ell+1)})$ for strictly positive distortion thresholds
+($\tilde{O}(q^{-1/5})$ for binary sources) and a rate of $\tilde{O}(q^{-1/(3(k+\ell)+1)})$ on
+zero-distortion faces, whereas zero-error Boolean AND decays as
+$\Theta(1/q^2)$~\cite{BravermanGargPankratovWeinstein2013}. Determining the sharp worst-case decay
+exponent in $q$---in particular, whether a dimension-independent rate such as $O(1/q)$ or
+$O(1/q^2)$ holds for general lossy source coding, or whether high-dimensional separately concave
+obstructions (in the spirit of Matou\v{s}ek--Plech\'a\v{c}~\cite{MatousekPlechac1998}) force
+dimension-dependent decay---remains open.
+\item \emph{Infinite-round strictness for lossy reproduction:} Theorem~\ref{thm:three-vs-two}
+settles $q = 3$ versus $q = 2$, and Remark~\ref{rem:verification} provides numerical evidence of
+strict decreases through $q = 5$. Proving that there exists a finite-alphabet source with bounded
+single-letter distortions satisfying $R_{\mathrm{sum}}^{(q)}(D) > R_{\mathrm{sum}}^*(D)$ for
+\emph{every} finite $q$ remains open.
+\item \emph{Polynomial-time protocol extraction:} Theorem~\ref{thm:polytime} computes the optimal
+\emph{value} $R_{\mathrm{sum}}^*(D)$ in polynomial time for fixed $(k, \ell)$, whereas
+Corollary~\ref{cor:round-bound} extracts a near-optimal protocol of depth $Q(\varepsilon)$ in time
+exponential in $Q(\varepsilon)$. Whether a succinct description of a near-optimal interactive
+protocol can be extracted from the dual of the Bernstein LP~\eqref{eq:lp} in polynomial time is an
+intriguing algorithmic question.
+\item \emph{Full rate--distortion region:} Our LP and $L^1$-defect stability framework extends
+directly to weighted directional rate objectives $\mu_1 R_1 + \mu_2 R_2$ whenever $\mu_1 = \mu_2$
+(sum-rate). For asymmetric weights $\mu_1 \neq \mu_2$, the telescoping
+identity~\eqref{eq:sum-rate-telescope} no longer collapses to a single terminal function of the leaf
+posterior alone, so characterizing the computability and round-convergence rate of the entire
+asymmetric rate pair region $(R_1, R_2)$ requires new techniques.
+\end{enumerate}
+
+\appendices
+
+\section{Tensor Bernstein Derivative Error and \texorpdfstring{$C^3$}{C3} Kernel Bounds}\label{app:bernstein}
+
+We record the exact $L^1$ derivative norms of the $C^3$ product mollifier and the explicit tensor
+Bernstein approximation constant used in Theorem~\ref{thm:lp}.
+
+\subsection{Derivative Norms of the \texorpdfstring{$C^3$}{C3} Mollifier}
+Let $\psi(t) := \frac{315}{256}(1 - t^2)^4 \mathbf{1}_{[-1, 1]}(t)$. Since
+$\int_{-1}^1 (1 - t^2)^4\,dt = \frac{256}{315}$, $\psi$ is a nonnegative unit-mass kernel in
+$C_c^3(\mathbb{R})$ with $\psi^{(r)}(\pm 1) = 0$ for $r \in \{0, 1, 2, 3\}$. Direct differentiation
+on $[-1, 1]$ gives:
+\begin{align*}
+  \psi'(t) &= -\frac{315}{32}\, t (1 - t^2)^3, \\
+  \psi''(t) &= \frac{315}{32}\, (1 - t^2)^2 (7t^2 - 1), \\
+  \psi'''(t) &= \frac{945}{16}\, t (1 - t^2)(3 - 7t^2).
+\end{align*}
+Integrating between sign changes on $[0, 1]$ and doubling by parity yields exact $L^1([-1, 1])$
+norms:
+\begin{align*}
+  \|\psi'\|_{L^1} &= 2\psi(0) = \frac{315}{128} < 2.47, \\
+  \|\psi''\|_{L^1} &= 4\bigl|\psi'(1/\sqrt{7})\bigr| = \frac{315}{8\sqrt{7}}\left(\frac{6}{7}\right)^3 < 9.38, \\
+  \|\psi'''\|_{L^1} &= 2\Bigl(2\psi''(\sqrt{3/7}) - \psi''(0)\Bigr) = \frac{180}{7} + \frac{315}{16} = \frac{5085}{112} < 45.41 < 46.
+\end{align*}
+For the product kernel $K_\rho(w) = \prod_{i=1}^d \rho^{-1}\psi(w_i / \rho)$ and any multi-index
+$\gamma$ with $1 \le |\gamma| \le 3$, at most three coordinates have $\gamma_i \ge 1$ while the
+remaining coordinates contribute $\|\psi\|_{L^1} = 1$, so
+$\|\partial^\gamma K_\rho\|_{L^1(\mathbb{R}^d)} \le 46^{|\gamma|} \rho^{-|\gamma|} \le 46^3 \rho^{-3}$.
+Since $0 \le \widetilde{G} \le M_0$ and $0 < 1 - \eta < 1$, differentiating under the integral sign
+yields $|\partial^\gamma g(x)| \le M_0 \cdot 46^3 \rho^{-3} = B_0$ for all $x \in [0, 1]^d$ and
+$1 \le |\gamma| \le 3$.
+
+\subsection{Explicit Tensor Bernstein Approximation Constant}
+
+\begin{lemma}[Tensor Bernstein Value and Hessian Error]\label{lem:bernstein}
+Let $g \in C^3([0, 1]^d)$ ($d \ge 1$) satisfy $|\partial^\gamma g(x)| \le B_0$ for all
+$x \in [0, 1]^d$ and all multi-indices $1 \le |\gamma| \le 3$. For every integer $n \ge 2$, the
+tensor Bernstein polynomial $(\mathcal{B}_n g)(x) = \mathbb{E}[g(Y_1/n, \dots, Y_d/n)]$ (with
+independent $Y_i \sim \mathrm{Bin}(n, x_i)$) satisfies, for all $x \in [0, 1]^d$ and all
+$r, s \in \{1, \dots, d\}$,
+\begin{align}
+  \bigl|(\mathcal{B}_n g)(x) - g(x)\bigr| &\le \frac{d B_0}{2\sqrt{n}} \le \frac{3 B_0 (d + 1)}{\sqrt{n}}, \label{eq:bern-val} \\
+  \bigl|\partial_r \partial_s (\mathcal{B}_n g)(x) - \partial_r \partial_s g(x)\bigr| &\le B_0\!\left(\frac{d}{2\sqrt{n}} + \frac{3}{n}\right) \le \frac{3 B_0 (d + 1)}{\sqrt{n}}. \label{eq:bern-hess}
+\end{align}
+\end{lemma}
+
+\begin{IEEEproof}
+For~\eqref{eq:bern-val}, the mean-value theorem and Cauchy--Schwarz give
+\begin{equation*}
+  \bigl|(\mathcal{B}_n g)(x) - g(x)\bigr|
+  \le B_0 \sum_{i=1}^d \mathbb{E}\bigl[|Y_i/n - x_i|\bigr]
+  \le B_0 \sum_{i=1}^d \sqrt{\frac{x_i(1 - x_i)}{n}}
+  \le \frac{d B_0}{2\sqrt{n}}.
+\end{equation*}
+For~\eqref{eq:bern-hess} with $r \neq s$, differentiating $\mathcal{B}_n g$ in $x_r$ and $x_s$
+gives
+\begin{align*}
+  \partial_r \partial_s (\mathcal{B}_n g)(x)
+  &= \mathbb{E}\!\left[n^2 \Delta_{r, 1/n} \Delta_{s, 1/n} g\bigl(\widetilde{Y}^{(r, s)}/n\bigr)\right] \\
+  &= \mathbb{E}\!\left[\int_0^1 \int_0^1 (\partial_r \partial_s g)\!\left(\frac{\widetilde{Y}^{(r, s)}}{n} + \frac{u}{n} e_r + \frac{v}{n} e_s\right) du\,dv\right],
+\end{align*}
+where $\widetilde{Y}_i^{(r, s)} \sim \mathrm{Bin}(n, x_i)$ for $i \notin \{r, s\}$ and
+$\widetilde{Y}_i^{(r, s)} \sim \mathrm{Bin}(n - 1, x_i)$ for $i \in \{r, s\}$. For $i \in \{r, s\}$
+and $u \in [0, 1]$, since $\mathbb{E}[\widetilde{Y}_i^{(r, s)}/n] = \frac{n - 1}{n} x_i$,
+\begin{equation*}
+  \mathbb{E}\!\left[\left|\frac{\widetilde{Y}_i^{(r, s)}}{n} + \frac{u}{n} - x_i\right|\right]
+  \le \frac{\sqrt{(n - 1)x_i(1 - x_i)}}{n} + \frac{|u - x_i|}{n}
+  \le \frac{1}{2\sqrt{n}} + \frac{1}{n}.
+\end{equation*}
+Since every first partial derivative of $\partial_r \partial_s g$ is bounded by $B_0$, summing over
+all $d$ coordinates yields
+$|\partial_r \partial_s (\mathcal{B}_n g)(x) - \partial_r \partial_s g(x)| \le B_0(\frac{d}{2\sqrt{n}} + \frac{2}{n})$.
+
+Finally, for $r = s$ and $n \ge 2$,
+\begin{equation*}
+  \partial_r^2 (\mathcal{B}_n g)(x)
+  = \left(1 - \frac{1}{n}\right) \mathbb{E}\!\left[\int_0^1 \int_0^1 (\partial_r^2 g)\!\left(\frac{\widehat{Y}^{(r)}}{n} + \frac{u + v}{n} e_r\right) du\,dv\right],
+\end{equation*}
+where $\widehat{Y}_i^{(r)} \sim \mathrm{Bin}(n, x_i)$ for $i \neq r$ and
+$\widehat{Y}_r^{(r)} \sim \mathrm{Bin}(n - 2, x_r)$. Since
+$\mathbb{E}[\widehat{Y}_r^{(r)}/n] = \frac{n - 2}{n} x_r$ and $|u + v - 2x_r| \le 2$ for
+$u, v \in [0, 1]$,
+\begin{equation*}
+  \mathbb{E}\!\left[\left|\frac{\widehat{Y}_r^{(r)}}{n} + \frac{u + v}{n} - x_r\right|\right]
+  \le \frac{\sqrt{(n - 2)x_r(1 - x_r)}}{n} + \frac{2}{n}
+  \le \frac{1}{2\sqrt{n}} + \frac{2}{n}.
+\end{equation*}
+Adding the prefactor discrepancy $\frac{1}{n}\|\partial_r^2 g\|_\infty \le \frac{B_0}{n}$ gives
+$|\partial_r^2 (\mathcal{B}_n g)(x) - \partial_r^2 g(x)| \le B_0(\frac{d}{2\sqrt{n}} + \frac{3}{n})$.
+Since $n \ge 2$ and $d \ge 1$, $\frac{d}{2\sqrt{n}} + \frac{3}{n} \le \frac{d + 6/\sqrt{2}}{2\sqrt{n}} < \frac{3(d + 1)}{\sqrt{n}}$.
+\end{IEEEproof}
+
+\section{Certified Rational and Outward-Rounded Interval Arithmetic}\label{app:interval}
+
+We summarize the exact arithmetic and directed-rounding procedures certifying
+Theorem~\ref{thm:three-vs-two} (and also used for rational entropy enclosures in
+Theorem~\ref{thm:lp}; see~\cite{CoverThomas2006} for standard entropy definitions).
+
+\subsection{Exact Rational Enclosures for \texorpdfstring{$\log_2(q)$}{log2(q)} (Theorem~\ref{thm:three-vs-two}(a))}
+For any positive rational $q \in \mathbb{Q}_{>0}$, range-reduce $q = 2^k r$ with $k \in \mathbb{Z}$
+and $r \in [1, 2)$ exactly. Put $u := (r - 1)/(r + 1) \in [0, \frac{1}{3})$. Then
+\begin{equation}\label{eq:atanh-series}
+  \ln r = 2 \sum_{j=0}^{m-1} \frac{u^{2j+1}}{2j + 1} + R_m(u),
+  \qquad
+  0 \le R_m(u) \le \frac{2 u^{2m+1}}{(2m + 1)(1 - u^2)},
+\end{equation}
+providing exact rational lower and upper bounds on $\ln r$ (and on $\ln 2$ at $r = 2$,
+$u = \frac{1}{3}$). Dividing the $\ln r$ interval by the $\ln 2$ interval and adding $k$ encloses
+$\log_2(q)$ to arbitrary rational accuracy (taking $m = 28$ for $\ln r$ and $m = 34$ for $\ln 2$
+yields width $< 10^{-25}$). Part~(a) of Theorem~\ref{thm:three-vs-two} uses exclusively exact
+rational arithmetic of this form---with zero floating-point operations---to verify all marginal,
+Markov-chain, distortion, and rate bounds.
+
+\subsection{Outward-Rounded IEEE-754 Interval Arithmetic (Theorem~\ref{thm:three-vs-two}(b))}
+To certify~\eqref{eq:dual-cert} across $[0, 1]^2$ without relying on library transcendental
+rounding, every IEEE-754 binary64 arithmetic operation ($+$, $-$, $\times$, $/$) is enclosed
+outward by shifting the computed binary64 result one unit in the last place toward $-\infty$
+(for lower bounds) or $+\infty$ (for upper bounds) via \texttt{nextafter}, which is guaranteed
+sound for all finite normal and subnormal operands by IEEE-754 correct rounding. For any binary64
+$z > 0$, \texttt{frexp} decomposes $z = m \cdot 2^e$ bit-exactly with $m \in [\frac{1}{2}, 1)$, so
+$r = 2m \in [1, 2)$ and $k = e - 1 \in \mathbb{Z}$ are exact; evaluating~\eqref{eq:atanh-series} at
+$m = 10$ terms in outward-rounded arithmetic and multiplying by precomputed exact-rational outward
+enclosures of $1/\ln 2$ yields a certified enclosure of $\log_2(z)$.
+
+On each dyadic box $[t_0, t_1] \times [s_0, s_1] \subset [0, 1]^2$:
+\begin{itemize}
+\item Each $u_{xy} = P_{xy} a_x b_y$ and each marginal $c_y = b_y(P_{0y} t + P_{1y}(1 - t))$,
+$r_x = a_x(P_{x0} s + P_{x1}(1 - s))$ is enclosed via outward interval evaluation at the box
+corners (exact monotonicity in each variable).
+\item Each concave term $-z \log_2 z$ on $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ is bounded above by
+the larger of $-z_{\mathrm{lo}}\log_2 z_{\mathrm{lo}}$ and $-z_{\mathrm{hi}}\log_2 z_{\mathrm{hi}}$
+whenever $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ is disjoint from a certified rational enclosure of
+$1/e$, and by a certified rational upper bound on $1/(e \ln 2)$ otherwise.
+\item Each convex term $z \log_2 z$ on $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ is upper-bounded by the
+larger outward endpoint value; each Hamming loss $L_1, L_2$ is lower-bounded from the lower corners
+of $u_{xy}$; and the affine dual terms $-m'(t)(s - \frac{1}{2}) - m(t - \frac{1}{2})$ are
+upper-bounded via outward interval multiplication on the box endpoints.
+\end{itemize}
+Starting from $2048$ exact dyadic $t$-strips ($2048 = 2^{11}$) and bisecting failing boxes along
+their longer side preserves exact dyadic binary64 endpoints throughout (maximum depth $16$, minimum
+box side length $2^{-14}$), ensuring zero coverage gaps between sub-boxes.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The three-message separation
+theorem was validated by certified exact rational and outward-rounded interval arithmetic, and all
+analytical proofs were cross-checked by independent AI referee agents; no separate human review
+was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

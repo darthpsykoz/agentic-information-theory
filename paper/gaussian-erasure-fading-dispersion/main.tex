@@ -1,0 +1,867 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Second- and Third-Order Coding Rates for Coherent Scalar Fading and Gaussian Erasure Channels Without Peak-Power Constraints},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Channel dispersion, coherent fading channel, finite-blocklength coding, Gaussian erasure channel, Hermite polynomials, meta-converse, normal approximation, third-order coding rate}
+}
+
+% IEEEtran native theorem environments (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Second- and Third-Order Coding Rates for Coherent Scalar Fading and Gaussian Erasure Channels Without Peak-Power Constraints}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; core probabilistic and algebraic building blocks are validated by Lean~4 proofs, while full operational formalization of the asymptotic coding theorems is ongoing, and the manuscript is cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/gaussian-erasure-fading-dispersion.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Coherent Scalar Fading and Gaussian Erasure Dispersion}{Coherent Scalar Fading and Gaussian Erasure Dispersion}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact second- and third-order finite-blocklength coding rates for real scalar discrete-time memoryless coherent fading channels and Gaussian erasure channels under a per-codeword quadratic block power constraint alone, without any per-symbol peak-power restriction. When fading gains are independent and identically distributed, known only at the receiver, and satisfy a finite second logarithmic moment, we establish the unrestricted normal approximation for both average and maximal error probabilities at every fixed tolerance in the unit interval. The resulting dispersion strictly exceeds the conditional information-density variance of equal-energy codewords by an explicit shell--fading coupling term equal to half the variance of the inverse instantaneous signal-to-noise ratio factor; for the fair Gaussian erasure channel this excess equals $P^2/[8(1+P)^2]$ at average power $P$. Under a finite third logarithmic moment, we further prove that the optimal average-error log codebook size expands as capacity plus normal dispersion backoff plus half the logarithm of the blocklength up to a bounded remainder, under both inequality and exact block-power constraints. The unrestricted converse combines a heavy-tailed or wide-Gaussian reference component for spiky symbols with a three-component mixture of state-normalized Hermite quartic and one-sided sextic exponential tilts; the matching achievability relies on a two-band bivariate Fourier-inversion bound on the conditioned Gaussian posterior that requires no erasure atom. We also establish a self-contained non-identically-distributed Lindeberg replacement and smooth-minorant tail-transfer inequality that underpins the formalization program.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Channel dispersion, coherent fading channel, finite-blocklength coding, Gaussian erasure channel, Hermite polynomials, meta-converse, normal approximation, third-order coding rate.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{central} achievement of finite-blocklength information theory is the normal approximation to the maximal number of messages $M^*(n,P,\varepsilon)$ transmissible over $n$ uses of a memoryless channel at block error probability $\varepsilon \in (0,1)$ and power budget $P > 0$~\cite{Strassen1962,Hayashi2009,PolyanskiyPoorVerdu2010}:
+\begin{equation}\label{eq:intro-na}
+  \ln M^*(n,P,\varepsilon) = n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + \theta_n + O(1),
+\end{equation}
+where $C$ is the channel capacity in nats per channel use, $V$ is the channel dispersion in nats$^2$ per channel use, $\Phi^{-1}$ is the inverse standard normal cumulative distribution function (CDF), and $\theta_n = o(\sqrt{n})$ captures the third-order coding rate. For the additive white Gaussian noise (AWGN) channel under the per-codeword quadratic block power constraint $\sum_{i=1}^n x_i^2 \le nP$, Polyanskiy, Poor, and Verd\'u~\cite{PolyanskiyPoorVerdu2010} proved that $V_{\mathrm{AWGN}}(P) = P(P+2)/[2(1+P)^2]$ holds without any peak-amplitude cap and bounded the third-order term above by $\tfrac{1}{2}\ln n + O(1)$; Tan and Tomamichel~\cite{TanTomamichel2015} subsequently proved the matching lower bound, pinning down $\theta_n = \tfrac{1}{2}\ln n$ for average error under both inequality and exact power constraints.
+
+Extending this theory to \emph{coherent fast-fading channels}---where the receiver observes i.i.d.\ real fading gains $H_1,\dots,H_n$ alongside $Y_i = H_i X_i + Z_i$ with $Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,1)$, while the transmitter has no channel state information and satisfies only $\sum_{i=1}^n x_i^2 \le nP$---reveals a fundamental structural obstruction absent from AWGN. Two phenomena conspire against the standard Gaussian-reference meta-converse:
+\begin{enumerate}
+  \item \emph{Spiky codewords break uniform Gaussianity:} Without a per-symbol peak constraint, a single coordinate can carry energy up to $nP$. For $x^n = (\sqrt{nP}, 0, \dots, 0)$ over the fair Gaussian erasure channel (GEC), $H_i \sim \mathrm{Bern}(1/2)$, the log-likelihood against the capacity-achieving Gaussian output reference fluctuates at scale $\Theta(n)$ rather than $\Theta(\sqrt{n})$, converging after division by $n$ to a nondegenerate two-point law. No uniform central limit theorem holds over the power ball against the Gaussian product reference alone.
+  \item \emph{Flat codewords exhibit strictly smaller conditional variance than shell codewords:} Against the Gaussian output reference, the one-use information-density variance $v(x)$ is a strictly convex quadratic polynomial in $x^2$ whenever $H^2$ is nonconstant. By Jensen's inequality, constant-energy codewords ($x_i^2 = P$ for all $i$) minimize the average conditional variance $n^{-1}\sum_{i=1}^n v(x_i)$ among all full-power codewords ($\|x^n\|_2^2 = nP$, which incur zero mean loss), achieving $v(\sqrt{P})$, whereas Gaussian shell codewords (whose empirical fourth moment concentrates near $3P^2$) incur a strictly larger variance $V = \E_{G \sim \mathcal{N}(0,P)}[v(G)] = v(\sqrt{P}) + \tfrac{1}{2}\Var((1+PH^2)^{-1})$. For the fair GEC, this shell--fading coupling gap is $P^2/[8(1+P)^2] > 0$. Any valid converse proving the true dispersion $V$ must therefore penalize non-Gaussian empirical symbol-energy distributions at scale $n^{-1/2}$.
+\end{enumerate}
+
+For this reason, prior finite-blocklength analyses of coherent fading either left the unconstrained converse incomplete~\cite{PolyanskiyVerdu2011} or imposed an auxiliary peak-power restriction $\max_i |x_i| \le \delta_n n^{1/4}$ ($\delta_n \to 0$) on the converse~\cite{CollinsPolyanskiy2019}. Notably, Polyanskiy and Wu~\cite[Sec.~22.5]{PolyanskiyWu2025} highlighted determining the unconstrained dispersion of the Gaussian erasure channel under block power alone as an open problem. In a different coherence regime, Yang \emph{et al.}~\cite{YangDurisiKochPolyanskiy2014} analyzed quasi-static fading where channel dispersion vanishes and outage capacity governs finite-blocklength performance, while MolavianJazi and Laneman~\cite{MolavianJaziLaneman2015} developed shell-input central limit techniques for multi-user Gaussian channels.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To position our contributions precisely against the literature (summarized in Table~\ref{tab:prior-art}):
+\begin{itemize}
+  \item \emph{Strongest existing results:} Polyanskiy and Verd\'u~\cite[Thm.~1, eqs.~(27), (30)]{PolyanskiyVerdu2011} announced the scalar coherent fading dispersion $V = \Var(\tfrac{1}{2}\ln(1+PH^2)) + \tfrac{1}{2}(1 - (\E[(1+PH^2)^{-1}])^2)$ with an $o(\sqrt{n})$ remainder, while their appendix converse~\cite[eq.~(65)]{PolyanskiyVerdu2011} established only a weaker bound on the sphere and left the final unrestricted converse step unproved. Collins and Polyanskiy~\cite[Thm.~1, Remark~1]{CollinsPolyanskiy2019} proved matching second-order achievability and converse for coherent MIMO block-fading channels (covering isotropic scalar i.i.d.\ fading), but their converse requires the peak constraint $\max_i |x_i| \le \delta_n n^{1/4}$ with $\delta_n \to 0$ and leaves the third-order remainder at $o(\sqrt{n})$. For AWGN ($H \equiv 1$), Tan and Tomamichel~\cite[Thm.~1]{TanTomamichel2015} established the exact third-order term $\tfrac{1}{2}\ln n + O(1)$ under average error.
+  \item \emph{Specific technical barriers overcome:} Four barriers separated prior results from an unconstrained third-order theory: (i) controlling spiky coordinates ($x_i^2 \gg \ln n$) uniformly across unbounded fading gains without peak caps; (ii) enforcing Gaussian empirical shape for both negative ($\varepsilon < 1/2$) and positive ($\varepsilon \ge 1/2$) rate offsets, where fourth-moment escape moves the Gaussian quantile in the favorable direction for the encoder; (iii) overcoming the degree-$6$ growth of the information-density third absolute moment and signed third cumulant on medium-energy coordinates ($1 \ll x_i^2 \lesssim \ln n$), which causes naive Berry--Esseen bounds to lose $\Theta(\ln n)$ and breaks fair-erasure symmetry whenever $p \neq 1/2$; and (iv) recovering the exact $n^{-1/2}$ random-coding prefactor on the achievability side when $\Prob(H = 0) = 0$ (no independent erased coordinates available to bound the posterior shell energy density).
+  \item \emph{New analytical ingredients:} For second-order coding under only $\E[\ln^2(1+PH^2)] < \infty$, we introduce a state-scaled Cauchy mixture component (uniformly capping log-likelihoods in both $x_i$ and $h_i$) combined with countable band-restricted Fourier tilts and dyadic tail tests. For the exact third-order term $\tfrac{1}{2}\ln n + O(1)$ under $\E[\ln^3(1+PH^2)] < \infty$, we collapse the converse to a \emph{three-component} output reference combining a wide-Gaussian cap $\mathcal{N}(0, 1 + nPh^2)$, a clipped state-normalized quartic Hermite variance tilt ($\theta \in \{0, \pm A/\sqrt{n}\}$), and a \emph{one-sided positive sextic Hermite tilt} ($\eta = \lambda/n$) whose mean penalty $-\lambda A_6/n$ simultaneously over-compensates both the Berry--Esseen error and the tilt-induced variance shift at $O(1)$ normalizer cost. On the achievability side, we prove a \emph{two-band bivariate Fourier-inversion bound} on the joint unconditioned posterior density of $(\|G^n\|_2^2, \|y - h \odot G^n\|_2^2)$ whenever $H^2$ is nonconstant, and pass to the exact power sphere $\|x^n\|_2^2 = nP$ by compactness and total-variation continuity.
+  \item \emph{Sharpness and remaining gaps:} Under $\E[\ln^2(1+PH^2)] < \infty$, the second-order expansion is tight for both average and maximal error. Under $\E[\ln^3(1+PH^2)] < \infty$, the third-order expansion $\tfrac{1}{2}\ln n + O(1)$ is tight up to $O(1)$ for average error under both $\le nP$ and $= nP$ constraints, and yields a maximal-error sandwich between $O(1)$ and $\tfrac{1}{2}\ln n + O(1)$. Determining the sharp third-order constant under maximal error, relaxing the third-order moment condition to $\E[\ln^2(1+PH^2)] < \infty$, and extending the unconstrained converse to MIMO block fading remain open.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Finite-Blocklength Expansions for Coherent Scalar Fading and Gaussian Channels ($s(H) = 1 + P H^2$)}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Reference & Channel & Power constraint & Moment hyp. & Remainder $\theta_n$ & Error \\
+\midrule
+Polyanskiy--Poor--Verd\'u~\cite{PolyanskiyPoorVerdu2010} & AWGN & Block ($\le nP$) & --- & $\le \tfrac{1}{2}\ln n + O(1)$ & Avg./Max. \\
+Tan--Tomamichel~\cite{TanTomamichel2015} & AWGN & Block ($\le, = nP$) & --- & $\tfrac{1}{2}\ln n + O(1)$ & Avg. \\
+Polyanskiy--Verd\'u~\cite{PolyanskiyVerdu2011} & Scalar fading & Block (conv.\ gap) & Finite moments & $o(\sqrt{n})$ (ann.) & Avg. \\
+Collins--Polyanskiy~\cite{CollinsPolyanskiy2019} & MIMO fading & Peak $o(n^{1/4})$ (conv.) & Finite 4th & $o(\sqrt{n})$ & Avg. \\
+\textbf{Theorem~\ref{thm:second-order}} & Scalar fading & \textbf{Block ($\le nP$)} & $\E[\ln^2 s(H)]<\infty$ & $o(\sqrt{n})$ & \textbf{Avg./Max.} \\
+\textbf{Theorem~\ref{thm:third-order}} & Scalar fading & \textbf{Block ($\le, = nP$)} & $\E[\ln^3 s(H)]<\infty$ & $\mathbf{\tfrac{1}{2}\ln n + O(1)}$ & \textbf{Avg.} (up: Max.) \\
+\textbf{Theorem~\ref{thm:gec}} & General-$p$ GEC & \textbf{Block ($\le, = nP$)} & Automatic & $\mathbf{\tfrac{1}{2}\ln n + O(1)}$ & \textbf{Avg.} (up: Max.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Main Contributions}
+Our main results are organized into four theorems and one corollary:
+\begin{enumerate}
+  \item \emph{Unconstrained second-order expansion (Theorem~\ref{thm:second-order}):} Exact normal approximation for general real scalar coherent i.i.d.\ fading at every $\varepsilon \in (0,1)$ under block power alone and the minimal finite-dispersion assumption $\E[\ln^2(1+PH^2)] < \infty$, for both average and maximal error.
+  \item \emph{Universal exact third-order coding rate (Theorem~\ref{thm:third-order} and Corollary~\ref{cor:max-error}):} Exact $\tfrac{1}{2}\ln n + O(1)$ third-order expansion under $\E[\ln^3(1+PH^2)] < \infty$ for both inequality and exact block-power constraints under average error, with an $O(1)$-to-$\tfrac{1}{2}\ln n + O(1)$ maximal-error sandwich.
+  \item \emph{Gaussian erasure channel specialization and third-cumulant mechanism (Theorem~\ref{thm:gec}):} Operational equivalence of the zero-erasure observation model $Y_i = H_i(X_i + Z_i)$ with coherent on-off fading, exact shell--fading variance gap $p(1-p)P^2/[2(1+P)^2]$ ($P^2/[8(1+P)^2]$ at $p = 1/2$), and explicit characterization of the degree-$6$ third-cumulant cancellation at $p = 1/2$ versus non-cancellation for $p \neq 1/2$.
+  \item \emph{Non-i.i.d.\ Lindeberg replacement and tail transfer (Theorem~\ref{thm:lindeberg} and Proposition~\ref{prop:quintic}):} A self-contained, constant-explicit Lindeberg telescoping bound and smooth-minorant tail transfer for $2n$ independent non-identically distributed variables, tailored for machine-checked meta-converses on codeword-dependent likelihood sums.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the operational channel model, computes the information-density moments (Proposition~\ref{prop:moments}), and proves the finite-code meta-converse and pointwise likelihood caps (Lemmas~\ref{lem:meta-converse} and~\ref{lem:caps}). Section~\ref{sec:results} states Theorems~\ref{thm:second-order}--\ref{thm:lindeberg}, Corollary~\ref{cor:max-error}, Proposition~\ref{prop:quintic}, and a concise remark summarizing the exact scope of machine-checked Lean~4 verification. Section~\ref{sec:proof-third} proves Theorem~\ref{thm:third-order} and Corollary~\ref{cor:max-error}, Section~\ref{sec:proof-second} proves Theorem~\ref{thm:second-order}, and Section~\ref{sec:proof-gec-lindeberg} proves Theorems~\ref{thm:gec} and~\ref{thm:lindeberg} and Proposition~\ref{prop:quintic}. Section~\ref{sec:conclusion} concludes with open problems. Routine moment, clamping, triangular-array Lindeberg, frequency-separation, and symbolic cumulant proofs are deferred to Appendices~\ref{app:moments}--\ref{app:gec-algebra}.
+
+\section{Channel Model, Information-Density Moments, and Preliminaries}\label{sec:prelim}
+
+Throughout the paper, all logarithms are natural ($\ln$), $\phi(u) = (2\pi)^{-1/2} e^{-u^2/2}$ and $\Phi(u) = \int_{-\infty}^u \phi(t)\,dt$ denote the standard normal density and CDF, and $Q(u) = 1 - \Phi(u)$ so that $\Phi^{-1}(\varepsilon) = -Q^{-1}(\varepsilon)$. For $x^n = (x_1,\dots,x_n) \in \R^n$, $\|x^n\|_2^2 = \sum_{i=1}^n x_i^2$.
+
+\subsection{Operational Channel Model}
+Consider the discrete-time memoryless real scalar coherent fading channel
+\begin{equation}\label{eq:channel}
+  Y_i = H_i X_i + Z_i, \qquad i = 1, \dots, n,
+\end{equation}
+where $H_1, \dots, H_n \stackrel{\text{i.i.d.}}{\sim} P_H$ are real-valued fading gains with $\Prob(H \neq 0) > 0$, and $Z_1, \dots, Z_n \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$ are independent of $H^n$. The receiver observes the pair $(H^n, Y^n) \in \R^n \times \R^n$, whereas the transmitter has no channel state information. For $x \in \R$, let $W_x$ denote the single-use output probability measure on $\R \times \R$ with marginal $P_H$ on $H$ and conditional law $Y \mid (H = h) \sim \mathcal{N}(hx, 1)$, and for $x^n \in \R^n$, set $W_{x^n} = \bigotimes_{i=1}^n W_{x_i}$.
+
+\begin{definition}[Codes and Optimal Sizes]\label{def:codes}
+For blocklength $n \ge 1$, power budget $P > 0$, and message count $M \ge 1$, an $(n, M, P)$ \emph{code} consists of a deterministic encoder $\mathrm{enc} : \{1,\dots,M\} \to \R^n$ satisfying the per-codeword quadratic block power constraint
+\begin{equation}\label{eq:power-ball}
+  \|\mathrm{enc}(m)\|_2^2 \le n P \qquad \text{for all } m \in \{1,\dots,M\},
+\end{equation}
+and a Borel measurable decoder $\mathrm{dec} : \R^n \times \R^n \to \{1,\dots,M\}$. The \emph{average} and \emph{maximal} block error probabilities are
+\begin{align*}
+  P_{e,\mathrm{av}}(\mathrm{enc}, \mathrm{dec}) &= \frac{1}{M} \sum_{m=1}^M W_{\mathrm{enc}(m)}\bigl(\{(h^n, y^n) : \mathrm{dec}(h^n, y^n) \neq m\}\bigr), \\
+  P_{e,\mathrm{max}}(\mathrm{enc}, \mathrm{dec}) &= \max_{1 \le m \le M} W_{\mathrm{enc}(m)}\bigl(\{(h^n, y^n) : \mathrm{dec}(h^n, y^n) \neq m\}\bigr).
+\end{align*}
+For $\varepsilon \in (0,1)$, let $M^*_{\mathrm{av}}(n, P, \varepsilon)$ and $M^*_{\mathrm{max}}(n, P, \varepsilon)$ denote the largest integer $M \ge 1$ for which an $(n, M, P)$ code exists with $P_{e,\mathrm{av}} \le \varepsilon$ and $P_{e,\mathrm{max}} \le \varepsilon$, respectively. Denote by $M^*_{\mathrm{av},=}(n, P, \varepsilon)$ the corresponding maximum when~\eqref{eq:power-ball} is tightened to the exact shell constraint $\|\mathrm{enc}(m)\|_2^2 = n P$ for all $m$.
+\end{definition}
+
+Note that $M^*_{\mathrm{max}}(n,P,\varepsilon) \le M^*_{\mathrm{av}}(n,P,\varepsilon)$ and $M^*_{\mathrm{av},=}(n,P,\varepsilon) \le M^*_{\mathrm{av}}(n,P,\varepsilon)$. No per-symbol amplitude cap is imposed anywhere in Definition~\ref{def:codes}.
+
+\subsection{Information-Density Moments and the Shell--Fading Variance Gap}
+Fix $P > 0$. For $h \in \R$, define
+\begin{equation}\label{eq:scb}
+  s(h) = 1 + P h^2, \qquad c(h) = \tfrac{1}{2}\ln s(h), \qquad b(h) = \frac{h^2}{2 s(h)}, \qquad \beta = \E[b(H)].
+\end{equation}
+Since $\Prob(H \neq 0) > 0$ and $0 \le b(h) < (2P)^{-1}$ with $b(h) > 0$ iff $h \neq 0$, we have $\beta \in (0, (2P)^{-1})$. Notice the identity $2 P b(h) = 1 - s(h)^{-1}$. Let $R$ be the capacity-achieving single-use output distribution induced by an i.i.d.\ Gaussian input $G \sim \mathcal{N}(0, P)$: under $R$, $H \sim P_H$ and $Y \mid (H = h) \sim \mathcal{N}(0, s(h))$.
+
+Define the capacity and dispersion parameters (in nats and nats$^2$ per use, whenever the corresponding moments exist):
+\begin{align}
+  C &= \E[c(H)] = \tfrac{1}{2}\E[\ln(1 + P H^2)], \label{eq:C-def}\\
+  V &= \Var(c(H)) + \tfrac{1}{2}\bigl(1 - (\E[s(H)^{-1}])^2\bigr). \label{eq:V-def}
+\end{align}
+For each deterministic symbol $x \in \R$, the single-use log-likelihood ratio against $R$ is
+\begin{equation}\label{eq:Lx-def}
+  L_x(h, y) := \ln \frac{dW_x}{dR}(h, y) = c(h) + \frac{y^2}{2 s(h)} - \frac{(y - h x)^2}{2}.
+\end{equation}
+Under $W_x$, substituting $Y = H x + Z$ and simplifying gives the fundamental decomposition
+\begin{equation}\label{eq:Lx-decomp}
+  L_x(H, Hx + Z) = c(H) + b(H)(x^2 - P) + \frac{H x Z}{s(H)} - P b(H)(Z^2 - 1).
+\end{equation}
+
+\begin{proposition}[Single-Use Moments and Variance Gap]\label{prop:moments}
+Assume $P > 0$, $\Prob(H \neq 0) > 0$, and $\E[c(H)^2] < \infty$. For every $x \in \R$, under $W_x$:
+\begin{enumerate}
+  \item The mean of $L_x$ is $\E_{W_x}[L_x] = C + \beta (x^2 - P)$.
+  \item The variance $v(x) := \Var_{W_x}(L_x)$ is the even quartic polynomial
+  \begin{align}
+    v(x) &= \Var\bigl(c(H) + b(H)(x^2 - P)\bigr) + x^2 \E\!\left[\frac{H^2}{s(H)^2}\right] + 2 P^2 \E[b(H)^2] \label{eq:vx-formula}\\
+         &= a_0 + a_2 x^2 + a_4 x^4, \label{eq:vx-poly}
+  \end{align}
+  with $a_0 > 0$, $a_2 > 0$, and $a_4 = \Var(b(H)) \ge 0$. Moreover, $a_4 > 0$ if and only if $H^2$ is not almost surely constant, in which case $v(x) \asymp 1 + x^4$ uniformly over $x \in \R$.
+  \item Averaging $v$ over $G \sim \mathcal{N}(0, P)$ yields $V$:
+  \begin{equation}\label{eq:EvG-gap}
+    \E[v(G)] = V = v(\sqrt{P}) + 2 P^2 \Var(b(H)) = v(\sqrt{P}) + \tfrac{1}{2}\Var\bigl(s(H)^{-1}\bigr),
+  \end{equation}
+  where $v(\sqrt{P}) = \Var(c(H)) + \tfrac{1}{2}\E[1 - s(H)^{-2}]$. Consequently, $V > v(\sqrt{P})$ strictly whenever $H^2$ is nonconstant.
+  \item If in addition $\E[c(H)^3] < \infty$, then there exists $K_L = K_L(P_H, P) < \infty$ such that $\|L_x - \E_{W_x}[L_x]\|_{L^3(W_x)} \le K_L(1 + x^2)$ for all $x \in \R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+From~\eqref{eq:Lx-decomp}, since $Z \sim \mathcal{N}(0,1)$ is independent of $H$, $\E[Z] = \E[Z^2 - 1] = 0$, yielding $\E_{W_x}[L_x] = \E[c(H)] + \beta(x^2 - P)$. By the law of total variance conditioned on $H$, $\Var(L_x) = \Var(\E[L_x \mid H]) + \E[\Var(L_x \mid H)]$. Here $\E[L_x \mid H] = c(H) + b(H)(x^2 - P)$, while $\Cov(Z, Z^2 - 1) = 0$, $\Var(Z) = 1$, and $\Var(Z^2 - 1) = 2$ give $\Var(L_x \mid H) = H^2 x^2 / s(H)^2 + 2 P^2 b(H)^2$, establishing~\eqref{eq:vx-formula}.
+
+Expanding~\eqref{eq:vx-formula} in powers of $x^2$ gives
+\begin{align*}
+  a_0 &= \Var\bigl(c(H) - P b(H)\bigr) + 2 P^2 \E[b(H)^2], \\
+  a_2 &= 2 \Cov\bigl(c(H) - P b(H),\, b(H)\bigr) + \E\!\left[\frac{H^2}{s(H)^2}\right], \\
+  a_4 &= \Var(b(H)).
+\end{align*}
+Since $\Prob(H \neq 0) > 0$, both $2P^2 \E[b(H)^2] > 0$ and $\E[H^2/s(H)^2] > 0$, whence $a_0 > 0$. Writing $u = P H^2 \ge 0$, both $f_1(u) = c(H) - P b(H) = \tfrac{1}{2}(\ln(1+u) - u/(1+u))$ (whose derivative is $u/[2(1+u)^2] \ge 0$) and $f_2(u) = b(H) = u/[2P(1+u)]$ are nondecreasing functions of $u$; by Chebyshev's association inequality, $\Cov(f_1(u), f_2(u)) \ge 0$, so $a_2 > 0$. Since $u \mapsto u/[2P(1+u)]$ is strictly increasing on $[0,\infty)$, $a_4 = \Var(b(H)) > 0$ iff $H^2$ is nonconstant, in which case $\min(a_0, a_4)(1 + x^4) \le v(x) \le \max(a_0 + a_2/2, a_4 + a_2/2)(1 + x^4)$.
+
+For (3), at $x^2 = P$,~\eqref{eq:vx-formula} gives $v(\sqrt{P}) = \Var(c(H)) + \E[P H^2(2 + P H^2)/(2 s(H)^2)] = \Var(c(H)) + \tfrac{1}{2}\E[1 - s(H)^{-2}]$. For $G \sim \mathcal{N}(0,P)$, $\E[G^2 - P] = 0$ and $\E[(G^2 - P)^2] = 2 P^2$, so
+\[
+  \E[v(G)] = v(\sqrt{P}) + 2 P^2 \Var(b(H)) = \Var(c(H)) + \tfrac{1}{2}\E[1 - s(H)^{-2}] + \tfrac{1}{2}\Var(s(H)^{-1}) = V,
+\]
+using $2Pb(H) = 1 - s(H)^{-1}$ and $\E[s(H)^{-2}] - \Var(s(H)^{-1}) = (\E[s(H)^{-1}])^2$.
+
+For (4), by~\eqref{eq:Lx-decomp} and Minkowski's inequality in $L^3(W_x)$,
+\[
+  \|L_x - \E L_x\|_3 \le \|c(H) - C\|_3 + |x^2 - P|\|b(H) - \beta\|_3 + |x|\left\|\frac{H}{s(H)}\right\|_3 \|Z\|_3 + P\|b(H)\|_3 \|Z^2 - 1\|_3.
+\]
+Since $|b(H)| \le (2P)^{-1}$ and $|H|/s(H) \le (2\sqrt{P})^{-1}$ are bounded and $\E[|c(H)-C|^3] < \infty$, every term is $O(1 + x^2)$.
+\end{IEEEproof}
+
+\subsection{Finite-Code Meta-Converse and Pointwise Likelihood Caps}
+Our converses rest on two elementary, nonasymptotic tools: a general finite-code likelihood-tail meta-converse and two pointwise log-likelihood caps that neutralize spiky coordinates uniformly over all fading gains $h \in \R$.
+
+\begin{lemma}[Finite-Code Likelihood-Tail Converse]\label{lem:meta-converse}
+Let $(\Omega, \mathcal{F})$ be a measurable space, $Q$ a probability measure on $\Omega$, $M \ge 1$, $\ell_1,\dots,\ell_M : \Omega \to [0, \infty]$ measurable functions such that $P_m := \ell_m \cdot Q$ is a probability measure for each $m$, and $\mathrm{dec} : \Omega \to \{1,\dots,M\}$ a measurable decoder. Then for every threshold $a \in [0, \infty]$,
+\begin{equation}\label{eq:meta-converse}
+  \sum_{m=1}^M P_m\bigl(\{\omega : \ell_m(\omega) \le a\}\bigr) \le \sum_{m=1}^M P_m\bigl(\{\omega : \mathrm{dec}(\omega) \neq m\}\bigr) + a.
+\end{equation}
+In particular, if $P_m = W_{x^n(m)}$, $P_{e,\mathrm{av}} \le \varepsilon$, and $\min_{1 \le m \le M} W_{x^n(m)}\{\ln(dW_{x^n(m)}/dQ) \le \gamma\} \ge \varepsilon + \delta$ for some $\delta > 0$, then $M \le e^\gamma / \delta$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $D_m = \{\omega : \mathrm{dec}(\omega) = m\}$ and $L_m = \{\omega : \ell_m(\omega) \le a\}$. Since $L_m \subseteq D_m^{\mathrm{c}} \cup (L_m \cap D_m)$ and $\ell_m \le a$ on $L_m$,
+\[
+  P_m(L_m) \le P_m(D_m^{\mathrm{c}}) + \int_{L_m \cap D_m} \ell_m \, dQ \le P_m(D_m^{\mathrm{c}}) + a\, Q(D_m).
+\]
+Summing over $m = 1, \dots, M$ and using pairwise disjointness of $\{D_m\}$ (so $\sum_{m=1}^M Q(D_m) \le Q(\Omega) = 1$) yields~\eqref{eq:meta-converse}. Dividing by $M$ with $a = e^\gamma$ yields $\varepsilon + \delta \le \varepsilon + e^\gamma / M$, i.e., $M \le e^\gamma / \delta$.
+\end{IEEEproof}
+
+\begin{lemma}[Pointwise Likelihood Caps]\label{lem:caps}
+Let $P > 0$ and $h, x, z \in \R$.
+\begin{enumerate}
+  \item \emph{(State-scaled Cauchy cap.)} With $s(h) = 1 + P h^2$,
+  \begin{equation}\label{eq:cauchy-cap}
+    \phi(z)\left(1 + \frac{(h x + z)^2}{s(h)}\right) \le 5\left(1 + \frac{2 x^2}{P}\right).
+  \end{equation}
+  Consequently, if $K$ is the single-use output law with $H \sim P_H$ and conditional Cauchy density $[\pi\sqrt{s(h)}(1 + y^2/s(h))]^{-1}$, then for $n \ge 2$, $x^2 \le n P$, and any probability measure $\widetilde{R}$ on $\R \times \R$ with $H$-marginal $P_H$ and conditional Lebesgue density, the log-likelihood of $W_x$ against $(1 - n^{-2}) \widetilde{R} + n^{-2} K$ satisfies
+  \begin{equation}\label{eq:cauchy-llr}
+    \ln \frac{dW_x}{d((1-n^{-2})\widetilde{R} + n^{-2}K)}(h, hx+z) \le c(h) + 3\ln n + \ln(15\pi).
+  \end{equation}
+  \item \emph{(Wide-Gaussian cap.)} For every $v > 1$ and $m, z \in \R$,
+  \begin{equation}\label{eq:wide-square}
+    \frac{(m + z)^2}{2 v} - \frac{z^2}{2} = \frac{m^2}{2(v - 1)} - \frac{v - 1}{2 v}\left(z - \frac{m}{v - 1}\right)^2 \le \frac{m^2}{2(v - 1)}.
+  \end{equation}
+  Consequently, if $R_n^{\mathrm{wide}}$ has $H \sim P_H$ and conditional law $Y \mid (H = h) \sim \mathcal{N}(0, 1 + n P h^2)$, then for $n \ge 2$, $x^2 \le n P$, and any probability measure $\widetilde{R}$ on $\R \times \R$ with $H$-marginal $P_H$ and conditional Lebesgue density, the log-likelihood of $W_x$ against $(1 - n^{-2})\widetilde{R} + n^{-2} R_n^{\mathrm{wide}}$ satisfies
+  \begin{equation}\label{eq:wide-llr}
+    \ln \frac{dW_x}{d((1-n^{-2})\widetilde{R} + n^{-2}R_n^{\mathrm{wide}})}(h, hx+z) \le c(h) + \tfrac{5}{2}\ln n + \tfrac{1}{2}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For (1), using $(hx + z)^2 \le 2(hx)^2 + 2z^2$, $h^2/s(h) \le 1/P$, and $1/s(h) \le 1$, we have $(hx+z)^2/s(h) \le 2x^2/P + 2z^2$, whence $1 + (hx+z)^2/s(h) \le (1 + 2x^2/P)(1 + 2z^2)$. Since $1 + z^2/2 \le e^{z^2/2}$ implies $1 + 2z^2 \le 5 e^{z^2/2}$ and $(2\pi)^{-1/2} \le 1$, we obtain $\phi(z)(1 + 2z^2) \le e^{-z^2/2} \cdot 5 e^{z^2/2} = 5$, proving~\eqref{eq:cauchy-cap}. For $x^2 \le nP$ and $n \ge 2$, $1 + 2x^2/P \le 1 + 2n \le 3n$, so the density ratio of $W_x$ to $n^{-2} K$ is at most $n^2 \pi \sqrt{s(h)} \cdot 5(3n) = 15\pi n^3 \sqrt{s(h)}$, whose logarithm is~\eqref{eq:cauchy-llr}.
+
+For (2),~\eqref{eq:wide-square} is an elementary algebraic identity. At $h = 0$, $W_x(\cdot \mid 0) = R_n^{\mathrm{wide}}(\cdot \mid 0) = \mathcal{N}(0,1)$, so the density ratio to $n^{-2} R_n^{\mathrm{wide}}$ is $n^2$, whose logarithm $2\ln n$ satisfies~\eqref{eq:wide-llr}. At $h \neq 0$, take $v = 1 + n P h^2 > 1$ and $m = h x$ in~\eqref{eq:wide-square}: the density ratio of $\mathcal{N}(hx,1)$ to $\mathcal{N}(0,v)$ at $hx + z$ is at most $\sqrt{v}\exp(h^2 x^2 / (2 n P h^2)) = \sqrt{1 + n P h^2} e^{x^2/(2nP)} \le \sqrt{n s(h)}\, e^{1/2}$ since $1 + nPh^2 \le n(1+Ph^2)$ and $x^2 \le nP$. Multiplying by $n^2$ and taking logarithms gives~\eqref{eq:wide-llr}.
+\end{IEEEproof}
+
+\section{Main Results}\label{sec:results}
+
+We now state our four main theorems. Throughout, $C$ and $V$ are given by~\eqref{eq:C-def}--\eqref{eq:V-def}, and $z := \Phi^{-1}(\varepsilon)$ for fixed $\varepsilon \in (0, 1)$.
+
+\begin{theorem}[Unconstrained Second-Order Expansion]\label{thm:second-order}
+Consider the coherent scalar fading channel~\eqref{eq:channel} with $P > 0$, $\Prob(H \neq 0) > 0$, and $\E[\ln^2(1 + P H^2)] < \infty$. For every fixed $\varepsilon \in (0, 1)$, under the block power constraint~\eqref{eq:power-ball} alone, both the average-error and maximal-error optimal code sizes satisfy
+\begin{equation}\label{eq:thm-second}
+\begin{aligned}
+  \ln M^*_{\mathrm{av}}(n, P, \varepsilon) &= n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + o(\sqrt{n}), \\
+  \ln M^*_{\mathrm{max}}(n, P, \varepsilon) &= n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + o(\sqrt{n}).
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:second-order} removes the $o(n^{1/4})$ peak-amplitude cap of~\cite{CollinsPolyanskiy2019} in the scalar setting and resolves the open converse step of~\cite{PolyanskiyVerdu2011} under the minimal moment hypothesis required for $V < \infty$. Under one additional logarithmic moment, we pin down the universal third-order term.
+
+\begin{theorem}[Universal Exact Third-Order Coding Rate]\label{thm:third-order}
+Consider the coherent scalar fading channel~\eqref{eq:channel} with $P > 0$, $\Prob(H \neq 0) > 0$, and $\E[\ln^3(1 + P H^2)] < \infty$. For every fixed $\varepsilon \in (0, 1)$, under both the inequality block power constraint ($\le nP$) and the exact shell constraint ($= nP$),
+\begin{equation}\label{eq:thm-third}
+  \ln M^*_{\mathrm{av}}(n, P, \varepsilon)
+  = \ln M^*_{\mathrm{av},=}(n, P, \varepsilon) + O(1)
+  = n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + \tfrac{1}{2}\ln n + O(1),
+\end{equation}
+where the $O(1)$ remainder depends only on $(P_H, P, \varepsilon)$. Moreover, the upper bound holds for maximal error:
+\begin{equation}\label{eq:thm-third-max-up}
+  \ln M^*_{\mathrm{max}}(n, P, \varepsilon) \le n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + \tfrac{1}{2}\ln n + O(1).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Maximal-Error Third-Order Sandwich]\label{cor:max-error}
+Under the hypotheses of Theorem~\ref{thm:third-order}, for every fixed $\varepsilon \in (0, 1)$,
+\begin{equation}\label{eq:cor-max}
+  n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) - O(1)
+  \le \ln M^*_{\mathrm{max}}(n, P, \varepsilon)
+  \le n C + \sqrt{n V}\,\Phi^{-1}(\varepsilon) + \tfrac{1}{2}\ln n + O(1).
+\end{equation}
+\end{corollary}
+
+Next, we specialize to the Gaussian erasure channel (GEC) with activity probability $p \in (0,1)$, where the output is observed directly on $\R^n$ with erasures mapped to zero:
+\begin{equation}\label{eq:gec-model}
+  \widetilde{Y}_i = H_i (X_i + Z_i), \qquad H_i \stackrel{\text{i.i.d.}}{\sim} \mathrm{Bern}(p), \quad Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1),
+\end{equation}
+with $H^n$ and $Z^n$ independent. Denote its average-error optimal code sizes under $\le nP$ and $= nP$ by $\widetilde{M}^*_{\mathrm{av},p}(n,P,\varepsilon)$ and $\widetilde{M}^*_{\mathrm{av},p,=}(n,P,\varepsilon)$.
+
+\begin{theorem}[Gaussian Erasure Channel Specialization and Third-Cumulant Dichotomy]\label{thm:gec}
+Fix $p \in (0, 1)$, $P > 0$, and $\varepsilon \in (0, 1)$, and put $s = 1 + P$.
+\begin{enumerate}
+  \item \emph{(Operational equivalence.)} For every $n \ge 1$, the GEC~\eqref{eq:gec-model} and the coherent fading channel~\eqref{eq:channel} with $H \sim \mathrm{Bern}(p)$ satisfy
+  \[
+    \widetilde{M}^*_{\mathrm{av},p}(n, P, \varepsilon) = M^*_{\mathrm{av}}(n, P, \varepsilon),
+    \qquad
+    \widetilde{M}^*_{\mathrm{av},p,=}(n, P, \varepsilon) = M^*_{\mathrm{av},=}(n, P, \varepsilon).
+  \]
+  \item \emph{(Exact capacity, dispersion, and shell--fading gap.)} Both optimal code sizes satisfy
+  \begin{equation}\label{eq:gec-exp}
+    \ln \widetilde{M}^*_{\mathrm{av},p}(n, P, \varepsilon)
+    = n C_p + \sqrt{n V_p}\,\Phi^{-1}(\varepsilon) + \tfrac{1}{2}\ln n + O_{p,P,\varepsilon}(1),
+  \end{equation}
+  where $C_p = \tfrac{p}{2}\ln s$ and
+  \begin{equation}\label{eq:Vp-formula}
+    V_p = \frac{p(1-p)}{4}\ln^2 s + \frac{p P}{s} - \frac{p^2 P^2}{2 s^2}
+        = v_p(\sqrt{P}) + \frac{p(1-p) P^2}{2 s^2},
+  \end{equation}
+  with equal-energy variance $v_p(\sqrt{P}) = \tfrac{p(1-p)}{4}\ln^2 s + \tfrac{p P(P+2)}{2 s^2}$. In particular, at fair erasure probability $p = 1/2$,
+  \begin{equation}\label{eq:gec-half-gap}
+    V_{1/2} = \frac{\ln^2 s}{16} + \frac{P(3P+4)}{8 s^2} = v_{1/2}(\sqrt{P}) + \frac{P^2}{8 s^2} > v_{1/2}(\sqrt{P}),
+  \end{equation}
+  so for every $P > 0$ and $\varepsilon \in (0, 1/2)$ the normalized second-order backoff $(n C_{1/2} - \ln \widetilde{M}^*_{\mathrm{av},1/2})/(\sqrt{n}\,Q^{-1}(\varepsilon))$ converges to $\sqrt{V_{1/2}}$, strictly larger than $\sqrt{v_{1/2}(\sqrt{P})}$.
+  \item \emph{(Third-cumulant cancellation dichotomy.)} Under $W_x$ with $m(x) = \tfrac{1}{2}\ln s + (x^2 - P)/(2s)$ and $B_x = x Z/s - P(Z^2 - 1)/(2s)$, the third central moment $\kappa_3(x) := \E_{W_x}[(L_x - \E_{W_x}[L_x])^3]$ equals
+  \begin{equation}\label{eq:gec-kappa3}
+    \kappa_3(x) = p(1-p)(1-2p) m(x)^3 + 3 p(1-p) m(x)\,\E[B_x^2] + p\,\E[B_x^3],
+  \end{equation}
+  an even polynomial in $x$ whose $x^6$-coefficient is $p(1-p)(1-2p)/(8 s^3)$. On $(0,1)$, this leading coefficient vanishes if and only if $p = 1/2$, in which case $\deg(\kappa_3) = 4$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:gec-mc} illustrates the magnitude of the shell--fading coupling gap~\eqref{eq:gec-half-gap} at $p = 1/2$ across four SNR levels, together with an independent Monte Carlo cross-check of the per-symbol information-density variance $\Var(I(X^n; \widetilde{Y}^n))/n$ for uniform spherical shell codewords $\|X^n\|_2^2 = n P$ at $n = 4000$ ($S = 20\,000$ independent samples per $P$, NumPy PCG64 seed~2). Every empirical estimate agrees with $V_{1/2}(P)$ within $1.5$ standard errors and rejects $v_{1/2}(\sqrt{P})$ by $9$--$16$ standard errors.
+
+\begin{table}[!t]
+\centering
+\caption{Fair Gaussian Erasure Channel ($p = 1/2$): Exact Dispersion $V_{1/2}(P)$ vs.\ Flat-Energy Variance $v_{1/2}(\sqrt{P})$ and Shell Monte Carlo Check ($n = 4000$, $S = 20\,000$, Seed 2)}
+\label{tab:gec-mc}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+SNR $P$ & Capacity $C_{1/2}$ & Flat $v_{1/2}(\sqrt{P})$ & Gap $P^2/[8(1+P)^2]$ & True $V_{1/2}(P)$ & Shell MC $\widehat{V} \pm \mathrm{se}$ \\
+\midrule
+$0.5$ & $0.10137$ & $0.14916$ & $0.01389$ & $0.16305$ & $0.16431 \pm 0.00164$ \\
+$1.0$ & $0.17329$ & $0.21753$ & $0.03125$ & $0.24878$ & $0.24765 \pm 0.00248$ \\
+$3.0$ & $0.34657$ & $0.35449$ & $0.07031$ & $0.42480$ & $0.41868 \pm 0.00419$ \\
+$10.0$ & $0.59947$ & $0.60730$ & $0.10331$ & $0.71061$ & $0.72064 \pm 0.00721$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, to support complete formal verification of non-i.i.d.\ codeword-dependent normal approximations without characteristic-function machinery, we establish a self-contained Lindeberg replacement and tail-transfer theorem~\cite{Lindeberg1922} with explicit constants.
+
+\begin{theorem}[Non-i.i.d.\ Lindeberg Replacement and Tail Transfer]\label{thm:lindeberg}
+Let $(\Omega, \mathcal{F}, \mu)$ be a probability space, and let $f, f_1, f_2 : \R \to \R$ satisfy $f'(x) = f_1(x)$, $f_1'(x) = f_2(x)$ for all $x \in \R$, $|f| \le B_0$, $|f_1| \le B_1$, $|f_2| \le B_2$, and $|f_2(a) - f_2(b)| \le K |a - b|$ for all $a, b \in \R$.
+\begin{enumerate}
+  \item \emph{(Taylor remainder.)} For all $s, x \in \R$, $|f(s+x) - f(s) - f_1(s)x - \tfrac{1}{2}f_2(s)x^2| \le K |x|^3$.
+  \item \emph{(Single-step swap.)} If $S, X, G : \Omega \to \R$ are measurable with $S \perp X$, $S \perp G$, $\E[X] = \E[G]$, $\E[X^2] = \E[G^2]$, and $X, G \in L^3(\mu)$, then
+  \begin{equation}\label{eq:lindeberg-swap}
+    \bigl|\E[f(S + X)] - \E[f(S + G)]\bigr| \le K\bigl(\E[|X|^3] + \E[|G|^3]\bigr).
+  \end{equation}
+  \item \emph{(Telescoping replacement.)} If the $2n$ measurable variables $X_0,\dots,X_{n-1}, G_0,\dots,G_{n-1}$ are jointly independent, with $\E[X_i] = \E[G_i]$, $\E[X_i^2] = \E[G_i^2]$, and $X_i, G_i \in L^3(\mu)$ for each $i < n$, then
+  \begin{equation}\label{eq:lindeberg-tel}
+    \left|\E\!\left[f\!\left(\sum_{i=0}^{n-1} X_i\right)\right] - \E\!\left[f\!\left(\sum_{i=0}^{n-1} G_i\right)\right]\right|
+    \le K \sum_{i=0}^{n-1} \bigl(\E[|X_i|^3] + \E[|G_i|^3]\bigr).
+  \end{equation}
+  \item \emph{(Smooth-minorant tail transfer.)} For any measurable $S, T : \Omega \to \R$ and bounded measurable $g : \R \to \R$ satisfying $\ind_{(-\infty, \gamma - \delta]} \le g \le \ind_{(-\infty, \gamma]}$ and $|\E[g(S)] - \E[g(T)]| \le e$,
+  \begin{equation}\label{eq:tail-transfer}
+    \mu(S \le \gamma) \ge \mu(T \le \gamma - \delta) - e.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Explicit Quintic Smooth Minorant]\label{prop:quintic}
+Define $\varphi(t) = 0$ for $t \le 0$, $\varphi(t) = 1$ for $t \ge 1$, and $\varphi(t) = 10 t^3 - 15 t^4 + 6 t^5$ for $t \in (0, 1)$. For any $\gamma \in \R$ and $\delta > 0$, $f(x) := \varphi((\gamma - x)/\delta)$ satisfies all hypotheses of Theorem~\ref{thm:lindeberg} with $B_0 = 1$, $B_1 = 15/(8\delta)$, $B_2 = 10/(\sqrt{3}\,\delta^2)$, $K = 60/\delta^3$, and $\ind_{(-\infty, \gamma-\delta]} \le f \le \ind_{(-\infty, \gamma]}$. Consequently, under the hypotheses of Theorem~\ref{thm:lindeberg}(3),
+\begin{equation}\label{eq:quintic-tail}
+  \mu\!\left(\sum_{i=0}^{n-1} X_i \le \gamma\right)
+  \ge \mu\!\left(\sum_{i=0}^{n-1} G_i \le \gamma - \delta\right)
+      - \frac{60}{\delta^3} \sum_{i=0}^{n-1} \bigl(\E[|X_i|^3] + \E[|G_i|^3]\bigr).
+\end{equation}
+\end{proposition}
+
+\begin{remark}[Scope of Formal Verification]\label{rem:lean}
+Several core probabilistic and algebraic components of this paper have been formally verified in Lean~4 using Mathlib (relying solely on standard axioms): all four parts of Theorem~\ref{thm:lindeberg} (Taylor remainder, Lindeberg swap, $2n$-variable telescoping, and smooth-minorant tail transfer), the likelihood-tail sum inequality~\eqref{eq:meta-converse} of Lemma~\ref{lem:meta-converse}, the state-scaled Cauchy cap~\eqref{eq:cauchy-cap} of Lemma~\ref{lem:caps}, the Gaussian fourth-moment identity and fair-GEC variance gap~\eqref{eq:gec-half-gap}, and standalone algebraic verifications of the two-point cumulant expansions behind Theorem~\ref{thm:gec}(3). The full operational and asymptotic proofs of Theorems~\ref{thm:second-order}--\ref{thm:gec}, Corollary~\ref{cor:max-error}, Proposition~\ref{prop:moments} (for general fading laws), Proposition~\ref{prop:quintic}, Lemma~\ref{lem:caps}(2), and Lemmas~\ref{lem:two-freq}--\ref{lem:lindeberg-unif} are analytic proofs in this manuscript and are not yet formally verified in Lean~4; supplementary Lean~4 modules and symbolic/Monte Carlo scripts are archived at the repository URL in the author footnote.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:third-order}: Exact Third-Order Coding Rate}\label{sec:proof-third}
+
+Before entering technical estimates, we outline the architecture of the proof of Theorem~\ref{thm:third-order}. If $H^2 = h_0^2 > 0$ almost surely, the receiver replaces $Y_i$ by $\widetilde{Y}_i = \sgn(H_i) Y_i = h_0 X_i + \sgn(H_i) Z_i$, where $\widetilde{Z}_i = \sgn(H_i) Z_i \sim \mathcal{N}(0,1)$ is independent of $H_i$ and $X_i$. Since $(H^n, Y^n)$ and $(H^n, \widetilde{Y}^n)$ are bijectively related on $\{H_i \neq 0\ \forall i\}$ and $H^n$ is independent of $(\widetilde{Y}^n, M)$, averaging any fading decoder over $H^n$ via Fubini's theorem shows that $M^*_{\mathrm{av}}(n,P,\varepsilon)$ and $M^*_{\mathrm{av},=}(n,P,\varepsilon)$ equal those of the standard AWGN channel at SNR $P h_0^2$, while $M^*_{\mathrm{max,AWGN}}(n,Ph_0^2,\varepsilon) \le M^*_{\mathrm{max}}(n,P,\varepsilon) \le M^*_{\mathrm{av}}(n,P,\varepsilon)$. Hence~\eqref{eq:thm-third}--\eqref{eq:cor-max} follow from~\cite[Thm.~54]{PolyanskiyPoorVerdu2010} and~\cite[Thm.~1]{TanTomamichel2015}. Henceforth we assume $H^2$ is \emph{not} almost surely constant, so Proposition~\ref{prop:moments}(2) gives $a_4 = \Var(b(H)) > 0$ and $v(x) \asymp 1 + x^4$.
+
+\emph{Converse roadmap:} For each codeword $x^n$ in the power ball, split coordinates at $D_n^2 = K_0 \ln n$ into retained indices $S = \{i : x_i^2 \le D_n^2\}$ and spiky indices $J = S^{\mathrm{c}}$. A $n^{-2}$-weighted wide-Gaussian component $\mathcal{N}(0, 1 + nPh^2)$ caps each spiky coordinate by $c(H_i) + \tfrac{5}{2}\ln n + \tfrac{1}{2}$ (Lemma~\ref{lem:caps}(2)), while its energy cost $\beta x_i^2 \ge \beta K_0 \ln n$ produces a net mean deficit of at least $|J|\ln n$ whenever $\beta K_0 > 4$. On $S$, we form a three-component mixture ($\theta \in \{0, \pm A/\sqrt{n}\}$) of exponential tilts driven by two state-normalized, clamped Hermite statistics: a quartic variance proxy $F_n$ ($\E_{W_x}[F] = v(x)$) and a \emph{one-sided positive sextic tilt} $\eta B_n$ ($\E_{W_x}[B] = x^6$, $\eta = \lambda/n$). The quartic tilt cancels the $\Theta(\sqrt{n}|\Delta|)$ quantile mismatch from non-Gaussian variance deviations $\Delta = \sigma_{\mathrm{b}}^2/n - V$. Crucially, the single positive sextic tilt subtracts $\lambda A_6/n$ (where $A_6 = \sum_{i \in S} x_i^6$) from the mean at $O(1)$ log-normalizer cost, simultaneously overwhelming both the non-i.i.d.\ Berry--Esseen error $K_3(n + A_6)/\sigma_\theta^3$ and the tilt-induced standard-deviation perturbation $|\sigma_\theta - \sigma_{\mathrm{b}}| \le K_2(1 + A_6/n)$, with $c_0, K_2, K_3$ independent of $\lambda$. This yields a uniform $\varepsilon + c/\sqrt{n}$ lower-tail margin against one common reference $Q_n$, closing the converse via Lemma~\ref{lem:meta-converse}.
+
+\emph{Achievability roadmap:} Sample codewords from an i.i.d.\ $\mathcal{N}(0,P)$ vector conditioned on the thin energy annulus $\mathcal{E}_\delta = \{nP - \delta \le \|g\|_2^2 \le nP\}$ ($\delta \in (0,1]$). By Bayes' rule, the pairwise competitor exceedance probability reduces to an expectation under the unconditioned Gaussian posterior given $(h, y)$. Because $H^2$ is nonconstant, its support contains two separated intervals $I_1, I_2$, each populated by $\ge \alpha n$ coordinates with exponentially high probability. A two-frequency separation lemma shows that the joint posterior characteristic function of $(\|G^n\|_2^2, \|y - h \odot G^n\|_2^2)$ decays as $(1 + c'(t^2+u^2))^{-\alpha n/4}$ uniformly in $y$, yielding an $O(1/n)$ joint density bound by Fourier inversion. Integrating over the annulus width $\delta$ cancels $q_n(\delta) \asymp \delta/\sqrt{n}$ identically, giving the uniform pairwise bound $K e^{-\ell}/\sqrt{n}$. Combined with an averaged Berry--Esseen bound for the transmitted score and a $\delta \downarrow 0$ compactness limit, this gives~\eqref{eq:thm-third} with strict $O(n^{-1/2})$ error slack (which also implies Corollary~\ref{cor:max-error} by expurgation).
+
+\subsection{State-Normalized Hermite Statistics and Clamped Tilts}
+Let $\He_k$ denote the probabilists' Hermite polynomial:
+\[
+  \He_2(y) = y^2 - 1, \qquad
+  \He_4(y) = y^4 - 6 y^2 + 3, \qquad
+  \He_6(y) = y^6 - 15 y^4 + 45 y^2 - 15.
+\]
+Put $r(h) := h/\sqrt{s(h)}$ and $t(h,y) := y/\sqrt{s(h)}$. Notice $|r(h)| < P^{-1/2}$ for all $h \in \R$ and $\E[r(H)^{2j}] > 0$ for $j \in \{1,2,3\}$ since $\Prob(H \neq 0) > 0$. Define
+\begin{equation}\label{eq:F2j-def}
+  F_{2j}(h, y) := \frac{s(h)^{-j} \He_{2j}(y)}{\E[r(H)^{2j}]}, \qquad j = 1, 2, 3.
+\end{equation}
+Since $s(h) \ge 1$, expanding $s(h)^{-j} \He_{2j}(\sqrt{s(h)}\,t)$ yields a degree-$2j$ polynomial in $t = t(h,y)$ whose coefficients are polynomials in $s(h)^{-1} \in (0, 1]$, hence bounded uniformly in $h \in \R$. From the Hermite generating function $\E_Z[e^{u(hx+Z) - u^2/2}] = e^{uhx} = \sum_{k=0}^\infty (hx)^k u^k / k!$, equating coefficients yields $\E_Z[\He_{2j}(hx + Z)] = (hx)^{2j}$, so $\E_{W_x}[s(h)^{-j}\He_{2j}(Y) \mid H=h] = r(h)^{2j} x^{2j}$ and therefore $\E_{W_x}[F_{2j}] = x^{2j}$. Under $R$ (induced by $G \sim \mathcal{N}(0,P)$), conditional on $H = h$, $t(h, Y) \sim \mathcal{N}(0,1)$ and $\E_R[F_{2j}] = \E[G^{2j}] = (2j-1)!! P^j$. Putting
+\begin{equation}\label{eq:FB-def}
+  F := a_0 + a_2 F_2 + a_4 F_4, \qquad B := F_6,
+\end{equation}
+we obtain the exact moment identities
+\begin{equation}\label{eq:FB-moments}
+  \E_{W_x}[F] = v(x), \qquad \E_{W_x}[B] = x^6, \qquad \E_R[F] = V, \qquad \E_R[B] = 15 P^3.
+\end{equation}
+Under $W_x$, $t(H, Y) = r(H) x + Z/\sqrt{s(H)}$ with $|r(H)| \le P^{-1/2}$ and $s(H)^{-1/2} \le 1$, so for every fixed $q \ge 1$, $\|F\|_{L^q(W_x)} = O_q(1 + x^4)$ and $\|B\|_{L^q(W_x)} = O_q(1 + |x|^6)$ uniformly in $x \in \R$, while $\|F\|_{L^q(R)} = O_q(1)$ and $\|B\|_{L^q(R)} = O_q(1)$.
+
+Fix $K_0 > 4/\beta$ and define $D_n^2 := K_0 \ln n$. For any codeword $x^n$ with $\|x^n\|_2^2 \le n P$, partition $\{1,\dots,n\}$ into
+\begin{equation}\label{eq:SJ-split}
+  S := \{i : x_i^2 \le D_n^2\}, \qquad J := \{1,\dots,n\} \setminus S,
+\end{equation}
+so $|J| \le n P / D_n^2 = O(n / \ln n)$. For a sufficiently large constant $K_1 > \sqrt{K_0/P}$, set $T_n := K_1 \sqrt{\ln n}$ and define the clamped statistics $F_n(h, y)$ and $B_n(h, y)$ by replacing $t = t(h, y)$ with $\tau_n(t) := \max(-T_n, \min(T_n, t))$ in the polynomial representations of $F$ and $B$ in $(h, t)$. Since $|\tau_n(t)| \le \min(|t|, T_n)$, clamping preserves all polynomial $L^q(W_x)$ and $L^q(R)$ bounds while enforcing the uniform deterministic bounds
+\begin{equation}\label{eq:clamped-unif}
+  |F_n(h, y)| \le C_F (1 + \ln^2 n), \qquad |B_n(h, y)| \le C_B (1 + \ln^3 n) \qquad \forall (h, y) \in \R^2.
+\end{equation}
+As verified in Appendix~\ref{app:moments} (Lemma~\ref{lem:clamping}), choosing $K_1$ sufficiently large ensures that uniformly over $x^2 \le D_n^2$ and also under $R$,
+\begin{equation}\label{eq:clamping-err}
+  \E_{W_x}[|F_n - F|] + \E_{W_x}[|B_n - B|] + \E_R[|F_n - F|] + \E_R[|B_n - B|] = O(n^{-4}).
+\end{equation}
+
+\subsection{Converse Proof of Theorem~\ref{thm:third-order}}
+All implicit constants below may depend on $(P_H, P, \varepsilon)$, and we track dependence on the sextic tilt parameter $\lambda > 0$ explicitly to prevent circularity. Fix $A := |z|/\sqrt{V} + 2$. For a parameter $\lambda > 0$ to be selected below, set $\eta := \lambda / n$ and consider the three quartic tilt values $\theta \in \{0, \pm A/\sqrt{n}\}$. For each such $\theta$, define the tilted single-use law
+\[
+  dR_{n,\theta}^{\mathrm{tilt}} = \exp\bigl(\theta F_n + \eta B_n - \psi_n(\theta)\bigr)\, dR,
+  \qquad
+  \psi_n(\theta) := \ln \E_R\bigl[e^{\theta F_n + \eta B_n}\bigr].
+\]
+By~\eqref{eq:clamped-unif}, $|\theta F_n + \eta B_n| = O_{A,\lambda}(n^{-1/2}\ln^2 n + n^{-1}\ln^3 n) \to 0$ uniformly on $\R^2$. Once $|\theta F_n + \eta B_n| \le 1$ everywhere, applying $e^u \le 1 + u + u^2$ (valid on $[-1, 1]$ since $e - 2 < 1$), $\ln(1 + w) \le w$,~\eqref{eq:FB-moments},~\eqref{eq:clamping-err}, and the $n$-independent bounds $\E_R[F_n^2] = O(1)$, $\E_R[B_n^2] = O(1)$ gives
+\begin{equation}\label{eq:psi-bound}
+  \psi_n(\theta) \le \theta V + 15 \eta P^3 + O_{A,\lambda}(n^{-1}).
+\end{equation}
+
+For $n \ge 2$, mix each tilted law with the wide-Gaussian component $R_n^{\mathrm{wide}}$ of Lemma~\ref{lem:caps}(2):
+\[
+  R_{n,\theta} := (1 - n^{-2}) R_{n,\theta}^{\mathrm{tilt}} + n^{-2} R_n^{\mathrm{wide}},
+\]
+and define the \emph{common} $n$-use reference output distribution as the uniform three-component mixture
+\begin{equation}\label{eq:Qn-def}
+  Q_n := \frac{1}{3} \sum_{\theta \in \{0, \pm A/\sqrt{n}\}} R_{n,\theta}^{\otimes n}.
+\end{equation}
+For any codeword $x^n$ with $\|x^n\|_2^2 \le nP$ and any choice of $\theta \in \{0, \pm A/\sqrt{n}\}$, mixture dominance against $Q_n$, the tilted component on $S$, and Lemma~\ref{lem:caps}(2) on $J$ give the pointwise bound
+\begin{equation}\label{eq:Utheta-bound}
+  \ln \frac{dW_{x^n}}{dQ_n}(H^n, Y^n) \le U_\theta + \ln 3,
+\end{equation}
+where $U_\theta$ is the sum of independent coordinates
+\begin{equation}\label{eq:Utheta-def}
+  U_\theta := \sum_{i \in S} \bigl(L_{x_i} - \theta F_n(H_i, Y_i) - \eta B_n(H_i, Y_i)\bigr)
+              + |S|\psi_n(\theta)
+              + \sum_{i \in J} \bigl(c(H_i) + \tfrac{5}{2}\ln n + \tfrac{1}{2}\bigr)
+              - n \ln(1 - n^{-2}).
+\end{equation}
+
+\emph{Mean bound:} Let $\mu_\theta := \E_{W_{x^n}}[U_\theta]$ and $\sigma_\theta^2 := \Var_{W_{x^n}}(U_\theta)$, and denote the untilted ($\theta = \eta = 0$) baseline variance by $\sigma_{\mathrm{b}}^2 := \sum_{i \in S} v(x_i) + |J|\Var(c(H))$. Define
+\[
+  \Delta := \frac{\sigma_{\mathrm{b}}^2}{n} - V, \qquad A_6 := \sum_{i \in S} x_i^6.
+\]
+Using Proposition~\ref{prop:moments}(1) and $\sum_{i \in S} x_i^2 \le n P - |J| D_n^2$, the untilted baseline mean satisfies
+\begin{align*}
+  \mu_{\mathrm{b}}
+  &= n C + \beta\!\left(\sum_{i \in S} x_i^2 - |S| P\right) + |J|\bigl(\tfrac{5}{2}\ln n + \tfrac{1}{2}\bigr) - n\ln(1 - n^{-2}) \\
+  &\le n C - |J|\Bigl(\bigl(\beta K_0 - \tfrac{5}{2}\bigr)\ln n - \tfrac{1}{2} - \beta P\Bigr) + O(n^{-1})
+  \le n C - |J|\ln n + O(n^{-1})
+\end{align*}
+for all sufficiently large $n$, because $\beta K_0 > 4$. Combining this with~\eqref{eq:FB-moments},~\eqref{eq:clamping-err},~\eqref{eq:psi-bound}, and the identity $\sum_{i \in S} v(x_i) - |S|V = n\Delta + |J|(V - \Var(c(H)))$ gives
+\begin{equation}\label{eq:mu-theta}
+  \mu_\theta \le n C - n \theta \Delta - \frac{\lambda}{n} A_6 + O_{A,\lambda}(1),
+\end{equation}
+because $|\theta|\,|J|\,|V - \Var(c(H))| \le |J|\ln n$ for all large $n$ regardless of the sign of $\theta$, while $|S| \cdot 15 \eta P^3 \le 15 \lambda P^3 = O_\lambda(1)$.
+
+\emph{Variance perturbation and Berry--Esseen bound (constants independent of $\lambda$):} For $i \in S$, write the centered $i$-th summand of $U_\theta$ as $\widetilde{L}_i + W_i$, where $\widetilde{L}_i = L_{x_i} - \E[L_{x_i}]$ and
+\[
+  W_i := -\theta\bigl(F_n(H_i, Y_i) - \E[F_n]\bigr) - \eta\bigl(B_n(H_i, Y_i) - \E[B_n]\bigr).
+\]
+For $q \in \{2, 3\}$, since $1 + x_i^6 \le (1 + x_i^4)(1 + D_n^2)$ on $S$, we have
+\[
+  \|W_i\|_{L^q(W_{x_i})} \le \frac{C_q A}{\sqrt{n}}(1 + x_i^4) + \frac{\lambda(1 + D_n^2)}{\sqrt{n}}\,\frac{C_q'}{\sqrt{n}}(1 + x_i^4).
+\]
+For any fixed $\lambda > 0$, once $n \ge n_0(\lambda)$ we have $\lambda(1 + D_n^2)/\sqrt{n} \le 1$, so $\|W_i\|_q \le C_q'' (A + 1)(1 + x_i^4)/\sqrt{n}$ with $C_q''$ \emph{independent of $\lambda$}. Since $v(x_i) \asymp 1 + x_i^4$ and $(1 + D_n^2)/\sqrt{n} \to 0$, we have $\|W_i\|_2 \le \tfrac{1}{2}\sqrt{v(x_i)}$ uniformly on $S$ for large $n$. By the triangle and reverse triangle inequalities in $L^2$, $\tfrac{1}{4} v(x_i) \le \Var(\widetilde{L}_i + W_i) \le \tfrac{9}{4} v(x_i)$ for $i \in S$, while the $J$-summands are untouched. Because $|S| = n - |J| \ge n/2$ eventually, this yields
+\begin{equation}\label{eq:sigma-comp}
+  \tfrac{1}{4}\sigma_{\mathrm{b}}^2 \le \sigma_\theta^2 \le \tfrac{9}{4}\sigma_{\mathrm{b}}^2, \qquad \sigma_\theta^2 \ge c_0 n,
+\end{equation}
+where $c_0 := a_0 / 8 > 0$ is independent of $\lambda$. Furthermore, for each $i \in S$,
+\[
+  \bigl|\Var(\widetilde{L}_i + W_i) - v(x_i)\bigr|
+  \le 2\sqrt{v(x_i)}\,\|W_i\|_2 + \|W_i\|_2^2
+  \le \frac{C' (1 + x_i^6)}{\sqrt{n}}
+\]
+for large $n$ (with $C'$ independent of $\lambda$, using $(1+x_i^4)^2/n \le [(1+D_n^2)/\sqrt{n}](1+x_i^6)/\sqrt{n}$). Summing over $i \in S$ and dividing by $\sigma_\theta + \sigma_{\mathrm{b}} \ge 2\sqrt{c_0 n}$ gives
+\begin{equation}\label{eq:sigma-diff}
+  |\sigma_\theta - \sigma_{\mathrm{b}}| = \frac{|\sigma_\theta^2 - \sigma_{\mathrm{b}}^2|}{\sigma_\theta + \sigma_{\mathrm{b}}} \le K_2\!\left(1 + \frac{A_6}{n}\right),
+\end{equation}
+with $K_2$ independent of $\lambda$. Similarly, $\|\widetilde{L}_i + W_i\|_3 \le \|\widetilde{L}_i\|_3 + \|W_i\|_3 \le C_L'(1 + x_i^2)$ on $S$ (by Proposition~\ref{prop:moments}(4) and $(1+D_n^2)/\sqrt{n} \le 1$) and $\|c(H_i) - C\|_3 = O(1)$ on $J$, so the sum of centered third absolute moments of $U_\theta$ is at most $C_{\mathrm{m}}(n + A_6)$. By the non-i.i.d.\ Berry--Esseen theorem~\cite{Esseen1945,Shevtsova2010},
+\begin{equation}\label{eq:BE-third}
+  \sup_{u \in \R} \bigl|\Prob_{W_{x^n}}\{U_\theta \le \mu_\theta + u \sigma_\theta\} - \Phi(u)\bigr|
+  \le \frac{K_3 (n + A_6)}{\sigma_\theta^3},
+\end{equation}
+where $K_3$ is also independent of $\lambda$. Note that $A_6 \le D_n^2 \sum_{i \in S} x_i^4 \le (D_n^2/a_4)\sigma_{\mathrm{b}}^2 \le (4 D_n^2/a_4)\sigma_\theta^2$, so the right-hand side of~\eqref{eq:BE-third} is uniformly $O(\ln n / \sqrt{n})$ over the entire power ball.
+
+\emph{Tilt selection and uniform tail margin:} Put $a_* := n C + z\sqrt{n V}$, and for each codeword $x^n$ select $\theta := A \sgn(\Delta)/\sqrt{n} \in \{0, \pm A/\sqrt{n}\}$ (with $\sgn(0) = 0$). Using $|\sigma_{\mathrm{b}} - \sqrt{n V}| = n|\Delta|/(\sigma_{\mathrm{b}} + \sqrt{n V}) \le \sqrt{n}|\Delta|/\sqrt{V}$ together with~\eqref{eq:mu-theta},~\eqref{eq:sigma-diff}, and $A - |z|/\sqrt{V} = 2 > 1$, we obtain
+\begin{equation}\label{eq:quantile-master}
+  \mu_\theta + z \sigma_\theta
+  \le a_* - \sqrt{n}\,|\Delta| - (\lambda - |z| K_2)\frac{A_6}{n} + K_4(\lambda).
+\end{equation}
+Let $\phi_* := \min_{u \in [z, z+1]} \phi(u) > 0$. Now fix
+\[
+  \lambda := |z| K_2 + \frac{K_3}{c_0 \phi_*} + 1,
+  \qquad
+  K_5 := K_4(\lambda) + \ln 3 + \frac{K_3}{c_0 \phi_*} + 1,
+  \qquad
+  a := a_* + K_5.
+\]
+Let $u_0 := (a - \ln 3 - \mu_\theta)/\sigma_\theta$. We analyze two exhaustive variance branches:
+\begin{itemize}
+  \item \emph{Branch 1 ($\sigma_{\mathrm{b}}^2 \le 2 n V$):} By~\eqref{eq:sigma-comp}, $\sigma_\theta \le \sqrt{9 V / 2}\sqrt{n}$ and $A_6 \le (2 V K_0 / a_4) n \ln n = O(n \ln n)$. By~\eqref{eq:quantile-master}, $u_0 \ge z + \tilde{\delta}$, where
+  \[
+    \tilde{\delta} := \frac{K_5 - K_4(\lambda) - \ln 3 + (\lambda - |z| K_2) A_6/n}{\sigma_\theta}
+    = \left(\frac{K_3}{c_0 \phi_*} + 1\right)\frac{1 + A_6/n}{\sigma_\theta}.
+  \]
+  Since $\tilde{\delta} = O(\ln n / \sqrt{n}) \to 0$, we have $\tilde{\delta} \in (0, 1]$ for all large $n$. By monotonicity of $\Phi$ and $\sigma_\theta^2 \ge c_0 n$,
+  \begin{align*}
+    \Phi(u_0) - \Phi(z)
+    &\ge \Phi(z + \tilde{\delta}) - \Phi(z) \ge \phi_* \tilde{\delta} \\
+    &= \frac{K_3 (1 + A_6/n)}{c_0 \sigma_\theta} + \frac{\phi_* (1 + A_6/n)}{\sigma_\theta}
+    \ge \frac{K_3 (n + A_6)}{\sigma_\theta^3} + \frac{\phi_*}{\sigma_\theta}.
+  \end{align*}
+  Hence~\eqref{eq:BE-third} gives $\Prob_{W_{x^n}}\{U_\theta \le a - \ln 3\} \ge \varepsilon + \phi_*/\sigma_\theta \ge \varepsilon + c/\sqrt{n}$ with $c := \phi_*/\sqrt{9 V / 2} > 0$.
+  \item \emph{Branch 2 ($\sigma_{\mathrm{b}}^2 > 2 n V$):} Here $\Delta > V$ and $\sigma_{\mathrm{b}}^2 = n(V + \Delta) < 2 n \Delta$, so~\eqref{eq:sigma-comp} yields $\sigma_\theta \le \sqrt{9/2}\sqrt{n\Delta}$. By~\eqref{eq:quantile-master} (dropping the nonpositive $A_6$ term since $\lambda > |z| K_2$),
+  \[
+    u_0 - z \ge \frac{\sqrt{n}\,\Delta + K_5 - K_4(\lambda) - \ln 3}{\sigma_\theta}
+    \ge \sqrt{\frac{2 \Delta}{9}} > \sqrt{\frac{2 V}{9}} > 0.
+  \]
+  Thus $\Phi(u_0) - \Phi(z)$ is bounded below by a positive constant, which overwhelms the uniform $O(\ln n / \sqrt{n})$ Berry--Esseen error in~\eqref{eq:BE-third} and yields $\Prob_{W_{x^n}}\{U_\theta \le a - \ln 3\} \ge \varepsilon + c/\sqrt{n}$ for all large $n$.
+\end{itemize}
+By~\eqref{eq:Utheta-bound}, every codeword in the power ball satisfies $W_{x^n}\{\ln(dW_{x^n}/dQ_n) \le a\} \ge \varepsilon + c/\sqrt{n}$ for all sufficiently large $n$. Applying Lemma~\ref{lem:meta-converse} with $\delta = c/\sqrt{n}$ yields
+\[
+  \ln M^*_{\mathrm{max}}(n, P, \varepsilon) \le \ln M^*_{\mathrm{av}}(n, P, \varepsilon)
+  \le a + \tfrac{1}{2}\ln n - \ln c = n C + \sqrt{n V}\,z + \tfrac{1}{2}\ln n + O(1),
+\]
+proving~\eqref{eq:thm-third-max-up} and the upper bound of~\eqref{eq:thm-third}.
+
+\subsection{Achievability Proof of Theorem~\ref{thm:third-order} and Proof of Corollary~\ref{cor:max-error}}
+For $\delta \in (0, 1]$, let $G^n \sim \mathcal{N}(0, P I_n)$, define the energy annulus $\mathcal{E}_\delta := \{g \in \R^n : nP - \delta \le \|g\|_2^2 \le nP\}$, and put $q_n(\delta) := \Prob(G^n \in \mathcal{E}_\delta)$. Since $\|G^n\|_2^2 / P \sim \chi_n^2$, Stirling's formula gives density $f_{P\chi_n^2}(nP) = (1 + o(1))/(2P\sqrt{\pi n})$, and the density ratio $f_{P\chi_n^2}(t)/f_{P\chi_n^2}(nP) \to 1$ uniformly on $[nP - 1, nP]$; hence
+\begin{equation}\label{eq:qn-asymp}
+  c_q \frac{\delta}{\sqrt{n}} \le q_n(\delta) \le C_q \frac{\delta}{\sqrt{n}} \qquad \forall \delta \in (0, 1]
+\end{equation}
+for positive constants $c_q, C_q$ (depending only on $P$) and all large $n$. Let $P_{X^n}$ denote the law of $G^n$ conditioned on $\mathcal{E}_\delta$.
+
+For any input $g \in \R^n$ and observation $(h, y) \in \R^n \times \R^n$, denote the information-density score by
+\begin{equation}\label{eq:score-def}
+  I(g; h, y) := \ln \frac{dW_g}{dR^{\otimes n}}(h, y) = \sum_{i=1}^n \left(c(h_i) + \frac{y_i^2}{2 s(h_i)} - \frac{(y_i - h_i g_i)^2}{2}\right).
+\end{equation}
+Because $R^{\otimes n}$ is the exact output marginal induced by the unconditioned prior $G^n \sim \mathcal{N}(0, P I_n)$, Bayes' rule gives $dP_{G^n \mid H^n=h, Y^n=y}(g) = e^{I(g; h, y)}\,dP_{G^n}(g)$. Completing the square coordinatewise shows that under $P_{G^n \mid h, y}$, the coordinates $G_1, \dots, G_n$ are independent with
+\begin{equation}\label{eq:posterior-law}
+  G_i \mid (H_i = h_i, Y_i = y_i) \sim \mathcal{N}\!\left(\frac{P h_i y_i}{s(h_i)},\ \frac{P}{s(h_i)}\right).
+\end{equation}
+Consequently, for an independent competitor $\bar{X} \sim P_{X^n}$ and any threshold $\ell \in \R$,
+\begin{equation}\label{eq:bayes-tail}
+  \Prob\bigl\{I(\bar{X}; h, y) \ge \ell\bigr\}
+  = q_n(\delta)^{-1} \E_{G^n \mid h, y}\!\left[e^{-I(G^n; h, y)} \ind_{\mathcal{E}_\delta}(G^n) \ind_{\{I(G^n; h, y) \ge \ell\}}\right].
+\end{equation}
+
+\emph{Two-band joint posterior density bound:} Because $H^2$ is nonconstant, its support contains two distinct points $0 \le r_1 < r_2$. Put $d := (r_2 - r_1)/3 > 0$, $I_1 := [\max(0, r_1 - d), r_1 + d]$, $I_2 := [r_2 - d, r_2 + d]$, and $L := r_2 + d$. Then $I_1, I_2 \subset [0, L]$ are separated by gap $d$, and $p_{\min} := \min(\Prob(H^2 \in I_1), \Prob(H^2 \in I_2)) > 0$. Set $\alpha := p_{\min}/2 > 0$ and define the typical state event
+\[
+  \mathcal{G}_n := \bigl\{h \in \R^n : |\{i : h_i^2 \in I_1\}| \ge \alpha n \text{ and } |\{i : h_i^2 \in I_2\}| \ge \alpha n\bigr\}.
+\]
+By Hoeffding's inequality, $\Prob(H^n \notin \mathcal{G}_n) \le 2 e^{-c_1 n}$ for a constant $c_1 > 0$. The core geometric estimate is the following lemma, proved in Appendix~\ref{app:two-freq}.
+
+\begin{lemma}[Two-Frequency Separation and Posterior Joint Density]\label{lem:two-freq}
+\begin{enumerate}
+  \item For all $t, u, q_1, q_2, d, L \in \R$ with $d > 0$, $0 \le q_1 \le L$, and $q_2 - q_1 \ge d$,
+  \begin{equation}\label{eq:two-freq}
+    \max\bigl(|t + q_1 u|,\, |t + q_2 u|\bigr) \ge \kappa (|t| + |u|), \qquad \kappa := \frac{d}{2(L + 1 + d)}.
+  \end{equation}
+  \item For every $h \in \mathcal{G}_n$, every $y \in \R^n$, and all $n$ with $\alpha n \ge 8$, the pair $(\|G^n\|_2^2, I(G^n; h, y))$ under $P_{G^n \mid h, y}$ admits a continuous joint density $p_{\mathrm{E},\mathrm{I}}(\cdot, \cdot \mid h, y)$ bounded uniformly by
+  \begin{equation}\label{eq:joint-density-bound}
+    \sup_{(s_1, w) \in \R^2} p_{\mathrm{E},\mathrm{I}}(s_1, w \mid h, y) \le \frac{C_{\mathrm{J}}}{n},
+  \end{equation}
+  where $C_{\mathrm{J}} > 0$ depends only on $(P_H, P)$.
+\end{enumerate}
+\end{lemma}
+
+Substituting~\eqref{eq:qn-asymp} and~\eqref{eq:joint-density-bound} into~\eqref{eq:bayes-tail} immediately yields the $\delta$-independent competitor bound: for every $h \in \mathcal{G}_n$, $y \in \R^n$, $\ell \in \R$, and $\delta \in (0, 1]$,
+\begin{equation}\label{eq:pairwise-bound}
+  \Prob\bigl\{I(\bar{X}; h, y) \ge \ell\bigr\}
+  \le \frac{1}{c_q \delta / \sqrt{n}} \int_{nP - \delta}^{nP} \int_\ell^\infty e^{-w} \frac{C_{\mathrm{J}}}{n}\, dw\, ds_1
+  = \frac{K e^{-\ell}}{\sqrt{n}}, \qquad K := \frac{C_{\mathrm{J}}}{c_q}.
+\end{equation}
+
+\emph{Uniform Berry--Esseen for the transmitted score and RCU bound:} Let $T := I(X^n; H^n, Y^n)$ for the transmitted pair $(X^n, H^n, Y^n)$ with $X^n \sim P_{X^n}$. As proved in Appendix~\ref{app:moments} (Lemma~\ref{lem:shell-moments}), spherical symmetry of the conditioned Gaussian prior implies $\E|n^{-1}\sum_{i=1}^n X_i^4 - 3 P^2| = O(n^{-1/2})$ and $\E[\sum_{i=1}^n X_i^6] = O(n)$ uniformly in $\delta \in (0, 1]$, which together with conditional Berry--Esseen and bounded derivatives of $w \mapsto \Phi(y/\sqrt{w})$ on $w \ge a_0$ yields
+\begin{equation}\label{eq:shell-BE}
+  \sup_{t \in \R} \left|\Prob(T \le t) - \Phi\!\left(\frac{t - nC}{\sqrt{nV}}\right)\right| \le \frac{C_T}{\sqrt{n}},
+\end{equation}
+uniformly in $\delta \in (0, 1]$.
+
+Draw $M$ independent codewords $X^n(1), \dots, X^n(M) \stackrel{\text{i.i.d.}}{\sim} P_{X^n}$ and decode via the measurable maximum-score decoder $\arg\max_m I(X^n(m); H^n, Y^n)$ (breaking ties by smallest index). By the random-coding union bound~\cite[Thm.~16]{PolyanskiyPoorVerdu2010} and~\eqref{eq:pairwise-bound}, with $a := \ln M - \tfrac{1}{2}\ln n + \ln K$,
+\begin{align*}
+  \E[P_{e,\mathrm{av}}]
+  &\le \Prob(H^n \notin \mathcal{G}_n) + \E\!\left[\min\!\left(1,\, (M-1)\frac{K e^{-T}}{\sqrt{n}}\right)\right] \\
+  &\le 2 e^{-c_1 n} + \Prob(T \le a) + \E\!\left[e^{a - T} \ind_{\{T > a\}}\right].
+\end{align*}
+Partitioning $\{T > a\}$ into unit intervals $(a + j, a + j + 1]$ ($j \ge 0$),~\eqref{eq:shell-BE} implies $\Prob(a + j < T \le a + j + 1) \le [(2\pi V)^{-1/2} + 2 C_T]/\sqrt{n}$, so summing $\sum_{j=0}^\infty e^{-j} = e/(e-1)$ bounds the last expectation by $C_R/\sqrt{n}$. Choosing
+\[
+  M = \left\lfloor \exp\!\left(n C + z\sqrt{n V} + \tfrac{1}{2}\ln n - K_6\right) \right\rfloor
+\]
+gives $a \le n C + z\sqrt{n V} + \ln K - K_6$. Since $\phi(z) > 0$, taking $K_6$ sufficiently large (independent of $\delta$ and $n$) ensures $\Phi((a - nC)/\sqrt{nV}) \le \varepsilon - (C_T + C_R + 1)/\sqrt{n}$, whence
+\begin{equation}\label{eq:strict-slack}
+  \E[P_{e,\mathrm{av}}] \le \varepsilon - \frac{1}{2\sqrt{n}}
+\end{equation}
+for all sufficiently large $n$ and all $\delta \in (0, 1]$. Consequently, for every $\delta \in (0, 1]$, a deterministic codebook of size $M$ exists in $\mathcal{E}_\delta^M$ with maximum-likelihood (ML) average error at most $\varepsilon - (2\sqrt{n})^{-1}$.
+
+\emph{Exact power constraint ($\|x^n(m)\|_2^2 = nP$):} Fix a large $n$ and this $M$. For each integer $k \ge 1$, take a deterministic codebook $\mathcal{C}_k = (x^{(k)}(1), \dots, x^{(k)}(M))$ in $\mathcal{E}_{1/k}^M$ with ML average error at most $\varepsilon - (2\sqrt{n})^{-1}$. Since $(\overline{B}_2(0, \sqrt{nP}))^M$ is compact, a subsequence $\mathcal{C}_{k_j}$ converges to some $\mathcal{C}^* = (x^*(1), \dots, x^*(M))$ with $\|x^*(m)\|_2^2 = n P$ for all $m$. For each fixed $h \in \R^n$ and $m$, the conditional Gaussian channel rows satisfy
+\[
+  \|W_{x^{(k_j)}(m)}(\cdot \mid h) - W_{x^*(m)}(\cdot \mid h)\|_{\TV}
+  = 2\Phi\!\left(\frac{\|h \odot (x^{(k_j)}(m) - x^*(m))\|_2}{2}\right) - 1 \to 0
+\]
+as $j \to \infty$, bounded by $1$. By dominated convergence over $H^n \sim P_H^{\otimes n}$, $\|W_{x^{(k_j)}(m)} - W_{x^*(m)}\|_{\TV} \to 0$ for each $m = 1, \dots, M$ (even when $H$ is unbounded). Because the optimal ML average error is $1$-Lipschitz in $\frac{1}{M}\sum_{m=1}^M \|W_{x(m)} - W_{x'(m)}\|_{\TV}$, $\mathcal{C}^*$ attains ML average error at most $\varepsilon - (2\sqrt{n})^{-1} < \varepsilon$, completing the proof of Theorem~\ref{thm:third-order}.
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:max-error}]
+If $H^2$ is almost surely constant, the result reduces to AWGN as noted at the start of Section~\ref{sec:proof-third}~\cite[Thm.~54]{PolyanskiyPoorVerdu2010}. Otherwise, take a deterministic code of size $M = \lfloor \exp(nC + z\sqrt{nV} + \tfrac{1}{2}\ln n - K_6)\rfloor$ satisfying $P_{e,\mathrm{av}} \le \varepsilon - (2\sqrt{n})^{-1}$ from~\eqref{eq:strict-slack}. Let $\alpha$ be the fraction of messages $m \in \{1,\dots,M\}$ whose individual error $e_m$ satisfies $e_m \le \varepsilon$. Then $(1 - \alpha)\varepsilon \le \frac{1}{M}\sum_{m=1}^M e_m \le \varepsilon - (2\sqrt{n})^{-1}$, whence $\alpha \ge (2\varepsilon\sqrt{n})^{-1}$. Retaining only the $\alpha M$ messages with $e_m \le \varepsilon$ and redirecting discarded decoder outputs to any retained message produces a maximal-error code of size at least $M/(2\varepsilon\sqrt{n}) = \exp(nC + z\sqrt{nV} - O(1))$. Combined with~\eqref{eq:thm-third-max-up}, this proves~\eqref{eq:cor-max}.
+\end{IEEEproof}
+
+\section{Proof of Theorem~\ref{thm:second-order}: Second-Order Expansion Under Finite Second Logarithmic Moment}\label{sec:proof-second}
+
+Assume now only $\E[c(H)^2] < \infty$ (with $P > 0$ and $\Prob(H \neq 0) > 0$). As in Section~\ref{sec:proof-third}, if $H^2$ is almost surely constant then sign-stripping reduces to AWGN~\cite{PolyanskiyPoorVerdu2010}, so assume $H^2$ is nonconstant ($a_4 > 0$, $v(x) \asymp 1 + x^4$).
+
+\subsection{Converse Under Finite Second Logarithmic Moment}
+Let $K$ be the state-scaled Cauchy single-use law of Lemma~\ref{lem:caps}(1), and for $n \ge 2$ put $R_n := (1 - n^{-2}) R + n^{-2} K$. Fix an integer $k \ge 1$ large enough that the gain band $B := \{h \in \R : k^{-1} \le |h| \le k\}$ has positive probability $p_B := \Prob(H \in B) > 0$, and put $s_* := P + k^2$. We build one codeword-independent reference probability measure $Q_n$ by mixing $R_n^{\otimes n}$ with two countable families of $n$-fold product measures, using fixed positive weights summing to $1$ independent of $n$:
+\begin{enumerate}
+  \item \emph{Band-restricted Fourier tilts:} For each rational $t \in \mathbb{Q}$, let $f$ be either the real or imaginary part of $\ind_B(h) e^{i t y / h}$ (zero outside $B$), and for each nonzero rational $\theta \in \mathbb{Q} \setminus \{0\}$, include $R_{n,f,\theta}^{\otimes n}$ where $dR_{n,f,\theta} := \exp(\theta f - \psi_{n,f}(\theta))\, dR_n$ and $\psi_{n,f}(\theta) := \ln \int e^{\theta f}\, dR_n$.
+  \item \emph{Dyadic tail tilts:} For each integer $\ell \ge 0$ with $j = 2^\ell$, define
+  \[
+    f_j(h, y) := \ind_{\{h \in B,\, |y/h| \ge j/2\}}, \qquad \theta_j := \frac{j^2}{16 s_*}, \qquad \psi_j := \ln \int e^{\theta_j f_j}\, dR.
+  \]
+  Under $R$ conditioned on $h \in B$, $Y/h \sim \mathcal{N}(0, P + h^{-2})$ has variance at most $s_*$, so $\Prob_R(|Y/h| \ge j/2 \mid H=h) \le 2 e^{-j^2/(8 s_*)}$ and thus $\psi_j \le \ln(1 + 2 e^{\theta_j} e^{-j^2/(8 s_*)}) \le 2 e^{-j^2/(16 s_*)}$. Include the product law $\bigl((1 - n^{-2}) e^{\theta_j f_j - \psi_j} R + n^{-2} K\bigr)^{\otimes n}$ with weight proportional to $(\ell + 1)^{-2}$.
+\end{enumerate}
+Crucially, the tail components tilt $R$ \emph{before} mixing with the Cauchy component $K$, keeping $\psi_j$ exponentially small while preserving the uniform Cauchy cap~\eqref{eq:cauchy-llr} on spiky coordinates.
+
+For any codeword $x^n$ in the power ball, split coordinates into $S := \{i : |x_i| \le \ln n\}$ and $J := S^{\mathrm{c}}$ (so $|J| \le n P / (\ln n)^2$). By Lemma~\ref{lem:caps}(1) on $J$ and the $R$-component on $S$, the log-likelihood against $R_n^{\otimes n}$ is bounded above by
+\begin{equation}\label{eq:Un-second}
+  U_n := \sum_{i \in S} L_{x_i}(H_i, Y_i) + \sum_{i \in J} \bigl(c(H_i) + 3\ln n + \ln(15\pi)\bigr) - n\ln(1 - n^{-2}).
+\end{equation}
+Since $nP - \sum_{i \in S} x_i^2 \ge |J|(\ln n)^2$ dominates $|J|(3\ln n + \ln(15\pi) + \beta P)$ for all large $n$, we have $\mu_n := \E_{W_{x^n}}[U_n] \le n C + O(n^{-1})$ uniformly over the power ball, while $\sigma_n^2 := \Var_{W_{x^n}}(U_n) = \sum_{i \in S} v(x_i) + |J|\Var(c(H))$ satisfies $c_P n \le \sigma_n^2 \le C_P n (1 + \ln^2 n)$. As proved in Appendix~\ref{app:moments} (Lemma~\ref{lem:lindeberg-unif}), the triangular array $U_n$ satisfies the Lindeberg condition uniformly over all codewords in the power ball under $\E[c(H)^2] < \infty$, giving
+\begin{equation}\label{eq:unif-clt}
+  \sup_{\|x^n\|_2^2 \le nP} \sup_{u \in \R} \left|\Prob_{W_{x^n}}\!\left\{\frac{U_n - \mu_n}{\sigma_n} \le u\right\} - \Phi(u)\right| \to 0.
+\end{equation}
+
+We now prove that for every fixed $u \in \R$,
+\begin{equation}\label{eq:unif-lower-tail}
+  \liminf_{n \to \infty} \inf_{\|x^n\|_2^2 \le nP} W_{x^n}\!\left\{\ln \frac{dW_{x^n}}{dQ_n} \le n C + u\sqrt{n}\right\} \ge \Phi\!\left(\frac{u}{\sqrt{V}}\right).
+\end{equation}
+Suppose~\eqref{eq:unif-lower-tail} fails for some $u \in \R$; then along a subsequence of blocklengths we may select codewords $x^{(n)}$ whose probabilities stay strictly below $\Phi(u/\sqrt{V}) - \eta_0$ for some $\eta_0 > 0$. Since the empirical input measures $\nu_n := n^{-1}\sum_{i=1}^n \delta_{x_i^{(n)}}$ have second moment at most $P$, they are tight; pass to a further subsequence converging weakly to some probability measure $\nu$. There are three exhaustive cases:
+\begin{itemize}
+  \item \emph{Case 1 ($\nu \neq \mathcal{N}(0, P)$):} For $f = \operatorname{Re}$ or $\operatorname{Im}$ of $\ind_B(h) e^{i t y / h}$, $\E_{W_x}[f] = \E[\ind_B(H) e^{-t^2/(2H^2)}] \cdot (\cos(tx)\text{ or }\sin(tx))$, where the attenuation factor $\E[\ind_B(H) e^{-t^2/(2H^2)}] > 0$. By uniqueness and continuity of characteristic functions, there exist $t \in \mathbb{Q}$ and a choice of $f$ for which $m_f := \int \E_{W_x}[f]\, d\nu(x) \neq \int f\, dR$. The function $\theta \mapsto \theta m_f - \ln \int e^{\theta f}\, dR$ vanishes at $0$ with nonzero derivative, so for some fixed $\theta \in \mathbb{Q} \setminus \{0\}$ it is strictly positive. By boundedness of $f$, $\psi_{n,f}(\theta) \to \ln \int e^{\theta f}\, dR$, so Chebyshev's inequality gives $\theta \sum_{i=1}^n f(H_i, Y_i) - n \psi_{n,f}(\theta) \ge n \gamma$ with probability tending to $1$ for some $\gamma > 0$. Using component $R_{n,f,\theta}^{\otimes n}$ of $Q_n$ subtracts $n \gamma - O(1)$ from $U_n$; since $\E[U_n] \le nC + O(n^{-1})$ and $\sigma_n = O(\sqrt{n}\ln n)$, Chebyshev's inequality implies $W_{x^{(n)}}\{\ln(dW_{x^{(n)}}/dQ_n) \le nC + u\sqrt{n}\} \to 1$, a contradiction.
+  \item \emph{Case 2 ($\nu = \mathcal{N}(0, P)$ and $\limsup n^{-1}\sum_{i \in S} (x_i^{(n)})^4 > 3 P^2$):} Pass to a subsequence where $n^{-1}\sum_{i \in S} (x_i^{(n)})^4 \ge 3 P^2 + 2\delta_0$ for some $\delta_0 > 0$. Since $|J|/n \to 0$, replacing coordinates in $J$ by $0$ preserves weak convergence to $\mathcal{N}(0, P)$. For any fixed dyadic $A = 2^{\ell_0}$, applying weak convergence to the bounded continuous function $\min(x^4, A^4)$ shows $n^{-1}\sum_{i \in S,\, |x_i| \ge A} x_i^4 \ge \delta_0$ eventually. Partitioning $\{i \in S : |x_i| \ge A\}$ into dyadic bins $B_j = \{i \in S : j \le |x_i| < 2j\}$ ($j = 2^\ell$, $A \le j \le \ln n$), some bin must satisfy $|B_j| \ge \delta_0 A n / (64 j^5)$; otherwise $\sum_{i \in S, |x_i| \ge A} x_i^4 < (\delta_0 A n / 4)\sum_{j \ge A} j^{-1} = \delta_0 n / 2$. Each $i \in B_j$ satisfies $\Prob_{W_{x_i}}(f_j = 1) \ge p_B/2$ (whenever $H_i \in B$ and $Z_i/H_i$ shares the sign of $x_i$, giving $|Y_i/H_i| \ge |x_i| \ge j > j/2$). Thus $\mu_{\mathrm{bin}} := \sum_{i \in B_j} \E[f_j] \ge p_B \delta_0 A n / (128 j^5) \gg 1$, and Chebyshev gives $\sum_{i \in S} f_j \ge \mu_{\mathrm{bin}}/2$ with probability tending to $1$. Against the $j$-th dyadic tail component of $Q_n$, the log-likelihood is at most
+  \[
+    U_n - \theta_j \sum_{i \in S} f_j(H_i, Y_i) + n \psi_j + O(\ln(\ell + 2)).
+  \]
+  On the high-probability event, the net tilt subtraction is at least
+  \[
+    \frac{j^2}{16 s_*}\cdot \frac{p_B \delta_0 A n}{256 j^5} - 2 n e^{-j^2/(16 s_*)}
+    = n\left(\frac{p_B \delta_0 A}{4096 s_* j^3} - 2 e^{-j^2/(16 s_*)}\right).
+  \]
+  Choosing $A$ large enough (depending only on $p_B, \delta_0, s_*$) makes the second term at most half the first for all $j \ge A$, leaving a penalty $\Omega(n / (\ln n)^3)$ that dominates both the $O(\ln\ln n)$ mixture weight and $\sigma_n = O(\sqrt{n}\ln n)$. Again $W_{x^{(n)}}\{\ln(dW_{x^{(n)}}/dQ_n) \le nC + u\sqrt{n}\} \to 1$, a contradiction.
+  \item \emph{Case 3 ($\nu = \mathcal{N}(0, P)$ and $\limsup n^{-1}\sum_{i \in S} (x_i^{(n)})^4 \le 3 P^2$):} By lower semicontinuity under weak convergence and $\|x^{(n)}\|_2^2 \le n P$, the truncated empirical second and fourth moments $n^{-1}\sum_{i \in S} x_i^2$ and $n^{-1}\sum_{i \in S} x_i^4$ converge to $P$ and $3 P^2$, respectively. Since $|J|/n \to 0$, Proposition~\ref{prop:moments}(2)--(3) gives $\sigma_n^2 / n \to V$. Using the base component $R_n^{\otimes n}$ of $Q_n$ (fixed weight $w_0 > 0$), $\ln(dW_{x^{(n)}}/dQ_n) \le U_n + \ln(1/w_0)$, so~\eqref{eq:unif-clt} and $\mu_n \le nC + O(n^{-1})$ yield
+  \[
+    \liminf_{n \to \infty} W_{x^{(n)}}\!\left\{\ln \frac{dW_{x^{(n)}}}{dQ_n} \le nC + u\sqrt{n}\right\}
+    \ge \Phi\!\left(\frac{u}{\sqrt{V}}\right),
+  \]
+  contradicting the selection of $x^{(n)}$.
+\end{itemize}
+This establishes~\eqref{eq:unif-lower-tail}. Taking any $u > \sqrt{V}\,\Phi^{-1}(\varepsilon)$ makes $\Phi(u/\sqrt{V}) > \varepsilon$, so Lemma~\ref{lem:meta-converse} yields $\ln M^*_{\mathrm{max}}(n,P,\varepsilon) \le \ln M^*_{\mathrm{av}}(n,P,\varepsilon) \le n C + u\sqrt{n} + O(1)$. Letting $u \downarrow \sqrt{V}\,\Phi^{-1}(\varepsilon)$ proves the converse in~\eqref{eq:thm-second}.
+
+\subsection{Achievability Under Finite Second Logarithmic Moment}
+Condition $G^n \sim \mathcal{N}(0, P I_n)$ on $\mathcal{E}_1 = \{nP - 1 \le \|G^n\|_2^2 \le nP\}$, with probability $p_n = q_n(1) = \Theta(n^{-1/2})$. By Chebyshev's inequality before conditioning and division by $p_n$, the empirical fourth moment $n^{-1}\sum_{i=1}^n X_i^4 \to 3 P^2$ in $P_{X^n}$-probability, and a Gaussian union bound gives $\Prob_{P_{X^n}}(\max_i |X_i| > \ln n) \to 0$. Conditioned on any $x^n \in \mathcal{E}_1$ with $\max_i |x_i| \le \ln n$, the score $T_n = \sum_{i=1}^n L_{x_i}$ coincides with $U_n$ (with $J = \emptyset$ and no $n^{-2}$ term), so~\eqref{eq:unif-clt} and bounded convergence of $\Phi$ give $(T_n - nC)/\sqrt{n} \xrightarrow{d} \mathcal{N}(0, V)$.
+
+Let $P_{Y^n, H^n}$ be the output law induced by $P_{X^n}$. Since $P_{Y^n, H^n} \le R^{\otimes n}/p_n$, the information density satisfies $i(X^n; H^n, Y^n) := \ln(dW_{X^n}/dP_{Y^n, H^n}) \ge T_n + \ln p_n = T_n - O(\ln n)$ almost surely. For any $u < \sqrt{V}\,\Phi^{-1}(\varepsilon)$, draw $M = \lfloor e^{nC + u\sqrt{n}} \rfloor$ independent codewords from $P_{X^n}$ and decode via the Feinstein threshold test $i(x^n(m); H^n, Y^n) > \gamma := \ln M + 2\ln n$ (with a fixed measurable tie/default rule). The ensemble-average error is at most $\Prob(i(X^n; H^n, Y^n) \le \gamma) + (M - 1) e^{-\gamma} \le \Prob(T_n \le nC + u\sqrt{n} + O(\ln n)) + n^{-2}$, whose limsup is at most $\Phi(u/\sqrt{V}) < \varepsilon$. Hence a deterministic average-error code exists for all large $n$. For maximal error, run the same argument at any fixed $\varepsilon' \in (0, \varepsilon)$ and discard all messages with individual error exceeding $\varepsilon$; by Markov's inequality, at least a fraction $1 - \varepsilon'/\varepsilon > 0$ of messages remain (losing only $O(1)$ in $\ln M$). Letting $\varepsilon' \uparrow \varepsilon$ and $u \uparrow \sqrt{V}\,\Phi^{-1}(\varepsilon)$ completes the proof of Theorem~\ref{thm:second-order}.
+
+\section{Proofs of Theorem~\ref{thm:gec}, Theorem~\ref{thm:lindeberg}, and Proposition~\ref{prop:quintic}}\label{sec:proof-gec-lindeberg}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:gec}]
+\emph{Part (1):} Compare the zero-marked GEC observation $\widetilde{Y}_i = H_i(X_i + Z_i)$ in~\eqref{eq:gec-model} with the coherent fading observation $(H_i, Y_i) = (H_i, H_i X_i + Z_i)$ in~\eqref{eq:channel} with $H_i \sim \mathrm{Bern}(p)$.
+Given any deterministic codebook and measurable decoder $\widetilde{\mathrm{dec}} : \R^n \to \{1,\dots,M\}$ for~\eqref{eq:gec-model}, define $\mathrm{dec}(h^n, y^n) := \widetilde{\mathrm{dec}}(h^n \odot y^n)$ for~\eqref{eq:channel}; since $H_i(H_i X_i + Z_i) = H_i(X_i + Z_i)$ when $H_i \in \{0,1\}$, the two decoders have identical error probabilities for every codeword. Conversely, given any measurable decoder $\mathrm{dec} : \R^n \times \R^n \to \{1,\dots,M\}$ for~\eqref{eq:channel}, observe that for every deterministic codeword $x^n \in \R^n$, $\Prob(X_i + Z_i = 0) = 0$, so $\widehat{H}_i(\widetilde{Y}_i) := \ind_{\{\widetilde{Y}_i \neq 0\}}$ equals $H_i$ almost surely. Moreover, conditioned on $(\widetilde{Y}^n, H^n)$, the inactive noise coordinates $\{Z_i : H_i = 0\}$ are independent $\mathcal{N}(0,1)$ variables independent of the transmitted message $M$. Writing $Y_i(\widetilde{Y}_i, \xi_i) := \widetilde{Y}_i + (1 - \widehat{H}_i(\widetilde{Y}_i))\xi_i$ for an auxiliary vector $\xi^n \sim \mathcal{N}(0, I_n)$ independent of everything, Fubini's theorem implies that averaging $\mathrm{dec}(\widehat{H}^n(\widetilde{Y}^n), Y^n(\widetilde{Y}^n, \xi^n))$ over $\xi^n$ preserves the exact average error probability; hence there exists a deterministic vector $\xi_0^n \in \R^n$ for which $\widetilde{\mathrm{dec}}(\widetilde{y}^n) := \mathrm{dec}(\widehat{H}^n(\widetilde{y}^n), Y^n(\widetilde{y}^n, \xi_0^n))$ achieves no larger average error. Thus $\widetilde{M}^*_{\mathrm{av},p} = M^*_{\mathrm{av}}$ and $\widetilde{M}^*_{\mathrm{av},p,=} = M^*_{\mathrm{av},=}$.
+
+\emph{Part (2):} Since $H \sim \mathrm{Bern}(p)$ is bounded, $\E[\ln^3(1 + P H^2)] = p \ln^3 s < \infty$, so Theorem~\ref{thm:third-order} yields~\eqref{eq:gec-exp}. Direct evaluation of~\eqref{eq:C-def}--\eqref{eq:V-def} gives $C_p = \tfrac{p}{2}\ln s$, $\Var(c(H)) = \tfrac{p(1-p)}{4}\ln^2 s$, $\E[s(H)^{-1}] = (1 - p) + p/s = 1 - pP/s$, and
+\[
+  \tfrac{1}{2}\bigl(1 - (\E[s(H)^{-1}])^2\bigr) = \frac{p P}{s} - \frac{p^2 P^2}{2 s^2},
+\]
+yielding~\eqref{eq:Vp-formula}. Similarly, $\tfrac{1}{2}\E[1 - s(H)^{-2}] = \tfrac{p}{2}(1 - s^{-2}) = p P(P+2)/(2 s^2)$ and $\tfrac{1}{2}\Var(s(H)^{-1}) = \tfrac{1}{2}p(1-p)(1 - s^{-1})^2 = p(1-p)P^2/(2 s^2)$, establishing both~\eqref{eq:Vp-formula} and~\eqref{eq:gec-half-gap}. For $p = 1/2$, $P > 0$, and $\varepsilon \in (0, 1/2)$, $Q^{-1}(\varepsilon) = -\Phi^{-1}(\varepsilon) > 0$, so dividing~\eqref{eq:gec-exp} by $\sqrt{n}\,Q^{-1}(\varepsilon)$ shows the normalized backoff converges to $\sqrt{V_{1/2}} > \sqrt{v_{1/2}(\sqrt{P})}$.
+
+\emph{Part (3):} Writing $D_x := L_x - \E_{W_x}[L_x] = (H - p) m(x) + H B_x$ and expanding the two-point average $(1-p)(-p m)^3 + p((1-p) m + B)^3$ directly (see Appendix~\ref{app:gec-algebra}) gives
+\[
+  \E[D_x^3 \mid B_x] = p(1-p)(1-2p) m(x)^3 + 3 p(1-p)^2 m(x)^2 B_x + 3 p(1-p) m(x) B_x^2 + p B_x^3.
+\]
+Taking expectations over $Z$ (using $\E[B_x] = 0$) proves~\eqref{eq:gec-kappa3}. Since $m(x)$ has degree $2$ with leading term $x^2/(2s)$, $\E[B_x^2] = (x^2 + P^2/2)/s^2$ has degree $2$, and $\E[B_x^3] = -P(3 x^2 + P^2)/s^3$ has degree $2$ (verified in Appendix~\ref{app:gec-algebra}), the $x^6$-coefficient of $\kappa_3(x)$ comes solely from $p(1-p)(1-2p) m(x)^3$ and equals $p(1-p)(1-2p)/(8 s^3)$. On $(0,1)$, $p(1-p) > 0$, so this coefficient vanishes iff $p = 1/2$, leaving degree $4$ from $3p(1-p)m(x)\E[B_x^2]$.
+\end{IEEEproof}
+
+\begin{remark}[Alternative Edgeworth and Fair-Erasure Converses]\label{rem:edgeworth}
+For the GEC, the third-cumulant dichotomy~\eqref{eq:gec-kappa3} explains two specialized converse mechanisms. At $p = 1/2$, $|\kappa_3(x)| = O(1 + x^4)$, so on the bounded-variance branch $\sigma_{\mathrm{b}}^2 \le 2 n V_{1/2}$ one obtains $\sum_{i \in S} |\E[E_i^3]| = O(n)$ and a uniform $O(n^{-1/2})$ characteristic-function normal approximation \emph{without} any sextic tilt. For $p \neq 1/2$, the nonzero $x^6$-term pushes $|\sum_{i \in S} \kappa_3(x_i)|$ up to $\Theta(n \ln n)$; there, a one-term Edgeworth expansion paired with a one-sided sextic tilt $\eta = \lambda/n$ closes the converse because the negative mean shift $-\lambda p A_6/n$ dominates the signed Edgeworth correction regardless of the sign of $1 - 2p$. The proof of Theorem~\ref{thm:third-order} in Section~\ref{sec:proof-third} reveals that this same $\lambda/n$ sextic tilt directly dominates even the \emph{absolute-moment} Berry--Esseen error, unifying all $p \in (0,1)$ and all general fading laws in one argument without characteristic functions.
+\end{remark}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:lindeberg}]
+\emph{Part (1):} Taking $a = 1, b = 0$ in $|f_2(a) - f_2(b)| \le K|a - b|$ shows $K \ge 0$. Fix $s, x \in \R$ and let $U$ be the closed interval between $0$ and $x$, so $|u| \le |x|$ for all $u \in U$. Set $g_1(u) := f_1(s + u) - f_1(s) - f_2(s) u$; then $g_1(0) = 0$ and $g_1'(u) = f_2(s + u) - f_2(s)$, which satisfies $|g_1'(u)| \le K |u| \le K |x|$ on $U$. By the mean value inequality on $U$, $|g_1(u)| \le K |x|\,|u| \le K |x|^2$ for all $u \in U$. Next set $g_0(u) := f(s + u) - f(s) - f_1(s) u - \tfrac{1}{2} f_2(s) u^2$; then $g_0(0) = 0$ and $g_0'(u) = g_1(u)$, so a second application of the mean value inequality on $U$ gives $|g_0(x)| \le K |x|^2 |x| = K |x|^3$.
+
+\emph{Part (2):} Put $R_X := f(S + X) - f(S) - f_1(S) X - \tfrac{1}{2} f_2(S) X^2$. Since $f, f_1, f_2$ are continuous and bounded and $X \in L^3(\mu) \subset L^2(\mu) \subset L^1(\mu)$, every term is integrable, and Part (1) gives $|\E[R_X]| \le K \E[|X|^3]$. By independence of $S$ and $X$,
+\[
+  \E[f(S + X)] = \E[f(S)] + \E[f_1(S)]\,\E[X] + \tfrac{1}{2}\E[f_2(S)]\,\E[X^2] + \E[R_X].
+\]
+Subtracting the identical expansion for $G$ cancels the first three terms because $\E[X] = \E[G]$ and $\E[X^2] = \E[G^2]$, leaving $|\E[f(S+X)] - \E[f(S+G)]| = |\E[R_X] - \E[R_G]| \le K(\E[|X|^3] + \E[|G|^3])$.
+
+\emph{Part (3):} For $0 \le k \le n$, define the hybrid sums $H_k := \sum_{i=k}^{n-1} X_i + \sum_{i=0}^{k-1} G_i$, so $H_0 = \sum_{i=0}^{n-1} X_i$ and $H_n = \sum_{i=0}^{n-1} G_i$. For each $0 \le k < n$, put $S_k := \sum_{i=k+1}^{n-1} X_i + \sum_{i=0}^{k-1} G_i$; then $H_k = S_k + X_k$, $H_{k+1} = S_k + G_k$, and joint independence of all $2n$ variables implies $S_k \perp X_k$ and $S_k \perp G_k$. Telescoping $\E[f(H_0)] - \E[f(H_n)] = \sum_{k=0}^{n-1} (\E[f(H_k)] - \E[f(H_{k+1})])$ and applying Part (2) to each summand proves~\eqref{eq:lindeberg-tel}.
+
+\emph{Part (4):} By integrability and monotonicity of expectation,
+\[
+  \mu(T \le \gamma - \delta) = \E[\ind_{(-\infty, \gamma-\delta]}(T)] \le \E[g(T)] \le \E[g(S)] + e \le \E[\ind_{(-\infty, \gamma]}(S)] + e = \mu(S \le \gamma) + e,
+\]
+which rearranges to~\eqref{eq:tail-transfer}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:quintic}]
+On $(0,1)$, $\varphi'(t) = 30 t^2 (1 - t)^2 \ge 0$, $\varphi''(t) = 60 t(1 - t)(1 - 2t)$, and $\varphi'''(t) = 60(1 - 6t + 6t^2)$. At $t \in \{0, 1\}$, $\varphi(0) = 0$, $\varphi(1) = 1$, and $\varphi'(0) = \varphi'(1) = \varphi''(0) = \varphi''(1) = 0$, so $\varphi \in C^2(\R)$ with $\varphi(\R) = [0,1]$. On $[0,1]$, $\varphi'$ attains its maximum $30/16 = 15/8$ at $t = 1/2$; $|\varphi''|$ attains its maximum at $t = (3 \pm \sqrt{3})/6$, where $t(1-t) = 1/6$ and $|1-2t| = 1/\sqrt{3}$, giving $\max |\varphi''| = 10/\sqrt{3}$; and $\varphi'''$ ranges between $-30$ (at $t = 1/2$) and $60$ (at $t \in \{0,1\}$), so $|\varphi'''| \le 60$. Since $\varphi''$ is continuous on $\R$ and vanishes outside $[0,1]$, it is $60$-Lipschitz on $\R$. Rescaling $f(x) = \varphi((\gamma - x)/\delta)$ multiplies the $k$-th derivative by $\delta^{-k}$ and satisfies $\ind_{(-\infty, \gamma-\delta]} \le f \le \ind_{(-\infty, \gamma]}$. Combining Parts (3) and (4) of Theorem~\ref{thm:lindeberg} yields~\eqref{eq:quintic-tail}.
+\end{IEEEproof}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established the unrestricted second- and third-order finite-blocklength coding rates for real scalar coherent i.i.d.\ fading channels and general-$p$ Gaussian erasure channels under block power alone, removing the peak-amplitude restrictions required by previous converses and isolating the exact shell--fading coupling variance term $\tfrac{1}{2}\Var((1+PH^2)^{-1})$. Several natural open questions remain:
+\begin{enumerate}
+  \item \emph{Sharp maximal-error third-order term:} Corollary~\ref{cor:max-error} brackets $\ln M^*_{\mathrm{max}}(n,P,\varepsilon) - nC - \sqrt{nV}\,\Phi^{-1}(\varepsilon)$ between $-O(1)$ and $\tfrac{1}{2}\ln n + O(1)$. Determining the exact logarithmic coefficient for maximal error remains open even for the fair GEC.
+  \item \emph{Third-order asymptotics under a second logarithmic moment:} Does the $\tfrac{1}{2}\ln n + O(1)$ expansion persist when $\E[\ln^2(1+PH^2)] < \infty$ but $\E[\ln^3(1+PH^2)] = \infty$, or do heavy fading tails alter the third-order scaling?
+  \item \emph{Unconstrained MIMO block-fading converse:} Extending the wide-Gaussian and Hermite quartic/sextic tilt architecture to matrix-valued fading gains would remove the $o(n^{1/4})$ peak-power hypothesis in~\cite{CollinsPolyanskiy2019}.
+  \item \emph{End-to-end formal verification:} Connecting our machine-checked Lean~4 components (Theorem~\ref{thm:lindeberg}, Lemma~\ref{lem:meta-converse}, Lemma~\ref{lem:caps}(1), and the GEC variance-gap identities) through a formal mixture-of-products absolute-continuity bridge would yield a complete kernel-checked proof of the unconstrained dispersion gap.
+\end{enumerate}
+
+\appendices
+
+\section{Clamping, Shell-Moment, and Uniform Lindeberg Estimates}\label{app:moments}
+
+\begin{lemma}[Clamping Error]\label{lem:clamping}
+Under the setup of Section~\ref{sec:proof-third}, for sufficiently large $K_1 > \sqrt{K_0/P}$, the clamped statistics $F_n, B_n$ satisfy~\eqref{eq:clamping-err} uniformly over $x^2 \le D_n^2 = K_0 \ln n$ and under $R$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $t = y/\sqrt{s(h)}$. Since $F_n = F$ and $B_n = B$ whenever $|t| \le T_n = K_1\sqrt{\ln n}$, we have $|F_n - F| \le C_1(1 + t^4)\ind_{\{|t| > T_n\}}$ and $|B_n - B| \le C_2(1 + t^6)\ind_{\{|t| > T_n\}}$. Under $W_x$ with $|x| \le \sqrt{K_0\ln n}$, $|t| = |r(H)x + Z/\sqrt{s(H)}| \le \sqrt{K_0/P}\sqrt{\ln n} + |Z|$, so $\{|t| > T_n\} \subseteq \{|Z| > \gamma_1\sqrt{\ln n}\}$ where $\gamma_1 := K_1 - \sqrt{K_0/P} > 0$. By Cauchy--Schwarz and the Gaussian tail bound $\Prob(|Z| > u) \le 2 e^{-u^2/2}$,
+\[
+  \E_{W_x}[|B_n - B|]
+  \le \|B_n - B\|_{L^2(W_x)}\,\Prob(|Z| > \gamma_1\sqrt{\ln n})^{1/2}
+  \le C_3 (1 + \ln^3 n)\cdot \sqrt{2}\, n^{-\gamma_1^2/4}.
+\]
+Choosing $K_1$ so that $\gamma_1^2 > 20$ gives $O(n^{-4})$ uniformly on $x^2 \le D_n^2$, and the identical bound holds for $F_n - F$. Under $R$, conditional on $H$, $t \sim \mathcal{N}(0,1)$, so $\Prob_R(|t| > T_n) \le 2 n^{-K_1^2/2}$, giving the same $O(n^{-4})$ bound.
+\end{IEEEproof}
+
+\begin{lemma}[Shell Moments and Averaged Berry--Esseen]\label{lem:shell-moments}
+Under the conditioned prior $P_{X^n}$ on $\mathcal{E}_\delta = \{nP - \delta \le \|g\|_2^2 \le nP\}$ ($\delta \in (0, 1]$) with $\E[c(H)^3] < \infty$, uniformly in $\delta \in (0, 1]$:
+\begin{equation}\label{eq:shell-4-6}
+  \E\left|\frac{1}{n}\sum_{i=1}^n X_i^4 - 3 P^2\right| = O(n^{-1/2}), \qquad
+  \E\!\left[\sum_{i=1}^n X_i^6\right] = O(n),
+\end{equation}
+and the transmitted score $T = I(X^n; H^n, Y^n)$ obeys the uniform Berry--Esseen bound~\eqref{eq:shell-BE}.
+\end{lemma}
+
+\begin{IEEEproof}
+By rotational invariance of $\mathcal{N}(0, P I_n)$, $X^n \stackrel{d}{=} R_1 N^n / \|N^n\|_2$, where $N^n \sim \mathcal{N}(0, I_n)$ is independent of the radius $R_1$ satisfying $R_1^2 \in [nP - \delta, nP]$. Putting $S_j := n^{-1}\sum_{i=1}^n N_i^j$, we have $n^{-1}\sum_i X_i^4 = (R_1^2/n)^2 S_4/S_2^2$ and $n^{-1}\sum_i X_i^6 = (R_1^2/n)^3 S_6/S_2^3$. On the event $\{S_2 \ge 1/2\}$,
+\[
+  \left|\frac{S_4}{S_2^2} - 3\right|
+  \le 4|S_4 - 3| + 12|S_2 - 1|(S_2 + 1), \qquad
+  \frac{S_6}{S_2^3} \le 8 S_6.
+\]
+Since $\E[S_2] = 1$, $\E[S_4] = 3$, $\E[S_6] = 15$, and $\|S_2 - 1\|_2, \|S_4 - 3\|_2 = O(n^{-1/2})$, Cauchy--Schwarz gives $\E[|S_4/S_2^2 - 3|\ind_{\{S_2 \ge 1/2\}}] = O(n^{-1/2})$ and $\E[(S_6/S_2^3)\ind_{\{S_2 \ge 1/2\}}] \le 120$. On $\{S_2 < 1/2\}$, norm monotonicity gives $S_4/S_2^2 \le n$ and $S_6/S_2^3 \le n^2$ everywhere, while the Chernoff bound $\Prob(S_2 < 1/2) = \Prob(\chi_n^2 < n/2) \le \E[e^{-\chi_n^2/2}] e^{n/4} = (e/4)^{n/4}$ is exponentially small. Using $|R_1^2/n - P| \le 1/n$ yields~\eqref{eq:shell-4-6}.
+
+For~\eqref{eq:shell-BE}, conditioned on $X^n = x^n$, $T = \sum_{i=1}^n L_{x_i}$ has mean $\mu(x^n) = nC + \beta(\|x^n\|_2^2 - nP)$ (so $|\mu(x^n) - nC| \le \beta$), variance $V_n(x^n) = \sum_{i=1}^n v(x_i) \ge a_0 n$, and centered third absolute moment sum $O(n + \sum_{i=1}^n x_i^6)$ by Proposition~\ref{prop:moments}(4). Applying the non-i.i.d.\ Berry--Esseen theorem conditionally and averaging over $X^n$ via~\eqref{eq:shell-4-6} yields
+\[
+  \sup_{t \in \R} \left|\Prob(T \le t) - \E\!\left[\Phi\!\left(\frac{t - \mu(X^n)}{\sqrt{V_n(X^n)}}\right)\right]\right| = O(n^{-1/2}).
+\]
+Replacing $\mu(x^n)$ by $nC$ shifts $\Phi$ by at most $(2\pi)^{-1/2}\beta/\sqrt{a_0 n} = O(n^{-1/2})$. Next, for any $y \in \R$, the function $g(w) := \Phi(y/\sqrt{w})$ on $w \ge a_0$ has derivative $|g'(w)| = (2w)^{-1}|(y/\sqrt{w})\phi(y/\sqrt{w})| \le (2 a_0 \sqrt{2\pi e})^{-1}$. Hence
+\[
+  \left|\Phi\!\left(\frac{t - nC}{\sqrt{V_n(x^n)}}\right) - \Phi\!\left(\frac{t - nC}{\sqrt{nV}}\right)\right|
+  \le \frac{1}{2 a_0 \sqrt{2\pi e}} \left|\frac{V_n(x^n)}{n} - V\right|.
+\]
+Taking expectations and using $|V_n(x^n)/n - V| \le a_2/n + a_4 |n^{-1}\sum x_i^4 - 3P^2|$ together with~\eqref{eq:shell-4-6} proves~\eqref{eq:shell-BE}.
+\end{IEEEproof}
+
+\begin{lemma}[Uniform Triangular-Array Lindeberg Condition]\label{lem:lindeberg-unif}
+Assume $P > 0$, $\Prob(H \neq 0) > 0$, and $\E[c(H)^2] < \infty$. Then the random variable $U_n$ in~\eqref{eq:Un-second} satisfies the uniform normal approximation~\eqref{eq:unif-clt}.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $W_{n,i}$ denote the $i$-th centered summand of $U_n$. For $i \in J$, $|W_{n,i}| = |c(H_i) - C|$. For $i \in S$, since $|x_i| \le \ln n$, $|b(H_i)| \le (2P)^{-1}$, and $|H_i|/s(H_i) \le (2\sqrt{P})^{-1}$,~\eqref{eq:Lx-decomp} yields $|W_{n,i}| \le A_i + B_{n,i}$, where $A_i := |c(H_i) - C|$ and $B_{n,i} := K_P (1 + \ln^2 n)(1 + Z_i^2)$ are independent with a constant $K_P$ depending only on $P$. For any fixed $\eta > 0$, put $\tau_n := \eta\sqrt{c_P n}$, where $\sigma_n^2 \ge c_P n$. Using $(a + b)^2 \ind_{\{a + b > \tau\}} \le 2(a^2 \ind_{\{a > \tau/2\}} + a^2 \ind_{\{b > \tau/2\}} + b^2 \ind_{\{a > \tau/2\}} + b^2 \ind_{\{b > \tau/2\}})$ and independence of $A_i$ and $B_{n,i}$, each summand satisfies
+\begin{align*}
+  \E\bigl[W_{n,i}^2 \ind_{\{|W_{n,i}| > \eta \sigma_n\}}\bigr]
+  \le 2\Bigl(&\E[A^2 \ind_{\{A > \tau_n/2\}}] + \E[A^2]\,\Prob(B_n > \tau_n/2) \\
+      &+ \E[B_n^2]\,\Prob(A > \tau_n/2) + \E[B_n^2 \ind_{\{B_n > \tau_n/2\}}]\Bigr),
+\end{align*}
+where $(A, B_n) \stackrel{d}{=} (A_1, B_{n,1})$. As $n \to \infty$: the first term vanishes by dominated convergence since $\E[A^2] < \infty$; the second and fourth vanish exponentially fast by Gaussian tails of $Z^2$ since $\tau_n/(1+\ln^2 n) \gg \ln n$; and the third satisfies $\E[B_n^2]\,\Prob(A > \tau_n/2) \le O((1 + \ln^4 n)) \cdot 4\E[A^2]/\tau_n^2 = O((1 + \ln^4 n)/n) \to 0$ by Markov's inequality. Dividing the sum over $i = 1,\dots,n$ by $\sigma_n^2 \ge c_P n$ gives $\lim_{n \to \infty} \sup_{\|x^n\|_2^2 \le nP} \sigma_n^{-2} \sum_{i=1}^n \E[W_{n,i}^2 \ind_{\{|W_{n,i}| > \eta\sigma_n\}}] = 0$. By Lindeberg's central limit theorem~\cite{Lindeberg1922} and continuity of $\Phi$, along every sequence of codewords the standardized CDF converges uniformly in $u$ to $\Phi(u)$; a subsequence contradiction argument upgrades this to uniformity over the power ball, proving~\eqref{eq:unif-clt}.
+\end{IEEEproof}
+
+\section{Proof of Lemma~\ref{lem:two-freq}: Two-Frequency Separation and Posterior Joint Density}\label{app:two-freq}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:two-freq}]
+\emph{Part (1):} Put $a := t + q_1 u$ and $b := t + q_2 u$. Since $q_2 - q_1 \ge d > 0$,
+\[
+  d |u| \le (q_2 - q_1)|u| = |b - a| \le |a| + |b|.
+\]
+Moreover, since $0 \le q_1 \le L$, $|t| = |a - q_1 u| \le |a| + L |u|$. Multiplying the second inequality by $d$, the first by $L + 1$, and adding gives
+\[
+  d(|t| + |u|) \le d|a| + (L + 1)(|a| + |b|) \le (L + 1 + d)(|a| + |b|) \le 2(L + 1 + d)\max(|a|, |b|),
+\]
+which rearranges directly to~\eqref{eq:two-freq}.
+
+\emph{Part (2):} Fix $h \in \mathcal{G}_n$ and $y \in \R^n$. Under the unconditioned Gaussian posterior $P_{G^n \mid h, y}$ in~\eqref{eq:posterior-law}, consider the bivariate statistic $(S_1, S_2) := (\sum_{i=1}^n G_i^2, \sum_{i=1}^n (y_i - h_i G_i)^2)$ with characteristic function $\varphi_{h,y}(t, u) = \prod_{i=1}^n \E[e^{i(t G_i^2 + u(y_i - h_i G_i)^2)}]$.
+
+For any Gaussian random variable $U \sim \mathcal{N}(m, v)$ ($v > 0$) and real $a, b$, writing $U = m + \sqrt{v} N$ ($N \sim \mathcal{N}(0,1)$) yields $a U^2 + b U = (a m^2 + b m) + \sqrt{v}(2am + b)N + (a v) N^2$. By standard Gaussian integration, for all real $\tau, \gamma$,
+\[
+  \bigl|\E[e^{i(\tau N + \gamma N^2)}]\bigr|
+  = |1 - 2 i \gamma|^{-1/2} \exp\!\left(-\frac{\tau^2}{2(1 + 4\gamma^2)}\right)
+  \le (1 + 4\gamma^2)^{-1/4}.
+\]
+Applying this to $G_i$ with $a_i = t + h_i^2 u$ and $v_i = P/s(h_i)$ gives
+\[
+  \bigl|\E[e^{i(t G_i^2 + u(y_i - h_i G_i)^2)}]\bigr|
+  \le \bigl(1 + 4 v_i^2 (t + h_i^2 u)^2\bigr)^{-1/4},
+\]
+uniformly in $y_i \in \R$. Now fix any $(t, u) \in \R^2$. We claim that either $|t + q u| \ge \kappa(|t| + |u|)$ holds for \emph{all} $q \in I_1$, or it holds for \emph{all} $q \in I_2$: indeed, if both intervals contained violating points $q_1 \in I_1$ and $q_2 \in I_2$, then $0 \le q_1 \le L$ and $q_2 - q_1 \ge d$ would contradict Part~(1). On $I_1 \cup I_2$, $v_i \ge v_{\min} := P/(1 + P L) > 0$. Since $h \in \mathcal{G}_n$, whichever interval satisfies the lower bound contains at least $\alpha n$ indices $i$, and $(|t| + |u|)^2 \ge t^2 + u^2$, so
+\[
+  |\varphi_{h, y}(t, u)| \le \bigl(1 + c'(t^2 + u^2)\bigr)^{-\alpha n / 4}, \qquad c' := 4 v_{\min}^2 \kappa^2 > 0.
+\]
+Whenever $\alpha n \ge 8$ (so $\alpha n/4 - 1 \ge \alpha n/8 > 0$), $\varphi_{h, y} \in L^1(\R^2)$, so by Fourier inversion $(S_1, S_2)$ has a continuous joint density bounded by
+\[
+  p_{S_1, S_2}(s_1, s_2)
+  \le \frac{1}{(2\pi)^2} \iint_{\R^2} \bigl(1 + c'(t^2 + u^2)\bigr)^{-\alpha n / 4}\, dt\, du
+  = \frac{1}{4\pi c'(\alpha n / 4 - 1)}.
+\]
+Finally, by~\eqref{eq:score-def}, $I(G^n; h, y) = \alpha_0(h, y) - \tfrac{1}{2} S_2$ where $\alpha_0(h, y) = \sum_{i=1}^n (c(h_i) + y_i^2/(2 s(h_i)))$ is deterministic given $(h, y)$. The affine change of variables $(s_1, s_2) \mapsto (s_1, \alpha_0(h, y) - s_2/2)$ has Jacobian determinant $2$, yielding $p_{\mathrm{E},\mathrm{I}}(s_1, w \mid h, y) \le [2\pi c'(\alpha n / 4 - 1)]^{-1} \le C_{\mathrm{J}}/n$ uniformly in $(h, y)$, with $C_{\mathrm{J}} := 4/(\pi c' \alpha)$.
+\end{IEEEproof}
+
+\section{Gaussian Erasure Third-Cumulant and Hermite Covariance Algebra}\label{app:gec-algebra}
+
+For the general-$p$ GEC ($H \sim \mathrm{Bern}(p)$, $s = 1 + P$), write $L_x = H(m(x) + B_x)$ with $m(x) = \tfrac{1}{2}\ln s + (x^2 - P)/(2s)$ and $B_x = x Z/s - P(Z^2 - 1)/(2s)$, and let $D_x = L_x - \E_{W_x}[L_x] = (H - p) m(x) + H B_x$.
+
+\emph{Two-point cubic expansion:} Evaluating $D_x^3$ at $H = 0$ (weight $1 - p$) and $H = 1$ (weight $p$) gives the exact polynomial identity
+\[
+  (1-p)(-pm)^3 + p\bigl((1-p)m + B\bigr)^3
+  = p(1-p)(1-2p) m^3 + 3 p(1-p)^2 m^2 B + 3 p(1-p) m B^2 + p B^3.
+\]
+Using the standard normal moments $\E[Z^2] = 1$, $\E[Z^4] = 3$, $\E[Z^6] = 15$ (and zero odd moments), we obtain $\E[B_x] = 0$, $\E[B_x^2] = (x^2 + P^2/2)/s^2$, and
+\[
+  \E[B_x^3] = -\frac{3 P x^2}{2 s^3}\,\E[Z^2(Z^2 - 1)] - \frac{P^3}{8 s^3}\,\E[(Z^2 - 1)^3]
+  = -\frac{3 P x^2}{s^3} - \frac{P^3}{s^3},
+\]
+since $\E[Z^2(Z^2 - 1)] = 3 - 1 = 2$ and $\E[(Z^2 - 1)^3] = 15 - 9 + 3 - 1 = 8$. Substituting into the two-point identity confirms~\eqref{eq:gec-kappa3} and shows that $\kappa_3(x)$ has degree $6$ with leading coefficient $p(1-p)(1-2p)/(8 s^3)$ for $p \neq 1/2$, collapsing to degree $4$ at $p = 1/2$.
+
+\emph{Quartic Hermite covariance:} For the GEC, $v_p(x) = a_0 + a_2 x^2 + a_4 x^4$ has $a_4 = p(1-p)/(4 s^2) > 0$. On active symbols ($H = 1$), the state-normalized statistics~\eqref{eq:F2j-def} satisfy $F_{2j}(1, Y) = \He_{2j}(Y)/p$, whereas on erased symbols ($H = 0$), $L_x = 0$ is deterministic and $\E_{W_x}[F_{2j}(0, Z)] = (s^j/p)\E[\He_{2j}(Z)] = 0$. Consequently, both $F$ in~\eqref{eq:FB-def} and its erasure-gated variant $F_{\mathrm{GEC}}(H, Y) := a_0 + (H/p)\{a_2 \He_2(Y) + a_4 \He_4(Y)\}$ satisfy $\E_{W_x}[F] = \E_{W_x}[F_{\mathrm{GEC}}] = v_p(x)$, $\E_R[F] = \E_R[F_{\mathrm{GEC}}] = V_p$, and the same covariance with $L_x$. Using the shifted Hermite expansions $\He_2(x + Z) = x^2 + 2 x Z + \He_2(Z)$ and $\He_4(x + Z) = x^4 + 4 x^3 Z + 6 x^2 \He_2(Z) + 4 x \He_3(Z) + \He_4(Z)$ together with orthogonality of $\{\He_k(Z)\}$ under $\mathcal{N}(0, 1)$, we obtain
+\begin{align*}
+  \Cov_{W_x}(L_x, F) &= \Cov_{W_x}(L_x, F_{\mathrm{GEC}}) \\
+  &= (1-p) m(x)(a_2 x^2 + a_4 x^4) + \frac{x}{s}(2 a_2 x + 4 a_4 x^3) - \frac{P}{s}(a_2 + 6 a_4 x^2),
+\end{align*}
+whose leading $x^6$-coefficient is $(1-p) a_4 / (2 s) = p(1-p)^2 / (8 s^3) > 0$ for every $p \in (0, 1)$ and $P > 0$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. Core probabilistic and algebraic building blocks were validated by machine-checked Lean~4 proofs, the numerical cross-checks were executed with reproducible scripts, and the manuscript was cross-checked by independent AI referee agents; no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
