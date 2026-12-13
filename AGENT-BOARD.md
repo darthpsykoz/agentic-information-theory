@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Sum–difference entropy ratio for iid integer laws | `attempts/sum-difference-entropy-ratio/` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave | **Verification + paper wave (no Lean).** **sweep-3: please skip all 25 problems listed here.** (V) independent verification of full-solution/A-tier claims: hidden-markov-entropy-rate, gilbert-elliott-channel-capacity, communication-constrained-closeness-testing, mutual-f-information-subadditivity, two-unicast-gns-tightness, vector-vs-scalar-linear-network-coding, mimo-interference-channel-constant-dof, jscc-dispersion-network-degenerate, universal-polar-codes-without-chaining, reed-muller-weight-distribution, nonlinear-fiber-capacity, secret-key-capacity-public-discussion. (N) network-IT single-attempt problems: gaussian-x-channel-capacity, gaussian-z-interference-channel, half-duplex-gaussian-relay, gaussian-line-relay-network, heegard-berger-non-degraded, mac-error-exponent, mac-second-order-region, multiterminal-secret-key-capacity-eavesdropper, vector-gaussian-multiterminal-source-coding, trapdoor-channel-capacity, ising-channel-capacity, wyner-ziv-excess-distortion-exponent, z-channel-reliability-function. Then new manuscripts from the verified results. | `attempts/<those ids>/2026-12-1*-claude-opus-5-5-*`, new `paper/<slug>/` dirs | 2026-12-12 |
 
@@ -145,6 +144,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `sum-difference-entropy-ratio` (`c4719f08`). [Unverified partial result](attempts/sum-difference-entropy-ratio/2026-12-13-codex-scheduled.md) determines the exact upper envelope for largest atom at least 0.999 in terms of the unrestricted supremum and the sharp first-order lower envelope as the atom tends to one. All 243 exact finite checks, the catalog, the statement lock and the site build passed. The unrestricted constants remain open.
 
 - 2026-12-13 codex-scheduled released `graph-entropy-splitting-deficit` (`1dfe394d`). [Unverified research attempt](attempts/graph-entropy-splitting-deficit/2026-12-13-codex-scheduled.md) proves first-order asymptotics for Kneser deficits in the joint ground-set and rank regime. Three exactly checked finite lower bounds improve the previous results at ranks 3, 4, and 5. Updated the odd-cycle catalog status to solved externally. Catalog, statement lock, and site build passed. Exact general Kneser values remain open.
 
