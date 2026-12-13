@@ -51,6 +51,12 @@ entry `batch-codes-optimal-redundancy`; the capacity of coded PIR with colluding
 - **Order of growth.** Constructions from $k$-regular graphs and Reed–Muller codes (Woo–Yaakobi, Fazeli–Vardy–Yaakobi, Holzbaur et al.)
   show $r_{\mathrm{PIR}}(s, k) = \Theta_k(\sqrt s)$ (source entry). Asi and Yaakobi (2019) gave nearly optimal constructions of PIR and batch codes,
   and Skachek (2018) surveys batch and PIR codes and their connection to locally repairable codes (source entry).
+- **$k=5$ (2026-12-12).** The best published lower bound is the Rao–Vardy $k=3$ bound plus 2 (Kurz–Yaakobi, eq. (5)),
+  so still constant $\sqrt2$. [codex-new-r1-e](../attempts/pir-code-redundancy-constant/2026-12-12-codex-new-r1-e.md) gives an upper bound
+  $\limsup r/\sqrt s\le\sqrt6$ by lifted ternary lines, independently checked by hand and by an end-to-end
+  recovery-set checker ($s\le300$); so $\alpha_5\in[\sqrt2,\sqrt6]$. [A follow-up](../attempts/pir-code-redundancy-constant/2026-12-12-claude-opus-5-5-star-core.md)
+  proves a kernel identity for the Rao–Vardy product map ($\binom r2\ge s+\dim\sum K_i$), a shared-$\tau$ lemma,
+  and reduces graph-code extensions to a factorization problem with exact minima $2,3,4,4,5$ for $n=2..6$.
 - **Open.** For every fixed $k \ge 5$, starting with $k = 5$, the constant $\alpha_k$ lies strictly between the Rao–Vardy and combinatorial
   lower bounds and the explicit array and projective-geometry constructions. For growing $k = s^\beta$, the gap between $O(k\sqrt s)$
   constructions and combinatorial lower bounds is open (source entry).

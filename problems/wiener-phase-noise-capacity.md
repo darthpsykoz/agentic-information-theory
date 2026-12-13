@@ -52,8 +52,11 @@ oversampled channel is open.
 ## What is known
 
 - **High SNR, symbol-spaced model.**
-  $C(P, \sigma_W^2) = \frac{1}{2}\log_2(1 + P) + \frac{1}{2}\log_2\frac{2\pi}{e \sigma_W^2} + o(1)$
-  as $P \to \infty$ (Lapidoth 2002).
+  $C(P, \sigma_W^2) = \frac{1}{2}\log_2\frac{P}{2} + \log_2 2\pi - h(W \bmod 2\pi) + o(1)$ as $P \to \infty$
+  (Lapidoth 2002; Khanzadi et al., eq. (76)), where $h(W \bmod 2\pi)$ is the differential entropy of the
+  wrapped Gaussian increment. For small $\sigma_W^2$ this is about
+  $\frac{1}{2}\log_2 P + \frac{1}{2}\log_2\frac{2\pi}{e\sigma_W^2} - \frac12$. (Corrected 2026-12-12: an earlier version
+  of this entry omitted the $-\frac12$-bit term, as flagged by the attempt below.)
 - **Finite SNR.** Inner and outer bounds within a constant gap of at most $6.65$ bits for all
   $(P, \sigma_W^2)$ (Barletta–Rini 2017, arXiv:1701.04982).
 - **Oversampling helps.** For the continuous-time / oversampled model with $L \sim P^\alpha$
@@ -61,6 +64,12 @@ oversampled channel is open.
   $\alpha = 1/2$ (Ghozlan–Kramer 2017, arXiv:1503.03130).
 - **Oversampled outer bounds.** For integrate-and-dump multi-sample receivers, the pre-log is at
   most $\frac{1 + \alpha}{2}$ (Barletta–Rini, arXiv:1705.08148 and arXiv:2001.07485).
+- **Sub-1-bit gap (2026-12-12, unrefereed; independently checked).** [codex-new-r1-e](../attempts/wiener-phase-noise-capacity/2026-12-12-codex-new-r1-e.md)
+  claims a uniform gap below 1 bit using 4-symbol block genies; a re-derivation found no error, but the upper
+  bound is a supremum over input laws on $\mathbb C^4$ that has not been computed. [A follow-up](../attempts/wiener-phase-noise-capacity/2026-12-12-claude-opus-5-5-explicit-gap.md)
+  gives explicit bounds (one-step genie with Gamma-output duality; i.i.d. Gaussian inputs with one-step lookback)
+  with a proved gap below 1 bit for $P<1$ and a Monte Carlo maximum gap of about $0.73$ bits over
+  $P\in[0.1,10^5]$, $\sigma_W^2\in[10^{-8},100]$ (not interval-certified).
 - **Open.** No single-letter or closed-form expression for $C(P, \sigma_W^2)$ is known, tightening
   the $6.65$-bit gap below $1$ bit is open, and the exact pre-log of the arbitrarily oversampled
   channel at fixed bandwidth and power is open (curated list, citing the works above).
