@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: coding-theory
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Complete, self-contained analytic resolution of Ahlswede's 1987 orbital-codes Question 1 (negatively on every nontrivial BSC via a uniform strong converse strictly below capacity) and first unrestricted exponential lower bound mu*(BSC(p)) >= g(p) > 0 for Question 2; held at major-update strictly pending end-to-end Lean 4 formalization beyond SolvableLift.lean (§1.6) and an independent fresh-context Pass-2 adversarial referee audit."
-next_steps: "1. Compile main.pdf via `python3 scripts/check_papers.py --compile orbital-codes-bsc-converse --strict-bib` and confirm 0 errors/warnings/overfull hboxes. 2. Run an independent fresh-context Pass-2 adversarial referee pass on main.tex, references.bib, and all analytic proofs. 3. Formalize the full strong-converse proof (or the elementary small-p bypass in Corollary 2) in Lean 4 against InfoTheory.Problems.OrbitalCodesCapacity.Statement (§1.6), re-verify with lake build and leanchecker, register the slug in build.py, and promote to t-it-ready."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Complete, self-contained analytic resolution of Ahlswede's 1987 orbital-codes Question 1 (negatively on every nontrivial BSC via a uniform strong converse strictly below capacity) and first unrestricted exponential lower bound mu*(BSC(p)) >= g(p) > 0 for Question 2; Round 2 adversarial audit independently verified all 1,799 lines of main.tex (including permutation composition conventions, wreath splitting/commutator holonomy, solvable CLT/Hoeffding bounds, and global sphere-packing Taylor/rational checks) and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update strictly pending end-to-end Lean 4 formalization beyond SolvableLift.lean (§1.6)."
+next_steps: "1. Formalize the full strong-converse proof (or the elementary small-p bypass in Corollary 2) in Lean 4 against InfoTheory.Problems.OrbitalCodesCapacity.Statement (§1.6), re-verify with lake build and leanchecker, and promote to t-it-ready."
 tags: [coding-theory, orbital-codes, channel-capacity, binary-symmetric-channel, strong-converse, permutation-groups, wreath-products]
 ---
 
@@ -89,13 +89,19 @@ tags: [coding-theory, orbital-codes, channel-capacity, binary-symmetric-channel,
   5. *Complete self-containment:* Included full proofs of the holonomy $c_{U,V,W}^3 = \id$ in Lemma 4, the subdirect diagonal lemma (Lemma 6), the elementary central binomial bound $\binom{s}{\lfloor s/2 \rfloor} \le 2^s/\sqrt{s+1}$ in Proposition 1, and the binary Elias–Bassalygo bound (Lemma 7).
 - **Standalone & formatting check:** Verified zero repository/catalog leakage, complete IEEE-abbreviated BibTeX with 25/25 entries cited, proper `\thanks` metadata, verbatim Alphabet Inc. disclaimer in `\section*{Acknowledgment}`, `\hypersetup`, `\thispagestyle{plain}`, and `% PAPER-DATE` stamp.
 
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 1,799 lines of `main.tex` and all 25 entries of `references.bib`:
+  - Checked permutation composition and right-action conventions (`v \circ (a \circ b) = (v \circ a) \circ b` consistent with right-to-left function composition throughout Theorem 3, Theorem 4, and Lemma 4).
+  - Re-derived every commutator and conjugation step in Lemma 4 (Steps 1–3, holonomy $c_{U,V,W}^3 = \id$, balanced-pair generation of $N^{(0)}$, upper containment $\Delta(H)\cdot N^m$) and Theorem 4 (Step 3 commutator killing) block by block: 0 errors.
+  - Checked Appendix A (fixed-weight Donsker--Varadhan $\Delta = t^4/(24\ln 2)$, multi-level pair-product CLT covariance & continuous mapping, and Hoeffding interval width $2s_B L_{\mathrm{llr}}$) and Appendix C (power-series derivation of $C_{\mathrm{nat}}(s^*)$, $F(t)$ series coefficients $\frac{k^2+k-1}{k(k-1)(2k-1)}$, and finite-blocklength sphere-packing Hoeffding constant): 0 errors.
+  - Confirmed all 25 BibTeX references are cited with 0 uncited entries and zero repository leakage.
+- **Build check:** `main.pdf` already compiled cleanly with 0 errors, 0 warnings, and 0 overfull hboxes (`python3 scripts/check_papers.py --strict-bib` and `stamp_paper_dates.py --check` passed).
+- **Disposition:** All non-Lean gates satisfied; held at `editorial_status: major-update` strictly pending end-to-end Lean 4 formalization per §1.6.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- End-to-end Lean 4 formalization of Theorem 1 (`¬ InfoTheory.Problems.OrbitalCodesCapacity.Statement`) is not yet complete (blocking for `t-it-ready` per §1.6).
-- Independent fresh-context Pass-2 adversarial referee audit and `tectonic` PDF compilation are pending.
+- End-to-end Lean 4 formalization of Theorem 1 (`¬ InfoTheory.Problems.OrbitalCodesCapacity.Statement`) is not yet complete (sole remaining blocker for `t-it-ready` per §1.6).
 
 ## Concrete Next Steps
 
-1. Coordinator runs `python3 scripts/check_papers.py --compile orbital-codes-bsc-converse --strict-bib` to compile `main.pdf` and verify 0 errors, 0 undefined references/citations, 0 bookmark warnings, and 0 overfull hboxes.
-2. Run a fresh-context Pass-2 adversarial referee review on the compiled manuscript and log findings in Round 2 above.
-3. Complete end-to-end Lean 4 formalization (targeting `¬ InfoTheory.Problems.OrbitalCodesCapacity.Statement`, potentially via the shorter Corollary 2 route for a single small $p$, or full Theorem 1), pass `lake build` and `lake env leanchecker` with standard axioms only, register `orbital-codes-bsc-converse` in `build.py`, and promote to `t-it-ready`.
+1. Complete end-to-end Lean 4 formalization (targeting `¬ InfoTheory.Problems.OrbitalCodesCapacity.Statement`, potentially via the shorter Corollary 2 route for a single small $p$, or full Theorem 1), pass `lake build` and `lake env leanchecker` with standard axioms only, and promote to `t-it-ready`.

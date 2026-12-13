@@ -1,7 +1,7 @@
 ---
 id: witsenhausen-counterexample
 title: Optimal Cost in Witsenhausen's Counterexample
-summary: Two controllers act in sequence on a Gaussian state; the second sees it only through noise, so the first can help by signalling through its action. Nonlinear policies beat linear ones, but the optimal cost and policy are unknown, with a factor-4.5 gap at the standard benchmark.
+summary: Two controllers act in sequence on a Gaussian state; the second sees it only through noise, so the first can help by signalling through its action. Nonlinear policies beat linear ones, but the optimal cost and policy are unknown (at the standard benchmark (0.2, 5), the best known cost lies between a certified lower bound of 0.151612 and upper bounds around 0.166897).
 status: attempted
 category: statistical-info-theory
 posed_by: Hans S. Witsenhausen
@@ -52,15 +52,13 @@ or quantized with finitely many jumps. (ii) Raise the lower bound $J^*(0.2, 5) \
   two-level sign quantizer strictly beats the best affine policy. At the canonical benchmark
   $(k, \sigma) = (0.2, 5)$ the best affine cost is $J_{\mathrm{aff}} \approx 0.96$.
 - **Upper bounds at $(0.2, 5)$.** Multi-step and sloped quantizer policies found by numerical
-  search lowered the upper bound: Baglietto–Parisini–Zoppoli (2001), Lee–Lau–Ho (2001), and
-  Karlsson–Gattami–Oechtering–Skoglund (2011), reaching $J \approx 0.166922310$.
+  search lowered the upper bound: Baglietto–Parisini–Zoppoli (2001), Lee–Lau–Ho (2001),
+  Karlsson–Gattami–Oechtering–Skoglund (2011), Mehmetoglu–Akyol–Rose (ISIT 2014, $0.16692291$), and Tseng–Tang (CDC 2017, $0.166897$). (An earlier catalog figure of $0.166922310$ does not match any located source.)
 - **Lower bounds.** Grover, Wagner and Sahai (2010–2013) proved the first non-trivial
-  information-theoretic lower bounds, using implicit noisy-channel signalling and relaxations to
-  the vector Witsenhausen problem; these give $J^*(0.2, 5) \ge 0.03708$. The same line of work
-  gives constant-factor approximations of the optimal cost over all $(k, \sigma)$, first for the
-  vector (high-dimensional) problem and then in finite dimensions (Grover–Park–Sahai 2013).
-- **Open gap.** At $(0.2, 5)$ the proven lower bound $0.03708$ and the best upper bound
-  $0.166922310$ differ by a factor of about $4.5$.
+  information-theoretic lower bounds and constant-factor approximations over all $(k, \sigma)$, first for the
+  vector (high-dimensional) problem and then in finite dimensions (Grover–Park–Sahai 2013). (An earlier catalog figure of $0.03708$ at $(0.2, 5)$ has no located published source.) An independently certified lower bound in this repository now establishes $J^*(0.2, 5) \ge 0.151612$.
+- **Open gap.** At $(0.2, 5)$ the certified lower bound $0.151612$ and the best published upper bound
+  $0.166897$ remain separated by roughly $10\%$, and the exact optimal policy $\gamma_1^*$ is unknown.
 - **Reformulations.** Mitter–Sahai (1999) analyzed the problem from the information and control
   viewpoint; Wu–Verdú (2011) reformulated it as an optimization over probability distributions via
   optimal transport.

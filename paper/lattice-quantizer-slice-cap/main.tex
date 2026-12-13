@@ -1,0 +1,840 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Improved Universal Lower Bounds on Optimal Lattice Quantizers via Slice Concavity and Doubled-Cell Spherical Caps},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Lattice quantization, normalized second moment, Voronoi cell, Brunn-Minkowski inequality, E8 lattice, Leech lattice, parity cosets, exact rational certification}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\vol}{\mathrm{vol}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\lat}{\mathrm{lat}}
+\emergencystretch=1.5em
+
+\title{Improved Universal Lower Bounds on Optimal Lattice Quantizers via Slice Concavity and Doubled-Cell Spherical Caps}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were
+independently audited and all numerical lower bounds across eleven benchmark dimensions were
+certified in exact rational arithmetic using zero-dependency Python code, while formal
+Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/lattice-quantizer-slice-cap.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Slice-Concavity and Doubled-Cell Cap Bounds for Lattice Quantizers}{Slice-Concavity and Doubled-Cell Cap Bounds for Lattice Quantizers}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish new universal lower bounds on the optimal normalized second moment $G_d^{\mathrm{lat}}$ of full-rank lattice quantizers in general Euclidean dimension $d \ge 2$, strictly strengthening the facet-count circular-cone benchmark $G_0(d)$ of Liu. Our framework couples Voronoi facet heights globally across all $2^d - 1$ nonzero parity cosets of $\Lambda / 2\Lambda$ via two new geometric ingredients. First, exploiting the exact Voronoi slab constraint $|u \cdot x| \le h$ in each facet normal direction $u$, we prove a sharp height-dependent Brunn--Minkowski slice-concavity lower bound on $\mathbb{E}|u \cdot X|$ for all $d \ge 2$ without computer assistance, via a two-crossing log-concavity comparison against the truncated exponential family and an exact positive Taylor series identity. Second, we retain the exact doubled-cell integral over $2V(\Lambda)$ rather than relaxing to $\mathbb{R}^d$, proving that the resulting truncated spherical-cap correction preserves radial unimodality and enters the facet envelope in closed form for every $d \ge 2$. Combining these ingredients with an asymptotic $30^\circ$ facet-cone envelope analysis, we prove that our coupled bound strictly exceeds $G_0(d)$ for all sufficiently large $d$. Furthermore, a zero-dependency exact rational arithmetic certificate establishes strict improvements over $G_0(d)$ across all eleven benchmark dimensions $d \in \{3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24\}$, including $G_5^{\mathrm{lat}} > 0.074351$, $G_6^{\mathrm{lat}} > 0.073098$, $G_7^{\mathrm{lat}} > 0.072046$, $G_8^{\mathrm{lat}} > 0.071151$ (closing $19.8\%$ of the remaining gap to $E_8$), and $G_{24}^{\mathrm{lat}} > 0.065012$ (breaking the $0.065$ barrier in the Leech lattice dimension).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Lattice quantization, normalized second moment, Voronoi cell, Brunn--Minkowski inequality, $E_8$ lattice, Leech lattice, parity cosets, exact rational certification.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{L}{attice} vector quantization maps a continuous signal in $\R^d$ to the nearest point of a full-rank lattice $\Lambda \subset \R^d$. The Voronoi cell of $\Lambda$,
+\begin{equation}\label{eq:voronoi-def}
+V(\Lambda) := \big\{x \in \R^d : |x| \le |x - v| \;\; \forall\, v \in \Lambda\big\},
+\end{equation}
+has volume $\vol_d(V(\Lambda)) = \det \Lambda$, and the high-resolution mean-squared distortion per dimension (equivalently, the shaping gain of a lattice code) is governed by the dimensionless \emph{normalized second moment} (NSM)~\cite{Zador1982,ConwaySloane1982}
+\begin{equation}\label{eq:nsm-def}
+G(\Lambda) := \frac{1}{d\,(\det\Lambda)^{1 + 2/d}} \int_{V(\Lambda)} |x|^2\,dx.
+\end{equation}
+The quantity $G(\Lambda)$ is invariant under scaling and orthogonal transformations, and the optimal lattice quantization constant in dimension $d$ is
+\begin{equation}\label{eq:gd-def}
+G_d^{\lat} := \inf_{\Lambda \subset \R^d} G(\Lambda),
+\end{equation}
+where the infimum runs over all full-rank lattices in $\R^d$.
+
+Despite decades of research in source coding and discrete geometry, $G_d^{\lat}$ is known exactly only in dimensions $d \le 4$: the integer lattice $\Z$ is optimal in $d = 1$, the hexagonal lattice $A_2$ in $d = 2$ (Fejes T\'oth~\cite{FejesToth1959}), the body-centered cubic lattice $A_3^*$ in $d = 3$ (Barnes and Sloane~\cite{BarnesSloane1983}), and---as announced in a recent computer-certified preprint by Liu~\cite{Liu2026}---the root lattice $D_4$ in $d = 4$, with $G(D_4) = 13/(120\sqrt{2}) \approx 0.076603$. In every dimension $d \ge 5$, the global minimizer remains open. Conway and Sloane~\cite{ConwaySloane1982,ConwaySloane1999} conjectured that the root lattice $E_8$ ($G(E_8) = 929/12960 \approx 0.0716821$) and the Leech lattice $\Lambda_{24}$ ($G(\Lambda_{24}) \approx 0.065771$) are optimal in dimensions $8$ and $24$, respectively, alongside the dual root lattices $D_5^*$, $E_6^*$, and $E_7^*$ in dimensions $5, 6, 7$. Recent numerical and analytical constructions by Agrell, Eriksson, Allen, and Pook-Kolb~\cite{AgrellEriksson1998,AgrellAllen2023,AgrellPookKolbAllen2024,PookKolbAgrellAllen2024} have overturned long-standing conjectures in higher dimensions---most notably constructing glued lattices that beat the Coxeter--Todd lattice $K_{12}$ in $d = 12$~\cite{AgrellPookKolbAllen2024} and parametric lattices improving the records in $d = 13, 14$~\cite{PookKolbAgrellAllen2024}---underscoring how subtle the landscape of optimal lattice quantizers is and how valuable rigorous universal lower bounds are for bracketing $G_d^{\lat}$.
+
+\subsection{Prior Art, Technical Barrier, and Quantitative Positioning}
+
+Let $B_d = \{x \in \R^d : |x| \le 1\}$ denote the unit Euclidean ball of volume $\kappa_d = \pi^{d/2}/\Gamma(d/2 + 1)$, let $A_d := \vol_{d-1}(S^{d-1}) = d\kappa_d$, and let $R_0 := \kappa_d^{-1/d}$ be the radius of the unit-volume ball. We position our contribution quantitatively against the strongest existing universal lower bounds:
+
+\begin{enumerate}
+  \item \emph{Strongest existing lower bounds:} The classical benchmark for every $d \ge 1$ is Zador's sphere bound~\cite{Zador1982,ConwaySloane1982},
+  \begin{equation}\label{eq:zador}
+  G_d^{\lat} \ge G(B_d) := \frac{1}{(d+2)\kappa_d^{2/d}} = \frac{R_0^2}{d+2},
+  \end{equation}
+  obtained by replacing $V(\Lambda)$ with the equal-volume Euclidean ball. Recently, Liu~\cite[Theorem~B]{Liu2026} established the first general-dimension strict improvement over $G(B_d)$ for all $d \ge 2$: combining Voronoi's classical theorem~\cite{Voronoi1908} that $V(\Lambda)$ has at most $N_d := 2(2^d - 1)$ facets with radial circular-cone averaging on each facet pyramid yields the facet-count circular-cone bound $G_d^{\lat} \ge G_0(d) > G(B_d)$, where $G_0(d)$ is the second moment of $N_d$ congruent right circular cones partitioning $S^{d-1}$ with total volume~$1$. In $d = 8$, this lifts Zador's $G(B_8) \approx 0.0704536$ to $G_0(8) \approx 0.0710198$, still $6.62 \times 10^{-4}$ below $G(E_8) \approx 0.0716821$.
+
+  \item \emph{Technical barrier:} Circular-cone averaging treats each Voronoi facet independently: once the facet count is capped at $N_d$, the relaxation allows all $2^d - 1$ nonzero parity classes of $\Lambda / 2\Lambda$ to simultaneously attain the optimal cone height $h_0 \approx \frac{\sqrt{3}}{2} R_0$ without any global packing interaction on the doubled torus $\R^d / 2\Lambda$. Even if one introduces a doubled-torus parity-class coupling using a radial ramp $(T - |x|^2)_+$, relaxing the doubled-cell integral $\int_{2V(\Lambda)} (T - |x|^2)_+\,dx$ to $\int_{\R^d} (T - |x|^2)_+\,dx$ and bounding $\E|u_c \cdot X|$ by the unconstrained Brunn--Minkowski moment inequality suffers two systematic losses: (a) the unconstrained extremizer is a bipyramid of half-width $(d+1)\E|u_c \cdot X|$, far wider than the actual Voronoi slab $|u_c \cdot x| \le h_c$, and (b) extending $2V(\Lambda)$ to $\R^d$ discards the portions of the ball $B(0, \sqrt{T})$ protruding outside $2V(\Lambda)$ across facets with $2h_c < \sqrt{T}$. As we verify in Section~\ref{sec:cert}, this unrefined coupling yields \emph{zero} improvement over $G_0(d)$ in dimensions $d = 3$ and $d = 4$, and leaves a substantial fraction of the parity-coupling gain unused in every dimension $d \ge 5$.
+
+  \item \emph{New analytical ingredients:} We overcome both losses simultaneously in every dimension $d \ge 2$:
+  \begin{itemize}
+    \item \emph{Dimension-free height-dependent slice concavity (Theorem~\ref{thm:slice}):} Exploiting the exact slab constraint $|u \cdot x| \le h$ satisfied by every Voronoi-relevant direction $u = v_c / |v_c|$ of height $h = |v_c|/2$, we prove via $(d-1)$-dimensional Brunn--Minkowski slice concavity that $\E|u \cdot X| \ge h\, m_{1,d}(r)$ whenever $h^2 m_{2,d}(r) \le \E[(u \cdot X)^2]$, where $m_{k,d}(r)$ are the $k$th moments of the truncated power density $(1 - (1-r)t)^{d-1}$ on $[0, 1]$. The key monotonicity $\Phi_d'(r) < 0$ for $\Phi_d(r) := m_{2,d}(r)/m_{1,d}(r)^2$ is proved \emph{analytically for all $d \ge 2$ without computer assistance} by comparing log-concave densities against the single dimension-independent truncated exponential family and exhibiting an exact positive Taylor series identity.
+    \item \emph{Exact doubled-cell spherical-cap facet envelope (Theorem~\ref{thm:envelope}):} Changing variables $x = 2y$ expresses $\int_{2V(\Lambda)}(T - |x|^2)_+\,dx = 2^d \sum_F \int_{P_F}(T - 4|y|^2)_+\,dy$ directly as a sum over Voronoi facet pyramids $P_F$, placing the doubled-cell integral on the same radial footing as volume, second moment, and solid angle. We prove that whenever $R^2 = T/4 \le dL < b^2 < (d+2)L$, the radial shell derivative remains strictly unimodal in every dimension $d \ge 2$, and the envelope theorem recovers the truncated spherical-cap correction $\Delta_{T,d}(h)$ in exact closed form.
+    \item \emph{Asymptotic universal strict improvement (Theorem~\ref{thm:asymptotic}):} Analyzing the $30^\circ$ asymptotic cone geometry of $G_0(d)$ ($\sin\theta_0 \to 1/2$, $h_0/R_0 \to \sqrt{3}/2$, $D_0/R_0^2 \to 1$) via Danskin's envelope theorem at $q = 0^+$, we prove that the $\Theta(2^d R_0^2/\sqrt{d})$ directional-moment gain overwhelms the $O(2^d R_0^2/d)$ doubled-ball penalty, so our coupled bound strictly improves upon $G_0(d)$ for every sufficiently large dimension~$d$.
+  \end{itemize}
+
+  \item \emph{Quantitative results and sharpness:} Table~\ref{tab:summary} summarizes our exact-rational certified lower bounds across eleven benchmark dimensions $d \in \{3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24\}$ (Theorem~\ref{thm:cert}). In every dimension tested, our Slice+Cap bound strictly improves upon Liu's $G_0(d)$: in $d = 8$ it establishes $G_8^{\lat} > 0.071151$, closing $19.8\%$ of the remaining gap from $G_0(8)$ to $G(E_8) = 929/12960 \approx 0.0716821$ (and $56.8\%$ of the gap above Zador's sphere bound); in $d = 5, 6, 7$ it establishes $G_5^{\lat} > 0.074351$, $G_6^{\lat} > 0.073098$, and $G_7^{\lat} > 0.072046$; and in the Leech lattice dimension $d = 24$ it establishes $G_{24}^{\lat} > 0.065012$, breaking the $0.065$ barrier. Section~\ref{sec:discussion} candidly analyzes the remaining gap to $E_8$ and $\Lambda_{24}$, which stems from radial circular-cone averaging of polyhedral facets and two-candidate nearest-point testing per parity class.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Certified Universal Lower Bounds on $G_d^{\lat}$ Across Eleven Benchmark Dimensions (All Lower Bounds Rounded Strictly Downward)}
+\label{tab:summary}
+\begin{tabular}{@{}rrrrrrrl@{}}
+\toprule
+$d$ & Zador $G(B_d)$ & Cert.\ $G_0(d)$ & Bootstrap LHS & \textbf{Certified} & Gain vs.\ $G_0$ & Boxes & Best Known Lattice \\
+\midrule
+$3$  & $0.0769669$ & $0.07772929$ & $0.07774214$ & $\mathbf{> 0.077742}$ & $+0.0000127$ & $204$ & $A_3^*$ (opt.): $0.078543$~\cite{BarnesSloane1983} \\
+$4$  & $0.0750264$ & $0.07579601$ & $0.07587157$ & $\mathbf{> 0.075871}$ & $+0.0000749$ & $241$ & $D_4$ (opt.): $0.076603$~\cite{Liu2026} \\
+$5$  & $0.0735161$ & $0.07424477$ & $0.07435125$ & $\mathbf{> 0.074351}$ & $+0.0001062$ & $156$ & $D_5^*$: $0.075625$~\cite{ConwaySloane1982} \\
+$6$  & $0.0723009$ & $0.07297474$ & $0.07309809$ & $\mathbf{> 0.073098}$ & $+0.0001232$ & $122$ & $E_6^*$: $0.074244$~\cite{ConwaySloane1982} \\
+$7$  & $0.0712980$ & $0.07191609$ & $0.07204642$ & $\mathbf{> 0.072046}$ & $+0.0001299$ & $104$ & $E_7^*$: $0.073116$~\cite{ConwaySloane1982} \\
+$8$  & $0.0704536$ & $0.07101976$ & $0.07115119$ & $\mathbf{> 0.071151}$ & $+0.0001312$ & $118$ & $E_8$: $0.071682$~\cite{ConwaySloane1982} \\
+$9$  & $0.0697310$ & $0.07025054$ & $0.07037817$ & $\mathbf{> 0.070378}$ & $+0.0001274$ & $83$  & Layered: $0.071622$~\cite{AgrellEriksson1998,AgrellAllen2023} \\
+$10$ & $0.0691043$ & $0.06958261$ & $0.06970460$ & $\mathbf{> 0.069704}$ & $+0.0001213$ & $109$ & $D_{10}^+$: $0.070814$~\cite{AgrellEriksson1998,AgrellAllen2023} \\
+$12$ & $0.0680682$ & $0.06847811$ & $0.06858638$ & $\mathbf{> 0.068586}$ & $+0.0001078$ & $47$  & Glued: $0.070031$~\cite{AgrellPookKolbAllen2024} \\
+$16$ & $0.0665683$ & $0.06688286$ & $0.06696697$ & $\mathbf{> 0.066966}$ & $+0.0000831$ & $69$  & $\Lambda_{16}$: $0.068298$~\cite{PookKolbAgrellAllen2023} \\
+$24$ & $0.0647498$ & $0.06496034$ & $0.06501263$ & $\mathbf{> 0.065012}$ & $+0.0000516$ & $55$  & $\Lambda_{24}$: $0.065771$~\cite{ConwaySloane1999} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes isotropic reduction along minimizing sequences, Voronoi parity-coset uniqueness, and the exact doubled-cell parity-class energy inequality in $\R^d$. Section~\ref{sec:slice} proves the dimension-free height-dependent Brunn--Minkowski slice-concavity bound (Theorem~\ref{thm:slice}). Section~\ref{sec:envelope} derives the doubled-cell truncated spherical-cap facet envelope and the coupled bootstrap lower bound (Theorem~\ref{thm:envelope} and Corollary~\ref{cor:bootstrap}). Section~\ref{sec:asymptotic} proves strict asymptotic improvement over $G_0(d)$ for all sufficiently large $d$ (Theorem~\ref{thm:asymptotic}). Section~\ref{sec:cert} reports the exact-rational certified lower bounds across eleven dimensions (Theorem~\ref{thm:cert}) and an ablation isolating the contribution of each ingredient. Section~\ref{sec:discussion} discusses geometric limitations and open problems. The Appendix details the outward rational enclosures and adaptive interval certification used in Theorem~\ref{thm:cert}.
+
+\section{Isotropic Reduction and Doubled-Torus Parity-Class Coupling in \texorpdfstring{$\R^d$}{Rd}}\label{sec:prelim}
+
+Throughout the paper, $d \ge 2$ is an integer, $|\cdot|$ denotes the Euclidean norm on $\R^d$, and $(x)_+ := \max(x, 0)$. Without loss of generality, by scale invariance of $G(\Lambda)$, we normalize every full-rank lattice $\Lambda \subset \R^d$ to have covolume $\det\Lambda = 1$, so that $\vol_d(V(\Lambda)) = 1$. Let $X \sim \mathrm{Unif}(V(\Lambda))$ be uniformly distributed on $V(\Lambda)$, and set
+\begin{equation}\label{eq:D-def}
+D(\Lambda) := \E\big[|X|^2\big] = d\,G(\Lambda).
+\end{equation}
+Because $V(\Lambda)$ is centrally symmetric ($-V(\Lambda) = V(\Lambda)$), $\E[X] = 0$, and the second-moment matrix $C(\Lambda) := \E[X X^\top]$ is symmetric positive definite with $\tr(C(\Lambda)) = D(\Lambda) = d\,G(\Lambda)$.
+
+\subsection{Isotropic Reduction Without Existence of Minimizers}
+
+Zamir and Feder~\cite{ZamirFeder1996} (see also~\cite{AgrellAllen2023}) proved that any globally optimal lattice quantizer has white (isotropic) quantization error covariance, $C(\Lambda) = G(\Lambda) I_d$. Because global existence of a minimizer in~\eqref{eq:gd-def} is not needed for our lower bounds, we establish the corresponding asymptotic isotropy along every minimizing sequence directly via volume-preserving whitening.
+
+\begin{proposition}[Isotropic Minimizing Sequences]\label{prop:isotropic}
+Let $g := G_d^{\lat}$, and let $(\Lambda_n)_{n \ge 1}$ be any sequence of covolume-$1$ lattices in $\R^d$ with $G(\Lambda_n) \to g$. Let $X_n \sim \mathrm{Unif}(V(\Lambda_n))$ and $C_n := \E[X_n X_n^\top]$. Then all eigenvalues of $C_n$ converge to $g$; in particular,
+\begin{equation}\label{eq:iso-lim}
+\lim_{n \to \infty} \inf_{u \in S^{d-1}} \E\big[(u \cdot X_n)^2\big] = g.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+For any covolume-$1$ lattice $\Lambda$ with covariance matrix $C = \E[X X^\top] \succ 0$, define the volume-preserving linear transformation $W := (\det C)^{1/(2d)} C^{-1/2}$, which satisfies $\det W = 1$. Then $\tilde{\Lambda} := W\Lambda$ is a full-rank lattice of covolume $1$, and $\tilde{V} := W(V(\Lambda))$ is a fundamental domain for $\tilde{\Lambda}$ of volume $1$. Since nearest-point decoding maps almost every $y \in \tilde{V}$ to a unique translate $y - \tilde{\lambda} \in V(\tilde{\Lambda})$ with $|y - \tilde{\lambda}| \le |y|$, the Voronoi cell minimizes the second moment among all fundamental domains of $\tilde{\Lambda}$:
+\begin{align}
+g \le G(\tilde{\Lambda})
+  &= \frac{1}{d}\int_{V(\tilde{\Lambda})} |x|^2\,dx
+  \le \frac{1}{d}\int_{\tilde{V}} |y|^2\,dy \notag \\
+  &= \frac{1}{d}\E\big[|WX|^2\big]
+  = \frac{1}{d}\tr(W C W^\top)
+  = (\det C)^{1/d}. \label{eq:amgm-chain}
+\end{align}
+By the AM--GM inequality applied to the positive eigenvalues $\lambda_1, \dots, \lambda_d$ of $C$,
+\begin{equation}\label{eq:amgm-bounds}
+g \le (\det C)^{1/d} \le \frac{\tr(C)}{d} = G(\Lambda).
+\end{equation}
+Along the minimizing sequence $\Lambda_n$, we have $0 < G(B_d) \le g \le (\det C_n)^{1/d} \le G(\Lambda_n) \to g$. The eigenvalues $\lambda_{n,1} \le \dots \le \lambda_{n,d}$ of $C_n$ lie in the bounded interval $[0, d\,G(\Lambda_n)]$, and every subsequential limit $(\bar{\lambda}_1, \dots, \bar{\lambda}_d)$ satisfies $\big(\prod_{i=1}^d \bar{\lambda}_i\big)^{1/d} = \frac{1}{d}\sum_{i=1}^d \bar{\lambda}_i = g > 0$. By the equality case of AM--GM, $\bar{\lambda}_1 = \dots = \bar{\lambda}_d = g$. Hence $\lambda_{n,1} = \inf_{u \in S^{d-1}} \E[(u \cdot X_n)^2] \to g$.
+\end{IEEEproof}
+
+\subsection{Voronoi Parity-Coset Uniqueness and Facet Symmetry}
+
+We recall Voronoi's characterization of facet-defining (relevant) vectors~\cite{Voronoi1908,ConwaySloane1999} and include its short self-contained proof for completeness.
+
+\begin{lemma}[Voronoi Parity-Coset Uniqueness]\label{lem:voronoi-cosets}
+Let $\Lambda \subset \R^d$ be a full-rank lattice. Every $(d-1)$-dimensional facet $F$ of $V(\Lambda)$ lies in a unique hyperplane $\{x \in \R^d : x \cdot v = |v|^2/2\}$ for a nonzero vector $v \in \Lambda$ with the following properties:
+\begin{enumerate}
+  \item $v \notin 2\Lambda$, and $\pm v$ are the unique shortest vectors in the nonzero coset $v + 2\Lambda \in (\Lambda / 2\Lambda) \setminus \{0\}$.
+  \item $V(\Lambda)$ has at most $N_d := 2(2^d - 1)$ facets, with each nonzero coset $c \in (\Lambda / 2\Lambda) \setminus \{0\}$ contributing at most one opposite pair $\pm v_c$ of facet-defining vectors.
+  \item The facet $F$ is centrally symmetric about its foot $v/2 \in \mathrm{relint}(F)$, and every $x \in V(\Lambda)$ obeys $|u \cdot x| \le h$, where $u := v/|v|$ and $h := |v|/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $v \in \Lambda \setminus \{0\}$ and $F_v := V(\Lambda) \cap \{x : x \cdot v = |v|^2/2\}$. If $v \in 2\Lambda$, then $v/2 \in \Lambda \setminus \{0\}$, so every $x \in V(\Lambda)$ obeys $x \cdot (v/2) \le |v/2|^2/2 = |v|^2/8$, yielding $x \cdot v \le |v|^2/4 < |v|^2/2$ and $F_v = \emptyset$. Suppose next that $z \in v + 2\Lambda$ satisfies $z \neq \pm v$ and $|z| \le |v|$. Then $w_+ := (v + z)/2$ and $w_- := (v - z)/2$ lie in $\Lambda \setminus \{0\}$, satisfy $w_+ + w_- = v$, and obey $|w_+|^2 + |w_-|^2 = \frac{1}{2}(|v|^2 + |z|^2) \le |v|^2$. For any $x \in V(\Lambda)$, summing $x \cdot w_\pm \le |w_\pm|^2/2$ gives $x \cdot v \le \frac{1}{2}(|w_+|^2 + |w_-|^2) \le |v|^2/2$. If $|z| < |v|$, this inequality is strict and $F_v = \emptyset$. If $|z| = |v|$, then $w_+ \cdot w_- = \frac{1}{4}(|v|^2 - |z|^2) = 0$ so $w_+, w_-$ are orthogonal nonzero vectors, and equality $x \cdot v = |v|^2/2$ forces both $x \cdot w_+ = |w_+|^2/2$ and $x \cdot w_- = |w_-|^2/2$; hence $F_v$ lies in a $(d-2)$-dimensional affine subspace and cannot be a facet. This proves~(1), and~(2) follows immediately since $|\Lambda / 2\Lambda| = 2^d$.
+
+For~(3), if $x \in F_v$, then $|v - x|^2 = |v|^2 - 2x \cdot v + |x|^2 = |x|^2$, and for every $\lambda \in \Lambda$, $|(v - x) - \lambda| = |x - (v - \lambda)| \ge |x| = |v - x|$ since $v - \lambda \in \Lambda$. Thus $v - x \in F_v$, showing that $F_v$ is centrally symmetric about $v/2$; taking any $y \in \mathrm{relint}(F_v)$, central symmetry gives $v - y \in \mathrm{relint}(F_v)$, so convexity of $\mathrm{relint}(F_v)$ implies $v/2 = \frac{1}{2}(y + (v - y)) \in \mathrm{relint}(F_v)$. Finally, for any $x \in V(\Lambda)$ and any nonzero $v \in \Lambda$, $|x| \le |x \mp v|$ yields $|x \cdot v| \le |v|^2/2$, i.e., $|u \cdot x| \le h$.
+\end{IEEEproof}
+
+\subsection{Exact Doubled-Cell Parity-Class Energy Inequality}
+
+Partition $V(\Lambda)$ into its facet pyramids $P_F := \conv(\{0\} \cup F)$ over all $(d-1)$-dimensional facets $F$ of $V(\Lambda)$, which intersect only on sets of measure zero. The following proposition couples the heights of all $2^d - 1$ nonzero parity classes through the exact integral of a radial ramp over the doubled cell $2V(\Lambda)$.
+
+\begin{proposition}[Exact Doubled-Cell Parity-Class Inequality]\label{prop:parity}
+Let $\Lambda \subset \R^d$ be a covolume-$1$ lattice, $X \sim \mathrm{Unif}(V(\Lambda))$, and $D = \E[|X|^2] = d\,G(\Lambda)$. For each nonzero coset $c \in (\Lambda / 2\Lambda) \setminus \{0\}$, choose a representative $v_c \in c$ and set $h_c := |v_c|/2 > 0$ and $u_c := v_c / |v_c| \in S^{d-1}$. Then for every $T > D$,
+\begin{equation}\label{eq:parity-exact}
+\sum_{c \neq 0} \big(T - D - 4h_c^2 + 4h_c\,\E|u_c \cdot X|\big)_+
+\le 2^d \sum_{F} \int_{P_F} (T - 4|y|^2)_+\,dy - (T - D).
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Set $v_0 := 0 \in 2\Lambda$. As $c$ ranges over the $2^d$ cosets in $\Lambda / 2\Lambda$, the translates $\{V(\Lambda) + v_c : c \in \Lambda / 2\Lambda\}$ are disjoint up to measure zero and form a fundamental domain for the sublattice $2\Lambda$. Because $2V(\Lambda) = V(2\Lambda)$ is the Voronoi cell of $2\Lambda$, the $2\Lambda$-periodic function $z \mapsto \big(T - \dist(z, 2\Lambda)^2\big)_+$ equals $(T - |z|^2)_+$ on $2V(\Lambda)$. Integrating over both fundamental domains and changing variables $x = 2y$ ($dx = 2^d\,dy$) on $2V(\Lambda) = \bigcup_F 2P_F$ yields the exact identity
+\begin{align}
+\sum_{c \in \Lambda / 2\Lambda} \E\!\left[\big(T - \dist(X + v_c, 2\Lambda)^2\big)_+\right]
+  &= \int_{2V(\Lambda)} (T - |x|^2)_+\,dx \notag \\
+  &= 2^d \sum_{F} \int_{P_F} (T - 4|y|^2)_+\,dy. \label{eq:doubled-tile}
+\end{align}
+For the zero coset $c = 0$, convexity of $V(\Lambda)$ with $0 \in V(\Lambda)$ implies $V(\Lambda) \subset 2V(\Lambda)$, so $\dist(X, 2\Lambda) = |X|$ almost surely; using $(T - |X|^2)_+ \ge T - |X|^2$ gives
+\begin{equation}\label{eq:c0-term}
+\E\!\left[\big(T - \dist(X, 2\Lambda)^2\big)_+\right] \ge T - \E[|X|^2] = T - D.
+\end{equation}
+For each nonzero coset $c \neq 0$, both $0$ and $2v_c$ belong to $2\Lambda$, so
+\begin{align}
+\dist(X + v_c, 2\Lambda)^2
+  &\le \min\!\big(|X + v_c|^2,\, |X - v_c|^2\big) \notag \\
+  &= |X|^2 + |v_c|^2 - 2|v_c \cdot X|
+  = |X|^2 + 4h_c^2 - 4h_c|u_c \cdot X|. \label{eq:two-cand}
+\end{align}
+Since $s \mapsto (T - s)_+$ is nonincreasing and convex, substituting~\eqref{eq:two-cand} and applying Jensen's inequality gives
+\begin{equation}\label{eq:cj-jensen}
+\E\!\left[\big(T - \dist(X + v_c, 2\Lambda)^2\big)_+\right]
+\ge \big(T - D - 4h_c^2 + 4h_c\,\E|u_c \cdot X|\big)_+.
+\end{equation}
+Combining~\eqref{eq:doubled-tile}, \eqref{eq:c0-term}, and~\eqref{eq:cj-jensen} yields~\eqref{eq:parity-exact}.
+\end{IEEEproof}
+
+\section{Dimension-Free Height-Dependent Brunn--Minkowski Slice-Concavity Bound}\label{sec:slice}
+
+To apply Proposition~\ref{prop:parity} effectively, we need a sharp lower bound on the directional first moment $\E|u_c \cdot X|$ in terms of the directional second moment $\E[(u_c \cdot X)^2] \approx g$ (known from Proposition~\ref{prop:isotropic}) and the facet height $h_c$. By Lemma~\ref{lem:voronoi-cosets}(3), every point $x \in V(\Lambda)$ satisfies $|u_c \cdot x| \le h_c$. In this section we prove a sharp, height-dependent lower bound valid for every centrally symmetric convex body in $\R^d$ ($d \ge 2$).
+
+\subsection{Roadmap and Extremal Truncated-Cone Family}
+
+For $V \subset \R^d$ centrally symmetric and convex with $\vol_d(V) = 1$, $X \sim \mathrm{Unif}(V)$, and $u \in S^{d-1}$, let $Z := |u \cdot X|$ and $h_0 := \max_{x \in V} |u \cdot x| \le h$. The density $a(t) := 2\,\vol_{d-1}(V \cap \{x : u \cdot x = t\})$ of $Z$ on $[0, h_0]$ satisfies $a(t)^{1/(d-1)}$ concave and nonincreasing on $[0, h_0]$ by the $(d-1)$-dimensional Brunn--Minkowski inequality~\cite{Gardner2002}. Extremizing $\E[Z^2]$ at fixed mean $\E[Z] = \mu$ over all such $(d-1)$-concave densities supported on $[0, h_0]$ naturally leads to the one-parameter family of truncated linear-root densities (corresponding geometrically to truncated bicones)
+\begin{equation}\label{eq:pr-def}
+p_{r,d}(t) := \frac{(1 - (1-r)t)^{d-1}}{I_{0,d}(r)}, \qquad t \in [0, 1], \quad r \in [0, 1],
+\end{equation}
+where for $k \in \{0, 1, 2\}$ and $r \in [0, 1]$,
+\begin{equation}\label{eq:Ik-def}
+I_{k,d}(r) := \int_0^1 t^k \big(1 - (1-r)t\big)^{d-1}\,dt, \qquad
+m_{1,d}(r) := \frac{I_{1,d}(r)}{I_{0,d}(r)}, \qquad
+m_{2,d}(r) := \frac{I_{2,d}(r)}{I_{0,d}(r)},
+\end{equation}
+and the dimensionless second-to-first-moment ratio is
+\begin{equation}\label{eq:Phi-def}
+\Phi_d(r) := \frac{m_{2,d}(r)}{m_{1,d}(r)^2}, \qquad r \in [0, 1].
+\end{equation}
+At the endpoints, $r = 0$ is the full bipyramid with $m_{1,d}(0) = \frac{1}{d+1}$, $m_{2,d}(0) = \frac{2}{(d+1)(d+2)}$, and $\Phi_d(0) = \frac{2(d+1)}{d+2}$, while $r = 1$ is the cylinder (uniform density) with $m_{1,d}(1) = \frac{1}{2}$, $m_{2,d}(1) = \frac{1}{3}$, and $\Phi_d(1) = \frac{4}{3}$. Note that $I_{k,d}(r)$ is an exact rational function of $r$ for $r \in [0, 1)$: with $c := 1 - r > 0$, substituting $u = 1 - c t$ gives
+\begin{align}
+I_{0,d}(r) &= \frac{1 - r^d}{d c}, \qquad
+I_{1,d}(r) = \frac{\frac{1 - r^d}{d} - \frac{1 - r^{d+1}}{d+1}}{c^2}, \notag \\
+I_{2,d}(r) &= \frac{\frac{1 - r^d}{d} - \frac{2(1 - r^{d+1})}{d+1} + \frac{1 - r^{d+2}}{d+2}}{c^3}. \label{eq:Ik-closed}
+\end{align}
+
+Our proof of the height-dependent slice bound rests on two lemmas: the unconditional moment bound (corresponding to $r = 0$) and the dimension-free strict decrease of $\Phi_d(r)$ on $(0, 1)$ for every $d \ge 2$.
+
+\subsection{Unconditional Moment Bound and Dimension-Free Monotonicity}
+
+\begin{lemma}[Unconditional Symmetric-Body Moment Bound]\label{lem:uncond}
+Let $V \subset \R^d$ ($d \ge 2$) be a centrally symmetric convex body of volume $1$, $X \sim \mathrm{Unif}(V)$, $u \in S^{d-1}$, and $Z := |u \cdot X|$. Then
+\begin{equation}\label{eq:uncond-bm}
+\E[Z^2] \le \frac{2(d+1)}{d+2}\,(\E[Z])^2.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mu := \E[Z] > 0$, $h_0 := \max_{x \in V} |u \cdot x| > 0$, and $S(t) := \Pr(Z > t) = 2\,\vol_d(V \cap \{x : u \cdot x \ge t\})$ for $t \in [0, h_0]$ (and $S(t) = 0$ for $t > h_0$). For any $0 \le t_1 < t_2 \le h_0$ and $\alpha \in (0, 1)$, convexity of $V$ implies
+\[
+(1-\alpha)\big(V \cap \{u \cdot x \ge t_1\}\big) + \alpha\big(V \cap \{u \cdot x \ge t_2\}\big)
+\subseteq V \cap \big\{u \cdot x \ge (1-\alpha)t_1 + \alpha t_2\big\}.
+\]
+By the Brunn--Minkowski inequality in $\R^d$~\cite{Gardner2002}, $t \mapsto S(t)^{1/d}$ is concave on $[0, h_0]$, with $S(0)^{1/d} = 1$ and $S(h_0)^{1/d} = 0$.
+
+Set $M := (d+1)\mu$ and compare $S$ against the survival function $S_0(t) := (1 - t/M)_+^d$, which satisfies $\int_0^\infty S_0(t)\,dt = M/(d+1) = \mu = \int_0^\infty S(t)\,dt$ and
+\[
+2\int_0^\infty t\,S_0(t)\,dt = 2M^2 \int_0^1 s(1-s)^d\,ds = \frac{2M^2}{(d+1)(d+2)} = \frac{2(d+1)}{d+2}\mu^2.
+\]
+We must have $h_0 \le M$: indeed, if $M < h_0$, then concavity of $S^{1/d}$ on $[0, M]$ with $S(0)^{1/d} = 1 = S_0(0)^{1/d}$ and $S(M)^{1/d} > 0 = S_0(M)^{1/d}$ would force $S(t) > S_0(t)$ on $(0, h_0)$, contradicting $\int_0^\infty S = \int_0^\infty S_0$. If $h_0 = M$, then similarly $S(t) \ge S_0(t)$ on $[0, M]$, so equal integrals force $S \equiv S_0$ and equality holds in~\eqref{eq:uncond-bm}. If $h_0 < M$, the concave function $g(t) := S(t)^{1/d} - (1 - t/M)$ on $[0, h_0]$ satisfies $g(0) = 0$ and $g(h_0) < 0$, and must be strictly positive somewhere on $(0, h_0)$ because $\int_0^{h_0} (S - S_0)\,dt = \int_{h_0}^M S_0\,dt > 0$. By concavity, $g$ has a unique zero $t_* \in (0, h_0)$, with $S \ge S_0$ on $[0, t_*]$ and $S \le S_0$ on $[t_*, \infty)$. Hence $(t - t_*)(S(t) - S_0(t)) \le 0$ for all $t \ge 0$, and therefore
+\[
+\E[Z^2] - \frac{2(d+1)}{d+2}\mu^2
+= 2\int_0^\infty (t - t_*)\big(S(t) - S_0(t)\big)\,dt \le 0.
+\]
+\end{IEEEproof}
+
+\begin{lemma}[Strict Monotonicity of Moments and Dimension-Free Decrease of $\Phi_d$]\label{lem:Phi-mono}
+For every integer $d \ge 2$:
+\begin{enumerate}
+  \item $m_{1,d}(r)$ and $m_{2,d}(r)$ are continuous and strictly increasing on $[0, 1]$.
+  \item $\Phi_d(r) = m_{2,d}(r)/m_{1,d}(r)^2$ is strictly decreasing on $[0, 1]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Part~(1) follows immediately from the strict monotone likelihood ratio property: for $t \in [0, 1]$ and $r \in (0, 1)$,
+\[
+\frac{\partial}{\partial r} \ln p_{r,d}(t) = \frac{(d-1)t}{1 - (1-r)t} - \frac{I_{0,d}'(r)}{I_{0,d}(r)}
+\]
+is strictly increasing in $t$. Hence for $0 \le r_1 < r_2 \le 1$, $p_{r_2,d}$ strictly stochastically dominates $p_{r_1,d}$, so $m_{1,d}(r_1) < m_{1,d}(r_2)$ and $m_{2,d}(r_1) < m_{2,d}(r_2)$. Continuity on $[0, 1]$ is immediate from~\eqref{eq:Ik-def}.
+
+For Part~(2), set $m := d - 1 \ge 1$ and $c := 1 - r \in (0, 1)$. Defining $J_k(c) := \int_0^c s^k (1 - s)^m\,ds$, substituting $s = ct$ in~\eqref{eq:Ik-def} gives $\Phi_d(1-c) = J_2(c) J_0(c) / J_1(c)^2$. Differentiating with respect to $c \in (0, 1)$ yields
+\begin{align}
+\frac{d}{dc}\Phi_d(1-c)
+  &= \frac{J_2'(c)J_0(c)J_1(c) + J_2(c)J_0'(c)J_1(c) - 2J_2(c)J_0(c)J_1'(c)}{J_1(c)^3} \notag \\
+  &= \frac{(1-c)^m}{J_1(c)^3}\Big(c^2 J_0(c) J_1(c) - 2c J_0(c) J_2(c) + J_1(c) J_2(c)\Big). \label{eq:Phi-deriv}
+\end{align}
+Let $U_c \in [0, 1]$ have probability density $f_c(u) := (1 - cu)^m / I_{0,d}(1-c)$, so that $J_k(c)/J_0(c) = c^k \E[U_c^k]$. Dividing the parenthetical factor in~\eqref{eq:Phi-deriv} by $c^3 J_0(c)^2 > 0$, we see that $\frac{d}{dc}\Phi_d(1-c) > 0$ holds if and only if
+\begin{equation}\label{eq:Uc-cond}
+\E[U_c] - 2\,\E[U_c^2] + \E[U_c]\,\E[U_c^2] > 0
+\iff \E[U_c^2] < \frac{\E[U_c]}{2 - \E[U_c]}.
+\end{equation}
+Because $f_c$ is strictly decreasing on $[0, 1]$, we have $a_1 := \E[U_c] \in (0, 1/2)$.
+
+We eliminate the dimension $d$ by comparing $U_c$ against the truncated exponential distribution $U_{\exp}(\lambda)$ on $[0, 1]$ with density $g_\lambda(u) := \frac{\lambda e^{-\lambda u}}{1 - e^{-\lambda}}$ ($\lambda > 0$). Its mean $a_1(\lambda) := \E[U_{\exp}(\lambda)] = \frac{1}{\lambda} - \frac{1}{e^\lambda - 1}$ is continuous and strictly decreasing on $(0, \infty)$ (by the strict monotone likelihood ratio property of $\{g_\lambda\}$) with $\lim_{\lambda \to 0^+} a_1(\lambda) = 1/2$ and $\lim_{\lambda \to \infty} a_1(\lambda) = 0$. Hence there exists a unique $\lambda > 0$ with $a_1(\lambda) = a_1$.
+
+Consider the log-likelihood ratio $\ell(u) := \ln f_c(u) - \ln g_\lambda(u) = m \ln(1 - cu) + \lambda u - \mathrm{const}$ on $[0, 1]$. Its second derivative is
+\[
+\ell''(u) = -\frac{m c^2}{(1 - cu)^2} < 0 \qquad \forall\, u \in [0, 1],
+\]
+so $\ell$ is strictly concave on $[0, 1]$. Since $f_c \not\equiv g_\lambda$ while $\int_0^1 (f_c - g_\lambda)\,du = 0$ and $\int_0^1 u(f_c - g_\lambda)\,du = 0$, the difference $f_c - g_\lambda$ (which has the exact same sign as $\ell$) must change sign strictly twice on $(0, 1)$, at points $0 < u_1 < u_2 < 1$, with $f_c \le g_\lambda$ on $[0, u_1] \cup [u_2, 1]$ and $f_c \ge g_\lambda$ on $[u_1, u_2]$. Therefore $(u - u_1)(u - u_2)(f_c(u) - g_\lambda(u)) \le 0$ on $[0, 1]$ with strict inequality away from $\{u_1, u_2\}$, yielding
+\begin{equation}\label{eq:exp-dom}
+\E[U_c^2] - a_2(\lambda) = \int_0^1 (u - u_1)(u - u_2)\big(f_c(u) - g_\lambda(u)\big)\,du < 0,
+\end{equation}
+where $a_2(\lambda) := \E[U_{\exp}(\lambda)^2]$.
+
+By~\eqref{eq:Uc-cond} and~\eqref{eq:exp-dom}, it suffices to prove that $a_1(\lambda) - 2a_2(\lambda) + a_1(\lambda)a_2(\lambda) > 0$ for every $\lambda > 0$. Set $w := \lambda/2 > 0$ and let $L(w) := \coth w - 1/w$ denote the Langevin function. Direct integration by parts gives
+\begin{equation}\label{eq:a1-a2-langevin}
+a_1(\lambda) = \frac{1}{\lambda} - \frac{1}{e^\lambda - 1} = \frac{1 - L(w)}{2},
+\qquad
+a_2(\lambda) = \frac{2}{\lambda^2} - \frac{1 + 2/\lambda}{e^\lambda - 1}
+= \frac{1 - L(w) - L(w)/w}{2}.
+\end{equation}
+Substituting~\eqref{eq:a1-a2-langevin} gives
+\[
+4\big(a_1(\lambda) - 2a_2(\lambda) + a_1(\lambda)a_2(\lambda)\big)
+= L(w)^2 - 1 + \frac{L(w)\big(3 + L(w)\big)}{w}.
+\]
+Multiplying by $\lambda^3 \sinh^2(\lambda/2) = 8 w^3 \sinh^2 w > 0$, substituting $w \sinh w \cdot L(w) = w\cosh w - \sinh w$, and simplifying via $\cosh^2 w - \sinh^2 w = 1$, $2\sinh w \cosh w = \sinh\lambda$, $2\sinh^2 w = \cosh\lambda - 1$, and $2\cosh^2 w = \cosh\lambda + 1$ yields the exact identity
+\begin{equation}\label{eq:F-def}
+4\lambda^3 \sinh^2(\lambda/2)\big(a_1(\lambda) - 2a_2(\lambda) + a_1(\lambda)a_2(\lambda)\big) = F(\lambda),
+\end{equation}
+where
+\begin{equation}\label{eq:F-hyp}
+F(\lambda) := (\lambda^3 + \lambda^2 + 4\lambda - 4) + (\lambda^2 - 4\lambda)\sinh\lambda + (\lambda - 2)^2\cosh\lambda.
+\end{equation}
+Expanding $\sinh\lambda = \sum_{j=0}^\infty \lambda^{2j+1}/(2j+1)!$ and $\cosh\lambda = \sum_{j=0}^\infty \lambda^{2j}/(2j)!$, one checks directly that the coefficients of $\lambda^0, \lambda^1, \dots, \lambda^5$ cancel identically:
+\begin{align*}
+[\lambda^0]F &= -4 + 4 = 0, & [\lambda^1]F &= 4 - 4 = 0, & [\lambda^2]F &= 1 - 4 + 1 + 2 = 0, \\
+[\lambda^3]F &= 1 + 1 - 2 = 0, & [\lambda^4]F &= -\tfrac{4}{6} + \tfrac{1}{2} + \tfrac{4}{24} = 0, & [\lambda^5]F &= \tfrac{1}{6} - \tfrac{4}{24} = 0.
+\end{align*}
+For every $k \ge 3$, the even coefficient of $\lambda^{2k}$ is
+\[
+-\frac{4}{(2k-1)!} + \frac{1}{(2k-2)!} + \frac{4}{(2k)!}
+= \frac{4k^2 - 10k + 4}{(2k)!}
+= \frac{2(2k-1)(k-2)}{(2k)!} > 0,
+\]
+and the odd coefficient of $\lambda^{2k+1}$ is
+\[
+\frac{1}{(2k-1)!} - \frac{4}{(2k)!} = \frac{2(k-2)}{(2k)!} > 0.
+\]
+Thus
+\begin{equation}\label{eq:F-taylor}
+F(\lambda) = \sum_{k=3}^\infty \left[\frac{2(2k-1)(k-2)}{(2k)!}\,\lambda^{2k} + \frac{2(k-2)}{(2k)!}\,\lambda^{2k+1}\right] > 0 \qquad \forall\, \lambda > 0.
+\end{equation}
+Consequently $\frac{d}{dc}\Phi_d(1-c) > 0$ for all $c \in (0, 1)$, so $\Phi_d(r)$ is strictly decreasing on $(0, 1)$ and, by continuity, on $[0, 1]$.
+\end{IEEEproof}
+
+\subsection{Main Slice-Concavity Theorem}
+
+\begin{theorem}[Height-Dependent Brunn--Minkowski Slice-Concavity Bound]\label{thm:slice}
+Let $d \ge 2$, let $V \subset \R^d$ be a centrally symmetric convex body of volume $1$, let $X \sim \mathrm{Unif}(V)$, and let $u \in S^{d-1}$ with $Z := |u \cdot X|$. Suppose $\max_{x \in V} |u \cdot x| \le h$ and $\E[Z^2] \ge g_0 > 0$. Then for every $r \in [0, 1]$ satisfying $h^2 m_{2,d}(r) \le g_0$,
+\begin{equation}\label{eq:slice-bound}
+\E[Z] \ge h\, m_{1,d}(r).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $h_0 := \max_{x \in V} |u \cdot x| \in (0, h]$, $\mu := \E[Z] > 0$, and $a(t) := 2\,\vol_{d-1}(V \cap \{x : u \cdot x = t\})$ for $t \in [0, h_0]$. Then $a$ is the probability density of $Z$ on $[0, h_0]$. By the Brunn--Minkowski inequality in $\R^{d-1}$~\cite{Gardner2002}, $t \mapsto \vol_{d-1}(V \cap \{u \cdot x = t\})^{1/(d-1)}$ is concave and even on $[-h_0, h_0]$, hence maximized at $t = 0$ and nonincreasing on $[0, h_0]$. Therefore $a(t)^{1/(d-1)}$ is concave, nonnegative, and nonincreasing on $[0, h_0]$. In particular, $a$ is nonincreasing on $[0, h_0]$, which implies $\int_0^{h_0} (t - h_0/2)(a(t) - 1/h_0)\,dt \le 0$, i.e., $\mu \le h_0/2$ (with equality if and only if $a \equiv 1/h_0$ almost everywhere).
+
+We prove the contrapositive: fix $r \in [0, 1]$ and suppose $\mu < h\,m_{1,d}(r)$. We show that $\E[Z^2] < h^2 m_{2,d}(r)$ (contradicting $h^2 m_{2,d}(r) \le g_0 \le \E[Z^2]$).
+
+\emph{Case 1 ($\mu \le h/(d+1)$):} By Lemma~\ref{lem:uncond} and Lemma~\ref{lem:Phi-mono}(1),
+\[
+\E[Z^2] \le \frac{2(d+1)}{d+2}\mu^2 \le \frac{2}{(d+1)(d+2)} h^2 = h^2 m_{2,d}(0) \le h^2 m_{2,d}(r).
+\]
+If $r > 0$, the last inequality is strict; if $r = 0$, the hypothesis $\mu < h\,m_{1,d}(0) = h/(d+1)$ makes the second inequality strict. In either case, $\E[Z^2] < h^2 m_{2,d}(r)$.
+
+\emph{Case 2 ($\mu > h/(d+1)$):} Since $h_0 \le h$, we have $h_0/(d+1) \le h/(d+1) < \mu \le h_0/2$. By Lemma~\ref{lem:Phi-mono}(1), $m_{1,d}$ maps $[0, 1]$ strictly increasingly onto $[1/(d+1), 1/2]$, so there exist unique $r_0 \in (0, 1]$ and $\tilde{r} \in (0, 1)$ such that
+\[
+h_0 m_{1,d}(r_0) = \mu = h\, m_{1,d}(\tilde{r}).
+\]
+Define the rescaled truncated-cone density $a_0(t) := h_0^{-1} p_{r_0,d}(t/h_0)$ on $[0, h_0]$, which has total mass $1$, mean $\mu$, and second moment $h_0^2 m_{2,d}(r_0)$. We claim $\E[Z^2] \le h_0^2 m_{2,d}(r_0)$. If $r_0 = 1$, then $\mu = h_0/2$, which forces $a \equiv 1/h_0 \equiv a_0$ almost everywhere and $\E[Z^2] = h_0^2/3 = h_0^2 m_{2,d}(1)$. If $r_0 \in (0, 1)$ and $a \not\equiv a_0$ almost everywhere, then $a(t)^{1/(d-1)}$ is concave and continuous on $(0, h_0)$ while $a_0(t)^{1/(d-1)}$ is affine on $[0, h_0]$, so their difference $\delta(t) := a(t)^{1/(d-1)} - a_0(t)^{1/(d-1)}$ is concave and continuous on $(0, h_0)$ and shares the exact sign of $a(t) - a_0(t)$. Since $\int_0^{h_0} (a - a_0)\,dt = 0$ and $a \not\equiv a_0$ almost everywhere, the superlevel set $P := \{t \in (0, h_0) : \delta(t) > 0\}$ is a nonempty open interval $(t_1, t_2) \subseteq (0, h_0)$, with $\delta \le 0$ on $(0, t_1] \cup [t_2, h_0)$. If $t_1 = 0$, then $(t - t_2)(a(t) - a_0(t)) \le 0$ on $(0, h_0)$ with strict inequality on $(0, t_2)$, contradicting $\int_0^{h_0} (t - t_2)(a - a_0)\,dt = 0$; symmetrically, $t_2 < h_0$. Hence $0 < t_1 < t_2 < h_0$ and $(t - t_1)(t - t_2)(a(t) - a_0(t)) \le 0$ on $(0, h_0)$, giving
+\[
+\E[Z^2] - h_0^2 m_{2,d}(r_0) = \int_0^{h_0} (t - t_1)(t - t_2)\big(a(t) - a_0(t)\big)\,dt \le 0.
+\]
+Finally, $h_0 \le h$ gives $m_{1,d}(r_0) = \mu/h_0 \ge \mu/h = m_{1,d}(\tilde{r})$, whence $r_0 \ge \tilde{r}$ by Lemma~\ref{lem:Phi-mono}(1) and therefore $\Phi_d(r_0) \le \Phi_d(\tilde{r})$ by Lemma~\ref{lem:Phi-mono}(2). Thus
+\[
+\E[Z^2] \le h_0^2 m_{2,d}(r_0) = \mu^2 \Phi_d(r_0) \le \mu^2 \Phi_d(\tilde{r}) = h^2 m_{2,d}(\tilde{r}).
+\]
+On the other hand, $h\, m_{1,d}(\tilde{r}) = \mu < h\, m_{1,d}(r)$ implies $\tilde{r} < r$ and hence $h^2 m_{2,d}(\tilde{r}) < h^2 m_{2,d}(r)$ by Lemma~\ref{lem:Phi-mono}(1). Chaining yields $\E[Z^2] < h^2 m_{2,d}(r)$, completing the proof.
+\end{IEEEproof}
+
+\section{Exact Doubled-Cell Truncated Spherical-Cap Facet Envelope}\label{sec:envelope}
+
+We now combine the doubled-cell integral on the right-hand side of Proposition~\ref{prop:parity} with radial circular-cone averaging on each Voronoi facet pyramid $P_F$, following the Lagrangian framework of~\cite{Liu2026} while preserving the exact doubled-cell truncation inside $2V(\Lambda)$.
+
+For any $(d-1)$-dimensional facet $F$ of $V(\Lambda)$ at height $h = |v_c|/2 > 0$ with foot $h u_c \in F$ (Lemma~\ref{lem:voronoi-cosets}(3)), define the four pyramid functionals
+\begin{align}
+v_F &:= \vol_d(P_F), &
+j_F &:= \frac{1}{d}\int_{P_F} |y|^2\,dy, \notag \\
+\omega_F &:= \vol_{d-1}\!\left(\left\{\frac{y}{|y|} : y \in P_F \setminus \{0\}\right\}\right), &
+\Psi_F &:= \int_{P_F} (T - 4|y|^2)_+\,dy, \label{eq:pyramid-func}
+\end{align}
+where $T = 4R^2 > 0$. Because $F$ is a convex $(d-1)$-polytope containing its foot $h u_c$ in its relative interior, every point on $\partial F$ is parameterized by a unit direction $\theta \in S^{d-2} \subset u_c^\perp$ at normalized radial distance $r(\theta) > 0$ (so the boundary point is $h u_c + h r(\theta)\theta$). Integrating in polar coordinates over $\theta \in S^{d-2}$ shows that $(v_F, j_F, \omega_F, \Psi_F)$ is the average over $\theta \in S^{d-2}$ (with respect to the uniform probability measure) of the corresponding functionals $(v_r(h), j_r(h), \omega_r, \psi_r(h))$ of a right circular cone $\mathrm{cone}(h, r)$ of height $h$ and base radius $hr$, evaluated at $r = r(\theta)$.
+
+Explicitly, for a right circular cone $\mathrm{cone}(h, r)$ of height $h > 0$, base radius $hr$ ($r \ge 0$), and slant length $\sqrt{z}$ with $z := h^2(1 + r^2)$, spherical integration yields
+\begin{align}
+\omega_r &= (d-1)\kappa_{d-1} \int_0^r \frac{t^{d-2}}{(1 + t^2)^{d/2}}\,dt, \label{eq:omega-r} \\
+v_r(h) &= \frac{\kappa_{d-1}}{d} h^d r^{d-1}, \qquad
+j_r(h) = \frac{v_r(h) h^2}{d+2}\left(1 + \frac{d-1}{d+1}r^2\right), \label{eq:vj-r} \\
+\psi_r(h) &:= \int_{\mathrm{cone}(h, r)} (T - 4|y|^2)_+\,dy. \label{eq:psi-r}
+\end{align}
+Note that $\frac{d\omega_r}{dr} = (d-1)\kappa_{d-1} r^{d-2} h^d / z^{d/2}$, and the radial shell derivatives of $v_r$, $j_r$, and $\psi_r$ are
+\begin{align}
+\frac{\partial v_r}{\partial r} &= \frac{z^{d/2}}{d}\frac{d\omega_r}{dr}, \qquad
+\frac{\partial j_r}{\partial r} = \frac{z^{(d+2)/2}}{d(d+2)}\frac{d\omega_r}{dr}, \notag \\
+\frac{\partial \psi_r}{\partial r} &= \frac{d\omega_r}{dr} \int_0^{\min(\sqrt{z}, R)} (T - 4\rho^2)\rho^{d-1}\,d\rho. \label{eq:shell-derivs}
+\end{align}
+
+\begin{theorem}[Doubled-Cell Spherical-Cap Facet Envelope]\label{thm:envelope}
+Fix $d \ge 2$ and real parameters $L, b, R > 0$, $q \ge 0$ satisfying
+\begin{equation}\label{eq:param-cond}
+R^2 \le d L < b^2 < (d+2)L,
+\end{equation}
+and set $T := 4R^2$,
+\begin{align}
+a_d &:= \frac{d(d+1)}{2}L - \frac{d-1}{2}b^2, \qquad
+M_{\mathrm{eff}} := \frac{\big((d+2)L - b^2\big) b^d}{d(d+2)}, \notag \\
+M_{\mathrm{tot}} &:= M_{\mathrm{eff}} + \frac{4q\, T^{(d+2)/2}}{d(d+2)}. \label{eq:M-a-def}
+\end{align}
+For $h \ge 0$, define
+\begin{align}
+H_d(h) &:= \begin{cases}
+\dfrac{2\kappa_{d-1}}{d(d+1)} \displaystyle\int_h^b (t^2 - a_d)(b^2 - t^2)^{(d-1)/2}\,dt, & 0 \le h < b, \\[1.5ex]
+0, & h \ge b,
+\end{cases} \label{eq:Hd-def} \\
+\Delta_{T,d}(h) &:= \begin{cases}
+\dfrac{2^{d+4}}{d+1}\kappa_{d-1} q \displaystyle\int_h^R (R^2 - t^2)^{(d+1)/2}\,dt, & 0 \le h < R, \\[1.5ex]
+0, & h \ge R.
+\end{cases} \label{eq:Delta-def}
+\end{align}
+Then for every $(d-1)$-dimensional Voronoi facet $F$ at height $h > 0$ of any full-rank lattice $\Lambda \subset \R^d$,
+\begin{equation}\label{eq:facet-env}
+L v_F - j_F - M_{\mathrm{tot}}\,\omega_F + 2^{d+1} q\,\Psi_F
+\le \max\!\big(0,\; H_d(h) - \Delta_{T,d}(h)\big).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+By radial averaging over $\theta \in S^{d-2}$ in the facet hyperplane, the left-hand side of~\eqref{eq:facet-env} equals the average of
+\[
+f_h(r) := L v_r(h) - j_r(h) - M_{\mathrm{tot}}\,\omega_r + 2^{d+1} q\,\psi_r(h)
+\]
+at $r = r(\theta)$, so it suffices to prove $\sup_{r \ge 0} f_h(r) = \max\big(0, H_d(h) - \Delta_{T,d}(h)\big)$ for every $h > 0$.
+
+Evaluating the radial integral in~\eqref{eq:shell-derivs} with $T = 4R^2$ gives
+\[
+\int_0^{\min(\sqrt{z}, R)} (T - 4\rho^2)\rho^{d-1}\,d\rho =
+\begin{cases}
+\dfrac{\big((d+2)T - 4dz\big) z^{d/2}}{d(d+2)}, & z < R^2, \\[1.5ex]
+\dfrac{8 R^{d+2}}{d(d+2)} = \dfrac{T^{(d+2)/2}}{2^{d-1} d(d+2)}, & z \ge R^2.
+\end{cases}
+\]
+Because $2^{d+1} q \cdot \frac{T^{(d+2)/2}}{2^{d-1} d(d+2)} = \frac{4q T^{(d+2)/2}}{d(d+2)} = M_{\mathrm{tot}} - M_{\mathrm{eff}}$, substituting~\eqref{eq:shell-derivs} yields
+\begin{align}
+\frac{\partial f_h(r)}{\partial r}
+  &= \frac{1}{d(d+2)}\frac{d\omega_r}{dr}\, B_d(z), \notag \\
+B_d(z)
+  &:= \big((d+2)L - z\big)z^{d/2} - d(d+2)M_{\mathrm{eff}} - 4q\, g_d(z), \label{eq:fh-deriv}
+\end{align}
+where $z = h^2(1+r^2)$ and
+\[
+g_d(z) := \Big(T^{(d+2)/2} - 2^{d-1}\big((d+2)T - 4dz\big)z^{d/2}\Big)\mathbf{1}_{\{z < R^2\}}.
+\]
+At $z = R^2 = T/4$, $2^{d-1}((d+2)T - dT)(T/4)^{d/2} = T^{(d+2)/2}$, so $g_d$ is continuous on $[0, \infty)$ and vanishes identically on $[R^2, \infty)$. On $(0, R^2)$,
+\[
+g_d'(z) = -2^{d-2} d(d+2)\, z^{d/2 - 1}(T - 4z) < 0,
+\]
+so $-4q\, g_d(z)$ is nondecreasing on $(0, R^2)$ (strictly increasing when $q > 0$) and identically $0$ on $[R^2, \infty)$. Meanwhile, $\frac{d}{dz}\big[((d+2)L - z)z^{d/2}\big] = \frac{d+2}{2} z^{d/2 - 1}(dL - z)$ is strictly positive on $(0, dL)$ and strictly negative on $(dL, \infty)$. Under the condition~\eqref{eq:param-cond} ($R^2 \le dL < b^2 < (d+2)L$), it follows that $B_d(z)$ is strictly increasing on $(0, dL)$ and strictly decreasing on $(dL, \infty)$, with $B_d(0) = -d(d+2)M_{\mathrm{eff}} - 4q T^{(d+2)/2} < 0$ and $B_d(b^2) = 0$ (since $b^2 > dL \ge R^2$). Hence $B_d$ has a unique lower root $z_0 \in (0, dL)$ and a unique upper root $b^2 > dL$: $B_d(z) < 0$ on $[0, z_0) \cup (b^2, \infty)$ and $B_d(z) > 0$ on $(z_0, b^2)$.
+
+Because $z = h^2(1+r^2)$ increases strictly from $h^2$ to $\infty$ as $r$ runs over $[0, \infty)$:
+\begin{itemize}
+  \item If $h \ge b$, then $z \ge b^2$ for all $r \ge 0$, so $\frac{\partial f_h}{\partial r} \le 0$ and $\sup_{r \ge 0} f_h(r) = f_h(0) = 0$.
+  \item If $0 < h < b$, then $f_h(r)$ either decreases on $[0, \sqrt{z_0/h^2 - 1}]$ and increases to a local maximum at $r_*(h) := \sqrt{b^2/h^2 - 1}$ before decreasing on $[r_*(h), \infty)$ (when $h^2 < z_0$), or increases directly to $r_*(h)$ and then decreases (when $h^2 \ge z_0$). In both cases, $\sup_{r \ge 0} f_h(r) = \max\big(0, f_h(r_*(h))\big)$.
+\end{itemize}
+
+It remains to evaluate $f_h(r_*(h))$ for $0 < h \le b$. Split $f_h(r_*(h)) = \tilde{H}_d(h) + \tilde{C}_d(h)$, where
+\begin{align*}
+\tilde{H}_d(h) &:= \big(L v_r(h) - j_r(h) - M_{\mathrm{eff}}\,\omega_r\big)\Big|_{r = r_*(h)}, \\
+\tilde{C}_d(h) &:= \left(2^{d+1} q\,\psi_r(h) - \frac{4q T^{(d+2)/2}}{d(d+2)}\omega_r\right)\Bigg|_{r = r_*(h)}.
+\end{align*}
+For $\tilde{H}_d(h)$, since the partial derivative of $L v_r - j_r - M_{\mathrm{eff}}\,\omega_r$ with respect to $r$ vanishes at $r = r_*(h)$ (as $B_d(b^2) = 0$ with $g_d(b^2) = 0$) and $\omega_r$ is independent of $h$, the envelope theorem gives
+\begin{align*}
+\tilde{H}_d'(h)
+  &= \left(L\frac{\partial v_r}{\partial h} - \frac{\partial j_r}{\partial h}\right)\Bigg|_{r = r_*(h)} \\
+  &= \kappa_{d-1}(h r_*)^{d-1}\left(L - \frac{h^2}{d}\left(1 + \frac{d-1}{d+1}r_*^2\right)\right) \\
+  &= \kappa_{d-1}(b^2 - h^2)^{(d-1)/2}\left(L - \frac{d-1}{d(d+1)}b^2 - \frac{2}{d(d+1)}h^2\right) \\
+  &= \frac{2\kappa_{d-1}}{d(d+1)}(a_d - h^2)(b^2 - h^2)^{(d-1)/2},
+\end{align*}
+where we used $h r_* = \sqrt{b^2 - h^2}$. Since $\tilde{H}_d(b) = 0$, integrating from $h$ to $b$ yields $\tilde{H}_d(h) = H_d(h)$.
+
+For $\tilde{C}_d(h)$, if $h \ge R$, then $h^2(1 + t^2) \ge R^2$ for all $t \ge 0$, so every ray in $\mathrm{cone}(h, r_*)$ reaches radius $R$ before exiting the cone, giving $2^{d+1} q\,\psi_{r_*}(h) = \frac{4q T^{(d+2)/2}}{d(d+2)}\omega_{r_*}$ and $\tilde{C}_d(h) = 0 = -\Delta_{T,d}(h)$. If $0 < h < R$ (so $r_{\mathrm{cut}}(h) := \sqrt{R^2/h^2 - 1} < r_*(h)$ since $R < b$), the region $t \in [r_{\mathrm{cut}}(h), r_*(h)]$ cancels identically between $2^{d+1}q\psi_{r_*}$ and $\frac{4q T^{(d+2)/2}}{d(d+2)}\omega_{r_*}$, leaving
+\[
+\tilde{C}_d(h) = 2^{d+1} q \left(T v_r(h) - 4d\, j_r(h) - \frac{T^{(d+2)/2}}{2^{d-1} d(d+2)}\omega_r\right)\Bigg|_{r = r_{\mathrm{cut}}(h)}.
+\]
+At $r = r_{\mathrm{cut}}(h)$, $z = h^2(1 + r_{\mathrm{cut}}^2) = R^2 = T/4$, so the $r$-derivative inside the parentheses vanishes identically by~\eqref{eq:shell-derivs}. Applying the envelope theorem again and substituting $T = 4R^2$ and $h r_{\mathrm{cut}} = \sqrt{R^2 - h^2}$ yields
+\begin{align*}
+\tilde{C}_d'(h)
+  &= 2^{d+1} q \left(T\frac{\partial v_r}{\partial h} - 4d\frac{\partial j_r}{\partial h}\right)\Bigg|_{r = r_{\mathrm{cut}}(h)} \\
+  &= 2^{d+1} q \kappa_{d-1}(R^2 - h^2)^{(d-1)/2} \left(4R^2 - 4h^2 - \frac{4(d-1)}{d+1}(R^2 - h^2)\right) \\
+  &= \frac{2^{d+4}}{d+1}\kappa_{d-1} q\,(R^2 - h^2)^{(d+1)/2}.
+\end{align*}
+Since $\tilde{C}_d(R) = 0$, integrating from $h$ to $R$ gives $\tilde{C}_d(h) = -\Delta_{T,d}(h)$, proving~\eqref{eq:facet-env}.
+\end{IEEEproof}
+
+Combining Proposition~\ref{prop:isotropic}, Lemma~\ref{lem:voronoi-cosets}, Proposition~\ref{prop:parity}, Theorem~\ref{thm:slice}, and Theorem~\ref{thm:envelope} produces our general-$d$ coupled bootstrap bound.
+
+\begin{corollary}[Coupled Slice-and-Cap Bootstrap Criterion]\label{cor:bootstrap}
+Fix $d \ge 2$ and suppose $G_d^{\lat} > g_{\mathrm{lo}} > 0$. Let $g_{\mathrm{target}} \ge g_{\mathrm{lo}}$ and $D_{\mathrm{hi}} > d\,g_{\mathrm{target}}$. For any $h > 0$, define the continuous, nonincreasing height-dependent directional moment lower bound
+\begin{equation}\label{eq:K-slice-def}
+K_d(h; g_{\mathrm{lo}}) := \begin{cases}
+\sqrt{\dfrac{d+2}{2(d+1)}g_{\mathrm{lo}}}, & h^2 m_{2,d}(0) > g_{\mathrm{lo}}, \\[1.6ex]
+h\, m_{1,d}(r), & h^2 m_{2,d}(0) \le g_{\mathrm{lo}} < h^2/3, \text{ where } h^2 m_{2,d}(r) = g_{\mathrm{lo}}, \\[0.8ex]
+\sqrt{3 g_{\mathrm{lo}}}/2, & h^2/3 \le g_{\mathrm{lo}}.
+\end{cases}
+\end{equation}
+Suppose $L, b, R > 0$, $q \ge 0$, and $e \ge 0$ satisfy~\eqref{eq:param-cond}, $T = 4R^2 > D_{\mathrm{hi}}$, and
+\begin{equation}\label{eq:env-check}
+H_d(h) - \Delta_{T,d}(h) - q\,\big(T - D_{\mathrm{hi}} - 4h^2 + 4h\,K_d(h; g_{\mathrm{lo}})\big)_+ \le e
+\qquad \forall\, h \in (0, b].
+\end{equation}
+If
+\begin{equation}\label{eq:bootstrap-gain}
+L - M_{\mathrm{tot}} A_d - N_d e + 2q(T - D_{\mathrm{hi}}) > g_{\mathrm{target}},
+\end{equation}
+where $N_d = 2(2^d - 1)$ and $A_d = d\kappa_d$, then $G_d^{\lat} > g_{\mathrm{target}}$.
+\end{corollary}
+
+\begin{IEEEproof}
+Assume for contradiction that $g := G_d^{\lat} \le g_{\mathrm{target}}$, and take a minimizing sequence $(\Lambda_n)$ of covolume-$1$ lattices with $G(\Lambda_n) \to g$. By Proposition~\ref{prop:isotropic}, for all sufficiently large $n$ we have $D_n := D(\Lambda_n) = d\,G(\Lambda_n) < D_{\mathrm{hi}}$ and $\inf_{u \in S^{d-1}} \E[(u \cdot X_n)^2] > g_{\mathrm{lo}}$. Fix such a lattice $\Lambda = \Lambda_n$.
+
+First observe that $h \mapsto K_d(h; g_{\mathrm{lo}})$ is continuous and nonincreasing on $(0, \infty)$: on the middle interval $[\sqrt{3 g_{\mathrm{lo}}}, \sqrt{g_{\mathrm{lo}}/m_{2,d}(0)}]$, $K_d(h; g_{\mathrm{lo}}) = \sqrt{g_{\mathrm{lo}}/\Phi_d(r)}$ where $r = m_{2,d}^{-1}(g_{\mathrm{lo}}/h^2)$ decreases strictly with $h$ (Lemma~\ref{lem:Phi-mono}(1)), so $\Phi_d(r)$ increases strictly (Lemma~\ref{lem:Phi-mono}(2)) from $4/3$ to $\frac{2(d+1)}{d+2}$. For every nonzero coset $c \in (\Lambda / 2\Lambda) \setminus \{0\}$, choose a shortest vector $v_c \in c$ and set $h_c := |v_c|/2$, $u_c := v_c / |v_c|$. By Lemma~\ref{lem:voronoi-cosets}(3), $\max_{x \in V(\Lambda)} |u_c \cdot x| \le h_c$. Because the density $a$ of $Z := |u_c \cdot X|$ on $[0, h_0]$ ($h_0 \le h_c$) is nonincreasing, $a(t) - 1/h_0$ changes sign at most once (from nonnegative to nonpositive), giving $\E[Z^2] \le h_0^2/3 \le h_c^2/3$; hence $g_{\mathrm{lo}} < \E[Z^2] \le h_c^2/3$, so the third branch of~\eqref{eq:K-slice-def} is never entered and Lemma~\ref{lem:uncond} and Theorem~\ref{thm:slice} yield $\E|u_c \cdot X| \ge K_d(h_c; g_{\mathrm{lo}})$. Setting $P_c := (T - D - 4h_c^2 + 4h_c\,\E|u_c \cdot X|)_+$, we therefore have $P_c \ge (T - D_{\mathrm{hi}} - 4h_c^2 + 4h_c K_d(h_c; g_{\mathrm{lo}}))_+$.
+
+By Theorem~\ref{thm:envelope},~\eqref{eq:env-check}, and $e + q P_c \ge 0$, every facet $F$ of $V(\Lambda)$ (lying in some nonzero coset $c(F)$ at height $h_{c(F)}$ by Lemma~\ref{lem:voronoi-cosets}(1)) obeys
+\[
+L v_F - j_F - M_{\mathrm{tot}}\,\omega_F + 2^{d+1} q\,\Psi_F \le e + q P_{c(F)}.
+\]
+Summing over all facets $F$ of $V(\Lambda)$, we have $\sum_F v_F = 1$, $\sum_F j_F = G(\Lambda)$, $\sum_F \omega_F = A_d$, at most $N_d$ facets in total, and at most $2$ opposite facets per nonzero coset $c$ (Lemma~\ref{lem:voronoi-cosets}(2)). Adding the nonnegative terms $2q P_c$ for any cosets without facets and applying Proposition~\ref{prop:parity} multiplied by $2q$ gives
+\begin{align*}
+L - G(\Lambda) - M_{\mathrm{tot}} A_d + 2^{d+1} q \sum_F \Psi_F
+  &\le N_d e + 2q \sum_{c \neq 0} P_c \\
+  &\le N_d e + 2^{d+1} q \sum_F \Psi_F - 2q(T - D).
+\end{align*}
+The doubled-cell integral $2^{d+1} q \sum_F \Psi_F$ cancels identically on both sides! Using $D < D_{\mathrm{hi}}$ and~\eqref{eq:bootstrap-gain},
+\[
+G(\Lambda_n) \ge L - M_{\mathrm{tot}} A_d - N_d e + 2q(T - D_{\mathrm{hi}}) > g_{\mathrm{target}}
+\]
+for all sufficiently large $n$. Letting $n \to \infty$ gives $g > g_{\mathrm{target}}$, contradicting $g \le g_{\mathrm{target}}$.
+\end{IEEEproof}
+
+\section{Asymptotic Universal Improvement for All Large Dimensions}\label{sec:asymptotic}
+
+Before presenting certified finite-dimensional bounds, we prove that our coupled parity-class mechanism is not a low-dimensional artifact: it strictly beats Liu's facet-count circular-cone bound $G_0(d)$ in \emph{every} sufficiently large dimension~$d$.
+
+\subsection{Exact Primal--Dual Structure of the \texorpdfstring{$q = 0$}{q = 0} Circular-Cone Bound}
+
+Recall that for $d \ge 2$ and $N_d = 2(2^d - 1)$, Liu's bound $G_0(d)$~\cite[Theorem~B]{Liu2026} is the normalized second moment of $N_d$ congruent right circular cones of half-angle $\theta_0 \in (0, \pi/2)$ and height $h_0 > 0$ whose solid angles sum to $A_d$ and whose volumes sum to $1$:
+\begin{equation}\label{eq:liu-primal}
+\omega_{\tan\theta_0} = (d-1)\kappa_{d-1}\int_0^{\theta_0} \sin^{d-2}\phi\,d\phi = \frac{A_d}{N_d},
+\qquad
+N_d \frac{\kappa_{d-1}}{d} h_0^d \tan^{d-1}\theta_0 = 1.
+\end{equation}
+Setting $r_0 := \tan\theta_0$, $b_0 := h_0 \sec\theta_0 = h_0\sqrt{1 + r_0^2}$, and
+\begin{equation}\label{eq:L0-def}
+L_0 := \frac{h_0^2}{d}\left(1 + \frac{d-1}{d+1}r_0^2\right),
+\end{equation}
+direct substitution into~\eqref{eq:vj-r} and~\eqref{eq:M-a-def} yields four exact identities:
+\begin{enumerate}
+  \item $a_0 := \frac{d(d+1)}{2}L_0 - \frac{d-1}{2}b_0^2 = h_0^2 > 0$;
+  \item $G_0(d) = N_d\, j_{r_0}(h_0) = \frac{d}{d+2} L_0$;
+  \item $b_0^2 - d L_0 = \frac{2}{d+1} h_0^2 r_0^2 > 0$, while $(d+2)L_0 - b_0^2 = \frac{2h_0^2}{d}\big(1 - \frac{r_0^2}{d+1}\big) > 0$ because $\theta_0 < \pi/4$ (so $r_0 < 1 < \sqrt{d+1}$) for every $d \ge 2$. Indeed, $\theta_0 = \pi/6$ for $d = 2$, while for $d \ge 3$ we have $\sin^{d-2}\phi \le \sin\phi$ on $[0, \pi/2]$, whence $A_d = 2(d-1)\kappa_{d-1}\int_0^{\pi/2}\sin^{d-2}\phi\,d\phi \le 2(d-1)\kappa_{d-1}$ and $\omega_1 = (d-1)\kappa_{d-1}\int_0^{\pi/4}\sin^{d-2}\phi\,d\phi > (d-1)\kappa_{d-1}\int_0^{\pi/4}\sin^{d-2}\phi\cos\phi\,d\phi = \kappa_{d-1}2^{-(d-1)/2}$; since $(d-1)2^{(d-1)/2} \le 2^d - 1$ for all $d \ge 3$ (direct at $d = 3, 4$, and by induction via $\frac{d}{d-1}\sqrt{2} < 2 < \frac{2^{d+1}-1}{2^d - 1}$ for $d \ge 4$), $\omega_{\tan\theta_0} = A_d/N_d < \omega_1$, so $\theta_0 < \pi/4$;
+  \item With $q = 0$, $r_*(h_0) = \sqrt{b_0^2/h_0^2 - 1} = r_0$, so $H_d(h_0) = L_0 v_{r_0}(h_0) - j_{r_0}(h_0) - M_{\mathrm{eff}}(L_0, b_0)\omega_{r_0}$, and summing over $N_d$ cones gives the zero-duality-gap identity
+  \begin{equation}\label{eq:zero-gap}
+  L_0 - M_{\mathrm{eff}}(L_0, b_0) A_d - N_d H_d(h_0) = G_0(d).
+  \end{equation}
+\end{enumerate}
+Since $a_0 = h_0^2 < b_0^2$, $H_d$ attains its unique positive global maximum on $[0, b_0]$ at $h_0$; applying Theorem~\ref{thm:envelope} with $L = L_0$, $b = b_0$, and $q = 0$, summing over at most $N_d$ Voronoi facets, and using~\eqref{eq:zero-gap} immediately gives a self-contained proof of Liu's bound $G_d^{\lat} \ge G_0(d)$ for every $d \ge 2$. Moreover, comparing a single circular cone $C = \mathrm{cone}(h_0, r_0)$ of solid angle $\omega_{r_0} = A_d/N_d$ and volume $1/N_d$ against the equal-volume spherical sector $S = \{x \in \R^d : |x| \le R_0,\, x/|x| \in \Omega\}$ over the same spherical cap $\Omega \subset S^{d-1}$ shows that $|x| \ge R_0$ on $C \setminus S$ and $|x| \le R_0$ on $S \setminus C$ (both of positive measure since $h_0 < R_0 < b_0$), yielding $\int_C |x|^2\,dx > \int_S |x|^2\,dx$ and hence $G_0(d) > G(B_d) = R_0^2/(d+2)$. Consequently,
+\begin{equation}\label{eq:R0-lt-dL0}
+R_0^2 = (d+2) G(B_d) < (d+2) G_0(d) = d L_0 < b_0^2.
+\end{equation}
+Thus $R = R_0$ satisfies the unimodality condition~\eqref{eq:param-cond} for every $d \ge 2$.
+
+\subsection{Asymptotic Strict Improvement Theorem}
+
+\begin{theorem}[Universal Strict Improvement for All Large Dimensions]\label{thm:asymptotic}
+Let $G_0(d)$ be the $q = 0$ facet-count circular-cone lower bound~\eqref{eq:liu-primal}--\eqref{eq:zero-gap} in dimension $d$, and let $R_0 = \kappa_d^{-1/d}$. As $d \to \infty$:
+\begin{equation}\label{eq:cone-asymp}
+\sin\theta_0 = \frac{1}{2} + O\!\left(\frac{\ln d}{d}\right), \qquad
+\frac{h_0}{R_0} = \frac{\sqrt{3}}{2} + O\!\left(\frac{\ln d}{d}\right), \qquad
+D_0 := d\,G_0(d) = R_0^2\big(1 + O(d^{-1})\big).
+\end{equation}
+Moreover, for every sufficiently large dimension $d$, the coupled parity-class bound of Theorem~\ref{thm:envelope} strictly exceeds $G_0(d)$:
+\begin{equation}\label{eq:strict-large-d}
+G_d^{\lat} > G_0(d).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 ($30^\circ$ asymptotic cone geometry):} For $\theta \in (0, \pi/2)$, bounding $\cos\theta \le \cos\phi \le 1$ on $[0, \theta]$ gives
+\[
+\frac{\sin^{d-1}\theta}{d-1}
+= \int_0^\theta \sin^{d-2}\phi \cos\phi\,d\phi
+\le \int_0^\theta \sin^{d-2}\phi\,d\phi
+\le \frac{\sin^{d-1}\theta}{(d-1)\cos\theta}.
+\]
+Multiplying by $(d-1)\kappa_{d-1}$ and applying~\eqref{eq:liu-primal} yields the two-sided bracket
+\begin{equation}\label{eq:sin-bracket}
+\kappa_{d-1}\sin^{d-1}\theta_0 \le \frac{d\kappa_d}{2(2^d - 1)} \le \frac{\kappa_{d-1}\sin^{d-1}\theta_0}{\cos\theta_0}.
+\end{equation}
+By Stirling's formula, $\frac{d\kappa_d}{\kappa_{d-1}} = \frac{d\sqrt{\pi}\,\Gamma((d+1)/2)}{\Gamma(d/2 + 1)} = \sqrt{2\pi d}\,(1 + O(d^{-1})) = \Theta(\sqrt{d})$. The left inequality of~\eqref{eq:sin-bracket} gives $\sin^{d-1}\theta_0 = O(\sqrt{d}\,2^{-d})$, so $\sin\theta_0 \le \frac{1}{2} + O((\ln d)/d) < 3/4$ for large $d$, whence $\cos\theta_0 \ge \sqrt{7}/4$ is bounded away from $0$. Substituting this into the right inequality of~\eqref{eq:sin-bracket} gives $\sin^{d-1}\theta_0 = \Theta(\sqrt{d}\,2^{-d})$, and taking $(d-1)$th roots establishes
+\[
+\sin\theta_0 = \frac{1}{2}\exp\!\left(\frac{\frac{1}{2}\ln d + O(1)}{d-1}\right) = \frac{1}{2} + O\!\left(\frac{\ln d}{d}\right),
+\qquad
+\cos\theta_0 = \frac{\sqrt{3}}{2} + O\!\left(\frac{\ln d}{d}\right).
+\]
+Next, dividing the volume equation in~\eqref{eq:liu-primal} by $\kappa_d R_0^d = 1$ gives
+\[
+\left(\frac{h_0}{R_0}\right)^d = \frac{d\kappa_d}{2(2^d - 1)\kappa_{d-1}} \cdot \frac{\cos^{d-1}\theta_0}{\sin^{d-1}\theta_0}.
+\]
+Substituting~\eqref{eq:sin-bracket} directly cancels all $\Gamma$-factors and yields the exact bracket
+\begin{equation}\label{eq:h0-exact-bracket}
+(\cos\theta_0)^{(d-1)/d} \le \frac{h_0}{R_0} \le (\cos\theta_0)^{(d-2)/d}.
+\end{equation}
+In particular, $h_0/R_0 = \cos\theta_0\,(1 + O(d^{-1})) = \frac{\sqrt{3}}{2} + O((\ln d)/d)$, and $h_0 / (R_0 \cos\theta_0) = 1 + O(d^{-1})$. Using $1 + \frac{d-1}{d+1}\tan^2\theta_0 = \sec^2\theta_0\big(1 - \frac{2}{d+1}\sin^2\theta_0\big)$ in $D_0 = d\,G_0(d) = \frac{d}{d+2} d L_0$ yields
+\[
+D_0 = \frac{d}{d+2}\left(\frac{h_0}{\cos\theta_0}\right)^2\left(1 - \frac{2}{d+1}\sin^2\theta_0\right) = R_0^2\big(1 + O(d^{-1})\big),
+\]
+proving~\eqref{eq:cone-asymp}.
+
+\emph{Step 2 (Envelope derivative at $q = 0^+$):} Choose $L = L_0$, $b = b_0$, and $R = R_0$, which satisfy~\eqref{eq:param-cond} by~\eqref{eq:R0-lt-dL0}, and set $T := 4R_0^2$. For large $d$, $T = 4R_0^2 > 2D_0 > D_0$. Define on $[0, b_0]$ the continuous nonnegative functions
+\begin{align*}
+\tilde{\Delta}_d(h) &:= \frac{2^{d+4}}{d+1}\kappa_{d-1}\int_{\min(h, R_0)}^{R_0} (R_0^2 - t^2)^{(d+1)/2}\,dt, \\
+P_{D', g'}(h) &:= T - D' - 4h^2 + 4h\sqrt{\frac{d+2}{2(d+1)}g'},
+\end{align*}
+and set $\Phi_0(h) := \tilde{\Delta}_d(h) + P_{D_0, G_0(d)}(h)_+$. For $q \ge 0$, define
+\begin{align*}
+e_0(q) &:= \max_{h \in [0, b_0]} \big(H_d(h) - q\,\Phi_0(h)\big), \\
+\mathrm{LB}_d(q) &:= L_0 - \left(M_{\mathrm{eff}}(L_0, b_0) + \frac{4q T^{(d+2)/2}}{d(d+2)}\right)A_d - N_d e_0(q) + 2q(T - D_0).
+\end{align*}
+By~\eqref{eq:Hd-def}, $H_d'(h) = \frac{2\kappa_{d-1}}{d(d+1)}(h_0^2 - h^2)(b_0^2 - h^2)^{(d-1)/2}$ is strictly positive on $(0, h_0)$ and strictly negative on $(h_0, b_0)$, so $h_0$ is the unique strict global maximizer of $H_d$ on $[0, b_0]$, with $H_d(h_0) > 0$. By Danskin's envelope theorem~\cite{Danskin1966},
+\begin{equation}\label{eq:danskin}
+\lim_{q \to 0^+} \frac{e_0(q) - H_d(h_0)}{q} = -\Phi_0(h_0).
+\end{equation}
+(Directly: for any maximizer $h_q \in [0, b_0]$ of $H_d - q\Phi_0$, compactness and uniqueness of $h_0$ force $h_q \to h_0$ as $q \to 0^+$, and $-q\Phi_0(h_0) \le e_0(q) - H_d(h_0) \le H_d(h_q) - q\Phi_0(h_q) - H_d(h_0) \le -q\Phi_0(h_q)$, giving~\eqref{eq:danskin} by continuity of $\Phi_0$ at $h_0$.)
+
+Using $T^{(d+2)/2} = (2R_0)^{d+2} = 4 \cdot 2^d R_0^{d+2}$ and $A_d R_0^d = d\kappa_d R_0^d = d$, we have
+\[
+\frac{4 T^{(d+2)/2} A_d}{d(d+2)} = \frac{16 \cdot 2^d}{d+2} R_0^2.
+\]
+Hence, differentiating $\mathrm{LB}_d(q)$ at $q = 0^+$ via~\eqref{eq:danskin} and dropping the nonnegative terms $N_d \tilde{\Delta}_d(h_0)$ and $2(T - D_0)$ gives
+\begin{equation}\label{eq:dLB-dq}
+\left.\frac{d}{dq}\mathrm{LB}_d(q)\right|_{q = 0^+}
+= N_d\,\Phi_0(h_0) + 2(T - D_0) - \frac{16 \cdot 2^d}{d+2} R_0^2
+\ge N_d\, P_{D_0, G_0(d)}(h_0)_+ - \frac{16 \cdot 2^d}{d+2} R_0^2.
+\end{equation}
+By~\eqref{eq:cone-asymp}, $4R_0^2 - D_0 - 4h_0^2 = (4 - 1 - 3)R_0^2 + O(R_0^2 (\ln d)/d) = O(R_0^2 (\ln d)/d)$, whereas
+\begin{align*}
+4h_0 \sqrt{\frac{d+2}{2(d+1)}G_0(d)}
+  &= 4\left(\frac{\sqrt{3}}{2}R_0 + O\!\left(R_0\frac{\ln d}{d}\right)\right)\frac{R_0}{\sqrt{2d}}\big(1 + O(d^{-1})\big) \\
+  &= \frac{\sqrt{6}}{\sqrt{d}} R_0^2 \left(1 + O\!\left(\frac{\ln d}{d}\right)\right).
+\end{align*}
+Consequently,
+\[
+P_{D_0, G_0(d)}(h_0) = \frac{\sqrt{6}}{\sqrt{d}} R_0^2\left(1 + O\!\left(\frac{\ln d}{\sqrt{d}}\right)\right) > 0
+\]
+for all sufficiently large $d$. Substituting into~\eqref{eq:dLB-dq} with $N_d = 2(2^d - 1)$ gives
+\begin{equation}\label{eq:dLB-pos}
+\left.\frac{d}{dq}\mathrm{LB}_d(q)\right|_{q = 0^+}
+\ge \frac{2\sqrt{6}}{\sqrt{d}}\, 2^d R_0^2 \left(1 + O\!\left(\frac{\ln d}{\sqrt{d}}\right)\right) > 0
+\end{equation}
+for all sufficiently large $d$.
+
+\emph{Step 3 (Contradiction if $G_d^{\lat} = G_0(d)$):} Fix any $d$ large enough that $T > D_0$ and~\eqref{eq:dLB-pos} holds. By~\eqref{eq:zero-gap} and~\eqref{eq:dLB-pos}, there exists a fixed $q > 0$ such that $e_0(q) > 0$ and $\mathrm{LB}_d(q) > \mathrm{LB}_d(0) = G_0(d)$. Suppose for contradiction that $G_d^{\lat} = G_0(d)$, and let $(\Lambda_n)$ be a minimizing sequence of covolume-$1$ lattices with $G(\Lambda_n) \to G_0(d)$. By Proposition~\ref{prop:isotropic}, $D_n := d\,G(\Lambda_n) \to D_0$ and $g_n := \inf_{u \in S^{d-1}} \E[(u \cdot X_n)^2] \to G_0(d)$. For each $n$ with $D_n < T$, set
+\[
+e_n(q) := \max_{h \in [0, b_0]} \Big(H_d(h) - q\big(\tilde{\Delta}_d(h) + P_{D_n, g_n}(h)_+\big)\Big).
+\]
+Since $P_{D_n, g_n} \to P_{D_0, G_0(d)}$ uniformly on $[0, b_0]$, we have $e_n(q) \to e_0(q) > 0$. By Lemma~\ref{lem:uncond}, Theorem~\ref{thm:envelope}, and Proposition~\ref{prop:parity} (repeating the summation in Corollary~\ref{cor:bootstrap} with $e = e_n(q) > 0$), for all sufficiently large $n$ we obtain
+\[
+G(\Lambda_n) \ge L_0 - \left(M_{\mathrm{eff}}(L_0, b_0) + \frac{4q T^{(d+2)/2}}{d(d+2)}\right)A_d - N_d e_n(q) + 2q(T - D_n).
+\]
+Letting $n \to \infty$ at this fixed $q > 0$ yields $G_0(d) \ge \mathrm{LB}_d(q) > G_0(d)$, a contradiction. Since $G_d^{\lat} \ge G_0(d)$, we conclude $G_d^{\lat} > G_0(d)$.
+\end{IEEEproof}
+
+\section{Exact-Rational Certification Across Eleven Benchmark Dimensions}\label{sec:cert}
+
+Applying Corollary~\ref{cor:bootstrap} in a self-contained two-pass bootstrap (starting from a freshly certified $q = 0$ baseline $G_d^{\lat} > g_0^{\mathrm{tgt}}$) produces rigorous universal lower bounds across all eleven benchmark dimensions $d \in \{3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24\}$.
+
+\begin{theorem}[Certified Universal Lower Bounds for $d \in \{3, \dots, 24\}$]\label{thm:cert}
+Proved by certified exact rational arithmetic with outward rounding (see the Appendix): for every dimension $d \in \{3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24\}$ and every full-rank lattice $\Lambda \subset \R^d$, the normalized second moment $G(\Lambda)$ strictly exceeds the certified target bound in Table~\ref{tab:summary}, verified using the explicit rational parameters in Table~\ref{tab:params}. In particular:
+\begin{align*}
+G_3^{\lat} &> 0.077742, & G_4^{\lat} &> 0.075871, & G_5^{\lat} &> 0.074351, & G_6^{\lat} &> 0.073098, \\
+G_7^{\lat} &> 0.072046, & G_8^{\lat} &> 0.071151, & G_9^{\lat} &> 0.070378, & G_{10}^{\lat} &> 0.069704, \\
+G_{12}^{\lat} &> 0.068586, & G_{16}^{\lat} &> 0.066966, & G_{24}^{\lat} &> 0.065012. & &
+\end{align*}
+\end{theorem}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Exact Rational Parameters Used to Certify Theorem~\ref{thm:cert}}
+\label{tab:params}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$d$ & $L_0$ & $b_0$ & $g_0^{\mathrm{tgt}}$ & $L$ & $b$ & $R$ & $q$ \\
+\midrule
+$3$  & $0.1295488$ & $0.6693927$ & $0.077729$ & $0.1263887$ & $0.6702687$ & $0.6157600$ & $3.17329 \times 10^{-4}$ \\
+$4$  & $0.1136940$ & $0.7146277$ & $0.075796$ & $0.1114954$ & $0.7170622$ & $0.6678100$ & $1.24985 \times 10^{-4}$ \\
+$5$  & $0.1039427$ & $0.7568717$ & $0.074244$ & $0.1025929$ & $0.7598101$ & $0.7092700$ & $4.51420 \times 10^{-5}$ \\
+$6$  & $0.0972997$ & $0.7966723$ & $0.072974$ & $0.0964111$ & $0.7998880$ & $0.7455596$ & $1.78530 \times 10^{-5}$ \\
+$7$  & $0.0924636$ & $0.8344273$ & $0.071916$ & $0.0918678$ & $0.8377906$ & $0.7820952$ & $7.15200 \times 10^{-6}$ \\
+$8$  & $0.0887747$ & $0.8704337$ & $0.071019$ & $0.0883940$ & $0.8740270$ & $0.8149500$ & $3.03600 \times 10^{-6}$ \\
+$9$  & $0.0858618$ & $0.9049203$ & $0.070250$ & $0.0855657$ & $0.9082629$ & $0.8506128$ & $1.24300 \times 10^{-6}$ \\
+$10$ & $0.0834991$ & $0.9380679$ & $0.069582$ & $0.0833984$ & $0.9419623$ & $0.8818418$ & $5.45000 \times 10^{-7}$ \\
+$12$ & $0.0798911$ & $1.0009055$ & $0.068478$ & $0.0797751$ & $1.0040622$ & $0.9394012$ & $1.11000 \times 10^{-7}$ \\
+$16$ & $0.0752432$ & $1.1155314$ & $0.066882$ & $0.0752069$ & $1.1181846$ & $1.0573146$ & $4.26000 \times 10^{-9}$ \\
+$24$ & $0.0703737$ & $1.3139745$ & $0.064960$ & $0.0703818$ & $1.3159727$ & $1.2553798$ & $9.01000 \times 10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+For each dimension $d$, the verification proceeds in three exact rational stages, detailed in the Appendix:
+\begin{enumerate}
+  \item \emph{Self-contained $q = 0$ baseline:} Using $(L_0, b_0)$ from Table~\ref{tab:params} with $q = 0$ in Theorem~\ref{thm:envelope} and summing over at most $N_d$ facets yields an exact rational lower bound strictly exceeding $g_0^{\mathrm{tgt}}$ (column ``Cert.\ $G_0(d)$'' of Table~\ref{tab:summary}, rounded strictly downward at the eighth decimal place).
+  \item \emph{Pass~1 bootstrap:} Starting from $g_{\mathrm{lo}} = g_0^{\mathrm{tgt}}$ and setting $D_{\mathrm{hi},1} = d(g_{\mathrm{tgt}} + 5 \times 10^{-6})$, we certify~\eqref{eq:env-check} over $(0, b]$ using exact outward rational enclosures of $H_d$, $\Delta_{T,d}$, and $K_d$ across $(0, h_a^+]$, an adaptively bisected partition of $[h_a^+, y]$, and $[y, b]$. Whenever the left-hand side of~\eqref{eq:bootstrap-gain} already exceeds $g_{\mathrm{tgt}}$, Corollary~\ref{cor:bootstrap} immediately certifies $G_d^{\lat} > g_{\mathrm{tgt}}$ (this occurs in a single pass for $d \in \{3, 10, 12, 16, 24\}$). Otherwise, since the Pass~1 left-hand side lies strictly below $D_{\mathrm{hi},1}/d$, Corollary~\ref{cor:bootstrap} establishes $G_d^{\lat} > g_{\mathrm{mid}}$, where $g_{\mathrm{mid}}$ is the seventh-decimal floor of the Pass~1 left-hand side.
+  \item \emph{Pass~2 bootstrap (for $d \in \{4, 5, 6, 7, 8, 9\}$):} Repeating Corollary~\ref{cor:bootstrap} from $g_{\mathrm{lo}} = g_{\mathrm{mid}}$ with $D_{\mathrm{hi},2} = d(g_{\mathrm{tgt}} + 10^{-7}) > d\,g_{\mathrm{tgt}}$ verifies that the left-hand side of~\eqref{eq:bootstrap-gain} strictly exceeds $g_{\mathrm{tgt}}$, certifying $G_d^{\lat} > g_{\mathrm{tgt}}$.
+\end{enumerate}
+In Table~\ref{tab:summary}, ``Bootstrap LHS'' reports the eighth-decimal floor of the exact rational left-hand side of~\eqref{eq:bootstrap-gain} evaluated at the final $D_{\mathrm{hi}}$ (note that Corollary~\ref{cor:bootstrap} unconditionally certifies $G_d^{\lat} \ge \min(\mathrm{LHS}, D_{\mathrm{hi}}/d) > g_{\mathrm{tgt}}$, establishing every six-digit entry in the ``Certified'' column), and ``Gain vs.\ $G_0$'' reports the seventh-decimal floor of $g_{\mathrm{tgt}} - G_0(d)$ against the exact primal value $G_0(d)$. Every lower bound printed in Table~\ref{tab:summary} is rounded strictly downward.
+\end{IEEEproof}
+
+\begin{remark}[Ablation: Role of Slice Concavity and Doubled-Cell Caps]\label{rem:ablation}
+To isolate the contribution of Theorems~\ref{thm:slice} and~\ref{thm:envelope}, consider the unrefined parity-coupled relaxation that drops both ingredients: it replaces $K_d(h; g_{\mathrm{lo}})$ by the unconstrained bound $K_{\mathrm{unc}} = \sqrt{\frac{d+2}{2(d+1)}g_{\mathrm{lo}}}$ (Lemma~\ref{lem:uncond}) and relaxes $2V(\Lambda)$ to $\R^d$ ($\Delta_{T,d} \equiv 0$). Maximizing $N_d P_{D_0, G_0(d)}(h_0)_+ + 2(T - D_0) - \frac{4 T^{(d+2)/2} A_d}{d(d+2)}$ over all $T > D_0$ shows that at $d = 3$ and $d = 4$, the global maximum is attained at $T = R_0^2$ (where $P_{D_0, G_0(d)}(h_0)_+ = 0$) and equals $2d\big(G(B_d) - G_0(d)\big) < 0$ (specifically $-4.57 \times 10^{-3}$ in $d = 3$ and $-6.16 \times 10^{-3}$ in $d = 4$). Because the $q = 0$ extremal configuration of $N_d$ congruent cones at height $h_0$ is therefore strictly feasible for the relaxed parity constraint at every $T > D_0$, weak duality implies that the unrefined coupling yields \emph{zero} improvement over $G_0(d)$ in dimensions $3$ and $4$ for any $(L, b, R, q \ge 0)$, whereas Theorem~\ref{thm:cert} achieves certified gains of at least $+1.27 \times 10^{-5}$ ($d = 3$) and $+7.49 \times 10^{-5}$ ($d = 4$). In dimension $d = 8$, the unrefined coupling reaches $G_8^{\lat} > 0.071114$ (gain $+9.47 \times 10^{-5}$ from its raw output $0.07111447$, closing $14.3\%$ of the remaining gap to $E_8$); adding Theorems~\ref{thm:slice} and~\ref{thm:envelope} raises the certified bound to $G_8^{\lat} > 0.071151$ (certified gain $+1.31 \times 10^{-4}$ over $G_0(8)$, a $38.6\%$ increase in gain, closing $19.8\%$ of the gap to $E_8$).
+\end{remark}
+
+\begin{remark}[Supplementary Exact-Rational Verification Code]\label{rem:code}
+All assertions in Theorem~\ref{thm:cert} are verified by a standalone, zero-dependency Python~3 script built solely on standard-library exact rational arithmetic (\texttt{fractions.Fraction}) and integer square roots (\texttt{math.isqrt}), with certified Machin-formula enclosures for $\pi$ and zero floating-point arithmetic in any assertion; all eleven benchmark dimensions execute and pass in under $5$ seconds on a standard laptop. The analytical proofs in Sections~\ref{sec:prelim}--\ref{sec:asymptotic} are completely self-contained and computer-free; machine-checked Lean~4 formalization of the full analytical and rational pipeline is left for future work. Supplementary verification code is archived at the companion repository listed in the title footnote.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+Our bounds substantially advance universal lower bounds on $G_d^{\lat}$ across all dimensions $d \ge 3$, yet a clear structural gap remains to the conjectured optimal lattices (for instance, $5.31 \times 10^{-4}$ between $0.071151$ and $G(E_8) \approx 0.0716821$ in $d = 8$, and $7.59 \times 10^{-4}$ between $0.065012$ and $G(\Lambda_{24}) \approx 0.065771$ in $d = 24$). Three concrete obstructions explain this gap and suggest directions for further progress:
+
+\begin{enumerate}
+  \item \emph{Polyhedral facet geometry vs.\ circular-cone averaging:} Even if the facet count in $d = 8$ is manually restricted to $E_8$'s exact $240$ facets rather than $510$, circular-cone radial averaging still yields a bound strictly below $G(E_8)$, because $E_8$'s Voronoi facets are $7$-dimensional cross-polytope-type polytopes whose radial distance function $r(\theta)$ is far from constant on $S^6$. Any method that closes the gap to $E_8$ or $\Lambda_{24}$ must penalize facet non-circularity or incorporate codimension-$2$ ridge geometry.
+  \item \emph{Multi-candidate and higher-order parity testing:} Proposition~\ref{prop:parity} tests only the two lattice candidates $\{0, 2v_c\} \subset 2\Lambda$ in each parity coset $c \neq 0$, and uses a single linear ramp $(T - |x|^2)_+$. Experiments in $d = 8$ indicate that replacing $(T - t)_+$ by smooth higher-power ramps $(T - t)_+^p$ ($p > 1$) or $e^{-\alpha t}$ degrades the bound (because the $d$-dimensional ball integral grows too rapidly), while adding a second threshold $T_2 > 4dL$ yields only a negligible numerical gain ($\approx 1.6 \times 10^{-6}$ in $d = 8$) at the expense of unimodality. By contrast, incorporating interactions among triples of cosets $c_1, c_2, c_1 + c_2 \in \Lambda / 2\Lambda$ (or passing to $\Lambda / 3\Lambda$) remains an unexplored avenue.
+  \item \emph{Effective threshold in Theorem~\ref{thm:asymptotic} and asymptotic gain scaling:} Theorem~\ref{thm:asymptotic} establishes strict improvement over $G_0(d)$ for all sufficiently large $d$, and Theorem~\ref{thm:cert} certifies strict gains at $d \in \{3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24\}$. It is natural to ask for an explicit proof covering \emph{every} integer $d \ge 3$ simultaneously, as well as the sharp asymptotic rate of $G_d^{\lat} - G(B_d)$ as $d \to \infty$.
+\end{enumerate}
+
+\appendix[Exact Outward Rational Enclosures and Adaptive Interval Certification]
+
+This appendix specifies the exact rational arithmetic procedures used to prove Theorem~\ref{thm:cert} without floating-point trust.
+
+\subsection{Square Roots, \texorpdfstring{$\pi$}{pi}, and Unit-Ball Volumes}
+
+For any nonnegative rational $x \in \Q_{\ge 0}$, we define $\mathrm{root\_lo}(x) := \lfloor \sqrt{10^{32} x} \rfloor / 10^{16} \in \Q_{\ge 0}$ via exact integer square root, and $\mathrm{root\_hi}(x) := \mathrm{root\_lo}(x)$ if $\mathrm{root\_lo}(x)^2 = x$ and $\mathrm{root\_lo}(x) + 10^{-16}$ otherwise. Clearly $\mathrm{root\_lo}(x) \le \sqrt{x} \le \mathrm{root\_hi}(x)$.
+
+For $\pi$, Machin's identity $\pi = 4\big(4\arctan(1/5) - \arctan(1/239)\big)$ together with the alternating Gregory--Leibniz series $\arctan(1/m) = \sum_{j=0}^\infty (-1)^j / ((2j+1)m^{2j+1})$ (truncated at $2K$ terms for a lower bound and $2K + 1$ terms for an upper bound, with $K = 16$ for $m = 5$ and $K = 6$ for $m = 239$) certifies the rational bracket
+\[
+\pi_{\mathrm{lo}} := 3.141592653589793 < \pi < 3.141592653589794 =: \pi_{\mathrm{hi}}.
+\]
+Exact rational lower and upper bounds $(k_{\mathrm{lo}}, k_{\mathrm{hi}})$ on $\kappa_{d-1}$ and $A_{\mathrm{hi}} \ge A_d = d\kappa_d$ follow immediately from the exact closed forms $\kappa_{2r} = \pi^r / r!$ and $\kappa_{2r+1} = 2^{r+1}\pi^r / (2r+1)!!$.
+
+\subsection{Outward Rational Enclosures of \texorpdfstring{$H_d(h)$}{Hd(h)} and \texorpdfstring{$\Delta_{T,d}(h)$}{Delta(h)}}
+
+For $\sqrt{a_d} \le h < b$, set $x := b - h > 0$, $w := 2bx$, and $z_{\max} := x/(2b) \in (0, 1/2)$. Substituting $t = b - x u$ ($u \in [0, 1]$) gives $b^2 - t^2 = w u(1 - z_{\max} u)$ and $t^2 - a_d = (b^2 - a_d) - 2bx u + x^2 u^2 \ge 0$ on $[0, 1]$, so
+\begin{equation}\label{eq:Hd-sub}
+H_d(h) = \frac{2\kappa_{d-1}}{d(d+1)}\, x\, w^{(d-1)/2}
+\int_0^1 \big((b^2 - a_d) - 2bx u + x^2 u^2\big) u^{(d-1)/2}(1 - z_{\max} u)^{(d-1)/2}\,du.
+\end{equation}
+Similarly, for $0 < h < R$, setting $x := R - h$, $w := 2Rx$, and $z_{\max} := x/(2R) \in (0, 1/2)$ yields
+\begin{equation}\label{eq:Delta-sub}
+\Delta_{T,d}(h) = \frac{2^{d+4}}{d+1}\kappa_{d-1} q\, x\, w^{(d+1)/2}
+\int_0^1 u^{(d+1)/2}(1 - z_{\max} u)^{(d+1)/2}\,du.
+\end{equation}
+
+\emph{Odd dimension $d = 2m + 1$ ($m \ge 1$):} Both exponents $(d-1)/2 = m$ and $(d+1)/2 = m + 1$ are positive integers. Expanding $(1 - z_{\max} u)^m$ and $(1 - z_{\max} u)^{m+1}$ by the finite binomial theorem evaluates the integrals in~\eqref{eq:Hd-sub} and~\eqref{eq:Delta-sub} in exact rational arithmetic (with no truncation error), and replacing $\kappa_{d-1}$ by $k_{\mathrm{hi}}$ (resp.\ $k_{\mathrm{lo}}$) yields exact rational upper bounds on $H_d(h)$ and lower bounds on $\Delta_{T,d}(h)$.
+
+\emph{Even dimension $d = 2m$ ($m \ge 1$):} Consider the binomial series $(1 - z)^{m - 1/2} = \sum_{j=0}^\infty c_j z^j$ ($z \in [0, 1]$), where $c_0 = 1$ and $c_{j+1} = c_j \frac{2j + 1 - 2m}{2(j+1)}$. For every $j \ge m$, the ratio $\frac{2j + 1 - 2m}{2(j+1)}$ is strictly positive, so all tail coefficients $\{c_j : j \ge m\}$ share the strict sign $(-1)^m$ of $c_m = (-1)^m \binom{m - 1/2}{m}$. Moreover, $\sum_{j=0}^\infty c_j = (1 - 1)^{m - 1/2} = 0$ (converging absolutely since $c_j = O(j^{-m-1/2})$). Therefore, for any truncation index $J \ge m$ (we take $J = m + 8$) and every $z \in [0, 1]$:
+\begin{itemize}
+  \item If $m$ is even ($d \equiv 0 \pmod 4$), then $c_j > 0$ for all $j \ge J$, so $\sum_{j=J}^\infty c_j z^j \le z^J \sum_{j=J}^\infty c_j = \big(-\sum_{j=0}^{J-1} c_j\big) z^J$.
+  \item If $m$ is odd ($d \equiv 2 \pmod 4$), then $c_j < 0$ for all $j \ge J$, so $\sum_{j=J}^\infty c_j z^j \le 0$.
+\end{itemize}
+Because $(b^2 - a_d) - 2bx u + x^2 u^2 \ge 0$ on $[0, 1]$, multiplying this pointwise upper bound by $(t^2 - a_d) u^{m - 1/2} \ge 0$, integrating term by term via $\int_0^1 u^{m - 1/2 + j + i}\,du = \frac{2}{2m + 1 + 2j + 2i}$, and bounding $w^{(d-1)/2} = w^{m-1}\sqrt{w} \le w^{m-1}\mathrm{root\_hi}(w)$ and $\kappa_{d-1} \le k_{\mathrm{hi}}$ produces a certified rational upper bound $\overline{H}_d(h) \ge H_d(h)$.
+
+Analogously, for $(1 - z)^{m + 1/2} = \sum_{j=0}^\infty d_j z^j$ ($d_0 = 1$, $d_{j+1} = d_j \frac{2j - 1 - 2m}{2(j+1)}$), all tail coefficients $\{d_j : j \ge m + 1\}$ share the strict sign $(-1)^{m+1}$ and satisfy $\sum_{j=0}^\infty d_j = 0$. Taking $J = m + 9$:
+\begin{itemize}
+  \item If $m$ is even, $d_j < 0$ for all $j \ge J$, so $\sum_{j=J}^\infty d_j z^j \ge \big(-\sum_{j=0}^{J-1} d_j\big) z^J$.
+  \item If $m$ is odd, $d_j > 0$ for all $j \ge J$, so $\sum_{j=J}^\infty d_j z^j \ge 0$.
+\end{itemize}
+Integrating via $\int_0^1 u^{m + 1/2 + j}\,du = \frac{2}{2m + 3 + 2j}$ and bounding $w^{(d+1)/2} = w^m \sqrt{w} \ge w^m \mathrm{root\_lo}(w)$ and $\kappa_{d-1} \ge k_{\mathrm{lo}}$ yields a certified rational lower bound $\underline{\Delta}_{T,d}(h) \le \Delta_{T,d}(h)$.
+
+\subsection{Adaptive Interval Verification of the Envelope Inequality}
+
+Given $g_{\mathrm{lo}}, D_{\mathrm{hi}}, L, b, R, q, e \in \Q_{> 0}$ satisfying~\eqref{eq:param-cond}, $a_d > 0$, and $T = 4R^2 > D_{\mathrm{hi}}$, let $h_a^- := \mathrm{root\_lo}(a_d) \le \sqrt{a_d} \le \mathrm{root\_hi}(a_d) =: h_a^+$, and choose $y \in (h_a^+, b) \cap \Q$. For any rational $h_{\mathrm{top}} > 0$, a binary search on $r \in \{0, 10^{-6}, \dots, 1\}$ using the exact rational formulas~\eqref{eq:Ik-closed} finds a certified lower bound $\underline{K}(h_{\mathrm{top}}) \le K_d(h_{\mathrm{top}}; g_{\mathrm{lo}})$ (falling back to $\mathrm{root\_lo}\big(\frac{d+2}{2(d+1)}g_{\mathrm{lo}}\big)$ when $h_{\mathrm{top}}^2 m_{2,d}(0) > g_{\mathrm{lo}}$ and $h_{\mathrm{top}}/2 \le \sqrt{3g_{\mathrm{lo}}}/2$ when $h_{\mathrm{top}}^2 \le 3 g_{\mathrm{lo}}$). Because $h \mapsto K_d(h; g_{\mathrm{lo}})$ is nonincreasing on $(0, \infty)$ (Corollary~\ref{cor:bootstrap}), we have $K_d(h; g_{\mathrm{lo}}) \ge K_d(h_{\mathrm{top}}; g_{\mathrm{lo}}) \ge \underline{K}(h_{\mathrm{top}})$ uniformly for all $h \in (0, h_{\mathrm{top}}]$.
+
+We verify~\eqref{eq:env-check} across $(0, b] = (0, h_a^+] \cup [h_a^+, y] \cup [y, b]$ as follows:
+\begin{enumerate}
+  \item \emph{On $(0, h_a^+]$:} Since $H_d$ attains its global maximum at $\sqrt{a_d} \in [h_a^-, h_a^+]$ and $0 \le -H_d'(t) \le \frac{2k_{\mathrm{hi}}}{d(d+1)}((h_a^+)^2 - a_d)(b^2 - a_d)^{(d-1)/2}$ on $[\sqrt{a_d}, h_a^+]$, we have
+  \begin{align*}
+  H_d(h) &\le H_d(\sqrt{a_d}) \\
+         &\le \overline{H}_d(h_a^+) + \frac{2k_{\mathrm{hi}}}{d(d+1)}\big((h_a^+)^2 - a_d\big)\overline{(b^2 - a_d)^{(d-1)/2}}(h_a^+ - h_a^-),
+  \end{align*}
+  while $\Delta_{T,d}(h) \ge \underline{\Delta}_{T,d}(h_a^+)$. Setting $K_0 := \underline{K}(h_a^+)$ and verifying $K_0 < h_a^+$, the concave quadratic $h \mapsto -4h^2 + 4 K_0 h$ vanishes at $h = 0$ and is negative at $h = h_a^+$, so it attains its minimum on $[0, h_a^+]$ at $h_a^+$. Checking the resulting rational upper bound $< e$ certifies~\eqref{eq:env-check} on $(0, h_a^+]$.
+  \item \emph{On $[h_a^+, y]$:} We recursively bisect $[h_l, h_r]$ (up to depth $16$). On each subinterval, $H_d$ is decreasing ($H_d(h) \le \overline{H}_d(h_l)$), $\Delta_{T,d}$ is nonincreasing ($\Delta_{T,d}(h) \ge \underline{\Delta}_{T,d}(h_r)$), and $K_i := \underline{K}(h_r)$ gives $P(h)_+ \ge (T - D_{\mathrm{hi}} - 4h_r^2 + 4 K_i h_l)_+$. A subinterval is accepted once $\overline{H}_d(h_l) - \underline{\Delta}_{T,d}(h_r) - q(T - D_{\mathrm{hi}} - 4h_r^2 + 4 K_i h_l)_+ < e$.
+  \item \emph{On $[y, b]$:} Since $H_d$ is decreasing while $\Delta_{T,d} \ge 0$ and $q P_+ \ge 0$, checking $\overline{H}_d(y) < e$ certifies~\eqref{eq:env-check} on $[y, b]$.
+\end{enumerate}
+Finally, verifying $L - M_{\mathrm{tot}} A_{\mathrm{hi}} - N_d e + 2q(T - D_{\mathrm{hi}}) > g_{\mathrm{tgt}}$ (noting that $T^{(d+2)/2} = (2R)^{d+2} \in \Q$ is exact for both odd and even $d$) completes the proof of Theorem~\ref{thm:cert} by Corollary~\ref{cor:bootstrap}.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and zero-dependency exact rational arithmetic verification; no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

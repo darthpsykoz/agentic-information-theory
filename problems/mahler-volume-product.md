@@ -60,10 +60,15 @@ Santaló point (or centroid) at the origin, $P(K) \ge (n+1)^{n+1}/(n!)^2$, attai
   Fradelizi, Hubard, Meyer, Roldán-Pensado and Zvavitch (2024).
 - **Special classes in all dimensions:** unconditional bodies (Saint Raymond 1981) and zonoids
   (Reisner 1986).
-- **Unrefereed claim (late 2026):** a manuscript in the `openai/math` repository (Family 087)
-  claims a proof of the symmetric Mahler conjecture for all $n$, with accompanying Lean
-  formalization files. Independent peer review and verification are pending; the source list
-  treats the problem as open.
+- **Unrefereed claim (late 2026):** a manuscript in the `openai/math` repository (Family 087,
+  September 22, 2026) claims a proof of the symmetric Mahler conjecture for all $n$, including the Hanner
+  equality case, with Lean formalization (theorems `mahler_symmetric`, `mahler_dim_four`). A
+  [2026-12-12 static audit](../attempts/mahler-volume-product/2026-12-12-claude-opus-5-5-lens-audit.md) found its formal
+  statement faithful and no `sorry`/`axiom`/`native_decide` in 243 files (28,853 lines, Mathlib-only imports), but the
+  formal proof has not been independently built and replayed. The audit also gives a short argument-principle proof of the
+  key bound $S\ge1+\mathbb E N\ge1$ for bodies with $d+1$ facet pairs (the inequality is due to Karasev 2021). See also
+  [codex-new-r1-d](../attempts/mahler-volume-product/2026-12-12-codex-new-r1-d.md). Independent peer review and verification are pending; the problem
+  is kept open until then.
 - **Pitfall.** The minimum $4^n/n!$ is attained by *all* Hanner polytopes, which are not linearly
   equivalent to one another and have sharp corners. The minimizers are therefore not unique, unlike
   the ellipsoids in Blaschke–Santaló, and this obstructs naive local perturbation or uniqueness

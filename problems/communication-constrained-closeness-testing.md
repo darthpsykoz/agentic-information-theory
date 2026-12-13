@@ -57,11 +57,9 @@ local differential privacy rather than a communication budget.
 - **Non-interactive $\ell$-bit uniformity testing, $\ell \le \log_2 k$:** private-coin protocols need
   $\Theta\bigl(\frac{k^{3/2}}{\varepsilon^2 2^\ell}\bigr)$ samples, while public-coin protocols need
   $\Theta\bigl(\frac{k}{\varepsilon^2 2^{\ell/2}}\bigr)$ (Acharya, Canonne and Tyagi 2020).
-- **Sequential interaction:** with public coins, uniformity testing still takes
+- **Sequential interaction:** with public coins, uniformity testing under $\ell$-bit communication constraints still takes
   $\Theta\bigl(\frac{k}{\varepsilon^2 2^{\ell/2}}\bigr)$ samples, matching non-interactive
-  public-coin protocols up to constants, whereas sequential interaction strictly improves closeness
-  testing and high-dimensional Gaussian testing (Acharya, Canonne, Liu, Sun and Tyagi 2021, as
-  summarized in the source).
+  public-coin protocols up to constants (Acharya, Canonne, Liu, Sun and Tyagi 2021). Note: contrary to an earlier catalog misattribution, the only interactivity separation proved in Acharya–Canonne–Liu–Sun–Tyagi (2021) is for uniformity testing under *leaky-query* channels, not for $\ell$-bit closeness testing.
 - **Fisher-information lower bounds** for learning distributions under communication constraints
   (Barnes, Han and Özgür 2020).
 - **Pitfalls:** always specify whether shared public randomness is available (without it,

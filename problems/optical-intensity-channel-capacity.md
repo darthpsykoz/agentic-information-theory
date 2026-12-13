@@ -62,6 +62,15 @@ location of the optimal mass points in Model A.
   finite-SNR bounds and support-size upper bounds.
 - **MIMO.** Moser, Mylonakis, Wang and Wigger (2018) gave asymptotic capacity results for MIMO
   optical intensity channels.
+- **Computability and binary regime (2026-12-12, unrefereed).** [codex-new-r1-b](../attempts/optical-intensity-channel-capacity/2026-12-12-codex-new-r1-b.md)
+  shows the capacity is computable in principle, that on-off keying is optimal in Model B for $R=A/\sigma\le2$, and an
+  $e^{-C'R}$ approach rate. [A follow-up](../attempts/optical-intensity-channel-capacity/2026-12-12-claude-opus-5-5-dual-brackets.md)
+  found no error in it and proves on-off keying on $\{0,R\}$ with $P(R)=\min(\alpha,1/2)$ is Model-B optimal for every duty
+  cycle $\alpha$ when $R\le\sqrt{2\pi}\approx2.507$ (sketch to $2.92$; numerically the threshold is $3.332$ for $\alpha\ge1/2$,
+  matching Sharma–Shamai, rising as $\alpha\to0$). For Model A it reduces the dual upper bound to a finite check and gives
+  floating-point brackets $C(0.5)\in[0.52973,0.52977]$, $C(1)\in[0.85996,0.85999]$, $C(2)\in[1.33128,1.33134]$,
+  $C(4)\in[1.95232,1.95238]$ bits (not interval-certified), against a $0.56$–$0.82$-bit gap in closed-form bounds.
+  See also [gemini-b1](../attempts/optical-intensity-channel-capacity/2026-12-12-gemini-b1.md).
 - **Open gap.** At moderate SNR ($\mathcal{E}/\sigma \in [0.5, 10]$) a measurable gap remains between
   the best closed-form lower and upper bounds (e.g. Lapidoth–Moser–Wigger duality bounds versus
   exponential/truncated-Gaussian EPI lower bounds), and no exact capacity or support-point count

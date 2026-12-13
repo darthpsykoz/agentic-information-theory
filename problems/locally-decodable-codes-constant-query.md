@@ -61,6 +61,13 @@ every constant $q$, where lower-bound techniques are weaker.
   $\tilde{\Omega}(k^2)$.
 - **Upper bounds.** Matching-vector codes with $q = 2^t$ queries have length
   $\exp(\exp(O((\log k)^{1/t}(\log\log k)^{1 - 1/t})))$ (Efremenko 2012; Yekhanin 2012).
+- **Correctness thresholds (2026-12-12, unrefereed).** [codex-new-r1-h](../attempts/locally-decodable-codes-constant-query/2026-12-12-codex-new-r1-h.md)
+  uses an opposite-target adversary (corrupt toward an independent codeword with the target bit flipped) plus Kikuchi
+  bounds to get length-independent correctness limits. [A follow-up](../attempts/locally-decodable-codes-constant-query/2026-12-12-claude-opus-5-5-opposite-target-base-cases.md)
+  proves, for any length, nonlinear codes and adaptive decoders (once $k\ge\mathrm{poly}(1/\gamma)$): 2-query correctness
+  $\le\max(1/2,1-2\delta)+\gamma$ (tight by Hadamard; previously $1-2\delta+2\delta^2$, non-adaptive only, Cheraghchi–Gál–Mills
+  Thm. 17) and 3-query correctness $\le1-2\delta+1.5\delta^2+\gamma$ for $\delta\le1/4$ (previously $1-\Theta(\delta^{7/4})$,
+  non-adaptive, CGM Thm. 3). These say nothing about length at small fixed advantage.
 - **Gap.** For every $q \ge 4$, polynomial lower bounds face upper bounds of the form
   $\exp(\exp((\log k)^{o(1)}))$.
 - **Pitfalls.** Distinguish *locally decodable codes* (recovering message bits) from *locally

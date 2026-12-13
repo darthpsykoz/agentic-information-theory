@@ -22,6 +22,10 @@ s^* = \min\{\, |V(G)| + |V(H)| : (G, H) \text{ superadditive} \,\}.
 $$
 
 **Problem.** Determine $s^*$. The elementary bounds are $10 \le s^* \le 44$ (see What is known).
+Unrefereed 2026-12-12 attempts sharpen this to $12 \le s^* \le 28$: [gemini-b1](../attempts/shannon-capacity-superadditivity-smallest/2026-12-12-gemini-b1.md)
+gives a 28-vertex superadditive pair (exact-arithmetic verifier, re-run independently in
+[a follow-up](../attempts/shannon-capacity-superadditivity-smallest/2026-12-12-claude-opus-5-5-blob-partners.md), which also records
+negative searches below 28); see also [codex-new-r1-c](../attempts/shannon-capacity-superadditivity-smallest/2026-12-12-codex-new-r1-c.md).
 An answer is the exact value, with a superadditive pair of that size and a proof that no smaller
 pair is superadditive. A specific test case: is $\Theta(C_5 \sqcup C_7) > \Theta(C_5) + \Theta(C_7)$?
 

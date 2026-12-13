@@ -24,10 +24,9 @@ entropy function. The **SC compound rate** of $G$ is the supremum of $R \ge 0$ f
 without knowledge of which channel is in use, with $|A_m| \ge R\,\ell^m$ and
 $$\max\{P_{\mathrm{SC}}(G, m, A_m; W_1),\ P_{\mathrm{SC}}(G, m, A_m; W_2)\} \to 0 \quad (m \to \infty).$$
 
-**Problem.** Prove or disprove: for every $C \in (0, 1)$ and $\delta > 0$ there is a finite kernel $G$ whose SC compound rate for $\{W_1, W_2\}$
-is at least $C - \delta$. A positive answer gives universal polar codes of a single blocklength, with $O(N \log N)$ encoding and
-decoding for each fixed kernel, at least for this pair; a disproof shows that some form of chaining or a modified
-transform is unavoidable.
+**Problem.** Hassani's 2013 EPFL thesis (§5.5) already sketches a positive large-kernel answer to the qualitative question of whether finite kernels $G \in \mathrm{GL}_\ell(\mathbb{F}_2)$ can make the SC compound rate on $\{W_1, W_2\}$ arbitrarily close to $C$. The sharp open questions are:
+1. Determine the optimal compound rate gap $C - R_{\mathrm{SC}}(\ell, C)$ as a function of the kernel size $\ell$ (where $R_{\mathrm{SC}}(\ell, C)$ is the maximum SC compound rate over all $\ell \times \ell$ kernels $G$).
+2. Determine the optimal compound finite-blocklength scaling exponent $\mu_{\mathrm{comp}}$ (i.e., $R = C - \Theta(N^{-1/\mu_{\mathrm{comp}}})$) achievable by a single-blocklength non-chained polar transform with $O(N \log N)$ decoding across $\{W_1, W_2\}$ (or across all BMS channels of capacity $C$).
 
 ## Background
 
@@ -61,8 +60,9 @@ BMS class.
 - **Asymmetric and memory channels.** Honda and Yamamoto (2013) proved that polar codes achieve the capacity of asymmetric DMCs,
   and Şaşoğlu and Tal (2019) proved polarization for processes with memory, covering finite-state and deletion channels per the
   source, but without tight scaling exponents (source entry).
-- **Open.** A single-blocklength universal polar code with $O(N \log N)$ decoding and $\mu \to 2$ across all BMS channels of capacity $C$,
-  and the value of $\mu$ for Honda–Yamamoto and deletion-channel polar codes (source entry).
+- **Large-kernel compound polarization.** Hassani's EPFL Ph.D. thesis (2013, §5.5) already sketches how large kernels approach compound capacity without chaining; the open quantitative problem is the exact best-kernel gap versus kernel size $\ell$ and the compound scaling exponent in blocklength $N$.
+- **Open.** The best-kernel compound rate gap versus $\ell$, a single-blocklength universal polar code with $O(N \log N)$ decoding and $\mu \to 2$ across all BMS channels of capacity $C$,
+  and the value of $\mu$ for Honda–Yamamoto and deletion-channel polar codes.
 - **Pitfalls.** Do not re-pose the BSC finite-kernel scaling exponent, which is solved. Standard $2 \times 2$ Arıkan codes are provably
   non-universal without chaining or modified kernels (source entry).
 

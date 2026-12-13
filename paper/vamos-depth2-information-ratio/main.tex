@@ -1,0 +1,409 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Breaking the 1.15 Barrier for Vamos Secret Sharing via Coupled Depth-2 Copy-Lemma Inequalities},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Secret sharing, Vamos matroid, information ratio, non-Shannon information inequalities, copy lemma, linear programming, exact rational certificates}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\emergencystretch=1.5em
+
+\title{Breaking the $1.15$ Barrier for V\'amos Secret Sharing via Coupled Depth-2 Copy-Lemma Inequalities}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all theoretical reductions were
+independently audited and all dual lower-bound and primal sharpness certificates were
+verified in exact rational arithmetic using zero-dependency Python code, while formal
+Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/vamos-depth2-information-ratio.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Coupled Depth-2 Copy-Lemma Bounds for V\'amos Secret Sharing}{Coupled Depth-2 Copy-Lemma Bounds for V\'amos Secret Sharing}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish new non-Shannon lower bounds on the optimal information ratio $\sigma(\Gamma_e)$ of general (not necessarily linear) perfect secret-sharing schemes for both non-isomorphic ports of the V\'amos matroid~$V$. By coupling a multi-page depth-$1$ conditional copy extension with a genuine depth-$2$ iterated copy-lemma extension on a shared symmetrized base entropy vector, we prove $\sigma(\Gamma_e) \ge 404/351 \approx 1.150997$ for the two-triple V\'amos ports ($e \in P_3 \cup P_4$), breaking the $1.15$ barrier and improving the standing $561/491 \approx 1.142566$ bound of G\"urp\i nar and Romashchenko by $1453/172341 \approx 0.008431$. Even without depth-$1$ coupling, a pure depth-$2$ $(2,2)$-copy relaxation already yields $\sigma(\Gamma_e) \ge 54/47 \approx 1.148936$ via only $97$ nonzero dual inequalities ($95$ elemental Shannon and $2$ share-cap inequalities) with common denominator~$47$. For the three-triple V\'amos ports ($e \in P_1 \cup P_2$), an analogous coupled depth-$1$ plus depth-$2$ relaxation proves $\sigma(\Gamma_e) \ge 67/59 \approx 1.135593$, improving the $9/8 = 1.125$ benchmark by $5/472 \approx 0.010593$. Every lower bound is certified by a sparse, zero-slack exact rational dual proof verified in pure rational arithmetic with no floating-point or solver trust, and every relaxation is proved sharp by an explicit exact integer primal witness. We also map the empirical plateau structure across multi-spine depth-$1$ relaxations, $k_2 = 3$ second-stage copies, and coarse-grained depth-$3$ extensions, isolating the structural role of keeping the split dealer pair unmerged inside the second-stage conditioning spine.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Secret sharing, V\'amos matroid, information ratio, non-Shannon information inequalities, copy lemma, linear programming, exact rational certificates.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{monotone} access structure $\Gamma$ on a finite participant set $Q$ specifies which coalitions $A \subseteq Q$ are qualified to reconstruct a secret $S_e$ and which coalitions are forbidden from learning any information about it. A \emph{perfect secret-sharing scheme} realizing $\Gamma$ is a tuple of finite-valued random variables $(S_e, (S_i)_{i \in Q})$ with $H(S_e) > 0$ satisfying the recovery condition $H(S_e \mid S_A) = 0$ for all $A \in \Gamma$ and the privacy condition $H(S_e \mid S_A) = H(S_e)$ for all $A \notin \Gamma$. Its \emph{information ratio} is $\max_{i \in Q} H(S_i)/H(S_e)$, and the \emph{optimal information ratio} of $\Gamma$ is
+\begin{equation}\label{eq:sigma-def}
+\sigma(\Gamma) := \inf \max_{i \in Q} \frac{H(S_i)}{H(S_e)},
+\end{equation}
+where the infimum runs over all finite-valued (not necessarily linear or uniform) perfect schemes realizing~$\Gamma$.
+
+By the Brickell--Davenport theorem~\cite{BrickellDavenport1991}, every \emph{ideal} access structure ($\sigma(\Gamma) = 1$ attained) is necessarily the port of a matroid. Conversely, Seymour~\cite{Seymour1992} proved that the ports of the $8$-element, rank-$4$ \emph{V\'amos matroid}~$V$ admit no ideal secret-sharing scheme, making the V\'amos ports the canonical smallest testbed for quantifying how far non-representable matroid ports can lie from ideality and for measuring the deductive power of non-Shannon information inequalities. Indeed, Shannon-type inequalities alone yield only the trivial bound $\sigma(\Gamma_e) \ge 1$ for every V\'amos port, because the V\'amos rank function itself is a polymatroid.
+
+Let $E = \{0,1,2,3,4,5,6,7\}$ be partitioned into four disjoint pairs $P_1 = \{0,1\}$, $P_2 = \{2,3\}$, $P_3 = \{4,5\}$, and $P_4 = \{6,7\}$. The V\'amos matroid $V$ has rank function
+\begin{equation}\label{eq:vamos-rank}
+r_V(X) = \min(4, |X|) - \mathbf{1}\!\left\{X \in \mathcal{C}_4\right\},
+\end{equation}
+where the five dependent $4$-subsets (circuits of size~$4$) are
+\begin{equation}\label{eq:vamos-circuits}
+\mathcal{C}_4 := \big\{P_1 \cup P_2,\; P_1 \cup P_3,\; P_1 \cup P_4,\; P_2 \cup P_3,\; P_2 \cup P_4\big\},
+\end{equation}
+while $P_3 \cup P_4 = \{4,5,6,7\}$ is the unique basis formed as a union of two pairs. For $e \in E$, the \emph{port} $\Gamma_e$ on $Q = E \setminus \{e\}$ declares $A \subseteq Q$ qualified iff $r_V(A \cup \{e\}) = r_V(A)$. The automorphism group $\Aut(V)$ of order $64$ (generated by swapping elements within each pair $P_j$, exchanging $P_1 \leftrightarrow P_2$, and exchanging $P_3 \leftrightarrow P_4$) partitions $E$ into exactly two orbits:
+\begin{itemize}
+  \item \emph{Three-triple ports} ($e \in P_1 \cup P_2$, represented by $e = 0$): $\Gamma_0$ has three minimal qualified triples $\{1,2,3\}$, $\{1,4,5\}$, $\{1,6,7\}$ plus all remaining $4$-subsets not containing a minimal triple.
+  \item \emph{Two-triple ports} ($e \in P_3 \cup P_4$, represented by $e = 4$): $\Gamma_4$ has two minimal qualified triples $\{5,0,1\}$, $\{5,2,3\}$ plus all remaining $4$-subsets not containing a minimal triple.
+\end{itemize}
+Both orbits admit explicit linear schemes of information ratio $4/3$~\cite{BeimelLivnePadro2008,MetcalfBurton2011}, and Farr\`as, Kaced, Mart\'in, and Padr\'o~\cite{FarrasKacedMartinPadro2020} determined the exact \emph{linear} optimal information ratios via Ingleton-type constraints. For \emph{general} (nonlinear) schemes, however, closing the gap below $4/3$ requires non-Shannon inequalities~\cite{ZhangYeung1998,DoughertyFreilingZeger2007,DoughertyFreilingZeger2011,KacedRomashchenko2013}.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+Lower bounds on $\sigma(\Gamma_e)$ for general secret-sharing schemes on the V\'amos ports have progressed in discrete steps driven by increasingly structured applications of the Ahlswede--K\"orner / Zhang--Yeung copy lemma:
+\begin{itemize}
+  \item Beimel, Livne, and Padr\'o~\cite{BeimelLivnePadro2008} applied the Zhang--Yeung inequality~\cite{ZhangYeung1998} to establish the first non-trivial general lower bounds on V\'amos ports: $\sigma(\Gamma_4) \ge 10/9 \approx 1.111111$ for the two-triple port and $\sigma(\Gamma_0) \ge 11/10 = 1.1$ for the three-triple port.
+  \item Metcalf-Burton~\cite{MetcalfBurton2011} used the Dougherty--Freiling--Zeger (DFZ) non-Shannon inequalities~\cite{DoughertyFreilingZeger2007} to raise these general lower bounds to $\sigma(\Gamma_4) \ge 19/17 \approx 1.117647$ and $\sigma(\Gamma_0) \ge 21/19 \approx 1.105263$ (reported as upper bounds $17/19$ and $19/21$ on the reciprocal information rate), while subsequent DFZ and copy-lemma refinements reached $9/8 = 1.125$~\cite{FarrasKacedMartinPadro2020,GurpinarRomashchenko2019}.
+  \item G\"urp\i nar and Romashchenko~\cite{GurpinarRomashchenko2019} introduced direct linear-programming formulations of the copy lemma without enumerating explicit four-variable inequalities, obtaining the standing world record $\sigma(\Gamma_4) \ge 561/491 \approx 1.142566$ for the two-triple port $\Gamma_4$ (using four conditional copies of $(S_4, S_5, (S_6, S_7))$ given $(S_0, S_1, S_2, S_3)$).
+  \item On the three-triple port $\Gamma_0$, published fixed-arity copy-lemma benchmarks stood at $9/8 = 1.125$~\cite{FarrasKacedMartinPadro2020,GurpinarRomashchenko2019}. As an intermediate depth-$1$ baseline in our study, a four-page depth-$1$ relaxation over the asymmetric spine $B = \{2,3,6,7\}$ with grouped page $((S_0, S_1), S_4, S_5)$ lifts this to $101/89 \approx 1.134831$, but plateaus there even at $k = 5$ pages.
+\end{itemize}
+
+\subsection{Main Contributions}
+
+This paper shows that \emph{depth-$2$ iterated conditional copying}, coupled on a shared symmetrized base polymatroid with a multi-page depth-$1$ extension, breaks the depth-$1$ plateaus on \emph{both} V\'amos port orbits simultaneously:
+\begin{enumerate}
+  \item \emph{Breaking the $1.15$ barrier on two-triple V\'amos ports (Theorem~\ref{thm:2triple}):} For every $e \in P_3 \cup P_4$, we prove
+  \[
+  \sigma(\Gamma_e) \;\ge\; \frac{404}{351} \approx 1.15099715,
+  \]
+  improving G\"urp\i nar--Romashchenko's $561/491 \approx 1.14256619$ by $1453/172341 \approx +0.008431$. Even without depth-$1$ coupling, a standalone pure depth-$2$ $(2,2)$-copy relaxation proves $\sigma(\Gamma_e) \ge 54/47 \approx 1.14893617$ (Theorem~\ref{thm:2triple}(a)), already beating $561/491$ by $147/23077 \approx +0.006370$ using only $97$ nonzero dual inequalities ($95$ elemental Shannon and $2$ share-cap inequalities) with common denominator~$47$.
+  \item \emph{Improved bound on three-triple V\'amos ports (Theorem~\ref{thm:3triple}):} For every $e \in P_1 \cup P_2$, coupling a depth-$1$ four-page extension over $B = \{2,3,6,7\}$ with a depth-$2$ $(2,2)$-copy extension anchored on $B_1 = \{2,3,4,5\}$ proves
+  \[
+  \sigma(\Gamma_e) \;\ge\; \frac{67}{59} \approx 1.13559322,
+  \]
+  improving the $9/8 = 1.125$ benchmark by $5/472 \approx +0.010593$ and improving the depth-$1$ plateau $101/89 \approx 1.13483146$ by $4/5251 \approx +0.000762$. Using only $k = 3$ depth-$1$ pages already yields $\sigma(\Gamma_e) \ge 42/37 \approx 1.13513514$.
+  \item \emph{Zero-slack exact rational certification and primal sharpness (Proposition~\ref{prop:sharpness}):} All four bounds ($54/47$, $404/351$, $42/37$, $67/59$) are certified by sparse exact rational dual vectors ($97$ to $157$ nonzero dual inequalities---$95$ to $154$ elemental Shannon inequalities plus $2$ to $3$ share-cap inequalities) satisfying $A^\top u + E^\top v = e_0$ \emph{with zero slack on every coordinate}, verified by a standalone pure-Python exact-fraction checker with zero floating-point arithmetic or external solver dependencies. Every relaxation is also proved sharp via an explicit exact integer primal witness.
+  \item \emph{Structural diagnosis of depth-$1$ plateaus and split-pair preservation (Section~\ref{sec:plateaus}):} Systematic ablations show that multi-spine depth-$1$ coupling ($k \le 5$), second-stage multiplicity $k_2 = 3$, and five coarse-grained depth-$3$ extensions all plateau at $404/351$ and $67/59$, while merging the dealer pair inside the second-stage spine immediately collapses the bound back to depth-$1$ ceilings.
+\end{enumerate}
+
+Table~\ref{tab:summary} summarizes the progression of general (nonlinear) lower bounds on both V\'amos port orbits.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Lower Bounds on the Optimal General Information Ratio $\sigma(\Gamma_e)$ of V\'amos Matroid Ports}
+\label{tab:summary}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Port Orbit & Method / Source & Exact & Decimal & Gain vs.\ Prior Record \\
+\midrule
+Two-triple ($P_3 \cup P_4$) & Zhang--Yeung~\cite{BeimelLivnePadro2008} & $10/9$ & $1.111111$ & --- \\
+Two-triple ($P_3 \cup P_4$) & DFZ inequalities~\cite{MetcalfBurton2011} & $19/17$ & $1.117647$ & $+0.006536$ \\
+Two-triple ($P_3 \cup P_4$) & Depth-$1$ copy LP~\cite{GurpinarRomashchenko2019} & $561/491$ & $1.142566$ & $+0.024919$ \\
+Two-triple ($P_3 \cup P_4$) & \textbf{Pure $\mathrm{D2}(2,2)$ (Thm.~\ref{thm:2triple}(a))} & $\mathbf{54/47}$ & $\mathbf{1.148936}$ & $+0.006370$ vs.\ $561/491$ \\
+Two-triple ($P_3 \cup P_4$) & \textbf{$\mathrm{D1}(3) + \mathrm{D2}(2,2)$ (Thm.~\ref{thm:2triple}(b))} & $\mathbf{404/351}$ & $\mathbf{1.150997}$ & $\mathbf{+0.008431}$ vs.\ $561/491$ \\
+\midrule
+Three-triple ($P_1 \cup P_2$) & Zhang--Yeung~\cite{BeimelLivnePadro2008} & $11/10$ & $1.100000$ & --- \\
+Three-triple ($P_1 \cup P_2$) & DFZ inequalities~\cite{MetcalfBurton2011} & $21/19$ & $1.105263$ & $+0.005263$ \\
+Three-triple ($P_1 \cup P_2$) & Fixed-arity LP~\cite{FarrasKacedMartinPadro2020,GurpinarRomashchenko2019} & $9/8$ & $1.125000$ & $+0.019737$ \\
+Three-triple ($P_1 \cup P_2$) & Depth-$1$ $4$-page baseline ($B{=}2367$) & $101/89$ & $1.134831$ & $+0.009831$ vs.\ $9/8$ \\
+Three-triple ($P_1 \cup P_2$) & \textbf{$\mathrm{D1}(3) + \mathrm{D2}(2,2)$ (Thm.~\ref{thm:3triple}(a))} & $\mathbf{42/37}$ & $\mathbf{1.135135}$ & $+0.010135$ vs.\ $9/8$ \\
+Three-triple ($P_1 \cup P_2$) & \textbf{$\mathrm{D1}(4) + \mathrm{D2}(2,2)$ (Thm.~\ref{thm:3triple}(b))} & $\mathbf{67/59}$ & $\mathbf{1.135593}$ & $\mathbf{+0.010593}$ vs.\ $9/8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries: Copy-Lemma Extensions and Coupled Symmetrization}\label{sec:prelim}
+
+Let $(S_0, \dots, S_7)$ be any finite-valued perfect secret-sharing scheme realizing $\Gamma_e$ with $H(S_e) > 0$. Rescaling all entropies by $1/H(S_e)$ produces a nonnegative entropy vector $g \in \R_{\ge 0}^{2^E}$ satisfying $g(\emptyset) = 0$, the share-cap inequalities $g(\{i\}) \le M := \max_{j \ne e} H(S_j)/H(S_e)$ for all $i \in E \setminus \{e\}$, the perfect secrecy and recovery equations
+\begin{equation}\label{eq:perfect-sharing}
+g(U \cup \{e\}) - g(U) = r_V(U \cup \{e\}) - r_V(U) \qquad \forall U \subseteq E \setminus \{e\},
+\end{equation}
+and all elemental Shannon inequalities on $E$:
+\begin{align}
+g(A) + g(A \cup \{i, j\}) &\le g(A \cup \{i\}) + g(A \cup \{j\}) && (i \ne j \notin A), \label{eq:submod} \\
+g(E \setminus \{i\}) &\le g(E) && (i \in E). \label{eq:mono}
+\end{align}
+It is classical that~\eqref{eq:submod}--\eqref{eq:mono} together with $g(\emptyset) = 0$ imply monotonicity $g(A) \le g(B)$ for all $A \subseteq B$ and nonnegativity $g(A) \ge 0$ by diminishing returns.
+
+\subsection{The Conditional Copy Lemma and Iterated Depth-2 Extensions}
+
+We recall the multi-page copy lemma~\cite{ZhangYeung1998,DoughertyFreilingZeger2007,GurpinarRomashchenko2019} in the exact form needed for iterated extensions.
+
+\begin{lemma}[Multi-Page Copy Lemma]\label{lem:copy}
+Let $X = (X_1, \dots, X_m)$ be a finite-valued random tuple, and let $(B, P)$ be two disjoint tuples of composite variables formed from disjoint subsets of $\{X_1, \dots, X_m\}$ (i.e., each atom of $B$ and $P$ is a subtuple of $X$, with disjoint ground supports). For any integer $k \ge 2$, there exists a finite-valued random tuple $(B, P^{(1)}, \dots, P^{(k)})$ such that:
+\begin{enumerate}
+  \item $P^{(1)}, \dots, P^{(k)}$ are conditionally independent and identically distributed given $B$, with each $(B, P^{(j)})$ distributed identically to $(B, P)$;
+  \item the joint entropy vector $h$ on the $|B| + k|P|$ composite atoms satisfies all elemental Shannon inequalities, is invariant under all permutations of $(P^{(1)}, \dots, P^{(k)})$, matches $X$'s entropy on every single-page marginal
+  \begin{equation}\label{eq:marg}
+  h(U;\, T, \emptyset, \dots, \emptyset) = H_X(U \cup T) \qquad (U \subseteq B,\; T \subseteq P),
+  \end{equation}
+  and satisfies the conditional-independence identities
+  \begin{equation}\label{eq:ci}
+  h(B;\, T_1, \dots, T_r, \emptyset, \dots, \emptyset) + (r - 1) H_X(B) = \sum_{j=1}^r H_X(B \cup T_j)
+  \end{equation}
+  for every $2 \le r \le k$ and all nonempty subsets $T_1, \dots, T_r \subseteq P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Given $B = b$ (for each $b$ with $\Pr(B = b) > 0$), sample $P^{(1)}, \dots, P^{(k)}$ independently from the conditional law $P_{P \mid B}(\cdot \mid b)$. Marginal matching~\eqref{eq:marg} and $S_k$-invariance follow immediately from identical conditional distributions. For~\eqref{eq:ci}, conditional independence of $T_1, \dots, T_r$ given $B$ gives $H(T_1, \dots, T_r \mid B) = \sum_{j=1}^r H(T_j \mid B)$; adding $H(B)$ to both sides yields $H(B, T_1, \dots, T_r) + (r - 1)H(B) = \sum_{j=1}^r H(B, T_j)$. Because $(B, P^{(1)}, \dots, P^{(k)})$ is a bona fide finite-valued random tuple, its entropy function satisfies all elemental Shannon inequalities.
+\end{IEEEproof}
+
+Because Lemma~\ref{lem:copy} outputs a bona fide finite-valued random tuple $X^{(1)}$, we may apply Lemma~\ref{lem:copy} a second time directly to $X^{(1)}$ itself.
+
+\begin{definition}[Coupled Depth-1 and Depth-2 Extension Tuple]\label{def:coupled}
+Fix a dealer $e \in E$ and a scheme $S = (S_0, \dots, S_7)$ with normalized entropy vector $g$. Given:
+\begin{itemize}
+  \item a depth-$1$ specification $(B_{\mathrm{d1}}, P_{\mathrm{d1}}, k_{\mathrm{d1}})$ on $E$ (possibly omitted when $k_{\mathrm{d1}} = 0$),
+  \item a first-stage specification $(B_1, P_1)$ on $E$ with $k_1 = 2$, yielding a $(|B_1| + 2|P_1|)$-atom tuple $X^{(1)} = (B_1, P_{1a}, P_{1b})$ with entropy $h_1$ (in our constructions below, $|B_1| = 4$ and $|P_1| = 3$, giving $10$ atoms), and
+  \item a second-stage specification $(B_2, P_2)$ formed from disjoint composite subsets of the atoms of $X^{(1)}$ with $k_2 = 2$, yielding a $(|B_2| + 2|P_2|)$-atom tuple $X^{(2)} = (B_2, P_{2,1}, P_{2,2})$ with entropy $h_2$ (below, $|B_2| = 6$ and $|P_2| = 3$, giving $12$ atoms),
+\end{itemize}
+the \emph{coupled extension tuple} of $S$ is the concatenated vector $(M, g, h_{\mathrm{d1}}, h_1, h_2)$ obtained by applying Lemma~\ref{lem:copy} to $S$ (independently for $h_{\mathrm{d1}}$ and $h_1$) and then applying Lemma~\ref{lem:copy} to $X^{(1)}$ to obtain $h_2$.
+\end{definition}
+
+Note that $h_{\mathrm{d1}}$ and $(h_1, h_2)$ do \emph{not} need to live on a single common probability space together: they only need to exist separately as valid extensions of the \emph{same} base scheme $S$, so their entropy vectors couple linearly through the shared base coordinates~$g$ (and $h_1$ couples to $h_2$ through the shared $X^{(1)}$ coordinates~$h_1$).
+
+\subsection{Exact Symmetry Reduction via Linear Averaging}
+
+Let $G_e := \{\pi \in \Aut(V) : \pi(e) = e\}$ be the dealer stabilizer. Since $|\Aut(V)| = 64$ and both orbits $P_1 \cup P_2$ and $P_3 \cup P_4$ have size~$4$, the orbit--stabilizer theorem gives $|G_0| = |G_4| = 16$. Every $\pi \in G_e$ preserves~\eqref{eq:vamos-rank} and hence preserves the access structure $\Gamma_e$.
+
+\begin{lemma}[Linearity of Symmetrized Coupled Extensions]\label{lem:sym}
+Suppose every constraint in a linear system $A x \le b$, $E x = f$ is satisfied by the coupled extension tuple $x^\pi = (M, g^\pi, h_{\mathrm{d1}}^\pi, h_1^\pi, h_2^\pi)$ of every relabeled scheme $S^\pi$ ($\pi \in G_e$). Then there exists a symmetrized vector $\bar{x} = (M, \bar{g}, \bar{h}_{\mathrm{d1}}, \bar{h}_1, \bar{h}_2)$ satisfying $A \bar{x} \le b$ and $E \bar{x} = f$, with the same maximum share cost~$M$, which is invariant under:
+\begin{enumerate}
+  \item every $\pi \in G_e$ on the base profile $\bar{g}$;
+  \item $S_{k_{\mathrm{d1}}}$ page permutations, global symmetries $\sigma \in G_e$ preserving the sets of atoms of $B_{\mathrm{d1}}$ and $P_{\mathrm{d1}}$, and independent per-page symmetries $\sigma \in G_e$ fixing every atom of $B_{\mathrm{d1}}$ pointwise and preserving $P_{\mathrm{d1}}$ setwise on $\bar{h}_{\mathrm{d1}}$;
+  \item the i.i.d.\ first-stage copy swap $a \leftrightarrow b$ on $\bar{h}_1$; and
+  \item the i.i.d.\ second-stage copy swap $1 \leftrightarrow 2$, together with any permutation $(\sigma_{B_2}, \sigma_{P_2})$ of $(B_2, P_2)$ induced by a composition of $a \leftrightarrow b$ and an element $\tau \in G_e$ that preserves $B_1$ setwise, fixes every atom of $P_1$, and maps the composite atoms of $B_2$ to $B_2$ and of $P_2$ to $P_2$, on $\bar{h}_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Every relabeled scheme $S^\pi$ ($\pi \in G_e$) realizes $\Gamma_e$ with the same maximum share ratio $M$, so its coupled extension tuple $x^\pi$ satisfies $A x^\pi \le b$ and $E x^\pi = f$. Taking the uniform average over $\pi \in G_e$,
+\begin{equation}\label{eq:avg}
+(\bar{g}, \bar{h}_1, \bar{h}_2) := \frac{1}{|G_e|} \sum_{\pi \in G_e} (g^\pi, h_1^\pi, h_2^\pi),
+\end{equation}
+preserves all linear constraints on $(M, \bar{g}, \bar{h}_1, \bar{h}_2)$ and makes $\bar{g}$ invariant under $G_e$.
+
+For~(2), let $H_{\mathrm{pp}} \le G_e$ be the subgroup of automorphisms fixing every atom of $B_{\mathrm{d1}}$ pointwise and preserving $P_{\mathrm{d1}}$ setwise. For each $\pi \in G_e$ and each tuple $(\sigma_1, \dots, \sigma_{k_{\mathrm{d1}}}) \in H_{\mathrm{pp}}^{k_{\mathrm{d1}}}$, applying $\sigma_j$ to page~$j$ of the conditionally independent tuple $(B_{\mathrm{d1}}, P_{\mathrm{d1}}^{(1)}, \dots, P_{\mathrm{d1}}^{(k_{\mathrm{d1}})})$ built from $S^\pi$ preserves conditional independence given $B_{\mathrm{d1}}$ (though the pages need not be identically distributed for a single~$\pi$). Its entropy vector satisfies all elemental Shannon inequalities, has single-page marginal $g^\pi(U \cup \sigma_j(T)) = g^\pi(\sigma_j(U \cup T))$ on page~$j$ (since $\sigma_j$ fixes every atom of $B_{\mathrm{d1}}$), and satisfies the conditional-independence equality with right-hand side $\sum_{j=1}^r g^\pi(\sigma_j(B_{\mathrm{d1}} \cup T_j))$. Averaging uniformly over $(\pi, \sigma_1, \dots, \sigma_{k_{\mathrm{d1}}}) \in G_e \times H_{\mathrm{pp}}^{k_{\mathrm{d1}}}$ and over $S_{k_{\mathrm{d1}}}$ page permutations therefore yields a vector $\bar{h}_{\mathrm{d1}}$ whose marginal and conditional-independence right-hand sides match $\bar{g}$ identically, and which is invariant under $S_{k_{\mathrm{d1}}}$, $H_{\mathrm{pp}}^{k_{\mathrm{d1}}}$, and all global symmetries $\tau \in G_e$ preserving $B_{\mathrm{d1}}$ and $P_{\mathrm{d1}}$ setwise (since every such $\tau$ normalizes $H_{\mathrm{pp}}$).
+
+For~(3) and~(4), $a \leftrightarrow b$ on $h_1^\pi$ and $1 \leftrightarrow 2$ on $h_2^\pi$ hold identically prior to averaging by Lemma~\ref{lem:copy}(2). Moreover, since the joint distribution of $X^{(1),\pi}$ is invariant under $a \leftrightarrow b$, whenever $a \leftrightarrow b$ maps $B_2$ to $B_2$ and $P_2$ to $P_2$, the induced conditional law $P_2 \mid B_2$ is equivariant under $a \leftrightarrow b$, so $h_2^\pi$ is already invariant under the induced permutation of $(B_2, P_2)$. Likewise, if $\tau \in G_e$ preserves $B_1$ setwise, fixes every atom of $P_1$, and maps $B_2$ to $B_2$ and $P_2$ to $P_2$, then applying $\tau$ transforms $(g^\pi, h_1^\pi, h_2^\pi)$ into $(g^{\tau \circ \pi}, h_1^{\tau \circ \pi}, h_2^{\tau \circ \pi})$ simultaneously; averaging over $\pi \in G_e$ in~\eqref{eq:avg} therefore makes $\bar{h}_2$ invariant under $(\sigma_{B_2}, \sigma_{P_2})$.
+\end{IEEEproof}
+
+\begin{remark}[Zero-Symmetry Cross-Check]\label{rem:nosym}
+In all four theorems below, the auxiliary order-$4$ symmetry group $\langle a \leftrightarrow b,\; b_0 \leftrightarrow b_1 \rangle$ on $\bar{h}_2$ is used strictly to compress the dual LP size; for both $54/47$ and $404/351$, we independently verified that the exact same primal optimum holds without collapsing $a \leftrightarrow b$ or $b_0 \leftrightarrow b_1$ on $h_2$ (keeping only the literal i.i.d.\ copy swap $1 \leftrightarrow 2$). Moreover, our standalone verifier explicitly checks that every symmetry in Lemma~\ref{lem:sym}(4) is realized by a concrete element of $G_e \times \{1, a \leftrightarrow b\}$.
+\end{remark}
+
+\section{Main Theorems: Coupled Depth-2 Bounds on Both V\'amos Ports}\label{sec:main}
+
+\subsection{Two-Triple V\'amos Ports (\texorpdfstring{$e \in P_3 \cup P_4$}{e in P3 u P4})}
+
+By $\Aut(V)$-transitivity on $P_3 \cup P_4$, it suffices to treat $e = 4$. The dealer stabilizer $G_4$ has order~$16$ (generated by $0 \leftrightarrow 1$, $2 \leftrightarrow 3$, $6 \leftrightarrow 7$, and $01 \leftrightarrow 23$).
+
+We specify the coupled extension of Definition~\ref{def:coupled} for $e = 4$:
+\begin{itemize}
+  \item \emph{Depth-$1$ extension ($k_{\mathrm{d1}} \in \{0, 3\}$):} Spine $B_{\mathrm{d1}} = (0, 1, 2, 3)$ and $3$-atom page $P_{\mathrm{d1}} = (4, 5, (67))$, exposing the dealer~$4$ and its mate~$5$ separately while grouping $P_4 = \{6, 7\}$.
+  \item \emph{Depth-$2$ Stage~1 ($k_1 = 2$):} Spine $B_1 = (0, 1, 2, 3)$ and page $P_1 = (4, 5, (67))$, producing the $10$-atom tuple
+  \[
+  X^{(1)} = \big(0, 1, 2, 3;\; 4_a, 5_a, (67)_a;\; 4_b, 5_b, (67)_b\big).
+  \]
+  \item \emph{Depth-$2$ Stage~2 ($k_2 = 2$):} Retain the pair $\{0, 1\}$ and \emph{both} unmerged copies of the split dealer pair $(4, 5)$ in the $6$-atom conditioning spine
+  \begin{equation}\label{eq:d4-B2}
+  B_2 := \big(0, 1, 4_a, 5_a, 4_b, 5_b\big),
+  \end{equation}
+  and copy the remaining $3$-atom composite tuple
+  \begin{equation}\label{eq:d4-P2}
+  P_2 := \big((23),\, (67)_a,\, (67)_b\big)
+  \end{equation}
+  twice conditionally independently given $B_2$.
+\end{itemize}
+Observe that the swap $0 \leftrightarrow 1$ lies in $G_4$, preserves $B_1$ setwise, and fixes every atom of $P_1 = (4, 5, (67))$, so Lemma~\ref{lem:sym}(4) applies to $\langle a \leftrightarrow b,\; 0 \leftrightarrow 1 \rangle$.
+
+\begin{theorem}[Lower Bounds for Two-Triple V\'amos Ports]\label{thm:2triple}
+For every $e \in P_3 \cup P_4$, every finite-valued perfect secret-sharing scheme realizing the V\'amos port $\Gamma_e$ satisfies:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Pure depth-$2$, $k_{\mathrm{d1}} = 0$)} $\max_{i \ne e} H(S_i)/H(S_e) \ge 54/47 \approx 1.14893617$;
+  \item[\textup{(b)}] \textup{(Coupled $\mathrm{D1}(k_{\mathrm{d1}}{=}3) + \mathrm{D2}(2,2)$)} $\max_{i \ne e} H(S_i)/H(S_e) \ge 404/351 \approx 1.15099715$.
+\end{enumerate}
+Consequently, $\sigma(\Gamma_e) \ge 404/351 > 1.150997$ for all $e \in P_3 \cup P_4$.
+\end{theorem}
+
+\begin{IEEEproof}
+Let $(S_0, \dots, S_7)$ be any perfect scheme realizing $\Gamma_4$ with $H(S_4) > 0$, normalized so $H(S_4) = 1$, and let $M := \max_{i \ne 4} H(S_i)$. By Lemma~\ref{lem:copy} and Lemma~\ref{lem:sym}, the symmetrized coupled extension vector $\bar{x} = (M, \bar{g}, \bar{h}_{\mathrm{d1}}, \bar{h}_1, \bar{h}_2) \ge 0$ satisfies the linear constraints $A \bar{x} \le b$ and $E \bar{x} = f$, where $A \bar{x} \le b$ encodes the share-cap inequalities $\bar{g}(\{i\}) - M \le 0$ ($i \ne 4$) and all elemental Shannon inequalities~\eqref{eq:submod}--\eqref{eq:mono} on $\bar{g}$, $\bar{h}_{\mathrm{d1}}$, $\bar{h}_1$, and $\bar{h}_2$, while $E \bar{x} = f$ encodes $\bar{g}(\emptyset) = 0$, the V\'amos secrecy/recovery equations~\eqref{eq:perfect-sharing}, and the marginal and conditional-independence identities~\eqref{eq:marg}--\eqref{eq:ci}.
+
+For part~(a) ($k_{\mathrm{d1}} = 0$, $n = 1585$ symmetrized variables, $18381$ inequality rows, $427$ equality rows), the exact rational certificate \texttt{cert\_2triple\_54\_47.json} supplies rational multipliers $u \in \Q_{\le 0}^{18381}$ ($97$ nonzero entries: $95$ elemental Shannon and $2$ share-cap inequalities, all integer multiples of $1/47$) and $v \in \Q^{427}$ ($109$ nonzero entries, also integer multiples of $1/47$) satisfying
+\begin{equation}\label{eq:dual-id}
+A^\top u + E^\top v = e_0 \quad\text{identically in }\Q^{1585}, \qquad b^\top u + f^\top v = \frac{54}{47}.
+\end{equation}
+Multiplying~\eqref{eq:dual-id} on the right by $\bar{x} \ge 0$ gives
+\[
+M = e_0^\top \bar{x} = u^\top (A \bar{x}) + v^\top (E \bar{x}) \ge u^\top b + v^\top f = \frac{54}{47},
+\]
+where the inequality uses $u \le 0$ and $A \bar{x} \le b$.
+
+For part~(b) ($k_{\mathrm{d1}} = 3$, $n = 2305$ symmetrized variables, $26737$ inequality rows, $587$ equality rows), the exact rational certificate \texttt{cert\_2triple\_404\_351.json} supplies rational multipliers $u \in \Q_{\le 0}^{26737}$ ($144$ nonzero entries: $142$ elemental Shannon and $2$ share-cap inequalities, all integer multiples of $1/702$) and $v \in \Q^{587}$ ($138$ nonzero entries, also integer multiples of $1/702$) satisfying $A^\top u + E^\top v = e_0$ identically in $\Q^{2305}$ and $b^\top u + f^\top v = 404/351$. The same duality step gives $M \ge 404/351$. By $\Aut(V)$-transitivity on $P_3 \cup P_4$, the bound holds for every $e \in P_3 \cup P_4$.
+\end{IEEEproof}
+
+\subsection{Three-Triple V\'amos Ports (\texorpdfstring{$e \in P_1 \cup P_2$}{e in P1 u P2})}
+
+By $\Aut(V)$-transitivity on $P_1 \cup P_2$, it suffices to treat $e = 0$. The dealer stabilizer $G_0$ has order~$16$ (generated by $2 \leftrightarrow 3$, $4 \leftrightarrow 5$, $6 \leftrightarrow 7$, and $45 \leftrightarrow 67$, forming $\Z_2 \times D_4$).
+
+Here the two coupled extensions deliberately use \emph{different} conditioning spines:
+\begin{itemize}
+  \item \emph{Depth-$1$ extension ($k_{\mathrm{d1}} \in \{3, 4\}$):} Spine $B_{\mathrm{d1}} = (2, 3, 6, 7)$ (one pair of each degree in the exceptional-circuit graph) and $3$-atom page $P_{\mathrm{d1}} = ((01), 4, 5)$, grouping the dealer with its mate while exposing $4$ and $5$ separately.
+  \item \emph{Depth-$2$ Stage~1 ($k_1 = 2$):} Spine $B_1 = (2, 3, 4, 5)$ and $3$-atom page $P_1 = (0, 1, (67))$, exposing the dealer~$0$ and its mate~$1$ separately while grouping $P_4 = \{6, 7\}$, producing
+  \[
+  X^{(1)} = \big(2, 3, 4, 5;\; 0_a, 1_a, (67)_a;\; 0_b, 1_b, (67)_b\big).
+  \]
+  \item \emph{Depth-$2$ Stage~2 ($k_2 = 2$):} Retain $\{2, 3\}$ and \emph{both} unmerged copies of the split dealer pair $(0, 1)$ in the $6$-atom spine
+  \begin{equation}\label{eq:d0-B2}
+  B_2 := \big(2, 3, 0_a, 1_a, 0_b, 1_b\big),
+  \end{equation}
+  and copy the $3$-atom composite tuple
+  \begin{equation}\label{eq:d0-P2}
+  P_2 := \big((45),\, (67)_a,\, (67)_b\big)
+  \end{equation}
+  twice conditionally independently given $B_2$.
+\end{itemize}
+The swap $2 \leftrightarrow 3$ lies in $G_0$, preserves $B_1$, and fixes every atom of $P_1 = (0, 1, (67))$, so Lemma~\ref{lem:sym}(4) applies to $\langle a \leftrightarrow b,\; 2 \leftrightarrow 3 \rangle$.
+
+\begin{theorem}[Lower Bounds for Three-Triple V\'amos Ports]\label{thm:3triple}
+For every $e \in P_1 \cup P_2$, every finite-valued perfect secret-sharing scheme realizing the V\'amos port $\Gamma_e$ satisfies:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Coupled $\mathrm{D1}(k_{\mathrm{d1}}{=}3) + \mathrm{D2}(2,2)$)} $\max_{i \ne e} H(S_i)/H(S_e) \ge 42/37 \approx 1.13513514$;
+  \item[\textup{(b)}] \textup{(Coupled $\mathrm{D1}(k_{\mathrm{d1}}{=}4) + \mathrm{D2}(2,2)$)} $\max_{i \ne e} H(S_i)/H(S_e) \ge 67/59 \approx 1.13559322$.
+\end{enumerate}
+Consequently, $\sigma(\Gamma_e) \ge 67/59 > 1.135593$ for all $e \in P_1 \cup P_2$.
+\end{theorem}
+
+\begin{IEEEproof}
+Applying Lemmas~\ref{lem:copy} and~\ref{lem:sym} to any normalized scheme realizing $\Gamma_0$ yields a nonnegative symmetrized vector $\bar{x}$ satisfying $A \bar{x} \le b$ and $E \bar{x} = f$.
+For part~(a) ($k_{\mathrm{d1}} = 3$, $2089$ variables, $22977$ inequalities, $531$ equalities), \texttt{cert\_3triple\_42\_37.json} provides $u \le 0$ ($145$ nonzero entries: $142$ elemental Shannon and $3$ share-cap inequalities, common denominator~$37$) and $v$ ($136$ nonzero entries, common denominator~$37$) with $A^\top u + E^\top v = e_0$ identically and $b^\top u + f^\top v = 42/37$.
+For part~(b) ($k_{\mathrm{d1}} = 4$, $2719$ variables, $31657$ inequalities, $601$ equalities), \texttt{cert\_3triple\_67\_59.json} provides $u \le 0$ ($157$ nonzero entries: $154$ elemental Shannon and $3$ share-cap inequalities, common denominator~$118$) and $v$ ($125$ nonzero entries, common denominator~$118$) with $A^\top u + E^\top v = e_0$ identically and $b^\top u + f^\top v = 67/59$.
+Duality yields $M \ge 42/37$ and $M \ge 67/59$, respectively, and $\Aut(V)$-transitivity extends both bounds to all $e \in P_1 \cup P_2$.
+\end{IEEEproof}
+
+\subsection{Exact Primal Sharpness and Certificate Statistics}
+
+Each of the four bounds in Theorems~\ref{thm:2triple} and~\ref{thm:3triple} is not merely a valid dual lower bound, but the \emph{exact} optimal value of its respective symmetrized linear program.
+
+\begin{proposition}[Exact Primal Sharpness]\label{prop:sharpness}
+For each of the four linear programs in Theorems~\ref{thm:2triple} and~\ref{thm:3triple} with optimal value $\mathrm{num}/\mathrm{den}$, there exists an explicit nonnegative integer vector $y \in \Z_{\ge 0}^n$ and positive integer scale $q$ such that $y_0 = q \cdot \mathrm{num}$, $A y \le q \cdot \mathrm{den} \cdot b$, and $E y = q \cdot \mathrm{den} \cdot f$. Hence $x^* := y / (q \cdot \mathrm{den})$ is an exact rational primal feasible solution attaining $M = \mathrm{num}/\mathrm{den}$.
+\end{proposition}
+
+\begin{IEEEproof}
+Scaling the LP right-hand sides by $q \cdot \mathrm{den}$ and clamping coordinate~$0$ to $q \cdot \mathrm{num}$, the generator script constructs an explicit integer vector $y \in \Z_{\ge 0}^n$ (with $q = 2$ for $54/47$, $q = 12$ for $404/351$, $q = 8$ for $42/37$, and $q = 24$ for $67/59$) and asserts in exact integer arithmetic that $\min_j y_j \ge 0$, every inequality slack $(q \cdot \mathrm{den} \cdot b - A y)_i \ge 0$, and every equality residual $(E y - q \cdot \mathrm{den} \cdot f)_i = 0$.
+\end{IEEEproof}
+
+Table~\ref{tab:certs} records the exact dimensions, dual sparsity, common denominators, and primal scales for all four certified bounds.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Exact Rational Dual Certificate and Integer Primal Witness Parameters}
+\label{tab:certs}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Bound & Vars $n$ & UB rows & EQ rows & UB nnz & EQ nnz & Denom & Primal $q$ \\
+\midrule
+$54/47$ ($\Gamma_4$, pure $\mathrm{D2}$) & $1585$ & $18381$ & $427$ & $97$ & $109$ & $47$ & $2$ \\
+$404/351$ ($\Gamma_4$, $\mathrm{D1}(3)+\mathrm{D2}$) & $2305$ & $26737$ & $587$ & $144$ & $138$ & $702$ & $12$ \\
+$42/37$ ($\Gamma_0$, $\mathrm{D1}(3)+\mathrm{D2}$) & $2089$ & $22977$ & $531$ & $145$ & $136$ & $37$ & $8$ \\
+$67/59$ ($\Gamma_0$, $\mathrm{D1}(4)+\mathrm{D2}$) & $2719$ & $31657$ & $601$ & $157$ & $125$ & $118$ & $24$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Supplementary Verification Artifacts]\label{rem:code}
+All four exact rational dual certificates and two Python scripts are archived in the companion repository: a generator script (using SciPy's HiGHS interior-point and simplex solvers strictly as untrusted oracles, followed by exact \texttt{fractions.Fraction} dual verification and exact integer primal certification) and a standalone zero-dependency verifier (using only Python's standard \texttt{fractions} and \texttt{json} modules) that re-derives the V\'amos rank function, every automorphism in $G_e$, every induced symmetry of $h_2$, and every elemental Shannon, marginal, and conditional-independence row from scratch before confirming that every stored nonzero inequality multiplier satisfies $u_i < 0$ (hence $u \le 0$), $A^\top u + E^\top v = e_0$, and $b^\top u + f^\top v = \mathrm{num}/\mathrm{den}$ in under $0.1$~seconds.
+\end{remark}
+
+\section{Structural Analysis: Depth-1 Plateaus, Split-Pair Mechanism, and Higher-Depth Frontiers}\label{sec:plateaus}
+
+Why do~\eqref{eq:d4-B2}--\eqref{eq:d4-P2} and~\eqref{eq:d0-B2}--\eqref{eq:d0-P2} break through the depth-$1$ ceilings where multi-spine depth-$1$ coupling fails, and what blocks further immediate gains? Our computational exploration across more than thirty copy-lemma relaxations isolates four structural phenomena.
+
+\subsection{Hard Depth-1 Plateaus}
+
+On the two-triple port $\Gamma_4$, G\"urp\i nar and Romashchenko's $561/491$ is already attained by a single depth-$1$ four-page extension over $B = (0,1,2,3)$ with page $(4, 5, (67))$. Coupling this extension simultaneously with up to three additional four-page depth-$1$ extensions---over $B = (0,1,2,3)$ with page $((45), 6, 7)$ (which alone gives $\approx 1.142006$), over $B = (0,1,6,7)$ with pages $((23), 4, 5)$ and $((45), 2, 3)$, over $B = (4,5,6,7)$ with page $((01), 2, 3)$, and over $B = (0,1,4,5)$ with page $((23), 6, 7)$---as well as increasing $B = (0,1,2,3)$ to $k = 5$ pages ($4825$ variables, $96845$ inequalities) all yield the exact same optimum $561/491$.
+
+Similarly, on the three-triple port $\Gamma_0$, coupling four distinct four-page depth-$1$ spines ($B = 2367$, $0123$, $4567$, $0145$, totaling $4987$ variables and $60506$ inequalities), or coupling $B = 2367$ with ungrouped $4$-atom pages $P = (4, 5, 6, 7)$ over $B = 0123$ at $k = 4, 5$, all remain pinned at $101/89 \approx 1.134831$.
+
+\subsection{The Split-Dealer-Pair Mechanism in Depth-2}
+
+In both Theorems~\ref{thm:2triple} and~\ref{thm:3triple}, the winning depth-$2$ extension shares an identical matroidal geometry:
+\begin{enumerate}
+  \item Stage~1 conditions on a dependent $4$-set $B_1 \in \mathcal{C}_4$ avoiding the dealer~$e$ (specifically $B_1 = P_1 \cup P_2$ for $e = 4$, and $B_1 = P_2 \cup P_3$ for $e = 0$) and copies the remaining four elements with the dealer's pair \emph{split} ($4, 5$ or $0, 1$) and the remote degree-$2$ pair $P_4 = \{6, 7\}$ \emph{grouped}.
+  \item Stage~2 keeps one pair from $B_1$ together with \emph{both} copies of the split dealer pair unmerged inside the $6$-atom conditioning spine $B_2$, while copying the other pair of $B_1$ (grouped) together with both copies $(67)_a, (67)_b$ of $P_4$.
+\end{enumerate}
+Two targeted ablations confirm that keeping the split dealer pair unmerged in $B_2$ is the decisive ingredient:
+\begin{itemize}
+  \item On $\Gamma_4$, swapping the roles of $P_3 = \{4, 5\}$ and $P_4 = \{6, 7\}$ in Stage~1 (taking $P_1' = ((45), 6, 7)$ and $B_2' = (0, 1, 6_a, 7_a, 6_b, 7_b)$) drops the pure depth-$2$ bound from $54/47 \approx 1.148936$ down to $33/29 \approx 1.137931$ (below even $561/491$), and coupling it alongside Theorem~\ref{thm:2triple}(b) yields no improvement beyond $404/351$.
+  \item On both ports, attempting to increase Stage~1 from $k_1 = 2$ to $k_1 = 3$ copies while merging the second/third copies of the dealer pair inside $B_2$ (e.g., $B_2 = (0, 1, 4_a, 5_a, (4_b 5_b), (4_c 5_c))$ on $\Gamma_4$) immediately loses the entire depth-$2$ gain and collapses back to the depth-$1$ ceilings $561/491$ and $101/89$.
+\end{itemize}
+Likewise, on $\Gamma_0$, the pure depth-$2$ relaxation~\eqref{eq:d0-B2}--\eqref{eq:d0-P2} alone achieves $17/15 \approx 1.133333$ (already far above $9/8 = 1.125$, though slightly below $101/89 \approx 1.134831$); it is the \emph{synergy} between the two incompatible conditioning views---depth-$1$ over $B = 2367$ with $(01)$ grouped, and depth-$2$ over $B_1 = 2345$ with $(0, 1)$ split---that lifts the bound strictly past both $17/15$ and $101/89$ to $67/59 \approx 1.135593$.
+
+\subsection{Stabilization Against Tested Higher-Multiplicity and Depth-3 Extensions}
+
+To test whether $404/351$ and $67/59$ can be raised further within comparable LP sizes, we evaluated three natural strengthenings (all solved via HiGHS IPM):
+\begin{enumerate}
+  \item \emph{Larger depth-$1$ or Stage-$2$ multiplicities:} Raising $k_{\mathrm{d1}}$ from $3$ to $4$ on $\Gamma_4$, raising $k_{\mathrm{d1}}$ from $4$ to $5$ on $\Gamma_0$, or raising Stage-$2$ copies from $k_2 = 2$ to $k_2 = 3$ on either port ($4831$--$5677$ variables, up to $95629$ inequalities) all yielded exactly $404/351$ on $\Gamma_4$ and $67/59$ on $\Gamma_0$.
+  \item \emph{Splitting the grouped spine pair in $P_2$:} Moving $\{0, 1\}$ to a grouped atom in $B_2$ and exposing $(2, 3, (67)_a, (67)_b)$ as a $4$-atom page in Stage~2 (and symmetrically for $\Gamma_0$, totaling up to $6597$ variables and $91806$ inequalities) remained at $404/351$ and $67/59$.
+  \item \emph{Coarse-grained depth-$3$ $(2,2,2)$ extensions:} Five distinct $12$-atom depth-$3$ copy steps applied directly to the $12$-atom Stage-$2$ tuple $X^{(2)}$ (grouping pairs to keep $n \le 5869$, $85318$ inequalities) all remained at $404/351$ on $\Gamma_4$ and $67/59$ on $\Gamma_0$.
+\end{enumerate}
+These experiments suggest that advancing beyond $404/351$ and $67/59$ will likely require either an \emph{unmerged} $k_1 = 3$ Stage-$2$ extension (keeping all six variables $4_a, 5_a, 4_b, 5_b, 4_c, 5_c$ separate in $B_2$) or an unmerged depth-$3$ copy step on $14$ or more atoms.
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+By coupling multi-page depth-$1$ and split-pair depth-$2$ copy-lemma relaxations, we have narrowed the unknown optimal general information ratios of the V\'amos matroid ports to
+\[
+\frac{404}{351} \approx 1.150997 \;\le\; \sigma(\Gamma_e) \;\le\; \frac{4}{3} \qquad (e \in P_3 \cup P_4),
+\]
+\[
+\frac{67}{59} \approx 1.135593 \;\le\; \sigma(\Gamma_e) \;\le\; \frac{4}{3} \qquad (e \in P_1 \cup P_2),
+\]
+with every lower bound certified by a compact, zero-slack rational dual identity verifiable in pure integer/rational arithmetic. Three concrete problems remain open:
+\begin{enumerate}
+  \item Determine whether unmerged $k_1 = 3$ depth-$2$ or higher-arity depth-$3$ copy-lemma relaxations push $\sigma(\Gamma_4)$ closer to the linear optimum or toward $4/3$, or whether a nonlinear V\'amos secret-sharing scheme exists with information ratio strictly below $4/3$.
+  \item Determine whether $\sigma(\Gamma_4)$ and $\sigma(\Gamma_0)$ are genuinely distinct for general nonlinear schemes, as the persistent gap between $404/351$ and $67/59$ (and the asymmetric behavior under depth-$2$ copying) suggests.
+  \item Apply the coupled depth-$1$ plus split-pair depth-$2$ template to other non-representable matroid ports (such as the non-Pappus and Tic-Tac-Toe matroids) and small unresolved graph access structures.
+\end{enumerate}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and zero-dependency exact rational arithmetic verification; no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

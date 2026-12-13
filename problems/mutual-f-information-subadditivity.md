@@ -55,9 +55,9 @@ constants.
 - **$\chi^2$-divergence.** For $f(t) = (t-1)^2$, $\eta_{\chi^2}$ tensorizes via spectral norms,
   whereas $I_{\chi^2}(X^n; Y^n)$ is *not* subadditive; instead $1 + I_{\chi^2}$ is submultiplicative
   (as summarized in the curated source list).
-- **$\Phi$-entropies.** Chafaï (2004) and Raginsky (2016) proved that $\Phi$-entropies tensorize when
-  $\Phi$ is convex and $1/\Phi''$ is concave (the Latała–Oleszkiewicz class). This includes
-  $f(t) = (t^\alpha - 1)/(\alpha(\alpha - 1))$ for $\alpha \in [1, 2]$.
+- **$\Phi$-entropies (distinction from mutual $f$-information).** Chafaï (2004) and Raginsky (2016) proved that *$\Phi$-entropies* tensorize when
+  $\Phi$ is convex and $1/\Phi''$ is concave (the Latała–Oleszkiewicz class), including
+  $f(t) = (t^\alpha - 1)/(\alpha(\alpha - 1))$ for $\alpha \in [1, 2]$. However, $\Phi$-entropy tensorization does **not** imply subadditivity of mutual $f$-information over product channels: subadditivity of $I_f$ fails already at $\alpha = 1.1$, $1.5$, and $2$.
 - **The problem.** Polyanskiy and Wu (2025) posed characterizing the exact maximal class of $f$ for
   which mutual $f$-information is subadditive and $D_f$-SDPI tensorizes.
 - **2026 preprints.** Cruz, Calmon and Yu (arXiv:2608.28556, Aug. 2026) characterized tensorizable

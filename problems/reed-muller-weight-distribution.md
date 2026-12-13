@@ -18,12 +18,9 @@ $k(r, m) = \sum_{i=0}^{r} \binom{m}{i}$ and minimum distance $d_{\min} = 2^{m - 
 weight $w$, and $A_{\le w}(r, m) = \sum_{j \le w} A_j(r, m)$. Let $h(\omega) = -\omega \log_2 \omega - (1 - \omega) \log_2 (1 - \omega)$.
 
 **Problem (constant-rate regime).** Let $R \in (0, 1)$ and let $r = r_m$ be a sequence with $k(r_m, m)/2^m \to R$ as $m \to \infty$ (for
-example $r_m = \lfloor m/2 + c\sqrt m \rfloor$ with $R = \Phi(2c)$, where $\Phi$ is the standard normal distribution function). Prove or
-disprove that, for every $\omega \in (0, 1/2]$,
-$$\lim_{m \to \infty} \frac{1}{2^m} \log_2 A_{\le \lfloor \omega 2^m \rfloor}(r_m, m) = \max\{h(\omega) - (1 - R),\ 0\}.$$
-The right-hand side is the exponent of the expected weight distribution of a uniformly random linear code of rate $R$
-(the binomial prediction). An answer must either establish the limit for every $\omega$ or exhibit a weight $\omega$ at which
-it fails.
+example $r_m = \lfloor m/2 + c\sqrt m \rfloor$ with $R = \Phi(2c)$, where $\Phi$ is the standard normal distribution function). Note that the naive binomial limit
+$$\lim_{m \to \infty} \frac{1}{2^m} \log_2 A_{\le \lfloor \omega 2^m \rfloor}(r_m, m) = \max\{h(\omega) - (1 - R),\ 0\}$$
+is **already refuted** for small $\omega$ (e.g., $\omega \in (0, h^{-1}(1-R))$ via low-weight codewords of weight $\Theta(2^{m-r})$ and Kaufman–Lovett–Porat; see Abbe–Sberlo–Shpilka–Ye 2023 survey, Obs. 1). The open problem is to determine the exact asymptotic weight-distribution exponent $\lim_{m \to \infty} 2^{-m}\log_2 A_{\le \lfloor \omega 2^m \rfloor}(r_m, m)$ for $\omega \in (0, 1/2]$—in particular, whether Samorodnitsky's (2020) upper bound is tight.
 
 ## Background
 
@@ -49,7 +46,7 @@ entries are `reed-muller-capacity-general-dmc` (capacity on general channels) an
 - **Asymptotic upper bounds.** Kaufman, Lovett and Porat (2012) proved asymptotically tight exponential upper bounds on $A_w(r, m)$ for
   fixed $r$ and growing $m$. These bounds are connected to the proofs that Reed–Muller codes achieve capacity on the BEC and on
   binary memoryless symmetric channels (Kudekar et al. 2017; Reeves–Pfister 2021; Abbe–Sandon 2023) (source entry).
-- **Medium weights.** Sberlo and Shpilka (2020) and Samorodnitsky (2020) refined the bounds in the medium-weight range (source entry).
+- **Refutation of the naive binomial limit & Samorodnitsky's bound.** As noted in Abbe, Sberlo, Shpilka, and Ye (2023 survey, Obs. 1), the naive binomial limit $\max\{h(\omega)-(1-R),0\}$ for all $\omega \in (0,1/2]$ is already refuted via Kaufman–Lovett–Porat / low-weight constructions. Sberlo and Shpilka (2020) and Samorodnitsky (2020) refined the bounds in the medium-weight range, and the exact tightness of Samorodnitsky's bound remains open.
 - **Computation.** Exact weight enumerators of $\operatorname{RM}(3, m)$ have been computed through $m = 10, 11$; they are unknown for $r = 3$,
   $m \ge 12$, and for $r \ge 4$ beyond small cases (source entry).
 - **Open.** For fixed $r \ge 3$, and especially for constant-rate codes with $r = m/2 + c\sqrt m$, a gap persists between the

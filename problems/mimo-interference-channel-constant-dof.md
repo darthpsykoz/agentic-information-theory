@@ -28,8 +28,8 @@ Lebesgue-almost every channel $H = (H_{ji})$; proving or disproving this is part
 
 **Problem.** Determine $\mathrm{DoF}_{\mathrm{const}}(K, M, N)$ for all $K \ge 4$ and all $(M, N)$, information-theoretically
 (arbitrary, possibly nonlinear, coding). In particular, decide whether it equals the sum DoF of the same network with
-time-varying (generic, i.i.d. over time) channel coefficients, or is strictly smaller. The first open cases are
-asymmetric antenna configurations $M \ne N$, e.g. $(K, M, N) = (4, 2, 3)$.
+time-varying (generic, i.i.d. over time) channel coefficients, or is strictly smaller. Open cases arise among
+asymmetric antenna configurations $M \ne N$ (note that $(K, M, N) = (4, 2, 3)$ is *not* open—its sum DoF is $24/5$).
 
 ## Background
 
@@ -54,8 +54,8 @@ this entry asks the high-SNR question for multiple antennas.
   sufficient for square/symmetric cases, via algebraic geometry (Schubert calculus).
 - **Symmetric antennas.** For constant complex channels with $M = N$, Ghasemi, Motahari and Khandani (2014) proved that
   $\frac K2 \min\{M, N\}$ DoF is achievable via rational alignment.
-- **Asymmetric antennas.** For $M \ne N$ constant complex channels (e.g. $K = 4$, $M = 2$, $N = 3$), Wang, Sun and Jafar
-  (2013) found strict gaps between outer bounds and constant-channel achievability.
+- **Asymmetric antennas.** For $M \ne N$ constant complex channels, Wang, Sun and Jafar
+  (2013) studied outer bounds versus constant-channel achievability (note that $(K, M, N) = (4, 2, 3)$ is settled with sum DoF $24/5$, not an open case).
 - **Open.** For general asymmetric $(K, M, N)$ with $K \ge 4$ and generic constant complex matrices, whether the
   information-theoretic sum DoF matches the time-varying DoF (Wang–Sun–Jafar 2013) or drops strictly below it is open,
   as is linear-alignment feasibility for non-integer $M/N$ (source entry).

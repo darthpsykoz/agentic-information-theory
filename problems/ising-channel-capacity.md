@@ -49,10 +49,7 @@ achieves $C_{\mathrm{Ising}}$.
 - **Feedback capacity, solved.** Elishco and Permuter (2014) derived the feedback capacity in closed
   form, $C^{\mathrm{FB}}_{\mathrm{Ising}} = \frac{2 h_2(a)}{3 + a} \approx 0.575522$ bits per use, where
   $a \approx 0.4503$ is a root of a quartic polynomial ($x^4 - 5x^3 + 6x^2 - 4x + 1$).
-- **Without feedback.** Optimized Markov inputs give lower bounds around $0.548$ bits per use, and
-  non-feedback upper bounds (e.g. Sabag–Permuter duality-type bounds) lie strictly below
-  $C^{\mathrm{FB}}_{\mathrm{Ising}} \approx 0.575522$, so feedback strictly increases capacity
-  (Elishco–Permuter 2014; Sabag–Permuter–Pfister 2017).
+- **Without feedback (corrected bounds).** An earlier catalog note claiming "lower bounds around $0.548$ bits per use" is **erroneous**: the $0.5451$ lower bound attributed to Sharov–Roth appears invalid, Huleihel et al.'s $0.5482$ under-evaluates their own Thm. 8 (which gives $0.547993$ as an upper bound), and the best valid published lower bound in the literature is Iyengar, Siegel, and Wolf (2011, $\approx 0.5111$). Independent refereed computation in this repository now certifies the sharp bracket $0.5441143 \le C_{\mathrm{Ising}} \le 0.54481611$, well below $C^{\mathrm{FB}}_{\mathrm{Ising}} \approx 0.575522$.
 - **Open gap.** No closed form or matching upper and lower bounds are known for
   $C_{\mathrm{Ising}}$, and it is unknown whether a finite-order Markov input achieves it.
 - **Pitfalls.** Elishco–Permuter's $\approx 0.575522$ is the *feedback* capacity, not the

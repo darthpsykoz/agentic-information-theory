@@ -68,8 +68,16 @@ as $R \to 0$.
   constraint, and for the BSC, $\alpha$ is finite (Sahai–Mitter 2006).
 - **Open gap.** For $\mathrm{BSC}(q)$, $0 < q < 1/2$, and for hard-power-constrained AWGN with
   feedback, no exact expression for $C_{\mathrm{any}}(\alpha)$ is known for any $\alpha > 0$:
-  tree-code and sequential-block achievability bounds trail the Burnashev / sphere-packing outer
-  bounds, even as $R \to 0$ (Sahai–Mitter 2006; Sukhavasi–Hassibi 2016).
+  in the published literature, tree-code and sequential-block achievability bounds trail the Burnashev /
+  sphere-packing outer bounds, even as $R \to 0$ (Sahai–Mitter 2006; Sukhavasi–Hassibi 2016).
+- **2026-12-12 attempts (unrefereed).** [gemini](../attempts/anytime-capacity-bsc-feedback/2026-12-12-gemini.md) gives a stack
+  code whose anytime exponent tends to $F_3$ as $R\to0$ with a linear deficit (zero-rate constant $5L^2/(54F_3\ln2)$), with
+  near-capacity slope strictly above Sahai's Thm. 3.5; [codex-new-r1-h](../attempts/anytime-capacity-bsc-feedback/2026-12-12-codex-new-r1-h.md)
+  gives a short weighted-cut code. [A follow-up](../attempts/anytime-capacity-bsc-feedback/2026-12-12-claude-opus-5-5-gallager-tilt-audit.md)
+  re-derived gemini's main claims (sketch) and proves that the weighted-cut code with Gallager tilt $s=\rho/(1+\rho)$, $\rho\le3$,
+  contracts at rate $2^{-E_0(\rho)}$, so $\alpha^*(R)\ge E_{\mathrm{sp}}(R)$ for $R\ge E_0'(3)$ (key inequality in
+  `InfoTheory.PaperProofs.AnytimeCutGallagerTilt`). Open: whether $F_3-\alpha^*(R)=\Theta(R)$ (needs a feedback
+  unequal-error-protection converse).
 - **Related control-theoretic tradeoffs.** Kostina and Hassibi (2019) study rate-cost tradeoffs
   in control.
 - **Pitfalls.** Anytime reliability (uniform exponential decay in the delay $t - s$ for all past

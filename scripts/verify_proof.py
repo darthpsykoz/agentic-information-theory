@@ -307,7 +307,10 @@ def verify_problem(problem_id: str) -> int:
         print(f"ERROR: unknown problem id {problem_id!r}", file=sys.stderr)
         return 1
     _, meta = catalog[problem_id]
-    prob_mod = meta["lean_module"]
+    prob_mod = meta.get("lean_module")
+    if not prob_mod:
+        print(f"NO FROZEN STATEMENT: {problem_id} has lean_status: pending; nothing to verify.")
+        return 1
     short_name = prob_mod.split(".")[-1]
     sol_mod = f"InfoTheory.Solutions.{short_name}"
     sol_file = LEAN_SOLUTIONS_DIR / f"{short_name}.lean"
@@ -333,6 +336,8 @@ def verify_all() -> int:
     found = 0
     failures = 0
     for pid, (_, meta) in catalog.items():
+        if "lean_module" not in meta:
+            continue  # lean_status: pending -- no frozen statement, so no solution to verify
         short_name = meta["lean_module"].split(".")[-1]
         if (LEAN_SOLUTIONS_DIR / f"{short_name}.lean").is_file():
             found += 1

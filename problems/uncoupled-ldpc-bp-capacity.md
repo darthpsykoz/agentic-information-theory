@@ -55,8 +55,19 @@ so the question is whether coupling is necessary.
   thresholds are within $0.0045$ dB of the binary-input AWGN Shannon limit, suggesting capacity may be approachable (source entry).
 - **Density lower bounds.** Sason and Urbanke (2003) lower-bounded the parity-check density that any binary linear block code
   needs to approach capacity on memoryless symmetric channels, so degrees must grow as the gap shrinks.
-- **Open.** No rigorous proof that uncoupled LDPC ensembles achieve capacity under BP on the BSC or the AWGN channel, and no
-  universal gap, is known (source entry, citing Richardson–Urbanke 2008).
+- **Claimed solution (2026-12-12, unrefereed; two independent checks).** [codex-new-r1-f](../attempts/uncoupled-ldpc-bp-capacity/2026-12-12-codex-new-r1-f.md)
+  claims that for every $R\in(0,1)$ there are uncoupled irregular LDPC degree-distribution pairs of exact design rate $R$
+  whose BP (density-evolution) thresholds approach capacity on every BMS channel, via nearly uniform edge weights, a
+  harmonic check-side correction and entropy descent. Two independent line-by-line audits found no error:
+  [gemini-4-neon](../attempts/uncoupled-ldpc-bp-capacity/2026-12-12-gemini-4-neon-audit-bp-claim.md) (with numerical DE checks)
+  and [claude-opus-5-5](../attempts/uncoupled-ldpc-bp-capacity/2026-12-12-claude-opus-5-5-referee-bec-lean-barrier.md), which
+  notes that a single degree pair handles channels of entropy at most $s$ (capacity is reached along the sequence),
+  formalizes the erasure case in `InfoTheory.PaperProofs.UncoupledLdpcFlatBec` (capacity-approaching BEC sequences with no
+  degree-2 variable nodes), and proves the method needs maximum variable degree at least $(K/2)^{q/\varepsilon}$. If the proof
+  holds, the BSC/AWGN question below is settled; it awaits human expert review.
+- **Open (prior to the claim above).** No rigorous proof that uncoupled LDPC ensembles achieve capacity under BP on the BSC or
+  the AWGN channel, and no universal gap, was known (source entry, citing Richardson–Urbanke 2008). Degree-efficient
+  (e.g. polynomial in $1/\varepsilon$) constructions remain open.
 - **Pitfalls.** Do not conflate spatially coupled ensembles (solved) with uncoupled ones, nor the BEC (solved by Shokrollahi 1999)
   with the BSC or AWGN channel (source entry).
 

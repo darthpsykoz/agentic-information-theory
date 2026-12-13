@@ -70,9 +70,9 @@ information, even without a channel, is the subject of the catalog entry
 ## What is known
 
 - **Point-to-point, non-degenerate.** For lossless and lossy JSCC of a memoryless source over a
-  memoryless channel, $nC - kH(S) \approx \sqrt{nV(W) + k\mathcal{V}(S)}\, Q^{-1}(\varepsilon)$
+  memoryless channel with a unique capacity-achieving input distribution, $nC - kH(S) \approx \sqrt{nV(W) + k\mathcal{V}(S)}\, Q^{-1}(\varepsilon)$
   (with $R(D)$ and the rate-dispersion function in the lossy case) (Wang–Ingber–Kochman 2011;
-  Kostina–Verdú 2013).
+  Kostina–Verdú 2013, Thm. 10; note that the Kostina–Verdú Thm. 10 formula requires a unique capacity-achieving input).
 - **Separation is strictly suboptimal at finite blocklength,** even for point-to-point memoryless
   systems, because joint coding pools source and channel variance (Kostina–Verdú 2013).
 - **Random-coding bounds** for JSCC (Campo–Vazquez-Vilar–Guillén i Fàbregas 2015).

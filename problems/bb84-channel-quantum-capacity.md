@@ -1,7 +1,7 @@
 ---
 id: bb84-channel-quantum-capacity
 title: Quantum Capacity and Positivity Threshold of the Independent Bit-Flip and Phase-Flip (BB84) Channel
-summary: The BB84 channel flips a qubit's bit and its phase independently, each with probability q. Up to what noise level can it carry quantum information? Degenerate codes work slightly past q ≈ 0.110 and upper bounds rule out q above about 0.146; the exact threshold and capacity are unknown.
+summary: The BB84 channel flips a qubit's bit and its phase independently, each with probability q. Up to what noise level can it carry quantum information? Degenerate codes work past q ≈ 0.110 (conditionally to 0.1275) and upper bounds rule out q above about 0.146; the exact threshold and capacity are unknown.
 status: attempted
 category: quantum-info
 posed_by: Peter Shor and John Preskill (hashing bound); Graeme Smith and John Smolin
@@ -46,8 +46,15 @@ one-way *private* capacity of $\mathcal{B}_q$ and its threshold.
 - **Upper bounds (Smith–Smolin 2008; Sutter et al. 2017; Wang–Fang–Duan 2019):** additive
   extensions, no-cloning, approximate degradability and SDP bounds give
   $q^*_{\mathrm{1\text{-}way}} \le 0.1464$, and about $0.14$ via flag-channel extensions (source
-  list). So $0.112 \lesssim q^*_{\mathrm{1\text{-}way}} \lesssim 0.146$, and $Q(\mathcal{B}_q)$ is
-  unknown for every $q \in (0, q^*_{\mathrm{1\text{-}way}})$.
+  list). So, from the published literature, $0.112 \lesssim q^*_{\mathrm{1\text{-}way}} \lesssim 0.146$, and
+  $Q(\mathcal{B}_q)$ is unknown for every $q \in (0, q^*_{\mathrm{1\text{-}way}})$.
+- **Oscillator-code lower bounds (2026-12-12, unrefereed, conditional).** Via an unrefereed but audited
+  qubit-to-oscillator transfer theorem (`attempts/quantum-capacity-two-pauli/2026-12-01-codex-oscillator-transfer.md`, Claim 1),
+  [codex-new-r1-c](../attempts/bb84-channel-quantum-capacity/2026-12-12-codex-new-r1-c.md) gives $q^*>0.12680$ (from
+  Lin's reported witness), and [a follow-up](../attempts/bb84-channel-quantum-capacity/2026-12-12-claude-opus-5-5-gad-and-certificates.md)
+  certifies an explicit rank-2 mod-3 bosonic code with two independent interval checkers (Arb and mpmath), giving
+  $q^*>51/400=0.1275$. It also shows that $\mathcal B_q$ is, up to a fixed rotation, the generalized amplitude damping
+  channel $\mathcal A_{4q(1-q),1/2}$, so $\gamma^*(1/2)=4q^*(1-q^*)$ (see `generalized-amplitude-damping-quantum-capacity`).
 - **One-way private key (Smith–Renes–Smolin 2008):** the higher figure $0.1292$ is a threshold for
   the one-way *private key* rate, not the quantum capacity.
 - **Two-way QKD threshold (Mishra–Senthilkumar 2026, arXiv:2612.06566; Shin Sun–Bhatti–Elkouss,

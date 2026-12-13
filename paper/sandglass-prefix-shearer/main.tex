@@ -1,0 +1,475 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={An Elementary Pointwise-Optimal Prefix-Shearer Bound for the Sandglass Conjecture},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Sandglass conjecture, recovering pairs, cancellative pairs, Shearer inequality, entropy method, extremal combinatorics, exact rational certification}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{An Elementary Pointwise-Optimal Prefix-Shearer Bound for the Sandglass Conjecture}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the entropy inequalities were independently
+audited and all numerical bounds were certified in exact rational arithmetic using zero-dependency
+Python code, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sandglass-prefix-shearer.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Pointwise-Optimal Prefix-Shearer Bound for the Sandglass Conjecture}{Pointwise-Optimal Prefix-Shearer Bound for the Sandglass Conjecture}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A pair $(\mathcal{A}, \mathcal{B})$ of families of subsets of $[n] = \{1, \dots, n\}$ is a \emph{recovering pair} if $A \setminus B = A' \setminus B'$ implies $A = A'$ and $B \setminus A = B' \setminus A'$ implies $B = B'$ for all $A, A' \in \mathcal{A}$ and $B, B' \in \mathcal{B}$. Simonyi's sandglass conjecture asserts that $|\mathcal{A}||\mathcal{B}| \le 2^n$. We establish a ten-line, completely self-contained \emph{Pointwise-Optimal Prefix-Shearer Inequality} for independent uniform draws $(X, Y) \in \mathcal{A} \times \mathcal{B}$: because any coordinate ordering is valid in the chain rule for $H(Y)$, arbitrary coordinatewise prefix weights $g_i \in [0, 1]$ can be realized as a convex combination of prefix indicators by sorting coordinates in nondecreasing order of $g_i$. Optimizing $g_i$ pointwise as a function of both coordinate marginals $(x_i, y_i)$ yields the unconditional single-parameter bound $|\mathcal{A}||\mathcal{B}| \le 2.2265^n$ with no minimal-counterexample pruning (certified in $298$ exact rational boxes) and the sharpened three-parameter bound $|\mathcal{A}||\mathcal{B}| \le 2.2257^n$ with majority pruning (certified in $518$ exact rational boxes). This improves the $2.23949^n$ bound of Costa by $0.01379$ without invoking the $(9/4)^n$ cancellative-pair bound or correlated couplings. We further show that Costa's piecewise-linear prefix estimate is a strict special case of our inequality, explain why pointwise optimization breaks his $2.2394$ marginal-combination barrier, and identify a residual marginal floor near $2.22567$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sandglass conjecture, recovering pairs, cancellative pairs, Shearer inequality, entropy method, extremal combinatorics, exact rational certification.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{L}{et} $[n] := \{1, \dots, n\}$. A pair $(\cA, \cB)$ of families $\cA, \cB \subseteq 2^{[n]}$ is called a \emph{recovering pair}~\cite{AhlswedeSimonyi1994} if, for all $A, A' \in \cA$ and $B, B' \in \cB$,
+\begin{equation}\label{eq:recovering}
+A \setminus B = A' \setminus B' \implies A = A',
+\qquad
+B \setminus A = B' \setminus A' \implies B = B'.
+\end{equation}
+Replacing every $B \in \cB$ by its complement $[n] \setminus B$ yields the equivalent formulation that $A \cap B = A' \cap B' \implies A = A'$ and $A \cup B = A' \cup B' \implies B = B'$. Ahlswede and Simonyi~\cite{AhlswedeSimonyi1994} introduced recovering pairs in connection with zero-error coding for two-way and write-unidirectional memory channels~\cite{Simonyi1989} and posed the following problem.
+
+\medskip
+\noindent\emph{Sandglass Conjecture (Simonyi~\cite{AhlswedeSimonyi1994}):} Every recovering pair $(\cA, \cB)$ on $[n]$ satisfies
+\begin{equation}\label{eq:sandglass}
+|\cA| \cdot |\cB| \;\le\; 2^n.
+\end{equation}
+\medskip
+
+Equality in~\eqref{eq:sandglass} is attained by $\cA = 2^S$ and $\cB = 2^{[n] \setminus S}$ for any $S \subseteq [n]$. Moreover, recovering pairs are closed under direct products, so any single finite counterexample would imply exponential violation of~\eqref{eq:sandglass}.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+For three decades, the strongest upper bound on recovering pairs came from the strictly weaker notion of \emph{cancellative pairs}, introduced by Holzman and K\"orner~\cite{HolzmanKorner1995}, who required only that $A \cup B = A \cup B' \implies B = B'$ and $A \cup B = A' \cup B \implies A = A'$ (equivalently, $A \setminus B$ determines $B$ when $A$ is known, and vice versa). Using subadditivity of entropy, Holzman and K\"orner proved $|\cA||\cB| \le 2.3264^n$ for all cancellative pairs.
+
+Recent progress broke the cancellative-pair barrier in rapid succession:
+\begin{itemize}
+  \item Mond, Souza, and Versteegen~\cite{MondSouzaVersteegen2025} proved $|\cA||\cB| \le 2.2543^n$ for recovering pairs by conditioning on $X \setminus Y$ and projecting onto an induced cancellative pair, establishing the first bound strictly below the best known cancellative-pair threshold at the time.
+  \item Fang and Huang~\cite{FangHuang2026} resolved the asymptotic cancellative-pair problem via a noisy-union conditional-independence argument, proving the sharp bound $|\cA||\cB| \le (9/4)^n = 2.25^n$ for all cancellative pairs (and hence immediately for all recovering pairs).
+  \item Costa~\cite{Costa2026} combined Fang and Huang's $(9/4)^n$ projection bound with a prefix-conditioning entropy inequality ordered by the coordinate marginals $x_i = \Pr(i \in X)$, obtaining $|\cA||\cB| \le 2.23949^n$ and noting (Remark~4.4 of~\cite{Costa2026}) an apparent barrier near $2.2394$ for convex combinations of his marginal estimates.
+\end{itemize}
+
+\subsection{Technical Barrier and Main Contributions}
+
+Why did Costa's marginal approach stall at $2.23949^n$ while still requiring external cancellative-pair projections? In Costa's prefix-conditioning bound~\cite[Thm.~3.6]{Costa2026}, coordinates are implicitly sorted monotonically in $x_1 \ge \dots \ge x_n$ and averaged over prefixes using a fixed piecewise-linear profile $G(x) = \frac{1 + t - \max(l, x)}{1 + t - l}$. Whenever $x_i \in (t, 1)$, this profile assigns strictly larger weight $G(x_i) > \tau/x_i$ to the expensive joint-difference term $h(x_i(1 - y_i))$ than is needed to cancel $\tau H(Y_i \mid Y_{<i})$.
+
+Our key observation is elementary: \emph{any} permutation of $[n]$ is valid in the chain rule for $H(Y)$, and the permutation may be chosen \emph{after} inspecting both marginal vectors $(x_1, \dots, x_n)$ and $(y_1, \dots, y_n)$. Sorting coordinates in nondecreasing order of arbitrary target weights $g_i \in [0, 1]$ realizes $(g_1, \dots, g_n)$ exactly as a convex combination of prefix indicators $\1_{\{i > k\}}$, unlocking the \emph{exact pointwise minimum} over $g_i \in [0, 1]$ at every coordinate $(x_i, y_i)$. This ten-line Shearer-type~\cite{ChungGrahamFranklShearer1986} argument yields three main contributions:
+\begin{enumerate}
+  \item \emph{Pointwise-Optimal Prefix-Shearer Inequality (Theorem~\ref{thm:prefix-shearer} and Proposition~\ref{prop:closed-form}):} For every recovering pair $(\cA, \cB)$ on $[n]$ and every $\tau \ge 0$,
+  \[
+  H(X) + \tau H(Y) \;\le\; \sum_{i=1}^n (1 + \tau) w_\tau^*(x_i, y_i),
+  \]
+  where $(1 + \tau) w_\tau^*(x, y) := \min_{g \in [0, 1]} \big[ g\, h(x(1-y)) + (1 - g)(1 - y) h(x) + (\tau - x g)_+ h(y) \big]$, attained at $g \in \{0, 1, \min(1, \tau/x)\}$. The proof is completely self-contained and uses no external results.
+  \item \emph{Improved Unconditional and Multi-$\tau$ Bounds (Theorem~\ref{thm:main-bounds}):} Evaluating Theorem~\ref{thm:prefix-shearer} at a single parameter $\tau = 0.293$ over all $[0, 1]^2$ yields the completely unconditional bound
+  \[
+  |\cA| \cdot |\cB| \;\le\; 2.2265^n
+  \]
+  with no minimal-counterexample pruning (certified in $298$ exact rational boxes). Combining three values $\tau \in \{0.274, 0.314, 0.340\}$ with majority-coordinate pruning sharpens this to
+  \[
+  |\cA| \cdot |\cB| \;\le\; 2.2257^n
+  \]
+  (certified in $518$ exact rational boxes), improving Costa's $2.23949^n$ by $0.01379$ without invoking Fang and Huang's $(9/4)^n$ bound or Sinkhorn couplings.
+  \item \emph{Exact Relation to Prior Barriers and Marginal Floor (Proposition~\ref{prop:costa} and Section~\ref{sec:discussion}):} We prove that Costa's prefix estimate is a strict special case of Theorem~\ref{thm:prefix-shearer}, explain why pointwise optimization breaks his $2.2394$ barrier, and analyze why the new marginal floor near $2.22567$ (attained at $x = y \approx 0.348$) is not lowered by combining with Sinkhorn-coupled projection or noisy-union bounds.
+\end{enumerate}
+
+Table~\ref{tab:progress} compares the progression of upper bounds for recovering pairs.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Progression of Exponential Upper Bounds $|\cA||\cB| \le \rho^n$ for Recovering Pairs}
+\label{tab:progress}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Base $\rho$ & Scope / External Ingredients & Pruning \\
+\midrule
+Holzman--K\"orner (1995)~\cite{HolzmanKorner1995} & $2.3264$ & Cancellative pairs; subadditivity & None \\
+Mond--Souza--Versteegen (2025)~\cite{MondSouzaVersteegen2025} & $2.2543$ & Recovering pairs; cancellative projection & Yes \\
+Fang--Huang (2026)~\cite{FangHuang2026} & $2.2500$ & Cancellative pairs; noisy-union coupling & None \\
+Costa (2026)~\cite{Costa2026} & $2.23949$ & Recovering pairs; Fang--Huang + $x$-ordered prefix & Yes \\
+\textbf{Theorem~\ref{thm:main-bounds}(a) (this work)} & $\mathbf{2.2265}$ & \textbf{Self-contained; single $\tau = 0.293$} & \textbf{None} \\
+\textbf{Theorem~\ref{thm:main-bounds}(b) (this work)} & $\mathbf{2.2257}$ & \textbf{Self-contained; $3$-$\tau$ convex combination} & \textbf{Majority} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:inequality} proves the Pointwise-Optimal Prefix-Shearer Inequality, characterizes its closed-form minimizer, and recovers Costa's estimate as a special case. Section~\ref{sec:bounds} establishes the $2.2265^n$ and $2.2257^n$ bounds via majority pruning and quadratic-error secant-tangent rational certification. Section~\ref{sec:discussion} analyzes the $2.22567$ marginal floor and compares our bound with Sinkhorn-coupled projection and noisy-union methods. The Appendix records the self-contained error analysis of our exact rational enclosure.
+
+\section{The Pointwise-Optimal Prefix-Shearer Inequality}\label{sec:inequality}
+
+Throughout this paper, all logarithms are natural (base~$e$) and all entropies are measured in nats. For $z \in [0, 1]$, let $h(z) := -z \ln z - (1 - z) \ln(1 - z)$ denote the binary entropy function (with $0 \ln 0 := 0$), and write $(u)_+ := \max(u, 0)$. We identify subsets $A \subseteq [n]$ with their indicator vectors $A = (A_1, \dots, A_n) \in \{0, 1\}^n$.
+
+For a nonempty recovering pair $(\cA, \cB)$ on $[n]$, let $X \sim \mathrm{Unif}(\cA)$ and $Y \sim \mathrm{Unif}(\cB)$ be independent random subsets, with coordinate marginals
+\[
+x_i := \Pr(i \in X), \qquad y_i := \Pr(i \in Y) \qquad (i \in [n]).
+\]
+For any real $\tau \ge 0$ and $(x, y) \in [0, 1]^2$, define
+\begin{equation}\label{eq:wstar-def}
+(1 + \tau) w_\tau^*(x, y)
+:= \min_{g \in [0, 1]} \Big[ g \, h\big(x(1 - y)\big) + (1 - g)(1 - y) h(x) + (\tau - x g)_+ h(y) \Big].
+\end{equation}
+
+\begin{theorem}[Pointwise-Optimal Prefix-Shearer Inequality]\label{thm:prefix-shearer}
+Let $(\cA, \cB)$ be a nonempty pair of families on $[n]$ satisfying the first recovering implication $A \setminus B = A' \setminus B' \implies A = A'$, and let $X \sim \mathrm{Unif}(\cA)$ and $Y \sim \mathrm{Unif}(\cB)$ be independent with coordinate marginals $(x_i, y_i)_{i=1}^n$. Then for every $\tau \ge 0$,
+\begin{equation}\label{eq:asymmetric}
+H(X) + \tau H(Y) \;\le\; \sum_{i=1}^n (1 + \tau) w_\tau^*(x_i, y_i).
+\end{equation}
+If $(\cA, \cB)$ is a recovering pair (satisfying both implications in~\eqref{eq:recovering}), then for every $\tau \ge 0$,
+\begin{equation}\label{eq:symmetric}
+\ln(|\cA| \cdot |\cB|) = H(X) + H(Y) \;\le\; \sum_{i=1}^n \Big( w_\tau^*(x_i, y_i) + w_\tau^*(y_i, x_i) \Big).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+If $n = 0$, then $|\cA| = |\cB| = 1$ and both sides of~\eqref{eq:asymmetric}--\eqref{eq:symmetric} vanish trivially; assume $n \ge 1$. Fix $\tau \ge 0$. For each $i \in [n]$, choose a minimizer $g_i \in [0, 1]$ attaining~\eqref{eq:wstar-def} at $(x_i, y_i)$ (which exists by continuity of the objective on $[0, 1]$). Relabel the coordinates of $[n]$ (by a permutation depending on $(g_1, \dots, g_n)$) so that
+\begin{equation}\label{eq:sorted-g}
+0 \;\le\; g_1 \;\le\; g_2 \;\le\; \dots \;\le\; g_n \;\le\; 1.
+\end{equation}
+For each $k \in \{0, 1, \dots, n\}$, let $S_k := \{1, \dots, k\}$ (with $S_0 := \varnothing$). We first prove the prefix inequality
+\begin{equation}\label{eq:prefix}
+H(X) + \sum_{i = k+1}^n x_i H(Y_i \mid Y_{<i})
+\;\le\; \sum_{i=1}^k (1 - y_i) h(x_i) + \sum_{i = k+1}^n h\big(x_i(1 - y_i)\big),
+\end{equation}
+where $Y_{<i} := (Y_1, \dots, Y_{i-1})$.
+
+\emph{Lower bound on $H(X \setminus Y \mid Y_{S_k})$:} By the first recovering implication, $X \setminus Y$ uniquely determines $X$. Since $X$ and $Y$ are independent,
+\begin{align}
+H(X \setminus Y \mid Y_{S_k})
+&= H(X, X \setminus Y \mid Y_{S_k}) \nonumber \\
+&= H(X \mid Y_{S_k}) + H(X \setminus Y \mid X, Y_{S_k}) \nonumber \\
+&= H(X) + \E_{A \sim X}\!\big[ H(A \setminus Y \mid Y_{S_k}) \big]. \label{eq:lower-step1}
+\end{align}
+Fix $A \subseteq [n]$. Conditioned on $Y_{S_k}$, every coordinate of $A \setminus Y$ outside $A \setminus S_k$ is deterministic (zero for $i \notin A$, and $1 - Y_i$ for $i \in A \cap S_k$), whereas on $A \setminus S_k$ the vector $(A \setminus Y)_{A \setminus S_k}$ is in bijection with $Y_{A \setminus S_k}$. Listing $A \setminus S_k = \{i_1 < \dots < i_m\} \subseteq \{k+1, \dots, n\}$, the chain rule and the fact that conditioning reduces entropy give
+\begin{align}
+H(A \setminus Y \mid Y_{S_k})
+&= H(Y_{A \setminus S_k} \mid Y_{S_k})
+ = \sum_{j=1}^m H\big(Y_{i_j} \mid Y_{S_k \cup \{i_1, \dots, i_{j-1}\}}\big) \nonumber \\
+&\ge \sum_{j=1}^m H(Y_{i_j} \mid Y_{< i_j})
+ = \sum_{i = k+1}^n \1_{\{i \in A\}} H(Y_i \mid Y_{<i}), \label{eq:lower-step2}
+\end{align}
+since $S_k \cup \{i_1, \dots, i_{j-1}\} \subseteq \{1, \dots, i_j - 1\}$. Taking expectation over $A \sim X$ in~\eqref{eq:lower-step1}--\eqref{eq:lower-step2} yields
+\[
+H(X \setminus Y \mid Y_{S_k}) \;\ge\; H(X) + \sum_{i = k+1}^n x_i H(Y_i \mid Y_{<i}).
+\]
+
+\emph{Upper bound on $H(X \setminus Y \mid Y_{S_k})$:} By subadditivity and dropping conditioning,
+\begin{align*}
+H(X \setminus Y \mid Y_{S_k})
+&\le \sum_{i=1}^k H\big((X \setminus Y)_i \mid Y_i\big) + \sum_{i = k+1}^n H\big((X \setminus Y)_i\big) \\
+&= \sum_{i=1}^k (1 - y_i) h(x_i) + \sum_{i = k+1}^n h\big(x_i(1 - y_i)\big),
+\end{align*}
+where we used independence of $X_i$ and $Y_i$: conditioned on $Y_i = 0$ (probability $1 - y_i$), $(X \setminus Y)_i = X_i$ has entropy $h(x_i)$; conditioned on $Y_i = 1$, $(X \setminus Y)_i = 0$; and unconditionally $(X \setminus Y)_i \sim \mathrm{Bern}(x_i(1 - y_i))$. Combining the upper and lower bounds establishes~\eqref{eq:prefix}.
+
+\emph{Prefix averaging and completion:} Define nonnegative weights $\lambda_0 := g_1$, $\lambda_k := g_{k+1} - g_k$ for $1 \le k \le n - 1$, and $\lambda_n := 1 - g_n$. By~\eqref{eq:sorted-g}, $\sum_{k=0}^n \lambda_k = 1$, $\sum_{k=0}^{i-1} \lambda_k = g_i$, and $\sum_{k=i}^n \lambda_k = 1 - g_i$ for every $i \in [n]$. Averaging~\eqref{eq:prefix} with weights $(\lambda_k)_{k=0}^n$ produces
+\begin{equation}\label{eq:averaged-prefix}
+H(X) + \sum_{i=1}^n x_i g_i H(Y_i \mid Y_{<i})
+\;\le\; \sum_{i=1}^n \Big[ (1 - g_i)(1 - y_i) h(x_i) + g_i h\big(x_i(1 - y_i)\big) \Big].
+\end{equation}
+Because $H(Y_i \mid Y_{<i}) \le H(Y_i) = h(y_i)$ and $\tau \le x_i g_i + (\tau - x_i g_i)_+$, the chain rule for $H(Y)$ gives
+\begin{equation}\label{eq:tau-Y}
+\tau H(Y)
+= \sum_{i=1}^n \tau H(Y_i \mid Y_{<i})
+\;\le\; \sum_{i=1}^n x_i g_i H(Y_i \mid Y_{<i}) + \sum_{i=1}^n (\tau - x_i g_i)_+ h(y_i).
+\end{equation}
+Adding~\eqref{eq:tau-Y} to~\eqref{eq:averaged-prefix} and cancelling $\sum_{i=1}^n x_i g_i H(Y_i \mid Y_{<i})$ yields~\eqref{eq:asymmetric} by the definition of $g_i$.
+
+Finally, if $(\cA, \cB)$ satisfies both recovering implications, applying~\eqref{eq:asymmetric} with the roles of $X$ and $Y$ swapped (using a separate optimal permutation of $[n]$ for the swapped marginals) gives $H(Y) + \tau H(X) \le \sum_{i=1}^n (1 + \tau) w_\tau^*(y_i, x_i)$. Adding the two inequalities and dividing by $1 + \tau$ yields~\eqref{eq:symmetric}.
+\end{IEEEproof}
+
+\begin{proposition}[Closed-Form Characterization of $w_\tau^*$]\label{prop:closed-form}
+For every $\tau \ge 0$ and $(x, y) \in [0, 1]^2$, the objective
+\[
+\psi_{\tau, x, y}(g) := g \, h\big(x(1 - y)\big) + (1 - g)(1 - y) h(x) + (\tau - x g)_+ h(y)
+\]
+is piecewise linear and convex in $g \in [0, 1]$. Consequently, its minimum $(1 + \tau) w_\tau^*(x, y)$ is attained at one of at most three breakpoints:
+\begin{equation}\label{eq:breakpoints}
+(1 + \tau) w_\tau^*(x, y) =
+\begin{cases}
+\min\!\Big\{ (1 - y)h(x) + \tau h(y), \\
+\qquad\quad h\big(x(1 - y)\big) + (\tau - x) h(y) \Big\}, & x < \tau, \\[0.8ex]
+\min\!\Big\{ (1 - y)h(x) + \tau h(y),\; h\big(x(1 - y)\big), \\
+\qquad\quad \dfrac{\tau}{x} h\big(x(1 - y)\big) + \Big(1 - \dfrac{\tau}{x}\Big)(1 - y) h(x) \Big\}, & x \ge \tau,\; x > 0,
+\end{cases}
+\end{equation}
+with $(1 + \tau) w_\tau^*(0, y) = \tau h(y)$ when $x = 0$.
+\end{proposition}
+
+\begin{IEEEproof}
+The first two terms of $\psi_{\tau, x, y}(g)$ are affine in $g$, while $(\tau - x g)_+ h(y)$ is piecewise linear and convex in $g$ with a single possible kink at $g = \tau/x$ (which lies in $[0, 1]$ iff $x \ge \tau$ and $x > 0$). The minimum of a piecewise-linear function on $[0, 1]$ is attained at an endpoint or at its unique interior kink. Moreover, since $h(x(1-y)) \ge (1-y)h(x)$ by concavity of $h$ (as $x(1-y) = (1-y)x + y \cdot 0$), $\psi_{\tau, x, y}(g)$ is nondecreasing on $[\tau/x, 1]$ whenever $x \ge \tau > 0$; thus $g = 1$ never strictly outperforms $g = \tau/x$ in that regime, though retaining $g = 1$ in~\eqref{eq:breakpoints} preserves symmetry with the case $\tau = 0$.
+\end{IEEEproof}
+
+\begin{remark}[Sharpness on Product Families]\label{rem:tight}
+On the extremal product families $\cA = 2^S, \cB = 2^{[n]\setminus S}$ (where $(x_i, y_i) \in \{(\frac{1}{2}, 0), (0, \frac{1}{2})\}$ at every coordinate), Theorem~\ref{thm:prefix-shearer} holds with exact equality for every $\tau \ge 0$: at $(x, y) = (\frac{1}{2}, 0)$, $g = 0$ gives $(1 + \tau)w_\tau^*(\frac{1}{2}, 0) = \ln 2$, while at $(0, \frac{1}{2})$ we have $(1 + \tau) w_\tau^*(0, \frac{1}{2}) = \tau \ln 2$, so $w_\tau^*(\frac{1}{2}, 0) + w_\tau^*(0, \frac{1}{2}) = \ln 2$ identically.
+\end{remark}
+
+We next verify that Costa's piecewise-linear prefix estimate~\cite[Thm.~3.6]{Costa2026} is an exact restricted special case of Theorem~\ref{thm:prefix-shearer}, thereby pinpointing why arbitrary coordinate reordering breaks through his $2.2394$ barrier.
+
+\begin{proposition}[Recovery of Costa's Profile and Elimination of Excess Weight]\label{prop:costa}
+For any parameters $0 \le l \le t \le 1$, set $\tau := \frac{t}{1 + t - l}$ and choose the suboptimal $x$-only weight function $G(x) := \frac{1 + t - \max(l, x)}{1 + t - l} \in [0, 1]$. Then for every $(x, y) \in [0, 1]^2$,
+\begin{align}
+(1 + \tau) w_\tau^*(x, y)
+&\le \psi_{\tau, x, y}\big(G(x)\big) \nonumber \\
+&= \frac{1}{1 + t - l} \Big[ \big(1 + t - \max(l, x)\big) h\big(x(1 - y)\big) + (x - l)_+(1 - y) h(x) \nonumber \\
+&\qquad\qquad\quad + \big((l - x)_+ + (1 - x)(t - \max(l, x))_+\big) h(y) \Big], \label{eq:costa-recover}
+\end{align}
+which coincides identically with Costa's marginal estimate~\cite[Thm.~3.6, eqs.~(13), (25)--(26)]{Costa2026} after dividing by $1 + \tau = \frac{1 + 2t - l}{1 + t - l}$. Whenever $t < x < 1$ and $y \in (0, 1)$, the kink $g = \tau/x \in [0, 1)$ satisfies $G(x) > \tau/x$ and strictly improves on~\eqref{eq:costa-recover} by
+\begin{equation}\label{eq:excess-weight}
+\psi_{\tau, x, y}\big(G(x)\big) - \psi_{\tau, x, y}(\tau/x)
+= \Big(G(x) - \frac{\tau}{x}\Big) \Big[ h\big(x(1 - y)\big) - (1 - y) h(x) \Big] \;>\; 0.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Direct substitution gives $(1 + t - l) G(x) = 1 + t - \max(l, x)$ and $(1 + t - l)(1 - G(x)) = \max(l, x) - l = (x - l)_+$. For the $h(y)$ coefficient, we check all three regimes of $x \in [0, 1]$:
+\begin{itemize}
+  \item If $x \le l$, then $(1 + t - l)(\tau - x G(x)) = t - x(1 + t - l) = (l - x) + (1 - x)(t - l) \ge 0$.
+  \item If $l < x \le t$, then $(1 + t - l)(\tau - x G(x)) = t - x(1 + t - x) = (1 - x)(t - x) \ge 0$.
+  \item If $x > t$, then $(1 + t - l)(\tau - x G(x)) = (1 - x)(t - x) \le 0$, so its positive part is~$0$.
+\end{itemize}
+In all three cases, $(1 + t - l)(\tau - x G(x))_+ = (l - x)_+ + (1 - x)(t - \max(l, x))_+$, proving~\eqref{eq:costa-recover}.
+
+For~\eqref{eq:excess-weight}, assume $t < x < 1$ and $y \in (0, 1)$. Since $0 \le l \le t < x < 1$, we have $\tau = \frac{t}{1 + t - l} \le t < x$, so $\tau/x \in [0, 1)$, and the third regime above gives $(1 + t - l)(x G(x) - \tau) = (x - t)(1 - x) > 0$, i.e., $G(x) > \tau/x$. Hence both $g = G(x)$ and $g = \tau/x$ satisfy $(\tau - x g)_+ = 0$. Because $h$ is strictly concave on $[0, 1]$, $h(x(1 - y)) > (1 - y) h(x)$ for $x, y \in (0, 1)$, yielding~\eqref{eq:excess-weight}.
+\end{IEEEproof}
+
+Notice the concrete quantitative effect of~\eqref{eq:excess-weight}: at Costa's parameters $l = 0.2787$, $t = 0.3558$ (so $\tau \approx 0.3303$), at the symmetric point $x = y = 0.45 > t$ we have $G(0.45) \approx 0.8410$ whereas the optimal kink is $\tau/x \approx 0.7341$, eliminating approximately $0.1069$ of wasted weight on $h(x(1-y)) - (1-y)h(x)$.
+
+\section{Certified Upper Bounds for Recovering Pairs}\label{sec:bounds}
+
+We now derive our two main exponential upper bounds directly from Theorem~\ref{thm:prefix-shearer}.
+
+\begin{theorem}[Upper Bounds on Recovering Pairs]\label{thm:main-bounds}
+Every recovering pair $(\cA, \cB)$ on $[n]$ ($n \ge 0$) satisfies:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Unconditional single-parameter bound)}
+  \begin{equation}\label{eq:bound-22265}
+  |\cA| \cdot |\cB| \;\le\; 2.2265^n,
+  \end{equation}
+  proved directly from Theorem~\ref{thm:prefix-shearer} at $\tau = 0.293$ over all $(x, y) \in [0, 1]^2$ with no minimal-counterexample pruning (certified by exact rational interval arithmetic in $298$ boxes);
+  \item[\textup{(b)}] \textup{(Sharpened three-parameter bound)}
+  \begin{equation}\label{eq:bound-22257}
+  |\cA| \cdot |\cB| \;\le\; 2.2257^n,
+  \end{equation}
+  proved by averaging Theorem~\ref{thm:prefix-shearer} over $\tau \in \{0.274,\allowbreak 0.314,\allowbreak 0.340\}$ with weights $(0.545,\allowbreak 0.291,\allowbreak 0.164)$ combined with majority-coordinate pruning (certified by exact rational interval arithmetic in $518$ boxes).
+\end{enumerate}
+\end{theorem}
+
+To establish part~(b), we use the standard minimal-counterexample majority-coordinate pruning lemma (see~\cite[Lemma~4.1]{Costa2026}), proved here for completeness.
+
+\begin{lemma}[Majority-Coordinate Pruning]\label{lem:pruning}
+Let $\rho > 2$, and suppose there exists a recovering pair violating $|\cA||\cB| \le \rho^n$. Choose a counterexample $(\cA, \cB)$ on $[n]$ with $n$ minimal. Then $n \ge 1$, both $\cA$ and $\cB$ are nonempty, and at every coordinate $i \in [n]$ the uniform marginals $x_i = \Pr(i \in X)$ and $y_i = \Pr(i \in Y)$ satisfy
+\begin{equation}\label{eq:maj-prune}
+\rho \cdot \max(x_i, 1 - x_i) \cdot \max(y_i, 1 - y_i) \;<\; 1.
+\end{equation}
+In particular, if $\rho > 20/9 \approx 2.2222$, then $x_i, y_i \in (0.1, 0.9)$ for all $i \in [n]$.
+\end{lemma}
+
+\begin{IEEEproof}
+For $n = 0$ or when either family is empty, $|\cA||\cB| \le 1 \le \rho^n$, so any counterexample has $n \ge 1$ and $\cA, \cB \ne \varnothing$. Fix any $i \in [n]$, and choose bits $a, b \in \{0, 1\}$ maximizing the subfamilies
+\[
+\cA_{i, a} := \{A \setminus \{i\} : A \in \cA,\; \1_{\{i \in A\}} = a\},
+\qquad
+\cB_{i, b} := \{B \setminus \{i\} : B \in \cB,\; \1_{\{i \in B\}} = b\}
+\]
+on $[n] \setminus \{i\}$. Then $|\cA_{i, a}| = \max(x_i, 1 - x_i) |\cA|$ and $|\cB_{i, b}| = \max(y_i, 1 - y_i) |\cB|$. Moreover, $(\cA_{i, a}, \cB_{i, b})$ is a recovering pair on $[n] \setminus \{i\}$, because for all $A, A' \in \cA$ with $\1_{\{i \in A\}} = \1_{\{i \in A'\}} = a$ and $B, B' \in \cB$ with $\1_{\{i \in B\}} = \1_{\{i \in B'\}} = b$, the $i$-th bit of $A \setminus B$ equals $a(1 - b) = \1_{\{i \in A' \setminus B'\}}$ identically, so $(A \setminus \{i\}) \setminus (B \setminus \{i\}) = (A' \setminus \{i\}) \setminus (B' \setminus \{i\})$ implies $A \setminus B = A' \setminus B'$ and hence $A = A'$ (and symmetrically for $\cB$). By minimality of $n$, $|\cA_{i, a}||\cB_{i, b}| \le \rho^{n-1}$. Dividing by $|\cA||\cB| > \rho^n$ yields~\eqref{eq:maj-prune}. Finally, since $\max(y_i, 1 - y_i) \ge 1/2$,~\eqref{eq:maj-prune} forces $\max(x_i, 1 - x_i) < 2/\rho < 0.9$ whenever $\rho > 20/9$, and symmetrically $y_i \in (0.1, 0.9)$.
+\end{IEEEproof}
+
+\subsection{Quadratic-Error Secant-Tangent Rational Certification}
+
+To certify upper bounds of the form $\sum_r \alpha_r \big(w_{\tau_r}^*(x, y) + w_{\tau_r}^*(y, x)\big) < \ln \rho$ strictly in exact rational arithmetic (with zero floating-point trust), naive interval arithmetic converges only linearly in box width because opposing linear gradients in $(x, y)$ and $(y, x)$ are bounded independently. We eliminate this linear bottleneck using an exact \emph{secant-tangent affine enclosure} on every interior box $[a, b] \times [f, g]$.
+
+\begin{lemma}[Exact Affine-Plus-Quadratic Upper Bound for $w_\tau^*$]\label{lem:waff}
+Let $\mathrm{lo}: [10^{-4}, 3] \cap \Q \to \Q$ satisfy $\mathrm{lo}(z) \le \ln z$ for all $z \in [10^{-4}, 3] \cap \Q$. Fix $\tau > 0$ and a rational box $B = [a, b] \times [f, g] \subseteq [0, 1]^2$ with midpoint $(x_m, y_m) := (\frac{a+b}{2}, \frac{f+g}{2})$ and half-widths $(h_x, h_y) := (\frac{b-a}{2}, \frac{g-f}{2})$, such that $x_m, 1 - x_m, y_m, 1 - y_m, x_m(1 - y_m) \ge 10^{-3}$. For each $v \in \{x_m, y_m, z_m\}$ (where $z_m := x_m(1 - y_m)$), define the Gibbs upper tangent
+\begin{equation}\label{eq:gibbs-tangent}
+\ell_v(z) := -z\,\mathrm{lo}(v) - (1 - z)\,\mathrm{lo}(1 - v) = \ell_{v,0} + \ell_{v,1}(z - v),
+\end{equation}
+where $\ell_{v,0} := \ell_v(v)$ and $\ell_{v,1} := \mathrm{lo}(1 - v) - \mathrm{lo}(v)$. Then for all $(x, y) = (x_m + dx, y_m + dy) \in B$:
+\begin{enumerate}
+  \item[\textup{(i)}] $0 \le h(z) \le \ell_v(z)$ for all $z \in [0, 1]$, and $\ell_v(z) \ge 0$ for all $z \in [0, 1]$;
+  \item[\textup{(ii)}] Every feasible measurable choice $g: [a, b] \to [0, 1]$ satisfies $(1 + \tau) w_\tau^*(x, y) \le \psi_{\tau, x, y}(g(x))$. In particular, choosing $g \equiv 0$, $g \equiv 1$, or---when $a \ge \tau$---the affine secant weight
+  \begin{equation}\label{eq:secant-g}
+  g_{\mathrm{sec}}(x) := \tau \frac{a + b - x}{ab} = \frac{\tau x_m}{ab} - \frac{\tau}{ab}\, dx
+  \end{equation}
+  yields valid upper bounds of the form $c_0 + c_x dx + c_y dy + \mathrm{err}$ on $(1 + \tau) w_\tau^*(x, y)$ throughout $B$, where $\mathrm{err} = O(h_x^2 + h_x h_y)$ is an explicit nonnegative rational constant.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Part~(i) follows directly from Gibbs' inequality $D_{\mathrm{KL}}(\mathrm{Bern}(z) \,\|\, \mathrm{Bern}(v)) \ge 0$, which gives $h(z) \le -z \ln v - (1 - z) \ln(1 - v) \le -z\,\mathrm{lo}(v) - (1 - z)\,\mathrm{lo}(1 - v) = \ell_v(z)$ because $z, 1 - z \ge 0$ and $\mathrm{lo}(\cdot) \le \ln(\cdot)$. Since $h(z) \ge 0$, $\ell_v(z) \ge 0$ on $[0, 1]$.
+
+For part~(ii), any choice $g(x) \in [0, 1]$ upper-bounds the minimum in~\eqref{eq:wstar-def}. We verify each of the three candidate choices (writing $z = x(1 - y) = z_m + (1 - y_m) dx - x_m dy - dx\, dy$):
+\begin{itemize}
+  \item \emph{Choice $g \equiv 0$:} Using $h(x) \le \ell_{x_m}(x)$ and $h(y) \le \ell_{y_m}(y)$,
+  \begin{align*}
+  (1 - y) \ell_{x_m}(x) + \tau \ell_{y_m}(y)
+  &= \big[(1 - y_m) \ell_{x_m,0} + \tau \ell_{y_m,0}\big] + (1 - y_m)\ell_{x_m,1}\, dx \\
+  &\quad + (-\ell_{x_m,0} + \tau \ell_{y_m,1})\, dy - \ell_{x_m,1}\, dx\, dy,
+  \end{align*}
+  whose quadratic remainder is bounded by $|\ell_{x_m,1}| h_x h_y$.
+  \item \emph{Choice $g \equiv 1$:} Using $h(x(1-y)) \le \ell_{z_m}(z)$ and $(\tau - x)_+ \le (\tau - x)$ if $b \le \tau$, $(\tau - x)_+ = 0$ if $a \ge \tau$, or $(\tau - x)_+ \le \tau - a$ if $a < \tau < b$, substituting $z - z_m = (1 - y_m) dx - x_m dy - dx\, dy$ yields an exact affine expression plus a single bilinear remainder bounded by $|\ell_{z_m,1} + \ell_{y_m,1}| h_x h_y$ (if $b \le \tau$) or $|\ell_{z_m,1}| h_x h_y$ (otherwise).
+  \item \emph{Secant choice~\eqref{eq:secant-g} when $a \ge \tau$:} Since $x \in [a, b]$ and $0 < \tau \le a \le b$, we have
+  \[
+  0 \;<\; \frac{\tau}{b} \;\le\; g_{\mathrm{sec}}(x) \;\le\; \frac{\tau}{a} \;\le\; 1,
+  \]
+  and crucially
+  \begin{equation}\label{eq:secant-pos}
+  x\, g_{\mathrm{sec}}(x) - \tau
+  = \tau \frac{x(a + b - x) - ab}{ab}
+  = \tau \frac{(x - a)(b - x)}{ab} \;\ge\; 0 \qquad \forall x \in [a, b].
+  \end{equation}
+  Hence $(\tau - x g_{\mathrm{sec}}(x))_+ = 0$ identically throughout $[a, b]$. Replacing $h(x(1-y)) \le \ell_{z_m}(z)$ and $h(x) \le \ell_{x_m}(x)$ (both multiplied by nonnegative factors $g_{\mathrm{sec}}(x)$ and $(1 - g_{\mathrm{sec}}(x))(1 - y)$) expands exactly into an affine part $c_0 + c_x dx + c_y dy$ plus degree-$2$ and degree-$3$ terms $c_{xx} dx^2 + c_{xy} dx\, dy + c_{xxy} dx^2 dy$ bounded by $|c_{xx}| h_x^2 + |c_{xy}| h_x h_y + |c_{xxy}| h_x^2 h_y$. The explicit formulas for $c_0, c_x, c_y, c_{xx}, c_{xy}, c_{xxy}$ are recorded in the Appendix.
+\end{itemize}
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main-bounds}]
+For $n = 0$ or when either family is empty, $|\cA||\cB| \le 1 < \rho^n$ trivially. Otherwise assume $n \ge 1$ and $\cA, \cB \ne \varnothing$.
+
+\emph{Part~(a) ($\rho_1 = 2.2265$, $\tau_1 = 0.293$, no pruning):} By Theorem~\ref{thm:prefix-shearer},
+\[
+\ln(|\cA||\cB|) \;\le\; \sum_{i=1}^n \Big(w_{\tau_1}^*(x_i, y_i) + w_{\tau_1}^*(y_i, x_i)\Big).
+\]
+By symmetry under $(x, y) \leftrightarrow (y, x)$, it suffices to verify $w_{\tau_1}^*(x, y) + w_{\tau_1}^*(y, x) < \ln(2.2265)$ on the triangle $\{(x, y) \in [0, 1]^2 : x \le y\}$. Using a recursive dyadic quadtree over $[0, 1]^2$ (discarding boxes with $a > g$), on each box $B = [a, b] \times [f, g]$ we compute valid exact rational affine enclosures $(c_0^{(1)}, c_x^{(1)}, c_y^{(1)}, \mathrm{err}^{(1)})$ for $w_{\tau_1}^*(x, y)$ and $(c_0^{(2)}, c_x^{(2)}, c_y^{(2)}, \mathrm{err}^{(2)})$ for $w_{\tau_1}^*(y, x)$ via Lemma~\ref{lem:waff} (using a direct monotone-entropy fallback on thin boundary boxes within $10^{-3}$ of $\{0, 1\}$, detailed in the Appendix). Summing the affine parts before taking absolute values verifies
+\begin{equation}\label{eq:box-test}
+\big(c_0^{(1)} + c_0^{(2)}\big) + \big|c_x^{(1)} + c_x^{(2)}\big| h_x + \big|c_y^{(1)} + c_y^{(2)}\big| h_y + \big(\mathrm{err}^{(1)} + \mathrm{err}^{(2)}\big) \;<\; \mathrm{lo}(\rho_1) \;\le\; \ln \rho_1.
+\end{equation}
+The exact rational Python verifier (zero floating-point arithmetic, pure \texttt{fractions.Fraction}) terminates with $298$ accepted boxes covering all of $\{(x, y) \in [0, 1]^2 : x \le y\}$ (minimum box width $> 10^{-6}$), establishing $\ln(|\cA||\cB|) < n \ln(2.2265)$ and hence $|\cA||\cB| \le 2.2265^n$.
+
+\emph{Part~(b) ($\rho_2 = 2.2257$, three-$\tau$ convex combination + majority pruning):} Suppose for contradiction that a recovering pair satisfies $|\cA||\cB| > \rho_2^n$, and choose one with minimal $n \ge 1$. Since $\rho_2 > 20/9$, Lemma~\ref{lem:pruning} guarantees that every coordinate $(x_i, y_i)$ lies in $[0.1, 0.9]^2$ and satisfies $\rho_2 \max(x_i, 1 - x_i)\max(y_i, 1 - y_i) < 1$. Averaging~\eqref{eq:symmetric} over the three parameters
+\[
+(\tau_1, \alpha_1) = (0.274, 0.545), \qquad
+(\tau_2, \alpha_2) = (0.314, 0.291), \qquad
+(\tau_3, \alpha_3) = (0.340, 0.164)
+\]
+(noting $\alpha_1 + \alpha_2 + \alpha_3 = 1$) yields
+\[
+\ln(|\cA||\cB|) \;\le\; \sum_{i=1}^n \sum_{r=1}^3 \alpha_r \Big(w_{\tau_r}^*(x_i, y_i) + w_{\tau_r}^*(y_i, x_i)\Big).
+\]
+On any box $[a, b] \times [f, g] \subseteq [0.1, 0.9]^2$, every point $(x, y)$ satisfies $\max(x, 1 - x) \ge \max(a, 1 - b, \frac{1}{2})$ and $\max(y, 1 - y) \ge \max(f, 1 - g, \frac{1}{2})$, so any box with $a > g$ or $\rho_2 \max(a, 1 - b, \frac{1}{2})\max(f, 1 - g, \frac{1}{2}) > 1$ contains no valid minimal-counterexample marginal with $x \le y$ and is pruned. On all remaining boxes, aggregating the affine enclosures across all three $\tau_r$ and both orientations $(x, y), (y, x)$ before bounding $|c_x| h_x + |c_y| h_y$ certifies the weighted sum strictly below $\mathrm{lo}(2.2257) \le \ln(2.2257)$ in $518$ exact rational boxes. Summing over $i \in [n]$ gives $\ln(|\cA||\cB|) < n \ln(2.2257)$, contradicting $|\cA||\cB| > 2.2257^n$.
+\end{IEEEproof}
+
+\begin{remark}[Supplementary Verification Code]\label{rem:code}
+The standalone zero-dependency Python~3 certification script (using only Python's standard \texttt{fractions.Fraction} and \texttt{functools.lru\_cache} modules) is archived in the companion repository. It executes both exact rational certificates in under $0.5$~seconds ($0.08$~s / $298$ boxes for Theorem~\ref{thm:main-bounds}(a), and $0.38$~s / $518$ boxes for Theorem~\ref{thm:main-bounds}(b)). As an independent sanity check, Theorem~\ref{thm:prefix-shearer} was also tested on $193$ random maximal recovering pairs on $n = 5$ across seven values of $\tau \in [0, 1]$ with zero violations, and the affine upper bound of Lemma~\ref{lem:waff} was stress-tested against exact $w_\tau^*(x, y)$ on $50{,}000$ random points across $500$ boxes with zero violations.
+\end{remark}
+
+\section{Marginal Floor, Coupled Bounds, and Open Directions}\label{sec:discussion}
+
+How close is $2.2257$ to the limit of Theorem~\ref{thm:prefix-shearer}, and can combining Theorem~\ref{thm:prefix-shearer} with cancellative-pair or Sinkhorn-coupled bounds push the base further down? We summarize three structural findings that clarify both the strength and the exact boundary of the method.
+
+\subsection{The Residual Marginal Floor Near \texorpdfstring{$2.22567$}{2.22567}}
+
+Numerical evaluation of the minimax game
+\[
+\rho_{\mathrm{marg}}^* := \exp\!\left( \inf_{\mu \in \mathcal{P}(\R_{\ge 0})} \sup_{(x, y) \in \mathcal{D}} \int \big(w_\tau^*(x, y) + w_\tau^*(y, x)\big)\, d\mu(\tau) \right)
+\]
+over the majority-pruned domain $\mathcal{D}$ shows that our three-parameter convex combination ($\rho_2 = 2.2257$) is already within $3 \times 10^{-5}$ of the exact infinite-mixture floor $\rho_{\mathrm{marg}}^* \approx 2.22567$. The worst-case saddle occurs near the symmetric diagonal point $(x, y) \approx (0.348, 0.348)$, where the interior kink $g = \tau/x$ is active simultaneously on both sides of~\eqref{eq:symmetric} and where $h(x(1-y))$ and $(1-y)h(x)$ balance across the support of $\mu$.
+
+\subsection{Why Cancellative-Pair and Sinkhorn-Coupled Bounds Do Not Lower This Floor}
+
+It is natural to ask whether combining Theorem~\ref{thm:prefix-shearer} with Fang and Huang's $(9/4)^n$ cancellative-pair bound~\cite{FangHuang2026}, Mond--Souza--Versteegen projections~\cite{MondSouzaVersteegen2025}, or correlated couplings improves on $2.2257^n$. We note two complementary mechanisms:
+\begin{itemize}
+  \item \emph{Sinkhorn-coupled projections and noisy-union bounds:} Maximizing $H(X, Y) - K \E|X \cup Y|$ over couplings of uniform marginals $X \in \cA, Y \in \cB$ (with $K = -\ln(1-s)$) produces a positive Gibbs coupling $\pi^*(A, B) = r_A t_B (1 - s)^{|A \cup B|}$ with uniform marginals and $I(X; Y) \le K \sum_i [d_i - (1 - x_i)(1 - y_i)]$, where $d_i := \Pr(i \notin X \cup Y)$. Enlarging $U = X \cup Y$ to $M$ via independent $0 \to 1$ noise of probability $1 - s$ makes $X \perp Y \mid M$ and yields the noisy-union bound $\ln(|\cA||\cB|) \le \sum_i 2[h(s d_i) + c(s) d_i]$ with $c(s) := (1-s)\ln(1-s) + (2s-1)\ln(2s-1) - s\ln s$ (whose $s = 2/3$ specialization directly recovers Fang and Huang's $(9/4)^n$ cancellative-pair bound since $\max_d 2[h(\frac{2}{3}d) - \frac{2}{3}d\ln 2] = \ln(9/4)$). Combining this noisy-union bound, the Mond--Souza--Versteegen projection bound, and Costa's profile~\cite{Costa2026} on the same Sinkhorn coupling improves Costa's $2.23949^n$ to $2.2368^n$ (breaking Costa's Remark~4.4 marginal barrier through the shared vacancy coordinate $d_i$). However, at the binding point $(x, y) \approx (0.348, 0.348)$ of Theorem~\ref{thm:prefix-shearer}, every coupled projection, noisy-union, and coupled Holzman--K\"orner estimate has $\max_{d}$ strictly above $\ln(2.235)$, so joint linear-programming optimization over all coupled and uncoupled families assigns zero weight to the coupled inequalities.
+  \item \emph{Unified $(\alpha, \tau)$ prefix-projection interpolation:} One can interpolate continuously between Theorem~\ref{thm:prefix-shearer} ($\alpha = 0$) and the independent projection inequality ($\alpha = 1, \tau = 0$) by restricting prefix weights to $g_i \in [\alpha, 1]$ and adding $\alpha$ times the projection identity $H(X) + H(Y) - \E_A[H(Y_A)] \le \sum_i [(\ln\frac{9}{4})(1 - x_i) + x_i(1 - y_i)h(x_i)]$. Again, at $(0.348, 0.348)$ the independent projection bound evaluates to $\approx \ln(2.2414) > \ln(2.2257)$, so LP optimization places full weight on $\alpha = 0$.
+  \item \emph{Obstruction to applying Theorem~\ref{thm:prefix-shearer} under correlated couplings:} In~\eqref{eq:lower-step1}--\eqref{eq:lower-step2}, independence of $X$ and $Y$ is essential to rewrite $\E_{A \sim X}[H(Y_i \mid X = A, Y_{<i})]$ as $x_i H(Y_i \mid Y_{<i})$. Under a correlated coupling $\pi^*$, $Y_i$ correlates with $X$, preventing this factorization.
+\end{itemize}
+
+\subsection{Outlook}
+
+We have shown that an elementary ten-line coordinate-reordering refinement of the prefix-conditioning entropy method lowers the upper bound for Simonyi's sandglass conjecture from $2.23949^n$ to $2.2265^n$ unconditionally and $2.2257^n$ with majority pruning, completely dispensing with cancellative-pair projections. Because single-coordinate marginal inequalities built from Theorem~\ref{thm:prefix-shearer} encounter a sharp floor at $\approx 2.22567^n$, substantial further progress toward $2^n$ will likely require exploiting joint multi-coordinate distributions (such as pairwise coordinate correlations or global structural constraints on recovering families) beyond single-coordinate marginals.
+
+\appendix[Exact Error Analysis of the Rational Certificate]
+
+We record the elementary error bounds certifying every rational operation in the proof of Theorem~\ref{thm:main-bounds}.
+
+\subsection{Exact Lower Enclosure for the Natural Logarithm}
+
+For rational $x \in [10^{-4}, 3]$, compute $\mathrm{lo}(x) \in \Q$ as follows: double $x$ exactly $m \in \{0, 1, \dots, 14\}$ times until $z := 2^m x \in [1, 3]$. Set $S := 10^{22}$ and $v := \lfloor S \frac{z - 1}{z + 1} \rfloor \in \mathbb{Z}_{\ge 0}$. Define integer sequences $a_0 := v$ and $a_{j+1} := \lfloor a_j v^2 / S^2 \rfloor$ for $j = 0, \dots, 34$, and put $b := \sum_{j=0}^{35} \lfloor a_j / (2j + 1) \rfloor$. Then define
+\[
+\mathrm{lo}(z) := \frac{2b}{S} \quad (z \in [1, 3]),
+\qquad
+\mathrm{lo}(x) := \mathrm{lo}(2^m x) - m\big(\mathrm{lo}(2) + 10^{-17}\big) \quad (m \ge 1).
+\]
+We claim that $\mathrm{lo}(x) \le \ln x$ for all $x \in [10^{-4}, 3] \cap \Q$, and that $\ln(2) \le \mathrm{lo}(2) + 10^{-17}$. Indeed, for $z \in [1, 3]$, letting $u := \frac{z - 1}{z + 1} \in [0, \frac{1}{2}]$, we have the strictly positive series $\ln z = 2 \sum_{j=0}^\infty \frac{u^{2j+1}}{2j + 1}$. By induction on $j$, $a_j / S \le u^{2j+1}$ for all $j \ge 0$, so $\mathrm{lo}(z) = \frac{2b}{S} \le 2 \sum_{j=0}^{35} \frac{u^{2j+1}}{2j+1} \le \ln z$. For the upper error at $z = 2$ (where $u = 1/3$):
+\begin{itemize}
+  \item Truncation tail: $2 \sum_{j=36}^\infty \frac{(1/3)^{2j+1}}{2j+1} \le \frac{2(1/3)^{73}}{73(1 - 1/9)} < 10^{-35}$.
+  \item Floor error: $u - v/S < 1/S$, so $(u^{2j+1} - (v/S)^{2j+1}) \le (2j+1)/S$; each step of the recurrence loses at most $1/S$ (at most $j/S$ after $j$ steps); and flooring $a_j/(2j+1)$ loses at most $1/S$. Summing $2(3j + 2)/S$ over $j = 0, \dots, 35$ gives $< 4000 / 10^{22} = 4 \times 10^{-19}$.
+\end{itemize}
+Hence $0 \le \ln 2 - \mathrm{lo}(2) < 10^{-17}$, which implies $\ln 2 \le \mathrm{lo}(2) + 10^{-17}$ and therefore
+\[
+\mathrm{lo}(x) = \mathrm{lo}(2^m x) - m\big(\mathrm{lo}(2) + 10^{-17}\big) \;\le\; \ln(2^m x) - m \ln 2 = \ln x.
+\]
+
+\subsection{Boundary Entropy Fallback}
+
+For any $z \in (0, 10^{-4})$, using $-\ln(1 - z) \le \frac{z}{1 - z}$ gives $-(1 - z) \ln(1 - z) \le z$, and hence $h(z) \le z(1 - \ln z)$. Since $\frac{d}{dz}[z(1 - \ln z)] = -\ln z > 0$ on $(0, 1)$, we have
+\[
+h(z) \;\le\; 10^{-4}\big(1 - \ln(10^{-4})\big) \;\le\; 10^{-4}\big(1 - \mathrm{lo}(10^{-4})\big) \qquad \forall z \in (0, 10^{-4}).
+\]
+For $z \in [10^{-4}, \frac{1}{2}]$, $h(z) \le -z\,\mathrm{lo}(z) - (1 - z)\,\mathrm{lo}(1 - z) =: H_{\mathrm{up}}(z)$; we extend $H_{\mathrm{up}}$ to $[0, 1]$ by $H_{\mathrm{up}}(0) = H_{\mathrm{up}}(1) = 0$, $H_{\mathrm{up}}(z) := 10^{-4}(1 - \mathrm{lo}(10^{-4}))$ for $z \in (0, 10^{-4})$, and $H_{\mathrm{up}}(z) := H_{\mathrm{up}}(1 - z)$ for $z \in (\frac{1}{2}, 1)$. On any box near the boundary where $\min(x_m, 1 - x_m, y_m, 1 - y_m, x_m(1 - y_m)) < 10^{-3}$, we upper-bound $h(x)$, $h(y)$, and $h(x(1 - y))$ by $\mathrm{top}(u_1, u_2) := H_{\mathrm{up}}(\max(u_1, \min(u_2, \frac{1}{2})))$ (evaluating $H_{\mathrm{up}}$ at the exact maximizer of $h$ on $[u_1, u_2]$) and evaluate the three feasible constant weights $g = 0$, $g = 1$, and (when $a \ge \tau > 0$) $g = \tau/a \in [0, 1]$ (which satisfies $x g \ge a(\tau/a) = \tau$ throughout $[a, b]$).
+
+\subsection{Explicit Secant Expansion Coefficients}
+
+For Lemma~\ref{lem:waff}(ii) when $a \ge \tau$, set $g_m := \frac{\tau x_m}{ab}$ and $g_s := \frac{\tau}{ab}$, so that $g_{\mathrm{sec}}(x) = g_m - g_s dx$. Substituting $\ell_{z_m}(z) = \ell_{z_m, 0} + \ell_{z_m, 1}((1 - y_m) dx - x_m dy - dx\, dy)$ and $\ell_{x_m}(x) = \ell_{x_m, 0} + \ell_{x_m, 1} dx$ into $g_{\mathrm{sec}}(x) \ell_{z_m}(z) + (1 - g_{\mathrm{sec}}(x))(1 - y_m - dy) \ell_{x_m}(x)$ yields the exact polynomial identity
+\[
+c_0 + c_x dx + c_y dy + c_{xx} dx^2 + c_{xy} dx\, dy + c_{xxy} dx^2 dy,
+\]
+with rational coefficients
+\begin{align*}
+c_0 &= g_m \ell_{z_m, 0} + (1 - g_m)(1 - y_m)\ell_{x_m, 0}, \\
+c_x &= g_m \ell_{z_m, 1}(1 - y_m) - g_s \ell_{z_m, 0} + (1 - g_m)(1 - y_m)\ell_{x_m, 1} + g_s (1 - y_m)\ell_{x_m, 0}, \\
+c_y &= -g_m \ell_{z_m, 1} x_m - (1 - g_m) \ell_{x_m, 0}, \\
+c_{xx} &= g_s (1 - y_m)(\ell_{x_m, 1} - \ell_{z_m, 1}), \\
+c_{xy} &= g_s (\ell_{z_m, 1} x_m - \ell_{x_m, 0}) - g_m \ell_{z_m, 1} - (1 - g_m)\ell_{x_m, 1}, \\
+c_{xxy} &= g_s (\ell_{z_m, 1} - \ell_{x_m, 1}).
+\end{align*}
+Since $|dx| \le h_x$ and $|dy| \le h_y$ throughout $[a, b] \times [f, g]$, the remainder is bounded above by $\mathrm{err} := |c_{xx}| h_x^2 + |c_{xy}| h_x h_y + |c_{xxy}| h_x^2 h_y$.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and zero-dependency exact rational arithmetic verification; no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

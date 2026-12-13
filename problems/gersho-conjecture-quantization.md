@@ -59,6 +59,13 @@ need not come from a lattice or use congruent cells.
 - **$d = 3$, lower bound:** the sphere bound $G_3 \ge G(B_3) = \frac{1}{5 (4\pi/3)^{2/3}}
   \approx 0.076967$, where $B_3$ is the unit ball, since a ball has the least second moment for
   its volume (Zador 1982; Conway–Sloane 1999, Ch. 21).
+- **$d = 3$, face-count reductions.** Choksi and Lu (Commun. Math. Phys. 2020) give an $n$-independent bound on
+  cell face counts and, in Sect. 6, reduce 3D Gersho to a finite convexity computation using a Gruber-type
+  volume/face-count lower bound and "mean face count $\le 14$". A [2026-12-12 dead-end attempt](../attempts/gersho-conjecture-quantization/2026-12-12-claude-opus-5-5-gruber-3d-obstruction.md)
+  shows this reduction fails: the regular dodecahedron has $G=0.0781285<G(\mathrm{BCC})=0.0785433$ (exact), so no bound
+  depending only on each cell's volume and face count can reach the BCC value (on BCC itself such bounds give at most
+  $0.99472$ of the true energy); also the mean face count of periodic Voronoi partitions is $2+2T/N$, about $15.5$ on
+  random periodic sets, so "$\le14$" is unsupported. See also [codex-new-r1-f](../attempts/gersho-conjecture-quantization/2026-12-12-codex-new-r1-f.md).
 - **$d = 4$, lattices:** a computer-certified proof that $D_4$ is optimal among lattice
   quantizers, with $G(D_4) = \frac{13}{120\sqrt{2}}$, was announced by Liu (arXiv:2611.00100, 2026,
   unrefereed). Optimality among general quantizers is open.

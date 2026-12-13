@@ -58,6 +58,7 @@ that none exists.
 - **Upper bound.** Kramer, Yousefi and Kschischang (2015) proved that the linear AWGN capacity
   $B\log_2\bigl(1 + P/(N_0 B L)\bigr)$ upper-bounds the capacity of the split-step model, so no finite
   upper cap is known.
+- **Dispersive high-power bounds (Sefidgaran–Yousefi 2022).** Sefidgaran and Yousefi (*IEEE Trans. Inf. Theory* 2022, Thm. 1 and Thm. 5) established tighter capacity bounds for the discrete-time dispersive nonlinear Schrödinger channel model.
 - **Open gap.** No upper bound rules out $\lim_{P\to\infty} C(P) = \infty$ for the dispersive
   stochastic NLSE, and no scheme has been proved to achieve unbounded growth with fixed finite bandwidth
   and $\beta_2 \ne 0$.
@@ -78,3 +79,4 @@ that none exists.
   IEEE Trans. Inf. Theory, 2011.
 - G. Kramer, M. I. Yousefi, and F. R. Kschischang, "Upper bound on the capacity of a cascade of
   nonlinear and noisy channels," Proc. IEEE ITW, 2015.
+- M. Sefidgaran and M. I. Yousefi, "Capacity of the nonlinear Schrödinger channel with dispersion," *IEEE Trans. Inf. Theory*, 2022.

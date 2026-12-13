@@ -1,0 +1,615 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Affine-Bridge Converses, Multivariate Water-Filling, and 2D Suboptimality of Gaussian Binning in Distributed Hypothesis Testing},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Distributed hypothesis testing, error exponents, Gaussian sources, Schrodinger bridge, entropy power inequality, water-filling, random binning}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\mmse}{\operatorname{mmse}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dd}{\,\mathrm{d}}
+\emergencystretch=1.5em
+
+\title{Affine-Bridge Converses, Multivariate Water-Filling, and Two-Dimensional Suboptimality of Gaussian Binning in Distributed Hypothesis Testing}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were audited and
+cross-checked with high-precision arithmetic by independent agents, while formal Lean~4
+verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/gaussian-dht-affine-bridge.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Gaussian Distributed Hypothesis Testing Beyond Independence}{Gaussian Distributed Hypothesis Testing Beyond Independence}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a self-contained theory for one-way distributed hypothesis testing of jointly Gaussian correlations under a rate constraint $R > 0$ across all scalar correlation signs, arbitrary-dimensional testing against dependence, and parallel two-dimensional channels. First, for scalar correlations $(\rho_0, \rho_1)$ with $\rho_0 \rho_1 \le 0$ and $\rho_1 \ne 0$, rescaling by the alternative correlation and interpolating along an affine Schr\"odinger-bridge heat flow yields a direct block converse with an explicit nonnegative entropy-power-inequality deficit and exact Gaussian rigidity, eliminating any dependence on auxiliary-receiver methods. Pairing this converse with a Fisher-information heat-flow converse for like signs ($\rho_0 \rho_1 > 0$) and a continuous-alphabet clipped-quantization achievability proof directly from classical finite-alphabet Han and Shimokawa--Han--Amari (SHA) theorems completely resolves the scalar Stein exponent $E^*(R; \rho_0, \rho_1)$ for all $\rho_0, \rho_1 \in (-1,1)$ and $R > 0$, together with an exponential strong converse and exact zero-rate slopes. Second, combining canonical correlation analysis, Fenchel--Moreau strong duality for entropic optimal transport, measurable selection, and coordinate-wise chain-rule coupling yields the exact closed-form water-filling Stein exponent for arbitrary multivariate Gaussian testing against dependence and hybrid Cartesian products. Finally, an analytic Schur-complement coupling and Legendre-duality separation proves that single-letter Gaussian SHA---even with arbitrary-dimensional non-diagonal Gaussian auxiliaries and arbitrary time-sharing---is strictly suboptimal already in dimension two.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Distributed hypothesis testing, error exponents, Gaussian sources, Schr\"odinger bridge, entropy power inequality, strong converse, water-filling, random binning.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{D}{istributed} hypothesis testing under communication constraints, introduced by Ahlswede and Csisz\'ar~\cite{AhlswedeCsiszar1986}, generalizes the classical Chernoff--Stein lemma to remote sensing and multiterminal statistical inference. An encoder observes $n$ independent copies $X^n$ of a source variable $X$ and transmits a message $M = f_n(X^n)$ at rate $R > 0$ bits per sample to a decoder observing $(M, Y^n)$, which decides between a null hypothesis $H_0 : (X, Y) \sim P_{XY}$ and an alternative hypothesis $H_1 : (X, Y) \sim Q_{XY}$. The fundamental figure of merit is the Stein Type-II error exponent $E^*(R)$, the largest exponential decay rate of the Type-II error probability subject to a vanishing Type-I error probability $\varepsilon \to 0^+$.
+
+For finite alphabets, Ahlswede and Csisz\'ar~\cite{AhlswedeCsiszar1986} established the exact Stein exponent for testing against independence ($Q_{XY} = P_X P_Y$), while Han~\cite{Han1987} and Shimokawa, Han, and Amari (SHA)~\cite{ShimokawaHanAmari1994} introduced general single-letter achievable exponents using quantize-and-test and quantize-and-bin coding, respectively. For jointly Gaussian observations with identical zero-mean unit-variance marginals and correlations $\rho_0$ under $H_0$ versus $\rho_1$ under $H_1$, Rahman and Wagner~\cite{RahmanWagner2012} solved the testing-against-independence case ($\rho_1 = 0$), proving that a Gaussian auxiliary is optimal and $E^*(R; \rho_0, 0) = \frac{1}{2}\ln\frac{1}{1 - \rho_0^2(1 - 2^{-2R})}$ nats. Beyond $\rho_1 = 0$, however, the optimal Neyman--Pearson test couples $P_{UY}$ and $Q_{UY}$ through a non-convex relative entropy difference, and proving whether Gaussian quantize-and-bin coding is optimal for general $(\rho_0, \rho_1)$ remained open for over a decade~\cite{RahmanWagner2012,EscamillaZaidiWigger2020,Watanabe2022TIT,WeinbergerKochman2019}.
+
+Very recently, Wen, Gohari, and Wigger~\cite{WenGohariWigger2026} (preprint, v4, December~2026) derived the scalar one-way Gaussian formula via auxiliary-receiver and Gaussian-extremality methods, while Wu and Watanabe~\cite{WuWatanabe2026} (preprint, October~2026) established single-letterization for finite-alphabet testing against dependence (TAD). Earlier, Watanabe~\cite{Watanabe2022ISIT} showed that single-letter SHA random binning can be strictly suboptimal for a pair of parallel doubly symmetric binary sources (DSBS).
+
+\subsection{Main Contributions}
+
+This paper develops a self-contained heat-flow, entropic-transport, and convex-duality framework that simultaneously sharpens the scalar Gaussian theory, solves arbitrary multivariate Gaussian testing against dependence in closed form, and pins down the exact dimensional threshold where Gaussian quantize-and-bin optimality fails:
+\begin{enumerate}
+  \item \emph{Unified affine-bridge block converse and Gaussian rigidity for $\rho_0 \rho_1 \le 0$ (Theorem~\ref{thm:affine-bridge}):} Rescaling the observation by the \emph{alternative} correlation $Z^n = Y^n/\rho_1$ renders $Q_{Z^n \mid X^n}$ an exact heat kernel $L_{S_0}$ with $S_0 = (1-\rho_1^2)/\rho_1^2 > 0$. Interpolating along an affine Schr\"odinger-bridge marginal path whose effective SNR crosses zero reduces the Hamilton--Jacobi--Bellman (HJB) derivative via Stein's lemma to a strictly decreasing positive weight against the conditional I-MMSE / Entropy Power Inequality (EPI) deficit $\Phi_n(\gamma) \ge 0$, proving $\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}) \le H(\rho_0, \rho_1, e^{-2r_n}) - \mathcal{R}_n(M)$ with exact Gaussian rigidity ($\mathcal{R}_n(M) > 0$ for every finite-alphabet encoder of positive rate).
+  \item \emph{Self-contained scalar resolution and exponential strong converse (Theorems~\ref{thm:scalar-full} and~\ref{thm:strong-converse}):} Pairing Theorem~\ref{thm:affine-bridge} with a direct Fisher-information heat-flow converse and reversible Ornstein--Uhlenbeck bound for like signs ($\rho_0\rho_1 > 0$) and a clipped rounding-toward-zero continuous achievability proof directly from classical finite-alphabet Han~\cite{Han1987} and SHA~\cite{ShimokawaHanAmari1994} theorems proves $E^*(R; \rho_0, \rho_1) = H(\rho_0, \rho_1, t_R)$ across all $(\rho_0, \rho_1, R)$ with zero dependence on unrefereed preprints. We further establish an exponential strong converse $-\ln\beta \le n E^*(R) + O(\sqrt{nk} + k)$ via Gaussian concentration and nearest-neighbor cell re-encoding, and determine the exact zero-rate slopes across all regimes (Proposition~\ref{prop:zero-rate}), recovering hyperbolic $\tanh^2(\theta_P - \theta_Q)$ and $\sinh^2(\theta_Q - \theta_P)$ laws.
+  \item \emph{Exact water-filling for multivariate Gaussian TAD and hybrid products (Theorem~\ref{thm:vector-tad}):} For arbitrary zero-mean jointly Gaussian $(\mathbf{X}, \mathbf{Y}) \in \R^{d_X} \times \R^{d_Y}$ with nonsingular covariance $\Sigma_Q \succ 0$ tested against independence $P_{\mathbf{X}\mathbf{Y}} = P_{\mathbf{X}} \times P_{\mathbf{Y}}$, canonical correlation analysis, Fenchel--Moreau strong duality for entropic optimal transport, Lusin--Suslin measurable selection, and coordinate-wise chain-rule coupling prove that independent coordinate-wise Gaussian Han coding with explicit water-filling achieves $E^*_{\mathrm{TAD}}(R; \Sigma_Q)$. The same additive water-filling characterization extends to Cartesian products of vector Gaussian TAD with vector Gaussian TAI, scalar opposite-sign, or scalar stronger-alternative blocks.
+  \item \emph{Strict suboptimality of single-letter Gaussian SHA already in dimension $d = 2$ (Theorem~\ref{thm:2d-subopt}):} On the parallel 2D Gaussian source $(0.95, 0.5) \times (0.9, -0.9)$ at rate $r_0 = 2.0$ nats, combining stochastic degradedness for the binned branch with a Schur-complement Gaussian coupling for non-diagonal auxiliaries and an analytic Legendre-transform affine bound proves $E_{\mathrm{G\text{-}SHA}}^{\mathrm{ts}}(2.0) < 8.39395287 < 8.44954266 \le E_{\mathrm{sep}}(2.0) \le E^*(2.0)$. Thus Gaussian quantize-and-bin optimality is strictly a one-dimensional phenomenon, providing a continuous Gaussian counterpart to Watanabe's two-DSBS counterexample~\cite{Watanabe2022ISIT}.
+\end{enumerate}
+
+Table~\ref{tab:regimes} summarizes the exact scalar regimes and contrasts them with the multivariate picture.
+
+\begin{table}[!t]
+\centering
+\caption{Scalar One-Way Gaussian DHT Regimes ($a = \rho_0$, $b = \rho_1$, $r = R\ln 2$) and Zero-Rate Slopes}
+\label{tab:regimes}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.65in}p{1.55in}p{1.35in}p{1.35in}@{}}
+\toprule
+\textbf{Correlation Regime} & \textbf{Parameter Equation ($t_R$)} & \textbf{Optimal Scheme} & \textbf{Zero-Rate Slope $s^*(a,b)$} \\
+\midrule
+Opposite signs / TAD ($ab \le 0$, $b \ne 0$) & $t_R = e^{-2r}$ & Unbinned Gaussian Han & $\dfrac{(a-b)^2}{1-b^2}$ \\
+\addlinespace[4pt]
+Testing against indep. ($b = 0$) & $t_R = e^{-2r}$ & Unbinned Gaussian Han~\cite{RahmanWagner2012} & $a^2$ \\
+\addlinespace[4pt]
+Like signs, weaker alt. ($ab > 0$, $|b| < |a|$) & $C(a, t_R) + H(a, b, t_R) = r$ & Binned Gaussian SHA & $\left(\dfrac{a-b}{1-ab}\right)^2$ \\
+\addlinespace[4pt]
+Like signs, stronger alt. ($ab > 0$, $|b| > |a|$) & $C(a, t_R) = r$ & Binned Gaussian SHA & $\dfrac{(a-b)^2}{(1-a^2)(1-b^2)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation, operational definitions, and the Gaussian Han/SHA functionals. Section~\ref{sec:scalar} proves the affine-bridge block converse with Gaussian rigidity (Theorem~\ref{thm:affine-bridge}), the complete scalar resolution (Theorem~\ref{thm:scalar-full}), the exponential strong converse (Theorem~\ref{thm:strong-converse}), and the exact zero-rate slopes (Proposition~\ref{prop:zero-rate}). Section~\ref{sec:multivariate} proves the multivariate TAD water-filling theorem and hybrid extensions (Theorem~\ref{thm:vector-tad}). Section~\ref{sec:subopt} proves the 2D suboptimality of single-letter Gaussian SHA (Theorem~\ref{thm:2d-subopt}). Section~\ref{sec:conclusion} concludes with open problems. Routine technical details for the like-sign block converse, continuous-alphabet discretization, strong converse, and entropic optimal transport duality are placed in Appendices~\ref{app:like-sign}--\ref{app:eot}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout the paper, all logarithms $\ln$, differential entropies $h(\cdot)$, mutual informations $I(\cdot;\cdot)$, and Kullback--Leibler (KL) divergences $D(\cdot \,\|\, \cdot)$ are measured in nats; communication rates are written both in bits $R > 0$ and in nats $r := R \ln 2 > 0$. Let $\gamma_n := \N(0, I_n)$ denote the standard $n$-dimensional Gaussian distribution, and let $L_s$ denote the Gaussian heat semigroup of variance $s > 0$ on $\R^n$,
+\[
+(L_s g)(x) := \int_{\R^n} L_s(x, z) g(z)\dd z,
+\qquad
+L_s(x, z) := (2\pi s)^{-n/2} \exp\!\left(-\frac{\|z - x\|^2}{2s}\right).
+\]
+
+\subsection{Operational Problem Formulation}
+Let $(\mathbf{X}_j, \mathbf{Y}_j)_{j=1}^n$ be i.i.d.\ jointly Gaussian pairs on $\R^{d_X} \times \R^{d_Y}$ with law $P_{\mathbf{X}\mathbf{Y}}$ under the null hypothesis $H_0$ and law $Q_{\mathbf{X}\mathbf{Y}}$ under the alternative hypothesis $H_1$, sharing identical marginals $P_{\mathbf{X}} = Q_{\mathbf{X}}$ and $P_{\mathbf{Y}} = Q_{\mathbf{Y}}$. A rate-$R$ one-way test consists of an encoder $f_n : \R^{n d_X} \to \{1, \dots, \lfloor 2^{nR} \rfloor\}$ (possibly randomized) producing $M = f_n(\mathbf{X}^n)$ and a decoder deciding $H_0$ or $H_1$ from $(M, \mathbf{Y}^n)$ with acceptance region $\mathcal{A}_n$ (or randomized acceptance probability). Writing $\alpha_n := P((M, \mathbf{Y}^n) \notin \mathcal{A}_n)$ for the Type-I error probability and $\beta_n := Q((M, \mathbf{Y}^n) \in \mathcal{A}_n)$ for the Type-II error probability, define
+\[
+\beta_n^*(R, \varepsilon) := \inf\{\beta_n : \alpha_n \le \varepsilon\},
+\qquad
+E^*(R) := \lim_{\varepsilon \to 0^+} \limsup_{n \to \infty} -\frac{1}{n} \ln \beta_n^*(R, \varepsilon).
+\]
+In the scalar setting ($d_X = d_Y = 1$), we normalize to zero means and unit variances and write $a := \rho_0 \in (-1,1)$ and $b := \rho_1 \in (-1,1)$ with $a \ne b$, denoting the Stein exponent by $E^*(R; a, b)$.
+
+\subsection{Gaussian Han and SHA Functionals}
+For $a, b \in (-1, 1)$ and $t \in (0, 1]$, define
+\begin{align}
+w &:= 1 - a^2 + a^2 t, \qquad K := \frac{b}{1 - b^2}, \qquad
+u := \frac{2Ktw}{1 + \sqrt{1 + 4K^2 t w}}, \qquad d := tw - u^2, \label{eq:param-def}\\
+H(a,b,t) &:= K\big[b - a(1-t) - u\big] + \frac{1}{2}\ln\frac{t(1-b^2)}{d},
+\qquad C(a,t) := \frac{1}{2}\ln\frac{w}{t}. \label{eq:HC-def}
+\end{align}
+Observe that $u$ is the unique root in $(-\sqrt{tw}, \sqrt{tw})$ of the stationarity equation $u = K(tw - u^2) = Kd$, shares the sign of $b$ (with $u = 0$ when $b = 0$), and satisfies $H(a,b,1) = 0$ and $C(a,1) = 0$. Differentiating with respect to $t$ via the envelope theorem (since $\partial_u[-Ku - \frac{1}{2}\ln(tw - u^2)] = 0$ at $u$) gives
+\begin{equation}\label{eq:HC-deriv}
+H_t(a,b,t) := \frac{\partial H}{\partial t}(a,b,t) = -\frac{(u - at)^2}{2td} < 0 \quad (a \ne b),
+\qquad
+C_t(a,t) = -\frac{1 - a^2}{2tw} < 0.
+\end{equation}
+Indeed, using $Kd = u$ and $d - tw = -u^2$,
+\[
+H_t = Ka + \frac{1}{2t} - \frac{w + a^2 t}{2d}
+= \frac{2Katd + d - t(w + a^2 t)}{2td}
+= \frac{2atu - u^2 - a^2 t^2}{2td}
+= -\frac{(u - at)^2}{2td}.
+\]
+In particular, on the anti-correlated diagonal $b = -a$, $K = -a/(1-a^2)$ and $u = -at$ solves $K(tw - u^2) = -at$, giving $d = t(1 - a^2)$ and the exact linear law
+\begin{equation}\label{eq:anti-diag}
+H(a, -a, t) = \frac{2a^2}{1 - a^2}(1 - t) = D(P_{XY} \,\|\, Q_{XY})(1 - t).
+\end{equation}
+For the single-letter Gaussian auxiliary $V = \sqrt{1-t}\,X + \sqrt{t}\,N$ ($N \sim \N(0,1)$ independent of $(X,Y)$), we have $I_P(V; X) = \frac{1}{2}\ln(1/t)$, $I_P(V; X \mid Y) = C(a, t)$, and $H(a, b, t) = \min_{\tilde P_{VX}=P_{VX},\, \tilde P_{VY}=P_{VY}} D(\tilde P \,\|\, P_{VX} Q_{Y\mid X})$.
+
+\section{Scalar Gaussian Distributed Hypothesis Testing}\label{sec:scalar}
+
+\subsection{Unified Affine-Bridge Converse and Gaussian Rigidity for $ab \le 0$}
+
+\begin{theorem}[Unified Affine-Bridge Block Converse and Gaussian Rigidity]\label{thm:affine-bridge}
+Let $a, b \in (-1,1)$ satisfy $b \ne 0$ and $ab \le 0$, and let $n \ge 1$. Let $M$ be any random variable taking values in a standard Borel space such that $M - X^n - Y^n$ under both $P$ and $Q$, $P_{M X^n} = Q_{M X^n}$, $r_n := \frac{1}{n}I_P(M; X^n) < \infty$, and for $P_M$-a.e.\ $m$ the regular conditional law $\mu_m := P_{X^n \mid M=m}$ satisfies $\mu_m \le c(m)\gamma_n$ for a finite constant $c(m)$ with $\E_M[\ln c(M)] < \infty$. Set $t := e^{-2r_n} \in (0, 1]$. Then
+\begin{equation}\label{eq:affine-converse}
+\frac{1}{n} D(P_{MY^n} \,\|\, Q_{MY^n})
+\;\le\; \frac{1}{n}\E_M\!\left[\inf_{\pi \in \Pi(\mu_M, \nu_M)} D\big(\pi \,\|\, \mu_M \otimes Q_{Y^n \mid X^n}\big)\right]
+\;\le\; H(a, b, t) - \mathcal{R}_n(M),
+\end{equation}
+where $\nu_m := P_{Y^n \mid M=m}$ and $\mathcal{R}_n(M) \ge 0$ is the explicit weighted integral of the conditional I-MMSE/EPI deficit given in~\eqref{eq:remainder-def}. Moreover, $\mathcal{R}_n(M) = 0$ if and only if $X^n \mid (M = m) \sim \N(\bar{x}_m, t I_n)$ for $P_M$-a.e.\ $m$; in particular, for every finite-alphabet encoder with $r_n > 0$ we have $\mathcal{R}_n(M) > 0$ strictly.
+\end{theorem}
+
+\begin{IEEEproof}
+Set $\eta := a/b \le 0$, $\kappa := -\eta = |a/b| \ge 0$, $S_0 := (1-b^2)/b^2 > 0$, and $T_0 := (1-a^2)/b^2 > 0$. Rescale $Z^n := Y^n / b$. Under $Q$, $Z^n = X^n + \sqrt{S_0}\, N_Q^n$, so $Q_{Z^n \mid X^n} = L_{S_0}$ is an exact heat kernel. Under $P$, $Z^n = \eta X^n + \sqrt{T_0}\, N_P^n$. By the domination $\mu_m \le c(m)\gamma_n$ with $\E_M[\ln c(M)] < \infty$, $h(\mu_m) \in (-\infty, \infty)$ is $P_M$-integrable and $h(X^n \mid M) = \frac{n}{2}\ln(2\pi e t)$.
+
+\emph{Step 1 (Duality and Jensen):} For $P_M$-a.e.\ $m$, data processing applied pointwise to any coupling $\pi_m \in \Pi(\mu_m, \nu_m)$ gives $D(P_{Y^n \mid M=m} \,\|\, Q_{Y^n \mid M=m}) \le D(\pi_m \,\|\, \mu_m \otimes Q_{Y^n \mid X^n})$; taking the infimum over $\pi_m$ and integrating over $M$ yields the first inequality in~\eqref{eq:affine-converse} (measurability of the infimum in $m$ follows from the countable-supremum dual below). By Donsker--Varadhan duality (and, for the middle entropic-transport term, Fenchel--Moreau duality in Lemma~\ref{lem:eot-duality} of Appendix~\ref{app:eot}, applied to $\mu_m \in \cP_2(\R^n)$ and the rescaled conditional law $P_{Z^n \mid M=m} \in \cP_2(\R^n)$, which has bounded density and finite KL to $\gamma_n$), it suffices to bound
+\begin{equation}\label{eq:dual-obj}
+\frac{1}{n}\E_P\!\left[f_M(Z^n) - \ln\big(L_{S_0} e^{f_M}\big)(X^n)\right]
+\end{equation}
+for every measurable family $\{f_m\} \subset C_c^\infty(\R^n)$ whose functions and all derivatives are uniformly bounded across $m$ (for finite $M$ every choice is uniformly bounded; for general $M$ we exhaust the supremum via a countable dense family as in Section~\ref{sec:multivariate}).
+
+\emph{Step 2 (Affine Schr\"odinger-bridge interpolation and Stein's lemma):} Set $c_0 := u/b > 0$. Dividing $u = \frac{b}{1-b^2}(tw - u^2)$ by $b$ yields
+\begin{equation}\label{eq:c0-id}
+c_0(c_0 + S_0) = \frac{tw}{b^2} = t(T_0 + \eta^2 t),
+\qquad
+d = tw - u^2 = b^2 c_0 S_0 = (1-b^2)c_0.
+\end{equation}
+Put $A_0 := S_0 + 2(c_0 + \kappa t) > 0$. For $s \in [0, S_0]$ and $\tau := s/S_0 \in [0, 1]$, define
+\begin{equation}\label{eq:bridge-sched}
+\alpha(s) := 1 - (1 + \kappa)\tau,
+\qquad
+v(s) := \tau^2 T_0 + \tau(1 - \tau) A_0 = A_0 \tau - (A_0 - T_0)\tau^2.
+\end{equation}
+Then $\alpha(0) = 1$, $\alpha(S_0) = \eta$, $v(0) = 0$, $v(S_0) = T_0$, and $v(s) > 0$ on $(0, S_0]$. Let $N^n \sim \N(0, I_n)$ be independent of $(M, X^n)$ and define $X_s := \alpha(s) X^n + \sqrt{v(s)}\, N^n$, so $X_0 = X^n$ and $X_{S_0} \stackrel{d}{=} Z^n$ given $M$.
+
+For each $m$, define $U_m(s, x) := \ln(L_{S_0 - s} e^{f_m})(x)$ on $[0, S_0] \times \R^n$. Since $f_m \in C_c^\infty(\R^n)$ is uniformly bounded with all derivatives bounded, $U_m$, $\partial_s U_m$, $\nabla U_m$, and $\Delta U_m$ are uniformly bounded on $[0, S_0] \times \R^n$ and satisfy the HJB equation $\partial_s U_m = -\frac{1}{2}\Delta U_m - \frac{1}{2}|\nabla U_m|^2$. Setting $\phi_m(s) := \E[U_m(s, X_s) \mid M = m]$, differentiating under the expectation on $(0, S_0]$ gives
+\begin{align*}
+\phi_m'(s) &= \E\!\left[-\frac{1}{2}\Delta U_m(s, X_s) - \frac{1}{2}|\nabla U_m(s, X_s)|^2 \right. \\
+&\qquad \left. + \left(\alpha'(s) X^n + \frac{v'(s)}{2\sqrt{v(s)}} N^n\right)\!\cdot \nabla U_m(s, X_s) \,\middle|\, M = m\right].
+\end{align*}
+Applying Stein's lemma to $N^n \sim \N(0, I_n)$ conditioned on $(M=m, X^n)$ yields $\E[\Delta U_m(s, X_s) \mid M = m] = v(s)^{-1/2} \E[N^n \cdot \nabla U_m(s, X_s) \mid M = m]$, canceling $\Delta U_m$ identically:
+\begin{align*}
+\phi_m'(s) &= \E\!\left[-\frac{1}{2}|\nabla U_m(s, X_s)|^2 \right. \\
+&\qquad \left. + \left(\alpha'(s) X^n - \frac{1 - v'(s)}{2\sqrt{v(s)}} N^n\right)\!\cdot \nabla U_m(s, X_s) \,\middle|\, M = m\right].
+\end{align*}
+Conditioning the linear term on $(M = m, X_s)$ and completing the square $-\frac{1}{2}|\nabla U_m|^2 + V_{m,s} \cdot \nabla U_m \le \frac{1}{2}|V_{m,s}|^2$ gives $\phi_m'(s) \le \frac{1}{2}\E[|V_{m,s}(X_s)|^2 \mid M = m]$, where
+\[
+V_{m,s}(X_s) := \E\!\left[\alpha'(s) X^n - \frac{1 - v'(s)}{2\sqrt{v(s)}} N^n \,\middle|\, M = m, X_s\right].
+\]
+
+\emph{Step 3 (Law of total variance and MMSE decomposition):} Put $a_1(s) := \frac{1 - v'(s)}{2}$ and $a_2(s) := \alpha'(s)$. Since $X^n \perp N^n$ given $M = m$,
+\[
+\E\!\left[\left|a_2 X^n - \frac{a_1}{\sqrt{v}} N^n\right|^2 \,\middle|\, M = m\right]
+= a_2^2\,\E[\|X^n\|^2 \mid M = m] + \frac{n a_1^2}{v}.
+\]
+Because $\sqrt{v}\, N^n = X_s - \alpha X^n$, we have $a_2 X^n - \frac{a_1}{\sqrt{v}} N^n = -\frac{a_1}{v} X_s + (a_2 + \frac{a_1 \alpha}{v}) X^n$. Subtracting the conditional variance given $(M=m, X_s)$ and integrating over $M$ (using $\E[\|X^n\|^2] = n$) gives
+\begin{equation}\label{eq:mmse-diff}
+\frac{1}{n}\E_M[\phi_M'(s)] \le \frac{(\alpha'(s))^2}{2} + \frac{(1 - v'(s))^2}{8 v(s)} - W(s)\,\mmse\big(\gamma(s)\big),
+\end{equation}
+where
+\[
+\gamma(s) := \frac{\alpha(s)^2}{v(s)},
+\qquad
+W(s) := \frac{1}{2}\left(\alpha'(s) + \frac{(1 - v'(s))\alpha(s)}{2 v(s)}\right)^2,
+\]
+and $\mmse(\gamma) := \frac{1}{n}\E[\|X^n - \E[X^n \mid \sqrt{\gamma}\,X^n + N^n, M]\|^2]$.
+
+\emph{Step 4 (Exact Gaussian evaluation):} Add and subtract $W(s)\frac{t}{1 + \gamma(s)t}$ in~\eqref{eq:mmse-diff}. Evaluating the Gaussian law $X^n \mid (M=m) \sim \N(\bar{x}_m, tI_n)$ with $\frac{1}{n}\E[\|\bar{x}_M\|^2] = 1 - t$ produces the algebraic identity
+\begin{equation}\label{eq:gauss-alg}
+\frac{(\alpha')^2}{2} + \frac{(1 - v')^2}{8v} - W(s)\frac{t}{1 + \gamma(s)t}
+\equiv \frac{(\alpha')^2}{2}(1 - t) + \frac{(1 - (\sigma^2)')^2}{8\sigma^2(s)},
+\end{equation}
+where $\sigma^2(s) := \alpha(s)^2 t + v(s)$. Letting $\lambda_0 := (c_0/t - 1)/S_0$, comparing values and derivatives of both quadratics at $s = 0$ and $s = S_0$ via~\eqref{eq:c0-id} shows $\sigma^2(s) \equiv t(1 + \lambda_0 s)^2 + s(1 + \lambda_0 s) > 0$ on $[0, S_0]$. Differentiating gives $1 - (\sigma^2)'(s) = -2\lambda_0 \sigma^2(s)/(1 + \lambda_0 s)$, so
+\[
+\frac{(1 - (\sigma^2)')^2}{8\sigma^2(s)} = \frac{\lambda_0^2 t}{2} + \frac{\lambda_0}{2} - \frac{\lambda_0}{2(1 + \lambda_0 s)}.
+\]
+Integrating~\eqref{eq:gauss-alg} over $[0, S_0]$ yields
+\begin{align*}
+\int_0^{S_0}\!\left[\frac{(\alpha')^2}{2}(1-t) + \frac{(1-(\sigma^2)')^2}{8\sigma^2(s)}\right]\dd s
+&= \frac{(1+\kappa)^2(1-t)}{2S_0} \\
+&\quad + \frac{1}{2}\big[t\lambda_0^2 S_0 + \lambda_0 S_0 - \ln(1+\lambda_0 S_0)\big] \\
+&= \frac{(a-b)^2(1-t)}{2(1-b^2)} + \frac{(c_0 - t)(c_0 - t + S_0)}{2tS_0} + \frac{1}{2}\ln\frac{t}{c_0} \\
+&= H(a, b, t),
+\end{align*}
+where the last equality substitutes $t/c_0 = t(1-b^2)/d$ and $c_0(c_0 + S_0) = tw/b^2$ from~\eqref{eq:c0-id}.
+
+\emph{Step 5 (Exact linear identity and monotonicity of the weight):} Expanding in $\tau = s/S_0$, the quadratic $\tau^2$ terms in both $S_0[2v\alpha' + (1-v')\alpha]$ and $S_0 v^2 \gamma'/\alpha$ cancel identically, yielding
+\[
+W(s) = \frac{P(\tau)^2}{2 S_0^2 v(\tau)^2},
+\qquad
+\gamma'(s) = -\frac{\alpha(\tau) Q(\tau)}{S_0 v(\tau)^2},
+\]
+where $P(\tau) := (1-\tau)p_0 + \tau p_1 > 0$ and $Q(\tau) := (1-\tau)A_0 + \tau(2T_0 + \kappa A_0) > 0$, with $p_0 := c_0 + \kappa t > 0$ and $p_1 := T_0 + \kappa(S_0 + c_0 + \kappa t) > 0$. Checking both endpoints $\tau \in \{0, 1\}$ gives the exact linear identity
+\begin{equation}\label{eq:QP-id}
+Q(\tau) \equiv 2P(\tau) + \alpha(\tau) S_0 \qquad \forall \tau \in [0, 1].
+\end{equation}
+Let $\tau_0 := (1+\kappa)^{-1} \in (0, 1]$ be the zero of $\alpha(\tau)$. On $(0, \tau_0)$, $\gamma'(s) < 0$ so $\gamma$ decreases strictly from $+\infty$ to $0$; when $ab < 0$ ($\kappa > 0$), on $(\tau_0, 1)$ we have $\gamma'(s) > 0$ so $\gamma$ increases strictly from $0$ to $\gamma_* := \kappa^2/T_0 = a^2/(1-a^2)$ (when $a = 0$, $\tau_0 = 1$ and $\gamma_* = 0$). On each monotone branch, the Jacobian weight is $\psi(\tau) := W(s)/|\gamma'(s)| = P(\tau)^2 / (2 S_0 |\alpha(\tau)| Q(\tau))$. Putting $\zeta(\tau) := \alpha(\tau)/P(\tau)$,~\eqref{eq:QP-id} gives
+\[
+\frac{1}{2 S_0 \psi(\tau)} = \sgn(\zeta)\big(2\zeta + S_0 \zeta^2\big),
+\qquad
+\zeta'(\tau) = -\frac{\kappa p_0 + p_1}{P(\tau)^2} < 0.
+\]
+On Branch~1 ($\tau \in (0, \tau_0)$), $\zeta > 0$ decreases strictly and $z \mapsto 2z + S_0 z^2$ increases strictly, so $\psi_1(\gamma)$ is strictly decreasing on $(0, \infty)$. On Branch~2 ($\tau \in (\tau_0, 1)$, present when $\kappa > 0$), $z(\tau) := -\zeta(\tau) > 0$ increases strictly from $0$ to $z(1) = \kappa/p_1 < \kappa/(\kappa S_0) = 1/S_0$, where $z \mapsto 2z - S_0 z^2$ has positive derivative $2(1 - S_0 z) > 0$; thus $\psi_2(\gamma)$ is strictly decreasing on $(0, \gamma_*)$. Consequently $\Psi(\gamma) := \psi_1(\gamma) + \psi_2(\gamma)\mathbf{1}_{(0, \gamma_*)}(\gamma)$ is smooth and strictly decreasing on $(0, \gamma_*)$ and $(\gamma_*, \infty)$, with a downward jump $-\psi_2(\gamma_*) < 0$ at $\gamma_*$.
+
+\emph{Step 6 (I-MMSE, EPI, and integration by parts):} By the I-MMSE relation~\cite{GuoShamaiVerdu2005},
+\[
+\Phi_n(\gamma) := \int_0^\gamma\!\left[\mmse(\gamma') - \frac{t}{1 + \gamma' t}\right]\dd\gamma'
+= \frac{2}{n}\!\left[h\big(X^n + \gamma^{-1/2} N^n \mid M\big) - \frac{n}{2}\ln\big(2\pi e(t + \gamma^{-1})\big)\right].
+\]
+Let $t_m := (2\pi e)^{-1}\exp(\frac{2}{n}h(\mu_m))$, so $\E_M[\ln t_M] = \ln t$. Applying the conditional EPI~\cite{Stam1959,Lieb1978} for each $m$ and Jensen's inequality to the strictly convex function $x \mapsto \ln(e^x + \gamma^{-1})$ shows $\Phi_n(\gamma) \ge 0$ for all $\gamma \ge 0$. Integrating~\eqref{eq:mmse-diff} over $[\delta, S_0]$ with $\Gamma_\delta := \gamma(\delta) \to \infty$, changing variables to $\gamma$, noting $0 \le \Phi_n(\gamma) \le \gamma$ and $\Psi(\gamma) = O(\gamma^{-1/2})$ near $\gamma = 0$ (so $\Psi(\epsilon)\Phi_n(\epsilon) \to 0$), and integrating by parts on $[\epsilon, \gamma_*]$ and $[\gamma_*, \Gamma_\delta]$ gives
+\begin{align*}
+\int_0^{\Gamma_\delta} \Psi(\gamma)\dd\Phi_n(\gamma)
+&= \Psi(\Gamma_\delta)\Phi_n(\Gamma_\delta) + \psi_2(\gamma_*)\Phi_n(\gamma_*) \\
+&\quad + \int_0^{\gamma_*} (-\Psi'(\gamma))\Phi_n(\gamma)\dd\gamma
++ \int_{\gamma_*}^{\Gamma_\delta} (-\psi_1'(\gamma))\Phi_n(\gamma)\dd\gamma.
+\end{align*}
+As $\delta \to 0^+$, bounded continuity of $U_m$ yields $\E_M[\phi_M(S_0) - \phi_M(\delta)] \to \E_P[f_M(Z^n) - \ln(L_{S_0} e^{f_M})(X^n)]$, while $\Psi(\Gamma_\delta) \to p_0^2/(2S_0 A_0) < \infty$ and $\Phi_n(\Gamma_\delta) \to 0$ (by data processing $I_P(M; X^n + u^{1/2} N^n) \le I_P(M; X^n)$ and weak lower semicontinuity of mutual information). Monotone convergence proves~\eqref{eq:affine-converse} with
+\begin{equation}\label{eq:remainder-def}
+\mathcal{R}_n(M) := \psi_2(\gamma_*)\Phi_n(\gamma_*)
++ \int_0^{\gamma_*} (-\Psi'(\gamma))\Phi_n(\gamma)\dd\gamma
++ \int_{\gamma_*}^\infty (-\psi_1'(\gamma))\Phi_n(\gamma)\dd\gamma \ge 0,
+\end{equation}
+where the first two terms are absent when $a = 0$.
+
+\emph{Step 7 (Gaussian rigidity):} Because $-\Psi' > 0$ on $(0, \gamma_*)$, $-\psi_1' > 0$ on $(\gamma_*, \infty)$, and $\Phi_n \ge 0$ is continuous, $\mathcal{R}_n(M) = 0$ iff $\Phi_n \equiv 0$. Strict convexity of $x \mapsto \ln(e^x + \gamma^{-1})$ forces $t_m = t$ for $P_M$-a.e.\ $m$, and the equality case of the EPI~\cite{Stam1959,Lieb1978} forces $\mu_m = \N(\bar{x}_m, t I_n)$ a.s. For a finite-alphabet $M$ with $r_n > 0$ ($t < 1$), a finite Gaussian mixture $e^{-t\|\xi\|^2/2}\sum_m p_m e^{i\langle \xi, \bar{x}_m \rangle}$ cannot equal $e^{-\|\xi\|^2/2}$ for all $\xi \in \R^n$, so $\mathcal{R}_n(M) > 0$ strictly.
+\end{IEEEproof}
+
+\subsection{Complete Scalar Resolution, Exponential Strong Converse, and Zero-Rate Slopes}
+
+\begin{theorem}[Exact Scalar One-Way Gaussian Stein Exponent]\label{thm:scalar-full}
+For every $a, b \in (-1, 1)$ with $a \ne b$ and every $R > 0$ ($r = R \ln 2$), the one-way Stein Type-II error exponent is given by
+\begin{equation}\label{eq:scalar-exact}
+E^*(R; a, b) = H(a, b, t_R),
+\end{equation}
+where $t_R \in (0, 1)$ is uniquely determined by:
+\begin{itemize}
+  \item $t_R = e^{-2r}$ if $ab \le 0$ (achieved by unbinned Gaussian Han coding);
+  \item $C(a, t_R) + H(a, b, t_R) = r$ if $ab > 0$ and $|b| < |a|$ (achieved by binned Gaussian SHA);
+  \item $C(a, t_R) = r$ if $ab > 0$ and $|b| > |a|$ (achieved by binned Gaussian SHA).
+\end{itemize}
+In particular, on the benchmark $(a, b, R) = (0.8, 0.4, 0.5)$, $E^*(0.5; 0.8, 0.4) \approx 0.09937253$ nats (strictly exceeding unbinned Gaussian Han $\approx 0.06845792$ nats), and on the anti-correlated diagonal $b = -a$, $E^*(R; a, -a) = \frac{2a^2}{1-a^2}(1 - 2^{-2R})$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Converse:} By binary data processing, $(1 - \varepsilon)\ln(1/\beta_n^*(R, \varepsilon)) \le D(P_{MY^n} \,\|\, Q_{MY^n}) + \ln 2$, and joint convexity of KL eliminates encoder randomization, giving
+\[
+E^*(R; a, b) \le \sup_{n,\, |M| \le \lfloor 2^{nR} \rfloor} \frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}).
+\]
+For $ab \le 0$ and $b \ne 0$, Theorem~\ref{thm:affine-bridge} yields $\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}) \le H(a, b, e^{-2r})$ since $I_P(M; X^n) \le H(M) \le nr$. For $b = 0$, the conditional EPI~\cite{RahmanWagner2012} yields $\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}) = \frac{1}{n}I_P(M; Y^n) \le \frac{1}{2}\ln\frac{1}{1 - a^2(1 - e^{-2r})} = H(a, 0, e^{-2r})$. For $ab > 0$, Proposition~\ref{prop:like-sign} in Appendix~\ref{app:like-sign} proves $\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}) \le H(a, b, t)$ at $C(a, t) = \frac{1}{n}I_P(M; X^n \mid Y^n) \le r$; when $|b| > |a|$, strict monotonicity~\eqref{eq:HC-deriv} immediately yields $H(a, b, t) \le H(a, b, t_R)$ at $C(a, t_R) = r$. When $|b| < |a|$, Lemma~\ref{lem:ou-bound} in Appendix~\ref{app:like-sign} proves $D(P_{MY^n} \,\|\, Q_{MY^n}) \le I_P(M; Y^n) = I_P(M; X^n) - I_P(M; X^n \mid Y^n) \le n(r - C(a, t))$, hence
+\[
+\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n}) \le \min\big(H(a, b, t),\, r - C(a, t)\big) \le H(a, b, t_R)
+\]
+at the unique crossing $C(a, t_R) + H(a, b, t_R) = r$.
+
+\emph{Achievability:} Proposition~\ref{prop:cont-ach} in Appendix~\ref{app:ach} proves $E^*(R; a, b) \ge H(a, b, t_R)$ directly from the classical finite-alphabet Han~\cite{Han1987} and SHA~\cite{ShimokawaHanAmari1994} coding theorems via clipped rounding-toward-zero discretization, Fatou's lemma, and Prokhorov tightness.
+\end{IEEEproof}
+
+\begin{theorem}[Exponential Strong Converse]\label{thm:strong-converse}
+Fix $a, b \in (-1, 1)$ with $a \ne b$ and $R > 0$. Any rate-$R$ one-way test on blocklength $n$ with null acceptance probability $p = 1 - \alpha_n > 0$ and alternative acceptance probability $\beta = \beta_n$ satisfies, with $k := \ln(8/p)$,
+\begin{equation}\label{eq:strong-converse}
+-\ln \beta \;\le\; n E^*(R; a, b) + O_{a,b,R}\big(\sqrt{nk} + k\big).
+\end{equation}
+In particular, every fixed Type-I error threshold $\varepsilon \in (0, 1)$ yields the exact same limiting exponent $E^*(R; a, b)$, and demanding any exponent strictly above $E^*(R; a, b)$ forces the Type-I acceptance probability to decay exponentially in $n$.
+\end{theorem}
+
+The complete proof of Theorem~\ref{thm:strong-converse}, combining deterministic reduction, ball truncation, nearest-neighbor cell re-encoding, and Gaussian Lipschitz concentration~\cite{LiuVanHandelVerdu2019}, is given in Appendix~\ref{app:strong}.
+
+\begin{proposition}[Exact Zero-Rate Slopes Across All Regimes]\label{prop:zero-rate}
+For $a, b \in (-1, 1)$ with $a \ne b$, writing $a = \tanh\theta_P$ and $b = \tanh\theta_Q$ when $ab > 0$, the zero-rate slope $s^*(a, b) := \lim_{r \to 0^+} E^*(r/\ln 2; a, b)/r$ equals
+\begin{equation}\label{eq:zero-rate-slope}
+s^*(a, b) = \begin{cases}
+\dfrac{(a - b)^2}{1 - b^2}, & ab \le 0,\\[8pt]
+\left(\dfrac{a - b}{1 - ab}\right)^2 = \tanh^2(\theta_P - \theta_Q), & ab > 0,\ |b| < |a|,\\[8pt]
+\dfrac{(a - b)^2}{(1 - a^2)(1 - b^2)} = \sinh^2(\theta_Q - \theta_P), & ab > 0,\ |b| > |a|.
+\end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+At $t = 1$, $w = 1$, $u(1) = b$, and $d(1) = 1 - b^2$, so~\eqref{eq:HC-deriv} gives $-H_t(a, b, 1) = \frac{(a-b)^2}{2(1-b^2)}$, $-C_t(a, 1) = \frac{1-a^2}{2}$, and $-\frac{d}{dt}(\frac{1}{2}\ln\frac{1}{t})\big|_{t=1} = \frac{1}{2}$. Applying L'H\^opital's rule to Theorem~\ref{thm:scalar-full} as $t \uparrow 1$ ($r \downarrow 0$) yields $s^*(a, b) = \frac{-H_t(a,b,1)}{1/2} = \frac{(a-b)^2}{1-b^2}$ for $ab \le 0$; $s^*(a, b) = \frac{-H_t(a,b,1)}{-C_t(a,1)} = \frac{(a-b)^2}{(1-a^2)(1-b^2)} = \sinh^2(\theta_Q - \theta_P)$ for $ab > 0, |b| > |a|$; and, using $(1-a^2)(1-b^2) + (a-b)^2 = (1-ab)^2$, $s^*(a, b) = \frac{-H_t(a,b,1)}{-C_t(a,1) - H_t(a,b,1)} = \big(\frac{a-b}{1-ab}\big)^2 = \tanh^2(\theta_P - \theta_Q)$ for $ab > 0, |b| < |a|$.
+\end{IEEEproof}
+
+\section{Exact Water-Filling for Multivariate Gaussian TAD and Hybrid Products}\label{sec:multivariate}
+
+\begin{theorem}[Multivariate Gaussian TAD Water-Filling and Hybrid Products]\label{thm:vector-tad}
+Let $(\mathbf{X}, \mathbf{Y}) \in \R^{d_X} \times \R^{d_Y}$ be zero-mean jointly Gaussian under $Q$ with nonsingular covariance $\Sigma_Q \succ 0$ and identical marginals $Q_{\mathbf{X}} = P_{\mathbf{X}}$, $Q_{\mathbf{Y}} = P_{\mathbf{Y}}$, tested against independence $P_{\mathbf{X}\mathbf{Y}} = P_{\mathbf{X}} \times P_{\mathbf{Y}}$. Let $1 > b_1 \ge \dots \ge b_d > 0$ ($d = \rank(\Sigma_{\mathbf{X}\mathbf{Y}}) \ge 1$; if $d = 0$, $P = Q$ and $E^*_{\mathrm{TAD}} = 0$) be the nonzero canonical correlations of $Q_{\mathbf{X}\mathbf{Y}}$ and set $K_k := b_k/(1 - b_k^2)$. Then for every $R > 0$ ($r = R \ln 2$), independent coordinate-wise Gaussian Han coding with water-filling is optimal and
+\begin{equation}\label{eq:vector-tad}
+E^*_{\mathrm{TAD}}(R; \Sigma_Q)
+= \max_{\substack{r_1,\dots,r_d \ge 0 \\ \sum_{k=1}^d r_k \le r}} \sum_{k=1}^d H\big(0, b_k, e^{-2r_k}\big)
+= \sum_{k=1}^d H\big(0, b_k, t_k^*(\lambda)\big),
+\end{equation}
+where $t_k^*(\lambda) := \min\big(1,\, \lambda(\lambda + 1)/K_k^2\big)$ and $\lambda > 0$ is the unique root of $\sum_{k=1}^d \frac{1}{2}\ln(1/t_k^*(\lambda)) = r$.
+
+Moreover, the same additive rate-allocation characterization
+\[
+E^*(R) = \max_{r_0 + \sum_{k=1}^{d_2} r_k \le r}\!\left[E_0^*(r_0) + \sum_{k=1}^{d_2} H\big(0, b_k, e^{-2r_k}\big)\right]
+\]
+holds for the Cartesian product of any vector Gaussian TAD source with an independent block (having single-block Stein exponent $E_0^*$) that is: (i) any vector Gaussian testing-against-independence (TAI) source, (ii) any scalar opposite-sign Gaussian source ($a_0 b_0 < 0$), or (iii) any scalar like-sign stronger-alternative Gaussian source ($a_0 b_0 > 0$, $|b_0| > |a_0|$).
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Canonical correlation reduction):} Let $\Sigma_{\mathbf{X}} \succ 0$ and $\Sigma_{\mathbf{Y}} \succ 0$ be the marginal covariances and $\Sigma_{\mathbf{X}\mathbf{Y}}$ the cross-covariance under $Q$. Take the singular value decomposition $\Sigma_{\mathbf{X}}^{-1/2}\Sigma_{\mathbf{X}\mathbf{Y}}\Sigma_{\mathbf{Y}}^{-1/2} = U \diag(b_1, \dots, b_m) V^\top$ ($m = \min(d_X, d_Y)$), with $1 > b_1 \ge \dots \ge b_d > 0 = b_{d+1} = \dots = b_m$ (where $b_1 < 1$ because $\Sigma_Q \succ 0$). Applying the invertible local transformations $\tilde{\mathbf{X}} = U^\top \Sigma_{\mathbf{X}}^{-1/2}\mathbf{X}$ and $\tilde{\mathbf{Y}} = V^\top \Sigma_{\mathbf{Y}}^{-1/2}\mathbf{Y}$ preserves both rates and error probabilities. Without loss of generality, $\mathbf{X} \sim \N(0, I_{d_X})$, $\mathbf{Y} \sim \N(0, I_{d_Y})$, all coordinates are mutually independent under $P$, and under $Q$ the pairs $(X_k, Y_k)$ ($1 \le k \le d$) are mutually independent bivariate Gaussians with correlations $b_k \in (0, 1)$, while $(X_j)_{j > d}, (Y_\ell)_{\ell > d}$ are independent $\N(0,1)$ under both $P$ and $Q$. Since $(Y_\ell^n)_{\ell > d}$ are independent of $(M, Y_{1:d}^n)$ with identical laws under $P$ and $Q$, $D(P_{M\mathbf{Y}^n} \,\|\, Q_{M\mathbf{Y}^n}) = D(P_{M Y_{1:d}^n} \,\|\, Q_{M Y_{1:d}^n})$.
+
+\emph{Step 2 (Chain-rule coupling converse and Radon--Nikodym domination):} Let $M = f_n(\mathbf{X}^n)$ be any finite-alphabet encoder with $|M| \le \lfloor 2^{nR} \rfloor$, so $I_P(M; \mathbf{X}^n) \le nr$. For $k = 1, \dots, d$, set $M_k := (M, X_1^n, \dots, X_{k-1}^n)$ and $r_k := \frac{1}{n}I_P(M_k; X_k^n)$. By independence of $X_1^n, \dots, X_{d_X}^n$ under $P$,
+\begin{equation}\label{eq:rate-chain}
+\sum_{k=1}^d r_k = \frac{1}{n}\sum_{k=1}^d I_P(M, X_{<k}^n; X_k^n) = \frac{1}{n}I_P(M; X_{1:d}^n) \le \frac{1}{n}I_P(M; \mathbf{X}^n) \le r.
+\end{equation}
+Crucially, by Bayes' rule on finite $M$ and independence of $(X_1^n, \dots, X_d^n) \sim \gamma_n^{\otimes d}$ under $P$, the regular conditional law $\mu_{k, m_k} := P_{X_k^n \mid M_k = m_k}$ at $m_k = (m, x_{<k})$ satisfies the exact Radon--Nikodym domination
+\begin{equation}\label{eq:cond-rn}
+\frac{\dd\mu_{k, (m, x_{<k})}}{\dd\gamma_n}(x_k)
+= \frac{P(M = m \mid X_{<k}^n = x_{<k}, X_k^n = x_k)}{P(M = m \mid X_{<k}^n = x_{<k})}
+\;\le\; \frac{1}{P(M = m \mid X_{<k}^n = x_{<k})}
+\end{equation}
+for $P_{M_k}$-a.e.\ $m_k$, with $\E_{M_k}[\ln(1/P(M \mid X_{<k}^n))] = H(M \mid X_{<k}^n) \le H(M) < \infty$. Thus $\mu_{k, m_k} \in \cP_2(\R^n)$ a.s.\ and meets every regularity hypothesis of Theorem~\ref{thm:affine-bridge}.
+
+Put $Z_k^n := Y_k^n / b_k$, $S_{0,k} := (1-b_k^2)/b_k^2$, and $\nu_k := \N(0, b_k^{-2} I_n)$. By Lemma~\ref{lem:eot-duality} in Appendix~\ref{app:eot}, for each $k$ there is a Borel-measurable optimal entropic-transport coupling $\mu \mapsto \pi_k^*(\mu) \in \Pi(\mu, \nu_k)$ minimizing $D(\pi \,\|\, \mu \otimes L_{S_{0,k}})$ with value $\mathcal{J}_k(\mu)$. Let $\tilde P^{(k)}_{Z_k^n \mid M_k, X_k^n}$ be the regular conditional Markov kernel of $P_{M_k}(\dd m_k)\,\pi_k^*(\mu_{k, m_k})(\dd x_k, \dd z_k)$, and form the joint block law
+\[
+\tilde P_{M X_{1:d}^n Z_{1:d}^n} := P_{M X_{1:d}^n} \prod_{k=1}^d \tilde P^{(k)}_{Z_k^n \mid M_k, X_k^n}.
+\]
+Integrating out $X_d^n$, then $X_{d-1}^n$, $\dots$, then $X_1^n$ in reverse order preserves the marginal $\nu_k$ independently of $M_k = (M, X_{<k}^n)$ at each step, yielding $\tilde P_{M Z_{1:d}^n} = P_M \times \prod_{k=1}^d \nu_k = P_{M Z_{1:d}^n}$ identically. Data processing and the chain rule for KL divergence give
+\begin{align}\label{eq:chain-eot}
+D(P_{M\mathbf{Y}^n} \,\|\, Q_{M\mathbf{Y}^n})
+&= D(P_{M Z_{1:d}^n} \,\|\, Q_{M Z_{1:d}^n}) \nonumber\\
+&\le D\big(\tilde P_{M X_{1:d}^n Z_{1:d}^n} \,\|\, P_{M X_{1:d}^n} Q_{Z_{1:d}^n \mid X_{1:d}^n}\big)
+= \sum_{k=1}^d \E_{M_k}\big[\mathcal{J}_k(\mu_{k, M_k})\big].
+\end{align}
+Fixing a countable dense subset $\mathcal{D} = \{f^{(1)}, f^{(2)}, \dots\} \subset C_c^\infty(\R^n)$ with $f^{(1)} \equiv 0$, the finite truncations $I_{k,N}(\mu) := \max_{1 \le j \le N} \{\int f^{(j)}\dd\nu_k - \int \ln(L_{S_{0,k}} e^{f^{(j)}})\dd\mu\}$ satisfy $0 \le I_{k,N}(\mu) \uparrow \mathcal{J}_k(\mu)$ by Lemma~\ref{lem:eot-duality}, and selecting the first maximizing index yields a uniformly bounded measurable family in $C_c^\infty(\R^n)$. Invoking Theorem~\ref{thm:affine-bridge} conditionally on $M_k$ and applying monotone convergence as $N \to \infty$ gives
+\[
+\frac{1}{n} D(P_{M\mathbf{Y}^n} \,\|\, Q_{M\mathbf{Y}^n})
+\le \sum_{k=1}^d H\big(0, b_k, e^{-2r_k}\big) - \sum_{k=1}^d \mathcal{R}_{k,n}(M_k)
+\le \max_{\sum_{k=1}^d r_k \le r} \sum_{k=1}^d H\big(0, b_k, e^{-2r_k}\big).
+\]
+
+\emph{Step 3 (Closed-form water-filling and achievability):} For $a = 0$, $b \in (0, 1)$, $K = b/(1-b^2)$, and $t = e^{-2r}$,~\eqref{eq:HC-deriv} and $d = u/K$ give
+\[
+\frac{\partial}{\partial r} H(0, b, e^{-2r}) = -2t H_t(0, b, t) = \frac{u^2}{d} = Ku = \frac{\sqrt{1 + 4K^2 e^{-2r}} - 1}{2},
+\]
+which is strictly positive and strictly decreasing in $r \ge 0$, proving strict concavity of $r_k \mapsto H(0, b_k, e^{-2r_k})$. The KKT conditions $\frac{\sqrt{1 + 4K_k^2 t_k} - 1}{2} = \lambda$ for active coordinates ($t_k < 1$) and $\le \lambda$ for inactive ones ($t_k = 1$) solve explicitly to $t_k^*(\lambda) = \min(1, \lambda(\lambda+1)/K_k^2)$ with $\sum_{k=1}^d \frac{1}{2}\ln(1/t_k^*(\lambda)) = r$. For achievability, run $d$ independent scalar Gaussian Han codes (Theorem~\ref{thm:scalar-full}) at rates $r_k^*$ with Type-I errors $\le \varepsilon/d$ and accept iff all $d$ sub-tests accept.
+
+\emph{Step 4 (Hybrid Cartesian products):} For a product $(\mathbf{X}, \mathbf{Y}) = ((\mathbf{X}_0, \mathbf{X}_{\mathrm{TAD}}), (\mathbf{Y}_0, \mathbf{Y}_{\mathrm{TAD}}))$, define $M_k := (M, \mathbf{X}_0^n, X_{\mathrm{TAD}, <k}^n)$ for $k = 1, \dots, d_2$ and form $\tilde P := P_{M\mathbf{X}^n}\,\tilde P^{(0)}_{\mathbf{Y}_0^n \mid M, \mathbf{X}_0^n}\prod_{k=1}^{d_2} \tilde P^{(k)}_{Y_{\mathrm{TAD}, k}^n \mid M_k, X_{\mathrm{TAD}, k}^n}$. Integrating out $\mathbf{X}_{\mathrm{TAD}}^n$ first leaves $P_{M\mathbf{X}_0^n}\tilde P^{(0)} \times P_{\mathbf{Y}_{\mathrm{TAD}}^n}$, so matching $\tilde P^{(0)}_{M\mathbf{Y}_0^n} = P_{M\mathbf{Y}_0^n}$ gives $\tilde P_{M\mathbf{Y}^n} = P_{M\mathbf{Y}^n}$ and
+\[
+\frac{1}{n}D(P_{M\mathbf{Y}^n} \,\|\, Q_{M\mathbf{Y}^n})
+\le \frac{1}{n}D\big(P_{M\mathbf{X}_0^n}\tilde P^{(0)} \,\|\, P_{M\mathbf{X}_0^n} Q_{\mathbf{Y}_0^n \mid \mathbf{X}_0^n}\big)
++ \sum_{k=1}^{d_2} H\big(0, b_k, e^{-2r_k}\big),
+\]
+with $r_0 + \sum_{k=1}^{d_2} r_k \le r$ where $r_0 := \frac{1}{n}I_P(M; \mathbf{X}_0^n)$. In case~(i), taking $\tilde P^{(0)} := P_{\mathbf{Y}_0^n \mid M}$ gives per-letter KL $\frac{1}{n}I_P(M; \mathbf{Y}_0^n)$, bounded by vector Gaussian TAI water-filling~\cite{RahmanWagner2012}. In case~(ii), taking the optimal Schr\"odinger bridge $\tilde P^{(0)}$ gives per-letter KL $\le H(a_0, b_0, e^{-2r_0})$ by Theorem~\ref{thm:affine-bridge}. In case~(iii), taking the optimal Schr\"odinger bridge gives per-letter KL $\le H(a_0, b_0, t_0)$ with $C(a_0, t_0) = \frac{1}{n}I_P(M; X_0^n \mid Y_0^n) \le r_0$ by Proposition~\ref{prop:like-sign} (which bounds the exact dual of $\mathcal{J}_0$). Independent block coding achieves all three bounds.
+\end{IEEEproof}
+
+\section{Strict Suboptimality of Single-Letter Gaussian SHA in Dimension Two}\label{sec:subopt}
+
+\begin{theorem}[2D Suboptimality of Single-Letter Gaussian SHA]\label{thm:2d-subopt}
+Consider the two-dimensional parallel Gaussian source with independent coordinates $(X_1, Y_1)$ of correlations $(a_1, b_1) = (0.95, 0.5)$ and $(X_2, Y_2)$ of correlations $(a_2, b_2) = (0.9, -0.9)$ at total rate $r_0 = 2.0$ nats ($R_0 = 2/\ln 2$ bits). Let $E_{\mathrm{G\text{-}SHA}}^{\mathrm{ts}}(r_0)$ denote the concave envelope (arbitrary time-sharing) of the single-letter Gaussian SHA exponent optimized over all arbitrary-dimensional, possibly non-diagonal, jointly Gaussian auxiliaries $\mathbf{V} - (X_1, X_2) - (Y_1, Y_2)$. Then
+\begin{align}\label{eq:2d-gap}
+E_{\mathrm{G\text{-}SHA}}^{\mathrm{ts}}(2.0)
+&\le 1 + \frac{162}{19} - \frac{1}{4} - \frac{1}{4}\ln\!\left(\frac{648}{19}\right) \nonumber\\
+&< 8.39395287
+\;<\; 8.44954266 \;\le\; E_{\mathrm{sep}}(2.0) \;\le\; E^*(2.0),
+\end{align}
+where $E_{\mathrm{sep}}(2.0)$ is achieved by independent 1D binned Gaussian SHA on coordinate~1 ($r_1 = 0.34$ nats) and 1D unbinned Gaussian Han on coordinate~2 ($r_2 = 1.66$ nats), yielding a strict separation exceeding $0.055589$ nats.
+\end{theorem}
+
+\begin{IEEEproof}
+Let $E_{\mathrm{G\text{-}SHA}}(r)$ denote the single-letter Gaussian SHA exponent at rate $r \ge 0$ without time-sharing.
+
+\emph{Step 1 (Binned branch via stochastic degradedness):} Because $|b_1| = 0.5 \le 0.95 = |a_1|$ and $|b_2| = 0.9 = |a_2|$, under $Q$ we may represent $Y_j^{(Q)} \stackrel{d}{=} \frac{b_j}{a_j} Y_j^{(P)} + \sqrt{1 - b_j^2/a_j^2}\, W_j$ with independent standard normal $W_1, W_2$ ($W_2$ has coefficient $0$, i.e., $Y_2^{(Q)} = -Y_2^{(P)}$). Hence $\mathbf{Y}^{(Q)}$ is stochastically degraded from $\mathbf{Y}^{(P)}$, so by data processing \emph{every} auxiliary $\mathbf{V}$ (including singular or non-Gaussian auxiliaries) obeys $I_Q(\mathbf{V}; \mathbf{Y}) \le I_P(\mathbf{V}; \mathbf{Y})$. Therefore $\tilde P = P_{\mathbf{V}\mathbf{X}} Q_{\mathbf{Y} \mid \mathbf{X}}$ is always feasible in the SHA binning minimization, giving $D_{\mathrm{bin}}(\mathbf{V}) = 0$ and hence, on the binned branch ($I_P(\mathbf{V}; \mathbf{X} \mid \mathbf{Y}) \le r < I_P(\mathbf{V}; \mathbf{X})$),
+\begin{equation}\label{eq:binned-ub}
+E_{\mathrm{SHA,bin}}(\mathbf{V}, r)
+\le \min\big(D(P_{\mathbf{X}\mathbf{Y}} \,\|\, Q_{\mathbf{X}\mathbf{Y}}),\; r - I_P(\mathbf{V}; \mathbf{X} \mid \mathbf{Y})\big)
+\le \min(r, D_{\mathrm{tot}}),
+\end{equation}
+where $D_{\mathrm{tot}} = D_1 + D_2$, with $D_1 = \frac{1}{2}\ln\frac{0.75}{0.0975} + \frac{1 - 0.95 + 0.25}{1.5} - \frac{1}{2} \approx 0.72011041$ and $D_2 = \frac{2(0.81)}{0.19} = \frac{162}{19} \approx 8.52631579$.
+
+\emph{Step 2 (Diagonal optimality of unbinned Gaussian Han via Schur-complement coupling):} Let $\mathbf{V}$ be any jointly Gaussian auxiliary feasible for the unbinned Han branch, $I_P(\mathbf{V}; \mathbf{X}) \le r < \infty$. Replacing $\mathbf{V}$ by its linear sufficient statistic $\hat{\mathbf{X}} := \E_P[\mathbf{X} \mid \mathbf{V}]$ satisfies $\mathbf{V} - \hat{\mathbf{X}} - (\mathbf{X}, \mathbf{Y})$ and can only preserve or increase $\mathrm{Han}(\mathbf{V})$. Write $\Sigma := \Cov_P(\mathbf{X} \mid \mathbf{V}) = \begin{pmatrix} t_1 & s \\ s & t_2 \end{pmatrix}$. Since $I_P(\mathbf{V}; \mathbf{X}) = \frac{1}{2}\ln(1/\det\Sigma) \le r < \infty$, we have $0 \prec \Sigma \preceq I_2$ and $\det\Sigma = t_1 t_2 - s^2 \ge e^{-2r}$; hence $t_1 \in (0, 1]$ and the Schur complement $\tilde t_2 := t_2 - s^2/t_1 = (\det\Sigma)/t_1$ satisfies $\tilde t_2 \in (0, 1]$ and $t_1 \tilde t_2 = \det\Sigma \ge e^{-2r}$.
+
+Conditional on $\mathbf{V}$ under $P$, $\mathbf{X} - \bar{\mathbf{x}} \sim \N(0, \Sigma)$ and $\mathbf{Y} - \bar{\mathbf{y}} \sim \N(0, W)$, where $W = \begin{pmatrix} w_1 & a_1 a_2 s \\ a_1 a_2 s & w_2 \end{pmatrix}$ and $w_j = 1 - a_j^2 + a_j^2 t_j$. Construct an explicit feasible Gaussian coupling $\tilde P$ of $(\mathbf{X}, \mathbf{Y})$ given $\mathbf{V}$:
+\begin{itemize}
+  \item Draw $(X_1 - \bar{x}_1, Y_1 - \bar{y}_1)$ from the 1D optimal Han Gaussian coupling for $(a_1, b_1, t_1)$, with variances $(t_1, w_1)$ and covariance $u_1 > 0$.
+  \item Independently draw $(\tilde X_2, \tilde Y_2)$ centered Gaussian with $\Var(\tilde X_2) = \tilde t_2$, $\Var(\tilde Y_2) = \tilde w_2 := w_2 - a_1^2 a_2^2 s^2 / w_1$, and covariance $\tilde u_2 := -a_2 \tilde t_2$. Notice $\tilde w_2 - w(\tilde t_2) = a_2^2 s^2(t_1^{-1} - a_1^2/w_1) = \frac{a_2^2(1-a_1^2)s^2}{t_1 w_1} \ge 0$, so $\tilde t_2 \tilde w_2 - \tilde u_2^2 \ge \tilde t_2 w(\tilde t_2) - \tilde u_2^2 > 0$.
+  \item Set $X_2 - \bar{x}_2 := \frac{s}{t_1}(X_1 - \bar{x}_1) + \tilde X_2$ and $Y_2 - \bar{y}_2 := \frac{a_1 a_2 s}{w_1}(Y_1 - \bar{y}_1) + \tilde Y_2$.
+\end{itemize}
+All marginal covariances match $P$ identically, and the unit-lower-triangular change of variables gives $h_{\tilde P}(\mathbf{Y} \mid \mathbf{V}, \mathbf{X}) = h_{\tilde P}(Y_1 \mid \mathbf{V}, X_1) + h_{\tilde P}(\tilde Y_2 \mid \tilde X_2)$. The cross-covariance on coordinate~2 satisfies
+\[
+\E_{\tilde P}[X_2 Y_2]
+= a_2(1 - t_2) + \frac{a_1 a_2 s^2}{t_1 w_1} u_1 + \tilde u_2
+= a_2(1 - \tilde t_2) - \frac{a_2 s^2}{t_1}\!\left(1 - \frac{a_1 u_1}{w_1}\right) + \tilde u_2.
+\]
+Since $a_1, b_1 > 0$, we have $0 < a_1 u_1 < a_1\sqrt{t_1 w_1} < w_1$, so $1 - a_1 u_1/w_1 > 0$. Because $a_2 > 0$ and $b_2 < 0$ ($K_2 < 0$), the extra term in $-K_2 \E_{\tilde P}[X_2 Y_2]$ is $+K_2 \frac{a_2 s^2}{t_1}(1 - a_1 u_1/w_1) \le 0$. Likewise $\tilde w_2 \ge w(\tilde t_2)$ increases $h_{\tilde P}(\tilde Y_2 \mid \tilde X_2)$, decreasing $-h_{\tilde P}(\mathbf{Y} \mid \mathbf{V}, \mathbf{X})$. Thus
+\begin{equation}\label{eq:schur-ub}
+\mathrm{Han}(\mathbf{V}) \le D(\tilde P \,\|\, P_{\mathbf{V}\mathbf{X}} Q_{\mathbf{Y} \mid \mathbf{X}}) \le H(a_1, b_1, t_1) + H(a_2, b_2, \tilde t_2),
+\end{equation}
+with $r_1 := \frac{1}{2}\ln(1/t_1) \ge 0$, $\tilde r_2 := \frac{1}{2}\ln(1/\tilde t_2) \ge 0$, and $r_1 + \tilde r_2 = \frac{1}{2}\ln(1/\det\Sigma) \le r$.
+
+\emph{Step 3 (Analytic Legendre-transform affine upper bound):} Combining~\eqref{eq:binned-ub} and~\eqref{eq:schur-ub}, we bound $E_{\mathrm{G\text{-}SHA}}(r)$ uniformly over all $r \ge 0$ by $\frac{1}{2}r + \beta_2(1/2)$:
+\begin{enumerate}
+  \item \emph{Coordinate 1:} Substituting the suboptimal feasible choice $u = b_1 t$ into the 1D Han minimization yields $H(a_1, b_1, t) \le g(t) := K_1(b_1 - a_1)(1-t) + \frac{1}{2}\ln\frac{1 - b_1^2}{1 - a_1^2 + (a_1^2 - b_1^2)t}$ with $g(1) = 0$. Differentiating in $r_1$ ($t = e^{-2r_1}$) gives $\frac{\dd}{\dd r_1} g(e^{-2r_1}) = \frac{At}{B + Ct} - Dt$, where $A = C = a_1^2 - b_1^2 = 0.6525$, $B = 1 - a_1^2 = 0.0975$, and $D = \frac{2b_1(a_1 - b_1)}{1 - b_1^2} = 0.6$. Its global maximum over $t \ge 0$ is
+  \[
+  \alpha_{\max} = \frac{(\sqrt{A} - \sqrt{BD})^2}{C} = \frac{(\sqrt{0.6525} - \sqrt{0.0585})^2}{0.6525} \approx 0.49080570 < \frac{1}{2},
+  \]
+  so $H(a_1, b_1, e^{-2r_1}) \le \frac{1}{2}r_1$ for all $r_1 \ge 0$.
+  \item \emph{Coordinate 2:} By~\eqref{eq:anti-diag}, $H(0.9, -0.9, e^{-2r_2}) = D_2(1 - e^{-2r_2})$ with $D_2 = \frac{162}{19}$. Maximizing $D_2(1 - e^{-2r_2}) - \frac{1}{2}r_2$ over $r_2 \ge 0$ yields
+  \[
+  \beta_2\!\left(\tfrac{1}{2}\right) := D_2 - \frac{1}{4} - \frac{1}{4}\ln(4D_2) = \frac{162}{19} - \frac{1}{4} - \frac{1}{4}\ln\!\left(\frac{648}{19}\right) \approx 7.39395286.
+  \]
+  \item \emph{Binned branch:} $\sup_{r \ge 0}[\min(r, D_{\mathrm{tot}}) - \frac{1}{2}r] = \frac{1}{2}D_{\mathrm{tot}} \approx 4.62321310 < \beta_2(1/2)$.
+\end{enumerate}
+Hence $E_{\mathrm{G\text{-}SHA}}(r) \le \frac{1}{2}r + \beta_2(1/2)$ for every $r \ge 0$, and taking the concave envelope over arbitrary time-sharing preserves this affine upper bound: $E_{\mathrm{G\text{-}SHA}}^{\mathrm{ts}}(2.0) \le 1 + \beta_2(1/2) \approx 8.39395286$.
+
+\emph{Step 4 (Separate 1D achievability):} Applying Theorem~\ref{thm:scalar-full} independently to coordinate~1 at $r_1 = 0.34$ (binned Gaussian SHA, achieving $H(0.95, 0.5, t_{0.34}) \approx 0.23147733$) and to coordinate~2 at $r_2 = 1.66$ (unbinned Gaussian Han, achieving $\frac{162}{19}(1 - e^{-3.32}) \approx 8.21806533$) yields $E^*(2.0) \ge E_{\mathrm{sep}}(2.0) \ge 8.44954266 > 8.39395286$, proving~\eqref{eq:2d-gap}.
+\end{IEEEproof}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a unified, self-contained resolution of one-way scalar Gaussian distributed hypothesis testing via heat-flow and affine Schr\"odinger-bridge converses with explicit EPI/Fisher-information remainders, proved an exponential strong converse, derived exact closed-form water-filling for arbitrary multivariate Gaussian testing against dependence and hybrid Cartesian products, and proved analytically that single-letter Gaussian SHA breaks down already at $d = 2$.
+
+Three natural problems remain open:
+\begin{enumerate}
+  \item \emph{Parallel opposite-sign Gaussian sources with $a_1, a_2 \ne 0$:} In Theorem~\ref{thm:vector-tad}, the chain-rule coupling relies on $a_k = 0$ on coordinates $k \ge 2$ so that integrating out $X_k^n$ leaves $Y_k^n$ independent of $X_{<k}^n$. Determining the exact Stein exponent of two parallel opposite-sign channels with $a_1, a_2 \ne 0$ remains open.
+  \item \emph{Hybrid products with a weaker like-sign block ($0 < b_1 < a_1$):} Closing the second (binning) branch for $(0 < b_1 < a_1) \times \text{TAD}$ requires a multivariate extension of the reversible Ornstein--Uhlenbeck bound of Lemma~\ref{lem:ou-bound}.
+  \item \emph{Two-round interactive Gaussian testing against independence:} Even for $\rho_1 = 0$, proving a matching single-letter converse for $k = 2$ rounds of communication~\cite{XiangKim2013} remains open because conditioning on the first message destroys the memoryless Gaussian structure of the reverse channel.
+\end{enumerate}
+
+\begin{remark}[Verification Status]
+All proofs in Theorems~\ref{thm:affine-bridge}--\ref{thm:2d-subopt} and Proposition~\ref{prop:zero-rate} are completely analytic and self-contained, and every algebraic identity, zero-rate slope, and numerical bound in Theorem~\ref{thm:2d-subopt} has been independently cross-checked in 50-digit rational/decimal arithmetic. Machine-checked Lean~4 formalization of the main theorems is left for future work.
+\end{remark}
+
+\appendices
+
+\section{Like-Sign Block Converse and Reversible Ornstein--Uhlenbeck Bound}\label{app:like-sign}
+
+\begin{proposition}[Like-Sign Fisher-Information Block Converse]\label{prop:like-sign}
+Let $a, b \in (-1, 1)$ satisfy $ab > 0$ and $a \ne b$. For every $n \ge 1$ and every finite-alphabet encoder $M$ with $M - X^n - Y^n$ under $P$ and $Q$ and $P_{M X^n} = Q_{M X^n}$, let $t \in (0, 1]$ solve $C(a, t) = \frac{1}{n}I_P(M; X^n \mid Y^n)$. Then
+\begin{equation}\label{eq:like-sign-converse}
+\frac{1}{n}D(P_{MY^n} \,\|\, Q_{MY^n})
+\;\le\; \frac{1}{n}\E_M\!\left[\inf_{\pi \in \Pi(\mu_M, \nu_M)} D\big(\pi \,\|\, \mu_M \otimes Q_{Y^n \mid X^n}\big)\right]
+\;\le\; H(a, b, t) - \mathcal{D}_n(M),
+\end{equation}
+where $\mu_m := P_{X^n \mid M=m}$, $\nu_m := P_{Y^n \mid M=m}$, and $\mathcal{D}_n(M) := \frac{1}{8}\int_0^S (1 - v'(s))^2[\frac{1}{t + v(s)} - J(v(s))]\dd s \ge 0$, with $S := (1-b^2)/(ab) > 0$, $T := (1-a^2)/a^2 > 0$, and $J(v)$ denoting the per-coordinate conditional Fisher information of $X^n + \sqrt{v}\,N^n$ given $M$.
+\end{proposition}
+
+\begin{IEEEproof}
+Rescale $Z^n := Y^n / a$, so under $P$, $Z^n = X^n + \sqrt{T}\, N_P^n$. Because the cross terms in $Q_{Z^n \mid X^n}$ and $L_S$ coincide, $\frac{\dd Q_{Z^n \mid X^n}}{\dd L_S}(z \mid x) = \exp(A(x) + B(z))$ for quadratic polynomials $A, B$, where the quadratic coefficient of $B$ is $\beta_B := \frac{ab - a^2}{2(1-b^2)}$, satisfying $\frac{1}{2S} - \beta_B = \frac{ab}{2(1-b^2)} - \frac{ab - a^2}{2(1-b^2)} = \frac{a^2}{2(1-b^2)} > 0$. Put $F := \frac{1}{n}\E_P[A(X^n) + B(Z^n)]$, independent of $M$. By pointwise data processing and Lemma~\ref{lem:eot-duality} (applied with reference kernel $Q_{Z^n \mid X^n}$), for every $\{f_m\} \subset C_c^\infty(\R^n)$ and $g_m := f_m + B$,
+\[
+\E_P\!\left[f_M(Z^n) - \ln\big(Q_{Z^n \mid X^n} e^{f_M}\big)(X^n)\right]
+= \E_P\!\left[g_M(Z^n) - \ln\big(L_S e^{g_M}\big)(X^n)\right] - nF.
+\]
+By de Bruijn's identity and Stam's inequality~\cite{Stam1959,Rioul2011}, $\int_0^T J(v)\dd v = \ln(1 + T/t)$ and $1/J(v) - v$ is nondecreasing (averaging conditional Stam bounds via concavity of $j \mapsto j/(1 + hj)$). Thus $\phi(v) := \frac{1}{t+v} - J(v)$ changes sign at most once from negative to positive on $[0, T]$, integrates to $0$ on $[0, T]$, and is nonnegative on $[T, \infty)$.
+
+Set $c := u/a > 0$, so $c(c + S) = t(t + T)$, $\lambda := (c/t - 1)/S$, and $t + v(s) := t(1 + \lambda s)^2 + s(1 + \lambda s)$ on $[0, S]$. Then $v(0) = 0$, $v(S) = T$, $v'(0) > 0$, and $v''(s) = 2\lambda(1 + t\lambda)$ has constant sign, so $v(s) > 0$ on $(0, S]$. Defining $U_m(s, x) := \ln(L_{S-s} e^{g_m})(x)$, completing the square in $B$ shows $|\nabla U_m(s, x)| \le C(1 + \|x\|)$ and $|\Delta U_m(s, x)| \le C(1 + \|x\|^2)$ uniformly on $[0, S] \times \R^n$. Differentiating $\E[U_M(s, X^n + \sqrt{v(s)}\, N^n)]$ via Stein's lemma (as in Theorem~\ref{thm:affine-bridge} Step~2) gives
+\[
+\frac{\dd}{\dd s}\E[U_M(s, X^n + \sqrt{v(s)}\, N^n)]
+\le \frac{n}{8}(1 - v'(s))^2 J(v(s)).
+\]
+Integrating over $[0, S]$ and adding and subtracting $\frac{1}{8}(1 - v'(s))^2/(t + v(s))$ gives $\frac{1}{n}\E_P[g_M(Z^n) - \ln(L_S e^{g_M})(X^n)] - F \le \int_0^S \frac{(1-v')^2}{8(t+v)}\dd s - F - \mathcal{D}_n(M)$. Direct integration using $v' - 1 = 2\lambda(t + v)/(1 + \lambda s)$ evaluates the first integral to $\frac{1}{2}[t\lambda^2 S + \lambda S - \ln(1 + \lambda S)] = H(a, b, t) + F$. Finally, let $s_1 \in (0, S]$ be the first hit of $T$ by $v(s)$. On $[s_1, S]$, $v(s) \ge T$ so $\phi(v(s)) \ge 0$. On $[0, s_1]$, $v'$ moves monotonically away from $1$, so $\omega(v) := (1 - v')^2 / v' = v' + 1/v' - 2$ is nondecreasing on $[0, T)$; at the unique sign change $v_0 \in [0, T]$ of $\phi$, $(\omega(v) - \omega(v_0))\phi(v) \ge 0$ everywhere (even at the critical boundary $v'(S) = 0$, $(1 - v')^2 J(v)$ is integrable on $[0, S]$), proving $\mathcal{D}_n(M) \ge 0$.
+\end{IEEEproof}
+
+\begin{lemma}[Reversible Ornstein--Uhlenbeck Bound for $0 < |b| < |a|$]\label{lem:ou-bound}
+If $ab > 0$ and $|b| < |a|$, then for every finite-alphabet encoder $M$ with $M - X^n - Y^n$ and $P_{M X^n} = Q_{M X^n}$,
+\[
+D(P_{MY^n} \,\|\, Q_{MY^n}) \le I_P(M; Y^n).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Put $\rho := \sqrt{b/a} \in (0, 1)$ and let $P_\rho$ denote the Ornstein--Uhlenbeck semigroup on $\R^n$ with correlation $\rho$, which is self-adjoint in $L^2(\gamma_n)$. For each $m$ with $p_m > 0$, let $h_m := \frac{\dd P_{Y^n \mid M=m}}{\dd\gamma_n} \le p_m^{-1}$. Since $Q_{Y^n \mid X^n}$ is obtained by passing $P_{Y^n \mid X^n}$ through $P_\rho^2$, we have $\frac{\dd Q_{Y^n \mid M=m}}{\dd\gamma_n} = P_\rho^2 h_m$. Thus
+\[
+I_P(M; Y^n) - D(P_{MY^n} \,\|\, Q_{MY^n}) = \sum_m p_m \int_{\R^n} h_m \ln(P_\rho^2 h_m)\dd\gamma_n.
+\]
+For any $\epsilon > 0$, put $h_{m,\epsilon} := h_m + \epsilon \in [\epsilon, p_m^{-1} + \epsilon]$. By Jensen's inequality on concave $\ln$ (giving $\ln(P_\rho(P_\rho h_{m,\epsilon})) \ge P_\rho \ln(P_\rho h_{m,\epsilon})$), self-adjointness of $P_\rho$, and Jensen's inequality on convex $u \mapsto u\ln u$,
+\begin{align*}
+\int h_m \ln(P_\rho^2 h_m + \epsilon)\dd\gamma_n
+&= \int h_{m,\epsilon} \ln(P_\rho^2 h_{m,\epsilon})\dd\gamma_n - \epsilon \int \ln(P_\rho^2 h_m + \epsilon)\dd\gamma_n \\
+&\ge \int (P_\rho h_{m,\epsilon})\ln(P_\rho h_{m,\epsilon})\dd\gamma_n - \epsilon \ln(p_m^{-1} + \epsilon) \\
+&\ge (1 + \epsilon)\ln(1 + \epsilon) - \epsilon \ln(p_m^{-1} + \epsilon) \xrightarrow{\epsilon \downarrow 0} 0,
+\end{align*}
+using $\int P_\rho h_{m,\epsilon}\dd\gamma_n = 1 + \epsilon$. Monotone convergence as $\epsilon \downarrow 0$ (since $\ln(P_\rho^2 h_m + \epsilon) \le \ln(p_m^{-1} + 1)$) gives $\int h_m \ln(P_\rho^2 h_m)\dd\gamma_n \ge 0$ for every $m$.
+\end{IEEEproof}
+
+\section{Self-Contained Continuous Gaussian SHA Achievability}\label{app:ach}
+
+\begin{proposition}[Continuous Gaussian Achievability]\label{prop:cont-ach}
+For every $a, b \in (-1, 1)$ with $a \ne b$ and every $R > 0$ ($r = R \ln 2$), $E^*(R; a, b) \ge H(a, b, t_R)$, where $t_R$ is specified in Theorem~\ref{thm:scalar-full}.
+\end{proposition}
+
+\begin{IEEEproof}
+Fix any $t \in (0, 1)$. For integer $k \ge 1$, set $\Delta_k := 2^{-k}$, $L_k := k$, and define the clipped rounding-toward-zero quantizer $q_k : \R \to \cG_k := \{j\Delta_k : j \in \mathbb{Z},\ |j\Delta_k| \le L_k\}$ by
+\[
+q_k(x) := \sgn(x)\,\Delta_k \left\lfloor \frac{\min(|x|, L_k)}{\Delta_k} \right\rfloor.
+\]
+Then $|q_k(x)| \le |x|$ everywhere and $q_k(x) \to x$ everywhere. Let $N \sim \N(0, 1)$ be independent of $(X, Y)$ and set $X_k := q_k(X)$, $Y_k := q_k(Y)$, $\tilde V_k := \sqrt{1-t}\,X_k + \sqrt{t}\,N$, $V_k := q_k(\tilde V_k)$, and $V := \sqrt{1-t}\,X + \sqrt{t}\,N$. Denote the induced finite-alphabet laws by $P^{(k)}_{VXY}$ and $Q^{(k)}_{XY}$.
+
+1) \emph{Exact Markov chain and rate convergence:} Clearly $V_k - X_k - Y_k$ under both $P$ and $Q$, with full support on $\cG_k^3$. Since $|X_k| \le |X|$ and $q_k$ is odd, $\E[X_k] = 0$ and $\Var(X_k) \le 1$, so data processing and Gaussian maximum entropy give $I_P(V_k; X_k) \le I_P(\tilde V_k; X_k) = h(\tilde V_k) - \frac{1}{2}\ln(2\pi e t) \le \frac{1}{2}\ln(1/t) = I_P(V; X)$. By a.s.\ convergence and weak lower semicontinuity of mutual information, $I_P(V_k; X_k) \to I_P(V; X)$. Similarly, $I_P(V_k; Y_k) \le h(\tilde V_k) - h(\tilde V_k \mid Y)$ with $h(\tilde V_k) \le h(V)$. Given $Y = y$, the density $p_{k,y}(v) := \E[\phi_t(v - \sqrt{1-t}\,X_k) \mid Y = y] \le (2\pi t)^{-1/2}$ converges pointwise to $p_y(v)$ by bounded convergence, so Fatou's lemma applied to $F_k(v, y) := p_{k,y}(v)\ln((2\pi t)^{-1/2}/p_{k,y}(v)) \ge 0$ gives $\liminf h(\tilde V_k \mid Y) \ge h(V \mid Y)$, whence $I_P(V_k; Y_k) \to I_P(V; Y)$ and $I_P(V_k; X_k \mid Y_k) \to C(a, t)$.
+
+2) \emph{Weak convergence and Prokhorov tightness:} Coupling $Y^Q = bX + \sqrt{1-b^2}\,Z$ with $Z \sim \N(0,1)$ independent of $(X, N)$ shows $(V_k, X_k, q_k(Y^Q)) \sim P^{(k)}_{VX} Q^{(k)}_{Y \mid X} \Rightarrow P_{VX} Q_{Y \mid X}$. Consider the finite-alphabet Han and SHA minimizations
+\[
+E_{1,k} := \min_{\substack{\tilde P^{(k)}_{VX} = P^{(k)}_{VX} \\ \tilde P^{(k)}_{VY} = P^{(k)}_{VY}}} D\big(\tilde P^{(k)} \,\|\, P^{(k)}_{VX} Q^{(k)}_{Y \mid X}\big),
+\qquad
+D_{\mathrm{bin},k} := \min_{\substack{\tilde P^{(k)}_{VX} = P^{(k)}_{VX},\; \tilde P^{(k)}_Y = P^{(k)}_Y \\ I_{\tilde P^{(k)}}(V;Y) \le I_{P^{(k)}}(V;Y)}} D\big(\tilde P^{(k)} \,\|\, P^{(k)}_{VX} Q^{(k)}_{Y \mid X}\big).
+\]
+Every minimizer $\tilde P^{(k)}$ has $\E_{\tilde P^{(k)}}[V^2 + X^2 + Y^2] \le 3$, so $\{\tilde P^{(k)}\}$ is tight on $\R^3$. By Prokhorov's theorem and joint lower semicontinuity of KL divergence~\cite{Posner1975,DupuisEllis1997}, $\liminf E_{1,k}$ and $\liminf D_{\mathrm{bin},k}$ are bounded below by their continuous counterparts.
+
+3) \emph{Gaussian evaluation and coding:} For any feasible continuous law $\tilde P$, replacing $\tilde P$ by the zero-mean Gaussian $\tilde P^G$ with identical covariance preserves $\tilde P_{VX}$, $\tilde P_Y$, $\tilde P_{VY}$ (if Gaussian), and $\E[(Y - bX)^2]$ while increasing $h(V,X,Y)$ and $h(V,Y)$, hence lowering both $D(\tilde P \,\|\, P_{VX} Q_{Y \mid X})$ and $I_{\tilde P}(V; Y)$. Optimizing over $u = \Cov_{\tilde P^G}(X, Y \mid V)$ evaluates the continuous $E_1$ to $H(a, b, t)$, while convexity in $\rho = \E[VY] \in [-|a|\sqrt{1-t}, |a|\sqrt{1-t}]$ (vanishing at $\rho = b\sqrt{1-t}$) evaluates continuous $D_{\mathrm{bin}}$ to $0$ when $|b| < |a|$ and to $H(a, b, t)$ when $|b| > |a|$ ($ab > 0$). Preprocessing $X^n \mapsto q_k(X^n)$ and $Y^n \mapsto q_k(Y^n)$ turns any finite-alphabet Han~\cite{Han1987} or SHA~\cite{ShimokawaHanAmari1994} code into a valid continuous-alphabet test; sending $k \to \infty$ then $t \downarrow t_R$ achieves $E^*(R; a, b) \ge H(a, b, t_R)$.
+\end{IEEEproof}
+
+\section{Proof of the Exponential Strong Converse (Theorem~\ref{thm:strong-converse})}\label{app:strong}
+
+\begin{IEEEproof}
+Constants in $O(\cdot)$ below depend only on $(a, b, R)$. For a possibly randomized encoder and decoder with null acceptance $p > 0$ and alternative acceptance $\beta$, first fix a realization of any encoder randomness with null acceptance $p' \ge p/2$ and alternative acceptance $\beta' \le 4\beta/p$ (such a realization exists because $\Pr(p_U \ge p/2) \ge p/2$ while $\Pr(\beta_U > 4\beta/p) < p/4$ by Markov's inequality), and then threshold the decoder acceptance probability at $p'/2$ to obtain a deterministic encoder $f$ and deterministic acceptance regions $\{A_m\}$ with null acceptance $p'' \ge p'/2 \ge p/4$ and alternative acceptance $\beta'' \le 2\beta'/p' \le 16\beta/p^2$ (absorbing $\ln(16/p^2)$ into $O(k)$ with $k = \ln(8/p) \ge \ln 8$). Let $P_x := P_{Y^n \mid X^n = x}$ and $Q_x := Q_{Y^n \mid X^n = x}$, and let $B \subset \R^n$ be the Euclidean ball of radius $4\sqrt{n + k}$. By the Gaussian chi-squared MGF, $P(X^n \notin B) = P(Y^n \notin B) \le e^{-2(n+k)}$. On $B \times B$, the log likelihood ratio is $O(n+k)$, so $\ln(1/\beta) = O(n+k)$, proving~\eqref{eq:strong-converse} immediately if $k > n$.
+
+Assume $k \le n$. Intersect each acceptance region $A_m$ with $B$. Truncating both $X^n$ and $Y^n$ to $B$ loses at most $2e^{-2(n+k)} \le p/32$ of null acceptance, removing inputs with $P_x(A_{f(x)}) < p/16$ loses at most $p/16$, and Markov's inequality (using $P_{X^n} = Q_{X^n}$) excludes at most $p/16$ of $P$-mass where $Q_x(A_{f(x)}) > 16\beta''/p$. Hence there exists $G \subset B$ with $P(X^n \in G) \ge p/4 - p/32 - p/16 - p/16 = 3p/32 \ge p/16$ on which $P_x(A_{f(x)}) \ge p/16$ and $Q_x(A_{f(x)}) \le 16\beta''/p \le 256\beta/p^3$.
+
+Define a modified encoder $W$ as follows: for $x \in B$, pick $x' \in G$ (from a fixed countable dense subset of $G$) with $\|x - x'\| \le \dist(x, G) + 1$ and send $W = (f(x'), j)$ where $j := \max(1, \lceil \|x - x'\| \rceil) \in \{1, \dots, \lceil 8\sqrt{2n} \rceil + 1\}$; for $x \notin B$, send a special symbol $\perp$ (and set $j = 0$). This multiplies the alphabet size by $O(\sqrt{n})$. By Gaussian concentration for the $1$-Lipschitz function $\dist(\cdot, G)$ with $P(G) \ge p/16$, we have $\E[j^2] = O(k)$.
+
+On any ordinary cell $W = (m, j)$ of positive mass, every $x$ in the cell has a witness $x' \in G$ with $f(x') = m$ and $\|x - x'\| \le j$. Cauchy--Schwarz with $\E_{P_x}[(\dd P_{x'}/\dd P_x)^2] = \exp(\frac{a^2}{1-a^2}\|x - x'\|^2)$ yields $P_x(A_m) \ge e^{-O(k + j^2)}$, while comparing the Gaussian densities $Q_x$ and $Q_{x'}$ on $B$ gives $Q_x(A_m) \le \beta e^{O(k + \sqrt{n}\,j)}$. Let $\mu, \nu$ be the null and alternative output mixtures in cell $W = (m, j)$, and form $\tilde\mu$ by conditioning each component $P_x$ on $A_m$ before mixing with unchanged weights. Convexity of KL gives $D(\tilde\mu \,\|\, \mu) \le O(k + j^2)$, while support on $A_m$ gives $D(\tilde\mu \,\|\, \nu) \ge \ln(1/\beta) - O(k + \sqrt{n}\,j)$. Hence $\E_{\tilde\mu}[\ell] \ge \ln(1/\beta) - O(k + j^2 + \sqrt{n}\,j)$ where $\ell := \ln(\dd\mu/\dd\nu)$.
+
+Because every input in the cell lies in $B$, the Gaussian mixture score formula gives $|\nabla \ell(y)| = O(\sqrt{n} + \|y\|)$ and $|\ell(y)| = O(n + \|y\|^2)$. Let $\tilde\ell(y) := \ell(\Pi_{12\sqrt{n}}(y))$ be the composition with Euclidean projection onto the ball of radius $12\sqrt{n}$. Then $\tilde\ell$ is $O(\sqrt{n})$-Lipschitz on $\R^n$, agrees with $\ell$ on $A_m \subset B$, and satisfies $|\E_{P_x}[\ell - \tilde\ell]| = O(n e^{-c_0 n})$ for each $x \in B$. By Gaussian Lipschitz concentration~\cite{LiuVanHandelVerdu2019}, conditioning $P_x$ on $A_m$ increases the mean of $\tilde\ell$ by at most $O(\sqrt{n \ln(1/P_x(A_m))}) = O(\sqrt{nk} + \sqrt{n}\,j)$. Averaging over $x$ in the cell yields
+\[
+D(\mu \,\|\, \nu) = \E_\mu[\ell] \ge \ln(1/\beta) - O\big(k + j^2 + \sqrt{nk} + \sqrt{n}\,j\big).
+\]
+Averaging over all cells (discarding $\perp$ at cost $P(B^c)\ln(1/\beta) = O(1)$) gives $D(P_{WY^n} \,\|\, Q_{WY^n}) \ge \ln(1/\beta) - O(\sqrt{nk} + k)$. Padding the block by $O_R(\ln(n+1))$ ignored samples restores the rate constraint $|W| \le \lfloor 2^{(n + O_R(\ln(n+1)))R} \rfloor$, so Theorem~\ref{thm:scalar-full}'s block divergence converse gives $D(P_{WY^n} \,\|\, Q_{WY^n}) \le n E^*(R; a, b) + O_{a,b,R}(\ln(n+1))$, proving~\eqref{eq:strong-converse}.
+\end{IEEEproof}
+
+\section{Fenchel--Moreau Strong Duality and Measurable Selection for Entropic Optimal Transport}\label{app:eot}
+
+\begin{lemma}[EOT Strong Duality and Borel Selection]\label{lem:eot-duality}
+Fix $S_0 > 0$ and a probability measure $\nu \in \cP_2(\R^n)$ with $D(\nu \,\|\, \gamma_n) < \infty$ (in particular, any Gaussian measure or any Gaussian convolution of a $\cP_2(\R^n)$ measure). For $\mu \in \cP_2(\R^n)$, define $\mathcal{J}(\mu) := \inf_{\pi \in \Pi(\mu, \nu)} D(\pi \,\|\, \mu \otimes L_{S_0})$. Then
+\begin{equation}\label{eq:eot-dual}
+\mathcal{J}(\mu) = \sup_{f \in C_c^\infty(\R^n)} \left\{\int_{\R^n} f\dd\nu - \int_{\R^n} \ln(L_{S_0} e^f)\dd\mu\right\}
+\end{equation}
+(indeed~\eqref{eq:eot-dual} holds for every $\nu \in \cP(\R^n)$). Moreover, for every $\mu \in \cP_2(\R^n)$ the infimum is attained at a unique coupling $\pi^*(\mu) \in \Pi(\mu, \nu)$, and for fixed $\nu$ the map $\mu \mapsto \pi^*(\mu)$ is Borel measurable from $\cP_2(\R^n)$ to $\cP(\R^n \times \R^n)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $\mu \in \cP_2(\R^n)$ and define $\mathcal{F} : \cM_b(\R^n) \to [0, \infty]$ on the space of finite signed Borel measures (equipped with the weak topology $\sigma(\cM_b(\R^n), C_b(\R^n))$, whose continuous dual is $C_b(\R^n)$~\cite[Thm.~3.10]{Rudin1991}) by $\mathcal{F}(\tilde\nu) := \inf_{\pi \in \Pi(\mu, \tilde\nu)} D(\pi \,\|\, \mu \otimes L_{S_0})$ for $\tilde\nu \in \cP(\R^n)$ and $+\infty$ otherwise. Then $\mathcal{F}$ is proper ($\mathcal{F}(\mu * L_{S_0}) = 0$) and convex (by joint convexity of KL). Because $\cP(\R^n)$ is $\sigma(\cM_b, C_b)$-closed and its subspace topology is the metrizable narrow topology, every sublevel set $\{\tilde\nu \in \cP(\R^n) : \mathcal{F}(\tilde\nu) \le c\}$ is closed by Prokhorov tightness of $\{\pi_j\}$ and weak lower semicontinuity of KL~\cite{DupuisEllis1997}. Thus $\mathcal{F}$ is $\sigma(\cM_b, C_b)$-lower semicontinuous.
+
+For any $f \in C_b(\R^n)$, disintegrating $\pi(\dd x, \dd z) = \mu(\dd x)\pi_x(\dd z)$ yields
+\begin{align*}
+\mathcal{F}^*(f)
+&= \sup_{\tilde\nu \in \cP(\R^n)}\!\left\{\int f\dd\tilde\nu - \mathcal{F}(\tilde\nu)\right\} \\
+&= \sup_{\text{kernels }\pi_x}\int \mu(\dd x)\!\left\{\int f(z)\,\pi_x(\dd z) - D\big(\pi_x \,\|\, L_{S_0}(x, \cdot)\big)\right\} \\
+&= \int \ln(L_{S_0} e^f)\dd\mu,
+\end{align*}
+attained pointwise by the Gibbs kernel $\pi_x^*(\dd z) = \frac{e^{f(z)}}{(L_{S_0} e^f)(x)} L_{S_0}(x, \dd z)$. By the Fenchel--Moreau biduality theorem, $\mathcal{J}(\mu) = \mathcal{F}(\nu) = \sup_{f \in C_b(\R^n)}\{\int f\dd\nu - \int \ln(L_{S_0} e^f)\dd\mu\}$. Approximating any $f \in C_b(\R^n)$ pointwise by uniformly bounded $f_j \in C_c^\infty(\R^n)$ and applying dominated convergence gives~\eqref{eq:eot-dual}.
+
+Finally, $\mu \otimes \nu$ has finite KL to $\mu \otimes L_{S_0}$ (as $\mu, \nu \in \cP_2(\R^n)$ and $D(\nu \,\|\, \gamma_n) < \infty$), $\Pi(\mu, \nu)$ is weakly compact, and $\pi \mapsto D(\pi \,\|\, \mu \otimes L_{S_0})$ is strictly convex and lower semicontinuous, ensuring a unique minimizer $\pi^*(\mu)$. Because $\cP_2(\R^n) = \bigcup_{M=1}^\infty \{\mu : \int \|x\|^2 \dd\mu \le M\}$ is $F_\sigma$ (hence Borel) in $\cP(\R^n)$, $(\mu, \pi) \mapsto D(\pi \,\|\, \mu \otimes L_{S_0})$ is Borel, and $\mathcal{J}(\mu)$ is a countable supremum over a dense countable subset $\mathcal{D} \subset C_c^\infty(\R^n)$, the graph $\{(\mu, \pi^*(\mu)) : \mu \in \cP_2(\R^n)\}$ is a Borel subset of the Polish product $\cP(\R^n) \times \cP(\R^n \times \R^n)$. By the Lusin--Suslin theorem~\cite[Thm.~15.1]{Kechris1995}, $\mu \mapsto \pi^*(\mu)$ is Borel measurable. The same duality and attainment proof applies verbatim when $L_{S_0}(x, \cdot)$ is replaced by any nondegenerate Gaussian transition kernel $Q_{Z^n \mid X^n}(\cdot \mid x) = \N(\rho x, \sigma^2 I_n)$ ($\sigma > 0$).
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and high-precision numerical cross-checks by independent AI referee
+agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

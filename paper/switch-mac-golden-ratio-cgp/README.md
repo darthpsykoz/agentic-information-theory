@@ -1,0 +1,9 @@
+# Gel'fand–Pinsker Coding on the Binary Switch Multiple-Access Channel with Common State: The Golden-Ratio Sum Rate
+
+**Plain-language summary:** Two transmitters share a channel to one receiver. A random fair coin, which both transmitters know in advance for the whole transmission but the receiver never sees, decides at each time which transmitter's bit gets through. How fast can the pair send independent messages? The exact answer is unknown. The best tools for such problems are "Gel'fand–Pinsker" binning schemes, which hide information in the choice among many candidate codewords. This note computes exactly the best rate that two standard versions of these schemes can reach on this simple channel. If each transmitter works alone, the best total rate is log2(3/2), about 0.585 bit per use. If both transmitters first agree on a common rough description of the coin sequence, which they can do because both know it, the best total rate rises to log2 of the golden ratio, about 0.694 bit per use, and no choice of codebook structure within that scheme does better. The upper bound comes from averaging two of the scheme's rate constraints, which makes the cost of the common description cancel. What remains is an entropy inequality in five numbers whose maximum is the entropy of binary sequences with no two consecutive ones. That inequality and its equality case are verified in Lean 4; the steps that connect it to the coding schemes are proved on paper. Anyone who wants to beat 0.694 bit on this channel must use a different kind of scheme, for example one that spans several blocks or uses structured codes.
+
+The [manuscript](main.pdf) and its [review ledger](REVIEW.md) give the results, the proof scope and the verification details. Compile the paper from this directory with the following command.
+
+```sh
+tectonic -X compile main.tex
+```

@@ -1,0 +1,1489 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Capacity Phase Transition, Infinite Support, and Omission Structure of the Binary Single-Duplication Sticky Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Sticky channel, binary duplication channel, synchronization channels, channel capacity, phase transition, convex duality, infinite support, Runge approximation}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Zpos}{\mathbb{Z}_{\ge 1}}
+\newcommand{\Ddisk}{\mathbb{D}}
+\newcommand{\Qcr}{Q^{\mathrm{CR}}}
+\newcommand{\Runif}{R_{\mathrm{unif}}}
+\newcommand{\Cdup}{C_{\mathrm{dup},1}}
+\emergencystretch=1.5em
+
+\title{Exact Capacity Phase Transition, Infinite Support, and Omission Structure of the Binary Single-Duplication Sticky Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the certified numerical brackets are validated
+by exact outward-rounded integer interval arithmetic, and all analytical proofs were audited by
+independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/single-duplication-sticky-capacity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Capacity Phase Transition of the Binary Single-Duplication Sticky Channel}{Capacity Phase Transition of the Binary Single-Duplication Sticky Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact capacity regime, support phase transition, and endpoint asymptotics of the
+binary single-duplication (Bernoulli-1) sticky channel, in which each input bit is independently
+transmitted once with probability $1-p$ or twice with probability $p \in (0,1)$. First, we prove
+that for every $p \in (0,1)$ the single-letter run-length capacity is attained by a unique
+finite-mean input distribution $P^*$ with infinite support, establish an explicit exponential
+rate bound for finite run-length truncation, show that $P^*$ is active on a growing initial
+interval near both endpoints, and derive the exact second-order capacity and optimizer expansion
+as $q = 1-p \downarrow 0$. Second, using a Poisson-point-process Hausdorff moment representation
+for the Cheraghchi--Ribeiro dual output family and exact square-root rationalization of its
+quadratic inverse generating function, we prove a sharp phase transition at a unique threshold
+$p_* \in (0, 3-2\sqrt{2})$: for all $p \in (0, p_*]$, the Cheraghchi--Ribeiro upper bound is
+exact and $P^*$ has full support on all positive integers, whereas for all $p > p_*$ the bound
+is strictly loose, refuting an unrestricted full-support claim in the literature. Certified
+integer interval arithmetic yields $0.116921059105 < p_* < 0.116921059106$ and
+$0.740562685327 < C_{\mathrm{dup},1}(1/10) < 0.740562685328$ bits per input bit. Third, combining
+Runge approximation, cusp smoothing, and a purely analytical Cassini-oval connectivity lemma, we
+prove that $P^*$ omits infinitely many run lengths throughout $(p_*, 1/3]$. Finally, we quantify
+the super-exponential onset of the capacity gap and the $\Theta(\ln(1/\delta)/\delta)$ scaling
+of the first omitted run length as $p \downarrow p_*$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Binary duplication channel, channel capacity, convex duality, infinite support, phase transition,
+Runge approximation, sticky channel, synchronization errors.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{C}{hannels} with synchronization errors, including symbol deletions, insertions,
+and duplications, occupy a central position in Shannon theory since Dobrushin's coding
+theorem~\cite{Dobrushin1967}, yet exact single-letter capacity characterizations remain notoriously
+scarce~\cite{MercierBhargavaTarokh2010,CheraghchiRibeiro2021}. Among all synchronization models,
+\emph{sticky} (or \emph{duplication}) channels, in which every transmitted bit is independently
+repeated at least once and runs never disappear, form the cleanest analytical testing ground.
+Because alternating runs of zeros and ones are preserved one-to-one between input and output,
+the capacity of any i.i.d.\ sticky channel reduces to a single-letter fractional optimization over
+input run-length laws~\cite{DrineaMitzenmacher2007,Mitzenmacher2008,MercierBhargavaTarokh2010}.
+
+This paper studies the simplest nontrivial member of this class: the \emph{binary
+single-duplication (elementary) sticky channel} with duplication parameter $p \in (0,1)$. Each
+input bit $x_i \in \{0,1\}$ is independently output once as $x_i$ with probability $q := 1-p$, or
+twice as $x_i x_i$ with probability $p$. An input run of length $L \in \Zpos$ therefore produces
+an output run of length $S = L + \mathrm{Bin}(L, p)$, and the channel capacity in bits per input
+bit is
+\begin{equation}\label{eq:cap-def}
+  \Cdup(p) = \sup_{P} \frac{I_2(L; S)}{\E_P[L]},
+\end{equation}
+where the supremum ranges over all probability distributions $P$ on $\Zpos$ with finite mean
+$\E_P[L] < \infty$~\cite{Mitzenmacher2008,MercierBhargavaTarokh2010}. Despite the elementary
+single-letter form~\eqref{eq:cap-def}, neither a closed-form expression for $\Cdup(p)$ on any
+open parameter interval nor a characterization of the support of the optimal run-length
+distribution $P^*$ was previously known.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+Early lower bounds for deletion and duplication channels were developed via Markov and
+run-length coding in Drinea and Mitzenmacher~\cite{DrineaMitzenmacher2007}, while
+Mitzenmacher~\cite{Mitzenmacher2008} formulated the single-letter run-length reduction for sticky
+channels, computed Blahut--Arimoto lower bounds over finitely truncated run lengths together with
+numerical dual upper bounds, noted that input-length truncation strictly lowers capacity
+(\cite[p.~74]{Mitzenmacher2008}), and observed empirically that finite-truncation lower bounds
+and dual upper bounds lie remarkably close at small $p$ (e.g., $\Cdup(0.1) \ge 0.7405$ bits per
+input bit). Related synchronization-channel bounds and surveys were given by Mercier, Bhargava,
+and Tarokh~\cite{MercierBhargavaTarokh2010}, Fertonani and Duman~\cite{FertonaniDuman2010}, and
+Cheraghchi and Ribeiro~\cite{CheraghchiRibeiro2021}.
+
+A major analytical advance was achieved by Cheraghchi~\cite{Cheraghchi2019} and Cheraghchi and
+Ribeiro~\cite{CheraghchiRibeiro2019}, who introduced a convex-duality framework matching row
+entropies $H(W_n)$ to expectations of a lifted output score $h_s$. For the elementary duplication
+channel, normalizing their output family produces a probability distribution $\Qcr_s = m_s \rho^s$
+on $\Zpos$ and a sharp scalar upper bound $U(p) = -(1+p)\ln \rho(p)$ in nats per input bit
+(giving $\Cdup(0.1) \le 0.7406$ bits per input bit in~\cite[Table~II]{CheraghchiRibeiro2019}).
+Crucially, Cheraghchi and Ribeiro asserted in~\cite[Remark~9]{CheraghchiRibeiro2019} that the
+capacity-achieving input distribution of the elementary duplication channel has full support on
+$\Zpos$ without imposing any restriction on $p$. More recently, exact sticky-channel capacities
+were obtained for specialized zero-error run-length-limited repetition laws by
+Kova{\v c}evi{\'c}~\cite{Kovacevic2026} and for run-length-independent additive-noise sticky
+channels by Bouette, Pearson, Con, and Ribeiro~\cite{Bouette2026}; neither family encompasses the
+i.i.d.\ per-bit Bernoulli duplication channel.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison of Prior Art and Present Results for the Binary Single-Duplication Sticky Channel}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}@{}}
+\toprule
+Question / Regime & Strongest Prior Result & Present Paper \\
+\midrule
+Optimal support size & Unresolved; truncation drops rate~\cite{Mitzenmacher2008} & Unique $P^*$, infinite support $\forall\,p\in(0,1)$ (Thm.~\ref{thm:existence}) \\
+Truncation error $c - c_N$ & Numerical convergence only~\cite{Mitzenmacher2008} & $0 < c - c_N \le \ln\bigl(1 + \frac{e^{-c_N(N+1)}}{1-e^{-c_N}}\bigr)$ (Thm.~\ref{thm:existence}) \\
+Exact capacity on $(0, p_*]$ & Bounds $[0.7405, 0.7406]$ at $p=0.1$~\cite{Mitzenmacher2008,CheraghchiRibeiro2019} & Exact $c(p) = U(p)$, certified $p_*$ \& $\Cdup(0.1)$ (Thm.~\ref{thm:phase}, Prop.~\ref{prop:brackets}) \\
+Full-support validity & Claimed unrestricted~\cite[Remark~9]{CheraghchiRibeiro2019} & Exact iff $p \in (0, p_*]$; fails $\forall\,p > p_*$ (Thm.~\ref{thm:phase}) \\
+Support omissions & Unknown for any $p \in (0,1)$ & Infinitely many zeros on $(p_*, 1/3]$ (Thm.~\ref{thm:omissions}) \\
+Gap onset as $p \downarrow p_*$ & Unknown & $\ln(1/\Delta)/M \in [0.5174, 1.1859]$, $n_* = \Theta(M)$ (Thm.~\ref{thm:onset}) \\
+$q = 1-p \downarrow 0$ expansion & First-order $\Cdup(p)\to 1$~\cite{Mitzenmacher2008} & $\ln 2 - \Runif \sim 2t$, $c - \Runif \sim 12 t^2$, $\ell^1$ profile (Thm.~\ref{thm:high-p}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three specific technical barriers prevented prior methods from resolving~\eqref{eq:cap-def}:
+\begin{enumerate}
+  \item \emph{Fractional infinite-alphabet variational structure:} Because of the denominator
+  $\E_P[L]$, capacity is a fractional concave program over an unbounded countable alphabet,
+  requiring Dinkelbach-type~\cite{Dinkelbach1967} and capacity-per-unit-cost~\cite{Verdu1990}
+  perturbation arguments with uniform exponential tail envelopes to establish existence,
+  uniqueness, and Karush--Kuhn--Tucker (KKT) optimality without compactness.
+  \item \emph{Non-positivity of formal generating-function inversion:} Realizing $\Qcr$ requires
+  inverting $Q_P(z) = P(w_p(z))$ where $w_p(z) = (1-p)z + p z^2$ is quadratic. Unlike geometric
+  duplication (whose inverse is fractional linear), the inverse $v_p(z)$ possesses a square-root
+  branch point at $-A(p) = -(1-p)^2/(4p)$, creating a subtle competition between a positive pole
+  contribution and an alternating $n^{-3/2}$ branch-cut oscillation.
+  \item \emph{From dual looseness to actual support omissions:} Showing that $\Qcr$ has a negative
+  formal preimage rules out $c(p) = U(p)$, but says nothing by itself about whether the \emph{true}
+  optimizer $P^*$ omits any run lengths. Establishing omissions requires inverting the KKT log-slack
+  functional $\ell_s = \ln(Y_s/(m_s r^s))$ and analytically continuing the optimal output
+  generating function $Y(z)$ across the quadratic reflection axis $z \mapsto -(1-p)/p - z$.
+\end{enumerate}
+
+\subsection{Main Contributions and Proof Architecture}
+
+We overcome all three barriers to give a comprehensive structural and quantitative theory of the
+binary single-duplication sticky channel, summarized in Table~\ref{tab:prior-art}:
+
+\begin{enumerate}
+  \item \textbf{Universal infinite support, truncation rate, and endpoint asymptotics
+  (Section~\ref{sec:universal}):} Using a mixture-flag perturbation and Gibbs tail bounding, we
+  prove that $c_{N+1}(p) > c_N(p)$ for all $N \ge 1$ with an explicit exponential truncation bound,
+  and that a unique finite-mean optimizer $P^*$ exists with infinite support, full output support,
+  exponential envelope $P^*_n \le e^{-c(p)n}$, and exact KKT conditions (Theorem~\ref{thm:existence}).
+  Near either endpoint $\epsilon = \min(p, 1-p) \downarrow 0$, we establish uniform asymptotics
+  $e^{c(p)n} P^*_n = 1 - O(x\ln(1/x))$ for $x = n\epsilon \downarrow 0$, proving that $P^*$ uses
+  every run length up to $a_0/\epsilon$ (Theorem~\ref{thm:prefix}). As $q = 1-p \downarrow 0$,
+  setting $t = q^2\ln(1/q)$ and $f_n = 3n - n^2$, we prove that the i.i.d.-uniform rate $\Runif$
+  and true capacity satisfy $\ln 2 - \Runif \sim 2t$, $c - \Runif \sim 12t^2$, and
+  $\|P^* - G(1 + t f)\|_1 = o(t)$ via ceiling-half decoding and Pinsker's inequality
+  (Theorem~\ref{thm:high-p}).
+  \item \textbf{Exact capacity phase transition and certified brackets
+  (Section~\ref{sec:phase}):} We construct a Poisson-point-process Hausdorff moment representation
+  $m_s(p) = \E[T^s]$ for the Cheraghchi--Ribeiro weights (Lemma~\ref{lem:lift}) and rationalize
+  $Q^{\mathrm{CR}}(v_p(z))$ to obtain an exact signed decomposition of every formal inverse
+  coefficient $B_n$ (Lemma~\ref{lem:inverse}). Comparing the pole and branch-cut terms proves
+  that $B_n > 0$ for all $n \ge 1$ if and only if $R(p) := w_p(1/\rho(p)) \le A(p)$. Proving strict
+  monotonicity of the crossing sum $Z(p) = \sum_{s \ge 1} m_s(p)\rho_0(p)^s$ establishes a unique
+  threshold $p_* \in (0, 3-2\sqrt{2})$ such that $c(p) = U(p)$ with full support $P^*_n = B_n > 0$
+  throughout $(0, p_*]$, while $c(p) < U(p)$ for all $p \in (p_*, 1)$ (Theorem~\ref{thm:phase}).
+  This gives the first exact scalar capacity formula on a continuum of parameters for a per-bit
+  Bernoulli duplication channel and precisely characterizes---and above $p_*$ refutes---Remark~9
+  of~\cite{CheraghchiRibeiro2019}. Using exact outward-rounded integer interval arithmetic, we
+  certify $0.116921059105 < p_* < 0.116921059106$ and the capacity bracket
+  $0.740562685327 < \Cdup(1/10) < 0.740562685328$ bits per input bit (Proposition~\ref{prop:brackets}).
+  \item \textbf{Infinitely many support omissions on $(p_*, 1/3]$ (Section~\ref{sec:omissions}):}
+  Assuming for contradiction that $P^*_n > 0$ for all $n \ge N$, we use $C^4(\overline{\Ddisk})$
+  Runge approximation (for $p < 1/3$) and cusp-smoothed approximation followed by parity elimination
+  (for $p = 1/3$) to force the KKT log-ratio $\ell_s$ to vanish for $s \ge N$. To derive a
+  contradiction from quadratic reflection symmetry $w_p(-q/p - z) = w_p(z)$, one needs the
+  Cassini-oval connectivity inequality $w_p(e^{c(p)/(1+p)}) > A(p)$. We establish this inequality
+  with a \emph{purely analytical, zero-computer-assistance proof} (Lemma~\ref{lem:connectivity})
+  by differentiating $I_P(p)/\mu_P - (1+p)\ln(1/\rho_0(p))$ along the frozen threshold optimizer
+  $P = P^{*(p_*)}$. This proves that $P^*$ has both infinitely many positive masses and infinitely
+  many zeros for every $p \in (p_*, 1/3]$ (Theorem~\ref{thm:omissions}).
+  \item \textbf{Super-exponential gap onset and first-omission scaling (Section~\ref{sec:onset}):}
+  As $p \downarrow p_*$, writing $\delta = \ln(R(p)/A(p)) = \Theta(p - p_*)$, $\Lambda = \ln(1/\delta)$,
+  and $M = \Lambda/\delta$, we prove that the first negative formal inverse coefficient occurs at
+  $(\Lambda + \ln\Lambda + O(1))/\delta$, the first zero of the \emph{true} optimizer $P^*$ occurs
+  at $\Theta(M)$, and the capacity gap $\Delta(p) = U(p) - c(p)$ vanishes super-exponentially in
+  $1/(p - p_*)$ with explicit asymptotic exponential rate bounds in $[0.5174, 1.1859]$
+  (Theorem~\ref{thm:onset}), corroborated by high-precision Blahut--Arimoto and $q \downarrow 0$
+  computations.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, the channel model, and the generating-function
+duality setup. Section~\ref{sec:universal} proves Theorems~\ref{thm:existence}--\ref{thm:high-p}.
+Section~\ref{sec:phase} proves Lemmas~\ref{lem:lift}--\ref{lem:inverse}, Theorem~\ref{thm:phase},
+and states Proposition~\ref{prop:brackets}. Section~\ref{sec:omissions} proves
+Lemma~\ref{lem:connectivity} and Theorem~\ref{thm:omissions}. Section~\ref{sec:onset} proves
+Theorem~\ref{thm:onset} and presents numerical corroboration. Section~\ref{sec:conclusion}
+concludes with open problems. Appendix~\ref{app:interval} details the certified integer-interval
+verification of Proposition~\ref{prop:brackets}, and Appendix~\ref{app:aux} collects auxiliary
+integral and convolution proofs for Section~\ref{sec:phase}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout the paper, logarithms $\ln$ are natural unless explicitly marked $\log_2$, and
+entropies and divergences are measured in nats. We write $H_b(p) := -p\ln p - (1-p)\ln(1-p)$ for
+the binary entropy function in nats, $H(P) := -\sum_k P_k \ln P_k$ for discrete Shannon entropy,
+and $D(P \| Q) := \sum_k P_k \ln(P_k/Q_k)$ for Kullback--Leibler divergence~\cite{CoverThomas2006}.
+For asymptotic comparisons, $f = O(g)$, $f \lesssim g$, $f \asymp g$, and $f = \Theta(g)$ have
+their standard meanings, with a subscript $p$ (e.g., $\Theta_p$, $O_p$) indicating constants that
+may depend on $p$ (uniformly on compact subsets of $(0,1)$ whenever stated).
+
+Fix $p \in (0,1)$ and set
+\begin{equation*}
+  q := 1 - p, \qquad d := 1 + p, \qquad \epsilon := \min(p, q).
+\end{equation*}
+For each input run length $n \in \Zpos$, let $W_n$ (or $W_n^{(p)}$ when varying $p$) denote the
+output run-length distribution of $S = n + \mathrm{Bin}(n,p)$ on $\{n, n+1, \dots, 2n\}$:
+\begin{equation*}
+  W_n(s) = \binom{n}{s-n} p^{s-n} q^{2n-s}, \qquad n \le s \le 2n,
+\end{equation*}
+and $W_n(s) = 0$ otherwise. Let $\mathcal{P}$ be the set of all probability distributions
+$P = (P_n)_{n \ge 1}$ on $\Zpos$ with finite mean $\mu_P := \E_P[L] = \sum_{n \ge 1} n P_n < \infty$.
+For $P \in \mathcal{P}$, write $Q_P := P W$ for the induced output distribution
+$Q_P(s) = \sum_{n \ge 1} P_n W_n(s)$ on $\Zpos$, and $I_P := I(L; S) = H(Q_P) - \sum_{n \ge 1} P_n H(W_n)$
+for the mutual information in nats. Since $S \le 2L$, comparing $Q_P$ with a geometric law of
+mean $\E[S] = d \mu_P \le 2\mu_P$ ensures $H(Q_P) \le (\ln 2)\, 2\mu_P < \infty$, so $I_P$ is well
+defined and finite for every $P \in \mathcal{P}$. The channel capacity in nats per input bit is
+\begin{equation*}
+  c(p) := (\ln 2)\,\Cdup(p) = \sup_{P \in \mathcal{P}} \frac{I_P}{\mu_P},
+\end{equation*}
+and for each integer $N \ge 1$ we denote by $c_N(p) := \sup_{\mathrm{supp}(P)\subseteq\{1,\dots,N\}} I_P/\mu_P$
+the truncated capacity. We denote by $G = (G_n)_{n \ge 1}$ the geometric run-length distribution
+$G_n = 2^{-n}$ induced by i.i.d.\ uniform input bits, with mean $\mu_G = 2$, output law
+$Q_G = G W$, and achievable rate $\Runif(p) := I_G/2$.
+
+For any sequence or distribution $P = (P_n)_{n \ge 1}$, we abuse notation slightly and write
+$P(z) = \sum_{n \ge 1} P_n z^n$ for its generating function, and $[z^n] f(z)$ for the coefficient
+of $z^n$ in a formal power series $f$. The single-bit output generating function is
+\begin{equation*}
+  w_p(z) := q z + p z^2 = p\!\left(z + \frac{q}{2p}\right)^2 - A(p), \qquad A(p) := \frac{q^2}{4p}.
+\end{equation*}
+Because $W_n$ is the $n$-fold convolution of $W_1$, we have $Q_P(z) = P(w_p(z))$ wherever both
+series converge absolutely. The principal local inverse of $w_p$ at the origin is
+\begin{equation*}
+  v_p(z) := \frac{q}{2p}\!\left(\sqrt{1 + \frac{z}{A(p)}} - 1\right),
+\end{equation*}
+which is analytic on $\mathbb{C} \setminus (-\infty, -A(p)]$ and satisfies $w_p(v_p(z)) = z$ and
+$v_p(w_p(z)) = z$ near $0$. We often omit the subscript $p$ on $w, v, A$ when $p$ is fixed.
+
+Following the convex-duality construction of Cheraghchi and Ribeiro~\cite{CheraghchiRibeiro2019},
+define $F(u) := \frac{1}{-\ln(1-u)}$ for $u \in (0,1)$ and $F(u) := 0$ for $u \ge 1$. For
+$p \in (0,1)$ and $u \in (0,1)$, set
+\begin{align}
+  K_p(u) &:= F(u) - F(u/p) - F(u/q), \label{eq:K-def}\\
+  h_s(p) &:= \int_0^1 \bigl(1 - v_p(1-u)^s\bigr)\, K_p(u)\,\frac{du}{u}, \qquad
+  m_s(p) := e^{-h_s(p)} \quad (s \in \Zpos). \label{eq:hm-def}
+\end{align}
+We show in Lemma~\ref{lem:lift} that $\sum_{s \ge 1} m_s(p) \rho^s = 1$ admits a unique root
+$\rho = \rho(p) \in (0,1)$, yielding the normalized dual output distribution
+$\Qcr_s := m_s(p) \rho(p)^s$, the dual capacity upper bound $U(p) := -d \ln \rho(p)$, and the
+capacity gap $\Delta(p) := U(p) - c(p) \ge 0$. Finally, define the pole scale and critical root
+threshold
+\begin{equation}\label{eq:R-rho0-def}
+  R(p) := w_p(1/\rho(p)), \qquad \rho_0(p) := \frac{2(1+\sqrt{2})p}{q},
+\end{equation}
+so that $w_p(1/\rho_0(p)) = A(p)$, and $\rho_0(p) < 1$ if and only if $p < 3 - 2\sqrt{2}$.
+
+\section{Universal Infinite Support, Truncation Rate, and Endpoint Asymptotics}\label{sec:universal}
+
+In this section we establish the global variational structure of~\eqref{eq:cap-def} valid for
+every $p \in (0,1)$ and derive sharp asymptotics near both endpoints $p \downarrow 0$ and
+$p \uparrow 1$.
+
+\begin{theorem}[Existence, Uniqueness, Infinite Support, and Truncation Bound]\label{thm:existence}
+Fix $p \in (0,1)$.
+\begin{enumerate}
+  \item For every integer $N \ge 1$, the truncated capacity $c_N(p)$ is attained and strictly
+  increasing: $0 = c_1(p) < c_2(p) < \dots < c_N(p) < c_{N+1}(p) < c(p) \le \ln 2$. Moreover, for
+  every $N \ge 2$,
+  \begin{equation}\label{eq:trunc-bound}
+    0 < c(p) - c_N(p) \le \ln\!\left(1 + \frac{e^{-c_N(p)(N+1)}}{1 - e^{-c_N(p)}}\right).
+  \end{equation}
+  \item There exists a unique distribution $P^* \in \mathcal{P}$ attaining $c(p)$. It has
+  \emph{infinite support}, satisfies $P^*_n \le e^{-c(p)n}$ for all $n \ge 1$, and induces an
+  output distribution $Y := P^* W$ that is strictly positive on $\Zpos$. Furthermore,
+  \begin{equation}\label{eq:kkt}
+    D(W_n \| Y) \le c(p)\, n \qquad \text{for all } n \ge 1,
+  \end{equation}
+  with equality whenever $P^*_n > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Strict finite improvement):}
+Let $P$ be any distribution supported on $\{1, \dots, N\}$ with rate $r := I_P/\mu_P$. For
+$u \in (0,1)$, form the mixture $P' = (1-u)P + u\delta_{m}$ with $m := N + 1$, and let
+$B = \mathbf{1}_{\{L' = m\}}$ be the mixture indicator. Because $B$ is a deterministic function
+of $L'$ and $I(L'; S' \mid B = 1) = 0$, the chain rule gives
+\begin{equation*}
+  I_{P'} - r \mu_{P'} = I(B; S') + (1-u)(I_P - r \mu_P) - u r m = I(B; S') - u r m.
+\end{equation*}
+On the event $\{S' > 2N\}$, we have $Q_P(S') = 0$ and hence $\Prb(B = 1 \mid S') = 1$. Writing
+$\eta_m := W_m(S > 2N) \ge p^m > 0$ and averaging posterior divergence over $S'$,
+\begin{equation*}
+  I(B; S') = \sum_{s \ge 1} Q_{P'}(s)\, D\bigl(\Prb(B = \cdot \mid S' = s) \,\big\|\, \mathrm{Bern}(u)\bigr)
+  \ge u \eta_m \ln\frac{1}{u}.
+\end{equation*}
+Choosing $u = \exp(-1 - r m / \eta_m) \in (0, e^{-1})$ gives
+$I_{P'} - r\mu_{P'} \ge u \eta_m > 0$, hence $I_{P'}/\mu_{P'} > r$. (Alternatively, taking
+$m = 2N+1$ yields disjoint output supports and $\eta_m = 1$.) Since $I_P/\mu_P$ is continuous on
+the compact simplex supported on $\{1, \dots, N\}$, $c_N(p)$ is attained and satisfies
+$0 = c_1(p) < c_2(p) < \dots < c_N(p) < c_{N+1}(p)$. For any $P \in \mathcal{P}$,
+$I_P \le H(P) = (\ln 2)\mu_P - D(P \| G) \le (\ln 2)\mu_P$, giving $c(p) \le \ln 2$.
+
+\emph{Step 2 (Truncation bound):}
+Fix $N \ge 2$ (so $c_N := c_N(p) > 0$) and any $P \in \mathcal{P}$. Define the random variable
+$J := L \mathbf{1}_{\{L > N\}}$. By the chain rule and conditioning on $\{J = 0\}$ versus
+$\{J > 0\}$ (noting $I(L; S \mid J = j) = 0$ for $j > N$ and $I(L; S \mid J = 0) \le c_N \E[L \mid L \le N]$
+whenever $\Prb(L \le N) > 0$),
+\begin{equation*}
+  I_P = I(J; S) + I(L; S \mid J) \le H(J) + c_N \E\bigl[L \mathbf{1}_{\{L \le N\}}\bigr],
+\end{equation*}
+so $I_P - c_N \mu_P \le H(J) - c_N \E[J]$. Applying Gibbs' inequality against the distribution
+proportional to $1$ at $j = 0$ and $e^{-c_N j}$ at $j > N$ yields
+\begin{equation*}
+  I_P - c_N \mu_P \le \ln\!\left(1 + \sum_{j > N} e^{-c_N j}\right)
+  = \ln\!\left(1 + \frac{e^{-c_N(N+1)}}{1 - e^{-c_N}}\right).
+\end{equation*}
+Dividing by $\mu_P \ge 1$ and taking the supremum over $P \in \mathcal{P}$ proves~\eqref{eq:trunc-bound}.
+
+\emph{Step 3 (KKT optimality and exponential envelope on finite truncations):}
+Let $P^{(N)}$ attain $c_N$ on $\{1, \dots, N\}$ with output $Q^{(N)} = P^{(N)} W$. For any
+$n \in \{1, \dots, N\}$, if $\mathrm{supp}(W_n) \not\subseteq \mathrm{supp}(Q^{(N)})$, then the
+mixture-flag argument of Step~1 with $m = n$ produces a strict improvement on $\{1, \dots, N\}$,
+a contradiction. Thus $\mathrm{supp}(W_n) \subseteq \mathrm{supp}(Q^{(N)})$. For $u \in (0,1)$,
+let $P_u = (1-u)P^{(N)} + u\delta_n$ and $Q_u = P_u W$. Direct expansion gives
+\begin{equation}\label{eq:perturb-id}
+  (I_{P_u} - c_N \mu_{P_u}) - (I_{P^{(N)}} - c_N \mu_{P^{(N)}})
+  = u\bigl[D(W_n \| Q^{(N)}) - c_N n\bigr] - D(Q_u \| Q^{(N)}).
+\end{equation}
+Because $W_n$ has finite support and $Q_u - Q^{(N)} = u(W_n - Q^{(N)})$, the $\chi^2$-bound yields
+\[
+  D(Q_u \| Q^{(N)}) \le u^2\biggl(\sum_{s=n}^{2n} \frac{W_n(s)^2}{Q^{(N)}(s)} - 1\biggr) = O(u^2).
+\]
+Nonpositivity of the left-hand side of~\eqref{eq:perturb-id} as $u \downarrow 0$ gives
+$D(W_n \| Q^{(N)}) \le c_N n$ for all $1 \le n \le N$. Averaging against $P^{(N)}$ yields
+$\sum_{n=1}^N P^{(N)}_n [D(W_n \| Q^{(N)}) - c_N n] = I_{P^{(N)}} - c_N \mu_{P^{(N)}} = 0$,
+so equality holds on $\mathrm{supp}(P^{(N)})$. Finally, since $Q^{(N)}(s) \ge P^{(N)}_n W_n(s)$,
+\begin{equation*}
+  \ln\frac{1}{P^{(N)}_n} \ge \sum_{s=n}^{2n} W_n(s)\ln\frac{W_n(s)}{Q^{(N)}(s)} = D(W_n \| Q^{(N)}) = c_N n
+\end{equation*}
+whenever $P^{(N)}_n > 0$, whence $P^{(N)}_n \le e^{-c_N n} \le e^{-c_2 n}$ for all $N \ge 2$ and
+all $n \ge 1$.
+
+\emph{Step 4 (Existence, uniqueness, infinite support, and KKT at $P^*$):}
+Because $P^{(N)}_n \le e^{-c_2 n}$ uniformly for $N \ge 2$, diagonal extraction yields a
+subsequence converging pointwise to a probability law $P^*$ with $P^*_n \le e^{-c_2 n}$
+(hence $P^* \in \mathcal{P}$) and $\mu_{P^{(N_k)}} \to \mu_{P^*}$ by dominated convergence.
+Similarly, $Q^{(N)}(s) \le \sum_{n \ge s/2} e^{-c_2 n} = O(e^{-c_2 s/2})$. Using
+$-z\ln z \le (2/e)\sqrt{z}$ and $H(W_n) \le \ln(n+1)$, dominated convergence yields
+$H(Q^{(N_k)}) \to H(Q_{P^*})$ and $\sum_n P^{(N_k)}_n H(W_n) \to \sum_n P^*_n H(W_n)$,
+so $I_{P^*}/\mu_{P^*} = \lim_{k\to\infty} c_{N_k} = c(p)$.
+
+For uniqueness, observe that the linear map $P \mapsto P W$ is injective on $\mathcal{P}$:
+$Q_P(n) = P_n q^n + \sum_{k=\lceil n/2\rceil}^{n-1} P_k W_k(n)$ with $q^n > 0$ determines $P_n$
+recursively from $Q_P$. Since $H(Q_P) < \infty$ is strictly concave in $Q_P$ and
+$P \mapsto \sum_n P_n H(W_n) + c(p)\mu_P$ is affine, the Dinkelbach functional
+$P \mapsto I_P - c(p)\mu_P$ is strictly concave on $\mathcal{P}$, so its maximizer $P^*$ is
+unique. By Step~1, $P^*$ cannot have finite support. At $P^*$, any $s^* \in \Zpos$ with
+$Y(s^*) = 0$ would force $P^*_{s^*} = 0$ (as $W_{s^*}(s^*) = q^{s^*} > 0$) and admit the same
+mixture-flag strict gain with $m = s^*$, contradiction; thus $Y(s) > 0$ for all $s \ge 1$.
+Repeating~\eqref{eq:perturb-id} at $P^*$ with $c(p)$ in place of $c_N$ (all series remain
+absolutely convergent since $H(Y) < \infty$ and $W_n$ is finitely supported) yields~\eqref{eq:kkt},
+equality on $\mathrm{supp}(P^*)$, and $P^*_n \le e^{-c(p)n}$.
+\end{IEEEproof}
+
+We next show that near either noiseless endpoint ($p \downarrow 0$ or $p \uparrow 1$), $P^*$
+stays uniformly close to the exponential envelope $e^{-c(p)n}$ on a growing initial block of run
+lengths.
+
+\begin{theorem}[Uniform Near-Endpoint Mass Asymptotics]\label{thm:prefix}
+Let $\epsilon := \min(p, 1-p)$ and $x := n\epsilon$. Uniformly over all $p \in (0,1)$ and
+$n \in \Zpos$ as $x \downarrow 0$,
+\begin{equation}\label{eq:prefix-asymp}
+  1 - O\!\left(x \ln\frac{1}{x}\right) \le e^{c(p)n} P^*_n \le 1.
+\end{equation}
+In particular, there exists an absolute constant $a_0 > 0$ such that $P^*_n > 0$ for every
+integer $n$ with $1 \le n \le a_0 / \min(p, 1-p)$.
+\end{theorem}
+
+\begin{IEEEproof}
+The upper bound $e^{c(p)n} P^*_n \le 1$ is part of Theorem~\ref{thm:existence}. Express the
+output given $L = n$ as $S = \kappa n + \sigma K$ with $K \sim \mathrm{Bin}(n, \epsilon)$, where
+$(\kappa, \sigma) = (1, +1)$ if $p \le 1/2$ and $(\kappa, \sigma) = (2, -1)$ if $p > 1/2$.
+Fix $s = \kappa n + \sigma k$ with $0 \le k \le n$. Any competing input $m \in \Zpos$ achieving
+$s = \kappa m + \sigma j$ for error count $j \ge 0$ is uniquely determined by $j$ and satisfies
+$m \le s \le 2n$ and $|m - n| \le \kappa|m-n| = |\sigma(k-j)| \le k + j$. Since
+$0 < c(p) \le \ln 2$, we have $e^{c(p)(n-m)} \le 2^{k+j}$ and
+$\Prb_m(K = j) \le \binom{m}{j}\epsilon^j \le (2n\epsilon)^j / j! = (2x)^j / j!$. Summing over
+$j \ge 0$ via $P^*_m \le e^{-c(p)m}$ yields
+\begin{equation*}
+  e^{c(p)n} Y(s) = \sum_{j \ge 0} e^{c(p)(n-m_j)}\, e^{c(p)m_j} P^*_{m_j}\, \Prb_{m_j}(K = j)
+  \le 2^k \sum_{j \ge 0} \frac{(4x)^j}{j!} = 2^k e^{4x}.
+\end{equation*}
+At $k = 0$, the $j = 0$ competitor is $m_0 = n$ itself; keeping its exact weight
+$r_n := e^{c(p)n} P^*_n$ in place of $1$ sharpens the bound to
+$e^{c(p)n} Y(\kappa n) \le r_n + e^{4x} - 1$.
+
+Now rewrite the KKT inequality~\eqref{eq:kkt} as
+$0 \le c(p)n - D(W_n \| Y) = H(K) + \E\bigl[\ln(e^{c(p)n} Y(S))\bigr]$.
+Splitting the expectation on $\{K = 0\}$ versus $\{K \ge 1\}$ gives
+\begin{align*}
+  0 &\le H(K) + \Prb(K = 0)\ln(r_n + e^{4x} - 1) + \E\bigl[(K \ln 2 + 4x)\mathbf{1}_{\{K \ge 1\}}\bigr] \\
+    &\le H(K) + x\ln 2 + 4x + \Prb(K = 0)\ln(r_n + e^{4x} - 1).
+\end{align*}
+Comparing $K$ with a geometric distribution on $\mathbb{Z}_{\ge 0}$ of mean $\E[K] = x$ yields
+$H(K) \le (1+x)\ln(1+x) - x\ln x = O(x\ln(1/x))$ as $x \downarrow 0$, while
+$\Prb(K = 0) = (1-\epsilon)^n \ge 1 - x$. Dividing by $\Prb(K = 0)$ and exponentiating yields
+$r_n + e^{4x} - 1 \ge \exp(-O(x\ln(1/x))) = 1 - O(x\ln(1/x))$ (valid also trivially if
+$r_n + e^{4x} - 1 \ge 1$), whence $r_n \ge 1 - O(x\ln(1/x))$ uniformly as $x \downarrow 0$.
+\end{IEEEproof}
+
+Near certain duplication ($q = 1-p \downarrow 0$), we determine the exact second-order capacity
+gain over i.i.d.\ fair bits and the leading perturbation of the optimal input law.
+
+\begin{theorem}[Second-Order Expansion Near Certain Duplication]\label{thm:high-p}
+As $q = 1 - p \downarrow 0$, set $t := q^2 \ln(1/q)$ and $f_n := 3n - n^2$ for $n \ge 1$. Then
+\begin{equation}\label{eq:high-p-asymp}
+  \ln 2 - \Runif(p) \sim 2t, \qquad
+  c(p) - \Runif(p) \sim 12 t^2, \qquad
+  \sum_{n \ge 1} \bigl|P^*_n - G_n(1 + t f_n)\bigr| = o(t).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+For each $n \ge 1$, define
+\begin{equation*}
+  b_n := \E_{W_n}\!\left[\ln\frac{Q_G(S)}{G_n W_n(S)}\right], \qquad
+  \delta_q := \ln 2 - \Runif(p) = \frac{1}{2}\E_G[b_L], \qquad
+  a_n := \delta_q n - b_n.
+\end{equation*}
+The identity $\E_G[b_L] = H(G) - I_G = 2\ln 2 - 2\Runif = 2\delta_q$ implies $\E_G[a_L] = 0$.
+For any $P \in \mathcal{P}$ with an exponential tail envelope, expanding $D(Q_P \| Q_G)$ yields
+\begin{equation}\label{eq:tilt-id}
+  I_P - \Runif(p)\,\mu_P = \E_P[a_L] - D(Q_P \| Q_G).
+\end{equation}
+
+\emph{Step 1 (Asymptotics and uniform envelope for $b_n$):}
+Write $S = 2n - K$ with $K \sim \mathrm{Bin}(n, q)$ under $W_n$, and assume $0 < q < 1/2$.
+Clearly $b_n \ge 0$ since $Q_G(s) \ge G_n W_n(s)$. At $K \in \{0,1\}$ (i.e., $s \in \{2n, 2n-1\}$),
+every competing input $m \ne n$ with $W_m(s) > 0$ has $m = n + j$ ($j \ge 1$) and requires at
+least $2j + K \ge 2$ non-duplications. Using $\ln(1 + z) \le z$ cancels $W_n(s)$ and bounds the
+combined $K \in \{0,1\}$ contribution to $b_n$ by
+\begin{equation*}
+  \sum_{s \in \{2n-1, 2n\}} \sum_{j \ge 1} \frac{G_{n+j}}{G_n} W_{n+j}(s)
+  \le \sum_{j \ge 1} 2^{-j} \Prb\bigl(\mathrm{Bin}(n+j, q) \ge 2\bigr)
+  \le \sum_{j \ge 1} 2^{-j}\binom{n+j}{2} q^2 = O(n^2 q^2).
+\end{equation*}
+On $\{K \ge 2\}$, we have $W_n(s) \ge q^n$ (as $q < 1/2 < p$), hence
+$\ln\frac{Q_G(s)}{G_n W_n(s)} \le \ln\frac{1}{2^{-n} q^n} = n \ln(2/q)$, while
+$\Prb(K \ge 2) \le \binom{n}{2} q^2$. Combining both regions gives $0 \le b_n \le C t n^3$ for an
+absolute constant $C > 0$. For fixed $n \ge 2$, $\Prb(K \ge 3) = O_n(q^3)$, while at $K = 2$
+($s = 2n-2$) we have $Q_G(2n-2) \to G_{n-1} = 2^{-(n-1)}$ and
+$W_n(2n-2) \sim \binom{n}{2} q^2$, so
+\begin{align*}
+  W_n(2n-2)\ln\frac{Q_G(2n-2)}{G_n W_n(2n-2)}
+  &= \left(2\binom{n}{2} + o(1)\right) q^2 \ln\frac{1}{q} \\
+  &= \bigl(n(n-1) + o(1)\bigr) t,
+\end{align*}
+whereas for $n = 1$ the event $\{K \ge 2\}$ is empty and $b_1 = O(q^2) = o(t)$. Thus
+$b_n/t \to n(n-1)$ for every fixed $n \ge 1$.
+
+By dominated convergence under $G_n = 2^{-n}$, differentiating $\sum_{n \ge 1} 2^{-n} z^n = z/(2-z)$
+gives the first four moments $\E_G[L^k] = (2, 6, 26, 150)$ for $k = 1, 2, 3, 4$. Hence
+\begin{equation*}
+  \frac{\delta_q}{t} = \frac{1}{2}\E_G[b_L/t] \to \frac{6 - 2}{2} = 2,
+\end{equation*}
+proving the first relation in~\eqref{eq:high-p-asymp}. Consequently $a_n / t \to 2n - n(n-1) = 3n - n^2 = f_n$,
+$|a_n| \le C' t n^3$, and $a_n \le \delta_q n$. Moreover, $\E_G[f_L] = 0$ and
+$\E_G[f_L^2] = 9(6) - 6(26) + 150 = 48$.
+
+\emph{Step 2 (Lower bound on $c - \Runif$ via exponential tilting):}
+Define $Z := \E_G[e^{a_L}]$ and the tilted input law $T_n := G_n e^{a_n}/Z$. Since
+$a_n \le \delta_q n$ with $\delta_q \to 0$, Taylor expansion with remainder bounded by
+$|a_L|^3 e^{\delta_q L}/6$ gives
+\begin{equation*}
+  \ln Z = \ln\E_G[e^{a_L}] = \frac{1}{2}\E_G[a_L^2] + o(t^2) = 24 t^2 + o(t^2),
+\end{equation*}
+and $\mu_T \to \mu_G = 2$. By the data-processing inequality $D(Q_T \| Q_G) \le D(T \| G) = \E_T[a_L] - \ln Z$,
+evaluating~\eqref{eq:tilt-id} at $P = T$ yields
+\begin{equation}\label{eq:high-p-lower}
+  \bigl(c(p) - \Runif(p)\bigr)\mu_T \ge I_T - \Runif(p)\,\mu_T = \E_T[a_L] - D(Q_T \| Q_G) \ge \ln Z.
+\end{equation}
+
+\emph{Step 3 (Matching upper bound via ceiling-half decoding and $\ell^1$ stability):}
+Set $\hat{L} := \lceil S/2 \rceil$, $h(s) := a_{\lceil s/2\rceil}$, $Z' := \E_{Q_G}[e^{h(S)}]$,
+and $U_s := Q_G(s) e^{h(s)}/Z'$. Under either $P^*$ or $G$, we always have $\hat{L} \le L$, and
+$\{\hat{L} \ne L\} = \{K \ge 2\}$ has conditional probability at most $\binom{L}{2} q^2$ given $L$.
+Because $c(p) \ge \Runif(p) \to \ln 2$, both $P^*$ (via $P^*_n \le e^{-c(p)n}$) and $G$ share a
+uniform exponential envelope $e^{-(\ln 2 - o(1))n}$ for small $q$. Using
+$|h(S) - a_L| \le 2 C' t L^3 \mathbf{1}_{\{\hat{L} \ne L\}}$ and
+$|e^{h(S)} - e^{a_L}| \le |h(S) - a_L| e^{\delta_q L}$, we obtain under both $P^*$ and $G$ that
+\begin{equation*}
+  \E|h(S) - a_L| + \E|e^{h(S)} - e^{a_L}|
+  \le O(t q^2)\,\E\bigl[L^5(1 + e^{\delta_q L})\bigr] = O(t q^2) = o(t^2),
+\end{equation*}
+since $q^2 = o(t)$. In particular $\ln Z' = \ln Z + o(t^2)$. Furthermore,
+$0 \le e^{-c(p)n} - P^*_n$ sums to $e^{-c(p)}/(1 - e^{-c(p)}) - 1 \to 0$, so $\mu_{P^*} \to 2$.
+Writing $\E_{P^*}[a_L] - D(Y \| Q_G) = \E_{P^*}[a_L - h(S)] + \ln Z' - D(Y \| U)$,
+equation~\eqref{eq:tilt-id} at $P = P^*$ yields
+\begin{equation}\label{eq:high-p-upper}
+  \bigl(c(p) - \Runif(p)\bigr)\mu_{P^*} = \ln Z' - D(Y \| U) + o(t^2).
+\end{equation}
+Comparing~\eqref{eq:high-p-lower} and~\eqref{eq:high-p-upper} gives
+$c(p) - \Runif(p) \sim \frac{\ln Z}{2} \sim 12 t^2$ and $D(Y \| U) = o(t^2)$.
+
+By Pinsker's inequality, $\|Y - U\|_1 \le \sqrt{2 D(Y \| U)} = o(t)$. Applying the deterministic
+map $s \mapsto \lceil s/2 \rceil$ to $Y$ recovers $P^*$ up to total variation
+$2\Prb_{P^*}(\hat{L} \ne L) = O(q^2) = o(t)$. Applying the same map to the unnormalized weights
+$Q_G(s) e^{h(s)}$ differs from $G_n e^{a_n}$ in $\ell^1$ by at most
+$2\E_G[e^{\delta_q L}\mathbf{1}_{\{\hat{L} \ne L\}}] = O(q^2) = o(t)$, so the pushforward of $U$
+agrees with $T$ up to $o(t)$ in $\ell^1$. By the triangle inequality, $\|P^* - T\|_1 = o(t)$.
+Finally, dominated convergence under the exponential envelope gives
+$\|T - G(1 + t f)\|_1 = o(t)$, completing the proof of~\eqref{eq:high-p-asymp}.
+\end{IEEEproof}
+
+\section{Exact Capacity Phase Transition and Full-Support Regime}\label{sec:phase}
+
+We now connect the variational optimizer $P^*$ to the Cheraghchi--Ribeiro dual output family
+$\Qcr_s = m_s \rho^s$ and establish the exact phase transition at $p_*$.
+
+\subsection{Hausdorff Moment Representation and Exact Duality}
+
+\begin{lemma}[Entropy Lift, Hausdorff Moments, and Duality Identity]\label{lem:lift}
+For every $p \in (0,1)$:
+\begin{enumerate}
+  \item $K_p(u) \ge 0$ on $(0,1)$, $K_p(u) = \frac{1}{2} + O_p(u)$ as $u \downarrow 0$, and
+  $\int_0^1 K_p(u)\,du = H_b(p)$.
+  \item For every $n \in \Zpos$,
+  \begin{equation}\label{eq:row-entropy-lift}
+    H(W_n) = \int_0^1 \bigl(1 - (1-u)^n\bigr)\, K_p(u)\,\frac{du}{u} = \E_{W_n}[h_S(p)].
+  \end{equation}
+  \item There exists a random variable $T \in [0,1]$ whose moments satisfy $\E[T^s] = m_s(p)$ for
+  all $s \in \Zpos$. Moreover, $h_s(p) = \frac{1}{2}\ln s + O_p(1)$ uniformly on compact subsets
+  of $p \in (0,1)$, and $\sum_{s \ge 1} m_s(p)\rho^s = 1$ has a unique root $\rho(p) \in (0,1)$
+  varying continuously in $p$.
+  \item With $\Qcr_s := m_s(p)\rho(p)^s$ and $U(p) := -d\ln\rho(p)$, every $P \in \mathcal{P}$
+  satisfies
+  \begin{equation}\label{eq:duality-id}
+    U(p) - \frac{I_P}{\mu_P} = \frac{D(Q_P \| \Qcr)}{\mu_P}.
+  \end{equation}
+  In particular, $c(p) \le U(p)$, with equality if and only if $\Qcr = P W$ for some
+  $P \in \mathcal{P}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Part~1 and the first equality of~\eqref{eq:row-entropy-lift} follow from the decreasingness of
+$u F(u)$, Frullani's integral for $\ln(n!)$, and rescaling by $p$ and $q$; full derivations are
+collected in Appendix~\ref{app:aux}. The second equality of~\eqref{eq:row-entropy-lift} follows
+immediately from Tonelli's theorem (as $K_p \ge 0$) and the generating-function identity
+$\E_{W_n}[v_p(1-u)^S] = w_p(v_p(1-u))^n = (1-u)^n$. (In the notation of~\cite[(32)--(35)]{CheraghchiRibeiro2019},
+$h_s(p) = s H_b(p)/d - g(s)$.)
+
+For Part~3, fix $\varepsilon \in (0,1)$ and let $\Pi_\varepsilon$ be a Poisson point process on
+$[\varepsilon, 1]$ with finite nonnegative intensity measure $K_p(u)\frac{du}{u}$. Setting
+$T_\varepsilon := \prod_{u \in \Pi_\varepsilon} v_p(1-u) \in [0,1]$, the Laplace functional of a
+Poisson process gives
+\begin{equation*}
+  \E[T_\varepsilon^s]
+  = \exp\!\left(-\int_\varepsilon^1 \bigl(1 - v_p(1-u)^s\bigr) K_p(u)\,\frac{du}{u}\right)
+  \xrightarrow{\varepsilon \downarrow 0} e^{-h_s(p)} = m_s(p).
+\end{equation*}
+By compactness of probability measures on $[0,1]$, any weak limit point $T$ satisfies
+$\E[T^s] = m_s(p)$ for all $s \in \Zpos$. Next, for $y = v_p(1-u) \in [0,1]$, the equation
+$q y + p y^2 = 1 - u$ rewrites as $u = (1-y)(1 + p y)$, whence
+\begin{equation}\label{eq:v-sandwich}
+  \frac{u}{d} \le 1 - v_p(1-u) \le u \qquad \text{for all } u \in [0,1].
+\end{equation}
+Replacing $K_p(u)$ by $\frac{1}{2}$ in~\eqref{eq:hm-def} changes $h_s(p)$ by $O_p(1)$ (uniformly
+on compact subintervals of $(0,1)$), and~\eqref{eq:v-sandwich} sandwiches the remaining integral
+between $\frac{1}{2}\int_0^1 \frac{1-(1-u/d)^s}{u}\,du = \frac{1}{2}H_s - O_p(1)$ and
+$\frac{1}{2}\int_0^1 \frac{1-(1-u)^s}{u}\,du = \frac{1}{2}H_s$, where $H_s = \sum_{k=1}^s 1/k$.
+Hence $h_s(p) = \frac{1}{2}\ln s + O_p(1)$, so $m_s(p) \asymp_p s^{-1/2}$. Thus
+$\rho \mapsto \sum_{s \ge 1} m_s(p)\rho^s$ increases continuously and strictly from $0$ to
+$\infty$ on $(0,1)$, determining a unique continuous root $\rho(p) \in (0,1)$.
+
+For Part~4, using $\E_{W_n}[S] = d n$ and~\eqref{eq:row-entropy-lift}, every row satisfies
+\begin{equation*}
+  D(W_n \| \Qcr) = -H(W_n) + \E_{W_n}[h_S(p)] - (\ln\rho(p))\,\E_{W_n}[S] = U(p)\, n.
+\end{equation*}
+Averaging against any $P \in \mathcal{P}$ and using the identity
+$\sum_{n \ge 1} P_n D(W_n \| \Qcr) = I_P + D(Q_P \| \Qcr)$ (valid since all entropies are finite)
+yields~\eqref{eq:duality-id}.
+\end{IEEEproof}
+
+\subsection{Exact Inverse Coefficients and Sign Characterization}
+
+If a distribution $P \in \mathcal{P}$ satisfies $P W = \Qcr$, then its generating function must
+satisfy $P(z) = \Qcr(v_p(z))$, so its masses must equal the formal Taylor coefficients
+\begin{equation*}
+  B_n := [z^n]\,\Qcr(v_p(z)), \qquad n \in \Zpos.
+\end{equation*}
+The Poisson-Hausdorff representation $m_s = \E[T^s]$ expresses $\Qcr(v_p(z))$ as a mixture of
+geometric generating functions evaluated at the square-root branch $v_p(z)$, enabling exact sign
+control of every $B_n$.
+
+\begin{lemma}[Exact Inverse Coefficient Decomposition]\label{lem:inverse}
+Fix $p \in (0,1)$, and let $T \in [0,1]$ be as in Lemma~\ref{lem:lift}. Set
+\begin{equation*}
+  b_0 := \frac{q\rho}{2p}, \qquad b := b_0 T, \qquad
+  D_b := \frac{b^2}{1 + 2b}, \qquad J_b := \frac{2(1+b)}{1 + 2b}.
+\end{equation*}
+Then $D_{b_0} = A(p)/R(p)$, and for every $n \in \Zpos$,
+\begin{equation}\label{eq:Bn-exact}
+  A(p)^n B_n = \E\bigl[J_b D_b^n\bigr] + (-1)^{n+1}\E\bigl[C_n(b)\bigr],
+  \qquad C_n(b) := [x^n]\frac{1}{1 + b + b\sqrt{1 - x}},
+\end{equation}
+where:
+\begin{enumerate}
+  \item $m_{2n} D_{b_0}^n \le \E[J_b D_b^n] \le 2 m_n D_{b_0}^n$;
+  \item $0 \le C_n(b) \le \frac{1}{8\sqrt{2n+1}} \le \frac{1}{8\sqrt{n}}$ for all $b \ge 0$ and
+  $n \ge 1$, and $\E[C_n(b)] = \Theta_p(n^{-3/2})$ uniformly on compact subintervals of $(0,1)$.
+\end{enumerate}
+Consequently, $B_n > 0$ for all $n \ge 1$ if and only if $R(p) \le A(p)$ (equivalently
+$\rho(p) \ge \rho_0(p)$), in which case $B_n = \Theta_p(R(p)^{-n}/\sqrt{n})$ and
+$\sum_{n \ge 1} B_n = 1$; whereas if $R(p) > A(p)$, then $B_n < 0$ for all sufficiently large
+even $n$.
+\end{lemma}
+
+\begin{IEEEproof}
+From $\rho v_p(z) = b_0(\sqrt{1 + z/A} - 1)$, we have
+$1 - \rho T v_p(z) = 1 + b - b\sqrt{1 + x}$ with $x := z/A$. Rationalizing the denominator yields
+the algebraic identity
+\begin{equation*}
+  \frac{1}{1 + b - b\sqrt{1+x}}
+  = \frac{1 + b + b\sqrt{1+x}}{(1+2b)(1 - D_b x)}
+  = \frac{J_b}{1 - D_b x} - \frac{1}{1 + b + b\sqrt{1+x}}.
+\end{equation*}
+Since $\Qcr(v_p(z)) = \E\bigl[(1 - \rho T v_p(z))^{-1} - 1\bigr]$, extracting $[x^n]$ for
+$n \ge 1$ gives~\eqref{eq:Bn-exact} directly (noting $[x^n]g(-x) = (-1)^n [x^n]g(x)$). A short
+calculation verifies
+\begin{equation*}
+  \frac{1}{D_{b_0}} = \frac{1 + 2b_0}{b_0^2}
+  = \frac{4p^2 + 4pq\rho}{q^2\rho^2}
+  = \frac{4p}{q^2}\!\left(\frac{q}{\rho} + \frac{p}{\rho^2}\right)
+  = \frac{R(p)}{A(p)}.
+\end{equation*}
+
+For Part~1, since $T \in [0,1]$ we have $1 \le J_b \le 2$ and
+\begin{equation*}
+  T^2 D_{b_0} = \frac{b_0^2 T^2}{1 + 2b_0} \le \frac{b_0^2 T^2}{1 + 2b_0 T} = D_b
+  \le \frac{b_0^2 T}{1 + 2b_0} = T D_{b_0},
+\end{equation*}
+where the last inequality uses $T(1 + 2b_0) \le 1 + 2b_0 T$. Taking $n$th powers and expectations
+gives $m_{2n} D_{b_0}^n \le \E[J_b D_b^n] \le 2 m_n D_{b_0}^n$.
+
+For Part~2, let $\phi(x) := 1 - \sqrt{1-x} = \sum_{j \ge 1} \alpha_j x^j$ (with $\alpha_j > 0$
+and $\sum_{j \ge 1} \alpha_j = 1$) and $t := \frac{2b}{1 + 2b} \in [0,1)$. Expanding
+\begin{equation*}
+  \frac{1}{1 + b + b\sqrt{1-x}}
+  = \frac{1 - t}{1 - (t/2)\phi(x)}
+  = (1 - t)\sum_{k \ge 0} \left(\frac{t}{2}\right)^k \phi(x)^k,
+\end{equation*}
+we observe that for every $k \ge 1$ and $t \in [0,1)$,
+$(1-t)(t/2)^k \le (1-t)(t/2) \le 1/8$. Since $[x^n]\phi(x)^k \ge 0$, summing over $k \ge 1$ gives
+\begin{equation*}
+  0 \le C_n(b) \le \frac{1}{8}\sum_{k \ge 1} [x^n]\phi(x)^k
+  = \frac{1}{8}[x^n]\!\left(\frac{1}{\sqrt{1-x}} - 1\right)
+  = \frac{1}{8}\binom{2n}{n} 4^{-n}.
+\end{equation*}
+We claim $\binom{2n}{n} 4^{-n} \le (2n+1)^{-1/2}$ for all $n \ge 1$. Indeed, for $n = 1$,
+$1/2 \le 1/\sqrt{3}$; for the inductive step,
+\begin{equation*}
+  \left(\frac{2n+1}{2n+2}\right)^2 = \frac{4n^2 + 4n + 1}{4n^2 + 8n + 4}
+  < \frac{4n^2 + 4n + 1}{4n^2 + 8n + 3} = \frac{2n+1}{2n+3},
+\end{equation*}
+closing the strengthened induction immediately and yielding $C_n(b) \le \frac{1}{8\sqrt{2n+1}}$.
+The sharp two-sided asymptotic $\E[C_n(b)] = \Theta_p(n^{-3/2})$ is proved in
+Appendix~\ref{app:aux}.
+
+Finally, suppose $R(p) \le A(p)$, i.e., $D_{b_0} \ge 1$. Since $w_p(1/\rho) = R(p) \le A(p) = w_p(1/\rho_0(p))$
+and $w_p$ increases on $(0,\infty)$, this is equivalent to $\rho_0(p) \le \rho(p) < 1$, which
+forces $p < 3 - 2\sqrt{2}$. Because $h_s(p)$ increases with $s$,~\eqref{eq:row-entropy-lift}
+implies $h_{2n}(p) \le \E_{W_{2n}}[h_S(p)] = H(W_{2n})$. Adding independent $\mathrm{Unif}[0,1]$
+jitter to $W_{2n}$ (which has variance $2n p q$) and applying the Gaussian maximum-entropy bound
+gives $H(W_{2n}) \le \frac{1}{2}\ln\bigl(2\pi e(2n p q + 1/12)\bigr)$, hence
+\begin{align}
+  m_{2n}(p) &\ge \bigl[2\pi e(2n p q + 1/12)\bigr]^{-1/2} \nonumber\\
+  &\ge \bigl[2\pi e(2 p q + 1/12)\bigr]^{-1/2}\, n^{-1/2} > \frac{1}{4\sqrt{n}} > \frac{1}{8\sqrt{n}}, \label{eq:m2n-lower}
+\end{align}
+using $2\pi e(2pq + 1/12) < 6.29 < 16$ for all $p < 3 - 2\sqrt{2}$. Thus
+$A^n B_n \ge m_{2n} D_{b_0}^n - \frac{1}{8\sqrt{n}} > 0$ for every $n \ge 1$, and
+$B_n = \Theta_p(R(p)^{-n}/\sqrt{n})$ since $m_n \asymp_p n^{-1/2}$ and $\E[C_n(b)] = O_p(n^{-3/2})$.
+Because $R(p) = w_p(1/\rho) > w_p(1) = 1$, $\sum_{n \ge 1} B_n z^n$ converges past $z = 1$,
+satisfying $B(w_p(z)) = \Qcr(z)$ and hence $\sum_{n \ge 1} B_n = \Qcr(1) = 1$. Conversely, if
+$R(p) > A(p)$ (so $D_{b_0} < 1$), then $\E[J_b D_b^n] \le 2 D_{b_0}^n$ decays exponentially while
+$\E[C_n(b)] = \Theta_p(n^{-3/2})$, so~\eqref{eq:Bn-exact} makes $B_n < 0$ for all large even $n$.
+\end{IEEEproof}
+
+\subsection{The Exact Capacity Phase Transition and Certified Brackets}
+
+Define the critical crossing function on $(0, 3 - 2\sqrt{2})$ by
+\begin{equation}\label{eq:Z-def}
+  Z(p) := \sum_{s \ge 1} m_s(p)\,\rho_0(p)^s.
+\end{equation}
+Because $\rho \mapsto \sum_{s \ge 1} m_s(p)\rho^s$ is strictly increasing and equals $1$ at
+$\rho(p)$, we have $\rho(p) \ge \rho_0(p)$ if and only if $Z(p) \le 1$.
+
+\begin{theorem}[Sharp Capacity Phase Transition]\label{thm:phase}
+On $(0, 3 - 2\sqrt{2})$, the function $Z(p)$ is continuous and strictly increasing from
+$\lim_{p \downarrow 0} Z(p) = 0$ to $\lim_{p \uparrow 3 - 2\sqrt{2}} Z(p) = \infty$, so there
+exists a unique threshold $p_* \in (0, 3 - 2\sqrt{2})$ satisfying $Z(p_*) = 1$. Furthermore:
+\begin{enumerate}
+  \item For every $p \in (0, p_*]$, the capacity is given exactly by
+  \begin{equation}\label{eq:exact-cap}
+    c(p) = U(p) = -(1+p)\ln\rho(p),
+  \end{equation}
+  and the unique capacity-achieving input distribution is $P^*_n = B_n > 0$ for all $n \ge 1$
+  (full support on $\Zpos$), with asymptotic tail $P^*_n = \Theta_p(R(p)^{-n}/\sqrt{n})$.
+  \item For every $p \in (p_*, 1)$, the Cheraghchi--Ribeiro upper bound is strictly loose:
+  $c(p) < U(p)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+We show in Appendix~\ref{app:aux} (via local $L^1$ Lipschitz regularity of $K_p$ and monotonicity
+of $v_p(1-u)$ in $p$) that for every $s \ge 1$, $h_s(p)$ is locally Lipschitz on
+$(0, 3 - 2\sqrt{2})$ with almost-everywhere derivative satisfying
+\begin{equation}\label{eq:hs-deriv}
+  h_s'(p) \le s\left(1 + \ln\frac{q}{p}\right) < \frac{s}{pq} = s\bigl(\ln\rho_0(p)\bigr)',
+\end{equation}
+where the strict inequality uses $\ln(q/p) < q/p - 1 < q/p + 1/(pq) - 1 = 1/(pq) - 1$.
+Therefore each summand $m_s(p)\rho_0(p)^s = \exp(s\ln\rho_0(p) - h_s(p))$ is strictly increasing
+in $p$. As $p \downarrow 0$, $\rho_0(p) \to 0$ and $m_s(p) \le 1$, so $Z(p) \to 0$; as
+$p \uparrow 3 - 2\sqrt{2}$, $\rho_0(p) \uparrow 1$ and $m_s(p) \asymp s^{-1/2}$ uniformly near
+the upper endpoint, so $Z(p) \to \infty$. Thus $Z(p) = 1$ has a unique solution
+$p_* \in (0, 3 - 2\sqrt{2})$, with $\rho(p) \ge \rho_0(p)$ precisely on $(0, p_*]$ and
+$\rho(p) < \rho_0(p)$ on $(p_*, 1)$ (noting $\rho(p) < 1 \le \rho_0(p)$ for
+$p \ge 3 - 2\sqrt{2}$).
+
+By Lemma~\ref{lem:inverse}, for $p \in (0, p_*]$ the sequence $B = (B_n)_{n \ge 1}$ is a strictly
+positive probability distribution in $\mathcal{P}$ (exponentially decaying since $R(p) > 1$)
+satisfying $B W = \Qcr$; Lemma~\ref{lem:lift} and Theorem~\ref{thm:existence} then yield
+$c(p) = U(p)$ and $P^* = B$. For $p > p_*$, Lemma~\ref{lem:inverse} shows $B_n < 0$ for large
+even $n$; because $P \mapsto P W$ is injective (Theorem~\ref{thm:existence}), no
+$P \in \mathcal{P}$ can satisfy $P W = \Qcr$, so Lemma~\ref{lem:lift} gives $c(p) < U(p)$.
+\end{IEEEproof}
+
+\begin{remark}[Reconciliation with Literature]\label{rem:cr-refute}
+In~\cite[Remark~9]{CheraghchiRibeiro2019}, Cheraghchi and Ribeiro asserted that the elementary
+duplication channel admits an exact full-support capacity-achieving distribution attaining their
+dual bound without restricting $p$. Theorem~\ref{thm:phase} proves that this assertion holds
+precisely on the phase $(0, p_*]$ and fails strictly for every $p \in (p_*, 1)$.
+\end{remark}
+
+\begin{proposition}[Certified Threshold and Capacity Brackets]\label{prop:brackets}
+Proved by certified exact integer interval arithmetic (Appendix~\ref{app:interval}), the phase
+transition threshold $p_*$ and the exact capacity at $p = 1/10$ satisfy
+\begin{align}
+  0.116921059105 &< p_* < 0.116921059106, \label{eq:pstar-bracket}\\
+  0.740562685327 &< \Cdup(1/10) < 0.740562685328 \quad\text{bits per input bit}. \label{eq:c01-bracket}
+\end{align}
+\end{proposition}
+
+Proposition~\ref{prop:brackets} sharpens the previously known interval $[0.7405, 0.7406]$ at
+$p = 0.1$~\cite{Mitzenmacher2008,CheraghchiRibeiro2019} to twelve certified decimal digits while
+confirming that $p = 0.1$ lies strictly inside the exact full-support phase $(0, p_*]$.
+
+\section{Infinitely Many Support Omissions on \texorpdfstring{$(p_*, 1/3]$}{(p*, 1/3]}}\label{sec:omissions}
+
+Theorem~\ref{thm:phase} shows that $\Qcr$ is unrealizable for $p > p_*$, leaving open whether the
+\emph{true} optimizer $P^*$ still has full support or begins omitting run lengths. We now prove
+that throughout $(p_*, 1/3]$, $P^*$ omits infinitely many run lengths.
+
+\subsection{Purely Analytical Cassini-Oval Connectivity Lemma}
+
+For any $p \in (0,1)$, set $r(p) := e^{-c(p)/d}$ and $\xi(p) := 1/r(p) = e^{c(p)/d}$. Notice that
+for $p > p_*$, the inequality $c(p) < U(p)$ implies $\xi(p) < 1/\rho(p)$ and hence
+$w_p(\xi(p)) < R(p)$. Crucially, however, to connect $\xi(p)$ to its quadratic reflection
+$-q/p - \xi(p)$ inside the convergence region $\{z : |w_p(z)| < w_p(\xi(p))\}$ of $P^*(w_p(z))$
+(whose real minimum $-A(p)$ occurs at $z = -q/(2p)$), we need the reverse lower bound
+$w_p(\xi(p)) > A(p)$. We establish this purely analytically, without computer assistance.
+
+\begin{lemma}[Cassini-Oval Connectivity Beyond \texorpdfstring{$p_*$}{p*}]\label{lem:connectivity}
+For every $p \in (p_*, 1/3]$, with $\xi(p) := e^{c(p)/(1+p)}$,
+\begin{equation}\label{eq:connectivity}
+  w_p\bigl(\xi(p)\bigr) > A(p) = \frac{(1-p)^2}{4p}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+We divide $(p_*, 1/3]$ into two intervals.
+
+\emph{Case 1: $p \in [3 - 2\sqrt{2}, 1/3]$.}
+Here $A(p) = (1-p)^2/(4p) \le 1$. By Theorem~\ref{thm:existence}, $c(p) \ge c_2(p) > 0$, so
+$\xi(p) = e^{c(p)/d} > 1$ and $w_p(\xi(p)) > w_p(1) = 1 \ge A(p)$.
+
+\emph{Case 2: $p \in (p_*, 3 - 2\sqrt{2})$.}
+Because $w_p$ is strictly increasing on $(0,\infty)$ and $w_p(1/\rho_0(p)) = A(p)$, the desired
+inequality~\eqref{eq:connectivity} is equivalent to
+\begin{equation*}
+  c(p) > \psi(p) := (1+p)\ln\frac{1}{\rho_0(p)}.
+\end{equation*}
+At $p = p_*$, Theorem~\ref{thm:phase} gives $c(p_*) = U(p_*) = \psi(p_*)$, attained by the fixed
+optimal input law $P := P^{*(p_*)} \in \mathcal{P}$ with mean $\mu := \mu_P \in [1, \infty)$.
+Writing $Q^{(p)} := P W^{(p)}$ and $I_P(p) := I(L; S)$ when $L \sim P$ passes through the
+channel with parameter $p$, we have $c(p) \ge I_P(p)/\mu$ with equality at $p = p_*$. It
+therefore suffices to prove that
+\begin{equation}\label{eq:slope-goal}
+  \frac{d}{dp}\!\left(\frac{I_P(p)}{\mu} - \psi(p)\right) > 0
+  \qquad \text{for almost every } p \in [p_*, 3 - 2\sqrt{2}].
+\end{equation}
+
+\emph{Step 1 (Analytical lower bound $p_* > 1/10$):}
+Using~\eqref{eq:v-sandwich} ($1 - v_p(1-u) \ge u/d$) in~\eqref{eq:hm-def} together with
+Lemma~\ref{lem:lift}, for every $s \ge 1$ we have
+$h_s(p) \ge h_1(p) \ge \frac{1}{d}\int_0^1 K_p(u)\,du = H_b(p)/(1+p)$. At $p = 1/10$,
+$H_b(0.1) = 0.1\ln 10 + 0.9\ln(10/9) > 0.325$, so $h_s(0.1) > 0.325/1.1 > 0.295$ and
+$m_s(0.1) < e^{-0.295} < 0.745$. Meanwhile $\rho_0(0.1) = 2(1+\sqrt{2})/9 < 0.537$, whence
+$Z(0.1) < 0.745 \cdot \frac{0.537}{1 - 0.537} < 0.865 < 1$. Strict monotonicity of $Z$
+(Theorem~\ref{thm:phase}) therefore implies $p_* \in (1/10, 3 - 2\sqrt{2})$.
+
+\emph{Step 2 (Two-sided geometric envelope for $P = P^{*(p_*)}$):}
+Set $\theta := 1/A_* < 1$, where subscript $*$ denotes evaluation at $p_*$. At $p_*$,
+$D_{b_0} = 1$, $b_0 = 1 + \sqrt{2}$, and Lemma~\ref{lem:inverse} gives
+$A_*^n P_n = \E[J_b D_b^n] + (-1)^{n+1}\E[C_n(b)]$ with $0 \le C_n(b) \le 1/(8\sqrt{n})$.
+For the lower bound, since $p_* < 3 - 2\sqrt{2}$, we have $2 p_* q_* + 1/12 < 0.368$ and
+$2\pi e(2p_* q_* + 1/12) < 6.29$, so~\eqref{eq:m2n-lower} yields
+$m_{2n}(p_*) \ge (6.29 n)^{-1/2} > 0.398/\sqrt{n}$. Thus
+$A_*^n P_n \ge (0.398 - 0.125)/\sqrt{n} = c_1/\sqrt{n}$ with $c_1 := 0.273$.
+
+For the upper bound, differentiating $\frac{2b(1+b)}{(1+2b)^2}$ gives $\frac{2}{(1+2b)^3} > 0$
+for $b \ge 0$, so
+\begin{equation*}
+  \frac{J_b D_b}{T} = b_0 \frac{2b(1+b)}{(1+2b)^2} \le J_{b_0} D_{b_0}
+  = J_{b_0} = \frac{2(2+\sqrt{2})}{3+2\sqrt{2}} = 4 - 2\sqrt{2} < 1.172,
+\end{equation*}
+and $D_b \le T D_{b_0} = T$ yields $\E[J_b D_b^n] \le 1.172\, m_n(p_*)$. Next, define
+$g(t) := \frac{1}{t} - F(t)$ on $(0,1)$. Then $g(0^+) = 1/2$ and
+$g'(t) = (G(t) - 1)/t^2 > 0$, where $G(t) = \frac{t^2}{(1-t)\ln^2(1-t)} = (2\sinh(y/2)/y)^2 > 1$
+for $y = -\ln(1-t) > 0$, so $g$ is strictly increasing on $(0,1)$. Because
+$2p_* < 2(3-2\sqrt{2}) < 2\sqrt{2} - 2 < q_*$:
+\begin{itemize}
+  \item on $(0, p_*)$: $K_{p_*}(u) = \bigl(g(u/p_*) - g(u)\bigr) + g(u/q_*) > 0 + 1/2 = 1/2$;
+  \item on $[p_*, 2p_*]$: $K_{p_*}(u) = F(u) - F(u/q_*) = \frac{p_*}{u} + \bigl(g(u/q_*) - g(u)\bigr) \ge \frac{1}{2}$.
+\end{itemize}
+Using~\eqref{eq:v-sandwich}, it follows that
+\begin{align*}
+  h_n(p_*) &\ge \frac{1}{2}\int_0^{2p_*} \frac{1 - (1 - u/d_*)^n}{u}\,du \\
+  &= \frac{1}{2}H_n - \frac{1}{2}\int_{2p_*/d_*}^1 \frac{1 - (1-t)^n}{t}\,dt
+  \ge \frac{1}{2}\ln n - \frac{1}{2}\ln\frac{d_*}{2p_*}.
+\end{align*}
+Since $p_* > 1/10$ and $d_* < 4 - 2\sqrt{2} < 1.18$, we have $d_*/(2p_*) < 5.9$ and
+$m_n(p_*) \le \sqrt{5.9/n} < 2.43/\sqrt{n}$. Therefore
+$A_*^n P_n \le (1.172 \times 2.43 + 0.125)/\sqrt{n} < c_2/\sqrt{n}$ with $c_2 := 2.98$. In summary,
+\begin{equation}\label{eq:P-envelope}
+  \frac{c_1}{\sqrt{n}}\,\theta^n \le P_n \le \frac{c_2}{\sqrt{n}}\,\theta^n
+  \qquad \text{for all } n \in \Zpos \quad (c_1 = 0.273,\; c_2 = 2.98).
+\end{equation}
+
+\emph{Step 3 (Output-ratio bound and output-entropy derivative):}
+Fix $p \in [p_*, 3 - 2\sqrt{2}]$ and set $\tilde{Q}(s) := \sum_{n \ge 1} \theta^n W_n^{(p)}(s)$.
+Using Pascal's identity $W_n^{(p)}(s+1) = q W_{n-1}^{(p)}(s) + p W_{n-1}^{(p)}(s-1)$ for $n \ge 2$
+(and $W_1^{(p)}(s+1) = 0$ for $s \ge 2$), we obtain
+$\tilde{Q}(s+1) = \theta\bigl(q \tilde{Q}(s) + p \tilde{Q}(s-1)\bigr)$ for $s \ge 2$. Dropping the
+$p$-terms gives $\tilde{Q}(s) \ge q\theta\tilde{Q}(s-1)$, hence
+$\tilde{Q}(s+1) \le (q\theta + p/q)\tilde{Q}(s)$ for all $s \ge 2$; at $s = 1$,
+$\tilde{Q}(2) = p\theta + q^2\theta^2 = (q\theta + p/q)\tilde{Q}(1)$ identically. Because
+$W_n^{(p)}(s) > 0$ implies $s/2 \le n \le s$,~\eqref{eq:P-envelope} yields for every $s \ge 1$,
+\begin{equation*}
+  \frac{Q^{(p)}(s+1)}{Q^{(p)}(s)}
+  \le \frac{c_2 / \sqrt{(s+1)/2}}{c_1 / \sqrt{s}} \cdot \frac{\tilde{Q}(s+1)}{\tilde{Q}(s)}
+  \le \frac{\sqrt{2}\, c_2}{c_1}\!\left(q\theta + \frac{p}{q}\right).
+\end{equation*}
+On $[p_*, 3 - 2\sqrt{2}]$, $q\theta < 0.9$ and $p/q \le (3 - 2\sqrt{2})/(2\sqrt{2} - 2) = (\sqrt{2}-1)/2 < 0.208$,
+so $q\theta + p/q < 1.108$, giving
+\begin{equation}\label{eq:Q-ratio}
+  \frac{Q^{(p)}(s+1)}{Q^{(p)}(s)}
+  \le \frac{1.415 \times 2.98}{0.273} \times 1.108 < 17.12 < e^{2.85}.
+\end{equation}
+Since $P_n = O(\theta^n)$ with $\theta < 1$, we have $Q^{(p)}(s) = O(\theta^{s/2})$ and
+$Q^{(p)}(s) \ge P_s q^s$ (so $|\ln Q^{(p)}(s)| = O(s)$) uniformly on $[p_*, 3 - 2\sqrt{2}]$,
+justifying term-by-term differentiation of $H(Q^{(p)})$. Differentiating $w_p(z)^n$ with respect
+to $p$ yields $\partial_p W_n^{(p)}(s) = n\bigl(W_{n-1}^{(p)}(s-2) - W_{n-1}^{(p)}(s-1)\bigr)$
+(with $W_0(0) = 1$, $W_0(t) = 0$ for $t \ne 0$). Using $\sum_{s \ge 1} \partial_p Q^{(p)}(s) = 0$
+and~\eqref{eq:Q-ratio},
+\begin{equation}\label{eq:dH-lower}
+  \frac{d}{dp} H(Q^{(p)})
+  = \sum_{n \ge 1} n P_n \sum_{t \ge 0} W_{n-1}^{(p)}(t)\,\ln\frac{Q^{(p)}(t+1)}{Q^{(p)}(t+2)}
+  \ge -2.85 \sum_{n \ge 1} n P_n = -2.85\,\mu.
+\end{equation}
+
+\emph{Step 4 (Conditional-entropy derivative and slope comparison):}
+By~\eqref{eq:row-entropy-lift} and the derivative bound~\eqref{eq:hs-deriv} (applied to
+$(1 - (1-u)^n)/u \le n$), $H(W_n^{(p)})$ is locally Lipschitz with constant $O(n)$ and
+$\frac{d}{dp} H(W_n^{(p)}) \le n(1 + \ln(q/p))$ a.e.\ on $(0, 1/2)$, so
+$\frac{1}{\mu}\frac{d}{dp}\sum_{n \ge 1} P_n H(W_n^{(p)}) \le 1 + \ln(q/p)$. Meanwhile,
+\begin{equation*}
+  \psi'(p) = \ln\frac{1}{\rho_0(p)} - \frac{1+p}{pq}
+  = \ln\frac{q}{p} - \ln(2 + 2\sqrt{2}) - \frac{1+p}{pq}.
+\end{equation*}
+Combining this with~\eqref{eq:dH-lower} gives, almost everywhere on $[p_*, 3 - 2\sqrt{2}]$,
+\begin{equation*}
+  \frac{d}{dp}\!\left(\frac{I_P(p)}{\mu} - \psi(p)\right)
+  \ge \frac{1+p}{pq} - 2\ln\frac{q}{p} - \bigl(3.85 - \ln(2 + 2\sqrt{2})\bigr).
+\end{equation*}
+Setting $x := q/p = 1/p - 1 \in [2 + 2\sqrt{2}, 9]$, we have
+$\frac{1+p}{pq} - 2\ln\frac{q}{p} = x + 3 + \frac{2}{x} - 2\ln x$, whose derivative
+$1 - \frac{2}{x^2} - \frac{2}{x}$ is strictly positive for all $x \ge 2 + 2\sqrt{2}$. Evaluating
+at $x_0 = 2 + 2\sqrt{2}$ (where $x_0 + 3 + 2/x_0 = 4 + 3\sqrt{2} > 8.2426$ and
+$\ln x_0 < 1.575$) yields
+\begin{equation*}
+  \frac{d}{dp}\!\left(\frac{I_P(p)}{\mu} - \psi(p)\right)
+  > 8.2426 - 1.575 - 3.85 = 2.8176 > 0.
+\end{equation*}
+Integrating~\eqref{eq:slope-goal} from $p_*$ to $p$ yields $c(p) \ge I_P(p)/\mu > \psi(p)$,
+completing the proof of~\eqref{eq:connectivity}.
+\end{IEEEproof}
+
+\subsection{Runge Approximation, Cusp Smoothing, and Infinitely Many Omissions}
+
+\begin{theorem}[Infinitely Many Support Omissions on \texorpdfstring{$(p_*, 1/3]$}{(p*, 1/3]}]\label{thm:omissions}
+For every $p \in (p_*, 1/3]$, the unique capacity-achieving input distribution $P^*$ has both
+infinitely many positive masses and infinitely many zeros (omitted run lengths).
+\end{theorem}
+
+\begin{IEEEproof}
+Infinite support was already proved in Theorem~\ref{thm:existence}. Suppose for contradiction
+that there exists an integer $N \ge 1$ such that $P^*_n > 0$ for every $n \ge N$. Set
+$r := e^{-c(p)/d}$, $\xi := 1/r = e^{c(p)/d} > 1$, and
+\begin{equation}\label{eq:ell-def}
+  \ell_s := \ln\frac{Y(s)}{m_s(p)\, r^s}, \qquad s \in \Zpos.
+\end{equation}
+By~\eqref{eq:kkt} and~\eqref{eq:row-entropy-lift}, for every $n \ge N$ we have
+$\E_{W_n}[\ell_S] = c(p)n - D(W_n \| Y) = 0$. Moreover, for large $s$ let $n = \lfloor s/d \rceil$;
+Stirling's formula gives $W_n(s) \gtrsim_p n^{-1/2}$, while~\eqref{eq:kkt} implies
+$W_n(s)(-\ln Y(s)) \le \E_{W_n}[-\ln Y(S)] \le c(p)n + H(W_n) = O_p(s)$, whence
+$0 \le -\ln Y(s) = O_p(s^{3/2})$ and therefore $|\ell_s| = O_p(s^2)$.
+
+Define the linear functional
+\begin{equation}\label{eq:L-func}
+  \mathcal{L}(g) := \sum_{s \ge 1} \ell_s\, [z^s]g(z).
+\end{equation}
+Four integrations by parts on the unit circle show $|[z^s]g(z)| \le s^{-4} \|g^{(4)}\|_{L^\infty(\partial\Ddisk)}$,
+so $\mathcal{L}$ is continuous with respect to uniform convergence of $g$ and its first four
+derivatives on the closed unit disk $\overline{\Ddisk}$. Because
+$\mathcal{L}(w_p^n) = \E_{W_n}[\ell_S] = 0$ for all $n \ge N$, $\mathcal{L}$ annihilates
+$w_p^N \cdot \mathbb{C}[w_p]$.
+
+\emph{Step 1 ($p < 1/3$: vanishing of $\ell_s$ for $s \ge N$):}
+Distinct preimages under $w_p(z) = q z + p z^2$ sum to $-q/p$. When $p < 1/3$, we have
+$q/(2p) > 1$, so we may choose $1 < \rho_0 < \rho_1 < q/(2p)$ such that $w_p$ is biholomorphic on
+the open disk $D(0, \rho_1)$. Hence the compact set $K := w_p(\overline{D(0, \rho_0)})$ has
+connected complement $\mathbb{C} \setminus K$ (being the conformal image of a closed disk). For
+each $s \ge N$, the function $y \mapsto v_p(y)^s / y^N$ has a removable singularity at $y = 0$
+and is analytic on the open neighborhood $w_p(D(0, \rho_1))$ of $K$. By Runge's
+theorem~\cite[Thm.~13.9]{Rudin1987}, it is a uniform limit on $K$ of polynomials $P_k(y)$.
+Composing with $w_p$ and multiplying by $w_p^N$ gives uniform convergence $w_p^N P_k(w_p) \to z^s$
+on $\overline{D(0, \rho_0)}$; Cauchy's estimates then yield convergence in $C^4(\overline{\Ddisk})$,
+so $\ell_s = \mathcal{L}(z^s) = \lim_{k\to\infty} \mathcal{L}(w_p^N P_k(w_p)) = 0$ for all $s \ge N$.
+
+\emph{Step 2 ($p = 1/3$: cusp smoothing and parity elimination):}
+At $p = 1/3$, $1 + 3 w(z) = (1+z)^2$, so $w$ remains injective on $\overline{\Ddisk}$ with a
+Jordan boundary $w(\partial\Ddisk)$ having a single cusp at $z = -1$ ($w(-1) = -1/3$). Fix
+$s \ge N$ and $t \in (0,1)$, and define
+\begin{equation*}
+  g_t(y) := (1 + 3ty)^5 \bigl(\sqrt{1 + 3ty} - 1\bigr)^s / y^N.
+\end{equation*}
+Because $1 + 3w(z) = (1+z)^2 \notin (-\infty, 0]$ for $z \in \overline{\Ddisk} \setminus \{-1\}$
+and $1 + 3tw(-1) = 1 - t > 0$, the quantity $1 + 3ty$ avoids $(-\infty, 0]$ on an open
+neighborhood of $w(\overline{\Ddisk})$. Enclose $w(\overline{\Ddisk})$ inside a large closed
+rectangle from which a thin open horizontal strip around the slit $(-\infty, -1/(3t)]$ has been
+removed from the left edge; the resulting compact set $K_t$ has connected complement and contains
+$w(\overline{\Ddisk})$ in its interior. By Runge's theorem, $g_t$ is approximated uniformly on
+$K_t$ by polynomials, so Cauchy's estimates on $w(\overline{\Ddisk})$ give
+$\mathcal{L}(w^N g_t(w)) = 0$.
+
+Now let $t \uparrow 1$. Expanding $(\sqrt{1+3tw} - 1)^s$ by the binomial theorem shows that
+$w^N g_t(w)$ is a linear combination of terms $\zeta_t(z)^\alpha$ with
+$\zeta_t(z) := 1 + 3t w(z) = (1-t) + t(1+z)^2$ and half-integer exponents $\alpha \ge 5$. Every
+derivative of order $m \le 4$ introduces factors $\zeta_t(z)^{\alpha - m}$ with
+$\alpha - m \ge 1 > 0$, which vanish uniformly near $z = -1$ and converge uniformly on compact
+subsets of $\overline{\Ddisk} \setminus \{-1\}$ to the derivatives of $(1+z)^{10} z^s$. Hence
+$w^N g_t(w) \to (1+z)^{10} z^s$ in $C^4(\overline{\Ddisk})$, yielding
+\begin{equation*}
+  \sum_{j=0}^{10} \binom{10}{j} \ell_{s+j} = \mathcal{L}\bigl((1+z)^{10} z^s\bigr) = 0
+  \qquad \text{for all } s \ge N.
+\end{equation*}
+Solving this constant-coefficient recurrence gives $\ell_s = (-1)^s \Pi(s)$ ($s \ge N$) for a
+polynomial $\Pi$. If $\Pi \not\equiv 0$, then boundedness $Y(s) = m_s r^s e^{(-1)^s \Pi(s)} \le 1$
+on both even and odd parities together with $\ln m_s = O(\ln s)$ forces $\deg \Pi \le 1$, so
+$\Pi(s) = \alpha + \kappa s$ with $(\alpha, \kappa) \ne (0,0)$. Set $r_\pm := r e^{\pm\kappa}$ and
+$\gamma_0 := 1/\max(r_+, r_-)$. Since $Y(s) \le O(e^{-c s/2})$ by Theorem~\ref{thm:existence},
+$\gamma_0 > 1$. As $x \uparrow \gamma_0$, $|Y(-x)| \to \infty$: if $\kappa \ne 0$, the dominant
+parity diverges (since $\sum m_s \asymp \sum s^{-1/2} = \infty$) while the other remains bounded;
+if $\kappa = 0$ and $\alpha \ne 0$, write
+$Y(-x) = \sinh(\alpha)\sum m_s (rx)^s + \cosh(\alpha)\sum (-1)^s m_s (rx)^s + O(1)$, where the
+alternating sum stays bounded by Dirichlet's test ($m_s$ is decreasing) while the positive sum
+diverges. On the other hand, $P^*$ has nonnegative coefficients, so $Y(z) = P^*(w(z))$ converges
+absolutely whenever $|w(z)| < w(\gamma_0)$. Since $|w(-\gamma_0)| < w(\gamma_0)$ for $\gamma_0 > 1$,
+$|Y(-x)|$ must stay bounded as $x \uparrow \gamma_0$, a contradiction. Therefore $\Pi \equiv 0$,
+and $\ell_s = 0$ for all $s \ge N$ at $p = 1/3$ as well.
+
+\emph{Step 3 (Analytic continuation and reflection contradiction via Lemma~\ref{lem:connectivity}):}
+For every $p \in (p_*, 1/3]$, Steps~1 and~2 give $Y(s) = m_s r^s$ for all $s \ge N$, so
+\begin{equation*}
+  Y(z) = \sum_{s \ge 1} m_s (rz)^s + E(z)
+\end{equation*}
+for a polynomial $E(z)$ of degree $< N$. By Lemma~\ref{lem:lift} ($m_s = \E[T^s]$, $T \in [0,1]$),
+the right-hand side extends analytically to the slit plane $\mathbb{C} \setminus [\xi, \infty)$
+via
+\begin{equation*}
+  \widetilde{Y}(z) := \E\!\left[\frac{r z T}{1 - r z T}\right] + E(z).
+\end{equation*}
+Because $P^*(w_p(x)) = Y(x) < \infty$ for all $x \in [0, \xi)$ and $P^*_n \ge 0$, the series
+$P^*(u)$ has radius of convergence at least $w_p(\xi)$. On the real interval
+$I := (-q/p - \xi, \xi)$, the quadratic $w_p(z) = p(z + q/(2p))^2 - A(p)$ satisfies
+$-A(p) \le w_p(z) < w_p(\xi)$. By Lemma~\ref{lem:connectivity}, $w_p(\xi) > A(p)$, so
+$|w_p(z)| < w_p(\xi)$ holds at \emph{every} point of the connected interval $I$. Therefore
+$z \mapsto P^*(w_p(z))$ is real-analytic throughout $I$ and agrees with $\widetilde{Y}(z)$ near
+$0$, hence on all of $I$ by the identity theorem. Because $w_p(-q/p - z) = w_p(z)$, it follows that
+$\widetilde{Y}(-q/p - z) = \widetilde{Y}(z)$ for all $z \in I$. Letting $z \uparrow \xi$ yields
+$\widetilde{Y}(z) \to +\infty$ (as $m_s \asymp_p s^{-1/2}$), whereas $-q/p - z \downarrow -q/p - \xi < \xi$,
+which lies strictly inside the analyticity domain $\mathbb{C} \setminus [\xi, \infty)$ of
+$\widetilde{Y}$, a contradiction.
+\end{IEEEproof}
+
+\begin{remark}[Geometric Barrier at \texorpdfstring{$p = 1/3$}{p = 1/3}]
+For $p > 1/3$, the quadratic reflection $z \mapsto -q/p - z$ identifies pairs of distinct points
+strictly inside the open unit disk $\Ddisk$ (since $-q/(2p) \in (-1, 0)$). Consequently,
+differences of point evaluations $g(z_1) - g(z_2)$ with $w_p(z_1) = w_p(z_2)$ yield nontrivial
+continuous linear functionals annihilating $\mathbb{C}[w_p]$, preventing Runge approximation on
+$w_p(\overline{\Ddisk})$ from forcing $\ell_s = 0$.
+\end{remark}
+
+\section{Quantitative Onset of Omissions and Super-Exponential Capacity Gap}\label{sec:onset}
+
+We now quantify how the first omitted run length and the capacity gap $\Delta(p) = U(p) - c(p)$
+behave as $p$ crosses $p_*$ from above.
+
+\subsection{Asymptotic Scaling Near \texorpdfstring{$p_*$}{p*}}
+
+\begin{theorem}[Super-Exponential Capacity Gap and First-Omission Scaling]\label{thm:onset}
+For $p > p_*$, define
+\begin{equation*}
+  \delta := \ln\frac{R(p)}{A(p)} > 0, \qquad
+  \Lambda := \ln\frac{1}{\delta}, \qquad
+  M := \frac{\Lambda}{\delta}.
+\end{equation*}
+As $p \downarrow p_*$:
+\begin{enumerate}
+  \item $\delta = \Theta(p - p_*)$.
+  \item The smallest index $n_0(p)$ with $B_{n_0} < 0$ satisfies
+  $n_0(p) = \bigl(\Lambda + \ln\Lambda + O(1)\bigr)/\delta$.
+  \item The smallest omitted run length $n_*(p) := \inf\{n \ge 1 : P^*_n = 0\}$ of the true
+  optimal input distribution satisfies $n_*(p) = \Theta(M)$.
+  \item The capacity gap $\Delta(p) := U(p) - c(p)$ satisfies
+  \begin{equation}\label{eq:gap-rates}
+    2\ln\frac{A_*}{w_*(1/\sqrt{\rho_*})}
+    \le \liminf_{p \downarrow p_*} \frac{\ln(1/\Delta(p))}{M}
+    \le \limsup_{p \downarrow p_*} \frac{\ln(1/\Delta(p))}{M}
+    \le 2\ln\frac{A_*}{|w_*(-1/\sqrt{\rho_*})|},
+  \end{equation}
+  where subscript $*$ denotes evaluation at $p_*$ (numerically $0.5174$ and $1.1859$ to four
+  decimal places). In particular, $\Delta(p)$ vanishes faster than every power of $p - p_*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+All implicit constants below are uniform on a small right neighborhood $[p_*, p_* + \varepsilon_0]$
+where $A(p) > 1$ and $R(p) > A(p)$.
+
+\emph{Part 1 ($\delta = \Theta(p - p_*)$):}
+From~\eqref{eq:hs-deriv}, the derivative of the $s = 1$ term of $Z(p)$ is bounded strictly away
+from $0$ near $p_*$, while the locally summable Lipschitz bounds $|h_s'(p)| = O(s)$ bound
+$Z'(p)$ uniformly from above. Thus $Z(p) - 1 \asymp p - p_*$ as $p \downarrow p_*$. Because the
+derivative $\sum_{s \ge 1} s m_s(p) \rho^{s-1}$ is bounded above and away from $0$ uniformly near
+$(p_*, \rho_*)$, it follows that $\rho_0(p) - \rho(p) \asymp p - p_*$. Since
+$w_p(1/\rho_0(p)) = A(p)$ and $w_p'$ is bounded above and away from $0$ at $1/\rho_*$, we obtain
+$\delta = \ln(R(p)/A(p)) \asymp p - p_*$.
+
+\emph{Part 2 (First negative formal coefficient $n_0$):}
+In~\eqref{eq:Bn-exact}, we have $D_{b_0} = A/R = e^{-\delta}$, so by Lemma~\ref{lem:inverse},
+$\E[J_b D_b^n] \asymp e^{-\delta n}/\sqrt{n}$ and $\E[C_n(b)] \asymp n^{-3/2}$. On even indices,
+the ratio of the positive term to the negative term is $\asymp n e^{-\delta n}$. Every fixed
+index $n$ remains positive by continuity from $p_*$ (where $B_n > 0$). By unimodality of
+$n e^{-\delta n}$ (peaking at $n = 1/\delta$) and substitution at $n = (\Lambda + \ln\Lambda \pm K_0)/\delta$,
+for a sufficiently large fixed constant $K_0 > 0$ this ratio exceeds $2$ from a fixed index
+through $(\Lambda + \ln\Lambda - K_0)/\delta$ and falls below $1/2$ beyond
+$(\Lambda + \ln\Lambda + K_0)/\delta$. Hence $n_0(p) = (\Lambda + \ln\Lambda + O(1))/\delta$,
+and choosing an even integer $j$ just beyond $(\Lambda + \ln\Lambda + K_0)/\delta$ gives
+$j \sim M$ and
+\begin{equation}\label{eq:Bj-neg}
+  -B_j \gtrsim A^{-j} j^{-3/2}.
+\end{equation}
+
+\emph{Part 4, upper bound on $\Delta$ (liminf in~\eqref{eq:gap-rates}):}
+Because $\sum_{n \ge 1} |B_n| < \infty$ (since $A > 1$) and $B W = \Qcr$ by absolute convergence,
+let $B^+_n := \max(B_n, 0)$, $B^-_n := \max(-B_n, 0)$, and define the feasible input distribution
+$P^+ := B^+ / (1 + \eta_+)$, where $\eta_+ := \sum_{n \ge n_0} B^-_n$. Equip sequences on $\Zpos$
+with the weighted Hilbert norm $\|Z\|_{\Qcr}^2 := \sum_{s \ge 1} Z_s^2 / \Qcr_s$. Because
+$m_s \gtrsim s^{-1/2}$ and $s \le 2n$ on $\mathrm{supp}(W_n)$,
+\begin{equation*}
+  \|W_n\|_{\Qcr} \le \sum_{s=n}^{2n} \frac{W_n(s)}{\sqrt{\Qcr_s}}
+  \lesssim n^{1/4} \sum_{s=n}^{2n} W_n(s)\,\rho^{-s/2} = n^{1/4} w_p(1/\sqrt{\rho})^n.
+\end{equation*}
+Since $B^-_n \lesssim A^{-n}$ (from~\eqref{eq:Bn-exact}) and
+$w_p(1/\sqrt{\rho})/A < 1$ near $p_*$ (indeed at $p_*$,
+$w_*(1/\sqrt{\rho_*}) < w_*(1/\rho_*) = A_*$), summing over $n \ge n_0$ gives
+$\|B^- W\|_{\Qcr} \lesssim n_0^{1/4}\bigl(w_p(1/\sqrt{\rho})/A\bigr)^{n_0}$. Writing
+$P^+ W - \Qcr = (B^- W - \eta_+ \Qcr)/(1 + \eta_+)$ and using $\|\Qcr\|_{\Qcr} = 1$ with
+$\eta_+ \lesssim A^{-n_0} \ll \|B^- W\|_{\Qcr}$, we obtain
+\begin{equation*}
+  D(P^+ W \| \Qcr) \le \chi^2(P^+ W \| \Qcr) = \|P^+ W - \Qcr\|_{\Qcr}^2
+  \lesssim n_0^{1/2}\!\left(\frac{w_p(1/\sqrt{\rho})}{A}\right)^{2n_0}.
+\end{equation*}
+By~\eqref{eq:duality-id} and $\mu_{P^+} \ge 1$,
+$\Delta \le U - I_{P^+}/\mu_{P^+} = D(P^+ W \| \Qcr)/\mu_{P^+}$, which gives the lower bound on
+$\liminf_{p \downarrow p_*} \ln(1/\Delta)/M$ since $n_0 \sim M$.
+
+\emph{Part 4, lower bound on $\Delta$ (limsup in~\eqref{eq:gap-rates}):}
+Set $u := 1/\sqrt{\rho}$ and $t_0 := -w_p(-u) = q u - p u^2$. At $p_*$, since $\rho_* \in (0,1)$,
+we have $u < 1/\rho_* = \frac{q_*}{2(1+\sqrt{2})p_*} < \frac{q_*}{2p_*}$, so $0 < t_0 < A(p)$
+locally and $v_p(-t_0) = -u$. Because the Taylor coefficients of $v_p(z)$ alternate in sign,
+$\sum_{k \ge 1} |[z^k] v_p(z)|\, t_0^k = -v_p(-t_0) = u$, whence every power satisfies
+\begin{equation}\label{eq:vs-coeff}
+  \bigl|[z^j] v_p(z)^s\bigr| \le t_0^{-j} u^s \qquad (j \ge s \ge 1).
+\end{equation}
+For the even index $j \sim M$ satisfying~\eqref{eq:Bj-neg}, since $P^*_j \ge 0$ and
+$P^*_j - B_j = [z^j]\bigl(Y(v_p(z)) - \Qcr(v_p(z))\bigr)$, applying~\eqref{eq:vs-coeff} yields
+\begin{equation*}
+  A^{-j} j^{-3/2} \lesssim -B_j \le P^*_j - B_j
+  \le t_0^{-j} \sum_{s=1}^j u^s \bigl|Y(s) - \Qcr_s\bigr|.
+\end{equation*}
+Decompose $Y(s) - \Qcr_s = 2\sqrt{\Qcr_s}(\sqrt{Y(s)} - \sqrt{\Qcr_s}) + (\sqrt{Y(s)} - \sqrt{\Qcr_s})^2$.
+Since $u^{2s}\Qcr_s = m_s \le 1$, Cauchy--Schwarz gives
+$\sum_{s=1}^j u^s \sqrt{\Qcr_s}\,|\sqrt{Y(s)} - \sqrt{\Qcr_s}| \le \sqrt{j}\,\|\sqrt{Y} - \sqrt{\Qcr}\|_2$.
+Moreover, the Hellinger--KL inequality gives
+$\sum_{s \ge 1} (\sqrt{Y(s)} - \sqrt{\Qcr_s})^2 \le D(Y \| \Qcr) = \Delta\, \mu_{P^*} = O(\Delta)$
+(because $c(p)$ is bounded below by a positive constant via lengths $1$ and $3$, giving a uniform
+exponential envelope on $P^*$ and $\mu_{P^*} = O(1)$). Therefore
+\begin{equation*}
+  \left(\frac{t_0}{A}\right)^j j^{-3/2} \lesssim \sqrt{j \Delta} + u^j \Delta.
+\end{equation*}
+At $p_*$, $t_0 u = q_* u^2 - p_* u^3 < q_* u^2 + p_* u^4 = w_*(u^2) = A_*$, so $t_0 u / A < 1$
+locally; equivalently, $t_0/(A u) > (t_0/A)^2$. Thus, whichever term on the right dominates, we
+obtain $\Delta \gtrsim (t_0/A)^{2j} j^{-4}$. Taking logarithms and dividing by $j \sim M$ yields
+the upper bound in~\eqref{eq:gap-rates}.
+
+\emph{Part 3 (First omission index $n_*(p) = \Theta(M)$):}
+For the lower bound, the upper bound on $\Delta$ together with Pinsker's inequality gives
+$\|Y - \Qcr\|_1 \le \sqrt{2 D(Y \| \Qcr)} \le e^{-\gamma M}$ for a fixed $\gamma > 0$. Applying
+the coefficient bound~\eqref{eq:vs-coeff} at a fixed radius gives
+$|P^*_n - B_n| \le C_0^n e^{-\gamma M}$ for some constant $C_0 > 1$. On the other hand, for
+$n \le M/2$, the ratio estimate from Part~2 and continuity at fixed indices give
+$B_n \gtrsim A^{-n} e^{-\delta n}/\sqrt{n}$. Choosing $\eta_0 > 0$ small enough that
+$(A C_0)^{\eta_0} < e^{\gamma/2}$ ensures $P^*_n > 0$ for all $n \le \eta_0 M$, so
+$n_*(p) \ge \eta_0 M$.
+
+For the upper bound, suppose $P^*_n > 0$ for all $1 \le n \le N_1$. Recall $r = e^{-c/d}$ and
+$\ell_s = \ln(Y(s)/(m_s r^s))$ from~\eqref{eq:ell-def}, which satisfies $|\ell_s| \lesssim s^2$
+uniformly near $p_*$ (as $c(p)$ is uniformly bounded below). Fix $1 < \tau < \inf A$. On the
+disk $|y| \le \tau$, the alternating Taylor series of $v_p(y)^s$ sums in absolute value to
+$|v_p(-\tau)|^s$. Expanding $z^s = v_p(w_p(z))^s = \sum_{k \ge s} ([y^k]v_p(y)^s)\, w_p(z)^k$
+and applying $\mathcal{L}$ term by term (justified by $|\mathcal{L}(w_p^k)| \lesssim k^2$ and the
+same bound with absolute values inside $\mathcal{L}$), the terms $k \le N_1$ vanish, leaving
+\begin{equation}\label{eq:ell-decay}
+  |\ell_s| \lesssim \sum_{k > N_1} k^2 \tau^{-k} |v_p(-\tau)|^s
+  \lesssim (N_1 + 1)^2 \tau^{-N_1} |v_p(-\tau)|^s.
+\end{equation}
+Now let $\widetilde{B}_n := [z^n]\bigl(\sum_{s \ge 1} m_s r^s v_p(z)^s\bigr)$ be the formal
+inverse of the unnormalized profile $m_s r^s$. Lemma~\ref{lem:inverse} holds verbatim with $\rho$
+replaced by $r$, and $|\ln(r/\rho)| = \Delta/d$ implies $\ln(w_p(1/r)/A) = \delta + O(\Delta)$.
+Since $j \Delta = o(1)$ for the even index $j \sim M$ of Part~2, the negative lower bound
+$-\widetilde{B}_j \gtrsim A^{-j} j^{-3/2}$ holds for $\widetilde{B}_j$ as well. Given any
+prescribed constant $H > 0$, choosing $N_1 = \lceil K M \rceil$ with $K$ sufficiently large makes
+$|\ell_s| \le e^{-H j}$ for all $1 \le s \le j$ by~\eqref{eq:ell-decay}, hence
+$|Y(s) - m_s r^s| \le 2 e^{-H j}$ for $1 \le s \le j$. Applying~\eqref{eq:vs-coeff} then gives
+$|P^*_j - \widetilde{B}_j| \le 2 j (u/t_0)^j e^{-H j}$, which for large $H$ is strictly smaller
+than $-\widetilde{B}_j$, contradicting $P^*_j \ge 0$. Thus $n_*(p) \le \lceil K M \rceil = O(M)$.
+\end{IEEEproof}
+
+\subsection{Numerical Corroboration and \texorpdfstring{$q \downarrow 0$}{q -> 0} Convergence}
+
+To illustrate Theorems~\ref{thm:high-p}, \ref{thm:phase}, \ref{thm:omissions},
+and~\ref{thm:onset} quantitatively, Tables~\ref{tab:ba-phase} and~\ref{tab:high-p} report
+high-precision numerical computations (these tables provide independent numerical corroboration
+and are not used in any analytical proof).
+
+\begin{table}[!t]
+\centering
+\caption{Blahut--Arimoto Capacity, Dual Gap, First Omission, and Cassini-Oval Margin Across $p \in [0.10, 1/3]$ ($N = 60$, 70-Digit $U$ and $B_n$)}
+\label{tab:ba-phase}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$p$ & $U(p)$ (nats) & $c_{\mathrm{BA}}(p)$ (nats) & $\Delta = U - c$ & 1st neg.\ $B_n$ & 1st zero $n_*$ & $w_p(\xi) - A(p)$ \\
+\midrule
+$0.10$ & $0.5133189374$ & $0.5133189374$ & $0$ (exact) & none & none & $< 0$ ($p < p_*$) \\
+$0.14$ & $0.4844247565$ & $0.4844247565$ & $4.46\times 10^{-12}$ & $28$ & $14$ & $+0.322154$ \\
+$0.15$ & $0.4788167659$ & $0.4788167658$ & $8.33\times 10^{-11}$ & $18$ & $12$ & $+0.429740$ \\
+$0.17$ & $0.4691961945$ & $0.4691961790$ & $9.79\times 10^{-9}$ & $12$ & $8$ & $+0.605509$ \\
+$0.20$ & $0.4582441964$ & $0.4582413150$ & $2.88\times 10^{-6}$ & $8$ & $8$ & $+0.801270$ \\
+$0.25$ & $0.4476539282$ & $0.4474775380$ & $1.76\times 10^{-4}$ & $4$ & $6$ & $+1.021869$ \\
+$1/3$  & $0.4469324875$ & $0.4439407720$ & $2.99\times 10^{-3}$ & $4$ & $6$ & $+1.245478$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{80-Digit Numerical Verification of Theorem~\ref{thm:high-p} as $q = 1 - p \downarrow 0$ ($t = q^2\ln(1/q)$)}
+\label{tab:high-p}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$q = 1-p$ & $(\ln 2 - \Runif)/t$ (limit $2$) & $(\ln Z / \mu_T)/t^2$ (limit $12$) \\
+\midrule
+$10^{-2}$  & $1.89998732$ & $5.56098633$ \\
+$10^{-3}$  & $1.95207673$ & $7.76073576$ \\
+$10^{-4}$  & $1.96639108$ & $8.77651670$ \\
+$10^{-6}$  & $1.97783752$ & $9.79390255$ \\
+$10^{-10}$ & $1.98670479$ & $10.64614727$ \\
+$10^{-20}$ & $1.99335240$ & $11.31198653$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $p_* \approx 0.1169210591053$, we find $\rho_* = \rho_0(p_*) \approx 0.639291446206$,
+$A_* \approx 1.6674250597$, $w_*(1/\sqrt{\rho_*}) \approx 1.2873518648$, and
+$|w_*(-1/\sqrt{\rho_*})| \approx 0.9215685909$, giving the rate constants $0.517387$ and
+$1.185917$ in~\eqref{eq:gap-rates}. Notice in Table~\ref{tab:ba-phase} how $\Delta(p)$ remains
+below $5\times 10^{-12}$ even at $p = 0.14$ (explaining why earlier numerical studies did not
+detect the phase transition above $p_*$) while $w_p(\xi) - A(p)$ stays strictly positive across
+$(p_*, 1/3]$, matching Lemma~\ref{lem:connectivity}. Moreover, in Table~\ref{tab:high-p} the
+deviations from the limits $2$ and $12$ halve cleanly from $q = 10^{-10}$ to $q = 10^{-20}$,
+consistent with the $O(1/\ln(1/q))$ subleading term. Additional Blahut--Arimoto runs beyond
+$p = 1/3$ indicate that KKT-certified support zeros persist at $p = 0.40$ (first zero $n_* = 6$),
+$p = 0.50$ ($n_* = 10$), and $p = 0.60$ ($n_* = 14$), while for $p \ge 0.70$ all lengths
+$n \le 35$ are active, consistent with the growing active prefix of Theorem~\ref{thm:prefix}.
+
+\begin{remark}[Verification Scope]
+Proposition~\ref{prop:brackets} is rigorously certified by exact integer interval arithmetic with
+outward rounding on a $2^{-576}$ dyadic grid (reproducible standalone Python verification code is
+archived in the public repository). Theorems~\ref{thm:existence}--\ref{thm:onset} and
+Lemmas~\ref{lem:lift}--\ref{lem:connectivity} are proved analytically in full in the present
+manuscript and have not yet been formally verified in Lean~4.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a nearly complete phase portrait of the capacity-achieving input distribution
+$P^*$ of the binary single-duplication sticky channel across $p \in (0,1)$: universal infinite
+support and uniqueness throughout $(0,1)$; exact scalar capacity $c(p) = -(1+p)\ln\rho(p)$ and
+full support on $(0, p_*]$ with $p_* \approx 0.116921059105$; a super-exponentially smooth
+transition into $c(p) < U(p)$ with infinitely many support omissions throughout $(p_*, 1/3]$ and
+first omission diverging as $\Theta(M)$ as $p \downarrow p_*$; and exact second-order capacity
+and $\ell^1$ optimizer asymptotics near $p = 1$.
+
+Several natural questions remain open:
+\begin{enumerate}
+  \item \emph{Support omissions for $p \in (1/3, 1)$:} Does $P^*$ have infinitely many zeros for
+  every $p \in (p_*, 1)$, or does full support re-emerge sufficiently close to $p = 1$? Overcoming
+  the loss of injectivity of $w_p$ on $\overline{\Ddisk}$ for $p > 1/3$ is the main barrier.
+  \item \emph{Sharp gap-onset constant:} Determine the exact limit
+  $\lim_{p \downarrow p_*} \ln(1/\Delta(p))/M$ within the interval $[0.5174, 1.1859]$ established
+  by Theorem~\ref{thm:onset}.
+  \item \emph{Capacity above $p_*$:} Characterize $c(p)$ analytically for $p > p_*$, where
+  infinitely many active-set boundary constraints become binding.
+  \item \emph{General sticky channels:} Extend the Poisson-Hausdorff moment and Cassini-oval
+  inversion methodology to higher-order bounded-duplication channels (such as Bernoulli-$k$ or
+  general finite-support repetition distributions).
+\end{enumerate}
+
+\appendices
+
+\section{Certified Integer-Interval Verification of Proposition~\ref{prop:brackets}}\label{app:interval}
+
+We summarize the exact outward-rounded integer interval arithmetic establishing
+Proposition~\ref{prop:brackets}. Every real number is represented by a closed dyadic interval
+$[a, b] \cdot 2^{-576}$ ($a, b \in \mathbb{Z}$, $a \le b$), with all arithmetic operations rounded
+outward using exact Python integer arithmetic.
+
+\subsection{Monomial Moments and Taylor Truncation}
+
+Fix a rational parameter $p \in (0, 1/8]$ and set $q = 1 - p$, $d = 1 + p$. Expanding
+$1 - v_p(1-u)^s = \sum_{j \ge 1} c_{s,j} u^j$ at $u = 0$, we integrate term by term against
+$K_p(u)\frac{du}{u}$ to obtain $h_s(p) = \sum_{j \ge 1} c_{s,j} M_j(p)$, where
+$M_j(p) := \int_0^1 u^{j-1} K_p(u)\,du$. For $j = 1$, Lemma~\ref{lem:lift} gives
+$M_1(p) = H_b(p)$. For $j \ge 2$, rescaling $u/p$ and $u/q$ yields
+$M_j(p) = (1 - p^j - q^j)\int_0^1 \frac{u^{j-1}}{-\ln(1-u)}\,du$. Writing
+$u^{j-1} = \sum_{i=1}^{j-1} (-1)^{i+1}\binom{j-1}{i}\bigl(1 - (1-u)^i\bigr)$ and substituting
+$t = -\ln(1-u)$ gives the Frullani integral identity
+\begin{align*}
+  \int_0^1 \frac{u^{j-1}}{-\ln(1-u)}\,du
+  &= \sum_{i=1}^{j-1} (-1)^{i+1}\binom{j-1}{i} \int_0^\infty \frac{e^{-t} - e^{-(i+1)t}}{t}\,dt \\
+  &= \sum_{i=1}^{j-1} (-1)^{i+1}\binom{j-1}{i} \ln(i+1).
+\end{align*}
+
+For the coefficients of $v_p(1-u) = 1 - \sum_{j \ge 1} \beta_j u^j$, the quadratic relation
+$v_p(1-u) = \frac{1}{2p}(\sqrt{d^2 - 4pu} - q)$ gives $\beta_1 = 1/d$ and the two-term recurrence
+$\beta_j = \beta_{j-1}\cdot\frac{4p}{d^2}\cdot\frac{2j-3}{2j}$ ($j \ge 2$). Consecutive powers
+satisfy $p v_p(1-u)^{s+1} = (1-u)v_p(1-u)^{s-1} - q v_p(1-u)^s$, determining the Taylor
+coefficients of $v_p(1-u)^s$ recursively for $1 \le s \le S := 64$ through degree $J := 200$.
+For $p \le 1/8$, we have $8p/d^2 < 1$, so the sum of absolute Taylor coefficients of $v_p(1-u)$
+at radius $2$ is
+\begin{equation*}
+  1 + \sum_{j \ge 1} \beta_j 2^j = 2 - v_p(-1) = 2 + \frac{2}{q + \sqrt{q^2 - 4p}} < 4.
+\end{equation*}
+Hence the sum of absolute coefficients of $v_p(1-u)^s$ at radius $2$ is at most $4^s$, so
+truncating $v_p(1-u)^s$ at degree $J = 200$ incurs an error in $h_s(p)$ of at most
+$4^s 2^{-J} \int_0^1 K_p(u)\,du \le 4^s 2^{-200}$ (using $H_b(p) < 1$).
+
+\subsection{Elementary-Function Primitives and Residual Signs}
+
+For logarithms of integers $n \ge 1$, binary reduction reduces $\ln(n)$ to multiples of $\ln 2$
+plus $\ln(n/2^k)$ with $n/2^k \in [1, 2]$. Writing $z = (n - 2^k)/(n + 2^k) \in [0, 1/3]$, the
+series $\ln(n/2^k) = 2\sum_{m=0}^{199} \frac{z^{2m+1}}{2m+1}$ has nonnegative remainder at most
+$2 \cdot \frac{3^{-401}}{401} \cdot \frac{9}{8} < 3 \cdot 3^{-401} < 2^{-576}$, enclosed by
+adding one upward grid unit. For $x \in [0, m)$ with $m := 2^{100}$, the elementary bracket
+$(1 - x/m)^m \le e^{-x} \le (1 + x/m)^{-m}$ encloses $m_s(p) = e^{-h_s(p)}$ using $100$ repeated
+squarings. Square roots use exact integer square root $\lfloor \sqrt{2 \cdot 2^{1152}} \rfloor$
+plus one upward unit.
+
+For any $q \in (0,1)$, because $0 < m_s(p) \le 1$, the normalization residual
+$\Phi(p, q) := \sum_{s \ge 1} m_s(p) q^s - 1$ obeys
+\begin{equation*}
+  \sum_{s=1}^{64} m_s(p) q^s - 1 \le \Phi(p, q)
+  \le \sum_{s=1}^{64} m_s(p) q^s - 1 + \frac{q^{65}}{1 - q}.
+\end{equation*}
+Evaluating this outward-rounded enclosure at the four endpoints of Proposition~\ref{prop:brackets}
+(scaled by $10^{16}$ and widened to integers) produces:
+\begin{itemize}
+  \item $p = 0.116921059105$, $q = \rho_0(p)$: $10^{16}\Phi \in [-64446, -57940] < 0$;
+  \item $p = 0.116921059106$, $q = \rho_0(p)$: $10^{16}\Phi \in [132146, 138652] > 0$;
+  \item $p = 1/10$, $q = 2^{-0.740562685327/1.1}$: $10^{16}\Phi \in [6765, 8566] > 0$;
+  \item $p = 1/10$, $q = 2^{-0.740562685328/1.1}$: $10^{16}\Phi \in [-7356, -5555] < 0$.
+\end{itemize}
+Strict monotonicity of $Z(p) = 1 + \Phi(p, \rho_0(p))$ (Theorem~\ref{thm:phase}) and of
+$C \mapsto \Phi(1/10, 2^{-C/1.1})$ (decreasing in $C$) certifies~\eqref{eq:pstar-bracket}
+and~\eqref{eq:c01-bracket}. As an independent sanity check, all 32 lifted row expectations
+$\E_{W_n}[h_S(1/10)]$ ($1 \le n \le 32$) agree with direct binomial entropies $H(W_n)$ within
+$10^{-18}$.
+
+\section{Auxiliary Proofs for Section~\ref{sec:phase}}\label{app:aux}
+
+\subsection{Proof of Lemma~\ref{lem:lift}, Parts 1 and 2}
+
+On $(0,1)$, $-\ln(1-u)/u = \sum_{k \ge 0} \frac{u^k}{k+1}$ is strictly increasing, so its
+reciprocal $u F(u)$ is strictly decreasing. Thus $F(u/p) \le p F(u)$ (trivially for $u \ge p$
+since $F(u/p) = 0$) and $F(u/q) \le q F(u)$, giving $K_p(u) = F(u) - F(u/p) - F(u/q) \ge (1 - p - q)F(u) = 0$.
+From $F(u) = \frac{1}{u} - \frac{1}{2} + O(u)$ as $u \downarrow 0$, we obtain
+$K_p(u) = \frac{1 - p - q}{u} + \frac{1}{2} + O_p(u) = \frac{1}{2} + O_p(u)$. For the integral of
+$K_p$, truncating below $\varepsilon \in (0, \min(p,q))$ and rescaling the last two integrals by
+$p$ and $q$ yields
+\begin{align*}
+  \int_\varepsilon^1 K_p(u)\,du
+  &= \int_\varepsilon^1 F(u)\,du - p\int_{\varepsilon/p}^1 F(t)\,dt - q\int_{\varepsilon/q}^1 F(t)\,dt \\
+  &= p\int_\varepsilon^{\varepsilon/p} F(u)\,du + q\int_\varepsilon^{\varepsilon/q} F(u)\,du
+  \xrightarrow{\varepsilon \downarrow 0} p\ln\frac{1}{p} + q\ln\frac{1}{q} = H_b(p),
+\end{align*}
+using $F(u) = 1/u + O(1)$ near $0$.
+
+Next, we verify $\ln(n!) = \int_0^1 \bigl(nu - 1 + (1-u)^n\bigr) F(u)\frac{du}{u}$ for all
+$n \ge 0$. It holds for $n = 0$, and the first difference from $n-1$ to $n$ is
+$\int_0^1 \bigl(1 - (1-u)^{n-1}\bigr) F(u)\,du = \int_0^\infty \frac{e^{-t} - e^{-nt}}{t}\,dt = \ln n$
+via $t = -\ln(1-u)$ and Frullani's integral. Writing
+$H(W_n) = n H_b(p) - \ln(n!) + \E\bigl[\ln(K!) + \ln((n-K)!)\bigr]$ for $K \sim \mathrm{Bin}(n,p)$
+and using $\E[(1-u)^K] = (1 - pu)^n$ and $\E[(1-u)^{n-K}] = (1 - qu)^n$, rescaling the last two
+integrals by $p$ and $q$ yields
+\begin{align*}
+  H(W_n) &= n\int_0^1 K_p(u)\,du
+  - \int_0^1 \bigl(nu - 1 + (1-u)^n\bigr) F(u)\,\frac{du}{u} \\
+  &\quad + \int_0^p \bigl(nu - 1 + (1-u)^n\bigr) F(u/p)\,\frac{du}{u}
+  + \int_0^q \bigl(nu - 1 + (1-u)^n\bigr) F(u/q)\,\frac{du}{u} \\
+  &= \int_0^1 \bigl(1 - (1-u)^n\bigr) K_p(u)\,\frac{du}{u},
+\end{align*}
+since the linear $nu$ terms cancel $n\int_0^1 K_p(u)\,du$ identically.
+
+\subsection{Proof of \texorpdfstring{$\E[C_n(b)] = \Theta_p(n^{-3/2})$}{E[C\_n(b)] = Theta\_p(n\string^(-3/2))} in Lemma~\ref{lem:inverse}}
+
+Recall $\phi(x) = 1 - \sqrt{1-x} = \sum_{n \ge 1} \alpha_n x^n$, where
+$\alpha_n = \frac{1}{2n-1}\binom{2n}{n} 4^{-n} = \Theta(n^{-3/2})$ by Stirling's formula and
+$\sum_{n \ge 1} \alpha_n = 1$. Since $C_n(b) = (1-t)\sum_{k \ge 1} (t/2)^k [x^n]\phi(x)^k$ with
+$t = 2b/(1+2b)$, the $k = 1$ term already gives
+$\E[C_n(b)] \ge \E\bigl[(1-t)(t/2)\bigr]\alpha_n \gtrsim_p n^{-3/2}$ uniformly on compact
+subintervals of $(0,1)$ (as $\E[b] = b_0 m_1$ is bounded away from $0$ and $b_0$ is bounded
+above). For the upper bound, interpret $[x^n]\phi(x)^k$ as $\Prb(X_1 + \dots + X_k = n)$ for
+i.i.d.\ draws $X_i$ from $(\alpha_m)_{m \ge 1}$. On the event $\{X_1 + \dots + X_k = n\}$, at
+least one summand satisfies $X_i \ge n/k$; by union bound and conditioning on the remaining
+$k - 1$ summands,
+\begin{equation*}
+  [x^n]\phi(x)^k \le k \max_{m \ge n/k} \alpha_m \lesssim k (n/k)^{-3/2} = k^{5/2} n^{-3/2}.
+\end{equation*}
+Because $(1-t)(t/2)^k \le 2^{-k}$, summing over $k \ge 1$ yields
+$C_n(b) \lesssim \bigl(\sum_{k \ge 1} k^{5/2} 2^{-k}\bigr) n^{-3/2} = O(n^{-3/2})$, uniformly in
+$b \ge 0$.
+
+\subsection{Proof of the Derivative Bound~\eqref{eq:hs-deriv} in Theorem~\ref{thm:phase}}
+
+Fix $p \in (0, 3 - 2\sqrt{2})$ (so $p < 1/2 < q$). Implicit differentiation of
+$q y + p y^2 = 1 - u$ for $y = v_p(1-u) \in [0,1]$ yields
+\begin{equation*}
+  \frac{\partial v_p(1-u)}{\partial p} = \frac{y(1-y)}{q + 2py} \ge 0,
+\end{equation*}
+so $1 - v_p(1-u)^s$ is nonincreasing in $p$ with parameter derivative bounded by $O(s u)$ locally.
+Next, for $r > u$, $\frac{\partial}{\partial r} F(u/r) = \frac{1}{u} G(u/r)$, where
+\begin{equation*}
+  G(t) := \frac{t^2}{(1-t)\ln^2(1-t)} = \left(\frac{2\sinh(y/2)}{y}\right)^2,
+  \qquad y := -\ln(1-t) > 0,
+\end{equation*}
+is strictly increasing on $(0,1)$ with $G(t) = 1 + O(t^2)$ as $t \downarrow 0$ and
+$\int_0^1 G(t)\,dt < \infty$ (since $G(t)\,dt = \frac{(1-e^{-y})^2}{y^2}\,dy$). Consequently:
+\begin{itemize}
+  \item For $0 < u < p$: $\partial_p K_p(u) = \frac{1}{u}\bigl(G(u/q) - G(u/p)\bigr) \le 0$ (since
+  $u/q < u/p$), and $|\partial_p K_p(u)| = O(u)$ uniformly near $u = 0$ on compact subintervals.
+  \item For $p < u < q$: $\partial_p K_p(u) = \frac{1}{u} G(u/q) = -\frac{u}{q^2} F'(u/q) > 0$,
+  with total integral
+  \begin{equation*}
+    \int_p^q \partial_p K_p(u)\,du
+    = \int_{p/q}^1 -t F'(t)\,dt
+    = \frac{p}{q} F(p/q) + \int_{p/q}^1 F(t)\,dt
+    \le 1 + \ln\frac{q}{p},
+  \end{equation*}
+  using $t F(t) \le 1$ and $F(t) \le 1/t$.
+  \item For $u > q$: $K_p(u) = F(u)$, so $\partial_p K_p(u) = 0$.
+\end{itemize}
+Because $r \mapsto F(u/r)$ is monotone and continuous across $r = u$ (vanishing for $r \le u$)
+with integrable derivative on $(u, 1)$, it is absolutely continuous on every compact subinterval
+of $(0,1)$, so $p \mapsto K_p$ is locally Lipschitz in $L^1((0,1), du)$. Since
+$0 \le (1 - v_p(1-u)^s)/u \le s$ is nonincreasing in $p$ with derivative $O(s)$ locally,
+differentiation under the integral sign yields local Lipschitz continuity of $h_s(p)$ with
+constant $O(s)$ and, almost everywhere,
+\begin{equation*}
+  h_s'(p) \le \int_p^q \frac{1 - v_p(1-u)^s}{u}\,\partial_p K_p(u)\,du
+  \le s\int_p^q \partial_p K_p(u)\,du \le s\left(1 + \ln\frac{q}{p}\right),
+\end{equation*}
+establishing~\eqref{eq:hs-deriv}.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The certified numerical brackets
+were validated by exact outward-rounded integer interval arithmetic and all analytical proofs were
+cross-checked by independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,689 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Beating the q-ary Gilbert--Varshamov Bound at Alphabet Size 41 via Order-2 Taylor-Jet Divisor-Class Averaging},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Gilbert--Varshamov bound, algebraic-geometry codes, Garcia--Stichtenoth tower, Taylor jets, divisor-class averaging, zeta function, exact rational certification}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{Beating the $q$-ary Gilbert--Varshamov Bound at Alphabet Size $41$ via Order-$2$ Taylor-Jet Divisor-Class Averaging}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all algebraic-geometric, probabilistic, and
+structural proofs were independently audited and all rate gains and negativity certificates were
+verified in exact rational interval arithmetic using zero-dependency Python code, while formal
+Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/qary-gv-bound-alphabet-41.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Beating the q-ary Gilbert--Varshamov Bound at Alphabet Size 41}{Beating the q-ary Gilbert--Varshamov Bound at Alphabet Size 41}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Determining the smallest alphabet size $q^* \ge 3$ for which the asymptotic $q$-ary Gilbert--Varshamov (GV) bound $1 - H_q(\delta)$ can be surpassed is a central problem in coding theory. The threshold stood at $q^* \le 49$ via Tsfasman--Vl\u{a}du\c{t}--Zink algebraic-geometry codes, $q^* \le 46$ via Zinoviev--Litsyn alphabet restriction, and recently $q^* \le 42$ via Cohen and Manket's divisor-class averaging over $\mathbb{F}_{49}$. We prove that $q^* \le 41$. Evaluating Riemann--Roch spaces along the Garcia--Stichtenoth tower over $\mathbb{F}_{49}$ to order~$2$ (recording constant and linear Taylor coefficients at each rational place), applying independent random depth-$2$ tree automorphisms per coordinate, and mapping all $2352$ pairs with nonzero first coefficient to a single distinguished letter supplies enough conditional representation entropy to tip the expurgation exponent strictly negative at $q = 41$. Giving a self-contained Fej\'er-kernel proof of the required zeta-function asymptotics and applying exact rational interval arithmetic directly to the exact Laplace transform, we certify widened GV-beating intervals and explicit positive base-$q$ rate gains for every $q \in \{41, 42, 43, 44, 45\}$, including $[0.430, 0.472]$ with peak gain at least $2.68 \times 10^{-8}$ at $q = 41$. Finally, we develop the general order-$r$ tree-level decomposition over Drinfeld--Vl\u{a}du\c{t} towers, establish a Two-Value Simplex Lemma, a Log-Sum Concentration Principle, and a Pole-Dominance Obstruction against per-profile saddlepoint optimization, and certify global negativity ($L(E - a_0) < -0.00829$) at $q = 40$ for jet orders $r \in \{2, 3, 4\}$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Gilbert--Varshamov bound, algebraic-geometry codes, Garcia--Stichtenoth tower, Taylor jets, divisor-class averaging, zeta function, exact rational certification.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{F}{or} integers $q \ge 2$, $n \ge 1$, and $1 \le d \le n$, let $A_q(n, d)$ denote the maximum cardinality of a (not necessarily linear) code $C \subseteq \{0, 1, \dots, q - 1\}^n$ with minimum Hamming distance at least~$d$. For relative distance $\delta \in (0, 1 - 1/q)$, define the asymptotic rate function
+\begin{equation}\label{eq:alpha-def}
+\alpha_q(\delta) := \limsup_{n \to \infty} \frac{1}{n} \log_q A_q\big(n, \lfloor \delta n \rfloor\big)
+\end{equation}
+and the $q$-ary entropy function
+\begin{equation}\label{eq:Hq-def}
+H_q(\delta) := \delta \log_q(q - 1) - \delta \log_q \delta - (1 - \delta) \log_q(1 - \delta).
+\end{equation}
+The classical Gilbert--Varshamov (GV) bound~\cite{Gilbert1952,Varshamov1957} asserts that $\alpha_q(\delta) \ge R_{\mathrm{GV}, q}(\delta) := 1 - H_q(\delta)$ for every $\delta \in (0, 1 - 1/q)$. We say that the $q$-ary GV bound is \emph{beaten at $q$} if there exists $\delta \in (0, 1 - 1/q)$ with $\alpha_q(\delta) > 1 - H_q(\delta)$, and we ask for the smallest non-binary alphabet threshold
+\begin{equation}\label{eq:qstar-def}
+q^* := \min\big\{q \ge 3 : \text{the } q\text{-ary GV bound is beaten at } q\big\}.
+\end{equation}
+
+\subsection{Prior Art and Quantitative Positioning}
+
+For three decades after Gilbert~\cite{Gilbert1952} and Varshamov~\cite{Varshamov1957}, it remained open whether any code family could surpass $1 - H_q(\delta)$ over any finite alphabet. Subsequent milestones progressively lowered the known upper bound on $q^*$:
+\begin{itemize}
+  \item \emph{Tsfasman, Vl\u{a}du\c{t}, and Zink (1982)~\cite{TsfasmanVladutZink1982}:} Using algebraic-geometry (AG) codes from modular and Shimura curves attaining the Drinfeld--Vl\u{a}du\c{t} bound~\cite{DrinfeldVladut1983}, they proved $\alpha_Q(\delta) \ge 1 - \delta - \frac{1}{\sqrt{Q} - 1}$ for every square prime power $Q$, beating the GV bound on an open interval of $\delta$ for every square prime power $Q \ge 49$. Explicit Artin--Schreier towers attaining the same asymptotics were later constructed by Garcia and Stichtenoth~\cite{GarciaStichtenoth1995}.
+  \item \emph{Zinoviev and Litsyn (1985)~\cite{ZinovievLitsyn1985}:} By restricting coordinates of AG codes over $\F_{49}$ and larger square fields to smaller alphabets via probabilistic translation, they proved that the GV bound is beaten at a tangent point for every integer $q \ge 46$ (including $q = 46, 47, 48$), establishing $q^* \le 46$---a record that stood for over forty years.
+  \item \emph{Non-square prime powers, nonlinear AG codes, and large integers:} Xing~\cite{Xing2003} surpassed the Tsfasman--Vl\u{a}du\c{t}--Zink (TVZ) curve with nonlinear AG-based constructions at large~$q$; Bassa, Beelen, Garcia, and Stichtenoth~\cite{BassaBeelenGarciaStichtenoth2015} constructed non-prime-field towers beating GV for non-square prime powers $q = p^{2m+1}$ (such as $128, 243, 343$); and Liang~\cite{Liang2024} proved via number-field codes that GV is beaten for all sufficiently large integers~$q$.
+  \item \emph{Cohen and Manket (Oct.\ 2026)~\cite{CohenManket2026}:} Introducing divisor-class averaging together with zeta-function pair-count bounds and expurgation over the Garcia--Stichtenoth tower on $\F_{49}$, Cohen and Manket lowered the forty-year threshold from $46$ to $q^* \le 42$.
+\end{itemize}
+
+\subsection{The Order-1 Entropy Barrier and Our New Ingredient}
+
+In order-$1$ divisor-class alphabet restriction over $\F_{49}$, each rational place supplies a single evaluation $f(P) \in \F_{49}$. Restricting directly to $q$ allowed symbols (or merging the $50 - q$ spare symbols of $\F_{49}$ into one distinguished letter) succeeds down to $q = 42$, but fails globally at $q = 41$: even assigning all $9$ spare symbols of $\F_{49}$ to one letter does not generate enough conditional representation entropy to overcome the genus penalty $\frac{1}{6}\ln 49$ (see Theorem~\ref{thm:obstructions}(a)).
+
+Our main conceptual advance is to lift evaluation from order~$1$ ($f(P) \in \F_{49}$) to \emph{order-$2$ Taylor jets} $(f(P), f'(P)) \in \F_{49}^2$ (recording the constant and linear local expansion coefficients of $f \in \cL(G)$ at each rational place). This enlarges the local symbol space to $49^2 = 2401$ pairs organized as a depth-$2$ rooted tree. We keep $q - 1$ letters as singleton pairs $(0, c)$ with vanishing first coefficient, place the remaining $k = 50 - q$ zero-first-coefficient pairs into a distinguished $q$-th letter, \emph{and also route all $48 \times 49 = 2352$ pairs with nonzero first coefficient into that same distinguished letter} with small probability $t \approx 0.095$. Because a nonzero first coefficient breaks the common-prefix length at level~$0$ with probability $2t/q$ while contributing $(t/q)\ln(2352/t)$ to the conditional representation entropy~$h$, the net entropy gain outweighs the prefix-length loss and tips the expurgation threshold $E - a_0$ strictly positive at $q = 41$.
+
+\subsection{Summary of Main Contributions}
+
+\begin{enumerate}
+  \item \emph{Proof that $q^* \le 41$ with widened intervals and explicit rate gains for $q \in \{41, \dots, 45\}$ (Theorem~\ref{thm:q41} and Corollary~\ref{cor:qstar}):} Combining order-$2$ Taylor-jet divisor-class averaging along the Garcia--Stichtenoth tower over $\F_{49}$ with direct exact-rational outward interval bounds on the exact Laplace transform $\ln \E[w(v)]$ (avoiding quadratic Taylor loss), we certify explicit GV-beating intervals $[\delta_{\min}, \delta_{\max}]$ and explicit base-$q$ peak rate gains $\Delta_q > 0$ for every $q \in \{41, 42, 43, 44, 45\}$, including $\delta \in [0.430, 0.472]$ and peak gain $\ge 2.68 \times 10^{-8}$ at $q = 41$ (Table~\ref{tab:gains}).
+  \item \emph{Self-contained Fej\'er-kernel zeta-function proof (Proposition~\ref{prop:zeta}):} To make the manuscript completely self-contained, we include a short elementary proof via Weil's theorem and the Fej\'er kernel that every Drinfeld--Vl\u{a}du\c{t} optimal tower satisfies $N_j/n \to 1$ for every fixed $j \ge 1$, $\frac{1}{n}\ln Z(z) \to -\ln(1 - z)$ for $0 < z < 1/Q$, and $\frac{1}{n}\ln J \to \gamma \ln Q - \ln(1 - 1/Q)$.
+  \item \emph{General order-$r$ tree decomposition and structural obstructions at $q = 40$ (Section~\ref{sec:obstructions}):} Extending the framework to arbitrary Drinfeld--Vl\u{a}du\c{t} square fields $Q = \ell^2$, arbitrary jet orders $r \ge 2$, arbitrary disjoint partitions $S_1, \dots, S_q \subseteq \F_Q^r$, and arbitrary conditional laws $p_a$, we prove an exact tree-level threshold formula (Proposition~\ref{prop:tree-decomp}), a \emph{Two-Value Simplex Lemma} (Lemma~\ref{lem:two-value}), a \emph{Log-Sum Concentration Principle} (Proposition~\ref{prop:log-sum}), and a \emph{Pole-Dominance Obstruction} showing that per-profile saddlepoint optimization $z^*(s, n_r)$ cannot bypass the $E = a_0$ threshold (Proposition~\ref{prop:pole}). We then certify globally over all $\delta \in (0, 39/40)$ that the order-$r$ single-mega-bucket prescription remains strictly negative ($L(E - a_0) < -0.00829$) at $q = 40$ for $r \in \{2, 3, 4\}$ (Theorem~\ref{thm:obstructions}).
+\end{enumerate}
+
+Table~\ref{tab:milestones} situates our result against the historical progression of upper bounds on $q^*$.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Historical Progression of Upper Bounds on the Smallest GV-Beating Alphabet Size $q^*$}
+\label{tab:milestones}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Threshold $q^*$ & Construction / Method & Code Type \\
+\midrule
+Tsfasman--Vl\u{a}du\c{t}--Zink (1982)~\cite{TsfasmanVladutZink1982} & $q^* \le 49$ & Modular / Shimura AG codes ($\F_{49}$) & Linear \\
+Zinoviev--Litsyn (1985)~\cite{ZinovievLitsyn1985} & $q^* \le 46$ & Translated AG codes, alphabet restriction & Nonlinear \\
+Cohen--Manket (Oct.\ 2026)~\cite{CohenManket2026} & $q^* \le 42$ & Order-$1$ divisor-class averaging ($\F_{49}$) & Nonlinear \\
+\textbf{Theorem~\ref{thm:q41} (this work)} & $\mathbf{q^* \le 41}$ & \textbf{Order-$2$ Taylor-jet divisor averaging ($\F_{49}$)} & \textbf{Nonlinear} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:zeta} establishes the function-field preliminaries and self-contained Fej\'er-kernel zeta-function asymptotics. Section~\ref{sec:q41} develops the order-$2$ Taylor-jet divisor-class averaging construction, proves the exact difference-count and expurgation-exponent lemmas, and establishes Theorem~\ref{thm:q41} ($q^* \le 41$). Section~\ref{sec:obstructions} presents the general order-$r$ tree-level theory, proves the Two-Value Simplex Lemma, Log-Sum Concentration Principle, and Pole-Dominance Obstruction, certifies global negativity at $q = 40$ for $r \in \{2, 3, 4\}$, and summarizes seven numerical obstruction tests. Section~\ref{sec:conclusion} concludes with open problems, and the Appendix documents the exact outward rational enclosures for $\ln x$ and $e^{-\theta}$.
+
+\section{Function-Field Preliminaries and Zeta-Function Asymptotics}\label{sec:zeta}
+
+Throughout the paper, $\ln$ denotes the natural logarithm. Let $Q = \ell^2$ be a square prime power ($\ell \ge 2$), set $L := \ln Q$, and let $\gamma := \frac{1}{\ell - 1} = \frac{1}{\sqrt{Q} - 1}$ be the reciprocal Drinfeld--Vl\u{a}du\c{t} constant. For our main $q = 41$ theorem we specialize to $Q = 49$ ($\ell = 7$, $\gamma = 1/6$, $L = \ln 49$).
+
+Let $(F_k)_{k \ge 1}$ be a sequence of algebraic function fields over the full constant field $\F_Q$ (specifically the explicit Garcia--Stichtenoth Artin--Schreier tower~\cite{GarciaStichtenoth1995}) with genus $g = g(F_k) \to \infty$ and $n = N_1(F_k)$ rational places (degree-$1$ places) satisfying the Drinfeld--Vl\u{a}du\c{t} optimum
+\begin{equation}\label{eq:dv-opt}
+\lim_{k \to \infty} \frac{g(F_k)}{N_1(F_k)} = \gamma = \frac{1}{\sqrt{Q} - 1}.
+\end{equation}
+For each curve $F = F_k$, let $N_j := |F(\F_{Q^j})|$ denote the number of places of degree dividing~$j$ weighted by degree (equivalently, the number of $\F_{Q^j}$-rational points of the smooth projective model), let $J := |\mathrm{Pic}^0(F)|$ be the degree-$0$ divisor class number, and let
+\begin{equation}\label{eq:zeta-def}
+Z(z) := \sum_{D \ge 0} z^{\deg(D)} = \prod_{P} \frac{1}{1 - z^{\deg(P)}} = \frac{P(z)}{(1 - z)(1 - Qz)} \qquad (|z| < 1/Q)
+\end{equation}
+be the zeta function of $F$, where the sum runs over all effective divisors $D \ge 0$, the Euler product runs over all places $P$ of $F$, and $P(z) = \prod_{s=1}^{2g} (1 - \omega_s z) \in \Z[z]$ is the $L$-polynomial of degree~$2g$~\cite{Stichtenoth2009}.
+
+\begin{proposition}[Self-Contained Fej\'er-Kernel Zeta Asymptotics]\label{prop:zeta}
+Along any sequence of function fields over $\F_Q$ ($Q = \ell^2$) with $g \to \infty$ and $g/n \to \gamma = 1/(\sqrt{Q} - 1)$, where $n = N_1$:
+\begin{enumerate}
+  \item[\textup{(a)}] For every fixed integer $j \ge 1$, $\lim_{k \to \infty} N_j / n = 1$.
+  \item[\textup{(b)}] For every real $z \in (0, 1/Q)$,
+  \begin{equation}\label{eq:Z-asymp}
+  \lim_{k \to \infty} \frac{1}{n} \ln Z(z) = -\ln(1 - z).
+  \end{equation}
+  \item[\textup{(c)}] The class number $J = P(1)$ satisfies
+  \begin{equation}\label{eq:J-asymp}
+  \lim_{k \to \infty} \frac{1}{n} \ln J = \gamma L - \ln\!\Big(1 - \frac{1}{Q}\Big).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+By Weil's theorem (the Riemann hypothesis for curves over finite fields~\cite{Stichtenoth2009}), the reciprocal roots $\omega_1, \dots, \omega_{2g}$ of $P(z)$ satisfy $|\omega_s| = \sqrt{Q}$, so $\omega_s = \sqrt{Q} e^{i \varphi_s}$ with $\varphi_s \in \R$, and for every $j \ge 1$,
+\[
+N_j - 1 - Q^j = -\sum_{s=1}^{2g} \omega_s^j = -Q^{j/2} \sum_{s=1}^{2g} \cos(j \varphi_s).
+\]
+For any integer $r \ge 1$ and $\varphi \in \R$, the Fej\'er kernel satisfies
+\[
+K_r(\varphi) := 1 + 2 \sum_{j=1}^r \Big(1 - \frac{j}{r + 1}\Big) \cos(j \varphi) = \frac{1}{r + 1}\left|\sum_{j=0}^r e^{i j \varphi}\right|^2 \ge 0.
+\]
+Summing $K_r(\varphi_s) \ge 0$ over $s = 1, \dots, 2g$ yields
+\[
+2g - 2 \sum_{j=1}^r \Big(1 - \frac{j}{r + 1}\Big) Q^{-j/2} (N_j - 1 - Q^j) \;\ge\; 0,
+\]
+and hence the fundamental Drinfeld--Vl\u{a}du\c{t} Fej\'er inequality
+\begin{equation}\label{eq:fejer}
+\sum_{j=1}^r \Big(1 - \frac{j}{r + 1}\Big) Q^{-j/2} \frac{N_j - 1 - Q^j}{n} \;\le\; \frac{g}{n}.
+\end{equation}
+Since $N_j \ge N_1 = n$ for all $j \ge 1$, every term $\frac{N_j - 1 - Q^j}{n}$ has $\liminf_{k \to \infty} \frac{N_j - 1 - Q^j}{n} \ge 1$. Suppose for contradiction that for some fixed $j_0 \ge 1$ there is a subsequence along which $\frac{N_{j_0}}{n} \ge 1 + \varepsilon$ with $\varepsilon > 0$. Fixing $r > j_0$ and taking $\liminf$ along this subsequence in~\eqref{eq:fejer} gives
+\[
+\sum_{j=1}^r \Big(1 - \frac{j}{r + 1}\Big) Q^{-j/2} + \Big(1 - \frac{j_0}{r + 1}\Big) Q^{-j_0/2} \varepsilon \;\le\; \gamma = \sum_{j=1}^\infty Q^{-j/2}.
+\]
+Letting $r \to \infty$ yields $\gamma + Q^{-j_0/2} \varepsilon \le \gamma$, a contradiction. Thus $\lim_{k \to \infty} N_j/n = 1$ for every fixed $j \ge 1$, proving~(a).
+
+For~(b) and~(c), the logarithmic derivative of $Z(z)$ gives $\ln P(z) = \sum_{j=1}^\infty \frac{N_j - 1 - Q^j}{j} z^j$ for $|z| < Q^{-1/2}$ (since $|\omega_s| = \sqrt{Q}$). Dividing by~$n$, the $j$-th coefficient satisfies
+\[
+\left|\frac{N_j - 1 - Q^j}{n j}\right| \;\le\; \frac{2g}{n j} Q^{j/2}
+\]
+by Weil's bound $|N_j - 1 - Q^j| \le 2g Q^{j/2}$. For any real $z \in (0, 1/Q]$, we have $z \sqrt{Q} \le Q^{-1/2} < 1$, so the series $\sum_{j=1}^\infty \frac{2(\gamma + 1)}{j} (z \sqrt{Q})^j$ converges absolutely and dominates $\frac{1}{n} \ln P(z)$ for all large~$k$. By dominated convergence and part~(a), for every $z \in (0, 1/Q]$,
+\begin{equation}\label{eq:P-asymp}
+\lim_{k \to \infty} \frac{1}{n} \ln P(z) = \sum_{j=1}^\infty \frac{z^j}{j} = -\ln(1 - z).
+\end{equation}
+For $0 < z < 1/Q$, $\frac{1}{n}\ln((1-z)(1-Qz)) \to 0$, so~\eqref{eq:zeta-def} and~\eqref{eq:P-asymp} give~\eqref{eq:Z-asymp}. Finally, by the functional equation $P(z) = Q^g z^{2g} P(1/(Qz))$~\cite{Stichtenoth2009}, we have $J = P(1) = Q^g P(1/Q)$; taking $\frac{1}{n}\ln(\cdot)$ and applying~\eqref{eq:P-asymp} at $z = 1/Q$ yields
+\[
+\lim_{k \to \infty} \frac{1}{n} \ln J = \lim_{k \to \infty}\left(\frac{g}{n} L + \frac{1}{n}\ln P(1/Q)\right) = \gamma L - \ln\!\Big(1 - \frac{1}{Q}\Big).
+\]
+\end{IEEEproof}
+
+\section{Order-2 Taylor-Jet Divisor-Class Averaging and Proof of \texorpdfstring{$q^* \le 41$}{q* <= 41}}\label{sec:q41}
+
+In this section we specialize to $Q = 49$ ($\gamma = 1/6$, $L = \ln 49$) along the Garcia--Stichtenoth tower over $\F_{49}$~\cite{GarciaStichtenoth1995}, denoting the $n$ distinct rational places of $F = F_k$ by $P_1, \dots, P_n$ and fixing a local uniformizing parameter $\pi_i$ at each place~$P_i$.
+
+\subsection{Order-2 Taylor-Jet Evaluation and Random Depth-2 Tree Automorphisms}
+
+Fix a real parameter $a \in (1/3, 2)$ and set $m := \lfloor a n \rfloor$. Because $g/n \to 1/6$, for all sufficiently large~$k$ we have $m > 2g - 2$ and $m < 2n$. Let $[G]$ be drawn uniformly at random from the set $\mathrm{Pic}^m(F)$ of divisor classes of degree~$m$ (note $|\mathrm{Pic}^m(F)| = J$, since $F$ has rational places and hence degree-$m$ divisors). By weak approximation~\cite{Stichtenoth2009}, we choose for each class $[G] \in \mathrm{Pic}^m(F)$ a fixed representative divisor $G$ whose support is disjoint from $\{P_1, \dots, P_n\}$.
+
+By the Riemann--Roch theorem, because $\deg(G) = m > 2g - 2$, the Riemann--Roch space $\cL(G)$ has exact dimension $m - g + 1$ and exact cardinality
+\begin{equation}\label{eq:RR-size}
+M := |\cL(G)| = Q^{m - g + 1}
+\end{equation}
+for \emph{every} class $[G] \in \mathrm{Pic}^m(F)$. For each $f \in \cL(G)$ and each $i \in \{1, \dots, n\}$, $f$ is regular at $P_i$ (as $P_i \notin \mathrm{supp}(G)$), so $f$ has a unique local Taylor expansion $f \equiv c_{i,0}(f) + c_{i,1}(f) \pi_i \pmod{\pi_i^2}$ with $(c_{i,0}(f), c_{i,1}(f)) \in \F_Q^2$. Define the order-$2$ jet evaluation map
+\begin{equation}\label{eq:ev2}
+\mathrm{ev}_2: \cL(G) \longrightarrow (\F_Q^2)^n,
+\qquad
+\mathrm{ev}_2(f) := \big((c_{1,0}(f), c_{1,1}(f)), \dots, (c_{n,0}(f), c_{n,1}(f))\big).
+\end{equation}
+Since $m < 2n$, $\mathrm{ev}_2$ is \emph{injective}: if $\mathrm{ev}_2(f) = 0$, then $v_{P_i}(f) \ge 2$ for all $i = 1, \dots, n$, so $(f) + G - 2\sum_{i=1}^n P_i \ge 0$ has degree $m - 2n < 0$, forcing $f = 0$.
+
+Next, independently for each coordinate $i \in \{1, \dots, n\}$, draw a uniform random depth-$2$ tree automorphism $\tau_i = (\sigma_i, (\rho_{i, u})_{u \in \F_Q})$ of $\F_Q^2$: $\sigma_i$ is a uniform random permutation of $\F_Q$, and for each $u \in \F_Q$ independently, $\rho_{i, u}$ is a uniform random permutation of $\F_Q$, acting via
+\[
+\tau_i(u, w) := \big(\sigma_i(u),\, \rho_{i, u}(w)\big) \qquad ((u, w) \in \F_Q^2).
+\]
+Notice that $\tau_i$ preserves the \emph{common prefix length} $v_i(x_i, y_i) \in \{0, 1, 2\}$ of any two pairs $x_i, y_i \in \F_Q^2$, defined by $v_i = 0$ if their first digits differ, $v_i = 1$ if their first digits agree and second digits differ, and $v_i = 2$ if $x_i = y_i$. Moreover, $\tau_i$ acts transitively on ordered pairs of $\F_Q^2$ with any prescribed common prefix length $v \in \{0, 1, 2\}$. Denote the randomized image of $\cL(G)$ by
+\[
+\mathcal{C} := \big\{\tau(\mathrm{ev}_2(f)) : f \in \cL(G)\big\} \subseteq (\F_Q^2)^n, \qquad |\mathcal{C}| = M,
+\]
+where $\tau = (\tau_1, \dots, \tau_n)$ is independent of $[G]$.
+
+\subsection{Exact Difference-Profile Count and Uniform Pair-Ratio Bound}
+
+\begin{lemma}[Exact Difference Count and Uniform Pair-Ratio Bound]\label{lem:pair-ratio}
+For any $x \in (\F_Q^2)^n$, $\Pr(x \in \mathcal{C}) = M Q^{-2n}$. For any two distinct arrays $x, y \in (\F_Q^2)^n$, let $v_i := v_i(x_i, y_i) \in \{0, 1, 2\}$ be their common prefix length at coordinate~$i$, and put $s := \sum_{i=1}^n v_i$ and $r := \#\{i \in [n] : v_i = 2\}$. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] Averaged uniformly over $[G] \in \mathrm{Pic}^m(F)$, the expected number of nonzero differences $f \in \cL(G) \setminus \{0\}$ whose order-$2$ jet agrees with $0$ to exact prefix length $v_i$ at every coordinate $i \in [n]$ is
+  \begin{equation}\label{eq:exact-diff}
+  N(v) = \frac{Q - 1}{J} [z^{m - s}]\, Z(z) (1 - z)^{n - r},
+  \end{equation}
+  where $[z^k]$ extracts the coefficient of $z^k$ (interpreted as $0$ for $k < 0$).
+  \item[\textup{(b)}] The exact pair-to-single ratio satisfies
+  \begin{equation}\label{eq:exact-ratio}
+  \frac{\Pr(x \in \mathcal{C} \text{ and } y \in \mathcal{C})}{\Pr(x \in \mathcal{C})}
+  = N(v) \cdot Q^{s - 2n}\Big(1 - \frac{1}{Q}\Big)^{-(n - r)}.
+  \end{equation}
+  \item[\textup{(c)}] For every real $\theta > 0$, uniformly over all distinct $x, y \in (\F_Q^2)^n$ (with $o(1) \to 0$ as $k \to \infty$ depending only on $\theta$ and the tower),
+  \begin{equation}\label{eq:uniform-ratio}
+  \frac{\Pr(x \in \mathcal{C} \text{ and } y \in \mathcal{C})}{\Pr(x \in \mathcal{C})}
+  \;\le\; \exp\!\Big\{ n\Big[\Big(a - \frac{13}{6}\Big)L + a\theta + o(1)\Big] \Big\} \prod_{i=1}^n w(v_i),
+  \end{equation}
+  where
+  \begin{equation}\label{eq:w-def}
+  w(v) := e^{-\theta v} \left(\frac{Q - 1}{Q - e^{-\theta}}\right)^{\1_{\{v = 2\}}}
+  = e^{-\theta v} \left(\frac{48}{49 - e^{-\theta}}\right)^{\1_{\{v = 2\}}}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+By uniformity of $\tau$, every single array $x \in (\F_Q^2)^n$ is equally likely to equal $\tau(\mathrm{ev}_2(f))$ for a fixed $f \in \cL(G)$, so $\Pr(x \in \mathcal{C}) = M Q^{-2n}$ since $|\mathcal{C}| = M$.
+
+\emph{Proof of~(a):} For a fixed class $[G]$ (with fixed representative $G$ disjoint from $\{P_1, \dots, P_n\}$) and a nonzero $f \in \cL(G) \setminus \{0\}$, the effective divisor $D := (f) + G \ge 0$ has degree~$m$, and $v_{P_i}(f) = v_{P_i}(D)$ for all $i \in [n]$. The condition that $\mathrm{ev}_2(f)$ has exact common prefix length $v_i \in \{0, 1, 2\}$ with~$0$ at every $P_i$ is precisely:
+\[
+v_{P_i}(D) = v_i \quad \text{if } v_i \in \{0, 1\},
+\qquad
+v_{P_i}(D) \ge 2 \quad \text{if } v_i = 2.
+\]
+Writing $D' := D - \sum_{i=1}^n v_i P_i$, the map $D \mapsto D'$ is a bijection between such effective divisors $D$ of degree~$m$ and effective divisors $D' \ge 0$ of degree $m - s$ whose support avoids the $n - r$ places $\{P_i : v_i < 2\}$ (with no restriction at $\{P_i : v_i = 2\}$ or at any place outside $\{P_1, \dots, P_n\}$). Every effective divisor $D$ of degree~$m$ determines a unique class $[G] = [D] \in \mathrm{Pic}^m(F)$ and exactly $Q - 1$ nonzero functions $f \in \cL(G) \setminus \{0\}$ with $(f) + G = D$ (differing by nonzero constants in $\F_Q^\times$). The generating function of effective divisors $D' \ge 0$ avoiding $n - r$ rational places is obtained by stripping $(1 - z)^{-1}$ from the Euler product~\eqref{eq:zeta-def} at each of those $n - r$ places, yielding $Z(z)(1 - z)^{n - r}$. Summing over all $J$ classes and dividing by~$J$ proves~\eqref{eq:exact-diff}.
+
+\emph{Proof of~(b):} For any fixed $[G]$ and any ordered pair of distinct functions $(f_1, f_2) \in \cL(G)^2$, the difference $f := f_2 - f_1 \in \cL(G) \setminus \{0\}$ satisfies $v_i(\mathrm{ev}_2(f_1)_i, \mathrm{ev}_2(f_2)_i) = v_i(\mathrm{ev}_2(f)_i, 0)$ at every coordinate~$i$. For each fixed $f$, there are exactly $M$ choices of $f_1 \in \cL(G)$ with $f_2 = f_1 + f$. Conditional on $\tau(\mathrm{ev}_2(f_1)) = x$ (which has probability $Q^{-2n}$), by coordinatewise independence and transitivity of $\tau_i$ on each prefix shell, $\tau(\mathrm{ev}_2(f_2)) = y$ occurs iff $(f_1, f_2)$ has the same prefix profile $v$ as $(x, y)$, and conditional on that profile the probability is
+\[
+\prod_{i: v_i = 0} \frac{1}{(Q - 1) Q} \cdot \prod_{i: v_i = 1} \frac{1}{Q - 1} \cdot \prod_{i: v_i = 2} 1
+= Q^{s - 2n}\Big(1 - \frac{1}{Q}\Big)^{-(n - r)},
+\]
+since for $v_i = 0$ the shell size is $Q^2(1 - 1/Q) = Q(Q - 1)$, for $v_i = 1$ it is $Q(1 - 1/Q) = Q - 1$, and for $v_i = 2$ it is~$1$. Summing over all $M$ translations $f_1$, averaging over $[G]$, and dividing by $\Pr(x \in \mathcal{C}) = M Q^{-2n}$ cancels $M Q^{-2n}$ and yields~\eqref{eq:exact-ratio}.
+
+\emph{Proof of~(c):} Because $Z(z)(1 - z)^{n - r}$ is an Euler product over the remaining places with all nonnegative coefficients, for every $z \in (0, 1/Q)$ we have
+\[
+[z^{m - s}]\, Z(z)(1 - z)^{n - r} \;\le\; z^{-(m - s)} Z(z)(1 - z)^{n - r}.
+\]
+Set $z := e^{-\theta} / Q \in (0, 1/Q)$ for fixed $\theta > 0$. Substituting into~\eqref{eq:exact-diff}--\eqref{eq:exact-ratio} gives
+\begin{align*}
+\frac{\Pr(x, y \in \mathcal{C})}{\Pr(x \in \mathcal{C})}
+&\le \frac{Q - 1}{J} Q^{m - s} e^{\theta(m - s)} Z(z) (1 - z)^{n - r} Q^{s - 2n}\Big(1 - \frac{1}{Q}\Big)^{-(n - r)} \\
+&= (Q - 1) Q^{m - 2n} e^{\theta m} \frac{Z(z)}{J} \Big(\frac{1 - z}{1 - 1/Q}\Big)^{n} \cdot e^{-\theta s}\Big(\frac{1 - 1/Q}{1 - z}\Big)^{r}.
+\end{align*}
+By Proposition~\ref{prop:zeta}(b)--(c) (with $Q = 49, \gamma = 1/6$),
+\begin{align*}
+\frac{1}{n} \ln\left[\frac{Z(z)}{J}\Big(\frac{1 - z}{1 - 1/Q}\Big)^n\right]
+&\longrightarrow -\ln(1 - z) - \Big(\frac{1}{6}L - \ln\Big(1 - \frac{1}{Q}\Big)\Big) + \ln(1 - z) - \ln\Big(1 - \frac{1}{Q}\Big) \\
+&= -\frac{1}{6} L,
+\end{align*}
+where the $\ln(1 - z)$ and $\ln(1 - 1/Q)$ terms cancel identically. Meanwhile $Q^{m - 2n} = \exp(n[(a - 2)L + o(1)])$, $e^{\theta m} = \exp(n[a\theta + o(1)])$, and
+\[
+e^{-\theta s}\Big(\frac{1 - 1/Q}{1 - e^{-\theta}/Q}\Big)^r = \prod_{i=1}^n e^{-\theta v_i} \left(\frac{Q - 1}{Q - e^{-\theta}}\right)^{\1_{\{v_i = 2\}}} = \prod_{i=1}^n w(v_i).
+\]
+Combining $(a - 2)L - \frac{1}{6}L = (a - \frac{13}{6})L$ yields~\eqref{eq:uniform-ratio}.
+\end{IEEEproof}
+
+\subsection{Many-to-One Letter Map, Constant-Type Retention, and Expurgation Exponent}
+
+Fix an alphabet size $q \in \{41, 42, 43, 44, 45\}$, let $k := 50 - q \in \{5, 6, 7, 8, 9\}$, and fix a parameter $t \in (0, 1)$. Define a many-to-one symbol map $\phi: \F_{49}^2 \to \{1, \dots, q\}$ by partitioning $\F_{49}^2$ into $q$ disjoint subsets $S_1, \dots, S_q$:
+\begin{itemize}
+  \item $S_1, \dots, S_{q - 1}$ are $q - 1$ distinct singletons inside $\{0\} \times \F_{49}$;
+  \item $S_q$ (the \emph{mega-bucket}) consists of the remaining $k$ pairs in $\{0\} \times \F_{49}$ together with \emph{all} $48 \times 49 = 2352$ pairs in $(\F_{49} \setminus \{0\}) \times \F_{49}$.
+\end{itemize}
+Define a probability distribution $p$ on $\F_{49}^2$ by choosing a letter $A \in \{1, \dots, q\}$ uniformly at random (probability $1/q$), and conditionally on $A$:
+\begin{itemize}
+  \item if $A \in \{1, \dots, q - 1\}$, output the unique element of $S_A$;
+  \item if $A = q$, with probability $1 - t$ draw uniformly from the $k$ zero-prefix pairs in $S_q$, and with probability $t$ draw uniformly from the $2352$ nonzero-prefix pairs in $S_q$.
+\end{itemize}
+Thus $p$ has uniform letter marginal $1/q$ and conditional entropy (averaged over letters)
+\begin{equation}\label{eq:h-def}
+h(q, t) := H(X \mid \phi(X)) = \frac{1}{q}\left[(1 - t) \ln\frac{k}{1 - t} + t \ln\frac{2352}{t}\right],
+\end{equation}
+so $H(p) = \ln q + h(q, t)$. For $\delta \in (0, 1 - 1/q)$, write the $q$-ary entropy in nats as
+\begin{equation}\label{eq:Hnat-def}
+H_{\mathrm{GV}}(\delta) := H_q(\delta) \ln q = \delta \ln\frac{q - 1}{\delta} + (1 - \delta) \ln\frac{1}{1 - \delta}.
+\end{equation}
+
+Fix a type $p^{(n)}$ on $\F_{49}^2$ obtained by rounding $n p(u)$ to integer counts summing to~$n$ with $|n p^{(n)}(u) - n p(u)| \le 1$ for all $u \in \F_{49}^2$, and let $\mathcal{T}_n \subseteq (\F_{49}^2)^n$ be the type class of arrays of type $p^{(n)}$. Retain the subcode $\mathcal{C}' := \mathcal{C} \cap \mathcal{T}_n$.
+
+\begin{lemma}[Expurgation Exponent and Exact Laplace Criterion]\label{lem:expurgation}
+Fix $q \in \{41, \dots, 45\}$, $t \in (0, 1)$, $\delta \in (0, 1 - 1/q)$, and $a \in (1/3, 2)$. Define
+\begin{align}
+a_0 &:= \frac{13}{6} - \frac{H_{\mathrm{GV}}(\delta) + h(q, t)}{L}, \label{eq:a0-def} \\
+b &:= 1 - \frac{2t}{q} + (1 - \delta)\frac{49 t^2}{48 q}, \qquad
+c := \frac{1 - \delta}{q}\left(q - 1 + \frac{(1 - t)^2}{k} + \frac{t^2}{2352}\right), \label{eq:bc-def}
+\end{align}
+and let $p_2 := c$, $p_1 := b - c$, and $p_0 := 1 - b$. For any $\theta > 0$, define the exact Laplace transform
+\begin{equation}\label{eq:Ew-exact}
+\E[w(v)] := p_0 + p_1 e^{-\theta} + p_2 e^{-2\theta}\frac{48}{49 - e^{-\theta}}.
+\end{equation}
+If $a = a_0 + \Delta_q \frac{\ln q}{L} \in (1/3, 2)$ (with $\Delta_q > 0$) and there exists $\theta > 0$ such that
+\begin{equation}\label{eq:laplace-crit}
+\cE(\Delta_q, \theta) := \Delta_q \ln q \cdot \left(1 + \frac{\theta}{L}\right) + a_0 \theta + \ln \E[w(v)] \;<\; 0,
+\end{equation}
+then $\alpha_q(\delta) \ge 1 - H_q(\delta) + \Delta_q$.
+
+Moreover, writing $E := b + \frac{49}{48} c$, the function $\phi(\theta) := a_0 \theta + \ln \E[w(v)]$ satisfies $\phi(0) = 0$, $\phi'(0^+) = a_0 - E$, and $0 \le \phi''(\theta) \le \frac{9605}{9216} < 1.1$ for all $\theta \ge 0$. In particular, whenever $a_0 \in (1/3, 2)$ and $E > a_0$, there exists $\Delta_q > 0$ and $\theta > 0$ satisfying~\eqref{eq:laplace-crit}, and hence $\alpha_q(\delta) > 1 - H_q(\delta)$.
+\end{lemma}
+
+\begin{IEEEproof}
+By Stirling's approximation for multinomial coefficients on the finite alphabet $\F_{49}^2$, the retained type class has cardinality $|\mathcal{T}_n| = \exp(n[\ln q + h(q, t) + o(1)])$. By Lemma~\ref{lem:pair-ratio}, $\Pr(x \in \mathcal{C}) = M Q^{-2n} = \exp(n[(a - \frac{13}{6})L + o(1)])$, so the expected size of $\mathcal{C}' = \mathcal{C} \cap \mathcal{T}_n$ is
+\begin{equation}\label{eq:Esize}
+\E|\mathcal{C}'| = |\mathcal{T}_n| M Q^{-2n} = \exp\!\Big(n\Big[\ln q + h(q, t) + \Big(a - \frac{13}{6}\Big)L + o(1)\Big]\Big).
+\end{equation}
+Substituting $a = a_0 + \Delta_q \frac{\ln q}{L}$ and~\eqref{eq:a0-def} gives $\ln q + h + (a - \frac{13}{6})L = (1 - H_q(\delta) + \Delta_q)\ln q$, so
+\begin{equation}\label{eq:Esize-rate}
+\frac{1}{n}\log_q \E|\mathcal{C}'| \;\longrightarrow\; 1 - H_q(\delta) + \Delta_q.
+\end{equation}
+
+Call an ordered pair $(x, y) \in \mathcal{T}_n \times \mathcal{T}_n$ \emph{bad} if $x \ne y$ and their mapped $q$-ary codewords $\phi^n(x), \phi^n(y) \in \{1, \dots, q\}^n$ have Hamming distance $d_H(\phi^n(x), \phi^n(y)) < \lceil \delta n \rceil$. (Note that output collisions $d_H(\phi^n(x), \phi^n(y)) = 0$ from distinct arrays $x \ne y$ are automatically included among bad pairs.) Let $B$ denote the number of bad pairs $(x, y) \in \mathcal{C}' \times \mathcal{C}'$. By Lemma~\ref{lem:pair-ratio}(c), for any $\theta > 0$,
+\begin{equation}\label{eq:EB-ratio}
+\frac{\E[B]}{\E|\mathcal{C}'|}
+\;\le\; \frac{1}{|\mathcal{T}_n|} \exp\!\Big\{n\Big[\Big(a - \frac{13}{6}\Big)L + a\theta + o(1)\Big]\Big\} \sum_{(x, y) \text{ bad}} \prod_{i=1}^n w\big(v_i(x_i, y_i)\big).
+\end{equation}
+
+To bound the sum over bad pairs, introduce an auxiliary i.i.d.\ pair distribution $\mu^{\otimes n}$ on $(\F_{49}^2 \times \F_{49}^2)^n$: independently at each coordinate~$i$, draw a uniform letter $A_i \in \{1, \dots, q\}$, set $A_i' = A_i$ with probability $1 - \delta$ or draw $A_i' \in \{1, \dots, q\} \setminus \{A_i\}$ uniformly with probability $\delta/(q - 1)$, and then independently sample $X_i \sim p(\cdot \mid A_i)$ and $Y_i \sim p(\cdot \mid A_i')$. For any pair $(x, y) \in \mathcal{T}_n \times \mathcal{T}_n$ with output distance $d := d_H(\phi^n(x), \phi^n(y)) < \lceil \delta n \rceil$, its probability under $\mu^{\otimes n}$ is
+\[
+\mu^{\otimes n}(x, y)
+= q^{-n} (1 - \delta)^{n - d}\Big(\frac{\delta}{q - 1}\Big)^d \prod_{i=1}^n p(x_i \mid \phi(x_i))\, p(y_i \mid \phi(y_i)).
+\]
+Because $\delta < 1 - 1/q$, we have $\frac{\delta}{q - 1} < 1 - \delta$, so $(1 - \delta)^{n - d}(\frac{\delta}{q - 1})^d \ge (1 - \delta)^{n - \lceil \delta n \rceil}(\frac{\delta}{q - 1})^{\lceil \delta n \rceil} = \exp(-n[H_{\mathrm{GV}}(\delta) + o(1)])$. Moreover, because both $x$ and $y$ have exact type $p^{(n)}$ with $|n p^{(n)} - n p| \le 1$, each conditional product equals $\exp(-n[h(q, t) + o(1)])$. Hence every bad pair $(x, y)$ satisfies
+\[
+\mu^{\otimes n}(x, y) \;\ge\; \exp\!\big(-n[\ln q + H_{\mathrm{GV}}(\delta) + 2h(q, t) + o(1)]\big).
+\]
+Consequently, enlarging the sum from bad pairs to all pairs $(x, y) \in (\F_{49}^2)^n \times (\F_{49}^2)^n$ (strictly after applying Lemma~\ref{lem:pair-ratio}(c) to distinct pairs) yields
+\begin{align*}
+\sum_{(x, y) \text{ bad}} \prod_{i=1}^n w(v_i)
+&\le \exp\!\big(n[\ln q + H_{\mathrm{GV}}(\delta) + 2h(q, t) + o(1)]\big) \sum_{x, y} \mu^{\otimes n}(x, y) \prod_{i=1}^n w(v_i) \\
+&= \exp\!\big(n[\ln q + H_{\mathrm{GV}}(\delta) + 2h(q, t) + o(1)]\big) \big(\E_\mu[w(v)]\big)^n.
+\end{align*}
+Under $\mu$, direct conditioning computes $\Pr_\mu(v \ge 1)$ and $\Pr_\mu(v = 2)$:
+\begin{itemize}
+  \item \emph{First-digit agreement ($v \ge 1$):} Only $S_q$ contains pairs with nonzero first digit, so $X$ has a nonzero first digit iff $A = q$ and the nonzero-prefix branch is chosen (probability $t/q$), and similarly for $Y$. Both $X$ and $Y$ have nonzero first digits iff $A = A' = q$ (probability $\frac{1 - \delta}{q}$) and both choose the nonzero-prefix branch (probability $t^2$). By inclusion-exclusion, the probability that both first digits are zero is $1 - \frac{2t}{q} + \frac{1 - \delta}{q} t^2$. When both first digits are nonzero, they are independent uniform elements of $\F_{49}^\times$ and therefore agree with probability $\frac{1}{48}$, adding $\frac{1 - \delta}{q} t^2 \cdot \frac{1}{48}$. Summing gives
+  \[
+  b = \Pr_\mu(v \ge 1) = 1 - \frac{2t}{q} + (1 - \delta)\frac{49 t^2}{48 q}.
+  \]
+  \item Full match ($v = 2$) occurs only when $A = A'$ (since $S_1, \dots, S_q$ are disjoint): if $A \in \{1, \dots, q - 1\}$ (probability $\frac{(1 - \delta)(q - 1)}{q}$) they always match; if $A = q$ (probability $\frac{1 - \delta}{q}$) they match with probability $\frac{(1 - t)^2}{k} + \frac{t^2}{2352}$. Thus $c = \Pr_\mu(v = 2)$ equals~\eqref{eq:bc-def}.
+\end{itemize}
+Hence $\E_\mu[w(v)]$ equals~\eqref{eq:Ew-exact}. Substituting into~\eqref{eq:EB-ratio} and dividing by $|\mathcal{T}_n| = \exp(n[\ln q + h(q, t) + o(1)])$ yields
+\[
+\frac{\E[B]}{\E|\mathcal{C}'|} \;\le\; \exp\!\Big\{n\Big[H_{\mathrm{GV}}(\delta) + h(q, t) + \Big(a - \frac{13}{6}\Big)L + a\theta + \ln \E[w(v)] + o(1)\Big]\Big\}.
+\]
+Using~\eqref{eq:a0-def} and $a = a_0 + \Delta_q \frac{\ln q}{L}$, the bracketed exponent simplifies identically to $\cE(\Delta_q, \theta)$ in~\eqref{eq:laplace-crit}.
+
+If $\cE(\Delta_q, \theta) < 0$, then $\E[B] / \E|\mathcal{C}'| \to 0$ exponentially fast, so for all sufficiently large~$k$ we have $\E[|\mathcal{C}'| - B] \ge \frac{1}{2}\E|\mathcal{C}'|$. Thus there exists a realization of $([G], \tau)$ for which deleting one codeword from each bad pair leaves a subcode $\mathcal{C}'' \subseteq \mathcal{C}'$ of size $|\mathcal{C}''| \ge \frac{1}{2}\E|\mathcal{C}'|$ with no bad pairs. Because all collisions $d_H(\phi^n(x), \phi^n(y)) = 0$ with $x \ne y$ were eliminated, $\phi^n$ is injective on $\mathcal{C}''$, so $\phi^n(\mathcal{C}'') \subseteq \{1, \dots, q\}^n$ has cardinality $|\mathcal{C}''|$ and minimum Hamming distance at least $\lceil \delta n \rceil \ge \lfloor \delta n \rfloor$. By~\eqref{eq:Esize-rate}, $\alpha_q(\delta) \ge \liminf_{k \to \infty} \frac{1}{n}\log_q |\mathcal{C}''| \ge 1 - H_q(\delta) + \Delta_q$.
+
+Finally, observe that $w(v) = \E_U[e^{-\theta(v + \1_{\{v = 2\}} U)}]$ where $U \in \Z_{\ge 0}$ is independent of $v$ with geometric law $\Pr(U = j) = \frac{48}{49} 49^{-j}$ ($j \ge 0$), since $\sum_{j=0}^\infty \frac{48}{49}(e^{-\theta}/49)^j = \frac{48}{49 - e^{-\theta}}$. Setting $W := v + \1_{\{v = 2\}} U$, we have $\E[W] = \E[v] + \frac{1}{48}\Pr(v = 2) = (b + c) + \frac{1}{48}c = b + \frac{49}{48}c = E$, so $\phi(\theta) = a_0 \theta + \ln \E[e^{-\theta W}]$ satisfies $\phi(0) = 0$ and $\phi'(0^+) = a_0 - E$. Its second derivative $\phi''(\theta) = \Var_\theta(W)$ is the variance of $W$ under the exponentially tilted law $\propto e^{-\theta W}$. For $\theta \ge 0$, conditioned on $v \in \{0, 1\}$ we have $\E_\theta[W \mid v] = v$ and $\Var_\theta(W \mid v) = 0$; conditioned on $v = 2$, $U$ remains geometric with parameter $\rho_\theta := e^{-\theta}/49 \le 1/49$, so $\E_\theta[W \mid v = 2] = 2 + \frac{\rho_\theta}{1 - \rho_\theta} \in [2, \frac{97}{48}]$ and $\Var_\theta(W \mid v = 2) = \frac{\rho_\theta}{(1 - \rho_\theta)^2} \le \frac{49}{48^2} = \frac{49}{2304}$. By the law of total variance and Popoviciu's inequality on $[0, \frac{97}{48}]$,
+\[
+\phi''(\theta) = \Var_\theta\big(\E_\theta[W \mid v]\big) + \E_\theta\big[\Var_\theta(W \mid v)\big]
+\;\le\; \frac{1}{4}\Big(\frac{97}{48}\Big)^2 + \frac{49}{2304}
+= \frac{9605}{9216} \;<\; 1.1.
+\]
+Hence if $E > a_0$, then $\phi'(0^+) < 0$, so $\phi(\theta) < 0$ for small $\theta > 0$, and choosing $\Delta_q > 0$ sufficiently small yields $\cE(\Delta_q, \theta) < 0$ and $a \in (1/3, 2)$.
+\end{IEEEproof}
+
+\subsection{Main Theorem: Beating the GV Bound at \texorpdfstring{$q = 41, \dots, 45$}{q = 41, ..., 45}}
+
+\begin{theorem}[Beating the $q$-ary GV Bound for $q \in \{41, 42, 43, 44, 45\}$]\label{thm:q41}
+For each alphabet size $q \in \{41, 42, 43, 44, 45\}$ listed in Table~\ref{tab:gains}:
+\begin{enumerate}
+  \item[\textup{(a)}] For every relative distance $\delta$ in the closed interval $[\delta_{\min}, \delta_{\max}]$, the asymptotic $q$-ary code rate strictly exceeds the Gilbert--Varshamov bound:
+  \[
+  \alpha_q(\delta) \;>\; 1 - H_q(\delta).
+  \]
+  \item[\textup{(b)}] At the peak distance $\delta_{\mathrm{peak}}$, the base-$q$ rate gain satisfies
+  \[
+  \alpha_q(\delta_{\mathrm{peak}}) \;\ge\; 1 - H_q(\delta_{\mathrm{peak}}) + \Delta_q
+  \]
+  with the explicit positive gain $\Delta_q$ reported in Table~\ref{tab:gains}, certified by exact outward rational interval arithmetic on the exact Laplace-transform criterion~\eqref{eq:laplace-crit} at $t = 95/1000$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[New Smallest Alphabet Threshold]\label{cor:qstar}
+The smallest alphabet size at which the $q$-ary Gilbert--Varshamov bound is beaten satisfies
+\[
+q^* \;\le\; 41.
+\]
+\end{corollary}
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Exact Rational Certified GV-Beating Intervals and Peak Base-$q$ Rate Gains ($Q = 49$, $t = 0.095$)}
+\label{tab:gains}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$q$ & Certified $[\delta_{\min}, \delta_{\max}]$ & Inner ($\Delta_q \ge 10^{-9}$) & $\delta_{\mathrm{peak}}$ & $\theta_{\mathrm{peak}}$ & Peak gain $\Delta_q$ \\
+\midrule
+$41$ & $[0.430, 0.472]$ & $[0.435, 0.467]$ & $0.451$ & $0.00084$ & $2.68 \times 10^{-8}$ \\
+$42$ & $[0.387, 0.526]$ & $[0.388, 0.525]$ & $0.456$ & $0.00914$ & $3.12 \times 10^{-6}$ \\
+$43$ & $[0.366, 0.558]$ & $[0.367, 0.557]$ & $0.461$ & $0.01722$ & $1.10 \times 10^{-5}$ \\
+$44$ & $[0.351, 0.583]$ & $[0.352, 0.582]$ & $0.466$ & $0.02506$ & $2.32 \times 10^{-5}$ \\
+$45$ & $[0.340, 0.604]$ & $[0.340, 0.603]$ & $0.471$ & $0.03268$ & $3.91 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:q41}]
+Fix $q \in \{41, 42, 43, 44, 45\}$ and $t = 95/1000$.
+
+\emph{Part~(b):} At each $(\delta_{\mathrm{peak}}, \theta_{\mathrm{peak}}, \Delta_q)$ in Table~\ref{tab:gains}, the exact rational verification script (detailed in the Appendix, using pure Python \texttt{fractions.Fraction} interval arithmetic with outward rounding for $\ln$ and $e^{-\theta}$) directly certifies that $1/3 < a_{0,\mathrm{lo}} \le a_0 < a \le a_{\mathrm{hi}} < 2$ and $\cE(\Delta_q, \theta_{\mathrm{peak}}) \le \cE_{\mathrm{hi}} < 0$. Lemma~\ref{lem:expurgation} immediately gives $\alpha_q(\delta_{\mathrm{peak}}) \ge 1 - H_q(\delta_{\mathrm{peak}}) + \Delta_q$.
+
+\emph{Part~(a):} Consider the threshold margin $F(\delta) := L(E(\delta) - a_0(\delta))$ on $[\delta_{\min}, \delta_{\max}] \subset (0, 1 - 1/q)$. By~\eqref{eq:a0-def}--\eqref{eq:bc-def}, $b(\delta)$ and $c(\delta)$ are affine in $\delta$, while $H_{\mathrm{GV}}(\delta)$ satisfies
+\[
+H_{\mathrm{GV}}'(\delta) = \ln\frac{(q - 1)(1 - \delta)}{\delta} \;>\; 0 \quad (\delta < 1 - 1/q),
+\qquad
+H_{\mathrm{GV}}''(\delta) = -\frac{1}{\delta(1 - \delta)} \;\le\; -4 \;<\; 0.
+\]
+Therefore:
+\begin{enumerate}
+  \item $H_{\mathrm{GV}}(\delta)$ is strictly increasing on $[\delta_{\min}, \delta_{\max}]$, so $a_0(\delta) = \frac{13}{6} - \frac{H_{\mathrm{GV}}(\delta) + h}{L}$ is strictly decreasing on $[\delta_{\min}, \delta_{\max}]$. Since our exact rational script certifies $a_{0,\mathrm{lo}}(\delta) > 1/3$ and $a_{\mathrm{hi}}(\delta) < 2$ at both endpoints $\delta \in \{\delta_{\min}, \delta_{\max}\}$, we have $1/3 < a_0(\delta) < 2$ for every $\delta \in [\delta_{\min}, \delta_{\max}]$.
+  \item At both endpoints $\delta \in \{\delta_{\min}, \delta_{\max}\}$, the exact rational script certifies $\cE(\Delta_q, \theta) < 0$ for $\Delta_q = 10^{-11} > 0$ and $\theta = 10^{-5} > 0$, which forces $\phi_\delta(\theta) < 0$. By convexity of $\phi_\delta$ (Lemma~\ref{lem:expurgation}) and $\phi_\delta(0) = 0$, this implies $\phi_\delta'(0^+) = a_0(\delta) - E(\delta) < 0$, i.e., $F(\delta) > 0$ at both endpoints.
+  \item Since $F''(\delta) = H_{\mathrm{GV}}''(\delta) < 0$, $F$ is strictly concave on $[\delta_{\min}, \delta_{\max}]$, so $F(\delta) > 0$ holds strictly for every $\delta \in [\delta_{\min}, \delta_{\max}]$.
+\end{enumerate}
+Applying Lemma~\ref{lem:expurgation} at each $\delta \in [\delta_{\min}, \delta_{\max}]$ yields $\alpha_q(\delta) > 1 - H_q(\delta)$. (For the inner subintervals in Table~\ref{tab:gains} at $t = 1/10$, certifying $E - a_0 > 10^{-4}$ at both endpoints via concavity and setting $\theta = 10^{-4}$, $a = a_0 + 10^{-9}$ directly gives $\cE \le 10^{-9}L - 10^{-4}(10^{-4} - 10^{-9}) + 0.55 \cdot 10^{-8} < 0$ uniformly across the inner subinterval, guaranteeing uniform gain $\ge 10^{-9} L / \ln q > 10^{-9}$.)
+\end{IEEEproof}
+
+\begin{remark}[Supplementary Verification Code]\label{rem:code}
+The standalone zero-dependency Python~3 certification script (\texttt{certify\_q41\_exact.py}, using only Python's standard \texttt{fractions.Fraction} module) is archived in the companion repository. It certifies all five peak gains, all ten widened interval endpoints, and the three $q = 40$ global negativity bounds of Theorem~\ref{thm:obstructions}(b) below in exact rational arithmetic with zero floating-point trust.
+\end{remark}
+
+\section{General Order-\texorpdfstring{$r$}{r} Tree Theory and Structural Obstructions at \texorpdfstring{$q = 40$}{q = 40}}\label{sec:obstructions}
+
+Having reduced $q^*$ from $42$ to $41$ via order-$2$ Taylor jets, the natural question is whether higher jet orders $r \ge 3$, different Drinfeld--Vl\u{a}du\c{t} square fields $Q = \ell^2$, more general partitions or conditional laws $p_a$, or tighter per-profile saddlepoint bounds can reach $q = 40$. We develop the general order-$r$ framework and establish four structural results explaining why $q = 40$ remains blocked within this paradigm.
+
+\subsection{General Order-\texorpdfstring{$r$}{r} Tree-Level Threshold Decomposition}
+
+Fix any square prime power $Q = \ell^2$ ($\gamma = 1/(\ell - 1)$, $L = \ln Q$), any jet order $r \ge 2$, an optimal Drinfeld--Vl\u{a}du\c{t} tower over $\F_Q$ (Proposition~\ref{prop:zeta}), any alphabet size $q \ge 3$, any partition of $\F_Q^r$ into $q$ disjoint nonempty subsets $S_1, \dots, S_q$ (which may omit unused elements of $\F_Q^r$), and any conditional probability distributions $p_a$ supported on $S_a$ ($a \in \{1, \dots, q\}$) paired with a uniform letter marginal~$1/q$.
+
+Evaluating $f \in \cL(G)$ to order~$r$ ($m = \lfloor a n \rfloor$ with $2\gamma < a < r$) gives an injective map $\mathrm{ev}_r: \cL(G) \to (\F_Q^r)^n$, and independent uniform coordinatewise depth-$r$ tree automorphisms act transitively on each common prefix length shell $v \in \{0, 1, \dots, r\}$. Repeating Lemma~\ref{lem:pair-ratio} verbatim: for common prefix profile $v \in \{0, \dots, r\}^n$ with $s = \sum_i v_i$ and $n_r := \#\{i : v_i = r\}$, the exact divisor-class difference count is $\frac{Q - 1}{J}[z^{m - s}] Z(z)(1 - z)^{n - n_r}$ and the shell transitivity probability is $Q^{s - rn}(1 - 1/Q)^{-(n - n_r)}$. Evaluating at $z = e^{-\theta}/Q$ gives the uniform pair-ratio weight $w_r(v) = e^{-\theta v}\big(\frac{Q - 1}{Q - e^{-\theta}}\big)^{\1_{\{v = r\}}}$ and the exact order-$r$ threshold parameters
+\begin{equation}\label{eq:order-r-thresh}
+a_0 = r + \gamma - \frac{H_{\mathrm{GV}}(\delta) + \frac{1}{q}\sum_{a=1}^q H(p_a)}{L},
+\qquad
+E = \sum_{j=1}^{r - 1} \Pr_\mu(v \ge j) + \frac{Q}{Q - 1}\Pr_\mu(v = r).
+\end{equation}
+For each prefix $u \in \F_Q^j$ ($1 \le j \le r - 1$), let $p_a(u) := \Pr_{X \sim p_a}(X_{1:j} = u)$ be the mass placed by letter~$a$ on the subtree rooted at~$u$, and let $\bar{p}(u) := \frac{1}{q}\sum_{a=1}^q p_a(u)$.
+
+\begin{proposition}[Exact Tree-Level Threshold Decomposition]\label{prop:tree-decomp}
+Set $\alpha := \frac{\delta q}{q - 1} \in (0, 1)$ and $C := L \frac{Q}{Q - 1}(1 - \delta) > 0$. Under the auxiliary i.i.d.\ pair law $\mu$ with uniform letter marginal $1/q$ and disagreement rate~$\delta$,
+\begin{align}
+L(E - a_0)
+&= H_{\mathrm{GV}}(\delta) - (r + \gamma) L + \frac{1}{q}\sum_{a=1}^q H(p_a) \nonumber \\
+&\quad + L \sum_{j=1}^{r - 1} \sum_{u \in \F_Q^j} \left[\alpha\, \bar{p}(u)^2 + \frac{1 - \alpha}{q}\sum_{a=1}^q p_a(u)^2\right]
++ \frac{C}{q}\sum_{a=1}^q \|p_a\|_2^2. \label{eq:tree-decomp}
+\end{align}
+\end{proposition}
+
+\begin{IEEEproof}
+For each depth $1 \le j \le r - 1$ and each prefix $u \in \F_Q^j$, conditioning on whether the auxiliary letter pair $(A, A')$ satisfies $A = A'$ (probability $1 - \delta$) or $A \ne A'$ (each ordered pair with probability $\frac{\delta}{q(q - 1)}$) gives
+\begin{align*}
+\Pr_\mu(X_{1:j} = Y_{1:j} = u)
+&= \frac{1 - \delta}{q}\sum_{a=1}^q p_a(u)^2 + \frac{\delta}{q(q - 1)}\sum_{a \ne a'} p_a(u) p_{a'}(u) \\
+&= \left(\frac{1 - \delta}{q} - \frac{\delta}{q(q - 1)}\right)\sum_{a=1}^q p_a(u)^2 + \frac{\delta}{q(q - 1)}\left(\sum_{a=1}^q p_a(u)\right)^2 \\
+&= \frac{1 - \alpha}{q}\sum_{a=1}^q p_a(u)^2 + \alpha\, \bar{p}(u)^2,
+\end{align*}
+since $1 - \delta - \frac{\delta}{q - 1} = 1 - \frac{\delta q}{q - 1} = 1 - \alpha$ and $\frac{\delta}{q(q - 1)} (q \bar{p}(u))^2 = \alpha \bar{p}(u)^2$. Summing over $u \in \F_Q^j$ yields $\Pr_\mu(v \ge j)$. At the leaf level $j = r$, because $S_1, \dots, S_q$ are pairwise disjoint, $X = Y$ occurs only when $A = A'$, giving $\Pr_\mu(v = r) = \frac{1 - \delta}{q}\sum_{a=1}^q \|p_a\|_2^2$. Substituting into $L(E - a_0)$ via~\eqref{eq:order-r-thresh} yields~\eqref{eq:tree-decomp}.
+\end{IEEEproof}
+
+\subsection{Two-Value Simplex Lemma and Log-Sum Concentration}
+
+Inside any fixed leaf bucket of size~$k$ at a fixed depth, optimizing the leaf distribution $p_a$ trades off Shannon entropy $H(q)$ against collision probability $\|q\|_2^2$ with weight~$C$.
+
+\begin{lemma}[Two-Value Simplex Lemma]\label{lem:two-value}
+For any real $a > 0$ and integer $k \ge 1$, let $\Delta_k := \{u \in \R_{\ge 0}^k : \sum_{i=1}^k u_i = 1\}$ be the probability simplex and consider
+\[
+\Psi(a, k) := \max_{u \in \Delta_k} \Big[H(u) + a \|u\|_2^2\Big].
+\]
+Every maximizer $u^* \in \Delta_k$ has full support ($u_i^* > 0$ for all $i$), has all coordinates in $(0, \frac{1}{2a}]$ mutually equal, and has at most one coordinate strictly greater than $\frac{1}{2a}$. Consequently, $u^* = (1)$ when $k = 1$, and for $k \ge 2$, up to permutation every maximizer has at most two distinct values:
+\[
+u^* = \Big(w,\, \underbrace{\frac{1 - w}{k - 1}, \dots, \frac{1 - w}{k - 1}}_{k - 1 \text{ entries}}\Big)
+\]
+for some $w \in [1/k, 1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $H(u) + a\|u\|_2^2 = \sum_{i=1}^k f(u_i)$, where $f(x) := -x \ln x + a x^2$ on $[0, 1]$ (with $f(0) = 0$). Then $f'(x) = -\ln x - 1 + 2 a x$ satisfies $\lim_{x \to 0^+} f'(x) = +\infty$, and $f''(x) = -\frac{1}{x} + 2a$, so $f$ is strictly concave on $(0, \frac{1}{2a}]$ and strictly convex on $[\frac{1}{2a}, 1]$.
+\begin{itemize}
+  \item If $k \ge 2$ and some coordinate satisfied $u_i^* = 0$ while $u_j^* > 0$, replacing $(0, u_j^*)$ by $(\varepsilon, u_j^* - \varepsilon)$ for sufficiently small $\varepsilon > 0$ would change the objective by $\varepsilon \ln(1/\varepsilon) + O(\varepsilon) > 0$, contradicting optimality; hence $u_i^* > 0$ for all~$i$.
+  \item Suppose two distinct indices $i, j$ satisfy $0 < u_i^* < u_j^* \le \frac{1}{2a}$. Replacing both by $\frac{u_i^* + u_j^*}{2}$ preserves $\sum_\ell u_\ell = 1$ and strictly increases $f(u_i) + f(u_j)$ by strict concavity on $(0, \frac{1}{2a}]$, contradicting optimality.
+  \item Suppose two distinct indices $i, j$ satisfy $\frac{1}{2a} < u_j^* \le u_i^* < 1$. Because $f'$ is strictly increasing on $[\frac{1}{2a}, 1]$, we have $f'(u_i^*) \ge f'(u_j^*)$ and strict convexity implies that replacing $(u_i^*, u_j^*)$ by $(u_i^* + \varepsilon, u_j^* - \varepsilon)$ for sufficiently small $\varepsilon > 0$ strictly increases $f(u_i) + f(u_j)$ while remaining in $\Delta_k$, again contradicting optimality.
+\end{itemize}
+Therefore every coordinate is strictly positive, at most one coordinate exceeds $\frac{1}{2a}$, and all remaining coordinates are equal (forcing $w \ge \frac{1 - w}{k - 1}$, i.e., $w \in [1/k, 1)$ for $k \ge 2$).
+\end{IEEEproof}
+
+\begin{remark}[Asymmetric Regime vs.\ Uniformity at $q = 40$]\label{rem:asym}
+Lemma~\ref{lem:two-value} reveals a nontrivial phase transition: for $a \approx 2.203$ (corresponding to $Q = 49, \delta \approx 0.4455$) and small bucket sizes $k \in \{2, \dots, 7\}$, the maximizer of $\Psi(a, k)$ is \emph{strictly asymmetric} (for instance, at $k = 4, a = 1.86$, $(0.885, 0.0383, 0.0383, 0.0383)$ beats both the singleton and uniform distributions by $+0.088$). At $k = 10$ ($q = 40$), however, the uniform distribution $(1/10, \dots, 1/10)$ regains the unique global maximum $\Psi(2.203, 10) = \ln 10 + 2.203/10 \approx 2.52288$, so asymmetric leaf weighting inside the zero-prefix mega-bucket gives zero improvement at $q = 40$.
+\end{remark}
+
+Next, consider distributing the $M_j := (Q - 1) Q^j$ leaves at tier~$j \in \{1, \dots, r - 1\}$ (tuples whose first nonzero coordinate is at $0$-indexed position $r - 1 - j$, i.e., having exactly $r - 1 - j$ leading zeros) across multiple letters $a \in \{1, \dots, q\}$ versus concentrating them on a single mega-bucket.
+
+\begin{proposition}[Log-Sum Concentration Principle]\label{prop:log-sum}
+Suppose a disjoint partition $S_1, \dots, S_q \subseteq \F_Q^r$ allocates $m_{a, j} \ge 0$ tier-$j$ leaves to letter~$a$ with $\sum_{a=1}^q m_{a, j} \le M_j := (Q - 1)Q^j$, and suppose letter~$a$ places total probability mass $t_{a, j} \ge 0$ on its tier-$j$ leaves (with $t_{a, j} = 0$ whenever $m_{a, j} = 0$, $0 \ln(m/0) := 0$, and $T_j := \sum_{a=1}^q t_{a, j}$). Then the aggregate tier-$j$ conditional-entropy contribution satisfies
+\begin{equation}\label{eq:log-sum}
+\sum_{a=1}^q \sum_{x \in S_a^{(j)}} p_a(x) \ln\frac{1}{p_a(x)}
+\;\le\; \sum_{a=1}^q t_{a, j} \ln\frac{m_{a, j}}{t_{a, j}}
+\;\le\; T_j \ln\frac{M_j}{T_j},
+\end{equation}
+with equality iff each active $p_a$ is uniform on $S_a^{(j)}$ and $t_{a, j} / m_{a, j}$ is constant across all active letters (in particular, achieved with equality when all $M_j$ leaves and all mass $T_j$ are concentrated on a single mega-bucket).
+\end{proposition}
+
+\begin{IEEEproof}
+The first inequality in~\eqref{eq:log-sum} holds by concavity of $\ln$ (the maximum entropy of a mass-$t_{a, j}$ vector on $m_{a, j}$ atoms is attained by the uniform distribution $t_{a, j} / m_{a, j}$). The second inequality is the log-sum inequality: since $\sum_{a=1}^q m_{a, j} \le M_j$,
+\[
+\sum_{a=1}^q t_{a, j} \ln\frac{t_{a, j}}{m_{a, j}} \;\ge\; \Big(\sum_{a=1}^q t_{a, j}\Big) \ln\frac{\sum_{a=1}^q t_{a, j}}{\sum_{a=1}^q m_{a, j}} \;\ge\; T_j \ln\frac{T_j}{M_j}.
+\]
+Negating gives~\eqref{eq:log-sum}. Moreover, concentrating all mass $T_j$ on a single letter maximizes $\sum_{a=1}^q t_{a, j}^2$ (by $\sum t_{a, j}^2 \le T_j^2$), which simultaneously maximizes the positive prefix-agreement terms in~\eqref{eq:tree-decomp} while matching the entropy ceiling~\eqref{eq:log-sum}.
+\end{IEEEproof}
+
+\subsection{Pole-Dominance Obstruction for Per-Profile Saddlepoint Optimization}
+
+In Lemma~\ref{lem:pair-ratio}(c), we evaluated $[z^{m - s}] Z(z)(1 - z)^{n - n_r} \le z^{-(m - s)} Z(z)(1 - z)^{n - n_r}$ at a \emph{single} global $z = e^{-\theta}/Q \in (0, 1/Q)$ across all bad pairs. One might ask whether partitioning bad pairs by their empirical prefix profile $(s/n, n_r/n) = (\sigma, \rho_r)$ via the method of types and optimizing $z = z^*(\sigma, \rho_r) \in (0, 1/Q)$ separately for each profile could beat the $E = a_0$ barrier. The following proposition proves that the simple pole of $Z(z)$ at $z = 1/Q$ strictly forbids any such gain.
+
+\begin{proposition}[Pole-Dominance Obstruction]\label{prop:pole}
+For any order-$r$ Taylor-jet divisor-class scheme over a Drinfeld--Vl\u{a}du\c{t} optimal tower on $\F_Q$ ($Q = \ell^2$, $\gamma = 1/(\ell - 1)$) with degree ratio $m/n \to a \in (2\gamma, r)$, consider any empirical prefix profile $(\sigma, \rho_r) = (s/n, n_r/n)$ satisfying
+\begin{equation}\label{eq:pole-cond}
+\sigma + \frac{\rho_r}{Q - 1} \;<\; a.
+\end{equation}
+Then the asymptotic saddlepoint objective
+\[
+\Phi(z) := \lim_{k \to \infty} \frac{1}{n} \ln\Big(z^{-(m - s)} Z(z)(1 - z)^{n - n_r}\Big) = -(a - \sigma)\ln z - \rho_r \ln(1 - z)
+\]
+is strictly decreasing on the entire open interval $z \in (0, 1/Q)$, so its infimum over $z \in (0, 1/Q)$ is attained at the pole boundary $z \to (1/Q)^-$ ($\theta \to 0^+$). At this boundary, the per-coordinate pair-to-single ratio exponent equals $(a - r - \gamma)L$ identically (independent of $\sigma$ and $\rho_r$), matching the uniform random-code baseline. In particular, whenever $E < a_0$, the typical prefix profile under the auxiliary pair law satisfies~\eqref{eq:pole-cond} for every $a \ge a_0$, so per-profile optimization of $z \in (0, 1/Q)$ cannot make the bad-pair ratio exponent negative.
+\end{proposition}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:zeta}(b), for every $z \in (0, 1/Q)$ we have $\frac{1}{n}\ln Z(z) \to -\ln(1 - z)$, so
+\[
+\Phi(z) = -(a - \sigma)\ln z - \ln(1 - z) + (1 - \rho_r)\ln(1 - z) = -(a - \sigma)\ln z - \rho_r \ln(1 - z).
+\]
+Differentiating yields
+\[
+\Phi'(z) = -\frac{a - \sigma}{z} + \frac{\rho_r}{1 - z} = \frac{\rho_r z - (a - \sigma)(1 - z)}{z(1 - z)}.
+\]
+Since $z \in (0, 1/Q)$, we have $\Phi'(z) < 0$ for all $z \in (0, 1/Q)$ iff $\frac{1}{Q} \le \frac{a - \sigma}{a - \sigma + \rho_r}$, which rearranges to $a - \sigma + \rho_r \le Q(a - \sigma)$, i.e., $\sigma + \frac{\rho_r}{Q - 1} \le a$. Under~\eqref{eq:pole-cond}, $\Phi'(z) < 0$ strictly throughout $(0, 1/Q)$, pinning the infimum to $z \to (1/Q)^-$ (the radius of convergence of $Z(z)$ determined by the simple pole $(1 - Qz)^{-1}$).
+
+Combining $\lim_{z \to (1/Q)^-} \Phi(z) = (a - \sigma)L - \rho_r \ln(1 - 1/Q)$ with the class-number exponent $-\gamma L + \ln(1 - 1/Q)$ (Proposition~\ref{prop:zeta}(c)) and the shell-probability exponent $(\sigma - r)L - (1 - \rho_r)\ln(1 - 1/Q)$ yields exact cancellation of both $\sigma$ and $\rho_r$:
+\begin{align*}
+&(a - \sigma)L - \rho_r \ln\!\Big(1 - \frac{1}{Q}\Big) - \gamma L + \ln\!\Big(1 - \frac{1}{Q}\Big) \\
+&\qquad + (\sigma - r)L - (1 - \rho_r)\ln\!\Big(1 - \frac{1}{Q}\Big)
+= (a - r - \gamma)L.
+\end{align*}
+Under the auxiliary pair law $\mu$, the typical empirical profile concentrates around $\sigma = \E_\mu[v] = \sum_{j=1}^r \Pr_\mu(v \ge j)$ and $\rho_r = \Pr_\mu(v = r)$, so
+\[
+\sigma + \frac{\rho_r}{Q - 1} = \sum_{j=1}^{r - 1} \Pr_\mu(v \ge j) + \frac{Q}{Q - 1}\Pr_\mu(v = r) = E.
+\]
+Hence whenever $E < a_0 \le a$, the typical bad-pair profile satisfies~\eqref{eq:pole-cond} and contributes bad-pair-to-codeword exponent $H_{\mathrm{GV}}(\delta) + h + (a - r - \gamma)L = (a - a_0)L \ge 0$, preventing expurgation from succeeding at any rate above GV.
+\end{IEEEproof}
+
+\subsection{Exact Global Negativity Certificates at \texorpdfstring{$q = 40$}{q = 40} and Order-1 Failure at \texorpdfstring{$q = 41$}{q = 41}}
+
+For the $1$-mega-bucket order-$r$ prescription over $\F_{49}$ with tier sizes $M_0 = k = 50 - q$ and $M_j = 48 \cdot 49^j$ ($1 \le j \le r - 1$) and tier probabilities $\mathbf{p} = (p_0, \dots, p_{r - 1}) \in \Delta_r$ (uniform within each tier of the mega-bucket), direct conditioning yields a clean telescoping identity for $E$: when two independent mega-bucket draws fall in the same nonzero tier $j \ge 1$, they share $r - 1 - j$ leading zeros, match in their first nonzero digit with probability $\frac{1}{48}$, and conditionally on matching there their remaining $j$ uniform $\F_{49}$ coordinates contribute $\sum_{m=1}^j 49^{-m} + \frac{1}{48} 49^{-j} = \frac{1}{48}$ independently of~$j$, giving total expected contribution $(r - 1 - j) + \frac{49}{48^2}$.
+
+\begin{theorem}[Global Negativity Certificates at $q = 40$ and Order-$1$ Failure at $q = 41$]\label{thm:obstructions}
+Let $Q = 49$ ($\gamma = 1/6$, $L = \ln 49$). By exact outward rational arithmetic using the concavity upper bound $\sup_{\delta \in (0, 1 - 1/q)} F(\delta) \le F(\delta_0) + F'(\delta_0)^2 / 8$ (valid since $F''(\delta) = -\frac{1}{\delta(1-\delta)} \le -4$):
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Order-$1$ failure at $q = 41$)} Forbidding nonzero first coefficients ($t = 0$) at $q = 41$ satisfies $\sup_{\delta \in (0, 40/41)} L(E(\delta) - a_0(\delta)) < -1/1100 < 0$ both for a single representation ($k = 1$) and when all nine spare symbols are merged into one letter ($k = 9$).
+  \item[\textup{(b)}] \textup{(Order-$r$ global negativity at $q = 40$)} At $q = 40$ ($k = 10$), for the $1$-mega-bucket order-$r$ prescription with the tier-probability vectors in Table~\ref{tab:q40-neg}, $\sup_{\delta \in (0, 39/40)} L(E(\delta) - a_0(\delta)) < -0.00829 < 0$ for $r \in \{2, 3, 4\}$ (and also at $r = 2, t = 1/10$, where $\sup_\delta L(E - a_0) < -1/1100$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Exact Rational Global Negativity Certificates at $Q = 49, q = 40$ for Jet Orders $r \in \{2, 3, 4\}$ ($\delta_0 = 0.4455$)}
+\label{tab:q40-neg}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+Jet order $r$ & Tier-probability vector $\mathbf{p} = (p_0, \dots, p_{r-1})$ & Certified $\sup_\delta L(E - a_0)$ & Status \\
+\midrule
+$2$ & $(0.912,\, 0.088)$ & $\le -0.008338 < 0$ & Blocked \\
+$3$ & $(0.910,\, 0.088,\, 0.002)$ & $\le -0.008293 < 0$ & Blocked \\
+$4$ & $(0.9099,\, 0.0880,\, 0.0020,\, 0.0001)$ & $\le -0.008293 < 0$ & Blocked \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+For any fixed $q, r, \mathbf{p}$, $E(\delta) = c_d + B(1 - \delta)$ is affine in $\delta$, where (setting $E_{\mathrm{ss}} := r + \frac{1}{48}$, $E_{\mathrm{sd}} := r - 1$, $E_{\mathrm{sm}} := \sum_{j=0}^{r-1} p_j (r - 1 - j)$, and $E_{\mathrm{mm}} := \sum_{j_1, j_2} p_{j_1} p_{j_2} e(j_1, j_2)$ with $e(j_1, j_2) = r - 1 - \max(j_1, j_2)$ for $j_1 \ne j_2$, $e(0, 0) = r - 1 + \frac{49}{48 k}$, and $e(j, j) = r - 1 - j + \frac{49}{48^2}$ for $j \ge 1$) we have $c_d = \frac{q - 2}{q} E_{\mathrm{sd}} + \frac{2}{q} E_{\mathrm{sm}}$ and $B = \frac{q - 1}{q} E_{\mathrm{ss}} + \frac{1}{q} E_{\mathrm{mm}} - c_d$. Hence $F(\delta) := L(E(\delta) - a_0(\delta)) = H_{\mathrm{GV}}(\delta) + h - (r + \frac{1}{6} - E(\delta))L$ satisfies $F''(\delta) = -\frac{1}{\delta(1-\delta)} \le -4$ on $(0, 1 - 1/q)$. By Taylor's theorem around any point $\delta_0 \in (0, 1 - 1/q)$,
+\[
+F(\delta) \;\le\; F(\delta_0) + F'(\delta_0)(\delta - \delta_0) - 2(\delta - \delta_0)^2 \;\le\; F(\delta_0) + \frac{F'(\delta_0)^2}{8} \qquad \forall \delta \in (0, 1 - 1/q).
+\]
+Applying the exact rational outward interval arithmetic of the Appendix at $\delta_0 = 9/20$ certifies $F_{\mathrm{hi}}(\delta_0) + s_{\max}^2 / 8 \le -0.006359$ ($q = 41, k = 1, t = 0$), $\le -0.001009$ ($q = 41, k = 9, t = 0$), and $\le -0.008350$ ($q = 40, r = 2, t = 1/10$), all strictly below $-1/1100$. At $\delta_0 = 4455/10000$, \texttt{certify\_q41\_exact.py} certifies $F_{\mathrm{hi}}(\delta_0) + s_{\max}^2 / 8 \le -0.008338$ ($r = 2$) and $\le -0.008293$ ($r \in \{3, 4\}$), all strictly below $-0.00829$ (Table~\ref{tab:q40-neg}). By convexity of $\theta \mapsto a_0 \theta + \ln \E[w_r(v)]$, $E(\delta) < a_0(\delta)$ globally implies $\cE(\Delta_q, \theta) > 0$ for all $\Delta_q \ge 0$ and $\theta > 0$.
+\end{IEEEproof}
+
+\begin{remark}[Numerical Obstruction Exploration Across Seven Extensions at $q = 40$]\label{rem:dead-ends}
+Beyond the exact certificates of Theorem~\ref{thm:obstructions}, we numerically evaluated seven natural extensions at $q = 40$ (all results below are numerical optimization findings, not formally certified global lower bounds):
+\begin{enumerate}
+  \item \emph{Higher jet orders $r = 3, 4$ at $Q = 49$:} Tier~$j = 2$ ($115{,}248$ leaves) carries prefix loss~$2$ (cost $4L$ per pair), so $M_2 / 49^4 = 48 / 49^2 \approx 0.02$, contributing less than $5 \times 10^{-5}$ to $L(E - a_0)$ and leaving $q = 40$ near $-0.00829$.
+  \item \emph{Larger square fields $Q \in \{64, 81, 121, 169, 256, 289, 361, 529, 625, 729, 841, 961\}$:} Even with the $1$-mega-bucket map, $Q = 64$ gives $L(E - a_0) \le -0.05879$ at $q = 40$ because the extra $\ln(64/49)$ penalty outweighs the smaller genus ratio $1/7 < 1/6$.
+  \item \emph{Multiple mega-buckets ($s = 2, \dots, 40$):} Strictly worse monotonically in~$s$ ($s = 1$: $-0.00834$; $s = 2$: $-0.02015$; $s = 3$: $-0.03359$; up to $s = 40$: $-0.16752$), consistent with Proposition~\ref{prop:log-sum}.
+  \item \emph{Asymmetric leaf weights inside the mega-bucket ($k = 10$):} Optimization over $(u, (1 - t - u)/9, t/2352)$ converges back to uniform $u = (1 - t)/10$ ($-0.008339$), consistent with Lemma~\ref{lem:two-value} and Remark~\ref{rem:asym}.
+  \item \emph{Concentration inside a single nonzero branch $d_0 = 1$ (three-tier weights):} Converges back to uniform across all $48$ nonzero branches ($-0.008339$).
+  \item \emph{Non-uniform letter marginals $\pi = (p, \frac{1 - p}{q - 1}, \dots)$ via convex-duality method of types:} At $\theta = 0$, the non-uniform penalty $\max_{W: \mathrm{marg}=\pi,\, d(W) \le \delta} H(W) - 2 H(\pi) + \ln q - H_{\mathrm{GV}}(\delta) > 0$ grows quadratically in $p - 1/q$ and blocks $q = 40$.
+  \item \emph{Two-place blocking ($b = 2, r = 1$, mapping $\F_{49}^2 \to \{1, \dots, q\}^2$ with one mega-pair of size $802$):} Reaches $+0.00438$ at $q = 42$, but drops to $-0.00627$ at $q = 41$ and $-0.01704$ at $q = 40$ because the per-place entropy gain scales as $\frac{1}{2q^2}\ln k_2$.
+\end{enumerate}
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+By lifting divisor-class averaging along the Garcia--Stichtenoth tower over $\F_{49}$ from order-$1$ evaluations to order-$2$ Taylor jets and routing all $2352$ nonzero-first-coefficient pairs into a single distinguished letter, we have proved $q^* \le 41$ and certified explicit GV-beating intervals and positive rate gains for every $q \in \{41, 42, 43, 44, 45\}$. Our general order-$r$ tree decomposition, Two-Value Simplex Lemma, Log-Sum Concentration Principle, Pole-Dominance Obstruction, and exact $q = 40$ negativity certificates indicate that pushing $q^*$ to $40$ or below will likely require moving beyond single-tower divisor-class Taylor-jet averaging. Three open problems stand out:
+\begin{enumerate}
+  \item Determine whether $q^* \le 40$ holds---for instance, by combining nonlinear algebraic constructions (such as Xing's framework~\cite{Xing2003}), higher-degree place evaluations, or correlated multi-place maps beyond single-coordinate tree automorphisms.
+  \item Determine whether \emph{explicit} (polynomial-time constructible) $41$-ary code families can surpass the Gilbert--Varshamov bound, derandomizing the divisor-class choice $[G]$ and tree automorphisms $\tau$.
+  \item Sharpen the asymptotic lower bound on $\alpha_{41}(\delta)$ beyond the $2.68 \times 10^{-8}$ peak gain established here, and determine the true value of $q^* \in \{3, \dots, 41\}$.
+\end{enumerate}
+
+\appendix[Exact Outward Rational Arithmetic for Logarithms and Exponentials]
+
+Every numerical inequality in Theorems~\ref{thm:q41} and~\ref{thm:obstructions} is certified in exact rational arithmetic (\texttt{fractions.Fraction}) using two elementary outward enclosures.
+
+\subsection{Exact Rational Brackets for \texorpdfstring{$\ln x$ ($x \ge 1$)}{ln x (x >= 1)}}
+
+For rational $x \ge 1$, repeatedly halve $x$ exactly $s \ge 0$ times until $u := 2^{-s} x \in [1, 2)$. Put $y := \frac{u - 1}{u + 1} \in [0, 1/3)$. Because $\ln u = 2 \sum_{k=0}^\infty \frac{y^{2k+1}}{2k + 1}$ has strictly positive terms, truncating at $k = 19$ (degree~$39$) yields exact rational bounds
+\[
+\mathrm{lo}(u) := 2 \sum_{k=0}^{19} \frac{y^{2k+1}}{2k + 1} \;\le\; \ln u \;\le\; \mathrm{lo}(u) + \frac{2 y^{41}}{41(1 - y^2)} =: \mathrm{hi}(u),
+\]
+since $\sum_{k=20}^\infty \frac{y^{2k+1}}{2k + 1} \le \frac{1}{41}\sum_{k=20}^\infty y^{2k+1} = \frac{y^{41}}{41(1 - y^2)}$. Adding $s\,\mathrm{lo}(2)$ and $s\,\mathrm{hi}(2)$ gives exact rational brackets $\mathrm{lo}(x) \le \ln x \le \mathrm{hi}(x)$ with width at most $(s + 1) \cdot \frac{2(1/3)^{41}}{41 \cdot (8/9)} < (s + 1) \cdot 1.6 \times 10^{-21}$.
+
+\subsection{Exact Rational Brackets for \texorpdfstring{$e^{-x}$ ($0 \le x \le 1$)}{exp(-x) (0 <= x <= 1)}}
+
+For rational $x \in [0, 1]$, the Taylor series $e^{-x} = \sum_{k=0}^\infty \frac{(-x)^k}{k!}$ is alternating with nonincreasing term magnitudes $|(-x)^{k+1}/(k+1)!| \le |(-x)^k/k!|$. Therefore the partial sum at $k = 15$ (negative last term for $x > 0$) is a lower bound and the partial sum at $k = 16$ (positive last term for $x > 0$) is an upper bound (both strict whenever $x > 0$):
+\[
+e_{\mathrm{lo}}(x) := \sum_{k=0}^{15} \frac{(-x)^k}{k!} \;\le\; e^{-x} \;\le\; \sum_{k=0}^{16} \frac{(-x)^k}{k!} =: e_{\mathrm{hi}}(x).
+\]
+
+\subsection{Outward Rounding Directions in the Exact Certification Script}
+
+For any rational inputs $(q, \delta, t, \theta, \Delta_q)$ with $0 < \delta < 1 - 1/q$, $t \in (0, 1)$, and $0 < \theta \le 1/2$:
+\begin{itemize}
+  \item $h_{\mathrm{lo}} \le h(q, t) \le h_{\mathrm{hi}}$ and $H_{\mathrm{lo}} \le H_{\mathrm{GV}}(\delta) \le H_{\mathrm{hi}}$ are obtained by bracketing $\ln(\frac{k}{1-t})$, $\ln(\frac{2352}{t})$, $\ln(\frac{q-1}{\delta})$, and $\ln(\frac{1}{1-\delta})$ (all arguments $\ge 1$, and strictly $> 1$ for $t \in (0, 1)$).
+  \item $a_{0, \mathrm{lo}} := \frac{13}{6} - \frac{H_{\mathrm{hi}} + h_{\mathrm{hi}}}{L_{\mathrm{lo}}} \le a_0 \le \frac{13}{6} - \frac{H_{\mathrm{lo}} + h_{\mathrm{lo}}}{L_{\mathrm{hi}}} =: a_{0, \mathrm{hi}}$, and $a_{\mathrm{hi}} := a_{0, \mathrm{hi}} + \Delta_q \frac{\mathrm{hi}(\ln q)}{L_{\mathrm{lo}}} \ge a$. The script asserts $a_{0, \mathrm{lo}} > 1/3$ and $a_{\mathrm{hi}} < 2$.
+  \item Since $p_0, p_1, p_2 \ge 0$ (asserted explicitly) and $x \mapsto \frac{48}{49 - x}$ is strictly increasing on $[0, 1]$, we have
+  \[
+  \E[w(v)] \;\le\; p_0 + p_1 e_{\mathrm{hi}}(\theta) + p_2 e_{\mathrm{hi}}(2\theta) \frac{48}{49 - e_{\mathrm{hi}}(\theta)} =: E_{w, \mathrm{hi}} \;<\; 1.
+  \]
+  Hence $1 / E_{w, \mathrm{hi}} > 1$ and $\ln \E[w(v)] \le -\mathrm{lo}(1 / E_{w, \mathrm{hi}})$.
+  \item Combining outward bounds gives
+  \[
+  \cE(\Delta_q, \theta) \;\le\; \Delta_q \mathrm{hi}(\ln q)\left(1 + \frac{\theta}{L_{\mathrm{lo}}}\right) + a_{0, \mathrm{hi}} \theta - \mathrm{lo}\!\Big(\frac{1}{E_{w, \mathrm{hi}}}\Big) =: \cE_{\mathrm{hi}},
+  \]
+  and the script asserts $\cE_{\mathrm{hi}} < 0$.
+  \item For Theorem~\ref{thm:obstructions}, because the deficit $r + \frac{1}{6} - E(\delta_0) > 0$ and slope $B > 0$ are positive in every certified instance, multiplying by $L_{\mathrm{lo}}$ upper-bounds $F(\delta_0)$ by $F_{\mathrm{hi}} := H_{\mathrm{hi}} + h_{\mathrm{hi}} - (r + \frac{1}{6} - E(\delta_0)) L_{\mathrm{lo}}$. Likewise $F'(\delta_0) \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$ where $s_{\mathrm{lo}} := \mathrm{lo}(\frac{(q-1)(1-\delta_0)}{\delta_0}) - B L_{\mathrm{hi}}$ and $s_{\mathrm{hi}} := \mathrm{hi}(\frac{(q-1)(1-\delta_0)}{\delta_0}) - B L_{\mathrm{lo}}$, so $F'(\delta_0)^2 \le \max(|s_{\mathrm{lo}}|, |s_{\mathrm{hi}}|)^2$, certifying $\sup_\delta F(\delta) \le F_{\mathrm{hi}} + \frac{1}{8}\max(|s_{\mathrm{lo}}|, |s_{\mathrm{hi}}|)^2 < 0$.
+\end{itemize}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and zero-dependency exact rational interval arithmetic verification;
+no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

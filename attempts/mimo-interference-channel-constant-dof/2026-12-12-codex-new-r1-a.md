@@ -20,7 +20,7 @@ Use only the cross links to choose nested transmit and interference spaces. On s
 1. **[proved]** Put $k=K-1$. For integers $0\le x\le M,0\le y\le N$ retain $(x,y)$ if generic cross links admit complex spaces $V_i,W_j$ of dimensions $x,y$ respectively with $H_{ji}V_i\subset W_j$ for every $i\ne j$. Let $f$ be the lower convex envelope of the retained points. Then the constant sum DoF is $K d$ almost everywhere, where
    $$d=\max\{x\in[0,M]:x+f(x)\le N\}.$$
    This is a finite test over the algebraic closure of the rational function field in the cross entries. In particular $d=MN/(M+N)$ whenever $M/N+N/M\le k$.
-2. **[proved]** The same formula holds for ergodic i.i.d. jointly absolutely continuous channel matrices with $\mathbb E\log(1+\|H\|)<\infty$, full block CSI and average power as in the question.
+2. **[sketch]** The same formula holds for ergodic i.i.d. jointly absolutely continuous channel matrices with $\mathbb E\log(1+\|H\|)<\infty$, full block CSI and average power as in the question.
 
 ## Details
 

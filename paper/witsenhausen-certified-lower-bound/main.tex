@@ -1,0 +1,435 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={A Certified Lower Bound on the Optimal Cost of Witsenhausen's Counterexample},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Witsenhausen counterexample, decentralized control, nonclassical information structure, minimum mean-square error, genie-aided lower bound, computer-assisted proof}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\mmse}{\mathrm{mmse}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\DL}{D^{\mathrm{L}}}
+\newcommand{\DR}{D^{\mathrm{R}}}
+\newcommand{\ov}{\star}
+
+\title{A Certified Lower Bound on the Optimal Cost of Witsenhausen's Counterexample}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the main numerical result is certified by a computation with directed rounding and exact rational assembly, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/witsenhausen-certified-lower-bound.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Certified Lower Bound for Witsenhausen's Counterexample}{Certified Lower Bound for Witsenhausen's Counterexample}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Witsenhausen's counterexample is a two-stage decentralized control problem. A first controller observes a Gaussian state and pays a quadratic cost to modify it; a second controller estimates the modified state from a noisy observation. The optimal cost is unknown. At the standard benchmark parameters $k=0.2$ and $\sigma=5$, numerically optimized nonlinear policies reach a cost of about 0.1669, while the published lower bounds that we evaluate at this point are below 0.035. We prove that the optimal cost at the benchmark is at least 0.151612, so the best known policies are within 10.1 percent of optimal. The proof gives the second controller a genie that reveals the initial state modulo a lattice spacing. The estimation stage then splits into chains of ordered Gaussian hypotheses. We bound the Bayes risk of each chain below by a sum of binary risks in which every link is charged with all prior weight on either side of it, and we split the resulting four-point terms into terms that couple at most three consecutive points, using the supermodularity of the harmonic mean. The relaxed problem is solved exactly on a grid by dynamic programming, with explicit corrections for the discretization of the residue and of the displacements. The final evaluation is a computer-assisted proof with directed rounding and exact rational assembly. We also show that every lower bound built from symmetric pairs of points, as in Witsenhausen's original bound, is at most 0.1156 at $k=0.2$, so a pairwise genie cannot reach the new bound.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Witsenhausen counterexample, decentralized control, nonclassical information structure, minimum mean-square error, genie-aided lower bound, computer-assisted proof.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{W}{itsenhausen's} counterexample~\cite{Witsenhausen1968} is the simplest stochastic control problem in which the information structure is not classical. Let $X_0\sim\mathcal N(0,\sigma^2)$ and $Z\sim\mathcal N(0,1)$ be independent. A first controller observes $X_0$ and applies $U_1=\gamma_1(X_0)$, which produces the state $X_1=X_0+U_1$. A second controller observes $Y=X_1+Z$ and applies $U_2=\gamma_2(Y)$. The cost is
+\begin{equation}\label{eq:cost}
+J(\gamma_1,\gamma_2)=\E\bigl[k^2U_1^2+(X_1-U_2)^2\bigr],\qquad J^*(k,\sigma)=\inf_{\gamma_1,\gamma_2}J(\gamma_1,\gamma_2),
+\end{equation}
+the infimum being over Borel policies. Witsenhausen showed that an optimal pair exists and that, for suitable parameters, a two-level quantizer beats every affine policy, although affine policies are optimal in every classical linear--quadratic--Gaussian problem~\cite{Witsenhausen1968}. The first controller can \emph{signal} through the state: it pays control cost to make $X_1$ easier to estimate. This makes the problem a joint source--channel coding problem in disguise, and information-theoretic ideas have shaped its study ever since~\cite{MitterSahai1999,GroverParkSahai2013,GroverWagnerSahai2015,WuVerdu2011}. A discrete version is NP-complete~\cite{PapadimitriouTsitsiklis1986}. The optimal cost is not known for any parameter pair at which affine policies are suboptimal.
+
+\subsection{Prior Bounds at the Benchmark}
+
+The parameters $(k,\sigma)=(0.2,5)$ have served as the benchmark since~\cite{BagliettoParisiniZoppoli2001,LeeLauHo2001}. Upper bounds come from explicit policies whose cost is evaluated numerically. Witsenhausen's two-level quantizer costs $0.40425$~\cite[Table~I]{TsengTang2017}. Searches with neural networks~\cite{BagliettoParisiniZoppoli2001} and hierarchical search~\cite{LeeLauHo2001} found multi-step ``slopey'' quantizers with costs $0.1701$ and $0.1673132$, respectively. Later methods reported $0.1670790$~\cite{LiMardenShamma2009}, $0.16692462$~\cite{KarlssonEtAl2011} and $0.16692291$~\cite{MehmetogluAkyolRose2014}. The smallest reported value we know of is $0.166897$, from the local search of Tseng and Tang~\cite[Table~I]{TsengTang2017}. Recent work continues to refine numerical policies~\cite{TelsangDjouadiCharalambous2020}. All of these are upper bounds.
+
+Lower bounds are much weaker at this point. Witsenhausen's own lower bound~\cite[Thm.~3]{Witsenhausen1968} reveals the pair $\{X_0,-X_0\}$ to the second controller. Wu and Verd\'u~\cite[Thm.~4]{WuVerdu2011} placed it in a family of bounds that decompose a symmetric prior into symmetric two-point priors. Evaluating Witsenhausen's bound numerically, in the form restated in~\cite{WuVerdu2011}, gives about $0.021$ at the benchmark. Grover, Park and Sahai~\cite{GroverParkSahai2013} derived sphere-packing lower bounds for the finite-dimensional problem and proved that lattice strategies are within a constant factor of optimal for all parameters; in the scalar case the factor is at most $8$ numerically. Their bounds are designed to hold uniformly over all parameters. At the benchmark, our numerical evaluation of their two scalar bounds gives about $0.028$ and $0.034$.\footnote{These and the value $0.021$ above are floating-point evaluations of the stated bounds (for~\cite{GroverParkSahai2013}, its two bounds specialized to dimension one), with all free parameters optimized; they are not used in any proof. The supplementary code reproduces them.} For the asymptotically long vector version of the problem, the lower bound of~\cite{GroverWagnerSahai2015} determines the optimal cost to within a factor of $1.3$, but this does not narrow the scalar gap. Table~\ref{tab:compare} summarizes the situation: before this note, the ratio between the best upper and lower bounds at the benchmark was close to $5$.
+
+\begin{table}[t]
+\caption{Bounds on $J^*(0.2,5)$}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Value & Type \\
+\midrule
+Witsenhausen~\cite[Thm.~3]{Witsenhausen1968}, two-point genie & $\approx 0.021$ & lower bound (our evaluation) \\
+Grover--Park--Sahai~\cite{GroverParkSahai2013}, scalar bounds & $\approx 0.028$, $\approx 0.034$ & lower bounds (our evaluation) \\
+Any bound of the two-point form~\cite[(41)--(42)]{WuVerdu2011} & $\le 0.1156$ & ceiling (Proposition~\ref{prop:ceiling}) \\
+\textbf{This note} (Theorem~\ref{thm:main}) & $\boldsymbol{\ge 0.151612}$ & certified lower bound \\
+Tseng--Tang~\cite{TsengTang2017} & $0.166897$ & policy cost (numerical) \\
+Mehmetoglu--Akyol--Rose~\cite{MehmetogluAkyolRose2014} & $0.16692291$ & policy cost (numerical) \\
+Lee--Lau--Ho~\cite{LeeLauHo2001} & $0.1673132$ & policy cost (numerical) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contribution}
+
+We prove that
+\[
+J^*(0.2,5)\ \ge\ \tfrac{37903}{250000}=0.151612
+\]
+(Theorem~\ref{thm:main}). The best reported policy cost $0.166897$ is therefore within a factor $1.1009$ of optimal, and the gap between the bounds shrinks from about $0.13$ to about $0.0153$.
+
+\emph{Barrier.} A genie that reveals a pair of candidate states leaves the second controller a binary hypothesis test. For a binary test the first controller has a cheap option whatever the separation of the pair: it merges two close points, or leaves two distant points alone. Proposition~\ref{prop:ceiling} makes this precise: at $k=0.2$ every bound of the two-point form is at most $0.1156$, for every $\sigma$. The information-theoretic bounds of~\cite{GroverParkSahai2013,GroverWagnerSahai2015} are not limited in this way, but they are tuned to give constant factors uniformly over $(k,\sigma)$, and at the benchmark they are an order of magnitude below the policy costs.
+
+\emph{New ingredients.} (i) The genie reveals $X_0$ modulo a spacing $d$ (Lemma~\ref{lem:genie}). The second controller then faces a whole chain of ordered hypotheses $x_i=r+id$, and the first controller cannot merge or separate all neighbours at once, since the same displacement serves two links of the chain. (ii) A projection argument bounds the chain's Bayes risk below by a sum of binary risks over consecutive links, in which each link is charged with the \emph{total} prior weight on each side of it (Lemma~\ref{lem:cumulative}). This keeps the full weight of a merged cluster. (iii) The supermodularity of $ab/(a+b)$ splits a four-point link term into a pairwise term and two terms involving three consecutive points (Lemma~\ref{lem:split}), so that a dynamic programme over pairs of consecutive displacements minimizes the relaxation exactly on a grid. (iv) Concavity in the prior weights and an unbiased random rounding control the discretization of the residue and of the displacements with explicit, small deductions (Lemmas~\ref{lem:mesh}--\ref{lem:rounding}).
+
+\emph{Sharpness.} The gap is not closed. Floating-point experiments, described in Section~\ref{sec:discussion}, indicate that the residue genie with spacing $d\approx2.5$ is itself worth at most about $0.158$, so further progress requires smaller spacings, where clusters of three or more chain points merge. We make no claim about the exact value of $J^*$ or about the structure of optimal policies.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation. Section~\ref{sec:genie} proves the genie bound and the chain relaxation, and Section~\ref{sec:finite} reduces it to a finite minimization. Section~\ref{sec:main} states and proves the main theorem. Section~\ref{sec:discussion} discusses sharpness and extensions. Appendix~\ref{app:curv} proves a curvature bound, and Appendix~\ref{app:cert} describes the certified computation.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $\phi(z)=e^{-z^2/2}/\sqrt{2\pi}$ is the standard normal density, $k>0$ and $\sigma>0$ are fixed, and $J^*=J^*(k,\sigma)$. For $a,b\ge0$ we write
+\begin{equation}\label{eq:psi}
+\psi(a,b)=\frac{ab}{a+b}\quad(a+b>0),\qquad \psi(0,0)=0 .
+\end{equation}
+Since $\psi(a,b)=\min_{p\in\R}[a p^2+b(1-p)^2]$, $\psi$ is concave and positively homogeneous of degree one. It is nondecreasing in each argument, because $\partial_a\psi=b^2/(a+b)^2\ge0$, and $\min_{p\in\R}[a(p-s)^2+b(p-s')^2]=(s'-s)^2\psi(a,b)$.
+
+For a first-stage policy write $f(x)=x+\gamma_1(x)$ for the transmitted state. For fixed $f$ the optimal second stage is the conditional mean of $X_1$ given $Y$, so
+\begin{equation}\label{eq:Jf}
+J^*=\inf_f J(f),\qquad J(f)=k^2\E\bigl[(f(X_0)-X_0)^2\bigr]+\mmse\bigl(f(X_0)\,\big|\,f(X_0)+Z\bigr),
+\end{equation}
+where $\mmse(X\mid Y)=\inf_g\E[(X-g(Y))^2]$. Only policies with $\E f(X_0)^2<\infty$ have finite cost.
+
+\emph{Monotone rearrangement.} Let $f$ have finite cost, let $Q$ be the law of $f(X_0)$, and let $T=F_Q^{-1}\circ F_{\mathcal N(0,\sigma^2)}$ be the nondecreasing map that pushes $\mathcal N(0,\sigma^2)$ forward to $Q$. Then $T(X_0)$ has law $Q$, so the mmse term in~\eqref{eq:Jf} is unchanged, and $\E[(T(X_0)-X_0)^2]\le\E[(f(X_0)-X_0)^2]$ because the monotone coupling minimizes the quadratic transport cost between two laws on $\R$. This is the transport formulation of~\cite[Sec.~III]{WuVerdu2011}; see also~\cite{Witsenhausen1968}. Hence the infimum in~\eqref{eq:Jf} may be taken over nondecreasing $f$ with $\E f(X_0)^2<\infty$.
+
+\emph{Binary risk.} For weights $a,b>0$ and a separation $t\ge0$ let
+\begin{equation}\label{eq:F}
+F_{a,b}(t)=t^2\int_\R\psi\bigl(a\phi(y),\,b\phi(y-t)\bigr)\,dy .
+\end{equation}
+This is the minimum mean-square error of estimating $S\in\{0,t\}$ from $S+Z$, when the prior is proportional to $(a,b)$, multiplied by $a+b$. Substituting $y\mapsto y+t/2$ and using $\phi(y+t/2)\phi(y-t/2)=\phi(y)^2e^{-t^2/4}$ gives
+\begin{equation}\label{eq:sech}
+F_{a,b}(t)=\sqrt{ab}\;\frac{t^2}{2}\,e^{-t^2/8}\;\E\operatorname{sech}\Bigl(\frac{tZ}{2}+\lambda\Bigr),\qquad \lambda=\tfrac12\ln\frac ba .
+\end{equation}
+
+\section{The Residue Genie and a Chain Relaxation}\label{sec:genie}
+
+\subsection{The Residue Genie}
+
+Fix a spacing $d>0$ and an integer $n\ge1$. For $r\in\R$ and $|i|\le n$ put
+\begin{equation}\label{eq:weights}
+x_i(r)=r+id,\qquad w_i(r)=\exp\Bigl(-\frac{x_i(r)^2}{2\sigma^2}\Bigr).
+\end{equation}
+For a nondecreasing vector $s=(s_{-n},\dots,s_n)$ define
+\begin{equation}\label{eq:Gamma}
+\Gamma_r(s)=\sum_{|i|\le n}k^2w_i(r)\,(s_i-x_i(r))^2+\int_\R\min_{v\in\R}\sum_{|i|\le n}w_i(r)\,\phi(y-s_i)\,(v-s_i)^2\,dy,
+\end{equation}
+and let $V_n(r)=\inf\{\Gamma_r(s):s_{-n}\le\dots\le s_n\}$.
+
+\begin{lemma}[Residue genie]\label{lem:genie}
+For every $d>0$ and $n\ge1$,
+\[
+J^*\ \ge\ \frac{2}{\sigma\sqrt{2\pi}}\int_0^{d/2}V_n(r)\,dr .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $f$ be nondecreasing with $\E f(X_0)^2<\infty$, and let $g$ be any Borel estimator. Write $p(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$. Every $x\in\R$ is uniquely $x=r+id$ with $r\in[-d/2,d/2)$ and $i\in\Z$. By Tonelli's theorem,
+\[
+\E\bigl[(f(X_0)-g(f(X_0)+Z))^2\bigr]=\int_{-d/2}^{d/2}\sum_{i\in\Z}p(x_i(r))\int_\R\phi(y-f(x_i(r)))\bigl(g(y)-f(x_i(r))\bigr)^2dy\,dr .
+\]
+Drop the terms with $|i|>n$ and, for each $(r,y)$, replace $g(y)$ by the best constant $v$; the control cost is decomposed in the same way. With $s_i=f(x_i(r))$, which is nondecreasing in $i$, and $p(x_i(r))=w_i(r)/(\sigma\sqrt{2\pi})$, this gives
+\[
+J(f)\ \ge\ \frac{1}{\sigma\sqrt{2\pi}}\int_{-d/2}^{d/2}\Gamma_r(s)\,dr\ \ge\ \frac{1}{\sigma\sqrt{2\pi}}\int_{-d/2}^{d/2}V_n(r)\,dr .
+\] ($V_n$ is an infimum of functions continuous in $r$, hence upper semicontinuous and measurable.) The map $s\mapsto\tilde s$ with $\tilde s_i=-s_{-i}$ preserves monotonicity, and $x_{-i}(-r)=-x_i(r)$, so $\Gamma_{-r}(\tilde s)=\Gamma_r(s)$ and $V_n$ is even. Taking the infimum over $f$ completes the proof.
+\end{IEEEproof}
+
+Operationally, the bound gives the second controller the residue $r$ of $X_0$ modulo $d$. Witsenhausen's bound~\cite[Thm.~3]{Witsenhausen1968} instead reveals $|X_0|$. The difference matters, as Proposition~\ref{prop:ceiling} below shows.
+
+\subsection{Cumulative-Weight Chain Relaxation}
+
+The integrand in~\eqref{eq:Gamma} is the Bayes risk of a chain of $2n+1$ ordered hypotheses. The next lemma bounds it below by binary risks of consecutive links.
+
+\begin{lemma}[Cumulative-weight link bound]\label{lem:cumulative}
+Let $s_1\le\dots\le s_N$, $W_1,\dots,W_N\ge0$ and $v\in\R$. Put $t_i=s_{i+1}-s_i$, $A_i=\sum_{j\le i}W_j$ and $B_{i+1}=\sum_{j>i}W_j$. Then
+\[
+\sum_{j=1}^NW_j(v-s_j)^2\ \ge\ \sum_{i=1}^{N-1}t_i^2\,\psi(A_i,B_{i+1}).
+\]
+The same holds with $A_i$ and $B_{i+1}$ replaced by any $0\le A_i'\le A_i$ and $0\le B_{i+1}'\le B_{i+1}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $p_i$ be the projection of $v$ onto $[s_i,s_{i+1}]$. Fix $j$ and suppose $v\ge s_j$. For $i<j$ we have $v\ge s_{i+1}$, so $p_i=s_{i+1}$. For $i\ge j$ the intervals $[s_i,p_i]$ have disjoint interiors, and each one that is not a single point lies in $[s_j,v]$. Hence $\sum_{i\ge j}(p_i-s_i)\le v-s_j$ and, all terms being nonnegative,
+\begin{equation}\label{eq:telescope}
+(v-s_j)^2\ \ge\ \sum_{i\ge j}(p_i-s_i)^2+\sum_{i<j}(p_i-s_{i+1})^2 .
+\end{equation}
+If $v\le s_j$, then $p_i=s_i$ for $i\ge j$, the intervals $[p_i,s_{i+1}]$ for $i<j$ lie in $[v,s_j]$, and~\eqref{eq:telescope} holds by the mirror argument. Multiply~\eqref{eq:telescope} by $W_j$ and sum over $j$. Link $i$ receives $A_i(p_i-s_i)^2+B_{i+1}(p_i-s_{i+1})^2\ge t_i^2\psi(A_i,B_{i+1})$. The last statement holds because $\psi$ is nondecreasing.
+\end{IEEEproof}
+
+The simplest version of this bound charges link $i$ with $\psi(W_i,W_{i+1})$ only. When the first controller merges two neighbouring chain points into one level, that weaker bound sees only one of the two merged weights on each side of the adjacent links; the cumulative weights see both. We keep two levels on each side. With $W_j(y)=w_j\phi(y-s_j)$ for $|j|\le n$ and $W_{\pm(n+1)}\equiv0$, Lemma~\ref{lem:cumulative} gives the following.
+
+\begin{corollary}[Four-level relaxation]\label{cor:four}
+For every nondecreasing $s$ and every $w\in(0,\infty)^{2n+1}$,
+\[
+\int_\R\min_v\sum_{|j|\le n}W_j(y)(v-s_j)^2dy\ \ge\ \sum_{i=-n}^{n-1}t_i^2\int_\R\psi\bigl(W_{i-1}(y)+W_i(y),\,W_{i+1}(y)+W_{i+2}(y)\bigr)dy .
+\]
+\end{corollary}
+
+Write $u_i=s_i-x_i$ for the displacement applied to the $i$th chain point, so that $t_i=d+u_{i+1}-u_i$. The right side of Corollary~\ref{cor:four} depends on $s$ only through the gaps, by translation invariance. Let $\cU=\{u\in\R^{2n+1}:d+u_{i+1}-u_i\ge0\ \forall i\}$ and
+\begin{equation}\label{eq:T4}
+T_4(w;u)=\sum_{|i|\le n}k^2w_iu_i^2+\sum_{i=-n}^{n-1}t_i^2\int_\R\psi\bigl(W_{i-1}+W_i,\,W_{i+1}+W_{i+2}\bigr)dy ,
+\end{equation}
+with the $W_j$ placed at any positions with gaps $t_i$. Then $V_n(r)\ge\inf_{u\in\cU}T_4(w(r);u)$. For fixed $u$, $T_4(\cdot;u)$ is concave, nondecreasing and positively homogeneous of degree one on $(0,\infty)^{2n+1}$, because $\psi$ has these properties and its arguments are linear in $w$. These properties pass to $G(w)=\inf_{u\in\cU}T_4(w;u)$.
+
+\subsection{Supermodular Split}
+
+The link term of~\eqref{eq:T4} couples four consecutive points, hence three consecutive gaps. The next lemma lowers this to two gaps.
+
+\begin{lemma}[Supermodular split]\label{lem:split}
+For $A,B>0$ and $A_1,B_1\ge0$,
+\[
+\psi(A+A_1,B+B_1)\ \ge\ \psi(A,B)+\frac{A_1B^2}{(A+A_1+B)(A+B)}+\frac{B_1A^2}{(A+B+B_1)(A+B)} .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+On $(0,\infty)^2$, $\partial_a\partial_b\psi=2ab/(a+b)^3\ge0$, so $\psi$ is supermodular: $\psi(A+A_1,B+B_1)+\psi(A,B)\ge\psi(A+A_1,B)+\psi(A,B+B_1)$. A direct computation gives $\psi(A+A_1,B)-\psi(A,B)=A_1B^2/((A+A_1+B)(A+B))$, and symmetrically in $B$.
+\end{IEEEproof}
+
+Apply Lemma~\ref{lem:split} with $A=W_i$, $A_1=W_{i-1}$, $B=W_{i+1}$, $B_1=W_{i+2}$, and centre coordinates at $s_i$. For weights $w$ define, with $A=w_i\phi(y)$ and $B=w_{i+1}\phi(y-t)$,
+\begin{align}
+F_i(t)&=F_{w_i,w_{i+1}}(t),\label{eq:Fi}\\
+\DL_i(g,t)&=t^2\int_\R\frac{w_{i-1}\phi(y+g)\,B^2}{(A+w_{i-1}\phi(y+g)+B)(A+B)}\,dy,\label{eq:DL}\\
+\DR_i(t,g)&=t^2\int_\R\frac{w_{i+2}\phi(y-t-g)\,A^2}{(A+B+w_{i+2}\phi(y-t-g))(A+B)}\,dy,\label{eq:DR}
+\end{align}
+with $\DL_{-n}\equiv0$ and $\DR_{n-1}\equiv0$. Then, for every $u\in\cU$,
+\begin{equation}\label{eq:Tsplit}
+T_4(w;u)\ \ge\ T(w;u)\coloneqq\sum_{|i|\le n}k^2w_iu_i^2+\sum_{i=-n}^{n-1}\Bigl[F_i(t_i)+\DL_i(t_{i-1},t_i)+\DR_i(t_i,t_{i+1})\Bigr].
+\end{equation}
+Every term of $T$ depends on at most three consecutive displacements.
+
+\subsection{The Ceiling of Two-Point Genies}
+
+The following proposition explains why the chain is needed. Let
+\begin{equation}\label{eq:V2}
+V^{(2)}(\xi)=\min_{a\ge0}\Bigl[k^2(a-\xi)^2+\eta(a)\Bigr],\qquad \eta(a)=a^2e^{-a^2/2}\int_\R\frac{\phi(y)}{\cosh(ay)}\,dy ,
+\end{equation}
+be the optimal cost of Witsenhausen's problem with the equiprobable prior on $\{-\xi,\xi\}$; here $\eta(a)$ is the minimum mean-square error of estimating $\pm a$ from $\pm a+Z$~\cite[Lemma~15]{Witsenhausen1968},~\cite[(40)]{WuVerdu2011}. Witsenhausen's bound is $J^*\ge\E V^{(2)}(|X_0|)$~\cite[Thm.~3]{Witsenhausen1968}, and the bounds of~\cite[(41)--(42)]{WuVerdu2011} are averages of $V^{(2)}$ over couplings.
+
+\begin{proposition}[Ceiling of two-point bounds]\label{prop:ceiling}
+If $k=0.2$, then $V^{(2)}(\xi)\le0.1156$ for every $\xi\ge0$. Consequently, at $k=0.2$ and any $\sigma$, every lower bound on $J^*$ of the form~\cite[(41)--(42)]{WuVerdu2011}, including Witsenhausen's, is at most $0.1156$.
+\end{proposition}
+
+\begin{IEEEproof}
+Since $\phi\le\phi(0)$ and $\int_\R\operatorname{sech}(ay)\,dy=\pi/a$, we have $\eta(a)\le a\sqrt{\pi/2}\,e^{-a^2/2}$, which is decreasing for $a\ge1$. If $\xi\le1.7$, take $a=0$: $V^{(2)}(\xi)\le0.04\cdot1.7^2=0.1156$. If $1.7<\xi\le3$, take $a=3$: $V^{(2)}(\xi)\le0.04\cdot1.3^2+3\cdot1.2534/e^{4.5}\le0.0676+0.0423<0.1156$, using $e^{4.5}>89$. If $\xi>3$, take $a=\xi$: $V^{(2)}(\xi)\le \eta(\xi)\le0.0423$.
+\end{IEEEproof}
+
+A floating-point evaluation gives $\sup_\xi V^{(2)}(\xi)\approx0.1072$, attained near $\xi\approx1.67$. The residue genie escapes this ceiling because a chain point at an intermediate spacing cannot be merged with both of its neighbours at the price of one.
+
+\section{Reduction to a Finite Minimization}\label{sec:finite}
+
+Three discretizations remain: of the residue $r$, of the displacements $u$, and of the integrals. Each is controlled by a one-sided inequality.
+
+\begin{lemma}[Residue mesh]\label{lem:mesh}
+Let $0=r_0<r_1<\dots<r_N=d/2$ with $q=\max_j(r_{j+1}-r_j)\le1$, and assume $(n+\tfrac12)d\le\sigma^2$. Let $c_0=(r_1-r_0)/2$, $c_N=(r_N-r_{N-1})/2$ and $c_j=(r_{j+1}-r_{j-1})/2$ otherwise. Let $G:(0,\infty)^{2n+1}\to[0,\infty)$ be concave, nondecreasing and positively homogeneous of degree one. Then
+\[
+\int_0^{d/2}G(w(r))\,dr\ \ge\ \frac{1}{1+q^2/4}\sum_{j=0}^Nc_j\,G(w(r_j)),
+\qquad
+\sum_{j=0}^Nc_jw_i(r_j)\ \le\ \Bigl(1+\frac{q^2}{4}\Bigr)\int_0^{d/2}w_i(r)\,dr .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $r\in[r_j,r_{j+1}]$, let $\theta=(r-r_j)/(r_{j+1}-r_j)$ and $\bar w=(1-\theta)w(r_j)+\theta w(r_{j+1})$. For $\rho\in\{r_j,r_{j+1}\}$ and $\delta=\rho-r$,
+\[
+\frac{w_i(\rho)}{w_i(r)}=\exp\Bigl(-\frac{x_i(r)\delta}{\sigma^2}-\frac{\delta^2}{2\sigma^2}\Bigr)\le e^{z},\qquad z=-\frac{x_i(r)\delta}{\sigma^2}.
+\]
+Since $|x_i(r)|\le(n+\frac12)d\le\sigma^2$ and $|\delta|\le q\le1$, we have $|z|\le1$, hence $e^z\le1+z+z^2$. Under the weights $(1-\theta,\theta)$ the mean of $\delta$ is $0$ and the mean of $\delta^2$ is $(r-r_j)(r_{j+1}-r)\le q^2/4$. Therefore $\bar w_i\le(1+x_i(r)^2q^2/(4\sigma^4))\,w_i(r)\le(1+q^2/4)\,w_i(r)$. By concavity, monotonicity and homogeneity,
+\[
+(1+q^2/4)\,G(w(r))\ \ge\ G(\bar w)\ \ge\ (1-\theta)G(w(r_j))+\theta G(w(r_{j+1})).
+\]
+Integrating over $[r_j,r_{j+1}]$ gives $(r_{j+1}-r_j)(G(w(r_j))+G(w(r_{j+1})))/2$; summing over $j$ gives the first claim. Integrating $\bar w_i\le(1+q^2/4)w_i(r)$ gives the second.
+\end{IEEEproof}
+
+Next, the displacements are rounded to a grid. The control and $F_i$ terms are handled by unbiased random rounding and a curvature bound; the $\DL$ and $\DR$ terms by worst-case envelopes.
+
+\begin{lemma}[Curvature]\label{lem:curv}
+For $a,b>0$ and all $t\ge0$, $F_{a,b}''(t)\le6\sqrt{ab}$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:curv}.
+
+\begin{lemma}[Grid rounding]\label{lem:rounding}
+Let $h>0$ with $d/h\in\Z$, let $w\in(0,\infty)^{2n+1}$ and $u\in\cU$, let $V$ be uniform on $[0,1)$, and put $u_i'=h\lfloor u_i/h+V\rfloor$ and $t_i'=d+u'_{i+1}-u'_i$. Then:
+\begin{enumerate}
+\item $u_i'\in h\Z$, $\E u_i'=u_i$ and $\E(u_i'-u_i)^2\le h^2/4$;
+\item $t_i'\in h\Z$, $t_i'\in\{h\lfloor t_i/h\rfloor,h\lceil t_i/h\rceil\}$, so $t_i'\ge0$ and $|t_i'-t_i|<h$; moreover $\E t_i'=t_i$ and $\E(t_i'-t_i)^2\le h^2/4$;
+\item $\E\bigl[\sum_ik^2w_iu_i'^2+\sum_iF_i(t_i')\bigr]\le\sum_ik^2w_iu_i^2+\sum_iF_i(t_i)+\bigl(\tfrac{k^2}{4}+\tfrac34\bigr)h^2\sum_iw_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For real $x$, $\lfloor x+V\rfloor$ equals $\lfloor x\rfloor+1$ with probability $x-\lfloor x\rfloor$ and $\lfloor x\rfloor$ otherwise, so its mean is $x$ and it takes two adjacent values; this gives (a). For (b), $\lfloor a+V\rfloor-\lfloor b+V\rfloor\in\{\lfloor a-b\rfloor,\lceil a-b\rceil\}$ for all $V$, and its mean is $a-b$; since $d/h\in\Z$, the same holds for $t_i'/h$ and $t_i/h$. For (c), $\E u_i'^2=u_i^2+\E(u_i'-u_i)^2\le u_i^2+h^2/4$. For each $i$, $t_i'$ is supported in an interval of $[0,\infty)$ containing $t_i$ and has mean $t_i$, so Taylor's theorem and Lemma~\ref{lem:curv} give $\E F_i(t_i')-F_i(t_i)\le\frac12\cdot6\sqrt{w_iw_{i+1}}\cdot\frac{h^2}{4}$. Finally $\sum_i\sqrt{w_iw_{i+1}}\le\sum_i(w_i+w_{i+1})/2\le\sum_iw_i$.
+\end{IEEEproof}
+
+For the $\DL$ and $\DR$ terms we need the direction in which each weight enters.
+
+\begin{lemma}[Monotone integrands]\label{lem:mono}
+For $A,B>0$ and $A_1,B_1\ge0$, the function $A_1B^2/((A+A_1+B)(A+B))$ is nondecreasing in $A_1$ and in $B$ and nonincreasing in $A$; the function $B_1A^2/((A+B+B_1)(A+B))$ is nondecreasing in $B_1$ and in $A$ and nonincreasing in $B$.
+\end{lemma}
+
+\begin{IEEEproof}
+For the first function and $A_1>0$, the logarithmic derivative in $B$ is $2/B-1/(A+A_1+B)-1/(A+B)>0$; the derivative in $A_1$ is $B^2/(A+A_1+B)^2\ge0$; $A$ appears only in the denominator. The second function is the mirror image.
+\end{IEEEproof}
+
+We can now state the finite reduction. Fix $h$ with $d/h=K\in\Z$, integers $S,P,Q\ge1$ and $M\le(S+1)h$. The \emph{grid} is $\cG=\{jh:|j|\le S\}$, and a symbol $\ov$ stands for any displacement outside $\cG$. For a configuration $u'\in(\cG\cup\{\ov\})^{2n+1}$, call vertex $i$ regular if $u_i'\ne\ov$, and let $t_i'=d+u_{i+1}'-u_i'$ when $i$ and $i+1$ are regular. Let $c(u')=u'^2$ for $u'\in\cG$ and $c(\ov)=M^2$. Given weights $\hat w$, \emph{admissible tables} are numbers satisfying
+\begin{align*}
+0&\le\underline F_i(\tau)\le F_i(\tau),\\
+0&\le\underline\DL_i(\gamma,\tau)\le\inf\{\DL_i(g,t):g,t\ge0,\ |g-\gamma|\le h,\ |t-\tau|\le h\},\\
+0&\le\underline\DR_i(\tau,\gamma)\le\inf\{\DR_i(t,g):g,t\ge0,\ |g-\gamma|\le h,\ |t-\tau|\le h\},
+\end{align*}
+for $\tau\in h\Z$ with $0\le\tau\le(K+2S)h$ in the first line, and for $\gamma,\tau\in h\Z$ with $0\le\gamma\le Ph$ and $0\le\tau\le Qh$ in the other two. Here $F_i,\DL_i,\DR_i$ are computed with the weights $\hat w$, and $\underline\DL_i,\underline\DR_i$ are set to $0$ outside the stated ranges. Let $\Phi(\hat w)$ be the minimum, over all configurations $u'$ in which $t_i'\ge0$ whenever $i$ and $i+1$ are regular, of
+\begin{equation}\label{eq:Phi}
+\sum_ik^2\hat w_i\,c(u_i')+\sum_{i\in R_2}\underline F_i(t_i')+\sum_{i\in R_3}\Bigl[\underline\DL_i(t'_{i-1},t'_i)+\underline\DR_{i-1}(t'_{i-1},t'_i)\Bigr],
+\end{equation}
+where $R_2$ is the set of links $i$ with both endpoints regular and $R_3$ the set of $i$ with $i-1$, $i$, $i+1$ regular. Every term involves at most three consecutive vertices, so $\Phi$ is computed exactly by a dynamic programme whose state is a pair of consecutive grid values.
+
+\begin{proposition}[Finite reduction]\label{prop:finite}
+Under the assumptions of Lemma~\ref{lem:mesh}, let $0<\hat w^{(j)}\le w(r_j)$ componentwise, and let $\Phi_j=\Phi(\hat w^{(j)})$ be computed with admissible tables. Then
+\[
+J^*\ \ge\ \frac{2}{\sigma\sqrt{2\pi}\,(1+q^2/4)}\sum_{j=0}^Nc_j\Phi_j-\Bigl(\frac{k^2}{4}+\frac34\Bigr)h^2 .
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+Fix $j$, write $\hat w=\hat w^{(j)}$, and let $u\in\cU$. Round $u$ as in Lemma~\ref{lem:rounding} and map every $u_i'\notin\cG$ to $\ov$. The resulting configuration is feasible for~\eqref{eq:Phi} by Lemma~\ref{lem:rounding}(b), and its cost in~\eqref{eq:Phi} is at most
+\[
+\sum_ik^2\hat w_iu_i'^2+\sum_iF_i(t_i')+\sum_i\Bigl[\DL_i(t_{i-1},t_i)+\DR_i(t_i,t_{i+1})\Bigr].
+\]
+Indeed, $u_i'\notin\cG$ implies $|u_i'|\ge(S+1)h\ge M$; dropped terms are nonnegative; $\underline F_i\le F_i$; and $|t_i'-t_i|<h$, so each envelope evaluated at the rounded gaps is at most the corresponding $\DL$ or $\DR$ term at the true gaps. Taking expectations over $V$ and using Lemma~\ref{lem:rounding}(c) gives $\Phi(\hat w)\le T(\hat w;u)+(k^2/4+3/4)h^2\sum_i\hat w_i$. Hence, by~\eqref{eq:Tsplit} and monotonicity of $G$,
+\[
+G(w(r_j))\ \ge\ G(\hat w)\ \ge\ \inf_{u\in\cU}T(\hat w;u)\ \ge\ \Phi_j-\Bigl(\frac{k^2}{4}+\frac34\Bigr)h^2\sum_iw_i(r_j).
+\]
+Combine Lemma~\ref{lem:genie}, $V_n\ge G\circ w$, and both parts of Lemma~\ref{lem:mesh}. The deduction is at most $(k^2/4+3/4)h^2\cdot\frac{2}{\sigma\sqrt{2\pi}}\int_0^{d/2}\sum_iw_i(r)\,dr$, and $\int_0^{d/2}\sum_{|i|\le n}w_i(r)\,dr\le\frac12\int_\R e^{-x^2/(2\sigma^2)}dx=\frac{\sigma\sqrt{2\pi}}{2}$.
+\end{IEEEproof}
+
+\section{The Certified Bound}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+$J^*(0.2,5)\ \ge\ 37903/250000=0.151612$.
+\end{theorem}
+
+\begin{IEEEproof}
+Apply Proposition~\ref{prop:finite} with the parameters of Table~\ref{tab:params}. The hypotheses hold: $(n+\frac12)d=8.5\cdot128h<21.77\le25=\sigma^2$, $q<0.0753\le1$, $d/h=128$, and $M=4.5<(S+1)h$. The weights $\hat w^{(j)}$ and the admissible tables are computed as described in Appendix~\ref{app:cert}, with every floating-point operation rounded in the safe direction, and the values $\Phi_j$ are bounded below by a dynamic programme with directed rounding (Table~\ref{tab:phi}). The final assembly uses exact rational arithmetic, $\sqrt{2\pi}<2.506629$, and the exact node positions. It gives $J^*(0.2,5)\ge0.15161297\ldots\ge37903/250000$.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Parameters of the certified computation ($k=0.2$, $\sigma=5$)}
+\label{tab:params}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Symbol & Value \\
+\midrule
+grid step & $h$ & binary64 number nearest to $0.02$ \\
+genie spacing & $d$ & $128h\approx2.56$ \\
+chain points & $2n+1$ & $17$ ($n=8$) \\
+residue mesh & $r_0,\dots,r_{17}$ & $r_j=\mathrm{fl}(j\cdot\mathrm{fl}(d/34))$, $j\le16$; $r_{17}=d/2$; $q<0.0753$ \\
+displacement grid & $\cG$ & $\{jh:|j|\le225\}$ ($S=225$), overflow charge $M=4.5$ \\
+envelope ranges & $P,Q$ & $P=125$ (neighbour gaps $\le2.5$), $Q=450$ (main gaps $\le9$) \\
+integration window & & $y\in[-7,\,\tau_{\max}+7]$ relative to $s_i$ \\
+integration cells & & $h/8$ for $\underline F_i$, $h/2$ for $\underline\DL_i,\underline\DR_i$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope of the verification]
+The analytic steps (Lemmas~\ref{lem:genie}--\ref{lem:mono} and Propositions~\ref{prop:ceiling} and~\ref{prop:finite}) are proved in the text and have not been formalized in a proof assistant. The finite computation is certified by directed rounding: Gaussian values and weights come from 50-digit decimal arithmetic stepped outward to binary64, every subsequent operation is followed by a one-ulp step in the safe direction, and the final assembly is exact. The certificate assumes correctly rounded IEEE-754 binary64 arithmetic and a correct decimal library. The supplementary code reproduces Theorem~\ref{thm:main} in about $256$ seconds on ten cores of a current laptop. Independent floating-point checks confirm Lemmas~\ref{lem:cumulative} and~\ref{lem:split} on random instances, the dynamic programme against exhaustive enumeration on small chains, and the tables against high-accuracy quadrature.
+\end{remark}
+
+\section{Discussion}\label{sec:discussion}
+
+\emph{Where the bound is lost.} Three relaxations separate Theorem~\ref{thm:main} from $J^*$: the genie, the chain relaxation, and the discretization. The discretization is cheap: the $h^2$ deduction is $3.0\times10^{-4}$, and the mesh factor $1+q^2/4$ costs about $2\times10^{-4}$. The chain relaxation matters more. Floating-point experiments (not certified) with the single-weight link bound $\psi(W_i,W_{i+1})$ in place of Lemma~\ref{lem:cumulative} never exceeded about $0.144$ over the spacings we scanned, whereas the four-level relaxation certifies $0.1516$ even after all discretization losses. The genie itself is the main limit. Local optimization of the exact chain risk~\eqref{eq:Gamma}, with many quantizer-like starting points, produces per-residue policies whose average cost is about $0.158$ at $d=2.5$. This is an upper estimate of the genie value at that spacing, so no relaxation of the residue genie with $d\approx2.5$ can certify much more than $0.158$. Since revealing $X_0$ modulo $d/2$ reveals less than revealing it modulo $d$, the genie value is nondecreasing along $d,d/2,d/4,\dots$; we conjecture that it converges to $J^*$, but smaller spacings make clusters of three or more merged chain points typical, and the dynamic programme would then have to carry longer cluster weights.
+
+\emph{Other parameters.} Lemmas~\ref{lem:genie}--\ref{lem:mono} and Proposition~\ref{prop:finite} hold for every $(k,\sigma)$; the only restriction is the hypothesis $(n+\frac12)d\le\sigma^2$ of Lemma~\ref{lem:mesh}, which limits the length of the chain. The same computation therefore applies to any parameter pair. Other prior or noise densities would require new versions of Lemmas~\ref{lem:mesh} and~\ref{lem:curv}.
+
+\emph{Open problems.} The exact value of $J^*(0.2,5)\in[0.151612,\,0.166897]$ remains open, as does the structure of optimal policies. A certified lower bound within $1\%$ of the policy costs would require a relaxation of the genie problem that keeps multi-point clusters, or a different genie.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:curv}}\label{app:curv}
+
+By~\eqref{eq:sech}, $F_{a,b}(t)=\sqrt{ab}\,\E[\frac{t^2}{2}g_Z(t)]$ with $g_z(t)=e^{\ell(t)}$ and $\ell(t)=-t^2/8-\ln\cosh(tz/2+\lambda)$. Then $\ell'(t)=-t/4-(z/2)\tanh(tz/2+\lambda)$ and $\ell''(t)\le0$. Hence, for $t\ge0$,
+\[
+g_z'=g_z\ell'\le g_z\frac{|z|}{2},\qquad g_z''=g_z(\ell''+\ell'^2)\le g_z\Bigl(\frac t4+\frac{|z|}2\Bigr)^2\le g_z\Bigl(\frac{t^2}{8}+\frac{z^2}{2}\Bigr).
+\]
+Therefore
+\[
+\frac{d^2}{dt^2}\Bigl[\frac{t^2}{2}g_z(t)\Bigr]=g_z+2tg_z'+\frac{t^2}{2}g_z''\le g_z\Bigl(1+t|z|+\frac{t^4}{16}+\frac{t^2z^2}{4}\Bigr).
+\]
+The derivatives are dominated by a polynomial in $|z|$, so differentiation under the expectation is permitted. Using $g_z(t)\le e^{-t^2/8}$, $\E|Z|\le1$ and $\E Z^2=1$,
+\[
+\frac{F_{a,b}''(t)}{\sqrt{ab}}\le e^{-t^2/8}\Bigl(1+t+\frac{t^4}{16}+\frac{t^2}{4}\Bigr)\le1+\frac{2}{\sqrt e}+\frac{16}{e^2}+\frac2e<5.12,
+\]
+where each term was maximized separately over $t\ge0$ (at $t=0,2,4,2\sqrt2$ respectively).
+
+\section{The Certified Computation}\label{app:cert}
+
+\emph{Weights and Gaussian values.} Every weight $w_i(r_j)$ and every value $\phi(m\,\delta y)$ on the integration nodes is computed in 50-digit decimal arithmetic, with correctly rounded exponential and square root and $\pi$ to 50 digits, and converted to binary64 with two-ulp outward steps. This gives $\hat w^{(j)}\le w(r_j)$ and two-sided enclosures of every Gaussian value. The node spacing divides $h$, so every shifted Gaussian factor is evaluated on the same node set.
+
+\emph{Tables $\underline F_i$.} On each cell $[y_m,y_{m+1}]$ of width $h/8$, each factor $\phi(y)$ and $\phi(y-\tau)$ is replaced by its smaller endpoint value, which is valid because $\phi$ is unimodal and $\psi$ is nondecreasing. The table entry is $\tau^2$ times the lower Riemann sum over $[-7,\tau_{\max}+7]$. The truncation of the $y$-range only drops nonnegative mass.
+
+\emph{Tables $\underline\DL_i$, $\underline\DR_i$.} For a cell of width $h/2$ and a box $g\in[\gamma^-,\gamma^+]$, $t\in[\tau^-,\tau^+]$, where $\gamma^-=\max(\gamma-h,0)$, $\gamma^+=\gamma+h$, and likewise for $\tau$, each Gaussian factor ranges over an interval of arguments, for instance $y+g\in[y_m+\gamma^-,y_{m+1}+\gamma^+]$. By Lemma~\ref{lem:mono}, each factor that enters an integrand increasingly is replaced by the minimum of $\phi$ over its interval, attained at an endpoint, and each factor that enters decreasingly by the maximum, attained at an endpoint or equal to $\phi(0)$ if the interval contains $0$. The prefactor $t^2$ is replaced by $(\tau^-)^2$. The result is a lower bound on the infimum over the box.
+
+\emph{Directed rounding.} Each elementwise sum, product and quotient is followed by a one-ulp step in the safe direction: numerators and products down, denominators up, quotients down, with negative results clamped to $0$. For nonnegative operands, round-to-nearest is within half an ulp, so the stepped value is a valid bound, including in the subnormal range. Each Riemann sum has fewer than $2^{15}$ nonnegative terms; any summation order then loses at most a factor $(1-2^{-53})^{2^{15}}\ge1-2^{-38}$, and the code multiplies the sum by $1-2^{-30}$ and steps down. The control charges use a binary64 number below $k^2=0.04$.
+
+\emph{Dynamic programme.} The programme uses only additions of nonnegative numbers and minima. Rounding is monotone, so the computed value is the minimum over configurations of computed path sums, and each path sum involves at most $64$ roundings, each losing at most a factor $1-2^{-53}$. The values in Table~\ref{tab:phi} are multiplied by $1-10^{-12}$ in exact arithmetic before assembly.
+
+\emph{Assembly.} The trapezoid weights $c_j$ and $q$ are computed exactly from the binary64 node positions, the last node being exactly $d/2=64h$. With $\sqrt{2\pi}<2.506629$ (since $2.506629^2>2\cdot3.1415927>2\pi$), Proposition~\ref{prop:finite} gives $J^*(0.2,5)\ge0.15161297\ldots$.
+
+\begin{table}[t]
+\caption{Certified lower values of $\Phi_j$ (rounded down to 11 decimals; before the factor $1-10^{-12}$)}
+\label{tab:phi}
+\centering
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}
+\toprule
+$j$ & $r_j$ & $\Phi_j\ge$ & $j$ & $r_j$ & $\Phi_j\ge$ \\
+\midrule
+0 & 0.000000 & 0.74507727771 & 9 & 0.677647 & 0.74474752607 \\
+1 & 0.075294 & 0.74502678264 & 10 & 0.752941 & 0.74472749531 \\
+2 & 0.150588 & 0.74498148022 & 11 & 0.828235 & 0.74471240602 \\
+3 & 0.225882 & 0.74494134842 & 12 & 0.903529 & 0.74470223886 \\
+4 & 0.301176 & 0.74490625232 & 13 & 0.978824 & 0.74469697669 \\
+5 & 0.376471 & 0.74487627272 & 14 & 1.054118 & 0.74468898172 \\
+6 & 0.451765 & 0.74483734719 & 15 & 1.129412 & 0.74467993422 \\
+7 & 0.527059 & 0.74480246122 & 16 & 1.204706 & 0.74467596831 \\
+8 & 0.602353 & 0.74477250699 & 17 & 1.280000 & 0.74467708115 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main numerical result was validated by a certified computation with directed rounding and exact rational assembly and was cross-checked by independent AI referee agents; the analytic lemmas are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

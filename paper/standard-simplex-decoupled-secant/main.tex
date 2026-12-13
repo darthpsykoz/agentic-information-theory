@@ -1,0 +1,732 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Balanced Three-Cell Standard Simplex Conjecture up to Correlation 29/50 via Decoupled Secant Inequalities},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Standard Simplex Conjecture, Gaussian noise stability, Plurality Is Stablest, circular rearrangement, secant inequality, exact-integer certification}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\Stab}{\mathrm{Stab}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{The Balanced Three-Cell Standard Simplex Conjecture up to Correlation $29/50$ via Decoupled Secant Inequalities}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical reductions were independently
+audited and the interval $[1/5, 29/50]$ was certified in exact integer and rational arithmetic
+with outward rounding, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/standard-simplex-decoupled-secant.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Three-Cell Standard Simplex Conjecture up to $29/50$}{Three-Cell Standard Simplex Conjecture up to $29/50$}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We prove the balanced three-cell Gaussian Standard Simplex Conjecture in every dimension $n \ge 2$ for all positive correlations $0 < \rho \le 29/50 = 0.58$, crossing the $\rho = 1/2$ barrier and extending the previous $2/5 = 0.40$ threshold while making the entire interval self-contained beyond the published planar dimension-reduction theorem of Heilman and Tarter. Starting from circular rearrangement of the two-dimensional Ornstein--Uhlenbeck kernel, we introduce an exact additive decoupling of the aligned-arc excess into a mean functional and a difference functional. Monotonicity yields a sharp difference coefficient, a three-case step-kernel argument cuts the leading mean coefficient from $9/2$ to $3$, and a six-line secant decomposition of $e^{a\cos(\pi w)}$ paired with an elementary five-line proof of the trigonometric balance inequality produces an explicit quadratic angular bound whose diagonal weight lies within $0.0018$ (and mean coefficient within $0.0071$) of the optimal envelope. From strict convexity of the resulting diagonal kernel, a five-line purely analytic argument resolves all $0 < \rho \le 1/5$. For larger correlations, proving the true exponential diagonal lower bound $\widetilde{D}(z) \ge \frac{4}{5}e^{z^2}$ ($z \ge 3$) yields a geometrically convergent monomial tail for every $\rho \in (0, 1)$, enabling an exact-integer congruence Gershgorin certificate over $[1/5, 29/50]$. Finally, we prove a sharp Pareto-optimality barrier showing that all $S_3$-symmetric quadratic aligned-arc methods hit a spectral wall near $0.5858$, placing $29/50$ at $99\%$ of their absolute limit.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Standard Simplex Conjecture, Gaussian noise stability, Plurality Is Stablest, circular rearrangement, secant inequality, exact-integer certification.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{L}{et} $\gamma_n$ denote the standard $n$-dimensional Gaussian probability measure on $\R^n$, and for $\rho \in (-1, 1)$, let $(X, Y)$ be jointly standard Gaussian vectors in $\R^n$ with coordinatewise correlation $\E[X_i Y_j] = \rho\,\delta_{ij}$. For a measurable partition $A = (A_1, \dots, A_q)$ of $\R^n$ into $q \ge 2$ cells, its \emph{Gaussian noise stability} at correlation $\rho$ is
+\begin{equation}\label{eq:stab-def}
+\Stab_\rho(A_1, \dots, A_q) := \sum_{i=1}^q \PP(X \in A_i,\; Y \in A_i).
+\end{equation}
+A partition is \emph{balanced} if $\gamma_n(A_i) = 1/q$ for every $i \in \{1, \dots, q\}$. Let $z_1, \dots, z_q \in \R^{q-1}$ be the vertices of a regular simplex centered at the origin, and let the \emph{standard simplex partition} $S = (S_1, \dots, S_q)$ of $\R^n$ ($n \ge q - 1$) be the collection of Voronoi cones
+\begin{equation}\label{eq:simplex-def}
+S_i := \bigl\{x \in \R^n : \langle (x_1, \dots, x_{q-1}),\, z_i \rangle > \langle (x_1, \dots, x_{q-1}),\, z_j \rangle \;\;\forall j \ne i\bigr\},
+\end{equation}
+extended by the remaining $n - q + 1$ coordinates and completed arbitrarily on the measure-zero boundaries.
+
+For $q = 2$, Borell's theorem~\cite{Borell1985} proves that half-spaces maximize $\Stab_\rho$ among all partitions of prescribed Gaussian measures for every $\rho \in (0, 1)$. Combined with the nonlinear invariance principle of Mossel, O'Donnell, and Oleszkiewicz~\cite{MosselODonnellOleszkiewicz2010}, Borell's inequality yields the \emph{Majority Is Stablest} theorem, which establishes optimal Unique-Games hardness of approximation for Max-Cut. Motivated by multi-way voting, Gaussian isoperimetry, and optimal hardness for Max-$q$-Cut, Isaksson and Mossel~\cite{IsakssonMossel2012} formulated the \emph{Standard Simplex Conjecture}: for every $q \ge 3$, every $n \ge q - 1$, and every $\rho \in (0, 1)$, every balanced measurable $q$-partition $(A_1, \dots, A_q)$ of $(\R^n, \gamma_n)$ satisfies
+\begin{equation}\label{eq:ssc}
+\Stab_\rho(A_1, \dots, A_q) \le \Stab_\rho(S_1, \dots, S_q).
+\end{equation}
+Through the invariance principle~\cite{IsakssonMossel2012}, the Gaussian inequality~\eqref{eq:ssc} is equivalent to the discrete \emph{Plurality Is Stablest} conjecture for low-influence functions $f : [q]^N \to [q]$ under $q$-ary symmetric noise of correlation~$\rho$. In the singular boundary limit $\rho \to 1^-$, the normalized defect $(1 - \Stab_\rho)/\sqrt{1 - \rho}$ converges to Gaussian surface area, where Milman and Neeman~\cite{MilmanNeeman2022} resolved the Gaussian multi-bubble conjecture for all $q \le n + 1$. For finite $\rho \in (0, 1)$, however, the nonlocal Ornstein--Uhlenbeck kernel replaces local mean curvature, and~\eqref{eq:ssc} has remained open beyond moderate correlations even for $q = 3$.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+For $q = 3$ and positive correlations $\rho > 0$, progress on the balanced Standard Simplex Conjecture has proceeded in three major steps:
+\begin{itemize}
+  \item \emph{Small-correlation resolution and dimension reduction:} Heilman and Tarter~\cite{HeilmanTarter2021} applied the calculus of variations to establish existence of maximizers and proved a dimension-reduction theorem~\cite[Thm.~1.9]{HeilmanTarter2021} showing that for $q = 3$ and every $\rho \in (0, 1)$, any balanced maximizer in $\R^n$ ($n \ge 2$) reduces to a balanced maximizer in the plane $\R^2$. Using this reduction, they established~\eqref{eq:ssc} for $0 < \rho < \rho_0$ with an unspecified small constant $\rho_0 > 0$.
+  \item \emph{Aligned-arc rearrangement ($\rho \le 1/10$):} Heilman~\cite{Heilman2023} introduced a polar-coordinate circular-rearrangement framework~\cite{BaernsteinTaylor1976} on $\R^2$, upper-bounding the stability of each cell separately by aligning concentric circular arcs and proving~\eqref{eq:ssc} for $0 < \rho \le 1/10$.
+  \item \emph{Linear-in-kernel quadratic bound ($\rho \le 2/5$):} In a recent preprint, Heilman~\cite[Thm.~A.1]{Heilman2026} refined the aligned-arc angular estimate to a linear-in-kernel quadratic bound with coefficients $(T(r), W(r))$ and a computer-assisted radial verification, reaching $0 < \rho \le 2/5 = 0.40$.
+\end{itemize}
+
+Three specific technical barriers prevented previous aligned-arc analyses from crossing the midpoint $\rho = 1/2$:
+\begin{enumerate}
+  \item \emph{Suboptimal angular mean coefficient:} The linear-in-kernel estimate $(T(r), W(r))$ of~\cite{Heilman2026} incurs a leading mean-variation coefficient $T(r) - 2W(r) = \frac{9}{2}\int_0^{2/3} u r(u)\,du$, which is $50\%$ larger than the optimal step-kernel constant~$3$, inflating the cross operator while shrinking the diagonal penalty $W(r)$.
+  \item \emph{Divergent polynomial radial tail at $\rho = 1/2$:} Lower-bounding the radial diagonal weight $D(x)$ by a finite polynomial in $\rho x$ leaves the Gaussian monomial integrals growing like $(2\rho)^k$, forcing the tail series to diverge once $\rho \ge 1/2$.
+  \item \emph{Loss of cancellation under entrywise matrix majorization:} Bounding the rank-one projected Gram matrix $G(\rho)$ by entrywise absolute values destroys the off-diagonal cancellation induced by projecting out the balance weight $h(x) = e^{\rho^2 x^2}$, severely restricting the certifiable correlation range.
+\end{enumerate}
+
+\subsection{Main Contributions}
+
+This paper removes all three barriers simultaneously, proving the balanced three-cell Standard Simplex Conjecture across $0 < \rho \le 29/50 = 0.58$ in a manner completely self-contained beyond the published dimension-reduction theorem~\cite[Thm.~1.9]{HeilmanTarter2021}:
+\begin{enumerate}
+  \item \emph{Exact additive decoupling and sharp secant angular bound (Section~\ref{sec:angular}, Theorem~\ref{thm:secant}):} Rewriting the aligned-arc integral via $L_r(p, q) = \frac{1}{2}(J_r(2m) - J_r(2|\delta|))$ splits the $3$-cell excess cleanly into $\cG_r(m) - \cH_r(\delta)$ with $m = (p+q)/2$ and $\delta = (p-q)/2$. Monotonicity yields the exact sharp difference coefficient $B_{\mathrm{ex}}(r) = 2\int_0^1 (1-w)r(w)\,dw$; a short three-case step-kernel proof cuts the leading mean coefficient on $[0, 2/3]$ from $9/2$ to $3$; a self-contained five-line proof establishes the trigonometric balance inequality $\sum_{i=1}^3 \sin^2(\pi m_i) + \frac{3}{2}|m - \1/3|^2 \le 9/4$; and a six-line secant decomposition of $e^{a\cos(\pi w)}$ on $[-1, -1/2]$ yields the closed-form bound $(A_{\mathrm{sec}}(a), B_{\mathrm{ex}}(a))$, within $0.0071$ in $A$ (and $0.0018$ in diagonal penalty $W$) of the optimal necessary envelope.
+  \item \emph{Purely analytic five-line proof on $(0, 1/5]$ (Section~\ref{sec:hand}, Theorem~\ref{thm:hand}):} Proving strict convexity of $W_{\mathrm{sec}}(a)$ yields $D_{\mathrm{sec}}(x) \ge 2\sqrt{\pi}\,W_1 \rho x$ with $W_1 = 11/(8\pi^2)$, from which termwise Cauchy--Schwarz resolves~\eqref{eq:ssc} for all $0 < \rho \le 1/5$ with zero computer assistance and explicit margin $0.9608 < 1$.
+  \item \emph{True exponential asymptotics and certified proof up to $29/50 = 0.58$ (Section~\ref{sec:certified}, Theorem~\ref{thm:main058}):} Proving $\widetilde{D}(z) \ge \frac{4}{5}e^{z^2}$ ($z \ge 3$) and $\widetilde{D}(z) \ge \frac{1}{2}e^{z^2}$ ($z \in [1, 3]$) makes the monomial tail converge geometrically at rate $q(\rho) = 2\rho/(1 + \rho^2) < 1$ for \emph{every} $\rho \in (0, 1)$. On $[1/5, 29/50]$, positive definiteness of $(1 - \varepsilon_{\mathrm{tail}})I - S G(\rho) S$ is certified in exact Python integer arithmetic via $P^\top A P$ strict diagonal dominance across $20$ outer intervals ($89$ adaptive subintervals), eliminating all reliance on unpublished preprints.
+  \item \emph{Sharp Pareto-optimality barrier for quadratic aligned-arc methods (Section~\ref{sec:barrier}, Theorem~\ref{thm:barrier}):} We prove that every valid $S_3$-symmetric quadratic upper bound $A(a)|M|^2 - B(a)|\delta|^2$ must satisfy $A(a) \ge A_{\mathrm{half}}(a)$ and $B(a) - \frac{1}{3}A(a) \le B_{\mathrm{ex}}(a) - \frac{1}{3}A_{\mathrm{half}}(a)$, so $(A_{\mathrm{half}}, B_{\mathrm{ex}})$ sets a sharp upper bound on the diagonal penalty $\beta(a)$ and dominates the entire efficient frontier in both $(\alpha, \beta)$. High-precision quadrature places its spectral threshold at $\rho^* \approx 0.5858$ ($\approx 0.5848$ for $A_{\mathrm{sec}}$), showing that $29/50 = 0.58$ achieves $99\%$ of the absolute limit of all quadratic aligned-arc methods and pinpointing the non-quadratic phenomenon required to advance further.
+\end{enumerate}
+
+Table~\ref{tab:comparison} summarizes the quantitative progression for balanced three-cell Gaussian noise stability.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Balanced Three-Cell Gaussian Standard Simplex Conjecture ($q = 3$, $n \ge 2$): Progression of Positive-Correlation Results}
+\label{tab:comparison}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result / Source & Range of $\rho$ & Method & Reliance / Certification \\
+\midrule
+Heilman--Tarter~\cite{HeilmanTarter2021} & $(0, \rho_0)$ & Calculus of variations & Analytic (small unspecified $\rho_0$) \\
+Heilman~\cite{Heilman2023} & $(0, 1/10]$ & Aligned arcs & Analytic + planar reduction \\
+Heilman~\cite{Heilman2026} & $(0, 2/5]$ & Linear $(T, W)$ bound & Computer-assisted preprint \\
+\textbf{Theorem~\ref{thm:hand} (this paper)} & $\mathbf{(0, 1/5]}$ & \textbf{Decoupled secant} & \textbf{Pure hand proof (5 lines)} \\
+\textbf{Theorem~\ref{thm:main058} (this paper)} & $\mathbf{(0, 29/50]}$ & \textbf{Decoupled secant + $e^{z^2}$ tail} & \textbf{Exact-integer $P^\top A P$ Gershgorin} \\
+\midrule
+Theorem~\ref{thm:barrier} (quadratic limit) & $\rho^* \approx 0.5858$ & Optimal $(A_{\mathrm{half}}, B_{\mathrm{ex}})$ & Exact Pareto barrier + quadrature \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} recalls the planar dimension-reduction theorem and sets up the polar aligned-arc formulation. Section~\ref{sec:angular} proves the exact additive decoupling, the sharp step-kernel and trigonometric lemmas, and the secant angular inequality. Section~\ref{sec:hand} carries out the radial reduction, proves strict convexity of $W_{\mathrm{sec}}$, and gives the self-contained analytic proof for $0 < \rho \le 1/5$. Section~\ref{sec:certified} establishes the exponential lower bound on $\widetilde{D}(z)$, derives the globally convergent monomial tail, and certifies $[1/5, 29/50]$ via exact integer arithmetic. Section~\ref{sec:barrier} proves the Pareto-optimality barrier and diagnoses the quadratic spectral wall near $\rho^* \approx 0.5858$. Section~\ref{sec:conclusion} concludes with open problems, and Appendix~\ref{app:cert} records the exact-integer arithmetic protocol and the $20$-interval certification schedule.
+
+\section{Preliminaries: Planar Reduction and Aligned-Arc Formulation}\label{sec:prelim}
+
+Throughout the paper we work with $q = 3$ balanced cells and positive correlation $\rho \in (0, 1)$, setting $d := 1 - \rho^2 \in (0, 1)$. Our sole external ingredient beyond elementary analysis is the published dimension-reduction theorem of Heilman and Tarter~\cite{HeilmanTarter2021}.
+
+\begin{proposition}[Planar Dimension Reduction~{\cite[Thm.~1.9]{HeilmanTarter2021}}]\label{prop:dimred}
+Fix $\rho \in (0, 1)$. If every balanced measurable $3$-partition $(A_1, A_2, A_3)$ of $(\R^2, \gamma_2)$ satisfies $\Stab_\rho(A_1, A_2, A_3) \le \Stab_\rho(S_1, S_2, S_3)$, then the same inequality holds for every balanced measurable $3$-partition of $(\R^n, \gamma_n)$ in every dimension $n \ge 2$.
+\end{proposition}
+
+By Proposition~\ref{prop:dimred}, it suffices to work in $\R^2$. Write $(X, Y) \in \R^2 \times \R^2$ in rescaled polar coordinates
+\begin{equation}\label{eq:polar}
+X = \sqrt{2d}\,x\,(\cos\theta, \sin\theta), \qquad Y = \sqrt{2d}\,y\,(\cos\phi, \sin\phi),
+\end{equation}
+with $x, y \in (0, \infty)$ and $\theta, \phi \in (-\pi, \pi]$. Since the bivariate Gaussian density of $(X, Y)$ is
+\[
+\frac{1}{(2\pi)^2 d}\exp\!\left(-\frac{|X|^2 + |Y|^2 - 2\rho\langle X, Y\rangle}{2d}\right),
+\]
+and $dX\,dY = (2d x\,dx\,d\theta)(2d y\,dy\,d\phi)$, introducing the radial probability measure
+\begin{equation}\label{eq:mu-def}
+d\mu(x) := 2x e^{-x^2}\,dx \qquad (x \in (0, \infty))
+\end{equation}
+and the uniform angular measure $\frac{d\theta}{2\pi}$ yields the joint law
+\begin{equation}\label{eq:joint-polar}
+\PP(dX, dY) = d \exp\!\bigl(2\rho x y \cos(\theta - \phi)\bigr)\,d\mu(x)\,d\mu(y)\,\frac{d\theta}{2\pi}\,\frac{d\phi}{2\pi}.
+\end{equation}
+For the marginal $\gamma_2$ of $X$, a direct change of variable $r = \sqrt{2d}\,x$ gives $r e^{-r^2/2}\,dr = d \cdot 2x e^{-d x^2}\,dx = d\,h(x)\,d\mu(x)$, where the \emph{balance weight} is
+\begin{equation}\label{eq:h-def}
+h(x) := e^{\rho^2 x^2}.
+\end{equation}
+For any measurable $3$-partition $(A_1, A_2, A_3)$ of $\R^2$, let
+\begin{equation}\label{eq:pi-def}
+p_i(x) := \frac{1}{2\pi}\int_{-\pi}^{\pi} \mathbf{1}_{A_i}\!\bigl(\sqrt{2d}\,x(\cos\theta, \sin\theta)\bigr)\,d\theta \in [0, 1]
+\end{equation}
+be the angular fraction of cell $A_i$ on the circle of rescaled radius~$x$, and set $f_i(x) := p_i(x) - 1/3$. For almost every $x > 0$, $p(x) = (p_1(x), p_2(x), p_3(x))$ lies in the standard $2$-simplex $\Delta_2 := \{p \in [0, 1]^3 : p_1 + p_2 + p_3 = 1\}$, so $\sum_{i=1}^3 f_i(x) = 0$. The balance condition $\gamma_2(A_i) = 1/3$ takes the exact orthogonality form
+\begin{equation}\label{eq:balance}
+\int_0^\infty f_i(x)\,h(x)\,d\mu(x) = 0 \qquad (i = 1, 2, 3).
+\end{equation}
+
+For any even $2$-periodic integrable kernel $r : \R \to \R$ and $p, q \in [0, 1]$, define the \emph{aligned-arc integral}
+\begin{equation}\label{eq:Lr-def}
+L_r(p, q) := \frac{1}{4}\int_{-p}^{p}\int_{-q}^{q} r(u - v)\,du\,dv.
+\end{equation}
+By the circular Riesz rearrangement inequality on $S^1$~\cite{BaernsteinTaylor1976,Heilman2023}, for every $a \ge 0$ and every pair of measurable subsets $E, F \subseteq (-\pi, \pi]$ of normalized angular measures $p, q \in [0, 1]$,
+\begin{equation}\label{eq:rearrangement}
+\int_E \int_F e^{a\cos(\theta - \phi)}\,\frac{d\theta}{2\pi}\,\frac{d\phi}{2\pi} \;\le\; L_{e^{ac}}(p, q), \qquad c(w) := \cos(\pi w),
+\end{equation}
+because $w \mapsto e^{a\cos(\pi w)}$ is even, $2$-periodic, and decreasing on $[0, 1]$. Moreover, for the regular $3$-simplex cone partition $(S_1, S_2, S_3)$ in $\R^2$, each circular slice is an arc of normalized length $1/3$ at the same angular orientation for all radii, so equality holds in~\eqref{eq:rearrangement} simultaneously for all $i \in \{1, 2, 3\}$ and all $x, y > 0$. Integrating~\eqref{eq:rearrangement} against~\eqref{eq:joint-polar} gives the fundamental reduction:
+\begin{align}\label{eq:stab-excess}
+&\frac{\Stab_\rho(A_1, A_2, A_3) - \Stab_\rho(S_1, S_2, S_3)}{d} \notag\\
+&\quad \le \int_0^\infty\!\!\int_0^\infty \!\left[\sum_{i=1}^3 L_{e^{a c}}\bigl(p_i(x), p_i(y)\bigr) - 3 L_{e^{a c}}(1/3, 1/3)\right] d\mu(x)\,d\mu(y),
+\end{align}
+where $a := 2\rho x y$. Note that absolute integrability of~\eqref{eq:stab-excess} holds for every $\rho \in (0, 1)$ because $e^{2\rho xy} \le e^{\rho(x^2 + y^2)}$ and $\int_0^\infty 2x e^{-(1-\rho)x^2}\,dx = (1 - \rho)^{-1} < \infty$.
+
+\section{Decoupled Angular Quadratic Inequalities and Secant Decomposition}\label{sec:angular}
+
+Fix two probability triples $p, q \in \Delta_2$, and introduce their mean and half-difference vectors
+\begin{equation}\label{eq:mdelta}
+m := \frac{p + q}{2} \in \Delta_2, \qquad \delta := \frac{p - q}{2} \in [-1/2, 1/2]^3, \qquad M := m - \frac{1}{3}\1,
+\end{equation}
+together with $X := p - \frac{1}{3}\1$ and $Y := q - \frac{1}{3}\1$. Observe that $\sum_{i=1}^3 M_i = \sum_{i=1}^3 \delta_i = 0$ and the polarization identities
+\begin{equation}\label{eq:polar-id}
+|M|^2 = \frac{|X|^2 + |Y|^2 + 2 X \cdot Y}{4}, \qquad |\delta|^2 = \frac{|X|^2 + |Y|^2 - 2 X \cdot Y}{4}
+\end{equation}
+hold identically, where $|\cdot|$ denotes the Euclidean norm on $\R^3$.
+
+\begin{lemma}[Exact Additive Decoupling]\label{lem:decouple}
+For any even $2$-periodic integrable kernel $r : \R \to \R$, define
+\begin{equation}\label{eq:Jr-def}
+J_r(s) := \int_0^s (s - w)\,r(w)\,dw \qquad (s \in [0, 2]).
+\end{equation}
+Then for all $p, q \in [0, 1]$,
+\begin{equation}\label{eq:Lr-decouple}
+L_r(p, q) = \frac{1}{2}\Bigl(J_r(2m) - J_r(2|\delta|)\Bigr),
+\end{equation}
+where $m = (p+q)/2$ and $\delta = (p-q)/2$. Consequently, for all $p, q \in \Delta_2$,
+\begin{equation}\label{eq:excess-split}
+\sum_{i=1}^3 L_r(p_i, q_i) - 3 L_r(1/3, 1/3) = \cG_r(m) - \cH_r(\delta),
+\end{equation}
+where
+\begin{equation}\label{eq:GH-def}
+\cG_r(m) := \frac{1}{2}\sum_{i=1}^3 J_r(2m_i) - \frac{3}{2}J_r(2/3), \qquad \cH_r(\delta) := \frac{1}{2}\sum_{i=1}^3 J_r(2|\delta_i|).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Changing variables to $w = u - v$ in~\eqref{eq:Lr-def}, the measure of $\{u \in [-p, p] : u - w \in [-q, q]\}$ is $\max\bigl(0, \min(p, q + w) - \max(-p, -q + w)\bigr) = \min(2p, 2q, p + q - |w|)_+$. Since $r$ is even,
+\[
+L_r(p, q) = \frac{1}{2}\int_0^{p+q} \min(2p, 2q, p + q - w)\,r(w)\,dw.
+\]
+Using $2m = p + q$ and $2|\delta| = |p - q| = (p+q) - \min(2p, 2q)$, we have
+\[
+\min(2p, 2q, 2m - w) = (2m - w) - (2|\delta| - w)_+ \qquad (0 \le w \le 2m).
+\]
+Integrating against $\frac{1}{2}r(w)\,dw$ yields~\eqref{eq:Lr-decouple}, and summing over $i = 1, 2, 3$ gives~\eqref{eq:excess-split} since $J_r(0) = 0$.
+\end{IEEEproof}
+
+Lemma~\ref{lem:decouple} completely separates the role of the mean vector $m$ from that of the difference vector $\delta$, allowing each term to be bounded with sharp geometry.
+
+\begin{lemma}[Sharp Difference Bound]\label{lem:delta}
+If $r : [0, 1] \to \R$ is integrable and nonincreasing on $[0, 1]$, then for every $\delta \in [-1/2, 1/2]^3$,
+\begin{equation}\label{eq:delta-bound}
+\cH_r(\delta) \ge B_{\mathrm{ex}}(r)\,|\delta|^2, \qquad B_{\mathrm{ex}}(r) := 2\int_0^1 (1 - w)\,r(w)\,dw.
+\end{equation}
+Equality holds whenever $|\delta_i| \in \{0, 1/2\}$ for each $i \in \{1, 2, 3\}$.
+\end{lemma}
+
+\begin{IEEEproof}
+For any $i$ with $\delta_i = 0$, both sides contribute~$0$. For $0 < |\delta_i| \le 1/2$, substituting $w = 2|\delta_i|\,v$ in $J_r(2|\delta_i|)$ gives
+\[
+\frac{\frac{1}{2}J_r(2|\delta_i|)}{\delta_i^2} = 2\int_0^1 (1 - v)\,r\bigl(2|\delta_i|\,v\bigr)\,dv.
+\]
+Since $r$ is nonincreasing on $[0, 1]$ and $2|\delta_i|v \le v$, the integrand is pointwise bounded below by $(1 - v)\,r(v)$, with equality at $|\delta_i| = 1/2$. Summing over $i = 1, 2, 3$ yields~\eqref{eq:delta-bound}.
+\end{IEEEproof}
+
+Next, we sharpen the mean functional $\cG_r(m)$ on $[0, 2/3]$, cutting the leading constant from $9/2$ to the sharp value~$3$.
+
+\begin{lemma}[Sharp Step-Kernel Mean Bound on {$[0, 2/3]$}]\label{lem:step}
+For $t \in (0, 2/3]$, let $r_t$ be the even $2$-periodic step kernel equal to $\mathbf{1}_{[0, t]}$ on $[0, 1]$. Then for all $m \in \Delta_2$,
+\begin{equation}\label{eq:step-bound}
+\cG_{r_t}(m) \le \frac{3}{2} t^2\,|M|^2.
+\end{equation}
+Consequently, for every continuous nonnegative nonincreasing function $r$ on $[0, 1]$ that vanishes on $[2/3, 1]$ (extended evenly and $2$-periodically to $\R$),
+\begin{equation}\label{eq:trunc-bound}
+\cG_r(m) \le \left(3\int_0^{2/3} w\,r(w)\,dw\right)|M|^2 \qquad \forall m \in \Delta_2.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For $t \in (0, 2/3]$, direct integration of $r_t(w) = \mathbf{1}_{[0, t] \cup [2-t, 2]}(w)$ on $[0, 2]$ gives
+\[
+J_{r_t}(s) = \left(s t - \frac{t^2}{2}\right) + \frac{1}{2}(t - s)_+^2 + \frac{1}{2}\bigl(s - (2 - t)\bigr)_+^2 \qquad (s \in [0, 2]).
+\]
+Since $2/3 \in [t, 2 - t]$, we have $J_{r_t}(2/3) = \frac{2}{3}t - \frac{t^2}{2}$, and since $\sum_{i=1}^3 2m_i = 2$, the linear-plus-constant part cancels identically in~\eqref{eq:GH-def}, leaving
+\[
+\cG_{r_t}(m) = \sum_{i=1}^3 \left[\left(\frac{t}{2} - m_i\right)_+^2 + \left(m_i - 1 + \frac{t}{2}\right)_+^2\right].
+\]
+By $S_3$-symmetry, order $0 \le m_1 \le m_2 \le m_3$. There are three exhaustive cases:
+\begin{itemize}
+  \item \emph{Case 1 ($m_1 \ge t/2$):} Then $m_3 = 1 - m_1 - m_2 \le 1 - t < 1 - t/2$, so every term vanishes and $\cG_{r_t}(m) = 0$.
+  \item \emph{Case 2 ($m_1 < t/2 \le m_2$):} Then $m_3 = 1 - m_1 - m_2 \le 1 - t/2$, so $\cG_{r_t}(m) = (t/2 - m_1)^2$. Since $t/2 \le 1/3$ and $m_1 \in [0, t/2)$, linearity gives $t/2 - m_1 \le \frac{3t}{2}(1/3 - m_1)$. By Cauchy--Schwarz applied to $(m_2 - 1/3) + (m_3 - 1/3) = 1/3 - m_1$, we have $|M|^2 \ge \frac{3}{2}(1/3 - m_1)^2$. Thus
+  \[
+  \cG_{r_t}(m) \le \frac{9}{4}t^2(1/3 - m_1)^2 \le \frac{3}{2}t^2 |M|^2.
+  \]
+  \item \emph{Case 3 ($m_1 \le m_2 < t/2$):} Set $x := 1/3 - m_1 > 0$ and $y := 1/3 - m_2 > 0$. Since $m_3 - 1/3 = x + y$, we have $|M|^2 = 2(x^2 + y^2 + xy)$. As above, $t/2 - m_1 \le \frac{3t}{2}x$ and $t/2 - m_2 \le \frac{3t}{2}y$. Moreover, writing $s := m_1 + m_2 \in [0, t)$, we have $(m_3 - 1 + t/2)_+ = (t/2 - s)_+ \le \frac{3t}{4}(2/3 - s) = \frac{3t}{4}(x + y)$, because $t/2 - s \le \frac{3t}{4}(2/3 - s)$ is equivalent to $\frac{3t}{4}s \le s$, which holds for $t \le 2/3$. Summing squares yields
+  \begin{align*}
+  \cG_{r_t}(m) &\le \frac{9t^2}{4}\left(x^2 + y^2 + \frac{(x+y)^2}{4}\right) = t^2\left(\frac{45}{16}(x^2 + y^2) + \frac{9}{8}xy\right) \\
+  &\le 3t^2(x^2 + y^2 + xy) = \frac{3}{2}t^2 |M|^2,
+  \end{align*}
+  where the final inequality uses $45/16 < 3$ and $9/8 < 3$.
+\end{itemize}
+This proves~\eqref{eq:step-bound}. For any continuous nonnegative nonincreasing $r$ supported on $[0, 2/3]$, the layer-cake representation $r(w) = \int_0^{2/3} r_t(w)\,d(-r(t))$ and integration by parts $\int_0^{2/3} \frac{3}{2}t^2\,d(-r(t)) = 3\int_0^{2/3} t\,r(t)\,dt$ (using $r(2/3) = 0$) yield~\eqref{eq:trunc-bound}.
+\end{IEEEproof}
+
+To handle the negative-cosine region $w \in [2/3, 1]$ without relying on any external lemma, we give a five-line self-contained proof of the first-harmonic balance inequality (cf.~\cite[Lemma~8.2]{Heilman2026}).
+
+\begin{lemma}[Trigonometric Balance Inequality]\label{lem:sin2}
+For every $m = (m_1, m_2, m_3) \in \Delta_2$,
+\begin{equation}\label{eq:sin2-bound}
+\sum_{i=1}^3 \sin^2(\pi m_i) + \frac{3}{2}\left|m - \frac{1}{3}\1\right|^2 \le \frac{9}{4}.
+\end{equation}
+Equivalently, for $c(w) = \cos(\pi w)$, $\cG_c(m) \le -\frac{3}{2\pi^2}|M|^2$ for all $m \in \Delta_2$.
+\end{lemma}
+
+\begin{IEEEproof}
+Assume without loss of generality that $0 \le m_1 \le m_2 \le m_3$, so $m_1 \in [0, 1/3]$ and $\cos(\pi m_1) \ge 1/2$. Write $m_2 = \frac{1 - m_1}{2} - u$ and $m_3 = \frac{1 - m_1}{2} + u$ with $0 \le u \le \frac{1 - 3m_1}{2} \le \frac{1}{2}$. Direct trigonometric expansion gives
+\[
+\sin^2(\pi m_2) + \sin^2(\pi m_3) = 1 + \cos(\pi m_1)\cos(2\pi u) = 1 + \cos(\pi m_1)\bigl(1 - 2\sin^2(\pi u)\bigr),
+\]
+while $(m_2 - 1/3)^2 + (m_3 - 1/3)^2 = \frac{1}{2}(m_1 - 1/3)^2 + 2u^2$. Since $\sin(\pi u) \ge 2u$ on $[0, 1/2]$ (by concavity of $\sin$) and $\cos(\pi m_1) \ge 1/2$, we obtain $2\cos(\pi m_1)\sin^2(\pi u) \ge 4u^2 \ge 3u^2$, so the left-hand side of~\eqref{eq:sin2-bound} is maximized at $u = 0$:
+\begin{align*}
+\sum_{i=1}^3 \sin^2(\pi m_i) + \frac{3}{2}|M|^2
+&\le \sin^2(\pi m_1) + 1 + \cos(\pi m_1) + \frac{9}{4}(m_1 - 1/3)^2 \\
+&= 2 + \cos(\pi m_1) - \cos^2(\pi m_1) + \frac{9}{4}(m_1 - 1/3)^2.
+\end{align*}
+Subtracting from $9/4$ yields
+\[
+\left(\cos(\pi m_1) - \frac{1}{2}\right)^2 - \frac{9}{4}\left(\frac{1}{3} - m_1\right)^2 = \left(\cos(\pi m_1) - 1 + \frac{3}{2}m_1\right)\left(\cos(\pi m_1) - \frac{3}{2}m_1\right) \ge 0
+\]
+for all $m_1 \in [0, 1/3]$: the first factor is concave on $[0, 1/3]$ and vanishes at both endpoints $0$ and $1/3$, while the second satisfies $\cos(\pi m_1) \ge 1/2 \ge \frac{3}{2}m_1$. Finally, integrating~\eqref{eq:Jr-def} for $c(w) = \cos(\pi w)$ gives $J_c(s) = \frac{1 - \cos(\pi s)}{\pi^2} = \frac{2}{\pi^2}\sin^2(\pi s/2)$, so $\cG_c(m) = \frac{1}{\pi^2}\bigl(\sum_{i=1}^3 \sin^2(\pi m_i) - \frac{9}{4}\bigr) \le -\frac{3}{2\pi^2}|M|^2$.
+\end{IEEEproof}
+
+Combining Lemmas~\ref{lem:decouple}--\ref{lem:sin2} with a convex secant decomposition of $e^{a s}$ on $[-1, -1/2]$ yields our main angular inequality.
+
+\begin{theorem}[Decoupled Secant Angular Inequality]\label{thm:secant}
+Define the constant $C_{\mathrm{sec}} := \frac{1}{3} + \frac{3}{\pi^2} - \frac{\sqrt{3}}{\pi} \approx 0.085968$. For every $a \ge 0$, set
+\begin{align}
+A_{\mathrm{sec}}(a) &:= 3\int_0^{2/3} w\,e^{a\cos(\pi w)}\,dw + \left(\frac{1}{3} - 2C_{\mathrm{sec}}\right)e^{-a} + 2C_{\mathrm{sec}}\,e^{-a/2}, \label{eq:Asec} \\
+B_{\mathrm{ex}}(a) &:= 2\int_0^1 (1 - w)\,e^{a\cos(\pi w)}\,dw. \label{eq:Bex}
+\end{align}
+Then for all probability triples $p, q \in \Delta_2$,
+\begin{equation}\label{eq:secant-md}
+\sum_{i=1}^3 L_{e^{ac}}(p_i, q_i) - 3 L_{e^{ac}}(1/3, 1/3) \;\le\; A_{\mathrm{sec}}(a)\,|M|^2 - B_{\mathrm{ex}}(a)\,|\delta|^2.
+\end{equation}
+Equivalently, in terms of $X = p - \frac{1}{3}\1$ and $Y = q - \frac{1}{3}\1$,
+\begin{equation}\label{eq:secant-XY}
+\sum_{i=1}^3 L_{e^{ac}}(p_i, q_i) - 3 L_{e^{ac}}(1/3, 1/3) \;\le\; T_{\mathrm{sec}}(a)\,X \cdot Y - W_{\mathrm{sec}}(a)\bigl(|X|^2 + |Y|^2\bigr),
+\end{equation}
+where $T_{\mathrm{sec}}(a) := \frac{1}{2}\bigl(A_{\mathrm{sec}}(a) + B_{\mathrm{ex}}(a)\bigr)$ and $W_{\mathrm{sec}}(a) := \frac{1}{4}\bigl(B_{\mathrm{ex}}(a) - A_{\mathrm{sec}}(a)\bigr)$.
+\end{theorem}
+
+\begin{IEEEproof}
+For $a = 0$, $A_{\mathrm{sec}}(0) = B_{\mathrm{ex}}(0) = 1$, $L_1(p, q) = pq$, and~\eqref{eq:secant-md} holds with equality since $\sum_i p_i q_i - 1/3 = X\cdot Y = |M|^2 - |\delta|^2$. Fix $a > 0$, let $\mu := 2(e^{-a/2} - e^{-a}) > 0$ be the secant slope of $s \mapsto e^{as}$ on $[-1, -1/2]$, and define
+\[
+\phi(s) := e^{as} - e^{-a} - \mu(1 + s) \qquad (s \in [-1, 1]).
+\]
+By strict convexity of $s \mapsto e^{as}$:
+\begin{itemize}
+  \item On $s \in [-1, -1/2]$ (corresponding to $w \in [2/3, 1]$), $\phi(s) \le 0$ with $\phi(-1) = \phi(-1/2) = 0$.
+  \item On $s \in [-1/2, 1]$ (corresponding to $w \in [0, 2/3]$), $\phi'(s) = a e^{as} - \mu \ge a e^{-a/2} - 2(e^{-a/2} - e^{-a}) = e^{-a/2}(a - 2 + 2e^{-a/2}) > 0$ (since $e^{-u} > 1 - u$ for $u = a/2 > 0$), so $\phi(s) \ge 0$ and $\phi$ is strictly increasing on $[-1/2, 1]$.
+\end{itemize}
+Writing $q(w) := -\phi(\cos(\pi w))\mathbf{1}_{[2/3, 1]}(w) \ge 0$ and $\psi(w) := \phi(\cos(\pi w))\mathbf{1}_{[0, 2/3]}(w)$, we obtain the exact decomposition on $[0, 1]$:
+\begin{equation}\label{eq:secant-decomp}
+e^{a\cos(\pi w)} = e^{-a} + \mu\bigl(1 + \cos(\pi w)\bigr) + \psi(w) - q(w).
+\end{equation}
+Apply the linear functional $\cG_{(\cdot)}(m)$ term by term:
+\begin{enumerate}
+  \item For the constant kernel $1$, $J_1(s) = \frac{1}{2}s^2$, so $\cG_1(m) = \sum_i m_i^2 - 1/3 = |M|^2$.
+  \item By Lemma~\ref{lem:sin2}, $\cG_{1 + c}(m) \le \bigl(1 - \frac{3}{2\pi^2}\bigr)|M|^2$.
+  \item Since $\psi$ is continuous, nonnegative, nonincreasing on $[0, 2/3]$, and zero on $[2/3, 1]$, Lemma~\ref{lem:step} gives $\cG_\psi(m) \le \bigl(3\int_0^{2/3} w\,\psi(w)\,dw\bigr)|M|^2$.
+  \item Since $q \ge 0$ vanishes on $[0, 2/3]$, $J_q(2/3) = 0$ and $J_q(s) \ge 0$ for all $s \in [0, 2]$, so $\cG_{-q}(m) = -\frac{1}{2}\sum_{i=1}^3 J_q(2m_i) \le 0$.
+\end{enumerate}
+Summing these four bounds gives $\cG_{e^{ac}}(m) \le A_{\mathrm{sec}}(a)|M|^2$ with
+\[
+A_{\mathrm{sec}}(a) = e^{-a} + \mu\left(1 - \frac{3}{2\pi^2}\right) + 3\int_0^{2/3} w\Bigl(e^{a\cos(\pi w)} - e^{-a} - \mu\bigl(1 + \cos(\pi w)\bigr)\Bigr)\,dw.
+\]
+Evaluating $3\int_0^{2/3} w\,dw = 2/3$ and $3\int_0^{2/3} w\cos(\pi w)\,dw = \frac{\sqrt{3}}{\pi} - \frac{9}{2\pi^2}$ yields the coefficient of $\mu$:
+\[
+1 - \frac{3}{2\pi^2} - \frac{2}{3} - \left(\frac{\sqrt{3}}{\pi} - \frac{9}{2\pi^2}\right) = \frac{1}{3} + \frac{3}{\pi^2} - \frac{\sqrt{3}}{\pi} = C_{\mathrm{sec}},
+\]
+and the constant term $e^{-a}(1 - 2/3) + \mu C_{\mathrm{sec}} = (\frac{1}{3} - 2C_{\mathrm{sec}})e^{-a} + 2C_{\mathrm{sec}} e^{-a/2}$, establishing~\eqref{eq:Asec}. Combining $\cG_{e^{ac}}(m) \le A_{\mathrm{sec}}(a)|M|^2$ with Lemma~\ref{lem:decouple} and Lemma~\ref{lem:delta} proves~\eqref{eq:secant-md}, and substituting~\eqref{eq:polar-id} yields~\eqref{eq:secant-XY}.
+\end{IEEEproof}
+
+\section{Radial Reduction and Purely Analytic Proof on \texorpdfstring{$(0, 1/5]$}{(0, 1/5]}}\label{sec:hand}
+
+Expand the entire functions $T_{\mathrm{sec}}(a)$ and $W_{\mathrm{sec}}(a)$ around $a = 0$:
+\begin{equation}\label{eq:TW-taylor}
+T_{\mathrm{sec}}(a) = \sum_{k=0}^\infty \tau_k \frac{a^k}{k!}, \qquad W_{\mathrm{sec}}(a) = \sum_{k=0}^\infty W_k \frac{a^k}{k!},
+\end{equation}
+and put $\tau_k^+ := \max(\tau_k, 0)$. Define the radial diagonal weight
+\begin{equation}\label{eq:Dsec-def}
+D_{\mathrm{sec}}(x) := 2\int_0^\infty W_{\mathrm{sec}}(2\rho x y)\,d\mu(y) = 4\int_0^\infty y e^{-y^2} W_{\mathrm{sec}}(2\rho x y)\,dy =: \widetilde{D}(\rho x),
+\end{equation}
+where $\widetilde{D}(z) := 4\int_0^\infty y e^{-y^2} W_{\mathrm{sec}}(2 z y)\,dy$ depends on $\rho$ and $x$ solely through the product $z = \rho x$.
+
+\begin{proposition}[Radial Quadratic Reduction]\label{prop:radial}
+Fix $\rho \in (0, 1)$. Suppose that for every measurable function $f : (0, \infty) \to [-1/3, 2/3]$ satisfying the balance condition $\int_0^\infty f(x)\,h(x)\,d\mu(x) = 0$ with $h(x) = e^{\rho^2 x^2}$,
+\begin{equation}\label{eq:radial-goal}
+\sum_{k=0}^\infty \tau_k^+ \frac{(2\rho)^k}{k!}\left(\int_0^\infty x^k f(x)\,d\mu(x)\right)^2 \;\le\; \int_0^\infty D_{\mathrm{sec}}(x)\,f(x)^2\,d\mu(x).
+\end{equation}
+Then the balanced three-cell Standard Simplex Conjecture~\eqref{eq:ssc} holds at correlation~$\rho$ in every dimension $n \ge 2$.
+\end{proposition}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:dimred},~\eqref{eq:stab-excess}, and Theorem~\ref{thm:secant},
+\begin{align*}
+\frac{\Stab_\rho(A_1, A_2, A_3) - \Stab_\rho(S_1, S_2, S_3)}{d}
+&\le \sum_{i=1}^3 \iint_{(0,\infty)^2} \Bigl[T_{\mathrm{sec}}(2\rho xy)\,f_i(x)f_i(y) \\
+&\qquad - W_{\mathrm{sec}}(2\rho xy)\bigl(f_i(x)^2 + f_i(y)^2\bigr)\Bigr]\,d\mu(x)\,d\mu(y).
+\end{align*}
+Notice that $|A_{\mathrm{sec}}(a)|$ and $|B_{\mathrm{ex}}(a)|$ have Taylor coefficients bounded in absolute value by $1$ (since $3\int_0^{2/3} w\,dw + (\frac{1}{3} - 2C_{\mathrm{sec}}) + 2C_{\mathrm{sec}} = 1$ and $2\int_0^1 (1-w)\,dw = 1$, with $0 < 2C_{\mathrm{sec}} < 1/3$), so $|\tau_k| \le 1$ and $|W_k| \le 1/2$ for all $k \ge 0$. Since $f_i$ is bounded and $\sum_{k=0}^\infty \frac{(2\rho)^k}{k!}(\int_0^\infty x^k\,d\mu(x))^2 = \iint e^{2\rho xy}\,d\mu(x)\,d\mu(y) < \infty$ for all $\rho \in (0, 1)$, Fubini's theorem justifies term-by-term integration:
+\[
+\iint_{(0,\infty)^2} T_{\mathrm{sec}}(2\rho xy)\,f_i(x)f_i(y)\,d\mu(x)\,d\mu(y) = \sum_{k=0}^\infty \tau_k \frac{(2\rho)^k}{k!}\left(\int_0^\infty x^k f_i(x)\,d\mu(x)\right)^2.
+\]
+Dropping terms with $\tau_k < 0$ only increases the sum, while symmetry in $(x, y)$ identifies $\iint W_{\mathrm{sec}}(2\rho xy)(f_i(x)^2 + f_i(y)^2)\,d\mu(x)\,d\mu(y) = \int_0^\infty D_{\mathrm{sec}}(x)\,f_i(x)^2\,d\mu(x)$. Applying~\eqref{eq:radial-goal} to each $f_i$ ($i = 1, 2, 3$) yields $\Stab_\rho(A) \le \Stab_\rho(S)$.
+\end{IEEEproof}
+
+\begin{lemma}[Strict Convexity of $W_{\mathrm{sec}}$ and Monotonicity of $\widetilde{D}(z)/z$]\label{lem:Wconvex}
+The function $W_{\mathrm{sec}}$ satisfies $W_{\mathrm{sec}}(0) = 0$, $W_{\mathrm{sec}}'(0) = W_1 = \frac{11}{8\pi^2}$, and $W_{\mathrm{sec}}''(a) > 0$ for all $a \ge 0$. Consequently:
+\begin{enumerate}
+  \item[\textup{(a)}] $a \mapsto W_{\mathrm{sec}}(a)/a$ and $z \mapsto \widetilde{D}(z)/z$ are strictly increasing on $(0, \infty)$;
+  \item[\textup{(b)}] $W_{\mathrm{sec}}(a) \ge W_1 a$ for all $a \ge 0$, and $D_{\mathrm{sec}}(x) \ge 2\sqrt{\pi}\,W_1\,\rho x$ for all $x \ge 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Direct evaluation at $a = 0$ gives $A_{\mathrm{sec}}(0) = B_{\mathrm{ex}}(0) = 1$, hence $W_{\mathrm{sec}}(0) = 0$, and
+\begin{align*}
+A_{\mathrm{sec}}'(0)
+&= 3\int_0^{2/3} w\cos(\pi w)\,dw - \left(\frac{1}{3} - 2C_{\mathrm{sec}}\right) - C_{\mathrm{sec}} \\
+&= \left(\frac{\sqrt{3}}{\pi} - \frac{9}{2\pi^2}\right) - \frac{1}{3} + \left(\frac{1}{3} + \frac{3}{\pi^2} - \frac{\sqrt{3}}{\pi}\right) = -\frac{3}{2\pi^2},
+\end{align*}
+while $B_{\mathrm{ex}}'(0) = 2\int_0^1 (1-w)\cos(\pi w)\,dw = \frac{4}{\pi^2}$, giving $W_1 = \frac{B_{\mathrm{ex}}'(0) - A_{\mathrm{sec}}'(0)}{4} = \frac{11}{8\pi^2}$ (and $\tau_1 = \frac{B_{\mathrm{ex}}'(0) + A_{\mathrm{sec}}'(0)}{2} = \frac{5}{4\pi^2}$).
+
+Differentiating $4W_{\mathrm{sec}}(a) = B_{\mathrm{ex}}(a) - A_{\mathrm{sec}}(a)$ twice under the integral sign gives
+\begin{align*}
+4W_{\mathrm{sec}}''(a)
+&= \int_0^{2/3} (2 - 5w)\cos^2(\pi w)\,e^{a\cos(\pi w)}\,dw + 2\int_{2/3}^1 (1 - w)\cos^2(\pi w)\,e^{a\cos(\pi w)}\,dw \\
+&\quad - \left(\frac{1}{3} - 2C_{\mathrm{sec}}\right)e^{-a} - \frac{1}{2}C_{\mathrm{sec}}\,e^{-a/2}.
+\end{align*}
+The second integral is nonnegative. In the first integral, $2 - 5w \ge 0$ and $\cos(\pi w) \ge \cos(2\pi/5)$ on $[0, 2/5]$, whereas $2 - 5w \le 0$ and $\cos(\pi w) \le \cos(2\pi/5)$ on $[2/5, 2/3]$. Since $a \ge 0$, the first integral is bounded below by
+\[
+e^{a\cos(2\pi/5)}\int_0^{2/3} (2 - 5w)\cos^2(\pi w)\,dw.
+\]
+Using $\cos^2(\pi w) = \frac{1 + \cos(2\pi w)}{2}$ evaluates this constant exactly:
+\[
+\int_0^{2/3} (2 - 5w)\cos^2(\pi w)\,dw = \frac{1}{9} + \frac{\sqrt{3}}{6\pi} + \frac{15}{16\pi^2} > 0.297,
+\]
+whereas the subtracted exponential terms satisfy (for all $a \ge 0$, since $\frac{1}{3} - 2C_{\mathrm{sec}} > 0$ and $C_{\mathrm{sec}} > 0$)
+\[
+\left(\frac{1}{3} - 2C_{\mathrm{sec}}\right)e^{-a} + \frac{1}{2}C_{\mathrm{sec}}\,e^{-a/2} \le \frac{1}{3} - \frac{3}{2}C_{\mathrm{sec}} < 0.205.
+\]
+Because $\cos(2\pi/5) > 0.309 > 0$, we obtain $4W_{\mathrm{sec}}''(a) > 0.297\,e^{0.309 a} - 0.205 > 0.092 > 0$ for all $a \ge 0$. Strict convexity with $W_{\mathrm{sec}}(0) = 0$ immediately implies that $W_{\mathrm{sec}}(a)/a$ is strictly increasing on $(0, \infty)$ and $W_{\mathrm{sec}}(a) \ge W_1 a$, whence
+\[
+\frac{\widetilde{D}(z)}{z} = 8\int_0^\infty y^2 e^{-y^2}\,\frac{W_{\mathrm{sec}}(2zy)}{2zy}\,dy
+\]
+is strictly increasing on $(0, \infty)$ and $D_{\mathrm{sec}}(x) \ge 4W_1(2\rho x)\int_0^\infty y^2 e^{-y^2}\,dy = 2\sqrt{\pi}\,W_1\,\rho x$.
+\end{IEEEproof}
+
+Lemma~\ref{lem:Wconvex} immediately yields a self-contained five-line analytic proof of the conjecture up to $\rho = 1/5$, doubling the analytic threshold of~\cite{Heilman2023}.
+
+\begin{theorem}[Purely Analytic Proof on $(0, 1/5{]}$]\label{thm:hand}
+For $q = 3$, every dimension $n \ge 2$, and every $\rho \in (0, 1/5]$, every balanced measurable $3$-partition of $(\R^n, \gamma_n)$ satisfies $\Stab_\rho(A_1, A_2, A_3) \le \Stab_\rho(S_1, S_2, S_3)$.
+\end{theorem}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:radial}, it suffices to verify~\eqref{eq:radial-goal} for every bounded $f$ with $\int_0^\infty f h\,d\mu = 0$. By Lemma~\ref{lem:Wconvex}(b), $d\mu(x)/D_{\mathrm{sec}}(x) \le \frac{1}{\sqrt{\pi}\,W_1 \rho}\,e^{-x^2}\,dx$. Applying Cauchy--Schwarz term by term to the left-hand side of~\eqref{eq:radial-goal} (inserting a scalar multiple of $h$ for $k = 0, 1$ using $\int f h\,d\mu = 0$) bounds the left-hand side by $\bigl(S_0(\rho) + S_1(\rho) + S_{\ge 2}(\rho)\bigr)\int_0^\infty D_{\mathrm{sec}}(x)\,f(x)^2\,d\mu(x)$, where for $\rho \in (0, 1/5]$:
+\begin{itemize}
+  \item \emph{Mode $k = 0$ ($\tau_0 = 1$):} Writing $\int f\,d\mu = \int (1 - h)f\,d\mu$,
+  \begin{align*}
+  S_0(\rho) &:= \frac{1}{\sqrt{\pi}\,W_1 \rho}\int_0^\infty \bigl(e^{\rho^2 x^2} - 1\bigr)^2 e^{-x^2}\,dx \\
+  &= \frac{1}{2 W_1 \rho}\left(\frac{1}{\sqrt{1 - 2\rho^2}} - \frac{2}{\sqrt{1 - \rho^2}} + 1\right) \le 0.0239.
+  \end{align*}
+  Indeed, expanding $(1 - 2\rho^2)^{-1/2} - 2(1 - \rho^2)^{-1/2} + 1 = \sum_{m=2}^\infty \binom{2m}{m}2^{-2m}(2^m - 2)\rho^{2m}$ shows that $S_0(\rho)$ has strictly positive Taylor coefficients in $\rho^{2m-1}$ ($m \ge 2$), so it is increasing on $(0, 1/5]$ and attains its maximum at $\rho = 1/5$ ($S_0(1/5) \approx 0.023878 < 0.0239$).
+  \item \emph{Mode $k = 1$ ($\tau_1 = \frac{5}{4\pi^2}$):} Writing $\int x f\,d\mu = \int \bigl(x - \frac{1}{\sqrt{\pi}}h\bigr)f\,d\mu$,
+  \begin{align*}
+  S_1(\rho) &:= \frac{2\rho\,\tau_1}{\sqrt{\pi}\,W_1 \rho}\int_0^\infty \left(x - \frac{e^{\rho^2 x^2}}{\sqrt{\pi}}\right)^2 e^{-x^2}\,dx \\
+  &= \frac{2\tau_1}{W_1}\left(\frac{1}{4} - \frac{1}{\pi(1 - \rho^2)} + \frac{1}{2\pi\sqrt{1 - 2\rho^2}}\right) \le \frac{5(\pi - 2)}{11\pi} < 0.1652.
+  \end{align*}
+  Here $g(r) := \frac{1}{2\sqrt{1-2r}} - \frac{1}{1-r}$ satisfies $g'(r) = \frac{1}{2(1-2r)^{3/2}} - \frac{1}{(1-r)^2} < 0$ on $r = \rho^2 \in [0, 1/25]$ (since $(1 - r)^4 \le 1 < 4(23/25)^3 \le 4(1-2r)^3$), so $S_1(\rho)$ is strictly decreasing and bounded by $S_1(0) = \frac{5(\pi - 2)}{11\pi} \approx 0.165173 < 0.1652$.
+  \item \emph{Modes $k \ge 2$:} Since $\frac{1}{3} - 2C_{\mathrm{sec}} > 0$ and $C_{\mathrm{sec}} > 0$, bounding $|\cos(\pi w)|^k \le \cos^2(\pi w)$, $(-1)^k \le 1$, and $(-1/2)^k \le 1/4$ inside~\eqref{eq:Asec}--\eqref{eq:Bex} gives $\tau_k \le \tau_2$ for every $k \ge 2$, where exact evaluation yields
+  \[
+  \tau_2 = \frac{1}{2}\left(\frac{7}{6} - \frac{3}{2}C_{\mathrm{sec}} - \frac{\sqrt{3}}{4\pi} - \frac{9}{16\pi^2}\right) \approx 0.421445 < 0.43.
+  \]
+  Using $\int_0^\infty x^{2k} e^{-x^2}\,dx = \frac{\sqrt{\pi}\,(2k)!}{2^{2k+1} k!}$ and $\frac{(2k)!}{2^{2k}(k!)^2} \le \frac{3}{8}$ for all $k \ge 2$,
+  \begin{align*}
+  S_{\ge 2}(\rho) &:= \sum_{k=2}^\infty \frac{\tau_k^+}{\sqrt{\pi}\,W_1 \rho}\frac{(2\rho)^k}{k!}\int_0^\infty x^{2k} e^{-x^2}\,dx \\
+  &\le \frac{0.43 \cdot (3/8)}{2 W_1 \rho}\sum_{k=2}^\infty (2\rho)^k = \frac{0.43 \cdot 3\rho}{4 W_1 (1 - 2\rho)} \le 0.7717,
+  \end{align*}
+  evaluating at $\rho = 1/5$ ($S_{\ge 2}(1/5) \le 0.771624 < 0.7717$).
+\end{itemize}
+Summing yields $S_0(\rho) + S_1(\rho) + S_{\ge 2}(\rho) < 0.0239 + 0.1652 + 0.7717 = 0.9608 < 1$ for all $\rho \in (0, 1/5]$, proving~\eqref{eq:radial-goal}.
+\end{IEEEproof}
+
+\section{Exponential Diagonal Asymptotics and Certified Proof on \texorpdfstring{$[1/5, 29/50]$}{[1/5, 29/50]}}\label{sec:certified}
+
+To cross the $\rho = 1/2$ barrier, we replace polynomial lower bounds on $D_{\mathrm{sec}}(x)$ by its true exponential growth $e^{\rho^2 x^2}$.
+
+\subsection{Exponential Lower Bound on \texorpdfstring{$\widetilde{D}(z)$}{D(z)} and Globally Convergent Tail}
+
+Substituting~\eqref{eq:Asec}--\eqref{eq:Bex} into~\eqref{eq:Dsec-def} and applying Fubini's theorem gives the exact representation
+\begin{align}\label{eq:Dtilde-Phi}
+4\widetilde{D}(z)
+&= \int_0^{2/3}(2 - 5w)\,\Phi\bigl(z\cos(\pi w)\bigr)\,dw + 2\int_{2/3}^1 (1 - w)\,\Phi\bigl(z\cos(\pi w)\bigr)\,dw \nonumber \\
+&\quad - \left(\frac{1}{3} - 2C_{\mathrm{sec}}\right)\Phi(-z) - 2C_{\mathrm{sec}}\,\Phi(-z/2),
+\end{align}
+where
+\begin{equation}\label{eq:Phi-def}
+\Phi(s) := 4\int_0^\infty y\,e^{-y^2 + 2sy}\,dy = 2 + 2\sqrt{\pi}\,s e^{s^2}\bigl(1 + \erf(s)\bigr) \qquad (s \in \R).
+\end{equation}
+Note that $\Phi(s) > 0$ is strictly increasing on $\R$, with $\Phi(0) = 2$ and $0 < \Phi(-t) \le 2$ for all $t \ge 0$.
+
+\begin{lemma}[Exponential Lower Bound on $\widetilde{D}(z)$]\label{lem:Dasymp}
+The diagonal kernel $\widetilde{D}(z)$ satisfies:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Analytic asymptotic bound)} $\widetilde{D}(z) \ge \frac{4}{5}\,e^{z^2}$ for all $z \ge 3$;
+  \item[\textup{(b)}] \textup{(Certified intermediate bound)} $\widetilde{D}(z) \ge \frac{1}{2}\,e^{z^2}$ for all $z \in [1, 3]$ (proved by certified exact-integer Taylor enclosure on $400$ subintervals).
+\end{enumerate}
+In particular, $\widetilde{D}(z) \ge \frac{1}{2}\,e^{z^2}$ for all $z \ge 1$.
+\end{lemma}
+
+\begin{IEEEproof}
+For part~(a), let $z \ge 3$. In~\eqref{eq:Dtilde-Phi}, drop the nonnegative integral over $[2/3, 1]$ and the nonnegative contribution over $[1/4, 2/5]$. On $[2/5, 2/3]$, we have $2 - 5w \le 0$ and $\cos(\pi w) \le \cos(2\pi/5) < 31/100$, while $\int_{2/5}^{2/3}(5w - 2)\,dw = 8/45$; hence using $1 + \erf(s) \le 2$,
+\[
+\int_{2/5}^{2/3}(5w - 2)\,\Phi\bigl(z\cos(\pi w)\bigr)\,dw \le \frac{8}{45}\left(2 + 4\sqrt{\pi}\cdot\frac{31}{100}\,z\,e^{(31/100)^2 z^2}\right).
+\]
+Also $\bigl(\frac{1}{3} - 2C_{\mathrm{sec}}\bigr)\Phi(-z) + 2C_{\mathrm{sec}}\,\Phi(-z/2) \le \frac{2}{3}$. Dividing by $e^{z^2}$ and using that $z \mapsto z e^{-(1 - 0.0961)z^2}$ is decreasing for $z \ge 1$ (attaining its maximum on $[3, \infty)$ at $z = 3$, with $e^{8.1} > 3200$ and $e^9 > 8100$), the total negative contribution divided by $e^{z^2}$ is at most
+\[
+\frac{8}{45}\left(\frac{2}{8100} + 4\sqrt{\pi}\cdot\frac{31}{100}\cdot\frac{3}{3200}\right) + \frac{2}{3\cdot 8100} < 0.001.
+\]
+For the positive integral over $[0, 1/4]$, set $s = z\cos(\pi w) \ge \frac{3}{\sqrt{2}} > 2.12$. By Mills' ratio, $1 - \erf(s) \le \frac{e^{-s^2}}{s\sqrt{\pi}} < \frac{1}{2.12\cdot 1.77\cdot 89} < 0.003$, so $1 + \erf(s) \ge 1.997$. Moreover, $\cos^2(\pi w) = 1 - \sin^2(\pi w) \ge 1 - \pi^2 w^2$ and $(2 - 5w)\cos(\pi w) \ge (2 - 5w)(1 - \frac{1}{2}\pi^2 w^2) \ge 2 - 5w - \pi^2 w^2$ on $[0, 1/4]$. Substituting $t = \pi z w$ with upper limit $T := \pi z/4 \ge 3\pi/4 > 2.35$ yields
+\[
+\frac{1}{e^{z^2}}\int_0^{1/4}(2 - 5w)\,\Phi\bigl(z\cos(\pi w)\bigr)\,dw \ge \frac{2\cdot 1.997}{\sqrt{\pi}}\int_0^T \left(2 - \frac{5t}{\pi z} - \frac{t^2}{z^2}\right)e^{-t^2}\,dt.
+\]
+Using $\int_0^T 2e^{-t^2}\,dt = \sqrt{\pi} - 2\int_T^\infty e^{-t^2}\,dt \ge \sqrt{\pi} - \frac{e^{-T^2}}{T} \ge \sqrt{\pi} - 0.002$ (since $e^{5.52} > 249$), $\int_0^T t e^{-t^2}\,dt \le \frac{1}{2}$, $\int_0^T t^2 e^{-t^2}\,dt \le \frac{\sqrt{\pi}}{4}$, and $z \ge 3$, we conclude
+\[
+\frac{\widetilde{D}(z)}{e^{z^2}} \ge \frac{1}{4}\left[\frac{2\cdot 1.997}{\sqrt{\pi}}\left(\sqrt{\pi} - 0.002 - \frac{5}{6\pi} - \frac{\sqrt{\pi}}{36}\right) - 0.001\right] > 0.8199 > \frac{4}{5},
+\]
+where all elementary rational inequalities are verified in exact arithmetic.
+
+For part~(b), recall that $\widetilde{D}(z)/z = \sum_{k=1}^\infty D_k z^{k-1}$ with $D_k := 2 W_k \frac{2^k \Gamma(1 + k/2)}{k!}$. Since $|W_k| \le 1/2$, truncating at $K_D = 96$ on $z \in [0, 3.1]$ has exact remainder bounded by $< 10^{-12}$ (consecutive even/odd terms have ratio $2z^2/(k+1) < 1/4$ for $k > 96$). By Lemma~\ref{lem:Wconvex}(a), on each interval $[z_0, z_1] = [k/200, (k+1)/200]$ ($200 \le k \le 599$) we have $\widetilde{D}(z) \ge z_0 (\widetilde{D}(z_0)/z_0)$ and $e^{z^2} \le e^{z_1^2}$; exact-integer evaluation verifies $2 z_0 (\widetilde{D}(z_0)/z_0)_{\mathrm{lo}} > (e^{z_1^2})_{\mathrm{hi}}$ on all $400$ subintervals.
+\end{IEEEproof}
+
+\begin{proposition}[Globally Convergent Monomial Tail]\label{prop:tail}
+Let $0 < \rho_L \le \rho \le \rho_U < 1$, and let $N \ge 2$ be an even integer satisfying $\frac{2}{\rho_L(N+1)} < 1$. Let $\tau_N^{\mathrm{hi}} \ge \tau_N$ be an upper bound on $\tau_N$. Then for every measurable $f$ with $\int_0^\infty D_{\mathrm{sec}}(x)\,f(x)^2\,d\mu(x) < \infty$ (in particular, every bounded measurable $f$),
+\begin{equation}\label{eq:tail-bound}
+\sum_{k=N}^\infty \tau_k^+ \frac{(2\rho)^k}{k!}\left(\int_0^\infty x^k f(x)\,d\mu(x)\right)^2 \;\le\; \varepsilon_{\mathrm{tail}}(\rho_L, \rho_U, N)\int_0^\infty D_{\mathrm{sec}}(x)\,f(x)^2\,d\mu(x),
+\end{equation}
+where, with $q(\rho) := \frac{2\rho}{1 + \rho^2} \in (0, 1)$,
+\begin{equation}\label{eq:eps-tail}
+\varepsilon_{\mathrm{tail}}(\rho_L, \rho_U, N) := \tau_N^{\mathrm{hi}}\left[\frac{200}{49(2N + 1)\rho_L^2}\,\frac{(2/\rho_L)^N/N!}{1 - \frac{2}{\rho_L(N+1)}} + \frac{2}{1 + \rho_L^2}\,\frac{q(\rho_U)^N}{1 - q(\rho_U)}\right].
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+For every $k \ge N$ (with $N$ even), $|\cos(\pi w)|^k \le \cos^N(\pi w)$, $(-1)^k \le 1 = (-1)^N$, and $(-1/2)^k \le 2^{-N} = (-1/2)^N$, so $\tau_k \le \tau_N \le \tau_N^{\mathrm{hi}}$. By Cauchy--Schwarz, the coefficient of $\int_0^\infty D_{\mathrm{sec}} f^2\,d\mu$ in~\eqref{eq:tail-bound} is bounded by
+\[
+\tau_N^{\mathrm{hi}}\sum_{k=N}^\infty \frac{(2\rho)^k}{k!}\int_0^\infty \frac{x^{2k}}{D_{\mathrm{sec}}(x)}\,2x e^{-x^2}\,dx.
+\]
+Split the integral at $x = 1/\rho$:
+\begin{itemize}
+  \item \emph{On $[0, 1/\rho]$:} By Lemma~\ref{lem:Wconvex}(b), $D_{\mathrm{sec}}(x) \ge 2\sqrt{\pi}\,W_1\,\rho x > \frac{49}{100}\rho x$ (since $2\sqrt{\pi}\cdot\frac{11}{8\pi^2} \approx 0.4938 > 0.49$). Bounding $e^{-x^2} \le 1$ gives
+  \[
+  \int_0^{1/\rho} \frac{2 x^{2k+1}}{(49/100)\rho x}\,dx = \frac{200}{49(2k+1)\rho^{2k+2}},
+  \]
+  so multiplying by $(2\rho)^k/k!$ yields at most $\frac{200}{49(2N+1)\rho_L^2}\frac{(2/\rho_L)^k}{k!}$. Summing $k \ge N$ by the ratio bound $(2/\rho_L)/(k+1) \le 2/(\rho_L(N+1)) < 1$ produces the first term of~\eqref{eq:eps-tail}.
+  \item \emph{On $[1/\rho, \infty)$:} Here $z = \rho x \ge 1$, so Lemma~\ref{lem:Dasymp} gives $D_{\mathrm{sec}}(x) \ge \frac{1}{2}e^{\rho^2 x^2}$, whence
+  \[
+  \int_{1/\rho}^\infty \frac{2 x^{2k+1}}{\frac{1}{2}e^{\rho^2 x^2}}\,e^{-x^2}\,dx \le \int_0^\infty 4 x^{2k+1} e^{-(1+\rho^2)x^2}\,dx = \frac{2\,k!}{(1 + \rho^2)^{k+1}}.
+  \]
+  Multiplying by $(2\rho)^k/k!$ gives $\frac{2}{1+\rho^2}q(\rho)^k$. Since $q(\rho) = 2\rho/(1+\rho^2)$ is strictly increasing on $(0, 1)$, summing $k \ge N$ yields the second term of~\eqref{eq:eps-tail}.
+\end{itemize}
+Combining both parts proves~\eqref{eq:tail-bound}.
+\end{IEEEproof}
+
+Notice that $q(\rho) < 1$ holds for \emph{every} $\rho \in (0, 1)$ (for instance, $q(29/50) = 1.16/1.3364 \approx 0.8680$), completely removing the $\rho = 1/2$ divergence barrier.
+
+\subsection{Projected Gram Duality and Exact-Integer Congruence Certification}
+
+To control the finite block $0 \le k < N$, for each $\rho \in [\rho_L, \rho_U]$ choose a dominating measure $\nu_\rho \ge d\mu/D_{\mathrm{sec}}$ on $(0, \infty)$ (constructed explicitly in Appendix~\ref{app:cert} via a $\rho$-independent step-panel measure $\nu_{\mathrm{pan}}$ on $[0, 10]$ and the exact exponential tail $4x e^{-(1+\rho^2)x^2}\,dx$ on $[10, \infty)$, ensuring $h_\rho \in L^2(\nu_\rho)$). Let
+\begin{equation}\label{eq:moments-def}
+M_k(\rho) := \int_0^\infty x^k\,d\nu_\rho(x), \qquad A_i(\rho) := \int_0^\infty x^i h_\rho(x)\,d\nu_\rho(x), \qquad B(\rho) := \int_0^\infty h_\rho(x)^2\,d\nu_\rho(x),
+\end{equation}
+where $h_\rho(x) = e^{\rho^2 x^2}$, and form the projected Gram matrix $G(\rho) \in \R^{N \times N}$ with entries
+\begin{equation}\label{eq:G-def}
+G_{ij}(\rho) := M_{i+j}(\rho) - \frac{A_i(\rho) A_j(\rho)}{B(\rho)} \qquad (0 \le i, j < N).
+\end{equation}
+Let $\mathcal{I}_+ := \{i \in \{0, \dots, N-1\} : \tau_i^{\mathrm{hi}} > 0\}$ be the active modes, and let $S = \mathrm{diag}(S_i)_{i \in \mathcal{I}_+}$ satisfy $S_i \ge \sqrt{\tau_i^{\mathrm{hi}}(2\rho_u)^i/i!}$ on an inner subinterval $[\rho_l, \rho_u] \subseteq [\rho_L, \rho_U]$.
+
+\begin{lemma}[Projected Duality and Congruence Gershgorin Criterion]\label{lem:gershgorin}
+Suppose on an interval $[\rho_l, \rho_u] \subseteq [\rho_L, \rho_U]$ that the scaled projected Gram matrix $S G(\rho) S$ satisfies the entrywise enclosure
+\[
+\bigl| \bigl(S G(\rho) S\bigr)_{ab} - G^{\mathrm{mid}}_{ab} \bigr| \le G^{\mathrm{rad}}_{ab} \qquad \forall a, b \in \mathcal{I}_+,\;\; \forall \rho \in [\rho_l, \rho_u],
+\]
+with symmetric matrices $G^{\mathrm{mid}}$ and $G^{\mathrm{rad}} \ge 0$. Set $\lambda := 1 - \varepsilon_{\mathrm{tail}}(\rho_L, \rho_U, N) - 10^{-5} > 0$ and $A := \lambda I - G^{\mathrm{mid}}$. If there exists a matrix $P \in \Z^{|\mathcal{I}_+| \times |\mathcal{I}_+|}$ such that $W := P^\top A P$ satisfies
+\begin{equation}\label{eq:gershgorin}
+W_{rr} - \sum_{c \ne r} |W_{rc}| - \sum_{c} \bigl(|P|^\top G^{\mathrm{rad}} |P|\bigr)_{rc} > 0 \qquad \forall r,
+\end{equation}
+where $|P|$ denotes the entrywise absolute value of $P$, then~\eqref{eq:radial-goal} holds for every $\rho \in [\rho_l, \rho_u]$.
+\end{lemma}
+
+\begin{IEEEproof}
+For any $\rho \in [\rho_l, \rho_u]$, write $S G(\rho) S = G^{\mathrm{mid}} + E$ with $E = E^\top$ and $|E_{ab}| \le G^{\mathrm{rad}}_{ab}$. Then $P^\top(\lambda I - S G(\rho) S)P = W - P^\top E P$, and for every $r, c$, $|(P^\top E P)_{rc}| \le (|P|^\top G^{\mathrm{rad}} |P|)_{rc}$. By~\eqref{eq:gershgorin}, every Gershgorin disk of the symmetric matrix $W - P^\top E P$ lies strictly in $(0, \infty)$, so $P^\top(\lambda I - S G(\rho) S)P \succ 0$. In particular, $P$ is nonsingular and $\lambda I - S G(\rho) S \succ 0$, i.e., $\|S G(\rho) S\|_{\mathrm{op}} < \lambda < 1 - \varepsilon_{\mathrm{tail}}$.
+
+Now let $f$ satisfy $\int_0^\infty f h_\rho\,d\mu = 0$ and put $v_i := S_i \int_0^\infty x^i f\,d\mu$ ($i \in \mathcal{I}_+$). For any $c \in \R^{|\mathcal{I}_+|}$ and any scalar $\gamma \in \R$, orthogonality $\int f h_\rho\,d\mu = 0$ and Cauchy--Schwarz with $d\mu/D_{\mathrm{sec}} \le d\nu_\rho$ give
+\begin{align*}
+\left(\sum_{i \in \mathcal{I}_+} c_i v_i\right)^2
+&= \left(\int_0^\infty \left(\sum_{i \in \mathcal{I}_+} c_i S_i x^i - \gamma h_\rho(x)\right) f(x)\,d\mu(x)\right)^2 \\
+&\le \left(\int_0^\infty D_{\mathrm{sec}} f^2\,d\mu\right)\int_0^\infty \left(\sum_{i \in \mathcal{I}_+} c_i S_i x^i - \gamma h_\rho\right)^2 d\nu_\rho.
+\end{align*}
+Minimizing over $\gamma \in \R$ evaluates the $L^2(\nu_\rho)$ squared norm to $c^\top S G(\rho) S c \le \lambda |c|^2$. Choosing $c = v$ yields $\sum_{i \in \mathcal{I}_+} v_i^2 \le \lambda \int_0^\infty D_{\mathrm{sec}} f^2\,d\mu$. Adding the tail bound of Proposition~\ref{prop:tail} gives~\eqref{eq:radial-goal} since $\lambda + \varepsilon_{\mathrm{tail}} < 1$.
+\end{IEEEproof}
+
+\begin{theorem}[Balanced Three-Cell Standard Simplex Conjecture up to $29/50$]\label{thm:main058}
+For $q = 3$, every dimension $n \ge 2$, and every correlation $\rho \in (0, 29/50] = (0, 0.58]$, every balanced measurable $3$-partition $(A_1, A_2, A_3)$ of $(\R^n, \gamma_n)$ satisfies
+\[
+\Stab_\rho(A_1, A_2, A_3) \le \Stab_\rho(S_1, S_2, S_3),
+\]
+where $(S_1, S_2, S_3)$ is the standard regular simplex partition. The subinterval $(0, 1/5]$ is proved purely analytically (Theorem~\ref{thm:hand}), and the subinterval $[1/5, 29/50]$ is proved by certified exact-integer arithmetic via Lemma~\ref{lem:gershgorin} across $20$ outer intervals ($89$ adaptive subintervals).
+\end{theorem}
+
+\begin{IEEEproof}
+Theorem~\ref{thm:hand} settles $0 < \rho \le 1/5$. For $\rho \in [1/5, 29/50]$, we partition $[0.200, 0.580]$ into the $20$ outer intervals listed in Table~\ref{tab:schedule} (Appendix~\ref{app:cert}). On each outer interval $[\rho_L, \rho_U]$, the verification script computes exact rational interval enclosures of $\tau_k$ and $W_k$ ($0 \le k \le 98$) from $25$-digit certified enclosures of $\pi$, $\sqrt{3}$, and $\sqrt{\pi}$; verifies Lemma~\ref{lem:Dasymp} and Proposition~\ref{prop:tail}; constructs the dominating measure $\nu_\rho$ and exact integer moment enclosures $(M_k(\rho), A_i(\rho), B(\rho))$ using exact integer Horner evaluation and closed-form exponential tails on $[10, \infty)$; and adaptively bisects $[\rho_L, \rho_U]$ until~\eqref{eq:gershgorin} is verified in exact arbitrary-precision Python integer arithmetic on every subinterval. Applying Lemma~\ref{lem:gershgorin} and Proposition~\ref{prop:radial} completes the proof.
+\end{IEEEproof}
+
+\begin{remark}[Certification Trust Boundary and Supplementary Code]\label{rem:code}
+In the exact-integer certificate for Theorem~\ref{thm:main058}, floating-point linear algebra (Cholesky factorization and inversion) is used \emph{exclusively} as an untrusted oracle to propose the integer congruence matrix $P \in \Z^{|\mathcal{I}_+| \times |\mathcal{I}_+|}$. Every mathematical inequality---trigonometric integrals, $\widetilde{D}(z)$ lower bounds, panel densities, moments, Horner remainder bounds, tail bounds, $S G(\rho) S$ enclosures, and the strict Gershgorin margins~\eqref{eq:gershgorin}---is verified strictly in exact Python integer and rational (\texttt{fractions.Fraction}) arithmetic with outward rounding, completing in under a minute on a standard desktop CPU. The standalone script is archived in the companion repository.
+\end{remark}
+
+\section{Sharp Pareto-Optimality Barrier for Quadratic Aligned-Arc Methods}\label{sec:barrier}
+
+A natural question is how much further beyond $\rho = 29/50 = 0.58$ any quadratic aligned-arc bound can reach. We now show that $29/50$ lies at the very edge of what is mathematically possible within the entire class of $S_3$-symmetric quadratic angular bounds.
+
+\begin{theorem}[Pareto Optimality of $(A_{\mathrm{half}}, B_{\mathrm{ex}})$]\label{thm:barrier}
+Fix $a > 0$, and suppose $A, B \in \R$ satisfy the $S_3$-symmetric quadratic aligned-arc upper bound
+\begin{equation}\label{eq:any-quad}
+\sum_{i=1}^3 L_{e^{ac}}(p_i, q_i) - 3 L_{e^{ac}}(1/3, 1/3) \;\le\; A\,|M|^2 - B\,|\delta|^2 \qquad \forall p, q \in \Delta_2.
+\end{equation}
+Define
+\begin{equation}\label{eq:Ahalf-def}
+A_{\mathrm{half}}(a) := 3\int_0^{2/3} w\,e^{a\cos(\pi w)}\,dw + 6\int_{2/3}^1 (1 - w)\,e^{a\cos(\pi w)}\,dw.
+\end{equation}
+Then necessarily:
+\begin{enumerate}
+  \item[\textup{(a)}] $A \ge A_{\mathrm{half}}(a)$ and $B - B_{\mathrm{ex}}(a) \le \frac{1}{3}\bigl(A - A_{\mathrm{half}}(a)\bigr)$;
+  \item[\textup{(b)}] In the equivalent $(\alpha, \beta)$ form $\alpha\,X\cdot Y - \beta(|X|^2 + |Y|^2)$ with $\alpha = (A + B)/2$ and $\beta = (B - A)/4$, every valid pair $(A, B)$ satisfies
+  \[
+  \beta \;\le\; \beta_{\mathrm{half}}(a) - \frac{1}{6}\bigl(A - A_{\mathrm{half}}(a)\bigr) \;\le\; \beta_{\mathrm{half}}(a) := \frac{B_{\mathrm{ex}}(a) - A_{\mathrm{half}}(a)}{4},
+  \]
+  and along the pointwise-efficient frontier $B = B_{\mathrm{ex}}(a) + \frac{1}{3}(A - A_{\mathrm{half}}(a))$ (which pointwise dominates every interior pair $B < B_{\mathrm{ex}}(a) + \frac{1}{3}(A - A_{\mathrm{half}}(a))$ at all $p, q \in \Delta_2$),
+  \[
+  \alpha = \alpha_{\mathrm{half}}(a) + \frac{2}{3}\bigl(A - A_{\mathrm{half}}(a)\bigr) \;\ge\; \alpha_{\mathrm{half}}(a) := \frac{A_{\mathrm{half}}(a) + B_{\mathrm{ex}}(a)}{2}.
+  \]
+\end{enumerate}
+Thus every valid quadratic bound satisfies $\beta \le \beta_{\mathrm{half}}(a)$ with equality possible only at $(A_{\mathrm{half}}(a), B_{\mathrm{ex}}(a))$, and along the pointwise-efficient frontier every pair with $A > A_{\mathrm{half}}(a)$ is strictly dominated in both $\alpha$ and $\beta$ by $(A_{\mathrm{half}}(a), B_{\mathrm{ex}}(a))$.
+\end{theorem}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:decouple},~\eqref{eq:any-quad} reads $\cG_{e^{ac}}(m) - \cH_{e^{ac}}(\delta) \le A|M|^2 - B|\delta|^2$.
+\begin{enumerate}
+  \item Evaluate at $p = q = (1/2, 1/2, 0)$: here $m = (1/2, 1/2, 0)$, $\delta = 0$, $|M|^2 = 1/6$, and $|\delta|^2 = 0$, so
+  \begin{align*}
+  A &\ge 6\,\cG_{e^{ac}}(1/2, 1/2, 0) = 6 J_{e^{ac}}(1) - 9 J_{e^{ac}}(2/3) \\
+  &= 6\int_0^1 (1 - w)\,e^{a\cos(\pi w)}\,dw - 9\int_0^{2/3}\left(\frac{2}{3} - w\right)e^{a\cos(\pi w)}\,dw = A_{\mathrm{half}}(a).
+  \end{align*}
+  \item Evaluate at $p = (1, 0, 0)$ and $q = (0, 1, 0)$: here $m = (1/2, 1/2, 0)$, $\delta = (1/2, -1/2, 0)$, $|M|^2 = 1/6$, and $|\delta|^2 = 1/2$. Since $\cH_{e^{ac}}(\delta) = J_{e^{ac}}(1) = \frac{1}{2}B_{\mathrm{ex}}(a)$ and $\cG_{e^{ac}}(m) = \frac{1}{6}A_{\mathrm{half}}(a)$,~\eqref{eq:any-quad} forces
+  \[
+  \frac{1}{6}A_{\mathrm{half}}(a) - \frac{1}{2}B_{\mathrm{ex}}(a) \le \frac{1}{6}A - \frac{1}{2}B \iff B - B_{\mathrm{ex}}(a) \le \frac{1}{3}\bigl(A - A_{\mathrm{half}}(a)\bigr).
+  \]
+\end{enumerate}
+This proves~(a). Put $\Delta A := A - A_{\mathrm{half}}(a) \ge 0$ and $s := B_{\mathrm{ex}}(a) + \frac{1}{3}\Delta A - B \ge 0$. Then
+\[
+\beta = \frac{B - A}{4} = \frac{B_{\mathrm{ex}}(a) - A_{\mathrm{half}}(a)}{4} - \frac{1}{6}\Delta A - \frac{1}{4}s \le \beta_{\mathrm{half}}(a) - \frac{1}{6}\Delta A \le \beta_{\mathrm{half}}(a).
+\]
+Holding $A$ fixed, decreasing $B$ (increasing $s > 0$) adds $s|\delta|^2 \ge 0$ to the right-hand side of~\eqref{eq:any-quad} at every $(p, q)$, so every interior pair is strictly dominated pointwise by the frontier pair $s = 0$. On the frontier $s = 0$, $\alpha = \frac{A + B}{2} = \alpha_{\mathrm{half}}(a) + \frac{2}{3}\Delta A \ge \alpha_{\mathrm{half}}(a)$ while $\beta = \beta_{\mathrm{half}}(a) - \frac{1}{6}\Delta A \le \beta_{\mathrm{half}}(a)$, proving~(b).
+\end{IEEEproof}
+
+\begin{remark}[Numerical Spectral Barrier and Beyond-Quadratic Mechanism]\label{rem:barrier-num}
+Observe that our explicit bound $A_{\mathrm{sec}}(a)$ in~\eqref{eq:Asec} matches the first integral of $A_{\mathrm{half}}(a)$ identically and replaces $6\int_{2/3}^1 (1-w)e^{a\cos(\pi w)}\,dw$ by $(\frac{1}{3} - 2C_{\mathrm{sec}})e^{-a} + 2C_{\mathrm{sec}}e^{-a/2}$, incurring a uniform discrepancy $\sup_{a \ge 0}|A_{\mathrm{sec}}(a) - A_{\mathrm{half}}(a)| < 0.0071$ (attained near $a \approx 2.80$, corresponding to $\sup_{a \ge 0}|W_{\mathrm{half}}(a) - W_{\mathrm{sec}}(a)| = \frac{1}{4}\sup_{a \ge 0}|A_{\mathrm{sec}}(a) - A_{\mathrm{half}}(a)| < 0.0018$). High-accuracy Gauss--Legendre quadrature ($160$ nodes on $[0, 16]$, verified to $12$-digit convergence across $80, 120, 160$ nodes and cutoffs $[0, 12], [0, 14], [0, 16]$, not formally certified in exact arithmetic) computes the top projected eigenvalue of the radial operator for $(A_{\mathrm{half}}, B_{\mathrm{ex}})$ as $0.989575$ at $\rho = 0.58$ and $1.007588$ at $\rho = 0.59$, crossing unity at $\rho^* \approx 0.5858$ (and at $\approx 0.5848$ for $(A_{\mathrm{sec}}, B_{\mathrm{ex}})$, whose top eigenvalue at $\rho = 0.58$ is $0.991412$). Thus Theorem~\ref{thm:main058} attains $99\%$ of the spectral reach of the Pareto-optimal quadratic envelope $(A_{\mathrm{half}}, B_{\mathrm{ex}})$. (Note that trading $\Delta A > 0$ for larger $B \le B_{\mathrm{ex}} + \frac{1}{3}\Delta A$ always degrades $\beta$ and all positive-definite cross-kernel bounds, though we do not rule out tiny gains from non-positive-definite trade-offs.)
+
+Furthermore, inspecting the unique unstable eigenmode of $(A_{\mathrm{half}}, B_{\mathrm{ex}})$ at $\rho = 0.61$ reveals a clean geometric diagnosis: the unstable mode resembles a disk-plus-two-half-annuli partition ($f > 0$ near the origin, $f < 0$ at large radius), on which the \emph{exact} aligned-arc excess~\eqref{eq:stab-excess} evaluates strictly negatively ($-0.0574$ at $\rho = 0.60$, $-0.0598$ at $\rho = 0.70$, and $-0.0454$ at $\rho = 0.90$). The quadratic envelope loses because $\cG_{e^{ac}}(m)$ is exponentially flat near $m = \frac{1}{3}\1$ (only activating when some $m_i$ approaches $0$ or $1$) whereas $\cH_{e^{ac}}(\delta)$ has curvature $e^a \gg B_{\mathrm{ex}}(a)$ for small $|\delta|$. Crossing $\rho \approx 0.586$ therefore requires a genuinely \emph{non-quadratic} angular bound on $\cG_{e^{ac}}(m) - \cH_{e^{ac}}(\delta)$.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+By combining an exact additive mean/difference decoupling of the aligned-arc kernel, a sharp step-kernel bound, an elementary secant decomposition, true exponential diagonal asymptotics, and exact-integer congruence certification, we have proved the balanced three-cell Standard Simplex Conjecture in all dimensions $n \ge 2$ for every $0 < \rho \le 29/50 = 0.58$, completely self-contained beyond~\cite[Thm.~1.9]{HeilmanTarter2021}. Three open problems emerge naturally from our analysis:
+\begin{enumerate}
+  \item \emph{Non-quadratic aligned-arc inequalities for $\rho \in (0.58, 1)$:} Exploit the strong small-$|\delta|$ curvature of $\cH_{e^{ac}}(\delta)$ and the exponential flatness of $\cG_{e^{ac}}(m)$ away from $\partial\Delta_2$ to push past the quadratic spectral barrier $\rho^* \approx 0.5858$ and bridge finite $\rho$ to the $\rho \to 1^-$ multi-bubble theorem of Milman and Neeman~\cite{MilmanNeeman2022}.
+  \item \emph{Negative correlations $\rho \in (-1, 0)$:} Adapt the decoupled secant method to the minimization problem for negative correlations, which governs optimal Unique-Games hardness of Max-$3$-Cut.
+  \item \emph{Higher cell counts $q \ge 4$:} Develop a higher-dimensional spherical rearrangement or calculus-of-variations framework capable of handling $q \ge 4$ cells, where circular rearrangement on $S^1$ no longer applies.
+\end{enumerate}
+
+\appendices
+
+\section{Exact-Integer Arithmetic Protocol and Certification Schedule}\label{app:cert}
+
+We summarize the exact-integer arithmetic mechanics used in Theorem~\ref{thm:main058}:
+\begin{enumerate}
+  \item \emph{Harmonic Taylor enclosures:} Using $25$-digit certified rational intervals for $\pi$, $\sqrt{3}$, and $\sqrt{\pi}$ (verified algebraically via $\mathrm{SQ3\_LO}^2 < 3 < \mathrm{SQ3\_HI}^2$ and $\mathrm{SQPI\_LO}^2 < \mathrm{PI\_LO} < \mathrm{PI\_HI} < \mathrm{SQPI\_HI}^2$), we compute exact rational interval enclosures of $\int_0^{2/3} w\cos(m\pi w)\,dw$ and $\int_0^1 (1-w)\cos(m\pi w)\,dw$ ($0 \le m \le 98$) and expand $\cos^k(\pi w) = 2^{-k}\sum_{j=0}^k \binom{k}{j}\cos(|k-2j|\pi w)$ to obtain exact rational intervals for $\tau_k$ and $W_k$ ($0 \le k \le 98$).
+  \item \emph{Exponential bounds via binary squaring:} At scale $R_{\exp} = 10^{60}$ with $S = 2^{32}$, repeated floored squaring computes exact integer lower bounds $\lfloor R_{\exp}(1 \pm \frac{n}{d S})^S \rfloor \le R_{\exp} e^{\pm n/d}$ (using $\ln(1 + u) \le u$) and exact integer upper bounds via reciprocation $\lceil R_{\exp}^2 / \mathrm{exp\_lo}(-x)\rceil \ge R_{\exp} e^{x}$.
+  \item \emph{Dominating measure $\nu_\rho$:} On each outer interval $[\rho_L, \rho_U]$, we set $X_{\max} = 10$ and define $d\nu_\rho = d\nu_{\mathrm{pan}}\mathbf{1}_{[0,10]} + 4x e^{-(1+\rho^2)x^2}\mathbf{1}_{[10,\infty)}\,dx$. On $[0, 5]$ (panel width $1/H$) and $[5, 10]$ (panel width $1/\min(H, 100)$), monotonicity of $z \mapsto \widetilde{D}(z)/z$ (Lemma~\ref{lem:Wconvex}(a)) and $x \mapsto e^{-x^2}$ guarantees that on each panel $[x_0, x_1]$, $d\mu(x)/D_{\mathrm{sec}}(x) \le \frac{2 e^{-x_0^2}}{\rho_L(\widetilde{D}(\rho_L x_0)/(\rho_L x_0))}\,dx$, where $\widetilde{D}(z)/z$ is lower-bounded by the maximum of the degree-$96$ Taylor enclosure ($z \le 3.1$) and $\frac{4}{5}e^{z^2}/z$ ($z \ge 3$). Integrating the constant panel density yields exact integer moment bounds $M_{\mathrm{lo}}[k] \le Q_{\mathrm{mom}}\int_0^{10} x^k\,d\nu_{\mathrm{pan}} \le M_{\mathrm{lo}}[k] + 2$ at scale $Q_{\mathrm{mom}} = 10^{80}$.
+  \item \emph{Horner evaluation and tail moments on $[10, \infty)$:} Since $\rho X_{\max} \ge \rho_L X_{\max} \ge 2 \ge 1$, Lemma~\ref{lem:Dasymp} gives $D_{\mathrm{sec}}(x) \ge \frac{1}{2}e^{\rho^2 x^2}$ on $[10, \infty)$, so $d\mu/D_{\mathrm{sec}} \le 4x e^{-(1+\rho^2)x^2}\,dx = d\nu_\rho$ on $[10, \infty)$. Consequently, the nonnegative $[10, \infty)$ tails of $M_k(\rho)$, $A_i(\rho)$, and $B(\rho)$ have exact Gaussian exponents $1 + \rho^2 \ge 1 + \rho_L^2$, $1$, and $1 - \rho^2 \ge 1 - \rho_U^2$, respectively, and are bounded above by $\int_{10}^\infty 4 x^{m+1} e^{-\alpha x^2}\,dx \le \frac{2\cdot 10^{m+2}}{\alpha \cdot 100 - m/2} e^{-100\alpha}$ with $\alpha = 1 + \rho_L^2$, $1$, and $1 - \rho_U^2$ (while lower bounds safely drop the nonnegative $[10, \infty)$ tail). On $[0, 10]$, the compact-part integrals of $A_i(\rho)$ and $B(\rho)$ are strictly increasing in~$\rho$ and evaluated by exact integer Horner schemes of degree $K_{\exp} = 200$ (relative truncation error verified $< 10^{-14}$ since $2\rho_U^2 X_{\max}^2 < 68$).
+  \item \emph{Adaptive bisection and congruence check:} On each subinterval $[\rho_l, \rho_u]$, exact integer arithmetic encloses $S G(\rho) S$ at scale $Q_{\mathrm{mat}} = 10^{18}$ using monotonicity of the compact integrals in~$\rho$ together with the tail upper bounds, and tests~\eqref{eq:gershgorin} for an integer matrix $P$ proposed by float64 inverse Cholesky at scale $10^9$. Table~\ref{tab:schedule} lists all $20$ certified outer intervals.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\caption{Exact-Integer Certification Schedule on $[1/5, 29/50]$ ($89$ Adaptive Subintervals Total)}
+\label{tab:schedule}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Outer $[\rho_L, \rho_U]$ & Subintervals & $N$ & $H$ & Max float $\lambda_{\max}$ & Exact $\varepsilon_{\mathrm{tail}}$ & $\lambda_{\max} + \varepsilon_{\mathrm{tail}}$ & Min Gershgorin margin \\
+\midrule
+$[0.200, 0.260]$ & $2$ & $30$ & $100$ & $0.719782$ & $0.001470$ & $0.721252$ & $0.2693$ \\
+$[0.260, 0.320]$ & $3$ & $32$ & $100$ & $0.804197$ & $<10^{-6}$ & $0.804197$ & $0.4045$ \\
+$[0.320, 0.370]$ & $3$ & $36$ & $100$ & $0.843815$ & $<10^{-6}$ & $0.843815$ & $0.3599$ \\
+$[0.370, 0.415]$ & $3$ & $38$ & $120$ & $0.899208$ & $0.000002$ & $0.899210$ & $0.2415$ \\
+$[0.415, 0.450]$ & $3$ & $40$ & $150$ & $0.918798$ & $0.000009$ & $0.918807$ & $0.1937$ \\
+$[0.450, 0.475]$ & $3$ & $42$ & $150$ & $0.922959$ & $0.000024$ & $0.922983$ & $0.3414$ \\
+$[0.475, 0.495]$ & $3$ & $44$ & $180$ & $0.936463$ & $0.000048$ & $0.936510$ & $0.3155$ \\
+$[0.495, 0.512]$ & $3$ & $46$ & $200$ & $0.953617$ & $0.000081$ & $0.953698$ & $0.1650$ \\
+$[0.512, 0.526]$ & $3$ & $48$ & $250$ & $0.964357$ & $0.000117$ & $0.964475$ & $0.0328$ \\
+$[0.526, 0.538]$ & $4$ & $50$ & $300$ & $0.977194$ & $0.000156$ & $0.977350$ & $0.1327$ \\
+$[0.538, 0.548]$ & $4$ & $50$ & $350$ & $0.985546$ & $0.000268$ & $0.985814$ & $0.0027$ \\
+$[0.548, 0.556]$ & $6$ & $52$ & $400$ & $0.990662$ & $0.000292$ & $0.990954$ & $0.0913$ \\
+$[0.556, 0.562]$ & $5$ & $52$ & $500$ & $0.991006$ & $0.000401$ & $0.991407$ & $0.0184$ \\
+$[0.562, 0.567]$ & $7$ & $54$ & $600$ & $0.995021$ & $0.000380$ & $0.995401$ & $0.2098$ \\
+$[0.567, 0.571]$ & $8$ & $54$ & $700$ & $0.997177$ & $0.000470$ & $0.997647$ & $0.0279$ \\
+$[0.571, 0.574]$ & $7$ & $56$ & $900$ & $0.997131$ & $0.000406$ & $0.997538$ & $0.1006$ \\
+$[0.574, 0.576]$ & $5$ & $56$ & $1100$ & $0.995472$ & $0.000452$ & $0.995925$ & $0.2312$ \\
+$[0.576, 0.578]$ & $10$ & $56$ & $1400$ & $0.998874$ & $0.000503$ & $0.999376$ & $0.0397$ \\
+$[0.578, 0.579]$ & $3$ & $58$ & $1800$ & $0.995343$ & $0.000396$ & $0.995739$ & $0.2467$ \\
+$[0.579, 0.580]$ & $4$ & $58$ & $2200$ & $0.997041$ & $0.000418$ & $0.997459$ & $0.0502$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+exact integer/rational arithmetic verification and cross-checked by independent AI referee agents;
+no separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

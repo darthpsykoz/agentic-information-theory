@@ -1,0 +1,740 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Stability Exponents for Entropic Brascamp-Lieb Inequalities Across Relative Entropy, Total Variation, and Wasserstein Distances},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Brascamp-Lieb inequality, quantitative stability, differential entropy, Kullback-Leibler divergence, Hellinger distance, Wasserstein distance, normal polymatroids}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\BL}{\mathrm{BL}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bern}{\operatorname{Bernoulli}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{Exact Stability Exponents for Entropic Brascamp--Lieb Inequalities Across Relative Entropy, Total Variation, and Wasserstein Distances}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked analytically and numerically by independent agents; formal verification in Lean~4 is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/brascamp-lieb-stability-exponents.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Entropic Brascamp--Lieb Stability Exponents}{Entropic Brascamp--Lieb Stability Exponents}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We classify the sharp quantitative stability exponents for general extremizable entropic Brascamp--Lieb inequalities across relative entropy (Kullback--Leibler divergence), total variation ($L^1$), and quadratic Wasserstein ($W_2$) distances to the full extremizer set on the finite-entropy, finite-second-moment domain. Reducing an arbitrary extremizable datum to geometric form reveals an invariant structural trichotomy governed by whether the geometric orthogonal projections pairwise commute, separating the Gaussian-forced subspace $U$ from the $r$ distinct simultaneous eigenspaces supporting arbitrary product factors. For relative entropy, stability collapses completely (exponent $0$) whenever $U \ne 0$, even at fixed identity covariance, as demonstrated by a two-scale Gaussian mixture whose deficit vanishes while its relative entropy to every extremizer diverges to infinity. Conversely, whenever $U = 0$ and $r \ge 2$, relative-entropy stability holds globally with optimal linear exponent $1$ and an exact, dimension-free combinatorial constant $K_*$, proved via normal polymatroid domination and matched locally by Bernoulli-shifted uniform cubes. For $W_2$, stability collapses (exponent $0$) across every nontrivial regime even at fixed covariance, revealing a sharp split between linear relative-entropy stability and total $W_2$ collapse in the commuting regime. For $L^1$, bounded Gaussian perturbations universally cap the exponent at $1/2$, Pinsker's inequality achieves $1/2$ unconditionally when $U = 0$, and an unconditional pointwise Hellinger-transfer theorem converts any functional Hellinger stability bound into joint entropic $L^1$ stability with exponent $1/2$ and explicit constant, closing the non-commuting $L^1$ exponent at $1/2$ conditioned on a recent functional stability preprint by Ammari.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Brascamp--Lieb inequality, quantitative stability, differential entropy, Kullback--Leibler divergence, Hellinger distance, Wasserstein distance, normal polymatroids, Shearer's inequality.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{T}{he} Brascamp--Lieb inequality provides a unifying analytic framework encompassing H\"older's inequality, the sharp Young convolution inequality, and the Loomis--Whitney inequality. Given surjective linear maps $B_j : \R^n \to \R^{n_j}$ and positive weights $c_j > 0$ ($j = 1, \dots, m$), the functional Brascamp--Lieb inequality asserts that
+\begin{equation}\label{eq:bl-functional}
+\int_{\R^n} \prod_{j=1}^m f_j(B_j x)^{c_j}\,\dd x
+\;\le\;
+\BL(\mathbf{B}, \mathbf{c}) \prod_{j=1}^m \left(\int_{\R^{n_j}} f_j(y)\,\dd y\right)^{c_j}
+\end{equation}
+for all nonnegative measurable functions $f_j \in L^1(\R^{n_j})$, where $\BL(\mathbf{B}, \mathbf{c}) \in (0, \infty]$ denotes the smallest valid constant. Lieb~\cite{Lieb1990} proved that $\BL(\mathbf{B}, \mathbf{c})$ is always exhausted by centered Gaussians, and Bennett, Carbery, Christ, and Tao~\cite{BCCT2008,BCCT2010} established the complete linear-algebraic characterization of finiteness ($\BL(\mathbf{B}, \mathbf{c}) < \infty$) and of the existence of Gaussian extremizers (extremizability). Subsequently, Valdimarsson~\cite{Valdimarsson2008} characterized all extremizing function tuples $(f_1, \dots, f_m)$ by decomposing $\R^n$ in geometric coordinates into a subspace supporting Gaussian factors and a family of independent subspaces supporting arbitrary measurable factors.
+
+In information theory, Carlen, Lieb, and Loss~\cite{CarlenLiebLoss2004} and Carlen and Cordero-Erausquin~\cite{CarlenCorderoErausquin2009} established the exact convex duality between~\eqref{eq:bl-functional} and the \emph{entropic Brascamp--Lieb inequality}: for every random vector $X$ in $\R^n$ with finite second moment and finite differential entropy $h(X)$ (measured in nats), the entropic deficit satisfies
+\begin{equation}\label{eq:bl-deficit}
+\delta(X) \;:=\; \sum_{j=1}^m c_j\, h(B_j X) - h(X) + \ln \BL(\mathbf{B}, \mathbf{c}) \;\ge\; 0.
+\end{equation}
+This dual formulation subsumes entropy subadditivity, Han's inequality, fractional Shearer inequalities, and linear forms of Shannon's entropy power inequality (EPI), and has been unified with reverse (Barthe) inequalities by Courtade and Liu~\cite{CourtadeLiu2021} and Anantharam, Jog, and Nair~\cite{AnantharamJogNair2022}.
+
+A fundamental question following~\cite{BCCT2008,Valdimarsson2008,CarlenCorderoErausquin2009} is \emph{quantitative stability}: if an admissible random vector $X$ nearly achieves equality in~\eqref{eq:bl-deficit} ($\delta(X) \ll 1$), must its law $P_X$ be quantitatively close to the set $\cE$ of extremizing laws ($\delta(Z) = 0$), and with what sharp power-law exponent $\alpha^*$ under the standard information-theoretic and optimal-transport distances---relative entropy $D(X \,\|\, \cE)$, total variation $d_{L^1}(X, \cE)$, and quadratic Wasserstein distance $W_2(X, \cE)$?
+
+\subsection{Prior Art and Technical Barriers}\label{sec:prior-art}
+
+Prior quantitative stability results have addressed specific special cases, structural parameter perturbations, or regularity-restricted classes:
+\begin{itemize}
+\item \emph{Entropy power inequality and two-scale collapse:} Courtade, Fathi, and Pananjady~\cite{CourtadeFathiPananjady2018} established quantitative stability of Shannon's EPI in relative entropy and $W_2$ under log-concavity or spectral-gap (Poincar\'e) constraints, while demonstrating via a two-scale mixture that unconstrained KL stability fails for the EPI.
+\item \emph{Special functional inequalities:} Christ~\cite{Christ2011} proved quantitative $L^p$ stability for sharp Young's convolution inequality on $\R^d$. For discrete/combinatorial product projections (Loomis--Whitney and Shearer-type inequalities), Ellis, Friedgut, Kindler, and Yehudayoff~\cite{EllisFriedgutKindlerYehudayoff2016} studied geometric stability via information theory, and Jakhar, Kurri, Chillara, and Prabhakaran~\cite{Jakhar2025} characterized exact and approximate equality conditions for fractional subadditivity of submodular functions, controlling each singleton-versus-complement gap.
+\item \emph{Datum continuity and functional Brascamp--Lieb stability:} Bennett, Bez, Flock, and Lee~\cite{BennettBezFlockLee2018} established local continuity and regularity of the Brascamp--Lieb constant $\BL(\mathbf{B}, \mathbf{c})$ under perturbations of the linear maps $\mathbf{B}$. Very recently, Ammari~\cite{Ammari2026} announced a functional Hellinger stability theorem for general extremizable Brascamp--Lieb inequalities (Theorem~1.4 of that preprint), and Ammari and Figalli~\cite{AmmariFigalli2026} studied sharp Gaussian approximation in the non-extremizable regime.
+\end{itemize}
+
+Three specific technical barriers have prevented a complete classification of entropic stability exponents across general (including non-simple) extremizable data:
+\begin{enumerate}
+\item \emph{Interaction of Gaussian and arbitrary extremizer factors:} Non-simple data possess critical subspaces that allow non-Gaussian extremizers (e.g., arbitrary block-product laws). Measuring distance solely to Gaussians fails trivially; one must track distance to the entire extremizer set $\cE$ via Valdimarsson's structural decomposition~\cite{Valdimarsson2008}.
+\item \emph{Decoupling of deficit, covariance, and transport metrics:} Rare high-scale mixture components can hold $O(1)$ variance at negligible mutual-information cost, making it unclear whether fixing covariance restores KL or $W_2$ stability, or whether commuting data behave differently from non-commuting data under $W_2$.
+\item \emph{Functional-to-entropic transfer and sharp constants:} Even when functional marginal stability holds in Hellinger distance, converting marginal proximity $(f_j \approx g_j)$ into joint-density proximity $(p \approx \prod_j g_j(P_j x)^{c_j})$ without losing the sharp square-root exponent or invoking non-existent smoothness requires a direct pointwise comparison, while optimizing the linear constant in the commuting regime requires tight control over arbitrary continuous entropic vectors rather than merely discrete singletons.
+\end{enumerate}
+
+\subsection{Main Contributions}\label{sec:contributions}
+
+We resolve the stability exponent question across all three probability distances $(\KL, L^1, W_2)$ and all extremizable Brascamp--Lieb data. Passing to geometric coordinates ($\sum_{j=1}^m c_j P_j = I_n$, $\BL = 1$, nonzero orthogonal projections $P_j$ onto $E_j$), let $V_1, \dots, V_r$ be the nonzero simultaneous eigenspaces of $\{P_j\}_{j=1}^m$ indexed by distinct binary eigenvalue patterns, set $U := (\bigoplus_{i=1}^r V_i)^\perp$, and write $A_j := \{i \in [r] : V_i \subseteq E_j\}$ and $C := \sum_{j=1}^m c_j$. We first show (Proposition~\ref{prop:geometric}) that the vanishing of $U$---equivalently, pairwise commutation of $\{P_j\}$---is an invariant of the $GL$-equivalence class of $(\mathbf{B}, \mathbf{c})$. This partitions all extremizable data into three exhaustive regimes, yielding the sharp classification summarized in Table~\ref{tab:summary}:
+
+\begin{table}[!t]
+\centering
+\caption{Classification of Entropic Brascamp--Lieb Stability Exponents Across Structural Regimes and Probability Distances}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.90in}p{1.40in}p{1.30in}p{1.30in}@{}}
+\toprule
+\textbf{Structural Regime} & \textbf{KL Exponent $\alpha_{\KL}^*$} & \textbf{$W_2$ Exponent $\alpha_{W_2}^*$} & \textbf{$L^1$ Exponent $\alpha_{L^1}^*$} \\
+\midrule
+Non-commuting ($U \ne 0$) &
+$0$ (Thm.~\ref{thm:noncomm-kl}, uncond., even at $\Cov = I_n$) &
+$0$ (Thm.~\ref{thm:w2-collapse}, uncond., even at $\Cov = I_n$) &
+$\le 1/2$ (Thm.~\ref{thm:l1}(a), uncond.); $= 1/2$ cond.\ on~\cite[Thm.~1.4]{Ammari2026} (Cor.~\ref{cor:noncomm-l1}) \\
+\addlinespace[4pt]
+Commuting, nontrivial ($U = 0$, $r \ge 2$) &
+$1$ with sharp global \& local constant $K_*$ (Thm.~\ref{thm:comm-kl}, uncond.) &
+$0$ (Thm.~\ref{thm:w2-collapse}, uncond., even at $\Cov = I_n$) &
+$1/2$ with constant $\sqrt{2K_*}$ (Thm.~\ref{thm:l1}(a)--(b), uncond.) \\
+\addlinespace[4pt]
+Trivial ($U = 0$, $r \le 1$) &
+$\infty$ ($\delta \equiv 0$, Thm.~\ref{thm:comm-kl}(a)) &
+$\infty$ ($\delta \equiv 0$, Thm.~\ref{thm:comm-kl}(a)) &
+$\infty$ ($\delta \equiv 0$, Thm.~\ref{thm:comm-kl}(a)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically, our main results are as follows:
+\begin{enumerate}
+\item \emph{Non-commuting KL collapse (Theorem~\ref{thm:noncomm-kl}, unconditional):} Whenever $U \ne 0$, $\alpha_{\KL}^*(\mathbf{B}, \mathbf{c}) = 0$. Even among smooth, centered, strictly positive densities with covariance $I_n$ in geometric coordinates, a universal two-scale Gaussian mixture $X_\varepsilon = R_\varepsilon G$ achieves $\delta(X_\varepsilon) \le (C - 1) H_2(\varepsilon) \to 0$ while $D(X_\varepsilon \,\|\, \cE) \ge (1 - \frac{3}{2}\varepsilon)\ln(1/\varepsilon) - H_2(\varepsilon) \to +\infty$. This collapse occurs already for the classic simple three-line datum in $\R^2$ (Example~\ref{ex:three-lines}).
+\item \emph{Commuting KL stability with exact optimal constant (Theorem~\ref{thm:comm-kl}, unconditional):} Whenever $U = 0$ and $r \ge 2$, $\alpha_{\KL}^*(\mathbf{B}, \mathbf{c}) = 1$, and $D(X \,\|\, \cE) \le K_*\,\delta(X)$ holds \emph{globally} across the entire admissible domain with the exact, finite, dimension-free constant
+\begin{equation}\label{eq:Kstar-intro}
+K_* \;:=\; \max_{\substack{S \subseteq [r] \\ |S| \ge 2}} \frac{|S| - 1}{\sum_{j : A_j \cap S \ne \varnothing} c_j - 1}.
+\end{equation}
+The proof shifts the signed continuous entropy vector into a monotone polymatroid while preserving $\delta$ and total correlation, and applies normal polymatroid domination (Abo Khamis, Kolaitis, Ngo, and Suciu~\cite{AboKhamis2020PODS,AboKhamis2021TODS}). Sharpness holds both globally and locally as $\delta(X) \downarrow 0$ via Bernoulli-shifted uniform cubes. For Loomis--Whitney ($A_j = [r] \setminus \{j\}$, $c_j = \frac{1}{r-1}$), $K_* = (r-1)^2$; moreover, an explicit $r = 4$ datum (Example~\ref{ex:commuting-cases}) shows that $K_*$ can be strictly attained on a proper subset $S \subsetneq [r]$.
+\item \emph{Universal $W_2$ collapse and commuting dichotomy (Theorem~\ref{thm:w2-collapse}, unconditional):} Whenever $U \ne 0$ or $r \ge 2$, $\alpha_{W_2}^*(\mathbf{B}, \mathbf{c}) = 0$ even at fixed covariance $I_n$. The same mixture $X_\varepsilon = R_\varepsilon G$ witnesses $\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) > 0$ (explicitly $\ge \frac{1}{2}\sqrt{1 - 2/\pi} > 0.301$ when $U = 0, r \ge 2$). In the nontrivial commuting regime, this establishes a stark metric separation: global linear KL stability holds simultaneously with total $W_2$ collapse.
+\item \emph{Universal $L^1$ sharpness and pointwise Hellinger transfer (Theorem~\ref{thm:l1}, unconditional; Corollary~\ref{cor:noncomm-l1}, conditional):} For every nontrivial datum, bounded Gaussian density perturbations coupled with explicit Lipschitz functionals (a $5$-Lipschitz characteristic-function functional when $U \ne 0$ and a $3$-Lipschitz sign-covariance functional when $U = 0, r \ge 2$) prove $\alpha_{L^1}^* \le 1/2$. When $U = 0$ and $r \ge 2$, Pinsker's inequality~\cite{Pinsker1964} plus Theorem~\ref{thm:comm-kl} immediately gives $d_{L^1}(X, \cE) \le \sqrt{2K_*\,\delta(X)}$ and $\alpha_{L^1}^* = 1/2$ unconditionally. For general data, we prove an unconditional pointwise Hellinger-transfer theorem: any functional Hellinger stability bound $\inf_{(g_j)} a \sum_j c_j H(f_j, g_j)^2 \le 1 - Z$ implies joint entropic stability
+\[
+\inf_{Z \in \cE} H(p, p_Z) \;\le\; \left(1 + \sqrt{\frac{1}{a}\sum_{j=1}^m c_j^{-1}}\right)\sqrt{\delta(X)},
+\]
+and hence $L^1$ stability with exponent $1/2$ and twice that constant (without assuming attainment of the functional infimum). Conditioned transparently on Theorem~1.4 of the unrefereed preprint by Ammari~\cite{Ammari2026}, this yields $\alpha_{L^1}^* = 1/2$ for every nontrivial extremizable datum (Corollary~\ref{cor:noncomm-l1}).
+\end{enumerate}
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:prelim} formalizes the admissible domain, proves marginal entropy finiteness, and establishes the geometric reduction, Valdimarsson extremizer factorization, and $GL$-invariance of commutativity. Section~\ref{sec:noncomm-kl} proves Theorem~\ref{thm:noncomm-kl} (non-commuting KL collapse). Section~\ref{sec:comm-kl} proves Theorem~\ref{thm:comm-kl} (commuting KL stability and exact constant $K_*$) and presents concrete examples. Section~\ref{sec:w2} proves Theorem~\ref{thm:w2-collapse} (universal $W_2$ collapse). Section~\ref{sec:l1} proves Theorem~\ref{thm:l1} and Corollary~\ref{cor:noncomm-l1} ($L^1$ sharpness, commuting stability, and pointwise Hellinger transfer). Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Preliminaries, Geometric Reduction, and Extremizer Structure}\label{sec:prelim}
+
+Throughout the paper, all logarithms $\ln$ are natural, differential entropies and Kullback--Leibler (KL) divergences are measured in nats, $[k] := \{1, \dots, k\}$ for a positive integer $k$, and $x_+ := \max(x, 0)$. For $t \in (0, 1)$, $H_2(t) := -t\ln t - (1 - t)\ln(1 - t)$ denotes the binary Shannon entropy in nats. On $\R^d$, $\gamma_d(x) := (2\pi)^{-d/2}\exp(-\|x\|_2^2/2)$ denotes the standard Gaussian density, and $G_d \sim \N(0, I_d)$ a standard Gaussian random vector.
+
+\subsection{Brascamp--Lieb Data, Admissible Domain, and Stability Exponents}\label{sec:domain}
+
+A \emph{Brascamp--Lieb datum} $(\mathbf{B}, \mathbf{c})$ on $\R^n$ ($n \ge 1$) consists of surjective linear maps $B_j : \R^n \to \R^{n_j}$ and weights $c_j > 0$ for $j \in [m]$. Removing any trivial zero-dimensional output ($n_j = 0$) leaves $\BL(\mathbf{B}, \mathbf{c})$, the entropic deficit~\eqref{eq:bl-deficit}, and the extremizer set unchanged; we therefore assume $n_j \ge 1$ for all $j \in [m]$ without loss of generality. By~\cite{BCCT2008}, the datum is \emph{feasible} ($\BL(\mathbf{B}, \mathbf{c}) < \infty$) if and only if
+\begin{equation}\label{eq:bcct-feasibility}
+\sum_{j=1}^m c_j n_j = n
+\qquad\text{and}\qquad
+\sum_{j=1}^m c_j \dim(B_j V) \ge \dim V \quad \text{for every subspace } V \subseteq \R^n.
+\end{equation}
+A subspace $V \subseteq \R^n$ is \emph{critical} if equality holds in~\eqref{eq:bcct-feasibility}. The datum is \emph{extremizable} if~\eqref{eq:bl-functional} admits a tuple of nonnegative integrable functions $(f_1, \dots, f_m)$ with positive integrals attaining equality; by~\cite{BCCT2008}, extremizability is equivalent to the existence of centered Gaussian extremizers.
+
+For a random vector $X$ in $\R^n$ with Lebesgue density $p$, its differential entropy is $h(X) := -\int_{\R^n} p(x)\ln p(x)\,\dd x$ whenever the integral is well defined (including $\pm\infty$). To ensure that the deficit $\delta(X)$ in~\eqref{eq:bl-deficit} is a well-defined finite real number without indeterminate $\infty - \infty$ cancellations, we work on the admissible domain
+\[
+\cP_{\mathrm{adm}}(\R^n) := \big\{P_X : X \text{ has a Lebesgue density on } \R^n,\; \E[\|X\|_2^2] < \infty,\; h(X) \in (-\infty, +\infty)\big\}.
+\]
+
+\begin{lemma}[Domain Well-Posedness and Marginal Entropy Finiteness]\label{lem:domain}
+Let $X \in \cP_{\mathrm{adm}}(\R^n)$ and let $L : \R^n \to \R^d$ ($d \ge 1$) be any surjective linear map. Then $LX \in \cP_{\mathrm{adm}}(\R^d)$, i.e., $LX$ admits a Lebesgue density with $\E[\|LX\|_2^2] < \infty$ and $h(LX) \in (-\infty, +\infty)$. Consequently, for every feasible datum $(\mathbf{B}, \mathbf{c})$ and every $X \in \cP_{\mathrm{adm}}(\R^n)$, every term $h(B_j X)$ is finite and $\delta(X) \in [0, \infty)$ is well defined.
+\end{lemma}
+
+\begin{IEEEproof}
+Because $L$ is surjective, $LX$ admits a Lebesgue density by integrating the density of $X$ over the affine fibers of $L$, and $\E[\|LX\|_2^2] \le \|L\|_{\mathrm{op}}^2 \E[\|X\|_2^2] < \infty$. Since $L$ can be written as $A P$ for an invertible map $A : \R^d \to \R^d$ and an orthogonal projection $P : \R^n \to \R^d$ (identifying $(\ker L)^\perp \cong \R^d$ isometrically), and $h(A Y) = h(Y) + \ln|\det A|$, it suffices to treat an orthogonal projection $P$.
+
+Because $X$ has finite second moment and finite differential entropy, its relative entropy to the standard Gaussian $G_n \sim \N(0, I_n)$ is finite:
+\[
+D(X \,\|\, G_n) = -h(X) + \frac{n}{2}\ln(2\pi) + \frac{1}{2}\E[\|X\|_2^2] < \infty.
+\]
+By the data-processing inequality for KL divergence~\cite{CoverThomas2006}, $D(PX \,\|\, G_d) \le D(X \,\|\, G_n) < \infty$. Writing
+\[
+h(PX) = \frac{d}{2}\ln(2\pi) + \frac{1}{2}\E[\|PX\|_2^2] - D(PX \,\|\, G_d),
+\]
+both $\E[\|PX\|_2^2] \le \E[\|X\|_2^2] < \infty$ and $D(PX \,\|\, G_d) \in [0, \infty)$ are finite, forcing $h(PX) \in (-\infty, +\infty)$. (Nonnegativity $\delta(X) \ge 0$ follows from the deficit identity in Proposition~\ref{prop:geometric} below.)
+\end{IEEEproof}
+
+\begin{remark}[Necessity of Finite Entropy]\label{rem:finite-entropy}
+Finite second moment alone bounds $h(X)$ from above (by the Gaussian maximum-entropy principle~\cite{CoverThomas2006}) but does not prevent $h(X) = -\infty$. For instance, the one-dimensional probability density $p(x) = (x\ln^2 x)^{-1}$ on $(0, e^{-1})$ satisfies $\int_0^{e^{-1}} p(x)\,\dd x = 1$ and $\E[X^2] \le e^{-2}$, yet substituting $u = -\ln x$ gives $-h(X) = \int_1^\infty (u - 2\ln u) u^{-2}\,\dd u = +\infty$, rendering $\delta(X)$ an indeterminate difference even for the identity datum ($m = 1, B_1 = I_1, c_1 = 1$). Restricting to $\cP_{\mathrm{adm}}(\R^n)$ is thus the maximal domain on which the entropic deficit~\eqref{eq:bl-deficit} is everywhere well defined.
+\end{remark}
+
+Let $\cE := \{P_X \in \cP_{\mathrm{adm}}(\R^n) : \delta(X) = 0\}$ denote the set of admissible extremizing laws. For $X \in \cP_{\mathrm{adm}}(\R^n)$ with density $p$, we consider three distances to $\cE$:
+\begin{align*}
+D(X \,\|\, \cE) &:= \inf_{Z \in \cE} D(P_X \,\|\, P_Z), \\
+d_{L^1}(X, \cE) &:= \inf_{Z \in \cE} \|p - p_Z\|_1 = \inf_{Z \in \cE} \int_{\R^n} |p(x) - p_Z(x)|\,\dd x, \\
+W_2(X, \cE) &:= \inf_{Z \in \cE} W_2(P_X, P_Z),
+\end{align*}
+where $W_2(\mu, \nu) := \inf_{\Gamma} \big(\E_{(X, Y) \sim \Gamma}[\|X - Y\|_2^2]\big)^{1/2}$ is the quadratic Wasserstein distance over couplings $\Gamma$ of $(\mu, \nu)$. We also use the (unnormalized) Hellinger distance
+\[
+H(p, q) := \|\sqrt{p} - \sqrt{q}\|_2 = \left(\int_{\R^n} \big(\sqrt{p(x)} - \sqrt{q(x)}\big)^2\,\dd x\right)^{1/2},
+\]
+which satisfies $H(p, q)^2 \le \|p - q\|_1 \le 2 H(p, q)$ for all probability densities $p, q$ (the first inequality from $|\sqrt{p} - \sqrt{q}|^2 \le |p - q|$, and the second by Cauchy--Schwarz since $\|\sqrt{p} + \sqrt{q}\|_2^2 = 2 + 2\int \sqrt{pq} \le 4$).
+
+\begin{definition}[Stability Exponents]\label{def:exponents}
+For $\mathsf{d} \in \{D(\cdot \,\|\, \cE),\, d_{L^1}(\cdot, \cE),\, W_2(\cdot, \cE)\}$, the corresponding \emph{stability exponent} of an extremizable datum $(\mathbf{B}, \mathbf{c})$ is
+\begin{align*}
+\alpha_{\mathsf{d}}^*(\mathbf{B}, \mathbf{c}) := \sup\Bigl\{\alpha > 0 :{}& \exists K < \infty \text{ such that } \mathsf{d}(X, \cE) \le K\,\delta(X)^{\alpha} \\
+&\text{for all } X \in \cP_{\mathrm{adm}}(\R^n) \text{ with } \delta(X) \le 1\Bigr\},
+\end{align*}
+with the conventions $\sup \varnothing = 0$ and $\sup(0, \infty) = \infty$ (the latter occurring when $\cE = \cP_{\mathrm{adm}}(\R^n)$, i.e., $\delta \equiv 0$). We write $\alpha_{\KL}^*$, $\alpha_{L^1}^*$, and $\alpha_{W_2}^*$ for the three respective exponents.
+\end{definition}
+
+\subsection{Geometric Form, Valdimarsson Decomposition, and \texorpdfstring{$GL$}{GL}-Invariance}\label{sec:geometric}
+
+Two Brascamp--Lieb data $(\mathbf{B}, \mathbf{c})$ and $(\tilde{\mathbf{B}}, \mathbf{c})$ are \emph{$GL$-equivalent} if there exist invertible linear maps $A \in GL(\R^n)$ and $A_j \in GL(\R^{n_j})$ such that $\tilde{B}_j = A_j B_j A^{-1}$ for all $j \in [m]$. A datum is in \emph{geometric form} if each $B_j = P_j : \R^n \to E_j$ is an orthogonal projection onto a nonzero subspace $E_j \subseteq \R^n$ (equipped with the induced Euclidean metric), $\sum_{j=1}^m c_j P_j = I_n$, and $\BL(\mathbf{P}, \mathbf{c}) = 1$. Note that $\sum_{j=1}^m c_j P_j = I_n$ and $E_j \ne \{0\}$ automatically force $0 < c_j \le 1$ (evaluating $\langle v, \sum_k c_k P_k v \rangle = 1$ at any unit vector $v \in E_j$ yields $c_j \le 1$).
+
+Given a geometric datum $(\mathbf{P}, \mathbf{c})$, for each nonempty subset $J \subseteq [m]$ define the joint eigenspace
+\[
+V_J := \left(\bigcap_{j \in J} E_j\right) \cap \left(\bigcap_{j \notin J} E_j^\perp\right).
+\]
+Notice that $\bigcap_{j=1}^m E_j^\perp = \{0\}$ because $\sum_{j=1}^m c_j P_j = I_n$. Let $V_1, \dots, V_r$ be an enumeration of all \emph{nonzero} subspaces among $\{V_J : \varnothing \ne J \subseteq [m]\}$, indexed by their distinct nonempty eigenvalue patterns $J_1, \dots, J_r \subseteq [m]$. These subspaces are mutually orthogonal, and each $P_j$ acts as the identity on $V_i$ if $j \in J_i$ and as zero on $V_i$ if $j \notin J_i$. Define
+\begin{equation}\label{eq:decomp}
+U := \left(\bigoplus_{i=1}^r V_i\right)^\perp, \qquad A_j := \{i \in [r] : V_i \subseteq E_j\} = \{i \in [r] : j \in J_i\}, \qquad C := \sum_{j=1}^m c_j.
+\end{equation}
+
+Let $\cF_{\mathrm{ext}}$ denote the set of normalized functional extremizer tuples $(g_1, \dots, g_m)$ of a geometric datum, i.e., probability densities $g_j$ on $E_j$ satisfying $\int_{\R^n} \prod_{j=1}^m g_j(P_j x)^{c_j}\,\dd x = 1$.
+
+\begin{proposition}[Geometric Reduction, Extremizer Structure, and Invariance]\label{prop:geometric}
+Let $(\mathbf{B}, \mathbf{c})$ be an extremizable Brascamp--Lieb datum.
+\begin{enumerate}
+\item \emph{Deficit identity.} For any $X \in \cP_{\mathrm{adm}}(\R^n)$ with density $p$ and marginal densities $f_j$ of $B_j X$, let $F(x) := \BL(\mathbf{B}, \mathbf{c})^{-1}\prod_{j=1}^m f_j(B_j x)^{c_j}$ and $Z := \int_{\R^n} F(x)\,\dd x$. Then $Z \in (0, 1]$, and
+\begin{equation}\label{eq:deficit-identity}
+\delta(X) = D(p \,\|\, F/Z) + \ln(1/Z) \ge 0,
+\end{equation}
+with equality if and only if $Z = 1$ (so $(f_j)$ is a normalized functional extremizer) and $p = F$ a.e.
+\item \emph{Geometric reduction.} The datum $(\mathbf{B}, \mathbf{c})$ is $GL$-equivalent to a geometric datum $(\mathbf{P}, \mathbf{c})$ via invertible maps $A \in GL(\R^n)$ and $A_j \in GL(\R^{n_j})$. Under $\tilde{X} = AX$, the deficit $\delta$, KL divergence, and $L^1$ distance are exactly invariant, while $W_2$ changes by at most the positive bi-Lipschitz factors $\|A\|_{\mathrm{op}}$ and $\|A^{-1}\|_{\mathrm{op}}$. Hence all three stability exponents $\alpha_{\KL}^*$, $\alpha_{L^1}^*$, $\alpha_{W_2}^*$ are $GL$-invariants.
+\item \emph{Commutation and $GL$-invariance of $U = 0$.} In geometric form, $U = 0$ if and only if the projections $\{P_j\}_{j=1}^m$ pairwise commute. Moreover, whether $U = 0$ is independent of the choice of geometric normalization (i.e., a $GL$-invariant of $(\mathbf{B}, \mathbf{c})$). If $U \ne 0$ or $r \ge 2$, then $C = \sum_{j=1}^m c_j > 1$.
+\item \emph{Extremizer factorization, marginals, and truncation.} For every $(g_1, \dots, g_m) \in \cF_{\mathrm{ext}}$ of a geometric datum, the probability density $q(x) := \prod_{j=1}^m g_j(P_j x)^{c_j}$ has $P_j$-marginal $g_j$ a.e.\ for each $j \in [m]$ and factorizes a.e.\ as
+\begin{equation}\label{eq:valdimarsson-factor}
+q(x) = \gamma_U(x_U) \prod_{i=1}^r u_i(x_i),
+\end{equation}
+where $x = x_U + \sum_{i=1}^r x_i \in U \oplus \bigoplus_{i=1}^r V_i$, $\gamma_U$ is a nondegenerate Gaussian density on $U$ whose covariance commutes with each restricted projection $P_j|_U$, and each $u_i$ is a probability density on $V_i$. Conversely, every density $q$ of the form~\eqref{eq:valdimarsson-factor} arises from a tuple in $\cF_{\mathrm{ext}}$, belongs to $\cE$ if and only if every $u_i \in \cP_{\mathrm{adm}}(V_i)$, and is always an $L^1$-limit (hence Hellinger-limit) of a sequence $\{q_k\}_{k \ge 1} \subset \cE$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part 1:} For each $j$, $\{x : f_j(B_j x) = 0\} = B_j^{-1}(\{y : f_j(y) = 0\})$ has $P_X$-measure zero, so $F > 0$ $p$-a.e.\ and hence $Z = \int F > 0$; also $Z \le 1$ by~\eqref{eq:bl-functional} since $\int f_j = 1$. Using Lemma~\ref{lem:domain} to ensure all entropy terms are finite, we have
+\begin{align*}
+\delta(X) &= \int_{\{p > 0\}} p(x) \ln\frac{p(x)}{F(x)}\,\dd x \\
+&= \int_{\{p > 0\}} p(x) \ln\frac{p(x)}{F(x)/Z}\,\dd x + \ln\frac{1}{Z}
+= D(p \,\|\, F/Z) + \ln(1/Z) \ge 0.
+\end{align*}
+Since $D(p \,\|\, F/Z) \ge 0$ and $\ln(1/Z) \ge 0$, equality holds if and only if $Z = 1$ and $p = F$ a.e.
+
+\emph{Part 2:} By~\cite[Propositions~3.6 and~6.5]{BCCT2008}, every extremizable datum is $GL$-equivalent to a geometric datum $(\mathbf{P}, \mathbf{c})$. Under $\tilde{B}_j = A_j B_j A^{-1}$ and $\tilde{X} = AX$, the change-of-variables identity gives $\BL(\tilde{\mathbf{B}}, \mathbf{c}) = \BL(\mathbf{B}, \mathbf{c})\,|\det A|\prod_{j=1}^m |\det A_j|^{-c_j}$, whose logarithm cancels identically against $h(AX) - h(X) = \ln|\det A|$ and $h(A_j B_j X) - h(B_j X) = \ln|\det A_j|$ in~\eqref{eq:bl-deficit}. Both KL divergence and $L^1$ distance are invariant under diffeomorphisms, while for any coupling $(X, Z)$, $\|A^{-1}\|_{\mathrm{op}}^{-1}\|X - Z\|_2 \le \|AX - AZ\|_2 \le \|A\|_{\mathrm{op}}\|X - Z\|_2$, yielding bi-Lipschitz equivalence of $W_2$.
+
+\emph{Part 3:} Since each $P_j$ is an orthogonal projection (self-adjoint with spectrum in $\{0, 1\}$), the family $\{P_j\}_{j=1}^m$ pairwise commutes if and only if it is simultaneously orthogonally diagonalizable, which holds precisely when $\R^n = \bigoplus_{i=1}^r V_i$, i.e., $U = 0$.
+
+To verify that $C > 1$ whenever $U \ne 0$ or $r \ge 2$, suppose $C \le 1$. Then for every unit vector $v \in \R^n$, $1 = \langle v, \sum_j c_j P_j v \rangle = \sum_j c_j \|P_j v\|_2^2 \le \sum_j c_j = C \le 1$, forcing $C = 1$ and $\|P_j v\|_2 = 1$ for all $j$ and all unit $v$. Hence $P_j = I_n$ for every $j$, which yields $U = 0$ and $r = 1$.
+
+The $GL$-invariance of $U = 0$ follows immediately from Part~4 below: if $U = 0$ in one geometric form, then compactly supported product densities (e.g., uniform on $[-1, 1]^n$) belong to $\cE$, and invertible linear maps preserve compact support. Conversely, if $\tilde{U} \ne 0$ in some geometric form, then by~\eqref{eq:valdimarsson-factor} every $Z \in \cE$ has a nondegenerate Gaussian one-dimensional marginal along any unit vector in $\tilde{U}$, which has full support $\R$ and therefore cannot be compactly supported.
+
+\emph{Part 4:} First, let $(g_1, \dots, g_m) \in \cF_{\mathrm{ext}}$ and set $q(x) = \prod_{j=1}^m g_j(P_j x)^{c_j}$. To verify that $q$ has $P_k$-marginal $g_k$ a.e., let $b : E_k \to \R$ be any bounded measurable function. For $|t| < (2\|b\|_\infty)^{-1}$, replacing $g_k$ by $g_k(1 + t b)$ in~\eqref{eq:bl-functional} (with $\BL = 1$) yields
+\[
+\varphi(t) := \frac{\int_{\R^n} (1 + t b(P_k x))^{c_k} q(x)\,\dd x}{\left(1 + t \int_{E_k} b(y) g_k(y)\,\dd y\right)^{c_k}} \le 1 = \varphi(0).
+\]
+Because $b$ is bounded and $q \in L^1(\R^n)$, $g_k \in L^1(E_k)$, dominated convergence justifies differentiating $\varphi$ at $t = 0$. Since $t = 0$ is a local maximum and $c_k > 0$, $\varphi'(0) = 0$ yields $\int_{\R^n} b(P_k x) q(x)\,\dd x = \int_{E_k} b(y) g_k(y)\,\dd y$ for all bounded measurable $b$, proving that $g_k$ is a.e.\ the $P_k$-marginal of $q$.
+
+Next, observe that any critical subspace $W \subseteq \R^n$ of a geometric datum reduces every projection $P_j$: indeed, letting $P_W$ denote the orthogonal projection onto $W$,
+\[
+\dim W = \tr(P_W) = \sum_{j=1}^m c_j \tr(P_W P_j) \le \sum_{j=1}^m c_j \dim(P_j W) = \dim W,
+\]
+where $\tr(P_W P_j) = \sum_\ell \sigma_\ell(P_j|_W)^2 \le \dim(P_j W)$ because all singular values $\sigma_\ell(P_j|_W)$ lie in $[0, 1]$. Equality forces every nonzero singular value of $P_j|_W$ to equal $1$, so $P_j$ maps $W$ into $W$ and hence commutes with $P_W$.
+
+In Valdimarsson's characterization of extremizers~\cite[Theorem~12]{Valdimarsson2008}, the independent subspaces of $(\mathbf{P}, \mathbf{c})$ are precisely the nonzero simultaneous eigenspaces $V_1, \dots, V_r$, and their orthogonal complement $U$ decomposes orthogonally into minimal critical subspaces $U = \bigoplus_{\ell} K_\ell$ (each reducing every $P_j$). By~\cite[Theorem~12]{Valdimarsson2008}, any normalized functional extremizer tuple $(g_j)$ produces $q(x) = \prod_{j=1}^m g_j(P_j x)^{c_j}$ of the form
+\[
+q(x) = \exp\!\left(-\sum_\ell d_\ell \langle x_\ell, x_\ell + b_\ell \rangle + \text{const}\right) \prod_{i=1}^r u_i(x_i)
+\]
+for scalars $d_\ell > 0$, vectors $b_\ell \in K_\ell$, and normalized measurable densities $u_i$ on $V_i$: each independent factor $u_i(x_i)$ accumulates total exponent $\sum_{j \in J_i} c_j = 1$ (restricting $\sum_j c_j P_j = I_n$ to $V_i$), while on each $K_\ell$ the projected quadratic forms sum via $\sum_{j=1}^m c_j \|P_j x_\ell\|_2^2 = \|x_\ell\|_2^2$ to a scalar quadratic form with covariance $(2 d_\ell)^{-1} I_{K_\ell}$, so the resulting Gaussian covariance $\Sigma_U = \sum_\ell (2 d_\ell)^{-1} P_{K_\ell}$ commutes with every $P_j|_U$. This establishes~\eqref{eq:valdimarsson-factor} and its converse (from the converse direction of~\cite[Theorem~12]{Valdimarsson2008}).
+
+By Part~1, a product density $q = \gamma_U \prod_{i=1}^r u_i$ lies in $\cE$ if and only if $q \in \cP_{\mathrm{adm}}(\R^n)$, which (since $\gamma_U \in \cP_{\mathrm{adm}}(U)$ and second moments and entropies add across independent orthogonal blocks) holds if and only if every $u_i \in \cP_{\mathrm{adm}}(V_i)$. Finally, for an arbitrary normalized functional extremizer $q = \gamma_U \prod_{i=1}^r u_i$, define the truncated densities $u_{i,k}(x_i) := Z_{i,k}^{-1} u_i(x_i)\1_{\{\|x_i\|_2 \le k,\, u_i(x_i) \le k\}}$ for $k$ sufficiently large that $Z_{i,k} > 0$. Each $u_{i,k}$ is bounded and compactly supported, so it has finite second moment and finite differential entropy ($-\ln(Z_{i,k}^{-1} k) \le h(u_{i,k}) \le \ln \operatorname{Vol}(B_k)$), hence $q_k := \gamma_U \prod_{i=1}^r u_{i,k} \in \cE$. By dominated convergence, $\|u_{i,k} - u_i\|_1 \to 0$ as $k \to \infty$, whence $\|q_k - q\|_1 \le \sum_{i=1}^r \|u_{i,k} - u_i\|_1 \to 0$ and $H(q_k, q)^2 \le \|q_k - q\|_1 \to 0$.
+\end{IEEEproof}
+
+\section{Non-Commuting Relative-Entropy Collapse}\label{sec:noncomm-kl}
+
+Whenever the geometric projections fail to commute ($U \ne 0$), every extremizer is forced to have a nondegenerate Gaussian marginal along any unit vector in $U$. We now show that this single Gaussian constraint causes complete collapse of relative-entropy stability---even if the covariance matrix is fixed to $I_n$ and the density is smooth and strictly positive.
+
+\begin{theorem}[Non-Commuting KL Collapse]\label{thm:noncomm-kl}
+Let $(\mathbf{B}, \mathbf{c})$ be an extremizable Brascamp--Lieb datum whose geometric form satisfies $U \ne 0$ (equivalently, its geometric projections $\{P_j\}_{j=1}^m$ do not pairwise commute). Then $\alpha_{\KL}^*(\mathbf{B}, \mathbf{c}) = 0$. More specifically, in geometric coordinates there exists a family $\{X_\varepsilon\}_{\varepsilon \in (0, 1/2)} \subset \cP_{\mathrm{adm}}(\R^n)$ of centered random vectors with smooth, strictly positive densities and identity covariance $\Cov(X_\varepsilon) = I_n$ satisfying
+\begin{equation}\label{eq:noncomm-deficit}
+0 \;\le\; \delta(X_\varepsilon) \;\le\; (C - 1) H_2(\varepsilon) \;\xrightarrow{\;\varepsilon \downarrow 0\;}\; 0
+\end{equation}
+(where $C = \sum_{j=1}^m c_j > 1$), whereas
+\begin{equation}\label{eq:noncomm-kl}
+D(X_\varepsilon \,\|\, \cE) \;\ge\; \left(1 - \frac{3}{2}\varepsilon\right)\ln\frac{1}{\varepsilon} - H_2(\varepsilon) \;\xrightarrow{\;\varepsilon \downarrow 0\;}\; +\infty.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:geometric}, we work in geometric coordinates where $\sum_{j=1}^m c_j P_j = I_n$, $\BL = 1$, and $C > 1$. For $\varepsilon \in (0, 1/2)$, set
+\begin{equation}\label{eq:b-eps}
+b_\varepsilon := \sqrt{\frac{1 - (1 - \varepsilon)\varepsilon^2}{\varepsilon}} > 0
+\end{equation}
+(the numerator satisfies $1 - (1 - \varepsilon)\varepsilon^2 > 7/8 > 0$), and define a two-point random scale $R_\varepsilon$ taking value $\varepsilon$ with probability $1 - \varepsilon$ and value $b_\varepsilon$ with probability $\varepsilon$. Let $G \sim \N(0, I_n)$ be independent of $R_\varepsilon$, and set $X_\varepsilon := R_\varepsilon G$.
+
+Clearly $X_\varepsilon$ is centered with smooth, strictly positive two-component Gaussian mixture density, finite differential entropy, and covariance
+\[
+\Cov(X_\varepsilon) = \E[R_\varepsilon^2]\, I_n = \big((1 - \varepsilon)\varepsilon^2 + \varepsilon b_\varepsilon^2\big) I_n = I_n.
+\]
+Thus $X_\varepsilon \in \cP_{\mathrm{adm}}(\R^n)$.
+
+\emph{Upper bound on the deficit.} Let $P : \R^n \to \R^d$ be any rank-$d$ orthogonal projection. Conditioned on $R_\varepsilon = \rho \in \{\varepsilon, b_\varepsilon\}$, we have $PX_\varepsilon \mid (R_\varepsilon = \rho) \sim \N(0, \rho^2 I_d)$, which has differential entropy $h(G_d) + d\ln\rho$. Hence
+\begin{equation}\label{eq:scale-entropy}
+h(P X_\varepsilon) = h(P X_\varepsilon \mid R_\varepsilon) + I(R_\varepsilon; P X_\varepsilon) = h(G_d) + d\,\E[\ln R_\varepsilon] + I(R_\varepsilon; P X_\varepsilon),
+\end{equation}
+where all terms are finite by Lemma~\ref{lem:domain}. Applying~\eqref{eq:scale-entropy} to each $P_j$ (of rank $n_j$) and to $I_n$ (of rank $n$), the scaling balance $\sum_{j=1}^m c_j n_j = n$ cancels both the $h(G_{n_j}) = \frac{n_j}{2}\ln(2\pi e)$ terms and the $n_j\,\E[\ln R_\varepsilon]$ terms identically, leaving
+\[
+\delta(X_\varepsilon) = \sum_{j=1}^m c_j\, I(R_\varepsilon; P_j X_\varepsilon) - I(R_\varepsilon; X_\varepsilon).
+\]
+By the data-processing inequality, $I(R_\varepsilon; P_j X_\varepsilon) \le I(R_\varepsilon; X_\varepsilon) \le H(R_\varepsilon) = H_2(\varepsilon)$ for every $j \in [m]$. Therefore,
+\[
+0 \le \delta(X_\varepsilon) \le \left(\sum_{j=1}^m c_j - 1\right) I(R_\varepsilon; X_\varepsilon) \le (C - 1) H_2(\varepsilon),
+\]
+proving~\eqref{eq:noncomm-deficit}.
+
+\emph{Lower bound on the KL distance.} Since $U \ne 0$, pick a unit vector $e \in U$, and set $Y_\varepsilon := \langle e, X_\varepsilon \rangle \stackrel{d}{=} R_\varepsilon G_1$, where $G_1 \sim \N(0, 1)$ is independent of $R_\varepsilon$. Notice $\E[Y_\varepsilon] = 0$ and $\E[Y_\varepsilon^2] = \E[R_\varepsilon^2]\E[G_1^2] = 1$. For any $Z \in \cE$, Proposition~\ref{prop:geometric}(4) implies that $\langle e, Z \rangle \sim \N(\mu, \sigma^2)$ for some $\mu \in \R$ and $\sigma > 0$. By KL data processing under the linear functional $x \mapsto \langle e, x \rangle$,
+\[
+D(X_\varepsilon \,\|\, Z) \ge D(Y_\varepsilon \,\|\, \N(\mu, \sigma^2)).
+\]
+Direct expansion of the Gaussian cross-entropy for the zero-mean, unit-variance variable $Y_\varepsilon$ yields the Pythagorean identity
+\begin{align*}
+D(Y_\varepsilon \,\|\, \N(\mu, \sigma^2))
+&= -h(Y_\varepsilon) + \frac{1}{2}\ln(2\pi\sigma^2) + \frac{1 + \mu^2}{2\sigma^2} \\
+&= D(Y_\varepsilon \,\|\, G_1) + \frac{1}{2}\left(\ln\sigma^2 + \frac{1 + \mu^2}{\sigma^2} - 1\right) \;\ge\; D(Y_\varepsilon \,\|\, G_1),
+\end{align*}
+since $\ln t + t^{-1} - 1 \ge 0$ for all $t > 0$. Applying~\eqref{eq:scale-entropy} with $d = 1$ gives
+\[
+D(Y_\varepsilon \,\|\, G_1) = h(G_1) - h(Y_\varepsilon) = -\E[\ln R_\varepsilon] - I(R_\varepsilon; Y_\varepsilon).
+\]
+Now $b_\varepsilon < \varepsilon^{-1/2}$ implies $\ln b_\varepsilon < \frac{1}{2}\ln(1/\varepsilon)$, so
+\[
+-\E[\ln R_\varepsilon] = (1 - \varepsilon)\ln\frac{1}{\varepsilon} - \varepsilon \ln b_\varepsilon > \left(1 - \frac{3}{2}\varepsilon\right)\ln\frac{1}{\varepsilon}.
+\]
+Combining this with $I(R_\varepsilon; Y_\varepsilon) \le H(R_\varepsilon) = H_2(\varepsilon)$ and taking the infimum over $Z \in \cE$ establishes~\eqref{eq:noncomm-kl}. Because $\delta(X_\varepsilon) \to 0$ while $D(X_\varepsilon \,\|\, \cE) \to +\infty$, no inequality $D(X \,\|\, \cE) \le K\,\delta(X)^\alpha$ can hold for any $\alpha > 0$ and $K < \infty$; hence $\alpha_{\KL}^*(\mathbf{B}, \mathbf{c}) = 0$.
+\end{IEEEproof}
+
+\begin{remark}[Mechanism of Collapse]\label{rem:two-scale}
+The construction $X_\varepsilon = R_\varepsilon G$ extends the two-scale EPI obstruction of~\cite[Eq.~(12)]{CourtadeFathiPananjady2018} to arbitrary geometric Brascamp--Lieb data by letting the narrow scale vanish ($\varepsilon \downarrow 0$) while tying all coordinates to a single common scale label $R_\varepsilon$. Because $\sum_j c_j n_j = n$, the diverging scale entropy $\E[\ln R_\varepsilon]$ cancels identically in $\delta(X_\varepsilon)$, leaving only a multiple of the binary label entropy $H_2(\varepsilon) \to 0$. Yet the rare probability-$\varepsilon$ broad component holds nearly all the variance, pinning the optimal Gaussian approximation at variance $1$ and forcing the KL divergence to diverge logarithmically.
+\end{remark}
+
+\begin{example}[Simple Three-Line Datum in $\R^2$]\label{ex:three-lines}
+Consider $n = 2$, $m = 3$, weights $c_1 = c_2 = c_3 = 2/3$, and orthogonal projections $P_1, P_2, P_3$ onto the three one-dimensional lines in $\R^2$ at angles $0$, $\pi/3$, and $2\pi/3$. Then $P_1 + P_2 + P_3 = \frac{3}{2}I_2$, so $\sum_{j=1}^3 c_j P_j = I_2$ and $C = 2$. Every one-dimensional subspace $V \subset \R^2$ is orthogonal to at most one of the three lines, so $\sum_{j=1}^3 c_j \dim(P_j V) \ge \frac{4}{3} > 1 = \dim V$; thus the datum is \emph{simple} (no proper nonzero critical subspaces, $r = 0$, $U = \R^2$) and every extremizer is Gaussian. Theorem~\ref{thm:noncomm-kl} shows that even for this prototypical simple datum, $\delta(X_\varepsilon) \le H_2(\varepsilon) \to 0$ while $D(X_\varepsilon \,\|\, \cE) \to +\infty$ at fixed covariance $I_2$, so $\alpha_{\KL}^* = 0$.
+\end{example}
+
+\section{Commuting Relative-Entropy Stability and Exact Optimal Constant}\label{sec:comm-kl}
+
+When the geometric projections pairwise commute ($U = 0$), the situation reverses completely: relative-entropy stability not only holds, it holds \emph{globally} with optimal linear exponent $1$ and an explicit, dimension-free combinatorial constant.
+
+\begin{theorem}[Commuting KL Stability and Sharp Constant]\label{thm:comm-kl}
+Let $(\mathbf{B}, \mathbf{c})$ be an extremizable Brascamp--Lieb datum whose geometric form satisfies $U = 0$ (equivalently, its geometric projections $\{P_j\}_{j=1}^m$ pairwise commute), with nonzero simultaneous eigenspaces $V_1, \dots, V_r$ and block incidence sets $A_j = \{i \in [r] : V_i \subseteq E_j\}$.
+\begin{enumerate}
+\item[(a)] If $r \le 1$, then $\delta(X) = 0$ for every $X \in \cP_{\mathrm{adm}}(\R^n)$, so $\cE = \cP_{\mathrm{adm}}(\R^n)$ and $\alpha_{\KL}^* = \alpha_{L^1}^* = \alpha_{W_2}^* = \infty$.
+\item[(b)] If $r \ge 2$, then $\alpha_{\KL}^*(\mathbf{B}, \mathbf{c}) = 1$. Moreover, the linear stability inequality
+\begin{equation}\label{eq:comm-kl-bound}
+D(X \,\|\, \cE) \;\le\; K_*\,\delta(X)
+\end{equation}
+holds globally for every $X \in \cP_{\mathrm{adm}}(\R^n)$ with the finite, strictly positive, dimension-free constant
+\begin{equation}\label{eq:Kstar}
+K_* \;:=\; \max_{\substack{S \subseteq [r] \\ |S| \ge 2}} \frac{|S| - 1}{\sum_{j : A_j \cap S \ne \varnothing} c_j - 1} \;\in\; (0, \infty).
+\end{equation}
+Furthermore, $K_*$ is sharp both globally and locally as $\delta(X) \downarrow 0$: there exists a family $\{X_t\}_{t \in (0, 1/2)} \subset \cP_{\mathrm{adm}}(\R^n)$ satisfying $\delta(X_t) > 0$, $\lim_{t \downarrow 0} \delta(X_t) = 0$, and $D(X_t \,\|\, \cE) = K_*\,\delta(X_t)$ for every $t \in (0, 1/2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Work in geometric coordinates where $\R^n = \bigoplus_{i=1}^r V_i$ and $E_j = \bigoplus_{i \in A_j} V_i$. Restricting $\sum_{j=1}^m c_j P_j = I_n$ to each nonzero subspace $V_i$ yields the exact fractional-partition balance identity
+\begin{equation}\label{eq:block-balance}
+\sum_{j : i \in A_j} c_j = 1 \qquad \forall i \in [r].
+\end{equation}
+
+\emph{Proof of (a):} Since $n \ge 1$ and $\R^n = \bigoplus_{i=1}^r V_i$, $r \le 1$ forces $r = 1$, $V_1 = \R^n$, and $P_j = I_n$ for all $j \in [m]$. By~\eqref{eq:block-balance}, $\sum_{j=1}^m c_j = 1$, so $\delta(X) = (\sum_{j=1}^m c_j - 1) h(X) = 0$ identically on $\cP_{\mathrm{adm}}(\R^n)$. Hence every admissible law belongs to $\cE$, and all three distances vanish identically, giving $\alpha_{\KL}^* = \alpha_{L^1}^* = \alpha_{W_2}^* = \infty$.
+
+\emph{Proof of (b):} Assume now $r \ge 2$. Write any $X \in \cP_{\mathrm{adm}}(\R^n)$ in block coordinates as $X = (X_1, \dots, X_r)$ with $X_i \in V_i$, and for $T \subseteq [r]$ write $X_T := (X_i)_{i \in T}$, $h_T := h(X_T)$ (with $h_\varnothing := 0$). By Lemma~\ref{lem:domain}, every $h_T$ is finite.
+
+\emph{Step 1: Reduction to total correlation.} By Proposition~\ref{prop:geometric}(4) with $U = 0$, $\cE$ consists precisely of admissible block-product laws $Q = \bigotimes_{i=1}^r Q_i$ on $\bigoplus_{i=1}^r V_i$. Since each marginal $P_{X_i}$ lies in $\cP_{\mathrm{adm}}(V_i)$ by Lemma~\ref{lem:domain}, the marginal product $P^\otimes := \bigotimes_{i=1}^r P_{X_i}$ belongs to $\cE$. For any $Q = \bigotimes_{i=1}^r Q_i \in \cE$ with $D(P_X \,\|\, Q) < \infty$, the KL chain-rule decomposition gives
+\[
+D(P_X \,\|\, Q) = D(P_X \,\|\, P^\otimes) + \sum_{i=1}^r D(P_{X_i} \,\|\, Q_i) \ge D(P_X \,\|\, P^\otimes),
+\]
+with equality at $Q = P^\otimes$. Consequently,
+\begin{equation}\label{eq:kl-is-tc}
+D(X \,\|\, \cE) = D(P_X \,\|\, P^\otimes) = \sum_{i=1}^r h_{\{i\}} - h_{[r]} =: T_c(X).
+\end{equation}
+
+\emph{Step 2: Finiteness and positivity of $K_*$.} Let $S \subseteq [r]$ satisfy $|S| \ge 2$, and pick distinct $a, b \in S$. By definition of the simultaneous eigenspaces $V_1, \dots, V_r$, their eigenvalue patterns $J_a = \{j \in [m] : a \in A_j\}$ and $J_b = \{j \in [m] : b \in A_j\}$ are distinct. Since $\sum_{j \in J_a} c_j = \sum_{j \in J_b} c_j = 1$ by~\eqref{eq:block-balance} and every $c_j > 0$, neither $J_a \subseteq J_b$ nor $J_b \subseteq J_a$ can hold. Hence $J_b \setminus J_a \ne \varnothing$, and therefore
+\[
+\sum_{j : A_j \cap S \ne \varnothing} c_j \;\ge\; \sum_{j \in J_a \cup J_b} c_j \;=\; 1 + \sum_{j \in J_b \setminus J_a} c_j \;>\; 1.
+\]
+Thus every denominator in~\eqref{eq:Kstar} is strictly positive, so $K_* \in (0, \infty)$.
+
+\emph{Step 3: Global upper bound via polymatroid shift and normal domination.} Because differential entropies can be negative and non-monotone in $T$, set
+\[
+M := \max\!\left\{0,\; \max_{T \subsetneq [r],\, i \notin T} \big(h_T - h_{T \cup \{i\}}\big),\; \max_{i \in [r]} (-h_{\{i\}})\right\} \in [0, \infty),
+\]
+and define the shifted set function $\tilde{h}(T) := h_T + M |T|$ for $T \subseteq [r]$. We check that $\tilde{h}$ is a polymatroid on $[r]$:
+\begin{itemize}
+\item $\tilde{h}(\varnothing) = 0$;
+\item \emph{Monotonicity:} for $T \subsetneq [r]$ and $i \notin T$, $\tilde{h}(T \cup \{i\}) - \tilde{h}(T) = h_{T \cup \{i\}} - h_T + M \ge 0$, and $\tilde{h}(\{i\}) = h_{\{i\}} + M \ge 0$;
+\item \emph{Submodularity:} since $|A| + |B| = |A \cup B| + |A \cap B|$, for all $A, B \subseteq [r]$,
+\[
+\tilde{h}(A) + \tilde{h}(B) - \tilde{h}(A \cup B) - \tilde{h}(A \cap B) = h_A + h_B - h_{A \cup B} - h_{A \cap B} = I(X_{A \setminus B}; X_{B \setminus A} \mid X_{A \cap B}) \ge 0,
+\]
+where the last equality holds with finite terms by Lemma~\ref{lem:domain} and nonnegativity of conditional mutual information.
+\end{itemize}
+Furthermore, by~\eqref{eq:block-balance}, $\sum_{j=1}^m c_j |A_j| = \sum_{i=1}^r \sum_{j : i \in A_j} c_j = r = |[r]|$, so shifting by $M |T|$ leaves both linear functionals $\delta$ and $T_c$ identically unchanged:
+\[
+\delta(\tilde{h}) := \sum_{j=1}^m c_j \tilde{h}(A_j) - \tilde{h}([r]) = \delta(X),
+\qquad
+T_c(\tilde{h}) := \sum_{i=1}^r \tilde{h}(\{i\}) - \tilde{h}([r]) = T_c(X).
+\]
+
+Now apply the normal polymatroid domination lemma of Abo Khamis, Kolaitis, Ngo, and Suciu~\cite[Lemma~3.10]{AboKhamis2020PODS} (journal version~\cite[Lemma~3.13]{AboKhamis2021TODS}): for every polymatroid $\tilde{h} : 2^{[r]} \to \R_{\ge 0}$, there exists a \emph{normal polymatroid}
+\[
+g(T) = \sum_{\varnothing \ne S \subseteq [r]} \alpha_S e_S(T),
+\qquad \alpha_S \ge 0,
+\qquad e_S(T) := \1_{\{S \cap T \ne \varnothing\}}
+\]
+(in the notation of~\cite{AboKhamis2021TODS}, $e_S$ is the step function with zero-set $[r] \setminus S$) satisfying
+\begin{equation}\label{eq:normal-dom}
+g(T) \le \tilde{h}(T) \quad \forall T \subseteq [r],
+\qquad
+g(\{i\}) = \tilde{h}(\{i\}) \quad \forall i \in [r],
+\qquad
+g([r]) = \tilde{h}([r]).
+\end{equation}
+Because $c_j > 0$ for all $j \in [m]$, the properties~\eqref{eq:normal-dom} immediately imply $\delta(g) \le \delta(\tilde{h}) = \delta(X)$ and $T_c(g) = T_c(\tilde{h}) = T_c(X)$. On each basis step function $e_S$ ($\varnothing \ne S \subseteq [r]$), direct evaluation gives
+\[
+T_c(e_S) = \sum_{i=1}^r \1_{\{i \in S\}} - 1 = |S| - 1,
+\qquad
+\delta(e_S) = \sum_{j=1}^m c_j \1_{\{A_j \cap S \ne \varnothing\}} - 1 = \sum_{j : A_j \cap S \ne \varnothing} c_j - 1.
+\]
+When $|S| = 1$, say $S = \{i\}$, both vanish by~\eqref{eq:block-balance}: $T_c(e_{\{i\}}) = 0$ and $\delta(e_{\{i\}}) = 0$. When $|S| \ge 2$, the definition~\eqref{eq:Kstar} of $K_*$ yields $T_c(e_S) \le K_*\,\delta(e_S)$. By linearity and $\alpha_S \ge 0$,
+\[
+D(X \,\|\, \cE) = T_c(g) = \sum_{\varnothing \ne S \subseteq [r]} \alpha_S T_c(e_S) \le K_* \sum_{\varnothing \ne S \subseteq [r]} \alpha_S \delta(e_S) = K_*\,\delta(g) \le K_*\,\delta(X),
+\]
+establishing~\eqref{eq:comm-kl-bound} globally on $\cP_{\mathrm{adm}}(\R^n)$ and hence $\alpha_{\KL}^* \ge 1$.
+
+\emph{Step 4: Global and local sharpness.} Let $S \subseteq [r]$ ($|S| \ge 2$) achieve the maximum in~\eqref{eq:Kstar}. Write $d_i := \dim V_i \ge 1$, identify $V_i \cong \R^{d_i}$ isometrically, and let $e_{i,1} \in V_i$ denote the first standard basis vector. For $t \in (0, 1/2)$, take mutually independent random variables $B \sim \Bern(t)$ and $U_i \sim \Unif([0, 1]^{d_i})$ ($i \in [r]$), and define $X_t = (X_{t,1}, \dots, X_{t,r})$ by
+\[
+X_{t,i} := \begin{cases}
+U_i + 2 B e_{i,1}, & i \in S, \\
+U_i, & i \notin S.
+\end{cases}
+\]
+Each $X_t$ is compactly supported with bounded density, so $X_t \in \cP_{\mathrm{adm}}(\R^n)$. For any subset $T \subseteq [r]$:
+\begin{itemize}
+\item If $T \cap S = \varnothing$, then $X_{t, T} = (U_i)_{i \in T}$ is uniform on a unit cube of volume $1$, so $h(X_{t, T}) = 0$.
+\item If $T \cap S \ne \varnothing$, choose $i_0 \in T \cap S$. Because $[0, 1]$ and $[2, 3]$ are disjoint, the first coordinate of $X_{t, i_0}$ determines $B$ almost surely, so $I(B; X_{t, T}) = H(B) = H_2(t)$. Conditioned on $B = b \in \{0, 1\}$, $X_{t, T}$ is uniform on a translated unit cube of volume $1$, so $h(X_{t, T} \mid B) = 0$. Thus $h(X_{t, T}) = h(X_{t, T} \mid B) + I(B; X_{t, T}) = H_2(t)$.
+\end{itemize}
+Hence $h(X_{t, T}) = H_2(t)\,e_S(T)$ identically for all $T \subseteq [r]$. It follows that
+\[
+\delta(X_t) = H_2(t)\,\delta(e_S) > 0,
+\qquad
+D(X_t \,\|\, \cE) = T_c(X_t) = H_2(t)\,T_c(e_S) = K_*\,\delta(X_t).
+\]
+As $t \downarrow 0$, we have $\delta(X_t) \downarrow 0$ while $D(X_t \,\|\, \cE) / \delta(X_t) \equiv K_*$. This proves simultaneously that no exponent $\alpha > 1$ is admissible (so $\alpha_{\KL}^* = 1$) and that $K_*$ is sharp both globally and locally.
+\end{IEEEproof}
+
+\begin{remark}[$GL$-Invariance and Dimension Independence of $K_*$]\label{rem:Kstar-invariance}
+Because $K_*$ equals the supremum of $D(X \,\|\, \cE) / \delta(X)$ over $X \in \cP_{\mathrm{adm}}(\R^n) \setminus \cE$ by Theorem~\ref{thm:comm-kl} and both $D(X \,\|\, \cE)$ and $\delta(X)$ are $GL$-invariants (Proposition~\ref{prop:geometric}(2)), the combinatorial constant $K_*$ is automatically invariant across all geometric normalizations of a commuting datum and depends only on the weighted incidence hypergraph $(\{A_j\}, \mathbf{c})$, not on the block dimensions $\dim V_i$. Note also that while~\cite[Theorem~3]{Jakhar2025} bounds each individual singleton-versus-complement mutual information $I(X_i; X_{[r] \setminus \{i\}})$ in terms of the fractional subadditivity gap, Theorem~\ref{thm:comm-kl} determines the exact optimal constant for the full total correlation $T_c(X)$.
+\end{remark}
+
+\begin{example}[Loomis--Whitney and Strict Proper-Subset Maximizers]\label{ex:commuting-cases}
+Two concrete commuting families illustrate the behavior of $K_*$:
+\begin{enumerate}
+\item \emph{Loomis--Whitney / Han's inequality:} Let $r \ge 2$, $A_j = [r] \setminus \{j\}$, and $c_j = \frac{1}{r - 1}$ for $j \in [r]$. Every $S \subseteq [r]$ with $|S| \ge 2$ intersects all $r$ sets $A_j$, so the denominator in~\eqref{eq:Kstar} equals $\frac{r}{r - 1} - 1 = \frac{1}{r - 1}$ independently of $S$. Maximizing the numerator $|S| - 1$ at $S = [r]$ gives the sharp dimension-free constant $K_* = (r - 1)^2$.
+\item \emph{Strict proper-subset maximizer ($r = 4$):} Take $r = 4$ blocks with $A_1 = \{1, 2\}$, $A_2 = \{1, 3\}$, $A_3 = \{2, 3\}$, $A_4 = \{4\}$ and weights $\mathbf{c} = (1/2, 1/2, 1/2, 1)$. Every block has incident weight $1$ and distinct eigenvalue pattern. Evaluating the ratio in~\eqref{eq:Kstar}:
+\begin{itemize}
+\item on the proper subset $S = \{1, 2, 3\}$: $A_1, A_2, A_3$ meet $S$ (total weight $3/2$), yielding $\frac{3 - 1}{3/2 - 1} = 4$;
+\item on the full set $S = \{1, 2, 3, 4\}$: all four sets meet $S$ (total weight $5/2$), yielding only $\frac{4 - 1}{5/2 - 1} = 2$;
+\item on pairs $\{a, b\} \subset \{1, 2, 3\}$: ratio $\frac{1}{3/2 - 1} = 2$; on pairs $\{a, 4\}$: ratio $\frac{1}{2 - 1} = 1$; on triples $\{a, b, 4\}$: ratio $\frac{2}{5/2 - 1} = \frac{4}{3}$.
+\end{itemize}
+Thus $K_* = 4$ is attained \emph{uniquely} on the proper subset $S = \{1, 2, 3\} \subsetneq [4]$, showing that optimization over all subsets $|S| \ge 2$ in~\eqref{eq:Kstar} is genuinely necessary.
+\end{enumerate}
+\end{example}
+
+\section{Universal \texorpdfstring{$W_2$}{W2} Collapse}\label{sec:w2}
+
+In stark contrast to the KL dichotomy between Theorems~\ref{thm:noncomm-kl} and~\ref{thm:comm-kl}, quadratic Wasserstein stability fails universally across \emph{every} nontrivial extremizable Brascamp--Lieb datum, even when the covariance matrix is fixed to $I_n$.
+
+\begin{theorem}[Universal $W_2$ Collapse]\label{thm:w2-collapse}
+Let $(\mathbf{B}, \mathbf{c})$ be a nontrivial extremizable Brascamp--Lieb datum (i.e., either $U \ne 0$ or $U = 0$ with $r \ge 2$ in geometric form). Then $\alpha_{W_2}^*(\mathbf{B}, \mathbf{c}) = 0$. Specifically, in geometric coordinates the covariance-$I_n$ family $\{X_\varepsilon\}_{\varepsilon \in (0, 1/2)} \subset \cP_{\mathrm{adm}}(\R^n)$ of Theorem~\ref{thm:noncomm-kl} satisfies $\delta(X_\varepsilon) \le (C - 1) H_2(\varepsilon) \to 0$ as $\varepsilon \downarrow 0$, while:
+\begin{enumerate}
+\item[(a)] if $U \ne 0$, then $\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) > 0$;
+\item[(b)] if $U = 0$ and $r \ge 2$, then
+\begin{equation}\label{eq:w2-comm-lower}
+\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) \;\ge\; \frac{1}{2}\sqrt{1 - \frac{2}{\pi}} \;>\; 0.301.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:geometric}(2)--(3), we work in geometric coordinates where $C > 1$. Let $X_\varepsilon = R_\varepsilon G$ be the exact two-scale Gaussian mixture from Theorem~\ref{thm:noncomm-kl}, which satisfies $\Cov(X_\varepsilon) = I_n$ and $\delta(X_\varepsilon) \le (C - 1) H_2(\varepsilon) \to 0$ as $\varepsilon \downarrow 0$ (the deficit upper bound in Theorem~\ref{thm:noncomm-kl} uses only geometricity and scaling balance, not $U \ne 0$).
+
+\emph{Proof of (a) ($U \ne 0$):} Choose a unit vector $e \in U$. Because $x \mapsto \langle e, x \rangle$ is $1$-Lipschitz, contracting $W_2$ under projections yields
+\[
+W_2(X_\varepsilon, Z) \ge W_2\big(\langle e, X_\varepsilon \rangle,\, \langle e, Z \rangle\big) = W_2\big(R_\varepsilon G_1,\, \N(\mu_Z, \sigma_Z^2)\big)
+\]
+for every $Z \in \cE$, where $\langle e, Z \rangle \sim \N(\mu_Z, \sigma_Z^2)$ by Proposition~\ref{prop:geometric}(4). Suppose for contradiction that $\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) = 0$. Then there exist sequences $\varepsilon_k \downarrow 0$ and $Z_k \in \cE$ with $W_2(R_{\varepsilon_k} G_1, \N(\mu_k, \sigma_k^2)) \to 0$. Convergence in $W_2$ implies convergence of first and second moments as well as weak convergence. Since $\E[R_{\varepsilon_k} G_1] = 0$ and $\E[(R_{\varepsilon_k} G_1)^2] = 1$, we obtain $\mu_k \to 0$ and $\mu_k^2 + \sigma_k^2 \to 1$, hence $\sigma_k^2 \to 1$, so $\N(\mu_k, \sigma_k^2)$ converges weakly to $\N(0, 1)$. On the other hand, $R_{\varepsilon_k} G_1$ converges in probability (and hence weakly) to the point mass $\delta_0$ because $\mathbb{P}(R_{\varepsilon_k} = \varepsilon_k) = 1 - \varepsilon_k \to 1$. Since $W_2$-convergence requires the two sequences to share the same weak limit, this is a contradiction. Thus $\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) > 0$.
+
+\emph{Proof of (b) ($U = 0$, $r \ge 2$):} Pick unit vectors $e_1 \in V_1$ and $e_2 \in V_2$, and define the orthogonal projection $\pi(x) := (\langle e_1, x \rangle, \langle e_2, x \rangle) \in \R^2$. Because $V_1 \perp V_2$, $\pi$ is $1$-Lipschitz, so $W_2(X_\varepsilon, Z) \ge W_2(\pi(X_\varepsilon), \pi(Z))$. By Proposition~\ref{prop:geometric}(4), for every $Z \in \cE$, $\pi(Z)$ has a product law $\mu_1 \otimes \mu_2$ on $\R^2$.
+
+We first relate the $W_2$-distance to an arbitrary product law to the $W_2$-distance to the product of marginals. Let $\nu$ be any law on $\R^2$ with finite second moment and coordinate marginals $\nu_1, \nu_2$, and let $\mu_1 \otimes \mu_2$ be any product law on $\R^2$ with finite second moment. Given any coupling $((U_1, U_2), (W_1, W_2))$ of $\nu$ and $\mu_1 \otimes \mu_2$, its coordinate marginals couple $(\nu_1, \mu_1)$ and $(\nu_2, \mu_2)$ respectively; taking the independent product of optimal coordinate couplings gives
+\[
+W_2(\nu_1 \otimes \nu_2, \mu_1 \otimes \mu_2)^2 \le W_2(\nu_1, \mu_1)^2 + W_2(\nu_2, \mu_2)^2 \le \E[(U_1 - W_1)^2 + (U_2 - W_2)^2].
+\]
+Taking the infimum over couplings of $(\nu, \mu_1 \otimes \mu_2)$ yields $W_2(\nu_1 \otimes \nu_2, \mu_1 \otimes \mu_2) \le W_2(\nu, \mu_1 \otimes \mu_2)$. By the triangle inequality,
+\[
+W_2(\nu, \nu_1 \otimes \nu_2) \le W_2(\nu, \mu_1 \otimes \mu_2) + W_2(\mu_1 \otimes \mu_2, \nu_1 \otimes \nu_2) \le 2 W_2(\nu, \mu_1 \otimes \mu_2),
+\]
+so $W_2(\nu, \mu_1 \otimes \mu_2) \ge \frac{1}{2} W_2(\nu, \nu_1 \otimes \nu_2)$.
+
+Next, consider the test function $f(x, y) := \min(|x|, |y|)$ on $\R^2$. For all $(x, y), (x', y') \in \R^2$,
+\[
+|f(x, y) - f(x', y')| \le \max\big(||x| - |x'||,\; ||y| - |y'||\big) \le \max(|x - x'|, |y - y'|) \le \|(x, y) - (x', y')\|_2,
+\]
+so $f$ is $1$-Lipschitz on $(\R^2, \|\cdot\|_2)$. Hence, in any coupling $(U, W)$ of $\nu$ and $\nu_1 \otimes \nu_2$, Minkowski's inequality in $L^2$ gives
+\[
+\big(\E[\|U - W\|_2^2]\big)^{1/2} \ge \big(\E[(f(U) - f(W))^2]\big)^{1/2} \ge \|f\|_{L^2(\nu)} - \|f\|_{L^2(\nu_1 \otimes \nu_2)},
+\]
+and taking the infimum over couplings yields $W_2(\nu, \nu_1 \otimes \nu_2) \ge \|f\|_{L^2(\nu)} - \|f\|_{L^2(\nu_1 \otimes \nu_2)}$.
+
+Now specialize to $\nu_\varepsilon := \mathcal{L}(\pi(X_\varepsilon))$, where $\pi(X_\varepsilon) \stackrel{d}{=} (R_\varepsilon G_1, R_\varepsilon G_2)$ with $G_1, G_2 \stackrel{\text{i.i.d.}}{\sim} \N(0, 1)$ independent of $R_\varepsilon$. Passing to polar coordinates $(G_1, G_2) = (\rho\cos\theta, \rho\sin\theta)$ with $\rho^2 \sim \operatorname{Exp}(1/2)$ ($\E[\rho^2] = 2$) independent of $\theta \sim \Unif([0, 2\pi))$, symmetry across the eight octants yields
+\[
+\E[\min(G_1^2, G_2^2)] = \E[\rho^2] \cdot \frac{4}{\pi}\int_0^{\pi/4} \sin^2\theta\,\dd\theta = \frac{8}{\pi}\left[\frac{\theta}{2} - \frac{\sin(2\theta)}{4}\right]_0^{\pi/4} = 1 - \frac{2}{\pi}.
+\]
+Because $\E[R_\varepsilon^2] = 1$, we obtain $\|f\|_{L^2(\nu_\varepsilon)} = \sqrt{1 - 2/\pi}$. On the other hand, under $\nu_{\varepsilon, 1} \otimes \nu_{\varepsilon, 2}$, $(W_1, W_2) \stackrel{d}{=} (R_\varepsilon G_1, R_\varepsilon' G_2)$ with $R_\varepsilon, R_\varepsilon', G_1, G_2$ mutually independent; using $\min(x^2, y^2) \le |xy|$ gives
+\[
+\|f\|_{L^2(\nu_{\varepsilon, 1} \otimes \nu_{\varepsilon, 2})}^2 = \E[\min(W_1^2, W_2^2)] \le \E[|W_1|\,|W_2|] = (\E[R_\varepsilon]\,\E[|G_1|])^2 = \frac{2}{\pi}(\E[R_\varepsilon])^2.
+\]
+Since $\E[R_\varepsilon] = (1 - \varepsilon)\varepsilon + \varepsilon b_\varepsilon < \varepsilon + \sqrt{\varepsilon} \to 0$ as $\varepsilon \downarrow 0$, we have $\|f\|_{L^2(\nu_{\varepsilon, 1} \otimes \nu_{\varepsilon, 2})} \to 0$. Combining these estimates gives
+\[
+\liminf_{\varepsilon \downarrow 0} W_2(X_\varepsilon, \cE) \ge \frac{1}{2}\liminf_{\varepsilon \downarrow 0} W_2(\nu_\varepsilon, \nu_{\varepsilon, 1} \otimes \nu_{\varepsilon, 2}) \ge \frac{1}{2}\sqrt{1 - \frac{2}{\pi}} > 0.301,
+\]
+proving~\eqref{eq:w2-comm-lower} and $\alpha_{W_2}^*(\mathbf{B}, \mathbf{c}) = 0$.
+\end{IEEEproof}
+
+\begin{remark}[Commuting Dichotomy Between KL and $W_2$]\label{rem:commuting-dichotomy}
+Comparing Theorems~\ref{thm:comm-kl} and~\ref{thm:w2-collapse} reveals a striking phenomenon in the nontrivial commuting regime ($U = 0, r \ge 2$): for the \emph{same} two-scale family $X_\varepsilon = R_\varepsilon G$, both the deficit $\delta(X_\varepsilon)$ and the relative entropy $D(X_\varepsilon \,\|\, \cE) = T_c(X_\varepsilon) \le K_*(C - 1)H_2(\varepsilon)$ vanish as $\varepsilon \downarrow 0$, yet $W_2(X_\varepsilon, \cE)$ remains strictly bounded below by $0.301$. Geometrically, $X_\varepsilon$ is close to its product of marginals in KL (and hence $L^1$), because the correlated broad component carries vanishing probability mass $\varepsilon$; however, that rare event carries almost all of the $O(1)$ second-moment mass in a strongly coupled fashion across blocks, preventing $W_2$ approximation by any product law (reflecting the failure of Talagrand's $T_2$ transport inequality without log-concavity or Poincar\'e constants on the marginals).
+\end{remark}
+
+\section{\texorpdfstring{$L^1$}{L1} Stability, Pointwise Hellinger Transfer, and Universal Sharpness}\label{sec:l1}
+
+In contrast to both KL divergence and $W_2$, total variation ($L^1$) distance is insensitive to rare heavy-scale variance concentration. We prove unconditionally that (a) $\alpha_{L^1}^* \le 1/2$ for every nontrivial extremizable datum, (b) $\alpha_{L^1}^* = 1/2$ in the nontrivial commuting regime with explicit constant $\sqrt{2 K_*}$, and (c) any functional Hellinger stability inequality transfers directly to joint entropic Hellinger and $L^1$ stability with exponent $1/2$ and an explicit constant.
+
+\begin{theorem}[Unconditional $L^1$ Sharpness, Commuting $L^1$ Stability, and Pointwise Hellinger Transfer]\label{thm:l1}
+Let $(\mathbf{B}, \mathbf{c})$ be a nontrivial extremizable Brascamp--Lieb datum in geometric form ($\sum_{j=1}^m c_j P_j = I_n$, $\BL = 1$, with either $U \ne 0$ or $r \ge 2$).
+\begin{enumerate}
+\item[(a)] \emph{Universal $L^1$ sharpness ($\alpha_{L^1}^* \le 1/2$).} There exist a threshold $t_0 > 0$, a family $\{p_t\}_{t \in (0, t_0)} \subset \cP_{\mathrm{adm}}(\R^n)$, and a universal constant $c_0 > 0$ (explicitly, $c_0 = \frac{1}{3}$ if $U = 0$ and $r \ge 2$, and $c_0 = \frac{1}{5}\sqrt{\sigma_b^2} > 0.0947$ if $U \ne 0$, where $\sigma_b^2$ is given in~\eqref{eq:sigma-b} below) such that $\delta(p_t) > 0$, $\lim_{t \downarrow 0} \delta(p_t) = 0$, and
+\begin{equation}\label{eq:l1-sharpness}
+d_{L^1}(p_t, \cE) \;\ge\; c_0 \sqrt{\delta(p_t)} \qquad \forall t \in (0, t_0).
+\end{equation}
+In particular, $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) \le 1/2$.
+\item[(b)] \emph{Unconditional commuting $L^1$ stability.} If $U = 0$ and $r \ge 2$, then for every $X \in \cP_{\mathrm{adm}}(\R^n)$,
+\begin{equation}\label{eq:comm-l1}
+d_{L^1}(X, \cE) \;\le\; \sqrt{2 K_*\,\delta(X)},
+\end{equation}
+where $K_*$ is given by~\eqref{eq:Kstar}. Consequently, $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) = 1/2$.
+\item[(c)] \emph{General pointwise Hellinger-transfer theorem.} Suppose $(\mathbf{P}, \mathbf{c})$ satisfies a functional Hellinger stability inequality with constant $a > 0$: for every tuple of probability densities $(f_1, \dots, f_m)$ on $E_1, \dots, E_m$ with $Z := \int_{\R^n} \prod_{j=1}^m f_j(P_j x)^{c_j}\,\dd x \in (0, 1]$,
+\begin{equation}\label{eq:func-hellinger}
+\inf_{(g_1, \dots, g_m) \in \cF_{\mathrm{ext}}} a \sum_{j=1}^m c_j H(f_j, g_j)^2 \;\le\; 1 - Z.
+\end{equation}
+Then for every $X \in \cP_{\mathrm{adm}}(\R^n)$ with density $p$,
+\begin{equation}\label{eq:hellinger-transfer}
+\begin{aligned}
+\inf_{Z \in \cE} H(p, p_Z) &\;\le\; \left(1 + \sqrt{\frac{1}{a}\sum_{j=1}^m c_j^{-1}}\right)\sqrt{\delta(X)}, \\
+d_{L^1}(X, \cE) &\;\le\; 2\left(1 + \sqrt{\frac{1}{a}\sum_{j=1}^m c_j^{-1}}\right)\sqrt{\delta(X)}.
+\end{aligned}
+\end{equation}
+In particular, $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) = 1/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of (a):} Because the datum is in geometric form ($\sum_{j=1}^m c_j P_j = I_n$ and $\sum_{j=1}^m c_j n_j = n$), the standard Gaussian densities satisfy the exact factorization
+\[
+\prod_{j=1}^m \gamma_{n_j}(P_j x)^{c_j} = (2\pi)^{-\frac{1}{2}\sum_j c_j n_j} \exp\!\left(-\frac{1}{2}\sum_{j=1}^m c_j \|P_j x\|_2^2\right) = \gamma_n(x).
+\]
+Consequently, for any $X \in \cP_{\mathrm{adm}}(\R^n)$ with density $p$ and $P_j$-marginals $f_j$,
+\[
+D(p \,\|\, \gamma_n) - \sum_{j=1}^m c_j D(f_j \,\|\, \gamma_{n_j})
+= -h(X) + \sum_{j=1}^m c_j h(P_j X) + \E\!\left[\ln\frac{\prod_j \gamma_{n_j}(P_j X)^{c_j}}{\gamma_n(X)}\right]
+= \delta(X).
+\]
+Since $c_j > 0$ and $D(f_j \,\|\, \gamma_{n_j}) \ge 0$, we obtain $\delta(p) \le D(p \,\|\, \gamma_n)$. For any bounded measurable function $\tilde{b} : \R^n \to \R$ with $\E_{\gamma_n}[\tilde{b}] = 0$ and any $t \in (0, t_0)$ where $t_0 := (2\|\tilde{b}\|_\infty)^{-1}$, the perturbed density $p_t(x) := \gamma_n(x)(1 + t\tilde{b}(x))$ satisfies $\frac{1}{2}\gamma_n \le p_t \le \frac{3}{2}\gamma_n$, hence $p_t \in \cP_{\mathrm{adm}}(\R^n)$, and using $\ln(1 + u) \le u$ for $u > -1$ gives
+\begin{equation}\label{eq:perturb-deficit}
+\delta(p_t) \le D(p_t \,\|\, \gamma_n) = \E_{\gamma_n}\big[(1 + t\tilde{b})\ln(1 + t\tilde{b})\big] \le \E_{\gamma_n}\big[(1 + t\tilde{b}) t\tilde{b}\big] = t^2 \E_{\gamma_n}[\tilde{b}^2].
+\end{equation}
+
+We now specialize $\tilde{b}$ to the two nontrivial regimes:
+
+\emph{Case 1: $U \ne 0$.} Pick a unit vector $e \in U$. In $L^2(\gamma_1)$, let $b(s) := \cos(2s) - c_0 - c_1 \cos s$ be the orthogonal residual of $\cos(2s)$ after projection onto $\operatorname{span}(1, \cos s)$. Using $\E_{\gamma_1}[\cos(k G_1)] = e^{-k^2/2}$, direct calculation yields the exact closed forms
+\begin{align}
+c_1 &= \frac{\Cov_{\gamma_1}(\cos(2G_1), \cos G_1)}{\operatorname{Var}_{\gamma_1}(\cos G_1)} = e^{-1/2}(1 + e^{-1})^2, \nonumber\\
+c_0 &= e^{-2} - c_1 e^{-1/2} = -(e^{-1} + e^{-2} + e^{-3}), \nonumber\\
+\sigma_b^2 &:= \E_{\gamma_1}[b(G_1)^2] = \frac{(1 - e^{-2})^2}{2}\Big((1 + e^{-2})^2 - e^{-1}(1 + e^{-1})^2\Big) > 0.2245. \label{eq:sigma-b}
+\end{align}
+Set $\tilde{b}(x) := b(\langle e, x \rangle)$. Clearly $\tilde{b}$ is bounded with $\E_{\gamma_n}[\tilde{b}] = 0$ and $\E_{\gamma_n}[\tilde{b}^2] = \sigma_b^2 > 0$. For any probability density $\rho$ on $\R$ with characteristic function $\phi_\rho(\xi) := \int_{\R} e^{i\xi s}\rho(s)\,\dd s$, define
+\[
+\Phi(\rho) := |\phi_\rho(2)| - |\phi_\rho(1)|^4.
+\]
+On every one-dimensional Gaussian $\N(\mu, \sigma^2)$, $|\phi(\xi)| = e^{-\sigma^2\xi^2/2}$, so $\Phi(\N(\mu, \sigma^2)) = e^{-2\sigma^2} - (e^{-\sigma^2/2})^4 = 0$. Moreover, for any two probability densities $\rho_1, \rho_2$ on $\R$, $|\phi_{\rho_1}(\xi) - \phi_{\rho_2}(\xi)| \le \|\rho_1 - \rho_2\|_1$ and $|\phi_{\rho_k}(\xi)| \in [0, 1]$; using $|u^4 - v^4| \le 4|u - v|$ for $u, v \in [0, 1]$ yields
+\[
+|\Phi(\rho_1) - \Phi(\rho_2)| \le \big||\phi_{\rho_1}(2)| - |\phi_{\rho_2}(2)|\big| + 4\big||\phi_{\rho_1}(1)| - |\phi_{\rho_2}(1)|\big| \le 5\|\rho_1 - \rho_2\|_1.
+\]
+Let $\rho_t(s) := \gamma_1(s)(1 + t b(s))$ be the marginal density of $\langle e, X \rangle$ under $p_t$. Because $b$ is even, $\phi_{\rho_t}(\xi)$ is real; by orthogonality of $b$ to $\cos s$, $\phi_{\rho_t}(1) = e^{-1/2} > 0$, while $\E_{\gamma_1}[b(G_1)\cos(2G_1)] = \E_{\gamma_1}[b(G_1)^2] = \sigma_b^2$ gives $\phi_{\rho_t}(2) = e^{-2} + t\sigma_b^2 > 0$ for all $t > 0$. Thus $\Phi(\rho_t) = t\sigma_b^2$. Since every $Z \in \cE$ has a Gaussian $\langle e, Z \rangle$-marginal (Proposition~\ref{prop:geometric}(4)) and $L^1$ distance contracts under projections,
+\[
+\|p_t - p_Z\|_1 \ge \|\rho_t - \rho_Z\|_1 \ge \frac{1}{5}|\Phi(\rho_t) - \Phi(\rho_Z)| = \frac{t\sigma_b^2}{5}
+\]
+for every $Z \in \cE$. Taking the infimum over $Z \in \cE$ shows $d_{L^1}(p_t, \cE) \ge \frac{1}{5} t\sigma_b^2 > 0$ (which also ensures $p_t \notin \cE$, hence $\delta(p_t) > 0$), and combining with~\eqref{eq:perturb-deficit} ($\sqrt{\delta(p_t)} \le t\sqrt{\sigma_b^2}$) yields~\eqref{eq:l1-sharpness} with $c_0 = \frac{1}{5}\sqrt{\sigma_b^2} > 0.0947$.
+
+\emph{Case 2: $U = 0$ and $r \ge 2$.} Pick unit vectors $e_1 \in V_1$ and $e_2 \in V_2$, let $\pi(x) := (\langle e_1, x \rangle, \langle e_2, x \rangle)$, and define $S_k(y_1, y_2) := \sgn(y_k)$ ($k \in \{1, 2\}$, with $\sgn(0) = 0$) and $\tilde{b}(x) := S_1(\pi(x)) S_2(\pi(x))$. Then $\|\tilde{b}\|_\infty = 1$, $\E_{\gamma_n}[\tilde{b}] = 0$, and $\E_{\gamma_n}[\tilde{b}^2] = 1$, so for $t \in (0, 1/2)$, \eqref{eq:perturb-deficit} gives $\delta(p_t) \le t^2$. On probability densities $\rho$ on $\R^2$, consider the sign covariance
+\[
+\Psi(\rho) := \E_\rho[S_1 S_2] - \E_\rho[S_1]\,\E_\rho[S_2].
+\]
+For every product density $\rho = \rho_1 \otimes \rho_2$, $\Psi(\rho) = 0$. Since $|S_1|, |S_2|, |S_1 S_2| \le 1$, for any two densities $\rho, \tilde{\rho}$ on $\R^2$ we have $|\E_\rho[g] - \E_{\tilde{\rho}}[g]| \le \|\rho - \tilde{\rho}\|_1$ for $g \in \{S_1, S_2, S_1 S_2\}$, whence
+\begin{align*}
+|\Psi(\rho) - \Psi(\tilde{\rho})|
+&\le |\E_\rho[S_1 S_2] - \E_{\tilde{\rho}}[S_1 S_2]| + |\E_\rho[S_1]|\,|\E_\rho[S_2] - \E_{\tilde{\rho}}[S_2]| \\
+&\quad + |\E_{\tilde{\rho}}[S_2]|\,|\E_\rho[S_1] - \E_{\tilde{\rho}}[S_1]| \le 3\|\rho - \tilde{\rho}\|_1.
+\end{align*}
+Under the $\pi$-marginal $\rho_t(y_1, y_2) = \gamma_2(y_1, y_2)(1 + t S_1 S_2)$, odd symmetry gives $\E_{\rho_t}[S_1] = \E_{\rho_t}[S_2] = 0$ and $\E_{\rho_t}[S_1 S_2] = t$, so $\Psi(\rho_t) = t$. Since every $Z \in \cE$ has a product $\pi$-marginal (Proposition~\ref{prop:geometric}(4)), $L^1$ contraction yields
+\[
+d_{L^1}(p_t, \cE) \ge \frac{1}{3} t \ge \frac{1}{3}\sqrt{\delta(p_t)}
+\]
+(and $\delta(p_t) > 0$ since $d_{L^1}(p_t, \cE) > 0$), establishing~\eqref{eq:l1-sharpness} with $c_0 = \frac{1}{3}$. In both regimes, $\delta(p_t) \downarrow 0$ as $t \downarrow 0$, forcing $\alpha_{L^1}^* \le 1/2$.
+
+\emph{Proof of (b):} When $U = 0$ and $r \ge 2$, Pinsker's inequality~\cite{Pinsker1964} ($\|p - p_Z\|_1 \le \sqrt{2 D(P_X \,\|\, P_Z)}$) combined with Theorem~\ref{thm:comm-kl}(b) yields $d_{L^1}(X, \cE) \le \sqrt{2 D(X \,\|\, \cE)} \le \sqrt{2 K_*\,\delta(X)}$. Together with Part~(a), this proves $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) = 1/2$.
+
+\emph{Proof of (c):} Let $X \in \cP_{\mathrm{adm}}(\R^n)$ have density $p$ and $P_j$-marginals $f_j$, and set $F(x) := \prod_{j=1}^m f_j(P_j x)^{c_j}$ and $Z := \int_{\R^n} F(x)\,\dd x \in (0, 1]$. By Jensen's inequality applied to $\ln$ on $\{p > 0\}$ (where $F > 0$ $p$-a.e.),
+\[
+-\frac{\delta(X)}{2} = \int_{\{p > 0\}} p(x) \ln\sqrt{\frac{F(x)}{p(x)}}\,\dd x \le \ln\left(\int_{\R^n} \sqrt{p(x) F(x)}\,\dd x\right),
+\]
+so $\int \sqrt{p F} \ge e^{-\delta(X)/2}$. Because $Z \le 1$ and $1 - e^{-u} \le u$ for $u \ge 0$, we obtain
+\begin{equation}\label{eq:hellinger-p-F}
+H(p, F)^2 = 1 + Z - 2\int_{\R^n} \sqrt{p F}\,\dd x \le 2\big(1 - e^{-\delta(X)/2}\big) \le \delta(X).
+\end{equation}
+From~\eqref{eq:deficit-identity} we also have $1 - Z \le -\ln Z \le \delta(X)$.
+
+Fix any $\eta > 0$. By the hypothesis~\eqref{eq:func-hellinger}, there exists a normalized functional extremizer tuple $(g_1, \dots, g_m) \in \cF_{\mathrm{ext}}$ satisfying
+\begin{equation}\label{eq:eta-minimizer}
+a \sum_{j=1}^m c_j H(f_j, g_j)^2 \le 1 - Z + \eta \le \delta(X) + \eta.
+\end{equation}
+Define $q(x) := \prod_{j=1}^m g_j(P_j x)^{c_j}$. By Proposition~\ref{prop:geometric}(4), $q$ is a probability density on $\R^n$ whose $P_j$-marginal equals $g_j$ a.e.\ for every $j \in [m]$.
+
+Recall from Section~\ref{sec:geometric} that $c_j \in (0, 1]$ for all $j \in [m]$. We claim that for any nonnegative scalars $s_1, \dots, s_m \ge 0$,
+\begin{equation}\label{eq:scalar-prod-bound}
+1 - \prod_{j=1}^m \min(1, s_j)^{c_j} \;\le\; \sum_{j=1}^m (1 - s_j)_+.
+\end{equation}
+Indeed, because $t_j := \min(1, s_j) \in [0, 1]$ and $c_j \in (0, 1]$, we have $t_j^{c_j} \ge t_j$; by induction on $m$ using $1 - xy = (1 - x) + x(1 - y) \le (1 - x) + (1 - y)$ for $x, y \in [0, 1]$, we get $1 - \prod_j t_j^{c_j} \le 1 - \prod_j t_j \le \sum_j (1 - t_j) = \sum_j (1 - s_j)_+$.
+
+We now establish a pointwise bound on $|\sqrt{p} - \sqrt{q}|$ separately on $\{p > q\}$ and $\{q > p\}$:
+\begin{itemize}
+\item \emph{On $\{p > q\}$:} Here $p(x) > 0$, so outside a Lebesgue-null set every $f_j(P_j x) > 0$. Setting $s_j := \sqrt{g_j(P_j x) / f_j(P_j x)}$ and $u := \prod_{j=1}^m \min(1, s_j)^{c_j} \in [0, 1]$, we have $\sqrt{g_j(P_j x)} \ge \min(1, s_j)\sqrt{f_j(P_j x)}$ for every $j$, hence $\sqrt{q(x)} \ge u\sqrt{F(x)}$. Using~\eqref{eq:scalar-prod-bound},
+\begin{align*}
+|\sqrt{p} - \sqrt{q}| = \sqrt{p} - \sqrt{q}
+&\le \sqrt{p} - u\sqrt{F} = u(\sqrt{p} - \sqrt{F}) + (1 - u)\sqrt{p} \\
+&\le |\sqrt{p} - \sqrt{F}| + \sqrt{p}\sum_{j=1}^m \left(1 - \sqrt{\frac{g_j(P_j x)}{f_j(P_j x)}}\right)_+.
+\end{align*}
+\item \emph{On $\{q > p\}$:} Here $q(x) = \prod_{j=1}^m g_j(P_j x)^{c_j} > 0$, so $g_j(P_j x) > 0$ for every $j$. Setting $r_j := \sqrt{f_j(P_j x) / g_j(P_j x)}$ and $v := \prod_{j=1}^m \min(1, r_j)^{c_j} \in [0, 1]$ gives $\sqrt{F(x)} \ge v\sqrt{q(x)}$; hence by the triangle inequality and~\eqref{eq:scalar-prod-bound},
+\begin{align*}
+|\sqrt{p} - \sqrt{q}| = \sqrt{q} - \sqrt{p}
+&\le |\sqrt{p} - \sqrt{F}| + (\sqrt{q} - \sqrt{F})_+ \\
+&\le |\sqrt{p} - \sqrt{F}| + (1 - v)\sqrt{q} \\
+&\le |\sqrt{p} - \sqrt{F}| + \sqrt{q}\sum_{j=1}^m \left(1 - \sqrt{\frac{f_j(P_j x)}{g_j(P_j x)}}\right)_+.
+\end{align*}
+\end{itemize}
+Combining both cases on $\R^n$ (noting $|\sqrt{p} - \sqrt{q}| = 0$ on $\{p = q\}$), we have $|\sqrt{p} - \sqrt{q}| \le |\sqrt{p} - \sqrt{F}| + R$ a.e., where
+\[
+R(x) := \1_{\{p > q\}} \sqrt{p(x)} \sum_{j=1}^m \left(1 - \sqrt{\frac{g_j}{f_j}}\right)_+(P_j x)
++ \1_{\{q > p\}} \sqrt{q(x)} \sum_{j=1}^m \left(1 - \sqrt{\frac{f_j}{g_j}}\right)_+(P_j x).
+\]
+By Minkowski's inequality in $L^2(\R^n)$, $H(p, q) \le H(p, F) + \|R\|_2$. Because $\{p > q\}$ and $\{q > p\}$ are disjoint, applying the weighted Cauchy--Schwarz inequality $\left(\sum_{j=1}^m a_j\right)^2 \le \left(\sum_{j=1}^m c_j^{-1}\right)\sum_{j=1}^m c_j a_j^2$ pointwise and bounding the indicators by $1$ yields
+\begin{align*}
+\|R\|_2^2
+&\le \left(\sum_{j=1}^m c_j^{-1}\right) \sum_{j=1}^m c_j \Biggl[
+\int_{\{p > 0\}} p(x)\left(1 - \sqrt{\frac{g_j}{f_j}}\right)_+^2(P_j x)\,\dd x \\
+&\qquad\qquad\qquad\qquad\quad
++ \int_{\{q > 0\}} q(x)\left(1 - \sqrt{\frac{f_j}{g_j}}\right)_+^2(P_j x)\,\dd x
+\Biggr].
+\end{align*}
+Since $f_j$ is the $P_j$-marginal of $p$ and $g_j$ is the $P_j$-marginal of $q$, integrating out the orthogonal fibers of $P_j$ transforms the bracketed sum for each $j$ into
+\begin{align*}
+&\int_{E_j} (\sqrt{f_j} - \sqrt{g_j})_+^2\,\dd y + \int_{E_j} (\sqrt{g_j} - \sqrt{f_j})_+^2\,\dd y \\
+&\qquad = \int_{E_j} (\sqrt{f_j} - \sqrt{g_j})^2\,\dd y = H(f_j, g_j)^2.
+\end{align*}
+Using~\eqref{eq:hellinger-p-F} and~\eqref{eq:eta-minimizer}, we conclude that
+\[
+H(p, q) \le \sqrt{\delta(X)} + \sqrt{\frac{1}{a}\left(\sum_{j=1}^m c_j^{-1}\right)(\delta(X) + \eta)}.
+\]
+By Proposition~\ref{prop:geometric}(4), there exists a sequence $\{q_k\} \subset \cE$ with $H(q_k, q) \to 0$, so $\inf_{Z \in \cE} H(p, p_Z) \le H(p, q)$ by the triangle inequality. Sending $\eta \downarrow 0$ establishes the Hellinger bound in~\eqref{eq:hellinger-transfer}, and $\|p - p_Z\|_1 \le 2 H(p, p_Z)$ gives the $L^1$ bound. Together with Part~(a), this forces $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) = 1/2$.
+\end{IEEEproof}
+
+\begin{corollary}[Conditional Non-Commuting $L^1$ Stability]\label{cor:noncomm-l1}
+Assume Theorem~1.4 of the unrefereed preprint by Ammari~\cite{Ammari2026}, which asserts that every extremizable geometric Brascamp--Lieb datum admits a datum-dependent constant $a = a(\mathbf{B}, \mathbf{c}) > 0$ satisfying the functional Hellinger stability inequality~\eqref{eq:func-hellinger}. Then for every nontrivial extremizable Brascamp--Lieb datum $(\mathbf{B}, \mathbf{c})$---including all non-commuting data ($U \ne 0$)---the $L^1$ stability exponent is $\alpha_{L^1}^*(\mathbf{B}, \mathbf{c}) = 1/2$, with explicit entropic $L^1$ constant $2\big(1 + \sqrt{a^{-1}\sum_{j=1}^m c_j^{-1}}\big)$.
+\end{corollary}
+
+\begin{IEEEproof}
+Immediate from Proposition~\ref{prop:geometric}(2) and Theorem~\ref{thm:l1}(c).
+\end{IEEEproof}
+
+\begin{remark}[Scope of Conditional Dependency]\label{rem:dependency}
+All results in Theorems~\ref{thm:noncomm-kl}--\ref{thm:l1}---including the complete KL trichotomy ($\alpha_{\KL}^* \in \{0, 1, \infty\}$), the exact optimal commuting constant $K_*$, universal $W_2$ collapse ($\alpha_{W_2}^* = 0$), universal $L^1$ sharpness ($\alpha_{L^1}^* \le 1/2$), unconditional commuting $L^1$ stability ($\alpha_{L^1}^* = 1/2$), and the pointwise Hellinger-transfer mechanism---are completely unconditional and rely solely on published, peer-reviewed results~\cite{BCCT2008,Valdimarsson2008,AboKhamis2020PODS,AboKhamis2021TODS,Pinsker1964,CoverThomas2006}. Only Corollary~\ref{cor:noncomm-l1} (closing the upper bound $\alpha_{L^1}^* \ge 1/2$ in the non-commuting regime $U \ne 0$) depends on the unrefereed preprint~\cite{Ammari2026} (see also~\cite{AmmariFigalli2026} for related work on non-extremizable data). Note also that Theorem~\ref{thm:l1}(c) does not require attainment of the functional infimum in~\eqref{eq:func-hellinger} and tightens the unweighted constant $\sqrt{m/(a\min_j c_j)}$ to $\sqrt{a^{-1}\sum_{j=1}^m c_j^{-1}}$.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a unified classification of quantitative stability exponents for general extremizable entropic Brascamp--Lieb inequalities across KL divergence, total variation ($L^1$), and quadratic Wasserstein distance ($W_2$). The results reveal that entropic stability is governed by the interplay between two independent mechanisms:
+\begin{enumerate}
+\item \emph{Algebraic commutativity ($U = 0$ vs.\ $U \ne 0$):} The presence of any non-commuting direction forces Gaussian marginals on $U$, causing relative-entropy stability to collapse completely ($\alpha_{\KL}^* = 0$) under common-scale Gaussian mixtures, whereas pairwise commutation reduces the extremizer set to block products and yields global linear KL stability ($\alpha_{\KL}^* = 1$) with the exact combinatorial constant $K_*$.
+\item \emph{Metric sensitivity to rare variance concentration:} Quadratic Wasserstein distance detects $O(1)$ second-moment mass carried by vanishing-probability events, causing $\alpha_{W_2}^* = 0$ across \emph{all} nontrivial regimes---even when global linear KL stability holds. By contrast, Hellinger and $L^1$ distances are blind to vanishing-mass tails and exhibit the universal square-root exponent $\alpha_{L^1}^* = 1/2$.
+\end{enumerate}
+
+Four natural open problems remain for future work:
+\begin{enumerate}
+\item \emph{Self-contained and explicit non-commuting functional stability:} Provide a peer-reviewed, self-contained proof of~\eqref{eq:func-hellinger} with an explicit quantitative constant $a(\mathbf{B}, \mathbf{c})$ in terms of the spectral geometry of $(\mathbf{P}, \mathbf{c})$, rendering Corollary~\ref{cor:noncomm-l1} fully unconditional and explicit.
+\item \emph{Regularity-constrained KL and $W_2$ stability:} Determine whether imposing log-concavity, bounded Fisher information, or Poincar\'e/spectral-gap conditions (as in~\cite{CourtadeFathiPananjady2018} for the EPI) excludes the two-scale mixture obstruction and restores positive KL and $W_2$ stability exponents for general non-commuting Brascamp--Lieb data.
+\item \emph{Reverse and forward--reverse Brascamp--Lieb stability:} Establish analogous stability exponent classifications for the reverse Brascamp--Lieb (Barthe) inequality and the unified forward--reverse inequalities of~\cite{CourtadeLiu2021,AnantharamJogNair2022}.
+\item \emph{Sharp commuting $L^1$ constants:} Narrow the gap between the universal lower bound $c_0 = \frac{1}{3}$ in Theorem~\ref{thm:l1}(a) and the Pinsker upper bound $\sqrt{2K_*}$ in Theorem~\ref{thm:l1}(b) for commuting data.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were cross-checked analytically and numerically and underwent an independent adversarial referee pass by independent AI agents; formal verification in Lean~4 is ongoing, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

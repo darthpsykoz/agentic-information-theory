@@ -3,7 +3,7 @@ problem: gilbert-elliott-channel-capacity
 date: 2026-12-12
 attempter: codex-new-r1-d
 model: gpt-6.3-astra
-type: full-solution-claim
+type: partial-result
 status: unverified
 ---
 

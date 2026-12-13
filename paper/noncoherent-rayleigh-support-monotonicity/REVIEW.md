@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Landmark IEEE T-IT Full-Paper Preprint resolving the 25-year-old noncoherent Rayleigh support-monotonicity and binary-optimality problems while sharpening high-SNR cardinality to log^2(1+P)/(4pi^2) and capacity to O(P^{-1/2}); held at major-update pending Tectonic PDF compilation, Lean 4 formalization of the analytic theorems, and a fresh-context Round 2 referee pass."
-next_steps: "1) Compile main.pdf with Tectonic and check 0 errors/warnings/overfull hboxes; 2) Formalize core analytic theorems in Lean 4 under PaperProofs (or confirm scope with lead); 3) Run independent fresh-context Round 2 adversarial referee pass and verify Perera et al. (2006) publication venue metadata."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Landmark IEEE T-IT Full-Paper Preprint resolving the 25-year-old noncoherent Rayleigh support-monotonicity and binary-optimality problems while sharpening high-SNR cardinality to log^2(1+P)/(4pi^2) and capacity to O(P^{-1/2}); Round 2 adversarial audit verified all analytic proofs, Perera et al. (2006) metadata, and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update solely for the Lean 4 formalization gate."
+next_steps: "1) Formalize core analytic theorems in Lean 4 under PaperProofs (or confirm scope with lead) to clear the sole remaining §1.6 gate for t-it-ready."
 tags: [noncoherent-rayleigh, support-monotonicity, binary-optimality, high-snr-asymptotics, fading-number, mellin-transform, interval-arithmetic]
 ---
 
@@ -85,13 +85,18 @@ As a strict *IEEE T-IT* Associate Editor, the strongest objections to immediate 
   1. Reconciled the summary estimate vs. exact numerical value of $p_3$ at $P \approx 0.646$ from the audit file: used the exact computed table value $p_3 \approx 1.7\times 10^{-43}$ ($\log(1/p_3) = 98.5$) at $P = 0.6459$, verified against $\exp(-98.5)$.
   2. Verified every detail of the incoming-atom hinge integrals and the perturbation bound $|d_0 - \delta| = O(\sqrt{b})$ (relegated to Lemma 5 in Appendix B).
 
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Conducted an independent line-by-line audit of `main.tex` (1,664 lines) and `references.bib` (11 entries). Verified every step of Propositions 1–2, Lemmas 1–6, Theorems 1–7, Corollary 1, and Appendices A–B:
+  - Confirmed zero-count saturation ($2m-1$ sign changes in Lemma 1 and Theorem 1), common-dilation Jacobian nonsingularity (Lemma 2), saturated eventual-sign propagation (Lemma 3), crossing-direction inequality $v_m < 1$ (Theorem 2), staircase monotonicity & incoming-atom super-exponential decay $p_{m+1} = \exp(-c/\Delta P)$ (Theorem 3), exact Krawczyk/Brouwer certification of $P_2 \in (0.4578432399, 0.4578432400)$ with $\det(Q)=1440.40478$ (Theorem 4), $1/r$-weighted $L^2$ survival comparator (Theorem 5), Mellin--Plancherel local density & $\frac{1}{4\pi^2}\log^2(1+P)$ cardinality bound (Theorem 6), and the $O(P^{-1/2})$ high-SNR capacity sharpening (Theorem 7).
+  - Zero mathematical errors, sign slips, or hidden hypotheses found.
+- **Primary-source verification:** Independently verified `PereraNguyenPollockAbhayapala2006` via ANU/NICTA author copy metadata; all 11 references match published/author records with 0 uncited entries.
+- **Build & formatting check:** `main.pdf` already compiled cleanly and verified with `python3 scripts/check_papers.py --strict-bib` and `python3 scripts/stamp_paper_dates.py --check` (0 errors, 0 warnings, 0 overfull hboxes).
+- **Disposition:** All non-Lean gates satisfied; held at `editorial_status: major-update` strictly pending Lean 4 formalization of the analytic theorems per §1.6.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - **Lean 4 formalization pending (§1.6):** Only Theorem 4 is formally certified (`NUMERIC`). All analytic theorems (Propositions 1--2, Lemmas 1--6, Theorems 1--3 and 5--7, Corollary 1) require Lean 4 formalization before promotion to `t-it-ready`.
-- **Primary-source bibliographic polish:** Confirm final proceedings/journal bibliographic details for Perera et al. (2006) and inspect full published journal PDFs of Abou-Faycal--Trott--Shamai (2001), Katz--Shamai (2004), Huang--Meyn (2005), Fahs--Abou-Faycal (2018), and Dytso et al. (2019) if accessible during Round 2.
 
 ## Concrete Next Steps
 
-1. Coordinator compiles `main.tex` via `tectonic -X compile main.tex` and runs `python3 scripts/check_papers.py --compile noncoherent-rayleigh-support-monotonicity` to verify 0 LaTeX errors, 0 undefined refs/cites, 0 hyperref warnings, and 0 overfull hboxes.
-2. Formalize the core analytic theorems (Part I and Part II) in Lean 4 under `lean/InfoTheory/PaperProofs/` and update the Paper-to-Lean Verification Map.
-3. Run an independent fresh-context Round 2 adversarial referee pass before any promotion to `t-it-ready`.
+1. Formalize the core analytic theorems (Part I and Part II) in Lean 4 under `lean/InfoTheory/PaperProofs/` and update the Paper-to-Lean Verification Map to clear the sole remaining §1.6 gate for `t-it-ready`.

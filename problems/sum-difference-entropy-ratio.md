@@ -50,9 +50,19 @@ different sharp constant from entropic sumset theory, in the polynomial Freimanâ
 - **Small groups.** Abbe, Li and Madiman (2017) proved $H(X - Y) \ge H(X + Y)$ universally on
   $\mathbb{Z}/3\mathbb{Z}$, and showed that violations exist on larger cyclic groups.
 - **Gap.** The upper bound $c_{\max} \le 2$ (or $3$, depending on the exact submodularity form) is
-  not known to be tight. The largest known constructions, from MSTD sets and skewed continuous
-  densities, give ratios strictly smaller than $2$, and similarly $c_{\min} > 1/2$ is not ruled out
-  (as summarized in the curated source list).
+  not known to be tight. The best certified constructions give $c_{\max}>1.0536$ and $c_{\min}<0.7117$
+  ([codex-scheduled](../attempts/sum-difference-entropy-ratio/2026-12-12-codex-scheduled.md), 2026-12-12, unrefereed);
+  see also [codex-new-r1-e](../attempts/sum-difference-entropy-ratio/2026-12-12-codex-new-r1-e.md).
+- **Large maximum atom.** For maximum atom $1-q$ and $0<q\le 10^{-3}$, the sharp upper ratio
+  is $(1-q(1-1/c_{\max}))^{-1}$. As $q\downarrow0$, the sharp lower ratio is
+  $1-(2\log 2+o(1))/\log(1/q)$. See the [2026-12-13 attempt](../attempts/sum-difference-entropy-ratio/2026-12-13-codex-scheduled.md)
+  (unrefereed).
+- **Discrete = continuous.** Makkuva and Wu (arXiv:1601.07498, Prop. 1) show the integer and continuous constants
+  coincide and do not depend on dimension, and call the problem open.
+- **Set version settled; transfer fails.** For sets, both exponents are sharp (Linâ€“Li 2026; Bloom), via
+  $A=(G\times\{0\})\cup(B\times S)$. A [2026-12-12 dead-end attempt](../attempts/sum-difference-entropy-ratio/2026-12-12-claude-opus-5-5-linli-transfer-obstruction.md)
+  shows the natural entropic analogue is inert: the mixture's ratio is, up to an $O(h(\lambda))$ error, a mediant of $1$
+  and the blocks' ratios, so it never beats its building block (about $1.045$ and $0.869$ here).
 - **Pitfalls.** Distinguish the *additive* gap $H(X+Y) - H(X-Y)$, which is unbounded in both
   directions on $\mathbb{Z}$, from the *ratio of increments* $\Delta_+/\Delta_- \in [1/2, 2]$. For
   symmetric $X \stackrel{d}{=} -X$, $X + Y \stackrel{d}{=} X - Y$ and the ratio is $1$, so any

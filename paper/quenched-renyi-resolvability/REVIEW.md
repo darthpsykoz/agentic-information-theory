@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Analytically complete, self-contained Full-Paper Preprint resolving quenched i.i.d. Rényi resolvability exponents and thresholds for all α >= 2; held at major-update pending Lean 4 formalization, tectonic PDF build, and fresh-context adversarial review."
-next_steps: "Compile main.pdf via tectonic with 0 warnings/overfull hboxes, formalize Theorems 1–5, Lemma 1, and Corollary 1 in Lean 4 under InfoTheory/PaperProofs/, and conduct a fresh-context Pass 2 adversarial review before promotion to t-it-ready."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Analytically complete, self-contained Full-Paper Preprint resolving quenched i.i.d. Rényi resolvability exponents and thresholds for all α >= 2; Round 2 adversarial audit independently verified all 874 lines of main.tex (Bregman/Taylor bounds, Doob martingale Rosenthal bootstrap, Paley-Zygmund + Hölder anti-cancellation, exponential-tilting dual, exact quenched-vs-annealed criteria, and all four rational separation proofs) and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update strictly pending Lean 4 formalization (§1.6)."
+next_steps: "Formalize Theorems 1–5, Lemma 1, and Corollary 1 in Lean 4 under InfoTheory/PaperProofs/ to clear the sole remaining §1.6 gate before promotion to t-it-ready."
 tags: [channel-resolvability, soft-covering, renyi-divergence, error-exponents, wiretap-channel]
 ---
 
@@ -71,15 +71,19 @@ A strict *IEEE T-IT* Associate Editor could mount three serious objections:
 - **Novelty & literature check:** Accurately credited Yu (2025, arXiv:2402.07660, Thm. 4) for resolving the *annealed* i.i.d. exponent and Yu–Tan (2019) for the annealed $\alpha \in [0, 2] \cup \{\infty\}$ regime; sharply distinguished the quenched problem resolved here.
 - **Standalone & Agentic T-IT formatting check:** Clean `IEEEtran` 12pt single-column preprint format, 223-word single-paragraph abstract, `IEEEkeywords`, `\hypersetup`, clean `\markboth`, `\thispagestyle{plain}`, required `\thanks` scholarly metadata, verbatim Alphabet Inc. personal-capacity disclaimer in `\section*{Acknowledgment}`, zero repository/catalog leakage, 13/13 BibTeX entries cited with complete IEEE-abbreviated fields.
 
-### Round 2 (Pending, Independent Fresh-Context Referee)
-- **Independent re-verification:** Pending Lean 4 formalization and fresh-context adversarial pass.
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 874 lines of `main.tex` and all 13 entries of `references.bib`:
+  - Checked Lemma 1 (all three pointwise Bregman/Taylor bounds, sign change at $u_0 = (2/\alpha)^{1/(\alpha-2)}$, integral remainder constant $C_1(\alpha) = \frac{1}{2}\alpha(\alpha-1)2^{\alpha-2}$).
+  - Checked Theorem 1 (maximum-density cap, Doob martingale telescoping + H\"older $v^{\alpha-1} \le b \implies v^{\alpha/2} \le v+b$, symmetrization, Rademacher + Paley--Zygmund $1/12$, superadditivity $r/2 \ge 1$, Weierstrass, H\"older anti-cancellation, and exact constant $c_{\mathrm{lo}}(\alpha,r) = \frac{1-e^{-1}}{12(\alpha-1)2^{\frac{5}{2}r+1}}$).
+  - Checked Theorems 2–4 (method-of-types $h_r(V^*) > 0$ check for both $R>0$ and $R=0$, direct exponential-tilting dual, tie-case quantifier in Theorem 3(3), and $D_2 = D_\alpha$ branch in Theorem 4(3)).
+  - Independently re-verified all four elementary rational witnesses in Theorem 5 (including $24^3(40/63)^5 < 2^{14}/9 < 2^{12}$ and $181^5 < 256 \cdot 60^5$) and the two-stage Markov expurgation in Corollary 1. Zero mathematical errors found.
+- **Build & formatting check:** `main.pdf` already compiled cleanly with 0 errors, 0 warnings, and 0 overfull hboxes (`check_papers.py --strict-bib` and `stamp_paper_dates.py --check` clean).
+- **Disposition:** All non-Lean gates satisfied; held at `editorial_status: major-update` strictly pending Lean 4 kernel formalization per §1.6.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- None mathematically. Blocking editorial requirement before promotion to `t-it-ready`: kernel-verified Lean 4 proofs of all numbered statements (per §1.6), compiled `main.pdf` with 0 warnings/overfull hboxes, and fresh-context Pass 2 referee audit.
+- None mathematically. Sole blocking editorial requirement before promotion to `t-it-ready`: kernel-verified Lean 4 proofs of all numbered statements (per §1.6).
 
 ## Concrete Next Steps
 
-1. Coordinator compiles `paper/quenched-renyi-resolvability/main.tex` with `tectonic -X compile main.tex` and checks for 0 errors, 0 undefined refs/citations, 0 bookmark warnings, and 0 overfull hboxes.
-2. Formalize Theorems 1–5, Lemma 1, and Corollary 1 in Lean 4 under `lean/InfoTheory/PaperProofs/` and pass `lake build`, `lake env leanchecker`, and standard-axiom checks; update the Paper-to-Lean Verification Map and Verification Status remark accordingly.
-3. Run an independent fresh-context Pass 2 adversarial referee review, register `quenched-renyi-resolvability` in `PAPER_PROBLEMS` (`build.py`), stamp the verified date, and rebuild the site.
+1. Formalize Theorems 1–5, Lemma 1, and Corollary 1 in Lean 4 under `lean/InfoTheory/PaperProofs/` and pass `lake build`, `lake env leanchecker`, and standard-axiom checks; update the Paper-to-Lean Verification Map and Verification Status remark accordingly.
