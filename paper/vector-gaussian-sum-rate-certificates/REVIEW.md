@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: source-coding
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass-0/1 draft of a Note proving Gaussian Berger-Tung sum-rate optimality for vector-scalar Gaussian two-terminal sources under covariance constraints for all (Sigma, D1, D2), including the Wang-Chen regime D3 left open (Theorem 1), and for rank-one cross-covariance under a one-sided nonsingularity condition (Theorem 2), via explicit dual certificates for the Wang-Chen 2014 Thm 5 outer bound; proofs re-derived line by line by the drafter and by two earlier independent referee passes on the underlying attempts; held at major-update pending Lean 4 formalization and a fresh-context referee pass on the manuscript."
-next_steps: "1. Fresh-context adversarial referee pass on main.tex (Round 2). 2. Lean 4 formalization of Lemmas 1 and 3-6, Proposition 1 and Theorems 1-2 under lean/InfoTheory/PaperProofs/ (Lemma 2 cited from Wang-Chen 2014). 3. Optional: obtain the IEEE journal text of Rahman-Wagner 2012 Sec. 6 to confirm Lemma 6 is unchanged from arXiv v1. 4. Then coordinator kernel checks, stamp dates, register slug."
+verdict_summary: "Round-2 fresh-context referee: no mathematical error found in Theorems 1-2, Proposition 1 or Lemmas 1, 3-6 (line-by-line audit, exact-rational identities, independent end-to-end solves in which the Wang-Chen program at the constructed Z reproduces the Berger-Tung value); Lemma 2 was misattributed (per-code form and Appendix A proof are not Wang-Chen Th. 5, whose proof is a CEO-coupling limit) and is now restated as a black-box consequence of WC14 Def. 2/Th. 5; positioning against Rahman-Wagner quantified (Example 1 lies outside their settled portions, but only by 5e-5 nats). Note-level (N3/S3/E3); held at major-update for the Lean gate and a length trim."
+next_steps: "1. Lean 4 formalization of Lemmas 1, 3-6, Proposition 1, Theorems 1-2 under lean/InfoTheory/PaperProofs/ (Lemma 2 CITED: WC14 Th. 5 + Def. 2 comparison). 2. Trim to <= 15 pp of content (condense the trace remark, Remarks 6-7, the experiments paragraph and the Verification paragraph). 3. Optionally replace Example 1 by (or add) an instance with a larger margin over Rahman-Wagner Lemma 6(a) (e.g. ~8e-3 nats found at rho=0.952) and state the margin in Section I. 4. Optional: IEEE text of Rahman-Wagner 2012 Sec. 6. 5. Coordinator kernel checks, stamp dates, register slug."
 tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-distortion, sum-rate, dual-certificate, wang-chen-outer-bound]
 ---
 
@@ -17,7 +17,8 @@ tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-dis
 
 - **Status:** `In review/revision` (`major-update`). Blocking: Lean 4 formalization of all own numbered results (project decision: paper drafted first, Lean later) and a fresh-context Round-2 referee pass.
 - **Preprint category:** `Note Preprint`. Contribution depth: a complete resolution of the sum rate in one explicitly open sub-case (vector–scalar, all of Wang–Chen's $\mathcal D_3$ and all couplings $b$ left partly open by Rahman–Wagner), plus a one-sided rank-one theorem. Sum rate only, not the region; the certificate route is shown (numerically) not to extend to full-rank $d=2$. This is a focused special-regime resolution, i.e. Note-level, not a Full Paper.
-- **Self-assessed 4-axis scores (drafter, to be re-scored by the fresh referee):**
+- **Round-2 fresh-context referee scores (supersede the drafter's):** Correctness 4/5 (Lean gate pending; no error found), Novelty 3/5, Significance 3/5, Exposition 3/5; type Note; status `major-update`. See Round 2 below.
+- **Self-assessed 4-axis scores (drafter, Round 1):**
   - **Correctness & Rigor:** 4/5 as drafted (all proofs complete on paper and re-derived; 5/5 requires the Lean gate). One `[sketch]`-level item (trace version) and one sketched converse (general rank-one) are confined to labelled remarks.
   - **Originality & Technical Novelty:** 3/5 (first $\mathcal D_3$ sum-rate result without parameter restriction; method is Wang–Chen's bound plus an explicit, nontrivial dual with a full multiplier and a point-to-ellipsoid reduction).
   - **Significance & Scope:** 3/5 (settles the vector–scalar sum rate completely; rank-one is a measure-zero family for $d\ge2$; full region untouched).
@@ -37,7 +38,7 @@ tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-dis
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict |
 |---|---|---|
 | Lemma 1 (existence of Gaussian minimizer; local minimizers are KKT points; $R_{\rm sum}\le R_{\rm BT}$) | Pending Lean 4 formalization (Lean queue) | `NONE` |
-| Lemma 2 (Wang–Chen outer bound, weights (1,1)) | Wang–Chen, IEEE T-IT 60(9) 2014, Thm. 5 (published PDF) | `CITED` |
+| Lemma 2 (Wang–Chen outer bound, weights (1,1); since Round 2 stated only as $2R_{\rm sum}\ge\Psi_Z(D+\varepsilon I)$) | Wang–Chen, IEEE T-IT 60(9) 2014, Def. 2 and Thm. 5 (published PDF), via the one-paragraph comparison after the lemma; per-code form only in App. A (sketch, used only in a remark) | `CITED` |
 | Proposition 1 (full-multiplier dual certificate ⇒ sum-rate tightness, with $\varepsilon$-slack) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (sandwich: (a) Gram condition ⇒ certificate; (b) $d_2=1$ lens) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 ($\|c_1\|<1$) | Pending Lean 4 formalization | `NONE` |
@@ -58,6 +59,7 @@ Note on numbering: LaTeX numbers lemmas in order of appearance: Lemma 1 (`lem:ga
 |---|---|---|---|
 | Wang–Chen (2014) | Published IEEE T-IT 60(9):5533–5552 PDF (author site; page headers carry volume/pages) | `https://www.ece.mcmaster.ca/~junchen/IT_vectorMT.pdf` | Def. 2 (operational definition, p. 5536), Sec. III-B Thm. 5 and Remark (log+ → log), Lemma 1 and the set $\mathbb D(D_1,\dots,D_L,\Sigma)$ (p. 5537–5538), Thms. 9–10 (high-resolution, weak dependence, non-explicit thresholds) |
 | Wang–Chen (2013) | Published IEEE T-IT 59(6):3693–3708 PDF (author site) | `https://www.ece.mcmaster.ca/~junchen/Vector%20Gaussian%20Two-Terminal%20Source%20Coding_published.pdf` | p. 3701: domain $\mathcal D$, $\mathcal D_0$, Lemma 3; p. 3702: Thm. 9, $\mathcal D_1,\mathcal D_2,\mathcal D_3$, verbatim "The characterization of $R(D_1,D_2,1,1)$ for $(D_1,D_2)\in\mathcal D_3$ remains an open problem. It is worth noting that $\mathcal D_3=\emptyset$ in the scalar case", and the remark that the vector one-helper problem was solved (refs. to Rahman–Wagner) |
+| Wang–Chen (2014), Round 2 | Published PDF (author site, journal pagination) | same | Def. 2 (exact $\preceq D_i$, no ε), Th. 5 (p. 5537), App. B proof via CEO coupling and $\beta\to\infty$ limit (pp. 5546–5547) |
 | Rahman–Wagner (2012) | arXiv:1001.4739v1 (only arXiv version); journal abstract (IEEE T-IT 58(1):172–188, DOI 10.1109/TIT.2011.2170930) via catalog record | `https://arxiv.org/abs/1001.4739` | §6: Def. 4, normalization, Theorem 4 outer bound (54)–(64), Lemma 6(a)–(c): full region iff $b=0$ part (b), boundary portions for $b\ne0$. Journal abstract also says the general outer bound is "partially tight in general". Journal full text not accessible (non-blocking per §1.3). |
 | Rahman–Wagner (2011) | Crossref metadata (Allerton 2011, pp. 1710–1717); arXiv:1112.6367 abstract via search | Crossref | Bibliographic data; that the vector one-helper region is determined |
 | Wagner–Tavildar–Viswanath (2008) | Crossref metadata; scope as restated in WC14 Sec. I and WCW10 Sec. I | Crossref | Bibliographic data; scalar two-encoder region via CEO coupling |
@@ -94,7 +96,7 @@ Novelty searches (2026-12-13): "vector Gaussian two-terminal source coding sum r
 - **Numerical evidence in remarks only.** Example 1 numbers (`code/example_d3.py`, output `code/example_d3.out`); end-to-end counts 99/376 doubly singular, 34 with $B_2=0$ and active $D_2$ (`code/referee_vs_e2e.out`); sharpness values, Remark 2 (`code/referee_vs_abstract.out`, `code/key_identity.out`); general rank-one distances 0.9949/0.9942/0.9947 (`code/fullcert_stress.out`); full-rank failure slacks +0.0022 and +0.0147 (`code/referee_vs_fullrank.out`, also `code/fullcert_counterexample.out`).
 - **Build:** `python3 scripts/check_papers.py --compile vector-gaussian-sum-rate-certificates` — 0 errors, 0 undefined references/citations, 0 overfull hboxes (2026-12-13); `python3 scripts/stamp_paper_dates.py --check` passes. PDF: 18 pages.
 
-### Round 2 (pending, independent fresh-context referee)
+### Round 2 request list (from Round 1; answered below)
 
 Requested focus:
 1. Appendix B, Step 3: monotonicity of $A_+^2+B_+^2$ in $\ell_2$ on $[0,\bar\ell_2]$ and the end-point case split at $\ell_1=1/(1+s)$.
@@ -103,10 +105,81 @@ Requested focus:
 4. Positioning against Rahman–Wagner Lemma 6(a),(c): is the claim in Section I and Table I fair?
 5. Whether the general rank-one remark's sketched sufficiency and necessity are correctly stated.
 
+### Round 2 — fresh-context referee (2026-12-13, independent agent; did not draft the paper)
+
+**Scores (1–5).** Correctness & Rigor **4/5** (no error found in the main line; 5/5 is blocked only by the Lean gate: all own numbered results are `NONE`). Novelty **3/5**. Significance **3/5**. Exposition **3/5**. **Recommended type: Note.** **Status: `major-update`** (never `t-it-ready` before the Lean gate).
+
+**Strongest Case for Rejection.** The converse is Wang–Chen's Theorem 5 applied verbatim, so the contribution is a hand-built dual point for a known convex bound in the narrow case $d_2=1$ (plus a one-sided rank-one case). Moreover, for $b\ne0$ the Rahman–Wagner portion settled by their Lemma 6(a), combined with the standard Gaussian scheme, already comes within $5\times10^{-5}$ nats of the sum rate in Example 1, and within $\le 8\times10^{-3}$ nats in every $\mathcal D_3$ instance we sampled. An AE could therefore call the result an exact-but-marginal closure of a small corner. *Why it is not fatal:* Wang–Chen (2013) state verbatim that the sum rate on $\mathcal D_3$ is open. Rahman–Wagner's own outer bound is loose there (1.2507 vs 1.36824 nats in Example 1). An exact converse is the standard of the field, and the full-multiplier certificate together with the point-to-ellipsoid reduction is a reusable, checkable device. The paper is Note-level, not Full-Paper-level.
+
+**Drafter's flagged items.**
+1. *Appendix B Step 3 (monotonicity).* Correct. $dA/d\ell_2=-\sigma+sy/(2x)+x/(2y)\ge0$ by AM–GM in the interior. On $\{\sigma x>y\}$ we have $x>y/\sigma\ge\sigma s y$, so $d(\sigma x-y)/d\ell_2>0$, and positivity cannot be lost as $\ell_2$ increases. $\sqrt{\ell_1/(1-s\ell_2)}$ is nondecreasing. The end-point split at $\ell_1=1/(1+s)$ and both end-point values were re-derived; the value $f_s(\ell_1)$ was also checked exactly (`code/referee2/ident.py`). Steps 0–2 and cases (i)–(iii) were checked as well, including the $\alpha=0$, $m_2=0$, $d_1=1$ and $\sigma=0$ edge cases. Adversarial search (3000 Nelder–Mead runs over normalized KKT data, $d_1\le4$) found $\max[\dist(2C,\mathcal V)-\delta(\sigma)]=0$ (`adv_dist.py`).
+2. *ε-slack vs Wang–Chen Def. 2 / Th. 5.* We read the published WC14 (author PDF with journal pagination, pp. 5536–5537, App. B pp. 5546–5547).
+   - Def. 2 requires $\Sigma_{X_i^n|W}\preceq D_i$ exactly for all large $n$, with no ε.
+   - Th. 5 bounds the operational $R(D_1,\dots,D_L,\alpha)$ for $D_i\succ0$.
+   - The **per-code** form in the old Lemma 2 is *not* the statement of Th. 5. Also, WC14 prove Th. 5 by coupling with a CEO problem and taking a limit $\beta\to\infty$, not by the direct argument in old Appendix A, so "We follow [WC14]" was a misattribution.
+   - **Fixed:** Lemma 2 now states only $2R_{\rm sum}(D)\ge\Psi_Z(D+\varepsilon I)$. A paragraph derives it from Def. 2 and Th. 5 as a black box: achievable in our sense ⇒ achievable in WC's sense at $D+\varepsilon I$; weights (1,1) remove the $\log^+$ terms; WC's feasible set ⊆ ours (extra $\Gamma_k\preceq\Sigma_{Z_k}$, and $(D^{-1}+\Sigma_Z^{-1})^{-1}=h_Z$). Proposition 1 uses only this form.
+   - Appendix A is retitled as a direct per-code argument that differs from WC's proof. It is labelled a sketch and used only in the trace remark. We checked it step by step: conditional independence given $Y^n$, the max-entropy bounds, block-diagonality of $H$, and $H_t\preceq h_Z(D_t)$ by LMMSE from $(\hat X_t,Y_t)$ plus concavity. It is sound at sketch level.
+3. *Lemma 2 / Appendix A: faithful restatement or full proof?* After the fix, Lemma 2 is a faithful black-box consequence (`CITED`), and no full proof is needed for the main results.
+4. *Positioning vs Rahman–Wagner Lemma 6(a),(c)* (arXiv:1001.4739v1 §6, read in full: Def. 4, Th. 4 (54)–(64), Lemma 6, $R_1^*$).
+   - The Section I and Table I wording ("parts of the boundary if $b\ne0$") is fair.
+   - However, Example 1 did not show that RW fail to settle it. We computed:
+     - Lemma 6(c) is vacuous for Example 1: $\bar D-\bar D^*=0$ and $b\ne0$, so $R_1^*=\infty$.
+     - Lemma 6(a) needs helper rate $\ge R_2^*\approx0.271465$, while the BT optimum uses $I(X_2;U_2)\approx0.271343$. At that rate the one-helper optimum gives $X_2$-distortion $0.500104>1/2$ (tight-tolerance check).
+     - So the sum-rate face lies outside the settled portions. The best sum rate in portion (a) is $1.368290$ vs $R_{\rm BT}=1.368240$.
+     - RW Th. 4 gives only $\approx1.2507$.
+   - **Added** these numbers to Example 1 with an honest "small margin" sentence (`code/referee2/rw_positioning.py`, `.out`).
+   - A scan of 12 random $\mathcal D_3$ instances (`d1=2`, all $b\ne0$) gave margins from $5\times10^{-7}$ to $8\times10^{-3}$ nats. The smallest may be zero, meaning RW already settle those instances. The paper must not, and now does not, imply otherwise.
+5. *Remark 6 (general rank-one).*
+   - The sufficiency sketch holds numerically: 0 failures in 1500 near-boundary trials for rank-one $C$ with $d_2\in\{2,3\}$, versus 32/300 failures for full-rank $2\times2$ $C$ (`rem6.py`).
+   - The necessity statement was correct but under-argued. **Fixed:** any certificate satisfies Lemma 3(a)'s hypothesis with $K=I-G_2$ (Schur complements), which forces $\|Y\|<1$ and $\|Y-2C\|<1$, so $\dist<1$ (strict).
+
+**Line-by-line audit (all re-derived).**
+- Lemma 1: existence bound, concavity ⇒ linearization, Slater point, generalized KKT.
+- Proposition 1: $Z\succ0$, $A+Z^{-1}=G^{-1}-B$, $h_Z(E)=G$, value identity, Woodbury, adjoint of $Dh_Z$, (statY), (statH), $M'B=0$ via $M_1^{1/2}RM_2^{1/2}$, complementarity, and the four-term bound with $-\varepsilon\operatorname{tr}L$.
+- Normalized coordinates: invariance; $M'\leftrightarrow Y\in\mathcal V$.
+- Lemma 3: (a) Schur complements and the strict η; (b) $K=s+q$.
+- Lemma 4: equality case via $L(I-J^2)q=0$.
+- Lemma 5: exact.
+- Theorem 1: θ-interpolation.
+- Theorem 2:
+  - rank of $E_{12}$;
+  - $L_2=I-s\ell_1ff^\top$;
+  - $L_1\Delta^{-1}L_1\preceq L_1$ ⇒ $\ell_1\le1/(1+s)$ and $s\tau^2\le\psi_s$;
+  - the explicit $G$;
+  - Schur reduction to $s(1+(1-s)\ell_1)^2+s\tau^2<1$, with $u=\sigma|v_1|$ checked;
+  - the $\ell_1=0$ and $\sigma=0$ branches.
+- Remark 4: the latent-variable construction is correct.
+- Example 1: exact arithmetic re-done ($\phi_1=3/4$, $\det(\phi_2-D_1)=-7/200$, eigenvalues 1/10 and 9/10). The membership in $\mathcal D_3$ matches WC13's definitions on p. 3701–3702 (sets $\mathcal D,\mathcal D_0,\mathcal D_1,\mathcal D_2,\mathcal D_3$, and the verbatim "remains an open problem").
+- **Minor wording fix:** the remark after Prop. 1 said the full multiplier "matters exactly when" both $B_k$ are singular; this is now "can matter only when".
+- Remark 2: $\delta(\sigma)=\sigma$ holds up to $\sigma\approx1/\sqrt2$ ($\partial_\ell f_s(0)=s(2s-1)$), consistent with "for $\sigma\le0.7$".
+
+**Independent numerics (`code/referee2/`).**
+- Own DCA solver, KKT multipliers by SDP, the paper's certificate construction, then an independent conic solve of the Wang–Chen program at the constructed $Z$.
+- Example 1: $\Psi_Z=f(B)=2.736480$, so $R_{\rm BT}=1.368240$ is confirmed.
+- 14 $\mathcal D_3$ vector–scalar instances ($d_1\in\{2,3,4\}$): all certified, $|f(B)-\Psi_Z|\le8.3\times10^{-6}$.
+- 12 mixed-regime instances: all certified.
+- 10 rank-one instances with $d_2\ge2$ (Theorem 2 explicit $G$): all certified with positive margin.
+
+**Literature (2010–2026).** Searches: "vector Gaussian two-terminal source coding sum rate covariance distortion one scalar source Berger-Tung tight" (extended) and "vector Gaussian multiterminal … Rahman Wagner general source-coding problem both distortion constraints". No prior or concurrent result settles the vector–scalar sum rate on $\mathcal D_3$. Chen–Sun–Xu, arXiv:2612.09050 (Dec. 2026), treats finite alphabets at low distortion and does not overlap. Zahedi et al., arXiv:1504.01090, also does not overlap.
+
+**Formatting / leakage.**
+- No leakage; no amsthm or `\tableofcontents`.
+- Abstract: 244 words, no math displays or citations.
+- All 18 bib entries cited; IEEE abbreviations fine.
+- `check_papers.py --compile`: 0 errors / 0 undefined / 0 overfull after the edits.
+- **Length:** now 19 pp (17 pp of content plus 2 pp of references) against the ~15 pp Note guideline. Trimming is a blocking exposition item: condense the trace remark, Remarks 6–7, the experiments paragraph and the "Verification" paragraph.
+
+**Remaining blockers.**
+1. Lean gate (all own results `NONE`).
+2. Length trim.
+3. (Recommended) Quote the RW margin in Section I and consider an example with a larger margin.
+4. Coordinator checks.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - Sum rate only; full region open. Rank-one theorem one-sided. Full-rank $d=2$: attained certificates fail numerically (not a proof of a gap).
 - No Lean formalization yet (blocking for validation).
+- Margin over Rahman–Wagner Lemma 6(a) is small in Example 1 ($5\times10^{-5}$ nats) and in sampled $\mathcal D_3$ instances ($\le8\times10^{-3}$); some $b\ne0$ instances may already be settled by RW.
 - Rahman–Wagner journal text not read (abstract consistent with arXiv v1); non-blocking per §1.3.
 - An in-house weighted-sum result (uniform bound for largest canonical correlation $\le1/2$) exists in the working notes but is not included in the manuscript; it could be added as a corollary on weighted sums if formalized.
 

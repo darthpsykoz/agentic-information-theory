@@ -279,15 +279,23 @@ H=\operatorname{diag}(H_1,H_2)\succ0,\quad H\preceq h_Z(Y).
 \end{equation}
 
 \begin{lemma}[{Wang--Chen \cite[Th.~5]{WangChen2014}, weights $(1,1)$}]\label{lem:wc}
-For every $Z\in\mathcal Z(\Sigma)$, every code of blocklength $n$ with message rates $R_1,R_2$
-satisfies $2(R_1+R_2)\ge\Psi_Z(\tilde D_1,\tilde D_2)$, where $\tilde D_k$ is the time-averaged
-error covariance of the minimum mean-squared error estimate of $X_k^n$ from $(W_1,W_2)$.
-Consequently $2\Rsum(D_1,D_2)\ge\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon I)$ for every $\varepsilon>0$.
+For every $Z\in\mathcal Z(\Sigma)$ and every $\varepsilon>0$,
+$2\Rsum(D_1,D_2)\ge\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon I)$.
 \end{lemma}
 
-The program in~\cite[Th.~5]{WangChen2014} has the additional constraint $H_k\preceq K_{kk}$,
-which only increases its value, and terms with $\log^+$ that vanish for equal weights. A proof
-sketch for the case used here is in Appendix~\ref{app:wc}. Two features matter below. First, the
+In~\cite[Def.~2]{WangChen2014} a rate pair is achievable for targets $D_k\succ0$ if for all large
+$n$ there are codes of those rates whose time-averaged minimum mean-squared error covariances
+satisfy $\preceq D_k$ exactly, and~\cite[Th.~5]{WangChen2014} lower-bounds the resulting weighted sum
+rate by half the minimum of a convex program. If $(R_1,R_2)$ is achievable in the sense of
+Section~\ref{sec:prelim} for $(D_1,D_2)$, it is achievable in the sense of~\cite[Def.~2]{WangChen2014}
+for $(D_1+\varepsilon I,D_2+\varepsilon I)$, because the minimum mean-squared error estimate is no
+worse than the decoder's. With weights $(1,1)$ the $\log^+$ terms of~\cite[Th.~5]{WangChen2014}
+vanish, its objective is $\frac12F_Z$, and its feasible set is contained in~\eqref{eq:wcfeas}: it
+has the additional constraint $H_k\preceq K_{kk}$, and its constraint
+$H\preceq(Y^{-1}+Z^{-1})^{-1}$ is $H\preceq h_Z(Y)$. Hence its minimum is at least
+$\frac12\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon I)$, which gives Lemma~\ref{lem:wc} after passing to
+the closure. Appendix~\ref{app:wc} records a short direct argument for a per-code form of the
+bound, used only in a remark. Two features matter below. First, the
 lemma bounds the operational sum rate by the \emph{optimal value} of a convex program, so any
 dual certificate for that program may be used. Second, the program is convex:
 $-\log|\cdot|$ is convex, $h_Z$ is matrix concave, and $H\preceq h_Z(Y)$ is equivalent to the
@@ -361,7 +369,7 @@ Wang and Chen's matching condition~\cite[Lemma~1]{WangChen2014} applies at a Gau
 $D$ with $D_{kk}=D_k$ and $D^{-1}-\Sigma^{-1}$ PSD and block diagonal. Proposition~\ref{prop:cert}
 allows inactive constraint directions ($L_k$ singular) and silent test-channel directions ($B_k$
 singular). The multiplier $W=PM'P$ of $Y\preceq\Sigma$ need not be block diagonal; this freedom
-matters exactly when both $B_1$ and $B_2$ are singular. If some $B_k\succ0$, then $M_k=0$ and
+can matter only when both $B_1$ and $B_2$ are singular. If some $B_k\succ0$, then $M_k=0$ and
 $M'=M$ is forced.
 \end{remark}
 
@@ -610,8 +618,17 @@ $10^{-11}$ nats) gives $\RBT\approx1.36824$ nats. At the optimum $B_1$ has rank 
 the constraint $E_{11}\preceq D_1$ is active in one direction only ($D_1-E_{11}$ has eigenvalues
 $\approx0$ and $0.018$), and $E_{22}=D_2$. Dropping either constraint lowers the minimum sum rate,
 to $\frac12\log(1/|D_1|)\approx1.20397$ or to $\frac12\log(1/D_2)\approx0.34657$, so both constraints
-bind. In normalized coordinates $\sigma\approx0.515$ and $\dist(2C,\cV)\approx0.509$. These numbers are
-floating-point illustrations; the theorem itself does not depend on them.
+bind. In normalized coordinates $\sigma\approx0.515$ and $\dist(2C,\cV)\approx0.509$. The results
+of~\cite[Sec.~6]{RahmanWagner2012} do not determine this sum rate. Their outer
+bound~\cite[Th.~4]{RahmanWagner2012} gives a sum-rate lower bound of only about $1.2507$ nats. The portion of the
+region settled in~\cite[Lemma~6(c)]{RahmanWagner2012} is empty here, because the condition defining
+it fails whenever $d_1=2$, the $(2,2)$ entry of $D_1$ is at most $1$, and $b\ne0$. The portion settled
+in~\cite[Lemma~6(a)]{RahmanWagner2012} requires helper rate at least about $0.27146$ nats, whereas the
+optimal Gaussian scheme uses helper rate $I(X_2;U_2)\approx0.27134$; its least sum rate is
+$\approx1.36829$ nats, slightly above $\RBT$. In this and similar instances the margin is small
+(below $10^{-2}$ nats in our experiments), so the content of Theorem~\ref{thm:vs} here is the exact
+converse, not a large rate gain. These numbers are floating-point illustrations; the theorem itself
+does not depend on them.
 \end{example}
 
 Because $B_2\succ0$ in Example~\ref{ex:d3}, Theorem~\ref{thm:r1} also applies there.
@@ -625,7 +642,7 @@ certificate, and no two certified KKT points of one instance had different value
 For $d_2=1$ the conclusion of Theorem~\ref{thm:vs} also holds for the constraints
 $\mathbb E\|X_1-\hat X_1\|^2\le\delta_1$ and $\mathbb E(X_2-\hat X_2)^2\le\delta_2$, with the Gaussian
 program taken under the corresponding trace constraints. Sketch: apply the per-code bound of
-Lemma~\ref{lem:wc} at the code's own error covariances $\tilde D_k$, use
+Appendix~\ref{app:wc} at the code's own error covariances $\tilde D_k$, use
 Proposition~\ref{prop:cert} at a Gaussian optimum for the targets $(\tilde D_1,\tilde D_2)$, note that
 this optimum is feasible for the trace targets, and pass to the limit using continuity of the
 Gaussian trace-constrained value in $(\delta_1,\delta_2)$. The same argument extends
@@ -636,9 +653,10 @@ extension is not formally verified in Lean~4, and the continuity step is not wri
 \begin{remark}[General rank-one cross-covariance]
 For $\operatorname{rank}C\le1$ in arbitrary dimensions, Lemma~\ref{lem:sandwich}(b) extends as
 follows; we only sketch the argument. Writing $C=\sigma ef^\top$, one can construct $K$ in
-Lemma~\ref{lem:sandwich}(a) from $C^\top C$, $ff^\top$ and $I$ whenever some $Y\in\cV$ satisfies $\|Y\|<1$ and $\|Y-2C\|<1$ in the spectral norm. Conversely, testing the
-hypothesis of Lemma~\ref{lem:sandwich}(a) on vectors $(v,\pm v)$ shows that a certificate forces
-$\dist(2C,\cV)\le1$. We conjecture that
+Lemma~\ref{lem:sandwich}(a) from $C^\top C$, $ff^\top$ and $I$ whenever some $Y\in\cV$ satisfies $\|Y\|<1$ and $\|Y-2C\|<1$ in the spectral norm. Conversely, Schur complements show that any pair $(M',G)$
+satisfying~\eqref{eq:cert}, with $M'=Q(Y)-ELE$, satisfies the hypothesis of
+Lemma~\ref{lem:sandwich}(a) with $K=I-G_2$; testing that hypothesis on vectors $(v,\pm v)$ gives
+$\|Y\|<1$ and $\|Y-2C\|<1$, so a certificate forces $\dist(2C,\cV)<1$. We conjecture that
 $\dist(2C,\cV)<1$ at all normalized KKT data with $\operatorname{rank}C\le1$; by the same argument
 as in the proof of Theorem~\ref{thm:vs}, this would remove the one-sided hypothesis of
 Theorem~\ref{thm:r1}. In floating-point semidefinite programs over random extreme points of the
@@ -683,8 +701,12 @@ weighted-sum certificates would be needed.
 
 \appendices
 
-\section{Proof sketch of Lemma~\ref{lem:wc}}\label{app:wc}
-We follow~\cite{WangChen2014}. Fix $Z\in\mathcal Z(\Sigma)$ and let $N^n$ be i.i.d.\
+\section{A per-code form of Lemma~\ref{lem:wc}}\label{app:wc}
+Wang and Chen prove~\cite[Th.~5]{WangChen2014} by coupling the problem with a vector Gaussian CEO
+problem and passing to a limit. For equal weights the following direct argument gives the
+per-code bound $2(R_1+R_2)\ge\Psi_Z(\tilde D_{11},\tilde D_{22})$, where $\tilde D$ is the
+time-averaged minimum mean-squared error covariance of $X^n$ given the messages; it is only a
+sketch and is used only in the remark on trace constraints. Fix $Z\in\mathcal Z(\Sigma)$ and let $N^n$ be i.i.d.\
 $\mathcal N(0,Z)$ independent of the source, $Y^n=X^n+N^n$. Because $\Cov(X\mid Y)^{-1}=A+Z^{-1}$
 is block diagonal, $X_1$ and $X_2$ are conditionally independent given $Y$, so $W_1$ and $W_2$ are
 conditionally independent given $Y^n$. Hence
@@ -700,10 +722,8 @@ covariance of $X_k^n$ given $(Y^n,W_k)$. By the conditional independence, $H=\op
 is the error covariance of $X^n$ given $(Y^n,W_1,W_2)$. Combining the estimate of $X^n$ from
 $(W_1,W_2)$ with $Y^n$ linearly, and using concavity of $h_Z$ to average over time, gives
 $H\preceq h_Z(\tilde D)$. Thus $(\tilde D,H)$ is feasible for~\eqref{eq:wcfeas} at targets
-$\tilde D_{kk}$, which proves the first claim. For a code achieving $(R_1,R_2)$ in the sense of
-Section~\ref{sec:prelim}, the MMSE error covariances satisfy $\tilde D_{kk}\preceq D_k+\varepsilon I$
-for large $n$, and $\Psi_Z$ is monotone in the targets, which gives the second claim after taking
-closures.
+$\tilde D_{kk}$, and $2(R_1+R_2)\ge F_Z(\tilde D,H)\ge\Psi_Z(\tilde D_{11},\tilde D_{22})$. Since
+$\Psi_Z$ is monotone in the targets, this also yields Lemma~\ref{lem:wc} directly.
 
 \section{Proof of Lemma~\ref{lem:dist}}\label{app:dist}
 Write $s=\sigma^2$ and $\ell_1=e^\top L_1e$. If $\sigma=0$ then $c_1=0\in\cV$ and $2C=0$, so assume
