@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproducible checks for the two-ended pair bound (Theorem 2 and Appendix B).
 
-Run:  python3 -B code/two_ended_constants.py      (from the paper directory; ~20 s)
+Run:  python3 -B code/two_ended_constants.py      (from the paper directory; ~15 s)
 
 Part 1  Exact arithmetic in Q(sqrt5): z* = (sqrt5-1)/8 solves z + 4z^2 = 1/4,
         r = z*^2/(1+2 z*^2) = (13-4 sqrt5)/178, the thresholds
@@ -25,10 +25,10 @@ Part 6  Mechanics of the two-ended traversal (Lemma 11): random blocks, random m
         two traversals of each word do not overlap, and the length bookkeeping holds;
         the expected follower shortfall equals h F_{1,h}(J)/(T+1) exactly.
 Part 7  Informational float scan (not used in any proof): the design-point value of r
-        when the cutoff D = 1/4 is replaced by another D (Remark 4).
+        when the cutoff D = 1/4 is replaced by another D (Remark 2).
 
-What this does NOT establish: the asymptotic statements (Proposition 4, Proposition 5,
-Theorem 2); those are proved analytically in the paper.
+What this does NOT establish: the asymptotic statements (Proposition 3, Lemmas 8-11,
+Proposition 4, Theorem 2); those are proved analytically in the paper.
 """
 from fractions import Fraction as Fr
 from math import isqrt, sqrt

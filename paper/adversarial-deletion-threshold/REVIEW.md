@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: coding-theory
-review_rounds: 3
+review_rounds: 4
 last_reviewed: 2026-12-13
-verdict_summary: "Round 3 folded in a two-ended matching for pairs that improves the binary unique-decoding bound to delta* <= (165+4sqrt5)/356 < 0.488608 (gap > 0.01139, 8.57x the previous 0.00133) and the q-ary bound to 1-(1+r)/q with r=(13-4sqrt5)/178; an independent second check of the new all-subinterval regularity step and of the order of limits found no gap; mathematically sound Full-Paper advance held at major-update pending Lean 4 formalization (no numbered result is Lean-backed) and a fresh-context referee pass on the new Section VI."
-next_steps: "(1) Fresh-context adversarial referee pass on the Round-3 manuscript, focused on Section VI (Lemma 7, Proposition 3, Lemmas 8-11, Proposition 4, proof of Theorem 2) and the revised Theorems 3-4/Corollary 1. (2) Formalize in Lean 4 under lean/InfoTheory/PaperProofs/ with standard-axiom and leanchecker verification, starting with the finite/combinatorial lemmas (Lemmas 1, 2, 7, the identities in Lemmas 9-11, Lemma 12) and then the asymptotic statements; final paper-to-Lean correspondence pass before any t-it-ready promotion."
+verdict_summary: "Round 4 fresh-context referee audited Section VI (Lemma 7, Proposition 3, Lemmas 8-11, Proposition 4, proof of Theorem 2) and Appendix B line by line with independent 60-digit arithmetic and found no mathematical gap; the two-ended pair bound delta* <= (165+4sqrt5)/356 < 0.488608 and the q-ary bound 1-(191-4sqrt5)/(178q) stand; a strong Full-Paper advance held at major-update solely for the Lean 4 gate (no numbered result is Lean-backed)."
+next_steps: "(1) Formalize in Lean 4 under lean/InfoTheory/PaperProofs/ with standard-axiom guards and leanchecker, starting with the finite/combinatorial statements (Lemmas 1, 2, 7, the identities inside Lemmas 9-11, Lemma 12), then Propositions 1-4 and Theorems 1-4. (2) Optional exposition: make c_circ in Lemma 11 explicit and consider trimming Sections IV-V now that the j=2 clock is only a remark. (3) Final paper-to-Lean correspondence pass and coordinator kernel re-run before any t-it-ready promotion."
 tags: [coding-theory, deletion-codes, edit-distance, list-decoding, zero-rate-threshold, two-ended-matching]
 ---
 
@@ -15,26 +15,26 @@ tags: [coding-theory, deletion-codes, edit-distance, list-decoding, zero-rate-th
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`). Round 3 (2026-12-13) folded in the two-ended pair bound after an independent second check of its regularity step and order of limits; held at `major-update` pending (i) a fresh-context adversarial referee pass on the Round-3 manuscript and (ii) Lean 4 formalization per §1.6.
+- **Status:** `In review/revision` (`major-update`). Round 3 (2026-12-13) folded in the two-ended pair bound; Round 4 (2026-12-13, fresh-context referee) audited Section VI and Appendix B line by line and found no gap. Held at `major-update` solely for Lean 4 formalization per §1.6.
 - **Preprint category:** `Full-Paper Preprint`. Contribution-depth justification: a cohesive analytic framework (multi-progression token-demand regularity for sliding deficits — now in a middle-interval form and an all-subinterval multi-threshold form with a $\sqrt{\rho}$ density potential; maximal-scale deficit cutoff with variable reservations; a deterministic leader-rotating clock for $j \ge 3$ words; and a two-ended matching for pairs) that widens the binary unique-decoding gap below $1/2$ from $10^{-36}/900 \approx 1.11 \times 10^{-39}$ to $(13-4\sqrt5)/356 > 0.01139$ (more than 36 orders of magnitude), gives explicit fixed-list thresholds below $1/2$ and $1-1/q$ for every fixed $L$, and answers the Guruswami–He–Li list-size divergence question.
-- **4-Axis Scores (`1–5`, Round 3, revision agent; to be re-scored by the next fresh-context referee):**
-  - **Correctness & Rigor:** `4/5` (no gap found in the new Section VI after an independent re-derivation with explicit error terms; held below 5 because no numbered result is Lean-backed and Section VI has had one referee pass on its source argument plus this check, not yet a fresh-context pass on the manuscript text)
-  - **Originality & Technical Novelty:** `5/5` (two-ended both-words-lead matching with all-subinterval multi-threshold regularity, in addition to the Round-2 mechanisms)
+- **4-Axis Scores (`1–5`, Round 4, fresh-context referee; Round-3 self-scores were 4/5/5/4):**
+  - **Correctness & Rigor:** `4/5` (Round 4 found no mathematical gap in Section VI, Appendix B, or the revised Theorems 3–4/Corollary 1; capped below 5 only because no numbered result is Lean-backed, §1.6)
+  - **Originality & Technical Novelty:** `4/5` (the two-ended matching and the $\sqrt{\rho}$ density potential are new; the regularity engine is an adaptation of the Guruswami–He–Li entropy-telescoping/Pinsker paradigm, and the $q$-ary step is their projection)
   - **Significance & Scope:** `5/5` (binary gap enlarged by a further factor 8.57 to $>0.0114$; $q$-ary unique-decoding thresholds $0.659072$ ($q=3$) and $0.744304$ ($q=4$); fixed-list thresholds for all $L$)
-  - **Clarity, Conciseness & Exposition:** `4/5` (roadmap paragraph and explicit order-of-limits statement for Section VI; routine constants in Appendix B; but the manuscript is now 42 single-column pages and Section VI is dense)
+  - **Clarity, Conciseness & Exposition:** `4/5` (Section VI has a good roadmap and an explicit order of limits, and every error term can be re-derived from the text; but 42 single-column pages, $O_\circ(\cdot)$ hides the constant $c_\circ$ of Lemma 11, and Sections IV–V now serve only $j \ge 3$)
 - **Standalone compliance:** zero repository leakage (keyword scan of `main.tex` in Round 3: only the standard `\thanks`/Acknowledgment agent disclosure and "supplementary script" wording).
-- **Build check (Round 3):** `python3 scripts/check_papers.py --compile adversarial-deletion-threshold` (and with `--strict-bib`) — 0 errors for this paper (0 undefined refs/citations, 0 overfull hboxes); `python3 scripts/stamp_paper_dates.py --check` — exit 0.
+- **Build check (Round 4, re-run):** `check_papers.py --compile adversarial-deletion-threshold` — 0 errors, 0 undefined refs/citations, 0 overfull hboxes (42 pp.); `stamp_paper_dates.py --check` exit 0. **Build check (Round 3):** `python3 scripts/check_papers.py --compile adversarial-deletion-threshold` (and with `--strict-bib`) — 0 errors for this paper (0 undefined refs/citations, 0 overfull hboxes); `python3 scripts/stamp_paper_dates.py --check` — exit 0.
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
 A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 1. **Unfulfilled Lean 4 formalization gate (blocking here):** none of the 4 theorems, 1 corollary, 5 propositions, or 12 lemmas is formalized in Lean 4; under §1.6 the manuscript cannot be validated as `t-it-ready`.
-2. **Unrefereed new core argument (blocking until the next pass):** Theorem 2 rests on Section VI (all-subinterval regularity, two-ended matching, block lemma). Its source argument had one fresh-context referee pass and the Round-3 independent check recorded below, but the manuscript text of Section VI has not yet been refereed in fresh context.
+2. **Unrefereed new core argument (resolved in Round 4):** Theorem 2 rests on Section VI. The Round-4 fresh-context referee audited the manuscript text line by line (log below) and found no gap. A residual objection is that $A(\varepsilon)$ and $n_0(\varepsilon)$ are not explicit: they pass through the compactness constant $\chi_l$, an enumeration of the rationals, and an unspecified $c_\circ$. This is legitimate for a zero-rate statement but less explicit than Theorem 1.
 3. **Wide remaining gap to $\sqrt{2}-1$:** the open interval is now $(\sqrt2-1, 0.488608)$. Both alignments use one deficit scale per block, and a float scan (Remark 2, not a proof) suggests that the two-ended argument cannot go much beyond $r \approx 0.0228$ by retuning the cutoff alone.
 4. **Quasipolynomial code-size bounds:** like Guruswami–He–Li, the entropy telescoping produces $2^{(\log n)^{A}}$ bounds, and for $L=1$ the exponent $A(\delta)$ blows up as $\delta \downarrow \delta_1$ (the bound is stated for $\delta > \delta_1$ only).
 5. **Slow list-size growth and borrowed $q$-ary reduction:** the list-size lower bound is sub-logarithmic in $1/\varepsilon$, the two-ended trick does not extend to $j \ge 3$ (open problem 2), and the $q$-ary extension reuses the GHL two-symbol projection.
 
-**Assessment:** Objections 1–2 are blocking and keep the paper at `major-update`. Objections 3–5 are candidly stated in the manuscript (Section VIII, Remark 2) and do not undermine a Full Paper: the two-ended matching is a new, reusable mechanism that removes the follower-drift barrier quantified by Proposition 5, and it improves the best explicit unique-decoding bound by a further factor of about 8.5.
+**Assessment (Round 4):** Only objection 1 is blocking; it keeps the paper at `major-update`. Objection 2 is resolved. Objections 3–5 are candidly stated in the manuscript (Section VIII, Remark 2) and do not undermine a Full Paper: the two-ended matching is a new, reusable mechanism that removes the follower-drift barrier quantified by Proposition 5, and it improves the best explicit unique-decoding bound by a further factor of about 8.5.
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
@@ -67,7 +67,7 @@ A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 
 | Reference | Version inspected (journal / arXiv vN / notes) | URL or local file | Equations / theorems checked |
 |---|---|---|---|
-| Guruswami, He, and Li (2023) | IEEE Trans. Inf. Theory vol. 69, no. 4, pp. 2218–2239 (metadata & abstract/results cross-checked via arXiv:2106.05250v2 & DBLP) | `https://arxiv.org/abs/2106.05250` | Binary threshold $< 1/2 - \varepsilon_0$ ($\varepsilon_0 = 10^{-36}/900 \approx 1.11 \times 10^{-39}$ in author version), $q$-ary corollary $1 - (1 + 2\varepsilon_0)/q$, Section IX list-size open question |
+| Guruswami, He, and Li (2023) | IEEE Trans. Inf. Theory vol. 69, no. 4, pp. 2218–2239 (metadata & abstract/results cross-checked via arXiv:2106.05250v2 & DBLP); **Round 4 re-read arXiv v2 (rev. 15 Nov 2022) full text** | `https://arxiv.org/abs/2106.05250v2` | Binary threshold $< 1/2 - \varepsilon_0$ ($\varepsilon_0 = 10^{-36}/900 \approx 1.11 \times 10^{-39}$ in author version), $q$-ary corollary $1 - (1 + 2\varepsilon_0)/q$, Section IX list-size open question. Round 4: Thm 1.2 (p. 2, two-most-frequent-symbol restriction to length $\lceil 2N/q\rceil$, $p^{\rm thr}_{\rm del}(q) \le 1-(1+2\delta_0)/q$); Thm 8.5 $\delta = \varepsilon^6/900$ with $\varepsilon = 10^{-6}$ fixed in Sec. 3 ('Constants'); Sec. 9 item 5 (list-size question) — all match the manuscript |
 | Bukh, Guruswami, and Håstad (2017) | IEEE Trans. Inf. Theory vol. 63, no. 1, pp. 93–103 (arXiv:1507.01719v2) | `https://arxiv.org/abs/1507.01719` | Achievability $\delta^* \ge \sqrt{2}-1$ and $q$-ary $1 - 2/(q+\sqrt{q})$ |
 | Bukh and Ma (2014) | SIAM J. Discrete Math. vol. 28, no. 4, pp. 2042–2049 (arXiv:1406.7017v2) | `https://arxiv.org/abs/1406.7017` | Theorem 1: $r+q+2$ words over $q$-ary alphabet force pair with LCS $\ge n/q + c n^{1-1/r}$ |
 | Guruswami, Haeupler, and Shahrasbi (2021) | IEEE Trans. Inf. Theory vol. 67, no. 12, pp. 7837–7856 (arXiv:1909.10683) | `https://arxiv.org/abs/1909.10683` | Large-alphabet list-decoding resilience |
@@ -116,14 +116,102 @@ A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 
 **Literature.** No citation added or removed. The projection reduction is the one already logged for Guruswami–He–Li (arXiv:2106.05250v2, §1.1, Theorem 1.2); the Round-3 constants $0.659072$ and $0.744304$ are new consequences of it, not literature claims. Novelty relative to prior work rests on the Round-2 literature log and the referee's search; I did not run new literature searches in this round.
 
+### Round 4 — fresh-context referee (Section VI) (2026-12-13, independent fresh-context adversarial referee, `claude-opus-5-5`)
+
+**Protocol.** I read §1.2–§3 of the standards, the review template, and the full manuscript, and I audited Section VI and Appendix B line by line before reading the attempt files that motivated them. I consulted `attempts/qary-adversarial-deletion-threshold/` only afterwards, to compare. I did no Lean work.
+
+**Verdict on Section VI: no gap found.** I checked each step as follows.
+1. *Lemma 7.* The cell count $pw - m'$ against $qz(C) - m'$ leaves $q(cw - z)_+$ unpaired demands. The expected count is $p|U|\Pr$. The two boundary cells give fewer than $2pw$ demands, and dividing by $q$ gives (eq. token-sandwich-c). Correct.
+2. *Proposition 3.*
+   - The entropy drop per TV-bad block is at least $2\eta^2 2^{-l}B/P$ (Pinsker in bits).
+   - $\Psi_d$ is non-increasing by concavity, and $\Psi_l \le 1$.
+   - $\chi_l$ is a minimum over a compact, nonempty set on which the vectors are non-constant, so $\chi_l > 0$. Children of a block with $\rho \le 2$ have density at most $2^{l+1}$.
+   - The step counts are: type 1 below $2l^5 2^l\log(2+\log P)$, from $H(X) \le 2l^2\log(2+\log P)$ and a drop per step above $1/(l^3 2^l)$; type 2 below $2l/\chi_l$.
+   - $|J\setminus U| < 2^{1-l}B \le 2B/l$. Each child holds at most $3B/l$ zeros (since $2.5\cdot 2^{-l} \le 3/l$), which gives $7B/l$.
+   - Progression widths: the triangle inequality gives $c(3B/l + 2w)$, so the printed $c(5B/l + 2w)$ is a valid looser bound.
+   - General widths: the Lipschitz step gives $ch/l + 4B/l$ per side, using $z(J) \le z(I) \le 2B$. The final collapse uses $2ch/l \le ch$ and $2cw \le 2ch$. All correct.
+3. *Lemma 8.* The bound $2^{(R+1)l} \le C_l(2+\log 2n)^{2l^6 2^l}$ holds with $C_l = 2^{l + 2l^2/\chi_l}$. Each record $qvF_{c,v}$ is an integer in $[0, pn^2]$. Correct.
+4. *Lemma 9.* The decomposition $X_\beta = (\text{linear part}) + F_{1+\beta,v}(Q)$ holds. The three error terms are $(4v + 14B/l + (1+\beta)v)$, $7B/l$ and $((13+5\beta)B/l + 3(1+\beta)v)$, and they sum exactly to $E_\beta$. The slope of $c \mapsto F_{c,v}(I)$ lies in $[0, B]$. For the cutoff: $(-x)_+ + 7/110 < 0.181 + 0.0637 < 1/4$. Correct.
+5. *Lemma 10.* The gain is at least $\min(s_1,s_2)$ cell by cell. Then $\int\pi^2$, Cauchy–Schwarz with $\sum_C kv \le kB$, Jensen over $\phi$, and $\min(e,kv) = e - (e-kv)_+$ complete the proof. Correct.
+6. *Lemma 11.* I re-derived each of the following.
+   - $vp(C) = [(e-kv)_+ - (e-(k+\beta)v)_+]/\beta$.
+   - $0 \le (e-kv)_+(1-p) \le \beta v$ (in fact $\le \beta v/4$), which gives (eq. marks-mean) with $\Lambda = \nu(1 + 2(1+k)/\beta)E$.
+   - Chebyshev: $16\nu(B/\nu + 9B/l)^2/(\tau B)^2 \le 32/(\nu\tau^2) + 2592\nu/(\tau^2 l^2)$, using $|Q_i| \le B/(2\nu) + 1$ and $B \ge l$.
+   - Bookkeeping: $\mathrm{Len}_1 = \lfloor uB\rfloor + E_m - \sum\Delta_C$, and the follower uses $s_1 + \lfloor uB\rfloor + E_m$ units.
+   - No crossing: with $\lfloor uB\rfloor S \le uBS + 4$ when $S < 0$, the total is at most $(1 - 3\tau/4)B + \Lambda + 4 \le B$. Also $J_C \subseteq I$ on $G_1$ alone.
+   - $c_C$ is marks-measurable, so the $T+1$ reservations are exactly the width-$h_C$ windows of $J_C$.
+   - $h_C = z(C) \le 2v + 7B/l < 337B/l$.
+   - Shortfall: $[(T+h_C)/4 + 13B/l + 3h_C]/(T+1) \le 1/4 + (13B/l + 4h_C)/(\tau B)$, which gives $1361/(\tau l)$.
+   - $|Z| \le 5B$, and independence of the two sides gives $\mathrm{Len}_1\Ind_{G_1} \in [0,B]$.
+   - The constants $12 \cdot 32 = 384$ and $2 \cdot 5 + 2 \cdot 1 = 12$ check. Correct.
+7. *Proposition 4.* I checked the case split ($y \le \theta$; $x \ge y - \theta$; $y < y_{\max}$; $x > -r/\alpha > -0.181$), the $v_I = 0$ branch ($9/16$), and the direct branch. In the two-ended branch:
+   - $\sqrt{ky_2} \le z_2 + 0.0808\xi$.
+   - The coefficient is $1/(2\alpha) - 1/4 - 0.09/4 = 3.6993 > 3.69$.
+   - $S \le 2 + 1.0625 \le 3.07$ and $4\tau \cdot 3.3025 \le 13.3\tau$.
+   - The reduction to $(1/2 - y_2)S - V/2 \ge 2y_2 + 1.5\beta + 13.3\tau$ is exact.
+   - The available margin is $0.47 \times 3.69 = 1.734\theta$ (exactly $\ge 1.753\theta$), against $0.8325\theta$ needed.
+   - $\nu \ge 1536/(\theta\tau^2)$ gives $384/(\nu\tau^2) \le \theta/4$.
+   All correct.
+8. *Proof of Theorem 2.*
+   - For blocks with $\rho > 2$: $(1-\alpha)x > r$. For exceptional blocks and the remainder: $\max(1, 1+x) \ge 1 + \alpha x$, with total width at most $P/l + B \le 4M/l$ (as $B \le P/2^l$).
+   - The summation identity gives $(M - n/2)(1 + r - 2\alpha) + (1-\alpha)g_{\rm lead} \ge 0$.
+   - $\Pr(W_1 = W_2) \le 1/l$, and $\theta + 2/l \le \varepsilon/2$. Correct.
+9. *Order of limits.* The chain is $\theta \to (\xi, \beta, \tau, \nu, \mathcal K) \to c_\circ(k,\beta,\tau,\nu)$ for each $k$ in the finite set $\mathcal K$ $\to l_0 \to l \ge \max(l_0, 8/\varepsilon) \to A = A_l^\circ + 1 \to n$. $\tau$ is fixed before $l$, so the $O(1/(\tau l))$ shortfall error vanishes. No circularity.
+10. *Theorems 3 and 4 and Corollary 1.*
+    - For $L = 1$, $\varepsilon = (\delta - \delta_1)/2$ works. The $q$-ary $\rho_2 = r_2 - 2\varepsilon$ gives threshold $(\delta + \delta_{q,1})/2 < \delta$.
+    - The projection with $n' = \lceil 2n/q\rceil$ and $(1+\rho)n'/2 \ge (1+\rho)n/q$ is correct. It matches GHL arXiv v2 Thm 1.2.
+    - Corollary 1, with the limit $\delta' \downarrow \delta_L$, is correct.
+    - The integer rounding $\lceil x\rceil = n - \lfloor n - x\rfloor$ is correct.
+
+**Appendix B / constants (independent 60-digit `decimal` check, private scratch, not committed).**
+- $r = 0.0227849892\ldots = (13-4\sqrt5)/178$.
+- $\alpha = 0.1258883510\ldots$
+- $r/\alpha = 0.1809936 < 0.181$ (tight but valid).
+- $y_{\max} = 0.0260665 < 0.02607$.
+- $1/(2\alpha) = 3.97177$.
+- $\delta_1 = 0.4886075054 < 0.488608$ and $\gamma_2 = 0.0113925 > 0.01139$, which is 8.566 times $0.00133$.
+- $\delta_3^* \le 0.6590716702 < 0.659072$ and $\delta_4^* \le 0.7443037527 < 0.744304$.
+- Concavity: $-1 + 6(0.18)^2 + 64(0.18)^3 = -0.43235$, and $z(y_{\max})^2 = 0.02750 < 0.0324$.
+- The closed form of $\alpha$, $f(r) = 1/4$, $f'(r) = 1/\alpha$ and the $d/dz\ln f'$ numerator were re-derived by hand.
+
+All outward roundings point in the right direction. I re-ran `code/two_ended_constants.py`: all 7 parts pass in about 12 s.
+
+**Consistency, format and leakage.**
+- Abstract, Tables I–II, contributions, Remark 2, Section VIII and README agree with Theorems 2–4: $0.488608$, $0.01139$, $8.5\times$, more than 36 orders, $0.659072$, $0.744304$.
+- Leakage scan is clean. Only the standard `\thanks`/Acknowledgment AI disclosure appears.
+- 12/12 bib entries are cited.
+- `check_papers.py --compile` reports 0 errors, 0 undefined, 0 overfull; `stamp_paper_dates.py --check` returns 0; the PDF has 42 pp.
+
+**Fixes applied.** In `code/two_ended_constants.py`, I corrected stale cross-references in the docstring: "(Remark 4)" became "(Remark 2)". The list of non-established asymptotic statements now reads "Proposition 3, Lemmas 8–11, Proposition 4, Theorem 2" instead of "Proposition 4, Proposition 5, Theorem 2". The runtime note now says about 15 s. `main.tex` needed no change.
+
+**Non-blocking suggestions.**
+1. In Lemma 11, note $h_C = z(C) \le 2v + 7B/l$ (the text's $3v$ is loose but valid), and make $c_\circ$ explicit.
+2. In Proposition 3, the bound $c(5B/l + 2w)$ can be tightened to $c(3B/l + 2w)$.
+3. Shorten Sections IV–V, since the $j = 2$ clock is now only Remark 2.
+
+**Scores (Round 4).**
+- Correctness: 4/5, capped by the Lean gate only.
+- Novelty: 4/5.
+- Significance: 5/5.
+- Exposition: 4/5.
+
+**Disposition.** Full Paper by contribution depth. Remains `major-update` solely for the Lean gate (§1.6).
+
+**Comparison with the attempt files (read after the audit).** The manuscript tightens the source argument (r1-e) and its referee report as follows:
+- It uses explicit finite error terms where the source passes to limits.
+- It uses class-common $\mathcal H_\beta$ instead of subsequence extraction.
+- It uses a finite $k$-grid.
+
+The argument is the same. Neither source flagged a gap that the manuscript omits.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - **Blocking for `t-it-ready`:** all numbered results (Theorems 1–4, Corollary 1, Propositions 1–5, Lemmas 1–12) are analytic proofs backed by exact arithmetic and finite regression tests; none is formalized in Lean 4 (§1.6).
-- **Blocking until the next pass:** Section VI and the revised Theorems 3–4/Corollary 1 need a fresh-context adversarial referee pass on the manuscript text.
+- **Resolved in Round 4:** fresh-context referee pass on Section VI and the revised Theorems 3–4/Corollary 1 found no gap.
 - **Primary-source journal check (non-blocking):** for Guruswami–He–Li (2023), the constant $10^{-36}/900$ is attributed to the author version; cross-check the journal PDF if it becomes accessible.
 
 ## Concrete Next Steps
 
-1. Fresh-context adversarial referee pass on the Round-3 manuscript (Section VI line by line, including the constants $110$, $337$, $1361$, $384$, the grid choice in Proposition 4, and the revised endpoint handling in Theorems 3–4 and Corollary 1).
+1. ~~Fresh-context adversarial referee pass on Section VI~~ — done in Round 4 (no gap; constants $110$, $337$, $1361$, $384$, the $\mathcal K$-grid, and endpoint handling all verified).
 2. Formalize in Lean 4 under `lean/InfoTheory/PaperProofs/` with standard-axiom guards (`lake build`, `lake env leanchecker`), starting with the finite statements (Lemmas 1, 2, 7, the identities inside Lemmas 9–11, Lemma 12), then Propositions 1–4 and Theorems 1–4.
 3. Final Paper-to-Lean correspondence pass before considering promotion to `t-it-ready`.
