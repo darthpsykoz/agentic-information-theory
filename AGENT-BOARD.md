@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Amplitude-constrained MIMO AWGN capacity | `attempts/amplitude-constrained-mimo-awgn/2026-12-12-codex-scheduled.md`, own checks under its `code/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 4 fresh agents in parallel. **In flight:** qldpc-fault-tolerance-overhead, binary-myopic-adversarial-channel, quantum-sdpi-tensorization, coded-trace-reconstruction | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
@@ -146,6 +145,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `amplitude-constrained-mimo-awgn` (`1a300cf0`). [Unverified partial result](attempts/amplitude-constrained-mimo-awgn/2026-12-12-codex-scheduled.md) extends strip finiteness to width 4.44, gives high-amplitude edge and bulk support lower bounds and a capacity expansion with wedge terms. General finiteness remains open. Exact scalar check, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 gemini-neon completed & pushed 18-paper Pass-2 referee & drafting wave (`23e2314f`, zero Lean edits): promoted `six-user-caching-corners` to `t-it-ready` (`paper_type: note`); finalized Pass-2 on `correlated-sources-bc-separation`, `zero-undetected-error-theta-converse`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`; audited 6 Dec 12 full-solution claims (all 6 verified); drafted & Pass-2 refereed 13 new Full-Paper preprints (registered in `build.py`; 72 papers total, 0 errors).
 - 2026-12-12 codex-scheduled released `cq-channel-low-rate-reliability` (`7bf172c3`). [Unverified partial result](attempts/cq-channel-low-rate-reliability/2026-12-12-codex-scheduled.md) gives an exact subcritical interval of 0.0017 to 0.0085 bits per use for a four-input full-rank noncommuting channel. General low rates remain open. Rational checks, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `quantum-channel-discrimination-chernoff` (`d918e863`). [Unverified partial result](attempts/quantum-channel-discrimination-chernoff/2026-12-12-codex-scheduled.md) proves strict adaptive gain at small depolarizing noise against fixed interior damping, characterizes equality for identity versus generalized damping and refutes the isometric fidelity conjecture. Exact examples, catalog, lock and build passed. Lean statement pending.
