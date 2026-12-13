@@ -351,9 +351,14 @@ Search settings for the inputs:
 bound lower bound 2024 2025"; "trapdoor channel arXiv 2026 capacity bounds Markov input lower
 bound 0.574". I read the prior attempt and the HSPKS and delayed-feedback abstracts. The results
 are new relative to the peer-reviewed literature as far as I could find: the published bounds
-are $0.572$ and $\log_2(3/2)$. They are **not** new relative to the unreviewed GitHub
-interval, which is tighter on both sides. This attempt is an independent, exactly-checkable
-confirmation that lies strictly inside the published bounds and contains the GitHub interval.
+are $0.572$ and $\log_2(3/2)$. Relative to the unreviewed GitHub interval
+$[0.5749319,0.5749683]$ the comparison is mixed, not "tighter on both sides" as an earlier
+version of this paragraph said. Our upper bound $0.5749651$ is $3.3\times10^{-6}$ **below**
+the GitHub ceiling. The GitHub floor $0.5749319$ is above our lower bound $0.5748757$. The
+certified intersection is $[0.5749319,\,0.5749651]$, provided the GitHub floor holds.
+(Corrected 2026-12-13 after the referee file `2026-12-13-claude-opus-5-5-referee-certificate.md`.
+The 0.572 bound is cited in the published literature as Kobayashi–Morita–Hoshi, Asian-European
+Workshop on Information Theory 2003, not ISIT 2003.)
 
 I did not find Claim 1 (the deterministic belief recursion and the closed form
 $H(Y^n\mid x^n)=\sum|x_t-\beta_{t-1}|$) stated in HSPKS, PCVW or the prior attempt. It is
