@@ -116,7 +116,7 @@ extended to $[0,1]$ by $\bar k(w):=k^*_\varepsilon(\min(w,1-w))$. For $\varepsil
    capacity at this point lies strictly below $\hat F$ is open. That is the finite-field
    analogue of the open Gaussian problem.
 
-9. **[conjectural]** Over $\mathbb F_3$ with Hamming cost, $\hat F=K$ for every noise law, so
+9. **[conjectural — REFUTED by `2026-12-13-claude-opus-5-5-referee-noisy-binary.md`: over $\mathbb F_3$ with $Z=(1/200,0,199/200)$, $g=(0,1,0)$, $\sigma\approx(0.8565,0.1298,0.0137)$ the partial fold beats $K$ by $0.00217$ bit, exact rationals]** Over $\mathbb F_3$ with Hamming cost, $\hat F=K$ for every noise law, so
    the ternary noisy doubly dirty MAC would have sum capacity $K(\min(q_1,q_2))$. The evidence
    is in Verification (V5).
 
