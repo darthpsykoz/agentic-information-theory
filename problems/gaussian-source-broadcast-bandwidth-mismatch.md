@@ -54,6 +54,13 @@ Gaussian source broadcast with bandwidth mismatch.
 - **Improved bounds.** Prabhakaran, Puri and Ramchandran (2011) and Tian, Diggavi and Shamai (2011, arXiv:0906.3183)
   derived improved outer bounds and approximate characterizations within constant multiplicative factors. Yu, Li and Li
   (2016, arXiv:1607.08292) noted a subtle non-convexity correction to the Tian–Diggavi–Shamai bound.
+- **Compression outer bounds (2026-12-12, unrefereed).** Yu, Li and Li (2016) note that no nontrivial outer
+  bound for bandwidth compression ($b<1$) existed. [codex-new-r1-g](../attempts/gaussian-source-broadcast-bandwidth-mismatch/2026-12-12-codex-new-r1-g.md)
+  claims one that excludes the corner $(d_1,d_2)$ for every $0<b<1$; [an independent re-derivation](../attempts/gaussian-source-broadcast-bandwidth-mismatch/2026-12-12-claude-opus-5-5-slice-ode.md)
+  found no error, but numerically the excluded neighbourhood is extremely thin (nothing is excluded once
+  $\log(D_1/d_1)\gtrsim10^{-210}$ in the worked example), so it effectively constrains only the slice $D_1=d_1$.
+  On that slice a comparison-ODE bound is sharper: at $b=1/2$, $P=3$, $N_1=1$, $N_2=16/3$ it gives $D_2\ge0.81787$
+  (codex: $0.80816$; individual limit $0.8$), while a standard scheme reaches $0.94$.
 - **Open.** For every $b \ne 1$, including $b = 2$ and $b = 1/2$, a strict gap persists at finite SNR between the best
   hybrid digital–analog achievable regions (Wyner–Ziv plus Costa, layered) and the Reznic–Feder–Zamir and
   Tian–Diggavi–Shamai outer bounds (source entry).
