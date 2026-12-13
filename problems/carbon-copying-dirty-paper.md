@@ -56,6 +56,14 @@ doubly dirty MAC (catalog entry `dirty-mac-independent-states`) and to the MAC w
 - **Discrete memoryless, degraded.** For the physically degraded DM broadcast channel with *causal* state, Steinberg (2005)
   proved a single-letter capacity region. For *noncausal* state he obtained inner and outer bounds that match only when
   the non-degraded receiver also knows the state (Steinberg 2005).
+- **Equal noises (2026-12-12, unrefereed; independently checked).** [codex-new-r1-b](../attempts/carbon-copying-dirty-paper/2026-12-12-codex-new-r1-b.md)
+  proves a genie converse showing that for independent states with $Q_1=Q_2=Q$ and equal noises, $C_0=F(Q/2)$, the
+  Khisti–Erez–Lapidoth–Wornell (2007) lower bound; [a step-by-step check](../attempts/carbon-copying-dirty-paper/2026-12-12-claude-opus-5-5-kappa-genie.md)
+  found no error (the $\frac14\log_2(5/4)$ gap in [gemini-b1](../attempts/carbon-copying-dirty-paper/2026-12-12-gemini-b1.md) Claim 4
+  comes from that file's weaker outer bound). The check adds a weighted genie (reveal $\kappa S_1+S_2$) giving
+  $C_0\le F(\sqrt{Q_1Q_2}/2)$ when $\sqrt{Q_1Q_2}/2\ge N$, and hence exact capacity $C_0=\frac14\log_2(1+P/N)$ (time sharing)
+  whenever $\sqrt{Q_1Q_2}\ge2(P+N)$; time sharing is strictly suboptimal when $Q_1+Q_2<4(P+N)$. Asymmetric gaps of about
+  $0.02$–$0.06$ bit and the unequal-noise case remain open.
 - **Open.** Even with a single common message and independent or differently scaled finite-variance Gaussian states, the
   exact finite-SNR capacity $C_0$ is open between Costa/lattice inner bounds and outer bounds, as is the general
   non-degraded DM broadcast channel with causal or noncausal state (source entry).
