@@ -689,6 +689,14 @@ PAPER_PROBLEMS = {
     "quantum-rate-distortion-nonadditivity": ["quantum-rate-distortion-single-letter"],
     "quenched-renyi-resolvability": ["renyi-resolvability-exponent"],
     "single-duplication-sticky-capacity": ["single-duplication-sticky-channel"],
+    "switch-mac-golden-ratio-cgp": ["mac-noncausal-common-state"],
+    "secret-key-rank-two-eavesdropper": ["secret-key-capacity-public-discussion", "intrinsic-vs-secret-key-gap"],
+    "hidden-markov-transcendence": ["hidden-markov-entropy-rate", "gilbert-elliott-channel-capacity"],
+    "mimo-ic-constant-dof": ["mimo-interference-channel-constant-dof"],
+    "mutual-f-information-subadditivity": ["mutual-f-information-subadditivity"],
+    "ising-channel-capacity-bracket": ["ising-channel-capacity"],
+    "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
+    "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
 }
 
 _TEX_ACCENTS = {
