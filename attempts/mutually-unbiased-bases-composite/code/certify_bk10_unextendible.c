@@ -18,7 +18,7 @@
 
 #define N 10
 #define M_GRID 1024
-#define MAX_LV 10
+#define MAX_LV 9
 #define SQRT10_INT 316228LL
 #define ERR_MARGIN 13LL
 
@@ -54,6 +54,7 @@ static int64_t sin2_int[MAX_LV + 1]; /* exact int64 upper bound on 10^14 * sin^2
 
 static int64_t R_target_1e7;
 static uint64_t nodes_visited = 0;
+static int max_lv_reached = 3;
 
 static inline int64_t isqrt_verified(int64_t r) {
     int64_t t = (int64_t)sqrt((double)r);
@@ -117,7 +118,12 @@ static void dfs(int centers[N], int levels[N],
     int old_k = centers[j_split];
     int old_l = levels[j_split];
     int new_l = old_l + 1;
+    if (new_l > max_lv_reached) max_lv_reached = new_l;
     int shift = M_GRID >> (new_l + 1);
+    if (shift < 1) {
+        fprintf(stderr, "FATAL: shift < 1 at new_l=%d\n", new_l);
+        exit(3);
+    }
     int64_t old_re = w_re[old_l][old_k];
     int64_t old_im = w_im[old_l][old_k];
     int64_t new_sum_sin2 = sum_sin2_1e14 - sin2_int[old_l] + sin2_int[new_l];
@@ -185,8 +191,8 @@ int main(void) {
         }
         dfs(centers, levels, sh_re, sh_im, sk_re, sk_im, init_sum_sin2);
     }
-    printf("PASSED R_1e7=%lld (delta_flat > %.4f) | seeds=%d | dfs_nodes=%llu\n",
+    printf("PASSED R_1e7=%lld (delta_flat > %.4f) | seeds=%d | dfs_nodes=%llu | max_lv=%d\n",
            (long long)R_target_1e7, (double)R_target_1e7 / 1e8,
-           num_seeds, (unsigned long long)nodes_visited);
+           num_seeds, (unsigned long long)nodes_visited, max_lv_reached);
     return 0;
 }

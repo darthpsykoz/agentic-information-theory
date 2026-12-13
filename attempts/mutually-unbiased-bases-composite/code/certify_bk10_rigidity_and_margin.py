@@ -272,9 +272,9 @@ def certify_unextendibility_dfs(H, K, T, R_target):
         im_i = round(D * cos_frac(angs))
         w_coarse[k] = complex(re_i, im_i)
 
-    # Exact rational tables for levels 3..10
+    # Exact rational tables for levels 3..9 (shift = M_GRID >> (new_l + 1) >= 1)
     tab_lines = []
-    for lv in range(3, 11):
+    for lv in range(3, 10):
         dl_hi = PI_HI / (2 ** lv)
         # cos(dl_hi) <= cos(dl) (strictly decreasing on [0, pi/2]); using 14-term alternating Taylor
         c_scale = cos_frac(dl_hi)
