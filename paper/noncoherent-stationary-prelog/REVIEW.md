@@ -1,13 +1,14 @@
 ---
 paper: noncoherent-stationary-prelog
 editorial_status: major-update
+paper_type: full-paper
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass 0/1 draft. Every proof re-derived while writing and no mathematical gap found. The paper gives an average-power converse min{T,R(1-mu)} for every spectrum and achievability max_m min{m,R(1-m mu)} for band spectra. It obtains exact stationary MIMO pre-logs at small and large Doppler, the SIMO pre-log min{1,R(1-mu)}, average=peak for one receive antenna, and a precise refutation of Salim-Slock 2008 Thm. 1. Self-scores C4/N4/S4/E4; proposed Full Paper. Held at major-update by the Lean gate (all 17 own numbered results NONE), a fresh-context referee pass, and two unread primary sources (Lapidoth 2005 full text; van den Essen Prop. B.2.7)."
-next_steps: "1. Fresh-context adversarial referee pass (Round 2), with priority on Lemma 6 (area formula, regular values, integrability in step (c)), Lemma 9 (choice of carrier), Lemma 7 (group decomposition) and the reading of Salim-Slock eq. (26) used in Prop. 1. 2. Read Lapidoth (2005) in full via a legitimate route and confirm (i) the SISO pre-log is proved under peak power only, (ii) the conclusion only conjectures average=peak, and (iii) the C_I convention; this is needed for Corollary 3's novelty wording. 3. Check van den Essen (2000) Prop. B.2.7, currently cited through Koliander et al. (2014). 4. Optionally confirm theorem numbering in the journal versions of Morgenshtern et al. (2013) and Koliander et al. (2014) (arXiv v2 read). 5. Lean 4 formalization under PaperProofs of the numbered results, or demotion of unformalized items to labelled remarks; the analytic tools (area formula, Bezout, Gaussian mixing) are outside the current lemma base. 6. Coordinator: stamp check, check_papers, build.py registration."
+verdict_summary: "Round 2 fresh-context referee: every proof (Thms 1-2, Cors 1-3, Prop 1, Lemmas 1-9) audited line by line and no mathematical error found. The stationary transfer (order of limits, N-uniform constants, O(N log N) losses on N ~ log^2 P windows) and the average-power converse are sound. Salim-Slock PIMRC 2008 Thm 1 (eqs. (4)/(29)), bound (27) and step (26) confirmed false against the author copy. Scores C4 (Lean gate unmet) / N4 / S4 / E4; Full Paper. Held at major-update by the Lean gate and one minor citation check."
+next_steps: "1. Lean 4 formalization under PaperProofs of the 17 numbered results, or demotion of unformalized items to labelled remarks (blocking, Sec. 1.6). 2. Inspect van den Essen (2000) Prop. B.2.7 directly, or replace it by a standard refined-Bezout reference after inspecting that (e.g. Fulton, Intersection Theory, Example 8.4.6); it is currently cited exactly as Koliander et al. (2014, arXiv v2, Lemma 7 proof) use it (minor). 3. Lapidoth (2005) full text: now non-blocking; Koch's 2009 thesis Sec. 4.2 (read) restates the SISO pre-log as a peak-power result and says the general pre-log is unknown, which is a faithful restatement. Read it if a legitimate route appears. 4. Optional strengthening of Prop. 1: prove I(H;Y|X) >= (RT mu - o(1)) n log P for the T-stream Gaussian input; this would refute Salim-Slock eq. (26) for every T < R, not only when T(R-T) < R. 5. Coordinator: check_papers, stamp check, build.py registration."
 tags: [noncoherent-communication, mimo, simo, stationary-fading, capacity-pre-log, degrees-of-freedom, band-limited-doppler, average-power, jacobian-method]
 ---
 
@@ -86,9 +87,10 @@ Counts: 17 own numbered results, all `NONE`; 8 cited-input rows, all `CITED`; 0 
 | Etkin–Tse, IEEE T-IT 52(4) 2006 | Published version (author-page mirror) | `https://shiftleft.com/mirrors/www.hpl.hp.com/personal/Raul_Etkin/papers/highSNR_IT06.pdf` | Sec. VI-A, Thm. 7, eq. (28): a lower bound only, with min(n_t,n_r) antennas. The formula symbols were lost in text extraction; the form min(n_t,n_r)(1 − min(n_t,n_r)μ) is confirmed by Salim–Slock eq. (7) and Asyhari et al. eq. (23). |
 | Asyhari–Koch–Guillén i Fàbregas, Entropy 22(9):971, 2020 | Published (MDPI open access) | `https://www.mdpi.com/1099-4300/22/9/971` | Sec. 3, eqs. (21)–(24); "To the best of our knowledge, the capacity pre-log of MIMO fading channels is unknown"; "It is believed that the two pre-logs are in fact identical (see the conclusions in [3])". |
 | Koch–Lapidoth, "Gaussian fading is the worst fading" | arXiv:cs/0601009v2 | arXiv | Abstract and Sec. I: peak-power SISO only. Checked for novelty of Cor. 3; not cited. |
-| Lapidoth, IEEE T-IT 51(2) 2005 | **Not read in full.** No legitimate full-text route found (ETH Research Collection is metadata only; a third-party copy of unclear provenance was not used). | — | Statement used only through faithful restatements: Koch–Lapidoth ISIT'05 eq. (10), Koch thesis eq. (4.14), Asyhari et al. eq. (21) and text. **Blocking item 2.** |
+| Lapidoth, IEEE T-IT 51(2) 2005 | **Not read in full.** No legitimate full-text route found (ETH Research Collection is metadata only; a third-party copy of unclear provenance was not used). | — | Statement used only through faithful restatements: Koch–Lapidoth ISIT'05 eq. (10), Koch thesis eq. (4.14), Asyhari et al. eq. (21) and text. Round 2: downgraded to non-blocking. Koch thesis Sec. 4.2 (read) restates it as a peak-power result and says the general pre-log is unknown. |
+| Round 2 additions | Koch thesis (author PDF), Secs. 4.2 and 4.6, App. B.3; Koliander et al. arXiv:1310.2490v2, proof of Lemma 7, Step (ii-b); Asyhari et al. arXiv:1103.0205v2 (ISIT 2011); Koch–Kramer arXiv:1108.2187v2, Sec. II; Salim–Slock author copy (re-read) | URLs as above; arXiv | (4.4), (4.13)–(4.14), Thm. 4.13 proof (peak-power route); the "weak Bézout [16, Prop. B.2.7]" usage; the "believed identical" sentence; average-power remark limited to fading-number results; SS eqs. (2), (4), (22), (24), (26), (27), (29). |
 | Liang–Veeravalli, Zheng–Tse, Marzetta–Hochwald, Telatar, Lapidoth–Moser | Bibliographic data cross-checked against the reference lists of Morgenshtern et al. and Koliander et al. and Crossref | — | Cited only for standard background statements (1 − Q/L; M*(1 − M*/L); coherent bound; log log growth). |
-| van den Essen 2000, Prop. B.2.7 | Not read; cited as used in Koliander et al., Lemma 7 | — | Bézout bound for isolated zeros. **Blocking item 3.** |
+| van den Essen 2000, Prop. B.2.7 | Not read; cited as used in Koliander et al., Lemma 7 | — | Bézout bound for isolated zeros. Round 2: the usage was confirmed in Koliander et al. v2 (Lemma 7, Step (ii-b)); direct inspection of the book is still pending (minor). |
 | Ngo–Yang–Guillaud, arXiv:2009.11556; Karzand–Zheng, arXiv:1401.2169 | arXiv abstracts | arXiv | Novelty search (block models only). Karzand–Zheng is cited for the Grassmannian heuristic. |
 | Salim–Slock SPAWC 2007 (Eurecom 2226) and Eurecom 2366 | Author copies, abstracts and introductions | eurecom.fr | Earlier pilot-based MIMO pre-log claims; not cited. Their formula min(M,N)(1 − M/D) is of the same Etkin–Tse type. |
 
@@ -138,9 +140,146 @@ No stationary SIMO or MIMO pre-log beyond SISO/MISO was found, and no average-po
   - The sanity-check code is mentioned in one paragraph as illustrations only.
 - **Bibliography.** IEEE-abbreviated, with complete fields where available. PIMRC 2008 location (Cannes, France, 15–18 Sep. 2008) confirmed by web search; Durisi–Morgenshtern–Bölcskei (2012) and Cover–Thomas were dropped as uncited. Every entry is cited.
 
-### Round 2 (pending, independent fresh-context referee)
+### Round 2 — fresh-context referee (2026-12-13, independent agent; did not draft the paper)
 
-- To do: an independent line-by-line audit, with special attention to the items in `next_steps`.
+**Disposition.** `major-update`, recommended type **Full Paper**. The only blocking item is the Lean gate. No mathematical error was found.
+
+**Scores (T-IT bar).**
+
+| Axis | Score | Reason |
+|---|---|---|
+| Correctness & Rigor | 4/5 | No gap after a line-by-line audit. Not 5 because all 17 numbered results are `NONE` under §1.6. |
+| Novelty | 4/5 | These are the first exact stationary pre-logs with R ≥ 2, together with the average-power version of the Koch–Lapidoth converse. The searches below found no prior statement of either. |
+| Significance | 4/5 | Settles the stationary SIMO question that Morgenshtern et al. (2013) call "elusive", for band spectra. Settles average = peak for R = 1, which Asyhari–Koch–Guillén i Fàbregas (2020) and Koch (2009, Sec. 4.2) leave open. Corrects a published closed form. |
+| Exposition | 4/5 | Has a roadmap, a comparison table, a figure, and routine proofs in appendices. 23 pp. at 12pt single column is proportionate; nothing needs moving. |
+
+**Strongest case for rejection.**
+- The exact answers cover only single-band spectra and the two extreme regimes. The achievability uses Gaussian inputs, so peak-power MIMO stays open.
+- Each ingredient is short:
+  - the converse is a Bessel-plus-concavity log-det inequality with a standard binning step;
+  - the new Jacobian step is Jensen's formula applied to a homogeneous polynomial;
+  - the witness is an explicit banded Fourier construction.
+- A strict AE could therefore call the paper a clever assembly rather than a new theory.
+
+I do not find this fatal:
+- The pieces are needed together, with N-uniform constants, to reach growing windows. No prior work does this.
+- The results answer questions stated as open in two T-IT-level sources.
+
+If a later referee rescores Novelty or Significance to 3, reclassify as a Note.
+
+**Drafter-flagged items.**
+
+1. **Lemma 6(c): area formula and nondegeneracy for a.e. c.** Correct.
+   - Regular values are co-null by Sard. Preimages of regular values are isolated, so their number is at most 2^D by Bézout. The density formula and the fiberwise log-sum step are right.
+   - One gap in rigor: absolute integrability of −q log q under the area formula was not stated.
+   - *Fixed in main.tex.* Step (d) now records E|log|J(Γ)|| < ∞, since log⁺|J| is integrable for a polynomial. Fubini then gives J(·,c) ≢ 0 and E|log|J(V,c)|| < ∞ for a.e. c, which makes every integral in (c) absolutely convergent.
+2. **Carrier lemma (Lemma 9) and group decomposition (Lemma 7).** Both correct; re-derived independently.
+   - Lemma 9: Lebesgue differentiation gives Leb(A_N) → 0. A union bound handles the q+1 witness tones, and Markov's inequality handles the bad count. ε_N is explicit.
+   - Lemma 7, both cases A₀ ≥ 0 and A₀ < 0 checked:
+     - every unoccupied equation stays in its segment;
+     - the groups partition the unknowns and the equations;
+     - |ℛ_s| ≥ |𝒞_s| follows from L ≥ Rb;
+     - 𝒞_s + t ⊂ ℛ_s with t ∈ [0,q];
+     - admissible minors are generic by the diagonal monomial.
+   - Numerically confirmed for (m,R) ∈ {(1,2),(1,4),(2,3),(2,5),(3,4),(3,6)}, b ∈ {1,2,3}, L ∈ {Rb, Rb+1, Rb+b−1, 2Rb+1}. σ_min was identical across all N and always at least σ₀(C) (`code/referee2_checks.py`, part A).
+3. **Corollary 3 (average = peak for R = 1).** Correct.
+   - The cited results (Koch 2009, Cor. 4.15, read) assume spatially independent, stationary and ergodic fading, which matches the hypothesis "F has no atoms".
+   - Koch's thesis (4.4) identifies capacity with lim (1/n) sup I for this model, so the operational reading is consistent.
+   - Novelty wording: Koch (2009, Sec. 4.2, read) says "The pre-log for general MIMO fading channels is unknown. It was computed under a peak-power constraint for the SISO Gaussian case". Asyhari–Koch–Guillén i Fàbregas (ISIT 2011 version arXiv:1103.0205v2, read; same sentence as in the Entropy 2020 version) say "It is believed that the two pre-logs are in fact identical".
+   - Koch–Kramer (arXiv:1108.2187v2) say their results extend to average power, but those are fading-number results for regular fading, not pre-logs.
+   - The cautious "as far as we can tell" wording is appropriate and needs no change.
+4. **van den Essen Prop. B.2.7.** Located as used: Koliander et al. (arXiv:1310.2490v2), proof of Lemma 7, Step (ii-b), invoke "a weak version of Bézout's theorem [16, Prop. B.2.7]" for the number of isolated zeros of degree-2 polynomial systems. That is exactly how the paper uses it. The book itself was not accessible, so this is listed as a minor next step.
+5. **Lapidoth (2005).** No legitimate full text was found. The only copy is on a third-party aggregator (typeset.io) and was not used. Koch's thesis restatement (read in full for Secs. 4.2 and 4.6 and App. B.3) is faithful, so this is downgraded to non-blocking. App. B.3 also confirms the drafter's barrier claim: the Koch–Lapidoth converse goes through the peak-power bound of Thm. 4.2 (noisy prediction error at SNR = A²/σ²).
+
+**Line-by-line audit.** OK unless stated otherwise.
+- **Lemma 1.** Chain rule, independence, stationarity and Fekete.
+- **Lemma 2.**
+  - The information density is integrable.
+  - The block process is mixing: Riemann–Lebesgue, then Gaussian mixing, then the N-step shift and products.
+  - The threshold decoder satisfies E[∏ e^ι | Y] = 1.
+  - Expurgation by the 3×-mean Markov argument, and padding.
+- **Theorem 1.**
+  - The coherent bound via a rank-T AM-GM step.
+  - Lemma 3 via the Fredholm identity and Bessel's inequality. Jensen's inequality is used with the leftover weight placed at 0, and Σ_j ω_kj = Leb(S) because a_k ∈ V.
+  - The binning bound with E[|Y_k(r)|² | B_k] < e^{B_k+1}, the geometric maximum-entropy bound, and Jensen.
+  - Constants recomputed: R log(e/c) + 1 + log(1 + log(1+P)). Correct.
+  - Limits: P → ∞ first, then c ↓ 0, with Leb(S_c) ↑ μ by monotone convergence.
+- **Lemma 4.**
+  - The binomial window has flat top on [a, a+N−1] and |ĝ| ≤ (N+a)|cos πν|^a.
+  - The count |𝒫| ≤ (μ+2ε)M + 1 is valid for ε ≤ (1−μ)/2. Also checked numerically on 20,000 random instances with 0 violations.
+- **Lemma 5.**
+  - Fischer's inequality, AM-GM on W(x), and log(1+t) ≤ t on the complement.
+  - tr K_x = ‖x‖² from the unit diagonal of T_N(F).
+  - Residuals are independent across i and zero-mean, so the cross terms vanish.
+  - δ ≤ (N+a)P⁻³ ≤ P⁻², so the residual term is RNP⁻³.
+- **Lemma 6.**
+  - (a)–(b): unitary split, dropping the noise, and the complex scaling Jacobian ρ^D.
+  - (c): see item 1.
+  - (d): J is homogeneous of degree D. The t^D coefficient is J(γ₀)/‖γ₀‖^D. Jensen's formula with the rotation-invariant t gives E log|t − r| ≥ −γ_E/2, and |det Q*J₀| = ∏σ_l.
+  - Monte Carlo (part D): the bound holds with a wide margin.
+- **Lemmas 8–9 and the completion.**
+  - The Cauchy–Schwarz domination is correct, and the entrywise error is πN⁻³.
+  - At the witness, H^{(r,i)} = c_ri a_{(r−i)b}. The index j = d is used but not kept, which is legitimate.
+  - Λ-normalization: the columns match Ω𝒥_𝒢 exactly.
+  - ‖Δ‖ ≤ πN⁻³(‖C‖_F + √(RN)). The input block uses Cauchy–Schwarz over i; the fading block uses the Frobenius norm.
+  - σ_min(Λ) ≥ N⁻², ‖γ₀‖² ≤ mN + ‖C‖²_F N⁵, and hence 2 log(s/‖γ₀‖) ≥ −9 log N − O(1).
+  - D ≤ RN, because Rmd < qN.
+  - Part C confirms with true spectral averages of a non-flat density: ‖Δ‖ ≤ 7.4·10⁻⁴, far below the bound, and σ_min unchanged to 4 digits.
+- **Order of limits in Theorem 2.**
+  - β, ε, η and C are fixed while P → ∞. N_P does not depend on them, and θ = θ(N) exists for large N.
+  - Every loss divided by N log P vanishes: (N log N)/(N log P), a/N, ε_N, and log(1+NP)/log P − 1.
+  - Then ε ↓ 0 and β ↑ min{μ, q/(mR)}.
+  - When R(1 − mμ) < 0 the bound is vacuous but still true.
+- **Corollaries 1–2.** The algebra is correct, including m ≤ min{T, R−1}.
+- **Proposition 1.**
+  - The identity I(H;Y) = I(X;Y) − I(X;Y|H) + I(H;Y|X) holds.
+  - I(X;Y|H) = n I(X₀;Y₀|H₀) for i.i.d. input given H.
+  - The lower bound on I(H;Y|X) via (eq:condent) and E log‖U₀‖² > −∞.
+  - The C_I convention is handled through Lemma 1.
+
+**Salim–Slock (PIMRC 2008, Eurecom author copy 2650, re-read in full).** Model: (1) with √(SNR/n_t) scaling and a *per-symbol* constraint (2) E‖X[k]‖² ≤ n_t, average power. The following fail:
+
+| Item | Statement | Why it fails |
+|---|---|---|
+| (a) Thm. 1 = eq. (4) = eq. (29) | pre-log is k(1−kμ), k = min(n_t, n_r, 1/(2μ)) | false for every μ ∈ (0, 1/T − 1/R], T < R; e.g. 4/3 vs. 2 at (2,3,1/6) |
+| (b) Upper bound (27) | pre-log ≤ min(n_t,n_r)[1 − min(n_t,n_r)μ] | same counterexample; for SIMO it gives 1 − μ < min{1, R(1−μ)} |
+| (c) Step (26) | I(H;Y) ≤ nμn_t(n_r−n_t) log SNR | violated, by (eq:IHY), whenever T(R−T) < R |
+| (d) Steps (22)/(24) as statements for every input, when n_t ≥ 2 | rank count nn_tμ, and I(Y;H\|X) evaluated as nn_rn_tμ log SNR | an input using one antenna gives at most (R(μ+2ε)+o(1))N log P (new Remark 2, second point) |
+
+- (b): their own text for n_r ≥ n_t combines (24) and (26) into n_t − μn_t².
+- (d) is new in this round.
+- At T = R = 1 and μ > 1/2, (4) gives 1/(4μ), which exceeds their own (27) and Theorem 1. The paper's remark records this.
+- The paper's wording is factual and respectful ("incorrect", "the error lies in the upper bound").
+
+**Fixes applied this round.**
+1. Lemma 6(d)/(c): integrability sentence (item 1).
+2. Prop. 1 proof: states that the input meets the *per-symbol* constraint [SS08, eq. (2)], since E‖X_k‖² = P/2 for every k.
+3. Remark after Prop. 1: "Two" points became "Three". The added point is item (d) of the Salim–Slock table above, with the bound proved by Lemmas 4–5 with m = 1.
+4. `code/prelog_checks.py`: lemma numbers in the docstring and printout corrected to the paper's numbering (witness = Lemma 7, key inequality = Lemma 3, tones = Lemma 4). Output regenerated.
+5. Added `code/referee2_checks.py` and its output (independent checks A–F), and listed them in README.
+
+The paper was recompiled with `check_papers.py --compile noncoherent-stationary-prelog`: no errors, undefined references or overfull boxes for this slug, and 23 pp. `stamp_paper_dates.py --check` returned rc 0.
+
+**Standalone and format.** OK:
+- no leakage terms, no amsthm and no \tableofcontents;
+- all 21 bib entries are cited;
+- the abstract is 249 words, with no equations or citations;
+- IEEEkeywords, \markboth, \thispagestyle{plain}, \thanks metadata and the Alphabet disclaimer are present;
+- the Lean status is disclosed honestly ("pending").
+
+**Further literature searched (2026-12-13).**
+- Stationary SIMO/MIMO pre-log with band-limited Doppler, 2008–2026.
+- Average-power pre-log for stationary Gaussian fading.
+- Koch–Kramer (relay; arXiv:1108.2187v2).
+- Durisi–Morgenshtern–Bölcskei (arXiv:1107.2527; continuous-time, introduction only).
+- Karzand–Zheng (arXiv:1401.6512, abstract only; correlatively changing model).
+- Dörpinghaus et al. (block).
+
+None gives a stationary pre-log beyond SISO/MISO, or an average-power version of the R(1−μ) bound.
+
+One optional context point: Koliander et al. note that Liang–Veeravalli (2004) treat the equal-coloring MIMO block model with a lower bound that is tight only for a single antenna. The paper could mention this next to its equal-coloring remark.
+
+**Remaining issues.** Lean gate (blocking); van den Essen inspection (minor); optional Prop. 1 strengthening; optional Liang–Veeravalli remark.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 

@@ -9,3 +9,4 @@
 - `main.pdf`: compiled PDF (`tectonic -X compile main.tex`).
 - `REVIEW.md`: editorial review, paper-to-Lean ledger, and primary-source verification record.
 - `code/prelog_checks.py`: finite-dimensional sanity checks (ideal-witness conditioning and the explicit constant, the key log-determinant inequality, the tone-approximation residual, and an exact table of pre-log values). NumPy only; `python3 code/prelog_checks.py` runs in seconds. Saved output: `code/prelog_checks_output.txt`. These checks are illustrations and are not used in any proof.
+- `code/referee2_checks.py`: independent second set of sanity checks (witness conditioning at edge window lengths, the witness transfer with true spectral averages of a non-flat density, a Monte Carlo check of the Jacobian lower bound, and the retained-frequency count). NumPy ≥ 2. Saved output: `code/referee2_checks_output.txt`. Illustrations only.

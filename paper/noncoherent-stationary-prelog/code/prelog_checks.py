@@ -4,14 +4,14 @@
 None of these computations proves an asymptotic statement; they illustrate and cross-check
 finite ingredients of the proofs in double precision.
 
-  1. Ideal witness (Lemma 6): least singular value of the ideal Jacobian for several
+  1. Ideal witness (Lemma 7): least singular value of the ideal Jacobian for several
      (m, R, b, L); it does not depend on N = mL, and it exceeds the explicit constant
      sigma_0 = min{ s_1 / (2(||C||_F + 1)), 1/2 }, where s_1 is the smallest least singular
      value over the shifted-band submatrices C[cols + t, cols] (computed by enumeration).
-  2. Key inequality of Theorem 1 (Lemma 2):
+  2. Key inequality of Theorem 1 (Lemma 3):
         log det(I + c sum_i D_{x_i} T_n(1_S) D_{x_i}^*) >= |S| sum_k log(1 + c ||x_k||^2)
      on random inputs with very unequal powers and interval / two-band S.
-  3. Tone approximation (Lemma 3): every length-N tone with frequency in an arc of length mu
+  3. Tone approximation (Lemma 4): every length-N tone with frequency in an arc of length mu
      lies within (N+a) cos(pi eps)^a of a fixed space of dimension <= (mu+2eps)(N+2a)+1.
   4. Exact rational table of pre-log values: Theorem 1 upper bound, Theorem 2 lower bound,
      the Etkin-Tse benchmark max_m m(1-m mu), and the value of eq. (4) of Salim-Slock (2008).
@@ -67,7 +67,7 @@ def ideal_jacobian(m, R, b, L, C):
 
 def s1_constant(C, m, R):
     """min over integer intervals cols=[i0,i1] in [0,m-1] and shifts t in [0,q] of
-    sigma_min(C[cols+t, cols]) -- the square shifted-band minors used in Lemma 6."""
+    sigma_min(C[cols+t, cols]) -- the square shifted-band minors used in Lemma 7."""
     q = R - m
     best = np.inf
     for i0 in range(m):
@@ -141,7 +141,7 @@ def section_2(trials=300):
 
 # ----------------------------------------------------------------------------- 3
 def section_3():
-    print("\n== 3. Tone approximation (Lemma 3) ==")
+    print("\n== 3. Tone approximation (Lemma 4) ==")
     for (N, a, eps, mu) in [(60, 40, 0.1, 0.2), (100, 60, 0.08, 0.3), (160, 90, 0.06, 0.25)]:
         M = N + 2 * a
         lo, hi = 0.1, 0.1 + mu
