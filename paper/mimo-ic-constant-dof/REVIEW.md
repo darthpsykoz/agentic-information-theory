@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass-0/1 draft. Determines the a.e. sum DoF of the constant-coefficient K-user MxN MIMO interference channel for all (K, M, N) as K d, where d is the crossing point of x + f(x) = N and f is the lower convex envelope of the attainable alignment dimension pairs. Corollaries: the decomposition value MN/(M+N) is optimal whenever M/N + N/M <= K - 1 (the whole Wang-Sun-Jafar Regime 2, all K), and certified new values. The drafting agent re-derived every step and found no mathematical gap. Held at major-update: no Lean formalization yet, the Pass-2 fresh-context referee is pending, and some background sources were inspected only in preprint or abstract form."
-next_steps: "1) Fresh-context adversarial referee pass (Pass 2) on main.tex. Focus on Lemma 4 (conditional application of AJN), Proposition 2 (parameter choice and the dimension bookkeeping), and Lemmas 6-7. 2) Lean work queue, combinatorial core first: Lemma 2 (lattice and hull flag), Lemma 3, the greedy-filling step of the converse, Proposition 1, Corollaries 1-2, and Proposition 3(2). Then Lemma 1 and Proposition 3(1), which need projective elimination and Sard. The analytic parts (Lemmas 4-7, Proposition 2, Lemma 10) are long-term. 3) Inspect the journal versions of Jafar-Fakhereddin (2007) and Wang-Sun-Jafar (2016) and confirm the theorem and lemma numbers cited from arXiv v1 of WSJ (Lemma 4, Def. 1, Thm. 2, Sec. 7.2). 4) Optionally extend Corollary 4 beyond M <= 6 with a faster exact rank routine."
+verdict_summary: "Pass-2 fresh-context referee (2026-12-13): no mathematical error found in a line-by-line audit (AJN, Hochman and Feng-Hu hypotheses checked against the arXiv texts; Table II recomputed independently in exact arithmetic), but the draft omitted directly relevant prior art. Liu-Yang (IEEE TSP 2016, genie trees) already gave the spatially normalized DoF in closed form throughout Regime 1, including (4,29,11)=8, and decomposition optimality on a subset Q of Regime 2. What remains new: all of Regime 2 for every K, a single convex-hull formula, the AJN converse technique, and single-letter achievability that removes spatial normalization. Scores C3/N4/S4/E3; Full Paper by depth if the gate is met; held at major-update (no Lean backing for any numbered result)."
+next_steps: "1) Lean gate: all 15 own numbered results are NONE; start with Lemmas 2-3, greedy filling, Prop. 1, Cors. 1-2, Prop. 3(2). 2) Integrate Liu-Yang (TSP 64(22):5914-5929): read the published version (the referee read arXiv:1309.6727v2), confirm the Thm. 1/Cor. 1 numbering, state whether their Region-II upper bound holds without spatial normalization (if so, Cor. 4 extends to all of Regime 1 at once), and prove or state as a conjecture that d equals their quantity bound in Regime 1 (the referee found agreement in all 42 tested cases). 3) Novelty search: citers of Liu-Yang 2016 and WSJ 2016 (Scholar/Semantic Scholar crawl), and Liu-Yang arXiv:1310.7311 (asymmetric IBC). 4) Exposition: tighten Secs. V-VI, move the Hochman specialization and the Prop. 3 proof to appendices, and spell out the integer-P measurability step for the symmetric-rate statement of Thm. 1(2). 5) Then a further fresh-context referee pass."
 tags: [mimo-interference-channel, degrees-of-freedom, interference-alignment, constant-channels, brascamp-lieb, entropy-power-inequality, self-similar-measures, information-dimension, network-information-theory]
 ---
 
@@ -74,7 +74,7 @@ There is no Lean backing yet, and there is no frozen catalog statement for this 
 | Theorem B (Hochman Thms. 1.7-1.8, specialized) | arXiv:1212.1873v6; Ann. Math. 180 (2014). The specialization (verifying the non-degeneracy condition) is written out in the text | `CITED` (specialization `NONE`) |
 | Theorem C (Feng-Hu Thm. 2.8 and Def. 2.9, specialized to homotheties) | arXiv:1002.2036v1; CPAM 62 (2009) | `CITED` |
 | Lemma 8 (digit counting) | — | `NONE` |
-| Lemma 9 (TIN inner bound with bounded inputs) | El Gamal-Kim Chs. 3 and 6; sketch in App. C | `CITED` |
+| Lemma 9 (TIN inner bound with bounded inputs) | El Gamal-Kim Secs. 6.2 and 3.4; self-contained proof in App. C (checked in Round 2) | `CITED` |
 | Proposition 2 (achievability for fixed generic cross links) | — | `NONE` |
 | Lemma 10 (Borel measurability of C_Σ and DoF), proof in App. D | — | `NONE` |
 | Proposition 3 (Jacobian criterion; dimension count; mod-p certificate) | — | `NONE` |
@@ -177,3 +177,248 @@ Novelty searches:
 2. Lean work queue (see `next_steps` in the frontmatter), starting with Lemma 2, Lemma 3, greedy filling, Proposition 1, and Corollaries 1-2.
 3. Source checks: Jafar-Fakhereddin (journal), Wang-Sun-Jafar (journal numbering).
 4. Coordinator re-verification of every Lean module (`lake build`, `leanchecker`, `#print axioms`) before validation.
+
+## Round 2 — fresh-context referee (Pass 2, 2026-12-13)
+
+Independent adversarial referee; did not draft the manuscript. Read `paper/MANUSCRIPT_STANDARDS.md`, the AGENTS.md
+Manuscript Protocol, `main.tex`, `references.bib`, `README.md`, this file, `code/certify_hull.py`, and all four attempt
+files. No Lean was run (none exists for this paper).
+
+### Disposition
+
+- **`editorial_status`: `major-update`** (unchanged). Never `t-it-ready` while the Lean gate is unmet.
+- **Paper type: Full Paper**, by contribution depth, *if* the blockers below are cleared: an a.e. characterization for all
+  (K, M, N), the whole of Regime 2 for every K, a converse technique new to DoF problems, and single-letter
+  nonlinear achievability. Not a Note.
+
+### Four-axis scores
+
+| Axis | Score | Reason |
+|---|---|---|
+| Correctness & Rigor | **3/5** | No mathematical error found in a line-by-line audit (below). But no numbered result has Lean backing (§1.6), and correctness rests on three deep external theorems plus a 27-page unformalized argument. Cannot exceed 3 until the gate is met. |
+| Originality & Novelty | **4/5** | Lowered from the drafter's 5 by the omitted Liu–Yang 2016 paper (see Finding P1). Still new: Regime 2 outside Liu–Yang's set Q, the single hull formula, the AJN converse, the lattice/hull-flag structure, the single-letter self-similar achievability that removes spatial normalization, and existence of the a.e. DoF limit. |
+| Significance & Scope | **4/5** | Resolves the a.e. DoF for all (K, M, N), but the answer is a finite computation, not a closed form, and much of the Regime-1 value table was already known up to spatial normalization. |
+| Clarity & Exposition | **3/5** | Proofs are clear and compact, but the positioning omitted the most relevant prior work, and Secs. V–VI are dense. The Hochman specialization paragraph and the Prop. 3 proof belong in appendices. |
+
+### Strongest Case for Rejection
+
+The draft claimed that the general constant-channel K-user MIMO DoF was open and listed (4,11,29), (4,29,11) and
+(4,19,50) as open. In fact Liu and Yang (IEEE Trans. Signal Process. 64(22), 2016, genie trees) had already given the
+spatially normalized DoF in closed form throughout Regime 1, worked (4,29,11) = 8 as their Example 4, and proved
+decomposition optimality on a set Q covering most of Regime 2. What is truly new is therefore the residual of Regime 2
+outside Q, the removal of spatial normalization, and the proof technique. All of it rests on an unformalized argument
+that chains three deep external theorems (AJN, Hochman, Feng–Hu), and no numbered result is machine-checked. A strict
+AE could call the a.e. formula a reformulation ("compute an envelope") rather than an answer, outside Regime 2 and K = 2.
+
+*Referee's view.* Not fatal. The Regime-2 completion for every K and the method are genuine advances. The positioning
+error is now partly repaired in `main.tex` (see Fixes) but needs author integration.
+
+### Findings
+
+**P1 (blocking, prior art).** T. Liu and C. Yang, "Genie tree and degrees of freedom of the symmetric MIMO interfering
+broadcast channel," IEEE TSP 64(22):5914–5929, Nov. 2016 (DOI 10.1109/TSP.2016.2586747 via Crossref). The K-user IC
+is their G-cell IBC with one user per cell. The referee read arXiv:1309.6727v2 (26 May 2016), pp. 1–6 and Fig. 2:
+- Region I/II = Regime 2/1;
+- quantity bound d^Quan (eqs. (12)–(13));
+- Thm. 1 (upper bounds: decomposition on R^I ∩ Q, d^Quan on all of R^II);
+- Thm. 2 (achievability, spatially normalized, Def. 1);
+- Cor. 1, footnote 8 (extent of Q deferred);
+- Table II (Q excludes ξ = 19/10 and 17/9 for G = 4);
+- Ex. 4: (G, K, M, N) = (4, 1, 29, 11) gives DoF 8.
+
+Independent check: the referee implemented d^Quan for one user per cell and compared it with the hull formula for
+K ∈ {4, 5}, M, N ≤ 9. All 42 Regime-1 cases agree, and all 120 Regime-2 cases equal MN/(M+N). The formula also gives
+d^Quan at (4,19,50) = 400/29 and (4,11,29) = 8. This mutual corroboration is good news for correctness, but it moves the
+"new values" claim from "new" to "new without spatial normalization".
+
+**P2 (fixed, source numbering).** WSJ journal version (author copy `newport.eecs.uci.edu/~syed/papers/j73.pdf`,
+IEEE TIT 62(10)) was read:
+- The K = 4 P_1 ∪ P_2 ∪ P_3 result is **Theorem 1** (it is Theorem 2 in arXiv v1).
+- The open-window discussion is **Sec. VII-B** (Sec. 7.2 in v1).
+- Def. 1 and Lemma 4 keep their numbers.
+- The remark that "a stronger conference claim relied on an incomplete argument" (and that the authors "still
+  conjecture" d = MN/(M+N) for M_T/M_R > 3/8) appears **only in arXiv v1**. The journal instead says GBS evidence
+  contradicts the decomposition value in part of the window.
+
+`main.tex` now cites the journal numbering and content. Note that the v1 conjecture is false at (4,11,29), where
+linear zero-forcing alone certifies 8 > 319/40; the journal version already retracts it.
+
+**P3 (fixed, source check).** Jafar–Fakhereddin: the author copy (`~syed/papers/j16.pdf`) was read. Thm. 2 gives
+min{M1+M2, N1+N2, max(M1,N2), max(M2,N1)}, which is min{2M, 2N, max(M,N)} in the symmetric case. Cor. 2 now cites
+[Thm. 2].
+
+**P4 (fixed, citation precision).** El Gamal–Kim book TOC (local preview PDF): Sec. 3.4 is "Gaussian Channel", Sec. 6.2
+is "Simple Coding Schemes", and Sec. 9.1 is "Gaussian Vector Point-to-Point Channel". Lemma 9 now cites Secs. 6.2/3.4,
+and Case V cites Sec. 9.1. Appendix C is a complete self-contained proof:
+- the ensemble average over the other users' i.i.d. codebooks gives a memoryless channel;
+- threshold decoding;
+- |ι| ≤ c(1+‖y‖) by bounded inputs and Gaussian noise, so the WLLN applies;
+- every codeword lies in the power ball.
+
+No expurgation is needed. Lemma 9 is acceptable as CITED plus proof.
+
+**P5 (fixed, Remark 2 provenance).** The text claimed "several hundred randomized evaluations for K ≤ 5, M, N ≤ 12" and
+general scale invariance d(K,qM,qN) = q d. The actual script (`attempts/.../code/second_referee_structural.py`) runs 369
+cases (K = 3, 4 with M, N ≤ 12; K = 5 with M, N ≤ 9) and tests only doubling. The remark now says exactly that.
+
+**P6 (fixed, Table I / intro nuance).** WGJ also exhibit DoF* via symbol extensions over constant channels in examples
+(Sec. 8.3 of arXiv:1109.4350). Table I now says "in general after spatial extension, in examples by symbol extensions".
+
+**M1 (minor, not fixed).** The last sentence of the proof of Thm. 1(2) ("the same argument applied to the symmetric
+rate") hides a reduction to integer P: (d − ε) log P at real P ∈ [k, k+1] follows from (d − ε/2) log k at power k. Spell it
+out.
+
+**M2 (minor).** Lemma 1 cites Shafarevich Ch. I §5.2 without a theorem number; add it (only the TOC was inspected).
+
+### Line-by-line mathematical audit (no errors found)
+
+- **Lemma 1.** Closedness by properness of Grassmannian projection. Permutation equivariance: P_σ F_τ ⊆ F_{τσ} with
+  (P_σ H)_{ji} = H_{σ(j)σ(i)} checked.
+- **Lemma 2.**
+  - Sums and intersections of configurations are configurations.
+  - F_s is modular, and the largest minimizer exists.
+  - Span property.
+  - Uniformity via permuted tuples being minimizers contained in the largest one.
+  - Nesting identity: F_t = F_s − (t−s)Σ dim V_i plus modularity gives −(t−s)Σ[dim(V+V′) − dim V′] ≥ 0.
+  - Choice of t_ℓ, including t_0 < 0 when s_1 = 0.
+- **Lemma 3.**
+  - (1) Projection of W^ℓ onto the quotient.
+  - (2) The lifted configuration, and the direct-sum identity W′ = W^{ℓ−1} ⊕ Σ B U.
+  - (3) Submodularity of G on real product subspaces; the largest minimizer is i-invariant, hence complex.
+- **Theorem A vs AJN arXiv:1901.06619v2.**
+  - Def. 5 (P(r): (7), independence, zero mean, finite second moment).
+  - Defs. 2–4, 6, 8; Thm. 3 (M = M_g); Thm. 4 ((14) for r-product V, (15) scaling).
+  - Theorem A is a faithful specialization; r_i = 2u_ℓ ≥ 1; A_j surjective by Lemma 3(1); d_i = s_ℓ > 0, c_j = 1; (15)
+    holds as K s·2u = 2Kv.
+- **Lemma 4.**
+  - Block triangularity, and the per-time chain rule with extra conditioning.
+  - Γ_t is the same at every receiver and splits user by user, so S_i^{[ℓ]}(t) are conditionally independent given
+    Γ_t.
+  - G_i^{[ℓ]}(t) is independent of (X_i^n, Γ_{t,i}) because the bases are orthonormal and the noise white. So the
+    conditional densities are bounded, (7) holds, and second moments are a.e. finite.
+  - The AJN constant is uniform in γ.
+- **Converse.**
+  - Noise couplings: covariance (εHH* + I − εHH*) and (εAA* + ½I + ½I − εAA*).
+  - Orthogonal split R_j ⊕ R_j^⊥.
+  - Layer bounds and the subsequence argument.
+  - Greedy filling = f.
+  - D ≤ M and D + f(D) ≤ N.
+- **Lemma 5.** Constants checked: E J_k² ≤ 2 + 2√(2/π) ≤ 4 and E(J + Υ)² ≤ 10. Also checked the difference identity
+  I(X; λV+G) = I(V; ·) − I(J; ·).
+- **Lemma 6.** Kernel bound E‖Dx + c‖^{−q} ≲ min(σ^{−q}, ‖c‖^{−q}) for q < 2m. Lower-semicontinuity/closedness of
+  A_{r0}. Dyadic energy bound. Collision entropy. Mixture concavity.
+- **Lemma 7.** Packing by 3^n residue classes at ℓ^∞ distance ≥ 2/λ. Upper semicontinuity for closed balls.
+- **Prop. 2.**
+  - Coordinates: Φ*HΨ^lo = 0 and Φ*HΨ^hi = E B.
+  - Digit counting: n_0 = 2u(K−1) real terms per coordinate.
+  - Self-similar I_j with common ratio ρ; truncation bound for ū(I_j).
+  - Product local dimension ≥ 2a + 2ut + β_j.
+  - Parameter chain δ → l (p_{l+1} ≤ (1+δ)p_l) → Q → ρ (dense admissible set, continuity of t) gives
+    γ < 2a + 2θ(u+v) = 2m.
+  - Rate (γ − β_j)/2 = a + ut, using β_j = ū(I_j) from Lemma 7.
+  - D_j is a linear-surjective image of H_jj, so null sets pull back to null sets.
+- **Theorem B vs Hochman arXiv:1212.1873v6.**
+  - §1.4: φ_{i,t}(x) = r_i(t)(x − a_i(t)), Δ_{i,j}(t) = φ_{i,t}(0) − φ_{j,t}(0), eqs. (11)–(14).
+  - Thm. 1.7 (conclusion for every probability vector off E).
+  - Thm. 1.8 (dim E = 0 if Δ_{i,j} ≢ 0 for i ≠ j; r real-analytic into (−1,1)\{0}).
+  - The specialization with r(t) = t, a_λ(t) = −λ/t on compact I ⊂ (0,1) is valid. Δ is a power series with first
+    nonzero coefficient a digit difference.
+- **Theorem C vs Feng–Hu arXiv:1002.2036v1.** Thm. 2.8 for m-conformal C¹ IFS, ergodic m. Def. 2.9: conformal ⇒ weakly
+  conformal ⇒ m-conformal for every invariant m (Prop. 5.6(ii) cited there). Homotheties with a Bernoulli measure
+  qualify, and no separation is needed.
+- **Lemma 10 / Tonelli.**
+  - Openness via Scheffé.
+  - Achievability as a Borel set; down-closedness; rational R.
+  - Monotonicity in P reduces to integer P.
+  - Section nullity plus null Z gives a null set.
+- **Prop. 3.**
+  - Chart equation H^LL + H^LR α = β(H^UL + H^UR α).
+  - Tangent map at α = β = 0.
+  - Submersion ⇒ nonempty interior ⇒ F_τ = H_c (Zariski closed).
+  - Converse via Sard plus the transitive GL-action.
+  - Counting: K[x(M−x) + y(N−y)] ≥ K(K−1)x(N−y). Mod-p minor ⇒ nonzero integer.
+- **Cor. 1.** The chain (M−x)/(N−y) < 1/ρ, y/x < ρ ⇒ sum < ρ + 1/ρ ≤ K−1 is correct, including x = M.
+- **Cors. 3–4.** The logic is sound: certified hull ≥ f ⇒ d ≥ value, then Thm. 1(2) plus the published outer bound ⇒
+  d ≤ value. WGJ Lemma 1 (arXiv:1109.4350) states the outer bound "for arbitrary values of M_T, M_R without any spatial
+  normalization", and WSJ (journal Sec. VII) says the same for Lemma 4.
+
+**Search for a violated upper bound.** None found:
+- Gou–Jafar integer-ratio bound min·R/(R+1) for K > R: 50 cases, 0 violations.
+- WGJ for K = 3: 0 mismatches.
+- JF for K = 2: 0 mismatches.
+- WSJ Thm. 1 P-sets: the formula equals MN/(M+N) there by Cor. 1, or by computation at 3/8 and 8/21 (first referee).
+- Liu–Yang Region II: 0 mismatches.
+
+### Independent computations (referee code: `code/referee_crosscheck.py`)
+
+The script is independent of `certify_hull.py`: a different unknown layout, dense numpy elimination mod 2^31 − 1, and a
+different seed. Attainability is certified by full rank mod p, and upper hulls come from the rigorous dimension count.
+
+| (K,M,N) | referee d (certified lower = count upper) | hull | paper |
+|---|---|---|---|
+| (4,11,29) | 8 | (0,0),(8,21),(11,29) | 8 ✓ |
+| (4,29,11) | 8 | (0,0),(8,3),(29,11) | 8 ✓ |
+| (4,19,50) | 400/29 (vertex (16,42): 1536×1536 Jacobian full rank) | (0,0),(16,42),(19,50) | 400/29 ✓ |
+| (5,4,15) | 60/19 | (0,0),(4,15) | 60/19 ✓ |
+| (4,2,7) | 7/4 | (0,0),(2,6) | ✓ |
+| (4,3,8) | 24/11 | (0,0),(3,8) | ✓ |
+| (4,2,3) | 6/5 | (0,0),(2,3) | ✓ |
+| (3,3,5), (3,5,9), (3,7,10) | 2, 10/3, 21/5 | as Table II | ✓ |
+| (2,3,5), (2,5,3) | 5/2, 5/2 | (0,0),(3,3); (0,0),(2,0),(5,3) | JF ✓ |
+| (4,13,34) | count upper hull already gives 442/47 = MN/(M+N) | — | ✓ |
+
+Sweeps:
+- K = 2, 3, M, N ≤ 8: 0 mismatches vs JF/WGJ.
+- K = 4, 5, M, N ≤ 9: 162 cases, 0 mismatches vs Liu–Yang d^Quan (42 Regime-1 cases) and MN/(M+N) (120 Regime-2
+  cases).
+- The drafter's `certify_hull.py --k3 10` was re-run: 0 mismatches vs WGJ, two-sided exact in 96/100.
+
+### Fixes applied by the referee
+
+- `references.bib`: added `LiuYang16` (metadata from Crossref).
+- `main.tex`:
+  - intro sentence on prior knowledge;
+  - Table I: Liu–Yang row, WGJ/WSJ rows;
+  - prior-work paragraph: journal-version WSJ content and the Liu–Yang summary;
+  - barrier paragraph;
+  - contributions "Consequences" bullet;
+  - Cor. 1 discussion: WSJ [Thm. 1], [Sec. VII-B], and Liu–Yang's Q;
+  - Cor. 2 [Thm. 2];
+  - Table II status column: (4,11,29), (4,29,11) "known [LY]"; (4,19,50) "known [LY] (spatially normalized)";
+    (4,13,34) "not in [WSJ, Thm. 1]";
+  - discussion after Table II;
+  - El Gamal–Kim section numbers;
+  - Remark 2 provenance;
+  - Conclusion: labelled observation of agreement with the quantity bound;
+  - abstract: replaced "new values such as 8 for (4,11,29)" with the (4,19,50) no-normalization statement, 248 words.
+- `README.md`: the plain-language summary no longer claims that the general case was entirely open or that 8 at
+  (4,11,29) is new.
+- `code/referee_crosscheck.py`: archived referee script.
+- Build: `python3 scripts/check_papers.py --compile mimo-ic-constant-dof` reports no error or warning for this slug.
+  Tectonic: 0 overfull and 0 undefined (one underfull box in App. D, harmless); 27 pages.
+
+### Primary sources inspected in this round
+
+| Source | Version | What |
+|---|---|---|
+| AJN | arXiv:1901.06619v2 | Defs. 1–8, Thms. 3–4, (14)–(15), Remark 2.2 |
+| Hochman | arXiv:1212.1873v6 | §1.4, eqs. (11)–(14), Thms. 1.7–1.9 |
+| Feng–Hu | arXiv:1002.2036v1 | Defs. 2.7, 2.9; Thm. 2.8 |
+| Wang–Sun–Jafar | journal author copy j73.pdf (TIT 62(10)) and arXiv:1404.2258v1 | Thm. 1 / v1 Thm. 2, Def. 1, Lemmas 4–5, Thm. 3, Sec. VII-B, v1 remark after Thm. 2 |
+| Wang–Gou–Jafar | arXiv:1109.4350 (latest) | Def. 1, Lemma 1 and remark, Lemma 2, Thms. 1–2 |
+| Jafar–Fakhereddin | author copy j16.pdf | Cor. 1, Thm. 2 |
+| Liu–Yang | arXiv:1309.6727v2; TSP metadata via Crossref | eqs. (10)–(18), Lemmas 1–2, Thms. 1–2, Cor. 1, Table II, footnotes 2, 3, 8; Ex. 4 located |
+| El Gamal–Kim | local book preview (TOC) | Secs. 3.4, 6.2, 9.1 titles |
+
+**Novelty search.**
+- Web searches for 2016–2026 general-K constant-channel MIMO DoF found nothing beyond WSJ 2016 and Liu–Yang 2016.
+- The arXiv API was unreachable from this sandbox.
+- A citation crawl of Liu–Yang and WSJ has not been done (blocking item 3 in `next_steps`).
+
+### Remaining blockers
+
+1. Lean gate (§1.6): every own numbered result is `NONE`.
+2. Liu–Yang integration: published-version check, Region-II normalization question, and quantity-bound equality.
+   Revise the novelty claims accordingly. The referee's edits are a minimal correction, not the final positioning.
+3. Citation crawl for 2016–2026 follow-ups.
+4. Exposition tightening (Secs. V–VI to appendices where routine) and M1–M2.
