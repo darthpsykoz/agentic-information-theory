@@ -40,6 +40,16 @@ that it equals $E_{\mathrm{iid}}(R, \alpha)$, or a proof that no such characteri
 the Yu–Tan upper and lower bounds is possible (for example, an explicit channel on which the true
 exponent lies strictly between them and is computed by other means).
 
+*Catalog note (2026-12-12).* Two different quantities must be kept apart: the **average** exponent
+above, with $\mathbb E_{\mathcal C}$ outside $D_\alpha$, and the **joint** exponent of
+$D_\alpha(P_{\mathcal C}Q_{\mathcal C}\,\|\,P_{\mathcal C}\times P_Y^{\otimes n})$, where the codebook
+expectation sits inside the logarithm. Yu–Tan (2019, Thm. 3, Rem. 18) and Yu (2024, arXiv:2402.07660v5,
+Thm. 4) bound the joint quantity; for $\alpha>2$ the joint exponent is settled by Yu (2024) Thm. 4 as
+$\min\{\gamma(1),\gamma(\alpha-1)\}$. For the average quantity asked here, a single-letter formula
+for every $\alpha>2$ is claimed by a 2026-12-12 attempt and was independently checked without finding a
+gap (see "What is known"); it awaits human review. Because the Yu–Tan $\alpha\le2$ results concern the
+joint quantity, the average exponent for $\alpha\in(1,2)$ appears to be open as well.
+
 ## Background
 
 Channel resolvability asks for the smallest codebook whose channel output imitates a target
@@ -73,6 +83,17 @@ channels.
   exponent for Rényi divergence of order $\alpha \in [0, 2] \cup \{\infty\}$, and showed that for
   $\alpha \in (2, \infty)$ their upper and lower bounds on the random-coding exponent do not always
   coincide.
+  These results concern the joint (expectation-inside-the-log) quantity; Yu (2024, Thm. 4) settles the
+  joint exponent for $\alpha>2$ (clarified 2026-12-12).
+- **Average exponent for $\alpha>2$: claimed solution (2026-12-12, unrefereed; independently checked).**
+  [codex-new-r1-h](../attempts/renyi-resolvability-exponent/2026-12-12-codex-new-r1-h.md) claims a single-letter
+  formula for $E_{\mathrm{iid}}(R,\alpha)$, $\alpha>2$, via whole-codeword truncation (upper bound) and
+  independent copies with random signs (lower bound), and a binary identity channel separating it from the
+  joint exponent. [A line-by-line check](../attempts/renyi-resolvability-exponent/2026-12-12-claude-opus-5-5-joint-vs-average.md)
+  found no gap, added a dual (Gallager-type) form and a test for equality with the joint exponent, gave a
+  one-shot two-sided bound reproving Yu's Thm. 4 for arbitrary alphabets, and showed on the identity channel
+  with $P=(1/64,63/64)$, $R\in(2,3.011)$, that $\mathbb E_{\mathcal C}D_3\to0$ exponentially while the joint
+  $D_3\to\infty$. Open: the average exponent for $\alpha\in(1,2)$ (the same split occurs at $\alpha=2$, sketch).
 - **Best codebooks:** for optimal deterministic codebooks (allowing codebook expurgation or
   shaping, as in channel coding), almost no sharp converse beats the i.i.d. exponent (source
   summary; Cuff 2016 studies soft covering with high probability over the random codebook).
