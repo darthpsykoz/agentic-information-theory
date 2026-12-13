@@ -19,9 +19,12 @@ $$C_{\mathrm{dicode}}(\sigma^2) = \lim_{n \to \infty} \frac{1}{n} \max_{P_{X^n}}
 and its **i.u.d. information rate** is $I_{\mathrm{iud}}(\sigma^2) = \lim_{n \to \infty} \frac1n I(X^n; Y^n)$
 for $X_1, X_2, \dots$ i.i.d. uniform on $\{\pm 1\}$.
 
-**Problem.** Determine $C_{\mathrm{dicode}}(\sigma^2)$ in closed form, or by an exactly computable
-characterization, for some (or every) $\sigma^2 > 0$. Even a closed form for $I_{\mathrm{iud}}(\sigma^2)$
-at a single $\sigma^2 > 0$ would be new.
+**Problem.** Determine $C_{\mathrm{dicode}}(\sigma^2)$ in closed form, or by a single-letter or
+finite-dimensional characterization, for some (or every) $\sigma^2 > 0$. Even a closed form for
+$I_{\mathrm{iud}}(\sigma^2)$ at a single $\sigma^2 > 0$ would be new. (Clarified 2026-12-12: arbitrarily
+accurate computable enclosures do not count; they follow from Gallager's classical finite-state-channel
+block sandwich $B_n/(n+1)\le C\le B_n/n$, Gallager 1968 §4.6, applied to this channel by Soriaga, Pfister and
+Siegel 2003.)
 
 ## Background
 
@@ -56,6 +59,13 @@ Markov lower bounds at low-to-moderate SNR.
   Vontobel et al. (2008) optimized Markov inputs with generalized Blahut–Arimoto algorithms.
 - **Analyticity.** Han and Marcus (2006) studied analyticity of the relevant entropy rates,
   including high-SNR behaviour.
+- **Asymptotics (2026-12-12, unrefereed).** [codex-scheduled](../attempts/binary-input-isi-capacity/2026-12-12-codex-scheduled.md)
+  rules out first-order (i.u.d.-type) optimality at every positive noise variance and gives high-SNR results.
+  [codex-new-r1-c](../attempts/binary-input-isi-capacity/2026-12-12-codex-new-r1-c.md) gives the low-SNR expansion
+  $C=2s^2-4\sqrt{2/3}\,s^3+\dots$ ($s=1/\sigma$, nats) and shows the needed Markov order must grow.
+  [A follow-up](../attempts/binary-input-isi-capacity/2026-12-12-claude-opus-5-5-low-snr-markov-gap.md) proves
+  $C_1\le2s^2-4s^3+28s^4$ for first-order Markov inputs ($s\le1/6$), matched to $O(s^{13/4})$, so
+  $(C-C_1)/s^3\to4-4\sqrt{2/3}$, and $C-C_r\ge0.2499\,s^3(1-o(1))$ for orders $r=o(1/s)$.
 - **Open gap.** Even for the dicode channel neither $I_{\mathrm{iud}}(\sigma^2)$ nor
   $C_{\mathrm{dicode}}(\sigma^2)$ has a closed form, and dual upper bounds (Arnold–Vontobel–Kavčić)
   retain a measurable gap to optimized finite-memory Markov lower bounds at low-to-moderate SNR

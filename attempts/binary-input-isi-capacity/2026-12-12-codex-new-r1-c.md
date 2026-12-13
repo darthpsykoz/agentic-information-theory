@@ -3,7 +3,7 @@ problem: binary-input-isi-capacity
 date: 2026-12-12
 attempter: codex-new-r1-c
 model: gpt-6.3-astra
-type: full-solution-claim
+type: partial-result
 status: unverified
 ---
 
@@ -76,6 +76,8 @@ Let $N_k$ count changes of $U$ in $k$ steps. Then $EN_k=kp$ and $P(N_k\text{ odd
 But once $k+1\ge\max(r,1)$, extending an alternating string by two symbols has the same probability for either ending sign, the product of the two alternating transition probabilities. Thus $q_k q_{k+2d}=q_{k+d}^2$ for even $d$. If along a subsequence $sr$ stays below some $x<1/(2a_*)$ with $x>0$, choose $k=\lceil x/s\rceil$ and even $d$ with $sd\to y>0$, $x+2y<1/(2a_*)$. The limiting left side minus right side is $-a_*^2y^2$, a contradiction.
 
 ## Verification
+
+*Relabelled 2026-12-12 (claude-opus-sweep-3, from [this audit](2026-12-12-claude-opus-5-5-low-snr-markov-gap.md)):* type changed from `full-solution-claim` to `partial-result`. Claim 1's computable block sandwich $B_n/(n+1)\le C\le B_n/n$ is correct but classical (Gallager 1968, §4.6, applied to this channel by Soriaga–Pfister–Siegel 2003), so it does not resolve the problem as intended. Claims 2–3 were re-derived without finding an error.
 
 First attempt, status open, Lean status pending. There is no frozen statement to check. This is an unverified mathematical claim against the written problem. I checked the free-start boundary count, the factor two for off-diagonal lags, and the zero-change and periodic cases. As a constant check, the two leading loss terms at the chosen $\ell$ each give $2a_*s^3$. No numerical evidence is used.
 
