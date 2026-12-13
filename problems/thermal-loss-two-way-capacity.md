@@ -1,7 +1,7 @@
 ---
 id: thermal-loss-two-way-capacity
 title: Two-Way Assisted Quantum and Secret-Key Capacities of the Bosonic Thermal-Loss Channel
-summary: With free two-way classical communication, the rate of qubits or secret key over a lossy optical channel is known exactly when the environment is at zero temperature. With thermal noise the exact rates are unknown, and so is the noise level at which secret key stops being possible.
+summary: With free two-way classical communication, the rate of qubits or secret key over a lossy optical channel is known exactly when the environment is at zero temperature. With thermal noise the threshold for positive rates is known, but the exact rates below it remain open.
 status: attempted
 category: quantum-info
 posed_by: Stefano Pirandola, Riccardo Laurenza, Carlo Ottaviani, and Leonardo Banchi
@@ -36,9 +36,7 @@ standard benchmark for quantum repeaters. Real channels are thermal, however, an
 $N_B > 0$ the matching argument breaks down. This is distinct from the unassisted quantum
 capacity of the same channel, which is a separate item of the source list.
 
-**Related questions.** (a) The same capacities under an input energy constraint $\bar{n}$.
-(b) The exact zero-capacity curve $N_B^{(2)}(\eta)$ where $K$ vanishes, and in particular whether
-$K > 0$ all the way up to the entanglement-breaking boundary $N_B = \eta/(1-\eta)$.
+**Related question.** Determine the same capacities under an input energy constraint $\bar{n}$.
 
 ## What is known
 
@@ -46,18 +44,18 @@ $K > 0$ all the way up to the entanglement-breaking boundary $N_B = \eta/(1-\eta
   K(\mathcal{E}_{\eta, 0}) = -\log_2(1-\eta)$, proved by teleportation simulation and the relative
   entropy of entanglement. Achievability matches the reverse coherent information
   (García-Patrón–Pirandola–Lloyd–Shapiro 2009).
-- **Entanglement-breaking region:** for $N_B \ge \eta/(1-\eta)$ the channel is entanglement
-  breaking and $Q_2 = K = 0$ (source list).
-- **Lower bound (reverse coherent information; García-Patrón et al. 2009):**
-  $Q_2(\mathcal{E}_{\eta, N_B}) \ge \max\{0,\ -\log_2(1-\eta) - g(N_B)\}$, slightly beaten near the
-  threshold by non-Gaussian and two-way distillation protocols (source list).
-- **Upper bound (PLOB 2017):** $K(\mathcal{E}_{\eta, N_B}) \le -\log_2\bigl((1-\eta)\eta^{N_B}\bigr) - g(N_B)$
-  for $N_B < \eta/(1-\eta)$, tightened in some regimes via thermal-state decompositions
-  and data-processing bounds (Wilde–Tomamichel–Berta 2017; Noh–Pirandola–Jiang 2020). Two-way
-  bounds for qubit channels appear in 2026 preprints by Pirandola (arXiv:2611.29650,
-  arXiv:2612.01368).
-- **Gap:** for every $0 < N_B < \eta/(1-\eta)$ the lower and upper bounds differ by up to
-  $N_B \log_2(1/\eta)$ bits; the exact curve where $K$ vanishes is open.
+- **Exact threshold.** Mele, Lami and Giovannetti (2025, Theorem 1) show that $0<Q_2\le K$
+  whenever $N_B<\eta/(1-\eta)$. At and above this threshold the channel is entanglement
+  breaking and both capacities vanish.
+- **Lower bounds.** Reverse coherent information gives
+  $Q_2\ge\max\{0,-\log_2(1-\eta)-g(N_B)\}$. Barber and Pirandola (arXiv:2609.27792)
+  improve earlier two-way lower bounds over a range of parameters by entanglement distillation.
+- **Upper bound.** Below the threshold, PLOB gives
+  $K\le U=-\log_2((1-\eta)\eta^{N_B})-g(N_B)$.
+  Barber and Pirandola (arXiv:2610.26783v2, Theorem 1) obtain $Q_{\rm PPT}=U$ under
+  completely PPT-preserving assistance. Data processing through a pure-loss channel followed
+  by an amplifier gives $-\log_2(1-\eta/G)\ge U$ for $G=1+(1-\eta)N_B$.
+  Whether LOCC achieves $U$ for positive thermal noise below the threshold remains open.
 - **Pitfall.** The unassisted capacity $Q(\mathcal{E}_{\eta, N_B})$ vanishes for $\eta \le 1/2$
   even at $N_B = 0$, but the two-way capacities stay positive for arbitrarily small $\eta > 0$ when
   $N_B$ is small enough. Do not conflate the exact pure-loss theorem ($N_B = 0$) with the open
@@ -69,7 +67,6 @@ $K > 0$ all the way up to the entanglement-breaking boundary $N_B = \eta/(1-\eta
   Phys. Rev. Lett., 2009.
 - S. Pirandola, R. Laurenza, C. Ottaviani, and L. Banchi, "Fundamental limits of repeaterless
   quantum communications," Nat. Commun., 2017.
-- M. M. Wilde, M. Tomamichel, and M. Berta, "Converse bounds for private communication over
-  quantum channels," IEEE Trans. Inf. Theory, 2017.
-- K. Noh, S. Pirandola, and L. Jiang, "Enhanced energy-constrained quantum communication over
-  bosonic Gaussian channels," Nat. Commun., 2020.
+- F. A. Mele, L. Lami, and V. Giovannetti, [Maximum tolerable excess noise in continuous-variable quantum key distribution and improved lower bound on two-way capacities](https://arxiv.org/abs/2303.12867), Nat. Photon., 2025.
+- M. Barber and S. Pirandola, [Improved lower bound for the two-way-assisted quantum capacity of the bosonic thermal-loss channel](https://arxiv.org/abs/2609.27792v2), 2026.
+- M. Barber and S. Pirandola, [PPT-assisted capacities of bosonic Gaussian channels](https://arxiv.org/abs/2610.26783v2), 2026.

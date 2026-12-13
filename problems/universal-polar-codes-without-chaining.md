@@ -1,7 +1,7 @@
 ---
 id: universal-polar-codes-without-chaining
 title: Universal Polar Codes Without Chaining
-summary: Polar codes reach capacity on any known binary symmetric channel, but the bits they use depend on the channel. Can one fixed polar code with a single kernel and one blocklength reach capacity on both the binary symmetric and the erasure channel of the same capacity, without chaining blocks together?
+summary: A polar code uses the same information bits over a binary symmetric channel and an erasure channel of equal capacity. Without chaining, how fast does the best rate approach capacity as the kernel size or blocklength grows?
 status: attempted
 category: coding-theory
 posed_by: S. Hamed Hassani and Rüdiger Urbanke
@@ -32,9 +32,8 @@ $$\max\{P_{\mathrm{SC}}(G, m, A_m; W_1),\ P_{\mathrm{SC}}(G, m, A_m; W_2)\} \to 
 
 Arıkan's polar codes (2009) achieve the capacity of any known BMS channel with $O(N \log N)$ complexity, but the information set
 $\mathcal{A}(W)$ is tailored to $W$, and for the standard $2 \times 2$ kernel the good bit channels of a BSC and a BEC of the same capacity
-are not nested. In practice the channel is rarely known exactly, so universality matters. The known universal polar
-constructions chain several blocks together, which inflates the blocklength and degrades finite-length scaling. Whether
-a single kernel and a single blocklength can suffice is the question here.
+are not nested. In practice the channel is rarely known exactly, so universality matters. Chaining several blocks achieves universality at a cost in blocklength.
+For a single unchained transform, the quantitative issue is how the rate gap depends on kernel size and blocklength.
 
 The scaling exponent of polar codes on a known BSC with a fixed finite kernel is the catalog entry
 `polar-code-scaling-exponent`, which is solved; this entry asks about the compound setting and about channels outside the
@@ -60,7 +59,9 @@ BMS class.
 - **Asymmetric and memory channels.** Honda and Yamamoto (2013) proved that polar codes achieve the capacity of asymmetric DMCs,
   and Şaşoğlu and Tal (2019) proved polarization for processes with memory, covering finite-state and deletion channels per the
   source, but without tight scaling exponents (source entry).
-- **Large-kernel compound polarization.** Hassani's EPFL Ph.D. thesis (2013, §5.5) already sketches how large kernels approach compound capacity without chaining; the open quantitative problem is the exact best-kernel gap versus kernel size $\ell$ and the compound scaling exponent in blocklength $N$.
+- **Large-kernel compound polarization.** Hassani (2013, §5.5) sketches how to approach compound
+  capacity as $\ell$ grows. Lemma 5.4 states the uniform estimate without proof, and Lemma 5.5 supplies
+  the degradation step.
 - **Open.** The best-kernel compound rate gap versus $\ell$, a single-blocklength universal polar code with $O(N \log N)$ decoding and $\mu \to 2$ across all BMS channels of capacity $C$,
   and the value of $\mu$ for Honda–Yamamoto and deletion-channel polar codes.
 - **Pitfalls.** Do not re-pose the BSC finite-kernel scaling exponent, which is solved. Standard $2 \times 2$ Arıkan codes are provably
@@ -70,6 +71,7 @@ BMS class.
 
 - E. Arıkan, "Channel polarization: A method for constructing capacity-achieving codes for symmetric binary-input memoryless channels," IEEE Trans. Inf. Theory, 2009.
 - J. Honda and H. Yamamoto, "Polar coding without alphabet extension for asymmetric models," IEEE Trans. Inf. Theory, 2013.
+- S. H. Hassani, [Polarization and Spatial Coupling: Two Techniques to Boost Performance](https://doi.org/10.5075/epfl-thesis-5706), Ph.D. thesis no. 5706, EPFL, 2013, §5.5, pp. 105–106.
 - S. H. Hassani and R. Urbanke, "Universal polar codes," Proc. IEEE ISIT, 2014.
 - E. Şaşoğlu and L. Wang, "Universal polarization," IEEE Trans. Inf. Theory, 2016.
 - E. Şaşoğlu and I. Tal, "Polar coding for processes with memory," IEEE Trans. Inf. Theory, 2019.

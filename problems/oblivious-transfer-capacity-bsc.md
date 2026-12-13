@@ -75,6 +75,7 @@ malicious (active) model. (ii) The bit-commitment capacity of general DMCs, whic
 - A. C. A. Nascimento and A. Winter, "On the oblivious-transfer capacity of noisy resources," IEEE
   Trans. Inf. Theory, 2008.
 - R. Ahlswede and I. Csiszár, "On oblivious transfer capacity," in *Information Theory, Combinatorics, and Search Theory*, LNCS 7777, Springer, 2013.
-- A. Rao and V. Prabhakaran, "On the oblivious transfer capacity of the binary symmetric channel," *Proc. IEEE ITW* (arXiv:1405.2049), 2014.
+- K. S. Rao and V. M. Prabhakaran, "A new upperbound for the oblivious transfer capacity of discrete
+  memoryless channels," *Proc. IEEE ITW*, 2014, pp. 35–39 ([arXiv:1405.2049](https://arxiv.org/abs/1405.2049)).
 - A. C. B. Pinto, R. Dowsley, K. Morozov, and A. C. A. Nascimento, "Achieving oblivious transfer
   capacity of generalized erasure channels in the malicious model," IEEE Trans. Inf. Theory, 2011.

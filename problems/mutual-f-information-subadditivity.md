@@ -1,7 +1,7 @@
 ---
 id: mutual-f-information-subadditivity
 title: Which f-Divergences Give Subadditive Mutual Information over Product Channels?
-summary: Shannon mutual information through two independent channels is at most the sum of the per-channel informations, a property that fails for chi-squared information. Which f-divergences share this subadditivity? Only sufficient conditions are known; an exact characterization is open.
+summary: Shannon mutual information through two independent channels is at most the sum of the per-channel informations, a property that fails for chi-squared information. Which f-divergences share this subadditivity? The goal is a necessary and sufficient condition on the generating function.
 status: attempted
 category: entropy-inequalities
 posed_by: Yury Polyanskiy and Yihong Wu
@@ -55,18 +55,18 @@ constants.
 - **$\chi^2$-divergence.** For $f(t) = (t-1)^2$, $\eta_{\chi^2}$ tensorizes via spectral norms,
   whereas $I_{\chi^2}(X^n; Y^n)$ is *not* subadditive; instead $1 + I_{\chi^2}$ is submultiplicative
   (as summarized in the curated source list).
-- **$\Phi$-entropies (distinction from mutual $f$-information).** Chafaï (2004) and Raginsky (2016) proved that *$\Phi$-entropies* tensorize when
-  $\Phi$ is convex and $1/\Phi''$ is concave (the Latała–Oleszkiewicz class), including
-  $f(t) = (t^\alpha - 1)/(\alpha(\alpha - 1))$ for $\alpha \in [1, 2]$. However, $\Phi$-entropy tensorization does **not** imply subadditivity of mutual $f$-information over product channels: subadditivity of $I_f$ fails already at $\alpha = 1.1$, $1.5$, and $2$.
+- **$\Phi$-entropy tensorization.** For $\Phi''>0$, the Latała–Oleszkiewicz condition that $1/\Phi''$ be concave
+  ensures tensorization of $\Phi$-entropy (Chafaï 2004, Raginsky 2016). It covers $\Phi(t)=t\ln t$
+  and $f_\alpha(t)=(t^\alpha-1)/(\alpha(\alpha-1))$ for $1<\alpha\le 2$. Mutual $f_\alpha$-information
+  nevertheless fails subadditivity at $\alpha=1.1,1.5,2$ (see [Claim 7](../attempts/mutual-f-information-subadditivity/2026-12-12-claude-opus-5-5-referee-majorization.md)).
 - **The problem.** Polyanskiy and Wu (2025) posed characterizing the exact maximal class of $f$ for
   which mutual $f$-information is subadditive and $D_f$-SDPI tensorizes.
 - **2026 preprints.** Cruz, Calmon and Yu (arXiv:2608.28556, Aug. 2026) characterized tensorizable
   $f$-divergences. Abin and Gohari (arXiv:2610.21231, Oct. 2026) established new sufficient conditions
   for subadditivity of mutual $f$-information, without a full necessary-and-sufficient
   characterization.
-- **Open.** Necessary and sufficient analytic conditions on $f$ for subadditivity over product
-  channels, beyond the sufficient conditions of Latała–Oleszkiewicz type and of Abin–Gohari (2026),
-  remain open.
+- **Characterization.** [Claim 3 of the referee report](../attempts/mutual-f-information-subadditivity/2026-12-12-claude-opus-5-5-referee-majorization.md)
+  describes a proposed necessary and sufficient test on at most four atoms.
 - **Pitfalls.** Do not conflate *superadditivity* for independent inputs over a shared channel with
   *subadditivity* for dependent inputs over a product channel. Even for KL divergence, independent
   $X_i$ give $I(X^n; Y^n) \ge \sum_i I(X_i; Y_i)$ on arbitrary channels, while product channels give

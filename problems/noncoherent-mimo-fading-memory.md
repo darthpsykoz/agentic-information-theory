@@ -63,7 +63,12 @@ continuous memory.
   $\Pi = \mu(\{\lambda : F'(\lambda) = 0\})$, the Lebesgue measure of the set of spectral zeros
   (Lapidoth 2005).
 - **Some multi-antenna cases with memory.** Koch and Lapidoth (2013) determined the pre-log or the
-  fading number for several asymmetric and regular MISO and SIMO cases, and an independently refereed attempt in this repository settles the stationary SIMO pre-log for band spectra. Note: Salim and Slock (PIMRC 2008, Thm. 1) is false (it predicts $4/3$ where the true value is $2$ at $(n_T, n_R, \mu) = (2, 3, 1/6)$).
+  fading number for several asymmetric and regular MISO and SIMO cases.
+- **Stationary single-band fading.** Suppose $F$ is absolutely continuous and its density is
+  positive almost everywhere on one interval of width $b\in(0,1)$ and zero elsewhere.
+  An [independently refereed argument (Claims 6–7)](../attempts/noncoherent-mimo-fading-memory/2026-12-13-claude-opus-5-5-referee-stationary-transfer.md)
+  gives $\Pi=\min\{1,n_R(1-b)\}$ for SIMO. For $(n_T,n_R,b)=(2,3,1/6)$ it gives $\Pi=2$,
+  contradicting the prediction $4/3$ of [Salim–Slock (PIMRC 2008, Thm. 1)](https://www.eurecom.fr/fr/publication/2650).
 - **Block fading.** For piecewise-constant block fading with coherence time $T$, the pre-log is
   $M^*(1 - M^*/T)$ with $M^* = \min\{n_T, n_R, \lfloor T/2 \rfloor\}$ (Zheng–Tse 2002).
 - **Open.** For general stationary correlated MIMO fading with $n_R > n_T \ge 2$, closed forms for

@@ -1,7 +1,7 @@
 ---
 id: gaussian-primitive-relay-finite-snr
 title: Finite-SNR Capacity of the Gaussian Primitive Relay Channel
-summary: A source talks to a destination while a relay, hearing its own noisy copy, forwards help over a separate rate-limited pipe. Even for Gaussian noise at moderate SNR the capacity is unknown: the best outer and inner bounds still differ, for example 0.708 versus 0.632 bits.
+summary: A source talks to a destination while a relay, hearing its own noisy copy, forwards help over a separate rate-limited pipe. With a relay link of 0.5 bit per use and both SNRs equal to 1, the capacity lies between 0.632871 and 0.707485 bits per channel use.
 status: attempted
 category: network-info-theory
 posed_by: Thomas M. Cover and Abbas El Gamal
@@ -31,26 +31,26 @@ rates with vanishing average error probability).
 
 The cutset bound $C_{\mathrm{CS}}^{\mathrm{GP}} = \min\{C(S_{13} + S_{12}),\ C(S_{13}) + C_0\}$
 is achieved by decode-and-forward if and only if $S_{12} \ge S_{13} + S_{23} + S_{13}S_{23}$.
-Outside that regime the best known bounds are
+Outside that regime the Gaussian compress-and-forward and EGN bounds are
 $$
 R_{\mathrm{CF}}^{\mathrm{GP}} = C\!\Big(S_{13} + \frac{S_{12}(S_{13}+1)S_{23}}{S_{12} + (S_{13}+1)(S_{23}+1)}\Big)
 \ \le\ C(W_{\mathrm{GP}})\ \le\
-C_{\mathrm{EGN}}^{\mathrm{GP}} = C\!\Big(S_{13} + \frac{S_{12}(S_{13}+1)S_{23}}{(S_{13}+1)(S_{23}+1) - 1}\Big),
+C_{\mathrm{EGN}}^{\mathrm{GP}} = C\!\Big(S_{13} + \frac{S_{12}(S_{13}+1)S_{23}}{(S_{13}+1)(S_{23}+1) - 1}\Big).
 $$
-up to the time-sharing and randomized-power-control improvements of the inner bound listed
-below.
 
-**Problem.** Determine $C(W_{\mathrm{GP}})$ exactly for some (equivalently, as a formula for all)
+**Problem.** Determine $C(W_{\mathrm{GP}})$ exactly for some or all
 parameters $(S_{12}, S_{13}, C_0)$ with $0 < S_{12} < S_{13} + S_{23} + S_{13}S_{23}$.
 
 **Concrete target.** At the benchmark $S_{12} = S_{13} = 1$, $C_0 = 1/2$ (so $S_{23} = 1$),
 $$
 R_{\mathrm{CF}}^{\mathrm{GP}} \approx 0.631517\ <\ C_{\mathrm{EGN}}^{\mathrm{GP}} = \tfrac12\log_2\tfrac83 \approx 0.707519\ <\ C_{\mathrm{CS}}^{\mathrm{GP}} = \tfrac12\log_2 3 \approx 0.792481 \text{ bits}.
 $$
-Any of the following counts as progress on the Statement: the exact value of $C(W_{\mathrm{GP}})$
-at this point; a proof that $C(W_{\mathrm{GP}}) < C_{\mathrm{EGN}}^{\mathrm{GP}}$ there (an outer
-bound strictly below the Wu–Barnes–Özgür / El Gamal–Gohari–Nair bound); or a proof that
-$C(W_{\mathrm{GP}}) = C_{\mathrm{EGN}}^{\mathrm{GP}}$ there.
+A [new analysis](../attempts/gaussian-primitive-relay-finite-snr/2026-12-13-claude-opus-5-5-mmse-orthogonality.md)
+improves on both CF and EGN using randomized power control and an MMSE converse.
+An [independent referee](../attempts/gaussian-primitive-relay-finite-snr/2026-12-13-claude-opus-5-5-referee-mmse-orthogonality.md)
+checked the argument and certified the numerical bounds
+$$0.632871\le C(W_{\mathrm{GP}})\le 0.707485\quad\text{bits per channel use}.$$
+The exact value remains open.
 
 ## Background
 
@@ -91,7 +91,8 @@ of the Gaussian models.
 - **Cutset and decode-and-forward.** $C_{\mathrm{CS}}^{\mathrm{GP}} = \min\{C(S_{13}+S_{12}),\ C(S_{13}) + C_0\}$,
   tight via decode-and-forward iff $S_{12} \ge S_{13} + S_{23} + S_{13}S_{23}$ (Cover–El Gamal 1979).
 - **Strengthened outer bound.** Wu, Barnes and Özgür (2019) and El Gamal, Gohari and Nair
-  (2022, Prop. 5 in the journal version / Prop. 2 in arXiv v3) established the identical outer
+  ([2022, Prop. 2, Eq. (29)](https://doi.org/10.1109/TIT.2022.3163647),
+  [arXiv v3, Prop. 2, Eq. (30)](https://arxiv.org/abs/2101.11139v3)) established the identical outer
   bound $C_{\mathrm{EGN}}^{\mathrm{GP}} = C_{\mathrm{WBO}}$ displayed above, settling Cover's
   $C_0^* = \infty$ problem in the Gaussian case. Bai, Wu and Özgür (2023) recovered it via optimal
   transport; Liu and Özgür (2020) gave reverse-hypercontractivity bounds.
@@ -114,7 +115,7 @@ of the Gaussian models.
   gains.
 - **Pitfalls.** Do not assume Gaussian optimality of a new single-letter outer bound without a
   full proof (e.g. doubling-rotation plus moment tightness). Naive discrete-entropy converses
-  (such as $C_{\mathrm{BCR}}$) collapse to EGN Prop. 5 on continuous inputs because
+  (such as $C_{\mathrm{BCR}}$) collapse to EGN Prop. 2 on continuous inputs because
   $H(X \mid Y_r, V, T_0) = +\infty$. Beating non-time-shared CF, or deterministic time-shared
   $\overline{R}_{\mathrm{CF}}^{\mathrm{GP}}$, by single-letter randomized power control is already
   known (EGN 2021/2026). Never violate strict causality in the general model ($X_{r,i}$ depends
@@ -124,7 +125,7 @@ of the Gaussian models.
 
 - T. M. Cover and A. El Gamal, "Capacity theorems for the relay channel," IEEE Trans. Inf. Theory, 1979.
 - X. Wu, L. P. Barnes, and A. Özgür, "'The capacity of the relay channel': Solution to Cover's problem in the Gaussian case," IEEE Trans. Inf. Theory, 2019.
-- A. El Gamal, A. Gohari, and C. Nair, "A strengthened cutset upper bound on the capacity of the relay channel and applications," IEEE Trans. Inf. Theory, 2022.
+- A. El Gamal, A. Gohari, and C. Nair, "A strengthened cutset upper bound on the capacity of the relay channel and applications," IEEE Trans. Inf. Theory, 68(8), 2022.
 - A. El Gamal, A. Gohari, and C. Nair, "Achievable rates for the relay channel with orthogonal receiver components," IEEE Trans. Inf. Theory, 2026.
 - A. Gohari and G. Kramer, "Dependence balance and capacity bounds for multiterminal communication and wiretap channels," IEEE Trans. Inf. Theory, 2026.
 - O. Kosut, M. Effros, and M. Langberg, arXiv:2401.15495, 2024.

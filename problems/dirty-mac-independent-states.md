@@ -35,8 +35,8 @@ With a single user, Costa (1983) showed that interference known noncausally at t
 nothing. With two users and *distributed* state knowledge, each encoder can pre-cancel only its own
 state, and random Gel'fand–Pinsker binning with Gaussian auxiliaries $U_k = X_k + \alpha_k S_k$ loses
 heavily as the states grow, because neither encoder's binning cancels the other's state. Philosof and
-Zamir (2009) showed that this "loss of single-letter characterization" is real: for the binary doubly
-dirty MAC, linear codes achieve capacity, and the best single-letter random-coding schemes do not.
+Zamir (2009) showed that this "loss of single-letter characterization" is real: for the noiseless binary
+doubly dirty MAC, linear codes achieve capacity, and the best single-letter random-coding schemes do not.
 Philosof, Zamir, Erez and Khisti (2011) brought the same idea to the Gaussian channel with nested
 lattice codes, which align the two state contributions.
 
@@ -51,23 +51,29 @@ respectively.
 ## What is known
 
 - **Random binning fails (Philosof–Zamir–Erez–Khisti 2011).** Gel'fand–Pinsker random binning with
-  Gaussian auxiliaries $U_i = X_i + \alpha_i S_i$ suffers a severe rate loss as $Q \to \infty$, since
-  each encoder's binning does not cancel the other encoder's state.
+  Gaussian Costa auxiliaries $U_i=X_i+\alpha_i S_i$ gives vanishing rates as $Q\to\infty$
+  at fixed $P/N$ (Sec. IV of [arXiv:0904.1892v1](https://arxiv.org/abs/0904.1892v1)).
 - **Lattice strategies within 0.167 bit (Philosof–Zamir–Erez–Khisti 2011).** Nested lattice codes
   strictly beat random Gel'fand–Pinsker binning and achieve the symmetric sum capacity under strong
   interference ($Q \to \infty$) to within at most $0.167$ bit (after upper convex envelope) of their
-  single-user-type outer bound $\frac12 \log_2(1 + P/N)$. They match the outer bound exactly at high
-  SNR and under sufficient power imbalance $P_1 \ne P_2$.
-- **Binary doubly dirty MAC (Philosof–Zamir 2009).** For $Y = X_1 \oplus X_2 \oplus S_1 \oplus S_2
-  \oplus Z$, linear codes achieve the exact capacity.
+  single-user-type outer bound $\frac12 \log_2(1 + P/N)$. The gap vanishes as SNR tends to infinity.
+  The bound is also tight under sufficient power imbalance.
+- **Binary doubly dirty MAC.** Philosof–Zamir (2009, Theorem 1) treat
+  $Y=X_1\oplus X_2\oplus S_1\oplus S_2$ with independent fair states and no added noise.
+  For independent Bernoulli noise of parameter $\varepsilon<1/2$ and expected Hamming costs
+  $q_i\le1/2$, a [December 13 attempt](../attempts/dirty-mac-independent-states/2026-12-13-claude-opus-5-5-noisy-binary-capacity.md)
+  gives the sum capacity as the upper concave envelope of $[h_2(q)-h_2(\varepsilon)]^+$
+  on $[0,1/2]$, evaluated at $q=\min(q_1,q_2)$, where $h_2$ is binary entropy.
 - **State at one transmitter (Somekh-Baruch–Shamai–Verdú 2008).** Cooperative multiple-access encoding
   with states available at one transmitter.
 - **Open gap.** In the symmetric Gaussian doubly dirty MAC ($Q_1 = Q_2 = Q \to \infty$, $P_1 = P_2 = P$),
   closing the remaining finite-SNR gap of up to $0.167$ bit, and characterizing the general
   finite-$(Q_1, Q_2)$ Gaussian and discrete memoryless capacity regions, are open.
-- **Pitfalls.** Random i.i.d. Gel'fand–Pinsker coding is very loose as $Q \to \infty$: its sum
-  rate collapses to $\frac12 \log_2(1 + P/(P + N))$ instead of growing with
-  $P/N$ (Philosof–Zamir–Erez–Khisti 2011). Structured lattice alignment is essential.
+- **Low-SNR correction.** At the tangency point $s_*\approx1.65554$, the lattice bound has
+  slope $\log_2(1/2+s_*)/(2s_*)\approx0.3346$ bits per unit SNR. The outer slope is
+  $1/(2\ln 2)$, giving a gap of about $3.3$ dB. The [referee](../attempts/dirty-mac-independent-states/2026-12-13-claude-opus-5-5-referee-noisy-binary.md)
+  confirms the correction to the $0.425$ and $2.3$ dB
+  figures in [arXiv:0904.1892v1, Sec. V-B](https://arxiv.org/abs/0904.1892v1).
 
 ## References
 

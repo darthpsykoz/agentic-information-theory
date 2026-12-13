@@ -56,8 +56,12 @@ servers.
 - **Subpolynomial upper bound (Dvir–Gopi 2016).** Using matching-vector families and derivatives over
   $\mathbb{Z}_6$, $\mathrm{PIR}_2(n) \le \exp\bigl(O(\sqrt{\log n \log \log n})\bigr)$. The approach
   was streamlined for $t \ge 3$ servers by Ghasemi–Kopparty–Sudan (2024, arXiv:2411.11611).
-- **Lower bounds (Wehner–de Wolf 2005; Lee 2026).** Wehner and de Wolf (2005) proved $\mathrm{PIR}_2(n) \ge (5 - o(1)) \log n$; Lee (IACR ePrint 2026/1959) raised the general lower bound to $(6 - o(1))\log n$. (An earlier catalog note misattributed ePrint 2026/1959 to Ball–Podolskii–Prior.)
-- **Quasi-polylogarithmic upper bound and linear-reconstruction lower bound (Ragavan, Dec. 2026).** Ragavan (2026) gave a $2^{O((\log \log n)^2)}$ 2-server PIR scheme and proved an $\Omega(\log^2 n / \log \log n)$ lower bound for protocols with linear reconstruction.
+- **General lower bound.** Lee (2026) raised the Wehner–de Wolf (2005) bound from
+  $(5-o(1))\log n$ to $(6-o(1))\log n$ bits.
+- **Linear reconstruction.** Ragavan (2026, Thm. 1.1) gives a scheme with
+  $2^{O((\log\log n)^2)}$ bits of communication and $\mathbb F_2$-linear reconstruction.
+  His Theorem 11.9 requires $\Omega(\log^2 n/\log\log n)$ bits whenever reconstruction is linear
+  over a finite field.
 - **PSM lower bounds.** The best general lower bounds for 2-party PSM remain linear or polynomial in
   $\log N$ (the $\Omega(\log N)$ to $O(\log^2 N)$ range depending on parameters; reference to be added).
 - **Open gap.** There is an enormous gap between the general lower bound ($(6 - o(1))\log n$ for 2-server PIR) and the best upper bounds ($2^{O((\log \log n)^2)}$). Whether $\mathrm{polylog}(n)$-communication 2-server PIR exists, and
@@ -75,5 +79,7 @@ servers.
 - Z. Dvir and S. Gopi, "2-server PIR with sub-polynomial communication," J. ACM, 2016.
 - F. Ghasemi, S. Kopparty, and M. Sudan, "Improved PIR schemes using matching vectors and
   derivatives," arXiv:2411.11611, 2024.
-- Lee, "$(6 - o(1))\log n$ lower bound for 2-server PIR," IACR ePrint 2026/1959, 2026.
-- S. Ragavan, "$2^{O((\log \log n)^2)}$ 2-server PIR and $\Omega(\log^2 n / \log \log n)$ lower bound for linear reconstruction," preprint, Dec. 2026.
+- K. Lee, "Information-theoretic two-server PIR requires $(6-o(1))\log n$ bits of communication,"
+  [IACR ePrint 2026/1959](https://eprint.iacr.org/2026/1959), 2026.
+- S. Ragavan, "Doubly-Efficient 2-Server PIR with Quasi-Polylogarithmic Communication,"
+  [hexagon:2612.01006v2](https://hexagonmath.org/pdf/2612.01006v2), Dec. 2026.

@@ -23,7 +23,7 @@ $\mathcal{X}_1 \times \mathcal{X}_2 \to \mathcal{Y}_1 \times \mathcal{Y}_2$, whe
   $X_2^n(M_1, M_2)$;
 - Receiver $1$ decodes $M_1$ from $Y_1^n$, and receiver $2$ decodes $M_2$ from $Y_2^n$.
 
-The frozen region $\mathcal{R}_{\mathrm{RTD}}(W)$ is an **RTD-type inner bound** modelled
+The frozen region $\mathcal{R}_{\mathrm{RTD}}(W)$ is a **candidate RTD-type inner bound** modelled
 on Rini–Tuninetti–Devroye (2011, Theorem 7). It combines superposition, rate-splitting
 $R_1 = R_{1c} + R_{1p}$, $R_2 = R_{2c} + R_{2p}$, and Gel'fand–Pinsker / Marton binning
 across auxiliaries $(U_0, U_{1p}, U_{2c}, U_{2p})$, jointly distributed with $(X_1, X_2)$ via
@@ -42,8 +42,8 @@ and there are three decoding constraints at each receiver (see the Lean file).
 
 The frozen region is *not* a literal transcription of RTD's Theorem 7. RTD split the
 primary message into three parts, superpose the cognitive transmitter's codeword for the
-primary private message on the cognitive common codeword, and drop error events in which
-no intended message is wrong (their Remark V.2). The frozen region uses a two-part split,
+primary private message on the cognitive common codeword, and allow four specific rate-zero
+omissions (Theorem 7, also arXiv v1 Remark V.2). The frozen region uses a two-part split,
 bins $U_{1p}$ against $U_{2c}$, and keeps all constraints. It lies inside the WVA
 one-auxiliary outer bound. It contains Marton's region with common auxiliary when $X_1$ is
 degenerate. It contains the capacity region in the better-cognitive-decoding regime, which
@@ -102,8 +102,13 @@ equivalent to it when restricted to $|\mathcal{X}_1| = 1$ (attempt cited above, 
   Rini–Tuninetti–Devroye 2012) across all channel parameters, and exactly in the weak
   and very strong interference regimes, while the general intermediate-interference
   Gaussian cognitive IC remains open.
-- **Exact equivalence of frozen `rtdInnerBound` and published RTD Theorem 7 (2026-12-05, unverified)**: Proved that for every finite-alphabet DM cognitive IC $W$, the frozen region `rtdInnerBound W` equals the full published Rini–Tuninetti–Devroye (2011) Theorem 7 region (including all Remark V.2 rate-zero omissions) via explicit rate/binning maps in both directions, closing the open fidelity question of the 2026-11-26 audit, establishing soundness/achievability of `rtdInnerBound W` from RTD Theorem 7, and proving that RTD's third primary message split $R_{2pb}$ and constraints (11g)–(11h) are universally redundant. See `attempts/cognitive-interference-channel/2026-12-05-gemini-4-neon-rtd-published-equivalence.md`.
-
+- **Comparison with published RTD Theorem 7.** The
+  [December 5 argument](../attempts/cognitive-interference-channel/2026-12-05-gemini-4-neon-rtd-published-equivalence.md)
+  drops constraints (11f) and (11h) in cases where the printed theorem retains them.
+  [Referee checks, §5](../attempts/cognitive-interference-channel/2026-12-13-claude-opus-5-5-referee-codex-wave-cognitive.md)
+  give numerical evidence against the proposed inclusion from the frozen to the published
+  region at a fixed auxiliary law. Equality after taking the union over laws remains unresolved,
+  as do the claimed achievability corollary and redundancy of the third primary split.
 - **Lean-checked reduction to the broadcast channel (2026-12-07, unverified)**:
   `lean/InfoTheory/PaperProofs/CognitiveBcReduction.lean` proves
   `rtdInnerBound W ⊆ martonInnerBound` of the broadcast section at $|\mathcal X_1|=1$ and

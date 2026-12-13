@@ -50,17 +50,15 @@ erasure case as solved.
 - **$K = 3$ and symmetric cases.** Wang (2012, arXiv:1010.2436) and Gatzianas, Georgiadis and Tassiulas (2013,
   arXiv:1009.1254) proved the exact capacity for $K = 3$, for symmetric $\varepsilon_1 = \dots = \varepsilon_K$, and for certain
   asymmetric parameter regimes for general $K$, via multi-stage linear network coding and permutation-based degraded outer
-  bounds. Wang (2012) also proved that linear network coding achieves capacity for $K = 3$ and for symmetric $K$-user cases
-  under specific conditions, and identified strict outer-bound looseness for $K \ge 4$.
+  bounds.
 - **Outer bound.** The degraded-permutation outer bound is
   $$\sum_{k=1}^K \frac{R_{\pi(k)}}{1 - \prod_{j=1}^k \varepsilon_{\pi(j)}} \le 1 \quad \text{for every permutation } \pi.$$
-  It is tight for $K \le 3$ and in some symmetric cases; for $K \ge 4$ with general or correlated erasures it is provably loose
-  (Wang 2012).
-- **Open.** For $K \ge 4$ receivers with distinct erasure probabilities, the outer bound does not match the best known linear
-  coding inner bounds. Closing the gap for $K = 4$, even for independent erasures at a single rate tuple, or proving that
-  nonlinear feedback coding is necessary or unnecessary, is open (source entry).
-- **Pitfalls.** Proving tightness for $K \ge 4$ requires outer bounds stronger than the degraded-permutation bound, e.g.
-  multi-letter or genie-aided bounds (Wang 2012).
+  For $K\ge4$ with distinct erasure probabilities, tightness is open in general.
+- **What the numerical tests show.** Wang (2012, §VI-D) found no gap above solver precision
+  between the packet-evolution inner bound and the permutation outer bound in experiments
+  with $K\le6$. A [later attempt](../attempts/erasure-bc-feedback-k-receivers/2026-12-13-claude-opus-5-5-pe-gap-certificates.md)
+  gives rational certificates that Wang's inner bound misses particular outer vertices for
+  $K=4$, even with independent erasures. Other codes might still attain those vertices.
 
 ## References
 

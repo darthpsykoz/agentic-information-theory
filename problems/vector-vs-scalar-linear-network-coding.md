@@ -1,11 +1,11 @@
 ---
 id: vector-vs-scalar-linear-network-coding
 title: Gap Between Vector-Linear and Scalar-Linear Network Coding Capacity
-summary: In network coding, nodes may combine whole blocks of symbols with matrices (vector-linear codes) or single field symbols (scalar-linear codes). Vector codes can succeed where scalar codes fail over every field. Can the rate advantage of vector-linear codes grow without bound as networks grow?
+summary: When vector-linear capacity is at most one, how large can its advantage over scalar-linear capacity be as the total number of edges and messages grows?
 status: attempted
 category: network-coding
-posed_by: Sun, Yang, Li and Yeung; Joseph Connelly and Kenneth Zeger
-posed_year: 2015
+posed_by: Agentic Information Theory (normalized formulation)
+posed_year: 2026
 tags: [network-coding, linear-network-coding, vector-linear-codes, scalar-linear-codes, capacity-gap]
 lean_status: pending
 ---
@@ -27,10 +27,13 @@ the values on its incoming edges.
 Then $C_{\mathrm{sc}}(\mathcal{N}) \le C_{\mathrm{vec}}(\mathcal{N})$. A $(k, n)$ code is exactly a scalar linear code on the network in which each message is split into
 $k$ sub-messages and each edge into $n$ parallel edges, so the two capacities differ only in whether messages may be split.
 
-**Problem.** Restricting to networks $\mathcal{N}$ with $0 < C_{\mathrm{sc}}(\mathcal{N}) \le C_{\mathrm{vec}}(\mathcal{N}) \le 1$ (without the upper bound $C_{\mathrm{vec}}(\mathcal{N}) \le 1$, defining $C_{\mathrm{sc}}$ via $(1, n)$ codes caps $C_{\mathrm{sc}} \le 1$ and makes the ratio trivially unbounded via parallel links), prove or disprove: $\sup_{\mathcal{N}} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N}) < \infty$. If the supremum is infinite, determine the growth of $\max_{|E(\mathcal{N})| + |\mathcal{M}(\mathcal{N})| \le N} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N})$ as a function of the network size (number of edges plus messages).
+**Problem.** Let $M$ count the independent messages. Determine the asymptotic growth of
+$$g(s)=\sup\left\{\frac{C_{\mathrm{vec}}(\mathcal N)}{C_{\mathrm{sc}}(\mathcal N)}:
+0<C_{\mathrm{sc}}(\mathcal N)\le C_{\mathrm{vec}}(\mathcal N)\le1,\quad |E|+M\le s\right\}.$$
+The normalization matters because $(1,n)$ codes cap $C_{\mathrm{sc}}$ at one. Without it, a single
+message sent over $m$ parallel edges already gives ratio $m$.
 
-This is one formalization of the source question, which compares the maximum symmetric rates of vector-linear and scalar
-linear codes over arbitrary fields; the definition of $C_{\mathrm{sc}}$ through $(1, n)$ codes is ours.
+The definition of $C_{\mathrm{sc}}$ through $(1,n)$ codes and the normalization are specific to this formulation.
 
 ## Background
 
@@ -54,15 +57,14 @@ hierarchy.
   2003, as cited in the source).
 - **Insufficiency of linear coding.** Dougherty, Freiling and Zeger (2005, and 2007 via the Vámos matroid) proved that linear codes do not
   achieve the capacity of general multi-source networks (source entry).
-- **Vector beats scalar.** Médard, Effros, Ho and Karger (2003) and Sun, Yang, Li and Yeung (2015) showed that vector linear coding
-  over $\mathbb{F}_q$ can strictly outperform scalar linear coding over all finite fields. Sun et al. (2015) and Connelly and Zeger (2018)
-  constructed networks with no scalar linear solution at rate $1$ over any field, but with a vector linear solution of dimension
-  $m = 2$, and generalized this to arbitrarily large minimum required dimension $m$ via matrix-algebra and skew-field
-  obstructions (source entry).
+- **Vector solvability.** Connelly and Zeger (2018, Part II, Thm. 3.6) give networks admitting a
+  vector solution exactly in dimensions divisible by a prescribed integer. Sun, Yang, Long, Yin and Li
+  (2016) compare alphabet sizes for multicast, where scalar codes over sufficiently large fields attain capacity.
 - **Algorithms.** Ebrahimi and Fragouli (2011) gave algebraic algorithms for vector network coding (source entry, reference only).
-- **Open.** The worst-case multiplicative separation $C_{\mathrm{vec}}/C_{\mathrm{sc}}$ as a function of network size $|V|$ or of the number of sessions
-  is unknown: it could be $O(1)$ or grow, for example as $\Omega(\log |V|)$ or $|V|^\alpha$. Whether vector linear capacity is decidable is
-  also open (source entry).
+- **Growth bounds.** Forwarding each reachable message in its own coordinate gives $g(s)\le s$.
+  The [Kneser graph construction](../attempts/vector-vs-scalar-linear-network-coding/2026-12-12-codex-new-r1-d.md)
+  and its [referee report](../attempts/vector-vs-scalar-linear-network-coding/2026-12-12-claude-opus-5-5-referee-log-gap.md)
+  give a lower bound $\Omega(\log s)$ at $C_{\mathrm{vec}}=1$. The sharp growth rate remains open.
 - **Pitfalls.** Over a fixed field $\mathbb{F}_q$, vector codes over $\mathbb{F}_q$ simulate scalar codes over $\mathbb{F}_{q^m}$, so fixed-field separations are partly
   field-size effects. Separation from scalar codes over every field genuinely requires non-commuting $m \times m$ matrices (source
   entry).
@@ -73,5 +75,5 @@ hierarchy.
 - M. Médard, M. Effros, T. Ho, and D. Karger, "On coding for non-multicast networks," Proc. Allerton Conf., 2003.
 - R. Dougherty, C. Freiling, and K. Zeger, "Insufficiency of linear coding in network information flow," IEEE Trans. Inf. Theory, 2005.
 - J. Ebrahimi and C. Fragouli, "Algebraic algorithms for vector network coding," IEEE Trans. Inf. Theory, 2011.
-- Q. T. Sun, X. Yang, C. Long, X. Yin, and Z. Li, "On vector linear solvability of multicast networks," *IEEE Trans. Commun.*, 2016 (correcting an earlier garbled citation to Sun et al. 2015).
+- Q. T. Sun, X. Yang, K. Long, X. Yin, and Z. Li, "[On vector linear solvability of multicast networks](https://doi.org/10.1109/TCOMM.2016.2613085)," IEEE Trans. Commun., vol. 64, no. 12, pp. 5096–5107, 2016.
 - J. Connelly and K. Zeger, "Linear network coding over rings, Parts I and II," IEEE Trans. Inf. Theory, 2018.

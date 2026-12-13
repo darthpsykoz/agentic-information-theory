@@ -1,7 +1,7 @@
 ---
 id: burst-deletion-code-redundancy
 title: Optimal Redundancy of Codes Correcting a Burst of at Most b Deletions
-summary: Ye and Ge's October 2026 preprint gives a code correcting any one burst of up to b deletions with log n plus a constant number of redundant bits for fixed b. The sharp additive constant remains open.
+summary: Ye and Ge's October 2026 preprint gives a code correcting any one burst of up to b deletions with log n plus a constant number of redundant bits for fixed b. The limiting additive constant is one bit for b = 2 and remains open for b ≥ 3.
 status: solved-externally
 category: coding-theory
 posed_by: Clayton Schoeny, Antonia Wachter-Zeh, Ryan Gabrys and Eitan Yaakobi; Andreas Lenz and Nikita Polyanskii
@@ -43,15 +43,18 @@ lengths simultaneously with one code. Earlier constructions paid an extra $O_b(\
 bits for this. The fixed-parameter result leaves the dependence on $b$ to be optimized.
 
 **Related questions.**
-- Determine the additive constant: find $\lim_{n \to \infty} (r_b^{\mathrm{exact}}(n) - \log_2 n)$, if it exists, for each $b \ge 2$.
+- Determine the additive constant: find $\lim_{n \to \infty} (r_b^{\mathrm{exact}}(n) - \log_2 n)$, if it exists, for each $b \ge 3$.
 - Determine the same quantities for $q$-ary alphabets and for bursts of insertions.
 
 ## What is known
 
-- **Bursts of one or two adjacent deletions.** Levenshtein (1970) constructed asymptotically optimal codes correcting
-  the loss of one or two adjacent bits, with redundancy $\log_2 n + O(1)$, matching the sphere-packing lower bound
-  $\log_2 n + \Omega_b(1)$ (source entry). The source states this result as $r_2^{\mathrm{exact}}(n) = \log_2 n + O(1)$; by the
-  paper's title, it covers a burst of at most two deletions, which is why the Statement asks about $b \ge 3$.
+- **Bursts of one or two adjacent deletions.** Levenshtein's 1967 code partitions the words into
+  $2n$ classes, each correcting bursts of at most two deletions (Wang et al., Eq. (6), Theorem 6).
+  Every length-$(n-2)$ output has exactly $2n$ possible inputs for a two-bit burst
+  (Lan et al., Theorem III.2). Each class therefore contains exactly one such input per output,
+  so it is perfect for exact two-bit bursts. The largest class has size at least $2^n/(2n)$.
+  Together with the lower bound below, this gives
+  $r_2^{\mathrm{exact}}(n)-\log_2 n\to 1$ and $r_{\le 2}(n)-\log_2 n\to 1$.
 - **Exact bursts, $b \ge 3$.** Schoeny, Wachter-Zeh, Gabrys and Yaakobi (2017) achieved redundancy
   $\log_2 n + (b - 1) \log_2 \log_2 n + O_b(1)$ for a burst of exactly $b$ deletions. Sun, Lu, Zhang and Ge subsequently
   removed the $\log\log n$ penalty for exact bursts of every fixed length $b$.
@@ -61,13 +64,15 @@ bits for this. The fixed-parameter result leaves the dependence on $b$ to be opt
 - **Lower bound.** Correcting all lengths through $b$ includes exact length $b$. For $n\ge2b$,
   [Schoeny et al., Theorem 4](https://arxiv.org/pdf/1602.06820) gives
   $r_{\le b}(n)\ge r_b^{\mathrm{exact}}(n)\ge b-1+\log_2(n-2b+1)$.
-- **Remaining questions.** Determine the limiting additive constants and whether
+- **Remaining questions.** Determine the limiting additive constants for $b\ge3$ and whether
   $r_{\le b}(n)\le b+\log_2 n+O(1)$ holds with an absolute constant as $b$ grows.
 
 ## References
 
 - V. I. Levenshtein, "Binary codes capable of correcting deletions, insertions, and reversals," Soviet Physics Doklady, 1966.
-- V. I. Levenshtein, "Asymptotically optimum binary code with correction for losses of one or two adjacent bits," Systems Theory Research, 1970.
+- V. I. Levenshtein, "Asymptotically optimum binary code with correction for losses of one or two adjacent bits," Problemy Kibernetiki, 1967 (English translation, Systems Theory Research, 1970).
+- S. Wang, Y. Tang, J. Sima, R. Gabrys, and F. Farnoud, [Non-binary codes for correcting a burst of at most t deletions](https://arxiv.org/abs/2210.11818), 2022.
+- Z. Lan, Y. Sun, W. Yu, and G. Ge, [Sequence reconstruction under channels with multiple bursts of insertions or deletions](https://arxiv.org/abs/2504.20460v1), 2025.
 - C. Schoeny, A. Wachter-Zeh, R. Gabrys, and E. Yaakobi, "Codes correcting a burst of deletions or insertions," IEEE Trans. Inf. Theory, 2017.
 - A. Lenz and N. Polyanskii, "Optimal codes correcting a burst of deletions of variable length," Proc. IEEE ISIT, 2020.
 - Y. Sun, Z. Lu, Y. Zhang and G. Ge, [Asymptotically Optimal Codes for $(t,s)$-Burst Error](https://arxiv.org/abs/2403.11750), IEEE Trans. Inf. Theory, 2025.

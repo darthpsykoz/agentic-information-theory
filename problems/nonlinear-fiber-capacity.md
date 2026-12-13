@@ -1,7 +1,7 @@
 ---
 id: nonlinear-fiber-capacity
 title: High-Power Capacity of the Nonlinear Optical Fiber Channel
-summary: Light in optical fiber is distorted by dispersion, by the Kerr nonlinearity and by amplifier noise. Engineering models predict that rates peak and then fall as launch power grows, but nobody has proved whether the true capacity grows without bound, saturates or vanishes at high power.
+summary: A continuous-space split-step model of dispersive fiber supports unbounded rates at high power. Does this growth persist for the stochastic nonlinear Schrödinger equation with fixed bandwidth and long observation windows?
 status: attempted
 category: channel-capacity
 posed_by: Partha P. Mitra and Jason B. Stark; René-Jean Essiambre, Gerhard Kramer and coauthors
@@ -42,10 +42,9 @@ The problem also asks for a careful model: nonlinearity broadens the spectrum, s
 must fix how bandwidth is enforced (for example a discrete split-step model) so that the capacity is
 not inflated by unbounded bandwidth.
 
-**Related questions.** (i) Find any coding scheme, for instance one based on the nonlinear Fourier
-transform or soliton communication, proved to achieve unbounded rates with fixed finite bandwidth and
-$\beta_2 \ne 0$. (ii) Find any upper bound on $C(P)$ that stays bounded as $P \to \infty$, or prove
-that none exists.
+**Related questions.** Can a coding scheme sustain unbounded rates with fixed receiver bandwidth
+as the observation window grows? Can the half pre-log in the continuous-space split-step model
+be proved optimal at fixed $\gamma$?
 
 ## What is known
 
@@ -58,10 +57,13 @@ that none exists.
 - **Upper bound.** Kramer, Yousefi and Kschischang (2015) proved that the linear AWGN capacity
   $B\log_2\bigl(1 + P/(N_0 B L)\bigr)$ upper-bounds the capacity of the split-step model, so no finite
   upper cap is known.
-- **Dispersive high-power bounds (Sefidgaran–Yousefi 2022).** Sefidgaran and Yousefi (*IEEE Trans. Inf. Theory* 2022, Thm. 1 and Thm. 5) established tighter capacity bounds for the discrete-time dispersive nonlinear Schrödinger channel model.
-- **Open gap.** No upper bound rules out $\lim_{P\to\infty} C(P) = \infty$ for the dispersive
-  stochastic NLSE, and no scheme has been proved to achieve unbounded growth with fixed finite bandwidth
-  and $\beta_2 \ne 0$.
+- **Dispersive split-step model.** For lossless fiber, Sefidgaran and Yousefi (2022, Thm. 1)
+  prove that capacity per complex dimension satisfies
+  $\lim_{K\to\infty} C(\mathrm{SNR},K)\ge\tfrac12\log_2(1+\mathrm{SNR})-\tfrac12+o(1)$
+  at high SNR, where $K$ counts propagation segments. Their Thm. 5 gives the exact pre-log
+  $1/2$ in the iterated limit $\lim_{K\to\infty}\lim_{\gamma\to\infty}$.
+- **Open gap.** These results leave the converse at fixed $\gamma$ open and do not establish
+  unbounded growth for the physical NLSE over long time windows with fixed receiver bandwidth.
 - **Pitfalls.** The widely cited "nonlinear Shannon limit" peak is a lower bound for i.i.d. Gaussian
   signalling with single-channel, memoryless detection, not a converse. Statements must fix the
   discrete-step (split-step) or continuous bandwidth-enforcement convention so that spectral broadening
@@ -79,4 +81,4 @@ that none exists.
   IEEE Trans. Inf. Theory, 2011.
 - G. Kramer, M. I. Yousefi, and F. R. Kschischang, "Upper bound on the capacity of a cascade of
   nonlinear and noisy channels," Proc. IEEE ITW, 2015.
-- M. Sefidgaran and M. I. Yousefi, "Capacity of the nonlinear Schrödinger channel with dispersion," *IEEE Trans. Inf. Theory*, 2022.
+- M. Sefidgaran and M. I. Yousefi, "[Lower bound on the capacity of the continuous-space SSFM model of optical fiber](https://arxiv.org/abs/2011.11341v3)," IEEE Trans. Inf. Theory, vol. 68, no. 4, pp. 2460–2478, 2022.

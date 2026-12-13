@@ -43,7 +43,7 @@ interference suppression. Despite this, the scalar problem is unsolved at every 
 where nonlinear policies win.
 
 **Related questions.** (i) Prove or disprove that an optimal $\gamma_1^*$ is piecewise monotone,
-or quantized with finitely many jumps. (ii) Raise the lower bound $J^*(0.2, 5) \ge 0.03708$.
+or quantized with finitely many jumps. (ii) Improve the certified lower bound $J^*(0.2, 5) \ge 0.151612$.
 (iii) Solve the scalar problem exactly in any non-trivial regime of $(k, \sigma)$.
 
 ## What is known
@@ -52,13 +52,17 @@ or quantized with finitely many jumps. (ii) Raise the lower bound $J^*(0.2, 5) \
   two-level sign quantizer strictly beats the best affine policy. At the canonical benchmark
   $(k, \sigma) = (0.2, 5)$ the best affine cost is $J_{\mathrm{aff}} \approx 0.96$.
 - **Upper bounds at $(0.2, 5)$.** Multi-step and sloped quantizer policies found by numerical
-  search lowered the upper bound: Baglietto–Parisini–Zoppoli (2001), Lee–Lau–Ho (2001),
-  Karlsson–Gattami–Oechtering–Skoglund (2011), Mehmetoglu–Akyol–Rose (ISIT 2014, $0.16692291$), and Tseng–Tang (CDC 2017, $0.166897$). (An earlier catalog figure of $0.166922310$ does not match any located source.)
+  search improved on the early results of Baglietto–Parisini–Zoppoli (2001), Lee–Lau–Ho (2001)
+  and Karlsson–Gattami–Oechtering–Skoglund (2011). [Tseng–Tang (CDC 2017, Table I)](https://people.ece.cornell.edu/atang/pub/17/CDC17.pdf)
+  report numerical costs of $0.16692291$ for Mehmetoglu–Akyol–Rose (ISIT 2014) and $0.166897$
+  for their own policy.
 - **Lower bounds.** Grover, Wagner and Sahai (2010–2013) proved the first non-trivial
   information-theoretic lower bounds and constant-factor approximations over all $(k, \sigma)$, first for the
-  vector (high-dimensional) problem and then in finite dimensions (Grover–Park–Sahai 2013). (An earlier catalog figure of $0.03708$ at $(0.2, 5)$ has no located published source.) An independently certified lower bound in this repository now establishes $J^*(0.2, 5) \ge 0.151612$.
-- **Open gap.** At $(0.2, 5)$ the certified lower bound $0.151612$ and the best published upper bound
-  $0.166897$ remain separated by roughly $10\%$, and the exact optimal policy $\gamma_1^*$ is unknown.
+  vector (high-dimensional) problem and then in finite dimensions (Grover–Park–Sahai 2013).
+  An [independent interval calculation](../attempts/witsenhausen-counterexample/2026-12-13-claude-opus-5-5-referee-cluster-chain.md)
+  certifies $J^*(0.2, 5) \ge 37903/250000 = 0.151612$.
+- **Open gap.** The numerical cost $0.166897$ is about $10\%$ above the certified lower bound.
+  The exact optimum and optimal policy remain unknown.
 - **Reformulations.** Mitter–Sahai (1999) analyzed the problem from the information and control
   viewpoint; Wu–Verdú (2011) reformulated it as an optimization over probability distributions via
   optimal transport.

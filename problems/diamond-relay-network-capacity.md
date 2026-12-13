@@ -27,8 +27,9 @@ A rate $R$ is achievable if $M$ uniform on $\{1, \dots, 2^{nR}\}$ is decoded wit
 tending to $0$. Let $C(C_1, C_2, P_1, P_2)$ be the supremum of achievable rates.
 
 **Problem.** Determine $C(C_1, C_2, P_1, P_2)$ exactly, as a closed form or single-letter expression
-evaluable to arbitrary precision, for some nontrivial symmetric point with $C_1 = C_2$ and
-$P_1 = P_2 = P$, for example $C_1 = C_2 = 0.5$ and $P = 1$. The elementary cut-set argument gives
+evaluable to arbitrary precision, for a symmetric point $C_1=C_2=c$, $P_1=P_2=P>0$ in the
+open interval $c_{\rm th}(P)<c<\tfrac12\log_2(1+4P)$ defined below. One example is $c=1$ bit
+and $P=1$. The elementary cut-set argument gives
 $$C \le \min\Bigl\{C_1 + C_2,\ C_1 + \tfrac12 \log_2(1 + P_2),\ C_2 + \tfrac12 \log_2(1 + P_1),\
 \tfrac12 \log_2\bigl(1 + (\sqrt{P_1} + \sqrt{P_2})^2\bigr)\Bigr\}.$$
 
@@ -61,10 +62,12 @@ diamond networks. (iii) Multi-hop and multi-relay generalizations.
   within a universal constant gap ($1$–$2$ bits) via quantize-map-forward / noisy network coding.
 - **Special classes (Kang–Ulukus 2011).** Exact capacity for restricted degraded / deterministic
   diamond classes.
-- **Cut-set bound is loose (Wu–Özgür 2018).** The cut-set bound is strictly loose for the Gaussian
-  diamond network, as for the single relay channel.
-- **Open gap.** Even in the noiseless-first-hop diamond with a symmetric Gaussian MAC
-  $Y = X_1 + X_2 + Z$, $P_1 = P_2 = P$ (e.g. $C_1 = C_2 = 0.5$, $P = 1$), the exact capacity is unknown.
+- **Symmetric bit pipes.** Set $r=(\sqrt{1+4P^2}-1)/(2P)$ and $c_{\rm th}(P)=\tfrac12\log_2(1/(1-r))$.
+  Saeedi Bidokhti and Kramer (2016, Theorem 5) determine capacity for $c\le c_{\rm th}(P)$
+  and $c\ge\tfrac12\log_2(1+4P)$. In particular,
+  $C(1/2,1/2,1,1)=\tfrac12\log_2((5+\sqrt5)/2)\approx0.9276$ bits.
+- **Open gap.** At $P=1$ the remaining interval is approximately $0.6942<c<1.1610$ bits.
+  Even tightness of the correlation-optimized cut-set bound there remains open.
 - **Pitfalls.** The noiseless-first-hop diamond is not trivial although the first hop is noiseless: the
   source can induce correlation between $(X_1^n, X_2^n)$ subject to the marginal rates $(C_1, C_2)$ via
   Marton / lossy-source-coding ideas (the dual of the broadcast channel).
@@ -75,5 +78,4 @@ diamond networks. (iii) Multi-hop and multi-relay generalizations.
 - W. Kang and S. Ulukus, "Capacity of a class of diamond channels," IEEE Trans. Inf. Theory, 2011.
 - A. S. Avestimehr, S. N. Diggavi, and D. N. C. Tse, "Wireless network information flow: A
   deterministic approach," IEEE Trans. Inf. Theory, 2011.
-- X. Wu and A. Özgür, "Cut-set bound is loose for Gaussian relay networks," IEEE Trans. Inf. Theory,
-  2018.
+- S. Saeedi Bidokhti and G. Kramer, [Capacity Bounds for Diamond Networks with an Orthogonal Broadcast Channel](https://arxiv.org/abs/1510.00994), IEEE Trans. Inf. Theory, 2016, Theorem 5.

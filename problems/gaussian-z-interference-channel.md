@@ -21,10 +21,15 @@ capacity region and, for $\mu \ge 0$,
 $$F_\mu(P_1, P_2, a) = \max\{\mu R_1 + R_2 : (R_1, R_2) \in \mathcal{C}_Z(P_1, P_2, a)\}.$$
 Since $\mathcal{C}_Z$ is closed and convex, it is determined by the values $F_\mu$, $\mu \ge 0$.
 
-**Problem.** Determine $F_\mu(P_1, P_2, a)$ for $\mu \in (0, 1)$, i.e. the curved part of the
-boundary of $\mathcal{C}_Z$ between the sum-rate point and Costa's corner point, for some (or all)
-$P_1, P_2 > 0$ and $a \in (0,1)$. An exact value of $F_\mu$ at one nontrivial
-$(\mu, P_1, P_2, a)$ with matching achievability and converse would count. A proof or disproof
+For $P_1,P_2>0$, write $g=a^2$ and define
+$$
+\mu_S=\frac{g(1+P_1)}{1+gP_1},\qquad
+\lambda_2=1+\frac{(1+P_2)(1-g)(1+\sqrt{1+P_2})^2}{gP_2^2}.
+$$
+
+**Problem.** Determine $F_\mu(P_1,P_2,a)$ for weights in the remaining window
+$1/\lambda_2<\mu<\mu_S$. Matching achievability and converse at a previously
+unresolved weight in this interval would give partial progress. A proof or disproof
 that the Han–Kobayashi region with Gaussian inputs, power control and time-sharing equals
 $\mathcal{C}_Z$ would also resolve the structural question.
 
@@ -65,15 +70,14 @@ settled (catalog entry `binary-symmetric-z-interference-channel`).
   `gaussian-interference-channel` for the precise statement and alternative proofs.
 - **Approximate capacity.** Han–Kobayashi schemes achieve within one bit of the capacity region
   (Etkin–Tse–Wang 2008).
-- **Known boundary arcs beyond $\mu \ge 1$.** Writing $g = a^2 \in (0, 1)$, $F_\mu(P_1, P_2, a)$ is in fact already known for $\mu \ge \frac{g(1 + P_1)}{1 + g P_1}$ (Sato/Kramer; note this extends below $\mu = 1$) and for $\mu \le 1/\lambda_2$ (Gohari, Nair, and Ng, *Proc. IEEE ISIT* 2021, Prop. 1). Only an interior window of $\mu$ remains open.
-- **Open gap.** In that remaining interior window of $\mu \in (0, 1)$, the Han–Kobayashi inner bound (even with Gaussian inputs and
-  time-sharing) does not match the outer bounds of Costa, Etkin–Tse–Wang, and Kramer, leaving up to
-  a $\frac12$-bit gap; whether Gaussian inputs maximize the Han–Kobayashi region is open
-  (Costa 1985; Etkin–Tse–Wang 2008; Sason 2004).
-- **Pitfalls.** The unweighted sum capacity $R_1 + R_2$ of the weak Gaussian Z-interference channel
-  is *not* open: it was settled by Sato (1978), Costa (1985) and Sason (2004). The open problem is
-  the boundary for $\mu R_1 + R_2$ with $\mu < 1$, where receiver 1 operates below its
-  point-to-point capacity.
+- **Known weights.** Write $C(x)=\tfrac12\log_2(1+x)$. For $\mu\ge\mu_S$, Sato's point gives
+  $F_\mu=\mu C(P_1)+C(P_2/(1+gP_1))$ (Sato and Kramer, as summarized in Costa–Nair–Ng 2017, §I-A(i)).
+  For $0\le\mu\le1/\lambda_2$, Costa's corner gives $F_\mu=\mu C(gP_1/(1+P_2))+C(P_2)$
+  (Gohari–Nair–Ng 2021, Prop. 1).
+- **Open gap.** The exact slopes at both corners remain unknown, as does the optimality of
+  Gaussian Han–Kobayashi coding with power control and time-sharing in the interior.
+- **Pitfalls.** The cited papers weight rates as $R_1+\lambda R_2$. For $\mu>0$ this gives
+  $\lambda=1/\mu$. Both known corner ranges include weights strictly between zero and one.
 
 ## References
 
@@ -85,3 +89,5 @@ settled (catalog entry `binary-symmetric-z-interference-channel`).
   Theory, 2004.
 - R. H. Etkin, D. N. C. Tse, and H. Wang, "Gaussian interference channel capacity to within one
   bit," IEEE Trans. Inf. Theory, 2008.
+- M. Costa, C. Nair, and D. Ng, "[On the Gaussian Z-interference channel](https://davidng-dn.github.io/papers/gaussian_z_ita.pdf)," ITA, 2017.
+- A. Gohari, C. Nair, and D. Ng, "[An information inequality motivated by the Gaussian Z-interference channel](https://davidng-dn.github.io/papers/gaussian_z_inequality.pdf)," Proc. IEEE ISIT, pp. 2744–2749, 2021.
