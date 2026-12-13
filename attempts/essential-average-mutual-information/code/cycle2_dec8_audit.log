@@ -1,0 +1,75 @@
+=== constants n=4,k=2 ===
+h=0.803140279884403 1-h=0.196859720115597 c*=0.598429860057798 1-h/2=0.598429860057798 c*-c=4.298600577984368e-04
+F*=(c*-c)log(4/3)=1.236630322916966e-04
+
+=== sympy identities ===
+eq(1) G''/(1/t+1/(u-t)) - claimed = 0
+d/dw w/(A+w) = A/(A + w)**2
+dw/dt on (0,u/2): u-2t >0 by assumption
+C(n-2,k-1)/(k C(n,k))=(n-k)/(n(n-1)) verified integers 3<=n<=12, 2<=k<n
+coeff_ineq_lhs/coeff_ineq_rhs - lhs_ratio/rhs_ratio = 0
+d/dv (A+v)/(B+v) = (-A + B)/(B + v)**2  (B-A<0 since m/(m-1) decreasing)
+d/dm m/(m-1) = -1/(m - 1)**2
+factor - r/(r+v) = 0
+dr/dm = (h - 1)/(m - 1)**2  d/dv factor = (h - m)*(m - 1)/(-h + m + v*(m - 1))**2
+c*-c-(1-h)/2 -(1/2-c) with c*=1-h/2: 0
+sum_R B(q_R,1/2)-3D_T simplified (using sum q_R=3*sum q_i, sum q_i=1): raw = -3*q1 - 3*q2 - 3*q3 - 3*q4 + 3
+  check: (sumB-3DT) - (-3*sum(q)+3) log-cancelled = 0
+
+=== mpmath 50-digit checks: integral rep, a_md, density expectation, eq(2), (3) ===
+a_{m,d} finite-diff vs d! int ds/prod: max err (2<=m<=8,1<=d<m) = 4.4184e-50
+ratio (m-1)_d a_md/((m-1)a_m1) vs d! E_mu[prod]: max err = 2.388e-46
+(3) slack min over 3<=n<=24,2<=k<n,1<=d<k: 0.0 at n,k,d=(3, 2, 1) (d=1 equality)
+(3) slack min d>=2: 0.0010042749 at n,k,d=(24, 23, 2)
+eq(2) D and D_T support-uniform: max err 3<=n<=12 all k,j = 6.661e-16
+Newton f_m(y)=sum C(y,d)a_md: max err 2<=m<=12 = 4.7094e-48
+  t=0.1: log t - 2(t-1)/(t+1) = -0.666221
+  t=0.5: log t - 2(t-1)/(t+1) = -0.026481
+  t=0.9: log t - 2(t-1)/(t+1) = -0.000097
+  t=1.1: log t - 2(t-1)/(t+1) = +0.000072
+  t=2.0: log t - 2(t-1)/(t+1) = +0.026481
+  t=10.0: log t - 2(t-1)/(t+1) = +0.666221
+
+=== numeric falsification n=4,k=2 (as used) ===
+grid denom=40: N=12341 min Gap=0.000000e+00 at (0.25, 0.25, 0.25, 0.25)
+grid min Gap excluding equality pts (Gap>1e-12): 1.892202e-04 at (0.0, 0.325, 0.325, 0.35)
+grid equality pts (|Gap|<=1e-12): [(0.25, 0.25, 0.25, 0.25)]
+grid min D_T/D (D>1e-9)=0.197516046192503 at (0.0, 0.325, 0.325, 0.35); 1-h=0.196859720115597; diff=6.563e-04
+random seed42: N=250000 (Dirichlet alpha .1/.3/1/3/10 x40k + 50k boundary) min Gap=5.909134e-07 at q=[0.24999356 0.24976352 0.25114078 0.24910214]
+random min D_T/D among D>0.01 (N=242932): 0.196879807510002 diff vs 1-h 2.009e-05 at q=[0.33425429 0.33048177 0.         0.33526394]
+DE min Gap=-1.320153e-16 at q=[0.25       0.25000001 0.25       0.25      ] nfev=30105
+DE min ratio (D>=0.05 pen): ratio=0.196859720115606 diff vs 1-h=9.465e-15 D=0.287682 q=[3.33333378e-01 2.05079585e-16 3.33333319e-01 3.33333303e-01] nfev=20305
+DE max violation (1-h)D-D_T = 1.320153e-16
+
+=== numeric falsification general n,k (statement as stated) ===
+general random+support: N=252133 min Gap=-2.931683e-16 at n,k=7,6 q=[0.16666667 0.16666667 0.16666667 0.16666667 0.16666667 0.16666667
+ 0.        ]
+DE n=3,k=2: min Gap=-2.175905e-16 q=[0.333333 0.333333 0.333333] nfev=12064
+DE n=5,k=2: min Gap=7.142781e-16 q=[0.2 0.2 0.2 0.2 0.2] nfev=20106
+DE n=5,k=3: min Gap=1.498899e-15 q=[0.2 0.2 0.2 0.2 0.2] nfev=20106
+DE n=6,k=4: min Gap=1.588119e-13 q=[0.166667 0.166666 0.166666 0.166667 0.166667 0.166667] nfev=24127
+DE n=8,k=3: min Gap=1.620975e-10 q=[0.125    0.124995 0.124992 0.125    0.12499  0.125013 0.125005 0.125002] nfev=32169
+
+=== gap identity F(U,q)=(c*-c)D+(1/2)Gap as used (L1 sec.1) ===
+identity max |F-((c*-c)D+Gap/2)| over 20334 pts = 2.776e-16 at [2.59203096e-02 9.74079457e-01 6.25710946e-14 2.33344490e-07]
+D_T=(1/3)sum B, D=sum B: max err = 4.441e-16
+U: F=0.000000000000000e+00 D=0.000000000000000 Gap=0.000000000000000e+00 (c*-c)D+Gap/2=0.000000000000000e+00
+q*: F=1.236630322917244e-04 D=0.287682072451781 Gap=0.000000000000000e+00 (c*-c)D+Gap/2=1.236630322916966e-04
+m=1: F=2.107167428902233e-01 D=1.386294361119891 Gap=4.202416606320535e-01 (c*-c)D+Gap/2=2.107167428902234e-01
+m=2: F=4.759610639844956e-02 D=0.693147180559945 Gap=9.459630022270255e-02 (c*-c)D+Gap/2=4.759610639844959e-02
+grid bad (min q_i<0.076625) min F=2.185396e-04 at (0.0, 0.325, 0.325, 0.35); F*=1.236630e-04
+
+=== extra independent checks ===
+D(qT_k||UT_k) direct vs E_R phi(avg x/k): max err (3<=n<=7, all k, 300 each) = 5.551e-16
+G''(t) finite-diff vs eq(1): max scaled err |fd-rhs|/(1+|rhs|) 2000 random (incl s_A=0 branch) = 2.516e-04
+MLR step min slack E_n[psi_k]-E_k[psi_k] (3<=n<=12) = 0.000140106
+pointwise-m step min slack E_n[psi_n]-E_n[psi_k] = 0.00167149
+endpoint support1 (1,0,0,0): D=1.386294361120 D_T=0.693147180560 Gap=4.202417e-01
+endpoint support2 (.5,.5,0,0) q_R=1 pair: D=0.693147180560 D_T=0.231049060187 Gap=9.459630e-02
+endpoint support2 (.5,0,.5,0): D=0.693147180560 D_T=0.231049060187 Gap=9.459630e-02
+endpoint support3 q*: D=0.287682072452 D_T=0.056633012265 Gap=0.000000e+00
+endpoint U: D=0.000000000000 D_T=0.000000000000 Gap=0.000000e+00
+endpoint (0,0,.5,.5) q_R=0 pair: D=0.693147180560 D_T=0.231049060187 Gap=9.459630e-02
+p=U: w_R=0.166666666666667 (1/6=0.166666666666667), sigma_i=0.500000000000000
+
+DONE
