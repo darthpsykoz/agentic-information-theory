@@ -39,7 +39,7 @@
 Prepared with the assistance of AI research agents; the analytic proofs are supplemented by exact
 rational arithmetic and finite regression checks and cross-checked by independent agents.
 Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/adversarial-deletion-threshold.html};
-source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
 }
 
 \markboth{Zero-Rate Thresholds for Adversarial Deletions}{Zero-Rate Thresholds for Adversarial Deletions}
@@ -50,24 +50,24 @@ source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-
 
 \begin{abstract}
 Determining the largest fraction of worst-case bit deletions that positive-rate binary codes can
-correct is a longstanding open problem in coding theory. While Bukh, Guruswami, and H{\aa}stad
-constructed positive-rate binary codes correcting up to $\sqrt{2}-1 \approx 0.41421$ deletions,
-Guruswami, He, and Li proved that the unique-decoding zero-rate threshold is strictly below $1/2$
-by an explicit margin of order $10^{-39}$, and asked whether fixed-size list decoding can approach
-$1/2$ with positive rate. We introduce a new analytic converse framework built on three ingredients:
-a sliding-window deficit regularity lemma proved via randomized multi-progression token-demand
-matching, a maximal-scale deficit cutoff enabling variable-length window reservations, and a
-deterministic leader-rotating virtual clock for an arbitrary number of codewords coupled to a single
-truncated-excess direct-matching bound. For binary unique decoding, this framework proves that any
-code correcting a $0.49867$ fraction of deletions has quasipolynomial size, sharpening the zero-rate
-threshold to $\delta^* \le 0.49867$ and widening the gap below $1/2$ to $0.00133$---an improvement of
-more than $35$ orders of magnitude. For every fixed list size $L \ge 1$, the binary zero-rate
-threshold is strictly bounded below $1/2$ by an explicit margin $\gamma_{L+1}$ satisfying
-$\lim_{j\to\infty} j^2 \gamma_j^{1/j} = 1/2$, forcing list size at least
-$(1/2 - o(1))\ln(1/\varepsilon)/\ln\ln(1/\varepsilon)$ for positive rate at deletion fraction
-$1/2 - \varepsilon$. A two-symbol projection extends all bounds to fixed $q$-ary alphabets with
-threshold at most $1 - (1 + 2\gamma_{L+1})/q$. We also prove an intrinsic ceiling showing why
-single-scale shifted alignment alone cannot reach $\sqrt{2}-1$.
+correct is a longstanding open problem in coding theory. Bukh, Guruswami, and H{\aa}stad
+constructed positive-rate binary codes correcting a $\sqrt{2}-1 \approx 0.41421$ fraction of
+deletions, while Guruswami, He, and Li proved that the unique-decoding zero-rate threshold is below
+$1/2$ by an explicit margin of order $10^{-39}$ and asked whether fixed-size list decoding can
+approach $1/2$ with positive rate. We develop an analytic converse framework built on sliding-window
+deficit regularity, proved by randomized multi-progression token-demand matching, a maximal-scale
+deficit cutoff that permits variable-length reservations, and two alignment schemes: a deterministic
+leader-rotating clock for any number of codewords and, for pairs, a two-ended matching in which each
+codeword leads from one end of a block and follows from the other. For binary unique decoding, the
+two-ended matching shows that every code correcting a fraction of deletions larger than
+$(165+4\sqrt{5})/356 \approx 0.488608$ has quasipolynomial size. Hence the zero-rate threshold is at
+most $0.488608$, and the gap below $1/2$ is at least $0.01139$, more than $36$ orders of magnitude
+above the previous explicit margin. For every fixed list size $L \ge 2$, the clock gives an explicit
+margin $\gamma_{L+1}$ below $1/2$ with $j^2 \gamma_j^{1/j} \to 1/2$, so positive rate at deletion
+fraction $1/2 - \varepsilon$ forces list size at least
+$(1/2 - o(1))\ln(1/\varepsilon)/\ln\ln(1/\varepsilon)$. A two-symbol projection transfers all bounds
+to fixed $q$-ary alphabets; for unique decoding the threshold is at most $1 - (1+r)/q$ with
+$r = (13 - 4\sqrt{5})/178$, for example $0.744304$ when $q = 4$.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -122,8 +122,8 @@ fractions arbitrarily close to $1/2$, or whether achieving positive rate at $\de
 
 \subsection{Technical Barriers and New Ingredients}
 
-Two concrete structural barriers prevented the method of~\cite{GuruswamiHeLi23} from yielding either
-a macroscopic gap below $1/2$ or a multi-word ($j = L + 1 \ge 3$) list-decoding converse:
+Three concrete structural barriers prevented the method of~\cite{GuruswamiHeLi23} from yielding
+either a macroscopic gap below $1/2$ or a multi-word ($j = L + 1 \ge 3$) list-decoding converse:
 \begin{enumerate}
   \item \emph{Oscillation regularity and fixed-ratio reservations.} The regularity decomposition
   in~\cite{GuruswamiHeLi23} tracks run-length and oscillation statistics across dyadic scales,
@@ -134,9 +134,16 @@ a macroscopic gap below $1/2$ or a multi-word ($j = L + 1 \ge 3$) list-decoding 
   using shifted windows, choosing which string advances fastest at each event creates cumulative
   relative drifts among all $j$ pointers. If event schedules depend on realized match outcomes,
   reusing shifts across blocks destroys independence and requires intractable conditioning.
+  \item \emph{Follower drift for pairs.} Even for two words, a single left-to-right alignment lets
+  the follower drift relative to the leader by the accumulated savings and by the random shift, so
+  reservations must be confined to a middle interval with wide margins. In our single-ended clock
+  the savings fraction per block stays below $(3 - 2\sqrt{2})/2 \approx 0.0858$ for every
+  admissible parameter choice
+  (Proposition~\ref{prop:ceiling}); in our single-ended analysis the best binary gap is about
+  $0.00133$ (Remark~\ref{rem:single-ended}).
 \end{enumerate}
 
-In this paper we overcome both barriers through three tightly coupled ideas:
+In this paper we overcome these barriers through four tightly coupled ideas:
 \begin{enumerate}
   \item \emph{Sliding-window deficit regularity via randomized token-demand matching.} Passing to
   the unit-gap representation $10^{g_0} 10^{g_1} \cdots 10^{g_{M-1}}$ (with $M \ge n/2$ ones), we
@@ -166,6 +173,16 @@ In this paper we overcome both barriers through three tightly coupled ideas:
   virtual clock by the reserved length $h$ regardless of realized zero shortfalls. Because the
   schedule is completely deterministic, fixed initial shifts can be reused across all blocks using
   only linearity of expectation.
+  \item \emph{Two-ended matching for pairs with all-subinterval regularity.} For two words, the
+  first word leads from the left end of each block while the second follows, and the second word
+  leads from the right end, traversing units backwards, while the first follows. Each word spends a
+  prefix of the block in one role and a suffix in the other, so the traversals never cross and no
+  drift accumulates across blocks. A follower reservation is then decorrelated by a random skip of
+  only $\tau B$ units, with $\tau$ arbitrarily small, at the price of controlling sliding deficits
+  for several thresholds in \emph{every} subinterval of a block. We prove this all-subinterval
+  regularity with a second potential, the width-weighted mean of the square root of the zero
+  density, alongside the entropy potential, and we compare each block with a target that is linear
+  in its zero density.
 \end{enumerate}
 
 \subsection{Summary of Contributions}
@@ -177,30 +194,35 @@ with prior art):
   explicit rational parameter inequality \eqref{eq:master}, every binary family of size exceeding
   $2^{(\log_2 n)^A}$ contains $j$ distinct words with common subsequence length at least
   $(1 + r)n/2$.
-  \item \emph{Sharp binary unique-decoding threshold (Theorem~\ref{thm:explicit}).} For $j = 2$,
-  Theorem~\ref{thm:parametric} yields $r_2 = 133/50000 = 0.00266$, proving that any binary code
-  correcting a $0.49867$ fraction of deletions has quasipolynomial size and hence
-  $\delta^* \le 49867/100000 = 0.49867$. This widens the explicit gap below $1/2$ from
-  $10^{-36}/900$ (author version of~\cite{GuruswamiHeLi23}) to $0.00133$---an improvement exceeding
-  $35$ orders of magnitude.
+  \item \emph{Binary unique-decoding threshold (Theorems~\ref{thm:pair} and~\ref{thm:explicit}).}
+  The two-ended matching shows that every binary family of size exceeding $2^{(\log_2 n)^A}$
+  contains two distinct words with LCS at least $((1 + r_2)/2 - \varepsilon)n$, where
+  $r_2 = (13 - 4\sqrt{5})/178 \approx 0.022785$. Hence every binary code correcting a fraction
+  $\delta > (165 + 4\sqrt{5})/356$ of deletions has quasipolynomial size, and
+  $\delta^* \le (165 + 4\sqrt{5})/356 < 0.488608$. This widens the explicit gap below $1/2$ from
+  $10^{-36}/900$ (author version of~\cite{GuruswamiHeLi23}) to more than $0.01139$, an improvement
+  exceeding $36$ orders of magnitude, and it is $8.5$ times the gap $0.00133$ that the
+  leader-rotating clock gives for pairs.
   \item \emph{Fixed-list-size zero-rate barriers and diverging list size (Theorem~\ref{thm:explicit}
   and Corollary~\ref{cor:shortening}).} For every fixed list size $L = j - 1 \ge 1$, the binary
-  rate vanishes at every deletion fraction $\delta \ge \delta_L := (1 - r_{L+1})/2$, with explicit
-  margin $\gamma_j = r_j/2 > 0$ satisfying $\lim_{j\to\infty} j^2 \gamma_j^{1/j} = 1/2$. Thus
+  rate vanishes at every deletion fraction $\delta > \delta_L := (1 - r_{L+1})/2$, with explicit
+  margin $\gamma_j = r_j/2 > 0$; for $j \ge 3$ these margins come from
+  Theorem~\ref{thm:parametric} and satisfy $\lim_{j\to\infty} j^2 \gamma_j^{1/j} = 1/2$. Thus
   positive rate at deletion fraction $1/2 - \varepsilon$ forces
   $L \ge (1/2 - o(1))\ln(1/\varepsilon)/\ln\ln(1/\varepsilon)$ as $\varepsilon \downarrow 0$,
   answering the list-size divergence question of~\cite{GuruswamiHeLi23}. Prefix shortening
   furthermore yields $R_L(\delta) \le 1 - \delta/\delta_L$ for $0 \le \delta \le \delta_L$.
   \item \emph{Extension to $q$-ary alphabets (Theorem~\ref{thm:qary}).} For every fixed alphabet
   size $q \ge 2$ and list size $L \ge 1$, the $q$-ary list-decoding rate vanishes for all
-  $\delta \ge 1 - (1 + r_{L+1})/q$, giving $\delta_q^* \le 1 - \frac{50133}{50000\,q}$ and the same
+  $\delta > 1 - (1 + r_{L+1})/q$, giving $\delta_q^* \le 1 - \frac{191 - 4\sqrt{5}}{178\,q}$
+  (for instance $\delta_3^* < 0.659072$ and $\delta_4^* < 0.744304$) and the same
   $\bigl(\frac{1}{2} - o(1)\bigr)\frac{\ln(1/\varepsilon)}{\ln\ln(1/\varepsilon)}$ list-size lower
   bound at $\delta = 1 - 1/q - \varepsilon$.
-  \item \emph{Intrinsic limitation analysis (Proposition~\ref{prop:ceiling}).} We prove that any
-  parameter choice in the shifted-alignment framework satisfies $S < \frac{3 - 2\sqrt{2}}{2}$,
-  capping the raw two-word gain on balanced inputs below $\frac{3 - 2\sqrt{2}}{8}n \approx 0.02145\,n$,
-  less than one-quarter of the $(3/2 - \sqrt{2})n \approx 0.08579\,n$ needed to meet the
-  Bukh--Guruswami--H{\aa}stad threshold $\sqrt{2} - 1$.
+  \item \emph{Ceiling of single-ended alignment (Proposition~\ref{prop:ceiling}).} We prove that any
+  parameter choice in the single-ended clock for pairs satisfies $S < \frac{3 - 2\sqrt{2}}{2}$,
+  capping its raw two-word gain on balanced inputs below
+  $\frac{3 - 2\sqrt{2}}{8}n \approx 0.02145\,n$. This explains why pairs call for the two-ended
+  matching, whose guaranteed gain $r_2 n/2 \approx 0.0114\,n$ does not come from this budget.
 \end{itemize}
 
 \begin{table}[!t]
@@ -215,9 +237,9 @@ Bukh--Ma~\cite{BukhMa14} & Binary, $L=1$ & $\delta^* \le 1/2$ & $\LCS \ge n/2 + 
 Bukh--Guruswami--H{\aa}stad~\cite{BukhGuruswamiHastad17} & Binary, $L=1$ & $\delta^* \ge \sqrt{2}-1 \approx 0.41421$ & Exponential (achievability) \\
 Guruswami--He--Li~\cite{GuruswamiHeLi23} & Binary, $L=1$ & $\delta^* \le 1/2 - 10^{-36}/900$ (author ver.) & $2^{(\log_2 n)^A}$ \\
 Guruswami--He--Li~\cite{GuruswamiHeLi23} & $q$-ary, $L=1$ & $\delta_q^* \le 1 - (1 + 2\varepsilon_0)/q$ & $2^{(\log_2 n)^A}$ \\
-\textbf{Theorem~\ref{thm:explicit} (this work)} & \textbf{Binary, $L=1$} & \textbf{$\delta^* \le 0.49867$ (gap $0.00133$)} & \textbf{$2^{(\log_2 n)^{A_2}}$} \\
-\textbf{Theorem~\ref{thm:explicit} (this work)} & \textbf{Binary, fixed $L\ge 1$} & \textbf{$\delta_L^* \le 1/2 - \gamma_{L+1}$, $j^2\gamma_j^{1/j}\to 1/2$} & \textbf{$2^{(\log_2 n)^{A_{L+1}}}$} \\
-\textbf{Theorem~\ref{thm:qary} (this work)} & \textbf{$q$-ary, fixed $L\ge 1$} & \textbf{$\delta_{q,L}^* \le 1 - (1 + 2\gamma_{L+1})/q$} & \textbf{$2^{(\log_2 n)^{A'_{L+1}}}$} \\
+\textbf{Theorem~\ref{thm:explicit} (this work)} & \textbf{Binary, $L=1$} & \textbf{$\delta^* < 0.488608$ (gap $> 0.01139$)} & \textbf{$2^{(\log_2 n)^{A(\delta)}}$} \\
+\textbf{Theorem~\ref{thm:explicit} (this work)} & \textbf{Binary, fixed $L\ge 2$} & \textbf{$\delta_L^* \le 1/2 - \gamma_{L+1}$, $j^2\gamma_j^{1/j}\to 1/2$} & \textbf{$2^{(\log_2 n)^{A_{L+1}}}$} \\
+\textbf{Theorem~\ref{thm:qary} (this work)} & \textbf{$q$-ary, fixed $L\ge 1$} & \textbf{$\delta_{q,L}^* \le 1 - (1 + 2\gamma_{L+1})/q$} & \textbf{$2^{(\log_2 n)^{A'}}$} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -228,10 +250,13 @@ and Corollary~\ref{cor:shortening}. Section~\ref{sec:regularity} proves the slid
 regularity lemma. Section~\ref{sec:direct} develops the fine-cell classification, maximal-scale
 cutoff, and direct-matching bound. Section~\ref{sec:shifted} constructs the deterministic
 leader-rotating schedule and virtual clock, completing the proof of Theorem~\ref{thm:parametric}.
-Section~\ref{sec:consequences} proves Theorems~\ref{thm:explicit} and~\ref{thm:qary} and
-Corollary~\ref{cor:shortening}. Section~\ref{sec:limitations} establishes the structural ceiling of
-shifted alignment and discusses open problems. Appendix~\ref{app:params} records explicit parameter
-checks and the quasipolynomial exponent $A_j$.
+Section~\ref{sec:pair} proves the all-subinterval regularity and the two-ended matching for pairs,
+completing the proof of Theorem~\ref{thm:pair}. Section~\ref{sec:consequences} proves
+Theorems~\ref{thm:explicit} and~\ref{thm:qary} and Corollary~\ref{cor:shortening}.
+Section~\ref{sec:limitations} establishes the ceiling of single-ended alignment and discusses open
+problems. Appendix~\ref{app:params} records explicit parameter checks and the quasipolynomial
+exponents $A_j$, and Appendix~\ref{app:scalars} verifies the scalar constants of
+Section~\ref{sec:pair}.
 
 \section{Preliminaries and Main Results}\label{sec:prelim}
 
@@ -287,7 +312,13 @@ average deficit} by
 \end{equation}
 Equivalently, $F_v(I)$ is the average over all $v$ phases of the total zero deficit across complete
 cells of width $v$ contained in $I$. Note that $F_1(I) = |\{i \in I : g_i = 0\}|$ counts empty gaps
-in $I$.
+in $I$. More generally, for a \emph{threshold} $c > 0$ we write
+\begin{equation}\label{eq:Fcv-def}
+  F_{c,v}(I) := \frac{1}{v} \sum_{[x, x+v)\subseteq I} \big(c v - z([x, x+v))\big)_+,
+  \qquad F_v = F_{1,v},
+\end{equation}
+which measures shortages relative to $c$ zeros per unit. Since there are at most $|I|$ windows,
+$0 \le F_{c,v}(I) \le c|I|$.
 
 \subsection{Statements of the Main Results}
 
@@ -315,28 +346,48 @@ $|\mathcal{C}| > 2^{(\log n)^A}$ contains $j$ distinct words $w_1, \dots, w_j$ s
 \end{equation*}
 \end{theorem}
 
-Instantiating Theorem~\ref{thm:parametric} yields our explicit unique-decoding and fixed-list-size
-thresholds. Define $r_2 := 133/50000 = 0.00266$, and for each integer $j \ge 3$ set
+For two words, a different alignment, described in Section~\ref{sec:pair}, gives a much larger
+gain. Put
+\begin{equation}\label{eq:r2-def}
+  z_* := \frac{\sqrt{5} - 1}{8}, \qquad
+  r_2 := \frac{z_*^2}{1 + 2 z_*^2} = \frac{13 - 4\sqrt{5}}{178} = 0.0227849\ldots
+\end{equation}
+
+\begin{theorem}[Two-Ended Pair Bound]\label{thm:pair}
+For every $\varepsilon > 0$ there exist $A = A(\varepsilon) < \infty$ and $n_0(\varepsilon)$ such
+that for all $n \ge n_0(\varepsilon)$, every family $\mathcal{C} \subseteq \{0, 1\}^n$ with
+$|\mathcal{C}| > 2^{(\log n)^A}$ contains two distinct words $w_1, w_2$ satisfying
+\begin{equation*}
+  \LCS(w_1, w_2) \ge \left(\frac{1 + r_2}{2} - \varepsilon\right) n.
+\end{equation*}
+\end{theorem}
+
+Instantiating Theorem~\ref{thm:parametric} for $j \ge 3$ yields our fixed-list-size thresholds. For
+each integer $j \ge 3$ set
 \begin{equation}\label{eq:rj-def}
   m_j := 2^{-\lfloor \log j \rfloor - 1}, \qquad
   t_j := \frac{1}{2} - m_j, \qquad
   r_j := \frac{m_j}{j - 1} \left(\frac{(1 - 1/j)\, t_j}{j^2}\right)^j.
 \end{equation}
-Put $\gamma_j := r_j / 2$ and $\delta_L := (1 - r_{L+1})/2 = 1/2 - \gamma_{L+1}$ for $L \ge 1$.
+Put $\gamma_j := r_j / 2$ for $j \ge 2$ and $\delta_L := (1 - r_{L+1})/2 = 1/2 - \gamma_{L+1}$ for
+$L \ge 1$.
 
 \begin{theorem}[Binary Unique-Decoding and Fixed-List-Size Thresholds]\label{thm:explicit}
-For every integer $j \ge 2$, the parameter $r_j$ satisfies the hypotheses of
-Theorem~\ref{thm:parametric}. Consequently:
+For every integer $j \ge 3$, the parameter $r_j$ satisfies the hypotheses of
+Theorem~\ref{thm:parametric}. Consequently, together with Theorem~\ref{thm:pair}:
 \begin{enumerate}
-  \item For every fixed list size $L \ge 1$, there exists $A_{L+1} < \infty$ such that
+  \item For every fixed list size $L \ge 2$, there exists $A_{L+1} < \infty$ such that
   $M_{2,\mathrm{del}}^{(L)}(n, \lfloor \delta n \rfloor) \le 2^{(\log n)^{A_{L+1}}}$ for all
-  sufficiently large $n$ and all $\delta \in [\delta_L, 1]$. Hence $R_L(\delta) = 0$ for all
-  $\delta \ge \delta_L$, and $\delta_L^* \le \delta_L < 1/2$.
+  sufficiently large $n$ and all $\delta \in [\delta_L, 1]$. For $L = 1$ and every
+  $\delta \in (\delta_1, 1]$, there exists $A(\delta) < \infty$ such that
+  $M_{2,\mathrm{del}}^{(1)}(n, \lfloor \delta n \rfloor) \le 2^{(\log n)^{A(\delta)}}$ for all
+  sufficiently large $n$. Hence, for every $L \ge 1$, $R_L(\delta) = 0$ for all $\delta > \delta_L$,
+  and $\delta_L^* \le \delta_L < 1/2$.
   \item For unique decoding ($L = 1$),
   \begin{equation*}
-    \delta^* \le \frac{49867}{100000} = 0.49867,
+    \delta^* \le \delta_1 = \frac{165 + 4\sqrt{5}}{356} < 0.488608,
   \end{equation*}
-  giving an explicit gap $\gamma_2 = 133/100000 = 0.00133$ below $1/2$.
+  giving an explicit gap $\gamma_2 = (13 - 4\sqrt{5})/356 > 0.01139$ below $1/2$.
   \item The margins $\gamma_j = r_j/2$ satisfy
   \begin{equation}\label{eq:gamma-asymp}
     \lim_{j \to \infty} j^2 \gamma_j^{1/j} = \frac{1}{2}.
@@ -350,8 +401,9 @@ Theorem~\ref{thm:parametric}. Consequently:
 \end{enumerate}
 \end{theorem}
 
-Table~\ref{tab:list-values} lists the exact rational parameters and outward-rounded numerical
-margins from Theorem~\ref{thm:explicit} for $L = 1, \dots, 5$.
+Table~\ref{tab:list-values} lists the exact parameters and outward-rounded numerical margins from
+Theorem~\ref{thm:explicit} for $L = 1, \dots, 5$; the row $L = 1$ comes from
+Theorem~\ref{thm:pair} and the others from Theorem~\ref{thm:parametric}.
 
 \begin{table}[!t]
 \centering
@@ -361,7 +413,7 @@ margins from Theorem~\ref{thm:explicit} for $L = 1, \dots, 5$.
 \toprule
 $L$ & $j$ & $m$ & $t$ & $D$ & Exact $\gamma_j = r_j/2$ & Lower bound on $\gamma_j$ \\
 \midrule
-$1$ & $2$ & $11/32$ & $7/25$ & $7/50$  & $133/100000$ & $1.330 \times 10^{-3}$ (exact) \\
+$1$ & $2$ & --- & --- & $1/4$ & $(13 - 4\sqrt{5})/356$ & $1.139 \times 10^{-2}$ \\
 $2$ & $3$ & $1/4$   & $1/4$  & $1/72$  & $1/2519424$ & $3.969 \times 10^{-7}$ \\
 $3$ & $4$ & $1/8$   & $3/8$  & $1/128$ & $2187/1099511627776$ & $1.989 \times 10^{-9}$ \\
 $4$ & $5$ & $1/8$   & $3/8$  & $3/800$ & $243/62500000000000$ & $3.888 \times 10^{-12}$ (exact) \\
@@ -378,16 +430,16 @@ For every fixed list size $L \ge 1$ and every deletion fraction $\delta \in [0, 
 \end{corollary}
 
 \begin{theorem}[Fixed-List-Size Thresholds Over $q$-ary Alphabets]\label{thm:qary}
-Fix integers $q \ge 2$ and $L \ge 1$, and let $j := L + 1$. There exists a finite constant
-$A'_{j} < \infty$ such that for all sufficiently large $n$, every $(\lfloor \delta n \rfloor,
-L)$-list-decodable code $\mathcal{C} \subseteq \Sigma_q^n$ with
+Fix integers $q \ge 2$ and $L \ge 1$, let $j := L + 1$, and put
+$\delta_{q, L} := 1 - (1 + r_j)/q$. For every $\delta \in (\delta_{q,L}, 1]$, and also for
+$\delta = \delta_{q,L}$ when $L \ge 2$, there exists a finite constant $A' = A'(q, L, \delta)$ such
+that for all sufficiently large $n$, every $(\lfloor \delta n \rfloor, L)$-list-decodable code
+$\mathcal{C} \subseteq \Sigma_q^n$ satisfies $|\mathcal{C}| \le 2^{(\log n)^{A'}}$. Consequently,
+$R_{q, L}(\delta) = 0$ for all $\delta \in (\delta_{q, L}, 1]$, the $q$-ary unique-decoding threshold
+obeys
 \begin{equation*}
-  \delta \ge \delta_{q, L} := 1 - \frac{1 + r_j}{q}
-\end{equation*}
-satisfies $|\mathcal{C}| \le 2^{(\log n)^{A'_j}}$. Consequently, $R_{q, L}(\delta) = 0$ for all
-$\delta \in [\delta_{q, L}, 1]$, the $q$-ary unique-decoding threshold obeys
-\begin{equation*}
-  \delta_q^* \le 1 - \frac{50133}{50000\, q},
+  \delta_q^* \le \delta_{q,1} = 1 - \frac{191 - 4\sqrt{5}}{178\, q}
+  \qquad \big(\delta_3^* < 0.659072,\ \delta_4^* < 0.744304\big),
 \end{equation*}
 $R_{q, L}(\delta) \le (1 - \delta/\delta_{q, L})\log q$ for $\delta \in [0, \delta_{q, L}]$, and
 achieving positive rate at $\delta = 1 - 1/q - \varepsilon$ requires list size
@@ -401,8 +453,11 @@ addition, exact rational arithmetic scripts in the supplementary verification ar
 verify the parameter constraints~\eqref{eq:param-side}--\eqref{eq:master} for $2 \le j \le 100$ and
 exhaustively test the local phase-averaging, fine-cell deficit, token-demand, and virtual-clock
 identities on finite gap arrays ($103{,}240$ array-width instances and all shift tuples for $2, 3, 4$
-words on six-block schedules). A full machine-checked Lean~4 formalization of the asymptotic
-theorems has not yet been carried out and remains future work.
+words on six-block schedules). A further script verifies the constants of Theorem~\ref{thm:pair} in
+exact arithmetic over $\mathbb{Q}(\sqrt{5})$ with outward rounding, tests the threshold Lipschitz
+and token-demand identities exhaustively on small arrays, and builds the two-ended common
+subsequences explicitly on random blocks. A full machine-checked Lean~4 formalization of the
+asymptotic theorems has not yet been carried out and remains future work.
 \end{remark}
 
 \section{Sliding-Window Deficit Regularity}\label{sec:regularity}
@@ -489,23 +544,24 @@ This proves~\eqref{eq:token-sandwich}.
 
 \subsection{Lipschitz Continuity Across Window Widths}
 
-\begin{lemma}[Lipschitz Estimate for $F_v$]\label{lem:lipschitz}
-For every integer interval $U$ and all integers $1 \le w \le v \le |U|$,
+\begin{lemma}[Lipschitz Estimate for $F_{c,v}$]\label{lem:lipschitz}
+For every integer interval $U$, every threshold $c > 0$, and all integers $1 \le w \le v$,
 \begin{equation}\label{eq:lipschitz}
-  |F_v(U) - F_w(U)| \le (v - w) + \frac{2(v - w)}{v}\, z(U).
+  |F_{c,v}(U) - F_{c,w}(U)| \le c(v - w) + \frac{2(v - w)}{v}\, z(U).
 \end{equation}
 \end{lemma}
 
 \begin{IEEEproof}
-Write $U = [L_U, R_U)$. Rewrite~\eqref{eq:Fv-def} as
+Write $U = [L_U, R_U)$. Rewrite~\eqref{eq:Fcv-def} as
 \begin{equation*}
-  F_v(U) = \sum_{x = L_U}^{R_U - v} \left(1 - \frac{z([x, x + v))}{v}\right)_+,
+  F_{c,v}(U) = \sum_{x = L_U}^{R_U - v} \left(c - \frac{z([x, x + v))}{v}\right)_+,
   \qquad
-  F_w(U) = \sum_{x = L_U}^{R_U - w} \left(1 - \frac{z([x, x + w))}{w}\right)_+.
+  F_{c,w}(U) = \sum_{x = L_U}^{R_U - w} \left(c - \frac{z([x, x + w))}{w}\right)_+,
 \end{equation*}
-The $v - w$ extra starts $x \in (R_U - v, R_U - w]$ in $F_w(U)$ each contribute a term in $[0, 1]$,
-totaling at most $v - w$. For each common start $x \in [L_U, R_U - v]$, the map $u \mapsto (1 - u)_+$
-is $1$-Lipschitz, and splitting $z([x, x+v)) = z([x, x+w)) + z([x+w, x+v))$ gives
+where empty sums vanish. The starts of $F_{c,w}(U)$ that are not starts of $F_{c,v}(U)$ number at
+most $v - w$ (all of them when $v > |U|$, in which case $|U| - w + 1 \le v - w$), and each contributes
+a term in $[0, c]$, totaling at most $c(v - w)$. For each common start $x \in [L_U, R_U - v]$, the
+map $u \mapsto (c - u)_+$ is $1$-Lipschitz, and splitting $z([x, x+v)) = z([x, x+w)) + z([x+w, x+v))$ gives
 \begin{align*}
   \left|\frac{z([x, x+v))}{v} - \frac{z([x, x+w))}{w}\right|
   &= \left|\frac{z([x+w, x+v))}{v} - \left(\frac{1}{w} - \frac{1}{v}\right) z([x, x+w))\right| \\
@@ -617,7 +673,7 @@ set $w := v$ (which lies in progression $a = v$ at $\ell = 0$). Otherwise $v > K
 there is a unique integer $\ell \ge 1$ with $1/\eta \le v / 2^\ell < 2/\eta$; putting
 $a := \lfloor v / 2^\ell \rfloor \in \{1, \dots, K\}$ and $w := a \cdot 2^\ell \le v \le \eta B$
 satisfies $0 \le v - w < 2^\ell \le \eta v$. Since $\eta < m$, we have $w \le v \le |J| < |I|$.
-Applying Lemma~\ref{lem:lipschitz} to both $I$ and $J$ (with $z(J) \le z(I)$ and
+Applying Lemma~\ref{lem:lipschitz} with $c = 1$ to both $I$ and $J$ (with $z(J) \le z(I)$ and
 $v - w \le \eta v \le \eta^2 B$) and combining with~\eqref{eq:prog-reg} yields
 \begin{align*}
   F_v(J) &\ge F_w(J) - \eta^2 B - 2\eta\, z(J) \\
@@ -1189,32 +1245,492 @@ $(1 + r)M \ge (1 + r)n/2$ via Lemma~\ref{lem:clock}(3), contradicting our assump
 the proof.
 \end{IEEEproof}
 
+\section{Two-Ended Matching for Pairs: Proof of Theorem~\ref{thm:pair}}\label{sec:pair}
+
+For two words the clock of Section~\ref{sec:shifted} is wasteful. The follower must stay inside the
+middle interval while it drifts by the accumulated savings and by the random shift, and
+Proposition~\ref{prop:ceiling} shows that this confines the savings fraction to $S < 0.0858$ for
+every admissible parameter choice. For pairs we remove the drift altogether. Inside each block, the
+first word leads from the left end and the second word follows it; simultaneously the second word
+leads from the right end, traversing units backwards, and the first word follows it. Each word
+spends a prefix of the block in one role and a suffix in the other. The two traversals never meet
+as long as each word's total consumption stays below the block width, so no bookkeeping across
+blocks is needed. Because nothing drifts, the random skip that decorrelates a follower reservation
+from the follower's own deficits may be an arbitrarily small fraction $\tau$ of the block. The price
+is that deficits must be controlled in windows of length about $\tau B$ located \emph{anywhere} in
+the block, and for several thresholds at once. This is the all-subinterval regularity of
+Section~\ref{sec:pair}-A, which also controls zero densities through a second potential. Finally,
+instead of asking every block for the same gain, we compare each block with a target that is linear
+in its zero density, so that zero-poor blocks are asked for less.
+
+Throughout this section $r := r_2$ and $z_*$ are as in~\eqref{eq:r2-def}, and
+\begin{equation}\label{eq:alpha-def}
+  \alpha := \frac{2 z_*}{(1 + 8 z_*)(1 + 2 z_*^2)^2}, \quad
+  y_{\max} := \frac{r}{1 - \alpha}, \quad
+  f(y) := \sqrt{\frac{y}{1 - 2y}} + \frac{4y}{1 - 2y} \ \ (0 \le y < \tfrac{1}{2}).
+\end{equation}
+Lemma~\ref{lem:scalars} in Appendix~\ref{app:scalars} shows that $0.12588 < \alpha < 0.12589$,
+$r/\alpha < 0.181$, $y_{\max} < 0.02607$, and
+\begin{equation}\label{eq:tangent}
+  f(y) \le \frac{1}{4} + \frac{y - r}{\alpha} \qquad (0 \le y \le y_{\max}),
+\end{equation}
+with equality at $y = r$. For a block of zero density $\rho$ we write $x := \rho - 1$ and aim for the
+block target $(1 + r + \alpha x) B$.
+
+\subsection{All-Subinterval Regularity for Several Thresholds}
+
+\begin{lemma}[Threshold Token-Demand Invariance]\label{lem:token-demand-c}
+Let $c = p/q$ with positive integers $p, q$, and fix a progression index $a$ and a translation
+$\tau$ as in Section~\ref{sec:regularity}-A. Run the nested pairing of
+Section~\ref{sec:regularity}-A with $p$ demands at every position and $q$ tokens for every zero,
+breaking ties by position and then by demand index, and let $Y_a^{(c)}(i, u; \tau) \in \{0, \dots,
+L_a, \infty\}$ be the first level at which the $u$-th demand at position $i$ is paired. Then after
+level $\ell$ every cell $C$ of width $w = a 2^\ell$ holds exactly $q(c w - z(C))_+$ unpaired demands.
+Moreover, if $\tau \sim \mathrm{Unif}(\{0, \dots, W_a - 1\})$, $I_{\mathrm{pos}}$ is uniform on a
+nonempty integer interval $U \subseteq [0, P)$, and $u$ is uniform on $\{1, \dots, p\}$, all
+independent, then
+\begin{equation}\label{eq:token-sandwich-c}
+  F_{c,w}(U) \le c|U| \cdot \Prob\big(Y_a^{(c)}(I_{\mathrm{pos}}, u; \tau) > \ell\big)
+  \le F_{c,w}(U) + 2cw.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+As in Lemma~\ref{lem:token-demand}, every pairing made before level $\ell$ that involves $C$ takes
+place inside a sub-cell of $C$ and removes one demand and one token of $C$. Entering level $\ell$,
+the cell holds $p w - m'$ demands and $q z(C) - m'$ tokens for some $m'$, and greedy pairing leaves
+$(p w - q z(C))_+ = q(c w - z(C))_+$ demands. The expected number of unpaired demands at positions
+of $U$ equals $p|U| \cdot \Prob(Y_a^{(c)} > \ell)$. Full cells $C \subseteq U$ contribute
+$q\sum_C (c w - z(C))_+$, whose expectation over $\tau$ is $q F_{c,w}(U)$ because $\tau \bmod w$ is
+uniform; the at most two boundary cells contribute fewer than $2 p w$ demands. Dividing by $q$
+gives~\eqref{eq:token-sandwich-c}.
+\end{IEEEproof}
+
+Fix an integer $l \ge 2$, put $\eta := 1/l$, and fix a set $\Gamma$ of at most $l$ positive
+rationals. Given a gap array padded to length $P$ as in Section~\ref{sec:regularity}, we use dyadic
+blocks at depths $d \in l\N$; a depth-$d$ block $I$ of width $B := P/2^d$ has $2^l$ children at depth
+$d + l$, each of width $2^{-l}B$. Write $\rho_C := z(C)/|C|$ for the zero density of any block $C$.
+Draw $I_{\mathrm{pos}}$ uniformly from $[0, P)$ and, independently, for each $a \in \{1, \dots, 2l\}$
+and each $c = p/q \in \Gamma$ in lowest terms, a uniform translation $\tau_{a,c} \in \{0, \dots, W_a -
+1\}$ and a uniform demand index $u_c \in \{1, \dots, p\}$, all independent. Let $X$ be the vector of
+the labels $Y_a^{(c)}(I_{\mathrm{pos}}, u_c; \tau_{a,c})$ over all pairs $(a, c)$, and let
+$P_{X \mid U}$ be its conditional law given $I_{\mathrm{pos}} \in U$. Call a depth-$d$ block $I$
+\emph{exceptional} if some child $C$ of $I$ satisfies $\TV(P_{X \mid C}, P_{X \mid I}) > \eta$, or if
+$\rho_I \le 2$ and some child $C$ satisfies $|\rho_C - \rho_I| > \eta$.
+
+\begin{proposition}[All-Subinterval Regularity]\label{prop:allsub}
+In the setting just described there are constants $\chi_l > 0$, depending only on $l$, and
+$P_0(l, \Gamma) < \infty$ such that the following holds whenever $P \ge P_0(l, \Gamma)$. Put
+\begin{equation*}
+  R(P) := \big\lfloor 2 l^5 2^l \log(2 + \log P) \big\rfloor + \lfloor 2l/\chi_l \rfloor.
+\end{equation*}
+There is a depth $d \in \{l, 2l, \dots, (R(P) + 1) l\}$ at which the exceptional blocks have total
+width at most $P/l$, and every non-exceptional depth-$d$ block $I$ of width $B = P/2^d$ with
+$\rho_I \le 2$ satisfies, for every integer interval $J \subseteq I$, every $c \in \Gamma$, and every
+integer $1 \le h \le B$,
+\begin{align}
+  \big|z(J) - \rho_I |J|\big| &\le \frac{7B}{l}, \label{eq:allsub-z} \\
+  \Big|F_{c,h}(J) - \frac{|J|}{B} F_{c,h}(I)\Big| &\le \frac{(5c + 8)B}{l} + 3ch.
+  \label{eq:allsub-F}
+\end{align}
+\end{proposition}
+
+\begin{IEEEproof}
+Each of the at most $2l^2$ coordinates of $X$ takes at most $2 + \log P$ values, so
+$H(X) \le 2 l^2 \log(2 + \log P)$. Let $D_d$ denote the depth-$d$ block containing
+$I_{\mathrm{pos}}$. Exactly as in the proof of Proposition~\ref{prop:regularity},
+$H(X \mid D_d) - H(X \mid D_{d+l})$ is the average over depth-$d$ blocks $I$ (weighted by $B/P$) of
+$2^{-l} \sum_C \KL(P_{X \mid C} \| P_{X \mid I})$, and by Pinsker's inequality every block with a
+child at total-variation distance more than $\eta$ contributes at least $2\eta^2 2^{-l} B/P$.
+
+Next consider the density potential $\Psi_d := \sum_I (B/P) \sqrt{\rho_I}$, the sum running over
+depth-$d$ blocks. By concavity of the square root, $\Psi_d \ge \Psi_{d+l} \ge 0$, and
+$\Psi_l \le (\sum_I (B/P) \rho_I)^{1/2} = (z_{\mathrm{tot}}/P)^{1/2} \le 1$, where $z_{\mathrm{tot}}
+\le n - M \le M \le P$ is the number of zeros in units. Let
+\begin{equation*}
+  \chi_l := \min\Big\{ \sqrt{\bar{x}} - 2^{-l} \sum_{i} \sqrt{x_i} \,:\,
+  x \in [0, 2^{l+1}]^{2^l},\ \bar{x} \le 2,\ \max_i |x_i - \bar{x}| \ge \eta \Big\},
+  \qquad \bar{x} := 2^{-l} \sum_i x_i.
+\end{equation*}
+The minimum is taken over a nonempty compact set and is positive because the square root is
+strictly concave and the $x_i$ are not all equal. A block with $\rho_I \le 2$ has children of
+density at most $2^l \rho_I \le 2^{l+1}$, so every block with $\rho_I \le 2$ and a child at density
+distance more than $\eta$ contributes at least $\chi_l B/P$ to $\Psi_d - \Psi_{d+l}$.
+
+Suppose that at depth $d = sl$ the exceptional blocks have total width exceeding $P/l$. Then either
+blocks with a distant child law cover more than $P/(2l)$, so that $H(X \mid D_d) - H(X \mid
+D_{d+l}) > 2\eta^2 2^{-l}/(2l) = 1/(l^3 2^l)$, or blocks with a distant child density cover more than
+$P/(2l)$, so that $\Psi_d - \Psi_{d+l} > \chi_l/(2l)$. Both potentials are non-increasing in $d$, the
+first telescopes to at most $H(X)$ and the second to at most $1$. Hence, provided
+$(R(P) + 2) l \le \log P$ (which holds for $P \ge P_0(l, \Gamma)$ because $R(P) = O_l(\log\log P)$),
+at most $\lfloor 2 l^5 2^l \log(2 + \log P) \rfloor$ steps $s \in \{1, \dots, R(P) + 1\}$ are of the
+first kind and at most $\lfloor 2l/\chi_l \rfloor$ are of the second kind. So some
+$s \le R(P) + 1$ gives a depth with exceptional width at most $P/l$.
+
+Now fix a non-exceptional depth-$d$ block $I$ with $\rho := \rho_I \le 2$ and an interval
+$J \subseteq I$. Let $U \subseteq J$ be the union of the children of $I$ contained in $J$, a possibly
+empty run of consecutive children. Then $J \setminus U$ consists of at most two pieces, each inside
+one child, and $|J \setminus U| < 2^{1-l} B \le 2B/l$.
+
+\emph{Zeros.} Every child has density within $\eta$ of $\rho$, so $|z(U) - \rho|U|| \le \eta|U| \le
+B/l$, and every child carries at most $(\rho + \eta) 2^{-l} B \le 3B/l$ zeros. Hence $z(J \setminus
+U) \le 6B/l$ and $\rho |J \setminus U| \le 4B/l$, which gives~\eqref{eq:allsub-z}.
+
+\emph{Progression widths.} Let $c \in \Gamma$ and $w = a 2^\ell \le B$ with $1 \le a \le 2l$. If
+$U \ne \emptyset$, the law $P_{X \mid U}$ is the average of the laws of the children in $U$, each
+within total variation $\eta$ of $P_{X \mid I}$. Applying this to the event $\{Y_a^{(c)} > \ell\}$
+and Lemma~\ref{lem:token-demand-c} on $U$ and on $I$ gives
+\begin{equation*}
+  \Big|F_{c,w}(U) - \frac{|U|}{B} F_{c,w}(I)\Big| \le c(\eta B + 2w),
+\end{equation*}
+which also holds trivially when $U = \emptyset$. At most $|J| - |U| < 2B/l$ windows of width $w$ lie
+in $J$ but not in $U$, and each contributes at most $c$ to $F_{c,w}(J)$; moreover
+$(|J| - |U|) F_{c,w}(I)/B \le 2cB/l$. Hence
+\begin{equation}\label{eq:allsub-prog}
+  \Big|F_{c,w}(J) - \frac{|J|}{B} F_{c,w}(I)\Big| \le c\Big(\frac{5B}{l} + 2w\Big).
+\end{equation}
+
+\emph{General widths.} Let $1 \le h \le B$. If $h \le 2l$, then $h$ is itself a progression width
+($a = h$, $\ell = 0$). Otherwise choose $\ell \ge 1$ with $l \le h/2^\ell < 2l$ and put $w :=
+\lfloor h/2^\ell \rfloor 2^\ell$, so that $w \le h$ and $h - w < 2^\ell \le h/l$.
+Lemma~\ref{lem:lipschitz} applied to $J$ and to $I$, with $z(J) \le z(I) \le 2B$, shows that
+replacing $h$ by $w$ changes $F_{c,\cdot}(J)$ and $F_{c,\cdot}(I)$ by at most $ch/l + 4B/l$ each.
+Combining with~\eqref{eq:allsub-prog} and $|J| \le B$,
+\begin{equation*}
+  \Big|F_{c,h}(J) - \frac{|J|}{B} F_{c,h}(I)\Big|
+  \le \frac{2ch + 8B}{l} + c\Big(\frac{5B}{l} + 2w\Big)
+  \le \frac{(5c + 8)B}{l} + 3ch,
+\end{equation*}
+using $l \ge 2$ and $w \le h$. This proves~\eqref{eq:allsub-F}.
+\end{IEEEproof}
+
+\subsection{Pair Signatures and Phase-Averaged Excess}
+
+Fix once and for all an enumeration $c_1 = 1, c_2, c_3, \dots$ of $\mathbb{Q} \cap [1, \infty)$,
+and for a \emph{stage} $l \ge 2$ put $\Gamma_l := \{c_1, \dots, c_l\}$. Classify the words by majority
+bit and count as at the start of Section~\ref{sec:direct}-A, so that every word has $M \ge n/2$ ones
+and padded length $P$. For each word let $d$ be the smallest depth provided by
+Proposition~\ref{prop:allsub} with $(l, \Gamma_l)$, put $B := P/2^d$, and split $[0, M)$ into the
+full blocks $I_1, \dots, I_{q_{\mathrm{blk}}}$, $q_{\mathrm{blk}} := \lfloor M/B \rfloor$, and the
+remainder $I_{\mathrm{rem}} := [q_{\mathrm{blk}} B, M)$. Call a full block $I$ \emph{good} if it is
+not exceptional and $\rho_I \le 2$. For a good block put
+\begin{equation*}
+  v_I := \max\bigl(\{0\} \cup \{1 \le h \le B : F_{1,h}(I) \ge B/4\}\bigr),
+\end{equation*}
+so that
+\begin{equation}\label{eq:pair-cutoff}
+  F_{1,h}(I) < \frac{B}{4} \qquad \text{for all integers } h \in (v_I, B].
+\end{equation}
+The \emph{pair signature} of a word records the majority bit, $M$, $g_{\mathrm{lead}}$, $d$, and
+$z(I_{\mathrm{rem}})$, and, for every full block $I$, its exceptional flag and $z(I)$, together with
+$v_I$ and, when $v_I > 0$, the numbers $F_{c, v_I}(I)$ for all $c \in \Gamma_l$ whenever $I$ is good.
+
+\begin{lemma}[Pair Signature Count]\label{lem:pair-count}
+For every stage $l \ge 2$ and all sufficiently large $n$, the number of pair signatures is at most
+$2^{(\log n)^{A_l^\circ}}$, where $A_l^\circ := 2 l^6 2^l + 2$.
+\end{lemma}
+
+\begin{IEEEproof}
+The global data take at most $2(n + 1)^4$ values. The number of full blocks is at most
+$2^d \le 2^{(R(P) + 1) l} \le C_l (2 + \log(2n))^{2 l^6 2^l}$ with $C_l$ depending only on $l$,
+because $P < 2M \le 2n$. For $c = p/q \in \Gamma_l$ in lowest terms, the number
+$q v F_{c,v}(I) = \sum (p v - q z)_+$, summed over windows of width $v$ in $I$, is an integer in
+$\{0, \dots, p n^2\}$. Hence each block admits at most $n^{C'_l}$ records for large $n$, with $C'_l$
+depending only on $l$. The base-$2$ logarithm of the number of signatures is therefore
+$O_l\big((\log n)^{1 + 2 l^6 2^l}\big) \le (\log n)^{A_l^\circ}$ for large $n$.
+\end{IEEEproof}
+
+For a good block $I$ with $v := v_I > 0$ and a real number $\beta \ge 0$, define the
+\emph{normalized excess}
+\begin{equation}\label{eq:H-def}
+  \mathcal{H}_\beta(I) := \rho_I - 1 - \beta + \frac{F_{1+\beta, v}(I)}{B}.
+\end{equation}
+Within a pair-signature class, $v_I$ and $\mathcal{H}_\beta(I)$ (for $1 + \beta \in \Gamma_l$) are
+common to all words. For a word $w$, an interval $Q \subseteq I$, and a phase
+$\phi \in \{0, \dots, v - 1\}$, let $\mathcal{C}_\phi(Q)$ be the set of complete cells
+$[\min Q + \phi + iv, \min Q + \phi + (i + 1)v) \subseteq Q$ ($i \ge 0$), let
+$e_w(C) := (z_w(C) - v)_+$ be the \emph{excess} of a cell, and define the phase-averaged truncated
+excess
+\begin{equation*}
+  X_\beta(w; Q) := \frac{1}{v} \sum_{\phi = 0}^{v - 1} \sum_{C \in \mathcal{C}_\phi(Q)}
+  \big(e_w(C) - \beta v\big)_+.
+\end{equation*}
+
+\begin{lemma}[Phase-Averaged Excess]\label{lem:phase-excess}
+Let $I$ be a good block of a word $w$ with $v := v_I > 0$, and let $\beta \ge 0$ satisfy
+$1 + \beta \in \Gamma_l$. Then for every interval $Q \subseteq I$,
+\begin{equation}\label{eq:phase-excess}
+  \big|X_\beta(w; Q) - |Q|\, \mathcal{H}_\beta(I)\big|
+  \le E_\beta := \frac{(34 + 5\beta)B}{l} + (8 + 4\beta) v.
+\end{equation}
+Moreover, $\beta \mapsto \mathcal{H}_\beta(I)$ is non-increasing and $1$-Lipschitz on $[0, \infty)$,
+$x_I + 1/4 \le \mathcal{H}_0(I) \le \rho_I$ with $x_I := \rho_I - 1$, and if $x_I > -0.181$ and
+$l \ge 110$, then $v < 110 B/l$.
+\end{lemma}
+
+\begin{IEEEproof}
+Averaging over the $v$ phases counts every width-$v$ window of $Q$ exactly once, and
+$(e - \beta v)_+ = (z - (1 + \beta)v)_+$ for $\beta \ge 0$. Writing $t_+ = t + (-t)_+$,
+\begin{equation*}
+  X_\beta(w; Q) = \frac{1}{v} \sum_{[y, y + v) \subseteq Q} \big(z([y, y + v)) - (1 + \beta)v\big)
+  + F_{1 + \beta, v}(Q).
+\end{equation*}
+In the first sum, a unit of $Q$ lies in exactly $v$ windows unless it is among the first or last
+$v - 1$ units of $Q$; by~\eqref{eq:allsub-z} and $\rho_I \le 2$ these units carry at most
+$4v + 14B/l$ zeros. The number of windows lies in $[|Q| - v, |Q|]$. Hence the first sum equals
+$z(Q) - (1 + \beta)|Q|$ up to an error of at most $4v + 14B/l + (1 + \beta)v$.
+By~\eqref{eq:allsub-z}, $|z(Q) - \rho_I |Q|| \le 7B/l$, and by~\eqref{eq:allsub-F} with
+$c = 1 + \beta$ and $h = v$, $F_{1+\beta,v}(Q)$ differs from $|Q| F_{1+\beta,v}(I)/B$ by at most
+$(13 + 5\beta)B/l + 3(1 + \beta)v$. Adding the three errors gives~\eqref{eq:phase-excess}.
+
+The map $c \mapsto F_{c,v}(I)$ is convex and piecewise linear, with slope equal to the number of
+windows of zero count below $cv$, which lies in $[0, B]$; hence $\mathcal{H}_\beta(I)$ has slope in
+$[-1, 0]$. By the definition of $v_I$, $\mathcal{H}_0(I) = x_I + F_{1,v}(I)/B \ge x_I + 1/4$, and
+$F_{1,v}(I) \le B$ gives $\mathcal{H}_0(I) \le \rho_I$. Finally, let $110B/l \le h \le B$. Every
+window of width $h$ in $I$ contains at least $\rho_I h - 7B/l$ zeros by~\eqref{eq:allsub-z}, so
+$F_{1,h}(I) \le h^{-1} B \big((1 - \rho_I)_+ h + 7B/l\big) \le \big((-x_I)_+ + 7/110\big)B
+< (0.181 + 0.064)B < B/4$. Thus $v < 110B/l$.
+\end{IEEEproof}
+
+\subsection{Direct Matching Within a Block}
+
+For two words and a full block $I$, write $\LCS_I(w_1, w_2)$ for the LCS of the subwords of $w_1$
+and $w_2$ formed by the units in $I$. Blocks of a signature class occupy the same unit coordinates
+in all its words, so common subsequences found in the leading zeros, in different blocks, and in
+the remainder can be concatenated.
+
+\begin{lemma}[Direct Matching]\label{lem:pair-direct}
+Let $\mathcal{C}'$ be a pair-signature class, $I$ a good block with $v := v_I > 0$, and $k > 0$ with
+$1 + k \in \Gamma_l$. If $W_1, W_2$ are drawn independently and uniformly from $\mathcal{C}'$, then
+\begin{equation*}
+  \E\big[\LCS_I(W_1, W_2)\big]
+  \ge B + \frac{B}{k}\Big(\Big[\mathcal{H}_0(I) - \mathcal{H}_k(I) - \frac{E_0 + E_k}{B}\Big]_+\Big)^2.
+\end{equation*}
+\end{lemma}
+
+\begin{IEEEproof}
+Draw a phase $\phi$ uniformly from $\{0, \dots, v - 1\}$, independently of the words. In each cell
+$C \in \mathcal{C}_\phi(I)$ match $0^{\min(z_{W_1}(C), z_{W_2}(C))}$ if both excesses are positive
+and $1^v$ otherwise, and match the $1$ of every unit outside these cells. This common subsequence has
+length at least $B + \sum_C \min(s_1(C), s_2(C))$ with $s_a(C) := \min(e_{W_a}(C), k v)$. For
+$t \in (0, kv]$ let $\pi_C(t) := \Prob(s_{W}(C) \ge t)$ for $W$ uniform on $\mathcal{C}'$. By
+independence, the expected gain for fixed $\phi$ is $\sum_C \int_0^{kv} \pi_C(t)^2\, dt$, which by
+the Cauchy--Schwarz inequality is at least $(\sum_C \int_0^{kv} \pi_C)^2 / (kB)$, since the cells
+have total width at most $B$. Averaging over $\phi$ and applying Jensen's inequality, the expected
+gain is at least $(\E_W[X_0(W; I) - X_k(W; I)])^2/(kB)$, because $\min(e, kv) = e - (e - kv)_+$.
+Lemma~\ref{lem:phase-excess} with $Q = I$ completes the proof.
+\end{IEEEproof}
+
+\subsection{Two-Ended Matching Within a Block}
+
+\begin{lemma}[Two-Ended Matching]\label{lem:two-ended}
+Let $\mathcal{C}'$, $I$, and $v := v_I > 0$ be as in Lemma~\ref{lem:pair-direct}, with
+$x_I > -0.181$. Let $k \in (0, 2]$ and $\beta > 0$ satisfy $1 + k, 1 + k + \beta \in \Gamma_l$, let
+$\tau \in (0, 1/8)$, and let $\nu \ge 1$ be an integer. Put
+\begin{equation*}
+  \mathcal{V} := \frac{\mathcal{H}_k(I) - \mathcal{H}_{k+\beta}(I)}{\beta}, \quad
+  \mathcal{S} := \mathcal{H}_k(I) + k\mathcal{V}, \quad
+  u := \frac{1 - 2\tau}{2 + \mathcal{S}}, \quad
+  \Omega := 2u\Big[1 + \frac{3}{4}(\mathcal{S} - \beta) - \frac{\mathcal{V}}{4}\Big].
+\end{equation*}
+There is a constant $c_\circ = c_\circ(k, \beta, \tau, \nu)$ such that, whenever $l \ge c_\circ$ and
+$B \ge l$, every two words $W_1, W_2 \in \mathcal{C}'$ satisfy
+\begin{equation*}
+  \LCS_I(W_1, W_2) \ge \Big(\Omega - \frac{384}{\nu \tau^2} - \frac{c_\circ}{l}\Big) B.
+\end{equation*}
+\end{lemma}
+
+\begin{IEEEproof}
+Throughout the proof, $O_\circ(\cdot)$ hides constants depending only on $(k, \beta, \tau, \nu)$,
+and $l$ is assumed large in terms of these parameters.
+
+\emph{Parameters.} By Lemma~\ref{lem:phase-excess}, $0 \le \mathcal{V} \le 1$ and
+$\mathcal{S} \le \mathcal{H}_0(I) + k \le 4$; also $B\mathcal{H}_k(I) \ge X_k(W_1; I) - E_k \ge -E_k$.
+Since $v < 110B/l$, every $E_{\beta'}$ with $\beta' \le k + \beta$ is at most
+$E := (34 + 5(k + \beta) + 110(8 + 4(k + \beta)))B/l = O_\circ(B/l)$. Hence $|\mathcal{S}| \le 4$
+and $2 + \mathcal{S} \ge 2 - 4\tau$, so $0 < u \le 1/2$.
+
+\emph{Marks.} Let $Q_0$ be the first $\lfloor uB \rfloor$ units of $I$, split into $\nu$ consecutive
+pieces $Q_1, \dots, Q_\nu$ whose lengths differ by at most one. Draw independently for each piece a
+uniform phase $\phi_i$, and mark each cell $C \in \mathcal{C}_{\phi_i}(Q_i)$ independently with
+probability $p(C) := \min\{1, (e(C) - kv)_+/(\beta v)\}$, where $e(C) := e_{W_1}(C)$. Marked cells
+satisfy $e(C) > kv > 0$. Let $W_{\mathrm m}$ and $E_{\mathrm m}$ denote the total width and the total
+excess of the marked cells. Since $v p(C) = [(e - kv)_+ - (e - (k+\beta)v)_+]/\beta$ and
+$0 \le (e - kv)_+ (1 - p(C)) \le \beta v$ for every cell, and since $e\,p(C) = (e - kv)_+ p(C) + kv\,
+p(C)$, Lemma~\ref{lem:phase-excess} applied to each piece gives
+\begin{equation}\label{eq:marks-mean}
+  \E[W_{\mathrm m}] \le \lfloor uB \rfloor \mathcal{V} + \Lambda, \qquad
+  \lfloor uB \rfloor (\mathcal{S} - \beta) - \Lambda \le \E[E_{\mathrm m}]
+  \le \lfloor uB \rfloor \mathcal{S} + \Lambda,
+\end{equation}
+with $\Lambda := \nu(1 + 2(1 + k)/\beta) E = O_\circ(B/l)$. The excesses marked in different pieces
+are independent, and the piece $Q_i$ contributes at most $z_{W_1}(Q_i) \le 2|Q_i| + 7B/l \le B/\nu
++ 9B/l$ by~\eqref{eq:allsub-z}, $u \le 1/2$, and $B \ge l$. By Chebyshev's inequality, the event
+$G_1 := \{E_{\mathrm m} \le \E[E_{\mathrm m}] + \tau B/4\}$ satisfies
+\begin{equation*}
+  \Prob(G_1^c) \le \frac{16 \nu (B/\nu + 9B/l)^2}{(\tau B)^2}
+  \le \frac{32}{\nu \tau^2} + \frac{2592\, \nu}{\tau^2 l^2}.
+\end{equation*}
+
+\emph{Left traversal.} Let $T := \lfloor \tau B \rfloor$ and let $s_1$ be uniform on
+$\{0, \dots, T\}$, independent of the marks. The left traversal reads the units of $Q_0$ in $W_1$ (the
+\emph{leader}) in order and the units of $I$ in $W_2$ (the \emph{follower}) in order, starting after
+the first $s_1$ of them. An unmarked leader unit is matched with the next follower unit through its
+$1$. A marked cell $C$ consumes its $v$ leader units and \emph{reserves} the next $h_C := v + e(C)$
+follower units, contributing $0^{\min\{h_C, z_{W_2}(\text{reservation})\}}$. Every step consumes the
+same number of units whatever its outcome. The leader consumes $\lfloor uB \rfloor$ units, the
+follower consumes $s_1 + \lfloor uB \rfloor - W_{\mathrm m} + \sum_C h_C = s_1 + \lfloor uB \rfloor +
+E_{\mathrm m}$ units, and the output has length
+$\mathrm{Len}_1 = \lfloor uB \rfloor + E_{\mathrm m} - \sum_C \Delta_C$ with shortfalls
+$\Delta_C := (h_C - z_{W_2}(\text{reservation}))_+$.
+
+\emph{Right traversal and absence of crossing.} The right traversal is the mirror image: $W_2$ leads
+on its last $\lfloor uB \rfloor$ units of $I$, read backwards, and $W_1$ follows backwards from the
+right end of $I$ after a skip $s_2$, with independent phases, marks, and skip; $G_2$ is defined
+likewise. Reversing the order of its output pieces turns it into a forward common subsequence. On
+$G_1 \cap G_2$, the word $W_1$ consumes its first $\lfloor uB \rfloor$ units as leader and, by the
+mirror of~\eqref{eq:marks-mean}, at most $T + \lfloor uB \rfloor + \lfloor uB \rfloor \mathcal{S} +
+\Lambda + \tau B/4 \le (\tau + u + u\mathcal{S} + \tau/4)B + \Lambda + 4$ of its last units as
+follower. Since $(2 + \mathcal{S})u = 1 - 2\tau$, the total is at most $(1 - 3\tau/4)B + \Lambda + 4
+\le B$, and the same holds for $W_2$. Hence on $G_1 \cap G_2$ the left output followed by the
+reversed right output is a common subsequence of the two block subwords: its pieces occupy disjoint,
+increasing unit ranges in both words. On the complement we use the empty subsequence.
+
+\emph{Expected shortfall.} Condition on the left phases and marks, on the event $G_1$. The number of
+follower units consumed before a marked cell $C$, apart from the skip, is a number $c_C$ determined by
+the marks. Hence the reservation of $C$ is $[\min I + c_C + s_1, \min I + c_C + s_1 + h_C)$, and the
+$T + 1$ possible reservations are exactly the windows of width $h_C$ in
+$J_C := [\min I + c_C, \min I + c_C + T + h_C)$, which lies in $I$ on $G_1$. Therefore
+$\E[\Delta_C \mid \text{marks}] = h_C F^{(W_2)}_{1, h_C}(J_C)/(T + 1)$. Here $v < h_C \le v + z(C) \le
+3v + 7B/l < 337B/l \le B$, so~\eqref{eq:pair-cutoff} for $W_2$ (recall that $v_I$ is common to the
+class) and~\eqref{eq:allsub-F} give $F_{1,h_C}(J_C) \le (T + h_C)/4 + 13B/l + 3h_C$. Since
+$T + 1 \ge \tau B$,
+\begin{equation*}
+  \E[\Delta_C \mid \text{marks}] \le h_C\Big(\frac{1}{4} + \frac{13B/l + 4h_C}{\tau B}\Big)
+  \le D_l\, h_C, \qquad D_l := \frac{1}{4} + \frac{1361}{\tau l}.
+\end{equation*}
+As $\sum_C h_C = W_{\mathrm m} + E_{\mathrm m}$, on $G_1$ we obtain
+$\E[\mathrm{Len}_1 \mid \text{marks}] \ge \lfloor uB \rfloor + (1 - D_l) E_{\mathrm m} - D_l
+W_{\mathrm m}$.
+
+\emph{Averaging.} The last right-hand side has absolute value at most $5B$, because
+$E_{\mathrm m} \le z(Q_0) \le 3B$ and $W_{\mathrm m} \le B$. Using~\eqref{eq:marks-mean},
+$D_l - 1/4 = O_\circ(1/l)$, and $|\mathcal{S}|, \mathcal{V}, \beta = O_\circ(1)$,
+\begin{equation*}
+  \E[\mathrm{Len}_1 \Ind_{G_1}]
+  \ge uB\Big[1 + \frac{3}{4}(\mathcal{S} - \beta) - \frac{\mathcal{V}}{4}\Big]
+  - 5B\, \Prob(G_1^c) - O_\circ(B/l).
+\end{equation*}
+The quantity $\mathrm{Len}_1 \Ind_{G_1} \in [0, B]$ depends only on the randomness of the left
+traversal, which is independent of $G_2$; hence $\E[\mathrm{Len}_1 \Ind_{G_1 \cap G_2}] \ge
+\E[\mathrm{Len}_1 \Ind_{G_1}] - B\, \Prob(G_2^c)$, and symmetrically for the right output. Adding the
+two sides and inserting the bound on $\Prob(G_i^c)$ gives an expected common subsequence length of
+at least $\Omega B - 12B \cdot 32/(\nu\tau^2) - O_\circ(B/l)$. Some realization attains the
+expectation.
+\end{IEEEproof}
+
+\subsection{The Block Lemma and the Proof of Theorem~\ref{thm:pair}}
+
+\begin{proposition}[Block Lemma]\label{prop:block}
+For every rational $\theta \in (0, 1/100)$ there is $l_0(\theta)$ such that for every stage
+$l \ge l_0(\theta)$, all sufficiently large $n$ (depending on $l$), every pair-signature class
+$\mathcal{C}'$ at stage $l$, and every good block $I$ of $\mathcal{C}'$,
+\begin{equation*}
+  \E\big[\LCS_I(W_1, W_2)\big] \ge (1 + r + \alpha x_I - \theta) B,
+\end{equation*}
+where $W_1, W_2$ are independent and uniform on $\mathcal{C}'$.
+\end{proposition}
+
+\begin{IEEEproof}
+Write $x := x_I$, $\rho := \rho_I$, and $y := r + \alpha x$. If $y \le \theta$, matching the $1$s
+gives $B \ge (1 + y - \theta)B$. If $x \ge y - \theta$, matching the zeros, whose number $\rho B$ in
+$I$ is common to the class, gives $(1 + x)B \ge (1 + y - \theta)B$. Assume neither holds. Then
+$y < r + \alpha y$, so $y < y_{\max}$, and $x = (y - r)/\alpha > -r/\alpha > -0.181$.
+
+If $v_I = 0$, then $F_{1,1}(I) < B/4$, so every word has more than $3B/4$ nonempty gaps in $I$.
+Matching the $1$ of every unit and adding a $0$ whenever both gaps are nonempty gives, by the
+Cauchy--Schwarz inequality, $\E[\LCS_I] \ge B + \sum_{i \in I} \Prob(g_i(W) \ge 1)^2 \ge (1 +
+9/16)B > (1 + y)B$.
+
+Let $v_I > 0$. Put $\xi := \beta := \theta/4$, $\tau := \theta/40$, choose an integer
+$\nu \ge 1536/(\theta\tau^2)$, and let $\mathcal{K} := \{1 + i\xi : 0 \le i \le \lceil 0.06/\xi
+\rceil\}$. Choose $l_0(\theta) \ge 110$ so large that $\Gamma_{l_0(\theta)}$ contains $1 + k$ and
+$1 + k + \beta$ for every $k \in \mathcal{K}$, and that for every $k \in \mathcal{K}$ and
+$l \ge l_0(\theta)$ we have $l \ge c_\circ(k, \beta, \tau, \nu)$, $c_\circ/l \le \theta/4$, and
+$(E_0 + E_k)/B \le \theta/4$ (possible since $v < 110B/l$). Take $n$ so large that $B \ge l$.
+
+Put $y_2 := y - \theta/2 \in (\theta/2, y_{\max})$, $k_2 := 1/(1 - 2y_2) \in (1, 1.06)$, and
+$z_2 := \sqrt{k_2 y_2}$, and choose $k \in \mathcal{K}$ with $|k - k_2| \le \xi$. Write
+$\mathcal{H}_\beta$ for $\mathcal{H}_\beta(I)$. If $([\mathcal{H}_0 - \mathcal{H}_k - \theta/4]_+)^2
+\ge k(y - \theta)$, Lemma~\ref{lem:pair-direct} gives $\E[\LCS_I] \ge (1 + y - \theta)B$. Otherwise,
+by Lemma~\ref{lem:phase-excess},
+\begin{equation*}
+  \mathcal{H}_k \ge \mathcal{H}_0 - \frac{\theta}{4} - \sqrt{k(y - \theta)}
+  \ge x + \frac{1}{4} - \frac{\theta}{4} - \sqrt{k y_2}.
+\end{equation*}
+By~\eqref{eq:tangent} at $y_2$, $x + 1/4 = 1/4 + (y_2 - r)/\alpha + \theta/(2\alpha) \ge f(y_2) +
+\theta/(2\alpha) = z_2 + 4z_2^2 + \theta/(2\alpha)$; moreover $\sqrt{k y_2} \le z_2 +
+\sqrt{y_2}\,|\sqrt{k} - \sqrt{k_2}| \le z_2 + 0.09\xi$. Since $1/(2\alpha) > 3.97$, we get
+\begin{equation}\label{eq:Hk-lower}
+  \mathcal{H}_k \ge \frac{4y_2}{1 - 2y_2} + 3.69\,\theta.
+\end{equation}
+We now show $\Omega \ge 1 + y_2$; then Lemma~\ref{lem:two-ended} and the choices of $\nu$ and
+$l_0(\theta)$ give $\E[\LCS_I] \ge (1 + y_2 - \theta/2)B = (1 + y - \theta)B$. Let
+$\mathfrak{B} := 1 + \frac{3}{4}(\mathcal{S} - \beta) - \mathcal{V}/4$. Since $\mathcal{S} \le
+\mathcal{H}_0 + k \le 3.07$, we have $4\tau \max(\mathfrak{B}, 0) \le 13.3\tau$, so
+$\Omega \ge 1 + y_2$ follows from
+$2\mathfrak{B} - 13.3\tau \ge (1 + y_2)(2 + \mathcal{S})$, that is, from
+\begin{equation*}
+  \Big(\frac{1}{2} - y_2\Big)\mathcal{S} - \frac{\mathcal{V}}{2}
+  \ge 2y_2 + \frac{3}{2}\beta + 13.3\,\tau.
+\end{equation*}
+Because $(1/2 - y_2)k_2 = 1/2$, $0 \le \mathcal{V} \le 1$, and $|k - k_2| \le \xi$, the left-hand
+side is at least $(1/2 - y_2)\mathcal{H}_k - \xi/2$. By~\eqref{eq:Hk-lower} and
+$1/2 - y_2 > 0.47$, it is at least $2y_2 + 1.73\theta - \xi/2$, whereas
+$\frac{3}{2}\beta + 13.3\tau + \frac{\xi}{2} \le 0.84\,\theta$.
+\end{IEEEproof}
+
+The order of limits is thus explicit: $\theta$ determines $(\xi, \beta, \tau, \nu)$ and the finite
+grid $\mathcal{K}$; these determine the stage $l_0(\theta)$; and $n$ is taken large last.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:pair}]
+It suffices to treat rational $\varepsilon \in (0, 1/100)$. Put $\theta := \varepsilon/4$, fix a
+stage $l \ge \max(l_0(\theta), 8/\varepsilon)$, and set $A := A_l^\circ + 1$. Let $n$ be large
+enough for Proposition~\ref{prop:allsub} (with $\Gamma_l$), Lemma~\ref{lem:pair-count}, and
+Proposition~\ref{prop:block}, for $B \ge l$ at every admissible depth, and for
+$2^{(\log n)^A - (\log n)^{A_l^\circ}} \ge l$. Given $\mathcal{C}$ with
+$|\mathcal{C}| > 2^{(\log n)^A}$, let $\mathcal{C}'$ be a largest pair-signature class; then
+$|\mathcal{C}'| \ge l$. Draw $W_1, W_2$ independently and uniformly from $\mathcal{C}'$.
+
+Concatenating $0^{g_{\mathrm{lead}}}$, a common subsequence in every full block, and
+$1^{|I_{\mathrm{rem}}|}$ or $0^{z(I_{\mathrm{rem}})}$ in the remainder, we bound the expected LCS
+piece by piece against the target $(1 + r + \alpha x)\cdot(\text{width})$, where $x$ is the density
+of the piece minus one. Good blocks lose at most $\theta B$ by Proposition~\ref{prop:block}. A block
+with $\rho_I > 2$ gives $\rho_I B \ge (1 + r + \alpha x_I)B$ by matching zeros, because
+$(1 - \alpha)x_I > 1 - \alpha > r$. Exceptional blocks and the remainder give
+$\max(1, \rho)\cdot(\text{width}) \ge (1 + \alpha x)\cdot(\text{width})$, losing at most $r$ per
+unit; their total width is at most $P/l + B \le 4M/l$. Summing the targets, using $\sum x \cdot
+(\text{width}) = (n - M - g_{\mathrm{lead}}) - M$,
+\begin{align*}
+  \E\big[\LCS(W_1, W_2)\big]
+  &\ge g_{\mathrm{lead}} + (1 + r)M + \alpha(n - 2M - g_{\mathrm{lead}}) - \theta M - \frac{4rM}{l} \\
+  &= \frac{1 + r}{2}n + \Big(M - \frac{n}{2}\Big)(1 + r - 2\alpha) + (1 - \alpha)g_{\mathrm{lead}}
+     - \Big(\theta + \frac{4r}{l}\Big)M \\
+  &\ge \Big(\frac{1 + r}{2} - \theta - \frac{1}{l}\Big)n.
+\end{align*}
+On the other hand, $\Prob(W_1 = W_2) \le 1/l$. If no two distinct words of $\mathcal{C}'$ had a common
+subsequence of length at least $((1 + r)/2 - \varepsilon)n$, the expectation would be at most
+$((1 + r)/2 - \varepsilon + 1/l)n$. Since $\theta + 2/l \le \varepsilon/2 < \varepsilon$, this is a
+contradiction.
+\end{IEEEproof}
+
 \section{Proofs of Theorems~\ref{thm:explicit} and~\ref{thm:qary} and Corollary~\ref{cor:shortening}}\label{sec:consequences}
 
 \begin{IEEEproof}[Proof of Theorem~\ref{thm:explicit}]
-We verify that the parameters in~\eqref{eq:rj-def} (and $r_2 = 133/50000$) satisfy~\eqref{eq:param-side}
-and~\eqref{eq:master}.
+We first verify that, for $j \ge 3$, the parameters in~\eqref{eq:rj-def}
+satisfy~\eqref{eq:param-side} and~\eqref{eq:master}.
 
-\emph{Case $j = 2$:} Take $m = 11/32$, $D = 7/50$, $t = 7/25$, and $r = r_2 = 133/50000$. Then
-$b = (1 - m)/2 = 21/64$ and $S = m D = 77/1600$, so $t + S = \frac{448 + 77}{1600} = \frac{525}{1600}
-= \frac{21}{64} = b$. Further, $\lambda = \frac{D}{2t} = \frac{1}{4}$, $c = \frac{1}{2} - \frac{1}{4}
-= \frac{1}{4} > 0$, $k = \frac{\lambda}{c} = 1 \in (0, 1]$, and $k(1 - D) = 43/50 \ge 7/50 = D$. For
-the master inequality~\eqref{eq:master}, the left-hand side is
-\begin{equation*}
-  m D - \left(2m + 2 + \frac{1}{c}\right) r
-  = \frac{77}{1600} - \frac{107}{16}\cdot \frac{133}{50000}
-  = \frac{38500 - 14231}{800000}
-  = \frac{24269}{800000} > 0,
-\end{equation*}
-and the difference between the squares of the left- and right-hand sides is
-\begin{equation*}
-  \left(\frac{24269}{800000}\right)^2 - \frac{11}{32}\cdot\frac{133}{50000}
-  = \frac{588984361 - 585200000}{640000000000}
-  = \frac{3784361}{640000000000} > 0,
-\end{equation*}
-verifying~\eqref{eq:master}.
-
-\emph{Case $j \ge 3$:} Take $m = m_j = 2^{-\lfloor \log j \rfloor - 1}$, $t = t_j = 1/2 - m$,
+Take $m = m_j = 2^{-\lfloor \log j \rfloor - 1}$, $t = t_j = 1/2 - m$,
 $D := t / [j^2(j - 1)]$, and $r = r_j$ from~\eqref{eq:rj-def}. Note that $m \in [\frac{1}{2j},
 \frac{1}{j})$ is dyadic, $b = \frac{1 - m}{2} = t + \frac{m}{2}$, and $S = m D < m / 2$, so
 $t + S < b$. We compute $\lambda = \frac{(j-1)D}{t} = \frac{1}{j^2}$, $c = \frac{1}{j} - \frac{1}{j^2}
@@ -1238,7 +1754,7 @@ Since $j \ge 3$ implies $2j + 3 \le 3j$ and $j - 1 \ge 2$, we have
 $(2j + 3) j \le 3 j^2 < 4 j^4 = (2 j^2)^2 \le (2 j^2)^{j-1}$, so
 $(2m + 2 + 1/c) r_j < \frac{1}{j} m D$, confirming~\eqref{eq:master}.
 
-\emph{Zero-rate thresholds and list-size divergence:} By Theorem~\ref{thm:parametric}, for all
+\emph{Zero-rate thresholds for $L \ge 2$:} By Theorem~\ref{thm:parametric}, for all
 sufficiently large $n$, any binary family of size $> 2^{(\log n)^{A_j}}$ contains $j = L + 1$
 distinct words with integer common subsequence length $L_{\mathrm{com}} \ge (1 + r_j)n/2$. Because
 $L_{\mathrm{com}}$ is an integer,
@@ -1251,8 +1767,20 @@ $L_{\mathrm{com}}$ is an integer,
 for every $\delta \in [\delta_L, 1]$. Truncating this common subsequence to length
 $n - \lfloor \delta n \rfloor$ violates $(\lfloor \delta n \rfloor, L)$-list-decodability. Thus
 $M_{2,\mathrm{del}}^{(L)}(n, \lfloor \delta n \rfloor) \le 2^{(\log n)^{A_{L+1}}}$ for large $n$,
-so $R_L(\delta) = 0$ for all $\delta \ge \delta_L$. At $L = 1$, $\delta_1 = (1 - 133/50000)/2 =
-49867/100000 = 0.49867$.
+so $R_L(\delta) = 0$ for all $\delta \ge \delta_L$.
+
+\emph{Unique decoding ($L = 1$):} Fix $\delta \in (\delta_1, 1]$ and put
+$\varepsilon := (\delta - \delta_1)/2 > 0$. Since $(1 + r_2)/2 = 1 - \delta_1$,
+Theorem~\ref{thm:pair} shows that for $n \ge n_0(\varepsilon)$ every binary family of size
+$> 2^{(\log n)^{A(\varepsilon)}}$ contains two distinct words with a common subsequence of length at
+least $(1 - \delta_1 - \varepsilon)n = (1 - \delta + \varepsilon)n \ge n - \lfloor \delta n \rfloor$
+once $\varepsilon n \ge 1$. Truncating it to length $n - \lfloor \delta n \rfloor$ violates unique
+decodability, so $M_{2,\mathrm{del}}^{(1)}(n, \lfloor \delta n \rfloor) \le 2^{(\log n)^{A(\delta)}}$
+with $A(\delta) := A(\varepsilon)$, and $R_1(\delta) = 0$. Hence $\delta^* \le \delta_1 = (1 -
+r_2)/2 = (165 + 4\sqrt{5})/356$, and Lemma~\ref{lem:scalars} gives $\delta_1 < 0.488608$ and
+$\gamma_2 = r_2/2 > 0.01139$.
+
+\emph{List-size divergence:}
 
 For~\eqref{eq:gamma-asymp}, using $\frac{1}{2j} \le m_j < \frac{1}{j}$ and $t_j = 1/2 - m_j \to 1/2$:
 \begin{equation*}
@@ -1261,41 +1789,50 @@ For~\eqref{eq:gamma-asymp}, using $\frac{1}{2j} \le m_j < \frac{1}{j}$ and $t_j 
   \xrightarrow[j \to \infty]{} 1 \cdot 1 \cdot \frac{1}{2} = \frac{1}{2}.
 \end{equation*}
 Finally, if positive rate is achieved with list size $L = j - 1$ at deletion fraction
-$\delta = 1/2 - \varepsilon$, part~(1) forces $\varepsilon > \gamma_j$. Taking natural logarithms
-yields
+$\delta = 1/2 - \varepsilon$, part~(1) forces $\delta \le \delta_L$, that is,
+$\varepsilon \ge \gamma_j$. Taking natural logarithms yields
 \begin{equation*}
-  \ln(1/\varepsilon) < \ln(1/\gamma_j) = \big(2 + o(1)\big) j \ln j
+  \ln(1/\varepsilon) \le \ln(1/\gamma_j) = \big(2 + o(1)\big) j \ln j
   \qquad (j \to \infty).
 \end{equation*}
 Write $X := \ln(1/\varepsilon) \to \infty$ as $\varepsilon \downarrow 0$ (which forces $j \to \infty$).
 If $j \ge X$, then $L = j - 1 \ge X - 1$ already exceeds $\frac{X}{2\ln X}$. Otherwise $j < X$, so
-$\ln j < \ln X$, whence $X < (2 + o(1)) j \ln X$, giving
+$\ln j < \ln X$, whence $X \le (2 + o(1)) j \ln X$, giving
 $L = j - 1 \ge (1/2 - o(1)) X / \ln X$, which is~\eqref{eq:list-divergence}.
 \end{IEEEproof}
 
 \begin{IEEEproof}[Proof of Corollary~\ref{cor:shortening}]
-For $\delta = 0$ or $\delta = \delta_L$ the claim is immediate. Fix $0 < \delta < \delta_L$ and let
-$\mathcal{C} \subseteq \{0, 1\}^n$ be a $(\lfloor \delta n \rfloor, L)$-list-decodable code. Set
-$m_n := \lfloor (\delta / \delta_L) n \rfloor$. Partitioning $\mathcal{C}$ according to the prefix
-of length $n - m_n$ yields a subcode $\mathcal{C}'$ of size at least $|\mathcal{C}| / 2^{n - m_n}$
-whose codewords share a common prefix of length $n - m_n$. Since
-$\lfloor \delta_L m_n \rfloor \le \lfloor \delta n \rfloor$, the length-$m_n$ suffixes of
-$\mathcal{C}'$ are $(\lfloor \delta_L m_n \rfloor, L)$-list-decodable: any common subsequence of
-length $m_n - \lfloor \delta_L m_n \rfloor$ shared by $L + 1$ suffixes could be truncated to
+For $\delta = 0$ the claim is trivial. Fix $0 < \delta \le \delta_L$ and any $\delta' \in
+(\delta_L, 1)$; by Theorem~\ref{thm:explicit}(1) there is $A' < \infty$ with
+$M_{2,\mathrm{del}}^{(L)}(m, \lfloor \delta' m \rfloor) \le 2^{(\log m)^{A'}}$ for all large $m$.
+Let $\mathcal{C} \subseteq \{0, 1\}^n$ be a $(\lfloor \delta n \rfloor, L)$-list-decodable code and
+set $m_n := \lfloor (\delta / \delta') n \rfloor$. Partitioning $\mathcal{C}$ according to the
+prefix of length $n - m_n$ yields a subcode $\mathcal{C}'$ of size at least
+$|\mathcal{C}| / 2^{n - m_n}$ whose codewords share a common prefix of length $n - m_n$. Since
+$\lfloor \delta' m_n \rfloor \le \lfloor \delta n \rfloor$, the length-$m_n$ suffixes of
+$\mathcal{C}'$ are $(\lfloor \delta' m_n \rfloor, L)$-list-decodable: any common subsequence of
+length $m_n - \lfloor \delta' m_n \rfloor$ shared by $L + 1$ suffixes could be truncated to
 $m_n - \lfloor \delta n \rfloor$ and prepended with the common prefix to form a common subsequence
-of length $n - \lfloor \delta n \rfloor$ of the full codewords. By Theorem~\ref{thm:explicit}(1),
-$|\mathcal{C}'| \le 2^{(\log m_n)^{A_{L+1}}}$ for all large $n$, so
+of length $n - \lfloor \delta n \rfloor$ of the full codewords. Hence
+$|\mathcal{C}'| \le 2^{(\log m_n)^{A'}}$ for all large $n$, so
 \begin{equation*}
   \frac{1}{n}\log|\mathcal{C}|
-  \le \frac{n - \lfloor (\delta/\delta_L)n \rfloor}{n} + \frac{(\log m_n)^{A_{L+1}}}{n}
-  \xrightarrow[n \to \infty]{} 1 - \frac{\delta}{\delta_L}.
+  \le \frac{n - \lfloor (\delta/\delta')n \rfloor}{n} + \frac{(\log m_n)^{A'}}{n}
+  \xrightarrow[n \to \infty]{} 1 - \frac{\delta}{\delta'}.
 \end{equation*}
+Letting $\delta' \downarrow \delta_L$ gives $R_L(\delta) \le 1 - \delta/\delta_L$.
 \end{IEEEproof}
 
 \begin{IEEEproof}[Proof of Theorem~\ref{thm:qary}]
-We use the two-symbol projection reduction of~\cite{GuruswamiHeLi23}. Fix $q \ge 2$, $L \ge 1$, and
-$j = L + 1$, and set $A'_j := A_j + 1$ where $A_j$ is the exponent from Theorem~\ref{thm:explicit}.
-Let $\mathcal{C} \subseteq \Sigma_q^n$ satisfy $|\mathcal{C}| > 2^{(\log n)^{A'_j}}$. For each
+We use the two-symbol projection reduction of~\cite{GuruswamiHeLi23}. Fix $q \ge 2$, $L \ge 1$,
+$j = L + 1$, and an admissible $\delta$. Write $\rho_j := r_j$ if $L \ge 2$; if $L = 1$, then
+$\delta > \delta_{q,1}$ and we put $\rho_2 := r_2 - 2\varepsilon$ with
+$\varepsilon := q(\delta - \delta_{q,1})/4$, so that $1 - (1 + \rho_2)/q = (\delta + \delta_{q,1})/2
+< \delta$. In either case Theorem~\ref{thm:parametric} (for $L \ge 2$) or Theorem~\ref{thm:pair}
+(for $L = 1$) provides an exponent $A_*$ such that, for all large $m$, every binary family of length
+$m$ and size $> 2^{(\log m)^{A_*}}$ contains $j$ distinct words with a common subsequence of length
+at least $(1 + \rho_j)m/2$. Set $A' := A_* + 1$ and let $\mathcal{C} \subseteq \Sigma_q^n$ satisfy
+$|\mathcal{C}| > 2^{(\log n)^{A'}}$. For each
 word $w \in \mathcal{C}$, select the unordered pair $\{a, b\} \subseteq \Sigma_q$ of its two most
 frequent symbols (breaking ties lexicographically); their combined multiplicity in $w$ is at least
 $n' := \lceil 2n / q \rceil$. By pigeonholing on $\{a, b\}$ ($\binom{q}{2}$ choices), obtain a
@@ -1307,41 +1844,44 @@ subsequence formed by its first $n'$ occurrences of symbols from $\{a, b\}$.
 \begin{itemize}
   \item If some string $u \in \{a, b\}^{n'}$ has at least $j$ preimages in $\mathcal{C}_1$, then
   those $j$ distinct codewords share the common subsequence $u$ of length
-  $n' = \lceil 2n/q \rceil \ge \frac{2n}{q} > \frac{1 + r_j}{q}\, n$.
+  $n' = \lceil 2n/q \rceil \ge \frac{2n}{q} > \frac{1 + \rho_j}{q}\, n$.
   \item Otherwise, every string in $\{a, b\}^{n'}$ has at most $j - 1$ preimages in $\mathcal{C}_1$,
-  so $|\pi(\mathcal{C}_1)| \ge |\mathcal{C}_1| / (j - 1) > 2^{(\log n')^{A_j}}$ for all
-  sufficiently large $n$. Applying Theorem~\ref{thm:explicit} to $\pi(\mathcal{C}_1)$ (identifying
+  so $|\pi(\mathcal{C}_1)| \ge |\mathcal{C}_1| / (j - 1) > 2^{(\log n')^{A_*}}$ for all
+  sufficiently large $n$. Applying this to $\pi(\mathcal{C}_1)$ (identifying
   $\{a, b\}$ with $\{0, 1\}$) yields $j$ distinct projections $\pi(w_1), \dots, \pi(w_j)$---hence $j$
   distinct codewords $w_1, \dots, w_j \in \mathcal{C}_1$---sharing a common subsequence of length at
   least
   \begin{equation*}
-    \frac{1 + r_j}{2}\, n'
-    = \frac{1 + r_j}{2} \left\lceil \frac{2n}{q} \right\rceil
-    \ge \frac{1 + r_j}{q}\, n.
+    \frac{1 + \rho_j}{2}\, n'
+    = \frac{1 + \rho_j}{2} \left\lceil \frac{2n}{q} \right\rceil
+    \ge \frac{1 + \rho_j}{q}\, n.
   \end{equation*}
 \end{itemize}
 In both cases, the integer common subsequence length is at least
-$\lceil \frac{1+r_j}{q} n \rceil = n - \lfloor \delta_{q, L} n \rfloor \ge n - \lfloor \delta n
-\rfloor$ for every $\delta \in [\delta_{q, L}, 1]$, violating $(\lfloor \delta n \rfloor,
-L)$-list-decodability. This establishes $|\mathcal{C}| \le 2^{(\log n)^{A'_j}}$, $R_{q, L}(\delta)
-= 0$ for $\delta \ge \delta_{q, L}$, and $\delta_q^* \le 1 - \frac{1 + 133/50000}{q} = 1 -
-\frac{50133}{50000\, q}$. The shortening bound $R_{q, L}(\delta) \le (1 - \delta/\delta_{q, L})\log q$
-follows verbatim from the proof of Corollary~\ref{cor:shortening} (with $q^{n - m_n}$ prefixes).
-Finally, positive rate at $\delta = 1 - 1/q - \varepsilon$ requires $r_j / q < \varepsilon$, i.e.,
-$\gamma_j < q\varepsilon / 2$; since $q$ is fixed, $\ln(2 / (q\varepsilon)) = (1 + o(1))
+$\lceil \frac{1+\rho_j}{q} n \rceil = n - \lfloor (1 - \frac{1 + \rho_j}{q}) n \rfloor \ge n -
+\lfloor \delta n \rfloor$, because $1 - (1 + \rho_j)/q \le \delta$; this violates
+$(\lfloor \delta n \rfloor, L)$-list-decodability. This establishes
+$|\mathcal{C}| \le 2^{(\log n)^{A'}}$ and $R_{q, L}(\delta) = 0$. For $L = 1$ it gives
+$\delta_q^* \le \delta_{q,1} = 1 - (1 + r_2)/q = 1 - \frac{191 - 4\sqrt{5}}{178\, q}$, and
+Lemma~\ref{lem:scalars} gives the decimal bounds for $q = 3, 4$. The shortening bound
+$R_{q, L}(\delta) \le (1 - \delta/\delta_{q, L})\log q$ follows verbatim from the proof of
+Corollary~\ref{cor:shortening} (with $q^{n - m_n}$ prefixes). Finally, positive rate at
+$\delta = 1 - 1/q - \varepsilon$ requires $\delta \le \delta_{q,L}$, that is, $r_j/q \le \varepsilon$
+or $\gamma_j \le q\varepsilon / 2$; since $q$ is fixed, $\ln(2 / (q\varepsilon)) = (1 + o(1))
 \ln(1/\varepsilon)$, yielding the same asymptotic list-size lower bound~\eqref{eq:list-divergence}.
 \end{IEEEproof}
 
 \section{Structural Limitations and Open Problems}\label{sec:limitations}
 
-Although Theorem~\ref{thm:explicit} widens the explicit gap below $1/2$ by more than $35$ orders of
-magnitude, a wide interval $(\sqrt{2}-1, 0.49867) \approx (0.41421, 0.49867)$ remains open for the
-binary unique-decoding threshold $\delta^*$. It is natural to ask whether optimizing the parameters
-$(m, D, t)$ in Theorem~\ref{thm:parametric}---or even removing all shift overhead and follower
-shortfalls---could push the shifted-alignment framework down to $\sqrt{2} - 1$. The following
-proposition proves that it cannot.
+Although Theorem~\ref{thm:explicit} widens the explicit gap below $1/2$ by more than $36$ orders of
+magnitude, the interval $(\sqrt{2}-1, 0.488608) \approx (0.41421, 0.48861)$ remains open for the
+binary unique-decoding threshold $\delta^*$. We first explain why pairs needed a different alignment
+from the clock of Section~\ref{sec:shifted}. One may ask whether optimizing the parameters
+$(m, D, t)$ of Theorem~\ref{thm:parametric} at $j = 2$, or even removing all shift overhead and
+follower shortfalls, could make the single-ended clock competitive. The following proposition shows
+that its savings budget is intrinsically small.
 
-\begin{proposition}[Intrinsic Ceiling of Single-Scale Shifted Alignment]\label{prop:ceiling}
+\begin{proposition}[Ceiling of the Single-Ended Clock for Pairs]\label{prop:ceiling}
 Let $j = 2$ and let $(m, D, t)$ be any real numbers with $m \in (0, 1)$, $D, t > 0$,
 $t + m D \le (1 - m)/2$, and $c = \frac{1}{2} - \frac{D}{2t} > 0$. Then the block savings fraction
 $S = m D$ satisfies
@@ -1378,20 +1918,35 @@ $\frac{3 - 2\sqrt{2}}{12 - 8\sqrt{2}} = \frac{1}{4}$ identically, so the strict 
 \eqref{eq:S-ceiling} yields strictly less than one-quarter of the target gain.
 \end{IEEEproof}
 
-\begin{remark}[Near-Optimality of $0.49867$ Within Theorem~\ref{thm:parametric}]
-Numerical maximization of the master inequality~\eqref{eq:master} over all valid $(m, D, t)$ at
-$j = 2$ (even relaxing $k \le 1$ to $m k \le 1$) gives $\sup r_2 \approx 0.0026689$, corresponding
-to $\delta^* \le 0.4986655$. Thus our clean rational choice $r_2 = 133/50000$ ($\delta^* \le
-0.49867$) is optimal to five decimal places within the framework of Theorem~\ref{thm:parametric}.
+\begin{remark}[Single-Ended Versus Two-Ended Alignment for Pairs]\label{rem:single-ended}
+Theorem~\ref{thm:parametric} also applies at $j = 2$. With $m = 11/32$, $D = 7/50$, $t = 7/25$, and
+$r = 133/50000$ one has $b = 21/64 = t + mD$, $\lambda = c = 1/4$, $k = 1$, and $k(1 - D) \ge D$;
+the left-hand side of~\eqref{eq:master} equals $24269/800000 > 0$, and the difference of the squares
+of its two sides is $3784361/640000000000 > 0$. This gives $\delta^* \le 0.49867$ by the argument of
+Section~\ref{sec:shifted} alone; Appendix~\ref{app:params} records an admissible $\eta$. A numerical
+maximization of~\eqref{eq:master} at $j = 2$ over $(m, D, t)$, which we did not certify, suggests
+that the single-ended clock cannot exceed $r \approx 0.00267$. The two-ended matching of
+Section~\ref{sec:pair} gives $r_2 \approx 0.02278$, about $8.5$ times larger, because it imposes no
+middle-interval margin: each word's leader and follower roles occupy complementary ends of the
+block, so the constraint $t + mD \le (1 - m)/2$ behind Proposition~\ref{prop:ceiling} disappears.
+Within the two-ended argument itself, the cutoff $1/4$ in the definition of $v_I$ is a convenient
+choice rather than an optimized one: at the design point $x = 0$, a floating-point scan of the
+cutoff indicates a best value near $0.244$ with $r \approx 0.022797$, so the choice $1/4$ loses less
+than $0.1\%$ of the gain. This scan is not part of any proof, and we did not recheck the remaining
+side conditions at other cutoffs.
 \end{remark}
 
-We conclude by highlighting three natural open problems raised by our results:
+We conclude by highlighting four natural open problems raised by our results:
 \begin{enumerate}
-  \item \emph{Closing the unique-decoding gap $[\sqrt{2} - 1, 0.49867]$.} Proposition~\ref{prop:ceiling}
-  shows that reaching $\sqrt{2} - 1$ from above requires going beyond single-scale shifted alignment
-  (for instance, coupling multi-scale reservations across nested blocks or exploiting global
-  zero-excess alignment), while beating $\sqrt{2} - 1$ from below requires escaping the
-  scale-separated periodic inner-code paradigm of~\cite{BukhGuruswamiHastad17}.
+  \item \emph{Closing the unique-decoding gap $[\sqrt{2} - 1, 0.488608]$.} Both alignments of this
+  paper use a single deficit scale $v_I$ per block. Reaching $\sqrt{2} - 1$ from above seems to
+  require coupling reservations across several scales, while beating $\sqrt{2} - 1$ from below
+  requires escaping the scale-separated periodic inner-code paradigm
+  of~\cite{BukhGuruswamiHastad17}.
+  \item \emph{Two-ended matching for larger lists.} Only two words can lead from the two ends of a
+  block; a third word would have to follow on both sides, and its consumption would no longer fit in
+  the block. Improving the fixed-list margins $\gamma_j$, $j \ge 3$, beyond the leader-rotating clock
+  is open.
   \item \emph{Optimal list-size scaling near $1/2$.} Theorem~\ref{thm:explicit} proves that
   achieving positive binary rate at $\delta = 1/2 - \varepsilon$ requires
   $L = \Omega(\ln(1/\varepsilon)/\ln\ln(1/\varepsilon))$. Determining the true growth rate of the
@@ -1404,13 +1959,15 @@ We conclude by highlighting three natural open problems raised by our results:
   in~\cite{GuruswamiHeLi23}) would require a regularity mechanism with a constant number of blocks.
 \end{enumerate}
 
-\appendix[Explicit Verification of Quasipolynomial Exponents]\label{app:params}
+\appendices
+\section{Explicit Verification of Quasipolynomial Exponents}\label{app:params}
 
-For completeness, we record explicit admissible choices of $\eta$ and $A_j$ in
-Theorem~\ref{thm:explicit} for $j = 2$ and general $j \ge 3$.
+For completeness, we record explicit admissible choices of $\eta$ and of the exponent in
+Theorem~\ref{thm:parametric} for the single-ended pair parameters of
+Remark~\ref{rem:single-ended} and for the parameters of Theorem~\ref{thm:explicit}, $j \ge 3$.
 
 \begin{itemize}
-  \item \emph{Unique decoding ($j = 2$):} Recall $m = 11/32$, $b = 21/64$ (so $a_0 = 6$),
+  \item \emph{Single-ended pairs ($j = 2$):} Recall $m = 11/32$, $b = 21/64$ (so $a_0 = 6$),
   $D = 7/50$, $t = 7/25$, $c = 1/4$, $k = 1$, and $r = 133/50000$. Direct rational arithmetic gives
   \begin{align*}
     C_1 &= 2 m D + \frac{8 m r}{D} + 4 m + 7
@@ -1418,7 +1975,7 @@ Theorem~\ref{thm:explicit} for $j = 2$ and general $j \ge 3$.
          < 8.53, \\
     C_1 + \frac{b}{c} &< 8.53 + \frac{21}{16} < 9.85.
   \end{align*}
-  From the squared margin in Section~\ref{sec:consequences}, letting $u_1 := 24269/800000$ and
+  From the squared margin in Remark~\ref{rem:single-ended}, letting $u_1 := 24269/800000$ and
   $u_2 := \sqrt{m k r} = \sqrt{1463/1600000}$, we have $u_1 + u_2 < 2 u_1 < 0.061$, so
   \begin{equation*}
     \Delta_{\mathrm{gap}} = u_1 - u_2 = \frac{u_1^2 - u_2^2}{u_1 + u_2}
@@ -1426,8 +1983,8 @@ Theorem~\ref{thm:explicit} for $j = 2$ and general $j \ge 3$.
   \end{equation*}
   Hence~\eqref{eq:eta-choice} is satisfied by $\eta := 4 \times 10^{-6}$ (since
   $2(C_1 + b/c)\eta < 7.9 \times 10^{-5} < \Delta_{\mathrm{gap}}$ and $\eta < \min(m, D/4, 1/2)$).
-  Substituting into~\eqref{eq:A0-explicit} gives an explicit finite exponent
-  $A_2 = 3 + \frac{6 \lceil 2/\eta \rceil}{(11/32)\eta^3} < \infty$.
+  Substituting into~\eqref{eq:A0-explicit} gives the explicit finite exponent
+  $A = 3 + \frac{6 \lceil 2/\eta \rceil}{(11/32)\eta^3}$ in Theorem~\ref{thm:parametric}.
 
   \item \emph{General $j \ge 3$:} Recall $m = 2^{-\lfloor \log j \rfloor - 1}$ (so
   $a_0 = \lfloor \log j \rfloor + 2$), $t = 1/2 - m \ge 1/4$, $D = t / [j^2(j - 1)]$,
@@ -1448,6 +2005,49 @@ Theorem~\ref{thm:explicit} for $j = 2$ and general $j \ge 3$.
   yielding an explicit finite exponent $A_j = 3 + \frac{a_0 \lceil 2/\eta \rceil}{m \eta^3}$ in
   Theorem~\ref{thm:explicit}.
 \end{itemize}
+
+\section{Scalar Constants of the Two-Ended Matching}\label{app:scalars}
+
+\begin{lemma}[Scalar Constants]\label{lem:scalars}
+Let $z_*$, $r = r_2$, $\alpha$, $y_{\max}$, and $f$ be as in~\eqref{eq:r2-def}
+and~\eqref{eq:alpha-def}. Then:
+\begin{enumerate}
+  \item $z_* + 4z_*^2 = 1/4$, $r = (13 - 4\sqrt{5})/178$, $f(r) = 1/4$, $f'(r) = 1/\alpha$, and
+  $\alpha = 64(\sqrt{5} - 1)/(\sqrt{5}(19 - \sqrt{5})^2)$;
+  \item $0.12588 < \alpha < 0.12589$, $0.02278 < r < 0.02279$, $r/\alpha < 0.181$, and
+  $y_{\max} < 0.02607$;
+  \item $f$ is concave on $[0, y_{\max}]$, so~\eqref{eq:tangent} holds;
+  \item $(165 + 4\sqrt{5})/356 < 0.488608$, $r/2 > 0.01139$,
+  $1 - (1 + r)/3 = (343 + 4\sqrt{5})/534 < 0.659072$, and
+  $1 - (1 + r)/4 = (521 + 4\sqrt{5})/712 < 0.744304$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Substitute $y = z^2/(1 + 2z^2)$, an increasing bijection from $z \in [0, \infty)$ onto
+$y \in [0, 1/2)$ with inverse $z = \sqrt{y/(1 - 2y)}$; then $f = z + 4z^2$. Since
+$8z_* = \sqrt{5} - 1$, we get $4z_*^2 + z_* = (6 - 2\sqrt{5})/16 + (2\sqrt{5} - 2)/16 = 1/4$, so
+$f(r) = 1/4$, and $z_*^2 = (3 - \sqrt{5})/32$ gives $r = z_*^2/(1 + 2z_*^2) = (3 - \sqrt{5})/(2(19 -
+\sqrt{5})) = (13 - 4\sqrt{5})/178$. As $dy/dz = 2z/(1 + 2z^2)^2$,
+\begin{equation*}
+  f'(y) = \frac{(1 + 8z)(1 + 2z^2)^2}{2z},
+\end{equation*}
+which equals $1/\alpha$ at $z = z_*$; with $1 + 8z_* = \sqrt{5}$ and $1 + 2z_*^2 = (19 -
+\sqrt{5})/16$ this gives the closed form of $\alpha$. Item~(2) and item~(4) follow from these closed
+forms and $2.2360679 < \sqrt{5} < 2.2360680$, rounding outward; for instance
+$(165 + 4\sqrt{5})/356 < (165 + 8.944272)/356 < 0.4886076$. For item~(3),
+\begin{equation*}
+  \frac{d}{dz} \ln f'(y) = \frac{8}{1 + 8z} + \frac{8z}{1 + 2z^2} - \frac{1}{z}
+  = \frac{-1 + 6z^2 + 64z^3}{z(1 + 8z)(1 + 2z^2)},
+\end{equation*}
+which is negative for $0 < z \le 0.18$ because $-1 + 6(0.18)^2 + 64(0.18)^3 < -0.43$. On
+$[0, y_{\max}]$ we have $z^2 = y/(1 - 2y) \le y_{\max}/(1 - 2y_{\max}) < 0.0324 = 0.18^2$, so $f'$
+is decreasing in $z$, hence in $y$, and $f$ is concave there. A concave function lies below its
+tangent line, which at $y = r < y_{\max}$ is $1/4 + (y - r)/\alpha$.
+\end{IEEEproof}
+
+The supplementary script verifies every identity of item~(1) exactly in $\mathbb{Q}(\sqrt{5})$ and
+every inequality of items~(2)--(4) with a rational bracket of $\sqrt{5}$ of width $10^{-30}$.
 
 \section*{Acknowledgment}
 This work was carried out by AI agents under human direction. The analytic proofs were supplemented
