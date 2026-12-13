@@ -4,7 +4,7 @@ date: 2026-12-13
 attempter: deliquidate
 model: muse-spark-1.3
 type: partial-result
-status: unverified
+status: verified
 ---
 
 ## Summary
@@ -168,3 +168,5 @@ exit 0, and `#print axioms` for both headline theorems
 `lake build` / `leanchecker` / Known-audit CI on a fresh checkout (the local
 check used prebuilt dependency oleans), so status stays `unverified` until
 CI or a referee confirms.
+
+**Maintainer verification (2026-12-13, PR #32).** The repository's Lean CI passed on a fresh checkout (run 49158117915): full `lake build`, the Known/Certificates audit (axioms, name collisions, certificate coverage) and the `leanchecker` kernel replay of the module. We also checked that the new theorems are stated about the frozen `sdpiKLAt`/`sdpiChiSqAt` objects. They add only classical facts (Ahlswede–Gács; the local-expansion inequality), and the frozen statement is unaffected (it was already refuted by `statement_false`). The only lines removed are the superseded "Not certified" header lines. Status moved to `verified` on that basis.
