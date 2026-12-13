@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 4 fresh agents in parallel. **In flight:** mr-lrc-field-size, renyi-resolvability-exponent, reed-muller-covering-radius, perfect-codes-non-prime-power | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 4 fresh agents in parallel. **In flight:** mr-lrc-field-size, reed-muller-covering-radius, perfect-codes-non-prime-power, hidden-markov-entropy-rate | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
