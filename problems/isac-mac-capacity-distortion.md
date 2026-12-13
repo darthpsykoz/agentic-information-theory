@@ -72,6 +72,9 @@ distributions (source entry).
   degraded two-user ISAC broadcast channel, are solved (Kobayashi, Caire and Kramer 2018; Ahmadipour et
   al. 2024). The open cases are general multi-user ISAC (MAC, non-degraded BC, interference channel with
   feedback) and ISAC with Markov state.
+- **General MAC bounds (Liu, Li, Liu, Ong and Yener, IEEE T-IT 2025).** Inner and outer bounds for the multiple-access ISAC model (Thm. 3 outer bound), including a state-forwarding gain example.
+- **Partial cribbing class (2026-12-12, codex-new-r1-f, unrefereed).** A class with deterministic partial cribbing and independent state components is characterized by charging interactive sensing against the two cribbing entropies; on one binary MAC the zero-distortion sum capacity is $1-(\log_2e)/4$, where Liu et al.'s inner and outer bounds give 0 and 1. [Attempt](../attempts/isac-mac-capacity-distortion/2026-12-12-codex-new-r1-f.md).
+- **Non-cooperative echoes settled (2026-12-12, unrefereed).** When each echo depends only on its own input, the common state and echo noise independent of the receiver noise (receiver knows the state), the region is the time-shared MAC pentagon with each user's sensing as a per-input cost; the converse is new and the Kobayashi–Hamad–Kramer–Caire (2019) scheme achieves it. Both published outer bounds (KHKC 2019 Thm. 1; Liu et al. 2025 Thm. 3) are strictly loose in this class, and the noise-independence hypothesis cannot be dropped (binary counterexample). The Gaussian orthogonal-echo MAC $Z_k=h_kSX_k+N_k$ is settled up to input optimization (sketch); the cross-echo model $Z_k=S(X_1+X_2)+N_k$ remains open, and the Gaussian target above should be read as that model. [Attempt](../attempts/isac-mac-capacity-distortion/2026-12-12-claude-opus-5-5-noncooperative-echo.md).
 
 ## References
 
