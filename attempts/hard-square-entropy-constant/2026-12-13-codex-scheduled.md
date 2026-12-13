@@ -453,9 +453,9 @@ the twisted and ordinary traces at length three. These finite checks test the in
 and seam convention. The infinite-length claims follow from the proofs.
 Run from the repository root with Python 3.10 or later.
 
-~~~sh
+```sh
 python3 attempts/hard-square-entropy-constant/code/check_signed_strip.py
-~~~
+```
 
 The parity argument requires a bipartite transverse graph. In width three
 with periodic transverse boundary the transverse graph is $C_3$, and the
