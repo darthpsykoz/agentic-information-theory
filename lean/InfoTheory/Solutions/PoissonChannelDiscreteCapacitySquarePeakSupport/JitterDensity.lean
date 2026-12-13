@@ -6,7 +6,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 open Filter Function MeasureTheory Set
 open scoped BigOperators Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- In the variance-stabilized coordinate the count `y` occupies this interval. -/
 noncomputable def jitterCell (y : ℕ) : Set ℝ :=
@@ -454,4 +454,4 @@ theorem tendsto_jitterDensity_gaussianMixture_l1
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ => abs_nonneg _)]
   linarith
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

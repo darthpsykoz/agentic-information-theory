@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.DualShape
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterDensity
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DualShape
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterDensity
 
 open Filter MeasureTheory Set
 open scoped Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 theorem jitterWidth_eq_dualCellWidth (y : ℕ) : jitterWidth y = dualCellWidth y := by
   simp only [jitterWidth, dualCellWidth, dualCellStart, Nat.cast_add, Nat.cast_one]
@@ -39,4 +39,4 @@ theorem tendsto_jitterDensity_dualPmf_l1 {c : ℝ} (hc : 0 ≤ c) (B : ℕ) :
     jitterDensity_integral_abs_sub (dualPmf_hasSum_one (m ^ 2) hb hc B).summable
       (dualFlatPmf_hasSum_one ha).summable]
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

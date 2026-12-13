@@ -1,13 +1,13 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterDual
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterNormalLimit
-import InfoTheory.Known.Certificates.PoissonSupportProof.PoissonEscape
-import InfoTheory.Known.Certificates.PoissonSupportProof.WrapStability
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterDual
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterNormalLimit
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.PoissonEscape
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.WrapStability
 
 open Filter MeasureTheory Set
 open scoped Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
@@ -96,4 +96,4 @@ theorem poissonGaussMix_close_to_uniform_of_output_flat {k : ℕ → ℕ}
   poissonGaussMix_close_to_uniform_of_output_flat_of_row_limit M hM pts w hx hclose
     (by simpa only [poissonJitterGaussian] using poisson_jitterDensity_gaussian_tendsto)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

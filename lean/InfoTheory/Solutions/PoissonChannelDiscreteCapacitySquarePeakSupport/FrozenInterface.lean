@@ -1,10 +1,10 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ConditionalEntropy
-import InfoTheory.Known.Certificates.PoissonSupportProof.CountableInformation
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ConditionalEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.CountableInformation
 
 open scoped BigOperators
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -206,4 +206,4 @@ theorem poisson_relative_le_capacity_of_optimal {k : ℕ} (pts : Fin k → ℝ)
     exact mul_le_mul_of_nonneg_left (frozen_feasible_le_capacity ps _ hs)
       (Real.log_pos (by norm_num)).le
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

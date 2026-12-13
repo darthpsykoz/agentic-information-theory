@@ -1,10 +1,10 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ThetaSeries
-import InfoTheory.Known.Certificates.PoissonSupportProof.GaussianFourier
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ThetaSeries
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.GaussianFourier
 
 open scoped BigOperators
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- A bound of `C / L` on each unit cell gives a period-independent bound on
 the wrapped mixture's density relative to uniform measure. -/
@@ -31,4 +31,4 @@ theorem wrappedGaussianMixture_uniform_bound {k : ℕ} (L : ℕ) (hL : 0 < L)
   · refine mul_nonneg (div_nonneg hL'.le hnorm.le) (Finset.sum_nonneg fun i _ => ?_)
     exact mul_nonneg (hw i) (tsum_nonneg fun _ => (Real.exp_pos _).le)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

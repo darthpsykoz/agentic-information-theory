@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.DualShape
-import InfoTheory.Known.Certificates.PoissonSupportProof.FrozenInterface
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DualShape
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.FrozenInterface
 
 open Filter
 open scoped BigOperators Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -143,4 +143,4 @@ theorem tendsto_poissonSmallInputMass_lt_zero_along {k : ℕ → ℕ}
   · rw [ite_eq_right hi]
     split <;> first | exact (w m).nonneg i | exact le_rfl
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

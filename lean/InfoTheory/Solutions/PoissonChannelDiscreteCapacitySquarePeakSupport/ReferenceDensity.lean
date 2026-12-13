@@ -12,7 +12,7 @@ open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
 open scoped BigOperators
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- The count output for a uniform input in the coordinate `√x ∈ [0,m]`. -/
 noncomputable def rootReference (m : ℝ) (y : ℕ) : ℝ :=
@@ -242,4 +242,4 @@ theorem exists_rootReference_finite_approx {m ε : ℝ} {d : ℕ} (hm : 0 < m) (
   rw [dist_comm, dist_eq_norm] at hdist
   exact (norm_le_pi_norm (f - B) j).trans_lt hdist
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import InfoTheory.Known.Certificates.PoissonSupportProof.GaussianObstruction
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.GaussianObstruction
 
 open Complex MeasureTheory TopologicalSpace Filter Asymptotics
 open scoped BigOperators FourierTransform Real Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- Finite Bessel inequality for positive integer frequencies, with the mean removed. -/
 theorem sum_pos_fourierCoeff_sq_le (f : C(UnitAddCircle, ℂ)) (N : ℕ) :
@@ -276,4 +276,4 @@ theorem integral_sq_le_integral_norm_of_uniform_bound (f : C(UnitAddCircle, ℂ)
     have hb : ‖f u - 1‖ ≤ M + 1 := h.trans (add_le_add (hM u) h₁)
     exact mul_le_mul_of_nonneg_right hb (norm_nonneg _)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

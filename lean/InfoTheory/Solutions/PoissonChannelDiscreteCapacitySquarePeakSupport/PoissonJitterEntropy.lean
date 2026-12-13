@@ -1,12 +1,12 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ConditionalEntropy
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterDensity
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterMoment
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ConditionalEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterDensity
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterMoment
 
 open Filter MeasureTheory Real
 open scoped Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -96,4 +96,4 @@ lemma poisson_jitterDensity_entropy {x : ℝ} (hx : 0 ≤ x) :
   simpa only [poissonJitterEntropy, h.tsum_eq] using
     jitterDensity_entropy h.summable (poisson_log_jitterWidth_summable hx)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

@@ -8,7 +8,7 @@ import Mathlib.Tactic.Linarith
 
 open scoped BigOperators
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- Bounds a variance-one Gaussian whose argument is the difference of two points
 in unit cells with indices separated by `j`. -/
@@ -181,4 +181,4 @@ theorem modular_cell_mass_le_twice {ι : Type*} [Fintype ι]
       exact add_le_add (hcell _) (hcell _)
     _ = _ := by ring
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

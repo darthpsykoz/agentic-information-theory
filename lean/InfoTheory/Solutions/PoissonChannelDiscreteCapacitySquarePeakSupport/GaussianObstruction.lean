@@ -13,7 +13,7 @@ The proof uses the nonnegative Fejér kernel in its squared geometric-sum form. 
 open scoped BigOperators ComplexConjugate
 open Finset
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 noncomputable def atomicMode {k : ℕ} (z : Fin k → ℂ) (w : Fin k → ℝ) (d : ℕ) : ℂ :=
   ∑ i, (w i : ℂ) * z i ^ d
@@ -202,4 +202,4 @@ theorem gaussian_atomicMode_energy_lower {k : ℕ} (z : Fin k → ℂ) (w : Fin 
   have hq₂ : ((((j + 1 : ℕ) : ℝ) / L) ^ 2) ≤ (3 * B) ^ 2 := by gcongr
   exact mul_le_mul_of_nonpos_left hq₂ (neg_nonpos.mpr ha)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

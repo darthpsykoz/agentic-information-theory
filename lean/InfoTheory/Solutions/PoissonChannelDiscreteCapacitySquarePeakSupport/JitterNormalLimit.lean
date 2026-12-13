@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.JitterMoment
-import InfoTheory.Known.Certificates.PoissonSupportProof.PoissonJitterEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.JitterMoment
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.PoissonJitterEntropy
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open Filter MeasureTheory Set
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -302,4 +302,4 @@ theorem poisson_jitterDensity_gaussian_tendsto :
     _ ≤ c * poissonJitterRelativeEntropy x + 1 / c := hL
     _ < ε := by rw [hc']; linarith
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

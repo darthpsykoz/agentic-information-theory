@@ -1,7 +1,7 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ConditionalEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ConditionalEntropy
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -60,4 +60,4 @@ theorem poisson_relative_tsum_le {x z : ℝ} (hx : 0 ≤ x) (hxz : x ≤ z) :
         linarith
       _ = _ := mul_comm _ _
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

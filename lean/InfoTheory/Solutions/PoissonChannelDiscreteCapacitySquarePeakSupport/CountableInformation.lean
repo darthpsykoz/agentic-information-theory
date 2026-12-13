@@ -7,7 +7,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 open scoped BigOperators Topology
 open Filter
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
@@ -369,4 +369,4 @@ theorem relativeEntropy_le_of_optimal {k : ℕ} (w : ProbDist (Fin k))
   have hh := ge_of_tendsto (countableRelativeEntropy_mix_slope (p := r) (q := q) hq hr) he
   linarith
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

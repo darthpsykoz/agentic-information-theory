@@ -5,7 +5,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 open Filter
 open scoped BigOperators Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- Left endpoint of the transformed output cell for count `y`. -/
 noncomputable def dualCellStart (y : ℕ) : ℝ := 2 * Real.sqrt (y : ℝ)
@@ -521,4 +521,4 @@ theorem dualPmf_log_summable (a : ℕ) {b c : ℝ} (hb : 0 < b) (hc : 0 ≤ c) (
           c + |Real.log (dualZ a b c B)|) := mul_le_mul_of_nonneg_left (abs_log_dualPmf_le a hb hc B y) (hp y)
     _ = _ := by unfold C D; ring
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

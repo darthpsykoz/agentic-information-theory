@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ReferenceDensity
-import InfoTheory.Known.Certificates.PoissonSupportProof.FrozenInterface
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ReferenceDensity
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.FrozenInterface
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
 open MeasureTheory Set Filter
@@ -8,7 +8,7 @@ open scoped BigOperators Topology
 open InfoTheory
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 private theorem poisson_le_one_ref {x : ℝ} (hx : 0 ≤ x) (y : ℕ) :
     poissonTrans 0 x y ≤ 1 := by
@@ -269,4 +269,4 @@ theorem continuousOn_root_expectation (m : ℝ) (c : ℕ → ℝ)
     exact (mul_le_mul_of_nonneg_right (poisson_le_geometric_ref (sq_nonneg t) ht₂ y)
       (abs_nonneg (c y))).trans_eq (by ring)
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

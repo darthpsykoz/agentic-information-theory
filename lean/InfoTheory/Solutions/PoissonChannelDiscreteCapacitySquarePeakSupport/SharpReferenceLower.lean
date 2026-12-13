@@ -1,6 +1,6 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.ReferenceTransfer
-import InfoTheory.Known.Certificates.PoissonSupportProof.PoissonJitterEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.ReferenceTransfer
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.PoissonJitterEntropy
 import Mathlib.Analysis.PSeries
 
 open MeasureTheory Set Filter
@@ -8,7 +8,7 @@ open scoped BigOperators Topology
 open InfoTheory
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 private theorem abs_log_rootCellLength_le (n : ℕ) :
     |Real.log (rootCellLength n)| ≤ (n : ℝ) + 1 := by
@@ -236,4 +236,4 @@ theorem frozen_capacity_sharp_lower {ε : ℝ} (hε : 0 < ε) :
         Real.log 2 * dtpcCapacity 0 (m ^ 2) (m ^ 2) :=
   rootReference_sharp_lower_of_limit rootCenteredConditionalEntropy_tendsto hε
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

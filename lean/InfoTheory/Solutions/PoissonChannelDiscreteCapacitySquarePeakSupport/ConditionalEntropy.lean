@@ -7,7 +7,7 @@ import Mathlib.InformationTheory.KullbackLeibler.KLFun
 open scoped BigOperators Topology
 open Filter Real Set
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity InformationTheory
 
@@ -594,4 +594,4 @@ lemma poisson_entropy_tendsto :
   filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with x hx
   exact (poisson_entropy_eq hx).symm
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

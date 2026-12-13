@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.WrappedGaussianBound
-import InfoTheory.Known.Certificates.PoissonSupportProof.WrapStability
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.WrappedGaussianBound
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.WrapStability
 
 open scoped BigOperators Topology
 open Filter MeasureTheory
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 /-- Uniformly bounded numbers of atoms per unit length are incompatible with
     flat output and a uniform bound on the atom weight in each unit cell. -/
@@ -42,4 +42,4 @@ theorem gaussianMixture_not_tendsto_uniform
   exact (not_le_of_gt (by positivity : 0 <
      Real.exp (-2 * Real.pi ^ 2 * (3 * B) ^ 2) ^ 2)) hzero
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

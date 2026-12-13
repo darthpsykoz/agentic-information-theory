@@ -1,5 +1,5 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.GaussianFourier
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.GaussianFourier
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 open MeasureTheory Filter Set ProbabilityTheory
 open scoped ENNReal NNReal
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 private noncomputable def unitSegment : Measure ℝ :=
   volume.restrict (Ioc (0 : ℝ) 1)
@@ -245,4 +245,4 @@ theorem wrappedGaussianMixture_chiSquared_le {k : ℕ} {L B : ℝ} (hL : 0 < L)
   exact (chiSquared_le_mul_l1 hInt (ae_of_all _ hdev)).trans
     (mul_le_mul_of_nonneg_left (wrappedGaussianMixture_l1_le hL z w) (by linarith))
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

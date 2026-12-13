@@ -1,11 +1,11 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.FrozenInterface
-import InfoTheory.Known.Certificates.PoissonSupportProof.DualShape
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.FrozenInterface
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DualShape
 
 open scoped BigOperators Topology
 open Filter
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -147,4 +147,4 @@ theorem tendsto_optimalOutput_flat_of_dual {k M : ℕ → ℕ} (hM : Tendsto M a
   dsimp [δ] at hbound
   linarith
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

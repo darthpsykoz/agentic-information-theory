@@ -1,12 +1,12 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.DualShape
-import InfoTheory.Known.Certificates.PoissonSupportProof.FrozenInterface
-import InfoTheory.Known.Certificates.PoissonSupportProof.PoissonJitterEntropy
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DualShape
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.FrozenInterface
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.PoissonJitterEntropy
 
 open Filter
 open scoped BigOperators Topology
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -241,4 +241,4 @@ theorem poisson_dual_upper {ε : ℝ} (hε : 0 < ε) :
     c * poissonDualLowMass x B ≤ _
   linarith [habsorb x hx, show 3 * δ = ε by unfold δ; ring]
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

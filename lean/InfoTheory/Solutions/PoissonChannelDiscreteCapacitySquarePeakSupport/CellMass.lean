@@ -1,13 +1,13 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.DirectionalKL
-import InfoTheory.Known.Certificates.PoissonSupportProof.FrozenInterface
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DirectionalKL
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.FrozenInterface
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 open scoped BigOperators
 open Finset
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -214,4 +214,4 @@ theorem poissonRootCellMass_le_div {k : ℕ} {pts : Fin k → ℝ} {w : ProbDist
     _ ≤ Real.exp ((3 / 4 : ℝ) + D - Real.log L) := Real.exp_le_exp.mpr (by linarith)
     _ = _ := by rw [Real.exp_sub, Real.exp_log hL]
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak

@@ -18,11 +18,18 @@ The revised catalogue asks whether, for each dark current, some exponent β < 1 
 
 *Tags added by the maintainer at merge (PR #13, 2026-11-29); the attempt text is otherwise unchanged.*
 
-1. `[sketch]` At zero dark current with $A=\mu=m^2$, for each fixed $B>0$ and all large $m$, every
+1. `[proved]` At zero dark current with $A=\mu=m^2$, for each fixed $B>0$ and all large $m$, every
    capacity-attaining finite input has more than $2Bm$ atoms (Lean theorem
-   `eventually_optimizer_support_gt`). The Lean development is archived externally
-   (Zenodo 10.5281/zenodo.24618297) and has **not** been replayed or reviewed in this repository, so
-   this is tagged `[sketch]`, not `[proved]`.
+   `eventually_optimizer_support_gt`).
+   *Maintainer note (2026-12-13, PR #28):* the proof is now kernel-checked in this repository as
+   `InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak.eventually_optimizer_support_gt`
+   in `lean/InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeak.lean` (supporting modules
+   in `lean/InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeakSupport/`), stated against
+   the catalogue's frozen `dtpcDiscreteMI` and `dtpcCapacity`. `lake env leanchecker` passes on the
+   top module and every supporting module, and `#print axioms` reports only `propext`,
+   `Classical.choice` and `Quot.sound` (also enforced by a `run_cmd` guard at the end of the top
+   module). The tag is therefore `[proved]`, replacing the earlier `[sketch]` note that the
+   externally archived development had not been replayed here.
 2. `[proved]`, given claim 1: at zero dark current the *revised* statement (6e9452a) cannot hold
    with an exponent $\beta \le 1/2$. Whether some $\beta\in(1/2,1)$ works is still open.
 
@@ -47,7 +54,7 @@ Wang, Barletta and Dytso prove the wrapped-mixture obstruction for finitely supp
 
 ## Verification
 
-The square-peak lower bound is formalized as `InfoTheory.Known.Certificates.PoissonSupport.eventually_optimizer_support_gt` in [PoissonSupport.lean](../../lean/InfoTheory/Known/Certificates/PoissonSupport.lean). It uses the current catalogue definitions of `dtpcDiscreteMI` and `dtpcCapacity`.
+The square-peak lower bound is formalized as `InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak.eventually_optimizer_support_gt` in [PoissonChannelDiscreteCapacitySquarePeak.lean](../../lean/InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeak.lean), with supporting modules in [PoissonChannelDiscreteCapacitySquarePeakSupport/](../../lean/InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeakSupport/). It uses the current catalogue definitions of `dtpcDiscreteMI` and `dtpcCapacity`.
 
 The theorem in `PoissonChannelDiscreteCapacity.lean` named `InfoTheory.Solutions.PoissonChannelDiscreteCapacity.disproof` proves the negation of the original catalogue statement at revision 36fb580. Its companion theorems `eventually_optimizer_support_gt` and `rootReference_capacity_gap_tendsto_zero` give the eventual support bound and the reference capacity gap. [Lean source](https://doi.org/10.5281/zenodo.24618297)
 

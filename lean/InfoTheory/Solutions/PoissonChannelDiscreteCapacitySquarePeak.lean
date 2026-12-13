@@ -1,15 +1,15 @@
 /- Copyright (c) 2026 Leonard MacEachern. MIT license. See licenses/leonard-maceachern/MIT.txt. -/
-import InfoTheory.Known.Certificates.PoissonSupportProof.CellMass
-import InfoTheory.Known.Certificates.PoissonSupportProof.DualUpper
-import InfoTheory.Known.Certificates.PoissonSupportProof.GaussianContradiction
-import InfoTheory.Known.Certificates.PoissonSupportProof.OptimalOutput
-import InfoTheory.Known.Certificates.PoissonSupportProof.PoissonGaussMixLimit
-import InfoTheory.Known.Certificates.PoissonSupportProof.SharpReferenceLower
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.CellMass
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.DualUpper
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.GaussianContradiction
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.OptimalOutput
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.PoissonGaussMixLimit
+import InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeakSupport.SharpReferenceLower
 
 open scoped BigOperators Topology
 open Filter
 
-namespace InfoTheory.Known.Certificates.PoissonSupport
+namespace InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
 
 open InfoTheory InfoTheory.Problems.PoissonChannelDiscreteCapacity
 
@@ -92,4 +92,13 @@ theorem eventually_optimizer_support_gt (B : ℝ) :
     (fun n => (w n).nonneg) (fun n => (w n).sum_one) (Eventually.of_forall hz) hcell)
   simpa only [z, hL_simp] using hgauss
 
-end InfoTheory.Known.Certificates.PoissonSupport
+end InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak
+
+-- Check that the square-peak support bound uses only the standard axioms.
+run_cmd do
+  for result in [
+      ``InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak.eventually_optimizer_support_gt] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
