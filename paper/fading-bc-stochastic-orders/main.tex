@@ -1,0 +1,900 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Stochastic Orders, Channel-Order Collapse, and Sum-Capacity-Face Geometry for Fading Broadcast Channels Without CSIT},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Fading broadcast channel, stochastic orders, less noisy, more capable, flash signaling, superposition coding, Nakagami fading, Rician fading, wrapped Gaussian}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\mmse}{\operatorname{mmse}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\geSt}{\ge_{\mathrm{st}}}
+\newcommand{\geIcv}{\ge_{\mathrm{icv}}}
+\newcommand{\geIcx}{\ge_{\mathrm{icx}}}
+\newcommand{\leCx}{\le_{\mathrm{cx}}}
+\newcommand{\leLt}{\le_{\mathrm{Lt}}}
+\newcommand{\geLr}{\ge_{\mathrm{lr}}}
+\emergencystretch=1.5em
+
+\title{Stochastic Orders, Channel-Order Collapse, and Sum-Capacity-Face Geometry for Fading Broadcast Channels Without CSIT}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were independently
+audited and cross-checked numerically.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/fading-bc-stochastic-orders.html};
+supplementary verification code: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Stochastic Orders for Fading Broadcast Channels Without CSIT}{Stochastic Orders for Fading Broadcast Channels Without CSIT}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a complete structural classification of the two-user single-antenna fast-fading Gaussian broadcast channel with perfect channel state information at the receivers (CSIR) and no channel state information at the transmitter (CSIT) across arbitrary fading distributions. Using an explicit non-asymptotic flash-signaling lemma and a nested flash construction, we prove that the three classical broadcast channel preorders collapse into two stochastic orders on the squared fading gains: less noisy collapses identically to stochastic degradedness, both equivalent to first-order stochastic dominance with no moment assumptions, whereas more capable is equivalent to the increasing concave order (second-order stochastic dominance), with both equivalences persisting under any fixed transmit power constraint. We then establish El Gamal's single-letter capacity region across the entire maximal more-capable regime under both average and per-codeword power constraints, provide an effective finite-step Hausdorff approximation for rational power in the canonical non-fading versus Rayleigh channel, and derive exact degradedness and strict more-capableness phase boundaries for Nakagami-$m$ and Rician-$K$ fading families. Finally, we characterize the sum-capacity face: jointly Gaussian superposition coding universally collapses to zero rate for the weaker user whenever the fading laws are distinct, whereas non-Gaussian auxiliaries---via a Gaussian tail-spike criterion, a hybrid Gaussian-plus-sinusoidal scheme yielding an unbounded logarithmic full-degree-of-freedom separation, and a closed-form two-dimensional wrapped-Gaussian auxiliary---recover a segment growing as the weaker user's capacity up to a constant gap.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Broadcast channel, fading channel, stochastic orders, less noisy, more capable, flash signaling, superposition coding, Nakagami fading, Rician fading, wrapped Gaussian.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} multiuser information theory, the two-user broadcast channel (BC) introduced by Cover~\cite{Cover1972} remains one of the central unsolved problems in its full generality~\cite{ElGamalKim2011}. Exact single-letter capacity characterizations are known only when the two receiver marginals satisfy structural comparison preorders: Bergmans~\cite{Bergmans1973} established the optimality of superposition coding for degraded BCs, K\"orner and Marton~\cite{KornerMarton1977} introduced the strictly weaker \emph{less-noisy} and \emph{more-capable} preorders, El Gamal~\cite{ElGamal1979} proved the exact capacity region for all more-capable discrete memoryless BCs, and Nair and El Gamal~\cite{NairElGamal2009} and Nair~\cite{Nair2010} extended the hierarchy via indirect decoding and the essentially less-noisy and essentially more-capable classes, separating every classical preorder on binary discrete memoryless examples such as pairs of binary symmetric and binary erasure channels.
+
+In wireless communications, a canonical continuous-alphabet testbed is the two-user single-antenna (SISO) fast-fading Gaussian broadcast channel with perfect channel state information at the receivers (CSIR) and no channel state information at the transmitter (CSIT)~\cite{TuninettiShamai2004,TseViswanath2005,TseYates2012}:
+\begin{equation}\label{eq:channel-model}
+\tilde{Y}_{k,i} = H_{k,i} X_i + Z_{k,i}, \qquad k \in \{1, 2\}, \quad i = 1, \dots, n,
+\end{equation}
+where $X_i \in \C$ satisfies an average or per-codeword power constraint $P > 0$, $Z_{k,i} \sim \CN(0,1)$ are i.i.d.\ circularly symmetric complex Gaussian noises, and $H_{k,i} \sim \mu_k$ are i.i.d.\ fading coefficients independent of $(X^n, Z_1^n, Z_2^n)$ with squared gains $S_k := |H_k|^2$. Receiver~$k$ observes $Y_{k,i} := (H_{k,i}, \tilde{Y}_{k,i})$. Unlike the delayed-CSIT multi-antenna setting where stale feedback boosts degrees of freedom~\cite{MaddahAliTse2012}, the no-CSIT SISO channel depends only on the marginal fading laws $\mu_1, \mu_2$.
+
+\subsection{Prior Art and Positioning}
+
+Prior work on the SISO no-CSIT fading BC left a sharp conceptual gap between stochastically ordered and non-degraded fading laws:
+\begin{itemize}
+  \item \emph{Strongest existing results:} When $S_1$ dominates $S_2$ in usual first-order stochastic dominance ($S_1 \geSt S_2$), the channel is stochastically degraded and Bergmans' superposition coding is optimal, though even for unequal-SNR Rayleigh fading the optimal input distribution is unknown~\cite{TuninettiShamai2004,TseViswanath2005}. For general fading laws without CSIT, Tse and Yates~\cite{TseYates2012} solved a deterministic layered erasure model and proved that Gaussian-like superposition schemes lie within a universal constant gap of $6.386$~bits/s/Hz of the true capacity region across all fading laws. Jafarian and Vishwanath~\cite{JafarianVishwanath2011} derived Costa-EPI outer bounds for one-sided weighted sum rates, while Abbe and Zheng~\cite{AbbeZheng2012} demonstrated that non-Gaussian inputs can outperform Gaussian superposition on a degraded binary-fading example. Separately, stochastic orders were applied to ergodic single-user capacities via the Shannon transform by Rajan and Tepedelenlio\u{g}lu~\cite{RajanTepedelenlioglu2015} and to statistical-CSIT fading alignments by Lin and Jorswieck~\cite{LinJorswieck2017} (see also~\cite{ShakedShanthikumar2007} for stochastic order theory and~\cite{KougangYombiHazla2024} for quantitative channel comparisons).
+  \item \emph{Specific technical barriers:} Once two fading distributions have different shapes---such as a non-fading AWGN link ($S_1 \equiv 1$) paired with a unit-mean Rayleigh link ($S_2 \sim \mathrm{Exp}(1)$), or Rician versus Rayleigh at equal average SNR---stochastic degradedness fails, and these channels were widely regarded as lying outside all classical ordered broadcast classes~\cite{TuninettiShamai2004,TseYates2012}. Determining exact necessary and sufficient conditions for less-noisiness and more-capableness over continuous fading distributions resisted bounded-constellation and sinusoidal perturbations, because local $\chi^2$ and reverse-Laplace tests fail to detect intermediate-gain crossings of survival functions. Furthermore, constant-gap approximations in the Euclidean rate plane~\cite{TseYates2012} obscured what happens \emph{exactly} on the sum-capacity face $R_1 + R_2 = C_1(P)$.
+  \item \emph{New analytical ingredients:} We introduce four tools that resolve these barriers simultaneously: (i) an explicit non-asymptotic \emph{Flash Signaling Lemma} (inspired by wideband flash signaling~\cite{Verdu2002} and I-MMSE phase transitions~\cite{GuoShamaiVerdu2005,GuoWuShamaiVerdu2011}) generating the extreme rays $\min(s, a)$ of increasing concave functions at vanishing power, together with a \emph{Nested Flash} construction that subtracts two extreme rays to produce Heaviside steps $\ind_{\{s > s_0\}}$; (ii) unimodal log-density ratio and Stein's-lemma/von~Mises differential identities ordering Nakagami-$m$ and Rician-$K$ distributions in convex order; (iii) a \emph{Gaussian tail-spike} auxiliary and a \emph{hybrid Gaussian-plus-sinusoidal} decomposition $X^* = U_1 + W$ on the sum-capacity face; and (iv) a translation-invariant \emph{2D wrapped-Gaussian} auxiliary yielding an exact closed-form mutual information expression without outer channel integration.
+  \item \emph{Sharpness and remaining gaps:} Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char} are exact if-and-only-if characterizations across all SISO fading laws, pinning down the exact boundary of El Gamal's capacity theorem (Theorem~\ref{thm:capacity-region}) and yielding complete degraded-versus-more-capable thresholds for Nakagami-$m$ and Rician-$K$ fading (Theorem~\ref{thm:parametric}). Theorem~\ref{thm:unbounded-gap} is sharp up to an additive constant in the high-SNR degree of freedom along the sum-capacity face. What remains open---stated candidly in Section~\ref{sec:conclusion}---is the exact capacity region for unordered fading ($S_1 \not\geIcv S_2$ and $S_2 \not\geIcv S_1$), exact optimal non-Gaussian inputs on the capacity boundary, and whether a positive-length sum-capacity face exists in the subtle regime where $S_1 \geIcv S_2$, $S_1 \not\geSt S_2$, and $V_1 \geIcx V_2$.
+\end{itemize}
+
+Table~\ref{tab:hierarchy} summarizes the resulting stochastic-order taxonomy for the SISO fast-fading Gaussian broadcast channel with CSIR and no CSIT.
+
+\begin{table}[!t]
+\centering
+\caption{Complete Stochastic-Order Classification of Two-User SISO Fast-Fading Gaussian Broadcast Channels Without CSIT}
+\label{tab:hierarchy}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.20in}p{1.40in}p{1.50in}p{1.80in}@{}}
+\toprule
+\textbf{Broadcast Preorder} & \textbf{Exact Equivalent on $(S_1, S_2)$} & \textbf{Capacity Region $\cC(\mu_1, \mu_2, P)$} & \textbf{Sum-Capacity Face $R_1 + R_2 = C_1(P)$} \\
+\midrule
+Stochastically degraded ($W_1 \succeq_{\mathrm{deg}} W_2$) & $S_1 \geSt S_2$ (first-order stochastic dominance) & Superposition coding~\cite{Bergmans1973}; optimal input open in general & $R_2^*(P) = 0$ if $S_1 \not\stackrel{d}{=} S_2$ (since $I(U;Y_2) \le I(U;Y_1)$) \\
+\addlinespace[4pt]
+Less noisy ($W_1 \succeq_{\mathrm{ln}} W_2$) & \textbf{Collapses} to $S_1 \geSt S_2$ (Theorem~\ref{thm:less-noisy-collapse}) & Identical to stochastically degraded class & No strictly less-noisy, non-degraded channel exists \\
+\addlinespace[4pt]
+More capable ($W_1 \succeq_{\mathrm{mc}} W_2$) & $S_1 \geIcv S_2$ (increasing concave order, Theorem~\ref{thm:more-capable-char}) & Exact El Gamal single-letter region (Theorem~\ref{thm:capacity-region}) & Gaussian $U$: $R_2 = 0$; non-Gaussian $U$: $R_2^*(P) \ge C_2(P) - C_0$ if $1/S_1 \not\leLt 1/S_2$ (Theorems~\ref{thm:gaussian-collapse}--\ref{thm:unbounded-gap}) \\
+\addlinespace[4pt]
+Unordered & $S_1 \not\geIcv S_2$ and $S_2 \not\geIcv S_1$ & Open (constant gap $6.386$ bits~\cite{TseYates2012}) & Open \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Main Contributions}
+
+The main results of this paper are as follows:
+\begin{enumerate}
+  \item \emph{Exact channel-order collapse via flash signaling (Lemma~\ref{lem:flash}, Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char}):} Without any moment assumption on $S_1, S_2$, less-noisiness (even restricted to any fixed power $P > 0$) collapses identically to stochastic degradedness and to first-order stochastic dominance $S_1 \geSt S_2$. Under $\E[S_1], \E[S_2] < \infty$, more-capableness (even at fixed power $P > 0$) holds if and only if $S_1 \geIcv S_2$. In particular, equal-SNR AWGN is strictly more capable than Rayleigh fading, though not less noisy.
+  \item \emph{Maximal more-capable capacity region and effective evaluation (Theorem~\ref{thm:capacity-region} and Proposition~\ref{prop:effective}):} Whenever $\E[S_1] < \infty$ and $S_1 \geIcv S_2$, $\cC(\mu_1, \mu_2, P)$ equals the closure of El Gamal's single-letter region under both average and per-codeword power constraints, with finite-alphabet and standard-Borel auxiliary closures coinciding. For the canonical AWGN-versus-Rayleigh channel at rational $P > 0$, we give an explicit finite-step algorithm certifying inner approximations to arbitrary Hausdorff accuracy.
+  \item \emph{Exact phase diagrams for Nakagami-$m$ and Rician-$K$ fading (Theorem~\ref{thm:parametric}):} For $m_1 > m_2 > 0$, Nakagami-$m$ pairs are stochastically degraded iff $\bar{s}_1 \ge \frac{m_1}{m_2}\bar{s}_2$, strictly more capable (with $1/S_1 \not\leLt 1/S_2$) iff $\bar{s}_2 \le \bar{s}_1 < \frac{m_1}{m_2}\bar{s}_2$, and incomparable iff $\bar{s}_1 < \bar{s}_2$. For $K_1 > K_2 \ge 0$, Rician-$K$ pairs are stochastically degraded iff $\bar{s}_1 \ge \frac{K_1+1}{K_2+1}\bar{s}_2$ and strictly more capable (with $1/S_1 \not\leLt 1/S_2$) throughout $\bar{s}_2 \le \bar{s}_1 < \frac{K_1+1}{K_2+1}\bar{s}_2$, including equal-SNR Rician versus Rayleigh ($K_2 = 0$).
+  \item \emph{Sum-capacity-face dichotomy, unbounded high-SNR separation, and 2D wrapped-Gaussian auxiliaries (Theorems~\ref{thm:gaussian-collapse}, \ref{thm:unbounded-gap}, and~\ref{thm:wrapped-gaussian}):} Whenever $S_1 \geIcv S_2$ and $S_1 \not\stackrel{d}{=} S_2$, jointly Gaussian $(U, X)$ achieves only $(C_1(P), 0)$ on $R_1 + R_2 = C_1(P)$ even with continuous auxiliaries, power-sharing, time-sharing, and closure. Conversely, a Gaussian tail-spike auxiliary guarantees $R_2^*(P) > 0$ whenever $V_1 \not\geIcx V_2$ ($V_k := -(1+S_k P)^{-1}$), a hybrid Gaussian-plus-sinusoidal auxiliary proves $R_2^*(P) \ge C_2(P) - C_0 = \ln P - O(1)$ whenever $1/S_1 \not\leLt 1/S_2$ and $\E[(\ln(1/S_2))_+] < \infty$, and a 2D wrapped-Gaussian auxiliary yields an exact closed-form mutual information expression achieving substantial moderate-SNR rates on the sum-capacity face.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the channel model, broadcast preorders, stochastic orders, and establishes the concavity of $f_X(s)$ (Lemma~\ref{lem:concavity}). Section~\ref{sec:orders} proves the Flash Signaling Lemma (Lemma~\ref{lem:flash}) and the exact channel-order classification (Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char}). Section~\ref{sec:capacity} establishes the capacity region in the maximal more-capable regime (Theorem~\ref{thm:capacity-region}), states the effective approximation guarantee (Proposition~\ref{prop:effective}), and resolves the Nakagami-$m$ and Rician-$K$ fading families (Theorem~\ref{thm:parametric}). Section~\ref{sec:sum-face} analyzes the sum-capacity face, proving Theorems~\ref{thm:gaussian-collapse}--\ref{thm:wrapped-gaussian} and presenting illustrative numerical benchmarks. Section~\ref{sec:conclusion} concludes with open problems. Routine discretization bounds for Theorem~\ref{thm:capacity-region} and Proposition~\ref{prop:effective}, along with elementary tail bounds for Theorem~\ref{thm:gaussian-collapse}, are deferred to Appendices~\ref{app:reduction} and~\ref{app:tail-spike}.
+
+\section{System Model, Channel Preorders, and Stochastic Orders}\label{sec:prelim}
+
+Throughout the paper, all logarithms $\ln$, entropies $H(\cdot)$, differential entropies $h(\cdot)$, mutual informations $I(\cdot;\cdot)$, and Kullback--Leibler (KL) divergences $D(\cdot \,\|\, \cdot)$ are measured in nats. We write $x_+ := \max(x, 0)$ and denote the standard normal tail function by $Q(x) := \frac{1}{\sqrt{2\pi}}\int_x^\infty e^{-u^2/2}\dd u$.
+
+\subsection{Fading Broadcast Channel Model}
+
+Let $\mu_1, \mu_2$ be Borel probability measures on $\C$. In the two-user SISO fast-fading Gaussian broadcast channel with CSIR and no CSIT, the single-letter channel $W_k$ to receiver $k \in \{1, 2\}$ maps an input $X \in \C$ to the output pair
+\[
+Y_k := (H_k, \tilde{Y}_k), \qquad \tilde{Y}_k := H_k X + Z_k,
+\]
+where $H_k \sim \mu_k$ and $Z_k \sim \CN(0, 1)$ (i.e., $\RePart Z_k, \ImPart Z_k \stackrel{\mathrm{i.i.d.}}{\sim} \N(0, 1/2)$) are independent of $X$ and of each other. Set $S_k := |H_k|^2 \ge 0$ and $\bar{s}_k := \E[S_k] \in [0, \infty]$. The channel is memoryless across uses $i = 1, \dots, n$, with $(H_{1,i}, H_{2,i}, Z_{1,i}, Z_{2,i})$ i.i.d.\ over $i$ and independent of the messages.
+
+Because $Z_k$ is circularly symmetric, multiplying $\tilde{Y}_k$ by $e^{-i\arg H_k}$ (with $\arg 0 := 0$) is a measurable bijection given $H_k$ that leaves the noise law invariant and yields $(H_k, \sqrt{S_k} X + Z'_k)$ with $Z'_k \sim \CN(0, 1)$ independent of $(H_k, X)$. Consequently, for every standard Borel auxiliary $U$ forming a Markov chain $U - X - (Y_1, Y_2)$,
+\begin{equation}\label{eq:phase-inv}
+I(X; Y_k) = \E[f_X(S_k)], \qquad I(U; Y_k) = \E[g_{U,X}(S_k)],
+\end{equation}
+where for $s \ge 0$ and $Z \sim \CN(0, 1)$ independent of $(U, X)$ we define
+\begin{equation}\label{eq:fg-def}
+f_X(s) := I(X; \sqrt{s}X + Z), \qquad g_{U,X}(s) := I(U; \sqrt{s}X + Z).
+\end{equation}
+All channel preorders and capacity regions depend on $(\mu_1, \mu_2)$ solely through the marginal distributions of $S_1$ and $S_2$.
+
+A length-$n$ code of rate pair $(R_1, R_2) \in \R_+^2$ consists of an encoder mapping independent uniform messages $(M_1, M_2) \in \{1, \dots, \lceil e^{nR_1} \rceil\} \times \{1, \dots, \lceil e^{nR_2} \rceil\}$ to a codeword $X^n = (X_1, \dots, X_n) \in \C^n$ (possibly randomized), together with decoders $\hat{M}_k(Y_k^n)$ for $k \in \{1, 2\}$. We consider both the \emph{average power constraint}
+\begin{equation}\label{eq:avg-power}
+\frac{1}{n}\sum_{i=1}^n \E|X_i|^2 \le P
+\end{equation}
+and the stronger \emph{per-codeword power constraint}
+\begin{equation}\label{eq:max-power}
+\frac{1}{n}\sum_{i=1}^n |X_i|^2 \le P \qquad \text{almost surely.}
+\end{equation}
+A rate pair $(R_1, R_2)$ is achievable if there exists a sequence of codes satisfying the power constraint with vanishing average probability of error $\Prb(\hat{M}_1 \ne M_1 \text{ or } \hat{M}_2 \ne M_2) \to 0$ as $n \to \infty$. The capacity region $\cC(\mu_1, \mu_2, P)$ is the closure of the set of all achievable rate pairs; as shown in Theorem~\ref{thm:capacity-region}, constraints~\eqref{eq:avg-power} and~\eqref{eq:max-power} yield the exact same capacity region throughout the more-capable regime. Whenever $\E[S_k] < \infty$, the point-to-point ergodic capacity of receiver~$k$ at power $P > 0$ is
+\[
+C_k(P) := \sup_{\E|X|^2 \le P} I(X; Y_k) = \E[\ln(1 + S_k P)],
+\]
+attained uniquely by $X^* \sim \CN(0, P)$.
+
+\subsection{Channel Preorders and Stochastic Orders}
+
+We recall the three classical broadcast channel preorders~\cite{Bergmans1973,KornerMarton1977,ElGamal1979}, stated in both unconstrained (finite-second-moment) and power-constrained forms.
+
+\begin{definition}[Broadcast Channel Preorders]\label{def:bc-orders}
+Let $W_1, W_2$ be the single-letter fading channels associated with $\mu_1, \mu_2$, and fix $P > 0$.
+\begin{enumerate}
+  \item \emph{Stochastically degraded ($W_1 \succeq_{\mathrm{deg}} W_2$):} There exists a Markov kernel $K$ from $\C^2$ to $\C^2$ such that $K W_1(\cdot \mid x) = W_2(\cdot \mid x)$ for all $x \in \C$.
+  \item \emph{Less noisy ($W_1 \succeq_{\mathrm{ln}} W_2$) and power-$P$ less noisy ($W_1 \succeq_{\mathrm{ln},P} W_2$):} $I(U; Y_1) \ge I(U; Y_2)$ for every standard Borel auxiliary $U$ and complex input $X$ satisfying $U - X - (Y_1, Y_2)$ with $\E|X|^2 < \infty$ (respectively, $\E|X|^2 \le P$).
+  \item \emph{More capable ($W_1 \succeq_{\mathrm{mc}} W_2$) and power-$P$ more capable ($W_1 \succeq_{\mathrm{mc},P} W_2$):} $I(X; Y_1) \ge I(X; Y_2)$ for every complex input $X$ with $\E|X|^2 < \infty$ (respectively, $\E|X|^2 \le P$).
+\end{enumerate}
+\end{definition}
+
+Clearly $W_1 \succeq_{\mathrm{deg}} W_2 \implies W_1 \succeq_{\mathrm{ln}} W_2 \implies W_1 \succeq_{\mathrm{ln},P} W_2 \implies W_1 \succeq_{\mathrm{mc},P} W_2$, and $W_1 \succeq_{\mathrm{ln}} W_2 \implies W_1 \succeq_{\mathrm{mc}} W_2 \implies W_1 \succeq_{\mathrm{mc},P} W_2$.
+
+We next recall the standard stochastic orders~\cite{ShakedShanthikumar2007} on nonnegative random variables $S_1, S_2 \ge 0$ with survival functions $\bar{F}_k(t) := \Prb(S_k > t)$ and cumulative distribution functions $F_k(t) := \Prb(S_k \le t)$.
+
+\begin{definition}[Stochastic Orders]\label{def:stoch-orders}
+For nonnegative random variables $S_1, S_2$ and real random variables $V_1, V_2$:
+\begin{enumerate}
+  \item \emph{Usual (first-order) stochastic dominance ($S_1 \geSt S_2$):} $\bar{F}_1(t) \ge \bar{F}_2(t)$ for all $t \ge 0$.
+  \item \emph{Increasing concave order / second-order stochastic dominance ($S_1 \geIcv S_2$):} $\E[\phi(S_1)] \ge \E[\phi(S_2)]$ for every nondecreasing concave $\phi : [0, \infty) \to \R$ for which both expectations exist; when $\E[S_1], \E[S_2] < \infty$, this is equivalent~\cite[Thm.~4.A.2]{ShakedShanthikumar2007} to
+  \begin{equation}\label{eq:icv-def}
+  \E[\min(S_1, a)] = \int_0^a \bar{F}_1(t)\dd t \ge \int_0^a \bar{F}_2(t)\dd t = \E[\min(S_2, a)] \qquad \forall a > 0.
+  \end{equation}
+  \item \emph{Convex order ($S_1 \leCx S_2$):} $S_1 \geIcv S_2$ and $\E[S_1] = \E[S_2] < \infty$ (equivalently $\E[\psi(S_1)] \le \E[\psi(S_2)]$ for all convex $\psi$ with finite expectations).
+  \item \emph{Increasing convex order ($V_1 \geIcx V_2$):} $\E[(V_1 - c)_+] \ge \E[(V_2 - c)_+]$ for all $c \in \R$.
+  \item \emph{Reverse Laplace transform order ($1/S_1 \leLt 1/S_2$):} With the convention $e^{-\lambda/0} := 0$ for $\lambda > 0$,
+  \[
+  \E\big[e^{-\lambda/S_1}\ind_{\{S_1 > 0\}}\big] \ge \E\big[e^{-\lambda/S_2}\ind_{\{S_2 > 0\}}\big] \qquad \forall \lambda > 0.
+  \]
+\end{enumerate}
+\end{definition}
+
+Note that $S_1 \geSt S_2$ implies both $S_1 \geIcv S_2$ and $1/S_1 \leLt 1/S_2$, whereas neither of the latter two implies $S_1 \geSt S_2$ in general.
+
+\subsection{Concavity of Gaussian Mutual Information in Squared Gain}
+
+The starting point for the more-capable ordering is the following elementary regularity lemma for $f_X(s) = I(X; \sqrt{s}X + Z)$.
+
+\begin{lemma}[Concavity and Lipschitz Regularity of $f_X$]\label{lem:concavity}
+For any complex random variable $X$ with $\E|X|^2 < \infty$, the function $f_X(s) = I(X; \sqrt{s}X + Z)$ is nondecreasing, continuous, concave, and globally $\E|X|^2$-Lipschitz on $[0, \infty)$, with $f_X(0) = 0$ and
+\begin{equation}\label{eq:fx-bound}
+0 \le f_X(s) \le \ln(1 + s\E|X|^2) \le s\E|X|^2 \qquad \forall s \ge 0.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Clearly $f_X(0) = 0$. For the upper bound~\eqref{eq:fx-bound}, represent $X$ as the real vector $\tilde{X} = (\RePart X, \ImPart X)^T$ with $2 \times 2$ covariance matrix $\Sigma = \Cov(\tilde{X})$ having eigenvalues $\alpha_1, \alpha_2 \ge 0$ satisfying $\alpha_1 + \alpha_2 = \operatorname{tr}(\Sigma) \le \E|X|^2$. Writing $\sqrt{s}\tilde{X} + \tilde{Z}$ with $\tilde{Z} \sim \N(0, \frac{1}{2}I_2)$, Gaussian maximum entropy and the AM--GM inequality yield
+\begin{align*}
+f_X(s) &\le \frac{1}{2}\ln\det(I_2 + 2s\Sigma)
+= \frac{1}{2}\ln\big((1 + 2s\alpha_1)(1 + 2s\alpha_2)\big) \\
+&\le \ln\big(1 + s(\alpha_1 + \alpha_2)\big) \le \ln(1 + s\E|X|^2).
+\end{align*}
+
+Now fix $s, t \ge 0$ with $s + t > 0$, and let $Z_1, Z_2 \stackrel{\mathrm{i.i.d.}}{\sim} \CN(0, 1)$ be independent of $X$. Set $Y_s := \sqrt{s}X + Z_1$ and $Y_t := \sqrt{t}X + Z_2$. Applying the $2 \times 2$ unitary rotation
+\[
+Q := \frac{1}{\sqrt{s+t}}\begin{pmatrix} \sqrt{s} & \sqrt{t} \\ -\sqrt{t} & \sqrt{s} \end{pmatrix}
+\]
+to $(Y_s, Y_t)^T$ produces $(\sqrt{s+t}\,X + \tilde{Z}_1, \tilde{Z}_2)^T$ with $(\tilde{Z}_1, \tilde{Z}_2) \stackrel{\mathrm{i.i.d.}}{\sim} \CN(0, 1)$ independent of $X$. Hence $I(X; Y_s, Y_t) = f_X(s+t)$. By the chain rule and the Markov chain $Y_s - X - Y_t$,
+\begin{equation}\label{eq:fx-incr}
+f_X(s+t) - f_X(s) = I(X; Y_t \mid Y_s) = I(X, Y_s; Y_t) - I(Y_s; Y_t) = f_X(t) - I(Y_s; Y_t).
+\end{equation}
+This immediately yields $0 \le f_X(s+t) - f_X(s) \le f_X(t) \le t\E|X|^2$, establishing monotonicity, continuity, and global $\E|X|^2$-Lipschitzness. Moreover, for $0 \le s_1 \le s_2$, $Y_{s_1}$ is a stochastically degraded version of $Y_{s_2}$ conditionally independent of $Y_t$ given $X$ (if $s_2 > 0$, $\sqrt{s_1/s_2}\,Y_{s_2} + \sqrt{1 - s_1/s_2}\,Z' \stackrel{d}{=} Y_{s_1}$ jointly with $(X, Y_t)$ for fresh $Z' \sim \CN(0,1)$). By the data-processing inequality, $I(Y_{s_1}; Y_t) \le I(Y_{s_2}; Y_t)$, so~\eqref{eq:fx-incr} gives $f_X(s_2 + t) - f_X(s_2) \le f_X(s_1 + t) - f_X(s_1)$. Together with continuity, nonincreasing increments imply concavity on $[0, \infty)$.
+\end{IEEEproof}
+
+\begin{remark}
+Lemma~\ref{lem:concavity} is also an immediate consequence of the vector I-MMSE theorem of Guo, Shamai, and Verd\'u~\cite{GuoShamaiVerdu2005}: $f'_X(s) = \mmse_X(s) := \E|X - \E[X \mid \sqrt{s}X + Z]|^2$, which is nonincreasing in $s \ge 0$ by data processing of MMSE~\cite{GuoWuShamaiVerdu2011}. The unitary-rotation proof above is completely self-contained and requires no auxiliary regularity beyond $\E|X|^2 < \infty$.
+\end{remark}
+
+\section{Exact Channel-Order Classification via Flash Signaling}\label{sec:orders}
+
+On discrete memoryless broadcast channels, the three preorders $\succeq_{\mathrm{deg}}$, $\succeq_{\mathrm{ln}}$, and $\succeq_{\mathrm{mc}}$ are strictly distinct~\cite{KornerMarton1977,Nair2010}. It is therefore natural to ask whether a SISO fast-fading Gaussian broadcast channel with CSIR can be strictly less noisy without being stochastically degraded---for instance, when $S_1 \geIcv S_2$ and $1/S_1 \leLt 1/S_2$ both hold, yet $\bar{F}_1(s_0) < \bar{F}_2(s_0)$ at some intermediate gain $s_0 > 0$.
+
+Standard perturbation probes fail to detect such intermediate crossings: high-frequency sinusoidal auxiliaries only evaluate the reverse Laplace transform $\E[e^{-\lambda/S_k}]$, while bounded-amplitude constellations have smooth local $\chi^2$ kernels that average across nearby gain levels. To isolate an arbitrary gain threshold $s_0 > 0$ at arbitrarily small transmit power, we analyze sparse binary \emph{flash signaling}~\cite{Verdu2002}, whose normalized mutual information converges uniformly on compacts to the piecewise-linear extreme ray $\min(s, a)$ of increasing concave functions. Nesting two flash scales then subtracts two extreme rays to produce a step function $\ind_{\{s > s_0\}}$, collapsing less-noisiness all the way to first-order stochastic dominance.
+
+\begin{lemma}[Exact Non-Asymptotic Flash Signaling Lemma]\label{lem:flash}
+Fix $a > 0$ and $\Delta > 0$ such that $\epsilon := e^{-a\Delta^2} \le 1/2$, and let $X_{\Delta, a} \in \{0, \Delta\} \subset \C$ satisfy $\Prb(X_{\Delta, a} = \Delta) = \epsilon$ and $\Prb(X_{\Delta, a} = 0) = 1 - \epsilon$. Then for every $s \ge 0$ and $Z \sim \CN(0, 1)$,
+\begin{equation}\label{eq:flash-bound}
+\left|\frac{I(X_{\Delta, a}; \sqrt{s}X_{\Delta, a} + Z)}{\Delta^2 e^{-a\Delta^2}} - \min(s, a)\right| \le \frac{2\sqrt{s}}{\sqrt{\pi}\,\Delta} + \frac{1 + \ln 2}{\Delta^2}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $P_0 := \CN(0, 1)$, $P_1 := \CN(\sqrt{s}\Delta, 1)$, and $P_Y := (1 - \epsilon)P_0 + \epsilon P_1$, so that
+\[
+I(X_{\Delta, a}; \sqrt{s}X_{\Delta, a} + Z) = \epsilon D(P_1 \,\|\, P_Y) + (1 - \epsilon) D(P_0 \,\|\, P_Y).
+\]
+For the second term, $P_Y \ge (1 - \epsilon)P_0$ implies $\frac{\dd P_0}{\dd P_Y} \le (1-\epsilon)^{-1}$ everywhere, hence
+\begin{equation}\label{eq:flash-term2}
+0 \le (1 - \epsilon) D(P_0 \,\|\, P_Y) \le (1 - \epsilon)\ln\frac{1}{1 - \epsilon} \le \epsilon,
+\end{equation}
+where the final inequality follows from $\varphi(t) := t + (1 - t)\ln(1 - t) \ge 0$ on $[0, 1)$ (since $\varphi(0) = 0$ and $\varphi'(t) = -\ln(1 - t) > 0$).
+
+For the first term, the log-likelihood ratio of $P_1$ to $P_0$ is
+\[
+\Lambda(y) := \ln\frac{\dd P_1}{\dd P_0}(y) = |y|^2 - |y - \sqrt{s}\Delta|^2 = 2\sqrt{s}\Delta\,\RePart y - s\Delta^2.
+\]
+Under $Y \sim P_1$, we have $\RePart Y = \sqrt{s}\Delta + W/\sqrt{2}$ with $W \sim \N(0, 1)$, so $\Lambda(Y) \stackrel{d}{=} s\Delta^2 + \sqrt{2s}\Delta\,W$. Using $\epsilon = e^{-a\Delta^2}$ and setting $z := \Lambda - a\Delta^2$, we rewrite
+\[
+D(P_1 \,\|\, P_Y) = \E_{P_1}\!\left[\ln\frac{e^\Lambda}{1 - \epsilon + \epsilon e^\Lambda}\right] = \E_{P_1}\!\left[\Lambda - \ln(1 - \epsilon + e^z)\right].
+\]
+Observe that $\min(\Lambda, a\Delta^2) = \Lambda - z_+$, and compare $z_+$ with $\ln(1 - \epsilon + e^z)$ for arbitrary $z \in \R$ and $\epsilon \in (0, 1/2]$:
+\begin{itemize}
+  \item $1 - \epsilon + e^z < 1 + e^z = e^{z_+}(1 + e^{-|z|}) \le 2 e^{z_+}$, so $z_+ - \ln(1 - \epsilon + e^z) > -\ln 2$;
+  \item if $z \ge 0$, then $1 - \epsilon + e^z > e^z = e^{z_+}$, so $z_+ - \ln(1 - \epsilon + e^z) < 0$;
+  \item if $z < 0$, then $z_+ = 0$ and $1 - \epsilon + e^z > 1 - \epsilon \ge 1/2$, so $z_+ - \ln(1 - \epsilon + e^z) < \ln\frac{1}{1-\epsilon} \le \ln 2$.
+\end{itemize}
+Thus $|\ln\frac{e^\Lambda}{1 - \epsilon + \epsilon e^\Lambda} - \min(\Lambda, a\Delta^2)| \le \ln 2$ pointwise, yielding
+\[
+\big|D(P_1 \,\|\, P_Y) - \E_{P_1}[\min(\Lambda, a\Delta^2)]\big| \le \ln 2.
+\]
+Since $u \mapsto \min(u, a\Delta^2)$ is $1$-Lipschitz and $\E|W| = \sqrt{2/\pi}$,
+\[
+\big|\E[\min(s\Delta^2 + \sqrt{2s}\Delta\,W,\; a\Delta^2)] - \Delta^2\min(s, a)\big| \le \sqrt{2s}\Delta\,\E|W| = \frac{2\sqrt{s}}{\sqrt{\pi}}\,\Delta.
+\]
+Combining this with~\eqref{eq:flash-term2} and dividing by $\Delta^2\epsilon$ gives~\eqref{eq:flash-bound}.
+\end{IEEEproof}
+
+\begin{theorem}[Collapse of Less Noisy to Stochastic Degradedness]\label{thm:less-noisy-collapse}
+Let $\mu_1, \mu_2$ be arbitrary Borel probability measures on $\C$ with squared gains $S_k = |H_k|^2$ (with no moment assumptions). The following four statements are equivalent:
+\begin{enumerate}
+  \item[(a)] $W_1 \succeq_{\mathrm{deg}} W_2$;
+  \item[(b)] $W_1 \succeq_{\mathrm{ln}} W_2$;
+  \item[(c)] $W_1 \succeq_{\mathrm{ln}, P} W_2$ for some (equivalently, every) $P > 0$;
+  \item[(d)] $S_1 \geSt S_2$, i.e., $\Prb(S_1 > t) \ge \Prb(S_2 > t)$ for all $t \ge 0$.
+\end{enumerate}
+In particular, no strictly less-noisy, non-degraded single-antenna fast-fading Gaussian broadcast channel with CSIR exists.
+\end{theorem}
+
+\begin{IEEEproof}
+The implications (a) $\implies$ (b) $\implies$ (c) follow immediately from Definition~\ref{def:bc-orders} and the data-processing inequality.
+
+\emph{(d) $\implies$ (a):} Assume $S_1 \geSt S_2$. Let $F_{S_k}^{-1}(u) := \inf\{t \ge 0 : F_k(t) \ge u\}$ be the generalized inverse CDF. For $V \sim \mathrm{Unif}(0, 1)$, the quantile coupling $(S'_1, S'_2) = (F_{S_1}^{-1}(V), F_{S_2}^{-1}(V))$ has exact marginals $S_1, S_2$ and satisfies $S'_1 \ge S'_2$ almost surely. Because $\C$ is Polish, there exists a regular conditional probability kernel $\kappa_2(\dd h_2 \mid s_2)$ of $H_2$ given $|H_2|^2 = s_2$ (supported on $|h_2|^2 = s_2$), and a regular conditional law $\pi(\dd s_2 \mid s_1)$ of $S'_2$ given $S'_1 = s_1$ (supported on $s_2 \le s_1$). Define a Markov kernel $K$ mapping $(h_1, \tilde{y}_1)$ to $(h_2, \tilde{y}_2)$ as follows: draw $s_2 \sim \pi(\cdot \mid |h_1|^2)$, draw $h_2 \sim \kappa_2(\cdot \mid s_2)$, draw independent $\tilde{Z} \sim \CN(0, 1)$, and set
+\[
+\tilde{y}_2 :=
+\begin{cases}
+\dfrac{h_2}{h_1}\tilde{y}_1 + \sqrt{1 - \dfrac{|h_2|^2}{|h_1|^2}}\,\tilde{Z}, & |h_1| > 0,\\[1.2ex]
+\tilde{Z}, & |h_1| = 0
+\end{cases}
+\]
+(when $|h_1| = 0$, $s_2 \le |h_1|^2 = 0$ forces $h_2 = 0$ a.s.). For every $x \in \C$, conditional on $(H_1, H_2)$, $\tilde{y}_2 = H_2 x + Z'_2$ with $Z'_2 \sim \CN(0, 1)$ independent of $(H_2, x)$, while $H_2 \sim \mu_2$ marginally. Thus $K W_1(\cdot \mid x) = W_2(\cdot \mid x)$ for all $x \in \C$.
+
+\emph{(c) $\implies$ (d) via Nested Flash Signaling:} Suppose $W_1 \succeq_{\mathrm{ln}, P} W_2$ holds for some fixed $P > 0$. Fix arbitrary $s_0 > 0$ and $\delta > 0$, and put $a := s_0 + \delta$ and $b := \delta$ (so $a - b = s_0 > 0$). For every $\Delta \ge 1$ large enough that $e^{-s_0\Delta^2} \le 1/2$ and $\Delta^2 e^{-a\Delta^2} \le P$, define a binary auxiliary $U \in \{0, 1\}$ and input $X \in \{0, \Delta\}$ by
+\begin{itemize}
+  \item $\Prb(U = 1) = e^{-b\Delta^2}$ and $\Prb(U = 0) = 1 - e^{-b\Delta^2}$;
+  \item given $U = 0$, $X \equiv 0$;
+  \item given $U = 1$, $X = X_{\Delta, s_0} = \Delta \cdot \mathrm{Bern}(e^{-s_0\Delta^2})$.
+\end{itemize}
+Marginally, $X = X_{\Delta, a} = \Delta \cdot \mathrm{Bern}(e^{-a\Delta^2})$ satisfies $\E|X|^2 = \Delta^2 e^{-a\Delta^2} \le P$, and $U - X - (Y_1, Y_2)$ holds. Since $I(X; \sqrt{s}X + Z \mid U = 0) = 0$, the chain rule gives
+\[
+I(U; \sqrt{s}X + Z) = I(X; \sqrt{s}X + Z) - \Prb(U = 1)\, I(X; \sqrt{s}X + Z \mid U = 1).
+\]
+Dividing by $\Delta^2 e^{-a\Delta^2} = e^{-b\Delta^2}\cdot \Delta^2 e^{-s_0\Delta^2}$ yields
+\[
+\phi_\Delta(s) := \frac{I(U; \sqrt{s}X + Z)}{\Delta^2 e^{-a\Delta^2}}
+= \frac{I(X_{\Delta, a}; \sqrt{s}X_{\Delta, a} + Z)}{\Delta^2 e^{-a\Delta^2}}
+- \frac{I(X_{\Delta, s_0}; \sqrt{s}X_{\Delta, s_0} + Z)}{\Delta^2 e^{-s_0\Delta^2}}.
+\]
+By Lemma~\ref{lem:flash}, for every fixed $s \ge 0$,
+\[
+\lim_{\Delta \to \infty} \phi_\Delta(s) = \min(s, s_0 + \delta) - \min(s, s_0).
+\]
+Crucially, $\phi_\Delta$ is \emph{uniformly bounded} on $[0, \infty)$ with no integrability assumption on $S_k$: for every $s \ge 0$ and $\Delta \ge 1$ with $\epsilon := e^{-a\Delta^2} \le 1/2$,
+\[
+0 \le I(U; \sqrt{s}X + Z) \le I(X; \sqrt{s}X + Z) \le H(X) = \epsilon\ln\frac{1}{\epsilon} + (1-\epsilon)\ln\frac{1}{1-\epsilon} \le \epsilon(a\Delta^2 + 1),
+\]
+using~\eqref{eq:flash-term2} in the last step, so $0 \le \phi_\Delta(s) \le a + 1$ for all $s \ge 0$. Applying the Bounded Convergence Theorem to $\E[\phi_\Delta(S_1)] \ge \E[\phi_\Delta(S_2)]$ as $\Delta \to \infty$, then dividing by $\delta > 0$, gives
+\[
+\E[g_{s_0, \delta}(S_1)] \ge \E[g_{s_0, \delta}(S_2)], \qquad
+g_{s_0, \delta}(s) := \frac{\min(s, s_0 + \delta) - \min(s, s_0)}{\delta} \in [0, 1].
+\]
+As $\delta \downarrow 0$, $g_{s_0, \delta}(s) \to \ind_{\{s > s_0\}}$ pointwise for every $s \ge 0$. A second application of the Bounded Convergence Theorem yields $\Prb(S_1 > s_0) \ge \Prb(S_2 > s_0)$ for every $s_0 > 0$. By right-continuity of survival functions, letting $s_0 \downarrow 0$ gives $\Prb(S_1 > 0) \ge \Prb(S_2 > 0)$ as well, proving $S_1 \geSt S_2$.
+\end{IEEEproof}
+
+\begin{remark}[Bayes-Risk Proof of (a) $\implies$ (d) and Separation from Laplace Tests]\label{rem:bayes-4pt}
+Independently of nested flash signaling, (a) $\implies$ (d) admits a brief decision-theoretic proof: place prior $X \sim \CN(0, 1)$ and consider the abstain-or-guess action space $\{\perp\} \cup \C$ with loss $L_{\varepsilon, c}(x, \perp) = c$ and $L_{\varepsilon, c}(x, \hat{x}) = \ind_{\{|x - \hat{x}| > \varepsilon\}}$. Given $Y_k$, the posterior of $X$ is circularly symmetric complex Gaussian with variance $(1 + S_k)^{-1}$, so the optimal guess is the posterior mean with conditional error probability $e^{-\varepsilon^2(1+S_k)}$, giving exact Bayes risk $\E[\min(c, e^{-\varepsilon^2(1+S_k)})]$. Setting $c = e^{-\varepsilon^2(1+s_0)}$, dividing by $c$, and letting $\varepsilon \to \infty$ yields $\Prb(S_1 \le s_0) \le \Prb(S_2 \le s_0)$ by data processing of Bayes risk.
+
+To see why Nested Flash Signaling is genuinely stronger than sinusoidal or reverse-Laplace probes, consider the four-point fading pair
+\[
+S_1 \sim 0.01\,\delta_1 + 0.89\,\delta_2 + 0.10\,\delta_{100}, \qquad
+S_2 \sim 0.80\,\delta_1 + 0.19\,\delta_3 + 0.01\,\delta_{100}.
+\]
+Here $S_1 \geIcv S_2$ and $S_1 \not\geSt S_2$ (since $\Prb(S_1 \ge 3) = 0.10 < 0.20 = \Prb(S_2 \ge 3)$). Yet both the high-SNR reverse-Laplace test ($\E[e^{-\lambda/S_1}] - \E[e^{-\lambda/S_2}] > 0$ across $\lambda \in (0, 50]$, minimum $\approx +4.05 \times 10^{-3}$) and the unit-power sinusoidal test ($\E[e^{-t^2/(1+S_1)}] - \E[e^{-t^2/(1+S_2)}] > 0$ across $t^2 \in (0, 100]$, minimum $\approx +2.88 \times 10^{-3}$) fail to detect non-less-noisiness. By contrast, Nested Flash Signaling with $a = 2.8$, $b = 0.6$, and $\Delta = 7.0$ (transmit power $\E|X|^2 \approx 1.27 \times 10^{-58}$) yields $\E[\phi_\Delta(S_1) - \phi_\Delta(S_2)] \approx -0.01161 < 0$ (converging to $-0.06$ as $\Delta \to \infty$), explicitly refuting $W_1 \succeq_{\mathrm{ln}, P} W_2$.
+\end{remark}
+
+We now complete the channel-order classification by characterizing the more-capable preorder.
+
+\begin{theorem}[Exact Characterization of More Capable]\label{thm:more-capable-char}
+Let $\mu_1, \mu_2$ be Borel probability measures on $\C$ with $\E[S_1] < \infty$ and $\E[S_2] < \infty$. The following three statements are equivalent:
+\begin{enumerate}
+  \item[(a)] $W_1 \succeq_{\mathrm{mc}} W_2$;
+  \item[(b)] $W_1 \succeq_{\mathrm{mc}, P} W_2$ for some (equivalently, every) $P > 0$;
+  \item[(c)] $S_1 \geIcv S_2$, i.e., $\int_0^a \Prb(S_1 > t)\dd t \ge \int_0^a \Prb(S_2 > t)\dd t$ for all $a > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{(c) $\implies$ (a):} Assume $S_1 \geIcv S_2$. Let $X$ be any complex random variable with $\E|X|^2 < \infty$. By Lemma~\ref{lem:concavity}, $f_X$ is nondecreasing, continuous, and concave on $[0, \infty)$ with $f_X(0) = 0$. Therefore its right derivative $f'_{X,+}(t) \ge 0$ is nonincreasing and right-continuous on $[0, \infty)$ with finite limit $f'_{X,+}(\infty) := \lim_{t \to \infty} f'_{X,+}(t) \ge 0$, so there exists a nonnegative Borel measure $\nu$ on $(0, \infty)$ such that $f'_{X,+}(t) = f'_{X,+}(\infty) + \nu((t, \infty))$ for almost every $t > 0$. By Tonelli's theorem,
+\[
+f_X(s) = \int_0^s f'_{X,+}(t)\dd t = f'_{X,+}(\infty)\,s + \int_{(0,\infty)} \min(s, a)\dd\nu(a) \qquad \forall s \ge 0.
+\]
+Since $S_1 \geIcv S_2$, letting $a \to \infty$ in~\eqref{eq:icv-def} by monotone convergence gives $\E[S_1] \ge \E[S_2]$. Applying Tonelli's theorem to the nonnegative integrands yields
+\begin{align*}
+I(X; Y_1) - I(X; Y_2) &= f'_{X,+}(\infty)\big(\E[S_1] - \E[S_2]\big) \\
+&\quad + \int_{(0,\infty)} \big(\E[\min(S_1, a)] - \E[\min(S_2, a)]\big)\dd\nu(a) \ge 0,
+\end{align*}
+proving $W_1 \succeq_{\mathrm{mc}} W_2$.
+
+\emph{(a) $\implies$ (b):} Immediate from Definition~\ref{def:bc-orders}.
+
+\emph{(b) $\implies$ (c):} Assume $W_1 \succeq_{\mathrm{mc}, P} W_2$ for some $P > 0$. Fix any $a > 0$. For all $\Delta > 0$ large enough that $e^{-a\Delta^2} \le 1/2$ and $\Delta^2 e^{-a\Delta^2} \le P$, the flash input $X_{\Delta, a}$ of Lemma~\ref{lem:flash} satisfies $\E|X_{\Delta, a}|^2 \le P$, so $I(X_{\Delta, a}; Y_1) \ge I(X_{\Delta, a}; Y_2)$. Taking expectation over $S_k$ in~\eqref{eq:flash-bound} and using $\E[\sqrt{S_k}] \le \sqrt{\E[S_k]} < \infty$ gives
+\[
+\left|\frac{I(X_{\Delta, a}; Y_k)}{\Delta^2 e^{-a\Delta^2}} - \E[\min(S_k, a)]\right|
+\le \frac{2\E[\sqrt{S_k}]}{\sqrt{\pi}\,\Delta} + \frac{1 + \ln 2}{\Delta^2} \xrightarrow{\Delta \to \infty} 0.
+\]
+Consequently, $\E[\min(S_1, a)] \ge \E[\min(S_2, a)]$ for all $a > 0$, which is~\eqref{eq:icv-def}.
+\end{IEEEproof}
+
+\begin{remark}[Canonical AWGN Versus Rayleigh Channel]
+For a non-fading AWGN receiver ($S_1 \equiv 1$) paired with a unit-mean Rayleigh fading receiver ($S_2 \sim \mathrm{Exp}(1)$), Jensen's inequality gives $\E[\min(S_2, a)] \le \min(\E[S_2], a) = \min(1, a)$ for all $a > 0$, so $S_1 \geIcv S_2$ while $\Prb(S_2 > 1) = e^{-1} > 0 = \Prb(S_1 > 1)$, i.e., $S_1 \not\geSt S_2$. By Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char}, the AWGN receiver is \emph{strictly more capable} than the equal-SNR Rayleigh receiver, though not less noisy. The same holds whenever $S_1 \equiv \bar{s}_1$ is deterministic and $\E[S_2] \le \bar{s}_1$ with $S_2$ nondegenerate.
+\end{remark}
+
+\section{Maximal More-Capable Capacity Region and Parametric Fading Families}\label{sec:capacity}
+
+Theorem~\ref{thm:more-capable-char} identifies $S_1 \geIcv S_2$ as the exact maximal regime in which El Gamal's more-capable broadcast capacity theorem~\cite{ElGamal1979} applies. In this section we establish the continuous-alphabet capacity theorem under both average and per-codeword power constraints, give an effective finite-step approximation for the canonical AWGN-versus-Rayleigh channel, and map the complete phase diagrams of Nakagami-$m$ and Rician-$K$ fading channels.
+
+\subsection{Capacity Region in the Maximal More-Capable Regime}
+
+\begin{theorem}[Capacity Region Under Increasing Concave Order]\label{thm:capacity-region}
+Let $\mu_1, \mu_2$ satisfy $\E[S_1] < \infty$ and $S_1 \geIcv S_2$. Then for every $P > 0$, the capacity region $\cC(\mu_1, \mu_2, P)$---under either the average power constraint~\eqref{eq:avg-power} or the per-codeword power constraint~\eqref{eq:max-power}---equals the closure of the union over all finite-alphabet auxiliaries $U$ and complex inputs $X$ with $U - X - (Y_1, Y_2)$ and $\E|X|^2 \le P$ of the rate pairs $(R_1, R_2) \in \R_+^2$ satisfying
+\begin{equation}\label{eq:elgamal-region}
+R_2 \le I(U; Y_2), \qquad R_1 + R_2 \le \min\big\{I(X; Y_1),\; I(X; Y_1 \mid U) + I(U; Y_2)\big\}.
+\end{equation}
+Moreover, this closure coincides with the closure of the same union taken over arbitrary standard Borel auxiliaries $U$.
+\end{theorem}
+
+\begin{IEEEproof}
+Note first that $S_1 \geIcv S_2$ implies $\bar{s}_2 = \E[S_2] \le \E[S_1] = \bar{s}_1 < \infty$, and Theorem~\ref{thm:more-capable-char} yields $I(X; Y_1) \ge I(X; Y_2)$ for every complex $X$ with $\E|X|^2 < \infty$. Let $\mathcal{R}_{\mathrm{fin}}(P)$ and $\mathcal{R}_{\mathrm{Borel}}(P)$ denote the unions of~\eqref{eq:elgamal-region} over finite and standard Borel auxiliaries $U$, respectively. We prove: (i) every rate pair achievable under the weaker average power constraint~\eqref{eq:avg-power} lies in $\overline{\mathcal{R}_{\mathrm{Borel}}(P)}$; (ii) $\overline{\mathcal{R}_{\mathrm{Borel}}(P)} = \overline{\mathcal{R}_{\mathrm{fin}}(P)}$; and (iii) every rate pair in $\mathcal{R}_{\mathrm{fin}}(P)$ is achievable under the stronger per-codeword power constraint~\eqref{eq:max-power}.
+
+\emph{Step 1 (Continuous-alphabet converse):} Consider any length-$n$ code satisfying~\eqref{eq:avg-power} with error probability $\varepsilon_n \to 0$. Then $\E|X_i|^2 \le nP < \infty$ for every $i$, so~\eqref{eq:fx-bound} gives $I(X^n; Y_k^n) \le \sum_{i=1}^n \ln(1 + \bar{s}_k \E|X_i|^2) < \infty$, ensuring every conditional mutual information below is finite. Set $T_i := (Y_1^{i-1}, Y_{2,i+1}^n)$ and $U_i := (M_2, T_i)$. By the Csisz\'ar telescoping identity for $W \in \{M_1, M_2\}$ and memorylessness without feedback (so $(Y_{1,i}, Y_{2,i})$ is conditionally independent of $(X_{\setminus i}, W, T_i)$ given $X_i$),
+\begin{equation}\label{eq:csiszar-telescope}
+I(X^n; Y_1^n \mid W) - I(X^n; Y_2^n \mid W)
+= \sum_{i=1}^n \big[I(X_i; Y_{1,i} \mid W, T_i) - I(X_i; Y_{2,i} \mid W, T_i)\big] \ge 0,
+\end{equation}
+where each summand is nonnegative because $\E[|X_i|^2 \mid W, T_i] < \infty$ almost surely and $W_1 \succeq_{\mathrm{mc}} W_2$ applies to the regular conditional law of $X_i$ given $(W, T_i)$.
+
+By Fano's inequality and the chain rule, writing $\eta_n \to 0$ as $n \to \infty$:
+\begin{enumerate}
+  \item Giving $M_1$ to receiver~$2$ and using~\eqref{eq:csiszar-telescope} with $W = M_1$ gives
+  \begin{align*}
+  n(R_1 + R_2) - n\eta_n &\le I(M_1; Y_1^n) + I(M_2; Y_2^n \mid M_1) \\
+  &\le I(M_1; Y_1^n) + I(X^n; Y_2^n \mid M_1) \\
+  &\le I(M_1; Y_1^n) + I(X^n; Y_1^n \mid M_1) = I(X^n; Y_1^n) \le \sum_{i=1}^n I(X_i; Y_{1,i}).
+  \end{align*}
+  \item Giving $M_2$ to receiver~$1$, using $I(M_2; Y_2^n) \le \sum_{i=1}^n I(U_i; Y_{2,i})$ (reverse chain rule), and applying~\eqref{eq:csiszar-telescope} with $W = M_2$ together with the Csisz\'ar sum identity $\sum_{i=1}^n I(Y_{2,i+1}^n; Y_{1,i} \mid M_2, Y_1^{i-1}) = \sum_{i=1}^n I(Y_1^{i-1}; Y_{2,i} \mid M_2, Y_{2,i+1}^n)$ gives
+  \begin{align*}
+  n(R_1 + R_2) - n\eta_n &\le I(M_2; Y_2^n) + I(X^n; Y_1^n \mid M_2) \\
+  &\le \sum_{i=1}^n I(M_2, Y_{2,i+1}^n; Y_{2,i}) + \sum_{i=1}^n I(X_i; Y_{1,i} \mid M_2, Y_1^{i-1}) \\
+  &\le \sum_{i=1}^n \big[I(U_i; Y_{2,i}) + I(X_i; Y_{1,i} \mid U_i)\big],
+  \end{align*}
+  where the final inequality drops $I(Y_1^{i-1}; Y_{2,i} \mid M_2, Y_{2,i+1}^n) - I(Y_{2,i+1}^n; Y_{1,i} \mid M_2, Y_1^{i-1}) = 0$ after rewriting $I(X_i; Y_{1,i} \mid M_2, Y_1^{i-1}) \le I(X_i, Y_{2,i+1}^n; Y_{1,i} \mid M_2, Y_1^{i-1}) = I(Y_{2,i+1}^n; Y_{1,i} \mid M_2, Y_1^{i-1}) + I(X_i; Y_{1,i} \mid U_i)$.
+  \item Finally, $nR_2 - n\eta_n \le I(M_2; Y_2^n) \le \sum_{i=1}^n I(U_i; Y_{2,i})$.
+\end{enumerate}
+Let $J \sim \mathrm{Unif}\{1, \dots, n\}$ be independent of all other variables, and set $U := (J, U_J)$ and $X := X_J$. Then $U$ is standard Borel, $U - X - (Y_1, Y_2)$ holds, $\E|X|^2 = \frac{1}{n}\sum_{i=1}^n \E|X_i|^2 \le P$, and conditioning on $J$ increases or preserves $I(X; Y_1)$ and $I(U; Y_2)$ while preserving $I(X; Y_1 \mid U)$. Hence $(R_1, R_2) \in \overline{\mathcal{R}_{\mathrm{Borel}}(P)}$.
+
+\emph{Step 2 (Continuous-to-finite reduction):} By Lemma~\ref{lem:finite-reduction} in Appendix~\ref{app:reduction}, for any standard Borel $(U, X)$ with $\E|X|^2 \le P$ and any $\varepsilon > 0$, there exists a finite-alphabet pair $(U', X')$ with bounded support $|X'| \le L$, $|\cU'| \le |\cX'| + 1$, and $\E|X'|^2 \le P$ whose mutual informations $I(X'; Y_1)$, $I(U'; Y_2)$, and $I(X'; Y_1 \mid U')$ each differ from those of $(U, X)$ by at most $\varepsilon$. Thus $\overline{\mathcal{R}_{\mathrm{Borel}}(P)} = \overline{\mathcal{R}_{\mathrm{fin}}(P)}$, and moreover every point in $\overline{\mathcal{R}_{\mathrm{fin}}(P)}$ is a limit of polygons from finite-alphabet $(U, X)$ with bounded support.
+
+\emph{Step 3 (Per-codeword power-constrained achievability):} Fix any finite-alphabet $(U, X)$ with bounded support $|X| \le L$ and $\E|X|^2 \le P$, and let $(R_1, R_2) \in \R_+^2$ lie strictly inside the polygon~\eqref{eq:elgamal-region} with $a := I(X; Y_1)$, $b := I(U; Y_2)$, and $c := I(X; Y_1 \mid U)$. If $\E|X|^2 = P > 0$, replacing $X$ by $\sqrt{1 - \gamma}\,X$ for sufficiently small $\gamma \in (0, 1)$ yields strict power slack $\E|\sqrt{1-\gamma}X|^2 = (1 - \gamma)P < P$ while perturbing $(a, b, c)$ continuously to zero as $\gamma \downarrow 0$ (by Lemma~\ref{lem:finite-reduction}, since $|X - \sqrt{1-\gamma}X| \le \gamma L$). Thus we may assume $\E|X|^2 \le P - \delta_0$ for some $\delta_0 > 0$.
+
+Split $R_1 = R_{1s} + R_{1c}$ by placing $R_{1s} := \min(R_1, c - 2\delta)_+$ in the satellite message $M_{1s}$ and $R_{1c} := R_1 - R_{1s}$ together with $M_2$ in a cloud message $M_c$ of rate $R_c := R_{1c} + R_2 < \min(b, a - R_{1s}) - \delta$ for small $\delta > 0$ (feasible since $R_2 < b$ and $R_1 + R_2 < \min(a, c + b)$). Generate $\lceil e^{nR_c} \rceil$ independent i.i.d.\ cloud codewords $U^n(m_c) \sim P_U^{\otimes n}$, and for each $m_c$, generate $\lceil e^{nR_{1s}} \rceil$ conditionally independent satellite codewords $X^n(m_c, m_s) \sim \prod_{i=1}^n P_{X \mid U}(\cdot \mid U_i(m_c))$. To enforce the \emph{per-codeword} power constraint~\eqref{eq:max-power}, define the modified encoder that transmits $0^n$ whenever $\frac{1}{n}\sum_{i=1}^n |X_i(m_c, m_s)|^2 > P$, and transmits $X^n(m_c, m_s)$ otherwise.
+
+Because $I(X; Y_k) < \infty$, the single-letter information densities $i(u; y_2) := \ln\frac{\dd P_{Y_2 \mid U=u}}{\dd P_{Y_2}}(y_2)$, $i(x; y_1 \mid u) := \ln\frac{\dd P_{Y_1 \mid X=x}}{\dd P_{Y_1 \mid U=u}}(y_1)$, and $i(x; y_1) := \ln\frac{\dd P_{Y_1 \mid X=x}}{\dd P_{Y_1}}(y_1)$ lie in $L^1$ (indeed, $\E[(-i)_+] \le e^{-1}$ for every information density). Receiver~$2$ searches for a unique $m_c$ with $\sum_{i=1}^n i(U_i(m_c); Y_{2,i}) > n(b - \delta)$; receiver~$1$ searches for a unique pair $(m_c, m_s)$ satisfying both $\sum_{i=1}^n i(X_i(m_c, m_s); Y_{1,i} \mid U_i(m_c)) > n(c - \delta)$ and $\sum_{i=1}^n i(X_i(m_c, m_s); Y_{1,i}) > n(a - \delta)$ (computed against the un-zeroed codebook).
+
+Let $E_{\mathrm{pwr}}$ be the event that the selected codeword $(M_c, M_s)$ violates~\eqref{eq:max-power}. Because $\E|X|^2 \le P - \delta_0$ and $|X| \le L$, the weak law of large numbers yields $\Prb(E_{\mathrm{pwr}}) \to 0$. On $E_{\mathrm{pwr}}^c$ the channel input equals the un-zeroed codeword, so the expected average error probability over messages and random codebook is at most $\Prb(E_{\mathrm{pwr}}) + \E[P_e^{\mathrm{orig}}]$. For the un-zeroed codebook, the true codeword passes all threshold tests with probability tending to~$1$ by the weak law of large numbers. By standard change-of-measure integration of likelihood ratios, each false cloud at receiver~$2$ passes with probability at most $e^{-n(b-\delta)}$, each false satellite in the true cloud at receiver~$1$ passes with probability at most $e^{-n(c-\delta)}$, and each false pair in a wrong cloud passes with probability at most $e^{-n(a-\delta)}$. Because $R_c < b - \delta$, $R_{1s} < c - \delta$ (when $R_{1s} > 0$), and $R_c + R_{1s} = R_1 + R_2 < a - \delta$, the union bound yields $\E[P_e^{\mathrm{orig}}] \to 0$. Hence there exists a deterministic codebook satisfying~\eqref{eq:max-power} with vanishing average error probability. Taking closure completes the proof.
+\end{IEEEproof}
+
+For the canonical AWGN-versus-Rayleigh instance ($S_1 \equiv 1$, $S_2 \sim \mathrm{Exp}(1)$), the perturbation bounds of Appendix~\ref{app:reduction} yield an explicit finite-step algorithm to evaluate $\cC(\mu_1, \mu_2, P)$ to arbitrary prescribed precision.
+
+\begin{proposition}[Effective Finite Hausdorff Approximation]\label{prop:effective}
+For the AWGN ($S_1 \equiv 1$) versus unit-mean Rayleigh ($S_2 \sim \mathrm{Exp}(1)$) broadcast channel, for every rational power $P > 0$ and every rational tolerance $\varepsilon > 0$, there is an explicit finite-step procedure that outputs a finite union of rational polygons $\mathcal{R}_\varepsilon \subset \cC(\mu_1, \mu_2, P)$ whose $\ell_\infty$ Hausdorff distance to $\cC(\mu_1, \mu_2, P)$ is at most $\varepsilon$.
+\end{proposition}
+
+The proof, giving all four explicit error budgets (tail truncation, mesh quantization, Carath\'eodory cardinality reduction with rational probability rounding, and finite-box interval Riemann sums), appears in Appendix~\ref{app:reduction}.
+
+\subsection{Complete Phase Diagrams for Nakagami-\texorpdfstring{$m$}{m} and Rician-\texorpdfstring{$K$}{K} Fading}
+
+We now apply Theorems~\ref{thm:less-noisy-collapse}--\ref{thm:capacity-region} to the two principal parametric fading families in wireless communications~\cite{TseViswanath2005}: Nakagami-$m$ fading and Rician-$K$ fading.
+
+\begin{theorem}[Parametric Fading Phase Characterization]\label{thm:parametric}
+Let $\bar{s}_1, \bar{s}_2 > 0$ denote the mean squared fading gains.
+\begin{enumerate}
+  \item \emph{Nakagami-$m$ fading:} Let $S_k \sim \mathrm{Gamma}(m_k, \beta_k)$ with shape $m_k > 0$, rate $\beta_k := m_k / \bar{s}_k$, and density $f_{m_k, \bar{s}_k}(s) = \frac{\beta_k^{m_k}}{\Gamma(m_k)} s^{m_k - 1} e^{-\beta_k s}$ on $(0, \infty)$. Assume $m_1 > m_2 > 0$. Then:
+  \begin{enumerate}
+    \item[(i)] $W_1 \succeq_{\mathrm{deg}} W_2 \iff W_1 \succeq_{\mathrm{ln}} W_2 \iff \bar{s}_1 \ge \frac{m_1}{m_2}\bar{s}_2$;
+    \item[(ii)] $W_1 \succeq_{\mathrm{mc}} W_2$ strictly (neither degraded nor less noisy) $\iff \bar{s}_2 \le \bar{s}_1 < \frac{m_1}{m_2}\bar{s}_2$; throughout this entire band, $1/S_1 \not\leLt 1/S_2$ and $\E[(\ln(1/S_2))_+] < \infty$ (with $S_1 \leCx S_2$ at $\bar{s}_1 = \bar{s}_2$);
+    \item[(iii)] if $\bar{s}_1 < \bar{s}_2$, then $W_1$ and $W_2$ are incomparable (neither $W_1 \succeq_{\mathrm{mc}} W_2$ nor $W_2 \succeq_{\mathrm{mc}} W_1$).
+  \end{enumerate}
+  \item \emph{Rician-$K$ fading:} Let $S_k = \bar{s}_k \big|\sqrt{\frac{K_k}{K_k+1}} + \sqrt{\frac{1}{K_k+1}}\,G\big|^2$ ($G \sim \CN(0, 1)$) with Rician factor $K_k \ge 0$, rate $\gamma_k := (K_k + 1)/\bar{s}_k$, and density $f_{K_k, \bar{s}_k}(s) = \gamma_k e^{-K_k - \gamma_k s} I_0(2\sqrt{K_k \gamma_k s})$ on $(0, \infty)$ (where $I_\nu$ is the modified Bessel function of the first kind). Assume $K_1 > K_2 \ge 0$ (including Rician versus Rayleigh when $K_2 = 0$). Then:
+  \begin{enumerate}
+    \item[(i)] $W_1 \succeq_{\mathrm{deg}} W_2 \iff W_1 \succeq_{\mathrm{ln}} W_2 \iff \bar{s}_1 \ge \frac{K_1 + 1}{K_2 + 1}\bar{s}_2$;
+    \item[(ii)] throughout $\bar{s}_2 \le \bar{s}_1 < \frac{K_1 + 1}{K_2 + 1}\bar{s}_2$, $W_1 \succeq_{\mathrm{mc}} W_2$ strictly (neither degraded nor less noisy), $1/S_1 \not\leLt 1/S_2$, and $\E[(\ln(1/S_2))_+] < \infty$ (with $S_1 \leCx S_2$ at $\bar{s}_1 = \bar{s}_2$);
+    \item[(iii)] if $\bar{s}_1 < \bar{s}_2$, then $W_1 \not\succeq_{\mathrm{mc}} W_2$; furthermore, if $\frac{K_1 + 1}{K_2 + 1} e^{-(K_1 - K_2)} \bar{s}_2 < \bar{s}_1 < \bar{s}_2$, then $W_1$ and $W_2$ are incomparable in the more-capable order.
+  \end{enumerate}
+\end{enumerate}
+In both families, whenever $\bar{s}_1 \ge \bar{s}_2$, Theorem~\ref{thm:capacity-region} gives the exact capacity region $\cC(\mu_1, \mu_2, P)$ for every $P > 0$.
+\end{theorem}
+
+\begin{IEEEproof}
+In both parts, observe that if $\bar{s}_1 \ge \bar{s}_2 > 0$, then $S_1 \geSt (\bar{s}_2 / \bar{s}_1) S_1$; since $\geSt$ implies $\geIcv$ and $\geIcv$ is transitive, proving $S_1 \geIcv S_2$ (and $S_1 \leCx S_2$) for $\bar{s}_1 = \bar{s}_2 = 1$ implies $S_1 \geIcv S_2$ for all $\bar{s}_1 \ge \bar{s}_2$. Conversely, $\bar{s}_1 < \bar{s}_2$ rules out $S_1 \geIcv S_2$ immediately because $\lim_{a\to\infty}\E[\min(S_k, a)] = \bar{s}_k$.
+
+\emph{Part 1 (Nakagami-$m$):}
+First suppose $\bar{s}_1 = \bar{s}_2 = 1$, so $\beta_k = m_k$ and $m_1 > m_2 > 0$. The log-density ratio $r(s) := \ln(f_{m_1, 1}(s)/f_{m_2, 1}(s)) = \text{const} + (m_1 - m_2)(\ln s - s)$ satisfies $r'(s) = (m_1 - m_2)(s^{-1} - 1)$, which is strictly positive on $(0, 1)$ and strictly negative on $(1, \infty)$, with $r(s) \to -\infty$ as $s \downarrow 0$ and as $s \to \infty$. Since $\int_0^\infty (f_{m_1, 1} - f_{m_2, 1})\dd s = 0$, the difference $f_{m_1, 1} - f_{m_2, 1}$ changes sign exactly twice, with signs $(-, +, -)$ at points $0 < a < 1 < b < \infty$. Hence $D(t) := \bar{F}_1(t) - \bar{F}_2(t)$ satisfies $D(0) = D(\infty) = 0$ and $D'(t) = f_{m_2, 1}(t) - f_{m_1, 1}(t)$ has signs $(+, -, +)$ on $(0, a), (a, b), (b, \infty)$. Thus $D$ rises strictly from $0$ on $[0, a]$, decreases on $[a, b]$, and rises strictly to $0$ on $[b, \infty)$ (forcing $D < 0$ on $[b, \infty)$), so $D$ has a unique zero $t^* \in (a, b)$ with $D > 0$ on $(0, t^*)$ and $D < 0$ on $(t^*, \infty)$. Consequently, $\Delta(x) := \int_0^x D(t)\dd t$ satisfies $\Delta(0) = \Delta(\infty) = 0$, $\Delta' > 0$ on $(0, t^*)$, and $\Delta' < 0$ on $(t^*, \infty)$, forcing $\Delta(x) > 0$ for all $x > 0$. This proves $S_1 \leCx S_2$, hence $S_1 \geIcv S_2$ for all $\bar{s}_1 \ge \bar{s}_2$.
+
+Next consider the ratio $\beta_1 / \beta_2 = (m_1 \bar{s}_2)/(m_2 \bar{s}_1)$:
+\begin{itemize}
+  \item If $\bar{s}_1 \ge \frac{m_1}{m_2}\bar{s}_2$ (i.e., $\beta_1 \le \beta_2$), then $\frac{\dd}{\dd s}\ln\frac{f_{m_1,\bar{s}_1}(s)}{f_{m_2,\bar{s}_2}(s)} = \frac{m_1 - m_2}{s} + (\beta_2 - \beta_1) > 0$ on all $(0, \infty)$. Thus $f_{m_1,\bar{s}_1} - f_{m_2,\bar{s}_2}$ crosses zero once from $-$ to $+$, so $\bar{F}_1(t) \ge \bar{F}_2(t)$ for all $t \ge 0$, i.e., $S_1 \geSt S_2$.
+  \item If $\bar{s}_1 < \frac{m_1}{m_2}\bar{s}_2$ (i.e., $\beta_1 > \beta_2$), choose $\delta \in (0, 1)$ such that $(1 - \delta)\beta_1 > \beta_2$. By AM--GM, $(1-\delta)\beta_1 s + \lambda/s \ge 2\sqrt{(1-\delta)\beta_1\lambda}$ for all $s, \lambda > 0$, whence
+  \begin{align*}
+  \E[e^{-\lambda/S_1}]
+  &\le \frac{\beta_1^{m_1}}{\Gamma(m_1)} e^{-2\sqrt{(1-\delta)\beta_1\lambda}}
+  \int_0^\infty s^{m_1 - 1} e^{-\delta\beta_1 s}\dd s \\
+  &= \delta^{-m_1} e^{-2\sqrt{(1-\delta)\beta_1\lambda}}.
+  \end{align*}
+  Conversely, restricting the integral for $S_2$ to $[\sqrt{\lambda/\beta_2}, \sqrt{\lambda/\beta_2} + 1]$ (where $\beta_2 s + \lambda/s \le 2\sqrt{\beta_2\lambda} + \beta_2$) yields, for $\lambda \ge 1$,
+  \begin{align*}
+  \E[e^{-\lambda/S_2}]
+  &\ge \frac{\beta_2^{m_2} e^{-\beta_2}}{\Gamma(m_2)}
+  \min\!\Big((\lambda/\beta_2)^{(m_2-1)/2},\; (\sqrt{\lambda/\beta_2} + 1)^{m_2 - 1}\Big) \\
+  &\quad \times e^{-2\sqrt{\beta_2\lambda}}.
+  \end{align*}
+  Because $\sqrt{(1-\delta)\beta_1} > \sqrt{\beta_2}$, we have $\E[e^{-\lambda/S_2}] > \E[e^{-\lambda/S_1}]$ for all sufficiently large $\lambda$, proving $1/S_1 \not\leLt 1/S_2$ and a fortiori $S_1 \not\geSt S_2$. Also $\int_0^1 s^{m_2 - 1}\ln(1/s)\dd s = m_2^{-2} < \infty$, so $\E[(\ln(1/S_2))_+] < \infty$.
+  \item If $\bar{s}_1 < \bar{s}_2$, then $S_1 \not\geIcv S_2$. Moreover, as $s \downarrow 0$, $f_{m_2,\bar{s}_2}(s)/f_{m_1,\bar{s}_1}(s) \propto s^{m_2 - m_1} \to +\infty$, so $f_{m_2,\bar{s}_2} > f_{m_1,\bar{s}_1}$ on some $(0, \eta)$, forcing $F_2(t) > F_1(t)$ (i.e., $\bar{F}_2(t) < \bar{F}_1(t)$) on $(0, \eta)$ and hence $\int_0^\eta \bar{F}_2(t)\dd t < \int_0^\eta \bar{F}_1(t)\dd t$. Thus $S_2 \not\geIcv S_1$ either.
+\end{itemize}
+Applying Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char} completes Part~1.
+
+\emph{Part 2 (Rician-$K$):}
+First establish $S_1 \leCx S_2$ when $\bar{s}_1 = \bar{s}_2 = 1$ and $K_1 > K_2 \ge 0$. Parameterize $t := \frac{K}{K+1} \in [0, 1)$, so $R(t) := |\sqrt{t} + \sqrt{1-t}\,G|^2 = X_1^2 + X_2^2$ has the unit-mean Rician-$K$ squared-gain law, where $X_1 := \sqrt{t} + \sqrt{1-t}\,G_1$, $X_2 := \sqrt{1-t}\,G_2$, and $G_1, G_2 \stackrel{\mathrm{i.i.d.}}{\sim} \N(0, 1/2)$. Let $\phi \in C^2([0, \infty))$ satisfy $\sup_{x \ge 0}|\phi'(x)| < \infty$, $\sup_{x \ge 0}(1+x)|\phi''(x)| < \infty$, and $\phi'' \ge 0$. Differentiating under the expectation for $t \in (0, 1)$ (justified by Gaussian tails) yields
+\[
+\frac{\dd}{\dd t}\E[\phi(R(t))] = \E\!\left[\phi'(R)\left(\frac{X_1}{\sqrt{t}} - \frac{X_1 G_1 + X_2 G_2}{\sqrt{1-t}}\right)\right].
+\]
+Apply Stein's lemma for $G_j \sim \N(0, 1/2)$ ($\E[G_j \psi(G_1, G_2)] = \frac{1}{2}\E[\partial_{G_j}\psi]$):
+\begin{align*}
+\frac{1}{\sqrt{1-t}}\E\big[\phi'(R)(X_1 G_1 + X_2 G_2)\big]
+&= \E\big[\phi'(R) + (X_1^2 + X_2^2)\phi''(R)\big] \\
+&= \E\big[\phi'(R) + R\phi''(R)\big], \\
+\E\!\left[\phi'(R)\frac{X_1}{\sqrt{t}}\right]
+&= \E[\phi'(R)] + \frac{\sqrt{1-t}}{\sqrt{t}}\E[\phi'(R)G_1] \\
+&= \E[\phi'(R)] + \frac{1-t}{\sqrt{t}}\E[X_1\phi''(R)].
+\end{align*}
+The $\E[\phi'(R)]$ terms cancel identically, leaving
+\[
+\frac{\dd}{\dd t}\E[\phi(R(t))] = \E\!\left[\phi''(R)\left(\frac{1-t}{\sqrt{t}}\,X_1 - R\right)\right].
+\]
+In polar coordinates $(X_1, X_2) = (\sqrt{r}\cos\theta, \sqrt{r}\sin\theta)$, the joint density is proportional to $\exp(-\frac{r+t}{1-t} + \kappa\cos\theta)$ with $\kappa := \frac{2\sqrt{tr}}{1-t}$. Hence, conditional on $R = r > 0$, $\theta$ follows a von~Mises distribution with $\E[\cos\theta \mid R = r] = I_1(\kappa)/I_0(\kappa)$, so
+\[
+\E\!\left[\frac{1-t}{\sqrt{t}}\,X_1 - R \,\middle|\, R = r\right] = r\left(\frac{2 I_1(\kappa)}{\kappa I_0(\kappa)} - 1\right).
+\]
+From the power series $I_0(\kappa) = \sum_{m=0}^\infty \frac{(\kappa/2)^{2m}}{(m!)^2}$ and $I_1(\kappa) = \frac{\kappa}{2}\sum_{m=0}^\infty \frac{1}{m+1}\frac{(\kappa/2)^{2m}}{(m!)^2}$, we have $0 < \frac{2 I_1(\kappa)}{\kappa I_0(\kappa)} < 1$ strictly for every $\kappa > 0$. Since $\phi'' \ge 0$, it follows that $\frac{\dd}{\dd t}\E[\phi(R(t))] \le 0$ on $(0, 1)$, so $t \mapsto \E[\phi(R(t))]$ is nonincreasing on $[0, 1)$ (extending to $t = 0$ by continuity of $R(t)$). Applying this to the smooth convex functions $\phi_\delta(x) := -\frac{1}{2}(a + x - \sqrt{(x - a)^2 + \delta^2})$ (which satisfy $|\phi'_\delta| \le 1$, $\phi''_\delta(x) = \frac{\delta^2}{2((x-a)^2 + \delta^2)^{3/2}} > 0$, and $\phi_\delta(x) \to -\min(x, a)$ uniformly as $\delta \downarrow 0$) yields $\E[\min(R(t_1), a)] \ge \E[\min(R(t_2), a)]$ for all $t_1 > t_2 \ge 0$ and $a > 0$, proving $S_1 \leCx S_2$ and hence $S_1 \geIcv S_2$ for all $\bar{s}_1 \ge \bar{s}_2$.
+
+Next examine the ratio $\gamma_1 / \gamma_2 = \frac{(K_1+1)\bar{s}_2}{(K_2+1)\bar{s}_1}$:
+\begin{itemize}
+  \item If $\bar{s}_1 \ge \frac{K_1 + 1}{K_2 + 1}\bar{s}_2$ (i.e., $\gamma_1^{-1} \ge \gamma_2^{-1}$), write $S_k = \gamma_k^{-1} U_k$ where $U_k := |\sqrt{K_k} + G|^2$ has density $p_{K_k}(u) = e^{-K_k - u} I_0(2\sqrt{K_k u})$ on $(0, \infty)$. Under the von~Mises density $q_v(\theta) = \frac{e^{v\cos\theta}}{2\pi I_0(v)}$ on $[0, 2\pi)$, $\frac{I_1(v)}{I_0(v)} = \E_{q_v}[\cos\theta]$ has derivative $\Var_{q_v}(\cos\theta) > 0$, so $v \mapsto I_1(v)/I_0(v)$ is strictly positive and strictly increasing on $(0, \infty)$. Because $K_1 > K_2 \ge 0$, for every $u > 0$,
+  \[
+  \frac{\dd}{\dd u}\ln\frac{p_{K_1}(u)}{p_{K_2}(u)}
+  = \frac{1}{\sqrt{u}}\!\left(\sqrt{K_1}\,\frac{I_1(2\sqrt{K_1 u})}{I_0(2\sqrt{K_1 u})} - \sqrt{K_2}\,\frac{I_1(2\sqrt{K_2 u})}{I_0(2\sqrt{K_2 u})}\right) > 0.
+  \]
+  Hence $U_1 \geLr U_2$, which implies $U_1 \geSt U_2$; scaling by $\gamma_1^{-1} \ge \gamma_2^{-1}$ yields $S_1 = \gamma_1^{-1}U_1 \geSt \gamma_2^{-1}U_1 \geSt \gamma_2^{-1}U_2 = S_2$.
+  \item If $\bar{s}_1 < \frac{K_1 + 1}{K_2 + 1}\bar{s}_2$ (i.e., $\gamma_1 > \gamma_2$), use $1 \le I_0(u) = \frac{1}{2\pi}\int_0^{2\pi} e^{u\cos\theta}\dd\theta \le e^u$ for $u \ge 0$. Choose $\delta \in (0, 1/2)$ with $(1 - 2\delta)\gamma_1 > \gamma_2$. By AM--GM, $2\sqrt{K_1\gamma_1 s} \le \delta\gamma_1 s + K_1/\delta$ and $(1 - 2\delta)\gamma_1 s + \lambda/s \ge 2\sqrt{(1 - 2\delta)\gamma_1\lambda}$, so
+  \begin{align*}
+  \E[e^{-\lambda/S_1}]
+  &\le \gamma_1 e^{K_1/\delta - K_1} e^{-2\sqrt{(1 - 2\delta)\gamma_1\lambda}}
+  \int_0^\infty e^{-\delta\gamma_1 s}\dd s \\
+  &= \delta^{-1} e^{K_1/\delta - K_1} e^{-2\sqrt{(1 - 2\delta)\gamma_1\lambda}}.
+  \end{align*}
+  Conversely, using $I_0 \ge 1$ and integrating over $[\sqrt{\lambda/\gamma_2}, \sqrt{\lambda/\gamma_2} + 1]$ yields
+  \[
+  \E[e^{-\lambda/S_2}] \ge \gamma_2 e^{-K_2 - \gamma_2} e^{-2\sqrt{\gamma_2\lambda}}.
+  \]
+  Since $\sqrt{(1 - 2\delta)\gamma_1} > \sqrt{\gamma_2}$, we obtain $\E[e^{-\lambda/S_2}] > \E[e^{-\lambda/S_1}]$ for all large $\lambda$, proving $1/S_1 \not\leLt 1/S_2$ and $S_1 \not\geSt S_2$. Since $f_{K_2, \bar{s}_2}$ is bounded near $0$, $\E[(\ln(1/S_2))_+] < \infty$.
+  \item Finally, if $\bar{s}_1 < \bar{s}_2$, then $S_1 \not\geIcv S_2$. Moreover, $f_{K_k, \bar{s}_k}(0^+) = \frac{K_k + 1}{\bar{s}_k} e^{-K_k}$. Whenever $\frac{K_1+1}{\bar{s}_1}e^{-K_1} < \frac{K_2+1}{\bar{s}_2}e^{-K_2}$ (equivalently $\bar{s}_1 > \frac{K_1+1}{K_2+1}e^{-(K_1-K_2)}\bar{s}_2$), continuity of the densities gives $f_{K_2,\bar{s}_2} > f_{K_1,\bar{s}_1}$ on some $(0, \eta)$, forcing $\int_0^\eta \bar{F}_2(t)\dd t < \int_0^\eta \bar{F}_1(t)\dd t$ and ruling out $S_2 \geIcv S_1$.
+\end{itemize}
+Applying Theorems~\ref{thm:less-noisy-collapse} and~\ref{thm:more-capable-char} completes Part~2.
+\end{IEEEproof}
+
+Table~\ref{tab:parametric} summarizes the exact parameter regimes of Theorem~\ref{thm:parametric}.
+
+\begin{table}[!t]
+\centering
+\caption{Exact Broadcast Ordering Regimes for Nakagami-$m$ ($m_1 > m_2 > 0$) and Rician-$K$ ($K_1 > K_2 \ge 0$) Fading Pairs}
+\label{tab:parametric}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.20in}p{1.55in}p{1.50in}p{1.65in}@{}}
+\toprule
+\textbf{Fading Family} & \textbf{Degraded ($=$ Less Noisy)} & \textbf{Strictly More Capable ($1/S_1 \not\leLt 1/S_2$)} & \textbf{Incomparable / Not $W_1 \succeq_{\mathrm{mc}} W_2$} \\
+\midrule
+Nakagami-$m$ ($m_1 > m_2 > 0$) & $\bar{s}_1 \ge \dfrac{m_1}{m_2}\bar{s}_2$ (iff) & $\bar{s}_2 \le \bar{s}_1 < \dfrac{m_1}{m_2}\bar{s}_2$ (iff) & $\bar{s}_1 < \bar{s}_2$ (incomparable, iff) \\
+\addlinespace[5pt]
+Rician-$K$ ($K_1 > K_2 \ge 0$) & $\bar{s}_1 \ge \dfrac{K_1+1}{K_2+1}\bar{s}_2$ (iff) & $\bar{s}_2 \le \bar{s}_1 < \dfrac{K_1+1}{K_2+1}\bar{s}_2$ & $\bar{s}_1 < \bar{s}_2$ ($W_1 \not\succeq_{\mathrm{mc}} W_2$; incomp.\ above $\frac{K_1+1}{K_2+1}e^{-(K_1-K_2)}\bar{s}_2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sum-Capacity-Face Geometry, Unbounded Separation, and Wrapped-Gaussian Auxiliaries}\label{sec:sum-face}
+
+When $S_1 \geIcv S_2$ and $\E[S_1] < \infty$, Theorem~\ref{thm:capacity-region} implies that the maximum sum rate is $C_1(P) = \E[\ln(1 + S_1 P)]$. Define the length of the \emph{sum-capacity face} by
+\begin{equation}\label{eq:R2-star-def}
+R_2^*(P) := \max\big\{R_2 \ge 0 : (C_1(P) - R_2, R_2) \in \cC(\mu_1, \mu_2, P)\big\}.
+\end{equation}
+If $W_1 \succeq_{\mathrm{deg}} W_2$ with $S_1 \not\stackrel{d}{=} S_2$, then $I(U; Y_2) \le I(U; Y_1)$ for every auxiliary $U$, and in fact for $X^* \sim \CN(0, P)$ strict concavity and $S_1 \geSt S_2$ preclude any auxiliary from maintaining sum rate $C_1(P)$ at positive $R_2$. By contrast, in the \emph{strictly more-capable} regime ($S_1 \geIcv S_2$, $S_1 \not\geSt S_2$), fixing $X^* \sim \CN(0, P)$ sets $I(X^*; Y_1) = C_1(P)$ and $I(X^*; Y_1 \mid U) + I(U; Y_2) = C_1(P) + [I(U; Y_2) - I(U; Y_1)]$. Thus, by Theorem~\ref{thm:capacity-region}, every auxiliary $U$ with $U - X^* - (Y_1, Y_2)$ satisfying $I(U; Y_2) \ge I(U; Y_1)$ immediately achieves the entire sum-capacity-face segment $\{(C_1(P) - R_2, R_2) : 0 \le R_2 \le I(U; Y_2)\}$ (since $I(U; Y_2) \le I(X^*; Y_2) \le C_1(P)$).
+
+We prove a striking geometric dichotomy on this face: jointly Gaussian $(U, X)$ \emph{universally fails} to move off the corner point $(C_1(P), 0)$ for every distinct pair $S_1 \geIcv S_2$, whereas non-Gaussian auxiliaries not only achieve $R_2^*(P) > 0$ under a sharp increasing-convex-order test, but in fact achieve a full degree of freedom $R_2^*(P) = \ln P - O(1)$ whenever $1/S_1 \not\leLt 1/S_2$.
+
+\subsection{Universal Gaussian Collapse and Tail-Spike Criterion}
+
+\begin{theorem}[Universal Gaussian Collapse and Tail-Spike Positive Sum-Face Criterion]\label{thm:gaussian-collapse}
+Let $S_1 \geIcv S_2$ with $S_1 \not\stackrel{d}{=} S_2$ and $0 < \E[S_1] < \infty$, and fix $P > 0$.
+\begin{enumerate}
+  \item \emph{Universal collapse of jointly Gaussian superposition:} Evaluating the rate inequalities~\eqref{eq:elgamal-region} solely on jointly Gaussian $(U, X)$---allowing arbitrary continuous Gaussian auxiliaries $U$, arbitrary power allocation, time-sharing, and closure---achieves \emph{only} $(C_1(P), 0)$ on the sum-capacity face $R_1 + R_2 = C_1(P)$.
+  \item \emph{Gaussian tail-spike criterion:} Set $V_k := -(1 + S_k P)^{-1}$. If $V_1 \not\geIcx V_2$---equivalently, there exists $s_0 > 0$ such that
+  \begin{equation}\label{eq:tail-spike-cond}
+  \int_{s_0}^\infty \frac{P}{(1 + tP)^2}\big(\Prb(S_2 > t) - \Prb(S_1 > t)\big)\dd t > 0
+  \end{equation}
+  ---then a binary tail-spike auxiliary $U_{\Delta, s_0}$ on $X^* \sim \CN(0, P)$ satisfies $I(U_{\Delta, s_0}; Y_2) > I(U_{\Delta, s_0}; Y_1) \ge 0$ for all sufficiently large $\Delta$, whence $R_2^*(P) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 (Universal Gaussian collapse):} Since $\bar{s}_1 = \E[S_1] > 0$, $C_1'(p) = \E[\frac{S_1}{1 + S_1 p}] > 0$ and $C_1''(p) = -\E[\frac{S_1^2}{(1 + S_1 p)^2}] < 0$, so $C_1$ is strictly increasing and strictly concave on $[0, \infty)$. Let $T(p) := C_1(P) + C_1'(P)(p - P)$ be its supporting tangent at $P$.
+
+For any jointly Gaussian $(U, X)$ with power $p := \E|X|^2$, let $\lambda_1 \ge \lambda_2 \ge 0$ and $\nu_1 \ge \nu_2 \ge 0$ be the ordered eigenvalues of $2\Cov(\RePart X, \ImPart X)$ and $2\Cov(\RePart X, \ImPart X \mid U)$, respectively. Since $\Cov(\RePart X, \ImPart X) \succeq \Cov(\RePart X, \ImPart X \mid U) \succeq 0$, Weyl's monotonicity theorem gives $0 \le \nu_j \le \lambda_j$ and $\lambda_1 + \lambda_2 \le 2p$, and the cloud mutual information at squared gain $s \ge 0$ is
+\[
+g(s) := I(U; \sqrt{s}X + Z) = \frac{1}{2}\sum_{j=1}^2 \ln\frac{1 + s\lambda_j}{1 + s\nu_j}.
+\]
+Whenever $b := \E[g(S_2)] > 0$, at least one index has $\lambda_j > \nu_j$, so
+\[
+-g''(t) = \frac{1}{2}\sum_{j=1}^2 \left(\frac{\lambda_j^2}{(1 + t\lambda_j)^2} - \frac{\nu_j^2}{(1 + t\nu_j)^2}\right) > 0 \qquad \forall t \ge 0.
+\]
+Since $g(0) = 0$, $g'(\infty) = 0$, and $g'(u) = \int_u^\infty (-g''(t))\dd t$, Tonelli's theorem gives $g(s) = \int_0^\infty (-g''(t))\min(s, t)\dd t$, whence
+\[
+\E[g(S_1)] - b = \int_0^\infty (-g''(t))\,\Delta(t)\dd t, \qquad \Delta(t) := \int_0^t (\bar{F}_1(u) - \bar{F}_2(u))\dd u \ge 0.
+\]
+Because $\Delta$ is continuous, nonnegative, and not identically zero (as $\Delta' = \bar{F}_1 - \bar{F}_2$ a.e.\ and $S_1 \not\stackrel{d}{=} S_2$), we conclude that $\E[g(S_1)] - b > 0$ strictly whenever $b > 0$.
+
+Define the nonnegative deficit $D := [T(p) - C_1(p)] + [\E[g(S_1)] - b] \ge 0$. Every rate pair $(R_1, R_2)$ in the polygon~\eqref{eq:elgamal-region} of a jointly Gaussian component satisfies
+\[
+R_1 + R_2 \le I(X; Y_1 \mid U) + I(U; Y_2) \le C_1(p) - \E[g(S_1)] + b = T(p) - D.
+\]
+For any finite time-shared mixture with weights $\alpha_k \ge 0$, $\sum_k \alpha_k = 1$, and $\sum_k \alpha_k p_k \le P$, affinity of $T$ with positive slope $C_1'(P)$ yields $\sum_k \alpha_k (R_{1,k} + R_{2,k}) \le C_1(P) - \sum_k \alpha_k D_k$. Hence approaching the sum-capacity face forces $\sum_k \alpha_k D_k \to 0$. Because $T(p) - C_1(p) = C_1'(P)p - O(\ln(1 + \bar{s}_1 p))$ grows linearly while $b \le \ln(1 + \bar{s}_2 p)$ grows logarithmically, there exists $M = M(P, \mu_1, \mu_2) < \infty$ such that $b \le D$ for all $p \ge M$. On the compact parameter set
+\[
+\mathcal{K}_M := \big\{(\lambda_1, \lambda_2, \nu_1, \nu_2, p) : 0 \le \nu_j \le \lambda_j,\; \lambda_1 + \lambda_2 \le 2p,\; 0 \le p \le M\big\},
+\]
+both $D$ and $b$ are continuous by dominated convergence (as $0 \le g(s) \le \ln(1 + sM) \le sM \in L^1(S_k)$), and $D = 0$ forces $p = P$ and $b = 0$. Therefore, for every $\varepsilon > 0$, $D$ achieves a strictly positive minimum $\delta(\varepsilon) > 0$ on the compact set $\mathcal{K}_M \cap \{b \ge \varepsilon\}$ (if nonempty). Splitting components according to $p_k \ge M$, $\{p_k < M, b_k < \varepsilon\}$, and $\{p_k < M, b_k \ge \varepsilon\}$ yields
+\[
+\sum_k \alpha_k R_{2,k} \le \sum_k \alpha_k b_k \le \varepsilon + \max\!\left(1, \frac{\ln(1 + \bar{s}_2 M)}{\delta(\varepsilon)}\right)\sum_k \alpha_k D_k.
+\]
+Letting $\sum_k \alpha_k D_k \to 0$ and then $\varepsilon \downarrow 0$ forces $\sum_k \alpha_k R_{2,k} \to 0$, proving Part~1.
+
+\emph{Part 2 (Gaussian tail-spike criterion):} Let $X^* \sim \CN(0, P)$ and $G := \sqrt{2/P}\,\RePart X^* \sim \N(0, 1)$. Fix $s_0 > 0$ satisfying~\eqref{eq:tail-spike-cond} and set $\beta := (1 + s_0 P)^{-1} \in (0, 1)$. For $\Delta > 0$, let $E_\Delta := \{G \ge \Delta\}$, $p_\Delta := \Prb(E_\Delta) = Q(\Delta)$, and $\rho := e^{-\frac{1}{2}\beta\Delta^2}$. Define the binary auxiliary $U_{\Delta, s_0} \in \{0, 1\}$ with $U_{\Delta, s_0} - G - (Y_1, Y_2)$ by
+\begin{equation}\label{eq:tail-spike-def}
+\Prb(U_{\Delta, s_0} = 1 \mid G) :=
+\begin{cases}
+1, & G \ge \Delta,\\
+\rho, & G < \Delta.
+\end{cases}
+\end{equation}
+Fix $s \ge 0$. After phase rotation, $Y := \sqrt{sP}\,G + W$ ($W \sim \N(0, 1)$ independent of $G$) is a sufficient statistic for $\sqrt{s}X^* + Z$ with respect to $G$ (and $U_{\Delta, s_0}$). Let $v_s := (1 + sP)^{-1}$, so $G \mid Y \sim \N(\hat{G}, v_s)$ with $\hat{G} := \frac{\sqrt{sP}}{1 + sP}Y$. Set $q := \Prb(U_{\Delta, s_0} = 1) = \rho + (1 - \rho)p_\Delta$, $\alpha := \frac{(1-\rho)p_\Delta}{q}$, and $c_\Delta := \frac{1-\rho}{q}$. Because $\beta < 1$ and $p_\Delta \le e^{-\Delta^2/2} \ll \rho$, as $\Delta \to \infty$ we have $\alpha \to 0$, $q = \rho(1 + o(1))$, and $\ln c_\Delta = \frac{1}{2}\beta\Delta^2 + o(1)$.
+
+Write $P_1 := P_{Y \mid U=1} = (1-\alpha)P_Y + \alpha P_{Y \mid E_\Delta}$ and $P_0 := P_{Y \mid U=0} = P_{Y \mid G < \Delta}$. Letting $r(y) := \Prb(G \ge \Delta \mid Y = y) = Q\big(\frac{\Delta - \hat{G}(y)}{\sqrt{v_s}}\big)$, we have $\frac{\dd P_1}{\dd P_Y}(y) = 1 - \alpha + c_\Delta r(y)$ with $\E_{P_Y}[c_\Delta r(Y)] = \alpha$. Expanding $I(U_{\Delta, s_0}; Y) = (1-q)D(P_0 \,\|\, P_Y) + q D(P_1 \,\|\, P_Y)$ as detailed in Appendix~\ref{app:tail-spike} shows that:
+\begin{enumerate}
+  \item For all sufficiently large $\Delta$ and \emph{every} $s \ge 0$, the uniform bound
+  \begin{equation}\label{eq:tail-spike-unif}
+  0 \le \frac{I(U_{\Delta, s_0}; \sqrt{s}X^* + Z)}{\frac{1}{2}\Delta^2 p_\Delta} \le \beta + 1
+  \end{equation}
+  holds independently of $s$.
+  \item For every fixed $s \ge 0$,
+  \begin{equation}\label{eq:tail-spike-lim}
+  \lim_{\Delta \to \infty} \frac{I(U_{\Delta, s_0}; \sqrt{s}X^* + Z)}{\frac{1}{2}\Delta^2 p_\Delta}
+  = (\beta - v_s)_+ = \left(\frac{1}{1 + s_0 P} - \frac{1}{1 + sP}\right)_+.
+  \end{equation}
+\end{enumerate}
+By~\eqref{eq:tail-spike-unif}, \eqref{eq:tail-spike-lim}, and the Bounded Convergence Theorem over $S_k$,
+\[
+\lim_{\Delta \to \infty} \frac{I(U_{\Delta, s_0}; Y_k)}{\frac{1}{2}\Delta^2 p_\Delta}
+= \E\!\left[\left(\frac{1}{1 + s_0 P} - \frac{1}{1 + S_k P}\right)_+\right]
+= \int_{s_0}^\infty \frac{P}{(1 + tP)^2}\Prb(S_k > t)\dd t,
+\]
+where the last equality follows from Tonelli's theorem applied to $(\frac{1}{1+s_0 P} - \frac{1}{1+sP})_+ = \int_{s_0}^\infty \ind_{\{s > t\}}\frac{P}{(1+tP)^2}\dd t$. Notice that $\E[(V_k - (-1/(1+s_0 P)))_+] = \E[(\frac{1}{1+s_0 P} - \frac{1}{1+S_k P})_+]$, so~\eqref{eq:tail-spike-cond} is equivalent to $V_1 \not\geIcx V_2$. Under~\eqref{eq:tail-spike-cond}, all sufficiently large $\Delta$ satisfy $I(U_{\Delta, s_0}; Y_2) > I(U_{\Delta, s_0}; Y_1) \ge 0$, hence $I(U_{\Delta, s_0}; Y_2) > 0$. By Theorem~\ref{thm:capacity-region} (with $X = X^*$), $R_2^*(P) \ge I(U_{\Delta, s_0}; Y_2) > 0$.
+\end{IEEEproof}
+
+\begin{remark}[Elementary Explicit Certificate for AWGN Versus Rayleigh]\label{rem:sine-explicit}
+On the canonical AWGN ($S_1 \equiv 1$) versus Rayleigh ($S_2 \sim \mathrm{Exp}(1)$) channel, an even more explicit finite-parameter certificate of $R_2^*(P) > 0$ is given by the fair binary sine auxiliary $\Prb(U = 1 \mid X^*) = \frac{1}{2}(1 + \sin(tG))$ on $G = \sqrt{2/P}\,\RePart X^*$. At squared gain $s$, the posterior sign bias $z := 2\Prb(U = 1 \mid \sqrt{s}X^* + Z) - 1 = e^{-t^2 v_s / 2}\sin(t\hat{G})$ (where $v_s = (1+sP)^{-1}$ and $\hat{G} \sim \N(0, 1 - v_s)$) satisfies $\E[z^2] = \frac{1}{2}e^{-t^2 v_s}(1 - e^{-2t^2(1 - v_s)})$. By Pinsker's inequality and the $\chi^2$ upper bound on binary divergence, $\frac{1}{2}\E[z^2] \le I(U; \sqrt{s}X^* + Z) \le \E[z^2]$. Restricting $S_2$ to $\{S_2 \ge 2\}$ gives
+\[
+I(U; Y_1) \le \frac{1}{2}e^{-t^2 v_1}, \qquad
+I(U; Y_2) \ge \frac{1}{4}e^{-2 - t^2 v_2}\big(1 - e^{-2t^2(1 - v_2)}\big).
+\]
+Since $v_2 < v_1$, any sufficiently large $t$ yields $I(U; Y_2) > I(U; Y_1) > 0$; at $P = 1$ and $t^2 = 24$, the exact lower-to-upper ratio is $\frac{e^2}{2}(1 - e^{-32}) > 1$.
+\end{remark}
+
+\subsection{Unbounded \texorpdfstring{$\ln P - O(1)$}{ln P - O(1)} Sum-Capacity-Face Separation at High SNR}
+
+While Theorem~\ref{thm:gaussian-collapse} establishes $R_2^*(P) > 0$, the next theorem shows that under the reverse-Laplace condition $1/S_1 \not\leLt 1/S_2$---which holds across AWGN versus Rayleigh and across the entire strict more-capable bands of Nakagami-$m$ and Rician-$K$ fading (Theorem~\ref{thm:parametric})---the separation on the sum-capacity face grows \emph{without bound} at a full degree of freedom as $P \to \infty$.
+
+\begin{theorem}[Unbounded Sum-Capacity-Face Separation]\label{thm:unbounded-gap}
+Suppose $S_1 \geIcv S_2$ with $\E[S_1] < \infty$, $\Prb(S_2 = 0) = 0$, $\E[(\ln(1/S_2))_+] < \infty$, and $1/S_1 \not\leLt 1/S_2$. Then there exists a finite constant $C_0 = C_0(\mu_1, \mu_2)$, independent of $P$, such that for all $P > 0$,
+\begin{equation}\label{eq:unbounded-gap}
+R_2^*(P) \ge C_2(P) - C_0,
+\end{equation}
+where $C_2(P) = \E[\ln(1 + S_2 P)] = \ln P + \E[\ln S_2] + o(1)$ as $P \to \infty$. Consequently, User~$2$ achieves a full degree of freedom ($\ln P - O(1)$) along the exact sum-capacity line $R_1 + R_2 = C_1(P)$, whereas jointly Gaussian superposition coding achieves $R_2 = 0$ on that line for every $P > 0$.
+\end{theorem}
+
+\begin{IEEEproof}
+Because $1/S_1 \not\leLt 1/S_2$ and $\Prb(S_2 = 0) = 0$, there exists $\lambda > 0$ such that $\E[e^{-\lambda/S_2}] > \E[e^{-\lambda/S_1}\ind_{\{S_1 > 0\}}]$. Pick $\epsilon \in (0, 1)$ small enough that
+\[
+\gamma_0 := \frac{\epsilon^2}{4}\!\left(\E[e^{-\lambda/S_2}] - \frac{1}{1 - \epsilon^2}\,\E\big[e^{-\lambda/S_1}\ind_{\{S_1 > 0\}}\big]\right) > 0.
+\]
+For any $K \ge 1$ and $P > K$, decompose $X^* \sim \CN(0, P)$ as an independent sum
+\[
+X^* = U_1 + W, \qquad U_1 \sim \CN(0, P - K), \quad W \sim \CN(0, K).
+\]
+Set $t := \sqrt{\lambda K}$ and define a binary auxiliary $U_2 \in \{-1, +1\}$ conditionally on $W$ (independent of $U_1$) by
+\[
+\Prb(U_2 = 1 \mid W) := \frac{1 + \epsilon \sin\!\big(t\sqrt{2/K}\,\RePart W\big)}{2}.
+\]
+Let $U := (U_1, U_2)$, which is standard Borel with $U - X^* - (Y_1, Y_2)$ and therefore admissible in the closure of Theorem~\ref{thm:capacity-region}. Since $U_1$ is independent of $(W, U_2, H_k, Z_k)$ and $\tilde{Y}_k - H_k U_1 = H_k W + Z_k$, the chain rule gives
+\begin{equation}\label{eq:hybrid-split}
+I(U; Y_k) = I(U_1; Y_k) + I(U_2; H_k W + Z_k \mid H_k), \qquad k \in \{1, 2\}.
+\end{equation}
+
+\emph{Step 1 (Uniform cloud deficit in $P > K$):} For every $s \ge 0$ and $P > K$, we have $\frac{1 + sP}{1 + sK} \le \frac{P}{K}$ (at $s = 0$, $1 < P/K$), while for $s > 0$,
+\[
+\frac{1 + sP}{1 + sK} = \frac{P}{K}\cdot\frac{sK + K/P}{1 + sK} \ge \frac{P}{K}\cdot\frac{sK}{1 + sK} = \frac{P}{K}\cdot\frac{1}{1 + 1/(sK)}.
+\]
+Since $\Prb(S_2 = 0) = 0$, integrating against $S_1$ and $S_2$ yields (valid even if $\Prb(S_1 = 0) > 0$)
+\begin{equation}\label{eq:cloud-deficit}
+I(U_1; Y_1) - I(U_1; Y_2)
+= \E\!\left[\ln\frac{1 + S_1 P}{1 + S_1 K}\right] - \E\!\left[\ln\frac{1 + S_2 P}{1 + S_2 K}\right]
+\le \E\!\left[\ln\!\left(1 + \frac{1}{S_2 K}\right)\right] =: \Delta(K).
+\end{equation}
+For $K \ge 1$, $0 \le \ln(1 + \frac{1}{S_2 K}) \le \ln 2 + (\ln(1/S_2))_+ \in L^1$, and $\ln(1 + \frac{1}{S_2 K}) \to 0$ a.s.\ as $K \to \infty$, so $\lim_{K \to \infty}\Delta(K) = 0$ by dominated convergence.
+
+\emph{Step 2 (Inner perturbed-sine surplus):} At squared gain $s \ge 0$, set $v_s(K) := (1 + sK)^{-1}$. Exactly as in Remark~\ref{rem:sine-explicit}, the posterior sign bias $z := 2\Prb(U_2 = 1 \mid \sqrt{s}W + Z) - 1 = \epsilon e^{-t^2 v_s(K)/2}\sin(t\hat{G})$ satisfies $|z| \le \epsilon$ and
+\[
+\E[z^2] = \frac{\epsilon^2}{2} e^{-t^2 v_s(K)}\big(1 - e^{-2t^2(1 - v_s(K))}\big).
+\]
+For the symmetric binary KL divergence $d(z) := \frac{1+z}{2}\ln(1+z) + \frac{1-z}{2}\ln(1-z) = \sum_{j=1}^\infty \frac{z^{2j}}{2j(2j-1)}$ on $|z| \le \epsilon < 1$, we have $\frac{z^2}{2} \le d(z) \le \frac{1}{2}\sum_{j=1}^\infty z^{2j} = \frac{z^2}{2(1-z^2)} \le \frac{z^2}{2(1-\epsilon^2)}$, hence
+\[
+\frac{1}{2}\E[z^2] \le I(U_2; \sqrt{s}W + Z) \le \frac{1}{2(1 - \epsilon^2)}\E[z^2].
+\]
+With $t^2 = \lambda K$, at $s = 0$ we have $\E[z^2] = 0$, whereas for every $s > 0$, $t^2 v_s(K) = \frac{\lambda K}{1 + sK} \to \lambda / s$ and $t^2(1 - v_s(K)) = \frac{\lambda s K^2}{1 + sK} \to \infty$, giving $\lim_{K\to\infty}\E[z^2] = \frac{\epsilon^2}{2}e^{-\lambda/s}$. Since $0 \le \E[z^2] \le \epsilon^2/2$ uniformly, the Bounded Convergence Theorem gives
+\[
+\liminf_{K \to \infty}\big[I(U_2; H_2 W + Z_2 \mid H_2) - I(U_2; H_1 W + Z_1 \mid H_1)\big] \ge \gamma_0 > 0.
+\]
+
+\emph{Step 3 (Combining the two layers):} Choose $K_0 \ge 1$ large enough that the inner surplus at $K_0$ strictly exceeds $\Delta(K_0)$. Combining~\eqref{eq:hybrid-split} and~\eqref{eq:cloud-deficit}, for \emph{every} $P > K_0$ we obtain $I(U; Y_2) > I(U; Y_1)$, so Theorem~\ref{thm:capacity-region} gives
+\[
+R_2^*(P) \ge I(U; Y_2) \ge I(U_1; Y_2) = \E\!\left[\ln\frac{1 + S_2 P}{1 + S_2 K_0}\right] = C_2(P) - \E[\ln(1 + S_2 K_0)].
+\]
+Set $C_0 := \E[\ln(1 + S_2 K_0)] < \infty$ (as $\E[S_2] \le \E[S_1] < \infty$). Then~\eqref{eq:unbounded-gap} holds for all $P > K_0$, and holds trivially for $0 < P \le K_0$ since $C_2(P) \le C_2(K_0) = C_0$ and $R_2^*(P) \ge 0$. Finally, for $P \ge 1$, $|\ln(S_2 + 1/P)| \le S_2 + (\ln(1/S_2))_+ \in L^1$, so dominated convergence gives $C_2(P) - \ln P = \E[\ln(S_2 + 1/P)] \to \E[\ln S_2]$ as $P \to \infty$.
+\end{IEEEproof}
+
+\subsection{Exact Closed-Form Two-Dimensional Wrapped-Gaussian Auxiliary}
+
+The binary sine and tail-spike auxiliaries establish $R_2^*(P) > 0$ analytically, but carry at most $\ln 2$ nats of entropy per use and produce tiny moderate-SNR rates. Wrapping both real coordinates of $X^* \sim \CN(0, P)$ modulo a lattice period $L > 0$ produces a continuous periodic auxiliary whose mutual information admits an exact closed-form expression with no outer channel-output integral.
+
+\begin{theorem}[Closed-Form 2D Wrapped-Gaussian Auxiliary]\label{thm:wrapped-gaussian}
+Let $X^* \sim \CN(0, P)$, $G_1 := \sqrt{2/P}\,\RePart X^*$, $G_2 := \sqrt{2/P}\,\ImPart X^*$, and $U_L := (G_1 \bmod L,\; G_2 \bmod L) \in [0, L)^2$ for $L > 0$. Then for every squared gain $s \ge 0$,
+\begin{equation}\label{eq:wrap-exact}
+I(U_L; \sqrt{s}X^* + Z) = 2\Big[h\big(\N(0, L^{-2}) \bmod 1\big) - h\big(\N(0, (1 + sP)^{-1} L^{-2}) \bmod 1\big)\Big],
+\end{equation}
+where $h(\N(0, \alpha) \bmod 1) := -\int_0^1 p_\alpha(\theta)\ln p_\alpha(\theta)\dd\theta$ is the differential entropy of the wrapped Gaussian density on $[0, 1)$,
+\begin{equation}\label{eq:wrap-density}
+p_\alpha(\theta) := \sum_{k \in \Z} \frac{1}{\sqrt{2\pi\alpha}} e^{-(\theta - k)^2/(2\alpha)} = 1 + 2\sum_{m=1}^\infty e^{-2\pi^2 m^2 \alpha}\cos(2\pi m\theta).
+\end{equation}
+Moreover, setting $L = c/\sqrt{P}$ with fixed $c > 0$ gives the high-SNR limit
+\begin{equation}\label{eq:wrap-high-snr}
+\lim_{P \to \infty} I(U_{c/\sqrt{P}}; \sqrt{s}X^* + Z) = -2\,h\big(\N(0, (c^2 s)^{-1}) \bmod 1\big) \qquad \forall s > 0.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+After phase rotation and scaling by $\sqrt{2}$, the real and imaginary channel outputs at squared gain $s \ge 0$ form independent real scalar Gaussian channels $\tilde{Y}_j = \sqrt{sP}\,G_j + W_j$ ($j \in \{1, 2\}$) with $G_j, W_j \stackrel{\mathrm{i.i.d.}}{\sim} \N(0, 1)$. Conditional on $\tilde{Y}_j = y$, $G_j \mid (\tilde{Y}_j = y) \sim \N(\mu(y), v_s)$ with $v_s = (1 + sP)^{-1}$ and $\mu(y) = \frac{\sqrt{sP}}{1 + sP}y$. Therefore $(G_j \bmod L) \mid (\tilde{Y}_j = y)$ has the law $(\mu(y) + \N(0, v_s)) \bmod L$. Because translation modulo $L$ is a measure-preserving bijection on $[0, L)$, the conditional differential entropy $h(G_j \bmod L \mid \tilde{Y}_j = y) = h(\N(0, v_s) \bmod L)$ is \emph{independent of $y$}. By independence of the two coordinates,
+\[
+I(U_L; \sqrt{s}X^* + Z) = 2\big[h(\N(0, 1) \bmod L) - h(\N(0, v_s) \bmod L)\big].
+\]
+Rescaling $[0, L)$ to $[0, 1)$ shifts both differential entropies by $+\ln L$, which cancels in the difference and yields~\eqref{eq:wrap-exact}, while~\eqref{eq:wrap-density} is the Poisson summation formula. Finally, when $L = c/\sqrt{P}$, we have $L^{-2} = P/c^2 \to \infty$ as $P \to \infty$, so $p_{L^{-2}}(\theta) \to 1$ uniformly on $[0, 1]$ by~\eqref{eq:wrap-density} and hence $h(\N(0, L^{-2}) \bmod 1) \to 0$. Meanwhile, $v_s L^{-2} = \frac{P}{c^2(1+sP)} \to (c^2 s)^{-1}$ for every $s > 0$, giving~\eqref{eq:wrap-high-snr} by continuity of $\alpha \mapsto h(\N(0, \alpha) \bmod 1)$ on $(0, \infty)$.
+\end{IEEEproof}
+
+\subsection{Illustrative Numerical Evaluations}\label{sec:numerics}
+
+To illustrate the quantitative magnitude of the non-Gaussian sum-capacity-face gains established analytically in Theorems~\ref{thm:gaussian-collapse}--\ref{thm:wrapped-gaussian}, Table~\ref{tab:benchmarks} reports floating-point quadrature evaluations (cross-checked between $400$-point and $800$-point quantile grids; these numerical values are illustrative benchmarks rather than interval-certified bounds). At $P = 1$ on the canonical AWGN-versus-Rayleigh channel ($C_1(1) = \ln 2 \approx 0.6931$ nats, $C_2(1) \approx 0.5963$ nats), the continuous 2D wrapped-Gaussian auxiliary at $L = 3.18$ achieves $R_2 \approx 0.2618$ nats on the exact sum-capacity face---$43.9\%$ of User~2's full point-to-point capacity and more than $23{,}000\times$ the elementary sine certificate of Remark~\ref{rem:sine-explicit}. Even a finite-alphabet $K \times K$ uniform quantization of $U_L$ at $L = 3.10$ achieves $R_2 \approx 0.1939$ nats ($K = 4$, $|\cU| = 16$), $0.2297$ nats ($K = 8$, $|\cU| = 64$), and $0.2396$ nats ($K = 16$, $|\cU| = 256$). Pairing the hybrid decomposition $X^* = U_1 + W$ of Theorem~\ref{thm:unbounded-gap} with the 2D wrapped-Gaussian inner auxiliary $U_2 = U_{c/\sqrt{K_0}}(W)$ at $c = 3.5$ and $K_0 = 60$ yields an inner surplus of $+0.0767$ nats exceeding the uniform cloud deficit $\Delta(60) \approx 0.0594$ nats, illustrating $R_2^*(P) \ge C_2(P) - 3.431$ nats across all $P > 0$.
+
+\begin{table}[!t]
+\centering
+\caption{Illustrative Sum-Capacity-Face Rates $R_2$ Achieved on $R_1 + R_2 = C_1(P)$ (Floating-Point Quadrature)}
+\label{tab:benchmarks}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.55in}p{1.90in}p{1.15in}p{1.35in}@{}}
+\toprule
+\textbf{Fading Channel ($P = 1$)} & \textbf{Auxiliary Construction on $X^* \sim \CN(0,1)$} & \textbf{Achieved $R_2$ (nats)} & \textbf{Fraction of $C_2(1)$} \\
+\midrule
+AWGN vs.\ Rayleigh & Jointly Gaussian $(U, X)$ (Theorem~\ref{thm:gaussian-collapse}) & $0$ (exact) & $0\%$ \\
+AWGN vs.\ Rayleigh & Binary sine, $t^2 = 24$ (Remark~\ref{rem:sine-explicit}) & $1.13 \times 10^{-5}$ & $0.002\%$ \\
+AWGN vs.\ Rayleigh & $4 \times 4$ quantized 2D wrap, $L = 3.10$ & $0.1939$ & $32.5\%$ \\
+AWGN vs.\ Rayleigh & $16 \times 16$ quantized 2D wrap, $L = 3.10$ & $0.2396$ & $40.2\%$ \\
+AWGN vs.\ Rayleigh & Continuous 2D wrap, $L = 3.18$ (Theorem~\ref{thm:wrapped-gaussian}) & $0.2618$ & $43.9\%$ \\
+\addlinespace[4pt]
+Nakagami ($m=2$) vs.\ Rayleigh & Continuous 2D wrap, $L = 3.10$ (Theorem~\ref{thm:wrapped-gaussian}) & $0.2431$ & $40.8\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established an exact stochastic-order taxonomy for two-user SISO fast-fading Gaussian broadcast channels with CSIR and no CSIT. Unlike discrete memoryless channels where degraded, less-noisy, and more-capable form three strictly separated tiers, on SISO fading Gaussian channels the less-noisy preorder collapses completely onto stochastic degradedness ($S_1 \geSt S_2$), while the more-capable preorder is characterized identically by the increasing concave order ($S_1 \geIcv S_2$). This resolves the single-letter capacity region across the entire maximal more-capable regime---including canonical non-degraded models such as equal-SNR AWGN versus Rayleigh, Nakagami-$m$, and Rician-$K$ fading---and exposes a stark operational separation on the sum-capacity face, where jointly Gaussian superposition collapses to $R_2 = 0$ while non-Gaussian auxiliaries recover a full degree of freedom $\ln P - O(1)$.
+
+Several natural questions remain open:
+\begin{enumerate}
+  \item \emph{Exact criterion for a positive-length sum-capacity face:} Theorem~\ref{thm:gaussian-collapse} shows that $V_1 \not\geIcx V_2$ ($V_k = -(1+S_k P)^{-1}$) is sufficient for $R_2^*(P) > 0$. Does $R_2^*(P) > 0$ hold for \emph{every} strictly more-capable pair ($S_1 \geIcv S_2$, $S_1 \not\geSt S_2$), including four-point pairs satisfying $V_1 \geIcx V_2$ such as Remark~\ref{rem:bayes-4pt}?
+  \item \emph{Optimal input distributions:} Even within the stochastically degraded ($S_1 \geSt S_2$) and more-capable ($S_1 \geIcv S_2$) regimes, characterizing the exact capacity-achieving input distributions $(U, X)$---and determining the exact value of $R_2^*(P)$ on the sum-capacity face---remains open.
+  \item \emph{Unordered fading and multi-antenna channels:} When $S_1 \not\geIcv S_2$ and $S_2 \not\geIcv S_1$, neither receiver is more capable and El Gamal's theorem does not apply; determining whether Marton's inner bound is tight for unordered SISO fading channels, and extending the stochastic-order collapse of Theorem~\ref{thm:less-noisy-collapse} to SIMO/MISO fading broadcast channels without CSIT, are compelling directions for future work.
+\end{enumerate}
+
+\appendices
+
+\section{Continuous-to-Finite Reduction and Proof of Proposition~\ref{prop:effective}}\label{app:reduction}
+
+We first prove the uniform truncation, quantization, and cardinality-reduction lemma invoked in Step~2 of Theorem~\ref{thm:capacity-region}, and then derive Proposition~\ref{prop:effective}. Let $h_2(t) := -t\ln t - (1-t)\ln(1-t)$ denote binary entropy in nats (with $h_2(0) := 0$).
+
+\begin{lemma}[Continuous-to-Finite Perturbation Bounds]\label{lem:finite-reduction}
+Suppose $\bar{s}_2 = \E[S_2] \le \E[S_1] = \bar{s}_1 < \infty$, and let $(U, X)$ be any standard Borel pair with $U - X - (Y_1, Y_2)$ and $\E|X|^2 \le P$. Fix $L > \sqrt{2P}$ (so $q := P/L^2 < 1/2$) and $\eta \in (0, 1)$.
+\begin{enumerate}
+  \item \emph{Tail truncation:} Setting $\tilde{X} := X \ind_{\{|X| \le L\}}$, for $k \in \{1, 2\}$ and $V \in \{\emptyset, U\}$,
+  \[
+  \big|I(X; Y_k \mid V) - I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}} \mid V)\big| \le h_2(q) + q\ln\!\left(1 + \frac{\bar{s}_1 P}{q}\right),
+  \]
+  where $\tilde{Y}_k^{\mathrm{tr}} := (H_k, H_k \tilde{X} + Z_k)$.
+  \item \emph{Mesh quantization:} Rounding $\RePart \tilde{X}$ and $\ImPart \tilde{X}$ toward zero onto the grid $\frac{\eta}{2}\Z$ yields a finite-alphabet random variable $X'$ supported on $\cX' \subset \{x \in \C : |x| \le L\}$ with $|X'| \le |\tilde{X}|$ and $|\tilde{X} - X'| \le \eta/\sqrt{2} < \eta$. For $k \in \{1, 2\}$ and $V \in \{\emptyset, U\}$,
+  \[
+  \big|I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}} \mid V) - I(X'; Y'_k \mid V)\big| \le -\ln(1 - \eta) + \ln(1 + \bar{s}_1\eta),
+  \]
+  where $Y'_k := (H_k, H_k X' + Z_k)$.
+  \item \emph{Cardinality reduction:} Writing $m := |\cX'|$, there exists a finite auxiliary $U'$ with $|\cU'| \le m + 1$ and $U' - X' - (Y'_1, Y'_2)$ preserving the marginal law $P_{X'}$ (hence $\E|X'|^2 \le P$ and $I(X'; Y'_k)$) as well as $I(X'; Y'_1 \mid U')$ and $I(X'; Y'_2 \mid U')$ (hence $I(U'; Y'_2)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+All bounds below hold conditioned on $V \in \{\emptyset, U\}$ by applying the unconditional argument to each conditional law given $V = v$ and averaging over $V$ using concavity of $t \mapsto h_2(t)$ and $t \mapsto t\ln(1 + \bar{s}_1 P / t)$.
+
+\emph{1) Tail truncation:} Let $E := \ind_{\{|X| > L\}}$ and $p := \Prb(E = 1) \le P/L^2 = q < 1/2$. Because $E$ is a function of $X$, $I(X; Y_k) = I(X, E; Y_k) = I(E; Y_k) + I(X; Y_k \mid E)$. For $\tilde{X} = X\ind_{\{E=0\}}$, the Markov chain $E - \tilde{X} - \tilde{Y}_k^{\mathrm{tr}}$ implies $I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}}) = I(\tilde{X}, E; \tilde{Y}_k^{\mathrm{tr}}) = I(E; \tilde{Y}_k^{\mathrm{tr}}) + I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}} \mid E)$. Both $I(E; Y_k)$ and $I(E; \tilde{Y}_k^{\mathrm{tr}})$ lie in $[0, H(E)] = [0, h_2(p)]$, so their difference is at most $h_2(p)$. On $E = 0$, $X = \tilde{X}$ so the conditional terms coincide; on $E = 1$, $\tilde{X} = 0$ so $I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}} \mid E = 1) = 0$, while
+\[
+p\,I(X; Y_k \mid E = 1) \le p\,\E\big[\ln(1 + S_k \E[|X|^2 \mid E = 1])\big] \le p\ln\!\left(1 + \bar{s}_1 \frac{P}{p}\right)
+\]
+by~\eqref{eq:fx-bound}, Jensen's inequality, and $p\,\E[|X|^2 \mid E = 1] \le P$. Since both $p \mapsto h_2(p)$ and $p \mapsto p\ln(1 + \bar{s}_1 P/p)$ are increasing on $[0, 1/2]$, bounding $p \le q$ yields the claim.
+
+\emph{2) Mesh quantization:} Couple $\tilde{X}$ and $X'$ on the same probability space so $|\tilde{X} - X'| \le \eta$. Given $H_k = h$, introduce independent noises $Z_a \sim \CN(0, 1 - \eta)$ and $Z_b \sim \CN(0, \eta)$ so that $Z_a + Z_b \stackrel{d}{=} Z_k$. Setting $W_a := h X' + Z_a$ and $W_b := h(\tilde{X} - X') + Z_b$, the sum $W_a + W_b$ has the law of $h\tilde{X} + Z_k$. By data processing and conditional independence of $W_a$ and $W_b$ given $(\tilde{X}, X', H_k)$,
+\[
+I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}}) \le I(\tilde{X}, X'; W_a, W_b \mid H_k) \le I(X'; W_a \mid H_k) + I(\tilde{X} - X'; W_b \mid H_k).
+\]
+For the first term, writing $W_a + Z'_b = hX' + Z_k$ with independent $Z'_b \sim \CN(0, \eta)$,
+\[
+I(X'; W_a \mid H_k) - I(X'; Y'_k) = h(W_a \mid H_k) - h(W_a + Z'_b \mid H_k) + h(Z_k) - h(Z_a) \le -\ln(1 - \eta),
+\]
+because adding independent noise $Z'_b$ increases differential entropy and $h(Z_k) - h(Z_a) = -\ln(1 - \eta)$. For the second term, since $|\tilde{X} - X'|^2 \le \eta^2$ and $\Var(Z_b) = \eta$,~\eqref{eq:fx-bound} and Jensen's inequality give
+\[
+I(\tilde{X} - X'; W_b \mid H_k) \le \E\!\left[\ln\!\left(1 + \frac{S_k \eta^2}{\eta}\right)\right] \le \ln(1 + \bar{s}_1 \eta).
+\]
+Hence $I(\tilde{X}; \tilde{Y}_k^{\mathrm{tr}}) - I(X'; Y'_k) \le -\ln(1 - \eta) + \ln(1 + \bar{s}_1\eta)$. Swapping the roles of $\tilde{X}$ and $X'$ establishes the reverse inequality identically.
+
+\emph{3) Cardinality reduction:} On the finite alphabet $\cX'$ of size $m$, the map $\Phi : \Delta_{m-1} \to \R^{m+1}$ sending a probability vector $p$ on $\cX'$ to $(p_1, \dots, p_{m-1}, I_p(X'; Y'_1), I_p(X'; Y'_2))$ is continuous (by dominated convergence on finite Gaussian mixtures) on the compact connected simplex $\Delta_{m-1}$, so $\Phi(\Delta_{m-1})$ is compact and connected. Since $\E[\Phi(P_{X' \mid U})] \in \conv(\Phi(\Delta_{m-1}))$, the Fenchel--Eggleston--Carath\'eodory theorem gives a finite auxiliary $U'$ with $|\cU'| \le m + 1$ satisfying $\E[\Phi(P_{X' \mid U'})] = \E[\Phi(P_{X' \mid U})]$, preserving $P_{X'}$, $I(X'; Y'_1 \mid U')$, and $I(X'; Y'_2 \mid U')$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:effective}]
+Fix rational $P > 0$ and $\varepsilon > 0$. Notice that a uniform error $e$ in each of $I(X; Y_1)$, $I(X; Y_2)$, $I(X; Y_1 \mid U)$, and $I(X; Y_2 \mid U)$ perturbs $b = I(U; Y_2) = I(X; Y_2) - I(X; Y_2 \mid U)$ by at most $2e$, and hence perturbs the polygon~\eqref{eq:elgamal-region} by at most $3e$ in the $\ell_\infty$ Hausdorff metric.
+
+Choose rational $L > \sqrt{2P}$ and $\eta \in (0, 1)$ small enough that the sum of the truncation and mesh quantization errors in Lemma~\ref{lem:finite-reduction} (with $\bar{s}_1 = 1$) is at most $\varepsilon/12$. Let $\cX'$ be the resulting finite mesh of size $m$ (which contains $0$), and fix $|\cU'| = m + 1$.
+
+Next, for any two joint laws $P, Q$ on $\cU' \times \cX'$ at total variation distance $t := \frac{1}{2}\|P - Q\|_1 \in (0, 1/2)$, decompose $P = (1-t)R + t P_0$ and $Q = (1-t)R + t Q_0$ for probability laws $R, P_0, Q_0$. Adjoining the binary mixing flag $B \sim \mathrm{Bern}(t)$ to the conditioning $V \in \{\emptyset, U'\}$ changes $I(X'; Y'_k \mid V)$ by at most $H(B) = h_2(t)$ (chain rule), while on $B = 1$ each mutual information lies in $[0, \ln m]$. Thus $|I_P(X'; Y'_k \mid V) - I_Q(X'; Y'_k \mid V)| \le h_2(t) + t\ln m$. Round every joint probability $P(u, x)$ down to an integer multiple of $1/N$, placing the leftover mass at a single cell $(u_0, 0)$ (which only lowers $\E|X'|^2$, preserving power feasibility). This yields $t \le m(m+1)/N$. Choose $N$ large enough that $t < 1/2$ and $h_2(t) + t\ln m \le \varepsilon/12$.
+
+Since $P$ and all grid points are rational, feasibility $\E|X'|^2 \le P$ is exactly decidable for each of the finitely many $1/N$-grid joint tables on $\cU' \times \cX'$. For each feasible table, write $I(X'; Y'_k \mid V) = H(X' \mid V) - H(X' \mid Y'_k, V)$, where $H(X' \mid V)$ is an exact finite sum and $H(X' \mid Y'_k, V)$ is the integral of the posterior entropy against the output density. Truncate the integration domain to $|h| \le K$ and $|y| \le KL + K$ ($K > 1$, omitting the $h$-integral for the AWGN receiver $Y_1$). Because $|H_2|^2 \sim \mathrm{Exp}(1)$ and $|Z_k|^2 \sim \mathrm{Exp}(1)$, $\Prb(|H_2| > K) = e^{-K^2}$ and on $\{|H_2| \le K, |X'| \le L\}$ the event $\{|H_2 X' + Z_k| > KL + K\}$ implies $\{|Z_k| > K\}$, which has probability $e^{-K^2}$. By the union bound, truncating to the box loses at most $2e^{-K^2}\ln m$. Choose $K$ so that $2e^{-K^2}\ln m \le \varepsilon/24$. On the compact box, discarding zero-weight symbols $v$, every mixture density is bounded below by $\pi^{-1}\exp(-(KL + K + KL)^2) > 0$, so the integrand is smooth with explicitly computable Lipschitz constant. Evaluating via interval Riemann sums to accuracy $\varepsilon/24$ gives certified lower bounds on $(a, b, c)$ for every feasible table within total polygon error $\varepsilon$. Taking the finite union of the resulting shrunken nonnegative rational polygons yields $\mathcal{R}_\varepsilon \subset \cC(\mu_1, \mu_2, P)$ within $\ell_\infty$ Hausdorff distance $\varepsilon$.
+\end{IEEEproof}
+
+\section{Technical Details for the Gaussian Tail-Spike Limit}\label{app:tail-spike}
+
+We verify~\eqref{eq:tail-spike-unif} and~\eqref{eq:tail-spike-lim} from the proof of Theorem~\ref{thm:gaussian-collapse} (Part~2). Recall $G \sim \N(0, 1)$, $E_\Delta = \{G \ge \Delta\}$, $p_\Delta = Q(\Delta)$, $\beta = (1+s_0 P)^{-1} \in (0, 1)$, $\rho = e^{-\frac{1}{2}\beta\Delta^2}$, $q = \rho + (1-\rho)p_\Delta$, $\alpha = (1-\rho)p_\Delta / q$, $c_\Delta = (1-\rho)/q$, and $r(y) = Q((\Delta - \hat{G}(y))/\sqrt{v_s}) \in [0, 1]$.
+
+\emph{1) Proof of the uniform bound~\eqref{eq:tail-spike-unif}:} Write $I(U_{\Delta, s_0}; Y) = (1 - q)D(P_0 \,\|\, P_Y) + q D(P_1 \,\|\, P_Y)$. First, $P_0 = P_{Y \mid G < \Delta} \le (1 - p_\Delta)^{-1}P_Y$ everywhere, so for $p_\Delta \le 1/2$,
+\[
+0 \le (1 - q)D(P_0 \,\|\, P_Y) \le \ln\frac{1}{1 - p_\Delta} \le 2p_\Delta.
+\]
+Second, since $P_1 = (1-\alpha)P_Y + \alpha P_{Y \mid E_\Delta}$ and $\frac{\dd P_1}{\dd P_Y} = 1 - \alpha + c_\Delta r$,
+\begin{align}
+q D(P_1 \,\|\, P_Y)
+&= q(1-\alpha)\E_{P_Y}\big[\ln(1 - \alpha + c_\Delta r(Y))\big] \nonumber \\
+&\quad + (1-\rho)p_\Delta\,\E_{P_{Y \mid E_\Delta}}\big[\ln(1 - \alpha + c_\Delta r(Y))\big]. \label{eq:qD-split}
+\end{align}
+For the first expectation, $\ln(1-\alpha) \le \ln(1 - \alpha + c_\Delta r(Y)) \le -\alpha + c_\Delta r(Y)$ and $\E_{P_Y}[c_\Delta r(Y)] = \alpha$ imply $-2\alpha \le \E_{P_Y}[\ln(1-\alpha + c_\Delta r(Y))] \le 0$ for $\alpha \le 1/2$, so $q(1-\alpha)\E_{P_Y}[\cdot] \in [-2p_\Delta, 0]$. For the second expectation, $r(Y) \in [0, 1]$ gives $\ln(1 - \alpha + c_\Delta r(Y)) \le \ln(1 + c_\Delta) = \frac{1}{2}\beta\Delta^2 + o(1)$. Combining all terms and dividing by $\frac{1}{2}\Delta^2 p_\Delta$ yields~\eqref{eq:tail-spike-unif} for all sufficiently large $\Delta$ and every $s \ge 0$.
+
+\emph{2) Proof of the pointwise limit~\eqref{eq:tail-spike-lim}:} At $s = 0$, both sides equal $0$. Fix $s > 0$, so $v_s = (1+sP)^{-1} \in (0, 1)$, and let $\phi(x) := (2\pi)^{-1/2}e^{-x^2/2}$ be the standard normal density. Conditional on $E_\Delta = \{G \ge \Delta\}$, write $G = \Delta + E$ with $E \ge 0$. For any $u \ge 0$,
+\[
+\Prb(E \ge u \mid E_\Delta) = \frac{Q(\Delta + u)}{Q(\Delta)}
+= \frac{e^{-\Delta u - u^2/2}\int_0^\infty e^{-ut} \phi(\Delta + t)\dd t}{\int_0^\infty \phi(\Delta + t)\dd t}
+\le e^{-\Delta u},
+\]
+so $E \to 0$ in probability as $\Delta \to \infty$. Under $P_{Y \mid E_\Delta}$, using $\hat{G} = (1-v_s)G + \sqrt{v_s(1-v_s)}\,W$,
+\[
+\xi_\Delta := \frac{\Delta - \hat{G}}{\sqrt{v_s}} = \sqrt{v_s}\,\Delta - \frac{1 - v_s}{\sqrt{v_s}}\,E - \sqrt{1 - v_s}\,W,
+\]
+where $W \sim \N(0, 1)$ is independent of $E$. Hence $(\xi_\Delta)_+^2 / \Delta^2 \to v_s$ in probability as $\Delta \to \infty$. Now recall the elementary Gaussian tail bounds: for all $x \in \R$, $Q(x) \le e^{-x_+^2/2}$, while for $x \ge 0$,
+\[
+Q(x) \ge \frac{1}{\sqrt{2\pi}}\int_x^{x + (x+1)^{-1}} e^{-u^2/2}\dd u
+\ge \frac{1}{\sqrt{2\pi}(x+1)} e^{-\frac{1}{2}(x + (x+1)^{-1})^2}
+\ge \frac{e^{-3/2}}{\sqrt{2\pi}(x+1)} e^{-x^2/2},
+\]
+and for $x < 0$, $Q(x) > 1/2$. Because $\ln c_\Delta = \frac{1}{2}\beta\Delta^2 + o(1)$ and $\xi_\Delta / \Delta \to \sqrt{v_s} > 0$ in probability, it follows that
+\[
+\frac{1}{\frac{1}{2}\Delta^2}\ln\big(1 - \alpha + c_\Delta Q(\xi_\Delta)\big) \xrightarrow{\text{prob}} (\beta - v_s)_+ \qquad \text{as } \Delta \to \infty.
+\]
+Since this ratio is uniformly bounded in $[-\frac{4}{\Delta^2}, \beta + \frac{2}{\Delta^2}]$ for all large $\Delta$, the Bounded Convergence Theorem applied to~\eqref{eq:qD-split} yields~\eqref{eq:tail-spike-lim}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. All analytical proofs were
+independently audited and cross-checked numerically by independent AI referee agents; no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
