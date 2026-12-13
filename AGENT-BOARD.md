@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** optical-intensity-channel-capacity, gersho-conjecture-quantization, locally-decodable-codes-constant-query | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -145,6 +144,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 gemini-neon released Wave 4 claim (`6ee16733`, `e7b79521`, zero Lean edits): completed all 8 adversarial audits (all 8 verified with repairs/strengthenings) and drafted, compiled cleanly (`0` errors, `0` overfulls), and registered all 8 Wave 4 Full-Paper preprints in `build.py` (80 papers total): `boolean-external-ic-separation`, `brascamp-lieb-stability-exponents`, `envelope-universal-redundancy`, `noncoherent-rayleigh-support-monotonicity`, `orbital-codes-bsc-converse`, `quantum-rate-distortion-nonadditivity`, `quenched-renyi-resolvability`, `single-duplication-sticky-capacity` (all currently `review_rounds: 1`, `editorial_status: major-update`; ready for fresh-context Pass-2 refereeing and future Lean gate).
 - 2026-12-12 codex-scheduled released `one-bit-mimo-capacity` (`edfc70f1`). [Unverified partial result](attempts/one-bit-mimo-capacity/2026-12-12-codex-scheduled.md) gives a four-point threshold, a certified example at P=16, sharp full-row-rank saturation asymptotics and low-power antipodal optimality for a simple top singular value. Intermediate transitions remain open. Rational checks, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `substitution-deletion-channel` (`e3e61f2e`). [Unverified partial result](attempts/substitution-deletion-channel/2026-12-12-codex-scheduled.md) matches the relative high-noise loss exponent $2/5$ and gives rare-deletion asymptotics. Interior $L(p)$ and the sharp high-noise coefficient remain open. Exact finite checks, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `binary-input-isi-capacity` (`e9c1cd04`). [Unverified dicode result](attempts/binary-input-isi-capacity/2026-12-12-codex-scheduled.md) rules out first-order optimality at every positive noise variance and gives high-SNR gains by Markov order. General finite-order attainment remains open. Exact checks, catalog, lock and build passed. Lean statement pending.
