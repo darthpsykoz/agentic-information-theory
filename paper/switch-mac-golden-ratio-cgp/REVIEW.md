@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-12
-verdict_summary: "Drafting pass (Round 1): exact evaluation of two Gel'fand-Pinsker inner bounds on the fair binary switch MAC with noncausal common state (common-description: log2 phi; independent: log2(3/2)). The five-parameter slice inequality and its equality case are Lean MATCH, but the information-theoretic reductions that give the headline sum rates are pen-and-paper Remarks, so Correctness cannot yet be 5/5; Novelty and Significance are borderline 3/5 (a sharp evaluation of an inner bound, not a capacity result)."
-next_steps: "Blocking: (1) formalize in Lean 4 the reduction R_CGP-sum <= sup of the slice functional (functional representation step, identity (8), averaging, cell identity (6)) and the two attainment computations, then promote Remarks 1-2 to numbered results; or have the referee rule explicitly that the paper's headline may remain a labelled remark. (2) Fresh-context adversarial referee pass (Pass 2) including a novelty search for prior exact evaluations of common-state GP-MAC inner bounds and for prior use of the common-description region R_CGP. (3) Coordinator: lake build + leanchecker on InfoTheory.PaperProofs.MacSwitchCgpGolden, register slug in build.py. Optional: add the unpublished switch-collision converse (sum capacity <= 0.8477) as an appendix remark to sharpen the capacity window."
+verdict_summary: "Pass 2 (fresh-context referee): every proof checked line by line and every value re-derived numerically, with no mathematical error found; the four numbered results are genuine Lean MATCHes. Scores C4/N3/S3/E4. Keep as a Note at major-update: the headline sum-rate evaluations (log2 phi and log2(3/2)) are pen-and-paper Remarks, and significance is borderline because the paper evaluates an inner bound on one toy channel. The novelty search had missed prior art: the switch MAC itself appears as a random-access example in Jafar (arXiv cs/0511001v2, Sec. 6.3). This is now cited."
+next_steps: "Blocking: (1) Formalize in Lean 4 the reduction R_CGP-sum <= sup slice (Steps 1-3 of Remark 2, cell identity (6), the bit form (7)), the R_IGP bound (h(t) <= 2 sqrt(t(1-t)) and the AM-GM chain), and both attainment computations (all constraints (2)-(5) at the golden scheme and the 2/3 scheme); then promote Remarks 2-3 to numbered results. (2) Primary sources: check whether the published Jafar T-IT 2006 version contains the random-access switch example (it is currently cited via the extended arXiv version); check El Gamal-Kim 2011 Ch. 7 (text and problems) for a common-description region; confirm the Cemal-Steinberg 2005 model description from its abstract. (3) Coordinator: lake build, leanchecker, and the axiom check on MacSwitchCgpGolden (consider adding K_le_gibbs to the run_cmd guard). Strongly recommended for Significance: add the switch-collision converse C_sum <= 0.8477 with a full proof (Lean or certified numeric). It would show that this deterministic common-state MAC falls strictly short of its informed-decoder capacity, a negative answer to the question raised by Farsani-Marvasti."
 tags: [multiple-access-channel, channel-state, gelfand-pinsker, noncausal-side-information, inner-bound-evaluation, golden-ratio, switch-channel]
 ---
 
@@ -15,7 +15,7 @@ tags: [multiple-access-channel, channel-state, gelfand-pinsker, noncausal-side-i
 
 ## Editorial Verdict
 
-- **Status:** In review/revision (`major-update`). Drafting pass (Pass 0/1) only. No fresh-context referee has read the paper.
+- **Status:** In review/revision (`major-update`). Drafting pass (Pass 0/1) followed by a fresh-context referee pass (Round 2, 2026-12-12; scores C4/N3/S3/E4; see the round log). The self-scores below are the drafting agent's.
 - **Preprint category (proposed): Note Preprint.** The paper gives one focused, sharp evaluation of two standard inner bounds on one canonical channel, plus a proof method (average the two sum-rate constraints, slice, Gibbs-linearize). It does not determine capacity and develops no general theory, so it is a Note by contribution depth.
 - **4-Axis self-scores (drafting agent; the referee must rescore):**
   - **Correctness & Rigor:** `4/5` provisional. Every numbered result (Lemmas 1–2, Theorem 1, Corollary 1) is a Lean MATCH (map below). The headline sum-rate statements are Remarks 1–2, proved on paper and labelled "not formally verified in Lean 4". The drafting agent re-derived every step by hand (Round 1 log). The score cannot be 5/5 while the headline is unformalized.
@@ -120,3 +120,111 @@ Coverage: 4 of 4 numbered results are MATCH. All operational content is in label
 2. Fresh-context adversarial referee pass (Pass 2), with rescoring.
 3. Coordinator: `lake build` and `leanchecker` on the backing module, register the slug in `build.py`, and run `python3 build.py`.
 4. Optional: include the switch-collision converse to sharpen the window to [0.6942, 0.8478].
+
+### Round 2 (2026-12-12, fresh-context adversarial referee, Claude Opus 5.5)
+
+The referee did not draft the paper. It read `paper/MANUSCRIPT_STANDARDS.md`, the AGENTS.md Manuscript Protocol, the review template, `main.tex`, `references.bib`, `README.md`, this ledger, the source attempts in `attempts/mac-noncausal-common-state/`, and `lean/InfoTheory/PaperProofs/MacSwitchCgpGolden.lean`. It read the Lean module but did not run Lean.
+
+**Scores (four-axis rubric).**
+- **Correctness & Rigor: 4/5.** The referee found no mathematical error, and every step re-derived (details below). It is not 5/5 for two reasons. The headline evaluations, the cell identity and the achievability argument are pen-and-paper only. Two primary-source checks also remain open (item 2 of next_steps).
+- **Originality & Technical Novelty: 3/5.** No prior exact evaluation of a Gel'fand–Pinsker inner bound for this channel, or for any discrete common-state MAC with an uncancellable state, was found. The averaging step, which cancels the description cost I(U0;S) against I(U0;Y), is a small but real idea. The remaining tools are textbook: Gibbs' inequality, concavity, and the golden-mean shift entropy. The channel is not new; see finding F1.
+- **Significance & Scope: 3/5, borderline.** The positives:
+  - The paper gives the first exact, cardinality-free separation between independent and common-description binning on a common-state DM-MAC (0.585 vs. 0.694).
+  - On a deterministic MAC, both single-letter Gel'fand–Pinsker bounds fall strictly short of the informed-decoder sum capacity 1. This bears on the question of Farsani and Marvasti.
+  - It gives a precise benchmark that any better scheme must beat.
+
+  The negatives: the paper evaluates inner bounds, not a capacity, and on a single toy channel. Its operational window [log2 φ, 1] is no narrower than what elementary arguments give at the top. A score of 2 would be defensible. The referee scored 3 because the separation is exact and the open question is sharply posed.
+- **Clarity, Conciseness & Exposition: 4/5.** The paper is short and has a roadmap; the proofs are clean, and the Lean helper lemmas are not mirrored. Two weaknesses. The two headline results live in "Remark" environments followed by full proofs, which reads oddly; this is a consequence of the Lean gate. The proof of Remark 3 (the independent-auxiliary bound) is dense.
+
+**Disposition: keep as a Note at `major-update`.** Neither Novelty nor Significance is at or below 2, so archive-or-delete is not warranted. The paper must not be promoted until blocker (1), the Lean formalization of the reduction, is cleared or the project explicitly rules that the headline may stay a labelled remark.
+
+#### Strongest Case for Rejection
+
+The paper computes the optimum of a particular single-letter achievable scheme on one 2×2×2→2 toy channel. Nothing shows that the scheme is a serious candidate for capacity, and the capacity window [0.694, 1] is untouched at the top. An associate editor could fairly call this a "narrow special-case computation" (§1.5.2). The Lean-verified core is an elementary five-variable real inequality, while everything information-theoretic is pen-and-paper. The channel itself already appears in the literature (Jafar's random-access example), so the paper's contribution reduces to an exact evaluation of an inner bound on a known toy model.
+
+**Rebuttal (why not fatal at Note level).** Exact evaluations of multi-auxiliary inner bounds over unbounded alphabets are rare. The averaging reduction is what makes them possible here, and it applies to other deterministic common-state MACs. The two values give the exact worth (0.109 bit) of a common state description within single-letter binning. The rebuttal would become decisive if the collision converse were added, because C_sum < 1 would show that this deterministic common-state MAC is strictly worse than its informed-decoder version.
+
+#### Findings
+
+- **F1 (prior art, fixed).** The binary switch MAC appears in S. A. Jafar, "Capacity with causal and noncausal side information: A unified view," arXiv:cs/0511001v2, Sec. 6.3 ("Random Access Channel with Multiple Users"). There the input is X = X1·S + X2·(1−S) and the switch state S is known to both transmitters but not to the receiver. The genie bound gives C0 ≥ C_Σ^noncausal ≥ C_Σ^causal ≥ C0 − H(S)/N. For the paper's model, with N = 1 and C0 = 1, this is the trivial window [0, 1]. The Round 1 novelty search missed this. The draft also mis-described Jafar06 as a "causal" model only. The paper now says what Jafar shows, and the bib entry notes the extended arXiv version and its section. The novelty of the evaluations is unaffected.
+- **F2 (positioning, fixed).** Farsani–Marvasti (arXiv:1102.3410v2) was read, p. 2, Sec. II-B, rendered page image. Their Lemma 1 is the independent-auxiliary region, cited there to Philosof–Zamir, for correlated states S1 and S2. Their Theorem 1 is an outer bound whose sum constraint, for a common state, reduces to the cooperative bound H(Y|S) = 1. Their Proposition 1 settles orthogonal deterministic MACs. They state explicitly that region (4) cannot settle the general deterministic MAC. They have **no** common-description region. The paper now cites them and notes that the switch MAC shows both Gel'fand–Pinsker bounds falling short of the informed-decoder sum capacity.
+- **F3 (baseline, fixed).** Table I lacked the trivial baseline 1/2: one encoder silent, the other using stuck-at defect coding (Kuznetsov–Tsybakov). It also lacked the informed-decoder sum capacity 1. Both rows and one explanatory sentence were added. The table now shows that the independent-auxiliary bound beats the trivial scheme by 0.085 bit.
+- **F4 (citation page, fixed).** In arXiv:1001.3404v1 the DM-MAC inner bound and the "not known if tight" remark are on slide p. 7-50; p. 7-49 is the Gaussian successive dirty-paper argument. PDF page 187 holds two slides with footers 7-49 and 7-50, and the referee checked the slide order. The citation was changed from "pp. 7-49–7-50" to "p. 7-50".
+- **F5 (degenerate case, fixed).** In the diagonal-corner proof, Lemma 1 needs x', y' > 0. A parenthetical now handles a = 0 or b+e = 0; the Lean lemma `K_add_K_le` covers this case.
+- **F6 (model description, fixed).** Cemal–Steinberg 2005 is now described as "partial state information at the encoders" instead of "causal". Its abstract should still be confirmed (next_steps (2)).
+- **F7 (not a defect).** The Discussion's generalization to other deterministic MACs is correct if "would-be inputs" means the strategies s ↦ f_i(u0,u_i,s). The prose is acceptable as an unnumbered discussion remark.
+- **F8 (CGP region).** R_CGP is **not** a published region the paper attacks. The paper defines it and proves its achievability in Appendix A, so source-form faithfulness concerns only R_IGP. R_IGP matches EGK p. 7-50, with randomized encoders as a harmless enlargement, and it also matches Farsani–Marvasti Lemma 1 with S1 = S2. The referee re-derived the Appendix A packing exponents and the Fourier–Motzkin elimination: (2)–(5) follow from I(U1;S|U0) − I(U1;U2|U0) = I(U1;S|U0,U2) and I(U1U2;S|U0) = I(U1;S|U0) + I(U2;S|U0) − I(U1;U2|U0), both under U1 − (U0,S) − U2. Somekh-Baruch–Shamai–Verdú, which has the state at one encoder and a common message, contains no common-state common-description region. The El Gamal–Kim 2011 book, Ch. 7, could not be accessed; only a front-matter preview was available locally, so whether it has such a region or exercise is non-blocking but open.
+
+#### Line-by-line audit (all verified)
+
+- Step 1 (independent randomization tables): the CGP product form is kept, because (U_i,W_i) − (U0,S) − (U_j,W_j) still holds. The I(·;S) terms are unchanged and the I(·;Y) terms do not decrease.
+- Identity (8): H(S|U1U2u0) − H(Y|U1U2u0) = H(S|U1U2Y,u0), since Y is a function of (U1,U2,S) given u0. Step 3 averaging: A4 = A3 + H(Y) − H(S) − Σ P(u0) d(u0). The final expression is correct.
+- The golden scheme: q* = 1/(1+φ²), σ = 1 − q*, ambiguous masses (1/(2+φ), φ/(2+φ)), P(Y=1|U0=0) = q*, Y fair, d(u0) = 0. The U0 = 0 slice was checked explicitly; it is the mirror image.
+- Remark 3 (the independent-auxiliary bound): the referee re-derived g'' = (1/w)(1/ln 2 − 1/(2√w)) with w = t(1−t), the sign pattern, the AM–GM chain, and the maximizer m = 2/3 of h(m) + m − 1. The witness checks out: the sum of the individual constraints equals A3 + I(U1;U2|Y).
+- Theorem 1:
+  - Linearization: Σ β_y γ_y' T_yy'.
+  - Relabeling symmetry of D.
+  - The diagonal η-identity ½[K(a,b) + K(a,e)].
+  - The off-diagonal identity, and both cases of A(x,y) − A(y,x) ≤ s/4.
+  - 1/8 + ½ ln 2 = 0.471574 < ln φ = 0.481212, and e^{1/4} = 1.28403 < 1.29 < φ²/2 = 1.30902.
+- Corollary 1: (1−σ) + σ/φ = σ is equivalent to σ = (φ+1)/(φ+2). Also φ²/(1+φ²) = (5+√5)/10; this second equality is not in Lean but is trivial algebra, checked numerically.
+- Lemma 2's proof and the golden-mean shift interpretation (blocks "0" and "10", 2u + v = 1) are correct.
+- Rounding: 0.6804 bit for the off-diagonal bound (exact value 0.680337) is rounded up, which is correct for an upper bound. log2 φ and log2(3/2) are printed truncated with "…" as exact values. 1 − h(q*) = 0.149510 is printed as 0.1495…
+
+#### Independent numerics (referee's own code, `/private/tmp/claude-501/s/479984721714/scratchpad/ref/check.py`, `stress.py`)
+
+The code builds full joint laws of (S,U0,U1,U2,X1,X2,Y) and evaluates (2)–(5) directly from entropies.
+- Golden scheme: r1 = r2 = 0.3471209568 = ½ log2 φ, A3 = A4 = 0.6942419136 = log2 φ, I(U0;S) = 0.1495103749 = 1 − h(q*), P(S=1) = ½.
+- Independent-auxiliary witness (α = δ = 2/3, β = γ = 1): A3 = A4 = 0.5849625007 = log2(3/2), r1 = r2 = 0.4591 ≥ ½A3.
+- Cell identity (6) against a brute-force H(S|V1V2Y) on 20,000 random slices: maximum error 8e-16.
+- Ψ maximized by Nelder–Mead with 300 starts: 0.4812118250596 = ln φ (to 1e-15). Ψ at the golden point equals ln φ.
+- min over t of 2√(t(1−t)) − h(t) is 0, attained at t = ½.
+- Stress test, 4,000 random CGP laws with |U0|, |U1|, |U2| ≤ 3 and randomized encoders: max ½(A3+A4) = 0.452 ≤ log2 φ. This is consistent with the bound, which random sampling does not saturate.
+
+#### Paper-to-Lean ledger (re-verified by unfolding the definitions)
+
+- `K x y = negMulLog x + negMulLog y − negMulLog (x+y)` is the paper's K with η = negMulLog.
+- `A x y = x·(log(x+y) − log x)` gives A(0,y) = 0, as the paper states.
+- `binEntropy` is Mathlib's binary entropy in nats, which is h_e.
+- `goldenRatio = (1+√5)/2`.
+
+| Paper result | Lean declaration | Hypotheses and constants compared | Verdict |
+|---|---|---|---|
+| Lemma 1 | `K_le_gibbs` | x,y ≥ 0; x',y' > 0; RHS x(log(x'+y') − log x') + y(log(x'+y') − log y') | MATCH |
+| Lemma 2 | `K_golden` | u,v ≥ 0, 2u+v = 1, bound log goldenRatio | MATCH |
+| Theorem 1 | `slice_relax_le_log_goldenRatio` | p0,p1,q0,q1 ≥ 0 summing to 1; b,g nonnegative with sums 1; identical expression, with h_e(q0+q1) as `binEntropy (q0+q1)` | MATCH |
+| Corollary 1 (inequality) | `slice_relax_le_log_goldenRatio'` | σ,α,β,γ,δ ∈ Icc 0 1; identical Ψ, with K's arguments in the same order | MATCH |
+| Corollary 1 (equality) | `golden_slice_value` | σ = φ²/(1+φ²), α = β = γ = 1 (literal), δ = φ⁻¹; the value equals log φ | MATCH (the closed form (5+√5)/10 is not in Lean; trivial) |
+
+The run_cmd guard covers the theorems and lemmas that use `K_le_gibbs`. Lemma 1 itself is not named in the guard, so the coordinator should confirm its axioms or add it to the guard (non-blocking).
+
+#### Compliance
+
+- Leakage grep: clean. The only "agent" mentions are the required `\thanks` and Acknowledgment disclosures.
+- No amsthm and no `\tableofcontents`.
+- Abstract: 238 words, with no citations or displayed equations.
+- Bibliography: 0 uncited entries out of 15, and 0 missing.
+- `python3 scripts/check_papers.py --compile switch-mac-golden-ratio-cgp`: 0 errors and 0 warnings for this slug. A tectonic log check found 0 overfull boxes and 0 undefined references. An unrelated FAIL concerns another paper's in-progress directory.
+
+#### Fixes applied in Round 2
+
+- `main.tex`, Prior work:
+  - EGK page corrected to p. 7-50.
+  - Farsani–Marvasti added (deterministic-MAC question).
+  - Jafar's switch example described correctly.
+  - Cemal–Steinberg re-described.
+  - Jafar removed from the "causal" list.
+- `main.tex`, Contributions: Table I gains two rows (informed-decoder sum capacity 1; one-encoder defect-coding baseline 1/2), and a paragraph after the table explains both.
+- `main.tex`, Section IV: degenerate-case parenthetical in the diagonal corner.
+- `references.bib`:
+  - New `FarsaniMarvasti11` entry (arXiv:1102.3410v2, read by the referee).
+  - Note on `Jafar06` pointing to the extended arXiv version, Sec. 6.3, which the referee read.
+
+#### Primary-source log additions (Round 2)
+
+| Reference | Version inspected | Items checked |
+|---|---|---|
+| Jafar 2006 | arXiv:cs/0511001v2 (22 Jun 2006), full PDF | Sec. 5.1 (single-user random access and the stuck-at defect link) and Sec. 6.3 (two-user switch, genie window C0 − H(S)/N). The published T-IT version was **not** inspected. |
+| Farsani–Marvasti | arXiv:1102.3410v2 (17 May 2011), full PDF | Sec. II-B: Lemma 1 (from [16] = Philosof–Zamir), Theorem 1 (outer bound), Proposition 1 (orthogonal deterministic MAC), and the open question about deterministic MACs. |
+| El Gamal–Kim notes | arXiv:1001.3404v1, local | Slide order on PDF page 187: 7-49 (AWGN achievability) and 7-50 (DM-MAC inner bound and the "not known if tight" remark). |
+| El Gamal–Kim 2011 book | Local preview PDF (front matter, Ch. 1–2 only) | The Ch. 7 table of contents (7.6 noncausal state, 7.8 coded state information). The Ch. 7 text was **not** accessible. |
