@@ -3,11 +3,11 @@ paper: sandglass-prefix-shearer
 editorial_status: major-update
 target_venue: "Note Preprint"
 category: zero-error
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
 human_contributors: []
-verdict_summary: "Establishes an elementary 10-line Pointwise-Optimal Prefix-Shearer Inequality yielding |A||B| <= 2.2265^n unconditionally (298 rational boxes) and <= 2.2257^n with 3-tau mixing and majority pruning (518 rational boxes), beating Costa (Oct. 2026, 2.23949^n) by 0.0138 with zero external 2026 dependencies; held at major-update pending Pass-2 adversarial referee audit and §1.6 Lean 4 formalization."
-next_steps: "Run fresh-context Pass-2 adversarial referee audit and tectonic compilation check; formalize Theorems 1-2 and Propositions 1-2 in Lean 4 when the formalization phase opens."
+verdict_summary: "Pass-2 adversarial audit caught and fixed a genuine mathematical domain error in Proposition 2 (G(x) > tau/x holds for t < x < 1, not tau < x < 1), verified all entropy inequalities, polynomial identities, and both exact rational box certificates (298 and 518 boxes in 0.48 s), and tightened edge-case exposition; mathematics and exposition cleanly pass the IEEE T-IT Note bar, held at major-update solely pending §1.6 Lean 4 formalization."
+next_steps: "Recompile main.pdf after Pass-2 edits; formalize Theorems 1-2, Propositions 1-2, and Lemmas 1-2 in Lean 4 when the formalization phase opens."
 tags: [sandglass-conjecture, recovering-pairs, shearer-inequality, entropy-method, extremal-combinatorics, exact-rational-certificates]
 ---
 
@@ -61,6 +61,28 @@ A strict *IEEE T-IT* Associate Editor could argue that: (i) the conjectured boun
 - **Mathematical correctness:** Verified all 10 lines of Theorem 1 (chain rule reordering, independence factorization, prefix weights $\lambda_k$), closed-form breakpoints of Proposition 1, exact algebraic match with Costa's Theorem 3.6 in Proposition 2 (including the sign check $x > \tau \implies x > t$ for $G(x) > \tau/x$), Lemma 1 majority pruning ($2/2.2257 < 0.9$), Lemma 2 secant inequality $x g_{\mathrm{sec}}(x) - \tau = \tau(x-a)(b-x)/(ab) \ge 0$, and Appendix error bounds ($\mathrm{lo}(x) \le \ln x$, boundary $h(z)$, secant expansion coefficients).
 - **Novelty & literature check:** Verified exact bibliographic metadata for all 7 references (corrected Mond's initial from `B.` to `A.` and Ahlswede–Simonyi's exact title and Simonyi's WUM year `1989`). Confirmed zero uncited `.bib` entries.
 - **Standalone & Agentic T-IT formatting check:** Clean `IEEEtran` single-column `12pt` draft format, `\thispagestyle{plain}`, `% PAPER-DATE`, required `\thanks` metadata, verbatim Alphabet Inc. disclaimer in `\section*{Acknowledgment}`, single-paragraph abstract ($\approx 205$ words, no displayed equations, no `\ref`/`\cite`), zero repository leakage.
+
+## Round 2 — Fresh-Context Adversarial Referee (2026-12-13)
+
+### Independent Verification Performed
+1. **Exact rational box certificates:** Extracted and executed the standalone zero-dependency pure-`Fraction` verifier from `attempts/sandglass-conjecture/2026-12-13-gemini-4-neon-prefix-shearer-bound.md`. Confirmed both Theorem~2(a) ($|\mathcal{A}||\mathcal{B}| \le 2.2265^n$, 298 boxes) and Theorem~2(b) ($|\mathcal{A}||\mathcal{B}| \le 2.2257^n$, 518 boxes) in $0.48$~s total.
+2. **Line-by-line proof & algebraic identity audit:** Verified every step of Theorem~1 (chain rule reordering, independence factorization, prefix weights $\lambda_k$), Proposition~1 (breakpoints and $x=0$ case), Lemma~1 (majority pruning), Lemma~2 (Gibbs tangent, $g=0, 1$, and secant positivity $x g_{\mathrm{sec}}(x) - \tau = \tau(x-a)(b-x)/(ab) \ge 0$), Appendix $\mathrm{lo}(x)$ error bound ($\sum_{j=0}^{35} 2(3j+2) = 3924 < 4000$), boundary fallback $H_{\mathrm{up}}$, and verified both the secant cubic polynomial identity and $g=1$ bilinear identity identically on 100 exact rational test points. Also independently derived from first principles the Section~III-B noisy-union specialization ($c(2/3) = -\frac{2}{3}\ln 2 \implies \ln(9/4)$) and Mond–Souza–Versteegen projection formula.
+3. **Primary literature check:** Confirmed arXiv bibliographic records for Mond–Souza–Versteegen (`arXiv:2508.21819`, Aug. 2025, Adva Mond, Victor Souza, Leo Versteegen), Fang–Huang (`arXiv:2609.01483`, Sep. 2026, Yijia Fang, Hao Huang), and Costa (`arXiv:2610.03851`, Oct. 2026, Simone Costa).
+4. **Standalone & lint audit:** Confirmed abstract word count ($216 \le 250$, single paragraph, no displayed math/refs/cites), `check_papers.py --strict-bib` (0 errors/warnings, 0 uncited `.bib` entries), `stamp_paper_dates.py --check`, verbatim Alphabet Inc. disclaimer, and zero repository leakage.
+
+### Concrete Issues Found and Fixed in Round 2
+1. **Genuine mathematical error in Proposition~2 (fixed):** Round 1 claimed that $G(x) > \tau/x$ and eq.~\eqref{eq:excess-weight} hold whenever $x \in (\tau, 1)$, supported by a faulty step claiming $(x-t)(1-x) \le 0$ contradicts $x > \tau$. In fact, for $x \in (\tau, t)$ one has $G(x) < \tau/x$ (for instance at $l=0.2787, t=0.3558, \tau \approx 0.3303, x = 0.34$, $G(0.34) \approx 0.9431 < 0.9716 \approx \tau/0.34$). Corrected Proposition~2, its proof, and the corresponding sentence in Section~I-B to the exact sharp condition $t < x < 1$ (with $g = \tau/x \in [0, 1)$ covering $l = t = 0$ as well).
+2. **Numerical rounding slips (fixed):** In the example following Proposition~2, $G(0.45) - \tau/0.45 \approx 0.10689 < 0.107$, so "more than $0.107$" was replaced by "approximately $0.1069$". Similarly, $2.23949 - 2.2257 = 0.01379$ (slightly below $0.0138$), so the abstract, Section~I-B, and `README.md` were tightened to exact `$0.01379$`.
+3. **Edge-case and precision fixes:** Added the trivial $n = 0$ guard at the start of the proof of Theorem~1 (so $g_1$ is always well-defined), clarified in the Appendix that $\mathrm{top}(u_1, u_2)$ evaluates the rational upper envelope $H_{\mathrm{up}}$ at the exact maximizer of $h$ on $[u_1, u_2]$ (with explicit definition of $H_{\mathrm{up}}$ on all of $[0, 1]$), and changed "strictly bounded above by $\mathrm{err}$" to "bounded above by $\mathrm{err}$" (equality can hold at box corners).
+
+### Updated IEEE T-IT Four-Axis Rubric (Round 2)
+- **Correctness & Rigor: 4/5** (5/5 mathematically after fixing Proposition~2; held at `4/5` solely pending the §1.6 Lean 4 formalization gate).
+- **Originality & Technical Novelty: 4.5/5** — Strikingly clean 10-line coordinate-reordering prefix-Shearer inequality that breaks Costa's Remark~4.4 marginal barrier and drops all dependence on Fang–Huang's $(9/4)^n$ bound and Sinkhorn couplings.
+- **Significance & Scope: 4/5** — Substantially improves the state-of-the-art exponential base for Simonyi's sandglass conjecture ($2.23949 \to 2.2257$, and $2.2265$ without pruning) while diagnosing the sharp $2.22567$ single-coordinate marginal floor.
+- **Clarity, Conciseness & Exposition: 4.5/5** — Crisp, self-contained *IEEE T-IT* Note with zero padding and complete Appendix error analysis.
+
+### Sharpened Strongest Case for Rejection (Round 2)
+A skeptical referee could argue that: (1) relative to the conjectured base $2$, reducing the base from $2.23949$ to $2.2257$ removes only $\approx 5.8\%$ of the remaining gap $0.23949$ and hits a self-documented single-coordinate marginal floor at $2.22567$, leaving the conjecture itself untouched; (2) the core prefix-conditioning inequality~\eqref{eq:prefix} is already implicit in Costa (`arXiv:2610.03851`), with the advance residing in reordering coordinates by target weights $g_i(x_i, y_i)$ rather than by $x_i$; and (3) the final numerical bounds rely on a 518-box exact rational computer check. **Editorial assessment:** The mathematical and expository quality cleanly exceeds the *IEEE T-IT* **Note Preprint** bar — the conceptual simplification (removing both Fang–Huang's $(9/4)^n$ theorem and minimal-counterexample pruning for $2.2265^n$), the $0.01379$ improvement exceeding Costa's own $0.01051$ advance, and the crisp diagnosis of the $2.22567$ marginal floor make this an exemplary Correspondence/Note. **Disposition:** `major-update` solely due to the deferred §1.6 Lean 4 formalization gate.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
