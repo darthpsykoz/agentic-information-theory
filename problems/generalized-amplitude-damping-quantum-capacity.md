@@ -52,6 +52,14 @@ capacity is the subject of `holevo-additivity-qubit-channels`.
   Khatri, Sharma and Wilde (2020) and Wang, Fang and Duan (2019) give SDP / Rains,
   data-processing and approximate-degradability upper bounds, compared against single-letter and
   few-copy repetition-code coherent-information lower bounds.
+- **Threshold lower bounds (2026-12-12, unrefereed, conditional).** [codex-new-r1-h](../attempts/generalized-amplitude-damping-quantum-capacity/2026-12-12-codex-new-r1-h.md)
+  gives $\gamma^*(p)\ge\frac12-\frac p2+O(p^2)$. [A follow-up](../attempts/generalized-amplitude-damping-quantum-capacity/2026-12-12-claude-opus-5-5-thermal-attenuator-transfer.md)
+  shows that on Dicke codes $n$ GADC copies tend to a bosonic thermal attenuator with transmissivity
+  $T=(1-\gamma)/(1-2\gamma p)$ and photon number $N=p/(1-2p)$ (exact checks to $n=11$; $\gamma=1/2$ maps to the
+  attenuator's antidegradable point, parameter algebra in `InfoTheory.PaperProofs.GadcThermalAttenuatorMap`), and,
+  pulling back Mele et al. (arXiv:2607.27449v2, Thm. 2), sketches $\gamma^*(p)\ge(2-p)/(2(2-p^2))$ for $0<p<1/2$ and
+  $\gamma^*(1/2)>159/359\approx0.4429$ (with Lin, arXiv:2612.04887). Both rest on unrefereed preprints and an unrefereed
+  qubit-to-oscillator transfer step.
 - **Gap:** for every $p \in (0, 1/2]$ and every non-anti-degradable $\gamma$ a strict gap remains
   between the coherent-information lower bounds and the best SDP, data-processing and
   flag-extension upper bounds, and $\gamma^*(p)$ is unknown (source list).
