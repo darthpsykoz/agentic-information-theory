@@ -29,8 +29,11 @@ New material, all on related question (i), the discrete memoryless MAC:
 - **Correction to Kosut.** Kosut (arXiv v2, Sec. VI-A, eqs. (310)–(312)) evaluates the
   prior-work inner bound with the *conditional* covariance. That covariance has no
   $\bar\gamma^2/4$ term. Scarlett–Martinez–Guillén i Fàbregas point out that it cannot be
-  attained without cooperation. The cited ensembles have the larger value above, so the plotted
-  achievability curve is too optimistic. For the noiseless adder MAC it would claim second-order
+  attained without cooperation. The cited ensembles have the larger value above. *(Corrected
+  2026-12-13 per `2026-12-13-claude-opus-5-5-referee.md`: Kosut's Fig. 3 actually plots the
+  correct, larger variance, −1.6721 nats at γ=1/4. So the printed (312) is a typo only, and no
+  figure or conclusion of Kosut's is affected. The rest of this bullet describes the printed
+  formula, not the plotted curve.)* For the noiseless adder MAC it would claim second-order
   sum rate $0$ at every $\varepsilon$. The ensembles actually give $\tfrac12\Phi^{-1}(\varepsilon)$
   bits.
 
@@ -141,7 +144,7 @@ by $\ln 2$. $C(a)=\tfrac12\ln(1+a)$, $V(a)=a(a+2)/(2(1+a)^2)$, $S=P_1+P_2$, $q=1
      $\tfrac12\Phi^{-1}(\varepsilon)$ bits.
    - **Exact matrices.** At $\gamma=\tfrac14$: $V_{cc}=V_{iid}$ with sum entry $39/64$, versus
      $15/32$ for the conditional matrix. At $\gamma=\tfrac12$: $11/16$ versus $5/8$.
-7. **[proved]** *Erratum-level finding on Kosut (arXiv:2007.15664v2, Sec. VI-A).*
+7. **[proved]** *Typo-level finding on Kosut (arXiv:2007.15664v2, Sec. VI-A).*
    - Eq. (312) sets the covariance for the achievability curve (310)–(311) to
      $\gamma\bar\gamma\begin{pmatrix}5/2&3/2\\3/2&1\end{pmatrix}$. This is the conditional
      covariance $E[\operatorname{Cov}(\imath\mid X_1,X_2)]$, which is SMG's $V_{\rm joint}$ in their
@@ -149,9 +152,10 @@ by $\ln 2$. $C(a)=\tfrac12\ln(1+a)$, $V(a)=a(a+2)/(2(1+a)^2)$, $S=P_1+P_2$, $q=1
      fixed, which is impossible in the absence of cooperation".
    - The ensembles cited by Kosut ([14]–[18]) have the sum entry of Claim 6, which is larger by
      $\bar\gamma^2/4$.
-   - Effect on Kosut's Fig. 3 at $\gamma=0.25$, $\varepsilon=10^{-3}$: the plotted sum-rate
-     achievability coefficient $-1.4665$ nats is not supported by the cited ensembles. What they
-     give is $-1.6721$ nats.
+   - ~~Effect on Kosut's Fig. 3~~ **Refuted by the referee (2026-12-13).** The referee digitised Fig. 3
+     from the vector graphics of arXiv v2 and the accepted manuscript. It plots −1.6721 nats at
+     γ=1/4, the correct value, not the −1.4665 the printed (312) would give. The finding is a
+     printed-formula typo only.
    - The converse (308)–(309) is unaffected. A minor typo: (305) should read
      $1+3\cdot\mathbb 1(x=y)$, since the $x=y$ variance is $4\gamma\bar\gamma$. The average $5/2$
      is correct.
