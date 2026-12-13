@@ -697,6 +697,7 @@ PAPER_PROBLEMS = {
     "ising-channel-capacity-bracket": ["ising-channel-capacity"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
+    "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
 }
 
 _TEX_ACCENTS = {
