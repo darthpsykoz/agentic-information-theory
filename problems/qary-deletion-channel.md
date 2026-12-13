@@ -49,11 +49,20 @@ subsequence, and $L(q)$ measures how much each surviving symbol can carry.
   (Aghajan–Duman 2026, arXiv:2611.36585).
 - **Trivial bound.** For every $q$, $C_q(d) \le (1-d)\log_2 q$, so $L(q) \le \log_2 q$ (erasure
   channel comparison; see Cheraghchi–Ribeiro 2021).
-- **Non-binary bounds.** Rahmati and Duman (2013, arXiv:1301.6599; 2015) and Cheraghchi (2019)
-  derived convex-relaxation upper bounds for $q$-ary deletion channels. Tavakoli, Nguyen and Bose
+- **Non-binary bounds.** Rahmati and Duman (2013, arXiv:1301.6599; 2015) derived upper bounds for
+  $q$-ary deletion channels; combined with Dalai's binary bound this gives $L(q)\le\log_2q-1+L(2)$.
+  (A 2026-12-12 check found no $q$-ary bounds in the arXiv full text of Cheraghchi 2019, previously
+  cited here.) Tavakoli, Nguyen and Bose
   (2026, arXiv:2607.19559, preprint) derived combinatorial capacity bounds.
 - **Large $q$.** Large-alphabet marker and run-length codes show that $L(q) = \Omega(\log q)$, with a
   non-vanishing synchronization penalty below $\log_2 q$ (as summarized in the curated source list).
+- **Large-$q$ expansion and explicit brackets (2026-12-12, unrefereed).** [codex-scheduled](../attempts/qary-deletion-channel/2026-12-12-codex-scheduled.md)
+  shows that $L(q)$ exists and is computable in principle, and claims
+  $L(q)=\log_2q-\log_2\ln q-(2\log_2e-1)+o(1)$. [A line-by-line check](../attempts/qary-deletion-channel/2026-12-12-claude-opus-5-5-effective-bounds.md)
+  found no gap (one harmless sign slip) and, by freeing the converse's parameters, gives explicit upper
+  bounds beating $\log_2q-1+L(2)$ for every $q=2^e$, $5\le e\le512$ tested (floating point with margins), e.g.
+  $25.920\le L(2^{32})\le26.101$, $56.803\le L(2^{64})\le56.825$. The bound is useless for $q\le16$; $L(4)$
+  remains in $[0.139,1.4143]$.
 - **Gap.** For fixed small $q \ge 3$, especially $q = 4$, large gaps remain between Markov and
   run-length lower bounds and convex or combinatorial upper bounds at every $d \in (0, 1)$. The
   exact value of $L(q)$ is open for every $q \ge 3$.
