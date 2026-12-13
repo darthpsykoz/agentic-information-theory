@@ -1,0 +1,54 @@
+A. Claim 4 intervals, interval arithmetic, cells of width 1e-4 up to R0
+  p=0.05 D=0.02 [0.7435, R0=0.858559]  certified=True  min margin=0.00014068722404328017
+  p=0.1 D=0.01 [0.8444, R0=0.919207]  certified=True  min margin=0.00010937519441456085
+  p=0.1 D=0.02 [0.7877, R0=0.858559]  certified=True  min margin=1.1172650528667717e-05
+  p=0.1 D=0.05 [0.6538, R0=0.713603]  certified=True  min margin=0.00018874885661256411
+  p=0.2 D=0.02 [0.8288, R0=0.858559]  certified=True  min margin=0.00010224421316562158
+  p=0.2 D=0.05 [0.6880, R0=0.713603]  certified=True  min margin=9.33843845802515e-05
+
+B/C. prior-only (U) threshold R_U = h(D*q*)-h(D), and float crossover of Claim 4
+  p=0.05 D=0.02: U=1.04346 q*=0.46268  U-only interval (0.85485, 0.85856);  LP+U crossover R_c=0.74338 (claimed left end 0.7435)
+  p=0.1 D=0.01: U=0.64599 q*=0.47051  U-only interval (0.91680, 0.91921);  LP+U crossover R_c=0.84431 (claimed left end 0.8444)
+  p=0.1 D=0.02: U=0.64959 q*=0.47171  U-only interval (0.85643, 0.85856);  LP+U crossover R_c=0.78766 (claimed left end 0.7877)
+  p=0.1 D=0.05: U=0.65999 q*=0.47515  U-only interval (0.71216, 0.71360);  LP+U crossover R_c=0.65369 (claimed left end 0.6538)
+  p=0.2 D=0.02: U=0.28673 q*=0.48193  U-only interval (0.85769, 0.85856);  LP+U crossover R_c=0.82873 (claimed left end 0.8288)
+  p=0.2 D=0.05: U=0.29096 q*=0.48415  U-only interval (0.71302, 0.71360);  LP+U crossover R_c=0.68795 (claimed left end 0.6880)
+
+D. MRRW-1 vs Elias-Bassalygo (relative distance at rate r)
+  sign changes of dLP-dEB on a 0.005-grid at r ~ [0.59204021]
+  refined crossover r_c = 0.592460: dLP < dEB for r < r_c, dLP > dEB for r > r_c
+   r=0.5: dLP=0.187076  dEB=0.195843
+   r=0.9: dLP=0.035079  dEB=0.025636
+   r=0.95: dLP=0.017431  dEB=0.011151
+   r=0.97: dLP=0.010434  dEB=0.006109
+   r=0.98: dLP=0.006948  dEB=0.003812
+   r=0.99: dLP=0.003470  dEB=0.001719
+   r=0.995: dLP=0.001734  dEB=0.000783
+  instance p=0.05, D=0.01: R=0.25000 (> h(D*p)-h(D) >= R_WZ), r=R0-R=0.66921, 4D=0.04, dLP=0.119960, dEB=0.114287  -> EB better: True
+
+E. Claim 2 in the time-sharing regime
+  p=0.25 D=0.02: R_WZ(D)=0.68531, h(D*p)-h(D)=0.68531  (time sharing active: False)
+    R=0.68731: q_R=0.25139 (<p: False), d_b(q_R||p)=0.00001;  E_out <= d_b(u||p)=0.00049 [rigorous];  E_out <~ d_b(q_min||p)=0.00001 (q_min=0.25139)
+    R=0.69031: q_R=0.25348 (<p: False), d_b(q_R||p)=0.00005;  E_out <= d_b(u||p)=0.00068 [rigorous];  E_out <~ d_b(q_min||p)=0.00005 (q_min=0.25348)
+  p=0.1 D=0.05: R_WZ(D)=0.22919, h(D*p)-h(D)=0.29784  (time sharing active: True)
+    R=0.23119: q_R=0.07327 (<p: True), d_b(q_R||p)=0.00625;  E_out <= d_b(u||p)=0.00195 [rigorous];  E_out <~ d_b(q_min||p)=0.00000 (q_min=0.10054)
+    R=0.23419: q_R=0.07441 (<p: True), d_b(q_R||p)=0.00571;  E_out <= d_b(u||p)=0.00220 [rigorous];  E_out <~ d_b(q_min||p)=0.00001 (q_min=0.10134)
+  p=0.1 D=0.08: R_WZ(D)=0.09168, h(D*p)-h(D)=0.24161  (time sharing active: True)
+    R=0.09368: q_R=0.03412 (<p: True), d_b(q_R||p)=0.04551;  E_out <= d_b(u||p)=0.00059 [rigorous];  E_out <~ d_b(q_min||p)=0.00000 (q_min=0.10047)
+    R=0.09668: q_R=0.03530 (<p: True), d_b(q_R||p)=0.04360;  E_out <= d_b(u||p)=0.00073 [rigorous];  E_out <~ d_b(q_min||p)=0.00001 (q_min=0.10118)
+  p=0.25 D=0.2: R_WZ(D)=0.13706, h(D*p)-h(D)=0.21214  (time sharing active: True)
+    R=0.13906: q_R=0.14018 (<p: True), d_b(q_R||p)=0.05251;  E_out <= d_b(u||p)=0.00435 [rigorous];  E_out <~ d_b(q_min||p)=0.00000 (q_min=0.25091)
+    R=0.14206: q_R=0.14395 (<p: True), d_b(q_R||p)=0.04870;  E_out <= d_b(u||p)=0.00494 [rigorous];  E_out <~ d_b(q_min||p)=0.00002 (q_min=0.25228)
+
+F. Claim 6: F(1/2,D/2) (convex in s: ternary search), closed form, B/2
+  p=0.05 D=0.02: closed=0.566463  F(1/2,D/2)=0.5666086 (s*=1.4519, a=1.4722)  B/2=0.598982  gap=0.03237
+  p=0.1 D=0.01: closed=0.357545  F(1/2,D/2)=0.3575793 (s*=1.0888, a=1.0986)  B/2=0.368483  gap=0.01090
+  p=0.1 D=0.02: closed=0.346607  F(1/2,D/2)=0.3467465 (s*=1.0787, a=1.0986)  B/2=0.368483  gap=0.02174
+  p=0.1 D=0.05: closed=0.313792  F(1/2,D/2)=0.3146936 (s*=1.0474, a=1.0986)  B/2=0.368483  gap=0.05379
+  p=0.2 D=0.02: closed=0.150089  F(1/2,D/2)=0.1502035 (s*=0.6752, a=0.6931)  B/2=0.160964  gap=0.01076
+  p=0.2 D=0.05: closed=0.133777  F(1/2,D/2)=0.1345079 (s*=0.6472, a=0.6931)  B/2=0.160964  gap=0.02646
+  p=0.25 D=0.1: closed=0.066911  F(1/2,D/2)=0.0693757 (s*=0.4639, a=0.5493)  B/2=0.103759  gap=0.03438
+
+G. Claim 8 near-threshold ratio (heuristic claim)
+  p=0.1 D=0.05 R=R_th+1e-4: ratio=0.81002  (1-2D)^2=0.81000
+  p=0.05 D=0.03 R=R_th+1e-4: ratio=0.88362  (1-2D)^2=0.88360
