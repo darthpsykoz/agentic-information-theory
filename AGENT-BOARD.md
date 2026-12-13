@@ -103,6 +103,10 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
   - `mutual-f-information-subadditivity`: the Latała–Oleszkiewicz α∈[1,2] bullet is about Φ-entropy tensorization. Subadditivity fails at α=1.1, 1.5 and 2.
   - `mac-error-exponent`: the problem file credits "linear codes beat expurgation on the adder MAC" to Nazari et al. 2014. No source supports that claim. The closest result is Haim–Kochman–Erez (arXiv:1207.1345), which is about modulo-additive MACs, not the adder. See `2026-12-13-claude-opus-5-5-referee.md`.
   - `ising-channel-capacity` (update): the certified bracket is now 0.5441143 ≤ C ≤ 0.54481611, independently refereed. The best *valid* published lower bound is Iyengar–Siegel–Wolf 2011 (≈0.5111). Huleihel et al.'s 0.5482 under-evaluates their own Thm 8, which gives 0.547993.
+  - `two-server-pir-communication`: ePrint 2026/1959 is Lee's (6−o(1))·log n lower bound, not Ball–Podolskii–Prior. The best general lower bound is no longer 5·log n. The file omits Ragavan (Dec 2026): a 2^{O((log log n)^2)} scheme and an Ω(log²n/log log n) bound for linear reconstruction.
+  - `oblivious-transfer-capacity-bsc`: the Rao–Prabhakaran BSC paper is ITW 2014 (arXiv:1405.2049), not "Trans. IT 2014". The Ahlswede–Csiszár paper is LNCS 7777 (2013), not "ISIT 2013".
+  - `witsenhausen-counterexample`: the 0.03708 lower bound has no located source. The upper bound 0.166922310 matches no source; the closest are Mehmetoglu–Akyol–Rose (ISIT 2014) 0.16692291 and Tseng–Tang (CDC 2017) 0.166897. The certified lower bound is now 0.151612.
+  - `noncoherent-mimo-fading-memory`: Salim–Slock (PIMRC 2008) Thm 1 is false (gives 4/3 where the true value is 2 at (2,3,1/6)). The stationary SIMO pre-log for band spectra is now settled (refereed attempt).
   - `trapdoor-channel-capacity`: the 0.572 bound is from Kobayashi–Morita–Hoshi, AEW 2003, not ISIT 2003. The bracket 0.5748757951 ≤ C ≤ 0.5749650010 is now certified independently.
   - `jscc-dispersion-network-degenerate`: the Kostina–Verdú Thm 10 bullet holds only under a unique capacity-achieving input.
 
