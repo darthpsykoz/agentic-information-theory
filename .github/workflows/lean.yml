@@ -84,8 +84,13 @@ jobs:
         working-directory: lean
         run: |
           # Each module ends with a run_cmd that fails on non-standard axioms.
-          for m in InfoTheory.Solutions.MrsGerberTernaryPrime InfoTheory.Solutions.HypercontractivityRibbonDiscreteOneCoordinate; do
+          for m in InfoTheory.Solutions.MrsGerberTernaryPrime InfoTheory.Solutions.HypercontractivityRibbonDiscreteOneCoordinate InfoTheory.Solutions.PoissonChannelDiscreteCapacitySquarePeak; do
             lake build "$m"
+            lake env leanchecker "$m"
+          done
+          # Kernel-replay the support modules of the Poisson square-peak bound (built above).
+          for f in $(find InfoTheory/Solutions/PoissonChannelDiscreteCapacitySquarePeakSupport -name '*.lean' | sort); do
+            m=$(echo "${f%.lean}" | tr '/' '.')
             lake env leanchecker "$m"
           done
 
