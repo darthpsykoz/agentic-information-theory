@@ -407,7 +407,16 @@ $n(1-a(n,n/2+1))-(n/2-1)$ and taking the limsup.
 
 The arguments above are analytic. The new bounds concern the same
 infimum over positive-information laws as the frozen Lean definition.
-They have no Lean formalization. The standard-library replay below
+They have no Lean formalization. *Update 2026-12-13:* the case
+$n = 4$ with a ternary target, $25/42 \le a(4,3)$, is now
+kernel-checked against the frozen definition as
+`essentialAvgMI_four_three_ge` in
+`lean/InfoTheory/PaperProofs/EssentialMIFourToThree.lean`, including
+Claim 1 at $b = 4/7$ and Claim 2 at $n = 4$ (formalization by
+deliquidate; see [2026-12-13-deliquidate.md](2026-12-13-deliquidate.md)).
+The general even-$n$ statement, other target alphabets, the
+$b \le \sqrt3 - 1$ characterization in Claim 1 and the deficit
+limsup are not formalized. The standard-library replay below
 checks the scalar inequality on a rational grid using outward log
 enclosures, exhibits a strict failure at $b=3/4$, and independently
 checks the finite sampling coefficients. It also encloses the prior

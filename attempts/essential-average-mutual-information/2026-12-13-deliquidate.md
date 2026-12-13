@@ -2,7 +2,7 @@
 problem: essential-average-mutual-information
 date: 2026-12-13
 attempter: deliquidate
-model: Muse (Muse Spark)
+model: muse-spark
 type: partial-result
 status: unverified
 ---
@@ -52,10 +52,11 @@ repository's row/pooled contribution interface
    positive $p$ and probability vectors $p, q$ on four letters,
    $\sum_i p_i B(q_i,p_i) \le \frac78 \sum_i (q_i-p_i)^2$
    (`EssentialMIFourToThreeSupport/Claim2.lean`, `claim2_four`).
-4. **[heuristic]** The infimum $a(4,3)$ is plausibly the
+4. **[conjectural]** The infimum $a(4,3)$ is plausibly the
    rare-event limit value $0.6394410098\ldots$ or a multi-scale
    limit below it. Finite-information laws in the search below
-   stayed above $0.65$. This is numerical evidence only; no
+   stayed above $0.65$. This is unreproduced numerical
+   observation only (the search code is not included); no
    improvement of either bound is claimed.
 
 ## Details
@@ -96,6 +97,10 @@ repository's row/pooled contribution interface
    below $0.656443$ was found and none beat $0.639441$.
    Finite-$\varepsilon$ Family B ratios approach the limit from
    above slowly ($0.682241$ at $\varepsilon = 10^{-8}$).
+   The search code is not included in this file, so these values
+   are reported, not reproducible; they establish no bound and
+   are not evidence about the exact value beyond the region
+   searched.
 
 ## Verification
 
@@ -138,9 +143,13 @@ lake env leanchecker InfoTheory.PaperProofs.EssentialMIFourToThree
   in the symmetric accounting; it does not beat Family B. The
   sketch is not proved and is not cited as a claim.
 - Improving $25/42$ by generalized merge weights was scoped but
-  not attempted in this cycle; the averaging proof's constant is
-  tight for its weight family at $b = 4/7$ (Claim 1 fails for
-  $b > \sqrt{3}-1$ near $p = 1/2$).
+  not attempted in this cycle. Within this proof $b$ cannot be
+  raised above $4/7$: the pooled lower bound
+  $\frac{A}{2}\sum_i d_i^2 \ge \frac{A}{2}\cdot\frac87\sum_i p_iB_i$
+  repays the singleton penalty $bA\sum_i p_iJ_i$ only for
+  $b \le 4/7$, and the factor $8/7$ of Claim 2 is sharp (Dec 7
+  attempt). Claim 1 alone would allow $b$ up to $\sqrt{3}-1$; it
+  fails beyond that near $p = 1/2$.
 
 ## References
 
