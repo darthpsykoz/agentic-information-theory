@@ -32,6 +32,8 @@ $W$ is the supremum of achievable velocities.
 targets are its asymptotics as $p\to0$ and as $p\to1/2$. For instance, as $p\to0$, does
 $1 - v_1(\mathrm{BSC}(p))$ scale as $O(\sqrt p)$ or as $\Theta(p\log(1/p))$?
 
+*Catalog note (2026-12-12):* per the 2026-12-12 attempts, these scaling questions are already settled by Ling and Scarlett (IEEE T-IT 2022, Theorems 2–3): $1-v_1=\Theta(p)$ as $p\to0$ (neither of the two options above) and $v_1=\Theta(\delta^2)$ as $p=\tfrac12-\tfrac\delta2\to\tfrac12$. The open targets are the exact value and the sharp constants. See "What is known".
+
 ## Background
 
 Classical multi-hop capacity fixes the number of hops and lets the blocklength grow. Decode-and-forward
@@ -64,8 +66,7 @@ $m = \Omega(\sqrt{k})$ (in particular $m = \Theta(k)$) without global causal sta
   proved nontrivial upper bounds (via max-flow, percolation and capacity comparisons) and lower bounds
   (via block decode-and-forward and sliding-window relaying) on the velocity over $\mathrm{BSC}(p)$
   tandems.
-- **Open gap.** For every $p\in(0,1/2)$ a wide gap separates the best achievable single-bit velocity
-  from the best converse. Its scaling as $p\to0$ and as $p\to1/2$ is open (source entry).
+- **Open gap; scaling known.** For every $p\in(0,1/2)$ a gap separates the best achievable single-bit velocity from the best converse. The orders are known (Ling–Scarlett 2022, Theorems 2–3): $1-v_1=\Theta(p)$ and $v_1=\Theta(\delta^2)$; the source entry describing the scaling as open is outdated. Current constants (2026-12-12 attempts, unrefereed): $\lim(1-v_1)/p\in[4,\,58.544)$ and $\liminf v_1/\delta^2\ge432/3721>0.1160$ (previously $28/275$ in [codex-new-r1-h](../attempts/information-velocity-bsc-tandem/2026-12-12-codex-new-r1-h.md), about $1/31$ in Ling–Scarlett), from multi-level repetition/majority relays checked in exact arithmetic. That scheme family saturates near $58.52$ and $0.1172$, and the Ling–Scarlett converse recursion is tight for an erasure chain, so it cannot beat $(1-2p)^2$. [Attempt](../attempts/information-velocity-bsc-tandem/2026-12-12-claude-opus-5-5-hierarchical-limits.md).
 - **Related model.** Domanovitz, Khina, Philosof and Kochman (arXiv:2311.14223) studied the cascaded
   AWGN channel with feedback.
 - **Pitfall.** Fixed-hop rate capacity ($n\to\infty$ at fixed $k$, giving $1-H_2(p)$ by
