@@ -23,8 +23,10 @@ repetition codes.)
 **Problem.** Prove or disprove: there exist an integer $q \ge 2$ that is *not* a prime power, an
 $n \ge 1$, an $e \ge 1$, and a non-trivial $e$-perfect code $C \subseteq Q^n$.
 
-The smallest open test case is $q = 6$, $e = 1$, $n = 19$: does a $1$-perfect code of length $19$
-over a $6$-letter alphabet exist? It would have $6^{19}/96$ codewords.
+The smallest open test case for $q=6$ is $e = 1$, $n = 43$: does a $1$-perfect code of length $43$
+over a $6$-letter alphabet exist? It would have $6^{43}/216$ codewords. (Revised 2026-12-12: the
+previously listed length $19$ is excluded by Heden and Roos (2011), since $1+5\cdot19=96\nmid6^{19-16+1}$.
+The case $q=10$, $n=11$ also passes every known test, and no published exclusion was found.)
 
 ## Background
 
@@ -47,15 +49,17 @@ additive, and the classification is incomplete. The problem has been open for ov
   Reuvers 1977). The cases left open are $e = 1$ and $e = 2$ for composite $q$ with at least two
   distinct prime factors.
 - **$q = 6$, $e = 1$.** The sphere-packing condition $1 + 5n \mid 6^n$ forces $1 + 5n = 2^a 3^b$,
-  giving admissible lengths $n = 7, 19, 115, \dots$. No $1$-perfect code of length $7$ over $q = 6$
+  giving admissible lengths $n = 7, 19, 43, 97, 115, 259, \dots$ (Lloyd's condition also requires $1+5n\equiv1\pmod5$ and an integer Lloyd root). No $1$-perfect code of length $7$ over $q = 6$
   exists; this is equivalent to the non-existence of a pair of orthogonal Latin squares of order $6$
   (Golomb–Posner 1964). Heden–Roos and Phelps–Villanueva established strong algebraic and length
-  restrictions (see the survey Heden 2008), but length $n = 19$, where $1 + 5 \cdot 19 = 96 = 2^5 \cdot 3$
-  divides $6^{19}$, is open.
+  restrictions (see the survey Heden 2008). In particular the Heden–Roos condition
+  $V\mid q^{\,n-x+1}$ ($V=1+5n$, $x$ the Lloyd root) excludes $n=19$ ($x=16$, $96\nmid6^4$); $n=43$
+  ($V=216$, $x=36$) passes it and is open (corrected 2026-12-12).
+- **Radius two, two prime divisors (2026-12-12, codex-new-r1-h, unrefereed).** Nontrivial $2$-perfect codes are excluded whenever $q$ has exactly two distinct prime divisors, with arbitrary exponents, because the gap between the Lloyd roots has prime support in $q$. [Attempt](../attempts/perfect-codes-non-prime-power/2026-12-12-codex-new-r1-h.md).
+- **Integrality arguments cannot go beyond Heden–Roos (2026-12-12, unrefereed).** An integer-valued (signed) function with every radius-one ball summing to 1 exists on $H(n,q)$ iff sphere packing, Lloyd's condition and a local condition at each prime power $p^e\,\|\,q$ hold, and the local condition implies Heden–Roos. On all 326 admissible parameter sets with $q\le200$ not a prime power and $n\le20000$, the relaxation is feasible exactly when Heden–Roos holds (5 infeasible, including $(6,19)$; 321 feasible, including $H(7,6)$, $H(43,6)$, $H(11,10)$). So lattice, congruence, projection and weight-distribution arguments cannot exclude these cases; any proof must use that codes are 0/1. [Attempt](../attempts/perfect-codes-non-prime-power/2026-12-12-claude-opus-5-5-integral-relaxation.md).
 - **Pitfall.** Over non-prime-power $q$ codes need not be linear, so only tools valid for
-  arbitrary codes (such as Lloyd's theorem) apply. For $q = 6$, $n = 19$ both the sphere-packing
-  condition and Lloyd's condition hold (the Lloyd polynomial $1 + 5n - 6x$ has the integer root
-  $x = 16$), which makes algebraic elimination hard.
+  arbitrary codes (such as Lloyd's theorem) apply. For $q = 6$, $n = 43$ the sphere-packing,
+  Lloyd and Heden–Roos conditions all hold (Lloyd root $x = 36$), which makes algebraic elimination hard.
 
 ## References
 
