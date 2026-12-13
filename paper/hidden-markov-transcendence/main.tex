@@ -1,0 +1,530 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Differential Transcendence of Blackwell's Hidden Markov Entropy Rate and of the Gilbert-Elliott Capacity},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Hidden Markov processes, entropy rate, Gilbert-Elliott channel, channel capacity, closed-form expressions, algebraic differential equations, differential transcendence}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\Hb}{\bar H}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cD}{\mathcal{D}}
+
+\title{Differential Transcendence of Blackwell's Hidden Markov Entropy Rate and of the Gilbert--Elliott Capacity}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+reproducible exact-arithmetic consistency checks accompany the preprint, while Lean~4
+formalization of the main results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/hidden-markov-transcendence.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Differential Transcendence of Hidden Markov Entropy Rates}{Differential Transcendence of Hidden Markov Entropy Rates}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Blackwell's 1957 integral formula expresses the entropy rate of a hidden Markov process through a singular invariant measure, and even the simplest instance, a binary symmetric Markov chain observed through a binary symmetric channel, has no known closed form. Neither does the capacity of the Gilbert--Elliott burst-noise channel, which is one minus the entropy rate of a hidden Markov noise process. We prove that neither quantity belongs, on any open set of parameters, to a precisely specified class of closed-form expressions. For the symmetric hidden Markov process, all mixed partial derivatives of the entropy rate are algebraically independent over the rational functions, so it satisfies no algebraic partial differential equation. Consequently it is not, on any open set, a finite composition of arithmetic operations, algebraic functions, arbitrary analytic functions of one variable (such as the gamma or zeta function), holonomic functions of any number of variables, and differentially algebraic functions of two variables. The same exclusion holds for the Gilbert--Elliott capacity on its full four-parameter domain. The proofs linearise a putative differential relation in a valuation variable, in the spirit of Ostrowski, and combine this with explicit pole mechanisms. In the high-noise expansion of the entropy rate, the coefficient of order 2n acquires a simple pole at every primitive n-th root of unity, with residue the square of a Rademacher-series cumulant. On the error-free good-state face of the Gilbert--Elliott channel, a two-variable Lambert series acquires one moving pole per order. Single parameter values and parametric special functions remain open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hidden Markov processes, entropy rate, Gilbert--Elliott channel, channel capacity, closed-form expressions, algebraic differential equations, differential transcendence.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{L}{et} $\{X_t\}$ be the stationary binary Markov chain that flips with probability $\alpha\in(0,1)$, and let $Y_t=X_t\oplus Z_t$ with $\{Z_t\}$ i.i.d.\ $\mathrm{Bernoulli}(p)$, $p\in(0,1)$, independent of $\{X_t\}$. The process $\{Y_t\}$ is the simplest non-trivial hidden Markov process (HMP), and its entropy rate
+\begin{equation}\label{eq:Hbar}
+\Hb(\alpha,p)=\lim_{n\to\infty}\tfrac1n H(Y_1,\dots,Y_n)\quad\text{bits per symbol}
+\end{equation}
+is the optimal lossless compression rate of the observations. Blackwell~\cite{Blackwell1957} showed that the entropy rate of a function of a finite-state Markov chain is the integral of the one-step prediction entropy against the invariant measure of the belief (filter) dynamics, and remarked that his result suggests that this entropy is ``intrinsically a complicated function'' of the parameters (quoted in~\cite{Pfister2010}). Nearly seventy years later no closed form for~\eqref{eq:Hbar} is known, and the statement that none exists is repeated in the literature~\cite{HanMarcus2006,JurgensCrutchfield2021} without a precise meaning.
+
+The same question arises for the Gilbert--Elliott channel~\cite{Gilbert1960,Elliott1963}: a binary additive channel $Y_t=X_t\oplus E_t$ whose noise $E_t$ is $\mathrm{Bernoulli}(p_G)$ or $\mathrm{Bernoulli}(p_B)$ according to a hidden two-state Markov chain with transition probabilities $b=\Pr[G\to B]$ and $g=\Pr[B\to G]$. Mushkin and Bar-David~\cite{MushkinBarDavid1989} proved that its capacity is
+\begin{equation}\label{eq:CGE}
+C_{\mathrm{GE}}(b,g,p_G,p_B)=1-\Hb(E)\quad\text{bits per channel use},
+\end{equation}
+where $\Hb(E)$ is the entropy rate of the noise process, itself a binary HMP, and they gave exponentially convergent sandwich bounds. When $p_G=0$ an error reveals the bad state and a renewal argument gives a series; for $0<p_G<p_B<1/2$ no closed form is known.
+
+Both problems ask for a closed form on an open set, or at a single point, or for a proof that no expression of a precisely stated class exists. This paper answers the third alternative for both.
+
+\subsection{Prior Work and the Barrier}
+
+The strongest rigorous structural information is analytic. Birch~\cite{Birch1962} gave convergent upper and lower bounds. Han and Marcus~\cite{HanMarcus2006} proved, building on ideas of Peres~\cite{Peres1992}, that the entropy rate of a hidden Markov chain is real-analytic in the parameters under a positivity condition. Taylor expansions in several regimes were computed by Zuk, Kanter, Domany and Aizenman~\cite{ZukKanterDomany2005,ZukDomanyKanterAizenman2006,ZukDomanyKanterAizenmanICC2006}, by Ordentlich and Weissman~\cite{OrdentlichWeissman2006}, and, in the high-noise regime, by Pfister~\cite{Pfister2010}. For the Gilbert--Elliott channel, \eqref{eq:CGE} and its sandwich bounds~\cite{MushkinBarDavid1989} are the state of the art. None of these results excludes any class of formulas: analyticity and convergent expansions are compatible with closed forms, a singular invariant measure does not by itself prevent an integral from being elementary, and the remarks of~\cite{Blackwell1957,JurgensCrutchfield2021} concern the complexity of the belief dynamics rather than a class of expressions.
+
+The barrier is that a closed-form obstruction must control \emph{all} polynomial relations among \emph{all} derivatives of the function, not just its singularities. A one-variable function with infinitely many poles, such as $\tan$, can still satisfy an algebraic differential equation. What is needed is a mechanism that forces a putative differential relation to see infinitely many independent constraints.
+
+\subsection{Contributions}
+
+The new ingredient is the combination of two facts. First, a polynomial differential relation satisfied by a power series in a variable $v$ whose coefficients are rational functions of a second variable $u$ linearises, at high $v$-order, into a fixed linear differential operator acting on a single coefficient (Lemma~\ref{lem:valuation}). This is Ostrowski's truncation argument~\cite{Ostrowski1920} transplanted from Dirichlet series to power series, with \emph{poles} of the coefficients replacing their degrees. Second, both problems carry explicit pole mechanisms that defeat every such operator:
+\begin{itemize}
+\item In the high-noise expansion $\Hb=1-(\ln 2)^{-1}\sum_k c_k(x)t^k$ with $x=(1-2\alpha)^2$ and $t=(1-2p)^2$, the coefficients $c_k$ are rational, and $c_{2n}$ acquires a new simple pole at every primitive $n$-th root of unity, with limit $(1-x^n)c_{2n}(x)\to w_n\kappa_{2n}^2\ne0$. Here $w_n=1/(2n(2n-1))$ and $\kappa_{2n}$ is the $2n$-th cumulant of $\log\cosh$ (Proposition~\ref{prop:poles}). The residue is the \emph{square} of a cumulant of the Rademacher series $\sum_r a^r\varepsilon_r$, which rules out cancellation; it comes from a detailed-balance identity that reverses descending paths (Lemma~\ref{lem:db}).
+\item On the face $p_G=0$ of the Gilbert--Elliott domain, after fixing the eigenvalue ratio $q$ of the zero-run matrix, the second derivative of the noise entropy rate is the Lambert-type series $\Psi(c,z)=\sum_{n\ge0}c^n/(1+zq^n)$, whose $z$-coefficients have one new pole $c=q^{-m}$ per order. A growth argument shows that no fixed operator can vanish at all of them (Proposition~\ref{prop:lambert}).
+\end{itemize}
+A transcendence-degree count in the tradition of Ostrowski's superposition theorem~\cite[Thm.~4]{Ostrowski1920} turns these into exclusion theorems. Our results are:
+\begin{itemize}
+\item Theorem~\ref{thm:hmp-pde}: on every nonempty open subset of $(0,1)^2$, the mixed partials $\partial_\alpha^i\partial_p^j\Hb$, $i,j\ge0$, are algebraically independent over $\C(\alpha,p)$. Hence $\Hb$ satisfies no algebraic partial differential equation (PDE).
+\item Theorem~\ref{thm:hmp-class}: $\Hb$ agrees on no nonempty open set with a finite composition of field operations, algebraic functions, and \emph{thin} analytic functions (Definition~\ref{def:thin}). This class contains all analytic functions of one variable, all holonomic (D-finite) functions of any number of variables, and all differentially algebraic functions of two variables.
+\item Theorems~\ref{thm:ge-surface} and~\ref{thm:ge-class}: the same exclusion for $C_{\mathrm{GE}}$ and $\Hb(E)$ on every nonempty open subset of $\{0<b,g<1,\ 0<p_G<p_B<1/2\}$. For a dense residual set of parameter points, the restriction of $C_{\mathrm{GE}}$ to a translate of an explicit rational surface satisfies no algebraic PDE. A one-parameter refinement (Proposition~\ref{prop:adh}) uses the difference-Galois theorem of Adamczewski, Dreyfus and Hardouin~\cite{AdamczewskiDreyfusHardouin2021}; the main theorems do not depend on it.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Rigorous Structural Knowledge Before and After This Paper}
+\label{tab:compare}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Symmetric binary HMP & Gilbert--Elliott capacity \\
+\midrule
+Prior & real-analytic~\cite{HanMarcus2006}; series~\cite{ZukKanterDomany2005,Pfister2010} & formula \eqref{eq:CGE}, bounds~\cite{MushkinBarDavid1989}; analytic~\cite{HanMarcus2006} \\
+Formula classes excluded (prior) & none & none \\
+This paper & no algebraic PDE in $(\alpha,p)$ & no algebraic PDE on generic surfaces \\
+Formula classes excluded (here) & $\cE^{\mathrm{thin}}$ on every open set & $\cE^{\mathrm{thin}}$ on every open set \\
+Still open & single values; parametric specials & single values; PDE in all four variables \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope}
+
+The theorems answer the ``precisely stated class'' form of the two closed-form questions, and nothing more. They say nothing about single parameter values: whether $\Hb(0.1,0.1)$ has a closed form, or is even transcendental, is untouched, because fixing a parameter destroys the growing family of poles. They also do not exclude formulas built from special functions whose \emph{parameters} vary with $(\alpha,p)$, such as ${}_2F_1(a,b;c;z)$ with $a,b,c$ depending on the parameters, the Hurwitz zeta function $\zeta(s,w)$ in both arguments, or $\mathrm{Li}_s(z)$ with varying $s$; these are not thin. For the Gilbert--Elliott channel we do not show that $\Hb(E)$ satisfies no algebraic PDE in all four variables, since such a PDE need not restrict to a PDE on a surface. Table~\ref{tab:compare} summarises the comparison.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} introduces the formula class and the transcendence-degree count. Section~\ref{sec:valuation} proves the linearisation lemma. Sections~\ref{sec:hmp} and~\ref{sec:ge} treat the hidden Markov entropy rate and the Gilbert--Elliott capacity. Section~\ref{sec:conclusion} discusses open problems. Routine estimates and exact computations are in the Appendices.
+
+\section{Formula Classes and Transcendence-Degree Counting}\label{sec:prelim}
+
+Throughout, functions are complex-valued and real-analytic on connected open subsets of $\R^d$, or holomorphic on connected open subsets of $\C^r$. The germs of such functions at a point form an integral domain (convergent power series with complex coefficients), and we compute in its field of fractions. For a function $f$ of variables $u=(u_1,\dots,u_d)$ let
+\[
+J_N(f)=\{\partial^\gamma f:\ \gamma\in\N^d,\ |\gamma|\le N\}.
+\]
+By the identity theorem, polynomial relations among derivatives do not depend on the base point chosen in a connected domain. A function $f$ of $d$ variables is \emph{differentially algebraic} (DA) if $J_N(f)$ is algebraically dependent over $\C(u)$ for some $N$, that is, if it satisfies a nonzero algebraic PDE; otherwise it is \emph{differentially transcendental} (``hypertranscendental''~\cite{AdamczewskiDreyfusHardouin2021}). All transcendence degrees are taken over the indicated field.
+
+\begin{definition}[Thin functions]\label{def:thin}
+For a holomorphic function $H$ of $r$ variables $v$ on a connected domain, put $\omega_H(N)=\trdeg_{\C(v)}\C(v)(J_N(H))$. We call $H$ \emph{thin} if $\omega_H(N)=o(N^2)$ as $N\to\infty$.
+\end{definition}
+
+\begin{definition}[Constructions]\label{def:class}
+Let $\Omega\subseteq\R^d$ be open and connected with coordinates $u$. A \emph{construction on $\Omega$} is a finite sequence $e_1,\dots,e_L$ of analytic functions on $\Omega$ in which each $e_l$ is one of the following:
+\begin{enumerate}
+\item a complex constant or a coordinate $u_k$;
+\item $e_i+e_j$, $e_ie_j$, or $e_i/e_j$ with $i,j<l$ and $e_j\not\equiv0$;
+\item a function $\theta$ with $R(\theta)=0$ for a nonzero polynomial $R\in\C[u,e_1,\dots,e_{l-1}][Y]$;
+\item $H(e_{i_1},\dots,e_{i_r})$ with $i_1,\dots,i_r<l$ and $H$ a thin holomorphic function on a connected neighborhood of the image of $(e_{i_1},\dots,e_{i_r})$.
+\end{enumerate}
+We write $\cE^{\mathrm{thin}}$ for the class of all functions that occur as the last member $e_L$ of a construction on some nonempty connected open set. A point $u^0\in\Omega$ is \emph{nondegenerate} for the construction if every divisor $e_j$ in step~2 and at least one coefficient of every polynomial $R$ in step~3 are nonzero at $u^0$.
+\end{definition}
+
+Clearing denominators shows that step~3 covers every function algebraic over the field generated by $u$ and the earlier members. Since a nonzero analytic function on a connected set vanishes only on a closed nowhere dense set, the nondegenerate points of a construction form an open dense subset of $\Omega$. Allowing $\Omega$ to be any small ball takes care of branches.
+
+\begin{lemma}[Composition does not raise transcendence degree]\label{lem:composition}
+Let $g=(g_1,\dots,g_r)$ be analytic germs at $t^0$ and let $\varphi_1,\dots,\varphi_M$ be holomorphic germs at $g(t^0)\in\C^r$. Then
+\[
+\trdeg_\C\C\big(g,\varphi_1\circ g,\dots,\varphi_M\circ g\big)\le\trdeg_\C\C\big(v,\varphi_1,\dots,\varphi_M\big).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Substitution $\psi:f\mapsto f\circ g$ is a $\C$-algebra homomorphism from germs at $g(t^0)$ to germs at $t^0$. It maps $S=\C[v,\varphi]$ onto $\C[g,\varphi\circ g]$. Choose a transcendence basis of the fraction field of $\psi(S)$ among the generators $\psi(v_k),\psi(\varphi_j)$. Their preimages are algebraically independent over $\C$, because $\psi$ maps a polynomial relation among them to a polynomial relation among the images. Hence the basis has at most $\trdeg_\C S$ elements.
+\end{IEEEproof}
+
+\begin{lemma}[Growth for differentially algebraic functions]\label{lem:ranking}
+Let $H$ be a holomorphic function of $r\ge1$ variables that satisfies a nonzero algebraic PDE over $\C(v)$. Then there is $\gamma^*\in\N^r$ such that $\omega_H(N)\le|\gamma^*|\binom{N+r-1}{r-1}$ for all $N$. In particular $\omega_H(N)=O(N)$ when $r=2$.
+\end{lemma}
+
+The proof, a standard ranking argument from differential algebra, is in Appendix~\ref{app:ranking}. The bound is a special case of Kolchin's theory of differential dimension polynomials~\cite{Kolchin1973}.
+
+\begin{corollary}[Examples of thin functions]\label{cor:thin}
+The following holomorphic functions are thin:
+\begin{enumerate}
+\item every function of one variable, since $\omega_H(N)\le N+1$; for example $\exp$, $\log$, $\Gamma$, the Riemann zeta function and the Lambert $W$ function;
+\item every D-finite (holonomic) function of any number of variables, meaning that its partial derivatives span a finite-dimensional $\C(v)$-vector space~\cite{Lipshitz1989}, since then $\omega_H(N)$ is bounded; for example algebraic functions and the Appell and Lauricella hypergeometric functions with fixed parameters, as functions of their arguments;
+\item every differentially algebraic function of two variables, by Lemma~\ref{lem:ranking}.
+\end{enumerate}
+\end{corollary}
+
+In particular $\cE^{\mathrm{thin}}$ contains all elementary functions and the classical class of Ostrowski~\cite[Thm.~4]{Ostrowski1920} (algebraic functions of several variables and arbitrary analytic functions of one variable).
+
+\begin{lemma}[Restricted towers]\label{lem:tower}
+Let $e_1,\dots,e_L$ be a construction on $\Omega\subseteq\R^d$. Let $\Omega'\subseteq\R^2$ be open and connected with coordinates $t$, and let $\iota:\Omega'\to\Omega$ be analytic with components in $\C(t)$. Let $t^0\in\Omega'$ be such that $\iota(t^0)$ is nondegenerate. Then, for germs at $t^0$ and $\K=\C(t)$,
+\[
+\trdeg_\K\K\big(J_N(e_1\circ\iota),\dots,J_N(e_L\circ\iota)\big)\le\sum_{l\ \text{in step 4}}\big(r_l+\omega_{H_l}(N)\big),
+\]
+where $r_l$ is the arity of the thin function $H_l$ used in step $l$. In particular the left side is $o(N^2)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $\tilde e_l=e_l\circ\iota$ and let $F_l$ be the field generated over $\K$ by $J_N(\tilde e_1),\dots,J_N(\tilde e_l)$. We bound $\trdeg_{F_{l-1}}F_l$ for each step type.
+
+\emph{Step 1.} $u_k\circ\iota\in\K$, so nothing is added.
+
+\emph{Step 2.} Derivatives of $\tilde e_i\pm\tilde e_j$, $\tilde e_i\tilde e_j$ and $\tilde e_i/\tilde e_j$ of order at most $N$ are rational in $J_N(\tilde e_i)\cup J_N(\tilde e_j)$; the germ $\tilde e_j$ is nonzero because $e_j(\iota(t^0))\ne0$.
+
+\emph{Step 3.} Composing the coefficients of $R$ with $\iota$ gives a polynomial $\tilde R$ over $\K[\tilde e_1,\dots,\tilde e_{l-1}]$ that is nonzero, since one coefficient is nonzero at $t^0$, and $\tilde R(\tilde\theta)=0$. Let $\mu$ be the minimal polynomial of $\tilde\theta$ over $L_0=\K(\tilde e_1,\dots,\tilde e_{l-1})$. In characteristic zero $\mu'(\tilde\theta)\ne0$. Differentiating $\mu(\tilde\theta)=0$ with respect to $t_k$ gives $\partial_k\tilde\theta=-\mu^{[k]}(\tilde\theta)/\mu'(\tilde\theta)$, where $\mu^{[k]}$ has the $t_k$-derivatives of the coefficients of $\mu$ as coefficients. By induction on $|\gamma|$, $\partial^\gamma\tilde\theta\in\K(J_{|\gamma|}(\tilde e_1),\dots,J_{|\gamma|}(\tilde e_{l-1}),\tilde\theta)$. Since $\tilde\theta$ is algebraic over $L_0\subseteq F_{l-1}$, the extension $F_l/F_{l-1}$ is algebraic.
+
+\emph{Step 4.} Let $\tilde g=(\tilde e_{i_1},\dots,\tilde e_{i_r})$. By the chain rule (Fa\`a di Bruno's formula), every $\partial^\gamma(H\circ\tilde g)$ with $|\gamma|\le N$ is a polynomial in $(\partial^\beta H)\circ\tilde g$, $|\beta|\le N$, and in $J_N(\tilde g)$. Hence
+\[
+\trdeg_{F_{l-1}}F_l\le\trdeg_\C\C\big((\partial^\beta H)\circ\tilde g:|\beta|\le N\big)\le\trdeg_\C\C\big(v,J_N(H)\big)=r+\omega_H(N),
+\]
+by Lemma~\ref{lem:composition} applied at $\tilde g(t^0)$, which lies in the domain of $H$.
+
+Summing over $l$ gives the bound, and it is $o(N^2)$ because each $\omega_{H_l}$ is.
+\end{IEEEproof}
+
+\begin{proposition}[Counting principle]\label{prop:counting}
+Let $f$ be analytic near $t^0\in\R^2$ and suppose that there are constants $c>0$ and $c'$ with $\trdeg_{\C(t)}\C(t)(J_N(f))\ge cN^2-c'$ for all $N$. Let $e_1,\dots,e_L$ be a construction on $\Omega\subseteq\R^d$ and $\iota$ as in Lemma~\ref{lem:tower} with $\iota(t^0)$ nondegenerate. Then $f$ and $e_L\circ\iota$ do not agree on any neighborhood of $t^0$.
+\end{proposition}
+
+\begin{IEEEproof}
+If they agreed, $J_N(f)$ would lie in the field of Lemma~\ref{lem:tower}, whose transcendence degree is $o(N^2)$.
+\end{IEEEproof}
+
+\section{The Valuation--Pole Lemma}\label{sec:valuation}
+
+Let $u$ and $v$ be two variables. On the ring $\C(u)[[v]]$ of formal power series with rational coefficients, $\partial_u$ acts coefficientwise and $D=v\,\partial_v$ acts by $Dv^k=kv^k$. Both preserve the $v$-adic filtration.
+
+\begin{lemma}[Valuation--pole lemma]\label{lem:valuation}
+Let $F=\sum_{k\ge0}f_k(u)v^k\in\C(u)[[v]]$ and suppose that
+\[
+P\big(u,v,(\partial_u^iD^jF)_{0\le i,j\le\rho}\big)=0\quad\text{in }\C(u)[[v]]
+\]
+for a nonzero polynomial $P\in\C[u,v][Z_{ij}:0\le i,j\le\rho]$. Then there are an integer $s\ge0$ and a nonzero polynomial $Q(u,m)=\sum_{j=0}^{\rho}q_j(u)m^j\in\C(u)[m]$, whose coefficients $q_j$ have poles only at poles of $f_0,\dots,f_s$, with the following property. For every integer $m>s$ and every $u_0\in\C$ that is a pole of $f_m$ but of none of $f_0,\dots,f_{m-1}$, we have $Q(u_0,m)=0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Choose $P$ of least total degree in the variables $Z_{ij}$. Write $P_{ij}=\partial P/\partial Z_{ij}$ and $P(F)$ for the evaluated series. Some $P_{ij}(F)$ is nonzero. Otherwise each $P_{ij}$ that is a nonzero polynomial would be a relation of smaller degree, so every $P_{ij}$ would be the zero polynomial and $P$ would be a nonzero element of $\C[u,v]$, which is not zero in $\C(u)[[v]]$.
+
+Let $s$ be the least $v$-order of the nonzero series $P_{ij}(F)$, and let $q_{ij}\in\C(u)$ be their coefficients of $v^s$, with $q_{ij}=0$ when the order exceeds $s$. Not all $q_{ij}$ vanish. Each $q_{ij}$ is a polynomial over $\C[u]$ in finitely many derivatives $f_k^{(i)}$ with $k\le s$, so its poles are among those of $f_0,\dots,f_s$.
+
+Fix $m>s$ and put $G=\sum_{k<m}f_kv^k$ and $E=F-G$. Then $\partial_u^iD^jE=m^jf_m^{(i)}v^m+O(v^{m+1})$. Expanding the polynomial $P$ about the arguments $\partial_u^iD^jG$ gives
+\[
+0=P(F)=P(G)+\sum_{i,j}P_{ij}(G)\,\partial_u^iD^jE+(\text{terms at least quadratic in }\partial_u^iD^jE).
+\]
+The quadratic terms are $O(v^{2m})$ and $2m>m+s$. Since $\partial_u^iD^jG\equiv\partial_u^iD^jF\pmod{v^m}$, we have $P_{ij}(G)\equiv P_{ij}(F)\pmod{v^m}$, and the error contributes $O(v^{2m})$. The coefficient of $v^{m+s}$ in $P_{ij}(F)\,\partial_u^iD^jE$ equals $q_{ij}m^jf_m^{(i)}$, because $P_{ij}(F)$ has order at least $s$ and $\partial_u^iD^jE$ has order at least $m$. Taking the coefficient of $v^{m+s}$ therefore gives
+\begin{equation}\label{eq:linearised}
+\sum_{i=0}^{\rho}Q_i(u,m)\,f_m^{(i)}(u)=-[v^{m+s}]\,P(G),\qquad Q_i(u,m)=\sum_jq_{ij}(u)m^j.
+\end{equation}
+The right side is a polynomial over $\C[u]$ in the derivatives of $f_0,\dots,f_{m-1}$.
+
+Let $r$ be the largest $i$ with $Q_i\ne0$ in $\C(u)[m]$, and put $Q=Q_r$. Let $u_0$ be a pole of $f_m$ of order $e\ge1$ that is not a pole of $f_0,\dots,f_{m-1}$. Then $u_0$ is not a pole of any $q_{ij}$, because $m>s$. The right side of~\eqref{eq:linearised} is regular at $u_0$. On the left, $f_m^{(i)}$ has a pole of order exactly $e+i$. If $Q(u_0,m)\ne0$, the term $i=r$ has a pole of order exactly $e+r$ and all other terms have poles of smaller order, a contradiction. Hence $Q(u_0,m)=0$.
+\end{IEEEproof}
+
+The two variables play different roles: $v$ supplies a valuation and $u$ supplies pole locations. Nothing beyond formal algebra is used, so the identity may be evaluated at complex $u_0$ even if $F$ is only known for real arguments. The lemma is sharp in the sense that it allows differentially algebraic series with boundedly many new poles per order. For example $F=\sum_mv^m/(1-mu)$ satisfies $(1-uD)F=1/(1-v)$, and its new pole $u_0=1/m$ is the zero of $Q(u,m)=1-um$.
+
+\section{Blackwell's Entropy Rate in the Symmetric Binary Case}\label{sec:hmp}
+
+\subsection{High-Noise Expansion}
+
+Put $a=1-2\alpha$, $\eta=1-2p$, $x=a^2$ and $t=\eta^2$, so that $(\alpha,p)\in(0,1)^2$ corresponds to $(a,\eta)\in(-1,1)^2$. Work in natural units and set
+\[
+F(a,\eta)=(\ln2)\big(1-\Hb(\alpha,p)\big).
+\]
+Let
+\[
+w_i=\frac{1}{2i(2i-1)},\qquad d_i=\frac{x^i}{1-x^i},\qquad \kappa_{2i}=(2i)!\,[z^{2i}]\log\cosh z,
+\]
+so that $\kappa_2,\kappa_4,\kappa_6,\kappa_8=1,-2,16,-272$. In sign notation ($X_t,Y_t\in\{\pm1\}$), let $U=\mathbb{E}[X_0\mid Y_{-\infty}^{-1}]$ be the stationary one-step predictor. Then $\Pr[Y_0=s\mid Y_{-\infty}^{-1}]=(1+s\eta U)/2$, and Bayes' rule followed by one Markov step gives the filter update
+\begin{equation}\label{eq:filter}
+U'=a\,\frac{U+s\eta}{1+s\eta U}.
+\end{equation}
+For $i\ge1$ and $j\ge0$ define $T_{ij}\in\Q[[t]]$ by
+\begin{equation}\label{eq:kernel}
+\frac12\sum_{s=\pm1}(u+s\eta)^{2i}(1+s\eta u)^{1-2i}=\sum_{j\ge0}T_{ij}\,u^{2j}.
+\end{equation}
+The left side is even in $u$ and in $\eta$, and expanding both factors shows that
+\begin{equation}\label{eq:leading}
+T_{ij}=t^{|i-j|}\big(L_{ij}+O(t)\big),\qquad
+L_{ij}=\begin{cases}\binom{2i}{2j},& j\le i,\\[2pt] \binom{2j-2}{2i-2},& j>i.\end{cases}
+\end{equation}
+Indeed, the term $\binom{2i}{q}\binom{1-2i}{r}u^{q+r}(s\eta)^{2i-q+r}$ has $u$-degree $2j=q+r$ and $\eta$-degree $2i+2j-2q\ge2|i-j|$, with equality exactly when $q=2\min(i,j)$. For $j>i$ one uses $\binom{1-2i}{2j-2i}=\binom{2j-2}{2i-2}$. Note $T_{i0}=t^i$ and $L_{ii}=1$.
+
+\begin{lemma}[High-noise expansion]\label{lem:series}
+Let $(m_i)_{i\ge1}$ with $m_0=1$ be the unique solution in $\Q(x)[[t]]$ of
+\begin{equation}\label{eq:recursion}
+m_i=d_i\sum_{j\ge0}\big(T_{ij}-\delta_{ij}\big)m_j\qquad(i\ge1),
+\end{equation}
+and define $c_k\in\Q(x)$ by $\sum_kc_kt^k=\sum_{i\ge1}w_it^im_i$. Then for every $a\in(-1,1)$ the function $\eta\mapsto F(a,\eta)$ is analytic at $0$, its odd Taylor coefficients vanish, and $[\eta^{2k}]F(a,\eta)=c_k(a^2)$. Moreover $F$ is real-analytic on $(-1,1)^2$, and each $c_k$ involves $d_i$ only for $2i\le k$.
+\end{lemma}
+
+\begin{IEEEproof}[Proof outline]
+The system~\eqref{eq:recursion} is well posed in $\Q(x)[[t]]$ because every multiplier $T_{ij}-\delta_{ij}$ is $O(t)$, by~\eqref{eq:leading} and $T_{i0}=t^i$. Iterating it writes $m_i$ as a sum over paths $0=j_0\to j_1\to\dots\to j_\ell=i$ with positive intermediate heights, each step $j\to i'$ weighted by $d_{i'}(T_{i'j}-\delta_{i'j})$. A step costs at least $|i'-j|$ in $t$-order, and a loop at least one. The exit weight $w_it^i$ costs $i$. A path that reaches height $h$ therefore costs at least $2h$, which gives the last assertion.
+
+Analyticity: the hidden Markov process is a function of the pair chain $(X_t,Z_t)$, whose transition probabilities $\frac{1\pm a}{2}\cdot\frac{1\pm\eta}{2}$ are positive and analytic on $(-1,1)^2$. By Han and Marcus~\cite[Thm.~1.1]{HanMarcus2006}, $F$ is real-analytic there. Evenness in $\eta$ follows by complementing all observations. The identification of the Taylor coefficients follows from a truncation of the stationarity equations $\mathbb{E}U^{2i}=x^i\,\mathbb{E}\big[\frac12\sum_s(U+s\eta)^{2i}(1+s\eta U)^{1-2i}\big]$, using the support bound $|U|\le|a\eta|/(1-|a|-|\eta|)$ and $F=\sum_iw_it^i\,\mathbb{E}U^{2i}$. The details are in Appendix~\ref{app:series}.
+\end{IEEEproof}
+
+For example (Appendix~\ref{app:exact}),
+\[
+c_1=0,\quad c_2=\frac{x}{2(1-x)},\quad c_3=-\frac{x^2}{(1-x)^2},\quad c_4=\frac{x^2(43x^2+34x+7)}{12(1-x)^3(1+x)}.
+\]
+At small $x$, $F=\tfrac12xt^2+O(x^2)$, which is the leading term $2\eta^4\delta^2$ with $\delta=a/2$ of the almost-memoryless expansion~\cite{OrdentlichWeissman2006,ZukDomanyKanterAizenmanICC2006}.
+
+\subsection{Cyclotomic Poles}
+
+The following detailed-balance identity is what makes the residue a perfect square.
+
+\begin{lemma}[Detailed balance]\label{lem:db}
+With $w_i$ and $L_{ij}$ as above, $w_iL_{ij}=w_jL_{ji}$ for all integers $1\le i<j$. Moreover $L_{i0}=1$ and $L_{ii}=1$ for all $i\ge0$.
+\end{lemma}
+
+\begin{IEEEproof}
+For $i<j$, $w_i\binom{2j-2}{2i-2}=\frac{(2j-2)!}{(2i)!\,(2j-2i)!}=w_j\binom{2j}{2i}$. The other two identities are $\binom{2i}{0}=\binom{2i}{2i}=1$.
+\end{IEEEproof}
+
+\begin{proposition}[Pole structure of the high-noise coefficients]\label{prop:poles}
+Let $n\ge1$ and let $\zeta$ be a primitive $n$-th root of unity. Then $c_k$ is regular at $\zeta$ for every $k<2n$, and
+\[
+\lim_{x\to\zeta}(1-x^n)\,c_{2n}(x)=w_n\kappa_{2n}^2\ne0.
+\]
+In particular $c_{2n}$ has a simple pole at $\zeta$.
+\end{proposition}
+
+\begin{IEEEproof}
+The function $d_i$ has a pole at $\zeta$ if and only if $n\mid i$; the weights $T_{ij}$ and $w_i$ are constants. By Lemma~\ref{lem:series}, $c_k$ involves $d_i$ only for $2i\le k$. For $k<2n$ this forces $i<n$, so $c_k$ is regular at $\zeta$. For $k=2n$, the only singular terms come from paths that reach height exactly $n$ at cost exactly $2n$. Such a path is strictly increasing from $0$ to $n$, then strictly decreasing, uses only the leading coefficients $L$ of~\eqref{eq:leading}, and visits $n$ once, so it contains $d_n$ exactly once.
+
+\emph{Ascents.} Let $A_0=1$ and let $A_i$ be the total weight of strictly increasing paths from $0$ to $i$. Then $A_i=d_iB_i$ with $B_i=\sum_{0\le j<i}\binom{2i}{2j}A_j$.
+
+\emph{Descents.} Let $D_i$ be the total weight of strictly decreasing paths from $i$, including the exit weight $w$ at the final height. Then $D_i=w_i+\sum_{1\le k<i}d_kL_{ki}D_k$. We claim $D_i=w_iB_i$. Assume it for $k<i$. By Lemma~\ref{lem:db}, $w_kL_{ki}=w_iL_{ik}=w_i\binom{2i}{2k}$, so
+\[
+D_i=w_i\Big(1+\sum_{1\le k<i}\binom{2i}{2k}d_kB_k\Big)=w_i\Big(1+\sum_{1\le k<i}\binom{2i}{2k}A_k\Big)=w_iB_i,
+\]
+where the $1$ is the term $j=0$ of $B_i$.
+
+Hence the singular part of $c_{2n}$ at $\zeta$ is $A_nD_n=w_nd_nB_n^2$, where $B_n$ involves only $d_1,\dots,d_{n-1}$ and is regular at $\zeta$.
+
+\emph{Cumulants.} Let $\varepsilon_1,\varepsilon_2,\dots$ be independent uniform signs and $V=\sum_{r\ge1}a^r\varepsilon_r$ for real $a\in(-1,1)$. The identity in law $V\overset{d}{=}a(\varepsilon_1+V')$ with $V'$ an independent copy of $V$ gives $\mathbb{E}V^{2i}=x^i\sum_{j\le i}\binom{2i}{2j}\mathbb{E}V^{2j}$. The ascent sums satisfy the same recursion $A_i(1-x^i)=x^i\sum_{j<i}\binom{2i}{2j}A_j$ with $A_0=1$, so $A_i=\mathbb{E}V^{2i}$ for $x\in[0,1)$. Since $\log\mathbb{E}e^{zV}=\sum_{r\ge1}\log\cosh(a^rz)$, the $2i$-th cumulant of $V$ is $\kappa_{2i}\sum_{r\ge1}x^{ri}=\kappa_{2i}d_i$, and the odd cumulants vanish. The moment--cumulant formula gives $A_n=\kappa_{2n}d_n+P_n(d_1,\dots,d_{n-1})$ for a polynomial $P_n$ with rational coefficients. Both sides are rational in $x$ and agree on $[0,1)$, so this is an identity in $\Q(x)$. Therefore $B_n=A_n/d_n=\kappa_{2n}+P_n\,(1-x^n)/x^n\to\kappa_{2n}$ as $x\to\zeta$.
+
+Since $(1-x^n)d_n=x^n\to\zeta^n=1$, we obtain $(1-x^n)c_{2n}\to w_n\kappa_{2n}^2$.
+
+\emph{Nonvanishing.} $\kappa_{2n}=(2n-1)!\,[z^{2n-1}]\tanh z$, and $\tanh z=-\mathrm{i}\tan(\mathrm{i}z)$. From $\tan'=1+\tan^2$, induction shows that all odd Taylor coefficients of $\tan$ are positive, so $\kappa_{2n}\ne0$.
+\end{IEEEproof}
+
+\begin{remark}[Exact checks]\label{rem:exact-hmp}
+Solving~\eqref{eq:recursion} in exact rational arithmetic confirms Proposition~\ref{prop:poles} for $n\le12$: the cyclotomic polynomial $\Phi_n$ does not divide the denominator of $c_k$ for $k<2n$, divides that of $c_{2n}$ exactly once, and $(1-x^n)c_{2n}-w_n\kappa_{2n}^2\equiv0\pmod{\Phi_n}$. Separately, the coefficients agree with a filter-free expansion of the block entropies, and with the published almost-memoryless series of~\cite{ZukDomanyKanterAizenmanICC2006}. These computations are consistency checks; the proof does not use them. Appendix~\ref{app:exact} gives details.
+\end{remark}
+
+\subsection{No Algebraic Partial Differential Equation}
+
+\begin{theorem}\label{thm:hmp-pde}
+Let $\Omega\subseteq(0,1)^2$ be nonempty and open. The functions $\partial_\alpha^i\partial_p^j\Hb$, $i,j\ge0$, restricted to $\Omega$, are algebraically independent over $\C(\alpha,p)$. In particular $\Hb$ satisfies no nonzero algebraic PDE on $\Omega$.
+\end{theorem}
+
+\begin{IEEEproof}
+Suppose a nonzero polynomial over $\C(\alpha,p)$ in finitely many partials of $\Hb$ vanishes on $\Omega$.
+
+\emph{Reduction to a formal identity.} The change $(\alpha,p)\mapsto(a,\eta)$ is affine and $\Hb=1-F/\ln2$. So the relation becomes a nonzero polynomial relation over $\C(a,\eta)$ among the partials $\partial_a^i\partial_\eta^jF$, because an invertible affine substitution of the derivative variables preserves nonzero polynomials. On $\eta\ne0$, $\eta^j\partial_\eta^j=D(D-1)\cdots(D-j+1)$ with $D=\eta\partial_\eta$. This expresses $\partial_a^i\partial_\eta^jF$ as $\eta^{-j}$ times a unitriangular combination of $\partial_a^iD^lF$, $l\le j$, which is again an invertible substitution. After clearing denominators we obtain a nonzero $P\in\C[a,\eta][Z_{ij}]$ with $P(a,\eta,(\partial_a^iD^jF))=0$ on an open set. The left side is real-analytic on the connected set $(-1,1)^2$ (Lemma~\ref{lem:series}), so it vanishes identically. Its $\eta$-Taylor coefficients at $\eta=0$ are polynomials over $\C[a]$ in the derivatives of the rational functions $f_k(a)=[\eta^k]F$, which vanish for $a\in(-1,1)$ and hence identically. Thus $P(F)=0$ in $\C(a)[[\eta]]$.
+
+\emph{Pole count.} Apply Lemma~\ref{lem:valuation} with $u=a$ and $v=\eta$. By Lemma~\ref{lem:series}, $f_k=0$ for odd $k$ and $f_k(a)=c_{k/2}(a^2)$ for even $k$. Let $n$ satisfy $4n>s$. By Proposition~\ref{prop:poles}, each of the $2\varphi(n)$ square roots $a_0$ of the primitive $n$-th roots of unity is a pole of $f_{4n}$ and of no $f_k$ with $k<4n$; here $\varphi$ is Euler's function. Hence $Q(a_0,4n)=0$ at all these points.
+
+Write $Q(a,m)=N(a,m)/\delta(a)$ with $N\in\C[a,m]$ nonzero and $\delta$ the least common denominator of the $q_j$. The zeros of $\delta$ are poles of some $q_j$, so $\delta(a_0)\ne0$ and $N(a_0,4n)=0$. For all but finitely many integers $m$ the polynomial $N(\cdot,m)$ is nonzero and has at most $\deg_aN$ zeros. Since $\varphi(n)\to\infty$, this is a contradiction for large $n$.
+\end{IEEEproof}
+
+\begin{theorem}\label{thm:hmp-class}
+$\Hb$ does not agree with any element of $\cE^{\mathrm{thin}}$ on any nonempty open subset of $(0,1)^2$.
+\end{theorem}
+
+\begin{IEEEproof}
+Suppose $\Hb=e_L$ on a nonempty connected open $\Omega\subseteq(0,1)^2$ for a construction $e_1,\dots,e_L$, and choose a nondegenerate point $t^0\in\Omega$. By Theorem~\ref{thm:hmp-pde}, the $\binom{N+2}{2}$ elements of $J_N(\Hb)$ are algebraically independent over $\C(\alpha,p)$. Proposition~\ref{prop:counting} with $d=2$ and $\iota$ the identity gives a contradiction.
+\end{IEEEproof}
+
+Theorem~\ref{thm:hmp-class} holds equally for $1-\Hb$, for $\Hb$ in any logarithmic base, and for any formula in which the parameters enter through $(1-2\alpha,1-2p)$ or other rational reparametrisations.
+
+\section{The Gilbert--Elliott Channel}\label{sec:ge}
+
+\subsection{Setting and Analyticity}
+
+Let $u=(b,g,p_G,p_B)$ and
+\[
+\cD=\{u:\ 0<b<1,\ 0<g<1,\ 0<p_G<p_B<1/2\}.
+\]
+The noise $E_t$ is a function of the pair chain $(S_t,E_t)$, whose transition probability from $(i,e)$ to $(j,e')$ is $P_{ij}\Pr[e'\mid j]$, where $P=\begin{psmallmatrix}1-b&b\\ g&1-g\end{psmallmatrix}$ in the order $(G,B)$. By~\cite[Prop.~4]{MushkinBarDavid1989}, the channel is indecomposable for $b,g\in(0,1)$ and~\eqref{eq:CGE} holds on $\cD$. Write $p_G=\varsigma^2$. At $\varsigma=0$ the column $(G,1)$ of the pair-chain matrix vanishes, the columns $(G,0)$ and $(B,0)$ are positive for the output $0$, and the column $(B,1)$ is positive for the output $1$. These are exactly the hypotheses of~\cite[Thm.~1.1]{HanMarcus2006}. All entries are positive when $\varsigma\ne0$. Hence $\Hb(E)$ is real-analytic in $(b,g,\varsigma,p_B)$ on the connected set
+\[
+\mathcal{W}=(0,1)\times(0,1)\times(-1,1)\times(0,1),
+\]
+which contains the image $\cD'$ of $\cD$ under $p_G=\varsigma^2$, $\varsigma>0$, as an open subset, together with the face $\varsigma=0$.
+
+\subsection{The Renewal Face}
+
+On the face $p_G=0$, an error reveals the bad state. Let $d=1-p_B$, $x=1-b$, $y=1-g$, and let $M=P\,\mathrm{diag}(1,d)$ be the matrix of a state transition followed by a zero output, so that $\operatorname{tr}M=x+yd$ and $\det M=d(x+y-1)$.
+
+Fix $q=2/3$. For $(\lambda,z)$ near $(3/4,1)$ put $\mu=q\lambda$ and
+\[
+A=\Big[\frac1{1-\lambda}+\frac{z}{1-\mu}\Big]^{-1},\quad h=A(1+z),\quad
+d=\frac{\lambda\mu}{\lambda+\mu-1+h},\quad y=\frac{h}{1-d},\quad x=\lambda+\mu-dy,
+\]
+and $\sigma(\lambda,z)=(1-x,\,1-y,\,0,\,1-d)$. Then $\sigma(3/4,1)=u_*=(7/20,\,1/15,\,0,\,5/14)$, and for $(\lambda,z)$ in a neighborhood $\mathcal{N}$ of $(3/4,1)$ the point $\sigma(\lambda,z)$ lies on the face with $b,g\in(0,1)$ and $p_B\in(0,1/2)$.
+
+\begin{lemma}[Renewal formula]\label{lem:renewal}
+For $(\lambda,z)\in\mathcal{N}$, the noise entropy rate on the face, in nats, is
+\[
+G(\lambda,z)=(\ln2)\,\Hb(E)\big|_{\sigma(\lambda,z)}=-r\big[\ln A+S\ln\lambda+A\,\Phi(\lambda,z)\big],
+\]
+where $r=b(1-d)/(b+g)$ and $S=A\big(\lambda/(1-\lambda)^2+z\mu/(1-\mu)^2\big)$ are rational in $(\lambda,z)$, and
+\[
+\Phi(\lambda,z)=\sum_{n\ge0}\lambda^n(1+zq^n)\ln(1+zq^n),\qquad \partial_z^2\Phi(\lambda,z)=\Psi(\lambda q^2,z),\qquad \Psi(c,z)=\sum_{n\ge0}\frac{c^n}{1+zq^n}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+By construction $x+y-1=\lambda+\mu-1+h$, so $\operatorname{tr}M=\lambda+\mu$ and $\det M=\lambda\mu$, and $M$ has eigenvalues $\lambda\ne\mu$ in $(0,1)$. After an error the state is $B$, so the number of zeros before the next error has law $w_n=e_B^\top M^nPe_B\,(1-d)$, $n\ge0$, which lies in the span of $\lambda^n$ and $\mu^n$. It is fixed by $w_0=y(1-d)=h$ and $\sum_nw_n=1$ (errors recur almost surely because $M^n\to0$). Since $\lambda\ne\mu$, these two conditions determine the two coefficients, and $w_n=A(\lambda^n+z\mu^n)$ satisfies both. Let $T_n=\sum_{j\ge n}w_j$ and let $r=\Pr[E=1]=b(1-d)/(b+g)$. A stationary past ends with an error followed by exactly $n$ zeros with probability $rT_n$. Given such a past the next error has probability $w_n/T_n$, whatever happened before the last error. An error-free infinite past has probability zero. Hence
+\[
+G=\sum_{n\ge0}rT_n\,h_{\mathrm{nat}}\big(w_n/T_n\big)=-r\sum_{n\ge0}w_n\ln w_n,
+\]
+using $T_nh_{\mathrm{nat}}(w_n/T_n)=-w_n\ln w_n+T_n\ln T_n-T_{n+1}\ln T_{n+1}$, $T_0=1$ and $T_n\ln T_n\to0$. With $\ln w_n=\ln A+n\ln\lambda+\ln(1+zq^n)$, $\sum w_n=1$ and $\sum nw_n=S$, this gives the stated formula. Differentiating $\Phi$ twice in $z$ term by term gives $\sum_n\lambda^nq^{2n}/(1+zq^n)=\Psi(\lambda q^2,z)$.
+\end{IEEEproof}
+
+\subsection{A Two-Variable Lambert Series}
+
+\begin{proposition}\label{prop:lambert}
+Let $0<q<1$ and $\mathcal{U}=\{|c|<1\}\times\big(\C\setminus\{-q^{-n}:n\ge0\}\big)$. On every nonempty open subset of $\mathcal{U}$, and on every nonempty open subset of $\mathcal{U}\cap\R^2$, the partials $\partial_c^i\partial_z^j\Psi$, $i,j\ge0$, are algebraically independent over $\C(c,z)$.
+\end{proposition}
+
+\begin{IEEEproof}
+The series converges locally uniformly on the connected set $\mathcal{U}$, so $\Psi$ is holomorphic there. For $|z|<1$,
+\[
+\Psi(c,z)=\sum_{k\ge0}f_k(c)z^k,\qquad f_k(c)=\frac{(-1)^k}{1-cq^k},
+\]
+and $f_m$ has a simple pole at $c=q^{-m}$, which is not a pole of $f_k$ for $k<m$.
+
+Suppose a nonzero polynomial relation among finitely many partials holds on an open subset of $\mathcal{U}$, or of $\mathcal{U}\cap\R^2$. After clearing denominators it is a holomorphic function on $\mathcal{U}$ vanishing on an open set (a real open set is a set of uniqueness for holomorphic functions of two variables), so it vanishes on $\mathcal{U}$. Converting $\partial_z^j$ to $D=z\partial_z$ as in the proof of Theorem~\ref{thm:hmp-pde} and expanding at $z=0$ gives a nonzero $P$ with $P(\Psi)=0$ in $\C(c)[[z]]$. Lemma~\ref{lem:valuation} with $u=c$ and $v=z$ yields $Q(c,m)=\sum_jq_j(c)m^j\ne0$ with $Q(q^{-m},m)=0$ for all $m>s$.
+
+This is impossible. As $c\to+\infty$, every nonzero $q_j$ satisfies $q_j(c)=\vartheta_jc^{e_j}(1+o(1))$ with $\vartheta_j\ne0$ and $e_j\in\mathbb{Z}$. Let $e^*$ be the largest $e_j$ and $j^*$ the largest $j$ with $e_j=e^*$. Then
+\[
+Q(q^{-m},m)=\vartheta_{j^*}q^{-me^*}m^{j^*}\big(1+o(1)\big)\qquad(m\to\infty),
+\]
+because terms with $e_j<e^*$ are smaller by a factor $q^{m(e^*-e_j)}m^{j-j^*}\to0$, and terms with $e_j=e^*$ and $j<j^*$ by a factor $m^{j-j^*}\to0$. So $Q(q^{-m},m)\ne0$ for large $m$.
+\end{IEEEproof}
+
+In contrast to Section~\ref{sec:hmp}, each order produces only one new pole. What prevents a fixed operator from absorbing it is that the pole moves geometrically with $m$ while $Q$ has polynomial dependence on $m$.
+
+\subsection{Exclusion Theorems}
+
+For $u\in\cD$ and $t=(t_1,t_2)$ near $0$ define
+\[
+\iota_u(t)=u+\sigma\big(\tfrac34+t_1,\,1+t_2\big)-u_*,\qquad f_u(t)=C_{\mathrm{GE}}\big(\iota_u(t)\big).
+\]
+Since the $p_G$-component of $\sigma$ vanishes, $\iota_u$ moves only $(b,g,p_B)$, and $\iota_u$ has rational components.
+
+\begin{theorem}\label{thm:ge-surface}
+There is a dense residual subset $\cR\subseteq\cD$ such that for every $u\in\cR$ and every $N\ge2$,
+\[
+\trdeg_{\C(t)}\C(t)\big(J_N(f_u)\big)\ge\binom N2-2.
+\]
+Consequently, for every $u\in\cR$ the function $f_u$ of two variables satisfies no nonzero algebraic PDE over $\C(t_1,t_2)$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{At the face point.} Let $\K=\C(\lambda,z)$ and $K_1=\K(\ln A,\ln\lambda)$, a field closed under $\partial_\lambda$ and $\partial_z$ with $\trdeg_\K K_1\le2$. By Lemma~\ref{lem:renewal}, $\Phi=(-G/r-\ln A-S\ln\lambda)/A$ with $r,S,A\in\K$, so $J_N(\Phi)\subseteq K_1(J_N(G))$. The partials of $\Psi(\lambda q^2,z)=\partial_z^2\Phi$ of order at most $N-2$ lie in $J_N(\Phi)$. There are $\binom N2$ of them, and they are algebraically independent over $\K$ by Proposition~\ref{prop:lambert}, because $c=q^2\lambda$ is a linear change of variable and $(\lambda q^2,z)$ stays in $\mathcal{U}$ near $(3/4,1)$. Hence $\trdeg_\K\K(J_N(G))\ge\binom N2-2$. Since $f_{u_*}(t)=1-G(\tfrac34+t_1,1+t_2)/\ln2$, the bound holds for $f_{u_*}$.
+
+\emph{Transfer.} For each $N$ fix a set $B_N$ of $\binom N2-2$ multi-indices such that $\{\partial^\gamma f_{u_*}\}_{\gamma\in B_N}$ is algebraically independent over $\C(t)$. For power series, algebraic independence over $\C(t)$ is equivalent to the $\C$-linear independence, for every $k$, of the finitely many distinct monomials $t^\beta\prod_\gamma(\partial^\gamma f)^{\eta_\gamma}$ with $|\beta|,|\eta|\le k$. Linear independence of finitely many power series is equivalent to the nonvanishing of some finite minor of their coefficient matrix. Fix such a minor at $u_*$ for each pair $(N,k)$. Its entries are polynomials in Taylor coefficients of $f_u$ at $t=0$. These are polynomials in the $(b,g,p_B)$-partials of $C_{\mathrm{GE}}$ at $u$, hence real-analytic functions of $(b,g,\varsigma,p_B)\in\mathcal{W}$. Each minor is therefore analytic on the connected set $\mathcal{W}$ and nonzero at $u_*$, so its zero set is closed and nowhere dense in $\mathcal{W}$ and its nonvanishing set is open and dense in $\cD'$. The intersection over the countably many pairs $(N,k)$ is a dense residual set by Baire's theorem. Its preimage $\cR\subseteq\cD$ has the stated property.
+
+\emph{No PDE.} If $f_u$ satisfied a nonzero algebraic PDE, Lemma~\ref{lem:ranking} with $r=2$ would bound the transcendence degree of $J_N(f_u)$ over $\C(t)$ by $O(N)$, contradicting the quadratic lower bound.
+\end{IEEEproof}
+
+\begin{theorem}\label{thm:ge-class}
+Neither $C_{\mathrm{GE}}$ nor $\Hb(E)$ agrees with any element of $\cE^{\mathrm{thin}}$ on any nonempty open subset of $\cD$.
+\end{theorem}
+
+\begin{IEEEproof}
+It suffices to treat $C_{\mathrm{GE}}$, since $\Hb(E)=1-C_{\mathrm{GE}}$. Suppose $C_{\mathrm{GE}}=e_L$ on a nonempty connected open $\Omega\subseteq\cD$ for a construction $e_1,\dots,e_L$. The nondegenerate points form an open dense subset of $\Omega$, which meets the dense residual set $\cR$ of Theorem~\ref{thm:ge-surface}. Pick $u$ in the intersection and a small disc $\Omega'$ around $t^0=0$ with $\iota_u(\Omega')\subseteq\Omega$. Then $f_u=e_L\circ\iota_u$ near $0$, $\iota_u(0)=u$ is nondegenerate, and $\trdeg_{\C(t)}\C(t)(J_N(f_u))\ge\binom N2-2$. This contradicts Proposition~\ref{prop:counting}.
+\end{IEEEproof}
+
+\subsection{A One-Parameter Refinement}
+
+Along the curve $z\mapsto\sigma(3/4,z)$ the second derivative of the face entropy satisfies a first-order $q$-difference equation, and a theorem of Adamczewski, Dreyfus and Hardouin then gives differential transcendence in one variable. We record this; it is not used above.
+
+\begin{proposition}\label{prop:adh}
+There is a dense residual subset $\cR_1\subseteq\cD$ such that for every $u\in\cR_1$ the one-variable function $\tau\mapsto C_{\mathrm{GE}}\big(u+\sigma(\tfrac34,1+\tau)-u_*\big)$ satisfies no nonzero algebraic ordinary differential equation over $\C(\tau)$.
+\end{proposition}
+
+\begin{IEEEproof}
+At $u_*$ and $\lambda=3/4$, put $L(z)=\partial_z^2\Phi(3/4,z)=\sum_nc^n/(1+zq^n)$ with $c=1/3$ and $q=2/3$. Then $L(z)-cL(qz)=1/(1+z)$. Subtracting the $q$-shift of $(1+z)\big(L(z)-cL(qz)\big)=1$ from this identity gives a homogeneous second-order equation $c(1+qz)L(q^2z)-\big[1+qz+c(1+z)\big]L(qz)+(1+z)L(z)=0$ with coefficients in $\C(z)$. The function $L$ is meromorphic on $\C$ with simple poles at $-q^{-n}$ and has a Taylor series at $0$. Differentially algebraic one-variable germs form a field that is closed under differentiation and contains $\log$ of rational functions. So if $\tau\mapsto C_{\mathrm{GE}}(\sigma(3/4,1+\tau))$ were differentially algebraic, Lemma~\ref{lem:renewal} would make $\Phi(3/4,\cdot)$ and then $L$ differentially algebraic near $z=1$. Analytic continuation would carry the relation to $z=0$. In Case~Q of~\cite[Thm.~1.2]{AdamczewskiDreyfusHardouin2021} ($\rho f(z)=f(qz)$, derivation $z\,d/dz$, $K=\bigcup_j\C(z^{1/j})$, Puiseux series), a solution of such an equation is either in $K$ or hypertranscendental over $K$. Differential algebraicity over $\C(z)$ with $d/dz$ is equivalent to that over $K$ with $z\,d/dz$, so $L\in\C(z^{1/m})$ for some $m$. But then $L(s^m)$ would be a rational function with infinitely many poles. The transfer to a residual set of $u$ is the one-variable version of the transfer in Theorem~\ref{thm:ge-surface}.
+\end{IEEEproof}
+
+Proposition~\ref{prop:adh} is a statement about curves and does not follow from Theorem~\ref{thm:ge-surface}. Conversely, it alone excludes only formulas built from one-variable differentially algebraic functions, a much smaller class than $\cE^{\mathrm{thin}}$.
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+The two closed-form problems have the same answer for the same reason. A polynomial relation among derivatives linearises in a valuation variable, and both entropy rates carry a family of poles that no fixed linear operator can follow. In the symmetric hidden Markov process the family is cyclotomic and its size grows like Euler's function. In the Gilbert--Elliott channel it is a single geometric pole per order, and Ostrowski's degree-versus-growth comparison is replaced by an exponential-versus-polynomial one. In both cases the residues are explicit: the square of a Rademacher cumulant, and the coefficient $(-1)^m$ of a Lambert series.
+
+The theorems answer the ``precisely stated class'' alternative of the closed-form questions. Several questions remain open.
+\begin{enumerate}
+\item \emph{Special values.} Is $\Hb(0.1,0.1)$ transcendental, or at least not expressible by a closed form? Fixing parameters destroys the pole families, and we know of no arithmetic substitute.
+\item \emph{Parametric special functions.} Can one exclude formulas that use ${}_2F_1(a,b;c;z)$, $\zeta(s,w)$ or $\mathrm{Li}_s(z)$ with all arguments varying? These functions are not thin, and the counting of Lemma~\ref{lem:tower} gives nothing for them.
+\item \emph{Four-variable PDE.} Does $C_{\mathrm{GE}}$ satisfy an algebraic PDE in $(b,g,p_G,p_B)$? Our results concern generic two-dimensional slices only.
+\item \emph{General hidden Markov processes.} The method needs a regime in which the coefficients of a convergent expansion are rational in a second parameter with growing pole sets. Identifying such regimes for general finite-state channels and their mutual-information rates would extend the results beyond the two models treated here.
+\end{enumerate}
+
+\begin{remark}[Verification status]
+The detailed-balance identity of Lemma~\ref{lem:db} has been formalized and kernel-checked in Lean~4. The other arguments have been checked by independent readers but are not yet formally verified. Exact-arithmetic scripts reproducing Remark~\ref{rem:exact-hmp} and Appendix~\ref{app:exact} are archived with the supplementary material.
+\end{remark}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:series}}\label{app:series}
+
+Fix $a\in(-1,1)$ and work in sign notation. Let $U=\mathbb{E}[X_0\mid Y_{-\infty}^{-1}]$. Since $\Pr[Y_0=s\mid X_0]=(1+s\eta X_0)/2$, we have $\Pr[Y_0=s\mid Y_{-\infty}^{-1}]=(1+s\eta U)/2$. The posterior mean after observing $s$ is
+\[
+\frac{\sum_{\xi=\pm1}\xi(1+\xi U)(1+s\eta\xi)}{\sum_{\xi=\pm1}(1+\xi U)(1+s\eta\xi)}=\frac{U+s\eta}{1+s\eta U},
+\]
+and one Markov step multiplies the conditional mean by $a$, which gives~\eqref{eq:filter}. The predictors $(U_t)$ form a stationary process with $U_{t+1}$ given by~\eqref{eq:filter} from $U_t$ and $Y_t$.
+
+\emph{Entropy.} By martingale convergence and continuity of the binary entropy, $\Hb=\mathbb{E}\,h_2\big((1+\eta U)/2\big)$. Since $\ln2-h_{\mathrm{nat}}\big((1+y)/2\big)=\sum_{i\ge1}w_iy^{2i}$ for $|y|<1$, we get $F=\sum_{i\ge1}w_it^im_i$ with $m_i=\mathbb{E}U^{2i}\in[0,1]$.
+
+\emph{Support.} Let $M=\operatorname{ess\,sup}|U|\le1$. From~\eqref{eq:filter}, $|U'|\le|a|(M+|\eta|)/(1-|\eta|)$, so stationarity gives $M\le|a||\eta|/(1-|a|-|\eta|)$ when $|a|+|\eta|<1$. Hence $U=O(|\eta|)$ as $\eta\to0$.
+
+\emph{Truncation.} Let $g_i(u)$ be the left side of~\eqref{eq:kernel}. It is analytic on $\{|u|<1,|\eta|<1\}$, so by Cauchy estimates on a smaller polydisc there are constants $C_{i,K}$ with $\big|g_i(u)-\sum_{j\le K}T_{ij}u^{2j}\big|\le C_{i,K}|u|^{2K+2}$ for $|u|\le1/4$ and $|\eta|\le1/2$. Stationarity of $U$ gives $m_i=x^i\,\mathbb{E}\,g_i(U)$. Therefore, for $1\le i\le K$,
+\[
+m_i=d_i\sum_{j=0}^{K}\big(T_{ij}-\delta_{ij}\big)m_j+O(t^{K+1}),
+\]
+where $T_{ij}$ is truncated at $t^K$ at the same cost, since it is a convergent power series in $t$. Every multiplier is $O(t)$. Substituting the system into itself $K+1$ times expresses each $m_i$, $i\le K$, as a polynomial in $t$ with coefficients in $\Q(x)$, evaluated at the given $x$, plus $O(t^{K+1})$. These polynomials agree with the formal solution of~\eqref{eq:recursion} modulo $t^{K+1}$. The tail $\sum_{i>K}w_it^im_i$ is $O(t^{K+1})$. Hence $F(a,\eta)=\sum_{k\le K}c_k(a^2)\eta^{2k}+O(\eta^{2K+2})$ for every $K$. Since $F(a,\cdot)$ is analytic at $0$ by~\cite[Thm.~1.1]{HanMarcus2006}, uniqueness of asymptotic expansions identifies its Taylor coefficients.
+
+\section{Proof of Lemma~\ref{lem:ranking}}\label{app:ranking}
+
+Order $\N^r$ by the orderly ranking: $\beta\prec\beta'$ if $|\beta|<|\beta'|$, or $|\beta|=|\beta'|$ and $\beta$ precedes $\beta'$ lexicographically. It is a well-ordering, and $\beta\prec\beta'$ implies $\beta+e_k\prec\beta'+e_k$. Write $Y_\beta$ for the variable standing for $\partial^\beta H$.
+
+Among nonzero polynomials $R\in\C[v][Y_\beta]$ with $R(H)=0$, choose one whose highest-ranked variable $Y_{\gamma^*}$ (the leader) is minimal, and then whose degree $\delta\ge1$ in $Y_{\gamma^*}$ is minimal. Such an $R$ involves some $Y_\beta$, since a nonzero element of $\C[v]$ is not zero as a function. The leading coefficient $I$ of $R$ in $Y_{\gamma^*}$ and the separant $S=\partial R/\partial Y_{\gamma^*}$ are nonzero polynomials of lower leader or lower degree. By minimality, $I(H)\ne0$ and $S(H)\ne0$.
+
+Differentiating $R(H)=0$ with respect to $v_k$ gives $S(H)\,\partial^{\gamma^*+e_k}H+T_k=0$, where $T_k$ involves only $\partial^\beta H$ with $\beta\prec\gamma^*+e_k$, by compatibility of the ranking. Repeating, for every $\delta'\ne0$ we get $S(H)\,\partial^{\gamma^*+\delta'}H=-T_{\delta'}$ with $T_{\delta'}$ a polynomial in $v$ and in $\partial^\beta H$ with $\beta\prec\gamma^*+\delta'$. Moreover $|\beta|\le|\gamma^*+\delta'|$, because the ranking is orderly. Let $\mathrm{Free}_N=\{\beta:|\beta|\le N,\ \beta\not\ge\gamma^*\text{ componentwise}\}$. Induction along the ranking shows that every $\partial^\gamma H$ with $|\gamma|\le N$ is algebraic over $\C(v)(\partial^\beta H:\beta\in\mathrm{Free}_N)$. Indeed $\partial^{\gamma^*}H$ is a root of $R$, whose leading coefficient $I(H)$ is nonzero, and $\partial^{\gamma^*+\delta'}H$ is rational in lower-ranked derivatives. Every $\beta\in\mathrm{Free}_N$ has $\beta_k<\gamma^*_k$ for some $k$, so $|\mathrm{Free}_N|\le\sum_k\gamma^*_k\binom{N+r-1}{r-1}$.
+
+\section{Exact Computations}\label{app:exact}
+
+The coefficients $c_k$ were computed by solving~\eqref{eq:recursion} order by order in exact rational arithmetic, with denominators kept as products of cyclotomic polynomials. The kernel coefficients were obtained by literal expansion of~\eqref{eq:kernel}, not from~\eqref{eq:leading}. Up to $k=24$ the denominator of $c_k$ is $\prod_{n\le k/2}\Phi_n^{k-2n+1}$ (up to sign), and the limits $w_n\kappa_{2n}^2$ begin $\tfrac12,\tfrac13,\tfrac{128}{15},\tfrac{9248}{7},\tfrac{31490048}{45}$. This pattern of multiplicities was observed, not proved, and is not used. A second, filter-free computation expands $2^nP(y^n)$ in characters of $\{\pm1\}^n$ and the conditional block entropy $H(Y_n\mid Y^{n-1})$ in powers of $t$. Its coefficients agree with $c_k(a^2)$ through order $a^{2n-1}$ for $n\le14$ and $k\le8$, as expected from finite-memory truncation. Expanded in $\delta=a/2$, the coefficients of $\delta^2,\dots,\delta^{10}$ reproduce the almost-memoryless series of~\cite{ZukDomanyKanterAizenmanICC2006}.
+
+For the Gilbert--Elliott face, exact rational arithmetic confirms $w_n=A(\lambda^n+z\mu^n)$ against $e_B^\top M^nPe_B(1-d)$ for $n\le60$ at several rational points, and $r=3/10$ at $u_*$. In floating point, the renewal value $\Hb(E)\approx0.6089401872$ nats at $u_*$ lies inside the Mushkin--Bar-David bounds computed from blocks of length $20$. A finite linear-algebra computation modulo a prime confirms that $\Psi$ satisfies no polynomial relation of degree at most two in $J_2(\Psi)$ with coefficients of degree at most two in $(c,z)$. These checks are reproducible with the archived scripts; they support the formulas but are not part of the proofs.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and cross-checked by independent AI agents alongside exact finite consistency checks; one combinatorial identity was verified in Lean~4, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
