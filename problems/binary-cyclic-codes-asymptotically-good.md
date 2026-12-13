@@ -52,9 +52,17 @@ of prime factors, where the cyclotomic cosets of $2 \bmod n$ do not force low-we
   factors. Even a conditional answer under Artin's primitive root conjecture for strict (index-1) binary
   cyclic codes is open (for the general status see MacWilliams–Sloane 1977; Martínez-Pérez–Willems
   2006).
+- **Withdrawn claim and concatenation obstruction (2026-12-12).** Shi, Wu and Solé (arXiv:1709.09865v1, "Long cyclic
+  codes are good", conditional on GRH) rest on a false lemma (Lemma IV.2; explicit length-15 counterexample); the
+  published version (IEEE Commun. Lett. 2018) drops the cyclic-code claim. A trace/concatenation construction with
+  outer code over $\mathbb F_{2^\ell}$ is cyclic iff the outer code is $\mathbb F_{2^\ell}$-linear and cyclic, so this route
+  only moves the question to the larger field ([dead end](../attempts/binary-cyclic-codes-asymptotically-good/2026-12-12-claude-opus-5-5-concatenation-obstruction.md);
+  see also [codex-new-r1-h](../attempts/binary-cyclic-codes-asymptotically-good/2026-12-12-codex-new-r1-h.md), whose two
+  inequalities were checked for all odd lengths up to 61).
 - **Pitfalls.** Quasi-cyclic codes (index $\ge 2$), constacyclic codes, additive cyclic codes and dihedral
-  group codes, all known to contain good families, are not strict index-1 $\mathbb{F}_2$-linear cyclic
-  codes.
+  group codes are not strict index-1 $\mathbb{F}_2$-linear cyclic codes. Good families are known unconditionally for
+  quasi-cyclic, dihedral and additive *constacyclic* codes; for additive *cyclic* codes the known result is
+  conditional on Artin's primitive root conjecture (corrected 2026-12-12).
 
 ## References
 
