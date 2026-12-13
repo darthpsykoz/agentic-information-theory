@@ -51,13 +51,22 @@ kappa evaluation routes:
     No cancellation: 1/L(A,B)-1/L(B,C) is O(1) (e.g. 4.4-0.7 at r=0.57,
     th=30deg) and both Btilde terms are positive.
 
-r(theta) enclosures: for each of u1, ubar, u2, v, r is enclosed at
-grid points th_k = k*delta (delta=(pi/3)/N) by mpmath bisection at
-dps=80 with verified 1e-60 straddle (h strictly decreasing in r:
-C3-B Sec 1.6; bracket [1e-9, r_max(th)], h(r_max)<=1<u,v). r is
-non-increasing in th (r'=-h2/h1<0 on (0,pi/3): C4-A Sec 2), so over
-a cell [th_lo,th_hi], r in [r(th_hi).lo, r(th_lo).hi]. Saved to JSON
-before the cell loop, so a truncation loses nothing.
+Grid nodes: th_k = k*pi/(3N) is held as an mpmath.iv interval T_k
+built from iv.pi (T_0 = {0}, and T_N contains pi/3 exactly). Cell i
+is the hull [T_i.a, T_{i+1}.b], which contains the exact cell
+[k pi/(3N), (k+1) pi/(3N)]; all trigonometry (pi/3 - th, pi/3 + th,
+th - 2 pi j/3, 3 th, 3 Phi) is evaluated in iv on these hulls, and
+sqrt(3) is the iv enclosure iv.sqrt(3). (Revision 2026-12-13: earlier
+versions used fl(pi/3) < pi/3, a float delta and a point-float sqrt(3).)
+
+r(theta) enclosures: for each of u1, ubar, u2, v, floats r_lo < r_hi
+are found by mpmath bisection at dps=80 and then CERTIFIED by
+mpmath.iv: h(r_lo, T_k) > u > h(r_hi, T_k) over the whole node
+interval T_k, with u itself an iv enclosure of the decimal parameter
+(h strictly decreasing in r: C3-B Sec 1.6). r is non-increasing in th
+(r'=-h2/h1<0 on (0,pi/3): C4-A Sec 2), so over an exact cell,
+r in [r_lo(T_{i+1}), r_hi(T_i)]. Saved to JSON before the cell loop,
+so a truncation loses nothing.
 
 Error accounting: see report; every interval op rounds outward
 (>=1 ulp, C3-C's I class); trig/log intervals via mpmath.iv;
@@ -71,15 +80,19 @@ import numpy as np
 from mpmath import mp, mpf, iv
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
-from branchC_validated import I, Atilde_I, Btilde_I, check_tail_bounds, h_mp
+from branchC_validated import (I, Atilde_I, Btilde_I, check_tail_bounds, h_mp,
+                               h_iv, fdown, fup, target_iv)
 
 mp.dps = 80
-PI3 = math.pi / 3.0
-SQ3 = math.sqrt(3.0)
-US = [1.4920, 1.55690432, 1.5848]
+US = [1.4920, 1.55690432, 1.5848]   # decimal parameters (targets via iv)
 V = 1.1514
 N_CELLS = 52                      # cells per side; delta = (pi/3)/52 ~ 0.0201
-DELTA = PI3 / N_CELLS
+# node k is the iv enclosure of k*pi/(3N); DELTA (float) is a label only
+THETA = [iv.mpf(k) * iv.pi / (3 * N_CELLS) for k in range(N_CELLS + 1)]
+DELTA = float((iv.pi / (3 * N_CELLS)).mid)
+PI3_IV = iv.pi / 3
+SQ3_IV = iv.sqrt(3)
+GRID_TAG = "iv-pi-nodes-2026-12-13"   # r-grid format; stale files are rebuilt
 OUT_DIR = "results/cycle4"
 RGRID_FILE = f"{OUT_DIR}/branchB_rgrids.json"
 ENC_FILE = f"{OUT_DIR}/branchB_joint_enclosure.json"
@@ -92,21 +105,26 @@ def iv_to_I(lo, hi):
     return I(nextafter(nextafter(a, -inf), -inf),
              nextafter(nextafter(b, inf), inf))
 
-def cos_I(lo, hi):
-    z = iv.cos(iv.mpf([mpf(lo), mpf(hi)]))
-    return iv_to_I(z.a, z.b)
+def cos_I(z):
+    """cos over an iv interval z, as a float64 I (outward)."""
+    w = iv.cos(z)
+    return iv_to_I(w.a, w.b)
 
-def sin_I(lo, hi):
-    z = iv.sin(iv.mpf([mpf(lo), mpf(hi)]))
-    return iv_to_I(z.a, z.b)
+def sin_I(z):
+    w = iv.sin(z)
+    return iv_to_I(w.a, w.b)
+
+SQ3_I = iv_to_I(SQ3_IV.a, SQ3_IV.b)
+
+def cell(k):
+    """iv hull of the exact cell [k pi/(3N), (k+1) pi/(3N)]."""
+    return iv.mpf([THETA[k].a, THETA[k + 1].b])
 
 def log_I(x):
-    """log of a positive float64 interval, widened 2 ulp (float64 log is
-    correctly rounded to <=1 ulp)."""
+    """log of a positive float64 interval via mpmath.iv (outward)."""
     assert x.lo > 0
-    a = nextafter(nextafter(math.log(x.lo), -inf), -inf)
-    b = nextafter(nextafter(math.log(x.hi), inf), inf)
-    return I(a, b)
+    w = iv.log(iv.mpf([x.lo, x.hi]))
+    return iv_to_I(w.a, w.b)
 
 def sqrt_I(x):
     assert x.lo >= 0
@@ -119,7 +137,8 @@ def logmean_I(X, Y):
     intervals. Intersects: (a) direct interval formula when separated,
     (b) [min,max] of the arguments, (c) [geometric, arithmetic] bounds."""
     lo = max(min(X.lo, Y.lo), sqrt_I(X * Y).lo)
-    hi = min(max(X.hi, Y.hi), (X.hi + Y.hi) / 2.0)
+    # arithmetic-mean bound rounded up (the float sum rounds to nearest)
+    hi = min(max(X.hi, Y.hi), nextafter((X.hi + Y.hi) / 2.0, inf))
     out = I(lo, hi)
     if X.hi < Y.lo:
         direct = (Y - X) / (log_I(Y) - log_I(X))
@@ -133,15 +152,20 @@ def r_max(th):
     cmin = min(math.cos(th - 2 * math.pi * j / 3) for j in range(3))
     return -1.0 / (2.0 * cmin)
 
-def bisect_r_point(u, th):
-    """Rigorous enclosure of r solving h(r,th)=u at fixed th (mpmath
-    dps=80, error <1e-70; bisection gap >> that). Bracket [1e-9, r_max(th)]:
-    h(1e-9,th)~log2(3)>u and h(r_max,th)<=1<u (one coordinate is 0)."""
-    target = mp.mpf(u)
+def bisect_r_point(u, th_iv):
+    """Certified float enclosure [r_lo, r_hi] of the root r of h(r,th)=u
+    for EVERY th in the iv interval th_iv. Candidates come from mpmath
+    bisection (dps=80) at the midpoint of th_iv; they are then checked
+    with mpmath.iv: h(r_lo, th_iv) > u > h(r_hi, th_iv), u an iv
+    enclosure of the parameter (h strictly decreasing in r). Bracket
+    [1e-9, r_max(th)]: h(1e-9,th)~log2(3)>u and h(r_max,th)<=1<u."""
+    U = target_iv(u)
+    target = mp.mpf(U.mid)
+    th = (mp.mpf(th_iv.a) + mp.mpf(th_iv.b)) / 2
     # hi slightly BELOW r_max (relative 1e-12): float64 rounding of r_max
     # can put a p_j a hair below 0, making mpmath's log complex (the same
     # trap C3-C logged). h(r_max)<=1<target, so the shrink keeps the bracket.
-    lo, hi = mp.mpf("1e-9"), mp.mpf(r_max(th)) * (1 - mp.mpf("1e-12"))
+    lo, hi = mp.mpf("1e-9"), mp.mpf(r_max(float(th))) * (1 - mp.mpf("1e-12"))
     assert h_mp(lo, th) > target and h_mp(hi, th) < target, \
         f"no bracket u={u} th={th}"
     for _ in range(100):
@@ -150,26 +174,49 @@ def bisect_r_point(u, th):
             lo = mid
         else:
             hi = mid
-    assert h_mp(lo, th) - target > mp.mpf("1e-60")
-    assert target - h_mp(hi, th) > mp.mpf("1e-60")
-    return float(lo), float(hi)
+    r_lo, r_hi = fdown(lo), fup(hi)
+    for _ in range(8):                 # step outward until iv certifies
+        if h_iv(iv.mpf(r_lo), th_iv).a > U.b:
+            break
+        r_lo = nextafter(r_lo, -inf)
+    else:
+        raise AssertionError(f"r_lo straddle failed u={u} th={th}")
+    for _ in range(8):
+        if h_iv(iv.mpf(r_hi), th_iv).b < U.a:
+            break
+        r_hi = nextafter(r_hi, inf)
+    else:
+        raise AssertionError(f"r_hi straddle failed u={u} th={th}")
+    return r_lo, r_hi
+
+def rgrid_points(u):
+    """Certified r enclosures at all N+1 iv nodes T_k for parameter u."""
+    return [list(bisect_r_point(u, THETA[k])) for k in range(N_CELLS + 1)]
+
+def load_rgrids():
+    """Load the r-grid JSON if it exists and has the current format."""
+    if not os.path.exists(RGRID_FILE):
+        return None
+    with open(RGRID_FILE) as f:
+        data = json.load(f)
+    if data.get("grid") != GRID_TAG or data.get("N") != N_CELLS:
+        print("ignoring stale", RGRID_FILE, flush=True)
+        return None
+    return data["grids"]
 
 def build_rgrids():
-    """Enclose r(th_k) at every grid point for u1, ubar, u2, v. Saved to
+    """Enclose r(th_k) at every grid node for u1, ubar, u2, v. Saved to
     JSON immediately (incremental: a truncation here loses nothing)."""
     grids = {}
     for key, u in [("u1", US[0]), ("ubar", US[1]), ("u2", US[2]), ("v", V)]:
-        pts = []
-        for k in range(N_CELLS + 1):
-            th = k * DELTA
-            lo, hi = bisect_r_point(u, th)
-            pts.append([lo, hi])
+        pts = rgrid_points(u)
         grids[key] = dict(u=u, points=pts)
         print(f"r-grid {key} (u={u}): r(0) in [{pts[0][0]:.9f},{pts[0][1]:.9f}], "
               f"r(pi/3) in [{pts[-1][0]:.9f},{pts[-1][1]:.9f}]", flush=True)
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(RGRID_FILE, "w") as f:
-        json.dump({"N": N_CELLS, "delta": DELTA, "grids": grids}, f, indent=1)
+        json.dump({"N": N_CELLS, "delta": DELTA, "grid": GRID_TAG,
+                   "grids": grids}, f, indent=1)
     print("wrote", RGRID_FILE, flush=True)
     return grids
 
@@ -186,29 +233,29 @@ def kappa_series(rI, xI):
     absA = I(-At.hi, -At.lo)
     return (I(2.0) * absA) / (rI * Bt)
 
-def kappa_logmean(rI, th_lo, th_hi):
-    """kappa via the factored log-mean formulas (valid for all r)."""
-    # c_j = cos(th-2pi j/3), s_j = sin(th-2pi j/3) over the th-cell
-    c = [cos_I(th_lo - 2 * math.pi * j / 3, th_hi - 2 * math.pi * j / 3)
-         for j in range(3)]
+def kappa_logmean(rI, th):
+    """kappa via the factored log-mean formulas (valid for all r); th is
+    the iv hull of the theta-cell."""
+    # c_j = cos(th-2pi j/3) over the th-cell, shifts formed with iv.pi
+    c = [cos_I(th - 2 * j * iv.pi / 3) for j in range(3)]
     A = I(1.0) + I(2.0) * rI * c[2]
     B = I(1.0) + I(2.0) * rI * c[1]
     C = I(1.0) + I(2.0) * rI * c[0]
     assert A.lo > 0 and B.lo > 0 and C.lo > 0, f"non-positive p factor: {A} {B} {C}"
     LAB = logmean_I(A, B)
     LBC = logmean_I(B, C)
-    sin_mid = sin_I(PI3 - th_hi, PI3 - th_lo)      # sin(pi/3 - th)
-    sin_th = sin_I(th_lo, th_hi)                    # sin(th)
-    sin_p3 = sin_I(PI3 + th_lo, PI3 + th_hi)        # sin(pi/3 + th)
+    sin_mid = sin_I(PI3_IV - th)                    # sin(pi/3 - th)
+    sin_th = sin_I(th)                              # sin(th)
+    sin_p3 = sin_I(PI3_IV + th)                     # sin(pi/3 + th)
     # Btilde = 2r*sqrt3*[c0*sin(pi/3-th)/L(B,C) - c2*sin(th)/L(A,B)]
     term1 = c[0] * sin_mid / LBC
     term2 = c[2] * sin_th / LAB
-    Bt = I(2.0) * rI * I(SQ3) * (term1 - term2)
+    Bt = I(2.0) * rI * SQ3_I * (term1 - term2)
     assert Bt.lo > 0, f"Btilde not positive (logmean route): {Bt}"
     # kappa = sqrt3*[1/L(A,B) - 1/L(B,C)] / (Btilde*sin(pi/3+th))
     num = I(1.0) / LAB - I(1.0) / LBC
     assert num.lo > 0, f"kappa numerator not positive: {num}"
-    return (I(SQ3) * num) / (Bt * sin_p3)
+    return (SQ3_I * num) / (Bt * sin_p3)
 
 
 # ------------------------------------------------------------- cell enclosure
@@ -222,21 +269,21 @@ def enclose_S(u_key, u, grids):
     worst = None
     t0 = time.time()
     for i in range(N_CELLS):
-        thP_lo, thP_hi = i * DELTA, (i + 1) * DELTA
-        # rP over the cell: r decreasing => [r(th_hi).lo, r(th_lo).hi]
+        thP = cell(i)
+        # rP over the cell: r decreasing => [r_lo(T_{i+1}), r_hi(T_i)]
         rP = I(nextafter(gu[i + 1][0], -inf), nextafter(gu[i][1], inf))
-        xP = cos_I(3 * thP_lo, 3 * thP_hi)
+        xP = cos_I(3 * thP)
         kP = kappa_series(rP, xP)
         assert kP.lo > 0
         for j in range(N_CELLS - i):
-            thQ_lo, thQ_hi = j * DELTA, (j + 1) * DELTA
+            thQ = cell(j)
             rQ = I(nextafter(gv[j + 1][0], -inf), nextafter(gv[j][1], inf))
             R = rP * rQ
-            # Phi in [(i+j)*delta, (i+j+2)*delta]; x_Phi = cos(3*Phi)
-            xPhi = cos_I(3 * (i + j) * DELTA, 3 * (i + j + 2) * DELTA)
+            # Phi = thP + thQ over the two cells; x_Phi = cos(3*Phi)
+            xPhi = cos_I(3 * (thP + thQ))
             kR = kappa_series(R, xPhi)
             assert kR.lo > 0
-            kQ = kappa_logmean(rQ, thQ_lo, thQ_hi)
+            kQ = kappa_logmean(rQ, thQ)
             assert kQ.lo > 0
             S = rP * (kR / kQ) + rQ * (kR / kP)
             assert S.lo > 0
@@ -257,9 +304,8 @@ def enclose_S(u_key, u, grids):
 def main():
     assert check_tail_bounds()
     only = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if os.path.exists(RGRID_FILE):
-        with open(RGRID_FILE) as f:
-            grids = json.load(f)["grids"]
+    grids = load_rgrids()
+    if grids is not None:
         print("loaded r-grids from", RGRID_FILE, flush=True)
     else:
         grids = build_rgrids()

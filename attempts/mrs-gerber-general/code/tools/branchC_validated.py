@@ -24,7 +24,8 @@ b_n = sum_j cos phi_j cos^n phi_j = sum_m beta[n,m] cos(3m th),
 alpha/beta exact rationals (binomial formula), and
 Atilde = sum_n (-1)^(n+1) 2^n r^n/n * sum_m alpha[n,m] U_{m-1}(x),
 Btilde = sum_n (-1)^(n+1) 2^n r^n/n * sum_m beta[n,m] T_m(x),
-U/T Chebyshev polynomials. Tails bounded rigorously (see report).
+U/T Chebyshev polynomials. Tails bounded rigorously for all n (see
+check_tail_bounds for the analytic coefficient bound).
 
 Enclosure pipeline per corner point u:
   1. s0 enclosed by mpmath.iv bisection on phi(t)=v (nats).
@@ -55,7 +56,35 @@ from scipy.optimize import brentq
 from mpmath import mp, mpf, iv
 
 mp.dps = 80
-LN2 = math.log(2.0)
+# mpmath.iv has its own precision (default 53 bits); raise it so that
+# enclosures of pi, sqrt(3), cos, log at cell endpoints are ~1e-50 wide.
+iv.dps = 50
+
+
+def fdown(x):
+    """Largest float64 <= x (x an mpf or iv endpoint)."""
+    f = float(x)
+    return nextafter(f, -inf) if mpf(f) > mpf(x) else f
+
+
+def fup(x):
+    """Smallest float64 >= x (x an mpf or iv endpoint)."""
+    f = float(x)
+    return nextafter(f, inf) if mpf(f) < mpf(x) else f
+
+
+def dec(u):
+    """Decimal string of a parameter given as a float literal (1.4920 ->
+    '1.492'), so that targets are the decimal values, not binary64 ones."""
+    return u if isinstance(u, str) else repr(u)
+
+
+def target_iv(u):
+    """iv enclosure of a parameter: an iv interval is used as is; a float
+    or string is read as its decimal value."""
+    if isinstance(u, type(iv.mpf(0))):
+        return u
+    return iv.mpf(dec(u))
 
 N_SERIES = 60          # series truncation order
 DTHETA = 0.01          # theta-cell width (rad)
@@ -83,14 +112,35 @@ def coeffs(N):
 ALPHA, BETA = coeffs(N_SERIES)
 
 def check_tail_bounds():
-    """Verify (exactly) the per-n bounds used for the tails:
-    S_alpha(n) = sum_m |alpha|*m <= (n+1)(n+4)/12,
-    S_beta(n)  = sum_m |beta|    <= (n+7)/2."""
+    """Tail bounds, valid for ALL n >= 1 (analytic, not a finite check).
+
+    Lemma. With S_alpha(n) = sum_m |alpha[n,m]|*m and
+    S_beta(n) = sum_m |beta[n,m]|,
+        S_alpha(n) <= (n+1)/2   and   S_beta(n) <= 3/2   for every n >= 1.
+    Proof. In coeffs(), every alpha[n,.] and beta[n,.] is a signed sum of
+    the weights pre_k = 3*C(n,k)/2^(n+1), k = 0..n, and weight pre_k is
+    used at most ONCE per family: it is attached to m in {n-2k+1, n-2k-1}
+    only when 3 | m, and these two integers differ by 2, so at most one
+    is divisible by 3. By the triangle inequality
+        sum_m |alpha[n,m]|, sum_m |beta[n,m]|  <=  sum_k pre_k = 3/2.
+    Every index satisfies 3*m = |n-2k+-1| <= n+1, so m <= (n+1)/3 and
+    S_alpha(n) <= (n+1)/3 * 3/2 = (n+1)/2.                          QED
+    Consequences used by tail_A/tail_B (q = 2 r_hi < 1, x in [-1,1],
+    |U_{m-1}(x)| <= m, |T_m(x)| <= 1):
+      |n-th Atilde term| <= q^n S_alpha(n)/n <= q^n (n+1)/(2n) <= q^n n/6
+          for n >= 4  (n^2 >= 3n+3),
+      |n-th Btilde term| <= q^n S_beta(n)/n  <= q^n 3/(2n)    <= q^n
+          for n >= 2,
+    so the tails beyond N_SERIES = 60 are bounded by tail_A/tail_B.
+    (The weaker bounds S_alpha(n) <= n+1 <= (n+1)(n+4)/12 for n >= 8 and
+    S_beta(n) <= 3 also suffice.) The loop below is only a sanity check
+    of the coefficient table against the lemma; it is not the proof."""
+    assert N_SERIES >= 4
     for n in range(1, N_SERIES + 1):
         sa = sum(abs(ALPHA.get((n, m), Fr(0))) * m for m in range(1, (n + 4) // 3 + 2))
         sb = sum(abs(BETA.get((n, m), Fr(0))) for m in range(0, (n + 4) // 3 + 2))
-        assert sa <= Fr((n + 1) * (n + 4), 12), (n, sa)
-        assert sb <= Fr(n + 7, 2), (n, sb)
+        assert sa <= Fr(n + 1, 2), (n, sa)
+        assert sb <= Fr(3, 2), (n, sb)
     return True
 
 # ------------------------------------------------- float64 interval arithmetic
@@ -179,18 +229,21 @@ def cheb_T(m, x):
 
 def tail_A(q):
     """Rigorous upper bound on |Atilde - Atilde_N|, q=2*r_hi<1.
-    term_n <= q^n * n/6 for n>=6 (see report); tail = (1/6) sum_{n>N} n q^n
-    = (1/6) q^(N+1) ((N+1) - N q)/(1-q)^2, computed with outward rounding."""
+    term_n <= q^n * n/6 for n>=4 (check_tail_bounds); tail = (1/6) sum_{n>N}
+    n q^n = (1/6) q^(N+1) ((N+1) - N q)/(1-q)^2, evaluated in mpmath.iv and
+    rounded up to float64."""
     N = N_SERIES
-    qq = q
-    val = (qq ** (N + 1)) * ((N + 1) - N * qq) / (1 - qq) ** 2 / 6.0
-    return nextafter(nextafter(val, inf), inf)
+    qq = iv.mpf(q)
+    val = (qq ** (N + 1)) * ((N + 1) - N * qq) / (1 - qq) ** 2 / 6
+    return fup(val.b)
 
 def tail_B(q):
-    """Rigorous upper bound on |Btilde - Btilde_N|: term_n <= q^n for n>=7."""
+    """Rigorous upper bound on |Btilde - Btilde_N|: term_n <= q^n for n>=2
+    (check_tail_bounds); tail = q^(N+1)/(1-q), iv-evaluated, rounded up."""
     N = N_SERIES
-    val = (q ** (N + 1)) / (1 - q)
-    return nextafter(nextafter(val, inf), inf)
+    qq = iv.mpf(q)
+    val = (qq ** (N + 1)) / (1 - qq)
+    return fup(val.b)
 
 def Atilde_I(r, x, q):
     maxm = max(MAXM.values())
@@ -250,28 +303,29 @@ def phi_iv(t_iv):
 
 def bisect_iv(func, lo, hi, target, iters=120):
     """Return (lo,hi) floats with func(lo)<target<func(hi) verified by
-    interval evaluation at the endpoints (func monotone increasing)."""
+    interval evaluation at the endpoints (func monotone increasing).
+    target is an iv interval (the comparison is against its endpoints)."""
     flo, fhi = float(lo), float(hi)
     for _ in range(iters):
         mid = (flo + fhi) / 2
         fmid = func(iv.mpf(mid))
-        if fmid.b < target:
+        if fmid.b < target.a:
             flo = mid
-        elif fmid.a > target:
+        elif fmid.a > target.b:
             fhi = mid
         else:
             break
     # verify straddle at the returned endpoints
-    assert func(iv.mpf(flo)).b < target, "lo straddle failed"
-    assert func(iv.mpf(fhi)).a > target, "hi straddle failed"
+    assert func(iv.mpf(flo)).b < target.a, "lo straddle failed"
+    assert func(iv.mpf(fhi)).a > target.b, "hi straddle failed"
     return flo, fhi
 
 def s0_interval(v_bits):
     """Enclose s0 = 1-3t(v), t solving phi(t)=v (nats). Returns (lo,hi) floats."""
-    target = mp.mpf(v_bits) * mp.log(2)
+    target = target_iv(v_bits) * iv.log(2)
     tlo, thi = bisect_iv(lambda t: phi_iv(t), 1e-9, 1 / 3 - 1e-9, target)
-    # s0 = 1-3t : t in [tlo,thi] => s0 in [1-3thi, 1-3tlo]
-    return (nextafter(1 - 3 * thi, -inf), nextafter(1 - 3 * tlo, inf)), (tlo, thi)
+    # s0 = 1-3t : t in [tlo,thi] => s0 in [1-3thi, 1-3tlo]  (iv, rounded out)
+    return (fdown((1 - 3 * iv.mpf(thi)).a), fup((1 - 3 * iv.mpf(tlo)).b)), (tlo, thi)
 
 # ------------------------------------------------------------- float64 helpers
 def H_float(p):
@@ -322,9 +376,12 @@ def bisect_point_r(u, th):
     """Rigorous enclosure of r solving h(r,th)=u at a FIXED theta (point
     evaluations, mpmath dps=80, error <1e-70; bisection gap >> that).
     h is strictly decreasing in r (crude-box check), so the root is unique.
-    Returns (lo,hi) with h(lo,th)>u>h(hi,th), verified with 1e-60 slack."""
-    target = mp.mpf(u)
-    lo, hi = mp.mpf("1e-9"), mp.mpf("0.5")  # r_max(theta)>=1/2 for all theta
+    Returns (lo,hi) with h(lo,th)>u>h(hi,th), verified with 1e-60 slack.
+    th may be an mpf (e.g. mp.pi/3); u is read as its decimal value."""
+    target = mp.mpf(dec(u))
+    # r_max(theta) >= 1/2 for all theta, with equality at theta = pi/3, where
+    # p_2 = (1-2r)/3 vanishes at r = 1/2; stay just below so log p_2 is finite
+    lo, hi = mp.mpf("1e-9"), mp.mpf("0.5") - mp.mpf("1e-12")
     assert h_mp(lo, th) > target and h_mp(hi, th) < target
     for _ in range(100):
         mid = (lo + hi) / 2
@@ -339,21 +396,27 @@ def bisect_point_r(u, th):
 def cell_r_enclosure(u, th_lo, th_hi, h2max, r_box):
     """Enclose r(theta) for theta in [th_lo,th_hi] by a MEAN-VALUE straddle:
     h(r,theta) = h(r,th_m) +- h2max*(dtheta/2) (h smooth in theta, |h2|<=h2max
-    over the box). Check h(a,th_m)-W > u > h(b,th_m)+W with 80-digit point
+    over the box). Check h(a,th_m)-W > u > h(b,th_m)+W with mpmath.iv
     evaluations; with h strictly decreasing in r (Btilde>0 over the box,
     checked per-u), the unique root r(theta) lies in [a,b] for all theta
     in the cell. This avoids the dependency blow-up of naive interval
     evaluation of h over a theta-cell (individual -p log p terms vary
-    O(r*dtheta) while their sum varies only O(r^3*dtheta))."""
-    th_m = 0.5 * (th_lo + th_hi)
-    r_m = r_of_u_float(u, th_m)
-    W = h2max * (th_hi - th_lo) / 2 + mp.mpf("1e-60")
-    target = mp.mpf(u)
+    O(r*dtheta) while their sum varies only O(r^3*dtheta)).
+    th_lo/th_hi may be floats or mpf. th_m is an iv interval; W bounds
+    h2max*|theta - t| over theta in the cell and t in th_m (iv), h2max is
+    a rigorous float upper bound, and u is an iv enclosure of the
+    decimal parameter."""
+    th_m = iv.mpf((mp.mpf(th_lo) + mp.mpf(th_hi)) / 2)
+    r_m = r_of_u_float(u, float(th_m.mid))
+    D = iv.mpf([mp.mpf(th_lo), mp.mpf(th_hi)]) - th_m
+    W = (iv.mpf(h2max) * max(abs(mp.mpf(D.a)), abs(mp.mpf(D.b)))).b
+    U = target_iv(u)
     def straddles(a, b):
         if a <= 0 or b <= 0:
             return False
         assert a >= r_box[0] and b <= r_box[1], "trial [a,b] left the r-box"
-        return h_mp(a, th_m) - W > target and h_mp(b, th_m) + W < target
+        return (h_iv(iv.mpf(a), th_m).a - W > U.b
+                and h_iv(iv.mpf(b), th_m).b + W < U.a)
     eps = 1e-6
     while not straddles(r_m - eps, r_m + eps):
         eps *= 2
@@ -379,9 +442,9 @@ def enclose_K(u, s0_iv):
     # monotone decreasing in theta, so r(theta) in [r(pi/3), r(0)],
     # enclosed by rigorous point bisection; widen the box by 5% so the
     # per-cell trial intervals [a,b] stay inside it. ---
-    assert h_mp(0.35, 0.0) < mp.mpf(u) - mp.mpf("1e-9"), "crude upper r bound fails"
-    assert h_mp(0.001, math.pi / 3) > mp.mpf(u) + mp.mpf("1e-9"), "crude lower r bound fails"
-    r60_lo, r60_hi = bisect_point_r(u, math.pi / 3)
+    assert h_mp(0.35, 0.0) < mp.mpf(dec(u)) - mp.mpf("1e-9"), "crude upper r bound fails"
+    assert h_mp(0.001, mp.pi / 3) > mp.mpf(dec(u)) + mp.mpf("1e-9"), "crude lower r bound fails"
+    r60_lo, r60_hi = bisect_point_r(u, mp.pi / 3)
     r0_lo, r0_hi = bisect_point_r(u, 0.0)
     span = r0_hi - r60_lo
     r_box = I(r60_lo - 0.05 * span, r0_hi + 0.05 * span)
@@ -393,22 +456,28 @@ def enclose_K(u, s0_iv):
     assert At_box.hi < 0, f"Atilde not negative over box: {At_box}"
     assert Bt_box.lo > 0, f"Btilde not positive over box: {Bt_box}"
     # |h2| (bits/rad) <= (2 r_hi/(3 ln2)) * max|Atilde| ; h2=(2r/3)A/ln2
-    h2max = (2 * r_box.hi / (3 * LN2)) * (-At_box.lo)
+    # (A = sin(3th)*Atilde, |sin| <= 1), evaluated in iv and rounded up.
+    h2max = fup((iv.mpf(2) * iv.mpf(r_box.hi) / (3 * iv.log(2))
+                 * iv.mpf(-At_box.lo)).b)
     cells = []
     ncell = int(math.ceil((math.pi / 3) / DTHETA))
+    # the last cell ends at the UPPER endpoint of an iv enclosure of pi/3
+    # (fl(pi/3) < pi/3 would leave a sliver uncovered)
+    PI3_HI = mp.mpf((iv.pi / 3).b)
+    assert (ncell - 1) * DTHETA < PI3_HI <= ncell * DTHETA
     min_K_lo = inf
     min_B_lo = inf
     worst = None
     for i in range(ncell):
         th_lo = i * DTHETA
-        th_hi = min((i + 1) * DTHETA, math.pi / 3)
+        th_hi = (i + 1) * DTHETA if i < ncell - 1 else PI3_HI
         a, b, r_m, eps = cell_r_enclosure(u, th_lo, th_hi, h2max, (r_box.lo, r_box.hi))
         assert a >= r_box.lo and b <= r_box.hi, "cell r-interval left the box"
         r = I(nextafter(a, -inf), nextafter(b, inf))
-        # x = cos(3 theta) over the cell: cos decreasing on [0,pi]
-        x_iv = iv.cos(iv.mpf([mpf(3 * th_lo), mpf(3 * th_hi)]))
-        x = I(float(x_iv.a), float(x_iv.b))
-        x = I(nextafter(x.lo, -inf), nextafter(x.hi, inf))
+        # x = cos(3 theta) over the cell, 3*theta formed in iv (no float
+        # rounding of the cell endpoints), converted outward
+        x_iv = iv.cos(3 * iv.mpf([mpf(th_lo), mpf(th_hi)]))
+        x = I(fdown(x_iv.a), fup(x_iv.b))
         rho = I(s0_lo, s0_hi) * r
         q = 2 * r.hi
         assert q < 1
@@ -423,8 +492,8 @@ def enclose_K(u, s0_iv):
         min_B_lo = min(min_B_lo, Bt_r.lo, Bt_rho.lo)
         if K.lo < min_K_lo:
             min_K_lo = K.lo
-            worst = (th_lo, th_hi, a, b, K.lo, K.hi)
-        cells.append(dict(th_lo=th_lo, th_hi=th_hi, r_lo=a, r_hi=b,
+            worst = (th_lo, float(th_hi), a, b, K.lo, K.hi)
+        cells.append(dict(th_lo=th_lo, th_hi=float(th_hi), r_lo=a, r_hi=b,
                           K_lo=K.lo, K_hi=K.hi, B_lo=min(Bt_r.lo, Bt_rho.lo)))
     return dict(u=u, s0=[s0_lo, s0_hi], n_cells=len(cells),
                 r_box=[r_box.lo, r_box.hi],
