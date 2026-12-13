@@ -27,8 +27,7 @@ the values on its incoming edges.
 Then $C_{\mathrm{sc}}(\mathcal{N}) \le C_{\mathrm{vec}}(\mathcal{N})$. A $(k, n)$ code is exactly a scalar linear code on the network in which each message is split into
 $k$ sub-messages and each edge into $n$ parallel edges, so the two capacities differ only in whether messages may be split.
 
-**Problem.** Prove or disprove: $\sup_{\mathcal{N}} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N}) < \infty$, the supremum over all networks with $C_{\mathrm{sc}}(\mathcal{N}) > 0$. If the supremum is
-infinite, determine the growth of $\max_{|V(\mathcal{N})| \le V} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N})$ as a function of the number of nodes $V$.
+**Problem.** Restricting to networks $\mathcal{N}$ with $0 < C_{\mathrm{sc}}(\mathcal{N}) \le C_{\mathrm{vec}}(\mathcal{N}) \le 1$ (without the upper bound $C_{\mathrm{vec}}(\mathcal{N}) \le 1$, defining $C_{\mathrm{sc}}$ via $(1, n)$ codes caps $C_{\mathrm{sc}} \le 1$ and makes the ratio trivially unbounded via parallel links), prove or disprove: $\sup_{\mathcal{N}} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N}) < \infty$. If the supremum is infinite, determine the growth of $\max_{|E(\mathcal{N})| + |\mathcal{M}(\mathcal{N})| \le N} C_{\mathrm{vec}}(\mathcal{N}) / C_{\mathrm{sc}}(\mathcal{N})$ as a function of the network size (number of edges plus messages).
 
 This is one formalization of the source question, which compares the maximum symmetric rates of vector-linear and scalar
 linear codes over arbitrary fields; the definition of $C_{\mathrm{sc}}$ through $(1, n)$ codes is ours.
@@ -74,5 +73,5 @@ hierarchy.
 - M. Médard, M. Effros, T. Ho, and D. Karger, "On coding for non-multicast networks," Proc. Allerton Conf., 2003.
 - R. Dougherty, C. Freiling, and K. Zeger, "Insufficiency of linear coding in network information flow," IEEE Trans. Inf. Theory, 2005.
 - J. Ebrahimi and C. Fragouli, "Algebraic algorithms for vector network coding," IEEE Trans. Inf. Theory, 2011.
-- Q. T. Sun, Yang, Li, and R. W. Yeung, "The sufficiency of scalar linear network coding / Vector linear network coding," IEEE Trans. Inf. Theory, 2015 (title as given in the source).
+- Q. T. Sun, X. Yang, C. Long, X. Yin, and Z. Li, "On vector linear solvability of multicast networks," *IEEE Trans. Commun.*, 2016 (correcting an earlier garbled citation to Sun et al. 2015).
 - J. Connelly and K. Zeger, "Linear network coding over rings, Parts I and II," IEEE Trans. Inf. Theory, 2018.

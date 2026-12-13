@@ -65,7 +65,8 @@ settled (catalog entry `binary-symmetric-z-interference-channel`).
   `gaussian-interference-channel` for the precise statement and alternative proofs.
 - **Approximate capacity.** Han–Kobayashi schemes achieve within one bit of the capacity region
   (Etkin–Tse–Wang 2008).
-- **Open gap.** For $\mu \in (0, 1)$ the Han–Kobayashi inner bound (even with Gaussian inputs and
+- **Known boundary arcs beyond $\mu \ge 1$.** Writing $g = a^2 \in (0, 1)$, $F_\mu(P_1, P_2, a)$ is in fact already known for $\mu \ge \frac{g(1 + P_1)}{1 + g P_1}$ (Sato/Kramer; note this extends below $\mu = 1$) and for $\mu \le 1/\lambda_2$ (Gohari, Nair, and Ng, *Proc. IEEE ISIT* 2021, Prop. 1). Only an interior window of $\mu$ remains open.
+- **Open gap.** In that remaining interior window of $\mu \in (0, 1)$, the Han–Kobayashi inner bound (even with Gaussian inputs and
   time-sharing) does not match the outer bounds of Costa, Etkin–Tse–Wang, and Kramer, leaving up to
   a $\frac12$-bit gap; whether Gaussian inputs maximize the Han–Kobayashi region is open
   (Costa 1985; Etkin–Tse–Wang 2008; Sason 2004).

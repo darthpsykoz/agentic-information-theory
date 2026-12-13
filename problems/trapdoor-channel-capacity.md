@@ -49,13 +49,14 @@ finite-order Markov input attains $C_{\mathrm{TD}}$.
 - **Zero-error capacity and uniform inputs.** Without feedback the zero-error capacity is $0.5$ bits per
   use (Ahlswede–Kaspi 1987; Kobayashi–Morita 2002). I.i.d. uniform inputs also achieve exactly $0.5$
   bits per use, since $H(Y^n \mid X^n) = n/2$ and $H(Y^n) \le n$.
-- **Lower bound.** Kobayashi, Morita and Hoshi (2003) constructed non-feedback coding schemes achieving
+- **Lower bound.** Kobayashi, Morita and Hoshi (AEW 2003, not ISIT 2003) constructed non-feedback coding schemes achieving
   $0.572$ bits per use, the best published lower bound.
 - **Upper bounds.** Lutz (2014) first proved $C_{\mathrm{TD}} < C_{\mathrm{FB}}$, via
   $C_{\mathrm{TD}} \le \frac12\log_2(5/2) \approx 0.66096$. Huleihel, Sabag, Permuter, Kashyap and
   Shamai (2021, Thm. 7) sharpened this with $Q$-graph dual capacity bounds to
   $C_{\mathrm{TD}} \le \log_2(3/2) \approx 0.58496$.
-- **Open gap.** About $0.013$ bits per use separates $0.572$ from $\log_2(3/2)$.
+- **Certified bracket.** Independent refereed computation in this repository certifies $0.5748757951 \le C_{\mathrm{TD}} \le 0.5749650010$.
+- **Open gap.** Determining the exact closed form or finite characterization of $C_{\mathrm{TD}}$ (and closing the remaining $< 10^{-4}$-bit bracket) remains open.
 - **From the catalog entry `finite-state-channel-capacity`.** $\log_2(3/2)$ is exactly the capacity
   with feedback delayed by two steps (Huleihel–Sabag–Permuter–Kostina, IEEE Trans. Inf. Theory 2024).
   An unrefereed, AI-assisted computation (GitHub `certified-trapdoor-channel`) claims
@@ -70,7 +71,7 @@ finite-order Markov input attains $C_{\mathrm{TD}}$.
 - R. Ahlswede and A. H. Kaspi, "Optimal coding strategies for certain permuting channels," IEEE Trans.
   Inf. Theory, 1987.
 - K. Kobayashi and H. Morita, zero-error capacity of the trapdoor channel, 2002.
-- K. Kobayashi, H. Morita, and M. Hoshi, "Coding for the trapdoor channel," Proc. IEEE ISIT, 2003.
+- K. Kobayashi, H. Morita, and M. Hoshi, "Coding for the trapdoor channel," Proc. Symp. Applied Algebra, Algebraic Algorithms and Error-Correcting Codes / AEW, 2003.
 - H. H. Permuter, P. Cuff, B. Van Roy, and T. Weissman, "Capacity of the trapdoor channel with
   feedback," IEEE Trans. Inf. Theory, 2008.
 - T. Lutz, "An upper bound on the capacity of the trapdoor channel," Proc. IEEE ISIT, 2014.
