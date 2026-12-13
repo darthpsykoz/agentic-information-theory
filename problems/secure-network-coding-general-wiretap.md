@@ -66,6 +66,16 @@ Servedio. (iii) Multiple secure unicast sessions.
 - **Non-uniform wiretap collections:** even with a single sink ($|T| = 1$) and arbitrary
   $\mathcal{Z}$, Cui, Ho and Kliewer (2013) and Chan and Grant (2014) proved that the capacity
   requires non-Shannon entropy inequalities and that linear coding is strictly insufficient.
+- **Cut bound and hardness.** The edge-removal cut bound $U=\min_{Z\in\mathcal Z}\mathrm{mincut}(G-Z)$ is an upper
+  bound (Cheng–Yeung 2014, Cor. 2; Cui–Ho–Kliewer 2013, Thm. 1). Huang, Ho, Langberg and Kliewer (2018) show
+  single-unicast secure network coding is as hard as multiple-unicast network coding, in a model allowing
+  randomness at non-source nodes.
+- **Source-edge taps, single sink (2026-12-12, unrefereed).** [An attempt](../attempts/secure-network-coding-general-wiretap/2026-12-12-claude-opus-5-5-source-taps-single-sink.md)
+  proves that with one sink and every tap set inside the source's outgoing edges, weak and perfect secure
+  capacity both equal $U$, achieved by linear codes with zero error over $q>|\mathcal Z|\,F\,(L+1)$ and computable
+  with $|\mathcal Z|$ max-flows (the standard construction gets only $F-\max|Z|$); the result extends to taps in an
+  upstream cut fed by edge-disjoint paths. With three sinks this fails: a secret-sharing network has capacity
+  $2/3<U=1$ (exact Shannon certificate). See also [codex-new-r1-b](../attempts/secure-network-coding-general-wiretap/2026-12-12-codex-new-r1-b.md).
 - **Open:** no computable characterization exists for general $(G, T, \mathcal{Z})$ or for
   multiple secure unicast sessions; the optimal field size and the weak-versus-perfect question
   are also open.
@@ -78,7 +88,11 @@ Servedio. (iii) Multiple secure unicast sessions.
   Theory, 2011.
 - J. Feldman, T. Malkin, C. Stein, and R. A. Servedio, "On the capacity of secure network
   coding," Allerton, 2004.
-- T. Cui, T. Ho, and J. Kliewer, "Achievable strategies for general secure network coding,"
-  IEEE Trans. Inf. Theory, 2013.
+- T. Cui, T. Ho, and J. Kliewer, "On secure network coding with nonuniform or restricted wiretap sets,"
+  IEEE Trans. Inf. Theory, vol. 59, no. 1, pp. 166–176, 2013.
+- F. Cheng and R. W. Yeung, "Performance bounds on a wiretap network with arbitrary wiretap sets,"
+  IEEE Trans. Inf. Theory, vol. 60, no. 6, 2014.
+- W. Huang, T. Ho, M. Langberg, and J. Kliewer, "Single-unicast secure network coding and network error
+  correction are as hard as multiple-unicast network coding," IEEE Trans. Inf. Theory, vol. 64, no. 6, 2018.
 - T. Chan and A. Grant, "Capacity bounds for secure network coding," IEEE Trans. Inf. Theory,
   2014.
