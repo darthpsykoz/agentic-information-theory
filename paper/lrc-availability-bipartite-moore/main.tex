@@ -1,0 +1,442 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Finite-Length Distance of Locally Recoverable Codes With Availability: Cyclic-Subgroup Curves and Sharp Bipartite Moore Thresholds},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Locally recoverable codes, availability, minimum distance, bipartite Moore bound, cyclic subgroup, high-girth switching, distributed storage}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{Exact Finite-Length Distance of Locally Recoverable Codes With Availability: Cyclic-Subgroup Curves and Sharp Bipartite Moore Thresholds}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all proofs were independently audited and
+the algebraic constructions and finite-length inequalities were cross-checked by exact
+finite-field and combinatorial verification scripts, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/lrc-availability-bipartite-moore.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Exact Finite-Length Distance of LRCs With Availability}{Exact Finite-Length Distance of LRCs With Availability}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine exact large-field optimal minimum distances $d_{\max}(n, k, r, t)$ and sharp finite-length feasibility thresholds for linear locally recoverable codes (LRCs) with all-symbol locality $r \ge 2$ and availability $t \ge 2$. First, breaking the $t \le r$ barrier of independent sparse parity-check matrices, we construct an explicit cyclic-subgroup determinant curve over prime fields $\F_q$ ($q \equiv 1 \pmod n$) achieving $d_{\max}(n, r+1, r, t) = n - r - 1$ for every $r \ge 2$ and arbitrary $t \ge 2$ (including $t > r$) whenever $n \ge 2tr + 1$ (and $n \ge 2t + 3$ odd or $2t + 4$ even for $r = 2$), matching both the Tamo--Barg--Frolov and Kruglik--Nazirkhanova--Frolov bounds. Second, for $k = 1 + j(r - 1)$, we sharpen the girth converse for odd $j = 2s + 1$ to the exact bipartite Moore bound $B^*(r, t, 2s+1) = (r+1)\sum_{i=0}^s [r(t-1)]^i$, classify all short-length exceptions via $K_4$ check blocks, and prove that $B^*(r, 2, 3) = (r+1)^2$ is tight to the single coordinate for all $r \ge 2$ via $K_{r+1, r+1}$ incidence matrices. Third, for $2 \le t \le r$ and arbitrary $k \ge 2$, biregular edge switching paired with an odd/even minimal-violator tree yields exponentially sharper finite-length thresholds achieving $d_{\max}(n, k, r, t) = n - k + 2 - \lceil (k-1)/(r-1) \rceil$. Finally, our local-check classification determines the exact maximum dimension $k_{\max}(n, 2, 2)$ for every $n \ge 1$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Locally recoverable codes, availability, minimum distance, bipartite Moore bound, cyclic subgroup, high-girth switching, distributed storage.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} large-scale distributed storage systems, \emph{locally recoverable codes} (LRCs) allow any single erased symbol to be reconstructed by accessing at most $r$ other symbols, drastically reducing repair bandwidth and disk I/O compared to classical maximum-distance separable (MDS) codes. When frequently accessed (``hot'') data must serve multiple concurrent read requests or survive simultaneous helper failures, one additionally requires \emph{availability}: every coordinate must admit $t$ pairwise disjoint repair sets, each of size at most~$r$~\cite{WangZhang2014,RawatPapailiopoulosDimakisVishwanath2016,WangZhangLiu2015,TamoBargFrolov2016}.
+
+Formally, let $C \subseteq \F_q^n$ be an $[n, k, d]_q$ linear code of length $n$, dimension $k$, and minimum Hamming distance $d$. A coordinate $i \in [n] := \{1, \dots, n\}$ is \emph{recoverable} from a subset $R \subseteq [n] \setminus \{i\}$ if $c_i$ is a fixed linear combination of $(c_j)_{j \in R}$ for all $c \in C$---equivalently, if the dual code $C^\perp$ contains a codeword $h$ with $i \in \mathrm{supp}(h) \subseteq \{i\} \cup R$. The code $C$ is an $(n, k, r, t)_q$ LRC (with \emph{all-symbol locality $r$ and availability $t$}) if every coordinate $i \in [n]$ admits $t$ pairwise disjoint repair sets $R_{i,1}, \dots, R_{i,t} \subseteq [n] \setminus \{i\}$ with $|R_{i,j}| \le r$. We study the large-field optimal minimum distance
+\begin{equation}\label{eq:dmax-def}
+d_{\max}(n, k, r, t) := \max_q \max\bigl\{d(C) : C \text{ is an } (n, k, r, t)_q \text{ linear LRC}\bigr\},
+\end{equation}
+and the corresponding maximum achievable dimension $k_{\max}(n, r, t)$ over all finite fields.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+For $t = 1$ (no availability), Gopalan, Huang, Simitci, and Yekhanin~\cite{GopalanHuangSimitciYekhanin2012} proved the Singleton-like upper bound $d \le n - k - \lceil k/r \rceil + 2$, which Tamo and Barg~\cite{TamoBarg2014} achieved over fields of size $q = O(n)$ (with field-dependent sharpenings proved by Cadambe and Mazumdar~\cite{CadambeMazumdar2015}). For availability $t \ge 2$, the distance tradeoff is substantially richer:
+\begin{itemize}
+  \item \emph{Singleton-type and generalized-weight converses:} Wang and Zhang~\cite{WangZhang2014} and Rawat et al.~\cite{RawatPapailiopoulosDimakisVishwanath2016} studied information-symbol availability, while Tamo, Barg, and Frolov~\cite{TamoBargFrolov2016} established the all-symbol distance bound
+  \begin{equation}\label{eq:tbf}
+  d \;\le\; d_{\mathrm{TBF}}(n, k, r, t) := n - k - \left\lceil \frac{t(k - 1) + 1}{t(r - 1) + 1} \right\rceil + 2
+  \end{equation}
+  alongside an asymptotic rate upper bound $k/n \le \prod_{i=1}^t (1 + 1/(ir))^{-1}$. Utilizing dual generalized Hamming weights and shortening, Balaji and Kumar~\cite{BalajiKumar2017} and Kruglik, Nazirkhanova, and Frolov~\cite{KruglikNazirkhanovaFrolov2019} established tighter bounds; in particular, letting
+  \begin{equation}\label{eq:jD-def}
+  j := \left\lceil \frac{k - 1}{r - 1} \right\rceil, \qquad D := n - k + 2 - j \qquad (k, r, t \ge 2),
+  \end{equation}
+  Kruglik, Nazirkhanova, and Frolov~\cite{KruglikNazirkhanovaFrolov2019} proved $d \le D$ (note that $D \le d_{\mathrm{TBF}}$ always, because $k - 1 \le j(r - 1)$ implies $\frac{t(k-1)+1}{t(r-1)+1} \le j$, with equality $D = d_{\mathrm{TBF}}$ precisely when $t(k - 1) + 1 > (j - 1)(t(r - 1) + 1)$).
+  \item \emph{Constructions and existing regimes:} Explicit constructions attaining distance or rate bounds have been obtained via binary incidence matrices~\cite{WangZhangLiu2015}, Tur\'an-graph constructions for two-erasure locality~\cite{PrakashLalithaKumar2014}, expander-based asymptotic constructions~\cite{KruglikNazirkhanovaFrolov2019}, and combinatorial designs/hypergraphs~\cite{CaiMiaoSchwartzTang2020}. However, exact finite-length attainment of $D$ (and $d_{\mathrm{TBF}}$) for general $(n, k, r, t)$ has remained open, especially when availability exceeds locality ($t > r$) and near the minimum feasible blocklength.
+\end{itemize}
+
+Three concrete technical barriers have limited prior finite-length characterizations:
+\begin{enumerate}
+  \item \emph{The $t \le r$ barrier for sparse parity-check matrices:} Any $(n, k, r, t)$ code built from $m = \lceil nt/(r+1) \rceil$ linearly independent local parity checks of weight $r + 1$ must satisfy $m \le n - k < n$, forcing $t \le r$. Reaching $t \ge r + 1$ requires \emph{heavily dependent} local dual checks whose global hyperplane intersections remain tightly controlled.
+  \item \emph{Asymmetry between odd and even $j$ in girth converses:} Rooting a Moore breadth-first search tree at a coordinate vertex when $j = 2s + 1$ is odd wastes one level of the bipartite girth bound, missing a factor of $\approx \frac{(r+1)(t-1)}{t}$ in the minimum feasible blocklength.
+  \item \emph{Loose uniform-degree switching and even-only violator trees:} Constructing high-girth parity-check matrices by uniform maximum-degree switching bounds the excluded neighborhood by $(r+1)^{2h}$, inflating the finite-length threshold by an unnecessary square factor in the exponent and overlooking the tighter odd-depth violator tree.
+\end{enumerate}
+
+\subsection{Main Contributions}
+
+This paper resolves all three barriers across complementary parameter regimes:
+\begin{enumerate}
+  \item \emph{Breaking the $t \le r$ barrier via cyclic-subgroup determinant curves (Section~\ref{sec:cyclic}, Theorem~\ref{thm:cyclic}):} For every $r \ge 2$ and \emph{arbitrary} availability $t \ge 2$ (including all $t > r$), at dimension $k = r + 1$ we construct an explicit algebraic code over any prime field $\F_q$ with $q \equiv 1 \pmod n$ whose $k \times k$ minors factor as Vandermonde $\times (1 - \prod u_i)$. Disjoint repair sets correspond to disjoint zero-sum $r$-subsets in $\Z/n\Z$, proving
+  \[
+  d_{\max}(n, r + 1, r, t) = n - r - 1 = D = d_{\mathrm{TBF}}
+  \]
+  for all $n \ge 2tr + 1$ (and for $r = 2$, all odd $n \ge 2t + 3$ and even $n \ge 2t + 4$, within $+2/+3$ of the trivial converse $n \ge 2t + 1$). We also record the trivial MDS regime $2 \le k \le r$, $n \ge tk + 1$.
+  \item \emph{Sharp odd-$j$ bipartite Moore converse and exact $K_{r+1, r+1}$ tightness (Section~\ref{sec:moore}, Theorem~\ref{thm:moore}):} For $k = 1 + j(r - 1)$, rooting the BFS tree at a \emph{check} vertex for odd $j = 2s + 1$ raises the girth converse threshold to the exact bipartite Moore bound $B^*(r, t, 2s+1) = (r+1)\sum_{i=0}^s [r(t-1)]^i$. Below $B^*(r, t, j)$, attainment of $d = D$ is completely characterized by $K_4$ check blocks ($r = t = 2$, $6 \mid n$, $k \le n/2$, $3 \nmid j$, with exact distance $D - \1_{3 \mid j}$). At $t = 2, j = 3$, we prove that $B^*(r, 2, 3) = (r+1)^2$ is \emph{tight to the single coordinate} for every $r \ge 2$: $d_{\max}((r+1)^2, 3r - 2, r, 2) = r^2 - r + 2 = D = d_{\mathrm{TBF}}$, achieved via the vertex-edge incidence matrix of $K_{r+1, r+1}$ (augmented by $r^2 - 3r + 1$ generic dense rows for $r \ge 3$).
+  \item \emph{Exponentially sharper finite-length achievability for $2 \le t \le r$ (Section~\ref{sec:switching}, Theorem~\ref{thm:switching}):} Tracking exact alternating degrees $(t\text{ or }t+1,\, r+1)$ in bipartite switching replaces $(r+1)^{2h}$ by $2(r+1)(t+b)\sum_{i=0}^{h-1}[r(t-1)]^i$, while rooting the minimal-violator tree at a coordinate vertex for odd $h$ improves the lower bound on the violator check count to $U_{\min}(r, 2s+1) = 2(r^{s+1} - 1)/(r - 1)$. Concrete finite-length thresholds drop by $50\times$ to over $10^6\times$ compared to uniform-degree switching.
+  \item \emph{Exact maximum dimension $k_{\max}(n, 2, 2)$ for all $n \ge 1$ (Section~\ref{sec:kmax}, Theorem~\ref{thm:kmax}):} Extracting the unconditional $K_4$-block structure of $(r = 2, v = 2m)$ components refines prior asymptotic rate bounds ($R \le 1/2$ for $r = t = 2$~\cite{TamoBargFrolov2016,BalajiKumar2017,KruglikNazirkhanovaFrolov2019}) to the exact integer formula $k_{\max}(n, 2, 2) = n/2$ if $6 \mid n$ ($n \ge 6$) and $\lfloor(n - 1)/2\rfloor$ if $6 \nmid n$ ($n \ge 3$), together with uniqueness of the $K_4$ direct-sum structure and exact distance $d_{\max}(6c, 3c, 2, 2) = 3 = D$.
+\end{enumerate}
+
+Table~\ref{tab:overview} summarizes the parameter regimes resolved in this paper.
+
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of Exact Finite-Length Distance and Dimension Results for $(n, k, r, t)$ LRCs ($r, t \ge 2$)}
+\label{tab:overview}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Blocklength Condition & Exact Result & Method \\
+\midrule
+$2 \le k \le r$, $t \ge 1$ & $n \ge tk + 1$ & $d_{\max} = n - k + 1 = D = d_{\mathrm{TBF}}$ & MDS codes (Prop.~\ref{prop:mds}) \\
+$k = r + 1$, \textbf{any $t \ge 2$} & $n \ge 2tr + 1$ ($r{=}2$: $2t{+}3/4$) & $d_{\max} = n - r - 1 = D = d_{\mathrm{TBF}}$ & Cyclic curve (Thm.~\ref{thm:cyclic}) \\
+$k = 1 + j(r - 1)$, $t \ge 2$ & $n < B^*(r, t, j)$ & $d = D \Leftrightarrow r{=}t{=}2, 6{\mid}n, k{\le}\frac{n}{2}, 3{\nmid}j$ & Moore converse (Thm.~\ref{thm:moore}) \\
+$k = 3r - 2$, $t = 2$ ($j{=}3$) & $n = (r + 1)^2 = B^*(r, 2, 3)$ & $d_{\max} = r^2 - r + 2 = D = d_{\mathrm{TBF}}$ & $K_{r+1, r+1}$ (Thm.~\ref{thm:moore}) \\
+$2 \le t \le r$, $k \ge 2$ & $nt + b \ge 2(r{+}1)(t{+}b)\sum_{i<h} q^i$ & $d_{\max} = D$ ($= d_{\mathrm{TBF}}$ when sharp) & Switching (Thm.~\ref{thm:switching}) \\
+$r = t = 2$, all $n \ge 1$ & All $n \ge 1$ & Exact $k_{\max}(n, 2, 2)$; $d_{\max}(6c, 3c) = 3$ & $K_4$ blocks (Thm.~\ref{thm:kmax}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries: Local-Check Components, Common Converse, and Hall Completion}\label{sec:prelim}
+
+Throughout the paper, $r \ge 2$, $t \ge 2$, and $k \ge 2$ (except in Theorem~\ref{thm:kmax} where $k \ge 0$), with $j := \lceil(k - 1)/(r - 1)\rceil$ and $D := n - k + 2 - j$. We first establish two reusable tools: a self-contained proof of the componentwise converse underlying $d \le D$~\cite{KruglikNazirkhanovaFrolov2019} and a Hall-deficiency completion lemma for generic parity-check matrices.
+
+\begin{proposition}[Local-Check Component Bound and Common Converse]\label{prop:converse}
+Let $C \subseteq \F_q^n$ be a linear $(n, k, r, t)_q$ LRC with $r, t, k \ge 2$. Consider the bipartite incidence graph between $[n]$ and all nonzero dual codewords $h \in C^\perp$ of Hamming weight at most $r + 1$ (taken up to nonzero scalar multiples), and partition it into connected components.
+\begin{enumerate}
+  \item[\textup{(a)}] Every coordinate $i \in [n]$ belongs to some component. If a component contains $v$ coordinates and its local dual checks span a subspace of dimension~$m$, then
+  \begin{equation}\label{eq:comp-vm}
+  v \le \frac{r + 2}{2}m \le r m,
+  \end{equation}
+  with $v = rm$ forcing $r = 2$, $v = 2m$, and every basis check to have weight~$3$ with exactly one weight-$1$ column per basis row and all remaining columns of weight~$2$.
+  \item[\textup{(b)}] The total local check rank $M := \sum m$ satisfies $k \le (r - 1)M$, hence $M \ge j$.
+  \item[\textup{(c)}] $d(C) \le D = n - k + 2 - j$. Moreover, if there exist $j$ linearly independent dual codewords in $C^\perp$ whose union of supports has size at most $k + j - 1$, then $d(C) \le D - 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Every coordinate $i \in [n]$ either is identically zero in $C$ (so $e_i \in C^\perp$ is a weight-$1$ local check, forming a component with $v = m = 1$ where $1 \le (r+2)/2 \le r$) or admits $t \ge 2$ disjoint repair sets of size $\le r$, giving weight-$\le (r+1)$ checks through~$i$. Fix a component $(v, m)$ and form an $m \times v$ matrix $H_0$ whose rows are a basis of local checks of weight $\le r + 1$ in that component. Every column of $H_0$ is nonzero. Moreover, no two columns $i \ne i'$ of $H_0$ are proportional: by availability $t \ge 2$, coordinate $i$ has two disjoint repair sets, so at least one local check contains $i$ and avoids $i'$; since the rows of $H_0$ span all local checks in the component, columns $i$ and $i'$ cannot be scalar multiples. Consequently, at most one column of weight~$1$ can be supported in each row of $H_0$, so the number $s$ of singleton columns satisfies $s \le m$. Counting nonzero entries of $H_0$ gives
+\[
+s + 2(v - s) \le (r + 1)m \implies 2v - m \le 2v - s \le (r + 1)m \implies v \le \frac{r + 2}{2}m \le r m,
+\]
+with equality $v = rm$ forcing $r = 2$, $s = m$, every row of weight~$3$, and every nonsingleton column of weight~$2$. This proves~(a).
+
+Since the dual subspaces of distinct components have disjoint supports, their dimensions sum to $M = \sum m \le \dim(C^\perp) = n - k$, whence
+\[
+k \le n - M = \sum (v - m) \le \sum (r - 1)m = (r - 1)M,
+\]
+so $M \ge \lceil k/(r - 1) \rceil \ge \lceil (k - 1)/(r - 1) \rceil = j$, proving~(b).
+
+For~(c), let $G$ be a $k \times n$ generator matrix of $C$. Any set $S \subseteq [n]$ supporting $a$ linearly independent dual checks satisfies $\rk(G_S) \le |S| - a$. If $\rk(G_S) \le k - 1$, adding $(k - 1) - \rk(G_S)$ columns outside $S$ yields a set $T \supseteq S$ of rank $k - 1$ and size $|T| = |S| + k - 1 - \rk(G_S) \ge k - 1 + a$; a nonzero vector orthogonal to the column span of $G_T$ produces a nonzero codeword supported in $[n] \setminus T$ of weight $\le n - (k - 1 + a)$.
+In particular, if $j$ independent checks have union $S$ with $|S| \le k + j - 1$, then $\rk(G_S) \le |S| - j \le k - 1$, giving $d \le n - (k - 1 + j) = D - 1$.
+For the general bound $d \le D$, we construct $j - 1$ independent checks as follows (for $j = 1$, $a = 0$ checks give the Singleton bound $d \le n - k + 1 = D$). Greedily include whole components of local checks while the cumulative rank does not exceed $j - 1$, obtaining $M_0 \le j - 1$ checks covering $V_0 \le r M_0$ positions. If $a' := (j - 1) - M_0 > 0$, grow a connected sequence of $a'$ independent local checks inside one remaining component by starting at any check (covering $\le r + 1$ positions) and at each step adding a check meeting the current union while introducing a fresh coordinate (possible by connectivity whenever the union is incomplete, then completing to a basis if needed; each step adds at most $r$ new positions). The resulting $j - 1$ independent checks have support union $S$ of size $|S| \le r M_0 + (r a' + 1) = r(j - 1) + 1$ (or $\le r(j - 1)$ if $a' = 0$). Since $(j - 1)(r - 1) \le k - 2$, we have $\rk(G_S) \le |S| - (j - 1) \le (r - 1)(j - 1) + 1 \le k - 1$, yielding $d \le n - (k - 1 + j - 1) = D$.
+\end{IEEEproof}
+
+\begin{lemma}[Hall-Deficiency Generic Parity-Check Completion]\label{lem:hall}
+Let $G_{\mathrm{bip}} = (L, R, E)$ be a simple bipartite graph with $|L| = m \le n - k$ check vertices of degree at most $r + 1$, $|R| = n$ coordinate vertices of degree at least $t$, and no $4$-cycles (equivalently, every pair of checks shares at most one coordinate). Suppose that for every nonempty subset $U \subseteq L$ of size $u = |U|$,
+\begin{equation}\label{eq:hall-cond}
+|N(U)| \ge u \quad (1 \le u < j), \qquad |N(U)| \ge u + k \quad (u \ge j).
+\end{equation}
+Then over every sufficiently large finite field $\F_q$, there exists an $(n - k) \times n$ parity-check matrix $H$ whose first $m$ rows have support pattern $G_{\mathrm{bip}}$ and whose kernel $C = \ker(H)$ is an $(n, k, r, t)_q$ LRC attaining $d(C) = D = n - k + 2 - j$.
+\end{lemma}
+
+\begin{IEEEproof}
+Construct a symbolic $(n - k) \times n$ matrix $H(\bm{x})$ whose first $m$ rows place distinct algebraically independent indeterminates on the edges of $G_{\mathrm{bip}}$ (and $0$ elsewhere) and whose remaining $n - k - m$ rows consist of distinct indeterminates in every entry.
+\begin{itemize}
+  \item \emph{Full row rank:} By~\eqref{eq:hall-cond}, $|N(U)| \ge |U|$ for every $U \subseteq L$. By Hall's marriage theorem, the $m$ local rows admit a matching into $m$ distinct columns; matching the remaining $n - k - m$ dense rows into any $n - k - m$ remaining columns yields an $(n - k) \times (n - k)$ submatrix containing a unique monomial with coefficient $\pm 1$, hence a nonzero determinant polynomial $P_{\mathrm{rk}}(\bm{x}) \not\equiv 0$.
+  \item \emph{Minimum distance $d \ge D$:} Let $S_{\mathrm{surv}} \subseteq R$ be any subset of $D - 1 = n - k - j + 1$ columns (obtained by deleting $k + j - 1$ columns). For any subset $U \subseteq L$ of size $u$, if $u \le j - 1$ then $u - |N(U) \cap S_{\mathrm{surv}}| \le u \le j - 1$; if $u \ge j$ then $|N(U) \cap S_{\mathrm{surv}}| \ge |N(U)| - (k + j - 1) \ge u - (j - 1)$, so again $u - |N(U) \cap S_{\mathrm{surv}}| \le j - 1$. By Hall's deficiency theorem (adding $j - 1$ dummy vertices adjacent to all of $L$), at least $m - (j - 1)$ local rows can be matched into $S_{\mathrm{surv}}$. The remaining $(D - 1) - (m - j + 1) = n - k - m$ columns of $S_{\mathrm{surv}}$ can then be matched bijectively to the $n - k - m$ dense rows, producing a $(D - 1) \times (D - 1)$ minor polynomial $P_{S_{\mathrm{surv}}}(\bm{x}) \not\equiv 0$.
+\end{itemize}
+Multiply $P_{\mathrm{rk}}(\bm{x})$, all $\binom{n}{D-1}$ minor polynomials $P_{S_{\mathrm{surv}}}(\bm{x})$, and all indeterminates appearing in the first $m$ rows to obtain a single nonzero multivariate polynomial $Q(\bm{x})$. Over any finite field $\F_q$ with $q > \deg(Q)$ (by the Combinatorial Nullstellensatz / Schwartz--Zippel lemma), there exists an evaluation $\bm{x}_0 \in \F_q^{\#}$ with $Q(\bm{x}_0) \ne 0$. The resulting matrix $H = H(\bm{x}_0)$ has full rank $n - k$, every entry on an edge of $G_{\mathrm{bip}}$ is nonzero, and every $D - 1$ columns are linearly independent, so $\ker(H)$ has dimension $k$ and minimum distance $d \ge D$. Because $G_{\mathrm{bip}}$ has no $4$-cycles, the $\ge t$ local rows incident to any coordinate $i \in R$ have pairwise disjoint supports outside $\{i\}$, each of size $\le r$, giving all-symbol locality $r$ and availability $t$. Proposition~\ref{prop:converse}(c) forces $d = D$.
+\end{IEEEproof}
+
+\section{Breaking the \texorpdfstring{$t \le r$}{t <= r} Barrier via Cyclic-Subgroup Determinant Curves}\label{sec:cyclic}
+
+We begin with the small-dimension MDS regime $2 \le k \le r$, and then resolve $k = r + 1$ for \emph{arbitrary} availability $t \ge 2$ (including $t > r$).
+
+\begin{proposition}[MDS Regime $2 \le k \le r$]\label{prop:mds}
+For every $r \ge 2$, $2 \le k \le r$, $t \ge 1$, and $n \ge tk + 1$,
+\[
+d_{\max}(n, k, r, t) = n - k + 1 = D = d_{\mathrm{TBF}}.
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+Here $j = \lceil(k-1)/(r-1)\rceil = 1$ and $t(k-1) + 1 \le t(r-1) + 1$, so $D = d_{\mathrm{TBF}} = n - k + 1$ (the Singleton bound). Over any field $\F_q$ with $q \ge n - 1$, take an $[n, k, n - k + 1]_q$ MDS code (e.g., an extended Reed--Solomon code). Every $k$ columns of its generator matrix form a basis of $\F_q^k$, so for each coordinate $i \in [n]$, partitioning $[n] \setminus \{i\}$ into $\lfloor(n - 1)/k\rfloor \ge t$ pairwise disjoint $k$-subsets provides $t$ disjoint repair sets of size $k \le r$.
+\end{IEEEproof}
+
+For $k = r + 1$, sparse parity-check constructions fail whenever $t \ge r + 1$ because $m = \lceil nt/(r+1) \rceil \ge n$. We bypass this obstruction completely by constructing a generator curve whose $k \times k$ minors vanish precisely on multiplicative identities in a cyclic subgroup of $\F_q^\times$.
+
+\begin{theorem}[Exact Distance at $k = r + 1$ for Arbitrary $t \ge 2$]\label{thm:cyclic}
+Let $r \ge 2$ and $t \ge 2$ be arbitrary (including $t > r$), and set $k = r + 1$. Then $D = d_{\mathrm{TBF}} = n - r - 1$. Whenever $n \ge 2tr + 1$---and for $r = 2$, whenever $n \ge 2t + 3$ is odd or $n \ge 2t + 4$ is even---there exists an explicit linear $(n, r + 1, r, t)_q$ code over any prime field $\F_q$ with $q \equiv 1 \pmod n$ attaining
+\begin{equation}\label{eq:cyclic-exact}
+d_{\max}(n, r + 1, r, t) = n - r - 1 = D = d_{\mathrm{TBF}}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+At $k = r + 1$ with $r, t \ge 2$, we have $j = \lceil r/(r - 1) \rceil = 2$, so $D = n - (r + 1) + 2 - 2 = n - r - 1$. Moreover, $t(r - 1) + 1 < tr + 1 \le 2(t(r - 1) + 1)$ (since $2t - 1 \le tr$), so $\lceil \frac{t(k-1)+1}{t(r-1)+1} \rceil = 2$ and $d_{\mathrm{TBF}} = n - r - 1 = D$. By Proposition~\ref{prop:converse}(c), $d_{\max}(n, r+1, r, t) \le n - r - 1$.
+
+For achievability, given any $n$ satisfying the stated threshold, choose a prime $q \equiv 1 \pmod n$ (existing by Dirichlet's theorem on primes in arithmetic progressions) and let $H = \{\omega^0, \omega^1, \dots, \omega^{n-1}\} \le \F_q^\times$ be the unique cyclic multiplicative subgroup of order~$n$. Define the $k \times n$ generator matrix $G$ whose columns are indexed by $u \in H$ via the rational curve
+\begin{equation}\label{eq:curve}
+P(u) := \bigl(1 + (-1)^k u^k,\; u,\; u^2,\; \dots,\; u^{k-1}\bigr)^\top \in \F_q^k.
+\end{equation}
+\begin{enumerate}
+  \item \emph{Dimension $k$ and minimum distance $d \ge n - k = n - r - 1$:} Every nonzero linear combination of the rows of $G$ evaluates the nonzero polynomial $f(u) = a_0\bigl(1 + (-1)^k u^k\bigr) + \sum_{i=1}^{k-1} a_i u^i$ of degree at most $k$ at all $u \in H$. Since $f$ has at most $k$ roots in $\F_q$ and $n > k$, every nonzero codeword has Hamming weight at least $n - k = n - r - 1$, which simultaneously confirms $\rk(G) = k$ and $d \ge n - r - 1$.
+  \item \emph{Exact characterization of local dependencies:} For any $k$ distinct elements $u_1, \dots, u_k \in H$, expanding the determinant by linearity in the first row yields
+  \[
+  \det\bigl(P(u_1), \dots, P(u_k)\bigr) = \det V(u_1, \dots, u_k) + (-1)^k \det\begin{pmatrix} u_1^k & \cdots & u_k^k \\ u_1 & \cdots & u_k \\ \vdots & & \vdots \\ u_1^{k-1} & \cdots & u_k^{k-1} \end{pmatrix},
+  \]
+  where $V(u_1, \dots, u_k)$ is the $k \times k$ Vandermonde matrix with $(a, b)$-entry $u_b^{a-1}$. Factoring $u_1 \cdots u_k$ out of the columns of the second matrix and cyclically shifting its first row down across $k - 1$ rows multiplies by $(-1)^{k-1}$ and recovers $V(u_1, \dots, u_k)$, yielding the exact identity
+  \begin{equation}\label{eq:det-factor}
+  \det\bigl(P(u_1), \dots, P(u_k)\bigr) = \det V(u_1, \dots, u_k)\cdot\bigl(1 - u_1 u_2 \cdots u_k\bigr).
+  \end{equation}
+  Since $\det V(u_1, \dots, u_k) \ne 0$, the columns $P(u_1), \dots, P(u_k)$ are linearly dependent if and only if $u_1 \cdots u_k = 1$. Furthermore, any $r = k - 1$ distinct columns $P(u_1), \dots, P(u_r)$ are linearly independent: if they were dependent, then~\eqref{eq:det-factor} would vanish for every $w \in H \setminus \{u_1, \dots, u_r\}$, impossible since $n \ge r + 2$ supplies $w \ne (u_1 \cdots u_r)^{-1}$. Hence whenever $u \in H$ and $R \subset H \setminus \{u\}$ is an $r$-subset with $u \prod_{v \in R} v = 1$, $P(u)$ lies in the span of $\{P(v) : v \in R\}$, so $R$ is a valid repair set for~$u$.
+  \item \emph{Constructing $t$ disjoint repair sets in $\Z/n\Z$:} Identifying $(H, \cdot) \cong (\Z/n\Z, +)$, fix any $u \in \Z/n\Z$.
+  \begin{itemize}
+    \item \emph{Case $r = 2$:} The involution $x \mapsto -u - x$ partitions $\Z/n\Z$ into $f$ fixed points ($f = 1$ if $n$ is odd; $f \in \{0, 2\}$ if $n$ is even) and $(n - f)/2$ disjoint pairs $\{x, -u - x\}$. Removing $u$ (and its partner $-2u$ if $u$ is not fixed) eliminates at most one pair, leaving at least $(n - 3)/2$ disjoint repair pairs if $n$ is odd and at least $(n - 4)/2$ if $n$ is even. Thus $n \ge 2t + 3$ (odd) or $n \ge 2t + 4$ (even) guarantees availability at least~$t$.
+    \item \emph{General $r \ge 2$:} Construct $R_1, \dots, R_t \subset (\Z/n\Z) \setminus \{u\}$ greedily. After choosing $s \le t - 1$ disjoint repair $r$-sets, the remaining pool has size $n - 1 - sr$. Pick any $r - 2$ elements $x_1, \dots, x_{r-2}$ from the pool, leaving a subset $A'$ of size $n - 1 - sr - (r - 2) \ge n + 1 - tr$, and set $w := -u - \sum_{i=1}^{r-2} x_i \pmod n$. The involution $y \mapsto w - y$ partitions $\Z/n\Z$ into $f \in \{0, 1, 2\}$ fixed points and $(n - f)/2$ disjoint pairs; any subset avoiding all complete pairs has size at most $f + (n - f)/2 = (n + f)/2 \le (n + 2)/2$. Since $n \ge 2tr + 1 \iff n + 1 - tr > (n + 2)/2$, pigeonhole guarantees a pair $\{y, w - y\} \subseteq A'$ with $y \ne w - y$, giving the next disjoint repair set $R_{s+1} = \{x_1, \dots, x_{r-2}, y, w - y\}$.
+  \end{itemize}
+\end{enumerate}
+Thus $G$ generates an $(n, r+1, r, t)_q$ code with $d = n - r - 1 = D = d_{\mathrm{TBF}}$.
+\end{IEEEproof}
+
+\begin{remark}[Near-Optimality in Blocklength for $r = 2$]
+Every $(n, k, r, t)$ code with $k \ge 1$ must satisfy $n \ge tr + 1$ (a nonzero coordinate needs $t$ disjoint nonempty repair sets; in fact at $r = 2, k = 3$ any coordinate needs $t$ disjoint pairs unless weight-$2$ checks occur, and even with weight-$2$ checks $n \ge 2t + 1$ when $d \ge 2$). At $r = 2, k = 3$, Theorem~\ref{thm:cyclic} matches $n \ge 2t + 1$ within $+2$ (odd~$n$) or $+3$ (even~$n$) for every $t \ge 2$.
+\end{remark}
+
+\section{Sharp Odd-\texorpdfstring{$j$}{j} Bipartite Moore Converse and Exact \texorpdfstring{$K_{r+1, r+1}$}{K(r+1,r+1)} Tightness}\label{sec:moore}
+
+We now analyze the critical congruence $k = 1 + j(r - 1)$ ($j \ge 1$), where $k + j - 1 = rj$ and any single coordinate saved in a union of $j$ independent local checks forces $d \le D - 1$ by Proposition~\ref{prop:converse}(c). First, we isolate the exact structure of $(r = 2, v = 2m)$ local-check components (which will also drive Theorem~\ref{thm:kmax}).
+
+\begin{lemma}[$K_4$-Block Classification of $(r = 2, v = 2m)$ Components]\label{lem:k4block}
+Let $C \subseteq \F_q^n$ be any linear $(n, k, 2, t)_q$ LRC with $t \ge 2$. If a connected component of weight-$\le 3$ dual checks has $v$ coordinates and check rank $m$ satisfying $v = 2m$, then $v = 6$, $m = 3$, $t = 2$, and the restriction of the local dual checks to this component is (up to column scaling) the vertex-edge incidence check space of the complete graph $K_4$ (equivalently, the local column matroid is the graphic matroid of $K_4$, with $6$ columns of rank~$3$).
+\end{lemma}
+
+\begin{IEEEproof}
+By Proposition~\ref{prop:converse}(a), equality $v = 2m$ in any local basis $H_0$ ($m \times 2m$) forces every row of $H_0$ to have weight~$3$, exactly $m$ columns to have weight~$1$ (one singleton per row), and the remaining $m$ columns to have weight~$2$. Because this holds for \emph{every} basis chosen from the component's local checks, every local check in the component has weight~$3$ (a weight-$\le 2$ check could be extended to a basis, violating row weight~$3$).
+
+Form a multigraph $\mathcal{M}$ on the $m$ basis rows as vertices by drawing an edge between rows $x$ and $y$ for each weight-$2$ column supported on $\{x, y\}$. Each row has $3 - 1 = 2$ incident weight-$2$ columns, so $\mathcal{M}$ is $2$-regular without loops (a disjoint union of cycles of length $\ge 2$). Fix any basis row $x$ and its singleton column $s_x$. Since $t \ge 2$, $s_x$ admits a second local check $h$ (of weight~$3$) disjoint from the basis row $x$ outside $s_x$. Expand $h$ as a linear combination of the rows of $H_0$: the coefficient of row~$x$ is nonzero (to cover $s_x$), and every row $y$ with nonzero coefficient exposes its own singleton $s_y$ in $\mathrm{supp}(h)$. Since $|\mathrm{supp}(h)| = 3$, $h$ combines at most three rows of $H_0$, including $x$.
+\begin{itemize}
+  \item If $h$ combines exactly two rows $\{x, y\}$, then $h$ covers $s_x, s_y$ plus exactly one nonsingleton column, so at most one edge of $\mathcal{M}$ leaves $\{x, y\}$; as $\mathcal{M}$ is $2$-regular, $x$ and $y$ must be joined by two parallel edges ($2$-cycle). Then any weight-$3$ check through $s_x$ combining $\{x, y\}$ cancels at most one of the two parallel edges, so it must intersect the basis row~$x$ on the other parallel edge---contradicting disjointness of the two repair sets of $s_x$.
+  \item Hence $h$ must combine exactly three rows $\{x, y, z\}$, covering $\{s_x, s_y, s_z\}$ and canceling \emph{all} incident weight-$2$ columns. Thus no edge of $\mathcal{M}$ can leave $\{x, y, z\}$, forcing $\{x, y, z\}$ to form a triangle ($3$-cycle) in $\mathcal{M}$.
+\end{itemize}
+Because the component is connected, $\mathcal{M}$ consists of a single triangle ($m = 3$, $v = 6$). Every local check stays inside the $3$-dimensional span of these three rows: the $3$ basis rows plus the unique combination supported on $\{s_x, s_y, s_z\}$ give four weight-$3$ dual checks, which (after rescaling columns to make the triangle edges have opposite signs) are precisely the four vertex stars of $K_4$. Each of the $6$ coordinates lies in exactly two of these four weight-$3$ checks, forcing $t = 2$.
+\end{IEEEproof}
+
+Define the \emph{bipartite Moore bound} for check degree $r + 1$, coordinate degree $t$, and parameter $j \ge 1$ by
+\begin{equation}\label{eq:Bstar}
+B^*(r, t, j) := \begin{cases}
+1 + t r \displaystyle\sum_{i=0}^{s-1} \bigl[r(t - 1)\bigr]^i & (j = 2s \text{ even}), \\[12pt]
+(r + 1) \displaystyle\sum_{i=0}^{s} \bigl[r(t - 1)\bigr]^i & (j = 2s + 1 \text{ odd}).
+\end{cases}
+\end{equation}
+Notice that for odd $j = 2s + 1$, $B^*(r, t, 2s+1)$ improves on the coordinate-rooted bound $1 + tr\sum_{i=0}^{s-1}[r(t-1)]^i$ by a multiplicative factor approaching $\frac{(r+1)(t-1)}{t} \cdot r$ (for example, at $j = 3$: $B^*(r, t, 3) = (r+1)(1 + r(t-1))$ versus $1 + tr$; at $t = 2, j = 3$, $B^*(r, 2, 3) = (r+1)^2$ versus $2r + 1$).
+
+\begin{theorem}[Sharp Bipartite Moore Converse and Exact $K_{r+1, r+1}$ Tightness]\label{thm:moore}
+Let $r \ge 2$, $t \ge 2$, $j \ge 1$, and $k = 1 + j(r - 1)$, so $D = n - jr + 1$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Converse below $B^*(r, t, j)$)} If $n < B^*(r, t, j)$, then an $(n, k, r, t)_q$ linear LRC attaining $d = D$ exists if and only if $r = t = 2$, $6 \mid n$, $k \le n/2$, and $3 \nmid j$. Moreover, whenever $r = t = 2$, $6 \mid n$, $k \le n/2$, and $n < B^*(2, 2, j)$,
+  \begin{equation}\label{eq:k4-exact}
+  d_{\max}(n, k, 2, 2) = D - \1_{3 \mid j}.
+  \end{equation}
+  \item[\textup{(b)}] \textup{(Single-coordinate tightness at $t = 2, j = 3$)} For every $r \ge 2$, at $t = 2$, $j = 3$ ($k = 3r - 2$), the threshold $B^*(r, 2, 3) = (r + 1)^2$ is exact:
+  \begin{equation}\label{eq:kr1r1-exact}
+  d_{\max}\bigl((r + 1)^2,\, 3r - 2,\, r,\, 2\bigr) = r^2 - r + 2 = D = d_{\mathrm{TBF}}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a):} Suppose $C$ is an $(n, k, r, t)_q$ code with $d = D$. Note that $k + j - 1 = rj$, so by Proposition~\ref{prop:converse}(c), \emph{no} $j$ linearly independent local checks may cover at most $rj$ coordinates.
+\begin{itemize}
+  \item Any component of rank $m \le j$ must satisfy $v = rm$: otherwise $v \le rm - 1$, and taking all $m$ basis checks of that component plus a connected prefix of $j - m$ checks in other components yields $j$ independent checks covering at most $(rm - 1) + r(j - m) + 1 = rj$ positions (or $\le rm - 1 < rj$ if $m = j$), contradicting $d = D$. By Proposition~\ref{prop:converse}(a) and Lemma~\ref{lem:k4block}, every component of rank $m \le j$ must have $r = t = 2$, $v = 6$, and $m = 3$.
+  \item Consider any component of rank $m > j$. First, every local check in this component must have weight exactly $r + 1$ (starting a connected prefix of $j$ independent checks from a weight-$\le r$ check would cover at most $r + r(j-1) = rj$ coordinates). Second, distinct (nonproportional) local checks have distinct supports (otherwise a linear combination cancels a coordinate and produces a local check of weight $\le r$). Third, the bipartite check-coordinate incidence graph $H_{\mathrm{comp}}$ of this component has girth at least $2j + 2$: suppose for contradiction that a shortest cycle passes through $a \le j$ checks $h_1, \dots, h_a$. Their union has size at most $a(r + 1) - a = ra$. For $a = 2$, $h_1, h_2$ are linearly independent by distinct supports. For $a \ge 3$, every check $h_i$ on the shortest cycle has a coordinate not covered by any other check on the cycle (otherwise an extra incidence between $h_i$ and $h_\ell$ creates a chord yielding a shorter cycle, and each check has degree $r + 1 \ge 3$ while only $2$ neighbors lie on the cycle); hence $h_1, \dots, h_a$ are linearly independent. Extending $h_1, \dots, h_a$ inside the component (which has rank $> j$) to $j$ independent checks by adding $j - a$ connected checks adds at most $r(j - a)$ coordinates, covering at most $ra + r(j - a) = rj$ coordinates, a contradiction.
+\end{itemize}
+Now bound the number $v$ of coordinates in any component of rank $> j$, where check degrees equal $r + 1$, coordinate degrees are at least $t$ (disjoint repair sets yield at least $t$ local checks of distinct supports through every coordinate), and $\girth(H_{\mathrm{comp}}) \ge 2j + 2$:
+\begin{itemize}
+  \item If $j = 2s$ is even, root a breadth-first search (BFS) tree at a coordinate vertex to depth $2s$. Any collision or cross-edge creates a cycle of length $\le 4s = 2j < 2j + 2$, impossible. Counting coordinates at even depths $0, 2, \dots, 2s$ gives $v \ge 1 + tr\sum_{i=0}^{s-1}[r(t-1)]^i = B^*(r, t, 2s)$.
+  \item If $j = 2s + 1$ is odd, root a BFS tree at a \emph{check} vertex $c_0$ to depth $2s + 1 = j$. Again, any collision or cross-edge creates a cycle of length $\le 2j < 2j + 2$, impossible. Depth~$1$ contains $r + 1$ coordinates; thereafter each coordinate branches to at least $t - 1$ new checks and each check branches to $r$ new coordinates, so depth $2i + 1$ ($0 \le i \le s$) contains at least $(r + 1)[r(t - 1)]^i$ distinct coordinates. Summing over $i = 0, \dots, s$ gives $v \ge (r + 1)\sum_{i=0}^s [r(t - 1)]^i = B^*(r, t, 2s + 1)$.
+\end{itemize}
+Since $n < B^*(r, t, j)$, no component can have rank $> j$. Hence every component is a $(6, 3)$ $K_4$ block, forcing $r = t = 2$, $6 \mid n$, and $k \le n - \sum m = n/2$. Furthermore, if $3 \mid j$, then taking $j/3$ whole $K_4$ blocks gives $j$ independent checks covering $2j = rj$ positions, forcing $d \le D - 1$; thus $d = D$ requires $3 \nmid j$.
+
+For sufficiency when $r = t = 2$, $6 \mid n$, $k \le n/2$, take $c = n/6$ disjoint copies of the $6$ edge-incidence columns $e_a - e_b$ ($1 \le a < b \le 4$) of $K_4$, forming a $3c \times n$ matrix $G_0$ over $\F_q$ ($q$ large). Every coordinate has two disjoint weight-$2$ triangle repairs. Project $G_0$ generically to dimension $k \le 3c$ via a $k \times 3c$ matrix $M$ of indeterminates: as in Lemma~\ref{lem:hall}, multiplying one nonzero minor for each independent set of at most $k$ columns of $G_0$ yields an evaluation over sufficiently large $\F_q$ such that $G = M G_0$ preserves the rank of every column subset of rank $\le k$, while preserving all local dual checks (since $\ker(G_0) \subseteq \ker(G)$). Inside each $K_4$ block, subsets of rank $0, 1, 2, 3$ contain at most $0, 1, 3, 6$ columns respectively (a forest is independent, so $2$ columns have rank $2$, $4$ columns have rank $3$, and $6$ columns have rank $3$). Hence any union of columns across the $c$ blocks of total rank $\le k - 1 = j$ contains at most $2j$ columns if $3 \mid j$ and at most $2j - 1$ columns if $3 \nmid j$ (since $3/2 < 2$ and $1/1 < 2$). Therefore $d \ge n - (2j - \1_{3 \nmid j}) = D - \1_{3 \mid j}$, matching the converse~\eqref{eq:k4-exact}.
+
+\emph{Part~(b):} At $t = 2, j = 3$, we have $k = 3r - 2$, $n = (r + 1)^2$, and $D = (r + 1)^2 - (3r - 2) + 2 - 3 = r^2 - r + 2$. Also $\lceil \frac{2(3r-3)+1}{2(r-1)+1} \rceil = \lceil \frac{6r-5}{2r-1} \rceil = 3$, so $d_{\mathrm{TBF}} = D$.
+\begin{itemize}
+  \item \emph{Case $r = 2$ ($n = 9, k = 4, D = 4$):} Take the binary vertex-edge incidence matrix $H$ of $K_{3, 3}$ ($6$ vertices, $9$ edges). Since $K_{3, 3}$ is connected and bipartite, $\rk_{\F_2}(H) = 5$, so $C = \ker(H)$ has dimension $k = 4$. The $6$ vertex stars have weight~$3$ and form disjoint repair pairs for every edge ($r = t = 2$), while $\ker(H)$ is the cycle space of $K_{3, 3}$, whose minimum weight is $\girth(K_{3, 3}) = 4 = D$.
+  \item \emph{Case $r \ge 3$:} Take $G_{\mathrm{bip}}$ to be the vertex-edge incidence graph of $K_{r+1, r+1}$ ($m = 2(r + 1)$ check vertices of degree $r + 1$, $n = (r + 1)^2$ coordinate vertices of degree $t = 2$). Note that $n - k - m = (r+1)^2 - (3r - 2) - 2(r + 1) = r^2 - 3r + 1 \ge 1$, so $m < n - k$, and $G_{\mathrm{bip}}$ has no $4$-cycles because $K_{r+1, r+1}$ is simple. For any subset $U$ consisting of $a$ vertices on the left and $b$ vertices on the right ($0 \le a, b \le r + 1$, $u = a + b \ge 1$), the number of incident edges is $|N(U)| = (a + b)(r + 1) - ab$.
+  \begin{itemize}
+    \item For $u = 1$: $|N(U)| = r + 1 > 1$. For $u = 2$: $|N(U)| \ge 2(r + 1) - 1 > 2$.
+    \item For $u \ge 3$: $|N(U)| \ge u + k = u + 3r - 2 \iff f(a, b) := (a + b)r - ab \ge 3r - 2$. Because $f$ is affine in $a$ and in $b$ separately, its minimum over $\{(a, b) \in [0, r+1]^2 : a + b \ge 3\}$ is attained on the boundary: on $a + b = 3$, $ab \le 2$ gives $f \ge 3r - 2$ (attained at $(2, 1)$); on $a = r + 1$ (or symmetrically $b = r + 1$), $f(r + 1, b) = r^2 + r - b \ge r^2 - 1 \ge 3r - 2$ for all $r \ge 3$; and on $a = 0, b \ge 3$ (or $b = 0, a \ge 3$), $f(0, b) = br \ge 3r > 3r - 2$.
+  \end{itemize}
+  By Lemma~\ref{lem:hall}, over sufficiently large $\F_q$ we obtain an $((r+1)^2, 3r - 2, r, 2)_q$ code with $d = D = r^2 - r + 2$.
+\end{itemize}
+\end{IEEEproof}
+
+\section{Exponentially Sharper Finite-Length Achievability for \texorpdfstring{$2 \le t \le r$}{2 <= t <= r}}\label{sec:switching}
+
+We now show that for every $2 \le t \le r$ and every $k \ge 2$, the optimal distance $d_{\max}(n, k, r, t) = D$ holds at every blocklength above an explicit exponential threshold that improves by orders of magnitude over naive uniform-degree switching.
+
+For $r \ge 2$ and integer $h \ge 2$, define the \emph{minimal-violator check count}
+\begin{equation}\label{eq:Umin}
+U_{\min}(r, h) := \begin{cases}
+1 + (r + 1)\dfrac{r^s - 1}{r - 1} & (h = 2s \text{ even}), \\[10pt]
+2\,\dfrac{r^{s+1} - 1}{r - 1} & (h = 2s + 1 \text{ odd}).
+\end{cases}
+\end{equation}
+
+\begin{theorem}[Biregular Switching and Odd/Even Violator-Tree Achievability]\label{thm:switching}
+Suppose $2 \le t \le r$ and $k \ge 2$, with $j = \lceil(k - 1)/(r - 1)\rceil$ and $q := r(t - 1) \ge 2$. Choose any integer $h \ge \max(2, j)$ such that
+\begin{equation}\label{eq:h-cond}
+(r + 1 - t)\,U_{\min}(r, h) \ge t(k - 1) + r + 1.
+\end{equation}
+For a blocklength $n$, set $b := \lceil nt/(r+1) \rceil(r+1) - nt \in \{0, 1, \dots, r\}$. If
+\begin{equation}\label{eq:n-thresh}
+n t + b \;\ge\; 2(r + 1)(t + b)\sum_{i=0}^{h-1} q^i
+\end{equation}
+(in particular, whenever $nt \ge 2(r+1)(t+r)\sum_{i=0}^{h-1} q^i$, or whenever $(r+1) \mid nt$ and $n \ge 2(r+1)\sum_{i=0}^{h-1} q^i$), then
+\[
+d_{\max}(n, k, r, t) = D = n - k + 2 - j.
+\]
+In this regime, the Tamo--Barg--Frolov bound~\eqref{eq:tbf} is attained if and only if $t(k - 1) + 1 > (j - 1)(t(r - 1) + 1)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Put $m := \lceil nt/(r+1) \rceil = (nt + b)/(r + 1)$ and $S := 2(r + 1)\sum_{i=0}^{h-1} q^i \ge 2(r + 1)(1 + q) \ge 18$. From~\eqref{eq:n-thresh}, $nt + b \ge (t + b)S$, so $nt \ge tS + b(S - 1) \ge tS$, giving $n \ge S > r \ge b$. Moreover, we verify $U_{\min}(r, h) \le 2\sum_{i=0}^{h-1} q^i$ for every $h \ge 2$ using $q = r(t - 1) \ge r$: for $h = 2s$ ($s \ge 1$), $U_{\min}(r, 2s) = 2 + 2\sum_{i=1}^{s-1} r^i + r^s \le 2\sum_{i=0}^s r^i \le 2\sum_{i=0}^{2s-1} q^i$; for $h = 2s + 1$ ($s \ge 1$), $U_{\min}(r, 2s+1) = 2\sum_{i=0}^s r^i \le 2\sum_{i=0}^{2s} q^i$. Hence $n \ge S \ge (r + 1)U_{\min}(r, h)$, and multiplying by $(r + 1 - t)$ with~\eqref{eq:h-cond} gives
+\[
+(r + 1 - t)n \ge (r + 1)\bigl(t(k - 1) + r + 1\bigr) \ge (r + 1)(2k + r - 1) > (r + 1)k + b,
+\]
+using $t \ge 2$, $k \ge 2$, and $b \le r$. Rearranging gives $nt + b < (r + 1)(n - k)$, i.e., $m < n - k$.
+
+\emph{Step 1: Biregular switching to girth $> 2h$.} Start with an arbitrary bipartite multigraph $G = (L, R, E)$ with $|L| = m$ vertices of degree $r + 1$, $|R| = n$ vertices ($n - b$ of degree $t$ and $b$ of degree $t + 1$), and $|E| = nt + b$ edges (counting parallel edges as $2$-cycles). Suppose the shortest cycle in $G$ has even length $g \le 2h$, and fix an edge $xy \in E$ ($x \in L, y \in R$) on a $g$-cycle. We seek an edge $x'y' \in E$ ($x' \in L, y' \in R$) such that
+\begin{equation}\label{eq:switch-far}
+y' \notin B_{2h-1}(x) \qquad \text{and} \qquad x' \notin B_{2h-1}(y),
+\end{equation}
+where $B_d(v)$ denotes the ball of graph distance $\le d$ around $v$ in $G$. Because $G$ is bipartite, distances between opposite parts are odd, so~\eqref{eq:switch-far} guarantees $\dist_G(x, y') \ge 2h + 1$, $\dist_G(y, x') \ge 2h + 1$, $\dist_G(x, x') \ge 2h$, and $\dist_G(y, y') \ge 2h$. Switching $xy, x'y'$ to $xy', x'y$ preserves all degrees, destroys the $g$-cycle through $xy$, and creates no new cycle of length $\le g$: any new cycle using one switched edge has length $\ge 1 + (2h + 1) > g$; any new cycle using both switched edges via cross paths $(x \leadsto y',\, y \leadsto x')$ has length $\ge 2 + 2(2h + 1) > g$; any new cycle using both switched edges via old-endpoint paths $(x \leadsto y,\, x' \leadsto y')$ has length $\ge 2 + 2(g - 1) = 2g > g$ (even for $g = 2$, since $4 > 2$); and $xy', x'y \notin E$ prevents new $2$-cycles. Repeating strictly reduces the number of shortest cycles at each length $g \le 2h$ until $\girth(G) > 2h$ (which in particular ensures $G$ is simple and $4$-cycle-free).
+
+To confirm that a valid edge $x'y'$ always exists, we bound the number of forbidden edges failing~\eqref{eq:switch-far}:
+\begin{itemize}
+  \item \emph{Edges incident to $R \cap B_{2h-1}(x)$:} Let $R_i := \{v \in R : \dist_G(x, v) = 2i + 1\}$ ($0 \le i \le h - 1$), and let $b_i$ be the number of degree-$(t + 1)$ vertices in $R_i$ ($\sum_{i=0}^{h-1} b_i \le b$). Then $|R_0| \le r + 1$ and each vertex $v \in R_i$ reaches at most $\deg(v) - 1$ new checks, each reaching at most $r$ coordinates in $R_{i+1}$, so $|R_{i+1}| \le r\bigl((t - 1)|R_i| + b_i\bigr) = q|R_i| + r b_i$. By induction, $|R_i| \le (r + 1)q^i + r\sum_{\ell=0}^{i-1} b_\ell q^{i-1-\ell}$. The total number of edges incident to $\bigcup_{i=0}^{h-1} R_i$ is
+  \[
+  \sum_{i=0}^{h-1}(t|R_i| + b_i) \le t(r + 1)\sum_{i=0}^{h-1} q^i + \sum_{\ell=0}^{h-1} b_\ell\left(1 + tr\sum_{p=0}^{h-2-\ell} q^p\right).
+  \]
+  Since $t \le (r + 1)(t - 1)$ for all $r, t \ge 2$, we have $tr \le (r + 1)q$, whence $1 + tr\sum_{p=0}^{h-2} q^p \le (r + 1)\sum_{i=0}^{h-1} q^i$, bounding the first forbidden set by $(r + 1)(t + b)\sum_{i=0}^{h-1} q^i$.
+  \item \emph{Edges incident to $L \cap B_{2h-1}(y)$:} Let $L_i := \{u \in L : \dist_G(y, u) = 2i + 1\}$ and $R'_i := \{v \in R : \dist_G(y, v) = 2i\}$ ($0 \le i \le h - 1$), with $b'_i$ degree-$(t + 1)$ vertices in $R'_i$ ($\sum b'_i \le b$). Then $|L_0| \le t + b'_0$, and stepping from $L_i$ through $R'_{i+1}$ to $L_{i+1}$ gives $|L_{i+1}| \le (t - 1)r|L_i| + b'_{i+1} = q|L_i| + b'_{i+1}$. By induction, $|L_i| \le t q^i + \sum_{\ell=0}^i b'_\ell q^{i-\ell}$, so $\sum_{i=0}^{h-1}|L_i| \le (t + b)\sum_{i=0}^{h-1} q^i$. Since every vertex in $L_i$ has degree $r + 1$, at most $(r + 1)(t + b)\sum_{i=0}^{h-1} q^i$ edges touch $L \cap B_{2h-1}(y)$.
+\end{itemize}
+Because the edge $xy$ itself lies in both forbidden sets, the union of forbidden edges has size at most $2(r + 1)(t + b)\sum_{i=0}^{h-1} q^i - 1 < nt + b = |E|$ by~\eqref{eq:n-thresh}, guaranteeing a valid switch.
+
+\emph{Step 2: Odd/even minimal-violator tree expansion.} We verify~\eqref{eq:hall-cond} for the resulting girth-$(> 2h)$ graph $G$. For any nonempty $U \subseteq L$ of size $u \le j \le h$, the induced subgraph $G[U \cup N(U)]$ contains no cycles (since any cycle uses at least $h + 1 > j$ checks), so it is a forest with $(r + 1)u$ edges and $u + |N(U)|$ vertices, giving $|N(U)| \ge ru + 1$. This yields $|N(U)| > u$ for $1 \le u < j$, and at $u = j$ gives $|N(U)| \ge rj + 1 = j + (r - 1)j + 1 \ge j + k$.
+
+Now suppose for contradiction that some subset $U \subseteq L$ of size $u > j$ violates $|N(U)| \ge u + k$, and choose $U$ of minimum size ($|N(U)| \le u + k - 1$). Every coordinate $v \in N(U)$ must have degree at least~$2$ in the induced subgraph $H := G[U \cup N(U)]$: if some $c \in U$ had a neighbor $v \in N(U)$ of degree~$1$ in $H$, deleting $c$ from $U$ would drop both $u$ and $|N(U)|$ by at least~$1$, yielding a smaller violator of size $u - 1 \ge j$.
+\begin{itemize}
+  \item If $h = 2s$ is even, grow a nonbacktracking BFS tree in $H$ rooted at any check $c_0 \in U$ to depth $2s$. Any collision or cross-edge gives a cycle of length $\le 4s = 2h < \girth(G)$, impossible. Every check branches to $r$ new coordinates ($r + 1$ at the root) and every coordinate branches to at least $1$ new check, giving $u \ge 1 + (r + 1)\sum_{i=0}^{s-1} r^i = U_{\min}(r, 2s)$.
+  \item If $h = 2s + 1$ is odd, grow a nonbacktracking BFS tree in $H$ rooted at any coordinate $v_0 \in N(U)$ to depth $2s + 1$. Any collision or cross-edge gives a cycle of length $\le 2(2s + 1) = 2h < \girth(G)$, impossible. Depth~$1$ has at least $2$ checks, and alternating branching factors $(r, 1)$ give at least $2 r^i$ checks at depth $2i + 1$ ($0 \le i \le s$), yielding $u \ge 2\sum_{i=0}^s r^i = U_{\min}(r, 2s + 1)$.
+\end{itemize}
+Counting edges of $G$ between $U$ and $N(U)$ gives $(r + 1)u \le t|N(U)| + b \le t(u + k - 1) + r$, hence $(r + 1 - t)U_{\min}(r, h) \le (r + 1 - t)u \le t(k - 1) + r$, contradicting~\eqref{eq:h-cond}. Applying Lemma~\ref{lem:hall} completes the proof.
+\end{IEEEproof}
+
+Table~\ref{tab:switching} compares the concrete finite-length thresholds of Theorem~\ref{thm:switching} against a naive uniform-degree switching baseline ($nt > 2(r+1)\sum_{i=0}^{2h}(r+1)^i$ with $u \ge r^{\lfloor h/2\rfloor}$), showing reductions ranging from $227\times$ to over $10^6\times$ on representative parameters.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Concrete Blocklength Thresholds Achieving $d_{\max}(n, k, r, t) = D$ (Theorem~\ref{thm:switching} vs.\ Uniform-Degree Switching)}
+\label{tab:switching}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$(r, t, k)$ & $j$ & Moore $B^*$ & $h$ (naive) & $n_{\mathrm{div}}$ & $n_{\mathrm{gen}}$ & Uniform $n_{\mathrm{naive}}$ & Reduction \\
+\midrule
+$(2, 2, 4)$ & $3$ & $9$ & $4$ ($8$) & $90$ & $180$ & $193{,}710{,}244$ & $1.08 \times 10^6\times$ \\
+$(3, 2, 7)$ & $3$ & $16$ & $3$ ($4$) & $104$ & $260$ & $349{,}525$ & $1{,}344\times$ \\
+$(3, 3, 7)$ & $3$ & $28$ & $5$ ($6$) & $12{,}440$ & $24{,}880$ & $59{,}652{,}323$ & $2{,}398\times$ \\
+$(4, 2, 10)$ & $3$ & $25$ & $3$ ($4$) & $210$ & $630$ & $2{,}441{,}406$ & $3{,}875\times$ \\
+$(4, 3, 10)$ & $3$ & $45$ & $4$ ($6$) & $5{,}850$ & $13{,}650$ & $1{,}017{,}252{,}604$ & $74{,}524\times$ \\
+$(5, 2, 9)$ & $2$ & $11$ & $2$ ($4$) & $72$ & $252$ & $12{,}093{,}235$ & $47{,}989\times$ \\
+$(5, 3, 13)$ & $3$ & $66$ & $4$ ($4$) & $13{,}332$ & $35{,}552$ & $8{,}062{,}157$ & $227\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Maximum Dimension for \texorpdfstring{$r = t = 2$}{r = t = 2} at All Blocklengths}\label{sec:kmax}
+
+Prior work on $(r = 2, t = 2)$ LRCs established the asymptotic rate bound $R \le 8/15$ via the general Tamo--Barg--Frolov bound~\cite{TamoBargFrolov2016} and the sharp asymptotic ceiling $R \le 1/2$ via dual-weight / graphic analyses~\cite{BalajiKumar2017,KruglikNazirkhanovaFrolov2019} (achieved by $K_4$ check blocks whenever $6 \mid n$). Because Lemma~\ref{lem:k4block} requires neither $d = D$ nor $n < B^*$, it immediately yields the \emph{exact} finite-length maximum dimension $k_{\max}(n, 2, 2)$ for every $n \ge 1$ over arbitrary finite fields.
+
+\begin{theorem}[Exact Maximum Dimension $k_{\max}(n, 2, 2)$ for All $n \ge 1$]\label{thm:kmax}
+For every blocklength $n \ge 1$, the largest dimension $k_{\max}(n, 2, 2)$ of any linear $(n, k, 2, 2)_q$ LRC (maximized over all finite fields $\F_q$) is
+\begin{equation}\label{eq:kmax-22}
+k_{\max}(n, 2, 2) = \begin{cases}
+0 & (n \le 2), \\
+n/2 & (n \ge 6,\; 6 \mid n), \\
+\lfloor (n - 1)/2 \rfloor & (n \ge 3,\; 6 \nmid n).
+\end{cases}
+\end{equation}
+Moreover, when $6 \mid n$ and $k = n/2$, every $(n, n/2, 2, 2)_q$ code is (up to coordinate scaling and permutation) a direct sum of $n/6$ copies of the $[6, 3, 3]_q$ $K_4$ cut-space code, and $d_{\max}(6c, 3c, 2, 2) = 3 = D$ for all $c \ge 1$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Converse:} For $n \le 2$, no nonzero coordinate admits two disjoint nonempty repair sets, so $k = 0$. For $n \ge 3$, consider any $(n, k, 2, 2)_q$ code and decompose its weight-$\le 3$ dual checks into connected components $(v_\ell, m_\ell)$. By Proposition~\ref{prop:converse}(a), every component satisfies $v_\ell \le 2m_\ell$, and by Lemma~\ref{lem:k4block}, equality $v_\ell = 2m_\ell$ holds if and only if $(v_\ell, m_\ell) = (6, 3)$ (a $K_4$ block). Every other component (including zero-coordinate components with $v_\ell = m_\ell = 1$) satisfies $v_\ell \le 2m_\ell - 1$. Let $p$ be the number of components with $v_\ell \le 2m_\ell - 1$, and let $M = \sum m_\ell \le n - k$. Then $n = \sum v_\ell \le 2M - p$, so $M \ge (n + p)/2$.
+\begin{itemize}
+  \item If $6 \mid n$: $M \ge n/2$, so $k \le n - M \le n/2$. Equality $k = n/2$ forces $M = n/2$ and $p = 0$, so every component is a $(6, 3)$ $K_4$ block and no further dual checks exist; the code is a direct sum of $c = n/6$ copies of the $K_4$ code (which has minimum distance~$3$, matching $D = 6c - 3c + 2 - (3c - 1) = 3$).
+  \item If $6 \nmid n$: necessarily $p \ge 1$, so $M \ge \lceil(n + 1)/2\rceil$ and $k \le n - \lceil(n + 1)/2\rceil = \lfloor(n - 1)/2\rfloor$.
+\end{itemize}
+
+\emph{Achievability:} For $n \in \{3, 4\}$, the repetition codes $[3, 1, 3]_q$ and $[4, 1, 4]_q$ attain $k = 1$ with $r = t = 2$. For $n = 5$, any $[5, 2, 4]_q$ MDS code ($q \ge 4$) attains $k = 2$ by Proposition~\ref{prop:mds}. For $n \in \{6, 7, 8, 9, 10\}$, let $G_n$ be the simple connected graph with $n$ edges and minimum degree $\ge 2$, maximum degree $\le 3$ given by: $K_4$ ($6$ edges, $4$ vertices, $k = 3$), once-subdivided $K_4$ ($7$ edges, $5$ vertices, $k = 3$), twice-subdivided $K_4$ ($8$ edges, $6$ vertices, $k = 3$), $K_{3, 3}$ ($9$ edges, $6$ vertices, $k = 4$), and once-subdivided $K_{3, 3}$ ($10$ edges, $7$ vertices, $k = 4$). Taking the binary (or signed, over any field) vertex-edge incidence matrix of $G_n$ as a parity-check matrix yields rank $|V(G_n)| - 1$, hence dimension $k = n - |V(G_n)| + 1 = k_{\max}(n, 2, 2)$, and because $G_n$ is simple of maximum degree $\le 3$ and minimum degree $\ge 2$, the two endpoint stars of every edge provide two disjoint repair sets of size $1$ or $2$. Finally, for every $n \ge 11$, write $n = 6c + r_0$ with $c \ge 1$ and $r_0 \in \{5, 6, 7, 8, 9, 10\}$; the direct sum of $c$ copies of the $K_4$ block and the $r_0$-coordinate block achieves $k = 3c + k_{\max}(r_0, 2, 2) = k_{\max}(n, 2, 2)$.
+\end{IEEEproof}
+
+\begin{remark}[Supplementary Verification Code]\label{rem:code}
+An independent Python verification script archived in the companion repository confirms all four classes of results on concrete finite fields and parameter sweeps: (i) explicit cyclic-subgroup determinant LRCs (Theorem~\ref{thm:cyclic}) for $(r, t, n) \in \{(2,3,9), (2,3,10), (2,4,11), (2,5,13), (3,4,25), (3,5,31), (4,5,41)\}$ over prime fields $\F_{19}, \F_{11}, \F_{23}, \F_{53}, \F_{101}, \F_{311}, \F_{83}$ (with exhaustive column-rank distance verification for $n \le 13$); (ii) exhaustive distance verification of $K_{3,3}$ over $\F_2$ ($\binom{9}{3} = 84$ triples) and $K_{4,4} + 1$ dense row over $\F_{1009}$ ($\binom{16}{7} = 11{,}440$ $7$-subsets) attaining Theorem~\ref{thm:moore}(b); (iii) all building-block graphs and direct-sum coverage of Theorem~\ref{thm:kmax} for $3 \le n \le 30$; and (iv) all $252$ parameter tuples $(r, t, k)$ with $2 \le t \le r \le 9$ in Theorem~\ref{thm:switching}.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have determined exact large-field optimal minimum distances and sharp finite-length thresholds for LRCs with availability across four complementary regimes, breaking the $t \le r$ barrier at $k = r + 1$, tightening the odd-$j$ girth converse to the exact bipartite Moore bound (proved tight to the single coordinate at $t = 2, j = 3$), shrinking the finite-length switching thresholds for $2 \le t \le r$ exponentially, and settling $k_{\max}(n, 2, 2)$ for all $n \ge 1$. Three natural open problems remain:
+\begin{enumerate}
+  \item \emph{Dependent-check algebraic codes for $k > r + 1$ and $t > r$:} On a single rational curve $P(u) \in \F_q^k$, any $k - 1$ points are generically independent, restricting minimal local checks to size $r + 1 = k$. Constructing algebraic varieties or group-theoretic curves attaining $d = D$ with $k > r + 1$ and $t > r$ remains wide open.
+  \item \emph{Closing the quadratic gap between $B^*(r, t, j)$ and Theorem~\ref{thm:switching}:} For fixed $r, t$ and growing $j$, the bipartite Moore converse scales as $[r(t-1)]^{j/2}$ while Theorem~\ref{thm:switching} scales as $[r(t-1)]^h$ ($h \ge j$). Testing whether generalized quadrangles, Ramanujan biregular cages, or algebraic-geometry incidence graphs attain $d = D$ near $B^*(r, t, j)$ for $j \ge 4$ or $t \ge 3$ is an inviting next step.
+  \item \emph{Fixed small fields (notably $q = 2$):} Whereas the $K_{3, 3}$ sharpness witness and almost all $k_{\max}(n, 2, 2)$ building blocks work over $\F_2$, Theorems~\ref{thm:cyclic}, \ref{thm:moore}(b) ($r \ge 3$), and~\ref{thm:switching} require large fields; determining the minimum field size $q$ attaining $D$ remains open.
+\end{enumerate}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and exact finite-field/combinatorial verification scripts; no separate
+human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
