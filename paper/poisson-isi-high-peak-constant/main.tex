@@ -67,7 +67,7 @@ with outputs conditionally independent given $X^n$, inputs $X_t\in[0,A]$, $X_0=0
 
 \subsection{Strongest Existing Results and the Barrier}
 
-Since $Y_t$ depends on the inputs only through $S'_t=p_0X_t+p_1X_{t-1}\in[0,(p_0+p_1)A]$, the bound $I(X^n;Y^n)\le\sum_tI(S'_t;Y_t)$ (the upper bound of~\cite{AminianEtAl15}) combined with~\eqref{eq:LM} gives
+Since $Y_t$ depends on the inputs only through $S'_t=p_0X_t+p_1X_{t-1}\in[0,(p_0+p_1)A]$, the bound $I(X^n;Y^n)\le\sum_tI(S'_t;Y_t)$ (the upper bound of~\cite[Th.~2]{AminianEtAl15}) combined with~\eqref{eq:LM} gives
 \begin{equation}\label{eq:memUB}
 \limsup_{A\to\infty}\bigl[C-\tfrac12\log A\bigr]\le\tfrac12\log(p_0+p_1)-\tfrac12\log\tfrac{\pi e}2 .
 \end{equation}
@@ -107,7 +107,7 @@ Two-tap ISI channel (exact) & Theorem~\ref{thm:main}, Proposition~\ref{prop:nume
 
 \subsection{Organization}
 
-Section~\ref{sec:prelim} sets up notation and the Perron data. Section~\ref{sec:results} states the results. Sections~\ref{sec:lower} and~\ref{sec:upper} prove the lower and upper bounds. Section~\ref{sec:disc} discusses extensions. The appendices contain the operator-theoretic and Poisson lemmas and the certified computation.
+Section~\ref{sec:prelim} sets up notation and the Perron data. Section~\ref{sec:results} states the results. Sections~\ref{sec:lower} and~\ref{sec:upper} prove the lower and upper bounds. Section~\ref{sec:disc} discusses extensions. The appendices contain the operator-theoretic and Poisson lemmas, the normalizer estimate of the converse, and the certified computation.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -249,7 +249,7 @@ The proof of Proposition~\ref{prop:numeric} is the computation described in Appe
 
 \section{Proof of the Lower Bound}\label{sec:lower}
 
-\begin{lemma}[Markov genie bound~\cite{AminianEtAl15}]\label{lem:genie}
+\begin{lemma}[Markov genie bound~{\cite[Th.~2]{AminianEtAl15}}]\label{lem:genie}
 If $X_1,X_2,\dots$ is a stationary Markov chain on $[0,A]$, then $\Cl(A)\ge I(X_2;Y_2\mid X_1)$.
 \end{lemma}
 
@@ -345,21 +345,7 @@ Each summand is a sequential product of conditional mass functions, so $R_{\rm b
 There is a constant $c_Z$ such that $\sup_{s\in[0,1]}Z(s)\le p_0\varrho\sqrt A\,(1+c_ZA^{-1/16})$ for all $A\ge1$. Also, $\inf_sZ(s)\to\infty$ as $A\to\infty$.
 \end{lemma}
 
-\begin{IEEEproof}
-Fix $s$ and let $b=\lambda_0+p_1As$, so that $u_s(y)\in[0,1]$ if and only if $y\in[b,b+p_0A]$.
-
-\emph{Central part.} For integers $y\in[b,b+p_0A]$ and $v\in[y,y+1]$ we have $(y+1)^{-1/2}\le v^{-1/2}$ and $|\sigma(v,s)-\sigma(y,s)|\le1/(p_0A)$. By Lemma~\ref{lem:perron}(i), $\psi(\sigma(y,s))\le\psi(\sigma(v,s))+c_\psi(p_0A)^{-1/2}$, where $\sigma(v,s)=\clip_{[0,1]}((v-b)/(p_0A))$. Summing over $y$ and using $\int_b^{b+c}v^{-1/2}dv\le2\sqrt c$,
-\[
-\sum_{y\in[b,b+p_0A]}(y+1)^{-1/2}\psi(\sigma(y,s))\le\int_b^{b+p_0A}v^{-1/2}\psi\Bigl(\tfrac{v-b}{p_0A}\Bigr)dv+\frac{\psi_{\max}}{\sqrt{p_0A}}+2c_\psi\sqrt{\frac{p_0A+1}{p_0A}}.
-\]
-Substitute $v=b+p_0Au$. Since $\lambda_0\ge0$, $v\ge A(p_0u+p_1s)$, so the integral is at most $p_0A\cdot A^{-1/2}\int_0^1(p_0u+p_1s)^{-1/2}\psi(u)\,du=p_0\sqrt A\,(K\psi)(s)=p_0\varrho\sqrt A\,\psi(s)$.
-
-\emph{Lower margin} ($u_s(y)\in[-2\delta,0)$). There are at most $m=\lfloor2\delta p_0A\rfloor+1$ such integers. A sum of $(y+1)^{-1/2}$ over $m$ distinct nonnegative integers is at most $\sum_{k=1}^mk^{-1/2}\le2\sqrt m$, so this part is at most $2\psi_{\max}\sqrt{2\delta p_0A+1}$.
-
-\emph{Upper margin} ($u_s(y)\in(1,1+2\delta]$). Here $y>p_0A$, so this part is at most $\psi_{\max}(2\delta p_0A+1)/\sqrt{p_0A}$.
-
-Dividing by $\psi(s)\ge\psi_{\min}$, the excess over $p_0\varrho\sqrt A$ is $O(1+\sqrt{\delta A}+\delta\sqrt A)=O(\sqrt A\,A^{-1/16})$. For the last claim, $Z(s)\ge(\psi_{\min}/\psi_{\max})\lfloor p_0A\rfloor(\lambda_0+(p_0+p_1)A+1)^{-1/2}$.
-\end{IEEEproof}
+The window sum is a Riemann sum for the integral defining $p_0\sqrt A\,(K\psi)(s)$, up to window margins of relative size $O(\sqrt\delta)$; the proof is in Appendix~\ref{app:normalizer}.
 
 \begin{IEEEproof}[Proof of Proposition~\ref{prop:upper}]
 \emph{Step 1: reduction to one-step terms.} Since the outputs are conditionally independent given $X^n$, $I(X^n;Y^n)=H(Y^n)-\sum_t\E H(\mu_t)\le\E[-\log R(Y^n)]-\sum_t\E H(\mu_t)$. In each block, bound the mixture below by its term with $g=g^*$, the grid point nearest to $U_{t_0-1}$; for the first block, $g^*=0$ is exact because $U_0=0$. This is a pointwise inequality, so $g^*$ may depend on $X^n$. Write $s_t$ for the resulting states and
@@ -412,17 +398,17 @@ Since $\kappa_A+O(A^{-1/16})\ge0$ and $B_A\ge0$ for large $A$, in all cases $\Ph
 \end{IEEEproof}
 
 \begin{remark}[Rate of convergence]\label{rem:rate}
-The $A^{-1/16}$ term comes from the lower window margin in Lemma~\ref{lem:normalizer}, which is $O(\sqrt{\delta})$ in relative terms. The constants involve $\psi_{\max}/\psi_{\min}$ and $c_\psi$, which we have not bounded explicitly. In floating-point experiments with $p_0=p_1=1$ and $\lambda_0=1$, $\sup_sZ(s)/(p_0\varrho\sqrt A)$ was still about $3$ at $A=10^6$; the central part was already within $10^{-5}$ of $1$. Thus the upper bound of Proposition~\ref{prop:upper} identifies the asymptote but is not numerically useful at practical peaks. A sharper tail bound for the accumulated shot noise would allow a smaller window margin~$\delta$ and a faster rate; we have not pursued this.
+The $A^{-1/16}$ term comes from the lower window margin in Lemma~\ref{lem:normalizer}, which is $O(\sqrt{\delta})$ in relative terms. The constants involve $\psi_{\max}/\psi_{\min}$ and $c_\psi$, which we have not bounded explicitly. In floating-point experiments with $p_0=p_1=1$ and $\lambda_0=1$, $\sup_sZ(s)/(p_0\varrho\sqrt A)$ was still about $3$ at $A=10^6$; the central part was already within $10^{-5}$ of $1$. Thus the upper bound of Proposition~\ref{prop:upper} identifies the asymptote but is not numerically useful at practical peaks.
 \end{remark}
 
 \section{Discussion}\label{sec:disc}
 
 \begin{remark}[Contrast with Gaussian ISI]\label{rem:awgn}
-For the Gaussian channel $Y_t=p_0X_t+p_1X_{t-1}+Z_t$, the Shamai--Ozarow--Wyner bound~\cite{ShamaiOzarowWyner91} shows that i.i.d.\ inputs with any law achieve at least the mutual information of the memoryless channel $Y=gX+Z$. Here $g$ is the geometric mean of the magnitude of the frequency response, which equals $\pmax$ for two taps. Since the Gaussian memoryless channel is degraded as the gain decreases, the Gaussian ISI channel is never worse than its single-tap channel with gain $\pmax$, at any SNR, under peak or average-power constraints. Corollary~\ref{cor:penalty} shows that in the Poisson case the inequality is reversed at high peak, by the constant $D_1>0$. The reason is that the delayed tap adds shot noise of variance $p_1X_{t-1}$ to the observation of $X_t$, while the information it carries about $X_{t-1}$ is worth only $O(1)$ nats at high peak.
+For the Gaussian channel $Y_t=p_0X_t+p_1X_{t-1}+Z_t$, the Shamai--Ozarow--Wyner bound~\cite{ShamaiOzarowWyner91} shows that i.i.d.\ inputs with any law achieve at least the mutual information of the memoryless channel $Y=gX+Z$. Here $g$ is the geometric mean of the magnitude of the frequency response, which equals $\pmax$ for two taps by Jensen's formula. Taking the i.i.d.\ input that is optimal for the single-tap channel $Y=\pmax X+Z$ shows that the Gaussian ISI channel is never worse than that single-tap channel, at any SNR, under per-symbol peak or average-power constraints. Corollary~\ref{cor:penalty} shows that in the Poisson case the inequality is reversed at high peak, by the constant $D_1>0$. The reason is that the delayed tap adds shot noise of variance $p_1X_{t-1}$ to the observation of $X_t$, while the information it carries about $X_{t-1}$ is worth only $O(1)$ nats at high peak.
 \end{remark}
 
 \begin{remark}[Finite-peak illustration; floating point, not certified]\label{rem:finiteA}
-For $\lambda_0=1$ we evaluated the genie bound $I(X_2;Y_2|X_1)$ of Lemma~\ref{lem:genie} in floating point for a $200$-level discretization of the Perron chain, with the outputs truncated far in the tail. Each value is a capacity lower bound up to floating-point and truncation error. Rounded to four decimals, for $(p_0,p_1)=(1,0.5)$ we obtained $0.4075$, $1.3171$, $2.3842$ and $3.5054$ nats at $A=10,10^2,10^3,10^4$, against the asymptote $\frac12\log A+\kappa\approx0.0370$, $1.1883$, $2.3396$ and $3.4909$. For $(1,1)$ we obtained $0.3530$, $1.2003$, $2.2439$ and $3.3569$ nats, against $-0.1158$, $1.0355$, $2.1868$ and $3.3381$. Restricting the functional of Proposition~\ref{prop:var} to independent pairs $(U_0,U_1)$ and maximizing it approximately by a fixed-point iteration gives a constant that is smaller by only about $0.008$--$0.009$ nats for $p_1/p_0\in\{0.25,0.5,1\}$, so input memory buys little at high peak. We have no matching converse for i.i.d.\ inputs.
+For $\lambda_0=1$ we evaluated the genie bound $I(X_2;Y_2|X_1)$ of Lemma~\ref{lem:genie} in floating point for a $200$-level discretization of the Perron chain, with the outputs truncated far in the tail. Each value is a capacity lower bound up to floating-point and truncation error. At $A=10,10^2,10^3,10^4$ the values exceed the asymptote $\frac12\log A+\kappa$ by about $0.37$, $0.13$, $0.045$ and $0.015$ nats for $(p_0,p_1)=(1,0.5)$, and by about $0.47$, $0.16$, $0.057$ and $0.019$ nats for $(1,1)$. Restricting the functional of Proposition~\ref{prop:var} to independent pairs $(U_0,U_1)$ and maximizing it approximately by a fixed-point iteration gives a constant that is smaller by only about $0.008$--$0.009$ nats for $p_1/p_0\in\{0.25,0.5,1\}$, so input memory buys little at high peak. We have no matching converse for i.i.d.\ inputs.
 \end{remark}
 
 \begin{remark}[More taps; conjectural, not formally verified in Lean~4]\label{rem:Ltap}
@@ -433,7 +419,7 @@ For $Y_t\sim\Pois(\lambda_0+\sum_{k=0}^Lp_kX_{t-k})$ we conjecture that $C=\frac
 Under the additional constraint $\frac1n\sum_t\E X_t\le\alpha A$, the same approach with the tilted kernel $K_\nu(x,y)=K(x,y)e^{-\nu y}$ suggests $C=\frac12\log A+\min_{\nu\ge0}[\log(\pmax\varrho_\nu)+\nu\alpha]-\frac12\log(2\pi e)+o(1)$, with $\varrho_\nu$ the Perron root of $K_\nu$ (taps ordered so that the larger one multiplies $y$). At $p_1=0$, $\varrho_\nu=\sqrt{\pi/\nu}\,\mathrm{erf}\sqrt\nu$, and this expression with $p_0=1$ coincides with the asymptotic capacity of Lapidoth and Moser~\cite[eqs.~(14), (17), (20)]{LapidothMoser09}: for $0<\alpha<\frac13$ the minimizing $\nu$ equals their parameter $\mu$, and for $\alpha\ge\frac13$ the minimum is at $\nu=0$.
 \end{remark}
 
-\emph{Open problems.} Natural next steps are an effective converse (explicit constants and a faster rate), the $L$-tap and average-power versions above, the second-order behaviour of the gap between the capacity and its asymptote, and the structure of optimal inputs at finite peak. Our results identify the asymptotically optimal input as a continuous-state Markov chain. In contrast, at low power two-level inputs are often optimal for the memoryless channel~\cite{CaoHranilovicChen14}.
+\emph{Open problems.} Natural next steps are an effective converse (explicit constants, and a faster rate via a sharper tail bound for the accumulated shot noise, which would allow a smaller window margin~$\delta$), the $L$-tap and average-power versions above, the second-order behaviour of the gap between the capacity and its asymptote, and the structure of optimal inputs at finite peak. Our results identify the asymptotically optimal input as a continuous-state Markov chain. In contrast, at low power two-level inputs are often optimal for the memoryless channel~\cite{CaoHranilovicChen14}.
 
 \emph{Verification.} Proposition~\ref{prop:numeric} rests on a computer-assisted Collatz--Wielandt enclosure with directed rounding (Appendix~\ref{app:cert}). The supplementary verification code contains it, together with an independent interval-arithmetic implementation and the floating-point scripts behind Remarks~\ref{rem:rate} and~\ref{rem:finiteA}. The analytic results are proved in the text and have not been formalized in Lean~4.
 
@@ -477,9 +463,25 @@ Finally $\Pr[Y\ge1]=1-e^{-\mu}$. Adding the three pieces gives~(a).
 
 \emph{(b)} $(\sqrt Y-\sqrt\mu)^2=(Y-\mu)^2/(\sqrt Y+\sqrt\mu)^2\le(Y-\mu)^2/\mu$, so $\beta\le4$. For $0<\epsilon<1$, on $\{Y\ge(1-\epsilon)\mu\}$ we have $(\sqrt Y-\sqrt\mu)^2\le(Y-\mu)^2/\bigl(\mu(1+\sqrt{1-\epsilon})^2\bigr)$, while on the complement $(\sqrt Y-\sqrt\mu)^2\le\mu$. Hence $\beta(\mu)\le4(1+\sqrt{1-\epsilon})^{-2}+4\mu e^{-\mu\epsilon^2/2}$. Taking $\epsilon=\mu^{-1/3}$ gives $\limsup\beta\le1$. (In fact $\beta(\mu)\to1$, the classical variance-stabilization limit~\cite{Anscombe48}, but only the upper bound is needed.)
 
+\section{Proof of Lemma~\ref{lem:normalizer}}\label{app:normalizer}
+
+Fix $s$ and let $b=\lambda_0+p_1As$, so that $u_s(y)\in[0,1]$ if and only if $y\in[b,b+p_0A]$.
+
+\emph{Central part.} For integers $y\in[b,b+p_0A]$ and $v\in[y,y+1]$ we have $(y+1)^{-1/2}\le v^{-1/2}$ and $|\sigma(v,s)-\sigma(y,s)|\le1/(p_0A)$. By Lemma~\ref{lem:perron}(i), $\psi(\sigma(y,s))\le\psi(\sigma(v,s))+c_\psi(p_0A)^{-1/2}$, where $\sigma(v,s)=\clip_{[0,1]}((v-b)/(p_0A))$. Summing over $y$ and using $\int_b^{b+c}v^{-1/2}dv\le2\sqrt c$,
+\[
+\sum_{y\in[b,b+p_0A]}(y+1)^{-1/2}\psi(\sigma(y,s))\le\int_b^{b+p_0A}v^{-1/2}\psi\Bigl(\tfrac{v-b}{p_0A}\Bigr)dv+\frac{\psi_{\max}}{\sqrt{p_0A}}+2c_\psi\sqrt{\frac{p_0A+1}{p_0A}}.
+\]
+Substitute $v=b+p_0Au$. Since $\lambda_0\ge0$, $v\ge A(p_0u+p_1s)$, so the integral is at most $p_0A\cdot A^{-1/2}\int_0^1(p_0u+p_1s)^{-1/2}\psi(u)\,du=p_0\sqrt A\,(K\psi)(s)=p_0\varrho\sqrt A\,\psi(s)$.
+
+\emph{Lower margin} ($u_s(y)\in[-2\delta,0)$). There are at most $m=\lfloor2\delta p_0A\rfloor+1$ such integers. A sum of $(y+1)^{-1/2}$ over $m$ distinct nonnegative integers is at most $\sum_{k=1}^mk^{-1/2}\le2\sqrt m$, so this part is at most $2\psi_{\max}\sqrt{2\delta p_0A+1}$.
+
+\emph{Upper margin} ($u_s(y)\in(1,1+2\delta]$). Here $y>p_0A$, so this part is at most $\psi_{\max}(2\delta p_0A+1)/\sqrt{p_0A}$.
+
+Dividing by $\psi(s)\ge\psi_{\min}$, the excess over $p_0\varrho\sqrt A$ is $O(1+\sqrt{\delta A}+\delta\sqrt A)=O(\sqrt A\,A^{-1/16})$. For the last claim, $Z(s)\ge(\psi_{\min}/\psi_{\max})\lfloor p_0A\rfloor(\lambda_0+(p_0+p_1)A+1)^{-1/2}$.
+
 \section{The Certified Computation}\label{app:cert}
 
-By Lemma~\ref{lem:perron}(iv) we take $p_0=1$. Fix a partition $0=x_0<\dots<x_N=1$ of floating-point numbers and a positive step function $f=\sum_jf_j\mathbf 1_{[x_j,x_{j+1})}$. Then
+By Lemma~\ref{lem:perron}(iv) we take $p_0=1$. Fix a partition $0=x_0<\dots<x_N=1$ of floating-point numbers and a positive step function $f=\sum_jf_j\mathbf 1_{[x_j,x_{j+1})}$, with the last cell closed. Then
 \[
 (Kf)(x)=\sum_jf_j\int_{x_j}^{x_{j+1}}(y+p_1x)^{-1/2}dy=\sum_jf_j\frac{2(x_{j+1}-x_j)}{\sqrt{x_{j+1}+p_1x}+\sqrt{x_j+p_1x}},
 \]
@@ -490,7 +492,7 @@ $(Kf)(x_{i+1})\le(Kf)(x)\le(Kf)(x_i)$ for $x$ in cell~$i$, and Lemma~\ref{lem:pe
 \]
 This bounds the Perron root of the infinite-dimensional operator. The partition and $f$ may be arbitrary floating-point data; only the $N+1$ values $(Kf)(x_i)$ must be enclosed. We used the graded mesh $x_i=(i/N)^3$ with $N=8000$, and for $f$ a floating-point Perron vector of the cell-collocation matrix. The cancellation-free form above was evaluated with every IEEE-754 operation widened outward by one unit in the last place. The integral is decreasing in $c=p_1x$, so the upper (resp.\ lower) bound uses a lower (resp.\ upper) enclosure of $c$. Each decimal $p_1$ is enclosed by its two neighbouring doubles. Sums of positive terms are enlarged by the standard bound $\gamma_N=Nu/(1-Nu)$, $u=2^{-53}$, on accumulated rounding error. The logarithms giving $\kappa$, $D_1$ and $D_2$ were computed in $100$-bit interval arithmetic, and all printed values are rounded outward.
 
-The enclosure width is first order in the cell size, because the bound cannot beat the variation of $Kf$ across a cell. An independent implementation in $80$-bit interval arithmetic with $N=800$ gives enclosures that contain those of Proposition~\ref{prop:numeric}; for example, $\varrho(1,1)\in[1.163152,1.164893]$. The floating-point value $\log\varrho(1,1)\approx0.15188$ obtained by power iteration lies inside the certified interval.
+The enclosure width is first order in the cell size, because the bound cannot beat the variation of $Kf$ across a cell. An independent implementation in $80$-bit interval arithmetic with $N=800$ gives enclosures that contain those of Proposition~\ref{prop:numeric}; for example, $\varrho(1,1)\in[1.163152,1.164893]$.
 
 \section*{Acknowledgment}
 

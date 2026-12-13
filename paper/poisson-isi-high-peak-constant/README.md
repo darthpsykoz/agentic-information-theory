@@ -10,8 +10,8 @@
 - `REVIEW.md` — peer-review ledger, verification map and reproduction commands.
 - `code/` — supplementary verification code. Run each script from inside `code/` with a Python that has `numpy` and `mpmath`, for example `python3 -I certify_table.py 8000 3`.
   - `certify_table.py` — prints the certified table of Proposition 2: Perron root, constant, and losses D1 and D2, all rounded outward. It uses the directed-rounding Collatz–Wielandt enclosure in `referee_rho_enclosure.py`. Output is in `certify_table_N8000_output.txt`; the run takes about 30–70 s.
-  - `referee_rho_enclosure.py` — the directed-rounding (IEEE `nextafter`) enclosure of the Perron root, which is the certified computation of Appendix C. Run it standalone with `python3 -I referee_rho_enclosure.py 8000 3`.
-  - `rho_cert.py` — an independent enclosure in mpmath interval arithmetic (80 bits), the cross-check in Appendix C. Run `python3 -I rho_cert.py 800`; output is in `rho_cert_N800_output.txt`, and the run takes about 1–2 min.
+  - `referee_rho_enclosure.py` — the directed-rounding (IEEE `nextafter`) enclosure of the Perron root, which is the certified computation of Appendix D. Run it standalone with `python3 -I referee_rho_enclosure.py 8000 3`.
+  - `rho_cert.py` — an independent enclosure in mpmath interval arithmetic (80 bits), the cross-check in Appendix D. Run `python3 -I rho_cert.py 800`; output is in `rho_cert_N800_output.txt`, and the run takes about 1–2 min.
   - `markov_lb.py` — floating-point (not certified) Markov-genie rates at finite peak (Remark 3). Output is in `markov_lb_output.txt`.
   - `iid_constant.py` — floating-point (not certified) comparison of the best i.i.d. constant with the Markov constant (Remark 3). Output is in `iid_constant_output.txt`.
   - `referee_checks.py` — floating-point sanity checks (not certified) of the Poisson entropy bound, of the variance-stabilization quantity beta, of the slow decay of the normalizer (Remark 1), and of the symmetry of the Perron root. Output is in `referee_checks_output.txt`.
