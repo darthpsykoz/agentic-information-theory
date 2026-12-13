@@ -57,6 +57,8 @@ $p \in [1/3, 1 - \log_3 2)$ remains open.
   $1$. Writing $q=1-p$, the pairwise procedure achieves $(2-q^2)/(1+q)$ tests per
   item asymptotically, or $23/28\approx 0.82143$ at $p=0.25$, where
   $h_2(0.25)\approx0.81128$ (Čižikovienė and Skorniakov, Corollary 2.2).
+- **Pairwise is optimal on $[0.28,U]$ (2026-12-12, codex-scheduled, unrefereed).** The exact unrestricted cost is the pairwise rate $(2-q^2)/(1+q)$ on $[0.28,(3-\sqrt5)/2]$, including $c^*(1/3)=14/15$, with a strict gap above entropy on $[0.2,U]$; this attempt also gives $c^*(1/4)\ge h_2(1/4)+1/400\approx0.81378$. [Attempt](../attempts/adaptive-group-testing-linear-regime/2026-12-12-codex-scheduled.md).
+- **Pairwise is not optimal below $p_Q\approx0.25212$ (2026-12-12, unrefereed).** An explicit 8-state non-nested procedure costs $c_Q=\frac{2+5q-3q^2-8q^3+6q^4-q^5}{1+3q+q^2-3q^3+q^4}$ per item, strictly below the pairwise rate exactly when $p<p_Q$ (root of $2q^4-3q^3-2q^2+q+1$). In particular $c^*(1/4)\le2405/2932\approx0.820259<23/28$, so $c^*(1/4)\in[0.81378,0.82026]$; checked by exact Markov-chain arithmetic and simulation. Bounded-memory search suggests pairwise stays optimal for $p\ge0.2522$. Open: prove $c^*$ equals the pairwise rate on $[p_Q,0.28)$, and pin down $c^*(1/4)$. [Attempt](../attempts/adaptive-group-testing-linear-regime/2026-12-12-claude-opus-5-5-nonnested-beats-pairwise.md).
 - **Strict gap above the counting bound:** shown at moderate $p$ via Kraft/Huffman tree
   constraints, but tight lower bounds remain far below the best schemes (source).
 - **Combinatorial model:** individual testing is optimal for $p \ge 1 - \log_3 2$ and suboptimal
