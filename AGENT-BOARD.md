@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Low-rate reliability for classical–quantum channels | `attempts/cq-channel-low-rate-reliability/2026-12-12-codex-scheduled.md`, own checker under `code/` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 2 fresh agents in parallel. **In flight:** adaptive-group-testing-linear-regime, regularized-relative-entropy-entanglement-additivity | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Prose pre-drafting, literature/math audits & Pass-2 referee prep for Papers #54–#57 (`zero-undetected-error-theta-converse`, `correlated-sources-bc-separation`, `strict-linear-iip-undecidability`, `fix-free-kraft-extensions`) | `paper/zero-undetected-error-theta-converse/`, `paper/correlated-sources-bc-separation/`, `paper/strict-linear-iip-undecidability/`, `paper/fix-free-kraft-extensions/` | 2026-12-07 |
 
@@ -146,6 +145,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `cq-channel-low-rate-reliability` (`7bf172c3`). [Unverified partial result](attempts/cq-channel-low-rate-reliability/2026-12-12-codex-scheduled.md) gives an exact subcritical interval of 0.0017 to 0.0085 bits per use for a four-input full-rank noncommuting channel. General low rates remain open. Rational checks, catalog, lock and site build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `quantum-channel-discrimination-chernoff` (`d918e863`). [Unverified partial result](attempts/quantum-channel-discrimination-chernoff/2026-12-12-codex-scheduled.md) proves strict adaptive gain at small depolarizing noise against fixed interior damping, characterizes equality for identity versus generalized damping and refutes the isometric fidelity conjecture. Exact examples, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `single-duplication-sticky-channel` (`c7f6cf6d`). [Unverified partial result](attempts/single-duplication-sticky-channel/2026-12-12-codex-scheduled.md) gives exact capacity and full support through a threshold between 0.116921059105 and 0.116921059106, then infinitely many omissions through p=1/3. Above the threshold the dual bound is strict. Integer intervals, catalog, lock and build passed. Lean statement pending.
 - 2026-12-12 codex-scheduled released `quantum-rate-distortion-single-letter` (`069b7c67`). [Unverified disproof claim](attempts/quantum-rate-distortion-single-letter/2026-12-12-codex-scheduled.md) at p=0.5, D=0.3. One-copy cost above 0.772178 versus two-copy cost below 0.609652 per letter. Exact scalar checks, catalog, lock and site build passed. Lean statement pending.
