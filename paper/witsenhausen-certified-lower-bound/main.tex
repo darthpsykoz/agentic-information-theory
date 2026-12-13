@@ -59,13 +59,13 @@ Witsenhausen counterexample, decentralized control, nonclassical information str
 \begin{equation}\label{eq:cost}
 J(\gamma_1,\gamma_2)=\E\bigl[k^2U_1^2+(X_1-U_2)^2\bigr],\qquad J^*(k,\sigma)=\inf_{\gamma_1,\gamma_2}J(\gamma_1,\gamma_2),
 \end{equation}
-the infimum being over Borel policies. Witsenhausen showed that an optimal pair exists and that a two-level quantizer beats every affine policy, although affine policies are optimal in every classical linear--quadratic--Gaussian problem~\cite{Witsenhausen1968}. The first controller can \emph{signal} through the state: it pays control cost to make $X_1$ easier to estimate. This makes the problem a joint source--channel coding problem in disguise, and information-theoretic ideas have shaped its study ever since~\cite{MitterSahai1999,GroverParkSahai2013,GroverWagnerSahai2015,WuVerdu2011}. A discrete version is NP-complete~\cite{PapadimitriouTsitsiklis1986}. The optimal cost is not known for any parameter pair at which affine policies are suboptimal.
+the infimum being over Borel policies. Witsenhausen showed that an optimal pair exists and that, for suitable parameters, a two-level quantizer beats every affine policy, although affine policies are optimal in every classical linear--quadratic--Gaussian problem~\cite{Witsenhausen1968}. The first controller can \emph{signal} through the state: it pays control cost to make $X_1$ easier to estimate. This makes the problem a joint source--channel coding problem in disguise, and information-theoretic ideas have shaped its study ever since~\cite{MitterSahai1999,GroverParkSahai2013,GroverWagnerSahai2015,WuVerdu2011}. A discrete version is NP-complete~\cite{PapadimitriouTsitsiklis1986}. The optimal cost is not known for any parameter pair at which affine policies are suboptimal.
 
 \subsection{Prior Bounds at the Benchmark}
 
 The parameters $(k,\sigma)=(0.2,5)$ have served as the benchmark since~\cite{BagliettoParisiniZoppoli2001,LeeLauHo2001}. Upper bounds come from explicit policies whose cost is evaluated numerically. Witsenhausen's two-level quantizer costs $0.40425$~\cite[Table~I]{TsengTang2017}. Searches with neural networks~\cite{BagliettoParisiniZoppoli2001} and hierarchical search~\cite{LeeLauHo2001} found multi-step ``slopey'' quantizers with costs $0.1701$ and $0.1673132$, respectively. Later methods reported $0.1670790$~\cite{LiMardenShamma2009}, $0.16692462$~\cite{KarlssonEtAl2011} and $0.16692291$~\cite{MehmetogluAkyolRose2014}. The smallest reported value we know of is $0.166897$, from the local search of Tseng and Tang~\cite[Table~I]{TsengTang2017}. Recent work continues to refine numerical policies~\cite{TelsangDjouadiCharalambous2020}. All of these are upper bounds.
 
-Lower bounds are much weaker at this point. Witsenhausen's own lower bound~\cite[Thm.~3]{Witsenhausen1968} reveals the pair $\{X_0,-X_0\}$ to the second controller. Wu and Verd\'u~\cite[Thm.~4]{WuVerdu2011} placed it in a family of bounds that decompose a symmetric prior into symmetric two-point priors. Evaluating Witsenhausen's bound numerically, in the form restated in~\cite{WuVerdu2011}, gives about $0.021$ at the benchmark. Grover, Park and Sahai~\cite{GroverParkSahai2013} derived sphere-packing lower bounds for the finite-dimensional problem and proved that lattice strategies are within a constant factor of optimal for all parameters; in the scalar case the factor is at most $8$ numerically. Their bounds are designed to hold uniformly over all parameters. At the benchmark, our numerical evaluation of their two scalar bounds gives about $0.028$ and $0.034$.\footnote{These and the value $0.021$ above are floating-point evaluations of the published formulas, with all free parameters optimized; they are not used in any proof. The supplementary code reproduces them.} For the asymptotically long vector version of the problem, the lower bound of~\cite{GroverWagnerSahai2015} determines the optimal cost to within a factor of $1.3$, but this does not narrow the scalar gap. Table~\ref{tab:compare} summarizes the situation: before this note, the ratio between the best upper and lower bounds at the benchmark was close to $5$.
+Lower bounds are much weaker at this point. Witsenhausen's own lower bound~\cite[Thm.~3]{Witsenhausen1968} reveals the pair $\{X_0,-X_0\}$ to the second controller. Wu and Verd\'u~\cite[Thm.~4]{WuVerdu2011} placed it in a family of bounds that decompose a symmetric prior into symmetric two-point priors. Evaluating Witsenhausen's bound numerically, in the form restated in~\cite{WuVerdu2011}, gives about $0.021$ at the benchmark. Grover, Park and Sahai~\cite{GroverParkSahai2013} derived sphere-packing lower bounds for the finite-dimensional problem and proved that lattice strategies are within a constant factor of optimal for all parameters; in the scalar case the factor is at most $8$ numerically. Their bounds are designed to hold uniformly over all parameters. At the benchmark, our numerical evaluation of their two scalar bounds gives about $0.028$ and $0.034$.\footnote{These and the value $0.021$ above are floating-point evaluations of the stated bounds (for~\cite{GroverParkSahai2013}, its two bounds specialized to dimension one), with all free parameters optimized; they are not used in any proof. The supplementary code reproduces them.} For the asymptotically long vector version of the problem, the lower bound of~\cite{GroverWagnerSahai2015} determines the optimal cost to within a factor of $1.3$, but this does not narrow the scalar gap. Table~\ref{tab:compare} summarizes the situation: before this note, the ratio between the best upper and lower bounds at the benchmark was close to $5$.
 
 \begin{table}[t]
 \caption{Bounds on $J^*(0.2,5)$}
@@ -92,7 +92,7 @@ We prove that
 \[
 J^*(0.2,5)\ \ge\ \tfrac{37903}{250000}=0.151612
 \]
-(Theorem~\ref{thm:main}). The best reported policy cost $0.166897$ is therefore within a factor $1.1008$ of optimal, and the gap between the bounds shrinks from about $0.13$ to about $0.0153$.
+(Theorem~\ref{thm:main}). The best reported policy cost $0.166897$ is therefore within a factor $1.1009$ of optimal, and the gap between the bounds shrinks from about $0.13$ to about $0.0153$.
 
 \emph{Barrier.} A genie that reveals a pair of candidate states leaves the second controller a binary hypothesis test. For a binary test the first controller has a cheap option whatever the separation of the pair: it merges two close points, or leaves two distant points alone. Proposition~\ref{prop:ceiling} makes this precise: at $k=0.2$ every bound of the two-point form is at most $0.1156$, for every $\sigma$. The information-theoretic bounds of~\cite{GroverParkSahai2013,GroverWagnerSahai2015} are not limited in this way, but they are tuned to give constant factors uniformly over $(k,\sigma)$, and at the benchmark they are an order of magnitude below the policy costs.
 
@@ -229,16 +229,16 @@ Every term of $T$ depends on at most three consecutive displacements.
 
 The following proposition explains why the chain is needed. Let
 \begin{equation}\label{eq:V2}
-V^{(2)}(\xi)=\min_{a\ge0}\Bigl[k^2(a-\xi)^2+h(a)\Bigr],\qquad h(a)=a^2e^{-a^2/2}\int_\R\frac{\phi(y)}{\cosh(ay)}\,dy ,
+V^{(2)}(\xi)=\min_{a\ge0}\Bigl[k^2(a-\xi)^2+\eta(a)\Bigr],\qquad \eta(a)=a^2e^{-a^2/2}\int_\R\frac{\phi(y)}{\cosh(ay)}\,dy ,
 \end{equation}
-be the optimal cost of Witsenhausen's problem with the equiprobable prior on $\{-\xi,\xi\}$; here $h(a)$ is the minimum mean-square error of estimating $\pm a$ from $\pm a+Z$~\cite[(40)]{WuVerdu2011}. Witsenhausen's bound is $J^*\ge\E V^{(2)}(|X_0|)$~\cite[Thm.~3]{Witsenhausen1968}, and the bounds of~\cite[(41)--(42)]{WuVerdu2011} are averages of $V^{(2)}$ over couplings.
+be the optimal cost of Witsenhausen's problem with the equiprobable prior on $\{-\xi,\xi\}$; here $\eta(a)$ is the minimum mean-square error of estimating $\pm a$ from $\pm a+Z$~\cite[Lemma~15]{Witsenhausen1968},~\cite[(40)]{WuVerdu2011}. Witsenhausen's bound is $J^*\ge\E V^{(2)}(|X_0|)$~\cite[Thm.~3]{Witsenhausen1968}, and the bounds of~\cite[(41)--(42)]{WuVerdu2011} are averages of $V^{(2)}$ over couplings.
 
 \begin{proposition}[Ceiling of two-point bounds]\label{prop:ceiling}
 If $k=0.2$, then $V^{(2)}(\xi)\le0.1156$ for every $\xi\ge0$. Consequently, at $k=0.2$ and any $\sigma$, every lower bound on $J^*$ of the form~\cite[(41)--(42)]{WuVerdu2011}, including Witsenhausen's, is at most $0.1156$.
 \end{proposition}
 
 \begin{IEEEproof}
-Since $\phi\le\phi(0)$ and $\int_\R\operatorname{sech}(ay)\,dy=\pi/a$, we have $h(a)\le a\sqrt{\pi/2}\,e^{-a^2/2}$, which is decreasing for $a\ge1$. If $\xi\le1.7$, take $a=0$: $V^{(2)}(\xi)\le0.04\cdot1.7^2=0.1156$. If $1.7<\xi\le3$, take $a=3$: $V^{(2)}(\xi)\le0.04\cdot1.3^2+3\cdot1.2534/e^{4.5}\le0.0676+0.0423<0.1156$, using $e^{4.5}>89$. If $\xi>3$, take $a=\xi$: $V^{(2)}(\xi)\le h(\xi)\le0.0423$.
+Since $\phi\le\phi(0)$ and $\int_\R\operatorname{sech}(ay)\,dy=\pi/a$, we have $\eta(a)\le a\sqrt{\pi/2}\,e^{-a^2/2}$, which is decreasing for $a\ge1$. If $\xi\le1.7$, take $a=0$: $V^{(2)}(\xi)\le0.04\cdot1.7^2=0.1156$. If $1.7<\xi\le3$, take $a=3$: $V^{(2)}(\xi)\le0.04\cdot1.3^2+3\cdot1.2534/e^{4.5}\le0.0676+0.0423<0.1156$, using $e^{4.5}>89$. If $\xi>3$, take $a=\xi$: $V^{(2)}(\xi)\le \eta(\xi)\le0.0423$.
 \end{IEEEproof}
 
 A floating-point evaluation gives $\sup_\xi V^{(2)}(\xi)\approx0.1072$, attained near $\xi\approx1.67$. The residue genie escapes this ceiling because a chain point at an intermediate spacing cannot be merged with both of its neighbours at the price of one.
@@ -405,22 +405,22 @@ where each term was maximized separately over $t\ge0$ (at $t=0,2,4,2\sqrt2$ resp
 \emph{Assembly.} The trapezoid weights $c_j$ and $q$ are computed exactly from the binary64 node positions, the last node being exactly $d/2=64h$. With $\sqrt{2\pi}<2.506629$ (since $2.506629^2>2\cdot3.1415927>2\pi$), Proposition~\ref{prop:finite} gives $J^*(0.2,5)\ge0.15161297\ldots$.
 
 \begin{table}[t]
-\caption{Certified lower values of $\Phi_j$ (before the factor $1-10^{-12}$)}
+\caption{Certified lower values of $\Phi_j$ (rounded down to 11 decimals; before the factor $1-10^{-12}$)}
 \label{tab:phi}
 \centering
 \begin{tabular}{@{}rrr@{\qquad}rrr@{}}
 \toprule
 $j$ & $r_j$ & $\Phi_j\ge$ & $j$ & $r_j$ & $\Phi_j\ge$ \\
 \midrule
-0 & 0.000000 & 0.745077277718 & 9 & 0.677647 & 0.744747526079 \\
-1 & 0.075294 & 0.745026782645 & 10 & 0.752941 & 0.744727495317 \\
-2 & 0.150588 & 0.744981480226 & 11 & 0.828235 & 0.744712406026 \\
-3 & 0.225882 & 0.744941348426 & 12 & 0.903529 & 0.744702238868 \\
-4 & 0.301176 & 0.744906252326 & 13 & 0.978824 & 0.744696976699 \\
-5 & 0.376471 & 0.744876272727 & 14 & 1.054118 & 0.744688981727 \\
-6 & 0.451765 & 0.744837347191 & 15 & 1.129412 & 0.744679934228 \\
-7 & 0.527059 & 0.744802461227 & 16 & 1.204706 & 0.744675968312 \\
-8 & 0.602353 & 0.744772506994 & 17 & 1.280000 & 0.744677081158 \\
+0 & 0.000000 & 0.74507727771 & 9 & 0.677647 & 0.74474752607 \\
+1 & 0.075294 & 0.74502678264 & 10 & 0.752941 & 0.74472749531 \\
+2 & 0.150588 & 0.74498148022 & 11 & 0.828235 & 0.74471240602 \\
+3 & 0.225882 & 0.74494134842 & 12 & 0.903529 & 0.74470223886 \\
+4 & 0.301176 & 0.74490625232 & 13 & 0.978824 & 0.74469697669 \\
+5 & 0.376471 & 0.74487627272 & 14 & 1.054118 & 0.74468898172 \\
+6 & 0.451765 & 0.74483734719 & 15 & 1.129412 & 0.74467993422 \\
+7 & 0.527059 & 0.74480246122 & 16 & 1.204706 & 0.74467596831 \\
+8 & 0.602353 & 0.74477250699 & 17 & 1.280000 & 0.74467708115 \\
 \bottomrule
 \end{tabular}
 \end{table}

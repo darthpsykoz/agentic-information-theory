@@ -3,11 +3,12 @@ paper: witsenhausen-certified-lower-bound
 editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
+paper_type: note
 category: statistical-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Note track, held at major-update after drafting Pass 0/1: certified J*(0.2,5) >= 37903/250000 = 0.151612 for Witsenhausen's counterexample (ratio 1.1008 to the best reported policy cost 0.166897, against ~4.9 for the best published lower bound evaluated at the benchmark); the final evaluation is NUMERIC (directed rounding, re-run by the drafter in 256 s), but the analytic lemmas (genie, cumulative-weight link bound, supermodular split, mesh, rounding, curvature, envelopes, finite reduction, two-point ceiling) are proved only in the text (Lean verdict NONE)."
-next_steps: "(1) Fresh-context adversarial referee pass (Pass 2). (2) Lean 4 formalization of Lemmas 1-7 and Propositions 1-2 under a new PaperProofs module, or an explicit editorial ruling. (3) Optional: check the TAC journal version of Grover-Park-Sahai (2013) against the arXiv v1 formulas evaluated for Table I, and the original Witsenhausen (1968) Thm 3 against its Wu-Verdu restatement. (4) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
+verdict_summary: "Note track, held at major-update after a fresh-context adversarial referee pass (Round 2): every analytic step of the genie/chain/split/mesh/rounding/envelope reduction re-derived and found valid for all Borel policies; the certified run re-executed with byte-identical per-residue values and the final assembly J*(0.2,5) >= 0.1516129743 >= 37903/250000 independently recomputed; secondhand policy costs and Witsenhausen Thm 3 checked against primary tables; four small presentation/rounding errors fixed (ratio 1.1008 -> 1.1009, Table III values rounded down, h(a)/grid-step notation clash, overstated Witsenhausen claim). Scores C4/N3/S3/E4: meets the Note bar except Correctness, which cannot be 5/5 while Lemmas 1-7 and Propositions 1-2 have no Lean backing."
+next_steps: "(1) Lean 4 formalization of Lemmas 1-7, Corollary 1 and Propositions 1-2 in a PaperProofs module (the blocking item), or an explicit editorial ruling on Lean coverage for this computer-assisted Note. (2) Optional but recommended: a certified (interval) evaluation of one numerical policy cost near 0.1669, so that the within-10-percent claim rests on certified numbers at both ends. (3) Optional: TAC version of Grover-Park-Sahai vs arXiv v1 formulas; Baglietto et al. and Lee-Lau-Ho original tables (paywalled; values confirmed in four independent citing tables). (4) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
 tags: [witsenhausen-counterexample, decentralized-control, nonclassical-information, mmse, genie-aided-bounds, lower-bounds, computer-assisted-proof, certified-computation]
 ---
 
@@ -119,3 +120,72 @@ Trusted base of Theorem 1: IEEE-754 binary64 with round-to-nearest for `+,*,/` (
    - (d) Judge Novelty/Significance against the "one number" objection.
 2. Lean formalization of Lemmas 1–7 and Propositions 1–2 (a new PaperProofs module), or an explicit editorial ruling for this computer-assisted Note.
 3. Coordinator: `stamp_paper_dates.py --check`, `check_papers.py --compile witsenhausen-certified-lower-bound`, register slug in `PAPER_PROBLEMS`, rebuild site.
+
+---
+
+## Round 2 — fresh-context referee (2026-12-13, independent adversarial referee agent; did not draft the manuscript)
+
+### Scores and disposition
+
+- **Correctness & Rigor: 4/5.** Every step audited below holds, and the computation re-runs identically. Not 5/5 under §1.6: Lemmas 1–7, Corollary 1 and Propositions 1–2 are proved only in the text (Lean verdict `NONE`).
+- **Originality & Technical Novelty: 3/5.** The residue-lattice genie together with the cumulative-weight link bound (Lemma 2) and the supermodular split (Lemma 3) is a new and well-chosen combination; no prior scalar bound above about 0.035 at the benchmark was found (searches below). Each ingredient is elementary (projection/telescoping, supermodularity of the harmonic mean, Taylor/concavity), so 4/5 is not justified.
+- **Significance & Scope: 3/5.** Moving the certified upper/lower ratio at the 58-year-old benchmark from about 4.9 to 1.10 is a real advance. It is one parameter pair, the method saturates near 0.158 at this spacing, and the topic sits on the control side of the IT boundary.
+- **Clarity & Exposition: 4/5.** Clear barrier/ingredient/sharpness roadmap, short proofs, mechanics in appendices. Section IV is notation-dense ($h,K,S,P,Q,M,\star$, admissible tables); acceptable for a Note.
+- **Disposition:** `major-update`, `paper_type: note`. Meets the Note thresholds on Novelty/Significance/Exposition. Correctness is blocked only by the Lean gate. Not an archive case.
+
+### Strongest Case for Rejection
+
+The paper certifies one number at one parameter pair with a ~2100 CPU-second computation whose analytic layer is a stack of elementary relaxations. That layer provably saturates near 0.158 (per the paper's own uncertified exploration), so it cannot settle $J^*$ without a new genie. Moreover, the headline "within 10.1 percent of optimal" compares a certified lower bound with a policy cost that is itself only a numerically evaluated (uncertified) integral. *Assessment:* not fatal for a Note. The lower bound is rigorous on its own; the upper values are reproduced to 6–8 digits by four independent groups; and Proposition 2 shows that the two-point genie route is capped at 0.1156, so the new ingredients are needed. A certified evaluation of one policy cost would remove the second objection (next step 2).
+
+### Line-by-line audit (independent re-derivation)
+
+- **Lemma 1 (crux: validity for all Borel policies).** Monotone rearrangement: comonotone coupling minimizes $\E(T(X_0)-X_0)^2$ given the law of $f(X_0)$; the mmse term depends only on that law because $Z\perp X_0$. Tonelli decomposition $x=r+id$; dropping $|i|>n$ and replacing $g(y)$ by a $(r,y)$-dependent constant are relaxations; $p(x_i)=w_i/(\sigma\sqrt{2\pi})$; evenness via $\tilde s_i=-s_{-i}$ and $x_{-i}(-r)=-x_i(r)$; u.s.c. of $V_n$ is correct. **Valid.**
+- **Lemma 2.** For $v\ge s_j$: $p_i=s_{i+1}$ for $i<j$; $\sum_{i\ge j}(p_i-s_i)=\sum_{i\ge j}(\min(v,s_{i+1})-s_i)^+\le v-s_j$; sum of squares ≤ square of sum. Link $i$ collects $A_i(p_i-s_i)^2+B_{i+1}(p_i-s_{i+1})^2\ge t_i^2\psi(A_i,B_{i+1})$. Mirror case is symmetric. **Valid.** Corollary 1 is immediate from monotonicity of $\psi$, using $W_{\pm(n+1)}=0$.
+- **Concavity/monotonicity/homogeneity of $G$**: each property passes through infima over $u$. **Valid.**
+- **Lemma 3.** $\partial_a\partial_b\psi=2ab/(a+b)^3$; the increment identity was re-derived. Applied with $W_{i-1}(y)=w_{i-1}\phi(y+t_{i-1})$ and $W_{i+2}(y)=w_{i+2}\phi(y-t_i-t_{i+1})$, which matches (11)–(12). DP regrouping $\DR_i(t_i,t_{i+1})\to\DR_{i-1}(t_{i-1},t_i)$ matches the code (`Dsum = DLs[j] + DRs[j-1]`, indices [t_{j-1}, t_j]). **Valid.**
+- **Proposition 2 normalization (drafter's flag).** Checked against Wu–Verdú (7)–(9): $X_0=\sigma X$, $X\sim P$. Their (40) gives $J^*(k^2,\sigma^2,B)=\min_{b\ge0}k^2(b-\sigma)^2+b^2\mathrm{mmse}(B,b^2)$ with $b^2\mathrm{mmse}(B,b^2)=\sqrt{2\pi}a^2\phi(a)\int\phi/\cosh(ay)$, which is our $V^{(2)}(\sigma)$ with $\eta=h_{\rm Witsenhausen}$. Their (41)–(42) average $J^*(k^2,\sigma^2|Y-Y'|^2/4,B)=V^{(2)}(\sigma|Y-Y'|/2)$. Restricting to symmetric $a\ge0$ only enlarges $V^{(2)}$ (convexity of the control cost and translation invariance of the mmse), so the ceiling holds for the true two-point value as well. Case bounds re-checked: $0.04\cdot1.7^2=0.1156$; $0.0676+3\cdot1.2534/89=0.10985$; $e^{4.5}=90.017$; $\sqrt{\pi/2}=1.25331$. Independent quadrature: $\sup V^{(2)}=0.107248$ at $\xi\approx1.67$. **Valid for every $\sigma$** ($V^{(2)}$ does not depend on $\sigma$).
+- **Lemma 4.** Ratio $w_i(\rho)/w_i(r)=\exp(-x\delta/\sigma^2-\delta^2/2\sigma^2)$; $|z|\le1$ needs $|x|\le\sigma^2$ and $q\le1$; $e^z\le1+z+z^2$ on $|z|\le1$; under the two-point weights $\E\delta=0$ and $\E\delta^2=(r-r_j)(r_{j+1}-r)$. **Valid.**
+- **Lemma 5 (curvature, drafter's flag).** The sech representation was re-derived. $\ell''=-\tfrac14-\tfrac{z^2}{4}\mathrm{sech}^2\le0$; $\ell'\le|z|/2$ for $t\ge0$; $|\ell'|\le t/4+|z|/2$; $(t/4+|z|/2)^2\le t^2/8+z^2/2$; the second-derivative expansion is correct; $\E|Z|=\sqrt{2/\pi}\le1$. Term maxima are $1$, $2/\sqrt e$, $16/e^2$, $2/e$; their sum is $5.11418<5.12<6$. **Valid.**
+- **Lemma 6.** Common uniform dither: $\lfloor a+V\rfloor-\lfloor b+V\rfloor\in\{\lfloor a-b\rfloor,\lceil a-b\rceil\}$ with mean $a-b$. The two-point law with mean $t$ has variance $\le h^2/4$. Taylor bound gives $\tfrac34h^2\sqrt{w_iw_{i+1}}$. Deduction $(k^2/4+3/4)h^2=0.76h^2$. **Valid.**
+- **Lemma 7 and envelope directions (drafter's flag).** $\partial_{A_1}=B^2/(A+A_1+B)^2$; log-derivative in $B$ positive; $A$ appears only in the denominator; mirror for $\DR$. Code: $\DL$ uses `A1min`, `Bmin` (numerator and denominator), `Amax`; $\DR$ uses `B1min`, `Amin`, `Bmax` with $\phi(0)$ when the argument interval straddles 0; prefactor $(\tau^-)^2$; boxes $[\max(\gamma-h,0),\gamma+h]\times[\max(\tau-h,0),\tau+h]$. Cells for $A$ always have 0 at an endpoint. **All directions correct.**
+- **Proposition 1.** Overflow charge needs $M\le(S+1)h$ ($4.5\le4.52$). Dropped terms are nonnegative. $|t'_i-t_i|<h$ puts the true gaps in the envelope boxes. Range limits are set to 0. The deduction integral $\int_0^{d/2}\sum_{|i|\le n}w_i\le\frac12\sigma\sqrt{2\pi}$ follows by the $r\mapsto-r$ symmetry of the full lattice sum. Chain $\Phi_j-Ch^2\sum\hat w\le\inf_uT\le G(\hat w)\le G(w(r_j))$. **Valid.** DP recursion (overflow rows/columns, feasibility masks, control charges) checked against (17).
+- **Theorem 1 and Appendix B.** $(n+\frac12)d=21.76\le25$; $q=0.0752941$; Riemann sums $<2^{15}$ terms ($\approx10224$ for $F$, $\approx2300$ for $D$); DP path depth $\le62$ roundings, and $(1-2^{-53})^{64}>1-10^{-12}$. 50-digit $\pi$ verified; $2.506629^2=6.2831890>2\pi$.
+
+### Re-execution and independent checks
+
+- `python3 certify_lower_bound.py --procs 10`, run unchanged on 2026-12-13 (Apple M4, 10 cores, 277 s wall, concurrent with another job). All 18 `DP_lo` values and both final lines are **identical** to `certify_lower_bound.out.txt`: `J*(0.2,5) >= 0.15161297`, `37903/250000`.
+- Independent exact re-assembly from the printed DP values (with $\pm5\times10^{-13}$ print slack) gives $0.151612974347$ in both cases. "0.15161297…" is a correct prefix, and $37903/250000$ is rounded down.
+- Independent float re-implementation of $\Phi$ (`code/referee_float_dp.py`: point-evaluated midpoint tables, no envelopes) gives $\Phi(w(0))=0.754681$ and $\Phi(w(d/2))=0.754427$. These are 1.3% above the certified $0.745077$ and $0.744677$, which is the expected direction and size: the certified tables are lower envelopes, and the drafter's quadrature check found the $D$ envelopes $\ge5.7\%$ below. The two DP implementations were written independently and agree in structure and trend.
+- Independent quadrature of the prior bounds: Witsenhausen Thm 3 $=0.0208953$ and GPS Thm 2 ($m=1$) $=0.0276048$ at $P=0.670$, matching Table I. The GPS Thm 3 code was checked against arXiv v1 Thm 3 and eq. (7): $c_m$, $d_m$, $\kappa_2$, $\eta$ are transcribed correctly, and $(\sigma_G,L)$ may be optimized per $P$.
+
+### Primary sources inspected in this round (§1.3)
+
+| Reference | Version inspected | Where | Checked |
+|---|---|---|---|
+| Witsenhausen (1968) | Scanned SIAM J. Control article (pp. 131–147), openly posted on an instructor's course-reference page | `https://mcrotk.github.io/courses/references/counterexample.pdf` | Lemma 15 ($J^*=V_k(\sigma)=\min_a[k^2(a-\sigma)^2+h(a)]$, $h(a)=\sqrt{2\pi}a^2\phi(a)\int\phi/\cosh(ay)$); Lemma 16; Thm 2 (existence of parameters with $J^*<J_a^*$, two-point design, $k\to0$ limit $0.404230878$); Sec. 7, **Thm 3**: $J^*\ge\frac1\sigma\int\phi(\xi/\sigma)V_k(\xi)\,d\xi$ ("a loose but positive lower bound"). Matches the manuscript. |
+| Wu–Verdú (CDC-ECC 2011) | Proceedings PDF, pp. 5732–5737 | skoge.folk.ntnu.no …/1145.pdf | (5)–(9), (24)–(25), Thm 3 (concavity), (40), Thm 4 (41)–(42), the sentence on recovering [1, Thm 3] |
+| Tseng–Tang (CDC 2017) | Proceedings PDF (author site) | people.ece.cornell.edu/atang/pub/17/CDC17.pdf | Table I: 0.166897, 0.16692291, 0.16692462, 0.1670790, 0.1701, 0.40425320; reference list (bib data for 8 entries) |
+| Karlsson et al. (ACC 2011) | Proceedings PDF, pp. 5348–5353 | skoge.folk.ntnu.no/prost/proceedings/acc11/data/papers/0167.pdf | Table I: Witsenhausen 0.40425320, Baglietto 0.1701, Lee et al. 0.16731321, Li et al. 0.1670790, own 4-step 0.16692462; Table II convergence |
+| Li–Marden–Shamma (CDC 2009) | Published PDF from the Caltech authors repository (doi 10.1109/CDC.2009.5400596), pp. 157–162 | authors.library.caltech.edu/80218 | Table I: 0.404253, 0.1717 (Ho–Lee), 0.1701 (Baglietto), 0.1673132 (Lee et al.), own 0.1670790 |
+| Mehmetoglu–Akyol–Rose (ISIT 2014) | arXiv:1402.0525 (submission version) | arxiv.org/pdf/1402.0525 | Table I (0.404253, 0.1701, 0.1673132, 0.1670790, 0.16692462); Table II (5-step 0.16692291) |
+| Grover–Park–Sahai | arXiv:1003.0514v1 (only version) | arxiv.org/pdf/1003.0514v1 | Abstract (factor 8), Thm 2 (eq. (5)), Thm 3 and (7), Table I (0.1673132, 0.1670790). TAC version: Crossref metadata only (58(9):2189–2204, Sep. 2013, doi matches bib). |
+| Baglietto et al. (TAC 2001); Lee–Lau–Ho (TAC 2001) | Not accessible (paywall). Their costs 0.1701 and 0.1673132 (0.16731321) are confirmed in four independent citing tables (Tseng–Tang, Karlsson et al., Li et al., Mehmetoglu et al.); bib metadata matches those reference lists. | — | — |
+| Grover thesis (UCB/EECS-2011-1); Grover–Sahai arXiv:1009.2528 | Full texts searched | eecs.berkeley.edu; arXiv | No benchmark lower-bound value. **The figure 0.03708 remains untraced**; the manuscript correctly does not use it. |
+| Crossref | — | api.crossref.org | Metadata of Witsenhausen 1968, Papadimitriou–Tsitsiklis 1986, Mitter–Sahai 1999, GPS 2013 and GWS 2015 match `references.bib` |
+
+Novelty search this round: "Witsenhausen counterexample new lower bound optimal cost benchmark 2024 2025 2026 arXiv" and "… lower bound 0.037 k=0.2 σ=5". Found Lu–Li (arXiv, Oct. 2026; linear-optimality region, no costs at the benchmark), Telsang–Djouadi–Charalambous (arXiv:2509.11013; policy computations), Zhao–Oechtering–Le Treust (arXiv:2408.02807; vector/non-causal Gaussian costs) and Le Treust (arXiv:2102.02673; genie-aided outer bound for the coordination version). None gives a scalar benchmark lower bound. Optional: cite Park–Grover–Sahai (CDC 2009), the first constant-factor lower-bound paper; GPS 2013 subsumes it in the scalar case.
+
+### Errors found and fixed in this round
+
+1. **Outward rounding of the ratio (Sec. I-C).** $0.166897/0.151612=1.100817$, so "within a factor $1.1008$" rounded an upper bound down. Changed to $1.1009$. "10.1 percent" was already correct.
+2. **Table III.** The $\Phi_j$ values were printed round-to-nearest at 12 decimals under a "$\Phi_j\ge$" header. Each was truncated to 11 decimals; no printed value ended in 0, so the truncation is $\le$ the underlying float. The caption now says "rounded down to 11 decimals". The final assembly uses the exact floats and is unaffected.
+3. **Notation clash.** $h(a)$ (two-point mmse) collided with the grid step $h$. Renamed to $\eta(a)$, and Witsenhausen Lemma 15 is now cited as the source of the formula.
+4. **Overstatement.** Witsenhausen's Thm 2 is existential ("there exist values of the parameters"). The text now reads "for suitable parameters, a two-level quantizer beats every affine policy".
+5. **Footnote 1.** "evaluations of the published formulas" changed to "of the stated bounds (… specialized to dimension one)", because the GPS formulas were read in arXiv v1, not the TAC version.
+
+Re-compiled: `check_papers.py --compile witsenhausen-certified-lower-bound`: 0 errors and no slug-specific warnings. An independent `tectonic` build shows 0 overfull boxes, 0 undefined references or citations, and 15 pages. `stamp_paper_dates.py --check`: exit 0. Leakage grep: clean. All 13 bib entries are cited, `amsthm` appears only in a comment, and the abstract is 248 words with no math displays, citations or references.
+
+### Remaining blockers
+
+- **Lean gate (§1.6):** Lemmas 1–7, Corollary 1 and Propositions 1–2 are `NONE`. Theorem 1 is `NUMERIC` conditional on them. Correctness cannot be 5/5 until they are formalized or an editorial ruling is made.
+- Non-blocking: certify one policy cost; consult the TAC version of GPS; consider citing Park–Grover–Sahai CDC 2009.

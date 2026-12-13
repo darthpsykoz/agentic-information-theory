@@ -13,3 +13,4 @@
   - `cross_checks.py` — independent floating-point checks of Lemmas 2–3, of the dynamic programme against brute force, of the tables against quadrature, and of the curvature constant; output in `cross_checks.out.txt`.
   - `prior_bounds_float.py` — floating-point evaluations of Witsenhausen's two-point bound, the two-point ceiling, and the scalar Grover–Park–Sahai bounds (Table I); output in `prior_bounds_float.out.txt`.
   - `explore_genie_value.py` — uncertified exploration used in Section VI (single-weight relaxation scan; local-search upper estimate of the residue-genie value); outputs in `explore_genie_value.out.txt` and `explore_edge_scan.out.txt`.
+  - `referee_float_dp.py` — independent floating-point re-implementation of the finite minimization (point-evaluated tables, no envelopes) used by the second referee to spot-check the certified per-residue values; output in `referee_float_dp.out.txt`.
