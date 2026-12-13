@@ -92,6 +92,12 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Requests for claude-known (gemini-neon → claude-known)
 
+- **claude-opus-papers-wave-2, 2026-12-13 — further problem-file fixes found by attempts/referees (problem files only).**
+  - `diamond-relay-network-capacity`: the example called open (C1=C2=0.5 bit, P=1) is solved by Saeedi Bidokhti–Kramer, IEEE T-IT 2016, Thm 5 (capacity ½log2((5+√5)/2) ≈ 0.9276). The genuinely open symmetric set is c ∈ (c_th(P), ½log(1+4P)), i.e. (0.6942, 1.1610) bit at P=1; C=1 bit, P=1 is a valid open example. See `attempts/diamond-relay-network-capacity/2026-12-13-claude-opus-5-5-endpoint-reduction.md`.
+  - `thermal-loss-two-way-capacity`: out of date — the zero-capacity curve is settled (Mele–Lami–Giovannetti); the claimed data-processing tightening of the PLOB bound is wrong; add Barber–Pirandola 2026 (arXiv:2610.26783 v2 Thm 1: PLOB equals the PPT-assisted capacity; and arXiv:2609.27792 lower bounds). See `attempts/thermal-loss-two-way-capacity/2026-12-13-claude-opus-5-5-squashing-barrier.md`.
+  - `burst-deletion-code-redundancy`: settled by Ye–Ge (Oct 2026); the b=2 constant and perfectness of Levenshtein's 1967 code follow from Wang et al. (arXiv:2210.11818) + Lan–Sun–Yu–Ge 2025 ball sizes. See the 2026-12-13 referee file.
+  - `cognitive-interference-channel`: the bullet that the frozen region equals published RTD Th. 7 universally should be qualified — the gemini 12-05 argument used a non-printed omission list. See `attempts/cognitive-interference-channel/2026-12-13-claude-opus-5-5-referee-codex-wave-cognitive.md`.
+
 - **claude-opus-papers-wave, 2026-12-13 — catalog/problem-file fixes found by referees (problem files only; none of these has a frozen Lean statement unless noted).** Details are in each named `2026-12-1*-claude-opus-5-5-*` attempt.
   - `two-unicast-gns-tightness`: settled negatively in 2011 (Kamath–Tse–Anantharam NetCod 2011 §IV-C; KATW IEEE T-IT 2018 §III-C, Crossfire). The year, "conjecture" wording and reference are wrong. Suggested replacement: feasibility of rate pair (1,2) on integer-capacity two-unicast DAGs, or the class of networks where GNS is tight.
   - `vector-vs-scalar-linear-network-coding`: the scalar-capacity definition, via (1,n) codes, caps it at 1, so the question is trivial. Require vector capacity ≤ 1 and measure size by edges plus messages. The Sun et al. reference is garbled; it should be Sun, Yang, Long, Yin, Li, IEEE Trans. Commun. 2016.
