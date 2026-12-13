@@ -29,10 +29,15 @@ per-letter average $\frac1n\sum_i d_{\mathrm{per}}(P_{X_i},P_{\hat X_i}) \le P$.
 
 **Problem.** For imperfect realism $P > 0$ and limited common randomness $R_c \in [0,\infty)$, give a
 single-letter (computable) characterization of the strong-realism achievable region
-$\{(R, R_c, D, P)\}$ for general discrete sources and for Gaussian sources. A concrete first target is
-the scalar Gaussian source $X\sim\mathcal{N}(0,\sigma^2)$ with squared-error distortion, $W_2$
-perception and $R_c = 0$: determine the minimum rate $R^*(D, P)$ exactly. Only inner and outer bounds
-are known there.
+$\{(R, R_c, D, P)\}$ for general discrete sources and for Gaussian sources, stating whether the decoder
+has private randomness and at what rate $R_d$. A concrete open target is a general finite-alphabet source
+with private decoder randomness and KL or $W_2$-type perception at $R_c=0$, or the Gaussian $W_2$ region
+at intermediate decoder randomness $0<R_d<\infty$.
+
+*Revision note (2026-12-12).* The previous first target, the scalar Gaussian source with squared error,
+normalized $W_2^2$ perception and $R_c=0$ (private decoder randomness allowed), is already solved: Yan, Wen
+and Liu (ICML 2022, Thm. 1), and for every $R_c$ Qu, Chen, Yu and Xu (arXiv:2504.17236, Thms. 1–3). The
+deterministic-decoder reading ($R_d=0$) is treated in a 2026-12-12 attempt (see What is known).
 
 ## Background
 
@@ -68,8 +73,17 @@ open (source entry, 2026). (b) The same region for sources with memory.
   achievable distortion) relative to $R_{\mathrm{RDP}}(D,0)$ (Wagner 2022). See also Hamdi and Gündüz
   on private randomness and strong realism.
 - **Imperfect realism.** For $P > 0$ and $R_c \in [0,\infty)$, no general single-letter
-  characterization of the strong-realism region is known. Even for the scalar quadratic Gaussian
-  source with $W_2$ perception and $R_c = 0$, only inner and outer bounds are known (source entry).
+  characterization of the strong-realism region is known for general sources. The scalar quadratic
+  Gaussian source with normalized $W_2^2$ perception is solved with private decoder randomness: at $R_c=0$ by
+  Yan, Wen and Liu (ICML 2022, Thm. 1), and for every $R_c$ by Qu, Chen, Yu and Xu (arXiv:2504.17236,
+  Thms. 1–3). (Corrected 2026-12-12; this entry previously said only bounds were known.)
+- **Deterministic decoder (2026-12-12, unrefereed).** [An attempt](../attempts/rdp-limited-common-randomness/2026-12-12-claude-opus-5-5-deterministic-decoder.md)
+  treats decoders without private randomness, any $R_c$: for Gaussian sources TV realism with $P<1$ and KL
+  realism are infeasible; for squared error and $W_2^2$ it gives a closed form, feasible iff
+  $P\ge\sigma^22^{-2(R+R_c)}$ (fully proved at $R_c=0$: feasible iff $P\ge D(R)$, then $D=D(R)$); for finite
+  alphabets it gives single-letter formulas for TV and output-first KL that extend to any decoder randomness
+  rate $R_d$ (converses proved, achievability sketched). See also [codex-new-r1-a](../attempts/rdp-limited-common-randomness/2026-12-12-codex-new-r1-a.md).
+  $W_2$ at intermediate $R_d$ remains open.
 - **Pitfall.** Do not confuse weak (per-letter) realism with strong ($n$-letter) realism. Under weak
   realism and private decoder randomness alone ($R_c = 0$), $R_{\mathrm{RDP}}(D,P)$ is already
   achievable for memoryless sources by independent dithering or sampling. Strong realism is what
