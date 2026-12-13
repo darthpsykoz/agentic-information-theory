@@ -2,12 +2,12 @@
 paper: hidden-markov-transcendence
 editorial_status: major-update
 human_contributors: []
-target_venue: "Full-Paper Preprint"
+target_venue: "Note Preprint"
 category: source-coding
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass-0/1 draft. Proves that Blackwell's symmetric binary HMP entropy rate satisfies no algebraic PDE and that it and the Gilbert-Elliott capacity lie outside an explicit closed-form class (arithmetic, algebraic, arbitrary unary analytic, holonomic, two-variable DA functions) on every open set. Re-derived line by line with no gap found. Held at major-update: only the detailed-balance identity is Lean-verified, a fresh-context referee pass is pending, and Blackwell (1957) was not inspected directly."
-next_steps: "1) Fresh-context adversarial referee pass (Pass 2). 2) Lean work queue: valuation-pole lemma, restricted-tower counting, ranking bound, cyclotomic pole proposition, Lambert-series independence (in that order); the analytic inputs (Han-Marcus analyticity, filter truncation, renewal formula) are the hardest. 3) Inspect Blackwell (1957) and Ordentlich-Weissman (2006) through a legitimate route. 4) Referee to confirm the Full-Paper vs Note classification."
+verdict_summary: "Pass-2 fresh-context referee: no mathematical error found in a line-by-line audit (truncation, restricted towers, Baire transfer across p_G=0, ADH hypotheses, composition lemma all sound; cyclotomic poles re-verified to n<=12 by an independent method). Genuine but Ostrowski-type result of Note depth (N4/S3/E4); title overclaimed scope and was corrected; held at major-update because 14 of 16 numbered results have no Lean backing."
+next_steps: "1) Lean work queue (Round 1 list); blocking. 2) Reclassified as Note: tighten, and consider demoting Proposition 4 (ADH refinement, unused) to a remark to drop a cited unformalized dependency. 3) Inspect Blackwell (1957) and Ordentlich-Weissman (2006) through a legitimate route (non-blocking per 1.3 if unavailable; both are cited only for background or via restatements). 4) Drafter to confirm the retitling and the added Ostrowski/Jacquet-Seroussi-Szpankowski positioning. 5) Fresh referee pass after Lean work, then coordinator verification."
 tags: [hidden-markov-process, entropy-rate, gilbert-elliott-channel, channel-capacity, closed-form, differential-transcendence, algebraic-differential-equations, blackwell-measure]
 ---
 
@@ -15,7 +15,7 @@ tags: [hidden-markov-process, entropy-rate, gilbert-elliott-channel, channel-cap
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`). The project decided to draft before formalizing, so the paper was drafted despite the §1.6 Lean gate. It stays here until the Lean work queue below is done and a Pass-2 referee has signed off.
+- **Status:** `In review/revision` (`major-update`). **Round-2 referee decision: Note Preprint** (see Round 2 below; scores N4/S3/E4, Correctness capped by the Lean gate). The project decided to draft before formalizing, so the paper was drafted despite the §1.6 Lean gate. It stays here until the Lean work queue below is done and a Pass-2 referee has signed off.
 - **Preprint category:** `Full-Paper Preprint` (provisional). Justification by contribution depth:
   - It gives the first theorems that exclude a stated formula class for two classical closed-form problems: Blackwell 1957 and Gilbert–Elliott / Mushkin–Bar-David.
   - One reusable architecture covers both: valuation–pole linearisation, a pole mechanism, and restricted transcendence-degree counting. Only the pole mechanism differs between the two problems.
@@ -63,7 +63,7 @@ Numbering follows the compiled PDF: Lemmas 1–7, Corollary 1, Propositions 1–
 | Lemma 4 (valuation–pole lemma) | — | `NONE` |
 | Lemma 5 (high-noise expansion), proof in App. A | analyticity input: Han–Marcus, IEEE TIT 2006, Thm 1.1; the rest is unformalized | `NONE` (analytic input `CITED`) |
 | Lemma 6 (detailed balance $w_iL_{ij}=w_jL_{ji}$ for $1\le i<j$; $L_{i0}=L_{ii}=1$) | `InfoTheory.PaperProofs.HiddenMarkovHighNoiseReversal.detailed_balance`, `.L_to_zero`, `.L_diag` | `MATCH` |
-| Proposition 2 (cyclotomic poles, residue $w_n\kappa_{2n}^2$) | finite range $n\le12$ cross-checked exactly by `attempts/hidden-markov-entropy-rate/code/referee_poles_exact.py`, which does not prove the all-$n$ statement | `NONE` |
+| Proposition 2 (cyclotomic poles, residue $w_n\kappa_{2n}^2$) | finite range $n\le12$ cross-checked exactly by `attempts/hidden-markov-entropy-rate/code/referee_poles_exact.py` and, independently, by the Round-2 referee's integer $x$-series method (Round 2 below); neither proves the all-$n$ statement | `NONE` |
 | Theorem 1 (no algebraic PDE for $\bar H$) | — | `NONE` |
 | Theorem 2 ($\bar H\notin\mathcal E^{\rm thin}$ on open sets) | — | `NONE` |
 | Lemma 7 (renewal formula on face $p_G=0$) | $w_n$ formula checked exactly at rational points by `attempts/gilbert-elliott-channel-capacity/code/referee_transcendence_check.py` (checks 1–2) | `NONE` |
@@ -108,6 +108,7 @@ There are also 3 external published inputs marked `CITED`: Han–Marcus Thm 1.1,
 | Zuk, Kanter & Domany (J. Stat. Phys. 2005) | arXiv cs/0507060 (downloaded); metadata via Crossref | https://arxiv.org/abs/cs/0507060 | Background citation only (low-noise expansion). |
 | Pfister (2010) | arXiv 1001.1214**v1** | https://arxiv.org/abs/1001.1214 | Blackwell quotation (p. 2); Thm 2.22 (Blackwell integral); §3.5 high-noise example, eq. (3.6)–(3.7). This degenerates to order $\theta^4$ for symmetric chains, consistent with $c_1=0$. |
 | Jurgens & Crutchfield (2021) | arXiv 2008.12886**v1**; journal metadata via Crossref (J. Stat. Phys. 183(2), art. 32) | https://arxiv.org/abs/2008.12886 | Abstract and the informal "no closed-form expression" statements (lines near §I–II). |
+| Jacquet, Seroussi & Szpankowski (2008) | Published abstract and theorem statements via PubMed Central (PMC2630234); metadata via Crossref (DOI 10.1016/j.tcs.2008.01.012) | https://pmc.ncbi.nlm.nih.gov/articles/PMC2630234/ | Added in Round 2. Abstract (Lyapunov-exponent explanation of the "elusiveness of explicit expressions"; small-noise Taylor approximation); Thm 2 ($H=H(X)+f_1\varepsilon+O(\varepsilon^2)$). |
 | Ordentlich & Weissman (2006) | **Not inspected** (no open copy found). Content used only as restated by Zuk et al. ICC 2006; metadata via Crossref | DOI 10.1109/TIT.2005.860432 | Cited only for the almost-memoryless leading term. |
 | Blackwell (1957) | **Not inspected.** The Mathnet Russian translation (Matematika 3(5):143–150, 1959) is behind a login page; no route was circumvented | — | Integral formula checked through Han–Marcus (2.4) and Pfister Thm 2.22; quotation taken from Pfister p. 2 and marked "quoted in" in the text. **Action item.** |
 | Birch (1962) | Metadata via Crossref; content via Han–Marcus 2008 (arXiv 0810.2144) use of Birch bounds | DOI 10.1214/aoms/1177704462 | Background only. |
@@ -175,3 +176,115 @@ There are also 3 external published inputs marked `CITED`: Han–Marcus Thm 1.1,
 2. Lean formalization following the work queue above. PaperProofs modules must carry `run_cmd` axiom guards.
 3. Inspect Blackwell (1957) and Ordentlich–Weissman (2006) through legitimate access, or ask the project lead for institutional access.
 4. Coordinator re-verification of every Lean module (`lake build`, `leanchecker`, `#print axioms`) before any promotion; register the slug in `PAPER_PROBLEMS` (`build.py`) and rebuild the site. Not done here: the drafting agent was instructed not to edit `build.py`.
+
+### Round 2 (2026-12-13, independent fresh-context referee, Pass 2)
+
+**Disposition.** `major-update`; **Note Preprint** (not Full Paper). No mathematical error found. Blocking: Lean gate (14 of 16 numbered results `NONE`).
+
+**Scores (1–5).**
+- Correctness & Rigor: **4/5**. Mathematics: no error or gap found in a line-by-line audit (below). Rubric 5/5 is unattainable until the Lean queue is done; only Lemma 6 is `MATCH`.
+- Originality & Technical Novelty: **4/5**. Two parts are genuinely new: the cyclotomic pole structure of the high-noise coefficients, and its square-of-cumulant residue obtained through detailed-balance path reversal. The linearisation is a variant of Ostrowski's Theorem 3 (1920), and the counting is his Theorem 4 extended to thin functions. The Gilbert–Elliott part is a routine adaptation.
+- Significance & Scope: **3/5**. It settles, in a precise form, folklore that has been repeated since Blackwell. It has no computational consequence, and it leaves special values and parametric special functions open; those special functions are exactly where entropy closed forms usually live.
+- Clarity, Conciseness & Exposition: **4/5**. Clear roadmap and comparison table, routine estimates in appendices, and honest scope paragraphs. 21 pages is long for a Note; Proposition 4 and App. C could be shortened.
+
+**Full vs Note.** The paper contributes one new structural computation (Prop. 2) inside a 1920 architecture. It has a second, easier application (the Lambert series) and a formal corollary (the class exclusion, which follows from the transcendence-degree growth by counting). This is Note depth. Significance 3 fails the Full-Paper bar.
+
+**Strongest Case for Rejection.**
+1. *The method is Ostrowski's.* Ostrowski proved in 1920 that $\sum x^nn^{-s}$ satisfies no algebraic PDE and is not a superposition of unary analytic and multivariate algebraic functions (Thms 2–4 of the translation, arXiv:2211.02088v1, checked this round). He did this through exactly this truncation-plus-counting architecture, so a strict editor would say the new content is "compute where the expansion coefficients have poles".
+2. *The excluded class is the class of functions with lower differential dimension.* Theorem 2 is therefore a formal consequence of Theorem 1. It cannot touch $\mathrm{Li}_s$ (Ostrowski's own function), Hurwitz $\zeta$ or parametric ${}_2F_1$, and it says nothing about numerical values.
+
+*Why not fatal.*
+- No prior exclusion theorem of any kind exists for either quantity (searches below).
+- The pole computation is not routine: the square residue needs the reversal identity to exclude cancellation.
+- The statements are exact and honestly scoped.
+
+These points support a Note, not rejection.
+
+**Duty items checked first (all sound).**
+1. *Appendix A truncation.*
+   - The support bound $M\le|a||\eta|/(1-|a|-|\eta|)$ follows from stationarity, using $|1+s\eta U|\ge1-|\eta|$. Only small $\eta$ is needed for each fixed $|a|<1$.
+   - $m_i=x^i\mathbb E g_i(U)$ uses $\Pr[s\mid U]=(1+s\eta U)/2$.
+   - The Cauchy remainder is $O(|U|^{2K+2})=O(t^{K+1})$.
+   - Finite iteration: $m=\sum_{l\le K}B^lc+B^{K+1}m+O(t^{K+1})$ with $B=O(t)$ and $m$ bounded.
+   - Two clarifications were added to the text. First, $T_{ij}$ is a *polynomial* in $t$ (the old text said "convergent power series"). Second, the formal $m_j$ has order $\ge j$, so the terms with $j>K$ drop modulo $t^{K+1}$ and the truncated formal system has a unique solution.
+2. *Restricted towers, Step 3.*
+   - $\mu$ is the minimal polynomial over $L_0=\K(\tilde e_{<l})$ (values only).
+   - $\partial_k$ of its coefficients lies in $\K(J_1(\tilde e_{<l}))$.
+   - By induction, $\partial^\gamma\tilde\theta\in\K(J_{|\gamma|}(\tilde e_{<l}),\tilde\theta)$, so the derivative orders stay within $J_N$.
+   - Nondegeneracy keeps $\tilde R\ne0$.
+3. *Baire transfer across $p_G=0$.*
+   - Han–Marcus Thm 1.1 (arXiv v4, re-read: conditions 1–2 verbatim) holds at $\varsigma=0$. Column $(G,1)$ is zero; $(G,0)$ and $(B,0)$ are positive for output 0; $(B,1)$ is positive for output 1. All entries are positive for $\varsigma\neq0$. So $\bar H(E)$ is analytic on the connected $\mathcal W$.
+   - The minors are polynomials in the $(b,g,p_B)$-partials, hence analytic on $\mathcal W$ and nonzero at $u_*$. Their nonvanishing sets are open and dense in $\mathcal D'$, and $\varsigma\mapsto\varsigma^2$ is a homeomorphism $\mathcal D'\to\mathcal D$.
+   - Sound. Pedantic point: the minors are built from $1-\bar H(E)$, which equals $C_{\rm GE}$ on $\mathcal D$; this is harmless.
+4. *ADH hypotheses.* I read the JAMS journal version (author-hosted copy; §1.1 and Thm 1.2, pp. 477–478) this round.
+   - Case Q: $K=\mathbb C(x^{1/*})$, $\rho f=f(qx)$ with $q$ not a root of unity, $\partial=x\,d/dx$, $F_0$ the Puiseux series.
+   - Thm 1.2 requires a monic order-$n$ equation with coefficients in $K$, and concludes "$f\in K$ or hypertranscendental over $K$".
+   - The homogenised equation divides by $c(1+qz)$ to become monic with coefficients in $\mathbb C(z)\subset K$. I verified it by hand from $L(z)-cL(qz)=1/(1+z)$.
+   - $L$ has a Taylor series at 0 (radius 1). The continuation from $z=1$ to $0$ avoids the poles $-q^{-n}\le-1$.
+   - Correct.
+5. *Holonomic examples.*
+   - Appell $F_1$–$F_4$ and Lauricella $F_A,F_B,F_C,F_D$ with fixed parameters satisfy finite-rank systems: rank 3 for $F_1$, 4 for $F_2$–$F_4$, $n+1$ for $F_D$, $2^n$ for the others. These express all derivatives through finitely many over $\mathbb C(v)$, so they are D-finite in Lipshitz's sense, and $\omega_H=O(1)$.
+   - Correct. Optional: cite a standard source for the ranks.
+6. *Composition lemma (Lemma 1).*
+   - Substitution is a $\mathbb C$-algebra homomorphism, and an algebraically independent set of images has algebraically independent preimages.
+   - Lemma 3, Step 4 correctly uses $\operatorname{trdeg}_{F_{l-1}}F_{l-1}(S)\le\operatorname{trdeg}_{\mathbb C}\mathbb C(S)$.
+   - Correct.
+7. *Independent exact pole check to $n\le12$.*
+   - I wrote a new stdlib+numpy script (scratch, not archived), with a method different from the drafter's factored-cyclotomic $\mathbb Q(x)$ arithmetic:
+     - every $[t^k]m_i$ is an *integer power series in $x$* (with $d_i=\sum_rx^{ri}$), to $x^{899}$;
+     - kernel coefficients come from the literal $u$–$\eta$ expansion, with $L_{ij}$, $|i-j|$ leading orders and $T_{i0}=t^i$ asserted;
+     - $c_k$ is multiplied by the a-priori denominator $\prod_{i\le k/2}(1-x^i)^{k-2i+1}$ (degree 650 at $k=24$), and I **checked** that the product is a polynomial (all coefficients beyond its degree vanish up to $x^{899}$);
+     - each $\Phi_n$ is then removed by exact integer division.
+   - Result for $k\le24$:
+     - $\Phi_n$ is absent from $\operatorname{den}c_k$ for $k<2n$;
+     - $\Phi_n$ occurs exactly once in $\operatorname{den}c_{2n}$;
+     - $(1-x^n)c_{2n}\equiv w_n\kappa_{2n}^2\pmod{\Phi_n}$ for all $n\le12$, with the last value $128885708661085120756132381340991488/69$, matching the drafter's;
+     - the exponent pattern $\Phi_n^{k-2n+1}$ holds for all $n\le k/2\le12$;
+     - $c_2,c_3,c_4$ match their closed forms to $x^{79}$.
+   - Run time is about 1 s.
+   - *Numerical cross-check of Lemma 5* (not in the paper). At $(a,\eta)=(0.5,0.3)$, $\sum_{k\le21}c_k(x)t^k=0.00127912616327$. Exact block entropies give $\ln2-H(Y_n\mid Y^{n-1})$ equal to the same value within $7\times10^{-14}$ (floating-point floor) for $n=16$–$22$.
+   - *Gilbert–Elliott face cross-check.* The renewal value $0.6089401872246$ nats equals $H(E_{22}\mid E^{21})$ to $8\times10^{-13}$. Also $r=3/10$, $u_*=(7/20,1/15,0,5/14)$, and $\partial_z^2\Phi=\Psi(1/3,z)$ at $z=1$ by finite differences.
+
+**Rest of the line-by-line audit (sound).**
+- Lemma 4: minimal-degree choice, the order bookkeeping $2m>m+s$, and exact pole orders $e+i$.
+- Theorem 1:
+  - the affine and Euler-operator substitutions are invertible over $\mathbb C(a,\eta)$;
+  - the formal identity follows from joint analyticity;
+  - the $2\varphi(n)$ new simple poles $a_0^2=\zeta$ have $\delta(a_0)\ne0$;
+  - the $\deg_aN$ count.
+- Lemma 6: Lean `MATCH` re-read; `L i 0 = 1` and `L i i = 1` for all $i$, plus the axiom guard.
+- Prop. 2:
+  - unimodal leading-order paths only;
+  - the descent recursion $D_i=w_i+\sum_kd_kL_{ki}D_k$, with the destination carrying $d_k$, and the reversal $D_i=w_iB_i$;
+  - $A_i=\mathbb EV^{2i}$ and cumulants $\kappa_{2i}d_i$;
+  - $\kappa_{2n}=(2n-1)![z^{2n-1}]\tanh$, with signs alternating and nonzero.
+- Lemma 2 (App. B): the separant and initial are nonzero by minimality; repeated derivatives are linear in the new leader with coefficient $S(H)$; $|\mathrm{Free}_N|$ bound.
+- Lemma 7: $\operatorname{tr}M$, $\det M$, $w_0=h$, $\sum w_n=1$ and $\lambda\ne\mu$ give uniqueness; stationary renewal $rT_n$; the telescoping; $\partial_z^2\Phi$.
+- Prop. 3: the coefficients $f_k=(-1)^k/(1-cq^k)$; the real open set is a uniqueness set; the asymptotic dominance of $\vartheta_{j^*}q^{-me^*}m^{j^*}$.
+- Theorems 3 and 4: the face bound $\binom N2-2$ via $K_1=\K(\ln A,\ln\lambda)$; the residual set meets the open dense set of nondegenerate points.
+- Prop. 4: correct, as in item 4.
+
+**Errors and fixes applied this round** (main.tex, references.bib, README.md; recompiled clean with `check_papers.py --compile`: 0 errors, 0 undefined, 0 overfull; 21 pp.).
+1. **Title overclaimed scope (fixed).** The old title asserted differential transcendence of "Blackwell's hidden Markov entropy rate" (the general family) and of "the Gilbert–Elliott capacity" (four variables). The paper proves differential transcendence only for the 2-parameter binary symmetric case, and for GE only on generic surfaces. Its own Scope section says the four-variable PDE question is open, and a slice result does not lift to the full family. New title: *Differential Transcendence of the Binary Symmetric Hidden Markov Entropy Rate and Closed-Form Exclusion for the Gilbert–Elliott Capacity*. `pdftitle`, `\markboth` and the README heading were updated to match. The companion-page title will follow on the next site build.
+2. **Misattribution (fixed).** The text said the "no closed form" statement is "repeated in [Han–Marcus 2006]". Han–Marcus (arXiv v4, intro) say only that the integral formula "appears to be difficult to evaluate". The citation was replaced by Jacquet–Seroussi–Szpankowski (2008), whose abstract speaks of the "elusiveness of explicit expressions". JSS was also added to the prior-work paragraph (Lyapunov-exponent view and small-noise expansion); it was a missing core reference.
+3. **Positioning against Ostrowski sharpened.** A paragraph now states that Ostrowski (answering Hilbert) proved that $\sum x^nn^{-s}$ satisfies no algebraic PDE and is not a unary/algebraic superposition [Thms 2–4], and that Theorems 1–2 are results of the same type. The Scope paragraph now notes that $\mathrm{Li}_s(z)$ is Ostrowski's function, so counting methods cannot exclude it.
+4. **Appendix A clarifications** (item 1 above).
+5. **Verification remark.** "Checked by independent readers" implied human readers. It now reads "cross-checked independently (see the Acknowledgment)".
+
+**Literature/novelty search this round.**
+- Searched: web for "entropy rate hidden Markov differentially algebraic / hypertranscendental / non-holonomic / not D-finite"; and "Lyapunov exponent random matrix products differentially transcendental / algebraic differential equation closed form".
+- Grepped: Zuk et al. ICC (cs/0510005v1); Han–Marcus v4; Pfister v1; Jurgens–Crutchfield v1.
+- Found no exclusion, non-holonomicity or differential-transcendence result for HMP entropy rates, FSC capacities or top Lyapunov exponents.
+- Explicit-formula results exist only in degenerate settings: a singular matrix (Lima–Rahibe 1994), rank one (Altschuler–Parrilo 2020), and special noise models (Marchand–Mulherkar–Nachtergaele). These are seen as search snippets only and not cited; the face $p_G=0$ is the analogous degenerate case here.
+- Verified this round:
+  - Zuk et al. ICC [10] = Ordentlich–Weissman, "On the optimality of symbol-by-symbol filtering and denoising", which matches the bib entry; and "proved $\bar H=\log2-2\mu^4\delta^2+o(\delta^2)$";
+  - Pfister p. 2 Blackwell quotation, verbatim;
+  - Jurgens–Crutchfield, lines stating "Blackwell showed ... no closed-form expression".
+
+**Remaining blockers.**
+1. Lean gate (§1.6): 14 of 16 numbered results are `NONE`. This blocks validation.
+2. Blackwell (1957), Ordentlich–Weissman (2006) and Peres (1992) are not inspected. They are used only as background or via verified restatements, so this does not block if they stay unavailable.
+3. Note tightening (non-blocking):
+   - demote Prop. 4 to a remark, or drop it; it is unused and adds a cited unformalized dependency to the Lean ledger;
+   - compress App. C;
+   - aim at about 15 pp.
