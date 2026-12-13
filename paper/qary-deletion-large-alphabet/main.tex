@@ -296,11 +296,11 @@ Finally, expanding~\eqref{eq:s-eq} using $r'(s) = \frac{1}{2} - \frac{s}{3} + O(
 While Theorem~\ref{thm:large-q} requires $B \ge 1024$ to keep the analytic proof completely elementary, Theorem~\ref{thm:finite-q} holds for \emph{every} $q \ge 2$ and arbitrary $(s, w, t) \in (0, \infty)^3$. Exploiting the consecutive-distinct-run recursion~\eqref{eq:v-rec} (which shrinks $W_2$ to $(q - 1)/q < 1$) and allowing $w > 1$ (so $D = -\ln w + \ln Z$ can approach $0$, neutralizing the run-splitting cost) makes~\eqref{eq:finite-q-converse} beat published bounds down to small alphabets.
 
 \begin{proposition}[50-Digit Interval-Certified Finite-Alphabet Bounds]\label{prop:certified}
-Evaluating Theorem~\ref{thm:finite-q} and Lemma~\ref{lem:rep-lb} in 50-digit directed-rounding interval arithmetic (outward-rounded with adaptive branch-and-bound on $\sup_{0 < x \le t} \Phi(x)$ and explicit analytic Poisson tail bounds for $k > k_{\max}$) certifies the upper and lower bounds on $L(q)$ (in bits) listed in Table~\ref{tab:certified}. In particular:
+Evaluating Theorem~\ref{thm:finite-q} and Lemma~\ref{lem:rep-lb} in 50-digit directed-rounding interval arithmetic (outward-rounded with adaptive branch-and-bound on $\sup_{0 < x \le t} \Phi(x)$ and explicit analytic Poisson tail bounds for $k > k_{\max}$) certifies the upper and lower bounds on $L(q)$ (in bits) listed in Table~\ref{tab:certified}, together with the uniform large-$q$ bound $L(q) \le \log_2 q - 0.6557$ for every integer $q \ge 16$. In particular:
 \begin{enumerate}
   \item $L(8) \le 2.8223 < 3 = \log_2 8$ bits (beating the erasure bound already at $q = 8$);
-  \item $L(14) \le 3.2115 < 3.2217$ bits (beating Rahmati--Duman + Dalai for every $q \ge 13$);
-  \item $1.369 \le L(16) \le 3.2949 < 3.3745$ bits (beating both Rahmati--Duman + Dalai and Rahmati--Duman + Rubinstein--Con for every $q \ge 15$, including the dinucleotide alphabet $q = 16$);
+  \item $L(13) \le 3.0911 < 3.1147$ and $L(14) \le 3.2115 < 3.2217$ bits, and $L(q) < \log_2 q - 0.5857$ (beating Rahmati--Duman + Dalai) for \emph{every} integer $q \ge 13$;
+  \item $L(15) \le 3.2549 < 3.2814$ and $1.369 \le L(16) \le 3.2949 < 3.3745$ bits, and $L(q) < \log_2 q - 0.6255$ (beating both Rahmati--Duman + Dalai and Rahmati--Duman + Rubinstein--Con) for \emph{every} integer $q \ge 15$ (including the dinucleotide alphabet $q = 16$);
   \item $2.072 \le L(32) \le 3.6846$ bits and $25.920 \le L(2^{32}) \le 26.0870$ bits.
 \end{enumerate}
 \end{proposition}
@@ -312,7 +312,9 @@ All arithmetic is carried out in 50-digit decimal intervals with directed floor/
 \qquad
 \sum_{k > k_{\max}} p_k G^*(k) \le w\, p_{k_{\max} + 1}\big(2(k_{\max} + 1)^2 + 4(k_{\max} + 1) + 6\big),
 \]
-using $-v\ln v \le \frac{2}{e}\sqrt{v} < \sqrt{v}$ and $G^*(k) \le k^2 w$. Finally, because all coefficients in~\eqref{eq:v-rec} are nonnegative, maintaining upper-bound rescaled vectors $\hat v_{m, d}$ with upward-rounded normalization rigorously certifies $G^*(k)$ for all $k \le k_{\max}$. Supplementary Python code reproduces every entry in Table~\ref{tab:certified} in seconds.
+using $-v\ln v \le \frac{2}{e}\sqrt{v} < \sqrt{v}$ and $G^*(k) \le k^2 w$. Because all coefficients in~\eqref{eq:v-rec} are nonnegative, maintaining upper-bound rescaled vectors $\hat v_{m, d}$ with upward-rounded normalization rigorously certifies $G^*(k)$ for all $k \le k_{\max}$, proving every entry in Table~\ref{tab:certified}.
+
+To extend the separation uniformly to \emph{all} integers $q \ge 16$ without relying on Table~\ref{tab:certified} row by row, fix $(s, w, t) = (0.7044, 1.0004, 2.2868)$ (so $\ln Z > 0$). Subtracting $B = \ln q$ from~\eqref{eq:Phi-def} gives $\Phi_q(x) - \ln q = \ln(x/s) - 1 + (\ln Z)(1 - r(x)) - (\ln q)r(x) + (D - e^{-x}/(2x))_+ r(x)$, which is strictly decreasing in $q$ for every $x > 0$ (since $r(x) > 0$), so $\sup_{0 < x \le t}(\Phi_q(x) - \ln q) \le \sup_{0 < x \le t}(\Phi_{16}(x) - \ln 16)$ for all $q \ge 16$. Simultaneously, replacing the transition factor $(q - (d - 1))/q \le 1$ by $1$ in the nonnegative recursion~\eqref{eq:v-rec} produces $q$-independent upper bounds $W_m^{(\infty)} \ge W_m(q)$ and $G^*_\infty(k) \ge G^*(k)$ valid for every $q \ge 16$ and $k \ge 0$. Running the identical 50-digit interval certification with $q = 16$ in $\Phi_q(x) - \ln q$ and $G^*_\infty$ ($k_{\max} = 120$) certifies $L(q) - \log_2 q \le -0.655725 < -0.6557$ bits for every integer $q \ge 16$. Combining this uniform bound with the Table~\ref{tab:certified} rows at $q \in \{13, 14, 15\}$ establishes claims~(2) and~(3) for every $q \ge 13$ and every $q \ge 15$, respectively. Supplementary Python code reproduces every bound in seconds.
 \end{IEEEproof}
 
 \begin{table}[!t]

@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: quantum-info
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Self-contained synthesis of sharp global quantum SDPI product/repetition bounds (qc-quantum percolation, quantum-output binary reduction, exact erasure-depolarizing attainment, universal noncommutative repetition lower bound with pure-binary cq sharpness separation, Bell-state conditional-SDPI obstruction) and product-reference Petz chi-squared tensorization boundaries (half-tracial and dual output-tracial tensorization for all symmetric Petz metrics, global SLD and fixed-reference Wigner-Yanase failures on two amplitude-damping qubits, skewed-BKM obstruction); held at major-update pending Lean 4 formalization, Tectonic compilation, and fresh-context Pass-2 refereeing."
-next_steps: "Compile main.pdf with Tectonic, run fresh-context Pass-2 adversarial referee pass, and formalize core theorems in Lean 4 before validation."
+verdict_summary: "Self-contained synthesis of sharp global quantum SDPI product/repetition bounds (qc-quantum percolation, quantum-output binary reduction, exact erasure-depolarizing attainment, universal noncommutative repetition lower bound with pure-binary cq sharpness separation, Bell-state conditional-SDPI obstruction) and product-reference Petz chi-squared tensorization boundaries (half-tracial and dual output-tracial tensorization for all symmetric Petz metrics, global SLD and fixed-reference Wigner-Yanase failures on two amplitude-damping qubits, skewed-BKM obstruction); Pass-2 independent adversarial audit verified all 893 lines of main.tex, all 13 BibTeX entries, and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update strictly pending Lean 4 formalization (§1.6)."
+next_steps: "Formalize the core theorems (Theorems 1–4 and Propositions 1–3) in Lean 4 under InfoTheory/PaperProofs/ to clear the sole remaining §1.6 gate before promotion to t-it-ready."
 tags: [quantum-information, strong-data-processing, contraction-coefficients, relative-entropy, percolation-bound, petz-monotone-metrics, quantum-chi-squared, tensorization]
 ---
 
@@ -73,14 +73,20 @@ tags: [quantum-information, strong-data-processing, contraction-coefficients, re
 - **Primary-source & bibliography check:** Corrected the journal title and bibliographic entry for Ordentlich & Polyanskiy (2022, *IEEE Trans. Inf. Theory* 68(3):1480–1481), Nuradha & Wilde (2025, *IEEE Trans. Inf. Theory* 71(3):1851–1873), and Cao (2026, Prop. 2 & Prop. 4). Verified zero uncited `.bib` entries.
 - **Standalone & formatting check:** Clean `IEEEtran` 12pt single-column `draftclsnofoot` layout, pure ASCII, `\texorpdfstring` on math in headings, outward-rounded numerical inequalities, required `\thanks` metadata and verbatim Alphabet Inc. disclaimer in `\section*{Acknowledgment}`, zero repository/catalog leakage.
 
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 893 lines of `main.tex` and all 13 entries of `references.bib`:
+  - Checked Theorem 1 (qc--quantum orthogonal-block percolation, quantum-output extreme-point binary reduction, erasure-product lower bound and exact attainment $\eta_D(\cE_e \otimes \cD_p) = 1 - e + e(1-p)^2$) and Proposition 1 (Bell-state counterexample $3125/729 > 4$).
+  - Re-derived every step of Theorem 2 (non-Hermitian $M_u$ quadratic form, $P_n$-compressed additive test operator $\widetilde{Y}$, mixture identity $\frac{2}{(1+u)\lambda_i+(1-u)\lambda_j} + \frac{2}{(1+u)\lambda_j+(1-u)\lambda_i} = (\lambda_i^{-1}+\lambda_j^{-1}) r_{s_{ij}}(u)$, logistic differential inequality, single-crossing comparison, and the exact positive power series $\varphi(u) = \sum_{k=0}^\infty \frac{2}{(2k+1)(2k+3)} u^{2k}$ proving unique optimality of $q = 1/2$ for $\cN_c$) and Proposition 2 (Sherman--Morrison heterogeneous odds bound).
+  - Checked Lemma 1 and Theorem 3 (isometric co-restriction, primal and Heisenberg-dual Pythagorean identities, and both half-tracial and flat-output-marginal Petz DPI reductions).
+  - Checked Theorem 4 (entry-by-entry operator identity $(\cA_\gamma^*(Z_0))^2 = (1-\gamma)\cA_\gamma^*(Z_0^2)$, universal single-copy SLD invariance, global product-reference SLD break for $\gamma < 1/2$, and exact Wigner--Yanase cancellation $m_{\WY}((1-p)^2, p^2) = 1/4$) and Proposition 3 + Appendices A--B (skewed-BKM limit $R_r \to 1$ and unconditional boundary protection $\frac{1}{2}f(s_1+s_2) < \max\{f(s_1), f(s_2)\}$). Zero mathematical errors found.
+- **Build & formatting check:** Fixed undefined `\cW` typo in Remark 2 (replaced with `\mathcal{W}_3`) and resolved all overfull hboxes; compiled `main.pdf` via `tectonic` and verified `python3 scripts/check_papers.py --compile quantum-sdpi-product-boundaries --strict-bib` with 0 errors, 0 warnings, and 0 overfull hboxes.
+- **Disposition:** All non-Lean gates satisfied; Exposition raised to `5/5`; held at `editorial_status: major-update` strictly pending Lean 4 formalization per §1.6.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Formal Lean 4 verification has not yet been performed (held at `editorial_status: major-update` per §1.6).
-- `main.pdf` has not yet been compiled with Tectonic.
+- Formal Lean 4 verification has not yet been performed (sole remaining blocker for `t-it-ready` per §1.6).
 - Both the general quantum percolation conjecture for two arbitrary fully quantum channels and fixed-product-reference BKM tensorization for general non-tracial product states remain open and are explicitly framed as such throughout the manuscript.
 
 ## Concrete Next Steps
 
-1. Compile `main.tex` with `tectonic -X compile main.tex` and verify 0 errors, 0 undefined references/citations, 0 hyperref warnings, and 0 overfull hboxes.
-2. Run a fresh-context Pass-2 adversarial referee pass on `main.tex` and `references.bib`.
-3. Formalize the core theorems under `lean/InfoTheory/PaperProofs/` and update the Paper-to-Lean Verification Map before promoting to `t-it-ready`.
+1. Formalize the core theorems under `lean/InfoTheory/PaperProofs/` and update the Paper-to-Lean Verification Map before promoting to `t-it-ready`.

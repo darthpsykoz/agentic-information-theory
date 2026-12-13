@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Self-contained Shannon-theoretic capacity-deficit framework for coded binary trace reconstruction—establishing an unconditional partition/hard-pair bound, exponential Arimoto strong converse, unified Bhattacharyya/Hellinger worst-case transfer recovering Chase's tilde-Omega(log^(5/2)) lower bound, conditional super-polylogarithmic transfer, exact m=2 closed-form asymptotics, and 40-digit certified Topsøe dual bounds for T=2,3,4 at q=1/2; held at major-update pending Lean 4 formalization and fresh-context Pass-2 refereeing."
-next_steps: "Run fresh-context Pass-2 adversarial referee pass and formalize the Shannon-theoretic partition, Arimoto strong converse, and m=2 lemmas in Lean 4 before promoting to t-it-ready."
+verdict_summary: "Self-contained Shannon-theoretic capacity-deficit framework for coded binary trace reconstruction—establishing an unconditional partition/hard-pair bound, exponential Arimoto strong converse, unified Bhattacharyya/Hellinger worst-case transfer recovering Chase's tilde-Omega(log^(5/2)) lower bound, conditional super-polylogarithmic transfer, exact m=2 closed-form asymptotics, and 40-digit certified Topsøe dual bounds for T=2,3,4 at q=1/2; Pass-2 independent adversarial audit verified all 674 lines of main.tex, all 19 BibTeX entries, and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update strictly pending Lean 4 formalization (§1.6)."
+next_steps: "Formalize the Shannon-theoretic partition, Arimoto strong converse, Hellinger lemma, and m=2 theorems in Lean 4 under InfoTheory/PaperProofs/ to clear the sole remaining §1.6 gate before promoting to t-it-ready."
 tags: [trace-reconstruction, deletion-channel, coded-trace-reconstruction, channel-capacity, strong-converse, hellinger-distance]
 ---
 
@@ -65,14 +65,21 @@ tags: [trace-reconstruction, deletion-channel, coded-trace-reconstruction, chann
 - **Epistemic honesty:** Super-polylogarithmic coded lower bound cleanly isolated as Conditional Corollary 1 with explicit hypotheses; unrefereed 2026 preprints clearly labelled as unrefereed.
 - **Standalone & formatting check:** Clean `IEEEtran` single-column draft layout, zero repository/catalog leakage, single-paragraph abstract ($\le 250$ words), complete IEEE-abbreviated `references.bib` with zero uncited entries.
 
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 674 lines of `main.tex` and all 19 entries of `references.bib`:
+  - Checked Theorem 1 (block-genie Fano bound $(\ell+1)/n \le m/n$, Gibbs partition inequality, and Arimoto H\"older + suffix-splitting strong converse).
+  - Re-derived Lemma 1 (TV mixture coupling and the complete pointwise Hellinger calculus proof $\phi'(x) = \frac{1}{2}(1-u) - \pi\ln z$ with Cauchy--Schwarz bound $\frac{\pi(1-\pi)(1+u)}{\sqrt{\pi+(1-\pi)u^2}} \le \frac{1}{2}$).
+  - Checked Theorem 2 and Corollary 1 (concavity of $2 - 2^{1-\delta}$, $(1.3)^4 > 2 \implies (2-2^{1/4})/\ln 2 > 1$, full-length $m(\varepsilon) 2^{m(\varepsilon)} < 1/\varepsilon$, Chase $\tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ substitution, and conditional transfer ratios).
+  - Re-verified Theorem 3 (all four $m=2$ outcome classes, $I_\alpha(Z;\widetilde{Y}_{\BEC}) = 2(1-q^T) - (1-q^T)^2(1-h_2(\alpha))$, $T=1$ strict concavity check, asymptotic constant $1/4$, and Appendix B 40-digit exact-numerator Tops{\o}e duality). Zero mathematical errors found.
+- **Build & formatting check:** Compiled `main.pdf` via `tectonic` and resolved all overfull hboxes; `python3 scripts/check_papers.py --compile coded-trace-capacity-deficit --strict-bib` passed with 0 errors, 0 warnings, and 0 overfull hboxes.
+- **Disposition:** All non-Lean gates satisfied; Exposition raised to `5/5`; held at `editorial_status: major-update` strictly pending Lean 4 formalization per §1.6.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Formal Lean 4 verification of Theorems 1–3 and Lemma 1 has not yet been completed (held at `editorial_status: major-update` per §1.6).
+- Formal Lean 4 verification of Theorems 1–3 and Lemma 1 has not yet been completed (sole remaining blocker for `t-it-ready` per §1.6).
 - The super-polylogarithmic coded lower bound in Corollary 1 is conditional on a superpolynomial worst-case trace-reconstruction lower bound; unconditionally, Theorem 2(c) recovers $\tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ (now with an exponential strong converse).
 - Table III ($q \ne 1/2$ grid) uses double-precision Blahut--Arimoto dual bounds (clearly labelled as numerical evaluations), whereas only $q = 1/2$ in Theorem 3(c) and Table II is certified in 40-digit exact-numerator arithmetic.
 
 ## Concrete Next Steps
 
-1. Compile `main.pdf` with `tectonic -X compile main.tex` and verify zero errors, warnings, and overfull hboxes.
-2. Run a fresh-context Pass-2 adversarial referee pass on `main.tex`, `references.bib`, and `REVIEW.md`.
-3. Formalize Theorems 1–2, Lemma 1, and Theorem 3(a)–(b) under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.
+1. Formalize Theorems 1–2, Lemma 1, and Theorem 3(a)–(b) under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.

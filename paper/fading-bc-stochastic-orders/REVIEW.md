@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Complete stochastic-order classification of SISO fast-fading Gaussian broadcast channels without CSIT (less noisy collapses to stochastic degradedness via nested flash signaling; more capable equals increasing concave order), exact El Gamal capacity region across the maximal more-capable regime including Nakagami-m and Rician-K phase diagrams, universal collapse of jointly Gaussian superposition on the sum-capacity face, unbounded log P - O(1) sum-face separation, and closed-form 2D wrapped-Gaussian auxiliary; held at major-update pending Lean 4 formalization and fresh-context Pass-2 refereeing."
-next_steps: "Compile main.pdf, run a fresh-context Pass-2 adversarial referee pass, and formalize core theorems in Lean 4 before validation."
+verdict_summary: "Passed independent fresh-context Pass-2 adversarial referee audit across all seven theorems, flash/nested-flash proofs, continuous-alphabet converse, Nakagami/Rician phase boundaries, sum-face separation, wrapped-Gaussian closed form, and BibTeX (six precision/prose/numerical items fixed in main.tex); held at major-update solely pending main.pdf recompilation and §1.6 Lean 4 formalization."
+next_steps: "Recompile main.pdf via tectonic after Pass-2 edits, confirm zero errors/warnings/overfull hboxes via scripts/check_papers.py --compile fading-bc-stochastic-orders --strict-bib, and formalize core theorems in Lean 4 before promoting to t-it-ready."
 tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, flash-signaling, superposition-coding, nakagami-fading, rician-fading]
 ---
 
@@ -15,7 +15,7 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`, gated by §1.6 Lean requirement and Pass-2 refereeing)
+- **Status:** `In review/revision` (`major-update`, gated solely by §1.6 Lean 4 formalization requirement and `main.pdf` recompilation after Pass-2 fixes)
 - **Preprint category:** `Full-Paper Preprint` — delivers a unified, self-contained characterization of two-user SISO fast-fading Gaussian broadcast channels with CSIR and no CSIT across seven interlocking theorems and one effective approximation proposition:
   1. **Theorem 1 (Collapse of Less Noisy to Stochastic Degradedness):** Without any moment assumptions, $W_1 \succeq_{\mathrm{deg}} W_2 \iff W_1 \succeq_{\mathrm{ln}} W_2 \iff W_1 \succeq_{\mathrm{ln},P} W_2 \iff S_1 \ge_{\mathrm{st}} S_2$, proved via an explicit non-asymptotic Flash Signaling Lemma (Lemma 2) and Nested Flash Signaling. No strictly less-noisy, non-degraded SISO fading Gaussian BC with CSIR exists.
   2. **Theorem 2 (Exact Characterization of More Capable):** Under $\mathbb{E}[S_1], \mathbb{E}[S_2] < \infty$, $W_1 \succeq_{\mathrm{mc}} W_2 \iff W_1 \succeq_{\mathrm{mc},P} W_2 \iff S_1 \ge_{\mathrm{icv}} S_2$.
@@ -79,14 +79,32 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 - **Novelty & literature check:** Explicitly positioned against Bergmans (1973), Körner–Marton (1977), El Gamal (1979), Tuninetti–Shamai (2004), Nair–El Gamal (2009), Nair (2010), Tse–Yates (2012), Abbe–Zheng (2012), Rajan–Tepedelenlioğlu (2015), and Lin–Jorswieck (2017).
 - **Standalone & formatting check:** Clean `IEEEtran` draftclsnofoot single-column layout, zero repository leakage, single-paragraph abstract, complete IEEE-abbreviated `references.bib`, illustrative floating-point benchmarks clearly distinguished from analytically proved theorems.
 
+### Round 2 (2026-12-13, Independent Fresh-Context Adversarial Referee Pass)
+- **Line-by-line mathematical verification:** Independently audited every proof step, inequality direction, stochastic-order equivalence, martingale/telescoping converse step, perturbation budget, and limiting argument across Lemmas 1–3, Theorems 1–7, Proposition 1, and Appendices A–B. Verified in particular:
+  - Lemma 1's unitary-rotation proof of concavity and $\E|X|^2$-Lipschitzness of $f_X(s)$;
+  - Lemma 2's non-asymptotic flash-signaling error bound $\frac{2\sqrt{s}}{\sqrt{\pi}\Delta} + \frac{1+\ln 2}{\Delta^2}$ and Theorem 1's moment-free Nested Flash collapse of less noisy to stochastic degradedness ($S_1 \ge_{\mathrm{st}} S_2$);
+  - Theorem 2's Tonelli/extreme-ray equivalence of more capable with $S_1 \ge_{\mathrm{icv}} S_2$;
+  - Theorem 3's continuous-alphabet converse, finite-alphabet reduction, and per-codeword power-constrained achievability, plus Proposition 1's four-stage $\ell_\infty$ Hausdorff error budget (confirming that even after accounting for the factor-of-2 one-sided certified lower-bound slack, the total polygon error satisfies $3(\varepsilon/6 + \varepsilon/6) = \varepsilon$);
+  - Theorem 4's Nakagami-$m$ log-density ratio crossing, AM--GM reverse-Laplace separation, Rician-$K$ Stein's-lemma / von~Mises differential identity $\E[\frac{1-t}{\sqrt{t}}X_1 - R \mid R=r] = r(\frac{2I_1(\kappa)}{\kappa I_0(\kappa)} - 1) < 0$, and monotone likelihood-ratio scaling;
+  - Theorem 5's Weyl-monotonicity / compactness proof of universal jointly Gaussian collapse on the sum-capacity face and Appendix B's Gaussian tail-spike limit;
+  - Theorem 6's hybrid Gaussian-plus-sinusoidal $\ln P - O(1)$ separation and Theorem 7's exact 2D wrapped-Gaussian formula and high-SNR limit.
+- **Independent numerical verification:** Independently re-computed Remark 1's 4-point separation (confirming nested flash difference $-0.011611$ at $\Delta = 7.0$, power $1.2735 \times 10^{-58}$, limit $-0.06$), Remark 2's exact sine lower-to-upper ratio $\frac{e^2}{2}(1-e^{-32}) > 1$ and lower bound $1.135 \times 10^{-5}$, Table III's wrapped-Gaussian benchmarks ($0.2618$ nats / $43.9\%$ on AWGN vs.\ Rayleigh at $L=3.18$; $0.2432$ nats / $40.8\%$ on Nakagami $m=2$ vs.\ Rayleigh at $L=3.10$), and Section V-C's hybrid $K_0 = 60, c = 3.5$ calculation.
+- **Targeted fixes applied to `main.tex` during Pass 2:**
+  1. **Remark 1 (4-point test intervals):** Corrected "across $\lambda \in (0, 50]$, minimum $\approx +4.05 \times 10^{-3}$" and "across $t^2 \in (0, 100]$, minimum $\approx +2.88 \times 10^{-3}$" (whose infima on open-left intervals $(0, \cdot]$ are $0$ as $\lambda, t^2 \downarrow 0$) to state positivity for $\lambda > 0$ / $t^2 > 0$ with those exact minima attained on $[0.01, 50]$ and $[0.02, 100]$, respectively.
+  2. **Theorem 3 Step 1 (Converse exposition):** Corrected two prose inaccuracies in the converse: (i) removed the spurious claim that~\eqref{eq:csiszar-telescope} was applied with $W = M_2$ in item 2 (it is used only with $W = M_1$ in item 1; item 2 uses the reverse chain rule $I(M_2; Y_2^n) \le \sum_i I(M_2, Y_{2,i+1}^n; Y_{2,i})$ plus the Csiszár sum identity with exact equality in the final step); and (ii) fixed the reversed phrasing on time-sharing variable $J$ (*dropping* conditioning on $J$ increases/preserves $I(X; Y_1)$ via $J - X - Y_1$, while *absorbing* $J$ into $U$ increases/preserves $I(U; Y_2)$).
+  3. **Theorem 5 Part 2 (Equivalence with $V_1 \not\ge_{\mathrm{icx}} V_2$):** Added the explicit one-line justification that because $V_k = -(1+S_k P)^{-1} \in [-1, 0]$ is increasing and concave in $S_k$, $S_1 \ge_{\mathrm{icv}} S_2$ forces $\E[V_1] \ge \E[V_2]$ and rules out violations at $c \le -1$ (and trivially $c \ge 0$), so $V_1 \not\ge_{\mathrm{icx}} V_2$ is indeed equivalent to~\eqref{eq:tail-spike-cond} for some $s_0 > 0$.
+  4. **Theorem 7 proof (Entropy rescaling sign):** Fixed the sign slip in rescaling $[0, L)$ to $[0, 1)$ from "$+\ln L$" to "$-\ln L$" (which still cancels identically in the difference).
+  5. **Section V-C (Hybrid $K_0 = 60$ benchmark):** Distinguished the uniform cloud-deficit bound $\Delta(60) = \E[\ln(1 + (60S_2)^{-1})] \approx 0.0760$ nats from the exact AWGN-vs-Rayleigh supremum cloud deficit $\sup_{P>60}[I(U_1;Y_1)-I(U_1;Y_2)] = \Delta(60) - \ln(61/60) \approx 0.0595$ nats (previously mislabeled as $\Delta(60) \approx 0.0594$), and tightened the resulting constant-gap claim to $R_2^*(P) \ge C_2(P) - 3.431$ nats for all $P > 60$ (and $C_2(P) - 3.594$ nats for all $P > 0$, since $C_2(P) > 3.431$ already for $P \in (51, 60)$).
+  6. **Appendix A, Lemma 3 (Conditioning on $V = U$):** Fixed the averaging justification in the proof of Lemma 3(1): because the conditional power $P_v := \E[|X|^2 \mid V = v]$ also varies with $v$ (and $p_v$ can exceed $1/2$ for individual $v$), averaging over $V$ requires concavity of $h_2$ on $[0, 1]$ together with *joint concavity* of the perspective $(t, u) \mapsto t\ln(1 + \bar{s}_1 u / t)$ on $[0, \infty)^2$.
+- **BibTeX, abstract, and standalone audit:** Verified 20/20 BibTeX entries cited (0 uncited, 0 missing), 219-word single-paragraph abstract, intact `Draft of December~13, 2026 % PAPER-DATE`, verbatim Alphabet Inc. disclaimer, and zero repository/catalog leakage.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - Formal Lean 4 verification has not yet been performed (held at `editorial_status: major-update` per §1.6).
-- `main.pdf` compilation and fresh-context Pass-2 adversarial refereeing remain to be completed.
+- `main.pdf` recompilation via `tectonic` is needed after Pass-2 edits.
 - The exact boundary of $R_2^*(P) > 0$ inside the rare regime $S_1 \ge_{\mathrm{icv}} S_2$, $S_1 \not\ge_{\mathrm{st}} S_2$, $V_1 \ge_{\mathrm{icx}} V_2$, as well as exact optimal non-Gaussian inputs and unordered fading laws ($S_1 \not\ge_{\mathrm{icv}} S_2$ and $S_2 \not\ge_{\mathrm{icv}} S_1$), remain open and are stated candidly in Section VI.
 
 ## Concrete Next Steps
 
-1. Compile `main.pdf` via `python3 scripts/check_papers.py --compile fading-bc-stochastic-orders --strict-bib` and confirm zero errors, zero undefined citations/references, zero hyperref warnings, and zero overfull hboxes.
-2. Run a fresh-context Pass-2 adversarial referee pass on `main.tex` and `references.bib`.
-3. Formalize the core theorems in Lean 4 under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.
+1. Recompile `main.pdf` via `python3 scripts/check_papers.py --compile fading-bc-stochastic-orders --strict-bib` and confirm zero errors, zero undefined citations/references, zero hyperref warnings, and zero overfull hboxes.
+2. Formalize the core theorems in Lean 4 under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.

@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: statistical-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Self-contained resolution of one-way scalar Gaussian distributed hypothesis testing across all correlation signs, exponential strong converse, exact multivariate Gaussian TAD water-filling, and analytic 2D suboptimality of Gaussian SHA; held at major-update pending Lean 4 formalization and fresh-context Pass-2 refereeing."
-next_steps: "Run fresh-context Pass-2 adversarial referee pass and formalize core analytic lemmas in Lean 4 before validation."
+verdict_summary: "Self-contained resolution of one-way scalar Gaussian distributed hypothesis testing across all correlation signs, exponential strong converse, exact multivariate Gaussian TAD water-filling, and analytic 2D suboptimality of Gaussian SHA; Pass-2 fresh-context adversarial audit caught and fixed a sign slip in Appendix A, a mass-budget/derandomization bug in Appendix C, an outward-rounding slip in Theorem 5, and a scope mismatch in Appendix D; held at major-update solely pending §1.6 Lean 4 formalization."
+next_steps: "Recompile main.pdf after Pass-2 fixes and formalize core analytic lemmas under lean/InfoTheory/PaperProofs/ before validation."
 tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-bridge, entropy-power-inequality, water-filling, binning]
 ---
 
@@ -15,15 +15,15 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`, gated by §1.6 Lean requirement and Pass-2 refereeing)
+- **Status:** `In review/revision` (`major-update`, gated solely by §1.6 Lean 4 formalization requirement; Pass-2 adversarial refereeing completed)
 - **Preprint category:** `Full-Paper Preprint` — establishes five interlocking theorems: (1) unified affine-bridge block converse with explicit MMSE/EPI-deficit remainder and Gaussian rigidity for $ab \le 0, b \ne 0$; (2) completely self-contained resolution of the scalar one-way Gaussian DHT Stein exponent across all $(\rho_0, \rho_1, R)$ with zero dependence on unrefereed preprints; (3) exponential strong converse via Gaussian concentration and nearest-neighbor cell re-encoding; (4) exact closed-form water-filling for arbitrary multivariate Gaussian testing against dependence (TAD) and hybrid Cartesian products; and (5) complete analytic proof via Schur-complement coupling and Legendre duality that single-letter Gaussian SHA (including non-diagonal auxiliaries and arbitrary time-sharing) is strictly suboptimal already at $d = 2$.
 - **4-Axis *IEEE T-IT* Referee Scores (`1–5`):**
-  - **Correctness & Rigor:** `5/5` (all proofs analytically verified and numerically cross-checked to 50-digit `Decimal` precision; Lean 4 formalization pending per user sequencing)
+  - **Correctness & Rigor:** `4/5` (all analytical proofs are now completely rigorous and numerically verified after Pass-2 fixes; held below `5/5` strictly by the §1.6 Lean 4 formal-verification gate)
   - **Originality & Technical Novelty:** `5/5` (the $Z = Y/b$ affine-bridge HJB heat-flow converse with zero-crossing SNR and EPI rigidity, the multivariate TAD water-filling via Fenchel–Moreau EOT strong duality + chain-rule coupling, and the analytic 2D Gaussian SHA suboptimality theorem are genuinely new and go far beyond WGW v4's scalar theorem)
   - **Significance & Scope:** `5/5` (resolves a long-standing Rahman–Wagner 2012 Gaussian DHT problem cleanly without unrefereed dependencies, establishes exact multivariate TAD water-filling, and settles the Gaussianity boundary at $d = 2$)
-  - **Clarity, Conciseness & Exposition:** `4/5` (well-structured standalone *IEEE T-IT* presentation with clean separation of main proofs and technical appendices)
-- **Standalone compliance:** Zero codebase/catalog leakage verified.
-- **Build check:** `python3 scripts/check_papers.py --compile gaussian-dht-affine-bridge --strict-bib` — pending first compile.
+  - **Clarity, Conciseness & Exposition:** `4.5/5` (well-structured standalone *IEEE T-IT* presentation with clean separation of main proofs and technical appendices; Pass-2 tightened Theorem 4's hybrid statement, Proposition 2, Lemma 1, and Appendix C)
+- **Standalone compliance:** Zero codebase/catalog leakage verified; 20/20 BibTeX entries cited (`check_papers.py --strict-bib` passes with 0 errors).
+- **Build check:** Recompile `main.pdf` after Pass-2 edits via coordinator `python3 scripts/check_papers.py --compile gaussian-dht-affine-bridge --strict-bib`.
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
@@ -60,6 +60,16 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 - **Novelty & literature check:** Positioned explicitly against Rahman–Wagner (2012), Watanabe (2022), Wen–Gohari–Wigger (arXiv:2608.23465v4, Dec. 2026), and Wu–Watanabe (arXiv:2608.24403v2, Oct. 2026).
 - **Standalone & formatting check:** Clean `IEEEtran` draftclsnofoot layout, zero codebase/catalog references, single-paragraph abstract, complete IEEE-abbreviated `references.bib`.
 
+### Round 2 (2026-12-13, Independent Fresh-Context Adversarial Referee Pass)
+- **Line-by-line mathematical audit and fixes applied in `main.tex`:**
+  1. *Appendix A, Proposition 2 (sign error fixed):* The quadratic coefficient of $B(z)$ in $\ln(\dd Q_{Z^n \mid X^n}/\dd L_S)$ was misprinted as $(a^2 - ab)/(2(1-b^2))$ with a false parenthetical $a^2 < 2ab$ (which fails whenever $0 < b < a/2$). Corrected to $\beta_B = (ab - a^2)/(2(1-b^2))$, which identically satisfies $1/(2S) - \beta_B = a^2/(2(1-b^2)) > 0$ for all $ab > 0$. Also stated the middle entropic-transport bound directly in Proposition 2 so Theorem 4 Step 4(iii) cites it cleanly.
+  2. *Appendix C, Theorem 3 (mass-budget and derandomization bug fixed):* After decoder thresholding to $p/2$, three successive exclusions of $p/4$ each gave $p/2 - 3p/4 = -p/4 < 0$, and encoder randomization (permitted by Section II.A) was not derandomized; also $j = \lceil \|x - x'\|\rceil$ could be $0$ for $x = x'$. Fixed cleanly with encoder derandomization ($p' \ge p/2, \beta' \le 4\beta/p$), decoder thresholding ($p'' \ge p/4, \beta'' \le 16\beta/p^2$), $p/32 + p/16 + p/16$ exclusions leaving $P(X^n \in G) \ge 3p/32 \ge p/16$, and $j = \max(1, \lceil\|x - x'\|\rceil)$.
+  3. *Section I & Theorem 5 (outward-rounding violation fixed):* Exact $1 + \beta_2(1/2) = 8.3939528602\ldots > 8.39395286$, so `<= 8.39395286` rounded an upper bound down. Fixed to `< 8.39395287 < 8.44954266` in both Section I and~\eqref{eq:2d-gap} per §1.5.1.
+  4. *Appendix D, Lemma 2 & Theorem 1 Step 1 (scope mismatch fixed):* Lemma 2 previously assumed $\nu$ was Gaussian, whereas Theorem 1 applies it to $\nu_m = P_{Z^n \mid M=m}$ (non-Gaussian when $a \ne 0$). Generalized Lemma 2 to any $\nu \in \cP_2(\R^n)$ with $D(\nu \,\|\, \gamma_n) < \infty$ (and duality identity for all $\nu \in \cP(\R^n)$) and noted the same proof covers rescaled Gaussian kernels $Q_{Z^n \mid X^n}$; clarified pointwise data processing in Theorem 1 Step 1.
+  5. *Minor clarifications:* Noted $d \ge 1$ ($E^*_{\mathrm{TAD}} = 0$ if $d = 0$) and accurate "additive rate-allocation characterization" wording for hybrid products in Theorem 4; clarified both Jensen steps (concave $\ln$ + self-adjointness, then convex $u \ln u$) in Lemma 1.
+- **Verification checks:** Independently re-verified all Theorem 1 HJB/Gaussian/monotonicity identities, Proposition 2's $v'(0) > 0$ and sign-change monotonicity (including $v'(S) < 0$), Theorem 2 and Theorem 5 numerical values in 60-digit `Decimal` arithmetic, abstract word count (205 words), 20/20 cited BibTeX entries, and zero repository leakage (`check_papers.py --strict-bib` clean).
+- **Disposition:** Mathematically publication-ready as a **Full-Paper Preprint**; held at `editorial_status: major-update` strictly due to the §1.6 Lean 4 formal-verification gate (Correctness capped at `4/5` until Lean proofs are completed).
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - Formal Lean 4 verification has not yet been performed (held at `editorial_status: major-update` per §1.6).
@@ -67,5 +77,5 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 
 ## Concrete Next Steps
 
-1. Run a fresh-context Pass-2 adversarial referee pass on `main.tex` and `references.bib`.
+1. Coordinator to recompile `main.pdf` and verify 0 errors / 0 overfull hboxes after Pass-2 edits.
 2. Formalize the core analytic and algebraic lemmas under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.

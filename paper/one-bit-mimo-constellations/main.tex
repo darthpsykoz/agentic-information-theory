@@ -222,19 +222,19 @@ F_{b, \lambda}(x) := A(x) - b q(x) - \lambda p(x) \qquad (b \in \R,\; \lambda \g
 \end{equation}
 To make the dual optimization compact with explicit, elementary box bounds, define
 \begin{align}\label{eq:box-consts}
-g &:= \max\{\|h_1\|_2, \|h_2\|_2\}, \qquad
-R := \frac{1 + m(g\sqrt{2P})}{2}, \qquad
+h_{\max} &:= \max\{\|h_1\|_2, \|h_2\|_2\}, \qquad
+R := \frac{1 + m(h_{\max}\sqrt{2P})}{2}, \qquad
 B := \atanh R, \nonumber\\
 \epsilon &:= \frac{1 - R}{4}, \qquad
 T := \frac{4P}{\epsilon}, \qquad
-\delta := \frac{1 - m(g\sqrt{T})}{4}.
+\delta := \frac{1 - m(h_{\max}\sqrt{T})}{4}.
 \end{align}
 Since $h_1, h_2 \ne 0$ and $\langle h_1, h_2 \rangle \ge 0$, we have $h_i^\top (h_1 + h_2) = \|h_i\|_2^2 + \langle h_1, h_2 \rangle > 0$ for both $i \in \{1, 2\}$. Thus $A(t(h_1 + h_2)) \to 2L$ as $t \to \infty$. Let $t_0 \in \mathbb{N}$ be the least positive integer such that $2L - A(t_0(h_1 + h_2)) \le \delta/2$, set $w := t_0(h_1 + h_2)$, and define $\ell := \delta / (2 p(w)) > 0$.
 
 \subsection{Compact Two-Scalar Convex Dual and Positive Power Price}
 
 \begin{theorem}[Compact Dual Characterization and Differentiability for $2 \times 2$ Channels]\label{thm:2x2-dual}
-Let $H \in \R^{2 \times 2}$ have two nonzero rows oriented so that $\langle h_1, h_2 \rangle \ge 0$, and let $P > 0$. With the explicit constants $B, \ell > 0$ defined in~\eqref{eq:box-consts}--\eqref{eq:F-def}:
+Let $H \in \R^{2 \times 2}$ have two nonzero rows oriented so that $\langle h_1, h_2 \rangle \ge 0$, and let $P > 0$. With the explicit constants $B, \ell > 0$ defined in~\eqref{eq:box-consts} and the paragraph immediately following it:
 \begin{enumerate}
   \item The capacity is given by the compact convex minimization
   \begin{equation}\label{eq:2x2-dual}
@@ -262,14 +262,14 @@ D(W_x \,\|\, \nu^\star) = A(x) - \E_{W_x}\!\left[\ln(1 + r^\star Y_1 Y_2)\right]
 \]
 Substituting this into~\eqref{eq:kkt-ineq} (Lemma~\ref{lem:kkt}) gives $F_{b^\star, \lambda^\star}(x) \le C(H, P) - \lambda^\star P - \ln\cosh b^\star =: M$ for all $x \in \R^2$, with equality on $\supp(P_X^\star)$. Hence $(b^\star, \lambda^\star)$ attains equality throughout~\eqref{eq:weak-dual} with the unrestricted inner supremum, and $\supp(P_X^\star) \subseteq S := \{x \in \R^2 : F_{b^\star, \lambda^\star}(x) = M\}$. The outer objective is convex in $(b, \lambda)$ as the sum of $\ln\cosh b + \lambda P$ and a pointwise supremum of affine functions.
 
-\emph{Step 2 (Parameter bounds $0 \le b^\star \le B$ and $\lambda^\star \le 2L/P$):} By concavity of $C(H, \cdot)$ and $C(H, 0) = 0$, $\lambda^\star P \le C(H, P) \le 2L$, so $\lambda^\star \le 2L/P$. To show $r^\star \ge 0$: if $h_1, h_2$ are proportional, then $\langle h_1, h_2 \rangle \ge 0$ implies $h_2 = \alpha h_1$ with $\alpha > 0$, so $q(x) = m(u)m(\alpha u) \ge 0$ pointwise and $r^\star \ge 0$. If $h_1, h_2$ are linearly independent, then $(HH^\top)^{-1} = \bigl(\begin{smallmatrix}a & -d \\ -d & c\end{smallmatrix}\bigr)$ with $a, c > 0$ and $d = \langle h_1, h_2 \rangle / \det(HH^\top) \ge 0$, so $p(x) = a u^2 + c v^2 - 2 d u v$. If $b^\star < 0$, then at any point with $uv < 0$, replacing $(u, v)$ by $(u, -v)$ preserves $A$, strictly increases $-b^\star q$ (since $q < 0$), and does not increase $p$ (since $d \ge 0$), strictly increasing $F_{b^\star, \lambda^\star}$. Hence no support point could satisfy $uv < 0$, forcing $q(X^\star) \ge 0$ a.s.\ and contradicting $r^\star < 0$. Thus $r^\star \ge 0$ and $b^\star \ge 0$. For the upper bound, Markov's inequality gives $\PP(p(X^\star) \le 2P) \ge 1/2$. Whenever $p(x) \le 2P$, $|u|, |v| \le g\sqrt{2P}$, so $q(x) \le m(g\sqrt{2P})^2 \le m(g\sqrt{2P})$; elsewhere $q(x) \le 1$. Therefore $r^\star \le \frac{1}{2} m(g\sqrt{2P}) + \frac{1}{2} = R$, giving $b^\star \le B$.
+\emph{Step 2 (Parameter bounds $0 \le b^\star \le B$ and $\lambda^\star \le 2L/P$):} By concavity of $C(H, \cdot)$ and $C(H, 0) = 0$, $\lambda^\star P \le C(H, P) \le 2L$, so $\lambda^\star \le 2L/P$. To show $r^\star \ge 0$: if $h_1, h_2$ are proportional, then $\langle h_1, h_2 \rangle \ge 0$ implies $h_2 = \alpha h_1$ with $\alpha > 0$, so $q(x) = m(u)m(\alpha u) \ge 0$ pointwise and $r^\star \ge 0$. If $h_1, h_2$ are linearly independent, then $(HH^\top)^{-1} = \bigl(\begin{smallmatrix}a & -d \\ -d & c\end{smallmatrix}\bigr)$ with $a, c > 0$ and $d = \langle h_1, h_2 \rangle / \det(HH^\top) \ge 0$, so $p(x) = a u^2 + c v^2 - 2 d u v$. If $b^\star < 0$, then at any point with $uv < 0$, replacing $(u, v)$ by $(u, -v)$ preserves $A$, strictly increases $-b^\star q$ (since $q < 0$), and does not increase $p$ (since $d \ge 0$), strictly increasing $F_{b^\star, \lambda^\star}$. Hence no support point could satisfy $uv < 0$, forcing $q(X^\star) \ge 0$ a.s.\ and contradicting $r^\star < 0$. Thus $r^\star \ge 0$ and $b^\star \ge 0$. For the upper bound, Markov's inequality gives $\PP(p(X^\star) \le 2P) \ge 1/2$. Whenever $p(x) \le 2P$, $|u|, |v| \le h_{\max}\sqrt{2P}$, so $q(x) \le m(h_{\max}\sqrt{2P})^2 \le m(h_{\max}\sqrt{2P})$; elsewhere $q(x) \le 1$. Therefore $r^\star \le \frac{1}{2} m(h_{\max}\sqrt{2P}) + \frac{1}{2} = R$, giving $b^\star \le B$.
 
 \emph{Step 3 (Strictly positive power price $\lambda^\star \ge \ell > 0$):} We claim there exists $x_1 \in \supp(P_X^\star)$ with $p(x_1) \le T$ and $q(x_1) \ge r^\star - \epsilon$. Indeed, otherwise $q(X^\star) < r^\star - \epsilon$ on $\{p(X^\star) \le T\}$, so using $q \le 1$, $r^\star \ge 0$, $\epsilon < 1/8$, and Markov's inequality $\PP(p(X^\star) > T) \le P/T = \epsilon/4$,
 \[
 r^\star = \E[q(X^\star)] < r^\star - \epsilon + (1 - r^\star + \epsilon)\PP(p(X^\star) > T)
 \le r^\star - \epsilon + 2\cdot\frac{\epsilon}{4} < r^\star,
 \]
-a contradiction. Set $q_1 := q(x_1) \in [r^\star - \epsilon, m(g\sqrt{T})]$. We claim $\atanh(q_1) \ge b^\star - 1/4$: this is immediate if $q_1 \ge r^\star$; if $q_1 < r^\star$, then $q_1 \in [-R, R]$ (as $r^\star \ge 0$ and $\epsilon < 1/8 < 1/2 < R$), and on $[-R, R]$ we have $(\atanh)'(s) = (1 - s^2)^{-1} \le (1 - R^2)^{-1}$, so
+a contradiction. Set $q_1 := q(x_1) \in [r^\star - \epsilon, m(h_{\max}\sqrt{T})]$. We claim $\atanh(q_1) \ge b^\star - 1/4$: this is immediate if $q_1 \ge r^\star$; if $q_1 < r^\star$, then $q_1 \in [-R, R]$ (as $r^\star \ge 0$ and $\epsilon < 1/8 < 1/2 < R$), and on $[-R, R]$ we have $(\atanh)'(s) = (1 - s^2)^{-1} \le (1 - R^2)^{-1}$, so
 \[
 b^\star - \atanh(q_1) \le \frac{r^\star - q_1}{1 - R^2} \le \frac{\epsilon}{(1 - R)(1 + R)} = \frac{1}{4(1 + R)} < \frac{1}{4}.
 \]
@@ -280,7 +280,7 @@ Because $Y_1 Y_2$ is a deterministic function of $(Y_1, Y_2)$ with $\PP(Y_1 Y_2 
 &\ge (1 - q_1)\!\left(\atanh(q_1) + \frac{1}{2}\right)
 \ge (1 - q_1)\!\left(b^\star + \frac{1}{4}\right),
 \end{align*}
-where we used $-\ln z \ge 1 - z$ at $z = (1 + q_1)/2$. Since $x_1 \in \supp(P_X^\star)$ and $1 - q_1 \ge 1 - m(g\sqrt{T}) = 4\delta$,
+where we used $-\ln z \ge 1 - z$ at $z = (1 + q_1)/2$. Since $x_1 \in \supp(P_X^\star)$ and $1 - q_1 \ge 1 - m(h_{\max}\sqrt{T}) = 4\delta$,
 \[
 M = F_{b^\star, \lambda^\star}(x_1) \le A(x_1) - b^\star q_1
 \le 2L - (1 - q_1)\!\left(b^\star + \frac{1}{4}\right) - b^\star q_1
@@ -299,14 +299,15 @@ We now resolve the central geometric question in dimension two: excluding arcs, 
 Let $H \in \R^{2 \times 2}$ be nonzero and let $P > 0$.
 \begin{enumerate}
   \item The global maximizer set $S = \arg\max_{x \in \R^2} F_{b^\star, \lambda^\star}(x)$ (for two nonzero rows; or $S = \{\pm \sqrt{P}\,a/\|a\|_2\}$ for one nonzero row $a^\top$) is \emph{finite}. Consequently, every capacity-achieving input distribution has finite discrete support contained in $S$.
-  \item A probability distribution $\pi$ supported on a subset $J \subseteq S$ is capacity-achieving if and only if $\pi_x > 0$ for all $x \in J$ and
+  \item A probability distribution $\pi$ with support $J := \supp(\pi) \subseteq S$ is capacity-achieving if and only if
   \begin{equation}\label{eq:recon-sys}
   \sum_{x \in J} \pi_x z_x = z_\star,
   \qquad
   z_x := \big(1,\, \|x\|_2^2,\, q(x),\, m(u),\, m(v)\big)^\top,
   \quad
-  z_\star := (1,\, P,\, \tanh b^\star,\, 0,\, 0)^\top.
+  z_\star := (1,\, P,\, \tanh b^\star,\, 0,\, 0)^\top,
   \end{equation}
+  taking $b^\star := 0$ when one row of $H$ vanishes.
   \item In particular, there exists a capacity-achieving input law supported on at most $5$ points of $S$, and a centrally symmetric capacity-achieving input law supported on at most $3$ antipodal orbits $\{x, -x\}$ (where $\{0\}$ counts as a single orbit).
 \end{enumerate}
 \end{theorem}
@@ -334,7 +335,7 @@ because $f''(t) < f'(t)/t$ by Lemma~\ref{lem:curvature}, $k s - b m(s) e(t) = b 
 
 \emph{Step 3c (Isolation of $S \setminus \{0\}$):} Let $S' \subseteq S$ be the compact set of accumulation points of $S$. Suppose for contradiction that $S' \setminus \{0\} \ne \emptyset$, and choose $(u_0, v_0) \in S' \setminus \{0\}$ maximizing $\max\{|u|, |v|\}$ over $S'$. By swapping coordinates and reflecting if needed, assume $u_0 = \max_{(u, v) \in S'} \max\{|u|, |v|\} > 0$. Since $(u_0, v_0) \in S \setminus \{0\}$, we have $F_v(u_0, v_0) = 0$ and $F_{vv}(u_0, v_0) < 0$ by Step~3b. By the real-analytic implicit function theorem~\cite{KrantzParks2002}, there exist $\varepsilon > 0$ and a real-analytic function $\varphi : (u_0 - \varepsilon, u_0 + \varepsilon) \to \R$ with $\varphi(u_0) = v_0$ such that near $(u_0, v_0)$ the set $\{F_v = 0\}$ is the graph $\{(u, \varphi(u))\}$. Since every point of $S$ satisfies $F_v = 0$, the univariate real-analytic function $u \mapsto F(u, \varphi(u)) - M$ has zeros accumulating at $u_0$, hence vanishes identically on $(u_0 - \varepsilon, u_0 + \varepsilon)$. Thus $(u, \varphi(u)) \in S'$ for all $u \in (u_0, u_0 + \varepsilon)$, contradicting the maximality of $u_0$. Hence $S' \subseteq \{0\}$, so every point of $S \setminus \{0\}$ is isolated in $S$.
 
-\emph{Step 3d (Eliminating accumulation at the origin via Curve Selection):} Suppose for contradiction that $S$ is infinite. By compactness of $S$ and Step~3c, $0$ must be an accumulation point of $S \setminus \{0\}$, so $0 \in S \cap \overline{S \setminus \{0\}}$. Because $S = \{x \in \R^2 : M - F_{b, \lambda}(x) = 0\}$ is a real-analytic subset of $\R^2$, the classical real-analytic Curve Selection Lemma~\cite{BruhatWhitney1959,BierstoneMilman1988,KrantzParks2002} (see also~\cite[Lemma~3.1]{Milnor1968} in the algebraic setting; in $\R^2$, this follows directly from the Weierstrass preparation theorem and Puiseux parameterization of planar real-analytic curve germs) guarantees the existence of $\varepsilon > 0$ and a real-analytic curve $\gamma : [0, \varepsilon) \to \R^2$ such that $\gamma(0) = 0$ and $\gamma(t) \in S \setminus \{0\}$ for all $t \in (0, \varepsilon)$. Since $\gamma$ is continuous and nonconstant, every point $\gamma(t)$ ($0 < t < \varepsilon$) is a nonzero accumulation point of $S$, contradicting Step~3c. Therefore $S$ is finite.
+\emph{Step 3d (Eliminating accumulation at the origin via Curve Selection):} Suppose for contradiction that $S$ is infinite. By compactness of $S$ and Step~3c, $0$ must be an accumulation point of $S \setminus \{0\}$, so $0 \in S \cap \overline{S \setminus \{0\}}$. Because $S = \{x \in \R^2 : M - F_{b, \lambda}(x) = 0\}$ is a real-analytic subset of $\R^2$, the classical real-analytic Curve Selection Lemma~\cite{BruhatWhitney1959,BierstoneMilman1988,KrantzParks2002} (see also~\cite[Lemma~3.1]{Milnor1968} in the algebraic setting; in $\R^2$, this follows directly from the Weierstrass preparation theorem and Puiseux parameterization of planar real-analytic curve germs) guarantees the existence of $\varepsilon > 0$ and a real-analytic curve $\gamma : [0, \varepsilon) \to \R^2$ such that $\gamma(0) = 0$ and $\gamma(t) \in S \setminus \{0\}$ for all $t \in (0, \varepsilon)$. Since $\gamma$ is real analytic and nonconstant, it cannot be constant on any open subinterval, so every point $\gamma(t)$ ($0 < t < \varepsilon$) is a nonzero accumulation point of $S$, contradicting Step~3c. Therefore $S$ is finite.
 
 \emph{Parts 2 and 3 (Linear reconstruction and support bounds):} By Theorem~\ref{thm:2x2-dual}, every optimizer is supported on $S$, exhausts power $\E[\|X\|_2^2] = P$, and induces the common symmetric output $\nu^\star$ with correlation $\E[q(X)] = \tanh b^\star$ and zero sign means $\E[m(u)] = \E[m(v)] = 0$, which is precisely~\eqref{eq:recon-sys}. Conversely, any probability vector $\pi$ on $J \subseteq S$ satisfying~\eqref{eq:recon-sys} is feasible ($\E[\|X\|_2^2] = P$), has centrally symmetric output with correlation $r^\star = \tanh b^\star$, and attains equality throughout~\eqref{eq:weak-dual} at $(b^\star, \lambda^\star)$, hence achieves capacity. Because $z_x \in \R^5$, if $|J| \ge 6$ then the columns $\{z_x : x \in J\}$ are linearly dependent; perturbing $\pi$ along a nonzero null-space vector (whose entries sum to zero by the first row) preserves~\eqref{eq:recon-sys} until some weight hits zero, yielding a capacity-achieving support of size at most $5$. For a centrally symmetric law, pairing each orbit $\{x, -x\}$ automatically zeros the last two rows ($m(-t) = -m(t)$), reducing~\eqref{eq:recon-sys} to three rows $(1, \|x\|_2^2, q(x))^\top$ and hence at most $3$ antipodal orbits.
 \end{IEEEproof}
@@ -436,7 +437,7 @@ By Gershgorin's circle theorem, $\nabla^2\big(g(t_1) + g(t_2) + \beta q_y(t)\big
 
 \emph{Step 3 (Four-point uniqueness and convex dual):} By Step~2, the union of supports of all capacity-achieving inputs contains at most one point in each of the four open receive orthants. Since $t_i > 1.5$ and $Q(1.5) < 0.09$, we have $|q_y(t)| = m(t_1)m(t_2) > 0.82^2 = 0.6724 > 0.11 > |r^\star|$, so $\E[q_y] = r^\star$ requires both signs of $y_1 y_2$ to carry positive probability. By central symmetry of $\nu^\star$ and uniqueness of the inner minimizer in each orthant, antipodal orthants $\pm y$ have equal margins and form two candidate orbits (four points). For each candidate point $x_y$, the probability of observing the intended sign $y$ is $\Phi(t_1)\Phi(t_2) > 0.91^2 > 1/2$, so the $4 \times 4$ channel transition matrix $(W_{x_y}(z))_{z, y}$ is strictly diagonally dominant, hence invertible. Since all optimizers share $\nu^\star$, the input weights are uniquely determined, equal within each antipodal pair by symmetry, and strictly positive on all four points.
 
-Finally, for any $|\beta| \le 0.12$ and $0 \le \lambda \le (\ln 4)/P$, applying $\psi(r^\star) \ge \beta r^\star - \ln\cosh \beta$ to the true optimizer (whose margins lie in $\cD$) yields the upper bound in~\eqref{eq:four-point-dual}, with equality attained at $(\beta^\star, \lambda^\star)$ (noting $\lambda^\star P \le C(H, P) \le \ln 4$). The outer objective is convex as the sum of $\ln\cosh\beta + \lambda P$ and a supremum of affine functions, and equality at any minimizer recovers the unique inner minimizers $t_\pm^\star$ and orbit weights.
+Finally, for any $|\beta| \le 0.12$ and $0 \le \lambda \le (\ln 4)/P$, applying $\psi(r^\star) \ge \beta r^\star - \ln\cosh \beta$ to the true optimizer (whose margins lie in $\cD$) yields the upper bound in~\eqref{eq:four-point-dual}, with equality attained at $(\beta^\star, \lambda^\star)$ (noting $\lambda^\star P \le C(H, P) \le \ln 4$). The outer objective is convex as the sum of $\ln\cosh\beta + \lambda P$ and a supremum of affine functions. At any minimizer $(\beta, \lambda)$, equality forces $\beta = \atanh(r^\star) = \beta^\star$ (by strict convexity of $\psi$) and forces both interior points $t_\pm^\star \in (1.5, \infty)^2$ to minimize $F_{(1, \pm 1)}(\cdot; \beta^\star, \lambda)$ on $\cD$; stationarity $\nabla_t F_{(1, 1)}(t_+^\star; \beta^\star, \lambda) = 0$ with $G_+ t_+^\star \ne 0$ then uniquely fixes $\lambda = \lambda^\star > 0$, ensuring coercivity and unique recovery of $t_\pm^\star$ and the orbit weights.
 \end{IEEEproof}
 
 \subsection{Certified 20-Digit Benchmark at Moderate SNR}
@@ -553,7 +554,7 @@ Exponentiating and noting $w_y^\star - \nu^\star(y) = O(g_0) = o(T g_0)$ yields~
 \end{IEEEproof}
 
 \begin{remark}[Quantitative Comparison on the $2 \times 2$ Benchmark]\label{rem:high-snr-example}
-For $H = \bigl(\begin{smallmatrix}1 & 0 \\ 2 & 4\end{smallmatrix}\bigr)$ from Proposition~\ref{prop:certified}, the two unit-margin quadratic programs yield $z_+ = (1, 2)$ with $\mu_+ = (1, 0)$ and $k_+ = 1$ (an inactive second coordinate with $z_{+, 2} = 2$), and $z_- = (1, 1)$ with $\mu_- = (11/8, 3/16)$ and $k_- = 25/16$. Thus $K = 41/32 < 21/16 = \tr(G)$, strictly improving the high-SNR exponential decay rate from $\frac{1}{2\tr(G)} = \frac{8}{21}$ (equal-margin inversion) to $\frac{1}{2K} = \frac{16}{41}$ per unit power, and yielding $c \approx 0.95275$. Already at $P = 16$, the leading asymptotic $c K g(\sqrt{16/K}) \approx 0.0023735$ nats matches the certified true deficit $\Delta(16) \approx 0.0023485$ nats to within $1.1\%$, and~\eqref{eq:weights-asymp} correctly predicts $w_+^\star > 1/2$ since $K - k_+ = 9/32 > 0$.
+For $H = \bigl(\begin{smallmatrix}1 & 0 \\ 2 & 4\end{smallmatrix}\bigr)$ from Proposition~\ref{prop:certified}, the two unit-margin quadratic programs yield $z_+ = (1, 2)$ with $\mu_+ = (1, 0)$ and $k_+ = 1$ (an inactive second coordinate with $z_{+, 2} = 2$), and $z_- = (1, 1)$ with $\mu_- = (11/8, 3/16)$ and $k_- = 25/16$. Thus $K = 41/32 < 21/16 = \tr(G)$, strictly improving the high-SNR exponential decay rate from $\frac{1}{2\tr(G)} = \frac{8}{21}$ (equal-margin inversion) to $\frac{1}{2K} = \frac{16}{41}$ per unit power, and yielding $c \approx 0.95276$. Already at $P = 16$, the leading asymptotic $c K g(\sqrt{16/K}) \approx 0.0023735$ nats matches the certified true deficit $\Delta(16) \approx 0.0023485$ nats to within $1.1\%$, and~\eqref{eq:weights-asymp} correctly predicts $w_+^\star > 1/2$ since $K - k_+ = 9/32 > 0$.
 \end{remark}
 
 \section{Low-SNR Unique Antipodal-Pair Optimality}\label{sec:low-snr}

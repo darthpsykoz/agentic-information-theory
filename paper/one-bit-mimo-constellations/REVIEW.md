@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Self-contained all-SNR dual characterization and universal finite-support theorem for real 2x2 one-bit MIMO channels via classical real-analytic Curve Selection, exact identical-row high-SNR limit log2(17/8) bits, universal 4-symbol threshold P >= 12 tr((HH^T)^{-1}) with 20-digit rational certificate, sharp full-row-rank high-SNR capacity deficit (with corrected scale-invariant constant c), and low-SNR unique antipodal-pair theorem; held at major-update pending Lean 4 formalization and fresh-context Pass-2 refereeing."
-next_steps: "Compile main.pdf via tectonic, run fresh-context Pass-2 adversarial referee pass, and formalize core analytic lemmas in Lean 4 before validation."
+verdict_summary: "Passed independent fresh-context Pass-2 adversarial referee audit with all proofs, Curve Selection Lemma step, outward-rounded 20-digit rational certificate, and BibTeX verified (six minor notation/precision/rounding items fixed in main.tex); held at major-update solely pending main.pdf recompilation and §1.6 Lean 4 formalization."
+next_steps: "Recompile main.pdf via tectonic after Pass-2 edits, confirm zero errors/warnings/overfull hboxes via scripts/check_papers.py --compile one-bit-mimo-constellations --strict-bib, and formalize core theorems in Lean 4 before promoting to t-it-ready."
 tags: [one-bit-quantization, mimo, channel-capacity, discrete-input, convex-duality, real-analytic-geometry, asymptotics]
 ---
 
@@ -15,7 +15,7 @@ tags: [one-bit-quantization, mimo, channel-capacity, discrete-input, convex-dual
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`, gated by §1.6 Lean requirement and Pass-2 refereeing)
+- **Status:** `In review/revision` (`major-update`, gated solely by §1.6 Lean 4 formalization requirement and `main.pdf` recompilation after Pass-2 fixes)
 - **Preprint category:** `Full-Paper Preprint` — establishes five interlocking theorems and two propositions spanning all SNR regimes of real one-bit quantized MIMO channels:
   1. Compact two-scalar convex dual minimization, explicit positive power-price lower bound $\lambda^\star \ge \ell > 0$, full-power exhaustion, and $C^1$ differentiability in $P$ for every real $2 \times 2$ channel with two nonzero rows (Theorem 1);
   2. Universal finiteness of the dual global maximizer set $S$—proving *every* capacity-achieving input has finite discrete support—via a direct integral proof of $f''(t) < f'(t)/t$, strict negativity of both diagonal Hessian entries, and the classical real-analytic Curve Selection Lemma (eliminating any reliance on unrefereed Pfaffian preprints), plus exact 5-row linear-system reconstruction (Theorem 2);
@@ -70,14 +70,32 @@ tags: [one-bit-quantization, mimo, channel-capacity, discrete-input, convex-dual
 - **Additional algebraic tightening in Theorem 3:** Clarified $-\E_{W_x}[\ln(4\nu^\star(Y))] \le -\ln(1 - |r^\star|) < 0.12$ directly (making the role of $\ln\cosh\beta^\star$ completely explicit).
 - **Standalone & formatting check:** Clean `IEEEtran` `12pt,draftclsnofoot,onecolumn,journal` layout, single-paragraph 230-word abstract, zero codebase/catalog leakage, 16/16 cited IEEE-abbreviated BibTeX entries, verbatim Alphabet Inc. disclaimer in `\section*{Acknowledgment}`.
 
+### Round 2 (2026-12-13, Independent Fresh-Context Adversarial Referee Pass)
+- **Line-by-line mathematical verification:** Independently audited every proof step, derivative, Hessian sign, KKT condition, compactness/attainment argument, and asymptotic expansion across Lemmas 1–2, Theorems 1–5, Propositions 1–2, and Appendices A–B. Verified in particular:
+  - Lemma 2's integral identity $e^{t^2}\Phi(t)\Phi(-t) = \frac{1}{2\pi}\int_{[0,\infty)^2} e^{-(x^2+y^2)/2}\cosh(t(x-y))\dd x\dd y$ and Leibniz differentiation giving $f''(t) < f'(t)/t$;
+  - Theorem 1's identity $h((1+q_1)/2) = (1-q_1)\atanh(q_1) + \ln(2/(1+q_1))$, explicit positive power-price bound $\lambda^\star \ge \ell > 0$, uniqueness of $(b^\star, \lambda^\star)$, and $C^1$ differentiability;
+  - Theorem 2's sign rule, diagonal Hessian negativity $F_{uu}, F_{vv} < 0$ at every nonzero maximizer, IFT isolation of $S \setminus \{0\}$, and application of the classical real-analytic Curve Selection Lemma to the semianalytic set $S \setminus \{0\} = \{M - F_{b,\lambda}(x) = 0,\, \|x\|_2^2 > 0\}$;
+  - Proposition 1's exact identical-row limit $\ln(17/8) = \log_2(17/8)$ bits;
+  - Theorem 3's Gershgorin strict convexity bound on $[1.5, \infty)^2$ and strict diagonal dominance of the $4 \times 4$ channel transition matrix;
+  - Theorem 4's scale-invariant constant $c$, tight zero-multiplier constraint handling, exact power identity, and first-order symbol probability expansion;
+  - Theorem 5's support collapse, desingularized spherical-radial expansion $D(W_{ru}\|R) = D(U\|R) + r^2 B(r^2, u, R)$, strict radial concavity, and analyticity of $u^\star(P)$.
+- **Independent high-precision numerical check:** Independently re-evaluated all seven Theorem 3 scalar inequalities and Proposition 2's 32-digit rational trial parameters at 60-digit precision (`decimal`): confirmed $w_+ \in (0.5016888500791403282, 0.5016888500791403284)$, $\beta \approx 0.00348922 < 0.12$, $V - B \approx 6.61 \times 10^{-33} < 10^{-30}$, $4 \cdot 84(V - B)/\lambda \approx 2.54 \times 10^{-27} < 10^{-24}$, and $C_{\mathrm{bits}}(H, 16) = 1.9966117843329804207600...$ strictly inside the outward-rounded bracket $(1.99661178433298042075, 1.99661178433298042077)$.
+- **Targeted fixes applied to `main.tex` during Pass 2:**
+  1. Eliminated a notation collision in Section III where `g` was reused locally as $\max\{\|h_1\|_2, \|h_2\|_2\}$ despite $g(t) := h(Q(t))$ being defined globally in Section II; renamed the local scalar to $h_{\max}$ (lines 225–283).
+  2. Fixed a backwards equation reference `\eqref{eq:box-consts}--\eqref{eq:F-def}` in Theorem 1 (which printed `(8)--(7)` and omitted the paragraph defining $\ell$) to `\eqref{eq:box-consts} and the paragraph immediately following it`.
+  3. Clarified Theorem 2(2) so the iff condition on $J := \supp(\pi) \subseteq S$ has no ambiguity regarding zero-weight points in $J$, and explicitly noted $b^\star := 0$ when one row of $H$ vanishes.
+  4. Tightened Theorem 2 Step 3d from "continuous and nonconstant" to "real analytic and nonconstant, it cannot be constant on any open subinterval" so that every $\gamma(t)$ ($0 < t < \varepsilon$) is rigorously a nonzero accumulation point of $S$.
+  5. Added the explicit two-line uniqueness argument for the outer minimizer $(\beta^\star, \lambda^\star)$ (and coercivity via $\lambda^\star > 0$) in Theorem 3 Step 3.
+  6. Corrected the 5-digit rounding of $c = 0.9527606784\dots$ in Remark 1 from `0.95275` to `0.95276`.
+- **BibTeX, abstract, and standalone audit:** Verified 16/16 BibTeX entries cited (0 uncited, 0 missing), confirmed accurate author/volume/page metadata (including `DytsoEtAl2019` and `MezghaniNossekSwindlehurst2020`), 240-word single-paragraph abstract, intact `Draft of December~13, 2026 % PAPER-DATE`, verbatim Alphabet Inc. disclaimer, and zero repository/catalog leakage.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - Formal Lean 4 verification has not yet been performed (held at `editorial_status: major-update` per §1.6).
-- `main.pdf` compilation via `tectonic` and fresh-context Pass-2 adversarial refereeing are pending.
+- `main.pdf` recompilation via `tectonic` is needed after Pass-2 edits.
 - Intermediate-SNR bifurcation boundaries for $2 \times 2$ channels and universal finiteness for $n_T \ge 3$ remain open and are explicitly noted in Section VII.
 
 ## Concrete Next Steps
 
-1. Compile `paper/one-bit-mimo-constellations/main.tex` with `tectonic -X compile main.tex` and run `python3 scripts/check_papers.py --compile one-bit-mimo-constellations --strict-bib` to confirm 0 errors and 0 overfull hboxes.
-2. Run a fresh-context Pass-2 adversarial referee pass on `main.tex` and `references.bib`.
-3. Formalize the core analytic and algebraic lemmas under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.
+1. Recompile `paper/one-bit-mimo-constellations/main.tex` with `tectonic -X compile main.tex` and run `python3 scripts/check_papers.py --compile one-bit-mimo-constellations --strict-bib` to confirm 0 errors and 0 overfull hboxes.
+2. Formalize the core analytic and algebraic lemmas under `lean/InfoTheory/PaperProofs/` before promoting to `t-it-ready`.
