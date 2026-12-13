@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: source-coding
-review_rounds: 2
+review_rounds: 3
 last_reviewed: 2026-12-13
-verdict_summary: "Round-2 fresh-context referee: no mathematical error found in Theorems 1-2, Proposition 1 or Lemmas 1, 3-6 (line-by-line audit, exact-rational identities, independent end-to-end solves in which the Wang-Chen program at the constructed Z reproduces the Berger-Tung value); Lemma 2 was misattributed (per-code form and Appendix A proof are not Wang-Chen Th. 5, whose proof is a CEO-coupling limit) and is now restated as a black-box consequence of WC14 Def. 2/Th. 5; positioning against Rahman-Wagner quantified (Example 1 lies outside their settled portions, but only by 5e-5 nats). Note-level (N3/S3/E3); held at major-update for the Lean gate and a length trim."
-next_steps: "1. Lean 4 formalization of Lemmas 1, 3-6, Proposition 1, Theorems 1-2 under lean/InfoTheory/PaperProofs/ (Lemma 2 CITED: WC14 Th. 5 + Def. 2 comparison). 2. Trim to <= 15 pp of content (condense the trace remark, Remarks 6-7, the experiments paragraph and the Verification paragraph). 3. Optionally replace Example 1 by (or add) an instance with a larger margin over Rahman-Wagner Lemma 6(a) (e.g. ~8e-3 nats found at rho=0.952) and state the margin in Section I. 4. Optional: IEEE text of Rahman-Wagner 2012 Sec. 6. 5. Coordinator kernel checks, stamp dates, register slug."
+verdict_summary: "Round-2 fresh-context referee: no mathematical error found in Theorems 1-2, Proposition 1 or Lemmas 1, 3-6 (line-by-line audit, exact-rational identities, independent end-to-end solves in which the Wang-Chen program at the constructed Z reproduces the Berger-Tung value); Lemma 2 was misattributed (per-code form and Appendix A proof are not Wang-Chen Th. 5, whose proof is a CEO-coupling limit) and is now restated as a black-box consequence of WC14 Def. 2/Th. 5; positioning against Rahman-Wagner quantified (Example 1 lies outside their settled portions, but only by 5e-5 nats). Note-level (N3/S3/E3); held at major-update for the Lean gate. Round 3: trimmed 19 -> 16 pp (15 pp content), RW margin stated in Sec. I, second Example-1 instance with margin ~0.0195 nats."
+next_steps: "1. Lean 4 formalization of Lemmas 1, 3-6, Proposition 1, Theorems 1-2 under lean/InfoTheory/PaperProofs/ (Lemma 2 CITED: WC14 Th. 5 + Def. 2 comparison, proof paragraph now directly after the lemma). 2. Fresh-context check of the Round-3 trim (16 pp: main text to p. 13, appendices + acknowledgment to p. 15, references p. 16) and of the second instance of Example 1 (RW Lemma 6(a) margin ~0.0195 nats, code/rw_margin_second_instance.py). 3. Optional: IEEE text of Rahman-Wagner 2012 Sec. 6 (to confirm the Lemma 6(a) threshold model used in the margin scripts). 4. Coordinator kernel checks, stamp dates, register slug."
 tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-distortion, sum-rate, dual-certificate, wang-chen-outer-bound]
 ---
 
@@ -38,7 +38,7 @@ tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-dis
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict |
 |---|---|---|
 | Lemma 1 (existence of Gaussian minimizer; local minimizers are KKT points; $R_{\rm sum}\le R_{\rm BT}$) | Pending Lean 4 formalization (Lean queue) | `NONE` |
-| Lemma 2 (Wang–Chen outer bound, weights (1,1); since Round 2 stated only as $2R_{\rm sum}\ge\Psi_Z(D+\varepsilon I)$) | Wang–Chen, IEEE T-IT 60(9) 2014, Def. 2 and Thm. 5 (published PDF), via the one-paragraph comparison after the lemma; per-code form only in App. A (sketch, used only in a remark) | `CITED` |
+| Lemma 2 (Wang–Chen outer bound, weights (1,1); since Round 2 stated only as $2R_{\rm sum}\ge\Psi_Z(D+\varepsilon I)$) | Wang–Chen, IEEE T-IT 60(9) 2014, Def. 2 and Thm. 5 (published PDF), via the one-paragraph proof after the lemma (Round 3: the per-code sketch and the trace remark that used it were removed) | `CITED` |
 | Proposition 1 (full-multiplier dual certificate ⇒ sum-rate tightness, with $\varepsilon$-slack) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (sandwich: (a) Gram condition ⇒ certificate; (b) $d_2=1$ lens) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 ($\|c_1\|<1$) | Pending Lean 4 formalization | `NONE` |
@@ -46,8 +46,8 @@ tags: [multiterminal-source-coding, berger-tung, vector-gaussian, covariance-dis
 | Lemma 6 (point-to-ellipsoid distance $\le\delta(\sigma)$) | Pending Lean 4 formalization | `NONE` |
 | Theorem 1 (vector–scalar sum rate; every KKT point global) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (rank-one $\Sigma_{12}$, one-sided) | Pending Lean 4 formalization | `NONE` |
-| Example 1 ($\mathcal D_3$ membership) | exact rational arithmetic in the text; floating-point illustration `code/example_d3.py` | n/a (example, not a numbered result) |
-| Remarks 1–7 (matching-condition comparison, sharpness, WTV recovery, latent variable, trace version, general rank-one conjecture, full-rank limits) | labelled remarks; numerical evidence from `code/` | n/a |
+| Example 1 ($\mathcal D_3$ membership, both instances) | exact rational arithmetic in the text; floating-point illustration `code/example_d3.py`; RW positioning `code/referee2/rw_positioning.py` (first instance) and `code/rw_margin_second_instance.py` (second instance: exact $\mathcal D_3$ checks, exactly feasible rational BT point, 50-digit closed forms) | n/a (example, not a numbered result) |
+| Remarks 1–5 (matching-condition comparison; sharpness + WTV recovery; latent variable; general rank-one conjecture; full-rank limits) | labelled remarks; numerical evidence from `code/` | n/a |
 
 Counts: CITED 1, NUMERIC 0, NONE 8 (all own numbered results are in the Lean queue).
 
@@ -179,7 +179,7 @@ Requested focus:
 
 - Sum rate only; full region open. Rank-one theorem one-sided. Full-rank $d=2$: attained certificates fail numerically (not a proof of a gap).
 - No Lean formalization yet (blocking for validation).
-- Margin over Rahman–Wagner Lemma 6(a) is small in Example 1 ($5\times10^{-5}$ nats) and in sampled $\mathcal D_3$ instances ($\le8\times10^{-3}$); some $b\ne0$ instances may already be settled by RW.
+- Margin over Rahman–Wagner Lemma 6(a) is small: $5\times10^{-5}$ nats in the first instance of Example 1 and $\approx0.0195$ nats (2.7% of the sum rate) in the second; some $b\ne0$ instances may already be settled by RW. The Lemma 6(a) threshold is modelled as in the Round-2 referee's script (arXiv v1 reading); the margin scripts inherit that reading.
 - Rahman–Wagner journal text not read (abstract consistent with arXiv v1); non-blocking per §1.3.
 - An in-house weighted-sum result (uniform bound for largest canonical correlation $\le1/2$) exists in the working notes but is not included in the manuscript; it could be added as a corollary on weighted sums if formalized.
 
@@ -188,3 +188,25 @@ Requested focus:
 1. Fresh-context Round-2 referee on `main.tex` (focus list above).
 2. Lean 4: `lean/InfoTheory/PaperProofs/VectorGaussianSumRate.lean` covering Lemmas 1, 3–6, Proposition 1, Theorems 1–2 (Lemma 2 as a cited hypothesis or proved if the Bridge toolkit permits).
 3. Coordinator re-verification of every Lean module (`lake build`, kernel replay, axiom guard) before validation; then `stamp_paper_dates.py --compile`, `check_papers.py --compile`, register slug.
+
+### Round 3 — revision (2026-12-13, revision agent, Pass 3)
+
+Addresses the Round-2 non-Lean blockers (2) length and (3) Rahman–Wagner positioning. No proof step of a numbered result was removed or weakened; Lemmas 1–6, Proposition 1 and Theorems 1–2 keep their full arguments (Appendix B and C unchanged apart from wording).
+
+- **Length: 19 pp → 16 pp** (`pdfinfo`), i.e. 17 pp of content → 15 pp (main text ends p. 13; Appendices A–B and the acknowledgment end p. 15; references p. 16). Changes:
+  - Abstract 244 → 202 words (dropped the list of special regimes).
+  - Section I: condensed the background paragraphs, the contributions bullets, and merged "Barrier", "Sharpness and limitations" and "Organization" into one paragraph.
+  - Section II: merged the Notation/Model subsections; "Wang–Chen regimes" is a run-in paragraph; $R_{\rm sum}$ display inlined; Lemma 1 proof tightened (same steps).
+  - Lemma 2: the Def. 2 / Th. 5 comparison is now the lemma's proof (same content, verbatim logic).
+  - **Removed** the trace-constraint remark and the per-code sketch of Lemma 2 (old App. A) that only it used. Both were sketches outside the numbered results; the conclusion now lists trace constraints as open (needing a per-code form of Lemma 2).
+  - Merged the sharpness and WTV-recovery remarks; shortened the latent-variable, general rank-one and full-rank remarks (all numbers and the proved necessity direction kept); merged the experiments and "Verification" paragraphs into one; shortened the Lemma 6 proof outline and the conclusion.
+- **Rahman–Wagner margin in Section I.** New paragraph "Margin over Rahman–Wagner" states that for $b\ne0$ the gain is mainly the exact converse: margins $\approx5\times10^{-5}$ and $\approx0.0195$ nats over the portions settled by RW Lemma 6, while RW's own outer bound is $\approx0.12$ nats low in the first instance; it also states that some $b\ne0$ instances may be settled by RW.
+- **Second instance added to Example 1.** $\rho^2=19/20$, $D_1=\begin{pmatrix}1/2&3/10\\3/10&4/5\end{pmatrix}$, $D_2=2/5$ ($b=3/10$). Found by a floating-point scan over rational data (ρ² ∈ {4/5, 9/10, 19/20, 49/50}, $b\ne0$, exact $\mathcal D_3$ filter; largest margin found 0.0267 at ρ²=49/50; the chosen instance has simpler data). `code/rw_margin_second_instance.py` (output `.out`, runs in ~2 s):
+  - exact: $0\prec D_1\preceq I$, $\phi_1(D_1)=21/40>D_2$, $\det(\phi_2(D_2)-D_1)=-13/125<0$, RW Lemma 6(c) vacuous ($(2,2)$ entry ≤ 1, $b\ne0$); all re-derived by hand.
+  - $R_{\rm BT}$: per-helper-precision convex inner problem + golden section gives 0.719361006; DCA on the full program (as in `example_d3.py`) gives 0.719361006 (spread 5e-10); a rationalised, slightly shrunk point is checked **exactly** feasible and gives the certified upper bound $R_{\rm BT}\le0.7193610073$. Both constraints bind (0.5856 and 0.4581 without one of them). $B_2\approx0.709>0$.
+  - RW Lemma 6(a) portion: one-helper optimum in closed form (Hadamard: unique max-det matrix below $S_{11}(r)$ and $D_1$ is $S^{1/2}U\min(\Lambda,I)U^\top S^{1/2}$), 50-digit `decimal` arithmetic: $R_2^*\approx0.344688$, least sum rate on the portion $0.7388983$, grid lower bound using monotonicity of $R_1(r)$: $0.7388611$. Margin ≥ 0.01950 (point estimate 0.019537). Not certified: that the one-helper optimum violates $D_2$ for every $r<R_2^*$ (grid of step $10^{-4}$ + bisection). The same model reproduces the first instance's Round-2 numbers ($R_2^*=0.271465$, 1.368291 vs 1.368240).
+  - Stated in the text as a numerical illustration ("closed forms evaluated in 50-digit arithmetic"); no theorem depends on it.
+- **Equations touched** (re-verified): inlined displays in Thm. 1, Lemma 6 and the model; Lemma 2 proof text moved, not changed; Example 1 numbers ($\Rsum\ge1.2507$ is the rounded-down 1.25073; 0.27146, 0.27134, 1.36829 from `rw_positioning.out`); second instance as above; 0.0195/0.71936 = 2.7%; 1.36824 − 1.25073 ≈ 0.12.
+- **Build:** `python3 scripts/check_papers.py --compile vector-gaussian-sum-rate-certificates` — 0 errors, 0 undefined references/citations, 0 overfull hboxes (only the pre-existing underfull URL lines in `\thanks`); `python3 scripts/stamp_paper_dates.py --check` exit 0. All 18 bib entries still cited; no repository leakage (grep for Lean/repository/catalog/attempt/InfoTheory: only the `\thanks` and acknowledgment Lean-pending notes).
+- **Not done:** Lean gate (blocker 1, out of scope for this pass); a fresh-context referee should re-read the trimmed text.
+
