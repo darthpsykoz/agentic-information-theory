@@ -62,8 +62,9 @@ catalog entry `undirected-network-coding-li-li`.
 - **Rate two solved.** In their normalization, $q_{\min}(N,2) = \lfloor\sqrt{2N-7/4}+1/2\rfloor$, tight for all $N$ (Fragouli and
   Soljanin 2006), via a subtree-decomposition and vertex-coloring equivalence.
 - **Lower bound for $h\ge3$.** $q_{\min}(N,h) = \Omega(\sqrt N)$ (Lehman and Lehman 2004).
-- **Small $N$.** Sun et al. (2015) and Guang and Yeung refined bounds for small $N$. The exact growth
-  rate in $(N,h)$ between $\Omega(\sqrt N)$ and $O(N)$ remains open (source entry).
+- **Small $N$; open growth rate.** Sun et al. (2015) concern field-size non-monotonicity (solvability over $\mathbb F_q$ is not monotone in $q$) rather than small-$N$ constants (corrected 2026-12-12; the earlier summary of that paper was inaccurate); Guang and Yeung refined related bounds. The exact growth rate in $(N,h)$ between $\Omega(\sqrt N)$ and $O(N)$ remains open (source entry).
+- **Restricted classes at rate 3 (2026-12-12, codex-new-r1-e, unrefereed).** $O(N^{2/3})$ suffices for bounded depth with arbitrary degrees, and order $\sqrt N$ is sharp for a bounded number of projective lines of mixing with arbitrary depth. [Attempt](../attempts/multicast-network-code-field-size/2026-12-12-codex-new-r1-e.md).
+- **Exact small-$N$ separation of rate 3 from rate 2 (2026-12-12, unrefereed).** Explicit rate-3 networks with 3, 5, 6 sinks are solvable over $\mathbb F_q$ exactly for $q\ge3$, $q\ge4$, $q\ge5$, so $q_{\min}(3,3)=3$ vs. $q_{\min}(3,2)=2$, $q_{\min}(5,3)\in\{4,5\}$ vs. $3$, and $q_{\min}(N,3)\ge5$ for $N\ge6$ (rate 2 needs 11 sinks). Exhaustive search over point circuits with at most 4 coding points gives 3, 5, 6 sinks as the fewest forcing $q\ge3,4,5$ (rate 2: 4, 7, 11). Every gadget analysed still costs about $M^2/2$ sinks to force $q\ge M$, so the asymptotics are untouched. [Attempt](../attempts/multicast-network-code-field-size/2026-12-12-claude-opus-5-5-small-n-separation.md).
 - **Undirected multicast.** The coding advantage is at most $2$ (Li and Li 2004), using the integrality gap
   of the bidirected-cut relaxation of Steiner tree. Agarwal and Charikar (2004) showed that the
   undirected multicast coding advantage equals that integrality gap. Explicit undirected networks
