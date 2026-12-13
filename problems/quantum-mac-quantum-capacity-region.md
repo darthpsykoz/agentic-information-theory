@@ -87,6 +87,9 @@ single-letter characterization or tight outer bound.
   non-commuting typical projectors. It needs Sen's non-commutative union bound or
   convex-split/position-based decoding, which does not automatically extend to quantum message
   splitting because of no-cloning.
+- **Degradable sum rate (Chou 2022).** Chou (arXiv:2201.11899, IEEE T-IT 2022) gives a single-letter *sum rate* for degradable QMACs (private classical and quantum); individual rates are not addressed. Yard–Hayden–Devetak §9 already gives sum-rate additivity for degradable channels.
+- **Locally symmetric degradable QMACs (2026-12-12, codex-new-r1-a, unrefereed).** The full single-letter region holds for degradable QMACs with local symmetries (including arbitrary joint leakage from a product basis), though one degradable example needs unbounded block length for an exact intercept; a nondegradable two-qubit family has a strict simultaneous-rate gain over every finite cutoff, conditional on a prior single-user estimate. [Attempt](../attempts/quantum-mac-quantum-capacity-region/2026-12-12-codex-new-r1-a.md).
+- **One-sided product inputs (2026-12-12, unrefereed).** For every degradable QMAC, if either sender's $n$-use input is a product state, the three Yard–Hayden–Devetak bounds at length $n$ are at most the sums of one-use bounds, so the computable region $\mathcal R^*$ (pentagons over the convex hull of one-use triples) is reached without the local symmetry above; any capacity beyond $\mathcal R^*$ needs both senders to entangle across uses. A two-use search over four degradable families found no gap, and it is conjectured that every degradable QMAC region equals $\mathcal R^*$. The best length-$n$ intercept is not monotone in $n$. [Attempt](../attempts/quantum-mac-quantum-capacity-region/2026-12-12-claude-opus-5-5-one-sided-product-degradable.md).
 
 ## References
 
