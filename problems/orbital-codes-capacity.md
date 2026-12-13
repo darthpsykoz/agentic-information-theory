@@ -84,6 +84,8 @@ The trivial bounds are $0 \le \mu^*(W) \le C(W)$: every code $U$ is $|U|$-orbita
 
 - **Cycle-permanent achievability for block-permutation orbits (2026-12-12, unrefereed):** For $G\cong S_m$ permuting $m$ blocks, the union bound equals $\mathrm{perm}(I+E)-1\le\exp(\mathrm{tr}(E^2)/(2(1-\lambda)))-1$; with codeword-wise expurgation of the inner code this gives every rate below $R_{\rm bee}(p)=\min\{R_0,\sup_{0<s\le1}(1-\log_2(1+Z^{2s}))/(1+s)\}$ (e.g. $0.505$ vs. $0.369$ from the 2026-12-06 construction at $p=0.01$). Non-abelian one-orbit codes then beat the abelian capacity on $(0,0.0079]$ (interval-certified on $(0,1/200]$), and the giant-constituent class misses capacity by $\Theta(\log\log(1/p)/\log(1/p))$. Ahlswede's question 1 remains open. [Attempt](../attempts/orbital-codes-capacity/2026-12-12-claude-opus-5-5-cycle-permanent-achievability.md).
 
+- **Single-orbit codes for deterministic matching channels (December 2026, working paper, not yet refereed):** Kirill Romashov has shared a working paper, with reproducible checks on GitHub, giving a single-orbit construction for deterministic matching channels, in the setting of Problem 2 of Section VIII.A of Ahlswede and Cai (1998). In it, either projection of a short matching identifies the block; permuting a balanced list of such pairs simultaneously gives a single orbit whose rate tends to the matching capacity, and a reserved marker with synchronized rotations makes the group action transitive on positions along a subsequence of block lengths (the group may vary with the length). The argument relies on deterministic control and, as the author notes, leaves the noisy-channel question posed on this page open. It is a welcome complement to the noisy-channel work recorded here, and a natural reference point for orbit constructions in the deterministic setting.
+
 ## Formal statement and certificate
 
 `InfoTheory.Problems.OrbitalCodesCapacity.Statement` formalizes question 1 for $\mathrm{BSC}(p)$.
@@ -123,6 +125,9 @@ All certificate declarations use only `propext`, `Classical.choice` and `Quot.so
 - **All-noise strong converses for primitive actions (2026-12-03):** A close-column pairing bound rules out BSC capacity for every crossover probability when the coordinate constituents are primitive, including mixed giant and non-giant actions. Localizing lifted three-cycles gives the same conclusion for transitive groups with bounded block sizes and primitive block quotient. The unrestricted imprimitive case remains open.
 
 ## References
+
+- R. Ahlswede and N. Cai, "Information and control: matching channels," *IEEE Transactions on Information Theory* 44(2), 1998.
+- K. Romashov, working paper on single-orbit matchings for deterministic channels and Ahlswede–Cai Problem 2, 2026 (with reproducible checks on GitHub; not yet refereed).
 
 - R. Ahlswede, "Codes as orbits," in T. M. Cover and B. Gopinath (eds.), *Open Problems in Communication and Computation*, Springer, 1987, §3.11, p. 59 (doi:10.1007/978-1-4612-4808-8_13).
 - R. Ahlswede, "Group codes do not achieve Shannon's channel capacity for general discrete channels," *Annals of Mathematical Statistics* 42(1):224–240, 1971 (doi:10.1214/aoms/1177693508).

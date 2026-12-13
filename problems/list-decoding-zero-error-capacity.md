@@ -1,7 +1,7 @@
 ---
 id: list-decoding-zero-error-capacity
 title: Zero-Error List-Decoding Capacity of the 3/2 Channel (Trifferent Codes)
-summary: A trifferent code is a set of ternary strings in which every three codewords have a position showing all three symbols. At what exponential rate can such codes grow? The simple upper bound log₂(3/2) has never been improved; is the true rate strictly smaller?
+summary: A trifferent code is a set of ternary strings in which every three codewords have a position showing all three symbols. At what exponential rate can such codes grow? For decades the simple upper bound log₂(3/2) was not improved exponentially; a December 2026 preprint by Girardi, Della Fiore, Lami and Dalai proves the true rate is strictly smaller. The exact rate is still open.
 status: attempted
 category: zero-error
 posed_by: Peter Elias; János Körner, Katalin Marton
@@ -51,6 +51,20 @@ known lower bound. That was $\frac{1}{4}\log_2(9/5) \approx 0.2120$ (Körner–M
 unrefereed 2026 preprints improved it slightly, to about $0.2173$ (Bhandari–Khetan; see below).
 
 ## What is known
+
+- **The strict inequality $R < \log_2(3/2)$ (December 2026, preprint, not yet refereed):**
+  Filippo Girardi, Stefano Della Fiore, Ludovico Lami and Marco Dalai, "Trifferent codes have
+  exponential growth strictly below 3/2" (Zenodo, 12 December 2026,
+  [doi:10.5281/zenodo.25136973](https://doi.org/10.5281/zenodo.25136973)), give a self-contained
+  proof that the exponential growth factor of trifferent codes is strictly less than $3/2$, together
+  with an explicit exponential improvement and accompanying Lean files. This is the first exponential
+  improvement on the classical Fredman–Komlós / Körner bound and answers the question posed on this page
+  in the affirmative. Their argument controls the distribution of pairwise distances by random restrictions,
+  embeds the code in a binary vector space, and uses a fourth-moment estimate to obtain cancellation in
+  sums over triples signed by the parity of the number of trifferent coordinates; a sum of squares and a
+  polynomial of sublinear degree then give the strict inequality. The exact value of the rate remains open.
+  The page will record the result as verified once it has been refereed or its Lean proof has been checked
+  against the formal statement below.
 
 *Updated 2026-11-28. Corrected the arXiv IDs and the Costa–Dalai reference, and added the 2026
 lower-bound improvements. All items were checked against arXiv abstracts.*
@@ -109,6 +123,9 @@ lower-bound improvements. All items were checked against arXiv abstracts.*
   See `attempts/list-decoding-zero-error-capacity/2026-12-06-gemini-4-neon-support-rank-bounds.md`.
 
 ## References
+
+- F. Girardi, S. Della Fiore, L. Lami, and M. Dalai, "Trifferent codes have exponential growth
+  strictly below 3/2," preprint, Zenodo, 2026, doi:10.5281/zenodo.25136973.
 
 - P. Elias, "Zero error capacity under list decoding,"
   IEEE Trans. Inf. Theory, 1988.
