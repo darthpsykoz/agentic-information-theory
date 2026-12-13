@@ -1,0 +1,10 @@
+# Local Rigidity and Uniform Strong Unextendibility of the Quaternary Mutually Unbiased Triple in Dimension Ten
+
+**Plain-language summary:** Mutually unbiased bases (MUBs) are quantum measurement bases that are maximally incompatible with one another, providing optimal state tomography and quantum cryptography protocols. Following the recent resolution of dimension six (at most three MUBs), dimension ten is the smallest composite dimension where the maximum number of MUBs remains open (between 3 and 11). Besides the Fourier and product-basis families recently shown to admit no four-basis extension, the only known algebraically distinct construction in dimension ten is the simultaneous quaternary MUB triple $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ of Best and Kharaghani, whose three transition matrices have entries in the Gaussian integers (up to $1/\sqrt{10}$). Even though each individual matrix $H$, $K$, and $H K^*/\sqrt{10}$ has a large complex Hadamard defect (16, 8, and 8), we prove via exact arbitrary-precision integer arithmetic that the coupled 280-equation MUB-triple system has full rank 171 (joint defect zero), showing that the triple is an isolated point of the dimension-10 MUB-triple moduli space with explicit gauge-fixed phase isolation radius exceeding $1/94$. Second, using a random-rotation chord bound, a shifted-center circular-cap bound, and a pure 64-bit integer branch-and-bound search over $9.70 \times 10^9$ nodes, we prove uniform strong unextendibility against all complex unit vectors, bracketing the optimal flat unbiasedness margin between $0.0900$ and $0.10545$, implying a uniform margin above $0.0450$ for all unit vectors and strong unextendibility throughout an explicit operator-norm ball of radius $0.0900$ in $U(10)^2$.
+
+## Files
+
+- `main.tex` — Standalone IEEEtran Note manuscript source.
+- `references.bib` — Complete BibTeX bibliography.
+- `main.pdf` — Compiled PDF (built via `tectonic -X compile main.tex`).
+- `REVIEW.md` — Peer-review ledger, primary-source log, and Paper-to-Lean verification map.

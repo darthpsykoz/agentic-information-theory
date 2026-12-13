@@ -1,0 +1,444 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Local Rigidity and Uniform Strong Unextendibility of the Quaternary Mutually Unbiased Triple in Dimension Ten},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Complex Hadamard matrices, computer-assisted proof, local rigidity, mutually unbiased bases, quantum measurements, strong unextendibility}
+}
+
+% IEEEtran's native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\free}{\mathrm{free}}
+\newcommand{\flatvec}{\mathrm{flat}}
+\newcommand{\iso}{\mathrm{iso}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Aut}{\operatorname{Aut}}
+
+\title{Local Rigidity and Uniform Strong Unextendibility of the Quaternary Mutually Unbiased Triple in Dimension Ten}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the main results are validated by exact
+arbitrary-precision integer arithmetic and certified 64-bit integer computation and cross-checked
+by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/dimension10-mub-rigidity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Local Rigidity and Strong Unextendibility in Dimension Ten}{Local Rigidity and Strong Unextendibility in Dimension Ten}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Mutually unbiased bases (MUBs) in composite dimension $d=10$ represent the smallest open frontier in the maximal MUB problem following the resolution of dimension six, with only $3 \le N(10) \le 11$ known unconditionally. Beyond the Fourier and product-basis families recently shown to admit no four-basis extension, the only known algebraically distinct construction is the simultaneous quaternary MUB triple $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ of Best and Kharaghani, whose three transition matrices have all cross-ratios in $\mathbb{Q}(i)$. We establish two quantitative structural theorems for this unique simultaneous quaternary triple. First, although the individual complex Hadamard matrices $H$, $K$, and $H K^*/\sqrt{10}$ have large defects ($16$, $8$, and $8$, respectively), we prove via exact arbitrary-precision integer arithmetic and congruence-Gershgorin operator-norm bounds that the coupled $280$-equation MUB-triple Jacobian has full column rank $171$ (joint defect zero). Consequently, the triple is an isolated point of the complex MUB-triple moduli space with explicit gauge-fixed phase isolation radius $\rho_{\mathrm{iso}} > 1/94$. Second, combining a random-rotation chord bound with a shifted-center circular-cap bound and pure $64$-bit integer branch-and-bound search over $9.70 \times 10^9$ nodes, we prove uniform strong unextendibility against arbitrary complex vectors, bracketing the optimal flat unbiasedness margin within $0.0900 < \delta_{\mathrm{flat}}^* \le 0.10545$. This implies a uniform margin exceeding $0.0450$ for all unit vectors and strong unextendibility throughout an explicit operator-norm ball of radius $0.0900$ in $U(10)^2$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Complex Hadamard matrices, computer-assisted proof, local rigidity, mutually unbiased bases, quantum measurements, strong unextendibility.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{M}{utually} unbiased bases (MUBs) define maximally incompatible projective measurements in finite-dimensional quantum mechanics and provide optimal quantum state tomography and cryptographic primitives~\cite{WoottersFields89,Zauner11,Durt10}. Two orthonormal bases $\{|e_j\rangle\}_{j=0}^{d-1}$ and $\{|f_k\rangle\}_{k=0}^{d-1}$ of $\C^d$ are \emph{mutually unbiased} if $|\langle e_j \mid f_k\rangle|^2 = 1/d$ for all $j,k$. Let $N(d)$ denote the maximum cardinality of a pairwise mutually unbiased set of orthonormal bases in $\C^d$. It is classical that $3 \le N(d) \le d+1$ for all $d \ge 2$, and that complete sets attaining $N(d) = d+1$ exist whenever $d$ is a prime power~\cite{WoottersFields89}. Whether $N(d) = d+1$ can occur for any composite non-prime-power dimension remains a central open problem in quantum information theory~\cite{Zauner11,Durt10}.
+
+Recent progress has reshaped the composite-dimension landscape. In dimension $d=12$, Wuttig and Tindall~\cite{WuttigTindall26More} constructed five mutually unbiased bases from Paley's real Hadamard matrix and Fourier matrices, improving the lower bound to $N(12) \ge 5$. More dramatically, Wuttig and Tindall~\cite{WuttigTindall26Dim6} recently reported a topological classification of complex Hadamard matrices in dimension $d=6$ proving $N(6) = 3$, thereby settling Zauner's conjecture in the smallest composite dimension. Dimension $d=10$, where only $3 \le N(10) \le 11$ is known unconditionally, is now the smallest open composite dimension.
+
+\subsection{Prior Art and Quantitative Positioning}
+Three lines of prior work govern MUB triples in $\C^{10}$:
+\begin{enumerate}
+\item \emph{Quaternary constructions:} Best and Kharaghani~\cite{BestKharaghani10} constructed a pair of mutually unbiased quaternary complex Hadamard matrices $H, K \in BH(10,4)$ (entries in $\{\pm 1, \pm i\}$), giving the MUB triple $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$, and proved that at most two mutually unbiased matrices in $BH(2n,4)$ exist for odd $n$. Lampio, Sz\"oll\H{o}si, and \"Osterg\aa rd~\cite{Lampio13} classified all $BH(10,4)$ matrices into exactly $10$ monomial equivalence classes, and Kharaghani, Tayfeh-Rezaie, and Zaitsev~\cite{Kharaghani26} recently classified regular quaternary Hadamard matrices of orders $10$ and $18$ along with their unbiased quaternary mates.
+\item \emph{Fourier and product exclusions:} Yang, Liu, Li, and Deng~\cite{Yang26} recently proved that no quartet (and hence no complete set) of MUBs in $\C^{10}$ contains either the Fourier pair $(I_{10}, F_{10}/\sqrt{10})$ or three mutually unbiased product bases in $\C^2 \otimes \C^5$, and showed that every triple of mutually unbiased product bases in $\C^2 \otimes \C^5$ is strongly unextendible.
+\item \emph{Algebraic disjointness of the quaternary triple:} Up to a common factor, $H$, $K$, and $H K^*/\sqrt{10}$ all have entries in $\Z[i]/\sqrt{10}$, so every cross-ratio $A_{ij}A_{kl}/(A_{il}A_{kj})$ belongs to $\Q(i)$. By contrast, both $F_{10}$ and the $5\times 5$ blocks of product-basis normal forms in~\cite[Sec.~2.1]{Yang26} contain primitive $5$-th roots of unity (degree~$4$ over $\Q$) among their cross-ratios. Because cross-ratios are invariant under monomial equivalence, conjugation, and transposition, the Best--Kharaghani triple is \emph{algebraically disjoint} from both families excluded in~\cite{Yang26}.
+\end{enumerate}
+
+The present note addresses two structural gaps left open by~\cite{BestKharaghani10,Lampio13,Kharaghani26,Yang26}:
+\begin{itemize}
+\item \emph{Strongest existing result vs.\ barrier:} Best and Kharaghani~\cite{BestKharaghani10} ruled out only a fourth \emph{quaternary} basis; whether $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ admits an arbitrary complex fourth MUB vector, or belongs to a continuous parametric family of dimension-$10$ MUB triples (like the Fourier family), remained open. Indeed, the individual complex Hadamard defects~\cite{TadejZyczkowski08} of its three transition matrices are large ($d(H)=16$, $d(K)=8$, $d(H K^*/\sqrt{10})=8$), creating ample room for continuous deformations of each matrix separately. Meanwhile, testing arbitrary complex fourth vectors $x \in \C^{10}$ defeats finite quaternary enumeration, uniform grid bisection over the $10$-torus $\T^{10}$ faces a $2^{10}$-fold branching explosion per level, and floating-point singular values cannot certify an explicit isolation ball in moduli space.
+\item \emph{New analytical and computational ingredients:} First, we impose an exact $29$-parameter gauge fixing that maps nearby complex MUB triples to a $280$-equation system on $171$ real phase variables with an exact integer Jacobian $J_\free \in \Z^{280 \times 171}$ and explicit global quadratic remainder bounds. Constructing a rational left-inverse $\tilde{L} = [\tilde{L}_u, \tilde{L}_c]$ and certifying both $\|\tilde{L} J_\free - I_{171}\|_F$ and operator-norm bounds on $\tilde{L}_u, \tilde{L}_c$ via exact arbitrary-precision integer congruence-Gershgorin tests yields both zero joint defect and a rigorous isolation radius. Second, we combine a random-rotation chord bound at coarse scale $m=8$ with a strictly tighter \emph{shifted-center circular-cap bound} ($\sin\delta_j$ in place of the chord $2\sin(\delta_j/2)$) inside an incremental pure-\texttt{int64} coordinate-by-coordinate depth-first branch-and-bound verifier.
+\item \emph{Sharpness and scope:} Our certified lower bound $\delta_\flatvec^* > 0.0900$ on the flat unbiasedness residual closely brackets an explicit flat near-minimizer attaining $\le 0.10545$ (within a factor of $1.172$). Table~\ref{tab:summary} summarizes our quantitative invariants. The global classification of non-quaternary, non-Fourier, non-product triples in $\C^{10}$ and the exact value of $N(10) \in [3, 11]$ remain open.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Quantitative Invariants of the Best--Kharaghani Dimension-$10$ MUB Triple $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$}
+\label{tab:summary}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Structural quantity & Prior / individual value & Certified joint result (this note) \\
+\midrule
+Complex Hadamard defect & $d(H){=}16$, $d(K){=}8$, $d(HK^*/\sqrt{10}){=}8$ & Joint defect $= 0$ (Thm.~\ref{thm:rigidity}) \\
+Moduli-space isolation & Unknown (possible family) & $\rho_\iso > 1/94 \approx 0.010638$ (Thm.~\ref{thm:rigidity}) \\
+Unextendibility class & Quaternary basis only~\cite{BestKharaghani10} & Arbitrary vectors in $\C^{10}$ (Thm.~\ref{thm:unext}) \\
+Flat-vector margin $\delta_\flatvec^*$ & Unknown & $0.0900 < \delta_\flatvec^* \le 0.10545$ (Thm.~\ref{thm:unext}) \\
+General unit-vector margin & Unknown & $\max(d_{I}, d_{H/\sqrt{10}}, d_{K/\sqrt{10}}) > 0.0450$ (Thm.~\ref{thm:unext}) \\
+Unextendible ball in $U(10)^2$ & Single point (quaternary) & Operator-norm radius $0.0900$ (Cor.~\ref{cor:ball}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation, displays $(H, K)$ explicitly, and records the uniqueness, symmetry group, and individual defects across all $10$ classes of $BH(10,4)$. Section~\ref{sec:rigidity} proves exact algebraic local rigidity and the quantitative isolation radius $\rho_\iso > 1/94$ (Theorem~\ref{thm:rigidity}). Section~\ref{sec:unext} proves uniform strong unextendibility, the sharp flat margin bracket $0.0900 < \delta_\flatvec^* \le 0.10545$, the general unit-vector margin $>0.0450$ (Theorem~\ref{thm:unext}), and open-neighborhood exclusion in $U(10)^2$ (Corollary~\ref{cor:ball}). Section~\ref{sec:discussion} discusses structural implications and open questions.
+
+\section{Preliminaries, Uniqueness, and Symmetry of the Quaternary Triple}\label{sec:prelim}
+
+We represent an orthonormal basis of $\C^{10}$ by a unitary measurement matrix $U \in U(10)$ whose rows are the conjugate-transposes of the basis vectors. Two orthonormal bases $U, V \in U(10)$ are \emph{mutually unbiased} if every entry of $U V^*$ has modulus $1/\sqrt{10}$. A set of $k$ MUBs is \emph{strongly unextendible} if there exists no unit vector $x \in S^9 := \{x \in \C^{10} : \|x\|_2 = 1\}$ mutually unbiased to all $k$ bases simultaneously. Two ordered MUB triples $(U_0, U_1, U_2)$ and $(U_0', U_1', U_2')$ are \emph{MUB-equivalent} (written $\sim$) if there exist a common unitary $W \in U(10)$, permutation matrices $P_r$, and diagonal unitaries $D_r$ ($r=0,1,2$) such that $U_r' = P_r D_r U_r W$ for $r=0,1,2$. Choosing $W = U_0^*$ normalizes the first basis to $I_{10}$; every remaining basis then takes the form $A/\sqrt{10}$ where $A \in \C^{10 \times 10}$ is a \emph{complex Hadamard matrix} ($|A_{jk}| = 1$ for all $j,k$ and $A A^* = 10 I_{10}$).
+
+A \emph{Butson-type quaternary complex Hadamard matrix} $A \in BH(10,4)$ is a complex Hadamard matrix with entries in $\{1, -1, i, -i\}$. Two matrices $A, B \in BH(10,4)$ are \emph{monomially equivalent} if $B = P_1 D_1 A D_2 P_2$ for permutation matrices $P_1, P_2$ and quaternary diagonal matrices $D_1, D_2$. Following Tadej and \.Zyczkowski~\cite{TadejZyczkowski08}, the \emph{defect} of a complex Hadamard matrix $A$ of order $n$ is
+\begin{equation}\label{eq:defect}
+d(A) := \dim_\R \ker(J_A) - (2n - 1),
+\end{equation}
+where $J_A$ is the real Jacobian of the $n(n-1)$ unitarity equations $\sum_{k=0}^{n-1} A_{jk}\overline{A_{lk}} e^{i(\Theta_{jk}-\Theta_{lk})} = 0$ ($0 \le j < l \le n-1$) at $\Theta = 0$. The defect upper-bounds the dimension of any smooth parametric family of inequivalent complex Hadamard matrices passing through $A$.
+
+The Best--Kharaghani quaternary pair $(H, K) \in BH(10,4)^2$~\cite{BestKharaghani10} is given explicitly by
+\begin{equation}\label{eq:HK}
+\setlength{\arraycolsep}{3.5pt}
+\begin{aligned}
+H &= \begin{bmatrix}
+1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+1 & 1 & -1 & -1 & -1 & i & -i & 1 & -1 & 1 \\
+1 & -1 & 1 & -1 & -1 & -i & -1 & i & 1 & 1 \\
+1 & -1 & -1 & 1 & -1 & -i & 1 & 1 & i & -1 \\
+1 & -1 & -1 & -1 & 1 & i & 1 & -1 & 1 & -i \\
+1 & -i & i & i & -i & -1 & i & -i & -i & i \\
+1 & i & -1 & 1 & 1 & -i & -1 & -1 & -1 & 1 \\
+1 & 1 & -i & 1 & -1 & i & -1 & -1 & 1 & -1 \\
+1 & -1 & 1 & -i & 1 & i & -1 & 1 & -1 & -1 \\
+1 & 1 & 1 & -1 & i & -i & 1 & -1 & -1 & -1
+\end{bmatrix}, \\
+K &= \begin{bmatrix}
+-i & -1 & -1 & 1 & 1 & 1 & 1 & -i & i & 1 \\
+-i & 1 & 1 & 1 & i & -1 & -i & 1 & i & -i \\
+1 & -i & i & -i & 1 & -1 & 1 & i & 1 & i \\
+1 & i & -i & 1 & -i & -i & -1 & 1 & 1 & i \\
+i & 1 & -1 & i & -i & i & 1 & 1 & 1 & -i \\
+i & 1 & i & -i & 1 & 1 & -1 & 1 & -1 & 1 \\
+1 & i & 1 & 1 & 1 & i & i & -1 & -i & -i \\
+-1 & -i & 1 & 1 & -1 & 1 & i & i & 1 & 1 \\
+1 & 1 & -i & -1 & i & 1 & -i & -1 & 1 & 1 \\
+-1 & 1 & 1 & i & 1 & -i & 1 & -i & -i & i
+\end{bmatrix}.
+\end{aligned}
+\end{equation}
+Direct multiplication verifies $H H^* = K K^* = 10 I_{10}$ and that every entry of $H K^*$ belongs to $\{\pm 1 \pm 3i, \pm 3 \pm i\}$, hence has squared modulus $10$. Thus $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ is a MUB triple.
+
+For any $A \in BH(10,4)$, let $\Aut_{\mathrm{col}}(A)$ denote the group of projective column monomial actions $(J, v)$ (a column permutation $J \in S_{10}$ and quaternary column-rephasing $v \in \{\pm 1, \pm i\}^{10}$, taken modulo global quaternary scalars $c \in \{\pm 1, \pm i\}$) preserving the row rays of $A$ as an unordered set; equivalently, $A \diag(v) P_J = P' D' A$ for some permutation $P'$ and quaternary diagonal $D'$. Each element of $\Aut_{\mathrm{col}}(A)$ preserves the coordinate basis $I_{10}$ as rays.
+
+\begin{proposition}[Uniqueness, Symmetry, and Individual Defects]\label{prop:unique}
+Let $(I_{10}, A/\sqrt{10}, B/\sqrt{10})$ be any ordered MUB triple in $\C^{10}$ with $A, B \in BH(10,4)$. Then:
+\begin{enumerate}
+\item Up to MUB equivalence (and possibly swapping the two non-standard bases), the triple is equivalent to $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$.
+\item Across the $10$ monomial classes of $BH(10,4)$~\cite[Thm.~5.1]{Lampio13}, eight admit zero mutually unbiased quaternary mates; the class of $H$ has $432$ normalized unbiased quaternary rows forming $36$ mutually orthogonal $10$-cliques (quaternary mates), and the class of $K$ has $112$ normalized unbiased quaternary rows forming a single quaternary mate (equivalent to $H$).
+\item The projective column-action groups have orders $|\Aut_{\mathrm{col}}(H)| = 720$ and $|\Aut_{\mathrm{col}}(K)| = 20$; their intersection $T := \Aut_{\mathrm{col}}(H) \cap \Aut_{\mathrm{col}}(K)$ has order $|T| = 20$ (including the four global quaternary phases multiplies each order by $4$, to $2880$ and $80$). In particular, $\Aut_{\mathrm{col}}(H)$ acts transitively on all $36 = 720/20$ quaternary mates of $H$.
+\item Every cross-ratio of $H$, $K$, and $H K^*/\sqrt{10}$ lies in $\Q(i)$, so the triple is algebraically inequivalent to any triple containing $F_{10}/\sqrt{10}$ or a product-basis normal form of~\cite{Yang26}.
+\item The complex Hadamard defects~\eqref{eq:defect} are $d(H) = 16$, $d(K) = 8$, and $d(H K^*/\sqrt{10}) = 8$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+By~\cite[Thm.~5.1]{Lampio13}, $BH(10,4)$ partitions into exactly $10$ monomial equivalence classes (represented by $H$, $K$, six auxiliary matrices, and the complex conjugates of two non-self-conjugate auxiliary classes; exhaustive backtracking over row/column dephasings verifies all $10$ representatives are pairwise monomially inequivalent). For each representative $A$, a mate $B \in BH(10,4)$ with $|(B A^*)_{jk}| = \sqrt{10}$ is determined up to row phases and ordering by a $10$-clique of pairwise orthogonal vectors among the $4^9$ quaternary rows $w \in \{\pm 1, \pm i\}^{10}$ with $w_9 = 1$ satisfying $|(w A^*)_j|^2 = 10$ for all $0 \le j \le 9$. Exact finite integer enumeration over all $4^9 = 262{,}144$ rows and complete clique search yields the exact `(unbiased rows, 10-cliques)` counts $(152,0)$, $(132,0)$, $(80,0)$, $(176,0)$, $(304,0)$ (twice, with conjugate), $(232,0)$ (twice, with conjugate), $(432,36)$ for $H$, and $(112,1)$ for $K$ (agreeing with the regular-quaternary mate counts in~\cite{Kharaghani26}, here established under the weaker entrywise-modulus condition $|(B A^*)_{jk}| = \sqrt{10}$ rather than a common-scalar quaternary constraint).
+
+Backtracking over all dephasing choices yields $|\Aut_{\mathrm{col}}(H)| = 720$ and $|\Aut_{\mathrm{col}}(K)| = 20$. Applying all $720$ column actions of $\Aut_{\mathrm{col}}(H)$ to $K$ generates an orbit of size $36$ covering every $10$-clique mate of $H$, with stabilizer $T = \Aut_{\mathrm{col}}(H) \cap \Aut_{\mathrm{col}}(K)$ of order $720/36 = 20$, while the unique mate of $K$ matches $H$ up to row phases and order. This proves items~1)--3). Item~4) holds because $H$, $K$, and $H K^*$ have Gaussian-integer entries (canceling the common factor $\sqrt{10}$ in cross-ratios), whereas $F_{10}$ and the $5\times 5$ blocks of product-basis normal forms in~\cite[Sec.~2.1]{Yang26} produce primitive $5$-th roots of unity of degree $4$ over $\Q$. Finally, computing the exact rank of the $90 \times 100$ real unitarity Jacobian $J_A$ gives ranks $65$, $73$, and $73$ for $H$, $K$, and $H K^*/\sqrt{10}$, yielding $d(A) = (100 - \rank J_A) - 19 = 16, 8, 8$.
+\end{IEEEproof}
+
+\section{Exact Algebraic Local Rigidity and Quantitative Isolation Ball}\label{sec:rigidity}
+
+Despite the large individual defects $d(H) = 16$, $d(K) = 8$, and $d(H K^*/\sqrt{10}) = 8$, coupling all three bases collapses the tangent space of inequivalent MUB-triple deformations to zero. Let $\mathcal{M}_3(10)/\!\sim$ denote the moduli space of complex MUB triples in $\C^{10}$ modulo MUB equivalence.
+
+\begin{theorem}[Exact Local Rigidity and Quantitative Isolation Radius]\label{thm:rigidity}
+Place any complex MUB triple $(I_{10}, \tilde{H}/\sqrt{10}, \tilde{K}/\sqrt{10})$ in $\C^{10}$ into the unique $29$-gauge-fixed form
+\begin{equation}\label{eq:gauge}
+\tilde{H}_{jk} = H_{jk} e^{i\Theta_{jk}}, \qquad \tilde{K}_{jk} = K_{jk} e^{i\Psi_{jk}} \qquad (0 \le j,k \le 9)
+\end{equation}
+with $\Theta_{0,k} = 0$ ($0 \le k \le 9$), $\Theta_{j,0} = 0$ ($1 \le j \le 9$), and $\Psi_{j,0} = 0$ ($0 \le j \le 9$), and let $x := (\Theta_\free, \Psi_\free) \in (-\pi, \pi]^{171}$ collect the remaining $171$ real phase coordinates. Then (certified by exact arbitrary-precision integer arithmetic):
+\begin{enumerate}
+\item The $280 \times 171$ exact integer Jacobian $J_\free$ of the coupled unitarity and cross-unbiasedness system at $x = 0$ has full column rank $171$. Thus $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ has \emph{MUB-triple defect $0$} and is an isolated point of $\mathcal{M}_3(10)/\!\sim$.
+\item Explicitly, if $x \in (-\pi, \pi]^{171}$ defines a complex MUB triple and satisfies $\|x\|_2 < 1/94$ ($\approx 0.010638$), then $x = 0$ identically.
+\end{enumerate}
+\end{theorem}
+
+The proof proceeds in two steps: Lemma~\ref{lem:quad} derives the exact $280$-equation nonlinear map $\Phi(x) = J_\free x + R_2(x) = 0$ together with global quadratic remainder bounds, and the proof of Theorem~\ref{thm:rigidity} then applies an explicit rational left-inverse certified purely in arbitrary-precision integer arithmetic.
+
+\begin{lemma}[Gauge Fixing and Global Quadratic Remainder Bounds]\label{lem:quad}
+Every complex MUB triple $(I_{10}, \tilde{H}/\sqrt{10}, \tilde{K}/\sqrt{10})$ is MUB-equivalent (via coordinate-basis-preserving ray operations) to a unique triple in the $29$-gauge-fixed form~\eqref{eq:gauge} with $x = (\Theta_\free, \Psi_\free) \in (-\pi, \pi]^{171}$. Moreover, $(I_{10}, \tilde{H}/\sqrt{10}, \tilde{K}/\sqrt{10})$ is a MUB triple if and only if $\Phi(x) = (\Phi_u(x), \Phi_c(x)) = 0 \in \R^{180} \times \R^{100}$, where
+\begin{equation}\label{eq:phi}
+\Phi_u(x) = J_u x + R_{2,u}(x), \qquad \Phi_c(x) = J_c x + R_{2,c}(x),
+\end{equation}
+with exact integer matrices $J_u \in \Z^{180 \times 171}$, $J_c \in \Z^{100 \times 171}$, and global remainder bounds
+\begin{equation}\label{eq:rem}
+\|R_{2,u}(x)\|_2 \le 3\|x\|_2^2, \qquad \|R_{2,c}(x)\|_2 \le \sqrt{10}(\sqrt{10}+10)\|x\|_2^2
+\end{equation}
+valid for all $x \in \R^{171}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because $(I_{10}, \tilde{H}/\sqrt{10}, \tilde{K}/\sqrt{10})$ is mutually unbiased, $|\tilde{H}_{jk}| = |\tilde{K}_{jk}| = 1$ for all $j,k$. Right-multiplying both $\tilde{H}$ and $\tilde{K}$ by $\diag(H_{0,k}/\tilde{H}_{0,k})$ preserves $I_{10}$ as rays and sets row $0$ of $\tilde{H}$ equal to row $0$ of $H$ ($\Theta_{0,k}=0$ for $0 \le k \le 9$). Independently left-multiplying rows $j \ge 1$ of $\tilde{H}$ by $H_{j,0}/\tilde{H}_{j,0}$ and rows $j \ge 0$ of $\tilde{K}$ by $K_{j,0}/\tilde{K}_{j,0}$ preserves all row rays and forces $\Theta_{j,0} = 0$ ($1 \le j \le 9$) and $\Psi_{j,0} = 0$ ($0 \le j \le 9$). These $10 + 9 + 10 = 29$ gauge conditions are uniquely satisfied, leaving $200 - 29 = 171$ free real phases $x = (\Theta_\free, \Psi_\free) \in (-\pi,\pi]^{171}$.
+
+For the $180$ real unitarity equations, note that $\tilde{H}\tilde{H}^* = 10 I_{10}$ and $\tilde{K}\tilde{K}^* = 10 I_{10}$ hold if and only if for every $0 \le j < l \le 9$,
+\begin{align*}
+f_{jl}(\Theta) &:= -i\sum_{k=0}^{9} H_{jk}\overline{H_{lk}}\big(e^{i(\Theta_{jk}-\Theta_{lk})} - 1\big) = 0, \\
+g_{jl}(\Psi) &:= -i\sum_{k=0}^{9} K_{jk}\overline{K_{lk}}\big(e^{i(\Psi_{jk}-\Psi_{lk})} - 1\big) = 0.
+\end{align*}
+Splitting real and imaginary parts yields $4\binom{10}{2} = 180$ real equations $\Phi_u(x) = J_u x + R_{2,u}(x) = 0$, where $J_u \in \Z^{180 \times 171}$ since $H_{jk}\overline{H_{lk}}, K_{jk}\overline{K_{lk}} \in \{\pm 1, \pm i\}$. Define row squared norms $r_j(\Theta) := \sum_{k=0}^9 \Theta_{jk}^2$ and $r_j(\Psi) := \sum_{k=0}^9 \Psi_{jk}^2$. Using $|e^{iu} - 1 - iu| \le \frac{1}{2}u^2$ for all $u \in \R$ and $(u-v)^2 \le 2(u^2+v^2)$, the complex remainder of $f_{jl}$ satisfies
+\begin{equation*}
+|R_{2,f_{jl}}(\Theta)| \le \frac{1}{2}\sum_{k=0}^{9} (\Theta_{jk}-\Theta_{lk})^2 \le \sum_{k=0}^{9}(\Theta_{jk}^2+\Theta_{lk}^2) = r_j(\Theta) + r_l(\Theta).
+\end{equation*}
+Summing squares over $0 \le j < l \le 9$ gives
+\begin{align*}
+\sum_{0 \le j < l \le 9} |R_{2,f_{jl}}(\Theta)|^2 &\le \sum_{0 \le j < l \le 9} \big(r_j(\Theta) + r_l(\Theta)\big)^2 \\
+&= 8\sum_{j=0}^{9} r_j(\Theta)^2 + \left(\sum_{j=0}^{9} r_j(\Theta)\right)^{\!2} \le 9\|\Theta\|_F^4,
+\end{align*}
+and identically $\sum_{j<l} |R_{2,g_{jl}}(\Psi)|^2 \le 9\|\Psi\|_F^4$. Adding these two inequalities yields
+\[
+\|R_{2,u}(x)\|_2^2 \le 9\big(\|\Theta\|_F^4 + \|\Psi\|_F^4\big) \le 9\big(\|\Theta\|_F^2 + \|\Psi\|_F^2\big)^2 = 9\|x\|_2^4,
+\]
+proving the first bound in~\eqref{eq:rem}.
+
+For the $100$ real cross-unbiasedness equations, set $Z_{ab} := (H K^*)_{ab} \in \Z[i]$ (so $|Z_{ab}| = \sqrt{10}$) and $\Delta_{ab} := \sum_{k=0}^9 H_{ak}\overline{K_{bk}}(e^{i(\Theta_{ak}-\Psi_{bk})} - 1)$. Then $|(\tilde{H}\tilde{K}^*)_{ab}|^2 = 10$ holds if and only if
+\begin{equation*}
+h_{ab}(\Theta, \Psi) := \frac{1}{2}\big(10 - |Z_{ab} + \Delta_{ab}|^2\big) = -\RePart(\overline{Z_{ab}}\Delta_{ab}) - \frac{1}{2}|\Delta_{ab}|^2 = 0
+\end{equation*}
+for all $0 \le a, b \le 9$. Expanding $e^{iu} - 1 = iu + (e^{iu} - 1 - iu)$, the linear part of $h_{ab}$ is $\ImPart\!\big(\overline{Z_{ab}}\sum_{k=0}^9 H_{ak}\overline{K_{bk}}(\Theta_{ak}-\Psi_{bk})\big)$, giving an exact integer matrix $J_c \in \Z^{100 \times 171}$. Since $|e^{iu}-1| \le |u|$, Cauchy--Schwarz yields $|\Delta_{ab}|^2 \le 10 \sum_{k=0}^9 (\Theta_{ak}-\Psi_{bk})^2$. Combining this with $|\overline{Z_{ab}}| = \sqrt{10}$ and $|e^{iu}-1-iu| \le \frac{1}{2}u^2$ gives
+\begin{equation*}
+|R_{2,h_{ab}}(x)| \le \left(\frac{\sqrt{10}}{2} + 5\right)\sum_{k=0}^{9}(\Theta_{ak}-\Psi_{bk})^2 \le (\sqrt{10}+10)\big(r_a(\Theta) + r_b(\Psi)\big).
+\end{equation*}
+Summing squares over all $100$ pairs $(a,b) \in \{0,\dots,9\}^2$ gives
+\begin{align*}
+\sum_{a,b=0}^{9}\big(r_a(\Theta) + r_b(\Psi)\big)^2 &= 10\sum_{a=0}^{9} r_a(\Theta)^2 + 10\sum_{b=0}^{9} r_b(\Psi)^2 + 2\|\Theta\|_F^2\|\Psi\|_F^2 \\
+&\le 10\big(\|\Theta\|_F^2 + \|\Psi\|_F^2\big)^2 = 10\|x\|_2^4,
+\end{align*}
+which yields $\|R_{2,c}(x)\|_2 \le \sqrt{10}(\sqrt{10}+10)\|x\|_2^2$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:rigidity}]
+Set $J_\free := \begin{bmatrix} J_u \\ J_c \end{bmatrix} \in \Z^{280 \times 171}$. To balance the larger quadratic constant of $R_{2,c}$ against $R_{2,u}$, we compute a floating-point weighted pseudoinverse of $\begin{bmatrix} J_u \\ \alpha J_c \end{bmatrix}$ ($\alpha = 0.12$), rescale the right block by $\alpha$, and round to a fixed rational matrix $\tilde{L} = [\tilde{L}_u, \tilde{L}_c] = Q^{-1} L_{\mathrm{int}} \in Q^{-1}\Z^{171 \times 280}$ with $Q = 10^6$. No trust is placed in how $L_{\mathrm{int}}$ was generated; every inequality below is certified solely by exact arbitrary-precision integer arithmetic on $J_\free$ and $L_{\mathrm{int}}$.
+
+First, exact integer matrix multiplication evaluates $E_{\mathrm{int}} := L_{\mathrm{int}} J_\free - Q I_{171} \in \Z^{171 \times 171}$ and verifies
+\begin{equation}\label{eq:frob}
+\|E_{\mathrm{int}}\|_F^2 = 128{,}150 < 16 \times 10^4,
+\end{equation}
+whence $\|\tilde{L} J_\free - I_{171}\|_\op \le \|\tilde{L} J_\free - I_{171}\|_F = \sqrt{128{,}150}/10^6 < 4 \times 10^{-4}$. Therefore $\tilde{L} J_\free$ is invertible---proving $\rank(J_\free) = 171$ and MUB-triple defect $0$---and satisfies
+\begin{equation}\label{eq:lower}
+\|\tilde{L} J_\free x\|_2 \ge (1 - 4\times 10^{-4})\|x\|_2 \qquad \forall x \in \R^{171}.
+\end{equation}
+
+Second, to certify an operator-norm upper bound $\|Q^{-1} M\|_\op < U_{\mathrm{num}}/U_{\mathrm{den}}$ for each integer block $M \in \{L_{u,\mathrm{int}}, L_{c,\mathrm{int}}\}$, form the exact symmetric integer matrix
+\begin{equation*}
+A(M) := U_{\mathrm{num}}^2 Q^2 I_{171} - U_{\mathrm{den}}^2 M M^\top \in \Z^{171 \times 171}.
+\end{equation*}
+Given an integer matrix $S \in \Z^{171 \times 171}$ (obtained by rounding an approximate inverse Cholesky factor of $A(M)$ scaled by $10^6$), compute $B := S^\top A(M) S \in \Z^{171 \times 171}$ in exact integer arithmetic. If $B_{ii} > \sum_{j \ne i} |B_{ij}|$ for all $1 \le i \le 171$, then by the Gershgorin circle theorem every eigenvalue of $B$ is strictly positive ($B \succ 0$). In particular, $S$ is nonsingular (since $S v = 0$ implies $v^\top B v = 0$, forcing $v = 0$), so by Sylvester's law of inertia $A(M) \succ 0$, certifying $\|Q^{-1} M\|_\op < U_{\mathrm{num}}/U_{\mathrm{den}}$. Exact integer arithmetic verifies strict diagonal dominance of $B$ for both blocks, certifying
+\begin{equation}\label{eq:opnorms}
+\|\tilde{L}_u\|_\op < \frac{805}{100}, \qquad \|\tilde{L}_c\|_\op < \frac{166}{100}.
+\end{equation}
+
+Finally, let $x \in (-\pi, \pi]^{171}$ satisfy $\Phi(x) = 0$. Left-multiplying~\eqref{eq:phi} by $\tilde{L}$ gives $\tilde{L} J_\free x = -\tilde{L}_u R_{2,u}(x) - \tilde{L}_c R_{2,c}(x)$. Applying~\eqref{eq:rem}, \eqref{eq:lower}, \eqref{eq:opnorms}, and the exact rational upper bound $\sqrt{10} < 316{,}228/10^5$ (since $316{,}228^2 = 100{,}000{,}147{,}984 > 10^{11}$), we obtain
+\begin{equation*}
+\|x\|_2 \le \frac{3\cdot \frac{805}{100} + \frac{316{,}228}{10^5}\!\left(\frac{316{,}228}{10^5} + 10\right)\!\cdot\frac{166}{100}}{1 - 4\times 10^{-4}}\,\|x\|_2^2 < 93.29\,\|x\|_2^2 < 94\,\|x\|_2^2.
+\end{equation*}
+Hence either $x = 0$ or $\|x\|_2 > 1/94$.
+\end{IEEEproof}
+
+\section{Uniform Strong Unextendibility and Open-Neighborhood Exclusion}\label{sec:unext}
+
+We now show that the Best--Kharaghani triple is not merely unextendible by a fourth quaternary basis~\cite{BestKharaghani10}, nor merely unextendible by an arbitrary complex vector, but is \emph{uniformly strongly unextendible} with a large quantitative margin that propagates to an explicit operator-norm neighborhood in $U(10)^2$.
+
+For any unitary $U \in U(10)$ and unit vector $x \in S^9$, define the unbiasedness residual
+\begin{equation*}
+d_U(x) := \big\||Ux| - u\big\|_2, \qquad u := \frac{1}{\sqrt{10}}(1,\dots,1)^\top,
+\end{equation*}
+where $|w| := (|w_0|, \dots, |w_9|)^\top$ denotes entrywise modulus. A unit vector $x$ is mutually unbiased to $U$ if and only if $d_U(x) = 0$. In particular, $d_{I_{10}}(x) = 0$ if and only if $x$ is \emph{flat}, i.e., $x = z/\sqrt{10}$ for some $z \in \T^{10} := \{z \in \C^{10} : |z_j| = 1\}$. For $A \in \{H, K\}$ and $z \in \C^{10}$, define the unnormalized residual
+\begin{equation*}
+R_A(z) := \big\||Az| - \sqrt{10}\,\mathbf{1}\big\|_2,
+\end{equation*}
+so that $R_A(z) = 10\,d_{A/\sqrt{10}}(z/\sqrt{10})$ for every $z \in \T^{10}$. Define the optimal flat-vector margin
+\begin{equation*}
+\delta_\flatvec^* := \min_{x \in \T^{10}/\sqrt{10}} \max\!\big(d_{H/\sqrt{10}}(x),\, d_{K/\sqrt{10}}(x)\big).
+\end{equation*}
+
+\begin{theorem}[Uniform Strong Unextendibility and Sharp Flat Margin]\label{thm:unext}
+For the Best--Kharaghani triple $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$:
+\begin{enumerate}
+\item \emph{(Certified flat margin bracket)} Proved by certified pure $64$-bit integer branch-and-bound computation, every flat unit vector $x \in \T^{10}/\sqrt{10}$ satisfies $\max(d_{H/\sqrt{10}}(x), d_{K/\sqrt{10}}(x)) > 0.0900$, while an explicit flat unit vector attains $\le 0.10545$; hence
+\begin{equation}\label{eq:bracket}
+0.0900 < \delta_\flatvec^* \le 0.10545.
+\end{equation}
+\item \emph{(Uniform margin for all complex unit vectors)} Every unit vector $x \in S^9 \subset \C^{10}$ satisfies
+\begin{equation}\label{eq:unitmargin}
+\max\!\big(d_{I_{10}}(x),\, d_{H/\sqrt{10}}(x),\, d_{K/\sqrt{10}}(x)\big) > 0.0450.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Open-Neighborhood Strong Unextendibility in \texorpdfstring{$U(10)^2$}{U(10)^2}]\label{cor:ball}
+Every triple of orthonormal bases $(I_{10}, U, V)$ of $\C^{10}$ satisfying
+\begin{equation}\label{eq:opball}
+\max\!\big(\|U - H/\sqrt{10}\|_\op,\, \|V - K/\sqrt{10}\|_\op\big) \le 0.0900
+\end{equation}
+is strongly unextendible: no unit vector $x \in S^9$ is mutually unbiased to all three bases.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:unext} combines two elementary geometric lemmas with an exact $64$-bit integer branch-and-bound exhaustion.
+
+\begin{lemma}[Coarse Random-Rotation Chord Bound and Symmetry Reduction]\label{lem:coarse}
+Let $R_{\mathrm{target}} > 0$ and suppose $z \in \T^{10}$ satisfies $\max(R_H(z), R_K(z)) \le R_{\mathrm{target}}$. Then there exists a vector of $8$-th roots of unity $q = (e^{i\alpha_0},\dots,e^{i\alpha_9})^\top$ with $\alpha_j \in \frac{2\pi}{8}\{0,\dots,7\}$ and $q_9 = 1$, together with a global phase $e^{i\phi}$, such that:
+\begin{enumerate}
+\item $e^{i\phi} z$ lies in the angular box $\prod_{j=0}^9 [\alpha_j - \pi/8, \alpha_j + \pi/8]$;
+\item $\max(R_H(q), R_K(q)) \le R_{\mathrm{target}} + 2.2586$; and
+\item up to the action of the order-$20$ simultaneous symmetry group $T$ of Proposition~\ref{prop:unique}, $q$ is lexicographically minimal in base-$8$ encoding among its $T$-orbit.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Draw a common phase $\phi \sim \mathrm{Unif}[0, \pi/4]$ and round each coordinate of $e^{i\phi} z$ to its nearest $8$-th root of unity $q_j$. The signed angular error $\theta_j \in [-\pi/8, \pi/8]$ is marginally uniform on $[-\pi/8, \pi/8]$ for every $j$, so by linearity of expectation,
+\begin{align*}
+\mathbb{E}\!\left[\|e^{i\phi} z - q\|_2^2\right] &= 10\,\mathbb{E}\!\left[4\sin^2(\theta_j/2)\right] \\
+&= \frac{10}{\pi/4}\int_{-\pi/8}^{\pi/8} 2(1 - \cos\theta)\,d\theta = 10\!\left(2 - 2\frac{\sin(\pi/8)}{\pi/8}\right).
+\end{align*}
+Hence there exists $\phi \in [0, \pi/4]$ achieving at most the expectation. Multiplying both $e^{i\phi} z$ and $q$ by $\overline{q_9}$ normalizes $q_9 = 1$ while preserving $\|e^{i\phi} z - q\|_2$, the angular containment $|\arg(e^{i\phi} z_j \overline{q_j})| \le \pi/8$, and both residuals $R_H, R_K$. Since $A/\sqrt{10}$ is unitary for $A \in \{H, K\}$, the reverse triangle inequality gives
+\begin{equation*}
+|R_A(e^{i\phi} z) - R_A(q)| \le \big\||A(e^{i\phi} z)| - |A q|\big\|_2 \le \|A(e^{i\phi} z - q)\|_2 = \sqrt{10}\|e^{i\phi} z - q\|_2.
+\end{equation*}
+Combining this with the expectation bound yields
+\begin{equation*}
+|R_A(z) - R_A(q)| \le 10\sqrt{2 - 2\frac{\sin(\pi/8)}{\pi/8}} < 2.2586,
+\end{equation*}
+where the strict inequality $100(2 - 2\sin(\pi/8)/(\pi/8)) < 2.2586^2$ is certified in exact rational arithmetic using Machin's formula $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ (bounding $\pi \in (3.1415926535897, 3.1415926535898)$), monotonicity of $\sin(x)/x$ on $(0,\pi/2)$, and a $12$-term alternating Taylor lower bound on $\sin(\pi/8)$.
+
+Finally, each element $(J, v) \in T$ acts on $z \in \T^{10}$ by $(z_0,\dots,z_9) \mapsto (\overline{v_0} z_{J_0}, \dots, \overline{v_9} z_{J_9})$ followed by renormalizing the last coordinate of $q$ to $1$. Because every entry of $v$ is a $4$-th (hence $8$-th) root of unity, this action preserves the $8$-th root lattice, angular boxes of half-width $\pi/8$, and both residuals $R_H$ and $R_K$. Replacing $(e^{i\phi} z, q)$ by the image minimizing the base-$8$ index of $q$ establishes item~3).
+\end{IEEEproof}
+
+\begin{lemma}[Shifted-Center Circular-Cap Bound]\label{lem:cap}
+Let $B = \prod_{j=0}^9 [\alpha_j - \delta_j, \alpha_j + \delta_j]$ with $0 \le \delta_j \le \pi/2$, and define the \emph{shifted center} $c = (c_0, \dots, c_9)^\top \in \C^{10}$ by $c_j := \cos(\delta_j) e^{i\alpha_j}$. Then every $z = (e^{i\theta_0}, \dots, e^{i\theta_9})^\top$ with $\theta \in B$ satisfies
+\begin{equation}\label{eq:cap}
+R_A(z) \ge R_A(c) - \rho(B), \qquad \rho(B) := \sqrt{10\sum_{j=0}^{9} \sin^2(\delta_j)} \qquad (A \in \{H, K\}).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For each $j$, write $\varphi_j := \theta_j - \alpha_j \in [-\delta_j, \delta_j]$. Since $0 \le \delta_j \le \pi/2$, we have $\cos(\varphi_j) \ge \cos(\delta_j) \ge 0$, whence
+\begin{align*}
+|e^{i\theta_j} - c_j|^2 &= |e^{i\varphi_j} - \cos(\delta_j)|^2 \\
+&= 1 - 2\cos(\delta_j)\cos(\varphi_j) + \cos^2(\delta_j) \le 1 - \cos^2(\delta_j) = \sin^2(\delta_j).
+\end{align*}
+Summing over $j=0,\dots,9$ gives $\|z - c\|_2^2 \le \sum_{j=0}^9 \sin^2(\delta_j)$. By $\sqrt{10}$-Lipschitzness of $R_A$, $|R_A(z) - R_A(c)| \le \sqrt{10}\|z - c\|_2 \le \rho(B)$, which yields~\eqref{eq:cap}.
+\end{IEEEproof}
+
+Note that $\sin\delta_j$ is strictly smaller than the unshifted arc chord $2\sin(\delta_j/2)$ for every $\delta_j \in (0, \pi/2]$ (shrinking the box radius on every node without extra arithmetic), and Lemma~\ref{lem:cap} allows splitting one coordinate at a time in depth-first order with $O(1)$ stack memory and only $20$ integer additions per node to update $H c$ and $K c$.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:unext}]
+\emph{Part 1 (Lower bound via certified pure-\texttt{int64} DFS):} Fix scaling factor $D := 10^5$ and dyadic angular grid size $M_{\mathrm{grid}} := 1024$ (supporting exact shifted dyadic centers at levels $l \in \{3, \dots, 9\}$, half-width $\delta_l = \pi/2^l$, with center-index step $M_{\mathrm{grid}}/2^{l+1} \ge 1$). Using exact rational Machin bounds $\pi \in (\pi_{\mathrm{lo}}, \pi_{\mathrm{hi}}) \subset (3.1415926535897, 3.1415926535898)$ and $14$-term alternating Taylor sums for cosine, we precompute:
+\begin{itemize}
+\item Integer shifted-center tables $\tilde{c}_{l,k} = (w_{\mathrm{re}}[l][k], w_{\mathrm{im}}[l][k]) \in \Z^2$ rounding each coordinate of
+\[
+D\cos(\pi_{\mathrm{hi}}/2^l) e^{i\,2\pi k/M_{\mathrm{grid}}}
+\]
+to the nearest integer;
+\item Exact integer upper bounds $s_2[l] := \lceil 10^{14}(1 - \cos_{\mathrm{lo}}(\pi_{\mathrm{hi}}/2^l)^2) \rceil \ge 10^{14}\sin^2(\pi/2^l)$, where $\cos_{\mathrm{lo}}$ is the $14$-term alternating Taylor lower bound at $\pi_{\mathrm{hi}}/2^l > \pi/2^l$.
+\end{itemize}
+Because $|\pi_{\mathrm{hi}} - \pi| < 10^{-13}$ and the $14$-term Taylor remainder satisfies $\pi^{28}/28! < 3 \times 10^{-16}$, each coordinate rounding error is bounded by $1/2 + 10^{-7}$, so $|\tilde{c}_{l,k} - D c_j| \le \frac{\sqrt{2}}{2} + 10^{-6}$ for every $j$. For each row $i \in \{0,\dots,9\}$ and $A \in \{H, K\}$, the integer inner product $S_i = \sum_{j=0}^9 A_{ij}\tilde{c}_j$ is computed exactly in signed $64$-bit arithmetic ($|S_{i,\mathrm{re}}|, |S_{i,\mathrm{im}}| \le 10^6$, so $r_i := S_{i,\mathrm{re}}^2 + S_{i,\mathrm{im}}^2 \le 2 \times 10^{12} \ll 2^{63}-1$) and satisfies $\big||S_i| - D|(A c)_i|\big| \le 5\sqrt{2} + 10^{-5}$. Every integer square root $t_i := \lfloor\sqrt{r_i}\rfloor$ is explicitly certified by the exact integer inequalities $t_i^2 \le r_i < (t_i+1)^2$, contributing at most $1$ unit of error, while $|316{,}228 - 10^5\sqrt{10}| < 0.24$. By the triangle inequality,
+\begin{equation*}
+\big|t_i - 316{,}228\big| - D\big||(A c)_i| - \sqrt{10}\big| < 5\sqrt{2} + 10^{-5} + 1 + 0.24 < 8.32 < 13.
+\end{equation*}
+Hence setting $d_i := \max(|t_i - 316{,}228| - 13, 0)$ yields a rigorous integer lower bound $\sum_{i=0}^9 d_i^2 \le D^2 R_A(c)^2$. Likewise, with $\Sigma := \sum_{j=0}^9 s_2[l_j]$, the verified integer square root $\rho_{\mathrm{hi}} := \lfloor\sqrt{10\Sigma}\rfloor + 1$ satisfies $\rho_{\mathrm{hi}} > 10^7 \rho(B)$, so $b_{\mathrm{hi}} := \lceil (10^7 R_{\mathrm{target}} + \rho_{\mathrm{hi}})/100 \rceil \ge D(R_{\mathrm{target}} + \rho(B))$. By Lemma~\ref{lem:cap}, any box $B$ satisfying $\sum_{i=0}^9 d_i^2 > b_{\mathrm{hi}}^2$ for either $A = H$ or $A = K$ satisfies $\max(R_H(c), R_K(c)) > R_{\mathrm{target}} + \rho(B)$ and contains no point with $\max(R_H(z), R_K(z)) \le R_{\mathrm{target}}$. All intermediate integers stay below $3 \times 10^{15} \ll 2^{63}-1$, preventing overflow.
+
+Scanning all $8^9 = 134{,}217{,}728$ coarse $8$-th root vectors with $q_9 = 1$ using Lemma~\ref{lem:coarse} and reducing modulo $T$ produces the surviving seeds listed in Table~\ref{tab:dfs}. Exhaustive pure-\texttt{int64} DFS splitting the coarsest coordinate first prunes every seed at both $R_{\mathrm{target}} = 0.80$ ($\delta_\flatvec > 0.0800$) and $R_{\mathrm{target}} = 0.90$ ($\delta_\flatvec > 0.0900$), proving $\delta_\flatvec^* > 0.0900$.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Exact Pure-\texttt{int64} Coarse-Scan and Branch-and-Bound Certification Metrics}
+\label{tab:dfs}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$R_{\mathrm{target}}$ & Certified $\delta_\flatvec^* >$ & Coarse boxes & $T$-reduced seeds & DFS nodes & Wall time (coarse + DFS) \\
+\midrule
+$0.80$ & $0.0800$ & $405{,}760$ & $20{,}449$ & $1{,}315{,}021{,}017$ & $27.69\text{ s} + 70.39\text{ s}$ \\
+$0.90$ & $0.0900$ & $608{,}396$ & $30{,}624$ & $9{,}699{,}911{,}430$ & $28.30\text{ s} + 647.57\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Part 1 (Explicit upper witness):} Evaluating $x_{\mathrm{wit}} = (e^{i\theta_0}, \dots, e^{i\theta_9})^\top/\sqrt{10}$ at
+\begin{align*}
+\theta = \big(&0.059925,\, 2.046141,\, 4.638860,\, 3.591903,\, 5.817507, \\
+&3.582312,\, 3.738658,\, 4.264078,\, 3.455913,\, 0\big)^\top
+\end{align*}
+yields $d_{H/\sqrt{10}}(x_{\mathrm{wit}}) = 0.10544879\ldots$ and $d_{K/\sqrt{10}}(x_{\mathrm{wit}}) = 0.10544881\ldots < 0.10545$ (the unrounded Nelder--Mead witness achieves $0.10544880 \le 0.10545$), establishing~\eqref{eq:bracket}.
+
+\emph{Part 2 (Transfer to all $x \in S^9$):} Given any unit vector $x \in S^9$, define its amplitude-projected flat unit vector $x_\flatvec \in \T^{10}/\sqrt{10}$ coordinatewise by $x_{\flatvec, j} := (x_j/|x_j|)/\sqrt{10}$ if $x_j \ne 0$ and $x_{\flatvec, j} := 1/\sqrt{10}$ if $x_j = 0$. For every $j$, $|x_j - x_{\flatvec, j}| = \big||x_j| - 1/\sqrt{10}\big|$, so $\|x - x_\flatvec\|_2 = d_{I_{10}}(x)$. For $A \in \{H, K\}$, unitarity of $A/\sqrt{10}$ gives
+\begin{align*}
+d_{A/\sqrt{10}}(x_\flatvec) &\le d_{A/\sqrt{10}}(x) + \big\||(A/\sqrt{10})x_\flatvec| - |(A/\sqrt{10})x|\big\|_2 \\
+&\le d_{A/\sqrt{10}}(x) + \|x_\flatvec - x\|_2 = d_{A/\sqrt{10}}(x) + d_{I_{10}}(x).
+\end{align*}
+Taking the maximum over $A \in \{H, K\}$ and invoking Part~1 yields
+\begin{align*}
+0.0900 < \delta_\flatvec^* &\le \max\!\big(d_{H/\sqrt{10}}(x),\, d_{K/\sqrt{10}}(x)\big) + d_{I_{10}}(x) \\
+&\le 2\max\!\big(d_{I_{10}}(x),\, d_{H/\sqrt{10}}(x),\, d_{K/\sqrt{10}}(x)\big),
+\end{align*}
+which proves~\eqref{eq:unitmargin}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:ball}]
+Suppose for contradiction that $(I_{10}, U, V)$ satisfies~\eqref{eq:opball} and admits a fourth mutually unbiased unit vector $x \in S^9$. Then $d_{I_{10}}(x) = 0$ (so $x \in \T^{10}/\sqrt{10}$) and $d_U(x) = d_V(x) = 0$. Consequently,
+\begin{align*}
+d_{H/\sqrt{10}}(x) &= \big|d_{H/\sqrt{10}}(x) - d_U(x)\big| \le \big\||(H/\sqrt{10})x| - |Ux|\big\|_2 \\
+&\le \|(H/\sqrt{10} - U)x\|_2 \le \|U - H/\sqrt{10}\|_\op,
+\end{align*}
+and identically $d_{K/\sqrt{10}}(x) \le \|V - K/\sqrt{10}\|_\op$. Taking the maximum over both bounds gives $\max(d_{H/\sqrt{10}}(x), d_{K/\sqrt{10}}(x)) \le 0.0900$, contradicting Theorem~\ref{thm:unext}.
+\end{IEEEproof}
+
+\begin{remark}[Reproducible Verification]\label{rem:code}
+All finite computations in Proposition~\ref{prop:unique}, Theorem~\ref{thm:rigidity}, and Theorem~\ref{thm:unext} are implemented in standalone pure-integer Python and C verification code archived at the companion repository URL listed on the first page. The $BH(10,4)$ classification audit, exact integer rigidity proof ($\rho_\iso > 1/94$), and witness check run in under three seconds; the certified $R_{\mathrm{target}} = 0.80$ and $0.90$ DFS runs complete on a single CPU core in the wall times reported in Table~\ref{tab:dfs}. Formalization of the analytic lemmas and exact integer certificates in Lean~4 remains future work.
+\end{remark}
+
+\section{Discussion and Open Questions}\label{sec:discussion}
+
+Combined with the recent exclusions of the Fourier pair and product-basis triples by Yang, Liu, Li, and Deng~\cite{Yang26}, Theorems~\ref{thm:rigidity} and~\ref{thm:unext} close the remaining algebraically distinct known family of dimension-$10$ MUB triples: the Best--Kharaghani quaternary triple is neither extendable to a fourth complex vector nor embedded in any continuous family of inequivalent MUB triples.
+
+From a geometric standpoint, the contrast between individual complex Hadamard defects ($16, 8, 8$) and the zero joint MUB-triple defect of $(I_{10}, H/\sqrt{10}, K/\sqrt{10})$ is encouraging for a global topological attack on $N(10) = 3$ analogous to the dimension-$6$ resolution~\cite{WuttigTindall26Dim6}. Although the space of order-$10$ complex Hadamard matrices is far higher-dimensional than in dimension $6$, the coupled MUB-triple equations can be dramatically overdetermined ($280$ equations in $171$ gauge-fixed phases), collapsing components to rigid isolated points whose surrounding operator-norm neighborhoods are uniformly strongly unextendible (Corollary~\ref{cor:ball}).
+
+Three concrete directions remain open:
+\begin{enumerate}
+\item \emph{Non-quaternary isolated MUB triples in $\C^{10}$:} Are there other isolated (zero-defect) MUB triples in $\C^{10}$ outside the quaternary, Fourier, and product-basis classes, and can the exact integer left-inverse certification of Section~\ref{sec:rigidity} be applied systematically to numerical candidates?
+\item \emph{Closing the flat margin:} Narrowing the gap $0.0900 < \delta_\flatvec^* \le 0.10545$ toward the exact global minimum (and certifying the upper witness in exact rational arithmetic) via parallelized branch-and-bound would sharpen Corollary~\ref{cor:ball} by up to $17\%$.
+\item \emph{Toward $N(10) = 3$:} Determining whether every connected component of $\mathcal{M}_3(10)/\!\sim$ is strongly unextendible---thereby settling $N(10) = 3$---will require a global topological or algebraic decomposition of $\mathcal{M}_3(10)/\!\sim$ beyond the Fourier, product, and quaternary components.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+exact arbitrary-precision integer arithmetic and certified 64-bit integer computation and were
+cross-checked by independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
