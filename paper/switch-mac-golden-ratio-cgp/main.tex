@@ -1,0 +1,625 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Gel'fand-Pinsker Coding on the Binary Switch Multiple-Access Channel with Common State: The Golden-Ratio Sum Rate},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Multiple-access channel, channel state information, Gel'fand-Pinsker coding, noncausal side information, inner bounds, golden ratio}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cgp}{\mathrm{CGP}}
+\newcommand{\igp}{\mathrm{IGP}}
+\newcommand{\he}{h_{\mathrm e}}
+\DeclareMathOperator{\conv}{conv}
+
+\title{Gel'fand--Pinsker Coding on the Binary Switch Multiple-Access Channel with Common State: The Golden-Ratio Sum Rate}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the main inequality is validated by Lean~4
+proofs and cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/switch-mac-golden-ratio-cgp.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Gel'fand--Pinsker Coding on the Switch MAC}{Gel'fand--Pinsker Coding on the Switch MAC}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the two-user discrete memoryless multiple-access channel whose
+state sequence is known noncausally to both encoders but not to the
+decoder. Its capacity region is open. The standard single-letter inner
+bounds use Gel'fand--Pinsker binning, either with independent auxiliaries
+at the two encoders or with an additional common description of the state
+that both encoders can compute. Evaluating these bounds exactly is hard,
+because they are nonconcave optimizations over auxiliaries of unbounded
+cardinality. We evaluate both bounds exactly for the binary switch
+channel, in which a fair coin state decides which of the two binary inputs
+reaches the output. With a common state description, the largest sum rate
+is the base-two logarithm of the golden ratio, about 0.6942 bit per
+channel use, for all auxiliary alphabets. Without it, the largest sum rate
+is the base-two logarithm of three halves, about 0.5850 bit. The upper
+bound for the common-description scheme comes from averaging its two
+sum-rate constraints. The average cancels the cost of describing the
+state and splits into subproblems, one for each value of the description.
+Each subproblem reduces to a five-parameter entropy inequality, which we
+prove with a two-point Gibbs inequality and the entropy of the golden-mean
+shift. This entropy inequality and its equality case are formally verified
+in Lean 4. The information-theoretic reduction to it is proved on paper.
+Hence any scheme that beats the golden-ratio rate on this channel must lie
+outside single-letter common-description binning.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multiple-access channel, channel state information, Gel'fand--Pinsker coding, noncausal side information, inner bounds, golden ratio.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{G}{el'fand} and Pinsker~\cite{GelfandPinsker80} determined the
+capacity of a discrete memoryless channel whose state sequence is known
+noncausally at the encoder, and Costa~\cite{Costa83} showed that additive
+Gaussian interference known in this way costs nothing. For a two-user
+multiple-access channel (MAC) whose state is known noncausally to
+\emph{both} encoders, the situation is very different. The capacity region
+of the discrete memoryless model is not known~\cite{ElGamalKimNotes10,
+ElGamalKim11}. The common state plays two roles. It is interference to be
+precoded against, and it is common randomness that lets two encoders with
+independent messages coordinate their inputs.
+
+\subsection{Prior work}
+
+The Gaussian MAC with additive Gaussian state known to both encoders has the
+same capacity region as without state~\cite{KimSutivongSigurjonsson04},
+\cite[Lecture~7]{ElGamalKimNotes10}, and the achievability follows from a
+single-letter inner bound with independent Gel'fand--Pinsker auxiliaries at
+the two encoders. For a general discrete memoryless MAC with common
+noncausal state, El~Gamal and Kim~\cite[pp.~7-49--7-50]{ElGamalKimNotes10}
+record this inner bound and note that it is not known to be tight. Related
+models have the state known at only some of the
+encoders~\cite{KotagiriLaneman08,SomekhBaruchShamaiVerdu08}, or known
+causally~\cite{CemalSteinberg05,Jafar06,LapidothSteinberg13}. Lapidoth and
+Steinberg~\cite{LapidothSteinberg13} showed that with causal common state,
+block-Markov schemes in which the encoders cooperatively describe the state
+to the decoder improve on Shannon strategies. Philosof and
+Zamir~\cite{PhilosofZamir09} showed for a binary doubly dirty MAC, with two
+independent states each known to one encoder, that the best known
+single-letter region is strictly smaller than the capacity region, which
+linear codes approach.
+
+We are not aware of an exact evaluation of a Gel'fand--Pinsker type inner
+bound for any discrete common-state MAC in which the state cannot simply be
+cancelled. This is not surprising. These bounds are nonconcave in the
+auxiliary laws, and the natural strengthening that we consider below has a
+common description $U_0$ whose cost appears in one sum-rate constraint and
+whose benefit appears in another. Numerical optimization over auxiliaries
+of a fixed size yields lower bounds on such an inner bound, but no
+certificate that it has been maximized.
+
+\subsection{Contributions}
+
+We consider the \emph{binary switch MAC}: the state $S$ is a fair bit, and
+the output is $Y=X_1$ if $S=0$ and $Y=X_2$ if $S=1$. The channel is
+noiseless and has no input costs. All the difficulty lies in the fact that
+neither encoder knows, from the state, what the other one will send when the
+roles are swapped. We study two inner bounds: the independent-auxiliary
+bound $\mathcal R_{\igp}$ of~\cite{ElGamalKimNotes10}, and the bound
+$\mathcal R_{\cgp}$ obtained by adding a common state description that
+both encoders compute (Definition~\ref{def:cgp}). Our results are as
+follows.
+\begin{enumerate}
+\item The largest sum rate in $\mathcal R_{\cgp}$ is exactly
+  $\log_2\varphi=0.6942419\ldots$ bit, where $\varphi=(1+\sqrt5)/2$, for
+  all finite auxiliary alphabets (Remark~\ref{rem:cgp}).
+\item The largest sum rate in $\mathcal R_{\igp}$ is exactly
+  $\log_2(3/2)=0.5849625\ldots$ bit (Remark~\ref{rem:igp}). The common
+  description is therefore worth $\log_2(2\varphi/3)$, about $0.109$ bit.
+\item The core of the first result is a sharp five-parameter entropy
+  inequality, Theorem~\ref{thm:slice} and Corollary~\ref{cor:slice}, with
+  equality at an explicit golden-ratio point.
+\end{enumerate}
+Table~\ref{tab:summary} places these values between the elementary
+bounds.
+
+\begin{table}[t]
+\centering
+\caption{Sum rates for the fair binary switch MAC (bits per channel use).}
+\label{tab:summary}
+\begin{tabular}{lll}
+\toprule
+Quantity & Value & Source \\
+\midrule
+Elementary upper bound on the sum capacity & $1$ & $|\mathcal Y|=2$ \\
+Largest sum rate in $\mathcal R_{\cgp}$ & $\log_2\varphi=0.6942419\ldots$ & Remark~\ref{rem:cgp} \\
+Largest sum rate in $\mathcal R_{\igp}$ & $\log_2(3/2)=0.5849625\ldots$ & Remark~\ref{rem:igp} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Barrier and new ingredient.} An upper bound on the sum rate of
+$\mathcal R_{\cgp}$ must hold for every common description $U_0$. Taking
+the minimum of the two sum-rate constraints, as an achievability analysis
+does, couples all values of $U_0$ through the description cost $I(U_0;S)$.
+We instead bound the minimum by the average of the two constraints. The
+description cost then cancels against the description benefit, up to the
+term $\frac12(H(Y)-H(S))$, which is nonpositive here. What remains is an
+average over $u_0$ of a single-letter functional of a \emph{slice}: a
+biased state and two binary would-be inputs. The slice functional is not
+concave. We linearize its ambiguous-state entropy in the laws of the idle
+inputs with a two-point Gibbs inequality. This reduces it to four corner
+problems. Two of them are bounded through the entropy of the golden-mean
+shift, and the other two by a crude estimate.
+
+\emph{Sharpness and limitations.} Both evaluations are exact, with explicit
+optimal schemes. We do not determine the sum capacity. Its known range is
+$[\log_2\varphi,1]$. A scheme that beats $\log_2\varphi$ would have to be
+multi-letter, block-Markov or structured, in the spirit
+of~\cite{LapidothSteinberg13,PhilosofZamir09}.
+
+\emph{Formal verification.} Lemmas~\ref{lem:gibbs}
+and~\ref{lem:golden}, Theorem~\ref{thm:slice} and Corollary~\ref{cor:slice},
+including the equality case, are formally verified in Lean~4 with the
+Mathlib library. The reductions in Remarks~\ref{rem:cgp}
+and~\ref{rem:igp} from the coding regions to these inequalities, the
+identity~\eqref{eq:cell} and the achievability of $\mathcal R_{\cgp}$
+(Remark~\ref{rem:ach}) are proved on paper only; so is the bit-valued
+form~\eqref{eq:slicebits}, which combines Corollary~\ref{cor:slice}
+with~\eqref{eq:cell}. The supplementary
+verification code is archived with the paper.
+
+\emph{Organization.} Section~\ref{sec:prelim} defines the channel and the
+two inner bounds. Section~\ref{sec:results} states the slice inequality and
+derives the two sum-rate evaluations. Section~\ref{sec:proof} proves the
+slice inequality. Section~\ref{sec:conclusion} discusses the optimal
+scheme and open problems. Appendix~\ref{app:ach} sketches the
+achievability of $\mathcal R_{\cgp}$.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+All alphabets are finite. Rates and entropies $H(\cdot)$ are in bits.
+In identity~\eqref{eq:cell}, Lemmas~\ref{lem:gibbs}--\ref{lem:golden},
+Theorem~\ref{thm:slice} and Corollary~\ref{cor:slice} we use natural
+logarithms, with
+\[
+\eta(x)=-x\ln x,\quad \eta(0)=0,\qquad \he(t)=\eta(t)+\eta(1-t),
+\]
+and, for $x,y\ge0$,
+\[
+K(x,y)=\eta(x)+\eta(y)-\eta(x+y),\qquad A(x,y)=x\ln\frac{x+y}{x},
+\]
+with $A(0,y)=0$. Thus $K(x,y)=(x+y)\,\he\bigl(y/(x+y)\bigr)$ is the
+mixing entropy of two masses $x$ and $y$, in nats, and $K(x,y)=A(x,y)+A(y,x)$.
+The golden ratio is $\varphi=(1+\sqrt5)/2$, so $\varphi^2=\varphi+1$ and
+$\varphi^{-1}+\varphi^{-2}=1$.
+
+\subsection{The channel}
+
+A state-dependent MAC $W(y|x_1,x_2,s)$ with i.i.d.\ state $S^n\sim P_S^n$
+is used $n$ times. Encoder $i\in\{1,2\}$ maps its message
+$M_i\in[1:2^{nR_i}]$ and the whole state sequence $S^n$ to $X_i^n$. The
+messages are independent and uniform, and the decoder sees only $Y^n$.
+Achievable rate pairs and the sum capacity $C_{\rm sum}$ are defined as
+usual~\cite{ElGamalKim11}.
+
+The \emph{binary switch MAC} has $\mathcal S=\mathcal X_1=\mathcal
+X_2=\mathcal Y=\{0,1\}$, $P_S(1)=1/2$, and
+\begin{equation}\label{eq:switch}
+Y=\begin{cases}X_1,& S=0,\\ X_2,& S=1.\end{cases}
+\end{equation}
+Since $Y$ is binary, $C_{\rm sum}\le1$. If the encoders always send the
+same symbol, the state has no effect, so this bound is also the
+fully cooperative sum capacity.
+
+\subsection{Two inner bounds}
+
+\begin{definition}[Common-description Gel'fand--Pinsker region]\label{def:cgp}
+For a joint law
+\[
+P_S(s)\,p(u_0|s)\,p(u_1,x_1|u_0,s)\,p(u_2,x_2|u_0,s)\,W(y|x_1,x_2,s)
+\]
+on finite alphabets, let $\mathcal R(p)$ be the set of $(R_1,R_2)\ge0$
+with
+\begin{align}
+R_1&\le I(U_1;Y|U_0,U_2)-I(U_1;S|U_0,U_2),\label{eq:r1}\\
+R_2&\le I(U_2;Y|U_0,U_1)-I(U_2;S|U_0,U_1),\label{eq:r2}\\
+R_1+R_2&\le I(U_1,U_2;Y|U_0)-I(U_1,U_2;S|U_0),\label{eq:a3}\\
+R_1+R_2&\le I(U_0,U_1,U_2;Y)-I(U_0,U_1,U_2;S).\label{eq:a4}
+\end{align}
+Let $\mathcal R_{\cgp}$ be the closure of the convex hull of
+$\bigcup_p\mathcal R(p)$. Let $\mathcal R_{\igp}$ be the same set with
+$U_0$ restricted to be constant, and let $R^{\rm sum}_{\cgp}$ and
+$R^{\rm sum}_{\igp}$ be the largest sum rates in these regions.
+\end{definition}
+
+Up to closure and convex hull, $\mathcal R_{\igp}$ is the inner bound
+of~\cite[p.~7-50]{ElGamalKimNotes10}. That bound is stated with
+deterministic encoders $x_i(u_i,s)$. Randomized encoders can only enlarge
+the region; for the switch MAC they do not increase the largest sum rate
+(Remark~\ref{rem:igp} covers both versions). Because the sum rate is linear, $R^{\rm sum}_{\cgp}$ is also
+the supremum of $R_1+R_2$ over the union of the $\mathcal R(p)$.
+
+\begin{remark}[Achievability; standard, not formally verified in Lean~4]\label{rem:ach}
+Every rate pair in $\mathcal R_{\cgp}$ is achievable. Both encoders cover
+$S^n$ with a common codeword $u_0^n$. Each encoder then performs
+Gel'fand--Pinsker binning superposed on $u_0^n$. The decoder decodes all
+codewords jointly. A sketch is given in Appendix~\ref{app:ach}.
+\end{remark}
+
+\subsection{Slices}
+
+The bounds below reduce to a single-letter object. Let
+$S\sim\mathrm{Bern}(\sigma)$, and let $V_1,V_2$ be binary with
+$V_1-S-V_2$. Think of $V_i$ as the symbol encoder $i$ would put on the
+output if it were active, and set $Y=V_1$ if $S=0$ and $Y=V_2$ if $S=1$.
+Write
+\[
+\alpha=P(V_1{=}1|S{=}0),\ \ \gamma=P(V_1{=}1|S{=}1),\ \
+\beta=P(V_2{=}1|S{=}0),\ \ \delta=P(V_2{=}1|S{=}1).
+\]
+Encoder 1 is active when $S=0$, so $\alpha$ and $\delta$ are the
+\emph{active} laws and $\beta,\gamma$ are the \emph{idle} laws. If
+$V_1\ne V_2$, then $Y$ reveals $S$. So $S$ is ambiguous only on the
+events $\{V_1=V_2=y\}$, and
+\begin{multline}\label{eq:cell}
+\Bigl[H(S|V_1,V_2,Y)+\tfrac12\bigl(H(Y)-H(S)\bigr)\Bigr]\ln 2
+=\Psi(\sigma,\alpha,\beta,\gamma,\delta)\\
+:=K\bigl((1-\sigma)(1-\alpha)(1-\beta),\,\sigma(1-\delta)(1-\gamma)\bigr)
++K\bigl((1-\sigma)\alpha\beta,\,\sigma\delta\gamma\bigr)\\
++\tfrac12\bigl[\he\bigl((1-\sigma)\alpha+\sigma\delta\bigr)-\he(\sigma)\bigr].
+\end{multline}
+Here the two arguments of each $K$ are $P(S=0,V_1=V_2=y)$ and
+$P(S=1,V_1=V_2=y)$, and $P(Y=1)=(1-\sigma)\alpha+\sigma\delta$.
+
+\section{Main Results}\label{sec:results}
+
+\subsection{The slice inequality}
+
+\begin{theorem}[Cell form]\label{thm:slice}
+Let $p_0,p_1,q_0,q_1\ge0$ with $p_0+p_1+q_0+q_1=1$, and let
+$\beta_0,\beta_1,\gamma_0,\gamma_1\ge0$ with $\beta_0+\beta_1=1$ and
+$\gamma_0+\gamma_1=1$. Then
+\[
+K(p_0\beta_0,q_0\gamma_0)+K(p_1\beta_1,q_1\gamma_1)
++\tfrac12\bigl[\he(p_1+q_1)-\he(q_0+q_1)\bigr]\le\ln\varphi .
+\]
+\end{theorem}
+
+In a slice, $p_y=P(S=0,Y=y)$ and $q_y=P(S=1,Y=y)$, while $\beta_y$ and
+$\gamma_y$ are the idle laws $P(V_2=y|S=0)$ and $P(V_1=y|S=1)$. The
+substitution $p_0=(1-\sigma)(1-\alpha)$, $p_1=(1-\sigma)\alpha$,
+$q_0=\sigma(1-\delta)$, $q_1=\sigma\delta$, $\beta_1=\beta$,
+$\gamma_1=\gamma$ gives the following.
+
+\begin{corollary}[Slice form and equality]\label{cor:slice}
+For all $\sigma,\alpha,\beta,\gamma,\delta\in[0,1]$,
+$\Psi(\sigma,\alpha,\beta,\gamma,\delta)\le\ln\varphi$. Equality holds at
+\[
+\sigma=\frac{\varphi^2}{1+\varphi^2}=\frac{5+\sqrt5}{10},\qquad
+\alpha=\beta=\gamma=1,\qquad \delta=\frac1\varphi .
+\]
+\end{corollary}
+
+By the identity~\eqref{eq:cell}, every slice therefore satisfies
+\begin{equation}\label{eq:slicebits}
+H(S|V_1,V_2,Y)+\tfrac12\bigl(H(Y)-H(S)\bigr)\le\log_2\varphi,
+\end{equation}
+with equality for the slice above. At the equality point encoder 1 always sends $1$. Encoder 2 sends $1$
+when idle, and sends $1$ with probability $1/\varphi$ when active. All
+the ambiguity sits on the output symbol $1$. The proofs are in
+Section~\ref{sec:proof}.
+
+\subsection{The common-description sum rate}
+
+\begin{remark}[Not formally verified in Lean~4]\label{rem:cgp}
+For the fair binary switch MAC, $R^{\rm sum}_{\cgp}=\log_2\varphi$. The
+rate pair $(\frac12\log_2\varphi,\frac12\log_2\varphi)$ lies in
+$\mathcal R_{\cgp}$.
+\end{remark}
+
+\begin{IEEEproof}
+\emph{Upper bound.} Fix a law $p$ as in Definition~\ref{def:cgp}, and let
+$A_3$ and $A_4$ be the right sides of~\eqref{eq:a3} and~\eqref{eq:a4}.
+Every $(R_1,R_2)\in\mathcal R(p)$ satisfies
+$R_1+R_2\le\min(A_3,A_4)\le\frac12(A_3+A_4)$. It suffices to show
+$\frac12(A_3+A_4)\le\log_2\varphi$.
+
+\emph{Step 1: deterministic encoders.} For $i=1,2$, let $W_i$ be a table
+of independent random variables $W_i(u_0,u_i,s)\sim
+p(x_i|u_0,u_i,s)$, one for each $(u_0,u_i,s)$. Take $W_1$, $W_2$ and
+$(S,U_0,U_1,U_2)$ mutually independent, and set $X_i=W_i(U_0,U_i,S)$.
+This is the functional representation lemma~\cite{ElGamalKim11} in
+explicit form. It leaves the joint law of $(S,U_0,U_1,U_2,X_1,X_2,Y)$
+unchanged. Replace $U_i$ by $U_i'=(U_i,W_i)$. The new law is again of the
+form in Definition~\ref{def:cgp}, and $X_i$ is a function of
+$(U_0,U_i',S)$. Since $(W_1,W_2)$ is independent of $(S,U_0,U_1,U_2)$,
+the terms $I(U_1,U_2;S|U_0)$ and $I(U_0,U_1,U_2;S)$ are unchanged. The
+terms $I(\cdot;Y)$ can only increase. So $A_3$ and $A_4$ do not decrease,
+and we may assume $X_i=f_i(U_0,U_i,S)$.
+
+\emph{Step 2: slices.} Set $V_1=f_1(U_0,U_1,0)$ and $V_2=f_2(U_0,U_2,1)$.
+Conditionally on $U_0=u_0$, $V_i$ is a function of $U_i$,
+$V_1-S-V_2$ (because $U_1-(U_0,S)-U_2$), and $Y=V_1$ or $V_2$ according
+as $S=0$ or $1$. Thus each $u_0$ defines a slice with $\sigma=P(S=1|u_0)$.
+Since $Y$ is a function of $(U_1,U_2,S)$ given $u_0$, we have
+$H(S|U_1,U_2,u_0)-H(Y|U_1,U_2,u_0)=H(S|U_1,U_2,Y,u_0)$, and hence
+\begin{equation}\label{eq:a3id}
+A_3=\sum_{u_0}P(u_0)\bigl[d(u_0)+H(S|U_1,U_2,Y,u_0)\bigr],\qquad
+d(u_0)=H(Y|u_0)-H(S|u_0).
+\end{equation}
+Moreover $H(S|U_1,U_2,Y,u_0)\le H(S|V_1,V_2,Y,u_0)$.
+
+\emph{Step 3: averaging.} By the chain rule,
+$A_4=A_3+I(U_0;Y)-I(U_0;S)=A_3+H(Y)-H(S)-\sum_{u_0}P(u_0)d(u_0)$. Hence
+\[
+\tfrac12(A_3+A_4)\le\sum_{u_0}P(u_0)\Bigl[H(S|V_1,V_2,Y,u_0)
++\tfrac12 d(u_0)\Bigr]+\tfrac12\bigl(H(Y)-H(S)\bigr).
+\]
+The last term is nonpositive, since $Y$ is binary and $H(S)=1$. Each
+bracket is the left side of~\eqref{eq:slicebits} for the slice $u_0$. (If $P(S=s|u_0)=0$, the
+undefined conditional laws of that slice may be chosen arbitrarily
+without changing any entropy.) So each bracket is at most $\log_2\varphi$.
+
+\emph{Achievability.} Let $q^\ast=(5-\sqrt5)/10=1/(1+\varphi^2)$. Let
+$U_0\sim\mathrm{Bern}(1/2)$ and $S=U_0\oplus E$ with
+$E\sim\mathrm{Bern}(q^\ast)$ independent of $U_0$, so $S$ is fair. Given
+$U_0=1$: encoder 1 sends $X_1=1$ and $U_1$ is constant; encoder 2 sends
+$X_2=U_2$, where $U_2=1$ if $S=0$ and $P(U_2=1|S=1)=1/\varphi$. Given
+$U_0=0$ the roles of the encoders, of the two states and of the two
+input symbols are exchanged. Given $U_0=1$, $P(S=1|U_0=1)=1-q^\ast$ is the
+$\sigma$ of Corollary~\ref{cor:slice}, and $(U_2,Y)$ reveals $S$ except on
+$\{U_2=Y=1\}$. Thus $H(S|U_1,U_2,Y,u_0)=K(q^\ast,(1-q^\ast)/\varphi)/\ln2$
+for both values of $u_0$, and this equals $\log_2\varphi$ by the equality
+case of Corollary~\ref{cor:slice}. Also $P(Y=1|U_0=1)=1-q^\ast$ and
+$P(Y=1|U_0=0)=q^\ast$, so $d(u_0)=0$ and $Y$ is fair. Therefore
+$I(U_0;Y)=I(U_0;S)$, and~\eqref{eq:a3id} gives $A_3=A_4=\log_2\varphi$. In
+the slice $U_0=1$, $U_1$ is constant, so the right side of~\eqref{eq:r2}
+restricted to that slice equals the slice value of $A_3$, namely
+$\log_2\varphi$, while that of~\eqref{eq:r1} is $0$. The slice $U_0=0$ is
+symmetric. Averaging, the right sides of~\eqref{eq:r1} and~\eqref{eq:r2}
+both equal $\frac12\log_2\varphi$. So
+$(\frac12\log_2\varphi,\frac12\log_2\varphi)\in\mathcal R(p)$.
+\end{IEEEproof}
+
+In this scheme $U_0$ is a guess of the state at Hamming distortion
+$q^\ast$, so its description costs $I(U_0;S)=1-h(q^\ast)=0.1495\ldots$ bit.
+The decoder gets this cost back, because $Y$ is correlated with $U_0$ in
+exactly the same way as $S$ is. In each slice, the encoder expected to be
+idle sends a fixed symbol. The other encoder then sees a channel whose
+output is stuck at that symbol whenever the state disagrees with the
+guess: a memory with stuck-at defects, known to the
+writer~\cite{KuznetsovTsybakov74,HeegardElGamal83}. The writer does not use
+the full defect capacity $1-q^\ast$. It biases its inputs so that the
+output statistics match the state statistics.
+
+\subsection{The independent-auxiliary sum rate}
+
+\begin{remark}[Not formally verified in Lean~4]\label{rem:igp}
+For the fair binary switch MAC, $R^{\rm sum}_{\igp}=\log_2(3/2)$, and
+$(\frac12\log_2\frac32,\frac12\log_2\frac32)\in\mathcal R_{\igp}$.
+\end{remark}
+
+\begin{IEEEproof}
+\emph{Upper bound.} With $U_0$ constant, Steps 1 and 2 above give
+$R_1+R_2\le A_3\le H(Y)-1+H(S|V_1,V_2,Y)$ for a slice with $\sigma=1/2$.
+For $0\le t\le1$ one has $h(t)\le2\sqrt{t(1-t)}$. To see this, let
+$g(t)=2\sqrt{t(1-t)}-h(t)$ on $(0,\frac12]$. Then
+$g''(t)=\frac{1}{t(1-t)}\bigl(\frac1{\ln2}-\frac1{2\sqrt{t(1-t)}}\bigr)$
+changes sign once, from negative to positive. Since $g'(0^+)=+\infty$ and
+$g'(\frac12)=0$, $g$ increases and then decreases, and
+$g(0^+)=g(\frac12)=0$ gives $g\ge0$; symmetry covers $(\frac12,1)$.
+Hence $K(x,y)/\ln2\le2\sqrt{xy}$. With $\sigma=\frac12$ the ambiguous
+masses at $y$ are $\frac12a_y\tilde b_y$ and $\frac12\tilde a_yb_y$, where
+$a_y=P(V_1{=}y|S{=}0)$, $b_y=P(V_2{=}y|S{=}1)$, $\tilde a_y=P(V_1{=}y|S{=}1)$
+and $\tilde b_y=P(V_2{=}y|S{=}0)$. So, bounding the sum by its largest
+factor and using the arithmetic-geometric mean inequality,
+\[
+H(S|V_1,V_2,Y)\le\sum_y\sqrt{a_yb_y}\sqrt{\tilde a_y\tilde b_y}
+\le\max_y\frac{a_y+b_y}2\sum_y\frac{\tilde a_y+\tilde b_y}2
+=\max_yP(Y{=}y).
+\]
+With $m=\max_yP(Y=y)\in[\frac12,1]$, we get
+$R_1+R_2\le h(m)+m-1\le\log_2 3-1$, the maximum being at $m=2/3$.
+
+\emph{Achievability.} Take $U_i=X_i=V_i$ with $\alpha=\delta=2/3$ and
+$\beta=\gamma=1$: each encoder sends $1$ when idle and sends $1$ with
+probability $2/3$ when active. Then $P(Y=1)=2/3$, and the only ambiguous
+event is $\{V_1=V_2=Y=1\}$ with masses $\frac13,\frac13$. So
+$A_3=h(\frac23)-1+\frac23=\log_2\frac32$. In general, the right sides
+of~\eqref{eq:r1} and~\eqref{eq:r2} with $U_0$ constant sum to
+$A_3+I(U_1;U_2|Y)\ge A_3$. Here they are equal by symmetry, so each is at
+least $\frac12A_3$.
+\end{IEEEproof}
+
+\section{Proof of Theorem~\ref{thm:slice} and Corollary~\ref{cor:slice}}\label{sec:proof}
+
+\emph{Roadmap.} The left side of Theorem~\ref{thm:slice} is not concave in
+the idle laws $\beta,\gamma$. Lemma~\ref{lem:gibbs} bounds each $K$ term
+by a function that is linear in $(\beta,\gamma)$. Since $\beta$ and $\gamma$ are
+probability vectors, the bound is a convex combination of four
+\emph{corners}, indexed by the output symbols $y$ (where encoder 2's idle
+mass sits) and $y'$ (where encoder 1's idle mass sits). The corners $y=y'$
+reduce, through concavity, to the golden-mean bound of
+Lemma~\ref{lem:golden}. The corners $y\ne y'$ have slack.
+
+\begin{lemma}[Two-point Gibbs inequality]\label{lem:gibbs}
+For $x,y\ge0$ and $x',y'>0$,
+\[
+K(x,y)\le x\ln\frac{x'+y'}{x'}+y\ln\frac{x'+y'}{y'} .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $s=x+y$ and $s'=x'+y'$. Since $K(x,y)=x\ln(s/x)+y\ln(s/y)$, the right
+side minus the left is $x\ln\frac{x}{c_1}+y\ln\frac{y}{c_2}$ with
+$c_1=x's/s'$ and $c_2=y's/s'$. Each term satisfies $z\ln(z/c)\ge z-c$,
+and $(x-c_1)+(y-c_2)=s-s=0$.
+\end{IEEEproof}
+
+\begin{lemma}[Golden-mean bound]\label{lem:golden}
+If $u,v\ge0$ and $2u+v=1$, then $K(u,v)\le\ln\varphi$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $u+v=1-u$, we have
+$K(u,v)-(2u+v)\ln\varphi=u\ln\frac{(1-u)/\varphi^2}{u}+v\ln\frac{(1-u)/\varphi}{v}$.
+By $z\ln(c/z)\le c-z$ this is at most
+$(1-u)(\varphi^{-2}+\varphi^{-1})-(u+v)=0$.
+\end{IEEEproof}
+
+Equivalently, $\max_{0\le t\le1/2}(1-t)\he\bigl(t/(1-t)\bigr)=\ln\varphi$.
+This is the entropy of the golden-mean shift, the binary sequences with no
+two consecutive ones~\cite{LindMarcus95}: $u$ counts the blocks $10$ and
+$v$ the blocks $0$ per unit length. Equality holds at
+$u=1/(1+\varphi^2)$, $v=\varphi/(1+\varphi^2)$.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:slice}]
+Write $D=\frac12[\he(p_1+q_1)-\he(q_0+q_1)]$.
+
+\emph{Linearization.} For $p,q\ge0$ and $b,c\ge0$,
+$K(pb,qc)\le b\,A(p,q)+c\,A(q,p)$. If $p,q>0$, this is
+Lemma~\ref{lem:gibbs} with $(x',y')=(p,q)$. If $p=0$ or $q=0$, both sides
+vanish. Applying this to both $K$ terms and using
+$\sum_y\beta_y=\sum_{y'}\gamma_{y'}=1$, the left side of the theorem is at
+most
+\[
+\sum_{y,y'\in\{0,1\}}\beta_y\gamma_{y'}\,T_{yy'},\qquad
+T_{yy'}=A(p_y,q_y)+A(q_{y'},p_{y'})+D .
+\]
+It suffices to show $T_{yy'}\le\ln\varphi$ for all four corners. The
+relabeling $y\leftrightarrow1-y$ exchanges $(p_0,q_0)$ with $(p_1,q_1)$
+and leaves $D$ unchanged, because $\he(p_0+q_0)=\he(p_1+q_1)$. So it
+suffices to treat $T_{11}$ and $T_{01}$.
+
+\emph{Diagonal corner.} Here $T_{11}=K(a,b)+\frac12[\he(a+b)-\he(b+q_0)]$
+with $a=p_1$, $b=q_1$. Let $e=1-a-b$. Since $b+q_0\in[b,1-a]$ and $\he$
+is concave, $\he(b+q_0)\ge\min\{\he(b),\he(a)\}$. If $\he(b)\le\he(a)$,
+expanding $\eta$ gives
+\[
+T_{11}\le K(a,b)+\tfrac12[\he(a+b)-\he(b)]=\tfrac12[K(a,b)+K(a,e)].
+\]
+Lemma~\ref{lem:gibbs} at $(x',y')=(a,\frac{b+e}2)$, applied to both terms
+and added, gives $K(a,b)+K(a,e)\le2K(a,\frac{b+e}{2})$. Since
+$2\cdot\frac{b+e}2+a=1$, Lemma~\ref{lem:golden} gives
+$T_{11}\le\ln\varphi$. If $\he(a)\le\he(b)$, the same argument with $a$
+and $b$ exchanged gives $\frac12[K(b,a)+K(b,e)]\le K(b,\frac{a+e}2)\le\ln\varphi$.
+
+\emph{Off-diagonal corner.} Expanding in $\eta$ gives the identity
+\[
+T_{01}=\tfrac12[A(p_0,q_0)-A(q_0,p_0)]+\tfrac12[A(q_1,p_1)-A(p_1,q_1)]
++\tfrac12[K(p_0,p_1)+K(q_0,q_1)].
+\]
+Lemma~\ref{lem:gibbs} with $x'=y'=1$ gives $K(x,y)\le(x+y)\ln2$. We
+also have $A(x,y)-A(y,x)\le(x+y)/4$. Let $s=x+y>0$. If $y\le x$, then
+$x\ln(s/x)\le y$ and $y\ln(s/y)\ge xy/s$, so the difference is at most
+$y^2/s\le s/4$. If $x\le y$, then $y\ln(s/y)\ge xy/s\ge x/2$ and
+$x\ln(s/x)\le x\ln4+s/4-x$, so the difference is at most
+$s/4+x(\ln4-\frac32)\le s/4$. Summing,
+$T_{01}\le\frac18+\frac12\ln2$, which is less than $\ln\varphi$
+because $e^{1/4}<1.29<\varphi^2/2$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:slice}]
+The inequality is Theorem~\ref{thm:slice} under the stated substitution;
+note that $q_0+q_1=\sigma$. At the equality point the first $K$ term and
+the bracket vanish, because $\alpha=\beta=1$ and
+$(1-\sigma)+\sigma/\varphi=\sigma$. So $\Psi=K\bigl(1/(2+\varphi),
+\varphi/(2+\varphi)\bigr)$, using $1+\varphi^2=2+\varphi$, and this is
+the equality case of Lemma~\ref{lem:golden}.
+\end{IEEEproof}
+
+The off-diagonal corners are at most $\frac18+\frac12\ln2$ nats, that is,
+$0.6804$ bit, which is below $\log_2\varphi$. Equality in the theorem
+therefore requires both idle laws to put their mass on the same output
+symbol, as at the golden point. (This consequence is read off from the
+proof and is not separately formally verified.)
+
+\section{Discussion}\label{sec:conclusion}
+
+On the binary switch MAC, single-letter Gel'fand--Pinsker coding gains
+$\log_2(2\varphi/3)\approx0.109$ bit from a common state description, and
+no more. The averaging step in Remark~\ref{rem:cgp} uses only three
+features of the channel: it is deterministic given the inputs and the
+state, $H(Y)\le H(S)$ for every input law, and each slice reduces to
+would-be inputs. The same argument therefore bounds the
+common-description sum rate of other deterministic common-state MACs by
+the supremum of a slice functional, although that supremum need not be
+achievable.
+
+Several questions remain open.
+\begin{enumerate}
+\item Is $C_{\rm sum}>\log_2\varphi$ for the binary switch MAC? Candidate
+schemes are the common-description bound applied to blocks of channel
+uses, block-Markov forwarding of the state as in~\cite{LapidothSteinberg13},
+and structured codes as in~\cite{PhilosofZamir09}.
+\item What are the common-description sum rates of the $M$-ary switch,
+in which the inputs and output take $M$ values?
+\item Does the averaged bound $\frac12(A_3+A_4)$ give tight values for
+other channels, for example biased switches?
+\end{enumerate}
+
+\appendices
+
+\section{Achievability of the Common-Description Region}\label{app:ach}
+
+This is a standard random-coding sketch in the style
+of~\cite{ElGamalKim11}; it is not formally verified in Lean~4. Fix $p$
+and $\epsilon>0$. Generate $2^{n\tilde R_0}$ codewords $u_0^n(l_0)$
+i.i.d.\ according to $p(u_0)$. For each $l_0$ and $i=1,2$, generate
+$u_i^n(m_i,l_i|l_0)$, $m_i\in[1:2^{nR_i}]$, $l_i\in[1:2^{n\tilde R_i}]$,
+conditionally i.i.d.\ according to $p(u_i|u_0)$. Both encoders choose the
+same index $l_0$ with $(u_0^n(l_0),s^n)$ jointly typical. This succeeds
+with high probability if $\tilde R_0>I(U_0;S)$, by the covering lemma.
+Encoder $i$ then chooses $l_i$ with $(u_0^n,u_i^n(m_i,l_i|l_0),s^n)$
+jointly typical, which succeeds if $\tilde R_i>I(U_i;S|U_0)$, and it
+sends $x_i^n$ generated according to $p(x_i|u_0,u_i,s)$. Because
+$U_1-(U_0,S)-U_2$, the Markov lemma makes all sequences jointly typical
+with $y^n$. The decoder looks for the unique $(m_1,m_2)$ for which some
+$(l_0,l_1,l_2)$ gives a jointly typical tuple with $y^n$. A wrong
+$(m_1,l_1)$ with correct $l_0$ and $(m_2,l_2)$ is typical with
+probability about $2^{-nI(U_1;U_2,Y|U_0)}$. A wrong pair of indices with
+correct $l_0$ has probability about $2^{-n[I(U_1;U_2|U_0)+I(U_1,U_2;Y|U_0)]}$.
+A wrong $l_0$ has probability about $2^{-n[I(U_1;U_2|U_0)+I(U_0,U_1,U_2;Y)]}$.
+The packing lemma then requires
+\begin{align*}
+R_1+\tilde R_1&<I(U_1;U_2,Y|U_0),\\
+R_2+\tilde R_2&<I(U_2;U_1,Y|U_0),\\
+R_1+\tilde R_1+R_2+\tilde R_2&<I(U_1,U_2;Y|U_0)+I(U_1;U_2|U_0),\\
+\tilde R_0+R_1+\tilde R_1+R_2+\tilde R_2&<I(U_0,U_1,U_2;Y)+I(U_1;U_2|U_0).
+\end{align*}
+Substituting the binning rates and using the identity
+\[
+I(U_1;S|U_0)+I(U_2;S|U_0)-I(U_1;U_2|U_0)=I(U_1,U_2;S|U_0),
+\]
+which holds because $U_1-(U_0,S)-U_2$, gives~\eqref{eq:r1}--\eqref{eq:a4}. Time
+sharing gives the convex hull.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main
+inequality was validated by machine-checked Lean~4 proofs and the paper was
+cross-checked by independent AI referee agents; no separate human review
+was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
