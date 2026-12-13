@@ -76,6 +76,9 @@ arbitrary accuracy.
   regularized $E_R^\infty$, whose cross-state additivity is open. For $E_{\mathrm{sq}}$, a
   Carathéodory-type argument does not bound $|E|$, because $I(A{:}B \mid E)$ can strictly decrease
   as $|E|$ grows; no finite-dimensional optimum is known even for qubits.
+- **Single-copy additivity classes (Rubboli–Tomamichel, arXiv:2211.12804).** Pure, maximally correlated, GHZ, two-qubit Bell-diagonal, isotropic and Dicke states are single-copy additive with any partner, so $E_R^\infty$ is additive whenever one factor lies in these classes.
+- **Any two Werner states (2026-12-12, codex-new-r1-b, unrefereed; independently checked).** Cross-state additivity of $E_R^\infty$ holds for any two Werner states, including different dimensions and the single-copy nonadditive regime; a symmetry assumption reduces additivity to pairing each state with its complex conjugate, and the sharp single-copy threshold for a Werner state to be additive with every partner is found. [Attempt](../attempts/regularized-relative-entropy-entanglement-additivity/2026-12-12-codex-new-r1-b.md).
+- **Peeling certificates (2026-12-12, unrefereed).** For any joint state $z$, a separable test operator $K$ with $\max_{\sigma\in\mathrm{SEP}}\mathrm{Tr}\,\sigma K\le1$ gives $E_R(z)\ge E_R(z_{A'B'})+\mathrm{Tr}\,r\log K$ ($r=z_{AB}$), also for $E_R^\infty$; hence one-slot strong superadditivity for isotropic states with $F\le(d+1)/(2d)$ and two-qubit Bell-diagonal states with largest weight $\le3/4$. The Werner argument above holds for arbitrary joint states. For qudit Bell-diagonal states ($d\ge3$) local Cliffords cannot map $r$ to its conjugate, so the symmetry method does not apply there. [Attempt](../attempts/regularized-relative-entropy-entanglement-additivity/2026-12-12-claude-opus-5-5-peeling-certificates.md).
 
 ## References
 
