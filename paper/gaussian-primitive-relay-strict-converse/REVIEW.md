@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Note track, drafting pass only: a complete self-contained proof that the El Gamal-Gohari-Nair / Wu-Barnes-Ozgur bound is strictly above the Gaussian primitive relay capacity on the whole non-DF regime (per-codeword power; average power via a standard remark), with certified margins (benchmark C <= 0.7074845 bits, 3.43e-5 bits below C_EGN) re-certified by two independent interval programs, and a certified RPC lower bound 0.632871 bits; every analytic step re-derived while drafting. Self-scores C4/N4/S3/E4. Held at major-update: the analytic lemmas (Lemmas 1-9, Proposition 1, Theorem 1) have no Lean backing, and the fresh-context referee pass is pending."
-next_steps: "(1) Fresh-context adversarial referee pass (Pass 2) on the full converse chain, especially Lemma 4 (iterated split coupling, measurable selection, K -> infinity), Lemma 6 (conditional independence and unbiasedness), Lemma 7 (KL chain rule split and B-B* coupling), and the bin logic of Theorem 2. (2) Lean 4 formalization in a PaperProofs module of at least the algebraic and finite parts (Lemma 9, Lemma 2, Lemma 8, Proposition 1 given the lemmas), or an explicit editorial ruling for this computer-assisted Note; the measure-theoretic transport steps are the hard part. (3) Optional: published WBO 2019 pages (Thm. statement) and the IEEE version of the EGN achievable-rates paper if it appears. (4) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
+verdict_summary: "Note track. Fresh-context Pass 2 (2026-12-13) re-derived every step of Lemmas 1-9, Propositions 1-2, Theorems 1-2 and Corollary 1, re-ran both interval programs (byte-identical output) and audited their bin checks and rounding directions: no mathematical error found. Fixed a misattribution (the EGN Lemma 1 coincidence is with the Wu-Barnes-Ozgur ISIT 2017 asymmetric bound; WBO 2019 is the equal-noise case), the BWO theorem number for the conditional coupling, an implicit disintegration step in Lemma 1, and an upward-rounded margin in Section I. Referee scores C4/N4/S3/E4. Held at major-update only because the analytic lemmas have no Lean backing (Sec. 1.6 gate)."
+next_steps: "(1) Lean 4 PaperProofs module for the analytic chain, or an explicit editorial ruling for this computer-assisted Note: easiest first are Lemma 9 (field identities), Lemma 2 consequence, Lemma 8 (finite-support Gibbs plus convexity), Proposition 1 given the lemmas, and the Theorem 1 epsilon-limit logic; the measure-theoretic transport steps (Lemmas 1, 4, 7) are the hard part. (2) Optional: cite J. Liu, Minoration via mixed volumes and Cover problem (published version) and Wu-Ozgur, Cut-set bound is loose for Gaussian relay networks, after checking the published versions. (3) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
 tags: [relay-channel, primitive-relay-channel, gaussian-channel, converse, cutset-bound, optimal-transport, i-mmse, covers-relay-problem, certified-computation]
 ---
 
@@ -15,8 +15,9 @@ tags: [relay-channel, primitive-relay-channel, gaussian-channel, converse, cutse
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`), after drafting Pass 0/1 only.
+- **Status:** `In review/revision` (`major-update`), after drafting Pass 0/1 and the Round 2 fresh-context referee pass; blocked only by the Lean gate.
 - **Preprint category:** `Note Preprint`. The contribution is one focused qualitative theorem (the strengthened cutset bound is never tight off the DF regime) with a reusable stability method and certified quantitative margins at nine points. It does not determine the capacity anywhere, and the margins are 1e-7 to 5e-5 bits, so it is not a Full Paper by contribution depth.
+- **Round 2 fresh-context referee scores (2026-12-13):** Correctness 4/5 (no error found; Lean gate unmet), Novelty 4/5, Significance 3/5, Exposition 4/5; disposition `major-update`, Note track. Details in Round 2 below.
 - **4-axis self-scores by the drafting agent (not a referee verdict):**
   - **Correctness & Rigor:** `4/5`. Every step was re-derived while drafting (log below). Both certificates were re-run and reproduce. Not `5/5` under §1.6: the analytic lemmas are proved only in the text.
   - **Originality & Technical Novelty:** `4/5`. No published outer bound strictly below `C_EGN` for this channel was found (searches below). The transport–I-MMSE integral inequality (Lemma 4), the synthetic observation with exact conditional independence (Lemma 6), and the MMSE cost bound plus exact unbiasedness are new as far as we could determine. Each is elementary once stated.
@@ -79,8 +80,9 @@ Trusted base of the numeric results: CPython `decimal` (directed rounding for +,
 |---|---|---|---|
 | El Gamal, Gohari, Nair, "A strengthened cutset upper bound…" | **Published** IEEE T-IT 68(8):5013–5043, Aug. 2022 (author-hosted copy with IEEE header and Xplore footer) | `https://isl.stanford.edu/~abbas/papers/A%20Strengthened%20Cutset%20Upper%20Bound%20on%20the%20Capacity%20of%20the%20Relay%20Channel%20and%20Applications.pdf` | Prop. 2, eq. (29) (exact formula, condition `S12 ≤ S13+S23+S13S23`); Gaussian product-form model and "average power constraint P", `S12=P/Nr`, `S13=P/N1`, `S23=2^{2C0}−1`; Remark 14 (DF bound (31), coincidence for `S12 ≥ Λ`); CF bound (32); Thm. 5 = WBO bound (33) and Lemma 1 (coincidence with Prop. 2); Thm. 9 (auxiliary receiver strictly tighter for the different channel (34)–(35)); Remark 10 (Zhang); refs [28]–[30] bibliographic data |
 | El Gamal, Gohari, Nair, "Achievable rates for the relay channel with orthogonal receiver components" | Authors' extended manuscript (CUHK host); ITW 2021 proceedings version not opened (metadata from DOI record) | `https://chandra.ie.cuhk.edu.hk/pub/papers/NIT/Prim-Rel-LB.pdf` | Thm. 3, eqs. (8)–(9) and the distribution `p(u)p(x|u)p(yr,y1|x)p(v|u,yr)`; Remark 2; Sec. 3 Gaussian model; Sec. 3.1 "Gaussian inputs with randomized power control", eqs. (15)–(17), Fig. 2 only at `S13=0.2`, `S23=0.6`. The paper cites the Gaussian outer bound as "[EGGN21, Proposition 4]" (earlier numbering). A journal version (IEEE T-IT 2026) could not be located by search; the manuscript cites the extended manuscript and the ITW paper. |
-| Bai, Wu, Özgür, "Information constrained optimal transport…" | arXiv:2008.10249v1; published IEEE T-IT 69(4):2059–2073, Apr. 2023 metadata via citing reference lists | `https://arxiv.org/pdf/2008.10249v1` | Prop. 2.1 (Talagrand), Thm. 2.1 (sharpened Talagrand, tight for isotropic Gaussians; = our Lemma 1), Thm. 2.3 (conditional), Sec. IV: Prop. 4.1 (SDPI), Lemma 4.1 (auxiliary `Z̄` coupled with `Y`), the relay bound (92) |
-| Wu, Barnes, Özgür, "'The capacity of the relay channel': Solution to Cover's problem in the Gaussian case" | arXiv:1701.02043 abstract page (v1–v4 dates; v4 Oct. 2018, "Accepted to IEEE Trans. on Information Theory"); journal pages via EGN ref. [28] | `https://arxiv.org/abs/1701.02043` | abstract only (C0* = ∞ in the Gaussian case, high-dimensional geometry). The bound itself is checked through EGN Thm. 5 and Lemma 1 (published). Not a dependency of any proof. |
+| Bai, Wu, Özgür, "Information constrained optimal transport…" | arXiv:2008.10249v1; published IEEE T-IT 69(4):2059–2073, Apr. 2023 metadata via citing reference lists | `https://arxiv.org/pdf/2008.10249v1` | Prop. 2.1 (Talagrand), Thm. 2.1 (sharpened Talagrand, tight for isotropic Gaussians; = our Lemma 1), Thm. 2.3 (conditional), Sec. IV: Prop. 4.1 (SDPI), Lemma 4.1 (auxiliary `Z̄` coupled with `Y`), the relay bound (92); Round 2 re-read v1 (only arXiv version): Thm. 2.1 is `W2² ≤ E‖Z‖² + n − 2n sqrt(e^{2h/n}/(2πe))`, tight for isotropic Gaussians (= unconditional Lemma 1); the conditional form is **Thm. 2.3** (manuscript cite updated to "Thms. 2.1 and 2.3"); Sec. IV treats unequal noise variances (relay noise N, destination noise 1) and recovers the WBO bound via (92). |
+| Wu, Barnes, Özgür, "'The capacity of the relay channel': Solution to Cover's problem in the Gaussian case" | arXiv:1701.02043v4 (8 Oct 2018, accepted version), full text (Round 2) | `https://arxiv.org/pdf/1701.02043` | Model eq. (1): per-codeword constraint `‖x^n(m)‖² ≤ nP`; Thms. 1.1–1.2 are for the **symmetric** channel (equal noise variances); Sec. I-A states the asymmetric extension is in their ISIT 2017 paper [8]. Round 2 consequence: EGN Thm. 5/Lemma 1 cite the ISIT 2017 paper (EGN ref. [27]), not the T-IT paper (EGN ref. [28]); manuscript attribution corrected. |
+| Wu, Barnes, Özgür, "The geometry of the relay channel" (ISIT 2017) | Metadata via Crossref (pp. 2233–2237, doi 10.1109/ISIT.2017.8006926) and EGN ref. [27]; paper itself not opened | `https://api.crossref.org/works?query.bibliographic=...` | Added in Round 2 as the source of the general (unequal-noise) bound that EGN Thm. 5 restates; cited only for attribution. |
 | Wu, Özgür, Xie, "Improving on the cut-set bound via geometric analysis of typical sets" | Journal metadata (T-IT 63(4):2254–2277, Apr. 2017) via EGN ref. [29] and author-hosted journal PDF listing | `https://www.eecis.udel.edu/~xwu/cutset.pdf` (listed, not read in full) | cited generically for the typical-set geometry approach |
 | Barnes, Wu, Özgür (Allerton 2017) | Metadata via EGN ref. [5] | — | cited generically (binary symmetric case) |
 | Liu, Özgür (T-IT 2020) | Metadata (bib entry reused from another manuscript in this collection) | — | cited generically (reverse hypercontractivity bounds) |
@@ -136,6 +138,95 @@ Trusted base of the numeric results: CPython `decimal` (directed rounding for +,
   - `IEEEkeywords` are present. `\thanks`, `\hypersetup` and the Acknowledgment follow the exemplar pattern; the Acknowledgment states that the analytic lemmas are not Lean-formalized.
   - There are 20 bib entries, all cited, IEEE-abbreviated.
 - **Compile.** `python3 scripts/check_papers.py --compile gaussian-primitive-relay-strict-converse` reports no error for this slug. `stamp_paper_dates.py --check` was run; the result is in the drafter's report.
+
+### Round 2 — fresh-context referee (2026-12-13, independent adversarial referee, Pass 2)
+
+Audit order: standards and template, then `main.tex`, `references.bib`, `README.md` and the code, line by line, before any source attempt was opened. Every derivation below was redone by hand.
+
+**Scores (four axes).** Correctness **4/5**: no mathematical error found, but §1.6 is unmet because no analytic lemma has a Lean backing. Novelty **4/5**. Significance **3/5**. Exposition **4/5**. **Disposition:** `major-update`, Note track (`paper_type: note` on eventual validation). A Full Paper is out of reach: the paper is one focused qualitative theorem, the margins are perturbative, and no capacity value is determined.
+
+**Strongest Case for Rejection.**
+- *The effect is tiny.* The benchmark gain is 3.4e-5 bits, and the gain at (10,10,10) is 1.8e-7 bits. The argument is a compactness-style stability argument. It gives no new single-letter bound and no hint about optimal schemes, and the capacity interval at the benchmark still has width 0.075 bits.
+- *An AE could call it "strictness, not a bound".*
+- *The trust base is long and unformalized.* It includes conditional optimal transport with measurable selection, an iterated split coupling, two KL chain-rule decompositions and a trial decoder.
+- *Why this objection does not kill a Note.*
+  - (i) The question answered is natural, and no published source answers it. EGN 2022 shows auxiliary-receiver strictness only for a different channel (Thm. 9, channel (34)–(35)); BWO 2023 and EGN Lemma 1 show only that the two best methods *agree*. The answer "never tight on the whole open non-DF regime" is a clean structural statement, not a point evaluation.
+  - (ii) The method has reusable parts. These are the transport–I-MMSE integral inequality, which turns a correlation deficit into dimension-free near-Gaussianity of the posterior, linearly and uniformly in n, and the synthetic observation with *exact* conditional independence. Together they give a generic way to show that a Gaussian-extremizer outer bound is not attained.
+  - (iii) It is not a loophole result: it holds for every n, every codebook on the power ball and every measurable relay map, and average power is handled.
+- *Verdict on the objection.* Significance 3 is the honest score. A score of 4 would need either a macroscopic gap or a new single-letter bound.
+
+**Drafter-flagged items.**
+- (a) **Lemma 4.** Verified. Specific points:
+  - The normalized sum is sufficient, so `m(t_j)` and `L(t_j)` are identified correctly.
+  - The KL identity is `(2/n)E D(P_{A^c|F}‖γ) = Δm_{j−1} − (L_j − L_{j−1})`, and it is bounded above by `Δ(m_{j−1} − m_j)` because m is monotone.
+  - Write `G_j = φ(F_{j−1}, A_j^c, ξ_j)`, where `ξ_j` is fresh randomness independent of `(S, Z, G_A's, ξ_{<j})`. Then `G_j ⟂ Z | F_j`, because `σ(F_{j−1}, A_j^c) = σ(F_j)`. In addition, `G_j | (F_{j−1}, ξ_{<j}) ~ γ_n`, because `ξ_{<j}` is independent of `(Z, G_{A,j}, F_{j−1})`. Since `(S, G_{<j})` is a function of `(F_{j−1}, ξ_{<j})`, the vectors `S, G_1, …, G_{K+1}` are mutually independent. The same argument covers `G_{K+1}` from Lemma 1.
+  - The decomposition of `⟨Z, G_j⟩` and the bound `⟨Z, G_j⟩ ≥ √Δ m_j` hold.
+  - k does not depend on K, so the right-endpoint Riemann sums of the bounded monotone function `m²` pass to the limit and the direction of the sum does not matter.
+  - The Gaussian equality case checks.
+- (b) **Lemma 6(1)–(2).** Verified for arbitrary measurable f.
+  - The joint density of `(X, Z, A, B)` with respect to counting × Lebesgue³ factorizes as `P(x) u(x,b) · v(z,a,b)`, because the `z^T x` coefficient is `√S12 − √S12 = 0`. Restricting to `{f(z) = j}` gives a product-form regular conditional law of `(X, Z)` given `(A, B, J)`, with a.s. positive normalizer.
+  - Part 2 uses the tower property over `σ(X,J,A) ⊂ σ(X,J,A,B)` and `E[Z|X,A,B,J] = E[Z|A,B,J]`. `σ²` is a deterministic constant, so linearity gives `E[Θ̂ | X,J,A] = Θ` exactly.
+- (c) **Lemma 7.** Verified. B has the same kernel given `(S,A,Z)` under P and P̃, namely `N(Z + w√S12 X, wI)` with `G_B` independent of A. Both KL chain rules are therefore valid. The Gaussian posterior mean and variance under P̃ check. The Donsker–Varadhan linear-test bound gives `‖Θ̂ − Θ‖² ≤ 2σ²qκ₂/w`. Talagrand for `N(c, qI)` gives `‖B − B*‖² ≤ 2qκ₁`. Also `U | (S,A) ~ N(√(qS12) X, I)`, and the final Cauchy–Schwarz step holds.
+- (d) **Bin checks and rounding.** Both programs were re-run: `converse_certificate.py` (105 s) and `independent_interval_check.py` (10 s), together with `rpc_lower_bound_certificate.py` and `delta_star_check.py`. All four outputs are byte-identical to the stored `.out.txt`. The code audit found:
+  - `k_max` is used as an upper end (`gapk.hi`, then `(sk·sk).hi`; in the second program `G.hi` with the assertion `G > −1`) and `d_min` as a lower end. Every use is monotone in the safe direction: δ, β and `s^+` go up; the `L^+` certificate gets harder; `s^-` and the sum go down. Lemma 5(iii) stays valid with any `d' ≤ d` and any `k' ≥ k`.
+  - The bin check takes `lhs.lo > rhs.hi` (the second program compares squares only after `g.lo > 0`).
+  - Bin endpoints are identical exact decimals or rationals for adjacent bins, so the bins partition `[0, T_max]` exactly.
+  - Discarded bins only lower the sum, and the final test is strict (`total.lo > delta.hi`).
+  - `ivdec`: decimal `exp`/`ln`/`sqrt` are correctly rounded at 80 digits and then widened by `1e-75` relative.
+  - The independent program uses directed fixed-point Taylor, atanh and erf series with tail bounds, and an `isqrt` enclosure with assertions. Its √-free form of `k_max` uses only the exact identity `ρ√a = √(S12 S13)/Λ`, re-derived here.
+  - Printed numbers: the upper bounds in Table II are rounded up and the margins rounded down (rechecked to 40 digits). The intro sentence said "4.6e-5" against a certified 4.588e-5, which rounds up a lower-bound quantity; it now reads 1.81e-7 to 4.58e-5.
+- (e) **"Tiny margin".** Addressed above. It caps Significance at 3 but is not fatal for a Note.
+- (f) **Primary sources.** See the updated log rows.
+  - *EGN 2022, published version* (Stanford-hosted IEEE copy, T-IT 68(8):5013–5043). Prop. 2 eq. (29), Remark 14 with (31), CF eq. (32), Thm. 5, Lemma 1 and Thm. 9 all match. **Finding:** EGN Thm. 5 and Lemma 1 restate EGN ref. [27], the ISIT 2017 paper "The geometry of the relay channel". WBO 2019 (EGN ref. [28]) states its Thm. 1.2 only for equal noise variances (checked in full text, arXiv v4). The manuscript said "coincides with the bound of [WBO19]" for all `(S12, S13)`. This is corrected in Section I, and the ISIT 2017 entry was added to the bibliography (Crossref-verified). Table I keeps WBO 2019, because the benchmark is symmetric.
+  - *EGN achievable-rates paper* (CUHK manuscript). Thm. 3 eqs. (8)–(9) and the law `p(u)p(x|u)p(yr,y1|x)p(v|u,yr)` were verified verbatim. With `U = Q`, the bound reduces exactly to the manuscript's displayed rate `R_RPC`. No journal version was found by search, and the ITW 2021 DOI was confirmed through Crossref.
+  - *BWO 2023.* Thm. 2.1 was verified; the conditional statement is Thm. 2.3, and the citation is fixed.
+  - *Villani Cor. 5.22.* The book could not be fetched. The statement was taken from the restatement in arXiv:2402.04159 (Lemma 4.20): Polish spaces, continuous cost bounded below, measurable family of marginals, measurable optimal selection. The squared Euclidean cost qualifies.
+
+**Other line-by-line checks (all passed).**
+- Fano normalization.
+- Lemma 1 scaled-Talagrand algebra.
+- Lemma 2 (I-MMSE per J, the linear-estimator bound, and the two cases of the display).
+- Lemma 3:
+  - `h(Z|X,J)`, `d ≥ a e^{−2ε}`, `k ≤ 1`;
+  - the `Y'` expansion term by term;
+  - the `k_max` base is ≥ √a for every ε ≥ 0, so squaring is legitimate;
+  - information pinning.
+- The `κ(t)` formula.
+- Lemma 5(i)–(iii), including the sublevel-interval argument.
+- Lemma 6(3).
+- Lemma 8: Gibbs with trial posterior `P(x|j)e^ℓ`, the convexity direction, and `‖x̂‖ ≤ 1` from the per-codeword constraint.
+- Proposition 1.
+- Theorem 1:
+  - strict integral comparison;
+  - `g(x) ≥ 2x`;
+  - `m(t*) ∈ [d_min/(1+T), 1]`;
+  - the ε → 0 limits.
+- The Theorem 2 bin logic against both scripts.
+- Lemma 9(1)–(3), redone symbolically, including the `ρ < 1` factorization and the `V0 − 2αρ√a` simplification.
+- The Remark 1 closed forms and the benchmark value `½ ln(8/7)`.
+- The Section VI diagonal claim, which simplifies to `½ ln(a(1+aS))`; the display was simplified.
+- The `C0 → 0` slopes `S12/S13` and `S12/(1+S12+S13)`.
+- Proposition 2: rate formula, closed forms and `R_CF = ½ log2(12/5)`.
+- Remark 2 (expurgation plus concavity) is acceptable as an unnumbered-strength remark.
+
+**Fixes applied this round.**
+- `main.tex`:
+  - The WBO attribution (ISIT 2017 vs. T-IT 2019) in Section I and in the strongest-prior-result paragraph.
+  - The Lemma 1 citation now reads "Thms. 2.1 and 2.3".
+  - The Lemma 1 proof states the disintegration of `P_F ⊗ π_φ` into `P_{F,V}` and a kernel. This step was implicit, and Lemmas 4 and 7 reuse it.
+  - The margins sentence (1.81e-7 to 4.58e-5; the interval is referenced via Corollary 1, which also removed an overfull hbox).
+  - The abstract now writes `3.4×10^{-5}` instead of `3.4e-5`.
+  - The Section VI diagonal expression was simplified.
+- `references.bib`: added `WuBarnesOzgur17ISIT`.
+- **Recompile:** `python3 scripts/check_papers.py --compile gaussian-primitive-relay-strict-converse` gives no errors or warnings for this slug (0 undefined, 0 overfull). `stamp_paper_dates.py --check` exits 0. The abstract is still 249 words, and every bib entry is cited.
+
+**Leakage and format.** No repository, catalog or agent-name leakage. IEEEtran 12pt one-column, no `amsthm`, `IEEEkeywords`, `\thanks` metadata, the Alphabet disclaimer verbatim, and the Lean status stated honestly in the Verification paragraph and the Acknowledgment.
+
+**Remaining blockers.**
+1. The §1.6 Lean gate for Lemmas 1–9, Proposition 1 and Theorem 1. Theorem 2 and Corollary 1 are `NUMERIC` but conditional on those lemmas. Without either Lean backing or an explicit editorial ruling, Correctness cannot reach 5/5.
+2. Optional and non-blocking:
+   - Related work could mention J. Liu's mixed-volume approach to Cover's problem (EGN Remark 13) and Wu–Özgür, "Cut-set bound is loose for Gaussian relay networks". Check the published versions first.
+   - The ITW 2021 page range `1--6` is from the bib only; Crossref lists no pages.
 
 ## Known Limitations / Fatal Weaknesses
 
