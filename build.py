@@ -721,6 +721,7 @@ PAPER_PROBLEMS = {
     ],
     "spherical-code-entropy-barriers": ["spherical-code-rate-exponent"],
     "dimension10-mub-rigidity": ["mutually-unbiased-bases-composite"],
+    "hypergraph-sbm-subks-threshold": ["hypergraph-sbm-weak-recovery"],
 }
 
 _TEX_ACCENTS = {
