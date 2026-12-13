@@ -62,6 +62,7 @@ interpolation is numerically unstable (source entry).
   $R(p_1,p_2,p_3)\le K^*(p_1,p_2,p_3)\le 2R(p_1,p_2,p_3)-1$ (Yu, Maddah-Ali and Avestimehr 2020).
 - **Smallest open case.** For $(2,2,2)$, Strassen's $R(2,2,2)=7$ gives the lower bound $7$, and the
   entangled polynomial code achieves $9$. So $7\le K^*(2,2,2)\le 9$ (source entry).
+- **Claimed $K^*(2,2,2)=9$ (2026-12-12, unrefereed; two AI checks).** [codex-new-r1-f](../attempts/coded-matrix-multiplication-recovery-threshold/2026-12-12-codex-new-r1-f.md) proves that no linear scheme recovers from every 8 replies once $N\ge127$, so with the entangled polynomial code $K^*(2,2,2)=9$. An [independent line-by-line check](../attempts/coded-matrix-multiplication-recovery-threshold/2026-12-12-claude-opus-5-5-verify-222-polycode-search.md) found no error and filled three small gaps; it also found numerically no exact univariate polynomial code one below the entangled code for $(2,2,3)$ ($K=12$) or $(2,3,2)$ ($K=13$). A human check is still needed before the bound above is replaced.
 - **Three-dimensional variants.** Soto, Li and Fan (2019) introduced dual entangled polynomial codes for
   three-dimensional matrix multiplication.
 - **Pitfall.** The lower bound $K^*(m,m,m)\ge R(m,m,m)$ ties the exact asymptotics of $K^*$ to the matrix
