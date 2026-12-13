@@ -1,0 +1,772 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Entropy-Coupling Barriers for Spherical Codes: Non-Asymptotic Dichotomies, Unconditional Orbit and Sublinear-KL Bounds, and an All-Angle Large-Deviation Obstruction},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Spherical codes, Chabauty-Shannon-Wyner bound, entropy coupling, Gaussian-mixture kernel, Wasserstein distance, permutation orbits, Talagrand transportation inequality, large deviations}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{Entropy-Coupling Barriers for Spherical Codes: Non-Asymptotic Dichotomies, Unconditional Orbit and Sublinear-KL Bounds, and an All-Angle Large-Deviation Obstruction}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were independently
+audited and accompanied by reproducible Python verification scripts, while formal Lean~4
+verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/spherical-code-entropy-barriers.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Entropy-Coupling Barriers for Spherical Codes}{Entropy-Coupling Barriers for Spherical Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $M(n, \theta)$ denote the maximum cardinality of a spherical code on $S^{n-1} \subset \R^n$ with minimum angular separation $\theta \in (0, \pi/2)$ and $s = \cos\theta$. While the classical Chabauty--Shannon--Wyner lower bound gives $\liminf_{n\to\infty} n^{-1}\ln M(n,\theta) \ge I(s) := -\frac{1}{2}\ln(1 - s^2)$, whether any spherical code beats $I(s)$ remains open. Starting from the exact variational identity $\ln M(n,\theta) = \sup_P (-\ln p_s(P))$, where $p_s(P)$ is the pairwise conflict probability under $P^{\otimes 2}$, we develop an entropy-coupling framework establishing sharp barriers at $I(s)$ across broad distribution families. We first prove a universal Gaussian-mixture entropy coupling for any centered $L^2$ law on $\R^d$ with correlation $r \in (0,1)$ and relative entropy at most $d I(r)$. Coupling this primitive with an $L^2$-upgraded perturbation analysis yields an explicit finite-$n$ rate bound and a quantitative dichotomy: any code exceeding $I(s)$ by $\gamma > 0$ requires fourth-moment dispersion or squared $W_2$ distance $\Omega_s(\gamma^3)$ from every rank-$\le n$ independent-summand approximation. We derive unconditional barriers at $I(s)$ for all permutation orbits, signed-permutation orbits, and sublinear-R\'enyi-entropy mixtures via a universal signed-square $W_2$ coupling; for all laws with $\DKL(P_n\|\sigma_{n-1}) = o(n)$ and Talagrand $T_2$ perturbations via radial Gaussianization; and for $m_n$-dependent and $\beta$-mixing sequences. Finally, an all-angle counterexample shows why naive large-deviation distance-spectrum formulas collapse to zero for every $\theta \in (0, \pi/2)$ while preserving $M(n,\theta)$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Spherical codes, Chabauty--Shannon--Wyner bound, entropy coupling, Gaussian-mixture kernel, quadratic Wasserstein distance, permutation orbits, Talagrand transportation inequality, large deviations.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{spherical} code of minimum angular separation $\theta \in (0, \pi/2)$ in dimension $n \ge 2$ is a finite subset $\mathcal{C} \subset S^{n-1} := \{x \in \R^n : \|x\| = 1\}$ such that $x \cdot y \le \cos\theta$ for all distinct $x, y \in \mathcal{C}$, where $\|\cdot\|$ and $\cdot$ denote the standard Euclidean norm and inner product on $\R^n$. Equivalently, every pair of distinct codewords has geodesic angular distance $D(x, y) := \arccos(x \cdot y) \ge \theta$. Let $M(n, \theta)$ denote the maximum cardinality of such a code, and set $s := \cos\theta \in (0, 1)$. Measuring code rates in nats per dimension (natural logarithms are used throughout), the asymptotic upper and lower spherical-code rate exponents are
+\begin{equation}\label{eq:rate-exponents}
+\overline{R}_s(\theta) := \limsup_{n \to \infty} \frac{1}{n}\ln M(n, \theta),
+\qquad
+\underline{R}_s(\theta) := \liminf_{n \to \infty} \frac{1}{n}\ln M(n, \theta).
+\end{equation}
+Spherical codes lie at the core of continuous-alphabet channel coding over the additive white Gaussian noise channel~\cite{Shannon1959}, bounded-discrepancy decoding~\cite{Wyner1965}, kissing numbers ($\theta = \pi/3$), and high-dimensional Euclidean sphere packings~\cite{KabatianskyLevenshtein1978,CohnZhao2014}.
+
+Despite seven decades of research, neither the exact value of $\underline{R}_s(\theta)$ nor its equality with $\overline{R}_s(\theta)$ is known for any angle $\theta \in (0, \pi/2)$. On the achievability side, the classical volume-covering argument of Chabauty~\cite{Chabauty1953}, Shannon~\cite{Shannon1959}, and Wyner~\cite{Wyner1965} establishes
+\begin{equation}\label{eq:csw-bound}
+\underline{R}_s(\theta) \ge I(s) := -\frac{1}{2}\ln(1 - s^2) = -\ln\sin\theta.
+\end{equation}
+Subsequent breakthroughs by Jenssen, Joos, and Perkins~\cite{JenssenJoosPerkins2018} improved the pre-exponential factor of $M(n, \theta)$ by a linear factor $\Omega(n)$ (and later refinements improved the constant in front of $n$), yet the exponential rate $I(s)$ in~\eqref{eq:csw-bound} has resisted every improvement since 1953. On the converse side, the landmark linear programming bound of Kabatiansky and Levenshtein~\cite{KabatianskyLevenshtein1978} yields an exponential upper bound strictly above $I(s)$ for every $\theta \in (0, \pi/2)$ (see also Cohn and Zhao~\cite{CohnZhao2014} for its connection to Euclidean sphere packing), leaving a persistent exponential gap across the entire acute range.
+
+\subsection{Variational Reformulation, Prior Art, and Quantitative Positioning}
+
+For any Borel probability measure $P \in \mathcal{P}(S^{n-1})$, define its pairwise \emph{conflict probability} at threshold $s = \cos\theta$ by
+\begin{equation}\label{eq:conflict-prob}
+p_s(P) := (P \otimes P)\big\{(x, y) \in S^{n-1} \times S^{n-1} : x \cdot y > s\big\}.
+\end{equation}
+As proved in Section~\ref{sec:prelim} (Proposition~\ref{prop:conflict-id}), the combinatorial optimization problem $\ln M(n, \theta)$ admits the exact probabilistic variational representation
+\begin{equation}\label{eq:variational-id}
+\ln M(n, \theta) = \sup_{P \in \mathcal{P}(S^{n-1})} \big(-\ln p_s(P)\big).
+\end{equation}
+Identity~\eqref{eq:variational-id} turns the question of whether spherical codes can beat the Chabauty--Shannon--Wyner exponent $I(s)$ into a purely information-theoretic question: \emph{which distributions $P_n$ on $S^{n-1}$ can achieve $-\frac{1}{n}\ln p_s(P_n) > I(s) + \gamma$ for some $\gamma > 0$, and what structural obstructions prevent structured ensembles from doing so?}
+
+We position our contributions quantitatively against the existing literature through four concrete questions:
+
+\begin{enumerate}
+  \item \emph{Strongest existing results:} For general spherical codes, the strongest exponential lower bound remains $I(s) = -\ln\sin\theta$~\cite{Chabauty1953,Shannon1959,Wyner1965,JenssenJoosPerkins2018}, while the strongest general exponential upper bound is Kabatiansky--Levenshtein~\cite{KabatianskyLevenshtein1978}, which exceeds $I(s)$ for every $\theta \in (0, \pi/2)$. In the variational formulation~\eqref{eq:variational-id}, uniform surface measure $\sigma_{n-1}$ attains $\lim_{n\to\infty} -n^{-1}\ln p_s(\sigma_{n-1}) = I(s)$. On the large-deviation side, Chang \emph{et al.}~\cite[Theorem~3, (66)--(68)]{ChangChenTanWangHan2018v2} proposed a general Chernoff/Cram\'er rate formula equating $\liminf_{n\to\infty} n^{-1}\ln M^*(n, \theta)$ to $\liminf_{n\to\infty} \sup_P J_n(P)$ for arbitrary bounded symmetric distances on product alphabets; if valid for geodesic angular distance on $S^{n-1}$, such a formula combined with positive-definite tensor expansion of $e^{-t D(x, y)}$ would immediately force $\overline{R}_s(\theta) = I(s)$.
+
+  \item \emph{Specific technical barriers:} Two obstructions stood in the way of a unified conflict-probability converse theory:
+  \begin{itemize}
+    \item \emph{Failure of naive large-deviation shortcuts:} As we prove in Theorem~\ref{thm:chang-collapse}, the general large-deviation rate formula in~\cite[Theorem~3, (66)--(68)]{ChangChenTanWangHan2018v2} is false across the entire range $\theta \in (0, \pi/2)$: a bounded distance $B_\varepsilon$ preserving $M(n, \theta)$ identically drives $\sup_P J_n(P)$ arbitrarily close to $0$. The underlying mechanism is that the normalized cumulant generating function $\Lambda_n(\lambda) = n^{-1}\ln\E[e^{n\lambda B_n}]$ has second derivative $\Lambda_n''(\lambda) = n\Var_\lambda(B_n)$, which need not remain bounded when $B_n$ is non-additive.
+    \item \emph{Rigidity of prior ensemble methods:} Direct conflict-probability bounds previously required either exact product structure, fixed coordinate energies, bounded alphabets, or explicit event conditioning via sequential Hamming couplings, leaving open non-orthogonal overlapping summands, unbounded heavy-tailed coordinates, general permutation orbits without $\ell_\infty$ bounds, sublinear-KL tilts of $\sigma_{n-1}$, and weakly dependent processes, as well as explicit finite-$n$ trade-offs.
+  \end{itemize}
+
+  \item \emph{New analytical ingredients:} We resolve these barriers with four reusable primitives:
+  \begin{itemize}
+    \item \emph{Universal single-summand Gaussian-mixture entropy coupling (Theorem~\ref{thm:single-coupling}):} For \emph{every} centered $L^2$ probability law $\mu$ on $\R^d$ with $\E\|U\|^2 = d v > 0$ and every $r \in (0, 1)$, there exists a symmetric self-coupling $Q \in \Pi(\mu, \mu)$ with $\E_Q[U \cdot V] = r d v$ and $\DKL(Q \| \mu^{\otimes 2}) \le d I(r)$. The proof factors the tilted $I$-projection density into $f(x)f(y)K(x,y)$ where $K(x,y) = \E_G[h_G(x)h_G(y)]$ is a positive-definite Gaussian-mixture kernel, enabling Tonelli--Jensen to yield $\int f\,d\mu \le 1$ without assuming Gaussianity, boundedness, or isotropy.
+    \item \emph{$L^2$-upgraded perturbation union bound and H\"older splitting (Theorem~\ref{thm:finite-n} and Corollary~\ref{cor:dichotomy}):} Replacing an $L^1$ Markov step on $|X \cdot Y - Z \cdot W|$ by the union bound on $\{\|X - Z\| \ge \alpha\} \cup \{\|Y - W\| \ge \alpha\}$ with $2\alpha + \alpha^2 = \eta_2$ improves the dependence on $\varepsilon = \E\|X - Z\|^2$ from $\varepsilon^{1/4}$ to $\varepsilon^{1/3}$, placing fourth-moment variance $\sigma^2$ and $W_2^2$ error $\varepsilon$ on the identical cubic scale $\Delta = \sigma^{2/3} + (12\varepsilon)^{1/3}$.
+    \item \emph{Signed-square monotone transport $\psi(u) = \sign(u) u^2$ and heavy-coordinate matching (Lemma~\ref{lem:perm-w2} and Theorem~\ref{thm:orbits}):} The exact pointwise inequality $(x - y)^2 \le 2|\psi(x) - \psi(y)|$ plus the 1D empirical CDF $L^1$-identity proves the dimension-free bound $W_2^2(P_a, \Law(Z_a)) \le 4\sqrt{2}\|a\|_\infty$ for \emph{every} $a \in S^{n-1}$. Matching heavy coordinates ($|a_i| > \eta_0$) at polynomial probability cost $n^{-\eta_0^{-2}}$ eliminates all $\ell_\infty$, sparsity, and alphabet restrictions unconditionally.
+    \item \emph{Radial Gaussianization paired with Talagrand's $T_2$ inequality (Theorem~\ref{thm:kl-t2}) and Berbee blocking (Theorem~\ref{thm:mixing}):} Multiplying $X \sim P$ on $S^{n-1}$ by an independent $R \sim \chi_n/\sqrt{n}$ preserves $\DKL$ to $\gamma_n = \mathcal{N}(0, I_n/n)$ exactly, yielding $W_2(P, \gamma_n) \le \sqrt{2/n} + \sqrt{2\DKL(P\|\sigma_{n-1})/n}$ in five elementary lines. Combining Theorem~\ref{thm:finite-n} with blocking and Berbee's coupling~\cite{Berbee1979} extends the barrier to all $m_n$-dependent ($m_n = o(n)$) and suitably $\beta$-mixing sequences.
+  \end{itemize}
+
+  \item \emph{Quantitative sharpness and remaining gaps:} Table~\ref{tab:ensembles} summarizes the ensembles ruled out at the exact threshold $I(s)$. The constant $I(s)$ is sharp across all five classes (attained by $\sigma_{n-1}$ and by normalized i.i.d.\ Gaussian vectors), and the linear scaling $W_2^2(P_a, \Law(Z_a)) = \Theta(\|a\|_\infty)$ in Lemma~\ref{lem:perm-w2} is order-sharp (verified numerically in Section~\ref{sec:barriers}). Section~\ref{sec:conclusion} candidly identifies what remains open: general isotropic log-concave laws with $\DKL(P_n\|\sigma_{n-1}) = \Theta(n)$, continuous exchangeable mixtures with R\'enyi-2 entropy $H_2 = \Theta(n)$, and structured high-KL discrete codes whose fourth-moment dispersion $\sigma^2 + 12\varepsilon$ remains $\Omega_s(\gamma^3)$.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Summary of Spherical-Code Conflict-Probability Barriers Established at the Exact Chabauty--Shannon--Wyner Threshold $I(s) = -\frac{1}{2}\ln(1 - s^2)$}
+\label{tab:ensembles}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Ensemble Class on $S^{n-1}$ & Structural Hypotheses & Limit & Quantitative / Finite-$n$ Control \\
+\midrule
+Rank-$\le n$ independent sum & $\sigma^2 + 12\varepsilon \to 0$, $D \le n + o(n)$ & $\le I(s)$ & Excess $O_s((\sigma^2 + 12\varepsilon)^{1/3})$; Thm.~\ref{thm:finite-n} \\
+Perm.\ / signed-perm.\ orbits & \emph{Unconditional} ($\forall a^{(n)} \in S^{n-1}$) & $\le I(s)$ & $W_2^2(P_a, Z_a) \le 4\sqrt{2}\|a\|_\infty$; Thm.~\ref{thm:orbits}(a) \\
+Discrete orbit mixtures & R\'enyi-2 entropy $H_2(w_n) = o(n)$ & $\le I(s)$ & Extra penalty $n^{-1} H_2(w_n)$; Thm.~\ref{thm:orbits}(b) \\
+Sublinear-KL spherical laws & $\DKL(P_n \| \sigma_{n-1}) = o(n)$ & $\le I(s)$ & $\DKL \ge \Omega_s(\gamma^3) n - O(1)$; Thm.~\ref{thm:kl-t2}(a) \\
+$T_2(C/n)$ tilts / linear maps & $\DKL(\tilde{P}_n \| P_0^{(n)}) = o(n)$ & $\le I(s)$ & Unbounded inputs allowed; Thm.~\ref{thm:kl-t2}(b) \\
+$m_n$-dep.\ / $\beta$-mixing & $m_n = o(n)$ or $(n/B_n)\beta_n(m_n) \to 0$ & $\le I(s)$ & Blocking + Berbee coupling; Thm.~\ref{thm:mixing} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} proves the exact conflict-probability identity (Proposition~\ref{prop:conflict-id}) and the universal single-summand Gaussian-mixture entropy coupling (Theorem~\ref{thm:single-coupling}). Section~\ref{sec:finite-n} derives the exact variance bound for independent coupled summands (Lemma~\ref{lem:variance}), the non-asymptotic $L^2$-upgraded rate bound (Theorem~\ref{thm:finite-n}), and the quantitative structural dichotomy (Corollary~\ref{cor:dichotomy}). Section~\ref{sec:barriers} establishes the universal permutation-to-product $W_2$ coupling (Lemma~\ref{lem:perm-w2}) and the three main barrier theorems: unconditional permutation orbits and orbit mixtures (Theorem~\ref{thm:orbits}), sublinear-KL laws and Talagrand $T_2$ perturbations (Theorem~\ref{thm:kl-t2}), and $m_n$-dependent and $\beta$-mixing sequences (Theorem~\ref{thm:mixing}). Section~\ref{sec:chang} proves the all-angle collapse theorem for the large-deviation distance-spectrum formula (Theorem~\ref{thm:chang-collapse}) with exact numerical evaluations across $\theta \in [5^\circ, 85^\circ]$. Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Conflict-Probability Identity and Single-Summand Gaussian-Mixture Entropy Coupling}\label{sec:prelim}
+
+Throughout the paper, $\mathcal{P}(\mathcal{X})$ denotes the space of Borel probability measures on a Polish space $\mathcal{X}$, $\Pi(\mu, \nu)$ denotes the set of couplings of $\mu$ and $\nu$, and $\sigma_{n-1} \in \mathcal{P}(S^{n-1})$ is the normalized uniform surface measure on $S^{n-1}$. Relative entropy (Kullback--Leibler divergence) is defined in nats by $\DKL(Q \| R) := \int \ln\frac{dQ}{dR}\,dQ$ when $Q \ll R$, and $+\infty$ otherwise. The quadratic Wasserstein distance between $P, Q \in \mathcal{P}(\R^n)$ with finite second moments is
+\begin{equation}\label{eq:w2-def}
+W_2(P, Q) := \inf_{(X, Y) \in \Pi(P, Q)} \big(\E\|X - Y\|^2\big)^{1/2}.
+\end{equation}
+We write $I(r) := -\frac{1}{2}\ln(1 - r^2)$ for $r \in [0, 1)$, noting that $I$ is strictly increasing and strictly convex on $[0, 1)$ with $I'(r) = \frac{r}{1 - r^2}$ and $I''(r) = \frac{1 + r^2}{(1 - r^2)^2} > 0$.
+
+\subsection{Exact Conflict-Probability Variational Identity}
+
+\begin{proposition}[Conflict-Probability Identity]\label{prop:conflict-id}
+For every integer $n \ge 2$ and every angle $\theta \in (0, \pi/2)$ with $s = \cos\theta \in (0, 1)$,
+\begin{equation}\label{eq:prop-conflict}
+\ln M(n, \theta) = \sup_{P \in \mathcal{P}(S^{n-1})} \big(-\ln p_s(P)\big),
+\end{equation}
+where $p_s(P) = (P \otimes P)\{(x, y) : x \cdot y > s\} > 0$ for every $P \in \mathcal{P}(S^{n-1})$. The supremum is attained by the uniform distribution on any spherical code of maximum cardinality $M(n, \theta)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Let $\mathcal{C} \subset S^{n-1}$ be a spherical code of cardinality $M := M(n, \theta)$ with $x \cdot y \le s$ for all distinct $x, y \in \mathcal{C}$, and let $P_{\mathcal{C}} := \Unif(\mathcal{C})$. Because $x \cdot x = 1 > s$ for every $x \in \mathcal{C}$ while $x \cdot y \le s$ whenever $x \neq y$, two independent draws from $P_{\mathcal{C}}$ conflict if and only if they coincide. Hence $p_s(P_{\mathcal{C}}) = 1/M$, which proves $\sup_P (-\ln p_s(P)) \ge \ln M$.
+
+For the reverse inequality, fix an arbitrary Borel probability measure $P \in \mathcal{P}(S^{n-1})$ and an integer $N \ge 1$. Draw $X_1, \dots, X_N \stackrel{\text{i.i.d.}}{\sim} P$ and form the random conflict graph $G$ on vertex set $\{1, \dots, N\}$ with an edge $\{i, j\}$ ($i \neq j$) whenever $X_i \cdot X_j > s$. Note that duplicate points satisfy $X_i \cdot X_j = 1 > s$ and are therefore always adjacent; consequently, every independent set $S$ in $G$ maps to a subset $\{X_i : i \in S\} \subset S^{n-1}$ of pairwise distinct points with pairwise inner products at most $s$. Thus the independence number of $G$ satisfies $\alpha(G) \le M(n, \theta)$ almost surely.
+
+By the Caro--Wei inequality~\cite[Ch.~3]{AlonSpencer2016}, $\alpha(G) \ge \sum_{i=1}^N (1 + \deg_G(i))^{-1}$. Taking expectations and applying Jensen's inequality to the convex function $t \mapsto (1 + t)^{-1}$ on $[0, \infty)$, where $\E[\deg_G(i)] = (N - 1) p_s(P)$ for each $i$, we obtain
+\begin{equation}\label{eq:caro-wei}
+M(n, \theta) \ge \E[\alpha(G)] \ge \sum_{i=1}^N \E\!\left[\frac{1}{1 + \deg_G(i)}\right]
+\ge \frac{N}{1 + (N - 1) p_s(P)}.
+\end{equation}
+Because $S^{n-1}$ is compact, $M(n, \theta) < \infty$. Letting $N \to \infty$ in~\eqref{eq:caro-wei} forces $p_s(P) > 0$ and $M(n, \theta) \ge 1/p_s(P)$, i.e., $-\ln p_s(P) \le \ln M(n, \theta)$.
+\end{IEEEproof}
+
+\subsection{Universal Single-Summand Gaussian-Mixture Entropy Coupling}
+
+To bound $-\ln p_s(P)$ from above for a distribution $P$, it suffices by the data-processing inequality to construct a self-coupling $Q \in \Pi(P, P)$ that places high probability on the conflict event $\{x \cdot y > s\}$ while incurring small relative entropy $\DKL(Q \| P^{\otimes 2})$. The engine of our entire framework is the following universal coupling theorem, which proves that the Gaussian mutual information $d I(r)$ upper bounds the minimum relative entropy needed to induce correlation $r$ in \emph{any} centered $L^2$ distribution on $\R^d$.
+
+\begin{theorem}[Universal Single-Summand Gaussian-Mixture Entropy Coupling]\label{thm:single-coupling}
+Let $d \ge 1$ and let $\mu \in \mathcal{P}(\R^d)$ be a centered probability measure ($\int x\,d\mu(x) = 0$) with finite positive second moment $\int \|x\|^2\,d\mu(x) = d v \in (0, \infty)$. Then for every $r \in (0, 1)$, there exists a symmetric self-coupling $Q \in \Pi(\mu, \mu)$ such that
+\begin{equation}\label{eq:single-coupling}
+\E_{(U, V) \sim Q}[U \cdot V] = r d v
+\qquad \text{and} \qquad
+\DKL(Q \| \mu^{\otimes 2}) \le d I(r) = -\frac{d}{2}\ln(1 - r^2).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+We establish~\eqref{eq:single-coupling} first for finitely supported measures via $I$-projection duality and a Gaussian-mixture kernel factorization, and then extend to general centered $L^2$ measures by quantization, conditional lifting, tightness, and weak lower semicontinuity of relative entropy.
+
+\emph{Step 1: Finite support.} Suppose $\mu$ is supported on a finite set $\mathcal{X} \subset \R^d$ with $\mu(x) > 0$ for every $x \in \mathcal{X}$. Consider the feasible set
+\[
+\mathcal{F}_r := \Big\{Q \in \Pi(\mu, \mu) : \sum_{x, y \in \mathcal{X}} Q(x, y)(x \cdot y) = r d v\Big\}.
+\]
+The convex combination of independence and the diagonal coupling,
+\[
+Q_r(x, y) := (1 - r)\mu(x)\mu(y) + r \mu(x)\1_{\{x = y\}},
+\]
+lies in $\mathcal{F}_r$: its marginals equal $\mu$, its entries satisfy $Q_r(x, y) \ge (1 - r)\mu(x)\mu(y) > 0$ everywhere on $\mathcal{X}^2$, and $\E_{Q_r}[U \cdot V] = (1 - r)\|\int x\,d\mu\|^2 + r\int \|x\|^2\,d\mu = r d v$. Thus $\mathcal{F}_r$ is nonempty, compact, and convex.
+
+Because $Q \mapsto \DKL(Q \| \mu^{\otimes 2})$ is continuous and strictly convex on the compact set $\mathcal{F}_r$, it admits a unique minimizer $Q^* \in \mathcal{F}_r$. By symmetry of $\mathcal{F}_r$ and $\mu^{\otimes 2}$ under swapping $(x, y) \mapsto (y, x)$, uniqueness implies $Q^*(x, y) = Q^*(y, x)$. We claim that $Q^*(x, y) > 0$ for all $(x, y) \in \mathcal{X}^2$. Indeed, if $Q^*(x_0, y_0) = 0$ for some pair $(x_0, y_0)$, consider $Q_t := (1 - t)Q^* + t Q_r \in \mathcal{F}_r$ for $t \in (0, 1)$. Differentiating $g(t) := \DKL(Q_t \| \mu^{\otimes 2})$ yields
+\[
+g'(t) = \sum_{x, y \in \mathcal{X}} \big(Q_r(x, y) - Q^*(x, y)\big)\ln\frac{Q_t(x, y)}{\mu(x)\mu(y)}.
+\]
+As $t \downarrow 0$, every term with $Q^*(x, y) > 0$ remains bounded, whereas every term with $Q^*(x, y) = 0$ satisfies $Q_r(x, y) > 0$ and $\ln\frac{t Q_r(x, y)}{\mu(x)\mu(y)} \to -\infty$. Hence $\lim_{t \downarrow 0} g'(t) = -\infty$, contradicting optimality of $Q^*$ at $t = 0$. Therefore $Q^*$ is strictly positive on $\mathcal{X}^2$.
+
+Since $Q^*$ is an interior minimizer subject to linear marginal and inner-product constraints, Lagrange duality (equivalently Csisz\'ar's $I$-projection characterization~\cite{Csiszar1975}) yields multipliers $\alpha, \beta : \mathcal{X} \to \R$ and $\lambda \in \R$ such that $\frac{Q^*(x, y)}{\mu(x)\mu(y)} = \exp(\alpha(x) + \beta(y) + \lambda(x \cdot y))$. By symmetry of $Q^*$, replacing $\alpha$ and $\beta$ by $(\alpha + \beta)/2$ gives a positive function $a : \mathcal{X} \to (0, \infty)$ such that
+\begin{equation}\label{eq:tilted-density}
+\frac{Q^*(x, y)}{\mu(x)\mu(y)} = a(x) a(y) e^{\lambda (x \cdot y)}, \qquad (x, y) \in \mathcal{X}^2.
+\end{equation}
+Taking logarithms in~\eqref{eq:tilted-density} and integrating against the signed measure $Q^* - \mu^{\otimes 2}$ cancels $\ln a(x) + \ln a(y)$ because both $Q^*$ and $\mu^{\otimes 2}$ have marginals $\mu$. Using $\E_{\mu^{\otimes 2}}[U \cdot V] = 0$ and $\E_{Q^*}[U \cdot V] = r d v > 0$, we obtain
+\begin{align*}
+\lambda r d v
+&= \E_{Q^*}\!\left[\ln\frac{dQ^*}{d\mu^{\otimes 2}}\right] - \E_{\mu^{\otimes 2}}\!\left[\ln\frac{dQ^*}{d\mu^{\otimes 2}}\right] \\
+&= \DKL(Q^* \| \mu^{\otimes 2}) + \DKL(\mu^{\otimes 2} \| Q^*) > 0,
+\end{align*}
+since $Q^* \neq \mu^{\otimes 2}$. Hence $\lambda > 0$.
+
+Now observe that $q \mapsto \frac{q}{v(1 - q^2)}$ is a strictly increasing bijection from $(0, 1)$ onto $(0, \infty)$, so there exists a unique $q \in (0, 1)$ satisfying
+\begin{equation}\label{eq:q-choice}
+\lambda = \frac{q}{v(1 - q^2)}.
+\end{equation}
+Define the symmetric positive kernel $K : \R^d \times \R^d \to (0, \infty)$ and the positive function $f : \mathcal{X} \to (0, \infty)$ by
+\begin{align}
+K(x, y) &:= (1 - q^2)^{-d/2}\exp\!\left(\lambda (x \cdot y) - \frac{\lambda q}{2}\big(\|x\|^2 + \|y\|^2\big)\right), \label{eq:kernel-def} \\
+f(x) &:= a(x)\exp\!\left(-\frac{d}{2}I(q) + \frac{\lambda q}{2}\|x\|^2\right). \label{eq:f-def}
+\end{align}
+Since $(1 - q^2)^{-d/2} = e^{d I(q)}$,~\eqref{eq:tilted-density} rewrites identically as
+\begin{equation}\label{eq:kernel-factorization}
+\frac{Q^*(x, y)}{\mu(x)\mu(y)} = f(x) f(y) K(x, y).
+\end{equation}
+The key observation is that $K(x, y)$ is the exact density ratio of a centered jointly Gaussian pair $(X_G, Y_G)$ in $\R^d \times \R^d$ with marginal covariances $v I_d$ and cross-covariance $q v I_d$ relative to independent marginals $\gamma_v \otimes \gamma_v$, where $\gamma_v := \mathcal{N}(0, v I_d)$. Indeed, the block covariance $\Sigma = v\bigl(\begin{smallmatrix} I_d & q I_d \\ q I_d & I_d \end{smallmatrix}\bigr)$ has $\det\Sigma = v^{2d}(1 - q^2)^d$ and $\Sigma^{-1} = \frac{1}{v(1-q^2)}\bigl(\begin{smallmatrix} I_d & -q I_d \\ -q I_d & I_d \end{smallmatrix}\bigr)$, whose quadratic form minus $\frac{1}{v}(\|x\|^2 + \|y\|^2)$ equals $-2\lambda(x \cdot y) + \lambda q(\|x\|^2 + \|y\|^2)$. Moreover, $(X_G, Y_G)$ can be generated conditionally independently given a common latent Gaussian vector $G \sim \mathcal{N}(0, q v I_d)$ as $X_G = G + \xi_1$ and $Y_G = G + \xi_2$, where $\xi_1, \xi_2 \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, (1 - q)v I_d)$ are independent of $G$. Letting $h_g(x) := \frac{d\mathcal{N}(g, (1 - q)v I_d)}{d\mathcal{N}(0, v I_d)}(x) > 0$, we have both the Gaussian-mixture representation
+\begin{equation}\label{eq:gaussian-mixture}
+K(x, y) = \E_G\big[h_G(x) h_G(y)\big] \qquad \text{and} \qquad \E_G\big[h_G(x)\big] = 1 \qquad \forall\, x, y \in \R^d.
+\end{equation}
+Integrating~\eqref{eq:kernel-factorization} against $\mu^{\otimes 2}$ and applying Tonelli's theorem followed by Jensen's inequality yields
+\begin{align*}
+1 &= \sum_{x, y \in \mathcal{X}} f(x) f(y)\,\E_G\big[h_G(x) h_G(y)\big]\,\mu(x)\mu(y) \\
+  &= \E_G\!\left[\left(\sum_{x \in \mathcal{X}} f(x) h_G(x)\,\mu(x)\right)^2\right]
+   \ge \left(\E_G\!\left[\sum_{x \in \mathcal{X}} f(x) h_G(x)\,\mu(x)\right]\right)^2
+   = \left(\sum_{x \in \mathcal{X}} f(x)\,\mu(x)\right)^2.
+\end{align*}
+Consequently $\int f\,d\mu \le 1$, and by concavity of the logarithm,
+\begin{equation}\label{eq:int-log-f}
+\int \ln f(x)\,d\mu(x) \le \ln\!\left(\int f(x)\,d\mu(x)\right) \le 0.
+\end{equation}
+Evaluating $\DKL(Q^* \| \mu^{\otimes 2})$ from~\eqref{eq:kernel-factorization}, using the marginal constraints $\E_{Q^*}[\|U\|^2] = \E_{Q^*}[\|V\|^2] = d v$ and $\E_{Q^*}[U \cdot V] = r d v$, together with~\eqref{eq:q-choice} and~\eqref{eq:int-log-f}, gives
+\begin{align*}
+\DKL(Q^* \| \mu^{\otimes 2})
+&= 2\int \ln f\,d\mu + d I(q) + \lambda\big(r d v - q d v\big) \\
+&\le d I(q) + d\,\frac{q}{1 - q^2}(r - q)
+ = d\big(I(q) + I'(q)(r - q)\big) \le d I(r),
+\end{align*}
+where the last inequality follows from the convexity of $I$ on $[0, 1)$.
+
+\emph{Step 2: General centered $L^2$ measures.} Let $U \sim \mu$ on $\R^d$. For each integer $m \ge 1$, partition $[-m, m]^d$ into finitely many cubes of side length $2^{-m}$, and let $\mathcal{P}_m$ be the resulting finite measurable partition of $\R^d$ obtained by adjoining $\R^d \setminus [-m, m]^d$. Define the conditional-expectation quantization $U_m := \E[U \mid \sigma(\mathcal{P}_m)]$ and its finitely supported law $\mu_m := \Law(U_m)$. Because $U \in L^2(\mu)$, $\E\|U - U_m\|^2 \to 0$ as $m \to \infty$; each $\mu_m$ is centered ($\E[U_m] = \E[U] = 0$) and has second moment $d v_m := \E\|U_m\|^2 \to d v > 0$, so $v_m > 0$ for all sufficiently large $m$.
+
+For each large $m$, Step~1 provides a symmetric coupling $\tilde{Q}_m \in \Pi(\mu_m, \mu_m)$ with $\E_{\tilde{Q}_m}[U_m \cdot V_m] = r d v_m$ and $\DKL(\tilde{Q}_m \| \mu_m^{\otimes 2}) \le d I(r)$. Let $\kappa_m(u, \cdot) := \Law(U \mid U_m = u)$ be a regular conditional probability kernel on $\R^d$, and lift $\tilde{Q}_m$ to a symmetric coupling $Q_m \in \Pi(\mu, \mu)$ by drawing $U \sim \kappa_m(U_m, \cdot)$ and $V \sim \kappa_m(V_m, \cdot)$ conditionally independently given $(U_m, V_m) \sim \tilde{Q}_m$. Because $Q_m = \tilde{Q}_m(\kappa_m \otimes \kappa_m)$ and $\mu^{\otimes 2} = \mu_m^{\otimes 2}(\kappa_m \otimes \kappa_m)$, the data-processing inequality gives
+\[
+\DKL(Q_m \| \mu^{\otimes 2}) \le \DKL(\tilde{Q}_m \| \mu_m^{\otimes 2}) \le d I(r).
+\]
+Moreover, by conditional independence and the tower property $\E[U \mid U_m] = U_m$,
+\begin{align*}
+\E_{Q_m}[U \cdot V]
+&= \E\!\big[\E[U \mid U_m, V_m] \cdot \E[V \mid U_m, V_m]\big] \\
+&= \E_{\tilde{Q}_m}[U_m \cdot V_m] = r d v_m \xrightarrow{\;m \to \infty\;} r d v.
+\end{align*}
+Since every $Q_m$ has the same tight marginals $\mu$, the sequence $\{Q_m\}$ is tight on $\R^d \times \R^d$ and admits a weakly convergent subsequence $Q_{m_k} \Rightarrow Q$ for some symmetric $Q \in \Pi(\mu, \mu)$. For any $M > 0$ and all $x, y \in \R^d$, if $|x \cdot y| > M$ then $\max(\|x\|^2, \|y\|^2) \ge \|x\|\|y\| \ge |x \cdot y| > M$, whence
+\[
+|x \cdot y|\,\1_{\{|x \cdot y| > M\}} \le \|x\|^2\,\1_{\{\|x\|^2 > M\}} + \|y\|^2\,\1_{\{\|y\|^2 > M\}}.
+\]
+Integrating against $Q_m$ gives $\sup_m \E_{Q_m}[|U \cdot V|\,\1_{\{|U \cdot V| > M\}}] \le 2\int_{\|x\|^2 > M} \|x\|^2\,d\mu(x) \to 0$ as $M \to \infty$. Thus $(x, y) \mapsto x \cdot y$ is uniformly integrable under $\{Q_m\}$, so $\E_Q[U \cdot V] = \lim_{k\to\infty} \E_{Q_{m_k}}[U \cdot V] = r d v$. Finally, weak lower semicontinuity of relative entropy yields $\DKL(Q \| \mu^{\otimes 2}) \le \liminf_{k\to\infty} \DKL(Q_{m_k} \| \mu^{\otimes 2}) \le d I(r)$.
+\end{IEEEproof}
+
+\begin{remark}[Subspace Rank and Numerical Sanity Check]\label{rem:subspace-rank}
+If $U \sim \mu$ is a centered $L^2$ random vector in $\R^n$ with covariance matrix $C := \E[U U^\top]$ of rank $d := \rank(C)$, then $U$ lies almost surely in the $d$-dimensional subspace $\operatorname{im}(C) \cong \R^d$. Applying Theorem~\ref{thm:single-coupling} on $\operatorname{im}(C)$ (or setting $V = U = 0$ when $d = 0$) yields a symmetric self-coupling $(U, V)$ with $\E[U \cdot V] = r \tr(C)$ and $\DKL(\Law(U, V) \| \mu^{\otimes 2}) \le \rank(C)\,I(r)$. As an independent computational check, the accompanying Python verification script solves the finite-support $I$-projection~\eqref{eq:tilted-density} via Sinkhorn scaling and bisection on $\lambda$ across five discrete centered laws in $\R^1, \R^2, \R^3$ (Rademacher, asymmetric two-point, regular triangle, anisotropic four-point, and random six-point) at $r \in \{0.3, 0.6, 0.8\}$, confirming $\lambda > 0$, $\int f\,d\mu \le 1$, and $\DKL(Q^* \| \mu^{\otimes 2}) \le d I(r)$ to $10^{-9}$ precision in every instance.
+\end{remark}
+
+\section{Non-Asymptotic \texorpdfstring{$L^2$}{L2}-Upgraded Rate Bound and Quantitative Dichotomy}\label{sec:finite-n}
+
+We now aggregate Theorem~\ref{thm:single-coupling} across a finite sum of independent centered random vectors $Z = m + \sum_{i=1}^k U_i$ in $\R^n$ (whose supports need not be orthogonal or bounded), compute an exact upper bound on the variance of the coupled inner product $Z \cdot W$, and pass to any spherical distribution $P \in \mathcal{P}(S^{n-1})$ via an $L^2$-upgraded perturbation union bound.
+
+\begin{lemma}[Exact Variance Bound for Independent Coupled Summands]\label{lem:variance}
+Let $Z = m + \sum_{i=1}^k U_i \in \R^n$, where $m \in \R^n$ is deterministic and $U_1, \dots, U_k$ are independent centered random vectors in $\R^n$ with finite fourth moments, covariance matrices $C_i := \E[U_i U_i^\top]$, total covariance $C := \sum_{i=1}^k C_i$, and total rank $D := \sum_{i=1}^k \rank(C_i)$. For any $r \in (0, 1)$, let $(U_i, V_i)$ ($i = 1, \dots, k$) be mutually independent symmetric self-couplings constructed by Theorem~\ref{thm:single-coupling} and Remark~\ref{rem:subspace-rank} so that $V_i \stackrel{d}{=} U_i$, $\E[U_i \cdot V_i] = r\tr(C_i)$, and $\DKL(\Law(U_i, V_i) \| \Law(U_i)^{\otimes 2}) \le \rank(C_i)\,I(r)$, and set $W := m + \sum_{i=1}^k V_i$. Then $W \stackrel{d}{=} Z$,
+\begin{equation}\label{eq:coupled-mean-kl}
+\E[Z \cdot W] = \|m\|^2 + r\tr(C),
+\qquad
+\DKL\big(\Law(Z, W) \,\|\, \Law(Z)^{\otimes 2}\big) \le D I(r),
+\end{equation}
+and
+\begin{equation}\label{eq:exact-var-bound}
+\Var(Z \cdot W) \le \sigma^2 := 8 m^\top C m + 2\sum_{i=1}^k \E\|U_i\|^4 + 4\sum_{1 \le i < j \le k} \tr(C_i C_j).
+\end{equation}
+Moreover, setting $V_i = U_i$ yields the identical variance bound $\Var(\|Z\|^2) \le \sigma^2$.
+\end{lemma}
+
+\begin{IEEEproof}
+Independence of $(U_1, \dots, U_k)$ and $(V_1, \dots, V_k)$ with $V_i \stackrel{d}{=} U_i$ gives $W \stackrel{d}{=} Z$. By independence and centering, $\E[Z \cdot W] = \|m\|^2 + \sum_{i=1}^k \E[U_i \cdot V_i] = \|m\|^2 + r\tr(C)$. Since $(Z, W)$ is a measurable function of $((U_i)_{i=1}^k, (V_i)_{i=1}^k)$ and the pairs $(U_i, V_i)$ are independent, data processing and additivity of relative entropy yield
+\[
+\DKL\big(\Law(Z, W) \,\|\, \Law(Z)^{\otimes 2}\big)
+\le \sum_{i=1}^k \DKL\big(\Law(U_i, V_i) \,\|\, \Law(U_i)^{\otimes 2}\big)
+\le D I(r).
+\]
+For the variance bound~\eqref{eq:exact-var-bound}, decompose $Z \cdot W - \E[Z \cdot W] = \sum_{i=1}^k A_i + \sum_{1 \le i < j \le k} B_{ij}$, where
+\[
+A_i := m \cdot (U_i + V_i) + U_i \cdot V_i - \E[U_i \cdot V_i],
+\qquad
+B_{ij} := U_i \cdot V_j + U_j \cdot V_i.
+\]
+Each $A_i$ and $B_{ij}$ has zero mean. Distinct terms in this decomposition are pairwise uncorrelated: for $i \neq \ell$, $A_i$ and $A_\ell$ are independent; for any $\ell$ and $i < j$, at least one index in $\{i, j\}$ (say $j$) differs from $\ell$, and conditioning on all pairs other than $(U_j, V_j)$ gives $\E[B_{ij} \mid (U_t, V_t)_{t \neq j}] = U_i \cdot \E[V_j] + \E[U_j] \cdot V_i = 0$, so $\E[A_\ell B_{ij}] = 0$; identically, for distinct unordered pairs $\{i, j\} \neq \{\ell, t\}$, conditioning on all pairs except an index appearing in only one pair yields $\E[B_{ij} B_{\ell t}] = 0$. Therefore,
+\[
+\Var(Z \cdot W) = \sum_{i=1}^k \E[A_i^2] + \sum_{1 \le i < j \le k} \E[B_{ij}^2].
+\]
+For each $i$, applying $(a + b)^2 \le 2(a^2 + b^2)$ twice and Cauchy--Schwarz gives
+\begin{align*}
+\E[A_i^2]
+&\le 2\E\big[(m \cdot U_i + m \cdot V_i)^2\big] + 2\Var(U_i \cdot V_i) \\
+&\le 4\E[(m \cdot U_i)^2] + 4\E[(m \cdot V_i)^2] + 2\E[\|U_i\|^2\|V_i\|^2] \\
+&\le 8 m^\top C_i m + 2\big(\E\|U_i\|^4\big)^{1/2}\big(\E\|V_i\|^4\big)^{1/2}
+ = 8 m^\top C_i m + 2\E\|U_i\|^4.
+\end{align*}
+For each $1 \le i < j \le k$, independence of $(U_i, V_i)$ and $(U_j, V_j)$ gives $\E[(U_i \cdot V_j)^2] = \E[\tr(U_i U_i^\top V_j V_j^\top)] = \tr(C_i C_j)$ and similarly $\E[(U_j \cdot V_i)^2] = \tr(C_j C_i) = \tr(C_i C_j)$, whence
+\[
+\E[B_{ij}^2] \le 2\E[(U_i \cdot V_j)^2] + 2\E[(U_j \cdot V_i)^2] = 4\tr(C_i C_j).
+\]
+Summing over $i$ and $i < j$ establishes~\eqref{eq:exact-var-bound}. Since the variance calculation used only independence of the pairs $(U_i, V_i)$ and $V_i \stackrel{d}{=} U_i$, setting $V_i = U_i$ directly gives $\Var(\|Z\|^2) \le \sigma^2$.
+\end{IEEEproof}
+
+We now lift the coupling $(Z, W)$ to a distribution $P \in \mathcal{P}(S^{n-1})$ at $L^2$ distance $\sqrt{\varepsilon}$ from $Z$. A naive $L^1$ Markov bound on $\E|X \cdot Y - Z \cdot W| \le 2\sqrt{\varepsilon} + \varepsilon$ would scale as $\sqrt{\varepsilon}/\eta_2$, leading to an asymmetric rate $\varepsilon^{1/4}$ compared to $\sigma^{2/3}$. Using the exact quadratic perturbation union bound upgrades $\varepsilon^{1/4}$ to $\varepsilon^{1/3}$ and yields a clean, symmetric finite-$n$ bound.
+
+\begin{theorem}[Non-Asymptotic $L^2$-Upgraded Rate Bound]\label{thm:finite-n}
+Fix $s \in (0, 1)$, let $P \in \mathcal{P}(S^{n-1})$, and suppose $X \sim P$ is coupled to $Z = m + \sum_{i=1}^k U_i \in \R^n$ as in Lemma~\ref{lem:variance} with $\varepsilon := \E\|X - Z\|^2 \le 1$. Let $\sigma^2$ be given by~\eqref{eq:exact-var-bound}, and set
+\begin{equation}\label{eq:Delta-def}
+\Delta := \sigma^{2/3} + (12\varepsilon)^{1/3},
+\qquad
+L_s := I'\!\left(\frac{1 + s}{2}\right) = \frac{2(1 + s)}{(1 - s)(3 + s)}.
+\end{equation}
+\begin{enumerate}
+  \item[(a)] \emph{Exact variational bound:} For every $r \in (s, 1)$ such that $\eta := r(1 - \sqrt{\varepsilon})^2 - s \in (0, 1]$ and $\Delta^3 < \eta^2$,
+  \begin{equation}\label{eq:finite-n-var}
+  -\frac{1}{n}\ln p_s(P) \le \frac{1}{1 - \Delta^3/\eta^2}\left(\frac{D}{n} I(r) + \frac{\ln 2}{n}\right).
+  \end{equation}
+  \item[(b)] \emph{Explicit cubic excess rate:} Whenever $\Delta \le \frac{1 - s}{8}$,
+  \begin{equation}\label{eq:finite-n-explicit}
+  -\frac{1}{n}\ln p_s(P) \le \frac{D}{n} I(s) + \frac{D}{n}\big(2 I(s) + 8 L_s\big)\Delta + \frac{2\ln 2}{n}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Let $\kappa(z, \cdot) := \Law(X \mid Z = z)$ be a regular conditional distribution for the given coupling $(X, Z)$. Given $(Z, W) \sim Q_{Z, W}$ from Lemma~\ref{lem:variance} at parameter $r \in (s, 1)$, draw $X \sim \kappa(Z, \cdot)$ and $Y \sim \kappa(W, \cdot)$ conditionally independently, and denote $Q_{X, Y} := \Law(X, Y)$. Then $X \sim P$, $Y \sim P$, $\E\|X - Z\|^2 = \E\|Y - W\|^2 = \varepsilon$, and by the data-processing inequality applied to the product kernel $\kappa \otimes \kappa$,
+\begin{equation}\label{eq:kl-xy}
+\DKL(Q_{X, Y} \| P^{\otimes 2}) \le \DKL(Q_{Z, W} \| \Law(Z)^{\otimes 2}) \le D I(r).
+\end{equation}
+Since $\|X\| = 1$ and $\sqrt{\varepsilon} \le 1$, Minkowski's inequality gives $(\E\|Z\|^2)^{1/2} \ge 1 - \sqrt{\varepsilon} \ge 0$, so $\E\|Z\|^2 \ge (1 - \sqrt{\varepsilon})^2$. Hence
+\[
+\mu_r := \E[Z \cdot W] = \|m\|^2 + r\tr(C) \ge r\big(\|m\|^2 + \tr(C)\big) = r\E\|Z\|^2 \ge r(1 - \sqrt{\varepsilon})^2 = s + \eta.
+\]
+We bound $1 - b := Q_{X, Y}(X \cdot Y \le s)$ by splitting $\eta = \eta_1 + \eta_2$ with $\eta_1, \eta_2 \ge 0$. For any $\eta_2 \in (0, 1]$, set $\alpha := \sqrt{1 + \eta_2} - 1 > 0$, so $2\alpha + \alpha^2 = \eta_2$. Because $\|X\| = \|Y\| = 1$, Cauchy--Schwarz yields
+\begin{align*}
+|X \cdot Y - Z \cdot W|
+&= \big|(X - Z) \cdot Y + X \cdot (Y - W) - (X - Z) \cdot (Y - W)\big| \\
+&\le \|X - Z\| + \|Y - W\| + \|X - Z\|\|Y - W\|.
+\end{align*}
+Consequently, $\{|X \cdot Y - Z \cdot W| \ge \eta_2\} \subseteq \{\|X - Z\| \ge \alpha\} \cup \{\|Y - W\| \ge \alpha\}$. Applying the union bound and Markov's inequality to squared norms gives
+\[
+\Prob\big(|X \cdot Y - Z \cdot W| \ge \eta_2\big) \le \frac{\E\|X - Z\|^2 + \E\|Y - W\|^2}{\alpha^2} = \frac{2\varepsilon}{\alpha^2}.
+\]
+Because $\eta_2 \in (0, 1]$, we have $\alpha = \frac{\eta_2}{\sqrt{1 + \eta_2} + 1} \ge \frac{\eta_2}{\sqrt{2} + 1}$, whence
+\[
+\frac{2}{\alpha^2} \le \frac{2(\sqrt{2} + 1)^2}{\eta_2^2} = \frac{6 + 4\sqrt{2}}{\eta_2^2} < \frac{12}{\eta_2^2}.
+\]
+We now verify $1 - b \le \Delta^3 / \eta^2$ in all cases:
+\begin{itemize}
+  \item If $\sigma = 0$ and $\varepsilon = 0$, then $X = Z$, $Y = W$, and $Z \cdot W = \mu_r \ge s + \eta > s$ almost surely, so $1 - b = 0 = \Delta^3/\eta^2$.
+  \item If $\sigma > 0$ and $\varepsilon = 0$, then $X \cdot Y = Z \cdot W$ almost surely, and Chebyshev's inequality gives $1 - b \le \Prob(Z \cdot W \le \mu_r - \eta) \le \sigma^2/\eta^2 = \Delta^3/\eta^2$.
+  \item If $\sigma = 0$ and $\varepsilon > 0$, then $Z \cdot W = \mu_r \ge s + \eta$ almost surely, so $1 - b \le \Prob(|X \cdot Y - Z \cdot W| \ge \eta) \le 12\varepsilon/\eta^2 = \Delta^3/\eta^2$.
+  \item If $\sigma > 0$ and $\varepsilon > 0$, choose the H\"older-optimal split $\eta_1 := \eta \sigma^{2/3}/\Delta > 0$ and $\eta_2 := \eta (12\varepsilon)^{1/3}/\Delta \in (0, \eta) \subset (0, 1]$. By the union bound and Chebyshev's inequality,
+  \begin{align*}
+  1 - b
+  &\le \Prob(Z \cdot W \le \mu_r - \eta_1) + \Prob(|X \cdot Y - Z \cdot W| \ge \eta_2) \\
+  &\le \frac{\sigma^2}{\eta_1^2} + \frac{12\varepsilon}{\eta_2^2}
+   = \frac{\Delta^2}{\eta^2}\big(\sigma^{2/3} + (12\varepsilon)^{1/3}\big) = \frac{\Delta^3}{\eta^2}.
+  \end{align*}
+\end{itemize}
+Thus $b = Q_{X, Y}(X \cdot Y > s) \ge 1 - \Delta^3/\eta^2 > 0$. Applying the data-processing inequality to the binary indicator $\1_{\{X \cdot Y > s\}}$ in~\eqref{eq:kl-xy} gives
+\[
+D I(r) \ge \DKL(Q_{X, Y} \| P^{\otimes 2}) \ge b\ln\frac{b}{p_s(P)} + (1 - b)\ln\frac{1 - b}{1 - p_s(P)}
+\ge b\ln\frac{1}{p_s(P)} - h_2(b),
+\]
+where $h_2(b) := -b\ln b - (1 - b)\ln(1 - b) \le \ln 2$ (and $(1 - b)\ln\frac{1}{1 - p_s(P)} \ge 0$; the bound is trivial if $p_s(P) = 1$). Dividing by $n b$ and substituting $b \ge 1 - \Delta^3/\eta^2$ proves~\eqref{eq:finite-n-var}.
+
+\emph{Part (b):} If $\Delta = 0$, then $\sigma = \varepsilon = 0$, so $X = Z = m$ almost surely with $\|m\| = 1$, whence $p_s(P) = 1$ and~\eqref{eq:finite-n-explicit} holds trivially. Assume now $0 < \Delta \le \frac{1 - s}{8} < \frac{1}{8}$. Then $12\varepsilon \le \Delta^3 < 1/512$, so $\varepsilon < 1$ automatically, and $\sqrt{\varepsilon} \le (12\varepsilon)^{1/3} \le \Delta$ (since $\varepsilon^{1/2} \le 12$ for all $\varepsilon \le 1$). Choose $r := s + 4\Delta \le \frac{1 + s}{2} < 1$. Because $r < 1$ and $2\sqrt{\varepsilon} - \varepsilon \in [0, 2\sqrt{\varepsilon}]$, we have
+\[
+\eta = r(1 - \sqrt{\varepsilon})^2 - s = 4\Delta - r(2\sqrt{\varepsilon} - \varepsilon) \ge 4\Delta - 2\sqrt{\varepsilon} \ge 2\Delta > 0,
+\]
+and $\eta \le 4\Delta \le \frac{1 - s}{2} < 1$. Consequently $\Delta^3 / \eta^2 \le \Delta / 4 < \frac{1}{32}$, so
+\[
+\frac{1}{1 - \Delta^3/\eta^2} \le \frac{1}{1 - \Delta/4} = 1 + \frac{\Delta/4}{1 - \Delta/4} \le 1 + \frac{\Delta}{2} \le 2.
+\]
+By convexity of $I$ on $[s, \frac{1+s}{2}]$, $I(s + 4\Delta) \le I(s) + 4 L_s \Delta$. Substituting these bounds into~\eqref{eq:finite-n-var} yields
+\begin{align*}
+-\frac{1}{n}\ln p_s(P)
+&\le \left(1 + \frac{\Delta}{2}\right)\frac{D}{n}\big(I(s) + 4 L_s \Delta\big) + \frac{2\ln 2}{n} \\
+&\le \frac{D}{n} I(s) + \frac{D}{n}\big(2 I(s) + 8 L_s\big)\Delta + \frac{2\ln 2}{n},
+\end{align*}
+using $\frac{1}{2} I(s) + (4 + 2\Delta) L_s \le 2 I(s) + 8 L_s$ for $\Delta < \frac{1}{8}$.
+\end{IEEEproof}
+
+Theorem~\ref{thm:finite-n}(b) immediately forces a quantitative structural obstruction on any spherical code that surpasses the Chabauty--Shannon--Wyner exponent.
+
+\begin{corollary}[Quantitative Structural Dichotomy]\label{cor:dichotomy}
+Fix $s \in (0, 1)$ and $\gamma > 0$. Suppose a probability measure $P \in \mathcal{P}(S^{n-1})$ satisfies $-\frac{1}{n}\ln p_s(P) \ge I(s) + \gamma$ with $n \ge \frac{4\ln 2}{\gamma}$. Then for \emph{every} coupling of $X \sim P$ to an independent-summand approximation $Z = m + \sum_{i=1}^k U_i \in \R^n$ with total rank $D \le n$,
+\begin{equation}\label{eq:dichotomy}
+\sigma^2 + 12\varepsilon \ge c_0(s, \gamma) := \frac{1}{4}\min\!\left\{\frac{1 - s}{8},\; \frac{\gamma}{4\big(I(s) + 4 L_s\big)}\right\}^3 = \Omega_s(\gamma^3).
+\end{equation}
+In particular, any sequence of spherical codes $\mathcal{C}_n \subset S^{n-1}$ achieving $\liminf_{n\to\infty} n^{-1}\ln |\mathcal{C}_n| \ge I(s) + \gamma$ must maintain $\sigma^2 + 12\varepsilon = \Omega_s(\gamma^3)$ uniformly away from zero against every rank-$\le n$ independent-summand approximation.
+\end{corollary}
+
+\begin{IEEEproof}
+If $\varepsilon > 1$, then $\sigma^2 + 12\varepsilon > 12 > c_0(s, \gamma)$ trivially. Assume $\varepsilon \le 1$. If $\Delta > \frac{1 - s}{8}$, then $\Delta \ge \min\big\{\frac{1-s}{8}, \frac{\gamma}{4(I(s)+4L_s)}\big\}$. Otherwise $\Delta \le \frac{1 - s}{8}$, and Theorem~\ref{thm:finite-n}(b) together with $D \le n$ and $\frac{2\ln 2}{n} \le \frac{\gamma}{2}$ forces
+\[
+I(s) + \gamma \le -\frac{1}{n}\ln p_s(P) \le I(s) + \big(2 I(s) + 8 L_s\big)\Delta + \frac{\gamma}{2},
+\]
+so $\Delta \ge \frac{\gamma}{4(I(s) + 4 L_s)}$. In either case, applying $(u + v)^3 \le 4(u^3 + v^3)$ for $u, v \ge 0$ gives
+\[
+\sigma^2 + 12\varepsilon = \big(\sigma^{2/3}\big)^3 + \big((12\varepsilon)^{1/3}\big)^3 \ge \frac{\Delta^3}{4} \ge c_0(s, \gamma).
+\]
+Applying Proposition~\ref{prop:conflict-id} to $P_n = \Unif(\mathcal{C}_n)$ yields the final statement.
+\end{IEEEproof}
+
+\begin{remark}[Asymptotic Specialization and Finite-$n$ Calibration]
+Theorem~\ref{thm:finite-n}(b) immediately recovers the asymptotic barrier: if $X^{(n)} \sim P_n$ on $S^{n-1}$ admits couplings to $Z^{(n)} = m_n + \sum_i U_{n,i}$ with $D_n \le n + o(n)$, $\E\|X^{(n)} - Z^{(n)}\|^2 = o(1)$, and $\sigma^2(Z^{(n)}) = o(1)$, then $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$. Equality is achieved by $P_n = \sigma_{n-1}$ coupled to $Z^{(n)} \sim \mathcal{N}(0, I_n/n)$ ($\varepsilon \le 2/n$, $\sigma^2 = 6/n$, $D = n$): evaluating the exact variational bound~\eqref{eq:finite-n-var} numerically at $s = \cos(\pi/4) = 1/\sqrt{2}$ ($I(s) = \frac{1}{2}\ln 2 \approx 0.34657$) yields finite-$n$ upper bounds $1.31359$, $0.59437$, and $0.44029$ at $n = 10^4$, $10^5$, and $10^6$, converging to $I(s)$ at the $O(n^{-1/3})$ rate.
+\end{remark}
+
+\section{Unconditional Permutation-Orbit, Sublinear-KL, and Weakly Dependent Barriers}\label{sec:barriers}
+
+We now apply Theorem~\ref{thm:finite-n} and Corollary~\ref{cor:dichotomy} to establish sharp barriers at $I(s)$ across three wide families of non-product distributions on $S^{n-1}$.
+
+\subsection{Universal Permutation-to-Product \texorpdfstring{$W_2$}{W2} Coupling and Unconditional Orbit Barrier}
+
+Constant-composition and permutation-modulation codes are built from permutation orbits of a seed vector $a \in S^{n-1}$. Because the coordinates of a random permutation are negatively correlated (sampled without replacement), permutation orbits are not product measures. The next lemma establishes a dimension-free $W_2$ coupling to the corresponding i.i.d.\ product law with no assumptions whatsoever on the alphabet size or structure of $a$.
+
+\begin{lemma}[Universal Permutation-to-Product $W_2$ Coupling]\label{lem:perm-w2}
+For every integer $n \ge 1$ and every unit vector $a = (a_1, \dots, a_n) \in S^{n-1}$, let $P_a \in \mathcal{P}(S^{n-1})$ be the uniform distribution on the permutation orbit $\{(a_{\pi(1)}, \dots, a_{\pi(n)}) : \pi \in S_n\}$, and let $Z_a = (Y_1, \dots, Y_n)$ have i.i.d.\ coordinates drawn uniformly from the multiset $\{a_1, \dots, a_n\}$. Then
+\begin{equation}\label{eq:perm-w2}
+W_2^2\big(P_a, \Law(Z_a)\big) \le 4\sqrt{2}\,\|a\|_\infty.
+\end{equation}
+The identical bound holds between the signed-permutation orbit $\tilde{P}_a$ of $(\epsilon_1 a_{\pi(1)}, \dots, \epsilon_n a_{\pi(n)})$ (with $\epsilon_j \stackrel{\text{i.i.d.}}{\sim} \Unif\{\pm 1\}$ independent of $\pi \sim \Unif(S_n)$) and the symmetrized i.i.d.\ vector $\tilde{Z}_a := (\epsilon_1 Y_1, \dots, \epsilon_n Y_n)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Sort the entries of $a$ in nondecreasing order as $\tilde{a}_1 \le \dots \le \tilde{a}_n$, and set $M := \|a\|_\infty$. Draw $Y_1, \dots, Y_n$ i.i.d.\ uniformly from $\{a_1, \dots, a_n\}$, let $Y_{(1)} \le \dots \le Y_{(n)}$ be their order statistics, and let $\pi \sim \Unif(S_n)$ be independent of $Y$. Define $X := (\tilde{a}_{\pi(1)}, \dots, \tilde{a}_{\pi(n)})$ and $Z := (Y_{(\pi(1))}, \dots, Y_{(\pi(n))})$. Clearly $X \sim P_a$; by exchangeability of $(Y_1, \dots, Y_n)$, $Z \stackrel{d}{=} Z_a$; and $\|X - Z\|^2 = \sum_{k=1}^n (\tilde{a}_k - Y_{(k)})^2$.
+
+Introduce the strictly increasing signed-square map $\psi(u) := \sign(u) u^2$. We claim that for all $x, y \in \R$,
+\begin{equation}\label{eq:signed-square}
+(x - y)^2 \le 2\big|\psi(x) - \psi(y)\big|.
+\end{equation}
+Indeed, if $x y \ge 0$, then $(x - y)^2 \le |x - y|(|x| + |y|) = |x^2 - y^2| = |\psi(x) - \psi(y)|$; if $x y < 0$, then $(x - y)^2 = (|x| + |y|)^2 \le 2(x^2 + y^2) = 2|\psi(x) - \psi(y)|$.
+
+Set $b_k := \psi(\tilde{a}_k)$ and $W_{(k)} := \psi(Y_{(k)})$, both nondecreasing sequences in $[-M^2, M^2]$. For each $t \in [-M^2, M^2]$, let $n G_n(t) := \#\{k : b_k \le t\}$ and $n \hat{G}_n(t) := \#\{i : \psi(Y_i) \le t\} = \#\{k : W_{(k)} \le t\} \sim \Bin(n, G_n(t))$. Because both sequences are sorted, for every fixed $t$ the differences $\1_{\{b_k \le t\}} - \1_{\{W_{(k)} \le t\}}$ share the same sign across all $k \in \{1, \dots, n\}$, whence
+\[
+\sum_{k=1}^n |b_k - W_{(k)}|
+= \int_{-M^2}^{M^2} \sum_{k=1}^n \big|\1_{\{b_k \le t\}} - \1_{\{W_{(k)} \le t\}}\big|\,dt
+= \int_{-M^2}^{M^2} \big|n \hat{G}_n(t) - n G_n(t)\big|\,dt.
+\]
+Applying~\eqref{eq:signed-square}, Tonelli's theorem, and Cauchy--Schwarz gives
+\begin{align*}
+\E\|X - Z\|^2
+&\le 2\int_{-M^2}^{M^2} \E\big|n\hat{G}_n(t) - n G_n(t)\big|\,dt \\
+&\le 2\int_{-M^2}^{M^2} \sqrt{\Var(n\hat{G}_n(t))}\,dt
+ = 2\int_{-M^2}^{M^2} \sqrt{n G_n(t)(1 - G_n(t))}\,dt.
+\end{align*}
+Let $S_+ := \sum_{a_k > 0} a_k^2$ and $S_- := \sum_{a_k < 0} a_k^2$, so $S_+ + S_- = \|a\|^2 = 1$. For $t \in (0, M^2]$, Markov's inequality yields $n(1 - G_n(t)) = \#\{k : a_k > 0,\; a_k^2 > t\} \le S_+/t$, hence $\sqrt{n G_n(t)(1 - G_n(t))} \le \sqrt{S_+/t}$. Symmetrically, for $t \in [-M^2, 0)$, $n G_n(t) = \#\{k : a_k < 0,\; a_k^2 \ge |t|\} \le S_-/|t|$, hence $\sqrt{n G_n(t)(1 - G_n(t))} \le \sqrt{S_-/|t|}$. Integrating both halves gives
+\[
+\E\|X - Z\|^2 \le 2\!\left(\sqrt{S_+}\int_0^{M^2}\frac{dt}{\sqrt{t}} + \sqrt{S_-}\int_{-M^2}^0\frac{dt}{\sqrt{|t|}}\right)
+= 4 M(\sqrt{S_+} + \sqrt{S_-}) \le 4\sqrt{2}\,M,
+\]
+using $\sqrt{S_+} + \sqrt{S_-} \le \sqrt{2(S_+ + S_-)} = \sqrt{2}$. For signed permutations, multiplying both $X$ and $Z$ coordinatewise by the same independent i.i.d.\ Rademacher vector $\epsilon = (\epsilon_1, \dots, \epsilon_n)$ preserves Euclidean distance identically while achieving marginals $\tilde{P}_a$ and $\Law(\tilde{Z}_a)$.
+\end{IEEEproof}
+
+\begin{remark}[Order-Sharpness of Lemma~\ref{lem:perm-w2}]
+For the balanced Rademacher vector $a = (\pm 1/\sqrt{n}, \dots, \pm 1/\sqrt{n}) \in S^{n-1}$ ($\|a\|_\infty = n^{-1/2}$), the number of $+1/\sqrt{n}$ entries in $Z_a$ differs from $n/2$ by $\Theta(\sqrt{n})$, each mismatch costing squared error $(2/\sqrt{n})^2 = 4/n$, so $W_2^2(P_a, \Law(Z_a)) = \Theta(n^{-1/2}) = \Theta(\|a\|_\infty)$ (numerically $0.0688$ vs.\ $4\sqrt{2}\,n^{-1/2} = 0.2530$ at $n = 500$). Thus the linear dependence on $\|a\|_\infty$ in~\eqref{eq:perm-w2} is order-optimal.
+\end{remark}
+
+Lemma~\ref{lem:perm-w2} handles every vector with small $\|a\|_\infty$. To eliminate $\|a\|_\infty = o(1)$ completely and obtain a \emph{uniform, unconditional} barrier over all $a \in S^{n-1}$, we match the finitely many heavy coordinates directly.
+
+\begin{theorem}[Unconditional Permutation-Orbit and Sublinear-R\'enyi-Mixture Barrier]\label{thm:orbits}
+Fix $s \in (0, 1)$.
+\begin{enumerate}
+  \item[(a)] \emph{Uniform unconditional barrier for permutation orbits:}
+  \begin{equation}\label{eq:uncond-perm}
+  \limsup_{n \to \infty} \sup_{a \in S^{n-1}} \left(-\frac{1}{n}\ln p_s(P_a)\right) \le I(s),
+  \end{equation}
+  and the identical uniform bound holds for all signed-permutation orbits $\tilde{P}_a$.
+  \item[(b)] \emph{Sublinear-R\'enyi-entropy mixtures:} Let $P_n = \sum_{\alpha \in \mathcal{A}_n} w_{n, \alpha} P_{n, \alpha}$ be any countable convex combination of laws on $S^{n-1}$ satisfying $\limsup_{n\to\infty} \sup_{\alpha \in \mathcal{A}_n} (-n^{-1}\ln p_s(P_{n, \alpha})) \le I(s)$ (in particular, any discrete mixture of permutation or signed-permutation orbits). If the R\'enyi-2 entropy of the mixing weights satisfies $H_2(w_n) := -\ln\big(\sum_{\alpha \in \mathcal{A}_n} w_{n, \alpha}^2\big) = o(n)$ (in particular, any mixture of $e^{o(n)}$ orbits), then
+  \begin{equation}\label{eq:mixture-barrier}
+  \limsup_{n \to \infty} -\frac{1}{n}\ln p_s(P_n) \le I(s).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Fix any $\eta_0 \in (0, 1)$ small enough that, setting $\tilde{\eta} := \eta_0 / \sqrt{(1 - s)/2}$, we have $(8\tilde{\eta}^2)^{1/3} + (48\sqrt{2}\,\tilde{\eta})^{1/3} < \frac{1 - s}{16}$. Consider any $n > 2\eta_0^{-2}$ and any $a \in S^{n-1}$. Partition $\{1, \dots, n\}$ into heavy indices $H := \{i : |a_i| > \eta_0\}$ and light indices $H^c$. Since $\sum_i a_i^2 = 1$, the cardinality $L := |H|$ satisfies $L < \eta_0^{-2} < n/2$, so $n' := n - L > n/2$. Put $\alpha := \sum_{i \in H} a_i^2 \in [0, 1]$.
+
+Let $X = (a_{\pi(1)}, \dots, a_{\pi(n)})$ and $Y = (a_{\sigma(1)}, \dots, a_{\sigma(n)})$ be independent draws from $P_a$, where $\pi, \sigma \stackrel{\text{i.i.d.}}{\sim} \Unif(S_n)$. Let $\mathcal{E}$ be the heavy-matching event that $\pi^{-1}(i) = \sigma^{-1}(i)$ for every $i \in H$. Given $\pi$, $\sigma^{-1}$ maps $H$ uniformly to an injective $L$-tuple in $\{1, \dots, n\}$, so
+\[
+\Prob(\mathcal{E}) = \frac{(n - L)!}{n!} \ge n^{-L} \ge n^{-\eta_0^{-2}}.
+\]
+On $\mathcal{E}$, the heavy slots contribute $\sum_{j \in \pi^{-1}(H)} X_j Y_j = \sum_{i \in H} a_i^2 = \alpha$ deterministically. We distinguish two cases:
+\begin{itemize}
+  \item \emph{Case 1: $1 - \alpha < (1 - s)/2$.} By Cauchy--Schwarz on the remaining slots, $\big|\sum_{j \notin \pi^{-1}(H)} X_j Y_j\big| \le 1 - \alpha$, so on $\mathcal{E}$ we have $X \cdot Y \ge \alpha - (1 - \alpha) = 2\alpha - 1 > s$ deterministically. Hence $p_s(P_a) \ge \Prob(\mathcal{E}) \ge n^{-\eta_0^{-2}}$, giving
+  \[
+  -\frac{1}{n}\ln p_s(P_a) \le \frac{\eta_0^{-2}\ln n}{n}.
+  \]
+  \item \emph{Case 2: $1 - \alpha \ge (1 - s)/2 > 0$.} Define the normalized light vector $\hat{b} := (a_i)_{i \in H^c} / \sqrt{1 - \alpha} \in S^{n'-1}$, which obeys $\|\hat{b}\|_\infty \le \eta_0 / \sqrt{1 - \alpha} \le \tilde{\eta}$. Conditioned on $\mathcal{E}$, the light subvectors rescaled by $(1 - \alpha)^{-1/2}$ form two independent draws $(\hat{X}, \hat{Y})$ from $P_{\hat{b}}$ on $S^{n'-1}$, and $X \cdot Y = \alpha + (1 - \alpha)(\hat{X} \cdot \hat{Y}) > s$ holds if and only if $\hat{X} \cdot \hat{Y} > \frac{s - \alpha}{1 - \alpha}$. Because $\frac{s - \alpha}{1 - \alpha} = s - \frac{\alpha(1 - s)}{1 - \alpha} \le s$, we have
+  \[
+  p_s(P_a) \ge \Prob(\mathcal{E})\,p_s(P_{\hat{b}}) \ge n^{-\eta_0^{-2}}\,p_s(P_{\hat{b}}).
+  \]
+  Now couple $\hat{X} \sim P_{\hat{b}}$ to the i.i.d.\ product vector $Z_{\hat{b}} = (Y_1, \dots, Y_{n'})$ via Lemma~\ref{lem:perm-w2}, so $\varepsilon := \E\|\hat{X} - Z_{\hat{b}}\|^2 \le 4\sqrt{2}\,\tilde{\eta}$. Let $\mu := \frac{1}{n'}\sum_{i=1}^{n'} \hat{b}_i$ and $v := \frac{1}{n'}\sum_{i=1}^{n'} (\hat{b}_i - \mu)^2 = \frac{1}{n'} - \mu^2 \le \frac{1}{n'}$. Decompose $Z_{\hat{b}} = m + \sum_{j=1}^{n'} U_j$ with $m = (\mu, \dots, \mu)$ and $U_j = (Y_j - \mu)e_j$. Here $D \le n'$, $C_j = v e_j e_j^\top$ are pairwise orthogonal ($\sum_{j < \ell} \tr(C_j C_\ell) = 0$), $m^\top C m = v\|m\|^2 = v n'\mu^2 \le \frac{1}{n'}$, and since $|Y_j - \mu| \le 2\tilde{\eta}$,
+  \[
+  \sum_{j=1}^{n'} \E\|U_j\|^4 = n'\E\big[(Y_1 - \mu)^4\big] \le 4\tilde{\eta}^2\, n' v \le 4\tilde{\eta}^2.
+  \]
+  Thus $\sigma^2(Z_{\hat{b}}) \le \frac{8}{n'} + 8\tilde{\eta}^2 \le \frac{16}{n} + 8\tilde{\eta}^2$. For all sufficiently large $n$ (depending only on $s$ and $\eta_0$, not on $a$), $\Delta_n(\tilde{\eta}) := (\frac{16}{n} + 8\tilde{\eta}^2)^{1/3} + (48\sqrt{2}\,\tilde{\eta})^{1/3} \le \frac{1 - s}{8}$. Applying Theorem~\ref{thm:finite-n}(b) to $P_{\hat{b}}$ in dimension $n' \le n$ gives
+  \[
+  -\frac{1}{n}\ln p_s(P_a) \le \frac{\eta_0^{-2}\ln n}{n} + I(s) + \big(2 I(s) + 8 L_s\big)\Delta_n(\tilde{\eta}) + \frac{2\ln 2}{n}.
+  \]
+\end{itemize}
+Because both cases are bounded independently of $a \in S^{n-1}$, taking $\sup_{a \in S^{n-1}}$, then $\limsup_{n\to\infty}$, yields
+\[
+\limsup_{n \to \infty} \sup_{a \in S^{n-1}} \left(-\frac{1}{n}\ln p_s(P_a)\right)
+\le I(s) + \big(2 I(s) + 8 L_s\big)\!\left((8\tilde{\eta}^2)^{1/3} + (48\sqrt{2}\,\tilde{\eta})^{1/3}\right).
+\]
+Letting $\eta_0 \downarrow 0$ (so $\tilde{\eta} \downarrow 0$) proves~\eqref{eq:uncond-perm}. For signed-permutation orbits $\tilde{P}_a$, requiring the random signs on the heavy slots to match as well multiplies $\Prob(\mathcal{E})$ by $2^{-L}$, giving $\Prob(\mathcal{E}_{\mathrm{sgn}}) \ge (2n)^{-\eta_0^{-2}}$, while $\tilde{Z}_{\hat{b}}$ is centered with $m = 0$, $\sigma^2 \le 2\tilde{\eta}^2$, and $\varepsilon \le 4\sqrt{2}\,\tilde{\eta}$ by Lemma~\ref{lem:perm-w2}; the exact same conclusion follows.
+
+\emph{Part (b):} Expanding $P_n \otimes P_n$ and dropping off-diagonal terms gives
+\begin{align*}
+p_s(P_n)
+&= \sum_{\alpha, \beta \in \mathcal{A}_n} w_{n,\alpha} w_{n,\beta}\,(P_{n,\alpha} \otimes P_{n,\beta})\{x \cdot y > s\} \\
+&\ge \sum_{\alpha \in \mathcal{A}_n} w_{n,\alpha}^2\, p_s(P_{n,\alpha})
+ \ge e^{-H_2(w_n)}\inf_{\alpha \in \mathcal{A}_n} p_s(P_{n,\alpha}).
+\end{align*}
+Taking $-\frac{1}{n}\ln$ yields $-\frac{1}{n}\ln p_s(P_n) \le \frac{1}{n}H_2(w_n) + \sup_{\alpha \in \mathcal{A}_n} \big(-\frac{1}{n}\ln p_s(P_{n,\alpha})\big)$, and letting $n \to \infty$ proves~\eqref{eq:mixture-barrier}.
+\end{IEEEproof}
+
+\subsection{Sublinear-KL and Talagrand \texorpdfstring{$T_2$}{T2}-Perturbation Barrier}
+
+Next, we turn to non-parametric perturbations of uniform measure $\sigma_{n-1}$ and of general reference laws satisfying Talagrand's quadratic transportation inequality $T_2$~\cite{Talagrand1996,GozlanLeonard2010}. Recall that a measure $P_0 \in \mathcal{P}(\R^n)$ satisfies $T_2(c)$ ($c > 0$) if $W_2^2(Q, P_0) \le 2 c\,\DKL(Q \| P_0)$ for every $Q \in \mathcal{P}(\R^n)$.
+
+\begin{theorem}[Sublinear-KL and Talagrand $T_2$-Perturbation Barrier]\label{thm:kl-t2}
+Fix $s \in (0, 1)$ and let $\gamma_n := \mathcal{N}(0, I_n/n)$.
+\begin{enumerate}
+  \item[(a)] \emph{Radial Gaussianization and sublinear-KL barrier:} For every $n \ge 2$ and every $P \in \mathcal{P}(S^{n-1})$ with $\delta := n^{-1}\DKL(P \| \sigma_{n-1}) < \infty$,
+  \begin{equation}\label{eq:radial-w2}
+  W_2(P, \gamma_n) \le \sqrt{\frac{2}{n}} + \sqrt{2\delta}.
+  \end{equation}
+  Consequently, whenever $\DKL(P_n \| \sigma_{n-1}) = o(n)$,
+  \begin{equation}\label{eq:sublinear-kl-barrier}
+  \limsup_{n \to \infty} -\frac{1}{n}\ln p_s(P_n) \le I(s),
+  \end{equation}
+  with finite-$n$ excess $O_s(\delta^{1/3} + n^{-1/3})$. Conversely, if $P \in \mathcal{P}(S^{n-1})$ satisfies $-\frac{1}{n}\ln p_s(P) \ge I(s) + \gamma$ for $\gamma > 0$ and $n \ge \frac{4\ln 2}{\gamma}$, then with $c_0(s, \gamma) = \Omega_s(\gamma^3)$ from~\eqref{eq:dichotomy},
+  \begin{equation}\label{eq:kl-converse}
+  \DKL(P \| \sigma_{n-1}) \ge \frac{c_0(s, \gamma)}{48}\,n - \frac{9}{8}.
+  \end{equation}
+  \item[(b)] \emph{General $T_2(C/n)$ perturbations:} Let $Z_0^{(n)} \sim P_0^{(n)}$ on $\R^n$ admit independent-summand decompositions $Z_0^{(n)} = m_n + \sum_{i=1}^{k_n} U_{n,i}$ with $D_n \le n + o(n)$, $\E\|Z_0^{(n)}\|^2 = 1 + o(1)$, and $\sigma^2(Z_0^{(n)}) = o(1)$, and suppose $P_0^{(n)}$ satisfies $T_2(C/n)$ for a constant $C > 0$ independent of $n$. Then for \emph{any} sequence $\tilde{P}_n \in \mathcal{P}(\R^n)$ with $\DKL(\tilde{P}_n \| P_0^{(n)}) = o(n)$, radially normalizing $\tilde{Z}_n \sim \tilde{P}_n$ to $X_n := \tilde{Z}_n / \|\tilde{Z}_n\| \in S^{n-1}$ (mapping $0$ to any fixed unit vector $e_1$) yields
+  \begin{equation}\label{eq:t2-barrier}
+  \limsup_{n \to \infty} -\frac{1}{n}\ln p_s\big(\Law(X_n)\big) \le I(s).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Let $X \sim P$ and let $R \sim \chi_n/\sqrt{n}$ be independent of $X$, setting $\tilde{X} := R X \in \R^n$. If $U \sim \sigma_{n-1}$ is independent of $R$, then $R U \sim \gamma_n$. Because $(r, u) \mapsto r u$ is a measurable bijection from $(0, \infty) \times S^{n-1}$ onto $\R^n \setminus \{0\}$ and $\Prob(R = 0) = 0$, invariance of relative entropy under measurable bijections gives
+\[
+\DKL\big(\Law(\tilde{X}) \,\|\, \gamma_n\big) = \DKL\big(\Law(R, X) \,\|\, \Law(R, U)\big) = \DKL(P \| \sigma_{n-1}) = \delta n.
+\]
+By Talagrand's Gaussian transportation inequality~\cite{Talagrand1996}, standard $\mathcal{N}(0, I_n)$ satisfies $T_2(1)$, so rescaling by $n^{-1/2}$ shows that $\gamma_n = \mathcal{N}(0, I_n/n)$ satisfies $T_2(1/n)$. Hence
+\[
+W_2\big(\Law(\tilde{X}), \gamma_n\big) \le \sqrt{\frac{2}{n}\DKL\big(\Law(\tilde{X}) \,\|\, \gamma_n\big)} = \sqrt{2\delta}.
+\]
+On the other hand, since $R > 0$ almost surely implies $|R - 1| = |R^2 - 1|/(R + 1) \le |R^2 - 1|$, the radial coupling $(X, \tilde{X})$ satisfies
+\begin{align*}
+W_2^2\big(P, \Law(\tilde{X})\big)
+&\le \E\|X - \tilde{X}\|^2 = \E\big[(R - 1)^2\big] \\
+&\le \E\big[(R^2 - 1)^2\big] = \Var(\chi_n^2/n) = \frac{2}{n}.
+\end{align*}
+Applying the triangle inequality for $W_2$ establishes~\eqref{eq:radial-w2}.
+
+Now decompose $Z \sim \gamma_n$ into $n$ independent coordinate summands $U_i = Z_i e_i$ with $Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1/n)$. Then $m = 0$, $D = n$, $\sum_{i<j}\tr(C_i C_j) = 0$, and $\sum_{i=1}^n \E\|U_i\|^4 = n \cdot \frac{3}{n^2} = \frac{3}{n}$, so $\sigma^2(\gamma_n) = \frac{6}{n}$. With $\varepsilon = W_2^2(P, \gamma_n) \le (\sqrt{2/n} + \sqrt{2\delta})^2 \le \frac{4}{n} + 4\delta$, Theorem~\ref{thm:finite-n}(b) immediately yields~\eqref{eq:sublinear-kl-barrier} with excess $O_s(\delta^{1/3} + n^{-1/3})$. Under the hypothesis of~\eqref{eq:kl-converse}, Corollary~\ref{cor:dichotomy} forces
+\[
+c_0(s, \gamma) \le \sigma^2(\gamma_n) + 12\varepsilon \le \frac{6}{n} + 12\!\left(\frac{4}{n} + 4\delta\right) = \frac{54}{n} + 48\delta,
+\]
+and multiplying by $n/48$ gives $\DKL(P \| \sigma_{n-1}) = n\delta \ge \frac{c_0(s, \gamma)}{48} n - \frac{9}{8}$.
+
+\emph{Part (b):} By $T_2(C/n)$, there exists a coupling $(\tilde{Z}_n, Z_0^{(n)})$ satisfying $\E\|\tilde{Z}_n - Z_0^{(n)}\|^2 \le (2C/n)\DKL(\tilde{P}_n \| P_0^{(n)}) = o(1)$. By the final assertion of Lemma~\ref{lem:variance}, $\Var(\|Z_0^{(n)}\|^2) \le \sigma^2(Z_0^{(n)}) = o(1)$, and therefore
+\begin{align*}
+\E\big[(1 - \|Z_0^{(n)}\|)^2\big]
+&\le \E\big[(1 - \|Z_0^{(n)}\|^2)^2\big] \\
+&= \Var(\|Z_0^{(n)}\|^2) + \big(\E\|Z_0^{(n)}\|^2 - 1\big)^2 = o(1).
+\end{align*}
+For every $v \in \R^n$, writing $\hat{v} := v/\|v\|$ for $v \neq 0$ and $\hat{0} := e_1$, the identity $\|\hat{v} - v\| = |1 - \|v\||$ holds everywhere. Hence by the triangle inequality,
+\begin{align*}
+\|X_n - Z_0^{(n)}\|
+&\le \|X_n - \tilde{Z}_n\| + \|\tilde{Z}_n - Z_0^{(n)}\|
+ = \big|1 - \|\tilde{Z}_n\|\big| + \|\tilde{Z}_n - Z_0^{(n)}\| \\
+&\le \big|1 - \|Z_0^{(n)}\|\big| + 2\|\tilde{Z}_n - Z_0^{(n)}\|,
+\end{align*}
+so $\E\|X_n - Z_0^{(n)}\|^2 \le 2\E[(1 - \|Z_0^{(n)}\|)^2] + 8\E\|\tilde{Z}_n - Z_0^{(n)}\|^2 = o(1)$. Applying Theorem~\ref{thm:finite-n}(b) to $(X_n, Z_0^{(n)})$ proves~\eqref{eq:t2-barrier}.
+\end{IEEEproof}
+
+\begin{remark}[Unbounded $T_2$-Conditioned Linear Maps]\label{rem:linear-maps}
+Because $T_2$ tensorizes over independent products without constant loss and an $L$-Lipschitz map pushes $T_2(c)$ forward to $T_2(L^2 c)$~\cite{Talagrand1996,GozlanLeonard2010}, Theorem~\ref{thm:kl-t2}(b) applies immediately to any linear image $Z_0^{(n)} = A_n \xi / s_n$, where $\xi = (\xi_1, \dots, \xi_n)$ has independent (possibly unbounded) coordinates each satisfying $T_2(c_0)$ with uniformly bounded fourth moments (for example, Gaussian or strongly log-concave coordinates), $A_n \in \R^{n \times n}$ has bounded operator norm $\|A_n\|_\op \le M$, and $s_n := (\E\|A_n \xi\|^2)^{1/2} = \Theta(\sqrt{n})$. Indeed, $Z_0^{(n)}$ satisfies $T_2(c_0 M^2 / s_n^2) = T_2(O(1/n))$, decomposes into $n$ rank-$\le 1$ column summands $U_{n,j} = (\xi_j - \E\xi_j) A_n e_j / s_n$, and has $\sigma^2(Z_0^{(n)}) = O(1/n)$. Moreover, conditioning on any event $E_n$ of probability $e^{-o(n)}$ satisfies $\DKL(P_0^{(n)}(\cdot \mid E_n) \| P_0^{(n)}) = -\ln P_0^{(n)}(E_n) = o(n)$, so Theorem~\ref{thm:kl-t2}(b) covers both arbitrary $o(n)$-KL tilts and $e^{-o(n)}$-event conditioning without boundedness restrictions.
+\end{remark}
+
+\subsection{Weakly Dependent Extension: \texorpdfstring{$m_n$}{m\_n}-Dependent and \texorpdfstring{$\beta$}{beta}-Mixing Sequences}
+
+For a random vector $Z^{(n)} = (Z_{n,1}, \dots, Z_{n,n}) \in \R^n$ and integers $1 \le a \le b \le n$, write $\mathcal{F}_a^b := \sigma(Z_{n,a}, \dots, Z_{n,b})$. Recall that $Z^{(n)}$ is \emph{$m_n$-dependent} if $\mathcal{F}_1^t$ and $\mathcal{F}_{t + m_n + 1}^n$ are independent for every $1 \le t < n - m_n$, and define the \emph{$\beta$-mixing (absolute regularity) coefficient} at gap length $\ell \ge 1$ by
+\begin{multline}\label{eq:beta-def}
+\beta_n(\ell) := \max_{1 \le t < n - \ell} d_{\mathrm{TV}}\!\Big(\Law(Z_{n, 1:t}, Z_{n, t+\ell+1:n}), \\
+\Law(Z_{n, 1:t}) \otimes \Law(Z_{n, t+\ell+1:n})\Big),
+\end{multline}
+where $d_{\mathrm{TV}}(\mu, \nu) := \sup_A |\mu(A) - \nu(A)|$. Combining Theorem~\ref{thm:finite-n} with blocking and Berbee's coupling lemma~\cite{Berbee1979} extends the Shannon barrier to weakly dependent sequences.
+
+\begin{theorem}[Weakly Dependent Barrier]\label{thm:mixing}
+Fix $s \in (0, 1)$. Let $Z^{(n)} = (Z_{n,1}, \dots, Z_{n,n}) \in \R^n$ be centered with $\E\|Z^{(n)}\|^2 = 1 + o(1)$, $\max_i \E[Z_{n,i}^2] \le K_1 / n$, and $\max_i \E[Z_{n,i}^4] \le K_2 / n^2$ for constants $K_1, K_2 > 0$. Suppose $X^{(n)} \sim P_n$ on $S^{n-1}$ satisfies $W_2(P_n, \Law(Z^{(n)})) \to 0$.
+\begin{enumerate}
+  \item[(a)] If $Z^{(n)}$ is $m_n$-dependent with $m_n = o(n)$, then $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$.
+  \item[(b)] If $\max_i |Z_{n,i}| \le K_3/\sqrt{n}$ almost surely for a constant $K_3 > 0$, and there exist integers $1 \le m_n \le B_n \le n$ with $m_n / B_n \to 0$, $B_n / n \to 0$, and $(n/B_n)\beta_n(m_n) \to 0$, then $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Choose block length $B_n := \max\big(1, \lceil\sqrt{m_n n}\rceil\big)$, so that $m_n / B_n \to 0$ and $B_n / n \to 0$. Partition $\{1, \dots, n\}$ into alternating contiguous blocks $I_1, \dots, I_K$ of length $B_n$ and gaps $J_1, \dots, J_K$ of length $m_n$, where $K := \lfloor n / (B_n + m_n) \rfloor \le n/B_n$, plus a final remainder of length strictly less than $B_n + m_n$. Let $U_j \in \R^n$ be the coordinate restriction of $Z^{(n)}$ to $I_j$ (zero outside $I_j$) and set $Z' := \sum_{j=1}^K U_j$.
+
+Because each block $I_j$ is separated from $I_1 \cup \dots \cup I_{j-1}$ by a gap of $m_n$ indices, induction on $j$ shows that $U_1, \dots, U_K$ are mutually independent and centered. Their supports lie in pairwise orthogonal subspaces of dimension $B_n$, so $D(Z') \le K B_n \le n$ and $\sum_{j < \ell} \tr(C_j C_\ell) = 0$. The dropped coordinates contribute at most $K m_n + B_n + m_n$ indices, giving
+\[
+\E\|Z^{(n)} - Z'\|^2 = \sum_{i \notin \bigcup_j I_j} \E[Z_{n,i}^2]
+\le (K m_n + B_n + m_n)\frac{K_1}{n}
+\le K_1\!\left(\frac{m_n}{B_n} + \frac{B_n}{n} + \frac{m_n}{n}\right) = o(1).
+\]
+By Cauchy--Schwarz on each block, $\|U_j\|^4 = (\sum_{i \in I_j} Z_{n,i}^2)^2 \le B_n \sum_{i \in I_j} Z_{n,i}^4$, whence
+\[
+\sigma^2(Z') = 2\sum_{j=1}^K \E\|U_j\|^4 \le 2 B_n \sum_{i=1}^n \E[Z_{n,i}^4] \le \frac{2 K_2 B_n}{n} = o(1).
+\]
+Since $W_2(P_n, \Law(Z')) \le W_2(P_n, \Law(Z^{(n)})) + (\E\|Z^{(n)} - Z'\|^2)^{1/2} = o(1)$, Theorem~\ref{thm:finite-n}(b) completes the proof.
+
+\emph{Part (b):} Construct the same blocks $U_1, \dots, U_K$ and sum $Z' = \sum_{j=1}^K U_j$ using the given $(B_n, m_n)$. By induction using Berbee's coupling lemma~\cite[Sec.~4.2]{Berbee1979}, there exist mutually independent random vectors $\tilde{U}_1, \dots, \tilde{U}_K$ on a common probability space with $\tilde{U}_j \stackrel{d}{=} U_j$ for each $j$ such that
+\[
+\Prob(\exists\, j : U_j \neq \tilde{U}_j) \le \sum_{j=2}^K \beta_n(m_n) = (K - 1)\beta_n(m_n) \le \frac{n}{B_n}\beta_n(m_n) = o(1).
+\]
+Set $\tilde{Z}' := \sum_{j=1}^K \tilde{U}_j$. Because $|Z_{n,i}| \le K_3/\sqrt{n}$ almost surely, both $\|Z'\|$ and $\|\tilde{Z}'\|$ are bounded almost surely by $K_3$, so $\|Z' - \tilde{Z}'\|^2 \le 4 K_3^2\,\1_{\{\exists j : U_j \neq \tilde{U}_j\}}$, giving $\E\|Z' - \tilde{Z}'\|^2 \le 4 K_3^2 (n/B_n)\beta_n(m_n) = o(1)$. Since $\tilde{U}_1, \dots, \tilde{U}_K$ are mutually independent, centered, supported on pairwise orthogonal subspaces of dimension $B_n$, and share the exact marginals of $U_1, \dots, U_K$, we have $D(\tilde{Z}') \le n$, $\sigma^2(\tilde{Z}') \le 2 K_2 B_n / n = o(1)$, and $W_2(P_n, \Law(\tilde{Z}')) = o(1)$ by the triangle inequality. Theorem~\ref{thm:finite-n}(b) yields $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$.
+\end{IEEEproof}
+
+For example, any bounded stationary geometrically ergodic Markov chain ($\beta_n(\ell) \le C e^{-c\ell}$) satisfies Theorem~\ref{thm:mixing}(b) with $m_n = \lceil (2/c)\ln n \rceil$ and $B_n = \lfloor\sqrt{n}\rfloor$, giving $(n/B_n)\beta_n(m_n) \le C n^{-3/2} \to 0$.
+
+\section{All-Angle Counterexample to the Large-Deviation Distance-Spectrum Formula}\label{sec:chang}
+
+One might ask whether the entropy-coupling machinery of Sections~\ref{sec:prelim}--\ref{sec:barriers} could be bypassed by replacing $p_s(P)$ with its optimized Chernoff exponent, as proposed in the general large-deviation block-code formula of Chang \emph{et al.}~\cite[Theorem~3, (66)--(68)]{ChangChenTanWangHan2018v2}. We show here that this general formula fails across the \emph{entire} acute angular range $\theta \in (0, \pi/2)$: a simple clipping modification of geodesic angular distance leaves $M(n, \theta)$ completely invariant while collapsing the proposed rate functional arbitrarily close to zero.
+
+Recall the setting of~\cite[Theorem~3, (66)--(68)]{ChangChenTanWangHan2018v2}: on a product alphabet $\mathcal{X}^n$ equipped with a nonnegative symmetric block distance $d_n(x^n, y^n) = n B_n(x^n, y^n)$ vanishing on the diagonal with bounded normalized distance $B_n \in [0, B_{\max}]$, let $M^*(n, \theta)$ denote the maximum cardinality of a code in $\mathcal{X}^n$ with pairwise distance $d_n(x^n, y^n) \ge n\theta$. The large-deviation rate functional of~\cite[(68)]{ChangChenTanWangHan2018v2} is
+\begin{equation}\label{eq:chang-Jn}
+J_n(P) := \inf_{a \le \theta} I_n(a; P),
+\qquad
+I_n(a; P) := \sup_{\tau \in \R}\!\left\{\tau a - \frac{1}{n}\ln\E_{P^{\otimes 2}}\!\left[e^{n\tau B_n(X, Y)}\right]\right\},
+\end{equation}
+and~\cite[Theorem~3, (66)--(67)]{ChangChenTanWangHan2018v2} asserts that $\liminf_{n\to\infty} n^{-1}\ln M^*(n, \theta) = \liminf_{n\to\infty} \sup_P J_n(P)$ (and similarly for $\limsup$).
+
+\begin{theorem}[All-Angle Collapse of the Large-Deviation Rate Functional]\label{thm:chang-collapse}
+Fix any angle $\theta \in (0, \pi/2)$ and any $\varepsilon > 0$. Define the radial projection $\rho : [-1, 1]^n \to S^{n-1}$ by $\rho(x) := x/\|x\|$ for $x \neq 0$ and $\rho(0) := e_1$, and define the bounded normalized distance on $[-1, 1]^n$ by
+\begin{equation}\label{eq:clipped-dist}
+B_\varepsilon(x, y) := \min\!\big(D(\rho(x), \rho(y)),\; (1 + \varepsilon)\theta\big) \in \big[0, (1 + \varepsilon)\theta\big],
+\end{equation}
+with block distance $d_n(x, y) := n B_\varepsilon(x, y)$. Then:
+\begin{enumerate}
+  \item[(a)] The maximum code size in $[-1, 1]^n$ at distance threshold $n\theta$ equals $M(n, \theta)$ identically for every $n \ge 2$, and therefore satisfies $\liminf_{n\to\infty} n^{-1}\ln M^*(n, \theta) \ge -\ln\sin\theta > 0$.
+  \item[(b)] For every $n \ge 2$ and every Borel probability measure $P$ on $[-1, 1]^n$, the rate functional~\eqref{eq:chang-Jn} obeys
+  \begin{equation}\label{eq:chang-upper-finite}
+  \sup_{P \in \mathcal{P}([-1,1]^n)} J_n(P) \le \frac{\varepsilon}{\frac{1}{2} + \varepsilon}\cdot\frac{1}{n}\ln M\!\left(n, \frac{\theta}{2}\right),
+  \end{equation}
+  and asymptotically,
+  \begin{equation}\label{eq:chang-collapse}
+  \limsup_{n \to \infty} \sup_{P \in \mathcal{P}([-1,1]^n)} J_n(P)
+  \le \frac{\varepsilon}{\frac{1}{2} + \varepsilon}\left(-\ln\sin\frac{\theta}{4}\right)
+  \xrightarrow{\;\varepsilon \downarrow 0\;} 0.
+  \end{equation}
+\end{enumerate}
+In particular, whenever $0 < \varepsilon < \frac{-\ln\sin\theta}{2(-\ln\sin(\theta/4))}$, both the $\liminf$ and $\limsup$ rate identities of~\cite[Theorem~3, (66)--(68)]{ChangChenTanWangHan2018v2} fail strictly, with an arbitrarily large multiplicative gap as $\varepsilon \downarrow 0$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1: Exact code-size preservation and cap-volume asymptotics.} Clearly $B_\varepsilon$ is symmetric, nonnegative, vanishes on the diagonal, and satisfies $0 \le B_\varepsilon \le (1 + \varepsilon)\theta$. Moreover, $B_\varepsilon(x, y) \ge \theta \iff D(\rho(x), \rho(y)) \ge \theta$. Because $S^{n-1} \subset [-1, 1]^n$ and $\rho(u) = u$ for all $u \in S^{n-1}$, $\rho$ maps $[-1, 1]^n$ surjectively onto $S^{n-1}$, so the maximum code size in $[-1, 1]^n$ at threshold $n\theta$ is identically $M(n, \theta)$.
+
+For any $\alpha \in (0, \pi/2)$, the normalized surface area of a geodesic cap $C(u, \alpha) := \{v \in S^{n-1} : D(u, v) < \alpha\}$ is
+\[
+\sigma_{n-1}\big(C(u, \alpha)\big) = \frac{\int_0^\alpha \sin^{n-2} t\,dt}{2\int_0^{\pi/2} \sin^{n-2} t\,dt}.
+\]
+The numerator is at most $\alpha\sin^{n-2}\alpha$, while for any $\delta \in (0, \alpha)$, restricting to $[\alpha - \delta, \alpha]$ and $[\pi/2 - \delta, \pi/2]$ gives $\int_0^\alpha \sin^{n-2} t\,dt \ge \delta\sin^{n-2}(\alpha - \delta)$ and $\int_0^{\pi/2} \sin^{n-2} t\,dt \ge \delta\cos^{n-2}\delta$. Taking $\frac{1}{n}\ln$, letting $n \to \infty$, and then $\delta \downarrow 0$ yields $\lim_{n\to\infty} n^{-1}\ln \sigma_{n-1}(C(u, \alpha)) = \ln\sin\alpha$. Covering $S^{n-1}$ by radius-$\theta$ caps centered at a maximal $\theta$-code gives $M(n, \theta)\,\sigma_{n-1}(C(e_1, \theta)) \ge 1$, proving $\liminf_{n\to\infty} n^{-1}\ln M(n, \theta) \ge -\ln\sin\theta$ (Part~(a)). Likewise, open caps of radius $\theta/4$ centered at a $(\theta/2)$-code are pairwise disjoint, so $M(n, \theta/2)\,\sigma_{n-1}(C(e_1, \theta/4)) \le 1$, yielding
+\begin{equation}\label{eq:L-half-ub}
+\limsup_{n \to \infty} L_n \le -\ln\sin\frac{\theta}{4}, \qquad L_n := \frac{1}{n}\ln M\!\left(n, \frac{\theta}{2}\right).
+\end{equation}
+
+\emph{Step 2: Exact Chernoff reduction of $J_n(P)$.} Fix any $P \in \mathcal{P}([-1, 1]^n)$ and write $\Lambda_n(\tau) := \frac{1}{n}\ln\E_{P^{\otimes 2}}[e^{n\tau B_\varepsilon}]$. By Jensen's inequality, $\Lambda_n(\tau) \ge \tau\E[B_\varepsilon]$, so $I_n(a; P) \ge 0$ is convex in $a$ with $I_n(\E[B_\varepsilon]; P) = 0$.
+\begin{itemize}
+  \item If $\E[B_\varepsilon] \le \theta$, then $J_n(P) = I_n(\E[B_\varepsilon]; P) = 0$, while for every $\lambda \ge 0$, $-\lambda\theta - \Lambda_n(-\lambda) \le -\lambda(\theta - \E[B_\varepsilon]) \le 0$ with equality at $\lambda = 0$.
+  \item If $\E[B_\varepsilon] > \theta$, convexity and $I_n(\E[B_\varepsilon]; P) = 0$ imply that $I_n(\cdot; P)$ is nonincreasing on $(-\infty, \E[B_\varepsilon]]$, so $J_n(P) = I_n(\theta; P) = \sup_{\tau \in \R}\{\tau\theta - \Lambda_n(\tau)\}$. For every $\tau > 0$, $\tau\theta - \Lambda_n(\tau) \le \tau(\theta - \E[B_\varepsilon]) < 0$, whereas $\tau = 0$ gives $0$; hence the supremum may be restricted to $\tau = -\lambda \le 0$.
+\end{itemize}
+In both cases,
+\begin{equation}\label{eq:Jn-chernoff}
+J_n(P) = \sup_{\lambda \ge 0}\!\left\{-\lambda\theta - \frac{1}{n}\ln\E_{P^{\otimes 2}}\!\left[e^{-n\lambda B_\varepsilon}\right]\right\}.
+\end{equation}
+
+\emph{Step 3: Uniform collapse bound.} For any $\lambda \ge 0$, the ceiling $B_\varepsilon \le (1 + \varepsilon)\theta$ yields $\E[e^{-n\lambda B_\varepsilon}] \ge e^{-n\lambda(1+\varepsilon)\theta}$, so the objective in~\eqref{eq:Jn-chernoff} is at most $\varepsilon\lambda\theta$. Simultaneously, pushing $P$ forward to $\tilde{P} := \rho_\# P \in \mathcal{P}(S^{n-1})$ and applying Proposition~\ref{prop:conflict-id} at angle $\theta/2$ gives
+\[
+\Prob_{P^{\otimes 2}}\!\left(B_\varepsilon(X, Y) < \frac{\theta}{2}\right)
+= \Prob_{\tilde{P}^{\otimes 2}}\!\left(D(U, V) < \frac{\theta}{2}\right)
+= p_{\cos(\theta/2)}(\tilde{P}) \ge \frac{1}{M(n, \theta/2)} = e^{-n L_n}.
+\]
+Therefore $\E[e^{-n\lambda B_\varepsilon}] \ge e^{-n\lambda\theta/2}\,e^{-n L_n}$, so the objective in~\eqref{eq:Jn-chernoff} is also at most $L_n - \frac{1}{2}\lambda\theta$. Balancing both bounds over $\lambda \ge 0$ (equality at $\lambda\theta = L_n / (\frac{1}{2} + \varepsilon)$) gives
+\[
+J_n(P) \le \sup_{\lambda \ge 0} \min\!\left(\varepsilon\lambda\theta,\; L_n - \frac{1}{2}\lambda\theta\right) = \frac{\varepsilon}{\frac{1}{2} + \varepsilon}\,L_n.
+\]
+Taking the supremum over $P$ proves~\eqref{eq:chang-upper-finite}, and combining with~\eqref{eq:L-half-ub} yields~\eqref{eq:chang-collapse}.
+\end{IEEEproof}
+
+For a concrete elementary specialization, taking $\theta = \pi/4$ and $\varepsilon = 1/16$ gives $\frac{\varepsilon}{1/2 + \varepsilon} = \frac{1}{9}$ and, by strict concavity of $\sin$ on $[0, \pi/2]$, $\sin(\pi/16) > \frac{3}{16} > \frac{1}{8}$, whence $\limsup_{n\to\infty} \sup_P J_n(P) \le \frac{\ln 8}{9} < 0.23105 < 0.34657 < \frac{\ln 2}{2} \le \liminf_{n\to\infty} n^{-1}\ln M(n, \pi/4)$. Table~\ref{tab:chang} illustrates the quantitative collapse across seven angles spanning $[5^\circ, 85^\circ]$, with all lower bounds rounded strictly downward and all upper bounds rounded strictly upward.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{All-Angle Collapse of the Large-Deviation Rate Functional $J_n(P)$ vs.\ $R_{\mathrm{CSW}} = -\ln\sin\theta$ (Lower Bounds Rounded Down, Upper Bounds Up; Parentheses Show Upper Bounds on Ratio to $R_{\mathrm{CSW}}$)}
+\label{tab:chang}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$\theta$ & $R_{\mathrm{CSW}}$ & $-\ln\sin(\theta/4)$ & $\varepsilon_1$ & $\limsup \sup_P J_n$ at $\varepsilon_1$ & $\varepsilon_2$ & $\limsup \sup_P J_n$ at $\varepsilon_2$ \\
+\midrule
+$5^\circ$  & $\ge 2.44005$ & $\le 3.82517$ & $0.15947$ & $\le 0.92499$ ($\le 38.0\%$) & $0.002552$ & $\le 0.01943$ ($\le 0.80\%$) \\
+$15^\circ$ & $\ge 1.35162$ & $\le 2.72719$ & $0.12390$ & $\le 0.54160$ ($\le 40.1\%$) & $0.001982$ & $\le 0.01077$ ($\le 0.80\%$) \\
+$30^\circ$ & $\ge 0.69314$ & $\le 2.03619$ & $0.08510$ & $\le 0.29616$ ($\le 42.8\%$) & $0.001362$ & $\le 0.00554$ ($\le 0.80\%$) \\
+$45^\circ$ & $\ge 0.34657$ & $\le 1.63430$ & $0.05302$ & $\le 0.15669$ ($\le 45.3\%$) & $0.000848$ & $\le 0.00277$ ($\le 0.80\%$) \\
+$60^\circ$ & $\ge 0.14384$ & $\le 1.35163$ & $0.02661$ & $\le 0.06830$ ($\le 47.5\%$) & $0.000426$ & $\le 0.00116$ ($\le 0.80\%$) \\
+$75^\circ$ & $\ge 0.03466$ & $\le 1.13495$ & $0.00764$ & $\le 0.01709$ ($\le 49.3\%$) & $0.000122$ & $\le 0.00028$ ($\le 0.80\%$) \\
+$85^\circ$ & $\ge 0.00381$ & $\le 1.01491$ & $0.00094$ & $\le 0.00191$ ($\le 50.0\%$) & $0.000015$ & $\le 0.00004$ ($\le 0.80\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Diagnostic Mechanism of the Obstruction]\label{rem:chang-diagnostic}
+Theorem~\ref{thm:chang-collapse} pinpoints a structural flaw in the general large-deviation proof in~\cite[Appendix~A]{ChangChenTanWangHan2018v2}: while boundedness $B_n \in [0, B_{\max}]$ guarantees $\Var_\lambda(B_n) \le B_{\max}^2 / 4$ under any exponentially tilted law, the second derivative of the normalized cumulant generating function $\Lambda_n(\lambda) = n^{-1}\ln\E[e^{n\lambda B_n}]$ is $\Lambda_n''(\lambda) = n\Var_\lambda(B_n)$. For additive Hamming-type distances under i.i.d.\ inputs, $\Var_\lambda(B_n) = O(1/n)$ cancels the factor of $n$; for general non-additive distances such as $B_\varepsilon$ (or geodesic angular distance under structured distributions), $\Var_\lambda(B_n)$ can remain $\Theta(1)$ at a tilting phase transition, so $\Lambda_n''(\lambda)$ grows linearly with $n$ and the G\"artner--Ellis/Cram\'er lower-bound step breaks down. Notably, for unclipped angular distance $D$, the kernel $e^{-t D(x, y)} = e^{-t\pi/2} e^{t\arcsin(x\cdot y)}$ has nonnegative Maclaurin coefficients in $x \cdot y$ for all $t \ge 0$, so its energy is minimized at $\sigma_{n-1}$ and $\sup_P J_n(P)$ equals $I(\cos\theta) + o(1)$; Theorem~\ref{thm:chang-collapse} explains why this Chernoff bound alone cannot establish $\overline{R}_s(\theta) \le I(\cos\theta)$ without controlling the tilting variance.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+Through the exact conflict-probability identity $\ln M(n, \theta) = \sup_P (-\ln p_s(P))$, the universal single-summand Gaussian-mixture entropy coupling (Theorem~\ref{thm:single-coupling}), and the $L^2$-upgraded non-asymptotic rate bound (Theorem~\ref{thm:finite-n}), we have shown that the Chabauty--Shannon--Wyner exponent $I(\cos\theta)$ is an exact, sharp barrier across rank-$\le n$ independent-summand approximations, all permutation and signed-permutation orbits and their sublinear-R\'enyi-entropy mixtures, all sublinear-KL spherical laws and Talagrand $T_2$ perturbations, and $m_n$-dependent and $\beta$-mixing sequences. Simultaneously, Theorem~\ref{thm:chang-collapse} demonstrates that naive large-deviation shortcuts fail universally across $\theta \in (0, \pi/2)$.
+
+Three concrete open questions naturally emerge from our structural dichotomy (Corollary~\ref{cor:dichotomy}) and KL converse~\eqref{eq:kl-converse}:
+\begin{enumerate}
+  \item \emph{General isotropic log-concave laws with $\DKL(P_n \| \sigma_{n-1}) = \Theta(n)$:} While strongly log-concave product laws and their $o(n)$-KL perturbations are ruled out by Theorem~\ref{thm:kl-t2}(b) and Remark~\ref{rem:linear-maps}, an arbitrary isotropic convex body normalized to $S^{n-1}$ need not satisfy $\DKL(P_n \| \sigma_{n-1}) = o(n)$ or admit an $L^2$ rank-$\le n$ independent-summand decomposition. Determining whether every radially normalized isotropic log-concave distribution satisfies $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$ remains open.
+  \item \emph{Continuous exchangeable mixtures with $H_2 = \Theta(n)$:} Theorem~\ref{thm:orbits} rules out every individual permutation orbit uniformly and every discrete orbit mixture with $H_2(w_n) = o(n)$. By exchangeability, any permutation-invariant law on $S^{n-1}$ is a mixture of permutation orbits over random radius profiles; extending the barrier when the profile distribution has linear R\'enyi-2 entropy requires coupling distinct orbits rather than restricting to diagonal collisions.
+  \item \emph{Unconditional rate exponent $R_s(\theta)$:} Corollary~\ref{cor:dichotomy} and~\eqref{eq:kl-converse} quantify precisely what a spherical code surpassing Chabauty--Shannon--Wyner by $\gamma > 0$ must achieve: it must have linear relative entropy $\DKL(P_n \| \sigma_{n-1}) = \Omega_s(\gamma^3) n$ and remain at dispersion-plus-$W_2^2$ distance $\Omega_s(\gamma^3)$ from every rank-$\le n$ independent sum. Resolving whether such high-KL algebraic or lattice-derived codes can beat $I(\cos\theta)$---or whether $\overline{R}_s(\theta) = I(\cos\theta)$ unconditionally---remains the central open problem.
+\end{enumerate}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and reproducible numerical verification scripts, while formal Lean~4
+verification is ongoing; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
