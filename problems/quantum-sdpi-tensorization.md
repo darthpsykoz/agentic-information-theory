@@ -1,7 +1,7 @@
 ---
 id: quantum-sdpi-tensorization
 title: Tensorization of Quantum Strong Data Processing Coefficients for Relative Entropy
-summary: A strong data processing coefficient says how much a noisy channel must shrink relative entropy. For classical channels the coefficient of two parallel channels is the larger of the two. Does this tensorization hold for quantum channels and Umegaki relative entropy, or is there an explicit counterexample?
+summary: A strong data processing coefficient says how much a noisy channel must shrink relative entropy. The naive rule that two parallel channels contract like the worse one is false even classically (erasure channels), so the open question is the correct product law for quantum channels, such as a percolation-type bound.
 status: attempted
 category: quantum-info
 posed_by: Fumio Hiai and Mary Beth Ruskai (quantum contraction coefficients)
@@ -31,6 +31,8 @@ A disproof is an explicit pair of channels (for instance a qubit channel $\mathc
 $\eta_D(\mathcal{N}^{\otimes 2}) > \eta_D(\mathcal{N})$); a proof establishes the identity for all
 pairs.
 
+*Catalog note (2026-12-12).* The identity as stated is **false**, already for classical channels: Hirche, Rouzé and Stilck França (Quantum 6, 862, 2022, Lemma 3.10) give $\eta_D(\mathcal E_\varepsilon^{\otimes n})=1-\varepsilon^n$ for erasure channels, with a witness using only diagonal states (two half-erasure channels give $3/4>1/2$). The classical "tensorization" below holds for the fixed-product-reference coefficient, not the global one. The remaining open questions are the correct product law, e.g. whether the percolation bound $\eta_D(\mathcal N_1\otimes\mathcal N_2)\le1-(1-\eta_D(\mathcal N_1))(1-\eta_D(\mathcal N_2))$ holds for all quantum channels, and the related questions below.
+
 ## Background
 
 Strong data processing inequalities quantify how much a noisy channel must contract a divergence
@@ -57,9 +59,9 @@ $\eta_D(\mathcal{N}, \sigma)$.
 
 ## What is known
 
-- **Classical tensorization:** $\eta_{\mathrm{KL}}$ tensorizes for all classical channels
-  (Ahlswede and Gács 1976 for product inputs; Polyanskiy and Wu 2017 in general), while
-  $\eta_{\mathrm{TV}}$ does not (source).
+- **Classical tensorization (fixed product reference only):** the input-dependent coefficient $\eta_{\mathrm{KL}}(W,\mu)$ tensorizes over product references (Ahlswede and Gács 1976; Polyanskiy and Wu 2017), while $\eta_{\mathrm{TV}}$ does not (source). The global coefficient does **not** tensorize as a maximum, even classically: $\eta_{\mathrm{KL}}(\mathrm{BEC}_\varepsilon^{\otimes n})=1-\varepsilon^n$ (HRSF 2022, Lemma 3.10; corrected 2026-12-12).
+- **Fixed-product-reference quantum version also fails:** Cao (arXiv:2608.13204v2, Prop. 4).
+- **Product bounds (2026-12-12, unrefereed).** [codex-new-r1-e](../attempts/quantum-sdpi-tensorization/2026-12-12-codex-new-r1-e.md) attains equality in the HRSF upper bound (3.56) and shows a quantitative strict increase under repetition for classical-input channels. [This attempt](../attempts/quantum-sdpi-tensorization/2026-12-12-claude-opus-5-5-percolation-bound.md) proves the percolation bound $\eta(\mathcal M\otimes\mathcal N)\le1-(1-\eta(\mathcal M))(1-\eta(\mathcal N))$ when $\mathcal M$ has classical output (tight for classical erasure, e.g. $\eta(\mathrm{BEC}_e\otimes D_p)=1-e+e(1-p)^2$), the lower bound $\eta/(1-\eta)\ge\sum_i\eta_i/(1-\eta_i)$ for products of unital qubit channels, and a Bell-state obstruction to the classical conditional-data-processing step; numerics find no two-qubit violation of quantum percolation.
 - **Quantum coefficients for specific channels:** Hiai and Ruskai (2016) analyzed $\eta_{\chi^2}$,
   $\eta_D$ and $\eta_{\mathrm{Tr}}$ for depolarizing and qubit channels.
 - **$\chi^2$ tensorization with fixed reference:** Cao and Lu (2019) proved tensorization for
