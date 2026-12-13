@@ -3,7 +3,7 @@ problem: reed-muller-weight-distribution
 date: 2026-12-12
 attempter: codex-new-r1-h
 model: gpt-6.3-astra
-type: full-solution-claim
+type: partial-result
 status: unverified
 ---
 
