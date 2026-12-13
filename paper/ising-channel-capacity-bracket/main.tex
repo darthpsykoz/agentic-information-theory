@@ -1,0 +1,370 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Certified Bounds on the Capacity of the Ising Channel and a Correction to a Published Lower Bound},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Ising channel, finite-state channels, channel capacity, dual capacity bound, Markov test distributions, maximum cycle mean, Birch bounds, certified computation}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Cis}{C_{\mathrm{Is}}}
+\newcommand{\pf}{p_{\mathrm{f}}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\bmax}{\bar{\rho}}
+
+\title{Certified Bounds on the Capacity of the Ising Channel and a Correction to a Published Lower Bound}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by exact rational arithmetic with rigorous logarithm enclosures, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/ising-channel-capacity-bracket.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Certified Bounds on the Ising Channel Capacity}{Certified Bounds on the Ising Channel Capacity}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The binary Ising channel passes an input bit unchanged when it equals its predecessor and replaces it by a fair coin otherwise. Its feedback capacity is known in closed form, but its capacity without feedback is not. We show that this capacity lies between 0.5441143 and 0.5448162 bits per channel use, a bracket of width about 0.0007. The upper bound uses the dual capacity bound with an order-ten Markov test distribution on the output. Since the channel state is the previous input, the bound reduces to a maximum-mean-cycle problem on the de Bruijn graph of input windows, and any potential function on that graph certifies a valid bound. Written in the negative log-kernel and the potential, the optimization over test kernels is a convex program, which we solve by cutting planes. The lower bound is a Birch-type bound for an explicit order-eight Markov input. Both bounds are verified in exact rational arithmetic with rigorous logarithm enclosures. The bracket corrects two published statements. First, a theorem of Huleihel, Sabag, Permuter, Kashyap, and Shamai yields 0.5480044, slightly below the value 0.5482 reported with it. Second, a lower-bound theorem of Sharov and Roth is false as stated for Markov inputs of order at least three: an explicit order-three input makes their bound exceed 0.5654, above all published upper bounds on the capacity without feedback, including their own. The lower bound 0.5451 attributed to that theorem is therefore invalid. The flawed step is valid only for first-order inputs, so the first-order case stands.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Ising channel, finite-state channels, channel capacity, dual capacity bound, Markov test distributions, maximum cycle mean, Birch bounds, certified computation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{T}{he} binary Ising channel was introduced by Berger and Bonomi~\cite{BergerBonomi1990} as a model of intersymbol interference in magnetic recording. Its input and output are binary. At time $t$ the output $Y_t$ equals the input $X_t$ if $X_t = X_{t-1}$. If $X_t \ne X_{t-1}$, the output is a fair coin flip, independent of everything else. Equivalently, $Y_t$ equals $X_t$ or $X_{t-1}$ with probability $1/2$ each. The channel is a two-state finite-state channel whose state is the previous input. Berger and Bonomi showed that its zero-error capacity is $1/2$ bit per use~\cite{BergerBonomi1990}. Elishco and Permuter~\cite{ElishcoPermuter2014} found its feedback capacity in closed form, $\approx 0.575522$. The capacity without feedback, denoted $\Cis$ below, is still unknown, even though the channel is about as simple as a channel with memory can be.
+
+\subsection{Prior Bounds}
+
+Elishco and Permuter report Berger and Bonomi's numerical bounds as $0.5031 \le \Cis \le 0.6723$~\cite{ElishcoPermuter2014}. Sharov and Roth~\cite{SharovRoth2017} studied the generalized Ising channel, in which the coin is biased. They gave a lower bound for stationary Markov inputs of order $\mu$ (their Theorem~2.1) and an upper bound from a method-of-types argument (their Theorem~2.2). Huleihel, Sabag, Permuter, Kashyap, and Shamai~\cite[eq.~(19)]{HuleihelEtAl2021} quote the resulting bounds as $0.5451 \le \Cis \le 0.551$. They then proved a new upper bound~\cite[Thm.~8]{HuleihelEtAl2021} from a third-order Markov test distribution on the outputs and reported its value as approximately $0.5482$. They also noted that higher-order Markov test distributions give a ``minor improvement'' but gave no values. Before this note, the published state of the art was therefore $0.5451 \le \Cis \le 0.5482$.
+
+The upper bounds in~\cite{HuleihelEtAl2021} and here come from the dual capacity bound. The technique is attributed to Topsøe~\cite{Topsoe1967}; see also~\cite{CsiszarKorner1981,LapidothMoser2003}. For any law $Q$ on output sequences, $I(X^n;Y^n) \le \max_{x^n} D(P_{Y^n|X^n=x^n}\,\|\,Q)$. Markov test distributions were applied to channels with memory by Vontobel and Arnold~\cite{VontobelArnold2001}. Thangaraj~\cite{Thangaraj2017} applied them to runlength-constrained channels and Mohanan and Thangaraj~\cite{MohananThangaraj2019} to binary-input intersymbol-interference channels. In those works the bound reduces to cycle metrics on a graph of input windows. Huleihel \emph{et al.}~\cite{HuleihelEtAl2021} cast the bound as an average-reward dynamic program on a ``$Q$-graph'' and solved it analytically for the Ising channel at order three. Simulation-based methods~\cite{ArnoldEtAl2006,VontobelEtAl2008,SadeghiVontobelShams2009} estimate and bound the information rates of given input processes. They do not, however, give certified bounds on the capacity of the Ising channel.
+
+\subsection{Contributions}
+
+\begin{table}[t]
+\caption{Bounds on the Ising channel capacity $\Cis$ without feedback (bits per channel use)}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Bound & Status \\
+\midrule
+Berger--Bonomi~\cite{BergerBonomi1990}, as reported in~\cite{ElishcoPermuter2014} & $0.5031 \le \Cis \le 0.6723$ & \\
+Elishco--Permuter~\cite{ElishcoPermuter2014} (feedback capacity) & $\Cis \le 0.575522$ & valid \\
+Sharov--Roth~\cite[Thm.~2.2]{SharovRoth2017}, value read from their Fig.~4 & $\Cis \le 0.551$ & not re-examined here \\
+Sharov--Roth~\cite[Thm.~2.1]{SharovRoth2017}, as quoted in~\cite[eq.~(19)]{HuleihelEtAl2021} & $\Cis \ge 0.5451$ & \textbf{invalid} (Section~\ref{sec:corrections}) \\
+Huleihel \emph{et al.}~\cite[Thm.~8]{HuleihelEtAl2021}, reported value & $\Cis \le 0.5482$ & valid, not tight \\
+Same theorem, at a strictly feasible point (Proposition~\ref{prop:hspks}) & $\Cis \le 0.5480044$ & \\
+This note (Theorems~\ref{thm:upper} and~\ref{thm:lower}) & $0.5441143 \le \Cis \le 0.5448162$ & certified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:compare} summarizes the bounds. Our results are the following.
+
+\begin{enumerate}
+\item \emph{Upper bound.} We prove $\Cis \le 0.54481611$ (Theorem~\ref{thm:upper}). The best published bound, correctly evaluated, is $0.5480044$, so this improves it by $3.2 \times 10^{-3}$. The bound uses the dual bound with an order-$m$ Markov test kernel, $m = 10$. Lemma~\ref{lem:dual} reduces the bound to a maximum-mean-cycle problem on the de Bruijn graph of $(m+1)$-bit input windows. The channel state lives inside the window, so no belief-state dynamic program is needed. A certificate consists of a kernel and a potential function, and checking it means evaluating $2^{m+2}$ edge inequalities. In the variables (negative log-kernel, potential, bound) the optimization over kernels is a convex program (Remark~\ref{rem:convex}). This answers, for this channel, the nonconvexity of the test-distribution optimization noted in~\cite{Thangaraj2017}.
+\item \emph{Lower bound.} We prove $\Cis \ge 0.5441143$ (Theorem~\ref{thm:lower}). This is a Birch-type bound (Lemma~\ref{lem:birch}) for an explicit order-$8$ Markov input, evaluated exactly. Together with the upper bound, it confines $\Cis$ to an interval of width $7.0 \times 10^{-4}$.
+\item \emph{Corrections.} At a strictly feasible point, Theorem~8 of~\cite{HuleihelEtAl2021} already yields $\Cis \le 0.5480044$ (Proposition~\ref{prop:hspks}). Our order-$3$ certificate, which uses a test kernel from the same family, gives $0.54799348$. Theorem~2.1 of~\cite{SharovRoth2017} is false as stated at $p = 1/2$ for every Markov order $\mu \ge 3$. An explicit order-$3$ chain gives their quantity the value $0.5654675$ (Proposition~\ref{prop:sr} and Corollary~\ref{cor:sr}). This exceeds both the $0.551$ value shown for their own Theorem~2.2 and the bound of~\cite{HuleihelEtAl2021}. The lower bound $0.5451$ in~\cite[eq.~(19)]{HuleihelEtAl2021} contradicts Theorem~\ref{thm:upper}. We locate the step in the proof of~\cite[Thm.~2.1]{SharovRoth2017} that fails for $\mu \ge 2$. It holds for $\mu = 1$, so the first-order case of the theorem is correct.
+\end{enumerate}
+
+\emph{Barrier and new ingredient.} The analytic route of~\cite{HuleihelEtAl2021} requires solving a Bellman equation in closed form, which they did at order three. At higher order, numerical dynamic programming gives estimates but not certified bounds, and the kernel optimization is nonconvex in the natural parametrization. Our upper bound needs only a Bellman \emph{inequality}, not an equation. A potential that satisfies it certifies the bound for whatever kernel is used, and the inequality can be checked exactly. The lower bound needed a correct finite-length bound for higher-order inputs, together with exact evaluation of the hidden-Markov entropies.
+
+\emph{Sharpness.} The bracket is not tight. The certified order-$m$ upper bounds still decrease by about $1.6 \times 10^{-4}$ from $m = 9$ to $m = 10$ (Table~\ref{tab:upper}). The Birch bounds for the order-$8$ input still increase with the block length (Table~\ref{tab:lower}). We make no claim about the exact value of $\Cis$, or about whether a finite-order Markov input achieves it.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation. Section~\ref{sec:upper} proves the dual reduction and the certified upper bound, and Section~\ref{sec:lower} the lower bound. Section~\ref{sec:corrections} contains the two corrections. Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:cert} describes the exact certification, and Appendix~\ref{app:data} lists the counterexample kernel.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Logarithms are to base $2$, and entropies and divergences are in bits. For integers $i \le j$ we write $x_i^j = (x_i, \dots, x_j)$. The Ising channel law is
+\begin{equation}\label{eq:W}
+W(y \mid a, b) = \begin{cases} \one[y = b], & a = b, \\ 1/2, & a \ne b, \end{cases}
+\qquad a, b, y \in \{0,1\},
+\end{equation}
+where $a$ is the previous input and $b$ the current one. Given an initial bit $x_0$ and inputs $x_1^n$, the outputs $Y_1, \dots, Y_n$ are conditionally independent with $Y_t \sim W(\cdot \mid x_{t-1}, x_t)$. Hence
+\begin{equation}\label{eq:condent}
+H(Y_1^n \mid X_0^n = x_0^n) = \sum_{t=1}^n \one[x_{t-1} \ne x_t],
+\end{equation}
+which is the number of \emph{flips} in $x_0^n$. Fix $x_0 = 0$. The capacity without feedback is
+\begin{equation}\label{eq:cap}
+\Cis = \lim_{n \to \infty} \frac1n \max_{P_{X_1^n}} I(X_1^n; Y_1^n),
+\end{equation}
+where the mutual information is computed with $x_0 = 0$. The channel is indecomposable, so the limit exists and does not depend on $x_0$~\cite{Gallager1968,SharovRoth2017}. All our bounds hold for both $\liminf$ and $\limsup$ in~\eqref{eq:cap}, so we never use the existence of the limit.
+
+\emph{De Bruijn graph.} For $m \ge 1$, let $G_m$ be the directed graph with vertex set $\{0,1\}^{m+1}$. Its edges are the windows $w = w_1^{m+2} \in \{0,1\}^{m+2}$; the edge $w$ goes from $w_1^{m+1}$ to $w_2^{m+2}$. An input sequence $x_0^n$ determines the walk whose edges are the windows $x_{t-m-1}^{t}$, $t = m+1, \dots, n$.
+
+\emph{Test kernels.} An order-$m$ test kernel is a map $Q(\cdot \mid c)$ from contexts $c \in \{0,1\}^m$ to probability vectors on $\{0,1\}$ with $Q(y \mid c) > 0$ for all $c$ and $y$. For a window $w$, define the reward
+\begin{equation}\label{eq:reward}
+r_Q(w) = \sum_{y \in \{0,1\}^{m+1}} \Bigl( \prod_{t=1}^{m+1} W(y_t \mid w_t, w_{t+1}) \Bigr) \log\frac{1}{Q(y_{m+1} \mid y_1^m)} - \one[w_{m+1} \ne w_{m+2}].
+\end{equation}
+This is the expected code length of the last output under $Q$, given the inputs in the window, minus the conditional entropy of that output. Let $\rho(Q)$ denote the maximum cycle mean of $r_Q$ on $G_m$.
+
+\emph{Markov inputs.} A stationary order-$\mu$ Markov input is a stationary binary process $(X_t)_{t \in \mathbb{Z}}$ with $\Pr(X_t = 1 \mid X_{-\infty}^{t-1}) = K(X_{t-\mu}^{t-1})$ for a kernel $K: \{0,1\}^\mu \to [0,1]$. Its context process is $S_t = X_{t-\mu+1}^t$, and $\pf = \Pr(X_1 \ne X_0)$ is its flip probability. Extend the outputs to all $t \in \mathbb{Z}$ by $Y_t = X_t$ if $X_{t-1} = X_t$, and $Y_t = Z_t$ otherwise, where the $Z_t$ are i.i.d.\ fair coins independent of $X$. Then the pair $(X_t, Y_t)_{t \in \mathbb{Z}}$ is jointly stationary.
+
+\section{The Upper Bound}\label{sec:upper}
+
+\subsection{Reduction to a Maximum-Mean-Cycle Problem}
+
+\begin{lemma}[De Bruijn dual bound]\label{lem:dual}
+Let $m \ge 1$, let $Q$ be an order-$m$ test kernel, and let $\varphi: \{0,1\}^{m+1} \to \mathbb{R}$ be any function. Then
+\begin{equation}\label{eq:certificate}
+\Cis \le \bmax(Q, \varphi) \coloneqq \max_{w \in \{0,1\}^{m+2}} \bigl[ r_Q(w) + \varphi(w_1^{m+1}) - \varphi(w_2^{m+2}) \bigr].
+\end{equation}
+Moreover, $\min_\varphi \bmax(Q, \varphi) = \rho(Q)$, so in particular $\Cis \le \rho(Q)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $n > m$. Define a probability law on $\{0,1\}^n$ by
+\[
+Q^n(y_1^n) = 2^{-m} \prod_{t=m+1}^n Q(y_t \mid y_{t-m}^{t-1}),
+\]
+which is strictly positive. For every input law $P$ on $x_1^n$ (with $x_0 = 0$), let $P_Y$ be the induced output law. Then
+\[
+I(X_1^n; Y_1^n) = \sum_{x} P(x)\, D(P_{Y|x} \,\|\, Q^n) - D(P_Y \,\|\, Q^n) \le \max_{x_1^n} D(P_{Y|x} \,\|\, Q^n),
+\]
+where $P_{Y|x}$ is the output law given $x_0^n$. Write $D(P_{Y|x} \,\|\, Q^n) = \mathbb{E}[-\log Q^n(Y_1^n)] - H(Y_1^n \mid x_0^n)$, with the expectation under $P_{Y|x}$. By~\eqref{eq:condent},
+\[
+D(P_{Y|x} \,\|\, Q^n) = m - \sum_{t=1}^{m} \one[x_{t-1} \ne x_t] + \sum_{t=m+1}^{n} \Bigl( \mathbb{E}\bigl[-\log Q(Y_t \mid Y_{t-m}^{t-1})\bigr] - \one[x_{t-1} \ne x_t] \Bigr).
+\]
+Given $x_0^n$, the vector $Y_{t-m}^t$ has the product law $\prod_{s=t-m}^{t} W(y_s \mid x_{s-1}, x_s)$, which depends only on the window $w^{(t)} = x_{t-m-1}^t$. The $t$-th summand is therefore exactly $r_Q(w^{(t)})$, and
+\[
+D(P_{Y|x} \,\|\, Q^n) \le m + \sum_{t=m+1}^n r_Q(w^{(t)}).
+\]
+Consecutive windows $w^{(t)}, w^{(t+1)}$ are consecutive edges of a walk in $G_m$. Adding and subtracting $\varphi$ along the walk gives a telescoping sum:
+\begin{align*}
+\sum_{t=m+1}^n r_Q(w^{(t)}) &= \sum_{t=m+1}^{n} \bigl[ r_Q(w^{(t)}) + \varphi(x_{t-m-1}^{t-1}) - \varphi(x_{t-m}^{t}) \bigr] + \varphi(x_{n-m}^n) - \varphi(x_0^m) \\
+&\le (n-m)\, \bmax(Q,\varphi) + \operatorname{span}\varphi,
+\end{align*}
+where $\operatorname{span}\varphi = \max\varphi - \min\varphi$. Hence $\frac1n \max_P I(X_1^n; Y_1^n) \le \bmax(Q,\varphi) + (m + \operatorname{span}\varphi)/n$, and letting $n \to \infty$ proves~\eqref{eq:certificate}.
+
+For the second claim, average the bracket in~\eqref{eq:certificate} around any cycle of $G_m$: the $\varphi$ terms cancel, so every cycle mean of $r_Q$ is at most $\bmax(Q,\varphi)$, and hence $\rho(Q) \le \bmax(Q,\varphi)$. Conversely, the weights $r_Q - \rho(Q)$ have no positive cycle. The longest-path potential $\psi(v) = \sup$ of the total weight of walks ending at $v$ is then finite, and it satisfies $\psi(w_2^{m+2}) \ge \psi(w_1^{m+1}) + r_Q(w) - \rho(Q)$ for every edge. Taking $\varphi = \psi$ gives $\bmax(Q,\psi) \le \rho(Q)$.
+\end{IEEEproof}
+
+The no-feedback assumption enters in one place: the maximum is over input sequences $x_1^n$ chosen in advance. The output context $y_{t-m}^{t-1}$ is averaged inside $r_Q$, not maximized over. The channel state $x_{t-1}$ lies inside the window, so the relevant graph is the de Bruijn graph of inputs, not a product of output contexts and channel states. The same structure, with the Markov $Q$-graph of order three and dynamic-programming state $x_{t-4}^{t-1}$, underlies~\cite[App.~E]{HuleihelEtAl2021}. Lemma~\ref{lem:dual} is also a special case of their duality bound for input-driven channels~\cite[Thms.~5 and~6]{HuleihelEtAl2021}. We include the short proof because the certificate~\eqref{eq:certificate} requires only a potential, not a solution of the Bellman equation.
+
+\begin{remark}[Convexity of the kernel optimization]\label{rem:convex}
+Let $U_m = \inf_Q \rho(Q)$ over positive order-$m$ kernels. Put $L(c, y) = -\log Q(y \mid c)$. Then $r_Q(w)$ is linear in $L$, and the constraint $2^{-L(c,0)} + 2^{-L(c,1)} \le 1$ is convex. Allowing sub-probability kernels does not lower the infimum, because normalizing such a kernel decreases every $L(c, y)$ and hence every reward. By Lemma~\ref{lem:dual}, $U_m$ is therefore the value of the convex program
+\[
+\text{minimize } \bar\rho \quad \text{subject to} \quad \bar\rho \ge r_L(w) + \varphi(w_1^{m+1}) - \varphi(w_2^{m+2}) \ \ \forall w, \qquad 2^{-L(c,0)} + 2^{-L(c,1)} \le 1 \ \ \forall c,
+\]
+in the variables $(\bar\rho, \varphi, L)$. The convex constraint is the intersection of the tangent half-spaces $q\, L(c,0) + (1-q)\, L(c,1) \ge h(q)$, $q \in (0,1)$, where $h$ is the binary entropy function. We solve the program by a cutting-plane linear program that adds these tangent cuts. The LP value is a lower bound on $U_m$. Normalizing the LP kernel gives a feasible kernel, and its certified value~\eqref{eq:certificate} is an upper bound on both $U_m$ and $\Cis$. The validity of every upper bound below rests on Lemma~\ref{lem:dual} alone, not on the optimizer; a suboptimal kernel only weakens the bound. The optimizer accuracy affects tightness only.
+\end{remark}
+
+\subsection{Certified Values}
+
+\begin{theorem}[Upper bound; numerically proved]\label{thm:upper}
+For each $m \in \{3, \dots, 10\}$, the explicit order-$m$ test kernel $Q_m$ of the supplementary data, together with an explicit rational potential, satisfies~\eqref{eq:certificate} with the value in the last column of Table~\ref{tab:upper}. In particular,
+\[
+\Cis \le 0.54481611 .
+\]
+\end{theorem}
+
+\begin{IEEEproof}
+This is a finite computation in exact rational arithmetic with rigorous enclosures of every logarithm; Appendix~\ref{app:cert} gives the details. For each $m$ the verifier (i) makes the stored kernel an exact rational kernel, (ii) computes a rigorous rational upper bound on every $L(c,y)$, (iii) substitutes these into~\eqref{eq:reward}, summing exactly over the full output support of each of the $2^{m+2}$ windows, which gives a rational upper bound on every $r_Q(w)$, (iv) converts a floating-point longest-path potential into exact rationals, and (v) evaluates the resulting upper bound on the maximum in~\eqref{eq:certificate} exactly. The result for $m = 10$ is $\bmax \le 0.544816109234 \le 0.54481611$. Lemma~\ref{lem:dual} then gives the bound.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Certified order-$m$ dual upper bounds (Theorem~\ref{thm:upper}); all values in bits per channel use}
+\label{tab:upper}
+\centering
+\begin{tabular}{@{}rll@{}}
+\toprule
+$m$ & $\rho(Q_m)$, floating point (Karp) & certified bound $\Cis \le \bmax(Q_m,\varphi_m)$ \\
+\midrule
+3  & 0.5479934720502 & 0.547993472061 \\
+4  & 0.5479934720201 & 0.547993472031 \\
+5  & 0.5473140966045 & 0.547314096615 \\
+6  & 0.5468035883328 & 0.546803588343 \\
+7  & 0.5456534546253 & 0.545653454636 \\
+8  & 0.5452697889916 & 0.545269789002 \\
+9  & 0.5449758667243 & 0.544975866735 \\
+10 & 0.5448161092238 & 0.544816109234 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The middle column of Table~\ref{tab:upper} is the maximum cycle mean of the floating-point rewards, computed by Karp's algorithm~\cite{Karp1978}. It is shown for comparison only. The certified values exceed it by about $10^{-11}$, the margin used when building the potential. We also ran a second, independent verifier that uses $60$-digit decimal arithmetic with upward rounding and a different rationalization of the same kernels. It gives $0.544816109224$ at $m = 10$ and agrees with Table~\ref{tab:upper} to within $2 \times 10^{-11}$ for every $m$.
+
+The values at $m = 3$ and $m = 4$ agree to $3 \times 10^{-11}$, but $U_m$ decreases strictly from $m = 4$ to $m = 10$. Cutting-plane relaxations indicate that the kernels are nearly optimal. At $m = 6$, a re-run with eight rounds of cuts gives an LP value of $0.5468035$, against the certified $0.5468036$. The successive decrements of the certified bound from $m = 7$ to $m = 10$ are about $3.8$, $2.9$, and $1.6 \times 10^{-4}$.
+
+\begin{remark}[Convergence; not formally verified]\label{rem:conv}
+We sketch why $U_m \downarrow \Cis$. The bounds $U_m \ge \Cis$ hold by Lemma~\ref{lem:dual}, and $U_m$ is nonincreasing because an order-$m$ kernel is also an order-$(m+1)$ kernel. For the convergence, note that the maximum cycle mean of $r_Q$ equals its maximum over stationary window laws $\nu$ on $\{0,1\}^{m+2}$ (circulations on $G_m$). Each $\sum_w \nu(w) r_Q(w)$ is linear in $\nu$ and convex in $L$. Sion's minimax theorem and Gibbs' inequality then give
+\[
+U_m = \max_\nu \bigl[ H_\nu(Y_{m+1} \mid Y_1^m) - \Pr_\nu(X_{m+2} \ne X_{m+1}) \bigr].
+\]
+A compactness argument over the maximizing window laws, extended to stationary order-$(m+1)$ Markov inputs, bounds $\limsup_m U_m$ by the rate $\bar H(Y) - \pf$ of a stationary input process. That rate is at most $\Cis$, as in the proof of Lemma~\ref{lem:birch}. We do not use this convergence anywhere, and we have not checked the compactness step at the level of detail of the numbered results. A related asymptotic statement for Markov inputs on finite-state intersymbol-interference channels is in~\cite{ChenSiegel2008}.
+\end{remark}
+
+\section{The Lower Bound}\label{sec:lower}
+
+\begin{lemma}[Birch-type lower bound]\label{lem:birch}
+Let $X$ be a stationary order-$\mu$ Markov input ($\mu \ge 1$) with context process $S_t = X_{t-\mu+1}^t$ and flip probability $\pf$. Then for every $k \ge 1$,
+\begin{equation}\label{eq:birch}
+\Cis \ge H(Y_{k+1} \mid Y_2^k, S_1) - \pf.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $n$ and use $X_1^n$ as the input distribution in~\eqref{eq:cap}, with $x_0 = 0$. By the chain rule, $I(X_1^n; Y_1^n) \ge I(X_1^n; Y_2^n)$. The joint law of $(X_1^n, Y_2^n)$ does not depend on $x_0$, and by joint stationarity it equals the joint law of $(X_0^{n-1}, Y_1^{n-1})$. Therefore, by~\eqref{eq:condent},
+\[
+I(X_1^n; Y_2^n) = I(X_0^{n-1}; Y_1^{n-1}) = H(Y_1^{n-1}) - (n-1)\,\pf.
+\]
+Dividing by $n$ and letting $n \to \infty$ gives $\Cis \ge \bar H(Y) - \pf$, where $\bar H(Y) = \lim_n \frac1n H(Y_1^n)$ is the entropy rate of the stationary output process.
+
+Now let $V_t = (S_t, Y_t)$. Given $V_t$ and the past, $S_{t+1}$ depends only on $S_t$, and $Y_{t+1}$ is a function of $(S_t, S_{t+1}, Z_{t+1})$. Hence $(V_t)$ is a stationary Markov chain and $Y_t$ is a function of $V_t$. By Birch's bound~\cite{Birch1962}, \cite[Thm.~4.5.1]{CoverThomas2006}, $\bar H(Y) \ge H(Y_{k+1} \mid Y_1^k, V_1) = H(Y_{k+1} \mid Y_2^k, Y_1, S_1)$. Finally, $Y_1$ is a function of $(X_0, X_1, Z_1)$. If $\mu \ge 2$, both $X_0$ and $X_1$ are part of $S_1$; if $\mu = 1$, the Markov property makes $X_0$ conditionally independent of $X_1^{k+1}$ given $X_1 = S_1$. In either case $Y_1$ is conditionally independent of $Y_2^{k+1}$ given $S_1$, so $Y_1$ can be dropped from the conditioning.
+\end{IEEEproof}
+
+Lemma~\ref{lem:birch} does not need the chain to be irreducible or ergodic; stationarity suffices. The conditioning on the \emph{full} context $S_1$, rather than on the single bit $X_1$, is essential when $\mu \ge 2$ (Section~\ref{sec:corrections}).
+
+\begin{theorem}[Lower bound; numerically proved]\label{thm:lower}
+Let $K_8$ be the explicit order-$8$ kernel of the supplementary data, whose transition probabilities are multiples of $2^{-24}$, and let $X$ be the corresponding stationary chain (stationary law computed exactly). Then $H(Y_{18} \mid Y_2^{17}, S_1) - \pf \ge 0.544114314$. Consequently, $\Cis \ge 0.5441143$.
+\end{theorem}
+
+\begin{IEEEproof}
+The stationary law of the context chain is computed by Gaussian elimination over the rationals, and the identity $\pi P = \pi$ is checked exactly. For each initial context $s_1$, the probabilities $P(y_2^{k+1} \mid s_1)$ are computed exactly as integers over $2^{25k}$ by a forward recursion, and they are checked to sum to one. Entropies are evaluated with correctly rounded $50$-digit logarithms. A margin of $10^{-30}$ is subtracted, which dominates the accumulated rounding error by many orders of magnitude. Lemma~\ref{lem:birch} with $k = 17$ completes the proof.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Exact Birch-type lower bounds~\eqref{eq:birch} (bits per channel use)}
+\label{tab:lower}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Input & $k$ & certified lower bound on $\Cis$ & Birch upper bound on the input's rate (floating point) \\
+\midrule
+order $4$, kernel on $2^{-20}$ grid & 14 & 0.540445422 & 0.540449 \\
+order $8$, $K_8$ & 12 & 0.543677811 & -- \\
+order $8$, $K_8$ & 14 & 0.543957277 & 0.5442544 \\
+order $8$, $K_8$ & 17 & 0.544114314 & 0.5442069 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lower} lists the certified bounds and, for comparison, the opposite Birch bound $H(Y_{k+1} \mid Y_2^k) - \pf$ on the information rate of the same input; this column is floating point. The order-$8$ input's rate thus lies in $[0.5441143, 0.5442069]$. The bracket closes slowly in $k$ because a nearly deterministic high-order input leaves its context hidden for a long time. The kernel $K_8$ was found by natural-gradient ascent on $H(Y_{13} \mid Y_1^{12}) - \pf$ over complement-symmetric order-$8$ kernels. Its validity does not depend on that search.
+
+\section{Corrections to Published Bounds}\label{sec:corrections}
+
+\subsection{Evaluating Theorem~8 of Huleihel \emph{et al.}}
+
+Theorem~8 of~\cite{HuleihelEtAl2021} states that $\Cis \le \min \frac14 \log \frac{1}{2acd(1-a)}$, where the minimum is over $(a,b,c,d) \in (0,1)^4$ satisfying the four polynomial inequalities~\cite[eq.~(20)]{HuleihelEtAl2021}:
+\[
+2d\bar c - a^2 \ge 0, \qquad a^3 - 2\bar a c d \ge 0, \qquad 4 b \bar c^2 \bar d - a^2 \bar a c \ge 0, \qquad 32 b^2 \bar b \bar c^2 \bar d^2 - a c^2 d^2 \bar a^2 \ge 0,
+\]
+with $\bar a = 1 - a$, and so on. The statement is the same in the published version and in the arXiv version. The paper reports the value of the bound as approximately $0.5482$.
+
+\begin{proposition}[Numerically proved]\label{prop:hspks}
+The point
+\[
+(a,b,c,d) = (0.68398,\ 0.874071,\ 0.64071,\ 0.79011)
+\]
+satisfies all four inequalities of~\cite[eq.~(20)]{HuleihelEtAl2021} strictly. At this point $\frac14 \log\frac{1}{2acd(1-a)} < 0.54800434$. Hence~\cite[Thm.~8]{HuleihelEtAl2021} implies $\Cis \le 0.5480044$.
+\end{proposition}
+
+\begin{IEEEproof}
+The four constraint values, computed in exact rational arithmetic, are approximately $9.99 \times 10^{-2}$, $2.70 \times 10^{-5}$, $5.63 \times 10^{-6}$, and $2.91 \times 10^{-6}$, all positive. The objective is enclosed with the rigorous logarithm enclosures of Appendix~\ref{app:cert}.
+\end{IEEEproof}
+
+A local optimizer (sequential quadratic programming, floating point) finds the minimum $\approx 0.5479935$ at $(a,b,c,d) \approx (0.683971, 0.874071, 0.640713, 0.790118)$, with the last three constraints active. These four numbers agree to within $2 \times 10^{-5}$ with $Q_3(0 \mid 000) = 0.683971$, $Q_3(0 \mid 010) = 0.874082$, $Q_3(0 \mid 100) = 0.640715$, and $Q_3(0 \mid 110) = 0.790113$ of our order-$3$ kernel (the objective does not depend on $b$). That kernel is complement-symmetric, exactly like the test distribution of~\cite[App.~E]{HuleihelEtAl2021}, and its certified value is $0.547993472061$ (Table~\ref{tab:upper}). The third-order Markov test distribution of~\cite{HuleihelEtAl2021} is therefore slightly stronger than reported. The genuine improvement of Theorem~\ref{thm:upper} over the literature is from $0.5480$ to $0.5448$, and all of it comes from orders $m \ge 5$.
+
+\subsection{Theorem~2.1 of Sharov and Roth}
+
+For the generalized Ising channel with crossover parameter $p$ (here $p = 1/2$), Theorem~2.1 of~\cite{SharovRoth2017} states that for all positive integers $\mu$ and $\zeta$, the capacity satisfies $\mathrm{cap}(p) \ge \varrho(\mu, \zeta, p)$, where
+\begin{equation}\label{eq:sr}
+\varrho(\mu,\zeta,p) = \sup_{X \in \mathrm{Mar}_\mu} \bigl\{ H(Y_{\zeta+1} \mid Y_2^{\zeta}, X_1) - h(p)\Pr(X_2 \ne X_1) \bigr\},
+\end{equation}
+and $\mathrm{Mar}_\mu$ is the set of stationary Markov chains of order $\mu$~\cite[eq.~(4)]{SharovRoth2017}. At $p = 1/2$, $h(p) = 1$. The quantity differs from~\eqref{eq:birch} in one respect: it conditions on the single bit $X_1$, not on the full context $S_1$.
+
+\begin{proposition}[Numerically proved]\label{prop:sr}
+Let $K_3$ be the order-$3$ kernel of Table~\ref{tab:k3} in Appendix~\ref{app:data}. All its transition probabilities are dyadic rationals in $(0,1)$, so its chain is irreducible and has a unique stationary law. For the corresponding stationary chain,
+\[
+H(Y_4 \mid Y_2, Y_3, X_1) - \Pr(X_2 \ne X_1) \ge 0.56546752 .
+\]
+Hence $\varrho(3, 3, \tfrac12) \ge 0.56546752$.
+\end{proposition}
+
+\begin{IEEEproof}
+The stationary law is computed exactly over the rationals and checked to satisfy $\pi P = \pi$. The joint law of $(X_1, Y_2, Y_3, Y_4)$ is enumerated exactly. The entropies use correctly rounded $50$-digit logarithms with a final margin of $10^{-30}$. The flip probability is $\Pr(X_2 \ne X_1) = 0.311545791513\ldots$, and the quantity in~\eqref{eq:sr} is at least $0.565467524364$.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:sr}
+At $p = 1/2$, \cite[Thm.~2.1]{SharovRoth2017} is false for $\zeta = 3$ and every $\mu \ge 3$. Moreover, the lower bound $\Cis \ge 0.5451$ quoted in~\cite[eq.~(19)]{HuleihelEtAl2021} is false.
+\end{corollary}
+
+\begin{IEEEproof}
+An order-$3$ chain is also an order-$\mu$ chain for every $\mu \ge 3$, so $\varrho(\mu, 3, \frac12) \ge 0.56546752$ for all $\mu \ge 3$. This exceeds $0.54481611 \ge \Cis$ (Theorem~\ref{thm:upper}). It also exceeds $0.5480044$, which bounds $\Cis$ by~\cite[Thm.~8]{HuleihelEtAl2021} and Proposition~\ref{prop:hspks}, so the conclusion does not depend on our upper bound. The second claim follows from $0.5451 > 0.54481611$.
+\end{IEEEproof}
+
+The same chain also violates the value $\rho(1/2) \approx 0.551$ shown in~\cite[Fig.~4]{SharovRoth2017} for the authors' own upper bound, Theorem~2.2. The violation is large. By floating-point Birch bounds at $k = 14$, the information rate of this input lies in $[0.3055, 0.3075]$, far below the value $0.5655$ that~\eqref{eq:sr} assigns to it. Two further explicit chains give $\varrho(4,3,\frac12) \ge 0.56546751$ and $\varrho(4,4,\frac12) \ge 0.54581959$ in exact arithmetic; both exceed the bound of Theorem~\ref{thm:upper}.
+
+\emph{Where the proof breaks.} The proof in~\cite[App.~A]{SharovRoth2017} first establishes $\frac1n I(X_1^n;Y_1^n) \ge \frac1n H(Y_1^n) - \frac{n-1}{n} h(p) \Pr(X_2 \ne X_1) - \frac1n$, their eq.~(39). It then bounds $\frac1n H(Y_1^n) \ge \frac1n \sum_i H(Y_i \mid Y_1^{i-1}, X_{i-\zeta})$ and asserts that ``$Y_i$ does not depend on $Y_1^{i-\zeta}$ given $X_{i-\zeta}$''. That assertion is used to replace $H(Y_i \mid Y_1^{i-1}, X_{i-\zeta})$ by $H(Y_i \mid Y_{i-\zeta+1}^{i-1}, X_{i-\zeta})$, leading to their eq.~(40). The replacement needs $Y_i$ to be conditionally independent of $Y_1^{i-\zeta}$ given $(Y_{i-\zeta+1}^{i-1}, X_{i-\zeta})$. This holds when $X$ is first-order Markov, because then the future inputs $X_{i-\zeta+1}^i$ are independent of the past given $X_{i-\zeta}$. For $\mu \ge 2$, however, $X_{i-\zeta+1}$ also depends on $X_{i-\zeta-1}, \dots, X_{i-\zeta-\mu+1}$. Those bits are correlated with $Y_1^{i-\zeta}$, so the conditional independence fails. Removing $Y_1^{i-\zeta}$ from the conditioning can only increase the conditional entropy, so the inequality chain is broken at this step. All other steps of the argument are valid for every $\mu$, so Corollary~\ref{cor:sr} shows that this step must fail for the chain of Proposition~\ref{prop:sr}. The repaired statement conditions on the full context $S_{i-\zeta} = X_{i-\zeta-\mu+1}^{i-\zeta}$, which is exactly Lemma~\ref{lem:birch}.
+
+For $\mu = 1$ the step is valid, and Theorem~2.1 of~\cite{SharovRoth2017} holds as stated. The same quantity with $\mu = 2$ appears in~\cite[Example~2.3]{SharovRoth2017}. Its derivation is incomplete for the same reason, but our numerical search found no $\mu = 2$ chain that violates the true capacity. The figure $0.5451$ does not appear in the text of~\cite{SharovRoth2017}. Their Fig.~4 plots $\varrho(6, 7, p)$, with an axis tick at $0.545$ near $p = 1/2$. We have not re-examined their upper bound, Theorem~2.2.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The capacity of the Ising channel without feedback satisfies
+\[
+0.5441143 \le \Cis \le 0.5448162 .
+\]
+The upper bound comes from an order-$10$ Markov test distribution. Because the channel state lives inside the input window, the bound reduces to a maximum-mean-cycle problem on a de Bruijn graph, and it can be certified exactly with a single potential function. The lower bound comes from a Birch-type bound for an explicit order-$8$ Markov input. Two corrections follow: Theorem~8 of~\cite{HuleihelEtAl2021} evaluates to $0.5480044$, slightly below the reported value, and Theorem~2.1 of~\cite{SharovRoth2017} fails for Markov orders $\mu \ge 3$, which invalidates the lower bound $0.5451$.
+
+Two questions remain open. The first is the exact value of $\Cis$. Both sides of the bracket are still moving: the upper bound by about $10^{-4}$ per order, the lower bound by about $3 \times 10^{-5}$ per step of $k$. Order $m \ge 11$ requires a first-order or column-generation solver for the convex program of Remark~\ref{rem:convex}. The second is whether some finite-order Markov input achieves $\Cis$. Many contexts of the optimal window laws we computed have transition probabilities $0$ or $1$, which suggests a negative answer, but we have no proof.
+
+\emph{Verification.} The certified computations of Theorems~\ref{thm:upper} and~\ref{thm:lower} and Propositions~\ref{prop:hspks} and~\ref{prop:sr} were each run in exact rational arithmetic. Logarithms are enclosed rigorously by a series with an explicit remainder, or evaluated by correctly rounded decimal logarithms with a dominating margin. For the upper bound, two independent verifiers that share no code agree to within $2 \times 10^{-11}$. The scripts, kernels, and exact run commands are available with the supplementary verification code. Lemmas~\ref{lem:dual} and~\ref{lem:birch} are proved in the text and have not been formalized in a proof assistant.
+
+\appendices
+
+\section{Exact Certification of the Upper Bound}\label{app:cert}
+
+\emph{Exact kernel.} The supplementary data store each kernel as the floating-point values of $L(c,y) = -\log Q(y \mid c)$. For each context $c$, the verifier normalizes the pair, takes the smaller of the two probabilities as the exact binary rational represented by its binary64 value, and sets the larger to one minus it exactly. The result is a genuine strictly positive kernel. Lemma~\ref{lem:dual} applies to any such kernel, so this rationalization affects only the value of the bound, not its validity.
+
+\emph{Logarithm enclosures.} For a rational $u > 0$, write $u = 2^k u'$ with $u' \in [2/3, 4/3]$ and use $\ln u' = 2 \operatorname{artanh} z$ with $z = (u'-1)/(u'+1)$, $|z| \le 1/5$. The series $2 \sum_{j<N} z^{2j+1}/(2j+1)$ is summed in rational arithmetic with powers rounded toward zero to multiples of $2^{-160}$. The truncation error is bounded by $2|z|^{2N+1}/\bigl((2N+1)(1-z^2)\bigr)$, and the accumulated rounding error is bounded explicitly. The same method, with $z = 1/3$ and $120$ terms, encloses $\ln 2$ in an interval of width about $10^{-45}$. An upper bound on $-\log_2 q$ is $(-\ln q)_{\mathrm{hi}}/(\ln 2)_{\mathrm{lo}}$, rounded up to a multiple of $2^{-160}$.
+
+\emph{Rewards and potential.} For a window $w$ with $f$ flips, the output vector $y_1^{m+1}$ in~\eqref{eq:reward} ranges over exactly $2^f$ values, each of probability $2^{-f}$. Each window's upper reward is therefore an exact rational. A potential is obtained in floating point by Bellman--Ford longest paths with weights $r_Q - (\lambda + 10^{-11})$, where $\lambda$ is Karp's value. It is converted exactly to rationals, and the maximum~\eqref{eq:certificate} is evaluated exactly. Optimality of the potential is not required. A brute-force check over all inputs $x_1^{11}$ confirms the walk decomposition in the proof of Lemma~\ref{lem:dual} against direct evaluation of $D(P_{Y|x} \,\|\, Q^n)$, to within $10^{-14}$ in floating point, for $m = 3$ and $m = 5$.
+
+\section{The Counterexample Kernel}\label{app:data}
+
+Table~\ref{tab:k3} lists the kernel of Proposition~\ref{prop:sr}. The context is $c = (x_{t-3}, x_{t-2}, x_{t-1})$, and the table gives $K_3(c) = \Pr(X_t = 1 \mid X_{t-3}^{t-1} = c)$ as an integer numerator over $2^{20}$.
+
+\begin{table}[h]
+\caption{The order-3 kernel $K_3$: $\Pr(X_t = 1 \mid X_{t-3}^{t-1} = c) = N_c / 2^{20}$}
+\label{tab:k3}
+\centering
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$c = 000$ & $001$ & $010$ & $011$ & $100$ & $101$ & $110$ & $111$ \\
+\midrule
+94470 & 1048471 & 2526 & 114166 & 934251 & 1048471 & 105 & 954214 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The numerical results were validated by certified computation in exact rational arithmetic and cross-checked by independent AI referee agents; the two short analytic lemmas are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
