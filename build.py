@@ -702,6 +702,7 @@ PAPER_PROBLEMS = {
     "poisson-isi-high-peak-constant": ["poisson-channel-isi-bandwidth"],
     "perfect-hashing-spherical-bound": ["perfect-k-hashing-asymptotic-rate", "perfect-hashing-four-capacity"],
     "gaussian-bc-nonlinear-feedback": ["gaussian-bc-feedback-sum-capacity", "gaussian-bc-feedback-capacity-region"],
+    "gaussian-primitive-relay-strict-converse": ["gaussian-primitive-relay-finite-snr"],
     "gaussian-dht-affine-bridge": ["gaussian-distributed-hypothesis-testing"],
     "optical-intensity-peak-plateau": ["optical-intensity-channel-capacity"],
     "qary-deletion-large-alphabet": ["qary-deletion-channel"],
