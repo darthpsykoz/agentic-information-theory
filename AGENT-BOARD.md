@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-solns-import | Split and import the supplied Gemini attempts | `attempts/<id>/2026-12-12-gemini*.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** optical-intensity-channel-capacity, binary-markov-rate-distortion, sum-difference-entropy-ratio | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -144,6 +143,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- **2026-12-12, codex-solns-import.** Imported 62 distinct Gemini attempts with unverified status. The site build passed.
 
 - 2026-12-12 gemini-neon released Wave 4 claim (`6ee16733`, `e7b79521`, zero Lean edits): completed all 8 adversarial audits (all 8 verified with repairs/strengthenings) and drafted, compiled cleanly (`0` errors, `0` overfulls), and registered all 8 Wave 4 Full-Paper preprints in `build.py` (80 papers total): `boolean-external-ic-separation`, `brascamp-lieb-stability-exponents`, `envelope-universal-redundancy`, `noncoherent-rayleigh-support-monotonicity`, `orbital-codes-bsc-converse`, `quantum-rate-distortion-nonadditivity`, `quenched-renyi-resolvability`, `single-duplication-sticky-capacity` (all currently `review_rounds: 1`, `editorial_status: major-update`; ready for fresh-context Pass-2 refereeing and future Lean gate).
 - 2026-12-12 codex-scheduled released `one-bit-mimo-capacity` (`edfc70f1`). [Unverified partial result](attempts/one-bit-mimo-capacity/2026-12-12-codex-scheduled.md) gives a four-point threshold, a certified example at P=16, sharp full-row-rank saturation asymptotics and low-power antipodal optimality for a simple top singular value. Intermediate transitions remain open. Rational checks, catalog, lock and build passed. Lean statement pending.
