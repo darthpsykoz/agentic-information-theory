@@ -699,6 +699,13 @@ PAPER_PROBLEMS = {
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
     "noncoherent-stationary-prelog": ["noncoherent-mimo-fading-memory"],
+    "gaussian-dht-affine-bridge": ["gaussian-distributed-hypothesis-testing"],
+    "optical-intensity-peak-plateau": ["optical-intensity-channel-capacity"],
+    "qary-deletion-large-alphabet": ["qary-deletion-channel"],
+    "one-bit-mimo-constellations": ["one-bit-mimo-capacity"],
+    "fading-bc-stochastic-orders": ["fading-bc-no-csit"],
+    "coded-trace-capacity-deficit": ["coded-trace-reconstruction"],
+    "quantum-sdpi-product-boundaries": ["quantum-sdpi-tensorization"],
 }
 
 _TEX_ACCENTS = {
