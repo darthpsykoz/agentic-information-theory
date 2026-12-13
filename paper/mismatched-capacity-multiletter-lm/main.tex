@@ -1,0 +1,519 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Mismatch Capacity Equals the Multi-Letter LM Rate for Full-Support and Binary-Input Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Mismatched decoding, mismatch capacity, LM rate, Csiszar-Narayan conjecture, converse, discrete memoryless channel, product-space improvement, threshold decoding}
+}
+
+% IEEEtran's native theorem styling (no amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\emergencystretch=3em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ILM}{I_{\mathrm{LM}}}
+\newcommand{\CLM}[1]{C_{\mathrm{LM}}^{(#1)}}
+\newcommand{\dH}{d_{\mathrm{H}}}
+\newcommand{\chisq}[2]{\chi^2(#1\,\|\,#2)}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{Mismatch Capacity Equals the Multi-Letter LM Rate for Full-Support and Binary-Input Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents; the
+numerical certificate is verified by interval arithmetic, while Lean~4 formalization of the analytic
+results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/mismatched-capacity-multiletter-lm.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Mismatch Capacity and the Multi-Letter LM Rate}{Mismatch Capacity and the Multi-Letter LM Rate}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the capacity of a discrete memoryless channel under a fixed, possibly mismatched, additive decoding metric, with ties counted as errors. In 1995 Csisz\'ar and Narayan conjectured that this mismatch capacity equals the limit of the LM rates of the k-letter product channels. They proved it for erasures-only metrics; in general it has remained open. We prove the conjecture for every channel and positive metric that admit a drift certificate: one output distribution per input letter, supported where that letter's channel row is positive, under which each letter loses by a uniform margin, up to a potential, to every letter the metric distinguishes from it. Drift certificates exist for every full-support channel, and a two-point construction gives one for every binary-input channel not covered by the erasures-only case. The conjecture thus holds for all full-support and binary-input channels with positive metrics. For these classes, exponentially decaying error is attainable below the mismatch capacity and threshold decoding attains it, answering two further questions of Csisz\'ar and Narayan. The converse redraws each output symbol with probability one over the square root of the block length, which preserves reliability and turns each disagreement of a competing coupling into a positive score drift, and a second-moment bound neutralizes near-ties paid for by rare large wins. On the binary-input counterexample channel of Scarlett et al., multi-letter LM rates therefore strictly exceed the single-letter rate. We also characterize drift certificates by linear programming and show that natural extensions of the method reach no further.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Converse theorem, Csisz\'ar--Narayan conjecture, discrete memoryless channel, LM rate, mismatched decoding, mismatch capacity, product-space improvement, threshold decoding.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{A}{} receiver that decodes with a fixed additive metric $q$ instead of the true likelihood is said to perform \emph{mismatched decoding}. Given a channel output $\by$, it outputs the codeword maximizing $\prod_i q(x_i,y_i)$. This model covers decoders built from imperfect channel estimates or quantized metrics. It also covers combinatorial quantities such as the zero-error and zero-undetected-error capacities~\cite{CsiszarNarayan95,ScarlettGSM20}. The \emph{mismatch capacity} $C_q(W)$ of a discrete memoryless channel (DMC) $W$ is the largest rate at which reliable communication is possible with this decoder. Its determination is a long-standing open problem.
+
+On the achievability side, the classical bound is the \emph{LM rate}, found independently by Hui~\cite{Hui83} and by Csisz\'ar and K\"orner~\cite{CsiszarKorner81}. Merhav, Kaplan, Lapidoth and Shamai gave its Lagrange dual and showed that it is the largest rate achievable in the random-coding sense~\cite{MerhavKLS94}; see also~\cite{GantiLT00}. Applying the LM rate to the $k$-fold product channel gives a rate $\CLM{k}$, and $\CLM{k}$ can strictly exceed $\CLM{1}$~\cite{CsiszarKorner81,CsiszarNarayan95}. Multi-user random coding gives other improvements~\cite{Lapidoth96,ScarlettMG16,SomekhBaruch15ach}. Csisz\'ar and Narayan asked whether the \emph{product-space improvement} is always tight~\cite[Sec.~V, Problem~6]{CsiszarNarayan95}:
+\begin{equation}
+  C_q(W)\overset{?}{=}\lim_{k\to\infty}\CLM{k}=\sup_{k\ge1}\CLM{k}.
+  \label{eq:cn-conjecture}
+\end{equation}
+We call~\eqref{eq:cn-conjecture} the Csisz\'ar--Narayan conjecture. They proved it for erasures-only metrics~\cite[Thm.~3]{CsiszarNarayan95}, and noted that an affirmative answer would also settle two further questions~\cite[Problems~5 and~7]{CsiszarNarayan95}. The first asks whether exponentially decaying error is attainable at every rate below $C_q$. The second asks whether threshold decoding attains $C_q$. The monograph of Scarlett, Guill\'en i F\`abregas, Somekh-Baruch and Martinez lists the conjecture and the question on exponential error decay among its open problems~\cite[Open Problems~10, 11]{ScarlettGSM20}, and the 2026 works~\cite[Sec.~1.2]{Scarlett26} and~\cite[Sec.~I]{MolinaGF26} still describe the conjecture as open for the maximum-metric decoder.
+
+\subsection{What Was Known}
+
+Table~\ref{tab:prior} lists the settings in which~\eqref{eq:cn-conjecture} or a variant of it was known. There are two kinds of results.
+
+\emph{Exact single-letter cases.} For metrics equivalent to maximum likelihood, $C_q=\CLM{1}=C$. For binary-input binary-output channels, $C_q=\CLM{1}\in\{0,C\}$~\cite[Example~6]{CsiszarNarayan95}. Balakirsky claimed $C_q=\CLM{1}$ for all binary-input channels~\cite{Balakirsky95}. Scarlett, Somekh-Baruch, Martinez and Guill\'en i F\`abregas refuted that claim with a binary-input ternary-output channel~\cite{ScarlettSMG15}, and~\cite{Scarlett26} recently located the flawed steps. That counterexample concerns only $\CLM{1}$. Whether $\CLM{k}>\CLM{1}$ for some $k$ on that channel was left open.
+
+\emph{Multi-letter converses.} Csisz\'ar and Narayan proved~\eqref{eq:cn-conjecture} for erasures-only metrics. Their argument applies whenever, on every channel row's support, no competitor can strictly beat the transmitted letter up to a potential (Section~\ref{sec:prelim}). Somekh-Baruch derived a general multi-letter formula for $C_q$ in the information-spectrum style~\cite{SomekhBaruch15GF}. She also proved that $\sup_k\CLM{k}$ is the capacity of the \emph{constant-margin} decoder~\cite[Thm.~1]{SomekhBaruch18}. For the standard decoder, she showed that it bounds the rate of code sequences whose error vanishes fast enough, namely $o(1/n)$ for rational metrics~\cite[Thm.~3, Cor.~2]{SomekhBaruch18}. A 2013 preprint version of~\cite{SomekhBaruch15GF} announced a proof of~\eqref{eq:cn-conjecture} for bounded metrics~\cite{SomekhBaruch13arXiv}. The author's later paper~\cite[Sec.~I]{SomekhBaruch18} and subsequent surveys~\cite[Sec.~8.3]{ScarlettGSM20},~\cite[Sec.~1.2]{Scarlett26} treat the conjecture as open. Molina and Guill\'en i F\`abregas proved the analogue of~\eqref{eq:cn-conjecture} for the \emph{stochastic} decoder~\cite{MolinaGF26}. Single-letter upper bounds on $C_q$ are given in~\cite{KangarshahiGF21,SomekhBaruch22}. The multi-letter version of the bound of~\cite{KangarshahiGF21} does not improve on it.
+
+\begin{table}[t]
+\centering
+\caption{Settings in which the mismatch capacity, or a variant of it, is known to equal the (multi-letter) LM rate. All metrics are positive unless stated otherwise.}
+\label{tab:prior}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+Setting & Statement & Source\\
+\midrule
+ML-equivalent metric & $C_q=\CLM{1}=C$ & classical\\
+$|\cX|=|\cY|=2$ & $C_q=\CLM{1}\in\{0,C\}$ & \cite[Ex.~6]{CsiszarNarayan95}\\
+Erasures-only, or domination~\eqref{eq:domination} & $C_q=\sup_k\CLM{k}$ & \cite[Thm.~3, (2)]{CsiszarNarayan95}\\
+Binary input, all $|\cY|$ (claimed) & $C_q=\CLM{1}$; refuted & \cite{Balakirsky95}; \cite{ScarlettSMG15}\\
+Constant-margin decoder & margin capacity $=\sup_k\CLM{k}$ & \cite[Thm.~1]{SomekhBaruch18}\\
+Rational metric, error $o(1/n)$ & rate $\le\sup_k\CLM{k}$ & \cite[Thm.~3]{SomekhBaruch18}\\
+Stochastic decoder & capacity $=\lim_k$ (LM or GMI) & \cite{MolinaGF26}\\
+\midrule
+Drift certificate (Def.~\ref{def:drift}); every full-support DMC; every binary-input DMC & $C_q=\lim_k\CLM{k}$, vanishing error only & this paper\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The Barrier: Near-Ties Paid for by Rare Wins}
+
+The LM rate is the smallest mutual information of a joint law $\tilde P$ of a pair $(\bZ,\bY)$ whose marginals agree with those of the true pair $(\bX,\bY)$ and whose expected score $\E\log q^n(\bZ,\bY)$ is at least the true expected score. A converse must show that, for a reliable code, every such $\tilde P$ has almost the full information $\log M$. Equivalently, the competitor $\bZ$ must nearly determine the codeword given $\bY$. The score constraint holds only \emph{in expectation}. A competitor can lose by a small amount at many positions and recoup the loss on a rare set of outputs where it wins by a large amount. A reliable code puts small probability on such a set but does not exclude it. If all score differences are multiples of a fixed quantum, each loss costs at least that quantum. The total win on an error event of probability $\epsilon_n$ is at most of order $n\epsilon_n$, which is the role of the $o(1/n)$ requirement in~\cite[Thm.~3]{SomekhBaruch18}. For erasures-only metrics the issue does not arise. There no competitor can beat the transmitted codeword at any output of positive probability, so expected domination forces exact ties almost surely, and reliability rules out ties~\cite{CsiszarNarayan95}.
+
+\subsection{The New Ingredient: Resampling at Rate $n^{-1/2}$}
+
+We perturb the channel output after the competitor has been drawn. Each output symbol $Y_i$ is redrawn, independently with probability $t=n^{-1/2}$, from a distribution $V_{X_i}$ supported on the support of $W(\cdot\mid X_i)$. Two facts make this work.
+\begin{enumerate}
+\item \emph{Contiguity.} The perturbed channel $(1-t)W+tV$ has $\chi^2$-distance $O(t^2)$ per letter from $W$, hence $O(1)$ over $n$ letters. By Cauchy--Schwarz, a code with error $\epsilon$ on $W$ has error $O(\sqrt\epsilon)$ on the perturbed channel.
+\item \emph{Drift.} If $V$ is a \emph{drift certificate} (Definition~\ref{def:drift}), each position where the competitor disagrees with the transmitted letter gains an expected score drift of at least $ct$ in the competitor's favor, after potentials cancel.
+\end{enumerate}
+With $\alpha n$ disagreeing positions, the perturbed competitor therefore beats the transmitted codeword by $c\alpha\sqrt n$ on average. A strict win is a decoding error. The largest score advantage over the code is zero off an event of small probability and fluctuates by $O(\sqrt n)$, so its mean is $O(\sqrt{n\epsilon^{1/2}})$. Hence $\alpha=O(\epsilon^{1/4})$, uniformly in $n$. Rare large wins enter only through the mean of the advantage on the error event, and the second-moment bound controls exactly that mean. Fano's inequality then gives the converse. Perturbing channel outputs at a vanishing rate is also the basis of the ``smoothing-out'' method of Liu, van Handel and Verd\'u~\cite{LiuvHV19}. There the output is smoothed by a Markov semigroup whose stationary law is the true channel, and reverse hypercontractivity yields strong and second-order converses. Here the output is instead redrawn from a different law $V$, chosen to create score drift, and the only analytic input is a $\chi^2$ change of measure.
+
+\subsection{Contributions}
+
+\begin{enumerate}
+\item \emph{Converse under a drift certificate} (Theorems~\ref{thm:main} and~\ref{thm:finite}). If $(W,q)$ with $q>0$ admits a drift certificate, then $C_q(W)=\lim_k\CLM{k}=\sup_k\CLM{k}$. Theorem~\ref{thm:finite} gives a finite-length bound, uniform in $n$, with explicit constants.
+\item \emph{Two broad classes} (Proposition~\ref{prop:certificates}, Corollaries~\ref{cor:fullsupport} and~\ref{cor:binary}). Drift certificates exist for every full-support DMC and every positive metric. A two-point certificate covers every binary-input DMC to which the Csisz\'ar--Narayan domination argument does not apply. Hence~\eqref{eq:cn-conjecture} holds for all full-support DMCs and all binary-input DMCs with positive metrics.
+\item \emph{Consequences} (Corollaries~\ref{cor:problems} and~\ref{cor:ssmg}). For these classes, exponentially decaying error is attainable at every rate below $C_q$, and threshold decoding and constant-margin decoding attain $C_q$. These answer~\cite[Problems~5 and~7]{CsiszarNarayan95} for these classes. On the counterexample channel of~\cite{ScarlettSMG15}, we obtain $\sup_k\CLM{k}\ge0.137998>0.136900\ge\CLM{1}$ nats, so a finite $k$ with $\CLM{k}>\CLM{1}$ exists.
+\item \emph{Reach of the method} (Propositions~\ref{prop:lp} and~\ref{prop:collapse}, Example~\ref{ex:ternary}). Drift certificates are decided by a finite linear program whose dual witnesses are circulations. Product (block) certificates, output-dependent resampling kernels and multipliers on the score constraint give nothing beyond drift certificates and domination. A ternary channel with sparse supports lies outside all of them.
+\end{enumerate}
+
+\emph{Sharpness and limitations.} For the classes covered, the characterization is exact. It is multi-letter, however, and the rate at which $\CLM{k}$ converges is not controlled. The finite-length bound loses $O(\epsilon^{1/4}\log(1/\epsilon))$ in rate and is not a strong converse. The cases left open are sparse supports, as in Example~\ref{ex:ternary}, and metrics with zeros. The latter include the zero-error and Sperner capacities as special cases~\cite[Examples~4,~5]{CsiszarNarayan95}.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation and recalls the known results we use. Section~\ref{sec:results} states the results. Section~\ref{sec:proof} proves the converse. Section~\ref{sec:classes} constructs certificates and treats the example of~\cite{ScarlettSMG15}. Section~\ref{sec:reach} studies the reach of the method. Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:limit} proves the limit lemma, and Appendix~\ref{app:numeric} describes the certified computation.
+
+\section{Preliminaries and Notation}
+\label{sec:prelim}
+
+\emph{Channel and metric.} Let $\cX,\cY$ be finite sets, $W$ a DMC from $\cX$ to $\cY$, and $q:\cX\times\cY\to(0,\infty)$ a positive metric. Logarithms are natural and information is in nats. Write $W_x=W(\cdot\mid x)$, $S_x=\{y:W(y\mid x)>0\}$, $s_x(y)=\log q(x,y)$, and
+\begin{equation}
+  \Delta_{xz}(y)=s_z(y)-s_x(y),\qquad x,z\in\cX,\ y\in\cY.
+\end{equation}
+For words $\bx,\by$ of length $n$, $s(\bx,\by)=\sum_{i=1}^n s_{x_i}(y_i)=\log q^n(\bx,\by)$. For a function $f$ and a distribution $V$ on $\cY$, $\ip{V}{f}=\sum_yV(y)f(y)$. The entropy of a distribution on a finite set is denoted $H$, $h$ is the binary entropy function in nats, and $\chisq{V}{W_x}=\sum_{y\in S_x}V(y)^2/W(y\mid x)-1$ for $V$ supported on $S_x$.
+
+\emph{Metric classes.} Letters $x,z$ are \emph{metric-equivalent}, written $x\sim z$, if $\Delta_{xz}$ is constant on all of $\cY$. Let $u(x)$ denote the class of $x$, and extend $u$ to words coordinatewise. If $\bx,\bz$ satisfy $u(\bx)=u(\bz)$, then $s(\bz,\by)-s(\bx,\by)$ does not depend on $\by$. Hence the decoder can never prefer $\bz$ to $\bx$ at one output and $\bx$ to $\bz$ at another. The constant
+\begin{equation}
+  B=\max_{x,z\in\cX}\Bigl(\max_{y\in\cY}\Delta_{xz}(y)-\min_{y\in\cY}\Delta_{xz}(y)\Bigr)
+  \label{eq:B}
+\end{equation}
+is finite because $q>0$, and $B\le2(\max\log q-\min\log q)$.
+
+\emph{Codes and capacity.} A code of length $n$ is a list $\cC=(\bx_1,\dots,\bx_M)$ of words in $\cX^n$; repetitions are allowed. Its decoder outputs $m$ if $s(\bx_m,\by)>s(\bx_j,\by)$ for every $j\ne m$, and declares an error otherwise. Ties therefore count as errors. Let $\epsilon_m$ be the error probability of message $m$ under $W^n$, and let $\bar\epsilon=M^{-1}\sum_m\epsilon_m$. A rate $R$ is \emph{achievable} if for every $\gamma>0$ and $\epsilon>0$ and all sufficiently large $n$ there is a code with $\frac1n\log M\ge R-\gamma$ and $\bar\epsilon\le\epsilon$. The mismatch capacity $C_q(W)$ is the supremum of achievable rates. It does not change if the maximal error probability is used instead~\cite[Def.~1]{CsiszarNarayan95}.
+
+\emph{LM rate.} Let $V$ be a channel from a finite set $\mathcal A$ to a finite set $\mathcal B$, $\sigma:\mathcal A\times\mathcal B\to\R$, and $P$ a distribution on $\mathcal A$. Define
+\begin{equation}
+  \ILM(P;V,\sigma)=\min\bigl\{I(\tilde P):\ \tilde P_{\mathcal A}=P,\ \tilde P_{\mathcal B}=PV,\ \E_{\tilde P}\sigma\ge\E_{P\times V}\sigma\bigr\},
+  \label{eq:lm}
+\end{equation}
+where $\tilde P$ ranges over joint distributions on $\mathcal A\times\mathcal B$, $I(\tilde P)$ is the mutual information of $\tilde P$, and $PV$ is the output distribution of $P\times V$. The feasible set is compact and contains $P\times V$, and $I$ is continuous, so the minimum is attained. The $k$-letter LM rate is
+\begin{equation}
+  \CLM{k}=\frac1k\max_{P}\ILM(P;W^k,s^k),\qquad s^k(\bx,\by)=s(\bx,\by),
+  \label{eq:clmk}
+\end{equation}
+with $P$ ranging over distributions on $\cX^k$; the maximum exists by continuity of $\ILM$ in $P$~\cite[Lemma~1]{CsiszarNarayan95}. The quantity $\CLM{k}$ equals $C_d^{(k)}(W)$ in~\cite{CsiszarNarayan95} for the nonnegative metric $d=\max\log q-\log q$, because the constraint in~\eqref{eq:lm} is unchanged by $\sigma\mapsto\sigma+\text{const}$. By the dual of Merhav et al.~\cite{MerhavKLS94}, as given in~\cite[eq.~(4)]{ScarlettSMG15},
+\begin{equation}
+  \ILM(P;V,\sigma)=\sup_{\theta\ge0,\ a(\cdot)}\ \E_{P\times V}\log\frac{e^{\theta\sigma(A,B)+a(A)}}{\sum_{\bar a}P(\bar a)e^{\theta\sigma(\bar a,B)+a(\bar a)}}.
+  \label{eq:lm-dual}
+\end{equation}
+We use~\eqref{eq:lm-dual} only in Section~\ref{sec:classes}, where any choice of $(\theta,a)$ yields a lower bound on $\ILM$.
+
+We use the following known results.
+
+\begin{proposition}[Achievability~{\cite[Prop.~1 and (17)]{CsiszarNarayan95}}]\label{prop:achiev}
+For every $k\ge1$, $C_q(W)\ge\CLM{k}$. Moreover, for every $k$ and every $R<\CLM{k}$ there are codes of rate approaching $R$ whose error probability decays exponentially in the block length.
+\end{proposition}
+
+The first statement is~\cite[(17)]{CsiszarNarayan95}, obtained from~\cite[Prop.~1]{CsiszarNarayan95} applied to $W^k$. The second is the remark after Problem~5 in~\cite[Sec.~V]{CsiszarNarayan95}.
+
+\begin{proposition}[Domination~{\cite[Thm.~3 and remark (2)]{CsiszarNarayan95}}]\label{prop:domination}
+Suppose there is $a:\cX\to\R$ with
+\begin{equation}
+  \Delta_{xz}(y)\le a_z-a_x\qquad\text{for all }x,z\in\cX\text{ and }y\in S_x.
+  \label{eq:domination}
+\end{equation}
+Then $C_q(W)=\sup_k\CLM{k}$.
+\end{proposition}
+
+\begin{IEEEproof}[Derivation from~\cite{CsiszarNarayan95}]
+Put $b(y)=\max_z(s_z(y)-a_z)$ and $d'(x,y)=b(y)+a_x-s_x(y)\ge0$. By~\eqref{eq:domination}, $d'(x,y)=0$ whenever $W(y\mid x)>0$, so $d'$ is an erasures-only metric in the sense of~\cite[Sec.~II]{CsiszarNarayan95}. The minimum-$d'$ decoder and the maximum-$q$ decoder take the same decisions on any constant-composition code, because $\sum_ia_{x_i}$ is constant on such a code and $\sum_ib(y_i)$ does not depend on the codeword. Every code contains a constant-composition subcode of essentially the same rate. Hence $C_q(W)=C_{d'}(W)$ by remark~(2) of~\cite[Sec.~II]{CsiszarNarayan95}. The constraint in~\eqref{eq:lm} is unchanged by $\sigma\mapsto\sigma+\alpha(a)+\beta(b)$, since both marginals are fixed. Hence the $k$-letter LM rates of $d'$ and of $-\log q$ coincide. The claim now follows from~\cite[Thm.~3]{CsiszarNarayan95}.
+\end{IEEEproof}
+
+\section{Main Results}
+\label{sec:results}
+
+\begin{definition}[Drift certificate]\label{def:drift}
+A \emph{drift certificate} for $(W,q)$ is a triple $(V,a,c)$. Here $V=(V_x)_{x\in\cX}$ are probability distributions on $\cY$ with $V_x$ supported on $S_x$, $a:\cX\to\R$, and $c>0$, such that
+\begin{equation}
+  \ip{V_x}{\Delta_{xz}}\ \ge\ a_z-a_x+c\,\one\{u(x)\ne u(z)\}\qquad\text{for all }x,z\in\cX.
+  \label{eq:drift}
+\end{equation}
+Its \emph{contiguity constant} is $D=\max_x\chisq{V_x}{W_x}$, which is finite because $V_x$ is supported on $S_x$.
+\end{definition}
+
+Condition~\eqref{eq:drift} says the following. If the output is drawn from $V_x$ rather than $W_x$, every letter $z$ that the metric can tell apart from $x$ scores more than $x$ on average by at least $c$, up to the potential difference $a_z-a_x$. The potentials cancel in the proof, because the competitor and the codeword have the same marginal. For $z=x$ the condition is trivial. For $z\sim x$ it forces $a_z-a_x=\Delta_{xz}$, which is consistent.
+
+\begin{theorem}[Converse under a drift certificate]\label{thm:main}
+If $(W,q)$ with $q>0$ admits a drift certificate, then
+\begin{equation}
+  C_q(W)=\lim_{k\to\infty}\CLM{k}=\sup_{k\ge1}\CLM{k}.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:main} follows from the following finite-length bound, which is uniform in $n$.
+
+\begin{theorem}[Finite-length converse]\label{thm:finite}
+Let $(V,a,c)$ be a drift certificate with contiguity constant $D$, and let $B$ be as in~\eqref{eq:B}. Let $n\ge1$ and $\tau\in(0,\sqrt n\,]$. Consider a code of length $n$ with $M$ codewords and average error probability $\bar\epsilon$, and set
+\begin{equation}
+  p=e^{\tau^2D/2}\sqrt{2\bar\epsilon},\qquad
+  \delta=2\bar\epsilon+\frac{B}{c\,\tau}\sqrt{\frac{p}{1-p}}.
+  \label{eq:p-delta}
+\end{equation}
+If $p<1$ and $\delta\le1/2$, then
+\begin{equation}
+  \log M\ \le\ n\,\CLM{n}+n\bigl[h(\delta)+\delta\log|\cX|\bigr]+\log2.
+  \label{eq:finite}
+\end{equation}
+\end{theorem}
+
+\begin{proposition}[Certificates for two classes]\label{prop:certificates}
+Let $q>0$.
+\begin{enumerate}
+\item[(a)] Suppose some nonempty $T\subseteq\bigcap_xS_x$ has the property that $\Delta_{xz}$ is constant on $T$ only if $x\sim z$. Then $(W,q)$ admits a drift certificate. In particular, this holds whenever $W$ has full support.
+\item[(b)] Let $\cX=\{0,1\}$ with $0\not\sim1$. Put $\Delta=\Delta_{01}=s_1-s_0$, $b=\max_{y\in S_0}\Delta(y)$ and $l=\min_{y\in S_1}\Delta(y)$. A drift certificate exists if and only if $b>l$, and the domination condition~\eqref{eq:domination} holds if and only if $b\le l$.
+\end{enumerate}
+\end{proposition}
+
+\begin{corollary}[Full-support channels]\label{cor:fullsupport}
+If $W(y\mid x)>0$ for all $x,y$ and $q>0$, then $C_q(W)=\lim_k\CLM{k}$.
+\end{corollary}
+
+\begin{corollary}[Binary-input channels]\label{cor:binary}
+If $|\cX|=2$ and $q>0$, then $C_q(W)=\lim_k\CLM{k}$, for every finite output alphabet.
+\end{corollary}
+
+Corollary~\ref{cor:binary} combines Theorem~\ref{thm:main} (case $b>l$) with Proposition~\ref{prop:domination} (case $b\le l$). If $0\sim1$, the code has error probability at least $1/2$ as soon as it has two codewords, so $C_q=0=\CLM{k}$. The new part is the case $b>l$, which includes the channel of~\cite{ScarlettSMG15}.
+
+\begin{corollary}[Questions of Csisz\'ar and Narayan]\label{cor:problems}
+Let $q>0$, and suppose $(W,q)$ admits a drift certificate or satisfies~\eqref{eq:domination}. In particular, this holds when $W$ has full support or $|\cX|=2$. Then:
+\begin{enumerate}
+\item[(i)] for every $R<C_q(W)$ there are codes of rate approaching $R$ whose error probability decays exponentially~\cite[Problem~5]{CsiszarNarayan95};
+\item[(ii)] the threshold capacity of~\cite[Problem~7]{CsiszarNarayan95} equals $C_q(W)$;
+\item[(iii)] the capacity with a constant-margin decoder~\cite{SomekhBaruch18} equals $C_q(W)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+By Theorem~\ref{thm:main} and Proposition~\ref{prop:domination}, $C_q=\sup_k\CLM{k}$. (i) If $R<C_q$, then $R<\CLM{k}$ for some $k$, and Proposition~\ref{prop:achiev} applies. (ii) The threshold capacity is at most $C_q$, and it is at least $\sup_k\CLM{k}$~\cite[Sec.~V, before Problem~7]{CsiszarNarayan95}. (iii) The constant-margin capacity is at most $C_q$, because a margin decoder that decides correctly also decides correctly without the margin. It equals $\sup_k\CLM{k}$ by~\cite[Thm.~1]{SomekhBaruch18}.
+\end{IEEEproof}
+
+\begin{corollary}[Strict multi-letter gain]\label{cor:ssmg}
+Let $\cX=\{0,1\}$, $\cY=\{0,1,2\}$, and let
+\begin{equation}
+  W=\begin{bmatrix}0.97&0.03&0\\0.1&0.1&0.8\end{bmatrix},\qquad
+  q=\begin{bmatrix}1&1&1\\1&0.5&1.36\end{bmatrix}
+  \label{eq:ssmg}
+\end{equation}
+be the channel and metric of~\cite[eq.~(9)]{ScarlettSMG15}. Assume the upper bound $\CLM{1}\le0.136900$ nats of~\cite[eq.~(10)]{ScarlettSMG15}. Then
+\begin{equation}
+  \lim_{k\to\infty}\CLM{k}=C_q(W)\ \ge\ 0.137998\ >\ 0.136900\ \ge\ \CLM{1}\quad\text{nats},
+\end{equation}
+so $\CLM{k}>\CLM{1}$ for some finite $k$.
+\end{corollary}
+
+Equation numbers of~\cite{ScarlettSMG15} refer to its extended arXiv version. The proofs of Proposition~\ref{prop:certificates} and Corollary~\ref{cor:ssmg} are in Section~\ref{sec:classes}.
+
+\section{Proof of the Converse}
+\label{sec:proof}
+
+We prove Theorem~\ref{thm:finite} in five steps, and then deduce Theorem~\ref{thm:main}. Fix a drift certificate $(V,a,c)$, $n\ge1$, $\tau\in(0,\sqrt n\,]$, and a code with $M$ codewords and average error $\bar\epsilon$ such that $p<1$ and $\delta\le1/2$ in~\eqref{eq:p-delta}. Put $t=\tau/\sqrt n\in(0,1]$ and $\epsilon'=2\bar\epsilon$. Since $p\ge\sqrt{\epsilon'}$, the assumption $p<1$ gives $\epsilon'<1$.
+
+\emph{Step 1: Expurgation.} By Markov's inequality, at least $M/2$ messages have $\epsilon_m\le\epsilon'$. Let $\cC'$ be the list of their codewords and $M'=|\cC'|\ge M/2$. Use the maximum-metric decoder of $\cC'$. Removing codewords removes competitors, so each remaining message has error probability at most $\epsilon'$ under the new decoder. The words in $\cC'$ are distinct: a repeated word ties with its copy at every output and would have error probability $1>\epsilon'$. Similarly, $u$ is injective on $\cC'$. If $\bx\ne\bz$ in $\cC'$ had $u(\bx)=u(\bz)$, then $s(\bz,\by)-s(\bx,\by)$ would be a constant $\kappa$. If $\kappa\ge0$, the word $\bx$ is never decoded; if $\kappa<0$, the word $\bz$ is never decoded. Either way some message has error probability $1$. For $\bx\in\cC'$ let $A_{\bx}=\{\by:\exists\,\bz\in\cC'\setminus\{\bx\},\ s(\bz,\by)\ge s(\bx,\by)\}$ be its error set, so that $W^n(A_{\bx}\mid\bx)\le\epsilon'$.
+
+\emph{Step 2: Coupling.} Let $P$ be uniform on $\cC'$, and let $\tilde P$ be any law feasible in~\eqref{eq:lm} for $\ILM(P;W^n,s)$. On one probability space, construct the following. First, $\bX\sim P$ and $\bY\sim W^n(\cdot\mid\bX)$. Second, $\bZ$ drawn from $\tilde P(\cdot\mid\bY)$, conditionally independent of $\bX$ given $\bY$. Third, auxiliary randomness independent of $(\bX,\bY,\bZ)$, used in Step~3. Since $\tilde P$ and $P\times W^n$ have the same output marginal, $(\bZ,\bY)\sim\tilde P$. In particular, $\bZ$ is uniform on $\cC'$, the score constraint in~\eqref{eq:lm} reads
+\begin{equation}
+  \E\bigl[s(\bZ,\bY)-s(\bX,\bY)\bigr]\ \ge\ 0,
+  \label{eq:lm-constraint}
+\end{equation}
+and $I(\tilde P)=I(\bZ;\bY)=\log M'-H(\bZ\mid\bY)$. It therefore suffices to show
+\begin{equation}
+  H(\bZ\mid\bY)\le n\bigl[h(\delta)+\delta\log|\cX|\bigr].
+  \label{eq:goal}
+\end{equation}
+Indeed,~\eqref{eq:goal} for every feasible $\tilde P$ gives $\log M'-n[h(\delta)+\delta\log|\cX|]\le\ILM(P;W^n,s)\le n\CLM{n}$, and $\log M\le\log M'+\log2$.
+
+\emph{Step 3: Resampling and contiguity.} Let $\xi_1,\dots,\xi_n$ be i.i.d.\ Bernoulli$(t)$. Given $\bX$, let $\tilde Y_1,\dots,\tilde Y_n$ be independent with $\tilde Y_i\sim V_{X_i}$. Both families are independent of $(\bY,\bZ)$ given $\bX$, and the $\xi_i$ are independent of everything else. Set $Y'_i=Y_i$ if $\xi_i=0$ and $Y'_i=\tilde Y_i$ if $\xi_i=1$. Given $\bX=\bx$, the vector $\bY'$ has the product law $W_t^n(\cdot\mid\bx)=\prod_iW_t(\cdot\mid x_i)$, where $W_t=(1-t)W+tV$.
+
+\begin{lemma}[Contiguity]\label{lem:contiguity}
+For every $\bx\in\cC'$, $W_t^n(A_{\bx}\mid\bx)\le e^{\tau^2D/2}\sqrt{W^n(A_{\bx}\mid\bx)}\le p$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $V_x$ is supported on $S_x$, the likelihood ratio $L(\by)=W_t^n(\by\mid\bx)/W^n(\by\mid\bx)$ is defined $W^n(\cdot\mid\bx)$-almost everywhere, and $W_t^n(A_{\bx}\mid\bx)=\E_{W^n}[L\one_{A_{\bx}}]$. By Cauchy--Schwarz this is at most $(\E_{W^n}L^2)^{1/2}W^n(A_{\bx}\mid\bx)^{1/2}$. The second moment factorizes as
+\[
+  \E_{W^n}L^2=\prod_{i=1}^n\bigl(1+\chisq{W_t(\cdot\mid x_i)}{W_{x_i}}\bigr)=\prod_{i=1}^n\bigl(1+t^2\chisq{V_{x_i}}{W_{x_i}}\bigr)\le e^{nt^2D}=e^{\tau^2D},
+\]
+because $W_t(\cdot\mid x)-W_x=t(V_x-W_x)$.
+\end{IEEEproof}
+
+\emph{Step 4: The largest advantage has small mean.} For $\bx\in\cC'$ and $\by'\in\cY^n$ define the largest score advantage over the code,
+\begin{equation}
+  G_{\bx}(\by')=\max_{\bz\in\cC'}\bigl[s(\bz,\by')-s(\bx,\by')\bigr]\ \ge\ 0,
+\end{equation}
+where the inequality comes from taking $\bz=\bx$. If $G_{\bx}(\by')>0$, some other codeword strictly beats $\bx$, so $\by'\in A_{\bx}$.
+
+\begin{lemma}[Second-moment bound]\label{lem:second-moment}
+For every $\bx\in\cC'$, $\E\bigl[G_{\bx}(\bY')\mid\bX=\bx\bigr]\le B\sqrt{np/(1-p)}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Condition on $\bX=\bx$, so that $Y'_1,\dots,Y'_n$ are independent. Changing one coordinate $y'_i$ changes each $s(\bz,\by')-s(\bx,\by')$ by $\Delta_{x_iz_i}(y'_i)-\Delta_{x_iz_i}(y''_i)$, where $y''_i$ is the new value; this has absolute value at most $B$. Hence it changes the maximum $G_{\bx}$ by at most $B$. Let $\mathcal F_i$ be generated by $Y'_1,\dots,Y'_i$, and let $d_i=\E[G_{\bx}\mid\mathcal F_i]-\E[G_{\bx}\mid\mathcal F_{i-1}]$. By independence of the coordinates, $d_i$ is an average over the remaining coordinates of differences of $G_{\bx}$ in coordinate $i$, so $|d_i|\le B$. The increments are orthogonal, so $\mathrm{Var}(G_{\bx})=\sum_i\E d_i^2\le nB^2$. Let $\pi=\Pr(G_{\bx}>0)$. By Lemma~\ref{lem:contiguity}, $\pi\le W_t^n(A_{\bx}\mid\bx)\le p$. Since $G_{\bx}\ge0$, Cauchy--Schwarz gives
+\[
+  (\E G_{\bx})^2=(\E[G_{\bx}\one\{G_{\bx}>0\}])^2\le\pi\,\E G_{\bx}^2=\pi\bigl(\mathrm{Var}(G_{\bx})+(\E G_{\bx})^2\bigr).
+\]
+Hence $(\E G_{\bx})^2\le\pi nB^2/(1-\pi)\le pnB^2/(1-p)$.
+\end{IEEEproof}
+
+\emph{Step 5: Drift, and Fano's inequality.}
+
+\begin{lemma}[Drift]\label{lem:drift}
+$t\,c\,\E\,\dH\bigl(u(\bX),u(\bZ)\bigr)\le\E\bigl[s(\bZ,\bY')-s(\bX,\bY')\bigr]\le B\sqrt{np/(1-p)}$, where $\dH$ is the Hamming distance.
+\end{lemma}
+
+\begin{IEEEproof}
+The right inequality holds because $\bZ\in\cC'$, so $s(\bZ,\bY')-s(\bX,\bY')\le G_{\bX}(\bY')$, and $G_{\bX}(\bY')$ depends only on $(\bX,\bY')$; then apply Lemma~\ref{lem:second-moment} and average over $\bX$. For the left inequality, fix $i$. Given $(\bX,\bY,\bZ)$, the symbol $Y'_i$ equals $Y_i$ with probability $1-t$ and is drawn from $V_{X_i}$ with probability $t$. Hence
+\[
+  \E\bigl[\Delta_{X_iZ_i}(Y'_i)\bigr]=(1-t)\,\E\bigl[\Delta_{X_iZ_i}(Y_i)\bigr]+t\,\E\ip{V_{X_i}}{\Delta_{X_iZ_i}}.
+\]
+Sum over $i$. The first terms add up to $(1-t)\E[s(\bZ,\bY)-s(\bX,\bY)]\ge0$, by~\eqref{eq:lm-constraint} and $t\le1$. By~\eqref{eq:drift}, the second terms are at least
+\[
+  t\,\E\Bigl[\sum_ia_{Z_i}-\sum_ia_{X_i}\Bigr]+t\,c\,\E\,\dH\bigl(u(\bX),u(\bZ)\bigr).
+\]
+The potential terms cancel because $\bZ$ and $\bX$ are both uniform on $\cC'$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:finite}]
+By Lemma~\ref{lem:drift} and $t=\tau/\sqrt n$,
+\begin{equation}
+  \frac1n\E\,\dH\bigl(u(\bX),u(\bZ)\bigr)\le\frac{B}{c\,\tau}\sqrt{\frac{p}{1-p}}.
+  \label{eq:disagreement}
+\end{equation}
+Let $\phi(\bY)\in\cC'$ be the codeword decoded by $\cC'$, with an arbitrary fixed codeword when an error is declared. Put $\hat U_i=u(\phi(\bY)_i)$. Then $\Pr(\phi(\bY)\ne\bX)\le\epsilon'$ (the error is at most $\epsilon'$ for each message), and
+\[
+  \Pr\bigl(\hat U_i\ne u(Z_i)\bigr)\le\Pr\bigl(\phi(\bY)\ne\bX\bigr)+\Pr\bigl(u(X_i)\ne u(Z_i)\bigr).
+\]
+Averaging over $i$ and using~\eqref{eq:disagreement}, the average symbol error $\bar\delta=\frac1n\sum_i\Pr(\hat U_i\ne u(Z_i))$ is at most $\delta$. Since $u$ is injective on $\cC'$ (Step~1), the chain rule, Fano's inequality for each coordinate, and concavity of $h$ give
+\[
+  H(\bZ\mid\bY)=H(u(\bZ)\mid\bY)\le\sum_{i=1}^nH\bigl(u(Z_i)\mid\hat U_i\bigr)\le n\bigl[h(\bar\delta)+\bar\delta\log|\cX|\bigr]\le n\bigl[h(\delta)+\delta\log|\cX|\bigr].
+\]
+The last step uses $\bar\delta\le\delta\le1/2$ and the fact that $h$ is increasing on $[0,1/2]$. This is~\eqref{eq:goal}.
+\end{IEEEproof}
+
+The following lemma is a padding argument; its proof is in Appendix~\ref{app:limit}.
+
+\begin{lemma}[Limit]\label{lem:limit}
+For all $k,n\ge1$, $\CLM{n}\ge\frac{k\lfloor n/k\rfloor}{n}\CLM{k}$. Consequently $\lim_n\CLM{n}$ exists and equals $\sup_k\CLM{k}$.
+\end{lemma}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+Let $L=\sup_k\CLM{k}$, which equals $\lim_k\CLM{k}$ by Lemma~\ref{lem:limit}. By Proposition~\ref{prop:achiev}, $C_q(W)\ge L$. Conversely, let $R$ be achievable and fix $\epsilon\in(0,1/2)$ small enough that, with $\tau=1$, $p(\epsilon)<1$ and $\delta(\epsilon)\le1/2$ in~\eqref{eq:p-delta}. For every $\gamma>0$ and all large $n$ there is a code with $\frac1n\log M\ge R-\gamma$ and $\bar\epsilon\le\epsilon$. Both $p$ and $\delta$ are increasing in $\bar\epsilon$, so Theorem~\ref{thm:finite} applies and gives
+\[
+  R-\gamma\le\CLM{n}+h(\delta(\epsilon))+\delta(\epsilon)\log|\cX|+\tfrac{\log 2}{n}\le L+h(\delta(\epsilon))+\delta(\epsilon)\log|\cX|+\tfrac{\log 2}{n}.
+\]
+Let $n\to\infty$, $\gamma\to0$ and $\epsilon\to0$; since $\delta(\epsilon)\to0$, we get $R\le L$.
+\end{IEEEproof}
+
+\begin{remark}[Quantitative form]\label{rem:rate}
+With $\tau=1$, $\delta=2\bar\epsilon+(B/c)e^{D/4}(2\bar\epsilon)^{1/4}(1+o(1))$ as $\bar\epsilon\to0$. Every code with average error $\bar\epsilon$ therefore has rate at most $\CLM{n}+O(\bar\epsilon^{1/4}\log(1/\bar\epsilon))+(\log2)/n$, uniformly in $n$, where the constant depends only on $(W,q)$ through $(B,c,D,|\cX|)$. The bound does not give a strong converse, because $p$ does not vanish for fixed $\bar\epsilon$.
+\end{remark}
+
+\begin{remark}[Where the argument uses its hypotheses]
+Positivity of $q$ makes $B$ finite. The support condition $V_x\ll W_x$ makes $D$ finite. Pessimistic tie-breaking enters only in Step~1, through distinctness of the codewords and injectivity of $u$. Uniform random tie-breaking does not change $C_q$ for any $(W,q)$: a tie among $j\ge2$ codewords produces an error with probability $(j-1)/j\ge1/2$, so pessimistic error is at most twice the error under random tie-breaking. Constant composition of the code is not needed. Under the domination condition~\eqref{eq:domination}, the cancellation $\sum_ia_{Z_i}=\sum_ia_{X_i}$ is needed almost surely rather than in expectation, which is why Csisz\'ar and Narayan pass to constant-composition codes.
+\end{remark}
+
+\section{Certificates for Full-Support and Binary-Input Channels}
+\label{sec:classes}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:certificates}(a)]
+For $x\in\cX$ let $m_x$ be the uniform average of $s_x$ over $T$, and $r_x=(s_x-m_x)|_T$, a vector on $T$ with zero sum. For $\lambda>0$ put $V_x(y)=|T|^{-1}-\lambda r_x(y)$ for $y\in T$ and $V_x(y)=0$ otherwise. This is a probability distribution supported on $T\subseteq S_x$ once $\lambda\le(|T|\max_{x,y}|r_x(y)|)^{-1}$; if all $r_x$ vanish, any $\lambda$ works. Using $\sum_Tr_x=0$,
+\[
+  \ip{V_x}{\Delta_{xz}}=m_z-m_x-\lambda\ip{r_x}{r_z-r_x}=a_z-a_x+\tfrac{\lambda}{2}\|r_z-r_x\|^2,
+  \qquad a_x=m_x-\tfrac{\lambda}{2}\|r_x\|^2,
+\]
+where $\ip{\cdot}{\cdot}$ and $\|\cdot\|$ are Euclidean on $\R^T$. Now $r_z=r_x$ iff $\Delta_{xz}$ is constant on $T$, which by hypothesis happens only if $x\sim z$. Hence~\eqref{eq:drift} holds with $c=\frac\lambda2\min\{\|r_z-r_x\|^2:x\not\sim z\}>0$, or with any $c>0$ if there is a single class. If $W$ has full support, take $T=\cY$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:certificates}(b)]
+Since $0\not\sim1$, condition~\eqref{eq:drift} for the pairs $(0,1)$ and $(1,0)$ reads
+\[
+  \ip{V_0}{\Delta}\ge a_1-a_0+c,\qquad -\ip{V_1}{\Delta}\ge a_0-a_1+c.
+\]
+Adding these gives $\ip{V_0}{\Delta}-\ip{V_1}{\Delta}\ge2c$. Since $\ip{V_0}{\Delta}\le b$ and $\ip{V_1}{\Delta}\ge l$, a certificate forces $b-l\ge2c>0$. Conversely, if $b>l$, choose $y_0\in S_0$ with $\Delta(y_0)=b$ and $y_1\in S_1$ with $\Delta(y_1)=l$. Take $V_0$ the point mass at $y_0$, $V_1$ the point mass at $y_1$, $a_1-a_0=(b+l)/2$ and $c=(b-l)/2$. Both inequalities then hold with equality. Finally,~\eqref{eq:domination} reads $\Delta(y)\le a_1-a_0$ on $S_0$ and $-\Delta(y)\le a_0-a_1$ on $S_1$, that is, $b\le a_1-a_0\le l$. It is solvable iff $b\le l$.
+\end{IEEEproof}
+
+Proposition~\ref{prop:certificates}(a) also covers some channels with zeros. An example is any channel all of whose rows share two output letters on which the score rows of distinct classes are not parallel.
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:ssmg}]
+For~\eqref{eq:ssmg}, $\Delta=s_1-s_0=(0,\log0.5,\log1.36)$, $S_0=\{0,1\}$ and $S_1=\cY$. Hence $0\not\sim1$, $b=0$ and $l=\log0.5<0$. By Proposition~\ref{prop:certificates}(b) there is a drift certificate: $V_0$ the point mass at $y=0$, $V_1$ the point mass at $y=1$, $a_1-a_0=-\frac12\log2$ and $c=\frac12\log2$. By Theorem~\ref{thm:main}, $\lim_k\CLM{k}=C_q(W)$. The standard superposition-coding rate~\cite{ScarlettMG16,SomekhBaruch15ach}, applied to the two-letter product channel with the input distribution and dual parameters of~\cite[Sec.~III-D]{ScarlettSMG15}, gives $C_q(W)\ge0.137998$~\cite[eq.~(11)]{ScarlettSMG15}. We re-verified this bound with certified interval arithmetic (Appendix~\ref{app:numeric}). The bound $\CLM{1}\le0.136900$ is~\cite[eq.~(10)]{ScarlettSMG15}. A correction to one of the lemmas used for it does not affect the stated value~\cite[App.~A]{Scarlett26}.
+\end{IEEEproof}
+
+\begin{remark}[What the corollary does and does not give]
+Corollary~\ref{cor:ssmg} shows that the product-space improvement is strict on this channel, but does not identify $k$. Scarlett et al.\ found no improvement over $\CLM{1}$ at $k=2$ in a grid search over two-letter inputs~\cite[Sec.~II]{ScarlettSMG15}. Theorem~\ref{thm:finite} is too weak to locate $k$ directly. For~\eqref{eq:ssmg}, the certificate above has $D=9$ and $c=\frac12\log2$, and $B=\log2.72$ from~\eqref{eq:B}. With $\tau=1$, a loss of $\delta\le10^{-3}$ requires $\bar\epsilon$ of order $10^{-18}$. Scarlett et al.\ also report a similar gap when the first row of $W$ is replaced by $(0.97,0.02,0.01)$~\cite[Sec.~II]{ScarlettSMG15}. That channel has full support, so Corollary~\ref{cor:fullsupport} applies to it.
+\end{remark}
+
+\section{Reach of the Method}
+\label{sec:reach}
+
+This section asks which channels drift certificates and their natural generalizations can cover.
+
+\begin{proposition}[Linear-programming characterization]\label{prop:lp}
+$(W,q)$ admits a drift certificate if and only if there is no matrix $Q\ge0$ on $\cX\times\cX$ such that all three of the following hold:
+\begin{enumerate}
+\item[(i)] $Q$ is a circulation: $\sum_zQ(x,z)=\sum_zQ(z,x)$ for every $x$;
+\item[(ii)] $Q$ puts positive mass on pairs of distinct classes: $\sum_{u(x)\ne u(z)}Q(x,z)>0$;
+\item[(iii)] $\sum_{x}\max_{y\in S_x}\sum_zQ(x,z)\Delta_{xz}(y)\le0$.
+\end{enumerate}
+The domination condition~\eqref{eq:domination} fails if and only if some directed cycle $x_1\to\cdots\to x_m\to x_1$ has positive weight $\sum_j\max_{y\in S_{x_j}}\Delta_{x_jx_{j+1}}(y)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Suppose a certificate and such a $Q$ both exist. Weight~\eqref{eq:drift} by $Q(x,z)$ and sum. The potentials cancel by~(i), so
+\[
+  0<c\sum_{u(x)\ne u(z)}Q(x,z)\le\sum_x\ip{V_x}{\textstyle\sum_zQ(x,z)\Delta_{xz}}\le\sum_x\max_{y\in S_x}\sum_zQ(x,z)\Delta_{xz}(y)\le0,
+\]
+which is a contradiction. Conversely, consider the linear program that maximizes $c$ over $V_x\in\Delta(S_x)$, $a\in\R^{\cX}$ and $c\le1$ subject to~\eqref{eq:drift}. It is feasible: take $a_x=s_x(y^*)$ for a fixed $y^*$ and $c$ very negative. Same-class constraints then hold with equality, because $\Delta_{xz}\equiv s_z(y^*)-s_x(y^*)$ when $x\sim z$. It is also bounded. By strong duality, if no certificate exists, the dual optimum is at most $0$. The dual variables are $Q(x,z)\ge0$ for~\eqref{eq:drift}, $\mu_x$ for $\sum_yV_x(y)=1$, and $\eta\ge0$ for $c\le1$. The dual constraints are~(i), $\sum_{u(x)\ne u(z)}Q(x,z)+\eta=1$, and $\mu_x\ge\max_{y\in S_x}\sum_zQ(x,z)\Delta_{xz}(y)$, and the dual objective is $\sum_x\mu_x+\eta$. Thus some feasible $(Q,\mu,\eta)$ has $\sum_x\max_{S_x}\sum_zQ\Delta\le-\eta\le0$. If $\eta=1$, then $Q$ is supported on same-class pairs. On those pairs $\Delta_{xz}$ is the constant $s_z(y^*)-s_x(y^*)$, so the left side equals $\sum_{x,z}Q(x,z)(s_z(y^*)-s_x(y^*))=0$ by~(i), contradicting $\le-1$. Hence $\eta<1$, and~(ii) holds. The statement about~\eqref{eq:domination} is the standard feasibility criterion for the difference constraints $a_z-a_x\ge\max_{y\in S_x}\Delta_{xz}(y)$.
+\end{IEEEproof}
+
+For rational data, Proposition~\ref{prop:lp} decides both tests by exact linear programming. The next proposition shows that two natural ways to strengthen the resampling argument lead back to the same two tests.
+
+\begin{proposition}[No gain from blocking or adaptive resampling]\label{prop:collapse}
+Let $q>0$.
+\begin{enumerate}
+\item[(a)] For every $k\ge1$, $(W^k,q^k)$ admits a drift certificate if and only if $(W,q)$ does. Likewise,~\eqref{eq:domination} holds for $(W^k,q^k)$ if and only if it holds for $(W,q)$.
+\item[(b)] Call a \emph{generalized certificate} a tuple $(K,a,\mu,c,g)$. Here $K_x(\cdot\mid y)$ is a probability distribution on $S_x$ for each $y\in S_x$, $a:\cX\to\R$, $\mu\in\R$, $c>0$, and $g:\cX\times\cY\to\{\text{classes}\}$. It must satisfy, for all $x$, all $y\in S_x$ and all $z$,
+\begin{equation}
+  \ip{K_x(\cdot\mid y)}{\Delta_{xz}}+\mu\,\Delta_{xz}(y)\ \ge\ a_z-a_x+c\,\one\{u(z)\ne g(x,y)\}.
+  \label{eq:generalized}
+\end{equation}
+If a generalized certificate exists, then one of three things holds: a drift certificate exists; or the strict domination condition holds, namely~\eqref{eq:domination} with an extra $-c'\one\{u(x)\ne u(z)\}$ on the right for some $c'>0$; or all letters form a single class.
+\end{enumerate}
+\end{proposition}
+
+Condition~\eqref{eq:generalized} corresponds to resampling $Y'_i$ from a kernel that may depend on the received symbol $Y_i$, adding $\mu$ times the score constraint, and measuring disagreement against a received-symbol-dependent class $g$. The kernel need not be a fixed $V_x$.
+
+\begin{IEEEproof}
+(a) If $(V,a,c)$ certifies $(W,q)$, then the product distributions $V_{\bx}=\bigotimes_iV_{x_i}$, the potential $\sum_ia_{x_i}$ and the same $c$ certify $(W^k,q^k)$. The reason is that $\Delta^k_{\bx\bz}=\sum_i\Delta_{x_iz_i}$, and a sum of functions of distinct coordinates is constant iff each summand is, so two blocks lie in distinct classes iff some coordinate pair does. Conversely, let $Q$ witness failure for $(W,q)$ in Proposition~\ref{prop:lp}. Fix $\bar w\in\cX^{k-1}$ and set $Q_k((x,\bar w),(z,\bar w))=Q(x,z)$, and $0$ elsewhere. This is a circulation with positive mass on distinct block classes. The tail contributes $\Delta=0$ and $S_{(x,\bar w)}=S_x\times S_{\bar w}$, so the sum in~(iii) is unchanged. Hence $Q_k$ witnesses failure for $(W^k,q^k)$. The same lifting turns a positive cycle into a positive block cycle. In the other direction, domination for $W$ implies domination for $W^k$ with additive potentials.
+
+(b) Taking $z=x$ in~\eqref{eq:generalized} gives $0\ge c\,\one\{u(x)\ne g(x,y)\}$, so $g(x,y)=u(x)$. Let $w_x$ be a stationary distribution of the stochastic matrix $K_x$ on $S_x$. Multiplying~\eqref{eq:generalized} by $w_x(y)$ and summing over $y\in S_x$ gives $(1+\mu)\ip{w_x}{\Delta_{xz}}\ge a_z-a_x+c\,\one\{u(x)\ne u(z)\}$. If $\mu>-1$, then $(w,a/(1+\mu),c/(1+\mu))$ is a drift certificate. If $\mu=-1$, adding the inequalities for $(x,z)$ and $(z,x)$ with $u(x)\ne u(z)$ gives $0\ge2c$, so there is a single class. If $\mu<-1$, pick $y^*\in\arg\max_{S_x}\Delta_{xz}$. Then $\ip{K_x(\cdot\mid y^*)}{\Delta_{xz}}\le\Delta_{xz}(y^*)$, so~\eqref{eq:generalized} at $y^*$ gives $(1+\mu)\max_{S_x}\Delta_{xz}\ge a_z-a_x+c\,\one\{u(x)\ne u(z)\}$. Dividing by $1+\mu<0$ gives strict domination with potential $-a/|1+\mu|$ and $c'=c/|1+\mu|$.
+\end{IEEEproof}
+
+\begin{example}[A sparse channel outside the method]\label{ex:ternary}
+Let $\cX=\cY=\{0,1,2\}$ and $q(x,y)=e^{\one\{x=y\}}$. Let $W$ be any channel with $S_0=S_1=\{0,1\}$ and $S_2=\{2\}$. All three letters lie in distinct classes. The circulation $Q(0,2)=Q(2,0)=1$ gives $\max_{y\in S_0}\Delta_{02}(y)+\max_{y\in S_2}\Delta_{20}(y)=0+(-1)<0$, so no drift certificate exists. The cycle $0\to1\to0$ has weight $\Delta_{01}(1)+\Delta_{10}(0)=2>0$, so~\eqref{eq:domination} fails. By Proposition~\ref{prop:collapse}, neither blocking nor generalized certificates help. Whether $C_q=\sup_k\CLM{k}$ for this channel is open.
+\end{example}
+
+The obstruction in Example~\ref{ex:ternary} can be read off the witness. The outputs of letter $2$ cannot be moved, since $S_2$ is a single point, and at outputs of letter $0$ the competitor $2$ at best ties (at $y=1$). So no support-preserving output distribution creates drift for both pairs $0\to2$ and $2\to0$. Heuristically, drift could then only come from perturbations that depend on the competitor; such perturbations break the contiguity step, which needs $\bY'$ given $\bX$ to have a fixed product law.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We proved the Csisz\'ar--Narayan conjecture $C_q=\lim_k\CLM{k}$ for positive metrics whenever a drift certificate exists. This covers every full-support DMC and, together with the domination case of Csisz\'ar and Narayan, every binary-input DMC. For these classes, it also answers their questions on exponential error decay and threshold decoding. The proof shows that near-ties paid for by rare large wins are not an obstruction once the output is resampled at rate $n^{-1/2}$ and the largest score advantage is controlled in second moment.
+
+Several questions remain open. (1)~Channels with sparse supports that admit neither a drift certificate nor domination, beginning with Example~\ref{ex:ternary}; by Proposition~\ref{prop:collapse}, the natural generalizations of the resampling step considered here do not reach them. (2)~Metrics with zeros, which contain the zero-error and Sperner capacities. (3)~An explicit $k$ with $\CLM{k}>\CLM{1}$ for the channel~\eqref{eq:ssmg}, which would also give an analytical proof of the strict gap~\cite[Open Problem~12]{ScarlettGSM20}. (4)~A strong converse for $C_q$~\cite[Problem~4]{CsiszarNarayan95}.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:limit}}
+\label{app:limit}
+
+Write $n=mk+r$ with $0\le r<k$, and assume $m\ge1$ (otherwise there is nothing to prove). Fix a letter $x_0$. Let $P_k$ attain $\CLM{k}$, and let $P_n=P_k^{\otimes m}\otimes\delta_{x_0^r}$ on $\cX^n$. Let $\tilde P$ be feasible in~\eqref{eq:lm} for $\ILM(P_n;W^n,s)$, and let $(\bX,\bY)\sim\tilde P$. Split $\bX$ into blocks $\bX_{(1)},\dots,\bX_{(m)}$ of length $k$ and a padding block $\bX_{\rm p}$ of length $r$, and split $\bY$ in the same way. Under $\tilde P$, the blocks $\bX_{(j)}$ are i.i.d.\ with law $P_k$ and $\bX_{\rm p}=x_0^r$. Also, $\bY_{(j)}$ has law $P_kW^k$ and $\bY_{\rm p}$ has law $W^r(\cdot\mid x_0^r)$, because the output marginal is that of $P_n\times W^n$.
+
+\emph{Information.} Since $H(\bX_{\rm p})=0$, subadditivity of conditional entropy gives
+\[
+  I(\bX;\bY)=\sum_jH(\bX_{(j)})-H(\bX\mid\bY)\ge\sum_j\bigl[H(\bX_{(j)})-H(\bX_{(j)}\mid\bY_{(j)})\bigr]=\sum_jI(\bX_{(j)};\bY_{(j)}).
+\]
+
+\emph{Feasibility of the block average.} Let $\bar P=\frac1m\sum_j\tilde P_{\bX_{(j)}\bY_{(j)}}$. It has input marginal $P_k$ and output marginal $P_kW^k$. The padding block has a deterministic input and its true output law, so its expected score is the same under $\tilde P$ and under $P_n\times W^n$. Hence the score constraint for $\tilde P$ reduces to $\sum_j\E s(\bX_{(j)},\bY_{(j)})\ge m\,\E_{P_k\times W^k}s$, that is, $\E_{\bar P}s\ge\E_{P_k\times W^k}s$. So $\bar P$ is feasible for $\ILM(P_k;W^k,s)$.
+
+\emph{Convexity.} The laws $\tilde P_{\bX_{(j)}\bY_{(j)}}$ share the input marginal $P_k$, and mutual information is convex in the channel for a fixed input distribution. Hence $\frac1m\sum_jI(\bX_{(j)};\bY_{(j)})\ge I(\bar P)\ge\ILM(P_k;W^k,s)=k\CLM{k}$.
+
+Combining the three steps, $\ILM(P_n;W^n,s)\ge mk\CLM{k}$, so $\CLM{n}\ge\frac{mk}{n}\CLM{k}$. Letting $n\to\infty$ gives $\liminf_n\CLM{n}\ge\CLM{k}$ for each $k$. Since $\CLM{n}\le\sup_k\CLM{k}\le\log|\cX|$, the limit exists and equals the supremum. The monograph~\cite[(8.11)]{ScarlettGSM20} records the same conclusion; the padding step above handles block lengths that are not multiples of $k$.
+
+\section{Certified Evaluation of the Superposition Bound}
+\label{app:numeric}
+
+The bound $C_q(W)\ge0.137998$ nats for~\eqref{eq:ssmg} is an achievable rate of~\cite{ScarlettSMG15}. It is obtained from the dual superposition-coding bounds~\cite[eqs.~(7)--(8)]{ScarlettSMG15},~\cite{ScarlettMG16,SomekhBaruch15ach} on the two-letter product channel. The single-letter input distribution is $Q=(0.749,0.251)$. The auxiliary alphabet is $\{0,1\}$, with $Q_U=(1-Q_1^2,Q_1^2)$, $Q_{X\mid U=0}\propto(Q_0^2,Q_0Q_1,Q_0Q_1,0)$ and $Q_{X\mid U=1}=(0,0,0,1)$ on the pairs $(00,01,10,11)$. With $(U,\bX,\bY)\sim Q_{U\bX}\times W^2$ and the product metric $q^2$, the two dual bounds are
+\begin{align*}
+  R_1&\le\E\log\frac{q^2(\bX,\bY)^{\theta}e^{a(U,\bX)}}{\sum_{\bar\bx}Q_{X\mid U}(\bar\bx\mid U)\,q^2(\bar\bx,\bY)^{\theta}e^{a(U,\bar\bx)}},\\
+  R_0&\le\E\log\frac{\bigl(q^2(\bX,\bY)^{\theta'}e^{a'(U,\bX)}\bigr)^{\rho}}{\sum_{\bar u}Q_U(\bar u)\bigl(\sum_{\bar\bx}Q_{X\mid U}(\bar\bx\mid\bar u)\,q^2(\bar\bx,\bY)^{\theta'}e^{a'(\bar u,\bar\bx)}\bigr)^{\rho}}-\rho R_1,
+\end{align*}
+for any $\theta,\theta'\ge0$, $\rho\in[0,1]$ and real $a,a'$; then $R_0+R_1$ is achievable on $(W^2,q^2)$~\cite{ScarlettMG16,SomekhBaruch15ach}. We use the parameter values $(\theta,a)$ and $(\rho,\theta',a')$ printed in~\cite[eqs.~(52)--(56)]{ScarlettSMG15}. We evaluated both dual objectives with interval arithmetic at $60$ significant decimal digits. Additions, multiplications and divisions are rounded outward, and every exponential and logarithm is widened outward by a relative $10^{-55}$. All inputs are exact decimals. The certified enclosures are
+\begin{align*}
+  R_1\text{-bound}&\in[0.24039666712597,\,0.24039666712598],\\
+  R_0\text{-bound}&\in[0.03560063596492,\,0.03560063596493],
+\end{align*}
+the latter evaluated at $R_1=0.2403966$. Both exceed the published pair $(R_0,R_1)=(0.0356005,0.2403966)$, so the sum rate $0.2759971$ is achievable on the product channel and $C_q(W)\ge0.13799855\ge0.137998$. The same code certifies that the LM dual~\eqref{eq:lm-dual} at the published parameters~\cite[(13), (44), (45)]{ScarlettSMG15} is at least $0.136874$. This is a consistency check of the lower side of~\cite[eq.~(10)]{ScarlettSMG15}; the upper side is not re-derived here. The script uses only the Python standard library, runs in well under a second, and is archived with the supplementary material.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction and cross-checked by independent AI referee agents; no separate human peer review was performed. The analytic results in this draft are supported by complete written proofs and remain awaiting formal Lean~4 verification; the numerical bound in Appendix~\ref{app:numeric} is certified by interval arithmetic. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
