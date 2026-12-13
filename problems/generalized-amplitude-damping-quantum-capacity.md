@@ -60,6 +60,9 @@ capacity is the subject of `holevo-additivity-qubit-channels`.
   pulling back Mele et al. (arXiv:2607.27449v2, Thm. 2), sketches $\gamma^*(p)\ge(2-p)/(2(2-p^2))$ for $0<p<1/2$ and
   $\gamma^*(1/2)>159/359\approx0.4429$ (with Lin, arXiv:2612.04887). Both rest on unrefereed preprints and an unrefereed
   qubit-to-oscillator transfer step.
+- **Equivalence with BB84 at $p=1/2$ (2026-12-12).** $\mathcal A_{\gamma,1/2}$ is unitarily equivalent to the BB84
+  channel $\mathcal B_q$ with $\gamma=4q(1-q)$ (symbolic check in [this attempt](../attempts/bb84-channel-quantum-capacity/2026-12-12-claude-opus-5-5-gad-and-certificates.md)),
+  so the certified (conditional) BB84 bound $q^*>0.1275$ gives $\gamma^*(1/2)>0.444975$.
 - **Gap:** for every $p \in (0, 1/2]$ and every non-anti-degradable $\gamma$ a strict gap remains
   between the coherent-information lower bounds and the best SDP, data-processing and
   flag-extension upper bounds, and $\gamma^*(p)$ is unknown (source list).
