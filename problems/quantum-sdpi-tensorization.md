@@ -76,8 +76,9 @@ $\eta_D(\mathcal{N}, \sigma)$.
   $\eta_D$ and $\eta_{\mathrm{Tr}}$ for depolarizing and qubit channels.
 - **$\chi^2$ tensorization with fixed reference:** Cao and Lu (2019) proved tensorization for
   quantum $\chi^2$-divergences under fixed reference states.
-- **Special channel classes:** Hirche, Rouzé and Stilck França (2022) proved tensorization for
-  quantum–classical and selected channel classes.
+- **Special channel classes:** Hirche, Rouzé and Stilck França (2022, Lemmas 3.8–3.11) give product
+  bounds and exact values for quantum–classical, erasure and selected channel classes; their Lemma 3.10
+  is the erasure counterexample to the max-identity.
 - **Complete inequalities for semigroups:** Gao and Rouzé (2022) proved complete modified
   log-Sobolev inequalities for quantum Markov semigroups via non-commutative $L_p$ spaces.
 - **Private channels:** Nuradha and Wilde (2024) studied contraction of private quantum channels
