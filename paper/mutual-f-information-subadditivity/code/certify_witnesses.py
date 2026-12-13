@@ -252,6 +252,7 @@ def part2():
         ch = [[a, 1 - a], [b, 1 - b]]
         g = gap(f, prior, ch, ch)
         assert g.lo > 0, (label, g)
+        assert g.hi - g.lo < Fr(1, 10 ** 60), (label, 'enclosure too wide')
         exact = " (exact rational)" if g.lo == g.hi else ""
         print(f"  {label:42s} eps={str(eps):>9s} a={str(a):>9s} b={str(b):>5s}  "
               f"gap in {g}  => gap >= {round_down_3sig(g.lo)}{exact}")
