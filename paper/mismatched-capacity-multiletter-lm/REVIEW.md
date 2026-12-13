@@ -3,11 +3,12 @@ paper: mismatched-capacity-multiletter-lm
 editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
+paper_type: full-paper
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass 0/1 draft. It proves the Csiszar-Narayan conjecture C_q = lim_k C_LM^(k) for positive metrics under a drift certificate, which covers all full-support DMCs and (with CN95 Thm 3 for the dominated case) all binary-input DMCs. It also answers CN95 Problems 5 and 7 for these classes and shows a strict multi-letter LM gain on the Scarlett et al. 2015 channel. Proofs were re-derived line by line and no gap was found. The draft is held at major-update by the Lean gate: all 14 own numbered results are NONE. One numeric input is certified by interval arithmetic."
-next_steps: "1. Fresh-context adversarial referee pass (Pass 2) with four-axis rescoring and Full Paper vs Note decision. 2. Lean 4 formalization under PaperProofs of Theorems 1-2, Lemmas 1-4, Propositions 3-5, Corollaries 1-4 and Example 1, or demotion of any unformalized item to a labelled remark. 3. Read primary sources still checked only through citing works: Scarlett-Martinez-Guillen i Fabregas 2016 and Somekh-Baruch 2015 (superposition achievability, the input to Corollary 4), the journal version of Scarlett et al. 2015 (confirm eqs. (9)-(11) and Sec. III-D numbering against arXiv v1), Hui 1983, Csiszar-Korner 1981, Lapidoth 1996, Ganti-Lapidoth-Telatar 2000, Balakirsky 1995, Somekh-Baruch 2015 (journal) and 2022. 4. Coordinator: confirm the category label (caller asked for channel-coding; channel-capacity used because it is the existing label for this topic) and register the slug in build.py."
+verdict_summary: "Pass 2 fresh-context referee: no mathematical gap found in the converse (Theorems 1-2, Lemmas 1-4), the certificate constructions, the LP duality (incl. eta = 1), the padding lemma or the collapse results; the Appendix B certificate was re-run and its rounding directions confirmed. Two minor misstatements (the not-parallel remark after Prop. 3 and the Open Problem 12 claim) and several attributions were corrected. Scores C4/N4/S4/E4; Full Paper by depth. Held at major-update only by the Lean gate (14 own numbered results NONE) and residual primary-source checks."
+next_steps: "1. Lean 4 formalization under PaperProofs of Theorems 1-2, Lemmas 1-4, Propositions 3-5, Corollaries 1-4 and Example 1 (priority: Lemma 2 second-moment bound, Lemma 3 drift identity, the Fano step, Prop. 3, Prop. 4 duality), or demotion of any unformalized item to a labelled remark. 2. Inspect still-unread primary sources: Somekh-Baruch 2015 journal (confirm the 2013 bounded-metric claim was dropped), Somekh-Baruch ISIT 2015 multi-letter converse paper (consider citing), SSMG15 journal numbering, Scarlett-Martinez-Guillen i Fabregas 2016, Somekh-Baruch 2015 achievability, Balakirsky 1995, Hui 1983, Csiszar-Korner 1981, Lapidoth 1996, Ganti-Lapidoth-Telatar 2000, Somekh-Baruch 2022. 3. Recommended for a T-IT audience: one paragraph explaining why the argument avoids the near-tie obstruction (cf. the 2013 preprint and SB18 Thm 3). 4. Coordinator: kernel re-checks, stamp check, check_papers, build.py registration (category channel-capacity is an existing label, used by 11 papers)."
 tags: [mismatched-decoding, mismatch-capacity, lm-rate, csiszar-narayan-conjecture, converse, product-space-improvement, threshold-decoding, change-of-measure]
 ---
 
@@ -124,3 +125,95 @@ Counts: `CITED` 2 numbered results (plus cited inputs SSMG15 (10), (11), CN95 Se
 2. Formalize in Lean 4 under PaperProofs, or demote unformalized items to remarks.
 3. Close the primary-source checks listed in `next_steps`.
 4. Coordinator re-verification (lake build, leanchecker, #print axioms), stamp check, `check_papers.py --compile`, and registration in build.py.
+
+---
+
+## Round 2 — fresh-context referee (2026-12-13, Pass 2)
+
+Independent referee. I did not draft the paper. I read MANUSCRIPT_STANDARDS.md, the source attempts (codex-new-r1-a, the resampling-reach dead end, and the referee-codex-r1a confirmation), main.tex, references.bib, README.md and code/, and I re-derived every proof before comparing my derivations with the earlier audits. No Lean was run (task constraint). No state-changing git.
+
+### Scores (four axes)
+
+| Axis | Score | Reason |
+|---|---|---|
+| Correctness & Rigor | **4/5** | I found no gap in any numbered result. The score is not 5/5 because of the Lean gate: all 14 own numbered results are `NONE`. Two minor misstatements were found and fixed (listed below). |
+| Originality & Novelty | **4/5** | Using a *drift-creating*, support-preserving resampling law V ≠ W, together with a chi-square change of measure and a second-moment bound on the largest advantage, is new as far as I can find. The closest prior device is Liu–van Handel–Verdú's simple semigroup. It also redraws a fraction of order n^{-1/2} of the output symbols, but it draws them from the true law. The paper now states this closeness explicitly. |
+| Significance & Scope | **4/5** (borderline 5) | Settles CN95 Problem 6 (monograph Open Problem 11) for an open dense set of channels and for all binary-input channels with q > 0. Brings Problems 5 and 7 (Open Problem 10) along for these classes, and gives a strict C_LM^(k) > C_LM^(1) on the SSMG channel. Not 5 because zero metrics and sparse supports, where the zero-error, Sperner and graph-capacity structure lives, are untouched, and the characterization stays non-computable. |
+| Clarity & Exposition | **4/5** | Clear roadmap: barrier, then new ingredient, then a five-step proof. Constants are explicit, and the routine padding and numerics are in appendices. 19 single-column pages. No proof-dump. |
+
+**Disposition:** `major-update`. **Paper type: Full Paper**, by depth: it materially advances a major open problem and gives a reusable converse tool with an exact LP characterization of its reach. It is not a Note. Novelty, Significance and Exposition are all ≥ 4. The only failing threshold is Correctness 5/5, which here means the Lean gate.
+
+### Strongest Case for Rejection
+
+A two-page argument claims to settle, for generic channels, a conjecture that has been open since 1995. A 2013 preprint announced a proof for bounded metrics and later work treated the conjecture as open again. Until every step is kernel-checked, the prior probability of a subtle error is high. The technique is also a close cousin of the Liu–van Handel–Verdú smoothing-out method: an n^{-1/2} fraction of the outputs is resampled, and only the target law and the analytic inequality change. The method provably stops short of sparse supports and zero metrics (Prop. 5, Example 1), which are the combinatorially hard instances, and the conclusion remains a non-computable multi-letter formula.
+
+*Referee's answer:* I attacked exactly the near-tie loophole (see below) and found no gap. The closeness to smoothing-out is now stated in Sec. I-C. The limitations are stated candidly in the paper. None of these is a correctness objection, and none rules out a Full Paper.
+
+### Drafter's flagged items
+
+1. **Step 1, under pessimistic ties.** Distinctness holds: a repeated word has ε_m = 1 > ε′, so every copy is expurgated. Injectivity of u holds: u(x) = u(z) makes s(z,·) − s(x,·) a constant κ. Then x (if κ ≥ 0) or z (if κ < 0) is never decoded by the *original* code, which contradicts ε_m ≤ ε′ < 1. ✓
+2. **|d_i| ≤ B.** One coordinate change moves each Σ_j Δ_{x_j z_j}(y′_j) by an oscillation of Δ_{x_i z_i}, which is at most B. So the maximum G_x moves by at most B. The Doob increment is an average of such differences over the independent remaining coordinates, so |d_i| ≤ B and Var ≤ nB². (Efron–Stein would give nB²/2. This is not needed.) ✓
+3. **η = 1 in the LP dual.** I re-derived the dual from the Lagrangian: the coefficients of c, a and V_x(y) give exactly (i), Σ_diff Q + η = 1, and μ_x ≥ max_{S_x} Σ_z QΔ. If η = 1, then Q lives on same-class pairs, where Δ_{xz} ≡ s_z(y*) − s_x(y*). The circulation then sums to 0, which contradicts ≤ −1. ✓ Primal feasibility (a_x = s_x(y*), c very negative) and boundedness (c ≤ 1) hold, so strong duality applies. ✓
+4. **Padding lemma.** H(X_p) = 0. The output law of the padding block is the true law, so its expected score is the same under P̃ and P_n × W^n. The block average P̄ is feasible, and convexity of I in the channel finishes the proof. The m = 0 case is trivial. It gives lim = sup for all n, not only along multiples of k (the monograph's (8.11) argument covers only products). ✓
+5. **Constant composition not needed under (A).** Potentials enter only through E Σ_i a_{Z_i} − E Σ_i a_{X_i}, and Z and X are both uniform on C′. ✓ Under domination the cancellation is needed pathwise. That is why the CN95 route (Prop. 2) passes to constant-composition subcodes, which the derivation does. ✓
+6. **Binary iff b > l (for 0 ≁ 1).** Adding the two drift constraints gives b − l ≥ 2c. The point masses with a_1 − a_0 = (b+l)/2 and c = (b−l)/2 give equality. Domination is equivalent to b ≤ a_1 − a_0 ≤ l. ✓ For SSMG: b = 0 and l = log 0.5. D = 9 (χ²(δ_1‖W_1) = 1/0.1 − 1), and B = log 2.72. ✓
+
+### Line-by-line audit (all ✓ unless noted)
+
+- **Lemma 1:** χ²(W_t‖W) = t²χ²(V‖W), so the product is ≤ e^{τ²D}, and Cauchy–Schwarz gives the bound. p ≥ √ε′ ensures ε′ < 1. ✓
+- **Lemma 2:** {G > 0} ⊆ A_x. The step (EG)² ≤ π(Var + (EG)²) gives (EG)² ≤ π nB²/(1−π) ≤ p nB²/(1−p), because x/(1−x) is increasing. ✓
+- **Lemma 3:** Ỹ_i given (X,Y,Z) has law V_{X_i}, because Z depends on X only through Y, and ξ is independent of everything. The (1−t) term is ≥ 0 by LM feasibility. The upper bound holds pointwise, s(Z,Y′) − s(X,Y′) ≤ G_X(Y′), because Z ∈ C′ a.s. (P̃_Z = Unif(C′)). Y′ | X = x has law W_t^n(·|x). ✓
+- **Theorem 2:** The arithmetic t c n = cτ√n gives (B/(cτ))√(p/(1−p)). The Fano step is per coordinate over the class alphabet (≤ |X| classes), followed by concavity and monotonicity of h on [0, 1/2]. log M ≤ log M′ + log 2. ✓ **Uniformity in n:** the constants depend only on (B, c, D, |X|). ✓
+- **Theorem 1:** Fix ε, then γ, then let n → ∞. Only C_LM^(n) ≤ sup_k is needed; Lemma 4 is used only for the existence of the limit. ✓
+- **Prop. 2 transport:** d′ = d + a_x + (b(y) − max log q) with d = max log q − log q, which is CN95 (2) with c = 1. d′ vanishes on supports, so it is erasures-only in the CN95 §II sense ("d(x,y) = 0 whenever W(y|x) > 0"). CN95 Thm 3 then applies. The LM constraint is invariant because both marginals are fixed. ✓
+- **Prop. 3(a):** I verified the identity ⟨V_x, Δ_xz⟩ = a_z − a_x + (λ/2)‖r_z − r_x‖². Positivity needs λ ≤ (|T| max|r|)^{-1}, and T ⊆ ∩S_x gives the support condition. ✓
+- **Prop. 5(a)/(b):** For the lifting, the tail contributes Δ = 0, and the max over S_x × S_w̄ reduces to the max over S_x. For the stationary distribution of K_x, (w_x K_x = w_x) gives ⟨w_x, Δ⟩. In the μ < −1 case, dividing by a negative number flips the inequality into strict domination with potential −a/|1+μ|. ✓
+- **Example 1:** I checked the witness Q(0,2) = Q(2,0) = 1 (sum −1) and the positive cycle 0→1→0 (weight 2). ✓
+- **Corollaries 1–4:** each follows from its inputs. In Cor. 3, (ii) uses CN95's "Clearly, threshold d-capacity can never exceed d-capacity" and the lower bound C^(∞) quoted before Problem 7. (iii) uses SB18 Thm 1 under its boundedness assumption (7), which q > 0 satisfies. In the q-equivalent case 0 ∼ 1 the drift certificate is trivial, and Cor. 2's side remark is correct. ✓
+- **Remark on tie-breaking:** pessimistic error ≤ 2 × uniform-random error. ✓
+
+### Errors found and fixed in this round (main.tex / references.bib)
+
+1. **Math error (minor), the remark after Prop. 3(b).** "Score rows of distinct classes are not parallel" is neither necessary nor sufficient. For example, (1,2) and (3,4) are not parallel yet Δ is constant, while (1,2) and (2,4) are parallel yet Δ is not constant. It is replaced by the exact condition Δ_xz(y_1) ≠ Δ_xz(y_2) for x ≁ z.
+2. **Overclaim, Conclusion (3).** "An explicit k ... would also give an analytical proof of the strict gap [Open Problem 12]" is false, because an explicit k found numerically is not an analytical proof. It now lists the two goals separately and notes that Cor. 4 rests on numerical bounds.
+3. **Example 1.** "Whether C_q = sup_k C_LM^(k) for this channel is open" asserted a literature fact that nobody has checked. It is now "We do not know whether".
+4. **SB18 "constant margin".** SB18 normalizes the metric by 1/n (its eq. (5)), so a constant δ-margin is a margin *linear in n* in the total score. The intro now says so. Without that, readers could misread Table I and the barrier discussion.
+5. **Liu–van Handel–Verdú.** The paper now states that their simple semigroup also redraws an n^{-1/2} fraction of outputs, from the true law (arXiv v2 Sec. 2, eq. (2.15) and Sec. 3.1; "≈ n^{-1/2} fraction of coordinates"). The bib entry is upgraded from arXiv to the published Math. Stat. Learn. 2(2):103–163, 2019.
+6. **Prop. 4 follow-up sentence.** "For rational data ... exact LP": log q is rarely rational. It is reworded to exact arithmetic on Δ.
+7. **Remark after Cor. 4.** "A loss of δ ≤ 10^{-3}": δ is not the rate loss. Reworded.
+8. **\thanks.** "Lean 4 formalization ... in progress" was inaccurate, since no PaperProofs module exists. It is now "pending".
+
+After these edits, `python3 scripts/check_papers.py --compile mismatched-capacity-multiletter-lm` reports 0 errors for this slug. A separate tectonic build shows no overfull hboxes or undefined references (only underfull boxes from the URLs in \thanks). `stamp_paper_dates.py --check` returns rc = 0. The abstract has 249 words, with no cite, ref or display. All 19 bib entries are cited. A grep found no leakage terms.
+
+### Numerical certificate (Appendix B)
+
+I re-ran `python3 -I code/certify_superposition_bound.py`. It prints `ALL CERTIFIED` in 0.04 s, with LM dual ≥ 0.13687462585018, R1 ≥ 0.24039666712597 and R0 ≥ 0.03560063596492. I checked the rounding directions:
+- +, −, ×, ÷ use ROUND_FLOOR/ROUND_CEILING contexts on the correct endpoints, and division asserts a positive denominator.
+- exp and ln are monotone and widened outward by a relative 1e-55, which exceeds the half-ulp error at 60 digits.
+- The products in `wprob` are exact (few digits, default 28-digit context).
+- Only lower endpoints are compared with the published constants. The printed truncation of positive lower endpoints rounds down.
+
+The formulas match SSMG15 (4), (7)–(8), (46)–(56). The published constants (R0, R1) = (0.0356005, 0.2403966) and the parameters agree with arXiv v1 Sec. III-D. The sum/2 = 0.13799855 ≥ 0.137998. ✓ The upper bound (10) is cited, not re-derived. Scarlett 2026 App. A, eq. (112), confirms that the corrected penalty 2.4260308e-5 is still below the 2.5e-5 SSMG added, so (10) stands. ✓
+
+### Primary sources inspected this round (versions)
+
+| Source | Version | Checked |
+|---|---|---|
+| Csiszár–Narayan 1995 | Published T-IT scan, author-hosted (UMD) | Def. 1 (strict d-decoder, ties are errors; average or maximal error), the e.o.-metric definition in §II ("d(x,y) = 0 whenever W(y\|x) > 0"), the remark with (2) (d̃ = c(d + a(x) + b(y)), constant-composition subcodes), Prop. 1, (17), Lemma 1, Example 6, the "We believe that the bound in (17) is tight" sentence before Thm. 3, Thm. 3 and its proof, and the exact wording of Problems 4–7 in §V. Problem 5: "If R < C_d(W), do there exist codes with d-decoder, rate approaching R, and probability of error decaying to zero exponentially…?" Problem 6: "Does C_d^(∞)(W) equal C_d(W) for every DMC and decoding metric d?" Problem 7: "Is the threshold d-capacity of a DMC always equal to its d-capacity?" The manuscript's paraphrases are accurate. |
+| SSMG15 | arXiv:1508.02374v1 | (3)–(8), (9)–(13), §II "Other Achievable Rates" (no improvement at k = 2 in a two-decimal brute-force search over Q^(2); "it may still be that C_LM^(k) > C_LM for some k > 2"), the full-support variant [0.97 0.02 0.01] ("observed", not certified), §III-C (44)–(45), §III-D (46)–(56). Journal version not inspected; this is non-blocking because the paper says the numbers are arXiv numbers. |
+| Scarlett–Guillén i Fàbregas–Somekh-Baruch–Martinez 2020 | Publisher PDF (author page) | §8.3 (8.9)–(8.13), Thm. 8.4, "remains unresolved in general", Open Problems 10–12. FnT 17(2–3):149–400. ✓ |
+| Somekh-Baruch 2018 | arXiv:1805.10695 | §I ("remains an open question"), eq. (5) normalization, (11)–(12) margin, Thm. 1 (assumption (7)), Thm. 3 (rational metric, o(1/n)), Cor. 2. ✓ |
+| Somekh-Baruch 2013 | arXiv:1309.7964v1 (only version) | The abstract does claim "Csiszár and Narayan's conjecture is proved for bounded metrics". The manuscript's neutral wording is accurate. |
+| Scarlett 2026 | arXiv:2609.28109v1 | §1.2 ("This conjecture remains open for the standard maximum-metric mismatched decoder"), App. A (112). ✓ |
+| Molina–Guillén i Fàbregas 2026 | arXiv:2604.17964v2 | Abstract and §I list of known cases (ML-equivalent, BIBO, erasures-only, constant margin). ✓ |
+| Asadi Kangarshahi–Guillén i Fàbregas 2021 | arXiv:2004.01785v2 | Abstract: "the multiletter version of the bound cannot improve". ✓ |
+| Merhav–Kaplan–Lapidoth–Shamai 1994 | Published PDF (author page) | Abstract: the LM rate is "the highest achievable rate in the random coding sense". ✓ |
+| Liu–van Handel–Verdú | arXiv:1812.10129v2 and the published citation (Math. Stat. Learn. 2019) | Simple semigroup (2.15) and its conditional version in §3.1, the n^{-1/2} fraction. ✓ |
+
+**Prior-proof search (2013–2026):** I ran web searches on the Csiszár–Narayan conjecture, mismatch capacity converses and full-support channels, and checked the citing works above. I found no proof for the maximum-metric decoder beyond erasures-only/domination (CN95) and the variants in Table I. One uncited related work turned up: Somekh-Baruch, "Multi-letter converse bounds for the mismatched DMC with an additive metric", ISIT 2015, the conference precursor of SB18. Its abstract gives the same o(1/n) soft converse. Citing it is optional, and it does not affect novelty.
+
+### Remaining blockers
+
+1. **Lean gate (§1.6).** 14 own numbered results are `NONE`. This is the only reason Correctness is not 5/5.
+2. **Primary sources still unread:** SB15 journal (to confirm the 2013 claim was removed), SSMG15 journal, SMG16 and SB15 achievability (the input to Cor. 4), and Balakirsky, Hui, CK81, Lapidoth 1996, GLT00 and SB22, which are cited only for general statements. These are non-blocking per §1.3 once logged, but they should be closed before validation.
+3. **Recommended (non-blocking):** a short paragraph that contrasts the argument with the near-tie difficulty of SB18 Thm. 3 and the 2013 preprint. A T-IT AE will ask why the argument works where those did not.
