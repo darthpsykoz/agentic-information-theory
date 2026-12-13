@@ -53,6 +53,10 @@ different sharp constant from entropic sumset theory, in the polynomial Freimanâ
   not known to be tight. The best certified constructions give $c_{\max}>1.0536$ and $c_{\min}<0.7117$
   ([codex-scheduled](../attempts/sum-difference-entropy-ratio/2026-12-12-codex-scheduled.md), 2026-12-12, unrefereed);
   see also [codex-new-r1-e](../attempts/sum-difference-entropy-ratio/2026-12-12-codex-new-r1-e.md).
+- **Large maximum atom.** For maximum atom $1-q$ and $0<q\le 10^{-3}$, the sharp upper ratio
+  is $(1-q(1-1/c_{\max}))^{-1}$. As $q\downarrow0$, the sharp lower ratio is
+  $1-(2\log 2+o(1))/\log(1/q)$. See the [2026-12-13 attempt](../attempts/sum-difference-entropy-ratio/2026-12-13-codex-scheduled.md)
+  (unrefereed).
 - **Discrete = continuous.** Makkuva and Wu (arXiv:1601.07498, Prop. 1) show the integer and continuous constants
   coincide and do not depend on dimension, and call the problem open.
 - **Set version settled; transfer fails.** For sets, both exponents are sharp (Linâ€“Li 2026; Bloom), via
