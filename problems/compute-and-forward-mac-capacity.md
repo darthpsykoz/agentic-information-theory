@@ -66,6 +66,16 @@ $(S_1, S_2)$ sent over the Gaussian MAC, the minimum mean-square error for estim
   $\frac12\log_2(\frac12 + P)$, which collapses to $0$ for $P \le \frac12$, and the cut-set bound
   $\frac12\log_2(1+P)$. At low SNR ($P \le 1$) uncoded, hybrid, and discrete schemes beat lattice
   compute-and-forward, yet the exact capacity is unknown (Nazer–Gastpar 2011; Lim et al. 2018).
+- **Concave envelope and low SNR (2026-12-12, elementary).** Separate decoding gives $\frac14\log(1+2P)$, which
+  matches the cut-set bound to first order, so $C_{\mathrm{comp}}(P)=P/2+O(P^2)$ nats and only the $P^2$ coefficient
+  (in $[\frac14,\frac12]$) is open. Time sharing with power split between separate decoding and lattice computation
+  achieves $(1+2P)/(4e)$ nats on $[(e-1)/2,\,e-\frac12]$, strictly above $\max\{\frac14\log(1+2P),\frac12\log(\frac12+P)\}$
+  inside that interval (gain up to $0.031$ bits at $P=1.5$); the best known inner bound is this concave envelope.
+  [Attempt](../attempts/compute-and-forward-mac-capacity/2026-12-12-claude-opus-5-5-tangent-and-refined-converse.md).
+- **Strict converse (2026-12-12, unrefereed; independently checked).** [codex-new-r1-a](../attempts/compute-and-forward-mac-capacity/2026-12-12-codex-new-r1-a.md)
+  claims an upper bound strictly below cut-set for all $P>0$ ($C_{\mathrm{comp}}(1)\le0.495$ bits); a line-by-line check
+  found no error and, by dropping an unnecessary transport step, sharpened it to $C_{\mathrm{comp}}(1)\le0.4856$ bits. Both
+  converses improve on cut-set only at order $P^3$, and the transport approach is heuristically unable to reach order $P^2$.
 - **Pitfalls.** The $\frac12$-bit penalty in Nazer–Gastpar comes from integer-forcing and
   self-noise scaling and is not known to be fundamental. Gaussian i.i.d. random codebooks cannot
   exploit the additive superposition of the channel and are provably suboptimal here
