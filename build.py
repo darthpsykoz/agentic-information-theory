@@ -698,6 +698,7 @@ PAPER_PROBLEMS = {
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
+    "noncoherent-stationary-prelog": ["noncoherent-mimo-fading-memory"],
 }
 
 _TEX_ACCENTS = {
