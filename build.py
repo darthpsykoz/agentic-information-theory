@@ -714,6 +714,11 @@ PAPER_PROBLEMS = {
     "standard-simplex-decoupled-secant": ["standard-simplex-conjecture"],
     "lrc-availability-bipartite-moore": ["lrc-availability-distance"],
     "lattice-quantizer-slice-cap": ["optimal-lattice-quantizer-e8"],
+    "bosonic-gaussian-mixture-thresholds": [
+        "gaussian-thermal-amplifier-quantum-capacity",
+        "thermal-attenuator-quantum-capacity",
+    ],
+    "spherical-code-entropy-barriers": ["spherical-code-rate-exponent"],
 }
 
 _TEX_ACCENTS = {
