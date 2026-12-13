@@ -9,10 +9,10 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
 \hypersetup{
-  pdftitle={Improved Upper Bounds on Perfect k-Hashing via Spherical Codes},
+  pdftitle={Improved Upper Bounds on Perfect k-Hashing via Spherical Codes and Schur-Product Rank Bounds},
   pdfauthor={G\"okhan Mergen},
   pdfsubject={Information Theory Preprint},
-  pdfkeywords={Perfect hashing, k-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, Kabatiansky-Levenshtein bound, elementary symmetric polynomials, hyperbolic polynomials}
+  pdfkeywords={Perfect hashing, k-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, Kabatiansky-Levenshtein bound, linear programming bound, Schur product, elementary symmetric polynomials, hyperbolic polynomials}
 }
 
 % IEEEtran native theorem environments (do NOT load amsthm)
@@ -28,25 +28,28 @@
 \newcommand{\FK}{\mathrm{FK}}
 \newcommand{\supp}{\operatorname{supp}}
 \newcommand{\one}{\mathbf{1}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
 
-\title{Improved Upper Bounds on Perfect $k$-Hashing\\ via Spherical Codes}
+\title{Improved Upper Bounds on Perfect $k$-Hashing\\ via Spherical Codes and Schur-Product Rank Bounds}
 
 \author{G\"okhan Mergen%
-\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by interval arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/perfect-hashing-spherical-bound.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by exact rational and interval arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/perfect-hashing-spherical-bound.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
 }
 
-\markboth{Perfect Hashing via Spherical Codes}{Perfect Hashing via Spherical Codes}
+\markboth{Perfect Hashing via Spherical Codes and Schur Products}{Perfect Hashing via Spherical Codes and Schur Products}
 
 \begin{document}
 \maketitle
 \thispagestyle{plain}
 
 \begin{abstract}
-A perfect $k$-hash code is a set of strings over a $k$-letter alphabet in which any $k$ strings are separated by some coordinate where their symbols are all distinct. Their largest asymptotic rate $R_k$ is unknown for every $k\ge 3$. Fredman and Koml\'os proved that $R_k$ is at most $k!/k^{k-1}$, and later work lowered this bound for each fixed $k\ge4$ by averaging Hansel-type covering inequalities over randomly chosen codewords. We prove a new upper bound for every $k\ge4$: $R_k$ is at most the unique root of an explicit equation that couples the Fredman--Koml\'os constant with the Kabatiansky--Levenshtein exponent for spherical codes. Averaging a Hansel inequality over all but two of its anchor codewords bounds a weighted Hamming distance between every pair of codewords from below. The weight is a multiple of the Hessian of an elementary symmetric polynomial. Concavity of the root of that polynomial and an identity of arithmetic--geometric-mean type embed each coordinate in Euclidean space, for every symbol distribution, with mean squared norm at most half the Fredman--Koml\'os constant. The code thus becomes a spherical code, to which the linear-programming bound applies. Certified interval arithmetic gives $R_5<0.166408$, $R_7<0.0408225$ and $R_8<0.0186909$, below the best published values $0.16894$, $0.04090$ and $0.01889$. The new bound also improves the best published values for $k=4$ and for every $k$ from $9$ to $13$; it does not improve the case $k=6$. The relative gain over Fredman--Koml\'os decays exponentially in $k$, so the polynomial gap between the known upper and lower bounds remains.
+A perfect $k$-hash code is a set of strings over a $k$-letter alphabet in which any $k$ strings are separated by some coordinate where their symbols are all distinct. Their largest asymptotic rate $R_k$ is unknown for every $k\ge3$. Upper bounds come from Hansel-type covering inequalities averaged over random codewords; combining them with minimum-distance bounds is hampered by codes with non-uniform symbol frequencies. We give two ways around this obstruction. First, averaging a Hansel inequality over all but two anchor codewords bounds a weighted distance between every pair of codewords, with weights given by the Hessian of an elementary symmetric polynomial. Concavity of the root of that polynomial embeds each coordinate in Euclidean space, for every symbol distribution, with mean squared norm at most half the Fredman--Koml\'os constant. The code becomes a spherical code, and the Kabatiansky--Levenshtein bound improves the best published upper bounds for $k=5$ and every $k$ from $7$ to $13$, for example $R_5<0.166408$; it does not improve $k=6$. Second, for $k=4$ we attach to each coordinate a rank-three positive semidefinite kernel adapted to its symbol frequencies and prove a local matrix inequality for its entrywise square. A Schur-product version of the eigenvalue-and-rank proof of the first linear-programming bound then gives $R_4<0.2879$, compared with the journal bound $0.31477$ and an earlier preprint bound $0.309011$. For codes with uniform marginals the argument reduces to the quaternary first linear-programming bound, whose fixed point is $0.28453$. All constants are certified by exact rational or interval arithmetic.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Perfect hashing, $k$-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, linear programming bound, elementary symmetric polynomials, hyperbolic polynomials.
+Perfect hashing, $k$-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, linear programming bound, Schur product, elementary symmetric polynomials, hyperbolic polynomials.
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -66,14 +69,14 @@ As $k\to\infty$ the two bounds are of order $k^{-1/2}e^{-k}$ and $k^{3/2}e^{-k}$
 The improvements of~\eqref{eq:FK} discussed below can all be cast in terms of Hansel's covering lemma~\cite{Hansel1964,Nilli1994}; see~\cite[Sec.~2]{DellaFioreCostaDalai2022}. Fix $j$ codewords; on every coordinate where they are pairwise distinct, the remaining codewords split into those using one of the $k-j$ unused symbols, and the perfect hashing property forces these splits to cover all $(k-j)$-subsets of the remaining codewords. Fredman and Koml\'os~\cite{FredmanKomlos1984} and K\"orner and Marton~\cite{KornerMarton1988} average this inequality over uniformly random anchor codewords. Ar{\i}kan~\cite{Arikan1994} improved~\eqref{eq:FK} for $k=4$ to $0.3512$. Dalai, Guruswami and Radhakrishnan~\cite{DalaiGuruswamiRadhakrishnan2020} proved $R_4\le 6/19$ by conditioning on a prefix and, by combining the argument with bounds on the minimum Hamming distance of codes, $R_4\le0.31477$. In an earlier preprint~\cite{Mergen2026FourHash}, the author replaced prefix conditioning by a posterior-resampling coupling and combined it with the quaternary first linear-programming bound, obtaining $R_4\le0.309011$. Guruswami and Riazanov~\cite{GuruswamiRiazanov2022} showed that~\eqref{eq:FK} is not tight for any $k\ge5$, with explicit values for $k=5,6$; Costa and Dalai~\cite{CostaDalai2021} proved the polynomial conjecture needed to make that method effective for all $k$ and obtained $R_5\le0.1697$ and $R_6\le0.0875$. Della Fiore, Costa and Dalai~\cite{DellaFioreCostaDalai2022,DellaFioreCostaDalai2021} refined the bound on the relevant quadratic forms and obtained the best published values for $5\le k\le 8$; for $9\le k\le 13$ they tabulate the Guruswami--Riazanov method as the best available bound~\cite[Table~3]{DellaFioreCostaDalai2022}. Table~\ref{tab:compare} lists these values. Apart from~\cite{Mergen2026FourHash} for $k=4$, we found no later upper bound on $R_k$ for unrestricted (nonlinear) codes.
 
 \begin{table}[t]
-\caption{Upper bounds on $R_k$. Earlier values are as printed by their authors; those for $k\ge5$ were rounded upwards. For $k=4$ the earlier value is from a preprint; the best value in a journal is $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020}. The values $\rho_k$ are certified upper bounds (Proposition~\ref{prop:numeric}), rounded upwards. The last column is the relative decrease from the earlier value.}
+\caption{Upper bounds on $R_k$. Earlier values are as printed by their authors; those for $k\ge5$ were rounded upwards. For $k=4$ the earlier value is from a preprint; the best value in a journal is $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020}. For $k=4$ the new value is Theorem~\ref{thm:r4}; Theorem~\ref{thm:main} gives $R_4<\rho_4<0.2925154$. For $k\ge5$ the new values are the certified upper bounds on $\rho_k$ of Proposition~\ref{prop:numeric}, rounded upwards. The last column is the relative decrease from the earlier value.}
 \label{tab:compare}
 \centering
 \begin{tabular}{@{}rllll@{}}
 \toprule
-$k$ & $\FK_k$~\cite{FredmanKomlos1984} & Best earlier upper bound & This note: $\rho_k$ & Decrease \\
+$k$ & $\FK_k$~\cite{FredmanKomlos1984} & Best earlier upper bound & This paper & Decrease \\
 \midrule
-4 & $0.375$ & $0.309011$~\cite{Mergen2026FourHash} & $0.2925154$ & $5.3\%$ \\
+4 & $0.375$ & $0.309011$~\cite{Mergen2026FourHash} & $0.2879$ (Thm.~\ref{thm:r4}) & $6.8\%$ \\
 5 & $0.192$ & $0.16894$~\cite{DellaFioreCostaDalai2022} & $0.1664079$ & $1.5\%$ \\
 6 & $0.0925926$ & $0.08475$~\cite{DellaFioreCostaDalai2022} & $0.0852336$ & none \\
 7 & $0.0428393$ & $0.04090$~\cite{DellaFioreCostaDalai2022} & $0.0408225$ & $0.19\%$ \\
@@ -87,11 +90,15 @@ $k$ & $\FK_k$~\cite{FredmanKomlos1984} & Best earlier upper bound & This note: $
 \end{tabular}
 \end{table}
 
-\subsection{The barrier and the new ingredient}
+\subsection{The barrier and two new ingredients}
 
-The methods above bound an \emph{average}: anchors and the pair to be split are drawn at random from the code, and the bound becomes a quadratic form in the coordinate symbol distributions, maximized over the simplex. Such averaging arguments behave like Plotkin's bound in coding theory. They are tight for a hypothetical code whose codewords are all at the same distance from each other, and they cannot use the fact that a code of positive rate must contain close pairs. Minimum-distance bounds do capture this fact, and they were combined with Hansel's lemma for $k=4$ in~\cite{DalaiGuruswamiRadhakrishnan2020} and, qualitatively, for $k\ge5$ in~\cite[Sec.~5]{DellaFioreCostaDalai2022}. There, Hansel's inequality is applied to a fixed pair of codewords at minimum Hamming distance and averaged over $k-4$ further random anchors. The step works only near the uniform symbol distribution, because Hamming distance ignores \emph{which} symbols differ. At a skewed coordinate the Hansel contribution of a differing pair depends strongly on its two symbols, and the argument has to be combined with a separate estimate for non-uniform codes. In~\cite{DellaFioreCostaDalai2022} this yields non-sharpness of the bounds but no explicit improvement.
+The methods above bound an \emph{average}: anchors and the pair to be split are drawn at random from the code, and the bound becomes a quadratic form in the coordinate symbol distributions, maximized over the simplex. Such averaging arguments behave like Plotkin's bound in coding theory. They are tight for a hypothetical code whose codewords are all at the same distance from each other, and they cannot use the fact that a code of positive rate must contain close pairs. Minimum-distance bounds do capture this fact, and they were combined with Hansel's lemma for $k=4$ in~\cite{DalaiGuruswamiRadhakrishnan2020,Mergen2026FourHash} and, qualitatively, for $k\ge5$ in~\cite[Sec.~5]{DellaFioreCostaDalai2022}. There, Hansel's inequality is applied to a fixed pair of codewords at minimum Hamming distance and averaged over $k-4$ further random anchors. The step works only near the uniform symbol distribution, because Hamming distance ignores \emph{which} symbols differ. At a skewed coordinate the Hansel contribution of a differing pair depends strongly on its two symbols; for $k=4$ and $p=(\frac14+t,\frac14+t,\frac14-t,\frac14-t)$, a disagreement in the two rare symbols contributes $\frac12+2t$ instead of $\frac12$, an error linear in the deviation from uniformity. The argument therefore has to be combined with a separate estimate for non-uniform codes. In~\cite{DellaFioreCostaDalai2022} this yields non-sharpness of the bounds but no explicit improvement, and the resulting bounds for $k=4$~\cite{DalaiGuruswamiRadhakrishnan2020,Mergen2026FourHash} stay above $0.309$.
 
-The new ingredient is a frequency-adapted Euclidean geometry that removes this case split. Averaging Hansel's inequality over $k-4$ anchors gives, for \emph{every} pair of codewords, a lower bound on a weighted distance whose weight $g_{ab}(f)$ depends on the two differing symbols $a,b$ and on the coordinate distribution $f$ (Lemma~\ref{lem:hansel}). We observe that $g_{ab}(f)$ is $(k-3)!$ times the mixed second derivative $\partial_a\partial_b e_{k-1}(f)$ of the elementary symmetric polynomial of degree $k-1$ (Lemma~\ref{lem:hessian}). Concavity of $e_{k-1}^{1/(k-1)}$, a consequence of G\aa rding's theory of hyperbolic polynomials~\cite{Garding1959}, together with an exact identity of arithmetic--geometric-mean type, then shows that the weighted distance is dominated by a squared Euclidean distance whose mean squared norm is at most $\FK_k/2$, \emph{for every} symbol distribution, with equality at the uniform one (Lemma~\ref{lem:embedding}). After a norm truncation and a lift to the sphere, the code becomes a spherical code with a prescribed minimum angle, and the Kabatiansky--Levenshtein linear-programming bound~\cite{KabatianskyLevenshtein1978,CohnZhao2014} applies. If the averaged (Plotkin-type) inequality is used in place of Kabatiansky--Levenshtein, the same embedding returns exactly the Fredman--Koml\'os bound (Remark~\ref{rem:plotkin}).
+We remove this case split in two ways, both of which keep the exact, symbol-dependent Hansel weight of \emph{every} pair of codewords.
+
+\emph{Spherical embedding (all $k\ge4$).} Averaging Hansel's inequality over $k-4$ anchors gives, for every pair of codewords, a lower bound on a weighted distance whose weight $g_{ab}(f)$ depends on the two differing symbols $a,b$ and on the coordinate distribution $f$ (Lemma~\ref{lem:hansel}). We observe that $g_{ab}(f)$ is $(k-3)!$ times the mixed second derivative $\partial_a\partial_b e_{k-1}(f)$ of the elementary symmetric polynomial of degree $k-1$ (Lemma~\ref{lem:hessian}). Concavity of $e_{k-1}^{1/(k-1)}$, a consequence of G\aa rding's theory of hyperbolic polynomials~\cite{Garding1959}, together with an exact identity of arithmetic--geometric-mean type, then shows that the weighted distance is dominated by a squared Euclidean distance whose mean squared norm is at most $\FK_k/2$, \emph{for every} symbol distribution, with equality at the uniform one (Lemma~\ref{lem:embedding}). After a norm truncation and a lift to the sphere, the code becomes a spherical code with a prescribed minimum angle, and the Kabatiansky--Levenshtein linear-programming bound~\cite{KabatianskyLevenshtein1978,CohnZhao2014} applies. If the averaged (Plotkin-type) inequality is used in place of Kabatiansky--Levenshtein, the same embedding returns exactly the Fredman--Koml\'os bound (Remark~\ref{rem:plotkin}).
+
+\emph{Frequency-adapted kernels and Schur products ($k=4$).} The spherical step forgets that the code lives in a product space. For $k=4$ we keep the product structure. Each coordinate $i$ receives a rank-three positive semidefinite $4\times4$ kernel $K(p_i)$, built from its symbol distribution $p_i$, whose induced squared distance between symbols $a\ne b$ is $16(1-p_{i,a}-p_{i,b})$, i.e., $16$ times the Hansel weight (Lemma~\ref{lem:kernel}). At the uniform distribution $K\circ K=2K+3J$, where $\circ$ is the entrywise product and $J$ the all-ones matrix; this is the one-coordinate form of the three-term recurrence of the quaternary Krawtchouk polynomials, which drives the eigenvalue proofs of the first linear-programming (LP) bound~\cite{McElieceRodemichRumseyWelch1977,Delsarte1973}. We prove a perturbed version $K\circ K\succeq bK+(3-cV)J$, where $V$ is the squared distance of $p$ from uniform and $(b,c)$ ranges over four certified pairs, valid on the whole region $\min_a p_a\ge0.18$ (Lemma~\ref{lem:kernel}). Codes with a rarer symbol in some coordinate are reduced to this region by puncturing (Lemma~\ref{lem:puncture}). We then follow the architecture of Samorodnitsky's proof of the first LP bound~\cite{Samorodnitsky2021}, which builds on Friedman and Tillich~\cite{FriedmanTillich2005} and Navon and Samorodnitsky~\cite{NavonSamorodnitsky2009}: the Fourier analysis on the Hamming cube is replaced by entrywise products of the coordinate kernels (Lemma~\ref{lem:schur}), the eigenfunction on a Hamming ball by a weighted window of such products, and the dimension count by a rank bound. The non-uniformity enters only through the scalar penalty $cV$ and the slack $2-b$, which are traded against each other by choosing the pair $(b,c)$ according to the average of $V$ over the coordinates.
 
 \subsection{Contributions and sharpness}
 
@@ -101,14 +108,15 @@ The new ingredient is a frequency-adapted Euclidean geometry that removes this c
 \rho=(k-1)\,K\Bigl(1-\frac{\rho}{\FK_k}\Bigr),
 \end{equation}
 and $K$ is the Kabatiansky--Levenshtein exponent~\eqref{eq:K}.
-\item Proposition~\ref{prop:numeric} (certified interval arithmetic): the values in Table~\ref{tab:compare}. For $k=5,7,8$ they improve the bounds of Della Fiore, Costa and Dalai~\cite{DellaFioreCostaDalai2022}; for $9\le k\le13$ they improve the Guruswami--Riazanov values tabulated there; for $k=4$ the bound $R_4<0.2925154$ improves $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020} and the preprint value $0.309011$~\cite{Mergen2026FourHash}. For $k=4$ no anchors are averaged and Lemma~\ref{lem:hansel} reduces to the fixed-pair Hansel inequality (cf.~\cite[Sec.~5]{DellaFioreCostaDalai2022}); the new ingredients are the embedding and the spherical-code step. For $k=6$ the root $\rho_6>0.0852335$ is \emph{weaker} than the published $0.08475$.
+\item Proposition~\ref{prop:numeric} (certified interval arithmetic): the values for $k\ge5$ in Table~\ref{tab:compare}. For $k=5,7,8$ they improve the bounds of Della Fiore, Costa and Dalai~\cite{DellaFioreCostaDalai2022}; for $9\le k\le13$ they improve the Guruswami--Riazanov values tabulated there. For $k=6$ the root $\rho_6>0.0852335$ is \emph{weaker} than the published $0.08475$.
 \item Lemma~\ref{lem:embedding}, the embedding lemma, holds for every symbol distribution and is sharp at the uniform distribution. It may be of independent use for converting averaged covering inequalities into minimum-distance statements.
+\item Theorem~\ref{thm:r4}: $R_4<0.2879$. This improves the journal bound $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020}, the preprint bound $0.309011$~\cite{Mergen2026FourHash}, and the value $\rho_4<0.2925154$ of Theorem~\ref{thm:main}. The ingredients are the local matrix inequality of Lemma~\ref{lem:kernel}, whose proof is analytic and uses four exactly checked discriminant conditions, and the Schur-product rank argument of Section~\ref{sec:schur}; the final constants are certified in exact arithmetic (Proposition~\ref{prop:r4numeric}).
 \end{itemize}
 
-The improvement is modest. The relative gain $1-\rho_k/\FK_k$ decreases like $e^{-k/2}$ up to polynomial factors (Remark~\ref{rem:asymptotic}), so the order $k^{3/2}e^{-k}$ of the best upper bound and the factor of order $k^2$ between the upper and lower bounds are unchanged. Within the method, the embedding is exact at the uniform distribution, so further progress from this reduction requires either a better bound on spherical codes or additional structure of perfect hash codes; see Section~\ref{sec:discussion}.
+The improvements for $k\ge5$ are modest. The relative gain $1-\rho_k/\FK_k$ decreases like $e^{-k/2}$ up to polynomial factors (Remark~\ref{rem:asymptotic}), so the order $k^{3/2}e^{-k}$ of the best upper bound and the factor of order $k^2$ between the upper and lower bounds are unchanged. Within the first method, the embedding is exact at the uniform distribution, so further progress from this reduction requires either a better bound on spherical codes or additional structure of perfect hash codes. For $k=4$, the second method applied to codes with uniform marginals is exactly the quaternary first LP bound at relative Hamming distance $2R$, whose fixed point is $0.28453$ (Remark~\ref{rem:uniform}). Theorem~\ref{thm:r4} is within $0.0034$ of this value, so the price paid for non-uniform marginals is small; improving on $0.2845$ would require a stronger distance bound than the first LP bound. The best lower bound known to us is $R_4>0.0509$~\cite{Mergen2026FourHash}, so the gap for $k=4$ remains large; see Section~\ref{sec:discussion}.
 
 \subsection{Organization}
-Section~\ref{sec:prelim} fixes notation and recalls the Kabatiansky--Levenshtein bound. Section~\ref{sec:hansel} proves the weighted Hansel inequality. Section~\ref{sec:embedding} proves the embedding lemma. Section~\ref{sec:main} proves the main theorem and gives the certified values. Section~\ref{sec:discussion} discusses limitations and open problems. Appendix~\ref{app:identity} contains a polynomial identity, and Appendix~\ref{app:numerics} describes the certified computation.
+Section~\ref{sec:prelim} fixes notation and recalls the Kabatiansky--Levenshtein bound and the Schur product theorem. Section~\ref{sec:hansel} proves the weighted Hansel inequality. Section~\ref{sec:embedding} proves the embedding lemma, and Section~\ref{sec:main} proves Theorem~\ref{thm:main} and gives the certified values for $k\ge4$. Section~\ref{sec:schur} proves Theorem~\ref{thm:r4}. Section~\ref{sec:discussion} discusses limitations and open problems. Appendix~\ref{app:identity} contains a polynomial identity, Appendix~\ref{app:numerics} describes the certified computation for Theorem~\ref{thm:main}, Appendix~\ref{app:kernel} proves the local matrix inequality, and Appendix~\ref{app:r4numerics} describes the certified computation for Theorem~\ref{thm:r4}.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -134,6 +142,8 @@ For every fixed $\theta\in(0,\pi/2)$,
 \end{lemma}
 
 In~\cite[Eq.~(2.6)]{CohnZhao2014} the bound is written in terms of $\sin\theta$; with $s=\cos\theta$ we have $S=\sin\theta$, which gives~\eqref{eq:K}.
+
+\emph{Matrices.} All matrices are real and symmetric. We write $A\succeq B$ if $A-B$ is positive semidefinite (PSD), $A\circ B$ for the entrywise (Schur) product, $J$ for an all-ones matrix and $I$ for an identity matrix. By the Schur product theorem~\cite[Th.~7.5.3]{HornJohnson2013}, $A\succeq B$ and $C\succeq0$ imply $A\circ C\succeq B\circ C$. If $A$ and $B$ are Gram matrices of vectors $\alpha_x\in\R^r$ and $\beta_x\in\R^s$, then $A\circ B$ is the Gram matrix of $\alpha_x\otimes\beta_x\in\R^{rs}$; hence $\rank(A\circ B)\le\rank A\cdot\rank B$. Finally, a nonzero PSD matrix $G$ satisfies $(\tr G)^2\le\rank G\cdot\tr(G^2)$, by the Cauchy--Schwarz inequality applied to its nonzero eigenvalues.
 
 \section{A Weighted Hansel Inequality}\label{sec:hansel}
 
@@ -223,7 +233,7 @@ By Euler's identity for the homogeneous polynomial $e_m$, $\sum_{a,b}f_af_bH_{ab
 \]
 \end{IEEEproof}
 
-\section{Main Result}\label{sec:main}
+\section{The Spherical-Code Bound}\label{sec:main}
 
 \begin{theorem}\label{thm:main}
 For every $k\ge4$, the equation~\eqref{eq:rho} has a unique solution $\rho_k\in(0,\FK_k)$, and
@@ -263,7 +273,7 @@ R=\lim_{n}\frac1n\log|C'_n|\le\limsup_n\frac{(k-1)n+1}{n}\cdot\frac{\log A((k-1)
 \end{IEEEproof}
 
 \begin{proposition}[Proved by certified interval arithmetic]\label{prop:numeric}
-For $4\le k\le13$, $\rho_k$ lies in the open interval between the two decimals listed in Table~\ref{tab:brackets}. Consequently $R_k$ is at most the value listed for $\rho_k$ in Table~\ref{tab:compare}. For $k\in\{4,5,7,8,\dots,13\}$ this value is smaller than the earlier upper bound listed there, even after that value is decreased by one unit in its last printed digit. For $k=6$, $\rho_6>0.0852335>0.08475$.
+For $4\le k\le13$, $\rho_k$ lies in the open interval between the two decimals listed in Table~\ref{tab:brackets}. Consequently $R_4<0.2925154$ and, for $5\le k\le13$, $R_k$ is at most the value listed in Table~\ref{tab:compare}. For $k\in\{5,7,8,\dots,13\}$ this value is smaller than the earlier upper bound listed there, even after that value is decreased by one unit in its last printed digit, and $0.2925154<0.309011$. For $k=6$, $\rho_6>0.0852335>0.08475$.
 \end{proposition}
 
 \begin{IEEEproof}
@@ -300,6 +310,182 @@ In the proof of Theorem~\ref{thm:main}, replace the spherical-code step by the a
 As $s\to0$, $K(s)=\frac{s^2}{4}\log\frac{4e}{s^2}\,(1+o(1))$. Inserting this in~\eqref{eq:rho} suggests that $\varepsilon_k=1-\rho_k/\FK_k$ satisfies $\varepsilon_k^2\log(1/\varepsilon_k)\asymp\FK_k/k$, so $\varepsilon_k=e^{-k/2+O(\log k)}$. Floating-point evaluation gives $\varepsilon_{13}\approx2.0\cdot10^{-3}$, $\varepsilon_{20}\approx5.6\cdot10^{-5}$ and $\varepsilon_{30}\approx3.4\cdot10^{-7}$. The relative gains of the Guruswami--Riazanov values over $\FK_k$ in~\cite[Table~3]{DellaFioreCostaDalai2022} are about $1.3\cdot10^{-4}$ at $k=9$ and $10^{-6}$ at $k=12$, so they decay faster; we expect Theorem~\ref{thm:main} to improve the published bounds for every $k\ge7$, but we have compared it with published values only up to $k=13$.
 \end{remark}
 
+\section{A Schur-Product Rank Bound for \texorpdfstring{$k=4$}{k = 4}}\label{sec:schur}
+
+This section proves the following theorem.
+
+\begin{theorem}\label{thm:r4}
+$R_4<0.2879$.
+\end{theorem}
+
+\emph{Roadmap.} The proof is a frequency-adapted form of the eigenvalue-and-rank proof of the first LP bound~\cite{FriedmanTillich2005,NavonSamorodnitsky2009,Samorodnitsky2021}. In Samorodnitsky's version~\cite{Samorodnitsky2021}, a function supported on a Hamming ball and nearly an eigenfunction of the cube's adjacency operator is used to build a positive semidefinite matrix indexed by codewords whose rank is at most the volume of the ball; the minimum distance of the code makes this matrix nearly diagonal, so its rank, and hence the code, cannot be much smaller than the number of codewords. We replace the characters of the Hamming cube by entrywise products of per-coordinate kernels adapted to the symbol frequencies (Section~\ref{sec:kernels}). The minimum distance is replaced by the fixed-pair Hansel inequality, which these kernels express exactly. The adjacency operator is replaced by entrywise multiplication with the sum $T$ of the kernels, and the three-term recurrence by a matrix inequality (Lemma~\ref{lem:schur}). The ball eigenfunction becomes a window of degree levels with profile $t(w-t)$ (Section~\ref{sec:r4proof}).
+
+\subsection{Frequency-adapted kernels}\label{sec:kernels}
+
+Let $\cP=\{p\in\Delta_4:\min_ap_a\ge0.18\}$. For $p\in\cP$ write $e=p-\frac14\one$, $V=V(p)=\|e\|^2$, $\Pi=I-\frac14J$ and
+\begin{equation}\label{eq:kernel}
+K=K(p)=4\,\Pi\operatorname{diag}(\one-4e)\,\Pi\in\R^{4\times4}.
+\end{equation}
+
+\begin{table}[t]
+\caption{The four parameter pairs of Lemma~\ref{lem:kernel}(d). The third column is the range of the average $v$ of $V$ for which the row is used in the proof of Theorem~\ref{thm:r4}. The fourth column is the exact discriminant certificate of Appendix~\ref{app:kernel}, and the last column the minimum over the row's range of $\lambda(v)-(3-8v-8r)$ in Proposition~\ref{prop:r4numeric}, rounded down}
+\label{tab:rows}
+\centering
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$b$ & $c$ & range of $v$ & $4A_2C_2-B_2^2$ & margin \\
+\midrule
+$1.14$ & $69.54$ & $[0,0.004]$ & $18326579/390625$ & $0.00028$ \\
+$1.1$ & $66.25$ & $[0.004,0.007]$ & $891/100$ & $0.00025$ \\
+$1$ & $59.2$ & $[0.007,0.02]$ & $0$ & $0.00261$ \\
+$0$ & $28$ & $[0.02,0.0588]$ & $0$ & $0.05136$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Local kernels]\label{lem:kernel}
+Let $p\in\cP$ and $K=K(p)$. Then:
+\begin{itemize}
+\item[(a)] $K_{aa}=3-8e_a\ge1.32$ and $K_{ab}=-1+4(e_a+e_b)$ for $a\ne b$; $K\succeq0$ and $\rank K=3$.
+\item[(b)] $K_{aa}+K_{bb}-2K_{ab}=16(1-p_a-p_b)$ for $a\ne b$.
+\item[(c)] $\sum_ap_aK_{aa}=3-8V$, and $V\le0.0588$.
+\item[(d)] For each pair $(b,c)$ in Table~\ref{tab:rows}, $K\circ K\succeq bK+(3-cV)J$.
+\item[(e)] At $p=\frac14\one$, $K\circ K=2K+3J$.
+\end{itemize}
+The inequality in~(d) is not strict in general: for the third and fourth pairs, $K\circ K-bK-(3-cV)J$ is singular at $p=(5,5,5,7)/22$ and $p=(1,1,1,2)/5$, respectively.
+\end{lemma}
+
+\begin{IEEEproof}
+(a) For a diagonal matrix $D=\operatorname{diag}(d)$ with $\sum_ad_a=4$, $(\Pi D\Pi)_{ab}=d_a\delta_{ab}-\frac14(d_a+d_b)+\frac14$. With $d=\one-4e$ (so $\sum_ad_a=4$ because $\sum_ae_a=0$) this gives the entries. Since $p_a\le1-3\cdot0.18=0.46$, $e_a\le0.21$ and $d_a=2-4p_a\ge0.16>0$; so $K$ is PSD with the rank of $\Pi$, which is $3$, and $K_{aa}\ge3-1.68$. (b) follows from (a) and $e_a+e_b=p_a+p_b-\frac12$. (c) $\sum_ap_aK_{aa}=3-8\sum_a(e_a+\frac14)e_a=3-8V$; $V$ is convex, so its maximum on the polytope $\cP$ is attained at a vertex, a permutation of $(0.46,0.18,0.18,0.18)$, where $V=0.0588$. (e) At $e=0$, $K=4I-J$, and $K\circ K=8I+J=2K+3J$. Part~(d) and the singular points are proved in Appendix~\ref{app:kernel}.
+\end{IEEEproof}
+
+By (b), the squared distance between symbols $a$ and $b$ in the geometry of $K$ is exactly $16$ times the Hansel weight $g_{ab}=1-p_a-p_b$ of Lemma~\ref{lem:hessian} for $k=4$. By (c), the mean of the diagonal under $p$ is $3-8V$, which is \emph{smaller} than its uniform value $3$; this is how non-uniform coordinates help the argument. The cost of non-uniformity is the deficit in (d) compared with the identity (e): the coefficient $b$ is smaller than $2$, and the constant $3$ is lowered by $cV$.
+
+\subsection{Reduction to balanced coordinates}
+
+\begin{lemma}[Puncturing]\label{lem:puncture}
+Let $c_0=\log\frac{50}{41}$, and let $C_0\subseteq[4]^{n_0}$ be a perfect $4$-hash code with $\log|C_0|\ge n_0c_0+2$; write $R_0=\frac1{n_0}\log|C_0|$. Then there is a perfect $4$-hash code $C\subseteq[4]^n$ with $1\le n\le n_0$ whose symbol distributions all lie in $\cP$ and
+\[
+\log|C|\ge\max\{nR_0,\ \log|C_0|-n_0c_0\}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+We repeat the following step as long as some coordinate $i$ of the current code $C_m\subseteq[4]^{n_0-m}$ has a symbol $a$ of frequency less than $0.18$ (frequency $0$ included): remove the codewords $x$ with $x_i=a$, which leaves more than $\frac{41}{50}|C_m|$ words, and delete coordinate $i$. By induction, $\log|C_{m}|\ge\log|C_0|-mc_0$, and the set $C'$ of words remaining before the deletion at step $m+1\le n_0$ satisfies $\log|C'|\ge\log|C_0|-(m+1)c_0\ge2$, so $|C'|\ge4$. On $C'$ coordinate $i$ takes at most three values, so it separates no four words of $C'$, and every four words of $C'$ are separated at another coordinate. Hence deleting coordinate $i$ preserves the perfect hashing property. It is also injective on $C'$: if distinct $x,y\in C'$ agreed outside $i$, then together with two further words of $C'$ (which exist because $|C'|\ge4$) they would have to be separated at a coordinate other than $i$, where $x$ and $y$ agree. A code of length $0$ has one word, so the procedure stops at some length $n\ge1$, after $m=n_0-n$ steps, with every symbol frequency at least $0.18$ in every coordinate. Finally $\log|C|\ge n_0R_0-mc_0\ge n_0R_0-mR_0=nR_0$, because $c_0<R_0$.
+\end{IEEEproof}
+
+\subsection{The Schur-product recurrence}
+
+Let $C\subseteq[4]^n$ be a code whose symbol distributions $p_1,\dots,p_n$ lie in $\cP$, and let $C'\subseteq C$ be nonempty. For each coordinate $i$, define the $C'\times C'$ matrix $K_i$ by $(K_i)_{xy}=K(p_i)_{x_iy_i}$. For $S\subseteq[n]$ put $K_S=\mathop{\circ}_{i\in S}K_i$, with $K_\varnothing=J$, and for $0\le j\le n$ let
+\[
+E_j=\sum_{S\subseteq[n],\,|S|=j}K_S,\qquad T=E_1=\sum_{i=1}^nK_i,\qquad V_i=V(p_i),\qquad v=\frac1n\sum_{i=1}^nV_i .
+\]
+Note that the distributions $p_i$ are those of $C$, not of $C'$.
+
+\begin{lemma}[Schur-product recurrence]\label{lem:schur}
+In this setting:
+\begin{itemize}
+\item[(i)] $E_j\succeq0$, $\rank E_j\le\binom nj3^j$, and every diagonal entry of $E_j$ is positive.
+\item[(ii)] For each pair $(b,c)$ in Table~\ref{tab:rows} and $1\le j\le n-1$,
+\begin{equation}\label{eq:recurrence}
+T\circ E_j\succeq(j+1)E_{j+1}+bj\,E_j+\bigl[3(n-j+1)-cnv\bigr]E_{j-1}.
+\end{equation}
+\end{itemize}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\Pi_i\in\{0,1\}^{C'\times[4]}$ have a single one in row $x$, in column $x_i$. Then $K_i=\Pi_iK(p_i)\Pi_i^\top$, so $K_i\succeq0$ and $\rank K_i\le3$ by Lemma~\ref{lem:kernel}(a). Since every row of $\Pi_i$ has a single one, $(\Pi_iA\Pi_i^\top)\circ(\Pi_iB\Pi_i^\top)=\Pi_i(A\circ B)\Pi_i^\top$, and $\Pi_iJ\Pi_i^\top=J$. Hence Lemma~\ref{lem:kernel}(d) gives
+\begin{equation}\label{eq:localpull}
+K_i\circ K_i\succeq bK_i+(3-cV_i)J .
+\end{equation}
+
+(i) By the facts recalled in Section~\ref{sec:prelim}, $K_S\succeq0$ and $\rank K_S\le3^{|S|}$, and $E_j$ is a sum of $\binom nj$ such matrices. The diagonal entries of $K_S$ are products of diagonal entries of the $K_i$, which are at least $1.32$.
+
+(ii) Expand $T\circ E_j=\sum_i\sum_{|S|=j}K_i\circ K_S$. If $i\notin S$, then $K_i\circ K_S=K_{S\cup\{i\}}$, and each set of size $j+1$ arises from exactly $j+1$ pairs $(i,S)$; these terms sum to $(j+1)E_{j+1}$. If $i\in S$, then $K_i\circ K_S=(K_i\circ K_i)\circ K_{S\setminus\{i\}}\succeq bK_S+(3-cV_i)K_{S\setminus\{i\}}$, by~\eqref{eq:localpull} and the Schur product theorem. Summing over the $j$ elements $i$ of each $S$ gives $bjE_j$ plus
+\[
+\sum_{|U|=j-1}\Bigl(\sum_{i\notin U}(3-cV_i)\Bigr)K_U=\sum_{|U|=j-1}\Bigl(3(n-j+1)-c\sum_{i\notin U}V_i\Bigr)K_U\succeq\bigl[3(n-j+1)-cnv\bigr]E_{j-1},
+\]
+because $V_i\ge0$, $c>0$ and $K_U\succeq0$. (Individual coefficients may be negative; the inequality only lowers each coefficient to a common value.)
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:r4}}\label{sec:r4proof}
+
+The numerical inputs are collected in the following proposition. We write $H(x)=-x\log x-(1-x)\log(1-x)$.
+
+\begin{proposition}[Proved in exact rational arithmetic]\label{prop:r4numeric}
+Let $r=0.2879$ and $x_0=0.03714$. Then:
+\begin{itemize}
+\item[(i)] $\log\frac{50}{41}<r$;
+\item[(ii)] $H(x_0)+x_0\log3<0.2878875<r$;
+\item[(iii)] for each pair $(b,c)$ in Table~\ref{tab:rows} and every $v$ in its range, $A(v):=3(1-x_0)-cv>0$ and
+\[
+\lambda(v):=bx_0+2\sqrt{x_0A(v)}>3-8v-8r .
+\]
+\end{itemize}
+The four ranges in Table~\ref{tab:rows} cover $[0,0.0588]$.
+\end{proposition}
+
+\begin{IEEEproof}
+See Appendix~\ref{app:r4numerics}.
+\end{IEEEproof}
+
+For each row, the two sides of~(iii) are continuous on a closed interval, so there is $\delta>0$, depending only on Table~\ref{tab:rows}, such that $A(v)\ge\delta$ and $\lambda(v)\ge3-8v-8r+\delta$ whenever $v$ lies in the range of the row used.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:r4}]
+Suppose, for a contradiction, that $R_4\ge r=0.2879$. Let $c_0=\log\frac{50}{41}$ and $\psi=0.2878875$.
+
+\emph{Step 1: balanced codes.} By~\eqref{eq:Rk}, there are perfect $4$-hash codes $C_0$ of lengths $n_0\to\infty$ with $R_0=\frac1{n_0}\log|C_0|\to R_4$. By Proposition~\ref{prop:r4numeric}(i), $R_0>c_0+\epsilon_0$ for some $\epsilon_0>0$ and all large $n_0$, so $\log|C_0|\ge n_0c_0+2$ eventually. Lemma~\ref{lem:puncture} gives perfect $4$-hash codes $C\subseteq[4]^n$ with all symbol distributions in $\cP$, size $M=|C|$ with $\log M\ge n_0\epsilon_0\to\infty$, length $n\ge\frac12\log M\to\infty$, and rate $\frac1n\log M\ge R_0$. Hence $\frac1n\log M\ge r-o(1)$ as $n_0\to\infty$; all $o(1)$ terms below are with respect to this limit.
+
+\emph{Step 2: Hansel and the diagonal.} Apply the notation of Lemma~\ref{lem:schur} with $C'=C$ for the moment. By Lemma~\ref{lem:kernel}(b) and Lemma~\ref{lem:hansel} with $k=4$, for distinct $x,y\in C$,
+\begin{equation}\label{eq:hanselT}
+T_{xx}+T_{yy}-2T_{xy}=16\sum_{i:\,x_i\ne y_i}(1-p_{i,x_i}-p_{i,y_i})\ge16h_M,\qquad h_M=\Bigl(1-\frac2M\Bigr)\log(M-2).
+\end{equation}
+By Lemma~\ref{lem:kernel}(c), $\frac1M\sum_{x\in C}T_{xx}=\sum_i(3-8V_i)=n(3-8v)$, and $v\in[0,0.0588]$. Fix a pair $(b,c)$ of Table~\ref{tab:rows} whose range contains $v$, and let $A=A(v)$, $\lambda=\lambda(v)$ and $q=\sqrt{x_0/A}$.
+
+\emph{Step 3: selection.} Since $T_{xx}>0$, Markov's inequality shows that $C'=\{x\in C:T_{xx}\le n(3-8v)+\sqrt n\}$ has $N=|C'|\ge M/(3\sqrt n+1)$ elements. From now on all matrices are indexed by $C'$; they are principal submatrices of the previous ones, and~\eqref{eq:hanselT} still holds. For distinct $x,y\in C'$, \eqref{eq:hanselT} gives $2T_{xy}\le2n(3-8v)+2\sqrt n-16h_M$, so
+\begin{equation}\label{eq:offdiag}
+\frac{T_{xy}}n\le3-8v-8r+\varepsilon_n,\qquad\varepsilon_n\to0,
+\end{equation}
+because $h_M/n\ge r-o(1)$.
+
+\emph{Step 4: a window of degrees.} Let $\kappa=\lfloor x_0n\rfloor$, $w=\lfloor\sqrt n\rfloor$, $f_t=t(w-t)$ for $0\le t\le w$, and $j_t=\kappa-w+t$; for large $n$, $1\le j_0<j_w=\kappa\le n-1$. Define
+\[
+F=\sum_{t=1}^{w-1}q^tf_t\,E_{j_t}.
+\]
+Multiply~\eqref{eq:recurrence} for $j=j_t$ by $q^tf_t>0$ and sum over $1\le t\le w-1$. Collecting the coefficient of each $E_{j_t}$, with $f_t:=0$ for $t\notin\{1,\dots,w-1\}$, gives
+\[
+T\circ F\succeq\sum_{t=0}^{w}\gamma_tE_{j_t},\qquad\gamma_t=q^{t-1}f_{t-1}\,j_t+q^tf_t\,b\,j_t+q^{t+1}f_{t+1}\bigl[3(n-j_t)-cnv\bigr].
+\]
+The two outer coefficients are positive: $\gamma_w=q^{w-1}f_{w-1}\kappa>0$, and $\gamma_0=qf_1[3(n-\kappa+w)-cnv]\ge qf_1\,nA>0$ because $\kappa\le x_0n$ and $A>0$. Since $E_{j_0},E_{j_w}\succeq0$, these two terms may be dropped. For $1\le t\le w-1$ we have $x_0n-w\le j_t\le x_0n$, hence $j_t/(nq)\ge x_0/q-1/(q\sqrt n)=\sqrt{x_0A}-1/(q\sqrt n)$, $bj_t/n\ge bx_0-b/\sqrt n$ (as $b\ge0$), and $q[3(1-j_t/n)-cv]\ge qA=\sqrt{x_0A}$. Using $f_{t-1}\le2f_t$, $f_{t-1}+f_{t+1}=2f_t-2$ and $f_t\ge w-1$,
+\[
+\frac{\gamma_t}{nq^t}\ge\sqrt{x_0A}\,(2f_t-2)+bx_0f_t-\Bigl(\frac2q+b\Bigr)\frac{f_t}{\sqrt n}\ge f_t\bigl(\lambda-\eta_n\bigr),\qquad\eta_n=\frac{2\sqrt{3x_0}}{w-1}+\Bigl(2\sqrt{\tfrac{3}{x_0}}+2\Bigr)\frac1{\sqrt n},
+\]
+where we used $A\le3$, so that $\sqrt{x_0A}\le\sqrt{3x_0}$ and $1/q\le\sqrt{3/x_0}$, and $b\le2$. Since each $E_{j_t}\succeq0$,
+\begin{equation}\label{eq:window}
+T\circ F\succeq n(\lambda-\eta_n)F,\qquad\eta_n\to0\text{ uniformly in }v.
+\end{equation}
+
+\emph{Step 5: trace.} By Lemma~\ref{lem:schur}(i), $F\succeq0$ and $F_{xx}>0$. Let $\Delta=\operatorname{diag}(F_{xx}^{-1/2})$ and $G=\Delta F\Delta$, so $G\succeq0$ and $G_{xx}=1$. Since $T\circ(\Delta F\Delta)=\Delta(T\circ F)\Delta$, \eqref{eq:window} gives $T\circ G\succeq n(\lambda-\eta_n)G$. Taking the trace inner product with $G\succeq0$,
+\[
+0\le\tr\bigl[(T\circ G-n(\lambda-\eta_n)G)G\bigr]=\sum_{x,y\in C'}\bigl(T_{xy}-n\lambda+n\eta_n\bigr)G_{xy}^2 .
+\]
+For $x=y$ the coefficient is at most $n(3-8v)+\sqrt n+n\eta_n\le4n$ for large $n$, since $\lambda\ge0$. For $x\ne y$, by~\eqref{eq:offdiag} and the choice of $\delta$, it is at most $n(\varepsilon_n+\eta_n-\delta)\le-n\delta/2$ for large $n$. Therefore $\frac{n\delta}2\sum_{x\ne y}G_{xy}^2\le4nN$ and $\tr(G^2)\le N(1+8/\delta)$.
+
+\emph{Step 6: rank.} By Section~\ref{sec:prelim}, $N^2=(\tr G)^2\le\rank G\cdot\tr(G^2)$, so $\rank G\ge N/(1+8/\delta)$. On the other hand, $\rank G=\rank F\le\sum_{j\le\kappa}\binom nj3^j$ by Lemma~\ref{lem:schur}(i). With $\tau=x_0/(3(1-x_0))<1$,
+\[
+\sum_{j\le\kappa}\binom nj3^j\le\tau^{-\kappa}\sum_{j=0}^n\binom nj(3\tau)^j\le\tau^{-x_0n}(1+3\tau)^n=2^{n[H(x_0)+x_0\log3]}\le2^{n\psi}
+\]
+by Proposition~\ref{prop:r4numeric}(ii). Combining, $M/(3\sqrt n+1)\le N\le(1+8/\delta)2^{n\psi}$, so $\frac1n\log M\le\psi+o(1)$. This contradicts $\frac1n\log M\ge r-o(1)$, since $\psi<r$.
+\end{IEEEproof}
+
+\begin{remark}[Codes with uniform marginals; the limit statement is not formally verified]\label{rem:uniform}
+If every coordinate of the code is uniform, Lemma~\ref{lem:kernel}(e) allows $b=2$ and makes $c$ irrelevant, the puncturing step is not needed, and~\eqref{eq:hanselT} says that the code has minimum Hamming distance at least $2h_M$. The proof above then shows $R<r$ whenever some $x\in(0,\frac34)$ satisfies $H(x)+x\log3<r$ and $2x+2\sqrt{3x(1-x)}>3-8r$. Writing $\delta=2r$, the second condition reads $x>\gamma_4(\delta):=\frac34-\frac\delta2-\frac12\sqrt{3\delta(1-\delta)}$, so this is the quaternary first LP bound $R\le H(\gamma_4(\delta))+\gamma_4(\delta)\log3$ at relative distance $\delta=2R$~\cite{Aaltonen1990},~\cite[Th.~4]{ChaillouxDebrisAlazard2024}. Its fixed point lies in $(0.2845312,0.2845313)$ (Appendix~\ref{app:r4numerics}). Since any admissible pair must satisfy $b\le2$ at the uniform distribution by Lemma~\ref{lem:kernel}(e), we expect this to be the limit of the present argument, so that refining Table~\ref{tab:rows} could lower $0.2879$ by at most $0.0034$. With the four rows of Table~\ref{tab:rows}, a floating-point search shows that the argument cannot certify values below about $0.28787$.
+\end{remark}
+
+\begin{remark}[Comparison with Theorem~\ref{thm:main}]\label{rem:compare4}
+For $k=4$, the Gram vectors $\varphi(a)$ of $\frac1{16}K(p)$ satisfy~\eqref{eq:emb-dist} with equality by Lemma~\ref{lem:kernel}(b), and $\sum_ap_a\|\varphi(a)\|^2=\frac{3-8V}{16}\le\frac{\FK_4}2$ by Lemma~\ref{lem:kernel}(c). The proof of Theorem~\ref{thm:main} goes through with these vectors and gives the same value $\rho_4$, because it only uses the energy bound $\FK_4/2$. That proof treats the embedded code as an arbitrary spherical code, whereas Theorem~\ref{thm:r4} uses that it is a subset of a product of four-point configurations, whose entrywise products have small rank. This extra structure is what allows Theorem~\ref{thm:r4} to improve on $\rho_4<0.2925154$.
+\end{remark}
+
 \section{Discussion}\label{sec:discussion}
 
 \emph{The case $k=6$.} Della Fiore, Costa and Dalai observe that their procedure at $k=6$ is limited by codes whose subcodes have uniform coordinate distributions~\cite[Remark~5]{DellaFioreCostaDalai2022}, and their bound $0.08475$ uses prefix conditioning, which the present argument does not. Averaging over anchors discards the gain from prefixes, and at $k=6$ this loss outweighs the gain from the spherical-code bound. Combining Lemma~\ref{lem:embedding} with prefix conditioning is a natural next step. It is not immediate, because the embedding is defined from the symbol distribution of the whole code, whereas prefix conditioning works with the distributions of subcodes.
@@ -308,9 +494,13 @@ As $s\to0$, $K(s)=\frac{s^2}{4}\log\frac{4e}{s^2}\,(1+o(1))$. Inserting this in~
 
 \emph{Nonuniform codes and $(b,k)$-hashing.} Lemma~\ref{lem:embedding} is tight only at the uniform distribution. A quantitative stability version would allow a case split between nearly uniform codes, which have a nearly regular-simplex embedding, and the rest, which have strictly smaller energy. For $(b,k)$-hashing with $b>k$ symbols, Lemmas~\ref{lem:hessian} and~\ref{lem:hansel} extend with $\log(b-k+2)$ factors, but Step~3 of Lemma~\ref{lem:embedding} uses $b=k$, and we have not treated that case.
 
-\emph{Open problems.} The order of $R_k$ remains open; in particular it is unknown whether $R_k=\Theta(k^{-1/2}e^{-k})$. Within the present approach, the gain over~\eqref{eq:FK} is exponentially small in $k$, so deciding the order requires a different idea.
+\emph{Schur-product bounds for $k\ge5$ (heuristic).} Theorem~\ref{thm:r4} uses only the fixed-pair Hansel inequality, which exists for every $k$ (Lemma~\ref{lem:hansel}). For codes with uniform marginals, the pair weight of Lemma~\ref{lem:hansel} is $(k-2)!/k^{k-3}$ for every differing pair, so the code has relative Hamming distance about $Rk^{k-3}/(k-2)!$, and the $k$-ary first LP bound applies. A floating-point evaluation of the resulting fixed points gives $0.16409$, $0.08469$, $0.040709$ and $0.018669$ for $k=5,6,7,8$, all below $\rho_k$ and, for $k=6$, below the published $0.08475$. Turning this into a bound for general codes requires $k$-ary kernels whose induced squared distances are the weights $g_{ab}(f)$, together with a local matrix inequality analogous to Lemma~\ref{lem:kernel}(d). We have not carried this out; it is the most promising route to improving $k=6$.
 
-\emph{Verification.} The values in Tables~\ref{tab:compare} and~\ref{tab:brackets} and Proposition~\ref{prop:numeric} are certified by interval and exact rational arithmetic in the supplementary code. The polynomial identities behind Lemmas~\ref{lem:hessian} and~\ref{lem:identity} were also checked symbolically for small $k$, and Lemmas~\ref{lem:hansel} and~\ref{lem:embedding} were tested numerically on explicit perfect hash codes and random distributions. The analytic lemmas and Theorem~\ref{thm:main} are proved in the text and have not been formalized in Lean~4.
+\emph{The gap for $k=4$.} Theorem~\ref{thm:r4} is within $0.0034$ of the uniform-marginal limit of its method (Remark~\ref{rem:uniform}). The best lower bound known to us is $R_4>0.0509$~\cite{Mergen2026FourHash}. Closing a significant part of this gap will require structure of perfect hash codes beyond a single pair of codewords, or distance bounds stronger than the first LP bound.
+
+\emph{Open problems.} The order of $R_k$ remains open; in particular it is unknown whether $R_k=\Theta(k^{-1/2}e^{-k})$. Within the spherical approach the gain over~\eqref{eq:FK} is exponentially small in $k$, so deciding the order requires a different idea.
+
+\emph{Verification.} The values in Tables~\ref{tab:compare}, \ref{tab:brackets} and~\ref{tab:rows}, and Propositions~\ref{prop:numeric} and~\ref{prop:r4numeric}, are certified by interval and exact rational arithmetic in the supplementary code, which also checks the polynomial identities used in Lemma~\ref{lem:kernel} and Appendix~\ref{app:kernel} by exact symbolic expansion. The polynomial identities behind Lemmas~\ref{lem:hessian} and~\ref{lem:identity} were also checked symbolically for small $k$; Lemmas~\ref{lem:hansel} and~\ref{lem:embedding} were tested numerically on explicit perfect hash codes and random distributions; and Lemma~\ref{lem:kernel}(d) and Lemma~\ref{lem:schur}(ii) were tested numerically on a grid and on random small instances. The analytic lemmas and Theorems~\ref{thm:main} and~\ref{thm:r4} are proved in the text; they are not covered by a kernel-checked formalization accompanying this version.
 
 \appendices
 
@@ -344,9 +534,52 @@ where the outer sum is over three-element subsets and the inner sum over the six
 
 For each $k$ in Table~\ref{tab:brackets}, the supplementary code evaluates $\Phi(r)=r-(k-1)K(1-r/\FK_k)$ at $r=r_{\rm lo}$ and $r=r_{\rm hi}$ in interval arithmetic with $256$-bit endpoints and outward rounding. The inputs $\FK_k=k!/k^{k-1}$, $r_{\rm lo}$ and $r_{\rm hi}$ are exact rationals converted to tight enclosing intervals. The program requires $\Phi(r_{\rm lo})$ to be enclosed in $(-\infty,0)$ and $\Phi(r_{\rm hi})$ in $(0,\infty)$, and it does so for two algebraically different expressions of $K$: the form~\eqref{eq:K} and the form $(1+w)\log(1+w)-w\log w$ with $w=\frac12\bigl((1-s^2)^{-1/2}-1\bigr)$. It then checks $r_{\rm hi}<p-\delta$ for each earlier value $p$ in Table~\ref{tab:compare} (and for $p=0.31477$ when $k=4$), printed with last-digit unit $\delta$, and $r_{\rm lo}>0.08475$ for $k=6$. The printed values of $\rho_k$ in Table~\ref{tab:compare} are $r_{\rm hi}$ rounded upwards. An independently written program reproduces the brackets with a different root-finding procedure.
 
+\section{Proof of Lemma~\ref{lem:kernel}(d)}\label{app:kernel}
+
+Fix a pair $(b,c)$ from Table~\ref{tab:rows}; all four have $0\le b\le1.14$ and $c>0$. Put $L=4(2-b)\ge3.44$ and $D=\Pi\operatorname{diag}(\one-4e)\Pi$, so that $K=4D$. Write $M=K\circ K-bK-(3-cV)J$. Since $z^\top Mz$ is a quadratic form, by homogeneity and continuity it suffices to show $z^\top Mz\ge0$ for $z=\frac14\one+u$ with $u\perp\one$; then $\one^\top z=1$ and $z^\top Jz=1$.
+
+\emph{Expansion.} Using the entries in Lemma~\ref{lem:kernel}(a), a direct expansion gives the polynomial identity
+\begin{equation}\label{eq:expansion}
+z^\top(K\circ K-bK)z=3+8V+L\,u^\top Du+32(e^\top u)^2-2u^\top(12I+4D)e .
+\end{equation}
+Hence $z^\top Mz=(8+c)V+L\,u^\top Du+32(e^\top u)^2-2u^\top(12I+4D)e$, and it suffices to show that the last three terms are at least $-(8+c)V$.
+
+\emph{Spectrum of $D$.} On $\one^\perp$, $D=I-4\Pi\operatorname{diag}(e)\Pi$. The matrix $\Pi\operatorname{diag}(e)\Pi$ maps $\one^\perp$ to itself; its three eigenvalues there have sum $\tr(\Pi\operatorname{diag}(e)\Pi)=\frac34\sum_ae_a=0$ and sum of squares $\|\Pi\operatorname{diag}(e)\Pi\|_F^2=\frac9{16}V+\frac1{16}\sum_{a\ne b}e_ae_b=\frac V2$. If $\mu_1=-(\mu_2+\mu_3)$, then $\mu_1^2\le2(\mu_2^2+\mu_3^2)=2(\frac V2-\mu_1^2)$, so $\mu_1^2\le V/3$. Therefore the eigenvalues of $D$ on $\one^\perp$ lie in $[1-m,1+m]$ with $m=4\sqrt{V/3}$. By Lemma~\ref{lem:kernel}(c), $V\le0.0588$ and $m\le0.56$; put $s=1-m\ge0.44$. Note $32V=6m^2$.
+
+\emph{Completing squares.} Let $h=32V(12+4s)/(Ls+32V)$ (and $h=0$ if $V=0$). Then $0\le h\le8$: the bound $h\le8$ is equivalent to $32V(4/s+4)\le8L$, which holds because the left side is at most $32\cdot0.0588\cdot(4/0.44+4)<24.7<27.52\le8L$. Split $12I+4D=hI+N$ with $N=(12-h)I+4D$, which commutes with $D$ on $\one^\perp$. Since $32t^2-2ht\ge-h^2/32$ for real $t=e^\top u$, and $L\,u^\top Du-2u^\top Ne\ge-L^{-1}e^\top ND^{-1}Ne$ on $\one^\perp$ (where $D$ is positive definite and $e\in\one^\perp$),
+\[
+L\,u^\top Du+32(e^\top u)^2-2u^\top(12I+4D)e\ \ge\ -\frac{h^2}{32}-\frac VL\max_{s\le\mu\le1+m}\frac{(12-h+4\mu)^2}{\mu}.
+\]
+The function $\mu\mapsto(\alpha+4\mu)^2/\mu=\alpha^2/\mu+8\alpha+16\mu$ is convex, and with $\alpha=12-h\ge4$ its value at $\mu=s=1-m$ is at least its value at $1+m$, because the difference is $2m\bigl(\alpha^2/(1-m^2)-16\bigr)\ge0$. So the maximum is attained at $\mu=s$, and the right side equals $-h^2/32-V(12+4s-h)^2/(Ls)$. The chosen $h$ minimizes this expression over $h$, and substituting it and $32V=6m^2$ gives the value
+\[
+-\frac{V(12+4s)^2}{Ls+32V}=-\frac{V(16-4m)^2}{L(1-m)+6m^2}.
+\]
+
+\emph{Discriminant.} It remains to show $(16-4m)^2\le(c+8)\bigl(L(1-m)+6m^2\bigr)$. The difference of the two sides is $A_2m^2+B_2m+C_2$ with $A_2=6(c+8)-16$, $B_2=128-L(c+8)$ and $C_2=L(c+8)-256$. For each row, $A_2>0$ and $4A_2C_2-B_2^2\ge0$, with the exact values listed in Table~\ref{tab:rows}; hence the quadratic is nonnegative for every real $m$. This proves Lemma~\ref{lem:kernel}(d).
+
+\emph{Tightness.} For the third and fourth rows the discriminant vanishes, with double roots $m=2/11$ and $m=2/5$. At $p=(5,5,5,7)/22$ (so $V=3/484$) and $p=(1,1,1,2)/5$ (so $V=3/100$), respectively, the matrix $M$ is singular: all its principal minors are nonnegative and its determinant is zero, in exact rational arithmetic. So the constants $c$ in these rows cannot be lowered.
+
+\section{Certified Computation for Theorem~\ref{thm:r4}}\label{app:r4numerics}
+
+A self-contained program in the supplementary code, using only exact rational and integer arithmetic, verifies the following.
+
+\emph{Identities.} The entries in Lemma~\ref{lem:kernel}(a), parts (b), (c) and (e), the trace and Frobenius-norm identities of Appendix~\ref{app:kernel}, and the expansion~\eqref{eq:expansion}, by symbolic expansion of polynomials with rational coefficients in $e_1,e_2,e_3$, $u_1,u_2,u_3$ and $b$ (with $e_4=-e_1-e_2-e_3$ and $u_4=-u_1-u_2-u_3$).
+
+\emph{Lemma~\ref{lem:kernel}(d).} The values $V_{\max}=0.0588$ and $m_{\max}=0.56$ (exactly, since $16V_{\max}/3=0.56^2$), the condition $h\le8$, the discriminant conditions of Appendix~\ref{app:kernel}, and the singular points.
+
+\emph{Proposition~\ref{prop:r4numeric}.} Item (i) is the integer inequality $50^{10000}<41^{10000}\cdot2^{2879}$. For item (ii), write $x_0=\kappa_0/n_0$ with $n_0=50000$ and $\kappa_0=1857$. Then $H(x_0)+x_0\log3=\frac1{n_0}\log\frac{n_0^{n_0}3^{\kappa_0}}{\kappa_0^{\kappa_0}(n_0-\kappa_0)^{n_0-\kappa_0}}$, and the program checks
+\[
+\bigl(n_0^{n_0}3^{\kappa_0}\bigr)^8<\bigl(\kappa_0^{\kappa_0}(n_0-\kappa_0)^{n_0-\kappa_0}\bigr)^8\cdot2^{115155},
+\]
+which is item (ii) because $8\cdot50000\cdot0.2878875=115155$. For item (iii), $A(v)$ is affine in $v$, and the program checks $A>0$ at both ends of each range. Let $g(v)=4x_0A(v)-(3-8v-8r-bx_0)^2$, a quadratic with leading coefficient $-64$. The program checks $g>0$ at both ends of each range in exact arithmetic; by concavity $g>0$ on the whole range. Then $2\sqrt{x_0A(v)}>|3-8v-8r-bx_0|$, which implies (iii). The margins in Table~\ref{tab:rows} are rounded-down floating-point minima of the concave function $\lambda(v)-(3-8v-8r)$ at the endpoints, and are given for information only.
+
+\emph{Remark~\ref{rem:uniform}.} Let $\Psi(R)=R-H(\gamma_4(2R))-\gamma_4(2R)\log3$. Here $\gamma_4$ is decreasing and $x\mapsto H(x)+x\log3$ is increasing on $(0,\frac34)$, so $\Psi$ is increasing. The program checks $\Psi(0.2845312)<0<\Psi(0.2845313)$, enclosing the square root by integer square roots and the logarithms by the series $\ln z=2\operatorname{artanh}\frac{z-1}{z+1}$ with an explicit tail bound, all rounded outward.
+
+The program also runs, for information only, a floating-point grid check of Lemma~\ref{lem:kernel}(d) and a test of~\eqref{eq:recurrence} on random small instances.
+
 \section*{Acknowledgment}
 
-This work was carried out by AI agents under human direction. The numerical results were validated by certified interval and exact rational computation and were cross-checked, together with the proofs, by independent AI referee agents; the analytic lemmas and the main theorem are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+This work was carried out by AI agents under human direction. The numerical results were validated by certified interval and exact rational computation and were cross-checked, together with the proofs, by independent AI referee agents; the analytic lemmas and the two main theorems are proved in the text and are not covered by a kernel-checked Lean~4 formalization accompanying this version. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
