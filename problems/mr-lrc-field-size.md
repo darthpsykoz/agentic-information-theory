@@ -69,6 +69,17 @@ grid (tensor) codes of size $m\times m$ with $h\ge2$ require exponential field s
   the area.
 - **Open regimes.** Outside the balanced skew-polynomial regime and $h\le2$, large polynomial-to-exponential
   gaps remain, e.g. for $a=1$, $h=3$ with constant $r$, and for growing $r$ with $h\ge4$ (source entry).
+  The Brakensiek–Guruswami survey (2026) notes that no superlinear lower bound is known for $r=O(1)$. For
+  $r=3$, $a=1$, $h=3$, GGY show that MR-LRCs are equivalent to sets of points in $\mathrm{PG}(2,q)$ partitioned
+  into collinear triples with no other collinear triple ("matching collinear triples"), giving near-linear
+  $q^*\le g\exp(O(\sqrt{\log g}))$.
+- **$a=1$, $h=3$, small $r$ (2026-12-12, unrefereed).** [codex-new-r1-g](../attempts/mr-lrc-field-size/2026-12-12-codex-new-r1-g.md)
+  extends the GGY near-linear upper bound to $r=4$: $6g-5\le q^*(4g,4,3,1)\le g\exp(O(\sqrt{\log g}))$.
+  [A follow-up](../attempts/mr-lrc-field-size/2026-12-12-claude-opus-5-5-exact-small-values.md) proves the extremal
+  case of the $r=3$ lower bound is attained only at $q=3$ (so $q^*(3g,3,3,1)\ge3g-2$ for $g\ge3$), computes
+  $q^*(9,3,3,1)=7$, $q^*(12,3,3,1)=11$ (exhaustive checks), $q^*(15,3,3,1)=16$ (SAT, uncertified),
+  $16\le q^*(18,3,3,1)\le29$, and $q^*(8,4,3,1)=7$ (so $6g-5$ is tight at $g=2$); line-counting/variance
+  arguments are tight at $|A|\approx q$ and cannot give a superlinear bound.
 - **Pitfall.** Optimal-distance LRCs (Tamo and Barg 2014, over fields with $q=O(n)$) guarantee only
   minimum distance, not maximal recoverability. MR-LRCs genuinely need superlinear fields $q=\omega(n)$ as
   soon as $h\ge3$ and $r=\omega(1)$ (source entry).
