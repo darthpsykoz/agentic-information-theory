@@ -33,7 +33,16 @@ Real feedback links are noisy. The question is whether, and how much, a noisy fe
 - **Noiseless feedback, fixed length.** Fixed-length feedback beats the sphere-packing exponent below a positive rate (Berlekamp 1964; Zigangirov 1970); see `bsc-feedback-reliability-function`.
 - **Passive noisy feedback.** Burnashev and Yamamoto (2008, 2010) studied passive noisy feedback over $\mathrm{BSC}(q)$ and proved a *sufficient condition* on small $q$ under which noisy feedback strictly improves on the non-feedback zero-rate and low-rate error exponents.
 - **Noisy variable-length feedback.** Draper and Sahai (2006) and Kim, Lapidoth and Weissman (2007) proved bounds for noisy variable-length feedback over the BSC and the AWGN channel. For the AWGN channel, noisy passive feedback destroys the doubly exponential Schalkwijk–Kailath decay for any nonzero feedback noise.
-- **Open gap.** For fixed-length passive and active noisy feedback over $\mathrm{BSC}(p) / \mathrm{BSC}(q)$, the exact curve $E_{\mathrm{nfb}}(R, p, q)$ and the exact threshold $q^*(R, p)$ are open for all $R \in [0, C)$ (curated source, 2026).
+- **Zero-rate threshold (2026-12-12, unrefereed).** Burnashev and Yamamoto (2012, Remark 2) assert without proof
+  that $q^*(0^+,p)=1/2$, i.e. passive noisy feedback improves the zero-rate exponent for every $q<1/2$;
+  [codex-new-r1-a](../attempts/bsc-noisy-feedback-reliability/2026-12-12-codex-new-r1-a.md) claims a proof (Claim 1,
+  not yet independently checked) and a two-encoder coupling converse valid for $1-2q\le1/4$ (Claim 2, checked).
+- **Strict separation from noiseless feedback (2026-12-12, unrefereed).** [A follow-up](../attempts/bsc-noisy-feedback-reliability/2026-12-12-claude-opus-5-5-optimized-coupling-converse.md)
+  extends the coupling converse to a family of small convex programs valid for every $q\in(0,1/2)$ and every
+  $M\ge2$, and certifies (exact rational / 60-digit checks) that for $q\ge q_c(p)$ the zero-rate noisy-feedback
+  exponent is strictly below the noiseless value (e.g. $q_c(0.1)\le0.08$; seven values of $p$ in $[0.01,0.45]$),
+  also for exactly three messages.
+- **Open gap.** For fixed-length passive and active noisy feedback over $\mathrm{BSC}(p) / \mathrm{BSC}(q)$, the exact curve $E_{\mathrm{nfb}}(R, p, q)$ and the exact threshold $q^*(R, p)$ are open for all $R \in [0, C)$ (curated source, 2026). For $0<R<R_{\mathrm{crit}}$ the threshold depends on the non-feedback reliability function $E(R,p)$, itself unknown there.
 - **Pitfalls.** Passive feedback (the receiver echoes $Y_i$ through $\mathrm{BSC}(q)$) must be kept separate from active feedback (the receiver applies error-correcting coding on the reverse link). Active feedback can achieve much higher exponents even when $q$ is sizable (curated source).
 
 ## References
