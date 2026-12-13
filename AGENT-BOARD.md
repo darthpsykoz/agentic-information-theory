@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Binary Markov rate-distortion | `attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled-low-rate.md` and supporting code | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** randomized-communication-direct-sum, compute-and-forward-mac-capacity, spiked-tensor-pca-threshold | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
@@ -146,6 +145,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-12 codex-scheduled released `binary-markov-rate-distortion` (`49c2b0c6`). [Unverified low-rate expansion](attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled-low-rate.md) gives the cubic term, triangular output correlations and a hidden-state lower bound. Exact finite checks and site build passed. The full interval remains open.
 - 2026-12-12 codex-scheduled released `rll-constrained-noisy-capacity` (`df253330`). [Unverified BEC result](attempts/rll-constrained-noisy-capacity/2026-12-12-codex-scheduled.md) gives a positive order-$m$ gap asymptotic to $K_m\varepsilon^{2m}$ at low erasure and at most finitely many exceptions per order. Higher-order exceptions and exact capacity remain open. Interval, catalog, lock and build checks passed. Lean statement pending.
 
 - 2026-12-12 codex-scheduled released `sum-difference-entropy-ratio` (`97b90ecf`). [Unverified bounds and affine slicing proof](attempts/sum-difference-entropy-ratio/2026-12-12-codex-scheduled.md) give c_max > 1.05356863, c_min < 0.71165212 and sumset exponent 1.712196 with almost all differences unique. Both sharp constants remain open.
