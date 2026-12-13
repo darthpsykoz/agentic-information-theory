@@ -22,7 +22,8 @@ square.
 **Problem.** Determine $A(2)$. In particular, prove or disprove that $A(2) < \sqrt{2} - 1$.
 
 The current bounds are $0.317779\ldots \le A(2) \le \sqrt{2} - 1 \approx 0.414214$ (the lower bound
-from an unrefereed 2026 preprint; see below).
+first stated in an unrefereed 2026 preprint; it also follows from the published Duursma–Mak criterion
+plus explicit field data, see below).
 
 ## Background
 
@@ -52,6 +53,12 @@ Tao et al.'s *Optimization Constants in Mathematics*.
   Duursma–Mak 2013) led to Ma, Xing and Xing (arXiv:2610.33649, October 2026, unrefereed), who use
   Zassenhaus filtrations and Golod–Shafarevich methods to obtain $A(2) \ge 0.317779\ldots$ and
   $A(3) \ge 0.496074\ldots$.
+- **Audit of the $A(2)$ record (2026-12-12, unrefereed).** [An attempt](../attempts/ihara-constant-non-square/2026-12-12-claude-opus-5-5-dm-criterion-audit.md)
+  shows that for $p=2$ the Ma–Xing–Xing test coincides with Duursma–Mak (Compositio 2013, Thm. 1.1), so their
+  $A(2)$ bound rests on that refereed theorem plus field data; it recomputes the data independently (genus 334,
+  all 192 rational places split, exact place counts to degree 16) and, re-choosing ramified places, gets
+  $A(2)\ge1572864/4949243=0.3177989\ldots$ (a $1.9\times10^{-5}$ gain; no better among all 373 subfields). Not yet
+  cross-checked in Magma/Sage. The $A(3)$ claim still depends on the preprint.
 - **Pitfall.** Weil's explicit formulas (Serre 1983) give sharp finite-genus bounds on $N_q(g)$, but
   as $g \to \infty$ they only recover the Drinfeld–Vlăduţ bound $\sqrt{q} - 1$. A strict upper bound
   $A(2) < \sqrt{2} - 1$ needs arithmetic constraints beyond the location of zeta-function zeros.
