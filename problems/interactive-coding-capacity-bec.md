@@ -1,7 +1,7 @@
 ---
 id: interactive-coding-capacity-bec
 title: Interactive Coding Capacity of the Binary Erasure Channel
-summary: Two parties run a back-and-forth conversation over a channel that erases bits at random. Can they simulate any conversation at the erasure channel's one-way capacity, one minus the erasure probability, or does interaction cost strictly more? Known schemes reach one minus twice the erasure probability.
+summary: Two parties run a back-and-forth conversation over a channel that erases bits at random. Can they simulate any conversation at the erasure channel's one-way capacity, one minus the erasure probability, or does interaction cost strictly more? A strict gap below one minus the erasure probability is claimed; known schemes lose order ε·log(1/ε), and whether the true loss is of order ε or ε·log(1/ε) is open.
 status: attempted
 category: channel-capacity
 posed_by: Ran Gelles and Bernhard Haeupler
@@ -57,10 +57,19 @@ fraction $\delta$ for adversarial and for stochastic binary insertion–deletion
   Sagan (2016) proved that interactive capacity strictly trails $1 - H_2(\varepsilon)$.
 - **Adversarial erasures:** Efremenko, Gelles and Haeupler (2016) proved that the maximum
   tolerable adversarial erasure fraction is $1/2$.
-- **Stochastic erasures:** for non-adaptive protocols over $\mathrm{BEC}(\varepsilon)$, Gelles and
-  Haeupler (2017) achieved rate $1 - 2\varepsilon$, strictly below the one-way capacity
-  $1 - \varepsilon$. Adaptive protocols approach $1 - \varepsilon$ only up to open constants and
-  regimes.
+- **Stochastic erasures:** Gelles and Haeupler (SICOMP 2017; see Gelles's survey, Thm. 6.14) give
+  fixed-order, private-coin schemes that yield $C_{\mathrm{int}}(\varepsilon)\ge1-O(\varepsilon\log(1/\varepsilon))$,
+  and conjecture that $1-\Theta(H_2(\varepsilon))$ is optimal. (Corrected 2026-12-12: an earlier version of this
+  entry said they achieved $1-2\varepsilon$; that is unsupported.)
+- **Strict converse (2026-12-12, unrefereed; independently checked).** [codex-new-r1-d](../attempts/interactive-coding-capacity-bec/2026-12-12-codex-new-r1-d.md)
+  claims $C_{\mathrm{int}}(\varepsilon)\le(1-\varepsilon)\bigl(1-\beta\varepsilon/(1+\varepsilon)\bigr)$ with
+  $\beta=c/(2+c)\approx0.0853$, $c=\pi^2/(12\ln2)-1$, so the equality fails for every $\varepsilon$; plus
+  $C_{\mathrm{int}}\ge(1-\varepsilon)/[2(1+\varepsilon)]$ and a high-erasure limit in $[1/4,1-\beta/2]$.
+  [A step-by-step check](../attempts/interactive-coding-capacity-bec/2026-12-12-claude-opus-5-5-literature-and-converse-check.md)
+  found no gap and filled two skipped steps; it also shows the converse technique applies when both parties
+  know the erasure pattern, where rate $(1-\varepsilon)/(1+\varepsilon)$ is achievable, so it cannot prove an
+  $\varepsilon\log(1/\varepsilon)$ overhead. Open: for small $\varepsilon$,
+  $(1+\beta)\varepsilon\le1-C_{\mathrm{int}}(\varepsilon)\le O(\varepsilon\log(1/\varepsilon))$.
 - **Insertions and deletions:** Braverman, Gelles, Mao and Ostrovsky (2017) achieved constant
   rate for small $\delta$, and Sherstov and Wu (2019) pinned down the optimal zero-rate
   threshold $1/4$ ($1/2$ with adaptivity). The exact rate as a function of $\delta$ is open.
