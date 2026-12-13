@@ -1,0 +1,356 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Improved Upper Bounds on Perfect k-Hashing via Spherical Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Perfect hashing, k-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, Kabatiansky-Levenshtein bound, elementary symmetric polynomials, hyperbolic polynomials}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\FK}{\mathrm{FK}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Improved Upper Bounds on Perfect $k$-Hashing\\ via Spherical Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by interval arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/perfect-hashing-spherical-bound.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Perfect Hashing via Spherical Codes}{Perfect Hashing via Spherical Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A perfect $k$-hash code is a set of strings over a $k$-letter alphabet in which any $k$ strings are separated by some coordinate where their symbols are all distinct. Their largest asymptotic rate $R_k$ is unknown for every $k\ge 3$. Fredman and Koml\'os proved that $R_k$ is at most $k!/k^{k-1}$, and later work lowered this bound for each fixed $k\ge4$ by averaging Hansel-type covering inequalities over randomly chosen codewords. We prove a new upper bound for every $k\ge4$: $R_k$ is at most the unique root of an explicit equation that couples the Fredman--Koml\'os constant with the Kabatiansky--Levenshtein exponent for spherical codes. Averaging a Hansel inequality over all but two of its anchor codewords bounds a weighted Hamming distance between every pair of codewords from below. The weight is a multiple of the Hessian of an elementary symmetric polynomial. Concavity of the root of that polynomial and an identity of arithmetic--geometric-mean type embed each coordinate in Euclidean space, for every symbol distribution, with mean squared norm at most half the Fredman--Koml\'os constant. The code thus becomes a spherical code, to which the linear-programming bound applies. Certified interval arithmetic gives $R_5<0.166408$, $R_7<0.0408225$ and $R_8<0.0186909$, below the best published values $0.16894$, $0.04090$ and $0.01889$. The new bound also improves the best published values for $k=4$ and for every $k$ from $9$ to $13$; it does not improve the case $k=6$. The relative gain over Fredman--Koml\'os decays exponentially in $k$, so the polynomial gap between the known upper and lower bounds remains.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Perfect hashing, $k$-hash codes, zero-error list decoding, Hansel's lemma, spherical codes, linear programming bound, elementary symmetric polynomials, hyperbolic polynomials.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{A}{} code $C\subseteq[k]^n$, where $[k]=\{1,\dots,k\}$, is a \emph{perfect $k$-hash code} if for every $k$ distinct codewords $x^{(1)},\dots,x^{(k)}\in C$ there is a coordinate $i$ at which $x^{(1)}_i,\dots,x^{(k)}_i$ are pairwise distinct. Equivalently, the $n$ coordinate maps form a perfect family of hash functions from $C$ to $[k]$~\cite{FredmanKomlos1984}, and $C$ is a zero-error code with list size $k-1$ for the channel on $k$ symbols in which every input can produce every output except one~\cite{Elias1988,Korner1986}. Let $M_k(n)$ be the largest size of a perfect $k$-hash code of length $n$, and let
+\begin{equation}\label{eq:Rk}
+R_k=\limsup_{n\to\infty}\frac1n\log_2 M_k(n).
+\end{equation}
+The value of $R_k$ is unknown for every $k\ge3$. Random coding with expurgation gives $R_k\ge-\log_2(1-k!/k^k)/(k-1)$~\cite{FredmanKomlos1984,KornerMarton1988}, which has been improved by concatenated constructions for several small $k$~\cite{XingYuan2023} and, in a recent preprint, for every $k\ge3$~\cite{LiShi2026}. The classical upper bound is the Fredman--Koml\'os bound~\cite{FredmanKomlos1984,Korner1986}
+\begin{equation}\label{eq:FK}
+R_k\le\FK_k:=\frac{k!}{k^{k-1}}.
+\end{equation}
+As $k\to\infty$ the two bounds are of order $k^{-1/2}e^{-k}$ and $k^{3/2}e^{-k}$, respectively.
+
+\subsection{Prior upper bounds}
+
+The improvements of~\eqref{eq:FK} discussed below can all be cast in terms of Hansel's covering lemma~\cite{Hansel1964,Nilli1994}; see~\cite[Sec.~2]{DellaFioreCostaDalai2022}. Fix $j$ codewords; on every coordinate where they are pairwise distinct, the remaining codewords split into those using one of the $k-j$ unused symbols, and the perfect hashing property forces these splits to cover all $(k-j)$-subsets of the remaining codewords. Fredman and Koml\'os~\cite{FredmanKomlos1984} and K\"orner and Marton~\cite{KornerMarton1988} average this inequality over uniformly random anchor codewords. Ar{\i}kan~\cite{Arikan1994} improved~\eqref{eq:FK} for $k=4$ to $0.3512$. Dalai, Guruswami and Radhakrishnan~\cite{DalaiGuruswamiRadhakrishnan2020} proved $R_4\le 6/19$ by conditioning on a prefix and, by combining the argument with bounds on the minimum Hamming distance of codes, $R_4\le0.31477$. Guruswami and Riazanov~\cite{GuruswamiRiazanov2022} showed that~\eqref{eq:FK} is not tight for any $k\ge5$, with explicit values for $k=5,6$; Costa and Dalai~\cite{CostaDalai2021} proved the polynomial conjecture needed to make that method effective for all $k$ and obtained $R_5\le0.1697$ and $R_6\le0.0875$. Della Fiore, Costa and Dalai~\cite{DellaFioreCostaDalai2022,DellaFioreCostaDalai2021} refined the bound on the relevant quadratic forms and obtained the best published values for $5\le k\le 8$; for $9\le k\le 13$ they tabulate the Guruswami--Riazanov method as the best available bound~\cite[Table~3]{DellaFioreCostaDalai2022}. Table~\ref{tab:compare} lists these values. We found no later upper bound on $R_k$ for unrestricted (nonlinear) codes.
+
+\begin{table}[t]
+\caption{Upper bounds on $R_k$. Published values are as printed by their authors, who rounded upwards. The values $\rho_k$ are certified upper bounds (Proposition~\ref{prop:numeric}), rounded upwards. The last column is the relative decrease from the best published value.}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}rllll@{}}
+\toprule
+$k$ & $\FK_k$~\cite{FredmanKomlos1984} & Best published upper bound & This note: $\rho_k$ & Decrease \\
+\midrule
+4 & $0.375$ & $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020} & $0.2925154$ & $7.1\%$ \\
+5 & $0.192$ & $0.16894$~\cite{DellaFioreCostaDalai2022} & $0.1664079$ & $1.5\%$ \\
+6 & $0.0925926$ & $0.08475$~\cite{DellaFioreCostaDalai2022} & $0.0852336$ & none \\
+7 & $0.0428393$ & $0.04090$~\cite{DellaFioreCostaDalai2022} & $0.0408225$ & $0.19\%$ \\
+8 & $0.0192261$ & $0.01889$~\cite{DellaFioreCostaDalai2022} & $0.0186909$ & $1.05\%$ \\
+9 & $8.42992\cdot10^{-3}$ & $8.4288\cdot10^{-3}$~\cite{GuruswamiRiazanov2022,DellaFioreCostaDalai2022} & $8.29113\cdot10^{-3}$ & $1.6\%$ \\
+10 & $3.62880\cdot10^{-3}$ & $3.6287\cdot10^{-3}$~\cite{GuruswamiRiazanov2022,DellaFioreCostaDalai2022} & $3.59343\cdot10^{-3}$ & $0.97\%$ \\
+11 & $1.538966\cdot10^{-3}$ & $1.53895\cdot10^{-3}$~\cite{GuruswamiRiazanov2022,DellaFioreCostaDalai2022} & $1.530069\cdot10^{-3}$ & $0.58\%$ \\
+12 & $6.446787\cdot10^{-4}$ & $6.44678\cdot10^{-4}$~\cite{GuruswamiRiazanov2022,DellaFioreCostaDalai2022} & $6.424650\cdot10^{-4}$ & $0.34\%$ \\
+13 & $2.672761\cdot10^{-4}$ & $2.672760\cdot10^{-4}$~\cite{GuruswamiRiazanov2022,DellaFioreCostaDalai2022} & $2.667302\cdot10^{-4}$ & $0.20\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The barrier and the new ingredient}
+
+The methods above bound an \emph{average}: anchors and the pair to be split are drawn at random from the code, and the bound becomes a quadratic form in the coordinate symbol distributions, maximized over the simplex. Such averaging arguments behave like Plotkin's bound in coding theory. They are tight for a hypothetical code whose codewords are all at the same distance from each other, and they cannot use the fact that a code of positive rate must contain close pairs. Minimum-distance bounds do capture this fact, and they were combined with Hansel's lemma for $k=4$ in~\cite{DalaiGuruswamiRadhakrishnan2020} and, qualitatively, for $k\ge5$ in~\cite[Sec.~5]{DellaFioreCostaDalai2022}. There, Hansel's inequality is applied to a fixed pair of codewords at minimum Hamming distance and averaged over $k-4$ further random anchors. The step works only near the uniform symbol distribution, because Hamming distance ignores \emph{which} symbols differ. At a skewed coordinate the Hansel contribution of a differing pair depends strongly on its two symbols, and the argument has to be combined with a separate estimate for non-uniform codes. In~\cite{DellaFioreCostaDalai2022} this yields non-sharpness of the bounds but no explicit improvement.
+
+The new ingredient is a frequency-adapted Euclidean geometry that removes this case split. Averaging Hansel's inequality over $k-4$ anchors gives, for \emph{every} pair of codewords, a lower bound on a weighted distance whose weight $g_{ab}(f)$ depends on the two differing symbols $a,b$ and on the coordinate distribution $f$ (Lemma~\ref{lem:hansel}). We observe that $g_{ab}(f)$ is $(k-3)!$ times the mixed second derivative $\partial_a\partial_b e_{k-1}(f)$ of the elementary symmetric polynomial of degree $k-1$ (Lemma~\ref{lem:hessian}). Concavity of $e_{k-1}^{1/(k-1)}$, a consequence of G\aa rding's theory of hyperbolic polynomials~\cite{Garding1959}, together with an exact identity of arithmetic--geometric-mean type, then shows that the weighted distance is dominated by a squared Euclidean distance whose mean squared norm is at most $\FK_k/2$, \emph{for every} symbol distribution, with equality at the uniform one (Lemma~\ref{lem:embedding}). After a norm truncation and a lift to the sphere, the code becomes a spherical code with a prescribed minimum angle, and the Kabatiansky--Levenshtein linear-programming bound~\cite{KabatianskyLevenshtein1978,CohnZhao2014} applies. If the averaged (Plotkin-type) inequality is used in place of Kabatiansky--Levenshtein, the same embedding returns exactly the Fredman--Koml\'os bound (Remark~\ref{rem:plotkin}).
+
+\subsection{Contributions and sharpness}
+
+\begin{itemize}
+\item Theorem~\ref{thm:main}: for every $k\ge4$, $R_k\le\rho_k$, where $\rho_k$ is the unique root in $(0,\FK_k)$ of
+\begin{equation}\label{eq:rho}
+\rho=(k-1)\,K\Bigl(1-\frac{\rho}{\FK_k}\Bigr),
+\end{equation}
+and $K$ is the Kabatiansky--Levenshtein exponent~\eqref{eq:K}.
+\item Proposition~\ref{prop:numeric} (certified interval arithmetic): the values in Table~\ref{tab:compare}. For $k=5,7,8$ they improve the bounds of Della Fiore, Costa and Dalai~\cite{DellaFioreCostaDalai2022}; for $9\le k\le13$ they improve the Guruswami--Riazanov values tabulated there; for $k=4$ the bound $R_4<0.2925154$ improves $0.31477$~\cite{DalaiGuruswamiRadhakrishnan2020}. For $k=6$ the root $\rho_6>0.0852335$ is \emph{weaker} than the published $0.08475$.
+\item Lemma~\ref{lem:embedding}, the embedding lemma, holds for every symbol distribution and is sharp at the uniform distribution. It may be of independent use for converting averaged covering inequalities into minimum-distance statements.
+\end{itemize}
+
+The improvement is modest. The relative gain $1-\rho_k/\FK_k$ decreases like $e^{-k/2}$ up to polynomial factors (Remark~\ref{rem:asymptotic}), so the order $k^{3/2}e^{-k}$ of the best upper bound and the factor of order $k^2$ between the upper and lower bounds are unchanged. Within the method, the embedding is exact at the uniform distribution, so further progress from this reduction requires either a better bound on spherical codes or additional structure of perfect hash codes; see Section~\ref{sec:discussion}.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes notation and recalls the Kabatiansky--Levenshtein bound. Section~\ref{sec:hansel} proves the weighted Hansel inequality. Section~\ref{sec:embedding} proves the embedding lemma. Section~\ref{sec:main} proves the main theorem and gives the certified values. Section~\ref{sec:discussion} discusses limitations and open problems. Appendix~\ref{app:identity} contains a polynomial identity, and Appendix~\ref{app:numerics} describes the certified computation.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Logarithms are to base~2. Throughout, $k\ge4$. We write $\Delta_k$ for the set of probability vectors $f=(f_1,\dots,f_k)$, $\supp f=\{a:f_a>0\}$, and, for $S\subseteq[k]$, $f_S=(f_c)_{c\in S}$. For $r\ge0$, $e_r$ denotes the elementary symmetric polynomial of degree $r$ (in as many variables as its argument has entries), with $e_0=1$. For distinct $a,b\in[k]$ we define the \emph{pair weight}
+\begin{equation}\label{eq:g}
+g_{ab}(f)=(k-3)!\,e_{k-3}\bigl(f_{[k]\setminus\{a,b\}}\bigr)\ \ge 0 .
+\end{equation}
+At the uniform distribution $u=(1/k,\dots,1/k)$, $g_{ab}(u)=(k-3)!\binom{k-2}{k-3}k^{3-k}=(k-2)!/k^{k-3}$ for all $a\ne b$.
+
+For a code $C\subseteq[k]^n$ and a coordinate $i$, the \emph{symbol distribution} $f_i\in\Delta_k$ is $f_{i,a}=|\{x\in C:x_i=a\}|/|C|$. Every symbol that occurs in coordinate $i$ lies in $\supp f_i$.
+
+\emph{Spherical codes.} For $N\ge2$ and $0<\theta<\pi/2$, let $A(N,\theta)$ be the largest number of unit vectors in $\R^N$ with pairwise inner products at most $\cos\theta$. For $0<s<1$ put $S=\sqrt{1-s^2}$ and
+\begin{equation}\label{eq:K}
+K(s)=\frac{1+S}{2S}\log\frac{1+S}{2S}-\frac{1-S}{2S}\log\frac{1-S}{2S}.
+\end{equation}
+With $w=(1-S)/(2S)$ this reads $K(s)=(1+w)\log(1+w)-w\log w$. As $s$ increases from $0$ to $1$, $w$ increases from $0$ to $\infty$, and $\frac{d}{dw}[(1+w)\log(1+w)-w\log w]=\log\frac{1+w}{w}>0$. Hence $K$ is continuous and strictly increasing on $(0,1)$, with $K(0^+)=0$ and $K(1^-)=\infty$.
+
+\begin{lemma}[Kabatiansky--Levenshtein~{\cite[Th.~4]{KabatianskyLevenshtein1978}}; see {\cite[Eq.~(2.6)]{CohnZhao2014}}]\label{lem:KL}
+For every fixed $\theta\in(0,\pi/2)$,
+\[
+\limsup_{N\to\infty}\frac1N\log A(N,\theta)\le K(\cos\theta).
+\]
+\end{lemma}
+
+In~\cite[Eq.~(2.6)]{CohnZhao2014} the bound is written in terms of $\sin\theta$; with $s=\cos\theta$ we have $S=\sin\theta$, which gives~\eqref{eq:K}.
+
+\section{A Weighted Hansel Inequality}\label{sec:hansel}
+
+\begin{lemma}[Pair weights are Hessian entries]\label{lem:hessian}
+Let $f\in\Delta_k$ and $a\ne b$. Let $T$ range over ordered $(k-4)$-tuples of distinct symbols in $R=[k]\setminus\{a,b\}$, and write $f(T)=\sum_{c\in T}f_c$ and $f^T=\prod_{c\in T}f_c$. Then
+\begin{equation}\label{eq:hessian}
+\sum_T f^T\bigl(1-f_a-f_b-f(T)\bigr)=g_{ab}(f)=(k-3)!\,\frac{\partial^2e_{k-1}}{\partial f_a\,\partial f_b}(f).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $\sum_cf_c=1$, $1-f_a-f_b-f(T)=\sum_{c\in R\setminus T}f_c$. Each unordered $(k-4)$-set arises from $(k-4)!$ ordered tuples, so the left side equals $(k-4)!\sum_{T'}f^{T'}\sum_{c\in R\setminus T'}f_c$ over unordered $(k-4)$-subsets $T'\subseteq R$. Each $(k-3)$-subset $S\subseteq R$ arises as $T'\cup\{c\}$ in exactly $k-3$ ways, so the sum is $(k-4)!\,(k-3)\,e_{k-3}(f_R)=g_{ab}(f)$. Finally, $e_{k-1}$ is multilinear, and the coefficient of $f_af_b$ in it is $e_{k-3}(f_R)$. For $k=4$ the sum has the single empty tuple and both sides equal $1-f_a-f_b$.
+\end{IEEEproof}
+
+\begin{lemma}[Weighted Hansel distance]\label{lem:hansel}
+Let $C\subseteq[k]^n$ be a perfect $k$-hash code with $M=|C|\ge k$ and symbol distributions $f_1,\dots,f_n$. Then every two distinct codewords $x,y\in C$ satisfy
+\begin{equation}\label{eq:hansel}
+\sum_{i:\,x_i\ne y_i}g_{x_iy_i}(f_i)\ \ge\ \Bigl(1-\frac{k-2}{M}\Bigr)^{k-3}\log(M-k+2).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Step 1: fixed anchors.} Fix distinct $z_1,\dots,z_{k-4}\in C\setminus\{x,y\}$ and let $W=C\setminus\{x,y,z_1,\dots,z_{k-4}\}$, so $|W|=N:=M-k+2\ge 2$. Let $A$ be the set of coordinates at which the $k-2$ words $x,y,z_1,\dots,z_{k-4}$ are pairwise distinct; for $i\in A$ let $F_i$ be the set of their $k-2$ symbols. For each $i\in A$ choose $r_i$ uniformly at random from the two symbols in $[k]\setminus F_i$, independently over $i$. Call $w\in W$ a \emph{survivor} if $w_i\in F_i\cup\{r_i\}$ for every $i\in A$. Two distinct survivors $w,w'$ cannot exist: the $k$ distinct words $x,y,z_1,\dots,z_{k-4},w,w'$ are separated at some coordinate $i$; there the anchors are pairwise distinct, so $i\in A$, and $\{w_i,w'_i\}=[k]\setminus F_i$, which contradicts $w_i=r_i=w'_i$. Let $\tau_w=|\{i\in A:w_i\notin F_i\}|$. Then $w$ survives with probability $2^{-\tau_w}$, so $\sum_{w\in W}2^{-\tau_w}\le1$, and by convexity of $t\mapsto2^{-t}$, $\frac1N\sum_{w\in W}\tau_w\ge\log N$. The anchors have $\tau=0$, so
+\[
+\sum_{w\in W}\tau_w=\sum_{w\in C}\tau_w=M\sum_{i\in A}\Bigl(1-\sum_{c\in F_i}f_{i,c}\Bigr).
+\]
+Hence
+\begin{equation}\label{eq:fixed}
+\frac MN\sum_{i\in A}\Bigl(1-f_{i,x_i}-f_{i,y_i}-\sum_{j=1}^{k-4}f_{i,z_{j,i}}\Bigr)\ge\log N .
+\end{equation}
+
+\emph{Step 2: averaging.} For $k=4$ there are no anchors, $A=\{i:x_i\ne y_i\}$, and~\eqref{eq:fixed} is~\eqref{eq:hansel}. For $k\ge5$ draw $(z_1,\dots,z_{k-4})$ uniformly among ordered tuples of distinct words of $C\setminus\{x,y\}$ and average~\eqref{eq:fixed}. Fix $i$. If $x_i=y_i$ then $i\notin A$. If $x_i=a\ne b=y_i$, coordinate $i$ lies in $A$ exactly when $(z_{1,i},\dots,z_{k-4,i})$ is a tuple $T$ of distinct symbols in $[k]\setminus\{a,b\}$. For such $T=(c_1,\dots,c_{k-4})$, the number of admissible anchor tuples with these symbols is $\prod_j Mf_{i,c_j}$, because the sets $\{w:w_i=c_j\}$ are disjoint and avoid $x,y$; the total number of anchor tuples is $(M-2)(M-3)\cdots(M-k+3)\ge N^{k-4}$. So the probability of $T$ is at most $(M/N)^{k-4}f_i^T$, and since every summand in~\eqref{eq:fixed} is nonnegative, the expected contribution of coordinate $i$ is at most $(M/N)^{k-4}\sum_Tf_i^T(1-f_{i,a}-f_{i,b}-f_i(T))=(M/N)^{k-4}g_{ab}(f_i)$ by Lemma~\ref{lem:hessian}. Therefore $(M/N)^{k-3}\sum_{i:x_i\ne y_i}g_{x_iy_i}(f_i)\ge\log N$, which is~\eqref{eq:hansel}.
+\end{IEEEproof}
+
+Step~1 is Hansel's lemma~\cite{Hansel1964} in the probabilistic form of~\cite{Nilli1994}, specialized to one pair of parts. Averaging over $k-4$ random anchors with a \emph{fixed} pair is the device used in~\cite[Sec.~5]{DellaFioreCostaDalai2022} for nearly uniform codes; the point of Lemma~\ref{lem:hansel} is that it keeps the exact, symbol-dependent weight for every distribution.
+
+\section{The Embedding Lemma}\label{sec:embedding}
+
+\begin{lemma}[Euclidean embedding of the pair weights]\label{lem:embedding}
+For every $f\in\Delta_k$ there are vectors $\varphi(a)\in\R^{k-1}$, $a\in\supp f$, such that
+\begin{align}
+\|\varphi(a)-\varphi(b)\|^2&\ge g_{ab}(f)\qquad(a\ne b\in\supp f),\label{eq:emb-dist}\\
+\sum_{a\in\supp f}f_a\|\varphi(a)\|^2&\le\frac{(k-2)!}{k}\,e_{k-2}(f)\le\frac{\FK_k}{2}.\label{eq:emb-norm}
+\end{align}
+At the uniform distribution both inequalities in~\eqref{eq:emb-norm} are equalities, and no family satisfying~\eqref{eq:emb-dist} has a smaller left side in~\eqref{eq:emb-norm}.
+\end{lemma}
+
+The proof constructs the squared-distance matrix explicitly. Write $m=k-1$, $E=e_m(f)$, $d=\nabla e_m(f)$ and $H=\nabla^2e_m(f)$, so $d_a=e_{m-1}(f_{[k]\setminus\{a\}})$, $H_{aa}=0$, and $g_{ab}=(k-3)!\,H_{ab}$ for $a\ne b$ by Lemma~\ref{lem:hessian}. The pair weights form the matrix $(k-3)!H$, which in general is not a squared-distance matrix. We add the smallest correction of the form $\frac12(v_a-v_b)^2$ that makes it one; concavity of $E^{1/m}$ says exactly how large $v$ must be, and the cost of the correction is controlled by an identity proved in Appendix~\ref{app:identity}.
+
+\begin{IEEEproof}
+\emph{Interior points.} Let $f_a>0$ for all $a$.
+
+\emph{Step 1 (concavity).} The polynomial $e_m$ is hyperbolic with respect to $\one$: $t\mapsto e_m(z+t\one)$ is, up to a positive factor, the $(k-m)$-th derivative of the real-rooted polynomial $t\mapsto\prod_c(t+z_c)$, hence real-rooted by Rolle's theorem. Its hyperbolicity cone is the connected component of $\{z:e_m(z)\ne0\}$ that contains $\one$~\cite{Garding1959}, so it contains the open positive orthant, on which $e_m>0$. By G\aa rding's inequality~\cite{Garding1959} (see also~\cite{Renegar2006}), $e_m^{1/m}$ is concave on this cone. Its Hessian at $f$,
+\[
+\nabla^2E^{1/m}=\tfrac1mE^{1/m-2}\Bigl(E\,H-\tfrac{m-1}{m}\,dd^{\top}\Bigr),
+\]
+is therefore negative semidefinite, that is,
+\begin{equation}\label{eq:newton}
+E\,x^\top Hx\le\frac{m-1}{m}(d\cdot x)^2\qquad\text{for all }x\in\R^k.
+\end{equation}
+
+\emph{Step 2 (a squared-distance matrix).} Let $c_k=(k-3)!\,\frac{m-1}{m}=\frac{(k-2)!}{k-1}$, $v=\sqrt{c_k/E}\;d$, and
+\[
+D_{ab}=g_{ab}+\tfrac12(v_a-v_b)^2\quad(a\ne b),\qquad D_{aa}=0 .
+\]
+Then $D$ is symmetric with nonnegative entries and $D\ge g$ entrywise. For $x$ with $\sum_ax_a=0$ we have $\sum_{a,b}x_ax_b\frac12(v_a-v_b)^2=-(v\cdot x)^2$, hence by~\eqref{eq:newton}
+\[
+x^\top Dx=(k-3)!\,x^\top Hx-\frac{c_k}{E}(d\cdot x)^2=\frac{(k-3)!}{E}\Bigl(E\,x^\top Hx-\frac{m-1}{m}(d\cdot x)^2\Bigr)\le0 .
+\]
+By Schoenberg's theorem~\cite{Schoenberg1935}, $D$ is the matrix of squared distances of $k$ points $\varphi(1),\dots,\varphi(k)\in\R^{k-1}$, which gives~\eqref{eq:emb-dist}. Translate them so that $\sum_af_a\varphi(a)=0$. Since $\sum_af_a=1$,
+\[
+\sum_af_a\|\varphi(a)\|^2=\frac12\sum_{a,b}f_af_bD_{ab}
+=\frac12\Bigl[(k-3)!\sum_{a,b}f_af_bH_{ab}+\sum_af_av_a^2-\Bigl(\sum_af_av_a\Bigr)^2\Bigr].
+\]
+By Euler's identity for the homogeneous polynomial $e_m$, $\sum_{a,b}f_af_bH_{ab}=m(m-1)E$ and $\sum_af_ad_a=mE$. Hence the first term is $(k-1)!\,E$ and the last is $c_km^2E=(k-1)!\,E$; they cancel, and
+\begin{equation}\label{eq:cost}
+\sum_af_a\|\varphi(a)\|^2=\frac{c_k}{2}\cdot\frac{\sum_af_ad_a^2}{E}.
+\end{equation}
+
+\emph{Step 3 (the cost).} By Lemma~\ref{lem:identity} in Appendix~\ref{app:identity}, $k\sum_af_ad_a^2\le2(k-1)\,e_{k-1}(f)\,e_{k-2}(f)$. Substituting in~\eqref{eq:cost} gives the first inequality in~\eqref{eq:emb-norm}. Maclaurin's inequality $\bigl(e_{k-2}(f)/\binom{k}{2}\bigr)^{1/(k-2)}\le e_1(f)/k=1/k$ gives $\frac{(k-2)!}{k}e_{k-2}(f)\le\frac{(k-2)!}{k}\binom k2k^{2-k}=\frac{(k-1)!}{2k^{k-2}}=\frac{\FK_k}{2}$.
+
+\emph{Boundary points.} Let $f\in\Delta_k$ have a zero entry, and let $f^{(j)}\to f$ be interior points. Restrict the vectors $\varphi^{(j)}$ constructed for $f^{(j)}$ to $\supp f$. For $a\in\supp f$, $\|\varphi^{(j)}(a)\|^2\le\FK_k/(2f^{(j)}_a)$, which is bounded for large $j$, so a subsequence converges to some $(\varphi(a))_{a\in\supp f}$. Inequality~\eqref{eq:emb-dist} passes to the limit by continuity of $g_{ab}$, and~\eqref{eq:emb-norm} passes to the limit because its left side only drops terms with $a\notin\supp f$ and both right sides are continuous.
+
+\emph{Equality and optimality at the uniform distribution.} At $f=u$, the AM--GM step of Lemma~\ref{lem:identity} and Maclaurin's inequality hold with equality, so~\eqref{eq:emb-norm} is an equality chain. Conversely, for any vectors satisfying~\eqref{eq:emb-dist} at $f=u$ and with $\mu=\sum_au_a\varphi(a)$,
+\[
+\sum_au_a\|\varphi(a)\|^2\ge\sum_au_a\|\varphi(a)-\mu\|^2=\frac1{2k^2}\sum_{a\ne b}\|\varphi(a)-\varphi(b)\|^2\ge\frac{k(k-1)}{2k^2}\cdot\frac{(k-2)!}{k^{k-3}}=\frac{\FK_k}{2}.
+\]
+\end{IEEEproof}
+
+\section{Main Result}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+For every $k\ge4$, the equation~\eqref{eq:rho} has a unique solution $\rho_k\in(0,\FK_k)$, and
+\[
+R_k\le\rho_k .
+\]
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{The root.} On $(0,\FK_k)$ let $\Phi(\rho)=\rho-(k-1)K(1-\rho/\FK_k)$. Since $K$ is continuous and strictly increasing, $\Phi$ is continuous and strictly increasing, with $\Phi(0^+)=-\infty$ and $\Phi(\FK_k^-)=\FK_k>0$. So $\Phi$ has a unique zero $\rho_k$, and $\Phi(\rho)>0$ for $\rho\in(\rho_k,\FK_k)$.
+
+\emph{Embedding a code.} Suppose $R:=R_k>0$; otherwise there is nothing to prove. Take perfect $k$-hash codes $C_n\subseteq[k]^n$, along a sequence of lengths $n\to\infty$, with $M_n=|C_n|$ and $\frac1n\log M_n\to R$. For each coordinate $i$ apply Lemma~\ref{lem:embedding} to $f_i$ and define $V(x)=(\varphi_i(x_i))_{i=1}^n\in\R^{(k-1)n}$ for $x\in C_n$. By Lemma~\ref{lem:hansel}, for all distinct $x,y\in C_n$,
+\begin{equation}\label{eq:mindist}
+\|V(x)-V(y)\|^2\ge\sum_{i:x_i\ne y_i}g_{x_iy_i}(f_i)\ge h_n:=\Bigl(1-\frac{k-2}{M_n}\Bigr)^{k-3}\log(M_n-k+2),
+\end{equation}
+and $h_n/n\to R$ because $M_n\to\infty$. For a uniformly random $x\in C_n$, the symbol $x_i$ has distribution $f_i$, so by~\eqref{eq:emb-norm}
+\begin{equation}\label{eq:energy}
+\frac1{M_n}\sum_{x\in C_n}\|V(x)\|^2=\sum_{i=1}^n\sum_af_{i,a}\|\varphi_i(a)\|^2\le\frac{\FK_k}{2}\,n .
+\end{equation}
+
+\emph{Truncation and lift.} Fix $\eta>0$ and let $\lambda^2=(\FK_k/2+\eta)n$. By Markov's inequality and~\eqref{eq:energy}, the set $C'_n=\{x\in C_n:\|V(x)\|\le\lambda\}$ has $|C'_n|\ge\frac{\eta}{\FK_k/2+\eta}M_n$. Map $x\in C'_n$ to
+\[
+P(x)=\frac1\lambda\Bigl(V(x),\sqrt{\lambda^2-\|V(x)\|^2}\Bigr)\in\R^{(k-1)n+1}.
+\]
+These are unit vectors. Appending a coordinate does not decrease distances, so for distinct $x,y\in C'_n$,
+\[
+\langle P(x),P(y)\rangle=1-\frac{\|P(x)-P(y)\|^2}{2}\le1-\frac{h_n}{2\lambda^2}=1-\frac{h_n}{(\FK_k+2\eta)n}.
+\]
+In particular $P$ is injective on $C'_n$.
+
+\emph{Spherical-code bound.} Fix any $s\in(0,1)$ with $s>1-R/\FK_k$. Choose $\eta>0$ so small that $1-R/(\FK_k+2\eta)<s$. For all large $n$ the right side above is at most $s$, so $\{P(x):x\in C'_n\}$ is a spherical code in $\R^{(k-1)n+1}$ with pairwise inner products at most $s=\cos\theta$, $\theta\in(0,\pi/2)$. Lemma~\ref{lem:KL} gives
+\[
+R=\lim_{n}\frac1n\log|C'_n|\le\limsup_n\frac{(k-1)n+1}{n}\cdot\frac{\log A((k-1)n+1,\theta)}{(k-1)n+1}\le(k-1)K(s).
+\]
+
+\emph{Conclusion.} If $R\ge\FK_k$, every $s\in(0,1)$ is allowed, and $K(0^+)=0$ gives $R\le0$, a contradiction. So $R<\FK_k$, and letting $s\downarrow1-R/\FK_k$ and using continuity of $K$ gives $R\le(k-1)K(1-R/\FK_k)$, that is, $\Phi(R)\le0$. Hence $R\le\rho_k$.
+\end{IEEEproof}
+
+\begin{proposition}[Proved by certified interval arithmetic]\label{prop:numeric}
+For $4\le k\le13$, $\rho_k$ lies in the open interval between the two decimals listed in Table~\ref{tab:brackets}. Consequently $R_k$ is at most the value listed for $\rho_k$ in Table~\ref{tab:compare}. For $k\in\{4,5,7,8,\dots,13\}$ this value is smaller than the published upper bound listed there, even after the published value is decreased by one unit in its last printed digit. For $k=6$, $\rho_6>0.0852335>0.08475$.
+\end{proposition}
+
+\begin{IEEEproof}
+Because $\Phi$ is strictly increasing, $\Phi(r_{\rm lo})<0<\Phi(r_{\rm hi})$ implies $r_{\rm lo}<\rho_k<r_{\rm hi}$. Both sign conditions are verified for each row of Table~\ref{tab:brackets} by interval arithmetic in which $\FK_k$ and the endpoints are exact rationals; see Appendix~\ref{app:numerics}. The remaining comparisons are between rational numbers.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Certified brackets $r_{\rm lo}<\rho_k<r_{\rm hi}$ and the relative gap to Fredman--Koml\'os}
+\label{tab:brackets}
+\centering
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$k$ & $r_{\rm lo}$ & $r_{\rm hi}$ & $1-\rho_k/\FK_k$ \\
+\midrule
+4 & $0.292515353$ & $0.292515354$ & $0.2200$ \\
+5 & $0.166407892$ & $0.166407893$ & $0.1333$ \\
+6 & $0.0852335758$ & $0.0852335759$ & $0.07948$ \\
+7 & $0.0408224551$ & $0.0408224552$ & $0.04708$ \\
+8 & $0.0186908911$ & $0.0186908912$ & $0.02784$ \\
+9 & $0.00829112502$ & $0.00829112503$ & $0.01646$ \\
+10 & $0.00359342413$ & $0.00359342414$ & $0.009749$ \\
+11 & $0.00153006836$ & $0.00153006837$ & $0.005781$ \\
+12 & $0.000642464971$ & $0.000642464972$ & $0.003434$ \\
+13 & $0.000266730186$ & $0.000266730187$ & $0.002042$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Plotkin's bound recovers Fredman--Koml\'os]\label{rem:plotkin}
+In the proof of Theorem~\ref{thm:main}, replace the spherical-code step by the averaging argument behind Plotkin's bound. Summing over ordered pairs, $\sum_{x,y}\|V(x)-V(y)\|^2=2M_n\sum_x\|V(x)\|^2-2\|\sum_xV(x)\|^2\le M_n^2\FK_kn$ by~\eqref{eq:energy}. Comparing with~\eqref{eq:mindist} over the $M_n(M_n-1)$ ordered pairs of distinct codewords gives $h_n\le\frac{M_n}{M_n-1}\FK_kn$, and hence $R_k\le\FK_k$. Thus Theorem~\ref{thm:main} relates to the Fredman--Koml\'os bound as the Kabatiansky--Levenshtein bound relates to Plotkin's bound. The equality case at the uniform distribution in Lemma~\ref{lem:embedding} shows that no other embedding of the pair weights can give a smaller energy constant.
+\end{remark}
+
+\begin{remark}[Asymptotic size of the gain; not formally verified]\label{rem:asymptotic}
+As $s\to0$, $K(s)=\frac{s^2}{4}\log\frac{4e}{s^2}\,(1+o(1))$. Inserting this in~\eqref{eq:rho} suggests that $\varepsilon_k=1-\rho_k/\FK_k$ satisfies $\varepsilon_k^2\log(1/\varepsilon_k)\asymp\FK_k/k$, so $\varepsilon_k=e^{-k/2+O(\log k)}$. Floating-point evaluation gives $\varepsilon_{13}\approx2.0\cdot10^{-3}$, $\varepsilon_{20}\approx5.6\cdot10^{-5}$ and $\varepsilon_{30}\approx3.4\cdot10^{-7}$. The relative gains of the Guruswami--Riazanov values over $\FK_k$ in~\cite[Table~3]{DellaFioreCostaDalai2022} are about $1.3\cdot10^{-4}$ at $k=9$ and $10^{-6}$ at $k=12$, so they decay faster; we expect Theorem~\ref{thm:main} to improve the published bounds for every $k\ge7$, but we have compared it with published values only up to $k=13$.
+\end{remark}
+
+\section{Discussion}\label{sec:discussion}
+
+\emph{The case $k=6$.} Della Fiore, Costa and Dalai observe that their procedure at $k=6$ is limited by codes whose subcodes have uniform coordinate distributions~\cite[Remark~5]{DellaFioreCostaDalai2022}, and their bound $0.08475$ uses prefix conditioning, which the present argument does not. Averaging over anchors discards the gain from prefixes, and at $k=6$ this loss outweighs the gain from the spherical-code bound. Combining Lemma~\ref{lem:embedding} with prefix conditioning is a natural next step. It is not immediate, because the embedding is defined from the symbol distribution of the whole code, whereas prefix conditioning works with the distributions of subcodes.
+
+\emph{Other spherical-code bounds.} The proof of Theorem~\ref{thm:main} uses only the exponent of an upper bound on $A(N,\theta)$ at a fixed angle. Any improvement of that exponent at $\cos\theta=1-\rho_k/\FK_k$ improves $\rho_k$ through the same fixed-point equation.
+
+\emph{Nonuniform codes and $(b,k)$-hashing.} Lemma~\ref{lem:embedding} is tight only at the uniform distribution. A quantitative stability version would allow a case split between nearly uniform codes, which have a nearly regular-simplex embedding, and the rest, which have strictly smaller energy. For $(b,k)$-hashing with $b>k$ symbols, Lemmas~\ref{lem:hessian} and~\ref{lem:hansel} extend with $\log(b-k+2)$ factors, but Step~3 of Lemma~\ref{lem:embedding} uses $b=k$, and we have not treated that case.
+
+\emph{Lower bounds.} On the achievability side we note one exact evaluation. Let $C_6$ be the code of length $4$ over $\mathbb F_3\times\mathbb Z_2$ obtained from the ternary simplex code of dimension~2 by attaching an unrestricted binary component to each coordinate ($144$ words); this is the code $C(6,3,2)$ of~\cite[Eq.~(11)]{LiShi2026}. Six independent uniformly random words of $C_6$ are separated by some coordinate with probability exactly $2815/46656$ (exhaustive enumeration in the supplementary code). The concatenation lemma of Xing and Yuan~\cite[Lemma~2.3]{XingYuan2023} then gives $R_6\ge-\frac1{20}\log\bigl(1-\frac{2815}{46656}\bigr)>0.0044890959$, slightly above the value $0.004488$ stated in~\cite[Th.~5.3]{XingYuan2023} and above the random-coding bound $0.0044874778$. This is an evaluation of an existing construction, not a new one.
+
+\emph{Open problems.} The order of $R_k$ remains open; in particular it is unknown whether $R_k=\Theta(k^{-1/2}e^{-k})$. Within the present approach, the gain over~\eqref{eq:FK} is exponentially small in $k$, so deciding the order requires a different idea.
+
+\emph{Verification.} The values in Tables~\ref{tab:compare} and~\ref{tab:brackets}, Proposition~\ref{prop:numeric} and the probability $2815/46656$ are certified by interval and exact rational arithmetic in the supplementary code. The polynomial identities behind Lemmas~\ref{lem:hessian} and~\ref{lem:identity} were also checked symbolically for small $k$, and Lemmas~\ref{lem:hansel} and~\ref{lem:embedding} were tested numerically on explicit perfect hash codes and random distributions. The analytic lemmas and Theorem~\ref{thm:main} are proved in the text and have not been formalized in Lean~4.
+
+\appendices
+
+\section{An Identity of Arithmetic--Geometric-Mean Type}\label{app:identity}
+
+\begin{lemma}\label{lem:identity}
+Let $n\ge3$, $f\in\R^n_{>0}$, and $d_a=e_{n-2}(f_{[n]\setminus\{a\}})=\partial_ae_{n-1}(f)$. Then
+\[
+n\sum_{a=1}^nf_ad_a^2\le2(n-1)\,e_{n-1}(f)\,e_{n-2}(f),
+\]
+with equality when all $f_a$ are equal.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $y_a=1/f_a$, $P=\prod_af_a$ and $p_j=\sum_ay_a^j$. Then $e_{n-1}(f)=Pp_1$, $e_{n-2}(f)=Pe_2(y)=\frac P2(p_1^2-p_2)$, and $d_a=Py_a(p_1-y_a)$, so $f_ad_a^2=P^2y_a(p_1-y_a)^2$ and $\sum_af_ad_a^2=P^2(p_1^3-2p_1p_2+p_3)$. Hence
+\[
+\frac{2(n-1)e_{n-1}e_{n-2}-n\sum_af_ad_a^2}{P^2}=-p_1^3+(n+1)p_1p_2-np_3 .
+\]
+On the other hand, using $\sum_{a\ne b}y_a^2y_b=p_1p_2-p_3$ and $6e_3(y)=p_1^3-3p_1p_2+2p_3$,
+\[
+(n-2)\sum_{a\ne b}y_a^2y_b-6e_3(y)=-p_1^3+(n+1)p_1p_2-np_3 .
+\]
+Each ordered pair $(a,b)$ with $a\ne b$ lies in exactly $n-2$ three-element subsets of $[n]$, so
+\[
+(n-2)\sum_{a\ne b}y_a^2y_b-6e_3(y)=\sum_{\{a,b,c\}}\Bigl(\sum_{(i,j)}y_i^2y_j-6y_ay_by_c\Bigr),
+\]
+where the outer sum is over three-element subsets and the inner sum over the six ordered pairs of distinct elements of $\{a,b,c\}$. The product of the six terms $y_i^2y_j$ is $(y_ay_by_c)^6$, so each bracket is nonnegative by the inequality of arithmetic and geometric means, with equality when $y_a=y_b=y_c$.
+\end{IEEEproof}
+
+\section{Certified Computation}\label{app:numerics}
+
+For each $k$ in Table~\ref{tab:brackets}, the supplementary code evaluates $\Phi(r)=r-(k-1)K(1-r/\FK_k)$ at $r=r_{\rm lo}$ and $r=r_{\rm hi}$ in interval arithmetic with $256$-bit endpoints and outward rounding. The inputs $\FK_k=k!/k^{k-1}$, $r_{\rm lo}$ and $r_{\rm hi}$ are exact rationals converted to tight enclosing intervals. The program requires $\Phi(r_{\rm lo})$ to be enclosed in $(-\infty,0)$ and $\Phi(r_{\rm hi})$ in $(0,\infty)$, and it does so for two algebraically different expressions of $K$: the form~\eqref{eq:K} and the form $(1+w)\log(1+w)-w\log w$ with $w=\frac12\bigl((1-s^2)^{-1/2}-1\bigr)$. It then checks $r_{\rm hi}<p-\delta$ for each published value $p$ printed with last-digit unit $\delta$, and $r_{\rm lo}>0.08475$ for $k=6$. The printed values of $\rho_k$ in Table~\ref{tab:compare} are $r_{\rm hi}$ rounded upwards. An independently written program reproduces the brackets with a different root-finding procedure. The separation probability $2815/46656$ in Section~\ref{sec:discussion} is computed in exact rational arithmetic by enumerating all $9^6$ six-tuples of simplex codewords: given the tuple, a coordinate separates the six words with probability $1/8$ if each ternary value occurs exactly twice there and with probability $0$ otherwise, independently across coordinates. The lower bound on $R_6$ is then evaluated in interval arithmetic.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The numerical results were validated by certified interval and exact rational computation and were cross-checked, together with the proofs, by independent AI referee agents; the analytic lemmas and the main theorem are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
