@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: channel-capacity
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Landmark full-paper synthesis resolving universal infinite support, the exact capacity phase transition at p* in (0.116921059105, 0.116921059106), infinitely many omissions on (p*, 1/3] via a repaired purely analytical Cassini-oval connectivity proof, super-exponential gap onset, and exact q -> 0 second-order asymptotics; held at major-update pending Lean 4 formalization, Tectonic compilation, and a fresh-context Round 2 referee pass."
-next_steps: "Compile with tectonic via check_papers.py --compile single-duplication-sticky-capacity (0 errors/overfull hboxes), formalize the analytical theorems and lemmas in Lean 4 with kernel replay, and complete an independent fresh-context Round 2 adversarial referee pass before promotion to t-it-ready."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Landmark full-paper synthesis resolving universal infinite support, the exact capacity phase transition at p* in (0.116921059105, 0.116921059106), infinitely many omissions on (p*, 1/3] via a repaired purely analytical Cassini-oval connectivity proof, super-exponential gap onset, and exact q -> 0 second-order asymptotics; Round 2 adversarial audit independently verified all 1,489 lines of main.tex (including the derivative sign of -F(u/q), Cassini-oval slope 8.2426 - 1.575 - 3.85 = 2.8176 > 0, cusp smoothing at p=1/3, and q -> 0 moments) and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update solely pending Lean 4 formalization (§1.6)."
+next_steps: "Formalize the analytical theorems and lemmas in Lean 4 with kernel replay to clear the sole remaining §1.6 gate before promotion to t-it-ready."
 tags: [sticky-channel, binary-duplication-channel, channel-capacity, phase-transition, infinite-support, convex-duality, runge-approximation]
 ---
 
@@ -74,14 +74,20 @@ Objection 3 fails upon inspection: Cheraghchi–Ribeiro (2019) neither proved re
 - **Novelty & literature check:** Verified exact metadata for all 14 cited references; explicitly contrasted Theorem 4 with Cheraghchi–Ribeiro (2019, Remark 9) and distinguished the per-bit Bernoulli duplication model from Kovačević (2026) and Bouette et al. (2026).
 - **Standalone & Agentic T-IT formatting check:** Single-paragraph abstract (~218 words, zero displayed math/citations/refs), `IEEEkeywords`, native `IEEEtran` theorems, `\texorpdfstring` in all math headings, complete `\hypersetup`, clean `\markboth`, `\thispagestyle{plain}`, verbatim Alphabet Inc. disclaimer in `\section*{Acknowledgment}`, zero repository leakage, 14/14 cited BibTeX entries (0 uncited).
 
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 1,489 lines of `main.tex` and all 14 entries of `references.bib`:
+  - Checked Theorems 1–3 (mixture-flag perturbation, Gibbs truncation bound, uniform near-endpoint mass asymptotics, and $q \downarrow 0$ moments $\E_G[L^k]=(2,6,26,150)$, $\E_G[f_L^2]=48$, exponential tilting + ceiling-half decoding + Pinsker).
+  - Checked Lemmas 1–2 and Theorem 4 (Frullani integral, Poisson-Hausdorff representation $m_s = \E[T^s]$, square-root rationalization, strengthened induction $\binom{2n}{n}4^{-n} \le (2n+1)^{-1/2}$, Gaussian jitter bound $m_{2n}(p) > 1/(4\sqrt{n})$, and exact derivative sign $\partial_p(-F(u/q)) = \frac{1}{u}G(u/q) = -\frac{u}{q^2}F'(u/q) > 0$ yielding $h_s'(p) \le s(1 + \ln(q/p)) < s/(pq)$).
+  - Checked Lemma 3 and Theorem 5 (purely analytical Cassini-oval slope $4 + 3\sqrt{2} - \ln(2+2\sqrt{2}) - 3.85 > 8.2426 - 1.575 - 3.85 = 2.8176 > 0$, $C^4$ Runge approximation on $p < 1/3$, cusp smoothing + parity elimination on $p = 1/3$, and analytic continuation contradiction).
+  - Checked Theorem 6 (super-exponential gap onset $\ln(1/\Delta)/M \in [0.5174, 1.1859]$ and $n_* = \Theta(M)$) and Appendix A interval bounds. Zero mathematical errors found.
+- **Build & formatting check:** `main.pdf` already compiled cleanly with 0 errors, 0 warnings, and 0 overfull hboxes (`check_papers.py --strict-bib` and `stamp_paper_dates.py --check` clean).
+- **Disposition:** All non-Lean gates satisfied; Exposition raised to `5/5`; held at `editorial_status: major-update` strictly pending Lean 4 formalization per §1.6.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
 - **Blocking (Formal Verification):** Theorems 1–6 and Lemmas 1–3 do not yet have kernel-verified Lean 4 proofs (`NONE` in the Paper-to-Lean map). Only Proposition 1 is currently machine-certified (`NUMERIC`).
-- **Blocking (Compilation & Round 2):** `main.pdf` has not yet been compiled with `tectonic -X compile main.tex`, and an independent fresh-context Round 2 referee pass has not yet been performed.
 - **Mathematical scope (non-blocking):** Omission structure on $(1/3, 1)$, closed-form capacity for $p > p_*$, and closing the $[0.5174, 1.1859]$ gap constant interval remain open and are transparently stated in Section VII.
 
 ## Concrete Next Steps
 
-1. Coordinator to compile `paper/single-duplication-sticky-capacity/main.tex` with `python3 scripts/check_papers.py --compile single-duplication-sticky-capacity` and confirm 0 errors, 0 undefined refs/citations, 0 hyperref warnings, and 0 overfull hboxes.
-2. Formalize Theorems 1–6 and Lemmas 1–3 in Lean 4 (with `lake build`, `leanchecker`, and standard-axiom guard) and update the Paper-to-Lean Verification Map to `MATCH`/`NUMERIC`.
-3. Run an independent fresh-context Round 2 adversarial referee pass checking every proof step, outward rounding, Lean-to-TeX correspondence, and editorial scores before promoting to `t-it-ready` and registering in `build.py`.
+1. Formalize Theorems 1–6 and Lemmas 1–3 in Lean 4 (with `lake build`, `leanchecker`, and standard-axiom guard) and update the Paper-to-Lean Verification Map to `MATCH`/`NUMERIC` before promoting to `t-it-ready`.

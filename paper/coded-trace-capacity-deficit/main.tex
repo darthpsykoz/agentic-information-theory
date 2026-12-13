@@ -1,0 +1,674 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Capacity Deficits, Hard-Pair Reductions, and Certified Finite-Trace Bounds for Coded Binary Trace Reconstruction},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Trace reconstruction, binary deletion channel, coded trace reconstruction, channel capacity, strong converse, Hellinger distance, synchronization channels}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\Del}{\mathrm{Del}}
+\newcommand{\BEC}{\mathrm{BEC}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\BC}{\mathrm{BC}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\poly}{\mathrm{poly}}
+\emergencystretch=1.5em
+
+\title{Capacity Deficits, Hard-Pair Reductions, and Certified Finite-Trace Bounds for Coded Binary Trace Reconstruction}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were independently
+audited and all certified finite-trace capacity bounds were cross-checked in 40-digit
+exact-numerator arithmetic by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/coded-trace-capacity-deficit.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Capacity Deficits and Hard-Pair Bounds for Coded Trace Reconstruction}{Capacity Deficits and Hard-Pair Bounds for Coded Trace Reconstruction}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We develop a direct Shannon-theoretic converse framework for coded binary trace reconstruction over the $T$-trace binary deletion channel, linking the minimum trace count $T^*(q,\varepsilon)$ required at code rate $R = 1 - \varepsilon$ directly to the capacity deficit $1 - C_T(q)$ of the multi-trace channel. First, revealing length-$m$ block boundaries yields a memoryless block genie channel whose capacity upper-bounds $C_T(q)$ and satisfies a partition inequality across disjoint input subsets, together with a finite-blocklength exponential Arimoto strong converse for every rate strictly exceeding the block-genie bound. Second, pairing this partition bound with sharp binary-channel total-variation and squared-Hellinger capacity inequalities establishes a unified Bhattacharyya/Hellinger reduction from worst-case single-trace indistinguishability on length-$m$ binary words directly to multi-trace capacity deficits. Without routing through average-case trace reconstruction, this reduction unconditionally recovers the $\tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ lower bound from published worst-case hard pairs and implies conditionally that any superpolynomial worst-case trace lower bound rules out polylogarithmic coded trace complexity. Finally, in the finite-$T$ regime, we derive an exact $(T+2)$-term closed-form block-genie upper bound at $m = 2$ that strictly improves on the simultaneous-erasure ceiling $1 - q^T$ for every $T \ge 1$ and $q \in (0,1)$ with exact asymptotic deficit $(\frac{1}{4}+o_T(1))(2q-q^2)^T$, and certify sharp Tops{\o}e minimax dual upper bounds at $q = 1/2$ via exact integer numerators and 40-digit arithmetic: $C_2(1/2) \le 0.415518$, $C_3(1/2) \le 0.575443$, and $C_4(1/2) \le 0.703948$ bits per channel use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Trace reconstruction, binary deletion channel, coded trace reconstruction, channel capacity, strong converse, Hellinger distance, Bhattacharyya coefficient, synchronization channels.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} the trace reconstruction problem, introduced by Batu, Kannan, Khanna, and McGregor~\cite{BatuKannanKhannaMcGregor2004} and motivated by DNA data storage and synchronization channels, an unknown binary string $x \in \{0,1\}^n$ is passed independently $T$ times through the binary deletion channel $\Del_q$, which deletes each bit independently with probability $q \in (0,1)$ and concatenates the surviving bits. The decoder observes the $T$ resulting \emph{traces} and must recover $x$ with high probability. In the \emph{coded} trace reconstruction problem, formulated by Cheraghchi, Gabrys, Milenkovic, and Ribeiro~\cite{CheraghchiGabrysMilenkovicRibeiro2020} and Brakensiek, Li, and Spang~\cite{BrakensiekLiSpang2020}, the transmitter is allowed to restrict $x$ to a codebook $\cC_n \subseteq \{0,1\}^n$ of high rate $R = \frac{1}{n}\log_2|\cC_n| \ge 1 - \varepsilon$. The fundamental quantity is $T^*(q, \varepsilon)$, the minimum number of traces independent of blocklength $n$ that permits reliable recovery of every codeword in a rate-$(1-\varepsilon)$ binary code family as $n \to \infty$.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+Over the past two decades, uncoded trace reconstruction has witnessed dramatic progress in both the worst-case and average-case (uniform-input) settings. For worst-case strings, Holenstein, Mitzenmacher, Panigrahy, and Wieder~\cite{HolensteinMitzenmacherPanigrahyWieder2008} obtained an $\exp(\tilde{O}(\sqrt{n}))$ upper bound for all fixed $q \in (0,1)$, subsequently sharpened to $\exp(O(n^{1/3}))$ by Nazarov and Peres~\cite{NazarovPeres2017} and De, O'Donnell, and Servedio~\cite{DeODonnellServedio2017} (who also proved $\exp(\tilde{\Omega}(n^{1/3}))$ optimality for mean-based algorithms), and to $\exp(O(n^{1/5}\log^5 n))$ by Chase~\cite{Chase2021STOC}. On the lower-bound side, Holden and Lyons~\cite{HoldenLyons2020} established $\tilde{\Omega}(n^{5/4})$ worst-case and $\tilde{\Omega}(\log^{9/4} n)$ average-case lower bounds, which Chase~\cite{Chase2021AIHP} improved to $\tilde{\Omega}(n^{3/2})$ worst-case and $\tilde{\Omega}(\log^{5/2} n)$ average-case. For average-case reconstruction, Holden, Pemantle, Peres, and Zhai~\cite{HoldenPemantlePeresZhai2020} proved an $\exp(O_q(\log^{1/3} n))$ upper bound, later sharpened by Rubinstein~\cite{Rubinstein2023} via a reduction to shifted worst-case reconstruction to $\exp(\tilde{O}_q(\log^{1/5} n))$. Very recently, unrefereed preprints have claimed quasipolynomial worst-case upper bounds~\cite{BurudgunteValiantWang2026} and superpolynomial worst-case lower bounds $n^{\Omega(\log(q^3\log n))}$~\cite{OpenAI2026}, though these preprints have not yet undergone journal peer review.
+
+For \emph{coded} binary trace reconstruction, Cheraghchi \emph{et al.}~\cite{CheraghchiGabrysMilenkovicRibeiro2020} analyzed sublinear redundancy when $T = \Omega(\log n)$ grows with $n$, while Brakensiek, Li, and Spang~\cite{BrakensiekLiSpang2020} established the constant-$T$ high-rate regime: over large alphabets of size $O_\varepsilon(1)$, $T = \Theta(\log(1/\varepsilon))$ is tight, whereas over the binary alphabet they constructed rate-$(1-\varepsilon)$ codes using $T = \exp(O_q(\log^{1/3}(1/\varepsilon)))$ traces via a black-box reduction to average-case trace reconstruction~\cite{HoldenPemantlePeresZhai2020}. For lower bounds, Brakensiek, Li, and Spang~\cite[Thm.~1.8 and Cor.~1.9]{BrakensiekLiSpang2020} reduced coded trace reconstruction to average-case reconstruction at length $m_{\mathrm{avg}} = \tilde{\Omega}_q(\varepsilon^{-1/2})$, obtaining $T^*(q,\varepsilon) = \tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ via Chase's average-case lower bound~\cite{Chase2021AIHP}. They posed as a central open question whether $T^*(q,\varepsilon) = \poly(\log(1/\varepsilon))$ for fixed $q \in (0,1)$. In parallel, the Shannon capacity $C_1(q)$ of the single-trace binary deletion channel has been studied extensively via block-boundary genie upper bounds and convex duality~\cite{FertonaniDuman2010,CheraghchiRibeiro2021}, whereas tight finite-$T$ capacity bounds for the multi-trace channel $\Del_q^{\otimes T}$ ($T \ge 2$) beyond the simultaneous-erasure ceiling $C_T(q) \le 1 - q^T$ have remained largely unexplored.
+
+\subsection{Barriers in Prior Lower-Bound Methods and Our New Ingredients}
+
+Two specific technical barriers limited earlier converse arguments for coded trace reconstruction:
+\begin{enumerate}
+  \item \emph{Lossy detour through average-case reconstruction:} Routing through~\cite[Thm.~1.8]{BrakensiekLiSpang2020} passes from a rate-$(1-\varepsilon)$ code to an average-case problem at length $m_{\mathrm{avg}} = \tilde{\Omega}_q(\varepsilon^{-1/2})$, losing a factor of $1/2$ in the effective worst-case blocklength $\log_2 m_{\mathrm{avg}}$, requiring fixed $q \in (0,1)$, yielding only a weak converse (no exponential decay of success probability), and providing no information about the finite-$T$ capacity $C_T(q)$.
+  \item \emph{Failure of combinatorial swap avoidance:} A natural direct attempt tries to force any rate-$(1-\varepsilon)$ code $\cC_n \subseteq \{0,1\}^{km}$ to contain two codewords differing only by swapping a hard length-$m$ pair $(u, v)$ in a single block. This approach fails catastrophically: inside every orbit of $\{u,v\}$-blocks of size $s \ge 1$, retaining only strings of even $\{u,v\}$-parity eliminates \emph{every} single-block swap while keeping at least $2^{km - 1}$ codewords (rate $1 - 1/n$).
+\end{enumerate}
+
+We overcome both barriers by working directly in Shannon theory on the $T$-trace channel $\Del_q^{\otimes T}$ and its length-$m$ block-boundary genie channel $W_{m,T,q} : \{0,1\}^m \to (\{0,1\}^{\le m})^T$:
+\begin{itemize}
+  \item \emph{Partition and hard-pair capacity-deficit reduction with strong converse (Theorem~\ref{thm:capacity-deficit}):} Revealing length-$m$ block boundaries yields $C_T(q) \le \frac{1}{m}C(W_{m,T,q})$. Coarsening the block input alphabet $\{0,1\}^m$ via any partition $\cS = \{S_1,\dots,S_M\}$ and applying the chain rule plus Gibbs' inequality yields $C(W_{m,T,q}) \le \log_2(\sum_{r=1}^M 2^{C(S_r)})$, turning any collection of disjoint hard pairs directly into a capacity deficit $1 - C_T(q)$ without ever requiring Hamming-distance-1 codewords. Moreover, combining Arimoto's R\'enyi-divergence converse~\cite{Arimoto1973} with a suffix-splitting H\"older inequality establishes an exponential strong converse $P_c \le 2^{m - E(\alpha)n}$ ($E(\alpha) > 0$) for every rate $R > \frac{1}{m}C(W_{m,T,q})$.
+  \item \emph{Unified Bhattacharyya/Hellinger reduction (Lemma~\ref{lem:bin-cap} and Theorem~\ref{thm:bhattacharyya}):} Proving the sharp binary-channel bound $C_{\mathrm{bin}}(Q_0, Q_1) \le \min(\TV(Q_0, Q_1), \frac{1}{\ln 2}H^2(Q_0, Q_1))$ and coupling Theorem~\ref{thm:capacity-deficit} with Le~Cam's inequality yields the unconditional closed-form deficit $1 - C_T(q) \ge \frac{2^{-m}}{2m\ln 2}\,\rho^{2T}$ for every distinct pair $(u,v) \in \{0,1\}^m$ with single-trace Bhattacharyya coefficient $\rho = \BC(P_{u,q}, P_{v,q})$. At $m \approx \frac{1}{2}\log_2(1/\varepsilon)$, substituting Chase's peer-reviewed worst-case Hellinger estimate~\cite{Chase2021AIHP} directly recovers $T^*(q,\varepsilon) = \Omega_q(\log^{5/2}(1/\varepsilon)/(\log\log(1/\varepsilon))^7)$ unconditionally—together with an exponential strong converse—with zero reliance on average-case machinery. At $m(\varepsilon) = \lfloor \log_2(1/\varepsilon) - \log_2\log_2(1/\varepsilon) \rfloor$, any single pair with $\TV(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}) \le 1/4$ forces $1 - C_T(q) > \frac{1}{m 2^m} > \varepsilon$, yielding a lossless worst-case-to-coded transfer that immediately upgrades any superpolynomial worst-case trace lower bound into a super-polylogarithmic coded lower bound (Corollary~\ref{cor:conditional}).
+  \item \emph{Exact $m = 2$ characterization and certified finite-$T$ dual bounds (Theorem~\ref{thm:finite-T}):} For $m = 2$, symmetry and inclusion--exclusion yield an exact $(T+2)$-term closed form for $C(W_{2,T,q})$, proving $\frac{1}{2}C(W_{2,T,q}) < 1 - q^T$ strictly for all $T \ge 1$ and $q \in (0,1)$ with an explicit gap and exact asymptotic deficit $(\frac{1}{4}+o_T(1))(2q-q^2)^T$ matched by the single pair $\{01, 10\}$. Exploiting the unordered multiset of $T$ traces as an exact sufficient statistic, Tops{\o}e minimax duality~\cite{Topsoe1967} evaluated with exact integer channel numerators in 40-digit decimal arithmetic certifies $C_2(1/2) \le 0.415518$ ($m=7$), $C_3(1/2) \le 0.575443$ ($m=5$), and $C_4(1/2) \le 0.703948$ ($m=4$), together with positive strong-converse exponents at the erasure thresholds $R = 1 - 2^{-T}$.
+\end{itemize}
+
+Table~\ref{tab:comparison} summarizes how our unconditional and conditional bounds compare with existing results.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Positioning Against Prior Bounds on Coded Trace Reconstruction and Multi-Trace Capacity}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{1.65in}p{1.95in}p{2.30in}@{}}
+\toprule
+\textbf{Regime / Question} & \textbf{Strongest Prior Published Result} & \textbf{This Paper} \\
+\midrule
+High-rate lower bound $T^*(q,\varepsilon)$ (unconditional) & $\Omega_q\!\big(\frac{\log^{5/2}(1/\varepsilon)}{(\log\log(1/\varepsilon))^7}\big)$ via avg.-case reduction~\cite{BrakensiekLiSpang2020,Chase2021AIHP}; weak converse only & Same $\Omega_q\!\big(\frac{\log^{5/2}(1/\varepsilon)}{(\log\log(1/\varepsilon))^7}\big)$ directly from worst-case pairs + exp.\ strong converse (Thm.~\ref{thm:bhattacharyya}) \\
+\addlinespace[4pt]
+High-rate transfer from worst-case hard pairs & Length $\approx \frac{1}{2}\log_2(1/\varepsilon)$ via avg.-case detour, fixed $q$~\cite{BrakensiekLiSpang2020} & Full length $m(\varepsilon) = (1-o(1))\log_2(1/\varepsilon)$, arbitrary $q \to 0$; conditional $T^* > (\log_2(1/\varepsilon))^{c\ln(q^3\ln\log_2(1/\varepsilon))}$ (Cor.~\ref{cor:conditional}) \\
+\addlinespace[4pt]
+Large-$T$ capacity deficit $1 - C_T(q)$ & Simultaneous-erasure ceiling $1 - C_T(q) \ge q^T$ & Unconditional $1 - C_T(q) \ge \frac{2^{-m}}{2m\ln 2}\rho_m(q)^{2T}$ (Thm.~\ref{thm:bhattacharyya}); exact $m=2$ deficit $(\frac{1}{4}+o_T(1))(2q-q^2)^T \gg q^T$ (Thm.~\ref{thm:finite-T}) \\
+\addlinespace[4pt]
+Finite-$T$ upper bounds at $q = 1/2$ & BEC ceiling: $0.7500$ ($T=2$), $0.8750$ ($T=3$), $0.9375$ ($T=4$) & 40-digit certified: $C_2 \le 0.415518$, $C_3 \le 0.575443$, $C_4 \le 0.703948$ + exp.\ strong converse at $1-2^{-T}$ (Thm.~\ref{thm:finite-T}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes channel notation, operational definitions, and distance measures. Section~\ref{sec:deficit} proves the partition and hard-pair capacity-deficit theorem and the exponential Arimoto strong converse (Theorem~\ref{thm:capacity-deficit}). Section~\ref{sec:bhattacharyya} states the sharp binary-channel capacity inequalities (Lemma~\ref{lem:bin-cap}), proves the unified Bhattacharyya/Hellinger reduction and unconditional $\tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ lower bound (Theorem~\ref{thm:bhattacharyya}), and establishes the conditional super-polylogarithmic transfer (Corollary~\ref{cor:conditional}). Section~\ref{sec:finite-T} proves the exact $m = 2$ closed-form characterization, its strict improvement over $1 - q^T$, and the certified $T = 2, 3, 4$ Tops{\o}e dual upper bounds (Theorem~\ref{thm:finite-T}). Section~\ref{sec:conclusion} discusses open problems and remaining gaps. Routine analytic verifications for Lemma~\ref{lem:bin-cap} and the multiset sufficient-statistic certification protocol are deferred to Appendices~\ref{app:hellinger} and~\ref{app:cert}.
+
+\section{Preliminaries and Channel Models}\label{sec:prelim}
+
+Throughout this paper, all entropies $H(\cdot)$, binary entropies $h_2(x) := -x\log_2 x - (1-x)\log_2(1-x)$, mutual informations $I(\cdot;\cdot)$, Kullback--Leibler (KL) divergences $\DKL(\cdot\,\|\,\cdot)$, and R\'enyi divergences $D_\alpha(\cdot\,\|\,\cdot)$ are measured in \emph{bits} ($\log_2$), while $\ln$ denotes the natural logarithm. For a finite alphabet $\cY$ and probability mass functions (PMFs) $P, Q$ on $\cY$, we write:
+\begin{align*}
+\TV(P, Q) &:= \frac{1}{2}\sum_{y\in\cY} |P(y) - Q(y)|,
+\qquad
+\BC(P, Q) := \sum_{y\in\cY} \sqrt{P(y) Q(y)}, \\
+H^2(P, Q) &:= \frac{1}{2}\sum_{y\in\cY} \big(\sqrt{P(y)} - \sqrt{Q(y)}\big)^2 = 1 - \BC(P, Q), \\
+\DKL(P\,\|\,Q) &:= \sum_{y\in\cY} P(y)\log_2\frac{P(y)}{Q(y)}, \\
+D_\alpha(P\,\|\,Q) &:= \frac{1}{\alpha - 1}\log_2 \sum_{y\in\cY} P(y)^\alpha Q(y)^{1-\alpha} \qquad (\alpha > 1).
+\end{align*}
+Recall that $\BC(P^{\otimes T}, Q^{\otimes T}) = \BC(P, Q)^T$ and Le~Cam's inequality~\cite[Lemma~2.3]{Tsybakov2009} states
+\begin{equation}\label{eq:lecam}
+\TV(P, Q) \le \sqrt{1 - \BC(P, Q)^2}.
+\end{equation}
+
+\subsection{The Multi-Trace Binary Deletion Channel}
+
+Fix a deletion probability $q \in (0, 1)$. Given a binary string $x = (x_1, \dots, x_n) \in \{0,1\}^n$, a \emph{trace} $Y \sim \Del_q(x)$ is generated by drawing an i.i.d.\ retention mask $M = (M_1, \dots, M_n) \in \{0,1\}^n$ with $M_i \sim \Bern(1 - q)$ and outputting the subsequence $(x_i : M_i = 1) \in \{0,1\}^{\le n}$ (where $\{0,1\}^{\le n} := \bigcup_{j=0}^n \{0,1\}^j$ includes the empty string $\emptyset$). We denote the resulting output law on $\{0,1\}^{\le n}$ by $P_{x, q}$.
+
+For an integer $T \ge 1$, the $T$-trace binary deletion channel $\Del_q^{\otimes T}$ maps $x \in \{0,1\}^n$ to $T$ independent traces $Y = (Y^{(1)}, \dots, Y^{(T)}) \in (\{0,1\}^{\le n})^T$ distributed according to the product law $P_{x,q}^{\otimes T}$. Its Shannon capacity (in bits per transmitted bit) is
+\begin{equation}\label{eq:CT-def}
+C_T(q) := \limsup_{n \to \infty} \frac{1}{n} \max_{P_{X^n}} I\big(X^n; Y^{(1)}, \dots, Y^{(T)}\big).
+\end{equation}
+Revealing the retention masks $M^{(1)}, \dots, M^{(T)}$ to the decoder reduces $\Del_q^{\otimes T}$ to $n$ independent uses of the $T$-trace erasure channel, which erases a bit if and only if it is deleted in all $T$ traces (probability $q^T$). Data processing therefore yields the \emph{simultaneous-erasure ceiling}
+\begin{equation}\label{eq:erasure-floor}
+C_T(q) \le 1 - q^T \qquad \forall T \ge 1,\; q \in (0,1).
+\end{equation}
+
+\subsection{Coded Trace Reconstruction and Block-Boundary Genie Channels}
+
+A length-$n$ binary code $\cC_n \subseteq \{0,1\}^n$ has rate $R(\cC_n) := \frac{1}{n}\log_2|\cC_n|$. Given a (possibly randomized) $T$-trace decoder $\hat{X}_n : (\{0,1\}^{\le n})^T \times \mathcal{U} \to \cC_n$ using independent randomness $U \in \mathcal{U}$, its average exact recovery probability and average error probability for $X \sim \Unif(\cC_n)$ are
+\[
+P_c(\cC_n, \hat{X}_n) := \Pr\big[\hat{X}_n(Y, U) = X\big],
+\qquad
+\eta_n(\cC_n, \hat{X}_n) := 1 - P_c(\cC_n, \hat{X}_n).
+\]
+Clearly $\eta_n(\cC_n, \hat{X}_n)$ is bounded above by the maximum (worst-case) codeword error probability $\max_{x\in\cC_n} \Pr[\hat{X}_n(Y, U) \ne x \mid X = x]$. A code family $\{\cC_n\}$ is \emph{$T$-trace reconstructible} if there exist decoders $\{\hat{X}_n\}$ with $\eta_n(\cC_n, \hat{X}_n) \to 0$ as $n \to \infty$. For $\varepsilon \in (0, 1)$, define
+\begin{equation}\label{eq:Tstar-def}
+T^*(q, \varepsilon) := \min\Big\{T \in \N : \exists\, \text{$T$-trace reconstructible } \{\cC_n\} \text{ with } \liminf_{n\to\infty} \frac{1}{n}\log_2|\cC_n| \ge 1 - \varepsilon\Big\}.
+\end{equation}
+Because all converse bounds in this paper apply to average error probability, they hold \emph{a fortiori} for codes requiring vanishing worst-case codeword error.
+
+For any integer blocklength $m \ge 1$, define the \emph{length-$m$ block-boundary genie channel}
+\[
+W_{m,T,q} : \{0,1\}^m \longrightarrow \big(\{0,1\}^{\le m}\big)^T,
+\qquad
+W_{m,T,q}(\tilde{y} \mid z) := P_{z,q}^{\otimes T}(\tilde{y}),
+\]
+which is a finite-alphabet discrete memoryless channel (DMC) with Shannon capacity
+\[
+C(W_{m,T,q}) := \max_{P_Z} I(Z; \widetilde{Y}),
+\]
+and for any nonempty subset $S \subseteq \{0,1\}^m$, define its restricted capacity
+\[
+C(S) := \max_{\supp(P_Z) \subseteq S} I(Z; \widetilde{Y}).
+\]
+When $S = \{u, v\}$ is a two-element set, $C(\{u, v\})$ is the binary-input channel capacity $C_{\mathrm{bin}}(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T})$.
+
+\section{Partition Capacity-Deficit Reduction and Exponential Strong Converse}\label{sec:deficit}
+
+We now establish the core structural converse connecting the multi-trace channel capacity $C_T(q)$ and finite-blocklength decoding probability $P_c(\cC_n, \hat{X}_n)$ to the block-genie channel $W_{m,T,q}$ and arbitrary partitions of $\{0,1\}^m$.
+
+\begin{theorem}[Partition Capacity-Deficit Bound and Arimoto Strong Converse]\label{thm:capacity-deficit}
+Fix $q \in (0,1)$ and integers $T, m \ge 1$.
+\begin{enumerate}
+  \item[(a)] \emph{Block-boundary genie bound:} For every $n \ge m$ and every code $\cC_n \subseteq \{0,1\}^n$ with average decoding error $\eta_n \in [0, 1]$ under any randomized $T$-trace decoder,
+  \begin{equation}\label{eq:genie-finite-n}
+  \frac{1}{n}\log_2 |\cC_n| \le \frac{1}{m} C(W_{m,T,q}) + \frac{m}{n} + \eta_n.
+  \end{equation}
+  In particular, $C_T(q) \le \frac{1}{m} C(W_{m,T,q})$, and every rate-$(1-\varepsilon)$ $T$-trace reconstructible code family satisfies $1 - \varepsilon \le C_T(q) \le \frac{1}{m} C(W_{m,T,q})$.
+  \item[(b)] \emph{Partition and disjoint-pair inequality:} For every partition $\cS = \{S_1, \dots, S_M\}$ of $\{0,1\}^m$ into nonempty disjoint subsets,
+  \begin{equation}\label{eq:partition-bound}
+  C(W_{m,T,q}) \le \log_2\!\left(\sum_{r=1}^M 2^{C(S_r)}\right).
+  \end{equation}
+  In particular, for any $K \ge 1$ pairwise disjoint unordered pairs $\{u_1, v_1\}, \dots, \{u_K, v_K\} \subseteq \{0,1\}^m$ ($u_r \ne v_r$) with binary capacities $C_r := C(\{u_r, v_r\})$,
+  \begin{align}\label{eq:pair-deficit}
+  C_T(q) &\le \frac{1}{m} C(W_{m,T,q})
+  \le 1 + \frac{1}{m}\log_2\!\left(1 - 2^{-m}\sum_{r=1}^K \big(2 - 2^{C_r}\big)\right) \nonumber\\
+  &\le 1 - \frac{2^{-m}}{m \ln 2} \sum_{r=1}^K \big(2 - 2^{C_r}\big).
+  \end{align}
+  \item[(c)] \emph{Exponential Arimoto strong converse:} Fix any rate $R > \frac{1}{m} C(W_{m,T,q})$ and any output PMF $Q$ on $(\{0,1\}^{\le m})^T$ satisfying $Q(\tilde{y}) > 0$ whenever $\sum_{x\in\{0,1\}^m} W_{m,T,q}(\tilde{y} \mid x) > 0$. Then for every $\alpha > 1$, every $n \ge m$, every code $\cC_n \subseteq \{0,1\}^n$ with $\frac{1}{n}\log_2 |\cC_n| \ge R$, and every randomized $T$-trace decoder $\hat{X}_n$,
+  \begin{align}\label{eq:strong-converse}
+  P_c(\cC_n, \hat{X}_n) &\le 2^{m - E(\alpha) n}, \nonumber\\
+  E(\alpha) &:= \frac{\alpha - 1}{\alpha}\!\left(R - \frac{1}{m}\max_{x \in \{0,1\}^m} D_\alpha\big(W_{m,T,q}(\cdot \mid x) \,\|\, Q\big)\right).
+  \end{align}
+  With $Q = Q^*$, a capacity-achieving output distribution of $W_{m,T,q}$, one has $\sup_{\alpha > 1} E(\alpha) > 0$, so $P_c(\cC_n, \hat{X}_n)$ decays exponentially in~$n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Write $n = km + \ell$ with $k = \lfloor n/m \rfloor \ge 1$ and $0 \le \ell < m$. For any input distribution $P_X$ on $\{0,1\}^n$, parse $X = (Z_1, \dots, Z_k, R)$ with $Z_j \in \{0,1\}^m$ and $R \in \{0,1\}^\ell$. For each trace $t \in \{1, \dots, T\}$, partition its retention mask $M^{(t)} = (M_1^{(t)}, \dots, M_k^{(t)}, M_R^{(t)})$ accordingly and let $Y_j^{(t)}$ (resp.\ $Y_R^{(t)}$) be the subsequence of $Z_j$ (resp.\ $R$) retained by $M_j^{(t)}$ (resp.\ $M_R^{(t)}$). Then the full trace is the concatenation $Y^{(t)} = Y_1^{(t)} \| \cdots \| Y_k^{(t)} \| Y_R^{(t)}$.
+
+Write $Y := (Y^{(1)}, \dots, Y^{(T)})$, $\widetilde{Y}_j := (Y_j^{(1)}, \dots, Y_j^{(T)})$, and $\widetilde{Y}_R := (Y_R^{(1)}, \dots, Y_R^{(T)})$. Since $Y$ is a deterministic function of $(\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R)$, data processing gives
+\[
+I(X; Y) \le I(X; \widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R)
+= H(\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R) - H(\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R \mid X).
+\]
+Conditioned on $X = (Z_1, \dots, Z_k, R)$, the retention masks across blocks are mutually independent, so $\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R$ are conditionally independent given $X$ with conditional laws $P_{Z_j, q}^{\otimes T}$ and $P_{R, q}^{\otimes T}$. Hence
+\[
+H(\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R \mid X)
+= \sum_{j=1}^k H(\widetilde{Y}_j \mid Z_j) + H(\widetilde{Y}_R \mid R).
+\]
+By subadditivity of discrete entropy, $H(\widetilde{Y}_1, \dots, \widetilde{Y}_k, \widetilde{Y}_R) \le \sum_{j=1}^k H(\widetilde{Y}_j) + H(\widetilde{Y}_R)$, and therefore
+\[
+I(X; Y) \le \sum_{j=1}^k I(Z_j; \widetilde{Y}_j) + I(R; \widetilde{Y}_R) \le k\, C(W_{m,T,q}) + H(R) \le k\, C(W_{m,T,q}) + \ell.
+\]
+Dividing by $n$ and taking $\limsup_{n\to\infty}$ yields $C_T(q) \le \frac{1}{m} C(W_{m,T,q})$.
+
+Now take $X \sim \Unif(\cC_n)$. If $|\cC_n| = 1$,~\eqref{eq:genie-finite-n} is trivial. Otherwise, by the Markov chain $X - Y - (Y, U) - \hat{X}_n$ (since $U$ is independent of $(X, Y)$) and Fano's inequality,
+\[
+H(X \mid Y) = H(X \mid Y, U) \le H(X \mid \hat{X}_n) \le h_2(\eta_n) + \eta_n \log_2(|\cC_n| - 1) \le 1 + \eta_n n.
+\]
+Thus $\log_2|\cC_n| = I(X; Y) + H(X \mid Y) \le k\, C(W_{m,T,q}) + \ell + 1 + \eta_n n$. Dividing by $n$ and noting $k/n \le 1/m$ and $(\ell + 1)/n \le m/n$ establishes~\eqref{eq:genie-finite-n}.
+
+\emph{Part (b):} Fix any input distribution $P_Z$ on $\{0,1\}^m$ and let $W \in \{1, \dots, M\}$ be the deterministic partition index satisfying $Z \in S_W$, with $p_r := \Pr[W = r] = P_Z(S_r)$. By the chain rule,
+\[
+I(Z; \widetilde{Y}) = I(W, Z; \widetilde{Y}) = I(W; \widetilde{Y}) + I(Z; \widetilde{Y} \mid W)
+\le H(W) + \sum_{r : p_r > 0} p_r I(Z; \widetilde{Y} \mid W = r).
+\]
+For each $r$ with $p_r > 0$, $P_{Z \mid W=r}$ is supported on $S_r$ and $P_{\widetilde{Y} \mid Z, W=r} = P_{\widetilde{Y} \mid Z}$, so $I(Z; \widetilde{Y} \mid W = r) \le C(S_r)$. Hence
+\[
+I(Z; \widetilde{Y}) \le \sum_{r : p_r > 0} p_r \!\left(\log_2\frac{1}{p_r} + C(S_r)\right)
+= \sum_{r : p_r > 0} p_r \log_2\frac{2^{C(S_r)}}{p_r}.
+\]
+Setting $S := \sum_{r=1}^M 2^{C(S_r)} > 0$ and applying $\ln t \le t - 1$ for $t > 0$ gives
+\[
+\sum_{r : p_r > 0} p_r \log_2\frac{2^{C(S_r)}}{p_r} - \log_2 S
+= \frac{1}{\ln 2}\sum_{r : p_r > 0} p_r \ln\frac{2^{C(S_r)}/S}{p_r}
+\le \frac{1}{\ln 2}\sum_{r : p_r > 0} \!\left(\frac{2^{C(S_r)}}{S} - p_r\right) \le 0,
+\]
+since $\sum_{r : p_r > 0} 2^{C(S_r)} \le S$ and $\sum_{r : p_r > 0} p_r = 1$. Maximizing over $P_Z$ proves~\eqref{eq:partition-bound}.
+
+Specializing~\eqref{eq:partition-bound} to the partition consisting of $K$ disjoint pairs $S_r = \{u_r, v_r\}$ ($r = 1, \dots, K$) and $2^m - 2K$ singletons (each having $C(\{z\}) = 0$, hence $2^{C(\{z\})} = 1$) gives
+\[
+\sum_{r=1}^M 2^{C(S_r)} = \sum_{r=1}^K 2^{C_r} + (2^m - 2K) = 2^m\!\left(1 - 2^{-m}\sum_{r=1}^K \big(2 - 2^{C_r}\big)\right).
+\]
+Taking $\frac{1}{m}\log_2(\cdot)$ and using $\log_2(1 - t) = \frac{\ln(1-t)}{\ln 2} \le -\frac{t}{\ln 2}$ for $t \in [0, 1)$ yields~\eqref{eq:pair-deficit}.
+
+\emph{Part (c):} Write $W := W_{m,T,q} : \cX \to \cY$ with $\cX = \{0,1\}^m$ and $\cY = (\{0,1\}^{\le m})^T$, and set $D_\alpha^* := \max_{x \in \cX} D_\alpha(W(\cdot \mid x) \,\|\, Q) \ge 0$ (nonnegativity follows from Jensen's inequality on convex $t \mapsto t^\alpha$ under $Q$).
+
+\emph{Step 1 (Product-DMC Arimoto bound):} Let $\mathcal{A} \subseteq \cX^k$ be any nonempty code of size $M = |\mathcal{A}|$, and let $D : \cY^k \to \Delta(\mathcal{A})$ be any randomized decoder for $W^{\otimes k}$. Since $\sum_{z \in \mathcal{A}} D(z \mid y) = 1$ for every $y \in \cY^k$,
+\[
+M \cdot P_c(\mathcal{A}, D) = \sum_{y \in \cY^k} \sum_{z \in \mathcal{A}} W^{\otimes k}(y \mid z) D(z \mid y)
+\le \sum_{y \in \cY^k} \max_{z \in \mathcal{A}} W^{\otimes k}(y \mid z).
+\]
+For every $y \in \cY^k$ with $Q^{\otimes k}(y) > 0$ (all other $y$ have $W^{\otimes k}(y \mid z) = 0$ for all $z$),
+\[
+\max_{z \in \mathcal{A}} W^{\otimes k}(y \mid z)
+\le \left(\sum_{z \in \mathcal{A}} W^{\otimes k}(y \mid z)^\alpha\right)^{1/\alpha}
+= \left[\sum_{z \in \mathcal{A}} W^{\otimes k}(y \mid z)^\alpha Q^{\otimes k}(y)^{1-\alpha}\right]^{1/\alpha} Q^{\otimes k}(y)^{(\alpha - 1)/\alpha}.
+\]
+Summing over $y \in \cY^k$ and applying H\"older's inequality with conjugate exponents $\alpha > 1$ and $\frac{\alpha}{\alpha - 1} > 1$ gives
+\begin{align*}
+M \cdot P_c(\mathcal{A}, D)
+&\le \left(\sum_{z \in \mathcal{A}} \sum_{y \in \cY^k} W^{\otimes k}(y \mid z)^\alpha Q^{\otimes k}(y)^{1-\alpha}\right)^{1/\alpha}
+\left(\sum_{y \in \cY^k} Q^{\otimes k}(y)\right)^{(\alpha - 1)/\alpha} \\
+&= \left(\sum_{z \in \mathcal{A}} \prod_{j=1}^k \sum_{\tilde{y} \in \cY} W(\tilde{y} \mid z_j)^\alpha Q(\tilde{y})^{1-\alpha}\right)^{1/\alpha}
+\le M^{1/\alpha}\, 2^{k \frac{\alpha - 1}{\alpha} D_\alpha^*}.
+\end{align*}
+
+\emph{Step 2 (Suffix splitting for general $n = km + \ell$):} Partition $\cC_n = \bigsqcup_{s \in \{0,1\}^\ell} (\cC_n(s) \times \{s\})$ with $\cC_n(s) \subseteq \cX^k$. Consider an enhanced experiment where the decoder observes the $k$ block trace tuples $(\widetilde{Y}_1, \dots, \widetilde{Y}_k)$ together with the exact trailing suffix $s \in \{0,1\}^\ell$. Given $(\widetilde{Y}_1, \dots, \widetilde{Y}_k, s)$, a randomized decoder can sample $\widetilde{Y}_R \sim P_{s,q}^{\otimes T}$ independently, concatenate to obtain a trace tuple with the exact distribution of $\Del_q^{\otimes T}(X)$, and invoke $\hat{X}_n$. Thus the optimal recovery probability in the enhanced experiment upper-bounds $P_c(\cC_n, \hat{X}_n)$. Applying Step~1 to each nonempty slice $\cC_n(s)$ yields
+\[
+P_c(\cC_n, \hat{X}_n)
+\le \frac{1}{|\cC_n|}\sum_{s \in \{0,1\}^\ell} |\cC_n(s)|\, P_c^{\mathrm{opt}}(\cC_n(s))
+\le \frac{2^{k \frac{\alpha - 1}{\alpha} D_\alpha^*}}{|\cC_n|} \sum_{s \in \{0,1\}^\ell} |\cC_n(s)|^{1/\alpha}.
+\]
+Applying H\"older's inequality over the $2^\ell$ terms (again with exponents $\alpha$ and $\frac{\alpha}{\alpha - 1}$) gives
+\[
+\sum_{s \in \{0,1\}^\ell} |\cC_n(s)|^{1/\alpha}
+\le \left(\sum_{s \in \{0,1\}^\ell} |\cC_n(s)|\right)^{1/\alpha} \big(2^\ell\big)^{(\alpha - 1)/\alpha}
+= |\cC_n|^{1/\alpha}\, 2^{\ell(\alpha - 1)/\alpha}.
+\]
+Using $|\cC_n| \ge 2^{nR}$, $k D_\alpha^* = \frac{n - \ell}{m} D_\alpha^* \le \frac{n}{m} D_\alpha^*$, and $\ell < m$ (with $\frac{\alpha - 1}{\alpha} < 1$) gives
+\[
+P_c(\cC_n, \hat{X}_n)
+\le 2^{-\frac{\alpha - 1}{\alpha}(nR - k D_\alpha^* - \ell)}
+\le 2^{\frac{\alpha - 1}{\alpha} m - E(\alpha) n}
+\le 2^{m - E(\alpha) n}.
+\]
+
+\emph{Step 3 (Positivity of $\sup_{\alpha > 1} E(\alpha)$ at $Q = Q^*$):} By Gallager's DMC capacity theorem~\cite[Thm.~4.5.1]{Gallager1968}, a capacity-achieving input distribution $P_Z^*$ exists and its induced output distribution $Q^*(\tilde{y}) = \sum_x P_Z^*(x) W(\tilde{y} \mid x)$ satisfies $\DKL(W(\cdot \mid x) \,\|\, Q^*) \le C(W)$ for all $x \in \cX$ (hence $Q^*(\tilde{y}) > 0$ on every reachable $\tilde{y}$). Since $\cX$ and $\cY$ are finite, L'H\^opital's rule yields $\lim_{\alpha \to 1^+} D_\alpha(W(\cdot \mid x) \,\|\, Q^*) = \DKL(W(\cdot \mid x) \,\|\, Q^*) \le C(W)$ for each $x \in \cX$, so $\lim_{\alpha \to 1^+} D_\alpha^* = C(W)$. Whenever $R > \frac{1}{m}C(W)$, selecting $\alpha > 1$ sufficiently close to $1$ ensures $\frac{1}{m}D_\alpha^* < R$ and hence $E(\alpha) > 0$.
+\end{IEEEproof}
+
+\begin{remark}[Sublinear Redundancy Regime]
+In the growing-$T$ regime $T = T(n)$ studied in~\cite{CheraghchiGabrysMilenkovicRibeiro2020},~\eqref{eq:genie-finite-n} gives the finite-$n$ redundancy lower bound $n - \log_2|\cC_n| \ge \lfloor n/m \rfloor (m - C(W_{m,T,q})) - 1 - \eta_n n$. When $r = n - \log_2|\cC_n| = o(n)$, this bound remains nontrivial whenever the target error satisfies $\eta_n = o(r/n)$ (for example, inverse-polynomial decoding error).
+\end{remark}
+
+\section{Unified Bhattacharyya/Hellinger Reduction and Worst-Case Transfer}\label{sec:bhattacharyya}
+
+To convert worst-case trace-reconstruction lower bounds into explicit capacity deficits via Theorem~\ref{thm:capacity-deficit}(b), we first record two sharp upper bounds on the capacity of an arbitrary binary-input channel.
+
+\begin{lemma}[Sharp Binary-Channel TV and Hellinger Capacity Bounds]\label{lem:bin-cap}
+For any two probability distributions $Q_0, Q_1$ on a finite set $\cY$, the binary-input channel $0 \mapsto Q_0$, $1 \mapsto Q_1$ satisfies
+\begin{equation}\label{eq:bin-cap}
+C_{\mathrm{bin}}(Q_0, Q_1) := \max_{\pi \in [0,1]} I(B; \widetilde{Y})
+\;\le\; \min\!\left(\TV(Q_0, Q_1),\; \frac{1}{\ln 2} H^2(Q_0, Q_1)\right),
+\end{equation}
+where $B \sim \Bern(\pi)$ and $\widetilde{Y} \mid (B = b) \sim Q_b$. Both bounds are asymptotically sharp: equality holds in the TV bound for $\BEC(1 - \delta)$ at $\pi = 1/2$, and $C_{\mathrm{bin}}(Q_0, Q_1) / H^2(Q_0, Q_1) \to 1/\ln 2$ as $Q_0 \to Q_1$ at $\pi = 1/2$.
+\end{lemma}
+
+The TV bound follows immediately from the mixture decomposition $Q_b = (1-\delta)R + \delta R_b$ with $\delta = \TV(Q_0, Q_1)$, while the Hellinger bound follows from a pointwise inequality established via elementary calculus and Cauchy--Schwarz; the complete proof is given in Appendix~\ref{app:hellinger}.
+
+Combining Theorem~\ref{thm:capacity-deficit} with Lemma~\ref{lem:bin-cap} and Le~Cam's inequality~\eqref{eq:lecam} yields our main unified reduction.
+
+\begin{theorem}[Unified Bhattacharyya/Hellinger Reduction and Unconditional Lower Bound]\label{thm:bhattacharyya}
+Fix $q \in (0, 1)$ and integers $T, m \ge 1$.
+\begin{enumerate}
+  \item[(a)] \emph{Bhattacharyya/Hellinger capacity-deficit bound:} For every pair of distinct words $u, v \in \{0,1\}^m$ with single-trace Bhattacharyya coefficient $\rho := \BC(P_{u,q}, P_{v,q})$,
+  \begin{equation}\label{eq:bhatt-deficit}
+  1 - C_T(q) \;\ge\; 1 - \frac{1}{m} C(W_{m,T,q}) \;\ge\; \frac{2^{-m}}{2 m \ln 2}\, \rho^{2T}.
+  \end{equation}
+  Consequently, for every $\varepsilon \in (0, 1)$,
+  \begin{equation}\label{eq:bhatt-Tstar}
+  T^*(q, \varepsilon) \;\ge\; \max_{m \ge 1} \frac{\ln\!\big(1 / (2 m 2^m \varepsilon \ln 2)\big)}{2 \ln(1 / \rho_m(q))},
+  \qquad
+  \rho_m(q) := \max_{u \ne v \in \{0,1\}^m} \BC(P_{u,q}, P_{v,q}).
+  \end{equation}
+  \item[(b)] \emph{Single-pair TV threshold and lossless worst-case transfer:} If distinct $u, v \in \{0,1\}^m$ satisfy $\TV(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}) \le 1/4$, then
+  \begin{equation}\label{eq:tv-threshold}
+  1 - C_T(q) \;\ge\; 1 - \frac{1}{m} C(W_{m,T,q}) \;>\; \frac{1}{m \cdot 2^m},
+  \end{equation}
+  and $1 - C_T(q) > \frac{2}{m \cdot 2^m}$ whenever $v \ne \bar{u}$ (the bitwise complement of $u$). Moreover, for every $\varepsilon \in (0, 1/4)$, defining the integer blocklength
+  \begin{equation}\label{eq:m-eps}
+  m(\varepsilon) := \big\lfloor \log_2(1/\varepsilon) - \log_2\log_2(1/\varepsilon) \big\rfloor,
+  \end{equation}
+  we have $1 \le m(\varepsilon) < \log_2(1/\varepsilon)$ and $m(\varepsilon) \cdot 2^{m(\varepsilon)} < 1/\varepsilon$; hence any pair $u \ne v \in \{0,1\}^{m(\varepsilon)}$ with $\TV(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}) \le 1/4$ forces $T^*(q, \varepsilon) > T$ and exponential decay of recovery probability for every rate-$(1-\varepsilon)$ code via Theorem~\ref{thm:capacity-deficit}(c).
+  \item[(c)] \emph{Unconditional $\tilde{\Omega}_q(\log^{5/2}(1/\varepsilon))$ lower bound:} For every fixed $q \in (0, 1)$,
+  \begin{equation}\label{eq:chase-lb}
+  T^*(q, \varepsilon) = \Omega_q\!\left(\frac{\log^{5/2}(1/\varepsilon)}{(\log\log(1/\varepsilon))^7}\right)
+  \qquad (\varepsilon \to 0^+),
+  \end{equation}
+  and at or below this trace budget the average recovery probability of every rate-$(1-\varepsilon)$ binary code decays exponentially in $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Apply Theorem~\ref{thm:capacity-deficit}(b) to the single pair $\{u, v\} \subseteq \{0,1\}^m$ ($K = 1$) and invoke Lemma~\ref{lem:bin-cap}:
+\[
+1 - C_T(q) \ge 1 - \frac{1}{m} C(W_{m,T,q}) \ge \frac{2^{-m}}{m \ln 2}\big(2 - 2^{C(\{u,v\})}\big),
+\qquad
+C(\{u, v\}) \le \TV\big(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}\big).
+\]
+By Le~Cam's inequality~\eqref{eq:lecam}, multiplicativity $\BC(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}) = \rho^T$, and the elementary bound $\sqrt{1 - x} \le 1 - x/2$ for $x \in [0, 1]$, the capacity gap $\delta := 1 - C(\{u, v\}) \in [0, 1]$ satisfies
+\[
+\delta \ge 1 - \TV\big(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}\big) \ge 1 - \sqrt{1 - \rho^{2T}} \ge \frac{1}{2}\rho^{2T}.
+\]
+Consider $f(\delta) := 2 - 2^{1 - \delta} = 2(1 - 2^{-\delta})$ on $[0, 1]$. Since $f''(\delta) = -2(\ln 2)^2 2^{-\delta} < 0$, $f$ is concave on $[0, 1]$ with $f(0) = 0$ and $f(1) = 1$, whence $2 - 2^{C(\{u,v\})} = f(\delta) \ge \delta \ge \frac{1}{2}\rho^{2T}$. Substituting this into the display above proves~\eqref{eq:bhatt-deficit}. If a rate-$(1-\varepsilon)$ code family is $T$-trace reconstructible, Theorem~\ref{thm:capacity-deficit}(a) requires $\frac{2^{-m}}{2m\ln 2}\rho^{2T} \le 1 - C_T(q) \le \varepsilon$, i.e., $2T \ln(1/\rho) \ge \ln\frac{1}{2m 2^m \varepsilon \ln 2}$. Maximizing over $m \ge 1$ and pairs $u \ne v$ yields~\eqref{eq:bhatt-Tstar}.
+
+\emph{Part (b):} If $\TV(P_{u,q}^{\otimes T}, P_{v,q}^{\otimes T}) \le 1/4$, then $C(\{u, v\}) \le 1/4$ by Lemma~\ref{lem:bin-cap}, so Theorem~\ref{thm:capacity-deficit}(b) with $K = 1$ gives
+\[
+1 - C_T(q) \ge 1 - \frac{1}{m} C(W_{m,T,q}) \ge \frac{2 - 2^{1/4}}{m \ln 2} \cdot 2^{-m}.
+\]
+Because $(1.3)^4 = 2.8561 > 2$ and $\ln 2 < 0.7$, we have $2 - 2^{1/4} > 2 - 1.3 = 0.7 > \ln 2$ (numerically $(2 - 2^{1/4})/\ln 2 \approx 1.169727 > 1$), proving~\eqref{eq:tv-threshold}. When $v \ne \bar{u}$, the sets $\{u, v\}$ and $\{\bar{u}, \bar{v}\}$ are disjoint (as $u \ne \bar{u}$ and $v \ne \bar{v}$ for $m \ge 1$), and bit-flip symmetry of $\Del_q^{\otimes T}$ gives $C(\{\bar{u}, \bar{v}\}) = C(\{u, v\}) \le 1/4$; applying Theorem~\ref{thm:capacity-deficit}(b) with $K = 2$ doubles the bound to $\frac{2}{m \cdot 2^m}$.
+
+For $\varepsilon \in (0, 1/4)$, put $L := \log_2(1/\varepsilon) > 2$. Then $\log_2 L > 1$, so $m(\varepsilon) = \lfloor L - \log_2 L \rfloor$ satisfies $1 \le m(\varepsilon) < L$ and $2^{m(\varepsilon)} \le 2^{L - \log_2 L} = \frac{1}{\varepsilon L}$. Multiplying gives $m(\varepsilon) 2^{m(\varepsilon)} < L \cdot \frac{1}{\varepsilon L} = \frac{1}{\varepsilon}$, whence~\eqref{eq:tv-threshold} forces $\frac{1}{m(\varepsilon)} C(W_{m(\varepsilon), T, q}) < 1 - \varepsilon$. Theorem~\ref{thm:capacity-deficit}(a) yields $T^*(q, \varepsilon) > T$, and Theorem~\ref{thm:capacity-deficit}(c) yields exponential decay of $P_c(\cC_n, \hat{X}_n)$.
+
+\emph{Part (c):} By Chase's peer-reviewed worst-case Hellinger estimate~\cite[Thm.~1 and Sec.~2]{Chase2021AIHP}, for each fixed $q \in (0, 1)$ there exists a constant $C_q > 0$ such that for all sufficiently large $j \in \N$, the strings $u = (01)^j 1 (01)^{j+1}$ and $v = (01)^{j+1} 1 (01)^j$ of length $m = 4j + 3$ satisfy
+\[
+1 - \rho_m(q) \le H^2(P_{u,q}, P_{v,q}) \le C_q \frac{\log^7 m}{m^{3/2}}.
+\]
+For sufficiently small $\varepsilon > 0$, let $L := \log_2(1/\varepsilon)$ and choose the largest $m \equiv 3 \pmod 4$ with $m \le L/2$, so $m = \frac{1}{2}L - O(1)$ and $1 - \rho_m(q) \le 1/2$. Then $2m 2^m \varepsilon \ln 2 \le (L \ln 2) 2^{-L/2}$, giving
+\[
+\ln\!\left(\frac{1}{2 m 2^m \varepsilon \ln 2}\right) \ge \frac{\ln 2}{2} L - \ln(L \ln 2) = \left(\frac{\ln 2}{2} - o(1)\right) \log_2(1/\varepsilon).
+\]
+Using $-\ln(1 - x) \le 2x$ for all $x \in [0, 1/2]$, we have $2\ln(1/\rho_m(q)) \le 4(1 - \rho_m(q)) \le 4 C_q \frac{\log^7 m}{m^{3/2}}$. Substituting both estimates into~\eqref{eq:bhatt-Tstar} establishes~\eqref{eq:chase-lb}, and whenever $T$ is strictly smaller than the right-hand side of~\eqref{eq:bhatt-Tstar},~\eqref{eq:bhatt-deficit} gives $\frac{1}{m} C(W_{m,T,q}) < 1 - \varepsilon$, triggering the exponential strong converse of Theorem~\ref{thm:capacity-deficit}(c).
+\end{IEEEproof}
+
+\begin{remark}[Exponent Shift Mechanism and Small-Block Behavior]
+Equation~\eqref{eq:bhatt-Tstar} reveals a clean structural law: any worst-case single-trace squared-Hellinger bound of the form $H^2(P_{u,q}, P_{v,q}) = O_q(m^{-a})$ at blocklength $m \approx \frac{1}{2}\log_2(1/\varepsilon)$ translates automatically into $T^*(q, \varepsilon) = \Omega_q(\log^{1+a}(1/\varepsilon))$ without passing through average-case trace reconstruction. This immediately explains the exponent shift $5/4 \mapsto 9/4$ from Holden--Lyons~\cite{HoldenLyons2020} and $3/2 \mapsto 5/2$ from Chase~\cite{Chase2021AIHP}. Note also that at $m = 1$, where $W_{1,T,q}$ is exactly $\BEC(q^T)$, the exact TV evaluation yields $C(W_{1,T,q}) = 1 - q^T$ and $T^*(q,\varepsilon) \ge \log_{1/q}(1/\varepsilon)$ directly, whereas~\eqref{eq:bhatt-deficit} has $\rho_1(q) = q$ and loses a factor of $2$ in the exponent because Le~Cam's bound is conservative when $1 - \TV \ll 1$. For $m \ge 2$ where $1 - \rho_m(q) \ll 1$, however, $\rho_m(q)^{2T}$ is tight up to constant factors in~$T$.
+\end{remark}
+
+\subsection{Conditional Super-Polylogarithmic Lower Bound}
+
+Theorem~\ref{thm:bhattacharyya}(b) shows that any superpolynomial worst-case trace-reconstruction lower bound transfers with zero loss in the leading exponent to high-rate coded trace reconstruction. We state this transfer explicitly as a conditional corollary; its hypotheses match the quantitative hard-pair separation reported in the recent unrefereed preprint~\cite{OpenAI2026}.
+
+\begin{corollary}[Conditional Super-Polylogarithmic Transfer]\label{cor:conditional}
+Fix $q \in (0, 1)$.
+\begin{enumerate}
+  \item[(a)] \emph{Qualitative superpolynomial transfer:} Suppose that for every $K > 0$,
+  \begin{equation}\label{eq:hyp-qual}
+  \lim_{m \to \infty} m^K \min_{u \ne v \in \{0,1\}^m} \TV(P_{u,q}, P_{v,q}) = 0.
+  \end{equation}
+  Then for every $K > 0$, $\lim_{\varepsilon \to 0^+} T^*(q, \varepsilon) / (\log_2(1/\varepsilon))^K = +\infty$; in particular, $T^*(q, \varepsilon) \ne \poly(\log(1/\varepsilon))$.
+  \item[(b)] \emph{Quantitative transfer (including vanishing $q$):} Suppose that for every $c' \in (0, 1/(4\ln 2))$ and every sequence $(m_k, q_k) \in \N \times (0, 1)$ with $m_k \to \infty$ and $q_k^3 \ln m_k \to \infty$, there exist for all sufficiently large $k$ distinct words $u_k, v_k \in \{0,1\}^{m_k}$ such that $\TV(P_{u_k, q_k}^{\otimes T}, P_{v_k, q_k}^{\otimes T}) \le 1/4$ for all integers $T \le m_k^{c' \ln(q_k^3 \ln m_k)}$ (as reported in~\cite{OpenAI2026}). Then:
+  \begin{enumerate}
+    \item[(i)] For every $c \in (0, 1/(4\ln 2))$ and every sequence $(\varepsilon_k, q_k) \in (0, 1/4) \times (0, 1)$ with $\varepsilon_k \to 0$ and $q_k^3 \ln\log_2(1/\varepsilon_k) \to \infty$, for all sufficiently large $k$,
+    \begin{equation}\label{eq:cond-Tstar}
+    T^*(q_k, \varepsilon_k) > \big(\log_2(1/\varepsilon_k)\big)^{c \ln\big(q_k^3 \ln\log_2(1/\varepsilon_k)\big)},
+    \end{equation}
+    with exponential decay of decoding success at or below this trace budget.
+    \item[(ii)] Equivalently, for every fixed $q \in (0, 1)$ and every $\eta > 0$, for all sufficiently large $T$,
+    \begin{equation}\label{eq:cond-deficit}
+    1 - C_T(q) > \exp\!\left(-T^{\frac{4\ln 2 + \eta}{\ln(q^3 \ln T)}}\right) = 2^{-T^{o(1)}}.
+    \end{equation}
+  \end{enumerate}
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+\emph{Part (a):} Fix $K > 0$ and any constant $A > 0$. By~\eqref{eq:hyp-qual}, there exists $m_0$ such that for all $m \ge m_0$ some $u_m \ne v_m \in \{0,1\}^m$ satisfy $\TV(P_{u_m, q}, P_{v_m, q}) \le \frac{1}{4 \cdot 2^K A m^K}$. For all sufficiently small $\varepsilon \in (0, 1/4)$, putting $L := \log_2(1/\varepsilon)$ and $m(\varepsilon)$ as in~\eqref{eq:m-eps}, we have $m(\varepsilon) \ge m_0$ and $m(\varepsilon) \ge L/2$. For every integer $T \le A L^K \le 2^K A \, m(\varepsilon)^K$, subadditivity of TV for product measures gives
+\[
+\TV\big(P_{u_{m(\varepsilon)}, q}^{\otimes T}, P_{v_{m(\varepsilon)}, q}^{\otimes T}\big)
+\le T \cdot \TV\big(P_{u_{m(\varepsilon)}, q}, P_{v_{m(\varepsilon)}, q}\big) \le \frac{1}{4}.
+\]
+By Theorem~\ref{thm:bhattacharyya}(b), $T^*(q, \varepsilon) > A L^K$. Since $A > 0$ was arbitrary, $T^*(q, \varepsilon) / L^K \to +\infty$.
+
+\emph{Part (b)(i):} Put $L_k := \log_2(1/\varepsilon_k) \to \infty$ and $m_k := m(\varepsilon_k) = (1 - o(1)) L_k$. Then $\ln m_k = \ln L_k - o(1)$, $q_k^3 \ln m_k = (1 - o(1)) q_k^3 \ln L_k \to \infty$, and $\ln(q_k^3 \ln m_k) = \ln(q_k^3 \ln L_k) - o(1)$. Fix $c' \in (c, 1/(4\ln 2))$. Since
+\[
+\frac{c' (\ln m_k)\ln(q_k^3 \ln m_k)}{c (\ln L_k)\ln(q_k^3 \ln L_k)} \longrightarrow \frac{c'}{c} > 1,
+\]
+we have $L_k^{c \ln(q_k^3 \ln L_k)} < m_k^{c' \ln(q_k^3 \ln m_k)}$ for all sufficiently large $k$. By the hypothesis, every integer $T \le L_k^{c \ln(q_k^3 \ln L_k)}$ admits a length-$m_k$ pair with $T$-trace TV at most $1/4$, so Theorem~\ref{thm:bhattacharyya}(b) yields~\eqref{eq:cond-Tstar} and exponential decay of recovery probability.
+
+\emph{Part (b)(ii):} Fix $q \in (0, 1)$ and $\eta > 0$. Choose $c \in (0, 1/(4\ln 2))$ with $1/c < 4\ln 2 + \eta/2$, and set $c' := (4\ln 2 + \frac{3\eta}{4})^{-1} < c$. For sufficiently large $T$, define
+\[
+x(T) := \frac{\ln T}{c' \ln(q^3 \ln T)},
+\qquad
+m(T) := \big\lceil e^{x(T)} \big\rceil.
+\]
+Then $\ln m(T) \ge x(T) \to \infty$ and $q^3 \ln m(T) \ge \frac{q^3 \ln T}{c'\ln(q^3 \ln T)}$, so $\ln(q^3 \ln m(T)) \ge (1 - o_T(1))\ln(q^3 \ln T)$ and
+\[
+c (\ln m(T))\ln(q^3 \ln m(T)) \ge \frac{c}{c'}(1 - o_T(1)) \ln T > \ln T
+\]
+for all sufficiently large $T$. Thus $T < m(T)^{c \ln(q^3 \ln m(T))}$, so the hypothesis (with parameter $c$ and constant sequence $q_k \equiv q$) and Theorem~\ref{thm:bhattacharyya}(b) yield $1 - C_T(q) > \frac{1}{m(T) 2^{m(T)}}$. Finally, $m(T) \le T^{\frac{4\ln 2 + 3\eta/4}{\ln(q^3 \ln T)}} + 1$, whence $\ln(m(T) 2^{m(T)}) = (\ln 2 + o_T(1)) m(T) < T^{\frac{4\ln 2 + \eta}{\ln(q^3 \ln T)}}$ for large $T$ because $\exp\!\big(\frac{(\eta/4)\ln T}{\ln(q^3 \ln T)}\big) \to \infty$, proving~\eqref{eq:cond-deficit}.
+\end{IEEEproof}
+
+\section{Exact \texorpdfstring{$m = 2$}{m = 2} Characterization and Certified Finite-\texorpdfstring{$T$}{T} Capacity Bounds}\label{sec:finite-T}
+
+We now turn to the finite-$T$ capacity problem for $\Del_q^{\otimes T}$, establishing an exact closed-form characterization of the $m = 2$ block-boundary genie bound for all $(T, q)$ and certified Tops{\o}e minimax dual bounds for $T = 2, 3, 4$.
+
+\begin{theorem}[Exact $m = 2$ Characterization and Certified Finite-$T$ Upper Bounds]\label{thm:finite-T}
+Fix $q \in (0, 1)$ and an integer $T \ge 1$.
+\begin{enumerate}
+  \item[(a)] \emph{Exact $(T+2)$-term $m = 2$ capacity formula:}
+  \begin{equation}\label{eq:m2-exact}
+  C_T(q) \le \frac{1}{2} C(W_{2,T,q}) = \frac{1}{2} \max_{\alpha \in [0, 1]} I_\alpha(Z; \widetilde{Y}),
+  \end{equation}
+  where, setting $\Delta_T(q) := (2q - q^2)^T - 2q^T + q^{2T}$ and $w_k(\alpha) := \alpha 2^{k-1} + 1 - \alpha$,
+  \begin{align}\label{eq:I-alpha}
+  I_\alpha(Z; \widetilde{Y})
+  &= \big(1 - q^{2T}\big)\big(1 + h_2(\alpha)\big) - (1 - \alpha)\Delta_T(q) \nonumber\\
+  &\quad - 2 \sum_{k=1}^T \binom{T}{k} q^{2T-k}(1-q)^k w_k(\alpha)\,
+  H\!\left(\frac{\alpha 2^{k-1}}{w_k(\alpha)},\, \frac{1-\alpha}{2 w_k(\alpha)},\, \frac{1-\alpha}{2 w_k(\alpha)}\right).
+  \end{align}
+  \item[(b)] \emph{Strict improvement over $1 - q^T$ and exact large-$T$ asymptotics:} For every $T \ge 1$ and $q \in (0, 1)$, $\frac{1}{2} C(W_{2,T,q}) < 1 - q^T$ strictly. Specifically, for every $T \ge 2$ and $q \in (0, 1)$, $\Delta_T(q) > 0$ and
+  \begin{equation}\label{eq:m2-gap}
+  C_T(q) \le (1 - q^T) - \frac{1}{2}\min\!\Big((1 - q^T)^2 \big(1 - h_2(3/4)\big),\; \tfrac{1}{4}\Delta_T(q)\Big).
+  \end{equation}
+  Moreover, applying Theorem~\ref{thm:capacity-deficit}(b) solely to the single pair $\{01, 10\}$ yields the closed-form bound
+  \begin{equation}\label{eq:m2-single-pair}
+  C_T(q) \le 1 + \frac{1}{2}\log_2\!\left(1 - \frac{1}{2}\big(1 - 2^{-(2q - q^2)^T}\big)\right)
+  = 1 - \left(\frac{1}{4} - o_T(1)\right)(2q - q^2)^T,
+  \end{equation}
+  whose deficit decays strictly slower than $q^T$ for every $q \in (0, 1)$ and matches the exact leading asymptotics $1 - \frac{1}{2} C(W_{2,T,q}) = (\frac{1}{4} + o_T(1))(2q - q^2)^T$ as $T \to \infty$, including the constant $1/4$.
+  \item[(c)] \emph{Certified finite-$T$ dual upper bounds at $q = 1/2$ (proved by 40-digit exact-numerator Tops{\o}e duality):} Using the unordered multiset of $T$ traces as an exact sufficient statistic and evaluating Tops{\o}e's minimax dual inequality~\cite{Topsoe1967} with exact integer channel numerators and an exactly normalized positive rational output distribution $Q$ in 40-digit decimal arithmetic (outwardly rounded),
+  \begin{align}\label{eq:certified-half}
+  C_2(1/2) &\le 0.415518 \;\; (m = 7),
+  \qquad
+  C_3(1/2) \le 0.575443 \;\; (m = 5), \nonumber\\
+  C_4(1/2) &\le 0.703948 \;\; (m = 4).
+  \end{align}
+  In particular, $C_2(1/2) < 1/2$, strictly below even the single-trace erasure ceiling. Moreover, evaluating Theorem~\ref{thm:capacity-deficit}(c) at the simultaneous-erasure threshold rates $R = 1 - 2^{-T}$ with the same certified rational output distributions yields exponential strong-converse exponents $E \ge 0.0493$ ($T = 2$), $E \ge 0.0377$ ($T = 3$), and $E \ge 0.0277$ ($T = 4$) bits per channel use.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Put $r := 1 - q$. The single-trace laws $P_{z, q}$ on $\{0, 1\}^2$ are:
+\begin{itemize}
+  \item $z = 00$: $\{00 : r^2,\; 0 : 2qr,\; \emptyset : q^2\}$, and symmetrically for $z = 11$;
+  \item $z = 01$: $\{01 : r^2,\; 0 : qr,\; 1 : qr,\; \emptyset : q^2\}$, and identically on $\{\emptyset, 0, 1\}$ for $z = 10$ (with $10 : r^2$).
+\end{itemize}
+Because $W_{2,T,q}$ is invariant under bitwise complement ($00 \leftrightarrow 11$, $01 \leftrightarrow 10$) and string reversal ($01 \leftrightarrow 10$), concavity of $P_Z \mapsto I(Z; \widetilde{Y})$ implies that the capacity is attained by a symmetric prior $P_Z(00) = P_Z(11) = \frac{\alpha}{2}$, $P_Z(01) = P_Z(10) = \frac{1-\alpha}{2}$ for some $\alpha \in [0, 1]$, with $H(Z) = 1 + h_2(\alpha)$. Partitioning the output space $(\{\emptyset, 0, 1, 00, 01, 10, 11\})^T$ into four disjoint outcome classes evaluates $H(Z \mid \widetilde{Y})$ exactly:
+\begin{enumerate}
+  \item \emph{At least one length-2 trace:} uniquely determines $Z$, contributing $0$ to $H(Z \mid \widetilde{Y})$.
+  \item \emph{All $T$ traces equal to $\emptyset$:} occurs with probability $q^{2T}$ under every input, contributing $q^{2T} H(Z) = q^{2T}(1 + h_2(\alpha))$.
+  \item \emph{Event $\cE_5$ (no length-2 traces, at least one `0' and at least one `1'):} has zero probability under $\{00, 11\}$ and equal probability under $01$ and $10$, so $H(Z \mid \widetilde{Y} = \mathbf{y}) = 1$ bit for every $\mathbf{y} \in \cE_5$. By inclusion--exclusion on $\{\emptyset, 0, 1\}^T$,
+  \begin{align*}
+  \Pr[\cE_5 \mid Z = 01] &= \Pr[\cE_5 \mid Z = 10] \\
+  &= (2qr + q^2)^T - 2(qr + q^2)^T + q^{2T} \\
+  &= (2q - q^2)^T - 2q^T + q^{2T} = \Delta_T(q),
+  \end{align*}
+  contributing $\Pr[\cE_5] = (1 - \alpha)\Delta_T(q)$.
+  \item \emph{Exactly $k \in \{1, \dots, T\}$ traces equal to `0' and $T - k$ equal to $\emptyset$ (and symmetrically for `1'):} there are $\binom{T}{k}$ such tuples. Each tuple has conditional probability $(2qr)^k q^{2(T-k)}$ under $00$, $(qr)^k q^{2(T-k)}$ under $01$ and $10$, and $0$ under $11$. Writing $b_k := (qr)^k q^{2(T-k)} = q^{2T-k}(1-q)^k$, the joint weights of $(00, 01, 10)$ are $\alpha 2^{k-1} b_k$, $\frac{1-\alpha}{2} b_k$, and $\frac{1-\alpha}{2} b_k$, summing to $w_k(\alpha) b_k$.
+\end{enumerate}
+Subtracting $H(Z \mid \widetilde{Y})$ from $H(Z) = 1 + h_2(\alpha)$ (with a factor of $2$ for the symmetric `0'-only and `1'-only classes) yields~\eqref{eq:I-alpha}, and Theorem~\ref{thm:capacity-deficit}(a) gives~\eqref{eq:m2-exact}.
+
+\emph{Part (b):} Couple $\widetilde{Y}$ with the output $\widetilde{Y}_{\BEC}$ of $\BEC(q)^{\otimes T}$ on $Z$ under the same retention masks. Since $\widetilde{Y}$ is a deterministic function of $\widetilde{Y}_{\BEC}$,
+\[
+I_\alpha(Z; \widetilde{Y}_{\BEC}) - I_\alpha(Z; \widetilde{Y}) = H(Z \mid \widetilde{Y}) - H(Z \mid \widetilde{Y}_{\BEC}) \ge 0.
+\]
+For the symmetric prior $P_Z$, direct calculation gives
+\[
+I_\alpha(Z; \widetilde{Y}_{\BEC})
+= (1 - q^T)^2 \big(1 + h_2(\alpha)\big) + 2 q^T (1 - q^T) \cdot 1
+= 2(1 - q^T) - (1 - q^T)^2 \big(1 - h_2(\alpha)\big).
+\]
+For $T \ge 2$, every $\mathbf{y} \in \cE_5$ has $H(Z \mid \widetilde{Y} = \mathbf{y}) = 1$, whereas every erasure pattern in $\BEC(q)^{\otimes T}$ consistent with $\mathbf{y} \in \cE_5$ reveals at least one `0' and one `1' together with their positions, uniquely identifying $Z \in \{01, 10\}$; thus $H(Z \mid \widetilde{Y}_{\BEC}, \widetilde{Y} = \mathbf{y}) = 0$. Hence $H(Z \mid \widetilde{Y}) - H(Z \mid \widetilde{Y}_{\BEC}) \ge \Pr[\cE_5] = (1-\alpha)\Delta_T(q)$, yielding for every $\alpha \in [0, 1]$:
+\[
+\frac{1}{2} I_\alpha(Z; \widetilde{Y})
+\le (1 - q^T) - \frac{1}{2}\Big[(1 - q^T)^2\big(1 - h_2(\alpha)\big) + (1 - \alpha)\Delta_T(q)\Big].
+\]
+Splitting into $\alpha \le 3/4$ (where $1 - \alpha \ge 1/4$) and $\alpha > 3/4$ (where $1 - h_2(\alpha) > 1 - h_2(3/4) > 0$) establishes~\eqref{eq:m2-gap}; note $\Delta_T(q) \ge T(T-1)(qr)^2 q^{2(T-2)} > 0$. For $T = 1$, if $\alpha = 1$ then $\frac{1}{2}I_1(Z; \widetilde{Y}) = \frac{1}{2}(1 - q^2) < 1 - q$; if $\alpha < 1$, then on $\widetilde{Y} = 0$ (probability $qr > 0$), the two erasure patterns $(0, \perp)$ and $(\perp, 0)$ induce distinct posteriors $(\frac{\alpha}{\alpha + (1-\alpha)/2}, \frac{(1-\alpha)/2}{\alpha + (1-\alpha)/2}, 0)$ and $(\frac{\alpha}{\alpha + (1-\alpha)/2}, 0, \frac{(1-\alpha)/2}{\alpha + (1-\alpha)/2})$ over $(00, 01, 10)$, so strict concavity of entropy gives $H(Z \mid \widetilde{Y} = 0) > H(Z \mid \widetilde{Y}_{\BEC}, \widetilde{Y} = 0)$ and hence $\frac{1}{2}C(W_{2,1,q}) < 1 - q$.
+
+Restricted to $\{01, 10\}$, the output laws $P_{01, q}^{\otimes T}$ and $P_{10, q}^{\otimes T}$ coincide identically on all tuples containing no length-2 trace (total probability $(2qr + q^2)^T = (2q - q^2)^T$) and have disjoint supports on all tuples containing at least one $01$ or $10$. Thus the restricted binary channel is isomorphic to $\BEC((2q - q^2)^T)$ with exact capacity $C(\{01, 10\}) = 1 - (2q - q^2)^T$. Plugging this into Theorem~\ref{thm:capacity-deficit}(b) ($m = 2, K = 1$) yields~\eqref{eq:m2-single-pair}. Letting $u := (2q - q^2)^T \to 0$ as $T \to \infty$, we have $1 - 2^{-u} = (\ln 2)u - O(u^2)$ and $-\frac{1}{2}\log_2(1 - \frac{\ln 2}{2}u + O(u^2)) = \frac{1}{4}u + O(u^2)$. Conversely, evaluating~\eqref{eq:I-alpha} at $\alpha = 1/2$ gives
+\[
+1 - \frac{1}{2} I_{1/2}(Z; \widetilde{Y}) = \frac{1}{4}\Delta_T(q) + O\big(T q^T\big) = \frac{1}{4}(2q - q^2)^T + O\big(T q^T\big),
+\]
+because the `0'-only and `1'-only classes have total mass at most $2(qr + q^2)^T = 2q^T = o((2q - q^2)^T)$ (since $2q - q^2 > q$ for all $q \in (0, 1)$). Thus $1 - \frac{1}{2}C(W_{2,T,q}) = (\frac{1}{4} + o_T(1))(2q - q^2)^T$, proving asymptotic tightness including the constant $1/4$.
+
+\emph{Part (c):} The proof via unordered-multiset sufficiency, Tops{\o}e minimax duality~\cite{Topsoe1967}, and exact-numerator 40-digit decimal certification (producing the unrounded values $0.415517432879$, $0.575442161037$, and $0.703947261893$ for $T = 2, 3, 4$, and strong-converse exponents $0.049361$, $0.037733$, and $0.027739$ at $\alpha = 1.32, 1.28, 1.27$) is detailed in Appendix~\ref{app:cert}.
+\end{IEEEproof}
+
+Table~\ref{tab:certified} summarizes the certified bounds at $q = 1/2$ alongside the exact $m = 2$ closed form and the simultaneous-erasure ceiling, while Table~\ref{tab:grid} reports double-precision Blahut--Arimoto dual upper bounds across $q \in \{0.1, \dots, 0.9\}$ for $T = 2$ and $T = 3$.
+
+\begin{table}[!t]
+\centering
+\caption{Certified Finite-$T$ Capacity Upper Bounds and Strong-Converse Exponents at $q = 1/2$ (Outwardly Rounded)}
+\label{tab:certified}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$T$ & BEC Ceiling $1 - 2^{-T}$ & Exact $m = 2$ UB & Certified Dual UB ($m$) & $|\cY_\mu|$ & Strong-Converse $E$ at $R = 1 - 2^{-T}$ \\
+\midrule
+$2$ & $0.750000$ & $0.625916$ & $\mathbf{0.415518}$ ($m = 7$) & $9{,}753$ & $\ge 0.0493$ ($\alpha = 1.32$) \\
+$3$ & $0.875000$ & $0.756755$ & $\mathbf{0.575443}$ ($m = 5$) & $7{,}134$ & $\ge 0.0377$ ($\alpha = 1.28$) \\
+$4$ & $0.937500$ & $0.840357$ & $\mathbf{0.703948}$ ($m = 4$) & $5{,}097$ & $\ge 0.0277$ ($\alpha = 1.27$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Numerical Blahut--Arimoto Dual Upper Bounds on $C_T(q)$ Across $q \in \{0.1, \dots, 0.9\}$ (Double Precision, Dual Gap $< 10^{-6}$)}
+\label{tab:grid}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$q$ & $1 - q^2$ (BEC) & $C_2(q)$ UB ($m = 6$) & $1 - q^3$ (BEC) & $C_3(q)$ UB ($m = 5$) \\
+\midrule
+$0.1$ & $0.990000$ & $0.943061$ & $0.999000$ & $0.988279$ \\
+$0.2$ & $0.960000$ & $0.819066$ & $0.992000$ & $0.930010$ \\
+$0.3$ & $0.910000$ & $0.678917$ & $0.973000$ & $0.826806$ \\
+$0.4$ & $0.840000$ & $0.548802$ & $0.936000$ & $0.701567$ \\
+$0.5$ & $0.750000$ & $0.437403$ & $0.875000$ & $0.575443$ \\
+$0.6$ & $0.640000$ & $0.344410$ & $0.784000$ & $0.459547$ \\
+$0.7$ & $0.510000$ & $0.266543$ & $0.657000$ & $0.356559$ \\
+$0.8$ & $0.360000$ & $0.198036$ & $0.488000$ & $0.264635$ \\
+$0.9$ & $0.190000$ & $0.126126$ & $0.271000$ & $0.171758$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a direct Shannon-theoretic capacity-deficit framework for coded binary trace reconstruction, unifying finite-blocklength strong converses, worst-case Bhattacharyya/Hellinger hard-pair transfers, exact $m = 2$ asymptotics, and certified finite-$T$ Tops{\o}e dual capacity bounds. Three natural problems remain open:
+\begin{enumerate}
+  \item \emph{Exact asymptotic growth of $T^*(q, \varepsilon)$:} Even assuming superpolynomial worst-case trace lower bounds~\cite{OpenAI2026}, a wide gap remains between the conditional lower bound of~\eqref{eq:cond-Tstar} and the best published upper bound $\exp(O_q(\log^{1/3}(1/\varepsilon)))$~\cite{BrakensiekLiSpang2020,HoldenPemantlePeresZhai2020} (or $\exp(\tilde{O}_q(\log^{1/5}(1/\varepsilon)))$ if Rubinstein's average-case algorithm~\cite{Rubinstein2023} is upgraded to the inverse-polynomial failure probability required by~\cite[Thm.~1.4]{BrakensiekLiSpang2020}, where naive repetition and majority voting does not suffice against deterministic bad strings). Closing this gap---including deciding whether quasipolynomial worst-case algorithms~\cite{BurudgunteValiantWang2026} yield quasipolynomial-in-$\log(1/\varepsilon)$ coded-trace complexity $\exp\bigl(O_q((\log\log(1/\varepsilon))^C)\bigr)$ via a rigorous shifted-oracle alignment---remains open.
+  \item \emph{Tight finite-$T$ capacity bounds for $\Del_q^{\otimes T}$:} Extending the multi-trace Tops{\o}e dual certification beyond $m = 7$ ($T = 2$) by exploiting additional run-length or Markov-genie relaxations~\cite{FertonaniDuman2010,CheraghchiRibeiro2021}, and establishing matching lower bounds on $C_T(q)$ via stationary Markov input processes, would narrow the finite-$T$ capacity interval substantially.
+  \item \emph{Multi-pair amplification in the capacity deficit:} Theorem~\ref{thm:capacity-deficit}(b) accommodates $K$ disjoint hard pairs simultaneously, raising the question of whether large structured families of mutually indistinguishable length-$m$ strings can sharpen the prefactor $2^{-m}$ in~\eqref{eq:bhatt-deficit} (note that simple block-concatenation involutions trade the factor $2^{-m}$ for a larger blocklength $K_0 = m 2^m$ and gain at most a constant factor).
+\end{enumerate}
+
+\begin{remark}[Verification Status]
+All proofs in Theorems~\ref{thm:capacity-deficit}--\ref{thm:finite-T}, Lemma~\ref{lem:bin-cap}, and Corollary~\ref{cor:conditional} are self-contained and analytically verified; the exact $m = 2$ formula~\eqref{eq:I-alpha} was cross-checked against brute-force $T$-trace enumeration across $(T, q, \alpha)$ to $< 10^{-12}$, and the finite-$T$ bounds~\eqref{eq:certified-half} and strong-converse exponents in Theorem~\ref{thm:finite-T}(c) were independently certified in 40-digit exact-numerator decimal arithmetic.
+\end{remark}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:bin-cap} (Sharp Binary-Channel Bounds)}\label{app:hellinger}
+
+\begin{IEEEproof}
+Let $B \sim \Bern(\pi)$ ($\pi \in [0, 1]$) with $\widetilde{Y} \mid (B = b) \sim Q_b$.
+
+\emph{1) Total variation bound $I(B; \widetilde{Y}) \le \TV(Q_0, Q_1)$:} Put $\delta := \TV(Q_0, Q_1) \in [0, 1]$. If $\delta = 0$, $Q_0 = Q_1$ so $I(B; \widetilde{Y}) = 0$; if $\delta = 1$, $I(B; \widetilde{Y}) \le H(B) \le 1$. If $\delta \in (0, 1)$, set $m(y) := \min(Q_0(y), Q_1(y))$. From $Q_0(y) + Q_1(y) - |Q_0(y) - Q_1(y)| = 2m(y)$ we obtain $\sum_{y \in \cY} m(y) = 1 - \delta > 0$. Define three PMFs on $\cY$:
+\[
+R(y) := \frac{m(y)}{1 - \delta},
+\qquad
+R_0(y) := \frac{Q_0(y) - m(y)}{\delta},
+\qquad
+R_1(y) := \frac{Q_1(y) - m(y)}{\delta},
+\]
+so $Q_b = (1 - \delta) R + \delta R_b$ for $b \in \{0, 1\}$. On a joint probability space with $E \sim \Bern(\delta)$ independent of $B$, draw $\widetilde{Y} \sim R$ if $E = 0$ and $\widetilde{Y} \sim R_B$ if $E = 1$. Then $(B, \widetilde{Y})$ has the target joint law, and
+\[
+I(B; \widetilde{Y}) \le I(B; \widetilde{Y}, E) = I(B; E) + I(B; \widetilde{Y} \mid E)
+= \delta \cdot I(B; \widetilde{Y} \mid E = 1) \le \delta H(B) \le \delta.
+\]
+Equality holds for $\BEC(1 - \delta)$ at $\pi = 1/2$.
+
+\emph{2) Squared-Hellinger bound $I(B; \widetilde{Y}) \le \frac{1}{\ln 2} H^2(Q_0, Q_1)$:} Write $M(y) := \pi Q_0(y) + (1 - \pi) Q_1(y)$, so
+\[
+(\ln 2)\, I(B; \widetilde{Y})
+= \sum_{y \in \cY} \!\left[\pi Q_0(y)\ln\frac{Q_0(y)}{M(y)} + (1 - \pi) Q_1(y)\ln\frac{Q_1(y)}{M(y)}\right].
+\]
+We claim the pointwise inequality
+\begin{equation}\label{eq:hellinger-pointwise}
+\pi a \ln\frac{a}{\pi a + (1-\pi)b} + (1 - \pi) b \ln\frac{b}{\pi a + (1-\pi)b}
+\le \frac{1}{2}\big(\sqrt{a} - \sqrt{b}\big)^2
+\qquad \forall a, b \ge 0,\; \pi \in [0, 1].
+\end{equation}
+If $a = b = 0$, both sides vanish. If $b = 0 < a$ (symmetrically $a = 0 < b$), the left-hand side equals $a \cdot \pi \ln(1/\pi) \le a/e < a/2$, which is the right-hand side. Assume $a, b > 0$ and $\pi \in (0, 1)$ (as $\pi \in \{0, 1\}$ is trivial). Dividing by $b$ and setting $x := a/b > 0$, define
+\[
+\phi(x) := \frac{1}{2}\big(\sqrt{x} - 1\big)^2 - \left[\pi x \ln\frac{x}{\pi x + 1 - \pi} + (1 - \pi)\ln\frac{1}{\pi x + 1 - \pi}\right].
+\]
+Then $\phi(1) = 0$ and direct differentiation yields
+\[
+\phi'(x) = \frac{1}{2}\!\left(1 - \frac{1}{\sqrt{x}}\right) - \pi \ln\frac{x}{\pi x + 1 - \pi}.
+\]
+Set $u := x^{-1/2} > 0$ and $z := \frac{x}{\pi x + 1 - \pi} = \frac{1}{\pi + (1-\pi)u^2} > 0$. Because $h(z) := \sqrt{z} - z^{-1/2} - \ln z$ satisfies $h(1) = 0$ and $h'(z) = \frac{1}{2z}(\sqrt{z} - z^{-1/2})^2 \ge 0$ for all $z > 0$, we have $\ln z \le \sqrt{z} - z^{-1/2}$ for $z \ge 1$ ($u \le 1$) and $\ln z \ge \sqrt{z} - z^{-1/2}$ for $0 < z \le 1$ ($u \ge 1$). Observe that $\sqrt{z} - z^{-1/2} = \frac{z - 1}{\sqrt{z}} = \frac{(1-\pi)(1 - u^2)}{\sqrt{\pi + (1-\pi)u^2}}$, while by Cauchy--Schwarz and $\pi(1 - \pi) \le 1/4$,
+\begin{align*}
+(1 + u)^2
+&= \left(\frac{1}{\sqrt{\pi}}\sqrt{\pi} + \frac{1}{\sqrt{1-\pi}}\sqrt{1-\pi}\,u\right)^2
+\le \frac{\pi + (1 - \pi)u^2}{\pi(1 - \pi)}, \\
+\frac{\pi(1 - \pi)(1 + u)}{\sqrt{\pi + (1 - \pi)u^2}}
+&\le \sqrt{\pi(1 - \pi)} \le \frac{1}{2}.
+\end{align*}
+Consequently, for $x \ge 1$ ($u \le 1$, $1 - u \ge 0$), $\pi \ln z \le \frac{\pi(1-\pi)(1+u)}{\sqrt{\pi + (1-\pi)u^2}}(1 - u) \le \frac{1}{2}(1 - u)$, giving $\phi'(x) \ge 0$; for $0 < x \le 1$ ($u \ge 1$, $1 - u \le 0$), the inequalities reverse, giving $\phi'(x) \le 0$. Thus $\phi(x) \ge \phi(1) = 0$ for all $x > 0$, proving~\eqref{eq:hellinger-pointwise}. Summing~\eqref{eq:hellinger-pointwise} over $y \in \cY$ and dividing by $\ln 2$ establishes $I(B; \widetilde{Y}) \le \frac{1}{\ln 2} H^2(Q_0, Q_1)$. Expanding around $Q_0 = Q_1$ at $\pi = 1/2$ shows $I(B; \widetilde{Y}) / H^2(Q_0, Q_1) \to 1/\ln 2$.
+\end{IEEEproof}
+
+\section{Multiset Sufficiency and 40-Digit Tops{\o}e Dual Certification}\label{app:cert}
+
+We detail the exact sufficient-statistic reduction and certified numerical procedure proving Theorem~\ref{thm:finite-T}(c).
+
+\emph{1) Exact multiset sufficiency:} For any ordered trace tuple $\mathbf{y} = (y^{(1)}, \dots, y^{(T)}) \in (\{0,1\}^{\le m})^T$, let $\mu(\mathbf{y})$ denote its unordered multiset (canonically represented as a sorted $T$-tuple) and $N(\mu) := T! / \prod_s c_s(\mu)!$ be the number of distinct permutations of $\mu$, where $c_s(\mu)$ is the multiplicity of string $s$ in $\mu$. Since $P_{z,q}^{\otimes T}(\mathbf{y}) = \prod_{t=1}^T P_{z,q}(y^{(t)})$ depends only on $\mu(\mathbf{y})$, conditioned on $\mu(\widetilde{Y}) = \mu$ the ordered tuple $\widetilde{Y}$ is uniform over all $N(\mu)$ permutations of $\mu$, independently of $Z$. Therefore the compressed channel $W_{m,T,q}^\mu(\mu \mid z) := N(\mu)\prod_{t=1}^T P_{z,q}(y^{(t)})$ satisfies $I(Z; \widetilde{Y}) = I(Z; \mu(\widetilde{Y}))$ identically for every input distribution $P_Z$, and $D_\alpha(W_{m,T,q}(\cdot \mid z) \,\|\, Q) = D_\alpha(W_{m,T,q}^\mu(\cdot \mid z) \,\|\, Q^\mu)$ for every permutation-invariant output PMF $Q$. This compression reduces the output alphabet dramatically (for example, from $255^2 = 65{,}025$ ordered pairs to $9{,}753$ reachable multisets at $m = 7, T = 2$).
+
+\emph{2) Tops{\o}e minimax dual inequality:} For any finite-alphabet channel $W : \cX \to \cY$, any input PMF $P_X$, and any output PMF $Q$ with $\supp(W(\cdot \mid x)) \subseteq \supp(Q)$ for all $x \in \cX$, Tops{\o}e's identity~\cite{Topsoe1967} states
+\[
+I(X; Y) = \sum_{x \in \cX} P_X(x)\, \DKL\big(W(\cdot \mid x) \,\|\, Q\big) - \DKL(P_Y \,\|\, Q)
+\le \max_{x \in \cX} \DKL\big(W(\cdot \mid x) \,\|\, Q\big).
+\]
+Hence every valid normalized output distribution $Q$ yields a mathematically rigorous upper bound $C_T(q) \le \frac{1}{m}\max_{x \in \{0,1\}^m} \DKL(W_{m,T,q}^\mu(\cdot \mid x) \,\|\, Q)$, independent of how $Q$ was heuristically constructed.
+
+\emph{3) Exact-numerator 40-digit certification at $q = 1/2$:} At $q = 1/2$, every single-trace transition probability $P_{z, 1/2}(y)$ is an exact dyadic rational $a_{z, y} / 2^m$ with $a_{z, y} \in \N$, so every multiset transition probability equals $W_{m,T,1/2}^\mu(\mu \mid x) = c_{x, \mu} / 2^{mT}$ with exact integer numerator $c_{x, \mu} \in \N$ verified to satisfy $\sum_\mu c_{x, \mu} = 2^{mT}$ for every $x \in \{0,1\}^m$. After computing an approximate capacity-achieving input PMF via Blahut--Arimoto iteration, we quantize the input weights to strictly positive integers $p_x := \max(1, \operatorname{round}(10^{12} \hat{P}_X(x)))$ with sum $S := \sum_{x \in \{0,1\}^m} p_x$ and define the exact rational output distribution
+\[
+Q(\mu) := \frac{q_\mu}{S \cdot 2^{mT}},
+\qquad
+q_\mu := \sum_{x \in \{0,1\}^m} p_x c_{x, \mu} \in \N,
+\]
+verifying in exact integer arithmetic that $\sum_\mu q_\mu = S \cdot 2^{mT}$ and $q_\mu \ge 1$ on every reachable multiset $\mu$. Finally, we evaluate
+\[
+\frac{1}{m} \max_{x \in \{0,1\}^m} \frac{1}{2^{mT}\ln 2} \sum_{\mu : c_{x,\mu} > 0} c_{x,\mu} \ln\!\left(\frac{c_{x,\mu} S}{q_\mu}\right)
+\]
+and the R\'enyi divergence $D_\alpha(W_{m,T,1/2}^\mu(\cdot \mid x) \,\|\, Q)$ in 40-digit decimal floating-point arithmetic. Since each row sum has fewer than $10^4$ terms and every decimal operation has relative error $< 10^{-39}$, the accumulated rounding error is bounded by $< 10^{-33}$, over $25$ orders of magnitude smaller than the outward-rounding margin ($> 5 \times 10^{-7}$ for capacities and $> 3 \times 10^{-5}$ for strong-converse exponents). This rigorously certifies the bounds in~\eqref{eq:certified-half} and Table~\ref{tab:certified}. As a sanity check at $T = 1, q = 1/2$, the identical code recovers $\frac{1}{2}C(W_{2,1,1/2}) = 0.4152410$ and $\frac{1}{4}C(W_{4,1,1/2}) = 0.3323413$, matching the single-trace block-genie benchmarks of Fertonani and Duman~\cite{FertonaniDuman2010}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and 40-digit exact-numerator numerical cross-checks by independent AI
+referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

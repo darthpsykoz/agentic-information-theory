@@ -48,7 +48,7 @@ Prepared with the assistance of AI research agents and cross-checked by independ
 reproducible exact finite consistency checks accompany the preprint, while Lean~4 formalization
 is ongoing.
 Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/boolean-external-ic-separation.html};
-source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
 }
 
 \markboth{Exponential Separation of Communication and External Information}{Exponential Separation of Communication and External Information}
@@ -505,7 +505,7 @@ Since $\frac{15}{32}(1 - \frac{3}{256} - \frac{1}{4}) = \frac{2835}{8192} > \fra
 \begin{IEEEproof}[Proof of Theorem~\ref{thm:lift}]
 Let $\tau$ be the deterministic length-$D$ protocol from Lemma~\ref{lem:hit}. We construct the following public-coin randomized search protocol for $V$ with local outputs, using shared randomness independent of $(x,y) \sim \eta$:
 \begin{enumerate}
-  \item \emph{Shared randomness:} Draw independent uniform tables $U, W \sim \Unif(\Omega^n)$, a uniform sender bit $c \in \{\mathrm{A}, \mathrm{B}\}$, a uniform slot index $s \in [B]$, and a uniformly random hash function $h : [n] \to \{0,1\}^{4H+2}$ (or any pairwise-independent family of hash functions $[n] \to \{0,1\}^{4H+2}$).
+  \item \emph{Randomness:} Alice draws $U \sim \Unif(\Omega^n)$ privately and Bob draws $W \sim \Unif(\Omega^n)$ privately (independently of each other and of $(x,y)$); shared public randomness draws a uniform sender bit $c \in \{\mathrm{A}, \mathrm{B}\}$, a uniform slot index $s \in [B]$, and a uniformly random hash function $h : [n] \to \{0,1\}^{4H+2}$ (or any pairwise-independent family of hash functions $[n] \to \{0,1\}^{4H+2}$).
   \item \emph{Simulation ($D$ bits):} Alice and Bob execute the deterministic protocol $\tau((x,U),(y,W))$, exchanging $D$ bits to obtain transcript $T \in \{0,1\}^D$.
   \item \emph{Local decomposition ($0$ bits):} Using only $(x, T, U)$, Alice computes $A_{x,T}$ and its density $\alpha_{x,T}$; if $\alpha_{x,T} \ge 2^{-D-8}$ and $U \notin R_{x,T}$, she identifies her unique piece $P_{x,T,a}$ containing $U$ and computes its ordered fixed set $J_F$ ($|J_F| \le B$) and heavy-coordinate list $P_F$ ($|P_F| < 2^{4H}$). Symmetrically, using only $(y, T, W)$, Bob computes $J_G$ and $P_G$ when his side is not discarded. Neither party uses the other's input or table during this step.
   \item \emph{Asymmetric small-side guessing and hashing ($4H+2$ bits):} The party designated by $c$ acts as the \emph{sender} and the other as the \emph{receiver}. If the sender's side is undiscarded and $s \le |J_{\mathrm{sender}}|$, the sender sets $i^* \in [n]$ to be the $s$-th element of $J_{\mathrm{sender}}$; otherwise the sender sets $i^* := 1$ (a fixed default). The sender outputs $i^*$ locally and transmits the $(4H+2)$-bit digest $m := h(i^*)$ to the receiver.

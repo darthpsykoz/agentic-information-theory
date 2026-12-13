@@ -1,0 +1,893 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Product Bounds, Noncommutative Repetition, and Petz Chi-Squared Tensorization Boundaries for Quantum Strong Data-Processing Inequalities},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum strong data-processing inequality, contraction coefficients, Umegaki relative entropy, percolation bound, Petz monotone metrics, quantum chi-squared divergence, tensorization}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ketbra}[2]{|#1\rangle\langle #2|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\SLD}{\mathrm{SLD}}
+\newcommand{\RLD}{\mathrm{RLD}}
+\newcommand{\BKM}{\mathrm{BKM}}
+\newcommand{\WY}{\mathrm{WY}}
+\newcommand{\Geom}{\mathrm{Geom}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\BEC}{\mathrm{BEC}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\prodref}{\mathrm{prod}}
+\emergencystretch=1.5em
+
+\title{Product Bounds, Noncommutative Repetition, and Petz Chi-Squared Tensorization Boundaries for Quantum Strong Data-Processing Inequalities}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were audited and
+cross-checked with high-precision numerical computations by independent agents, while formal
+Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/quantum-sdpi-product-boundaries.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Quantum SDPI Product Bounds and Petz Chi-Squared Boundaries}{Quantum SDPI Product Bounds and Petz Chi-Squared Boundaries}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+While classical parallel channels obey the Polyanskiy--Wu site-percolation bound $\eta_{\mathrm{KL}}(W_1 \otimes W_2) \le 1 - (1 - \eta_{\mathrm{KL}}(W_1))(1 - \eta_{\mathrm{KL}}(W_2))$, the general quantum percolation conjecture $\eta_D(\mathcal{N}_1 \otimes \mathcal{N}_2) \le 1 - (1 - \eta_D(\mathcal{N}_1))(1 - \eta_D(\mathcal{N}_2))$ for two arbitrary fully quantum channels under Umegaki relative entropy remains open. This paper establishes the sharp surrounding product bounds, noncommutative repetition lower bounds, and local Petz $\chi^2_\kappa$-tensorization boundaries. In Part~I, we prove the percolation bound whenever one factor is quantum--classical, extend the Ordentlich--Polyanskiy binary reduction to quantum outputs to obtain tight erasure-product bounds attaining equality for all classical--quantum and unital qubit channels (including exact attainment of the erasure--depolarizing bound), and exhibit a Bell-state obstruction to conditional strong data processing with quantum side information. We further prove a universal noncommutative repetition lower bound $\eta_D(\mathcal{N}^{\otimes n}) \ge F(f_n(F^{-1}(c(\mathcal{N}))))$ via a non-Hermitian operator-monotone differential inequality, and derive the exact $n$-copy value on pure binary classical--quantum channels, showing that the classical odds bound $f_n(\eta_D)$ fails for quantum outputs while our transformed bound is asymptotically sharp to subleading logarithmic order. In Part~II, we prove exact fixed-product-reference $\chi^2_\kappa$-tensorization for every symmetric Petz monotone metric whenever either one input marginal is maximally mixed or one output marginal is flat on its support, and show that dropping these conditions breaks global product-reference tensorization for the symmetric logarithmic derivative (SLD) metric and fixed-reference tensorization for the Wigner--Yanase metric on two amplitude-damping qubits, leaving the Bogoliubov--Kubo--Mori (BKM) metric as the sharpest surviving candidate above the geometric mean.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Strong data-processing inequalities, quantum contraction coefficients, Umegaki relative entropy, percolation bound, Petz monotone metrics, quantum $\chi^2$-divergence, tensorization, amplitude-damping channel.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{S}{trong} data-processing inequalities (SDPIs) sharpen the monotonicity of statistical divergences under noisy channels and underpin mixing-time estimates, fault-tolerant computation, private communication, and capacity approximations~\cite{PolyanskiyWu2017,HiaiRuskai2016,HircheRouzeStilckFranca2022,NuradhaWilde2025}. For a finite-dimensional quantum channel (completely positive trace-preserving map) $\cN : \cL(\cH_A) \to \cL(\cH_B)$, the global Umegaki relative-entropy contraction coefficient is
+\begin{equation}\label{eq:eta-D-def}
+\eta_D(\cN) := \sup_{\substack{\rho, \sigma \in \cS(\cH_A) \\ 0 < D(\rho \,\|\, \sigma) < \infty}}
+\frac{D\bigl(\cN(\rho) \,\|\, \cN(\sigma)\bigr)}{D(\rho \,\|\, \sigma)},
+\end{equation}
+where $D(\rho \,\|\, \sigma) := \Tr[\rho(\log \rho - \log \sigma)]$ whenever $\supp(\rho) \subseteq \supp(\sigma)$. A central question in quantum Shannon theory is how $\eta_D$ and its infinitesimal Petz $\chi^2_\kappa$-counterparts behave under tensor products $\cN_1 \otimes \cN_2$.
+
+A crucial structural distinction separates the \emph{fixed-product-reference} regime from the \emph{global} regime. For classical channels $W_1, W_2$, Ahlswede and G\'acs~\cite{AhlswedeGacs1976} and Polyanskiy and Wu~\cite{PolyanskiyWu2017} showed that the input-dependent coefficient $\eta_{\KL}(W, Q)$ tensorizes over product reference distributions $Q_1 \otimes Q_2$:
+\begin{equation}\label{eq:classical-prod-ref}
+\eta_{\KL}(W_1 \otimes W_2, Q_1 \otimes Q_2) = \max\bigl\{\eta_{\KL}(W_1, Q_1),\; \eta_{\KL}(W_2, Q_2)\bigr\}.
+\end{equation}
+By contrast, the \emph{global} coefficient $\eta_{\KL}(W_1 \otimes W_2)$ allows correlated reference distributions $Q_{12}$ (such as a repetition code), so the naive maximum identity $\eta_D(\cN_1 \otimes \cN_2) = \max\{\eta_D(\cN_1), \eta_D(\cN_2)\}$ fails already classically: for erasure channels $\eta_D(\cE_e^{\otimes n}) = 1 - e^n$~\cite[Lemma~3.10]{HircheRouzeStilckFranca2022}, and for binary symmetric channels $\eta_{\KL}(\BSC_\delta^{\otimes n}) \to 1$ exponentially~\cite{PolyanskiyWu2017}. Instead, the sharp classical product law for the global coefficient is the Polyanskiy--Wu site-percolation bound~\cite[Thm.~5 and Cor.~6]{PolyanskiyWu2017}:
+\begin{equation}\label{eq:quantum-percolation}
+\eta_D(\cN_1 \otimes \cN_2) \le 1 - \bigl(1 - \eta_D(\cN_1)\bigr)\bigl(1 - \eta_D(\cN_2)\bigr).
+\end{equation}
+
+We emphasize upfront that the general \textbf{quantum percolation conjecture}~\eqref{eq:quantum-percolation} for two arbitrary fully quantum channels $\cN_1, \cN_2$ remains \textbf{open}. The classical proof of~\eqref{eq:quantum-percolation} relies on conditioning on the output of one channel and invoking a conditional SDPI; when both channel outputs are quantum, quantum side information obstructs this step.
+
+\subsection{Prior Art and Specific Technical Barriers}
+
+Existing literature establishes four pillars framing both the global product problem and the fixed-product-reference problem:
+\begin{itemize}
+  \item \emph{Global product bounds for $\eta_D$:} Polyanskiy and Wu~\cite{PolyanskiyWu2017} proved~\eqref{eq:quantum-percolation} for all classical channels and derived repetition lower bounds for $\BSC_\delta^{\otimes n}$. Ordentlich and Polyanskiy~\cite{OrdentlichPolyanskiy2022} proved that classical $\eta_{\KL}(W)$ is achieved on binary inputs. In the quantum domain, Hirche, Rouz\'e, and Stilck Fran\c{c}a~\cite[Lemmas~3.9--3.10 and eq.~(3.56)]{HircheRouzeStilckFranca2022} proved~\eqref{eq:quantum-percolation} when one factor is a quantum erasure channel $\cE_e$, computed $\eta_D(\cE_e^{\otimes n}) = 1 - e^n$, and derived the upper bound $\eta_D(\cE_{1/2} \otimes \cD_p) \le \frac{1}{2} + \frac{1}{2}(1-p)^2$ without matching lower bounds. Recently, Hirche, George, Nuradha, and Wilde~\cite{HircheGeorgeNuradhaWilde2026} introduced conditional contraction coefficients for quantum networks and obtained repeated-depolarizing lower bounds. However, no general percolation bound for quantum--classical (qc) factors, no quantum-output binary reduction, and no universal noncommutative repetition lower bound were known.
+  \item \emph{Local $\chi^2_\kappa$ metrics and fixed-product-reference tensorization:} Petz~\cite{Petz1996} classified monotone Riemannian metrics via symmetric operator-monotone functions $\kappa$, inducing quantum $\chi^2_\kappa$-divergences~\cite{LesniewskiRuskai1999,TemmeKastoryanoRuskaiWolfVerstraete2010} ordered by their operator means:
+  \begin{equation}\label{eq:petz-order}
+  m_{\RLD} \le m_{\Geom} \le m_{\BKM} \le m_{\WY} \le m_{\SLD}.
+  \end{equation}
+  By Lesniewski--Ruskai~\cite{LesniewskiRuskai1999} and Hiai--Ruskai~\cite{HiaiRuskai2016}, the global Umegaki constant coincides with the global Bogoliubov--Kubo--Mori (BKM) constant: $\eta_D(\cN) = \eta_{\chi^2_{\BKM}}(\cN)$. For fixed product references $\sigma_1 \otimes \sigma_2$, Cao and Lu~\cite{CaoLu2019} proved exact tensorization for the geometric metric $\chi^2_{\Geom}$ ($\kappa_{1/2}(x) = \sqrt{x}$) across all quantum channels, and for $\kappa \ge \kappa_{1/2}$ on qc channels. Related complete entropic inequalities for quantum Markov semigroups were studied by Gao and Rouz\'e~\cite{GaoRouze2022}.
+  \item \emph{Recent counterexamples to quantum tensorization:} Very recently, Cao~\cite{Cao2026} established two landmark negative results. First, \cite[Prop.~2]{Cao2026} disproved fixed-reference $\chi^2_\kappa$-tensorization at the lower endpoint $m_{\RLD}(a,b) = \frac{2ab}{a+b}$ ($\kappa_0(x) = \frac{1}{2}(1+x^{-1})$) and on a neighborhood $[0, \alpha^*)$ in the mean-$\alpha$ family, using the qubit amplitude-damping channel $\cA_\gamma$ and diagonal states $\sigma_p = \diag(1-p, p)$ with $p < 1/2$. Because $\lim_{p \to 0^+} \eta_{\chi^2_{\RLD}}(\cA_\gamma, \sigma_p) = 1$, that construction breaks fixed-reference tensorization but does \emph{not} violate the \emph{global} product-reference identity $\sup_{\sigma_1,\sigma_2}\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2) = \max\{\eta_{\chi^2_\kappa}(\cN_1), \eta_{\chi^2_\kappa}(\cN_2)\}$. Second, \cite[Prop.~4]{Cao2026} disproved fixed-product-reference Umegaki tensorization $\eta_D(\cN \otimes \overline{\cN}, \widehat{\sigma}_\epsilon \otimes \widehat{\sigma}_\epsilon)$ via high-dimensional channels $\cH_{N+1} \to \cH_N$ built from Hastings-type channels violating minimum-output-entropy additivity at a parameterized full-rank state $\widehat{\sigma}_\epsilon$.
+\end{itemize}
+
+Four specific technical barriers left major gaps in this picture:
+\begin{enumerate}
+  \item Extending~\eqref{eq:quantum-percolation} beyond erasure factors requires clarifying exactly where quantum side information breaks the classical conditioning proof.
+  \item For repetition lower bounds on noncommuting outputs, the classical odds bound $f_n(\eta) = \frac{n\eta}{1+(n-1)\eta}$ fails under Jensen's inequality in the integral representation of the BKM Hessian, leaving open whether $f_n(\eta_D)$ even holds for classical--quantum (cq) channels.
+  \item For general symmetric Petz metrics $\kappa \neq \kappa_{1/2}$, no general structural criterion explained which product references $(\sigma_1, \sigma_2)$ enforce universal tensorization across arbitrary non-unital, possibly rank-deficient channels, nor whether fixed-reference failure at the upper endpoints of~\eqref{eq:petz-order} can break \emph{global} product-reference tensorization.
+  \item Between $m_{\Geom}$ (which tensorizes~\cite{CaoLu2019}) and $m_{\SLD}$, the fate of Wigner--Yanase ($m_{\WY}$) and BKM ($m_{\BKM}$) under fixed product references remained uncharted.
+\end{enumerate}
+
+\subsection{Summary of Contributions}
+
+We resolve each of these four barriers in two cohesive parts:
+
+\textbf{Part~I (Global Relative-Entropy Contraction $\eta_D$ for Product Channels):}
+\begin{itemize}
+  \item \emph{QC--quantum percolation, quantum-output binary reduction, and erasure-product equality (Theorem~\ref{thm:qc-erasure} and Proposition~\ref{prop:bell-obstruction}):} We prove~\eqref{eq:quantum-percolation} whenever one factor $\cM$ is a quantum--classical channel and $\cN$ is an arbitrary finite-dimensional quantum channel. Extending Ordentlich--Polyanskiy's extreme-point binary reduction~\cite{OrdentlichPolyanskiy2022} to quantum outputs yields the sharp sandwich
+  \[
+  1 - e + e\,c(\cN) \le \eta_D(\cE_e \otimes \cN) \le 1 - e + e\,\eta_D(\cN)
+  \]
+  (and identically for $\BEC_e \otimes \cN$), where $c(\cN)$ restricts~\eqref{eq:eta-D-def} to commuting input pairs. Both bounds coincide for every classical, cq, and unital qubit channel, yielding $\eta_D(\cE_e \otimes \cD_p) = \eta_D(\BEC_e \otimes \cD_p) = 1 - e + e(1-p)^2$ and attaining exact equality in~\cite[eq.~(3.56)]{HircheRouzeStilckFranca2022}. Conversely, Proposition~\ref{prop:bell-obstruction} exhibits an explicit Bell-state counterexample ($I(U; B_2 \mid B_1) = \frac{5}{8}\log_2 5 - \frac{3}{4}\log_2 3 > \frac{1}{4} = \eta_D(\cD_{1/2})$) showing that the classical conditional-SDPI step fails with quantum side information.
+  \item \emph{Universal noncommutative repetition lower bound and pure-binary cq sharpness separation (Theorem~\ref{thm:repetition} and Proposition~\ref{prop:hetero-odds}):} Using a non-Hermitian Kubo--Ando differential inequality and a single-crossing integral comparison, we prove that for every finite-dimensional channel $\cN$ and $n \ge 1$,
+  \[
+  \eta_D(\cN^{\otimes n}) \ge c(\cN^{\otimes n}) \ge F\bigl(f_n(F^{-1}(c(\cN)))\bigr),
+  \]
+  where $f_n(x) = \frac{nx}{1+(n-1)x}$ and $F(s) = \int_0^1 \frac{s}{1 - (1-s)u^2}\dd u$. For heterogeneous products of unital qubit channels, Proposition~\ref{prop:hetero-odds} establishes the stronger odds-additive bound $\frac{\eta_D(\bigotimes_i \cN_i)}{1 - \eta_D(\bigotimes_i \cN_i)} \ge \sum_i \frac{\eta_D(\cN_i)}{1 - \eta_D(\cN_i)}$. Crucially, we derive the exact $n$-copy value $\eta_D(\cN_c^{\otimes n}) = F(1 - c^{2n})$ for the pure-binary cq channel $\cN_c$ with overlap $c \in (0,1)$, demonstrating at $c = 0.95$ that $\eta_D(\cN_{0.95}^{\otimes 2}) \approx 0.305327 < 0.316496 \approx f_2(\eta_D(\cN_{0.95}))$: the classical odds bound \emph{fails} even for cq channels, while our transformed bound $F(f_n(F^{-1}(c(\cN))))$ matches $\eta_D(\cN_c^{\otimes n})$ to leading and subleading logarithmic order $\frac{n\delta}{2}\log\frac{4}{n\delta}$ as $\delta = 1 - c^2 \to 0^+$.
+\end{itemize}
+
+\textbf{Part~II (Sharp Boundaries of Product-Reference Petz $\chi^2_\kappa$-Tensorization):}
+\begin{itemize}
+  \item \emph{Half-tracial and dual output-tracial tensorization (Theorem~\ref{thm:half-tracial}):} For \emph{every} symmetric Petz monotone metric $\kappa$ and \emph{all} finite-dimensional channels $\cN_1, \cN_2$ (without unitality or full-rank output assumptions), exact product-reference tensorization $\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2) = \max\{\eta_{\chi^2_\kappa}(\cN_1, \sigma_1), \eta_{\chi^2_\kappa}(\cN_2, \sigma_2)\}$ holds whenever either (i) $\sigma_1 = I_{d_1}/d_1$ is maximally mixed, or (ii) $\cN_1(\sigma_1) = P_1/\rank(P_1)$ is flat on its support. The proof uses exact primal and Heisenberg-dual $\chi^2_\kappa$-Pythagorean decompositions paired with isometric co-restriction onto $\supp(\cN_k(\sigma_k))$.
+  \item \emph{Global product-reference failure for SLD, fixed-reference failure for Wigner--Yanase, and the skewed-BKM obstruction (Theorem~\ref{thm:sld-wy-failure} and Proposition~\ref{prop:skewed-bkm}):} Dropping the tracial hypotheses causes immediate failure on two qubits. For qubit amplitude damping $\cA_\gamma$, an exact operator identity $(\cA_\gamma^*(Z_0))^2 = (1-\gamma)\cA_\gamma^*(Z_0^2)$ yields universal single-copy invariance $\eta_{\chi^2_{\SLD}}(\cA_\gamma, \sigma) = 1 - \gamma$ for \emph{every} $\sigma > 0$, yet $\eta_{\chi^2_{\SLD}}(\cA_\gamma^{\otimes n}, \sigma_p^{\otimes n}) \to \frac{(1-\gamma)^n}{\gamma^n + (1-\gamma)^n} > 1 - \gamma$ for all $\gamma \in (0, 1/2)$ and $n \ge 2$---breaking \emph{global} product-reference tensorization at the SLD endpoint (in sharp contrast to~\cite[Prop.~2]{Cao2026} at the RLD endpoint). We also prove analytically that Wigner--Yanase violates fixed-product-reference tensorization on $\cA_\gamma^{\otimes 2}$ for every $\gamma \in (0, 1/2)$ (with $\eta_{\chi^2_{\WY}}(\cA_\gamma^{\otimes 2}, \sigma_p^{\otimes 2}) \ge (1-\gamma)^2$ identically in $p$). Finally, Proposition~\ref{prop:skewed-bkm} isolates the skewed-BKM obstruction ($R_r \to 1 > \sqrt{1-\gamma} \ge \eta_D(\cA_\gamma)$) blocking one-sided DPI extensions of Theorem~\ref{thm:half-tracial}, while proving an algebraic protection inequality explaining why BKM resists the SLD and Wigner--Yanase boundary failures.
+\end{itemize}
+
+Tables~\ref{tab:global-summary} and~\ref{tab:petz-landscape} position our results quantitatively against prior art.
+
+\begin{table}[!t]
+\centering
+\caption{Global Relative-Entropy Contraction $\eta_D$ for Product Channels: Prior Art vs.\ Present Results}
+\label{tab:global-summary}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{1.65in}p{2.25in}p{2.05in}@{}}
+\toprule
+\textbf{Product Setting} & \textbf{Bound / Exact Value} & \textbf{Status and Source} \\
+\midrule
+Classical $W_1 \otimes W_2$ & $\eta_{\KL} \le 1 - (1-\eta_1)(1-\eta_2)$ & Proved~\cite{PolyanskiyWu2017}; tight on $\BEC_e$ \\
+\addlinespace[3pt]
+Erasure $\cE_e \otimes \cN$ & $1-e+e\,c(\cN) \le \eta_D \le 1-e+e\,\eta_D(\cN)$ & Upper~\cite{HircheRouzeStilckFranca2022}; lower \& equality (Thm.~\ref{thm:qc-erasure}) \\
+\addlinespace[3pt]
+QC $\cM \otimes \cN$ (arbitrary $\cN$) & $\eta_D \le 1 - (1-\eta_D(\cM))(1-\eta_D(\cN))$ & Proved, tight on $\BEC_e \otimes \cD_p$ (Thm.~\ref{thm:qc-erasure}) \\
+\addlinespace[3pt]
+General $n$-copy $\cN^{\otimes n}$ & $\eta_D(\cN^{\otimes n}) \ge F(f_n(F^{-1}(c(\cN))))$ & Proved; sharp on pure binary cq $\cN_c$ (Thm.~\ref{thm:repetition}) \\
+\addlinespace[3pt]
+Unital qubits $\bigotimes_i \cN_i$ & $\frac{\eta_D}{1-\eta_D} \ge \sum_i \frac{\eta_D(\cN_i)}{1-\eta_D(\cN_i)}$ & Proved (Prop.~\ref{prop:hetero-odds}); fails for cq $\cN_c$ (Thm.~\ref{thm:repetition}) \\
+\addlinespace[3pt]
+General quantum $\cN_1 \otimes \cN_2$ & $\eta_D \le 1 - (1-\eta_1)(1-\eta_2)$ & \textbf{Open}; cond.\ SDPI fails (Prop.~\ref{prop:bell-obstruction}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Product-Reference $\chi^2_\kappa$-Tensorization Across the Ordered Petz Monotone Metrics ($m_{\RLD} \le m_{\Geom} \le m_{\BKM} \le m_{\WY} \le m_{\SLD}$)}
+\label{tab:petz-landscape}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{1.15in}p{1.15in}p{1.65in}p{1.80in}@{}}
+\toprule
+\textbf{Petz Metric $\kappa$} & \textbf{Mean $m_\kappa(a,b)$} & \textbf{Fixed Product Ref.\ $\sigma_1 \otimes \sigma_2$} & \textbf{Global Product Ref.\ $\sup_{\sigma_1,\sigma_2}$} \\
+\midrule
+RLD ($\kappa_0$) & $\dfrac{2ab}{a+b}$ & \textbf{Fails} on $\cA_\gamma^{\otimes 2}$, $p < \frac{1}{2}$~\cite[Prop.~2]{Cao2026} & $\eta_{\RLD}(\cA_\gamma) = 1$; general open \\
+\addlinespace[3pt]
+Geometric ($\kappa_{1/2}$) & $\sqrt{ab}$ & \textbf{Holds} universally~\cite{CaoLu2019} & \textbf{Holds} universally~\cite{CaoLu2019} \\
+\addlinespace[3pt]
+BKM ($\kappa_{\BKM}$) & $\dfrac{a-b}{\log a - \log b}$ & \textbf{Holds} if $\sigma_1$ or $\cN_1(\sigma_1)$ flat (Thm.~\ref{thm:half-tracial}); general \textbf{open} & General \textbf{open} (zero violations in $2400+$ tests; Prop.~\ref{prop:skewed-bkm}) \\
+\addlinespace[3pt]
+Wigner--Yanase & $\left(\dfrac{\sqrt{a}+\sqrt{b}}{2}\right)^2$ & \textbf{Fails} on $\cA_\gamma^{\otimes 2}$, $\gamma < \frac{1}{2}$ (Thm.~\ref{thm:sld-wy-failure}) & Holds if flat marginal (Thm.~\ref{thm:half-tracial}) \\
+\addlinespace[3pt]
+SLD ($\kappa_1$) & $\dfrac{a+b}{2}$ & \textbf{Fails} on $\cA_\gamma^{\otimes 2}$, $p > \frac{1}{2}$ (Thm.~\ref{thm:sld-wy-failure}) & \textbf{Fails} on $\cA_\gamma^{\otimes 2}$, $\gamma < \frac{1}{2}$ (Thm.~\ref{thm:sld-wy-failure}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, contraction coefficients, Petz monotone metrics, and channel models. Section~\ref{sec:part1} develops Part~I: qc--quantum percolation, quantum-output binary reduction, erasure-product equality, the Bell-state obstruction (Theorem~\ref{thm:qc-erasure} and Proposition~\ref{prop:bell-obstruction}), the universal noncommutative repetition bound, pure-binary cq sharpness, and heterogeneous unital-qubit odds bounds (Theorem~\ref{thm:repetition} and Proposition~\ref{prop:hetero-odds}). Section~\ref{sec:part2} develops Part~II: half-tracial and dual output-tracial Petz $\chi^2_\kappa$-tensorization (Theorem~\ref{thm:half-tracial}), global SLD and fixed-reference Wigner--Yanase violations on amplitude-damping channels (Theorem~\ref{thm:sld-wy-failure}), and the skewed-BKM obstruction and boundary protection (Proposition~\ref{prop:skewed-bkm}). Section~\ref{sec:conclusion} concludes with open problems. Routine analytic verifications are placed in Appendices~\ref{app:rep-lemmas} and~\ref{app:chi2-details}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout the paper, all Hilbert spaces $\cH$ are finite-dimensional ($\dim \cH < \infty$), and $\log$ denotes the natural logarithm unless $\log_2$ is written explicitly when reporting quantities in bits. Let $\cL(\cH)$ denote linear operators on $\cH$, $\cL_{\mathrm{sa}}(\cH)$ self-adjoint operators, $\cS(\cH) := \{\rho \in \cL(\cH) : \rho \ge 0,\; \Tr \rho = 1\}$ the set of quantum states, and $\cS_+(\cH) := \{\sigma \in \cS(\cH) : \sigma > 0\}$ the subset of full-rank states. We write $\langle X, Y \rangle := \Tr(X^\dagger Y)$ for the Hilbert--Schmidt inner product. A quantum channel is a completely positive trace-preserving (CPTP) linear map $\cN : \cL(\cH_A) \to \cL(\cH_B)$, with Hilbert--Schmidt adjoint (Heisenberg dual) $\cN^* : \cL(\cH_B) \to \cL(\cH_A)$, which is completely positive and unital ($\cN^*(I_B) = I_A$).
+
+\subsection{Relative-Entropy Contraction Coefficients}
+
+For $\rho, \sigma \in \cS(\cH)$, the Umegaki relative entropy is $D(\rho \,\|\, \sigma) := \Tr[\rho(\log \rho - \log \sigma)]$ if $\supp(\rho) \subseteq \supp(\sigma)$ and $+\infty$ otherwise. Alongside the global contraction coefficient $\eta_D(\cN)$ in~\eqref{eq:eta-D-def}, we define:
+\begin{itemize}
+  \item the \emph{commuting-input} contraction coefficient
+  \begin{equation}\label{eq:c-def}
+  c(\cN) := \sup_{\substack{\rho, \sigma \in \cS(\cH_A),\; [\rho, \sigma] = 0 \\ 0 < D(\rho \,\|\, \sigma) < \infty}}
+  \frac{D\bigl(\cN(\rho) \,\|\, \cN(\sigma)\bigr)}{D(\rho \,\|\, \sigma)} \le \eta_D(\cN);
+  \end{equation}
+  \item the \emph{fixed-reference} contraction coefficient at $\sigma \in \cS(\cH_A)$,
+  \begin{equation}\label{eq:eta-fixed-def}
+  \eta_D(\cN, \sigma) := \sup_{\substack{\rho \in \cS(\cH_A) \\ 0 < D(\rho \,\|\, \sigma) < \infty}}
+  \frac{D\bigl(\cN(\rho) \,\|\, \cN(\sigma)\bigr)}{D(\rho \,\|\, \sigma)};
+  \end{equation}
+  \item the \emph{product-reference global} contraction coefficient for a product channel $\cN_1 \otimes \cN_2$,
+  \[
+  \eta_D^{\prodref}(\cN_1 \otimes \cN_2) := \sup_{\sigma_1 \in \cS(\cH_1),\; \sigma_2 \in \cS(\cH_2)} \eta_D(\cN_1 \otimes \cN_2,\; \sigma_1 \otimes \sigma_2).
+  \]
+\end{itemize}
+Clearly $\max\{\eta_D(\cN_1), \eta_D(\cN_2)\} \le \eta_D^{\prodref}(\cN_1 \otimes \cN_2) \le \eta_D(\cN_1 \otimes \cN_2) \le 1$. Note also that for any channel $\cN$ and any ancillary dimension $d \ge 2$, testing $\rho = \tau \otimes \ketbra{0}{0}$ against $\sigma = \tau \otimes I_d/d$ yields $D((\cN \otimes \id_d)(\rho) \,\|\, (\cN \otimes \id_d)(\sigma)) = \log d = D(\rho \,\|\, \sigma)$, so the unrestricted stabilized constant $\eta_D(\cN \otimes \id_d) = 1$ identically; meaningful complete contraction constants must fix the ancillary marginal or use conditional mutual information~\cite{GaoRouze2022,HircheGeorgeNuradhaWilde2026}.
+
+\subsection{Petz Monotone Metrics and Quantum \texorpdfstring{$\chi^2_\kappa$}{Chi-Squared}-Divergences}
+
+Let $\kappa : (0, \infty) \to (0, \infty)$ be an operator-monotone function satisfying the symmetry and normalization conditions
+\begin{equation}\label{eq:kappa-cond}
+\kappa(1) = 1, \qquad \kappa(x) = x\,\kappa(1/x) \quad \forall x > 0.
+\end{equation}
+Define the associated symmetric operator mean $m_\kappa(a, b) := b\,\kappa(a/b)$ for $a, b > 0$. Then $m_\kappa$ is positive, symmetric ($m_\kappa(a, b) = m_\kappa(b, a)$), positively homogeneous ($m_\kappa(\lambda a, \lambda b) = \lambda m_\kappa(a, b)$ for $\lambda > 0$), and normalized ($m_\kappa(a, a) = a$). Prominent members of the Petz family~\cite{Petz1996,LesniewskiRuskai1999,TemmeKastoryanoRuskaiWolfVerstraete2010} are:
+\begin{align*}
+m_{\RLD}(a,b) &= \frac{2ab}{a+b}, &
+m_{\Geom}(a,b) &= \sqrt{ab}, &
+m_{\BKM}(a,b) &= L(a,b) := \frac{a-b}{\log a - \log b}, \\
+m_{\WY}(a,b) &= \left(\frac{\sqrt{a}+\sqrt{b}}{2}\right)^2, &
+m_{\SLD}(a,b) &= \frac{a+b}{2},
+\end{align*}
+which satisfy the pointwise order~\eqref{eq:petz-order} (with $L(a,a) := a$).
+
+For any state $\tau \in \cS(\cH)$ with spectral decomposition $\tau = \sum_i \lambda_i \ketbra{i}{i}$ on its support $\cH_\tau := \supp(\tau)$ (where $\lambda_i > 0$), define the positive-definite Petz metric superoperators $\Omega_\tau^\kappa, \cJ_\tau^\kappa : \cL(\cH_\tau) \to \cL(\cH_\tau)$ by their action on matrix units $\ketbra{i}{j}$ in the eigenbasis of $\tau$:
+\begin{equation}\label{eq:petz-ops}
+\Omega_\tau^\kappa(\ketbra{i}{j}) := \frac{1}{m_\kappa(\lambda_i, \lambda_j)}\ketbra{i}{j},
+\qquad
+\cJ_\tau^\kappa(\ketbra{i}{j}) := m_\kappa(\lambda_i, \lambda_j)\ketbra{i}{j},
+\end{equation}
+so that $\cJ_\tau^\kappa = (\Omega_\tau^\kappa)^{-1}$ and $\cJ_\tau^\kappa(I_{\cH_\tau}) = \tau$. For any $X \in \cL(\cH)$ with $\supp(X) \subseteq \cH_\tau$ (meaning $P_\tau X P_\tau = X$ where $P_\tau$ is the orthogonal projection onto $\cH_\tau$), the squared $\chi^2_\kappa$-norm is
+\begin{equation}\label{eq:chi2-norm}
+\|X\|_{\kappa, \tau}^2 := \langle X, \Omega_\tau^\kappa(X) \rangle = \sum_{i, j \in \supp(\tau)} \frac{|\bra{i}X\ket{j}|^2}{m_\kappa(\lambda_i, \lambda_j)},
+\end{equation}
+and the dual quadratic form on $Y \in \cL(\cH_\tau)$ is $\|Y\|_{\cJ_\tau^\kappa}^2 := \langle Y, \cJ_\tau^\kappa(Y) \rangle$. By Petz's theorem~\cite[Thm.~5]{Petz1996}, every CPTP map $\Phi : \cL(\cH_1) \to \cL(\cH_2)$ satisfies the data-processing inequality
+\begin{equation}\label{eq:petz-dpi}
+\|\Phi(X)\|_{\kappa, \Phi(\sigma)}^2 \le \|X\|_{\kappa, \sigma}^2
+\end{equation}
+for all $\sigma \in \cS_+(\cH_1)$ and $X \in \cL_{\mathrm{sa}}(\cH_1)$ (and indeed for all $X \in \cL(\cH_1)$ by Hermitian/anti-Hermitian splitting, Lemma~\ref{lem:complex-split} below).
+
+For a channel $\cN : \cL(\cH_A) \to \cL(\cH_B)$ and full-rank reference $\sigma \in \cS_+(\cH_A)$, every $X \in \cL_{\mathrm{sa}}(\cH_A)$ satisfies $-c\sigma \le X \le c\sigma$ for some $c > 0$, hence $-c\cN(\sigma) \le \cN(X) \le c\cN(\sigma)$ by positivity of $\cN$, so $\supp(\cN(X)) \subseteq \cH'' := \supp(\cN(\sigma))$ automatically. Letting $V : \cH'' \hookrightarrow \cH_B$ be the isometric inclusion, the co-restricted map $\widetilde{\cN}(\cdot) := V^\dagger \cN(\cdot) V : \cL(\cH_A) \to \cL(\cH'')$ is CPTP with strictly full-rank output $\tau := \widetilde{\cN}(\sigma) \in \cS_+(\cH'')$ and satisfies $\|\widetilde{\cN}(X)\|_{\kappa, \tau}^2 = \|\cN(X)\|_{\kappa, \cN(\sigma)}^2$. The fixed-reference $\chi^2_\kappa$-contraction coefficient is
+\begin{equation}\label{eq:eta-chi2-def}
+\eta_{\chi^2_\kappa}(\cN, \sigma) := \sup_{\substack{X \in \cL_{\mathrm{sa}}(\cH_A) \setminus \{0\} \\ \Tr(X) = 0}}
+\frac{\|\cN(X)\|_{\kappa, \cN(\sigma)}^2}{\|X\|_{\kappa, \sigma}^2}.
+\end{equation}
+Setting $T := (\cJ_\tau^\kappa)^{-1/2} \widetilde{\cN} (\cJ_\sigma^\kappa)^{1/2}$ on $\cL_{\mathrm{sa}}$, we have $T((\cJ_\sigma^\kappa)^{1/2}(I_A)) = (\cJ_\tau^\kappa)^{1/2}(I_{\cH''})$ and $T^\dagger((\cJ_\tau^\kappa)^{1/2}(I_{\cH''})) = (\cJ_\sigma^\kappa)^{1/2}(\widetilde{\cN}^*(I_{\cH''})) = (\cJ_\sigma^\kappa)^{1/2}(I_A)$. Since $\|T|_{\perp}\|_{\op}^2 = \|T^\dagger|_{\perp}\|_{\op}^2$, we obtain the exact Heisenberg-dual formula (valid even when $\cN(\sigma)$ is rank-deficient):
+\begin{equation}\label{eq:eta-chi2-dual}
+\eta_{\chi^2_\kappa}(\cN, \sigma) = \sup_{\substack{Y \in \cL_{\mathrm{sa}}(\cH'') \setminus \{0\} \\ \Tr(\tau Y) = 0}}
+\frac{\|\widetilde{\cN}^*(Y)\|_{\cJ_\sigma^\kappa}^2}{\|Y\|_{\cJ_\tau^\kappa}^2}.
+\end{equation}
+For $\kappa = \kappa_{\SLD}$, $\cJ_\tau^{\SLD}(Y) = \frac{1}{2}(\tau Y + Y\tau)$ gives $\|Y\|_{\cJ_\tau^{\SLD}}^2 = \Tr(\tau Y^2)$ for all $Y \in \cL_{\mathrm{sa}}(\cH'')$. We also define $\eta_{\chi^2_\kappa}(\cN) := \sup_{\sigma \in \cS_+(\cH_A)} \eta_{\chi^2_\kappa}(\cN, \sigma)$ and $\eta_{\chi^2_\kappa}^{\prodref}(\cN_1 \otimes \cN_2) := \sup_{\sigma_1, \sigma_2 > 0} \eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2)$. By~\cite{LesniewskiRuskai1999,HiaiRuskai2016}, $\eta_D(\cN) = \eta_{\chi^2_{\BKM}}(\cN)$.
+
+\subsection{Standard Channel Models}
+
+We use the following standard channel families:
+\begin{itemize}
+  \item \emph{Quantum--classical (qc) and classical--quantum (cq) channels:} A qc channel has the form $\cM(\rho) = \sum_{b \in \mathcal{B}} \Tr(E_b \rho)\ketbra{b}{b}$ for a POVM $\{E_b\}_{b \in \mathcal{B}}$; a cq channel has the form $\cN(\rho) = \sum_{x \in \mathcal{X}} \bra{x}\rho\ket{x}\,\tau_x$ for output states $\{\tau_x\}_{x \in \mathcal{X}}$. A classical channel $W(y|x)$ is embedded as the qc/cq channel $\rho \mapsto \sum_{x,y} W(y|x)\bra{x}\rho\ket{x}\ketbra{y}{y}$.
+  \item \emph{Erasure channels:} For $e \in [0, 1]$ and input dimension $d \ge 2$, the quantum erasure channel is $\cE_e(\rho) := (1-e)\rho \oplus e(\Tr\rho)\ketbra{*}{*}$ into $\C^d \oplus \C\ket{*}$; the classical erasure channel $\BEC_e$ composes $\cE_e$ with computational-basis dephasing $\Delta(\rho) = \sum_x \bra{x}\rho\ket{x}\ketbra{x}{x}$.
+  \item \emph{Qubit depolarizing and amplitude-damping channels:} For $p \in [0, 1]$, $\cD_p(\rho) := (1-p)\rho + p \frac{I_2}{2}$ has $\eta_D(\cD_p) = (1-p)^2$~\cite[Thm.~6.1]{HiaiRuskai2016}. For $\gamma \in (0, 1)$, the qubit amplitude-damping channel $\cA_\gamma(\rho) := K_0 \rho K_0^\dagger + K_1 \rho K_1^\dagger$ has Kraus operators $K_0 = \ketbra{0}{0} + \sqrt{1-\gamma}\ketbra{1}{1}$ and $K_1 = \sqrt{\gamma}\ketbra{0}{1}$.
+  \item \emph{Pure-binary cq channel:} For $c \in (0, 1)$, $\cN_c(\rho) := \bra{0}\rho\ket{0}\ketbra{\psi_0}{\psi_0} + \bra{1}\rho\ket{1}\ketbra{\psi_1}{\psi_1}$ where $\ket{\psi_0}, \ket{\psi_1} \in \C^2$ are unit vectors with $|\braket{\psi_0}{\psi_1}| = c$.
+\end{itemize}
+
+\section{Part~I: Global Relative-Entropy Contraction for Product Channels}\label{sec:part1}
+
+\subsection{QC--Quantum Percolation, Binary Reduction, and Erasure-Product Equality}\label{sec:qc-erasure}
+
+We begin by proving that the Polyanskiy--Wu percolation bound holds whenever one factor has classical output, extending the Ordentlich--Polyanskiy binary reduction~\cite{OrdentlichPolyanskiy2022} to quantum outputs, and establishing exact erasure-product values.
+
+\begin{theorem}[QC--Quantum Percolation and Quantum-Output Binary Reduction]\label{thm:qc-erasure}
+Let $\cN : \cL(\cH_{A_2}) \to \cL(\cH_{B_2})$ be an arbitrary finite-dimensional quantum channel.
+\begin{enumerate}
+  \item \emph{(QC--quantum percolation)} For every quantum--classical channel $\cM : \cL(\cH_{A_1}) \to \cL(\cH_{B_1})$,
+  \begin{equation}\label{eq:qc-percolation}
+  \eta_D(\cM \otimes \cN) \le 1 - \bigl(1 - \eta_D(\cM)\bigr)\bigl(1 - \eta_D(\cN)\bigr),
+  \end{equation}
+  and inductively $\eta_D(\cM^{\otimes n} \otimes \cN) \le 1 - (1 - \eta_D(\cM))^n (1 - \eta_D(\cN))$ for all $n \ge 1$. For any embedded classical channel $W$, $\eta_D(W) = \eta_{\KL}(W)$, so $\eta_D(W \otimes \cN) \le 1 - (1 - \eta_{\KL}(W))(1 - \eta_D(\cN))$.
+  \item \emph{(Quantum-output binary reduction)} Assume $\dim \cH_{A_2} \ge 2$. Then the commuting-input coefficient $c(\cN)$ is achieved as a supremum over binary mixtures $\rho_p := p\ketbra{\phi_0}{\phi_0} + (1-p)\ketbra{\phi_1}{\phi_1}$ of two orthogonal pure states:
+  \begin{equation}\label{eq:binary-reduction}
+  c(\cN) = \sup_{\substack{\ket{\phi_0} \perp \ket{\phi_1} \\ p, q \in (0, 1),\; p \neq q}}
+  \frac{D\bigl(\cN(\rho_p) \,\|\, \cN(\rho_q)\bigr)}{D(\Bern(p) \,\|\, \Bern(q))}.
+  \end{equation}
+  For any cq channel $\cN(\rho) = \sum_{x \in \mathcal{X}} \bra{x}\rho\ket{x}\,\tau_x$, one has $\eta_D(\cN) = c(\cN)$, which equals $\sup_{x \neq y \in \mathcal{X}} \eta_D(\cN|_{\{x,y\}})$.
+  \item \emph{(Tight erasure-product sandwich and attainment)} Assume $\dim \cH_{A_2} \ge 2$, and let $\cE_e$ (input dimension $\ge 2$) and $\BEC_e$ be the quantum and classical erasure channels with erasure probability $e \in [0, 1]$. Then
+  \begin{align}
+  1 - e + e\,c(\cN) &\le \eta_D(\cE_e \otimes \cN) \le 1 - e + e\,\eta_D(\cN), \label{eq:erasure-sandwich-q} \\
+  1 - e + e\,c(\cN) &\le \eta_D(\BEC_e \otimes \cN) \le 1 - e + e\,\eta_D(\cN). \label{eq:erasure-sandwich-c}
+  \end{align}
+  Both bounds coincide whenever $c(\cN) = \eta_D(\cN)$, which holds for every classical channel, every cq channel, and every unital qubit channel. In particular, for the qubit depolarizing channel $\cD_p$ ($p \in [0, 1]$),
+  \begin{equation}\label{eq:erasure-depol-exact}
+  \eta_D(\cE_e \otimes \cD_p) = \eta_D(\BEC_e \otimes \cD_p) = 1 - e + e(1-p)^2,
+  \end{equation}
+  attaining equality in~\cite[eq.~(3.56)]{HircheRouzeStilckFranca2022} at $e = 1/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{1) Proof of~\eqref{eq:qc-percolation}:} Write $\cM(X) = \sum_b \Tr(E_b X)\ketbra{b}{b}$ for a POVM $\{E_b\}$. Let $\rho, \sigma \in \cS(\cH_{A_1} \otimes \cH_{A_2})$ satisfy $0 < D(\rho \,\|\, \sigma) < \infty$. Set $\tilde{\rho}_b := \Tr_{A_1}[(E_b \otimes I_{A_2})\rho]$, $p_b := \Tr \tilde{\rho}_b$, and $\rho_b := \tilde{\rho}_b/p_b$ when $p_b > 0$; define $\tilde{\sigma}_b, q_b, \sigma_b$ identically from $\sigma$. Let $\omega^\rho := (\cM \otimes \id_{A_2})(\rho) = \sum_b \ketbra{b}{b} \otimes \tilde{\rho}_b$ and $\omega^\sigma := (\cM \otimes \id_{A_2})(\sigma)$. By the data-processing inequality, $D(\omega^\rho \,\|\, \omega^\sigma) \le D(\rho \,\|\, \sigma) < \infty$, so $p_b > 0$ implies $q_b > 0$ and $\supp(\rho_b) \subseteq \supp(\sigma_b)$. Because Umegaki relative entropy is additive over orthogonal blocks,
+\begin{align*}
+D(\omega^\rho \,\|\, \omega^\sigma) &= D(p \,\|\, q) + \sum_{b:\,p_b > 0} p_b\, D(\rho_b \,\|\, \sigma_b), \\
+D\bigl((\cM \otimes \cN)(\rho) \,\|\, (\cM \otimes \cN)(\sigma)\bigr) &= D(p \,\|\, q) + \sum_{b:\,p_b > 0} p_b\, D\bigl(\cN(\rho_b) \,\|\, \cN(\sigma_b)\bigr).
+\end{align*}
+For every $b$ with $p_b > 0$, we have $D(\cN(\rho_b) \,\|\, \cN(\sigma_b)) \le \eta_D(\cN)\, D(\rho_b \,\|\, \sigma_b)$ (trivially $0 = 0$ if $\rho_b = \sigma_b$, and by definition of $\eta_D(\cN)$ otherwise). Writing $\eta_1 := \eta_D(\cM)$ and $\eta_2 := \eta_D(\cN) \in [0, 1]$, and noting that $p = \cM(\rho_{A_1})$, $q = \cM(\sigma_{A_1})$ satisfy $D(p \,\|\, q) \le \eta_1 D(\rho_{A_1} \,\|\, \sigma_{A_1}) \le \eta_1 D(\rho \,\|\, \sigma)$ by partial-trace monotonicity, we obtain
+\begin{align*}
+D\bigl((\cM \otimes \cN)(\rho) \,\|\, (\cM \otimes \cN)(\sigma)\bigr)
+&\le (1 - \eta_2)\,D(p \,\|\, q) + \eta_2\,D(\omega^\rho \,\|\, \omega^\sigma) \\
+&\le \bigl((1 - \eta_2)\eta_1 + \eta_2\bigr)\,D(\rho \,\|\, \sigma) \\
+&= \bigl[1 - (1 - \eta_1)(1 - \eta_2)\bigr]\,D(\rho \,\|\, \sigma).
+\end{align*}
+Dividing by $D(\rho \,\|\, \sigma)$ and taking the supremum proves~\eqref{eq:qc-percolation}. Since $\cM^{\otimes n}$ is qc, induction yields $\eta_D(\cM^{\otimes n} \otimes \cN) \le 1 - (1 - \eta_1)^n(1 - \eta_2)$. For an embedded classical channel $W = W \circ \Delta$, data processing under computational-basis dephasing $\Delta$ gives $D(\Delta(\rho) \,\|\, \Delta(\sigma)) \le D(\rho \,\|\, \sigma)$ (with $D(\Delta(\rho) \,\|\, \Delta(\sigma)) = 0 \implies \Delta(\rho) = \Delta(\sigma) \implies W(\rho) = W(\sigma)$), hence $\eta_D(W) = \eta_{\KL}(W)$.
+
+\emph{2) Proof of~\eqref{eq:binary-reduction}:} Let $\rho, \sigma \in \cS(\cH_{A_2})$ commute with $0 < D(\rho \,\|\, \sigma) < \infty$. Simultaneously diagonalize $\rho = \sum_{i=1}^m P_i \ketbra{i}{i}$ and $\sigma = \sum_{i=1}^m Q_i \ketbra{i}{i}$ in an orthonormal eigenbasis, discarding indices with $Q_i = 0$ (which forces $P_i = 0$ since $D(\rho \,\|\, \sigma) < \infty$). Set $r_i := P_i/Q_i \ge 0$ and consider the compact convex polytope
+\[
+\cP := \left\{q \in \R_{\ge 0}^m : \sum_{i=1}^m q_i = 1,\; \sum_{i=1}^m r_i q_i = 1\right\},
+\]
+which contains $Q$. For any $q \in \cP$, define $\rho(q) := \sum_i r_i q_i \ketbra{i}{i}$ and $\sigma(q) := \sum_i q_i \ketbra{i}{i}$. Because $\cP$ is cut out by two linear equality constraints in the nonnegative orthant, any vector $q \in \cP$ with $k \ge 3$ positive entries admits a nonzero perturbation in the kernel of the $2 \times k$ constraint matrix, so every extreme point $q^{(v)}$ of $\cP$ has at most two positive coordinates. Express $Q = \sum_v \alpha_v q^{(v)}$ as a convex combination of extreme points ($\alpha_v > 0$, $\sum_v \alpha_v = 1$). The input divergence $q \mapsto D(\rho(q) \,\|\, \sigma(q)) = \sum_i q_i (r_i \log r_i)$ is affine on $\cP$, while $q \mapsto D(\cN(\rho(q)) \,\|\, \cN(\sigma(q)))$ is convex by joint convexity of Umegaki relative entropy. Thus
+\begin{align*}
+D\bigl(\cN(\rho) \,\|\, \cN(\sigma)\bigr)
+&\le \sum_v \alpha_v D\bigl(\cN(\rho(q^{(v)})) \,\|\, \cN(\sigma(q^{(v)}))\bigr), \\
+D(\rho \,\|\, \sigma)
+&= \sum_v \alpha_v D\bigl(\rho(q^{(v)}) \,\|\, \sigma(q^{(v)})\bigr).
+\end{align*}
+Any vertex with $D(\rho(q^{(v)}) \,\|\, \sigma(q^{(v)})) = 0$ satisfies $\rho(q^{(v)}) = \sigma(q^{(v)})$ and contributes zero to the numerator as well. Hence at least one vertex $q^{(v)}$ with two positive coordinates $i_0 \neq i_1$ has positive denominator and ratio at least $D(\cN(\rho) \,\|\, \cN(\sigma))/D(\rho \,\|\, \sigma)$. Taking $\ket{\phi_0} = \ket{i_0}$, $\ket{\phi_1} = \ket{i_1}$ (and perturbing $p \in \{0, 1\}$ slightly by continuity if a vertex has $r_{i_0} = 0$) proves~\eqref{eq:binary-reduction}. For a cq channel $\cN = \cN \circ \Delta$, dephasing first restricts inputs to computational-basis diagonal states without decreasing the divergence ratio, so the same extreme-point reduction restricts the supremum to computational-basis pairs $\{x, y\} \subseteq \mathcal{X}$.
+
+\emph{3) Proof of~\eqref{eq:erasure-sandwich-q}--\eqref{eq:erasure-depol-exact}:} The upper bound in~\eqref{eq:erasure-sandwich-q} is~\cite[Lemma~3.9]{HircheRouzeStilckFranca2022}, and the upper bound in~\eqref{eq:erasure-sandwich-c} follows from~\eqref{eq:qc-percolation} since $\eta_D(\BEC_e) = 1 - e$. For the matching lower bounds, let $\ket{\phi_0} \perp \ket{\phi_1}$ in $\cH_{A_2}$ and $p, q \in (0, 1)$ with $p \neq q$, setting $\rho_0 := p\ketbra{\phi_0}{\phi_0} + (1-p)\ketbra{\phi_1}{\phi_1}$ and $\sigma_0 := q\ketbra{\phi_0}{\phi_0} + (1-q)\ketbra{\phi_1}{\phi_1}$. Copy the binary index into two orthogonal states $\ket{0}, \ket{1}$ of the erasure input:
+\begin{align*}
+\rho &:= p\ketbra{0}{0} \otimes \ketbra{\phi_0}{\phi_0} + (1-p)\ketbra{1}{1} \otimes \ketbra{\phi_1}{\phi_1}, \\
+\sigma &:= q\ketbra{0}{0} \otimes \ketbra{\phi_0}{\phi_0} + (1-q)\ketbra{1}{1} \otimes \ketbra{\phi_1}{\phi_1}.
+\end{align*}
+Then $D(\rho \,\|\, \sigma) = D(\Bern(p) \,\|\, \Bern(q)) = D(\rho_0 \,\|\, \sigma_0)$. Under both $\cE_e \otimes \cN$ and $\BEC_e \otimes \cN$, the output decomposes into an unerased block of weight $1-e$ (in which the two branches $\ketbra{0}{0} \otimes \cN(\ketbra{\phi_0}{\phi_0})$ and $\ketbra{1}{1} \otimes \cN(\ketbra{\phi_1}{\phi_1})$ are orthogonal, contributing $(1-e)D(\Bern(p) \,\|\, \Bern(q))$) and an erased block of weight $e$ (yielding $\ketbra{*}{*} \otimes \cN(\rho_0)$ versus $\ketbra{*}{*} \otimes \cN(\sigma_0)$, contributing $e\,D(\cN(\rho_0) \,\|\, \cN(\sigma_0))$). Dividing by $D(\rho_0 \,\|\, \sigma_0)$ and taking the supremum over~\eqref{eq:binary-reduction} proves both lower bounds. Finally, $c(\cN) = \eta_D(\cN)$ holds for classical and cq channels by part~2, and for any unital qubit channel $\cN$ with Bloch matrix $T$, Hiai--Ruskai~\cite[Thm.~6.1]{HiaiRuskai2016} gives $\eta_D(\cN) = \|T\|_{\op}^2$, attained locally by commuting states $\frac{1}{2}(I_2 + h v \cdot \vec{\sigma})$ and $\frac{1}{2}I_2$ as $h \to 0$ along a maximizing unit singular vector $v$ of $T$. Setting $\cN = \cD_p$ ($T = (1-p)I_3$) yields~\eqref{eq:erasure-depol-exact}.
+\end{IEEEproof}
+
+Why does the proof of Theorem~\ref{thm:qc-erasure}(1) not extend to two arbitrary quantum channels $\cN_1 \otimes \cN_2$? In the classical percolation proof~\cite{PolyanskiyWu2017}, conditioning on $B_1 = \cN_1(A_1)$ relies on the conditional SDPI $I(U; B_2 \mid B_1) \le \eta_D(\cN_2)\,I(U; A_2 \mid B_1)$ for any Markov chain $U - A_2 B_1 - B_2 B_1$ with $B_2 = \cN_2(A_2)$. The next proposition proves that this step fails strictly when $B_1$ is quantum, even for a qubit depolarizing channel.
+
+\begin{proposition}[Bell-State Obstruction to Quantum Conditional SDPI]\label{prop:bell-obstruction}
+There exist a uniform binary classical register $U$, an ensemble $\{\omega_u\}_{u \in \{0,1\}}$ of entangled states on qubits $A_2 B_1$, and the qubit depolarizing channel $\cN_2 = \cD_{1/2}$ ($\eta_D(\cD_{1/2}) = \frac{1}{4}$) such that
+\begin{equation}\label{eq:bell-violation}
+\frac{I(U; B_2 \mid B_1)}{I(U; A_2 \mid B_1)}
+= \frac{5}{8}\log_2 5 - \frac{3}{4}\log_2 3 > 0.262483 > \frac{1}{4} = \eta_D(\cD_{1/2}).
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Take $\omega_0 := \ketbra{\Phi^+}{\Phi^+}$ and $\omega_1 := \ketbra{\Phi^-}{\Phi^-}$ on $A_2 B_1$, where $\ket{\Phi^\pm} := \frac{1}{\sqrt{2}}(\ket{00} \pm \ket{11})$. For both $u \in \{0, 1\}$, $\Tr_{A_2}(\omega_u) = \frac{1}{2}I_{B_1}$, so $I(U; B_1) = 0$ and $I(U; A_2 \mid B_1) = I(U; A_2 B_1) = S(\frac{1}{2}(\omega_0 + \omega_1)) - \frac{1}{2}(S(\omega_0) + S(\omega_1)) = 1$~bit. Applying $\cD_{1/2} \otimes \id_{B_1}$ maps $\omega_u \mapsto \omega'_u := \frac{1}{2}\omega_u + \frac{1}{8}I_4$, whose spectrum is $(\frac{5}{8}, \frac{1}{8}, \frac{1}{8}, \frac{1}{8})$, while $\frac{1}{2}(\omega'_0 + \omega'_1) = \frac{1}{4}(\omega_0 + \omega_1) + \frac{1}{8}I_4$ has spectrum $(\frac{3}{8}, \frac{3}{8}, \frac{1}{8}, \frac{1}{8})$. Since $I(U; B_1) = 0$ still holds,
+\begin{align*}
+I(U; B_2 \mid B_1) &= S\!\left(\frac{\omega'_0 + \omega'_1}{2}\right) - S(\omega'_0) \\
+&= \left(3 - \frac{3}{4}\log_2 3\right) - \left(3 - \frac{5}{8}\log_2 5\right)
+= \frac{5}{8}\log_2 5 - \frac{3}{4}\log_2 3\text{ bits.}
+\end{align*}
+This strictly exceeds $\frac{1}{4}$ if and only if $5\log_2 5 - 6\log_2 3 > 2$, i.e., $5^5 / 3^6 = 3125 / 729 > 4$, which holds since $3125 > 2916$.
+\end{IEEEproof}
+
+Thus any proof of the general quantum percolation conjecture~\eqref{eq:quantum-percolation} must exploit the contraction $\eta_D(\cN_1) < 1$ inside the conditioning step itself, rather than invoking conditional data processing with an uncontracted quantum side-information register $B_1$.
+
+\subsection{Universal Noncommutative Repetition Lower Bound and Pure-Binary CQ Sharpness}\label{sec:repetition}
+
+For any integer $n \ge 1$ and $x \in [0, 1]$, define the classical repetition odds transform
+\begin{equation}\label{eq:fn-def}
+f_n(x) := \frac{n x}{1 + (n - 1) x},
+\end{equation}
+and define the continuous, strictly increasing bijection $F : [0, 1] \to [0, 1]$ by $F(0) := 0$, $F(1) := 1$, and
+\begin{equation}\label{eq:F-def}
+F(s) := \int_0^1 \frac{s}{1 - (1 - s) u^2}\dd u
+= \frac{s}{2\sqrt{1 - s}} \log\frac{1 + \sqrt{1 - s}}{1 - \sqrt{1 - s}},
+\qquad s \in (0, 1).
+\end{equation}
+For classical channels, binary repetition yields $\eta_{\KL}(W^{\otimes n}) \ge f_n(\eta_{\KL}(W))$. The next theorem proves that for general quantum channels (with possibly noncommuting outputs), the conjugated transform $F \circ f_n \circ F^{-1}$ always yields a universal lower bound on $\eta_D(\cN^{\otimes n})$, and---surprisingly---that the classical odds bound $f_n(\eta_D)$ is \emph{false} already for classical--quantum channels, while $F \circ f_n \circ F^{-1}$ is asymptotically sharp.
+
+\begin{theorem}[Universal Noncommutative Repetition Lower Bound and Pure-Binary CQ Sharpness]\label{thm:repetition}
+Let $\cN : \cL(\cH_A) \to \cL(\cH_B)$ be any finite-dimensional quantum channel with $\dim \cH_A \ge 2$, and let $n \ge 1$.
+\begin{enumerate}
+  \item \emph{(Universal repetition lower bound)} One has
+  \begin{equation}\label{eq:noncomm-rep-lb}
+  \eta_D(\cN^{\otimes n}) \ge c(\cN^{\otimes n}) \ge F\bigl(f_n(F^{-1}(c(\cN)))\bigr).
+  \end{equation}
+  In particular, whenever $c(\cN) = \eta_D(\cN) \in (0, 1)$, strict growth $\eta_D(\cN^{\otimes n}) > \eta_D(\cN)$ holds for all $n \ge 2$ and $\lim_{n \to \infty} \eta_D(\cN^{\otimes n}) = 1$. Whenever $c(\cN)$ is achieved by binary mixtures with commuting outputs (including all classical and unital qubit channels), the stronger bound $\eta_D(\cN^{\otimes n}) \ge f_n(c(\cN))$ holds.
+  \item \emph{(Exact $n$-copy value on pure-binary cq channels)} For every $c \in (0, 1)$ and $n \ge 1$, the pure-binary cq channel $\cN_c$ satisfies
+  \begin{equation}\label{eq:pure-cq-exact}
+  \eta_D(\cN_c^{\otimes n}) = c(\cN_c^{\otimes n}) = F(1 - c^{2n}).
+  \end{equation}
+  \item \emph{(Failure of $f_n(\eta_D)$ and asymptotic sharpness)} For every fixed $n \ge 2$, setting $\delta := 1 - c^2 \to 0^+$, both the exact contraction coefficient~\eqref{eq:pure-cq-exact} and the lower bound~\eqref{eq:noncomm-rep-lb} agree to leading and subleading logarithmic order:
+  \begin{align}
+  \eta_D(\cN_c^{\otimes n}) &= \frac{n\delta}{2}\log\frac{4}{n\delta} + O\bigl(\delta^2\log(1/\delta)\bigr), \nonumber \\
+  F\bigl(f_n(F^{-1}(\eta_D(\cN_c)))\bigr) &= \frac{n\delta}{2}\log\frac{4}{n\delta} + O\bigl(\delta^2\log(1/\delta)\bigr), \label{eq:pure-cq-asymp}
+  \end{align}
+  whereas the classical odds formula $f_n(\eta_D(\cN_c)) = \frac{n\delta}{2}\log\frac{4}{\delta} + O(\delta^2\log^2(1/\delta))$ strictly overshoots $\eta_D(\cN_c^{\otimes n})$ by $\frac{n\delta}{2}\log n + o(\delta)$. Concretely, at $c = 0.95$ and $n = 2$ (where $0.187998 < \eta_D(\cN_{0.95}) < 0.187999$),
+  \begin{align}
+  0.295728 < F\bigl(f_2(F^{-1}(\eta_D(\cN_{0.95})))\bigr) &< 0.295729 \nonumber \\
+  < 0.305326 < \eta_D(\cN_{0.95}^{\otimes 2}) &< 0.305327
+  < 0.316496 < f_2\bigl(\eta_D(\cN_{0.95})\bigr). \label{eq:pure-cq-num}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof roadmap:} To establish~\eqref{eq:noncomm-rep-lb}, Theorem~\ref{thm:qc-erasure}(2) reduces $c(\cN)$ to binary mixtures $S(q) = qA + (1-q)B$ of two output states $A, B$. By Lemma~\ref{lem:local-hessian} (Appendix~\ref{app:rep-lemmas}), the binary divergence supremum equals the supremum of the local BKM ratio $a(q) = \int_0^1 g(u)\dd u$, where $g(u) = \langle H, M_u^{-1}(H) \rangle$ is defined via the non-Hermitian operator $M_u(X) = \frac{1}{2}((1+u)SX + (1-u)XS)$ on $\supp(S)$. Repeating the binary label $n$ times and applying Cauchy--Schwarz to the additive test operator $Y = \sum_{k=1}^n X_k$ (compressed onto $\supp(S_n)$ when $S_n$ is singular) gives the pointwise bound $g_n(u) \ge f_n(g(u))$. Because $f_n$ is concave, Jensen's inequality on $\int_0^1 f_n(g(u))\dd u$ goes in the wrong direction for a lower bound. We overcome this obstruction by writing $g(u)$ as a probability mixture of elementary kernels $r_s(u) = \frac{s}{1-(1-s)u^2}$, deriving the logistic differential inequality $g'(u) \le \frac{2u}{1-u^2}g(u)(1-g(u))$, and proving a single-crossing integral comparison against $r_s$ with $s = F^{-1}(a)$---which integrates via the exact covariance $f_n(r_s) = r_{f_n(s)}$ to $a_n \ge F(f_n(F^{-1}(a)))$. For~\eqref{eq:pure-cq-exact}, direct second differentiation of $\Tr[S(q)\log S(q)]$ yields a strictly positive power series showing $q = 1/2$ is uniquely optimal.
+
+\begin{IEEEproof}
+\emph{1) Proof of~\eqref{eq:noncomm-rep-lb}:} By Theorem~\ref{thm:qc-erasure}(2) and Lemma~\ref{lem:local-hessian} (Appendix~\ref{app:rep-lemmas}), it suffices to fix any pair of output states $A = \cN(\ketbra{\phi_0}{\phi_0})$, $B = \cN(\ketbra{\phi_1}{\phi_1})$ ($\ket{\phi_0} \perp \ket{\phi_1}$) and any $q \in (0, 1)$, and prove $a_n \ge F(f_n(F^{-1}(a)))$ for the local BKM ratios $a$ (of $A, B$) and $a_n$ (of $A^{\otimes n}, B^{\otimes n}$) at prior $q$. Set $S := qA + (1-q)B$, $H := \sqrt{q(1-q)}(A - B)$, and similarly $S_n := qA^{\otimes n} + (1-q)B^{\otimes n}$, $H_n := \sqrt{q(1-q)}(A^{\otimes n} - B^{\otimes n})$. Let $S = \sum_{i} \lambda_i \ketbra{i}{i}$ ($\lambda_i > 0$) be the spectral decomposition on $\supp(S)$. For $u \in [-1, 1]$, define $M_u : \cL(\supp(S)) \to \cL(\supp(S))$ by
+\[
+M_u(X) := \frac{1+u}{2}SX + \frac{1-u}{2}XS.
+\]
+In the eigenbasis of $S$, $M_u(\ketbra{i}{j}) = \frac{1}{2}((1+u)\lambda_i + (1-u)\lambda_j)\ketbra{i}{j}$, so $M_u$ is Hilbert--Schmidt self-adjoint and strictly positive definite for all $u \in [-1, 1]$ (even though $M_u$ does not preserve Hermiticity for $u \neq 0$). Set $g(u) := \langle H, M_u^{-1}(H) \rangle \ge 0$, and define $M_{u,n}$ and $g_n(u) := \langle H_n, M_{u,n}^{-1}(H_n) \rangle$ on $\supp(S_n)$. By Lemma~\ref{lem:local-hessian}, $a = \int_0^1 g(u)\dd u$ and $a_n = \int_0^1 g_n(u)\dd u$.
+
+Fix $u \in [0, 1]$ and put $X := M_u^{-1}(H) \in \cL(\supp(S))$ (extended by $0$ on $\supp(S)^\perp$), writing $g := g(u)$. Since $M_u$ is self-adjoint and $M_u(I_{\supp(S)}) = S$, we have $\Tr(SX) = \langle S, X \rangle = \langle I_{\supp(S)}, H \rangle = \Tr(H) = 0$ and $\Tr(HX) = \langle H, X \rangle = g \in \R_{\ge 0}$ (hence also $\Tr(HX^\dagger) = g$). Solving $q\Tr(AX) + (1-q)\Tr(BX) = 0$ and $\sqrt{q(1-q)}(\Tr(AX) - \Tr(BX)) = g$ yields the real expectations
+\[
+\Tr(AX) = \sqrt{\frac{1-q}{q}}\,g, \qquad \Tr(BX) = -\sqrt{\frac{q}{1-q}}\,g,
+\]
+so $q|\Tr(AX)|^2 + (1-q)|\Tr(BX)|^2 = g^2$. Notice that by Cauchy--Schwarz, $|\Tr(AX)|^2 = |\langle A^{1/2}, A^{1/2} X \rangle|^2 \le \Tr(A X^\dagger X)$ and identically $|\Tr(AX)|^2 = |\langle A^{1/2}, X A^{1/2} \rangle|^2 \le \Tr(A X X^\dagger)$, with the same bounds for $B$; averaging with weights $(q, 1-q)$ yields
+\[
+g^2 \le \frac{1+u}{2}\Tr(S X X^\dagger) + \frac{1-u}{2}\Tr(S X^\dagger X) = \langle X, M_u(X) \rangle = g,
+\]
+which proves $0 \le g(u) \le 1$ for all $u \in [0, 1]$ (in particular $g(1) \le 1$).
+
+Now define the additive operator $Y := \sum_{k=1}^n X_k$ on $\cH_B^{\otimes n}$, where $X_k$ acts as $X$ on the $k$-th tensor factor and as identity elsewhere. Let $P_n$ be the orthogonal projection onto $\supp(S_n)$ and set $\widetilde{Y} := P_n Y P_n \in \cL(\supp(S_n))$. Since $\supp(H_n) \subseteq \supp(S_n)$,
+\[
+\langle H_n, \widetilde{Y} \rangle = \langle H_n, Y \rangle = \sum_{k=1}^n \sqrt{q(1-q)}\bigl(\Tr(AX) - \Tr(BX)\bigr) = n g.
+\]
+For the quadratic form $\langle \widetilde{Y}, M_{u,n}(\widetilde{Y}) \rangle = \frac{1+u}{2}\Tr(S_n \widetilde{Y}\widetilde{Y}^\dagger) + \frac{1-u}{2}\Tr(S_n \widetilde{Y}^\dagger \widetilde{Y})$, using $S_n = P_n S_n P_n$ and $P_n \le I$ gives $\Tr(S_n \widetilde{Y}\widetilde{Y}^\dagger) = \Tr((S_n^{1/2} Y) P_n (S_n^{1/2} Y)^\dagger) \le \Tr(S_n Y Y^\dagger)$ and identically $\Tr(S_n \widetilde{Y}^\dagger \widetilde{Y}) \le \Tr(S_n Y^\dagger Y)$. Expanding $Y Y^\dagger$ and $Y^\dagger Y$, each diagonal term $k = \ell$ evaluates against the single-site marginal $S$ to $\langle X, M_u(X) \rangle = g$, while each off-diagonal term $k \neq \ell$ factors conditionally on the binary label to $q|\Tr(AX)|^2 + (1-q)|\Tr(BX)|^2 = g^2$ for both left and right products. Thus
+\[
+\langle \widetilde{Y}, M_{u,n}(\widetilde{Y}) \rangle \le n g + n(n-1) g^2.
+\]
+By Cauchy--Schwarz for the positive-definite form $\langle \cdot, M_{u,n}(\cdot) \rangle$, whenever $g > 0$,
+\begin{equation}\label{eq:gn-pointwise}
+g_n(u) = \langle H_n, M_{u,n}^{-1}(H_n) \rangle
+\ge \frac{|\langle H_n, \widetilde{Y} \rangle|^2}{\langle \widetilde{Y}, M_{u,n}(\widetilde{Y}) \rangle}
+\ge \frac{(n g)^2}{n g + n(n-1) g^2} = f_n(g(u)),
+\end{equation}
+which also holds trivially if $g = 0$.
+
+Next, for $s \in [0, 1]$ and $u \in [0, 1)$, let $r_s(u) := \frac{s}{1 - (1 - s) u^2}$. Writing $H_{ij} := \bra{i}H\ket{j}$ in the eigenbasis of $S$ and pairing $(i, j)$ with $(j, i)$ for $i < j$ (using $|H_{ij}| = |H_{ji}|$), direct algebra gives
+\[
+\frac{2|H_{ij}|^2}{(1+u)\lambda_i + (1-u)\lambda_j} + \frac{2|H_{ij}|^2}{(1+u)\lambda_j + (1-u)\lambda_i}
+= w_{ij}\, r_{s_{ij}}(u),
+\]
+where $s_{ij} := \frac{4\lambda_i\lambda_j}{(\lambda_i + \lambda_j)^2} \in (0, 1]$ and $w_{ij} := |H_{ij}|^2(\lambda_i^{-1} + \lambda_j^{-1}) \ge 0$, while each diagonal term $i = j$ equals $w_{ii}\,r_1(u)$ with $w_{ii} := |H_{ii}|^2/\lambda_i$. Since $\sum_i w_{ii} + \sum_{i < j} w_{ij} = g(1) \le 1$, assigning the remaining weight $1 - g(1) \ge 0$ to $s = 0$ expresses $g(u) = \E[r_{\mathsf{S}}(u)]$ as a probability mixture of $r_s(u)$ on $[0, 1)$. Consequently, $g$ is nondecreasing on $[0, 1)$, and because each $r_s$ satisfies $r_s'(u) = \frac{2u}{1-u^2} r_s(u)(1 - r_s(u))$ (Appendix~\ref{app:rep-lemmas}), concavity of $x \mapsto x(1-x)$ yields the differential inequality
+\begin{equation}\label{eq:g-diff-ineq}
+g'(u) = \E[r_{\mathsf{S}}'(u)]
+= \frac{2u}{1 - u^2}\,\E\bigl[r_{\mathsf{S}}(u)(1 - r_{\mathsf{S}}(u))\bigr]
+\le \frac{2u}{1 - u^2}\,g(u)\bigl(1 - g(u)\bigr),
+\qquad u \in [0, 1).
+\end{equation}
+
+If $a \in \{0, 1\}$, then~\eqref{eq:noncomm-rep-lb} is immediate (if $a = 1$, $g(u) = 1$ identically, so $g_n(u) = 1$ and $a_n = 1$). Assume $0 < a < 1$, and put $s_* := F^{-1}(a) \in (0, 1)$. Then $0 < g(u) < 1$ on $[0, 1)$ (if $g(u_0) = 1$ then $r_{\mathsf{S}}(u_0) = 1$ a.s., forcing $\mathsf{S} = 1$ a.s.\ and $a = 1$; if $g(u_0) = 0$ then $a = 0$). By~\eqref{eq:g-diff-ineq},
+\[
+\frac{\dd}{\dd u}\left(\log\frac{g(u)}{1 - g(u)} - \log\frac{r_{s_*}(u)}{1 - r_{s_*}(u)}\right)
+= \frac{g'(u)}{g(u)(1-g(u))} - \frac{2u}{1 - u^2} \le 0,
+\qquad u \in [0, 1).
+\]
+Hence $g(u) - r_{s_*}(u)$ can change sign at most once on $[0, 1)$, and only from positive to negative. Since $\int_0^1 (g(u) - r_{s_*}(u))\dd u = a - F(s_*) = 0$, either $g \equiv r_{s_*}$ or there exists $u_* \in (0, 1)$ such that $g(u) \ge r_{s_*}(u)$ on $[0, u_*]$ and $g(u) \le r_{s_*}(u)$ on $[u_*, 1)$. Write
+\begin{align*}
+f_n(g(u)) - f_n(r_{s_*}(u)) &= m(u)\bigl(g(u) - r_{s_*}(u)\bigr), \\
+m(u) &:= \frac{n}{\bigl(1 + (n-1)g(u)\bigr)\bigl(1 + (n-1)r_{s_*}(u)\bigr)}.
+\end{align*}
+Because both $g$ and $r_{s_*}$ are nondecreasing, $m(u)$ is nonincreasing on $[0, 1)$. Therefore $(m(u) - m(u_*))(g(u) - r_{s_*}(u)) \ge 0$ for all $u \in [0, 1)$, and integrating yields
+\[
+\int_0^1 \bigl(f_n(g(u)) - f_n(r_{s_*}(u))\bigr)\dd u
+= \int_0^1 \bigl(m(u) - m(u_*)\bigr)\bigl(g(u) - r_{s_*}(u)\bigr)\dd u \ge 0.
+\]
+Using the identity $f_n(r_s(u)) = r_{f_n(s)}(u)$ (Appendix~\ref{app:rep-lemmas}) together with~\eqref{eq:gn-pointwise}, we conclude
+\[
+a_n = \int_0^1 g_n(u)\dd u \ge \int_0^1 f_n(g(u))\dd u \ge \int_0^1 r_{f_n(s_*)}(u)\dd u = F\bigl(f_n(F^{-1}(a))\bigr).
+\]
+Taking the supremum over binary restrictions and priors (using continuity of $F \circ f_n \circ F^{-1}$) proves~\eqref{eq:noncomm-rep-lb}. When $A$ and $B$ commute, $s_{ij} = 1$ for all nonzero $H_{ij}$, so $g(u) \equiv a$ is constant and integrating~\eqref{eq:gn-pointwise} directly gives $a_n \ge f_n(a)$.
+
+\emph{2) Proof of~\eqref{eq:pure-cq-exact}:} For $\cN_c$, put $A := \ketbra{\psi_0}{\psi_0}$, $B := \ketbra{\psi_1}{\psi_1}$ with $|\braket{\psi_0}{\psi_1}| = c \in (0, 1)$. For $q \in (0, 1)$, $S(q) = qA + (1-q)B$ has nonzero eigenvalues $\lambda_\pm(q) = \frac{1 \pm u(q)}{2}$ where $u(q) := \sqrt{1 - 4q(1-q)(1-c^2)} \in [c, 1)$. Let $\Phi(q) := \Tr[S(q)\log S(q)] = \lambda_+(q)\log\lambda_+(q) + \lambda_-(q)\log\lambda_-(q)$. By Lemma~\ref{lem:local-hessian}, the local BKM ratio at $q$ is $a(q) = q(1-q)\Phi''(q)$. Direct differentiation gives $\Phi'(q) = \frac{1}{2}\log\!\frac{1+u}{1-u}\cdot u'(q)$, where
+\[
+u'(q) = -\frac{2(1-2q)(1-c^2)}{u},
+\qquad
+u''(q) = \frac{4(1-c^2)}{u} - \frac{4(1-2q)^2(1-c^2)^2}{u^3} = \frac{4(1-c^2)c^2}{u^3},
+\]
+using the identity $u^2 - (1-2q)^2(1-c^2) = c^2$. Differentiating $\Phi'(q)$ again and multiplying by $q(1-q)$, using $4q(1-q)(1-c^2) = 1 - u^2$, we obtain
+\[
+a(q) = q(1-q)\!\left(\frac{(u')^2}{1 - u^2} + \frac{1}{2}\log\!\frac{1+u}{1-u}\cdot u''\right)
+= 1 - c^2\,\varphi(u(q)),
+\]
+where $\varphi(u) := \frac{1}{u^2} - \frac{1 - u^2}{2u^3}\log\!\frac{1+u}{1-u}$. Expanding $\log\!\frac{1+u}{1-u} = 2\sum_{k=0}^\infty \frac{u^{2k+1}}{2k+1}$ for $u \in (0, 1)$ gives
+\[
+\varphi(u) = \sum_{k=0}^\infty \frac{2}{(2k+1)(2k+3)}\,u^{2k},
+\]
+whose coefficients are all strictly positive. Thus $\varphi$ is strictly increasing on $[0, 1)$, so $a(q) = 1 - c^2\varphi(u(q))$ is uniquely maximized where $u(q)$ is minimized, namely at $q = 1/2$ ($u(1/2) = c$). Hence $\eta_D(\cN_c) = c(\cN_c) = a(1/2) = \frac{1-c^2}{2c}\log\!\frac{1+c}{1-c} = F(1-c^2)$. Now for any $n \ge 1$, $\cN_c^{\otimes n}$ is a cq channel mapping $x \in \{0, 1\}^n$ to the pure product state $\ket{\psi_x} := \bigotimes_{i=1}^n \ket{\psi_{x_i}}$. By Theorem~\ref{thm:qc-erasure}(2), $\eta_D(\cN_c^{\otimes n}) = \max_{x \neq y} \eta_D(\cN_c^{\otimes n}|_{\{x,y\}})$. Because $|\braket{\psi_x}{\psi_y}| = c^{d_H(x,y)} \ge c^n$ (attained on $x = 0^n$, $y = 1^n$) and $s \mapsto F(s)$ is strictly increasing, we conclude $\eta_D(\cN_c^{\otimes n}) = F(1 - c^{2n})$.
+
+\emph{3) Proof of~\eqref{eq:pure-cq-asymp}--\eqref{eq:pure-cq-num}:} As $s \to 0^+$, $F(s) = \frac{s}{2}\log\frac{4}{s} + O(s^2\log(1/s))$ (Appendix~\ref{app:rep-lemmas}). Setting $\delta = 1 - c^2 \to 0^+$, both $1 - c^{2n} = 1 - (1-\delta)^n = n\delta + O(\delta^2)$ and $f_n(\delta) = \frac{n\delta}{1+(n-1)\delta} = n\delta + O(\delta^2)$ yield $\frac{n\delta}{2}\log\frac{4}{n\delta} + O(\delta^2\log(1/\delta))$ upon composing with $F$, proving~\eqref{eq:pure-cq-asymp}. By contrast, $f_n(F(\delta)) = n F(\delta) + O(F(\delta)^2) = \frac{n\delta}{2}\log\frac{4}{\delta} + O(\delta^2\log^2(1/\delta))$, overshooting $\eta_D(\cN_c^{\otimes n})$ by $\frac{n\delta}{2}\log n + o(\delta)$. Direct evaluation of~\eqref{eq:F-def} at $c = 0.95$ ($\delta = 0.0975$, $1 - c^4 = 0.18549375$, $f_2(\delta) = 0.195/1.0975$) gives~\eqref{eq:pure-cq-num}.
+\end{IEEEproof}
+
+For \emph{heterogeneous} products of unital qubit channels (or binary symmetric channels), restricting to maximizing Bloch axes yields an odds-additive lower bound generalizing the homogeneous $f_k$ bound.
+
+\begin{proposition}[Heterogeneous Odds-Additive Lower Bound]\label{prop:hetero-odds}
+Let $\cN_1, \dots, \cN_k$ be unital qubit channels with Bloch matrices $T_i$ and single-copy contraction coefficients $g_i := \eta_D(\cN_i) = \|T_i\|_{\op}^2$. If $g_i = 1$ for some $i$, then $\eta_D(\bigotimes_{i=1}^k \cN_i) = 1$; otherwise, setting $S := \sum_{i=1}^k \frac{g_i}{1 - g_i}$,
+\begin{equation}\label{eq:hetero-odds}
+\eta_D\!\left(\bigotimes_{i=1}^k \cN_i\right) \ge \frac{S}{1 + S},
+\qquad\text{equivalently}\qquad
+\frac{\eta_D(\bigotimes_{i=1}^k \cN_i)}{1 - \eta_D(\bigotimes_{i=1}^k \cN_i)} \ge \sum_{i=1}^k \frac{\eta_D(\cN_i)}{1 - \eta_D(\cN_i)}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+If some $g_i = 1$, then $\eta_D(\bigotimes_i \cN_i) \ge \max_i g_i = 1$. Assume $g_i < 1$ for all $i$ (dropping any $g_i = 0$ factors without loss of generality). For each $i$, choose unit vectors $v_i, u_i \in \R^3$ with $T_i v_i = \sqrt{g_i}\,u_i$. Restricting the $i$-th input to states diagonal in the $\pm v_i$ eigenbasis yields commuting outputs $\frac{1}{2}(I_2 \pm \sqrt{g_i}\,u_i \cdot \vec{\sigma})$, so $\cN_i$ restricts to $\BSC_{\delta_i}$ with $1 - 2\delta_i = \sqrt{g_i}$. Hence $\eta_D(\bigotimes_i \cN_i) \ge \eta_{\KL}(\bigotimes_i \BSC_{\delta_i})$. Precomposing with the repetition map $U \mapsto (U, \dots, U)$ (which cannot increase $\eta_{\KL}$) gives conditionally independent outputs $Y_1, \dots, Y_k$ given a uniform bit $U \in \{0, 1\}$. Using $\eta_{\KL} \ge \eta_{\chi^2}(\cdot, P_U) = \rho_m^2(U; Y^k)$~\cite{PolyanskiyWu2017}, let $Z_i := \E[U \mid Y_i] - \frac{1}{2}$. Then $\operatorname{Cov}(Z_i, U) = \operatorname{Var}(Z_i) = g_i \operatorname{Var}(U)$ and $\E[Z_i \mid U] = g_i(U - \frac{1}{2})$, so conditional independence gives $\E[Z_i Z_j] = g_i g_j \operatorname{Var}(U)$ for $i \neq j$. Maximizing the squared correlation over linear combinations $\sum_i \alpha_i Z_i$ yields
+\[
+\rho_m^2(U; Y^k) \ge \sup_{\alpha \in \R^k \setminus \{0\}} \frac{(\alpha^\top g)^2}{\alpha^\top M \alpha} = g^\top M^{-1} g,
+\qquad
+M := \diag\bigl(g_i(1 - g_i)\bigr) + g g^\top.
+\]
+By the Sherman--Morrison formula, $g^\top M^{-1} g = S - \frac{S^2}{1 + S} = \frac{S}{1 + S}$, proving~\eqref{eq:hetero-odds}.
+\end{IEEEproof}
+
+\begin{remark}[Tightness and Higher-Copy Behavior]
+For $n \ge 3$ copies of $\BSC_\delta$, $\eta_{\KL}(\BSC_\delta^{\otimes n})$ strictly exceeds $f_n((1-2\delta)^2)$~\cite[eq.~(41)]{PolyanskiyWu2017} (e.g., at $\delta = 0.1$ and $n = 3$, $\eta_{\KL}(\BSC_{0.1}^{\otimes 3}) \approx 0.8988 > 0.8421 = f_3(0.64)$), so~\eqref{eq:hetero-odds} is generally not tight for $k \ge 3$. For $k = 2$, however, numerical optimization over two-qubit depolarizing pairs $\cD_p \otimes \cD_q$ approaches $\frac{S}{1+S}$ from below without exceeding it, suggesting that $\eta_D(\cD_p \otimes \cD_q) = \frac{S}{1+S}$ may hold with no entanglement advantage.
+\end{remark}
+
+\section{Part~II: Sharp Boundaries of Product-Reference Petz \texorpdfstring{$\chi^2_\kappa$}{Chi-Squared}-Tensorization}\label{sec:part2}
+
+We now turn to the fixed-product-reference regime $\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2)$ across the entire ordered family~\eqref{eq:petz-order} of symmetric Petz monotone metrics.
+
+\subsection{Half-Tracial and Dual Output-Tracial Tensorization}\label{sec:half-tracial}
+
+We first record an elementary complex-block splitting lemma used in both the primal and dual proofs of Theorem~\ref{thm:half-tracial}.
+
+\begin{lemma}[Hermitian/Anti-Hermitian Splitting for Symmetric Petz Metrics]\label{lem:complex-split}
+Let $\kappa$ satisfy~\eqref{eq:kappa-cond}, $\tau \in \cS_+(\cH)$, and $B = H + i K \in \cL(\cH)$ with $H, K \in \cL_{\mathrm{sa}}(\cH)$. Then
+\begin{equation}\label{eq:complex-split}
+\|B\|_{\kappa, \tau}^2 = \|H\|_{\kappa, \tau}^2 + \|K\|_{\kappa, \tau}^2,
+\qquad
+\|B\|_{\cJ_\tau^\kappa}^2 = \|H\|_{\cJ_\tau^\kappa}^2 + \|K\|_{\cJ_\tau^\kappa}^2.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+In the eigenbasis of $\tau = \sum_a \mu_a \ketbra{a}{a}$, symmetry $m_\kappa(\mu_a, \mu_b) = m_\kappa(\mu_b, \mu_a)$ and Hermiticity $H_{ba} = \overline{H_{ab}}$, $K_{ba} = \overline{K_{ab}}$ imply
+\[
+\langle H, \Omega_\tau^\kappa(K) \rangle
+= \sum_{a,b} \frac{\overline{H_{ab}} K_{ab}}{m_\kappa(\mu_a, \mu_b)}
+= \sum_{a,b} \frac{H_{ba}\overline{K_{ba}}}{m_\kappa(\mu_b, \mu_a)}
+= \overline{\langle H, \Omega_\tau^\kappa(K) \rangle} \in \R.
+\]
+Hence the cross term $2\operatorname{Re}(i\langle H, \Omega_\tau^\kappa(K) \rangle)$ vanishes, giving the first identity in~\eqref{eq:complex-split}. The second follows identically with $m_\kappa(\mu_a, \mu_b)$ in the numerator.
+\end{IEEEproof}
+
+\begin{theorem}[Half-Tracial and Dual Output-Tracial Petz $\chi^2_\kappa$-Tensorization]\label{thm:half-tracial}
+Let $\kappa : (0, \infty) \to (0, \infty)$ be any operator-monotone function satisfying~\eqref{eq:kappa-cond}. Let $\cN_1 : \cL(\cH_1) \to \cL(\cH'_1)$ and $\cN_2 : \cL(\cH_2) \to \cL(\cH'_2)$ be arbitrary finite-dimensional quantum channels (not necessarily unital, with possibly rank-deficient outputs), and let $\sigma_1 \in \cS_+(\cH_1)$ and $\sigma_2 \in \cS_+(\cH_2)$ be full-rank states. If \emph{either}
+\begin{enumerate}
+  \item \emph{(Half-tracial input)} $\sigma_1 = I_{d_1}/d_1$ ($d_1 = \dim \cH_1$), \emph{or}
+  \item \emph{(Flat output marginal)} $\cN_1(\sigma_1) = P_1/\rank(P_1)$ for an orthogonal projection $P_1$ on $\cH'_1$,
+\end{enumerate}
+then exact product-reference tensorization holds:
+\begin{equation}\label{eq:half-tracial-tensor}
+\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2,\; \sigma_1 \otimes \sigma_2)
+= \max\bigl\{\eta_{\chi^2_\kappa}(\cN_1, \sigma_1),\; \eta_{\chi^2_\kappa}(\cN_2, \sigma_2)\bigr\}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+The lower bound $\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2) \ge \max\{\eta_{\chi^2_\kappa}(\cN_1, \sigma_1), \eta_{\chi^2_\kappa}(\cN_2, \sigma_2)\}$ is immediate by testing $X = X_1 \otimes \sigma_2$ and $X = \sigma_1 \otimes X_2$ in~\eqref{eq:eta-chi2-def}. For the upper bound, pass first to the isometric co-restrictions $\widetilde{\cN}_k(\cdot) := V_k^\dagger \cN_k(\cdot) V_k : \cL(\cH_k) \to \cL(\cH''_k)$ onto $\cH''_k := \supp(\cN_k(\sigma_k))$ ($k = 1, 2$), where $V_k : \cH''_k \hookrightarrow \cH'_k$ is the isometric inclusion. Then $\widetilde{\cN}_k$ is CPTP, $\tau_k := \widetilde{\cN}_k(\sigma_k) \in \cS_+(\cH''_k)$ is strictly full rank, and $\widetilde{\cN}_1 \otimes \widetilde{\cN}_2$ is the isometric co-restriction of $\cN_1 \otimes \cN_2$ onto $\supp(\cN_1(\sigma_1) \otimes \cN_2(\sigma_2)) = \cH''_1 \otimes \cH''_2$. Thus $\eta_{\chi^2_\kappa}(\cN_1 \otimes \cN_2, \sigma_1 \otimes \sigma_2) = \eta_{\chi^2_\kappa}(\widetilde{\cN}_1 \otimes \widetilde{\cN}_2, \sigma_1 \otimes \sigma_2)$ and $\eta_{\chi^2_\kappa}(\cN_k, \sigma_k) = \eta_{\chi^2_\kappa}(\widetilde{\cN}_k, \sigma_k)$, with all output states strictly full rank.
+
+\emph{Case~1 ($\sigma_1 = I_{d_1}/d_1$, primal Pythagorean proof):} We first establish a general primal $\chi^2_\kappa$-Pythagorean identity valid for any full-rank product state $\rho_1 \otimes \rho_2 \in \cS_+(\cH_A \otimes \cH_B)$ and any traceless $X \in \cL_{\mathrm{sa}}(\cH_A \otimes \cH_B)$. Put $X_1 := \Tr_2(X)$ and $B := X - X_1 \otimes \rho_2$, so $\Tr_2(B) = 0$. In a product eigenbasis $\ket{i}\otimes\ket{a}$ of $\rho_1 \otimes \rho_2$ with eigenvalues $\lambda_i \mu_a > 0$, $(X_1 \otimes \rho_2)_{(i,a),(j,b)} = (X_1)_{ij} \mu_a \delta_{ab}$. Positive homogeneity $m_\kappa(\lambda_i \mu_a, \lambda_j \mu_a) = \mu_a m_\kappa(\lambda_i, \lambda_j)$ gives
+\[
+\bigl(\Omega_{\rho_1 \otimes \rho_2}^\kappa(X_1 \otimes \rho_2)\bigr)_{(i,a),(j,b)}
+= \frac{(X_1)_{ij} \mu_a \delta_{ab}}{m_\kappa(\lambda_i \mu_a, \lambda_j \mu_a)}
+= \bigl(\Omega_{\rho_1}^\kappa(X_1) \otimes I_B\bigr)_{(i,a),(j,b)}.
+\]
+Therefore $\langle X_1 \otimes \rho_2, B \rangle_{\kappa, \rho_1 \otimes \rho_2} = \Tr_1(\Omega_{\rho_1}^\kappa(X_1)\Tr_2(B)) = 0$ and $\|X_1 \otimes \rho_2\|_{\kappa, \rho_1 \otimes \rho_2}^2 = \|X_1\|_{\kappa, \rho_1}^2$, yielding
+\begin{equation}\label{eq:primal-pythagoras}
+\|X\|_{\kappa, \rho_1 \otimes \rho_2}^2 = \|X_1\|_{\kappa, \rho_1}^2 + \|B\|_{\kappa, \rho_1 \otimes \rho_2}^2.
+\end{equation}
+
+Now take any traceless $X \in \cL_{\mathrm{sa}}(\cH_1 \otimes \cH_2)$ and decompose $X = X_1 \otimes \sigma_2 + B$ with $X_1 = \Tr_2(X)$ and $\Tr_2(B) = 0$. Because $\widetilde{\cN}_2$ is trace-preserving, $\Tr_2((\widetilde{\cN}_1 \otimes \widetilde{\cN}_2)(B)) = \widetilde{\cN}_1(\Tr_2(B)) = 0$ and $\Tr_2((\widetilde{\cN}_1 \otimes \widetilde{\cN}_2)(X)) = \widetilde{\cN}_1(X_1)$. Applying~\eqref{eq:primal-pythagoras} at the full-rank output $\tau_1 \otimes \tau_2$ gives
+\[
+\|(\widetilde{\cN}_1 \otimes \widetilde{\cN}_2)(X)\|_{\kappa, \tau_1 \otimes \tau_2}^2
+= \|\widetilde{\cN}_1(X_1)\|_{\kappa, \tau_1}^2 + \|(\widetilde{\cN}_1 \otimes \widetilde{\cN}_2)(B)\|_{\kappa, \tau_1 \otimes \tau_2}^2.
+\]
+The first term is at most $\eta_{\chi^2_\kappa}(\widetilde{\cN}_1, \sigma_1)\|X_1\|_{\kappa, \sigma_1}^2$. For the second term, applying Petz's data-processing inequality~\eqref{eq:petz-dpi} to the CPTP map $\widetilde{\cN}_1 \otimes \id_{\cH''_2}$ acting on $(\id_{\cH_1} \otimes \widetilde{\cN}_2)(B)$ at the full-rank state $\sigma_1 \otimes \tau_2$ yields
+\[
+\|(\widetilde{\cN}_1 \otimes \widetilde{\cN}_2)(B)\|_{\kappa, \tau_1 \otimes \tau_2}^2
+\le \|(\id_{\cH_1} \otimes \widetilde{\cN}_2)(B)\|_{\kappa, \sigma_1 \otimes \tau_2}^2.
+\]
+Write $B = \sum_{i,j=1}^{d_1} \ketbra{i}{j} \otimes B_{ij}$ in an orthonormal basis of $\cH_1$, where $\Tr(B_{ij}) = 0$, and split each $B_{ij} = H_{ij} + i K_{ij}$ into traceless Hermitian operators $H_{ij}, K_{ij} \in \cL_{\mathrm{sa}}(\cH_2)$. Because every eigenvalue of $\sigma_1 = I_{d_1}/d_1$ equals $1/d_1$, homogeneity gives $m_\kappa(\mu_a/d_1, \mu_b/d_1) = m_\kappa(\mu_a, \mu_b)/d_1$ for every block $(i, j)$. Applying Lemma~\ref{lem:complex-split} and Hermiticity preservation $\widetilde{\cN}_2(B_{ij}) = \widetilde{\cN}_2(H_{ij}) + i\widetilde{\cN}_2(K_{ij})$ gives
+\begin{align*}
+\|(\id_{\cH_1} \otimes \widetilde{\cN}_2)(B)\|_{\kappa, \frac{I_{d_1}}{d_1} \otimes \tau_2}^2
+&= d_1 \sum_{i,j=1}^{d_1} \Bigl(\|\widetilde{\cN}_2(H_{ij})\|_{\kappa, \tau_2}^2 + \|\widetilde{\cN}_2(K_{ij})\|_{\kappa, \tau_2}^2\Bigr) \\
+&\le \eta_{\chi^2_\kappa}(\widetilde{\cN}_2, \sigma_2)\, d_1 \sum_{i,j=1}^{d_1} \Bigl(\|H_{ij}\|_{\kappa, \sigma_2}^2 + \|K_{ij}\|_{\kappa, \sigma_2}^2\Bigr) \\
+&= \eta_{\chi^2_\kappa}(\widetilde{\cN}_2, \sigma_2)\, \|B\|_{\kappa, \sigma_1 \otimes \sigma_2}^2.
+\end{align*}
+Combining this with~\eqref{eq:primal-pythagoras} at $\sigma_1 \otimes \sigma_2$ yields~\eqref{eq:half-tracial-tensor}.
+
+\emph{Case~2 ($\cN_1(\sigma_1) = P_1/\rank(P_1)$, Heisenberg-dual Pythagorean proof):} Here the co-restricted output is $\tau_1 = I_{r_1}/r_1$ where $r_1 := \rank(P_1) = \dim \cH''_1$. We work in the dual formulation~\eqref{eq:eta-chi2-dual}. First, for any full-rank product state $\rho_1 \otimes \rho_2 \in \cS_+(\cH_A \otimes \cH_B)$ and any $Y \in \cL_{\mathrm{sa}}(\cH_A \otimes \cH_B)$ with $\Tr((\rho_1 \otimes \rho_2)Y) = 0$, set $Y_1 := \Tr_2((I_A \otimes \rho_2)Y) \in \cL_{\mathrm{sa}}(\cH_A)$ and $C := Y - Y_1 \otimes I_B$. Then $\Tr(\rho_1 Y_1) = 0$ and $\Tr_2((I_A \otimes \rho_2)C) = 0$. In the product eigenbasis of $\rho_1 \otimes \rho_2$, homogeneity $m_\kappa(\lambda_i \mu_a, \lambda_j \mu_a) = \mu_a m_\kappa(\lambda_i, \lambda_j)$ gives $\cJ_{\rho_1 \otimes \rho_2}^\kappa(Y_1 \otimes I_B) = \cJ_{\rho_1}^\kappa(Y_1) \otimes \rho_2$. Thus $\langle Y_1 \otimes I_B, \cJ_{\rho_1 \otimes \rho_2}^\kappa(C) \rangle = \Tr_1(\cJ_{\rho_1}^\kappa(Y_1)\Tr_2((I_A \otimes \rho_2)C)) = 0$ and $\|Y_1 \otimes I_B\|_{\cJ_{\rho_1 \otimes \rho_2}^\kappa}^2 = \|Y_1\|_{\cJ_{\rho_1}^\kappa}^2$, yielding the dual Pythagorean identity
+\begin{equation}\label{eq:dual-pythagoras}
+\|Y\|_{\cJ_{\rho_1 \otimes \rho_2}^\kappa}^2 = \|Y_1\|_{\cJ_{\rho_1}^\kappa}^2 + \|C\|_{\cJ_{\rho_1 \otimes \rho_2}^\kappa}^2.
+\end{equation}
+
+Take any $Y \in \cL_{\mathrm{sa}}(\cH''_1 \otimes \cH''_2)$ with $\Tr((\tau_1 \otimes \tau_2)Y) = 0$, and decompose $Y = Y_1 \otimes I_{\cH''_2} + C$ at $\tau_1 \otimes \tau_2$. Since $\widetilde{\cN}_2^*$ is unital and $\Tr_2((I_{\cH_1} \otimes \sigma_2)(\widetilde{\cN}_1^* \otimes \widetilde{\cN}_2^*)(C)) = \widetilde{\cN}_1^*(\Tr_2((I_{\cH''_1} \otimes \tau_2)C)) = 0$, applying~\eqref{eq:dual-pythagoras} at $\sigma_1 \otimes \sigma_2$ gives
+\[
+\|(\widetilde{\cN}_1^* \otimes \widetilde{\cN}_2^*)(Y)\|_{\cJ_{\sigma_1 \otimes \sigma_2}^\kappa}^2
+= \|\widetilde{\cN}_1^*(Y_1)\|_{\cJ_{\sigma_1}^\kappa}^2
++ \|(\widetilde{\cN}_1^* \otimes \widetilde{\cN}_2^*)(C)\|_{\cJ_{\sigma_1 \otimes \sigma_2}^\kappa}^2.
+\]
+The first term is at most $\eta_{\chi^2_\kappa}(\widetilde{\cN}_1, \sigma_1)\|Y_1\|_{\cJ_{\tau_1}^\kappa}^2$. For the second term, the dual form of Petz's DPI~\eqref{eq:petz-dpi} for $\widetilde{\cN}_1 \otimes \id_{\cH_2}$ (by $\|T^\dagger\|_{\op} = \|T\|_{\op}$) gives
+\[
+\|(\widetilde{\cN}_1^* \otimes \widetilde{\cN}_2^*)(C)\|_{\cJ_{\sigma_1 \otimes \sigma_2}^\kappa}^2
+\le \|(\id_{\cH''_1} \otimes \widetilde{\cN}_2^*)(C)\|_{\cJ_{\tau_1 \otimes \sigma_2}^\kappa}^2.
+\]
+Writing $C = \sum_{i,j=1}^{r_1} \ketbra{i}{j} \otimes (H_{ij} + i K_{ij})$ with $H_{ij}, K_{ij} \in \cL_{\mathrm{sa}}(\cH''_2)$ satisfying $\Tr(\tau_2 H_{ij}) = \Tr(\tau_2 K_{ij}) = 0$, and using $\tau_1 = I_{r_1}/r_1$ together with Lemma~\ref{lem:complex-split} and~\eqref{eq:eta-chi2-dual}, we obtain
+\begin{align*}
+\|(\id_{\cH''_1} \otimes \widetilde{\cN}_2^*)(C)\|_{\cJ_{\frac{I_{r_1}}{r_1} \otimes \sigma_2}^\kappa}^2
+&= \frac{1}{r_1} \sum_{i,j=1}^{r_1} \Bigl(\|\widetilde{\cN}_2^*(H_{ij})\|_{\cJ_{\sigma_2}^\kappa}^2 + \|\widetilde{\cN}_2^*(K_{ij})\|_{\cJ_{\sigma_2}^\kappa}^2\Bigr) \\
+&\le \eta_{\chi^2_\kappa}(\widetilde{\cN}_2, \sigma_2)\, \frac{1}{r_1} \sum_{i,j=1}^{r_1} \Bigl(\|H_{ij}\|_{\cJ_{\tau_2}^\kappa}^2 + \|K_{ij}\|_{\cJ_{\tau_2}^\kappa}^2\Bigr) \\
+&= \eta_{\chi^2_\kappa}(\widetilde{\cN}_2, \sigma_2)\, \|C\|_{\cJ_{\tau_1 \otimes \tau_2}^\kappa}^2.
+\end{align*}
+Combining with~\eqref{eq:dual-pythagoras} at $\tau_1 \otimes \tau_2$ establishes~\eqref{eq:half-tracial-tensor}.
+\end{IEEEproof}
+
+\begin{corollary}[Necessary Condition for Local $\chi^2_\kappa$-Violation]\label{cor:nonlocal}
+Any violation of fixed-product-reference $\chi^2_\kappa$-tensorization for a symmetric Petz monotone metric requires all four states $\sigma_1, \sigma_2, \cN_1(\sigma_1), \cN_2(\sigma_2)$ to be non-flat on their respective supports. In particular, setting $\kappa = \kappa_{\BKM}$, any violation of fixed-product-reference Umegaki relative-entropy tensorization at a half-tracial or output-tracial product reference must be strictly non-local (finite separation $\rho \neq \sigma_1 \otimes \sigma_2$).
+\end{corollary}
+
+\subsection{Global Product-Reference Failure for SLD and Wigner--Yanase Tensorization}\label{sec:sld-wy}
+
+Theorem~\ref{thm:half-tracial} is completely sharp: as soon as both input and output marginals are non-flat, tensorization breaks already on two copies of the qubit amplitude-damping channel $\cA_\gamma$ at the upper end of the Petz hierarchy~\eqref{eq:petz-order}---breaking even \emph{global} product-reference tensorization for SLD and fixed-product-reference tensorization for Wigner--Yanase.
+
+\begin{theorem}[Global Product-Reference Failure of SLD and Fixed-Reference Failure of Wigner--Yanase]\label{thm:sld-wy-failure}
+Let $\cA_\gamma$ ($\gamma \in (0, 1)$) be the qubit amplitude-damping channel, and let $\sigma_p := \diag(1-p, p)$ for $p \in (0, 1)$.
+\begin{enumerate}
+  \item \emph{(Exact operator identity and universal single-copy SLD invariance)} Every $2 \times 2$ Hermitian matrix $Z_0 \in \cL_{\mathrm{sa}}(\C^2)$ with $\bra{0}Z_0\ket{0} = 0$ satisfies
+  \begin{equation}\label{eq:ad-op-id}
+  \bigl(\cA_\gamma^*(Z_0)\bigr)^2 = (1 - \gamma)\,\cA_\gamma^*(Z_0^2).
+  \end{equation}
+  Consequently, for \emph{every} full-rank qubit state $\sigma \in \cS_+(\C^2)$,
+  \begin{equation}\label{eq:ad-sld-universal}
+  \eta_{\chi^2_{\SLD}}(\cA_\gamma, \sigma) = 1 - \gamma,
+  \qquad\text{and hence}\qquad
+  \eta_{\chi^2_{\SLD}}(\cA_\gamma) = 1 - \gamma.
+  \end{equation}
+  \item \emph{(Global product-reference failure for SLD)} For every integer $n \ge 2$ and every $p \in (0, 1)$,
+  \begin{equation}\label{eq:ad-sld-n}
+  \eta_{\chi^2_{\SLD}}(\cA_\gamma^{\otimes n},\; \sigma_p^{\otimes n})
+  \ge (1 - \gamma)^n \frac{(1-p)^n + p^n}{\bigl(1 - (1-\gamma)p\bigr)^n + \bigl((1-\gamma)p\bigr)^n}
+  \xrightarrow{\;p \to 1^-\;} \frac{(1 - \gamma)^n}{\gamma^n + (1 - \gamma)^n}.
+  \end{equation}
+  Hence, for every $\gamma \in (0, 1/2)$ and every $n \ge 2$,
+  \begin{equation}\label{eq:ad-sld-global-break}
+  \eta_{\chi^2_{\SLD}}^{\prodref}(\cA_\gamma^{\otimes n})
+  \ge \frac{(1 - \gamma)^n}{\gamma^n + (1 - \gamma)^n} > 1 - \gamma = \eta_{\chi^2_{\SLD}}(\cA_\gamma),
+  \end{equation}
+  with $\lim_{n \to \infty} \eta_{\chi^2_{\SLD}}^{\prodref}(\cA_\gamma^{\otimes n}) = 1$. Concretely, at $\gamma = 0.3$ and $p = 0.99$, $\eta_{\chi^2_{\SLD}}(\cA_{0.3}) = 0.7$, whereas $\eta_{\chi^2_{\SLD}}(\cA_{0.3}^{\otimes 2}, \sigma_{0.99}^{\otimes 2}) > 0.836030$ (approaching $49/58 > 0.844827$ as $p \to 1^-$) and $\eta_{\chi^2_{\SLD}}(\cA_{0.3}^{\otimes 3}, \sigma_{0.99}^{\otimes 3}) > 0.920015$.
+  \item \emph{(Fixed-product-reference failure for Wigner--Yanase)} For the Wigner--Yanase metric ($m_{\WY}(a,b) = (\frac{\sqrt{a}+\sqrt{b}}{2})^2$), the exact single-copy coefficient at $\sigma_p$ is
+  \begin{align}\label{eq:ad-wy-1}
+  \eta_{\chi^2_{\WY}}(\cA_\gamma, \sigma_p)
+  = \max\Biggl\{&(1-\gamma)\frac{1-p}{1-(1-\gamma)p}, \nonumber\\
+  &(1-\gamma)\!\left(\frac{\sqrt{1-p}+\sqrt{p}}{\sqrt{1-(1-\gamma)p}+\sqrt{(1-\gamma)p}}\right)^{\!2}\Biggr\},
+  \end{align}
+  which converges to $\frac{1-\gamma}{(\sqrt{\gamma}+\sqrt{1-\gamma})^2}$ as $p \to 1^-$. On two copies, $\eta_{\chi^2_{\WY}}(\cA_\gamma^{\otimes 2}, \sigma_p^{\otimes 2}) \ge (1-\gamma)^2$ identically for all $p \in (0, 1)$, and on $n \ge 2$ copies $\liminf_{p \to 1^-} \eta_{\chi^2_{\WY}}(\cA_\gamma^{\otimes n}, \sigma_p^{\otimes n}) \ge (1 + (\gamma/(1-\gamma))^{n/2})^{-2}$. Consequently, for every $\gamma \in (0, 1/2)$, fixed-product-reference Wigner--Yanase tensorization fails on $\cA_\gamma^{\otimes 2}$ at $\sigma_p^{\otimes 2}$ for all $p$ sufficiently close to $1$; concretely, at $\gamma = 0.3$ and $p = 0.99$,
+  \begin{equation}\label{eq:ad-wy-num}
+  \eta_{\chi^2_{\WY}}(\cA_{0.3}, \sigma_{0.99}) < 0.436567 < 0.49 = (1 - 0.3)^2 \le \eta_{\chi^2_{\WY}}(\cA_{0.3}^{\otimes 2}, \sigma_{0.99}^{\otimes 2}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{1) Proof of~\eqref{eq:ad-op-id}--\eqref{eq:ad-sld-universal}:} From $K_0 = \diag(1, \sqrt{1-\gamma})$ and $K_1 = \sqrt{\gamma}\ketbra{0}{1}$, the Heisenberg adjoint acts by
+\[
+\cA_\gamma^*\!\begin{pmatrix} a & c \\ \bar{c} & b \end{pmatrix}
+= \begin{pmatrix} a & \sqrt{1-\gamma}\,c \\ \sqrt{1-\gamma}\,\bar{c} & \gamma a + (1-\gamma)b \end{pmatrix}.
+\]
+Setting $a = 0$ in $Z_0 = \begin{pmatrix} 0 & c \\ \bar{c} & d \end{pmatrix}$ ($d \in \R$) gives directly
+\begin{align*}
+\bigl(\cA_\gamma^*(Z_0)\bigr)^2 &= \begin{pmatrix} (1-\gamma)|c|^2 & (1-\gamma)^{3/2} c d \\ (1-\gamma)^{3/2}\bar{c} d & (1-\gamma)|c|^2 + (1-\gamma)^2 d^2 \end{pmatrix}, \\
+\cA_\gamma^*(Z_0^2) &= \cA_\gamma^*\!\begin{pmatrix} |c|^2 & cd \\ \bar{c} d & |c|^2 + d^2 \end{pmatrix}
+= \begin{pmatrix} |c|^2 & \sqrt{1-\gamma}\,cd \\ \sqrt{1-\gamma}\,\bar{c} d & |c|^2 + (1-\gamma)d^2 \end{pmatrix},
+\end{align*}
+establishing~\eqref{eq:ad-op-id}. Now fix any $\sigma \in \cS_+(\C^2)$ (note $\cA_\gamma(\sigma) > 0$ since $\gamma \in (0, 1)$). Any $Y \in \cL_{\mathrm{sa}}(\C^2)$ decomposes uniquely as $Y = a I_2 + Z_0$ with $a := \bra{0}Y\ket{0} \in \R$ and $\bra{0}Z_0\ket{0} = 0$. Suppose $\Tr(\cA_\gamma(\sigma) Y) = 0$, so $\Tr(\sigma \cA_\gamma^*(Z_0)) = \Tr(\cA_\gamma(\sigma) Z_0) = -a$. Using unitality $\cA_\gamma^*(I_2) = I_2$ and~\eqref{eq:ad-op-id},
+\begin{align*}
+\Tr\bigl(\sigma (\cA_\gamma^*(Y))^2\bigr) &= a^2 + 2a(-a) + \Tr\bigl(\sigma(\cA_\gamma^*(Z_0))^2\bigr) = (1-\gamma)\Tr\bigl(\sigma\cA_\gamma^*(Z_0^2)\bigr) - a^2, \\
+\Tr\bigl(\cA_\gamma(\sigma) Y^2\bigr) &= a^2 + 2a(-a) + \Tr\bigl(\cA_\gamma(\sigma) Z_0^2\bigr) = \Tr\bigl(\sigma\cA_\gamma^*(Z_0^2)\bigr) - a^2.
+\end{align*}
+Subtracting yields the exact identity
+\[
+(1 - \gamma)\Tr\bigl(\cA_\gamma(\sigma) Y^2\bigr) - \Tr\bigl(\sigma (\cA_\gamma^*(Y))^2\bigr) = \gamma a^2 \ge 0.
+\]
+By~\eqref{eq:eta-chi2-dual}, $\eta_{\chi^2_{\SLD}}(\cA_\gamma, \sigma) \le 1 - \gamma$ for every $\sigma \in \cS_+(\C^2)$. Moreover, the real subspace $\{Z_0 \in \cL_{\mathrm{sa}}(\C^2) : \bra{0}Z_0\ket{0} = 0\}$ has real dimension $3$, so its intersection with the hyperplane $\{Y : \Tr(\cA_\gamma(\sigma)Y) = 0\}$ has real dimension at least $2$. Any nonzero $Y = Z_0$ in this intersection has $a = 0$ and attains equality $1 - \gamma$, proving~\eqref{eq:ad-sld-universal}.
+
+\emph{2) Proof of~\eqref{eq:ad-sld-n}--\eqref{eq:ad-sld-global-break}:} For any symmetric Petz metric $\kappa$ and diagonal $\sigma_p = \diag(1-p, p)$, we have $\cA_\gamma(\sigma_p) = \diag(1 - (1-\gamma)p,\; (1-\gamma)p)$. Take the traceless Hermitian test operator $X_n := \ketbra{0^n}{1^n} + \ketbra{1^n}{0^n}$. Since $\cA_\gamma(\ketbra{0}{1}) = \sqrt{1-\gamma}\ketbra{0}{1}$, we have $\cA_\gamma^{\otimes n}(X_n) = (1-\gamma)^{n/2} X_n$. Evaluating the primal $\chi^2_\kappa$-ratio~\eqref{eq:eta-chi2-def} on $X_n$ gives the universal lower bound
+\begin{equation}\label{eq:ad-kappa-n-lb}
+\eta_{\chi^2_\kappa}(\cA_\gamma^{\otimes n},\; \sigma_p^{\otimes n})
+\ge (1 - \gamma)^n \frac{m_\kappa\bigl((1-p)^n,\; p^n\bigr)}{m_\kappa\bigl((1 - (1-\gamma)p)^n,\; ((1-\gamma)p)^n\bigr)}.
+\end{equation}
+Specializing~\eqref{eq:ad-kappa-n-lb} to $m_{\SLD}(a, b) = \frac{a+b}{2}$ yields~\eqref{eq:ad-sld-n}. For $0 < \gamma < 1/2$, we have $\frac{\gamma}{1-\gamma} < 1$, so for $n = 2$,
+\[
+\frac{(1-\gamma)^2}{\gamma^2 + (1-\gamma)^2} > 1 - \gamma
+\iff 1 - \gamma > 1 - 2\gamma + 2\gamma^2
+\iff \gamma(1 - 2\gamma) > 0,
+\]
+and $\frac{(1-\gamma)^n}{\gamma^n + (1-\gamma)^n} = (1 + (\gamma/(1-\gamma))^n)^{-1}$ is strictly increasing in $n$ toward $1$, proving~\eqref{eq:ad-sld-global-break}. Evaluating~\eqref{eq:ad-sld-n} at $\gamma = 0.3, p = 0.99$ gives the stated numerical bounds.
+
+\emph{3) Proof of~\eqref{eq:ad-wy-1}--\eqref{eq:ad-wy-num}:} By Lemma~\ref{lem:diag-ad-exact} (Appendix~\ref{app:chi2-details}), for every symmetric Petz metric $\kappa$ and diagonal state $\sigma_p$, $\eta_{\chi^2_\kappa}(\cA_\gamma, \sigma_p)$ equals the maximum of the $\sigma_z$-eigenvalue $(1-\gamma)\frac{1-p}{1-(1-\gamma)p}$ and the coherence eigenvalue $(1-\gamma)\frac{m_\kappa(1-p, p)}{m_\kappa(1-(1-\gamma)p, (1-\gamma)p)}$, which yields~\eqref{eq:ad-wy-1} for $m_{\WY}(a, b) = (\frac{\sqrt{a}+\sqrt{b}}{2})^2$. On two copies, note the exact cancellation
+\[
+m_{\WY}\bigl((1-p)^2,\; p^2\bigr) = \left(\frac{(1-p)+p}{2}\right)^2 = \frac{1}{4}
+= m_{\WY}\bigl((1-(1-\gamma)p)^2,\; ((1-\gamma)p)^2\bigr)
+\]
+for every $p \in (0, 1)$, so~\eqref{eq:ad-kappa-n-lb} yields $\eta_{\chi^2_{\WY}}(\cA_\gamma^{\otimes 2}, \sigma_p^{\otimes 2}) \ge (1-\gamma)^2$ identically in $p$, and for general $n \ge 2$ the $p \to 1^-$ limit of~\eqref{eq:ad-kappa-n-lb} is $\frac{(1-\gamma)^n}{(\gamma^{n/2} + (1-\gamma)^{n/2})^2} = (1 + (\gamma/(1-\gamma))^{n/2})^{-2}$. Comparing $(1-\gamma)^2$ with the $p \to 1^-$ single-copy limit $\frac{1-\gamma}{(\sqrt{\gamma}+\sqrt{1-\gamma})^2}$:
+\begin{align*}
+(1-\gamma)^2 > \frac{1-\gamma}{(\sqrt{\gamma}+\sqrt{1-\gamma})^2}
+&\iff (1-\gamma)\bigl(1 + 2\sqrt{\gamma(1-\gamma)}\bigr) > 1 \\
+&\iff 2(1-\gamma)\sqrt{\gamma(1-\gamma)} > \gamma \\
+&\iff 4(1-\gamma)^3 > \gamma
+\iff (1 - 2\gamma)(4 - 5\gamma + 2\gamma^2) > 0,
+\end{align*}
+which holds for all $\gamma \in (0, 1/2)$ since $4 - 5\gamma + 2\gamma^2 > 0$ on $\R$. Evaluating~\eqref{eq:ad-wy-1} at $\gamma = 0.3, p = 0.99$ gives $\max\{0.022801\ldots, 0.436566\ldots\} < 0.436567 < 0.49$, proving~\eqref{eq:ad-wy-num}.
+\end{IEEEproof}
+
+\begin{remark}[Sharp Contrast with Cao~\cite{Cao2026} at the RLD Endpoint]
+In the Petz ordering~\eqref{eq:petz-order}, Cao~\cite[Prop.~2]{Cao2026} disproved fixed-reference tensorization at the \emph{lower} endpoint $m_{\RLD}$ (and on a neighborhood $[0, \alpha^*)$) using $\cA_\gamma$ at diagonal states $\sigma_p$ with $p < 1/2$ (e.g., at $\gamma = 0.5, p = 0.2$, $\eta_{\chi^2_{\RLD}}(\cA_{0.5}, \sigma_{0.2}) = 8/9 \approx 0.888889 < 0.952796 \approx \eta_{\chi^2_{\RLD}}(\cA_{0.5}^{\otimes 2}, \sigma_{0.2}^{\otimes 2})$). However, by Lemma~\ref{lem:diag-ad-exact} with $m_{\RLD}(a, 1-a) = 2a(1-a)$, the RLD coherence ratio equals $(1-\gamma)\frac{2(1-p)p}{2(1-(1-\gamma)p)(1-\gamma)p} = \frac{1-p}{1-(1-\gamma)p} \to 1$ as $p \to 0^+$, so $\eta_{\chi^2_{\RLD}}(\cA_\gamma) = 1$ and the RLD counterexample does not break \emph{global} product-reference tensorization on $\cA_\gamma$. By contrast, Theorem~\ref{thm:sld-wy-failure} breaks tensorization at the \emph{upper} endpoint $m_{\SLD}$ on the opposite side $p > 1/2$, and because $\eta_{\chi^2_{\SLD}}(\cA_\gamma, \sigma) \equiv 1 - \gamma < 1$ universally, it breaks \emph{global} product-reference tensorization on two qubits. Together with the Wigner--Yanase violation~\eqref{eq:ad-wy-num}, this isolates the BKM metric $m_{\BKM}$ as the sharpest canonical metric above $m_{\Geom}$ whose product-reference tensorization remains open.
+\end{remark}
+
+\subsection{The Skewed-BKM Obstruction and Boundary Protection}\label{sec:skewed-bkm}
+
+Why can Theorem~\ref{thm:half-tracial} not be extended directly to non-tracial $\sigma_1 \otimes \sigma_2$ for $\kappa = \kappa_{\BKM}$, and why does BKM simultaneously resist the SLD and Wigner--Yanase counterexamples of Theorem~\ref{thm:sld-wy-failure}? The following proposition gives the exact mechanism for both phenomena.
+
+\begin{proposition}[Skewed-BKM Obstruction and Boundary Algebraic Protection]\label{prop:skewed-bkm}
+\begin{enumerate}
+  \item \emph{(Failure of one-sided DPI for non-tracial $\sigma_1$)} In the proof of Theorem~\ref{thm:half-tracial}(1), when $\sigma_1 = \sum_i \lambda_i \ketbra{i}{i}$ has distinct eigenvalues with ratio $r := \lambda_i/\lambda_j > 0$, the BKM quadratic form on an off-diagonal block $\ketbra{i}{j} \otimes Y$ ($\Tr Y = 0$) is proportional to the skewed BKM norm $\|Y\|_{\BKM, \sigma_2, r}^2 := \sum_{a,b} |Y_{ab}|^2 / L(r\mu_a, \mu_b)$. Dropping $\cN_1$ via one-sided Petz DPI fails strictly: for $\cN_2 = \cA_\gamma$ ($\gamma \in (0, 1)$), $\sigma_2 = \sigma_q$ ($q \in (0, 1)$), and $Y = \ketbra{1}{0}$,
+  \begin{align}\label{eq:skewed-bkm-limit}
+  R_r &:= \frac{\|\cA_\gamma(Y)\|_{\BKM, \cA_\gamma(\sigma_q), r}^2}{\|Y\|_{\BKM, \sigma_q, r}^2}
+  = (1 - \gamma)\frac{L(r q,\; 1 - q)}{L\bigl(r(1-\gamma)q,\; 1 - (1-\gamma)q\bigr)} \nonumber\\
+  &\xrightarrow{\;r \to \infty\;} 1 > \sqrt{1 - \gamma} = \eta_{\mathrm{Tr}}(\cA_\gamma) \ge \eta_D(\cA_\gamma).
+  \end{align}
+  \item \emph{(Boundary algebraic protection of BKM)} On the exact amplitude-damping family~\eqref{eq:ad-kappa-n-lb} where SLD and Wigner--Yanase fail, the BKM coherence ratio on $X_n = \ketbra{0^n}{1^n} + \ketbra{1^n}{0^n}$ satisfies, for every $\gamma \in (0, 1/2)$ and $n \ge 1$,
+  \begin{align}\label{eq:bkm-n-decrease}
+  (1-\gamma)^n &\frac{L\bigl((1-p)^n,\; p^n\bigr)}{L\bigl((1-(1-\gamma)p)^n,\; ((1-\gamma)p)^n\bigr)} \nonumber\\
+  &= \frac{1}{1 - (\gamma/(1-\gamma))^n}\,\frac{\log\bigl((1-\gamma)/\gamma\bigr)}{\log(1/(1-p))}\bigl(1 + o(1)\bigr)
+  \quad (p \to 1^-),
+  \end{align}
+  whose prefactor strictly \emph{decreases} in $n$ (in exact opposition to the increasing SLD and Wigner--Yanase prefactors). More generally, for asymmetric diagonal boundary-skew channels ($\sigma_1 = \diag(\varepsilon, 1-\varepsilon)$, $\sigma_2 = \diag(1-\varepsilon, \varepsilon)$ mapped to full-rank diagonal outputs $\diag(a'_1, b'_1)$ and $\diag(a'_2, b'_2)$ with coherence factors $c_1, c_2$ obeying the CP bounds $c_1^2 \le b'_1$, $c_2^2 \le a'_2$), the logarithmic mean is protected as $\varepsilon \to 0^+$ by the elementary inequality
+  \begin{equation}\label{eq:f-protection}
+  \frac{1}{2} f(s_1 + s_2) < \max\{f(s_1), f(s_2)\} \qquad \forall s_1, s_2 \in \R,
+  \qquad f(s) := \frac{s}{e^s - 1}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{1)} Since $\cA_\gamma(\ketbra{1}{0}) = \sqrt{1-\gamma}\ketbra{1}{0}$, the skewed BKM ratio equals~\eqref{eq:skewed-bkm-limit}. For fixed $c, d > 0$, as $r \to \infty$ we have $L(r c, d) = \frac{rc - d}{\log(rc/d)} = \frac{rc}{\log r}(1 + O(1/\log r))$. Substituting into~\eqref{eq:skewed-bkm-limit} yields
+\[
+\lim_{r \to \infty} R_r = (1-\gamma) \lim_{r \to \infty} \frac{r q / \log r}{r(1-\gamma)q / \log r} = 1.
+\]
+Since $\eta_D(\cA_\gamma) \le \eta_{\mathrm{Tr}}(\cA_\gamma) = \sqrt{1-\gamma} < 1$~\cite{HiaiRuskai2016}, one-sided DPI cannot bound the off-diagonal blocks by $\eta_{\chi^2_{\BKM}}(\cN_2, \sigma_2)$. (For instance, at $\gamma = 0.7$ and $q = 0.2$, $R_r$ rises from $0.40598$ at $r = 1$ to $0.82647$ at $r = 10^4$ and $0.96149$ at $r = 10^{16}$.)
+
+\emph{2)} Setting $\varepsilon := 1 - p \to 0^+$ in~\eqref{eq:ad-kappa-n-lb} with $m_{\BKM} = L$, we have $L(\varepsilon^n, (1-\varepsilon)^n) = \frac{1}{n\log(1/\varepsilon)}(1 + o(1))$ and $L(\gamma^n, (1-\gamma)^n) = \frac{(1-\gamma)^n - \gamma^n}{n\log((1-\gamma)/\gamma)}$; the factors of $n$ cancel and yield~\eqref{eq:bkm-n-decrease}. Finally,~\eqref{eq:f-protection} and its link to asymmetric boundary-skew channels are verified in Appendix~\ref{app:chi2-details}.
+\end{IEEEproof}
+
+\begin{remark}[Numerical Status of Fixed-Product-Reference BKM Tensorization]\label{rem:bkm-conjecture}
+Across more than $2{,}400$ numerical tests---spanning random, extremal rank-2, generalized amplitude-damping, rotated qubit, Werner--Holevo $\mathcal{W}_3$, and conjugate ($\cN \otimes \overline{\cN}$) channel pairs in dimensions $2\times 2$, $2\times 3$, and $3\times 3$ with eigenvalue contrasts up to $e^{12}$---we observed zero violations of
+\begin{equation}\label{eq:bkm-conjecture}
+\eta_{\chi^2_{\BKM}}(\cN_1 \otimes \cN_2,\; \sigma_1 \otimes \sigma_2)
+= \max\bigl\{\eta_{\chi^2_{\BKM}}(\cN_1, \sigma_1),\; \eta_{\chi^2_{\BKM}}(\cN_2, \sigma_2)\bigr\}
+\end{equation}
+(maximum observed gap $\le 3.0 \times 10^{-15}$ when constructed in the exact product eigenbasis $U_1 \otimes U_2$). We note a practical numerical subtlety: calling a generic Hermitian eigensolver directly on $\sigma_1 \otimes \sigma_2$ at small eigenvalues ($\lambda_{\min} \approx 10^{-5}$) can mix degenerate tiny-eigenvalue subspaces and create spurious $O(\varepsilon_{\mathrm{mach}}/\lambda_{\min}^2)$ false positives that vanish identically in the exact product eigenbasis $U_1 \otimes U_2$. Whether~\eqref{eq:bkm-conjecture} holds universally in all finite dimensions---despite Cao's non-local Umegaki violation~\cite[Prop.~4]{Cao2026}---remains an intriguing open problem.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have mapped the sharp boundaries surrounding product laws for quantum strong data-processing inequalities across both the global Umegaki relative-entropy regime and the local fixed-product-reference Petz $\chi^2_\kappa$-regime. Three central open problems stand out directly from our results:
+\begin{enumerate}
+  \item \emph{The general quantum percolation conjecture:} Does $\eta_D(\cN_1 \otimes \cN_2) \le 1 - (1 - \eta_D(\cN_1))(1 - \eta_D(\cN_2))$ hold for all pairs of finite-dimensional quantum channels? Theorem~\ref{thm:qc-erasure} resolves all qc $\otimes$ quantum pairs, while Proposition~\ref{prop:bell-obstruction} proves that any full quantum proof must incorporate $\eta_D(\cN_1) < 1$ inside the conditioning step rather than passing through quantum conditional SDPI.
+  \item \emph{Fixed-product-reference BKM tensorization:} Does~\eqref{eq:bkm-conjecture} hold for all finite-dimensional quantum channels and full-rank product states $\sigma_1 \otimes \sigma_2$? Theorem~\ref{thm:half-tracial} establishes it whenever any input or output marginal is flat on its support, while Theorem~\ref{thm:sld-wy-failure} eliminates both SLD and Wigner--Yanase above BKM and~\cite[Prop.~2]{Cao2026} eliminates RLD below the geometric mean. By Proposition~\ref{prop:skewed-bkm}, any proof of~\eqref{eq:bkm-conjecture} must retain the joint contraction of $\cN_1$ and $\cN_2$ on skewed off-diagonal blocks simultaneously.
+  \item \emph{Commuting-input equality and exact two-copy depolarizing constants:} For which non-unital or higher-dimensional channels does $c(\cN) = \eta_D(\cN)$ hold, and does Proposition~\ref{prop:hetero-odds} give the exact constant $\eta_D(\cD_p \otimes \cD_q) = \frac{S}{1+S}$ for every pair of qubit depolarizing channels?
+\end{enumerate}
+
+\emph{Verification remark:} All analytical proofs in this paper were independently audited line by line, and all numerical evaluations, operator identities, and high-contrast Petz-metric scans were cross-checked using reproducible double-precision Python scripts with exact product eigenbases; formal Lean~4 verification is ongoing, and supplementary verification artifacts are archived at \url{https://github.com/gokhanmergen/agentic-information-theory}.
+
+\appendices
+
+\section{Auxiliary Analytic Lemmas for Theorem~\ref{thm:repetition}}\label{app:rep-lemmas}
+
+\begin{lemma}[Local BKM Representation for Binary Mixtures]\label{lem:local-hessian}
+Let $A, B \in \cS(\cH)$ be quantum states, and for $q \in (0, 1)$ set $S(q) := qA + (1-q)B$, $H(q) := \sqrt{q(1-q)}(A - B)$, and $g(u) := \langle H(q), M_u^{-1}(H(q)) \rangle$ on $\supp(S(q))$, where $M_u(X) = \frac{1}{2}((1+u)SX + (1-u)XS)$. Let $\Phi(q) := \Tr[S(q)\log S(q)]$ and $a(q) := q(1-q)\Phi''(q)$. Then:
+\begin{enumerate}
+  \item $a(q) = \int_0^1 g(u)\dd u$ for every $q \in (0, 1)$;
+  \item $\sup_{p, q \in (0, 1),\, p \neq q} \frac{D(S(p) \,\|\, S(q))}{D(\Bern(p) \,\|\, \Bern(q))} = \sup_{q \in (0, 1)} a(q)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{1)} Since $\supp(S(q)) = \supp(A) + \supp(B)$ is constant for $q \in (0, 1)$, we restrict to this subspace, on which $S(q) > 0$. Differentiating $\Phi(q)$ using the resolvent identity $\frac{\dd}{\dd q}\log S(q) = \int_0^\infty (S + tI)^{-1}(A - B)(S + tI)^{-1}\dd t$ and $\Tr[S(q)\frac{\dd}{\dd q}\log S(q)] = \Tr(A - B) = 0$ yields $\Phi'(q) = \Tr[(A - B)\log S(q)]$ and
+\[
+a(q) = q(1-q)\Phi''(q)
+= \int_0^\infty \Tr\bigl[H(S + tI)^{-1} H (S + tI)^{-1}\bigr]\dd t
+= \sum_{i,j} \frac{|H_{ij}|^2}{L(\lambda_i, \lambda_j)},
+\]
+where $S = \sum_i \lambda_i \ketbra{i}{i}$. For all $\lambda_i, \lambda_j > 0$, substituting $v = \frac{1+u}{2} \in [0, 1]$ gives
+\[
+\frac{1}{L(\lambda_i, \lambda_j)}
+= \int_0^1 \frac{\dd v}{v\lambda_i + (1-v)\lambda_j}
+= \frac{1}{2}\int_{-1}^1 \frac{2}{(1+u)\lambda_i + (1-u)\lambda_j}\dd u.
+\]
+Summing over $(i, j)$ gives $a(q) = \frac{1}{2}\int_{-1}^1 g(u)\dd u = \int_0^1 g(u)\dd u$, since $g(-u) = g(u)$ by $|H_{ij}| = |H_{ji}|$.
+
+\emph{2)} For fixed $p, q \in (0, 1)$ with $p \neq q$, let $q_t := (1-t)q + t p$ ($t \in [0, 1]$), $h(t) := D(S(q_t) \,\|\, S(q))$, and $d(t) := D(\Bern(q_t) \,\|\, \Bern(q))$. Both vanish with first derivative $0$ at $t = 0$, while $h''(t) = (p-q)^2 \Phi''(q_t) = \frac{(p-q)^2}{q_t(1-q_t)} a(q_t)$ and $d''(t) = \frac{(p-q)^2}{q_t(1-q_t)}$. Integrating twice gives $h(1) = \int_0^1 (1-t) h''(t)\dd t \le (\sup_{r \in (0,1)} a(r))\int_0^1 (1-t) d''(t)\dd t = (\sup_{r \in (0,1)} a(r)) d(1)$, while sending $p \to q$ gives $h(1)/d(1) \to a(q)$.
+\end{IEEEproof}
+
+\begin{lemma}[Properties of $r_s$, $f_n$, and $F$]\label{lem:F-props}
+For $s \in (0, 1)$, $u \in [0, 1)$, and $n \ge 1$, let $r_s(u) = \frac{s}{1 - (1-s)u^2}$, $f_n(x) = \frac{nx}{1+(n-1)x}$, and $F(s) = \int_0^1 r_s(u)\dd u$. Then:
+\begin{enumerate}
+  \item $r_s'(u) = \frac{2u}{1 - u^2}\,r_s(u)(1 - r_s(u))$ and $f_n(r_s(u)) = r_{f_n(s)}(u)$.
+  \item $F$ is continuous and strictly increasing on $[0, 1]$ with $F(0) = 0$, $F(1) = 1$, explicit evaluation $F(s) = \frac{s}{2\sqrt{1-s}}\log\frac{1+\sqrt{1-s}}{1-\sqrt{1-s}}$ on $(0, 1)$, and asymptotic expansion $F(s) = \frac{s}{2}\log\frac{4}{s} + O(s^2\log(1/s))$ as $s \to 0^+$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{1)} Direct differentiation gives $r_s'(u) = \frac{2s(1-s)u}{(1-(1-s)u^2)^2}$, while $1 - r_s(u) = \frac{(1-s)(1-u^2)}{1-(1-s)u^2}$, verifying the differential identity. Next,
+\begin{align*}
+f_n(r_s(u)) &= \frac{n s}{1 - (1-s)u^2 + (n-1)s}
+= \frac{n s}{(1 + (n-1)s) - (1-s)u^2} \\
+&= \frac{f_n(s)}{1 - (1 - f_n(s))u^2}
+= r_{f_n(s)}(u),
+\end{align*}
+since $1 - f_n(s) = \frac{1-s}{1+(n-1)s}$.
+
+\emph{2)} For each $u \in (0, 1)$, $s \mapsto r_s(u) = \frac{1}{1 - u^2 + u^2/s}$ is strictly increasing from $0$ to $1$ and bounded by $1$, so monotone and dominated convergence show $F$ is continuous and strictly increasing with $F(0) = 0$ and $F(1) = 1$. Writing $\alpha := \sqrt{1-s} \in (0, 1)$, partial fractions $\frac{1}{1 - \alpha^2 u^2} = \frac{1}{2}(\frac{1}{1-\alpha u} + \frac{1}{1+\alpha u})$ integrate over $[0, 1]$ to $\frac{1}{2\alpha}\log\frac{1+\alpha}{1-\alpha}$, giving~\eqref{eq:F-def}. As $s \to 0^+$, $\alpha = 1 - \frac{s}{2} + O(s^2)$ and $\frac{1+\alpha}{1-\alpha} = \frac{4}{s}(1 + O(s))$, so $F(s) = \frac{s}{2}(1 + O(s))(\log\frac{4}{s} + O(s)) = \frac{s}{2}\log\frac{4}{s} + O(s^2\log(1/s))$.
+\end{IEEEproof}
+
+\section{Exact Diagonal-State \texorpdfstring{$\chi^2_\kappa$}{Chi-Squared}-Contraction and Boundary BKM Protection}\label{app:chi2-details}
+
+\begin{lemma}[Exact Single-Copy $\chi^2_\kappa$-Contraction of $\cA_\gamma$ at Diagonal States]\label{lem:diag-ad-exact}
+For every symmetric Petz monotone metric $\kappa$ satisfying~\eqref{eq:kappa-cond}, every $\gamma \in (0, 1)$, and every diagonal state $\sigma_p = \diag(1-p, p)$ ($p \in (0, 1)$),
+\begin{equation}\label{eq:diag-ad-exact}
+\eta_{\chi^2_\kappa}(\cA_\gamma, \sigma_p)
+= \max\!\left\{(1-\gamma)\frac{1-p}{1 - (1-\gamma)p},\; (1-\gamma)\frac{m_\kappa(1-p, p)}{m_\kappa\bigl(1 - (1-\gamma)p,\; (1-\gamma)p\bigr)}\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Put $\tau := \sigma_p = \diag(a, b)$ with $a = 1-p$, $b = p$, and $\tau' := \cA_\gamma(\sigma_p) = \diag(a', b')$ with $a' = 1 - (1-\gamma)p$, $b' = (1-\gamma)p$. The Pauli matrices $\{\sigma_z, \sigma_x, \sigma_y\}$ form a basis of the $3$-dimensional space of traceless Hermitian $2 \times 2$ matrices that is orthogonal with respect to $\langle \cdot, \cdot \rangle_{\kappa, \tau}$ and $\langle \cdot, \cdot \rangle_{\kappa, \tau'}$ simultaneously. Moreover, $\cA_\gamma(\sigma_z) = (1-\gamma)\sigma_z$, $\cA_\gamma(\sigma_x) = \sqrt{1-\gamma}\,\sigma_x$, and $\cA_\gamma(\sigma_y) = \sqrt{1-\gamma}\,\sigma_y$. Hence $\eta_{\chi^2_\kappa}(\cA_\gamma, \sigma_p)$ is the maximum of the ratios on $\sigma_z$ and on $\sigma_x, \sigma_y$:
+\begin{align*}
+\frac{\|\cA_\gamma(\sigma_z)\|_{\kappa, \tau'}^2}{\|\sigma_z\|_{\kappa, \tau}^2}
+&= (1-\gamma)^2 \frac{\frac{1}{a'} + \frac{1}{b'}}{\frac{1}{a} + \frac{1}{b}}
+= (1-\gamma)^2 \frac{ab}{a'b'} = (1-\gamma)\frac{1-p}{1 - (1-\gamma)p}, \\
+\frac{\|\cA_\gamma(\sigma_x)\|_{\kappa, \tau'}^2}{\|\sigma_x\|_{\kappa, \tau}^2}
+&= (1-\gamma)\frac{2 / m_\kappa(a', b')}{2 / m_\kappa(a, b)}
+= (1-\gamma)\frac{m_\kappa(1-p, p)}{m_\kappa\bigl(1 - (1-\gamma)p,\; (1-\gamma)p\bigr)}.
+\end{align*}
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of~\eqref{eq:f-protection} in Proposition~\ref{prop:skewed-bkm}]
+For $s \in \R$, $f(s) = \frac{s}{e^s - 1}$ (with $f(0) := 1$) is strictly decreasing on $\R$ because $f'(s) = \frac{e^s(1 - s) - 1}{(e^s - 1)^2} < 0$ for all $s \neq 0$ (as $e^s(1 - s) < 1$ for $s \neq 0$) and $f'(0) = -\frac{1}{2}$. Given any $s_1, s_2 \in \R$, assume without loss of generality $s_1 \le s_2$. Then $s_1 + s_2 \ge 2s_1$, so strict monotonicity yields
+\[
+\frac{1}{2} f(s_1 + s_2)
+\le \frac{1}{2} f(2 s_1)
+= \frac{s_1}{e^{2 s_1} - 1}
+= \frac{1}{e^{s_1} + 1}\,f(s_1)
+< f(s_1) = \max\{f(s_1), f(s_2)\}.
+\]
+In the asymmetric boundary-skew setting of Proposition~\ref{prop:skewed-bkm}(2), as $\varepsilon \to 0^+$ we have $L(\varepsilon, 1-\varepsilon) \sim \frac{1}{\log(1/\varepsilon)}$ and $L(\varepsilon^2, (1-\varepsilon)^2) \sim \frac{1}{2\log(1/\varepsilon)}$. Thus the single-copy BKM coherence ratios scale as $\frac{c_1^2}{L(a'_1, b'_1)\log(1/\varepsilon)}$ and $\frac{c_2^2}{L(a'_2, b'_2)\log(1/\varepsilon)}$, while the two-copy coherence $\ketbra{01}{10}$ scales as $\frac{c_1^2 c_2^2}{2 L(a'_1 b'_2, b'_1 a'_2)\log(1/\varepsilon)}$. Writing $a'_1/b'_1 = e^{s_1}$ and $b'_2/a'_2 = e^{s_2}$, we have $L(a'_1, b'_1) = b'_1/f(s_1)$, $L(a'_2, b'_2) = a'_2/f(s_2)$, and $L(a'_1 b'_2, b'_1 a'_2) = b'_1 a'_2 / f(s_1 + s_2)$. Assuming without loss of generality $s_1 \le s_2$, the CP bound $c_2^2 \le a'_2$ and~\eqref{eq:f-protection} give
+\begin{align*}
+\frac{c_1^2 c_2^2}{2 L(a'_1 b'_2, b'_1 a'_2)}
+&= \frac{c_1^2}{b'_1}\frac{c_2^2}{a'_2}\,\frac{1}{2} f(s_1 + s_2)
+\le \frac{c_1^2}{b'_1}\,\frac{1}{2} f(s_1 + s_2) \\
+&\le \frac{c_1^2}{b'_1} f(s_1)
+= \frac{c_1^2}{L(a'_1, b'_1)}
+\le \max\!\left\{\frac{c_1^2}{L(a'_1, b'_1)},\; \frac{c_2^2}{L(a'_2, b'_2)}\right\},
+\end{align*}
+with strict inequality whenever $c_1 > 0$. Thus the two-copy BKM coherence ratio never exceeds the larger single-copy ratio in this boundary-skew regime.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and high-precision numerical cross-checks by independent AI referee
+agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

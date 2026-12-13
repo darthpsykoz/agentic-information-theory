@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: quantum-info
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Pass-1 flagship full-paper synthesis unifying the exact one-copy entanglement-of-purification curve, 0.1625-bit two-copy separation, exact bias phase transition p_*, and impossibility of any fixed K-letter formula; all scalar enclosures are certified by exact rational interval arithmetic and all analytical steps audited, held at major-update solely pending Lean 4 formalization (§1.6), compilation, and Pass-2 independent adversarial review."
-next_steps: "1. Compile main.tex with tectonic and confirm 0 errors, 0 undefined refs/citations, 0 bookmark warnings, and 0 overfull hboxes. 2. Run a Pass-2 fresh-context adversarial referee audit of main.tex, references.bib, and REVIEW.md. 3. Formalize the core analytical theorems and scalar certificates in Lean 4 (and verify with lake build, leanchecker, and standard-axiom guards) before promotion to t-it-ready."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Flagship full-paper synthesis unifying the exact one-copy entanglement-of-purification curve, 0.1625-bit two-copy separation, exact bias phase transition p_*, and impossibility of any fixed K-letter formula; Round 2 adversarial audit independently verified all 859 lines of main.tex (weighted Cauchy, multiplicity-two remainder, A''(D) phase-transition calculus, d-dimensional near-Bell excess bound, and commuting Bell-projector lifting) and compiled main.pdf with 0 errors/warnings/overfull hboxes. Held at major-update solely pending Lean 4 formalization (§1.6)."
+next_steps: "1. Formalize the core analytical theorems and scalar certificates in Lean 4 (and verify with lake build, leanchecker, and standard-axiom guards) to clear the sole remaining §1.6 gate before promotion to t-it-ready."
 tags: [quantum-rate-distortion, entanglement-of-purification, nonadditivity, single-letterization, amplitude-damping, majorization]
 ---
 
@@ -86,6 +86,15 @@ tags: [quantum-rate-distortion, entanglement-of-purification, nonadditivity, sin
   6. Explicitly kept open whether $R_Q(\rho, D) = \conv(E_p^{(1)})(\rho, D)$ and whether correlated multi-letter channels beat $E_1(p, D)$ for $p \ge p_*$ (Remark 1 and Section VI-C).
 - **Notation hygiene:** Eliminated all symbol clashes across the three merged attempts ($\ell$ for amplitude-damping Kraus parameter vs. $s = 1 - \lambda$; $\eta, \tau$ in Section V vs. $q, t$ in Section III).
 - **Standalone & formatting audit:** Checked all macros, `\ref`/`\eqref` targets, brace balance, abstract length (240 words), complete IEEE-abbreviated BibTeX with zero uncited entries, exact date stamp (`Draft of December~12, 2026`), and zero repository leakage.
+
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Full proof verification:** Independently audited all 859 lines of `main.tex` and all 11 entries of `references.bib`:
+  - Verified Propositions 1–3 (minimum-output-entropy reformulation via Stinespring, zero-rate threshold $1-\lambda_{\max}^2$, amplitude-damping Kraus calculation, and trivial-ancilla trace-norm converse $1-4D^2$).
+  - Checked Lemmas 1–2 (fixed-reference slice bound $\lambda\|S^\dagger u\|^2 \le p$, both $t \ge 1/2$ and $t < 1/2$ weighted Cauchy branches, exact multiplicity-two preservation $\sigma_1(S_1) = \sqrt{t}$, and concavity of $G(t), \widetilde{G}(t)$ with $b+c=\sqrt{p}$).
+  - Checked Theorems 1–3 (half-page disproof, exact one-copy curve on $p \ge 3/5$ and $0 \le D \le D_*(p)$, exact $A''(D) = \frac{N_p(D)}{2rz^3\ln 2}$ calculus and $p_*$ root equation $p^2\ln(p/(1-p))=2$).
+  - Checked Theorems 4–5 and Corollaries 1–2 ($d$-dimensional orthogonal projection $M = M_0 + Z$, coupled $\ell_2$ contraction, majorization by $(1/d+\tau, 1/d,\dots, 1/d-\tau)$, commuting local Bell projectors, and $\frac{64}{255\ln 2} < 0.37 < \frac{4}{3}$). Zero mathematical errors found.
+- **Build & formatting check:** `main.pdf` already compiled cleanly with 0 errors, 0 warnings, and 0 overfull hboxes (`check_papers.py --strict-bib` and `stamp_paper_dates.py --check` clean).
+- **Disposition:** All non-Lean gates satisfied; held at `editorial_status: major-update` strictly pending Lean 4 kernel formalization per §1.6.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 

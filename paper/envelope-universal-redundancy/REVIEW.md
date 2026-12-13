@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: source-coding
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Complete standalone Full-Paper Preprint resolving universal expected minimax redundancy and worst-case Shtarkov regret over power-law envelope classes through additive o(1) precision (proving A_c < A_s with A_s/A_c -> e, the universal -(3/4) log n and infinite-convolution simplex density rho(1), and the saddle-point phase transition in regret); held at major-update pending Lean 4 formalization per §1.6 and an independent fresh-context Round-2 referee pass."
-next_steps: "1. Compile main.pdf via tectonic and verify zero LaTeX/hyperref/overfull-hbox warnings. 2. Run an independent fresh-context Round-2 adversarial referee pass. 3. Formalize Theorems 1-3, Propositions 1-3, and Lemmas 1-8 in Lean 4 and pass kernel verification before promotion to t-it-ready."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Two-round independently refereed Full-Paper Preprint resolving universal expected minimax redundancy and worst-case Shtarkov regret over power-law envelope classes through additive o(1) precision (proving A_c < A_s with A_s/A_c -> e, the universal -(3/4) log n and infinite-convolution simplex density rho(1), and the saddle-point phase transition in regret). Compiles cleanly (0 errors/warnings/overfulls); held at major-update strictly pending Lean 4 formalization per §1.6."
+next_steps: "Formalize Theorems 1-3, Propositions 1-3, and Lemmas 1-8 in Lean 4 and pass kernel verification before promotion to t-it-ready."
 tags: [source-coding, universal-compression, minimax-redundancy, shtarkov-regret, infinite-alphabet, envelope-classes, poissonization, saddle-point]
 ---
 
@@ -81,6 +81,11 @@ tags: [source-coding, universal-compression, minimax-redundancy, shtarkov-regret
   3. Explicit cap-truncation invariance cancellation $\log\rho^{(f)}(1) - \log\rho^{(\tilde{f})}(1) = -\frac{1}{2}\sum_{f_j > 1}\log f_j$ for $C > 1$ (Remark 1), plus explicit verification that the three-letter local limit theorem holds even when $f_1 + f_2 + f_3 < 1$.
 - **Novelty & literature check:** Verified exact bibliographic metadata for all 11 citations (notably confirming `BenHamouBoucheronGassiat2016` is `arXiv:1608.08367v2`, Sep. 2016, rather than a published *IEEE T-IT* article, and verifying ISIT 2014 page numbers `1872--1876` for `AcharyaJafarpourOrlitskySuresh2014`).
 - **Standalone & formatting check:** Single-paragraph abstract (221 words, no displayed equations/refs/cites), `IEEEkeywords`, quantitative Table I and corroboration Table II, `\hypersetup`, clean `\markboth`, `\thispagestyle{plain}`, verbatim Alphabet Inc. disclaimer in Acknowledgment, zero uncited BibTeX entries, zero repository leakage.
+
+### Round 2 (2026-12-13, independent adversarial referee pass)
+- **Mathematical audit:** Independently checked Theorems 1–3, Propositions 1–3, Lemmas 1–8, and Appendices A–C end to end: verified countable-alphabet minimax duality via Tychonoff compactness on $\mathcal{M}_{\le 1}(\mathcal{X})$, the Poisson-thinning derivative bound $a c'(a) \le \frac{1}{2} + O(a^{-1/4})$ and $g_c' \in L^1$, the $(1-p)^{-1}$ Binomial--Poisson likelihood ratio and variance-stabilized $D = \lfloor\sqrt{np}\rfloor$ quantization, the exact $\rho_K(r)$ Jacobian identity and $C > 1$ cap-truncation invariance, the tilted count-slice identity and three-letter uniform LLT (including $f_1 + f_2 + f_3 < 1$), and the saddle-point expansion across $\alpha > 2$, $\alpha = 2$, and $1 < \alpha < 2$. Zero mathematical gaps or exposition defects found.
+- **Compile & lint status:** `main.pdf` verified cleanly via `check_papers.py --compile envelope-universal-redundancy --strict-bib` (0 errors, 0 warnings, 0 overfull hboxes).
+- **Updated Exposition score:** `4.5/5` → `5/5`. Held at `editorial_status: major-update` strictly per the §1.6 Lean gate.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 

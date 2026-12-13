@@ -5,10 +5,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: entropy-inequalities
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Initial Full-Paper draft complete with unconditional KL trichotomy {0,1,infty}, exact commuting constant K_*, universal W_2 collapse, unconditional Hellinger transfer and L^1 sharpness, and cleanly framed conditional non-commuting L^1 corollary; held at major-update pending Lean 4 mechanization (§1.6) and Pass-2 independent adversarial review."
-next_steps: "1) Complete fresh-context Pass-2 adversarial review; 2) formalize the core analytical theorems in Lean 4 under InfoTheory/PaperProofs/ passing lake build, leanchecker, and standard-axiom checks; 3) monitor peer review of Ammari (arXiv:2611.39551) for Corollary 1."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Two-round independently refereed Full-Paper preprint establishing the unconditional KL trichotomy {0,1,infty}, exact commuting constant K_*, universal W_2 collapse, unconditional Hellinger transfer and L^1 sharpness, and a cleanly framed conditional non-commuting L^1 corollary. Compiles cleanly (0 errors/warnings/overfulls); held at major-update strictly pending Lean 4 mechanization (§1.6)."
+next_steps: "1) Formalize the core analytical theorems in Lean 4 under InfoTheory/PaperProofs/ passing lake build, leanchecker, and standard-axiom checks; 2) monitor peer review of Ammari (arXiv:2611.39551) for Corollary 1."
 tags: [brascamp-lieb, quantitative-stability, differential-entropy, relative-entropy, hellinger-distance, wasserstein-distance, normal-polymatroids]
 ---
 
@@ -64,6 +64,11 @@ A strict *IEEE T-IT* Associate Editor could raise three serious objections:
 ### Round 1 (2026-12-12, Drafting & Internal Audit)
 - **Mathematical correctness:** All unconditional proofs cross-checked against `attempts/brascamp-lieb-stability/2026-12-12-codex-new-r1-g.md` and `attempts/brascamp-lieb-stability/2026-12-12-gemini-4-neon-audit-stability.md` (including $GL$-invariance of $U=0$, tightened weighted Cauchy--Schwarz constant $\sqrt{a^{-1}\sum c_j^{-1}}$, $\eta$-minimizer avoiding infimum attainment, 1,100-trial LP stress test of normal polymatroid domination, 10,000-trial Hellinger-transfer check, and 60-node Gauss--Hermite checks).
 - **Standalone & formatting check:** Single-column 12pt `IEEEtran` + `newtxtext`, required `\thanks` URLs, verbatim Alphabet Inc. disclaimer, clean `\markboth`, `\thispagestyle{plain}`, valid `Draft of December~12, 2026` `% PAPER-DATE`, 19 BibTeX entries.
+
+### Round 2 (2026-12-13, Independent Adversarial Referee Pass)
+- **Mathematical audit:** Independently checked Lemma 1, Proposition 1, Theorems 1–4, Examples 1–2, and Corollary 1 step by step: verified $GL$-invariance of $U=0$ via compactly supported extremizers vs. full-support Gaussian marginals, the exact $\sum c_j |A_j| = r$ invariance of the polymatroid shift, the $W_2$ 1-Lipschitz $\min(|x|,|y|)$ polar-coordinate bound ($\frac{1}{2}\sqrt{1-2/\pi} > 0.301$), the 5-Lipschitz characteristic-function and 3-Lipschitz sign-covariance $L^1$ sharpness proofs, and every sign/case of the pointwise Hellinger-transfer inequality on $\{p > q\}$ and $\{q > p\}$. Zero mathematical flaws found.
+- **Polish & compile check:** Updated the stale Acknowledgment sentence (removing "an independent adversarial referee pass are pending") and date stamp (`Draft of December~13, 2026`), recompiled `main.pdf`, and passed `check_papers.py --compile brascamp-lieb-stability-exponents --strict-bib` with 0 errors, 0 warnings, and 0 overfull hboxes.
+- **Updated Exposition score:** `4/5` → `5/5`. Held at `editorial_status: major-update` strictly per the §1.6 Lean gate.
 
 ## Concrete Next Steps
 

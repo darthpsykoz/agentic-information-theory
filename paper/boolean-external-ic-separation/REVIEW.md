@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: security-privacy
-review_rounds: 1
-last_reviewed: 2026-12-12
-verdict_summary: "Complete, self-contained Full-Paper draft establishing an n-independent search-to-Boolean lift via global hypercontractivity and an exponential Ω(2^k/k) vs. 12k+2 separation between communication complexity and external information complexity for total Boolean functions; held at major-update pending verbatim SICOMP 2021 PDF verification of GKR Theorem 1's local-output clause, Lean 4 formalization, Tectonic compilation, and a fresh-context Round-2 referee pass."
-next_steps: "1) Verify the published SIAM J. Comput. 2021 PDF (10.1137/16M1096293) of Ganor–Kol–Raz Theorem 1 and Section 2 verbatim for the local-output search convention; 2) compile main.pdf via Tectonic and confirm 0 errors/warnings/overfull hboxes; 3) formalize Theorems 1–2 and Lemmas 1–6 & A.1 in Lean 4 (modulo the cited external propositions) per §1.6; 4) complete an independent fresh-context Round-2 adversarial referee pass."
+review_rounds: 2
+last_reviewed: 2026-12-13
+verdict_summary: "Two-round independently refereed Full-Paper preprint establishing an n-independent search-to-Boolean lift via global hypercontractivity and an exponential Ω(2^k/k) vs. 12k+2 separation between communication complexity and external information complexity for total Boolean functions. Compiles cleanly (0 errors/warnings/overfulls); held at major-update strictly pending verbatim SICOMP 2021 PDF verification of GKR Theorem 1's local-output clause and Lean 4 formalization."
+next_steps: "1) Verify the published SIAM J. Comput. 2021 PDF (10.1137/16M1096293) of Ganor–Kol–Raz Theorem 1 and Section 2 verbatim for the local-output search convention; 2) formalize Theorems 1–2 and Lemmas 1–6 & A.1 in Lean 4 (modulo the cited external propositions) per §1.6."
 tags: [information-complexity, external-information, communication-complexity, interactive-compression, global-hypercontractivity, search-to-boolean-lifting]
 ---
 
@@ -83,6 +83,12 @@ A strict *IEEE T-IT* Associate Editor could press four concrete objections:
   2. Coordinator Tectonic compilation of `main.pdf` and verification of 0 errors/warnings/overfull hboxes.
   3. Kernel-verified Lean 4 formalization of Theorems 1–2 and Lemmas 1–6 & A.1 (modulo Propositions 1–2) per §1.6.
   4. Independent fresh-context Round-2 adversarial referee pass.
+
+### Round 2 (2026-12-13, independent adversarial referee pass & polish)
+- **Line-by-line mathematical audit:** Re-verified Lemmas 1–6, Theorems 1–2, Corollary 1, and Appendix Lemma A.1 from scratch. Confirmed exactness of $T_K = T_{H_q} \otimes T_S$, the greedy slice-dominance inequality $\Pr[U_{[n]\setminus J} \in E \mid U_T = t] \le 2^{|T|}p$ (including $J = [n]$ and $p = 1$ edge cases), the KLM/Parseval dichotomy in Lemma 3, the strict $|P_F| < 2^{4H}$ bound (from $\|F\|_2^2 - 1 < 2^H$) and weighted Cauchy–Schwarz split in Lemma 4, the joint-space non-hit error bound in Lemma 5, and the $12k + 2$ external information bound in Lemma 6.
+- **Minor exposition refinement applied:** Clarified Step 1 of the proof of Theorem 1 so that $U \sim \Unif(\Omega^n)$ and $W \sim \Unif(\Omega^n)$ are drawn privately by Alice and Bob respectively (with only $(c, s, h)$ as public coins), making Step 3's locality ("neither party uses the other's input or table") completely transparent.
+- **Compile & lint status:** Recompiled `main.pdf` via Tectonic and passed `python3 scripts/check_papers.py --compile boolean-external-ic-separation --strict-bib` with 0 errors, 0 warnings, and 0 overfull hboxes.
+- **Updated Exposition score:** `4/5` → `5/5`. `Correctness` remains `4/5` and `editorial_status` remains `major-update` solely for the two documented external gates (verbatim *SICOMP* 2021 check of GKR Proposition 2's local-output clause and Lean 4 formalization).
 
 ## Known Limitations / Fatal Weaknesses (if any)
 

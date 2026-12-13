@@ -1,0 +1,9 @@
+# Product Bounds, Noncommutative Repetition, and Petz Chi-Squared Tensorization Boundaries for Quantum Strong Data-Processing Inequalities
+
+**Plain-language summary:** When two noisy communication channels operate in parallel, strong data-processing inequalities measure how much they shrink statistical distinguishability (relative entropy). Classically, parallel channels obey a site-percolation upper bound, while the analogous quantum percolation conjecture for two arbitrary fully quantum channels remains open. This paper maps the sharp surrounding product laws and local tensorization boundaries in two parts: first, it proves the quantum percolation bound whenever one factor has classical output, extends Ordentlich and Polyanskiy's binary reduction to quantum outputs to obtain exact erasure-product formulas (including the erasure--depolarizing channel), establishes a universal noncommutative repetition lower bound that is proved necessary and asymptotically sharp on pure binary classical--quantum channels (where the classical odds bound fails), and pinpoints a Bell-state obstruction to quantum conditional strong data processing; second, for all symmetric Petz quantum $\chi^2_\kappa$-divergences with product reference states, it proves exact tensorization whenever either one input marginal is maximally mixed or one output marginal is flat on its support, and proves that dropping these tracial conditions breaks even global product-reference tensorization for the symmetric logarithmic derivative (SLD) metric and breaks fixed-reference tensorization for the Wigner--Yanase metric on two amplitude-damping qubits, leaving the Bogoliubov--Kubo--Mori (BKM) metric as the sharpest surviving candidate above the geometric mean.
+
+## Files
+- `main.tex`: Standalone IEEEtran preprint source.
+- `references.bib`: BibTeX bibliography.
+- `main.pdf`: Compiled PDF (pending Tectonic compilation).
+- `REVIEW.md`: Peer-review and editorial ledger.
