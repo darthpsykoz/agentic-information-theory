@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Amplitude-constrained MIMO AWGN capacity | `attempts/amplitude-constrained-mimo-awgn/2026-12-12-codex-scheduled.md`, own checks under its `code/` | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 4 fresh agents in parallel. **In flight:** qldpc-fault-tolerance-overhead, binary-myopic-adversarial-channel, ame-states-existence, quantum-sdpi-tensorization | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 4 fresh agents in parallel. **In flight:** qldpc-fault-tolerance-overhead, binary-myopic-adversarial-channel, quantum-sdpi-tensorization, coded-trace-reconstruction | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
