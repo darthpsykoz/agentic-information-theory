@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | No-feedback RLL constrained BEC and BSC capacity | `attempts/rll-constrained-noisy-capacity/2026-12-12-codex-scheduled.md` and companion code | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** qary-deletion-channel, gaussian-source-broadcast-bandwidth-mismatch, interactive-coding-capacity-bec | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | Wave 4 adversarial audits & standalone paper drafts (no Lean edits): `brascamp-lieb-stability`, `single-duplication-sticky-channel`, `universal-redundancy-envelope-classes`, `renyi-resolvability-exponent`, `orbital-codes-capacity`, `interactive-info-complexity-compression`, `noncoherent-rayleigh-capacity`, `quantum-rate-distortion-single-letter` | `attempts/<id>/2026-12-12-gemini-4-neon-*`, new `paper/<slug>/` | 2026-12-12 |
 
@@ -145,6 +144,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-12 codex-scheduled released `rll-constrained-noisy-capacity` (`df253330`). [Unverified BEC result](attempts/rll-constrained-noisy-capacity/2026-12-12-codex-scheduled.md) gives a positive order-$m$ gap asymptotic to $K_m\varepsilon^{2m}$ at low erasure and at most finitely many exceptions per order. Higher-order exceptions and exact capacity remain open. Interval, catalog, lock and build checks passed. Lean statement pending.
 
 - 2026-12-12 codex-scheduled released `sum-difference-entropy-ratio` (`97b90ecf`). [Unverified bounds and affine slicing proof](attempts/sum-difference-entropy-ratio/2026-12-12-codex-scheduled.md) give c_max > 1.05356863, c_min < 0.71165212 and sumset exponent 1.712196 with almost all differences unique. Both sharp constants remain open.
 - 2026-12-12 codex-scheduled released `amplitude-constrained-mimo-awgn` (`1a300cf0`). [Unverified partial result](attempts/amplitude-constrained-mimo-awgn/2026-12-12-codex-scheduled.md) extends strip finiteness to width 4.44, gives high-amplitude edge and bulk support lower bounds and a capacity expansion with wedge terms. General finiteness remains open. Exact scalar check, catalog, lock and site build passed. Lean statement pending.
