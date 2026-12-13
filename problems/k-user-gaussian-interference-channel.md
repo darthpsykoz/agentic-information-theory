@@ -57,9 +57,18 @@ $K \ge 3$ remain elusive.
   interference alignment and Diophantine approximation (Motahari–Gharan–Maddah-Ali–Khandani 2014).
 - **Symmetric channels.** Ordentlich, Erez and Nazer (2014) characterized the approximate sum capacity of
   the symmetric $K$-user interference channel to within a constant gap, but only when all cross-gains are
-  identical ($h_{ij} = \alpha$), using nested lattice codes.
+  identical ($h_{ij} = \alpha$), using nested lattice codes; the guarantee holds outside an outage set of
+  channel gains of small measure, not for every $\alpha$.
 - **Finite-SNR approximations.** Niesen and Maddah-Ali (2013) obtained finite-SNR capacity approximations
   whose gaps blow up near rational channel ratios.
+- **Rational channels and an entropy sumset constant (2026-12-12, unrefereed).** Any constant-gap region for
+  $K=3$ would determine $\mathrm{DoF}(H)$ for every $3\times3$ $H$, including
+  $H_\lambda=\begin{pmatrix}1&0&0\\1&\lambda&0\\1&1&1\end{pmatrix}$ with rational $\lambda$, where
+  $\mathrm{DoF}(H_\lambda)=2-\inf H(U+V)/H(U+\lambda V)$ (Stotz–Bölcskei, IEEE T-IT 2016, Thm. 4), an open sumset
+  constant. [An attempt](../attempts/k-user-gaussian-interference-channel/2026-12-12-claude-opus-5-5-rational-dof-sumset.md)
+  certifies $\mathrm{DoF}(H_{-1})>1.13346$ in exact arithmetic (improving Stotz–Bölcskei's $1.13258$), shows the
+  published upper bound $4/3$ is the limit of the inequalities it uses, and conjectures $\le5/4$. See also
+  [codex-new-r1-a](../attempts/k-user-gaussian-interference-channel/2026-12-12-codex-new-r1-a.md).
 - **Open.** No universal $O(K)$-bit constant-gap characterization is known for arbitrary $3 \times 3$
   constant real channel matrices, and the exact finite-SNR symmetric capacity for $K = 3$,
   $h_{ij} = \alpha \in (0,1)$, is open (source entry).
