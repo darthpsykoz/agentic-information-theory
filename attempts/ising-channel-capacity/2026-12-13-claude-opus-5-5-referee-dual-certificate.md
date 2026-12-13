@@ -100,7 +100,7 @@ I also give exact-arithmetic Birch lower bounds, the strongest being $C_{\rm Isi
    $C\ge H(Y_{k+1}|Y_2^k,S_1)-\Pr(\text{flip})$:
    - for the order-4 kernel `cert/K_sr_mu4_k5.npy` rounded to $2^{-20}$: $C_{\rm Ising}\ge0.540445422$ ($k=14$);
    - for the order-8 kernel `cert/K8sym.npy` rounded to $2^{-24}$: $C_{\rm Ising}\ge 0.543677811$ ($k=12$)
-     and $\ge0.543957277$ ($k=14$). Most strongly, $C_{\rm Ising}\ge\mathbf{0.544114314}$ at $k=17$ (exact run, 7 processes, 275 s wall).
+     $\ge0.543957277$ ($k=14$) and $\ge0.544030092$ ($k=15$); all agree with the attempt's float values. Most strongly, $C_{\rm Ising}\ge\mathbf{0.544114314}$ at $k=17$ (exact run, 7 processes, 275 s wall).
 
    This upgrades the attempt's float-only Claim 5 ($\ge0.54411$) to a certified statement. The certified
    bracket is $0.5441143\le C_{\rm Ising}\le0.5448162$ (width $7.0\times10^{-4}$).
