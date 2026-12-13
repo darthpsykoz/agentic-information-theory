@@ -1,0 +1,673 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Finite Optimal Constellations, Dual Characterization, and Exact Asymptotics of One-Bit Quantized MIMO Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={One-bit quantization, MIMO channel capacity, discrete optimal input distributions, convex duality, real-analytic geometry, high-SNR asymptotics, low-SNR capacity}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Ssp}{\mathbb{S}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\atanh}{\operatorname{atanh}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\dd}{\,\mathrm{d}}
+\emergencystretch=1.5em
+
+\title{Finite Optimal Constellations, Dual Characterization, and Exact Asymptotics of One-Bit Quantized MIMO Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were audited and
+all scalar threshold and numerical bounds were certified via outward-rounded exact rational
+interval arithmetic by independent agents, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/one-bit-mimo-constellations.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Optimal Constellations and Asymptotics of One-Bit MIMO Channels}{Optimal Constellations and Asymptotics of One-Bit MIMO Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish a comprehensive structural and asymptotic theory for the real multiple-input multiple-output (MIMO) additive white Gaussian noise channel with per-antenna one-bit output quantization under an average power constraint $P > 0$. First, for every real $2 \times 2$ channel matrix $H$ with two nonzero rows and every $P > 0$, reflection symmetry reduces the capacity problem to a compact two-scalar convex dual minimization with a strictly positive power price, guaranteeing full-power exhaustion and continuous differentiability of capacity in $P$. Pairing a direct integral proof of the scalar Gaussian curvature inequality with diagonal Hessian negativity and the classical real-analytic Curve Selection Lemma proves that the dual maximizer set is finite---so every capacity-achieving input distribution has finite discrete support---and reconstructs all optimal constellations via a five-row linear system. For identical nonzero rows, this duality yields the exact high-power limit $\log_2(17/8)$ bits via a ternary constellation with positive mass at the origin, showing that counting intersected orthants underestimates high-SNR capacity. Second, for every invertible $2 \times 2$ channel, we prove the universal threshold $P \ge 12\,\operatorname{tr}((HH^\top)^{-1})$ above which the unique optimizer consists of four points, one per receive orthant, and certify a concrete $P=16$ benchmark to twenty decimal digits via exact rational interval arithmetic. Third, we derive the sharp high-SNR capacity deficit equivalent and optimal margin shifts for arbitrary full-row-rank MIMO channels, and prove unique antipodal-pair optimality with an analytic signaling direction at low SNR whenever the top singular value is simple.
+\end{abstract}
+
+\begin{IEEEkeywords}
+One-bit quantization, MIMO channel capacity, discrete input distributions, convex duality, real-analytic geometry, high-SNR capacity deficit, low-SNR optimality.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{H}{igh-speed} wideband and massive multiple-input multiple-output (MIMO) receivers face severe power and hardware bottlenecks in their analog-to-digital converters (ADCs), motivating extreme low-resolution architectures down to one-bit per-antenna sign quantization~\cite{SinghDabeerMadhow2009,MoHeath2015,MezghaniNossek2007,MezghaniNossek2008,MezghaniNossek2012,BernardoEtAl2022}. In the real-valued point-to-point model with channel state information at the transmitter and receiver, the receiver observes the componentwise sign vector
+\begin{equation}\label{eq:channel}
+Y = \sgn(HX + Z) \in \{-1, +1\}^{n_R}, \qquad Z \sim \N(0, I_{n_R}),
+\end{equation}
+where $H \in \R^{n_R \times n_T}$ is a fixed channel matrix and the input $X \in \R^{n_T}$ obeys the average power constraint $\E[\|X\|_2^2] \le P$ with $P > 0$. The Shannon capacity is
+\begin{equation}\label{eq:cap-def}
+C(H, P) := \sup_{P_X :\, \E[\|X\|_2^2] \le P} I(X; Y).
+\end{equation}
+Unlike unquantized Gaussian MIMO, left singular-vector rotations do not commute with componentwise sign quantization: writing $H = U\Sigma V^\top$, the capacity $C(H, P)$ is invariant under right orthogonal transformations $V$ but depends nontrivially on the left orthogonal factor $U$. Consequently, standard water-filling fails and characterizing both $C(H, P)$ and the structure of capacity-achieving input distributions $P_X^\star$ has remained largely open beyond the scalar case.
+
+\subsection{Prior Art and Technical Obstructions}
+
+The discreteness of capacity-achieving input distributions under amplitude or output constraints is a classical theme in information theory, tracing back to Smith~\cite{Smith1971} for scalar peak-constrained AWGN channels, Shamai and Bar-David~\cite{ShamaiBarDavid1995} for quadrature Gaussian channels, Huang and Meyn~\cite{HuangMeyn2005} for general memoryless channels, and Dytso \emph{et al.}~\cite{DytsoEtAl2019,DytsoYagliPoorShamai2020} for peak-constrained vector Gaussian channels. For the one-bit quantized model~\eqref{eq:channel}, four benchmark results frame the state of the art:
+\begin{enumerate}
+  \item \emph{Scalar channel ($n_T = n_R = 1$):} Singh, Dabeer, and Madhow~\cite{SinghDabeerMadhow2009} proved that equiprobable antipodal signaling (BPSK) is capacity-achieving at every SNR, yielding $C(h, P) = \ln 2 - h(Q(|h|\sqrt{P}))$ nats, where $Q$ is the Gaussian tail function and $h$ is binary entropy. (Their convexity proof relied in part on a numerical verification over an intermediate range, whereas we give a six-line analytic integral proof below.) For general $b$-bit scalar quantizers and $n_R$-antenna MIMO receivers, Carath\'eodory's theorem guarantees the \emph{existence} of at least one discrete optimizer with at most $2^{n_R} + 1$ mass points~\cite{SinghDabeerMadhow2009,MoHeath2015}.
+  \item \emph{All-SNR structure in dimension $2 \times 2$:} Carath\'eodory's theorem does not rule out continuous or uncountable optimal input distributions (for instance, distributions supported on curves in $\R^2$ along which the Kuhn--Tucker potential attains its global maximum). Unlike one-dimensional channels where the identity theorem for univariate analytic functions immediately isolates global maximizers~\cite{Smith1971}, a bivariate real-analytic function can attain its global maximum on an entire closed curve or arc, and near decision boundaries the conditional entropy Hessian changes sign since $g''(0) = -2/\pi < 0$. Thus, proving that \emph{every} capacity-achieving input has finite support and obtaining an explicit finite-dimensional characterization at arbitrary SNR for $2 \times 2$ real channels remained open.
+  \item \emph{High-SNR regime:} For full-row-rank $H$ ($n_R \le n_T$), Mo and Heath~\cite{MoHeath2015} established $C(H, P) \to n_R \ln 2$ nats and studied channel-inversion constellations with equal receive margins, which achieve the upper bound $\Delta(P) := n_R \ln 2 - C(H, P) \le n_R g(\sqrt{P/\tr(G)})$ where $G := (HH^\top)^{-1}$. However, neither a finite-SNR threshold guaranteeing uniqueness and one-point-per-orthant optimality nor the sharp exponential rate and leading prefactor of $\Delta(P)$ was known. Moreover, for rank-deficient channels, counting the open orthants intersected by $\col(H)$ overlooks the zero input symbol, which generates independent random sign vectors at arbitrarily high power~\cite{MoHeath2015}.
+  \item \emph{Low-SNR regime:} Mezghani and Nossek~\cite{MezghaniNossek2007,MezghaniNossek2008}, Mo and Heath~\cite{MoHeath2015}, and Mezghani, Nossek, and Swindlehurst~\cite{MezghaniNossekSwindlehurst2020} established the first-order asymptotic expansion $C(H, P) = \frac{P}{\pi}\|H\|_2^2 + o(P)$ nats (the classic $2/\pi \approx -1.96\text{ dB}$ quantization penalty), analyzing low-SNR rates under moment or peak-power assumptions. Yet whether an exact two-point antipodal constellation is strictly and uniquely capacity-achieving on a nondegenerate power interval $(0, P_0]$ under solely an average-power constraint $\E[\|X\|_2^2] \le P$ had not been established in general dimensions.
+\end{enumerate}
+
+\subsection{Main Contributions}
+
+This paper overcomes each of the obstructions above through a unified combination of convex duality, Gaussian curvature analysis, planar real-analytic geometry, and asymptotic variational methods:
+\begin{enumerate}
+  \item \emph{All-SNR compact dual characterization and universal finite support for real $2 \times 2$ channels (Theorems~\ref{thm:2x2-dual} and~\ref{thm:2x2-finite}):} For any $H \in \R^{2 \times 2}$ with two nonzero rows and any $P > 0$, central symmetry reduces the output law to one scalar sign-correlation $r = \E[Y_1 Y_2]$, yielding a compact two-scalar convex dual minimization over $(b, \lambda)$ with an explicit positive lower bound $\lambda^\star \ge \ell > 0$ on the power multiplier. Consequently, every optimizer exhausts full power and $P \mapsto C(H, P)$ is continuously differentiable on $(0, \infty)$. Using a direct integral proof of the strict curvature inequality $f''(t) < f'(t)/t$ ($t > 0$, Lemma~\ref{lem:curvature}), we prove that \emph{both} diagonal Hessian entries $F_{uu}, F_{vv}$ of the dual potential are strictly negative at every nonzero global maximizer. Pairing the real-analytic implicit function theorem with the classical real-analytic Curve Selection Lemma~\cite{BruhatWhitney1959,BierstoneMilman1988,KrantzParks2002,Milnor1968} eliminates both nonzero maximizing arcs and accumulation at the origin in complete elementary generality. Thus the global maximizer set $S$ is finite, \emph{every} optimal input has finite support contained in $S$, and all optimal supports and weights are recovered by a five-row linear system (with a smallest optimizer of at most five points, and a symmetric optimizer of at most three antipodal orbits).
+  \item \emph{Exact identical-row high-SNR limit (Proposition~\ref{prop:identical-rows}):} For $H$ with two identical nonzero rows (including $1 \times 2$ SIMO with equal gains), the dual inequality $\psi(s) \le (\ln 2) s^2$ yields the exact limit $\lim_{P \to \infty} C(H, P) = \log_2(17/8) \approx 1.087463$ bits, achieved asymptotically by putting probability $2/17$ at the origin and $15/34$ each at $\pm \sqrt{17P/15}\,h_1/\|h_1\|_2$. This strictly exceeds the $\log_2 2 = 1$ bit naive orthant count, demonstrating quantitatively how the zero symbol enlarges high-SNR capacity when rows align.
+  \item \emph{Universal finite-SNR four-symbol threshold and 20-digit certificate (Theorem~\ref{thm:four-point} and Proposition~\ref{prop:certified}):} For every invertible $H \in \R^{2 \times 2}$, whenever $P \ge 12\,\tr((HH^\top)^{-1})$, an explicit power-price bound forces every optimal support point into the strictly convex region $|(Hx)_i| > 1.5$. The capacity-achieving law is unique, has exactly four points (one per open receive orthant with equal weights on antipodal pairs), and is recovered by a two-scalar convex outer problem with two strictly convex inner problems. On the benchmark $H = \bigl(\begin{smallmatrix}1 & 0 \\ 2 & 4\end{smallmatrix}\bigr)$ at $P = 16$ (where $12\,\tr(G) = 15.75$), outward-rounded exact rational interval arithmetic certifies $1.99661178433298042075 < C_{\mathrm{bits}}(H, 16) < 1.99661178433298042077$ bits and locates all four optimal receive margins within $2 \times 10^{-12}$.
+  \item \emph{Sharp high-SNR capacity deficit for arbitrary full-row-rank MIMO (Theorem~\ref{thm:high-snr}):} For any fixed full-row-rank $H \in \R^{n_R \times n_T}$ ($n_R \le n_T$), uniqueness and $2^{n_R}$-point one-per-orthant optimality hold for all sufficiently large $P$. Introducing the orthant-wise unit-margin quadratic programs $z_y = \arg\min_{z \ge \mathbf{1}} z^\top G_y z$ with KKT multipliers $\mu_y = G_y z_y$, average power cost $K = \overline{p_y(z_y)} \le \tr(G)$, and scale-invariant constant $c = \exp(-\frac{1}{K}\overline{\sum_i \mu_{y, i} \ln \mu_{y, i}})$, we prove the exact equivalent $\Delta(P) \sim cK g(\sqrt{P/K})$, the exact first-order non-uniform symbol probability correction $2^{n_R} w_y^\star = 1 + \frac{c}{2}(P/K) g(\sqrt{P/K})(K - k_y) + o((P/K) g(\sqrt{P/K}))$, and the exact margin shifts $\sqrt{P/K}\,(t_{y, i}^\star - \sqrt{P/K}) \to -\ln(c\mu_{y, i})$ for every positive multiplier (handling tight zero-multiplier constraints rigorously). On $H = \bigl(\begin{smallmatrix}1 & 0 \\ 2 & 4\end{smallmatrix}\bigr)$, this improves the high-SNR exponential decay rate from $\frac{8}{21}$ (equal-margin inversion) to $\frac{16}{41}$ per unit power and agrees with the certified $P=16$ deficit to within $1.1\%$.
+  \item \emph{Exact low-SNR two-symbol optimality in arbitrary dimensions (Theorem~\ref{thm:low-snr}):} For any real $H \in \R^{n_R \times n_T}$ whose largest singular value $\sigma_1(H) > 0$ is simple, we prove that on a nondegenerate interval $(0, P_0(H)]$ under solely the average-power constraint, the unique capacity-achieving input is an equiprobable antipodal pair $\pm\sqrt{P}\,u^\star(P)$, whose unit direction $P \mapsto u^\star(P)$ is real analytic at $P = 0$ with $u^\star(0) = v_1$.
+\end{enumerate}
+
+Table~\ref{tab:comparison} summarizes our results in quantitative relation to prior literature.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison of Prior Art and Main Results for Real One-Bit Quantized MIMO Channels}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.20in}p{1.90in}p{2.90in}@{}}
+\toprule
+\textbf{Regime / Model} & \textbf{Strongest Prior Result} & \textbf{This Paper} \\
+\midrule
+Real $2 \times 2$, all $P > 0$ & Existence of \emph{some} optimizer with $\le 5$ points~\cite{SinghDabeerMadhow2009,MoHeath2015}; no universal finiteness or finite-dim.\ dual & Compact 2-scalar convex dual, $\lambda^\star \ge \ell > 0$, $C^1$ in $P$; \emph{every} optimizer has finite support $\subseteq S$; exact 5-row linear reconstruction (Thms.~\ref{thm:2x2-dual}--\ref{thm:2x2-finite}) \\
+\addlinespace[3pt]
+Identical rows, $P \to \infty$ & Naive orthant count $\log_2 2 = 1$ bit; zero-symbol discussion in complex SIMO~\cite{MoHeath2015} & Exact limit $\log_2(17/8) \approx 1.087463$ bits via ternary law $\frac{2}{17}\delta_0 + \frac{15}{34}(\delta_{+w} + \delta_{-w})$ (Prop.~\ref{prop:identical-rows}) \\
+\addlinespace[3pt]
+Invertible $2 \times 2$, moderate/high $P$ & No explicit finite-SNR threshold for 4-point optimality or certified exact capacity & Unique 4-point optimum for all $P \ge 12\,\tr((HH^\top)^{-1})$; 20-digit rational certificate at $P=16$ (Thm.~\ref{thm:four-point}, Prop.~\ref{prop:certified}) \\
+\addlinespace[3pt]
+Full-row-rank $n_R \times n_T$, $P \to \infty$ & Equal-margin inversion upper bound $\Delta(P) \le n_R g(\sqrt{P/\tr(G)})$~\cite{MoHeath2015} & Unique $2^{n_R}$-point optimum; exact $\Delta(P) \sim cK g(\sqrt{P/K})$ ($K \le \tr(G)$), first-order weights $w_y^\star$ and margin shifts (Thm.~\ref{thm:high-snr}) \\
+\addlinespace[3pt]
+General $n_R \times n_T$, $P \downarrow 0$ & Asymptotic rate $C(H, P) = \frac{P}{\pi}\|H\|_2^2 + o(P)$ under moment/peak hypotheses~\cite{MezghaniNossek2007,MoHeath2015,MezghaniNossekSwindlehurst2020} & Exact unique antipodal-pair optimality on $(0, P_0(H)]$ under only $\E[\|X\|_2^2] \le P$ when $\sigma_1(H)$ is simple; analytic direction $u^\star(P)$ (Thm.~\ref{thm:low-snr}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, basic Kuhn--Tucker optimality conditions (Lemma~\ref{lem:kkt}), and the analytic Gaussian curvature inequality (Lemma~\ref{lem:curvature}). Section~\ref{sec:two-by-two} proves the all-SNR dual characterization (Theorem~\ref{thm:2x2-dual}), universal finite support via the Curve Selection Lemma (Theorem~\ref{thm:2x2-finite}), and the identical-row high-SNR limit (Proposition~\ref{prop:identical-rows}). Section~\ref{sec:four-points} establishes the universal four-symbol threshold (Theorem~\ref{thm:four-point}) and the certified 20-digit benchmark (Proposition~\ref{prop:certified}). Section~\ref{sec:high-snr} derives the exact high-SNR deficit and constellation asymptotics for arbitrary full-row-rank channels (Theorem~\ref{thm:high-snr}). Section~\ref{sec:low-snr} proves low-SNR unique antipodal-pair optimality and direction analyticity (Theorem~\ref{thm:low-snr}). Section~\ref{sec:conclusion} concludes with open problems. Technical proofs of Lemma~\ref{lem:kkt} and the certified rational-interval verification are placed in Appendices~\ref{app:kkt} and~\ref{app:cert}.
+
+\section{System Model, Preliminaries, and Gaussian Curvature}\label{sec:prelim}
+
+Throughout the paper, all logarithms $\ln$, entropies $H(\cdot)$, mutual informations $I(\cdot;\cdot)$, and Kullback--Leibler (KL) divergences $D(\cdot \,\|\, \cdot)$ are measured in nats, except where explicitly labeled in bits ($C_{\mathrm{bits}} := C / \ln 2$). Set $L := \ln 2$ and $N := 2^{n_R}$. Let $\phi(t) := (2\pi)^{-1/2} e^{-t^2/2}$, $\Phi(t) := \int_{-\infty}^t \phi(s)\dd s$, and $Q(t) := 1 - \Phi(t) = \Phi(-t)$ denote the standard Gaussian density, cumulative distribution function, and upper tail, respectively. Define the mean sign function
+\[
+m(t) := 2\Phi(t) - 1 = 1 - 2Q(t), \qquad e(t) := m'(t) = 2\phi(t),
+\]
+the binary entropy $h(p) := -p\ln p - (1-p)\ln(1-p)$ for $p \in [0, 1]$, the symmetric binary divergence from uniform
+\[
+\psi(s) := L - h\!\left(\frac{1+s}{2}\right) \qquad (s \in [-1, 1]),
+\]
+and the scalar one-bit channel functions
+\[
+g(t) := h(Q(t)), \qquad f(t) := L - g(t) = \psi(m(t)).
+\]
+Observe that $\psi$ is even, strictly convex, and real analytic on $(-1, 1)$, with $\psi'(s) = \atanh(s)$, $\psi''(s) = (1-s^2)^{-1} \ge 1$, and power series $\psi(s) = \sum_{j=1}^\infty \frac{s^{2j}}{2j(2j-1)}$ converging continuously up to $\psi(\pm 1) = L$. Its convex conjugate is
+\begin{equation}\label{eq:psi-conj}
+\psi^*(b) := \sup_{s \in [-1, 1]} \big\{b s - \psi(s)\big\} = \ln\cosh b \qquad (b \in \R),
+\end{equation}
+so $\psi(s) \ge b s - \ln\cosh b$ for all $s \in [-1, 1]$ and $b \in \R$, with equality if and only if $s = \tanh b$.
+
+For $H \in \R^{n_R \times n_T}$ and $x \in \R^{n_T}$, the conditional output distribution $W_x$ on $\{-1, +1\}^{n_R}$ induced by~\eqref{eq:channel} factorizes across receive antennas as
+\begin{equation}\label{eq:kernel}
+W_x(y) := \PP(Y = y \mid X = x) = \prod_{i=1}^{n_R} \Phi\big(y_i (Hx)_i\big) = \frac{1}{N} \prod_{i=1}^{n_R} \big(1 + y_i m((Hx)_i)\big).
+\end{equation}
+Let $U$ denote the uniform distribution on $\{-1, +1\}^{n_R}$, so $U(y) = 1/N$. For any input law $P_X$ with output law $\nu := \E_{P_X}[W_X]$, we have $H(Y \mid X = x) = \sum_{i=1}^{n_R} g((Hx)_i)$, $D(W_x \,\|\, U) = \sum_{i=1}^{n_R} f((Hx)_i) =: A(x)$, and the two equivalent representations
+\begin{equation}\label{eq:mi-identities}
+I(X; Y) = \E[A(X)] - D(\nu \,\|\, U), \qquad \ln N - I(X; Y) = D(\nu \,\|\, U) + \E\!\left[\sum_{i=1}^{n_R} g((Hx)_i)\right].
+\end{equation}
+Write $p(x) := \|x\|_2^2$. We first record the foundational optimality conditions, proved in Appendix~\ref{app:kkt}.
+
+\begin{lemma}[Existence, Common Symmetric Output, and Kuhn--Tucker Optimality]\label{lem:kkt}
+For every $H \in \R^{n_R \times n_T}$ and $P > 0$:
+\begin{enumerate}
+  \item The capacity $C(H, P)$ in~\eqref{eq:cap-def} is attained by at least one probability measure $P_X^\star$ on $\R^{n_T}$ with $\E[\|X\|_2^2] \le P$.
+  \item Every capacity-achieving input law induces the same unique output distribution $\nu^\star \in \Delta(\{-1, +1\}^{n_R})$, which is strictly positive ($\nu^\star(y) > 0$ for all $y$) and centrally symmetric ($\nu^\star(-y) = \nu^\star(y)$).
+  \item The map $P \mapsto C(H, P)$ is finite, nondecreasing, and concave on $[0, \infty)$. For any supergradient $\lambda \ge 0$ of $C(H, \cdot)$ at $P$, every capacity-achieving input $P_X^\star$ maximizes $I(X; Y) - \lambda \E[\|X\|_2^2]$ over all finite-second-moment laws, satisfies complementary slackness $\lambda(P - \E[\|X\|_2^2]) = 0$, and obeys
+  \begin{equation}\label{eq:kkt-ineq}
+  D(W_x \,\|\, \nu^\star) - \lambda \|x\|_2^2 \le C(H, P) - \lambda P \qquad \forall x \in \R^{n_T},
+  \end{equation}
+  with equality for every $x \in \supp(P_X^\star)$.
+\end{enumerate}
+\end{lemma}
+
+Next, we establish the exact scalar Gaussian curvature inequality that underpins our Hessian analysis in Section~\ref{sec:two-by-two} and our low-SNR localization in Section~\ref{sec:low-snr}. Its proof is completely elementary and avoids the numerical convexity check used in~\cite[Appendix~III]{SinghDabeerMadhow2009}.
+
+\begin{lemma}[Exact Scalar Gaussian Curvature Inequality]\label{lem:curvature}
+Let $f(t) = \psi(m(t)) = L - h(Q(t))$ for $t \in \R$.
+\begin{enumerate}
+  \item The function $t \mapsto f'(t)/t$ is strictly decreasing on $(0, \infty)$, and $f''(t) < f'(t)/t$ strictly for every $t > 0$. Equivalently, $s \mapsto f(\sqrt{s})$ is strictly increasing and strictly concave on $[0, \infty)$.
+  \item For every $t \ne 0$, $f(t) < t^2 / \pi$, and as $t \to 0$,
+  \begin{equation}\label{eq:f-taylor}
+  f(t) = \frac{t^2}{\pi} - \frac{\pi - 1}{3\pi^2}\,t^4 + O(t^6).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Put $J(t) := \atanh(m(t)) = \frac{1}{2}\ln(\Phi(t)/\Phi(-t))$, so $J(0) = 0$, $f'(t) = e(t) J(t)$, and $J'(t) = \frac{e(t)}{1 - m(t)^2} = \frac{e(t)}{4\Phi(t)\Phi(-t)}$. Hence
+\[
+e(t) J'(t) = \frac{e(t)^2}{4\Phi(t)\Phi(-t)} = \frac{1}{2\pi\, e^{t^2} \Phi(t)\Phi(-t)}.
+\]
+Writing $\Phi(-t) = \int_0^\infty \phi(x + t)\dd x$ and $\Phi(t) = \int_{-t}^\infty \phi(v)\dd v = \int_0^\infty \phi(y - t)\dd y$, multiplying the two integrals, and symmetrizing over $(x, y) \leftrightarrow (y, x)$ gives
+\begin{align}
+e^{t^2}\Phi(t)\Phi(-t)
+&= \frac{1}{2\pi}\int_{[0, \infty)^2} e^{-(x^2 + y^2)/2 - t(x - y)}\dd x\dd y \nonumber\\
+&= \frac{1}{2\pi}\int_{[0, \infty)^2} e^{-(x^2 + y^2)/2} \cosh\!\big(t(x - y)\big)\dd x\dd y. \label{eq:cosh-rep}
+\end{align}
+Since $\cosh(t(x - y))$ is strictly increasing in $t > 0$ for $x \ne y$, the product $e^{t^2}\Phi(t)\Phi(-t)$ is strictly increasing on $[0, \infty)$, so $e(t)J'(t)$ is strictly decreasing on $[0, \infty)$ with $(eJ')'(t) \le 0$. Now express $J(t) = t \int_0^1 J'(st)\dd s$ to obtain, for $t > 0$,
+\begin{equation}\label{eq:fprime-int}
+\frac{f'(t)}{t} = \int_0^1 \frac{e(t)}{e(st)}\,\big(e(st) J'(st)\big)\dd s
+= \int_0^1 e^{-(1 - s^2)t^2/2}\,\big(e(st) J'(st)\big)\dd s.
+\end{equation}
+Differentiating~\eqref{eq:fprime-int} under the integral sign yields
+\[
+\frac{t f''(t) - f'(t)}{t^2}
+= \int_0^1 e^{-(1 - s^2)t^2/2} \Big[-(1 - s^2)t\, e(st)J'(st) + s (eJ')'(st)\Big]\dd s < 0
+\]
+for every $t > 0$, since the first term is strictly negative on $s \in (0, 1)$ and the second is nonpositive. Thus $t \mapsto f'(t)/t$ is strictly decreasing and $f''(t) < f'(t)/t$ on $(0, \infty)$. Setting $F(s) := f(\sqrt{s})$ gives $F'(s) = f'(\sqrt{s})/(2\sqrt{s}) > 0$, strictly decreasing on $(0, \infty)$, so $F$ is strictly increasing and strictly concave on $[0, \infty)$ with $F'(0^+) = \frac{1}{2}e(0)J'(0) = \frac{1}{2}\cdot\frac{2}{\pi} = \frac{1}{\pi}$. This implies $f(t) = F(t^2) < t^2/\pi$ for all $t \ne 0$. Finally, substituting $m(t) = \sqrt{2/\pi}\,(t - t^3/6 + O(t^5))$ into $\psi(s) = s^2/2 + s^4/12 + O(s^6)$ gives~\eqref{eq:f-taylor}.
+\end{IEEEproof}
+
+\section{All-SNR Dual Characterization and Finite Support for \texorpdfstring{$2 \times 2$}{2x2} Channels}\label{sec:two-by-two}
+
+In this section we take $n_R = n_T = 2$ and let $H \in \R^{2 \times 2}$ have rows $h_1^\top, h_2^\top$. Flipping the sign of the second output coordinate is a bijection on $\{-1, +1\}^2$ preserving mutual information, so we assume without loss of generality that $\langle h_1, h_2 \rangle \ge 0$. Write $(u, v) := Hx = (h_1^\top x, h_2^\top x)$, $p(x) := \|x\|_2^2$, $q(x) := m(u)m(v)$, and $A(x) := f(u) + f(v)$.
+
+The degenerate cases are immediate: if $H = 0$, then $C(0, P) = 0$ and every feasible law is optimal (including $\delta_0$); if $H$ has exactly one nonzero row $a^\top$, then Lemma~\ref{lem:curvature} (strict monotonicity and concavity of $s \mapsto f(\sqrt{s})$), Cauchy--Schwarz $|a^\top x| \le \|a\|_2 \|x\|_2$, and $H(Y) \le L$ imply $C(H, P) = f(\|a\|_2 \sqrt{P})$, uniquely attained by the equiprobable antipodal pair $\pm\sqrt{P}\,a/\|a\|_2$, with positive derivative $\frac{\partial C}{\partial P}(H, P) > 0$.
+
+Assume henceforth that both rows $h_1, h_2$ are nonzero with $\langle h_1, h_2 \rangle \ge 0$. By Lemma~\ref{lem:kkt}, every optimal output law $\nu^\star$ is centrally symmetric, so it is parameterized by a single scalar $r^\star := \E[Y_1 Y_2] = \E[q(X^\star)] \in (-1, 1)$ via
+\begin{equation}\label{eq:2x2-sym-out}
+\nu^\star(y_1, y_2) = \frac{1 + r^\star y_1 y_2}{4}, \qquad D(\nu^\star \,\|\, U) = \psi(r^\star).
+\end{equation}
+For any (possibly non-symmetric) input law with $r = \E[q(X)]$, data processing under $(y_1, y_2) \mapsto y_1 y_2$ gives $D(\nu \,\|\, U) \ge \psi(r)$, hence $I(X; Y) \le \E[A(X)] - \psi(r)$, with equality if and only if $\nu$ has zero sign means. Define the dual potential
+\begin{equation}\label{eq:F-def}
+F_{b, \lambda}(x) := A(x) - b q(x) - \lambda p(x) \qquad (b \in \R,\; \lambda \ge 0,\; x \in \R^2).
+\end{equation}
+To make the dual optimization compact with explicit, elementary box bounds, define
+\begin{align}\label{eq:box-consts}
+g &:= \max\{\|h_1\|_2, \|h_2\|_2\}, \qquad
+R := \frac{1 + m(g\sqrt{2P})}{2}, \qquad
+B := \atanh R, \nonumber\\
+\epsilon &:= \frac{1 - R}{4}, \qquad
+T := \frac{4P}{\epsilon}, \qquad
+\delta := \frac{1 - m(g\sqrt{T})}{4}.
+\end{align}
+Since $h_1, h_2 \ne 0$ and $\langle h_1, h_2 \rangle \ge 0$, we have $h_i^\top (h_1 + h_2) = \|h_i\|_2^2 + \langle h_1, h_2 \rangle > 0$ for both $i \in \{1, 2\}$. Thus $A(t(h_1 + h_2)) \to 2L$ as $t \to \infty$. Let $t_0 \in \mathbb{N}$ be the least positive integer such that $2L - A(t_0(h_1 + h_2)) \le \delta/2$, set $w := t_0(h_1 + h_2)$, and define $\ell := \delta / (2 p(w)) > 0$.
+
+\subsection{Compact Two-Scalar Convex Dual and Positive Power Price}
+
+\begin{theorem}[Compact Dual Characterization and Differentiability for $2 \times 2$ Channels]\label{thm:2x2-dual}
+Let $H \in \R^{2 \times 2}$ have two nonzero rows oriented so that $\langle h_1, h_2 \rangle \ge 0$, and let $P > 0$. With the explicit constants $B, \ell > 0$ defined in~\eqref{eq:box-consts}--\eqref{eq:F-def}:
+\begin{enumerate}
+  \item The capacity is given by the compact convex minimization
+  \begin{equation}\label{eq:2x2-dual}
+  C(H, P) = \min_{\substack{0 \le b \le B \\ \ell \le \lambda \le 2L/P}}
+  \left[\ln\cosh b + \lambda P + \max_{\|x\|_2^2 \le (2L + B)/\ell} F_{b, \lambda}(x)\right].
+  \end{equation}
+  The outer objective in~\eqref{eq:2x2-dual} is convex in $(b, \lambda)$ and attains its minimum at a unique pair $(b^\star, \lambda^\star)$, where $b^\star = \atanh(r^\star) \in [0, B]$ and $\lambda^\star \ge \ell > 0$.
+  \item Every capacity-achieving input law exhausts the power constraint ($\E[\|X\|_2^2] = P$), and $P \mapsto C(H, P)$ is continuously differentiable on $(0, \infty)$ with $\frac{\partial C}{\partial P}(H, P) = \lambda^\star > 0$.
+  \item Let $S := \arg\max_{x \in \R^2} F_{b^\star, \lambda^\star}(x)$. Then $S \subset \{x \in \R^2 : \|x\|_2^2 \le (2L + B)/\ell\}$, and $\supp(P_X^\star) \subseteq S$ for every capacity-achieving input law $P_X^\star$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Weak and strong duality):} For any feasible input law $P_X$ (with $\E[p(X)] \le P$ and $r = \E[q(X)]$) and any $(b, \lambda) \in \R \times [0, \infty)$,~\eqref{eq:psi-conj} yields
+\begin{align}
+I(X; Y) &\le \E[A(X)] - \psi(r)
+\le \E[A(X)] - (b r - \ln\cosh b) + \lambda(P - \E[p(X)]) \nonumber\\
+&= \ln\cosh b + \lambda P + \E[F_{b, \lambda}(X)]
+\le \ln\cosh b + \lambda P + \sup_{x \in \R^2} F_{b, \lambda}(x). \label{eq:weak-dual}
+\end{align}
+Now let $P_X^\star$ be any optimizer, let $r^\star = \E[q(X^\star)] \in (-1, 1)$, set $b^\star := \atanh(r^\star)$, and let $\lambda^\star \ge 0$ be any supergradient of $C(H, \cdot)$ at $P$. Since $\nu^\star$ is given by~\eqref{eq:2x2-sym-out}, direct expansion shows
+\[
+D(W_x \,\|\, \nu^\star) = A(x) - \E_{W_x}\!\left[\ln(1 + r^\star Y_1 Y_2)\right]
+= A(x) - b^\star q(x) + \ln\cosh b^\star.
+\]
+Substituting this into~\eqref{eq:kkt-ineq} (Lemma~\ref{lem:kkt}) gives $F_{b^\star, \lambda^\star}(x) \le C(H, P) - \lambda^\star P - \ln\cosh b^\star =: M$ for all $x \in \R^2$, with equality on $\supp(P_X^\star)$. Hence $(b^\star, \lambda^\star)$ attains equality throughout~\eqref{eq:weak-dual} with the unrestricted inner supremum, and $\supp(P_X^\star) \subseteq S := \{x \in \R^2 : F_{b^\star, \lambda^\star}(x) = M\}$. The outer objective is convex in $(b, \lambda)$ as the sum of $\ln\cosh b + \lambda P$ and a pointwise supremum of affine functions.
+
+\emph{Step 2 (Parameter bounds $0 \le b^\star \le B$ and $\lambda^\star \le 2L/P$):} By concavity of $C(H, \cdot)$ and $C(H, 0) = 0$, $\lambda^\star P \le C(H, P) \le 2L$, so $\lambda^\star \le 2L/P$. To show $r^\star \ge 0$: if $h_1, h_2$ are proportional, then $\langle h_1, h_2 \rangle \ge 0$ implies $h_2 = \alpha h_1$ with $\alpha > 0$, so $q(x) = m(u)m(\alpha u) \ge 0$ pointwise and $r^\star \ge 0$. If $h_1, h_2$ are linearly independent, then $(HH^\top)^{-1} = \bigl(\begin{smallmatrix}a & -d \\ -d & c\end{smallmatrix}\bigr)$ with $a, c > 0$ and $d = \langle h_1, h_2 \rangle / \det(HH^\top) \ge 0$, so $p(x) = a u^2 + c v^2 - 2 d u v$. If $b^\star < 0$, then at any point with $uv < 0$, replacing $(u, v)$ by $(u, -v)$ preserves $A$, strictly increases $-b^\star q$ (since $q < 0$), and does not increase $p$ (since $d \ge 0$), strictly increasing $F_{b^\star, \lambda^\star}$. Hence no support point could satisfy $uv < 0$, forcing $q(X^\star) \ge 0$ a.s.\ and contradicting $r^\star < 0$. Thus $r^\star \ge 0$ and $b^\star \ge 0$. For the upper bound, Markov's inequality gives $\PP(p(X^\star) \le 2P) \ge 1/2$. Whenever $p(x) \le 2P$, $|u|, |v| \le g\sqrt{2P}$, so $q(x) \le m(g\sqrt{2P})^2 \le m(g\sqrt{2P})$; elsewhere $q(x) \le 1$. Therefore $r^\star \le \frac{1}{2} m(g\sqrt{2P}) + \frac{1}{2} = R$, giving $b^\star \le B$.
+
+\emph{Step 3 (Strictly positive power price $\lambda^\star \ge \ell > 0$):} We claim there exists $x_1 \in \supp(P_X^\star)$ with $p(x_1) \le T$ and $q(x_1) \ge r^\star - \epsilon$. Indeed, otherwise $q(X^\star) < r^\star - \epsilon$ on $\{p(X^\star) \le T\}$, so using $q \le 1$, $r^\star \ge 0$, $\epsilon < 1/8$, and Markov's inequality $\PP(p(X^\star) > T) \le P/T = \epsilon/4$,
+\[
+r^\star = \E[q(X^\star)] < r^\star - \epsilon + (1 - r^\star + \epsilon)\PP(p(X^\star) > T)
+\le r^\star - \epsilon + 2\cdot\frac{\epsilon}{4} < r^\star,
+\]
+a contradiction. Set $q_1 := q(x_1) \in [r^\star - \epsilon, m(g\sqrt{T})]$. We claim $\atanh(q_1) \ge b^\star - 1/4$: this is immediate if $q_1 \ge r^\star$; if $q_1 < r^\star$, then $q_1 \in [-R, R]$ (as $r^\star \ge 0$ and $\epsilon < 1/8 < 1/2 < R$), and on $[-R, R]$ we have $(\atanh)'(s) = (1 - s^2)^{-1} \le (1 - R^2)^{-1}$, so
+\[
+b^\star - \atanh(q_1) \le \frac{r^\star - q_1}{1 - R^2} \le \frac{\epsilon}{(1 - R)(1 + R)} = \frac{1}{4(1 + R)} < \frac{1}{4}.
+\]
+Because $Y_1 Y_2$ is a deterministic function of $(Y_1, Y_2)$ with $\PP(Y_1 Y_2 = 1 \mid X = x_1) = (1 + q_1)/2$,
+\begin{align*}
+2L - A(x_1) &= H(Y_1, Y_2 \mid X = x_1) \ge H(Y_1 Y_2 \mid X = x_1) = h\!\left(\frac{1 + q_1}{2}\right) \\
+&= (1 - q_1)\atanh(q_1) + \ln\!\left(\frac{2}{1 + q_1}\right) \\
+&\ge (1 - q_1)\!\left(\atanh(q_1) + \frac{1}{2}\right)
+\ge (1 - q_1)\!\left(b^\star + \frac{1}{4}\right),
+\end{align*}
+where we used $-\ln z \ge 1 - z$ at $z = (1 + q_1)/2$. Since $x_1 \in \supp(P_X^\star)$ and $1 - q_1 \ge 1 - m(g\sqrt{T}) = 4\delta$,
+\[
+M = F_{b^\star, \lambda^\star}(x_1) \le A(x_1) - b^\star q_1
+\le 2L - (1 - q_1)\!\left(b^\star + \frac{1}{4}\right) - b^\star q_1
+= 2L - b^\star - \frac{1 - q_1}{4} \le 2L - b^\star - \delta.
+\]
+Comparing this with $M \ge F_{b^\star, \lambda^\star}(w) \ge 2L - \delta/2 - b^\star - \lambda^\star p(w)$ (using $q(w) \le 1$) gives $\lambda^\star p(w) \ge \delta/2$, i.e., $\lambda^\star \ge \ell > 0$.
+
+\emph{Step 4 (Compact inner domain, uniqueness, and differentiability):} For any $(b, \lambda) \in [0, B] \times [\ell, 2L/P]$ and any $x$ with $\|x\|_2^2 > (2L + B)/\ell$, we have $F_{b, \lambda}(x) \le 2L + B - \ell\|x\|_2^2 < 0 = F_{b, \lambda}(0)$, so the unrestricted supremum coincides with the maximum over $\|x\|_2^2 \le (2L + B)/\ell$, proving~\eqref{eq:2x2-dual}. Since $\lambda^\star > 0$, complementary slackness forces $\E[\|X^\star\|_2^2] = P$ for every optimizer. Finally, let $(b, \lambda)$ be any minimizer of~\eqref{eq:2x2-dual}, and fix an optimizer $P_X^\star$. Equality throughout~\eqref{eq:weak-dual} forces $b = \atanh(r^\star) = b^\star$ (by strict convexity of $\psi$) and forces every $x \in \supp(P_X^\star)$ to maximize $F_{b^\star, \lambda}$, hence satisfy $\nabla(A - b^\star q)(x) = 2\lambda x$. Since $\E[\|X^\star\|_2^2] = P > 0$, there exists a nonzero point $x_0 \in \supp(P_X^\star)$, which uniquely determines $\lambda = \frac{\langle \nabla(A - b^\star q)(x_0), x_0 \rangle}{2\|x_0\|_2^2}$. Thus $(b^\star, \lambda^\star)$ is unique; in particular, the concave function $C(H, \cdot)$ has a unique supergradient $\lambda^\star$ at every $P > 0$, so it is continuously differentiable on $(0, \infty)$.
+\end{IEEEproof}
+
+\subsection{Universal Finite Support via Diagonal Hessian Negativity and Curve Selection}
+
+We now resolve the central geometric question in dimension two: excluding arcs, circles, and infinite sequences of isolated maximizers of $F_{b^\star, \lambda^\star}$.
+
+\begin{theorem}[Universal Finite Support and Exact Reconstruction for $2 \times 2$ Channels]\label{thm:2x2-finite}
+Let $H \in \R^{2 \times 2}$ be nonzero and let $P > 0$.
+\begin{enumerate}
+  \item The global maximizer set $S = \arg\max_{x \in \R^2} F_{b^\star, \lambda^\star}(x)$ (for two nonzero rows; or $S = \{\pm \sqrt{P}\,a/\|a\|_2\}$ for one nonzero row $a^\top$) is \emph{finite}. Consequently, every capacity-achieving input distribution has finite discrete support contained in $S$.
+  \item A probability distribution $\pi$ supported on a subset $J \subseteq S$ is capacity-achieving if and only if $\pi_x > 0$ for all $x \in J$ and
+  \begin{equation}\label{eq:recon-sys}
+  \sum_{x \in J} \pi_x z_x = z_\star,
+  \qquad
+  z_x := \big(1,\, \|x\|_2^2,\, q(x),\, m(u),\, m(v)\big)^\top,
+  \quad
+  z_\star := (1,\, P,\, \tanh b^\star,\, 0,\, 0)^\top.
+  \end{equation}
+  \item In particular, there exists a capacity-achieving input law supported on at most $5$ points of $S$, and a centrally symmetric capacity-achieving input law supported on at most $3$ antipodal orbits $\{x, -x\}$ (where $\{0\}$ counts as a single orbit).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 (Finiteness of $S$):} The case of one nonzero row is immediate. Assume $H$ has two nonzero rows with $\langle h_1, h_2 \rangle \ge 0$, and write $b := b^\star \ge 0$, $\lambda := \lambda^\star > 0$, and $M := \max_{x \in \R^2} F_{b, \lambda}(x)$. Note that $m$ and $f$ are real analytic on all of $\R$ (since $|m(t)| < 1$ everywhere), so $F_{b, \lambda}$ is real analytic on $\R^2$, and $S$ is compact by Theorem~\ref{thm:2x2-dual}.
+
+\emph{Case 1 ($\operatorname{rank}(H) = 1$, proportional rows):} Since $\lambda > 0$, any maximizer of $F_{b, \lambda}$ must lie on the line $\operatorname{span}(h_1)$ (any orthogonal component strictly increases $\lambda\|x\|_2^2$ without altering $(u, v)$). Restricting $F_{b, \lambda}$ to this line gives a univariate real-analytic function tending to $-\infty$ at $\pm\infty$, so its compact level set $S$ is finite by the identity theorem.
+
+\emph{Case 2 ($\operatorname{rank}(H) = 2$, orthogonal rows, $d = 0$):} In $(u, v) = Hx$ coordinates, $p = a u^2 + c v^2$ with $a, c > 0$. We must have $b = 0$: otherwise $b > 0$, so for any $(u, v)$ with $uv > 0$, flipping $(u, v) \mapsto (u, -v)$ preserves $A$ and $p$ while strictly increasing $-b m(u)m(v)$, excluding all points with $uv > 0$ from $S$ and forcing $r^\star = \E[q(X^\star)] \le 0$, contradicting $b = \atanh(r^\star) > 0$. With $b = 0$, $F_{0, \lambda}(u, v) = (f(u) - \lambda a u^2) + (f(v) - \lambda c v^2)$ separates into two strictly concave functions of $u^2$ and $v^2$ (Lemma~\ref{lem:curvature}), so $|S| \le 4$.
+
+\emph{Case 3 ($\operatorname{rank}(H) = 2$, non-orthogonal rows, $d > 0$):} Write $F(u, v) := f(u) + f(v) - b m(u)m(v) - \lambda(a u^2 + c v^2 - 2 d u v)$ and set $k := 2\lambda d > 0$. We proceed in four steps.
+
+\emph{Step 3a (Sign rule):} At any $(u, v) \in S$ with $uv \ne 0$, comparing $F(u, v) \ge F(u, -v)$ gives $k u v - b m(u)m(v) \ge 0$. Equality cannot hold: if $k u v = b m(u)m(v)$, then both $(u, v)$ and $(u, -v)$ belong to $S$ and hence are stationary in $u$, yielding $0 = F_u(u, v) - F_u(u, -v) = 2(k v - b e(u) m(v))$. Combining $k = b e(u) m(v)/v$ with $k = b (m(u)/u)(m(v)/v)$ (and $b > 0$ since $k > 0$) forces $e(u) = m(u)/u$, impossible because $e$ is even and strictly decreasing on $(0, \infty)$ so $m(u)/u = \int_0^1 e(su)\dd s > e(u)$ for $u \ne 0$. Hence
+\begin{equation}\label{eq:sign-rule}
+\sgn(uv) = \sgn\!\left(k - b\,\frac{m(u)}{u}\frac{m(v)}{v}\right) \qquad \forall (u, v) \in S,\; uv \ne 0.
+\end{equation}
+
+\emph{Step 3b (Strict diagonal Hessian negativity):} We prove that $F_{uu}(u, v) < 0$ and $F_{vv}(u, v) < 0$ at every nonzero $(u, v) \in S$. By second-order optimality, $F_{uu} \le 0$, $F_{vv} \le 0$, and $F_{uu} F_{vv} \ge F_{uv}^2$. If $F_{uv}(u, v) \ne 0$, this forces $F_{uu} < 0$ and $F_{vv} < 0$. Suppose instead that $F_{uv}(u, v) = k - b e(u) e(v) = 0$. Since $k > 0$, we have $b > 0$ and $k = b e(u) e(v)$. The point $(u, v)$ cannot lie on a coordinate axis: if $v = 0$ and $u \ne 0$, then stationarity $F_v(u, 0) = k u - b m(u) e(0) = 0$ would give $b e(u) e(0) u = b m(u) e(0)$, i.e., $u e(u) = m(u)$, impossible for $u \ne 0$; symmetrically $u = 0, v \ne 0$ is impossible. Thus $uv \ne 0$. Since $e(u) < m(u)/u$ and $e(v) < m(v)/v$, we have $k = b e(u)e(v) < b \frac{m(u)}{u}\frac{m(v)}{v}$, so~\eqref{eq:sign-rule} forces $uv < 0$. By central symmetry of $F$, assume without loss of generality that $(u, v) = (s, -t)$ with $s, t > 0$, and set $\tilde{F}(s, t) := F(s, -t) = f(s) + f(t) + b m(s) m(t) - \lambda(a s^2 + c t^2 + 2 d s t)$. Stationarity $\tilde{F}_t = 0$ yields $2\lambda c = \frac{f'(t)}{t} + \frac{b m(s) e(t) - k s}{t}$. Substituting into $\tilde{F}_{tt}$ gives
+\[
+F_{vv}(s, -t) = \tilde{F}_{tt}(s, t)
+= \left(f''(t) - \frac{f'(t)}{t}\right) + \frac{k s - b m(s) e(t)}{t} + b m(s) m''(t) < 0,
+\]
+because $f''(t) < f'(t)/t$ by Lemma~\ref{lem:curvature}, $k s - b m(s) e(t) = b e(t)(s e(s) - m(s)) < 0$, and $m''(t) = -t e(t) < 0$. Interchanging $s$ and $t$ yields $F_{uu}(s, -t) < 0$.
+
+\emph{Step 3c (Isolation of $S \setminus \{0\}$):} Let $S' \subseteq S$ be the compact set of accumulation points of $S$. Suppose for contradiction that $S' \setminus \{0\} \ne \emptyset$, and choose $(u_0, v_0) \in S' \setminus \{0\}$ maximizing $\max\{|u|, |v|\}$ over $S'$. By swapping coordinates and reflecting if needed, assume $u_0 = \max_{(u, v) \in S'} \max\{|u|, |v|\} > 0$. Since $(u_0, v_0) \in S \setminus \{0\}$, we have $F_v(u_0, v_0) = 0$ and $F_{vv}(u_0, v_0) < 0$ by Step~3b. By the real-analytic implicit function theorem~\cite{KrantzParks2002}, there exist $\varepsilon > 0$ and a real-analytic function $\varphi : (u_0 - \varepsilon, u_0 + \varepsilon) \to \R$ with $\varphi(u_0) = v_0$ such that near $(u_0, v_0)$ the set $\{F_v = 0\}$ is the graph $\{(u, \varphi(u))\}$. Since every point of $S$ satisfies $F_v = 0$, the univariate real-analytic function $u \mapsto F(u, \varphi(u)) - M$ has zeros accumulating at $u_0$, hence vanishes identically on $(u_0 - \varepsilon, u_0 + \varepsilon)$. Thus $(u, \varphi(u)) \in S'$ for all $u \in (u_0, u_0 + \varepsilon)$, contradicting the maximality of $u_0$. Hence $S' \subseteq \{0\}$, so every point of $S \setminus \{0\}$ is isolated in $S$.
+
+\emph{Step 3d (Eliminating accumulation at the origin via Curve Selection):} Suppose for contradiction that $S$ is infinite. By compactness of $S$ and Step~3c, $0$ must be an accumulation point of $S \setminus \{0\}$, so $0 \in S \cap \overline{S \setminus \{0\}}$. Because $S = \{x \in \R^2 : M - F_{b, \lambda}(x) = 0\}$ is a real-analytic subset of $\R^2$, the classical real-analytic Curve Selection Lemma~\cite{BruhatWhitney1959,BierstoneMilman1988,KrantzParks2002} (see also~\cite[Lemma~3.1]{Milnor1968} in the algebraic setting; in $\R^2$, this follows directly from the Weierstrass preparation theorem and Puiseux parameterization of planar real-analytic curve germs) guarantees the existence of $\varepsilon > 0$ and a real-analytic curve $\gamma : [0, \varepsilon) \to \R^2$ such that $\gamma(0) = 0$ and $\gamma(t) \in S \setminus \{0\}$ for all $t \in (0, \varepsilon)$. Since $\gamma$ is continuous and nonconstant, every point $\gamma(t)$ ($0 < t < \varepsilon$) is a nonzero accumulation point of $S$, contradicting Step~3c. Therefore $S$ is finite.
+
+\emph{Parts 2 and 3 (Linear reconstruction and support bounds):} By Theorem~\ref{thm:2x2-dual}, every optimizer is supported on $S$, exhausts power $\E[\|X\|_2^2] = P$, and induces the common symmetric output $\nu^\star$ with correlation $\E[q(X)] = \tanh b^\star$ and zero sign means $\E[m(u)] = \E[m(v)] = 0$, which is precisely~\eqref{eq:recon-sys}. Conversely, any probability vector $\pi$ on $J \subseteq S$ satisfying~\eqref{eq:recon-sys} is feasible ($\E[\|X\|_2^2] = P$), has centrally symmetric output with correlation $r^\star = \tanh b^\star$, and attains equality throughout~\eqref{eq:weak-dual} at $(b^\star, \lambda^\star)$, hence achieves capacity. Because $z_x \in \R^5$, if $|J| \ge 6$ then the columns $\{z_x : x \in J\}$ are linearly dependent; perturbing $\pi$ along a nonzero null-space vector (whose entries sum to zero by the first row) preserves~\eqref{eq:recon-sys} until some weight hits zero, yielding a capacity-achieving support of size at most $5$. For a centrally symmetric law, pairing each orbit $\{x, -x\}$ automatically zeros the last two rows ($m(-t) = -m(t)$), reducing~\eqref{eq:recon-sys} to three rows $(1, \|x\|_2^2, q(x))^\top$ and hence at most $3$ antipodal orbits.
+\end{IEEEproof}
+
+\subsection{Identical Nonzero Rows: Exact High-SNR Limit Beyond Orthant Counting}
+
+The duality in~\eqref{eq:weak-dual} also yields an exact closed-form high-SNR capacity for channels with two identical rows (including both $2 \times 2$ rank-one channels and $1 \times 2$ SIMO channels with equal gains), refuting the naive heuristic that the high-SNR limit equals the logarithm of the number of open orthants intersected by $\col(H)$.
+
+\begin{proposition}[High-SNR Capacity Limit for Identical Nonzero Rows]\label{prop:identical-rows}
+Let $H = \begin{pmatrix} a^\top \\ a^\top \end{pmatrix} \in \R^{2 \times n_T}$ with $a \in \R^{n_T} \setminus \{0\}$. Then
+\begin{equation}\label{eq:17-over-8}
+\lim_{P \to \infty} C(H, P) = \ln\!\left(\frac{17}{8}\right) \text{ nats}
+= \log_2\!\left(\frac{17}{8}\right) \approx 1.087463 \text{ bits},
+\end{equation}
+strictly exceeding $\ln 2$ nats ($1$ bit), the logarithm of the two open orthants intersected by $\col(H)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Here $u = v = a^\top x$, so $q(x) = m(u)^2 \in [0, 1)$ and $A(x) = 2\psi(m(u))$. Because $\psi(s) = \sum_{j=1}^\infty \frac{s^{2j}}{2j(2j-1)}$ has nonnegative coefficients and $\sum_{j=1}^\infty \frac{1}{2j(2j-1)} = \psi(1) = L$, we have $\psi(s) \le L s^2$ for all $s \in [-1, 1]$, hence $A(x) \le 2L q(x)$ pointwise. For any input law with $r = \E[q(X)] \in [0, 1)$,~\eqref{eq:psi-conj} yields
+\[
+I(X; Y) \le \E[A(X)] - \psi(r) \le 2 L r - \psi(r) \le \ln\cosh(2L) = \ln\!\left(\frac{4 + 1/4}{2}\right) = \ln\!\left(\frac{17}{8}\right),
+\]
+with equality in the last bound at $r^\star = \tanh(2L) = \frac{15}{17}$. To achieve this limit as $P \to \infty$, take the ternary input law $P_X = \frac{2}{17}\delta_0 + \frac{15}{34}(\delta_{+w} + \delta_{-w})$ with $w := \sqrt{17P/15}\,a/\|a\|_2$, which has $\E[\|X\|_2^2] = P$ and centrally symmetric output. As $P \to \infty$, $m(a^\top w) \to 1$, so $r = \frac{15}{17} m(a^\top w)^2 \to \frac{15}{17}$ and $\E[A(X)] = \frac{15}{17}\cdot 2\psi(m(a^\top w)) \to \frac{30}{17} L$. Therefore
+\[
+I(X; Y) = \E[A(X)] - \psi(r) \longrightarrow \frac{30}{17} L - \psi\!\left(\frac{15}{17}\right) = \ln\!\left(\frac{17}{8}\right).
+\]
+Intuitively, the two nonzero symbols produce deterministic outputs $(+1, +1)$ and $(-1, -1)$ at high SNR, while the zero symbol retains independent Gaussian noise signs across both antennas, generating all four sign patterns with probability $1/4$ each and contributing strictly positive information beyond $\ln 2$.
+\end{IEEEproof}
+
+\section{Universal Four-Symbol Threshold and Certified Capacity}\label{sec:four-points}
+
+Theorem~\ref{thm:2x2-finite} guarantees finite support at every $P > 0$, but the global maximizer set $S$ may undergo bifurcations as $P$ varies. We now establish an explicit finite-SNR threshold above which every invertible $2 \times 2$ real channel has a \emph{unique} four-point optimal constellation (one per open receive orthant) recovered by strictly convex optimization.
+
+\subsection{Orthant Parameterization and Equal-Margin Benchmark}
+
+For any full-row-rank $H \in \R^{n_R \times n_T}$ ($n_R \le n_T$), set $G := (HH^\top)^{-1} \succ 0$ and define the capacity deficit $\Delta(P) := \ln N - C(H, P) > 0$. By transmitting the minimum-power preimage $X = H^\top G Y_0 \sqrt{P / \tr(G)}$ with $Y_0$ uniform on $\{-1, +1\}^{n_R}$, we have $\E[\|X\|_2^2] = \frac{P}{\tr(G)}\E[Y_0^\top G Y_0] = P$, uniform output $\nu = U$ by sign symmetry, and equal receive margins $|(HX)_i| = \sqrt{P/\tr(G)}$, yielding the equal-margin benchmark
+\begin{equation}\label{eq:eq-margin-bound}
+0 < \Delta(P) \le n_R\, g\!\left(\sqrt{P / \tr(G)}\right).
+\end{equation}
+Since $\Delta(P) > 0$ and $\Delta(P) \to 0$ as $P \to \infty$, every supergradient $\lambda$ of $C(H, \cdot)$ at $P > 0$ is strictly positive, so every optimal support point $x$ must be the minimum-norm preimage $x = H^\top G (Hx)$ of its receive vector $Hx$. Writing $Hx = S_y t$ where $y \in \{-1, +1\}^{n_R}$, $S_y := \diag(y)$, and $t \in [0, \infty)^{n_R}$ is the nonnegative margin vector, we have $p(x) = t^\top G_y t =: p_y(t)$ with $G_y := S_y G S_y \succ 0$. In these coordinates, the Kuhn--Tucker inequality~\eqref{eq:kkt-ineq} becomes
+\begin{equation}\label{eq:kkt-orthant}
+J_y(t) := \sum_{i=1}^{n_R} g(t_i) + \E_{W_x}[\ln(N \nu^\star(Y))] + \lambda p_y(t) \ge \Delta(P) + \lambda P,
+\end{equation}
+with equality on every optimal support point.
+
+\subsection{Universal Four-Symbol Threshold for Invertible \texorpdfstring{$2 \times 2$}{2x2} Channels}
+
+\begin{theorem}[Universal Four-Symbol Optimality Threshold]\label{thm:four-point}
+Let $H \in \R^{2 \times 2}$ be invertible, let $G := (HH^\top)^{-1}$, and suppose
+\begin{equation}\label{eq:12-thresh}
+P \ge 12\,\tr(G).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item The capacity-achieving input distribution $P_X^\star$ is \emph{unique}, consists of exactly \emph{four mass points}---one in the preimage of each open receive orthant $y \in \{-1, +1\}^2$---with equal probabilities on antipodal pairs, and satisfies $|(Hx)_i| > 1.5$ for every support point $x$ and coordinate $i \in \{1, 2\}$.
+  \item For $y \in \{(1, 1),\, (1, -1)\}$, set $q_y(t) := y_1 y_2 m(t_1) m(t_2)$ and
+  \[
+  F_y(t; \beta, \lambda) := g(t_1) + g(t_2) + \beta q_y(t) + \lambda p_y(t), \qquad t \in \cD := [1.5, \infty)^2.
+  \]
+  For every $|\beta| \le 0.12$ and $\lambda \ge 0$, the function $t \mapsto F_y(t; \beta, \lambda)$ is \emph{strictly convex} on $\cD$ with Hessian $\nabla^2 F_y(t; \beta, \lambda) \succ 2\lambda G_y$, and
+  \begin{equation}\label{eq:four-point-dual}
+  C(H, P) = \min_{\substack{|\beta| \le 0.12 \\ 0 \le \lambda \le (\ln 4)/P}}
+  \left[\ln 4 + \ln\cosh \beta + \lambda P - \min_{y \in \{(1, 1),\, (1, -1)\}} \inf_{t \in \cD} F_y(t; \beta, \lambda)\right].
+  \end{equation}
+  At the minimizing pair $(\beta^\star, \lambda^\star)$, the unique inner minimizers $t_\pm^\star$ of $F_{(1, \pm 1)}(\cdot; \beta^\star, \lambda^\star)$ on $\cD$ give the optimal receive margins, and the two antipodal orbit weights follow uniquely from $\E[q_y(t^\star)] = \tanh \beta^\star$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Localizing every support point to $t_i > 1.5$):} By~\eqref{eq:2x2-sym-out}, $\nu^\star(y) = (1 + r^\star y_1 y_2)/4$ with $\beta^\star := \atanh(r^\star)$ and $\ln(4\nu^\star(y)) = \beta^\star y_1 y_2 - \ln\cosh \beta^\star$. Thus $\E_{W_x}[\ln(4\nu^\star(Y))] = \beta^\star q_y(t) - \ln\cosh \beta^\star \ge \ln(1 - |r^\star|)$. Using~\eqref{eq:eq-margin-bound} at $P \ge 12\,\tr(G)$ and $5P/6 \ge 10\,\tr(G)$ together with the elementary scalar bounds certified in Appendix~\ref{app:cert} ($2g(\sqrt{12}) < 0.006$, $2g(\sqrt{10}) < 0.014$, $-\ln(0.89) < 0.12$, and $g(1.5) > 0.22$), we obtain
+\begin{align*}
+\frac{(r^\star)^2}{2} &\le \psi(r^\star) = D(\nu^\star \,\|\, U) \le \Delta(P) < 0.006, \\
+\lambda^\star P &\le 6\big(C(P) - C(5P/6)\big) < 6\Delta(5P/6) < 0.084,
+\end{align*}
+where the first inequality uses $\psi''(s) \ge 1$ and the second uses concavity of $C(H, \cdot)$. Hence $|r^\star| < \sqrt{0.012} < 0.11$ and $|\beta^\star| \le -\ln(1 - |r^\star|) < -\ln(0.89) < 0.12$. At every optimal support point $x = H^{-1} S_y t$,~\eqref{eq:kkt-orthant} yields
+\begin{align*}
+g(t_1) + g(t_2)
+&\le \Delta(P) + \lambda^\star P - \E_{W_x}[\ln(4\nu^\star(Y))] \\
+&\le \Delta(P) + \lambda^\star P - \ln(1 - |r^\star|) < 0.006 + 0.084 + 0.12 = 0.21 < g(1.5).
+\end{align*}
+Since $g$ is strictly decreasing on $[0, \infty)$, both margins must satisfy $t_1 > 1.5$ and $t_2 > 1.5$.
+
+\emph{Step 2 (Strict convexity on $\cD = [1.5, \infty)^2$):} For $t > 0$, put $L(t) := \ln(\Phi(t)/Q(t))$, so $g'(t) = -\phi(t) L(t)$ and $g''(t) = \phi(t)\big(t L(t) - \frac{\phi(t)}{\Phi(t)Q(t)}\big)$. Integrating by parts gives
+\begin{equation}\label{eq:q-ibp}
+Q(t) = \frac{\phi(t)}{t} - \int_t^\infty \frac{\phi(s)}{s^2}\dd s \ge \frac{\phi(t)}{t} - \frac{Q(t)}{t^2}
+\implies \frac{\phi(t)}{Q(t)} \le t\left(1 + \frac{1}{t^2}\right).
+\end{equation}
+On $t \ge 1.5$, using the certified bounds $Q(1.5) < 0.09$ (so $\Phi(t) > 0.91$), $\phi(1.5) < 0.13$, and $L(1.5) > 2.3$ (Appendix~\ref{app:cert}),
+\begin{equation}\label{eq:g-hess-lb}
+\frac{g''(t)}{\phi(t)} \ge t\left(2.3 - \frac{1 + 1/1.5^2}{0.91}\right) > 0.7\,t.
+\end{equation}
+Meanwhile, the Hessian of $\beta q_y(t) = \beta y_1 y_2 m(t_1) m(t_2)$ has diagonal entries $-2\beta y_1 y_2 t_i \phi(t_i) m(t_j)$ bounded in magnitude by $2|\beta| t_i \phi(t_i)$, and off-diagonal entry $4\beta y_1 y_2 \phi(t_1)\phi(t_2)$ bounded by $4|\beta|\phi(t_1)\phi(t_2)$. For any $|\beta| \le 0.12$ and $t \in \cD$, each row $i \in \{1, 2\}$ ($j = 3 - i$) satisfies
+\begin{align*}
+g''(t_i) - |\beta \partial_{t_i t_i} q_y(t)| - |\beta \partial_{t_1 t_2} q_y(t)|
+&> \big(0.7 t_i - 2(0.12) t_i - 4(0.12)(0.13)\big)\phi(t_i) \\
+&\ge (0.46 \cdot 1.5 - 0.0624)\phi(t_i) > 0.
+\end{align*}
+By Gershgorin's circle theorem, $\nabla^2\big(g(t_1) + g(t_2) + \beta q_y(t)\big) \succ 0$ on $\cD$. Adding $2\lambda G_y \succeq 0$ proves $\nabla^2 F_y(t; \beta, \lambda) \succ 2\lambda G_y$ and strict convexity on $\cD$.
+
+\emph{Step 3 (Four-point uniqueness and convex dual):} By Step~2, the union of supports of all capacity-achieving inputs contains at most one point in each of the four open receive orthants. Since $t_i > 1.5$ and $Q(1.5) < 0.09$, we have $|q_y(t)| = m(t_1)m(t_2) > 0.82^2 = 0.6724 > 0.11 > |r^\star|$, so $\E[q_y] = r^\star$ requires both signs of $y_1 y_2$ to carry positive probability. By central symmetry of $\nu^\star$ and uniqueness of the inner minimizer in each orthant, antipodal orthants $\pm y$ have equal margins and form two candidate orbits (four points). For each candidate point $x_y$, the probability of observing the intended sign $y$ is $\Phi(t_1)\Phi(t_2) > 0.91^2 > 1/2$, so the $4 \times 4$ channel transition matrix $(W_{x_y}(z))_{z, y}$ is strictly diagonally dominant, hence invertible. Since all optimizers share $\nu^\star$, the input weights are uniquely determined, equal within each antipodal pair by symmetry, and strictly positive on all four points.
+
+Finally, for any $|\beta| \le 0.12$ and $0 \le \lambda \le (\ln 4)/P$, applying $\psi(r^\star) \ge \beta r^\star - \ln\cosh \beta$ to the true optimizer (whose margins lie in $\cD$) yields the upper bound in~\eqref{eq:four-point-dual}, with equality attained at $(\beta^\star, \lambda^\star)$ (noting $\lambda^\star P \le C(H, P) \le \ln 4$). The outer objective is convex as the sum of $\ln\cosh\beta + \lambda P$ and a supremum of affine functions, and equality at any minimizer recovers the unique inner minimizers $t_\pm^\star$ and orbit weights.
+\end{IEEEproof}
+
+\subsection{Certified 20-Digit Benchmark at Moderate SNR}
+
+Theorem~\ref{thm:four-point} converts capacity evaluation for $P \ge 12\,\tr(G)$ into a strongly convex problem whose optimality gap can be certified rigorously without floating-point assumptions.
+
+\begin{proposition}[Certified Capacity and Constellation at $P = 16$]\label{prop:certified}
+Consider $H = \bigl(\begin{smallmatrix} 1 & 0 \\ 2 & 4 \end{smallmatrix}\bigr)$ at $P = 16$, where $\tr(G) = 21/16$ and $12\,\tr(G) = 15.75 < 16$. Proved by certified outward-rounded exact rational interval arithmetic (Appendix~\ref{app:cert}), the capacity in bits satisfies
+\begin{equation}\label{eq:p16-bracket}
+1.99661178433298042075 < C_{\mathrm{bits}}(H, 16) < 1.99661178433298042077,
+\end{equation}
+and the unique optimal receive margin vectors $t_+^\star$ (for $y_1 y_2 = +1$) and $t_-^\star$ (for $y_1 y_2 = -1$) satisfy, to within $2 \times 10^{-12}$ in each coordinate,
+\begin{equation}\label{eq:p16-margins}
+t_+^\star \approx (3.551886566665,\; 7.103774262889),
+\qquad
+t_-^\star \approx (3.452418788284,\; 4.040733048679).
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Here $G = \frac{1}{16}\bigl(\begin{smallmatrix}20 & -2 \\ -2 & 1\end{smallmatrix}\bigr)$, so $\tr(G) = 21/16$, $\det(G) = 1/16$, and $\lambda_{\min}(G) > \det(G)/\tr(G) = 1/21$. For $y = (1, s)$ ($s \in \{+1, -1\}$), $p_y(u, v) = u^2 + (v - 2su)^2/16$. By Theorem~\ref{thm:four-point}, $\nabla^2 F_y(t; \beta, \lambda) \succ 2\lambda G_y \succeq \frac{2\lambda}{21} I_2$ on $\cD = [1.5, \infty)^2$. Hence, for any rational trial pair $(\beta, \lambda)$ with $|\beta| \le 0.12$, $\lambda > 0$, and any rational trial margin points $a_+, a_- \in \cD$, strong convexity yields for all $t \in \cD$:
+\[
+F_{(1, s)}(t; \beta, \lambda) \ge F_{(1, s)}(a_s; \beta, \lambda) - \frac{21}{4\lambda}\|\nabla F_{(1, s)}(a_s; \beta, \lambda)\|_2^2 =: B_s.
+\]
+Choose the trial orbit weights $w_+ \in (0, 1)$, $w_- = 1 - w_+$ so that $w_+ p_+(a_+) + w_- p_-(a_-) = 16$ exactly, and set $\beta := \atanh(r_{\mathrm{trial}})$ from the trial output correlation $r_{\mathrm{trial}}$. Let $V := w_+ F_+(a_+) + w_- F_-(a_-)$ and $B := \min\{B_+, B_-\}$. Then $\ln 4 + \ln\cosh \beta + 16\lambda - V$ equals the exact mutual information of the feasible trial four-point law (a rigorous lower bound on $C(H, 16)$), while $\ln 4 + \ln\cosh \beta + 16\lambda - B$ is a rigorous upper bound on $C(H, 16)$ by~\eqref{eq:four-point-dual}.
+
+For the margin location guarantee, let $\tilde{t}_s := \arg\min_{t \in \cD} F_{(1, s)}(t; \beta, \lambda)$, so $F_{(1, s)}(\tilde{t}_s) \ge B$ and strong convexity gives $F_{(1, s)}(t) - F_{(1, s)}(\tilde{t}_s) \ge \frac{\lambda}{21}\|t - \tilde{t}_s\|_2^2$ on $\cD$. By $\psi(r^\star) \ge \beta r^\star - \ln\cosh \beta$ and optimality of the true law $P_X^\star$, we have $\E_\star[F_y(t^\star)] \le \Delta(16) + \ln\cosh \beta + 16\lambda \le V$. Both the trial and true orbit weights exceed $1/4$ (for the true law, $|r^\star| < 0.11$ and $|q_y(t^\star)| > 0.82^2 = 0.6724$ with opposite signs force $w_\pm^\star > (0.6724 - 0.11)/2 > 1/4$). Therefore, for each $s \in \{+1, -1\}$, both $a_s$ and $t_s^\star$ satisfy $F_{(1, s)}(\cdot) - F_{(1, s)}(\tilde{t}_s) \le 4(V - B)$, yielding by the triangle inequality
+\[
+\|t_s^\star - a_s\|_2 \le 2\sqrt{\frac{84(V - B)}{\lambda}}.
+\]
+As detailed in Appendix~\ref{app:cert}, the exact rational-interval certificate verifies $0 < \beta < 0.12$, $\lambda > 0.0008$, $V - B < 10^{-30}$, $4 \cdot 84(V - B)/\lambda < 10^{-24}$ (so $\|t_s^\star - a_s\|_2 < 10^{-12}$, and rounding the 32-digit rational coordinates $a_s$ to 12 decimal places in~\eqref{eq:p16-margins} keeps every coordinate error below $2 \times 10^{-12}$), and certifies~\eqref{eq:p16-bracket}.
+\end{IEEEproof}
+
+\section{Exact High-SNR Capacity Deficit for Full-Row-Rank MIMO}\label{sec:high-snr}
+
+We now pass to arbitrary dimensions $1 \le n_R \le n_T$ for any fixed real full-row-rank matrix $H \in \R^{n_R \times n_T}$. Recall $N = 2^{n_R}$, $G = (HH^\top)^{-1} \succ 0$, $G_y = S_y G S_y$, and $p_y(t) = t^\top G_y t$. For each receive sign vector $y \in \{-1, +1\}^{n_R}$, define the \emph{orthant unit-margin quadratic program} and its Karush--Kuhn--Tucker (KKT) multiplier vector:
+\begin{equation}\label{eq:unit-margin-qp}
+z_y := \arg\min_{z \in [1, \infty)^{n_R}} p_y(z),
+\qquad
+\mu_y := G_y z_y \in [0, \infty)^{n_R},
+\qquad
+k_y := p_y(z_y) = \sum_{i=1}^{n_R} \mu_{y, i}.
+\end{equation}
+Because $G_y \succ 0$, $z_y$ is unique and satisfies the complementary slackness conditions $\mu_{y, i} \ge 0$ and $\mu_{y, i}(z_{y, i} - 1) = 0$ for every $i \in \{1, \dots, n_R\}$, whence $k_y = z_y^\top G_y z_y = \sum_{i=1}^{n_R} \mu_{y, i}$. Let an overbar $\overline{(\cdot)} := \frac{1}{N} \sum_{y \in \{-1, +1\}^{n_R}} (\cdot)$ denote the uniform average over all $N$ sign vectors, and define the two geometric channel invariants
+\begin{equation}\label{eq:Kc-def}
+K := \overline{k_y} \in (0, \tr(G)],
+\qquad
+c := \exp\!\left(-\frac{1}{K}\,\overline{\sum_{i=1}^{n_R} \mu_{y, i} \ln \mu_{y, i}}\right) > 0,
+\end{equation}
+using the convention $0 \ln 0 = 0$. Note that $K \le \overline{\mathbf{1}^\top G_y \mathbf{1}} = \tr(G)$, and under channel scaling $H \mapsto \alpha H$ ($\alpha > 0$) we have $K \mapsto \alpha^{-2} K$, $\mu_{y, i} \mapsto \alpha^{-2} \mu_{y, i}$, and $c \mapsto \alpha^2 c$, so $cK$ and $c\mu_{y, i}$ are scale invariant. Set $T := P / K$ and $g_0 := g(\sqrt{T})$.
+
+\begin{theorem}[High-SNR Uniqueness, Sharp Capacity Deficit, and Constellation Expansion]\label{thm:high-snr}
+Let $H \in \R^{n_R \times n_T}$ ($1 \le n_R \le n_T$) have full row rank $n_R$.
+\begin{enumerate}
+  \item For all sufficiently large $P$, the capacity-achieving input distribution $P_X^\star$ is unique and consists of exactly $N = 2^{n_R}$ minimum-power points $x_y^\star = H^\top G S_y t_y^\star$ (one per open receive orthant $y \in \{-1, +1\}^{n_R}$, with positive margins $t_y^\star \in (0, \infty)^{n_R}$ and probabilities $w_y^\star > 0$), satisfying $w_{-y}^\star = w_y^\star$ and $t_{-y}^\star = t_y^\star$.
+  \item As $P \to \infty$, the capacity deficit $\Delta(P) = n_R \ln 2 - C(H, P)$ satisfies the sharp asymptotic equivalent
+  \begin{equation}\label{eq:delta-asymp}
+  \Delta(P) \sim c K g(\sqrt{P/K}) \sim \frac{c K \sqrt{P/K}}{2\sqrt{2\pi}}\,\exp\!\left(-\frac{P}{2K}\right).
+  \end{equation}
+  \item As $P \to \infty$, the optimal symbol probabilities and receive margins satisfy
+  \begin{equation}\label{eq:weights-asymp}
+  N w_y^\star = 1 + \frac{c}{2}\, T g_0 (K - k_y) + o(T g_0) \qquad \forall y \in \{-1, +1\}^{n_R},
+  \end{equation}
+  $t_y^\star = \sqrt{T}\, z_y + o(1)$, and for every active coordinate with strictly positive multiplier $\mu_{y, i} > 0$,
+  \begin{equation}\label{eq:margins-asymp}
+  \sqrt{T}\,(t_{y, i}^\star - \sqrt{T}) \longrightarrow -\ln(c \mu_{y, i}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Uniqueness and $N$-point support for large $P$):} By~\eqref{eq:eq-margin-bound}, $\Delta(P) \to 0$ as $P \to \infty$, so $D(\nu^\star \,\|\, U) \le \Delta(P) \to 0$ and hence $b := \max_{z \in \{-1, +1\}^{n_R}} |\ln(N \nu^\star(z))| \to 0$. By concavity of $C(H, \cdot)$, $\lambda P \le 2(C(P) - C(P/2)) \le 2\Delta(P/2) \to 0$. Thus, in the KKT contact equation~\eqref{eq:kkt-orthant}, $\sum_{i=1}^{n_R} g(t_i) \le \Delta(P) + \lambda P + b \to 0$, forcing $\min_i t_i \to \infty$ uniformly across all support points.
+
+Define $\psi_\nu(t) := \E_{W_x}[\ln(N\nu^\star(Y))]$ on $t \in [1.5, \infty)^{n_R}$ for $x = H^\top G S_y t$. Because $W_x(z) = \prod_{j=1}^{n_R} \Phi(z_j y_j t_j)$ is multilinear in the $n_R$ coordinate probabilities $\Phi(t_j)$ and $Q(t_j)$, differentiating gives
+\[
+\frac{\partial \psi_\nu}{\partial t_i}(t) = \phi(t_i)\,\E_{Y_{-i}}\!\left[\ln(N\nu^\star(y_i, Y_{-i})) - \ln(N\nu^\star(-y_i, Y_{-i}))\right],
+\]
+so $|\partial_{t_i t_i} \psi_\nu(t)| \le 2 b t_i \phi(t_i)$ and $|\partial_{t_i t_j} \psi_\nu(t)| \le 4 b \phi(t_i)\phi(t_j)$ for $i \ne j$. By~\eqref{eq:g-hess-lb}, on $[1.5, \infty)^{n_R}$ each row of $\nabla^2\big(\sum_j g(t_j) + \psi_\nu(t)\big)$ has diagonal minus off-diagonal sum exceeding $\big(0.7 t_i - 2b t_i - 4b(n_R - 1)\phi(1.5)\big)\phi(t_i)$, which is strictly positive for all sufficiently small $b$ (depending only on $n_R$). Adding $2\lambda G_y \succ 0$ proves strict convexity of $J_y$ on $[1.5, \infty)^{n_R}$, so there is at most one optimal support point per orthant. Since $\min_i t_i \to \infty$ uniformly, $W_{x_y} \to \delta_y$ uniformly on support points; as $\nu^\star \to U$ has all entries approaching $1/N > 0$, every orthant must be occupied with weight $w_y^\star \to 1/N$. Strict diagonal dominance of the $N \times N$ transition matrix $(W_{x_y}(z))$ then forces uniqueness of the weights (and hence of $P_X^\star$) and central symmetry $w_{-y}^\star = w_y^\star$, $t_{-y}^\star = t_y^\star$.
+
+\emph{Step 2 (Achievability of~\eqref{eq:delta-asymp}):} From~\eqref{eq:q-ibp} and the standard upper bound $Q(t) \le \phi(t)/t$, we have $g(t) \sim \frac{1}{2} t \phi(t) = \frac{t}{2\sqrt{2\pi}} e^{-t^2/2}$ as $t \to \infty$. Consequently,
+\begin{equation}\label{eq:g-shift}
+\frac{g(\sqrt{T} + d/\sqrt{T})}{g_0} \longrightarrow e^{-d} \qquad (T \to \infty)
+\end{equation}
+uniformly on bounded intervals of $d$. Define uniform-weight symbols ($w_y = 1/N$) with margins $t_y = \sqrt{T}\,z_y + d_y/\sqrt{T}$, choosing $d_{y, i} := -\ln(c\mu_{y, i})$ when $\mu_{y, i} > 0$ and $d_{y, i} := \ln T$ when $\mu_{y, i} = 0$. The average power is
+\[
+\overline{p_y(t_y)} = T \overline{k_y} + 2\,\overline{\mu_y^\top d_y} + \frac{1}{T}\,\overline{p_y(d_y)}
+= P + O\!\left(\frac{(\ln T)^2}{T}\right),
+\]
+because $\overline{\mu_y^\top d_y} = -K\ln c - \overline{\sum_i \mu_{y, i} \ln \mu_{y, i}} = 0$ by~\eqref{eq:Kc-def} (coordinates with $\mu_{y, i} = 0$ drop out). Rescaling all margins by $\sqrt{P/\overline{p_y(t_y)}} = 1 + O((\ln T)^2/T^2)$ meets the power constraint $P$ exactly while perturbing each $d_{y, i}$ by $o(1)$. For every coordinate with $\mu_{y, i} = 0$ (including tight constraints where $z_{y, i} = 1$), $t_{y, i} \ge \sqrt{T} + (\ln T - o(1))/\sqrt{T}$; comparing with $\sqrt{T} + M/\sqrt{T}$ for arbitrary fixed $M > 0$ and using monotonicity of $g$ and~\eqref{eq:g-shift} yields $g(t_{y, i}) = o(g_0)$. For every coordinate with $\mu_{y, i} > 0$, complementary slackness gives $z_{y, i} = 1$, so~\eqref{eq:g-shift} yields $g(t_{y, i})/g_0 \to e^{-d_{y, i}} = c\mu_{y, i}$. Averaging over $y$ gives $\E[\sum_i g(t_{Y, i})] = (cK + o(1))g_0$. Because every sign-error probability is $O(g_0)$, we have $\|\nu - U\|_\infty = O(g_0)$ and hence $D(\nu \,\|\, U) = O(g_0^2) = o(g_0)$ by Taylor expansion. Thus $\Delta(P) \le (cK + o(1)) g_0$.
+
+\emph{Step 3 (Matching converse and margin limits~\eqref{eq:margins-asymp}):} For the optimal $N$-point constellation, achievability and $w_y^\star \to 1/N$ imply $g(t_{y, i}^\star) = O(g_0)$ for every $(y, i)$ and $D(\nu^\star \,\|\, U) \le \Delta(P) = O(g_0)$. Hence every sign-error probability is $O(g_0)$, and Pinsker's inequality gives $\|\nu^\star - U\|_1 = O(\sqrt{g_0})$ and thus $\|w^\star - U\|_1 = O(\sqrt{g_0})$. Moreover, $w_y^\star \ge 1/(2N)$ for large $P$ implies $p_y(t_y^\star) \le 2NP = O(T)$ for each $y$. Replacing $w_y^\star$ by $1/N$ in the power constraint $\sum_y w_y^\star p_y(t_y^\star) = P$ therefore incurs an error of $O(T\sqrt{g_0}) = o(1)$, yielding $\overline{p_y(t_y^\star)} = P + o(1) = KT + o(1)$.
+
+Write $v_y := t_y^\star - \sqrt{T}\,z_y$, and set $d_{y, i} := \sqrt{T}\,v_{y, i} = \sqrt{T}(t_{y, i}^\star - \sqrt{T})$ on coordinates with $\mu_{y, i} > 0$ (where $z_{y, i} = 1$). Expanding $p_y(\sqrt{T}\,z_y + v_y)$ and averaging over $y$ gives the exact power identity
+\begin{equation}\label{eq:power-id-high}
+2\,\overline{\sum_{i :\, \mu_{y, i} > 0} \mu_{y, i} d_{y, i}} + \overline{p_y(v_y)} = o(1).
+\end{equation}
+For every $(y, i)$ with $\mu_{y, i} > 0$, $d_{y, i}$ is bounded below uniformly in $T$ (if $d_{y, i} \le -M$ for large $M$, monotonicity and~\eqref{eq:g-shift} would give $g(t_{y, i}^\star) \ge (e^M + o(1)) g_0$, contradicting $g(t_{y, i}^\star) = O(g_0)$). Since $p_y(v_y) \ge 0$ and all positive multipliers $\mu_{y, i}$ are fixed strictly positive constants,~\eqref{eq:power-id-high} then bounds all $d_{y, i}$ above uniformly as well. Thus all $d_{y, i}$ ($\mu_{y, i} > 0$) remain in a fixed compact interval, so $g(t_{y, i}^\star)/g_0 = e^{-d_{y, i}} + o(1)$ uniformly by~\eqref{eq:g-shift}. Applying the elementary inequality $e^{-d} + c\mu d \ge c\mu(1 - \ln(c\mu))$ (with equality if and only if $d = -\ln(c\mu)$) and substituting~\eqref{eq:Kc-def} and~\eqref{eq:power-id-high}, we obtain
+\begin{align}
+\frac{\Delta(P)}{g_0}
+&\ge \frac{1}{g_0}\sum_y w_y^\star \sum_{i :\, \mu_{y, i} > 0} g(t_{y, i}^\star)
+= \overline{\sum_{i :\, \mu_{y, i} > 0} e^{-d_{y, i}}} + o(1) \nonumber\\
+&\ge \overline{\sum_{i :\, \mu_{y, i} > 0} c\mu_{y, i}\big(1 - \ln c - \ln \mu_{y, i}\big)} \nonumber\\
+&\qquad - c\,\overline{\sum_{i :\, \mu_{y, i} > 0} \mu_{y, i} d_{y, i}} + o(1) \nonumber\\
+&= c K + \frac{c}{2}\,\overline{p_y(v_y)} + o(1). \label{eq:high-converse}
+\end{align}
+Combining~\eqref{eq:high-converse} with the achievability bound $\Delta(P)/g_0 \le cK + o(1)$ establishes~\eqref{eq:delta-asymp}, forces $\overline{p_y(v_y)} \to 0$ (hence $v_y \to 0$ for every $y$, since $G_y \succ 0$), and forces equality asymptotically in every scalar inequality $e^{-d_{y, i}} + c\mu_{y, i} d_{y, i} \ge c\mu_{y, i}(1 - \ln(c\mu_{y, i}))$, proving~\eqref{eq:margins-asymp}.
+
+\emph{Step 4 (First-order symbol probability expansion~\eqref{eq:weights-asymp}):} For any fixed $a > 0$, concavity of $C(H, \cdot)$ squeezes $\lambda(P)$ between $(\Delta(P) - \Delta(P + a))/a$ and $(\Delta(P - a) - \Delta(P))/a$. Since $\Delta(P \pm a)/\Delta(P) \to e^{\mp a/(2K)}$ by~\eqref{eq:delta-asymp}, sending $P \to \infty$ and then $a \downarrow 0$ yields $\lambda(P) / g_0 \to c/2$. In the contact equation~\eqref{eq:kkt-orthant} at $x_y^\star$, $\sum_i g(t_{y, i}^\star) = O(g_0)$, $\Delta(P) = O(g_0)$, and $\E_{W_{x_y^\star}}[\ln(N\nu^\star(Y))] = \ln(N\nu^\star(y)) + o(g_0)$ (since the sign-error probability is $O(g_0)$ and $b = o(1)$). Since $p_y(t_y^\star) = T k_y + o(T)$, we deduce
+\[
+\ln(N\nu^\star(y)) = \lambda(P)\big(P - p_y(t_y^\star)\big) + O(g_0)
+= \frac{c}{2}\,T g_0 (K - k_y) + o(T g_0).
+\]
+Exponentiating and noting $w_y^\star - \nu^\star(y) = O(g_0) = o(T g_0)$ yields~\eqref{eq:weights-asymp}.
+\end{IEEEproof}
+
+\begin{remark}[Quantitative Comparison on the $2 \times 2$ Benchmark]\label{rem:high-snr-example}
+For $H = \bigl(\begin{smallmatrix}1 & 0 \\ 2 & 4\end{smallmatrix}\bigr)$ from Proposition~\ref{prop:certified}, the two unit-margin quadratic programs yield $z_+ = (1, 2)$ with $\mu_+ = (1, 0)$ and $k_+ = 1$ (an inactive second coordinate with $z_{+, 2} = 2$), and $z_- = (1, 1)$ with $\mu_- = (11/8, 3/16)$ and $k_- = 25/16$. Thus $K = 41/32 < 21/16 = \tr(G)$, strictly improving the high-SNR exponential decay rate from $\frac{1}{2\tr(G)} = \frac{8}{21}$ (equal-margin inversion) to $\frac{1}{2K} = \frac{16}{41}$ per unit power, and yielding $c \approx 0.95275$. Already at $P = 16$, the leading asymptotic $c K g(\sqrt{16/K}) \approx 0.0023735$ nats matches the certified true deficit $\Delta(16) \approx 0.0023485$ nats to within $1.1\%$, and~\eqref{eq:weights-asymp} correctly predicts $w_+^\star > 1/2$ since $K - k_+ = 9/32 > 0$.
+\end{remark}
+
+\section{Low-SNR Unique Antipodal-Pair Optimality}\label{sec:low-snr}
+
+At the opposite power extreme, we show that whenever the top singular value of $H$ is simple, an equiprobable two-symbol antipodal constellation is not merely asymptotically optimal to first order~\cite{MezghaniNossek2007,MoHeath2015,MezghaniNossekSwindlehurst2020}, but is the \emph{exact unique} capacity-achieving input distribution on an entire interval $(0, P_0(H)]$ under solely the average-power constraint $\E[\|X\|_2^2] \le P$.
+
+\begin{theorem}[Low-SNR Unique Antipodal-Pair Optimality and Analytic Direction]\label{thm:low-snr}
+Let $H \in \R^{n_R \times n_T}$ be any real matrix whose largest singular value $\sigma_1(H) = \|H\|_2 > 0$ is simple, with unit right singular vector $v_1 \in \Ssp^{n_T - 1}$. Then there exists $P_0 = P_0(H) > 0$ such that for every $P \in (0, P_0]$:
+\begin{enumerate}
+  \item The capacity-achieving input distribution is \emph{unique} and is a single equiprobable antipodal pair
+  \[
+  P_X^\star = \frac{1}{2}\delta_{+\sqrt{P}\,u^\star(P)} + \frac{1}{2}\delta_{-\sqrt{P}\,u^\star(P)},
+  \qquad u^\star(P) \in \Ssp^{n_T - 1}.
+  \]
+  \item Choosing the sign consistently so that $u^\star(0) = v_1$, the map $P \mapsto u^\star(P)$ extends to a real-analytic function on a neighborhood of $P = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Asymptotic capacity, multiplier, and support collapse to the origin):} Put $\rho := \|H\|_2^2/\pi > 0$. By Lemma~\ref{lem:curvature}, $f(t) < t^2/\pi$ for all $t \ne 0$, so for every $x \ne 0$,
+\begin{equation}\label{eq:strict-quad}
+A(x) = \sum_{i=1}^{n_R} f((Hx)_i) < \frac{\|Hx\|_2^2}{\pi} \le \rho \|x\|_2^2
+\end{equation}
+(note that if $Hx = 0$ and $x \ne 0$, then $A(x) = 0 < \rho\|x\|_2^2$ strictly as well). Testing the equiprobable antipodal pair $\pm \sqrt{P}\,v_1$ gives an even-in-$\sqrt{P}$ output law $\nu_P = U + O(P)$, so $D(\nu_P \,\|\, U) = O(P^2)$ and $A(\sqrt{P}\,v_1) = \rho P + O(P^2)$. Together with $I(X; Y) \le \E[A(X)] \le \rho \E[\|X\|_2^2] \le \rho P$, this yields $C(H, P) = \rho P + O(P^2)$ as $P \downarrow 0$. By concavity of $C(H, \cdot)$ with $C(H, 0) = 0$, every supergradient $\lambda(P)$ satisfies $(C(2P) - C(P))/P \le \lambda(P) \le C(P)/P$, so $\lambda(P) \to \rho > 0$. Moreover, $D(\nu^\star(P) \,\|\, U) = \E[A(X^\star)] - C(H, P) \le \rho P - C(H, P) = O(P^2)$, so $\nu^\star(P) \to U$.
+
+We claim that $\sup_{x \in \supp(P_X^\star)} \|x\|_2 \to 0$ as $P \downarrow 0$. Indeed, since $\nu^\star(P) \to U$, for small $P$ we have $\min_y \nu^\star(P)(y) \ge 1/(2N)$, so $D(W_x \,\|\, \nu^\star(P)) \le \ln(2N)$ uniformly in $x$. By~\eqref{eq:kkt-ineq}, every $x \in \supp(P_X^\star)$ satisfies
+\[
+D(W_x \,\|\, \nu^\star(P)) - \lambda(P)\|x\|_2^2 = C(H, P) - \lambda(P) P \longrightarrow 0 \qquad (P \downarrow 0).
+\]
+Since $\lambda(P) \to \rho > 0$, all support points remain uniformly bounded as $P \downarrow 0$. Any nonzero subsequential limit $x_\infty \ne 0$ of support points as $P \downarrow 0$ would satisfy $A(x_\infty) - \rho\|x_\infty\|_2^2 = D(W_{x_\infty} \,\|\, U) - \rho\|x_\infty\|_2^2 = 0$, contradicting~\eqref{eq:strict-quad}.
+
+\emph{Step 2 (Desingularized spherical-radial expansion and strict radial concavity):} Let $\cU$ be a small neighborhood of $U$ in the space of centrally symmetric output distributions ($R(-y) = R(y) > 0$). For $r \in \R$, $u \in \Ssp^{n_T - 1}$, and $R \in \cU$, central symmetry of $R$ and $W_{-ru}(y) = W_{ru}(-y)$ imply that $r \mapsto D(W_{ru} \,\|\, R)$ is even and real analytic, with value $D(U \,\|\, R)$ at $r = 0$. Expanding in even powers of $r$ therefore defines a real-analytic function $B(s, u, R)$ on $(-\delta_0, \delta_0) \times \Ssp^{n_T - 1} \times \cU$ such that
+\begin{equation}\label{eq:desing}
+D(W_{ru} \,\|\, R) = D(U \,\|\, R) + r^2 B(r^2, u, R).
+\end{equation}
+At $R = U$,~\eqref{eq:f-taylor} gives
+\[
+B(0, u, U) = \frac{\|Hu\|_2^2}{\pi},
+\qquad
+\partial_s B(0, u, U) = -\frac{\pi - 1}{3\pi^2}\sum_{i=1}^{n_R} (Hu)_i^4.
+\]
+If $n_T = 1$, $\Ssp^0 = \{\pm 1\}$ consists solely of the antipodal pair $\pm v_1$, and $b(s, R) := B(s, 1, R)$ is real analytic with $b_s(0, U) = \partial_s B(0, v_1, U) < 0$. If $n_T \ge 2$, simplicity of $\sigma_1(H) > 0$ implies that the Rayleigh quotient $u \mapsto B(0, u, U)$ on the compact sphere $\Ssp^{n_T - 1}$ has exactly two global maximizers $\pm v_1$, both nondegenerate (with strictly negative definite spherical Hessian $-\frac{2}{\pi}(\sigma_1^2 I - H^\top H|_{v_1^\perp}) \prec 0$). By compactness of $\Ssp^{n_T - 1}$ and the real-analytic implicit function theorem, there exist $\delta_1 \in (0, \delta_0)$ and a neighborhood $\cU_1 \subseteq \cU$ of $U$ such that for every $(s, R) \in (-\delta_1, \delta_1) \times \cU_1$, $u \mapsto B(s, u, R)$ attains its global maximum on $\Ssp^{n_T - 1}$ precisely at $\pm \hat{u}(s, R)$, where $\hat{u}$ is real analytic with $\hat{u}(0, U) = v_1$. Setting $b(s, R) := B(s, \hat{u}(s, R), R)$, the envelope theorem gives
+\[
+b_s(0, U) = \partial_s B(0, v_1, U) = -\frac{\pi - 1}{3\pi^2}\sum_{i=1}^{n_R} (Hv_1)_i^4 < 0
+\]
+(since $\|Hv_1\|_2 = \sigma_1(H) > 0$). Hence $\frac{\partial^2}{\partial s^2}[s b(s, R)] = 2 b_s(s, R) + s b_{ss}(s, R)$ equals $2 b_s(0, U) < 0$ at $(0, U)$. By continuity, there exist $\delta_2 \in (0, \delta_1]$ and a neighborhood $\cU_2 \subseteq \cU_1$ of $U$ such that $s \mapsto s b(s, R) - \lambda s$ is \emph{strictly concave} on $[0, \delta_2]$ for every $R \in \cU_2$ and $\lambda \in \R$.
+
+\emph{Step 3 (Unique antipodal pair and analytic direction):} Choose $P_0 > 0$ small enough that for all $P \in (0, P_0]$, we have $\lambda(P) > 0$, $\nu^\star(P) \in \cU_2$, and $\supp(P_X^\star) \subset \{x : \|x\|_2^2 \le \delta_2\}$ (Step~1). For every $x \in \supp(P_X^\star)$, its squared radius $s = \|x\|_2^2 \in [0, \delta_2]$ must maximize $s' \mapsto s' b(s', \nu^\star(P)) - \lambda(P) s'$ on $[0, \delta_2]$ by~\eqref{eq:kkt-ineq} and~\eqref{eq:desing}. Strict concavity forces a single optimal squared radius $s^\star$; full power ($\lambda(P) > 0$) forces $s^\star = P > 0$. Consequently, every support point has the form $\pm\sqrt{P}\,u^\star(P)$ where $u^\star(P) := \hat{u}(P, \nu^\star(P))$. Since $H u^\star(P) \ne 0$ (as $u^\star(P) \to v_1$ and $H v_1 \ne 0$), choose $i$ with $(H u^\star(P))_i \ne 0$; zero mean of $Y_i$ under the centrally symmetric output $\nu^\star(P)$ forces equal weights $(1/2, 1/2)$ on $\pm\sqrt{P}\,u^\star(P)$, establishing uniqueness.
+
+Finally, the mutual information $I_{\mathrm{pair}}(r, u) = A(ru) - D(\nu_{r, u} \,\|\, U)$ of the equiprobable pair $\pm r u$ is even and real analytic in $(r, u)$ near $\{0\} \times \Ssp^{n_T - 1}$ with $I_{\mathrm{pair}}(0, u) = 0$, so $I_{\mathrm{pair}}(r, u) = r^2 \widetilde{B}(r^2, u)$ for a real-analytic $\widetilde{B}$. Since $\nu_{r, u} = U + O(r^2)$ implies $D(\nu_{r, u} \,\|\, U) = O(r^4)$, we have $\widetilde{B}(0, u) = \|Hu\|_2^2 / \pi$, which has the same nondegenerate antipodal maximizers $\pm v_1$ on $\Ssp^{n_T - 1}$. By the real-analytic implicit function theorem applied to $\nabla_{\Ssp^{n_T - 1}} \widetilde{B}(s, u) = 0$ at $(0, v_1)$, the unique maximizer branch $s \mapsto u^\star(s)$ is real analytic on a neighborhood of $s = 0$ and agrees with the optimal direction on $(0, P_0]$ (after possibly shrinking $P_0$).
+\end{IEEEproof}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have developed an analytical and geometric framework for one-bit quantized real MIMO channels spanning all SNR regimes: a compact two-scalar convex dual and universal finite-support characterization for arbitrary $2 \times 2$ real channels using elementary Hessian negativity and the classical real-analytic Curve Selection Lemma; the exact identical-row high-SNR limit $\log_2(17/8)$ bits; the universal four-symbol threshold $P \ge 12\,\tr((HH^\top)^{-1})$ with a 20-digit rational certificate at $P = 16$; the sharp high-SNR capacity deficit equivalent, symbol probabilities, and margin shifts for arbitrary full-row-rank MIMO; and unique antipodal-pair optimality with an analytic direction at low SNR.
+
+\begin{remark}[Supplementary Verification Code]\label{rem:verif}
+The elementary scalar bounds in Theorem~\ref{thm:four-point} and the 20-digit capacity bracket and $10^{-12}$ coordinate certificate in Proposition~\ref{prop:certified} are verified by standalone outward-rounded exact rational interval arithmetic code (using standard-library exact fractions and alternating-series tail bounds, with no floating-point assumptions) archived alongside this preprint. Formal mechanization of the analytical theorems in Lean~4 is ongoing.
+\end{remark}
+
+Several natural open problems remain:
+\begin{enumerate}
+  \item \emph{Intermediate-SNR phase transitions in $2 \times 2$ channels:} Theorem~\ref{thm:low-snr} gives $2$ optimal symbols for small $P$ and Theorem~\ref{thm:four-point} gives $4$ optimal symbols for $P \ge 12\,\tr(G)$, while Theorem~\ref{thm:2x2-finite} guarantees a finite optimizer of at most $5$ points at all $P > 0$. Determining the exact bifurcation curves in $(H, P)$-space separating $2$-, $3$-, $4$-, and $5$-point optimal constellations—and whether a sharp universal upper bound on $|S|$ holds—remains open.
+  \item \emph{General rank-deficient high-SNR limits ($n_R \ge 3$):} Proposition~\ref{prop:identical-rows} shows that the zero symbol strictly elevates the high-SNR capacity limit for two identical rows from $1$ bit to $\log_2(17/8)$ bits. Characterizing the exact high-SNR capacity limit for arbitrary rank-deficient matrices $H \in \R^{n_R \times n_T}$ (including boundary symbols lying on intersections of receiver hyperplanes) is an intriguing combinatorial-analytic problem.
+  \item \emph{Universal finite support in dimension $n_T \ge 3$:} Extending Theorem~\ref{thm:2x2-finite}'s all-SNR finiteness of \emph{every} capacity-achieving support to $n_R, n_T \ge 3$ (and to coupled complex one-bit MIMO channels) requires controlling higher-dimensional real-analytic level sets of the Kuhn--Tucker potential beyond planar curve selection.
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:kkt}}\label{app:kkt}
+
+\begin{IEEEproof}
+\emph{1) Existence:} By Markov's inequality, the set $\mathcal{P}_P := \{P_X : \E[\|X\|_2^2] \le P\}$ is uniformly tight on $\R^{n_T}$, and by Fatou's lemma (lower semicontinuity of $x \mapsto \|x\|_2^2$) it is closed in the weak topology of probability measures, hence sequentially compact by Prokhorov's theorem. Since $x \mapsto W_x(y)$ and $x \mapsto H(Y \mid X = x) = \sum_i g((Hx)_i)$ are bounded and continuous on $\R^{n_T}$, the mutual information $P_X \mapsto H(\E[W_X]) - \E[H(Y \mid X)]$ is weakly continuous on $\mathcal{P}_P$, so it attains its maximum $C(H, P)$.
+
+\emph{2) Common symmetric positive output:} Because $P_X \mapsto I(P_X)$ is concave in $P_X$, and $P_X \mapsto H(\nu)$ is strictly concave in $\nu = \E[W_X]$ while $P_X \mapsto \E[H(Y \mid X)]$ is affine, if two optimizers $P_X^{(1)}, P_X^{(2)}$ had distinct output distributions $\nu^{(1)} \ne \nu^{(2)}$, their midpoint $\frac{1}{2}(P_X^{(1)} + P_X^{(2)}) \in \mathcal{P}_P$ would achieve strictly larger mutual information, a contradiction. Hence all optimizers share a unique output law $\nu^\star$. Because $W_{-x}(y) = W_x(-y)$ and $\|-x\|_2 = \|x\|_2$, reflecting an optimizer $P_X^\star \mapsto (-P_X^\star)$ preserves mutual information and power, so $\nu^\star(-y) = \nu^\star(y)$ by uniqueness. Finally, $W_x(y) > 0$ for every $x \in \R^{n_T}$ and $y \in \{-1, +1\}^{n_R}$, so $\nu^\star(y) = \E[W_X(y)] > 0$.
+
+\emph{3) Concavity and Kuhn--Tucker condition:} Concavity of $P \mapsto C(H, P)$ on $[0, \infty)$ follows from concavity of $I(P_X)$ and convexity of the constraint $\E[\|X\|_2^2] \le P$, while $0 \le C(H, P) \le \ln N$ ensures finiteness and monotonicity. Let $\lambda \ge 0$ be a supergradient of $C(H, \cdot)$ at $P > 0$, so $C(H, P') \le C(H, P) + \lambda(P' - P)$ for all $P' \ge 0$. For any finite-second-moment law $P_X$ with $P' = \E[\|X\|_2^2]$, $I(P_X) - \lambda P' \le C(H, P') - \lambda P' \le C(H, P) - \lambda P$. Evaluating at any optimizer $P_X^\star$ gives $C(H, P) - \lambda \E[\|X^\star\|_2^2] \le C(H, P) - \lambda P$, forcing $\lambda(P - \E[\|X^\star\|_2^2]) = 0$ and showing that $P_X^\star$ maximizes $I(P_X) - \lambda \E[\|X\|_2^2]$ globally.
+
+Fix $x \in \R^{n_T}$ and consider the mixture $P_\theta := (1 - \theta) P_X^\star + \theta \delta_x$ ($\theta \in [0, 1]$), with output law $\nu_\theta = (1 - \theta)\nu^\star + \theta W_x$. Since $\nu^\star(y) > 0$ for all $y$, differentiating $\theta \mapsto I(P_\theta) - \lambda \E_{P_\theta}[\|X\|_2^2]$ at $\theta = 0^+$ yields
+\begin{align*}
+0 &\ge \left.\frac{\dd}{\dd\theta}\right|_{\theta = 0^+} \big[H(\nu_\theta) - \E_{P_\theta}[H(Y \mid X)] - \lambda \E_{P_\theta}[\|X\|_2^2]\big] \\
+&= \sum_y \big(W_x(y) - \nu^\star(y)\big)\big(-\ln \nu^\star(y) - 1\big) \\
+&\qquad - \big(H(W_x) - \E_{P_X^\star}[H(Y \mid X)]\big) - \lambda\big(\|x\|_2^2 - \E_{P_X^\star}[\|X\|_2^2]\big) \\
+&= D(W_x \,\|\, \nu^\star) - I(P_X^\star) - \lambda\big(\|x\|_2^2 - \E_{P_X^\star}[\|X\|_2^2]\big).
+\end{align*}
+Using $I(P_X^\star) = C(H, P)$ and $\lambda \E_{P_X^\star}[\|X\|_2^2] = \lambda P$ gives~\eqref{eq:kkt-ineq}. Integrating~\eqref{eq:kkt-ineq} against $P_X^\star$ yields $\E_{P_X^\star}[D(W_X \,\|\, \nu^\star) - \lambda\|X\|_2^2] = C(H, P) - \lambda P$, so the nonpositive continuous function $x \mapsto D(W_x \,\|\, \nu^\star) - \lambda\|x\|_2^2 - (C(H, P) - \lambda P)$ vanishes identically on $\supp(P_X^\star)$.
+\end{IEEEproof}
+
+\section{Certified Rational-Interval Verification Details}\label{app:cert}
+
+All numerical inequalities in Theorem~\ref{thm:four-point} and Proposition~\ref{prop:certified} are certified in exact rational interval arithmetic using closed intervals $[l, h]$ with rational endpoints rounded strictly outward at resolution $10^{-65}$ after every elementary operation:
+\begin{enumerate}
+  \item \emph{Elementary special functions:} $\pi$ is bracketed via Machin's identity $\frac{\pi}{4} = 4\arctan(1/5) - \arctan(1/239)$ using $60$ terms of the alternating arctangent series with exact remainder bound; $(2\pi)^{-1/2}$ is enclosed via integer square roots. For $0 \le t^2/2 < 26$, $\phi(t)$ and $Q(t)$ are enclosed by integrating the Maclaurin series of $e^{-t^2/2}$ term-by-term through $200$ terms, where the omitted tails alternate with strictly decreasing magnitudes. For $x > 0$, $\ln x$ is reduced by factors of $2$ into $[1, 2]$ and evaluated via $\ln u = 2\atanh\big((u - 1)/(u + 1)\big)$ through $80$ terms with an explicit geometric tail bound.
+  \item \emph{Scalar threshold inequalities (Theorem~\ref{thm:four-point}):} Evaluating the rational intervals directly certifies $\phi(3/2) < 0.13$, $Q(3/2) < 0.09$, $g(3/2) > 0.22$, $L(3/2) = \ln(\Phi(3/2)/Q(3/2)) > 2.3$, $2g(\sqrt{10}) < 0.014$, $2g(\sqrt{12}) < 0.006$, and $-\ln(0.89) < 0.12$.
+  \item \emph{Benchmark certification at $P = 16$ (Proposition~\ref{prop:certified}):} Using the exact 32-digit rational trial parameters
+  \begin{align*}
+  a_+ &= \big(3.55188656666459505644328469757903, \\
+      &\qquad 7.10377426288865513407676235740160\big), \\
+  a_- &= \big(3.45241878828421573191462116783543, \\
+      &\qquad 4.04073304867884287569420415118410\big), \\
+  \lambda &= 0.00087523365570864707612310872061557,
+  \end{align*}
+  with exact power-balancing orbit weight $w_+ = (p_-(a_-) - 16)/(p_-(a_-) - p_+(a_+)) \in (0.5016888500791403282,\, 0.5016888500791403284)$, the rational interval evaluator certifies $0 < \beta < 0.12$, $\lambda > 0.0008$, $0 \le V - B < 10^{-30}$, $4 \cdot 84(V - B)/\lambda < 10^{-24}$, and the outward-rounded capacity bracket~\eqref{eq:p16-bracket}.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and certified outward-rounded exact rational interval arithmetic by
+independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
