@@ -1,0 +1,570 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Pre-Log Regimes of Noncoherent Stationary MIMO Fading Channels with Band-Limited Doppler Spectra},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Noncoherent communication, MIMO, SIMO, stationary fading, capacity pre-log, degrees of freedom, band-limited Doppler spectrum, average power constraint}
+}
+
+% IEEEtran's native theorem styling (no amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\emergencystretch=3em
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\Leb}{\operatorname{Leb}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\bH}{\mathbf{H}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\eN}{\mathbf{e}_N}
+\newcommand{\Pip}{\Pi_{+}}
+\newcommand{\Pim}{\Pi_{-}}
+\newcommand{\GE}{\gamma_{\mathrm{E}}}
+
+\title{Exact Pre-Log Regimes of Noncoherent Stationary MIMO Fading Channels with Band-Limited Doppler Spectra}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents; Lean~4
+formalization of the results is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/noncoherent-stationary-prelog.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Pre-Log of Noncoherent Stationary MIMO Fading}{Pre-Log of Noncoherent Stationary MIMO Fading}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the high-SNR capacity of noncoherent multiple-input multiple-output (MIMO) Rayleigh fading whose entries are independent stationary Gaussian processes with a common spectral distribution, under an average power constraint. The pre-log, the limiting ratio of capacity to the logarithm of the SNR, is known for one receive antenna but has remained open for several. Let T and R be the numbers of transmit and receive antennas, and let mu be the measure of the set of frequencies at which the spectral density is positive. We prove that the pre-log never exceeds min{T, R(1-mu)} for every spectral distribution; the second bound was previously known only under a peak-power constraint. For spectra positive on one interval and zero elsewhere, we prove that the pre-log is at least the maximum, over integers m between 1 and min(T, R-1), of min{m, R(1-m mu)}. Hence the pre-log equals T when mu is at most 1/T - 1/R, and R(1-mu) when mu is at least 1 - 1/R. In particular, the single-input multiple-output pre-log for such spectra is min{1, R(1-mu)}, strictly above the single-antenna value for R at least two. The achievability proof combines a banded Fourier witness, whose Jacobian is conditioned uniformly in the window length, with a quantitative Jacobian-entropy lemma that loses only order N log N on windows of length N growing like the squared logarithm of the SNR. As consequences, a published closed-form expression for the MIMO pre-log is incorrect, and the average-power and peak-power pre-logs coincide for one receive antenna.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Band-limited Doppler spectrum, capacity pre-log, degrees of freedom, MIMO, noncoherent communication, SIMO, stationary fading.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{W}{ireless} fading channels are noncoherent: the fading gains vary in time and neither the transmitter nor the receiver knows their realization, only their law. At high signal-to-noise ratio (SNR) the predictability of the fading decides how capacity grows. If the fading process is regular, so that its present cannot be predicted exactly from its noiseless past, capacity grows only double-logarithmically in the SNR~\cite{LapidothMoser03}. If it is nonregular, for instance when its Doppler spectrum is band-limited, capacity grows logarithmically, and the relevant figure of merit is the \emph{pre-log}, the limiting ratio $C(P)/\log P$.
+
+For a single-antenna channel with stationary Gaussian fading, Lapidoth~\cite{Lapidoth05} showed that, under a peak-power constraint, the pre-log equals the Lebesgue measure of the set of frequencies at which the spectral density of the fading vanishes. Writing $\mu$ for the measure of the set where the density is \emph{positive}, this value is $1-\mu$. Koch and Lapidoth~\cite{KochLapidoth05} (see also~\cite[Sec.~4.6]{Koch09}) extended the analysis to multiple antennas under peak power. For spatially i.i.d.\ fading with common spectrum they proved the upper bound $\Pi\le n_R(1-\mu)$ \cite[Cor.~12]{KochLapidoth05}, \cite[Cor.~4.14]{Koch09}, and they determined the multiple-input single-output (MISO) pre-log, $1-\mu$ \cite[Cor.~13]{KochLapidoth05}, \cite[Cor.~4.15]{Koch09}. On the achievability side, Etkin and Tse~\cite[Thm.~7]{EtkinTse06} showed with i.i.d.\ Gaussian inputs that, under an average power constraint, the pre-log is at least $n(1-n\mu)$ with $n=\min\{n_T,n_R\}$. Switching off antennas improves this to $\max_{m}m(1-m\mu)$. Beyond one receive antenna the pre-log has remained unknown. Morgenshtern \emph{et al.}~\cite[Sec.~I]{MorgenshternEtAl13} note that the available bounds do not decide whether the stationary single-input multiple-output (SIMO) pre-log exceeds the single-antenna value, and call this question ``elusive.'' Asyhari, Koch, and Guill\'en i F\`abregas~\cite[Sec.~3]{AsyhariKochGF20} state that the MIMO pre-log is unknown and that, even for one receive antenna, the peak-power and average-power pre-logs are only \emph{believed} to coincide. A closed form was proposed by Salim and Slock~\cite[Thm.~1]{SalimSlock08}; we show below that it is incorrect.
+
+Much more is known for block models. In the constant block-fading model of Marzetta and Hochwald~\cite{MarzettaHochwald99}, Zheng and Tse~\cite{ZhengTse02} found the pre-log $M^*(1-M^*/L)$, where $L$ is the block length and $M^*=\min\{n_T,n_R,\lfloor L/2\rfloor\}$. For correlated block fading with an $L\times L$ covariance of rank $Q$, Liang and Veeravalli~\cite{LiangVeeravalli04} found the single-antenna pre-log $1-Q/L$. Morgenshtern \emph{et al.}~\cite[Thm.~1]{MorgenshternEtAl13} proved, under a mild condition on the covariance, the SIMO value $\min\{1-1/L,R(1-Q/L)\}$. Koliander \emph{et al.}~\cite[eq.~(5)]{KolianderEtAl14} proved the MIMO value $T(1-1/N)$ for generic colorings when $T<N/Q$ and $R\ge T(N-1)/(N-TQ)$, with $N$ the block length. The case in which all links have the \emph{same} coloring, the block analogue of a common Doppler spectrum, is left open there~\cite[Secs.~I-B and~VII]{KolianderEtAl14}.
+
+\subsection{Contributions}
+We consider $T$ transmit and $R$ receive antennas, spatially i.i.d.\ zero-mean Gaussian fading with spectral distribution $F$, and an average power constraint. Let $\mu=\Leb\{F'>0\}$. Our results are as follows.
+\begin{enumerate}
+\item \emph{Average-power converse} (Theorem~\ref{thm:converse}). For every $F$, the upper pre-log $\limsup C(P)/\log P$ is at most $\min\{T,R(1-\mu)\}$. The $R(1-\mu)$ part was known only under peak power~\cite{KochLapidoth05,Koch09}.
+\item \emph{Achievability for band spectra} (Theorem~\ref{thm:achievability}). If $F$ is absolutely continuous, with density positive almost everywhere on one interval of length $\mu$ and zero elsewhere, then $\liminf_{P\to\infty}C(P)/\log P\ge\max_{1\le m\le\min\{T,R-1\}}\min\{m,R(1-m\mu)\}$.
+\item \emph{Exact pre-logs} (Corollaries~\ref{cor:exact}--\ref{cor:simo}). For band spectra, the pre-log is $T$ if $\mu\le 1/T-1/R$ and $R(1-\mu)$ if $\mu\ge1-1/R$. The SIMO pre-log is $\min\{1,R(1-\mu)\}$ for every $\mu$. These are the first exact stationary pre-logs beyond one receive antenna. The small-Doppler threshold $1/T-1/R$ is the large-block limit of the condition of~\cite{KolianderEtAl14}, here established for identical spectra on all links.
+\item \emph{Consequences} (Corollary~\ref{cor:siso}, Proposition~\ref{prop:ss}). For one receive antenna, the average-power and peak-power pre-logs coincide. The closed form of~\cite[Thm.~1]{SalimSlock08} fails throughout the small-Doppler regime, for example at $(T,R,\mu)=(2,3,1/6)$, where it gives $4/3$ while the pre-log is $2$. We locate the failing step.
+\end{enumerate}
+Table~\ref{tab:compare} compares these statements with the literature, and Fig.~\ref{fig:23} plots them for $(T,R)=(2,3)$.
+
+\begin{table}[t]
+\centering
+\caption{Pre-log results for noncoherent fading with memory. Here $\mu$ is the measure of the set where the Doppler density is positive, and $L$ (or $N$) and $Q$ are the block length and covariance rank of block models.}
+\label{tab:compare}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Work & Model & Power & Statement \\
+\midrule
+\cite{Lapidoth05} & stationary SISO & peak & $\Pi=1-\mu$ \\
+\cite{KochLapidoth05,Koch09} & stationary MIMO & peak & $\Pi\le n_R(1-\mu)$; MISO: $\Pi=1-\mu$ \\
+\cite{EtkinTse06} & stationary MIMO & average & $\Pi\ge n(1-n\mu)$, $n=\min\{n_T,n_R\}$ \\
+\cite{SalimSlock08} & stationary MIMO & average & claims $\Pi=k(1-k\mu)$, $k=\min\{n_T,n_R,1/(2\mu)\}$ (incorrect; Prop.~\ref{prop:ss}) \\
+\cite{MorgenshternEtAl13} & correlated block SIMO & average & $\Pi=\min\{1-1/L,R(1-Q/L)\}$ \\
+\cite{KolianderEtAl14} & generic block MIMO & average & $\Pi=T(1-1/N)$ if $T<N/Q$, $R\ge T(N-1)/(N-TQ)$; equal colorings open \\
+\midrule
+Thm.~\ref{thm:converse} & stationary MIMO, any $F$ & average & $\Pi_+\le\min\{T,R(1-\mu)\}$ \\
+Thm.~\ref{thm:achievability} & stationary MIMO, band $F$ & average & $\Pi_-\ge\max_{m\le\min\{T,R-1\}}\min\{m,R(1-m\mu)\}$ \\
+Cors.~\ref{cor:exact}--\ref{cor:simo} & stationary, band $F$ & average & $\Pi=T$ if $\mu\le\frac1T-\frac1R$; $\Pi=R(1-\mu)$ if $\mu\ge1-\frac1R$; SIMO: $\Pi=\min\{1,R(1-\mu)\}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=0.42\textwidth,
+  xmin=0, xmax=1, ymin=0, ymax=2.15,
+  xlabel={$\mu$}, ylabel={pre-log},
+  legend style={font=\footnotesize, at={(0.98,0.98)}, anchor=north east},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  samples=400, domain=0.002:0.998]
+\addplot[thick, black] {min(2, 3*(1-x))};
+\addlegendentry{Theorem~\ref{thm:converse} (upper bound)}
+\addplot[thick, blue!70!black, dashed] {max(min(1, 3*(1-x)), min(2, 3*(1-2*x)))};
+\addlegendentry{Theorem~\ref{thm:achievability} (lower bound)}
+\addplot[thick, green!45!black, dotted] {max(1-x, 2*(1-2*x))};
+\addlegendentry{\cite{EtkinTse06} with antenna selection}
+\addplot[thick, red!70!black, dashdotted] {min(2, 1/(2*x))*(1-min(2, 1/(2*x))*x)};
+\addlegendentry{expression of \cite[Thm.~1]{SalimSlock08}}
+\end{axis}
+\end{tikzpicture}
+\caption{Bounds on the pre-log for $(T,R)=(2,3)$ and band spectra of width $\mu$. The upper and lower bounds coincide for $\mu\le1/6$ and for $\mu\ge2/3$.}
+\label{fig:23}
+\end{figure}
+
+\subsection{Barrier and new ingredients}
+The \emph{strongest prior results} are the peak-power upper bound $n_R(1-\mu)$~\cite{KochLapidoth05,Koch09} and the lower bound $\max_m m(1-m\mu)$~\cite{EtkinTse06}. Between them lies a gap even at small $\mu$: for $(T,R)=(2,3)$ and $\mu=1/6$ they give $4/3\le\Pi\le2$.
+
+\emph{Barriers.} On the converse side, the argument of~\cite{KochLapidoth05,Koch09} uses the peak constraint to control the output entropy. Under average power the input may be bursty, and a per-symbol argument must handle input powers spread over many scales. On the achievability side there are two obstacles. First, a stationary Gaussian process with a nonzero spectral density on a set of positive measure has a full-rank covariance on every finite window, so there is no exact low-rank structure to exploit. Second, the Jacobian methods developed for block models~\cite{MorgenshternEtAl13,KolianderEtAl14} work at a fixed block length and give only qualitative information about the Jacobian (that it is nonsingular almost everywhere and that $\E\log|\det J|>-\infty$). To approach the stationary limit the window length $N$ must grow with $P$, and every loss must be $o(N\log P)$. Moreover, the identical-spectrum structure is not generic, so genericity arguments do not apply.
+
+\emph{New ingredients.} (i) A log-determinant inequality (Lemma~\ref{lem:keyineq}), obtained from Bessel's inequality and concavity, holds for every input sequence. Combined with a binning of $\log(1+\|X_k\|^2)$, it gives the average-power converse. (ii) An explicit witness exists: the inputs are Fourier tones at frequencies $iL/N$, and the fading on each link is a tone from a banded pattern. At this witness the Jacobian of the noiseless input--output map has a least singular value bounded below independently of $N$ (Lemma~\ref{lem:witness}). (iii) A quantitative Jacobian--entropy lemma (Lemma~\ref{lem:jacobian}) bounds the output entropy below by $D\log P-O(D\log N)$ whenever the Jacobian has $D$ well-conditioned columns at a witness of polynomial norm. It sharpens the finiteness argument of~\cite[Sec.~VI]{KolianderEtAl14} through homogeneity and Jensen's formula. (iv) A spectral-average representation of the stationary law places the witness inside the actual fading distribution, at the cost of a polynomial factor in $N$ (Lemmas~\ref{lem:specavg}--\ref{lem:carrier}). With windows of length $N\asymp\log^2P$ and an explicit binomial-window approximation of band-limited tones, all losses are $O(N\log N)=o(N\log P)$.
+
+\emph{Sharpness.} The bounds coincide for $\mu\le1/T-1/R$ and for $\mu\ge1-1/R$. For $T\ge2$ a gap remains in between (Fig.~\ref{fig:23}). We conjecture that the lower bound is the pre-log there (Conjecture~\ref{conj:integer}). The achievability results are proved for spectra supported on one interval; Section~\ref{sec:extensions} discusses extensions.
+
+\subsection{Organization}
+Section~\ref{sec:model} defines the model and states two general lemmas. Section~\ref{sec:results} states the main results. Section~\ref{sec:converse} proves the converse, and Section~\ref{sec:achievability} proves the achievability theorem. Section~\ref{sec:ss} treats the closed form of~\cite{SalimSlock08}. Section~\ref{sec:extensions} discusses extensions and open problems, and Section~\ref{sec:conclusion} concludes. Routine proofs are in the appendices.
+
+\section{Model and Preliminaries}\label{sec:model}
+
+\emph{Notation.} Logarithms are natural, and entropies are in nats. We identify the circle $\T=\R/\Z$ with $[-1/2,1/2)$; $\Leb$ is Lebesgue measure on $\T$, and an \emph{arc} is a connected subset of $\T$. For $N\ge1$ and $\lambda\in\T$ let $\eN(\lambda)\in\C^N$ have entries $e^{i2\pi k\lambda}$, $k=0,\dots,N-1$, and for an integer $p$ write $z^p:=\eN(p/N)$. The vectors $\varphi_p:=z^p/\sqrt N$, $p\in\Z_N$, form the unitary Fourier basis. For a finite measure $G$ on $\T$ let $T_N(G):=\int\eN\eN^*\,dG$ be the associated $N\times N$ Toeplitz matrix. The product $\odot$ is entrywise, $D_v=\diag(v)$, and $\smin(A)$ is the least singular value of a matrix with at least as many rows as columns. The law $\CN(0,K)$ is the circularly symmetric complex Gaussian law, and $\GE$ is Euler's constant.
+
+\emph{Channel.} The channel is
+\begin{equation}\label{eq:model}
+\bY_k=\bH_k\bX_k+\bZ_k,\qquad k\in\Z,
+\end{equation}
+with input $\bX_k\in\C^T$, output $\bY_k\in\C^R$ and fading matrix $\bH_k\in\C^{R\times T}$. The $RT$ entry processes $\{H_k(r,t)\}_{k\in\Z}$ are independent. Each is a zero-mean, unit-variance, circularly symmetric stationary Gaussian process with
+\[
+\E\big[H_{k+\ell}(r,t)\,H_k(r,t)^*\big]=\int_\T e^{i2\pi\ell\lambda}\,dF(\lambda),
+\]
+where $F$ is a probability measure on $\T$, the \emph{spectral distribution}. Write $F'$ for the density of its absolutely continuous part, and set
+\[
+\mu:=\Leb\{\lambda\in\T:F'(\lambda)>0\}.
+\]
+The noise $\{\bZ_k\}$ is i.i.d.\ $\CN(0,I_R)$. Noise, fading and input are mutually independent, and only the law of the fading is known to transmitter and receiver. For a block $k=0,\dots,n-1$ write $\bX^n=(\bX_0,\dots,\bX_{n-1})$, let $x^{(t)}\in\C^n$ be the sequence sent from antenna $t$, and let $\|\bx^n\|^2=\sum_k\|\bx_k\|^2$. Given $\bX^n=\bx^n$, the $R$ receive rows $Y^{(r)}=(Y_k(r))_{k<n}$ are independent with law $\CN(0,I_n+K_{\bx})$, where
+\begin{equation}\label{eq:Kx}
+K_{\bx}:=\sum_{t=1}^T D_{x^{(t)}}\,T_n(F)\,D_{x^{(t)}}^* .
+\end{equation}
+
+\emph{Capacity and pre-log.} An $(n,M)$ code with power $P$ consists of codewords $\bx^n(1),\dots,\bx^n(M)$ with $\frac1M\sum_w\|\bx^n(w)\|^2\le nP$ and a decoder; its error probability is averaged over a uniform message. A rate $\rho$ is \emph{achievable} if for every $\delta>0$ and all sufficiently large $n$ there are $(n,M)$ codes with $\log M\ge n(\rho-\delta)$ and error probability at most $\delta$. The capacity $C(P)$ is the supremum of achievable rates. We write
+\[
+\Pip:=\limsup_{P\to\infty}\frac{C(P)}{\log P},\qquad \Pim:=\liminf_{P\to\infty}\frac{C(P)}{\log P},
+\]
+and $\Pi$ for the common value when they agree.
+
+\begin{remark}[Conventions]\label{rem:conv}
+The converse below holds under the codebook-average constraint, and the codes of Lemma~\ref{lem:coding} satisfy the constraint for every codeword. Hence all results hold under either constraint. Some earlier works, e.g.~\cite[eq.~(5)]{SalimSlock08}, instead use $C_{\rm I}(P):=\lim_n\frac1n\sup I(\bX^n;\bY^n)$, the supremum being over inputs with $\E\|\bX^n\|^2\le nP$. By Lemma~\ref{lem:superadd} this limit exists and equals the supremum over $n$. Theorem~\ref{thm:converse} bounds $\frac1nI(\bX^n;\bY^n)$ uniformly in $n$, and the proof of Theorem~\ref{thm:achievability} bounds $\frac1NI(\bX^N;\bY^N)$ from below for a specific input. Hence every statement below holds for $C_{\rm I}$ as well.
+\end{remark}
+
+\begin{lemma}[Superadditivity]\label{lem:superadd}
+Let $\bX^{n+n'}=(\bX^n,\bX')$ with $\bX^n$ independent of $\bX'=(\bX_n,\dots,\bX_{n+n'-1})$, and let $\bY'=(\bY_n,\dots,\bY_{n+n'-1})$. Then $I(\bX^{n+n'};\bY^{n+n'})\ge I(\bX^n;\bY^n)+I(\bX';\bY')$. Consequently $a_n:=\sup\{I(\bX^n;\bY^n):\E\|\bX^n\|^2\le nP\}$ is superadditive, and $\lim_n a_n/n=\sup_n a_n/n$.
+\end{lemma}
+
+\begin{IEEEproof}
+By the chain rule, $I(\bX^n,\bX';\bY^n,\bY')\ge I(\bX^n;\bY^n)+I(\bX';\bY^n,\bY'\mid\bX^n)$. Since $\bX'$ is independent of $\bX^n$, $I(\bX';\bY^n,\bY'\mid\bX^n)=I(\bX';\bY^n,\bY',\bX^n)\ge I(\bX';\bY')$. By stationarity of the fading and noise, $I(\bX';\bY')$ equals the mutual information of the same input block placed at times $0,\dots,n'-1$. Concatenating independent near-optimal inputs therefore gives $a_{n+n'}\ge a_n+a_{n'}$. Since $a_n\le nT\log(1+RP/T)$ by~\eqref{eq:coherent} below, Fekete's lemma applies.
+\end{IEEEproof}
+
+\begin{lemma}[Coding lemma]\label{lem:coding}
+Let $F$ be absolutely continuous. Let $N\ge1$, and let $\bX^N$ be a random input block, independent of fading and noise, with $\E\|\bX^N\|^2<NP$. Then $C(P)\ge\frac1NI(\bX^N;\bY^N)$.
+\end{lemma}
+
+The proof (Appendix~\ref{app:coding}) uses i.i.d.\ blocks, a decoder that thresholds the sum of per-block information densities, and the mixing of stationary Gaussian processes with absolutely continuous spectrum.
+
+\section{Main Results}\label{sec:results}
+
+\begin{theorem}[Converse]\label{thm:converse}
+For every spectral distribution $F$, every $P>0$ and every $c\in(0,1)$, with $S_c:=\{F'\ge c\}$,
+\begin{align}
+C(P)&\le T\log\Big(1+\frac{RP}{T}\Big),\label{eq:coherent}\\
+C(P)&\le R\big(1-\Leb(S_c)\big)\log(1+P)+\log\big(1+\log(1+P)\big)+R\log\frac ec+1.\label{eq:spectral}
+\end{align}
+Consequently $\Pip\le\min\{T,R(1-\mu)\}$.
+\end{theorem}
+
+Under a peak-power constraint the bound $\Pi\le R(1-\mu)$ is due to Koch and Lapidoth~\cite[Cor.~12]{KochLapidoth05}, \cite[Cor.~4.14]{Koch09}, who also allow a line-of-sight component. The new content of~\eqref{eq:spectral} is that it holds under average power. The bound~\eqref{eq:coherent} is the coherent bound~\cite{Telatar99}.
+
+For the achievability results we assume that the spectrum is supported on a single band.
+\begin{itemize}
+\item[(B)] $F$ is absolutely continuous, and there is a closed arc $I\subset\T$ of length $\mu\in(0,1)$ such that $F'>0$ almost everywhere on $I$ and $F'=0$ almost everywhere on $\T\setminus I$.
+\end{itemize}
+Under (B), $\mu=\Leb(I)$. A Jakes-type or flat Doppler spectrum supported on $[-f_D,f_D]$ satisfies (B) with $\mu=2f_D$.
+
+\begin{theorem}[Achievability for band spectra]\label{thm:achievability}
+Assume (B) and $R\ge2$. Then
+\[
+\Pim\ \ge\ \max_{1\le m\le\min\{T,R-1\}}\ \min\{m,\ R(1-m\mu)\}.
+\]
+More precisely, for each such $m$, let $\bX_k=\sqrt{P/(2m)}\,(U_k,0)$ with $U_k\in\C^m$ i.i.d.\ $\CN(0,I_m)$ and the remaining $T-m$ antennas silent, and let $N_P:=m\lceil\log^2P\rceil$. Then
+\begin{equation}\label{eq:infrate}
+\liminf_{P\to\infty}\frac{I(\bX^{N_P};\bY^{N_P})}{N_P\log P}\ \ge\ \min\{m,\ R(1-m\mu)\}.
+\end{equation}
+\end{theorem}
+
+For each $m<R$ with $m\mu<1$ we have $\min\{m,R(1-m\mu)\}>m(1-m\mu)$. Hence, for $T<R$, Theorem~\ref{thm:achievability} strictly improves the Etkin--Tse bound with antenna selection, $\max_{m\le T}m(1-m\mu)$, for every $\mu\in(0,1)$. In the two extreme regimes it meets Theorem~\ref{thm:converse}.
+
+\begin{corollary}[Exact pre-log at small and large Doppler spread]\label{cor:exact}
+Assume (B) and $R\ge2$.
+\begin{enumerate}
+\item[(a)] If $T<R$ and $\mu\le\frac1T-\frac1R$, then $\Pi=T$.
+\item[(b)] If $\mu\ge1-\frac1R$, then $\Pi=R(1-\mu)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+(a) Take $m=T$ in Theorem~\ref{thm:achievability}. The condition $\mu\le1/T-1/R$ is equivalent to $R(1-T\mu)\ge T$, so $\Pim\ge T\ge\Pip$ by Theorem~\ref{thm:converse}. (b) Take $m=1$. The condition is equivalent to $R(1-\mu)\le1\le T$, so $\Pim\ge R(1-\mu)\ge\Pip$.
+\end{IEEEproof}
+
+\begin{corollary}[Stationary SIMO]\label{cor:simo}
+Assume (B), $T=1$ and $R\ge2$. Then $\Pi=\min\{1,R(1-\mu)\}$ for every $\mu\in(0,1)$. In particular, the SIMO pre-log strictly exceeds the single-antenna pre-log $1-\mu$.
+\end{corollary}
+
+\begin{IEEEproof}
+For $T=1$ we have $1/T-1/R=1-1/R$, so the two cases of Corollary~\ref{cor:exact} cover $(0,1)$. Moreover $\min\{1,R(1-\mu)\}>1-\mu$ because $R\ge2$ and $\mu<1$.
+\end{IEEEproof}
+
+Corollary~\ref{cor:simo} is the stationary counterpart of the correlated block-fading formula $\min\{1-1/L,R(1-Q/L)\}$ of~\cite[Thm.~1]{MorgenshternEtAl13}: let $L\to\infty$ with $Q/L\to\mu$. It answers, for band spectra, the question raised in~\cite[Sec.~I]{MorgenshternEtAl13}. Likewise, the condition $R\ge T(N-1)/(N-TQ)$ of~\cite[eq.~(5)]{KolianderEtAl14} becomes $\mu\le 1/T-1/R$ in the limit $Q/N\to\mu$, and $T(1-1/N)\to T$. Corollary~\ref{cor:exact}(a) is the stationary counterpart with \emph{identical} spectra on all links. This is the analogue of the equal-coloring case, which is open in the block model~\cite[Sec.~VII]{KolianderEtAl14}. We do not settle that block-model question.
+
+\begin{corollary}[One receive antenna]\label{cor:siso}
+Let $R=1$, let $T\ge1$, and let the fading be ergodic; for stationary Gaussian processes this is equivalent to $F$ having no atoms~\cite[Ch.~14]{CornfeldFominSinai82}. Then the pre-log under the average power constraint equals $1-\mu$. It therefore coincides with the peak-power pre-log of~\cite{Lapidoth05} ($T=1$) and~\cite[Cor.~13]{KochLapidoth05}, \cite[Cor.~4.15]{Koch09} ($T\ge1$).
+\end{corollary}
+
+\begin{IEEEproof}
+A code satisfying a peak constraint $\|\bx_k\|^2\le P$ satisfies the average constraint, so the average-power capacity is at least the peak-power capacity. Its pre-log is therefore at least $1-\mu$ by the cited results. Theorem~\ref{thm:converse} with $R=1$ gives the matching upper bound.
+\end{IEEEproof}
+
+As far as we can tell, the equality of Corollary~\ref{cor:siso} has not been stated before; \cite[Sec.~3]{AsyhariKochGF20} describes it as believed. It is a direct consequence of Theorem~\ref{thm:converse} together with the cited peak-power results.
+
+\begin{proposition}[On the closed form of~\cite{SalimSlock08}]\label{prop:ss}
+Let $1\le T<R$ and assume (B) with $0<\mu\le\frac1T-\frac1R$. Then $\Pi=T$, under either capacity convention of Remark~\ref{rem:conv}. The expression of~\cite[eq.~(4)]{SalimSlock08} equals $k(1-k\mu)$ with $k=\min\{T,1/(2\mu)\}$, which is strictly smaller than $T$. In particular, at $(T,R,\mu)=(2,3,1/6)$ the pre-log is $2$, whereas~\cite[eq.~(4)]{SalimSlock08} gives $4/3$. Moreover, if $T(R-T)<R$, which holds for instance when $T=1$ or $(T,R)=(2,3)$, then the input of Theorem~\ref{thm:achievability} with $m=T$ satisfies
+\begin{equation}\label{eq:IHY}
+\liminf_{P\to\infty}\ \liminf_{n\to\infty}\frac{I(\bH^n;\bY^n)}{n\log P}\ \ge\ R\mu\ >\ T(R-T)\mu .
+\end{equation}
+This contradicts the bound $I(\bH^n;\bY^n)\lesssim n\mu n_t(n_r-n_t)\log\mathrm{SNR}$ of~\cite[eq.~(26)]{SalimSlock08}, which enters their upper bound~\cite[eq.~(27)]{SalimSlock08}.
+\end{proposition}
+
+The model of~\cite{SalimSlock08} (stationary ergodic spatially i.i.d.\ Gaussian fading, a strictly band-limited Doppler spectrum of measure $\mu$, average power) contains every $F$ satisfying (B). Their lower bound~\cite[eq.~(7)]{SalimSlock08} is the Etkin--Tse bound and is correct. The error lies in the upper bound. The heuristic behind~\cite[eq.~(26)]{SalimSlock08} credits only the $n_r-n_t$ ``excess'' receive antennas with resolving the fading. It ignores that all $R$ receive rows share the same input, and these cross-relations let the receiver learn the fading on every antenna. The proof is in Section~\ref{sec:ss}.
+
+\section{Proof of Theorem~\ref{thm:converse}}\label{sec:converse}
+
+The heart of the proof is a log-determinant inequality that holds for every input sequence.
+
+\begin{lemma}\label{lem:keyineq}
+Let $S\subset\T$ be measurable, $c>0$, and $\bx^n\in(\C^T)^n$, and set $T_n(\mathbf 1_S):=\int_S\eN\eN^*\,d\lambda$. Then
+\[
+\log\det\Big(I_n+c\sum_{t=1}^T D_{x^{(t)}}T_n(\mathbf 1_S)D_{x^{(t)}}^*\Big)\ \ge\ \Leb(S)\sum_{k=0}^{n-1}\log\big(1+c\|\bx_k\|^2\big).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mathcal H=L^2(S;\C^T)$ and define $\Phi:\mathcal H\to\C^n$ by $(\Phi f)_k=\sum_tx_k^{(t)}\int_Se^{i2\pi k\lambda}f_t(\lambda)\,d\lambda$. A direct computation gives $\Phi\Phi^*=\sum_tD_{x^{(t)}}T_n(\mathbf 1_S)D_{x^{(t)}}^*$, and $\Phi^*\Phi=\sum_kp_k\,a_ka_k^*$. Here $p_k=\|\bx_k\|^2$ and, for $p_k>0$, $a_k(\lambda)=e^{-i2\pi k\lambda}\,\bar\bx_k/\|\bx_k\|$ on $S$. Since $\Phi$ has finite rank, $\det(I+c\Phi\Phi^*)=\det(I+c\Phi^*\Phi)$. On the whole circle the functions $\lambda\mapsto e^{-i2\pi k\lambda}u_k$, with unit vectors $u_k$, are orthonormal in $L^2(\T;\C^T)$. By Bessel's inequality, every unit vector $e\in\mathcal H$ (extended by zero) satisfies $\sum_k|\langle a_k,e\rangle|^2\le1$, while $\|a_k\|^2=\Leb(S)$.
+
+Let $(e_j)$ be an orthonormal eigenbasis of the finite-rank operator $A=\sum_kp_ka_ka_k^*$ on its range $V=\operatorname{span}\{a_k:p_k>0\}$, with eigenvalues $\lambda_j=\sum_kp_k\omega_{kj}$, where $\omega_{kj}:=|\langle a_k,e_j\rangle|^2$ and $\sum_k\omega_{kj}\le1$. The function $g(p)=\log(1+cp)$ is concave with $g(0)=0$. Placing the leftover weight $1-\sum_k\omega_{kj}$ at $p=0$, we get $g(\lambda_j)\ge\sum_k\omega_{kj}g(p_k)$. Summing over $j$ and using $\sum_j\omega_{kj}=\|a_k\|^2=\Leb(S)$ (because $a_k\in V$) gives $\log\det(I+cA)=\sum_jg(\lambda_j)\ge\Leb(S)\sum_kg(p_k)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:converse}]
+Fix $n$ and a code, and let $\bX^n$ be the codeword of a uniformly drawn message. By Fano's inequality it suffices to bound $I(\bX^n;\bY^n)/n$ uniformly in $n$ and in the input law, subject to $\E\|\bX^n\|^2\le nP$.
+
+\emph{Coherent bound.} Since $\bX^n$ is independent of $\bH^n$, $I(\bX^n;\bY^n)\le I(\bX^n;\bY^n\mid\bH^n)\le\sum_k\E\log\det(I_R+\bH_kQ_k\bH_k^*)$ with $Q_k=\E\bX_k\bX_k^*$. The matrix $\bH_kQ_k\bH_k^*$ has rank at most $T$, so $\log\det(I+\bH_kQ_k\bH_k^*)\le T\log(1+\tr(\bH_kQ_k\bH_k^*)/T)$. Jensen's inequality, $\E\bH_k^*\bH_k=RI_T$ and concavity in $k$ give~\eqref{eq:coherent}.
+
+\emph{Conditional entropy.} By~\eqref{eq:Kx}, $h(\bY^n\mid\bX^n)=R\,\E\log\det(\pi e(I_n+K_{\bX}))$. Since $F\ge F'\,d\lambda\ge c\,\mathbf 1_{S_c}d\lambda$ as measures, $T_n(F)\succeq c\,T_n(\mathbf 1_{S_c})$, and Lemma~\ref{lem:keyineq} gives
+\begin{equation}\label{eq:condent}
+h(\bY^n\mid\bX^n)\ \ge\ Rn\log(\pi e)+R\,\Leb(S_c)\sum_k\E\log\big(1+c\|\bX_k\|^2\big).
+\end{equation}
+
+\emph{Output entropy.} Let $B_k:=\lfloor\log(1+\|\bX_k\|^2)\rfloor$, a nonnegative integer. Given $B_k=b$, each output component satisfies $\E[|Y_k(r)|^2\mid B_k=b]=1+\E[\|\bX_k\|^2\mid B_k=b]<e^{b+1}$, because the fading is zero-mean, unit-variance and independent of the input. The Gaussian maximum-entropy bound therefore gives
+\[
+h(\bY^n)\le\sum_k\big[H(B_k)+h(\bY_k\mid B_k)\big]\le\sum_k\big[H(B_k)+R\log(\pi e)+R(1+\E B_k)\big].
+\]
+A nonnegative integer variable with mean $\beta$ has entropy at most $\log(1+\beta)+1$ (geometric maximum entropy). With $\E B_k\le\E\log(1+\|\bX_k\|^2)$ and concavity,
+\[
+\frac1n\sum_k\E\log(1+\|\bX_k\|^2)\le\log\Big(1+\frac1n\sum_k\E\|\bX_k\|^2\Big)\le\log(1+P),
+\]
+so $\sum_kH(B_k)\le n[1+\log(1+\log(1+P))]$.
+
+\emph{Combination.} Since $c<1$, we have $\log(1+cp)\ge\log c+\log(1+p)$. Subtracting~\eqref{eq:condent} from the output bound gives
+\[
+I(\bX^n;\bY^n)\le n\big[1+\log(1+\log(1+P))+R+R\log\tfrac1c\big]+R(1-\Leb(S_c))\sum_k\E\log(1+\|\bX_k\|^2),
+\]
+and the last sum is at most $n\log(1+P)$. This proves~\eqref{eq:spectral}. Dividing by $\log P$ and letting $P\to\infty$ gives $\Pip\le R(1-\Leb(S_c))$ for every $c\in(0,1)$. As $c\downarrow0$, $S_c$ increases to $\{F'>0\}$, so $\Leb(S_c)\to\mu$.
+\end{IEEEproof}
+
+\section{Proof of Theorem~\ref{thm:achievability}}\label{sec:achievability}
+
+\emph{Roadmap.} Fix $m$ and use the Gaussian input of the theorem on a window of length $N$. By Lemma~\ref{lem:coding} it suffices to bound $I(\bX^N;\bY^N)=h(\bY^N)-h(\bY^N\mid\bX^N)$ from below.
+\begin{itemize}
+\item The conditional term is at most $RmK\log P$, where $K\approx\mu N$ is the dimension of a space capturing all in-band tones (Lemmas~\ref{lem:tones}--\ref{lem:condent}).
+\item The output term is at least $D\log P-O(N\log N)$ whenever the noiseless map from Gaussian coordinates to outputs has, at some point of polynomial norm, a Jacobian with $D$ columns whose least singular value is at least $N^{-O(1)}$ (Lemma~\ref{lem:jacobian}).
+\item We exhibit such a point with $D\approx mN+Rm\beta N$, for every $\beta<\min\{\mu,(R-m)/(mR)\}$. We first build an explicit ideal witness (Lemma~\ref{lem:witness}) and then transfer it into the stationary law (Lemmas~\ref{lem:specavg}--\ref{lem:carrier}).
+\end{itemize}
+The window $N\asymp\log^2P$ makes every loss $o(N\log P)$, and $(D-RmK)/N\to m+Rm\beta-Rm\mu$.
+
+\subsection{Parameters}
+Fix $m\in\{1,\dots,\min\{T,R-1\}\}$ and set $q:=R-m\ge1$. Fix $\beta\in(0,\min\{\mu,q/(mR)\})$, $\epsilon\in(0,(1-\mu)/2)$ and $\eta>0$ with $\beta+2\eta<\mu$. For $P>e$ let
+\[
+L=\lceil\log^2P\rceil,\quad N=mL,\quad b=\lfloor\beta N/q\rfloor,\quad d=qb,\quad a=\Big\lceil\frac{3\log P}{\log(1/\cos\pi\epsilon)}\Big\rceil.
+\]
+For $P$ large enough, $b\ge1$. Moreover $b\le\beta mL/q<L/R$, so $L\ge Rb$, and $d\le\beta N$. The input is $\bX_k=\sqrt\rho\,(U_k,0)$ with $\rho:=P/(2m)$ and $U_k$ i.i.d.\ $\CN(0,I_m)$, so $\E\|\bX^N\|^2=NP/2<NP$. Only the links $(r,i)$ with $i<m$ affect the output. We index them by $r\in\{0,\dots,R-1\}$ and $i\in\{0,\dots,m-1\}$, and write $H^{(r,i)}\in\C^N$ for the fading on link $(r,i)$ over the window.
+
+\subsection{Conditional entropy}
+
+\begin{lemma}[Tone approximation]\label{lem:tones}
+Let $I\subset\T$ be an arc of length $\mu<1$, let $0<\epsilon\le(1-\mu)/2$, and let $N,a\ge1$ be integers. There is a subspace $V\subset\C^N$ with $\dim V\le(\mu+2\epsilon)(N+2a)+1$ such that $\operatorname{dist}(\eN(\lambda),V)\le(N+a)\cos(\pi\epsilon)^a$ for every $\lambda\in I$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $M=N+2a$. Let $g$ be the convolution, on $\Z$, of the indicator of $\{0,\dots,N+a-1\}$ with the binomial weights $\binom aj2^{-a}$, $0\le j\le a$. Then $g$ is supported on $\{0,\dots,M-1\}$, and $g(n)=1$ for $a\le n\le a+N-1$. Its Fourier transform is $\hat g(\nu)=\sum_ng(n)e^{-i2\pi n\nu}=D(\nu)\,((1+e^{-i2\pi\nu})/2)^a$ with $|D(\nu)|\le N+a$, so $|\hat g(\nu)|\le(N+a)|\cos\pi\nu|^a$. For $\lambda\in I$ let $u_\lambda(n)=g(n)e^{i2\pi n\lambda}$, $0\le n<M$. Its unitary discrete Fourier coefficients are $M^{-1/2}\hat g(p/M-\lambda)$, $p\in\Z_M$. Let $\mathcal P=\{p:\operatorname{dist}(p/M,I)<\epsilon\}$, so that $|\mathcal P|\le(\mu+2\epsilon)M+1$. For $p\notin\mathcal P$, $p/M-\lambda$ lies at circular distance at least $\epsilon$ from $0$, hence $|\cos\pi(p/M-\lambda)|\le\cos\pi\epsilon$. By Parseval, the component of $u_\lambda$ orthogonal to the Fourier modes in $\mathcal P$ has norm at most $(N+a)\cos(\pi\epsilon)^a$. Let $V$ be the image of the span of those modes under restriction to the coordinates $a,\dots,a+N-1$. Since $g=1$ there, the restriction of $u_\lambda$ is $e^{i2\pi a\lambda}\eN(\lambda)$, and restriction does not increase norms.
+\end{IEEEproof}
+
+This is an explicit, non-asymptotic substitute for discrete prolate spheroidal (Slepian) sequences~\cite{Slepian78}: it yields accuracy $P^{-2}$ at a cost of $O(\log P)$ extra dimensions.
+
+\begin{lemma}[Conditional entropy]\label{lem:condent}
+Let $F(\T\setminus I)=0$ for an arc $I$, and let $V\subset\C^N$ be a subspace of dimension $K$ with $\operatorname{dist}(\eN(\lambda),V)\le\delta$ for all $\lambda\in I$. Let $\bX^N$ be any input supported on the first $m$ antennas with $\E\|\bX^N\|^2\le NP$. Then
+\[
+h(\bY^N\mid\bX^N)\le RN\log(\pi e)+RmK\log(1+NP)+RNP\delta^2 .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $\bx$ and a receive row $r$. Write $H^{(r,i)}=\Pi_VH^{(r,i)}+\varrho_i$, where $\Pi_V$ is the orthogonal projection onto $V$. The residuals $\varrho_i$ are independent across $i$ and zero-mean, and $\E\|\varrho_i\|^2=\int\|(I-\Pi_V)\eN(\lambda)\|^2dF\le\delta^2$ because $F$ is carried by $I$. The noiseless row $s=\sum_ix^{(i)}\odot H^{(r,i)}$ has its first part in $W(\bx):=\sum_iD_{x^{(i)}}V$, a subspace of dimension $w\le mK$. Let $Q$ be the projection onto $W(\bx)$. The covariance of the row is $I+K_{\bx}$. Fischer's inequality for the block decomposition along $W(\bx)\oplus W(\bx)^\perp$ gives
+\[
+\log\det(I+K_{\bx})\le w\log\Big(1+\frac{\tr K_{\bx}}{w}\Big)+\tr\big((I-Q)K_{\bx}(I-Q)\big).
+\]
+Here we used the arithmetic--geometric mean inequality on $W(\bx)$ and $\log(1+t)\le t$ on its complement. Now $\tr K_{\bx}=\|\bx\|^2$, because $T_N(F)$ has unit diagonal, and $d\mapsto d\log(1+A/d)$ is increasing, so the first term is at most $mK\log(1+\|\bx\|^2)$. The second term equals $\E\|(I-Q)s\|^2\le\E\|\sum_ix^{(i)}\odot\varrho_i\|^2=\sum_{i,k}|x^{(i)}_k|^2\E|\varrho_{i,k}|^2\le\delta^2\|\bx\|^2$. Averaging over $\bX$ with Jensen's inequality and multiplying by $R$ rows gives the claim.
+\end{IEEEproof}
+
+Apply Lemmas~\ref{lem:tones} and~\ref{lem:condent} with $\delta=(N+a)\cos(\pi\epsilon)^a\le(N+a)P^{-3}\le P^{-2}$ for $P$ large. This gives
+\begin{equation}\label{eq:condbound}
+h(\bY^N\mid\bX^N)\le RN\log(\pi e)+RmK\log(1+NP)+RNP^{-3},\qquad K\le(\mu+2\epsilon)(N+2a)+1.
+\end{equation}
+
+\subsection{Output entropy from a Jacobian witness}
+
+\begin{lemma}[Quantitative Jacobian--entropy bound]\label{lem:jacobian}
+Let $\Gamma\in\C^M$ have i.i.d.\ $\CN(0,1)$ entries. Let $S:\C^M\to\C^n$ be a map each of whose coordinates is a homogeneous quadratic polynomial in $\Gamma$ (without conjugates). Let $Y=\sqrt\rho\,S(\Gamma)+Z$ with $Z\sim\CN(0,I_n)$ independent of $\Gamma$ and $\rho>0$. Let $\mathcal V$ be a set of $D\le n$ coordinates, and let $J_{\mathcal V}(\gamma)\in\C^{n\times D}$ be the matrix of partial derivatives of $S$ with respect to the coordinates in $\mathcal V$. If $\smin(J_{\mathcal V}(\gamma_0))\ge s>0$ at some $\gamma_0\ne0$, then
+\[
+h(Y)\ \ge\ n\log(\pi e)+D\log\rho+2D\log\frac{s}{\|\gamma_0\|}-D(\GE+\log2).
+\]
+\end{lemma}
+
+The proof is in Appendix~\ref{app:jacobian}. Steps~(b)--(c) there, conditioning on the other coordinates and the entropy change under a finite-to-one polynomial map via B\'ezout's bound, follow Koliander \emph{et al.}~\cite[Sec.~VI, Lemmas~7--8]{KolianderEtAl14}. They use a subharmonicity argument~\cite[Lemma~9]{KolianderEtAl14} only to show that $\E\log|\det J|$ is finite. Our new step~(d) is an explicit bound on this term in terms of $s$ and $\|\gamma_0\|$, obtained from homogeneity and Jensen's formula. It is what permits a window length that grows with $P$.
+
+\subsection{The ideal witness}
+
+Call a matrix $C\in\C^{R\times m}$ \emph{banded} if $c_{ri}=0$ unless $0\le r-i\le q$. Call it \emph{admissible} if, moreover, every square submatrix $C[\mathcal C+t,\mathcal C]$, with $\mathcal C\subset\{0,\dots,m-1\}$ a nonempty integer interval and $t\in\{0,\dots,q\}$, is nonsingular. The determinant of such a submatrix, as a polynomial in the band entries, contains the monomial $\prod_{i\in\mathcal C}c_{i+t,i}$ with coefficient $\pm1$. Hence admissible matrices form a dense open set of full measure among banded matrices. For admissible $C$, let $s_1(C)>0$ be the smallest least singular value of these finitely many submatrices, and set
+\[
+\sigma_0(C):=\min\Big\{\frac{s_1(C)}{2(\|C\|_F+1)},\ \frac12\Big\}.
+\]
+
+\begin{lemma}[Ideal witness]\label{lem:witness}
+Let $b\ge1$, $L\ge Rb$, $N=mL$, $d=qb$, and let $C$ be admissible. Define the linear map
+\[
+\mathcal J:(u,g)\longmapsto\Big(\sum_{i<m}c_{ri}\,z^{(r-i)b}\odot u_i\ +\ \sum_{i<m}\sum_{j<d}g_{ri,j}\,\varphi_{j+iL}\Big)_{r<R},
+\]
+where $u=(u_i)_{i<m}\in(\C^N)^m$ and $g=(g_{ri,j})\in\C^{R\times m\times d}$. Then $\smin(\mathcal J)\ge\sigma_0(C)$.
+\end{lemma}
+
+The map $\mathcal J$ is the derivative of the noiseless map $(U,H)\mapsto(\sum_iH^{(r,i)}\odot U_i)_r$. It is taken at the point $U_i=z^{iL}$, $H^{(r,i)}=c_{ri}z^{(r-i)b}$, with respect to all inputs and to the fading directions $\varphi_j$, $j<d$, on every link, since $\varphi_j\odot z^{iL}=\varphi_{j+iL}$. The input tones are placed at the segment starts $iL$. Each fading pattern $z^{(r-i)b}$ shifts input stream $i$ by $(r-i)b$ in frequency. The fading variations occupy the first $d$ Fourier coordinates of every segment of length $L$, and the remaining coordinates determine the inputs through a block-diagonal system of banded submatrices of $C$. The proof is in Appendix~\ref{app:witness}. Note that the constant does not depend on $N$, $L$ or $b$.
+
+\subsection{Transfer to the stationary law}
+
+\begin{lemma}[Spectral-average representation]\label{lem:specavg}
+Let $I_j$, $j\in\mathcal G$, be disjoint arcs with $w_j:=F(I_j)>0$, let $\lambda_j\in I_j$, and let $a_j:=w_j^{-1}\int_{I_j}\eN\,dF$. Then $T_N(F)\succeq\sum_{j\in\mathcal G}w_ja_ja_j^*$, and $|[a_j]_k-[\eN(\lambda_j)]_k|\le2\pi N\sup_{\lambda\in I_j}|\lambda-\lambda_j|$ for all $k<N$. Consequently each link can be realized as
+\begin{equation}\label{eq:rep}
+H^{(r,i)}=\sum_{j\in\mathcal G}\sqrt{w_j}\,a_j\,G_{ri,j}+B\,\xi_{ri},\qquad B:=\Big(T_N(F)-\sum_{j\in\mathcal G}w_ja_ja_j^*\Big)^{1/2},
+\end{equation}
+with all $G_{ri,j}\in\C$ and $\xi_{ri}\in\C^N$ independent and standard Gaussian.
+\end{lemma}
+
+\begin{IEEEproof}
+For $v\in\C^N$, the Cauchy--Schwarz inequality applied to the probability measure $F|_{I_j}/w_j$ gives
+\[
+v^*T_N(F)v=\int|v^*\eN|^2dF\ge\sum_j\int_{I_j}|v^*\eN|^2dF\ge\sum_jw_j|v^*a_j|^2 .
+\]
+The entrywise bound follows from $|e^{i2\pi k(\lambda-\lambda_j)}-1|\le2\pi k|\lambda-\lambda_j|$. The right side of~\eqref{eq:rep} is zero-mean, circularly symmetric Gaussian with covariance $T_N(F)$.
+\end{IEEEproof}
+
+\begin{lemma}[A good carrier]\label{lem:carrier}
+Assume (B) with $I=[\theta_0,\theta_0+\mu]$, and let $\beta,\eta$ be as above. For $\theta\in\T$ and $j=0,\dots,d$ let $\lambda_j=\theta+j/N$, $I_j=[\lambda_j-\frac12N^{-4},\lambda_j+\frac12N^{-4}]$, and $w_j=F(I_j)$. There are numbers $\epsilon_N\to0$, depending only on $F,\beta,\eta$, such that for all large $N$ some $\theta$ satisfies the following:
+(i) the arcs $I_0,\dots,I_d$ are disjoint and contained in $I$;
+(ii) $w_j\ge N^{-5}$ for every $j\in\{0,b,2b,\dots,qb\}$;
+(iii) $\#\{j<d:w_j<N^{-5}\}\le\epsilon_NN$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $I^\eta=[\theta_0+\eta,\theta_0+\mu-\eta]$ and let $\theta$ be uniform on $\Theta=[\theta_0+\eta,\theta_0+\mu-\eta-\beta]$, which has length $\ell:=\mu-\beta-2\eta>0$. Since $d/N\le\beta$, every $\lambda_j$ lies in $I^\eta$. For $N\ge2$ with $N^{-4}<2\eta$, the arcs are disjoint (their spacing is $1/N>N^{-4}$) and contained in $I$. Let $A_N=\{\lambda\in I^\eta:F([\lambda-\frac12N^{-4},\lambda+\frac12N^{-4}])<N^{-5}\}$. By Lebesgue's differentiation theorem, the average of $F'$ over these shrinking intervals converges to $F'(\lambda)$ for almost every $\lambda$. Since $F'>0$ almost everywhere on $I$, every such $\lambda$ lies outside $A_N$ for large $N$, and dominated convergence gives $\Leb(A_N)\to0$. Now $\Pr\{\lambda_j\in A_N\}\le\Leb(A_N)/\ell$ for each $j$. Hence the probability that (ii) fails is at most $(q+1)\Leb(A_N)/\ell$. By Markov's inequality, the probability that more than $(N+1)\Leb(A_N)^{1/2}/\ell$ indices $j\le d$ are bad is at most $\Leb(A_N)^{1/2}$. For large $N$ the sum of the two probabilities is less than $1$, which proves the claim with $\epsilon_N=(1+1/N)\Leb(A_N)^{1/2}/\ell$.
+\end{IEEEproof}
+
+\subsection{Completion of the proof}
+
+Fix $\theta$ as in Lemma~\ref{lem:carrier}. Let $\mathcal G=\{j\le d:w_j\ge N^{-5}\}$, and represent the fading by~\eqref{eq:rep}. Then the output is $\bY^N=\sqrt\rho\,S(\Gamma)+\bZ^N$, where $\Gamma=(U,G,\xi)$ is a standard Gaussian vector and $S(\Gamma)=(\sum_{i<m}H^{(r,i)}\odot U_i)_{r<R}$ is homogeneous quadratic. Keep the coordinates
+\[
+\mathcal V:=\{\text{all }mN\text{ input coordinates}\}\cup\{G_{ri,j}:r<R,\ i<m,\ j\in\mathcal G,\ j<d\}.
+\]
+By Lemma~\ref{lem:carrier}(iii), $D:=|\mathcal V|\ge mN+Rm(d-\epsilon_NN)$. Moreover $D\le mN+Rmd\le RN$, since $Rd=Rqb\le qL$. Fix an admissible $C$. Define the witness $\gamma_0$ by $U_i=z^{iL}$, $G_{ri,(r-i)b}=c_{ri}/\sqrt{w_{(r-i)b}}$ for $0\le r-i\le q$, and all other coordinates zero. This is legitimate by Lemma~\ref{lem:carrier}(ii), even for the non-kept index $(r-i)b=d$. Then $\|\gamma_0\|^2\le mN+\|C\|_F^2N^5$. At $\gamma_0$ we have $H^{(r,i)}=c_{ri}a_{(r-i)b}$, and:
+\begin{itemize}
+\item the derivative in the input direction $\delta U$ is $(\sum_ic_{ri}a_{(r-i)b}\odot\delta U_i)_r$;
+\item the derivative in $G_{ri,j}$ is $\sqrt{w_j}\,a_j\odot z^{iL}$, placed in row $r$.
+\end{itemize}
+Let $\Lambda$ be the diagonal matrix equal to $1$ on the input coordinates and to $\sqrt{Nw_j}$ on $G_{ri,j}$. Let $\Omega=I_R\otimes D_{\eN(\theta)}$, which is unitary, and note that $\eN(\lambda_j)=\eN(\theta)\odot z^j$. Comparing column by column with Lemma~\ref{lem:witness}, we get $J_{\mathcal V}(\gamma_0)\Lambda^{-1}=\Omega\,\mathcal J_{\mathcal G}+\Delta$. Here $\mathcal J_{\mathcal G}$ is $\mathcal J$ with the fading columns restricted to $j\in\mathcal G$, $j<d$. By Lemma~\ref{lem:specavg} with half-width $\frac12N^{-4}$, every entry of $a_j-\eN(\lambda_j)$ has modulus at most $\pi N^{-3}$. Hence the input block of $\Delta$ has operator norm at most $\pi N^{-3}\|C\|_F$ (by Cauchy--Schwarz over $i$). Each of the at most $RN$ normalized fading columns of $\Delta$ has norm at most $\pi N^{-3}$. Thus
+\[
+\|\Delta\|\le\pi N^{-3}\big(\|C\|_F+\sqrt{RN}\big)\le\tfrac12\sigma_0(C)\quad\text{for large }N .
+\]
+Deleting columns does not decrease the least singular value, so $\smin(\mathcal J_{\mathcal G})\ge\sigma_0(C)$. Since $\smin(\Lambda)\ge\min\{1,N^{-2}\}=N^{-2}$, it follows that
+\[
+\smin(J_{\mathcal V}(\gamma_0))\ \ge\ \tfrac12\sigma_0(C)\,N^{-2}=:s .
+\]
+Lemma~\ref{lem:jacobian}, with $n=RN$ and $D\le RN$, gives $h(\bY^N)\ge RN\log(\pi e)+D\log\rho-c_1N\log N$ for $N\ge2$. The constant $c_1$ depends only on $R$, $m$ and $C$, because $2\log(s/\|\gamma_0\|)\ge-9\log N-O(1)$. Subtracting~\eqref{eq:condbound},
+\[
+I(\bX^N;\bY^N)\ \ge\ \big[mN+Rm(d-\epsilon_NN)\big]\log\rho-RmK\log(1+NP)-c_1N\log N-RNP^{-3}.
+\]
+Divide by $N\log P$ and let $P\to\infty$, so that $N=m\lceil\log^2P\rceil\to\infty$. Then $\log N/\log P\to0$, $a/N\to0$, $d/N\to\beta$, $\epsilon_N\to0$, $\log\rho/\log P\to1$ and $\log(1+NP)/\log P\to1$. This yields
+\[
+\liminf_{P\to\infty}\frac{I(\bX^{N_P};\bY^{N_P})}{N_P\log P}\ \ge\ m+Rm\beta-Rm(\mu+2\epsilon).
+\]
+The window $N_P$ does not depend on $\beta$ or $\epsilon$. Let $\epsilon\downarrow0$ and $\beta\uparrow\min\{\mu,q/(mR)\}$. If $\mu\le q/(mR)$ the right side tends to $m$; otherwise it tends to $m+q-Rm\mu=R(1-m\mu)$. Since $\mu\le q/(mR)$ is equivalent to $R(1-m\mu)\ge m$, the limit equals $\min\{m,R(1-m\mu)\}$, which proves~\eqref{eq:infrate}. Finally, Lemma~\ref{lem:coding} gives $C(P)\ge I(\bX^{N_P};\bY^{N_P})/N_P$, and maximizing over $m$ completes the proof. \hfill$\IEEEQED$
+
+\section{Proof of Proposition~\ref{prop:ss}}\label{sec:ss}
+
+\emph{The pre-log.} By Corollary~\ref{cor:exact}(a), $\Pi=T$ for the operational capacity. For $C_{\rm I}$, Theorem~\ref{thm:converse} bounds $\frac1nI(\bX^n;\bY^n)$ by the same right-hand sides for every $n$. By Lemma~\ref{lem:superadd}, $C_{\rm I}(P)\ge\frac1NI(\bX^N;\bY^N)$ for every $N$ and every admissible block input, and~\eqref{eq:infrate} with $m=T$ then gives pre-log at least $T$. Since $T<R$, \cite[eq.~(4)]{SalimSlock08} reads $k(1-k\mu)$ with $k=\min\{T,1/(2\mu)\}>0$. This is less than $k\le T$ because $\mu>0$. At $(2,3,1/6)$, $k=\min\{2,3\}=2$ and $k(1-k\mu)=4/3$.
+
+\emph{The bound~\eqref{eq:IHY}.} Use the input of Theorem~\ref{thm:achievability} with $m=T$, i.i.d.\ over all times. Since $\bX$ and $\bH$ are independent,
+\[
+I(\bH^n;\bY^n)=I(\bX^n;\bY^n)-I(\bX^n;\bY^n\mid\bH^n)+I(\bH^n;\bY^n\mid\bX^n).
+\]
+We bound the three terms in turn.
+\begin{itemize}
+\item By Lemma~\ref{lem:superadd} applied to the i.i.d.\ input, $\frac1nI(\bX^n;\bY^n)$ converges to its supremum over $n$. This supremum is at least $\frac1{N_P}I(\bX^{N_P};\bY^{N_P})$, which by~\eqref{eq:infrate} is at least $(T-o(1))\log P$, since $\min\{T,R(1-T\mu)\}=T$ in this regime.
+\item Given $\bH^n$ the channel is memoryless with i.i.d.\ input, so $I(\bX^n;\bY^n\mid\bH^n)=n\,I(\bX_0;\bY_0\mid\bH_0)\le nT\log(1+RP/(2T))$, as in~\eqref{eq:coherent}.
+\item By~\eqref{eq:condent}, $I(\bH^n;\bY^n\mid\bX^n)=h(\bY^n\mid\bX^n)-h(\bZ^n)\ge nR\,\Leb(S_c)\,\E\log(1+c\|\bX_0\|^2)$. This is at least $nR\,\Leb(S_c)[\log P-O_c(1)]$, since $\|U_0\|^2$ is Gamma distributed and $\E\log\|U_0\|^2$ is finite.
+\end{itemize}
+Hence $\liminf_n\frac1nI(\bH^n;\bY^n)\ge[T-T+R\,\Leb(S_c)-o(1)]\log P$. Letting $P\to\infty$ and then $c\downarrow0$ gives~\eqref{eq:IHY}. The strict inequality $R\mu>T(R-T)\mu$ is the hypothesis $T(R-T)<R$. Finally, \cite[eq.~(26)]{SalimSlock08} is stated without restriction on the input and is used as such in~\cite[eq.~(27)]{SalimSlock08}. The input of Theorem~\ref{thm:achievability} meets the power constraint of~\cite{SalimSlock08}, whose normalization fixes the total transmit power at $\mathrm{SNR}$. \hfill$\IEEEQED$
+
+\begin{remark}
+Two further points in~\cite[Sec.~IV]{SalimSlock08} deserve mention. First, the rank statements~\cite[eqs.~(21)--(22)]{SalimSlock08} hold only as asymptotic eigenvalue counts. For every finite $n$, $T_n(F)$ has full rank whenever $\Leb\{F'>0\}>0$, because a nonzero trigonometric polynomial cannot vanish on a set of positive measure. Second, the expression in~\cite[eq.~(4)]{SalimSlock08} treats $1/(2\mu)$ as a number of active streams even when it is not an integer. For $T=R=1$ and $\mu\in(1/2,1)$ it gives $1/(4\mu)$, which exceeds the upper bound $1-\mu$ of Theorem~\ref{thm:converse} with $R=1$, since $1/(4\mu)-(1-\mu)=(2\mu-1)^2/(4\mu)>0$.
+\end{remark}
+
+\section{Extensions and Open Problems}\label{sec:extensions}
+
+The statements in this section are not part of the main results. They are recorded with proof sketches or as conjectures.
+
+\begin{remark}[The term $m=R$]
+If $T\ge R$, the proof of Theorem~\ref{thm:achievability} also works for $m=R$, with no fading coordinates kept ($d=0$) and a diagonal $C$. This gives $\Pim\ge R(1-R\mu)$. For $R=1$ it reproduces the single-antenna lower bound $1-\mu$ for band spectra. The term never matters when $T<R$.
+\end{remark}
+
+\begin{remark}[A tone witness and multi-band spectra; sketch]
+For one stream there is a simpler witness. Take a constant input and, on receive antenna $r$, a single fading tone at frequency $a_r/N$. Let $J\subset\Z_N$ be the kept fading frequencies and $E=\Z_N\setminus J$. At this point the Jacobian has rank exactly $R|J|+|\bigcup_r(E-a_r)|$, and on a suitable set of columns of that size its least singular value is at least $1/(\sqrt2(1+\sqrt R))$, uniformly in $N$ and $J$. The proof is an elementary computation in the Fourier basis. Combined with the transfer of Section~\ref{sec:achievability} and a version of Lemma~\ref{lem:tones} for finite unions of arcs, this suggests the following. If $F$ is absolutely continuous with support $S$ a finite union of arcs and $F'>0$ almost everywhere on $S$, then $\Pim\ge\sup_{\alpha_1,\dots,\alpha_R\in S}\Leb\big(\bigcup_r(S^c-\alpha_r)\big)$. For example, $S=[0,\alpha]\cup[\frac12,\frac12+\alpha]$ with $\alpha\in[\frac13,\frac12)$ and $(T,R)=(2,3)$ would give $\Pi=3(1-2\alpha)$, matching Theorem~\ref{thm:converse}. We have not written out this extension in full.
+\end{remark}
+
+\begin{conjecture}[Integer streams]\label{conj:integer}
+Under (B), $\Pi=\max_{1\le m\le\min\{T,R\}}\min\{m,R(1-m\mu)\}$ for all $T$, $R$ and $\mu\in(0,1)$.
+\end{conjecture}
+
+The conjecture asserts that time-sharing or nonlinear mixing of a fractional number of streams cannot help. A heuristic Grassmannian dimension count in the spirit of~\cite{ZhengTse02,KarzandZheng14} supports it. We found the following natural attempts to improve the converse ineffective.
+\begin{itemize}
+\item Genie-aided arguments that reveal part of the fading never improve $\min\{T,R(1-\mu)\}$.
+\item Bounding the conditional fading dimension by $\mu$ times the input dimension fails: inputs of the form $\bX=x_1(1,s_2,\dots,s_T)$ with band-limited $s_t$ have large input dimension but small fading dimension.
+\end{itemize}
+A proof of the conjecture seems to require bounding the dimension of the family of subspaces $\{\sum_tD_{x^{(t)}}V\}$ on a Grassmannian rather than the dimension of the input.
+
+\begin{remark}[Peak power and general spectra]
+Theorem~\ref{thm:achievability} uses Gaussian inputs. Under a peak constraint, the exact values of Corollary~\ref{cor:exact} therefore remain open except for $R=1$. For spectra whose support is not a finite union of arcs, Lemma~\ref{lem:tones} fails at window lengths $N=P^{o(1)}$. Each component shorter than $1/N$ still contributes an eigenvalue above $P^{-O(1)}$. Our method loses $O(N\log N)$, so it cannot use longer windows. A transfer with $O(N)$ loss, or Toeplitz eigenvalue counts with explicit rates for general symbols, would be needed.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+
+For noncoherent stationary MIMO Rayleigh fading with a common spectral distribution, the pre-log under an average power constraint is at most $\min\{T,R(1-\mu)\}$. For band-limited spectra it is at least $\max_m\min\{m,R(1-m\mu)\}$, so it is determined exactly when $\mu\le1/T-1/R$ or $\mu\ge1-1/R$. Several receive antennas thus restore the full multiplexing gain $T$ at small Doppler spread, even though each link is individually unknown. With one transmit antenna, the SIMO pre-log is $\min\{1,R(1-\mu)\}$, strictly above the single-antenna value. The proof combines an explicit, uniformly conditioned Jacobian witness with a quantitative Jacobian--entropy lemma, a combination that may be useful for other stationary noncoherent models. The intermediate regime for $T\ge2$, spectra with complicated support, and the peak-power case remain open.
+
+Supplementary code accompanying this paper reproduces finite-dimensional sanity checks: the $N$-independence of the least singular value of the ideal witness and the explicit constant $\sigma_0(C)$, Lemma~\ref{lem:keyineq} on random inputs, and the residual bound of Lemma~\ref{lem:tones}. These computations are illustrations only and are not used in any proof.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:coding}}\label{app:coding}
+
+\emph{Information density.} For a block input $\bx$, $\bY^N$ given $\bx$ is $\CN(0,I_R\otimes(I+K_{\bx}))$, and $I+K_{\bx}\succeq I$. Hence $p(\by\mid\bx)\le\pi^{-RN}$ and $\log p(\by\mid\bx)\ge-RN\log\pi-R\|\bx\|^2-\|\by\|^2$, using $\log\det(I+K)\le\tr K=\|\bx\|^2$. By Jensen's inequality the marginal satisfies $-RN\log\pi-R\,\E\|\bX\|^2-\|\by\|^2\le\log p(\by)\le-RN\log\pi$. Thus $\iota(\bx,\by):=\log[p(\by\mid\bx)/p(\by)]$ satisfies $|\iota|\le R\|\bx\|^2+R\,\E\|\bX\|^2+2\|\by\|^2+RN\log\pi$, which is integrable, and $\E\iota(\bX^N,\bY^N)=I(\bX^N;\bY^N)=:I_N$.
+
+\emph{Ergodicity.} Let the input consist of i.i.d.\ copies $\bX_{(w)}$, $w\ge0$, of the block. Write $\bH_{(w)},\bZ_{(w)},\bY_{(w)}$ for the corresponding fading, noise and output blocks. Each scalar fading process has covariance $\int e^{i2\pi\ell\lambda}dF\to0$ as $|\ell|\to\infty$ (Riemann--Lebesgue). A stationary Gaussian process with this property is mixing~\cite[Ch.~14]{CornfeldFominSinai82}. Mixing passes to the $N$-step shift and to independent products~\cite[Ch.~1]{Walters82}, and i.i.d.\ sequences are mixing. Hence the block sequence $(\bX_{(w)},\bH_{(w)},\bZ_{(w)})_w$ is stationary and mixing, hence ergodic. Since $\bY_{(w)}$ is a function of the $w$th block, Birkhoff's theorem gives $\frac1W\sum_{w<W}\iota(\bX_{(w)},\bY_{(w)})\to I_N$ almost surely.
+
+\emph{Random coding.} Fix $\delta>0$ and $W$. Draw $M=\lceil e^{W(I_N-2\delta)}\rceil$ codewords independently, each consisting of $W$ i.i.d.\ blocks. The decoder outputs the unique message whose statistic $\sum_w\iota(\bx_{(w)},\by_{(w)})$ exceeds $W(I_N-\delta)$, and declares an error otherwise. The true statistic falls below the threshold with probability $o(1)$ by ergodicity. A competing codeword $\bX'$ is independent of the whole output, and its blocks are i.i.d., so
+\[
+\E\Big[\prod_w e^{\iota(\bX'_{(w)},\bY_{(w)})}\,\Big|\,\bY\Big]=\prod_w\int\frac{p(\bY_{(w)}\mid\bx)}{p(\bY_{(w)})}\,dP_{\bX}(\bx)=1 .
+\]
+By Markov's inequality and the union bound, the probability that some competitor exceeds the threshold is at most $Me^{-W(I_N-\delta)}\le 2e^{-W\delta}$. The average error probability over the random codebook therefore tends to $0$.
+
+\emph{Power and blocklength.} The normalized energy $\|\bX^{WN}\|^2/(WN)$ of a random codeword converges almost surely to $P':=\E\|\bX^N\|^2/N<P$. Hence the expected fraction of codewords with energy above $WNP$ tends to $0$. By Markov's inequality, some codebook has error probability at most three times the mean and an over-power fraction at most three times the mean. Removing its over-power codewords keeps at least half of them and at most doubles the average error, and every remaining codeword meets the constraint. Blocklengths $n$ that are not multiples of $N$ are handled by appending fewer than $N$ zero symbols, which costs a vanishing fraction of the rate. Hence every $\rho<I_N/N$ is achievable.
+
+\section{Proof of Lemma~\ref{lem:jacobian}}\label{app:jacobian}
+
+Let $J_0=J_{\mathcal V}(\gamma_0)$, let $Q\in\C^{n\times D}$ have orthonormal columns spanning the range of $J_0$, and let $Q_\perp$ complete it to a unitary matrix. Write $\Gamma=(\Gamma_{\mathcal V},\Gamma_{\mathcal V^c})$, and let $f(\Gamma)=Q^*S(\Gamma)\in\C^D$.
+
+(a) \emph{Splitting.} Conditioning reduces entropy, so $h(Y)\ge h(Y\mid\Gamma_{\mathcal V^c})=h(Q^*Y\mid\Gamma_{\mathcal V^c})+h(Q_\perp^*Y\mid Q^*Y,\Gamma_{\mathcal V^c})$. The last term is at least $h(Q_\perp^*Y\mid\Gamma,Q^*Z)=h(Q_\perp^*Z)=(n-D)\log(\pi e)$, since $Q_\perp^*Z$ is independent of $(Q^*Z,\Gamma)$.
+
+(b) \emph{Removing the noise.} Since $Q^*Z$ is independent of $\Gamma$, $h(Q^*Y\mid\Gamma_{\mathcal V^c})\ge h(\sqrt\rho f(\Gamma)\mid\Gamma_{\mathcal V^c})=D\log\rho+h(f(\Gamma)\mid\Gamma_{\mathcal V^c})$. Here a scaling by $\sqrt\rho$ in complex dimension $D$ has real Jacobian $\rho^D$.
+
+(c) \emph{Entropy under a finite-to-one polynomial map.} Fix $c=\Gamma_{\mathcal V^c}$, let $V=\Gamma_{\mathcal V}\sim\CN(0,I_D)$, and let $g=f(\cdot,c):\C^D\to\C^D$, a polynomial map of degree at most $2$. Its complex Jacobian determinant is $J(v,c):=\det(Q^*J_{\mathcal V}(v,c))$, and its real Jacobian is $|J|^2$. Suppose $J(\cdot,c)\not\equiv0$. Its zero set is then Lebesgue-null, and by Sard's theorem~\cite{Milnor65} so is the set of critical values. At a regular value $y$, every preimage is isolated, so by B\'ezout's bound for isolated solutions of $D$ polynomial equations of degree at most $2$~\cite[Prop.~B.2.7]{vandenEssen00} there are at most $2^D$ preimages. By the area formula~\cite[Sec.~3.3]{EvansGariepy15}, $g(V)$ has density $p(y)=\sum_{v\in g^{-1}(y)}q(v)$ with $q(v):=p_V(v)/|J(v,c)|^2$. For nonnegative numbers $q_1,\dots,q_\ell$ with $\ell\le2^D$ and sum $\Sigma$, we have $-\Sigma\log\Sigma\ge-\sum q_l\log q_l-\Sigma D\log2$, since the entropy of $(q_l/\Sigma)$ is at most $D\log2$. Integrating over $y$ and applying the area formula once more gives
+\[
+h(g(V))\ \ge\ h(V)+\E\log|J(V,c)|^2-D\log2 = D\log(\pi e)+2\,\E\log|J(V,c)|-D\log2 .
+\]
+
+(d) \emph{Explicit bound on $\E\log|J|$.} Each entry of $J_{\mathcal V}(\gamma)$ is a linear form in $\gamma$ because $S$ is homogeneous quadratic. Hence $\gamma\mapsto J(\gamma):=\det(Q^*J_{\mathcal V}(\gamma))$ is a homogeneous polynomial of degree $D$ on $\C^M$. Let $u=\gamma_0/\|\gamma_0\|$. Choose a unitary $U$ with $Ue_1=u$, and write $\Gamma=U(t,\Gamma')$; by rotation invariance $t\sim\CN(0,1)$ is independent of $\Gamma'$. For fixed $\Gamma'$, $t\mapsto J(U(t,\Gamma'))$ is a polynomial whose $t^D$ coefficient is $J(u)=J(\gamma_0)/\|\gamma_0\|^D$. If $J(\gamma_0)\neq0$, it factors as $J(u)\prod_{l=1}^D(t-r_l(\Gamma'))$. By Jensen's formula~\cite[Ch.~15]{Rudin87}, the average of $\log|re^{i\phi}-r_l|$ over $\phi$ is $\log\max\{r,|r_l|\}\ge\log r$. Since the law of $t$ is rotation invariant, $\E\log|t-r_l|\ge\E\log|t|=-\GE/2$. Hence
+\[
+\E\log|J(\Gamma)|\ \ge\ \log|J(\gamma_0)|-D\log\|\gamma_0\|-D\GE/2,\qquad |J(\gamma_0)|=\prod_{l=1}^D\sigma_l(J_0)\ge s^D .
+\]
+In particular $\E\log|J|>-\infty$. By Fubini's theorem, $J(\cdot,c)\not\equiv0$ for almost every $c$, which justifies~(c). Averaging~(c) over $c$ and combining with~(a), (b) and~(d) gives the claim.
+
+\section{Proof of Lemma~\ref{lem:witness}}\label{app:witness}
+
+Work in the unitary Fourier basis of each receive row and of each input. Write $u_i=\sum_pu_i[p]\varphi_p$. Since $z^s\odot\varphi_p=\varphi_{p+s}$, the input part of $\mathcal J$ has output coefficients
+\[
+v_r[k]=\sum_ic_{ri}\,u_i[k-(r-i)b],\qquad k\in\Z_N .
+\]
+Call this map $\mathcal J_{\rm in}$. By Cauchy--Schwarz over $i$, $\|\mathcal J_{\rm in}\|\le\|C\|_F$. The fading part maps $g$ isometrically onto the coordinates $O=\{(r,iL+j):r<R,i<m,j<d\}$, which are distinct because $d<L$. Split $\Z_N$ into the $m$ segments $\{\sigma L,\dots,\sigma L+L-1\}$. In segment $\sigma$ the occupied coordinates are the first $d$, and the unoccupied ones are $k=\sigma L+\kappa$ with $d\le\kappa<L$.
+
+\emph{Unoccupied coordinates.} For unoccupied $k=\sigma L+\kappa$, the referenced input index is $\sigma L+\kappa-(r-i)b$ with $\kappa-(r-i)b\in[d-qb,L-1]=[0,L-1]$. So it lies in the same segment and no wrap-around occurs. Put $s=\kappa-rb$. Equation $(r,\kappa)$ then involves exactly the unknowns $u_i[\sigma L+s+ib]$. Every unknown $u_i[\sigma L+\kappa']$ belongs to exactly one group $(\sigma,s=\kappa'-ib)$, and so does every equation. Hence $P_{O^c}\mathcal J_{\rm in}$ is block diagonal over the groups.
+
+In group $(\sigma,s)$, let $A_0=\lceil-s/b\rceil$ and $B_0=\lfloor(L-1-s)/b\rfloor$. The unknowns are indexed by $i\in\mathcal C_s=[0,m-1]\cap[A_0,B_0]$, and the equations by $r\in\mathcal R_s=[0,R-1]\cap[A_0+q,B_0]$. The group matrix is the submatrix $C[\mathcal R_s,\mathcal C_s]$. Since $\{0,\dots,L-1\}$ contains at least $\lfloor L/b\rfloor\ge R$ terms of the progression $s+b\Z$, we have $B_0-A_0+1\ge R$. Let $t=\min\{q,\max\{0,A_0+q\}\}\in[0,q]$. We claim that $\mathcal C_s+t\subset\mathcal R_s$.
+\begin{itemize}
+\item If $A_0\ge0$, then $t=q$, and for $i\in\mathcal C_s$ we have $A_0+q\le i+q\le m-1+q=R-1\le A_0+R-1\le B_0$.
+\item If $A_0<0$, then $t=\max\{0,A_0+q\}$. We have $i+t\ge\max\{0,A_0+q\}$ and $i+t\le m-1+q=R-1$. Also $i+t\le B_0$: this is immediate if $t=0$, and if $t=A_0+q>0$ it follows from $i+t\le m-1+A_0+q=A_0+R-1\le B_0$.
+\end{itemize}
+In both cases $\mathcal C_s$ is an integer interval. Hence $C[\mathcal R_s,\mathcal C_s]$ contains the square submatrix $C[\mathcal C_s+t,\mathcal C_s]$, whose least singular value is at least $s_1(C)$ by admissibility, so $\|P_{O^c}\mathcal J_{\rm in}u\|\ge s_1(C)\|u\|$.
+
+\emph{Conclusion.} For a unit vector $(u,g)$,
+\[
+\|\mathcal J(u,g)\|^2=\|P_O\mathcal J_{\rm in}u+g\|^2+\|P_{O^c}\mathcal J_{\rm in}u\|^2\ge\max\big\{s_1^2\|u\|^2,\ (\|g\|-\|C\|_F\|u\|)_+^2\big\}.
+\]
+Let $\tau=1/(2(\|C\|_F+1))$. If $\|u\|\ge\tau$, the first term is at least $s_1^2\tau^2$. Otherwise $\|g\|\ge\sqrt{1-\tau^2}\ge1-\tau$, so the second term is at least $(1-(\|C\|_F+1)\tau)^2=1/4$. Hence $\smin(\mathcal J)\ge\min\{s_1\tau,1/2\}=\sigma_0(C)$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction and cross-checked by independent AI referee agents; no separate human peer review was performed. The results in this draft are supported by complete written proofs and await formal Lean~4 verification; the accompanying numerical computations are sanity checks only. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
