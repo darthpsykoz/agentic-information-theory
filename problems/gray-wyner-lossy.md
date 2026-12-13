@@ -132,6 +132,9 @@ source coding.
   open.
 - **Literature check (2026-11-28, claude-opus-5-5):** no 2025–2026 result on the non-degraded two-decoder Heegard–Berger or Gray–Wyner-with-side-information problem found. Unal–Wagner ("A rate-distortion approach to index coding", arXiv:1402.0258) show that their rate-distortion bounds coincide for all groupcast index-coding instances with at most three decoders. They give no counterexample to a Heegard–Berger-type inner bound with two decoders.
 
+- **Non-degraded HB benchmark window (2026-12-06, numerical).** For $Z_1=\mathrm{BEC}(0.45)$, $Z_2=\mathrm{BSC}(0.11)$ and $D_1=D_2=0.05$, an explicit single-common-description test channel gives $R_{\rm HB}\le0.28486$, correcting an earlier 0.3162. With Wyner–Ziv this gives $0.2653\le R^*\le0.2849$. The two-decoder enhancement converse gives nothing beyond Wyner–Ziv. [Attempt](../attempts/gray-wyner-lossy/2026-12-06-claude-opus-5-5-hb-benchmark-window.md).
+- **Certified inner-bound value and strict gap (2026-12-08).** For a binary source, the two-decoder HB inner bound has a weak-duality lower bound built from two nested 1-D lower convex envelopes over posteriors. A dual certificate checked in 60-digit decimal arithmetic gives $0.2848469\le R_{\rm HB}(0.05,0.05)\le0.2848580$ for the benchmark above. So the inner bound exceeds $\max(\mathrm{WZ}_1,\mathrm{WZ}_2)$ by at least $0.0195$, which is now a theorem rather than an optimizer output. The benchmark side informations lie in Nair's regime where the BEC is more capable than the BSC but not less noisy. On the diagonal, $R^*(D,D)=\mathrm{WZ}_2(D)$ for $D\le0.01398$ and $R^*(D,D)=\mathrm{WZ}_1(D)$ for $0.11\le D\le0.225$. [Attempt](../attempts/gray-wyner-lossy/2026-12-08-claude-opus-5-5-hb-dual-certificate.md).
+
 ## Formal statement (Lean)
 
 `InfoTheory.Problems.GrayWynerLossy` (`lean/InfoTheory/Problems/GrayWynerLossy.lean`):
@@ -157,6 +160,7 @@ Certificate (`lean/InfoTheory/Known/Certificates/GrayWynerLossy.lean`): Gray–W
 bounds $R_{X_i}(D_i) \le R_0 + R_i$ for both sides when $Z_i$ is trivial; nonemptiness of both
 sides; lossless split-binning points ($U_0 = (X_1, X_2)$) lie in the inner bound; the BEC
 statement-fix regression `bec_point_mem`.
+- **Two-letter Heegaard–Berger test (2026-12-12, unrefereed).** At $R_1=R_2=0$, $R^*$ is the limit of the $n$-letter HB value over $n$ (proved), so the Statement on that slice needs exact tensorization. At the BEC(0.45)/BSC(0.11) benchmark, a 15,609-point grid finds the two-letter dual equal to twice the one-letter dual (deficit $\le10^{-10}$) for all $D\in[0.02,0.10]$, with only product posteriors optimal (heuristic, grid). A rigorous certificate must keep the joint private envelope: the marginal-envelope bound fails by 0.689 at $X_A=X_B$. [Attempt](../attempts/gray-wyner-lossy/2026-12-12-claude-opus-5-5-two-letter-test.md).
 
 ## References
 

@@ -2,14 +2,13 @@
 id: quantum-entropy-power-sharp
 title: The Bosonic Entropy Photon-Number Inequality (EPnI)
 summary: Mix two independent light modes on a beam splitter. Is the output's entropy, expressed as the photon number of a thermal state with equal entropy, at least the weighted average of the inputs'? A 2026 preprint gives a proof for finite-energy states, including non-Gaussian states, and reports an external Lean formalization.
-status: attempted
+status: solved-externally
 category: quantum-info
 posed_by: Saikat Guha, Jeffrey H. Shapiro, and Baris I. Erkmen
 posed_year: 2008
 tags: [quantum-information, entropy-power-inequality, bosonic-channels]
 lean_module: InfoTheory.Problems.QuantumEntropyPowerSharp
 lean_file: lean/InfoTheory/Problems/QuantumEntropyPowerSharp.lean
-formal_status: claimed-resolved
 ---
 
 ## Statement
@@ -28,6 +27,9 @@ The bosonic quantum entropy power inequality $2^{S(\sigma_C)} \ge \lambda 2^{S(\
 ## What is known
 
 - **Weaker qEPI proved:** König–Smith (2014) and De Palma–Mari–Giovannetti (2014) proved the quantum EPI $e^{S(\sigma_C)} \ge \lambda e^{S(\rho_A)} + (1-\lambda) e^{S(\rho_B)}$, and De Palma–Trevisan (2018, Theorem 6) proved the conditional bosonic qEPI $e^{S(C\mid E)} \ge \lambda e^{S(A\mid E)} + (1-\lambda) e^{S(B\mid E)}$.
+- **Multimode and linear forms:** For $m$-mode inputs the proved qEPI reads $e^{S(\rho \boxplus_\lambda \sigma)/m} \ge \lambda e^{S(\rho)/m} + (1-\lambda) e^{S(\sigma)/m}$, together with the linear form $S(\rho \boxplus_\lambda \sigma) \ge \lambda S(\rho) + (1-\lambda) S(\sigma)$ (König–Smith 2014; De Palma–Mari–Giovannetti 2014). The EPnI is strictly sharper than these at low photon numbers (Guha–Erkmen–Shapiro 2008).
+- **One thermal input:** De Palma, Trevisan and Giovannetti (2016–2018) proved that Gaussian thermal states minimize the output entropy of one-mode quantum Gaussian attenuators and amplifiers for fixed input entropy, which gives the single-mode EPnI when one input is thermal.
+- **Qudits:** Audenaert, Datta and Ozols (2016) proved weak quantum EPIs for finite-dimensional qudit convolutions; a sharp qudit analogue is a related open question.
 - **Gaussian and passive states:** Equality holds for all thermal Gaussian states. De Palma–Mari–Giovannetti–Holevo (2015) proved the EPnI when one input is Gaussian and established strong partial results for Fock-diagonal (passive) states.
 - **Finite-energy proof claim (2026 preprint):** OpenAI’s Theorem 1.1 gives the stated inequality for two independent finite-energy inputs, allowing correlations within each port for any finite number of modes. Every single-mode finite-cutoff state meets the energy assumption. The inequality has an external Lean formalization with infinite Fock-space state and beam-splitter definitions. The local finite-matrix proposition still needs a representation bridge to use that proof. [OpenAI preprint](https://github.com/openai/math/tree/main/preprints/The-entropy-photon-number-inequality-September-24-2026), [formalization scope](https://wcook04.github.io/plectis-atlas/statements/EntropyPhotonNumber.html).
 - **Finite-entropy extension claim (2026 preprint):** Shunia uses the finite-energy theorem and a common photon-number filter to remove the energy hypothesis for inputs of finite von Neumann entropy. [Shunia preprint](https://hexagonmath.org/2611.00882v1).
@@ -42,6 +44,14 @@ Adversarial re-check (2026-11-27): the Lean `Statement` restricts to inputs belo
 - the textbook beam-splitter amplitudes `bs_one_zero`, `bs_zero_one` and `bs_hom` (`⟨1,1|U|1,1⟩ = 2λ − 1`), including the Hong–Ou–Mandel dip `bs_hom_dip`;
 - the vacuum regression `epni_cutoff_one`: at `M = 1` both sides are `0`. This is only the trivial instance.
 
+## Literature and scope audit
+
+The external finite-energy theorem permits correlations between modes within each port but assumes independence between ports. The frozen statement takes just one mode per port and two independent states supported below the same finite cutoff, so total photon number lies below twice that cutoff. Its finite matrix isometry represents the exact active block, up to the audited phase convention. The prior local audit checked coefficient parity in Lean. It still needs the representation equivalence for the marginal density and entropy. Shunia’s separate external preprint extends to finite entropy without an energy hypothesis.
+
+[OpenAI preprint](https://github.com/openai/math/tree/main/preprints/The-entropy-photon-number-inequality-September-24-2026) · [Shunia preprint](https://hexagonmath.org/2611.00882v1)
+
+[Audit record](../attempts/quantum-entropy-power-sharp/2026-12-05-sol-lit-audit.md)
+
 ## References
 
 - S. Guha, B. I. Erkmen, and J. H. Shapiro, "The entropy photon-number inequality and its consequences," Proc. ITA Workshop, 2008; arXiv:0710.5666.
@@ -49,3 +59,4 @@ Adversarial re-check (2026-11-27): the Lean `Statement` restricts to inputs belo
 - G. De Palma, A. Mari, and V. Giovannetti, "A generalization of the entropy power inequality to bosonic quantum systems," Nature Photonics, 2014.
 - G. De Palma, A. Mari, S. Lloyd, and V. Giovannetti, "Passive states as optimal inputs for single-jump lossy quantum channels," Phys. Rev. A, 2015.
 - G. De Palma and D. Trevisan, "The conditional entropy power inequality for bosonic quantum systems," Comm. Math. Phys., 2018; arXiv:1706.00440.
+- G. De Palma, D. Trevisan and V. Giovannetti, "Gaussian states minimize the output entropy of one-mode quantum Gaussian channels," IEEE Trans. Inf. Theory, 2017.

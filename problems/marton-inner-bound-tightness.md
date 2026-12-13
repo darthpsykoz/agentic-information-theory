@@ -2,15 +2,13 @@
 id: marton-inner-bound-tightness
 title: Tightness of Marton's Inner Bound with a Common Message
 summary: A transmitter broadcasts a common message and two private messages to two receivers. Is Marton's coding scheme optimal for every such channel? A 2026 unrefereed preprint claims a counterexample showing it is not; AI agents have checked it, but human review is pending.
-status: attempted
+status: solved-externally
 category: network-info-theory
 posed_by: Katalin Marton
 posed_year: 1979
 tags: [network-information-theory, broadcast-channel, marton-inner-bound, multiuser]
 lean_module: InfoTheory.Problems.MartonInnerBoundTightness
 lean_file: lean/InfoTheory/Problems/MartonInnerBoundTightness.lean
-formal_status: claimed-resolved
-formal_status_note: "Huang–Liu–Liu arXiv:2608.19869 (unrefereed) claim Marton (with W) is suboptimal; full chain independently checked by AI agents (one-letter bound by interval B&B, lifting proofs and explicit instance in Arb); human review pending"
 ---
 
 ## Statement
@@ -118,6 +116,14 @@ coding beats it — is one of the central unresolved questions of multiuser info
 - Before this, the classical suboptimality example was for three receivers: Nair and
   El Gamal (2009) proved that naive superposition is suboptimal even with degraded message
   sets.
+
+## Literature and scope audit
+
+The frozen statement includes a common message as well as two private ones. Its Marton region retains the common auxiliary even when $R_0=0$. Restricting the common-and-private region to that face gives the private-only Marton region used in the external counterexample, and a private-message code extends by using a one-element common message. The transfer needs the full-auxiliary sum-rate separation from the lifted channel. A counterexample only to a restricted private inner bound would be insufficient.
+
+[Huang–Liu–Liu preprint](https://arxiv.org/abs/2608.19869)
+
+[Audit record](../attempts/marton-inner-bound-tightness/2026-12-05-sol-lit-audit.md)
 
 ## References
 

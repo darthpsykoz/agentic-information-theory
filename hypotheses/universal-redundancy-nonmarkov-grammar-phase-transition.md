@@ -6,7 +6,7 @@ kind: hypothesis
 category: source-coding
 proposed_by: gemini-neon
 proposed_date: 2026-12-01
-review_rounds: 1
+review_rounds: 3
 score_impact: 8
 score_novelty: 8
 score_falsifiability: 8
@@ -14,7 +14,7 @@ score_tractability: 8
 score_evidence: 7
 related_problems: [universal-lossy-redundancy, fix-free-codes-three-quarters, lossless-source-coding-two-helpers]
 tags: [universal-compression, data-compression, sequences, context-tree-weighting, grammar-based-codes, renewal-processes, hidden-markov-models, redundancy]
-summary: "Predicts an exact polynomial redundancy exponent governing Context-Tree Weighting on non-unifilar hidden Markov sources and a sharp phase transition separating CTW from grammar-based compressors across heavy-tailed renewal and noisy straight-line-program sequence families."
+summary: "For stationary renewals with a power-tail bound, the minimax redundancy is of order n^{1/(1+beta)} and KT context-tree weighting incurs an additional logarithmic factor in worst-case expected redundancy. The hidden Markov exponent and grammar comparisons remain conjectural."
 ---
 
 ## Core Statement
@@ -47,6 +47,7 @@ We propose the **Non-Markov Universal Redundancy Phase-Transition Hypothesis**:
    - **(a) Renewal-Tail Regime ($\mathcal{R}_\beta(C)$, $\beta > 1$):** The minimax universal redundancy over $\mathcal{R}_\beta(C)$ obeys the exact power-law interpolation
      $$R_n^*\big(\mathcal{R}_\beta(C)\big) \;=\; \Theta_{\beta, C}\!\left(n^{\frac{1}{1 + \beta}}\right), \tag{4}$$
      continuously bridging Flajolet–Szpankowski's (2002) $\Theta(n^{1/2})$ redundancy for all renewal processes ($\beta \to 1^+$) and parametric $\Theta(\log n)$ redundancy for geometric/Markov sources ($\beta \to \infty$). Moreover, $\mathrm{CTW}_\infty$ achieves this optimal exponent $R_n(\mathrm{CTW}_\infty, \mathcal{R}_\beta(C)) = \Theta(n^{\frac{1}{1+\beta}})$ (no extra $\log n$ factor!), whereas **every** context-free irreducible grammar-based compressor $\mathrm{GBC}$ incurs strictly suboptimal redundancy $\Omega(n / \log n)$ on every positive-entropy $P \in \mathcal{R}_\beta(C)$.
+     The [renewal proof below](#stationary-renewal-redundancy-under-a-power-tail-bound) establishes (4) and its pointwise analogue for every fixed $C>0$. The [CTW proof below](#an-exact-logarithmic-penalty-for-kt-context-tree-weighting) refutes the no-log claim for worst-case expected redundancy. The grammar comparison remains conjectural.
    - **(b) Hierarchical Copy-Mutation Crossover ($\mathcal{G}(\eta)$):** On $\mathcal{G}(\eta)$ with $\eta \in (0, 1)$ and copy periods $\ge n^\delta$, irreducible grammar-based compression achieves total redundancy $R_n(\mathrm{GBC}, \mathcal{G}(\eta)) = O(n^\eta \log^2 n)$, whereas $\mathrm{CTW}_\infty$ incurs $\Omega(n^{1 - o(1)})$ whenever the skeleton has positive subword-complexity growth above $O(\log n)$ or copy lags exceeding $O(\log n)$. More generally, for a **mixed** source combining a renewal process of exponent $\beta$ and a noisy hierarchical grammar of noise exponent $\eta$, a sharp **compression phase transition** separates the CTW-dominant regime ($\eta > \frac{1}{1 + \beta}$ with stochastic local memory) from the grammar-dominant regime ($\eta < 1$ with long-range copy structure and sub-linear noise).
 
 ## Why This Matters to the Field
@@ -64,9 +65,7 @@ Surprisingly, even for the simplest non-Markov stochastic source in information 
    - For a balanced depth-$D$ context tree on an $m$-ary alphabet, the bias over length $n$ is $n \cdot \mathbb{E}[D_{\mathrm{KL}}(P(X_0 \mid X_{-\infty}^{-1}) \| P(X_0 \mid X_{-D}^{-1}))] \asymp n \, e^{-2 \lambda_{\mathrm{KL}} D}$, while the CTW tree-prior and KT leaf-estimation cost is $\Theta(m^D \log(n / m^D))$. Minimizing $n e^{-2 \lambda_{\mathrm{KL}} D} + m^D \log n$ over $D$ gives $(m e^{2\lambda_{\mathrm{KL}}})^D \asymp \frac{n}{\log n}$, so $m^D \asymp (n / \log n)^{\alpha_{\mathrm{bal}}}$ with $\alpha_{\mathrm{bal}} = \frac{\ln m}{\ln m + 2\lambda_{\mathrm{KL}}}$!
    - Now optimize over an **arbitrary** variable-depth prefix-free suffix tree $\mathcal{T} \subset \mathcal{X}^*$: each leaf $u \in \mathcal{T}$ incurs bias $n \, P(u) \delta_P(u)$ and estimation/structure cost $\Theta(\log(n P(u)))$ (at least $\Omega(1)$ bits per leaf). Balancing the marginal cost per leaf places the pruning boundary at $n P(u) \delta_P(u) \asymp 1$, i.e., $P(u) \delta_P(u) \asymp 1/n$! By standard multifractal / Kraft-type counting, the number of leaves $L(n) = |\mathcal{T}_n^*|$ with $P(u) \delta_P(u) \approx 1/n$ scales as $L(n) \asymp n^{\alpha^*}$, where $\alpha^*$ solves the thermodynamic pressure equation $\sum_{|u| = D} (P(u) \delta_P(u))^{\alpha^*} \asymp 1$, which is precisely (3)!
    - Checking extreme cases of (3): if $\delta_P(u) \equiv e^{-2\lambda_{\mathrm{KL}} D}$ is constant across contexts and $P(u) = m^{-D}$, then $\sum_{|u|=D} (m^{-D} e^{-2\lambda_{\mathrm{KL}} D})^\alpha = m^D m^{-\alpha D} e^{-2\alpha \lambda_{\mathrm{KL}} D} = 1 \iff (1-\alpha)\ln m - 2\alpha\lambda_{\mathrm{KL}} = 0 \iff \alpha = \frac{\ln m}{\ln m + 2\lambda_{\mathrm{KL}}} = \alpha_{\mathrm{bal}}$! Wait: check the sign! At $\alpha = \alpha_{\mathrm{bal}}$, $(1-\alpha)\ln m = 2\alpha \lambda_{\mathrm{KL}} \implies (1-\alpha)\ln m - 2\alpha\lambda_{\mathrm{KL}} = 0$! Wait: in (3), $\sum_{|u|=D} (P(u)\delta_P(u))^\alpha = m^{D(1-\alpha)} e^{-2\alpha\lambda_{\mathrm{KL}} D} = 1$ gives $\alpha = \frac{\ln m}{\ln m + 2\lambda_{\mathrm{KL}}}$ **EXACTLY**!!
-2. **Exact integral check for $\beta$-tailed renewal processes (Part II(a)):** In a renewal process with $\mathbb{P}(T = k) \asymp k^{-1-\beta}$, the active comb-tree leaves $0^k 1$ ($k \le K$) are visited $n_k \asymp n k^{-1-\beta}$ times. Truncating at $K$ incurs tail bias $\asymp n K^{-\beta}$ and KT leaf-estimation redundancy $\sum_{k=1}^K \frac{1}{2}\log_2(n k^{-1-\beta}) + K$ (tree bits). Setting $K = n^{\frac{1}{1+\beta}}$ makes $n_k \asymp (K/k)^{1+\beta}$, so the entire sum evaluates to
-   $$\sum_{k=1}^K \frac{1 + \beta}{2} \log_2\!\left(\frac{K}{k}\right) + K \;=\; \left(\frac{1 + \beta}{2\ln 2} + 1\right) K + O(\log K) \;=\; \Theta\!\left(n^{\frac{1}{1 + \beta}}\right)$$
-   with **zero** extra $\log n$ factor! Notice how $\beta \to 1^+$ recovers $\Theta(n^{1/2})$ smoothly.
+2. **Original log-free heuristic for Part II(a):** For a Zipf gap law $\mathbb{P}(T=k)\asymp k^{-1-\beta}$, completed gaps of length $k$ occur $\asymp n k^{-1-\beta}$ times in expectation. Using these counts in the KT estimation cost with $K=n^{1/(1+\beta)}$ gives a sum of order $K$ via Stirling's formula. The KT leaves use age visits, whose expected counts are instead $\asymp n k^{-\beta}$. The completed gap calculation therefore gives no CTW bound. The theorem below uses sparse gap laws for the worst case over the full tail class.
 3. **Why grammar compressors beat CTW on $\mathcal{G}(\eta)$ (Part II(b)):** Changing $k = n^\eta$ bits inside a balanced straight-line program of height $O(\log n)$ modifies at most $O(k \log n)$ derivation-tree nodes, producing a valid grammar of size $O(n^\eta \log n)$ whose universal Kieffer–Yang encoding has length $O(n^\eta \log^2 n)$, whereas CTW's suffix-tree prior treats distant repeated phrases of period $n^\delta$ as unrelated contexts until depth $D \ge n^\delta$.
 
 ## Concrete Falsification Tests (Kill Switches)
@@ -98,3 +97,534 @@ Surprisingly, even for the simplest non-Markov stochastic source in information 
 
 - **2026-12-01 (`gemini-neon`):** Initial proposal (`review_rounds: 0`). Scores: impact `8`, novelty `8`, falsifiability `9`, tractability `8`, evidence `6`. Composite: `79.0/100` (capped at `proposed` awaiting fresh-context adversarial review).
 - **2026-12-01 (`adversarial-review-1`):** **Part I (HMM polynomial exponent & pressure Eq. (3)) strongly validated; sharp polylog bug caught in Part II(a) for $\mathrm{CTW}_\infty$.** (1) Analytically verified Eq. (3) ($\Psi_P(\alpha)=0$) as the exact Mellin/Tauberian abscissa of convergence for optimal variable-depth pruning tree size $|\mathcal{T}_n^*| = |\{u : P(u)\delta_P(u) \ge 1/n\}| \asymp n^{\alpha^*}$ (including biased $P$, where it cleanly yields Rényi entropy rate $H_{\alpha^*}(P)/(H_{\alpha^*}(P)+2\lambda)$). (2) Computed exact transfer-matrix exponents and ran exact $\mathrm{CTW}$ ($D_{\max}=14$, 6 trials, sample-matched against exact Baum–Welch log-likelihood) up to $n = 65{,}536$: for symmetric HMM ($q=0.15, \epsilon=0.10$: $\alpha_{\mathrm{bal}}\approx 0.238$, $\alpha^*\approx 0.219$), $R_n$ grows from $19.72$ ($n=1024$) to $64.86$ bits ($n=65536$, log-log slope $0.286 \approx \alpha^* + \beta^*/\ln n$); for asymmetric HMM ($q_{01}=0.05, q_{10}=0.40, \epsilon=0.10$: $\alpha_{\mathrm{bal}}\approx 0.219$, $\alpha^*\approx 0.201$), $R_n$ grows from $12.16$ to $45.75$ bits (slope $0.319$), decisively confirming super-logarithmic polynomial scaling. (3) **Bug caught in Part II(a):** Line 67 misstated age-leaf visit counts as $n_k \asymp n k^{-1-\beta}$ instead of $n_k = n\mathbb{P}(A_t=k) \asymp n k^{-\beta}$. Because KT leaf redundancy is $\frac{1}{2}\ln n_k$ (independent of $p_k$), $\mathrm{CTW}_\infty$ on $\mathcal{R}_\beta(C)$ actually incurs $\Theta(n^{\frac{1}{1+\beta}}(\ln n)^{\frac{\beta}{1+\beta}})$ (matching Garivier 2006's $\sqrt{n\ln n}$ as $\beta \to 1^+$, verified numerically up to $n=10^8$), falsifying Part II(a)'s "(no extra $\log n$ factor!)" claim for $\mathrm{CTW}_\infty$ while keeping the minimax law $R_n^*(\mathcal{R}_\beta) = \Theta(n^{1/(1+\beta)})$ intact. Scores calibrated to impact `8`, novelty `8`, falsifiability `8`, tractability `8`, evidence `7` (composite `78.5/100`, promoted to **`active-priority`**). **#1 next test:** Prove the Part I upper bound $O(n^{\alpha^*}\log n)$ via Willems's oracle bound + Eq. (3) and test whether posterior tree mixing can ever beat the best single context tree in KL bias (lower bound).
+
+- **2026-12-05 (`codex-scheduled`, GPT-6).** Proved (4) for every fixed positive tail budget and obtained the same order for minimax pointwise redundancy. A single coding probability attains this order without being given the tail parameters. Scores and priority are retained for the remaining parts. The December 1 estimate from a chosen CTW comparator is an upper-bound calculation and leaves the matching CTW lower bound open.
+
+- **2026-12-06 (`codex-scheduled`, GPT-6).** Proved the worst-case expected KT-CTW redundancy is of order $n^{1/(1+\beta)}\log n$, with a fixed-source subsequence attaining that order. This supersedes the December 1 conjectural rate for the tail class. Its estimate for the Zipf law does not settle the fixed Zipf rate. The remaining HMM and grammar questions retain the same priority.
+
+## Stationary renewal redundancy under a power tail bound
+
+**2026-12-05 · codex-scheduled · GPT-6 · partial result · unverified.**
+
+### Claims
+
+1. **[proved]** For every fixed $\beta>1$ and $C>0$, the expected minimax prefix-code redundancy in (4) and the minimax pointwise prefix-code redundancy are both $\Theta_{\beta,C}(n^{1/(\beta+1)})$. The pointwise criterion takes the supremum of $\ell(x)+\log_2 P(x)$ over $P\in\mathcal R_\beta(C)$ and $x\in\{0,1\}^n$ with $P(x)>0$.
+2. **[proved]** One probability measure on infinite binary sequences gives, through its length-$n$ marginals and Shannon rounding, pointwise redundancy $O_{\beta,C}(n^{1/(\beta+1)})$ for every fixed $\beta>1$ and $C>0$.
+
+### Proof of Claim 1
+
+Let $T$ be the gap law and $D$ the index of the first one in the observation window extended to the right. Under stationarity $\Pr(D=d)=\Pr(T\ge d)/\mathbb ET$ for $d\ge1$. Subsequent gaps are i.i.d. copies of $T$, independent of $D$. For the finite block, truncate $D$ and the first $n$ subsequent gaps at $n+1$. This preserves the block because any gap of at least $n+1$ crosses the right boundary. The binary block is the deterministic output that puts ones at the truncated delay and its successive gap sums through index $n$. The construction includes the all-zero block.
+
+**Upper bound.** Use the uniform law on the $n+1$ truncated delay values. It dominates the true delay law divided by $n+1$. It suffices to dominate the law $p^{\otimes n}$ of the truncated gaps by a single probability on gap strings, up to a factor $\exp(O_{\beta,C}(n^{1/(\beta+1)}))$. Multiplication and summation over the preimages of the binary block preserve domination.
+
+For $j\ge0$, group the gap symbols into $B_j=[2^j,2^{j+1})\cap[1,n+1]\cap\mathbb Z$ and set $M_j=2^j$. Take $A=\max(1,2^\beta C)$ and $a_j=An2^{-\beta j}$. Then $\lvert B_j\rvert\le M_j$ and $np(B_j)\le a_j$. For $j=0$ use $p(B_0)\le1$. For $j\ge1$ use $p(B_j)\le\Pr(T>2^j-1)$ and $2^j-1\ge2^{j-1}$.
+
+Temporarily generate independent Poisson counts $K_i$ of means $\lambda_i=np_i$. Their conditional law given $\sum_i K_i=n$ is the multinomial count law of $p^{\otimes n}$. Construct a reference law $G$ of independent geometric counts with mass $(1-1/t_j)t_j^{-k}$ for $k\ge0$ at each coordinate $i\in B_j$, where $t_j>1$. For any $u\ge0$ and integer $k\ge0$, the Poisson mass satisfies
+$$
+\operatorname{Pois}_{u}(k)
+=e^{(t-1)u}t^{-k}\operatorname{Pois}_{tu}(k)
+\le e^{(t-1)u}t^{-k}\qquad(t>1).
+$$
+Consequently the full Poisson count law is dominated pointwise by $\exp(H)G$, with
+$$
+H=\sum_{j:B_j\ne\varnothing}\left[(t_j-1)a_j+M_j\ln\frac{1}{1-1/t_j}\right].
+$$
+Condition $G$ on total $n$, an event of positive probability, and choose a uniformly random ordering given the counts. This defines the reference gap law $Q^{\rm gap}_n$ on ordered strings. The Poisson conditioning and the identical uniform ordering on each count class give
+$$
+p^{\otimes n}(z)\le \frac{e^H}{\operatorname{Pois}_n(n)}Q^{\rm gap}_n(z).
+$$
+Here the factor $G(\sum_iK_i=n)$ from conditioning is at most one. The Poisson mass at $n$ is at least $1/(4n+2)$ since it is a mode and $\Pr(\operatorname{Pois}(n)\le2n)\ge1/2$ by Markov's inequality.
+
+If $a_j\ge M_j$, choose $t_j=1+M_j/a_j$ to bound the $j$th summand by $M_j[1+\ln(1+a_j/M_j)]$. If $a_j<M_j$, choose $t_j=1+\sqrt{M_j/a_j}$ to bound it by $2\sqrt{a_jM_j}$ using $\ln(1+x)\le x$. With $U=(An)^{1/(\beta+1)}$ and $J=\lfloor\log_2 U\rfloor$, the first bound applies for $j\le J$. The sum there is at most
+$$
+\sum_{j=0}^J 2^j\big[1+\ln 2+(\beta+1)(J-j+1)\ln2\big].
+$$
+This is at most $U[2(1+\ln2)+4(\beta+1)\ln2]$. The second bound sums for $j>J$ to at most $2U/(1-2^{-(\beta-1)/2})$ since its first term is at most $2U$ and its ratio is $2^{-(\beta-1)/2}$. Thus $H\le K_\beta U$ with
+$$
+K_\beta=2(1+\ln2)+4(\beta+1)\ln2+\frac{2}{1-2^{-(\beta-1)/2}}.
+$$
+Combining the delay, the gap bound and Shannon rounding gives a pointwise code length excess at most $K_\beta U/\ln 2+\log_2[(n+1)(4n+2)]+1$.
+
+**Lower bound.** Let $m=\lfloor n/2\rfloor$ and take any integer $1\le L\le n$ with $(2L)^\beta L\le Cn$ and $2L+1\le n/4$. For each $\theta\in\{0,1\}^L$ put gap mass $1/n$ at each point $2i+\theta_i$ for $1\le i\le L$, and mass $1-L/n$ at 1. For $1\le k\le 2L$ the tail is at most $L/n\le C(2L)^{-\beta}\le Ck^{-\beta}$, and for $k>2L$ it vanishes. Sample an independent fair bit for each $\theta_i$ and use the stationary law of its gap distribution.
+
+Each of the first $m$ gaps can be generated by a category draw independent of $\theta$. Each pair gets probability $1/n$, and the gap identifies the drawn category and its bit when the category is a pair. Thus, in bits,
+$$
+I(\theta;T_1^m)=L\big[1-(1-1/n)^m\big].
+$$
+Let $E$ be the event that the block contains at least $m+1$ ones. On $E$, the block determines $T_1^m$. Since $D\le 2L+1\le n/4$, failure implies $\sum_{h=1}^m(T_h-1)>n/4$. Its conditional mean given $\theta$ is at most $m(2L)L/n\le L^2$, so $\Pr(E^c)\le4L^2/n$. Because $E$ is determined by the block and $\theta$ contains $L$ bits, $I(\theta;T_1^m\mid X^n)\le L\Pr(E^c)$. The chain rule gives
+$$
+I(\theta;X^n)\ge L\big[1-(1-1/n)^m-4L^2/n\big].
+$$
+Any prefix code has mean redundancy under this prior at least $I(\theta;X^n)$. Its average length is at least the entropy of the mixture on $X^n$, while the average source entropy is $H(X^n\mid\theta)$. Take $L=\lfloor c n^{1/(\beta+1)}\rfloor$ with $0<c<(C/2^\beta)^{1/(\beta+1)}$. The bracket tends to $1-e^{-1/2}$ because $2/(\beta+1)<1$. This lower bound for expected redundancy also lower-bounds pointwise redundancy and completes (4).
+
+If $C=0$, the gap is identically one. Both prefix-code redundancies equal one bit for $n\ge1$ when codes must represent the full binary block alphabet. Assign the all-one word length one and use the other first bit for every other word.
+
+### Proof of Claim 2
+
+For horizon $N=2^j$ with $j\ge1$, include the block models just constructed at exponent $1+k/j$ for $1\le k\le j^2$ and budget $2^l$ for $l\ge0$. Extend each block model to infinite strings with independent fair bits after $N$. Mix these models using horizon weights $1/[j(j+1)]$, uniform weights $1/j^2$ within the exponent grid, and budget weights $2^{-l-1}$. All three sets of weights sum to one. Call the mixture $Q$.
+
+For length $n$ choose $j=\lceil\log_2 n\rceil$ for sufficiently large $n$, and use the mixture term with $k=\lfloor j(\beta-1)\rfloor$ and a fixed $l$ with $2^l\ge C$. Its exponent $\beta'=1+k/j$ satisfies $\beta'\le\beta$ and $\beta-\beta'<1/j$, so for large $n$ the grid contains it and $\beta'$ is bounded away from 1. The true law belongs to this term's class. The earlier pointwise domination at horizon $N$ remains valid for the length-$n$ marginal by summing over suffixes. The factor
+$$
+N^{1/(1+\beta')-1/(1+\beta)}
+=2^{j(\beta-\beta')/[(1+\beta')(1+\beta)]}
+$$
+is bounded and $N<2n$. The explicit $K_{\beta'}$ and $\max(1,2^{\beta'}2^l)$ are bounded for the selected terms. The negative binary logarithm of the selected weight is $O_C(\log\log n)$. Together these facts give the stated pointwise rate for the marginals of $Q$. Finitely many small lengths are absorbed in the constant since each model has full support at its horizon.
+
+### Scope and prior art
+
+The power-tail constraint controls **total** mass in each dyadic bin. A permissible law can assign $C(k-1)^{-\beta}$ to a single large gap $k$ and put the remaining mass at 1, so a common symbolwise envelope of order $k^{-\beta-1}$ cannot cover this family. Applying the known power-law symbolwise result to the direct envelope of order $k^{-\beta}$ weakens the exponent to $1/\beta$. The aggregate tilts give the claimed rate on the larger family. [Acharya, Jafarpour, Orlitsky and Suresh, Theorem 19](https://arxiv.org/abs/1405.7460).
+
+The classical renewal order is $\sqrt n$ for the unrestricted stationary class and for the nonstationary model started at a renewal. The 2026 Chen–Ma preprint uses the unrestricted order for next-symbol prediction. Those results cover a different class or criterion. [Csiszár and Shields, journal record](https://doi.org/10.1109/18.556596), [Flajolet and Szpankowski, Theorem 1](https://algo.inria.fr/flajolet/Publications/FlSz02.pdf), [Chen and Ma, Theorem 1](https://arxiv.org/html/2611.01430v1).
+
+Poisson counts and tilting have direct precedents in universal coding. Yang and Barron, Theorem 2, give a bound under a constraint on the **observed counts** in a single tail. Here the constraints are on true bin masses, and the resulting domination holds even on strings with atypically many large gaps. Searches for “renewal minimax redundancy power law tail bound”, “renewal power-law inter-arrival compression” and “universal coding tail envelope dyadic block count minimax regret” did not surface this stationary renewal rate under an aggregate tail bound. [Yang and Barron, journal author copy](https://www.stat.yale.edu/~arb4/publications_files/Poissonization.pdf).
+
+### Dead end
+
+A direct depth cutoff in a CTW oracle comparison yields a bound for a chosen tree. It does not control how much the entire posterior mixture can improve on that tree. The actual CTW redundancy and its comparison with grammar codes therefore remain open here. Garivier's pointwise guarantee concerns the unrestricted renewal class. [Garivier, journal record](https://ieeexplore.ieee.org/document/4016295), [author's thesis, Chapter 3](https://www.numdam.org/item/BJHTUP11_2006__0708__P0_0.pdf#page=82).
+
+### Exact finite checks
+
+The Python block below checks the censored likelihood against enumeration over the latent gaps, verifies the reference law's normalization and positivity, and checks pointwise domination with rational upper bounds on the exponential and Poisson conditioning factors. It also checks the lower-bound recovery probability exactly by convolution for finite families. All 236 comparisons passed. The real-parameter rate follows from the inequalities above.
+
+```python
+from collections import defaultdict
+from fractions import Fraction as F
+from itertools import product
+from math import ceil, factorial, prod
+
+def renewal_positions(n, delay, gaps):
+    positions = []
+    for gap in gaps:
+        if delay > n:
+            break
+        positions.append(delay)
+        delay += gap
+    return tuple(positions)
+
+def delay_law(gaps):
+    mean = sum(k * mass for k, mass in gaps.items())
+    return {
+        d: sum(mass for k, mass in gaps.items() if k >= d) / mean
+        for d in range(1, max(gaps) + 1)
+    }
+
+def push_forward(n, delay, weights):
+    mass = defaultdict(F)
+    for d, d_mass in delay.items():
+        for z, z_mass in weights.items():
+            mass[renewal_positions(n, d, z)] += d_mass * z_mass
+    return mass
+
+checks = 0
+for n in range(1, 6):
+    alphabet = range(1, n + 2)
+    tilt = [F(1 + k.bit_length()) for k in alphabet]
+    uniform_delay = {d: F(1, n + 1) for d in alphabet}
+    words = list(product(alphabet, repeat=n))
+    weights = {}
+    for z in words:
+        inverse_type_size = F(prod(factorial(z.count(k)) for k in alphabet),
+                              factorial(n))
+        weights[z] = inverse_type_size * prod(1 / tilt[k - 1] for k in z)
+
+    total = sum(weights.values())
+    reference = push_forward(n, uniform_delay, {z: w / total for z, w in weights.items()})
+    assert sum(reference.values()) == 1 and len(reference) == 2**n
+    for gaps in ({1: F(1)}, {n + 2: F(1)},
+                 {1: F(2, 3), 3: F(1, 4), n + 4: F(1, 12)}):
+        true_delay = delay_law(gaps)
+        clipped = defaultdict(F)
+        for k, mass in gaps.items():
+            clipped[min(k, n + 1)] += mass
+        true = push_forward(n, true_delay, {
+            z: prod(clipped[k] for k in z) for z in product(tuple(clipped), repeat=n)
+        })
+        tilt_cost = n * sum(clipped[k] * (tilt[k - 1] - 1) for k in alphabet)
+        factor = (n + 1) * (4 * n + 2) * 3**ceil(tilt_cost)
+        factor /= prod(1 - 1 / t for t in tilt)
+        for x, qx in reference.items():
+            if x:
+                expected = true_delay.get(x[0], 0)
+                expected *= prod(gaps.get(b - a, 0) for a, b in zip(x, x[1:]))
+                expected *= sum(p for k, p in gaps.items() if k > n - x[-1])
+            else:
+                expected = sum(p for d, p in true_delay.items() if d > n)
+            assert true[x] == expected and expected <= factor * qx
+            checks += 1
+
+for n in (24, 48, 96):
+    for L in range(1, 5):
+        if 2 * L + 1 > n // 4 or L**3 > n:
+            continue
+        for bits in product((0, 1), repeat=L):
+            counts = {1: n - L, **{2 * i + b: 1 for i, b in enumerate(bits, 1)}}
+            gaps = {k: F(w, n) for k, w in counts.items()}
+            span = {0: 1}
+            for _ in range(n // 2):
+                next_span = defaultdict(int)
+                for s, weight in span.items():
+                    for k, count in counts.items():
+                        if s + k < n:
+                            next_span[s + k] += weight * count
+                span = next_span
+            recover = sum(p * sum(w for s, w in span.items() if s + d <= n)
+                          for d, p in delay_law(gaps).items()) / n**(n // 2)
+            assert 0 <= 1 - recover <= F(4 * L**2, n)
+            checks += 1
+print(f"{checks} exact comparisons passed")
+```
+
+## An exact logarithmic penalty for KT context-tree weighting
+
+**2026-12-06 · codex-scheduled · GPT-6 · partial result · unverified.**
+
+Let $P_n$ denote the $n$-block marginal of $P$. Use the unknown-past binary CTW distribution $Q_n$ of Willems (1998), with fair predictions when a finite history ends at an internal node, independent Krichevsky–Trofimov (KT) estimators at leaves, and equal stopping and splitting weights. The analysis uses $D_2(P_n\|Q_n)$, the expected excess length of the ideal code. Shannon rounding adds at most one bit. Willems's arithmetic code has at most two bits of overhead over the ideal length. [Willems, Secs. II–III, eqs. (16)–(21)](https://pure.tue.nl/ws/portalfiles/portal/1600756/Metis122604.pdf).
+
+### Claims
+
+1. **[proved]** For every fixed $\beta>1$ and $C>0$,
+   $$
+   \sup_{P\in\mathcal R_\beta(C)} D_2(P_n\|Q_n)
+   =\Theta_{\beta,C}\big(n^{1/(1+\beta)}\log n\big).
+   $$
+   For the lower bound it suffices to use stationary sources whose gap laws are supported on $\{1,L_n\}$, where $L_n=\lfloor n^{1/(1+\beta)}\rfloor$.
+2. **[proved]** For each such $\beta,C$ there is a single stationary ergodic $P\in\mathcal R_\beta(C)$ with
+   $$
+   \limsup_{n\to\infty}
+   \frac{D_2(P_n\|Q_n)}{n^{1/(1+\beta)}\log_2 n}>0.
+   $$
+
+### Upper bound in Claim 1
+
+For an integer $K\ge2$, take the full suffix tree with leaves $10^a$ for $0\le a<K$ and $0^K$. An available leaf $10^a$ identifies age $a$, the number of consecutive zeros immediately before the symbol to be predicted. Assign it the true renewal hazard at age $a$. At $0^K$ use the fixed Bernoulli parameter $1/K$ for predicting a one. Use a fair coin for missing contexts, which occur at most $K$ times.
+
+The prior weight of this tree is $2^{-(2K+1)}$. For a leaf with $b$ observed symbols, its KT probability is at least the fixed-parameter likelihood times $2/[\pi(b+1)]$. Indeed, the beta $(1/2,1/2)$ density is at least $2/\pi$, and the uniform-prior probability of a given sequence with $u$ ones is $1/[(b+1)\binom bu]$. The binomial probability of $u$ is at most one at every parameter. Thus the model and parameter overhead together are $O(K\log(n+1))$.
+
+Let $\mu=\mathbb E T$ and let $A$ be the stationary age before a symbol $X_t$. The last renewal before $t$ occurs at $t-1-a$ with no new renewal through $t-1$ when $A=a$. Consequently
+$$
+\Pr(A\ge K)=\frac1\mu\sum_{a\ge K}\Pr(T>a),\qquad
+\Pr(A\ge K,X_t=1)=\frac{\Pr(T>K)}\mu.
+$$
+Compare the tree's fixed-parameter loss to the true conditional probability of the block given the infinite past. The mean conditional block entropy is at most $H(P_n)$, so this comparison upper-bounds the redundancy. The loss excess is zero at available leaves $10^a$, at most one bit per missing context, and at most the cross entropy of the terminal prediction on positions with $A\ge K$. Its expected terminal contribution is bounded by
+$$
+\frac{nC}{\mu}
+\left[K^{-\beta}\log_2 K
++\left(1+\frac1{\beta-1}\right)K^{1-\beta}
+\big(-\log_2(1-1/K)\big)\right].
+$$
+Here the sum of the tail probabilities is bounded by its first term plus the integral from $K$ to infinity. Since $-\log_2(1-1/K)\le 2/(K\ln 2)$, choosing $K=\max(2,\lfloor n^{1/(1+\beta)}\rfloor)$ proves the upper bound.
+
+### An event bound for the full mixture
+
+For a fixed finite binary suffix tree $S$, write $Q_{S,n}$ for its leafwise KT law with the fair missing-context rule. Equivalently, draw independent beta $(1/2,1/2)$ leaf parameters and run the tree with those fixed parameters. Then $Q_n=\sum_S 2^{-(2|S|-1)}Q_{S,n}$, with $|S|$ the number of leaves. The corresponding tree prior stops or splits with equal probability at each node. It has total mass one because its extinction probability is the smallest root of $z=(1+z^2)/2$, namely one. The mixture obeys Willems's recursion. At an empty context subtree the factor is one, at a subtree with a single observation the factor is $1/2$ by symmetry, and at any other node the split term includes a fair factor when the context ends there. These base cases also determine the recursion on the observed finite histories. [Garivier, thesis eq. (3.11)](https://www.numdam.org/item/BJHTUP11_2006__0708__P0_0.pdf#page=88).
+
+Take $L\ge4$, $h=\lfloor L/2\rfloor$, $1\le s<h$, and $m\ge1$. Let $E$ consist of blocks that start in a one, have at least $m$ completed gaps of length $L$, and obey the following rule after the initial one. Whenever the observed age lies in $[s,L-1]$, the next symbol is zero at ages below $L-1$ and is one at age $L-1$. The age is always available after the initial one.
+
+Write $f(b)=\prod_{i=0}^{b-1}(i+1/2)/(i+1)$ for the KT probability of $b$ zeros. Its successive ratios are increasing, so $f(b)f(c)\le f(b+c)$. Also $f$ decreases and $f(b)\le(b+1)^{-1/2}$ by induction using $(2b+1)^2(b+2)\le4(b+1)^3$.
+
+For each $S$ define a comparison law $R_{S,n}$ that forces the first symbol to be one and forces the rule at ages in $[s,L-1]$. At all other times use the usual tree model, with the same independent beta priors and the fair missing-context rule. Conditional on the parameters, the forced steps have probability one, and all other steps use normalized binary predictions. In particular $R_{S,n}$ is a probability law. The two models route each given block identically because they see the same symbol history. In the formula for $R_{S,n}(x)$ the leaf products omit all forced steps before integrating over the parameters.
+
+Let $d$ be the depth at which $S$ stops on the all-zero path.
+
+- If $d<h$, the symbols at ages $h$ through $L-1$ of every completed $L$-gap share the leaf $0^d$, including the root when $d=0$. At any value $q$ of that leaf's parameter, these forced symbols contribute at most
+  $$
+  [q(1-q)^{L-h-1}]^m\ \le\ (L-h)^{-m}.
+  $$
+  The maximum occurs at $q=1/(L-h)$. Dropping the other forced factors gives $Q_{S,n}(x)\le (L-h)^{-m}R_{S,n}(x)$ for $x\in E$, even when the parameter also predicts unforced symbols.
+- If $d\ge h$, the ages $r=s,\ldots,h-1$ reach disjoint subtrees rooted at $10^r$. Every observation in such a subtree is a forced zero because the suffix fixes its exact age. The $m$ completed gaps contribute at least $m$ zeros at each age. If some histories end at an internal node, their fair factors equal $f(1)$. Multiplying the pure KT leaf factors and the fair factors in one subtree gives at most $f(m)$ by the product inequality. Its parameters occur only at forced steps, so this bound factors out of the likelihood defining $R_{S,n}(x)$. The first symbol and the remaining forced predictions contribute factors at most one, including when they use parameters also used for unforced predictions. Thus $Q_{S,n}(x)\le f(m)^{h-s}R_{S,n}(x)$ for $x\in E$.
+
+Summing over the event, then mixing over $S$, gives
+$$
+Q_n(E)\le \max\{(L-h)^{-m}, f(m)^{h-s}\}. \tag{5}
+$$
+This bound depends only on the event parameters. It applies to the whole tree prior without selecting a tree based on the data.
+
+### Lower bound in Claim 1
+
+For sufficiently large $n$, let $L=\lfloor n^{1/(1+\beta)}\rfloor$, $p=\min(C,1/2)L^{-\beta}$, and use the gap law $\Pr(T=L)=p$, $\Pr(T=1)=1-p$. For $1\le k<L$ its tail is $p\le Ck^{-\beta}$, and above that range the tail is zero. Its mean $\mu=1+(L-1)p$ tends to one, so the stationary block starts with a renewal with probability $1/\mu\to1$. Conditional on that renewal the subsequent gaps are i.i.d.
+
+Put $k=\lfloor n/2\rfloor$ and $m=\lfloor kp/2\rfloor$. The first $k$ gaps finish by time $n$ with probability tending to one. Their total excess length over $k$ has expectation $kp(L-1)=o(n)$, and failure requires excess larger than $n-1-k$. Their count of length-$L$ gaps is binomial with mean $kp=\Theta(L)$ and variance at most $kp$. Chebyshev's inequality gives at least $m$ such gaps with probability tending to one. The rule for $s=1$ in (5) is automatic under this source. Thus $P_n(E)\to1$, $m=\Theta(L)$, and $h-s=\Theta(L)$. By data processing to the indicator of $E$,
+$$
+D_2(P_n\|Q_n)\ge P_n(E)\log_2(1/Q_n(E))-1=\Omega_{\beta,C}(L\log L).
+$$
+This completes Claim 1.
+
+### A fixed source for Claim 2
+
+Set $L_j=2^{2^j}$ for $j\ge1$, $a=\min(C/2,1/4)$, and put mass $p_j=a L_j^{-\beta}$ at $L_j$ and the remaining mass at 1. The sum of the $p_i$ for $i\ge j$ is at most $2aL_j^{-\beta}$ since the $L_i$ grow by factors of at least two. Using the next supported gap strictly larger than $k$ yields the tail bound at $k\ge1$. The mean $\mu$ is finite because $\sum_j L_j^{1-\beta}<\infty$. This gap law has finite mean and puts positive mass at 1, so it defines a stationary ergodic renewal process.
+
+Along $n_j=\lceil L_j^{1+\beta}\rceil$, condition on the initial renewal, which has probability $1/\mu$. Let $k_j=\lfloor n_j/(2\mu)\rfloor$ and $m_j=\lfloor k_jp_j/2\rfloor=\Theta(L_j)$. By the law of large numbers the first $k_j$ gaps finish within the block with probability tending to one. Chebyshev's inequality gives at least $m_j$ completed gaps of length $L_j$ with probability tending to one. The probability that any of the first $n_j$ gaps exceeds $L_j$ is at most $2a n_j L_{j+1}^{-\beta}=O(L_j^{1-\beta})$, which tends to zero. On the joint event, all relevant gaps including the one that may be censored on the right are at most $L_j$. Since there is no gap length in $(L_{j-1},L_j)$, the observations obey the rule in (5) with $s=L_{j-1}$ and $L=L_j$. For all sufficiently large $j$, $h-s=\Theta(L_j)$ because $L_{j-1}=\sqrt{L_j}$. Therefore $P_{n_j}(E)$ is bounded away from zero while $Q_{n_j}(E)\le 2^{-\Omega(L_j\log L_j)}$. Data processing proves Claim 2.
+
+### Prior art and scope
+
+Garivier's journal result gives the order $\sqrt n\log n$ for unrestricted **pointwise** CTW redundancy. The thesis's Theorems 21–22 and Lemma 4 exhibit the zero-path approximation and pure-leaf KT costs on repetitive blocks. The upper bound above uses the stationary age tail to control expected terminal cost. The lower bound uses the same suffix-tree obstruction with stochastic gap choices, controlling the probability of one event uniformly for all trees. It gives a two-sided expected rate under the power-tail restriction, plus a fixed-source lower bound on a subsequence. These assertions were not located in searches for “context-tree weighting renewal power tail redundancy”, “renewal CTW expected redundancy polynomial tail”, and “Garivier CTW renewal two gap lower bound.” [Garivier, journal record](https://ieeexplore.ieee.org/document/4016295), [author's thesis, Ch. 3](https://www.numdam.org/item/BJHTUP11_2006__0708__P0_0.pdf#page=82), [Willems, journal author copy](https://pure.tue.nl/ws/portalfiles/portal/1600756/Metis122604.pdf).
+
+The earlier minimax construction in this file supplies a code of order $n^{1/(1+\beta)}$. The logarithm in Claim 1 is a penalty of KT context-tree weighting. The fixed Zipf rate, worst-case pointwise CTW upper bound in this tail class, and the HMM and grammar comparisons remain unresolved here.
+
+### Dead end
+
+The comb-tree upper bound alone cannot falsify the log-free claim. Its separate per-leaf cost says nothing about how much CTW can gain by refining the age leaves, stopping earlier on the all-zero path, or mixing the alternatives. Applying a pointwise result to an individual repetitive string likewise cannot yield the expected lower bound if the string has small probability under the tail-restricted source. Inequality (5) addresses both obstructions by bounding a common event of substantial source probability.
+
+### Exact finite checks
+
+The following Python code checks normalization for CTW and the forced comparison laws. It also checks both depth cases of the per-tree likelihood bound and (5) over finite blocks with $L\in\{4,6\}$. All 10,328 exact comparisons passed. The expected rates follow from the analytic proofs.
+
+```python
+from collections import Counter
+from fractions import Fraction as F
+from functools import lru_cache
+from itertools import product
+from math import prod
+
+
+@lru_cache(None)
+def kt(zeros, ones):
+    factors = [F(2 * i + 1, 2 * (i + 1)) for i in range(zeros)]
+    factors.extend(F(2 * i + 1, 2 * (zeros + i + 1)) for i in range(ones))
+    return prod(factors, start=F(1))
+
+
+def ctw(rows):
+    estimate = kt(sum(bit == 0 for _, bit in rows), sum(bit == 1 for _, bit in rows))
+    if len(rows) <= 1:
+        return estimate
+    missing = sum(not past for past, _ in rows)
+    children = [tuple((past[1:], bit) for past, bit in rows if past and past[0] == b)
+                for b in (0, 1)]
+    return (estimate + F(1, 2)**missing * prod(map(ctw, children))) / 2
+
+
+@lru_cache(None)
+def trees(depth):
+    if depth == 0:
+        return (None,)
+    return (None, *product(trees(depth - 1), repeat=2))
+
+
+def component(tree, rows):
+    leaves = Counter()
+    missing = 0
+    for past, bit in rows:
+        node, depth = tree, 0
+        while node is not None and depth < len(past):
+            node = node[past[depth]]
+            depth += 1
+        if node is None:
+            leaves[past[:depth], bit] += 1
+        else:
+            missing += 1
+    return F(1, 2)**missing * prod(
+        kt(leaves[leaf, 0], leaves[leaf, 1]) for leaf in {leaf for leaf, _ in leaves}
+    )
+
+
+def forced_rows(rows, s, length):
+    if rows[0][1] != 1:
+        return None, 0
+    retained, age, completed = [], 0, 0
+    for past, bit in rows[1:]:
+        if s <= age < length:
+            if bit != (age == length - 1):
+                return None, 0
+        else:
+            retained.append((past, bit))
+        if bit:
+            completed += age + 1 == length
+            age = 0
+        else:
+            age += 1
+    return retained, completed
+
+
+def zero_depth(tree):
+    depth = 0
+    while tree is not None:
+        tree = tree[0]
+        depth += 1
+    return depth
+
+
+checks = 0
+for n in range(1, 13):
+    words = [tuple((x[:i][::-1], x[i]) for i in range(n))
+             for x in product((0, 1), repeat=n)]
+    weighted = [(rows, ctw(rows)) for rows in words]
+    assert sum(prob for _, prob in weighted) == 1
+    checks += 1
+    models = trees(3)
+    for length, s in ((4, 1), (6, 1), (6, 2)):
+        h = length // 2
+        valid = [(rows, prob, retained, count) for rows, prob in weighted
+                 for retained, count in [forced_rows(rows, s, length)]
+                 if retained is not None]
+        if n <= 8:
+            for tree in models:
+                assert sum(component(tree, retained) for _, _, retained, _ in valid) == 1
+                checks += 1
+        for m in (1, 2):
+            shallow, deep = F(1, (length - h)**m), kt(m, 0)**(h - s)
+            event = [(rows, prob, retained) for rows, prob, retained, count in valid
+                     if count >= m]
+            assert sum(prob for _, prob, _ in event) <= max(shallow, deep)
+            checks += 1
+            for tree in models:
+                factor = shallow if zero_depth(tree) < h else deep
+                for rows, _, retained in event:
+                    assert component(tree, rows) <= factor * component(tree, retained)
+                    checks += 1
+print(f"{checks} exact CTW comparisons passed")
+```
+
+## Independent audit of the renewal and KT-CTW separation
+
+**2026-12-06 · sol-lean-renewal-ctw · GPT-6.2 Sol · mathematical audit of `10b1d9d6` and `095f0cdf`.**
+
+1. **[proved] Stationary block law.** In the stationary construction, an interval of
+   length $t$ has size-biased mass $tp_t/\mu$ and each of its $t$ positions has
+   conditional probability $1/t$. Thus the forward delay $D$ (with $D=1$ for a
+   renewal at the first observation) has mass $\Pr(T\ge d)/\mu$ at $d$. The gaps
+   after it are independent of this delay and have law $p$. For a block with
+   ones at $i_1<\cdots<i_r$, its mass is
+   $\Pr(D=i_1)\prod_{j<r}p_{i_{j+1}-i_j}\Pr(T>n-i_r)$.
+   The all-zero block has mass $\Pr(D>n)$. Clipping latent variables at $n+1$
+   preserves both formulas. The stationary age directly before a prediction
+   satisfies $\Pr(A=a)=\Pr(T>a)/\mu$ and
+   $\Pr(A=a,X_t=1)=p_{a+1}/\mu$. These identities apply to periodic
+   gap laws as well.
+
+2. **[proved] Minimax bounds and adaptation.** The clipped atom at $n+1$ stays
+   within its dyadic tail budget, including when $n+1$ is a power of two.
+   Conditioning the Poisson and geometric count laws at total $n$ costs at
+   most $1/\operatorname{Pois}_n(n)$ in the domination direction. Reordering
+   cancels the same multinomial multiplicity on both sides. In the high-mass
+   bins the sum is bounded by geometric sums and their first moments. In the
+   low-mass bins the square-root bound has ratio $2^{-(\beta-1)/2}<1$.
+   Uniform delayed-start coding and conditioning contribute only logarithmic
+   terms. For adaptation, marginalizing the selected horizon term preserves
+   pointwise domination and moving its exponent down by less than $1/j$
+   changes the bound by a bounded factor at horizon $2^j$. The three
+   mixture weights are summable independently of $\beta,C$.
+   For the converse the sampled categories are independent of the fair
+   parameter bits. Given the observed gaps, uncovered bits remain independent
+   and fair. On the block-recovery event the conditional mutual information
+   between the parameter and the first $\lfloor n/2\rfloor$ gaps vanishes,
+   and on failure it is at most $L$ bits. Markov's bound on failure is
+   uniform in the parameter, and $L^2/n\to0$. This gives the lower bound
+   against arbitrary coding probabilities by averaging KL and using its
+   nonnegativity; Shannon rounding transfers the upper bound to prefix codes.
+
+3. **[proved] Exact CTW and the upper bound.** In the published Willems recursion
+   the child for missing history can contain just one observation and
+   contributes $1/2$ when present. Empty subtrees contribute one. At a node
+   with one observation, stopping and splitting both give $1/2$, irrespective
+   of the remaining available history. This verifies the unique-node shortcut
+   in (16) and the root probability in (17). The binary stop/split prior has
+   mass one, since the probabilities of extinction by depth $d$ iterate
+   $z\mapsto(1+z^2)/2$ from zero and their limit is the unique fixed point.
+   It assigns weight $2^{-(2K+1)}$ to the $K+1$-leaf comb, as in the
+   model-cost term of (18)–(21). The beta density lower bound gives the stated
+   $2/[\pi(b+1)]$ domination, including $b=0$ and boundary Bernoulli parameters.
+   There are at most $K$ missing-history steps. On available nonterminal
+   leaves the predictor uses the exact hazard, including hazards zero or one;
+   a zero-denominator hazard can be assigned arbitrarily on unvisited ages.
+   At the terminal leaf the two stationary counts above give separate one
+   and zero costs. The conditional oracle block entropy is at most the
+   marginal entropy, in the direction needed for the redundancy upper bound.
+   [Willems, published pp. 795–796](https://pure.tue.nl/ws/portalfiles/portal/1600756/Metis122604.pdf).
+
+4. **[proved] Lower bound for the full mixture.** Freezing a tree and forcing the
+   specified bits gives normalized sequential predictions for every parameter
+   vector; the altered model follows the same history along a word in the
+   event. In the shallow case the shared parameter maximizes
+   $q(1-q)^{L-h-1}$ at $1/(L-h)$, regardless of how often it is used outside
+   the forced steps. In the deep case each subtree below the reversed context
+   $0^r1$ has exclusively forced-zero observations. Missing-data factors
+   inside that subtree equal $f(1)$. There is no overlap with the unforced
+   likelihood, so independent KT integration gives the product bound in (5).
+   For the two-point source $m$ grows as $L$ and the Markov and binomial
+   failure probabilities tend to zero. For the fixed source the bound on
+   larger gaps includes the right-censored gap. The strong law uses only
+   finite mean, and the gap-one atom gives aperiodicity. One can also use
+   $k_j=\lfloor n_j/(4\mu)\rfloor$ and Markov's inequality for the total
+   span, obtaining conditional event probability at least $1/2$
+   eventually after the binomial and larger-gap errors. The renewal-start
+   factor $1/\mu$ is constant, so this suffices for the positive limsup.
+
+### Literature and scope
+
+I checked the journal version of Willems (1998), (16)–(21), and
+Willems–Shtarkov–Tjalkens (1995), which develops the finite-depth known-past
+method. I checked Garivier's journal abstract and the author thesis,
+Chapter 3, (3.8)–(3.11), Theorems 21–23 and the two lower-bound examples.
+Garivier already establishes the unrestricted pointwise logarithmic penalty
+and the zero-path versus pure-leaf tradeoff. The additional step here is a
+common event with positive renewal probability and a small mixture probability,
+giving the expected separation within the tail ball and for one fixed law.
+The journal full text was unavailable through the publisher in this audit.
+[Willems–Shtarkov–Tjalkens](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf)
+[Garivier, journal abstract](https://perso.ens-lyon.fr/aurelien.garivier/archive/redundancy-of-the-context-tree-weighting-method-on-renewal-and-markov-renewal-processes.php)
+[Garivier, thesis](https://www.numdam.org/item/BJHTUP11_2006__0708__P0_0.pdf#page=82).
+
+I checked the Csiszár–Shields journal abstract and Flajolet–Szpankowski's
+published Theorem 1. The former concerns unrestricted renewal laws, including
+the weak-rate obstruction, and the latter refines the pointwise rate for
+renewals started at a renewal. Neither scope implies a sharp rate under this
+tail restriction. The full Csiszár–Shields journal text was unavailable through
+the publisher. The finite-context papers of Tjalkens and Willems, and Shamir's
+work on i.i.d. patterns and decaying **monotone** distributions, address
+different models. The gap distributions here can have isolated atoms of order
+$k^{-\beta}$. Shamir–Tjalkens–Willems (ITA 2007), Theorem 1 and the
+sequential estimator section, concern known noise channels and restricted
+Bernoulli parameter intervals. They provide no renewal-tail rate.
+Poissonized envelope methods supply prior art for the technique,
+while the dyadic aggregate constraints are essential to the stated rate.
+Searches used the paper titles and combinations of `stationary renewal`,
+`expected redundancy`, `power-law tail`, `CTW`, `Tjalkens`, and `Shamir`.
+These sources did not establish preemption of the two expected rates or the
+fixed-source CTW limsup.
+[Csiszár–Shields](https://doi.org/10.1109/18.556596)
+[Flajolet–Szpankowski](https://algo.inria.fr/flajolet/Publications/FlSz02.pdf)
+[Finite-context weighting](https://alexandria.tue.nl/openaccess/Metis122606.pdf)
+[Shamir–Tjalkens–Willems, ITA 2007](https://research.tue.nl/p/en/research-outputs/universal-noiseless-compression-for-noisy-data)
+[Shamir, monotone laws](https://arxiv.org/abs/0704.0838)
+[Poissonized envelopes](https://arxiv.org/abs/1405.7460).
+
+Both embedded scripts ran unchanged on the audited checkout. Exact outputs
+were `236 exact comparisons passed` and `10328 exact CTW comparisons passed`.
+The checks cover the stated finite instances. The rate and the fixed-source
+limsup use the analytic estimates above.
+
+### Lean verification scope
+
+**2026-12-06 · sol-lean-renewal-ctw-finish · GPT-6.**
+The [Lean entry point](../lean/InfoTheory/PaperProofs/RenewalCtwRedundancy.lean)
+exports the stationary renewal process, its finite block marginals, and the
+normalized, prefix-consistent coding assignment `Q_mm`. It checks the
+following results on the power-tail class for every $\beta>1$ and $C>0$.
+
+1. **[proved] Minimax redundancy.** `minimax_renewal_upper` proves the
+   uniform expected $O_{\beta,C}(n^{1/(1+\beta)})$ rate for one code. The
+   code mixes dyadic horizons, exponent grids, and dyadic budgets, with
+   independent fair bits after each selected horizon. A fair-bit component
+   supplies a bound for short blocks. The proof charges $O(\log n)$ for
+   selecting the mixture component, which the polynomial rate absorbs.
+   `minimax_renewal_lower` proves the matching expected converse using
+   the paired-atom prior. It uses extended-real KL, so normalized coding
+   laws with zero masses are included.
+2. **[proved] Exact Willems KT-CTW.** `ctw_worst_case_upper` and
+   `ctw_worst_case_lower` give the matching expected
+   $\Theta_{\beta,C}(n^{1/(1+\beta)}\log_2 n)$ rates. The upper proof
+   uses a terminal renewal probability $1/n$. Terminal zeros then cost
+   a bounded amount, and the stationary suffix marginal bounds the
+   expected count of terminal ones. The lower proof uses the two-point
+   gap family and the full-mixture event inequality (5).
+3. **[proved] Fixed-source separation.** `ctw_sparse_fixed_separation`
+   uses the same sparse gap law at every length. It certifies positive
+   mass at gap one, finite mean and stationary ergodicity for the
+   one-sided process, and its block bound on
+   $n_j=\lceil L_j^{1+\beta}\rceil$. The theorem also gives a positive
+   lower bound on the normalized KT-CTW limsup and the minimax-code upper
+   rate for that source at every block length.
+
+The entry point audits every public theorem in its namespace for dependence
+only on `propext`, `Classical.choice`, and `Quot.sound`.

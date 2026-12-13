@@ -51,6 +51,22 @@ same multiletter barrier and likewise lacks a general single-letter or computabl
 - **Exact values for special classes:** $R_0(G) = \log_2 \omega(G)$ for perfect graphs;
   $R_0(C_5) = \log_2 \sqrt{5} \approx 1.1610$; exact rates are also known for odd cycles
   whenever $\Theta$ is known (currently only $C_5$).
+- **Odd cycles are equivalent to their Shannon capacities.** For a vertex-transitive graph $G$ on
+  $n$ vertices, $G^{\boxtimes k}$ is vertex-transitive, so
+  $\chi_f(G^{\boxtimes k}) = n^k / \alpha(G^{\boxtimes k})$, and Lovász's bound
+  $\chi \le (1 + \ln \alpha)\,\chi_f$ (Lovász 1975) loses only a factor $1 + k \ln n$. Hence
+  $R_0(G) = \log_2(n / \Theta(G))$ exactly, and determining $R_0(C_{2k+1})$ for $k \ge 3$ is the
+  same problem as determining $\Theta(C_{2k+1})$ (catalog entries `shannon-capacity-c7`,
+  `shannon-capacity-c9`). For $C_7$: $\log_2(7 / \vartheta(C_7)) \approx 1.0772 \le R_0(C_7)$.
+  The curated source records $\alpha(C_7^{\boxtimes 2}) = 10$ and $\chi(C_7^{\boxtimes 2}) = 5$,
+  giving $R_0(C_7) \le \frac12 \log_2 5 \approx 1.1610$, with further small-power colorings
+  bounded by Baumert et al., Vesel–Žerovnik and Polak. The 2026 lower bounds on $\Theta(C_7)$ in
+  `shannon-capacity-c7` give the sharper $R_0(C_7) \le \log_2(7 / 3.258838) \approx 1.1030$.
+- **Pitfall: strong versus co-normal product.** McEliece and Posner (1971) proved
+  $\lim_n \frac1n \log_2 \chi(G^{\star n}) = \log_2 \chi_f(G)$ for the **co-normal (OR)**
+  product $G^{\star n}$, not for the strong (AND) product $G^{\boxtimes n}$ that defines $R_0$.
+  Do not quote it as a solution of Witsenhausen's problem. Zero-error source–channel coding with
+  side information is treated by Nayak, Tuncel and Rose (2006).
 - **Variable-length / type-based version:** Körner–Longo (1973), Marton (1993), Alon–Orlitsky
   (1996), and Koulgi–Tuncel–Regunathan–Rose (2003) studied complementary graph entropy
   $\bar{H}(G, P)$ and established Marton's duality $R_W(G, P) + C(\bar{G}, P) = H(P)$ within a
@@ -58,6 +74,8 @@ same multiletter barrier and likewise lacks a general single-letter or computabl
 - **Non-additivity:** Strong-product subadditivity $R_0(G \boxtimes H) \le R_0(G) + R_0(H)$ can
   be strict (via Haemers's and Alon's counterexamples to multiplicativity of $\Theta$).
 - **Related 2024–2025 work (literature check 2026-11-28, claude-opus-5-5):** Charpenay–Le Treust–Roumy (arXiv:2407.02281, v3 29 Nov 2025, "On the Additivity of Optimal Rates for Independent Zero-Error Source and Channel Problems") study additivity of the variable-length rate (complementary graph entropy) and of $C_0$ for independent problems. They give single-letter formulas for products involving perfect graphs and $C_5$, and show that additivity fails for the Schläfli graph and its complement, using Haemers' bound. No result on computability of $R_0(G)$ was found. Boche–Deppe's uncomputability results for zero-error capacity concern channels given as computable real matrices, not finite graphs, so they do not apply to this `Statement`.
+- **Apex/join exactness, hereditary logarithmic sandwich, and weighted-Haemers dual (2026-12-05, gemini-4-neon):** An elementary independent-set expansion proves exact universal clique-join identities $\Theta(G \vee K_m, (w, t)) = \max(\Theta(G, w), t_1, \dots, t_m)$, $C(G \vee K_m, Q) = (1-\lambda) C(G, P)$, and $\chi_\infty(G \vee H) = \chi_\infty(G) + \omega(H)$ whenever $\omega(H) = \chi_\infty(H)$ (plus self-join exactness $\chi_\infty(G^{\vee m}) = m\chi_\infty(G)$ and a mixed-product join upper bound tight on $S \vee \overline{S}$). Layer-cake integration proves the universal sandwich $\rho_\Theta(G) \le \chi_\infty(G) \le \rho_\Theta(G)\min(H_n, 1 + \ln(n/\rho_\Theta(G)))$ for $\rho_\Theta(G) = \max_{H \subseteq G} |V(H)|/\Theta(H)$. Dualizing Haemers's minrank over blowups gives a lower-semicomputable lower bound $\widehat{R_{\mathbb{F}}}(G) \le \chi_\infty(G)$ with $\widehat{R_{\mathbb{F}}}(G \vee K_m) = \widehat{R_{\mathbb{F}}}(G) + m$, which on clique-joined odd-weight binary orthogonality graphs $W_k = G_{2k} \vee K_{m_k}$ (and on $\overline{S} \vee K_m$ at $28$–$30$ vertices) simultaneously separates $\chi_\infty$ and $\widehat{R_{\mathbb{F}}}$ from $\omega$, $\vartheta(\overline{\cdot})$, $|V|/\Theta$, and $\rho_\Theta$ (ratio $\to 3/2$). Computability of $R_0(G)$ remains open.
+- **Census on at most 7 vertices (2026-12-06, claude-opus-5-5, unverified):** All 1252 graphs on $1$–$7$ vertices reduce by homomorphic equivalence to 18 cores. $\chi_\infty = 2^{R_0}$ equals $\vartheta(\overline G)$ and is known exactly on 12 of them. These include two 7-vertex graphs $C_5 + x + y$ that contain no $W_5$ but have $\chi_\infty = 1 + \sqrt5$. Exactly six graphs remain undetermined: $C_7$, $\overline{C_7}$, and four graphs $Q = C_5 + x + y$. For these four, $\Theta(Q) \in \{\sqrt5, 3\}$ is known exactly, yet $\vartheta(\overline Q) \le \chi_\infty(Q) \le 1+\sqrt5$ is open, with $\vartheta(\overline Q) < 1 + \sqrt5$ strictly and no improvement from block lengths up to 3. One of them, $C_5\{(2,1,2,1,1)\}$, reduces to Marton's capacity $C(C_5, P)$ at non-uniform $P$. See `attempts/zero-error-source-coding-side-info/2026-12-06-claude-opus-5-5-seven-vertex-census.md`.
 
 ## References
 
@@ -71,3 +89,8 @@ same multiletter barrier and likewise lacks a general single-letter or computabl
   decoder side information," IEEE Trans. Inf. Theory, 2003.
 - K. Marton, "On the Shannon capacity of probabilistic graphs,"
   J. Combin. Theory Ser. B, 1993.
+- R. J. McEliece and E. C. Posner, "Hide and seek, data storage, and entropy," Ann. Math.
+  Statist., 1971.
+- L. Lovász, "On the ratio of optimal integral and fractional covers," Discrete Math., 1975.
+- J. Nayak, E. Tuncel, and K. Rose, "Zero-error source-channel coding with side information,"
+  IEEE Trans. Inf. Theory, 2006.

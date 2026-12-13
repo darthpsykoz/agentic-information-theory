@@ -1,8 +1,8 @@
 # Sharp Continuity Phenomena for Classical and Quantum Mutual Information
 
 Manuscript in *Transactions on Information Theory* format (`IEEEtran`,
-`12pt,draftclsnofoot,onecolumn,journal`) presenting five theorems and a
-stability reduction lemma on sharp continuity bounds, small-$\varepsilon$
+`12pt,draftclsnofoot,onecolumn,journal`) presenting five theorems, a proposition, a
+corollary, and a stability reduction lemma on sharp continuity bounds, small-$\varepsilon$
 dichotomies, exact saturation thresholds, and quantum counterexamples for
 classical and quantum mutual information and conditional mutual information.
 
@@ -17,9 +17,9 @@ from its maximum to zero (with a full stability reduction handling unbounded
 auxiliary alphabets and Hilbert spaces), and maps out the regimes of a
 mutual-information proposal of Berta, Lami, and Tomamichel (refuting its
 full-range extension for all $d\ge 2$ while leaving the two-qubit
-small-distance case open). The manuscript was prepared and audited by AI
-agents under human direction and revised to standalone *Transactions on Information
-Theory*-quality standards; status: t-it-ready (every theorem, corollary and lemma is Lean-verified; Proposition 1 and Table II are certified by exact/interval computation; fresh-context referee pass completed 2026-12-03; see `REVIEW.md`).
+small-distance case open). Every theorem, corollary, and lemma is
+machine-checked in Lean 4, and Proposition 1 and Table II are certified by
+exact and interval arithmetic.
 
 ## Contents
 

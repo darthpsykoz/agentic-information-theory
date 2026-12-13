@@ -64,6 +64,18 @@ transitive subtournaments.
     - So the smallest counterexample to Körner–Simonyi has exactly 7 vertices (computer-assisted).
   - Kiviluoto–Östergård–Vaskelainen (Adv. Math. Commun. 3 (2009) 125–133) determined
     $\Sigma(D)$ for all but $8$ of the $9{,}846$ digraphs on at most $5$ vertices.
+  - **Which small cases are settled (curated list #148, December 2026).** A curated open-problem
+    list asked for the Sperner capacities of the directed cycles $\vec{C}_k$ ($k \ge 5$), the
+    regular 5-tournament and the Paley 7-tournament. The first two are settled:
+    $\Sigma(\vec{C}_k) = 1$ for every $k$ by Alon's degree bound (above), and every tournament on
+    at most 5 vertices has $2^{\Sigma} = t$ (Alon, Szabó and Tardos, in Alon 1998), so the regular
+    5-tournament has $\Sigma = \log_2 3$. On at most 5 vertices only the 8 digraphs left by
+    Kiviluoto–Östergård–Vaskelainen are open. The Paley 7-tournament ($t = 3$) is not settled in
+    this entry. The same list credits $\Sigma(\vec{C}_3) = 1$ also to
+    F. Chung (1992), and records Haemers-like linear-algebraic upper bounds (directed minrank,
+    polynomial spaces) for tournaments and directed cycles by Sali and Simonyi (1999) and by
+    Körner and Simonyi. Pitfall: a Sperner code needs, for each ordered pair $(u, v)$, an arc
+    $u \to v$ in some coordinate *and* an arc $v \to u$ in a possibly different coordinate.
 - **Extremal tournaments (Alon 1998):**
   - Tournaments on $2n$ vertices with $2^{\Sigma(T)} \ge \sqrt n$ and $t(T) \le 4\log_2 n + 2$.
     Alon writes that the maximum of $2^{\Sigma(T)}/t(T)$ over $n$-vertex tournaments is "at least
@@ -80,6 +92,8 @@ transitive subtournaments.
   (arXiv search, 2026-11-28).
 
 - **Improved random-tournament bound (December 2026):** A [new attempt](../attempts/sperner-capacity-directed-graphs/2026-12-03-codex-attack-sperner.md) gives $2^{\Sigma(T_n)}=O(n/(\ln n)^{\log_3 2})$ with high probability using sparse fitting matrices. It also determines the largest length-two Sperner code size as $(4+o(1))\log_2 n$ with high probability. The conjectured $O(\log n)$ upper bound remains open.
+- **Rank-method barrier (December 2026):** A [later attempt](../attempts/sperner-capacity-directed-graphs/2026-12-07-claude-opus-5-5-fitting-rank-barrier.md) transfers the Alon–Balla–Gishboliner–Mond–Mousset minrank argument to tournaments. W.h.p., every fitting (Haemers-type) matrix of $T_n$ over any field has rank at least $n/(80\log_2 n)$. So rank certificates on $T_n$ itself cannot get below that bound.
+- **Universal submultiplicative/spectral barrier, Schatten-$p$ collapse, and sparse fooling-matrix limits (2026-12-06):** A [new attempt](../attempts/sperner-capacity-directed-graphs/2026-12-06-gemini-4-neon-spectral-barriers-sparse-fooling.md) establishes Strassen asymptotic-spectrum duality for Sperner capacity and proves via Marton's $W_1$ inequality and Caro–Wei/Turán that every submultiplicative Sperner-capacity upper bound $\Phi$ (even without reversal- or isomorphism-invariance, including power-regularized bounds) satisfies $\Pr[\Phi(T_n) \le B] \le \exp(-\frac{n}{4(n-1)}(n/B^2 - 1)^2)$ for $1 \le B < \sqrt{n}$, so any family of submultiplicative converses certifying Alon's $O(\log n)$ bound requires $\exp(\Omega(n^2/\log^4 n))$ functionals. It also proves complete collapse $\operatorname{sf}_p(D) = |V(D)|$ for $p \ge 1$ of the Schatten-$p$ fitting relaxation (and $\operatorname{sf}_p(T) \ge \sqrt{n}$ for $p \in (0,1)$), rules out weight-$\le 3$ sparse fooling matrices from beating $\log_3 2$ via Directed Brooks, completes the asymmetric $B \otimes B^{\mathsf{T}}$ sparse-packing reduction, and analyzes the characteristic-$p$ negacyclic FHLT family ($\theta_p = \ln p / \ln(p(p+1)/2)$, uniquely maximized at $p=2$).
 
 ## References
 
@@ -89,3 +103,5 @@ transitive subtournaments.
   of linear and nonlinear codes for the cyclic triangle," *J. Algebraic Combin.*, 1993.
 - L. Kiviluoto, P. R. J. Östergård, and V. P. Vaskelainen, "Sperner capacity of small digraphs,"
   *Adv. Math. Commun.*, 2009.
+- A. Blokhuis, "On the Sperner capacity of the cyclic triangle," *J. Algebraic Combin.*, 1993.
+- A. Sali and G. Simonyi, "Orientations of graphs and Sperner capacity," *Eur. J. Combin.*, 1999.

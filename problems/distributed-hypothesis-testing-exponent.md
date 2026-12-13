@@ -9,8 +9,6 @@ posed_year: 1986
 tags: [hypothesis-testing, error-exponents, multiterminal, binning, single-letterization]
 lean_module: InfoTheory.Problems.DistributedHypothesisTestingExponent
 lean_file: lean/InfoTheory/Problems/DistributedHypothesisTestingExponent.lean
-formal_status: claimed-resolved
-formal_status_note: "Wen–Gohari–Wigger arXiv:2608.23465v3 (19 Oct 2026, unrefereed) Thm 4.1: exact exponent for every strictly positive binary pair and every R > 0, achievable by (time-shared) SHA coding, so the Statement holds if correct. Theorem/statement match checked 2026-11-28; converse not re-derived"
 ---
 
 ## Statement
@@ -46,6 +44,9 @@ Posed by Ahlswede and Csiszár (1986) as the multiterminal generalization of the
 - **Improved converses and open gap:** Watanabe (2022) and Weinberger–Kochman / Rahman–Wagner developed stronger outer bounds and second-order analyses, yet for general positive-rate pairs $(P_{XY}, Q_{XY})$ beyond conditional independence, whether $E^*(R, P, Q) = E_{\mathrm{SHA}}(R, P, Q)$ holds in general remains open.
 
 - **Centralized-exponent threshold and approach to saturation (2026-12-03):** The Han projection reaches the centralized exponent exactly when the auxiliary determines the equivalence class of the encoder letter under row log-likelihood differences that are constant over the decoder alphabet. Applying the Wen–Gohari–Wigger binary curves gives the exact first saturation rate and a deficit proportional to $\delta/\log_2(1/\delta)$ within rate $\delta$ of it, with an explicit relative-entropy coefficient. The follow-up also re-derived the load-bearing binary case (ii) and (iii) steps. Full Lean formalization remains open.
+  - *Prior art and exact characterization (2026-12-12, unrefereed).* The likelihood-class criterion above is already in Watanabe (ISIT 2022, Props. 2–3). For positive $P,Q$ on any finite alphabets with $I_P(Z;Y)>0$ ($Z$ the likelihood class of $X$), SHA reaches $D(P\|Q)$ at the universal lower-bound rate $H_P(Z|Y)$ iff $Q=P\cdot P_{Z|Y}^{\lambda}e^{a(x)+b(y)}$ with $\lambda\ge0$ (a posterior-sharpening tilt); for this class $R_c=H_P(Z|Y)$ without WGW Thm. 4.1, and in the binary case it is exactly WGW case (ii). Watanabe's BSDS eq. (7) fails when $p,q$ lie on opposite sides of $1/2$. [Attempt](../attempts/distributed-hypothesis-testing-exponent/2026-12-12-claude-opus-5-5-posterior-sharpening-critical-rate.md); `InfoTheory.PaperProofs.DhtPosteriorSharpening` ("if" direction).
+- **Zero-rate slope, spectral contraction, and tensorization (2026-12-06):** For arbitrary full-support finite-alphabet pairs $(P, Q)$, the initial rate–exponent slope $s^*(P, Q) := \lim_{R \to 0^+} (E^*(R, P, Q) - \Delta(P, Q))/R$ exists, is finite, and is strictly positive if and only if $E^*(0^+, P, Q) < D(P \| Q)$. Single-posterior formulas for $s_{\mathrm{Han}}$ and the universal upper bound $s_{\mathrm{cond}}$, an exact spectral lower bound $\|(I - K_{Q^\circ} K_{Q^\circ}^*)^{-1/2}(K_P - K_{Q^\circ})\|^2$ generalizing maximal correlation squared, unconditional exact slopes for reversible-contraction pairs, $k \times 2$ mixture-degraded nulls, and DSBS Cases (i)–(ii) ($\tanh^2(\theta_P - \theta_Q)$ and $\sinh^2(\theta_Q - \theta_P)$), as well as exact tensorization of $E_{\mathrm{cond}}, s_{\mathrm{cond}}, \sigma_{\mathrm{cond}}$ versus strict non-tensorization of $s_{\mathrm{Han}}$ are proved in `attempts/distributed-hypothesis-testing-exponent/2026-12-06-gemini-4-neon-zero-rate-slope.md`.
+- **Independent null (testing against dependence): saturation rate and deficit (2026-12-08).** Wu and Watanabe (arXiv:2608.24403, v2 Oct 2026, unrefereed) show that Han's bound is exact when $P_{XY}=P_X\times P_Y$; it also follows from Han (1987) and the conditional-rate converse, because $I(U;X|Y)=I(U;X)$ there. Lean checks that the frozen `shaInnerBoundRaw` reduces to Han's bound in this case (`InfoTheory.PaperProofs.DhtIndependentNullBinning`). On arbitrary finite alphabets the exponent first reaches $D(P\|Q)$ at rate $H_P(Z)$, where $Z$ groups the letters $x$ with equal rows $Q_{Y|x}$. Just below that rate, $D-E^*(H_P(Z)-\delta)\sim a_*\delta/\log_2(1/\delta)$. Here $a_*$ is the smallest Jensen gap $\log_2\mathbb E_{P_Y}\Lambda-\mathbb E_{P_Y}\log_2\Lambda$ over ratios $\Lambda=Q_{Y|z'}/Q_{Y|z}$ of distinct rows. See `attempts/distributed-hypothesis-testing-exponent/2026-12-08-claude-opus-5-5-tad-saturation.md`.
 
 ## Formal statement and certificate
 
@@ -59,6 +60,14 @@ Posed by Ahlswede and Csiszár (1986) as the multiterminal generalization of the
   - **regression:** `E*(R, P, P) = 0` (`dhtOptimalExponent_self`), the Stein value `D(P‖P) = 0`;
   - `E_SHA ≥ 0`, together with its raw version.
 - Not certified: SHA achievability, the Ahlswede–Csiszár testing-against-independence formula, and `E_SHA(R, P, P) = 0`.
+
+## Literature and scope audit
+
+The frozen proposition assumes strictly positive laws on $\{0,1\}^2$, one encoding link with positive rate and Stein testing. The three cases of the external v3 theorem give exact formulas achievable by SHA, with time sharing where required. The frozen inner bound already includes time sharing. Zero-rate, support-boundary and larger-alphabet cases fall outside these quantifiers. SHA already fails for some larger-alphabet instances, so the remaining general problem is to characterize the exponent.
+
+[Wen–Gohari–Wigger v3](https://arxiv.org/abs/2608.23465v3)
+
+[Audit record](../attempts/distributed-hypothesis-testing-exponent/2026-12-05-sol-lit-audit.md)
 
 ## References
 

@@ -1,0 +1,453 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Undecidability of Strict Linear Information Inequalities, Exact Matroid-Face Penalties, and Uniform Hierarchy-Collapse Equivalences},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Information inequalities, entropy cone, undecidability, matroids, Vamos matroid, arithmetical hierarchy, Zhang-Yeung inequality, dual cone interior}
+}
+
+% IEEEtran native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\Gstar}{\Gamma^*}
+\newcommand{\Gbar}{\overline{\Gamma^*}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\si}{\operatorname{si}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\IIP}{\mathsf{IIP}}
+\newcommand{\SIIP}{\mathsf{SIIP}}
+\newcommand{\SIIPSh}{\mathsf{SIIP}_{\mathrm{Sh}}}
+\newcommand{\UPP}{\mathsf{UPP}}
+\newcommand{\TightSh}{\mathsf{Tight}_{\mathrm{Sh}}}
+\newcommand{\AMEM}{\mathsf{AMEM}}
+\newcommand{\ACII}{\mathsf{ACII}}
+\newcommand{\WP}{\mathrm{WP}}
+\newcommand{\ZY}{\mathrm{ZY}}
+
+\title{Undecidability of Strict Linear Information Inequalities, Exact Matroid-Face Penalties, and Uniform Hierarchy-Collapse Equivalences}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; formal Lean~4 verification of the main results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/strict-linear-iip-undecidability.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Strict Linear Information Inequalities and Matroid-Face Penalties}{Strict Linear Information Inequalities and Matroid-Face Penalties}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+While decidability of the weak Linear Information Inequality Problem ($\mathsf{IIP}$, membership in the closed dual entropy cone $C_n := (\overline{\Gamma^*_n})^* \in \Pi_1^0$) remains open, we establish a sharp complexity and structural theory for its strict counterpart: Strict $\mathsf{IIP}$ ($\mathsf{SIIP}$), testing membership in $\operatorname{int}(C_n)$—equivalently, whether $c \cdot h \ge \varepsilon H([n])$ for some $\varepsilon > 0$. For every connected matroid $M$ of rank $r \ge 1$ on $[n]$ ($n \ge 2$), we construct a purely Shannon-type face functional $P_M \in \Gamma_n^* \cap \mathbb{Z}^{2^n-1}$ satisfying the dimension-free Hoffman stability bound $\|h - \operatorname{rank}_M/r\|_\infty \le r P_M(h)$ on $\Gamma_n \cap \{h([n])=1\}$, dualizing $\operatorname{rank}_M \notin \overline{\Gamma^*_n}$ to $P_M \in \operatorname{int}(C_n)$ and to $\exists \lambda \in \mathbb{N}_{\ge 1}$ with $\lambda P_M - e_{[n]} \in C_n$. Coupled with an exact disjoint-sum identity $\mu_N(\sum_i P_i) = \min_i \mu_{n_i}(P_i)$, this yields an unconditional computable many-one reduction from rank-at-most-$3$ matroid almost-entropic non-membership conjunctions to Shannon-type $\mathsf{SIIP}$ ($\mathsf{SIIP}_{\mathrm{Sh}}$). Conditioned on Yashfe's reduction from K\"uhne--Yashfe's torsion-free sofic group word problem, $\mathsf{SIIP}$, $\mathsf{SIIP}_{\mathrm{Sh}}$, and existential penalizability are undecidable and outside $\Pi_1^0$, Shannon-type tightness is undecidable and outside $\Sigma_1^0$, and the minimal penalty $\lambda^*(M)$ grows faster than any computable function. We also prove a six-way uniform equivalence linking $\mathsf{SIIP} \in \Sigma_1^0$, $\mathsf{AMEM} \in \Pi_1^0$, uniform Hausdorff computability of the normalized entropy region, and $\mathsf{ACII} \in \Pi_2^0$, and give an exact integer certificate proving $12 P_{V_8}(h) - H([8]) \ge 0$ for the Vam\'os matroid $V_8$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Linear information inequalities, almost-entropic cone, dual cone interior, undecidability, matroid rank functions, Vam\'os matroid, Zhang--Yeung inequality, arithmetical hierarchy.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{lgorithmically} deciding whether a given linear combination of joint Shannon entropies $\sum_{\emptyset \ne S \subseteq [n]} c_S H(X_S) \ge 0$ holds for all finite discrete random variables $(X_1,\dots,X_n)$—the \emph{Linear Information Inequality Problem} ($\IIP$)—is one of the central open questions in information theory~\cite{Yeung1997,ZhangYeung1998,Yeung2008,AboKhamisEtAl2020}. Geometrically, letting $\Gstar_n \subset \R^{2^n-1}$ be the entropic region, $\Gbar_n$ its closure (a closed pointed convex cone), and $\Gamma_n \supseteq \Gbar_n$ the polyhedral polymatroid cone cut out by Shannon's elemental inequalities, $\IIP$ asks for membership in the closed dual cone $C_n := (\Gbar_n)^*$. Because invalid inequalities are witnessed by finite rational joint distributions, $\IIP$ lies in $\Pi_1^0$ (co-recursively enumerable)~\cite{AboKhamisEtAl2020}. Since Zhang and Yeung~\cite{ZhangYeung1998} discovered the first non-Shannon linear information inequality and Mat\'u\v{s}~\cite{Matus2007} proved that $\Gbar_n$ is non-polyhedral for every $n \ge 4$ (see also~\cite{DoughertyFreilingZeger2011}), deciding $\IIP$ has remained open.
+
+In contrast, several closely related decision problems on $\Gstar_n$ and $\Gbar_n$ have recently been proved undecidable. Li~\cite{Li2023} established undecidability of \emph{conditional} linear information inequalities ($P(h)=0 \implies Q(h)\ge 0$ on $\Gstar_n$) and conditional independence implication. On the primal side, building on their published work on entropic and almost multilinear representability of matroids~\cite{KuhneYashfe2026}, Yashfe~\cite{Yashfe2025} (in an unrefereed preprint) announced a computable reduction from the undecidable word problem of a finitely presented torsion-free sofic group to primal almost-entropic membership ($\operatorname{rank}_M \in \Gbar_n$) for rank-$3$ partial Dowling geometries.
+
+A natural question immediately arises: why does undecidability of conditional inequalities~\cite{Li2023} or primal matroid membership~\cite{Yashfe2025} not directly resolve weak unconditional $\IIP$? Two structural obstructions block naive penalization of $P(h)=0 \implies Q(h)\ge 0$ into $\lambda P(h) + Q(h) \ge 0$: (i) conditional inequalities valid on $\Gstar_n$ need not persist on the closure $\Gbar_n$, whereas unconditional linear inequalities cannot distinguish $\Gstar_n$ from $\Gbar_n$; and (ii) even on $\Gbar_n$, non-polyhedrality means that no computable penalty parameter $\lambda$ is known in advance.
+
+\subsection{Main Contributions and Positioning}\label{sec:contributions}
+
+Rather than attempting to guess a single penalty $\lambda$ beforehand, we analyze the exact topological trichotomy of any integer functional $c \in \Z^{2^n-1}$ relative to the dual cone $C_n = (\Gbar_n)^*$ through its support function $\mu_n(c) := \min_{h \in K_n} c \cdot h$ on the compact normalized slice $K_n := \{h \in \Gbar_n : h([n]) = 1\}$:
+\begin{itemize}
+\item \emph{Invalid:} $c \notin C_n \iff \mu_n(c) < 0$;
+\item \emph{Tightly valid (dual boundary):} $c \in \partial C_n \iff \mu_n(c) = 0$;
+\item \emph{Strictly valid (dual interior):} $c \in \Int(C_n) \iff \mu_n(c) > 0 \iff \exists \lambda \in \N,\; \lambda c - e_{[n]} \in C_n$.
+\end{itemize}
+This trichotomy isolates \emph{Strict $\IIP$} ($\SIIP := \{(n,c) : c \in \Int(C_n)\}$)—testing whether $c$ holds with a positive margin $\varepsilon H([n])$ (equivalently, whether $c$ is stably valid under small coefficient perturbations)—and its Shannon-type restriction $\SIIPSh$, together with Shannon-type tightness $\TightSh$ and existential unconditional penalizability $\UPP$. Table~\ref{tab:landscape} summarizes the resulting complexity landscape. Our four main contributions are:
+
+\begin{enumerate}
+\item \emph{Exact Shannon-type matroid-face functional $P_M$ and dimension-free Hoffman stability (Theorem~\ref{thm:face}):} For every connected matroid $M$ of rank $r \ge 1$ on $[n]$ ($n \ge 2$), we construct an explicit purely Shannon-type integer functional $P_M \in \Gamma_n^* \cap \Z^{2^n-1}$ whose zero locus in the polymatroid cone $\Gamma_n$ is \emph{precisely} the ray $\R_{\ge 0}\cdot \rank_M$, with the dimension-free quantitative bound
+\begin{equation}\label{eq:intro-hoffman}
+\bigl\|h - \tfrac{1}{r}\rank_M\bigr\|_\infty \le r\,P_M(h) \qquad \forall h \in \Gamma_n \text{ with } h([n])=1.
+\end{equation}
+This immediately dualizes primal almost-entropic non-membership $\rank_M \notin \Gbar_n$ to dual-cone interior membership $P_M \in \Int(C_n)$ and to the existence of a valid \emph{non-Shannon} unconditional inequality $\lambda P_M(h) - H([n]) \ge 0$.
+\item \emph{Exact disjoint-sum identity and unconditional reduction to $\SIIPSh$ (Theorem~\ref{thm:disjoint} and Corollary~\ref{cor:undecidable}):} For valid inequalities $P_1 \in C_{n_1}, \dots, P_k \in C_{n_k}$ on disjoint ground sets ($N = \sum_i n_i$), the disjoint sum $P = \sum_i P_i$ satisfies the exact support-function identity $\mu_N(P) = \min_{1 \le i \le k} \mu_{n_i}(P_i)$. Combining this with Theorem~\ref{thm:face} yields an \emph{unconditional} computable many-one reduction from any family of matroid almost-entropic non-membership conjunctions ($\forall i,\; \rank_{M_i} \notin \Gbar_{n_i}$) to $\SIIPSh = \UPP$ (Theorem~\ref{thm:disjoint}). Conditioned explicitly on Yashfe's unrefereed reduction~\cite{Yashfe2025} from the word problem of K\"uhne--Yashfe's torsion-free sofic group~\cite{KuhneYashfe2026}, Corollary~\ref{cor:undecidable} establishes that $\SIIP$, $\SIIPSh$, and $\UPP$ are undecidable and not in $\Pi_1^0$, $\TightSh$ and dual-boundary membership are undecidable and not in $\Sigma_1^0$, and the minimal non-Shannon penalty $\lambda^*(M) := \lceil 1/\mu_n(P_M)\rceil$ on non-almost-entropic rank-$3$ partial Dowling geometries is not bounded by any total computable function.
+\item \emph{Uniform six-way arithmetical-hierarchy collapse equivalence and $\ACII$ reduction (Theorem~\ref{thm:collapse}):} Unconditionally, $\SIIP \in \Sigma_2^0$ with symmetric one-quantifier jumps $\SIIP \in \Sigma_1^0(\IIP)$ and $\IIP \in \Pi_1^0(\SIIP)$, while almost-entropic conditional inequalities $\ACII$ reduce via compactness to $\forall m \exists \lambda\, (mQ + \lambda P + e_{[n]} \in \SIIP)$. Using an explicit M\"obius inversion on the Boolean lattice that certifies an $\ell_\infty$ interior ball of radius $(2^n-1)^{-2}$ inside $K_n$, we prove a uniform six-way computable equivalence between $\SIIP \in \Sigma_1^0$, $\AMEM \in \Pi_1^0$, existence of a uniformly r.e.\ complete system of valid rational inequalities, uniform computability of $\mu_n(c)$, uniform rational Hausdorff approximation of $K_n$ (equivalently computable rational-law or Chan--Yeung~\cite{ChanYeung2002} finite-group cutoffs), and uniform off-boundary $\IIP$ decidability—each implying collapse of $\ACII$ from $\Pi_3^0$ to $\Pi_2^0$. In particular, refuting any of $\SIIP \in \Sigma_1^0$, $\AMEM \in \Pi_1^0$, or $\ACII \in \Pi_2^0$ immediately refutes decidability of $\IIP$.
+\item \emph{Exact integer non-Shannon certificate for the Vam\'os matroid $V_8$ (Theorem~\ref{thm:vamos}):} Instantiating $P_M$ on the $8$-element rank-$4$ Vam\'os matroid $V_8$ ($\|P_{V_8}\|_1 = 465$), we exhibit an exact integer dual decomposition of $12 P_{V_8}(h) - H([8])$ into $4$ copies of the Zhang--Yeung inequality~\cite{ZhangYeung1998} plus $207$ elemental Shannon inequalities with nonnegative integer weights summing to $12\,664$, certifying $\mu_8(P_{V_8}) \ge 1/12$, $\lambda^*(V_8) \le 12$, and $\dist_\infty(v_{V_8}, K_8) \ge 1/5580$.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Decision-Problem Landscape for Linear Information Inequalities and the Almost-Entropic Cone}
+\label{tab:landscape}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Decision problem & Upper bound & Lower bound / hardness & Reference / status \\
+\midrule
+Weak unconditional $\IIP$ ($\mu_n(c)\ge 0$) & $\Pi_1^0$ & Open & \cite{AboKhamisEtAl2020}; open \\
+Conditional $\mathsf{CII}$ on $\Gstar_n$ & $\Pi_1^0$ & Undecidable & Li~\cite{Li2023} \\
+Primal almost-entropic $\AMEM$ ($v\in\Gbar_n$) & $\Pi_2^0$ & Undecidable, $\notin\Sigma_1^0$ & Cond.\ on Yashfe~\cite{Yashfe2025} \\
+Almost-entropic conditional $\ACII$ & $\Pi_3^0$ & $\Pi_2^0$ if $\SIIP\in\Sigma_1^0$ & \cite{AboKhamisEtAl2020}; Thm.~\ref{thm:collapse} \\
+Strict $\SIIP$, $\SIIPSh$, $\UPP$ ($\mu_n(c)>0$) & $\Sigma_2^0$ ($\Sigma_1^0(\IIP)$) & Undecidable, $\notin\Pi_1^0$ & Thm.~\ref{thm:disjoint}; Cor.~\ref{cor:undecidable} (cond.~\cite{Yashfe2025}) \\
+Shannon tightness $\TightSh$ ($\mu_n(c)=0$) & $\Pi_2^0$ & Undecidable, $\notin\Sigma_1^0$ & Thm.~\ref{thm:disjoint}; Cor.~\ref{cor:undecidable} (cond.~\cite{Yashfe2025}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:prelim} establishes notation and proves the dual-cone trichotomy (Lemma~\ref{lem:trichotomy}). Section~\ref{sec:face} constructs the matroid-face functional $P_M$ and proves Theorem~\ref{thm:face}. Section~\ref{sec:reduction} proves the disjoint-sum identity and the unconditional reduction to $\SIIPSh$ (Theorem~\ref{thm:disjoint}), followed by the undecidability corollary conditioned on~\cite{Yashfe2025} (Corollary~\ref{cor:undecidable}). Section~\ref{sec:collapse} establishes the six-way uniform collapse equivalence and $\ACII$ reduction (Theorem~\ref{thm:collapse}). Section~\ref{sec:vamos} presents the exact integer certificate for $V_8$ (Theorem~\ref{thm:vamos}) and contrasting finite-field boundary certificates for $F_7$ and $F_7^-$. Section~\ref{sec:discussion} discusses the sofic-group obstruction to refuting $\IIP$ and open problems.
+
+\section{Preliminaries and the Dual-Cone Trichotomy}\label{sec:prelim}
+
+For an integer $n \ge 1$, let $[n]:=\{1,\dots,n\}$ and identify linear functionals on $\R^{2^n}$ with vectors $c \in \R^{2^n-1}$ indexed by nonempty subsets $\emptyset \ne S \subseteq [n]$ (because every polymatroid $h \in \Gamma_n$ satisfies $h(\emptyset)=0$, the coordinate $c_\emptyset$ does not affect validity). Let $e_{[n]} \in \R^{2^n-1}$ denote the standard basis vector corresponding to $H([n])$.
+
+Let $\Gstar_n \subset \R^{2^n-1}$ be the set of joint Shannon entropy vectors of $n$ finite-alphabet discrete random variables (in bits), $\Gbar_n$ its Euclidean closure, $\Gamma_n \supseteq \Gbar_n$ the polymatroid cone defined by monotonicity ($h(S)\le h(T)$ for $S\subseteq T$), submodularity ($h(S)+h(T)\ge h(S\cup T)+h(S\cap T)$), and $h(\emptyset)=0$, and $C_n := (\Gbar_n)^* = \{c\in\R^{2^n-1} : c\cdot h\ge 0\;\forall h\in\Gbar_n\}$ the closed dual cone of valid linear information inequalities. The Shannon-type dual cone is $\Gamma_n^* := \{c\in\R^{2^n-1} : c\cdot h\ge 0\;\forall h\in\Gamma_n\} \subseteq C_n$.
+
+Every nonzero $h \in \Gamma_n \setminus \{0\}$ satisfies $0 \le h(S) \le h([n])$ for all $S\subseteq [n]$ and $h([n]) > 0$ (by monotonicity and nonnegativity). Hence the normalized almost-entropic slice
+\[
+K_n := \bigl\{h \in \Gbar_n : h([n]) = 1\bigr\} \subseteq [0,1]^{2^n-1}
+\]
+is nonempty, compact, and convex, and $\Gbar_n = \R_{\ge 0}\, K_n$. For any $c \in \R^{2^n-1}$, define its \emph{support function}
+\begin{equation}\label{eq:mu-def}
+\mu_n(c) := \min_{h \in K_n} c \cdot h.
+\end{equation}
+
+\begin{lemma}[Dual-Cone Trichotomy]\label{lem:trichotomy}
+For every $n \ge 1$ and $c \in \R^{2^n-1}$:
+\begin{enumerate}
+\item $c \in \Int(C_n) \iff \mu_n(c) > 0 \iff \exists \lambda \in \N_{\ge 1},\; (\lambda c - e_{[n]}) \in C_n$;
+\item $c \in \partial C_n \iff \mu_n(c) = 0$;
+\item $c \notin C_n \iff \mu_n(c) < 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+If $c \in \Int(C_n)$, then $c - \varepsilon e_{[n]} \in C_n$ for some $\varepsilon > 0$, so $c\cdot h \ge \varepsilon$ for all $h \in K_n$, giving $\mu_n(c) \ge \varepsilon > 0$. Conversely, if $\delta := \mu_n(c) > 0$, then for every $c'$ with $\|c'-c\|_1 < \delta$ and every $h \in K_n \subseteq [0,1]^{2^n-1}$,
+\[
+c' \cdot h \ge c\cdot h - \|c'-c\|_1 \|h\|_\infty > \delta - \delta = 0,
+\]
+so the open $\ell_1$ ball $B_{\ell_1}(c,\delta)$ lies in $C_n$ and $c \in \Int(C_n)$. Moreover, setting $\lambda := \lceil 1/\delta\rceil \in \N_{\ge 1}$ gives $(\lambda c - e_{[n]})\cdot h \ge \lambda\delta - 1 \ge 0$ on $K_n$, hence $\lambda c - e_{[n]} \in C_n$; conversely, $\lambda c - e_{[n]} \in C_n$ with $\lambda \in \N_{\ge 1}$ forces $\mu_n(c) \ge 1/\lambda > 0$ (and $\lambda=0$ is impossible since $-e_{[n]}\cdot h = -1 < 0$ on $K_n$). Finally, if $\mu_n(c)=0$, then $c\in C_n$ while $\mu_n(c-\varepsilon e_{[n]}) = -\varepsilon < 0$ for all $\varepsilon > 0$, so $c \in \partial C_n$; if $\mu_n(c) < 0$, then $c \notin C_n$.
+\end{IEEEproof}
+
+\section{Exact Matroid-Face Functional and Dimension-Free Stability}\label{sec:face}
+
+Let $M$ be a matroid on ground set $[n]$ with rank function $\rank_M : 2^{[n]} \to \Z_{\ge 0}$ and basis family $\cB(M)$~\cite{Oxley2011}. Recall that $M$ is \emph{connected} if every two distinct elements $x, y \in [n]$ belong to a common circuit of $M$. When $n \ge 2$ and $M$ is connected, $M$ has no loops ($\rank_M(\{x\}) = 1$ for every $x \in [n]$), has rank $r := \rank_M([n]) \ge 1$, every singleton $\{x\}$ extends to at least one basis $B \in \cB(M)$, and $|\cB(M)| \ge 2$ (if $x\neq y$ lie in a circuit $C$, then $C\setminus\{x\}$ and $C\setminus\{y\}$ extend to distinct bases, or directly $B_x\neq B_y$ as below). Write $v_M := \rank_M / r \in \Gamma_n \cap \{h([n])=1\}$ for the normalized rank vector.
+
+\begin{theorem}[Exact Matroid-Face Functional and Dimension-Free Hoffman Stability]\label{thm:face}
+Let $M$ be a connected matroid of rank $r \ge 1$ on $[n]$ ($n \ge 2$). Define $P_M \in \Z^{2^n-1}$ by
+\begin{equation}\label{eq:pm-def}
+P_M(h) := \sum_{B \in \cB(M)} \Bigl(H([n]\mid B) + \sum_{x \in B} H(x) - H(B)\Bigr)
++ \sum_{\substack{F \text{ flat of } M \\ 1 \le \rank_M(F) < r,\; |F| > \rank_M(F)}} H(F \mid I_F),
+\end{equation}
+where $I_F \subseteq F$ is the lexicographically first basis of the flat $F$. Then:
+\begin{enumerate}
+\item[(a)] $P_M \in \Gamma_n^* \cap \Z^{2^n-1}$ is purely Shannon-type, $\|P_M\|_1 \ge |\cB(M)| \ge 2$, and $P_M(\rank_M) = 0$.
+\item[(b)] For every polymatroid $h \in \Gamma_n$ with $h([n]) = 1$,
+\begin{equation}\label{eq:hoffman}
+\|h - v_M\|_\infty \le r\,P_M(h).
+\end{equation}
+Consequently, $\{h \in \Gamma_n : P_M(h) = 0\} = \R_{\ge 0}\cdot \rank_M$, and
+\begin{equation}\label{eq:dist-sandwich}
+\frac{\mu_n(P_M)}{\|P_M\|_1} \le \dist_\infty(v_M, K_n) \le r\,\mu_n(P_M).
+\end{equation}
+\item[(c)] $\rank_M \notin \Gbar_n \iff P_M \in \Int(C_n) \iff \mu_n(P_M) > 0 \iff \exists \lambda \in \N_{\ge 1},\; (\lambda P_M - e_{[n]}) \in C_n$. Whenever $\rank_M \notin \Gbar_n$, every integer $\lambda \ge 1/\mu_n(P_M)$ makes $\lambda P_M(h) - H([n]) \ge 0$ a valid non-Shannon unconditional linear information inequality.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Every summand of~\eqref{eq:pm-def} is a nonnegative Shannon-type expression on $\Gamma_n$: $H([n]\mid B) = h([n])-h(B) \ge 0$ and $H(F\mid I_F) = h(F)-h(I_F) \ge 0$ follow from monotonicity (as $B \subseteq [n]$ and $I_F \subseteq F$), while $\sum_{x\in B} H(x) - H(B) \ge 0$ follows from repeated subadditivity. Hence $P_M \in \Gamma_n^* \cap \Z^{2^n-1}$. Because the coefficient of $H([n])$ in $P_M$ is exactly $|\cB(M)|$ (no flat $F$ has $\rank_M(F) = r$, so $F \neq [n]$ and $I_F \neq [n]$, and no basis $B$ can cancel the positive $+1$ contribution of $H([n]\mid B)$ except possibly if $B=[n]$, which cannot happen in a connected matroid on $n\ge 2$ elements since any two elements lie in a circuit, forcing $r \le n-1$), we have $\|P_M\|_1 \ge (P_M)_{[n]} = |\cB(M)| \ge 2$. At $h = \rank_M$, every basis $B$ satisfies $\rank_M(B) = r = \rank_M([n])$ and $\sum_{x\in B}\rank_M(\{x\}) = r$, and every flat $F$ satisfies $\rank_M(F) = \rank_M(I_F)$; hence $P_M(\rank_M) = 0$.
+
+\emph{Part~(b).} Let $h \in \Gamma_n$ satisfy $h([n])=1$, and set $\varepsilon := P_M(h) \ge 0$. For each basis $B \in \cB(M)$, define
+\[
+a_B := 1 - h(B) \ge 0, \qquad b_B := \sum_{x \in B} h(x) - h(B) \ge 0.
+\]
+Because every summand in~\eqref{eq:pm-def} is nonnegative on $\Gamma_n$, we have $a_B + b_B \le \varepsilon$ (hence $|b_B - a_B| \le \varepsilon$ and $1-\varepsilon \le h(B) \le 1$) for every $B \in \cB(M)$, and $a_{B_1} + b_{B_1} + a_{B_2} + b_{B_2} \le \varepsilon$ for any two distinct bases $B_1 \neq B_2$.
+
+\emph{Step 1 (Uniform singleton oscillation $|h(x)-h(y)|\le \varepsilon$).} Fix distinct $x, y \in [n]$. By connectivity of $M$, choose a circuit $C \supseteq \{x,y\}$. Then $C\setminus\{x\}$ is independent and contains $y$, so it extends to a basis $B_y \in \cB(M)$ with $y \in B_y$ and $x \notin B_y$. Because $C \subseteq B_y \cup \{x\}$, $C$ is the unique fundamental circuit of $x$ in $B_y \cup \{x\}$. Removing $y \in C$ breaks this unique circuit, so $B_x := (B_y \setminus \{y\}) \cup \{x\}$ is also a basis of $M$, distinct from $B_y$. Since $\sum_{u\in B} h(u) = h(B) + b_B = 1 - a_B + b_B$, we obtain
+\[
+h(x) - h(y) = \sum_{u \in B_x} h(u) - \sum_{u \in B_y} h(u) = (b_{B_x} + a_{B_y}) - (a_{B_x} + b_{B_y}).
+\]
+With $u := b_{B_x} + a_{B_y} \ge 0$ and $v := a_{B_x} + b_{B_y} \ge 0$, we have $u + v = a_{B_x} + b_{B_x} + a_{B_y} + b_{B_y} \le \varepsilon$, so $|h(x) - h(y)| = |u - v| \le \max(u,v) \le \varepsilon$.
+
+\emph{Step 2 (Singleton closeness $|h(x)-1/r|\le\varepsilon$).} Given $x \in [n]$, choose a basis $B = \{x_1,\dots,x_r\} \ni x$. By Step~1 and $\bigl|\sum_{j=1}^r h(x_j) - 1\bigr| = |b_B - a_B| \le \varepsilon$,
+\[
+|r\,h(x) - 1| \le \sum_{j : x_j \neq x} |h(x) - h(x_j)| + \Bigl|\sum_{j=1}^r h(x_j) - 1\Bigr| \le (r-1)\varepsilon + \varepsilon = r\varepsilon,
+\]
+so $|h(x) - 1/r| \le \varepsilon$ for every $x \in [n]$.
+
+\emph{Step 3 (All subsets $S \subseteq [n]$).} Write $k := \rank_M(S) \in \{0,1,\dots,r\}$.
+\begin{itemize}
+\item If $k = 0$: since $M$ is loopless, $S = \emptyset$ and $h(\emptyset) = 0 = v_M(\emptyset)$.
+\item If $k = r$: $S$ contains a basis $B \in \cB(M)$, so $1-\varepsilon \le h(B) \le h(S) \le h([n]) = 1$, giving $|h(S) - 1| \le \varepsilon \le r\varepsilon$.
+\item If $1 \le k \le r - 1$:
+  \begin{itemize}
+  \item \emph{Lower bound:} Let $I \subseteq S$ be a basis of $S$ ($|I|=k$) and extend $I$ to a basis $B = I \cup J$ ($|J|=r-k$). By monotonicity and subadditivity,
+  \[
+  h(S) \ge h(I) \ge h(B) - \sum_{y \in J} h(y)
+  \ge (1-\varepsilon) - (r-k)\Bigl(\frac{1}{r}+\varepsilon\Bigr)
+  = \frac{k}{r} - (r-k+1)\varepsilon \ge \frac{k}{r} - r\varepsilon,
+  \]
+  since $k \ge 1 \implies r - k + 1 \le r$.
+  \item \emph{Upper bound:} Let $F := \cl_M(S)$ be the flat spanned by $S$ (rank $k \in [1,r-1]$). If $|F|=k$, then $S=F$ is independent of size $k$, so $h(S) \le \sum_{x\in S} h(x) \le \frac{k}{r} + k\varepsilon \le \frac{k}{r} + r\varepsilon$. If $|F| > k$, then $H(F\mid I_F) = h(F) - h(I_F) \le \varepsilon$ appears in $P_M(h)$, so by monotonicity and subadditivity,
+  \[
+  h(S) \le h(F) = h(I_F) + H(F\mid I_F) \le \sum_{x \in I_F} h(x) + \varepsilon \le \frac{k}{r} + (k+1)\varepsilon \le \frac{k}{r} + r\varepsilon,
+  \]
+  since $k \le r - 1 \implies k + 1 \le r$.
+  \end{itemize}
+\end{itemize}
+Combining all cases yields~\eqref{eq:hoffman}. Setting $P_M(h)=0$ forces $h = v_M$ on $\Gamma_n \cap \{h([n])=1\}$, and by homogeneity $\{h \in \Gamma_n : P_M(h)=0\} = \R_{\ge 0}\cdot \rank_M$. Minimizing~\eqref{eq:hoffman} over $h \in K_n \subseteq \Gamma_n \cap \{h([n])=1\}$ yields $\dist_\infty(v_M, K_n) \le r\,\mu_n(P_M)$. Conversely, because $P_M(v_M)=0$, every $h \in K_n$ satisfies $\mu_n(P_M) \le P_M(h) = P_M(h - v_M) \le \|P_M\|_1 \|h - v_M\|_\infty$, yielding~\eqref{eq:dist-sandwich}.
+
+\emph{Part~(c).} Since $P_M \ge 0$ is continuous on compact $K_n$, $\mu_n(P_M)=0 \iff \exists h \in K_n,\; P_M(h)=0 \iff v_M \in K_n \iff \rank_M \in \Gbar_n$ (using Part~(b) and that $\Gbar_n$ is a cone). Thus $\rank_M \notin \Gbar_n \iff \mu_n(P_M) > 0$; the remaining equivalences follow from Lemma~\ref{lem:trichotomy}. Whenever $\rank_M \notin \Gbar_n$ and $\lambda \ge 1/\mu_n(P_M)$, we have $\lambda P_M - e_{[n]} \in C_n$, while $(\lambda P_M - e_{[n]})\cdot \rank_M = -r < 0$ on $\rank_M \in \Gamma_n$, proving $\lambda P_M - e_{[n]} \notin \Gamma_n^*$.
+\end{IEEEproof}
+
+\section{Disjoint-Sum Identity and Undecidability Reduction}\label{sec:reduction}
+
+We define four decision problems over $\bigcup_{n \ge 1}(\{n\} \times \Z^{2^n-1})$:
+\begin{align*}
+\SIIP &:= \bigl\{(n,c) : \mu_n(c) > 0\bigr\}, \\
+\SIIPSh &:= \bigl\{(n,c) \in \SIIP : c \in \Gamma_n^*\bigr\}, \\
+\UPP &:= \bigl\{(n,P) : P \in \Gamma_n^* \cap \Z^{2^n-1},\; \exists \lambda \in \N_{\ge 1},\; (\lambda P - e_{[n]}) \in C_n\bigr\}, \\
+\TightSh &:= \bigl\{(n,c) : c \in \Gamma_n^* \cap \Z^{2^n-1},\; \mu_n(c) = 0\bigr\}.
+\end{align*}
+By Lemma~\ref{lem:trichotomy}, $\SIIPSh = \UPP$ and $\TightSh = \{(n,c) : c \in \Gamma_n^* \cap \Z^{2^n-1}\} \setminus \SIIPSh$.
+
+\begin{theorem}[Exact Disjoint-Sum Identity and Unconditional Matroid-to-$\SIIPSh$ Reduction]\label{thm:disjoint}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Let $k \ge 1$ and $n_1,\dots,n_k \ge 1$, let $X^{(1)},\dots,X^{(k)}$ be pairwise disjoint ground sets with $|X^{(i)}|=n_i$ and $N := \sum_{i=1}^k n_i$, and let $P_i \in C_{n_i}$ ($1\le i\le k$). Then the disjoint sum $P(h) := \sum_{i=1}^k P_i(h|_{X^{(i)}})$ satisfies
+\begin{equation}\label{eq:disjoint-sum}
+\mu_N(P) = \min_{1 \le i \le k} \mu_{n_i}(P_i).
+\end{equation}
+In particular, $P \in \Int(C_N) \iff \forall i \in \{1,\dots,k\},\; P_i \in \Int(C_{n_i})$, and if $P_i \in \Gamma_{n_i}^*$ for all $i$, then $P \in \Gamma_N^*$.
+\item[(b)] Given any nonempty finite list $\cF = (M_1,\dots,M_k)$ of matroids of rank at most $3$ on finite ground sets $[n_1],\dots,[n_k]$, there is a computable procedure producing a pair $(N_{\cF}, P_{\cF})$ with $N_{\cF} \ge 1$ and $P_{\cF} \in \Gamma_{N_{\cF}}^* \cap \Z^{2^{N_{\cF}}-1}$ such that
+\begin{equation}\label{eq:uncond-reduction}
+\begin{aligned}
+\Bigl(\forall i \in \{1,\dots,k\},\; \rank_{M_i} \notin \Gbar_{n_i}\Bigr)
+&\;\Longleftrightarrow\; (N_{\cF}, P_{\cF}) \in \SIIPSh \\
+&\;\Longleftrightarrow\; (N_{\cF}, P_{\cF}) \in \UPP
+\;\Longleftrightarrow\; (N_{\cF}, P_{\cF}) \notin \TightSh.
+\end{aligned}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Set $m := \min_{1\le i\le k}\mu_{n_i}(P_i) \ge 0$. For the upper bound, fix any $j \in \{1,\dots,k\}$ and choose $h_j \in K_{n_j}$ attaining $\mu_{n_j}(P_j)$. Extend $h_j$ to $h \in \R^{2^N-1}$ by setting $h(S) := h_j(S \cap X^{(j)})$. Because adjoining deterministic zero-entropy variables on all blocks $X^{(i)}$ ($i \neq j$) preserves $\Gstar$ and hence $\Gbar$, we have $h \in \Gbar_N$ with $h([N]) = h_j(X^{(j)}) = 1$, so $h \in K_N$. Moreover, $h|_{X^{(i)}} = 0$ for all $i \neq j$, yielding $P(h) = P_j(h_j) = \mu_{n_j}(P_j)$. Thus $\mu_N(P) \le m$.
+
+For the lower bound, let $h \in K_N$. For each $i \in \{1,\dots,k\}$: if $h(X^{(i)}) = 0$, then monotonicity forces $h|_{X^{(i)}} = 0$, so $P_i(h|_{X^{(i)}}) = 0 = \mu_{n_i}(P_i)\,h(X^{(i)})$; if $h(X^{(i)}) > 0$, then $h|_{X^{(i)}}/h(X^{(i)}) \in K_{n_i}$ (since marginal restriction preserves $\Gbar$), so $P_i(h|_{X^{(i)}}) \ge \mu_{n_i}(P_i)\,h(X^{(i)})$. Summing over $i$ and using $m \ge 0$ together with subadditivity $\sum_{i=1}^k h(X^{(i)}) \ge h([N]) = 1$ yields
+\[
+P(h) = \sum_{i=1}^k P_i(h|_{X^{(i)}}) \ge \sum_{i=1}^k \mu_{n_i}(P_i)\,h(X^{(i)}) \ge m \sum_{i=1}^k h(X^{(i)}) \ge m,
+\]
+proving~\eqref{eq:disjoint-sum}. The interior characterization follows from Lemma~\ref{lem:trichotomy}, and $P_i \in \Gamma_{n_i}^* \;\forall i \implies P \in \Gamma_N^*$ is immediate.
+
+\emph{Part~(b).} Given $\cF = (M_1,\dots,M_k)$ with $\rank(M_i) \le 3$, execute the following computable algorithm:
+\begin{enumerate}
+\item First check whether any $M_i$ has rank $0$. If so, $\rank_{M_i} = 0 \in \Gstar_{n_i} \subseteq \Gbar_{n_i}$ (realized by deterministic constants), so the left-hand side of~\eqref{eq:uncond-reduction} is false; output the fixed non-strict Shannon-type instance $(1, 0) \notin \SIIPSh$. Otherwise, for each $i \in \{1,\dots,k\}$, compute the simplification $M'_i := \si(M_i)$ (deleting all loops and retaining one element per parallel class) on ground set $[n'_i]$ with $n'_i \ge 1$. Observe that $\rank_{M_i} \in \Gbar_{n_i} \iff \rank_{M'_i} \in \Gbar_{n'_i}$ (restriction deletes loops and parallel copies; conversely, adjoining deterministic constants for loops and identical copies for parallel elements preserves $\Gstar$ and $\Gbar$).
+\item Test whether any $M'_i$ has rank $r'_i \le 2$ or is disconnected.
+  \begin{itemize}
+  \item \emph{Degenerate branch:} Every simple matroid of rank $r' \in \{1,2\}$ is a uniform matroid $U_{r',n'}$, which is linearly representable over every finite field $\mathbb{F}_q$ with prime power $q \ge \max(2, n')$. Every disconnected simple rank-$3$ matroid splits as a direct sum $M'_i = M^{(1)} \oplus M^{(2)}$ of simple matroids of ranks $1$ and $2$, each linearly representable over a common finite field $\mathbb{F}_q$ (prime power $q \ge \max(2, n'_i)$), so their direct sum is linearly representable over $\mathbb{F}_q$. Linear representability over $\mathbb{F}_q$ yields $(\log_2 q)\,\rank_{M'_i} \in \Gstar_{n'_i}$ (via uniform random vectors in $\mathbb{F}_q^{r'_i}$ evaluated on the representing columns), and hence $\rank_{M'_i} \in \Gbar_{n'_i}$ by cone homogeneity. Thus if any $M'_i$ falls into this branch, the left-hand side of~\eqref{eq:uncond-reduction} is false; output $(1, 0) \notin \SIIPSh$.
+  \end{itemize}
+\item \emph{Generic branch:} Otherwise, every $M'_i$ is a connected simple rank-$3$ matroid on $n'_i \ge 4$ elements. Form $P_{M'_i} \in \Gamma_{n'_i}^* \cap \Z^{2^{n'_i}-1}$ via Theorem~\ref{thm:face} and output $(N_{\cF}, P_{\cF})$ where $N_{\cF} := \sum_{i=1}^k n'_i$ and $P_{\cF} := \sum_{i=1}^k P_{M'_i} \in \Gamma_{N_{\cF}}^* \cap \Z^{2^{N_{\cF}}-1}$.
+\end{enumerate}
+By Theorem~\ref{thm:face}(c) and Part~(a), in both branches~\eqref{eq:uncond-reduction} holds identically.
+\end{IEEEproof}
+
+We now record the undecidability consequences obtained by composing Theorem~\ref{thm:disjoint}(b) with Yashfe's reduction from the word problem of the torsion-free sofic group constructed by K\"uhne and Yashfe~\cite{KuhneYashfe2026}. Because~\cite{Yashfe2025} is currently an unrefereed preprint, we state this dependency explicitly.
+
+\begin{corollary}[Undecidability of $\SIIP$, $\UPP$, and $\TightSh$; Conditional on~\cite{Yashfe2025}]\label{cor:undecidable}
+Assume the reduction of Yashfe~\cite[Thm.~1 and Sec.~7.2]{Yashfe2025}: for the finitely presented torsion-free sofic group $G = \langle S \mid R \rangle$ with undecidable word problem $\WP(G) := \{w : w = 1 \text{ in } G\} \in \Sigma_1^0 \setminus \Pi_1^0$ established in K\"uhne and Yashfe~\cite[Thm.~2.11]{KuhneYashfe2026}, there is a computable map sending each word $w$ in $S^{\pm 1}$ to a finite nonempty list $\cF_w = (M_1,\dots,M_k)$ of rank-$3$ partial Dowling geometries such that $w \neq 1 \text{ in } G \iff \exists i \in \{1,\dots,k\},\; \rank_{M_i} \in \Gbar_{n_i}$. Then:
+\begin{enumerate}
+\item There is a computable many-one reduction $\WP(G) \le_m \SIIPSh = \UPP$ (and hence $\WP(G) \le_m \SIIP$), so $\SIIP$, $\SIIPSh$, and $\UPP$ are undecidable and not in $\Pi_1^0$ (not co-r.e.).
+\item There is a computable many-one reduction $\overline{\WP(G)} \le_m \TightSh$ (and hence to $\{(n,c) : c \in \partial C_n\}$), so $\TightSh$ and dual-cone boundary membership are undecidable and not in $\Sigma_1^0$ (not r.e.).
+\item On connected simple rank-$3$ matroids (in particular, the connected simple simplifications of the rank-$3$ partial Dowling geometries produced by $w \mapsto \cF_w$) with $\rank_M \notin \Gbar_n$, the minimal valid non-Shannon penalty $\lambda^*(M) := \lceil 1/\mu_n(P_M)\rceil$ in the canonical family $\lambda P_M - e_{[n]} \in C_n$ is not bounded above by any total computable function of $M$ (or of $n$).
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Composing $w \mapsto \cF_w$ with Theorem~\ref{thm:disjoint}(b) yields a computable map $w \mapsto (N_w, P_w)$ with $P_w \in \Gamma_{N_w}^* \cap \Z^{2^{N_w}-1}$ satisfying
+\begin{align*}
+w = 1 \text{ in } G &\;\Longleftrightarrow\; \forall i,\; \rank_{M_i} \notin \Gbar_{n_i} \\
+&\;\Longleftrightarrow\; (N_w, P_w) \in \SIIPSh = \UPP \;\Longleftrightarrow\; (N_w, P_w) \notin \TightSh.
+\end{align*}
+Since $\WP(G)$ is undecidable and r.e., we have $\WP(G) \notin \Pi_1^0$ and $\overline{\WP(G)} \notin \Sigma_1^0$, proving~(1) and~(2). For~(3), suppose a total computable function $B(M)$ satisfied $\lambda^*(M) \le B(M)$ for every connected simple rank-$3$ matroid $M$ arising from $\cF_w$ with $\rank_M \notin \Gbar_n$; replacing $B(M)$ by $\max(1, \lceil B(M)\rceil)$ we may assume $B(M) \in \N_{\ge 1}$. Then $\rank_M \in \Gbar_n \iff (B(M)P_M - e_{[n]}) \notin C_n$ (if $\rank_M \in \Gbar_n$, then $(B(M)P_M - e_{[n]})\cdot v_M = -1 < 0$; if $\rank_M \notin \Gbar_n$, then $B(M) \ge \lambda^*(M)$ gives $B(M)P_M - e_{[n]} \in C_n$ by Theorem~\ref{thm:face}(c)). Because invalidity ($\overline{\IIP}$) is $\Sigma_1^0$~\cite[Thm.~7]{AboKhamisEtAl2020}, enumerating finite rational joint distributions violating $B(M)P_M(h) - H([n]) \ge 0$ would semidecide $\rank_M \in \Gbar_n$; dovetailing across $\cF_w$ (handling the degenerate branch directly as in Theorem~\ref{thm:disjoint}(b)) would place $\overline{\WP(G)} \in \Sigma_1^0$, a contradiction.
+\end{IEEEproof}
+
+\section{Uniform Arithmetical-Hierarchy Collapse Equivalences}\label{sec:collapse}
+
+Define the three standard decision problems across all $n \ge 1$:
+\begin{align*}
+\IIP &:= \bigl\{(n,c) \in \N_{\ge 1}\times \Z^{2^n-1} : \mu_n(c) \ge 0\bigr\} \in \Pi_1^0, \\
+\AMEM &:= \bigl\{(n,v) \in \N_{\ge 1}\times \Q_{\ge 0}^{2^n-1} : v \in \Gbar_n\bigr\} \in \Pi_2^0, \\
+\ACII &:= \bigl\{(n,P,Q) : P \in \Gamma_n^*\cap\Z^{2^n-1},\; Q \in \Z^{2^n-1}, \\
+&\qquad\qquad \forall h \in \Gbar_n,\; P(h)=0 \implies Q(h)\ge 0\bigr\} \in \Pi_3^0.
+\end{align*}
+We first construct an explicit, uniform $\ell_\infty$ interior ball inside the normalized slice $K_n$ via M\"obius inversion on the Boolean lattice.
+
+\begin{lemma}[Explicit M\"obius Interior Ball in $K_n$]\label{lem:mobius}
+For every $n \ge 1$, let $d := 2^n - 1$, $H_n := \{h \in \R^d : h([n]) = 1\}$, and for each nonempty $U \subseteq [n]$ let $b_U \in \Gstar_n \cap H_n \subseteq K_n$ be the single fair-bit entropy vector $b_U(S) := \ind\{U \cap S \neq \emptyset\}$. Define the barycenter $h_{\mathrm{int},n} := \frac{1}{d}\sum_{\emptyset\ne U\subseteq[n]} b_U \in K_n$ and radius $r_0(n) := d^{-2} = (2^n-1)^{-2}$. Then
+\begin{equation}\label{eq:mobius-ball}
+B_\infty\bigl(h_{\mathrm{int},n},\; r_0(n)\bigr) \cap H_n \;\subseteq\; \conv\{b_U : \emptyset\ne U\subseteq[n]\} \;\subseteq\; K_n.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For any $v \in H_n$ (using convention $v(\emptyset)=0$), the linear expansion $v = \sum_{\emptyset\ne U\subseteq[n]} \lambda_U b_U$ with $\sum_U \lambda_U = v([n]) = 1$ is equivalent to $1 - v(S) = \sum_{\emptyset\ne U\subseteq S^c} \lambda_U$ for every $S \subseteq [n]$. By M\"obius inversion on the Boolean lattice of subsets of $[n]$, this system has the unique solution
+\[
+\lambda_U(v) = \sum_{T \subseteq U} (-1)^{|U|-|T|}\bigl(1 - v([n]\setminus T)\bigr)
+= -\sum_{T \subseteq U} (-1)^{|U|-|T|} v([n]\setminus T) \qquad (\emptyset \ne U \subseteq [n]),
+\]
+since $\sum_{T\subseteq U}(-1)^{|U|-|T|} = 0$ for $U \neq \emptyset$. At $v = h_{\mathrm{int},n}$, uniqueness gives $\lambda_U(h_{\mathrm{int},n}) = 1/d$ for every $U$. For any $v \in H_n$, both $T = \emptyset$ (where $v([n]) = h_{\mathrm{int},n}([n]) = 1$) and $T = [n]$ (where $v(\emptyset) = h_{\mathrm{int},n}(\emptyset) = 0$) cancel identically in the difference:
+\[
+\lambda_U(v) - \lambda_U(h_{\mathrm{int},n})
+= -\sum_{\substack{\emptyset \ne T \subseteq U \\ T \neq [n]}} (-1)^{|U|-|T|}\bigl(v([n]\setminus T) - h_{\mathrm{int},n}([n]\setminus T)\bigr).
+\]
+This sum has at most $2^n - 2 = d - 1$ terms, each with coefficient $\pm 1$. Hence for every $v \in H_n$ with $\|v - h_{\mathrm{int},n}\|_\infty \le r_0(n) = d^{-2}$,
+\[
+\lambda_U(v) \ge \frac{1}{d} - (d-1)\frac{1}{d^2} = \frac{1}{d^2} > 0 \qquad \forall\,\emptyset\ne U\subseteq[n],
+\]
+certifying $v \in \conv\{b_U\} \subseteq K_n$.
+\end{IEEEproof}
+
+\begin{theorem}[Uniform Hierarchy-Collapse Equivalence and $\ACII$ Reduction]\label{thm:collapse}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every $n \ge 1$, $P \in \Gamma_n^* \cap \Z^{2^n-1}$, and $Q \in \Z^{2^n-1}$,
+\begin{equation}\label{eq:acii-red}
+\begin{aligned}
+(n,P,Q) \in \ACII
+&\;\Longleftrightarrow\; \forall m \in \N_{\ge 1},\; \exists \lambda \in \N,\; (n,\, mQ + \lambda P + e_{[n]}) \in \IIP \\
+&\;\Longleftrightarrow\; \forall m \in \N_{\ge 1},\; \exists \lambda \in \N,\; (n,\, mQ + \lambda P + e_{[n]}) \in \SIIP.
+\end{aligned}
+\end{equation}
+\item[(b)] Unconditionally $\SIIP \in \Sigma_2^0$, with symmetric one-quantifier jumps $\SIIP \in \Sigma_1^0(\IIP)$ and $\IIP \in \Pi_1^0(\SIIP)$. Moreover, the following six conditions are computably equivalent (uniformly across all $n \ge 1$):
+  \begin{enumerate}
+  \item $\SIIP \in \Sigma_1^0$;
+  \item $\AMEM \in \Pi_1^0$;
+  \item there exists a uniformly r.e.\ complete system $\cI \subseteq \bigcup_{n\ge 1}(\{n\}\times(C_n\cap\Q^{2^n-1}))$ of valid rational linear information inequalities cutting out $\Gbar_n$ for every $n \ge 1$;
+  \item $(n,c) \mapsto \mu_n(c)$ is uniformly computable on $\bigcup_{n\ge 1}(\{n\}\times\Q^{2^n-1})$;
+  \item $K_n$ admits uniform computable rational Hausdorff approximations: there is an algorithm outputting, on input $(n,\varepsilon) \in \N_{\ge 1}\times(\Q\cap(0,1))$, a finite set $F \subset K_n \cap \Q^{2^n-1}$ with $d_H^\infty(K_n,F) < \varepsilon$ (equivalently, a computable alphabet/denominator cutoff $N_{\mathrm{law}}(n,\varepsilon)$ for finite rational laws or a computable finite-group order cutoff $N_{\mathrm{grp}}(n,\varepsilon)$ for Chan--Yeung~\cite{ChanYeung2002} subgroup-index vectors whose normalized vectors $\varepsilon$-cover $K_n$);
+  \item uniform off-boundary $\IIP$ is decidable: there is an algorithm halting on every $(n,c) \in \N_{\ge 1}\times\Z^{2^n-1}$ with $\mu_n(c) \neq 0$ that accepts whenever $\mu_n(c) > 0$ and rejects whenever $\mu_n(c) < 0$ (behavior on $\mu_n(c)=0$ is unconstrained).
+  \end{enumerate}
+  Any of (1)--(6) implies $\ACII \in \Pi_2^0$.
+\item[(c)] If $\IIP$ is decidable, then (1)--(6) all hold and $\ACII \in \Pi_2^0$ (while, conditioned on Corollary~\ref{cor:undecidable}, $\SIIP \in \Sigma_1^0\setminus\Pi_1^0$ remains undecidable). Conversely, proving any of $\SIIP \notin \Sigma_1^0$, $\AMEM \notin \Pi_1^0$, or $\ACII \notin \Pi_2^0$ immediately proves that $\IIP$ is undecidable.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Fix $P \in \Gamma_n^* \cap \Z^{2^n-1}$ (the same semantic equivalence holds for any $P \in C_n \cap \Z^{2^n-1}$, since only $P \ge 0$ on $K_n$ is used) and $Q \in \Z^{2^n-1}$. Suppose $(n,P,Q) \in \ACII$, i.e., $P(h)=0 \implies Q(h)\ge 0$ on $K_n$. Fix any $m \in \N_{\ge 1}$ and set $S_m := \{h \in K_n : mQ(h) + 1/2 \le 0\}$. If $S_m = \emptyset$, then $\lambda = 0$ gives $\mu_n(mQ + e_{[n]}) \ge 1/2 > 0$. If $S_m \neq \emptyset$, then $S_m$ is compact and every $h \in S_m$ has $Q(h) \le -1/(2m) < 0$, forcing $P(h) > 0$. By compactness and continuity of $P$, $\delta_m := \min_{h\in S_m} P(h) > 0$. Let $-M_m$ be a lower bound for $mQ(h) + 1/2$ on $K_n$, and pick $\lambda \in \N$ with $\lambda\delta_m \ge M_m$. Then $mQ(h) + \lambda P(h) + 1/2 \ge 0$ on $S_m$ and likewise on $K_n\setminus S_m$, whence $\mu_n(mQ + \lambda P + e_{[n]}) \ge 1/2 > 0$ and $(n, mQ + \lambda P + e_{[n]}) \in \SIIP \subseteq \IIP$. Conversely, if $\forall m \ge 1\;\exists \lambda_m \in \N$ with $(n, mQ + \lambda_m P + e_{[n]}) \in \IIP$, then any $h \in K_n$ with $P(h)=0$ satisfies $mQ(h) + 1 \ge 0$ for all $m \ge 1$, hence $Q(h) \ge 0$, and by positive homogeneity $(n,P,Q)\in\ACII$.
+
+\emph{Part~(b).} By Lemma~\ref{lem:trichotomy}, $(n,c)\in\SIIP \iff \exists k\in\N_{\ge 1},\; (n, kc - e_{[n]})\in\IIP$, giving $\SIIP\in\Sigma_1^0(\IIP)$ and $\SIIP\in\Sigma_2^0$ (since $\IIP\in\Pi_1^0$). Conversely, $(n,c)\in\IIP \iff \forall k\in\N_{\ge 1},\; \mu_n(c) > -1/k \iff \forall k\in\N_{\ge 1},\; (n, kc + e_{[n]})\in\SIIP$, giving $\IIP\in\Pi_1^0(\SIIP)$.
+
+We now prove the uniform cycle `(1) => (4) => (3) => (2) => (5) => (4) <=> (6)` and `(4) => (1)`:
+\begin{itemize}
+\item \emph{$(1)\Rightarrow(4)$:} Given $(n,c) \in \N_{\ge 1}\times\Q^{2^n-1}$ with integer denominator $D \ge 1$ ($Dc \in \Z^{2^n-1}$) and rational $p/q$ ($q \ge 1$), $\mu_n(c) > p/q \iff (n, qDc - pDe_{[n]}) \in \SIIP$, so rational lower bounds to $\mu_n(c)$ are uniformly r.e.\ by~(1). Unconditionally, rational upper bounds are uniformly r.e.\ by enumerating finite rational joint distributions of positive joint entropy and computing rational enclosures of their normalized entropy vectors~\cite[Thm.~7]{AboKhamisEtAl2020}. Dovetailing both enumerations computes $\mu_n(c)$ to arbitrary precision.
+\item \emph{$(4)\Rightarrow(1)$:} Compute intervals $[a_k,b_k] \ni \mu_n(c)$ of width $< 2^{-k}$ and halt iff $a_k > 0$.
+\item \emph{$(4)\Rightarrow(3)$:} Set $\cI := \{(n,c) : n\ge 1,\; c\in\Q^{2^n-1},\; \mu_n(c) > 0\}$, uniformly r.e.\ by~(4). For any $h_0 \in \R^{2^n-1}\setminus\Gbar_n$, strict Hahn--Banach separation from the closed pointed convex cone $\Gbar_n = \R_{\ge 0} K_n$ yields $c_0 \in C_n$ with $c_0\cdot h_0 < 0$; setting $c := c_0 + \varepsilon e_{[n]}$ for sufficiently small $\varepsilon > 0$ preserves $c\cdot h_0 < 0$ while ensuring $\mu_n(c) \ge \varepsilon > 0$, and continuity gives a rational perturbation $\tilde c$ with $\tilde c\cdot h_0 < 0$ and $\mu_n(\tilde c) > 0$, so $(n,\tilde c)\in\cI$ separates $h_0$.
+\item \emph{$(3)\Rightarrow(2)$:} On input $(n,v) \in \N_{\ge 1}\times\Q^{2^n-1}$, enumerate $(n',c)\in\cI$ with $n'=n$ and halt iff $c\cdot v < 0$; completeness of $\cI$ semidecides $v \notin \Gbar_n$, placing $\AMEM \in \Pi_1^0$.
+\item \emph{$(2)\Rightarrow(5)$:} Given $n \ge 1$ and $\varepsilon \in \Q\cap(0,1)$, let $r_0 := r_0(n) = (2^n-1)^{-2}$ from Lemma~\ref{lem:mobius}, set $\alpha = \beta := \varepsilon/4$, and let $G$ be a finite rational grid on $[0,1]^{2^n-1}\cap H_n$ of $\ell_\infty$-mesh $\delta < \min(\varepsilon/4,\,\beta r_0)$. For each $x \in G$, put $x^{\mathrm{in}} := (1-\alpha)x + \alpha h_{\mathrm{int},n} \in H_n \cap \Q^{2^n-1}$ and race two procedures in parallel:
+  \begin{itemize}
+  \item \emph{Test A (unconditional interior semidecider):} Enumerate finite rational laws $p_1,p_2,\dots$ of positive joint entropy, compute rational approximations $\tilde h_i \in H_n$ (setting coordinate $[n]$ to $1$) with $\|\tilde h_i - \hat h(p_i)\|_\infty \le \eta_i$, and pull them inward to $q_i := (1-\theta_i)\tilde h_i + \theta_i h_{\mathrm{int},n} \in H_n \cap \Q^{2^n-1}$ with $\theta_i \in (0,1)$, $\theta_i \to 0$, and $\eta_i \le \frac{\theta_i}{1-\theta_i}r_0$. Because $h_{\mathrm{int},n} + \frac{1-\theta_i}{\theta_i}(\tilde h_i - \hat h(p_i))$ lies in $H_n$ at $\ell_\infty$ distance at most $r_0$ from $h_{\mathrm{int},n}$, rewriting
+  \[
+  q_i = (1-\theta_i)\hat h(p_i) + \theta_i\Bigl(h_{\mathrm{int},n} + \frac{1-\theta_i}{\theta_i}(\tilde h_i - \hat h(p_i))\Bigr)
+  \]
+  and invoking Lemma~\ref{lem:mobius} guarantees $q_i \in K_n$. Check by exact rational LP whether $x^{\mathrm{in}} \in \conv(\{b_U\}\cup\{q_1,\dots,q_N\})$ and halt if so. Density of normalized rational laws in $K_n$ and $\theta_i\to 0$ guarantee that Test~A halts whenever $x^{\mathrm{in}} \in \Int_{H_n}(K_n)$, and whenever it halts it certifies $x^{\mathrm{in}} \in K_n$.
+  \item \emph{Test B (exterior semidecider from~(2)):} Run the $\Sigma_1^0$ non-membership semidecider on $(n,x)$ (since $x \in H_n$, $x \notin \Gbar_n \iff x \notin K_n$).
+  \end{itemize}
+  For every $x \in G$: if $x \in K_n$, then Test~B never halts while $x^{\mathrm{in}} \in \Int_{H_n}(K_n)$ (by convexity and Lemma~\ref{lem:mobius}), so Test~A must halt; if $x \notin K_n$, Test~B must halt. Let $S \subseteq G$ be the points where Test~A halts first and output $F := \{x^{\mathrm{in}} : x \in S\} \subset K_n \cap \Q^{2^n-1}$. Conversely, for any $z \in K_n$, $z' := (1-\beta)z + \beta h_{\mathrm{int},n}$ satisfies $B_\infty(z',\beta r_0)\cap H_n \subseteq K_n$, so its nearest grid point $x \in G$ has $\|x-z'\|_\infty \le \delta < \beta r_0$, forcing $x \in K_n$, hence $x \in S$, and
+  \[
+  \|z - x^{\mathrm{in}}\|_\infty \le \|z-z'\|_\infty + \|z'-x\|_\infty + \|x-x^{\mathrm{in}}\|_\infty \le \beta + \delta + \alpha < \frac{3\varepsilon}{4} < \varepsilon.
+  \]
+  Thus $d_H^\infty(K_n,F) < \varepsilon$. (Equivalence with computable cutoffs $N_{\mathrm{law}}(n,\varepsilon)$ or $N_{\mathrm{grp}}(n,\varepsilon)$ follows directly from density of normalized rational-law and finite-group subgroup-index vectors in $K_n$~\cite{ChanYeung2002}: given $F$ at accuracy $\varepsilon/2$, search for a finite cutoff covering every point of $F$ within $\varepsilon/2$; conversely, enumerating laws or groups up to the cutoff at accuracy $\varepsilon/2$ and pulling their rational approximations slightly inward toward $h_{\mathrm{int},n}$ via Lemma~\ref{lem:mobius} yields $F \subset K_n \cap \Q^{2^n-1}$ within $\varepsilon$.)
+\item \emph{$(5)\Rightarrow(4)$:} Given $(n,c,\varepsilon)$, compute $F$ with $d_H^\infty(K_n,F) < \varepsilon/(\|c\|_1+1)$; then $|\mu_n(c) - \min_{x\in F} c\cdot x| < \varepsilon$.
+\item \emph{$(4)\Leftrightarrow(6)$:} $(4)\Rightarrow(6)$ isolates $\mu_n(c)$ to width $2^{-k}$ until $0$ is excluded. Conversely, given an off-boundary promise algorithm~(6), maintain a closed interval $[L,U] \ni \mu_n(c)$ initialized to $[-\|c\|_1,\|c\|_1]$ and run~(6) in parallel on $c - m_1 e_{[n]}$ and $c - m_2 e_{[n]}$ (after clearing rational denominators) at the trisection points $m_1 := L+(U-L)/3$ and $m_2 := L+2(U-L)/3$. Because $m_1 \neq m_2$, at least one satisfies $\mu_n(c - m_j e_{[n]}) = \mu_n(c) - m_j \neq 0$, so at least one run halts: accepting $c - m_j e_{[n]}$ implies $\mu_n(c) \ge m_j$ (replacing $L \leftarrow m_j$), while rejecting implies $\mu_n(c) \le m_j$ (replacing $U \leftarrow m_j$), contracting $U - L$ by at least a factor $2/3$ each step even if the halting query happened to sit on the boundary $\mu_n(c)=m_j$.
+\end{itemize}
+Finally, if~(1) holds, then~\eqref{eq:acii-red} (together with the decidable exact LP check $P \in \Gamma_n^*$) expresses $\ACII$ as $\forall m\in\N_{\ge 1}\;\exists \lambda\in\N\; (mQ + \lambda P + e_{[n]} \in \SIIP)$, which is $\forall\exists\Sigma_1^0 = \Pi_2^0$.
+
+\emph{Part~(c).} If $\IIP$ is decidable, then $\SIIP \in \Sigma_1^0(\IIP) = \Sigma_1^0$, so (1)--(6) and $\ACII\in\Pi_2^0$ hold immediately. The contrapositive yields the stated paths to refuting decidability of $\IIP$.
+\end{IEEEproof}
+
+\section{Exact Integer Non-Shannon Certificate for the Vam\'os Matroid \texorpdfstring{$V_8$}{V8}}\label{sec:vamos}
+
+To illustrate Theorem~\ref{thm:face} concretely, we instantiate $P_M$ on the smallest non-almost-entropic matroid, the $8$-element rank-$4$ Vam\'os matroid $V_8$, and contrast it with the Fano ($F_7$) and non-Fano ($F_7^-$) matroids. Label the ground set of $V_8$ as $\{0,1,\dots,7\}$ partitioned into four pairs $C=\{0,1\}$, $D=\{2,3\}$, $A=\{4,5\}$, and $B=\{6,7\}$, whose five dependent $4$-sets are $C\cup D$, $C\cup A$, $C\cup B$, $D\cup A$, and $D\cup B$ (leaving $A\cup B$ independent). Then $V_8$ is connected and simple of rank $4$, with $|\cB(V_8)| = \binom{8}{4}-5 = 65$ bases, $5$ non-independent proper flats (the five dependent $4$-sets, each of rank $3$), and $\|P_{V_8}\|_1 = 465$.
+
+Recall the Zhang--Yeung non-Shannon inequality~\cite{ZhangYeung1998}, valid on $\Gbar_8$:
+\begin{equation}\label{eq:zy}
+\ZY(h) := I(A;B) + I(A;CD) + 3I(C;D\mid A) + I(C;D\mid B) - 2I(C;D) \ge 0.
+\end{equation}
+On $\rank_{V_8}$, $\ZY(\rank_{V_8}) = 0 + 1 + 0 + 0 - 2(1) = -1 < 0$.
+
+\begin{theorem}[Exact Integer Dual Certificate for $V_8$ and Boundary Certificates for $F_7, F_7^-$]\label{thm:vamos}
+\leavevmode
+\begin{enumerate}
+\item[(a)] There exist $207$ nonnegative integer multipliers $\beta_e \in \Z_{\ge 0}$ (with $\sum_e \beta_e = 12\,664$) on elemental Shannon inequalities $s_e(h) \ge 0$ such that identically on $\R^{255}$,
+\begin{equation}\label{eq:vamos-cert}
+12\,P_{V_8}(h) - H([8]) = 4\,\ZY(h) + \sum_{e} \beta_e\, s_e(h).
+\end{equation}
+Consequently, $12\,P_{V_8}(h) - H([8]) \ge 0$ is a valid non-Shannon unconditional linear information inequality (taking value $-4$ on $\rank_{V_8} \in \Gamma_8$), certifying $\mu_8(P_{V_8}) \ge 1/12$, $\lambda^*(V_8) \le 12$, and $\dist_\infty(v_{V_8}, K_8) \ge 1/5580$.
+\item[(b)] For the Fano matroid $F_7$ and non-Fano matroid $F_7^-$, explicit uniform linear laws over $\mathbb{F}_2^3$ and $\mathbb{F}_3^3$ realize $(\log_2 2)\rank_{F_7}$ and $(\log_2 3)\rank_{F_7^-}$ in $\Gstar_7$, certifying $\mu_7(P_{F_7}) = \mu_7(P_{F_7^-}) = 0$ and $P_{F_7}, P_{F_7^-} \in \partial C_7$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Solving the dual linear program $\min\{\mathbf{1}^\top y : M^\top y = 12 P_{V_8} - e_{[8]},\; y \ge 0\}$ over the $1800$ elemental Shannon inequalities on $8$ variables together with $\ZY$ produces a basic feasible solution whose $208$ nonzero weights are exact nonnegative integers (all denominators equal to $1$): coefficient $4$ on $\ZY$ and $207$ integer coefficients summing to $12\,664$ on elemental Shannon inequalities. Exact integer verification across all $255$ nonempty subset coordinates confirms~\eqref{eq:vamos-cert} with zero residual (verified by reproducible exact integer code in the supplementary archive). Since $\ZY(h) \ge 0$ and $s_e(h) \ge 0$ hold on all of $\Gbar_8$, $12 P_{V_8}(h) - H([8]) \ge 0$ holds on $\Gbar_8$. This gives $\mu_8(P_{V_8}) \ge 1/12$, $\lambda^*(V_8) \le 12$, and by Theorem~\ref{thm:face}(b), $\dist_\infty(v_{V_8}, K_8) \ge \mu_8(P_{V_8})/\|P_{V_8}\|_1 \ge 1/(12\cdot 465) = 1/5580$. Evaluating at $\rank_{V_8} \in \Gamma_8$ gives $12 P_{V_8}(\rank_{V_8}) - \rank_{V_8}([8]) = -4 < 0$, proving non-Shannonness.
+
+\emph{Part~(b).} For $F_7$ ($|\cB|=28$, $7$ lines) and $F_7^-$ ($|\cB|=29$, $6$ lines), let $Z$ be uniform on $\mathbb{F}_2^3$ (resp.\ $\mathbb{F}_3^3$) and define $X_i := v_i^\top Z$ where $v_1,\dots,v_7$ are the $7$ nonzero vectors in $\{0,1\}^3$. For every subset $S \subseteq [7]$, $H(X_S) = (\log_2 q)\rank_{\mathbb{F}_q}(\{v_i : i \in S\}) = (\log_2 q)\rank_M(S)$ ($q=2$ for $F_7$, $q=3$ for $F_7^-$). Dividing by $3\log_2 q$ places $v_{F_7}, v_{F_7^-} \in K_7$, hence $\mu_7(P_{F_7}) = \mu_7(P_{F_7^-}) = 0$ and $P_{F_7}, P_{F_7^-} \in \partial C_7$ by Lemma~\ref{lem:trichotomy}.
+\end{IEEEproof}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+\subsection{The Sofic-Group Barrier to Refuting Decidability of Weak \texorpdfstring{$\IIP$}{IIP}}\label{sec:barrier}
+
+Theorem~\ref{thm:collapse}(c) reveals why group-theoretic reductions based on finitely presented \emph{sofic} groups~\cite{KuhneYashfe2026,Yashfe2025} cannot by themselves prove undecidability of weak $\IIP$. For any finitely presented group $G$, the word problem $\WP(G)$ is $\Sigma_1^0$, so its complement $\overline{\WP(G)}$ is $\Pi_1^0$. Consequently, reductions from $\WP(G)$ can place $\AMEM$ outside $\Sigma_1^0$ and $\SIIP$ outside $\Pi_1^0$, which remains completely consistent with $\AMEM \in \Pi_1^0$, $\SIIP \in \Sigma_1^0$, and even decidability of $\IIP$. Proving $\IIP$ undecidable via Theorem~\ref{thm:collapse}(c) would require separating $\AMEM$ from $\Pi_1^0$ (or $\SIIP$ from $\Sigma_1^0$), which in the group-theoretic setting appears closely linked to obstructions beyond sofic approximations.
+
+\subsection{Open Problems}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{Weak validity $\IIP$:} Does there exist an algorithm deciding $\mu_n(c) \ge 0$ on $\bigcup_{n\ge 1}(\{n\}\times\Z^{2^n-1})$? Our results narrow the gap: weak validity $\IIP$ lies in $\Pi_1^0$, while strict validity $\SIIP$ lies in $\Sigma_2^0$ and (conditioned on~\cite{Yashfe2025}) is already undecidable and outside $\Pi_1^0$.
+\item \emph{Exact arithmetical level of $\SIIP$ and $\AMEM$:} Does hierarchy collapse $\SIIP \in \Sigma_1^0$ (equivalently $\AMEM \in \Pi_1^0$ and uniform Hausdorff computability of $K_n$) hold, or does it fail (which would immediately refute decidability of $\IIP$)?
+\item \emph{Fixed-$n$ strict validity:} For fixed $n = 4$, is $\SIIP_4$ decidable or in $\Sigma_1^0$? The reduction of Theorem~\ref{thm:disjoint}(b) requires unbounded $n$.
+\end{enumerate}
+
+\begin{remark}[Verification Status]\label{rem:verification}
+The M\"obius inverse identity of Lemma~\ref{lem:mobius} ($n \le 5$), the Hoffman stability bound of Theorem~\ref{thm:face}, the disjoint-sum identity of Theorem~\ref{thm:disjoint}(a), and the $208$-term exact integer certificate~\eqref{eq:vamos-cert} of Theorem~\ref{thm:vamos} (with $0/255$ integer coordinate residuals) have been verified by reproducible exact-arithmetic scripts in the supplementary archive. Kernel-verified Lean~4 formalization of the main theorems is currently in progress.
+\end{remark}
+
+\section*{Acknowledgment}
+
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+This manuscript was prepared with the assistance of AI research agents under human direction and audited by independent AI referee agents; no separate human peer review was performed. The finite-certificate and algebraic sanity checks are backed by reproducible exact-arithmetic scripts, while formal Lean~4 verification of the main theorems is in progress.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

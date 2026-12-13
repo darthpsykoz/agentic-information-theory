@@ -1,12 +1,15 @@
 ---
 paper: correlated-quantum-metrology
-editorial_status: major-update
+editorial_status: t-it-ready
+verified: 2026-12-05
+paper_type: full-paper
+human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: quantum-info
-review_rounds: 2
-last_reviewed: 2026-12-03
-verdict_summary: "Lemma 1 and Theorem 1(a) are kernel verified. Theorem 1(b) has a physical tagged recovery and differentiated logical coherence limit. Its operational lower bound, part (c), and the spectral and multi-axis results remain."
-next_steps: "Use the recovered logical limits to establish the operational Ramsey lower bound, then prove spin squeezing and the endpoint limits."
+review_rounds: 3
+last_reviewed: 2026-12-05
+verdict_summary: "Verified as a Full Paper (25 pages) after independent coordinator Lean 4 replay (112/112 built modules leanchecker-verified, 44 public / 450 guarded declarations standard-axioms-only, zero external premises) and fresh-context adversarial refereeing: all six numbered results match Lean definitions verbatim."
+next_steps: "Verified. Zero blocking items remain."
 tags: [quantum-metrology, quantum-fisher-information, correlated-noise, quantum-error-correction, schur-hadamard, minimax-duality]
 ---
 
@@ -14,12 +17,18 @@ tags: [quantum-metrology, quantum-fisher-information, correlated-noise, quantum-
 
 ## Editorial Verdict
 
-- **Status:** `major-update` (partial proof coverage, detailed below)
-- **Target venue:** AI (Agentic) Trans. Inf. Theory (Regular Paper)
+- **Status:** `Verified as a Full Paper` (`t-it-ready`, `paper_type: full-paper`, 25 pages in 12pt single-column `IEEEtran`)
+- **Target venue:** AI (Agentic) Trans. Inf. Theory (Full Paper)
 - **Standalone compliance:** Zero codebase/catalog leakage verified programmatically across `main.tex` and `references.bib`; 17/17 BibTeX entries verified and cited; 226-word single-paragraph abstract with no displayed equations or `\ref`/`\cite`
+- **Coordinator Lean 4 replay (2026-12-05):** `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology` (7,037 jobs, trailing `run_cmd` axiom guard checking all 44 public + headline support declarations against `{propext, Classical.choice, Quot.sound}` passed, zero external cited premises) + independent `leanchecker` replay on all **112/112** built modules (`CorrelatedQuantumMetrology` + 111 Support modules) passed with exit code 0.
 - **Build check:** `tectonic -X compile main.tex` — 0 errors, 0 BibTeX warnings, 0 undefined refs/citations, 0 hyperref warnings, 0 overfull/underfull hboxes
 
 ## Round-by-Round Review Log
+
+### Round 3 (2026-12-05, independent fresh-context adversarial referee pass + coordinator Lean replay)
+- **Lean-to-paper content match (§1.6):** Unfolded definitions across `CorrelatedQuantumMetrology.lean` and 29 key Support files (`SLD`, `StinespringTangent`, `DiagonalDephasing`, `DephasingGaugeReduction`, `RecoveryKraus/Logical/State`, `RaisedCosine`, `SqueezedOperationalMemory`, `LocalizedBlockCovariance`, `PauliDistance/CovarianceEvolution/SyndromeRecovery`, `ProductPurification`, `AncillaFreePauli`, `LindbladSuperoperator/Operational`, `SpikyCovariance/Projection/Scaling`). Confirmed **6/6 MATCH** (Lemma 1, Theorem 1, Proposition 1, Theorem 2, Corollary 1, Proposition 2); 0 `sorry`/`axiom`/`unsafe` across all 113 Lean files; Remark 1 explicitly labelled "Not formally verified".
+- **Mathematical, numerical & standalone check:** Re-checked every proof line by line; independently re-ran `code/verify_theorems.py` (`ALL VERIFICATIONS PASSED`, Tables I–II and prose constants verified to printed precision); verified zero codebase leakage, 17/17 `.bib` entries cited, and honest §1.4 authorship/Acknowledgment.
+- **Disposition:** Verified (`t-it-ready`) (`paper_type: full-paper`, 25 pages).
 
 ### Round 2 (2026-12-01, independent fresh-context adversarial referee pass)
 - **Line-by-line proof audit:**
@@ -1179,3 +1188,632 @@ umbrella and `RecoverySchedule`, `RecoveryEntangledMemory`,
 and `RaisedCosineLimit`. The guard and all 236 explicit axiom reports
 were standard-only. The isolated site build and all 169
 frozen-statement locks passed.
+
+### Exact protected-memory product and operational variational transfer
+
+| Numbered result | Current Lean coverage | Verdict |
+|---|---|---|
+| Lemma 1 | `stinespringMUseAdaptive_information_le`, `parallelChannelWithAncilla_information_le`. | MATCH |
+| Theorem 1 | Parts (a) and (b), the attained integer-block branch, and the short-time ratio are verified. Part (c) has the exact physical bit-string product, its differentiated logical limit, the operational bound for every Hermitian variational trial on that limit, and the exact binomial Dicke ladder coefficient. The optimized raised-cosine trial and long-time ratio remain. | NONE |
+| Proposition 1 | Row-sum and scalar reductions verified. Invariant-block reduction and spectral comparison remain. | NONE |
+| Theorem 2 | Zero-amplitude criterion verified. Operator distance, multi-axis recovery and QFI bounds remain. | NONE |
+| Corollary 1 | Staggered covariance verified. The criterion and achievability use Theorem 2. | NONE |
+| Proposition 2 | Congruence kernel, line projection, box optimum and QFI coefficient remain. | NONE |
+
+`reflectionMemorySchedule_apply_logical` identifies the physical
+finite output in the original bit-string basis. The selected logical
+bit occupies the active tag and the remaining finite dimensions are
+retained as noiseless spectators. Repeating each slot contributes its
+correct conjugate coherence power to every bit-string matrix entry.
+The entrywise product and its derivative converge to the same
+frequency-rotating logical dephasing matrix from the finite spin
+moments. The exact exponent and attenuation are identified for every
+frequency, including the stated coefficient $-2\Gamma\tau$ per
+changed bit.
+
+`squeezedMemoryObjective_le_adaptiveSup` takes any normalized
+positive semidefinite memory input and any fixed Hermitian observable.
+It proves that its limiting variational objective is bounded by the
+operational supremum at the same frequency and total physical time.
+The argument pulls the decoder through the finite tangent, applies
+SLD data processing to the retained physical output, and passes the
+fixed observable through the entrywise state and derivative limits.
+This transfer requires no rank condition on the limiting state.
+
+The exact collective X ladder coefficient between shells $k$ and
+$k+1$ is $\sqrt{(K-k)(k+1)}/2$ in both directions, and nonadjacent
+shell entries vanish. The coefficient uses the adjacent binomial
+shell sizes and the number of eligible one-site flips. No literature
+premise was added.
+
+**Updated remaining effort.** Theorem 1 needs approximately 330–760
+Lean lines, and the paper as a whole approximately 3,080–5,360. The
+remaining squeezed-branch calculation evaluates the X tridiagonal
+matrix in the prepared cosine envelope, evaluates the Y second
+moment in the same state, and optimizes the Hermitian trial. The
+long-time ratio then uses Gram range and nullspace gauge choices.
+
+**Verification.** `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology`
+completed 6,897 jobs. Gated `lake env leanchecker` exited zero for the
+umbrella and `SLD`, `SLDLimit`, `RecoverySchedule`,
+`SqueezedPhysicalMemory`, `SqueezedMemoryLimit`,
+`SqueezedOperationalMemory`, and `SqueezedDickeLadder`. All 254
+explicit axiom reports and the guard were standard-only. The
+isolated site build and all 169 frozen-statement locks passed.
+
+### Complete correlated-dephasing theorem
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | `stinespringMUseAdaptive_information_le`, `parallelChannelWithAncilla_information_le` | MATCH |
+| Theorem 1(a–c) | (a) `variational_spinDual_isLeast`, `adaptive_spinDual_isLeast`, `variational_sandwich`, `spinGaussianParallelInformation_le`, `spinGaussianAdaptiveInformation_le`, `spinGaussian_fullGauge_infimum_eq_box`. (b) `reflectionRecoveryControl_iterate_encoded`, `reflectionEntangledMemoryStep_iterate_apply`, `finiteMemorySlotFactor_tendsto`, `spinProductProbe_projectedSignal`, `spinProductProbe_projectedJump`, `spinVariational_exists_maximizer`, `spinGaussianAdaptiveInformation_ramseyBlocks`, `spinGaussianAdaptiveInformation_ge_variational`, `spinGaussianAdaptiveInformation_unscaled_bounds`. (c) `raisedCosineMemoryState_X_normalized`, `raisedCosineMemoryState_Jy_variance_eq`, `raisedCosineVariance_lt`, `ramseyBlocks_exists_maximizer`, `spinGaussianAdaptiveInformation_squeezed_and_ramsey`, `spinGaussianAdaptiveInformation_short_time`, `spinGaussianAdaptiveInformation_long_time`. | MATCH |
+| Proposition 1 | `variational_constant_row_sum` and `localized_block_scalar`; invariant-block reduction and spectral comparison remain. | NONE |
+| Theorem 2 | `lambdaBox_zero_iff_in_column_sum` verifies the zero-amplitude criterion. Operator distance, multi-axis recovery, and operational QFI remain. | NONE |
+| Corollary 1 | `staggered_corollary_matrices`; the criterion and achievability still need Theorem 2. | NONE |
+| Proposition 2 | The congruence kernel, limiting line projection, box optimum, and operational coefficient remain. | NONE |
+
+The operational information value quantifies over every positive equal
+subdivision, finite retained noiseless ancilla dimension, normalized
+positive input, and fixed CPTP intermediate controls. The last control
+is the identity. The parallel definition uses one physical interrogation
+with the same unrestricted inputs. Each admissible value uses the SLD at
+the frequency in the theorem. An arbitrary finite set of noise columns
+represents the factor $A$, and the box and noise functions have
+denominator $1+4\gamma t\,w^\top AA^\top w$. The unscaled variant is
+separate. The recovered one-qubit step uses a tag qubit, preserves both
+diagonals, and converges on both conjugate off-diagonals with their
+frequency derivatives. Thus the recovery comparison holds on arbitrary
+initial logical matrices.
+
+The squeezed branch uses normalized states on $K=2J$ memory qubits.
+The $Y$-axis rotation and binomial Dicke normalization place the state
+in the symmetric physical subspace. The exact neighboring $X$ entries
+give the $\cos(\pi/(2L))$ limit. Its $Y$ second moment is the stated
+cosine-weighted sum, reindexed by $j=m+L$ with the vanishing endpoint
+included. Retaining only the second moment in the variational trial gives
+the exact same lower bound. The denominator increment
+$K(\exp(x/K)-1)\to x$ and the same-time finite schedules give the
+squeezed branch for every integer $L\ge 2$. The Ramsey branch is attained
+over positive integers. For the long-time limit, the nullspace argument
+gives a positive quadratic leading coefficient when the signal is outside
+the Gram range. In the Gram range an attained box direction reaches the
+linear coefficient, and the cosine fraction tends to one by first taking
+the time to infinity at fixed width, then increasing the width.
+
+**Manuscript corrections.** Proposition 1, items 2 and 3 now use
+asymptotic equivalence because both quantities grow linearly in time.
+In item 5, the proof now applies global sign symmetry to make the
+collective-block sum nonnegative before setting the first two weights
+to one. With a negative sum that substitution need not maximize the
+numerator. The proposition retains the same formulas and optimizers.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None in this package | No literature statement enters either theorem as a premise. | The two dual formulas, recovery, finite moment identities, and ratio limits are proved in Lean. | No cited or numeric row added. |
+
+**Remaining effort.** Approximately 2,750–4,600 Lean lines. Proposition 1
+needs 350–650 lines for reduction to the two invariant blocks and the
+spectral comparison. Theorem 2 needs 1,600–2,700 lines for the finite Pauli
+projection and optimal distance, product purification and syndrome
+recovery, and the general differentiated controlled semigroup. Its
+hardest dependency is the operational converse with the correct
+infinitesimal Kraus gauge and uniform remainder. Corollary 1 needs 180–350
+lines after Theorem 2 for the liminf equivalence and the staggered
+optimum. Proposition 2 needs 620–900 lines for the congruence kernel,
+asymptotic overlap/projection, clipped box optimum, and substitution of
+Theorem 2.
+
+**Verification.** `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology`
+completed 6,909 jobs. Individual gated `lake env leanchecker` calls exited
+zero for the umbrella and `SqueezedAchievability`,
+`SqueezedOperationalSpin`, `SqueezedRaisedCosineState`,
+`SqueezedRaisedCosineX`, `DephasingLongTimeGeometry`, and
+`DephasingLongTimeRatio` (under the
+`InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport` prefix).
+All 278 explicit `#print axioms` reports and the umbrella guard passed.
+Tectonic reported no errors, undefined references or citations, or
+overfull boxes. The isolated site build and all 169 frozen-statement
+locks passed.
+
+### Exact multi-axis Lindblad-span distance
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | `stinespringMUseAdaptive_information_le`, `parallelChannelWithAncilla_information_le` | MATCH |
+| Theorem 1 | All parts listed in the complete correlated-dephasing table above. | MATCH |
+| Proposition 1 | `variational_constant_row_sum`, `localized_block_scalar`; physical-regime and spectral comparisons remain. | NONE |
+| Theorem 2 | Part (a) is verified by `threePauli_spinLindblad_distance_isLeast` and `threePauli_covarianceLindblad_distance_isLeast`. Part (b) has the zero-amplitude column-space equivalence. The operational limit and part (c) remain. | NONE |
+| Corollary 1 | `staggered_corollary_matrices`; the operational coefficient uses Theorem 2(b). | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box optimum, and operational coefficient remain. | NONE |
+
+Part (a) minimizes the spectral operator norm over the Hermitian
+slice of the complex linear span generated by the identity, all
+physical jumps, and every ordered product of two jumps. The X–Y
+commutator is a full operator identity. Its off-site terms cancel,
+and `pauliMixedColumns_gram` identifies the Gram matrix of the
+on-site coefficient products with the Hadamard product of the two
+spatial Grams. The product-law witness averages the odd part of
+the diagonal with exact probability weights and has operator-dual
+norm at most one. It annihilates each generator at every feasible
+box weight and pairs with the Hamiltonian as its spatial dot
+product. The other inequality constructs an attained longitudinal
+gauge using finite-dimensional Hahn–Banach. Zero rates and zero
+ranks are included. Every real PSD covariance has a real square-root
+factor, and the distance is independent of the choice of factors.
+
+**Manuscript correction.** Only the off-code syndrome Kraus operators
+annihilate the code projector. The recovery also has the code projector
+as a Kraus operator, together with a trace-preserving completion on
+the unused orthogonal subspace. Treating every Kraus operator as
+annihilating the code would contradict trace preservation on code
+states. No stated result changed.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None in this package | No literature statement enters the distance theorem as a premise. | The norm estimate, span membership, attainment, and covariance identification are proved in Lean. | No cited or numeric row added. |
+| Manuscript recovery citation, with no Lean premise | E. Knill and R. Laflamme, [Phys. Rev. A 55, 900–911 (1997)](https://doi.org/10.1103/PhysRevA.55.900). Read the [authors' arXiv version, quant-ph/9604034v1, Theorems 3.2 and 3.5](https://arxiv.org/pdf/quant-ph/9604034). | Theorem 3.2 gives the exact recovery criterion for the specified error family, and Theorem 3.5 gives its syndrome-space characterization. The projected metrology limit is additional mathematics. | Scientific citation retained. Prove the finite recovery and derivative limit in Lean. |
+
+**Remaining effort.** Approximately 2,350–3,950 Lean lines.
+Theorem 2(b–c) needs 1,200–2,050 lines for the compressed product
+purification, orthogonalized leakage recovery, exact generator
+compression, and the operational converse. The hardest step is
+the frequency-tangent limit for the actual interleavings of a
+noncommuting semigroup and its infinitesimal Kraus gauge. A route is
+to use exactly trace-preserving Euler Kraus maps, refine each
+physical step, transfer convergence of states and tangents through
+the fixed controls, and apply Lemma 1 before taking the refinement
+limit. Proposition 1, Corollary 1, and Proposition 2 still need
+approximately 350–650, 180–350, and 620–900 lines respectively.
+
+**Verification.** `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology`
+completed 6,915 jobs. Gated `lake env leanchecker` exited zero for the
+umbrella and each changed support module `PauliSpan`, `PauliDistance`, and
+`PauliGram`. All 296 explicit `#print axioms` reports and the guard passed
+with standard axioms only. Tectonic reported no errors, undefined
+references or citations, or overfull boxes. The isolated site build and
+all 169 frozen-statement locks passed.
+
+### Finite product-purification code and leakage
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | `stinespringMUseAdaptive_information_le`, `parallelChannelWithAncilla_information_le` | MATCH |
+| Theorem 1 | All parts listed in the complete correlated-dephasing table above. | MATCH |
+| Proposition 1 | `variational_constant_row_sum`, `localized_block_scalar`; physical-regime and spectral comparisons remain. | NONE |
+| Theorem 2 | The exact part (a) operator distance and zero-amplitude criterion are verified. Part (c) now has the explicit tagged code, both product partial traces, the physical jump compressions and common positive leakage Gram matrix, and the zero off-diagonal entries of the complementary ancilla-free code for operators changing at most two sites. The ancilla-free diagonal checks, recovery channel, and operational conclusions remain. | NONE |
+| Corollary 1 | `staggered_corollary_matrices`; the operational coefficient uses Theorem 2(b). | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box optimum, and operational coefficient remain. | NONE |
+
+`boxPurification_partialTrace` and `reflectedBoxPurification_partialTrace`
+identify the reduced probe states exactly, including when arbitrary
+coordinates saturate. `productPurification_ancillary_qubits` counts only
+fractional coordinates plus the tag. `productPurificationCode_isometry`
+and `productPurificationCode_compression` prove the orthogonality and
+diagonal compression for every probe operator. The transverse
+condition used in the paper is equivalent to the vanishing individual
+error overlaps by `pauliMixed_scaled_kernel_iff_overlaps`. With that
+condition, `productPurificationCode_pauli_adjoint_pair_compression` and
+`productPurificationCode_leakage_gram_posSemidef` prove the exact
+Knill–Laflamme equations for the off-code errors. The latter identifies
+the scalar matrix as the Gram matrix of their first logical columns.
+The code can keep longitudinal signal and noise simultaneously.
+`spinPauliJump_support`, `pauliSupportAtMost_mul`, and
+`ancillaFreePauliCode_offdiag` verify why two-site errors cannot connect
+the complementary computational states at the saturated directions.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None in this package | The manuscript cites Knill and Laflamme; the finite identities here are proved directly. | The positive leakage matrix and Pauli compression are proved without a recovery-theorem premise. | No cited or numeric row added. |
+
+**Remaining effort.** Approximately 2,400–4,650 Lean lines. After the
+finite code, Theorem 2(b–c) needs roughly 1,250–2,750 lines. The next
+steps are to diagonalize its positive leakage matrix, normalize only
+positive-eigenvalue syndromes, complete their Kraus family on the unused
+subspace, and prove the recovered generator exactly. The hard step is
+convergence of the interleaved noncommuting channel with its frequency
+tangent, together with control of the infinitesimal Kraus gauge for the
+converse. Proposition 1 needs 350–650 lines, Corollary 1 needs 180–350
+after Theorem 2, and Proposition 2 needs 620–900.
+
+**Verification.** `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology`
+completed 6,923 jobs. Individual gated `lake env leanchecker` calls
+passed for the umbrella and `SpinProductCode`, `PauliSpan`,
+`PauliDistance`, `PauliGram`, `ProductPurification`,
+`ProductPurificationCompression`, `ProductPurificationLeakage`, and
+`AncillaFreePauli`. The guard and all 324 explicit axiom reports
+passed. The isolated site build and all 169 statement locks passed.
+
+### Exact syndrome recovery and generator (2026-12-04)
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | Both exact adaptive and parallel Stinespring bounds. | MATCH |
+| Theorem 1 | Full correlated-dephasing variational law, recovery, squeezed lower bound, and endpoint limits. | MATCH |
+| Proposition 1 | Row-sum and scalar reductions. Invariant-block reduction and spectral comparisons remain. | NONE |
+| Theorem 2 | Part (a), the zero-amplitude criterion, and part (c)'s tagged product code, fixed CPTP recovery, and exact recovered generator are verified. Operational convergence and QFI bounds, and the ancilla-free diagonal checks, remain. | NONE |
+| Corollary 1 | Staggered covariance verified. Dependence on Theorem 2(b) remains. | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box amplitude, and operational coefficient remain. | NONE |
+
+The matrix reconstruction and recovery are now exact at every box
+weight satisfying the transverse constraint. The nonzero leakage
+eigenvalues produce orthogonal isometries of the entire logical qubit;
+zero eigenvalues give identically zero mixed errors. The decoder includes
+the original code, all occupied syndromes, and the completion that sends
+the unused subspace to logical zero. The finite Kraus channel acts
+identically under reindexing and the readout preserves logical coherence.
+`productPurificationCode_has_recovery` takes arbitrary finite physical
+labeling, an arbitrary logical input matrix, and every operating
+frequency. One fixed decoder recovers the encoded state exactly and
+compresses the physical Lindblad generator to the claimed logical
+longitudinal Hamiltonian and dephasing dissipator. The transverse errors
+make zero contribution after the syndrome readout, and the coefficient of
+the retained dissipator is the sum of the squared longitudinal dot
+products. This is an operator-generator identity.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | Knill and Laflamme, Phys. Rev. A 55, 900–911 (1997), is cited in the paper as described in the source audit above. | The recovery, its complete Kraus identity, and the compressed generator are proved in Lean. | No cited or numeric row added. |
+
+**Remaining effort.** Approximately 2,150–4,000 Lean lines. Theorem 2
+needs approximately 1,000–2,100 additional lines for finite-output
+composition and differentiation of physical semigroups, ancilla-free
+boundary checks, the finite-time lower bound, and the Kraus-gauge
+converse. The hardest step is the operator-norm size of the gauged
+infinitesimal Kraus tangent under repeated physical refinement,
+including transfer to the operational QFI supremum. Proposition 1
+needs 350–650 lines. Corollary 1 needs 180–350 after Theorem 2, and
+Proposition 2 needs 620–900.
+
+**Verification.** The umbrella build completed 6,933 jobs. Gated
+kernel replays exited zero for the umbrella and SyndromeKraus,
+LeakageSyndromes, SyndromeChannel, RecoveredLindbladian, and
+PauliSyndromeRecovery. All 348 explicit axiom reports and the guard
+used only standard axioms. Tectonic found zero errors, undefined
+references or citations, and overfull boxes. The isolated site build
+and all 169 frozen-statement locks passed.
+
+### Physical recovery and its actual frequency tangent
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The exact adaptive and parallel bounds. | MATCH |
+| Theorem 1 | Full correlated-dephasing variational law, recovery, squeezed bound, and both time limits. | MATCH |
+| Proposition 1 | Row-sum and scalar reductions. Invariant-block and spectral comparisons remain. | NONE |
+| Theorem 2 | Part (a) and the column-space criterion are verified. The tagged code now has the exact recovered physical semigroup and actual frequency-derivative limit. The Ramsey QFI transfer and uniform converse, and the ancillary-free boundary identities, remain. | NONE |
+| Corollary 1 | Staggered covariance verified. The operational coefficient uses Theorem 2(b). | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box amplitude, and operational coefficient remain. | NONE |
+
+`matrixLindbladianCLM` represents the physical Lindblad form as an
+affine real continuous linear operator in frequency. The bounded
+matrix-space exponential has the exact time derivative in the master
+equation. `matrixOperatorCompression` is the fixed map taking a
+physical operator to its encoded and decoded action.
+`productPurificationCode_recoveredPhysicalStep_tendsto` invokes the
+proved compressed-exponential theorem with the exact generator
+identity. It identifies the limits of both the recovered state
+operators and their actual local frequency derivatives in operator
+norm, for every frequency and nonnegative total time. The same fixed
+decoder is used throughout.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | The compressed-exponential theorem and the two matrix generators are proved in Lean. | The frequency derivative is the derivative of the actual finite recovered operator. | No cited or numeric row added. |
+
+**Remaining effort.** Roughly 1,900–3,700 Lean lines. Theorem 2(b–c)
+needs roughly 750–1,800 additional lines for the logical Ramsey
+identification, physical QFI transfer, ancillary-free diagonal
+calculation, and the upper bound uniform over all controls. The
+hardest remaining dependency is the infinitesimal gauge bound for
+the normalized finite Kraus approximants and its application to the
+exact operational model. Proposition 1 still needs 350–650 lines.
+Corollary 1 and Proposition 2 need 180–350 and 620–900 lines,
+respectively.
+
+**Verification.** The umbrella build completed 6,953 jobs. Gated
+kernel replays passed for the umbrella, LindbladSuperoperator,
+RecoverySuperoperator, and PauliRecoveryLimit. All 360 explicit
+axiom reports and the guard used only standard axioms. Tectonic
+reported zero errors, undefined references or citations, and overfull
+boxes. The isolated site build and all 169 frozen-statement locks passed.
+
+### Physical state space, Ramsey evolution, and saturated code
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The exact adaptive and parallel bounds. | MATCH |
+| Theorem 1 | Full correlated-dephasing variational law, recovery, squeezed bound, and both time limits. | MATCH |
+| Proposition 1 | Row-sum and scalar reductions. Invariant-block and spectral comparisons remain. | NONE |
+| Theorem 2 | Part (a) and the zero-amplitude criterion are verified. The tagged and saturated codes have exact recovered Lindblad generators. The physical protocol and the closed-form Ramsey state and tangent are verified. The finite-output QFI estimate, uniform converse, and sequential-block bound remain. | NONE |
+| Corollary 1 | Staggered covariance verified. The operational coefficient uses Theorem 2(b). | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box amplitude, and operational coefficient remain. | NONE |
+
+`lindbladAdaptiveInformationValues` specifies the manuscript's actual
+operational set over all finite retained ancillas, all positive equal-step
+subdivisions, all mixed input states, and all fixed intermediate CPTP controls.
+`numberedLindbladEvolution_properties` proves that each exact finite-time
+step maps a density matrix to a density matrix using the limit of normalized
+Euler channels, and `lindbladControlledDensity_mat` applies this to every
+finite circuit. `numberedRecoveryOutput_readout` identifies the finite
+recovery circuit with the compressed power after the fixed last readout.
+`logicalDephasingEvolution_ramsey` and its derivative theorem identify the
+limiting logical density matrix and frequency tangent explicitly.
+
+`spinProductWeight_eq_indicator_of_saturated` identifies the product law
+at a box vertex. `ancillaFreePauliCode_compression_eq_tagged` proves equality
+of the two code compressions for every operator connecting strings that
+differ on at most two sites. `ancillaFreePauliCode_has_recovery` therefore
+obtains the same fixed CPTP recovery and logical generator at a saturated
+feasible direction with at least three probes and no retained ancilla.
+`pauliLindbladSpan_has_Hermitian_gauge` supplies exact Hermitian gauge
+coefficients for every Hermitian element of the full Pauli Lindblad span.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | The physical state-space preservation follows from the proved normalized Euler construction and its operator-norm limit. | The fixed controls and the logical Ramsey tangent are those of the actual frequency-dependent finite protocol. | No cited or numerical premise added. |
+
+**Remaining effort.** Roughly 1,700–3,350 Lean lines. Theorem 2(b–c) needs
+roughly 550–1,450 additional lines for data processing at the last readout,
+the uniform operational converse, and the sequential Ramsey schedule.
+The hardest dependency is converting the small-step gauge into a QFI
+bound uniform over the whole operational set. Proposition 1 needs
+350–650 lines, Corollary 1 needs 180–350, and Proposition 2 needs 620–900.
+
+**Verification.** The umbrella build completed 6,967 jobs. Gated kernel
+replays passed for the umbrella, SpinProductCode, AncillaFreePauli,
+LindbladGauge, PauliLogicalRamsey, PauliRecoveryProtocol,
+LindbladOperational, and LindbladPhysicalStates. The 376 explicit
+axiom reports and the guard used only standard axioms. All 169
+frozen-statement locks passed.
+
+### Physical Ramsey information and infinitesimal gauge
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The exact adaptive and parallel bounds. | MATCH |
+| Theorem 1 | Full correlated-dephasing variational law, recovery, squeezed bound, and both time limits. | MATCH |
+| Proposition 1 | Row-sum and scalar reductions. Invariant-block and spectral comparisons remain. | NONE |
+| Theorem 2 | Part (a), the zero-amplitude criterion, both code compressions and recoveries, and the decoded physical Ramsey QFI transfer are verified. The gauged Euler coefficients have their exact limits. Operational membership of the Ramsey schedule, the gauged finite-circuit bound and its limiting converse, and the sequential-block bound remain. | NONE |
+| Corollary 1 | Staggered covariance verified. The operational coefficient uses Theorem 2(b). | NONE |
+| Proposition 2 | Congruence kernel, limiting projection, box amplitude, and operational coefficient remain. | NONE |
+
+`matrixLindbladEvolution_reindex` identifies the actual semigroup under
+arbitrary finite basis changes. `norm_withNoiselessAncilla_le` proves
+operator-norm contractivity of the probe operator tensored with a finite
+noiseless identity. `lindbladAdaptiveInformationValues_bddAbove` applies
+the ungauged controlled physical limit to the full operational set.
+`numberedRecoveryRamseyReadout_tendsto` and
+`pauliRamsey_lower_of_physical_output_bounds` pass the actual recovered
+Ramsey state and frequency tangent through SLD data processing and the
+QFI lower-semicontinuity argument.
+
+`lindbladEulerGaugedKraus_complete`, `lindbladEulerGaugedKraus_apply`,
+and `lindbladEulerGaugedKraus_hasDerivAt` give an exactly equivalent
+Euler Kraus path and its derivative. The exact derivative Gram and
+connection factor out one power of the step duration.
+`lindbladEulerGaugeScaledAlpha_tendsto` and
+`lindbladEulerGaugeScaledBeta_tendsto` identify their limits at zero
+as the noise Gram and the residual Hermitian signal, respectively.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | The finite gauge is a proved unitary change of normalized Kraus operators. The finite semigroup estimate uses the proved Euler refinement. | The coefficients use the actual frequency derivative at the operating point. | No cited or numerical premise added. |
+
+**Remaining effort.** Roughly 1,520–3,050 Lean lines. Theorem 2(b–c)
+needs roughly 370–1,150 additional lines for operational membership, the
+physical finite gauged Stinespring estimate and its asymptotic application,
+and serial replay on noiseless registers. The remaining difficult step is
+combining the physically numbered Kraus dilation with the controlled
+refinement and the retained-ancilla-independent norms. Proposition 1
+needs 350–650 lines, Corollary 1 needs 180–350, and Proposition 2 needs
+620–900.
+
+**Verification.** The umbrella build completed 6,997 jobs. Gated kernel
+replays passed for the umbrella, LindbladAncilla, LindbladNumbering,
+LindbladOperationalBounds, LindbladEulerGaugeGram, LindbladEulerGaugePath,
+LindbladEulerGaugeLimit, PauliRamseyTransfer, and PauliRamseyQFI. The 398
+explicit axiom reports and the guard used only standard axioms. All 169
+frozen-statement locks passed.
+
+### Full multi-axis Schur–Hadamard theorem
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The exact adaptive and parallel Stinespring bounds. | MATCH |
+| Theorem 1 | Full correlated-dephasing variational law, actual recovery, squeezed bound, and both time limits. | MATCH |
+| Proposition 1 | `variational_constant_row_sum` and `localized_block_scalar`. The full localized matrix and spectral comparisons and the regime asymptotic wrappers remain. | NONE |
+| Theorem 2 | Part (a) `threePauli_spinLindblad_distance_isLeast` and `threePauli_covarianceLindblad_distance_isLeast`. Part (b) `threePauli_spin_adaptive_heisenberg`, `threePauli_covariance_adaptive_heisenberg`, and `lambdaBox_zero_iff_in_column_sum`. Part (c) `productPurificationCode_has_recovery`, `productPurificationCode_recoveredPhysicalStep_tendsto`, `ancillaFreePauliCode_has_recovery`, the tagged fractional-site ancilla count, and `threePauli_spin_adaptive_hybrid`. | MATCH |
+| Corollary 1 | The exact staggered covariance and amplitude are verified. The normalized sequence and the bare-GHZ operational wrappers remain. | NONE |
+| Proposition 2 | The congruence and kernel calculations lead to the exact projection and amplitude. Those calculations and the limiting wrappers remain. | NONE |
+
+`pauli_covariance_master_equation` identifies the factored jump path with
+the paper's covariance generator. The arbitrarily numbered physical
+Ramsey code belongs to the exact finite equal-step controlled protocol
+set. Its decoded state and tangent give the finite-time Heisenberg lower
+bound at an attained box optimizer in the joint kernel. The finite gauged
+Stinespring bound passes through Euler refinement with every fixed control
+and every mixed state. The uniform bound retains the probe operator norm
+and uses a single attained Hermitian gauge at every frequency and time.
+It gives both the exact long-time coefficient and the linear-in-time
+bound when the amplitude vanishes. Serial replay on noiseless registers
+adds the actual finite-output QFI. The integer choice using the ceiling
+of the longitudinal rate times four times the interrogation time gives
+the claimed `exp (-1)` factor, and the constrained hybrid objective attains
+its maximum.
+
+The manuscript now says explicitly that the staggered bare-GHZ example
+uses fixed syndrome recovery in the fast-recovery limit. The earlier
+phrase could be read as claiming that the GHZ preparation by itself
+reaches noiseless metrology without controls. The coefficient, time
+range, and zero retained ancilla claim are unchanged.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| No operational converse premise | Wan and Lasenby, Phys. Rev. Research 4, 033092 (2022), Eqs. (8), (10), and (17). | The paper's cited estimate concerns the continuum QFI derivative. Lean instead proves its needed finite-output consequence from unitary Kraus gauges, Stinespring information and the actual controlled refinement limit. | Proved without an external hypothesis. |
+| No coding premise | Knill and Laflamme, Phys. Rev. A 55, 900–911 (1997), author version quant-ph/9604034v1, Thms. 3.2 and 3.5. | The exact recovery uses physical CPTP Kraus maps constructed from the proved syndrome orthogonality and Kraus completeness. | Proved without an external hypothesis. |
+
+**Remaining effort.** Roughly 1,100–1,900 Lean lines for the remaining
+three numbered rows. Corollary 1 needs 150–300 lines for the normalized
+liminf and exact ancilla-free saturation. Proposition 1 needs 350–600 lines
+for the localized covariance and inverse quadratic-form certificate and the
+row-sum asymptotic wrappers. Proposition 2 needs 600–1,000 lines for the
+spiky covariance and kernel vector, orthogonal projection formula, box
+maximum, and substitution into the operational coefficient. The hardest
+isolated remaining step is matching the paper's inverse quadratic-form
+lower bound to the localized covariance at every positive interrogation time.
+
+**Verification.** The umbrella build completed 7,021 jobs. Gated kernel
+replays passed for the umbrella, LindbladEulerGaugePhysical,
+LindbladEulerGaugeConverse, LindbladOperationalConverse,
+PauliOperationalLower, PauliAsymptoticLower, PauliOperationalScaling,
+PauliAsymptoticConverse, PauliCovarianceEvolution, and PauliHybridBound.
+All 417 explicit axiom reports and the umbrella guard used only standard
+axioms. Tectonic reported zero errors, undefined references or citations,
+and overfull boxes. The isolated site build and 169 lock checks passed.
+
+### Exact two-Pauli corollary
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The original exact adaptive and parallel Stinespring statements. | MATCH |
+| Theorem 1 | The correlated-dephasing variational law, controlled lower bound, and both time limits. | MATCH |
+| Proposition 1 | Constant-row-sum formula and localized scalar optimum. The matrix optimizer and spectral inverse and regime-rate wrappers remain. | NONE |
+| Theorem 2 | Exact Schur–Hadamard distance, operational Heisenberg limit, zero-amplitude SQL, code, and hybrid bound. | MATCH |
+| Corollary 1 | `twoPauli_corollary_liminf_iff`, `twoPauli_covariance_corollary_liminf_iff`, `staggered_corollary_matrices`, `localTransversePauli_has_longitudinal_in_span`, and `staggered_ghz_exact_adaptiveInformation`. | MATCH |
+| Proposition 2 | The spiky covariance projection, amplitude, and limiting rates remain. | NONE |
+
+The coefficient divided by the square of the number of probes is
+exactly four times the squared normalized box amplitude in the inner
+time limit. Positivity of its outer liminf is equivalent to positivity
+of the normalized amplitude liminf. The staggered example's zero-ancilla
+input and recovery are represented on the probe space. A one-dimensional
+basis factor only embeds that same physical circuit into the operational
+supremum. The uniform zero-gauge upper bound and the exact recovered
+Ramsey limit coincide at `4 * N^2 * t^2`. The local transverse jumps span
+the longitudinal operator at each site by the Pauli commutator.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | The local HNLS obstruction is the proved commutator identity. | The physical zero-ancilla QFI and both liminf scopes use the exact state paths. | No cited or numerical premise added. |
+
+**Remaining effort.** Approximately 900–1,550 Lean lines across the two
+remaining numbered propositions. Proposition 1 needs the physical
+localized covariance optimizer and inverse estimate, plus the uniform
+constant-row-sum rate wrappers. Proposition 2 needs its exact congruence
+and Euclidean projection calculations and their scalar and operational
+rate consequences. The exact localized optimizer proof remains the
+longest individual dependency.
+
+**Verification.** The umbrella build completed 7,027 jobs. Gated kernel
+replays passed for the umbrella, PauliDistance, PauliLiminf,
+PauliOperationalLiminf, and PauliBareOperational. All 426 explicit axiom
+reports and the guard used only standard axioms. Tectonic reported zero
+errors, undefined references or citations, and overfull boxes. The isolated
+site build and 169 lock checks passed.
+
+### Exact spiky covariance proposition
+
+| Numbered result | Lean statement or verified component | Verdict |
+|---|---|---|
+| Lemma 1 | The exact adaptive and parallel Stinespring statements, including general mixed input and finite ancillary memory. | MATCH |
+| Theorem 1 | The correlated-dephasing variational law, controlled lower bound, and both time limits. | MATCH |
+| Proposition 1 | Constant-row-sum formula and localized scalar optimum. The matrix optimizer, spectral inverse, and regime-rate wrappers remain. | NONE |
+| Theorem 2 | Exact Schur–Hadamard distance, operational Heisenberg limit, zero-amplitude SQL, code, and hybrid bound. | MATCH |
+| Corollary 1 | The exact nested liminf criterion, staggered instance, recovered bare-GHZ equality, and local transverse span obstruction. | MATCH |
+| Proposition 2 | `spiky_covariance_pair`, `spikyCovariance_kernel_iff`, `spiky_schurHadamard_projection`, `spikyNormalizedProjection_tendsto`, `spiky_lambdaBox`, `spiky_adaptiveHeisenberg_limit`, `spikyAmplitude_isTheta_sqrt`, `spikyHeisenberg_coefficient_asymptotic`, and `spikyHeisenberg_coefficient_rates`. | MATCH |
+
+The two explicit covariances have unit diagonal and are positive
+semidefinite. The actual Schur–Hadamard kernel is the line through the
+diagonally rescaled vector. Its normalized Euclidean projection has the
+closed form in the paper and tends to `2/3`. The box optimum uses the same
+kernel and gives `1 + sqrt (2 N - 3)`. Every physical covariance
+factorization with positive transverse rates has the stated operational
+QFI limit. The coefficient's `8 N + O(sqrt N)` expansion, both
+`Theta` statements, and its `o(N^2)` rate use the dimension `N = n+1`.
+The pointwise formulas hold already for `N >= 2`.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| None added | The covariance congruence, Euclidean projection, box optimum, and asymptotic comparisons are proved. | The operational QFI identity uses the independently verified physical theorem. | No cited or numerical premise added. |
+
+**Remaining effort.** Approximately 250–450 Lean lines for Proposition 1
+alone. The exact localized block-noise forms and inverse action have been
+elaborated in a dedicated support module. The remaining proof connects
+them to the box maximum and gives the finite and long-time row-sum
+specializations and uniform critical scaling.
+
+**Verification.** The umbrella build completed 7,035 jobs. Gated kernel
+replays passed for the umbrella, SpikyCovariance, SpikyKernelValues,
+SpikyProjection, and SpikyScaling. All 439 explicit axiom reports and
+the umbrella guard used only standard axioms. Tectonic reported zero
+errors, undefined references or citations, or overfull boxes. The
+isolated site build and 169 lock checks passed.
+
+### Complete paper-to-Lean coverage
+
+These are all six numbered results in the manuscript. Each theorem uses the
+physical covariance and operational quantities through the same finite-dimensional
+state and tangent definitions.
+
+| Numbered result | Lean declaration or package | Verdict |
+|---|---|---|
+| Lemma 1 | `stinespringMUseAdaptive_information_le` and `parallelChannelWithAncilla_information_le`. | MATCH |
+| Theorem 1 | `spinGaussian_fullGauge_infimum_eq_box`, `spinGaussianAdaptiveInformation_unscaled_bounds`, `spinGaussianParallelInformation_le`, `spinGaussianAdaptiveInformation_squeezed_and_ramsey`, `spinGaussianAdaptiveInformation_short_time`, and `spinGaussianAdaptiveInformation_long_time`. | MATCH |
+| Proposition 1 | `variational_uniform_kernel`, `variational_uniform_independent_collective`, `variational_constant_row_sum`, `variational_uniform_row_sum_ratio`, `variational_uniform_critical_rate`, `localized_variational_exact`, and `localized_spectralSurrogate_lower`. | MATCH |
+| Theorem 2 | `threePauli_spinLindblad_distance_isLeast`, `threePauli_covarianceLindblad_distance_isLeast`, `threePauli_spin_adaptive_heisenberg`, `threePauli_covariance_adaptive_heisenberg`, `lambdaBox_zero_iff_in_column_sum`, the tagged and ancilla-free CPTP recovery declarations, and `threePauli_spin_adaptive_hybrid`. | MATCH |
+| Corollary 1 | `twoPauli_corollary_liminf_iff`, `twoPauli_covariance_corollary_liminf_iff`, `staggered_corollary_matrices`, `staggered_ghz_exact_adaptiveInformation`, and `localTransversePauli_has_longitudinal_in_span`. | MATCH |
+| Proposition 2 | `spiky_covariance_pair`, `spiky_schurHadamard_projection`, `spikyNormalizedProjection_tendsto`, `spiky_lambdaBox`, `spiky_adaptiveHeisenberg_limit`, `spikyAmplitude_isTheta_sqrt`, `spikyHeisenberg_coefficient_asymptotic`, and `spikyHeisenberg_coefficient_rates`. | MATCH |
+
+In Proposition 1 the critical-rate theorem assumes two-sided eventual
+comparisons of the row sum with the stated power of the dimension. Its
+comparison constants work uniformly for every positive time. The localized
+optimizer is a vector on the numbered probe basis with two entries equal
+to one and a constant positive fractional tail. The strict upper bound
+applies to the tail when the stated threshold is strict. The manuscript
+now makes this scope explicit. The spectral surrogate uses the actual
+matrix inverse on the same numbered basis and has the stated lower bound
+for every positive time. The collective contribution is the SQL scale
+of the row-sum regime.
+
+#### Cited hypotheses audit
+
+| Hypothesis | Published source | Faithful? | Action |
+|---|---|---|---|
+| General-outcome Cramér–Rao statement in the introduction | Braunstein and Caves, Phys. Rev. Lett. 72, 3439–3443 (1994), Eqs. (5), (6), (11)–(14), (17), (24), (28), and (32), pp. 3440–3442. | Yes, in the published differentiable model with a POVM density, local unbiasedness, and one repetition. | Retained for general outcomes. The finite-output information bound is proved in Lean. |
+| No external recovery premise | Knill and Laflamme, Phys. Rev. A 55, 900–911 (1997), authors' quant-ph/9604034v1, Thms. 3.2 and 3.5. | The cited recovery and syndrome criteria concern the specified error family. The differentiated sensing limit is separate. | Physical recovery and differentiation are proved in Lean. |
+| No external controlled-converse premise | Wan and Lasenby, Phys. Rev. Research 4, 033092 (2022), Eqs. (8), (10), and (17). | The published source bounds the continuum QFI derivative in its stated conventions. | The manuscript bound is proved from discrete Kraus gauges and the controlled state and tangent limit. |
+
+**Remaining effort.** No remaining formal proof for the six numbered
+results. The independent coordinator kernel replay and fresh referee
+pass remain. The separately labelled heuristic remark and illustrative
+floating-point benchmarks are outside the numbered coverage table.
+
+**Verification.** From `lean/`, `lake build InfoTheory.PaperProofs.CorrelatedQuantumMetrology`
+completed 7,037 jobs. The gated `lake env leanchecker` commands exited zero
+for `InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LocalizedBlockCovariance`
+and `InfoTheory.PaperProofs.CorrelatedQuantumMetrology`. All 450 explicit
+`#print axioms` reports and the umbrella guard used only standard axioms.
+`tectonic -X compile main.tex` reported zero errors, undefined references or
+citations, and overfull boxes. The leakage check, isolated `python3 build.py`,
+and `python3 scripts/verify_proof.py --check-lock` passed. The latter checked
+169 frozen files. The editorial status remains `major-update` for
+coordinator replay and independent referee review.

@@ -1,0 +1,408 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Two-Layer Exact 3/4-Kraft Extensions of Arbitrary Fix-Free Codes and an Arbitrarily Late Gap-Three Obstruction},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Fix-free codes, 3/4 conjecture, Kraft inequality, variable-length codes, de Bruijn graphs, reversible variable-length codes}
+}
+
+% IEEEtran native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Two-Layer Exact $3/4$-Kraft Extensions of Arbitrary Fix-Free Codes and an Arbitrarily Late Gap-Three Obstruction}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; formal Lean~4 verification of the main results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/fix-free-kraft-extensions.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Two-Layer Exact $3/4$-Kraft Extensions of Fix-Free Codes}{Two-Layer Exact $3/4$-Kraft Extensions of Fix-Free Codes}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The $3/4$-conjecture of Ahlswede, Balkenhol, and Khachatrian asserts that every length multiset with Kraft sum at most $3/4$ is realizable by a fix-free code. While settled for threshold $5/8$ and for at most three distinct lengths, exact-$3/4$ realizations with four or more lengths remain open. We develop a sharp theory of \emph{arbitrary-code two-layer extensions} at threshold $3/4$: given any finite $q$-ary ($q \ge 2$) fix-free code $C$ of max length at most $m \ge 1$, we append two layers of arbitrary integer counts $(r, s)$ at lengths $k < L$ with $K(C) + r q^{-k} + s q^{-L} \le 3/4$. First, via deterministic greedy filling of the prefix--suffix overlap matrix and exact quadratic minimization, we prove exact-$3/4$ extendability for all $q \ge 2$ across $3k/2 \le L \le 2k - m$, and for binary $L = 2k - 1$ ($k \ge 2m$) via $2 \times 2$ affine interpolation. Second, combining cyclic minimum-substring shifted windows with a de Bruijn shift-deficit bound, we prove binary adjacent-layer extension ($L = k + 1$) for $k \ge 2m + 2 + 2^{14} m^4 (1 + \lceil \log_2 m \rceil)$, and establish a $q$-ary fixed-gap dichotomy isolating $K(C) = 1/2$ as the sole locus of late obstructions. Third, we prove sharpness: an explicit $32$-word length-$6$ binary code ($K(C) = 1/2$) fails to extend at $(k, k+3)$ with counts $(1, 2^{k+1}-9)$ (Kraft sum $3/4 - 2^{-(k+3)}$) for all $k \ge 12$. Iterating our extensions yields unconditional exact-$3/4$ families with arbitrarily many distinct lengths.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Fix-free codes, $3/4$-conjecture, Kraft inequality, reversible variable-length codes, prefix--suffix overlap matrix, de Bruijn graphs.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{finite} set $C \subset \Sigma^+$ of distinct nonempty words over a $q$-ary alphabet $\Sigma$ ($|\Sigma| = q \ge 2$) is \emph{fix-free} (also called \emph{affix-free} or a \emph{reversible variable-length code}) if no codeword is a proper prefix of another and no codeword is a proper suffix of another. Because fix-free codes are simultaneously prefix-free and suffix-free, a stream of codewords can be instantaneously decoded in both forward and backward directions~\cite{AhlswedeBalkenholKhachatrian1996,YeYeung2001}. Writing $K(C) := \sum_{c \in C} q^{-|c|}$ for the Kraft sum of $C$, Kraft's inequality gives $K(C) \le 1$ as a necessary condition, while the simple binary length multiset $\{1, n, \dots, n\}$ with $2^{n-2}+1$ words of length $n \ge 2$ (Kraft sum $3/4 + 2^{-n}$) shows that no universal threshold strictly above $3/4$ can guarantee existence.
+
+Ahlswede, Balkenhol, and Khachatrian~\cite{AhlswedeBalkenholKhachatrian1996} conjectured that $K \le 3/4$ is universally sufficient for binary fix-free codes, and the natural $q$-ary extension asks whether $K \le 3/4$ suffices for every alphabet size $q \ge 2$ (see also Harada and Kobayashi~\cite{HaradaKobayashi1999} and Ye and Yeung~\cite{YeYeung2001}). Substantial progress over three decades has proceeded along two axes: universal Kraft thresholds below $3/4$, and exact-$3/4$ existence for restricted length structures. On the universal threshold side, Ahlswede \emph{et al.}~\cite{AhlswedeBalkenholKhachatrian1996} proved $1/2$, Yekhanin~\cite{Yekhanin2004} proved $5/8$ (with redundancy applications in~\cite{Savari2009,TabatabaeiYazdiEtAl2012}), and Khosravifard, Halabian, and Gulliver~\cite{KhosravifardHalabianGulliver2010} extended sub-$3/4$ thresholds to general $q$-ary alphabets. On the exact-$3/4$ side, Harada and Kobayashi~\cite{HaradaKobayashi1999} resolved at most two distinct lengths; Yekhanin~\cite{Yekhanin2001} (analyzed quantitatively in~\cite{AghajanKhosravifard2013}) and Kukorelly and Zeger~\cite{KukorellyZeger2005} established exact-$3/4$ conditions under strong multiplicity or initial-mass constraints; Deppe and Schnettler~\cite{DeppeSchnettler2005,DeppeSchnettler2006} analyzed extensions of specially balanced codes via regular de Bruijn subgraphs (see Schnettler's survey~\cite{Schnettler2007}); Congero and Zeger~\cite{CongeroZeger2023} proved the binary $3/4$-conjecture for all profiles with at most three distinct codeword lengths; and Gao and Shan~\cite{GaoShan2026} (in an unrefereed preprint) extended the three-distinct-lengths result to arbitrary $q \ge 2$.
+
+\subsection{Why Arbitrary-Code Two-Layer Extensions Matter—and Where They Break}\label{sec:motivation}
+
+A natural inductive mechanism for building exact-$3/4$ fix-free codes with four or more distinct lengths is \emph{arbitrary-code extension}: take \emph{any} already constructed fix-free code $C$ of maximum codeword length at most $m \ge 1$ and Kraft sum $p := K(C)$, and append new layers at lengths $k < L$ with arbitrary integer counts $r, s \ge 0$ satisfying $p + r q^{-k} + s q^{-L} \le 3/4$, without modifying $C$. Extending an arbitrary code by a \emph{single} sufficiently long layer ($k \ge 2m$) is elementary: the fraction of length-$k$ words compatible with $C$ is exactly $(1-p)^2 = (3/4 - p) + (1/2 - p)^2 \ge 3/4 - p$. Extending by \emph{two} overlapping layers $(k, L)$ with $k < L < 2k$, however, is far subtler:
+\begin{itemize}
+\item Even when $L \ge 3k/2$, uniform random sampling of $r$ words at length $k$ can fail to generate enough prefix--suffix overlap to leave $s$ compatible words at length $L$ (Remark~\ref{rem:sampling-fail}).
+\item When $L = k + d$ has a fixed gap $d$ and $K(C) = 1/2$, the spare Kraft margin $(1/2 - p)^2$ vanishes identically, so any extension theorem must extract a strictly positive overlap gain directly from the forbidden structure of $C$.
+\item Worse still, naive arbitrary-code extension is \emph{not} universally true at fixed gap $d$, as Schnettler's nearby-depth counterexamples~\cite{Schnettler2007} foreshadowed—leaving open whether sufficiently large $k$ always restores extendability.
+\end{itemize}
+
+\subsection{Main Contributions and Positioning}\label{sec:contributions}
+
+We establish a comprehensive theory of exact-$3/4$ two-layer extensions of arbitrary fix-free codes across both the large-overlap and fixed-gap regimes, together with a sharp structural obstruction at gap three. Table~\ref{tab:positioning} compares our guarantees against prior exact-$3/4$ results. Our five main contributions are:
+
+\begin{enumerate}
+\item \emph{Deterministic shared-block extension for $3k/2 \le L \le 2k - m$ over all $q \ge 2$ (Theorem~\ref{thm:shared-block}):} Organizing length-$k$ words into a prefix--suffix overlap matrix indexed by $M = q^{2k-L}$ blocks of length $b = 2k - L$, we replace random sampling by a deterministic \emph{row-and-column greedy block fill} over blocks eligible in both orientations, with balanced partial-block interpolation on the final block. An exact quadratic minimization shows $J(D) \ge 2ea - e^2$ for every $q \ge 2$, every $m \ge 1$, every fixed code $C$, and every integer count pair $(r, s)$ with $K(C) + r q^{-k} + s q^{-L} \le 3/4$.
+\item \emph{Binary one-bit overlap extension at $L = 2k - 1$ (Theorem~\ref{thm:one-bit}):} For $q = 2$, $k \ge 2m$, and $L = 2k - 1$ (where $b = 1 < m$ creates nonuniform $2 \times 2$ cell capacities), balanced selection up to $B = u^2 - |c_{01} - c_{10}|$ followed by affine single-cell filling proves the exact $3/4$ guarantee for all $C$ and all $(r, s)$.
+\item \emph{Binary adjacent-layer extension $L = k + 1$ with explicit threshold (Theorem~\ref{thm:adjacent}):} Combining a de Bruijn shift-deficit lower bound $\Delta = (u-\lambda)(u-\rho) \ge (up/j)^2$ (Lemma~\ref{lem:shift-deficit}) with a streamlined cyclic minimum-substring shifted-window construction (Proposition~\ref{prop:window}) and a direct shadow bound for small requests, we prove that every fixed binary fix-free code $C$ of max length $\le m$ extends at $(k, k+1)$ whenever $k \ge 2m + 2 + 2^{14} m^4 (1 + \lceil \log_2 m \rceil)$, including the critical boundary $K(C) = 1/2$.
+\item \emph{General $q$-ary fixed-gap dichotomy (Theorem~\ref{thm:fixed-gap}):} For fixed gap $d = L - k \ge 1$ over any $q \ge 2$, every code with $K(C) \neq 1/2$ (in particular, \emph{every} code over any odd alphabet $q \ge 3$) extends unconditionally for all sufficiently large $k \ge k_0(q, m, d)$. At the critical threshold $K(C) = 1/2$, uniform extendability holds for all sufficiently large $k$ whenever there exist a left-allowed and a right-allowed length-$m$ block whose allowed $d$-letter prepend and append counts satisfy $P(x) + S(y) \le q^d$.
+\item \emph{Arbitrarily late gap-three obstruction (Theorem~\ref{thm:obstruction}) and iterated multi-length families (Corollary~\ref{cor:iterated}):} Showing that the prepend/append condition of Theorem~\ref{thm:fixed-gap} cannot be dropped at $K(C) = 1/2$, we construct an explicit $32$-word length-$6$ binary code of Kraft sum $1/2$ that fails to extend with $r = 1$ word at length $k$ and $s = 2^{k+1}-9$ words at length $k + 3$ (Kraft sum $3/4 - 2^{-(k+3)}$) for \emph{every} $k \ge 12$. Finally, iterating Theorems~\ref{thm:shared-block}--\ref{thm:adjacent} on top of published base theorems~\cite{HaradaKobayashi1999,CongeroZeger2023} yields unconditional exact-$3/4$ families with four and arbitrarily many occupied lengths, including the concrete exact-$3/4$ profile $(4,5,10,15)$ and the critical-$1/2$ adjacent-layer family $(h_0, h_0+2, k, k+1)$ (for all $k$ above the explicit threshold~\eqref{eq:adj-threshold}) that escape previously published sufficient conditions.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Positioning Against Prior Exact-$3/4$ Fix-Free Code Realizability Results}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Alphabet & Distinct lengths / structure & Arbitrary fixed prefix $C$? \\
+\midrule
+Harada--Kobayashi~\cite{HaradaKobayashi1999} & All $q \ge 2$ & $\le 2$ distinct lengths & No (builds from scratch) \\
+Yekhanin~\cite{Yekhanin2001}; Kukorelly--Zeger~\cite{KukorellyZeger2005} & $q = 2$ & Restricted multiplicities / init.\ mass $\ge 1/2$ & No \\
+Deppe--Schnettler~\cite{DeppeSchnettler2005,DeppeSchnettler2006} & All $q \ge 2$ & Balanced/regular de Bruijn codes & Only specially balanced $C$ \\
+Congero--Zeger~\cite{CongeroZeger2023} & $q = 2$ & $\le 3$ distinct lengths & No (chooses short layer) \\
+Gao--Shan~\cite{GaoShan2026} (preprint) & All $q \ge 2$ & $\le 3$ distinct lengths & Single non-overlapping layer ($L\ge 2m$) \\
+\textbf{Thm.~\ref{thm:shared-block} (this paper)} & \textbf{All $q \ge 2$} & \textbf{Any $C$ + $(k, L)$, $3k/2 \le L \le 2k-m$} & \textbf{Yes (every $C$, all $r,s$)} \\
+\textbf{Thms.~\ref{thm:one-bit}, \ref{thm:adjacent}, \ref{thm:fixed-gap} (this paper)} & \textbf{$q=2$ / all $q$} & \textbf{$L=2k-1$; $L=k+1$; fixed gap $d$} & \textbf{Yes (sharp at $K=1/2$, Thm.~\ref{thm:obstruction})} \\
+\textbf{Cor.~\ref{cor:iterated} (this paper)} & \textbf{All $q \ge 2$} & \textbf{$\ge 4$ \& arbitrarily many lengths} & \textbf{Iterated exact-$3/4$ chains} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries and the Overlap-Matrix Framework}\label{sec:prelim}
+
+Fix an integer $q \ge 2$ and alphabet $\Sigma := \{0,1,\dots,q-1\}$. Let $C \subset \Sigma^+$ be a finite (possibly empty) fix-free code whose codewords all have lengths in $\{1,\dots,m\}$ for a given integer $m \ge 1$. Write $p := K(C) = \sum_{c\in C} q^{-|c|}$, $u := 1 - p$, and $e := 1/2 - p$ (so $u = 1/2 + e$). Given integers $1 \le k < L$ and nonnegative integers $r, s \ge 0$ satisfying
+\begin{equation}\label{eq:kraft-hyp}
+p + r q^{-k} + s q^{-L} \le \frac{3}{4},
+\end{equation}
+set $a := r q^{-k}$, $d := L - k \ge 1$, and $b := 2k - L = k - d$. Notice that $a \le 3/4 - p \le (1-p)^2 = u^2$ always holds because $u^2 - (3/4 - p) = (1/2 - p)^2 = e^2 \ge 0$.
+
+A length-$m$ string $x \in \Sigma^m$ is \emph{left-allowed} if no codeword $c \in C$ is a prefix of $x$, and \emph{right-allowed} if no codeword $c \in C$ is a suffix of $x$. Let $A \subseteq \Sigma^m$ and $B \subseteq \Sigma^m$ denote the sets of left-allowed and right-allowed length-$m$ blocks. Because $C$ is prefix-free and suffix-free, the cylinders of forbidden prefixes (resp.\ suffixes) are pairwise disjoint, so $|A| = |B| = u q^m$. For any $k \ge 2m$, the first $m$ and last $m$ letters of a length-$k$ word are disjoint, so the set $U \subseteq \Sigma^k$ of length-$k$ words compatible with $C$ (having prefix in $A$ and suffix in $B$) has exact density $|U| q^{-k} = u^2 \ge a$, guaranteeing that $|U| \ge r$.
+
+\begin{lemma}[Residual-Density and Overlap-Matrix Identities]\label{lem:overlap}
+Assume $k \ge 2m$ and $d = L - k \ge m$. For any subset $D \subseteq U$ of size $r = a q^k$, let $J(D)$ denote the fraction of words in $\Sigma^L$ whose length-$k$ prefix and length-$k$ suffix both belong to $D$.
+\begin{enumerate}
+\item[(a)] The density of words in $\Sigma^L$ compatible with $C \cup D$ equals
+\begin{equation}\label{eq:residual}
+u^2 - 2ua + J(D) = \left(\frac{3}{4} - p - a\right) + e^2 - 2ea + J(D).
+\end{equation}
+In particular, $C \cup D$ extends to $s$ additional length-$L$ words whenever $J(D) \ge 2ea - e^2$. If $e \le 0$ (i.e., $p \ge 1/2$), every choice of $D \subseteq U$ of size $r$ suffices.
+\item[(b)] If in addition $1 \le b = 2k - L \le k/2$, partition $U$ into an $M \times M$ matrix ($M := q^b$) indexed by $\Sigma^b \times \Sigma^b$, placing each $w \in U$ into cell $(w[0..b),\, w[k-b..k))$. Writing $R_z(S)$ and $T_z(S)$ for the number of words of $S \subseteq U$ in row $z$ and column $z$, respectively,
+\begin{equation}\label{eq:matrix-overlap}
+J(S) = q^{-L} \sum_{z \in \Sigma^b} R_z(S) T_z(S).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Because $L > k \ge 2m$, the density of length-$L$ words compatible with $C$ is $u^2$. Any word $w \in \Sigma^L$ whose length-$k$ prefix lies in $D \subseteq U$ automatically has its length-$m$ prefix in $A$; since $d = L - k \ge m$, its last $m$ letters are disjoint from its length-$k$ prefix, so it is compatible with $C$ with conditional probability $u$. Thus the prefix shadow of $D$ inside the $C$-compatible words of $\Sigma^L$ has density $ua$, and symmetrically the suffix shadow has density $ua$. Every word whose length-$k$ prefix and suffix both lie in $D$ automatically has its outer length-$m$ blocks in $A$ and $B$, so the intersection of the two shadows has exact density $J(D)$. Inclusion--exclusion gives~\eqref{eq:residual}, and $u^2 - 2ua = (3/4 - p - a) + e^2 - 2ea$ is an algebraic identity. When $e \le 0$, $2ea - e^2 \le 0 \le J(D)$ holds automatically.
+
+\emph{Part~(b).} Since $1 \le b \le k/2$, the length-$b$ prefix and suffix of any $w \in \Sigma^k$ are disjoint. A length-$L$ word $v \in \Sigma^L$ has both length-$k$ ends in $S$ if and only if $v = x' z y'$ where $x' z \in S$ (column $z$) and $z y' \in S$ (row $z$) share the middle block $z \in \Sigma^b$ of length $2k - L = b$. This map is a bijection from ordered pairs in $S \times S$ sharing a common middle block $z$ (including identical pairs $x' z = z y'$) onto the overlap set in $\Sigma^L$, proving~\eqref{eq:matrix-overlap}.
+\end{IEEEproof}
+
+\begin{remark}[Failure of Uniform Fixed-Size Sampling]\label{rem:sampling-fail}
+Even within the range $3k/2 \le L \le 2k - m$, selecting $D \subseteq U$ of size $r$ uniformly at random need not satisfy $\mathbb{E}[J(D)] \ge 2ea - e^2$. For $q=2$, $C=\{01\}$, $k=6$, $L=9$, and $r=16$ ($m=2, b=3, p=a=1/4$), the required overlap is $2ea - e^2 = 1/16$, yet $|U| = 36$ admits $144$ ordered compatible pairs ($4$ with equal words), giving $\mathbb{E}[J(D)] = \frac{1}{512}\bigl(4\cdot\frac{16}{36} + 140\cdot\frac{16\cdot 15}{36\cdot 35}\bigr) = \frac{1}{18} < \frac{1}{16}$. Deterministic structure-aware selection is therefore essential.
+\end{remark}
+
+\section{Deterministic Overlap-Matrix Extensions}\label{sec:matrix}
+
+We first isolate the symmetric-matrix balanced selection lemma used in both boundary cases of Theorem~\ref{thm:shared-block} and the first phase of Theorem~\ref{thm:one-bit}.
+
+\begin{lemma}[Balanced Selection in a Symmetric Capacity Matrix]\label{lem:balanced}
+Let $(c_{ij})_{i,j \in I}$ be a symmetric matrix of nonnegative integers ($c_{ij} = c_{ji}$) with total sum $N := \sum_{i,j} c_{ij}$ and diagonal sum $D_{\mathrm{diag}} := \sum_i c_{ii} \ge 1$. Then for every integer $0 \le r \le N$, there exists a selection $(s_{ij})_{i,j\in I}$ of integers with $0 \le s_{ij} \le c_{ij}$ and $\sum_{i,j} s_{ij} = r$ whose row and column sums agree coordinatewise ($\sum_j s_{ij} = \sum_j s_{ji}$ for all $i \in I$).
+\end{lemma}
+
+\begin{IEEEproof}
+Let $P_{\mathrm{off}} := \sum_{i < j} c_{ij}$ be the number of available transposed off-diagonal pairs, so $N = 2P_{\mathrm{off}} + D_{\mathrm{diag}}$. Set $t := \min(\lfloor r/2 \rfloor, P_{\mathrm{off}})$. Pick $t$ transposed off-diagonal pairs ($s_{ij} = s_{ji}$ for $i \neq j$), using $2t$ elements. The remaining count $r - 2t$ satisfies $0 \le r - 2t \le D_{\mathrm{diag}}$: if $t = P_{\mathrm{off}}$ then $r - 2t = r - 2P_{\mathrm{off}} \le N - 2P_{\mathrm{off}} = D_{\mathrm{diag}}$; if $t = \lfloor r/2 \rfloor$ then $r - 2t \in \{0, 1\} \le D_{\mathrm{diag}}$. Placing the remaining $r - 2t$ elements arbitrarily on the diagonal maintains symmetric row and column totals.
+\end{IEEEproof}
+
+\subsection{Shared Blocks at Least as Long as the Old Codewords}\label{sec:thm-shared}
+
+\begin{theorem}[$q$-Ary Shared-Block Extension for $3k/2 \le L \le 2k - m$]\label{thm:shared-block}
+Let $q \ge 2$ and let $C \subset \Sigma^+$ be any finite fix-free code with codeword lengths in $\{1,\dots,m\}$ ($m \ge 1$). Let $k < L$ satisfy $3k/2 \le L \le 2k - m$, and let $r, s \ge 0$ satisfy $K(C) + r q^{-k} + s q^{-L} \le 3/4$. Then $C$ extends to a fix-free code containing $r$ additional words of length $k$ and $s$ additional words of length $L$.
+\end{theorem}
+
+\begin{IEEEproof}
+The inequalities $3k/2 \le L \le 2k - m$ are equivalent to $m \le b \le k/2$, which automatically implies $k \ge 2m$ and $d = k - b \ge k/2 \ge m$. By Lemma~\ref{lem:overlap}(a), if $e \le 0$ or $r = 0$ the result holds immediately; assume $e > 0$ (i.e., $p < 1/2$) and $r \ge 1$.
+
+Set $M := q^b$ and $Q := q^{k - 2b} \ge 1$. Every cell $(z_1, z_2) \in \Sigma^b \times \Sigma^b$ of the full length-$k$ matrix contains exactly $Q$ words. Because $b \ge m$, a row $z_1$ is eligible (prefix in $A$) iff its first $m$ letters lie in $A$, and a column $z_2$ is eligible (suffix in $B$) iff its last $m$ letters lie in $B$. Thus $U = \cR \times \cT$ is an exact rectangle of $n := uM$ eligible rows and $n = uM$ eligible columns, each cell holding $Q$ words. Let $H := |\cR \cap \cT|$ be the number of \emph{common blocks} eligible in both orientations; by inclusion--exclusion,
+\begin{equation}\label{eq:H-bound}
+H \ge 2n - M = 2eM > 0.
+\end{equation}
+
+\emph{Boundary cases ($p = 0$ or $M < 4$).} If $p = 0$, every cell is eligible and the capacity matrix is symmetric with diagonal capacity $MQ \ge 1$. If $M < 4$, then $q^b \le 3$ forces $b = 1$, $q \in \{2,3\}$, and $m = 1$, so $\cR = \cT = \Sigma \setminus C$ and the capacity matrix is again symmetric with diagonal capacity $nQ \ge 1$ (since $p < 1/2 \implies n > 0$). In either case, Lemma~\ref{lem:balanced} yields $D \subseteq U$ of size $r$ with $R_z(D) = T_z(D)$ for all $z \in \Sigma^b$. By~\eqref{eq:matrix-overlap}, Cauchy--Schwarz, and $M q^L = q^b q^{2k - b} = q^{2k}$,
+\[
+J(D) = q^{-L} \sum_{z \in \Sigma^b} R_z(D)^2 \ge \frac{q^{-L}}{M}\left(\sum_{z} R_z(D)\right)^2 = \frac{r^2}{M q^L} = \frac{r^2}{q^{2k}} = a^2 \ge 2ea - e^2.
+\]
+
+\emph{Main case ($0 < p < 1/2$ and $M \ge 4$).} Order the $H$ common blocks arbitrarily as $z_1, \dots, z_H \in \cR \cap \cT$. Process $z_1, \dots, z_H$ sequentially: at step $i$, fill all still-empty eligible cells in row $z_i$ and column $z_i$ (using $Q$ words per cell), stopping as soon as $r$ words have been chosen. After completing $t$ common blocks ($0 \le t \le H$), the union of their rows and columns contains $2nt - t^2$ cells, hence mass
+\[
+a_t := \frac{Q(2nt - t^2)}{q^k} = \frac{2nt - t^2}{M^2} = 2ux - x^2, \qquad x := \frac{t}{M}.
+\]
+Each completed common block has $R_{z_i} = T_{z_i} = nQ$, contributing $(nQ)^2 q^{-L} = u^2/M$ to $J$ (since $q^L = Q^2 M^3$). If $r$ reaches or exceeds $Q(2nH - H^2)$ (all $H$ common blocks completed, with any excess words placed arbitrarily in the remaining eligible cells), then by~\eqref{eq:H-bound} and $a \le u^2$,
+\[
+J(D) \ge \frac{H}{M} u^2 \ge 2eu^2 \ge 2ea \ge 2ea - e^2.
+\]
+
+Otherwise the selection stops after $t < H$ complete blocks and inside the $(t+1)$-st common block $z := z_{t+1}$, with $v := r - Q(2nt - t^2) \ge 0$ words placed at this final step and $y := v q^{-k} = a - a_t \ge 0$. Prior to placing these $v$ words, row $z$ and column $z$ each already contain $tQ$ words (from the intersections with the $t$ earlier completed blocks), leaving their diagonal cell $(z, z)$ of capacity $Q$ plus $(n - t - 1)Q$ off-diagonal words in row $z$ and the same number $(n - t - 1)Q$ in column $z$. Fill the diagonal cell $(z,z)$ first (up to $\min(v, Q)$ words), and split any remainder $v - Q > 0$ as evenly as possible ($\lfloor (v-Q)/2\rfloor$ and $\lceil (v-Q)/2\rceil$) between the off-diagonal cells of row $z$ and column $z$ (feasible since $v < Q + 2(n-t-1)Q$). Let $\Delta R, \Delta T$ be the resulting increments to $R_z$ and $T_z$. Then:
+\begin{itemize}
+\item If $v \le Q$, both increments equal $v$, so $\Delta R + \Delta T = 2v \ge v$ and $\Delta R\,\Delta T = v^2 \ge v^2/4$.
+\item If $v > Q$, then $\Delta R + \Delta T = v + Q \ge v$ and $|\Delta R - \Delta T| \le 1$, so $\Delta R\,\Delta T \ge ((v+Q)^2 - 1)/4 = (v^2 + 2vQ + Q^2 - 1)/4 \ge v^2/4$ (since $Q \ge 1$).
+\end{itemize}
+Because $R_z(D)T_z(D) = (tQ + \Delta R)(tQ + \Delta T) \ge (tQ)^2 + tQ(\Delta R + \Delta T) + \Delta R\,\Delta T \ge tQv + v^2/4$, summing the $t$ completed blocks and block $z_{t+1}$ in~\eqref{eq:matrix-overlap} gives
+\begin{equation}\label{eq:partial-J}
+J(D) \ge x u^2 + x y + \frac{M}{4} y^2.
+\end{equation}
+(Equation~\eqref{eq:partial-J} also holds trivially when $v = 0$.) Substituting $a = 2ux - x^2 + y$ into $J(D) - 2ea + e^2$ and minimizing the resulting quadratic $\frac{M}{4} y^2 + (x - 2e) y + \Phi(x)$ over $y \ge 0$ yields
+\begin{equation}\label{eq:phi-bound}
+J(D) - 2ea + e^2 \ge \Phi(x) - \frac{(2e - x)_+^2}{M}, \qquad \Phi(x) := e^2 + u(u - 4e)x + 2e x^2,
+\end{equation}
+where $w_+ := \max(w, 0)$. It remains to verify that the right-hand side of~\eqref{eq:phi-bound} is nonnegative for all $x \ge 0$:
+\begin{itemize}
+\item \emph{Case $0 < e \le 1/6$:} Here $u = 1/2 + e \ge 4e$ and $M \ge 4$, so $\Phi(x) \ge e^2 \ge (2e)^2/4 \ge (2e - x)_+^2/M$.
+\item \emph{Case $e > 1/6$ and $x \ge 2e$:} Here $(2e-x)_+ = 0$, $\Phi'(2e) = u(u-4e) + 8e^2 = 5e^2 - e + 1/4 = 5(e - 1/10)^2 + 1/5 > 0$, and $\Phi''(x) = 4e > 0$, so $\Phi$ is strictly increasing on $[2e, \infty)$. It therefore suffices to check $0 \le x \le 2e$.
+\item \emph{Case $1/6 < e \le 1/4$ and $0 \le x \le 2e$:} Using $1/M \le 1/4$ in~\eqref{eq:phi-bound} gives
+\[
+\Phi(x) - \frac{(2e-x)^2}{4} = \left(\frac{1}{4} - 3e^2\right)x + \left(2e - \frac{1}{4}\right)x^2 \ge 0,
+\]
+since $3e^2 \le 3/16 < 1/4$ and $2e > 1/3 > 1/4$.
+\item \emph{Case $1/4 < e < 1/2$ and $0 \le x \le 2e$:} Since $p = 1/2 - e \in (0, 1/4)$, the code $C$ is nonempty; every codeword $c \in C$ has $|c| \le m \le b$, so $p \ge q^{-|c|} \ge q^{-b} = 1/M$. Replacing $1/M$ by $p$ in~\eqref{eq:phi-bound} yields the quadratic
+\[
+Q_p(x) := (1 - 3p)x^2 + (-1 + 6p - 7p^2)x + \left(\frac{1}{2} - p\right)^2(1 - 4p).
+\]
+For $p \in [7/30, 1/4)$, all three coefficients of $Q_p$ are nonnegative (as $-1 + 6p - 7p^2$ increases on $[0, 3/7]$ and equals $17/900 > 0$ at $p = 7/30$). For $p \in (0, 7/30)$, the leading coefficient $1 - 3p > 0$ and the discriminant negative satisfies
+\[
+4(1-3p)\left(\frac{1}{2}-p\right)^2(1-4p) - (-1+6p-7p^2)^2 = p\bigl((1-2p)(1-4p) - p^3\bigr) > 0,
+\]
+since $(1-2p)(1-4p) - p^3 \ge (8/15)(1/15) - (7/30)^3 = 617/27000 > 0$. Hence $Q_p(x) \ge 0$ for all $x \in \R$.
+\end{itemize}
+Thus $J(D) \ge 2ea - e^2$ in every case, completing the proof by Lemma~\ref{lem:overlap}(a).
+\end{IEEEproof}
+
+\subsection{Binary One-Bit Overlap}\label{sec:thm-one-bit}
+
+\begin{theorem}[Binary One-Bit Overlap Extension at $L = 2k - 1$]\label{thm:one-bit}
+Let $q = 2$ and let $C \subset \{0,1\}^+$ be any finite fix-free code with codeword lengths in $\{1,\dots,m\}$ ($m \ge 1$). If $k \ge 2m$, $L = 2k - 1$, and $r, s \ge 0$ satisfy $K(C) + r 2^{-k} + s 2^{-L} \le 3/4$, then $C$ extends to a fix-free code with $r$ additional words of length $k$ and $s$ additional words of length $L$.
+\end{theorem}
+
+\begin{IEEEproof}
+Here $b = 1 \le k/2$ and $d = k - 1 \ge 2m - 1 \ge m$, so Lemma~\ref{lem:overlap} applies. Assume $e > 0$ (as $e \le 0$ is automatic). For $i \in \{0, 1\}$, let $\alpha_i \in [0, 1]$ be the conditional fraction of left-allowed length-$m$ blocks beginning with bit $i$, and $\beta_i \in [0, 1]$ the conditional fraction of right-allowed length-$m$ blocks ending with bit $i$. Then $\alpha_0 + \alpha_1 = \beta_0 + \beta_1 = 2u$, whence $\alpha_i, \beta_i \in [2u - 1, 1]$ (strictly positive since $2u - 1 = 2e > 0$). Because $k \ge 2m$, the prefix and suffix length-$m$ tests are independent given the endpoint bits, so the $2 \times 2$ cell capacities in density units are $c_{ij} := \alpha_i \beta_j / 4 > 0$ ($i, j \in \{0,1\}$), and each diagonal cell contains at least one word.
+
+Observe that $c_{01} - c_{10} = \frac{1}{4}(\alpha_0(2u-\beta_0) - (2u-\alpha_0)\beta_0) = \frac{u}{2}(\alpha_0 - \beta_0)$. Let $B := u^2 - |c_{01} - c_{10}| = u^2 - \frac{u}{2}|\alpha_0 - \beta_0|$ be the maximum mass of a subset using equal counts in the two off-diagonal cells $(0,1)$ and $(1,0)$ and filling both diagonal cells.
+\begin{itemize}
+\item \emph{Case $a \le B$:} Applying Lemma~\ref{lem:balanced} to the symmetric submatrix with off-diagonal capacity $\min(c_{01}, c_{10})2^k$ and diagonal capacities $c_{00}2^k, c_{11}2^k \ge 1$ yields $D \subseteq U$ of size $r$ with $R_i(D) = T_i(D)$ ($i=0,1$). By~\eqref{eq:matrix-overlap} and Cauchy--Schwarz, $J(D) \ge a^2 \ge 2ea - e^2$.
+\item \emph{Case $B < a \le u^2$:} Start from the balanced selection of mass $B$ and place all remaining $(a - B)2^k$ words into the single larger off-diagonal cell. Because every word added on $[B, u^2]$ increments only one row count and the \emph{opposite} column count, $R_0 T_0 + R_1 T_1$ is affine in $a$ on $[B, u^2]$. At the left endpoint $a = B$, we already have $J \ge B^2 \ge 2eB - e^2$. At the right endpoint $a = u^2$ ($D = U$), using $\alpha_i \beta_i \ge \alpha_i + \beta_i - 1$ (from $(1-\alpha_i)(1-\beta_i) \ge 0$),
+\begin{align*}
+J(U) &= 2\bigl((c_{00}+c_{01})(c_{00}+c_{10}) + (c_{10}+c_{11})(c_{01}+c_{11})\bigr) \\
+&= \frac{u^2}{2}(\alpha_0 \beta_0 + \alpha_1 \beta_1)
+\ge \frac{u^2}{2}(4u - 2) = 2eu^2 \ge 2eu^2 - e^2.
+\end{align*}
+\end{itemize}
+By affinity on $[B, u^2]$, $J(D) \ge 2ea - e^2$ holds for all $a \in [0, u^2]$, proving Theorem~\ref{thm:one-bit}.
+\end{IEEEproof}
+
+\section{Shifted-Window Extensions at Adjacent and Fixed Gaps}\label{sec:fixed-gap}
+
+We now turn to the small-gap regime $L = k + d$ with fixed $d \ge 1$ and large $k \ge 2m$. Retain $A, B \subseteq \Sigma^m$ ($|A| = |B| = u q^m$), $U \subseteq \Sigma^k$ ($|U| = u^2 q^k$), $e = 1/2 - p$, and $a = r q^{-k}$. For any $D \subseteq U$ of size $r$, let $F(D)$ denote the fraction of words in $\Sigma^L$ that are compatible with $C$ and have at least one length-$k$ end in $D$. Since the $C$-compatible words of $\Sigma^L$ have density $u^2 = (3/4 - p) + e^2$, finding $D \subseteq U$ of size $r$ with
+\begin{equation}\label{eq:F-target}
+F(D) \le a + e^2
+\end{equation}
+leaves density at least $3/4 - p - a \ge s q^{-L}$ for the $s$ length-$L$ words.
+
+\subsection{Direct Shadow Bound and de Bruijn Shift Deficit}\label{sec:shift-deficit}
+
+For each $x \in A$, let $P(x)$ count the strings $z \in \Sigma^d$ such that the length-$m$ prefix of $zx$ lies in $A$; for each $y \in B$, let $S(y)$ count the strings $z \in \Sigma^d$ such that the length-$m$ suffix of $yz$ lies in $B$. A single word $v \in U$ with length-$m$ ends $(x, y) \in A \times B$ blocks $P(x)$ compatible length-$L$ words as a suffix and $S(y)$ as a prefix. Consequently, if $A_0 \subseteq A$ and $B_0 \subseteq B$ satisfy $P(x) + S(y) \le q^d$ for all $(x,y) \in A_0 \times B_0$, then the favorable subset of words in $U$ with ends in $A_0 \times B_0$ has density $g := |A_0||B_0| q^{-2m}$, and for any request with $a \le g$, choosing any $r$ words from this subset guarantees $F(D) \le r q^d q^{-L} = a \le a + e^2$.
+
+Define $\lambda$ as the probability that both length-$m$ ends of a uniform word in $\Sigma^{m+d}$ belong to $A$, and $\rho$ analogously for $B$. Define the \emph{shift deficit}
+\begin{equation}\label{eq:delta-def}
+\Delta := (u - \lambda)(u - \rho).
+\end{equation}
+Note that $\lambda = q^{-m}\sum_{x\in A} P(x) q^{-d} \le u$ and $\rho = q^{-m}\sum_{y\in B} S(y) q^{-d} \le u$, so $\Delta \ge 0$.
+
+\begin{lemma}[Shift-Deficit Lower Bound and Binary Favorable Density]\label{lem:shift-deficit}
+Set $j := \lceil m/d \rceil$.
+\begin{enumerate}
+\item[(a)] For every alphabet size $q \ge 2$ and every finite fix-free code $C$ with max length at most $m$,
+\begin{equation}\label{eq:delta-lb}
+\Delta \ge \left(\frac{up}{j}\right)^2.
+\end{equation}
+\item[(b)] When $q = 2$ and $d = 1$, taking $A_0 := \{x \in A : P(x) \le 1\}$ and $B_0 := \{y \in B : S(y) \le 1\}$ satisfies $P(x) + S(y) \le 2$ on $A_0 \times B_0$ and $g = |A_0||B_0|2^{-2m} \ge \Delta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Generate a uniform random string of length $m + jd$ and inspect the $j+1$ length-$m$ blocks $W_0, W_1, \dots, W_j$ starting at positions $0, d, \dots, jd$. Since $jd \ge m$, $W_0$ and $W_j$ are disjoint and independent, so $\Prob(W_0 \in A,\, W_j \notin A) = up$. Whenever this occurs, at least one step $i \in \{0, \dots, j-1\}$ satisfies $W_i \in A$ and $W_{i+1} \notin A$, an event of probability $u - \lambda$. The union bound gives $u - \lambda \ge up/j$; symmetrically $u - \rho \ge up/j$, proving~\eqref{eq:delta-lb}.
+
+\emph{Part~(b).} For $q = 2$ and $d = 1$, every $x \in A$ has $P(x) \in \{0, 1, 2\}$, so $1 - P(x)/2 \le \ind\{x \in A_0\}$. Averaging over $x \in \Sigma^m$ gives $u - \lambda = 2^{-m}\sum_{x\in A}(1 - P(x)/2) \le |A_0|2^{-m}$; symmetrically $u - \rho \le |B_0|2^{-m}$, so $g \ge (u-\lambda)(u-\rho) = \Delta$.
+\end{IEEEproof}
+
+\subsection{Shifted-Window Selection and Fixed-Gap Theorems}\label{sec:window}
+
+\begin{proposition}[Cyclic Minimum-Substring Shifted-Window Bound]\label{prop:window}
+Let $h \ge 2$ and $1 \le w \le h - d$ be integers, and assume $k \ge 2m + 2d + h$. Then for every $0 \le r \le u^2 q^k$ (with $a = r q^{-k}$), there exists $D \subseteq U$ of size $r$ satisfying
+\begin{equation}\label{eq:window-bound}
+F(D) \le a - \frac{\Delta a}{u^2} + u^2 \eta, \qquad \eta := h q^{-w} + \frac{d + w - 1}{h}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+If $a = 0$, take $D = \emptyset$. Assume $a > 0$ (hence $u > 0$). Using zero-based half-open intervals, in a word $v \in \Sigma^L$ ($L = k + d$), the condition $k \ge 2m + 2d + h$ ensures that the left end-test region $[0, m+d)$, the combined window region $[m+d, m+2d+h)$, and the right end-test region $[k-m, k+d)$ are pairwise disjoint. For any length-$k$ word, define its \emph{window} as the length-$h$ substring at $[m+d, m+d+h)$; thus in a length-$L$ word $v$, the prefix window $X_1 := v[m+d..m+d+h)$ and suffix window $X_2 := v[m+2d..m+2d+h)$ are length-$h$ windows shifted by $d$ positions, sharing the $h - d$ letters $[m+2d, m+d+h)$.
+
+Label any $z \in \Sigma^h$ by $\ell(z)$, the lexicographically least length-$w$ substring among its $h$ cyclic shifts of length $w$ (no self-overlap occurs since $w \le h - d < h$). For any fixed $y \in \Sigma^w$, a union bound over the $h$ cyclic positions gives $\Prob(\ell(Z) = y) \le h q^{-w}$ for uniform $Z \in \Sigma^h$. Choose the smallest threshold $\tau$ such that $t := \Prob(\ell(Z) \le \tau) \ge a/u^2$, and form the provisional set $D_{\mathrm{prov}} := \{w \in U : \ell(\text{window}(w)) \le \tau\}$, whose density $u^2 t$ satisfies $a \le u^2 t \le a + u^2 h q^{-w}$.
+
+Let $I := \ind\{\ell(X_1) \le \tau\}$ and $J := \ind\{\ell(X_2) \le \tau\}$ for uniform $v \in \Sigma^L$. In $X_1$, pick a uniformly random minimizing cyclic position $P_1 \in \{0,\dots,h-1\}$ attaining $\ell(X_1)$. By cyclic rotation invariance of the uniform distribution on $\Sigma^h$ (even in the presence of ties), $P_1$ is uniform on $\{0,\dots,h-1\}$. Whenever $P_1 \in \{d, d+1, \dots, h - w\}$ (a set of $h - d - w + 1$ positions), the minimizing length-$w$ substring lies entirely inside the $h - d$ shared noncyclic letters of $X_1$ and $X_2$, making it a candidate substring in $X_2$ and forcing $\ell(X_2) \le \ell(X_1)$. Hence
+\[
+\Prob(I = 1, J = 0) \le \Prob\bigl(\ell(X_1) < \ell(X_2)\bigr) \le \Prob\bigl(P_1 \notin \{d,\dots,h-w\}\bigr) = \frac{d + w - 1}{h}.
+\]
+
+In $D_{\mathrm{prov}}$, the prefix shadow among $C$-compatible words of $\Sigma^L$ requires the prefix's two length-$m$ tests, the full word's right length-$m$ test, and $I = 1$; by disjointness of the three regions, its density is $u\rho t$. Symmetrically the suffix shadow has density $u\lambda t$, and the joint shadow has density $\lambda\rho\Prob(I = J = 1)$. By inclusion--exclusion and $u\rho + u\lambda - \lambda\rho = u^2 - (u-\lambda)(u-\rho) = u^2 - \Delta$,
+\[
+F(D_{\mathrm{prov}}) = (u^2 - \Delta)t + \lambda\rho\bigl(t - \Prob(I = J = 1)\bigr)
+= (u^2 - \Delta)t + \lambda\rho\,\Prob(I = 1, J = 0).
+\]
+Trimming $D_{\mathrm{prov}}$ arbitrarily to size $r$ can only decrease $F$. Using $0 \le u^2 - \Delta \le u^2$, $t \le a/u^2 + h q^{-w}$, and $\lambda\rho \le u^2$ yields
+\[
+F(D) \le (u^2 - \Delta)\frac{a}{u^2} + u^2 h q^{-w} + u^2\frac{d+w-1}{h} = a - \frac{\Delta a}{u^2} + u^2\eta.
+\]
+\end{IEEEproof}
+
+\begin{theorem}[Explicit Binary Adjacent-Layer Extension]\label{thm:adjacent}
+Let $q = 2$ and let $C \subset \{0,1\}^+$ be any finite fix-free code with codeword lengths in $\{1,\dots,m\}$ ($m \ge 1$). If $L = k + 1$ and
+\begin{equation}\label{eq:adj-threshold}
+k \ge 2m + 2 + 2^{14} m^4 \bigl(1 + \lceil\log_2 m\rceil\bigr),
+\end{equation}
+then $C$ extends to a fix-free code with any nonnegative integer counts $(r, s)$ satisfying $K(C) + r 2^{-k} + s 2^{-L} \le 3/4$.
+\end{theorem}
+
+\begin{IEEEproof}
+Put $b_0 := \lceil\log_2 m\rceil \ge 0$, $h := 2^{14} m^4 (1 + b_0)$, and $w := 2\lceil\log_2 h\rceil$. Using $m \le 2^{b_0}$ and $1 + b_0 \le 2^{b_0}$, we have $\log_2 h \le 14 + 5b_0$, so $w \le 28 + 10b_0$ and $w + 1 \le 29 + 10b_0 \le 64(1 + b_0)$ (checked directly for $b_0 = 0$: $29 \le 64$). Hence $w \le h - 1$, $h 2^{-w} \le 1/h$, and
+\[
+\eta = h 2^{-w} + \frac{w}{h} \le \frac{w+1}{h} \le \frac{64(1+b_0)}{2^{14} m^4 (1+b_0)} = \frac{1}{256 m^4}.
+\]
+Because $k \ge 2m + 2 + h$, Proposition~\ref{prop:window} applies with $d = 1$. If $p < 1/4$, then $e > 1/4$ and $u^2 \eta \le 1/256 < 1/16 < e^2$, so~\eqref{eq:window-bound} immediately gives $F(D) \le a + e^2$. Otherwise $1/4 \le p \le 3/4$, so $up \ge 3/16$, $u \le 3/4$, and Lemma~\ref{lem:shift-deficit}(a) (with $j = m$) gives $\Delta \ge (3/(16m))^2 = 9/(256 m^2)$. Let $g \ge \Delta$ be the favorable density from Lemma~\ref{lem:shift-deficit}(b). If $a \le g$, the direct shadow bound yields $F(D) \le a \le a + e^2$. If $a > g \ge \Delta$, then
+\[
+u^4 \eta \le \frac{(3/4)^4}{256 m^4} = \left(\frac{9}{256 m^2}\right)^2 \le \Delta^2 < \Delta a,
+\]
+so $u^2 \eta \le \Delta a / u^2$, and~\eqref{eq:window-bound} again establishes~\eqref{eq:F-target}.
+\end{IEEEproof}
+
+\begin{theorem}[General $q$-Ary Fixed-Gap Dichotomy]\label{thm:fixed-gap}
+Fix $q \ge 2$, $m \ge 1$, and $d \ge 1$, and consider any finite $q$-ary fix-free code $C$ with codeword lengths in $\{1,\dots,m\}$ and $L = k + d$.
+\begin{enumerate}
+\item[(a)] \emph{Off-critical regime ($K(C) \neq 1/2$):} There exists $k_0(q, m, d)$ such that every $C$ with $K(C) \neq 1/2$ extends for all $k \ge k_0(q, m, d)$ and all $(r, s)$ satisfying~\eqref{eq:kraft-hyp}. In particular, when $q \ge 3$ is odd, $K(C) = 1/2$ is impossible, so fixed-gap two-layer extension holds unconditionally for every $C$ and all $k \ge k_0(q, m, d)$.
+\item[(b)] \emph{Critical regime ($K(C) = 1/2$):} There exists $k_1(q, m, d)$ such that every $C$ with $K(C) = 1/2$ admitting at least one pair $(x, y) \in A \times B$ with $P(x) + S(y) \le q^d$ extends for all $k \ge k_1(q, m, d)$ and all $(r, s)$ satisfying~\eqref{eq:kraft-hyp}.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Because $p q^m \in \Z$, $p \neq 1/2$ implies $|e| = |1/2 - p| \ge \frac{1}{2 q^m}$, hence $e^2 \ge \frac{1}{4 q^{2m}}$. Choosing $w := 2\lceil\log_q h\rceil$ in Proposition~\ref{prop:window} makes $\eta = h q^{-w} + (d+w-1)/h \to 0$ as $h \to \infty$; pick $h$ large enough that $\eta \le \frac{1}{4 q^{2m}}$ (with $w \le h - d$) and set $k_0 := 2m + 2d + h$. Then~\eqref{eq:window-bound} gives $F(D) \le a + u^2 \eta \le a + e^2$. For odd $q$, $2 p q^m = q^m$ is impossible because the left-hand side is even and $q^m$ is odd.
+
+\emph{Part~(b).} Taking $A_0 = \{x\}$ and $B_0 = \{y\}$ yields favorable density $g = q^{-2m} > 0$, covering all requests $a \le g$ via the direct shadow bound. For $a > g$, Lemma~\ref{lem:shift-deficit}(a) at $p = u = 1/2$ gives the uniform lower bound $\Delta \ge (4j)^{-2}$ ($j = \lceil m/d\rceil$). Choosing $w = 2\lceil\log_q h\rceil$ with $h$ large enough that $\eta \le \frac{g}{u^4}\cdot (4j)^{-2} = q^{-2m}/j^2$ and setting $k_1 := 2m + 2d + h$ yields $u^2 \eta \le \Delta a / u^2$, so Proposition~\ref{prop:window} establishes~\eqref{eq:F-target}.
+\end{IEEEproof}
+
+\section{Arbitrarily Late Obstruction at Gap Three}\label{sec:obstruction}
+
+Theorem~\ref{thm:fixed-gap} isolates $K(C) = 1/2$ with $\min_{x\in A} P(x) + \min_{y\in B} S(y) > q^d$ as the exact threshold where fixed-gap arbitrary-code extension could fail. We now prove that this obstruction genuinely occurs in binary at gap $d = 3$ for every $k \ge 12$, even strictly below Kraft sum $3/4$.
+
+\begin{theorem}[Arbitrarily Late Gap-Three Obstruction Below $3/4$]\label{thm:obstruction}
+There exists an explicit binary fix-free code $C \subset \{0,1\}^6$ of $32$ codewords (Kraft sum $K(C) = 1/2$) such that for every integer $k \ge 12$, $C$ admits no fix-free extension with $r = 1$ word of length $k$ and $s = 2^{k+1} - 9$ words of length $L = k + 3$, even though the total Kraft sum is
+\[
+\frac{1}{2} + 2^{-k} + (2^{k+1} - 9) 2^{-(k+3)} = \frac{3}{4} - 2^{-(k+3)} < \frac{3}{4}.
+\]
+\end{theorem}
+
+\begin{IEEEproof}
+First observe that for any fixed code $C$ of max length $\le m$, any $k \ge \max(2m, d)$, and any single added word $v \in U$ with length-$m$ ends $(x, y) \in A \times B$, the number of $C$-compatible length-$(k+d)$ words blocked by $v$ equals
+\begin{equation}\label{eq:singleton-shadow}
+P(x) + S(y) - \ind\{v \text{ has period } d\}.
+\end{equation}
+Indeed, a word $w \in \Sigma^{k+d}$ has both length-$k$ ends equal to $v$ if and only if $v[0..k-d) = v[d..k)$ (i.e., $v$ has period $d$), in which case $w$ is uniquely determined and automatically compatible with $C$ (since its outer length-$m$ blocks are $x \in A$ and $y \in B$).
+
+Now view each word in $\{0,1\}^6$ as a pair $(a_1, a_2) \in \{0,\dots,7\}^2$ of two $3$-bit blocks. Define
+\[
+A := \{0,1,2,3,4,5\}^2 \setminus \{(0,0),(1,1),(2,2),(3,3)\}, \qquad C := \{0,1\}^6 \setminus A.
+\]
+Because all words of $C$ have uniform length $6$, $C$ is trivially fix-free with $|C| = 64 - (36 - 4) = 32$, $K(C) = 1/2$, and $B = A$. For any pair $(a_1, a_2) \in A$:
+\begin{itemize}
+\item $P(a_1, a_2)$ counts the $3$-bit blocks $z$ such that $(z, a_1) \in A$; hence $P(a_1, a_2) = 5$ if $a_1 \in \{0,1,2,3\}$ and $P(a_1, a_2) = 6$ if $a_1 \in \{4, 5\}$.
+\item $S(a_1, a_2)$ counts the $3$-bit blocks $z$ such that $(a_2, z) \in A$; hence $S(a_1, a_2) = 5$ if $a_2 \in \{0,1,2,3\}$ and $S(a_1, a_2) = 6$ if $a_2 \in \{4, 5\}$.
+\end{itemize}
+Now let $k \ge 12$ and let $v \in U$ be any $C$-compatible length-$k$ word with length-$6$ ends $x = (a_1, a_2) \in A$ and $y = (b_1, b_2) \in A$. Always $P(x) \ge 5$ and $S(y) \ge 5$. Moreover, if $v$ has period $3$, then every two adjacent $3$-bit blocks of $v$ are identical, forcing both $x = (a_1, a_1)$ and $y = (b_2, b_2)$ to be diagonal pairs in $A$ (regardless of $k \bmod 3$). Since the only diagonal pairs in $A$ are $(4,4)$ and $(5,5)$, we have $a_1, b_2 \in \{4, 5\}$ and therefore $P(x) = S(y) = 6$. By~\eqref{eq:singleton-shadow}, every $v \in U$ blocks at least $\min(5 + 5,\; 6 + 6 - 1) = 10$ compatible length-$(k+3)$ words (and $10$ is attained at $x = y = (0,1)$). Because there are exactly $(1/2)^2 \cdot 2^{k+3} = 2^{k+1}$ compatible length-$(k+3)$ words prior to adding $v$, at most $2^{k+1} - 10 < 2^{k+1} - 9$ remain, proving that no extension exists.
+\end{IEEEproof}
+
+Notice that the three-length profile $(6, k, k+3)$ with counts $(32, 1, 2^{k+1}-9)$ \emph{is} realizable from scratch by Congero and Zeger's theorem~\cite{CongeroZeger2023} when the length-$6$ layer may be chosen freely; Theorem~\ref{thm:obstruction} shows that unlike Schnettler's nearby-depth examples~\cite{Schnettler2007}, fixing $C$ creates an obstruction at arbitrarily large depths $k \ge 12$.
+
+\section{Iterated Multi-Length Families and Discussion}\label{sec:iterated}
+
+\begin{corollary}[Unconditional Multi-Length Exact-$3/4$ Families]\label{cor:iterated}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \emph{Binary iterated chains:} Every binary length profile with Kraft sum at most $3/4$ obtained by starting from any profile on at most three distinct lengths and appending any finite sequence of two-layer pairs $(k_i, L_i)$ each satisfying the hypotheses of Theorem~\ref{thm:shared-block}, Theorem~\ref{thm:one-bit}, or Theorem~\ref{thm:adjacent} (with $m$ updated at each step to the previous maximum length) is realizable by a binary fix-free code.
+\item[(b)] \emph{$q$-ary four-length and multi-length chains:} For every $q \ge 2$, every profile with Kraft sum at most $3/4$ obtained from any profile on at most two distinct lengths by appending any finite sequence of pairs $(k_i, L_i)$ satisfying $3k_i/2 \le L_i \le 2k_i - m_{i-1}$ is realizable by a $q$-ary fix-free code. In particular, for every $q \ge 2$ and every integer $h \ge 1$, every profile supported on $(h, h+1, 2h+2, 3h+3)$ with Kraft sum at most $3/4$ is realizable.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Realize the initial profile using Congero and Zeger~\cite{CongeroZeger2023} in Part~(a) and Harada and Kobayashi~\cite{HaradaKobayashi1999} in Part~(b). Since every prefix of the profile has Kraft sum at most $3/4$, inductively applying Theorems~\ref{thm:shared-block}, \ref{thm:one-bit}, or~\ref{thm:adjacent} preserves all previously placed codewords and adds each successive pair with exact integer counts. For $(h, h+1, 2h+2, 3h+3)$, the first two lengths have maximum $m = h+1$, and the second pair has $k = 2m$ and $L = 3m$, satisfying $3k/2 = L = 2k - m$.
+\end{IEEEproof}
+
+\emph{Concrete boundary witnesses.} Two explicit four-length binary profiles at exact Kraft sum $3/4$ illustrate Corollary~\ref{cor:iterated}:
+\begin{itemize}
+\item Lengths $(4, 5, 10, 15)$ with counts $(3, 8, 64, 8192)$ and layer masses $(3/16, 1/4, 1/16, 1/4)$: its first two layers have mass $7/16 < 1/2$ and multiplicity $8 > 2^{4-2}$, escaping the sufficient conditions of~\cite{Yekhanin2001,KukorellyZeger2005,CongeroZeger2023}, yet Theorem~\ref{thm:shared-block} realizes it immediately ($h = 4$).
+\item Lengths $(h_0, h_0+2, k, k+1)$ with $h_0 \ge 2$, $m = h_0+2$, and layer masses $(1/4, 1/4, 2^{-k}, 1/4 - 2^{-k})$: here the initial code has critical Kraft sum $1/2$ and the penultimate layer is a singleton, unconditionally realized by Theorem~\ref{thm:adjacent} for all $k$ satisfying~\eqref{eq:adj-threshold} (while the concrete small instance $(2,4,8,9)$ with counts $(1, 4, 1, 126)$ is directly verified in the supplementary archive).
+\end{itemize}
+
+\subsection{Remaining Open Regimes}\label{sec:open}
+
+Three concrete frontiers remain open in the two-layer extension program: (i) the intermediate overlap window $1 < b < m$ ($2k - m < L < 2k - 1$), where cell capacities vary across the $q^b \times q^b$ matrix and saturating a single common block need not yield $u^2/M$ overlap; (ii) binary gap $d = 2$ at $K(C) = 1/2$ (whether an arbitrarily late obstruction exists for some $m \ge 5$, or whether every fixed code extends at gap $2$); and (iii) extending by blocks of three or more tightly spaced layers without the growth condition of Theorem~\ref{thm:adjacent}.
+
+\begin{remark}[Verification Status]\label{rem:verification}
+Exact finite-enumeration scripts in the supplementary archive verify the word counts, $1.52 \times 10^6$ integer selections, $28\,679$ rational scalar inequalities for Theorem~\ref{thm:shared-block}, $1\,030$ shifted-window bounds, $10\,000$ explicit window thresholds for Theorem~\ref{thm:adjacent}, all $1\,024$ singleton placements at $k = 12$ for Theorem~\ref{thm:obstruction}, and the boundary profiles $(4,5,10,15)$ and $(2,4,8,9)$. Kernel-verified Lean~4 formalization of Theorems~\ref{thm:shared-block}--\ref{thm:obstruction} and Corollary~\ref{cor:iterated} is currently in progress.
+\end{remark}
+
+\section*{Acknowledgment}
+
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+This manuscript was prepared with the assistance of AI research agents under human direction and audited by independent AI referee agents; no separate human peer review was performed. The finite-enumeration and algebraic sanity checks are backed by reproducible scripts, while formal Lean~4 verification of the main theorems is in progress.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

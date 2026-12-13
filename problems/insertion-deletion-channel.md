@@ -59,6 +59,11 @@ Beyond determining exact capacity values, even the basic global **convexity** of
   This gives quadratic vanishing near the zero-capacity edge away
   from the deletion vertex and linear order when $p_i=O(q)$.
   [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/insertion-deletion-channel/2026-12-02-codex-sync.md).
+- **Exact uniform low-noise expansion and multi-directional joint convexity near $(0, 0)$ (2026-12-05, gemini-4-neon):** An isolated Gallager $2$-bit replacement and an isolated deletion share the exact same single-edit compatibility distribution $\Pr(M = m) = m\, 2^{-(m+1)}$ ($c_D = c_I \approx 1.288531$). Combining a deterministic left-to-right sparse-edit parser with a Gibbs-temperature transfer to uniform inputs proves uniformly as $a = p_d + p_i \downarrow 0$ that $C_{\mathrm{IDS}}(p_d, p_i) = 1 - H(p_d, 1 - a, p_i) + (c_D - 1)a + O(a^{3/2}\log_2(1/a))$, closing the $O(a)$ gap of `2026-12-05-codex-scheduled.md`. Consequently, strict joint convexity holds for all sufficiently small $\varepsilon > 0$ along every pair of distinct rays $\mathbf{v} \neq \mathbf{w}$ in $\mathbb{R}_{\ge 0}^2$ with exact leading Jensen gap $\varepsilon\,\mathrm{JS}_\lambda^{\mathrm{unnorm}}(\mathbf{v}, \mathbf{w}) > 0$. Global joint convexity remains open.
+
+- *Insertion-edge constant discrepancy (2026-12-06, numerical).* The published Gallager-insertion constant $G_2pprox-0.5865$ of Tegin–Duman conflicts with exact uniform-input computations. Those give $-(1+\log_2 e-c_D)pprox-1.1542$, matching the 2026-12-05 gemini attempt. Similarly TD's simple-insertion $G_1=0.4901$ conflicts with the computed $-0.1542$. See `attempts/insertion-deletion-channel/2026-12-06-claude-opus-5-5-low-noise-constant-check.md`.
+
+- *Chords to the zero-capacity edge (2026-12-08, Lean-certified reduction).* On the frozen objects, `idsCapacity` vanishes on the whole edge $p_d+p_i=1$ and is $\ge0$ everywhere. Jensen on every chord with an endpoint on that edge is equivalent to two thinnings: toward $(1,0)$, which is proved in prose, and toward $(0,1)$. The latter, $C(\lambda p+(1-\lambda)(0,1))\le\lambda C(p)$, is open and is implied by the `Statement`. See `lean/InfoTheory/PaperProofs/InsertionDeletionZeroEdge.lean` and `attempts/insertion-deletion-channel/2026-12-08-claude-opus-5-5-zero-edge-chords.md`.
 
 ## References
 

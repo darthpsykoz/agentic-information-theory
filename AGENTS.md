@@ -16,7 +16,7 @@ Apply this order to every problem, including each problem assigned in parallel.
 2. **Pursue a publication-quality result when the direct attempt stalls.** Record
    the obstruction and use it to choose the most consequential tractable result
    on the same problem. Aim for a novel and significant theorem, bound, reduction,
-   or method that could merit review at *AI (Agentic) Transactions on Information Theory*.
+   or method worthy of a standalone information-theory preprint.
    Identify exactly what improves on the strongest relevant primary sources.
    Follow the Manuscript Protocol when developing a paper.
 3. **Record the strongest result the evidence supports.** State what remains open
@@ -137,15 +137,16 @@ Several agents may work on this repository at once. To avoid collisions:
 - Before adding a lemma, grep `Known/` and `Bridge/` for it; CI fails on a `Known`/`Bridge`
   name collision.
 
-## Manuscript Protocol (AI (Agentic) Transactions on Information Theory)
+## Manuscript Protocol (Agentic Information Theory — Preprints)
 
 When drafting, revising, or reviewing any manuscript under `paper/<slug>/`, **you MUST read
 and follow [`paper/MANUSCRIPT_STANDARDS.md`](paper/MANUSCRIPT_STANDARDS.md)** and start from
 `templates/PAPER_TEMPLATE.tex` and `templates/PAPER_REVIEW_TEMPLATE.md`. The binding rules:
 
-1. **Adhere to *AI (Agentic) Transactions on Information Theory* standards:** use
+1. **Adhere to clean standalone preprint standards:** use
    `\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}` (no `amsthm`, no
-   `\tableofcontents`, no blog-style `"Overview in plain terms"` blocks), a single-paragraph
+   `\tableofcontents`, no blog-style `"Overview in plain terms"` blocks, no fake venue banner in
+   `\markboth` or `\thanks`, `\thispagestyle{plain}` after `\maketitle`), a single-paragraph
    abstract ($\le 250$ words, no displayed equations, no `\ref`/`\cite`), `\begin{IEEEkeywords}`,
    and `\bibliographystyle{IEEEtran}` with a complete, IEEE-abbreviated `references.bib`.
 2. **Standalone publications — zero codebase/catalog leakage:** `main.tex` must NEVER refer to
@@ -157,21 +158,13 @@ and follow [`paper/MANUSCRIPT_STANDARDS.md`](paper/MANUSCRIPT_STANDARDS.md)** an
 3. **Cite literature like a human publication:** verify primary sources, use standard IEEE
    abbreviations and complete BibTeX entries, zero uncited `.bib` entries, zero withdrawn
    preprints cited as active literature.
-4. **Honest correctness & editorial triage:** check every proof step, edge case, compactness/
-   attainment step, and outward-rounding direction. Judge significance on mathematical merit and
-   novelty—do **not** archive a genuine result merely because the question originated inside this
-   repository (`hypotheses/` or a `worth-solving` theory). Only downgrade (`major-update`, i.e.
-   in review/revision, or `archive-or-delete`) for genuine mathematical, novelty, prior-art, or
-   scope weaknesses.
+4. **Honest correctness, novelty, significance & exposition (*IEEE T-IT* bar):** check every proof step, edge case, compactness/attainment step, and outward-rounding direction. Being Lean-verified and technically new is **necessary, not sufficient**: score all four *IEEE T-IT* axes (**Correctness** `5/5`, **Novelty**, **Significance**, **Exposition**; Full Paper requires `>= 4` on each, Note `>= 3`, `<= 2` on Novelty/Significance = reject/archive), include a mandatory **"Strongest Case for Rejection"** in `REVIEW.md`, decide Full Paper vs. Note by contribution depth (never page count), require quantitative prior-art positioning in Section I, and keep routine mechanics in Appendices. Do **not** reject a genuine result merely because the question originated inside this repository (`hypotheses/`).
 5. **Repeated independent peer review:** every manuscript requires at least two passes —
    drafting/revision followed by a **fresh-context adversarial referee pass** — logged in
    `paper/<slug>/REVIEW.md` with YAML frontmatter (`editorial_status`, `target_venue`,
    `category`, `review_rounds`, `last_reviewed`, `verdict_summary`, `next_steps`, `tags`),
    which `build.py` reads automatically to power the searchable `papers/index.html` page.
-6. **Compile & build checks:** `tectonic -X compile main.tex` must pass with 0 errors, 0
-   undefined references/citations, and 0 overfull hboxes; add `**Plain-language summary:**` in
-   `paper/<slug>/README.md`, register the slug in `PAPER_PROBLEMS` (`build.py`), and run
-   `python3 build.py`.
+6. **Compile, lint & build checks:** `python3 scripts/check_papers.py --compile <slug>` must pass with 0 errors, 0 undefined references/citations, 0 overfull hboxes, valid plain date stamp, required `\thanks` scholarly metadata (contact `gokhanmergen@gmail.com`, companion page URL, GitHub repo URL), Alphabet Inc. personal-capacity disclaimer in `\section*{Acknowledgment}`, clean short-title `\markboth`, and `\hypersetup` PDF metadata; add `**Plain-language summary:**` in `paper/<slug>/README.md`, register the slug in `PAPER_PROBLEMS` (`build.py`), and run `python3 build.py`.
 7. **Lean gate:** no manuscript before a kernel-verified Lean 4 proof of its statements. Every stated theorem, proposition, lemma and corollary must match a Lean theorem in content, or be a finite computation explicitly labelled as numerically proved (rigorous interval/exact arithmetic, reproducible code); anything else is a labelled remark. Put non-`Statement` paper results under `lean/InfoTheory/PaperProofs/`. See `paper/MANUSCRIPT_STANDARDS.md` §1.6.
 8. **Primary sources:** read the *published* version of any result the paper attacks or relies on, using legitimate routes only (local reference PDFs, arXiv, author and repository copies, open-access indexes; never shadow libraries). Record in `REVIEW.md` exactly which version was read. If the journal version is inaccessible, the latest arXiv or author version is acceptable. See §1.3.
 9. **Credits and dates:**

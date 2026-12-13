@@ -1,0 +1,10 @@
+# Reed--Muller Codes Achieve Uniform-Input Mutual Information on General Binary-Input DMCs
+
+**Plain-language summary:** Binary Reed--Muller codes are among the oldest and simplest error-correcting codes in information theory. Over the past decade, landmark breakthroughs proved that they achieve Shannon capacity on every symmetric binary channel, from the erasure channel to the binary symmetric channel. Yet every existing proof broke down on asymmetric channels—such as the binary Z-channel, where $0$ is transmitted noiselessly while $1$ can flip to $0$—because translating a codeword or flipping bit signs changes the channel noise law. This paper resolves the general binary-input problem completely: plain binary Reed--Muller codes (with no random cosets, dithering, or affine scrambling) achieve the uniform-input mutual information $I_{\mathrm{unif}}(W)$—the highest rate any linear code containing the all-ones word can reach—under optimal block-MAP decoding on every finite binary-input discrete memoryless channel, with both bit-MAP and block-MAP error probabilities decaying at least as fast as $2^{-\Omega(\sqrt{m}\log m)}$. The key insight is to analyze functions of the joint codeword-and-output process $Z_x = (X_x, Y_x)$ across linear subspaces of $\mathbb{F}_2^n$, where conditional expectations commute and multiply by intersection without any channel symmetry. Combining this projection calculus with exact four-subspace moment matching to the i.i.d. product law, an elementary inductive product hypercontractivity inequality, symmetry-free two- and three-hyperplane error recursions, and a self-contained directional-derivative list-ML bound yields a short, self-contained proof. The foundational restriction-gluing involution and joint-mass factorization are kernel-verified in Lean 4, while full end-to-end Lean 4 formalization of the remaining analytical steps is ongoing.
+
+## Files
+
+- `main.tex` — Standalone IEEEtran manuscript source.
+- `references.bib` — Complete BibTeX bibliography.
+- `main.pdf` — Compiled PDF.
+- `REVIEW.md` — Peer-review ledger, primary-source verification log, and Paper-to-Lean verification map.

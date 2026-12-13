@@ -1,10 +1,10 @@
 ---
 id: trace-reconstruction-average-case
 title: Sample Complexity of Average-Case Binary Trace Reconstruction
-summary: Recovering a random binary string from independent half-deletion traces requires more than any fixed power of log n, by a transfer from a 2026 worst-case lower bound. The exact growth rate remains open.
-status: attempted
-formal_status: claimed-resolved
-formal_status_note: "The September 2026 OpenAI worst-case lower bound implies a negative answer through a finite block reduction. The frozen average-case disproof has not been kernel-verified."
+summary: Recovering a random binary string from independent half-deletion traces requires more than any fixed power of log n, as shown by a Lean-verified transfer from a 2026 worst-case lower bound. The exact growth rate remains open.
+status: solved
+formal_status: disproved
+formal_status_note: "Lean disproof for a uniform source, complete traces, d=1/2 and success 2/3. The OpenAI preprint supplies the upstream one-trace hard pair. The repository verifies the transfer to uniform-source full recovery."
 category: coding-theory
 posed_by: Tugkan Batu, Sampath Kannan, Sanjeev Khanna, and Andrew McGregor
 posed_year: 2004
@@ -43,7 +43,7 @@ Historically, researchers asked whether $O(\log n)$ traces suffice in the averag
 
 ## Formal statement and certificate
 
-The analytic transfer applies to the frozen statement's uniform prior, complete traces, and fixed budget at success $2/3$. The worst-case theorem has an [upstream Lean formalization](https://github.com/openai/math/blob/main/lean/docs/122.md). The average-case disproof has not been verified against the frozen Lean statement.
+The analytic transfer applies to the frozen statement's uniform prior, complete traces, and fixed budget at success $2/3$. The worst-case theorem has an [upstream Lean formalization](https://github.com/openai/math/blob/main/lean/docs/122.md). The [Lean disproof](../lean/InfoTheory/Solutions/TraceReconstructionAverageCase.lean) verifies the hard-pair transfer at success $2/3$ against the frozen statement, including attainment of the sample minimum.
 
 The 2026 worst-case upper bound of Burudgunte–Valiant–Wang (arXiv:2607.04073) is quasipolynomial. It does not address the shifted experiment required by Rubinstein's average-case reduction. The best average-case upper bound reported here remains $\exp(\tilde O(\log^{1/5} n))$.
 
@@ -54,6 +54,14 @@ Certificate `lean/InfoTheory/Known/Certificates/TraceReconstructionAverageCase.l
   the noiseless channel `d = 0`, for every `n`.
 
 Feasibility at $d=1/2$ follows analytically by waiting for a full-length trace. With $T$ traces, this succeeds with probability at least $1-(1-2^{-n})^T$.
+
+## Literature and scope audit
+
+The frozen question is the polylogarithmic sample bound at deletion probability $1/2$, with uniform source and success probability $2/3$. The September 24 OpenAI source gives the hard pair and its worst-case indistinguishability. The local proof uses the port of that upstream one-trace result and the finite hard-block transfer to the uniform-source experiment. This credits the hard pair to the external work and the formal average-case transfer to the repository, with the general transfer idea already present in McGregor–Price–Vorotnikova, Lemma 10. The exact asymptotic sample complexity is a separate question.
+
+[OpenAI, external preprint](https://github.com/openai/math/blob/main/lean/docs/122.md) · [McGregor–Price–Vorotnikova](https://www.cs.utexas.edu/~ecprice/papers/traces.pdf)
+
+[Audit record](../attempts/trace-reconstruction-average-case/2026-12-05-sol-lit-audit.md)
 
 ## References
 

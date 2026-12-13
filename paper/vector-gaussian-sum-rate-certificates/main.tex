@@ -1,0 +1,729 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Sum-Rate Optimality of Gaussian Berger-Tung Coding for Vector-Scalar Gaussian Sources via Explicit Dual Certificates},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Multiterminal source coding, Berger-Tung inner bound, vector Gaussian sources, covariance distortion constraint, sum rate, dual certificate}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\bd}{\operatorname{bd}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Rsum}{R_{\mathrm{sum}}}
+\newcommand{\RBT}{R_{\mathrm{BT}}}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cD}{\mathcal D}
+
+\title{Sum-Rate Optimality of Gaussian Berger--Tung Coding for Vector--Scalar Gaussian Sources via Explicit Dual Certificates}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were cross-checked by
+independent agents and corroborated numerically (machine-checked Lean~4 formalization of the
+main results remains pending).
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/vector-gaussian-sum-rate-certificates.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Vector--Scalar Gaussian Two-Terminal Sum Rate}{Vector--Scalar Gaussian Two-Terminal Sum Rate}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the minimum sum rate of Gaussian two-terminal source coding in which each encoder
+observes a Gaussian vector and each source must meet a covariance-matrix distortion constraint.
+Gaussian Berger--Tung coding is known to be sum-rate optimal for scalar sources, and for vector
+sources only in special regimes. We prove that whenever one source is scalar, Gaussian Berger--Tung
+coding achieves the minimum sum rate for every source covariance and every pair of distortion
+constraints, including the regime previously left open, and that every Karush--Kuhn--Tucker point
+of the Gaussian sum-rate program is then globally optimal. We also prove sum-rate optimality for
+rank-one cross-covariance in arbitrary dimensions whenever some Gaussian optimum gives one encoder
+a nonsingular test-channel precision, for instance when that encoder's target lies strictly below
+the conditional covariance of its source. The proofs construct explicit dual certificates for the
+convex outer bound of Wang and Chen, in which a full multiplier for the constraint that the error
+covariance cannot exceed the source covariance absorbs the directions in which a test channel is
+silent. The certificate condition reduces to a point-to-ellipsoid distance, bounded via
+monotonicity and an exact cubic factorization. Numerical experiments indicate that such
+certificates can fail to exist for full-rank cross-covariances.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multiterminal source coding, Berger--Tung inner bound, vector Gaussian sources, covariance
+distortion constraint, sum rate, dual certificate.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{n} the two-terminal lossy source coding problem, two encoders separately
+compress correlated sources $X_1$ and $X_2$, and a joint decoder reconstructs both subject to
+distortion constraints. The quantize-and-bin inner bound of Berger~\cite{Berger1978} and
+Tung~\cite{Tung1978} (see also~\cite{ElGamalKim2011}) is the entire rate region for jointly Gaussian
+scalar sources under mean-squared error: Oohama determined the one-helper region~\cite{Oohama1997},
+and Wagner, Tavildar and Viswanath~\cite{WagnerTavildarViswanath2008} proved the general case by
+writing the sources as noisy observations of a common scalar latent variable and coupling the
+problem to the quadratic Gaussian CEO problem~\cite{Oohama1998,Oohama2005,PrabhakaranTseRamchandran2004}.
+Wang, Chen and Wu~\cite{WangChenWu2010} gave a sum-rate converse that avoids the entropy power
+inequality, Yang, Zhang and Xiong~\cite{YangZhangXiong2013} enlarged the set of scalar-terminal
+sources for which the Berger--Tung sum rate is tight, and under logarithmic loss the bound is tight
+for two encoders and arbitrary finite-alphabet sources~\cite{CourtadeWeissman2014}.
+
+For vector sources much less is known. Wang and Chen~\cite{WangChen2013} studied the vector
+Gaussian two-terminal problem under covariance-matrix distortion constraints $D_1,D_2$, using an
+extremal inequality in the spirit of~\cite{LiuViswanath2007}. They partitioned the distortion pairs
+into regions $\cD_0,\dots,\cD_3$, proved that the Gaussian Berger--Tung sum rate is optimal on
+$\cD_0\cup\cD_1\cup\cD_2$ \cite[Th.~9]{WangChen2013}, and state that the sum rate on $\cD_3$
+remains open ($\cD_3$ is empty in the scalar case). For $L$ terminals, Wang and
+Chen~\cite{WangChen2014} proved a family of convex outer bounds indexed by a matrix $Z$
+\cite[Th.~5]{WangChen2014}, a matching condition \cite[Lemma~1]{WangChen2014}, and tightness in
+high-resolution and weak-dependence regimes \cite[Ths.~9--10]{WangChen2014}; see
+also~\cite{EkremUlukus2014} for the vector Gaussian CEO problem. Rahman and Wagner solved the
+one-helper problem for a scalar~\cite{RahmanWagner2012} and a vector~\cite{RahmanWagner2011} helper.
+For a vector source paired with a scalar source and constraints on \emph{both}, their outer
+bound~\cite[Sec.~6]{RahmanWagner2012} is the full region when, in coordinates where the scalar
+source is correlated with a single component of the vector source, the distortion matrix does not
+couple that component with the others ($b=0$), and coincides with the region only on parts of the
+boundary otherwise.
+
+\subsection{Contributions}
+Let $X_k\in\mathbb R^{d_k}$, $\Sigma\succ0$ and $D_1,D_2\succ0$.
+\begin{itemize}
+\item \emph{Vector--scalar sources (Theorem~\ref{thm:vs}).} If $d_2=1$ (or $d_1=1$), Gaussian
+Berger--Tung coding achieves the minimum sum rate for every $(\Sigma,D_1,D_2)$, including all of
+$\cD_3$ and all couplings $b$, and every Karush--Kuhn--Tucker (KKT) point of the nonconvex Gaussian
+sum-rate program is a global minimizer.
+\item \emph{Rank-one cross-covariance (Theorem~\ref{thm:r1}).} If $\operatorname{rank}\Sigma_{12}\le 1$
+and the Gaussian program has a KKT point at which one test-channel precision is nonsingular (for
+instance, if $D_2\prec\Cov(X_2\mid X_1)$), the Gaussian Berger--Tung sum rate is optimal.
+\item \emph{A certificate principle (Proposition~\ref{prop:cert}).} An explicit dual certificate for
+the convex program of \cite[Th.~5]{WangChen2014} that extends the matching condition
+\cite[Lemma~1]{WangChen2014} to partially active constraints and singular test channels.
+\end{itemize}
+Table~\ref{tab:prior} compares these results with the strongest previous ones.
+
+\emph{Margin over Rahman--Wagner.} For $b\ne0$ the gain over~\cite{RahmanWagner2012} is mainly
+the exact converse. In both instances of Example~\ref{ex:d3} the sum-rate-optimal point lies outside
+the boundary portions settled in~\cite[Lemma~6]{RahmanWagner2012}, but the least sum rate on those
+portions exceeds the minimum sum rate only by about $5\times10^{-5}$ and $0.0195$ nats (about
+$2.7\%$), respectively, whereas the sum-rate lower bound from the outer bound
+of~\cite{RahmanWagner2012} is about $0.12$ nats too low in the first instance. For some $b\ne0$ the
+settled portions may contain the sum-rate point.
+
+\begin{table}[t]
+\centering
+\caption{Regimes in which the minimum sum rate of the Gaussian two-terminal problem with
+covariance distortion constraints is known.}
+\label{tab:prior}
+\begin{tabular}{lll}
+\toprule
+Dimensions & Reference & Regime of $(D_1,D_2)$ \\
+\midrule
+$d_1=d_2=1$ & \cite{WagnerTavildarViswanath2008} & all (here $\cD_3=\emptyset$) \\
+any $d_1,d_2$ & \cite[Th.~9]{WangChen2013} & $\cD_0\cup\cD_1\cup\cD_2$ \\
+any $d_1,d_2$ & \cite[Ths.~9--10]{WangChen2014} & $\|D_k\|$ small, or $\|\Sigma_{12}\|$ small
+(non-explicit thresholds) \\
+$d_2=1$ & \cite[Lemma~6]{RahmanWagner2012} & coupling $b=0$; parts of the boundary if $b\ne0$ \\
+$d_2=1$ & Theorem~\ref{thm:vs} & all \\
+$\operatorname{rank}\Sigma_{12}\le1$ & Theorem~\ref{thm:r1} & all with $D_2\prec\Cov(X_2\mid X_1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Barrier and new ingredient}
+The matching condition of~\cite{WangChen2013,WangChen2014} is built around a Gaussian solution
+that meets both covariance constraints with equality and has a block-diagonal positive semidefinite
+test-channel precision. On $\cD_3$ the optimal Gaussian scheme typically meets a constraint only in
+some directions, and one encoder's test channel is silent (its precision is singular) in others
+(Example~\ref{ex:d3}); the scalar-latent reduction of~\cite{WagnerTavildarViswanath2008} is
+unavailable even when $\operatorname{rank}\Sigma_{12}=1$ (Remark~\ref{rem:latent}). We read the
+matrix $Z$ of the outer bound off a dual certificate at the Gaussian optimum, in which the multiplier
+of the constraint ``error covariance $\preceq\Sigma$'' is a full positive semidefinite matrix that
+absorbs the silent directions. For $d_2=1$ the certificate exists if a certain point lies at
+distance less than one from an ellipsoid determined by the KKT multipliers, which we prove by a
+reduction to two dimensions, a monotonicity argument, and an exact cubic factorization
+(Lemma~\ref{lem:cube}). The results concern the sum rate only, and for $d_1=d_2=2$ with full-rank
+cross-covariance attained certificates of this type can fail to exist (Remark~\ref{rem:fullrank}).
+Sections~\ref{sec:prelim}--\ref{sec:r1} give the model, the certificate principle and the two
+theorems, Section~\ref{sec:remarks} gives examples and remarks, and the Appendices hold routine
+computations.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For symmetric matrices, $X\preceq Y$ means $Y-X$ is positive semidefinite (PSD) and $X\prec Y$
+means $Y-X$ is positive definite. $\|\cdot\|$ is the Euclidean norm of a vector and the spectral
+norm of a matrix, and $\mathbb B$ is the closed Euclidean unit ball. For a matrix partitioned
+conformally with $\mathbb R^{d_1}\times\mathbb R^{d_2}$, $X_{jk}$ denotes its blocks and
+$\bd(X)=\operatorname{diag}(X_{11},X_{22})$ its block-diagonal part; ``block diagonal'' always
+refers to this partition. $\langle X,Y\rangle=\tr(X^\top Y)$. Logarithms are natural and rates
+are in nats.
+
+Let $(X_1,X_2)$, $X_k\in\mathbb R^{d_k}$, be zero-mean jointly Gaussian with covariance
+$\Sigma\succ0$, and let $\{(X_{1,t},X_{2,t})\}_{t\ge1}$ be i.i.d.\ copies. Encoder $k$ maps
+$X_k^n$ to a message $W_k$ of rate $R_k$, and a decoder outputs $(\hat X_1^n,\hat X_2^n)$. A pair
+$(R_1,R_2)$ is achievable for positive definite targets $(D_1,D_2)$ if for every $\varepsilon>0$
+and all sufficiently large $n$ there are codes with
+$\frac1n\sum_{t=1}^n\mathbb E[(X_{k,t}-\hat X_{k,t})(X_{k,t}-\hat X_{k,t})^\top]\preceq
+D_k+\varepsilon I$, $k=1,2$. Let $\mathcal R^*(D_1,D_2)$ be the closure of the achievable pairs and
+$\Rsum(D_1,D_2)=\min\{R_1+R_2:(R_1,R_2)\in\mathcal R^*(D_1,D_2)\}$.
+
+The Gaussian Berger--Tung inner bound uses independent test channels $U_k=X_k+N_k$ with
+$N_k\sim\mathcal N(0,Q_k)$, $Q_k\succ0$. Write $A=\Sigma^{-1}$ and $B=\operatorname{diag}(B_1,B_2)$
+with $B_k=Q_k^{-1}$. Then $\Cov(X\mid U_1,U_2)=(A+B)^{-1}$ and the minimum sum rate of the
+Berger--Tung polytope is $I(X_1,X_2;U_1,U_2)=\frac12 f(B)$, where
+\[
+f(B)=\log|\Sigma|+\log|A+B|=\log\bigl|I+\Sigma^{1/2}B\Sigma^{1/2}\bigr|.
+\]
+Let $\mathfrak B$ be the set of block-diagonal PSD matrices and, for $B\in\mathfrak B$,
+$P=A+B$ and $E=P^{-1}$. The Gaussian program is
+\begin{equation}\label{eq:gp}
+\min\ f(B)\quad\text{subject to}\quad B\in\mathfrak B,\quad E_{kk}\preceq D_k,\ k=1,2.
+\end{equation}
+Singular $B$ (a test channel that is silent in some directions) arises as a limit of
+nonsingular ones; we write $\RBT(D_1,D_2)$ for one half of the minimum in~\eqref{eq:gp}.
+
+\begin{definition}\label{def:kkt}
+A feasible $B$ for~\eqref{eq:gp} is a \emph{KKT point} if there are block-diagonal PSD matrices
+$L=\operatorname{diag}(L_1,L_2)$ and $M=\operatorname{diag}(M_1,M_2)$ with
+\begin{equation}\label{eq:kkt}
+\bd(ELE)+M=\bd(E),\qquad L_k(D_k-E_{kk})=0,\qquad M_kB_k=0,\qquad k=1,2.
+\end{equation}
+\end{definition}
+
+\begin{lemma}\label{lem:gauss}
+The minimum in~\eqref{eq:gp} is attained, the minimum sum rate over the Gaussian Berger--Tung
+inner bound equals $\RBT(D_1,D_2)$, and $\Rsum(D_1,D_2)\le\RBT(D_1,D_2)$. Every local minimizer
+of~\eqref{eq:gp} is a KKT point.
+\end{lemma}
+
+\begin{IEEEproof}
+The feasible set is closed and nonempty ($B=\beta I$ is feasible for large $\beta$), and
+$f(B)\ge\log(1+\lambda_{\min}(\Sigma)\|B\|)$, so sublevel sets are bounded and a minimizer exists.
+For nonsingular feasible $B$ the Berger--Tung polytope has minimum sum rate $\frac12f(B)$; for
+feasible $B$ and $\eta>0$, $B+\eta I$ is feasible ($E$ decreases) and $f(B+\eta I)\to f(B)$. Hence
+the infimum over the inner bound is $\RBT$, and $\Rsum\le\RBT$ by~\cite{Berger1978,Tung1978}.
+
+The map $B\mapsto (A+B)^{-1}$ is matrix convex, so the feasible set $S$ is convex, and $f$ is
+concave. If $B^*$ is a local minimizer and $B\in S$, the right derivative of
+$t\mapsto f(B^*+t(B-B^*))$ at $0$ is $\langle E^*,B-B^*\rangle\ge0$, so $B^*$ minimizes
+$\langle E^*,B\rangle$ over $S$. This convex program is strictly feasible ($B=\beta I$ with $\beta>\max_k\lambda_{\min}(D_k)^{-1}$ gives
+$B\succ0$ and $E_{kk}\prec D_k$), so Lagrange multipliers $L_k\succeq0$ for $E_{kk}\preceq D_k$ and
+$M\succeq0$ for $B\succeq0$ exist and satisfy the KKT conditions~\cite[Sec.~5.9]{BoydVandenberghe2004}.
+Since the derivative of $(A+B)^{-1}$ in a block-diagonal direction $U$ is $-EUE$, stationarity
+reads $\bd(E)-\bd(ELE)-M=0$; complementary slackness gives $\tr(L_k(D_k-E_{kk}))=0$ and
+$\tr(M_kB_k)=0$, which for PSD factors are equivalent to $L_k(D_k-E_{kk})=0$ and $M_kB_k=0$.
+\end{IEEEproof}
+
+\subsection{The Wang--Chen outer bound}
+Let $\mathcal Z(\Sigma)$ be the set of $Z\succ0$ such that $A+Z^{-1}$ is block diagonal. For
+$Z\in\mathcal Z(\Sigma)$ put $K=(A+Z^{-1})^{-1}$ (block diagonal) and, for $Y\succeq0$,
+$h_Z(Y)=Z-Z(Y+Z)^{-1}Z$, which equals $(Y^{-1}+Z^{-1})^{-1}$ when $Y\succ0$. Define
+\[
+F_Z(Y,H)=\log\frac{|\Sigma+Z|}{|Y+Z|}+\sum_{k=1}^2\log\frac{|K_{kk}|}{|H_k|}
+\]
+and let $\Psi_Z(D_1,D_2)$ be the infimum of $F_Z$ over pairs $(Y,H)$ with
+\begin{equation}\label{eq:wcfeas}
+0\preceq Y\preceq\Sigma,\quad Y_{kk}\preceq D_k\ (k=1,2),\quad
+H=\operatorname{diag}(H_1,H_2)\succ0,\quad H\preceq h_Z(Y).
+\end{equation}
+
+\begin{lemma}[{Wang--Chen \cite[Th.~5]{WangChen2014}, weights $(1,1)$}]\label{lem:wc}
+For every $Z\in\mathcal Z(\Sigma)$ and every $\varepsilon>0$,
+$2\Rsum(D_1,D_2)\ge\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon I)$.
+\end{lemma}
+
+\begin{IEEEproof}
+In~\cite[Def.~2]{WangChen2014} a rate pair is achievable for targets $D_k\succ0$ if for all large $n$
+there are codes of those rates whose time-averaged minimum mean-squared error covariances satisfy
+$\preceq D_k$ exactly. A pair achievable in our sense for $(D_1,D_2)$ is thus achievable in that sense
+for $(D_1+\varepsilon I,D_2+\varepsilon I)$, as the minimum mean-squared error estimate is no worse
+than the decoder's. With weights $(1,1)$ the $\log^+$ terms of~\cite[Th.~5]{WangChen2014} vanish, its
+objective is $\frac12F_Z$, and its feasible set is contained in~\eqref{eq:wcfeas}: it has the
+additional constraint $H_k\preceq K_{kk}$, and its constraint $H\preceq(Y^{-1}+Z^{-1})^{-1}$ is
+$H\preceq h_Z(Y)$. Hence its minimum is at least $\frac12\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon
+I)$; pass to the closure.
+\end{IEEEproof}
+
+Lemma~\ref{lem:wc} bounds the sum rate by the \emph{optimal value} of a convex program
+($-\log|\cdot|$ is convex, and $H\preceq h_Z(Y)$ is the linear matrix inequality
+$\left(\begin{smallmatrix}Y+Z&Z\\Z&Z-H\end{smallmatrix}\right)\succeq0$), so any dual certificate for
+that program may be used.
+
+\emph{The Wang--Chen regimes.} For $(D_1,D_2)$ with $0\prec D_k\preceq\Sigma_{kk}$, let
+$\phi_1(D_1)=\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}(\Sigma_{11}-D_1)\Sigma_{11}^{-1}\Sigma_{12}$,
+the error covariance of $X_2$ when only $X_1$ is described with error covariance $D_1$, and define
+$\phi_2$ symmetrically. Wang and Chen~\cite[Sec.~IV-B]{WangChen2013} set
+$\cD_0=\{\phi_1(D_1)\succeq D_2,\ \phi_2(D_2)\succeq D_1\}$, $\cD_1=\{\phi_1(D_1)\preceq D_2\}$,
+$\cD_2=\{\phi_2(D_2)\preceq D_1\}$, and let $\cD_3$ be the remaining pairs. When $d_2=1$,
+$\phi_1(D_1)-D_2$ is a scalar, so $\cD_3=\{\phi_1(D_1)>D_2,\ \phi_2(D_2)-D_1\text{ indefinite}\}$.
+
+\section{Dual certificates}\label{sec:cert}
+
+\begin{proposition}\label{prop:cert}
+Let $B$ be a KKT point with multipliers $(L,M)$, $P=A+B$ and $E=P^{-1}$. Suppose there exist a
+symmetric $M'\succeq0$ with $\bd(M')=M$ and a block-diagonal $G$ with
+\begin{equation}\label{eq:cert}
+0\prec G\prec E,\qquad ELE+M'-E+G\succeq0.
+\end{equation}
+Then $Z=(G^{-1}-P)^{-1}\in\mathcal Z(\Sigma)$ and $\Psi_Z(D_1+\varepsilon I,D_2+\varepsilon I)\ge
+f(B)-\varepsilon\tr L$ for all $\varepsilon\ge0$. Consequently $\Rsum(D_1,D_2)=\RBT(D_1,D_2)=
+\frac12f(B)$, and $B$ is a global minimizer of~\eqref{eq:gp}.
+\end{proposition}
+
+\begin{IEEEproof}
+Since $G\prec E=P^{-1}$, we have $G^{-1}\succ P$, so $Z\succ0$; and $A+Z^{-1}=G^{-1}-B$ is block
+diagonal. Moreover $E^{-1}+Z^{-1}=G^{-1}$, so $h_Z(E)=G$ and $K=(G^{-1}-B)^{-1}$.
+
+\emph{Value at $(E,G)$.} From $|\Sigma+Z|=|\Sigma||Z|/|K|$ and $|E+Z|=|E||Z|/|G|$ we get
+$F_Z(E,G)=\log|\Sigma|-\log|E|=f(B)$.
+
+\emph{Multipliers.} Put $W=PM'P\succeq0$ and $\Lambda=G^{-1}(ELE+M'-E+G)G^{-1}\succeq0$. The
+Woodbury identity gives $(E+Z)^{-1}=P-PGP$, and $Z(E+Z)^{-1}=GP$, so the derivative of $h_Z$ at
+$E$ is $U\mapsto GPUPG$, whose adjoint maps $\Lambda$ to $PG\Lambda GP=L+PM'P-P+PGP$. Hence
+\begin{equation}\label{eq:statY}
+-(E+Z)^{-1}=-L-W+PG\Lambda GP .
+\end{equation}
+Since $G$ is block diagonal and $\bd(ELE)+M-\bd(E)=0$ by~\eqref{eq:kkt},
+\begin{equation}\label{eq:statH}
+\bd(\Lambda)=G^{-1}\bigl(\bd(ELE)+M-\bd(E)+G\bigr)G^{-1}=G^{-1}.
+\end{equation}
+Finally $M'B=0$: the off-diagonal block of $M'\succeq0$ has the form $M_1^{1/2}RM_2^{1/2}$ with
+$\|R\|\le1$, and $M_k^{1/2}B_k=0$ because $M_kB_k=0$. With $P(\Sigma-E)=B\Sigma$ this gives
+\begin{equation}\label{eq:compl}
+\langle W,\Sigma-E\rangle=\tr(M'P(\Sigma-E)P)=\tr(M'B\Sigma P)=0.
+\end{equation}
+
+\emph{Lower bound.} Let $(Y,H)$ satisfy~\eqref{eq:wcfeas} with targets $D_k+\varepsilon I$.
+The gradients of $F_Z$ at $(E,G)$ are $-(E+Z)^{-1}$ in $Y$ and $-G^{-1}$ in $H$, so by convexity
+and~\eqref{eq:statY}
+\[
+F_Z(Y,H)-f(B)\ge\langle L,E-Y\rangle+\langle W,E-Y\rangle+\langle\Lambda,GP(Y-E)PG\rangle
+-\langle G^{-1},H-G\rangle .
+\]
+We bound the four terms. (i) By~\eqref{eq:kkt}, $\langle L,E-Y\rangle=\sum_k\langle L_k,E_{kk}-D_k\rangle
++\langle L_k,D_k-Y_{kk}\rangle\ge0-\varepsilon\tr L$. (ii) By~\eqref{eq:compl},
+$\langle W,E-Y\rangle=\langle W,\Sigma-Y\rangle\ge0$. (iii) Concavity of $h_Z$ gives
+$h_Z(Y)\preceq G+GP(Y-E)PG$, so $\langle\Lambda,GP(Y-E)PG\rangle\ge\langle\Lambda,h_Z(Y)-G\rangle
+\ge\langle\Lambda,H-G\rangle$. (iv) Since $H-G$ is block diagonal, \eqref{eq:statH} gives
+$\langle G^{-1},H-G\rangle=\langle\Lambda,H-G\rangle$. Adding, $F_Z(Y,H)\ge f(B)-\varepsilon\tr L$.
+
+By Lemma~\ref{lem:wc}, $2\Rsum\ge f(B)-\varepsilon\tr L$ for every $\varepsilon>0$, hence
+$\Rsum\ge\frac12f(B)\ge\RBT\ge\Rsum$, using Lemma~\ref{lem:gauss}.
+\end{IEEEproof}
+
+\begin{remark}
+Wang and Chen's matching condition~\cite[Lemma~1]{WangChen2014} applies at a Gaussian solution
+$D$ with $D_{kk}=D_k$ and $D^{-1}-\Sigma^{-1}$ PSD and block diagonal. Proposition~\ref{prop:cert}
+allows inactive constraint directions ($L_k$ singular) and silent test-channel directions ($B_k$
+singular). The multiplier $W=PM'P$ of $Y\preceq\Sigma$ need not be block diagonal; this freedom
+can matter only when both $B_k$ are singular, since $B_k\succ0$ forces $M_k=0$ and $M'=M$.
+\end{remark}
+
+\subsection{Normalized coordinates}\label{sec:norm}
+Let $T=\operatorname{diag}(T_1,T_2)$ be invertible, and consider the substitution
+\[
+(E,M,M',G)\mapsto(TET^\top,TMT^\top,TM'T^\top,TGT^\top),\qquad
+(B,L)\mapsto(T^{-\top}BT^{-1},T^{-\top}LT^{-1}).
+\]
+It preserves~\eqref{eq:kkt} and~\eqref{eq:cert}, because both are invariant under
+block-diagonal congruence. Choosing $T_k=E_{kk}^{-1/2}$ followed by orthogonal rotations, we may assume
+\[
+E=\begin{pmatrix}I&C\\C^\top&I\end{pmatrix},\qquad \sigma:=\|C\|<1,
+\]
+with $C$ in singular-value form. Writing $J=\left(\begin{smallmatrix}0&C\\C^\top&0\end{smallmatrix}\right)$,
+we have $E=I+J$ and $\bd(ELE)=L+JLJ$, so~\eqref{eq:kkt} reads
+\begin{equation}\label{eq:nkkt}
+M_1=I-L_1-CL_2C^\top\succeq0,\qquad M_2=I-L_2-C^\top L_1C\succeq0,
+\end{equation}
+and the off-diagonal block of $ELE$ is $c_1:=L_1C+CL_2$. We call $(C,L,M)$ satisfying $L\succeq0$
+and~\eqref{eq:nkkt} \emph{normalized KKT data}, and define the convex set
+\[
+\cV=\Bigl\{Y\in\mathbb R^{d_1\times d_2}:\begin{pmatrix}M_1&Y-c_1\\(Y-c_1)^\top&M_2\end{pmatrix}\succeq0\Bigr\}.
+\]
+With $Q(Y)=\left(\begin{smallmatrix}I&Y\\Y^\top&I\end{smallmatrix}\right)$, the matrices
+$M'\succeq0$ with $\bd(M')=M$ are exactly $M'=Q(Y)-ELE$ with $Y\in\cV$. Every $Y\in\cV$ has
+$\|Y\|\le1$, since $Q(Y)\succeq ELE\succeq0$, and $c_1\in\cV$ (take $M'=M$).
+
+\begin{lemma}\label{lem:sandwich}
+Let $(C,L,M)$ be normalized KKT data, $Y\in\cV$ and $W=Y-C$.
+\begin{enumerate}
+\item[(a)] If there is a symmetric $K$ with $0\prec K\prec I$ and
+$[C\ W]^\top[C\ W]\prec\operatorname{diag}(K,I-K)$, then $M'$ and $G$ satisfying~\eqref{eq:cert}
+exist.
+\item[(b)] If $d_2=1$, $\|Y\|<1$ and $\|Y-2C\|<1$, then the hypothesis of (a) holds.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) Let $\Delta=\operatorname{diag}(K,I-K)\succ0$ and $X=[C\ W]$. The hypothesis gives
+$\|X\Delta^{-1/2}\|<1$, hence $X\Delta^{-1}X^\top=CK^{-1}C^\top+W(I-K)^{-1}W^\top\prec I$. Fix
+$\eta>0$ with $CK^{-1}C^\top+\eta I+W(I-K)^{-1}W^\top\prec I$, and set
+\[
+F=\begin{pmatrix}CK^{-1}C^\top+\eta I&C\\C^\top&K\end{pmatrix},\qquad G=E-F,\qquad M'=Q(Y)-ELE.
+\]
+$G=\operatorname{diag}(I-CK^{-1}C^\top-\eta I,\,I-K)$ is block diagonal and positive definite;
+$E-G=F\succ0$ by a Schur complement ($K\succ0$ and $F_{11}-CK^{-1}C^\top=\eta I$); $M'\succeq0$
+and $\bd(M')=M$ because $Y\in\cV$; and
+$ELE+M'-E+G=Q(Y)-F=\left(\begin{smallmatrix}I-CK^{-1}C^\top-\eta I&W\\W^\top&I-K\end{smallmatrix}\right)\succ0$
+by a Schur complement and the choice of $\eta$.
+
+(b) Here $C,W\in\mathbb R^{d_1}$. Put $s=\|C\|^2$, $q=\frac12(1-s-\|W\|^2)$ and $K=s+q$. Then
+$\operatorname{diag}(K,1-K)-[C\ W]^\top[C\ W]=\left(\begin{smallmatrix}q&-C^\top W\\-C^\top W&q\end{smallmatrix}\right)$,
+which is positive definite iff $q>|C^\top W|$, that is,
+$s+\|W\|^2\pm2C^\top W<1$, that is, $\|W\pm C\|<1$. Since $W+C=Y$ and $W-C=Y-2C$, this holds.
+Also $q>0$, so $0<K$ and $1-K=\|W\|^2+q>0$.
+\end{IEEEproof}
+
+\section{Vector--scalar sources}\label{sec:vs}
+
+\begin{theorem}\label{thm:vs}
+Let $d_2=1$ and $d_1\ge1$ (or, symmetrically, $d_1=1$). For every $\Sigma\succ0$, $D_1\succ0$ and
+$D_2>0$, $\Rsum(D_1,D_2)=\RBT(D_1,D_2)$, that is, Gaussian Berger--Tung coding achieves the minimum
+sum rate. Moreover, every KKT point of the Gaussian program~\eqref{eq:gp} is a global minimizer.
+\end{theorem}
+
+The proof combines three lemmas; the first holds in all dimensions.
+
+\begin{lemma}\label{lem:c1}
+For normalized KKT data, $\|c_1\|<1$.
+\end{lemma}
+
+\begin{IEEEproof}
+For unit vectors $x\in\mathbb R^{d_1}$, $y\in\mathbb R^{d_2}$ and $z=(x,y)$ we have
+$x^\top c_1y=z^\top LJz$. From $(I-J)L(I-J)\succeq0$ and~\eqref{eq:nkkt},
+$2z^\top LJz\le z^\top(L+JLJ)z=z^\top(I-M)z\le\|z\|^2=2$. Suppose equality holds. Then $Mz=0$,
+$L(I-J)z=0$ and $(L+JLJ)z=z$. With $q=Lz=LJz$ the last identity reads $z=(I+J)q$, and substituting
+into $Lz=LJz$ gives $L(I-J^2)q=0$. Since $q$ lies in the range of $L$, $q^\top(I-J^2)q=0$; but
+$I-J^2\succeq(1-\sigma^2)I\succ0$, so $q=0$ and $z=0$, a contradiction. By compactness of the unit
+spheres, $\|c_1\|=\max_{x,y}x^\top c_1y<1$.
+\end{IEEEproof}
+
+For $s\in[0,1)$ and $\ell\in[0,1/(1+s)]$ define
+\begin{align*}
+\psi_s(\ell)&=\frac{s(1-s)\,\ell\,\bigl(1-(1+s)\ell\bigr)}{1-s+s^2\ell}\ \ge0,\\
+g_s(\ell)&=s\bigl(1+(1-s)\ell\bigr)^2+\psi_s(\ell),\qquad
+f_s(\ell)=s\bigl(1-(1-s)\ell\bigr)^2+\psi_s(\ell).
+\end{align*}
+
+\begin{lemma}\label{lem:cube}
+For $s\in[0,1)$ and $\ell\in[0,1/(1+s)]$,
+\[
+1-g_s(\ell)=\frac{(1-s)^2(1-s\ell)^3}{1-s+s^2\ell}>0,\qquad f_s(\ell)=g_s(\ell)-4s(1-s)\ell\le g_s(\ell).
+\]
+In particular $f_s(\ell)<1$ and $g_s(\ell)<1$, and for $\sigma\in[0,1)$,
+\[
+\delta(\sigma):=\max\Bigl\{\sigma,\ \max_{0\le\ell\le1/(1+\sigma^2)}f_{\sigma^2}(\ell)^{1/2}\Bigr\}<1 .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+The identity is verified by expansion in Appendix~\ref{app:cube}; the second identity is
+$s(1+a)^2-s(1-a)^2=4sa$ with $a=(1-s)\ell$. The bound $\delta(\sigma)<1$ follows because
+$f_{\sigma^2}$ is continuous and $<1$ on a compact interval.
+\end{IEEEproof}
+
+\begin{lemma}\label{lem:dist}
+Let $d_2=1$ and let $(C,L,M)$ be normalized KKT data with $C=\sigma e$, $\|e\|=1$, $L_2=\ell_2$ and
+$M_2=m_2$. Then $\cV=c_1+\sqrt{m_2}\,M_1^{1/2}\mathbb B$ and $\dist(2C,\cV)\le\delta(\sigma)<1$.
+\end{lemma}
+
+The proof (Appendix~\ref{app:dist}) writes $\dist(2C,\cV)$ as the maximum of
+$u^\top(2C-c_1)-\sqrt{m_2\,u^\top M_1u}$ over the unit ball, reduces it to the span of $e$ and one
+orthogonal direction, and bounds it by $\sigma$ or by an explicit function that is nondecreasing in
+$\ell_2$ and equals $f_s(\ell_1)$, $\ell_1=e^\top L_1e$, at the end of the admissible
+$\ell_2$-interval.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:vs}]
+By Lemma~\ref{lem:gauss} the Gaussian program has a minimizer, and it is a KKT point. Let $B$ be
+any KKT point and pass to normalized coordinates. By Lemma~\ref{lem:dist} and compactness of
+$\cV$ there is $Y_1\in\cV$ with $\|Y_1-2C\|<1$, and $\|Y_1\|\le1$. For $\theta\in(0,1)$ put
+$Y_\theta=(1-\theta)Y_1+\theta c_1\in\cV$. By Lemma~\ref{lem:c1}, $\|Y_\theta\|\le1-\theta+\theta\|c_1\|<1$,
+and $\|Y_\theta-2C\|\le(1-\theta)\|Y_1-2C\|+\theta\|c_1-2C\|<1$ for small $\theta$. Lemma~\ref{lem:sandwich}
+yields $M'$ and $G$ satisfying~\eqref{eq:cert}, and Proposition~\ref{prop:cert} gives
+$\Rsum=\RBT=\frac12f(B)$. The case $d_1=1$ follows by exchanging the terminals.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:sharp}
+In floating-point adversarial search over normalized KKT data with $d_1\in\{2,3,4\}$, the distance
+reaches $\delta(0.9)=0.91055$ and $\delta(0.99)=0.99554$ to the printed accuracy, so the bound of
+Lemma~\ref{lem:dist} appears sharp (this is not proved); the computed $\delta(\sigma)$ equals $\sigma$
+for $\sigma\le0.7$, and $\delta(\sigma)\to1$ as $\sigma\to1$. For $d_1=d_2=1$, Theorem~\ref{thm:vs} recovers the
+sum-rate part of~\cite{WagnerTavildarViswanath2008} without the entropy power inequality, in the
+spirit of~\cite{WangChenWu2010}. Any local method that converges to a KKT point
+of~\eqref{eq:gp} computes the minimum sum rate.
+\end{remark}
+
+\section{Rank-one cross-covariance}\label{sec:r1}
+
+\begin{theorem}\label{thm:r1}
+Let $\operatorname{rank}\Sigma_{12}\le1$, with $d_1,d_2$ arbitrary. If the Gaussian
+program~\eqref{eq:gp} has a KKT point $B$ with $B_2\succ0$ (or with $B_1\succ0$), then $B$ is a
+global minimizer and $\Rsum(D_1,D_2)=\RBT(D_1,D_2)$. This is the case, for every $D_1\succ0$,
+whenever $D_2\prec\Cov(X_2\mid X_1)$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Sufficient condition.} For feasible $B$, the Schur complement formula gives
+$E_{22}\succeq(A_{22}+B_2)^{-1}$, so $(A_{22}+B_2)^{-1}\preceq D_2$ and
+$B_2\succeq D_2^{-1}-A_{22}\succ0$ when $D_2\prec A_{22}^{-1}=\Cov(X_2\mid X_1)$. A minimizer exists
+and is a KKT point by Lemma~\ref{lem:gauss}.
+
+\emph{Normalization.} By block inversion, $E_{12}=-P_{11}^{-1}P_{12}(P_{22}-P_{21}P_{11}^{-1}P_{12})^{-1}$
+and $P_{12}=A_{12}=-\Sigma_{11}^{-1}\Sigma_{12}(\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12})^{-1}$,
+so $\operatorname{rank}E_{12}=\operatorname{rank}\Sigma_{12}\le1$. In normalized coordinates
+$C=\sigma ef^\top$ with unit vectors $e,f$ and $\sigma\in[0,1)$; put $s=\sigma^2$. If $\sigma=0$,
+then $G=\frac12I$ and $M'=M$ satisfy~\eqref{eq:cert} (the off-diagonal block of $ELE-E$ vanishes),
+so assume $\sigma>0$.
+
+\emph{Multipliers.} Since $B_2\succ0$, $M_2=0$, and every $M'\succeq0$ with $\bd(M')=M$ equals
+$M$. By~\eqref{eq:nkkt}, $L_2=I-C^\top L_1C=I-s\ell_1ff^\top$ with $\ell_1=e^\top L_1e$; in particular
+$s\ell_1\le1$. Let $\ell=L_1e$, so $\ell=\ell_1e+\ell_\perp$ with $\ell_\perp\perp e$, and $\tau=\|\ell_\perp\|$.
+The off-diagonal block of $N=ELE+M-E$ is $V=c_1-C=vf^\top$ with $v=\sigma(\ell-s\ell_1e)$, and
+$\bd(N)=0$. The first relation in~\eqref{eq:nkkt} gives $L_1+M_1=\Delta:=I-s(1-s\ell_1)ee^\top\succ0$.
+From $0\preceq L_1\preceq\Delta$ we get $L_1\Delta^{-1}L_1\preceq L_1$ (apply $T^2\preceq T$ to
+$T=\Delta^{-1/2}L_1\Delta^{-1/2}$). Evaluating at $e$, with $\delta_1=1-s+s^2\ell_1$,
+\[
+\tau^2+\ell_1^2/\delta_1\le\ell_1,\quad\text{hence}\quad \ell_1\le\frac{1}{1+s},\qquad
+s\tau^2\le\psi_s(\ell_1),
+\]
+because $\delta_1-\ell_1=(1-s)(1-(1+s)\ell_1)$.
+
+\emph{Certificate.} Take $M'=M$ and
+\[
+G_2=g\,ff^\top+\tfrac12(I-ff^\top),\qquad G_1=\frac{vv^\top}{g}+\kappa I,\qquad
+g=(1-s)(1-s\ell_1),
+\]
+with $\kappa>0$ small (if $\ell_1=0$, then $L_1e=0$, $v=0$, and any $g\in(0,1-s)$ works below).
+Then $0<g\le 1-s<1$ and $G\succ0$. The matrix $N+G$ has diagonal blocks $G_1,G_2$ and off-diagonal
+block $vf^\top$; since $vf^\top G_2^{-1}fv^\top=vv^\top/g\preceq G_1$, it is PSD. For $E-G\succ0$,
+note $I-G_2\succ0$ and $C(I-G_2)^{-1}C^\top=c\,ee^\top$ with $c=s/(1-g)$, which is $<1$ when
+$\ell_1>0$. By a Schur complement, $E-G\succ0$ holds for small $\kappa$ if
+$I-c\,ee^\top-vv^\top/g\succ0$, that is, if
+\[
+\frac{v_1^2}{1-c}+\|v_\perp\|^2<g,\qquad v_1=e^\top v=\sigma(1-s)\ell_1,\quad \|v_\perp\|^2=s\tau^2 .
+\]
+With $u:=1-s-g=s(1-s)\ell_1=\sigma|v_1|$ we have $1-c=u/(1-g)$ and $1-g=s+u$, and the condition
+becomes $v_1^2+2\sigma|v_1|+s+s\tau^2<1$, that is,
+\[
+s\bigl(1+(1-s)\ell_1\bigr)^2+s\tau^2<1 .
+\]
+Since $s\tau^2\le\psi_s(\ell_1)$, the left side is at most $g_s(\ell_1)<1$ by Lemma~\ref{lem:cube}.
+Proposition~\ref{prop:cert} completes the proof; the case $B_1\succ0$ is symmetric.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:latent}
+The condition $\operatorname{rank}\Sigma_{12}\le1$ holds exactly when $X_1$ and $X_2$ are
+conditionally independent given a scalar Gaussian variable $V$: writing
+$\Sigma_{12}=\rho\,\Sigma_{11}^{1/2}ab^\top\Sigma_{22}^{1/2}$ with unit $a,b$ and $\rho\in[0,1)$,
+one may take $X_1=\sqrt\rho\,\Sigma_{11}^{1/2}aV+N_1$ and $X_2=\sqrt\rho\,\Sigma_{22}^{1/2}bV+N_2$
+with $V\sim\mathcal N(0,1)$ and independent Gaussian $N_1,N_2$ of covariances
+$\Sigma_{kk}-\rho\,\Sigma_{kk}^{1/2}aa^\top\Sigma_{kk}^{1/2}$ (respectively with $b$), which are PSD.
+This structure, exploited in~\cite{WagnerTavildarViswanath2008}, does not reduce
+Theorem~\ref{thm:r1} to the scalar case: in suitable block-diagonal coordinates each $X_k$ splits
+into one component correlated with the other source and an independent remainder, and the problem
+decouples only when $D_k$ is block diagonal in this split (as for $b=0$ in~\cite{RahmanWagner2012}).
+A general $D_k$ couples the two parts, which is what places instances in $\cD_3$.
+\end{remark}
+
+\section{Examples and further remarks}\label{sec:remarks}
+
+\begin{example}\label{ex:d3}
+Let $d_1=2$, $d_2=1$, $\rho=1/\sqrt2$,
+\[
+\Sigma=\begin{pmatrix}1&0&\rho\\0&1&0\\\rho&0&1\end{pmatrix},\qquad
+D_1=\begin{pmatrix}1/2&2/5\\2/5&1/2\end{pmatrix},\qquad D_2=\tfrac12 .
+\]
+Then $0\prec D_1\preceq\Sigma_{11}$ (eigenvalues $1/10$ and $9/10$), $D_2\le\Sigma_{22}$,
+$\phi_1(D_1)=1-\rho^2(1-\frac12)=\frac34>D_2$, and
+$\phi_2(D_2)-D_1=\left(\begin{smallmatrix}1/4&-2/5\\-2/5&1/2\end{smallmatrix}\right)$ has determinant
+$-7/200<0$. Hence $(D_1,D_2)\in\cD_3$, where~\cite[Th.~9]{WangChen2013} does not apply. The source is
+in the coordinates of~\cite[Sec.~6]{RahmanWagner2012}, with coupling $b=2/5\ne0$.
+Theorem~\ref{thm:vs} gives $\Rsum(D_1,D_2)=\RBT(D_1,D_2)$.
+
+Numerically (40 starts of a convex--concave procedure, agreeing to $10^{-11}$ nats),
+$\RBT\approx1.36824$ nats. At the optimum $B_1$ has rank one, $B_2\approx0.721$, $D_1-E_{11}$ has
+eigenvalues $\approx0$ and $0.018$, and $E_{22}=D_2$. Dropping either constraint lowers the minimum
+sum rate, to $\frac12\log(1/|D_1|)\approx1.20397$ or $\frac12\log(1/D_2)\approx0.34657$; in
+normalized coordinates $\sigma\approx0.515$ and $\dist(2C,\cV)\approx0.509$. The outer
+bound~\cite[Th.~4]{RahmanWagner2012} gives only $\Rsum\ge1.2507$ nats. The boundary portion
+settled in~\cite[Lemma~6(c)]{RahmanWagner2012} is empty, because its defining condition fails
+whenever $d_1=2$, the $(2,2)$ entry of $D_1$ is at most $1$, and $b\ne0$. The portion settled
+in~\cite[Lemma~6(a)]{RahmanWagner2012} requires helper rate at least $\approx0.27146$ nats, whereas the
+optimal Gaussian scheme uses $I(X_2;U_2)\approx0.27134$; the least sum rate on that portion is
+$\approx1.36829$ nats, about $5\times10^{-5}$ nats above $\RBT$.
+
+For $\rho^2=19/20$, $D_1=\left(\begin{smallmatrix}1/2&3/10\\3/10&4/5\end{smallmatrix}\right)$ and
+$D_2=2/5$, exact arithmetic gives $0\prec D_1\preceq\Sigma_{11}$, $\phi_1(D_1)=21/40>D_2$ and
+$\det(\phi_2(D_2)-D_1)=-13/125<0$, so again $(D_1,D_2)\in\cD_3$, with $b=3/10$ and
+\cite[Lemma~6(c)]{RahmanWagner2012} vacuous. Here $\RBT\approx0.71936$ nats (two solvers agree, and
+an exactly feasible Gaussian point attains it to $2\times10^{-9}$), both constraints bind, the optimal
+scheme uses helper rate $\approx0.268$ nats whereas~\cite[Lemma~6(a)]{RahmanWagner2012} requires
+$\approx0.345$ nats, and the least sum rate on the portion settled there is $\approx0.73890$ nats, a
+margin of $\approx0.0195$ nats (closed forms evaluated in $50$-digit arithmetic). These figures are
+numerical illustrations; Theorem~\ref{thm:vs} does not depend on them.
+\end{example}
+
+Since $B_2\succ0$ in Example~\ref{ex:d3}, Theorem~\ref{thm:r1} also applies there;
+Theorem~\ref{thm:vs} also covers optima with both precisions singular, which occurred at 99 of 376
+computed KKT points in $\cD_3$ in experiments with $d_1\in\{2,3,4\}$, $d_2=1$ (all certified). The
+identity of Lemma~\ref{lem:cube} was also checked in exact rational arithmetic, and the
+certificates were evaluated on several thousand random and adversarial instances with residuals at
+solver precision; the scripts are in the supplementary verification code.
+
+\begin{remark}[General rank-one cross-covariance]
+Let $\operatorname{rank}C\le1$ in arbitrary dimensions. By Schur complements, any pair $(M',G)$
+satisfying~\eqref{eq:cert}, with $M'=Q(Y)-ELE$, satisfies the hypothesis of
+Lemma~\ref{lem:sandwich}(a) with $K=I-G_2$, and testing that hypothesis on vectors $(v,\pm v)$ gives
+$\|Y\|<1$ and $\|Y-2C\|<1$ in the spectral norm; so a certificate forces $\dist(2C,\cV)<1$.
+Conversely, one can construct $K$ from $C^\top C$, $ff^\top$ and $I$, where $C=\sigma ef^\top$,
+whenever such a $Y\in\cV$ exists (we only sketch this). We conjecture that $\dist(2C,\cV)<1$ at all
+normalized KKT data with $\operatorname{rank}C\le1$, which by the proof of Theorem~\ref{thm:vs} would
+remove the one-sided hypothesis of Theorem~\ref{thm:r1}; over random extreme points of the KKT set
+the largest distance found numerically was $0.9949$ ($d_1=d_2=2$), $0.9942$ ($d_1=d_2=3$) and
+$0.9947$ ($(d_1,d_2)=(3,2)$).
+\end{remark}
+
+\begin{remark}[Limits of attained certificates]\label{rem:fullrank}
+For full-rank $C$ the analogue of Lemma~\ref{lem:sandwich}(b) fails, and numerically so does the
+certificate route. For $d_1=d_2=2$ and $C=\operatorname{diag}(0.99310,0.58275)$ there are normalized
+KKT data (with $L_k,M_k$ of rank one) for which no pair $(M',G)$ satisfies~\eqref{eq:cert}, even
+with $G\succeq0$ and non-strict inequalities: the least uniform slack making all matrix inequalities
+feasible is $+0.0022$ (two interior-point solvers agree). Realized with rank-one $B_1,B_2$ in
+$\cD_3$, these data give a point where 40 local searches find no value below the KKT value, yet the
+certificate program over all admissible multipliers needs slack $+0.0147$. This does not show that the bound of Lemma~\ref{lem:wc} is loose:
+the supremum over $Z$ may approach the Gaussian value without being attained (evaluating it
+directly is ill-conditioned). It indicates that attained certificates of the form~\eqref{eq:cert}
+cannot settle $\cD_3$ in general.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+Explicit dual certificates for the Wang--Chen outer bound, with a full multiplier for the
+constraint ``error covariance $\preceq\Sigma$'', settle the sum rate of the Gaussian two-terminal
+problem under covariance constraints whenever one source is scalar, and for rank-one
+cross-covariance under a one-sided condition. Open questions are the one-sided hypothesis (a
+distance inequality), whether the supremum of the Wang--Chen bound reaches the Berger--Tung sum rate
+on $\cD_3$ for full-rank cross-covariance, the full rate region (which would require weighted-sum
+certificates), and trace constraints (which would require a per-code form of
+Lemma~\ref{lem:wc}).
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:dist}}\label{app:dist}
+Write $s=\sigma^2$ and $\ell_1=e^\top L_1e$. If $\sigma=0$ then $c_1=0\in\cV$ and $2C=0$, so assume
+$\sigma>0$. By~\eqref{eq:nkkt},
+\[
+M_1=I-L_1-s\ell_2ee^\top\succeq0,\qquad m_2=1-\ell_2-s\ell_1\ge0,\qquad c_1=\sigma(L_1e+\ell_2e).
+\]
+Since $\ell_1,\ell_2\ge0$, this gives $\ell_1,\ell_2\le1$.
+
+\emph{Step 0 (ellipsoid and support function).} For $m_2>0$ the condition defining $\cV$ is
+$(Y-c_1)(Y-c_1)^\top\preceq m_2M_1$, that is, $Y-c_1\in\sqrt{m_2}M_1^{1/2}\mathbb B$; for $m_2=0$ it
+forces $Y=c_1$. With $R=\sqrt{m_2}M_1^{1/2}$ and $p=2C-c_1$, the minimax theorem for the bilinear
+function $u^\top(p-Rz)$ on $\mathbb B\times\mathbb B$ gives
+$\dist(2C,\cV)=\min_{z}\max_{u}u^\top(p-Rz)=\max_{\|u\|\le1}\Phi(u)$ with
+$\Phi(u)=u^\top p-\|Ru\|$. As $\Phi$ is positively homogeneous and the maximum is attained, it
+suffices to show $\Phi(u)\le\delta(\sigma)$ for unit $u$.
+
+\emph{Step 1 (reduction to two dimensions).} Substituting $L_1e=e-M_1e-s\ell_2e$ gives
+$p=\sigma\bigl(M_1e+(1-(1-s)\ell_2)e\bigr)$. Write $u=\kappa e+\nu w$ with $w\perp e$ a unit vector
+(absent if $d_1=1$), $\nu\ge0$ and $\kappa^2+\nu^2=1$. In the basis $(e,w)$ the compressions are
+\[
+L_1\to\begin{pmatrix}\ell_1&p_0\\p_0&r\end{pmatrix},\qquad
+M_1\to\begin{pmatrix}\alpha&-p_0\\-p_0&1-r\end{pmatrix},\qquad \alpha=1-\ell_1-s\ell_2,
+\]
+both PSD, so $\ell_1r\ge p_0^2$ and $\alpha(1-r)\ge p_0^2$. Then
+$u^\top p=\sigma\bigl((2-\ell_1-\ell_2)\kappa-\nu p_0\bigr)$, because
+$\alpha+1-(1-s)\ell_2=2-\ell_1-\ell_2$.
+
+If $\alpha=0$, then $p_0=0$ and $2-\ell_1-\ell_2=1-(1-s)\ell_2\in[0,1]$, so $\Phi\le\sigma|\kappa|\le\sigma$.
+Otherwise let $x=\sqrt\alpha>0$ and $y=\sqrt{m_2}$. From $1-r\ge p_0^2/\alpha$,
+$u^\top M_1u\ge(\kappa x-\nu p_0/x)^2$; from $p_0^2\le\ell_1r\le\ell_1(1-p_0^2/\alpha)$,
+$|p_0|\le x\sqrt{\ell_1/(x^2+\ell_1)}$, and $x^2+\ell_1=1-s\ell_2$. With $t=-\nu p_0$,
+\[
+\Phi\le\sigma(2-\ell_1-\ell_2)\kappa+\sigma t-y\,|\kappa x+t/x| .
+\]
+Define
+\[
+A=\sigma(2-\ell_1-\ell_2)-xy,\qquad B=(\sigma x-y)\sqrt{\frac{\ell_1}{1-s\ell_2}} .
+\]
+(i) If $\kappa\le0$: $\Phi\le\sigma t\le\sigma|p_0|\le\sigma\sqrt{\ell_1r}\le\sigma$.
+(ii) If $\kappa>0$ and $t\le0$: the right side is concave and piecewise linear in $t$ with a kink at
+$t=-\kappa x^2$ and slope $\sigma+y/x>0$ to its left, so its maximum over $t\le0$ is attained at
+$t=-\kappa x^2$ or $t=0$. Since $x^2=1-\ell_1-s\ell_2$, this gives
+$\Phi\le\kappa\max\{\sigma(1-(1-s)\ell_2),A\}\le\sigma$, using Step~2.
+(iii) If $\kappa>0$ and $t>0$: then $\kappa x+t/x>0$ and
+$\Phi\le A\kappa+t(\sigma x-y)/x\le A\kappa+B_+\nu\le(A_+^2+B_+^2)^{1/2}$, using
+$0<t\le\nu|p_0|$ and the Cauchy--Schwarz inequality.
+
+\emph{Step 2 ($A\le\sigma$).} Adding $x^2=1-\ell_1-s\ell_2$ and $y^2=1-\ell_2-s\ell_1$ gives
+$2-\ell_1-\ell_2=(2s+x^2+y^2)/(1+s)$. Since $1+s\ge2\sigma$,
+$(1+s)A\le\sigma(2s+x^2+y^2)-2\sigma xy=\sigma(2s+(x-y)^2)$. Solving for $\ell_1,\ell_2$ shows that
+$\ell_1,\ell_2\ge0$ is equivalent to $x^2\le1-s+sy^2$ and $y^2\le1-s+sx^2$. The map
+$y\mapsto\sqrt{1-s+sy^2}-y$ is nonincreasing on $[0,\infty)$ (its derivative is
+$sy/\sqrt{1-s+sy^2}-1\le0$ because $s^2y^2\le1-s+sy^2$), so for $x\ge y$ we get
+$x-y\le\sqrt{1-s}$, and symmetrically for $y\ge x$. Hence $(x-y)^2\le1-s$ and $A\le\sigma$.
+
+\emph{Step 3 (monotonicity in $\ell_2$).} Fix $\ell_1\in[0,1]$ and regard $x,y,A,B$ as functions of
+$\ell_2$ on $I_{\ell_1}=\{\ell_2\ge0:\ x^2\ge0,\ y^2\ge0\}=[0,\bar\ell_2]$ with
+$\bar\ell_2=\min\{(1-\ell_1)/s,\,1-s\ell_1\}$. All functions are continuous on $I_{\ell_1}$; in its
+interior $dx/d\ell_2=-s/(2x)$ and $dy/d\ell_2=-1/(2y)$. By the arithmetic--geometric mean
+inequality, $dA/d\ell_2=-\sigma+sy/(2x)+x/(2y)\ge0$. Where $\sigma x>y$ we have
+$x>y/\sigma\ge\sigma sy$, so $d(\sigma x-y)/d\ell_2=(1/y-\sigma s/x)/2>0$; hence once $\sigma x-y$
+is positive it stays positive and increases, while $\ell_1/(1-s\ell_2)$ is nondecreasing. Thus
+$A_+$ and $B_+$ are nondecreasing on $I_{\ell_1}$, and so is $A_+^2+B_+^2$; its maximum is its
+value at $\bar\ell_2$. Note that only $\ell_1,\ell_2\ge0$, $\alpha\ge0$ and $m_2\ge0$ are used, so the
+maximum is over a superset of the KKT data.
+
+\emph{End points.} We have $(1-\ell_1)/s\le1-s\ell_1$ iff $\ell_1\ge1/(1+s)$.
+If $\ell_1>1/(1+s)$, the end point has $x=0<y$, so $B<0$ and the value is $A_+^2\le s$.
+If $\ell_1\le1/(1+s)$, the end point has $y=0$ ($\ell_2=1-s\ell_1$) and
+$x^2=(1-s)(1-(1+s)\ell_1)$, $1-s\ell_2=1-s+s^2\ell_1$, $A=\sigma(1-(1-s)\ell_1)\ge0$ and
+$B=\sigma x\sqrt{\ell_1/(1-s+s^2\ell_1)}$, so the value is
+\[
+s\bigl(1-(1-s)\ell_1\bigr)^2+\frac{s(1-s)\ell_1\bigl(1-(1+s)\ell_1\bigr)}{1-s+s^2\ell_1}=f_s(\ell_1).
+\]
+Combining Steps~1--3, $\Phi(u)\le\max\{\sigma,\max_{0\le\ell\le1/(1+s)}f_s(\ell)^{1/2}\}=\delta(\sigma)$, and
+$\delta(\sigma)<1$ by Lemma~\ref{lem:cube}.
+
+\section{The identity of Lemma~\ref{lem:cube}}\label{app:cube}
+Let $a=1-s$. Then $1-s(1+a\ell)^2=a(1-2s\ell-sa\ell^2)$ and $1-s+s^2\ell=a+s^2\ell$, so
+\[
+(1-s+s^2\ell)\bigl(1-g_s(\ell)\bigr)=a\Bigl[(a+s^2\ell)(1-2s\ell-sa\ell^2)-s\ell\bigl(1-(1+s)\ell\bigr)\Bigr].
+\]
+Expanding the bracket, its coefficients of $1,\ell,\ell^2,\ell^3$ are $a$;
+$-2as+s^2-s=-3as$; $-sa^2-2s^3+s+s^2=3s^2-3s^3=3as^2$; and $-as^3$. Hence the bracket equals
+$a(1-s\ell)^3$, and $(1-s+s^2\ell)(1-g_s(\ell))=(1-s)^2(1-s\ell)^3$. The denominator
+$1-s+s^2\ell$ is positive for $s<1$, and $1-s\ell>0$ for $\ell\le1/(1+s)$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. All analytical proofs were
+cross-checked by independent AI referee agents and corroborated numerically; machine-checked
+Lean~4 formalization of the main results remains pending, and no separate human review was
+performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the
+scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily
+reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

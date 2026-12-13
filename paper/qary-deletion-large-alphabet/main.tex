@@ -1,0 +1,361 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Divergent Synchronization Loss, Random-Landmark Order Entropy, and Certified Finite-Alphabet Bounds for the q-ary Deletion Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Deletion channel, synchronization errors, high-deletion limit, large alphabets, Poisson-copy channel, order entropy, interval arithmetic}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Pois}{\mathrm{Pois}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\dd}{\,\mathrm{d}}
+\emergencystretch=1.5em
+
+\title{Divergent Synchronization Loss, Random-Landmark Order Entropy, and Certified Finite-Alphabet Bounds for the $q$-ary Deletion Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were audited and
+all finite-alphabet numerical bounds were certified via 50-digit directed-rounding interval
+arithmetic by independent agents, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/qary-deletion-large-alphabet.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{High-Deletion Capacity Limit of the $q$-ary Deletion Channel}{High-Deletion Capacity Limit of the $q$-ary Deletion Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact large-alphabet asymptotics and establish sharpened finite-alphabet upper bounds for the high-deletion capacity limit $L(q) := \lim_{d \to 1^-} C_q(d)/(1 - d)$ of the $q$-ary i.i.d.\ deletion channel. First, extending Poisson-copy channel sandwiches to arbitrary alphabets $q \ge 2$, we prove that $L(q)$ exists, equals $\inf_{p \in (0, 1)} C_q(1 - p)/p$, and admits an explicit finite-block computable characterization. Second, we prove a random-landmark order-entropy inequality showing that, conditional on per-letter output counts in a rate-$1$ Poisson sampling process, the ordering of surviving symbols carries entropy at least $\sum_a \frac{e^{-x_a}}{2 x_a}\mathbb{E}[S_a]$, where $S_a$ counts extra maximal runs of letter~$a$. Third, combining this order-entropy bound with an unnormalized run-length test measure whose normalization exploits the consecutive-distinct-run constraint $a_r \ne a_{r-1}$ via an exact one-dimensional letter-weight recursion yields a free-parameter converse valid for all $q \ge 2$. Specializing the parameters for large $q$ proves that the synchronization penalty below the erasure bound $\log_2 q$ diverges as $\log_2 \ln q + (2\log_2 e - 1) + o(1)$, pinning down $(\ln 2)L(q)$ to super-polynomial accuracy $O((\ln q)q^{-1/40})$ and establishing that uniform Poisson repetition with mean $s \sim 2/\ln q$ is asymptotically optimal. Finally, evaluating the consecutive-distinct-run converse in 50-digit directed-rounding interval arithmetic beats the Rahmati--Duman fragmentation bound for every $q \ge 13$ (e.g., $1.369 \le L(16) \le 3.2949$ and $2.072 \le L(32) \le 3.6846$ bits).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Deletion channel, synchronization errors, high-deletion capacity limit, large alphabets, Poisson-copy channel, order entropy, interval arithmetic.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{T}{he} $q$-ary deletion channel takes an input string $x \in \cX^n$ over $\cX = \{0, 1, \dots, q - 1\}$ ($q \ge 2$), deletes each symbol independently with probability $d \in (0, 1)$, and outputs the surviving subsequence in order without revealing which positions were deleted. By Dobrushin's coding theorem for synchronization channels~\cite{Dobrushin1967}, its capacity $C_q(d) = \lim_{n \to \infty} \frac{1}{n}\max_{P_{X^n}} I(X^n; Y)$ (in bits per input symbol) exists. A central benchmark is the \emph{high-deletion capacity limit}
+\begin{equation}\label{eq:L-def}
+L(q) := \lim_{d \to 1^-} \frac{C_q(d)}{1 - d}
+\end{equation}
+measuring the maximum number of bits reliably conveyed per \emph{surviving} symbol as $d \to 1^-$.
+
+For the binary deletion channel ($q = 2$), Drinea and Mitzenmacher~\cite{DrineaMitzenmacher2007} established $L(2) \ge 0.1185$, Dalai~\cite{Dalai2011} proved that $L(2)$ exists and satisfies $L(2) \le 0.4143$, and Rubinstein and Con~\cite{RubinsteinCon2023} refined the upper bound to $L(2) \le 0.3745$ (see also the comprehensive survey~\cite{CheraghchiRibeiro2021}). For non-binary alphabets $q \ge 3$---notably $q = 4$ in DNA data storage and larger alphabets in packet or symbol synchronization---much less has been known. Comparing against the $q$-ary erasure channel yields the trivial bound $L(q) \le \log_2 q$. Rahmati and Duman~\cite{RahmatiDuman2013,RahmatiDuman2015} applied channel fragmentation to prove $C_{2K}(d) \le C_2(d) + (1 - d)\log_2 K$, which combined with Dalai's and Rubinstein--Con's binary bounds yields
+\begin{equation}\label{eq:rd-bound}
+L(q) \le \log_2 q - 1 + L(2) \le \begin{cases}
+\log_2 q - 0.5857 & (\text{via Dalai~\cite{Dalai2011}}), \\
+\log_2 q - 0.6255 & (\text{via Rubinstein--Con~\cite{RubinsteinCon2023}}),
+\end{cases}
+\end{equation}
+a \emph{constant} synchronization penalty below $\log_2 q$. Meanwhile, large-alphabet capacity bounds at fixed deletion probability $d$~\cite{MercierTarokhLabeau2012,TavakoliNguyenBose2026} sandwich $C_q(d)$ between $(1 - d)\log_2 q - h_2(d)$ and $(1 - d)\log_2 q$, which become vacuous per surviving symbol when divided by $1 - d$ as $d \to 1^-$. In fact, taking $d \to 1^-$ first reverses the qualitative coding picture: whereas i.i.d.\ uniform inputs are asymptotically optimal when $q \to \infty$ at fixed $d$~\cite{MercierTarokhLabeau2012}, we show below that in the high-deletion limit $L(q)$, i.i.d.\ inputs are strictly suboptimal and the synchronization loss $\log_2 q - L(q)$ actually \emph{diverges} to $+\infty$ as $q \to \infty$.
+
+\subsection{Main Contributions}
+
+Working primarily in nats, put $B := \ln q$, $\ell := (\ln 2)L(q)$, $C(p) := (\ln 2)C_q(1 - p)$ for \emph{retention} probability $p = 1 - d \in (0, 1)$, $u(x) := 1 - e^{-x}$, $r(x) := 1 - u(x)/x$ for $x > 0$, and $h(v) := -v\ln v - (1 - v)\ln(1 - v)$ on $[0, 1]$. Our four main results are:
+\begin{enumerate}
+  \item \emph{Existence, Poisson-copy characterization, and computability (Theorem~\ref{thm:existence}):} For every $q \ge 2$, $\ell = \inf_{p \in (0, 1)} C(p)/p$ exists and satisfies an explicit two-sided finite-block enclosure~\eqref{eq:finite-block} of width $O((B + \ln m)/m)$ at $p = 1/m$, $n = m^2$, generalizing Dalai's binary characterization~\cite{Dalai2011} to all finite alphabets.
+  \item \emph{Random-landmark order-entropy inequality (Theorem~\ref{thm:landmark}):} For any fixed input word $x \in \cX^n$ passed through a rate-$1$ Poisson sampling process on $[0, t]$ with letter lengths $(x_a)$, output counts $N = (N_a)$, and extra maximal run counts $S_a$, randomly designating each alphabet letter a landmark with probability $1/2$ proves
+  \[
+  H(Y \mid N, X = x) \ge \sum_a \frac{e^{-x_a}}{2 x_a}\E[S_a].
+  \]
+  Without this order-entropy term, bounding output entropy via run lengths loses even the constant term in $L(q)$; with it, the extra-run penalty is canceled completely for the small letter masses that govern optimal signaling.
+  \item \emph{Consecutive-distinct-run finite-$q$ converse and certified bounds (Theorem~\ref{thm:finite-q} and Proposition~\ref{prop:certified}):} Pairing Theorem~\ref{thm:landmark} with a run-length test measure $Q_k(y)$ that tracks returning letters via a free weight $w > 0$ and exploits the exact structural constraint $a_r \ne a_{r-1}$ through a one-dimensional letter-weight recursion $v_{m, d}$ yields a non-asymptotic upper bound~\eqref{eq:finite-q-converse} valid for all $q \ge 2$ and arbitrary $(s, w, t) \in (0, \infty)^3$. Certified in 50-digit directed-rounding interval arithmetic (with explicit analytic Poisson tails), this converse beats the trivial erasure bound already at $q = 8$ ($L(8) \le 2.8223$ bits), beats Rahmati--Duman + Dalai for every $q \ge 13$ ($L(14) \le 3.2115 < 3.2217$), and beats Rahmati--Duman + Rubinstein--Con for every $q \ge 15$ (e.g., $1.369 \le L(16) \le 3.2949$ and $2.072 \le L(32) \le 3.6846$ bits).
+  \item \emph{Exact large-$q$ asymptotic expansion (Theorem~\ref{thm:large-q}):} Defining the repetition loss $f(x) := B r(x) + h(u(x))/x$ and its unique minimizer $s \in [2/B, 3/B]$, we prove that for all $B = \ln q \ge 1024$ and $t = q^{1/40}$,
+  \[
+  -h(1/q) \le \ell - (B - f(s)) \le \frac{\ln(e(t + 1))}{t} + \frac{t + 1}{t^2},
+  \]
+  yielding the exact divergent synchronization-loss expansion
+  \[
+  \ln q - (\ln 2)L(q) = \ln\ln q + 2 - \ln 2 + \frac{-\ln\ln q + \ln 2 - 5/3}{\ln q} + O\!\left(\frac{(\ln\ln q)^2}{(\ln q)^2}\right),
+  \]
+  or in bits $L(q) = \log_2 q - \log_2\ln q - (2\log_2 e - 1) + o(1)$. Thus uniform Poisson repetition with mean $s \sim 2/\ln q$ copies per fresh symbol pins down $L(q)$ to super-polynomial accuracy $O((\ln q)q^{-1/40})$.
+\end{enumerate}
+
+\section{Existence, Poisson-Copy Equivalence, and Computability}\label{sec:existence}
+
+For $n \ge 1$ and retention probability $p \in (0, 1)$, let $J_n(p) := \max_{P_{X^n}} I(X^n; Y)$ be the maximum mutual information (in nats) over length-$n$ inputs to the $q$-ary deletion channel with retention $p$. Given a length-$n$ input $X = (X_1, \dots, X_n)$ and $\lambda > 0$, the \emph{Poisson-copy channel} $\mathcal{P}_{n, \lambda}$ replaces each symbol $X_i$ by $M_i \stackrel{\text{i.i.d.}}{\sim} \Pois(\lambda)$ copies in order, producing an output string $Y$ of random length $K = \sum_{i=1}^n M_i \sim \Pois(n\lambda)$.
+
+\begin{theorem}[Existence, Poisson-Copy Reduction, and Computable Enclosure]\label{thm:existence}
+For every integer $q \ge 2$:
+\begin{enumerate}
+  \item The function $p \mapsto C(p)/p$ is nondecreasing on $(0, 1)$, so $\ell := \lim_{p \downarrow 0} C(p)/p = \inf_{p \in (0, 1)} C(p)/p$ exists.
+  \item For every $n \ge 1$, $\lambda > 0$, and input distribution on $\cX^n$, the Poisson-copy output $Y$ of length $K \sim \Pois(n\lambda)$ and the induced deletion output $W$ at retention $p = u(\lambda) = 1 - e^{-\lambda}$ (keeping one copy per nonempty cell) satisfy
+  \begin{align}
+  I(X; Y) - H(K) &\le n\lambda\ell, \label{eq:pois-ub}\\
+  I(X; W) - n\lambda h(r(\lambda)) &\le I(X; Y) \le I(X; W). \label{eq:pois-sandwich}
+  \end{align}
+  \item For every $p \in (0, 1)$, $\lambda = -\ln(1 - p)$, and $n \ge 1$,
+  \begin{equation}\label{eq:finite-block}
+  \frac{J_n(p) - H(\Bin(n, p))}{n\lambda} - h(r(\lambda)) \le \ell \le \frac{J_n(p)}{np}.
+  \end{equation}
+  Setting $p = 1/m$ and $n = m^2$ ($m \ge 2$) yields computable intervals enclosing $\ell$ of width $O((B + \ln m)/m)$, so $L(q)$ is computable for every $q \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(1):} Revealing output boundaries between $m$ blocks of length $n$ creates $m$ independent copies of the length-$n$ channel, so $J_{mn}(p) \le m J_n(p)$ (and $J_{n_1 + n_2}(p) \le J_{n_1}(p) + J_{n_2}(p)$), yielding $C(p) = \lim_n J_n(p)/n = \inf_n J_n(p)/n$. Conversely, transmitting $m$ i.i.d.\ $J_n(p)$-maximizing blocks and charging $H(\Bin(n, p))$ per block for the lost block output lengths yields
+\begin{equation}\label{eq:jn-sandwich}
+J_n(p) - H(\Bin(n, p)) \le n C(p) \le J_n(p).
+\end{equation}
+For $a \in (0, 1)$, cascading retention $a$ with retention $p$ gives retention $ap$. Conditional on the intermediate length $M \sim \Bin(n, a)$ (independent of $X$), data processing yields $J_n(ap) \le \E[J_M(p)]$ (with $J_0 = 0$). Since $J_k(p) \le kpB$ and $J_k(p)/k \to C(p)$, dividing by $n$ and letting $n \to \infty$ gives $C(ap) \le a C(p)$. Hence $p \mapsto C(p)/p$ is nondecreasing, proving existence of $\ell = \inf_{p \in (0, 1)} C(p)/p$ and the upper bound $\ell \le J_n(p)/(np)$ in~\eqref{eq:finite-block}.
+
+\emph{Part~(2):} For integers $b > \lambda$, repeat each letter of $X$ $b$ times and pass the resulting $nb$-letter block through retention $\lambda/b$, producing output $Y_b$ of length $K_b \sim \Bin(nb, \lambda/b)$. By~\eqref{eq:jn-sandwich}, $I(X; Y_b) - H(K_b) \le nb C(\lambda/b) = n\lambda \frac{C(\lambda/b)}{\lambda/b}$. Since $\Bin(b, \lambda/b) \to \Pois(\lambda)$ in total variation, truncating at output length $R$ loses at most $nB\Pr(K_b > R)$ in mutual information (as lengths are independent of $X$), so $I(X; Y_b) \to I(X; Y)$. Moreover, $\Pr(K_b = j) \le (n\lambda)^j/j!$ and $-v\ln v \le 2\sqrt{v}$ on $[0, 1]$ give $H(K_b) \to H(K)$ by dominated convergence, proving~\eqref{eq:pois-ub} as $b \to \infty$.
+
+For~\eqref{eq:pois-sandwich}, conditional on $(X, S)$ where $S = \{i : M_i \ge 1\}$, the positive counts $(M_i)_{i \in S}$ are i.i.d.\ zero-truncated $\Pois(\lambda)$ independent of $(X, S)$, so $X \to W \to Y$ is a Markov chain and $I(X; Y) \le I(X; W)$. Conversely, let $Z \in \{0, 1\}^K$ mark every position of $Y$ that continues the preceding cell; then $(Y, Z)$ determines $W$ and $\E[\wt(Z)] = n\lambda - n u(\lambda) = n\lambda r(\lambda)$. By subadditivity and concavity of $h$, $H(Z \mid K = k) \le k h(\E[\wt(Z) \mid K = k]/k)$ for $k \ge 1$ (and $0$ for $k = 0$); averaging over $K$ with weights $k\Pr(K = k)/(n\lambda)$ and applying Jensen's inequality yields $H(W \mid Y) \le H(Z \mid K) \le n\lambda h(r(\lambda))$, proving~\eqref{eq:pois-sandwich}.
+
+\emph{Part~(3):} Applying~\eqref{eq:pois-ub}--\eqref{eq:pois-sandwich} to a $J_n(p)$-maximizing input at $p = u(\lambda)$ and using the geometric maximum-entropy bound $H(K) \le \ln(e(n\lambda + 1))$ yields $\ell \ge C(p)/\lambda - h(r(\lambda))$ as $n \to \infty$; inserting~\eqref{eq:jn-sandwich} proves~\eqref{eq:finite-block}. Since $\lambda = -\ln(1 - p) \le p/(1 - p)$ implies $0 \le r(\lambda) \le p$, the enclosure width is at most $B r(\lambda) + h(r(\lambda)) + \ln(e(np + 1))/(n\lambda) \le B/m + h(1/m) + \ln(e(m + 1))/m$ at $p = 1/m$, $n = m^2$. Enumerating rational input distributions on denominator-$D$ probability grids (total variation $\le v = q^n/D < 1/2$, altering mutual information by at most $h(v) + 2v\ln\sum_{j=0}^n q^j$) yields an explicit stopping algorithm enclosing $\ell$ to arbitrary precision.
+\end{IEEEproof}
+
+\begin{remark}[Converse Reduction to Fixed Horizon $t$]\label{rem:horizon}
+Fix any $t > 0$ and take $n$ cells of Poisson mean $t/n$ with an arbitrary input distribution $P_X$. Applying~\eqref{eq:pois-sandwich} and~\eqref{eq:jn-sandwich} to a $J_n(p_n)$-maximizing prior at $p_n = u(t/n)$ gives $I(X; Y)/t \ge (n p_n/t)(C(p_n)/p_n) - h(r(t/n)) \to \ell$ as $n \to \infty$. Therefore, any uniform upper bound on $I(X; Y)/t$ valid for all $n \ge 1$ and all input laws $P_X$ is automatically an upper bound on $\ell$.
+\end{remark}
+
+\section{Random-Landmark Order-Entropy Inequality}\label{sec:landmark}
+
+Fix $t > 0$ and a deterministic length-$n$ input word $x = (x_1, \dots, x_n) \in \cX^n$. Represent the $n$ input cells as contiguous intervals $I_1, \dots, I_n$ of length $t/n$ partitioning $[0, t]$, and generate the Poisson-copy output $Y$ by a rate-$1$ Poisson point process $\Pi$ on $[0, t]$: every point of $\Pi \cap I_i$ emits letter $x_i$, ordered by arrival time. For each letter $a \in \cX$ appearing in $x$, let $E_a := \bigcup_{j : x_j = a} I_j$ denote its union of intervals and $x_a := |E_a| > 0$ its total measure, so $\sum_a x_a = t$. The restricted processes $\Pi_a := \Pi \cap E_a$ are mutually independent rate-$1$ Poisson processes with counts $N_a := |\Pi_a| \sim \Pois(x_a)$. Put $N := (N_a)_a$, and let $S_a$ be the number of maximal runs of letter~$a$ in $Y$ beyond its first ($S_a = 0$ if $N_a = 0$).
+
+\begin{theorem}[Random-Landmark Order-Entropy Inequality]\label{thm:landmark}
+For every fixed input word $x \in \cX^n$ and every $t > 0$,
+\begin{equation}\label{eq:landmark}
+H(Y \mid N, X = x) \ge \sum_{a : x_a > 0} \frac{e^{-x_a}}{2 x_a}\,\E[S_a].
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+All probabilities, expectations, and entropies below are conditional on the fixed word $X = x$, and sums run over letters $a$ with $x_a > 0$.
+
+\emph{Step 1 (Separating pairs and extra runs):} For each letter $a$, draw two independent points $U, U' \sim \Unif(E_a)$, independent of $\Pi_{-a} := \bigcup_{b \ne a} \Pi_b$, and let $P_a := \Pr\big(\Pi_{-a} \cap (\min(U, U'), \max(U, U')) \ne \emptyset\big)$. Each extra maximal run of $a$ in $Y$ produces a distinct consecutive pair of points in $\Pi_a$ separated by at least one point of $\Pi_{-a}$. Conditional on $N_a$, the unordered points of $\Pi_a$ are i.i.d.\ $\Unif(E_a)$ independent of $\Pi_{-a}$, so every unordered pair is separated with probability $P_a$. Summing over all $\binom{N_a}{2}$ pairs gives
+\begin{equation}\label{eq:extra-runs-ub}
+\E[S_a] \le \E\!\left[\binom{N_a}{2}\right] P_a = \frac{1}{2}x_a^2 P_a.
+\end{equation}
+
+\emph{Step 2 (Random landmark coloring):} Independently color each alphabet letter $a \in \cX$ with $C_a \sim \Bern(1/2)$, independent of $\Pi$; call $a$ a \emph{landmark} if $C_a = 1$. Let $L := \{(\tau, b) : C_b = 1,\, \tau \in \Pi_b\}$ be the marked landmark point set. Because $Y$ has finite support given $N$, regular conditional entropy obeys $H(Y \mid N) = H(Y \mid N, C) \ge H(Y \mid N, C, L)$.
+
+Define the random index set of nonlandmark singletons $\cS_1 := \{a : C_a = 0,\, N_a = 1\}$, which is determined by $(N, C)$. For each $a \in \cS_1$, let $G_a$ be the number of landmark symbols preceding the unique occurrence of $a$ in $Y$. Then $G_a$ is a deterministic function of $(Y, C)$, equals the index of the gap among the ordered arrival times of $L$ containing the unique point $U_a \in \Pi_a$, and the variables $(G_a)_{a \in \cS_1}$ are mutually independent given $(N, C, L)$ because $(U_a)_{a \in \cS_1}$ are independent $\Unif(E_a)$ variables independent of $L$. Hence
+\[
+H(Y \mid N, C, L) \ge H\big((G_a)_{a \in \cS_1} \mid N, C, L\big) = \sum_a \E\!\left[\mathbf{1}_{\{C_a = 0,\, N_a = 1\}}\,H(G_a \mid N, C, L)\right].
+\]
+
+\emph{Step 3 (Collision entropy and independent landmark hit):} Conditional on $(N, C, L)$ on the event $\{C_a = 0, N_a = 1\}$, let $(w_i)$ be the gap probabilities of $U_a \sim \Unif(E_a)$ relative to $L$. Using $-\ln w \ge 1 - w$ gives
+\begin{align*}
+H(G_a \mid N, C, L) &= \sum_i w_i(-\ln w_i) \ge 1 - \sum_i w_i^2 \\
+&= \Pr\big(L \cap (\min(U, U'), \max(U, U')) \ne \emptyset \mid N, C, L\big),
+\end{align*}
+where $U, U' \sim \Unif(E_a)$ are two fresh independent draws. Crucially, on $\{C_a = 0, N_a = 1\}$, the landmark set $L$ depends only on $(C_{-a}, \Pi_{-a})$, which is completely independent of $(C_a, N_a)$. Conditioning on $(U, U', \Pi_{-a})$ on the event that $\Pi_{-a}$ hits strictly between $U$ and $U'$, the earliest intervening point belongs to some letter $b^* \ne a$, which satisfies $\Pr(C_{b^*} = 1 \mid U, U', \Pi_{-a}) = 1/2$. Averaging over $(C_{-a}, \Pi_{-a})$ therefore yields
+\[
+\E\!\left[\mathbf{1}_{\{C_a = 0,\, N_a = 1\}}\,H(G_a \mid N, C, L)\right]
+\ge \Pr(C_a = 0,\, N_a = 1)\cdot \frac{P_a}{2}
+= \frac{1}{4}x_a e^{-x_a} P_a
+\ge \frac{e^{-x_a}}{2 x_a}\,\E[S_a],
+\]
+where the last inequality uses~\eqref{eq:extra-runs-ub}. Summing over $a$ proves~\eqref{eq:landmark}.
+\end{IEEEproof}
+
+\section{Consecutive-Distinct-Run Converse and Exact Large-$q$ Expansion}\label{sec:converse}
+
+\subsection{Free-Parameter Converse for All Finite Alphabets $q \ge 2$}
+
+Given arbitrary parameters $s > 0$ and $w > 0$, let $Z := e^s - 1$ and $P_s(j) := s^j/(j! Z)$ ($j \ge 1$) be the zero-truncated $\Pois(s)$ distribution. For every length-$k$ word $y \in \cX^k$ ($k \ge 1$), decompose $y$ uniquely into $m \in \{1, \dots, k\}$ maximal runs $(a_1, j_1), \dots, (a_m, j_m)$ with $j_r \ge 1$, $\sum_{r=1}^m j_r = k$, and $a_r \ne a_{r-1}$ ($2 \le r \le m$). Define the positive unnormalized weight
+\begin{equation}\label{eq:Qk-def}
+Q_k(y) := \prod_{r=1}^m \Big(w_r(a_1, \dots, a_r)\, P_s(j_r)\Big),
+\qquad w_r(a_1, \dots, a_r) := \begin{cases}
+1/q, & a_r \notin \{a_1, \dots, a_{r-1}\}, \\
+w,   & a_r \in \{a_1, \dots, a_{r-1}\},
+\end{cases}
+\end{equation}
+with $Q_0(\emptyset) := 1$. Notice that $w > 0$ need not be restricted to $(0, 1]$ because $Q_k$ is explicitly normalized by $Z_k := \sum_{y \in \cX^k} Q_k(y)$.
+
+\begin{theorem}[Consecutive-Distinct-Run Finite-$q$ Converse]\label{thm:finite-q}
+For every integer $q \ge 2$ and all real parameters $s > 0$, $w > 0$, and $t > 0$,
+\begin{equation}\label{eq:finite-q-converse}
+\ell \le \sup_{0 < x \le t} \Phi(x) + \frac{H(\Pois(t)) + \E[G^*(K)]}{t}, \qquad K \sim \Pois(t),
+\end{equation}
+where $Z := e^s - 1$, $A := B + \ln Z$, $D := -\ln w + \ln Z$,
+\begin{equation}\label{eq:Phi-def}
+\Phi(x) := \ln\frac{x}{s} - 1 + A\big(1 - r(x)\big) + \left(D - \frac{e^{-x}}{2x}\right)_+ r(x),
+\end{equation}
+and $G^*(k) := \max_{0 \le m \le k} \ln W_m$ ($W_0 = W_1 = 1$), where for $m \ge 1$, $W_m = \sum_{d=1}^{\min(m, q)} v_{m, d}$ is the exact sum of letter weights over all consecutive-distinct $m$-run sequences, determined by the one-dimensional recursion $v_{1, 1} = 1$, $v_{1, d} = 0$ ($d \ge 2$), and for $m \ge 2$:
+\begin{equation}\label{eq:v-rec}
+v_{m, d} = (d - 1)w\, v_{m-1, d} + \frac{q - (d - 1)}{q}\,v_{m-1, d-1}, \qquad 1 \le d \le \min(m, q)
+\end{equation}
+(with $v_{m-1, 0} = 0$). In particular, $W_2 = (q - 1)/q < 1$ and $G^*(k) \le k^2 w$ for all $k \ge 1$ and $w > 0$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Exact consecutive-distinct-run normalization):} Factoring $Z_k = \sum_{y \in \cX^k} Q_k(y)$ over the number of maximal runs $m \in \{1, \dots, k\}$, the run lengths $(j_1, \dots, j_m)$, and the consecutive-distinct letter sequence $a_1 \ne a_2 \ne \dots \ne a_m$ yields
+\[
+Z_k = \sum_{m=1}^k \left(\sum_{\substack{j_1, \dots, j_m \ge 1 \\ j_1 + \dots + j_m = k}} \prod_{r=1}^m P_s(j_r)\right) W_m,
+\qquad W_m := \sum_{a_1 \ne a_2 \ne \dots \ne a_m} \prod_{r=1}^m w_r(a_1, \dots, a_r).
+\]
+Let $v_{m, d}$ be the total weight of all consecutive-distinct $m$-run letter sequences having $d$ distinct letters. For $m = 1$, $q$ choices of $a_1$ each have weight $1/q$, so $v_{1, 1} = 1$. Extending an $(m - 1)$-run sequence with $d'$ distinct letters to step $m$ subject to $a_m \ne a_{m-1}$ offers $d' - 1$ previously seen letters distinct from $a_{m-1}$ (each multiplying weight by $w$ and keeping $d = d'$) and $q - d'$ unseen letters (each multiplying weight by $1/q$ and advancing to $d = d' + 1$). Summing both transitions proves~\eqref{eq:v-rec}. Because independent positive increments with law $P_s$ hit $k$ at most once, the renewal probabilities sum over $m \in \{1, \dots, k\}$ to at most $1$; hence $Z_k \le \max_{1 \le m \le k} W_m$ and $\ln Z_k \le G^*(k)$. Moreover, from any state $d' \le r - 1$ at step $r$, the outgoing total weight is $(q - d')/q + (d' - 1)w \le 1 + (r - 1)w$, so $\ln W_m \le \sum_{r=1}^m \ln(1 + (r - 1)w) \le m^2 w$ and $G^*(k) \le k^2 w$.
+
+By nonnegativity of KL divergence from $P_{Y \mid K = k}$ to the normalized law $Q_k / Z_k$,
+\begin{equation}\label{eq:HY-ub}
+H(Y) = H(K) + H(Y \mid K) \le H(K) + \E[-\ln Q_K(Y)] + \E[G^*(K)].
+\end{equation}
+
+\emph{Step 2 (Per-letter cost and subtraction of conditional entropy):} Fix an input word $x \in \cX^n$. In $Y$, if letter $a$ appears $j > 0$ times across $S_a + 1$ maximal runs of lengths $j_1, \dots, j_{S_a + 1}$ ($\sum_i j_i = j$), its contribution to $-\ln Q_K(Y)$ is
+\begin{align*}
+-\ln\!\left(\frac{1}{q} w^{S_a} \prod_{i=1}^{S_a + 1} \frac{s^{j_i}}{j_i! Z}\right)
+&= B + S_a(-\ln w) + (S_a + 1)\ln Z - j\ln s + \sum_{i=1}^{S_a + 1} \ln(j_i!) \\
+&= \big(B - \ln P_s(j)\big) + D S_a + \left(\sum_{i=1}^{S_a + 1} \ln(j_i!) - \ln(j!)\right) \\
+&\le B - \ln P_s(j) + D S_a,
+\end{align*}
+where $D = -\ln w + \ln Z$ and we used $\prod_i j_i! \le (\sum_i j_i)! = j!$. For $N_a \sim \Pois(x_a)$, subtracting $H(N_a)$ cancels $\E[\ln(N_a!)]$ identically:
+\begin{equation}\label{eq:pois-cost}
+\E\!\left[\mathbf{1}_{\{N_a > 0\}}(B - \ln P_s(N_a))\right] - H(N_a)
+= A u(x_a) + x_a\!\left(\ln\frac{x_a}{s} - 1\right).
+\end{equation}
+Since $N = (N_a)$ is a function of $Y$ and the $N_a$ are independent given $X = x$, we have $H(Y \mid X = x) = \sum_a H(N_a) + H(Y \mid N, X = x)$. Combining~\eqref{eq:pois-cost} with Theorem~\ref{thm:landmark} gives
+\begin{align}\label{eq:per-input-gap}
+\E[-\ln Q_K(Y) \mid X = x] &- H(Y \mid X = x) \nonumber\\
+&\le \sum_a \left[x_a\!\left(\ln\frac{x_a}{s} - 1\right) + A u(x_a) + \left(D - \frac{e^{-x_a}}{2 x_a}\right)\E[S_a]\right].
+\end{align}
+Because $0 \le \E[S_a] \le \E[(N_a - 1)_+] = x_a - u(x_a) = x_a r(x_a)$, the right-hand side of~\eqref{eq:per-input-gap} is bounded above by $\sum_a x_a \Phi(x_a) \le t \sup_{0 < x \le t} \Phi(x)$. Averaging over the prior $P_X$, substituting into~\eqref{eq:HY-ub}, dividing by $t$, and invoking Remark~\ref{rem:horizon} proves~\eqref{eq:finite-q-converse}.
+\end{IEEEproof}
+
+\subsection{Exact Large-$q$ Asymptotics and Repetition Achievability}
+
+\begin{lemma}[Collision-Flag Repetition Lower Bound]\label{lem:rep-lb}
+For every integer $q \ge 2$ and every $s > 0$, putting $f(x) := B r(x) + h(u(x))/x$,
+\begin{equation}\label{eq:rep-lb}
+\ell \ge B - f(s) - h\!\left(\frac{u(s)}{sq}\right) \ge B - f(s) - h(1/q).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Send $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \Unif(\cX)$ through the Poisson-copy channel $\mathcal{P}_{n, s}$. Given its length $L = |W|$, the induced deletion output $W$ is uniform on $\cX^L$, so $H(W) \ge H(W \mid L) = n u(s) B$, while revealing the occupancy mask $V \in \{0, 1\}^n$ gives $H(W \mid X) \le H(V) = n h(u(s))$, hence $I(X; W) \ge n u(s) B - n h(u(s))$.
+
+To recover $W$ from $Y$, form a binary flag vector $F \in \{0, 1\}^K$ marking every position of $Y$ that begins an occupied cell whose letter matches the preceding occupied cell (all other occupied-cell starts appear as letter transitions $Y_j \ne Y_{j-1}$). Then $(Y, F)$ determines $W$. Given $L = m$, consecutive occupied letters are i.i.d.\ uniform, so $\E[\wt(F) \mid L = m] = (m - 1)_+/q \le m/q$, giving $\E[\wt(F)] \le n u(s)/q$. Applying the weighted Jensen bound from the proof of~\eqref{eq:pois-sandwich} gives $H(W \mid Y) \le ns\, h(u(s)/(sq))$. Since $0 < u(s)/(sq) < 1/q \le 1/2$ and $h$ increases on $[0, 1/2]$, $h(u(s)/(sq)) \le h(1/q)$. Combining with~\eqref{eq:pois-ub}, dividing by $ns$, and letting $n \to \infty$ (as $H(K)/(ns) \to 0$) proves~\eqref{eq:rep-lb}.
+\end{IEEEproof}
+
+\begin{theorem}[Exact Large-$q$ High-Deletion Expansion]\label{thm:large-q}
+For every integer $q$ with $B = \ln q \ge 1024$, there is a unique root $s \in [2/B, 3/B]$ of
+\begin{equation}\label{eq:s-eq}
+\big(B + \ln(e^s - 1)\big) s r'(s) = 1.
+\end{equation}
+With $t := q^{1/40}$,
+\begin{equation}\label{eq:power-sandwich}
+-h(1/q) \le \ell - \big(B - f(s)\big) \le \frac{\ln(e(t + 1))}{t} + \frac{t + 1}{t^2}.
+\end{equation}
+Consequently, as $q \to \infty$,
+\begin{equation}\label{eq:large-q-exp}
+\ln q - (\ln 2)L(q) = \ln\ln q + 2 - \ln 2 + \frac{-\ln\ln q + \ln 2 - 5/3}{\ln q} + O\!\left(\frac{(\ln\ln q)^2}{(\ln q)^2}\right),
+\end{equation}
+and in bits $L(q) = \log_2 q - \log_2 \ln q - (2\log_2 e - 1) + o(1)$.
+\end{theorem}
+
+\begin{IEEEproof}
+From $r(x) = \int_0^1 (1 - e^{-vx})\dd v$, we have $e^{-x}/2 \le r'(x) \le 1/2$ and $\frac{\dd}{\dd x}[x r'(x)] = \int_0^1 v(1 - vx)e^{-vx}\dd v > 0$ on $(0, 1]$, so $x r'(x)$ is strictly increasing on $(0, 1]$. For $B \ge 1024$ and $x \in [2/B, 3/B]$, we have $2/B \le e^x - 1 < 1$ and $\ln(B/2) < 0.01 B$, so $0.99 B \le B + \ln(e^x - 1) \le B$. Thus the left-hand side of~\eqref{eq:s-eq} increases strictly on $[2/B, 3/B]$, lies below $B \cdot (2/B) \cdot (1/2) = 1$ at $2/B$, and exceeds $0.99 B \cdot (3/B) \cdot (e^{-3/B}/2) > 1$ at $3/B$, proving existence and uniqueness of $s \in (2/B, 3/B)$.
+
+Apply Theorem~\ref{thm:finite-q} with $t = q^{1/40}$, $w = t^{-2}$, and this $s$. Then $Z = e^s - 1 \in (2/B, 1)$ so $\ln Z < 0$, $A = B + \ln Z \in [0.99 B, B]$, and
+\[
+0 < D = -\ln w + \ln Z = 2\ln t + \ln Z = \frac{B}{20} + \ln Z < \frac{B}{20} < 0.06 B,
+\]
+whence $A - D \ge 0.93 B$. Writing $\Phi(x) = B - g_s(x) + (D - e^{-x}/(2x))_+ r(x)$ with $g_s(x) := 1 - \ln(x/s) + B - A u(x)/x$, the identity $h(u(s)) = s - u(s)\ln Z$ gives $g_s(s) = f(s)$. We show $\Phi(x) \le B - f(s)$ on $(0, t]$:
+\begin{itemize}
+  \item On $(0, 8/B]$, $e^{-x}/(2x) \ge e^{-8/B} B/16 > 0.06 B > D$, so $(D - e^{-x}/(2x))_+ = 0$. Furthermore, $x g_s'(x) = -1 + A x r'(x)$ changes sign from negative to positive at $s \in (2/B, 3/B)$ on $(0, 1]$, so $g_s(x) \ge g_s(s) = f(s)$ and hence $\Phi(x) \le B - f(s)$.
+  \item On $[8/B, t]$, it suffices to show $\Delta(x) := g_s(x) - D r(x) - g_s(s) = (A - D)r(x) - \ln(x/s) - A r(s) \ge 0$. At $x = 8/B$, using $x/2 - x^2/6 \le r(x) \le x/2$, $s \ge 2/B$, and $A r(s) \le B \cdot 3/(2B) = 3/2$, we get $\Delta(8/B) \ge 0.93 B(4/B - 64/(6 B^2)) - \ln 4 - 3/2 > 0$. On $[8/B, 1]$, $x \Delta'(x) = (A - D)x r'(x) - 1 \ge 0.93 B \cdot (8/B)/(2e) - 1 > 0$. On $[1, t]$, $r(x) \ge r(1) = 1/e$, so $\Delta(x) \ge 0.93 B/e - \ln(B t/2) - 3/2 > 0.34 B - 0.025 B - \ln B - 3/2 > 0$.
+\end{itemize}
+Thus $\sup_{0 < x \le t} \Phi(x) \le B - f(s)$. Using $H(\Pois(t)) \le \ln(e(t + 1))$ and $\E[G^*(K)] \le w\,\E[K^2] = (t^2 + t)/t^2$ in~\eqref{eq:finite-q-converse}, together with Lemma~\ref{lem:rep-lb}, proves~\eqref{eq:power-sandwich}.
+
+Finally, expanding~\eqref{eq:s-eq} using $r'(s) = \frac{1}{2} - \frac{s}{3} + O(s^2)$ and $\ln Z = -\ln(B/2) + O((\ln B)/B)$ gives $s = \frac{2}{B} + O((\ln B)/B^2)$. Since $f'(x) = (B + \ln(e^x - 1))r'(x) - 1/x$ vanishes at $s$ and $f''(x) = O(B^2)$ on $[2/B, 3/B]$, replacing $s$ by $2/B$ changes $f(s)$ by $O((\ln B)^2/B^2)$. Substituting $r(x) = \frac{x}{2} - \frac{x^2}{6} + O(x^3)$ and $h(u(x))/x = 1 - \ln x + \frac{x}{2}(\ln x - 1) + O(x^2|\ln x|)$ at $x = 2/B$ yields~\eqref{eq:large-q-exp} (since the errors in~\eqref{eq:power-sandwich} decay faster than any inverse power of $B$).
+\end{IEEEproof}
+
+\section{Interval-Certified Finite-Alphabet Bounds}\label{sec:certified}
+
+While Theorem~\ref{thm:large-q} requires $B \ge 1024$ to keep the analytic proof completely elementary, Theorem~\ref{thm:finite-q} holds for \emph{every} $q \ge 2$ and arbitrary $(s, w, t) \in (0, \infty)^3$. Exploiting the consecutive-distinct-run recursion~\eqref{eq:v-rec} (which shrinks $W_2$ to $(q - 1)/q < 1$) and allowing $w > 1$ (so $D = -\ln w + \ln Z$ can approach $0$, neutralizing the run-splitting cost) makes~\eqref{eq:finite-q-converse} beat published bounds down to small alphabets.
+
+\begin{proposition}[50-Digit Interval-Certified Finite-Alphabet Bounds]\label{prop:certified}
+Evaluating Theorem~\ref{thm:finite-q} and Lemma~\ref{lem:rep-lb} in 50-digit directed-rounding interval arithmetic (outward-rounded with adaptive branch-and-bound on $\sup_{0 < x \le t} \Phi(x)$ and explicit analytic Poisson tail bounds for $k > k_{\max}$) certifies the upper and lower bounds on $L(q)$ (in bits) listed in Table~\ref{tab:certified}. In particular:
+\begin{enumerate}
+  \item $L(8) \le 2.8223 < 3 = \log_2 8$ bits (beating the erasure bound already at $q = 8$);
+  \item $L(14) \le 3.2115 < 3.2217$ bits (beating Rahmati--Duman + Dalai for every $q \ge 13$);
+  \item $1.369 \le L(16) \le 3.2949 < 3.3745$ bits (beating both Rahmati--Duman + Dalai and Rahmati--Duman + Rubinstein--Con for every $q \ge 15$, including the dinucleotide alphabet $q = 16$);
+  \item $2.072 \le L(32) \le 3.6846$ bits and $25.920 \le L(2^{32}) \le 26.0870$ bits.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+All arithmetic is carried out in 50-digit decimal intervals with directed floor/ceiling rounding and $\pm 10^{-40}$ outward padding on $\exp$/$\ln$ (covering sub-ULP rounding). For any $(s, w, t)$ with $A > 0$, on each subinterval $[a, b] \subseteq [x_0, t]$ ($x_0 = 10^{-12}$), monotonicity gives $\Phi(x) \le \ln(b/s) - 1 + A(1 - r(a)) + (D - e^{-b}/(2b))_+ r(b)$ (and $1 - r(x) \le 1$ on $(0, x_0]$); adaptive subdivision certifies $\sup_{0 < x \le t} \Phi(x)$ to gap $\le 10^{-8}$. Choosing $k_{\max} \ge \max(\lceil 2t + 60\rceil, \lceil t + 20\sqrt{t} + 60\rceil)$ guarantees $t/(k_{\max} + 1) \le 1/2$, so $p_k := \Pr(K = k) \le p_{k_{\max} + 1} 2^{-(k - k_{\max} - 1)}$ for all $k > k_{\max}$, giving the rigorous analytic tail bounds
+\[
+\sum_{k > k_{\max}} (-p_k \ln p_k) \le 3.5\sqrt{p_{k_{\max} + 1}},
+\qquad
+\sum_{k > k_{\max}} p_k G^*(k) \le w\, p_{k_{\max} + 1}\big(2(k_{\max} + 1)^2 + 4(k_{\max} + 1) + 6\big),
+\]
+using $-v\ln v \le \frac{2}{e}\sqrt{v} < \sqrt{v}$ and $G^*(k) \le k^2 w$. Finally, because all coefficients in~\eqref{eq:v-rec} are nonnegative, maintaining upper-bound rescaled vectors $\hat v_{m, d}$ with upward-rounded normalization rigorously certifies $G^*(k)$ for all $k \le k_{\max}$. Supplementary Python code reproduces every entry in Table~\ref{tab:certified} in seconds.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\caption{50-Digit Interval-Certified Bounds on $L(q)$ in Bits (Outward Rounded)}
+\label{tab:certified}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}r r r r l r r@{}}
+\toprule
+$q$ & $\log_2 q$ & Certified LB & \textbf{Certified UB (Thm.~\ref{thm:finite-q})} & Parameters $(s, w, t)$ & RD + Dalai & RD + RC \\
+\midrule
+$8$      & $3.000$  & $0.712$  & $\mathbf{2.8223}$  & $(0.7189, 1.0022, 1.7626)$   & $2.4143$    & $2.3745$ \\
+$12$     & $3.585$  & $1.090$  & $\mathbf{3.1113}$  & $(0.7088, 1.0007, 2.0684)$   & $2.9993$    & $2.9595$ \\
+$13$     & $3.700$  & $1.167$  & $\mathbf{3.0911}$  & $(1.1021, 1.9706, 2.3579)$   & $3.1147^*$  & $3.0749^*$ \\
+$14$     & $3.807$  & $1.239$  & $\mathbf{3.2115}$  & $(0.7054, 1.0001, 2.2278)$   & $3.2217$    & $3.1819$ \\
+$15$     & $3.907$  & $1.306$  & $\mathbf{3.2549}$  & $(0.7043, 0.9999, 2.2852)$   & $3.3212^*$  & $3.2814^*$ \\
+$16$     & $4.000$  & $1.369$  & $\mathbf{3.2949}$  & $(0.7044, 1.0004, 2.2868)$   & $3.4143$    & $3.3745$ \\
+$32$     & $5.000$  & $2.072$  & $\mathbf{3.6846}$  & $(0.7044, 1.0020, 3.1023)$   & $4.4143$    & $4.3745$ \\
+$64$     & $6.000$  & $2.804$  & $\mathbf{4.2168}$  & $(0.5362, 0.6207, 3.7788)$   & $5.4143$    & $5.3745$ \\
+$256$    & $8.000$  & $4.336$  & $\mathbf{5.4659}$  & $(0.2701, 0.2423, 5.8465)$   & $7.4143$    & $7.3745$ \\
+$1024$   & $10.000$ & $5.947$  & $\mathbf{6.8835}$  & $(0.1589, 0.1142, 7.0237)$   & $9.4143$    & $9.3745$ \\
+$2^{16}$ & $16.000$ & $11.108$ & $\mathbf{11.6651}$ & $(0.0645, 0.0225, 15.851)$   & $15.4143$   & $15.3745$ \\
+$2^{32}$ & $32.000$ & $25.920$ & $\mathbf{26.0870}$ & $(0.04186, 0.001432, 66.482)$ & $31.4143$  & $31.3745$ \\
+\bottomrule
+\multicolumn{7}{@{}p{6.1in}@{}}{\footnotesize RD + Dalai = $\log_2 q - 1 + 0.4143$~\cite{RahmatiDuman2015,Dalai2011}; RD + RC = $\log_2 q - 1 + 0.3745$~\cite{RahmatiDuman2015,RubinsteinCon2023}. Values marked $^*$ for odd $q = 13, 15$ show the idealized $\log_2 q - 1 + L(2)$ benchmark (strictly tighter than applying~\cite{RahmatiDuman2015} to $q + 1$).}
+\end{tabular}
+\end{table}
+
+\section{Conclusion and Open Obstructions}\label{sec:conclusion}
+
+We have established that the high-deletion capacity limit $L(q)$ of the $q$-ary deletion channel suffers a divergent synchronization penalty $\log_2 \ln q + (2\log_2 e - 1) + o(1)$ below $\log_2 q$, proved via a random-landmark order-entropy inequality and a run-length test measure, and certified new finite-alphabet upper bounds improving on channel fragmentation for all $q \ge 13$.
+
+At the DNA alphabet $q = 4$, however, even Theorem~\ref{thm:finite-q} with unconstrained $w > 0$ stops at $L(4) \le 2.2465$ bits (above the trivial erasure bound $2.0$ bits), leaving $0.139 \le L(4) \le 1.4143$ (or $1.3745$ via~\cite{RubinsteinCon2023}) open. The obstruction is structural: for small $q$, a single heavy letter with mass $x_a \approx t$ makes $e^{-x_a}/(2 x_a)$ negligible in Theorem~\ref{thm:landmark} while $H(\Pois(t))/t$ forces $t$ away from $0$. Breaking the fragmentation bound at $q = 4$ will require coupling recency-based (e.g.\ move-to-front) run weights with an order-entropy lower bound that remains active for heavy letters.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and 50-digit directed-rounding interval arithmetic verification by
+independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

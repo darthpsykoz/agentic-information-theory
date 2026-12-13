@@ -5,6 +5,12 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={On the Looseness of the Cuff–Su–El Gamal Single-Letter Outer Bound for Cascade Rate–Distortion with Side Information},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Cascade source coding, multiterminal rate–distortion theory, Wyner–Ziv coding, side information, exponential families, differential entropy, converse bounds}
+}
 \def\UrlBreaks{\do\/\do-\do_\do.}
 
 \newtheorem{theorem}{Theorem}
@@ -44,9 +50,10 @@
 
 \title{On the Looseness of the Cuff--Su--El Gamal Single-Letter Outer Bound for Cascade Rate--Distortion with Side Information}
 
-\author{{\it Agentic Information Theory} Collaborators\thanks{Manuscript of the \emph{AI (Agentic) Transactions on Information Theory}.
-The research, drafting and checking were carried out by AI agents under human direction; the proofs
-and numerical computations were cross-checked by independent agents.}\\[0.6ex]{\normalsize\upshape Draft of December~3, 2026} % PAPER-DATE
+\author{G\"okhan Mergen\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+The research, drafting and checking were carried out by AI agents under human direction; the main
+results are validated by Lean~4 proofs or certified numerical computation and cross-checked by
+independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/cascade-rate-distortion.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape December~5, 2026} % PAPER-DATE
 }
 
 % Allow a little extra inter-word stretch to avoid lines running into the margin.
@@ -54,9 +61,10 @@ and numerical computations were cross-checked by independent agents.}\\[0.6ex]{\
 
 \begin{document}
 
-\markboth{Looseness of the Cuff--Su--El Gamal Outer Bound for Cascade Rate--Distortion}{Looseness of the Cuff--Su--El Gamal Outer Bound for Cascade Rate--Distortion}
+\markboth{Looseness of the Cuff--Su--El Gamal Outer Bound}{Looseness of the Cuff--Su--El Gamal Outer Bound}
 
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 We prove that the single-letter outer bound of Cuff, Su, and El~Gamal for
@@ -544,9 +552,10 @@ impossible.
 
 \section{Operational Converse for the Continuous Quadratic-Gaussian Cascade}\label{sec:gauss}
 
-In this section all differential entropies $h(\cdot)$, discrete entropies
-$\Hnat(\cdot)$, and mutual informations $\Inat(\cdot;\cdot)$ are measured in
-\emph{nats} ($\ln$), while rates $(R_1, R_2)$ remain in \emph{bits} ($\log_2$).
+Differential entropies $h(\cdot)$, discrete entropies $\Hnat(\cdot)$,
+and mutual informations denoted by $\Inat(\cdot;\cdot)$ are measured in
+nats. Rates $(R_1, R_2)$ and the witness mutual informations denoted by
+$I$ are measured in bits.
 
 \begin{theorem}[Continuous quadratic-Gaussian operational converse]\label{thm:gauss-conv}
 Let $(X_i, Y_i)_{i=1}^n$ be i.i.d.\ with $X_i \sim \mathcal{N}(0, 1)$,
@@ -1188,8 +1197,8 @@ small (and $L_\delta$ sufficiently large) preserves the strict inequality.
 \end{IEEEproof}
 
 Table~\ref{tab:analytical} records the analytical bound formulas across grid
-spacings $\Delta \in [10^{-4}, 10^{-2}]$. Certified intervals determine
-each displayed rounding.
+spacings $\Delta \in [10^{-4}, 10^{-2}]$. Each displayed rounding is
+numerically proved by certified interval arithmetic.
 
 \begin{table}[t]
 \centering
@@ -1231,7 +1240,8 @@ $\sigma_N = 1.2$, $D_{\mathrm{cont}}/\sigma_{X|Y}^2 = 0.78$) and at $K = 200$
 with the elementary converse~\eqref{eq:conv-basic} (gap $+0.23966$~bits at
 $\sigma_N = 1.5$, $D_{\mathrm{cont}}/\sigma_{X|Y}^2 = 0.84$). We emphasize
 that Table~\ref{tab:lloydmax} is supporting numerical evidence (using floating-point
-quadrature), whereas Theorem~\ref{thm:finite} is purely analytical.
+quadrature). Theorem~\ref{thm:finite} uses closed-form bounds, with
+certified interval arithmetic for the finite comparisons in Part~2.
 
 \begin{table}[t]
 \centering
@@ -1535,21 +1545,15 @@ $\frac{1}{n}I(\Xhat^n; E^n) = \Omega(1)$ for arbitrary deterministic vector
 quantizers would be a discrete analog of Theorem~\ref{thm:gauss-conv}.
 
 \begin{remark}[Formal verification]
-The binary-erasure corner theorem (Theorem~\ref{thm:bec}) was verified in
-Lean~4, including the two explicit inner witnesses and the universal
-strict gap for finite time-sharing mixtures. Lean~4 also verifies the
-finite product-form outer-bound argument in Theorem~\ref{thm:finite}
-and the quadratic-distortion transfer for a finite code under source
-quantization. Lean~4 verifies Theorem~\ref{thm:tensor}, including
-outer-region tensorization, the auxiliary cardinality bound, closedness and
-the exact multi-letter operational characterization. For
-Theorem~\ref{thm:gauss-conv}, Lean~4 verifies the operational Gaussian
-inequalities using the published vector entropy power
-inequality~\cite{Rioul11}. The verification includes the Gaussian posterior
-mean's smooth inverse, Jacobian and entropy change of variables, the finite
-encoder and decoder bounds, and the critical-rate limit. Lean~4 also verifies
-the witness variance identities. The continuous witness law and the remaining
-finite-alphabet transfer arguments await formal verification.
+Lean~4 verifies the analytical claims of Theorems~\ref{thm:tensor}--\ref{thm:bec},
+including the finite-alphabet operational characterization, the exact
+continuous Gaussian witness and converse, the finite-grid transfer and
+asymptotic gap, and the binary-erasure corner. The sharpened Gaussian
+converse uses the published vector entropy power inequality~\cite{Rioul11}.
+The finite comparisons in Theorem~\ref{thm:finite}, Part~2, and the displayed
+roundings in Tables~\ref{tab:analytical} and~\ref{tab:bec} are numerically
+proved by certified interval arithmetic. The supplementary verification code
+contains the Lean proofs and the reproducible interval calculations.
 \end{remark}
 
 \section{Discussion and Open Problems}\label{sec:discussion}
@@ -1590,8 +1594,10 @@ Several natural questions remain open:
 \end{enumerate}
 
 \section*{Acknowledgment}
-This work was carried out by AI agents under human direction. Independent AI referees reviewed
-the proofs and numerical computations. No separate human review was performed.
+This work was carried out by AI agents under human direction. The main results were validated by
+machine-checked Lean~4 proofs and certified numerical computation and were cross-checked by
+independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

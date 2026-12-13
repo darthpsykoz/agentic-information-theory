@@ -1,0 +1,692 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={A Convex-Hull Formula for the Degrees of Freedom of the K-User MIMO Interference Channel with Constant Coefficients},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Degrees of freedom, interference alignment, MIMO interference channel, constant channel coefficients, Brascamp-Lieb inequality, entropy power inequality, self-similar measures, information dimension}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{extthm}{Theorem}
+\renewcommand{\theextthm}{\Alph{extthm}}
+
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\dofl}{\underline{\mathrm{DoF}}}
+\newcommand{\dofu}{\overline{\mathrm{DoF}}}
+\newcommand{\ldim}{\underline{d}}
+\newcommand{\udim}{\overline{d}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\range}{\operatorname{range}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\esssup}{\operatorname*{ess\,sup}}
+
+\title{A Convex-Hull Formula for the Degrees of Freedom of the $K$-User MIMO Interference Channel with Constant Coefficients}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+the finite computations are certified in exact integer arithmetic, while Lean~4 formalization
+of the main results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/mimo-ic-constant-dof.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Degrees of Freedom of the Constant $K$-User MIMO Interference Channel}{Degrees of Freedom of the Constant $K$-User MIMO Interference Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the degrees of freedom (DoF) of the $K$-user multiple-input multiple-output (MIMO) Gaussian interference channel with $M$ transmit and $N$ receive antennas per user and constant complex channel coefficients, for all $K$, $M$, $N$ and almost every channel. Call a pair of integers $(x,y)$ attainable if, for generic cross links, every transmitter can choose an $x$-dimensional subspace whose images at all unintended receivers fit into a $y$-dimensional subspace at each of them. The sum DoF equals $K$ times the largest $x$ such that $x+f(x)$ does not exceed $N$, where $f$ is the lower convex envelope of the attainable pairs. Attainability is decided by an explicit Jacobian rank test. The converse, which bounds the sum DoF, applies the Anantharam--Jog--Nair inequality, which unifies the Brascamp--Lieb and entropy power inequalities, once on each edge of the envelope; a lattice structure of alignment configurations supplies its dimension condition. The achievability is single-letter, without symbol or spatial extensions: it zero-forces a lower alignment configuration and sends self-similar inputs on the quotient layer of the crossing edge, whose dimension follows from Hochman's theorem. Consequently the decomposition value $MN/(M+N)$ per user is optimal whenever $M/N+N/M\le K-1$, for every $K$. Genie-chain and genie-tree bounds had shown this only on explicit or recursively generated sets of antenna ratios, which miss, for example, the ratio $21/11$ for four users. In the complementary regime, values previously known only after spatial normalization, such as $400/29$ per user at $(K,M,N)=(4,19,50)$, become exact DoF values of the channel itself.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Degrees of freedom, interference alignment, MIMO interference channel, constant channel coefficients, Brascamp--Lieb inequality, entropy power inequality, self-similar measures, information dimension.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{T}{he} degrees of freedom (DoF) of an interference network measure how its sum capacity scales with the logarithm of the signal-to-noise ratio. Interference alignment showed that the $K$-user interference channel with time-varying coefficients has $K/2$ DoF~\cite{CadambeJafar08}, so every user gets half of its interference-free DoF. When the coefficients are \emph{constant}, alignment cannot rely on channel variation. It must use the spatial dimensions provided by multiple antennas, or the rational structure of the real line~\cite{MotahariGharanMaddahAliKhandani14,EtkinOrdentlich09}. For the $K$-user MIMO interference channel with $M$ antennas at every transmitter and $N$ at every receiver, the constant-channel DoF has been known exactly only in special cases, and otherwise only after spatial normalization or on part of the range of antenna ratios. The two kinds of alignment have been analyzed with unrelated tools.
+
+This paper determines the DoF of this channel for every $K\ge2$ and all $M,N\ge1$ at almost every complex channel realization. The answer is a convex-hull formula. It combines the spatial geometry of linear alignment with fractional signal dimensions that only nonlinear signaling provides.
+
+\subsection{Prior work}
+
+Table~\ref{tab:prior} lists the results that bear on this channel. Throughout, $\gamma=\min(M,N)/\max(M,N)$ and per-user values are sum DoF divided by $K$.
+
+\begin{table}[t]
+\centering
+\caption{DoF results for the $K$-user $M\times N$ MIMO interference channel}\label{tab:prior}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+Reference & Setting & Result \\
+\midrule
+Jafar--Fakhereddin~\cite{JafarFakhereddin07} & $K=2$, constant & sum DoF $\min\{2M,2N,\max(M,N)\}$ \\
+Cadambe--Jafar~\cite{CadambeJafar08} & SISO, time-varying & sum DoF $K/2$ \\
+Gou--Jafar~\cite{GouJafar10} & time-varying, $\max/\min=R\in\ZZ$ & per user $\min(M,N)\,R/(R+1)$ for $K>R$ \\
+Ghasemi--Motahari--Khandani~\cite{GhasemiMotahariKhandani22} & constant, real & per user $MN/(M+N)$ achievable a.e.; exact if $K\ge (M+N)/\gcd(M,N)$ or $K\le\lfloor\max/\min\rfloor+1$ \\
+Wang--Gou--Jafar~\cite{WangGouJafar14} & $K=3$, constant, complex & outer bound for all $(M,N)$; achievability in general after spatial extension (scaling all antenna numbers), in examples by symbol extensions \\
+Wang--Sun--Jafar~\cite{WangSunJafar16} & $K\ge4$, constant, complex & spatially normalized value for $\gamma\le\frac{K-1}{K(K-2)}$; $MN/(M+N)$ optimal for $K=4$ when $M_T/M_R\in P_1\cup P_2\cup P_3$ \\
+Liu--Yang~\cite{LiuYang16} & $K\ge3$ (one user per cell), constant, complex & per-user bound $d^{\rm Quan}$ throughout Regime~1, attained by linear schemes after spatial extension; $MN/(M+N)$ optimal for ratios in a recursively defined set $\mathcal Q$ \\
+This paper & all $K$, constant, complex & exact a.e.\ sum DoF $Kd(K,M,N)$ for all $(K,M,N)$, without extensions; $MN/(M+N)$ throughout Regime~2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For two users the DoF is known for all antenna numbers~\cite{JafarFakhereddin07}. With time-varying channels and integer antenna ratio $R=\max(M,N)/\min(M,N)$, Gou and Jafar~\cite{GouJafar10} found the DoF by asymptotic alignment over symbol extensions. For constant real channels, Ghasemi, Motahari and Khandani~\cite{GhasemiMotahariKhandani22} decomposed every multi-antenna node into single-antenna nodes and applied rational (real) alignment~\cite{MotahariGharanMaddahAliKhandani14}; this achieves $MN/(M+N)$ per user for almost all real channels, which we call the \emph{decomposition value}. For three users and constant complex channels, Wang, Gou and Jafar~\cite{WangGouJafar14} proved an information-theoretic outer bound for every $(M,N)$. Their linear achievability needs a spatial extension: it achieves $q$ times the value for $q$-fold scaled antenna numbers, and is therefore an achievability result only for the \emph{spatially normalized} DoF. Wang, Sun and Jafar~\cite{WangSunJafar16} introduced genie chains for $K\ge4$. They obtained the spatially normalized DoF for $\gamma\le (K-1)/(K(K-2))$, and for $K=4$ they proved that the decomposition value is optimal when $M_T<M_R$ and $M_T/M_R$ lies in an explicit set $P_1\cup P_2\cup P_3$, where $P_1$ contains only ratios with $M_R\le 20$ and $P_3$ is a discrete sequence. They conjectured that the decomposition value is optimal in most of the regime where it dominates the counting bound $(M+N)/(K+1)$ (``Regime~2''), and noted that numerical evidence of~\cite{GonzalezBeltranSantamaria14} contradicts the decomposition value in part of the window $[3/8,2/5)$ for $K=4$~\cite[Sec.~VII-B]{WangSunJafar16}. Liu and Yang~\cite{LiuYang16} introduced genie trees for the symmetric MIMO interfering broadcast channel, which contains the $K$-user MIMO interference channel as the case of one user per cell. Their DoF is defined with finite spatial extensions, as the maximum over $m$ of $1/m$ times the per-user DoF with $mM$ and $mN$ antennas~\cite[Def.~1]{LiuYang16}. Their converse~\cite[Thm.~1]{LiuYang16} has two parts. In Regime~1, the complement of Regime~2, the per-user DoF is at most a closed-form ``quantity bound'' $d^{\rm Quan}$, a piecewise-linear function of $(M,N)$ built from generalized continued fractions. This bound is homogeneous in $(M,N)$ and their DoF dominates the per-user DoF without extensions, so it also bounds the symmetric DoF of the channel itself. Linear alignment without symbol extensions attains $d^{\rm Quan}$, after a spatial extension in general~\cite[Thm.~2]{LiuYang16}. In Regime~2 they prove the decomposition bound for antenna ratios in a set $\mathcal Q$ of quotients generated by a constrained integer recursion over ``partial genie trees''~\cite[eqs.~(25)--(27), Lemma~5]{LiuYang16}. They report that $\mathcal Q$ contains every previously resolved ratio except $17/9$ and $19/10$ for $K=4$, and they defer a description of $\mathcal Q$~\cite[Sec.~III-B]{LiuYang16}. Their achievability in Regime~2 is asymptotic alignment over symbol extensions~\cite{CadambeJafar08}, which relies on channel variation. Sridharan and Yu~\cite{SridharanYu15} designed linear schemes for two-cell MIMO cellular networks from ``packing ratios'', the number of transmit beamformers per interference dimension they occupy, an idea close to the attainable pairs used below.
+
+Single-shot linear beamforming is better understood. Yetis \emph{et al.}~\cite{YetisGouJafarKayran10} introduced the properness condition, and its necessity was proved by Bresler, Cartwright and Tse~\cite{BreslerCartwrightTse14} and by Razaviyayn, Lyubeznik and Luo~\cite{RazaviyaynLyubeznikLuo12}. Bresler \emph{et al.}\ also characterized feasibility for the symmetric three-user channel and for $M=N$ with any number of users. Gonz\'alez, Beltr\'an and Santamar\'ia~\cite{GonzalezBeltranSantamaria14} gave a general feasibility test. On the information-theoretic side, Wu, Shamai and Verd\'u~\cite{WuShamaiVerdu15} expressed the DoF of scalar interference channels through R\'enyi information dimension. Stotz and B\"olcskei extended this to vector channels~\cite{StotzBolcskei16} and used Hochman's theorem on self-similar measures~\cite{Hochman14} to compute DoF in scalar channels~\cite{StotzBolcskei16b}.
+
+\subsection{The barrier}
+
+Two obstacles blocked a general answer. On the converse side, genie chains turn each instance into a linear-independence question about large structured matrices. The required rank conditions had to be verified case by case, and they become computationally prohibitive as $M,N$ grow~\cite{WangSunJafar16}. Genie trees~\cite{LiuYang16} give a closed form throughout Regime~1, but in Regime~2 a tree certifies the decomposition bound only when the antenna ratio is produced exactly by the tree recursion, which yields the set $\mathcal Q$. No outer-bound technique applied uniformly to all $(K,M,N)$, and the available ones bound the symmetric DoF rather than the sum DoF. On the achievability side, decomposition attains only $MN/(M+N)$, and linear alignment attains only integer stream numbers. The fractional values that appear already for three users~\cite{WangGouJafar14} were reached only through spatial extensions. Symbol extensions do not help in the same way, since they produce block-diagonal channels to which generic alignment feasibility does not apply.
+
+\subsection{Contributions}
+
+We show that one convex function governs both sides. Call a pair $(x,y)$ \emph{attainable} if, for generic cross links, there are $x$-dimensional transmit subspaces whose interference fits into $y$-dimensional subspaces at every receiver (Definition~\ref{def:attainable}). Let $f$ be the lower convex envelope of the attainable pairs and
+\[
+d=\max\{x\in[0,M]:x+f(x)\le N\}.
+\]
+\begin{itemize}
+\item \emph{Main theorem (Theorem~\ref{thm:main}).} The sum DoF equals $Kd$ for Lebesgue-almost every constant complex channel, and the DoF limit exists there. The upper bound holds for every channel whose cross links avoid a proper algebraic set, whatever the direct links. Each user achieves $d$ simultaneously.
+\item \emph{Converse via a Brascamp--Lieb-type entropy inequality (Section~\ref{sec:converse}).} Alignment configurations form a lattice on which a weighted dimension functional is modular. Its minimizers give a nested flag of configurations, one for each vertex of $f$ (Lemma~\ref{lem:flag}), and on every edge of $f$ the quotient cross maps satisfy a product-subspace dimension inequality (Lemma~\ref{lem:subspace}). This is exactly the condition under which the Anantharam--Jog--Nair inequality~\cite{AnantharamJogNair22} holds with a finite constant. Applying it layer by layer, and one time instant at a time, gives the converse.
+\item \emph{Single-letter achievability (Section~\ref{sec:achievability}).} At a vertex of $f$, linear zero-forcing suffices. Inside an edge, we zero-force the lower configuration of the edge and send self-similar inputs on its quotient layer. Their digits are drawn from the rational span of monomials in the actual quotient gains, so no genericity of these gains is needed. Hochman's theorem fixes the input dimension, a restricted projection theorem handles the direct links, and the Feng--Hu exact-dimensionality theorem~\cite{FengHu09} matches the lower and upper dimensions of the interference.
+\item \emph{Consequences.} The decomposition value is optimal whenever $M/N+N/M\le K-1$ (Corollary~\ref{cor:regime2}), the entire regime in which it dominates the counting bound, for every $K$. Theorem~\ref{thm:main} recovers the two-user result (Corollary~\ref{cor:k2}). Combined with published outer bounds and certified computation, it shows that the three-user values of~\cite{WangGouJafar14} and the Regime-1 values of~\cite{WangSunJafar16,LiuYang16} are DoF values of the channel itself, achieved without extensions, in certified ranges (Corollaries~\ref{cor:k3}--\ref{cor:r1} and Table~\ref{tab:examples}).
+\item \emph{Computation (Section~\ref{sec:computing}).} Attainability is decided by the rank of an explicit Jacobian (Proposition~\ref{prop:jacobian}). Full rank modulo a prime certifies attainability, and a dimension count certifies non-attainability, which yields two-sided certificates in exact arithmetic.
+\end{itemize}
+
+\emph{Relation to genie chains and genie trees.} The strongest previous results are those of~\cite{WangSunJafar16} and~\cite{LiuYang16}, and the new elements relative to them are as follows.
+\begin{enumerate}
+\item \emph{Regime~2.} Before this work the decomposition value was known to be optimal for $K\ge4$ when $M_T<M_R$ and $M_T/M_R\in P_1\cup P_2\cup P_3$~\cite{WangSunJafar16}, for general $K$ when the antenna ratio lies in $\mathcal Q$~\cite{LiuYang16}, and, for real channels, when $K\ge(M+N)/\gcd(M,N)$ or $K\le\lfloor\max(M,N)/\min(M,N)\rfloor+1$~\cite{GhasemiMotahariKhandani22}. Corollary~\ref{cor:regime2} covers every ratio. For $K=4$, among the $302$ Regime-2 ratios $\max/\min=a/b$ in lowest terms with $a\le40$, $27$ lie outside all of these sets in both orientations and two more in the orientation $M>N$ (Table~\ref{tab:coverage}). Examples are $(K,M,N)=(4,17,9)$, the smallest, with $153/26$ per user, and $(4,11,21)$, the smallest with $M<N$, with $231/32$ per user.
+\item \emph{Regime~1.} The quantity bound $d^{\rm Quan}$ of~\cite{LiuYang16} bounds the symmetric DoF of the channel, and linear alignment attains it after a spatial extension. Theorem~\ref{thm:main} shows that it is the almost-everywhere DoF of the channel itself, with no extension, in every case we certified (Corollary~\ref{cor:r1} and Table~\ref{tab:examples}). When $d^{\rm Quan}$ is fractional this needs nonlinear signaling.
+\item \emph{Sum DoF and existence of the limit.} The bounds of~\cite{WangGouJafar14,WangSunJafar16,LiuYang16} concern the symmetric DoF. Theorem~\ref{thm:main} bounds the sum DoF, allows unequal rates, and shows that $C_\Sigma/\log P$ converges.
+\item \emph{Method.} One formula and one proof cover all regimes and all $K$: a converse from a Brascamp--Lieb-type inequality instead of case-dependent genie constructions, and a single-letter achievability instead of spatial or symbol extensions.
+\end{enumerate}
+What we do not obtain is a closed form in Regime~1: there $d$ is a finite computation, and its agreement with $d^{\rm Quan}$ is verified case by case but not proved in general.
+
+The result is sharp: Theorem~\ref{thm:main} is an exact a.e.\ characterization. What it leaves open is a closed form for $f$ in general, structural properties suggested by computation such as reciprocity $d(K,M,N)=d(K,N,M)$ and spatial scale invariance, channels that vary in time, and the non-generic channels in the exceptional null set.
+
+\subsection{Organization}
+
+Section~\ref{sec:model} defines the model, states the main theorem and derives its corollaries. Section~\ref{sec:lattice} develops the configuration lattice. Section~\ref{sec:converse} proves the converse and Section~\ref{sec:achievability} the achievability. Section~\ref{sec:computing} shows how to compute $f$ and lists examples. Section~\ref{sec:conclusion} concludes. Routine measure-theoretic and coding steps, the specialization of Hochman's theorem and the proof of the Jacobian criterion are in the appendices.
+
+\section{Model and Main Result}\label{sec:model}
+
+\subsection{Channel model}
+
+There are $K\ge2$ transmitter--receiver pairs. Transmitter $i$ has $M$ antennas and receiver $j$ has $N$ antennas. At time $t$ receiver $j$ observes
+\begin{equation}\label{eq:channel}
+Y_j(t)=\sum_{i=1}^K H_{ji}X_i(t)+Z_j(t),\qquad j\in[K],
+\end{equation}
+where $H_{ji}\in\CC^{N\times M}$ is constant and known to all nodes, and $Z_j(t)\sim\CN(0,I_N)$ are independent across $j$ and $t$. Transmitter $i$ sends a message $W_i$, uniform over $[e^{nR_i}]$ and independent of the other messages. Its codewords $x_i^n(w_i)$ satisfy $\frac1n\sum_{t=1}^n\|x_i(t)\|^2\le P$. Receiver $j$ decodes $W_j$ from $Y_j^n$. A rate tuple is achievable if there are codes for all large $n$ whose average error probability tends to zero. We write $C_\Sigma(H,P)$ for the supremum of $\sum_iR_i$ over achievable tuples and define
+\[
+\dofl(H)=\liminf_{P\to\infty}\frac{C_\Sigma(H,P)}{\log P},\qquad
+\dofu(H)=\limsup_{P\to\infty}\frac{C_\Sigma(H,P)}{\log P}.
+\]
+Logarithms are natural. We write $H_c=(H_{ji})_{i\ne j}\in\cH_c:=(\CC^{N\times M})^{K(K-1)}$ for the cross links and $H_d=(H_{jj})_j$ for the direct links. We also write $A_j=[H_{ji}]_{i\neq j}\in\CC^{N\times(K-1)M}$ for the joint cross map into receiver $j$ and $R_j=\range A_j$. ``Almost every'' refers to Lebesgue measure on $\CC^{K^2NM}$.
+
+\subsection{Alignment configurations and the formula}
+
+\begin{definition}[Configurations]\label{def:config}
+Fix cross links $H_c$. A \emph{configuration} is a tuple $\cC=(V_1,\dots,V_K;W_1,\dots,W_K)$ of complex subspaces $V_i\subseteq\CC^M$ and $W_j\subseteq\CC^N$ with $H_{ji}V_i\subseteq W_j$ for all $i\ne j$. Its \emph{dimension tuple} is $(\dim V_1,\dots,\dim V_K;\dim W_1,\dots,\dim W_K)$, and $\cC$ is \emph{uniform of dimensions $(x,y)$} if $\dim V_i=x$ and $\dim W_j=y$ for all $i,j$.
+\end{definition}
+
+\begin{definition}[Attainable pairs and the formula]\label{def:attainable}
+A pair of integers $(x,y)\in\{0,\dots,M\}\times\{0,\dots,N\}$ is \emph{attainable} if every $H_c\in\cH_c$ admits a uniform configuration of dimensions $(x,y)$. Let $\cA=\cA(K,M,N)$ be the set of attainable pairs, let $f:[0,M]\to\RR$ be the lower convex envelope of $\cA$,
+\[
+f(x)=\min\Big\{\textstyle\sum_k\lambda_ky_k:\ \lambda_k\ge0,\ \sum_k\lambda_k=1,\ \sum_k\lambda_kx_k=x,\ (x_k,y_k)\in\cA\Big\},
+\]
+and let
+\begin{equation}\label{eq:d}
+d=d(K,M,N)=\max\{x\in[0,M]:x+f(x)\le N\}.
+\end{equation}
+\end{definition}
+
+By Lemma~\ref{lem:generic} below, a pair is attainable as soon as it is feasible on a set of cross links of positive measure. So $\cA$ is the set of dimension pairs that generic alignment can realize. A transmitter that uses an attainable pair $(x,y)$ for zero-forcing can send $x$ streams, and each receiver loses $y$ dimensions to interference.
+
+\begin{proposition}[Elementary properties]\label{prop:basic}
+Let $r=\min\{N,(K-1)M\}$.
+\begin{enumerate}
+\item $(0,0)\in\cA$, $(x,N)\in\cA$ for every $x$, $(M,r)\in\cA$, and $(M,y)\notin\cA$ for $y<r$.
+\item $f$ is convex, piecewise linear with vertices in $\cA$, nondecreasing, $f(0)=0$ and $f(M)=r$.
+\item $x\mapsto x+f(x)$ is continuous and strictly increasing, so $d$ is well defined, and
+\[
+\frac{MN}{M+N}\le d\le\min\{M,N\}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+(1) The zero configuration and $W_j=\CC^N$ give the first two claims. If $V_i=\CC^M$ then $W_j\supseteq R_j$, and $\dim R_j=\rank A_j\le r$ with equality for generic $H_c$. Hence $(M,y)$ is feasible at every $H_c$ if and only if $y\ge r$.
+(2) Convexity and piecewise linearity hold by construction, and the vertices are points of $\cA$. Since all $y\ge0$ and $(0,0)\in\cA$, we have $f\ge0=f(0)$, so the convex function $f$ is nondecreasing. At $x=M$ only points with first coordinate $M$ enter, so $f(M)=r$ by (1).
+(3) Monotonicity is clear. Convexity and $f(0)=0$ give $f(x)\le (x/M)f(M)\le xN/M$. At $x_0=MN/(M+N)$ this yields $x_0+f(x_0)\le x_0(1+N/M)=N$, so $d\ge x_0$. Finally $d\le M$ by definition, and $d\le d+f(d)\le N$.
+\end{IEEEproof}
+
+\subsection{Main result}
+
+\begin{theorem}[DoF of the constant MIMO interference channel]\label{thm:main}
+Let $K\ge2$, $M,N\ge1$, and let $d=d(K,M,N)$ be as in~\eqref{eq:d}.
+\begin{enumerate}
+\item \emph{Converse.} There is a proper algebraic subset $\cZ\subset\cH_c$ such that $\dofu(H)\le Kd$ for every channel $H$ with $H_c\notin\cZ$, for every choice of the direct links.
+\item \emph{Achievability.} For almost every $H$, the symmetric rate $(d-\varepsilon)\log P$ is achievable by every user simultaneously for all sufficiently large $P$, for every $\varepsilon>0$. In particular $\dofl(H)\ge Kd$.
+\end{enumerate}
+Hence $\lim_{P\to\infty}C_\Sigma(H,P)/\log P=Kd$ for almost every $H$. The achievability uses no symbol extensions and no spatial extensions.
+\end{theorem}
+
+The converse is proved in Section~\ref{sec:converse} and the achievability in Section~\ref{sec:achievability}. The rest of this section derives consequences.
+
+\begin{corollary}[Decomposition regime]\label{cor:regime2}
+If $M/N+N/M\le K-1$, then $f(x)=(N/M)x$ and $d=MN/(M+N)$. Hence the sum DoF is $KMN/(M+N)$ for almost every channel.
+\end{corollary}
+
+\begin{IEEEproof}
+Put $\rho=N/M$, so the hypothesis reads $\rho+1/\rho\le K-1$. This forces $\rho<K-1$, so $r=N$ and $(M,N)\in\cA$, which gives $f(x)\le\rho x$. Suppose some $(x,y)\in\cA$ has $x\ge1$ and $y<\rho x$; then $y<N$. By Proposition~\ref{prop:jacobian}(2) below,
+\[
+x(M-x)+y(N-y)\ge (K-1)\,x\,(N-y).
+\]
+Dividing by $x(N-y)>0$ gives $\frac{M-x}{N-y}+\frac yx\ge K-1$. But $y/x<\rho$, and either $x=M$ or $N-y>N-\rho x=\rho(M-x)$, so $\frac{M-x}{N-y}<1/\rho$ in both cases. The left side is therefore less than $\rho+1/\rho\le K-1$, a contradiction. Hence every attainable pair lies on or above the line $y=\rho x$, so $f(x)=\rho x$. Solving $x+\rho x=N$ gives $d=MN/(M+N)$.
+\end{IEEEproof}
+
+The condition $M/N+N/M\le K-1$ is equivalent to $(M+N)/(K+1)\le MN/(M+N)$. In the terminology of~\cite{WangSunJafar16} it is therefore exactly ``Regime~2'', the regime in which the decomposition value dominates the counting bound. Corollary~\ref{cor:regime2} shows that the decomposition value is the information-theoretic DoF in the whole regime, for every $K$. For $K=4$ this regime is $\gamma\ge(3-\sqrt5)/2\approx0.382$.
+
+Earlier results cover parts of this regime. Wang, Sun and Jafar~\cite[Thm.~1]{WangSunJafar16} proved the decomposition bound for $K=4$ when $M_T<M_R$ and $M_T/M_R\in P_1\cup P_2\cup P_3$; since outer bounds for four users remain valid for more users, this extends to all $K\ge4$~\cite[Sec.~VII-B]{WangSunJafar16}. Liu and Yang~\cite[Thm.~1]{LiuYang16} proved it for antenna ratios in their set $\mathcal Q$, and for real channels Ghasemi, Motahari and Khandani~\cite{GhasemiMotahariKhandani22} proved it when $K\ge(M+N)/\gcd(M,N)$ or $K\le\lfloor\max(M,N)/\min(M,N)\rfloor+1$. To compare with $\mathcal Q$ we implemented the recursion of~\cite[eqs.~(25)--(27)]{LiuYang16} for one user per cell in exact integer arithmetic. A node's pair $(\tilde p,\tilde q)$ is the sum of the pairs of a nonempty subset of its interferers one level down, minus its own pair two levels down. Its irresolvable dimension $\tilde qN-\tilde pM$ may not increase between successive levels at which the node appears, both entries must stay positive, and a tree certifies the ratio $M/N=\tilde q/\tilde p$ at a node whose irresolvable dimension reaches zero. For every ratio counted in Table~\ref{tab:coverage} and every ratio named below, a breadth-first search either exhibits such a tree or exhausts the reachable states. For $K=4$ the search reproduces the statement of~\cite{LiuYang16} that, of the ratios in $P_1$, exactly $17/9$ and $19/10$ lie outside $\mathcal Q$. Table~\ref{tab:coverage} counts the antenna configurations settled by Corollary~\ref{cor:regime2} and by no earlier result. For $K=4$ the smallest are $(M,N)=(17,9)$ and $(19,10)$, which lie outside the orientation $M_T<M_R$ treated in~\cite[Thm.~1]{WangSunJafar16}, followed by $(11,21)$ and $(21,11)$, with $231/32$ per user. For $K=5$ all $109$ Regime-2 ratios with $a\le22$ lie in $\mathcal Q$. Searches for individual larger ratios place $31/16$, $33/17$, $35/18$, $37/19$, $39/20$, $50/17$ and $56/19$ outside $\mathcal Q$, so $(M,N)=(16,31)$, with $496/47$ per user, is an example settled by no earlier result. The description of $\mathcal Q$ in~\cite{LiuYang16} is implicit, so this comparison rests on our reading of the recursion. It is not used in any proof.
+
+\begin{table}[t]
+\centering
+\caption{Regime-2 antenna ratios $\xi=\max(M,N)/\min(M,N)=a/b>1$ in lowest terms, and earlier results covering them}\label{tab:coverage}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$K$ & range & ratios $\xi$ & $\xi\in\mathcal Q$ & $\xi\notin\mathcal Q$ & configurations $(M,N)$ settled by no earlier result \\
+\midrule
+4 & $a\le40$ & 302 & 273 & 29 & 56 (both orientations of 27 ratios; $M>N$ for $17/9$, $19/10$) \\
+5 & $a\le22$ & 109 & 109 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Two users]\label{cor:k2}
+For $K=2$ the formula gives sum DoF $\min\{2M,2N,\max(M,N)\}$, the value of~\cite[Thm.~2]{JafarFakhereddin07}.
+\end{corollary}
+
+\begin{IEEEproof}
+For $K=2$ the conditions $H_{21}V_1\subseteq W_2$ and $H_{12}V_2\subseteq W_1$ decouple. A generic $N\times M$ matrix has a kernel of dimension $(M-N)^+$, and an $x$-dimensional subspace can have an image of dimension $y$ exactly when $y\ge(x-(M-N)^+)^+$. So $(x,y)\in\cA$ if and only if $y\ge(x-(M-N)^+)^+$. If $M\le N$, then $f(x)=x$ and $d=\min(M,N/2)$. If $M>N$, then $f(x)=(x-M+N)^+$; this gives $d=N$ if $M\ge2N$ and $d=M/2$ otherwise. In both cases $2d=\min\{2M,2N,\max(M,N)\}$.
+\end{IEEEproof}
+
+For three users, and in Regime~1 for $K\ge4$, the published outer bounds~\cite{WangGouJafar14,WangSunJafar16,LiuYang16} hold for generic constant channels without any spatial normalization, while the matching achievability was known in general only after spatial extension. Our achievability removes the extension whenever the formula reaches the outer bound. The formula is computable, and certified computation gives the following.
+
+\begin{corollary}[Three users without spatial extension]\label{cor:k3}
+Let $K=3$ and $1\le M,N\le 10$. For almost every channel the sum DoF equals $3\min\{\frac{M'}{2-1/\kappa},\frac{N'}{2+1/\kappa}\}$, where $M'=\min(M,N)$, $N'=\max(M,N)$ and $\kappa=\lceil M'/(N'-M')\rceil$ (and $3M'/2$ if $M=N$). This value is achieved without spatial or symbol extensions.
+\end{corollary}
+
+\begin{IEEEproof}
+Let $d_\ast$ denote the displayed per-user value. Wang, Gou and Jafar~\cite[Lemma~1]{WangGouJafar14} proved that the per-user DoF is at most $d_\ast$ for generic constant channels. For each of the $100$ pairs $(M,N)$, the attainability certificates of Proposition~\ref{prop:jacobian}(3), computed in exact integer arithmetic, exhibit attainable pairs whose lower convex envelope $\hat f$ satisfies $\max\{x:x+\hat f(x)\le N\}=d_\ast$. Since $\hat f\ge f$, this gives $d\ge d_\ast$. By Theorem~\ref{thm:main}(2) the symmetric DoF is at least $d$ almost everywhere, so $d\le d_\ast$ and hence $d=d_\ast$. Theorem~\ref{thm:main} then gives sum DoF $3d_\ast$.
+\end{IEEEproof}
+
+\begin{corollary}[Regime~1 without spatial extension]\label{cor:r1}
+Let $K\in\{4,5\}$, and let $(M,N)$ satisfy $M/N+N/M>K-1$ and either $\max(M,N)\le20$, or $\max(M,N)\le60$ and $\gamma>(K-1)/(K(K-2))$. Then for almost every channel the sum DoF equals $Kd^{\rm Quan}$, where $d^{\rm Quan}$ is the quantity bound of~\cite[eq.~(12)]{LiuYang16} for $K$ cells with one user each. This value is achieved without spatial or symbol extensions.
+\end{corollary}
+
+\begin{IEEEproof}
+The argument is that of Corollary~\ref{cor:k3}. By~\cite[Thm.~1, eq.~(24b)]{LiuYang16} the symmetric DoF is at most $d^{\rm Quan}$ for generic channels, and this bound applies to the channel without spatial extension. In each of the $254$ cases, certified attainable pairs give $d\ge d^{\rm Quan}$, and Theorem~\ref{thm:main}(2) gives $d\le d^{\rm Quan}$.
+\end{IEEEproof}
+
+In $248$ of the $254$ cases the dimension count of Proposition~\ref{prop:jacobian}(2) already certifies $d\le d^{\rm Quan}$. The outer bound of~\cite{LiuYang16} is needed only for $(4,5,15)$, $(4,6,18)$, $(4,6,19)$ and their reciprocals, where~\cite[Lemma~4]{WangSunJafar16} gives the same bound. For $\max(M,N)\le20$, Regime~1 lies inside the range $\gamma\le(K-1)/(K(K-2))$ of~\cite{WangSunJafar16}, where $d^{\rm Quan}$ equals the value $d^\ast$ of~\cite[Def.~1]{WangSunJafar16}. The other $20$ cases, such as $(4,19,50)$ and $(5,15,56)$, lie in the window between that range and Regime~2, where only~\cite{LiuYang16} gives the value. In $80$ of the $254$ cases $d^{\rm Quan}$ is not an integer, so no single-shot linear scheme with the same number of streams for every user attains it. In $24$ cases, among them $(4,3,8)$, $(4,14,37)$, $(4,19,50)$ and $(5,4,15)$, even the sum $Kd^{\rm Quan}$ is not an integer. Every single-shot linear scheme then has an integer sum DoF at most $\lfloor Kd^{\rm Quan}\rfloor$, and so does time sharing among such schemes. In both corollaries the cited outer bound concerns the per-user (symmetric) DoF, while Theorem~\ref{thm:main} upgrades the conclusion to the sum DoF.
+
+Table~\ref{tab:examples} lists further values. Each is certified on both sides in exact arithmetic (Section~\ref{sec:computing}).
+
+\begin{table}[t]
+\centering
+\caption{Certified values of $d(K,M,N)$ (per-user DoF). Status: s.n.\ = previously known only after spatial normalization; new = not covered by an earlier result}\label{tab:examples}
+\small
+\begin{tabular}{@{}rrrllllp{3.6cm}@{}}
+\toprule
+$K$ & $M$ & $N$ & vertices of $f$ & $d$ & $\frac{MN}{M+N}$ & $\frac{M+N}{K+1}$ & status before this work \\
+\midrule
+3 & 3 & 5 & $(0,0),(2,3),(3,5)$ & $2$ & $15/8$ & $2$ & \cite{WangGouJafar14} \\
+3 & 5 & 9 & $(0,0),(2,3),(5,9)$ & $10/3$ & $45/14$ & $7/2$ & \cite{WangGouJafar14}, s.n. \\
+3 & 7 & 10 & $(0,0),(3,4),(7,10)$ & $21/5$ & $70/17$ & $17/4$ & \cite{WangGouJafar14}, s.n. \\
+4 & 2 & 7 & $(0,0),(2,6)$ & $7/4$ & $14/9$ & $9/5$ & \cite{WangSunJafar16,LiuYang16}, s.n. \\
+4 & 3 & 8 & $(0,0),(3,8)$ & $24/11$ & $24/11$ & $11/5$ & \cite{WangSunJafar16,LiuYang16} \\
+4 & 8 & 21 & $(0,0),(8,21)$ & $168/29$ & $168/29$ & $29/5$ & \cite{WangSunJafar16,LiuYang16} \\
+4 & 13 & 34 & $(0,0),(13,34)$ & $442/47$ & $442/47$ & $47/5$ & \cite{LiuYang16} ($34/13\in\mathcal Q$) \\
+4 & 11 & 29 & $(0,0),(8,21),(11,29)$ & $8$ & $319/40$ & $8$ & \cite{LiuYang16} \\
+4 & 29 & 11 & $(0,0),(8,3),(29,11)$ & $8$ & $319/40$ & $8$ & \cite{LiuYang16} \\
+4 & 19 & 50 & $(0,0),(16,42),(19,50)$ & $400/29$ & $950/69$ & $69/5$ & \cite{LiuYang16}, s.n. \\
+5 & 4 & 15 & $(0,0),(4,15)$ & $60/19$ & $60/19$ & $19/6$ & \cite{WangSunJafar16,LiuYang16}, s.n. \\
+4 & 17 & 9 & $(0,0),(17,9)$ & $153/26$ & $153/26$ & $26/5$ & new \\
+4 & 11 & 21 & $(0,0),(11,21)$ & $231/32$ & $231/32$ & $32/5$ & new \\
+5 & 16 & 31 & $(0,0),(16,31)$ & $496/47$ & $496/47$ & $47/6$ & new \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $(4,11,29)$ the answer $8$ is a vertex value, achieved by linear zero-forcing, and it exceeds the decomposition value. This agrees with the numerical evidence of~\cite{GonzalezBeltranSantamaria14} quoted in~\cite[Sec.~VII-B]{WangSunJafar16} and with the quantity bound of~\cite{LiuYang16}, which treats the reciprocal configuration $(4,29,11)$ as an example. At $(4,19,50)$ the answer lies strictly between the decomposition value and the counting bound. It equals the spatially normalized value of~\cite{LiuYang16}, whose quantity bound also bounds the channel itself; what is new is the matching achievability without extension. It is attained inside the edge from $(16,42)$ to $(19,50)$ by the self-similar scheme of Section~\ref{sec:achievability}, and neither decomposition nor single-shot linear beamforming attains it.
+
+\section{The Configuration Lattice}\label{sec:lattice}
+
+This section fixes generic cross links and extracts from them a nested family of configurations, one for each vertex of $f$. Both the converse and the achievability are built on this family.
+
+\subsection{Generic feasibility}
+
+For a dimension tuple $\tau=(x_1,\dots,x_K;y_1,\dots,y_K)$ let $F_\tau\subseteq\cH_c$ be the set of cross links that admit a configuration with dimension tuple $\tau$.
+
+\begin{lemma}[Generic feasibility]\label{lem:generic}
+Each $F_\tau$ is Zariski closed in $\cH_c$, so either $F_\tau=\cH_c$ or $F_\tau$ is a proper algebraic subset (hence Lebesgue-null). Let $\cZ$ be the union of the finitely many proper $F_\tau$. For $H_c\notin\cZ$:
+\begin{enumerate}
+\item a tuple $\tau$ is feasible at $H_c$ if and only if $F_\tau=\cH_c$;
+\item the set of tuples feasible at $H_c$ is invariant under every simultaneous relabeling $\sigma$ of the users, $\tau\mapsto(x_{\sigma(1)},\dots,x_{\sigma(K)};y_{\sigma(1)},\dots,y_{\sigma(K)})$;
+\item a uniform configuration of dimensions $(x,y)$ exists at $H_c$ if and only if $(x,y)\in\cA$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\cI_\tau=\{(V,W,H_c):H_{ji}V_i\subseteq W_j\ \forall i\neq j\}\subseteq\prod_i\Gr(x_i,M)\times\prod_j\Gr(y_j,N)\times\cH_c$. In Pl\"ucker or affine charts the containments are polynomial equations, so $\cI_\tau$ is closed. Let $X=\prod_i\Gr(x_i,M)\times\prod_j\Gr(y_j,N)$, a projective variety, and embed $\cH_c$ as an affine chart of a projective space $\mathbb P$. The closure $\bar\cI_\tau$ of $\cI_\tau$ in the projective variety $X\times\mathbb P$ satisfies $\bar\cI_\tau\cap(X\times\cH_c)=\cI_\tau$, because $\cI_\tau$ is closed in the open subset $X\times\cH_c$. The image of a projective variety under a regular map is closed~\cite[Ch.~I, \S5.2]{Shafarevich13}, so the projection of $\bar\cI_\tau$ to $\mathbb P$ is closed, and its intersection with $\cH_c$ is $F_\tau$, the image of $\cI_\tau$. Hence $F_\tau$ is Zariski closed in $\cH_c$. A proper algebraic subset of $\CC^n$ is Lebesgue-null.
+(1) is the definition of $\cZ$. For (2), let $(P_\sigma H_c)_{ji}=H_{\sigma(j)\sigma(i)}$. If $(V,W)$ is a configuration for $H_c$, then $(V_{\sigma(i)},W_{\sigma(j)})$ is a configuration for $P_\sigma H_c$ with the permuted tuple, so $P_\sigma F_\tau\subseteq F_{\tau\circ\sigma}$. Since $P_\sigma$ is a linear automorphism, $F_\tau=\cH_c$ if and only if $F_{\tau\circ\sigma}=\cH_c$, and (2) follows from (1). Statement (3) is (1) for uniform tuples.
+\end{IEEEproof}
+
+\subsection{The modular functional and the hull flag}
+
+Configurations are partially ordered by componentwise inclusion, and they are closed under componentwise sum and intersection, since $H_{ji}(V_i+V_i')\subseteq W_j+W_j'$ and $H_{ji}(V_i\cap V_i')\subseteq W_j\cap W_j'$. For $s\in\RR$ define
+\[
+F_s(\cC)=\sum_{j=1}^K\dim W_j-s\sum_{i=1}^K\dim V_i .
+\]
+By the modular law for dimensions, $F_s(\cC+\cC')+F_s(\cC\cap\cC')=F_s(\cC)+F_s(\cC')$.
+
+\begin{lemma}[Hull flag]\label{lem:flag}
+Let $H_c\notin\cZ$ and let $(x_0,y_0)=(0,0),(x_1,y_1),\dots,(x_L,y_L)=(M,r)$ be the vertices of $f$, with edge slopes $s_\ell=(y_\ell-y_{\ell-1})/(x_\ell-x_{\ell-1})$, $0\le s_1<\dots<s_L$. Then there are configurations $\cC^0\subseteq\cC^1\subseteq\dots\subseteq\cC^L$ at $H_c$ such that:
+\begin{enumerate}
+\item $\cC^\ell$ is uniform of dimensions $(x_\ell,y_\ell)$, with $V^0_i=0$ and $V^L_i=\CC^M$;
+\item $W^\ell_j=\sum_{i\ne j}H_{ji}V_i^\ell$ for all $j$ and $\ell$; in particular $W^L_j=R_j$;
+\item for each $\ell\ge1$, both $\cC^{\ell-1}$ and $\cC^\ell$ minimize $F_{s_\ell}$ over all configurations at $H_c$, and the minimum equals $K(y_{\ell-1}-s_\ell x_{\ell-1})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $s$. Since $F_s$ takes finitely many values, minimizers exist. If $\cC,\cC'$ are minimizers, then by modularity $F_s(\cC+\cC')+F_s(\cC\cap\cC')$ is twice the minimum, and neither term is below it; so $\cC+\cC'$ and $\cC\cap\cC'$ are minimizers. Taking a minimizer $\hat\cC$ of maximal total dimension, every minimizer $\cC'$ satisfies $\hat\cC+\cC'=\hat\cC$, so $\hat\cC$ is the largest minimizer. In every minimizer $W_j=\sum_{i\ne j}H_{ji}V_i$, since otherwise shrinking $W_j$ to this span lowers $F_s$.
+
+\emph{Uniformity.} Let $\tau$ be the dimension tuple of $\hat\cC$. By Lemma~\ref{lem:generic}(2), every permuted tuple $\tau\circ\sigma$ is feasible at $H_c$. A configuration with that tuple has the same value of $F_s$, so it is a minimizer and is contained in $\hat\cC$. Hence $x_{\sigma(i)}\le x_i$ and $y_{\sigma(j)}\le y_j$ for all $\sigma$, $i$ and $j$, and $\hat\cC$ is uniform, of dimensions $(x,y)\in\cA$ by Lemma~\ref{lem:generic}(3). Every attainable pair yields a uniform configuration, so $(x,y)$ minimizes $y'-sx'$ over $\cA$. Consequently $\min F_s=K\min_{(x',y')\in\cA}(y'-sx')=K\min_{x'\in[0,M]}(f(x')-sx')$; the last equality holds because a linear function attains its minimum over the convex hull at a vertex.
+
+\emph{Nesting.} Let $s<t$, let $\cC$ minimize $F_s$ and let $\cC'$ minimize $F_t$. Since $F_t=F_s-(t-s)\sum_i\dim V_i$, modularity gives
+\[
+0\le[F_s(\cC\cap\cC')-F_s(\cC)]+[F_t(\cC+\cC')-F_t(\cC')]=-(t-s)\sum_i\big[\dim(V_i+V_i')-\dim V'_i\big]\le0.
+\]
+Hence $V_i\subseteq V'_i$ for all $i$, and by the span property $W_j\subseteq W'_j$.
+
+\emph{The flag.} Choose slopes $t_0<s_1<t_1<s_2<\dots<s_L<t_L$. For $t_\ell$ strictly between consecutive edge slopes (and $t_0<s_1$, $t_L>s_L$), the function $f(x)-t_\ell x$ has the unique minimizer $x_\ell$, and $(x_\ell,y_\ell)$ is the only attainable pair on the supporting line. So the largest minimizer $\cC^\ell$ of $F_{t_\ell}$ is uniform of dimensions $(x_\ell,y_\ell)$. Nesting gives $\cC^0\subseteq\dots\subseteq\cC^L$, and (1) and (2) follow. For (3), the minimum of $F_{s_\ell}$ is $K\min(f(x)-s_\ell x)$, which is attained at both endpoints of edge $\ell$; so $F_{s_\ell}(\cC^{\ell-1})=K(y_{\ell-1}-s_\ell x_{\ell-1})=F_{s_\ell}(\cC^\ell)$ equals the minimum.
+\end{IEEEproof}
+
+\subsection{The product-subspace inequality}
+
+Fix $H_c\notin\cZ$, the flag of Lemma~\ref{lem:flag}, and an edge $\ell$ with $u=x_\ell-x_{\ell-1}\ge1$, $v=y_\ell-y_{\ell-1}$ and $s=s_\ell=v/u$. Let $\cV_i=V^\ell_i\ominus V^{\ell-1}_i$ and $\cW_j=W^\ell_j\ominus W^{\ell-1}_j$ be orthogonal complements, of dimensions $u$ and $v$. Define the \emph{quotient cross maps} $B_{ji}=\Pi_{\cW_j}H_{ji}|_{\cV_i}:\cV_i\to\cW_j$, where $\Pi$ denotes orthogonal projection.
+
+\begin{lemma}[Product-subspace inequality]\label{lem:subspace}
+In this setting:
+\begin{enumerate}
+\item $\sum_{i\neq j}B_{ji}\cV_i=\cW_j$ for every $j$;
+\item for all complex subspaces $U_i\subseteq\cV_i$, $\sum_j\dim_\CC\big(\sum_{i\ne j}B_{ji}U_i\big)\ge s\sum_i\dim_\CC U_i$;
+\item the same holds with real subspaces $T_i\subseteq\cV_i$ and real dimensions.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) By Lemma~\ref{lem:flag}(2), $W^\ell_j=\sum_{i\neq j}H_{ji}V_i^\ell\subseteq W_j^{\ell-1}+\sum_{i\ne j}H_{ji}\cV_i$, because $H_{ji}V_i^{\ell-1}\subseteq W_j^{\ell-1}$. Projecting onto $\cW_j$ gives the claim.
+(2) Put $V'_i=V^{\ell-1}_i\oplus U_i$ and $W'_j=W^{\ell-1}_j+\sum_{i\ne j}H_{ji}U_i$. This is a configuration, and since $H_{ji}U_i\subseteq W^\ell_j$ we have $W'_j=W_j^{\ell-1}\oplus\sum_{i\neq j}B_{ji}U_i$. Hence
+\[
+F_s(\cC')=F_s(\cC^{\ell-1})+\sum_j\dim\Big(\sum_{i\ne j}B_{ji}U_i\Big)-s\sum_i\dim U_i ,
+\]
+and the claim follows from the minimality of $\cC^{\ell-1}$ for $F_s$ (Lemma~\ref{lem:flag}(3)).
+(3) For real product subspaces $T=(T_i)$ let $G(T)=\sum_j\dim_\RR(\sum_{i\neq j}B_{ji}T_i)-s\sum_i\dim_\RR T_i$. Since $\sum_iB_{ji}(T_i\cap T_i')\subseteq(\sum_iB_{ji}T_i)\cap(\sum_iB_{ji}T'_i)$ and $\sum_iB_{ji}(T_i+T'_i)=\sum_iB_{ji}T_i+\sum_iB_{ji}T_i'$, the function $G$ is submodular: $G(T\cap T')+G(T+T')\le G(T)+G(T')$. Suppose $\min G<0$. As in Lemma~\ref{lem:flag}, the minimizers are closed under $+$ and $\cap$, so there is a largest minimizer $T^\ast$. Multiplication by $\sqrt{-1}$ commutes with the complex-linear maps $B_{ji}$ and preserves real dimensions, so $\sqrt{-1}\,T^\ast$ is also a minimizer, hence contained in $T^\ast$. Thus each $T_i^\ast$ is a complex subspace, and $G(T^\ast)=2\big[\sum_j\dim_\CC(\cdot)-s\sum_i\dim_\CC T^\ast_i\big]\ge0$ by (2), a contradiction.
+\end{IEEEproof}
+
+\section{Converse}\label{sec:converse}
+
+\subsection{The Anantharam--Jog--Nair inequality}
+
+We use the following unification of the Brascamp--Lieb inequality and the entropy power inequality, specialized to our notation. Differential entropy $h$ of a complex vector is that of its real and imaginary parts.
+
+\begin{extthm}[{\cite[Defs.~2--8, Thms.~3--4]{AnantharamJogNair22}}]\label{thm:ajn}
+Let $r_1,\dots,r_k\ge1$, $n=\sum_ir_i$, let $A_j:\RR^n\to\RR^{n_j}$, $j\in[J]$, be surjective linear maps, and let $d_i\ge0$, $c_j\ge0$. Suppose that
+\begin{equation}\label{eq:ajn-dim}
+\sum_{i}d_i\dim T_i\le\sum_jc_j\dim A_j(T_1\times\dots\times T_k)\quad\text{for all subspaces }T_i\subseteq\RR^{r_i},
+\end{equation}
+and $\sum_id_ir_i=\sum_jc_jn_j$. Then there is a constant $C<\infty$ such that
+\[
+\sum_id_ih(X_i)-\sum_jc_jh(A_jX)\le C
+\]
+for all independent random vectors $X_i\in\RR^{r_i}$ with finite second moments whose densities $g_i$ satisfy $\int g_i\log(1+g_i)<\infty$.
+\end{extthm}
+
+In~\cite{AnantharamJogNair22}, Theorem~4 states that the supremum of the left side over the class of Definition~5 there is finite if and only if~\eqref{eq:ajn-dim} and the scaling condition hold. That class asks for zero mean, which is no restriction since entropies are translation invariant. A bounded density $g$ satisfies $\int g\log(1+g)\le\log(1+\|g\|_\infty)$.
+
+\subsection{A layered entropy inequality}
+
+Fix $H_c\notin\cZ$ and the flag of Lemma~\ref{lem:flag}. Let $u_\ell=x_\ell-x_{\ell-1}$ and $v_\ell=y_\ell-y_{\ell-1}$. For each transmitter $i$ fix a unitary matrix whose consecutive column blocks, of sizes $u_1,\dots,u_L$, are orthonormal bases of $V^\ell_i\ominus V^{\ell-1}_i$. For $z\in\CC^M$ write $z^{[\ell]}\in\CC^{u_\ell}$ for the corresponding layer-$\ell$ coordinates, and $z^{[>\ell]}$ for the coordinates of layers $\ell+1,\dots,L$. For each receiver $j$ fix an orthonormal basis $\Phi_j$ of $R_j$ whose column blocks, of sizes $v_1,\dots,v_L$, span $W_j^\ell\ominus W_j^{\ell-1}$. Since $H_{ji}V_i^{\ell'}\subseteq W_j^{\ell'}$, the layer-$\ell$ block of $\Phi_j^*H_{ji}z$ depends only on $z^{[\ell']}$ for $\ell'\ge\ell$, and its dependence on $z^{[\ell]}$ is through the quotient map $B^{(\ell)}_{ji}$ of Lemma~\ref{lem:subspace} written in these bases. These conventions apply letter by letter to sequences.
+
+\begin{lemma}[Layered entropy inequality]\label{lem:layered}
+Let $X_1^n,\dots,X_K^n$ be independent random sequences in $(\CC^M)^n$ with finite second moments. Let $\varepsilon>0$, let $G_i^n$ be i.i.d.\ $\CN(0,\varepsilon I_M)$ and independent of everything else, and let $S_i=X_i^n+G_i^n$. Then
+\[
+\sum_{j=1}^Kh\big(\Phi_j^*A_jS_{-j}\big)\ \ge\ \sum_{\ell=1}^Ls_\ell\,L_\ell-nC,\qquad L_\ell=\sum_{i=1}^Kh\big(S_i^{[\ell]}\,\big|\,S_i^{[>\ell]}\big),
+\]
+where $S_{-j}=(S_i)_{i\neq j}$ and $C<\infty$ depends only on $H_c$ and the chosen bases.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $O_j=\Phi_j^*A_jS_{-j}$ and $O_j^{[\ell]}$ for its layer-$\ell$ block (all $n$ letters). If $v_\ell=0$ then $s_\ell=0$ and the block is empty, so only layers with $v_\ell\ge1$ contribute. By the chain rule from the top layer down,
+\[
+h(O_j)=\sum_\ell h\big(O_j^{[\ell]}\,\big|\,O_j^{[>\ell]}\big).
+\]
+Let $S^{[>\ell]}$ denote the layers above $\ell$ of all users at all times, and $S^{[\ell]}(<t)$ the layer-$\ell$ coordinates of all users before time $t$. By block triangularity, $O_j^{[>\ell]}$ is a function of $S^{[>\ell]}$. The letter $O_j^{[\ell]}(t)$ equals $B_j^{(\ell)}S^{[\ell]}(t)$ plus a function of $S^{[>\ell]}(t)$, where $B^{(\ell)}_j=[B^{(\ell)}_{ji}]_{i\ne j}$. Moreover $O_j^{[\ell]}(<t)$ is a function of $(S^{[>\ell]},S^{[\ell]}(<t))$. Since conditioning on more variables does not increase entropy and entropy is translation invariant,
+\[
+h\big(O_j^{[\ell]}\big|O_j^{[>\ell]}\big)\ge\sum_{t=1}^n h\big(O_j^{[\ell]}(t)\,\big|\,S^{[>\ell]},S^{[\ell]}(<t)\big)=\sum_{t=1}^nh\big(B^{(\ell)}_jS^{[\ell]}(t)\,\big|\,\Gamma_t\big),
+\]
+where $\Gamma_t=(S^{[>\ell]},S^{[\ell]}(<t))$. The conditioning $\Gamma_t$ is the same at every receiver. It is a tuple $(\Gamma_{t,1},\dots,\Gamma_{t,K})$ in which $\Gamma_{t,i}$ is a function of user $i$'s variables only. Therefore, given $\Gamma_t=\gamma$, the vectors $S_1^{[\ell]}(t),\dots,S_K^{[\ell]}(t)$ are conditionally independent. Each has a bounded conditional density: $S^{[\ell]}_i(t)=X_i^{[\ell]}(t)+G_i^{[\ell]}(t)$, and since the bases are orthonormal and $G_i$ is white, $G_i^{[\ell]}(t)$ is independent of $(X_i^n,\Gamma_{t,i})$, so the conditional law is a convolution with a fixed Gaussian. The conditional second moments are finite for almost every $\gamma$.
+
+Now apply Theorem~\ref{thm:ajn} in real coordinates with $k=K$ inputs of dimension $r_i=2u_\ell$, maps $A_j=$ realified $B^{(\ell)}_j$ (surjective onto $\RR^{2v_\ell}$ by Lemma~\ref{lem:subspace}(1)), weights $d_i=s_\ell$ and $c_j=1$. Condition~\eqref{eq:ajn-dim} is Lemma~\ref{lem:subspace}(3), and the scaling condition reads $K s_\ell\cdot2u_\ell=2Kv_\ell$. With $C_\ell$ the resulting constant, for almost every $\gamma$,
+\[
+\sum_jh\big(B^{(\ell)}_jS^{[\ell]}(t)\big|\Gamma_t=\gamma\big)\ge s_\ell\sum_ih\big(S_i^{[\ell]}(t)\big|\Gamma_{t,i}=\gamma_i\big)-C_\ell .
+\]
+Here we used conditional independence to replace $\Gamma_t$ by $\Gamma_{t,i}$ on the right. Integrating over $\gamma$ and summing over $t$, the chain rule gives $\sum_t h(S_i^{[\ell]}(t)|\Gamma_{t,i})=h(S_i^{[\ell]}|S_i^{[>\ell]})$. Summing over $j$ and $\ell$ proves the lemma with $C=\sum_\ell C_\ell$.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:main}(1)}
+
+Fix $H$ with $H_c\notin\cZ$, and choose $\varepsilon>0$ with $\varepsilon H_{ii}H_{ii}^*\preceq I_N$ for all $i$ and $\varepsilon A_jA_j^*\preceq\frac12I_N$ for all $j$. Consider a code of length $n$ with rates $R_i$, average error probability $P_e$ and deterministic encoders; stochastic encoders are handled by conditioning on independent encoder randomness throughout. Let $S_i=X_i^n+G_i^n$ as in Lemma~\ref{lem:layered}, and let $\delta_n$ be the Fano term, with $\delta_n\to0$ as $n\to\infty$ and $P_e\to0$. Constants $c_1,c_2,\dots$ depend on $H$ and $\varepsilon$ but not on $n$ or $P$.
+
+\emph{Single-user bounds.} Giving receiver $i$ the other messages,
+\[
+nR_i\le I(W_i;H_{ii}X_i^n+Z_i^n)+n\delta_n .
+\]
+The pair $(W_i,H_{ii}X_i^n+Z_i^n)$ has the same law as $(W_i,H_{ii}S_i+\tilde Z^n)$ with $\tilde Z$ i.i.d.\ $\CN(0,I-\varepsilon H_{ii}H_{ii}^*)$, so by data processing $nR_i\le I(X_i^n;S_i)+n\delta_n=h(S_i)-h(G_i^n)+n\delta_n$. Summing, and using the chain rule over layers $h(S_i)=\sum_\ell h(S_i^{[\ell]}|S_i^{[>\ell]})$,
+\begin{equation}\label{eq:conv1}
+n\textstyle\sum_iR_i\le\sum_\ell L_\ell+nc_1+nK\delta_n .
+\end{equation}
+
+\emph{Receiver bounds.} By Fano's inequality, $nR_j\le h(Y_j^n)-h(\sum_{i\ne j}H_{ji}X_i^n+Z_j^n)+n\delta_n$. By maximum entropy and Jensen's inequality, $h(Y_j^n)\le nN\log(1+c_2P)+nc_3$. For each $j$ separately, the law of $\sum_{i\ne j}H_{ji}X_i^n+Z_j^n$ equals that of $A_jS_{-j}+Z'_j+Z''_j$, where $Z'_j$ is i.i.d.\ $\CN(0,\frac12I_N)$ and $Z''_j$ is an independent Gaussian sequence with covariance $\frac12I_N-\varepsilon A_jA_j^*$ per letter. Only this marginal law enters, so no coupling across receivers is needed. Adding independent noise does not decrease entropy. Splitting $Z'_j$ into its components in $R_j$ and $R_j^\perp$, which are independent, gives
+\[
+h\Big(\sum_{i\ne j}H_{ji}X_i^n+Z_j^n\Big)\ge h(A_jS_{-j}+Z_j')\ge h(\Phi_j^*A_jS_{-j})-nc_4 .
+\]
+Summing over $j$ and applying Lemma~\ref{lem:layered},
+\begin{equation}\label{eq:conv2}
+n\textstyle\sum_iR_i\le nKN\log(1+c_2P)-\sum_\ell s_\ell L_\ell+nc_5+nK\delta_n .
+\end{equation}
+
+\emph{Normalization.} Each conditional entropy in $L_\ell$ is at least the entropy of the Gaussian smoothing on that layer, and by maximum entropy and Jensen it is at most that of a Gaussian with the same power. Hence
+\[
+nKu_\ell\log(\pi e\varepsilon)\le L_\ell\le nKu_\ell\log\big(\pi e(P/u_\ell+\varepsilon)\big).
+\]
+Take $P_k\to\infty$ with $C_\Sigma(H,P_k)/\log P_k\to\dofu(H)=:KD$. For each $k$ pick a code with $\sum_iR_i\ge C_\Sigma(H,P_k)-1/k$ and $n$ so large that $K\delta_n\le1/k$. Put $z_\ell^{(k)}=L_\ell/(nK\log P_k)$. Then $z_\ell^{(k)}\in[-o(1),u_\ell+o(1)]$, so along a subsequence $z_\ell^{(k)}\to z_\ell\in[0,u_\ell]$. Dividing~\eqref{eq:conv1} and~\eqref{eq:conv2} by $nK\log P_k$ and letting $k\to\infty$ gives
+\[
+D\le\sum_\ell z_\ell,\qquad D+\sum_\ell s_\ell z_\ell\le N .
+\]
+Since $0\le s_1<\dots<s_L$, filling the layers greedily in order of increasing slope shows that $\min\{\sum_\ell s_\ell z_\ell:\sum_\ell z_\ell=x,\ 0\le z_\ell\le u_\ell\}=f(x)$ for $x\in[0,M]$. As $D\le\sum_\ell z_\ell\le M$ and $f$ is nondecreasing, $f(D)\le f(\sum_\ell z_\ell)\le\sum_\ell s_\ell z_\ell\le N-D$. Thus $D+f(D)\le N$, that is, $D\le d$. \hfill$\IEEEQED$
+
+The converse thus holds at every $H$ with $H_c\notin\cZ$: the AJN constants depend on $H_c$, but no averaging over channels is used. Unequal user rates are allowed, since $D$ is an average over users.
+
+\section{Achievability}\label{sec:achievability}
+
+\subsection{Information dimension and the rate lemma}
+
+For a bounded random vector $W\in\RR^n$ and $\lambda\ge1$, let $\lfloor\lambda W\rfloor\in\ZZ^n$ be its componentwise integer part, and define the lower and upper information dimensions
+\[
+\ldim(W)=\liminf_{\lambda\to\infty}\frac{H(\lfloor\lambda W\rfloor)}{\log\lambda},\qquad\udim(W)=\limsup_{\lambda\to\infty}\frac{H(\lfloor\lambda W\rfloor)}{\log\lambda}.
+\]
+Let $\mu$ be a Borel probability measure on $\RR^n$ and let $B(w,r)$ be the ball of radius $r$ about $w$. The lower local dimension of $\mu$ at $w$ is
+\[
+\liminf_{r\downarrow0}\frac{\log\mu(B(w,r))}{\log r}.
+\]
+The measure $\mu$ is \emph{exact dimensional} of dimension $\beta$ if the corresponding limit exists and equals $\beta$ for $\mu$-a.e.\ $w$. Complex vectors are identified with their real coordinates.
+
+\begin{lemma}[Quantization]\label{lem:quant}
+Let $U\in\RR^n$ be bounded, $G\sim\mathcal N(0,I_n)$ independent of $U$, and $\lambda\ge1$. Then $|I(U;\lambda U+G)-H(\lfloor\lambda U\rfloor)|\le c_n$, with $c_n$ depending only on $n$. Consequently, if $V=g(X)+J$ with $g$ linear, $X$ and $J$ independent and $V,J$ bounded, then
+\[
+I(X;\lambda V+G)\ge H(\lfloor\lambda V\rfloor)-H(\lfloor\lambda J\rfloor)-2c_n .
+\]
+\end{lemma}
+
+The proof is in Appendix~\ref{app:quant}.
+
+\begin{lemma}[Restricted projections]\label{lem:projection}
+Let $n_1,v,m$ be integers with $v\le m$, and let $E:\CC^v\to\CC^m$, $y\mapsto(y,0)$. Let $\mu$ be a compactly supported Borel probability measure on $\CC^{n_1}\times\CC^v$ whose lower local dimension is at least $\gamma$ at $\mu$-a.e.\ point, where $0\le\gamma<2m$. For $D\in\CC^{m\times n_1}$ let $\pi_D(x,y)=Dx+Ey$. Then for Lebesgue-a.e.\ $D$, a random vector $W\sim\pi_D\mu$ satisfies $\ldim(W)\ge\gamma$.
+\end{lemma}
+
+\begin{lemma}[Exact dimension bounds information dimension]\label{lem:exact}
+If $\mu$ is compactly supported on $\RR^n$ and exact dimensional of dimension $\beta$, then $W\sim\mu$ satisfies $\ldim(W)\ge\beta\ge\udim(W)$, so $\ldim(W)=\udim(W)=\beta$.
+\end{lemma}
+
+Lemma~\ref{lem:projection} is a Marstrand-type energy argument in which only the direct-link part of the projection varies. Lemma~\ref{lem:exact} is a covering estimate. Both proofs are in Appendix~\ref{app:dims}.
+
+\subsection{Self-similar inputs}
+
+For a finite set $\Lambda\subset\RR$ and $\rho\in(0,1)$, let $\nu_{\Lambda,\rho}$ be the law of $\sum_{q\ge0}\rho^qT_q$ with $T_q$ i.i.d.\ uniform on $\Lambda$. It is the self-similar measure of the iterated function system $\{x\mapsto\rho x+\lambda\}_{\lambda\in\Lambda}$ with uniform weights.
+
+\begin{extthm}[{\cite[Thms.~1.7--1.8]{Hochman14}}]\label{thm:hochman}
+Let $\Lambda\subset\RR$ be a finite set of distinct numbers. For Lebesgue-a.e.\ $\rho\in(0,1)$, $\nu_{\Lambda,\rho}$ has dimension $\min\{1,\log|\Lambda|/\log(1/\rho)\}$.
+\end{extthm}
+
+Theorem~\ref{thm:hochman} is the special case of~\cite[Thms.~1.7--1.8]{Hochman14} for a one-parameter family of homotheties with distinct translations; the verification of Hochman's non-degeneracy condition is routine and is given in Appendix~\ref{app:hochman}.
+
+\begin{extthm}[{\cite[Thm.~2.8, Def.~2.9]{FengHu09}}]\label{thm:fenghu}
+Let $\{x\mapsto\rho x+c_k\}_{k=1}^\ell$ be finitely many homotheties of $\RR^n$ with a common ratio $\rho\in(0,1)$, and let $(p_k)$ be a probability vector. The self-similar measure, that is, the law of $\sum_{q\ge0}\rho^q\Xi_q$ with $\Xi_q$ i.i.d.\ and $\Pr(\Xi_q=c_k)=p_k$, is exact dimensional.
+\end{extthm}
+
+Homotheties are conformal, and the Bernoulli measure on the coding space is ergodic, so~\cite[Thm.~2.8]{FengHu09} applies. No separation condition is needed. By Theorem~\ref{thm:fenghu}, the dimension in Theorem~\ref{thm:hochman} is also the local dimension at almost every point.
+
+The next lemma replaces any genericity assumption on the quotient gains, which are algebraic functions of the cross links and may satisfy polynomial relations.
+
+\begin{lemma}[Digit counting]\label{lem:digits}
+Let $e_1,\dots,e_r\in\RR$, and let $p_l$ be the dimension of the $\QQ$-span $\cV_l$ of all monomials of degree at most $l$ in $e_1,\dots,e_r$ (including $1$).
+\begin{enumerate}
+\item $\liminf_{l\to\infty}p_{l+1}/p_l=1$.
+\item Fix $l$, a basis $w_1,\dots,w_{p_l}$ of $\cV_l$ consisting of monomials, and an integer $Q\ge2$, and let $\Lambda=\{\sum_hc_hw_h:c_h\in\{0,\dots,Q-1\}\}$. Then $|\Lambda|=Q^{p_l}$. For every $n_0$ there is $C_l$, independent of $Q$, such that the sums $\sum_{k=1}^{n_0}\epsilon_ke_{\iota(k)}\lambda_k$ with $\epsilon_k\in\{0,\pm1\}$, $\iota(k)\in[r]$ and $\lambda_k\in\Lambda$ take at most $(2C_lQ+1)^{p_{l+1}}$ distinct values.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) The spaces are nested and $1\le p_l\le\binom{r+l}{r}$. If $p_{l+1}\ge(1+\delta)p_l$ for all large $l$, then $p_l$ would grow exponentially, contradicting the polynomial bound.
+(2) The $w_h$ are linearly independent over $\QQ$, so distinct coefficient vectors give distinct points. Each $e_\iota w_h$ is a monomial of degree at most $l+1$. Fix a basis $w'_1,\dots,w'_{p_{l+1}}$ of $\cV_{l+1}$ and a common denominator $\Theta_l\in\NN$, and write $e_\iota w_h=\Theta_l^{-1}\sum_gz_{\iota hg}w'_g$ with $z_{\iota hg}\in\ZZ$ and $|z_{\iota hg}|\le Z_l$. Every sum in question equals $\Theta_l^{-1}\sum_gn_gw'_g$ with integers $|n_g|\le n_0p_lZ_lQ=:C_lQ$.
+\end{IEEEproof}
+
+\subsection{Achievability for fixed generic cross links}
+
+\begin{lemma}[Treating interference as noise]\label{lem:tin}
+Let $p_1,\dots,p_K$ be probability laws on $\CC^M$ supported in $\{x:\|x\|^2\le P\}$, let $X_i\sim p_i$ be independent, and let $Y_j$ be given by~\eqref{eq:channel}. Every rate tuple with $R_j<I(X_j;Y_j)$ for all $j$ is achievable.
+\end{lemma}
+
+This is the standard treating-interference-as-noise inner bound~\cite[Sec.~6.2]{ElGamalKim11}, extended to continuous inputs as in~\cite[Sec.~3.4]{ElGamalKim11}. Because the input laws are supported in the power ball, every codeword meets the power constraint, and no expurgation is needed. This matters here: expurgating one user's codebook would change the interference that the other users see. Appendix~\ref{app:tin} records the argument.
+
+\begin{proposition}[Achievability]\label{prop:ach}
+Let $H_c\notin\cZ$. For Lebesgue-a.e.\ $H_d$ and every $\varepsilon>0$, the symmetric rate $(d-\varepsilon)\log P$ is achievable for all large $P$.
+\end{proposition}
+
+\begin{IEEEproof}
+Since $f$ is nondecreasing, $x+f(x)$ is strictly increasing, and exactly one of two cases holds.
+
+\emph{Case V: $d$ is a vertex of $f$.} Then $(d,b)\in\cA$ with $b=f(d)$ and $d+b\le N$; this includes $d=M$. Take a uniform configuration $(V,W)$ of dimensions $(d,b)$ at $H_c$. Transmitter $i$ sends in $V_i$, and receiver $j$ projects onto $W_j^\perp$, of dimension $N-b\ge d$, with an orthonormal basis $\Phi_j$. Cross interference vanishes after projection. The effective direct matrix $D_j=\Phi_j^*H_{jj}\Psi_j$, where $\Psi_j$ is an orthonormal basis of $V_j$, is the image of $H_{jj}$ under a linear surjection $\CC^{N\times M}\to\CC^{(N-b)\times d}$. Rank deficiency is a proper algebraic condition, so $D_j$ has full column rank for a.e.\ $H_{jj}$. The $K$ links are then decoupled point-to-point MIMO channels, and user $j$ achieves $\log\det(I+\frac PdD_j^*D_j)=d\log P-O(1)$~\cite[Sec.~9.1]{ElGamalKim11}.
+
+\emph{Case E: $d$ is interior to an edge.} Let the edge run from $(a,b)$ to $(a+u,b+v)$, with $u\ge1$. Then $d=a+\theta u$ with $\theta=(N-a-b)/(u+v)\in(0,1)$. Put $m=N-b=a+\theta(u+v)$; note $v\le m$ because $b+v\le N$.
+
+\emph{Coordinates.} Take the nested configurations $\cC^{\rm lo}\subseteq\cC^{\rm up}$ of Lemma~\ref{lem:flag} at the two endpoints. Let $\Phi_j$ be an orthonormal basis of $(W^{\rm lo}_j)^\perp$ whose first $v$ columns span $W_j^{\rm up}\ominus W_j^{\rm lo}$, and let $\Psi_i=[\Psi^{\rm lo}_i\ \Psi^{\rm hi}_i]$ be an orthonormal basis of $V^{\rm up}_i$ whose $a$ columns of $\Psi_i^{\rm lo}$ span $V_i^{\rm lo}$. For $i\neq j$ we have $\Phi_j^*H_{ji}\Psi_i^{\rm lo}=0$ and $\Phi_j^*H_{ji}\Psi_i^{\rm hi}=E B_{ji}$, with $B_{ji}\in\CC^{v\times u}$ the quotient map and $E$ as in Lemma~\ref{lem:projection}. The matrix $D_j=\Phi_j^*H_{jj}\Psi_j\in\CC^{m\times(a+u)}$ is again a linear-surjective image of $H_{jj}$. With $X_i=g(\Psi_i^{\rm lo}A_i+\Psi_i^{\rm hi}S_i)$, receiver $j$ forms
+\begin{equation}\label{eq:projected}
+\Phi_j^*Y_j=g\big(D_j(A_j,S_j)+EI_j\big)+\Phi_j^*Z_j,\qquad I_j=\sum_{i\ne j}B_{ji}S_i,
+\end{equation}
+with $\Phi_j^*Z_j\sim\CN(0,I_m)$.
+
+\emph{Inputs.} The inputs depend on $H_c$ only. Let $e_1,\dots,e_r$ list the real and imaginary parts of all entries of all $B_{ji}$, and for parameters $(l,Q,\rho)$ let $\Lambda$ be as in Lemma~\ref{lem:digits}(2) and $\nu_\rho=\nu_{\Lambda,\rho}$. The $2a$ real coordinates of $A_i$ are i.i.d.\ uniform on $[0,1]$. The $2u$ real coordinates of $S_i$ are i.i.d.\ $\nu_\rho$. All inputs are independent across users and over time. Choose $c\ge\esssup\|\Psi_i^{\rm lo}A_i+\Psi_i^{\rm hi}S_i\|^2$ and $g=\sqrt{P/c}$, so that every symbol, and hence every codeword, satisfies the power constraint.
+
+\emph{Dimensions.} Choose $\rho$ outside the null set of Theorem~\ref{thm:hochman} with $t:=p_l\log Q/\log(1/\rho)<1$. Then $\nu_\rho$ has dimension $t$ and, by Theorem~\ref{thm:fenghu}, local dimension $t$ at a.e.\ point. Realify and let $\mathcal T_q$ stack the digits of all $S_i$, $i\ne j$. Then $I_j=\sum_{q\ge0}\rho^q\Xi_q$ with $\Xi_q$ i.i.d.\ equal to the realified $[B_{ji}]_{i\neq j}$ applied to $\mathcal T_q$. Each of the $2v$ real coordinates of $\Xi_q$ is a sum as in Lemma~\ref{lem:digits}(2) with $n_0=2u(K-1)$, since real parts of complex products bring in both real and imaginary parts. So $\Xi_q$ takes at most $N_\Xi=(2C_lQ+1)^{2vp_{l+1}}$ values, and the law $\mu_{I_j}$ is self-similar. By Theorem~\ref{thm:fenghu} it is exact dimensional, of some dimension $\beta_j$. Truncating the series after $k$ terms determines $\lfloor\rho^{-k}I_j\rfloor$ up to $O(1)$ cells, so $\udim(I_j)\le\log N_\Xi/\log(1/\rho)$. Together with Lemma~\ref{lem:exact},
+\[
+\beta_j=\udim(I_j)\le\frac{2vp_{l+1}\log(2C_lQ+1)}{\log(1/\rho)}=2vt\kappa,\qquad\kappa:=\frac{p_{l+1}}{p_l}\cdot\frac{\log(2C_lQ+1)}{\log Q}.
+\]
+If $v=0$ then $I_j=0$ and $\beta_j=0$. The joint law $\mu$ of $(A_j,S_j,I_j)$ is a product, and a ball in a product space is contained in the product of balls of the same radius. Hence the lower local dimension of $\mu$ is at least $\gamma:=2a+2ut+\beta_j$ at $\mu$-a.e.\ point.
+
+\emph{Parameters.} Given $\varepsilon'\in(0,\theta)$, pick $\delta>0$ with $t^\ast:=\theta(u+v)/(u+v(1+2\delta))>\theta-\varepsilon'/2$. By Lemma~\ref{lem:digits}(1) pick $l$ with $p_{l+1}\le(1+\delta)p_l$, then $Q$ with $\log(2C_lQ+1)/\log Q\le(1+2\delta)/(1+\delta)$, so that $\kappa\le1+2\delta$. Since $\rho\mapsto p_l\log Q/\log(1/\rho)$ is a continuous increasing bijection of $(0,1)$ onto $(0,\infty)$, we can pick an admissible $\rho$ with $t\in(t^\ast-\varepsilon'/2,t^\ast)$. Then
+\[
+\gamma\le2a+2t(u+v\kappa)<2a+2t^\ast(u+v(1+2\delta))=2a+2\theta(u+v)=2m .
+\]
+
+\emph{Rate.} By Lemma~\ref{lem:projection}, for a.e.\ $D_j$, and hence for a.e.\ $H_{jj}$, $\ldim(D_j(A_j,S_j)+EI_j)\ge\gamma$. Realify~\eqref{eq:projected} and multiply by $\sqrt2$, so that the noise is standard and $\lambda=\sqrt{2P/c}$ with $\log\lambda=\frac12\log P+O(1)$. Lemma~\ref{lem:quant} applied with $X=(A_j,S_j)$, $V=D_j(A_j,S_j)+EI_j$ and $J=EI_j$ gives
+\[
+\liminf_{P\to\infty}\frac{I(X_j;Y_j)}{\log P}\ge\liminf_{P\to\infty}\frac{I(A_j,S_j;\Phi_j^*Y_j)}{\log P}\ge\frac12\big(\gamma-\udim(I_j)\big)=a+ut>d-\varepsilon' u .
+\]
+The first inequality is data processing, since $X_j$ is a one-to-one function of $(A_j,S_j)$. Lemma~\ref{lem:tin} then makes the symmetric rate $(d-\varepsilon'u)\log P-o(\log P)$ achievable.
+
+\emph{Countable intersection.} For fixed $H_c$, apply this with $\varepsilon'=1/k$, $k\in\NN$. Each choice holds for $H_{jj}$ outside a null set for each $j$, and the intersection over $k$ and $j$ is a full-measure set of $H_d$.
+\end{IEEEproof}
+
+Neither case uses symbol extensions or time-sharing. In Case E the fractional coordinate $\theta$ is realized inside a single channel use, by the dimension $t\uparrow\theta$ of a self-similar scalar law. The key point is that interference on the quotient layer occupies a $v$-dimensional space while having information dimension only about $2vt$. This is because the digits of all interferers align in the rational span $\cV_{l+1}$.
+
+\subsection{Proof of Theorem~\ref{thm:main}(2)}
+
+\begin{lemma}[Measurability]\label{lem:measurable}
+For each $P>0$ the map $H\mapsto C_\Sigma(H,P)$ is Borel, and so are $\dofl$ and $\dofu$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:measurable}, which also shows that for fixed $P$ and a fixed rate tuple the set of $H$ at which the tuple is achievable is Borel. Fix $\varepsilon>0$. For an integer $k\ge2$ let $A_k$ be the Borel set of channels at which every user can achieve the rate $(d-\varepsilon/2)\log k$ simultaneously under power constraint $k$, and let $B_\varepsilon=\bigcap_{k_0}\bigcup_{k\ge k_0}A_k^{c}$, the Borel set of channels outside $A_k$ for infinitely many $k$. By Proposition~\ref{prop:ach}, applied with $\varepsilon/2$, the section of $B_\varepsilon$ at every $H_c\notin\cZ$ is null, and $\cZ$ is null by Lemma~\ref{lem:generic}. By Tonelli's theorem $B_\varepsilon$ is null, and so is $B=\bigcup_{m\ge1}B_{1/m}$. Let $H\notin B$ and $\varepsilon=1/m$. There is $k_0$ with $H\in A_k$ for all $k\ge k_0$. For real $P\ge k_0$ put $k=\lfloor P\rfloor$; a code for power $k$ also meets the power constraint $P$, and $(d-\varepsilon/2)\log k\ge(d-\varepsilon)\log P$ once $P$ is large enough, because $\log(k+1)/\log k\to1$. Hence the symmetric rate $(d-\varepsilon)\log P$ is achievable for all large $P$. This holds for every $\varepsilon=1/m$, hence for every $\varepsilon>0$, and it gives $\dofl(H)\ge Kd$. This proves Theorem~\ref{thm:main}(2). \hfill$\IEEEQED$
+
+The null set of direct links in Proposition~\ref{prop:ach} depends on $H_c$, through the exceptional parameters of Theorem~\ref{thm:hochman} and through Lemma~\ref{lem:projection}. It is not claimed to be algebraic. Lemma~\ref{lem:measurable} makes a measurable selection unnecessary.
+
+\section{Computing the Envelope}\label{sec:computing}
+
+\subsection{A Jacobian criterion}
+
+For a pair $(x,y)$ with $1\le x\le M$ and $0\le y<N$, split each $H_{ji}$ into blocks along the first $y$ rows and the first $x$ columns:
+\[
+H_{ji}=\begin{bmatrix}H_{ji}^{\rm UL}&H_{ji}^{\rm UR}\\ H_{ji}^{\rm LL}&H_{ji}^{\rm LR}\end{bmatrix},\qquad H^{\rm UL}_{ji}\in\CC^{y\times x},\ H^{\rm LR}_{ji}\in\CC^{(N-y)\times(M-x)} .
+\]
+Given blocks $(H^{\rm UL}_{ji},H^{\rm LR}_{ji})_{i\neq j}$, define the linear map
+\[
+\mathcal L:\bigoplus_{i}\CC^{(M-x)\times x}\oplus\bigoplus_j\CC^{(N-y)\times y}\to\bigoplus_{i\neq j}\CC^{(N-y)\times x},\qquad(\alpha_i,\beta_j)\mapsto\big(\beta_jH^{\rm UL}_{ji}-H_{ji}^{\rm LR}\alpha_i\big)_{i\ne j}.
+\]
+
+\begin{proposition}[Jacobian criterion]\label{prop:jacobian}
+Let $1\le x\le M$ and $0\le y<N$.
+\begin{enumerate}
+\item $(x,y)\in\cA$ if and only if $\mathcal L$ is surjective for some choice of the blocks, and then it is surjective for all choices outside a proper algebraic set.
+\item If $(x,y)\in\cA$ then $x(M-x)+y(N-y)\ge(K-1)x(N-y)$.
+\item If $\mathcal L$ has full row rank modulo a prime $p$ for some integer blocks, then $(x,y)\in\cA$.
+\end{enumerate}
+\end{proposition}
+
+\emph{Idea of the proof.} The incidence variety of Lemma~\ref{lem:generic} is a vector bundle over a product of Grassmannians, and $(x,y)$ is attainable exactly when its projection to $\cH_c$ is dominant. In affine charts at the coordinate subspaces, the differential of this projection is $\mathcal L$, and the transitive action of $\prod_iGL_M\times\prod_jGL_N$ moves every point of the bundle into these charts. Statement~(2) compares the dimensions of the source and target of $\mathcal L$. The proof is in Appendix~\ref{app:jacobian}.
+
+\subsection{Algorithm and certification}
+
+Attainability is monotone in $y$, since enlarging $W_j$ preserves a configuration. So $f$ is the lower convex envelope of the points $(x,g(x))$, where $g(x)=\min\{y:(x,y)\in\cA\}$, and $d$ is read off the edge where $x+f(x)$ crosses $N$. Each attainability test is a rank computation for a $K(K-1)x(N-y)\times K[x(M-x)+y(N-y)]$ matrix. With binary search in $y$ there are $O(M\log N)$ tests, so the formula is computable in time polynomial in $K,M,N$ when the rank is evaluated at a random point.
+
+The computation can be certified on both sides in exact arithmetic. Attainable pairs certified by Proposition~\ref{prop:jacobian}(3) give an envelope $\hat f\ge f$, and hence a lower bound $\hat d\le d$. Pairs that fail the inequality of Proposition~\ref{prop:jacobian}(2) are certified non-attainable, so the envelope $\check f$ of the pairs that pass it satisfies $\check f\le f$ and gives an upper bound $\check d\ge d$. When $\hat d=\check d$ the value is certified. Every entry of Table~\ref{tab:examples} is certified in this way, by a computation with integer blocks and ranks modulo $2^{61}-1$ in exact integer arithmetic. The lower bounds behind Corollaries~\ref{cor:k3} and~\ref{cor:r1} are certified in the same way.
+
+Proposition~\ref{prop:jacobian}(2) is the properness count of~\cite{YetisGouJafarKayran10} applied to the alignment configuration rather than to a beamforming solution. In the three-user cases of Table~\ref{tab:examples} it already pins down $f$. It cannot do so in general, because proper but infeasible systems exist~\cite{WangGouJafar14}. In such cases non-attainability can still be decided exactly by computing the generic rank of $\mathcal L$, for instance over a rational function field. We do not need this for the results stated here.
+
+\subsection{Examples and observations}
+
+The hull vertices in Table~\ref{tab:examples} have a direct meaning. At $(3,7,10)$ the vertex $(3,4)$ is a subspace alignment configuration in which $3$-dimensional transmit spaces produce only $4$ interference dimensions at each receiver. The value $21/5$ is interior to the edge $(3,4)$--$(7,10)$.
+
+\begin{remark}
+The sum value $3\cdot21/5=63/5$ at $(3,7,10)$ is not an integer. A single-shot linear beamforming scheme has an integer sum DoF, which cannot exceed the information-theoretic value, so it gives at most $12$, and time-sharing among such schemes also gives at most $12$. This value therefore requires either nonlinear signaling, as in Case~E, or extensions. This remark is not formally verified.
+\end{remark}
+
+\begin{remark}
+In every case we have computed, including $369$ randomized evaluations (with one-sided error) for $K\in\{3,4\}$ with $M,N\le12$ and $K=5$ with $M,N\le9$, the formula is reciprocal, $d(K,M,N)=d(K,N,M)$, and invariant under doubling, $d(K,2M,2N)=2d(K,M,N)$; compare the rows $(4,11,29)$ and $(4,29,11)$ of Table~\ref{tab:examples}. Proofs of reciprocity and of scale invariance $d(K,qM,qN)=qd(K,M,N)$ for all $(K,M,N)$ and $q$ would establish the duality and spatial scale invariance conjectures discussed in~\cite{WangSunJafar16,WangGouJafar14} for constant channels. They are not established here, and these observations are not formally verified.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+
+The almost-everywhere DoF of the constant-coefficient $K$-user MIMO interference channel is $K$ times the crossing point of $x+f(x)=N$, where $f$ is the lower convex envelope of the attainable alignment dimension pairs. On the converse side, the envelope enters through the modular structure of alignment configurations, and the Anantharam--Jog--Nair inequality turns that structure into an entropy bound. On the achievability side, the envelope's vertices are linear zero-forcing schemes and its edges are realized by self-similar signaling on quotient layers.
+
+Several questions remain. A closed form for $f$ is known here only in the decomposition regime and for $K=2$; elsewhere the formula is a finite computation. In every Regime-1 case that we certified (Corollary~\ref{cor:r1}), $d$ coincides with the quantity bound of~\cite{LiuYang16}. A proof of $d=d^{\rm Quan}$ throughout Regime~1 would give a closed form there; we state it as a conjecture, which is not formally verified. Similarly, the set $\mathcal Q$ of~\cite{LiuYang16} appears to miss ratios just below an integer, such as $2-1/k$ for $k\ge(K-1)^2$ in all cases we computed for $K\in\{4,5\}$; Corollary~\ref{cor:regime2} makes this question moot for the DoF. Reciprocity and spatial scale invariance of $d$ are supported by computation but not proved. We expect the converse to extend to i.i.d.\ fading with full channel knowledge, by applying the layered inequality at each channel state on a set of good states, but we do not claim this. Finally, the formula concerns almost every channel. On the exceptional null set, for example at channels with rational structure, the DoF can differ~\cite{EtkinOrdentlich09}.
+
+The finite computations behind Table~\ref{tab:examples} and Corollaries~\ref{cor:k3} and~\ref{cor:r1} are certified in exact integer arithmetic by scripts archived with the supplementary material. A Lean~4 formalization of the combinatorial core, namely Lemmas~\ref{lem:flag} and~\ref{lem:subspace}, the greedy-filling step of the converse and Corollary~\ref{cor:regime2}, is in progress. The analytic parts rely on the cited theorems of Anantharam--Jog--Nair, Hochman and Feng--Hu.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:quant}}\label{app:quant}
+
+Put $Q=\lfloor\lambda U\rfloor$, $F=\lambda U-Q\in[0,1)^n$ and $Y=\lambda U+G$, so that $I(U;Y)=h(Y)-\frac n2\log(2\pi e)$. For the upper bound, $h(Y)=h(Y|Q)+I(Q;Y)\le h(F+G)+H(Q)$, and each coordinate of $F+G$ has second moment at most $2$; hence $I(U;Y)\le H(Q)+\frac n2\log2$. For the lower bound, $Q$ is a function of $U$, so $I(U;Y)\ge I(Q;Y)=H(Q)-H(Q|Y)$. Moreover $H(Q|Y)\le H(J)$ with $J=Q-\lfloor Y\rfloor=-\lfloor F+G\rfloor\in\ZZ^n$, and $\EE J_k^2\le\EE(|G_k|+1)^2\le4$. For an integer variable $J_k$ and independent $\Upsilon\sim\mathrm{Unif}[0,1)$, $H(J_k)=h(J_k+\Upsilon)\le\frac12\log(2\pi e\,\EE(J_k+\Upsilon)^2)\le\frac12\log(20\pi e)$. So $I(U;Y)\ge H(Q)-\frac n2\log(20\pi e)$.
+
+For the consequence, $h(\lambda V+G|X)=h(\lambda J+G)$ by independence and translation invariance. Hence $I(X;\lambda V+G)=I(V;\lambda V+G)-I(J;\lambda J+G)$, and the first part applies to both terms. \hfill$\IEEEQED$
+
+\section{Proofs of Lemmas~\ref{lem:projection} and~\ref{lem:exact}}\label{app:dims}
+
+\emph{Proof of Lemma~\ref{lem:projection}.} Let $D$ have i.i.d.\ $\CN(0,1)$ entries; this law and Lebesgue measure have the same null sets. Fix $(x,y)\neq0$ and $0<q<2m$, and put $c=Ey$. In real coordinates $Dx\sim\mathcal N(0,\sigma^2I_{2m})$ with $\sigma^2=\|x\|^2/2$. Bounding the density of $Dx+c$ by $(2\pi\sigma^2)^{-m}$ on $\{\|z\|\le\sigma\}$ gives $\EE\|Dx+c\|^{-q}\le\omega\sigma^{-q}$. Splitting at $\|z\|=\|c\|/2$, and using that $(\|c\|/\sigma)^{2m}e^{-\|c\|^2/8\sigma^2}$ is bounded, gives $\EE\|Dx+c\|^{-q}\le\omega\|c\|^{-q}$. Here $\omega$ depends only on $(m,q)$, and for $x=0$ the bound is trivial. Hence
+\begin{equation}\label{eq:kernel}
+\EE_D\|\pi_D(x,y)\|^{-q}\le\omega'\|(x,y)\|^{-q}.
+\end{equation}
+Fix $q<\gamma$, $q'=(q+\gamma)/2$ and $\eta>0$. For $r_0>0$ let $A_{r_0}$ be the set of $w$ with $\mu(B(w,r))\le r^{q'}$ for all rational $r\in(0,r_0)$, using open balls. Lower semicontinuity of $w\mapsto\mu(B(w,r))$ makes $A_{r_0}$ closed. Since the lower local dimension exceeds $q'$ almost everywhere, $\mu(A_{r_0})\ge1-\eta$ for some $r_0$; write $A=A_{r_0}$. By monotonicity the ball bound holds for all real $r<r_0$. Summing over dyadic shells shows that $\int\|w-w'\|^{-q}d\mu(w')\le S<\infty$ for every $w\in A$, so the energy $\iint_{A\times A}\|w-w'\|^{-q}d\mu\,d\mu$ is finite. By Tonelli and~\eqref{eq:kernel}, the image $\pi_D(\mu|_A)$ has finite $q$-energy for a.e.\ $D$. Let $W,W'$ be i.i.d.\ with the normalized law of $\pi_D(\mu|_A)$. Then
+\[
+\sum_zp_z^2=\Pr(\lfloor\lambda W\rfloor=\lfloor\lambda W'\rfloor)\le\Pr(\|W-W'\|<\sqrt{2m}/\lambda)\le(\sqrt{2m}/\lambda)^q\,\EE\|W-W'\|^{-q},
+\]
+where $p_z$ are the cell probabilities. Since Shannon entropy dominates collision entropy, $H(\lfloor\lambda W\rfloor)\ge q\log\lambda-C_D$. The law $\pi_D\mu$ is a mixture with weight $\mu(A)\ge1-\eta$ on this component, and the entropy of the quantized variable is concave in the law. Hence $\ldim(\pi_D\mu)\ge(1-\eta)q$ for a.e.\ $D$. Intersecting over countable sequences $\eta\downarrow0$ and $q\uparrow\gamma$ completes the proof. \hfill$\IEEEQED$
+
+\emph{Proof of Lemma~\ref{lem:exact}.} The lower bound $\ldim\ge\beta$ is the argument above with the identity map in place of $\pi_D$. For the upper bound, fix $\varepsilon,\eta>0$. By exactness, the closed set $A$ of points $w$ with $\mu(\bar B(w,r))\ge r^{\beta+\varepsilon}$ for all rational $r<r_0$ has $\mu(A)\ge1-\eta$ for small $r_0$; closedness follows from upper semicontinuity. Take $1/\lambda<r_0$ and split the mesh-$1/\lambda$ cells meeting $A$ into $3^n$ classes by their index modulo $3$. Within a class, choose $w_c\in A\cap c$ for each cell $c$. These points are at $\ell^\infty$-distance at least $2/\lambda$, so the balls $\bar B(w_c,1/(2\lambda))$ are disjoint and each has mass at least $(2\lambda)^{-(\beta+\varepsilon)}$. So at most $3^n(2\lambda)^{\beta+\varepsilon}$ cells meet $A$. Conditioning on $\mathbf 1_A(W)$,
+\[
+H(\lfloor\lambda W\rfloor)\le\log2+\log\big(3^n(2\lambda)^{\beta+\varepsilon}\big)+\eta\,n\log(\diam(\mathrm{supp}\,\mu)\lambda+2),
+\]
+so $\udim(W)\le\beta+\varepsilon+n\eta$. Let $\varepsilon,\eta\downarrow0$. \hfill$\IEEEQED$
+
+\section{Specialization of Hochman's theorem}\label{app:hochman}
+
+To derive Theorem~\ref{thm:hochman} from~\cite{Hochman14}, take a compact interval $I\subset(0,1)$, $r(t)=t$ and $a_\lambda(t)=-\lambda/t$. Then $\varphi_{\lambda,t}(x)=r(t)(x-a_\lambda(t))=tx+\lambda$. For distinct infinite words $\mathbf i\neq\mathbf j$, the function $\Delta_{\mathbf i,\mathbf j}(t)=\sum_{q\ge0}t^q(\lambda_{i_{q+1}}-\lambda_{j_{q+1}})$ is a power series that converges on $(-1,1)$, and its first nonzero coefficient is a difference of distinct digits. So it does not vanish identically on $I$. Theorem~1.8 of~\cite{Hochman14} then says that the exceptional set of Theorem~1.7 there has Hausdorff dimension zero, hence Lebesgue measure zero. Off this set the dimension (the lower Hausdorff dimension) equals $\min\{1,\text{similarity dimension}\}$ for every probability vector. Exhausting $(0,1)$ by countably many intervals gives Theorem~\ref{thm:hochman}.
+
+\section{On Lemma~\ref{lem:tin}}\label{app:tin}
+
+Draw independent i.i.d.\ codebooks, codeword symbols from $p_i$, for all users. Averaged over the codebooks of the other users, the interfering codeword symbols seen by receiver $j$ are i.i.d.\ with law $p_i$ for any fixed messages. So the ensemble-average error probability of user $j$ equals that of a random code for the memoryless channel $p(y_j|x_j)$, the law of $Y_j$ given $X_j$ with $X_i\sim p_i$ independent. Receiver $j$ uses threshold decoding on the information density $\iota_j(x;y)=\log(p(y|x)/p(y))$. Its ensemble-average error probability is at most $\Pr[\sum_t\iota_j(X_j(t);Y_j(t))\le n(R_j+\xi)]+e^{-n\xi}$, where the second term bounds the probability that some competing codeword passes the threshold. Since inputs are bounded and the noise is Gaussian, $|\iota_j(x;y)|\le c(1+\|y\|)$, so $\iota_j$ is integrable with mean $I(X_j;Y_j)$, and the weak law of large numbers makes the first term vanish when $R_j+\xi<I(X_j;Y_j)$. The sum over users of the ensemble-average errors tends to zero, so some deterministic tuple of codebooks has vanishing average error for all users. Every codeword lies in the power ball. The same conclusion can be obtained by the discretization procedure of~\cite[Sec.~3.4]{ElGamalKim11}, using that $I(X_j;Y_j)$ is continuous under weak convergence of input laws on a fixed compact set when the noise is Gaussian.
+
+\section{Proof of Lemma~\ref{lem:measurable}}\label{app:measurable}
+
+Fix $P$. Codes are measurable encoders satisfying the per-codeword power constraint, which does not involve $H$, together with measurable decoders. For a fixed code, each conditional error probability is $\int\mathbf 1\{\text{error}\}\phi(y-H^{(n)}x)\,dy$, which is continuous in $H$ by Scheff\'e's lemma. Hence
+\[
+O_{n,\epsilon,R}=\{H:\text{some length-}n\text{ code with at least }e^{nR_i}\text{ messages per user has error}<\epsilon\}
+\]
+is open, as a union of open sets. A tuple $R$ is achievable at $H$ if and only if $H\in\bigcap_k\bigcup_{n_0}\bigcap_{n\ge n_0}O_{n,1/k,R}$, a Borel set. Achievable regions are down-closed: a uniformly random subset of each user's messages preserves the expected average error. Hence $\{H:C_\Sigma(H,P)>c\}=\bigcup_{R\in\QQ_+^K,\ \sum R_i>c}\{R\text{ achievable}\}$ is Borel. Finally, $C_\Sigma$ is nondecreasing in $P$ and $\log(k+1)/\log k\to1$, so the $\liminf$ and $\limsup$ over real $P$ equal those over integer $P$, and $\dofl$ and $\dofu$ are Borel. \hfill$\IEEEQED$
+
+\section{Proof of Proposition~\ref{prop:jacobian}}\label{app:jacobian}
+
+Let $\tau$ be the uniform tuple of dimensions $(x,y)$ and $\cI=\cI_\tau$ as in Lemma~\ref{lem:generic}. Over each point $(V,W)$ of the product of Grassmannians, the fiber of $\cI$ is the linear subspace of $\cH_c$ cut out by $K(K-1)x(N-y)$ independent linear conditions, since the conditions on different $H_{ji}$ involve different variables. So $\cI$ is a vector bundle, in particular a connected complex manifold. Near the coordinate subspaces, write $V_i=\mathrm{colspan}[I_x;\alpha_i]$ and $W_j=\mathrm{colspan}[I_y;\beta_j]$. Then $H_{ji}V_i\subseteq W_j$ reads $H^{\rm LL}_{ji}+H^{\rm LR}_{ji}\alpha_i=\beta_j(H^{\rm UL}_{ji}+H^{\rm UR}_{ji}\alpha_i)$. This exhibits $\cI$ locally as a graph over the remaining coordinates. At a point with $\alpha=\beta=0$ (so $H^{\rm LL}=0$), the tangent space consists of the $(\delta\alpha,\delta\beta,\delta H)$ with $\delta H^{\rm LL}_{ji}=\delta\beta_jH^{\rm UL}_{ji}-H^{\rm LR}_{ji}\delta\alpha_i$. So the differential of the projection $\pi:\cI\to\cH_c$ is surjective there if and only if $\mathcal L$ is surjective.
+
+If $\mathcal L$ is surjective at some point, then $\pi$ is a submersion near it, so $F_\tau=\pi(\cI)$ has nonempty interior. Being Zariski closed (Lemma~\ref{lem:generic}), it equals $\cH_c$. Conversely, if $F_\tau=\cH_c$, then by Sard's theorem some value of $\pi$ is regular, so $d\pi$ is surjective somewhere on $\cI$. The group $\prod_iGL_M\times\prod_jGL_N$ acts on $\cI$ by $(V_i,W_j,H_{ji})\mapsto(g_iV_i,h_jW_j,h_jH_{ji}g_i^{-1})$. This action is transitive on the base, and it commutes with $\pi$ up to a linear automorphism of $\cH_c$, so it preserves the rank of $d\pi$. Hence $d\pi$ is surjective at some point over the coordinate subspaces. The set of blocks at which $\mathcal L$ is surjective is the complement of the common zero set of the maximal minors, so it is either empty or the complement of a proper algebraic set. This proves (1). Statement (2) follows because a surjective $\mathcal L$ needs at least as many columns, $K[x(M-x)+y(N-y)]$, as rows, $K(K-1)x(N-y)$. For (3), a nonzero maximal minor modulo $p$ is a nonzero integer, so $\mathcal L$ is surjective over $\QQ\subset\CC$. \hfill$\IEEEQED$
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and cross-checked by independent AI referee agents, and the finite computations were certified in exact arithmetic; the Lean~4 formalization of the main results is in progress, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

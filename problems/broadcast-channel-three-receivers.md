@@ -10,7 +10,7 @@ tags: [network-information-theory, broadcast-channel, three-receivers, multiuser
 lean_module: InfoTheory.Problems.BroadcastChannelThreeReceivers
 lean_file: lean/InfoTheory/Problems/BroadcastChannelThreeReceivers.lean
 formal_status: disproved
-formal_status_note: "Kernel-checked Lean 4 disproof (Solutions/BroadcastChannelThreeReceivers.lean, verify_proof OK, standard axioms): cost-free 4-input 3-binary-output additive channel with nested linear coset coding strictly beats the full Padakandla–Pradhan UM region (11.035 < sepFun(R*) ≈ 11.04034), independent of 2-receiver Marton; general 3-DMBC capacity region remains open; not yet human-reviewed"
+formal_status_note: "Lean disproves equality to the frozen Padakandla–Pradhan arXiv v6 UM region using a cost-free 4-input channel. The 2018 journal UM constraints remain unverified against v6. General three-receiver capacity remains open."
 ---
 
 ## Statement
@@ -132,9 +132,9 @@ making the three-receiver broadcast channel substantially harder than the two-re
   Indirect decoding (Nair–El Gamal 2009) and auxiliary-receiver outer bounds (Gohari–Nair
   2022) have been studied; no matching converse is known. The UM region contains the capacity region of
   degraded 3-DMBCs ($W$, $U_{12}$, $V_1$ carry $M_3$, $M_2$, $M_1$).
-- **The UM region is not always optimal with costs.** Padakandla–Pradhan (arXiv:1207.3146)
+- **The UM region is not always optimal with costs (and fails without costs for v6).** Padakandla–Pradhan (arXiv:1207.3146)
   give 3-DMBCs *with input cost constraints* on which coset (linear) codes strictly beat the
-  UM region. Whether this happens without costs, as asked above, is open.
+  UM region. Without costs, our Lean-verified construction (`Solutions/BroadcastChannelThreeReceivers.lean` and `PaperProofs/CostFreeCoset3dmbc.lean`) refutes the arXiv v6 UM region (`formal_status: disproved`); comparison with the published IEEE T-IT 2018 UM constraints remains open pending version-of-record inspection.
 - **Caveat via two receivers.** With a useless third receiver the question above contains the
   two-receiver question "Marton's region = capacity" (`broadcast-channel`). Huang, Liu and Liu
   (arXiv:2608.19869, 2026; not yet peer reviewed) claim a two-receiver DMBC on which
@@ -147,6 +147,15 @@ making the three-receiver broadcast channel substantially harder than the two-re
   Huang–Liu–Liu claim holds the answer here is "no" as well. A reviewer (2026-11-27) judged the UM-based statement probably false even
   without costs. It is kept because it is the sharpest unstructured-code question the
   literature poses, and a disproof would be a genuine result.
+
+## Literature and scope audit
+
+The frozen region is the non-strict time-shared UM region of Padakandla–Pradhan arXiv v6, §II-D. The catalog’s three-subphase correction supplies strict slack in the positive-capacity case by activating only one satellite auxiliary at a time. The Lean counterexample excludes the frozen region. The version-of-record comparison is a source-access limitation. The 2018 journal text needed for a constraint-by-constraint comparison was unavailable by public routes in this audit. The same disproof transfers if the journal region for the witness is contained in the frozen region, or if its published constraints directly imply the separating inequality. No equality with the journal region is inferred solely from bibliographic metadata.
+
+[Padakandla–Pradhan, arXiv v6](https://arxiv.org/pdf/1207.3146v6)
+
+[Audit record](../attempts/broadcast-channel-three-receivers/2026-12-05-sol-lit-audit.md)
+
 ## References
 
 - T. M. Cover, "Broadcast channels," *IEEE Trans. Inf. Theory*, vol. 18, no. 1, pp. 2–14,

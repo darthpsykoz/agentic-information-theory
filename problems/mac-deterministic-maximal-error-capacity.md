@@ -36,8 +36,9 @@ capacity region $\mathcal{C}_{\mathrm{max}}(W)$ for general two-user discrete me
 multiple-access channels.
 
 **Formal statement (Lean proxy).** Because the directional ray capacities
-$C_{\mathrm{max,ray}}(W, \alpha, \beta)$ uniquely determine the downward-closed region
-$\mathcal{C}_{\mathrm{max}}(W)$ without collapsing under convexification, we ask whether
+$C_{\mathrm{max,ray}}(W, \alpha, \beta)$ uniquely determine the closure of the downward-closed region
+$\mathcal{C}_{\mathrm{max}}(W)$ without collapsing under convexification (the region itself need not be
+closed: see the 2026-12-08 bullet below), we ask whether
 $C_{\mathrm{max,ray}}(W, \alpha, \beta)$ is algorithmically computable from a rational
 description of $W$ and a rational ray $(\alpha, \beta) \in \mathbb{Q}_{\ge 0}^2 \setminus \{(0, 0)\}$:
 does there exist a halting Turing machine that answers every rational threshold query
@@ -93,6 +94,10 @@ coloring and Shannon's zero-error capacity).
   - Inner bounds via expurgation of product subsets (Zarankiewicz / Kővári–Sós–Turán-type
     arguments) and random coding with maximal-error guarantees (Dueck 1978; Ahlswede 1982;
     Csiszár–Körner 1981) do not match known outer bounds in general.
+
+- **Exact small-length BAC frontier (2026-12-06).** Exhaustive optimal uniquely decodable pairs for the binary adder channel are computed for $n\le4$. The best sum rate is $\tfrac12\log_26=1.2925$, at $n=2$ and $n=4$, so beating it needs $n\ge5$. This is reproducible ground truth for the exhaustive lower approximation. [Attempt](../attempts/mac-deterministic-maximal-error-capacity/2026-12-06-claude-opus-5-5-bac-small-n-exact.md).
+
+- **Finite-code bridge and non-closedness (2026-12-08).** A Lean-checked lemma (`PaperProofs.MacMaxErrorFiniteCodes`) turns any finite zero-error code for any DM-MAC into frozen-sense achievability. On the adder MAC it gives $\tfrac1{12}\log_2240\approx0.6585\le C_{\max,\mathrm{ray}}(\mathrm{BAC},1,1)\le\tfrac12\log_23$. For the equality-test MAC $Y=(X_2,1[X_1=X_2])$ on ternary inputs, $\mathcal C_{\max}$ is not closed: it contains $[0,\tfrac12\log_2\tfrac95)\times[0,\log_23)$ but no $(r,\log_23)$ with $r>0$. So ray capacities determine only the closure, and the full-rate corner reads a quantity different from $\log\Theta$. [Attempt](../attempts/mac-deterministic-maximal-error-capacity/2026-12-08-claude-opus-5-5-finite-codes-and-corner.md).
 
 ## Notes on the formalization
 

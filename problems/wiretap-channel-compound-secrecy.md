@@ -10,7 +10,7 @@ tags: [information-theoretic-security, wiretap-channel, compound-channel, single
 lean_module: InfoTheory.Problems.WiretapChannelCompoundSecrecy
 lean_file: lean/InfoTheory/Problems/WiretapChannelCompoundSecrecy.lean
 formal_status: disproved
-formal_status_note: "Kernel-checked disproof against the frozen statement. With two states and four input symbols, the single-letter bound is at most zero while the regularized capacity is at least 1/4 bit per use."
+formal_status_note: "Lean selector-channel disproof excludes the frozen conditioned formula. The published Liang–Kramer–Poor–Shamai Theorem 1 uses a smaller unconditioned prefix expression, so the same witness excludes that expression as well."
 ---
 
 ## Statement
@@ -21,7 +21,7 @@ Bjelaković, Boche, and Sommerfeld (2013) established the multi-letter regulariz
 $$
 C_s(\{W_s\}) = \sup_{n \ge 1} \frac{1}{n} \sup_{V - X^n - (Y_s^n, Z_s^n)} \Big( \min_{s \in \mathcal{S}} I(V; Y_s^n) - \max_{s \in \mathcal{S}} I(V; Z_s^n) \Big).
 $$
-Meanwhile, Liang, Kramer, Poor, and Shamai (2009) established the single-letter inner bound
+The frozen catalog compares capacity with the following conditioned single-letter expression, which contains the unconditioned Liang–Kramer–Poor–Shamai (2009) expression
 $$
 R_{\mathrm{LKPS}}(\{W_s\}) = \sup_{U - V - X - (Y_s, Z_s)} \Big( \min_{s \in \mathcal{S}} I(V; Y_s \mid U) - \max_{s \in \mathcal{S}} I(V; Z_s \mid U) \Big).
 $$
@@ -37,9 +37,19 @@ When secrecy and channel uncertainty are combined, however, the standard Csiszá
 ## What is known
 
 - **Multi-letter characterization:** Bjelaković, Boche, and Sommerfeld (2013) proved that the regularized formula $\lim_{n \to \infty} \frac{1}{n} \sup_{V - X^n} [\min_s I(V; Y_s^n) - \max_s I(V; Z_s^n)]$ equals the compound secrecy capacity under both weak and strong secrecy for general finite-state (and arbitrary) compound DM wiretap channels.
-- **Single-letter inner bound:** Liang, Kramer, Poor, and Shamai (2009) proved achievability of $R_{\mathrm{LKPS}}(\{W_s\})$ and established tightness for degraded compound wiretap channels (where every eavesdropper channel is degraded with respect to every legitimate channel, or under certain stochastic-degradation orderings), as well as for parallel and Gaussian degraded compound wiretap channels.
+- **Single-letter inner bound:** Liang, Kramer, Poor, and Shamai (2009) proved achievability of their unconditioned expression and established tightness for degraded compound wiretap channels (where every eavesdropper channel is degraded with respect to every legitimate channel, or under certain stochastic-degradation orderings), as well as for parallel and Gaussian degraded compound wiretap channels.
 - **Tightness for special structured classes:** Khisti (2011) and Schaefer (Wyrembelski) and Boche (2013) obtained exact single-letter capacities for MIMO Gaussian and certain symmetric/semi-deterministic compound wiretap channels.
-- **Two-state binary-input separation:** The December 3, 2026 attempt gives a mathematical disproof of universal equality. Bob sees the flag and output of an independently chosen one of the two Eve marginals at each use. The one-letter bound is zero, while a biased two-use parity prefix gives more than $1/125$ bits per use with the Eve state fixed. The probability tables and strict integer inequality have been replayed. Lean independently verifies a four-input selector-channel disproof with regularized capacity at least $1/4$ bit per use and one-letter bound at most zero. A general single-letter capacity characterization remains open.
+- **Prior art on LKPS non-tightness (Chia–El Gamal 2012):** Chia and El Gamal (*IEEE Trans. Inf. Theory* 58(5), 2012) showed that a single-letter inner bound can be strictly suboptimal for compound wiretap channels by using time-sharing/multi-letter arguments.
+- **Two-state binary-input and four-input selector separations:** The December 3, 2026 attempt gives a mathematical disproof of universal equality via a two-state binary-input channel. Separately, Lean verifies a four-input selector-channel disproof (`Solutions/WiretapChannelCompoundSecrecy.lean` and `PaperProofs/CompoundWiretapSingleLetterDisproof.lean`) with exact regularized secrecy capacity $C_s(W) = 1/2$ bit per use (the `Solutions/` file proves $\ge 1/4$) and single-letter LKPS bound equal to zero. A general single-letter capacity characterization remains open.
+- **Finite-letter deficit of the selector channel:** For the same selector channel, the $n$-letter expression satisfies $A_n \le \mathbb E\min(B_n, n-B_n)$ with $B_n\sim\mathrm{Bin}(n,1/2)$. Lean verifies this bound in `PaperProofs/CompoundWiretapFiniteLetter.lean`, so $A_n/n < C_s = 1/2$ at every block length. A random binary linear share scheme matches the bound up to $O(n^{-1/2})$ (pen-and-paper proof), giving $A_n/n = 1/2 - 1/\sqrt{2\pi n} + O(n^{-3/2})$. Exact values are $A_1=0$, $A_2=1/2$ and $A_3=3/4$. The binary value $A_4\in[9/8,5/4]$ is open. See the [December 7 attempt](../attempts/wiretap-channel-compound-secrecy/2026-12-07-claude-opus-5-5-finite-letter-deficit.md).
+
+## Literature and scope audit
+
+Liang–Kramer–Poor–Shamai’s published Theorem 1, (6)–(7), maximizes $\min_s I(V;Y_s)-\max_s I(V;Z_s)$ over a single unconditioned stochastic prefix $V-X$. Appendix A uses stochastic encoding. The frozen bound admits an additional conditioning variable and arbitrary joint prefix laws. Setting that extra variable constant embeds every published prefix. Thus the certified zero upper bound for the larger conditioned class in the selector channel also bounds the published formula, while the positive regularized rate gives the strict separation. The upper bound and the regularized rate concern a state held fixed across channel uses.
+
+[Liang–Kramer–Poor–Shamai, journal article](https://doi.org/10.1155/2009/142374)
+
+[Audit record](../attempts/wiretap-channel-compound-secrecy/2026-12-05-sol-lit-audit.md)
 
 ## References
 

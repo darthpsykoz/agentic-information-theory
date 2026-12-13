@@ -58,6 +58,8 @@ for separate distortions — has remained open for nearly fifty years.
   - *Also.* A closed-form $n$-letter Mrs. Gerber converse.
   - See `attempts/multiterminal-source-coding/2026-12-01-claude-opus-5-5-low-rate-constant.md`.
 
+- **Uniform sum-rate gap; no common-component seed (2026-12-08, unrefereed).** *Proved* (analytic core Lean-checked): for every $p$ and $(D_1,D_2)$ the BT sum rate is within $\max\{\min(h(p),1-h(p)),\min(g(p),1-h(p))\}\le\tfrac12$ bit of optimal, $g(p)=2p(1-p)(1-2p)\log_2\frac{1-p}{p}$, so it is uniformly tight as $p\to0,\tfrac12$. BT equals the operational region at every degenerate binary source (e.g. $p=0$), so the Shirani–Pradhan seed-and-perturb route has no seed here. [Attempt](../attempts/multiterminal-source-coding/2026-12-08-claude-opus-5-5-uniform-sumrate-gap.md).
+
 - **Lossless case ($D_1 = D_2 = 0$)**: completely solved by Slepian and Wolf (1973).
 - **One lossless, one lossy ($D_1 = 0$ or $D_2 = 0$)**: Berger–Tung is tight (Berger–Yeung
   1989; Kaspi–Berger 1982).
@@ -69,6 +71,9 @@ for separate distortions — has remained open for nearly fifty years.
 - **Suboptimality of Berger–Tung in general (Wagner–Kelly–Altuğ, 2011):** Contrary to earlier hopes, Wagner, Kelly, and Altuğ (2011) constructed a discrete memoryless source with separate distortion measures where structured linear coding strictly outperforms the Berger–Tung inner bound (leveraging a Körner–Marton modulo-2 sum component).
 - **Doubly symmetric binary source (open):** For the canonical two-terminal **doubly symmetric binary source** $(X_1, X_2) \sim \mathrm{DSBS}(p)$ under separate Hamming distortions, no counterexample to Berger–Tung is known, and determining its exact rate-distortion region remains one of the flagship open problems in source coding.
 - **Literature check (2026-11-28, claude-opus-5-5):** no 2025–2026 result on Berger–Tung tightness for $\mathrm{DSBS}(p)$ with separate Hamming distortions found. Wagner–Anantharam's improved outer bound (arXiv:cs/0511103) is strictly tighter than the Berger–Tung outer bound in some instances (e.g. the binary erasure CEO problem), but no matching result for the DSBS is known.
+
+- **Low-rate BT curves checked (2026-12-06, numerical).** A brute-force BT optimization (ternary auxiliaries, time-sharing LP) at $\rho\in\{0.2,0.35,0.5,0.8\}$ and $\varepsilon\in\{0.02,0.05\}$ never beats the codex closed-form minimum (symmetric quantizers for $\rho\le\sqrt2-1$, one-encoder time sharing above). It matches the time-sharing branch to within 0.1%. [Attempt](../attempts/multiterminal-source-coding/2026-12-06-claude-opus-5-5-check-lowrate-bt-curves.md).
+- **High-resolution first-order gap (2026-12-12, unrefereed).** For the doubly symmetric binary source with Hamming distortion as $D_1,D_2\to0$, write SLB $=1+h(p)-h(D_1)-h(D_2)$ and $c_{\rm BT}=(1-2p)\log_2\frac{1-p}{p}$. BSC quantizers give Berger–Tung sum rate $\le$ SLB $+c_{\rm BT}(D_1+D_2)$ (proved), and no BT scheme does better to first order (sketch; numerics agree), while the Courtade–Weissman log-loss + Fano converse and the classical BT outer bound with short Markov chains give only SLB $+O(D^2)$. So if BT is tight, a new converse must detect a first-order slack; an exact identity (sum rate = SLB + Fano slacks + $I(X_1;X_2|U)$, each slack $\ge D\cdot$KL) points at where. [Attempt](../attempts/multiterminal-source-coding/2026-12-12-claude-opus-5-5-high-resolution-gap.md).
 
 ## References
 

@@ -1,0 +1,425 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Subadditivity of Mutual f-Information over Product Channels: An Exact Four-Atom Characterization},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={f-divergence, mutual f-information, subadditivity, product channels, conditionally independent observations, Hellinger distance, Jensen-Shannon divergence, total variation}
+}
+\setlength{\emergencystretch}{3em}
+
+% IEEEtran's native theorem styling (amsthm is not loaded)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\If}{I_f}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\gp}{\varphi}
+
+\title{Subadditivity of Mutual $f$-Information over Product Channels: An Exact Four-Atom Characterization}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents;
+the finite computations are certified in exact rational and interval arithmetic, while Lean~4
+formalization of the main results is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/mutual-f-information-subadditivity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\begin{document}
+
+\markboth{Subadditivity of Mutual $f$-Information}{Subadditivity of Mutual $f$-Information}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Shannon mutual information is subadditive over product channels: two possibly dependent inputs sent through independent channels convey at most the sum of the per-channel informations. Equivalently, two observations that are conditionally independent given a common input carry at most the sum of their separate informations. We determine exactly which convex generators $f$ give a mutual $f$-information with this property. Subadditivity holds if and only if $f$ is continuously differentiable, has a second derivative at one, and satisfies an explicit inequality for every pair of positive unit-mean random variables supported on at most four atoms. The proof combines a likelihood-ratio form of the subadditivity gap, successive rare-output limits, and a moment-polytope bound on the number of atoms. Hence every violation has a witness with at most four input states and two binary observations. A single four-state channel defeats every generator with a corner at one, which gives an explicit counterexample for total-variation information. For generators with finite value at zero and bounded slope, subadditivity forces $f(0)+2f'(1)+f''(1)\le f'(\infty)$. Consequently, no symmetric $f$-divergence with finite generator value at zero and positive curvature at one is subadditive, including squared Hellinger, Jensen--Shannon and triangular discrimination. Power divergences of order $\alpha$ fail for every $\alpha<(\sqrt5-1)/2$ and every $\alpha>1$. Explicit two-state counterexamples are certified in exact rational and interval arithmetic.
+\end{abstract}
+
+\begin{IEEEkeywords}
+$f$-divergence, mutual $f$-information, subadditivity, product channels, conditionally independent observations, Hellinger distance, Jensen--Shannon divergence, total variation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{L}{et} $f:(0,\infty)\to\R$ be convex with $f(1)=0$. The $f$-divergence of Ali and Silvey~\cite{AliSilvey1966} and Csisz\'ar~\cite{Csiszar1967} defines the mutual $f$-information $\If(X;Y)=D_f(P_{XY}\|P_X\otimes P_Y)$. For $f(x)=x\log x$ this is Shannon's mutual information $I(X;Y)$, and one of its most used properties is subadditivity: if $Y$ and $Z$ are conditionally independent given $X$, then
+\begin{equation}\label{eq:subadd}
+  \If(X;YZ)\le \If(X;Y)+\If(X;Z).
+\end{equation}
+Taking $X=(X_1,X_2)$ shows that \eqref{eq:subadd} is the same as subadditivity over product channels, $\If(X_1X_2;Y_1Y_2)\le \If(X_1;Y_1)+\If(X_2;Y_2)$ for every joint input law and every product channel $W_1\otimes W_2$. Iterating, $\If(X^n;Y^n)\le\sum_i\If(X_i;Y_i)$ over memoryless channels. This is the inequality behind single-letter converses, and it is the property one wants when $f$-informations are used in hypothesis testing, privacy and generalization bounds.
+
+Which $f$ have this property? Polyanskiy and Wu~\cite[Sec.~7.8]{PolyanskiyWu2025} record that \eqref{eq:subadd} holds for $x\log x$, that the symmetric Kullback--Leibler (Jeffreys) information is even additive, and that $\chi^2$-information and total-variation information are not subadditive in general. Abin and Gohari~\cite{AbinGohari2026} attribute to them the question of finding further subadditive generators. The strongest positive result to date is~\cite[Thm.~1]{AbinGohari2026}. Let $f$ be continuous and convex on $[0,\infty)$ and four times continuously differentiable on $(0,\infty)$, and put $g(x)=x^2f''(x)$. If $g''<0$ and there are constants $\eta>0$ and $\ell\in\R$ with $g+2(g'-\eta)^2/(-g'')\le 2\eta+(x-1)\ell$ on $(0,\infty)$, then $f$ is subadditive. That theorem produces new examples, such as $x\log x+\frac{2}{3}(\sqrt x-1)^2$. Its authors state that it is a sufficient condition and not a characterization. On the negative side, the subadditivity gap of lautum (reverse Kullback--Leibler) information equals the Shannon information between the outputs, so lautum information is superadditive over memoryless channels~\cite[Thm.~3]{PalomarVerdu2008}. Beyond such isolated generators, no necessary condition on $f$ appears to be known. Not even the regularity of $f$ was known to matter.
+
+Three related notions should not be confused with \eqref{eq:subadd}. The first is subadditivity of $\Phi$-entropies over product measures. It holds exactly when $1/\Phi''$ is concave, and it drives the tensorization of strong data processing constants~\cite{Raginsky2016}. The second is the variational $f$-informativity of Csisz\'ar~\cite{Csiszar1972}, which minimizes over an auxiliary output law. Its transformed versions are studied in~\cite{AbinZinatiGohari2026,AbinGohari2026}. The third is tensorization of $f$-divergences between product measures~\cite{CruzCalmonYu2026}. Our results concern the product-of-marginals definition only. For example, $\Phi(u)=u^\alpha$ with $\alpha\in(1,2]$ has $1/\Phi''$ concave and hence a subadditive $\Phi$-entropy, yet Proposition~\ref{prop:power} shows that none of them gives a subadditive mutual $f$-information.
+
+\subsection{Barrier and New Ingredients}
+
+Property \eqref{eq:subadd} quantifies over all finite alphabets, all input laws and all pairs of channels. The sufficient condition of~\cite{AbinGohari2026} proves concavity of a generalized variance functional, and that route says nothing about necessity. We find that violations live in extreme regimes: a rare input state with likelihood ratio of order $1/\epsilon$, seen through rare outputs. Small examples with moderate probabilities therefore do not reveal them.
+
+We use three ingredients. First, in likelihood-ratio coordinates the gap in \eqref{eq:subadd} is an average of a two-variable functional $F(A,B)$ over pairs of output columns (Lemma~\ref{lem:rep}). Second, making one observation rare differentiates $F$ in one argument, and making the second observation rare differentiates it in the other. These successive limits turn \eqref{eq:subadd} into a pointwise inequality, which is also sufficient because its right-hand side averages to zero. Third, with $\E[AB]$ fixed, that inequality is linear in the law of $(A,B)$. Four moment constraints then reduce it to four atoms (Lemma~\ref{lem:caratheodory}). Corners of $f$ are handled separately by a perspective-convexity argument with one fixed and one nearly uninformative observation (Theorem~\ref{thm:corner}).
+
+\subsection{Contributions}
+
+\begin{enumerate}
+\item \emph{Exact characterization} (Theorem~\ref{thm:main}). $f$ is subadditive if and only if $f\in C^1(0,\infty)$, $f''(1)$ exists, and the four-atom inequality~\eqref{eq:R} holds. Equivalently, \eqref{eq:subadd} holds for all inputs with at most four states and all pairs of strictly positive binary observations.
+\item \emph{Corners} (Theorem~\ref{thm:corner}, Corollary~\ref{cor:nonsmooth}). One four-state channel, the same for all $f$, has gap at least $\kappa t/800+o(t)$, where $\kappa=f'_+(1)-f'_-(1)$. For total variation the gap is exactly $t/800$, which gives an explicit counterexample to subadditivity of $\TV$-information.
+\item \emph{Bounded generators} (Corollary~\ref{cor:bounded}). If $f(0)<\infty$ and $f'(\infty)<\infty$, subadditivity forces $f(0)+2f'(1)+f''(1)\le f'(\infty)$. No self-conjugate generator with $f(0)<\infty$ and $f''(1)>0$ satisfies it; this rules out squared Hellinger, Jensen--Shannon and triangular discrimination.
+\item \emph{Power divergences} (Proposition~\ref{prop:power}). $f_\alpha(x)=(x^\alpha-1)/(\alpha(\alpha-1))$ is not subadditive for any $\alpha<(\sqrt5-1)/2$ or any $\alpha>1$.
+\item \emph{Certified witnesses} (Proposition~\ref{prop:table}). Explicit two-state channels with two binary looks are certified in exact rational or interval arithmetic for nine named generators.
+\end{enumerate}
+
+Table~\ref{tab:compare} compares these results with prior work. The characterization is exact but not closed-form: \eqref{eq:R} is a finite-dimensional family of inequalities with $11$ real parameters. We do not know whether fewer than four atoms suffice. The bounded-generator and power-family failures need only two.
+
+\begin{table}[t]
+\centering
+\caption{Subadditivity of mutual $f$-information: prior results and this note.}
+\label{tab:compare}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
+\toprule
+Source & Result \\
+\midrule
+\cite[Sec.~7.8]{PolyanskiyWu2025} & subadditive: $x\log x$; additive: $(x-1)\log x$; not subadditive in general: $\chi^2$, $\TV$ \\
+\cite[Thm.~3]{PalomarVerdu2008} & lautum ($-\log x$): gap $=I(Y;Z)\ge0$ (superadditive) \\
+\cite[Thm.~1]{AbinGohari2026} & sufficient: $f\in C^4$, $g''<0$, and a differential inequality on $g=x^2f''$ \\
+This note, Thm.~\ref{thm:main} & necessary and sufficient: $C^1$, $f''(1)$ exists, four-atom test \eqref{eq:R} \\
+This note, Thm.~\ref{thm:corner} & every corner at $1$ fails on one universal channel; explicit $\TV$ witness \\
+This note, Cor.~\ref{cor:bounded}, Prop.~\ref{prop:power} & fail: Hellinger, Jensen--Shannon, triangular discrimination, $f_\alpha$ for $\alpha<\frac{\sqrt5-1}{2}$ or $\alpha>1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation and represents the gap. Section~\ref{sec:main} states and proves the characterization. Section~\ref{sec:corner} treats corners at one. Section~\ref{sec:cons} derives the consequences for bounded generators and power divergences and gives the certified witnesses. Section~\ref{sec:conclusion} lists open questions. Appendix~\ref{app:cert} describes the certified computation.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, $f:(0,\infty)\to\R$ is convex with $f(1)=0$, and $f(0):=\lim_{x\downarrow0}f(x)\in(-\infty,+\infty]$. One-sided derivatives are $f'_\pm$, and $f'(\infty):=\lim_{x\to\infty}f'_+(x)=\lim_{x\to\infty}f(x)/x\in(-\infty,+\infty]$. All alphabets are finite. Since $P_{XY}\ll P_X\otimes P_Y$ on finite sets,
+\[
+  \If(X;Y)=\sum_{x,y:\,P_X(x)P_Y(y)>0}P_X(x)P_Y(y)\,f\!\left(\frac{P_{Y|X}(y|x)}{P_Y(y)}\right)\in[0,+\infty],
+\]
+with $f(0)$ used for zero ratios. Adding an affine function $\ell\cdot(x-1)$ to $f$ does not change $\If$. Logarithms are natural.
+
+\begin{definition}
+$f$ is \emph{subadditive} if \eqref{eq:subadd} holds for all finite $X,Y,Z$ with $P_{XYZ}=P_XP_{Y|X}P_{Z|X}$.
+\end{definition}
+
+Fix an input law with $P_X(x)>0$ for all $x$, and write $\E$ for expectation over $X$. A \emph{positive pair} is a pair $(A,B)$ of functions $\cX\to(0,\infty)$ with $\E A=\E B=1$. Equivalently, it is a law on $(0,\infty)^2$ with finitely many atoms and unit marginal means. For a positive pair put $c=\E[AB]$ and $d=c-1$, and define
+\begin{align}
+F(A,B)&=c\,\E f(AB/c)-\E f(A)-\E f(B), \label{eq:F}\\
+T(A,B)&=\E\!\left[A(B-1)f'(A)\right]+d\,\E\!\left[f(A)-Af'(A)\right] \quad (f\in C^1). \label{eq:T}
+\end{align}
+$F$ is symmetric and $F(A,1)=0$. A direct computation shows that $F$, $T$ and $d$ are unchanged when $\ell\cdot(x-1)$ is added to $f$.
+
+\begin{lemma}[Reduction and gap representation]\label{lem:rep}
+\begin{enumerate}
+\item $f$ is subadditive if and only if $\If(X_1X_2;Y_1Y_2)\le\If(X_1;Y_1)+\If(X_2;Y_2)$ for every law $P_{X_1X_2}$ and every product channel $W_1\otimes W_2$.
+\item Let $Y,Z$ be conditionally independent given $X$ with strictly positive channels. Write $q_y=P_Y(y)$, $r_z=P_Z(z)$, $A_y=P_{Y|X}(y|X)/q_y$ and $B_z=P_{Z|X}(z|X)/r_z$. Then every $(A_y,B_z)$ is a positive pair, $\sum_yq_yA_y=\sum_zr_zB_z=1$ pointwise, and
+\begin{equation}\label{eq:gap}
+\If(X;YZ)-\If(X;Y)-\If(X;Z)=\sum_{y,z}q_yr_z\,F(A_y,B_z).
+\end{equation}
+Conversely, any weights $q_y>0$ and positive functions $A_y$ with $\sum_yq_y=1$ and $\sum_yq_yA_y\equiv1$ define a strictly positive channel $P_{Y|X}(y|x)=q_yA_y(x)$ with these likelihood columns.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) Given $W_1\otimes W_2$, put $X=(X_1,X_2)$, $Y=Y_1$ and $Z=Y_2$. The ratio $P_{Y_1|X}(y_1|x)/P_{Y_1}(y_1)=W_1(y_1|x_1)/P_{Y_1}(y_1)$ does not depend on $x_2$, so summing out $x_2$ gives $\If(X;Y_1)=\If(X_1;Y_1)$, and likewise for $Y_2$. Conversely, given $Y-X-Z$, take $X_1=X_2=X$, $W_1=P_{Y|X}$ and $W_2=P_{Z|X}$.
+(2) $P_{YZ}(y,z)=q_yr_z\E[A_yB_z]=q_yr_zc_{yz}$, and the joint likelihood ratio is $A_yB_z/c_{yz}$. Hence $\If(X;YZ)=\sum_{y,z}q_yr_zc_{yz}\E f(A_yB_z/c_{yz})$. Also $\If(X;Y)=\sum_yq_y\E f(A_y)=\sum_{y,z}q_yr_z\E f(A_y)$, and similarly for $Z$. The converse is immediate.
+\end{IEEEproof}
+
+\begin{lemma}[First-order expansions]\label{lem:expand}
+Let $f\in C^1(0,\infty)$, let $A>0$ with $\E A=1$, and let $B:\cX\to\R$ with $\E B=1$. Here $B$ need not be positive: $F$ and $T$ are defined by \eqref{eq:F}--\eqref{eq:T} whenever the arguments of $f$ are positive, which holds for $1+u(B-1)$ when $|u|$ is small.
+\begin{enumerate}
+\item $\frac{d}{du}F\big(A,1+u(B-1)\big)\big|_{u=0}=T(A,B)$.
+\item Suppose $f'(1)=0$ and put $K(A,B)=F(A,B)-T(B,A)$. Then $K(A,1)=0$. For every $v:\cX\to\R$ with $\E v=0$, as $u\to0$,
+\begin{equation}\label{eq:Kexp}
+K(A,1+uv)=u\,T(A,1+v)-\E\!\left[(A-1)f'(1+uv)\right]+o(u),
+\end{equation}
+where the remainder depends only on $A$, $v$ and $u$.
+\item If in addition $f'$ is differentiable at $1$ with $k=f''(1)$, then $\frac{d}{du}K\big(A,1+u(B-1)\big)\big|_{u=0}=T(A,B)-k\,d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) Put $w=B-1$ and $B_u=1+uw$. Then $\E[AB_u]=1+ud$, and the argument of $f$ in the first term of $F$ is $AB_u/(1+ud)$, with $u$-derivative $A(w-d)$ at $u=0$. Differentiating gives $d\,\E f(A)+\E[A(w-d)f'(A)]$. The term $\E f(B_u)$ has derivative $f'(1)\E w=0$. The total is $T(A,B)$.
+(2) $K(A,1)=F(A,1)-T(1,A)=0-\E[(A-1)f'(1)]=0$. Let $B=1+uv$. By (1) and $F(A,1)=0$, $F(A,1+uv)=uT(A,1+v)+o(u)$. Next, $T(B,A)=\E[B(A-1)f'(B)]+d_u\E[f(B)-Bf'(B)]$ with $d_u=u\E[Av]$. Since $f'$ is continuous with $f'(1)=f(1)=0$, we have $f'(1+uv)=o(1)$ and $f(1+uv)=o(u)$. So $\E[uv(A-1)f'(B)]=o(u)$ and the $d_u$ term is $o(u)$, which leaves $T(B,A)=\E[(A-1)f'(1+uv)]+o(u)$.
+(3) Now $f'(1+uw)=kuw+o(u)$ with $w=B-1$, so $T(1+uw,A)=ku\E[(A-1)w]+o(u)=kud+o(u)$. Combine with (1).
+\end{IEEEproof}
+
+\section{The Characterization}\label{sec:main}
+
+For $f\in C^1(0,\infty)$ with $f''(1)$ existing, consider the inequality
+\begin{equation}\label{eq:R}
+F(A,B)\le T(A,B)+T(B,A)-f''(1)\,d
+\end{equation}
+for positive pairs $(A,B)$. Since $F$, $T$ and $d$ depend only on the law of $(A,B)$, we say that \eqref{eq:R} holds \emph{on $m$ atoms} if it holds for all positive pairs whose law has at most $m$ atoms.
+
+\begin{theorem}[Exact characterization]\label{thm:main}
+For convex $f:(0,\infty)\to\R$ with $f(1)=0$, the following are equivalent.
+\begin{enumerate}
+\item[(a)] $f$ is subadditive. Equivalently, mutual $f$-information is subadditive over all finite product channels with arbitrarily dependent inputs.
+\item[(b)] \eqref{eq:subadd} holds whenever $X$ has at most four states and $Y,Z$ are binary with strictly positive channels.
+\item[(c)] $f$ is differentiable on $(0,\infty)$, $f'$ is differentiable at $1$, and \eqref{eq:R} holds on four atoms.
+\end{enumerate}
+\end{theorem}
+
+\emph{Roadmap.} The implication (a)$\Rightarrow$(b) is trivial. For (c)$\Rightarrow$(a) we average \eqref{eq:R} in \eqref{eq:gap}; the right-hand side averages to zero. For (b)$\Rightarrow$(c), corners are excluded by perspective convexity (Theorem~\ref{thm:corner} for a corner at $1$, Lemma~\ref{lem:cornerr} for a corner elsewhere). Rare-output limits then turn \eqref{eq:gap} into the pointwise inequality \eqref{eq:R}, after a three-state test forces $f''(1)$ to exist.
+
+\begin{remark}[Kullback--Leibler and lautum]\label{rem:KL}
+For $f=x\log x$ a short computation gives $T(A,B)=\E[AB\log A]-\E[A\log A]$, and the right side of \eqref{eq:R} minus the left equals $c\log c-c+1\ge0$. Averaging as in the proof of sufficiency below yields $I(X;YZ)-I(X;Y)-I(X;Z)=-\sum_{y,z}P_Y(y)P_Z(z)(c_{yz}\log c_{yz}-c_{yz}+1)=-I(Y;Z)$. For $f=-\log x$ the same computation gives $F-T(A,B)-T(B,A)+d=c\log c-c+1$, so the lautum gap equals $+I(Y;Z)$, in agreement with~\cite[Thm.~3]{PalomarVerdu2008}. The Jeffreys generator $(x-1)\log x$ is the sum of the two, and its gap vanishes, as in~\cite[Sec.~7.8]{PolyanskiyWu2025}.
+\end{remark}
+
+\subsection{Four Atoms Suffice}
+
+\begin{lemma}\label{lem:caratheodory}
+Let $f\in C^1(0,\infty)$ with $f''(1)$ existing. If \eqref{eq:R} holds on four atoms, it holds for every positive pair.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix distinct support points $(a_i,b_i)\in(0,\infty)^2$, $i\le N$, and $c>0$. Let $\Pi$ be the set of weight vectors $w\ge0$ with $\sum w_i=1$, $\sum w_ia_i=1$, $\sum w_ib_i=1$ and $\sum w_ia_ib_i=c$, so that $d=c-1$ is the same for all $w\in\Pi$. On $\Pi$, both sides of \eqref{eq:R} are linear in $w$: $F$ is $\sum_iw_i[cf(a_ib_i/c)-f(a_i)-f(b_i)]$, and $T$ is linear once $d$ is fixed. $\Pi$ is a compact polytope cut out by four equality constraints, so the linear function ``left side minus right side'' attains its maximum over $\Pi$ at a vertex. A vertex has at most four positive coordinates: if five were positive, a nonzero vector supported on them could be chosen to preserve all four constraints, and $w$ would not be extreme. If some $w\in\Pi$ violated \eqref{eq:R}, the maximizing vertex would be a violating law on at most four atoms.
+\end{IEEEproof}
+
+\subsection{Sufficiency: (c) implies (a)}
+
+\begin{IEEEproof}
+Assume (c), and put $k=f''(1)$. First let $X$ have positive masses and let both channels be strictly positive. By Lemma~\ref{lem:caratheodory}, \eqref{eq:R} holds for every pair $(A_y,B_z)$ in \eqref{eq:gap}, so
+\[
+\If(X;YZ)-\If(X;Y)-\If(X;Z)\le\sum_{y,z}q_yr_z\big[T(A_y,B_z)+T(B_z,A_y)-k\,d_{yz}\big].
+\]
+For fixed $y$, $\sum_zr_z(B_z-1)\equiv0$ and $\sum_zr_zd_{yz}=\E[A_y\sum_zr_zB_z]-1=0$. Hence $\sum_zr_zT(A_y,B_z)=0$, and similarly $\sum_yq_yT(B_z,A_y)=0$ and $\sum_{y,z}q_yr_zd_{yz}=0$. The right side vanishes.
+
+General channels. Remove input states of zero probability and outputs of zero probability; this changes no information. If $f(0)=+\infty$ and some remaining $P_{Y|X}(y|x)$ or $P_{Z|X}(z|x)$ is zero, the right side of \eqref{eq:subadd} is $+\infty$. Otherwise the channels are strictly positive, or $f(0)<\infty$. In the latter case $f$ extends continuously to $[0,\infty)$. Replace each channel $W$ by $(1-\delta)W+\delta U$ with $U$ uniform. Every likelihood ratio, single or joint, lies in $[0,1/\min_xP_X(x)]$, where $f$ is bounded and uniformly continuous. As $\delta\downarrow0$, terms whose output probability tends to zero vanish, and all others converge. So \eqref{eq:subadd} passes to the limit.
+\end{IEEEproof}
+
+\subsection{Necessity: (b) implies (c)}
+
+Assume (b). We use two observation constructions repeatedly.
+
+\emph{Rare column.} For a positive function $A$ with $\E A=1$ and $\lambda\in(0,1)$ small, the binary channel with likelihood columns $A$ (weight $\lambda$) and $1-\lambda(A-1)/(1-\lambda)$ (weight $1-\lambda$) is strictly positive.
+
+\emph{Fair perturbation.} For $v$ with $\E v=0$ and $t$ small, $P(Z_t=\pm1|x)=(1\pm tv(x))/2$ is a strictly positive fair binary channel with columns $1\pm tv$.
+
+\begin{lemma}[Perspective jumps]\label{lem:persp}
+Let $Y$ have positive columns $A_y$ with weights $q_y$, let $v$ satisfy $\E v=0$, put $m_y=\E[A_yv]$, and let $Z_t$ be the fair perturbation. Then $\If(X;YZ_t)=\frac12[H(t)+H(-t)]$, where
+\[
+H(u)=\sum_yq_y\,\E\Big[(1+um_y)\,f\Big(\frac{A_y(1+uv)}{1+um_y}\Big)\Big]
+\]
+is convex near $0$ with $H(0)=\If(X;Y)$. Moreover,
+\[
+H'_+(0)-H'_-(0)=\sum_yq_y\,\E\Big[\,|A_y(v-m_y)|\,\big(f'_+(A_y)-f'_-(A_y)\big)\Big]\ge0 .
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+The joint law is $P(y,\pm1)=q_y(1\pm tm_y)/2$, and the joint likelihood ratio is $A_y(1\pm tv)/(1\pm tm_y)$. This gives the formula for $\If(X;YZ_t)$. Each summand of $H$ is the perspective $(s,r)\mapsto rf(s/r)$ evaluated along the affine path $s=A_y(x)(1+uv(x))$, $r=1+um_y$, so it is convex in $u$. At $u=0$ its one-sided derivatives are $m_yf(a)+a(v-m_y)f'_\pm(a)$ when $a(v-m_y)>0$, with $f'_+$ and $f'_-$ exchanged when $a(v-m_y)<0$, where $a=A_y(x)$. The jump is therefore $|a(v-m_y)|(f'_+(a)-f'_-(a))$.
+\end{IEEEproof}
+
+\begin{lemma}[Corner away from one]\label{lem:cornerr}
+If (b) holds and $f$ is differentiable at $1$, then $f$ is differentiable on $(0,\infty)$, hence $f\in C^1(0,\infty)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Suppose $f'_+(r)>f'_-(r)$ for some $r\ne1$. Take two input states with masses $p$ and $1-p$, where $0<p<\min(1,1/r)$. Let $Y$ be the rare-column channel built on $A=(r,(1-pr)/(1-p))$ with a small weight $\lambda$. Let $Z_t$ be the fair perturbation with a nonconstant $v$, $\E v=0$. The value $m=\E[Av]=prv_1+(1-pr)v_2$ is a strict convex combination of $v_1\ne v_2$, so $v_1\ne m$. Lemma~\ref{lem:persp} gives $H'_+(0)-H'_-(0)\ge\lambda p\,r|v_1-m|\,(f'_+(r)-f'_-(r))>0$. Hence $\If(X;YZ_t)-\If(X;Y)\ge ct+o(t)$ for some $c>0$. Since $f$ is differentiable at $1$ and $f(1)=0$, $\If(X;Z_t)=\frac12\E[f(1+tv)+f(1-tv)]=o(t)$. This contradicts (b) for small $t$. A convex function differentiable everywhere is $C^1$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of (b)$\Rightarrow$(c)]
+By Theorem~\ref{thm:corner} below, (b) forces $f'_+(1)=f'_-(1)$. Lemma~\ref{lem:cornerr} then gives $f\in C^1(0,\infty)$. Subtract $f'(1)(x-1)$, which changes nothing, so that $f'(1)=0$. Fix any positive input law on at most four states.
+
+\emph{Step 1: first rare limit.} Let $A$ be positive with $\E A=1$. Let $Y$ be the rare-column channel on $A$ with weight $\lambda$, and let $Z$ be any strictly positive binary channel with columns $B_z$ and weights $r_z$. By \eqref{eq:gap} and the symmetry of $F$, the gap is
+\[
+\sum_zr_z\Big[\lambda F(A,B_z)+(1-\lambda)F\big(B_z,1-\tfrac{\lambda}{1-\lambda}(A-1)\big)\Big]\le0.
+\]
+Since $F(B_z,1)=0$, Lemma~\ref{lem:expand}(1) gives $(1-\lambda)F(B_z,1-\frac{\lambda}{1-\lambda}(A-1))=-\lambda T(B_z,A)+o(\lambda)$. Dividing by $\lambda$ and letting $\lambda\downarrow0$,
+\begin{equation}\label{eq:step1}
+\sum_zr_zK(A,B_z)\le0,\qquad K(A,B)=F(A,B)-T(B,A).
+\end{equation}
+
+\emph{Step 2: $f''(1)$ exists.} Take three equiprobable states, $v=(1,0,-1)$, a fixed $h\in(0,1)$, and $A_\pm=1\pm h(1,-1,0)$. Then $\E[(A_\pm-1)f'(1+uv)]=\pm\frac h3f'(1+u)$, because $f'(1)=0$ at the middle state and $A_\pm-1=0$ at the third. For $s,t\in(0,1)$ apply \eqref{eq:step1} to the binary channel with columns $1+tv$ (weight $\frac{s}{s+t}$) and $1-sv$ (weight $\frac{t}{s+t}$); their weighted average is $1$. Insert \eqref{eq:Kexp}. The terms $u\,T(A,1+v)$ cancel exactly, since $\frac{s}{s+t}t-\frac{t}{s+t}s=0$. Multiply by $\frac{s+t}{st}$ and write $D_+(t)=f'(1+t)/t$ and $D_-(s)=-f'(1-s)/s$; both are nonnegative. Using both signs $A_\pm$,
+\[
+\tfrac h3\,\big|D_+(t)-D_-(s)\big|\le\rho(t)+\rho'(s),
+\]
+where $\rho(t)$ is the larger over the two signs of the absolute remainder of \eqref{eq:Kexp} at $u=t$, divided by $t$, and $\rho'(s)$ is the same at $u=-s$, divided by $s$. Each depends on one variable only, and $\rho(t),\rho'(s)\to0$. So $|D_+(t)-D_+(t')|\le\frac3h(\rho(t)+\rho(t')+2\rho'(s))$ for every $s$. Letting $s\downarrow0$ shows that $D_+$ is Cauchy as $t\downarrow0$, and its limit $k$ is finite. The same bound gives $D_-(s)\to k$. Thus $f'$ is differentiable at $1$ with $f''(1)=k$.
+
+\emph{Step 3: second rare limit.} Let $B$ be positive with $\E B=1$, and apply \eqref{eq:step1} to the rare-column channel on $B$ with weight $\lambda$. Lemma~\ref{lem:expand}(2)--(3) gives $K(A,1)=0$ and derivative $T(A,B)-kd$ along $B-1$. As in Step~1,
+\[
+0\ge K(A,B)+\lambda^{-1}(1-\lambda)K\big(A,1-\tfrac{\lambda}{1-\lambda}(B-1)\big)\longrightarrow K(A,B)-T(A,B)+k\,d .
+\]
+This is \eqref{eq:R} for the pair $(A,B)$. Every positive pair with a law on at most four atoms arises this way from a positive input law on at most four states.
+\end{IEEEproof}
+
+All channels used in the necessity proof are binary and strictly positive, and they act on at most four input states. This proves the equivalence of (b) with (a) and (c). In particular, every non-subadditive $f$ has a witness of this size.
+
+\section{Corners at One}\label{sec:corner}
+
+Let $X$ have masses $(1,1,3,45)/50$. Let $Y$ be binary with $P(Y=0|x)=(\frac78,\frac14,\frac1{24},\frac14)$. Let $Z_t$ be the fair perturbation with $v=(1,-1,0,0)$ and $0<t<1$. All three channels are strictly positive and do not depend on $f$. Write $G_f(t)=\If(X;YZ_t)-\If(X;Y)-\If(X;Z_t)$.
+
+\begin{theorem}\label{thm:corner}
+For every convex $f$ with $f(1)=0$, the limit $\lim_{t\downarrow0}G_f(t)/t$ exists and is at least $\kappa/800$, where $\kappa=f'_+(1)-f'_-(1)$. In particular, $f$ is not subadditive if $\kappa>0$.
+\end{theorem}
+
+\begin{IEEEproof}
+The output law is $q=(\frac14,\frac34)$, and the likelihood columns are $A_0=(\frac72,1,\frac16,1)$ and $A_1=(\frac16,1,\frac{23}{18},1)$. Hence $m_0=\E[A_0v]=\frac1{20}$ and $m_1=-\frac1{60}$, so $q_0m_0+q_1m_1=0$. By Lemma~\ref{lem:persp} and convexity of $H$, $[\If(X;YZ_t)-\If(X;Y)]/t=[H(t)+H(-t)-2H(0)]/(2t)\to\frac12[H'_+(0)-H'_-(0)]$. All jumps in Lemma~\ref{lem:persp} are nonnegative. Keep only those at $A_y=1$, namely states $2$ and $4$ for both outputs. They give at least $\frac\kappa2L$ with $L=\sum_yq_y\E[\mathbf 1\{A_y=1\}|v-m_y|]$. State~$2$ (mass $\frac1{50}$, $v=-1$) contributes $\frac1{50}\sum_yq_y(1+m_y)=\frac1{50}$, since $1+m_y>0$ and $\sum_yq_ym_y=0$. State~$4$ (mass $\frac{45}{50}$, $v=0$) contributes $\frac{45}{50}\sum_yq_y|m_y|=\frac{45}{50}\cdot\frac1{40}$. So $L=\frac{17}{400}$. Finally, $\If(X;Z_t)/t=\frac1{2t}\E[f(1+tv)+f(1-tv)]\to\frac\kappa2\E|v|=\frac\kappa2\cdot\frac{16}{400}$. Subtracting, the limit exists and is at least $\frac\kappa2\cdot\frac1{400}$.
+\end{IEEEproof}
+
+The witness exploits a covariance effect. Conditioning on $Y$ shifts the mean $m_y$ of the perturbation, so on the heavy fourth state the joint likelihood ratio $(1+tv)/(1+tm_y)$ moves away from $1$ to first order even though $v=0$ there. If both observations are made weak at the same rate instead, the first-order gap is proportional to $\E|U+V|-\E|U|-\E|V|\le0$, and no corner is detected.
+
+\begin{corollary}[Nonsmooth generators]\label{cor:nonsmooth}
+If $f$ is not differentiable at some point of $(0,\infty)$, then $f$ is not subadditive. This applies to total variation $f=\frac12|x-1|$, to every hockey-stick generator $(x-\gamma)_+-(1-\gamma)_+$ with $\gamma>0$, and to every piecewise-linear generator that is not affine. For $f=\frac12|x-1|$, the channel above has
+\[
+\If(X;YZ_t)-\If(X;Y)-\If(X;Z_t)=\frac{t}{800}\qquad\text{for all }t\in(0,\tfrac13].
+\]
+\end{corollary}
+
+\begin{IEEEproof}
+The first sentence is Theorem~\ref{thm:main}, through Theorem~\ref{thm:corner} and Lemma~\ref{lem:cornerr}. For $f=|x-1|$ every summand of $H$ is $|A_y(1+uv)-(1+um_y)|$, the absolute value of an affine function of $u$. There are four entries with $A_y(x)\ne1$. For each, the value $|A_y(x)-1|$ at $u=0$ and the slope $|A_y(x)v(x)-m_y|$ are $(\frac52,\frac{69}{20})$ and $(\frac56,\frac1{20})$ for $y=0$ at states $1,3$, and $(\frac56,\frac{11}{60})$ and $(\frac5{18},\frac1{60})$ for $y=1$ at states $1,3$. In each case the value exceeds one third of the slope. So no sign change occurs for $|u|\le\frac13$, and these summands are affine on $[-\frac13,\frac13]$. They do not contribute to $H(t)+H(-t)-2H(0)$. The summands with $A_y=1$ equal $|u||v-m_y|$ and contribute $2tL$. Hence $\If(X;YZ_t)-\If(X;Y)=tL=\frac{17t}{400}$, and $\If(X;Z_t)=t\E|v|=\frac{16t}{400}$. Halve to pass to $\frac12|x-1|$.
+\end{IEEEproof}
+
+\section{Consequences for Named Divergences}\label{sec:cons}
+
+\subsection{Generators with Bounded Slope}
+
+\begin{corollary}\label{cor:bounded}
+Let $f$ be subadditive with $f(0)<\infty$ and $f'(\infty)<\infty$. Then
+\begin{equation}\label{eq:bounded}
+f(0)+2f'(1)+f''(1)\le f'(\infty).
+\end{equation}
+In particular, if $f$ is self-conjugate, $f(x)=xf(1/x)$ for all $x>0$, and $f(0)<\infty$, then $f$ is subadditive only if $f''(1)=0$.
+\end{corollary}
+
+\begin{IEEEproof}
+By Theorem~\ref{thm:main}, $f\in C^1$ and $k=f''(1)$ exists. Inequality \eqref{eq:bounded} reads $\tilde f(0)+k\le\tilde f'(\infty)$ for $\tilde f=f-f'(1)(x-1)$, so we may assume $f'(1)=0$. Put $M=f'(\infty)$. Fix $s\in(0,1)$ and $\epsilon\in(0,s)$, and take two atoms of masses $1-\epsilon$ and $\epsilon$ with $A=B$ taking the values $b=\frac{1-s}{1-\epsilon}$ and $R=\frac s\epsilon$. Then $\E A=1$, $c=\frac{(1-s)^2}{1-\epsilon}+\frac{s^2}\epsilon$, $\epsilon c\to s^2$ and $\epsilon d\to s^2$ as $\epsilon\to0$. We find the limits of the terms of \eqref{eq:R} divided by $d$.
+\begin{itemize}
+\item $c(1-\epsilon)f(b^2/c)/d\to f(0)$, since $b^2/c\to0$.
+\item $c\epsilon f(R^2/c)/d=\frac{\epsilon R^2}{d}\cdot\frac{f(y)}{y}$ with $y=R^2/c=s^2/(\epsilon\cdot\epsilon c)\to\infty$, and $\epsilon R^2/d=s^2/(\epsilon d)\to1$. So this term tends to $M$.
+\item $\E f(A)=(1-\epsilon)f(b)+s\,f(R)/R$ stays bounded, and $d\to\infty$.
+\item $\E[A(A-1)f'(A)]/d\to M$: the bulk term vanishes, and the rare term is $\frac{\epsilon R^2}{d}(1-\frac1R)f'(R)\to M$.
+\item $\E[f(A)-Af'(A)]\to g(s):=f(1-s)-(1-s)f'(1-s)$, because $\epsilon(f(R)-Rf'(R))=s(f(R)/R-f'(R))\to s(M-M)=0$.
+\end{itemize}
+Therefore $\lim_{\epsilon\to0}[F-2T(A,A)+kd]/d=f(0)+M-2M-2g(s)+k=f(0)+k-M-2g(s)$. Since $f\in C^1$, $g(s)\to f(1)-f'(1)=0$ as $s\downarrow0$. If $f(0)+k>M$, then for small $s$ and then small $\epsilon$ this two-atom pair violates \eqref{eq:R}, which contradicts Theorem~\ref{thm:main}.
+
+For the last claim, $f(0)=\lim_{x\downarrow0}xf(1/x)=\lim_{y\to\infty}f(y)/y=f'(\infty)$, so $f'(\infty)<\infty$. Differentiating $f(x)=xf(1/x)$ at $x=1$ gives $f'(1)=-f'(1)=0$. Then \eqref{eq:bounded} reads $f''(1)\le0$, and convexity gives $f''(1)\ge0$.
+\end{IEEEproof}
+
+\begin{example}\label{ex:bounded}
+Squared Hellinger $(\sqrt x-1)^2$ has $f(0)=1$, $f'(1)=0$, $f''(1)=\frac12$ and $f'(\infty)=1$. Jensen--Shannon $\frac12[x\log x-(1+x)\log\frac{1+x}2]$ has $f(0)=\frac12\log2$, $f'(1)=0$, $f''(1)=\frac14$ and $f'(\infty)=\frac12\log2$. Triangular discrimination $(x-1)^2/(x+1)$ (twice the Le Cam divergence) has $f(0)=1$, $f'(1)=0$, $f''(1)=1$ and $f'(\infty)=1$. All three are self-conjugate with $f(0)<\infty$ and $f''(1)>0$, so none of the three mutual informations is subadditive. The same holds for every symmetric $f$-divergence with $f(0)<\infty$ and $f''(1)>0$. Indeed, if $D_f(P\|Q)=D_f(Q\|P)$ for all binary $P,Q$, put $h(x)=f(x)-xf(1/x)$. Taking $P=(p,1-p)$ and $Q=(q,1-q)$ with $x=p/q<1<y=(1-p)/(1-q)$ gives $(y-1)h(x)+(1-x)h(y)=0$ for all $x<1<y$. Hence $h(x)=C(1-x)$ for some constant $C$, and $f-\frac C2(1-x)$ is self-conjugate, has the same $D_f$ and $f''(1)$, and still has a finite value at $0$.
+\end{example}
+
+\begin{remark}[Unbounded slope of known subadditive generators]\label{rem:AG}
+Every generator known to be subadditive has $f'(\infty)=+\infty$. This holds for $x\log x$, for $(x-1)\log x$, and for the whole class of~\cite[Thm.~1]{AbinGohari2026}. Indeed, there $g=x^2f''$ is concave and nonnegative, so $g'\ge0$ decreases to some $L\ge0$. If $L=0$, then eventually $(g'-\eta)^2\ge\eta^2/4$. The hypothesis of~\cite[Thm.~1]{AbinGohari2026} then gives $-g''\ge\eta^2/(2(2\eta+|\ell|x))$, so $g'\to-\infty$, which is a contradiction. Hence $L>0$, $f''(x)\ge L/(2x)$ for large $x$, and $f'(\infty)=\infty$. Corollary~\ref{cor:bounded} is the first necessary condition in the complementary regime $f'(\infty)<\infty$. This remark is not formally verified.
+\end{remark}
+
+\subsection{Power Divergences}
+
+Let $f_\alpha(x)=(x^\alpha-1)/(\alpha(\alpha-1))$ for $\alpha\notin\{0,1\}$, $f_0=-\log x$ and $f_1=x\log x$. Then $f_\alpha''(1)=1$. Up to an affine term, $f_2$ is $\frac12\chi^2$, $f_{1/2}$ is $2(\sqrt x-1)^2$ and $f_{-1}$ is the Neyman $\chi^2$ generator.
+
+\begin{proposition}\label{prop:power}
+$f_\alpha$ is not subadditive for every $\alpha<\frac{\sqrt5-1}2$ and every $\alpha>1$. ($f_1$ is subadditive.)
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{$0<\alpha<1$.} Here $f_\alpha(0)=\frac1{\alpha(1-\alpha)}$, $f_\alpha'(1)=-\frac1{1-\alpha}$, $f_\alpha''(1)=1$ and $f'_\alpha(\infty)=0$. Inequality \eqref{eq:bounded} becomes $\frac{1}{\alpha(1-\alpha)}-\frac2{1-\alpha}+1\le0$, that is $1-\alpha-\alpha^2\le0$, which fails for $\alpha<\frac{\sqrt5-1}2$. Apply Corollary~\ref{cor:bounded}.
+
+\emph{$\alpha=0$.} By Remark~\ref{rem:KL} the gap equals $I(Y;Z)$, which is positive whenever $Y$ and $Z$ are dependent.
+
+For the remaining cases use the two-atom pair of the proof of Corollary~\ref{cor:bounded}, with $\beta=\frac1{\alpha(\alpha-1)}>0$ and $V=F-2T(A,A)+d$ the violation of \eqref{eq:R}. Since $f_\alpha(x)=\beta(x^\alpha-1)$ and $f_\alpha(x)-xf'_\alpha(x)=-x^\alpha/\alpha-\beta$,
+\begin{align*}
+F&=\beta\big[c^{1-\alpha}\E A^{2\alpha}-c\big]-2\beta\big[\E A^\alpha-1\big],\\
+T(A,A)&=\frac{\E A^{\alpha+1}-\E A^\alpha}{\alpha-1}-d\Big(\frac{\E A^\alpha}{\alpha}+\beta\Big).
+\end{align*}
+
+\emph{$\alpha>1$.} As $\epsilon\to0$ with $s$ fixed, use $\epsilon c\to s^2$ and $\epsilon d\to s^2$. Then $\epsilon^\alpha c^{1-\alpha}\epsilon R^{2\alpha}=s^{2\alpha}(\epsilon c)^{1-\alpha}\to s^2$, $\epsilon^\alpha c^{1-\alpha}(1-\epsilon)b^{2\alpha}=(\epsilon c)^{1-\alpha}\epsilon^{2\alpha-1}(1-\epsilon)b^{2\alpha}\to0$, $\epsilon^\alpha\E A^{\alpha+1}\to s^{\alpha+1}$, $\epsilon^\alpha d\,\E A^\alpha\to s^{\alpha+2}$, and $\epsilon^\alpha c$, $\epsilon^\alpha\E A^\alpha$, $\epsilon^\alpha d\to0$. Hence
+\[
+\lim_{\epsilon\to0}\epsilon^\alpha V=\beta s^2-\frac{2s^{\alpha+1}}{\alpha-1}+\frac{2s^{\alpha+2}}{\alpha},
+\]
+which is positive for small $s$ because $\alpha+1>2$. So \eqref{eq:R} fails.
+
+\emph{$\alpha<0$.} Now $\beta>0$, $f_\alpha\ge-\beta$, and $R>1$ gives $R^\alpha<1$. Also $\epsilon R^{\alpha+1}=s^{\alpha+1}\epsilon^{-\alpha}$, which stays bounded. So $\E A^\alpha$ and $\E A^{\alpha+1}$ are bounded, and $T(A,A)$, $d$, $c$ and $\E f(A)$ are $O(1/\epsilon)$. Since $c\ge s^2/\epsilon$ and $1-\alpha>1$, the bulk term of $F$ is $\beta(1-\epsilon)b^{2\alpha}c^{1-\alpha}\ge\beta(1-\epsilon)b^{2\alpha}(s^2/\epsilon)^{1-\alpha}$. It dominates all other terms, which are bounded below by $-O(1/\epsilon)$. Hence $V\to+\infty$.
+
+In each case Theorem~\ref{thm:main} shows that $f_\alpha$ is not subadditive.
+\end{IEEEproof}
+
+\begin{remark}[Conjectural]\label{rem:conj}
+For $\alpha\in[\frac{\sqrt5-1}2,1)$ the limit used in Corollary~\ref{cor:bounded} is nonpositive, and we know no violation of \eqref{eq:R}. A multistart local search over two- to four-atom pairs, with relative masses down to about $10^{-12}$ and unnormalized values in $[e^{-28},e^{14}]$, found none at $\alpha\in\{0.62,0.65,0.7,0.75,0.9,0.99\}$ after the best point was re-evaluated in $80$-digit arithmetic. As a control, the same search at $\alpha=0.6$ finds violations with $[F-T(A,B)-T(B,A)+d]/d$ close to $(1-\alpha-\alpha^2)/(\alpha(1-\alpha))=\frac16$, the value predicted by the proof of Corollary~\ref{cor:bounded}. The search code is part of the supplementary material. We conjecture that $f_\alpha$ is subadditive exactly for $\alpha\in[\frac{\sqrt5-1}2,1]$. This is evidence, not proof. Violations of \eqref{eq:R} concentrate in extreme regimes, as the proofs above show, and random search is unreliable there.
+\end{remark}
+
+\subsection{Certified Two-State Witnesses}
+
+The proofs above are asymptotic. For use as counterexamples we also record explicit small channels. Let $X\in\{0,1\}$ with $P(X=1)=\epsilon$, let $P(Y=1|X=0)=a$ and $P(Y=1|X=1)=b$, and let $Z$ be a conditionally independent copy of $Y$. Output $1$ is rare and is far more likely under the rare input.
+
+\begin{proposition}[Proved by certified rational and interval arithmetic]\label{prop:table}
+For each row of Table~\ref{tab:witness}, $\If(X;YZ)-\If(X;Y)-\If(X;Z)$ is at least the printed value, which is rounded down. The rows marked exact are rational identities.
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Two-state, two-look witnesses (lower bounds rounded down).}
+\label{tab:witness}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccc}
+\toprule
+Generator $f$ & $\epsilon$ & $a$ & $b$ & gap $\ge$ \\
+\midrule
+$(\sqrt x-1)^2$ & $10^{-2}$ & $7/2970$ & $1/10$ & $3.61\times10^{-6}$ \\
+$\frac12[x\log x-(1+x)\log\frac{1+x}2]$ & $10^{-2}$ & $1/330$ & $1/10$ & $4.00\times10^{-6}$ \\
+$(x-1)^2/(x+1)$ & $10^{-2}$ & $2/495$ & $1/10$ & $2.74\times10^{-5}$ (exact) \\
+$f_{1/4}$ & $10^{-2}$ & $7/2970$ & $1/10$ & $7.33\times10^{-5}$ \\
+$f_{3/5}$ & $10^{-6}$ & $3\cdot10^{-6}$ & $3/100$ & $1.56\times10^{-11}$ \\
+$f_{51/50}$ & $10^{-3}$ & $11/222$ & $1/2$ & $4.16\times10^{-6}$ \\
+$f_{11/10}$ & $10^{-3}$ & $11/222$ & $1/2$ & $7.07\times10^{-5}$ \\
+$f_{3/2}$ & $10^{-3}$ & $11/222$ & $1/2$ & $1.07\times10^{-3}$ \\
+$f_{2}$ & $10^{-3}$ & $11/222$ & $1/2$ & $8.16\times10^{-3}$ (exact) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+Each gap is a finite sum of rational weights times values of $f$ at rational points. These values are enclosed in rigorous intervals with rational endpoints, and the sum is evaluated in interval arithmetic; see Appendix~\ref{app:cert}. For triangular discrimination the exact gap is
+\[
+\tfrac{7425162147022478347651256508397846}{270838924614089153746554339544359030279},
+\]
+and for $f_2$ it is $\frac{644051}{78893472}$.
+\end{IEEEproof}
+
+For triangular discrimination, $\If(X;Y)=\If(X;Z)\approx1.01\times10^{-3}$, so the joint information exceeds the sum of the separate informations by about $1.4\%$. The witnesses are small, but they are not artifacts of a degenerate edge case. They are finite instances of the rare-input mechanism in the proofs of Corollary~\ref{cor:bounded} and Proposition~\ref{prop:power}, and all channels in them are strictly positive.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Subadditivity of mutual $f$-information over product channels is equivalent to a four-atom inequality together with $C^1$ regularity and a second derivative at one. Necessity and sufficiency can both be tested on inputs with at most four states and binary observations. The criterion separates the Kullback--Leibler and Jeffreys generators, which are subadditive, from squared Hellinger, Jensen--Shannon, triangular discrimination, total variation, all hockey-stick divergences, and the power divergences of order $\alpha<\frac{\sqrt5-1}2$ or $\alpha>1$. The last range includes the whole $\Phi$-entropy-subadditive range $(1,2]$. Three questions remain open: whether $f_\alpha$ is subadditive on $[\frac{\sqrt5-1}2,1)$ (Remark~\ref{rem:conj}); whether any subadditive generator has $f'(\infty)<\infty$; and whether two or three atoms suffice in \eqref{eq:R}. The companion question of when strong data processing constants for $D_f$ tensorize is not addressed here.
+
+The finite computations behind Theorem~\ref{thm:corner}, Corollary~\ref{cor:nonsmooth} and Proposition~\ref{prop:table} are certified in exact rational and interval arithmetic by code archived with the supplementary material. A Lean~4 formalization of Lemmas~\ref{lem:rep}--\ref{lem:caratheodory} and Theorem~\ref{thm:main} is in progress; the results of this note are not yet formally verified.
+
+\appendices
+
+\section{Certified Arithmetic for Table~\ref{tab:witness}}\label{app:cert}
+
+All probabilities in Table~\ref{tab:witness} are rational, so every likelihood ratio is an exact rational number. For triangular discrimination and $f_2$, $f$ is rational and the gap is computed exactly. For the other generators, $f(x)$ is enclosed as follows. For a rational power $x^{p/q}$, the rational $x^p$ is scaled by $2^{240q}$, and integer $q$-th roots of its floor and ceiling bracket $x^{p/q}$ to within $2^{-240}$. For $\log x$, exact halving or doubling reduces $x$ to $y\in[\frac34,\frac32]$, and $\log y=2\operatorname{artanh}\frac{y-1}{y+1}$ is summed to $90$ terms. The tail is bounded by $|z|^{181}/(181(1-z^2))$ with $|z|\le\frac15$, and $\log2=2\operatorname{artanh}\frac13$ is enclosed the same way. Products and quotients of nondegenerate intervals are rounded outward to the grid $2^{-240}\mathbb{Z}$. The resulting enclosures of the gaps have width below $10^{-60}$, and their lower endpoints are positive. The printed bounds are those lower endpoints rounded down to three significant digits. The same script verifies the exact arithmetic of Theorem~\ref{thm:corner} ($q$, $A_y$, $m_y$, $L$ and $\E|v|$) and the identity $G_{|x-1|}(t)=t/400$ at $t\in\{\frac13,\frac14,\frac17,\frac1{100},10^{-6}\}$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and cross-checked by independent AI referee agents, and the finite computations were certified in exact rational and interval arithmetic; the Lean~4 formalization of the main results is in progress, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

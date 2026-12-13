@@ -1,0 +1,1799 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Negative Resolution of Ahlswede's Orbital-Codes Question on Every Binary Symmetric Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Orbital codes, Ahlswede's problem, binary symmetric channel, strong converse, permutation groups, wreath products, sphere-packing bound}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Alt}{\mathrm{Alt}}
+\newcommand{\Stab}{\mathrm{Stab}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\Dbin}{D_{\mathrm{bin}}}
+\newcommand{\Esp}{E_{\mathrm{sp}}}
+\newcommand{\Prx}{\Pr\nolimits}
+\emergencystretch=1.5em
+
+\title{Negative Resolution of Ahlswede's Orbital-Codes Question on Every Binary Symmetric Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; foundational algebraic components are
+validated by Lean~4 proofs and an auxiliary numerical inequality is certified in exact rational
+arithmetic, while end-to-end formal verification of the full analytic proof is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/orbital-codes-bsc-converse.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Negative Resolution of Ahlswede's Orbital-Codes Question on the BSC}{Negative Resolution of Ahlswede's Orbital-Codes Question on the BSC}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+In 1987, Rudolf Ahlswede defined an $m$-orbital code as the union of $m$ orbits of words under a
+coordinate-permutation subgroup of the symmetric group and asked two fundamental questions:
+whether $1$-orbital codes can achieve the Shannon capacity of a discrete memoryless channel, and
+what minimal exponential growth rate of $m$ is needed for $m$-orbital codes to reach capacity.
+We answer the first question negatively on every nontrivial binary symmetric channel and establish
+the first unrestricted positive lower bound for the second. Specifically, for every crossover
+probability strictly between $0$ and $1/2$, there exists a strictly positive constant gap below
+capacity such that the optimal decoding success probability of every binary $1$-orbital code at
+or above the resulting rate threshold tends uniformly to zero as the blocklength diverges.
+Consequently, approaching capacity with $m$-orbital codes, or even with disjoint unions of
+$1$-orbital codes drawn from arbitrary distinct permutation groups, requires exponentially many
+orbits. The proof combines a chief-series and Frattini-lift reduction for bounded coordinate
+orbits, an amortized dyadic-halving reduction for general permutation groups, an exact splitting
+and commutator-isolation theorem for alternating wreath quotients, a one-shot code-enlargement
+bound, a three-regime isolated-class analysis via Elias--Bassalygo orbit matching and
+finite-blocklength sphere packing, and a large-distance orbital converse that terminates recursion
+at depth one. We also establish a purely combinatorial rate ceiling for solvable permutation
+orbits that yields a shorter elementary disproof at small crossover probabilities.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Ahlswede's orbital codes, binary symmetric channel, channel capacity, strong converse,
+permutation groups, wreath products, sphere-packing bound, Elias--Bassalygo bound.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{lgebraic} structure in channel coding has long been pursued through symmetries
+that preserve the underlying noise law. Linear block codes achieve the capacity of the binary
+symmetric channel (BSC)~\cite{Elias1955}, yet additive translations depend on an algebraic
+structure on the input alphabet that only special symmetric channels respect. Indeed,
+Ahlswede~\cite{Ahlswede1971} proved that group codes fail to achieve Shannon capacity on general
+discrete memoryless channels (DMCs), even in settings with positive capacity; for Euclidean
+channels, Slepian~\cite{Slepian1965,Slepian1968}, Biglieri and
+Elia~\cite{BiglieriElia1976a,BiglieriElia1976b}, and Forney~\cite{Forney1991} developed
+permutation modulation, group codes, and geometrically uniform codes, while
+Interlando, Palazzo, and Elia~\cite{InterlandoPalazzoElia1996} and Como and
+Fagnani~\cite{ComoFagnani2009} revealed fundamental distance and capacity limitations of
+nonabelian and finite Abelian group codes, respectively.
+
+To bypass alphabet-specific translation symmetries, Ahlswede~\cite{Ahlswede1987} proposed
+studying codes generated solely by coordinate permutations, which leave every discrete memoryless
+channel invariant. Given a finite alphabet $\mathcal{X}$ and blocklength $n$, the symmetric group
+$S_n$ acts on $\mathcal{X}^n$ by permuting coordinates, $(v\sigma)_i = v_{\sigma(i)}$. A code
+$U \subseteq \mathcal{X}^n$ is called \emph{$m$-orbital} if $U = VG = \{v\sigma : v \in V,\,
+\sigma \in G\}$ for some subset $V \subseteq U$ with $|V| = m$ and some subgroup $G \le S_n$.
+Earlier, Ahlswede and Dueck~\cite{AhlswedeDueck1982} showed that capacity-achieving codes meeting
+the random-coding bound on every DMC can be formed as structured \emph{subsets} of an orbit of
+one word generated by $O(n)$ permutations. In~\cite{Ahlswede1987}, Ahlswede asked whether the
+\emph{entire} orbit can be used:
+\begin{enumerate}
+  \item \emph{Question~1:} Do there exist $1$-orbital codes achieving the capacity of a discrete
+  memoryless channel?
+  \item \emph{Question~2:} Believing the answer to Question~1 to be negative, what is the minimal
+  exponential growth rate $\mu^*(W)$ of $m$ such that $m$-orbital codes achieve the capacity
+  $C(W)$?
+\end{enumerate}
+
+Even for the binary symmetric channel $\BSC(p)$ with crossover probability $p \in (0, 1/2)$ and
+Shannon capacity $C(p) = 1 - h_2(p)$, both questions have remained open since 1987. Positive
+rates are easily achieved by binary $1$-orbital codes: mapping each bit $b$ of a capacity-achieving
+binary linear code~\cite{Elias1955} to the pair $(b, 1-b)$ produces a $1$-orbital code under an
+elementary Abelian group of commuting transpositions achieving every rate below $C(p)/2$. On the
+other hand, classical highly symmetric capacity-achieving families such as binary Reed--Muller
+codes~\cite{KudekarEtAl2017,AbbeSandon2023} have permutation automorphism group
+$\mathrm{AGL}(\log_2 n, 2)$ of order only $2^{O(\log^2 n)}$~\cite{MacWilliamsSloane1977}, forcing
+$m \ge 2^{n(C(p)-o(1))}$ and shedding no light on either question. At short lengths, transitive
+permutation groups have also been used computationally to construct binary codes by unions of
+orbits~\cite{LaaksonenOstergard2017}, corresponding to the finite-length side of Question~2.
+
+\subsection{Quantitative Positioning Against Prior Art}\label{sec:prior-art}
+
+To situate our results precisely, we address four structural benchmarks:
+
+\emph{1) Strongest existing results:} Prior to this work, negative capacity results for binary
+permutation-group codes were restricted to special regimes:
+(i)~Slepian's full permutation modulation~\cite{Slepian1965,BiglieriElia1976b} ($G = S_n$) yields
+constant-weight classes of minimum distance $2$, whose BSC error probability is bounded below by
+$p(1-p)$ at every length;
+(ii)~Abelian permutation groups $G$ have regular coordinate constituents of size $s_t$, giving
+per-orbit mutual information at most $\min\{\log_2 s_t, s_t C(p)\}$ and therefore a universal
+Abelian rate ceiling strictly below $\min\{C(p), (\log_2 3)/3\}$;
+(iii)~for distinct columns permuted by $S_m$, the bee-identification model of Tandon, Tan, and
+Varshney~\cite{TandonTanVarshney2019} gives a close-pair error-exponent bound that rules out
+high rates for pure column-permutation arrays at low noise; and
+(iv)~for general group codes over finite alphabets, Ahlswede~\cite{Ahlswede1971} and Como and
+Fagnani~\cite{ComoFagnani2009} established channel-dependent capacity losses for translation-based
+actions, which do not restrict coordinate-permutation actions on the BSC.
+No converse was previously known for general imprimitive, solvable, or coupled coordinate
+permutation groups $G \le S_n$ on $\BSC(p)$, and no unrestricted lower bound $\mu^*(\BSC(p)) > 0$
+existed for Ahlswede's Question~2.
+
+\emph{2) Technical barriers:} Three formidable obstructions blocked prior methods:
+\begin{itemize}
+  \item \emph{Failure of mutual-information converses:} For $G = S_n$ and balanced seed
+  $v \in \{0,1\}^n$ ($\mathrm{wt}(v) = \lfloor n/2 \rfloor$), a uniform input on $vS_n$ satisfies
+  $I(X; Y) \ge n C(p) - \log_2(n+1) - 2$. Thus no single-letter or Fano-type mutual-information
+  inequality can separate arbitrary $1$-orbital codes from $C(p)$.
+  \item \emph{Arbitrary imprimitive hierarchies and couplings:} A general subgroup $G \le S_n$
+  can nest alternating quotients inside wreath hierarchies, couple coordinate orbits of different
+  widths through diagonal or base-to-exterior subgroups, and conceal small-distance moves behind
+  global parity or abelianization constraints.
+  \item \emph{Non-summable nested quotients and iterated index loss:} Naively discarding every
+  alternating quotient of positive rate accumulates unbounded rate loss across nested block
+  levels, whereas passing from an alternating wreath subgroup $N^{(0)} \rtimes A_m$ to the full
+  base $N^m$ on small subsets of blocks incurs the abelianization index $|N/[N,N]|$ repeatedly.
+\end{itemize}
+
+\emph{3) New conceptual and analytical ingredients:} We overcome all three barriers through a
+five-part synthesis:
+\begin{itemize}
+  \item \emph{Bounded-orbit chief-series and Frattini-lift reduction:} Projecting onto the
+  faithful action on per-orbit codeword sets, counting nonabelian chief factors via disjointly
+  marked lifts (which yield exact Cartesian-product subcodes even when the lifts fail to commute
+  in $G$), and lifting the solvable conjugation kernel via the Frattini subgroup reduces all
+  bounded-size coordinate orbits to a uniform solvable strong converse with a rate gap
+  independent of the orbit bound $s$.
+  \item \emph{Amortized dyadic halving with a logarithmic width cutoff:} Using the primitive
+  base-size theorem of Halasi, Liebeck, and Mar\'oti~\cite{HalasiLiebeckMaroti2019} (or, without
+  the Classification of Finite Simple Groups, Babai's combinatorial bounds~\cite{Babai1981,Babai1982}),
+  every non-alternating primitive quotient and every balanced block quotient shrinks orbits by at
+  least half at dyadically summable per-coordinate cost, while alternating diagonal classes of
+  width $B \ge (\log_2 m)^2$ shrink orbits from $m$ to below $\sqrt{m}$ at cost at most
+  $1/\log_2 m$ per coordinate.
+  \item \emph{Exact wreath splitting and commutator isolation:} For any remaining maximum-degree
+  alternating class of width $B < (\log_2 m)^2$, $A_m$-section exclusion on the exterior plus
+  exact wreath splitting and balanced-pair commutator killing extract a pure direct-product
+  subgroup $T_{\mathrm{pure}} \times K \le G$ of index at most $2B!$ (immune to all
+  base-to-exterior couplings).
+  \item \emph{One-shot enlargement in success probability:} Enlarging $T = N^{(0)} \rtimes A_m$
+  to the full wreath product $Q = N \wr S_m$ pays the index $[Q:T] \le 2B!$ \emph{once} via
+  $P_c(wQ) \ge P_c(wT)/(2B!)$, eliminating all global abelianization constraints at once.
+  \item \emph{Depth-one recursion stopping via a large-distance converse:} In the isolated class
+  rate analysis, the sub-logarithmic regime $(\log_2 m)/B \to 0$ forces almost every inner
+  $N$-orbit to have error at most $m^{-1/2}$ and hence minimum distance
+  $\Omega_p(\log_2 m) \gg 3(\log_2 B)^2$. A standalone converse for orbital codes of minimum
+  distance exceeding $3(\log_2 n)^2$ bounds the inner rate strictly below $C(p)$ directly,
+  stopping the recursion at depth one without descending into iterated wreath products.
+\end{itemize}
+
+\emph{4) Sharpness and limitations:} Our theorems establish a uniform strong converse strictly
+below $C(p)$ on every $\BSC(p)$ ($0 < p < 1/2$) and prove $\mu^*(\BSC(p)) \ge g(p) > 0$.
+Because the proof combines non-constructive compactness/subsequence arguments in the isolated
+class rate bound and hierarchical CLT bounds in the solvable converse, the resulting gap $g(p)$
+is strictly positive for every $p \in (0, 1/2)$ but is not numerically tight. Determining the
+exact $1$-orbital capacity and the exact orbit-count exponent $\mu^*(\BSC(p))$ remain open.
+Table~\ref{tab:comparison} summarizes the comparison with prior results.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison of Capacity Converses for Permutation-Generated and Group Codes on $\BSC(p)$}
+\label{tab:comparison}
+\begin{tabular}{@{}p{3.6cm}p{2.9cm}p{3.1cm}p{5.5cm}@{}}
+\toprule
+Code Class & Noise Regime & Rate / Orbit Result & Primary Mechanism / Limitation \\
+\midrule
+Binary linear codes~\cite{Elias1955} & All $p \in (0,1/2)$ & Achieves $C(p)$ & Additive translations; not coordinate permutations \\
+Full symmetric $S_n$~\cite{Slepian1965,BiglieriElia1976b} & All $p \in (0,1/2)$ & $P_e \ge p(1-p)$ & Distance-$2$ transpositions; single group only \\
+Abelian $G \le S_n$ & All $p \in (0,1/2)$ & Rate $< \min\{C(p), \frac{\log_2 3}{3}\}$ & Regular orbit projections; fails for nonabelian $G$ \\
+Bee-ID / column $S_m$~\cite{TandonTanVarshney2019} & Low $p$ & Error exponent bound & Distinct columns under full $S_m$ only \\
+Reed--Muller~\cite{KudekarEtAl2017,AbbeSandon2023} & All $p \in (0,1/2)$ & Achieves $C(p)$, $m \ge 2^{n(C-o(1))}$ & $|\mathrm{AGL}(\log_2 n, 2)| = 2^{O(\log^2 n)}$; gives no $\mu^*$ bound \\
+\textbf{Arbitrary $G \le S_n$ (Thm.~\ref{thm:main})} & \textbf{All $p \in (0,1/2)$} & \textbf{Strong converse $\le C(p) - g(p)$} & \textbf{Unrestricted $1$-orbital codes; resolves Q1 negatively} \\
+\textbf{$m$-orbital codes (Cor.~\ref{cor:q2})} & \textbf{All $p \in (0,1/2)$} & \textbf{$\mu^*(\BSC(p)) \ge g(p) > 0$} & \textbf{First unrestricted exponential orbit-count bound (Q2)} \\
+\textbf{Solvable $G \le S_n$ (Prop.~\ref{prop:solvable-comb})} & \textbf{Combinatorial} & \textbf{Rate $\le 1 - 4096^{-2}$} & \textbf{Pure counting ceiling; elementary small-$p$ bypass} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Summary of Main Results}\label{sec:contributions}
+
+All logarithms in this paper are base $2$ unless written $\ln$. Fix $p \in (0, 1/2)$ and let
+$C(p) = 1 - h_2(p)$, where $h_2(x) = -x\log_2 x - (1-x)\log_2(1-x)$ is the binary entropy
+function. For any nonempty code $U \subseteq \{0,1\}^n$, let $P_e(U)$ denote its minimum average
+decoding error probability over $\BSC(p)^n$ under the uniform message distribution on the distinct
+codewords of $U$, and let $P_c(U) = 1 - P_e(U)$ be the optimal average success probability.
+
+Our first main theorem gives a uniform strong converse strictly below capacity for all binary
+$1$-orbital codes on every nontrivial BSC, settling Ahlswede's Question~1 negatively.
+
+\begin{theorem}[Uniform Strong Converse for $1$-Orbital Codes]\label{thm:main}
+For every $p \in (0, 1/2)$, there exists a constant $g(p) > 0$ such that
+\begin{equation}\label{eq:main-strong-converse}
+  \lim_{n \to \infty}
+  \sup_{\substack{v \in \{0,1\}^n,\; G \le S_n \\ |vG| \ge 2^{n(C(p) - g(p))}}}
+  P_c(vG) = 0.
+\end{equation}
+In particular, binary $1$-orbital codes cannot achieve the capacity $C(p)$ of $\BSC(p)$ for any
+$p \in (0, 1/2)$, answering Ahlswede's Question~1 negatively.
+\end{theorem}
+
+Because the distinct orbits of a single group $G \le S_n$ are pairwise disjoint, revealing the
+orbit index yields an immediate unrestricted lower bound for Ahlswede's Question~2, which in fact
+extends to disjoint unions of $1$-orbital codes generated by arbitrary distinct permutation groups.
+
+\begin{corollary}[Exponential Orbit-Count Lower Bound for Question~2]\label{cor:q2}
+Fix $p \in (0, 1/2)$ and let $g(p) > 0$ be as in Theorem~\ref{thm:main}. For every
+$\mu \in [0, g(p))$ and every sequence of codes $U_n = \bigsqcup_{j=1}^{M_n} v_{n,j} G_{n,j}
+\subseteq \{0,1\}^n$ formed as pairwise disjoint unions of $M_n \le 2^{n(\mu + o(1))}$ binary
+$1$-orbital codes (with arbitrary, possibly distinct groups $G_{n,j} \le S_n$), if
+$\liminf_{n\to\infty} \frac{1}{n}\log_2|U_n| \ge C(p)$, then $P_c(U_n) \to 0$. In particular,
+for Ahlswede's $m$-orbital capacity exponent on $\BSC(p)$,
+\begin{equation}\label{eq:q2-bound}
+  \mu^*(\BSC(p))
+  := \inf\bigl\{\mu \ge 0 : m\text{-orbital codes with } m \le 2^{n(\mu+o(1))}
+  \text{ achieve } C(p)\bigr\}
+  \ge g(p) > 0.
+\end{equation}
+\end{corollary}
+
+A key standalone ingredient of the proof is a uniform rate converse for $1$-orbital codes of
+super-polylogarithmic minimum distance $d_{\min}(vG) > 3(\log_2 n)^2$ (with the convention
+$d_{\min}(\{v\}) = \infty$ for singleton codes).
+
+\begin{theorem}[Large-Distance Orbital Converse]\label{thm:large-dist}
+For every $p \in (0, 1/2)$, there exist constants $a(p) > 0$ and $N_1(p) \in \mathbb{N}$ such
+that every binary $1$-orbital code $vG \subseteq \{0,1\}^n$ with $n \ge N_1(p)$,
+$d_{\min}(vG) > 3(\log_2 n)^2$, and $P_c(vG) \ge 1/2$ satisfies
+\begin{equation}\label{eq:large-dist}
+  \frac{1}{n}\log_2 |vG| \le C(p) - a(p).
+\end{equation}
+\end{theorem}
+
+Finally, we record a purely combinatorial rate bound for solvable permutation orbits that is
+independent of the channel noise and yields a substantially shorter negative resolution of
+Ahlswede's Question~1 for sufficiently small $p > 0$, avoiding the hierarchical central limit
+theorem, the Elias--Bassalygo bound, and the sphere-packing exponent altogether.
+
+\begin{proposition}[Combinatorial Rate Ceiling for Solvable Orbits]\label{prop:solvable-comb}
+For every $n \ge 1$, every solvable permutation group $G \le S_n$, and every $v \in \{0,1\}^n$,
+\begin{equation}\label{eq:solvable-comb}
+  \log_2 |vG| \le n\bigl(1 - 4096^{-2}\bigr).
+\end{equation}
+\end{proposition}
+
+\subsection{Formal and Numerical Verification Scope}\label{sec:verif-scope}
+
+In keeping with contemporary formal-verification practice, the Frattini solvable-lift theorem
+(Lemma~\ref{lem:frattini-lift}), together with foundational sanity properties of binary
+$1$-orbital codes (distance invariance, even Hamming distances, and the distance-$2$ error floor
+$P_e \ge p(1-p)$), have been machine-checked in Lean~4 using only the standard logical axioms,
+and the compact-interval core of our global sphere-packing comparison
+(Lemma~\ref{lem:sp-global}(a)) is certified via zero-floating-point exact rational interval
+arithmetic. All remaining theorems in this manuscript are proved completely and self-containedly
+by analytic arguments; full end-to-end formalization in Lean~4 is left for future work.
+Supplementary verification code is archived at the public repository URL listed in the author
+footnote.
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:prelim} sets notation and proves the elementary comparison inequalities for
+orbital codes (Lemma~\ref{lem:basic}). Section~\ref{sec:bounded} proves the uniform-gap strong
+converse for bounded coordinate orbits (Theorem~\ref{thm:bounded}) via chief-series marking, the
+Frattini solvable lift (Lemma~\ref{lem:frattini-lift}), and the solvable strong converse
+(Proposition~\ref{prop:solvable-converse}). Section~\ref{sec:reduction} develops the amortized
+dyadic-halving reduction (Lemma~\ref{lem:amortized}) and proves the alternating class isolation
+theorem (Theorem~\ref{thm:isolation}). Section~\ref{sec:isolated-rate} proves
+Theorem~\ref{thm:large-dist} and the three-regime isolated full-wreath rate bound
+(Theorem~\ref{thm:isolated-rate}). Section~\ref{sec:main-proofs} assembles the proofs of
+Theorem~\ref{thm:main} and Corollary~\ref{cor:q2}, and presents Proposition~\ref{prop:solvable-comb}
+together with the elementary small-$p$ route (Corollary~\ref{cor:small-p}).
+Section~\ref{sec:conclusion} concludes with open problems. To keep the main exposition focused on
+structural ideas, the self-contained proofs of Proposition~\ref{prop:solvable-converse}
+(solvable strong converse), Lemma~\ref{lem:wreath-split} (exact wreath splitting and subdirect
+diagonal decomposition), and Lemma~\ref{lem:sp-global} (global sphere-packing inequality,
+finite-blocklength converse, and Elias--Bassalygo derivation) are placed in
+Appendices~\ref{app:solvable}--\ref{app:sp-eb}.
+
+\section{Preliminaries, Notation, and Elementary Comparisons}\label{sec:prelim}
+
+Throughout the paper, $0 < p < 1/2$ is a fixed BSC crossover probability. Write
+\begin{align*}
+  C(p) &= 1 - h_2(p), &
+  t &= 1 - 2p \in (0, 1), &
+  Z &= 2\sqrt{p(1-p)} = \sqrt{1-t^2}, \\
+  L &= \log_2(1/Z) > 0, &
+  \delta_0 &= 2p(1-p) = \tfrac{1}{2}Z^2, &
+  x_0 &= 2\delta_0 L = 4p(1-p)L.
+\end{align*}
+Denote by $W^n(y \mid x) = p^{d(x,y)}(1-p)^{n - d(x,y)}$ the transition probability of
+$\BSC(p)^n$, where $d(x, y)$ is the Hamming distance on $\{0,1\}^n$. For $q, r \in (0, 1)$, let
+$\Dbin(q \,\|\, r) = q\log_2(q/r) + (1-q)\log_2((1-q)/(1-r))$ denote the binary Kullback--Leibler
+divergence in bits.
+
+Let $[n] = \{0, 1, \dots, n-1\}$ and let $S_n = \Sym([n])$ be the symmetric group with composition
+$(\phi \circ \psi)(i) = \phi(\psi(i))$. The group $S_n$ acts on $\{0,1\}^n$ on the right by
+coordinate permutation: $(v \circ \sigma)(i) = v(\sigma(i))$. For $v \in \{0,1\}^n$ and
+$G \le S_n$, the \emph{$1$-orbital code} generated by $(v, G)$ is the orbit
+$vG = \{v \circ \sigma : \sigma \in G\} \subseteq \{0,1\}^n$. Every $\sigma \in G$ acts on
+$\{0,1\}^n$ as a Hamming isometry preserving $W^n$, i.e.,
+$W^n(y \circ \sigma \mid x \circ \sigma) = W^n(y \mid x)$.
+
+For any nonempty code $U \subseteq \{0,1\}^n$, the optimal average decoding success probability
+under the uniform prior on $U$ is
+\begin{equation}\label{eq:pc-def}
+  P_c(U) := \max_{D : \{0,1\}^n \to U} \frac{1}{|U|} \sum_{x \in U}
+  \sum_{y : D(y) = x} W^n(y \mid x)
+  = \frac{1}{|U|} \sum_{y \in \{0,1\}^n} \max_{x \in U} W^n(y \mid x),
+\end{equation}
+achieved by maximum-likelihood (ML) decoding, and $P_e(U) = 1 - P_c(U)$. The minimum distance is
+$d_{\min}(U) := \min\{d(x, x') : x, x' \in U,\, x \ne x'\}$ with the convention
+$d_{\min}(\{v\}) = \infty$. For an integer $d \ge 1$, define the binary testing overlap
+\begin{equation}\label{eq:beta-def}
+  \beta_d(p) := \sum_{y \in \{0,1\}^d} \min\bigl\{W^d(y \mid 0^d),\, W^d(y \mid 1^d)\bigr\}.
+\end{equation}
+We collect four elementary comparison tools that are used repeatedly throughout the proof.
+
+\begin{lemma}[Elementary Orbital Code Comparisons]\label{lem:basic}
+Fix $p \in (0, 1/2)$, $v \in \{0,1\}^n$, and $G \le S_n$.
+\begin{enumerate}
+  \item \emph{Subgroup monotonicity and orbit ratios:} For any subgroup $J \le G$,
+  \begin{equation}\label{eq:subgroup-mono}
+    P_c(vG) \le P_c(vJ) \qquad \text{and} \qquad |vG| \le [G : J]\, |vJ|.
+  \end{equation}
+  Moreover, if $K \trianglelefteq G$ is a normal subgroup, then
+  \begin{equation}\label{eq:exact-orbit-ratio}
+    \frac{|vG|}{|vK|} = \bigl[G : K\,\Stab_G(v)\bigr].
+  \end{equation}
+  \item \emph{Cartesian factorization:} If $U = U_1 \times U_2 \subseteq \{0,1\}^{n_1} \times
+  \{0,1\}^{n_2}$ on disjoint coordinate sets, then $P_c(U) = P_c(U_1)\, P_c(U_2)$.
+  \item \emph{Code enlargement:} For arbitrary nonempty codes $U \subseteq V \subseteq \{0,1\}^n$,
+  \begin{equation}\label{eq:enlargement}
+    |U|\, P_c(U) \le |V|\, P_c(V).
+  \end{equation}
+  In particular, for any subgroups $T \le Q \le S_n$ and any $w \in \{0,1\}^n$,
+  \begin{equation}\label{eq:group-enlargement}
+    P_c(wQ) \ge \frac{|wT|}{|wQ|}\, P_c(wT) \ge \frac{P_c(wT)}{[Q : T]}.
+  \end{equation}
+  \item \emph{Pair-distance and disjoint-support product bounds:} If $g \in G$ satisfies
+  $d = d(v, v \circ g) \ge 1$, then
+  \begin{equation}\label{eq:pair-bound}
+    1 - P_c(vG) \ge \frac{1}{2}\beta_d(p) \ge p^d.
+  \end{equation}
+  More generally, if $g_1, \dots, g_k \in G$ have pairwise disjoint coordinate supports and
+  displacements $d_i = d(v, v \circ g_i) \ge 1$, then
+  \begin{equation}\label{eq:product-bound}
+    P_c(vG) \le \prod_{i=1}^{k} \Bigl(1 - \frac{1}{2}\beta_{d_i}(p)\Bigr)
+    \le \exp\!\left(-\frac{1}{2}\sum_{i=1}^{k} \beta_{d_i}(p)\right).
+  \end{equation}
+  Furthermore, $\beta_d(p)$ is non-increasing in $d$ and satisfies
+  \begin{equation}\label{eq:beta-lower}
+    \beta_d(p) \ge \frac{Z^d \sqrt{p/(1-p)}}{d+1}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Let $G = \bigsqcup_{r=1}^{m} J\sigma_r$ be a right-coset decomposition ($m = [G : J]$). If
+$\sigma$ is uniform on $G$, then $X = v \circ \sigma$ is uniform on $vG$ because every codeword
+has exactly $|\Stab_G(v)|$ preimages. Revealing the coset index $r$ to a genie conditions $X$ to
+be uniform on $vJ\sigma_r$, which is a coordinate permutation of $vJ$ and therefore has optimal
+success probability $P_c(vJ\sigma_r) = P_c(vJ)$. Since genie-aided decoding cannot reduce optimal
+success, $P_c(vG) \le \frac{1}{m}\sum_{r=1}^{m} P_c(vJ\sigma_r) = P_c(vJ)$. For the cardinality,
+$|vG| = [G : \Stab_G(v)] = [G : J]\,[J : J \cap \Stab_G(v)] / [\Stab_G(v) : J \cap \Stab_G(v)]
+\le [G : J]\,|vJ|$. When $K \trianglelefteq G$, $K\,\Stab_G(v)$ is a subgroup of $G$ of order
+$|K|\,|\Stab_G(v)| / |K \cap \Stab_G(v)|$, so $|vG|/|vK| = (|G|/|\Stab_G(v)|) /
+(|K|/|K \cap \Stab_G(v)|) = [G : K\,\Stab_G(v)]$.
+
+2) By~\eqref{eq:pc-def}, $|U_1 \times U_2| P_c(U_1 \times U_2) = \sum_{y_1, y_2}
+\max_{x_1 \in U_1, x_2 \in U_2} W^{n_1}(y_1 \mid x_1) W^{n_2}(y_2 \mid x_2) =
+(|U_1| P_c(U_1))(|U_2| P_c(U_2))$.
+
+3) Because $U \subseteq V$, $\max_{x \in U} W^n(y \mid x) \le \max_{x \in V} W^n(y \mid x)$ for
+every $y \in \{0,1\}^n$. Summing over $y$ yields~\eqref{eq:enlargement}, and combining with
+$|wQ| \le [Q : T]|wT|$ from part~1 gives~\eqref{eq:group-enlargement}.
+
+4) For any $x \in vG$ and any $g \in G$ with $d(v, v \circ g) = d \ge 1$, the map $x \mapsto
+x \circ g$ is a bijection on $v\langle g \rangle$ moving every word by distance $d$. For any
+decoder $D$ on $v\langle g \rangle$, the error indicators at $x$ and $x \circ g$ sum to at least
+$1$ on every $y$, so $P(\text{err} \mid x) + P(\text{err} \mid x \circ g) \ge \sum_y
+\min\{W^n(y \mid x), W^n(y \mid x \circ g)\} = \beta_d(p)$ (integrating out the $n-d$ agreeing
+coordinates). Averaging over $x \in v\langle g \rangle$ gives $1 - P_c(v\langle g \rangle) \ge
+\beta_d(p)/2$. Restricting~\eqref{eq:beta-def} to $y \in \{0^d, 1^d\}$ yields $\beta_d(p) \ge
+2p^d$, so $P_c(vG) \le P_c(v\langle g \rangle)$ implies~\eqref{eq:pair-bound}. For pairwise
+disjointly supported $g_1, \dots, g_k \in G$, the subgroup $K = \langle g_1, \dots, g_k \rangle$
+is a direct product $\prod_{i=1}^k \langle g_i \rangle$ whose orbit $vK$ is the Cartesian product
+of the cyclic orbits $v|_{\supp(g_i)} \langle g_i \rangle$ (constant outside
+$\bigcup_i \supp(g_i)$). Parts~1, 2, and the inequality $1 - u \le e^{-u}$
+yield~\eqref{eq:product-bound}. Finally, $\beta_d(p)$ is twice the Bayes error of testing $0^d$
+against $1^d$ under equal priors, hence non-increasing in $d$; keeping only outputs of Hamming
+weight $\lceil d/2 \rceil$ and using $\binom{d}{\lceil d/2 \rceil} \ge 2^d/(d+1)$ gives
+$\beta_d(p) \ge \frac{2^d}{d+1} p^{\lceil d/2 \rceil}(1-p)^{\lfloor d/2 \rfloor} \ge
+\frac{Z^d \sqrt{p/(1-p)}}{d+1}$.
+\end{IEEEproof}
+
+\section{Strong Converse for Bounded Coordinate Orbits}\label{sec:bounded}
+
+When every coordinate orbit of $G \le S_n$ has size at most $s$, naive projection onto coordinate
+orbits gives a rate gap that decays as $O((\log s)/s)$ as $s \to \infty$ (since $S_s$ approaches
+$C(p)$ in mutual information). The crucial requirement for our unrestricted reduction is a
+strong converse whose \emph{rate gap} $\delta/2$ is strictly positive and \emph{independent of}
+$s$, allowing only the additive $O_{s,c,p}(1)$ term to depend on $s$.
+
+\begin{theorem}[Uniform-Gap Converse for Bounded Coordinate Orbits]\label{thm:bounded}
+For every $p \in (0, 1/2)$, there exists $\delta = \delta(p) \in (0, C(p))$ such that for every
+integer $s \ge 1$ and every $c \in (0, 1]$, there exists a constant $C_1(s, c, p) \ge 0$ with
+the following property: for every $n \ge 0$, every $v \in \{0,1\}^n$, and every $G \le S_n$
+whose coordinate orbits all have size at most $s$,
+\begin{equation}\label{eq:bounded-converse}
+  P_c(vG) \ge c \quad \Longrightarrow \quad
+  \log_2 |vG| \le n\Bigl(C(p) - \frac{\delta}{2}\Bigr) + C_1(s, c, p).
+\end{equation}
+\end{theorem}
+
+The proof combines two modular ingredients: a Frattini solvable-lift lemma (formalized in
+Lean~4) and a uniform strong converse for arbitrary solvable permutation groups.
+
+\begin{lemma}[Frattini Solvable Lift]\label{lem:frattini-lift}
+Let $G$ and $H$ be finite groups with $H$ solvable, and let $\varphi : G \to H$ be a surjective
+homomorphism. Then there exists a solvable subgroup $L \le G$ such that $\varphi(L) = H$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mathcal{S} = \{K \le G : \varphi(K) = H\}$, which is nonempty since $G \in \mathcal{S}$,
+and choose $L \in \mathcal{S}$ of minimum order. Let $\psi = \varphi|_L : L \to H$. We claim
+that $\ker \psi$ is contained in the Frattini subgroup $\Phi(L)$ (the intersection of all maximal
+subgroups of $L$). Indeed, if $M < L$ were a maximal subgroup with $\ker \psi \not\le M$, then
+$\langle M, \ker \psi \rangle = L$, whence $\varphi(M) = \psi(M) = \psi(L) = H$, contradicting
+the minimality of $|L|$. Since $L$ is finite, $\Phi(L)$ is nilpotent (by the Frattini argument:
+every Sylow subgroup $P$ of $\Phi(L)$ satisfies $L = \Phi(L) N_L(P) = N_L(P)$, so $P \trianglelefteq
+L$; see~\cite{DixonMortimer1996}), hence $\ker \psi \le \Phi(L)$ is nilpotent and therefore
+solvable. As $L / \ker \psi \cong H$ is also solvable, the extension $L$ is solvable.
+\end{IEEEproof}
+
+\begin{proposition}[Strong Converse for Solvable Permutation Groups]\label{prop:solvable-converse}
+For every $p \in (0, 1/2)$, there exist constants $\delta = \delta(p) \in (0, C(p))$ and
+$S_0 = S_0(p) \ge 1$ such that for every $n \ge 1$, every solvable subgroup $L \le S_n$, every
+$v \in \{0,1\}^n$, and every $\eta > 0$,
+\begin{equation}\label{eq:solvable-converse}
+  P_c(vL) \le \exp\!\left(-\frac{n\eta^2}{2 S_0 L_{\mathrm{llr}}^2}\right)
+  + \frac{2^{n(C(p) - \delta + \eta)}}{|vL|},
+\end{equation}
+where $L_{\mathrm{llr}} := \log_2\frac{1-p}{p}$.
+\end{proposition}
+
+A complete, self-contained proof of Proposition~\ref{prop:solvable-converse} (via hierarchical
+block-chain labels, fixed-weight Pinsker/Donsker--Varadhan divergence, a multi-level pair-product
+central limit theorem, and a $G$-invariant Verd\'u--Han/Hoeffding reference mixture) is given in
+Appendix~\ref{app:solvable}. We now prove Theorem~\ref{thm:bounded}.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:bounded}]
+Let $\delta = \delta(p) \in (0, C(p))$ and $S_0 = S_0(p)$ be given by
+Proposition~\ref{prop:solvable-converse}. Fix $s \ge 1$, $c \in (0, 1]$, and $(n, v, G)$ with
+all coordinate orbits $O_1, \dots, O_r$ of $G$ satisfying $|O_i| \le s$ and $P_c(vG) \ge c$. If
+$n = 0$, \eqref{eq:bounded-converse} holds with any $C_1 \ge 0$, so assume $n \ge 1$.
+
+\emph{Step~1: Faithful action on projected codeword sets.} For each orbit $O_i$, let
+$U_i := \{(v \circ g)|_{O_i} : g \in G\} \subseteq \{0,1\}^{O_i}$ be the projected $G$-orbit on
+$O_i$, and let $\pi_i : G \to \Sym(U_i)$ be the induced right action $\pi_i(g)(u) = u \circ
+g|_{O_i}$. Set $\Pi := (\pi_1, \dots, \pi_r) : G \to \prod_{i=1}^{r} \Sym(U_i)$ and
+$F := \Pi(G)$. Since $\pi_i$ factors through the restriction $G \to G^{O_i} \le \Sym(O_i)$,
+each factor image satisfies $|\pi_i(F)| = |\pi_i(G)| \le |O_i|! \le s!$. Moreover, because
+$v \circ g$ is completely determined by $\Pi(g)$, every subgroup $H_0 \le F$ and every lift
+$L_0 \le G$ with $\Pi(L_0) = H_0$ produce the identical code $vL_0 = vH_0$.
+
+\emph{Step~2: Chief-series marking and supported lifts.} Fix a chief series
+$1 = F_0 \triangleleft F_1 \triangleleft \cdots \triangleleft F_\ell = F$ (each $F_j \trianglelefteq
+F$ with $F_j/F_{j-1}$ a minimal normal subgroup of $F/F_{j-1}$). Consider any nonabelian chief
+factor $M/L = F_j/F_{j-1}$. Call orbit $i \in \{1, \dots, r\}$ \emph{marked} for $M/L$ if
+$\pi_i(M) \ne \pi_i(L)$, and let $S(M/L) \subseteq \{1, \dots, r\}$ be its set of marked orbits.
+\begin{itemize}
+  \item At every marked orbit $i \in S(M/L)$, the $F$-equivariant surjection $\bar{\pi}_i :
+  M/L \to \pi_i(M)/\pi_i(L)$ has kernel $\ker\bar{\pi}_i \trianglelefteq F/L$ strictly smaller
+  than $M/L$, so by chief minimality $\bar{\pi}_i$ is an isomorphism. In particular,
+  $|M/L| \le |\pi_i(F)| \le s!$ and $|\Aut(M/L)| \le (s!)!$.
+  \item Along the series, each mark at orbit $i$ multiplies $|\pi_i(F_j)|$ by $|M/L| \ge 2$
+  (in fact $\ge 60$), so each orbit $i$ receives at most $\log_2(s!)$ marks in total.
+  \item At every unmarked orbit $i \notin S(M/L)$, $\pi_i(M) = \pi_i(L)$, so
+  $M \cap \ker\pi_i$ surjects onto $M/L$. Because $M/L$ is a nonabelian chief factor, its
+  commutator subgroup $[M/L, M/L]$ is nontrivial and characteristic in $M/L$, hence normal in
+  $F/L$, so $[M/L, M/L] = M/L$. Whenever $A, B \trianglelefteq M$ both surject onto $M/L$, their
+  commutator $[A, B] \le A \cap B$ surjects onto $[M/L, M/L] = M/L$. By induction over the
+  unmarked set $U = \{1, \dots, r\} \setminus S(M/L)$, the intersection
+  $K_U := \bigcap_{i \in U}(M \cap \ker\pi_i)$ (taking $K_\varnothing = M$) surjects onto
+  $M/L \ne 1$.
+\end{itemize}
+Pick $f \in K_U \setminus \{1\}$. Since $F$ acts faithfully on $\prod_i U_i$, there exists
+$i_0 \in S(M/L)$ such that $\pi_{i_0}(f) \ne \id_{U_{i_0}}$ (in particular $S(M/L) \ne \varnothing$).
+Choose $u = v|_{O_{i_0}} \circ g_0|_{O_{i_0}} \in U_{i_0}$ moved by $\pi_{i_0}(f)$ (for some
+$g_0 \in G$), let $\tilde{f} \in G$ be any preimage of $f$ under $\Pi$, and set
+$h := g_0 \circ \tilde{f} \circ g_0^{-1} \in G$. Then $h$ moves $v|_{O_{i_0}}$ (since
+$v|_{O_{i_0}} \circ h|_{O_{i_0}} = (u \circ \tilde{f}|_{O_{i_0}}) \circ g_0^{-1}|_{O_{i_0}}
+\ne v|_{O_{i_0}}$), while for every unmarked $i \in U$, $\pi_i(h) = \pi_i(g_0)\,\id_{U_i}\,
+\pi_i(g_0)^{-1} = \id_{U_i}$.
+
+\emph{Step~3: Bounding the number of nonabelian chief factors.} Fix an integer $D \ge 1$ to be
+chosen below. Let $S_1, \dots, S_k$ be a maximal pairwise disjoint collection of marked sets of
+size $|S_t| \le D$, with corresponding lifts $h_1, \dots, h_k \in G$, and put
+$H := \langle h_1, \dots, h_k \rangle \le G$. Even though $h_1, \dots, h_k$ need not commute in
+$G$ (they may permute coordinates inside unmarked orbits $O_i$ while fixing every word in $U_i$),
+their images $\Pi(h_1), \dots, \Pi(h_k)$ act on pairwise disjoint factor sets $S_1, \dots, S_k$
+in $\prod_i \Sym(U_i)$ and therefore commute. Consequently, for any word $w = \prod_q
+h_{t_q}^{\epsilon_q} \in H$, the restriction $(v \circ w)|_{O_i}$ depends solely on $\pi_i(w)$,
+which equals $\pi_i(h_t)^{e_t}$ for $i \in S_t$ (with $e_t = \sum_{t_q = t} \epsilon_q$) and
+$\id_{U_i}$ for $i \notin \bigcup_{t=1}^k S_t$. Writing $\Omega(S_t) := \bigcup_{i \in S_t} O_i$,
+the orbit $vH$ is therefore the \emph{exact} Cartesian product
+\[
+  vH = A_1 \times \cdots \times A_k \times \bigl\{v|_{\text{rest}}\bigr\},
+  \qquad A_t := v|_{\Omega(S_t)} \langle h_t \rangle.
+\]
+Since $|\Omega(S_t)| \le sD$ and $h_t$ moves $v|_{\Omega(S_t)}$, Lemma~\ref{lem:basic}(1, 2, 4)
+implies
+\[
+  c \le P_c(vG) \le P_c(vH) = \prod_{t=1}^{k} P_c(A_t)
+  \le \bigl(1 - p^{sD}\bigr)^k \le \exp\bigl(-k p^{sD}\bigr),
+\]
+whence $k \le p^{-sD} \ln(1/c)$. By maximality, every marked set of size at most $D$ intersects
+$\bigcup_{t=1}^k S_t$, which contains at most $kD$ orbits. Since each orbit receives at most
+$\log_2(s!)$ marks, the number of nonabelian chief factors with $|S(M/L)| \le D$ is at most
+$k D \log_2(s!) \le D p^{-sD} \ln(1/c) \log_2(s!)$. Meanwhile, the number of nonabelian chief
+factors with $|S(M/L)| > D$ is at most $(r \log_2(s!))/D \le (n \log_2(s!))/D$.
+
+\emph{Step~4: Solvable conjugation kernel and Frattini lift.} Let $H_0 \trianglelefteq F$ be the
+kernel of the conjugation action of $F$ on all nonabelian chief factors $M/L$ of the series.
+Intersecting the series with $H_0$ gives a normal series $1 = (F_0 \cap H_0) \triangleleft \cdots
+\triangleleft (F_\ell \cap H_0) = H_0$ whose successive quotients embed in $F_j/F_{j-1}$. When
+$F_j/F_{j-1}$ is abelian, the quotient is abelian; when $F_j/F_{j-1}$ is nonabelian, $H_0$ acts
+trivially on it by conjugation, so the image of $F_j \cap H_0$ lies in the center $Z(F_j/F_{j-1})$,
+which is trivial by chief minimality (as $Z(F_j/F_{j-1}) \trianglelefteq F/F_{j-1}$ is proper).
+Thus $H_0$ is solvable. Each nonabelian chief factor contributes at most $\log_2|\Aut(M/L)| \le
+\log_2((s!)!)$ bits to $\log_2[F : H_0]$. Choosing
+\[
+  D := \max\!\left\{1,\; \left\lceil \frac{4 \log_2(s!)\, \log_2((s!)!)}{\delta} \right\rceil\right\}
+\]
+gives
+\begin{equation}\label{eq:F-H0-index}
+  \log_2 [F : H_0]
+  \le \frac{n\delta}{4} + C_0(s, c, p),
+  \qquad
+  C_0(s, c, p) := D p^{-sD} \ln(1/c) \log_2(s!) \log_2((s!)!).
+\end{equation}
+Applying Lemma~\ref{lem:frattini-lift} to the surjection $\Pi|_{\Pi^{-1}(H_0)} : \Pi^{-1}(H_0)
+\to H_0$ produces a solvable subgroup $L_0 \le G$ with $\Pi(L_0) = H_0$. Then $vL_0 = vH_0$,
+$|vG| = |vF| \le [F : H_0]\, |vH_0| = [F : H_0]\, |vL_0|$, and by Lemma~\ref{lem:basic}(1),
+$P_c(vL_0) \ge P_c(vG) \ge c$.
+
+\emph{Step~5: Applying Proposition~\ref{prop:solvable-converse}.} Put $\eta = \delta/4$ in
+Proposition~\ref{prop:solvable-converse} and let
+$N_0(c, p) := \lceil \frac{32 S_0 L_{\mathrm{llr}}^2}{\delta^2} \ln(2/c) \rceil$.
+If $n \ge N_0(c, p)$, then $\exp(-n\eta^2/(2 S_0 L_{\mathrm{llr}}^2)) \le c/2$, so
+\eqref{eq:solvable-converse} yields $c/2 \le 2^{n(C(p) - 3\delta/4)}/|vL_0|$, i.e.,
+$\log_2|vL_0| \le n(C(p) - 3\delta/4) + \log_2(2/c)$. If $n < N_0(c, p)$, then trivially
+$\log_2|vL_0| \le n < N_0(c, p)$. Combining with~\eqref{eq:F-H0-index} establishes
+\eqref{eq:bounded-converse} for all $n \ge 0$ with
+$C_1(s, c, p) := C_0(s, c, p) + \max\{\log_2(2/c),\, N_0(c, p)\}$.
+\end{IEEEproof}
+
+\section{Amortized Group Reduction and Wreath Isolation}\label{sec:reduction}
+
+We now reduce an arbitrary permutation group $G \le S_n$ either to bounded coordinate orbits or
+to an isolated alternating wreath class. Throughout this section and the remainder of the paper,
+fix an integer threshold $S \ge 1024$. Observe two numerical consequences of $S \ge 1024$:
+\begin{enumerate}
+  \item $S > 25^2 = 625$, so for every $m > S$, $\max(\sqrt{m}, 25) = \sqrt{m}$;
+  \item for every $m > S$, $m \ge 4(\log_2 m)^2$ (at $m = 1024$, $4(\log_2 m)^2 = 400 < 1024$,
+  and $\frac{d}{dm}[m - 4(\log_2 m)^2] = 1 - \frac{8\log_2 m}{m\ln 2} > 0$ for $m \ge 1024$).
+\end{enumerate}
+
+Given a current group $G_{\mathrm{cur}}$ acting on a coordinate set $\Omega$, decompose $\Omega$
+into the coordinate orbits of $G_{\mathrm{cur}}$. On each orbit $O$ of size $u = |O| \ge 2$,
+choose a coarsest proper $G_{\mathrm{cur}}$-invariant partition of $O$ into $m \ge 2$ blocks of
+size $b \ge 1$ (so $u = mb$). Because the partition is coarsest, the induced block action
+$\pi_O(G_{\mathrm{cur}}) \le S_m$ is primitive (taking $b = 1$ if $G_{\mathrm{cur}}^O$ is already
+primitive), and $G_{\mathrm{cur}}^O$ embeds in the wreath product $S_b \wr S_m$. Call an orbit
+$O$ \emph{inactive} if $u = 1$ or $\max(m, b) \le S$ (in which case $|O| = mb \le S^2$), and
+\emph{active} otherwise (so $u = mb > S$).
+
+Whenever an active orbit exists, consider the following two types of \emph{halving steps}:
+\begin{itemize}
+  \item \textbf{Type~(H1):} Some active orbit $O$ satisfies $m \le b^2$. Pass to
+  $\ker(\pi_O : G_{\mathrm{cur}} \to S_m)$.
+  \item \textbf{Type~(H2):} Some active orbit $O$ satisfies $m > b^2$ and
+  $\pi_O(G_{\mathrm{cur}}) \not\supseteq A_m$. Pass to $\ker(\pi_O : G_{\mathrm{cur}} \to S_m)$.
+\end{itemize}
+When neither (H1) nor (H2) applies and at least one active orbit remains, every active orbit has
+$m > b^2$, $m > S \ge 1024$ (since $\max(m, b) > S$ and $b < \sqrt{m}$), and
+$\pi_O(G_{\mathrm{cur}}) \in \{A_m, S_m\}$. Let $m$ be the \emph{maximum} block degree among all
+active orbits, and let $\mathcal{O}_m$ be the collection of active orbits of degree $m$. By the
+subdirect diagonal decomposition of products of nonabelian simple groups
+(Lemma~\ref{lem:subdirect} in Appendix~\ref{app:wreath}), the derived subgroup of the joint
+block action of $G_{\mathrm{cur}}$ on $\mathcal{O}_m$ is a direct product of diagonal copies of
+$A_m$, partitioning $\mathcal{O}_m$ into \emph{diagonal classes}. Within each diagonal class
+$\mathcal{C}$ consisting of orbits $O_1, \dots, O_r$ of block widths $b_1, \dots, b_r$ (each
+$b_i < \sqrt{m}$), because $m \ge 7$ implies $\Aut(A_m) = S_m$ and $C_{S_m}(A_m) = 1$, relabeling
+the $m$ blocks of each $O_i$ makes the \emph{entire} top action $\pi_{\mathcal{C}} :
+G_{\mathrm{cur}} \to S_m$ simultaneous across all orbits in $\mathcal{C}$ (see
+Appendix~\ref{app:wreath}). Merging the $j$-th blocks across $O_1, \dots, O_r$ views
+$\Omega_1 := \bigcup_{i=1}^r O_i$ as $m$ blocks of total width $B := \sum_{i=1}^r b_i$ with
+projection $P := G_{\mathrm{cur}}^{\Omega_1} \le S_B \wr S_m$.
+\begin{itemize}
+  \item \textbf{Type~(T):} If some maximum-degree diagonal class $\mathcal{C}$ has
+  $B \ge (\log_2 m)^2$, pass to $\ker(\pi_{\mathcal{C}} : G_{\mathrm{cur}} \to S_m)$.
+\end{itemize}
+
+\begin{lemma}[Amortized Dyadic Halving and Simultaneous-Top Charges]\label{lem:amortized}
+Fix $S \ge 1024$. Starting from any $G \le S_n$, consider any sequence of reductions consisting
+of steps of Types~(H1), (H2), (T), arbitrary other subgroup restrictions, and arbitrary removals
+of subsets of coordinates (recomputing coordinate orbits after every step). Suppose each step of
+Type~(H1), (H2), or~(T) charges its log-index $\log_2[G_{\mathrm{cur}} : G_{\mathrm{next}}]$
+equally across the coordinates of the affected orbit $O$ or class $\Omega_1$, and suppose
+further that any additional step on a maximum-degree class $\Omega_1$ ($m > S$, $b_i < \sqrt{m}$)
+that passes to $\ker(\pi_{\mathcal{C}})$ with orbit-size loss at most $1$ bit charges
+$\frac{1}{mB} \le \frac{1}{\log_2 m}$ per coordinate of $\Omega_1$. Then the total cumulative
+charge accrued by every coordinate $x \in [n]$ is strictly less than
+\begin{equation}\label{eq:charge-bound}
+  \varepsilon_{\mathrm{ch}}(S) := \frac{7 \log_2 S}{S^{1/3}} + \frac{2}{\log_2 S},
+\end{equation}
+which tends to $0$ as $S \to \infty$.
+\end{lemma}
+
+\begin{IEEEproof}
+First bound the single-step per-coordinate charge:
+\begin{itemize}
+  \item \emph{Type~(H1):} Since $u = mb \le b^3$, $b \ge u^{1/3}$. Using $\log_2(m!) \le
+  m\log_2 m$, the cost per coordinate of $O$ is
+  $\frac{\log_2|\pi_O(G_{\mathrm{cur}})|}{mb} \le \frac{\log_2 m}{b} \le \frac{\log_2 u}{u^{1/3}}$.
+  \item \emph{Type~(H2):} Here $m > S \ge 1024 > 25^2$ and $\pi_O(G_{\mathrm{cur}}) \le S_m$ is
+  primitive omitting $A_m$. By Halasi, Liebeck, and Mar\'oti~\cite[Cor.~1.3]{HalasiLiebeckMaroti2019},
+  $\pi_O(G_{\mathrm{cur}})$ has a base of size at most $\max(\sqrt{m}, 25) = \sqrt{m}$, whence
+  $|\pi_O(G_{\mathrm{cur}})| \le m^{\sqrt{m}}$ and the cost per coordinate is
+  \[
+    \frac{\sqrt{m}\log_2 m}{mb} = \frac{\log_2 m}{\sqrt{b}\sqrt{mb}} \le \frac{\log_2 u}{\sqrt{u}}
+    \le \frac{\log_2 u}{u^{1/3}}.
+  \]
+  \item \emph{Type~(T):} Here $\log_2|\pi_{\mathcal{C}}(G_{\mathrm{cur}})| \le m\log_2 m$, so
+  the cost per coordinate of $\Omega_1$ is at most $\frac{\log_2 m}{B} \le \frac{1}{\log_2 m}$.
+\end{itemize}
+
+Now fix any coordinate $x \in [n]$. Under subgroup restrictions and coordinate removals, the size
+of the coordinate orbit of $x$ never increases. Suppose $x$ is charged by steps of Type~(H1) or
+(H2) at orbit sizes $u_1 > u_2 > \cdots > u_r > S$. After each such step on an orbit of size
+$u_j = m_j b_j$ ($m_j \ge 2$), the new orbit of $x$ lies inside its old block of size
+$b_j = u_j / m_j \le u_j / 2$, so $u_{j+1} \le u_j / 2$. Hence $u_j \ge 2^{r-j} u_r > 2^{r-j} S$
+for all $1 \le j \le r$. Since $f(u) = (\log_2 u)/u^{1/3}$ is strictly decreasing for
+$u > e^3$ and $S \ge 1024 > e^3$, putting $k = r - j$ yields a total (H1)+(H2) charge on $x$
+strictly less than
+\[
+  \sum_{k=0}^{\infty} \frac{\log_2(2^k S)}{(2^k S)^{1/3}}
+  = \frac{\log_2 S}{S^{1/3}} \sum_{k=0}^{\infty} 2^{-k/3}
+  + \frac{1}{S^{1/3}} \sum_{k=0}^{\infty} k\, 2^{-k/3}.
+\]
+Because $(4/5)^3 = 64/125 > 1/2$, we have $2^{-1/3} < 4/5$, so $\sum_{k=0}^{\infty} 2^{-k/3} < 5$
+and $\sum_{k=0}^{\infty} k\,2^{-k/3} < (4/5)/(1/5)^2 = 20$. Using $\log_2 S \ge 10$ gives
+$5\log_2 S + 20 \le 7\log_2 S$, so the total halving charge on $x$ is strictly less than
+$(7\log_2 S)/S^{1/3}$.
+
+Similarly, suppose $x$ receives simultaneous-top charges (of Type~(T) or the $1$-bit top-kernel
+step) at degrees $m_1 > m_2 > \cdots > m_q > S$. After step $j$, $x$'s new orbit lies inside its
+old block of size $b_j < \sqrt{m_j}$, so $m_{j+1} \le b_j < \sqrt{m_j}$ and hence
+$\log_2 m_{j+1} < \frac{1}{2}\log_2 m_j$. Therefore $\log_2 m_{q-k} > 2^k \log_2 S$ for
+$0 \le k \le q-1$, and the total simultaneous-top charge on $x$ is at most
+$\sum_{k=0}^{q-1} (2^k \log_2 S)^{-1} < 2/\log_2 S$. Adding both bounds yields
+\eqref{eq:charge-bound}.
+\end{IEEEproof}
+
+\begin{remark}[Eliminating the Classification of Finite Simple Groups]\label{rem:cfsg-free}
+The base-size bound of Halasi, Liebeck, and Mar\'oti~\cite[Cor.~1.3]{HalasiLiebeckMaroti2019}
+used in Type~(H2) relies on the Classification of Finite Simple Groups (CFSG). Replacing it by
+Babai's completely elementary, CFSG-free primitive-group order bounds---$\log_2|H| <
+4\sqrt{m}\ln^2 m / \ln 2$ for uniprimitive groups~\cite{Babai1981} and
+$\log_2|H| \le \exp(c\sqrt{\ln m})$ for doubly transitive groups omitting
+$A_m$~\cite{Babai1982}---changes the per-coordinate Type~(H2) charge to $O((\log_2 u)^2/\sqrt{u})$,
+which remains dyadically summable above $S$. Because Proposition~\ref{prop:solvable-converse}
+uses only solvable primitive groups (handled elementarily in Appendix~\ref{app:solvable}), every
+theorem in this paper holds completely independently of CFSG.
+\end{remark}
+
+We next isolate any remaining maximum-degree diagonal class of width $B < (\log_2 m)^2$. We first
+state the exact wreath splitting and sandwich lemma, proved self-containedly in
+Appendix~\ref{app:wreath}. Write elements of $S_B \wr S_m$ acting on $[m] \times [B]$ as
+$(h_0, \dots, h_{m-1}; \pi)$ mapping $(i, a) \mapsto (\pi(i), h_i(a))$, let $e_i(h) \in (S_B)^m$
+act as $h$ on block $i$ and $\id$ elsewhere, and let $\diag(\pi) = (\id, \dots, \id; \pi)$.
+
+\begin{lemma}[Exact Wreath Splitting and Sandwich]\label{lem:wreath-split}
+Let $P \le S_B \wr S_m$ be any subgroup (not necessarily transitive on $[m]\times[B]$) with
+$B \ge 2$, $m \ge 4B$, and block projection $\pi(P) \supseteq A_m$. Set $P^+ := \pi^{-1}(A_m)$
+and $K_{\mathrm{base}} := P^+ \cap (S_B)^m$. Then there exists $D \in (S_B)^m$ (independent
+coordinate relabelings within each block) such that, replacing $P$ by $D^{-1} P D$, we have
+$\diag(A_m) \le P^+$ and there exist subgroups $N \trianglelefteq H \le S_B$ satisfying
+\begin{equation}\label{eq:wreath-sandwich}
+  T := N^{(0)} \rtimes \diag(A_m) \le P^+ \le \bigl(\Delta(H)\cdot N^m\bigr) \rtimes \diag(A_m),
+\end{equation}
+where $N^{(0)} := \{(n_0, \dots, n_{m-1}) \in N^m : n_0 n_1 \cdots n_{m-1} \in [N, N]\}$ and
+$\Delta(H) := \{(h, \dots, h) : h \in H\}$. Moreover, putting $Q := N \wr S_m$, we have
+$T \le P$, $T \le Q$, and
+\begin{equation}\label{eq:wreath-indices}
+  [P : T] \le 2 B!, \qquad [Q : T] = 2\,[N : [N, N]] \le 2 B!.
+\end{equation}
+For $B = 1$, the same statements hold trivially with $N = \{1\}$, $T = A_m$, and $Q = S_m$.
+\end{lemma}
+
+\begin{theorem}[Alternating Class Isolation]\label{thm:isolation}
+Fix $S \ge 1024$ and let $G$ act on a coordinate set $\Omega$ such that no step of Type~(H1),
+(H2), or~(T) applies and at least one active orbit remains. Let $\Omega_1 \subseteq \Omega$ be a
+maximum-degree diagonal class, with block degree $m > S$ and total width $B < (\log_2 m)^2$, and
+write $\Omega_{\mathrm{ext}} := \Omega \setminus \Omega_1$, $P := G^{\Omega_1} \le S_B \wr S_m$,
+$K := \ker(G \to P)$, $K_{\mathrm{ext}} := \ker(G \to G^{\Omega_{\mathrm{ext}}})$, and
+$J := (K_{\mathrm{ext}})^{\Omega_1} \trianglelefteq P$. Then $m \ge 4B$, and after the
+within-block relabeling of Lemma~\ref{lem:wreath-split} on $\Omega_1$, the subgroup $T = N^{(0)}
+\rtimes \diag(A_m) \le P$ satisfies $T \le J$. Consequently, letting
+$T_{\mathrm{pure}} := \{(t, \id_{\Omega_{\mathrm{ext}}}) : t \in T\} \le K_{\mathrm{ext}} \le G$,
+we have the internal direct product
+\begin{equation}\label{eq:direct-isolation}
+  T_{\mathrm{pure}} \times K \le G, \qquad [G : T_{\mathrm{pure}} \times K] = [P : T] \le 2 B!.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Since $m > S \ge 1024$ and $B < (\log_2 m)^2$, we have $m \ge 4(\log_2 m)^2 > 4B$, so
+Lemma~\ref{lem:wreath-split} applies to $P$ (for $B = 1$, $T = A_m \le P \le S_m$).
+
+\emph{Step~1: $\pi(J) \supseteq A_m$.} Let $\mathcal{C}_1, \mathcal{C}_2, \dots, \mathcal{C}_q$
+be all diagonal classes of active orbits of maximum degree $m$, with $\mathcal{C}_1$ occupying
+$\Omega_1$. Let $G_1 \trianglelefteq G$ be the kernel of the joint block action of $G$ on
+$\mathcal{C}_2, \dots, \mathcal{C}_q$. Because the derived group of the joint top action on
+$\mathcal{C}_1, \dots, \mathcal{C}_q$ is a direct product $\prod_{\ell=1}^q D_\ell$ with
+$D_\ell \cong A_m$, we still have $\pi_{\mathcal{C}_1}(G_1) \supseteq A_m$. Now inspect the
+image $E_1 := G_1^{\Omega_{\mathrm{ext}}}$ on the exterior coordinates. Every orbit $O$ of $G$ in
+$\Omega_{\mathrm{ext}}$ falls into one of three categories:
+(i)~$O$ lies in $\mathcal{C}_2 \cup \cdots \cup \mathcal{C}_q$, where $G_1$ fixes all blocks and
+hence acts inside $(S_b)^m$ with $b < \sqrt{m} < m$;
+(ii)~$O$ is an active orbit of degree $m' < m$ and width $b' < \sqrt{m'} < m$, so $G_1^O$ embeds
+in $S_{b'} \wr S_{m'}$;
+(iii)~$O$ is inactive, so either $|O| = 1$ or $G_1^O$ embeds in $S_{b'} \wr S_{m'}$ with
+$m', b' \le S < m$.
+In every case, $E_1$ embeds in a finite iterated extension and direct product of symmetric groups
+$S_k$ with $k < m$, each having order $|S_k| \le (m-1)! < m!/2 = |A_m|$ (since $m \ge 5$).
+Recall that a \emph{section} of a group is a quotient of a subgroup, and that the property of
+having no section isomorphic to a given simple group $A_m$ is preserved under subgroups,
+extensions, and direct products (if $M \trianglelefteq R$ and $U/V \cong A_m$ with $V \trianglelefteq
+U \le R$, then $(U \cap M)V/V \trianglelefteq U/V$ is either trivial, yielding an $A_m$-section in
+$R/M$, or equals $U/V$, yielding an $A_m$-section in $M$). Hence $E_1$ has no $A_m$-section.
+Since $G_1 \cap K_{\mathrm{ext}} = \ker(G_1 \to E_1)$, the quotient
+$\pi_{\mathcal{C}_1}(G_1) / \pi_{\mathcal{C}_1}(G_1 \cap K_{\mathrm{ext}})$ is a quotient of
+$E_1$ and therefore has no $A_m$-section; as $A_m$ is simple and lies in
+$\pi_{\mathcal{C}_1}(G_1)$, we obtain $\pi(J) \supseteq \pi_{\mathcal{C}_1}(G_1 \cap
+K_{\mathrm{ext}}) \supseteq A_m$.
+
+\emph{Step~2: $\diag(A_m) \le J$.} Put $K_{\mathrm{base}} := P \cap (S_B)^m$. In the quotient
+$P/J$, the normal subgroup $(K_{\mathrm{base}} J)/J$ is a quotient of $K_{\mathrm{base}} \le
+(S_B)^m$ (which has no $A_m$-section because $B < m$), and the quotient $P/(K_{\mathrm{base}} J)$
+is a quotient of $\pi(P)/\pi(J)$, which has order at most $[S_m : A_m] = 2$ and hence no
+$A_m$-section. Therefore $P/J$ has no $A_m$-section, which forces $\diag(A_m) \le J$.
+
+\emph{Step~3: $N^{(0)} \le J$ via commutator killing.} If $B = 1$, then $N = \{1\}$ and
+$T = A_m \le J$ is already proved. For $B \ge 2$, take any $x \in N$, so
+$u := e_0(x) e_1(x^{-1}) \in N^{(0)} \le P$. Since $m \ge 4B \ge 8$, the pure $3$-cycle
+$\sigma := \diag((0\,2\,3))$ lies in $\diag(A_m) \le J$. Because $J \trianglelefteq P$, the
+commutator $u^{-1} \circ \sigma^{-1} \circ u \circ \sigma$ lies in $J$. Evaluating block by
+block (right-to-left composition): on block~$0$, $\sigma$ sends $0 \to 2$ where $u$ acts as
+$\id$, $\sigma^{-1}$ returns $2 \to 0$, and $u^{-1}$ applies $x^{-1}$; on block~$1$, $\sigma$
+fixes $1$, so $u^{-1}$ cancels $u$; on block~$2$, $\sigma$ sends $2 \to 3$, $u$ fixes $3$,
+$\sigma^{-1}$ returns $3 \to 2$, and $u^{-1}$ fixes $2$; on block~$3$, $\sigma$ sends $3 \to 0$,
+$u$ applies $x$, $\sigma^{-1}$ sends $0 \to 3$, and $u^{-1}$ fixes $3$; all other blocks are
+fixed pointwise. Thus $u^{-1} \circ \sigma^{-1} \circ u \circ \sigma = e_0(x^{-1}) e_3(x) \in J$.
+Conjugating by $\diag(A_m) \le J$ yields $e_i(x) e_j(x^{-1}) \in J$ for all distinct $i, j$ and
+all $x \in N$. For any $x, y \in N$, the commutator $[e_0(x)e_1(x^{-1}),\, e_0(y)e_2(y^{-1})] =
+e_0([x, y])$ lies in $J$, so $[N, N]^m \le J$ by $\diag(A_m)$-conjugation, and successive
+cancellation (as in Lemma~\ref{lem:wreath-split}, Step~3) shows that these elements generate all
+of $N^{(0)}$. Hence $T = N^{(0)} \rtimes \diag(A_m) \le J$.
+
+\emph{Step~4: Direct product.} Let $\rho : G \to P$ be restriction to $\Omega_1$, with
+$\ker\rho = K$. Since $T \le J = \rho(K_{\mathrm{ext}})$, every $t \in T$ has a unique lift
+$(t, \id_{\Omega_{\mathrm{ext}}}) \in K_{\mathrm{ext}} \le G$, forming $T_{\mathrm{pure}} \le G$.
+Because $T_{\mathrm{pure}}$ and $K$ have disjoint coordinate supports ($\Omega_1$ and
+$\Omega_{\mathrm{ext}}$), they commute and intersect trivially, and $\rho^{-1}(T) =
+T_{\mathrm{pure}} \times K$. Thus $[G : T_{\mathrm{pure}} \times K] = [P : T] \le 2B!$.
+\end{IEEEproof}
+
+\section{Large-Distance Converse and Isolated-Class Rate Bound}\label{sec:isolated-rate}
+
+With Lemma~\ref{lem:amortized} and Theorem~\ref{thm:isolation} in hand, we first prove
+Theorem~\ref{thm:large-dist} and then establish the three-regime rate bound for isolated full
+wreath products.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:large-dist}]
+Fix $p \in (0, 1/2)$, let $\delta = \delta(p) \in (0, C(p))$ be given by
+Theorem~\ref{thm:bounded}, and set $a(p) := \delta/4$. Choose $S = S_1(p) \ge 1024$ large enough
+that $\varepsilon_{\mathrm{ch}}(S) \le \delta/8$ in~\eqref{eq:charge-bound}. Let
+$vG \subseteq \{0,1\}^n$ satisfy $d_{\min}(vG) > 3(\log_2 n)^2$ and $P_c(vG) \ge 1/2$.
+
+Initialize $G_{\mathrm{cur}} := G$ and iterate as long as $G_{\mathrm{cur}}$ has at least one
+active orbit (with respect to $S$). At every stage $G_{\mathrm{cur}} \le G$, so
+$d_{\min}(vG_{\mathrm{cur}}) \ge d_{\min}(vG) > 3(\log_2 n)^2$ and
+$P_c(vG_{\mathrm{cur}}) \ge P_c(vG) \ge 1/2$ by Lemma~\ref{lem:basic}(1):
+\begin{itemize}
+  \item If a step of Type~(H1), (H2), or~(T) applies, perform it.
+  \item Otherwise, pick a maximum-degree diagonal class $\Omega_1$ of degree $m > S$ and width
+  $B < (\log_2 m)^2$. By Theorem~\ref{thm:isolation}, $G_{\mathrm{cur}}$ contains the pure
+  subgroup $\diag(A_m)_{\mathrm{pure}}$ acting on $\Omega_1$ and fixing $\Omega \setminus \Omega_1$
+  pointwise. Any generating $3$-cycle $\tau = \diag((i_1\, i_2\, i_3))_{\mathrm{pure}} \in
+  \diag(A_m)_{\mathrm{pure}}$ permutes three blocks of width $B$; in each row $r \in [B]$, the
+  triple of bits $(a, b, c) \in \{0,1\}^3$ has at least two equal entries, so cycling it changes
+  at most $2$ bits. Thus $d(v, v \circ \tau) \le 2B < 3(\log_2 m)^2 \le 3(\log_2 n)^2 <
+  d_{\min}(vG_{\mathrm{cur}})$, forcing $v \circ \tau = v$. Since $3$-cycles generate $A_m$,
+  $\diag(A_m)_{\mathrm{pure}} \le \Stab_{G_{\mathrm{cur}}}(v)$, and therefore
+  $\pi_{\Omega_1}(\Stab_{G_{\mathrm{cur}}}(v)) \supseteq A_m$. Passing to
+  $K_{\mathrm{top}} := \ker(\pi_{\Omega_1}) \trianglelefteq G_{\mathrm{cur}}$,
+  \eqref{eq:exact-orbit-ratio} yields
+  \[
+    \frac{|vG_{\mathrm{cur}}|}{|vK_{\mathrm{top}}|}
+    = \bigl[G_{\mathrm{cur}} : K_{\mathrm{top}}\,\Stab_{G_{\mathrm{cur}}}(v)\bigr]
+    = \bigl[\pi_{\Omega_1}(G_{\mathrm{cur}}) : \pi_{\Omega_1}(\Stab_{G_{\mathrm{cur}}}(v))\bigr]
+    \le [S_m : A_m] = 2.
+  \]
+  Hence this step loses at most $1$ bit in $\log_2|vG_{\mathrm{cur}}|$, costing at most
+  $\frac{1}{mB} \le \frac{1}{\log_2 m}$ per coordinate of $\Omega_1$ while shrinking every orbit
+  in $\Omega_1$ to size at most $b_i < \sqrt{m}$.
+\end{itemize}
+Because every step strictly reduces $\sum_{x \in [n]} |x^{G_{\mathrm{cur}}}|$, the loop
+terminates at a subgroup $G_{\mathrm{fin}} \le G$ whose coordinate orbits all have size at most
+$S^2$ and whose success satisfies $P_c(vG_{\mathrm{fin}}) \ge 1/2$. Summing the losses via
+Lemma~\ref{lem:amortized} and applying Theorem~\ref{thm:bounded} with $s = S^2$ and $c = 1/2$,
+\begin{align*}
+  \log_2 |vG|
+  &\le n\,\varepsilon_{\mathrm{ch}}(S) + \log_2 |vG_{\mathrm{fin}}| \\
+  &\le n\Bigl(C(p) - \frac{\delta}{2} + \frac{\delta}{8}\Bigr) + C_1(S^2, 1/2, p)
+  = n\Bigl(C(p) - \frac{3\delta}{8}\Bigr) + C_1(S^2, 1/2, p).
+\end{align*}
+For all $n \ge N_1(p) := \max\{1, \lceil 8 C_1(S^2, 1/2, p)/\delta \rceil\}$, we obtain
+$\frac{1}{n}\log_2|vG| \le C(p) - \delta/4 = C(p) - a(p)$.
+\end{IEEEproof}
+
+For the intermediate regime of an isolated wreath class, we require the BSC sphere-packing
+exponent $\Esp(r, p) := \Dbin(h_2^{-1}(1-r) \,\|\, p)$ for $r \in (0, C(p))$, where
+$h_2^{-1} : [0, 1] \to [0, 1/2]$ denotes the lower inverse branch of binary entropy
+(cf.~\cite{ShannonGallagerBerlekamp1967}). The following lemma is proved in Appendix~\ref{app:sp-eb}.
+
+\begin{lemma}[Global Sphere-Packing Comparison and Finite-Blocklength Bound]\label{lem:sp-global}
+Fix $p \in (0, 1/2)$ and recall $x_0 = 4p(1-p)L$.
+\begin{enumerate}
+  \item \emph{Strict global inequality:} $x_0 < C(p)$ and
+  \begin{equation}\label{eq:esp-strict}
+    \Esp\bigl(C(p) - z,\, p\bigr) < z \qquad \text{for all } z \in (0, x_0].
+  \end{equation}
+  (In Appendix~\ref{app:sp-eb}, the endpoint inequality at $z = x_0$ is proved analytically on
+  $t \in (0, 7/10]$ and $r \in (0, 7/50]$ and by certified exact rational interval arithmetic on
+  the compact interval $r \in [7/50, 43/100]$; all $z \in (0, x_0)$ then follow by convexity.)
+  \item \emph{Finite-blocklength sphere-packing lower bound:} For any $r \in (0, C(p))$ and any
+  $\varepsilon \in (0, r)$, set $q := h_2^{-1}(1 - r + \varepsilon) \in (p, 1/2)$. There exists
+  $b_1(p, r, \varepsilon) \in \mathbb{N}$ such that every binary code
+  $\mathcal{C} \subseteq \{0,1\}^b$ with $b \ge b_1(p, r, \varepsilon)$ and $|\mathcal{C}| \ge 2^{br}$
+  satisfies
+  \begin{equation}\label{eq:finite-sp}
+    P_e(\mathcal{C}) \ge 2^{-\frac{b\,\Dbin(q \,\|\, p) + 1}{1 - \varepsilon}}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+We can now prove the uniform rate bound for any isolated full wreath product $Q = N \wr S_m$ of
+width $B < (\log_2 m)^2$, even when the success probability is allowed to decay as slowly as
+$1/(2m B!)$.
+
+\begin{theorem}[Isolated Full-Wreath Rate Bound]\label{thm:isolated-rate}
+For every $p \in (0, 1/2)$, there exist constants $\gamma = \gamma(p) > 0$ and
+$m_0 = m_0(p) \ge 1024$ such that for all integers $m \ge m_0$, all $1 \le B < (\log_2 m)^2$, all
+subgroups $N \le S_B$, and all seeds $w \in \{0,1\}^{mB}$ with $Q = N \wr S_m$,
+\begin{equation}\label{eq:isolated-rate}
+  P_c(wQ) \ge \frac{1}{2 m B!}
+  \quad \Longrightarrow \quad
+  \frac{1}{mB}\log_2 |wQ| \le C(p) - \gamma(p).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Suppose for contradiction that no such $\gamma(p) > 0$ and $m_0(p)$ exist. Then there is a
+sequence of instances $(m, B, N, w)$ with $m \to \infty$, $1 \le B < (\log_2 m)^2$,
+$P_c(wQ) \ge 1/(2mB!)$, and $\liminf \frac{1}{mB}\log_2|wQ| \ge C(p)$. Put
+$x := (\log_2 m)/B \in (0, \infty)$. Passing to a subsequence, we may assume that
+$x \to z \in [0, \infty]$ and that either $B \to \infty$ or $B$ is constant (note that bounded $B$
+implies $z = \infty$). Observe that throughout the sequence,
+\begin{equation}\label{eq:log-floor}
+  \ln(2 m B!) = O\bigl(\log m + B \log B\bigr) = O\bigl((\log m)^2 \log\log m\bigr).
+\end{equation}
+Write $w = (w_0, \dots, w_{m-1}) \in (\{0,1\}^B)^m$ and $\mathcal{U}_i := w_i N \subseteq
+\{0,1\}^B$. We derive a contradiction in each of the three regimes for $z$.
+
+\emph{Regime~1: $z > x_0 = 2\delta_0 L$.}
+Choose $d \in (\delta_0, 1/2)$ so close to $\delta_0$ that $2dL < z$. Recall the binary
+Elias--Bassalygo rate function~\cite{Bassalygo1965}
+\[
+  E(d) := 1 - h_2\!\left(\frac{1 - \sqrt{1 - 2d}}{2}\right),
+\]
+which is strictly decreasing on $(0, 1/2)$ with $E(\delta_0) = 1 - h_2(p) = C(p)$, so
+$E(d) < C(p)$. Let $X = (X_0, \dots, X_{m-1}) \sim \mathrm{Unif}(wQ)$. Drawing $g = (n_0, \dots,
+n_{m-1}; \pi)$ uniformly from $Q = N \wr S_m$ gives $X = w \circ g$ with $X_0 = w_{\pi(0)} \circ
+n_0$, so $X_0$ has the exact law of drawing $I \sim \mathrm{Unif}([m])$ followed by
+$X_0 \sim \mathrm{Unif}(\mathcal{U}_I)$. By $S_m$-symmetry and entropy subadditivity,
+\begin{equation}\label{eq:subadd-X0}
+  \frac{1}{m}\log_2|wQ| = \frac{1}{m} H(X) \le H(X_0).
+\end{equation}
+
+\emph{Subcase~1a ($B \to \infty$):} Partition $[m]$ into three disjoint sets:
+\begin{itemize}
+  \item $B_{\mathrm{bad}} := \{i \in [m] : d_{\min}(\mathcal{U}_i) \le dB\}$;
+  \item $B_{\mathrm{match}}$: the vertices of a maximal matching of pairs $(i, j)$ in
+  $[m] \setminus B_{\mathrm{bad}}$ with $\mathcal{U}_i \ne \mathcal{U}_j$ and
+  $\mathrm{dist}(\mathcal{U}_i, \mathcal{U}_j) \le dB$;
+  \item $B_{\mathrm{rem}} := [m] \setminus (B_{\mathrm{bad}} \cup B_{\mathrm{match}})$.
+\end{itemize}
+Because distinct $N$-orbits are disjoint, every orbit in $B_{\mathrm{rem}}$ has internal minimum
+distance $> dB$ and every two distinct orbits in $B_{\mathrm{rem}}$ lie at distance $> dB$; hence
+their union $\mathcal{D}_{\mathrm{rem}} := \bigcup_{i \in B_{\mathrm{rem}}} \mathcal{U}_i
+\subseteq \{0,1\}^B$ is a binary code of minimum distance $> dB$. By the binary Elias--Bassalygo
+bound (Lemma~\ref{lem:eb} in Appendix~\ref{app:sp-eb}),
+$\log_2|\mathcal{D}_{\mathrm{rem}}| \le B(E(d) + o_B(1))$. Let $E_{\mathrm{exc}} :=
+\mathbf{1}[I \in B_{\mathrm{bad}} \cup B_{\mathrm{match}}]$ and $q := \Pr(E_{\mathrm{exc}} = 1)$.
+Conditioning~\eqref{eq:subadd-X0} on $E_{\mathrm{exc}}$ gives
+\[
+  \frac{1}{mB}\log_2|wQ|
+  \le \frac{H(E_{\mathrm{exc}}) + H(X_0 \mid E_{\mathrm{exc}})}{B}
+  \le \frac{1}{B} + q + (1 - q)\bigl(E(d) + o_B(1)\bigr).
+\]
+Since $\liminf \frac{1}{mB}\log_2|wQ| \ge C(p) > E(d)$, eventually
+$q \ge \kappa := \frac{C(p) - E(d)}{2(1 - E(d))} > 0$.
+
+Now extract disjointly supported moves directly in $Q = N \wr S_m$:
+\begin{itemize}
+  \item For each $i \in B_{\mathrm{bad}}$, choose $h_i \in N$ with $1 \le d(w_i, w_i \circ h_i)
+  \le dB$; then $e_i(h_i) \in N^m \le Q$ is supported on block $i$ with displacement
+  $d(w, w \circ e_i(h_i)) \in [1, dB]$.
+  \item For each matched pair $(i_r, j_r)$ in $B_{\mathrm{match}}$, choose $h_{i_r}, h_{j_r} \in N$
+  with $d_r := d(w_{i_r} \circ h_{i_r}, w_{j_r} \circ h_{j_r}) \in [1, \lfloor dB \rfloor]$, put
+  $h_r := h_{j_r} \circ h_{i_r}^{-1} \in N$, and define the aligned swap $s_r \in Q$ mapping
+  $(i_r, a) \mapsto (j_r, h_r(a))$ and $(j_r, a) \mapsto (i_r, h_r^{-1}(a))$ and fixing all other
+  blocks. Then $s_r$ is supported on $\{i_r, j_r\}$ and has displacement
+  $d(w, w \circ s_r) = d(w_{i_r}, w_{j_r} \circ h_r) + d(w_{j_r}, w_{i_r} \circ h_r^{-1}) =
+  2 d_r \in [2, 2\lfloor dB \rfloor]$.
+\end{itemize}
+Collectively, these yield $|B_{\mathrm{bad}}| + |B_{\mathrm{match}}|/2 \ge \frac{q}{2} m \ge
+\frac{\kappa}{2} m$ pairwise disjointly supported elements of $Q$, each with displacement in
+$[1, 2dB]$. By Lemma~\ref{lem:basic}(4) (\eqref{eq:product-bound} and~\eqref{eq:beta-lower}),
+\begin{align*}
+  P_c(wQ) &\le \exp\!\left(-\frac{\kappa m}{4}\, \beta_{\lfloor 2dB \rfloor}(p)\right) \\
+  &\le \exp\!\left(-\frac{\kappa \sqrt{p/(1-p)}}{4}\, \frac{m\, 2^{-2dLB}}{2B + 1}\right)
+  = \exp\!\left(-\frac{\kappa \sqrt{p/(1-p)}}{4}\, \frac{m^{1 - 2dL/x}}{2B + 1}\right).
+\end{align*}
+Because $x \to z > 2dL$ and $2B + 1 \le 2(\log_2 m)^2 + 1$, the negative exponent grows as a
+positive power of $m$, contradicting $P_c(wQ) \ge 1/(2mB!)$ via~\eqref{eq:log-floor}.
+
+\emph{Subcase~1b ($B$ constant, including $B = 1$):} Repeat the partition with no distance cap:
+$B_{\mathrm{bad}} := \{i : |\mathcal{U}_i| \ge 2\}$, $B_{\mathrm{match}}$ a maximal matching of
+pairs $(i, j)$ in $[m] \setminus B_{\mathrm{bad}}$ with $\mathcal{U}_i \ne \mathcal{U}_j$, and
+$B_{\mathrm{rem}}$ the remainder. Then every $i \in B_{\mathrm{rem}}$ has $|\mathcal{U}_i| = 1$
+and all share a single word, so $H(X_0 \mid E_{\mathrm{exc}} = 0) = 0$ and~\eqref{eq:subadd-X0}
+gives $\frac{1}{mB}\log_2|wQ| \le h_2(q)/B + q \le h_2(q) + q$. Thus $q \ge \kappa_0(p) > 0$
+eventually, producing at least $\frac{\kappa_0}{2} m$ disjoint moves in $Q$ of displacement in
+$[1, 2B]$. By~\eqref{eq:product-bound}, $P_c(wQ) \le \exp(-\frac{\kappa_0 m}{4}\beta_{2B}(p))
+= \exp(-\Omega_{p,B}(m))$, contradicting~\eqref{eq:log-floor}.
+
+\emph{Regime~2: $z \in (0, x_0]$.}
+Here $B = (\log_2 m)/x \to \infty$. Define the inner rates $r_i := \frac{1}{B}\log_2|\mathcal{U}_i|
+\in [0, 1]$. From $|wQ| \le m! \prod_{i=0}^{m-1} |\mathcal{U}_i| \le 2^{m\log_2 m + B\sum_i r_i}$,
+we have
+\[
+  \frac{1}{m}\sum_{i=0}^{m-1} r_i \ge \frac{1}{mB}\log_2|wQ| - x \ge C(p) - z - o(1).
+\]
+By Lemma~\ref{lem:sp-global}(1), $\Esp(C(p) - z, p) < z$ and $C(p) - z > 0$. By continuity of
+$\Esp(\cdot, p)$, choose $r \in (0, C(p) - z)$, $e \in (\Esp(r, p), z)$, and $\varepsilon \in (0, r)$
+so small that $q := h_2^{-1}(1 - r + \varepsilon)$ satisfies $\frac{\Dbin(q \,\|\, p)}{1 - \varepsilon}
+< e$. Set $\eta_1 := (C(p) - z - r)/2 > 0$. Eventually $\frac{1}{m}\sum_{i=0}^{m-1} r_i \ge
+r + \eta_1$; since $r_i \le 1$, Markov's inequality applied to $1 - r_i$ implies that at least
+$\eta_1 m$ slots satisfy $r_i \ge r$. For all sufficiently large $B$, Lemma~\ref{lem:sp-global}(2)
+gives $P_e(\mathcal{U}_i) \ge 2^{-Be}$ on every such slot. Passing to the base subgroup
+$N^m \le Q$ via Lemma~\ref{lem:basic}(1, 2) yields
+\[
+  P_c(wQ) \le P_c(w N^m) = \prod_{i=0}^{m-1}\bigl(1 - P_e(\mathcal{U}_i)\bigr)
+  \le \exp\!\left(-\eta_1 m\, 2^{-Be}\right)
+  = \exp\!\left(-\eta_1 m^{1 - e/x}\right).
+\]
+Since $e/x \to e/z < 1$, the negative exponent grows as a positive power of $m$, again
+contradicting~\eqref{eq:log-floor}.
+
+\emph{Regime~3: $z = 0$ (depth-one recursion stopping).}
+Here $B = (\log_2 m)/x \to \infty$ while $B < (\log_2 m)^2$. Write $\epsilon_i := P_e(\mathcal{U}_i)$.
+Passing to $N^m \le Q$ via Lemma~\ref{lem:basic}(1, 2) gives
+\[
+  \frac{1}{2mB!} \le P_c(wQ) \le P_c(w N^m) = \prod_{i=0}^{m-1} (1 - \epsilon_i)
+  \le \exp\!\left(-\sum_{i=0}^{m-1} \epsilon_i\right),
+\]
+so $\sum_{i=0}^{m-1} \epsilon_i \le \ln(2mB!) = O((\log m)^2 \log\log m)$ by~\eqref{eq:log-floor}.
+By Markov's inequality, the set $\mathcal{G} := \{i \in [m] : \epsilon_i \le m^{-1/2}\}$ has size
+$|\mathcal{G}| \ge m - m^{1/2}\ln(2mB!) = m(1 - o(1))$. For every $i \in \mathcal{G}$:
+\begin{itemize}
+  \item once $m \ge 4$, $P_c(\mathcal{U}_i) = 1 - \epsilon_i \ge 1/2$;
+  \item if $|\mathcal{U}_i| \ge 2$, then~\eqref{eq:pair-bound} gives
+  $p^{d_{\min}(\mathcal{U}_i)} \le \epsilon_i \le m^{-1/2}$, whence
+  \[
+    d_{\min}(\mathcal{U}_i) \ge \frac{\log_2 m}{2 \log_2(1/p)}.
+  \]
+  Because $B < (\log_2 m)^2$, we have $3(\log_2 B)^2 < 12(\log_2\log_2 m)^2 = o(\log_2 m)$, so
+  eventually $d_{\min}(\mathcal{U}_i) > 3(\log_2 B)^2$ (which also holds vacuously when
+  $|\mathcal{U}_i| = 1$).
+\end{itemize}
+Since $B \to \infty$, Theorem~\ref{thm:large-dist} applies to every $i \in \mathcal{G}$ once
+$B \ge N_1(p)$, giving $r_i \le C(p) - a(p)$ for all $i \in \mathcal{G}$. Using $r_i \le 1$ on
+$[m] \setminus \mathcal{G}$, we conclude
+\[
+  \frac{1}{mB}\log_2 |wQ|
+  \le x + \frac{1}{m}\sum_{i=0}^{m-1} r_i
+  \le x + C(p) - a(p) + o(1) \longrightarrow C(p) - a(p) < C(p),
+\]
+contradicting $\liminf \frac{1}{mB}\log_2|wQ| \ge C(p)$. All three regimes lead to a contradiction,
+completing the proof.
+\end{IEEEproof}
+
+\section{Proof of Main Theorems and Elementary Small-\texorpdfstring{$p$}{p} Route}\label{sec:main-proofs}
+
+\subsection{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:q2}}\label{sec:main-assembly}
+
+We first verify that the constant dependency chain is completely acyclic:
+$\delta(p)$ (Proposition~\ref{prop:solvable-converse}) $\to$ $C_1(s, c, p)$
+(Theorem~\ref{thm:bounded}) $\to$ $(a(p), N_1(p))$ (Theorem~\ref{thm:large-dist}) $\to$
+$(\gamma(p), m_0(p))$ (Theorem~\ref{thm:isolated-rate}) $\to$
+\begin{equation}\label{eq:g-def}
+  g(p) := \frac{1}{4}\min\bigl\{\delta(p),\, \gamma(p)\bigr\} > 0,
+\end{equation}
+which depends solely on $p$ and is independent of any success floor $c$.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+Fix $p \in (0, 1/2)$ and define $g(p) > 0$ by~\eqref{eq:g-def}. Fix an arbitrary success floor
+$c \in (0, 1]$. Choose an integer $S = S(p, c) \ge \max\{1024,\, m_0(p),\, \lceil 1/c \rceil\}$
+large enough that:
+\begin{enumerate}
+  \item $\varepsilon_{\mathrm{ch}}(S) \le \frac{1}{8}\min\{\delta(p), \gamma(p)\}$
+  in~\eqref{eq:charge-bound}; and
+  \item $\frac{1 + 2\log_2\log_2 m}{m} \le \frac{\gamma(p)}{2}$ for all $m > S$.
+\end{enumerate}
+
+Let $v \in \{0,1\}^n$ and $G \le S_n$ satisfy $P_c(vG) \ge c$. Run the reduction of
+Section~\ref{sec:reduction} starting with $(\Omega, G_{\mathrm{cur}}) = ([n], G)$, maintaining
+the invariant $P_c(v_\Omega G_{\mathrm{cur}}) \ge c$:
+\begin{itemize}
+  \item Whenever a step of Type~(H1), (H2), or~(T) applies on $\Omega$, pass to the indicated
+  kernel $G_{\mathrm{next}} \le G_{\mathrm{cur}}$. By Lemma~\ref{lem:basic}(1),
+  $\log_2|v_\Omega G_{\mathrm{cur}}| \le \log_2[G_{\mathrm{cur}} : G_{\mathrm{next}}] +
+  \log_2|v_\Omega G_{\mathrm{next}}|$ and $P_c(v_\Omega G_{\mathrm{next}}) \ge c$.
+  \item Whenever no step of Type~(H1), (H2), or~(T) applies and an active orbit remains, let
+  $\Omega_1 \subseteq \Omega$ be a maximum-degree diagonal class of degree $m > S$ and width
+  $B < (\log_2 m)^2$, and set $\Omega' := \Omega \setminus \Omega_1$ and $w := v|_{\Omega_1}$.
+  By Theorem~\ref{thm:isolation}, after within-block relabelings on $\Omega_1$,
+  $T_{\mathrm{pure}} \times K \le G_{\mathrm{cur}}$ with index at most $2B!$. Because
+  $v_\Omega (T_{\mathrm{pure}} \times K) = (wT) \times (v_{\Omega'} K)$ is a Cartesian product,
+  Lemma~\ref{lem:basic}(1, 2) yields
+  \[
+    c \le P_c(v_\Omega G_{\mathrm{cur}}) \le P_c(wT)\, P_c(v_{\Omega'} K),
+  \]
+  so \emph{both} $P_c(wT) \ge c$ and $P_c(v_{\Omega'} K) \ge c$. Enlarging $T$ to
+  $Q = N \wr S_m$ via~\eqref{eq:group-enlargement} and~\eqref{eq:wreath-indices} gives
+  \[
+    P_c(wQ) \ge \frac{P_c(wT)}{[Q : T]} \ge \frac{c}{2 B!} \ge \frac{1}{2 m B!},
+  \]
+  using $m > S \ge 1/c$. Since $m > S \ge m_0(p)$, Theorem~\ref{thm:isolated-rate} gives
+  $\log_2|wT| \le \log_2|wQ| \le mB(C(p) - \gamma(p))$. Moreover, since $1 \le B < (\log_2 m)^2$,
+  \[
+    \log_2(2 B!) \le 1 + B\log_2 B \le B(1 + 2\log_2\log_2 m) \le mB \cdot \frac{\gamma(p)}{2}.
+  \]
+  Consequently, removing $\Omega_1$ and replacing $(\Omega, G_{\mathrm{cur}})$ by
+  $(\Omega', K)$ yields
+  \[
+    \log_2|v_\Omega G_{\mathrm{cur}}|
+    \le \log_2(2B!) + \log_2|wT| + \log_2|v_{\Omega'} K|
+    \le |\Omega_1|\Bigl(C(p) - \frac{\gamma(p)}{2}\Bigr) + \log_2|v_{\Omega'} K|,
+  \]
+  while preserving $P_c(v_{\Omega'} K) \ge c$.
+\end{itemize}
+Each step either shrinks a coordinate orbit or removes a nonempty class $\Omega_1$, so the loop
+terminates with disjoint removed classes $\Omega_1, \dots, \Omega_r$ of sizes $n_1, \dots, n_r$
+and a terminal set $\Omega_{\mathrm{fin}}$ of size $n_{\mathrm{fin}} = n - \sum_{j=1}^r n_j \ge 0$
+on which all coordinate orbits of $G_{\mathrm{fin}}$ have size at most $S^2$ and
+$P_c(v_{\Omega_{\mathrm{fin}}} G_{\mathrm{fin}}) \ge c$.
+
+Summing all steps via Lemma~\ref{lem:amortized} and applying Theorem~\ref{thm:bounded} to
+$(\Omega_{\mathrm{fin}}, G_{\mathrm{fin}})$ with $s = S^2$ gives
+\begin{align*}
+  \log_2|vG|
+  &\le n\,\varepsilon_{\mathrm{ch}}(S)
+     + \sum_{j=1}^{r} n_j\Bigl(C(p) - \frac{\gamma(p)}{2}\Bigr)
+     + n_{\mathrm{fin}}\Bigl(C(p) - \frac{\delta(p)}{2}\Bigr)
+     + C_1(S^2, c, p) \\
+  &\le n\Bigl(C(p) - \frac{3}{8}\min\{\delta(p), \gamma(p)\}\Bigr) + C_1(S^2, c, p).
+\end{align*}
+Hence, for every blocklength
+\begin{equation}\label{eq:N-threshold}
+  n > \frac{8\, C_1(S^2, c, p)}{\min\{\delta(p), \gamma(p)\}},
+\end{equation}
+we have the strict inequality $\frac{1}{n}\log_2|vG| < C(p) - \frac{1}{4}\min\{\delta(p),
+\gamma(p)\} = C(p) - g(p)$. By the contrapositive, whenever $n$ satisfies~\eqref{eq:N-threshold},
+every $1$-orbital code $vG \subseteq \{0,1\}^n$ with $|vG| \ge 2^{n(C(p) - g(p))}$ satisfies
+$P_c(vG) < c$. Since $c \in (0, 1]$ was arbitrary and $g(p)$ is independent of $c$,
+\eqref{eq:main-strong-converse} follows.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:q2}]
+Let $U_n = \bigsqcup_{j=1}^{M_n} U_{n,j}$ be a pairwise disjoint union of $M_n \le 2^{n(\mu+o(1))}$
+binary $1$-orbital codes $U_{n,j} = v_{n,j} G_{n,j}$, with $\mu < g(p)$ and
+$\liminf_{n\to\infty} \frac{1}{n}\log_2|U_n| \ge C(p)$. For any decoder on $U_n$, revealing the
+unique index $j \in \{1, \dots, M_n\}$ of the transmitted codeword gives the genie upper bound
+\[
+  P_c(U_n) \le \sum_{j=1}^{M_n} \frac{|U_{n,j}|}{|U_n|}\, P_c(U_{n,j}).
+\]
+Partition $\{1, \dots, M_n\}$ into $\mathcal{S}_n := \{j : |U_{n,j}| < 2^{n(C(p) - g(p))}\}$ and
+$\mathcal{L}_n := \{1, \dots, M_n\} \setminus \mathcal{S}_n$. Setting $\eta := (g(p) - \mu)/3 > 0$,
+for all sufficiently large $n$ we have $|U_n| \ge 2^{n(C(p) - \eta)}$ and
+$M_n \le 2^{n(\mu + \eta)}$, so
+\[
+  P_c(U_n)
+  \le \frac{M_n \cdot 2^{n(C(p) - g(p))}}{|U_n|}
+    + \sup_{\substack{v \in \{0,1\}^n,\; G \le S_n \\ |vG| \ge 2^{n(C(p) - g(p))}}} P_c(vG)
+  \le 2^{-n\eta} + o(1) \longrightarrow 0
+\]
+by Theorem~\ref{thm:main}. Finally, any $m$-orbital code $U = VG$ ($|V| = m$, $G \le S_n$) is a
+pairwise disjoint union of at most $m$ distinct orbits of $G$, so~\eqref{eq:q2-bound} follows.
+\end{IEEEproof}
+
+\subsection{Combinatorial Solvable Bound and Elementary Small-\texorpdfstring{$p$}{p} Bypass}\label{sec:small-p}
+
+We now prove Proposition~\ref{prop:solvable-comb} and show how it yields a short, completely
+elementary negative resolution of Ahlswede's Question~1 at sufficiently small $p > 0$.
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:solvable-comb}]
+First recall two elementary inequalities:
+\begin{enumerate}
+  \item For every transitive solvable permutation group $H \le S_d$ ($d \ge 2$),
+  $\log_2 |H| \le 4(d-1)$. Indeed, if $H$ is primitive, a minimal normal subgroup $V \trianglelefteq
+  H$ is elementary abelian and transitive, hence regular of prime-power order $d = q^k$
+  ($k \le \log_2 d$), and the point stabilizer embeds faithfully in $\Aut(V) \cong \mathrm{GL}(k, q)$
+  of order $< q^{k^2} \le d^{\log_2 d}$, giving
+  \begin{equation}\label{eq:solv-prim-order}
+    \log_2 |H| \le (1 + \log_2 d)\log_2 d.
+  \end{equation}
+  For $x \ge 2$, $\log_2 x \le x - 1$, so $\frac{d}{dx}[(1 + \log_2 x)\log_2 x] =
+  \frac{1 + 2\log_2 x}{x\ln 2} \le \frac{2x - 1}{x\ln 2} < 4$, and at $x = 2$ we have
+  $(1 + 1)\cdot 1 = 2 < 4 = 4(2-1)$; thus $(1 + \log_2 d)\log_2 d \le 4(d-1)$ for all $d \ge 2$.
+  For an arbitrary transitive solvable group $H \le S_d$, induction down a maximal block chain
+  with $r$ blocks of size $b$ ($d = rb$) gives
+  $\log_2|H| \le 4(r-1) + r \cdot 4(b-1) = 4(d-1)$.
+  \item For every integer $s \ge 1$, $\binom{s}{\lfloor s/2 \rfloor} \le 2^s / \sqrt{s+1}
+  < 2^s / \sqrt{s}$. Indeed, writing $c_s := \binom{s}{\lfloor s/2 \rfloor}/2^s$, we have
+  $c_2 = 1/2 \le 1/\sqrt{3}$, and for $k \ge 1$,
+  $(c_{2k+2}/c_{2k})^2 = \left(\frac{2k+1}{2k+2}\right)^2 < \frac{2k+1}{2k+3}$, so
+  $c_{2k} \le 1/\sqrt{2k+1}$ by induction on $k$, and $c_{2k+1} = c_{2k+2} \le 1/\sqrt{2k+3}$.
+\end{enumerate}
+
+Now let $G \le S_n$ be solvable and decompose $[n]$ into coordinate orbits of $G$. Since
+$|vG| \le \prod_O |v|_O G^O|$, it suffices to show $\log_2|vH| \le N(1 - D^{-2})$ for every
+transitive solvable group $H \le S_N$ and every $v \in \{0,1\}^N$, where $D := 4096 = 2^{12}$.
+\begin{itemize}
+  \item \emph{Case~1 ($N < D$):} All words in $vH$ share the same Hamming weight, hence the same
+  parity, so $|vH| \le 2^{N-1}$ and $\log_2|vH| \le N - 1 \le N(1 - D^{-2})$.
+  \item \emph{Case~2 ($N \ge D$):} Choose a maximal chain of $H$-invariant partitions from
+  singletons to $[N]$, and let $s \ge D$ be the first block size in the chain at least $D$,
+  partitioning $[N]$ into $M = N/s$ blocks of size $s$.
+  \begin{itemize}
+    \item \emph{Subcase~2a ($D \le s \le D^2$):} Let $K \trianglelefteq H$ be the kernel fixing
+    each of the $M$ blocks setwise. Then $H/K \le S_M$ is transitive solvable, so
+    $\log_2[H : K] \le 4(M-1) < 4M$. On each block of size $s$, $K$ preserves Hamming weight, so
+    its orbit has size at most $\binom{s}{\lfloor s/2 \rfloor} \le 2^s/\sqrt{s} \le 2^{s-6}$
+    (since $s \ge 2^{12}$). Thus
+    \[
+      \log_2|vH| \le \log_2[H : K] + M(s - 6) < N - 2M \le N\Bigl(1 - \frac{2}{D^2}\Bigr)
+      < N(1 - D^{-2}).
+    \]
+    \item \emph{Subcase~2b ($s > D^2$):} The previous partition in the chain divides each
+    size-$s$ block into $d = s/b > D$ child blocks of size $b < D$ (so $Md = N/b$ children in
+    total), and the block stabilizer induces a solvable primitive action $H_0 \le S_d$ on the
+    $d$ children. For $x \ge 4096$, $\frac{1 + 2\log_2 x}{x\ln 2}$ is decreasing with value
+    $\frac{25}{4096\ln 2} < 1/2$, while $(1 + 12)\cdot 12 = 156 < 2048 = 4096/2$; hence
+    $(1 + \log_2 d)\log_2 d \le d/2$ for all $d > D$. Letting $K_{\mathrm{ch}} \trianglelefteq H$
+    be the kernel fixing all $Md$ child blocks setwise, the index satisfies
+    $\log_2[H : K_{\mathrm{ch}}] \le 4M + M \log_2|H_0| \le M(4 + d/2)$, while parity
+    conservation on each of the $Md$ child blocks gives $\log_2|vK_{\mathrm{ch}}| \le N - Md$.
+    Therefore
+    \begin{align*}
+      \log_2|vH| &\le N - Md + M(4 + d/2) = N - M(d/2 - 4) \\
+      &\le N - \frac{Md}{4} = N\Bigl(1 - \frac{1}{4b}\Bigr) < N(1 - D^{-2}),
+    \end{align*}
+    using $d > 4096$ and $4b < 4D < D^2$.
+  \end{itemize}
+\end{itemize}
+This establishes~\eqref{eq:solvable-comb}.
+\end{IEEEproof}
+
+\begin{corollary}[Elementary Small-$p$ Negative Resolution]\label{cor:small-p}
+Set $\delta_{\mathrm{comb}} := 4096^{-2}$ and $a_{\mathrm{comb}} := \delta_{\mathrm{comb}}/4$.
+For every $p \in (0, 1/2)$ small enough that $h_2(p) < a_{\mathrm{comb}}/4$ and
+$8p L < a_{\mathrm{comb}}/4$, binary $1$-orbital codes cannot achieve capacity on $\BSC(p)$, via
+a proof using only Proposition~\ref{prop:solvable-comb} and the elementary Hamming ball-packing
+bound (bypassing Proposition~\ref{prop:solvable-converse}, Elias--Bassalygo, and
+Lemma~\ref{lem:sp-global}).
+\end{corollary}
+
+\begin{IEEEproof}
+Replacing Proposition~\ref{prop:solvable-converse} by Proposition~\ref{prop:solvable-comb} in the
+proofs of Theorems~\ref{thm:bounded} and~\ref{thm:large-dist} (with benchmark $1$ in place of
+$C(p)$ and $\delta_{\mathrm{comb}}$ in place of $\delta(p)$) yields: (i)~bounded coordinate
+orbits of size $\le s$ with $P_c \ge c$ satisfy $\log_2|vG| \le n(1 - \delta_{\mathrm{comb}}/2) +
+O_{s,c,p}(1)$, and (ii)~length-$n$ orbits with $d_{\min} > 3(\log_2 n)^2$ and $P_c \ge 1/2$
+satisfy $\frac{1}{n}\log_2|vG| \le 1 - a_{\mathrm{comb}}$ for all large $n$.
+
+In the proof of Theorem~\ref{thm:isolated-rate} (testing against any sequence with
+$\liminf \frac{1}{mB}\log_2|wQ| \ge C(p)$, noting that $h_2(p) < a_{\mathrm{comb}}/4$ implies
+$1 - a_{\mathrm{comb}}/2 < C(p)$):
+\begin{itemize}
+  \item If $x = (\log_2 m)/B \to z \le a_{\mathrm{comb}}/2$, then $B \to \infty$ and Regime~3 of
+  Theorem~\ref{thm:isolated-rate} applies verbatim, giving
+  $\frac{1}{mB}\log_2|wQ| \le x + (1 - a_{\mathrm{comb}}) + o(1) \to z + 1 - a_{\mathrm{comb}}
+  \le 1 - a_{\mathrm{comb}}/2 < C(p)$.
+  \item If $x \to z > a_{\mathrm{comb}}/2$ with $B$ bounded, Subcase~1b of
+  Theorem~\ref{thm:isolated-rate} applies verbatim without Elias--Bassalygo. If $B \to \infty$,
+  set $d := 4p$ (so $2dL = 8pL < a_{\mathrm{comb}}/4 < z/2$). In Subcase~1a, replacing
+  Elias--Bassalygo by the elementary Hamming ball-packing bound $|\mathcal{D}_{\mathrm{rem}}|
+  \le 2^B / \sum_{j=0}^{\lfloor dB/2 \rfloor} \binom{B}{j} \le 2^{B(1 - h_2(d/2) + o_B(1))}$
+  bounds the rate by $1 - h_2(d/2) + o(1) = 1 - h_2(2p) + o(1) < 1 - h_2(p) = C(p)$ whenever
+  $q \to 0$, forcing $q \ge \kappa > 0$ and the same contradiction
+  $P_c(wQ) \le \exp(-m^{\Omega(1)})$.
+\end{itemize}
+Running the assembly of Section~\ref{sec:main-assembly} then yields a strong converse strictly
+below $C(p)$.
+\end{IEEEproof}
+
+\begin{remark}[Avoiding the Compact-Interval Certificate at $p = 1/256$]\label{rem:p256}
+Even within the full all-$p$ proof (Theorem~\ref{thm:main}), at $p = 1/256$ the certified
+rational interval check of Lemma~\ref{lem:sp-global}(1) is unnecessary: writing
+$u = 4p(1-p) < 1/64$, we have $x_0 = \frac{1}{2}u\log_2(1/u) < 3/64$ and $h_2(1/256) < 10/256$,
+so $h_2(p) + x_0 < 22/256 < h_2(1/17)$ while $1/17 < \sqrt{p}/(\sqrt{p}+\sqrt{1-p}) = q_{\mathrm{cr}}$.
+Since $q \mapsto h_2(q) - h_2(p) - \Dbin(q \,\|\, p)$ is strictly increasing on $(p, q_{\mathrm{cr}}]$,
+\eqref{eq:esp-strict} follows immediately by elementary calculus at $p = 1/256$.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have resolved Ahlswede's 1987 Question~1 negatively on every nontrivial binary symmetric
+channel, proving a uniform strong converse strictly below Shannon capacity, and established the
+first unrestricted positive lower bound $\mu^*(\BSC(p)) \ge g(p) > 0$ for Ahlswede's Question~2.
+
+It is illuminating to contrast this negative resolution with the broader landscape of permutation
+codes. Ahlswede and Dueck~\cite{AhlswedeDueck1982} showed that structured \emph{subsets} of an
+orbit generated by $O(n)$ permutations achieve capacity on every DMC; moreover, Ahlswede remarked
+in~\cite{Ahlswede1987} that $1$-orbital codes suffice for list decoding with subexponential list
+size $2^{o(n)}$ and for rate--distortion coding. Our proof explains this sharp phase transition:
+uniquely decodable $1$-orbital codes are defeated not by a lack of mutual information (which
+already approaches $C(p)$ for $S_n$), nor by Abelian structure alone, but by the unavoidable
+presence of either small coordinate orbits, solvable hierarchical symmetries, or localized
+alternating wreath actions whose inner-block reliability forces large inner minimum distance.
+
+Several natural open problems remain:
+\begin{enumerate}
+  \item \emph{Exact $1$-orbital capacity and orbit-count exponent:} Determine the exact supremum
+  rate $C_{\mathrm{orb}}(\BSC(p)) \in [C(p)/2,\, C(p) - g(p)]$ achievable by binary $1$-orbital
+  codes, and determine the exact exponent $\mu^*(\BSC(p)) \in [g(p),\, C(p)]$ in Ahlswede's
+  Question~2.
+  \item \emph{General discrete memoryless channels and non-binary alphabets:} Extend
+  Theorem~\ref{thm:main} and Corollary~\ref{cor:q2} to arbitrary non-degenerate DMCs with finite
+  input alphabets $|\mathcal{X}| \ge 2$ (asymmetric binary channels and $q$-ary channels).
+  \item \emph{Quantitative error decay and overlapping unions:} In Theorem~\ref{thm:main}, the
+  threshold $S(p, c) \ge 1/c$ yields a vanishing success probability $P_c \to 0$ without an
+  exponential decay rate in $n$. Establishing an exponential strong-converse decay rate
+  $P_c(vG) \le 2^{-\Omega(n)}$ at rates above $C(p) - g(p)$ would also extend
+  Corollary~\ref{cor:q2} to arbitrary (possibly overlapping) unions of orbits of distinct
+  permutation groups.
+  \item \emph{Complete end-to-end formalization:} Extend the existing Lean~4 verification of
+  Lemma~\ref{lem:frattini-lift} and basic orbital-code bounds to a complete kernel-checked proof
+  of Theorem~\ref{thm:main} (or of the shorter small-$p$ route in Corollary~\ref{cor:small-p}).
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Proposition~\ref{prop:solvable-converse} (Solvable Strong Converse)}\label{app:solvable}
+
+We give a self-contained proof of Proposition~\ref{prop:solvable-converse} for every solvable
+permutation group $L \le S_n$ and every $p \in (0, 1/2)$. Recall $t = 1 - 2p \in (0, 1)$,
+$C = C(p) = 1 - h_2(p)$, and $L_{\mathrm{llr}} = \log_2\frac{1-p}{p}$. In this appendix we encode
+binary symbols as signs in $\{-1, +1\}$.
+
+\subsection{Primitive Layers and Telescoping Quotient Index}
+
+Consider a coordinate orbit $O$ of $L$ of size $N = |O| \ge 1$ with transitive solvable induced
+action $H = L^O \le S_N$. Choose a maximal chain $\mathcal{P}_0, \mathcal{P}_1, \dots,
+\mathcal{P}_k$ of $H$-invariant partitions of $O$ from the singleton partition $\mathcal{P}_0$ to
+the one-block partition $\mathcal{P}_k = \{O\}$. Let $s_i$ be the common size of the blocks of
+$\mathcal{P}_i$, and set $d_i := s_i / s_{i-1} \ge 2$ for $1 \le i \le k$. Because the chain is
+maximal, the setwise stabilizer of a level-$i$ block induces a transitive, primitive, solvable
+group $H_i \le S_{d_i}$ on its $d_i$ children, all level-$i$ blocks yielding isomorphic actions by
+conjugation. By~\eqref{eq:solv-prim-order}, $\log_2 |H_i| \le b_{\mathrm{sol}}(d_i) :=
+(1 + \log_2 d_i)\log_2 d_i \le 4(d_i - 1)$ for every $i$.
+
+For $0 \le j \le k$, let $\pi_j$ be the action of $H$ on the $N/s_j$ level-$j$ blocks. For each
+$i > j$, the kernel of $\pi_i$ modulo the kernel of $\pi_{i-1}$ embeds in the product of $N/s_i$
+copies of $H_i$. Summing log-orders gives
+\begin{equation}\label{eq:solv-telescope}
+  \frac{\log_2 |\pi_j(H)|}{N/s_j}
+  \le \sum_{i=j+1}^{k} \frac{\log_2 |H_i|}{d_{j+1} \cdots d_i}.
+\end{equation}
+Since $\log_2|H_i| \le 4(d_i - 1)$, the right-hand side of~\eqref{eq:solv-telescope} telescopes to
+at most $4\sum_{i=j+1}^{k} \bigl(\frac{1}{d_{j+1}\cdots d_{i-1}} -
+\frac{1}{d_{j+1}\cdots d_i}\bigr) \le 4$ for every $j$. Moreover, if $j < k$, bounding the first
+term separately gives
+\begin{equation}\label{eq:solv-first-term}
+  \frac{\log_2 |\pi_j(H)|}{N/s_j} \le \frac{b_{\mathrm{sol}}(d_{j+1}) + 4}{d_{j+1}}.
+\end{equation}
+
+\subsection{Information Carried by Invariant Block Labels}
+
+For a block $B$ of size $s$, let $U_B$ be the uniform distribution on $\{-1, +1\}^B$. Given any
+input distribution on $X_B \in \{-1, +1\}^B$, let $Q_B$ be the induced $\BSC(p)^B$ output law;
+for any deterministic label $T_B = f(X_B)$, let $Q_{B,z}$ be the conditional output law given
+$T_B = z$. Expanding via conditional output entropy and using $H(Y_B \mid X_B) = s h_2(p)$ gives
+\begin{equation}\label{eq:row-div-id}
+  \mathbb{E}\bigl[D(W_B(\cdot \mid X_B) \,\|\, Q_{B, T_B})\bigr]
+  = s C - \mathbb{E}\bigl[D(Q_{B, T_B} \,\|\, U_B)\bigr],
+\end{equation}
+and the chain rule yields
+\begin{equation}\label{eq:cond-div-id}
+  \mathbb{E}\bigl[D(Q_{B, T_B} \,\|\, U_B)\bigr] = D(Q_B \,\|\, U_B) + I(T_B; Y_B).
+\end{equation}
+
+\emph{1) Fixed-weight divergence bound:} Suppose every input in a label class has fixed signed
+sum $a = \sum_{i \in B} x_i$, and let $P$ be the resulting output law of $Y_B$. We show
+\begin{equation}\label{eq:fixed-weight-delta}
+  D(P \,\|\, U_B) \ge \Delta := \frac{t^4}{24\ln 2}.
+\end{equation}
+Let $V := \sum_{i \in B} Y_i$. If $a^2 \ge s/2$, then $\sum_{i \in B} \mathbb{E}_P[Y_i] = ta$;
+by entropy subadditivity, the binary Pinsker inequality $D(\mathrm{Ber}((1+\mu)/2) \,\|\,
+\mathrm{Ber}(1/2)) \ge \mu^2/(2\ln 2)$, and Cauchy--Schwarz,
+\[
+  D(P \,\|\, U_B) \ge \sum_{i \in B} \frac{(\mathbb{E}_P[Y_i])^2}{2\ln 2}
+  \ge \frac{(ta)^2}{2 s \ln 2} \ge \frac{t^4}{4\ln 2} > \Delta.
+\]
+If $a^2 < s/2$, then writing $Y_i = x_i \xi_i$ with i.i.d.\ $\xi_i \in \{-1, +1\}$ of mean $t$
+gives $\mathbb{E}_P[V^2/s] = 1 - t^2 + t^2 a^2 / s \le 1 - t^2/2$. Under $U_B$,
+$\mathbb{E}_{U_B}[V^2/s] = 1$ and $\mathbb{E}_{U_B}[V^4/s^2] = (3s^2 - 2s)/s^2 \le 3$. By the
+Donsker--Varadhan variational formula in nats with test function $-\lambda V^2/s$ ($\lambda > 0$),
+using $e^{-u} \le 1 - u + u^2/2$ ($u \ge 0$) and $\ln x \le x - 1$,
+\[
+  (\ln 2)\, D(P \,\|\, U_B)
+  \ge -\lambda\, \mathbb{E}_P\!\left[\frac{V^2}{s}\right]
+      - \ln \mathbb{E}_{U_B}\!\left[e^{-\lambda V^2/s}\right]
+  \ge -\lambda\Bigl(1 - \frac{t^2}{2}\Bigr) - \Bigl(-\lambda + \frac{3\lambda^2}{2}\Bigr)
+  = \frac{\lambda t^2}{2} - \frac{3\lambda^2}{2}.
+\]
+Setting $\lambda = t^2/6$ gives $D(P \,\|\, U_B) \ge t^4/(24\ln 2) = \Delta$ (valid for all
+$s \ge 1$, including singletons $s = 1$ where $a^2 = 1 \ge 1/2$).
+
+\emph{2) Multi-level pair-product label:} Fix a degree bound $D \ge 2$ and a target $a_0 > 0$.
+We show there exists a depth $K = K(D, a_0, p) \ge 1$ such that for every chain of $K$ levels
+with degrees $d_1, \dots, d_K \in \{2, \dots, D\}$, there is a hierarchy-invariant label $T_B$
+on the top block $B$ (size $s_K$) satisfying $I(T_B; Y_B) > a_0$ under $X_B \sim U_B$.
+
+Given $h \ge 1$ (to be chosen depending only on $a_0, p$) and $K \ge h$, define $T_B \in
+\{-1, +1\}^h$ as follows: for each level $r \in \{1, \dots, h\}$, sum $X_i X_j$ over all
+unordered pairs $\{i, j\} \subseteq B$ whose first common ancestor block in the hierarchy occurs
+at level $r$, and set the $r$-th component of $T_B$ to the sign of this sum (assigning $+1$ to
+zero). Clearly $T_B$ is invariant under any bijection preserving the block hierarchy.
+
+Fix the first $h$ degrees $(d_1, \dots, d_h) \in \{2, \dots, D\}^h$. For every $r \le h$, every
+pair $\{i, j\}$ whose first common block is at level $r$ lies inside a single level-$h$ block;
+thus, inside each level-$h$ block $B_m$, the pair sets for $r = 1, \dots, h$ are nonempty and
+disjoint. Normalize each level-$r$ sum within $B_m$ by the square root of its number of pairs to
+form $U^{(m)} \in \mathbb{R}^h$ (from $X$) and $W^{(m)} \in \mathbb{R}^h$ (from $Y$). Under
+$X_B \sim U_B$, distinct pair products $X_i X_j$ are centered and orthogonal, the output bits
+$Y_i$ are i.i.d.\ fair signs, and $\mathbb{E}[(X_i X_j)(Y_{i'} Y_{j'})] = t^2 \mathbf{1}[\{i,j\}
+= \{i',j'\}]$. Hence the $2h$-vector $(U^{(m)}, W^{(m)})$ has mean $0$ and covariance matrix
+$\bigl(\begin{smallmatrix} I_h & t^2 I_h \\ t^2 I_h & I_h \end{smallmatrix}\bigr)$. A level-$K$
+block contains $M_K = s_K/s_h \ge 2^{K-h}$ disjoint level-$h$ blocks, whose vectors
+$(U^{(m)}, W^{(m)})$ are i.i.d. By the multivariate central limit theorem, as $K \to \infty$,
+$M_K^{-1/2}\sum_{m=1}^{M_K} (U^{(m)}, W^{(m)})$ converges in distribution to $h$ independent
+pairs $(Z_r, Z'_r)$ of standard Gaussians with correlation $t^2 > 0$. Since the limiting law puts
+zero mass on coordinate hyperplanes, the sign vectors converge in distribution to
+$(\mathrm{sgn}(Z_r), \mathrm{sgn}(Z'_r))_{r=1}^h$. Each limiting pair $(\mathrm{sgn}(Z_r),
+\mathrm{sgn}(Z'_r))$ consists of fair positively correlated signs ($\Pr(Z'_r > 0 \mid Z_r > 0) >
+1/2$), so its mutual information $\iota(p) > 0$. By finite-alphabet continuity of mutual
+information and the data processing inequality (the output sign vector is a function of $Y_B$),
+$\liminf_{K \to \infty} I(T_B; Y_B) \ge h \iota(p)$. Choosing $h := \lfloor a_0/\iota(p) \rfloor + 1$
+and then $K$ large enough uniformly over the finitely many tuples $(d_1, \dots, d_h) \in
+\{2, \dots, D\}^h$ gives $I(T_B; Y_B) > a_0$.
+
+\subsection{Partition Selection and Reference-Mixture Converse}
+
+Choose $D \ge 2$ so that $(b_{\mathrm{sol}}(d) + 4)/d \le \Delta/2$ for all $d > D$, and choose
+$K$ for the multi-level label with target $a_0 = 5$. For each coordinate orbit $O$ of $L$ (with
+maximal chain $\mathcal{P}_0, \dots, \mathcal{P}_k$), select a level $j$ and a block reference as
+follows:
+\begin{enumerate}
+  \item \emph{Large jump within first $K$ levels:} If $d_{i} > D$ for some $1 \le i \le
+  \min(k, K)$, let $j = i - 1$ for the first such $i$. Use the fixed-weight label $T_B$ and
+  conditional references $Q_{B, z}$ on level-$j$ blocks. By~\eqref{eq:solv-first-term}, the
+  log-number of label assignments realized on $vL$ (which lie in a single $\pi_j(H)$-orbit) is at
+  most $\Delta/2$ per level-$j$ block, while~\eqref{eq:row-div-id} and~\eqref{eq:fixed-weight-delta}
+  save at least $\Delta$ per block (net saving $\ge \Delta/2$ per block).
+  \item \emph{Short bounded-degree chain:} If $k < K$ and all $d_i \le D$, take $j = k$ (the
+  single block $O$) with the fixed-weight label. There is one assignment, saving at least
+  $\Delta$ per block (covering singletons $s = 1$).
+  \item \emph{Deep bounded-degree chain:} Otherwise $k \ge K$ and $d_1, \dots, d_K \le D$; take
+  $j = K$. There are finitely many possible degree tuples $(d_1, \dots, d_K) \in \{2, \dots, D\}^K$.
+  For each tuple, on the compact simplex of input distributions on $B$, both $D(Q_B \,\|\, U_B)$
+  and $I(T_B; Y_B)$ are continuous; the former vanishes solely at $U_B$ (since the $\BSC(p)^B$
+  transition matrix is invertible for $p < 1/2$), where $I(T_B; Y_B) > 5$. Hence there exists a
+  common $\zeta = \zeta(p) > 0$ across all finitely many tuples such that $D(Q_B \,\|\, U_B) <
+  \zeta \implies I(T_B; Y_B) > 9/2$. Because $H$ acts transitively on the level-$K$ blocks, the
+  projected marginal laws on all level-$K$ blocks of $O$ are coordinate-permuted copies of one
+  another. If $D(Q_B \,\|\, U_B) \ge \zeta$, use the unconditional reference $Q_B$ on every
+  level-$K$ block of $O$ (no assignment cost, saving $\ge \zeta$ per block). Otherwise use the
+  multi-level conditional references $Q_{B, z}$: by~\eqref{eq:row-div-id}--\eqref{eq:cond-div-id}
+  and~\eqref{eq:solv-telescope}, the saving is at least $9/2 - 4 = 1/2$ per block.
+\end{enumerate}
+
+In all three cases every chosen block $B$ has size $s_B \le S_0 := D^K$, and the net mean saving
+per coordinate is at least $\delta(p) := \min\{\Delta/2,\, \zeta,\, 1/2\} / S_0 > 0$.
+
+Let $\mathcal{T}$ be the set of joint label assignments realized on $vL$ across all blocks using
+conditional references, and define the reference output distribution $Q$ on $\{-1, +1\}^n$ as the
+uniform mixture over $\tau \in \mathcal{T}$ of the product of the indicated conditional laws
+$Q_{B, \tau_B}$ and unconditional laws $Q_B$ (if there are no conditional blocks, $|\mathcal{T}|
+= 1$). Then $|\mathcal{T}|$ is bounded by the product of the per-orbit assignment counts above.
+For every codeword $x \in vL$ and output $y$, retaining only the mixture term $\tau(x)$ matching
+$x$ gives
+\begin{equation}\label{eq:ref-mixture-llr}
+  \log_2 \frac{W^n(y \mid x)}{Q(y)}
+  \le \log_2 |\mathcal{T}| + \sum_B \log_2 \frac{W_B(y_B \mid x_B)}{Q_{B, x}(y_B)},
+\end{equation}
+where $Q_{B, x}$ denotes the reference law selected by $x$ on block $B$. Because the partition
+collection, label maps, and uniform codeword distribution on $vL$ are all $L$-invariant and
+$\BSC(p)$ commutes with coordinate permutations, the conditional expectation of the sum in
+\eqref{eq:ref-mixture-llr} under $W^n(\cdot \mid x)$ is identical for every $x \in vL$. Averaging
+over $X \sim \mathrm{Unif}(vL)$ evaluates this common mean via~\eqref{eq:row-div-id} to at most
+$n(C - \delta(p))$ after adding $\log_2|\mathcal{T}|$.
+
+Conditioned on $x$, the block summands $\log_2(W_B(Y_B \mid x_B)/Q_{B,x}(Y_B))$ are independent,
+and since every BSC row mass and every mixture of rows lies in $[p^{s_B}, (1-p)^{s_B}]$, each
+summand lies in $[-s_B L_{\mathrm{llr}},\, s_B L_{\mathrm{llr}}]$. Since
+$\sum_B s_B^2 \le S_0 \sum_B s_B = S_0 n$, Hoeffding's inequality~\cite{Hoeffding1963} gives, for
+every $x \in vL$ and $\eta > 0$,
+\[
+  \Prx_x\!\left\{\log_2 \frac{W^n(Y \mid x)}{Q(Y)} \ge n(C - \delta(p) + \eta)\right\}
+  \le \exp\!\left(-\frac{n\eta^2}{2 S_0 L_{\mathrm{llr}}^2}\right).
+\]
+Finally, by the standard Verd\'u--Han decoding-region inequality~\cite{VerduHan1994} with
+threshold $u = n(C - \delta(p) + \eta)$ (splitting each decoding region $\mathcal{D}_x$ according
+to whether $W^n(y \mid x) \ge 2^u Q(y)$ and summing $Q(\mathcal{D}_x)$ over disjoint regions),
+\[
+  P_c(vL) \le \max_{x \in vL} \Prx_x\!\left\{\log_2 \frac{W^n(Y \mid x)}{Q(Y)} \ge u\right\}
+  + \frac{2^u}{|vL|},
+\]
+which yields~\eqref{eq:solvable-converse} and proves Proposition~\ref{prop:solvable-converse}.
+
+\section{Subdirect Diagonal Decomposition and Proof of Lemma~\ref{lem:wreath-split}}\label{app:wreath}
+
+We first record the standard subdirect-product decomposition used in Section~\ref{sec:reduction}
+(see~\cite{DixonMortimer1996}).
+
+\begin{lemma}[Subdirect Products of Nonabelian Simple Groups]\label{lem:subdirect}
+Let $T_1, \dots, T_r$ be finite nonabelian simple groups and let $M \le T_1 \times \cdots \times
+T_r$ be a subdirect product (i.e., each projection $M \to T_i$ is surjective). Then there is a
+partition of $\{1, \dots, r\}$ into classes $\mathcal{C}$ such that $M = \prod_{\mathcal{C}}
+D_{\mathcal{C}}$, where each $D_{\mathcal{C}} = \{(\varphi_i(\alpha))_{i \in \mathcal{C}} :
+\alpha \in T_{i_0}\}$ for isomorphisms $\varphi_i : T_{i_0} \to T_i$.
+\end{lemma}
+
+\begin{IEEEproof}
+Induct on $r$ (the case $r = 1$ is trivial). For $r \ge 2$, let $M'$ be the projection of $M$
+onto $T_2 \times \cdots \times T_r$, so $M' = D_1 \times \cdots \times D_q$ by induction, with
+each $D_j$ nonabelian simple. The normal subgroup $K_1 := \{x \in T_1 : (x, 1) \in M\}
+\trianglelefteq T_1$ is either $T_1$ (giving $M = T_1 \times M'$) or $\{1\}$. In the latter case,
+$M$ is the graph of a surjection $f : M' \to T_1$. Any normal subgroup $R \trianglelefteq
+\prod_j D_j$ is a subproduct of the $D_j$'s (if $x \in R$ has nontrivial $j$-component, then
+$[x, D_j] \le R \cap D_j$ is nontrivial since $Z(D_j) = 1$, forcing $D_j \le R$). Hence
+$\ker f = \prod_{j \ne j_0} D_j$ for some $j_0$, so $f$ induces an isomorphism $D_{j_0} \to T_1$
+and factor $1$ joins the diagonal class of $D_{j_0}$.
+\end{IEEEproof}
+
+In Section~\ref{sec:reduction}, for active orbits $O_1, \dots, O_r$ of common degree $m \ge 7$
+with $\pi_{O_i}(G) \in \{A_m, S_m\}$, the derived subgroup of the joint top action
+$G_{\mathrm{top}} \le S_m^r$ projects onto $[S_m, S_m] = [A_m, A_m] = A_m$ on every factor, hence
+is a subdirect product of $r$ copies of $A_m$ and therefore a product of diagonals by
+Lemma~\ref{lem:subdirect}. Because $\Aut(A_m) = S_m$ for $m \ge 7$, each isomorphism $\varphi_i$
+is conjugation by a block relabeling in $S_m$; after relabeling, $D_{\mathcal{C}} = \diag(A_m)$.
+Every $g \in G$ normalizes $D_{\mathcal{C}}$ inside $S_m^{|\mathcal{C}|}$, so for all
+$\alpha \in A_m$, $g_i \alpha g_i^{-1}$ is independent of $i \in \mathcal{C}$, forcing
+$g_{i'}^{-1} g_i \in C_{S_m}(A_m) = 1$ and thus making the entire top action of $G$ simultaneous
+on $\mathcal{C}$.
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:wreath-split}]
+Let $P \le S_B \wr S_m$ with $B \ge 2$, $m \ge 4B$, and $\pi(P) \supseteq A_m$. Put
+$P^+ = \pi^{-1}(A_m)$ and $K_{\mathrm{base}} = P^+ \cap (S_B)^m$.
+
+\emph{Step~1: Localized order-$3$ lifts of $3$-cycles.} Given any three distinct blocks
+$U, V, W \in [m]$, Bertrand's postulate yields a prime $\ell$ with $B < \ell < 2B$. Then $\ell$
+is odd and $2\ell - 1 \le 4B - 3 < m$, so we can choose two $\ell$-element sets $R_1, R_2
+\subseteq [m]$ with $R_1 \cap R_2 = \{U\}$, $V \in R_1$, and $W \in R_2$, along with $\ell$-cycles
+$\alpha$ on $R_1$ ($\alpha(U) = V$) and $\beta$ on $R_2$ ($\beta(U) = W$). Since $\ell > B$,
+$\gcd(\ell, B!) = 1$; let $e \equiv (B!)^{-1} \pmod{\ell}$. Lift $\alpha^e, \beta^e \in A_m$ to
+$P^+$ and raise each lift to the $B!$-th power to obtain $a, d \in P^+$ with block projections
+$\alpha, \beta$. Because every element of $S_B$ has order dividing $B!$, $a$ fixes every
+coordinate outside $R_1$ pointwise and $d$ fixes every coordinate outside $R_2$ pointwise.
+
+Consider the commutator $c_{U,V,W} := a \circ d \circ a^{-1} \circ d^{-1} \in P^+$ (right-to-left
+composition). Every block outside $R_1 \cup R_2$ is fixed pointwise. For $X \in R_1 \setminus
+\{U, V\}$, $d^{-1}$ fixes $X$, $a^{-1}$ maps $X$ to $\alpha^{-1}(X) \in R_1 \setminus \{U\}$, $d$
+fixes $\alpha^{-1}(X)$, and $a$ returns it identically; symmetrically, every $Y \in R_2 \setminus
+\{U, W\}$ is fixed pointwise. Writing $\alpha_U, \beta_U \in S_B$ for the internal bijections of
+$a, d$ out of block $U$, direct tracing gives:
+\begin{itemize}
+  \item on $U$: $d^{-1}$ moves $U \to \beta^{-1}(U) \in R_2 \setminus \{U\}$, $a^{-1}$ fixes it,
+  $d$ returns it identically to $U$, and $a$ maps $(U, x) \mapsto (V, \alpha_U(x))$;
+  \item on $V$: $d^{-1}$ fixes $V$, $a^{-1}$ maps $(V, y) \mapsto (U, \alpha_U^{-1}(y))$, $d$ maps
+  it to $(W, \beta_U(\alpha_U^{-1}(y)))$, and $a$ fixes $W$;
+  \item on $W$: $d^{-1}$ maps $(W, z) \mapsto (U, \beta_U^{-1}(z))$, $a^{-1}$ moves it to
+  $\alpha^{-1}(U) \in R_1 \setminus \{U\}$, $d$ fixes it, and $a$ returns it to
+  $(U, \beta_U^{-1}(z))$.
+\end{itemize}
+Hence $c_{U,V,W}$ is supported solely on $U \cup V \cup W$, projects to $(U\, V\, W)$, and has
+holonomy $\beta_U^{-1} \circ (\beta_U \circ \alpha_U^{-1}) \circ \alpha_U = \id$, so
+$c_{U,V,W}^3 = \id$.
+
+\emph{Step~2: Exact splitting $\diag(A_m) \le P^+$.} Take $x_{\mathrm{raw}} = c_{0,1,2} \in P^+$
+with internal maps $0 \xrightarrow{\alpha} 1 \xrightarrow{\beta} 2 \xrightarrow{(\beta\alpha)^{-1}}
+0$. Conjugating $P$ by $D_0 := e_1(\alpha) e_2(\beta\alpha) \in (S_B)^m$ replaces $x_{\mathrm{raw}}$
+by $x := D_0^{-1} x_{\mathrm{raw}} D_0 = \diag((0\,1\,2)) \in P^+$.
+
+Now fix any $j \in \{3, \dots, m-1\}$ and let $y_j^{\mathrm{raw}} = c_{0,1,j} \in P^+$ (in the
+$D_0$-relabeled coordinates), with internal maps $0 \xrightarrow{\sigma_j} 1 \xrightarrow{\tau_j}
+j \xrightarrow{(\tau_j\sigma_j)^{-1}} 0$. Relabeling block $j$ alone by $D_{j,1} := e_j(\tau_j)$
+turns $y_j^{\mathrm{raw}}$ into $y_j := D_{j,1}^{-1} y_j^{\mathrm{raw}} D_{j,1} \in P^+$ with maps
+$0 \xrightarrow{\sigma_j} 1 \xrightarrow{\id} j \xrightarrow{\sigma_j^{-1}} 0$. Then
+$x \circ y_j^{-1}$ acts on $\{0,1,2,j\}$ by $0 \xrightarrow{\sigma_j} j \xrightarrow{\id} 2
+\xrightarrow{\id} 0$ and $1 \xrightarrow{\sigma_j^{-1}} 1$, fixing all other blocks pointwise.
+Cubing kills the $3$-cycle $(0\,j\,2)$ and yields
+\[
+  g_j := (x \circ y_j^{-1})^3
+  = e_0(\sigma_j)\, e_1(\sigma_j^{-3})\, e_2(\sigma_j)\, e_j(\sigma_j) \in K_{\mathrm{base}}.
+\]
+Since $m \ge 4B \ge 8$, pick distinct $r, r' \in \{3, \dots, m-1\} \setminus \{j\}$ and let
+$c = c_{0,r,r'} \in P^+$ (with internal map $\gamma : r' \to 0$). Then
+$u := g_j^{-1} \circ (c^{-1} \circ g_j \circ c) \in K_{\mathrm{base}}$ equals
+$e_0(\sigma_j^{-1})\, e_{r'}(\gamma^{-1}\sigma_j\gamma)$ (on $0$, $c$ moves $0 \to r$ where $g_j$
+is $\id$; on $r'$, $c$ moves $r' \xrightarrow{\gamma} 0$ where $g_j$ is $\sigma_j$; all other
+blocks cancel). Conjugating $u$ by $x = \diag((0\,1\,2))$ (which fixes $r'$ and shifts $0 \to 1$)
+gives
+\[
+  w := u^{-1} \circ (x \circ u \circ x^{-1}) = e_0(\sigma_j)\, e_1(\sigma_j^{-1})
+  \in K_{\mathrm{base}}.
+\]
+Thus $\tilde{y}_j := y_j \circ w^{-1} \in P^+$ acts on $\{0, 1, j\}$ by
+$0 \xrightarrow{\id} 1 \xrightarrow{\sigma_j} j \xrightarrow{\sigma_j^{-1}} 0$, and relabeling
+block $j$ alone by $D_{j,2} := e_j(\sigma_j)$ turns $\tilde{y}_j$ into $\diag((0\,1\,j)) \in P^+$.
+Because $D_{j,1} D_{j,2} = e_j(\tau_j\sigma_j)$ modifies only block $j$, applying these
+relabelings simultaneously across all $j \in \{3, \dots, m-1\}$ preserves $x = \diag((0\,1\,2))$
+and places every $\diag((0\,1\,j))$ ($2 \le j \le m-1$) in $P^+$. Since $\{(0\,1\,j)\}$ generates
+$A_m$, we obtain $\diag(A_m) \le P^+$, so $P^+ = K_{\mathrm{base}} \rtimes \diag(A_m)$.
+
+\emph{Step~3: Exact sandwich $N^{(0)} \le K_{\mathrm{base}} \le \Delta(H) \cdot N^m$.}
+Conjugation by $\diag(A_m)$ permutes coordinates of $K_{\mathrm{base}} \le (S_B)^m$ without
+internal conjugation, so all coordinate projections coincide with $H := \pi_0(K_{\mathrm{base}})
+\le S_B$. Define the subgroup $N := \{x \in H : \exists y \in H,\; e_0(x) e_1(y) \in
+K_{\mathrm{base}}\} \le H$. Using $m \ge 8$:
+\begin{enumerate}
+  \item \emph{Balanced pairs:} For $x \in N$ with $u = e_0(x) e_1(y) \in K_{\mathrm{base}}$,
+  conjugating by $(0\,2\,3) \in A_m$ gives $u^{(0\,2\,3)} = e_2(x) e_1(y)$, so
+  $u(u^{(0\,2\,3)})^{-1} = e_0(x) e_2(x^{-1}) \in K_{\mathrm{base}}$; by $A_m$-invariance,
+  $e_i(x) e_j(x^{-1}) \in K_{\mathrm{base}}$ for all distinct $i, j$ and all $x \in N$.
+  \item \emph{Normality:} For $h \in H$, pick $k = (h, h_1, \dots, h_{m-1}) \in K_{\mathrm{base}}$;
+  then $k(e_0(x) e_1(x^{-1})) k^{-1} = e_0(hxh^{-1}) e_1(h_1 x^{-1} h_1^{-1}) \in K_{\mathrm{base}}$,
+  so $N \trianglelefteq H$.
+  \item \emph{Lower containment $N^{(0)} \le K_{\mathrm{base}}$:} For $x, y \in N$,
+  $[e_0(x)e_1(x^{-1}),\, e_0(y)e_2(y^{-1})] = e_0([x, y]) \in K_{\mathrm{base}}$, so
+  $[N, N]^m \le K_{\mathrm{base}}$. Given any $(n_0, \dots, n_{m-1}) \in N^{(0)}$, left-multiplying
+  successively by $e_j((n_0\cdots n_j)^{-1}) e_{j+1}(n_0\cdots n_j)$ ($j = 0, \dots, m-2$) reduces
+  it to $e_{m-1}(n_0\cdots n_{m-1}) \in e_{m-1}([N, N]) \le K_{\mathrm{base}}$.
+  \item \emph{Upper containment $K_{\mathrm{base}} \le \Delta(H) \cdot N^m$:} Given
+  $k = (h_0, \dots, h_{m-1}) \in K_{\mathrm{base}}$ and $j \in \{0, \dots, m-2\}$, pick
+  $r \notin \{j, m-1\}$ and $\tau = (j\, r\, m-1) \in A_m$; then $u := k^{-1} k^\tau$ is
+  supported on $\{j, r, m-1\}$ with $u_j = h_j^{-1} h_{m-1}$. Pick distinct
+  $s, s' \notin \{j, r, m-1\}$ and $\sigma = (j\, s\, s') \in A_m$; then
+  $u^{-1} u^\sigma = e_j(h_{m-1}^{-1} h_j) e_s(h_j^{-1} h_{m-1}) \in K_{\mathrm{base}}$, so
+  $h_{m-1}^{-1} h_j \in N$ for all $j$, i.e., $k \in \Delta(H) \cdot N^m$.
+\end{enumerate}
+Finally, the natural homomorphisms $\Delta(H) \cdot N^m \to H/N$ (kernel $N^m$) and
+$N^m \to N/[N, N]$ (kernel $N^{(0)}$) yield $[P : T] \le 2\,[\Delta(H)\cdot N^m : N^{(0)}] =
+2\,[H : N]\,[N : [N, N]] = 2|H|/|[N, N]| \le 2B!$ and $[Q : T] = 2[N : [N, N]] \le 2B!$.
+\end{IEEEproof}
+
+\section{Proof of Lemma~\ref{lem:sp-global} and Binary Elias--Bassalygo Bound}\label{app:sp-eb}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:sp-global}]
+\emph{Part~1: Strict inequality $x_0 < C(p)$ and $\Esp(C(p) - z, p) < z$ for $z \in (0, x_0]$.}
+Write $t = 1 - 2p \in (0, 1)$, so $x_0 = -\frac{1}{2}(1-t^2)\log_2(1-t^2)$. First, the function
+$\phi(t) := C((1-t)/2) - x_0 = 1 - h_2((1-t)/2) + \frac{1}{2}(1-t^2)\log_2(1-t^2)$ satisfies
+$\phi(0) = 0$ and $(\ln 2)\phi'(t) = \operatorname{atanh}(t) - t(1 + \ln(1-t^2)) =
+\sum_{k=2}^\infty \frac{3k-2}{k(k-1)(2k-1)} t^{2k-1} > 0$ for all $t \in (0, 1)$, proving
+$x_0 < C(p)$.
+
+Now define $q(z) := h_2^{-1}(h_2(p) + z) \in (p, 1/2)$ for $z \in [0, C(p))$, so
+$\Esp(C(p) - z, p) = \Dbin(q(z) \,\|\, p)$. Since $\Dbin(q \,\|\, p) = -h_2(q) +
+q\log_2\frac{1}{p} + (1-q)\log_2\frac{1}{1-p}$ has derivative $\frac{d}{dq}\Dbin(q \,\|\, p)
+= h_2'(p) - h_2'(q)$ (where $h_2'(x) = \log_2\frac{1-x}{x}$) and $q'(z) = 1/h_2'(q(z)) > 0$,
+we obtain
+\[
+  \frac{d}{dz}\Esp(C(p) - z, p) = \frac{h_2'(p) - h_2'(q(z))}{h_2'(q(z))}
+  = \frac{h_2'(p)}{h_2'(q(z))} - 1,
+\]
+which vanishes at $z = 0$ and is strictly increasing in $z$ because $h_2'(q(z))$ is strictly
+decreasing on $(p, 1/2)$. Hence $z \mapsto \Esp(C(p) - z, p) - z$ is strictly convex on
+$[0, C(p))$ and equals $0$ at $z = 0$. Consequently, proving~\eqref{eq:esp-strict} at the right
+endpoint $z = x_0$ automatically establishes~\eqref{eq:esp-strict} for all $z \in (0, x_0]$.
+
+Set $q^* := q(x_0) \in (p, 1/2)$ and $s^* := 1 - 2q^* \in (0, t)$, and define
+\[
+  \psi(q) := h_2(q) - h_2(p) - \Dbin(q \,\|\, p)
+  = 2 h_2(q) - h_2(p) + q\log_2 p + (1-q)\log_2(1-p).
+\]
+We must prove $\psi(q^*) > 0$. Note $\psi(p) = 0$ and $\psi'(q) = \log_2\frac{(1-q)^2 p}{q^2(1-p)}$,
+which is strictly positive on $(p, q_{\mathrm{cr}})$ where $q_{\mathrm{cr}} :=
+\frac{\sqrt{p}}{\sqrt{p}+\sqrt{1-p}}$, so $\psi(q) > 0$ on $(p, q_{\mathrm{cr}}]$.
+
+Define $C_{\mathrm{nat}}(u) := (\ln 2)(1 - h_2((1-u)/2)) = \sum_{k=1}^\infty \frac{u^{2k}}{2k(2k-1)}$
+for $u \in (0, 1)$. Using $-(1-u^2)\ln(1-u^2) = u^2 - \sum_{k=2}^\infty \frac{u^{2k}}{k(k-1)}$, we
+get
+\[
+  C_{\mathrm{nat}}(s^*) = C_{\mathrm{nat}}(t) - (\ln 2)\, x_0
+  = \sum_{k=2}^{\infty} \frac{3k - 2}{2k(2k-1)(k-1)}\, t^{2k}.
+\]
+Retaining only even indices $k = 2m$ ($m \ge 1$) and using $\frac{6m-2}{4m-1} > 1 \ge \frac{2}{2^m}$
+gives $C_{\mathrm{nat}}(s^*) > \sum_{m=1}^\infty \frac{t^{4m}}{2^m \cdot 2m(2m-1)} =
+C_{\mathrm{nat}}(t^2/\sqrt{2})$, whence $s^* > t^2/\sqrt{2}$ for all $t \in (0, 1)$. Direct
+substitution of $q = (1-s)/2$ and $p = (1-t)/2$ yields
+$(\ln 2)\psi(q) = C_{\mathrm{nat}}(t) + \frac{1}{2}\ln(1-t^2) + s\operatorname{atanh}(t) -
+2 C_{\mathrm{nat}}(s)$. Evaluating at $s = s^*$ and using $s^* > t^2/\sqrt{2}$ gives
+$(\ln 2)\psi(q^*) > F(t)$, where
+\[
+  F(t) := \frac{t^2}{\sqrt{2}}\operatorname{atanh}(t) - C_{\mathrm{nat}}(t)
+  + \Bigl(t^2 - \frac{1}{2}\Bigr)\ln(1-t^2)
+  = \frac{1}{\sqrt{2}}\sum_{k=1}^{\infty} \frac{t^{2k+1}}{2k-1}
+  - \sum_{k=2}^{\infty} \frac{k^2 + k - 1}{k(k-1)(2k-1)}\, t^{2k}.
+\]
+We cover $t \in (0, 1)$ in two overlapping regimes:
+\begin{itemize}
+  \item \emph{Regime~A ($t \in (0, 7/10]$):} For $k \ge 4$, $\frac{k^2+k-1}{k(k-1)(2k-1)} \le
+  \frac{19}{84}$. Dropping positive terms for $k \ge 4$ and bounding the negative tail by
+  $\frac{19}{84}\frac{t^5}{1-t^2}$ gives $F(t)/t^3 \ge P(t)$, where
+  \[
+    P(t) := \frac{1}{\sqrt{2}}\Bigl(1 + \frac{t^2}{3} + \frac{t^4}{5}\Bigr)
+    - \frac{5}{6}t - \frac{11}{30}t^3 - \frac{19}{84}\,\frac{t^5}{1 - t^2}.
+  \]
+  On $[0, 7/10]$, using $7071/10000 < 1/\sqrt{2} < 7072/10000$, we have
+  $P'(t) \le \frac{2}{3\sqrt{2}}(7/10) + \frac{4}{5\sqrt{2}}(7/10)^3 - \frac{5}{6} < 0$, so $P$
+  is strictly decreasing on $[0, 7/10]$, and exact rational evaluation gives $P(7/10) > 0.0729 > 0$.
+  \item \emph{Regime~B ($t \in [7/10, 1)$):} Reparametrize by $r := \sqrt{p/(1-p)} \in (0, 1)$,
+  so $p = r^2/(1+r^2)$, $q_{\mathrm{cr}} = r/(1+r)$, $Z = 2r/(1+r^2)$, and $t = (1-r^2)/(1+r^2)$.
+  Since $(1 - (43/100)^2)/(1 + (43/100)^2) = 8151/11849 < 7/10$, Regime~B is contained in
+  $r \in (0, 43/100]$. Because $\psi(q) > 0$ on $(p, q_{\mathrm{cr}}]$, it suffices to show
+  $q^* < q_{\mathrm{cr}}$, i.e., $H(r) := h_{\mathrm{nat}}(q_{\mathrm{cr}}) - h_{\mathrm{nat}}(p)
+  - (\ln 2) x_0 > 0$ (where $h_{\mathrm{nat}} = (\ln 2) h_2$). Expanding gives
+  \begin{align*}
+    H(r) &= \left(\frac{r}{1+r} - \frac{2r^2}{1+r^2} - \frac{4r^2}{(1+r^2)^2}\right)\ln\frac{1}{r} \\
+    &\quad + \left(\ln(1+r) - \ln(1+r^2) + \frac{4r^2}{(1+r^2)^2}\ln\frac{2}{1+r^2}\right).
+  \end{align*}
+  The second parenthesis is strictly positive for all $r \in (0, 1)$. For $r \in (0, 7/50]$, the
+  first parenthesis equals $r\bigl(\frac{1}{1+r} - \frac{2r(3+r^2)}{(1+r^2)^2}\bigr) \ge
+  r\bigl(\frac{50}{57} - \frac{14}{50}(3 + 49/2500)\bigr) > 0$, proving $H(r) > 0$ analytically.
+  On the compact interval $[7/50, 43/100]$, $q_{\mathrm{cr}}(r)$, $p(r)$, and $u(r) := Z(r)^2$
+  are strictly increasing in $r$; subdividing $[7/50, 43/100]$ into $60$ uniform rational cells
+  $[r_a, r_b]$ and bounding $h_{\mathrm{nat}}(q_{\mathrm{cr}}(r)) \ge
+  h_{\mathrm{nat}}(q_{\mathrm{cr}}(r_a))$, $h_{\mathrm{nat}}(p(r)) \le h_{\mathrm{nat}}(p(r_b))$,
+  and $(\ln 2)x_0(r) = \frac{1}{2}u(r)\ln(1/u(r)) \le \frac{1}{2}u(r_b)\ln(1/u(r_a))$ via
+  zero-floating-point outward-rounded rational arithmetic certifies $H(r) \ge 0.0034 > 0$
+  everywhere on $[7/50, 43/100]$.
+\end{itemize}
+Thus $\psi(q^*) > 0$ for all $p \in (0, 1/2)$, proving Part~1.
+
+\emph{Part~2: Finite-blocklength sphere-packing lower bound.}
+Fix $r \in (0, C(p))$, $\varepsilon \in (0, r)$, and $q = h_2^{-1}(1 - r + \varepsilon) \in (p, 1/2)$,
+so $C(q) = r - \varepsilon$. For any binary code $\mathcal{C} \subseteq \{0,1\}^b$ with
+$|\mathcal{C}| \ge 2^{br}$, let $P_e^{(q)}(\mathcal{C})$ and $P_e^{(p)}(\mathcal{C})$ denote its
+optimal average error probabilities on $\BSC(q)^b$ and $\BSC(p)^b$. For any $x \in \mathcal{C}$
+and $Y \sim W_q^b(\cdot \mid x)$, the log-likelihood ratio $\Lambda_q(x, Y) =
+\log_2(W_q^b(Y \mid x) / 2^{-b})$ is a sum of $b$ i.i.d.\ random variables with mean
+$b C(q) = b(r - \varepsilon)$ and range $L_q = \log_2\frac{1-q}{q}$. Applying the Verd\'u--Han
+inequality~\cite{VerduHan1994} at threshold $b(r - \varepsilon/2)$ and Hoeffding's
+inequality~\cite{Hoeffding1963} gives
+\[
+  1 - P_e^{(q)}(\mathcal{C}) \le \exp\!\left(-\frac{\varepsilon^2 b}{2 L_q^2}\right)
+  + 2^{-\varepsilon b/2},
+\]
+so $P_e^{(q)}(\mathcal{C}) \ge 1 - \varepsilon$ for all $b \ge b_1(p, r, \varepsilon)$. Let $D$
+be an optimal decoder for $\mathcal{C}$ on $\BSC(p)^b$, with average error $e_p =
+P_e^{(p)}(\mathcal{C})$ on $\BSC(p)^b$ and $e_q \ge P_e^{(q)}(\mathcal{C}) \ge 1 - \varepsilon$
+on $\BSC(q)^b$. By the data processing inequality for KL divergence applied to the binary error
+indicator of $D$ and convexity of $\Dbin$ averaged over uniform $x \in \mathcal{C}$
+(cf.~\cite{CoverThomas2006}),
+\[
+  e_q \log_2\frac{1}{e_p} - 1
+  \le e_q \log_2\frac{1}{e_p} - h_2(e_q)
+  \le \Dbin(e_q \,\|\, e_p)
+  \le b\, \Dbin(q \,\|\, p),
+\]
+whence $e_p \ge 2^{-(b\Dbin(q\,\|\,p) + 1)/e_q} \ge 2^{-(b\Dbin(q\,\|\,p) + 1)/(1 - \varepsilon)}$,
+establishing~\eqref{eq:finite-sp}.
+\end{IEEEproof}
+
+For completeness, we also record the short self-contained proof of the binary Elias--Bassalygo
+bound~\cite{Bassalygo1965} used in Theorem~\ref{thm:isolated-rate}.
+
+\begin{lemma}[Binary Elias--Bassalygo Bound]\label{lem:eb}
+For every $d \in (0, 1/2)$, any binary code $\mathcal{D} \subseteq \{0,1\}^B$ of minimum distance
+$d_{\min}(\mathcal{D}) > dB$ satisfies $\frac{1}{B}\log_2|\mathcal{D}| \le E(d) + o_B(1)$ as
+$B \to \infty$, where $E(d) = 1 - h_2\bigl((1 - \sqrt{1 - 2d})/2\bigr)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix any $u \in (0, (1 - \sqrt{1 - 2d})/2)$ and let $V_u := \sum_{j=0}^{\lfloor uB \rfloor}
+\binom{B}{j} \ge \binom{B}{\lfloor uB \rfloor} \ge 2^{B h_2(\lfloor uB \rfloor / B)}/(B+1)$. By
+averaging over all centers in $\{0,1\}^B$, some Hamming ball of radius $\lfloor uB \rfloor$
+contains $M \ge |\mathcal{D}| V_u / 2^B$ codewords of $\mathcal{D}$. Translating that ball to the
+origin yields $M$ words $x^{(1)}, \dots, x^{(M)}$ of Hamming weight at most $uB$ and pairwise
+distance $> dB$. Letting $r_i$ be the number of words with a $1$ in coordinate $i$, we have
+$\sum_{i=1}^B r_i \le M u B$. Computing the average ordered-pair distance in two ways gives
+\[
+  d B \Bigl(1 - \frac{1}{M}\Bigr)
+  \le \frac{1}{M^2}\sum_{a, b = 1}^{M} d\bigl(x^{(a)}, x^{(b)}\bigr)
+  = \frac{2}{M^2}\sum_{i=1}^{B} r_i(M - r_i)
+  \le 2 B u(1 - u)
+\]
+by concavity of $x \mapsto x(1-x)$. Since $2u(1-u) < d$, this bounds $M \le d / (d - 2u(1-u))$, a
+constant independent of $B$. Therefore $\frac{1}{B}\log_2|\mathcal{D}| \le 1 -
+\frac{1}{B}\log_2 V_u + \frac{1}{B}\log_2 M \to 1 - h_2(u)$. Letting $u \uparrow
+(1 - \sqrt{1 - 2d})/2$ gives the result.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The foundational Frattini
+solvable-lift lemma and basic orbital-code properties were validated by machine-checked Lean~4
+proofs, the compact-interval sphere-packing comparison was certified by exact rational arithmetic,
+and the complete analytic proof was cross-checked by independent AI referee agents; no separate
+human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

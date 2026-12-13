@@ -1,0 +1,717 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Unbounded Regularization Horizons for Fixed-Dimensional Quantum Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum capacity, coherent information, superadditivity, regularization horizon, Pauli channels, log-determinant expansion, strong subadditivity, formal verification}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calZ}{\mathcal{Z}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Snat}{S_{\mathrm{nat}}}
+\newcommand{\Icnat}{I_{c,\mathrm{nat}}}
+\newcommand{\Dnat}{D_{\mathrm{nat}}}
+\newcommand{\Hnat}{H_{\mathrm{nat}}}
+
+\title{Unbounded Regularization Horizons for Fixed-Dimensional Quantum Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the core mixing-penalty inequality and conditional quantitative horizon deductions are validated by machine-checked Lean~4 proofs, while the analytic channel estimates are cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/qubit-capacity-unbounded-horizon.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Unbounded Regularization Horizons for Quantum Channels}{Unbounded Regularization Horizons for Quantum Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The quantum capacity of a noisy quantum channel is given by the asymptotic regularization of its coherent information over arbitrarily many channel uses. Although prior constructions demonstrated that unboundedly many channel uses can be needed to detect positive quantum capacity when the channel dimension grows with the blocklength, whether a uniform finite regularization horizon exists at fixed finite input and output dimensions $(d_1,d_2)$---even for qubit-to-qubit channels---remained open. We resolve this question completely by proving that a uniform finite regularization horizon exists if and only if $\min(d_1,d_2)=1$. For the one-parameter family of biased qubit Pauli channels $\mathcal{N}_{\delta,\gamma}=\mathcal{Z}_{1/2-\delta}\circ\mathcal{X}_{\delta^2/\gamma}$ combining strong dephasing with weak bit-flip noise, an $X$-basis repetition code of blocklength $\lceil A/\delta^2\rceil$ achieves $Q(\mathcal{N}_{\delta,\gamma})=\Omega(\delta^2)$, whereas a uniform log-determinant short-block converse establishes $Q^{(k)}(\mathcal{N}_{\delta,\gamma})=O(z^2\ln(1/z))$ in total bits uniformly over all $k\ge 1$ with $z=4k\delta^2\le 1/2$. The converse combines a strong-subadditivity reduction to two positive-definite matrices, a log-determinant integral whose higher-order remainders are controlled by closed walks on the binary hypercube independently of the smallest diagonal probability, and a purity-based mixing-penalty bound under a posterior flip-probability vertex split. Tuning $\gamma=8$ yields a uniform additive-error horizon lower bound $K_{d_1,d_2}(\eta)>\frac{7}{500}\cdot 2^{-35}/\eta>4.07\times 10^{-13}/\eta$ for every $\min(d_1,d_2)\ge 2$ and $\eta>0$, matching the $\Theta(\delta^{-2})$ scaling of the family, together with divergent superadditivity ratios at every fixed blocklength. We also prove an exact structural obstruction showing why the two-matrix reduction cannot certify strict short-block vanishing.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Quantum capacity, coherent information, superadditivity, regularization horizon, Pauli channels, log-determinant expansion, strong subadditivity, formal verification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{I}{n} classical Shannon theory, the capacity of a discrete memoryless channel is given by a single-letter convex optimization over single-use input distributions~\cite{CoverThomas06}. By contrast, the Lloyd--Shor--Devetak theorem~\cite{Lloyd1997,Shor2002,Devetak2005} characterizes the quantum capacity $Q(\calN)$ of a finite-dimensional completely positive trace-preserving (CPTP) channel $\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$ only as an infinite-blocklength regularization,
+\begin{equation}\label{eq:lsd}
+  Q(\calN) = \lim_{n\to\infty}\frac{1}{n}Q^{(n)}(\calN) = \sup_{n\ge 1}\frac{1}{n}Q^{(n)}(\calN),
+\end{equation}
+where $Q^{(n)}(\calN)\coloneqq\max_{\rho\in\calD((\mathbb{C}^{d_1})^{\otimes n})} I_c(\rho,\calN^{\otimes n})$ is the total $n$-letter optimized coherent information. Aside from structured classes such as degradable channels---for which Devetak and Shor~\cite{DevetakShor2005} proved additivity $Q(\calN)=Q^{(1)}(\calN)$---and anti-degradable or positive-partial-transpose (PPT) channels where $Q(\calN)=0$, the regularization in~\eqref{eq:lsd} cannot in general be omitted.
+
+A long line of breakthroughs has mapped the nonadditivity of coherent information and related quantum channel capacities. DiVincenzo, Shor, and Smolin~\cite{DiVincenzoShorSmolin1998} first showed $Q^{(5)}(\calD_p)/5>Q^{(1)}(\calD_p)$ for the qubit depolarizing channel using repetition codes; Smith and Smolin~\cite{SmithSmolin2007} and Fern and Whaley~\cite{FernWhaley2008} generalized degenerate-code superadditivity across Pauli channels, and Bausch and Leditzky~\cite{BauschLeditzky2021} demonstrated substantial threshold improvements for biased Pauli noise via graph-state codes. Smith and Yard~\cite{SmithYard2008} discovered superactivation of two zero-capacity channels, while Hastings~\cite{Hastings2009} established superadditivity of classical Holevo capacity in high dimension. More recently, Leditzky, Leung, and Smith~\cite{LeditzkyLeungSmith2018} introduced the qubit dephrasure channel showing $Q^{(2)}/2>Q^{(1)}$, Siddhu~\cite{Siddhu2021} uncovered entropic-singularity mechanisms for nonadditivity, and Leditzky \emph{et al.}~\cite{LeditzkyEtAl2023} demonstrated that nonadditivity of quantum capacity is pervasive even among simple low-dimensional channels.
+
+In a landmark paper, Cubitt, Elkouss, Matthews, Ozols, P\'erez-Garc\'ia, and Strelchuk~\cite{CubittEtAl2015} proved that no single dimension-independent blocklength $k$ suffices across all quantum channels: for every integer $n\ge 1$, they constructed a switched PPT-and-erasure channel $\calM_n$ satisfying $Q^{(n)}(\calM_n)=0$ while $Q(\calM_n)>0$. Crucially, however, their construction encodes a private-state shield whose Hilbert-space dimension grows super-exponentially with $n$. Thus the foundational fixed-dimension question remained open:
+\begin{quote}\itshape
+For a fixed pair of finite dimensions $(d_1,d_2)$---and in particular for qubit-to-qubit channels $(d_1,d_2)=(2,2)$---does there exist a uniform finite regularization horizon $k=k(d_1,d_2)\ge 1$ such that $Q(\calN)=\frac{1}{k}Q^{(k)}(\calN)$ for all channels $\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$?
+\end{quote}
+Closely tied to this question is the quantitative behavior of the \emph{uniform additive-error horizon} $K_{d_1,d_2}(\eta)$, the smallest integer $k\ge 1$ such that $\sup_{\calN:\calM_{d_1}\to\calM_{d_2}}\bigl(Q(\calN)-\frac{1}{k}Q^{(k)}(\calN)\bigr)<\eta$. By compactness of the channel space and uniform continuity of quantum capacity~\cite{LeungSmith2009,Winter2016,Shirokov2017}, $K_{d_1,d_2}(\eta)$ is finite for every $\eta>0$ (Proposition~\ref{prop:approx-horizon-exists}), and determining whether $Q(\calN)$ is algorithmically computable---a longstanding problem highlighted by Wolf and P\'erez-Garc\'ia~\cite{WolfPerezGarcia2007}, Cubitt \emph{et al.}~\cite{CubittEtAl2015}, and recent QMA-hardness of quantum capacity and uncomputability of restricted zero-error capacities proved by Bhattacharyya, Mehta, and Zhao~\cite{BhattacharyyaMehtaZhao2026}---is tightly linked to effective control of $K_{d_1,d_2}(\eta)$. Table~\ref{tab:comparison} places our results alongside prior art.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Regularization Nonadditivity and Horizon Bounds for Quantum Capacity}
+\label{tab:comparison}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Reference & Dim.\ $(d_1,d_2)$ & Phenomenon & Exact Horizon & Approx.\ $K(\eta)$ \\
+\midrule
+DiVincenzo \emph{et al.}\ (1998)~\cite{DiVincenzoShorSmolin1998} & $(2,2)$ & $Q^{(5)}/5 > Q^{(1)}$ & $k(2,2)>1$ & --- \\
+Smith--Smolin (2007)~\cite{SmithSmolin2007} & $(2,2)$ & Degenerate Pauli codes & $k(2,2)>1$ & --- \\
+Cubitt \emph{et al.}\ (2015)~\cite{CubittEtAl2015} & Growing $D_n$ & $Q^{(n)}=0<Q$ & No uniform $k$ & Growing dim. \\
+Leditzky \emph{et al.}\ (2018)~\cite{LeditzkyLeungSmith2018} & $(2,3)$ & $Q^{(2)}/2 > Q^{(1)}$ & $k(2,3)>1$ & --- \\
+Bausch--Leditzky (2021)~\cite{BauschLeditzky2021} & $(2,2)$ & Biased Pauli graph codes & $k(2,2)>1$ & --- \\
+\textbf{This work (Thms.~\ref{thm:horizon-qubit}--\ref{thm:dimension-dichotomy})} & $\bm{\min\ge 2}$ & $\bm{Q^{(k)}=O(z^2\ln(1/z))}$ & \textbf{No finite $k$} & $\bm{>4.07\times 10^{-13}/\eta}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Technical Barrier and Proof Overview}
+
+Four questions frame our contribution relative to the literature:
+\begin{enumerate}
+  \item \emph{Strongest prior result.} Cubitt \emph{et al.}~\cite{CubittEtAl2015} established unbounded regularization with the stronger zero-versus-positive separation $Q^{(n)}=0<Q$, but only with dimensions $D_n$ growing super-exponentially in $n$. For fixed dimensions $(d_1,d_2)=(2,2)$, prior work established superadditivity only at specific finite blocklengths ($k=1,2,5,\dots$)~\cite{DiVincenzoShorSmolin1998,SmithSmolin2007,FernWhaley2008,BauschLeditzky2021}, leaving open whether a finite universal horizon $k(2,2)$ could exist.
+
+  \item \emph{Specific technical barrier.} Two distinct obstructions blocked earlier attempts at a fixed-dimensional proof. First, switched PPT-and-erasure superactivation requires delivering a private-state shield across an erasure channel; by no-cloning, keeping the shield intact at erasure probability $1-a\to 1$ forces the shield dimension to diverge with $n$. Second, even if one switches to a fixed-dimensional biased qubit Pauli channel $\calN_{\delta,\gamma}=\calZ_{1/2-\delta}\circ\calX_{\delta^2/\gamma}$ (where an $X$-basis repetition code of length $j=\Theta(\delta^{-2})$ achieves $Q=\Omega(\delta^2)$), standard short-block upper bounds break down:
+  \begin{itemize}
+    \item Degradable subadditivity of $\calZ_{1/2-\delta}^{\otimes k}$ reduces to single-qubit marginals and loses the Hamming-edge coherence penalized by $\calX_{\delta^2/\gamma}^{\otimes k}$ (for instance, a Bell input $|00\rangle+|11\rangle$ has maximally mixed marginals yet zero weight-$1$ coherence).
+    \item Degradable flag extensions $\calZ_{1/2-\delta}=2\delta\,\id+(1-2\delta)\calZ_{1/2}$ yield upper bounds of order $\Theta(\delta)\gg\delta^2$, useless at the $\delta^2$ scale.
+    \item Operator-norm Taylor expansions of $\Tr(M\ln M)$ around the diagonal $D$ fail both near boundary states where $\min_x d_x\to 0$ and in the uniform regime where $k\delta^2\to 0$ while $(1+2\delta)^k-1$ can still grow; likewise, truncating small diagonal masses below a fixed threshold $\epsilon$ introduces exponential $2^k$ losses.
+  \end{itemize}
+
+  \item \emph{New conceptual and analytical ingredients.} We resolve the fixed-dimension horizon problem by bypassing exact vanishing ($Q^{(k)}=0$) and proving a \emph{uniform scale separation} $Q^{(k)}(\calN_{\delta,\gamma})=O(z^2\ln(1/z))\ll\delta^2=\Theta(Q(\calN_{\delta,\gamma}))$ as $z=4k\delta^2\downarrow 0$, uniformly in $k$. Four self-contained tools power this converse:
+  \begin{itemize}
+    \item A strong-subadditivity reduction (Lemma~\ref{lem:two-matrix}) upper-bounding $I_c(\rho,\calN_{\delta,\gamma}^{\otimes k})$ by $S(B)-S(A)-L$, where $A=\sqrt{D}K\sqrt{D}$ and $B=\sqrt{D}(K\circ C)\sqrt{D}$ are strictly positive-definite $2^k\times 2^k$ matrices sharing the same diagonal $D$, and $L=\sum_x d_x S(\tau_x)$ is the computational-basis bit-flip mixing penalty.
+    \item A log-determinant integral representation $S(D)-S(M)=\int_0^\infty -\ln\det(I+X_M(t))\,dt$ (Lemma~\ref{lem:logdet-expansion}) with a fourth-order remainder whose cubic, quartic, and inverse-weighted quartic traces are bounded via AM--GM integration by closed-walk polynomials on $\{0,1\}^k$. Because the integration factors $\frac{d_x}{d_x+t}$ integrate to $d_x$ with $\sum_x d_x=1$, the remainder is completely independent of $\min_x d_x$ and scales as $O(z^2)$ uniformly in $k$.
+    \item A purity-based entropy bound (Lemma~\ref{lem:mixing-penalty}) showing $S(\tau)\ge\theta\log_2(1/u)$ in terms of the overlap deficit $\theta=1-\langle\psi|\tau|\psi\rangle$ whenever $\tau=a|\psi\rangle\langle\psi|+(1-a)\omega$ with $a\ge 1-u$ and $u\in(0,1/4]$.
+    \item A \emph{posterior flip-probability} classification of vertices (calling $x$ good if the posterior bit-flip probability $b_x=1-a_x\le u$, regardless of the absolute mass $d_x$), which cancels all good-good Hamming edges directly against $-L$ and controls the remaining bad-edge cost uniformly via weighted Jensen's inequality on the logarithmic-mean kernel $W(d_x,d_y)$ (Theorem~\ref{thm:converse}).
+  \end{itemize}
+
+  \item \emph{Sharpness and limitations.} On the biased Pauli family $\calN_{\delta,8}$, our converse and repetition-code bound match in blocklength order $\Theta(\delta^{-2})$, giving $K_{d_1,d_2}(\eta)>(7/500)\cdot 2^{-35}/\eta>4.07\times 10^{-13}/\eta$ whenever $\min(d_1,d_2)\ge 2$ and $\eta>0$, together with divergent superadditivity ratios at every fixed $k$. Three questions remain open: (i) proving strict vanishing $Q^{(k)}=0<Q$ at fixed dimension (Proposition~\ref{prop:obstruction} shows that the two-matrix inequality has strictly positive slack at $|0^k\rangle$); (ii) exhibiting a single fixed-dimensional channel with $Q^{(k)}(\calN)/k<Q(\calN)$ for every $k\ge 1$; and (iii) deciding algorithmic computability of $Q(\calN)$.
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, defines the biased qubit Pauli family $\calN_{\delta,\gamma}$, and proves the finiteness of the uniform additive-error horizon $K_{d_1,d_2}(\eta)$. Section~\ref{sec:converse} proves the mixing-penalty inequality, the two-matrix strong-subadditivity reduction, the uniform log-determinant walk expansion, and the main short-block converse (Theorem~\ref{thm:converse}). Section~\ref{sec:horizon} establishes the repetition-code capacity lower bound (Theorem~\ref{thm:achievability}), derives the sharp qubit horizon bounds and divergent superadditivity ratios (Theorem~\ref{thm:horizon-qubit}), and proves the complete dimension dichotomy for all $(d_1,d_2)$ (Theorem~\ref{thm:dimension-dichotomy}). Section~\ref{sec:discussion} proves the pure-input slack obstruction (Proposition~\ref{prop:obstruction}), states the exact scope of our Lean~4 formal verification (Remark~\ref{rem:formal-verification}), and concludes with open problems. Appendix~\ref{app:constants} collects the elementary numerical verifications at the operating points.
+
+\section{Preliminaries and Channel Family}\label{sec:prelim}
+
+\subsection{Quantum Channels, Coherent Information, and Horizons}
+
+For an integer $d\ge 1$, let $\calM_d(\mathbb{C})$ denote the algebra of $d\times d$ complex matrices and $\calD(\mathbb{C}^d)\coloneqq\{\rho\in\calM_d(\mathbb{C}):\rho\succeq 0,\,\Tr\rho=1\}$ the set of density matrices. We write $S(\rho)\coloneqq-\Tr(\rho\log_2\rho)$ for the von Neumann entropy in bits (with $0\log_2 0\coloneqq 0$), $\Snat(\rho)\coloneqq-\Tr(\rho\ln\rho)=(\ln 2)S(\rho)$ for entropy in nats, $h_2(x)\coloneqq -x\log_2 x-(1-x)\log_2(1-x)$ for binary entropy on $[0,1]$, and $\Dnat(\rho\|\sigma)\coloneqq\Tr(\rho(\ln\rho-\ln\sigma))$ for quantum relative entropy in nats when $\operatorname{supp}(\rho)\subseteq\operatorname{supp}(\sigma)$. For a bipartite state $\omega_{RB}$, the conditional entropy is $S(R|B)_\omega\coloneqq S(\omega_{RB})-S(\omega_B)$ (and $\Snat(R|B)_\omega$ in nats).
+
+Let $\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$ be a CPTP quantum channel. For an input state $\rho\in\calD(\mathbb{C}^{d_1})$ with purification $|\psi\rangle_{RA}\in\mathbb{C}^{d_R}\otimes\mathbb{C}^{d_1}$ ($\Tr_R|\psi\rangle\langle\psi|=\rho$), the coherent information in bits is
+\begin{equation}\label{eq:ic-def}
+  I_c(\rho,\calN) \coloneqq S\bigl(\calN(\rho)\bigr) - S\bigl((\id_R\otimes\calN)(|\psi\rangle\langle\psi|)\bigr) = -S(R|B)_{(\id_R\otimes\calN)(|\psi\rangle\langle\psi|)},
+\end{equation}
+which depends only on $\rho$ and $\calN$ by isometric equivalence of purifications. We also denote coherent information in nats by $\Icnat(\rho,\calN)\coloneqq(\ln 2)I_c(\rho,\calN)$. For every integer $n\ge 1$, the total $n$-letter optimized coherent information and quantum capacity (in bits and bits per channel use, respectively) are
+\begin{equation}\label{eq:qn-def}
+  Q^{(n)}(\calN) \coloneqq \max_{\rho\in\calD((\mathbb{C}^{d_1})^{\otimes n})} I_c(\rho,\calN^{\otimes n}), \qquad
+  Q(\calN) \coloneqq \sup_{n\ge 1}\frac{1}{n}Q^{(n)}(\calN) = \lim_{n\to\infty}\frac{1}{n}Q^{(n)}(\calN).
+\end{equation}
+Notice that $Q^{(n)}(\calN)\ge 0$ for every channel (evaluating on a pure input gives $I_c=0$), and $Q^{(n)}(\calN)\le n\log_2 d_2$.
+
+\begin{definition}[Uniform Exact and Approximate Regularization Horizons]\label{def:horizons}
+Fix integers $d_1,d_2\ge 1$.
+\begin{enumerate}
+  \item An integer $k\ge 1$ is a \emph{uniform exact regularization horizon} for $(d_1,d_2)$ if $Q(\calN)=\frac{1}{k}Q^{(k)}(\calN)$ for every CPTP channel $\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$.
+  \item For $\eta>0$, the \emph{uniform additive-error horizon} $K_{d_1,d_2}(\eta)$ is the least integer $k\ge 1$ such that
+  \begin{equation}\label{eq:k-eta-def}
+    \sup_{\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})}\left(Q(\calN)-\frac{1}{k}Q^{(k)}(\calN)\right) < \eta.
+  \end{equation}
+  For qubit-to-qubit channels we abbreviate $K(\eta)\coloneqq K_{2,2}(\eta)$.
+\end{enumerate}
+\end{definition}
+
+Before lower-bounding $K_{d_1,d_2}(\eta)$, we verify that it is finite for every $\eta>0$ so that the quantity is well-defined.
+
+\begin{proposition}[Finiteness of the Uniform Approximate Horizon]\label{prop:approx-horizon-exists}
+For every pair of dimensions $d_1,d_2\ge 1$ and every tolerance $\eta>0$, there exists a finite integer $k\ge 1$ satisfying~\eqref{eq:k-eta-def}, so $K_{d_1,d_2}(\eta)<\infty$.
+\end{proposition}
+
+\begin{IEEEproof}
+Identify the space $\mathfrak{C}(d_1,d_2)$ of CPTP maps $\calN:\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$ with its compact set of Choi matrices, endowed with the diamond-norm metric $\|\calN-\calM\|_\diamond$. For each integer $j\ge 1$, define $F_j(\calN)\coloneqq\frac{1}{j!}Q^{(j!)}(\calN)$. By testing tensor-product inputs, $Q^{(mn)}(\calN)\ge mQ^{(n)}(\calN)$ for all $m,n\ge 1$, so $F_j(\calN)$ is nondecreasing in $j$. Moreover, since every positive integer $n$ divides $j!$ for all $j\ge n$, we have $F_j(\calN)\ge\frac{1}{n}Q^{(n)}(\calN)$ for $j\ge n$, and therefore $\lim_{j\to\infty}F_j(\calN)=\sup_{n\ge 1}\frac{1}{n}Q^{(n)}(\calN)=Q(\calN)$ pointwise on $\mathfrak{C}(d_1,d_2)$.
+
+By the hybrid-argument continuity method for quantum capacities~\cite{LeungSmith2009} combined with the tight conditional-entropy and channel-capacity continuity bounds of Winter~\cite{Winter2016} and Shirokov~\cite{Shirokov2017}, both $F_j$ (for every $j\ge 1$) and $Q$ share the common uniform continuity modulus
+\[
+  |G(\calN)-G(\calM)| \le 4\varepsilon\log_2 d_2 + 2(1+\varepsilon)h_2\!\left(\frac{\varepsilon}{1+\varepsilon}\right), \qquad \varepsilon\coloneqq\frac{1}{2}\|\calN-\calM\|_\diamond.
+\]
+Hence each $F_j$ and their pointwise limit $Q$ are continuous on the compact space $\mathfrak{C}(d_1,d_2)$. By Dini's theorem, $F_j\to Q$ uniformly on $\mathfrak{C}(d_1,d_2)$. In particular, for any $\eta>0$ there exists $j\ge 1$ such that $\sup_{\calN\in\mathfrak{C}(d_1,d_2)}(Q(\calN)-F_j(\calN))<\eta$, so $K_{d_1,d_2}(\eta)\le j!<\infty$.
+\end{IEEEproof}
+
+\subsection{The Biased Independent-Dephasing and Bit-Flip Qubit Family}
+
+On $\calM_2(\mathbb{C})$, let $I,X,Y,Z$ denote the standard Pauli matrices, and define the single-qubit dephasing and bit-flip channels
+\begin{equation}\label{eq:zx-def}
+  \calZ_p(\rho) \coloneqq (1-p)\rho + p Z\rho Z, \qquad \calX_q(\rho) \coloneqq (1-q)\rho + q X\rho X \qquad (p,q\in[0,1]).
+\end{equation}
+Because $XZ=-ZX$, we have $X(Z\rho Z)X = Z(X\rho X)Z = Y\rho Y$, so $\calZ_p$ and $\calX_q$ commute. For $\delta\in(0,1/4]$ and $\gamma>0$ with $q\coloneqq\delta^2/\gamma\in(0,1/2)$, define the biased Pauli channel
+\begin{equation}\label{eq:channel-family}
+  \calN_{\delta,\gamma} \coloneqq \calZ_p \circ \calX_q : \calM_2(\mathbb{C})\to\calM_2(\mathbb{C}), \qquad p\coloneqq\frac{1}{2}-\delta,\quad q\coloneqq\frac{\delta^2}{\gamma}.
+\end{equation}
+Its Kraus operators are $\sqrt{(1-p)(1-q)}\,I$, $\sqrt{p(1-q)}\,Z$, $\sqrt{(1-p)q}\,X$, and $\sqrt{pq}\,Y$. Throughout, $\{|x\rangle\}_{x\in\{0,1\}^k}$ denotes the $k$-qubit computational ($Z$) basis, $d_H(x,y)$ denotes the Hamming distance between $x,y\in\{0,1\}^k$, $|x|\coloneqq d_H(x,0^k)$ denotes the Hamming weight, $x\sim y$ indicates ordered adjacent pairs ($d_H(x,y)=1$), and $A\circ B$ denotes the entrywise (Schur/Hadamard) product of matrices of identical size.
+
+\section{Uniform Log-Determinant Short-Block Converse}\label{sec:converse}
+
+The core technical result of this paper is a uniform short-block upper bound on the total $k$-letter coherent information $Q^{(k)}(\calN_{\delta,\gamma})$ that depends on $(k,\delta)$ exclusively through the dimensionless scale parameter $z\coloneqq 4k\delta^2$ and holds for every input state without assuming any lower bound on its smallest computational-basis probability.
+
+\emph{Proof roadmap.} We build the converse in four clean steps:
+\begin{enumerate}
+  \item Lemma~\ref{lem:mixing-penalty} converts a purity deficit of any density matrix containing a dominant pure component into a logarithmic von Neumann entropy lower bound.
+  \item Lemma~\ref{lem:two-matrix} uses strong subadditivity to upper-bound $\Icnat(\rho,\calN_{\delta,\gamma}^{\otimes k})$ by $\Snat(B)-\Snat(A)-L$ for two strictly positive-definite $2^k\times 2^k$ matrices $A,B$ sharing diagonal $D$, minus the computational-basis mixing penalty $L$.
+  \item Lemma~\ref{lem:logdet-expansion} expands $\Snat(B)-\Snat(A)$ via a log-determinant integral whose cubic, quartic, and inverse-weighted quartic remainders are bounded by closed-walk polynomials on $\{0,1\}^k$ uniformly in $k$ and $D$, isolating the Hamming-distance-$1$ quadratic sum.
+  \item Theorem~\ref{thm:converse} classifies vertices $x\in\{0,1\}^k$ by their \emph{posterior} bit-flip probability $b_x$, cancels good-good edges against $-L$ via Lemma~\ref{lem:mixing-penalty}, and controls bad edges via weighted Jensen's inequality on the logarithmic-mean kernel $W(d_x,d_y)$.
+\end{enumerate}
+
+\subsection{Purity-Based Mixing-Penalty Entropy Bound}
+
+\begin{lemma}[Mixing-Penalty Entropy Lower Bound]\label{lem:mixing-penalty}
+Let $\tau,\omega\in\calD(\mathbb{C}^d)$, let $|\psi\rangle\in\mathbb{C}^d$ be a unit vector with projector $P\coloneqq|\psi\rangle\langle\psi|$, and suppose $\tau = aP + (1-a)\omega$ where $u\in(0,1/4]$ and $a\in[1-u,1]$. Put $\theta\coloneqq 1-\Tr(P\tau)=1-\langle\psi|\tau|\psi\rangle$. Then in bits,
+\begin{equation}\label{eq:mixing-penalty}
+  S(\tau) \ge \theta\log_2\!\left(\frac{1}{u}\right),
+\end{equation}
+and equivalently $\Snat(\tau)\ge\theta\ln(1/u)$ in nats.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge 0$ be the eigenvalues of $\tau$ ($\sum_{i=1}^d\lambda_i=1$), and set $r\coloneqq 1-\lambda_1\ge 0$. Since $\Tr(P\tau)\le\lambda_1$, we have $r\le\theta$. Since $\Tr(P\tau)=a+(1-a)\Tr(P\omega)\ge a\ge 1-u$ (as $\Tr(P\omega)\ge 0$ and $1-a\ge 0$), we also have $\theta\le 1-a\le u\le 1/4$. Thus $0\le r\le\theta\le u\le 1/4$.
+
+Expanding $\Tr(\tau^2)$ using $P^2=P$, $\Tr(\omega^2)\le 1$, and $(1-a)\Tr(P\omega)=\Tr(P\tau)-a=1-\theta-a$ yields
+\begin{align*}
+  \Tr(\tau^2) &= a^2 + 2a(1-a)\Tr(P\omega) + (1-a)^2\Tr(\omega^2) \\
+  &\le a^2 + 2a(1-\theta-a) + (1-a)^2 = 1 - 2a\theta.
+\end{align*}
+On the other hand, $\Tr(\tau^2)=\sum_{i=1}^d\lambda_i^2\ge\lambda_1^2=(1-r)^2=1-2r+r^2$, so
+\[
+  2r \ge 2r - r^2 = 1 - (1-r)^2 \ge 1 - \Tr(\tau^2) \ge 2a\theta \ge 2(1-u)\theta,
+\]
+which gives $r\ge (1-u)\theta$.
+
+Now lower-bound $\Snat(\tau)=\sum_{i=1}^d(-\lambda_i\ln\lambda_i)$. Every tail eigenvalue $\lambda_i$ ($i\ge 2$) satisfies $\lambda_i\le\sum_{j=2}^d\lambda_j=r\le u$, whence $-\lambda_i\ln\lambda_i\ge\lambda_i\ln(1/u)$ (including when $\lambda_i=0$). Summing over $i\ge 2$ gives $\sum_{i=2}^d(-\lambda_i\ln\lambda_i)\ge r\ln(1/u)$. For the leading eigenvalue $\lambda_1=1-r>0$, the elementary bound $\ln(1-r)\le -r$ yields $-\lambda_1\ln\lambda_1\ge (1-r)r$. Combining these bounds,
+\begin{equation}\label{eq:tail-plus-lead}
+  \Snat(\tau) \ge r\ln\!\left(\frac{1}{u}\right) + (1-r)r.
+\end{equation}
+For every $u\in(0,1/4]$, applying $\ln y\le y-1$ at $y=1/(2u)$ gives
+\[
+  u\ln\!\left(\frac{1}{u}\right) = u\ln\!\left(\frac{1}{2u}\right) + u\ln 2 \le \frac{1}{2} - u(1-\ln 2) \le \frac{1}{2} < \frac{9}{16} \le (1-u)^2.
+\]
+Using $(1-u)\theta\le r\le u$, $\ln(1/u)>0$, and $1-r\ge 1-u$ in~\eqref{eq:tail-plus-lead}, we obtain
+\begin{align*}
+  \theta\ln\!\left(\frac{1}{u}\right) &= (1-u)\theta\ln\!\left(\frac{1}{u}\right) + \left(u\ln\frac{1}{u}\right)\theta \\
+  &\le r\ln\!\left(\frac{1}{u}\right) + (1-u)\bigl((1-u)\theta\bigr) \le r\ln\!\left(\frac{1}{u}\right) + (1-r)r \le \Snat(\tau).
+\end{align*}
+Dividing by $\ln 2$ gives~\eqref{eq:mixing-penalty}.
+\end{IEEEproof}
+
+\begin{remark}[Failure of a Naive Pinching Lower Bound]\label{rem:pinching-counterexample}
+One might be tempted to strengthen Lemma~\ref{lem:mixing-penalty} by asserting $S(\tau)\ge h_2(\theta)$ via binary pinching onto $\{P,I-P\}$. That inequality is false because pinching \emph{increases} entropy rather than decreasing it. Explicitly, for $\tau=(1-q)|0\rangle\langle 0|+q|+\rangle\langle +|$ ($q\in(0,1/2)$) and $P=|0\rangle\langle 0|$, one has $\theta=1-\langle 0|\tau|0\rangle=q/2$, whereas $\det\tau=\frac{q(1-q)}{2}=\theta(1-\theta)-\frac{q^2}{4}<\theta(1-\theta)$; hence the smaller eigenvalue $r$ satisfies $r<\theta<1/2$ and $S(\tau)=h_2(r)<h_2(\theta)$. Lemma~\ref{lem:mixing-penalty} avoids pinching entirely by comparing the purity $1-\Tr(\tau^2)$ directly to the leading eigenvalue deficit $r$.
+\end{remark}
+
+\subsection{Strong-Subadditivity Reduction to Two Positive-Definite Matrices}
+
+\begin{lemma}[Two-Matrix Reduction]\label{lem:two-matrix}
+Fix $k\ge 1$, $p=\frac{1}{2}-\delta\in(0,1/2)$ ($\delta\in(0,1/2)$), $q\in(0,1/2)$, and $\calN=\calZ_p\circ\calX_q$. Let $\rho\in\calD((\mathbb{C}^2)^{\otimes k})$ have purification
+\[
+  |\psi\rangle_{RA^k} = \sum_{x\in\{0,1\}^k}\sqrt{P_x}\,|\phi_x\rangle_R\otimes|x\rangle_{A^k},
+\]
+where $P_x=\rho_{xx}\ge 0$, $\sum_x P_x=1$, and $\{|\phi_x\rangle_R\}$ are unit vectors (chosen arbitrarily whenever $P_x=0$). For $e\in\{0,1\}^k$ set $p_e\coloneqq q^{|e|}(1-q)^{k-|e|}$, and with an orthonormal basis $\{|e\rangle_{E_X}\}_{e\in\{0,1\}^k}$ define
+\begin{equation}\label{eq:vx-def}
+  |v_x\rangle_{RE_X} \coloneqq \sum_{e\in\{0,1\}^k}\sqrt{p_e P_{x\oplus e}}\,|\phi_{x\oplus e}\rangle_R\otimes|e\rangle_{E_X}, \qquad d_x\coloneqq\|v_x\|^2 = \sum_{e\in\{0,1\}^k} p_e P_{x\oplus e} > 0,
+\end{equation}
+together with $|\hat{v}_x\rangle\coloneqq d_x^{-1/2}|v_x\rangle$, $\tau_x\coloneqq\Tr_{E_X}(|\hat{v}_x\rangle\langle\hat{v}_x|)$, and $L\coloneqq\sum_{x\in\{0,1\}^k} d_x\Snat(\tau_x)$. Set $s\coloneqq 2\delta\in(0,1)$, $D\coloneqq\operatorname{diag}(d_x)_{x\in\{0,1\}^k}$, $K_{xy}\coloneqq s^{d_H(x,y)}$, $C_{xy}\coloneqq\langle\hat{v}_y|\hat{v}_x\rangle$, and
+\begin{equation}\label{eq:AB-def}
+  A \coloneqq \sqrt{D}\,K\,\sqrt{D}, \qquad B \coloneqq \sqrt{D}\,(K\circ C)\,\sqrt{D}.
+\end{equation}
+Then $A$ and $B$ are strictly positive-definite density matrices with diagonal $D$, and
+\begin{equation}\label{eq:two-matrix-bound}
+  \Icnat(\rho,\calN^{\otimes k}) \le \Snat(B) - \Snat(A) - L.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Because $q\in(0,1/2)$, every $p_e\ge q^k>0$, so $d_x\ge q^k\sum_{x'}P_{x'}=q^k>0$ and $\sum_x d_x=1$. Let $V_X:A^k\to A^k E_X$ be the Stinespring isometry of $\calX_q^{\otimes k}$ given by $V_X|x'\rangle=\sum_e\sqrt{p_e}|x'\oplus e\rangle_{A^k}\otimes|e\rangle_{E_X}$. Applying $I_R\otimes V_X$ to $|\psi\rangle_{RA^k}$ yields the pure state
+\[
+  |\Psi\rangle_{RE_X A^k} = \sum_{x',e}\sqrt{p_e P_{x'}}\,|\phi_{x'}\rangle_R|e\rangle_{E_X}|x'\oplus e\rangle_{A^k} = \sum_{x\in\{0,1\}^k}\sqrt{d_x}\,|\hat{v}_x\rangle_{RE_X}\otimes|x\rangle_{A^k}.
+\]
+Its $A^k$-marginal is $\sigma\coloneqq\calX_q^{\otimes k}(\rho)=\sum_{x,y}\sqrt{d_x d_y}\langle\hat{v}_y|\hat{v}_x\rangle|x\rangle\langle y|=\sqrt{D}C\sqrt{D}$. Applying $\calZ_p^{\otimes k}$ to $A^k$ multiplies the $(x,y)$ computational-basis entry by $\sum_z p^{|z|}(1-p)^{k-|z|}(-1)^{z\cdot(x\oplus y)}=(1-2p)^{d_H(x,y)}=s^{d_H(x,y)}=K_{xy}$. Hence the output state on $Y\equiv A^k$ is $\omega_Y=\calZ_p^{\otimes k}(\sigma)=B$, and the tripartite state $\omega_{RE_X Y}\coloneqq(\id_{RE_X}\otimes\calZ_p^{\otimes k})(|\Psi\rangle\langle\Psi|)$ equals
+\[
+  \omega_{RE_X Y} = \sum_{x,y\in\{0,1\}^k} \sqrt{d_x d_y}\,K_{xy}\,|\hat{v}_x\rangle\langle\hat{v}_y|_{RE_X}\otimes|x\rangle\langle y|_Y.
+\]
+The vectors $|w_x\rangle\coloneqq|\hat{v}_x\rangle_{RE_X}\otimes|x\rangle_Y$ are orthonormal, so $\omega_{RE_X Y}$ is isometrically equivalent to $A=\sqrt{D}K\sqrt{D}$ and therefore $\Snat(RE_X Y)_\omega=\Snat(A)$.
+
+To verify strict positive definiteness, note that $K=\left(\begin{smallmatrix}1&s\\s&1\end{smallmatrix}\right)^{\otimes k}$ has minimum eigenvalue $(1-s)^k>0$, so $K\succeq(1-s)^k I$ and $A=\sqrt{D}K\sqrt{D}\succ 0$. Moreover, $C$ is positive semidefinite (being the complex conjugate of the Gram matrix of $\{|\hat{v}_x\rangle\}$) with unit diagonal $C_{xx}=1$. By the Schur product theorem, $(K-(1-s)^k I)\circ C\succeq 0$, whence
+\[
+  K\circ C = (1-s)^k(I\circ C) + \bigl(K-(1-s)^k I\bigr)\circ C \succeq (1-s)^k I \succ 0,
+\]
+and therefore $B=\sqrt{D}(K\circ C)\sqrt{D}\succeq(1-s)^k D\succ 0$. Both $A$ and $B$ have diagonal $D$ and trace $1$.
+
+Finally, rewrite the coherent information in nats as
+\begin{align*}
+  \Icnat(\rho,\calN^{\otimes k}) &= \Snat(Y)_\omega - \Snat(RY)_\omega \\
+  &= \Snat(B) - \Snat(A) + \bigl(\Snat(RE_X Y)_\omega - \Snat(RY)_\omega\bigr) \\
+  &= \Snat(B) - \Snat(A) + \Snat(E_X|RY)_\omega.
+\end{align*}
+Apply the computational-basis copy isometry $W:|x\rangle_Y\mapsto|x\rangle_{Y'}|x\rangle_F$ and trace out $F$, realizing the computational-basis pinching $\calP_Z(M)=\sum_x|x\rangle\langle x|M|x\rangle\langle x|$ on $Y$. By isometric invariance and strong subadditivity of von Neumann entropy~\cite{LiebRuskai1973} ($I(E_X;F|RY')\ge 0$),
+\[
+  \Snat(E_X|RY)_\omega = \Snat(E_X|RY'F) \le \Snat(E_X|RY')_{(\id_{RE_X}\otimes\calP_Z)(\omega)}.
+\]
+Since $\calP_Z\circ\calZ_p^{\otimes k}=\calP_Z$, the pinched state is
+\[
+  (\id_{RE_X}\otimes\calP_Z)(\omega_{RE_X Y}) = \sum_{x\in\{0,1\}^k} d_x\,|\hat{v}_x\rangle\langle\hat{v}_x|_{RE_X}\otimes|x\rangle\langle x|_{Y'}.
+\]
+Its joint entropy is $\Hnat(d)$ (every conditional state on $RE_X$ is pure), while its $RY'$-marginal $\sum_x d_x\tau_x\otimes|x\rangle\langle x|_{Y'}$ has entropy $\Hnat(d)+\sum_x d_x\Snat(\tau_x)=\Hnat(d)+L$. Thus $\Snat(E_X|RY')=-L$, completing the proof of~\eqref{eq:two-matrix-bound}.
+\end{IEEEproof}
+
+\subsection{Uniform Log-Determinant Expansion and Walk Bounds}
+
+For positive real numbers $a,b>0$, define the symmetric logarithmic-mean kernel
+\begin{equation}\label{eq:W-kernel}
+  W(a,b) \coloneqq \int_0^\infty \frac{ab}{(a+t)(b+t)}\,dt = \begin{cases} \dfrac{ab(\ln a - \ln b)}{a - b}, & a\neq b, \\[6pt] a, & a = b. \end{cases}
+\end{equation}
+By the Cauchy--Schwarz inequality applied to $\frac{a}{a+t}$ and $\frac{b}{b+t}$ on $[0,\infty)$ (using $\int_0^\infty\frac{a^2}{(a+t)^2}\,dt=a$), we immediately have
+\begin{equation}\label{eq:W-basic}
+  W(a,b) \le \sqrt{ab} \le \frac{a+b}{2} \qquad (a,b>0).
+\end{equation}
+
+\begin{lemma}[Uniform Log-Determinant Quadratic Reduction]\label{lem:logdet-expansion}
+In the setting of Lemma~\ref{lem:two-matrix}, let $z\coloneqq ks^2=4k\delta^2$ and suppose $z\le 1/2$. Then
+\begin{equation}\label{eq:logdet-quad}
+  \Snat(B) - \Snat(A) \le E z^2 + \frac{s^2}{2}\sum_{x\sim y} W(d_x,d_y)\bigl(1 - |C_{xy}|^2\bigr),
+\end{equation}
+where the sum runs over ordered adjacent pairs $x\sim y$ in $\{0,1\}^k$ and
+\begin{equation}\label{eq:E-const}
+  E \coloneqq \frac{2}{3}e^{9/2} + \frac{1}{4}e^8 + \frac{1}{2}e^{25/2} + 1 < 1.35\times 10^5 < 10^6.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Step 1 (Log-determinant integral identity).} For any $N\times N$ positive-definite density matrices $D,M\succ 0$ with eigenvalues $\{d_i\}$ and $\{\mu_i\}$, integrating $\ln(\lambda+t)$ on $[0,T]$ gives
+\begin{align*}
+  \int_0^T\bigl[\ln\det(D+tI)-\ln\det(M+tI)\bigr]\,dt &= \Snat(D)-\Snat(M) \\
+  &\quad +\sum_{i=1}^N\bigl[(d_i+T)\ln(d_i+T)-(\mu_i+T)\ln(\mu_i+T)\bigr].
+\end{align*}
+Since $(\lambda+T)\ln(\lambda+T)=T\ln T+\lambda\ln T+\lambda+O(T^{-1})$ as $T\to\infty$ and $\sum_i d_i=\sum_i\mu_i=1$, the boundary term vanishes as $T\to\infty$. For $M\in\{A,B\}$ and $t\ge 0$, define the Hermitian matrix
+\[
+  X_M(t) \coloneqq (D+tI)^{-1/2}(M-D)(D+tI)^{-1/2}.
+\]
+Because $M+tI=(D+tI)^{1/2}(I+X_M(t))(D+tI)^{1/2}\succ 0$, every eigenvalue of $X_M(t)$ exceeds $-1$, $\ln\det(D+tI)-\ln\det(M+tI)=-\ln\det(I+X_M(t))$, and $\Tr(X_M(t))=0$ since $M$ and $D$ share the same diagonal. Hence $\Snat(D)-\Snat(M)=\int_0^\infty-\ln\det(I+X_M(t))\,dt$, and subtracting the $B$-identity from the $A$-identity gives
+\begin{equation}\label{eq:logdet-diff}
+  \Snat(B) - \Snat(A) = \int_0^\infty\bigl[\ln\det(I+X_B(t)) - \ln\det(I+X_A(t))\bigr]\,dt.
+\end{equation}
+
+\emph{Step 2 (Fourth-order scalar remainder).} For every real $x>-1$, put $r(x)\coloneqq -\ln(1+x)+x-\frac{x^2}{2}+\frac{x^3}{3}$. Then $r(0)=0$ and $r'(x)=\frac{x^3}{1+x}$, which has the same sign as $x$. Hence $r(x)=\int_0^x\frac{v^3}{1+v}\,dv\ge 0$ for all $x>-1$. For $x\ge 0$, $r(x)\le\int_0^x v^3\,dv=\frac{x^4}{4}$; for $-1<x<0$, substituting $v=-w$ gives $r(x)=\int_0^{-x}\frac{w^3}{1-w}\,dw\le\frac{x^4}{4(1+x)}$. Combining both regimes,
+\[
+  0 \le r(x) \le \frac{x^4}{4}\left(1 + \frac{1}{1+x}\right) \qquad (x>-1).
+\]
+Applying the lower bound to the eigenvalues of $X_B(t)$ and the upper bound to the eigenvalues of $X_A(t)$ (both trace-free) yields
+\begin{align}
+  \ln\det(I+X_B) - \ln\det(I+X_A) &\le \frac{1}{2}\bigl(\Tr(X_A^2)-\Tr(X_B^2)\bigr) + \frac{1}{3}\bigl(\Tr(X_B^3)-\Tr(X_A^3)\bigr) \nonumber \\
+  &\quad + \frac{1}{4}\Tr(X_A^4) + \frac{1}{4}\Tr\!\bigl(X_A^4(I+X_A)^{-1}\bigr). \label{eq:pointwise-logdet}
+\end{align}
+Because $D\succ 0$, $\|X_M(t)\|_{\mathrm{op}}=O(t^{-1})$ as $t\to\infty$ while $I+X_A(t)$ is continuous and strictly positive definite on $[0,\infty)$, so every term on the right-hand side of~\eqref{eq:pointwise-logdet} is absolutely integrable on $[0,\infty)$.
+
+\emph{Step 3 (Walk bounds for cubic, quartic, and inverse-weighted quartic integrals).} Set $J\coloneqq K-I$ (zero diagonal, $J_{xy}=s^{d_H(x,y)}$ for $x\neq y$), $T(t)\coloneqq\operatorname{diag}\bigl(\sqrt{f_x(t)}\bigr)$ where $f_x(t)\coloneqq\frac{d_x}{d_x+t}\in(0,1]$, so that $X_A(t)=T(t)JT(t)$ and $X_B(t)=T(t)(J\circ C)T(t)$. Since $|C_{xy}|\le 1$, entrywise $|(X_B)_{xy}|\le (X_A)_{xy}=(TJT)_{xy}$. For $M\in\{A,B\}$ and $j\in\{3,4\}$, expanding the trace and applying AM--GM together with $f_x(t)^j\le f_x(t)^2$ gives
+\[
+  \bigl|\Tr(X_M(t)^j)\bigr| \le \sum_{x_1,\dots,x_j}\left(\prod_{r=1}^j f_{x_r}(t)\right) J_{x_1 x_2}\cdots J_{x_j x_1} \le \frac{1}{j}\sum_{r=1}^j\sum_{x_1,\dots,x_j} f_{x_r}(t)^2\,J_{x_1 x_2}\cdots J_{x_j x_1}.
+\]
+Integrating over $t\in[0,\infty)$ via $\int_0^\infty f_x(t)^2\,dt=d_x$, using translation invariance of $J$ on $\mathbb{F}_2^k$ (so $(J^j)_{xx}=(J^j)_{00}$ for every $x$), and $\sum_x d_x=1$, we obtain
+\begin{equation}\label{eq:walk-j34}
+  \int_0^\infty \bigl|\Tr(X_M(t)^j)\bigr|\,dt \le \sum_{x\in\{0,1\}^k} d_x (J^j)_{xx} = (J^j)_{00} \qquad (M\in\{A,B\},\; j\in\{3,4\}).
+\end{equation}
+
+For the inverse-weighted quartic term, observe that
+\[
+  I + X_A(t) = I + T(K-I)T = (I - T^2) + TKT \succeq TKT \succ 0,
+\]
+because $I-T^2=\operatorname{diag}\bigl(\frac{t}{d_x+t}\bigr)\succeq 0$. By operator monotonicity of inversion on positive-definite matrices, $(I+X_A(t))^{-1}\preceq T^{-1}K^{-1}T^{-1}$. Conjugating by the Hermitian matrix $X_A(t)^2$ and taking traces yields
+\begin{align*}
+  \Tr\bigl(X_A^4(I+X_A)^{-1}\bigr) &= \Tr\bigl(X_A^2(I+X_A)^{-1}X_A^2\bigr) \\
+  &\le \Tr\bigl(X_A^4 T^{-1}K^{-1}T^{-1}\bigr) = \Tr\bigl(J T^2 J T^2 J T^2 J K^{-1}\bigr),
+\end{align*}
+where the outer $T$ factors cancel by cyclicity of trace, leaving three internal $T^2$ factors. By tensorization, $K^{-1}=\bigl(\frac{1}{1-s^2}\left(\begin{smallmatrix}1&-s\\-s&1\end{smallmatrix}\right)\bigr)^{\otimes k}$, so entrywise $|(K^{-1})_{xy}|=(1-s^2)^{-k}K_{xy}$. Bounding $f_{x_2}(t)f_{x_3}(t)f_{x_4}(t)\le\frac{1}{3}(f_{x_2}(t)^2+f_{x_3}(t)^2+f_{x_4}(t)^2)$ and integrating over $t\in[0,\infty)$ gives
+\begin{align*}
+  \int_0^\infty \Tr\bigl(X_A^4(I+X_A)^{-1}\bigr)\,dt &\le \frac{1}{(1-s^2)^k}\sum_{x\in\{0,1\}^k} d_x\,\frac{(J^3KJ)_{xx}+(J^2KJ^2)_{xx}+(JKJ^3)_{xx}}{3} \\
+  &= \frac{(J^4 K)_{00}}{(1-s^2)^k},
+\end{align*}
+since $J=K-I$ commutes with $K$ and all diagonal entries coincide by translation invariance.
+
+\emph{Step 4 (Degree-$4$ scaling at $s_0=1/\sqrt{k}$).} Every step in $J$ flips at least one coordinate ($J_{xx}=0$), and any closed walk on $\{0,1\}^k$ flips each coordinate an even number of times, so the total Hamming length is even. Because each of $(J^3)_{00}$, $(J^4)_{00}$, and $(J^4 K)_{00}$ contains at least three factors of $J$, every nonzero walk has total Hamming length at least $4$. Hence as polynomials in $s$, all three diagonals have nonnegative coefficients and contain only powers $s^d$ with $d\ge 4$. Setting $s_0\coloneqq 1/\sqrt{k}$ (so $s\le s_0$ since $z=ks^2\le 1/2<1$) and using $0\le J\le K$ entrywise gives, for $P_j(s)\in\{(J^3)_{00},(J^4)_{00},(J^4 K)_{00}\}$ (with $j=3,4,5$ respectively),
+\[
+  P_j(s) \le \left(\frac{s}{s_0}\right)^4 P_j(s_0) = z^2 P_j(s_0) \le z^2 (K^j)_{00}(s_0).
+\]
+Since $K=\left(\begin{smallmatrix}1&s_0\\s_0&1\end{smallmatrix}\right)^{\otimes k}$ has single-qubit $j$-th power diagonal $\frac{(1+s_0)^j+(1-s_0)^j}{2}=\sum_{i\text{ even}}\binom{j}{i}s_0^i$, and since $\binom{j}{i}\le j^i/i!$ and $(2m)!\ge 2^m m!$ imply $\sum_{i\text{ even}}\binom{j}{i}s_0^i\le\cosh(js_0)\le e^{j^2 s_0^2/2}$, we obtain
+\[
+  (K^j)_{00}(s_0) \le \bigl(e^{j^2/(2k)}\bigr)^k = e^{j^2/2} \qquad (j=3,4,5).
+\]
+Furthermore, Bernoulli's inequality yields $(1-s^2)^k\ge 1-ks^2=1-z\ge 1/2$, so $(1-s^2)^{-k}\le 2$. Integrating the remainder terms of~\eqref{eq:pointwise-logdet} therefore gives at most
+\[
+  \left(\frac{2}{3}e^{9/2} + \frac{1}{4}e^8 + \frac{1}{2}e^{25/2}\right)z^2.
+\]
+
+\emph{Step 5 (Quadratic term and distance $\ge 2$ pairs).} Integrating the quadratic term of~\eqref{eq:pointwise-logdet} yields
+\[
+  \frac{1}{2}\int_0^\infty\bigl(\Tr(X_A(t)^2)-\Tr(X_B(t)^2)\bigr)\,dt = \frac{1}{2}\sum_{x\neq y} s^{2d_H(x,y)} W(d_x,d_y)\bigl(1-|C_{xy}|^2\bigr).
+\]
+Using $1-|C_{xy}|^2\le 1$, $W(d_x,d_y)\le(d_x+d_y)/2$, symmetry, and $\sum_x d_x=1$, the contribution of pairs with $d_H(x,y)\ge 2$ is bounded by
+\[
+  \frac{1}{2}\sum_x d_x\sum_{y:d_H(x,y)\ge 2} s^{2d_H(x,y)} = \frac{1}{2}\bigl((1+s^2)^k - 1 - ks^2\bigr) \le \frac{1}{2}\bigl(e^z - 1 - z\bigr) \le z^2,
+\]
+where the last step uses $e^z-1-z=\sum_{r\ge 2}\frac{z^r}{r!}\le\frac{z^2}{2}\sum_{r\ge 0}2^{-r}=z^2$ for $z\in[0,1/2]$. Collecting the remainder and distance $\ge 2$ bounds gives~\eqref{eq:logdet-quad} with $E$ as in~\eqref{eq:E-const}. Direct evaluation verifies $E<134975<1.35\times 10^5<10^6$.
+\end{IEEEproof}
+
+\subsection{Posterior Vertex Classification and the Main Converse}
+
+\begin{theorem}[Uniform Short-Block Converse]\label{thm:converse}
+Fix $\gamma>0$, $\delta\in(0,1/4]$ with $q\coloneqq\delta^2/\gamma\in(0,1/2)$, and an integer $k\ge 1$ such that $z\coloneqq 4k\delta^2\le 1/2$. Set $m\coloneqq kq=z/(4\gamma)$, and let $u\in(0,1/4]$ satisfy the credit condition
+\begin{equation}\label{eq:credit-cond}
+  \ln\!\left(\frac{1}{u}\right)(1-u) \ge 2\gamma
+\end{equation}
+(which holds in particular whenever $\ln(1/u)(1-m)(1-u)\ge 2\gamma$). Then the total $k$-letter optimized coherent information of $\calN_{\delta,\gamma}=\calZ_{1/2-\delta}\circ\calX_{\delta^2/\gamma}$ satisfies
+\begin{equation}\label{eq:converse-main}
+  (\ln 2)\,Q^{(k)}(\calN_{\delta,\gamma}) \le E z^2 + z\left(2 + \frac{1}{u}\right) m\left[1 + \ln\!\left(1 + \frac{1}{m}\right)\right],
+\end{equation}
+with $E<1.35\times 10^5<10^6$ given by~\eqref{eq:E-const}.
+\end{theorem}
+
+\begin{IEEEproof}
+Fix any $k$-qubit input state $\rho\in\calD((\mathbb{C}^2)^{\otimes k})$ and adopt the notation of Lemma~\ref{lem:two-matrix}. Combining Lemmas~\ref{lem:two-matrix} and~\ref{lem:logdet-expansion} yields
+\begin{equation}\label{eq:quad-minus-L}
+  \Icnat(\rho,\calN_{\delta,\gamma}^{\otimes k}) \le E z^2 - L + \frac{s^2}{2}\sum_{x\sim y} W(d_x,d_y)\bigl(1-|C_{xy}|^2\bigr).
+\end{equation}
+For each $x\in\{0,1\}^k$, let $a_x\coloneqq(1-q)^k P_x/d_x\in[0,1]$ be the posterior probability of zero bit flips given computational-basis label $x$, and let $b_x\coloneqq 1-a_x\in[0,1]$. Observe that
+\begin{equation}\label{eq:mprime}
+  m' \coloneqq \sum_{x\in\{0,1\}^k} d_x b_x = \sum_{x\in\{0,1\}^k}\bigl(d_x-(1-q)^k P_x\bigr) = 1 - (1-q)^k \in (0, m],
+\end{equation}
+since $q>0$ and $(1-q)^k\ge 1-kq=1-m$. Call a vertex $x\in\{0,1\}^k$ \emph{good} if $b_x\le u$ (equivalently $a_x\ge 1-u$), and \emph{bad} otherwise ($b_x>u$). Put $g_{xy}\coloneqq 1-|\langle\phi_y|\phi_x\rangle|^2\in[0,1]$.
+
+\emph{Step 1 (Lower-bounding $L$ on good-good edges).} For any good vertex $x$, the conditional state $\tau_x$ decomposes as $\tau_x=a_x|\phi_x\rangle\langle\phi_x|+(1-a_x)\omega_x$ (taking $\omega_x$ arbitrary if $a_x=1$), with $a_x\ge 1-u$ and overlap deficit
+\[
+  \theta_x = 1 - \langle\phi_x|\tau_x|\phi_x\rangle = \frac{1}{d_x}\sum_{e\neq 0^k} p_e P_{x\oplus e}\bigl(1-|\langle\phi_x|\phi_{x\oplus e}\rangle|^2\bigr).
+\]
+Applying Lemma~\ref{lem:mixing-penalty} in nats gives $\Snat(\tau_x)\ge\theta_x\ln(1/u)$. Retaining only single-flip terms ($y\sim x$) where $y$ is also good and noting that $(1-q)^{k-1}P_y=\frac{a_y d_y}{1-q}\ge a_y d_y\ge (1-u)d_y$ for every good $y$ (since $0<1-q<1$), we obtain
+\[
+  L \ge \sum_{x\text{ good}} d_x\Snat(\tau_x) \ge \ln\!\left(\frac{1}{u}\right) q(1-u)\sum_{\substack{x\sim y\\x,y\text{ good}}} d_y g_{xy}.
+\]
+By symmetry of the ordered sum ($g_{xy}=g_{yx}$) and~\eqref{eq:W-basic}, we have $\sum d_y g_{xy}=\sum\frac{d_x+d_y}{2}g_{xy}$, which is at least $\sum W(d_x,d_y)g_{xy}$. Using the credit condition~\eqref{eq:credit-cond} and $2\gamma q=2\delta^2=s^2/2$, it follows that
+\begin{equation}\label{eq:L-lower}
+  L \ge \frac{s^2}{2}\sum_{\substack{x\sim y\\x,y\text{ good}}} W(d_x,d_y) g_{xy}.
+\end{equation}
+
+\emph{Step 2 (Controlling good-good remainders and bad edges).} Separate the no-flip component of each unit vector $|\hat{v}_x\rangle$ from the orthogonal error subspace $\operatorname{span}\{|e\rangle_{E_X}:e\neq 0^k\}$:
+\[
+  |\hat{v}_x\rangle = \sqrt{a_x}\,|\phi_x\rangle_R|0^k\rangle_{E_X} + \sqrt{b_x}\,|\tilde{w}_x\rangle_{RE_X},
+\]
+where $|\tilde{w}_x\rangle$ is a unit vector orthogonal to $|0^k\rangle_{E_X}$. Taking inner products and applying the reverse triangle inequality and Cauchy--Schwarz gives
+\[
+  |C_{xy}| = \bigl|\langle\hat{v}_y|\hat{v}_x\rangle\bigr| \ge \bigl(\sqrt{a_x a_y}\,|\langle\phi_y|\phi_x\rangle| - \sqrt{b_x b_y}\bigr)_+.
+\]
+For all $t,h\in[0,1]$, $(t-h)_+^2\ge t^2-2h$ (immediate if $t\ge h$, and $t^2-2h\le t-2h<-h\le 0$ if $t<h$). Applying this with $a_x a_y=(1-b_x)(1-b_y)\ge 1-b_x-b_y$ and $2\sqrt{b_x b_y}\le b_x+b_y$ yields
+\[
+  |C_{xy}|^2 \ge (1-b_x-b_y)(1-g_{xy}) - (b_x+b_y) \ge 1 - g_{xy} - 2(b_x+b_y),
+\]
+so $1-|C_{xy}|^2\le g_{xy}+2(b_x+b_y)$ on every good-good edge. On every edge touching at least one bad vertex ($\max(b_x,b_y)>u$), we simply bound $1-|C_{xy}|^2\le 1\le(b_x+b_y)/u$. Substituting these two bounds and~\eqref{eq:L-lower} into~\eqref{eq:quad-minus-L} cancels the $g_{xy}$ sum completely and gives
+\begin{align}
+  \Icnat(\rho,\calN_{\delta,\gamma}^{\otimes k}) &\le E z^2 + \frac{s^2}{2}\left(2+\frac{1}{u}\right)\sum_{x\sim y} W(d_x,d_y)(b_x+b_y) \nonumber \\
+  &= E z^2 + s^2\left(2+\frac{1}{u}\right)\sum_{x\sim y} W(d_x,d_y) b_x, \label{eq:bad-edge-sum}
+\end{align}
+where the equality uses symmetry $W(d_x,d_y)=W(d_y,d_x)$ on ordered neighbors. (Note that $\max(2,1/u)=1/u<2+1/u$ for $u\le 1/4$; retaining $2+1/u$ matches the formally certified operating-point arithmetic.)
+
+\emph{Step 3 (Weighted Jensen bound on the kernel $W$).} We first verify that for all $a,b>0$,
+\begin{equation}\label{eq:W-log-bound}
+  W(a,b) \le a\left[1 + \ln\!\left(1 + \frac{b}{a}\right)\right].
+\end{equation}
+If $b\le a$, then~\eqref{eq:W-basic} gives $W(a,b)\le a\le a[1+\ln(1+b/a)]$. If $b>a$, set $t\coloneqq b/a>1$; then $\ln t\le t-1$ yields
+\[
+  \frac{W(a,b)}{a} = \frac{t\ln t}{t-1} = \ln t + \frac{\ln t}{t-1} \le \ln t + 1 < 1 + \ln(1+t).
+\]
+Now define probability weights $w_{xy}\coloneqq\frac{d_x b_x}{km'}\ge 0$ on the ordered edges $x\sim y$: since each vertex $x$ has $k$ neighbors $y$, $\sum_{x\sim y}w_{xy}=\frac{k\sum_x d_x b_x}{km'}=1$. Applying~\eqref{eq:W-log-bound} and Jensen's inequality to the concave function $r\mapsto\ln(1+r)$ yields
+\begin{align*}
+  \sum_{x\sim y} W(d_x,d_y) b_x &\le km'\left[1 + \sum_{x\sim y} w_{xy}\ln\!\left(1+\frac{d_y}{d_x}\right)\right] \\
+  &\le km'\left[1 + \ln\!\left(1 + \frac{1}{km'}\sum_{x\sim y} b_x d_y\right)\right] \le km'\left[1 + \ln\!\left(1 + \frac{1}{m'}\right)\right],
+\end{align*}
+where the last step uses $b_x\le 1$ and $\sum_{x\sim y} b_x d_y\le\sum_{x\sim y} d_y=k\sum_y d_y=k$. Finally, $\varphi(x)\coloneqq x[1+\ln(1+1/x)]$ satisfies $\varphi'(x)=1+\ln(1+1/x)-(x+1)^{-1}>0$ for all $x>0$, so $\varphi$ is strictly increasing. Since $0<m'\le m$ by~\eqref{eq:mprime}, we obtain $\sum_{x\sim y}W(d_x,d_y)b_x\le km[1+\ln(1+1/m)]$. Substituting this into~\eqref{eq:bad-edge-sum}, using $ks^2=z$, and maximizing over $\rho\in\calD((\mathbb{C}^2)^{\otimes k})$ establishes~\eqref{eq:converse-main}.
+\end{IEEEproof}
+
+\section{Repetition-Code Achievability and Main Horizon Theorems}\label{sec:horizon}
+
+\subsection{Non-Asymptotic Repetition-Code Capacity Lower Bound}
+
+We match Theorem~\ref{thm:converse} with a completely elementary $X$-basis repetition code that extracts quantum capacity $\Omega(\delta^2)$ at blocklength $j=\Theta(\delta^{-2})$.
+
+\begin{theorem}[Repetition-Code Lower Bound]\label{thm:achievability}
+Fix $\gamma>0$, $\delta\in(0,1/4]$ with $q=\delta^2/\gamma\in(0,1/2)$, and $A>0$ satisfying $e^{-2A}\le 1/2$ and $(A+\delta^2)/\gamma\le 1/2$. Set $j\coloneqq\lceil A/\delta^2\rceil$ and consider the $j$-qubit $X$-basis repetition state
+\[
+  \rho_{\mathrm{rep},j} \coloneqq \frac{1}{2}\bigl(|+^{\otimes j}\rangle\langle +^{\otimes j}| + |-^{\otimes j}\rangle\langle -^{\otimes j}|\bigr).
+\]
+Then the $j$-letter coherent information and quantum capacity of $\calN_{\delta,\gamma}$ satisfy
+\begin{equation}\label{eq:rep-ic}
+  I_c(\rho_{\mathrm{rep},j},\calN_{\delta,\gamma}^{\otimes j}) \ge 1 - h_2(e^{-2A}) - h_2\!\left(\frac{A+\delta^2}{\gamma}\right),
+\end{equation}
+and whenever the right-hand side of~\eqref{eq:rep-ic} is nonnegative,
+\begin{equation}\label{eq:rep-Q}
+  Q(\calN_{\delta,\gamma}) \ge \frac{1}{j}Q^{(j)}(\calN_{\delta,\gamma}) \ge \frac{1 - h_2(e^{-2A}) - h_2\!\left(\frac{A+\delta^2}{\gamma}\right)}{A+\delta^2}\,\delta^2.
+\end{equation}
+In particular:
+\begin{enumerate}
+  \item For $\gamma=8$, $A=2$, $j=\lceil 2/\delta^2\rceil$, and all $\delta\in(0,2^{-10}]$, $Q(\calN_{\delta,8})\ge\frac{1}{j}Q^{(j)}(\calN_{\delta,8})\ge\frac{7}{250}\delta^2$.
+  \item For $\gamma=20$, $A=2$, $j=\lceil 2/\delta^2\rceil$, and all $\delta\in(0,1/4]$, $Q(\calN_{\delta,20})\ge\frac{1}{j}Q^{(j)}(\calN_{\delta,20})\ge\frac{1}{9}\delta^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Purify $\rho_{\mathrm{rep},j}$ as $|\Phi_j\rangle_{RA^j}=\frac{1}{\sqrt{2}}(|0\rangle_R|+^{\otimes j}\rangle+|1\rangle_R|-^{\otimes j}\rangle)$. Write $|u\rangle_X\coloneqq\bigotimes_{i=1}^j|(-1)^{u_i}\rangle_X$ for $u\in\{0,1\}^j$ (so $|0\rangle_X=|+\rangle$ and $|1\rangle_X=|-\rangle$). Then $X^e|+^{\otimes j}\rangle=|+^{\otimes j}\rangle$, $X^e|-^{\otimes j}\rangle=(-1)^{|e|}|-^{\otimes j}\rangle$, and $Z^z|u\rangle_X=|u\oplus z\rangle_X$.
+
+First, $\rho_{\mathrm{rep},j}$ is invariant under $\calX_q^{\otimes j}$, so applying $\calZ_p^{\otimes j}$ produces the diagonal output state
+\[
+  \calN_{\delta,\gamma}^{\otimes j}(\rho_{\mathrm{rep},j}) = \sum_{u\in\{0,1\}^j} P_B(u)\,|u\rangle\langle u|_X, \qquad P_B(u) = \frac{1}{2}p^{|u|}(1-p)^{j-|u|} + \frac{1}{2}p^{j-|u|}(1-p)^{|u|}.
+\]
+Recognizing $P_B$ as the distribution of $Y^j=U^j\oplus Z^j$, where $U^j\coloneqq(U,\dots,U)\in\{0,1\}^j$ is the $j$-fold repetition of $U\sim\mathrm{Unif}\{0,1\}$ independent of $Z_1,\dots,Z_j\stackrel{\mathrm{i.i.d.}}{\sim}\mathrm{Bernoulli}(p)$, we have $S(B^j)=H(Y^j)$.
+
+Second, applying $\id_R\otimes\calX_q^{\otimes j}$ to $|\Phi_j\rangle\langle\Phi_j|$ flips the relative phase whenever $|e|$ is odd, which occurs with probability $q_j\coloneqq\frac{1-(1-2q)^j}{2}$. Subsequent application of $\id_R\otimes\calZ_p^{\otimes j}$ gives
+\[
+  (\id_R\otimes\calN_{\delta,\gamma}^{\otimes j})(|\Phi_j\rangle\langle\Phi_j|) = \sum_{z\in\{0,1\}^j} p^{|z|}(1-p)^{j-|z|}\Bigl[(1-q_j)|\Phi_j^{(z,+)}\rangle\langle\Phi_j^{(z,+)}| + q_j|\Phi_j^{(z,-)}\rangle\langle\Phi_j^{(z,-)}|\Bigr],
+\]
+where $|\Phi_j^{(z,\pm)}\rangle\coloneqq\frac{1}{\sqrt{2}}(|0\rangle_R|z\rangle_X\pm|1\rangle_R|\bar{z}\rangle_X)$ and $\bar{z}\coloneqq z\oplus 1^j$. The $2^{j+1}$ pure states $|\Phi_j^{(z,\pm)}\rangle$ are mutually orthonormal: distinct $z\neq z'$ give orthogonal components in both branches, while $(z,+)$ and $(z,-)$ have inner product $\frac{1}{2}(1-1)=0$. Hence
+\[
+  S(RB^j) = j h_2(p) + h_2(q_j) = H(Y^j|U) + h_2(q_j).
+\]
+Subtracting gives the exact identity
+\begin{equation}\label{eq:rep-exact}
+  I_c(\rho_{\mathrm{rep},j},\calN_{\delta,\gamma}^{\otimes j}) = H(Y^j) - H(Y^j|U) - h_2(q_j) = I(U;Y^j) - h_2(q_j) = 1 - H(U|Y^j) - h_2(q_j).
+\end{equation}
+
+Let $\hat{U}(Y^j)\coloneqq\mathbf{1}\{\sum_{i=1}^j Y_i\ge j/2\}$ be the majority decoder. Conditional on $U=0$, decoding errs if $\sum_{i=1}^j Z_i\ge j/2$, whereas conditional on $U=1$, decoding errs if $\sum_{i=1}^j Z_i>j/2$. Since $\mathbb{E}[Z_i]=p=\frac{1}{2}-\delta$ and $j\ge A/\delta^2$, Hoeffding's inequality~\cite{Hoeffding1963} bounds the error probability (including ties) by
+\[
+  P_e \coloneqq \Pr(\hat{U}\neq U) \le \Pr\!\left(\sum_{i=1}^j (Z_i-p)\ge j\delta\right) \le e^{-2j\delta^2} \le e^{-2A} \le \frac{1}{2}.
+\]
+By Fano's inequality for binary $U$~\cite{CoverThomas06} and monotonicity of $h_2$ on $[0,1/2]$, $H(U|Y^j)\le h_2(P_e)\le h_2(e^{-2A})$. Furthermore, Bernoulli's inequality $(1-2q)^j\ge 1-2jq$ and $j<A/\delta^2+1=(A+\delta^2)/\delta^2$ give
+\[
+  q_j = \frac{1-(1-2q)^j}{2} \le jq < \frac{A+\delta^2}{\gamma} \le \frac{1}{2},
+\]
+whence $h_2(q_j)\le h_2((A+\delta^2)/\gamma)$. Substituting both bounds into~\eqref{eq:rep-exact} gives~\eqref{eq:rep-ic}, and dividing by $j<(A+\delta^2)/\delta^2$ gives~\eqref{eq:rep-Q}. The two numerical specializations are verified in Appendix~\ref{app:constants}.
+\end{IEEEproof}
+
+\subsection{Sharp Qubit Regularization Horizon Bounds}
+
+Combining Theorems~\ref{thm:converse} and~\ref{thm:achievability} at the tuned parameter point $\gamma=8$, $u=2^{-24}$, $z_0=2^{-33}$ immediately yields the quantitative qubit horizon theorem.
+
+\begin{theorem}[Unbounded Qubit Regularization Horizon and Quantitative Rates]\label{thm:horizon-qubit}
+Let $z_0\coloneqq 2^{-33}$, and for each integer $k\ge 1$ set $\delta_k\coloneqq\sqrt{z_0/(4k)}=2^{-17.5}/\sqrt{k}\le 2^{-17.5}<2^{-10}$.
+\begin{enumerate}
+  \item \emph{Uniform short-block separation:} For every integer $k\ge 1$ and every blocklength $1\le j\le k$, the qubit channel $\calN_{\delta_k,8}$ satisfies
+  \begin{equation}\label{eq:sharp-gap}
+    Q(\calN_{\delta_k,8}) - \frac{1}{j}Q^{(j)}(\calN_{\delta_k,8}) \ge \frac{7}{500}\,\delta_k^2 = \frac{7}{500}\cdot\frac{2^{-35}}{k} > \frac{4.07\times 10^{-13}}{k}.
+  \end{equation}
+  In particular, no uniform finite exact regularization horizon exists for qubit-to-qubit channels.
+  \item \emph{Inverse-error approximate horizon lower bound:} For every additive tolerance $\eta>0$, the uniform approximate horizon $K(\eta)$ satisfies
+  \begin{equation}\label{eq:sharp-K-eta}
+    K(\eta) > \frac{7}{500}\cdot\frac{2^{-35}}{\eta} > \frac{4.07\times 10^{-13}}{\eta}.
+  \end{equation}
+  \item \emph{Tight $\Theta(\delta^{-2})$ scaling on the family:} For every $\delta\in(0,2^{-10}]$, the smallest blocklength $j\ge 1$ achieving $\frac{1}{j}Q^{(j)}(\calN_{\delta,8})\ge\frac{7}{500}\delta^2$ lies in $(2^{-35}\delta^{-2},\,\lceil 2/\delta^2\rceil]$.
+  \item \emph{Divergent superadditivity ratio:} For every fixed integer $k\ge 1$, interpreting $a/0\coloneqq+\infty$ for $a>0$,
+  \begin{equation}\label{eq:ratio-diverge}
+    \frac{Q(\calN_{\delta,8})}{\frac{1}{k}Q^{(k)}(\calN_{\delta,8})} = \Omega\!\left(\frac{1}{k\delta^2\ln\!\bigl(1/(k\delta^2)\bigr)}\right) \xrightarrow[\delta\downarrow 0]{} +\infty.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Define the converse function at $\gamma=8$ and $u=2^{-24}$ by
+\[
+  \Phi(z) \coloneqq 10^6 z^2 + z\bigl(2+2^{24}\bigr)\frac{z}{32}\left[1 + \ln\!\left(1+\frac{32}{z}\right)\right] \qquad (z>0).
+\]
+At $u=2^{-24}$, the credit condition~\eqref{eq:credit-cond} holds because $24\ln 2\,(1-2^{-24})>16.635>16=2\gamma$. Since $E<10^6$, Theorem~\ref{thm:converse} yields $(\ln 2)Q^{(j)}(\calN_{\delta,8})\le\Phi(4j\delta^2)$ for every $\delta\in(0,2^{-10}]$ and $j\ge 1$ with $4j\delta^2\le 1/2$.
+
+Moreover, $\Phi(z)/z = 10^6 z + (2+2^{24})\varphi(z/32)$ (with $\varphi(x)=x[1+\ln(1+1/x)]$ strictly increasing on $(0,\infty)$) is strictly increasing in $z>0$. In Appendix~\ref{app:constants} (matching the machine-checked operating-point inequality), we verify that
+\begin{equation}\label{eq:phi-z0}
+  \Phi(z_0) \le (\ln 2)\cdot\frac{7}{250}\cdot\frac{z_0}{8}.
+\end{equation}
+Therefore, for any $\delta\in(0,2^{-10}]$ and any $j\ge 1$ satisfying $z\coloneqq 4j\delta^2\le z_0$, we obtain
+\begin{equation}\label{eq:rate-ub-all-j}
+  \frac{1}{j}Q^{(j)}(\calN_{\delta,8}) = \frac{4\delta^2}{z}\,Q^{(j)}(\calN_{\delta,8}) \le \frac{4\delta^2}{\ln 2}\cdot\frac{\Phi(z)}{z} \le \frac{4\delta^2}{\ln 2}\cdot\frac{\Phi(z_0)}{z_0} \le 4\delta^2\cdot\frac{7}{2000} = \frac{7}{500}\delta^2.
+\end{equation}
+Meanwhile, Theorem~\ref{thm:achievability}(1) yields $Q(\calN_{\delta,8})\ge\frac{7}{250}\delta^2$.
+
+To prove~(1), substitute $\delta=\delta_k$ (so $4j\delta_k^2\le 4k\delta_k^2=z_0$ for all $1\le j\le k$) and subtract~\eqref{eq:rate-ub-all-j} from $Q(\calN_{\delta_k,8})\ge\frac{7}{250}\delta_k^2$:
+\[
+  Q(\calN_{\delta_k,8}) - \frac{1}{j}Q^{(j)}(\calN_{\delta_k,8}) \ge \left(\frac{7}{250}-\frac{7}{500}\right)\delta_k^2 = \frac{7}{500}\cdot\frac{2^{-35}}{k} > \frac{4.07\times 10^{-13}}{k}.
+\]
+To prove~(2), let $k=K(\eta)\ge 1$. By Definition~\ref{def:horizons} and~(1) at $j=k$, $\frac{7}{500}\cdot 2^{-35}/k\le Q(\calN_{\delta_k,8})-\frac{1}{k}Q^{(k)}(\calN_{\delta_k,8})<\eta$, and rearranging yields~\eqref{eq:sharp-K-eta}.
+
+To prove~(3), any $j\le 2^{-35}\delta^{-2}$ has $4j\delta^2\le z_0$, so~\eqref{eq:rate-ub-all-j} gives $\frac{1}{j}Q^{(j)}(\calN_{\delta,8})\le\frac{7}{500}\delta^2$ (strictly, since $\Phi(z_0)<(\ln 2)\frac{7}{2000}z_0$ strictly in Appendix~\ref{app:constants}); conversely, Theorem~\ref{thm:achievability}(1) gives $\frac{1}{j}Q^{(j)}(\calN_{\delta,8})\ge\frac{7}{250}\delta^2>\frac{7}{500}\delta^2$ at $j=\lceil 2/\delta^2\rceil$.
+
+To prove~(4), fix $k\ge 1$ and let $\delta\downarrow 0$. For $z=4k\delta^2\le z_0$, $\frac{1}{k}Q^{(k)}(\calN_{\delta,8})\le\frac{1}{k\ln 2}\Phi(z)=O\bigl(k\delta^4\ln(1/(k\delta^2))\bigr)$ while $Q(\calN_{\delta,8})\ge\frac{7}{250}\delta^2$, yielding~\eqref{eq:ratio-diverge}.
+\end{IEEEproof}
+
+\begin{remark}[Parameter Trade-Offs and Comparison of Tunings]\label{rem:tuning}
+The credit condition~\eqref{eq:credit-cond} forces $1/u\gtrsim e^{2\gamma}$, which enters linearly into the bad-edge coefficient in~\eqref{eq:converse-main}, whereas the repetition-code lower bound in Theorem~\ref{thm:achievability} requires $h_2(e^{-2A})+h_2(A/\gamma)<1$, forcing $\gamma\gtrsim 6.8$. Table~\ref{tab:tunings} compares the baseline choice $(\gamma,u,z_0)=(20,e^{-46},e^{-128})$ against the tuned choice $(8,2^{-24},2^{-33})$: lowering $\gamma$ from $20$ to $8$ reduces $1/u$ dramatically and improves the explicit constant in $K(\eta)=\Omega(1/\eta)$ by more than $45$ orders of magnitude while preserving the optimal inverse-error order.
+\end{remark}
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Parameter Tunings for the Biased Qubit Pauli Family $\calN_{\delta,\gamma}$}
+\label{tab:tunings}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Tuning & $\gamma$ & Threshold $u$ & Point $z_0$ & Capacity $Q/\delta^2$ & Horizon Lower Bound $K(\eta)$ \\
+\midrule
+Baseline & $20$ & $e^{-46}$ & $e^{-128}$ & $\ge 1/9$ ($\delta\le 1/4$) & $> e^{-128}/(72\eta) > 3.57\times 10^{-58}/\eta$ \\
+\textbf{Tuned} & $\mathbf{8}$ & $\mathbf{2^{-24}}$ & $\mathbf{2^{-33}}$ & $\bm{\ge 7/250}$ ($\delta\le 2^{-10}$) & $\bm{> \frac{7}{500}\cdot 2^{-35}/\eta > 4.07\times 10^{-13}/\eta}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complete Fixed-Dimension Characterization}
+
+To extend Theorem~\ref{thm:horizon-qubit} to any dimensions $(d_1,d_2)$ with $\min(d_1,d_2)\ge 2$, we employ a dimension-padding embedding that preserves $Q^{(n)}$ identically for all $n\ge 1$.
+
+\begin{lemma}[Dimension Padding]\label{lem:padding}
+Let $\calN:\calM_2(\mathbb{C})\to\calM_2(\mathbb{C})$ be any qubit CPTP channel, and let $d_1,d_2\ge 2$. Let $\Pi_2:\mathbb{C}^{d_1}\to\mathbb{C}^2$ be the projection onto the first two basis vectors ($\Pi_2\Pi_2^\dagger=I_2$, $P_2\coloneqq\Pi_2^\dagger\Pi_2$), let $V:\mathbb{C}^2\hookrightarrow\mathbb{C}^{d_2}$ be an isometry ($V^\dagger V=I_2$), and define the CPTP retraction $\calR(\rho)\coloneqq\Pi_2\rho\Pi_2^\dagger+\Tr((I_{d_1}-P_2)\rho)|0\rangle\langle 0|$ and padded channel $\widehat{\calN}(\rho)\coloneqq V\calN(\calR(\rho))V^\dagger$. Then $Q^{(n)}(\widehat{\calN})=Q^{(n)}(\calN)$ for every integer $n\ge 1$, and hence $Q(\widehat{\calN})=Q(\calN)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because $(I_{d_1}-P_2)\Pi_2^\dagger=0$, we have $\calR(\Pi_2^\dagger X\Pi_2)=X$ for every $X\in\calM_2(\mathbb{C})$. Fix any $n$-qubit state $\rho\in\calD((\mathbb{C}^2)^{\otimes n})$ with purification $|\psi\rangle_{RA^n}$, and define the embedded state $\tilde{\rho}\coloneqq(\Pi_2^\dagger)^{\otimes n}\rho\Pi_2^{\otimes n}$ with purification
+\[
+  |\tilde{\psi}\rangle_{RA^n} \coloneqq \bigl(I_R\otimes(\Pi_2^\dagger)^{\otimes n}\bigr)|\psi\rangle_{RA^n}.
+\]
+Then $(\id_R\otimes\calR^{\otimes n})(|\tilde{\psi}\rangle\langle\tilde{\psi}|)=|\psi\rangle\langle\psi|$. Because the output isometry $V^{\otimes n}$ preserves both output and joint entropies, $I_c(\tilde{\rho},\widehat{\calN}^{\otimes n})=I_c(\rho,\calN^{\otimes n})$, giving $Q^{(n)}(\widehat{\calN})\ge Q^{(n)}(\calN)$.
+
+Conversely, let $\tilde{\rho}\in\calD((\mathbb{C}^{d_1})^{\otimes n})$ have purification $|\tilde{\psi}\rangle_{RA^n}$. Applying $\id_R\otimes\calR^{\otimes n}$ produces a bipartite state $\omega_{R\tilde{A}^n}$ on $\mathcal{H}_R\otimes(\mathbb{C}^2)^{\otimes n}$ with spectral decomposition $\omega_{R\tilde{A}^n}=\sum_\alpha\lambda_\alpha|\psi_\alpha\rangle\langle\psi_\alpha|$ ($\lambda_\alpha>0$, $\sum_\alpha\lambda_\alpha=1$). By isometric invariance under $V^{\otimes n}$,
+\[
+  I_c(\tilde{\rho},\widehat{\calN}^{\otimes n}) = -S(R|B^n)_{(\id_R\otimes\calN^{\otimes n})(\omega)}.
+\]
+Form the classical-quantum state $\Omega_{CRB^n}\coloneqq\sum_\alpha\lambda_\alpha|\alpha\rangle\langle\alpha|_C\otimes(\id_R\otimes\calN^{\otimes n})(|\psi_\alpha\rangle\langle\psi_\alpha|)$. By strong subadditivity~\cite{LiebRuskai1973}, $S(R|B^n)_\Omega\ge S(R|B^n C)_\Omega=\sum_\alpha\lambda_\alpha S(R|B^n)_{\alpha}$, i.e., $-S(R|B^n)$ is convex. Setting $\rho_\alpha\coloneqq\Tr_R(|\psi_\alpha\rangle\langle\psi_\alpha|)\in\calD((\mathbb{C}^2)^{\otimes n})$ (which is purified by $|\psi_\alpha\rangle$), we obtain
+\[
+  I_c(\tilde{\rho},\widehat{\calN}^{\otimes n}) \le \sum_\alpha\lambda_\alpha\Bigl(-S(R|B^n)_{(\id_R\otimes\calN^{\otimes n})(|\psi_\alpha\rangle\langle\psi_\alpha|)}\Bigr) = \sum_\alpha\lambda_\alpha I_c(\rho_\alpha,\calN^{\otimes n}) \le Q^{(n)}(\calN).
+\]
+Maximizing over $\tilde{\rho}$ gives $Q^{(n)}(\widehat{\calN})\le Q^{(n)}(\calN)$.
+\end{IEEEproof}
+
+\begin{theorem}[Complete Fixed-Dimension Dichotomy]\label{thm:dimension-dichotomy}
+Fix positive integers $d_1,d_2\ge 1$.
+\begin{enumerate}
+  \item A finite uniform exact regularization horizon $k(d_1,d_2)$ exists if and only if $\min(d_1,d_2)=1$; in that case, $Q(\calN)=Q^{(1)}(\calN)=0$ for every channel $\calN$ from $\calM_{d_1}(\mathbb{C})$ to $\calM_{d_2}(\mathbb{C})$, so $k(d_1,d_2)=1$.
+  \item Whenever $\min(d_1,d_2)\ge 2$, the uniform additive-error horizon satisfies
+  \[
+    K_{d_1,d_2}(\eta) > \frac{7}{500}\cdot\frac{2^{-35}}{\eta} > \frac{4.07\times 10^{-13}}{\eta} \qquad (\forall\,\eta>0),
+  \]
+  and for every fixed $k\ge 1$ (with the convention $a/0\coloneqq+\infty$ for $a>0$),
+  \[
+    \sup_{\calN:\calM_{d_1}\to\calM_{d_2},\,Q(\calN)>0}\frac{Q(\calN)}{\frac{1}{k}Q^{(k)}(\calN)} = +\infty.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+If $d_1=1$, the unique $n$-letter input state is pure ($|0^n\rangle\langle 0^n|$), so output and complementary output have equal entropy and $I_c=0$, giving $Q^{(n)}(\calN)=0$ for all $n\ge 1$. If $d_2=1$, then $\calN(\rho)=\Tr(\rho)|0\rangle\langle 0|$ has zero output entropy, so $I_c(\rho,\calN^{\otimes n})=-S((\id_R\otimes\calN^{\otimes n})(|\psi\rangle\langle\psi|))\le 0$ with equality on pure inputs, again yielding $Q^{(n)}(\calN)=0$ for all $n\ge 1$. Thus $k(d_1,d_2)=1$ whenever $\min(d_1,d_2)=1$.
+
+Conversely, when $\min(d_1,d_2)\ge 2$, applying Lemma~\ref{lem:padding} to the qubit channels $\calN_{\delta,8}$ transfers every bound of Theorem~\ref{thm:horizon-qubit} verbatim to $\calM_{d_1}(\mathbb{C})\to\calM_{d_2}(\mathbb{C})$, ruling out any uniform finite exact horizon and establishing the stated lower bound on $K_{d_1,d_2}(\eta)$ and the unbounded superadditivity ratio.
+\end{IEEEproof}
+
+\section{Structural Obstruction to Exact Zero and Discussion}\label{sec:discussion}
+
+\subsection{Why the Two-Matrix Converse Cannot Certify Exact Vanishing}
+
+Theorem~\ref{thm:horizon-qubit} proves $Q^{(k)}(\calN_{\delta,8})=O(k^2\delta^4\ln(1/(k\delta^2)))\ll Q(\calN_{\delta,8})$, leaving open whether $Q^{(k)}(\calN_{\delta,\gamma})=0$ strictly for small $\delta$ (the fixed-dimensional counterpart of the zero-versus-positive detection phenomenon of Cubitt \emph{et al.}~\cite{CubittEtAl2015}). The next proposition reveals a crisp structural obstruction: any argument that begins from the two-matrix inequality~\eqref{eq:two-matrix-bound} can only bound $Q^{(k)}$ by a strictly positive quantity.
+
+\begin{proposition}[Pure-Input Slack of the Two-Matrix Inequality]\label{prop:obstruction}
+For every $k\ge 1$, $\delta\in(0,1/2)$, and $q\in(0,1/2)$, at the pure product input $\rho=|0^k\rangle\langle 0^k|$ we have $\Icnat(\rho,\calN^{\otimes k})=0$, whereas the right-hand side of~\eqref{eq:two-matrix-bound} in Lemma~\ref{lem:two-matrix} satisfies
+\begin{equation}\label{eq:strict-slack}
+  \Snat(B) - \Snat(A) - L = \Dnat(A\,\|\,D) > 0.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+At the pure input $|0^k\rangle$, the reference $R$ is trivial ($\dim R=1$), $P_{0^k}=1$, and $P_x=0$ for $x\neq 0^k$. Hence~\eqref{eq:vx-def} gives $|v_x\rangle=\sqrt{p_x}\,|x\rangle_{E_X}$ and $d_x=p_x=q^{|x|}(1-q)^{k-|x|}>0$. The normalized vectors $|\hat{v}_x\rangle=|x\rangle_{E_X}$ are mutually orthogonal, so $C_{xy}=\delta_{xy}$ and $B=\sqrt{D}(K\circ I)\sqrt{D}=D$. Moreover, each $\tau_x=\Tr_{E_X}(|\hat{v}_x\rangle\langle\hat{v}_x|)$ acts on the one-dimensional reference, so $\Snat(\tau_x)=0$ and $L=0$.
+
+Because $D=\calP_Z(A)$ is the computational-basis pinching of $A=\sqrt{D}K\sqrt{D}$ and $A\succ 0$, we have $\Snat(D)-\Snat(A)=\Tr(A\ln A)-\Tr(D\ln D)=\Tr(A(\ln A-\ln D))=\Dnat(A\|D)$ (since $\ln D$ is diagonal and shares its diagonal product with $A$). Because $s=2\delta>0$ and $d_x>0$ for all $x$, $A$ has strictly positive off-diagonal entries, so $A\neq D$ and therefore $\Dnat(A\|D)>0$ by Klein's inequality. Meanwhile $\Icnat(|0^k\rangle\langle 0^k|,\calN^{\otimes k})=0$ on every pure input.
+\end{IEEEproof}
+
+Intuitively, measuring $Y$ in the $Z$-basis in Lemma~\ref{lem:two-matrix} discards off-diagonal coherences in $S(E_X|RY)$ even on pure states, creating a slack of order $\frac{s^2}{2}\sum_{x\sim y}W(d_x,d_y)\approx zq\ln(1/q)$. Certifying strict vanishing $Q^{(k)}(\calN)=0$ in fixed dimension would require keeping $S(E_X|RY)$ exact near the pure-state boundary and controlling perturbations relative to the distance from purity rather than by absolute $O(z^2)$ remainders.
+
+\subsection{Scope of Formal Verification and Open Problems}
+
+\begin{remark}[Scope of Formal Verification in Lean~4]\label{rem:formal-verification}
+The core algebraic and quantitative deductions of this manuscript have been partially formalized in Lean~4 using Mathlib and verified with standard axioms only (supplementary verification code is archived in the public repository linked in the author footnote). Specifically, the purity-based mixing-penalty inequality (Lemma~\ref{lem:mixing-penalty}) is completely machine-checked in Lean~4, and the operating-point arithmetic~\eqref{eq:phi-z0} together with the conditional implications from the analytic channel estimates (Theorems~\ref{thm:converse} and~\ref{thm:achievability}) to the uniform separation gap~\eqref{eq:sharp-gap}, the inverse-error horizon lower bound~\eqref{eq:sharp-K-eta}, and the refutation of a uniform finite qubit horizon are kernel-verified at both the baseline ($\gamma=20$) and tuned ($\gamma=8$) parameter points. By contrast, the analytic channel estimates themselves---namely the strong-subadditivity two-matrix reduction (Lemma~\ref{lem:two-matrix}), the log-determinant walk expansion (Lemma~\ref{lem:logdet-expansion}), the posterior vertex-split converse (Theorem~\ref{thm:converse}), the repetition-code lower bound (Theorem~\ref{thm:achievability}), the dimension-padding extension (Lemma~\ref{lem:padding}), the Dini compactness argument (Proposition~\ref{prop:approx-horizon-exists}), and the pure-input slack check (Proposition~\ref{prop:obstruction})---are currently analytic proofs (independently cross-checked numerically against direct Kraus-operator computations) and are not yet formally verified in Lean~4.
+\end{remark}
+
+We conclude by highlighting four natural directions left open by this work:
+\begin{enumerate}
+  \item \emph{Fixed-dimensional capacity detection ($Q^{(k)}=0<Q$):} Does there exist, for every $k\ge 1$, a qubit-to-qubit channel $\calN_k$ with $Q^{(k)}(\calN_k)=0$ strictly yet $Q(\calN_k)>0$? Proposition~\ref{prop:obstruction} shows that answering this question requires sharper pure-boundary control than Lemma~\ref{lem:two-matrix}.
+  \item \emph{Single-channel infinite regularization:} Does there exist a \emph{single} fixed-dimensional (e.g., qubit) channel $\calN$ satisfying $\frac{1}{k}Q^{(k)}(\calN)<Q(\calN)$ for all $k\ge 1$ simultaneously?
+  \item \emph{Upper bounds on $K_{d_1,d_2}(\eta)$ and computability:} Proposition~\ref{prop:approx-horizon-exists} proves $K_{d_1,d_2}(\eta)<\infty$ nonconstructively, while Theorem~\ref{thm:dimension-dichotomy} gives $K_{d_1,d_2}(\eta)=\Omega(1/\eta)$. Determining whether $K_{2,2}(\eta)$ admits any computable upper bound (which is equivalent to uniform computability of $Q$ on qubit channels) remains a central open question.
+  \item \emph{Complete formalization:} Formalizing Lemmas~\ref{lem:two-matrix}--\ref{lem:logdet-expansion} and Theorems~\ref{thm:converse}--\ref{thm:achievability} in Lean~4 would convert our conditional kernel-checked refutation into a completely end-to-end machine-checked proof.
+\end{enumerate}
+
+\appendices
+
+\section{Verification of the Operating-Point Constants}\label{app:constants}
+
+We record the elementary numerical verifications underlying Theorem~\ref{thm:achievability}(1)--(2), Theorem~\ref{thm:horizon-qubit}, and Table~\ref{tab:tunings}, rounding every upper bound up and every lower bound down.
+
+\subsection{Tuned Operating Point (\texorpdfstring{$\gamma=8$, $A=2$, $u=2^{-24}$, $z_0=2^{-33}$}{gamma=8, A=2, u=2^(-24), z0=2^(-33)})}
+
+\emph{Repetition-code bound.} For $\delta\in(0,2^{-10}]$, we have $\delta^2\le 2^{-20}$, $e^{-4}<0.01832$, and $(2+\delta^2)/8\le (2+2^{-20})/8<0.250001$. Direct evaluation of binary entropy gives $h_2(e^{-4})<0.1324$ and $h_2((2+2^{-20})/8)<0.8113$. Hence
+\[
+  \frac{1 - h_2(e^{-4}) - h_2\!\left((2+\delta^2)/8\right)}{2+\delta^2} \ge \frac{1 - 0.1324 - 0.8113}{2 + 2^{-20}} = \frac{0.0563}{2+2^{-20}} > 0.0281 > \frac{7}{250} = 0.028,
+\]
+proving Theorem~\ref{thm:achievability}(1).
+
+\emph{Credit condition and converse at $z_0=2^{-33}$.} Using $0.6931471803<\ln 2<0.6931471808$, we have
+\[
+  \ln(2^{24})(1-2^{-24}) = 24(\ln 2)(1-2^{-24}) > 16.635 > 16 = 2\gamma.
+\]
+At $z_0=2^{-33}$, $32/z_0=2^{38}$, so $1+32/z_0=1+2^{38}\le 2^{39}$ and thus $\ln(1+32/z_0)\le 39\ln 2<39\times 0.6931471808$. Substituting into $\Phi(z_0)/z_0$ yields
+\begin{align*}
+  \frac{\Phi(z_0)}{z_0} &= 10^6\cdot 2^{-33} + (2+2^{24})\cdot 2^{-38}\bigl(1 + \ln(1+2^{38})\bigr) \\
+  &\le 10^6\cdot 2^{-33} + (2+2^{24})\cdot 2^{-38}(1 + 39\times 0.6931471808) \\
+  &< 0.00183 < 0.002426 < 0.6931471803\cdot\frac{7}{2000} < (\ln 2)\cdot\frac{7}{2000},
+\end{align*}
+which establishes~\eqref{eq:phi-z0} (strictly). Finally, $\frac{7}{500}\cdot 2^{-35}=4.074536\ldots\times 10^{-13}>4.07\times 10^{-13}$.
+
+\subsection{Baseline Operating Point (\texorpdfstring{$\gamma=20$, $A=2$, $u=e^{-46}$, $z_0=e^{-128}$}{gamma=20, A=2, u=exp(-46), z0=exp(-128)})}
+
+For $\delta\in(0,1/4]$, $(2+\delta^2)/20\le 33/320=0.103125<0.11$, $h_2(e^{-4})<0.133$, and $h_2(0.11)<0.500$, so $1-h_2(e^{-4})-h_2(0.11)>0.367>1/3$; since $j=\lceil 2/\delta^2\rceil<2/\delta^2+1\le 3/\delta^2$, Theorem~\ref{thm:achievability} yields $Q(\calN_{\delta,20})\ge\frac{1}{9}\delta^2$, proving Theorem~\ref{thm:achievability}(2). At $u=e^{-46}$, $46(1-e^{-46})>45>40=2\gamma$, and $2+e^{46}\le(3+e^{48})/2$. At $z_0=e^{-128}$ (using $e^{-32}\le 2^{-32}$, $1+80e^{128}\le 81e^{128}$, $\ln 81\le 80$, and $\ln 2\ge 1/2$),
+\[
+  10^6 z_0 + \frac{3+e^{48}}{2}\cdot\frac{z_0}{80}\bigl(1+\ln(1+80/z_0)\bigr) \le 10^6\cdot 2^{-32} + \frac{4\cdot 2^{-32}\cdot 209}{160} \le \frac{1}{144} \le \frac{\ln 2}{72},
+\]
+giving $Q(\calN_{\delta_k,20})-\frac{1}{k}Q^{(k)}(\calN_{\delta_k,20})\ge\frac{e^{-128}}{72k}$ at $\delta_k=\sqrt{e^{-128}/(4k)}$ and $K(\eta)>\frac{e^{-128}}{72\eta}>\frac{3.57\times 10^{-58}}{\eta}$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The core mixing-penalty inequality and conditional quantitative horizon deductions were validated by machine-checked Lean~4 proofs, and the analytic channel estimates were cross-checked by independent AI agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

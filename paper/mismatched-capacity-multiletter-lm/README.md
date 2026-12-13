@@ -1,0 +1,11 @@
+# Mismatch Capacity Equals the Multi-Letter LM Rate for Full-Support and Binary-Input Channels
+
+**Plain-language summary:** Sometimes a receiver cannot use the optimal decoding rule. It ranks candidate messages with a fixed scoring rule (a "metric") that does not match the true channel. The best rate that can be sent reliably to such a receiver is the mismatch capacity, and in general nobody knows how to compute it. In 1995 Csiszár and Narayan conjectured that it equals the rate that random codes achieve when the channel is used in ever longer blocks (the multi-letter LM rate). This paper proves the conjecture for every channel all of whose transition probabilities are positive, and for every channel with two inputs, whenever the scoring rule is positive. The key step is a new converse argument. After a hypothetical competing explanation of the received signal is chosen, each output symbol is redrawn at random with a small probability, about one over the square root of the block length. A good code stays good under this small perturbation. Yet the perturbation pushes the score of the competing explanation up wherever it disagrees with the true message. A good code cannot tolerate that, so the competitor must almost always agree with the truth, and the converse follows. Consequences include exponentially small error probability at every rate below the mismatch capacity, and the fact that simpler threshold decoders lose nothing for these channels. Combined with published bounds, the result also shows that coding over blocks strictly helps on the well-known binary-input counterexample of Scarlett, Somekh-Baruch, Martinez and Guillén i Fàbregas. The paper also maps the limits of the method: it gives an exact linear-programming test and a sparse three-letter channel that the argument cannot reach.
+
+## Files
+
+- `main.tex`: standalone LaTeX manuscript (`IEEEtran`, 12pt single-column).
+- `references.bib`: BibTeX bibliography.
+- `main.pdf`: compiled PDF (`tectonic -X compile main.tex`).
+- `REVIEW.md`: editorial review, paper-to-Lean ledger, and primary-source verification record.
+- `code/certify_superposition_bound.py`: certified interval-arithmetic evaluation of the published dual bounds for the binary-input example (Appendix B). Standard library only; `python3 code/certify_superposition_bound.py` prints `ALL CERTIFIED`.

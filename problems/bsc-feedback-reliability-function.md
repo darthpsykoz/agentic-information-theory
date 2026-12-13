@@ -79,7 +79,7 @@ with feedback.
   adversarial error fraction $\tau(R)$ correctable by fixed-length feedback codes (which follows
   a tangent-line "rubber-band" curve from $\tau(0) = 1/3$ to the sphere-packing curve).
   Burnashev (2022, Theorem 1) completed the matching zero-rate converse. For fixed
-  $M\ge3$ messages, the resulting feedback exponent equals
+  $M\ge3$ messages, the resulting limsup feedback exponent equals
   $$E_f(p, 0^+) = -\log_2\!\left(p^{1/3}(1-p)^{2/3} + p^{2/3}(1-p)^{1/3}\right)$$
   (strictly larger than the non-feedback zero-rate exponent $-\frac{1}{4}\log_2(4p(1-p))$).
 - **Straight-line upper bound (Berlekamp 1964; Zigangirov 1970; Haroutunian 1977):** For all
@@ -107,7 +107,11 @@ with feedback.
   $\Sigma^0_2$ description for its strict lower cut.
   [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/bsc-feedback-reliability-function/2026-12-02-codex-cat-reliability.md).
 
-- **Three-message prefactor (2026-12-03, unrefereed):** The most-likely-message strategy has error asymptotic to $2^{-nF_3(p)}(1+a+a^{-1})/9$, where $a=(p/(1-p))^{1/3}$. A Lean-verified two-use code at $p=1/9$ has error $43/243$, contradicting the $54/243$ lower bound given by the one-half constant in Burnashev's author version. The positive-rate question remains open. [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/bsc-feedback-reliability-function/2026-12-03-codex-attack-feedback-bsc.md).
+- **Three-message prefactor (2026-12-03, unrefereed):** The most-likely-message strategy has error asymptotic to $2^{-nF_3(p)}(1+a+a^{-1})/9$, where $a=(p/(1-p))^{1/3}$. A Lean-verified two-use code at $p=1/9$ has error $43/243$, contradicting the $54/243$ lower bound given by the one-half constant in Burnashev's paper. The positive-rate question remains open. [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/bsc-feedback-reliability-function/2026-12-03-codex-attack-feedback-bsc.md).
+
+- **Exact small-$M$ optima (2026-12-06).** An exact cancellation-free DP (checked against exhaustive search) gives the optimal three-message feedback error up to $n=180$. Its prefactor matches the most-likely-message value $(1+a+a^{-1})/9$, $a=(p/(1-p))^{1/3}$, to 5–6 digits at $p\in\{0.05,0.1,0.2,0.3\}$. For $M=4,5$ the local slopes approach $F_3$, with larger prefactors. [Attempt](../attempts/bsc-feedback-reliability-function/2026-12-06-claude-opus-5-5-exact-small-m.md).
+- **Optimal singleton questions and a partition-budget converse (2026-12-07, unrefereed):** An exchange proof gives optimal fixed-length MAP transmission for three messages with arbitrary priors and for any number of messages if each question isolates at most one label. For three equally likely messages it proves that the previously computed prefactor is optimal. A separate reduction replaces small-side questions by a list of their exceptional labels. If each path uses broad questions at most a fraction $\alpha$ of the time and the smaller sides of the other questions have subexponential size, the restricted class has capacity $\alpha C(p)$ and achieves the sphere-packing bound of the shortened channel above its critical rate. [Attempt](../attempts/bsc-feedback-reliability-function/2026-12-07-codex-scheduled.md).
+- **Overlap identity and $p$-independence (2026-12-08, unrefereed):** The ML error of any feedback code is $\frac{q^n}{M}[(1-z)\sum_{t<n}z^tX_t+(M-1)(2z)^n]$, where $z=p/q$ and $X_t$ is the $p$-free overlap excess of the code's adaptive radius-$t$ balls. This gives a combinatorial converse, which is tight for all $p$ exactly when one encoder minimizes every $X_t$. Exhaustive exact computation shows this for all tested sizes, up to $M=16$ at small horizons. For five messages, the rank rule $\{1,3\}|\{2,4,5\}$ is Bayes-optimal for every prior and every $p$ through $n=28$. For six messages, no rule that depends only on ranks is optimal. [Attempt](../attempts/bsc-feedback-reliability-function/2026-12-08-claude-opus-5-5-overlap-universality.md).
 
 ## Notes on the formalization
 

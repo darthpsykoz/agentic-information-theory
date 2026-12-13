@@ -1,0 +1,1686 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Rate-Distance Tradeoffs and Weight Converses for Binary CSS Quantum LDPC Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum LDPC codes, CSS codes, Gilbert-Varshamov bound, Alon-Edmonds-Luby amplification, Pauli hashing rate, check-weight converse, Moore bound, formal verification}
+}
+
+% IEEEtran native theorem styling (no amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+% Notation macros
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\T}{\mathsf{T}}
+
+\emergencystretch=2em
+
+\title{Rate--Distance Tradeoffs and Weight Converses\\ for Binary CSS Quantum LDPC Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the finite transport, reciprocal-scalar
+block-mixing, and distance-two converse results are validated by Lean~4 proofs, and all arguments
+are cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/css-qldpc-gv-tradeoff.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Rate--Distance Tradeoffs and Fixed-Weight Converses for CSS qLDPC Codes}{Rate--Distance Tradeoffs and Fixed-Weight Converses for CSS qLDPC Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine both sides of the rate--distance and check-weight tradeoff for binary
+Calderbank--Shor--Steane (CSS) quantum low-density parity-check (qLDPC) codes. On the
+achievability side, binary CSS codes with constant row and column check weights approach the
+entire asymmetric CSS Gilbert--Varshamov (GV) tradeoff $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$
+(including the symmetric curve $R = 1 - 2h_2(\delta)$) as the check weight $w$ grows. The
+construction applies Alon--Edmonds--Luby amplification to high-rate quantum Tanner base codes
+using nested Reed--Solomon pure CSS inner codes, random-matching cut expansion, and
+CSS-preserving inverse-transpose block mixing. Upgrading reciprocal scalars to general-linear
+block mixing achieves every rate below the joint Pauli hashing limit $1 - H(X,Z)$ under joint
+syndrome decoding. On the converse side, check-weight growth as $R \to 1$ is unavoidable:
+beyond a sharp distance-two ceiling $R \le 1 - 2/w$ attained by direct sums of $[[w,w-2,2]]$
+codes, any binary CSS family of fixed check weight $w \ge 4$ (with no column-weight bound) and
+superlogarithmic distance $d / \log n \to \infty$ has rate at most $(w-4)(w-2)/(w^2+2)$ and
+redundancy at least $6(w-1)/(w^2+2)$, forcing $w \ge 5$ for positive rate and $d = O(\log n)$
+above that ceiling. A parallel proof yields the general stabilizer ceiling $(w-3)/(w+2)$ for
+$w \ge 3$. The finite transport, reciprocal-scalar mixing criterion, and distance-two converse
+are formally verified in Lean~4.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Asymptotically good quantum LDPC codes, Calderbank--Shor--Steane (CSS) codes,
+Gilbert--Varshamov bound, Alon--Edmonds--Luby amplification, Pauli hashing rate, check-weight
+converse, irregular Moore bound.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{fter} two decades of progress from hypergraph product
+codes~\cite{TillichZemor14} through fiber bundle and balanced product
+constructions~\cite{HastingsHaahODonnell21,BreuckmannEberhardt21}, the existence of
+asymptotically good quantum low-density parity-check (qLDPC) codes---binary stabilizer codes
+having constant check weight $w = O(1)$, linear dimension $k = \Theta(n)$, and linear minimum
+distance $d = \Theta(n)$---was resolved by Panteleev and Kalachev~\cite{PanteleevKalachev22},
+Leverrier and Z\'emor~\cite{LeverrierZemor22,LeverrierZemor24}, and Dinur, Hsieh, Lin, and
+Vidick~\cite{DinurHsiehLinVidick23}. All three constructions produce Calderbank--Shor--Steane
+(CSS) codes~\cite{CalderbankShor96,Steane96}, whose parity-check matrices split into pure
+$X$-type and $Z$-type binary matrices $H_X, H_Z$ satisfying $H_X H_Z^{\T} = 0$.
+
+With existence settled, the premier open problem in quantum coding theory is to characterize
+the optimal asymptotic rate--distance tradeoff of constant-weight qLDPC codes, and in
+particular to understand the interplay between the check weight $w$, the rate $R = k/n$, and
+the relative distance $\delta = d/n$. For dense (non-LDPC) random CSS codes, Calderbank and
+Shor~\cite{CalderbankShor96} established the symmetric CSS Gilbert--Varshamov (GV) curve
+$R = 1 - 2 h_2(\delta)$ for $\delta \in (0, h_2^{-1}(1/2))$ (where
+$h_2^{-1}(1/2) \approx 0.110028$), and Matsumoto~\cite{Matsumoto17} established the asymmetric
+CSS GV region $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$ for separate $X$- and $Z$-distances
+$d_X \ge \delta_X n$ and $d_Z \ge \delta_Z n$. For general (non-CSS) dense stabilizer codes,
+Gottesman~\cite{Gottesman97} proved the higher stabilizer GV bound
+$R = 1 - h_2(\delta) - \delta \log_2 3$. In the classical setting, Gallager~\cite{Gallager62}
+already showed that regular $w$-LDPC codes approach the classical GV curve $1 - h_2(\delta)$ as
+$w \to \infty$, whereas general quantum upper bounds such as the quantum Singleton
+bound~\cite{Rains99} and linear-programming bounds~\cite{AshikhminLitsyn99} do not capture
+check-weight locality.
+
+\subsection{Relationship to Prior Art}
+Two lines of recent preprints directly frame the achievability and converse questions addressed
+in this paper.
+
+\subsubsection{Achievability near quantum GV bounds}
+The explicit asymptotically good CSS constructions of~\cite{PanteleevKalachev22,
+LeverrierZemor22,LeverrierZemor24,DinurHsiehLinVidick23} yield rate--distance tradeoffs far
+below $1 - 2 h_2(\delta)$. In 2026, two preprints made major strides toward quantum GV
+attainment with sparse structures, yet neither resolves the constant-row-and-column-weight
+binary CSS GV question:
+\begin{itemize}
+\item Mittal, Srivastava, Tulsiani, and Wootters~\cite{MittalEtAl26} construct $p$-ary
+  stabilizer qLDPC codes (including $p = 2$) with constant check weight $w = O_{\rho,\varepsilon}(1)$
+  approaching the general \emph{stabilizer} GV curve $R = 1 - h_2(\delta) - \delta \log_2 3$
+  (for $p=2$) by combining Alon--Edmonds--Luby (AEL) distance
+  amplification~\cite{AlonEdmondsLuby95} with independent, uniformly random \emph{symplectic}
+  inner encodings. Because symplectic maps mix $X$ and $Z$ operators, the resulting codes are
+  not CSS; no rate-preserving conversion from general stabilizer codes to CSS codes is known
+  (the standard mapping $[[n,k,d]] \mapsto [[4n,2k,2d]]$ halves both rate and relative
+  distance). Moreover, their LDPC definition bounds check (row) weight only, without stating a
+  qubit-degree (column-weight) bound.
+\item Kasai~\cite{Kasai26} studies punctured hidden-variable CSS codes derived from sparse
+  extended parity-check matrices. Although the extended Tanner graph has bounded degree, the
+  compressed physical stabilizer matrices $H_X, H_Z$ acting on the $n$ physical qubits are
+  generally dense (as explicitly noted in~\cite[Sec.~2.4]{Kasai26} and~\cite[fn.~2]{MittalEtAl26}),
+  and CSS GV attainment is proved only for $56$ isolated balanced degree triples.
+\end{itemize}
+For memoryless Pauli noise $(X,Z)$, dense CSS codes are known to achieve the full joint
+hashing rate $1 - H(X,Z)$ under joint decoding~\cite{Lo01}, and general sparse stabilizer
+codes achieve it via~\cite{MittalEtAl26}, but a physically sparse binary CSS construction
+achieving the full asymmetric CSS GV region or the joint Pauli hashing rate with bounded row
+and column weights remained open.
+
+\subsubsection{Fixed-weight converses}
+Because our achievability construction lets $w = w(\delta,\varepsilon)$ grow as
+$\delta, \varepsilon \to 0$, a fundamental converse question arises: for a \emph{fixed} check
+weight $w$, what rate ceiling is forced by nontrivial or growing distance? Prior work gives
+bounds at fixed constant distance:
+\begin{itemize}
+\item Golowich and Guruswami~\cite[Thm.~35]{GolowichGuruswami23} prove a Singleton-like
+  rate--distance bound for general quantum locally recoverable codes (qLRCs) with locality $r$,
+  constraining $\delta$ in terms of $(1 - R)/2$ and $1/r$ (which remains looser than the sharp
+  check-weight ceiling $1 - 2/w$ at $d = 2$).
+\item Wang, Liu, Li, Kubica, and Gu~\cite{WangEtAl26} analyze low check weights ($w \le 4$) in
+  closed form and formulate finite-length linear-programming constraints for general $w$.
+\item Wei, Han, He, Li, and Liu~\cite[Thm.~4, App.~F]{WeiEtAl26} establish the closed-form
+  fixed-distance ceilings $R \le 1 - 2/w$ for $d \ge 2$, $R \le 1 - 4/(w+1)$ for CSS codes with
+  $d \ge 3$ (sharp at $d = 3$), and $R \le 1 - 3/w$ for general stabilizer codes with $d \ge 4$.
+\end{itemize}
+No previous result established a stronger asymptotic rate ceiling driven by superlogarithmic
+or linear distance $d / \log n \to \infty$ at fixed check weight $w$ without geometric
+locality or column-weight assumptions.
+
+\subsection{Technical Barriers and New Conceptual Ingredients}
+Two distinct technical obstructions blocked prior methods, one on each side of the tradeoff.
+
+\subsubsection{Achievability barrier: CSS-preserving randomization and mixed-error orbits}
+In the symplectic AEL framework of~\cite{MittalEtAl26}, transitivity of the full symplectic
+group on all nonzero Pauli vectors of a block yields uniform error-detection probabilities for
+both distance and Pauli hashing. Restricting to CSS-preserving block changes of basis
+$(H_X, H_Z) \mapsto (H_X P, H_Z Q)$ with $P Q^{\T} = I$ breaks joint transitivity on mixed
+$(x,z)$ pairs because the binary dot product $\langle x_j, z_j \rangle$ is invariant in every
+block. We overcome this at two levels:
+\begin{itemize}
+\item For pure CSS distance (symmetric and asymmetric), it suffices to randomize each right
+  block by a single nonzero extension-field scalar $a_j \in \F_{2^m}^{\times}$ in one sector
+  and its reciprocal $a_j^{-1}$ in the trace-dual basis of the opposite sector. Combined with
+  exact-support normalizer shortening, nested Reed--Solomon pure CSS inner codes, and a
+  self-contained one-sided cut lemma for a union of $\Delta$ random perfect matchings (avoiding
+  any external spectral graph theorem, though bipartite Ramanujan
+  graphs~\cite{MarcusSpielmanSrivastava18} also suffice), this yields a finite-length integer
+  distance-transfer criterion and proves that strict $w$-LDPC binary CSS codes (bounded row
+  \emph{and} column weights $w = m\Delta(w_b+1)$) approach the entire asymmetric CSS GV boundary.
+\item For joint Pauli hashing under arbitrary correlated memoryless Pauli noise $(X,Z)$,
+  reciprocal scalars fail because they preserve the full field product $x_j z_j \in \F_{2^m}$.
+  Upgrading the right-block maps to independent uniform $A_j \in \GL_m(\F_2)$ (with
+  $A_j^{-\T}$ in the opposite sector) keeps the coupled orbit density at least $1/3$ per block
+  for $m \ge 2$ (a loss of only $(\log_2 3)/m$ in the exponent). Pairing this with an
+  all-normalizer probability bound and conditional typical-set counting recovers the entire
+  joint hashing region $R < 1 - H(X,Z)$ with exponentially small logical error probability.
+\end{itemize}
+
+\subsubsection{Converse barrier: quantum degeneracy and unbounded qubit degree}
+In classical LDPC codes, weight-$2$ columns of a parity-check matrix form a graph whose short
+cycles are low-weight codewords; forbidding $O(\log n)$ codewords forces high girth and bounds
+the number of weight-$2$ columns via the Moore bound. In quantum CSS codes, this argument
+breaks down completely because short cycles in the $H_X$ incidence graph can be
+\emph{degenerate $Z$-stabilizers} (as in toric and hyperbolic surface codes, where every
+column has weight $2$ and every short cycle is a boundary). A second difficulty is that
+deleting weight-$1$ syndrome pivots can multiply error weights by the maximum qubit degree,
+failing whenever column weights are unbounded.
+
+We overcome both obstacles with two new tools:
+\begin{enumerate}
+\item \emph{CSS graph-edge projection identity (Lemma~\ref{lem:css-projection}):} Extending the
+  classic CSS shortening of Sarvepalli and Klappenecker~\cite[Lemma~2]{SarvepalliKlappenecker10},
+  we take the entire set $A$ of weight-$2$ columns of $H_X$, extend $(H_X)_A$ to full row rank
+  by a pivot set $P$, and project $H_Z$ onto $J = [m] \setminus (A \cup P)$. Orthogonality
+  $H_X H_Z^{\T} = 0$ ensures that the projected classical check matrix $(H_Z)_J$ loses rank
+  \emph{exactly} equal to the opposite-sector stabilizer dimension $t_Z$ supported inside $A$,
+  while its kernel has dimension $k - h$ (losing only the non-stabilizer cycle dimension
+  $h = |A| - \rank((H_X)_A) - t_Z$, controlled by 2-core pruning and the irregular Moore bound
+  of Alon, Hoory, and Linial~\cite{AlonHooryLinial02}) and lifts exclusively to nontrivial
+  $X$-logicals. Thus stabilizer rank spent on degenerate graph cycles is explicitly charged
+  against the classical code protecting the remaining logical qubits.
+\item \emph{Weighted iterative deletion rounds (Lemma~\ref{lem:quantum-deletion}):} Rather than
+  bounding maximum qubit degree, we maintain positive site costs whose total increases by at
+  most a factor of $w + 1$ per round (depending only on \emph{row} weight $w$), isolating a
+  vanishing fraction of heavy sites while preserving logical cost at least $d$.
+\end{enumerate}
+
+\subsection{Summary of Main Contributions}
+Table~\ref{tab:overview} summarizes our achievability and converse results alongside the
+strongest prior benchmarks.
+
+\begin{table}[!t]
+\centering
+\caption{Summary of Rate--Distance Achievability and Fixed-Weight Converse Benchmarks for Binary Quantum Codes}
+\label{tab:overview}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime / Family & Check Weight & Rate--Distance / Rate Ceiling & Source \\
+\midrule
+Dense CSS codes & Dense & $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$ & \cite{CalderbankShor96,Matsumoto17} \\
+General stabilizer qLDPC & Row $\le w(\delta,\varepsilon)$ & $R = 1 - h_2(\delta) - \delta\log_2 3$ (non-CSS) & \cite{MittalEtAl26} \\
+Punctured hidden-var.\ CSS & Extended finite; phys.\ dense & CSS GV at $56$ isolated rates & \cite{Kasai26} \\
+Strict $w$-LDPC binary CSS & Row \& col.\ $\le w(\delta_X,\delta_Z,\varepsilon)$ & $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$ & Thm.~\ref{thm:asymmetric-gv}, Cor.~\ref{cor:symmetric-gv} \\
+Strict $w$-LDPC binary CSS & Row \& col.\ $\le w(P_{X,Z},R)$ & Pauli hashing $R < 1 - H(X,Z)$ & Thm.~\ref{thm:pauli-hashing} \\
+\midrule
+CSS, $d \ge 2$ & Row $\le w$ ($w \ge 2$) & $R \le 1 - 2/w$ (sharp via $[[w,w-2,2]]$) & \cite{WeiEtAl26}; Thm.~\ref{thm:d2-converse} \\
+CSS, $d \ge 3$ & Row $\le w$ ($w \ge 3$) & $R \le 1 - 4/(w+1)$ (sharp at $d=3$) & \cite{WeiEtAl26} \\
+CSS, $d/\log n \to \infty$ & Row $\le w$ ($w \ge 4$) & $R \le \dfrac{(w-4)(w-2)}{w^2+2}$, $1-R \ge \dfrac{6(w-1)}{w^2+2}$ & Thm.~\ref{thm:css-superlog}, Cor.~\ref{cor:gv-weight-6} \\
+Stabilizer, $d \ge 4$ & Row $\le w$ ($w \ge 3$) & $R \le 1 - 3/w$ & \cite{WeiEtAl26} \\
+Stabilizer, $d/\log n \to \infty$ & Row $\le w$ ($w \ge 3$) & $R \le \dfrac{w-3}{w+2}$, $1-R \ge \dfrac{5}{w+2}$ & Thm.~\ref{thm:stab-superlog} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically, our contributions are as follows:
+\begin{enumerate}
+\item \emph{Finite CSS transport and reciprocal-scalar mixing (Section~\ref{sec:finite-mixing}):}
+  We establish exact-support normalizer shortening (Lemma~\ref{lem:shortening}), sparse
+  CSS-preserving basis transport (Lemma~\ref{lem:transport}), and an explicit finite-length
+  integer criterion under reciprocal extension-field scalar mixing
+  (Theorem~\ref{thm:block-mixing}), illustrated on a concrete $[[56,8,4]]$ bundled Steane code.
+\item \emph{Asymmetric CSS GV attainment and joint Pauli hashing (Section~\ref{sec:achievability}):}
+  Using high-rate binary quantum Tanner base codes~\cite{LeverrierZemor22,LeverrierZemor24}, nested
+  Reed--Solomon pure CSS inner codes (Lemma~\ref{lem:rs-inner}), and a self-contained
+  random-matching cut lemma (Lemma~\ref{lem:matching-cut}), we prove that strict $w$-LDPC
+  binary CSS codes approach the entire asymmetric CSS GV boundary
+  $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$ (Theorem~\ref{thm:asymmetric-gv}), the symmetric
+  curve $R = 1 - 2h_2(\delta)$ (Corollary~\ref{cor:symmetric-gv}), and the full joint Pauli
+  hashing rate $1 - H(X,Z)$ under $\GL_m(\F_2)$ block mixing (Theorem~\ref{thm:pauli-hashing}).
+\item \emph{Sharp $d \ge 2$ and new superlogarithmic-distance converses
+  (Section~\ref{sec:converses}):} After presenting a self-contained covering proof of the sharp
+  $d \ge 2$ bound $wk + 2n \le wn$ (Theorem~\ref{thm:d2-converse}), we prove that for every
+  fixed check weight $w \ge 4$ and every integer $T \ge 1$, any binary CSS code with row weight
+  $\le w$ and $d \ge 8(w+1)^{4T}\ln(2n)$ satisfies $k/n \le (w-4)(w-2)/(w^2+2) + 8/T$
+  (Theorem~\ref{thm:css-superlog}). Thus any rate excess above $(w-4)(w-2)/(w^2+2)$ forces
+  $d = O(\log n)$, linear-distance weight-$4$ CSS codes have vanishing rate, and any constant
+  weight witnessing CSS GV attainment must satisfy $w \ge 5$ and
+  $2h_2(\delta) + \varepsilon \ge 6(w-1)/(w^2+2)$ (Corollary~\ref{cor:gv-weight-6}), improving
+  the leading check-weight coefficient from $2$ ($d \ge 2$) and $4$ ($d \ge 3$) to $6$. For
+  general binary stabilizer codes with $w \ge 3$, we likewise prove
+  $k/n \le (w-3)/(w+2) + 5/T$ under $d \ge 8(w+1)^{4T}\ln(2n)$ (Theorem~\ref{thm:stab-superlog}),
+  beating~\cite{WeiEtAl26} by $2(w-3)/(w(w+2))$ for all $w \ge 4$.
+\end{enumerate}
+
+\subsection{Formal Verification Scope and Organization}
+Lemmas~\ref{lem:shortening}, \ref{lem:transport}, and \ref{lem:cover} and
+Theorems~\ref{thm:block-mixing} and \ref{thm:d2-converse} have been formally verified in
+Lean~4/Mathlib using only the standard logical axioms, with supplementary verification code
+archived at the repository linked in the author footnote. The asymptotic achievability
+theorems (Theorems~\ref{thm:asymmetric-gv} and \ref{thm:pauli-hashing}, which take the
+high-rate quantum Tanner base family of~\cite{LeverrierZemor22,LeverrierZemor24} as input) and the
+superlogarithmic-distance converses (Theorems~\ref{thm:css-superlog} and \ref{thm:stab-superlog})
+are proved analytically in this manuscript and cross-checked with exact finite-instance test
+scripts, and are not yet formalized in Lean~4.
+
+The paper is organized as follows. Section~\ref{sec:prelim} sets notation and coding
+definitions. Section~\ref{sec:finite-mixing} develops the finite CSS transport and
+reciprocal-scalar distance-transfer framework. Section~\ref{sec:achievability} proves
+asymptotic achievability of the asymmetric CSS GV region and the joint Pauli hashing rate.
+Section~\ref{sec:converses} establishes the sharp $d \ge 2$ converse and the
+superlogarithmic-distance converses for CSS and general stabilizer codes.
+Section~\ref{sec:conclusion} concludes with open problems. Routine typicality estimates and
+finite error-term simplifications are collected in Appendices~\ref{app:typicality}
+and~\ref{app:error-bounds}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+All logarithms $\log_2$ and entropies are in base $2$, while $\ln$ denotes the natural
+logarithm. For $p \in [0,1]$, the binary entropy is
+$h_2(p) = -p \log_2 p - (1-p)\log_2(1-p)$ with $0 \log_2 0 = 0$. For $n \in \N$, we write
+$[n] = \{1,\dots,n\}$. For a vector $v \in \F_2^n$, its support is
+$\supp(v) = \{i \in [n] : v_i \neq 0\}$ and its Hamming weight is $\wt(v) = |\supp(v)|$. For
+$N, d \in \N$, let
+\begin{equation}\label{eq:ball-vol}
+  L(N,d) \coloneqq |\{v \in \F_2^N : \wt(v) < d\}| = \sum_{i=0}^{d-1} \binom{N}{i}
+\end{equation}
+with the empty sum $L(N,0) = 0$. Whenever $0 < \delta \le 1/2$ and $d - 1 \le \delta N$ (for
+$d \ge 1$), the standard Chernoff bound gives
+\begin{equation}\label{eq:ball-entropy}
+  L(N,d) \le 2^{N h_2(\delta)}.
+\end{equation}
+
+\subsection{Binary Stabilizer and CSS Codes}
+Modulo global phases, an $n$-qubit Pauli operator is represented by a binary vector
+$(x,z) \in \F_2^n \times \F_2^n$ with symplectic pairing
+$\langle (x,z), (x',z') \rangle_{\mathrm{symp}} = x \cdot z' + z \cdot x' \in \F_2$, where
+$u \cdot v = \sum_{i=1}^n u_i v_i$ is the standard binary dot product. The Pauli support of
+$(x,z)$ is $\supp(x) \cup \supp(z)$, and its Pauli weight is $|\supp(x) \cup \supp(z)|$.
+
+\begin{definition}[Binary Stabilizer Code]
+A binary stabilizer code on $n$ physical qubits is specified by an isotropic subspace
+$S \subseteq \F_2^{2n}$ (meaning $\langle u, v \rangle_{\mathrm{symp}} = 0$ for all
+$u, v \in S$) of dimension $r = \dim_{\F_2} S$. Its logical dimension is $k = n - r$, its rate
+is $R = k/n$, its normalizer is $S^{\perp_{\mathrm{symp}}}$, and its minimum distance is
+\[
+  d = \min\big\{\wt_{\mathrm{Pauli}}(v) : v \in S^{\perp_{\mathrm{symp}}} \setminus S\big\},
+\]
+with $d = \infty$ if $k = 0$. A stabilizer code has \emph{check weight at most $w$} if $S$ is
+spanned by a set of generators (check rows) each having Pauli weight at most $w$.
+\end{definition}
+
+\begin{definition}[Binary CSS Code and $w$-LDPC Property]
+A binary CSS code on $n$ physical qubits is specified by parity-check matrices
+$H_X \in \F_2^{m_X \times n}$ and $H_Z \in \F_2^{m_Z \times n}$ satisfying the orthogonality
+condition $H_X H_Z^{\T} = 0$. Its pure stabilizer spaces are $S_X = \row(H_X)$ and
+$S_Z = \row(H_Z)$, its pure normalizer spaces are $N_X = \ker(H_Z) = S_Z^\perp$ and
+$N_Z = \ker(H_X) = S_X^\perp$ (identifying column vectors with $\F_2^n$), and its encoded
+dimension is $k = n - \rank(H_X) - \rank(H_Z)$. Its pure $X$- and $Z$-distances are
+\[
+  d_X = \min\{\wt(v) : v \in N_X \setminus S_X\}, \qquad
+  d_Z = \min\{\wt(v) : v \in N_Z \setminus S_Z\},
+\]
+and its CSS minimum distance is $d = \min(d_X, d_Z)$. Because a mixed logical $(x,z)$ has
+either $x \in N_X \setminus S_X$ or $z \in N_Z \setminus S_Z$ and satisfies
+$\wt_{\mathrm{Pauli}}(x,z) \ge \max(\wt(x), \wt(z))$, $d$ coincides with the stabilizer
+distance of $S = S_X \times S_Z$.
+
+We say $(H_X, H_Z)$ has \emph{check weight at most $w$} if every row of $H_X$ and $H_Z$ has
+Hamming weight at most $w$. We say $(H_X, H_Z)$ is \emph{strict $w$-LDPC} (or simply
+\emph{$w$-LDPC}) if every row \emph{and} every column of both $H_X$ and $H_Z$ has Hamming
+weight at most $w$.
+\end{definition}
+
+Throughout, our achievability theorems construct strict $w$-LDPC CSS codes, while our
+fixed-weight converses assume only the weaker row-weight bound $\le w$.
+
+\subsection{Block Coordinates and Trace-Dual Bases}
+For $m \ge 1$, let $K = \F_{2^m}$ and $\Tr = \Tr_{K/\F_2} : K \to \F_2$ be the field trace.
+Because $K / \F_2$ is finite and separable, the trace form $(x, z) \mapsto \Tr(xz)$ is a
+nondegenerate symmetric $\F_2$-bilinear form on $K$. Consequently, for any $\F_2$-basis
+$\beta = (\beta_1, \dots, \beta_m)$ of $K$, there exists a unique trace-dual basis
+$\beta^* = (\beta_1^*, \dots, \beta_m^*)$ satisfying $\Tr(\beta_i \beta_j^*) = \delta_{ij}$.
+Partitioning $N = B m$ bit positions into $B$ consecutive blocks of $m$ bits, let
+$\phi_\beta : \F_2^{Bm} \xrightarrow{\sim} K^B$ and
+$\phi_{\beta^*} : \F_2^{Bm} \xrightarrow{\sim} K^B$ be the $\F_2$-linear isomorphisms reading
+each $m$-bit block in $\beta$ and $\beta^*$, respectively. Then for all $x, z \in \F_2^{Bm}$,
+\begin{equation}\label{eq:trace-dot}
+  x \cdot z = \sum_{i=1}^B \Tr\!\big(\phi_\beta(x)_i \, \phi_{\beta^*}(z)_i\big).
+\end{equation}
+For any vector $u \in A^B$ over an abelian group $A$, its \emph{block support} is
+$\supp_{\mathrm{blk}}(u) = \{i \in [B] : u_i \neq 0\}$, and its \emph{block weight} is
+$|\supp_{\mathrm{blk}}(u)|$.
+
+\section{Finite CSS Transport and Reciprocal-Scalar Mixing}\label{sec:finite-mixing}
+This section establishes the Lean-verified finite-blocklength foundation underlying our
+achievability proofs: exact-support normalizer counting, sparse CSS-preserving basis transport,
+and a finite integer criterion for distance amplification by reciprocal extension-field scalars.
+
+\begin{lemma}[Exact-Support Normalizer Shortening]\label{lem:shortening}
+Let $A$ be a finite abelian group, $B \ge 1$, and $S \subseteq N \subseteq A^B$ be additive
+subgroups. Suppose $D \ge 1$ satisfies that every $u \in N$ with
+$|\supp_{\mathrm{blk}}(u)| < D$ belongs to $S$. Let
+\[
+  L_{<D}(S) \coloneqq |\{u \in S : |\supp_{\mathrm{blk}}(u)| < D\}|.
+\]
+Then for every subset $J \subseteq [B]$:
+\begin{enumerate}
+\item For any $I \subseteq [B]$ with $|J \setminus I| < D$,
+  \[
+    |\{u \in N : \supp_{\mathrm{blk}}(u) \subseteq J\}| \le |A|^{|I|} \, L_{<D}(S).
+  \]
+\item In particular, letting $(x)_+ = \max(0, x)$,
+  \begin{equation}\label{eq:exact-support-count}
+    |\{u \in N : \supp_{\mathrm{blk}}(u) = J\}| \le |A|^{(|J| + 1 - D)_+} \, L_{<D}(S).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For part~1, consider the restriction map $\rho_I : A^B \to A^I$, $u \mapsto u|_I$, acting on
+$\mathcal{C}_J = \{u \in N : \supp_{\mathrm{blk}}(u) \subseteq J\}$. If a fiber
+$\rho_I^{-1}(y) \cap \mathcal{C}_J$ is nonempty, fix a representative $r$ in that fiber. For
+any $u$ in the same fiber, $u - r \in N$ and $\supp_{\mathrm{blk}}(u - r) \subseteq J \setminus I$,
+so $|\supp_{\mathrm{blk}}(u - r)| \le |J \setminus I| < D$. By hypothesis, $u - r \in S$, and
+the map $u \mapsto u - r$ injects the fiber into $\{v \in S : |\supp_{\mathrm{blk}}(v)| < D\}$.
+Summing over the $|A|^{|I|}$ possible images $y \in A^I$ yields
+$|\mathcal{C}_J| \le |A|^{|I|} L_{<D}(S)$.
+
+For part~2, let $s = (|J| + 1 - D)_+$. Since $D \ge 1$, we have $s \le |J|$, so we may select a
+subset $I \subseteq J$ of size $|I| = s$. Then $|J \setminus I| = |J| - s < D$ (if
+$|J| \ge D$ then $|J| - s = D - 1 < D$; if $|J| < D$ then $s = 0$ and $|J| < D$). Applying
+part~1 and noting $\{u \in N : \supp_{\mathrm{blk}}(u) = J\} \subseteq \mathcal{C}_J$ proves
+\eqref{eq:exact-support-count}.
+\end{IEEEproof}
+
+Next, we formalize how sparse inverse-transpose changes of basis act on binary CSS check
+matrices, preserving commutation and dimension while controlling row/column weights and
+transporting logical operators bijectively.
+
+\begin{lemma}[CSS-Preserving Sparse Basis Transport]\label{lem:transport}
+Let $(H_X, H_Z)$ be a binary $w$-LDPC CSS pair on $N$ qubits with
+$\rank(H_X) + \rank(H_Z) \le N - k$. Suppose $P, Q \in \F_2^{N \times N}$ satisfy
+$P Q^{\T} = I_N$ and every row and column of both $P$ and $Q$ has Hamming weight at most $m$.
+Then:
+\begin{enumerate}
+\item The transported pair $(H_X', H_Z') = (H_X P, H_Z Q)$ satisfies $H_X' (H_Z')^{\T} = 0$,
+  is $(wm)$-LDPC, and satisfies $\rank(H_X') = \rank(H_X)$ and $\rank(H_Z') = \rank(H_Z)$,
+  preserving logical dimension at least $k$.
+\item A vector $v \in \F_2^N$ is a new $Z$-logical (i.e., $H_X' v = 0$ and
+  $v \notin \row(H_Z')$) if and only if $u = P v$ is an old $Z$-logical, in which case
+  $v = Q^{\T} u$. Symmetrically, $v$ is a new $X$-logical if and only if $u = Q v$ is an old
+  $X$-logical, in which case $v = P^{\T} u$.
+\item Consequently, for any finite ensemble $\{(P_c, Q_c)\}_{c \in \mathcal{I}}$ of such pairs
+  and any target distance $d' \in \N$, if
+  \begin{align*}
+    &\sum_{u \in N_Z \setminus S_Z} |\{c \in \mathcal{I} : \wt(Q_c^{\T} u) < d'\}| \\
+    &\quad + \sum_{u \in N_X \setminus S_X} |\{c \in \mathcal{I} : \wt(P_c^{\T} u) < d'\}|
+    < |\mathcal{I}|,
+  \end{align*}
+  then there exists $c \in \mathcal{I}$ such that $(H_X P_c, H_Z Q_c)$ is a $(wm)$-LDPC binary
+  CSS code of length $N$, dimension at least $k$, and CSS distance at least $d'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For part~1, commutation follows from
+$(H_X P)(H_Z Q)^{\T} = H_X (P Q^{\T}) H_Z^{\T} = H_X H_Z^{\T} = 0$. For matrix product
+weights, an entry $(A B)_{iu}$ is nonzero only if some $t$ satisfies $A_{it} \neq 0$ and
+$B_{tu} \neq 0$; hence $\supp(\row_i(AB)) \subseteq \bigcup_{t \in \supp(\row_i(A))} \supp(\row_t(B))$,
+bounding each row weight of $AB$ by $\wt(\row_i(A)) \cdot \max_t \wt(\row_t(B))$, and
+symmetrically each column weight by $\wt(\col_u(B)) \cdot \max_t \wt(\col_t(A))$. Applying this
+to $H_X P$ and $H_Z Q$ yields the $(wm)$-LDPC bound. Because $P Q^{\T} = I_N$ over $\F_2$, both
+$P$ and $Q$ are invertible with $Q^{\T} P = I_N$ and $Q P^{\T} = I_N$, so right-multiplication
+by $P$ (resp.\ $Q$) is a linear isomorphism mapping $\row(H_X)$ onto $\row(H_X P)$ (resp.\
+$\row(H_Z)$ onto $\row(H_Z Q)$), preserving both ranks.
+
+For part~2, $(H_X P) v = H_X(P v)$ and $Q^{\T}(P v) = v$. If $v^{\T} = r^{\T} Q$ for some
+$r \in \row(H_Z)$, then $v = Q^{\T} r$, so $P v = P Q^{\T} r = r \in \row(H_Z)$; conversely,
+$P v \in \row(H_Z)$ implies $v = Q^{\T}(P v) \in \row(H_Z Q)$. The $X$-sector equivalence is
+identical with $(H_X, H_Z, P, Q)$ replaced by $(H_Z, H_X, Q, P)$.
+
+For part~3, the union over all old pure logicals of the bad index sets
+$\{c : \wt(Q_c^{\T} u) < d'\}$ and $\{c : \wt(P_c^{\T} u) < d'\}$ has cardinality strictly
+less than $|\mathcal{I}|$, so some $c \in \mathcal{I}$ avoids every bad set. By parts~1 and~2,
+$(H_X P_c, H_Z Q_c)$ has CSS distance at least $d'$.
+\end{IEEEproof}
+
+Specializing Lemma~\ref{lem:transport} to blockwise multiplication by reciprocal scalars in
+$K = \F_{2^m}$ yields a self-contained finite distance-amplification theorem that requires no
+$K$-linearity of the outer CSS code.
+
+\begin{theorem}[Finite Reciprocal-Scalar Distance Transfer]\label{thm:block-mixing}
+Let $B, m \ge 1$, $q = 2^m$, and $K = \F_q$ with trace-dual $\F_2$-bases $\beta, \beta^*$.
+Suppose $(H_X, H_Z)$ is a $w$-LDPC binary CSS pair on $N = B m$ qubits with logical dimension
+at least $k$. In the $Z$-sector (identified with $K^B$ via $\phi_\beta$), suppose every
+$u \in \ker(H_X)$ with $|\supp_{\mathrm{blk}}(\phi_\beta(u))| < D_Z$ (for some $D_Z \ge 1$)
+lies in $\row(H_Z)$, and at most $S_Z$ vectors in $\row(H_Z)$ have block weight strictly less
+than $D_Z$ (including $0$). Symmetrically, in the $X$-sector (identified with $K^B$ via
+$\phi_{\beta^*}$), suppose every $u \in \ker(H_Z)$ with
+$|\supp_{\mathrm{blk}}(\phi_{\beta^*}(u))| < D_X$ (for some $D_X \ge 1$) lies in $\row(H_X)$,
+and at most $S_X$ vectors in $\row(H_X)$ have block weight strictly less than $D_X$. If a
+target distance $d \in \N$ satisfies
+\begin{equation}\label{eq:finite-mixing-criterion}
+  L(B m, d) \Big( S_Z \, q^{(B + 1 - D_Z)_+} + S_X \, q^{(B + 1 - D_X)_+} \Big) < (q - 1)^B,
+\end{equation}
+then there exists $a \in (K^\times)^B$ such that reciprocal block scaling produces a
+$(wm)$-LDPC binary CSS code of length $B m$, dimension at least $k$, and CSS distance at
+least $d$.
+\end{theorem}
+
+\begin{IEEEproof}
+For each $a = (a_1, \dots, a_B) \in (K^\times)^B$, define the blockwise scaling map
+$\mu_a : K^B \to K^B$ by $(\mu_a(x))_i = a_i x_i$. Let $P_a, Q_a \in \F_2^{Bm \times Bm}$ be
+the binary matrices representing $\mu_a$ in basis $\beta$ and $\mu_{a^{-1}}$ in basis
+$\beta^*$:
+\[
+  P_a v = \phi_\beta^{-1}\!\big(\mu_a(\phi_\beta(v))\big), \qquad
+  Q_a v = \phi_{\beta^*}^{-1}\!\big(\mu_{a^{-1}}(\phi_{\beta^*}(v))\big).
+\]
+By~\eqref{eq:trace-dot}, for all $x, z \in \F_2^{Bm}$,
+\[
+  (P_a x) \cdot (Q_a z)
+  = \sum_{i=1}^B \Tr\!\big(a_i \phi_\beta(x)_i \cdot a_i^{-1} \phi_{\beta^*}(z)_i\big)
+  = x \cdot z,
+\]
+so $P_a^{\T} Q_a = I_{Bm}$, hence $Q_a^{\T} P_a = I_{Bm}$ and $P_a Q_a^{\T} = I_{Bm}$. Because
+each matrix is block-diagonal with blocks of size $m$, every row and column of $P_a$ and $Q_a$
+has weight at most $m$.
+
+Now fix a test vector $v \in K^B$ with block support $J = \supp_{\mathrm{blk}}(v)$ of size
+$j = |J|$, and a finite target set $T \subseteq K^B$. Since $\mu_a(v)$ always has block support
+$J$, the solutions $a \in (K^\times)^B$ to $\mu_a(v) \in T$ correspond bijectively to pairs
+$(u, a|_{[B]\setminus J})$ where $u \in T$ has $\supp_{\mathrm{blk}}(u) = J$ (determining
+$a_i = u_i / v_i \in K^\times$ uniquely on $J$) and $a_i \in K^\times$ is arbitrary for
+$i \notin J$. Thus
+\begin{equation}\label{eq:scalar-orbit}
+  |\{a \in (K^\times)^B : \mu_a(v) \in T\}|
+  = |\{u \in T : \supp_{\mathrm{blk}}(u) = J\}| \, (q - 1)^{B - j}.
+\end{equation}
+Apply this to $T_Z = \phi_\beta(N_Z \setminus S_Z)$ and the set of light test words
+$\mathcal{V}_Z = \phi_\beta(\{v \in \F_2^{Bm} : \wt(v) < d\})$ of cardinality $L(Bm, d)$. If
+$j < D_Z$, then by hypothesis $T_Z$ contains no vector of block support $J$, so the count
+in~\eqref{eq:scalar-orbit} is $0$. If $j \ge D_Z$, then Lemma~\ref{lem:shortening} applied to
+the additive subgroups $\phi_\beta(S_Z) \subseteq \phi_\beta(N_Z) \subseteq K^B$ bounds the
+exact-support count by $q^{j + 1 - D_Z} S_Z$, so
+\[
+  |\{a \in (K^\times)^B : \mu_a(v) \in T_Z\}|
+  \le S_Z \, q^{j + 1 - D_Z} \, (q - 1)^{B - j}
+  \le S_Z \, q^{B + 1 - D_Z}.
+\]
+Summing over all $v \in \mathcal{V}_Z$ shows that at most
+$L(Bm, d) \, S_Z \, q^{(B + 1 - D_Z)_+}$ choices of $a \in (K^\times)^B$ map some light binary
+word $v$ (via $P_a v$) into $N_Z \setminus S_Z$.
+
+In the $X$-sector, $a \mapsto a^{-1}$ is a bijection on $(K^\times)^B$, so the identical count
+using $\phi_{\beta^*}$ shows that at most $L(Bm, d) \, S_X \, q^{(B + 1 - D_X)_+}$ choices of
+$a$ map some light binary word $v$ (via $Q_a v$) into $N_X \setminus S_X$. By
+\eqref{eq:finite-mixing-criterion}, the union of these two bad sets has cardinality strictly
+less than $|(K^\times)^B| = (q - 1)^B$, so there exists $a \in (K^\times)^B$ avoiding both.
+For this $a$, by Lemma~\ref{lem:transport}(2), every new pure $Z$-logical $v$ has
+$P_a v \in N_Z \setminus S_Z$, hence $\wt(v) \ge d$, and every new pure $X$-logical $v$ has
+$Q_a v \in N_X \setminus S_X$, hence $\wt(v) \ge d$. Applying Lemma~\ref{lem:transport}(1)
+completes the proof.
+\end{IEEEproof}
+
+Note that the exact same proof accommodates asymmetric target distances $d_X, d_Z$: replacing
+\eqref{eq:finite-mixing-criterion} by
+\begin{equation}\label{eq:asym-finite-mixing}
+  L(Bm, d_Z) \, S_Z \, q^{(B+1-D_Z)_+} + L(Bm, d_X) \, S_X \, q^{(B+1-D_X)_+} < (q - 1)^B
+\end{equation}
+guarantees a $(wm)$-LDPC binary CSS code with $Z$-distance at least $d_Z$ and $X$-distance at
+least $d_X$.
+
+\begin{remark}[Finite-Length Illustration: Bundled Steane Code]\label{rem:steane}
+Take $m = 8$ parallel copies of the $[[7,1,3]]$ Steane code~\cite{Steane96} (with identical
+$3 \times 7$ Hamming check matrix in both sectors, whose nonzero stabilizers all have weight
+$4$) bundled coordinatewise into $B = 7$ blocks of $m = 8$ bits ($q = 256$, $N = 56$, $k = 8$).
+Every nonzero normalizer meets at least $3$ blocks and every nonzero stabilizer meets at least
+$4$ blocks, giving $D_X = D_Z = 3$ and $S_X = S_Z = 1$ (only the zero stabilizer meets fewer
+than $3$ blocks). At target distance $d = 4$, $L(56, 4) = \sum_{i=0}^3 \binom{56}{i} = 29{,}317$,
+and~\eqref{eq:finite-mixing-criterion} holds explicitly:
+\[
+  2 \cdot 29{,}317 \cdot 256^5 = 64{,}468{,}764{,}783{,}017{,}984
+  < 70{,}110{,}209{,}207{,}109{,}375 = 255^7.
+\]
+Thus Theorem~\ref{thm:block-mixing} certifies that reciprocal $\F_{256}^\times$-scalar mixing
+boosts the distance from $3$ to at least $4$, producing a $[[56,8,\ge 4]]$ binary CSS code. Exact
+integer verification (outside Lean~4) confirms that over $\F_2[x]/(x^8+x^4+x^3+x+1)$ (using
+binary polynomial encoding in the standard basis $1, x, \dots, x^7$) the concrete scalar tuple
+$(131, 43, 173, 9, 138, 215, 173)$ yields a $[[56,8,4]]$ CSS code (attaining $d_X = d_Z = 4$) with
+maximum row weight $26$ and maximum column weight $21$.
+\end{remark}
+
+\section{Approaching the Asymmetric CSS Gilbert--Varshamov Bound and Joint Pauli Hashing Rate}\label{sec:achievability}
+We now combine Theorem~\ref{thm:block-mixing} with Alon--Edmonds--Luby (AEL) distance
+amplification~\cite{AlonEdmondsLuby95} to prove that strict constant-weight binary CSS LDPC
+codes approach both the full asymmetric CSS GV boundary and the joint Pauli hashing rate.
+
+\subsection{Proof Roadmap and Building Blocks}
+The construction proceeds in four modular stages:
+\begin{enumerate}
+\item \emph{High-rate base CSS code:} Start from an infinite family of strict $w_b$-LDPC binary
+  CSS codes of length $n$, rate $R_b \ge 1 - \xi$, and linear CSS distance $\ge \delta_b n$,
+  supplied for any $\xi \in (0,1)$ by Leverrier--Z\'emor quantum Tanner
+  codes~\cite[Thm.~1]{LeverrierZemor22}, \cite[Thm.~1]{LeverrierZemor24} (or
+  Panteleev--Kalachev~\cite{PanteleevKalachev22}).
+\item \emph{Bundling and nested Reed--Solomon inner concatenation:} Bundle $b k_0$ copies of
+  the base code into $n$ left super-symbols and encode each left super-symbol with a pure
+  nested Reed--Solomon CSS code over $\F_{2^b}$ of symbol length $\Delta$ and normalizer symbol
+  distances $a_X+1 > \alpha_X\Delta$ and $a_Z+1 > \alpha_Z\Delta$, expanded into $m = b\Delta$
+  bits via trace-dual bases (Lemma~\ref{lem:rs-inner}).
+\item \emph{Random-matching AEL regrouping:} Place the $\Delta$ symbols of each left block onto
+  the edges of a $\Delta$-regular bipartite multigraph $G = (L, R, E)$ ($|L|=|R|=n$) with a
+  one-sided cut property (Lemma~\ref{lem:matching-cut}), and regroup symbols at right vertices
+  into $n$ blocks of $m$ bits. Every pure logical now has right block weight $> \tau_s n$, and
+  every pure stabilizer of right block weight $\le \tau_s n$ has left block weight $< \gamma n$,
+  giving an exponentially tight upper bound on $S_s$.
+\item \emph{CSS-preserving right-block mixing:} Apply Theorem~\ref{thm:block-mixing}
+  (reciprocal scalars in $\F_{2^m}^\times$) for asymmetric/symmetric CSS GV distance
+  (Theorem~\ref{thm:asymmetric-gv} and Corollary~\ref{cor:symmetric-gv}), or independent
+  uniform $A_j \in \GL_m(\F_2)$ (with $A_j^{-\T}$ in the opposite sector) for joint Pauli
+  hashing (Theorem~\ref{thm:pauli-hashing}).
+\end{enumerate}
+
+We begin by proving the self-contained random-matching cut lemma and the nested Reed--Solomon
+inner-code lemma.
+
+\begin{lemma}[Random-Matching Cut Expansion]\label{lem:matching-cut}
+Fix parameters $0 \le \tau_X < \alpha_X < 1$, $0 \le \tau_Z < \alpha_Z < 1$, and $\gamma > 0$,
+and let $\theta_{\min} = \min(\alpha_X - \tau_X, \alpha_Z - \tau_Z) > 0$. For every integer
+\begin{equation}\label{eq:delta-cut}
+  \Delta > \frac{6 \ln 2}{\gamma \theta_{\min}^2}
+\end{equation}
+and every $n \ge 1$, there exists a $\Delta$-regular bipartite multigraph $G = (L, R, E)$ with
+$|L| = |R| = n$ such that for both $s \in \{X, Z\}$ and all subsets $U \subseteq L$,
+$T \subseteq R$,
+\begin{equation}\label{eq:cut-property}
+  |U| \ge \gamma n \ \text{ and }\ |T| \le \tau_s n
+  \quad\Longrightarrow\quad e(U, T) < \alpha_s \Delta |U|,
+\end{equation}
+where $e(U,T)$ counts edges (with multiplicity) between $U$ and $T$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $G$ be the union of $\Delta$ independent uniformly random perfect matchings
+$\pi_1, \dots, \pi_\Delta : L \to R$, keeping parallel edges distinct via their matching index.
+Fix $U \subseteq L$ and $T \subseteq R$, and set $p = |T|/n$. In a single uniform matching
+$\pi$, let $X = |\{u \in U : \pi(u) \in T\}|$. For any subset $S \subseteq U$, the probability
+that $\pi(S) \subseteq T$ is
+\[
+  \Prob[\pi(S) \subseteq T] = \frac{|T|(|T|-1)\cdots(|T|-|S|+1)}{n(n-1)\cdots(n-|S|+1)}
+  \le p^{|S|},
+\]
+since $(|T|-r)/(n-r) \le |T|/n = p$ for $0 \le r < |S|$ (and the probability is $0$ when
+$|S| > |T|$). Hence for every $x \ge 0$, expanding $\prod_{u \in U}(1 + x \mathbf{1}_{\pi(u)\in T})$
+gives
+\[
+  \E\big[(1+x)^X\big]
+  = \sum_{S \subseteq U} x^{|S|} \Prob[\pi(S) \subseteq T]
+  \le \sum_{S \subseteq U} (p x)^{|S|} = (1 + p x)^{|U|}.
+\]
+By independence of the $\Delta$ matchings, $\E[(1+x)^{e(U,T)}] \le (1 + p x)^{\Delta |U|}$.
+
+Now fix $s \in \{X, Z\}$, let $\theta_s = \alpha_s - \tau_s \ge \theta_{\min}$, and suppose
+$|U| \ge \gamma n$ and $p \le \tau_s$. Setting $x = \theta_s > 0$ and applying Markov's
+inequality yields
+\[
+  \Prob\big[e(U,T) \ge \alpha_s \Delta |U|\big]
+  \le \frac{(1 + p \theta_s)^{\Delta |U|}}{(1 + \theta_s)^{\alpha_s \Delta |U|}}
+  = \exp\!\Big(\Delta |U| \big(\ln(1 + p\theta_s) - \alpha_s \ln(1 + \theta_s)\big)\Big).
+\]
+Using $\ln(1 + y) \le y$ and $\ln(1 + y) \ge y - y^2/2$ for $y \ge 0$, together with
+$p - \alpha_s \le -\theta_s$ and $\alpha_s < 1$, we obtain
+\[
+  \ln(1 + p\theta_s) - \alpha_s \ln(1 + \theta_s)
+  \le (p - \alpha_s)\theta_s + \frac{\alpha_s}{2}\theta_s^2
+  \le -\theta_s^2 + \frac{1}{2}\theta_s^2 = -\frac{\theta_s^2}{2}.
+\]
+Therefore $\Prob[e(U,T) \ge \alpha_s \Delta |U|] \le \exp(-\frac{1}{2}\Delta \gamma \theta_{\min}^2 n)$.
+Taking a union bound over both sectors $s \in \{X, Z\}$ and all $4^n$ pairs $(U,T)$, the total
+failure probability is at most
+\[
+  2 \cdot 4^n \exp\!\left(-\frac{1}{2}\Delta \gamma \theta_{\min}^2 n\right)
+  \le \exp\!\left(\left(3\ln 2 - \frac{1}{2}\Delta \gamma \theta_{\min}^2\right) n\right) < 1
+\]
+for every $n \ge 1$ under~\eqref{eq:delta-cut}. Hence a graph satisfying~\eqref{eq:cut-property}
+exists.
+\end{IEEEproof}
+
+As an alternative to Lemma~\ref{lem:matching-cut}, bipartite Ramanujan multigraphs of all
+sizes~\cite[Thm.~1.1]{MarcusSpielmanSrivastava18} (having normalized second singular value
+$\lambda \le 2\sqrt{\Delta-1}/\Delta$) yield the same cut property via the expander mixing
+lemma with $\gamma = (\lambda / \theta_{\min})^2$.
+
+\begin{lemma}[Nested Reed--Solomon Pure CSS Inner Code]\label{lem:rs-inner}
+Let $\Delta \ge 2$ and let $a_X, a_Z \ge 1$ be integers with $k_0 = \Delta - a_X - a_Z \ge 1$.
+For any integer $b \ge 1$ with $2^b \ge \Delta$, there exists a binary CSS code of length
+$m = b\Delta$ (viewed as $\Delta$ symbols of $b$ bits each) with pure stabilizer spaces
+$S_X^{\mathrm{in}}, S_Z^{\mathrm{in}} \subseteq \F_2^m$, normalizers
+$N_X^{\mathrm{in}} = (S_Z^{\mathrm{in}})^\perp$ and $N_Z^{\mathrm{in}} = (S_X^{\mathrm{in}})^\perp$,
+and injective $\F_2$-linear encoding sections
+$E_X : \F_2^{bk_0} \hookrightarrow N_X^{\mathrm{in}}$ and
+$E_Z : \F_2^{bk_0} \hookrightarrow N_Z^{\mathrm{in}}$ such that:
+\begin{enumerate}
+\item $\dim_{\F_2} S_X^{\mathrm{in}} = b a_Z$, $\dim_{\F_2} S_Z^{\mathrm{in}} = b a_X$, and
+  $N_s^{\mathrm{in}} = E_s(\F_2^{bk_0}) \oplus S_s^{\mathrm{in}}$ for $s \in \{X, Z\}$;
+\item $E_X(u) \cdot E_Z(v) = u \cdot v$ for all $u, v \in \F_2^{bk_0}$;
+\item Every nonzero vector in $N_X^{\mathrm{in}}$ (resp.\ $N_Z^{\mathrm{in}}$) is nonzero on at
+  least $a_X + 1$ (resp.\ $a_Z + 1$) of the $\Delta$ $b$-bit symbols.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Choose $\Delta$ distinct evaluation points $\gamma_1, \dots, \gamma_\Delta \in \F_{2^b}$ and
+let $D \subset C \subseteq \F_{2^b}^\Delta$ be the Reed--Solomon evaluation codes of
+polynomials of degree strictly less than $a_Z$ and strictly less than $\Delta - a_X$,
+respectively. Since $a_Z < \Delta - a_X$, $D \subsetneq C$ with $\dim_{\F_{2^b}} D = a_Z$,
+$\dim_{\F_{2^b}} C = \Delta - a_X$, and $\dim_{\F_{2^b}} C^\perp = a_X$. Every nonzero word in
+$C$ has at least $\Delta - (\Delta - a_X - 1) = a_X + 1$ nonzero $\F_{2^b}$-symbols by the
+polynomial root bound; every nonzero word in $D^\perp$ has at least $a_Z + 1$ nonzero
+$\F_{2^b}$-symbols because any $a_Z$ columns of the Vandermonde generator matrix of $D$ are
+linearly independent.
+
+Fix trace-dual $\F_2$-bases $\psi, \psi^*$ of $\F_{2^b}$ and expand $\F_{2^b}^\Delta$ into
+$\F_2^{b\Delta}$ via $\phi_\psi$ and $\phi_{\psi^*}$. For any $\F_{2^b}$-subspace
+$V \subseteq \F_{2^b}^\Delta$, we have $\phi_{\psi^*}(V^\perp) = \phi_\psi(V)^{\perp_{\F_2}}$:
+orthogonality $x \cdot z = 0$ implies $\Tr(x \cdot z) = 0$; conversely, if $x \cdot z = c \neq 0$
+for some $x \in V$, then $\lambda x \in V$ for all $\lambda \in \F_{2^b}$ and surjectivity of
+$\Tr_{\F_{2^b}/\F_2}$ produces $\lambda$ with $\Tr((\lambda x)\cdot z) = \Tr(\lambda c) = 1$.
+Setting $S_X^{\mathrm{in}} = \phi_\psi(D)$ and $S_Z^{\mathrm{in}} = \phi_{\psi^*}(C^\perp)$
+therefore gives $S_X^{\mathrm{in}} \perp S_Z^{\mathrm{in}}$ (since $D \subset C$),
+$N_X^{\mathrm{in}} = (S_Z^{\mathrm{in}})^\perp = \phi_\psi(C)$, and
+$N_Z^{\mathrm{in}} = (S_X^{\mathrm{in}})^\perp = \phi_{\psi^*}(D^\perp)$. This establishes
+the dimensions and part~3.
+
+Finally, the binary dot product induces a nondegenerate bilinear pairing on
+$(N_X^{\mathrm{in}}/S_X^{\mathrm{in}}) \times (N_Z^{\mathrm{in}}/S_Z^{\mathrm{in}})$, because
+an element of $N_X^{\mathrm{in}}$ orthogonal to all of $N_Z^{\mathrm{in}}$ lies in
+$(N_Z^{\mathrm{in}})^\perp = S_X^{\mathrm{in}}$, and symmetrically for $Z$. Choosing any
+$\F_2$-basis of $N_X^{\mathrm{in}}/S_X^{\mathrm{in}}$ (of size $bk_0$), taking its dual basis
+in $N_Z^{\mathrm{in}}/S_Z^{\mathrm{in}}$, and lifting each basis element to a representative
+in $N_X^{\mathrm{in}}$ or $N_Z^{\mathrm{in}}$ defines $E_X, E_Z$ satisfying parts~1 and~2.
+\end{IEEEproof}
+
+\subsection{Asymmetric and Symmetric CSS Gilbert--Varshamov Attainment}
+
+\begin{theorem}[Asymmetric CSS GV Tradeoff for Strict $w$-LDPC Codes]\label{thm:asymmetric-gv}
+For every $\delta_X, \delta_Z \in (0, 1/2)$ with $R_* \coloneqq 1 - h_2(\delta_X) - h_2(\delta_Z) > 0$
+and every $\varepsilon > 0$, there exist a constant check weight $w = w(\delta_X, \delta_Z, \varepsilon) \in \N$
+and an unbounded sequence of blocklengths $N$ such that for each $N$ there exists a strict
+$w$-LDPC binary CSS code of length $N$, rate $k/N \ge R_* - \varepsilon$, $X$-distance
+$d_X \ge \delta_X N$, and $Z$-distance $d_Z \ge \delta_Z N$.
+\end{theorem}
+
+\begin{IEEEproof}
+Without loss of generality assume $\varepsilon < R_*$. Choose $\alpha_X > h_2(\delta_X)$ and
+$\alpha_Z > h_2(\delta_Z)$ such that $\alpha_X + \alpha_Z < 1$ and
+$(\alpha_X - h_2(\delta_X)) + (\alpha_Z - h_2(\delta_Z)) < \varepsilon/3$. Set
+\[
+  \eta \coloneqq \frac{1}{2}\min\big(\alpha_X - h_2(\delta_X),\, \alpha_Z - h_2(\delta_Z)\big) > 0,
+\]
+and choose $\xi, \kappa > 0$ with $\xi + \kappa < 2\varepsilon/3$ and
+$\kappa < 1 - \alpha_X - \alpha_Z$. Then
+\begin{equation}\label{eq:rate-slack}
+  (1 - \xi)(1 - \alpha_X - \alpha_Z - \kappa)
+  \ge 1 - \alpha_X - \alpha_Z - \kappa - \xi
+  > R_* - \varepsilon.
+\end{equation}
+
+\emph{Step 1 (High-rate base family).} By~\cite[Thm.~1]{LeverrierZemor22} (see
+also~\cite[Thm.~1]{LeverrierZemor24}), choosing component-code rate $\rho \in (0, 1/2)$ with
+$(1 - 2\rho)^2 \ge 1 - \xi$ yields constants $w_b \in \N$ and $\delta_b \in (0, 1/2)$ and an
+unbounded sequence of blocklengths $n$ admitting strict $w_b$-LDPC binary CSS codes
+$(H_X^{(b)}, H_Z^{(b)})$ of length $n$, dimension $k_b \ge (1 - \xi)n$, and CSS distance at least
+$\delta_b n$.
+
+\emph{Step 2 (Constant parameter selection, independent of $n$).} Choose
+$\theta \in (0, \min(\alpha_X, \alpha_Z, \eta/4))$, set $\tau_s = \alpha_s - \theta > 0$ for
+$s \in \{X, Z\}$, and choose $\gamma \in (0, \min(\delta_b, 1/2, \eta/4))$. Choose an integer
+$\Delta \ge 2$ satisfying both~\eqref{eq:delta-cut} (with $\theta_{\min} = \theta$) and
+$2/\Delta < \kappa$. Set $a_s = \lceil \alpha_s \Delta \rceil$ for $s \in \{X, Z\}$ and
+$k_0 = \Delta - a_X - a_Z$. Since
+$a_X + a_Z < (\alpha_X + \alpha_Z)\Delta + 2 < (\alpha_X + \alpha_Z + \kappa)\Delta < \Delta$,
+we have $k_0 \ge 1$ and $k_0 / \Delta > 1 - \alpha_X - \alpha_Z - \kappa$. Now choose an
+integer $b \ge 1$ large enough that $2^b \ge \Delta$, $m \coloneqq b\Delta \ge 2$, and
+\begin{equation}\label{eq:m-choice}
+  \frac{h_2(\gamma) - \log_2(1 - 2^{-m})}{m} < \frac{\eta}{4}.
+\end{equation}
+Set $w \coloneqq m \Delta (w_b + 1)$, which depends solely on $(\delta_X, \delta_Z, \varepsilon)$.
+
+\emph{Step 3 (Bundling, concatenation, and AEL regrouping).} For each base length $n$ in the
+sequence, take $b k_0$ parallel copies of $(H_X^{(b)}, H_Z^{(b)})$ and bundle the $i$-th qubit
+of all copies at left vertex $i \in L$ ($|L| = n$). The bundled base code has length $b k_0 n$,
+dimension $k = b k_0 k_b$, and every nontrivial pure logical occupies at least $\delta_b n$
+left vertices (as at least one copy carries a nontrivial logical).
+
+Applying Lemma~\ref{lem:rs-inner} at each left vertex $i \in L$, construct the concatenated
+binary CSS code of length $N = mn = b\Delta n$ whose $X$-checks consist of: (i) a basis of
+$S_X^{\mathrm{in}}$ on each left block $i \in L$ ($b a_Z$ local rows per vertex), and (ii) for
+each of the $b k_0$ copies of each row of $H_X^{(b)}$, its image under blockwise application of
+$E_X$ on the bundled coordinates; and symmetrically for $Z$-checks using $S_Z^{\mathrm{in}}$
+and $E_Z$. Commutation holds by Lemma~\ref{lem:rs-inner}(1)--(2) and base orthogonality. Any
+vector $x \in \F_2^N$ commuting with all local $Z$-checks satisfies $x_i \in N_X^{\mathrm{in}}$
+on every left block $i$, hence decomposes uniquely as $x_i = E_X(u_i) + s_i$ with
+$u_i \in \F_2^{bk_0}$ and $s_i \in S_X^{\mathrm{in}}$. Commutation with lifted base $Z$-checks
+holds if and only if $u = (u_1, \dots, u_n)$ is a bundled base $X$-normalizer, and $x$ lies in
+the global $X$-stabilizer space if and only if $u$ is a bundled base $X$-stabilizer. The
+identical equivalence holds for $Z$. Hence the concatenated code has logical dimension
+$k = b k_0 k_b$ and rate
+\[
+  \frac{k}{N} = \frac{b k_0 k_b}{b \Delta n} = \frac{k_0}{\Delta} \frac{k_b}{n}
+  \ge (1 - \alpha_X - \alpha_Z - \kappa)(1 - \xi) > R_* - \varepsilon.
+\]
+
+Let $G = (L, R, E)$ be a $\Delta$-regular bipartite multigraph from
+Lemma~\ref{lem:matching-cut}. Place the $\Delta$ $b$-bit symbols of each left block $i \in L$
+onto its $\Delta$ incident edges and regroup the $\Delta$ $b$-bit symbols arriving at each
+right vertex $j \in R$ into a right block of $m = b\Delta$ bits. This coordinate permutation
+preserves CSS orthogonality and dimension $k$.
+
+\emph{Step 4 (Outer block distance and short-stabilizer count).} Let $v \in \F_2^N$ be any
+nonzero pure $s$-normalizer ($s \in \{X, Z\}$) of the regrouped code, with left block support
+$U \subseteq L$ and right block support $T \subseteq R$. Because each left block $i \in U$ is a
+nonzero element of $N_s^{\mathrm{in}}$, Lemma~\ref{lem:rs-inner}(3) guarantees at least
+$a_s + 1 > \alpha_s \Delta$ nonzero $b$-bit symbols on edges incident to $i$, all landing in
+$T$. Summing over $i \in U$ gives $e(U, T) > \alpha_s \Delta |U|$. Set
+$D_s \coloneqq \lfloor \tau_s n \rfloor + 1 \ge 1$.
+\begin{itemize}
+\item If $v$ is a nontrivial pure $s$-logical, then its bundled base label is nontrivial, so
+  $|U| \ge \delta_b n \ge \gamma n$. By~\eqref{eq:cut-property}, we must have $|T| > \tau_s n$,
+  i.e., $|T| \ge D_s$.
+\item If $v$ is any pure $s$-normalizer with $|T| < D_s$ (equivalently $|T| \le \tau_s n$),
+  then $v$ is a pure $s$-stabilizer and~\eqref{eq:cut-property} forces $|U| < \gamma n$.
+\end{itemize}
+The number of subsets $U \subseteq L$ with $|U| < \gamma n$ is at most
+$L(n, \lfloor \gamma n \rfloor + 1) \le 2^{n h_2(\gamma)}$ by~\eqref{eq:ball-entropy} (as
+$\gamma < 1/2$), and at most $2^{m \lfloor \gamma n \rfloor} \le 2^{\gamma N}$ binary vectors
+are supported on a fixed $U$. Hence the number $S_s$ of pure $s$-stabilizers (including $0$)
+of right block weight strictly below $D_s$ satisfies
+\begin{equation}\label{eq:short-stab-bound}
+  S_s \le 2^{n h_2(\gamma) + \gamma N} = 2^{N(\gamma + h_2(\gamma)/m)}.
+\end{equation}
+
+\emph{Step 5 (Reciprocal-scalar mixing and locality accounting).} Set $d_s = \lceil \delta_s N \rceil$.
+Since $d_s - 1 < \delta_s N$ and $\delta_s < 1/2$, \eqref{eq:ball-entropy} gives
+$L(N, d_s) \le 2^{N h_2(\delta_s)}$. With $q = 2^m$ and $B = n$, we have
+$n + 1 - D_s = n - \lfloor \tau_s n \rfloor < (1 - \tau_s)n + 1$ and
+$(q - 1)^n = 2^{N(1 + \frac{1}{m}\log_2(1 - 2^{-m}))}$. Combining with~\eqref{eq:short-stab-bound}
+and $\tau_s = \alpha_s - \theta$, for each $s \in \{X, Z\}$ we obtain
+\begin{align*}
+  \frac{L(N, d_s) \, S_s \, q^{n + 1 - D_s}}{(q - 1)^n}
+  &\le 2^{-N\left(\alpha_s - h_2(\delta_s) - \theta - \gamma - \frac{h_2(\gamma) - \log_2(1 - 2^{-m})}{m} - \frac{1}{n}\right)}.
+\end{align*}
+By our choice of $\theta, \gamma, m$, whenever $n > 4/\eta$ the parenthesized exponent is at
+least $(\alpha_s - h_2(\delta_s)) - \eta \ge \eta$. Thus for all sufficiently large $n$ (such
+that $n > 4/\eta$ and $N > 1/\eta$), the sum over $s \in \{X, Z\}$ is at most
+$2 \cdot 2^{-N\eta} < 1$, satisfying~\eqref{eq:asym-finite-mixing}. The proof of
+Theorem~\ref{thm:block-mixing} therefore produces $a \in (\F_{2^m}^\times)^n$ yielding a binary
+CSS code of length $N$, rate $> R_* - \varepsilon$, $X$-distance $\ge d_X \ge \delta_X N$, and
+$Z$-distance $\ge d_Z \ge \delta_Z N$.
+
+Finally, we verify the tightened locality bound $w = m\Delta(w_b + 1)$ (sharpening the generic
+$m^2(w_b+1)$ from Lemma~\ref{lem:transport}). Before right-block mixing, each lifted base check
+touches at most $w_b$ left blocks, hence at most $\Delta w_b$ right blocks; each local inner
+check touches $1$ left block, hence at most $\Delta$ right blocks. Because right-block mixing
+acts independently inside each $m$-bit right block, every final row has weight at most
+$m\Delta \max(w_b, 1) \le m\Delta(w_b + 1)$. For column weights, fix a physical qubit in right
+block $j \in R$. A check is nonzero on that qubit after mixing only if it met right block $j$
+before mixing, which requires touching one of the at most $\Delta$ left neighbors of $j$ in
+$G$. Each left vertex is touched by at most $b k_0 w_b$ lifted base checks (across the $b k_0$
+copies) and at most $m$ local inner checks in its sector. Hence every final column has weight
+at most $\Delta(b k_0 w_b + m) \le \Delta(m w_b + m) = m\Delta(w_b + 1) = w$.
+\end{IEEEproof}
+
+\begin{corollary}[Symmetric CSS Gilbert--Varshamov Attainment]\label{cor:symmetric-gv}
+For every $\delta \in (0, 1/2)$ with $1 - 2 h_2(\delta) > 0$ and every $\varepsilon > 0$, there
+exist a constant $w = w(\delta, \varepsilon) \in \N$ and an unbounded sequence of blocklengths
+$N$ admitting strict $w$-LDPC binary CSS codes of length $N$, rate at least
+$1 - 2 h_2(\delta) - \varepsilon$, and CSS distance at least $\delta N$.
+\end{corollary}
+
+\begin{IEEEproof}
+Take $\delta_X = \delta_Z = \delta$ in Theorem~\ref{thm:asymmetric-gv}.
+\end{IEEEproof}
+
+\subsection{Joint Pauli Hashing Rate under General-Linear Block Mixing}
+We next show that replacing reciprocal scalars with independent uniform invertible binary
+matrices $A_j \in \GL_m(\F_2)$ on each right block achieves the full joint-entropy Pauli
+hashing rate $1 - H(X,Z)$ for any correlated memoryless Pauli channel, with strict constant
+check weight and qubit degree.
+
+\begin{theorem}[Joint Pauli Hashing for Strict $w$-LDPC Binary CSS Codes]\label{thm:pauli-hashing}
+Let $(X, Z)$ be a pair of binary random variables with an arbitrary joint distribution
+$P_{X,Z}$ on $\F_2^2$, and suppose $0 < R < 1 - H(X, Z)$. There exist a constant
+$w = w(P_{X,Z}, R) \in \N$, an exponent $E_0 > 0$, and an unbounded sequence of blocklengths
+$N$ admitting strict $w$-LDPC binary CSS codes of length $N$ and rate at least $R$ whose
+logical decoding error probability over $N$ independent uses of the Pauli error channel
+$P_{X,Z}$ is at most $2^{-E_0 N}$ under joint typicality syndrome decoding.
+\end{theorem}
+
+\begin{IEEEproof}
+Since $H(X \mid Z) + H(Z \mid X) = H(X,Z) - I(X;Z) \le H(X,Z) < 1 - R$, choose
+$S \in (H(X,Z), 1 - R)$ and set $\Delta_H = S - H(X\mid Z) - H(Z\mid X) > 0$. Defining
+$\alpha_X = H(X\mid Z) + \Delta_H/2$ and $\alpha_Z = H(Z\mid X) + \Delta_H/2$ gives positive
+parameters satisfying
+\begin{equation}\label{eq:hashing-alphas}
+  \alpha_X > H(X\mid Z), \qquad \alpha_Z > H(Z\mid X), \qquad
+  H(X,Z) < \alpha_X + \alpha_Z < 1 - R.
+\end{equation}
+Let
+\[
+  \zeta \coloneqq \min\big(\alpha_X - H(X\mid Z),\; \alpha_Z - H(Z\mid X),\;
+  \alpha_X + \alpha_Z - H(X,Z)\big) > 0.
+\]
+Choose $\xi, \kappa > 0$ small enough that $(1 - \xi)(1 - \alpha_X - \alpha_Z - \kappa) \ge R$
+and $\kappa < 1 - \alpha_X - \alpha_Z$. Choose $\eta \in (0, \zeta / 6)$, and construct the
+concatenated and random-matching-regrouped outer binary CSS code of length $N = mn$ exactly as
+in Steps~1--4 of Theorem~\ref{thm:asymmetric-gv}, enlarging $b$ so that in addition to
+\eqref{eq:m-choice} we have $m \ge 2$ and $(\log_2 3)/m < \eta$ (note $1/m < (\log_2 3)/m < \eta$).
+For every $n > 4/\eta$, this yields an outer CSS code on $n$ right blocks of $m$ bits with rate
+$\ge R$, outer block distances $D_s = \lfloor \tau_s n \rfloor + 1$, short-stabilizer counts
+$S_s \le 2^{N(\gamma + h_2(\gamma)/m)}$, and final row/column weight bound $w = m\Delta(w_b+1)$
+under any block-diagonal mixing on the $n$ right blocks.
+
+Now sample $A_1, \dots, A_n$ independently and uniformly from $\GL_m(\F_2)$, and set
+$P = \mathrm{diag}(A_1^{\T}, \dots, A_n^{\T})$ and $Q = \mathrm{diag}(A_1^{-1}, \dots, A_n^{-1})$.
+Then $P Q^{\T} = I_N$, and by Lemma~\ref{lem:transport}(2) the new spaces
+$(N_X', S_X', N_Z', S_Z')$ satisfy
+\[
+  x \in N_X' \iff Q x \in N_X, \qquad z \in N_Z' \iff P z \in N_Z,
+\]
+and analogously for $S_X', S_Z'$, where on block $j$ the inverse action is
+$(x_j, z_j) \mapsto (A_j^{-1} x_j, A_j^{\T} z_j)$.
+
+\emph{Single-sector normalizer bounds.} Fix a binary vector $z \in \F_2^N$ of right block
+support $J_Z$ with $j_Z = |J_Z|$. Because $\GL_m(\F_2)$ acts transitively on
+$\F_2^m \setminus \{0\}$, $P z$ is uniform over all $(2^m - 1)^{j_Z}$ binary vectors of exact
+right block support $J_Z$. By Lemma~\ref{lem:shortening}(2), the number of vectors in $N_Z$ of
+exact block support $J_Z$ is at most $S_Z \, 2^{m (j_Z + 1 - D_Z)_+}$, so
+\begin{align*}
+  \Prob[z \in N_Z']
+  &\le \frac{S_Z \, 2^{m(j_Z + 1 - D_Z)_+}}{(2^m - 1)^{j_Z}} \\
+  &\le S_Z \, 2^{-m \min(j_Z, D_Z - 1)} (1 - 2^{-m})^{-n}.
+\end{align*}
+Using $D_Z - 1 = \lfloor \tau_Z n \rfloor > (\alpha_Z - \theta)n - 1$, \eqref{eq:short-stab-bound},
+\eqref{eq:m-choice}, and $n > 4/\eta$, we obtain
+\begin{equation}\label{eq:single-norm}
+  \Prob[z \in N_Z'] \le 2^{-N(\min(\alpha_Z, j_Z/n) - \eta)},
+\end{equation}
+and since $N_X' \setminus S_X'$ contains no vectors of block weight $< D_X$,
+\begin{equation}\label{eq:single-log}
+  \Prob[x \in N_X' \setminus S_X'] \le 2^{-N(\alpha_X - \eta)}.
+\end{equation}
+The symmetric bounds hold with $X$ and $Z$ interchanged.
+
+\emph{Paired-orbit coupling bound.} Fix a pair $(x, z) \in \F_2^N \times \F_2^N$. On any block
+$j$ where $x_j = 0$ or $z_j = 0$, the inverse image $(A_j^{-1} x_j, A_j^{\T} z_j)$ has orbit
+equal to the Cartesian product of its marginal orbits. On any block $j$ where both
+$x_j \neq 0$ and $z_j \neq 0$, the inverse action preserves the binary dot product
+$\langle A_j^{-1} x_j, A_j^{\T} z_j \rangle = \langle x_j, z_j \rangle$, and we claim it acts
+transitively on each nonzero-pair fiber of fixed dot product:
+\begin{itemize}
+\item If $\langle x_j, z_j \rangle = 1$, pick a basis $v_1, \dots, v_m$ of $\F_2^m$ with
+  $v_1 = x_j$ and $v_2, \dots, v_m$ spanning $z_j^\perp$. The matrix $B \in \GL_m(\F_2)$ with
+  columns $v_1, \dots, v_m$ satisfies $B^{-1} x_j = e_1$ and $B^{\T} z_j = e_1$.
+\item If $\langle x_j, z_j \rangle = 0$ (possible for $m \ge 2$), extend $v_1 = x_j$ to a basis
+  $v_1, \dots, v_{m-1}$ of $z_j^\perp$ and choose $v_m \notin z_j^\perp$; the matrix $B$ with
+  columns $v_1, \dots, v_m$ satisfies $B^{-1} x_j = e_1$ and $B^{\T} z_j = e_m$.
+\end{itemize}
+For each nonzero $x_j' \in \F_2^m \setminus \{0\}$, there are $2^{m-1}$ vectors $z_j'$ with
+$\langle x_j', z_j' \rangle = 1$ and $2^{m-1} - 1$ nonzero vectors $z_j'$ with
+$\langle x_j', z_j' \rangle = 0$. Since $m \ge 2$, the smaller orbit has size
+$(2^m - 1)(2^{m-1} - 1)$, whose ratio to the product of marginal orbits $(2^m - 1)^2$ is
+\[
+  \frac{2^{m-1} - 1}{2^m - 1} \ge \frac{1}{3}.
+\]
+Because the $n$ blocks are independent and each block orbit is sampled uniformly, any product
+event under the coupled inverse action has probability at most $3^n = 2^{N (\log_2 3)/m} \le 2^{N\eta}$
+times its probability under independent marginal actions. Combining with~\eqref{eq:single-norm}
+and~\eqref{eq:single-log} yields
+\begin{equation}\label{eq:paired-collision}
+  \Prob\big[x \in N_X' \setminus S_X',\; z \in N_Z'\big]
+  \le 2^{-N(\alpha_X + \min(\alpha_Z, j_Z/n) - 3\eta)},
+\end{equation}
+and the symmetric bound holds with $X$ and $Z$ interchanged.
+
+\emph{Joint typicality decoding.} Fix $u \in (0, \zeta / 6)$. As verified in
+Appendix~\ref{app:typicality}, for sufficiently large $N$ there exists a strongly typical set
+$\cT_N \subseteq \F_2^N \times \F_2^N$ such that: (i)
+$\Prob[(X^N, Z^N) \notin \cT_N] \le 2^{-c_0 N}$ for a constant $c_0 > 0$; (ii)
+$|\cT_N| \le 2^{N(H(X,Z) + u)}$; and (iii) for every fixed $z' \in \F_2^N$,
+$|\{x' : (x',z') \in \cT_N\}| \le 2^{N(H(X\mid Z) + u)}$, and symmetrically for every fixed
+$x'$, $|\{z' : (x',z') \in \cT_N\}| \le 2^{N(H(Z\mid X) + u)}$.
+
+Given measured CSS syndromes, the decoder outputs any pair $(x', z') \in \cT_N$ matching both
+syndromes. Conditioned on a true error $(x, z) \in \cT_N$, a logical error occurs only if some
+competitor $(x', z') \in \cT_N$ has difference $(e_X, e_Z) = (x + x', z + z') \in N_X' \times N_Z'$
+with either $e_X \notin S_X'$ or $e_Z \notin S_Z'$ (a difference in $S_X' \times S_Z'$ acts
+trivially on the code space). For competitors with $e_X \in N_X' \setminus S_X'$ and
+$e_Z \in N_Z'$, split by the right block weight $j_Z = |\supp_{\mathrm{blk}}(e_Z)|$:
+\begin{itemize}
+\item \emph{Case $j_Z \ge \alpha_Z n$:} Summing~\eqref{eq:paired-collision} over all
+  $(x', z') \in \cT_N$ contributes at most
+  \[
+    2^{-N(\alpha_X + \alpha_Z - H(X,Z) - 3\eta - u)}.
+  \]
+\item \emph{Case $j_Z < \alpha_Z n$:} Fix the exact right block support $J_Z \subseteq R$ of
+  $e_Z = z + z'$ with $|J_Z| = j_Z$. Outside $J_Z$, $z'$ must equal $z$; on $J_Z$, there are at
+  most $2^{m j_Z}$ choices of $z'$, and for each such $z'$ at most $2^{N(H(X\mid Z) + u)}$
+  choices of $x'$ with $(x', z') \in \cT_N$. Multiplying by~\eqref{eq:paired-collision} cancels
+  $2^{m j_Z} = 2^{N j_Z / n}$, and summing over all at most $2^n = 2^{N/m}$ subsets $J_Z$
+  contributes at most
+  \[
+    2^{-N(\alpha_X - H(X\mid Z) - 3\eta - u - 1/m)}.
+  \]
+\end{itemize}
+Competitors with $e_Z \in N_Z' \setminus S_Z'$ and $e_X \in N_X'$ contribute the symmetric
+terms with $X$ and $Z$ interchanged. Since $3\eta + u + 1/m < 4\eta + u < \frac{5}{6}\zeta$,
+every exponent is at least $\zeta / 6 > 0$. Averaging over $(X^N, Z^N)$ and adding the
+atypicality probability $2^{-c_0 N}$ yields an ensemble-average logical error probability at
+most $2^{-E_0 N}$ for a constant $E_0 > 0$ (and all sufficiently large $N$). By averaging over
+the ensemble, at least one realization achieves logical error probability at most $2^{-E_0 N}$,
+completing the proof.
+\end{IEEEproof}
+
+\begin{remark}[Reciprocal Scalars versus General-Linear Mixing]\label{rem:scalar-vs-gl}
+While reciprocal field scalars $(a_j, a_j^{-1}) \in (\F_{2^m}^\times)^2$ suffice for the
+pure-sector CSS distance in Theorem~\ref{thm:asymmetric-gv} (with an ensemble of size
+$(2^m-1)^n$ rather than $|\GL_m(\F_2)|^n$), they cannot replace $\GL_m(\F_2)$ in
+Theorem~\ref{thm:pauli-hashing}. On a block where both $x_j$ and $z_j$ are nonzero, reciprocal
+scaling preserves the entire field product $x_j z_j \in \F_{2^m}$, leaving an orbit of size
+only $2^m - 1$ inside $(2^m - 1)^2$ pairs---an exponential loss of $2^m - 1$ per jointly active
+block that destroys the exponent in~\eqref{eq:paired-collision}.
+\end{remark}
+
+\section{Fixed-Weight Converses: Distance Two and Superlogarithmic Distance}\label{sec:converses}
+In Section~\ref{sec:achievability}, the constant check weight $w(\delta_X, \delta_Z, \varepsilon)$
+grows without bound as the target rate approaches $1$. We now prove that this growth is
+fundamentally unavoidable, first via a Lean-verified sharp bound at $d \ge 2$ and then via new
+asymptotic converses for superlogarithmic distance $d / \log n \to \infty$ that strictly beat
+all fixed-distance bounds.
+
+\subsection{Sharp Fixed-Weight Rate Ceiling for \texorpdfstring{$d \ge 2$}{d >= 2}}
+
+\begin{lemma}[Weight-Bounded Covering Lemma]\label{lem:cover}
+Let $s \subseteq \F_2^n$ be a set of vectors of Hamming weight at most $w$, and let
+$A, C \subseteq [n]$ be disjoint subsets such that: (i) $e_i \in \operatorname{span}(s)$ for
+every $i \in A$; and (ii) for every $t \in C$, there exists $v \in s$ with $v_t \neq 0$. Then
+there exists $r \in \N$ such that $\dim_{\F_2} \operatorname{span}(s) = |A| + r$ and
+$|C| \le w r$.
+\end{lemma}
+
+\begin{IEEEproof}
+The standard basis vectors $E = \{e_i : i \in A\}$ are linearly independent and lie in
+$\operatorname{span}(s)$. Extend $E$ inside $s \cup E$ to a basis $B$ of
+$\operatorname{span}(s \cup E) = \operatorname{span}(s)$, and set $R = B \setminus E \subseteq s$
+with $r = |R|$. Then $\dim \operatorname{span}(s) = |B| = |A| + r$. For any $t \in C$, choose
+$v \in s$ with $v_t \neq 0$. Since $v \in \operatorname{span}(B)$, some $u \in B$ must have
+$u_t \neq 0$. Because $A \cap C = \emptyset$, every vector in $E$ vanishes at coordinate $t$,
+so $u \in R$. Thus $C \subseteq \bigcup_{u \in R} \supp(u)$, giving
+$|C| \le \sum_{u \in R} \wt(u) \le w r$.
+\end{IEEEproof}
+
+\begin{theorem}[Sharp Rate Ceiling for $d \ge 2$ and Necessary Weight Growth]\label{thm:d2-converse}
+Let $(H_X, H_Z)$ be a $w$-LDPC binary CSS code on $n$ qubits with dimension $k$ and CSS
+distance $d \ge 2$.
+\begin{enumerate}
+\item If $w \ge 2$, then $w k + 2 n \le w n$, i.e., $k/n \le 1 - 2/w$.
+\item If $w \le 1$, then $k = 0$.
+\item Consequently, if a constant $w \in \N$ admits, for every cutoff $N_0 \in \N$, a
+  $w$-LDPC binary CSS code of length $n \ge N_0$ ($n > 0$) with
+  $k \ge (1 - 2 h_2(\delta) - \varepsilon) n > 0$ and $d \ge \delta n$ (for $\delta \in (0, 1]$), then
+  \begin{equation}\label{eq:d2-weight-lb}
+    w \big(2 h_2(\delta) + \varepsilon\big) \ge 2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+The proof uses only the row-weight bound $\le w$ (column weights are never invoked). Let
+$A \subseteq [n]$ be the zero columns of $H_X$, $B \subseteq [n]$ the zero columns of $H_Z$,
+and $C = [n] \setminus (A \cup B)$. For each $i \in A$, we have $H_X e_i = 0$ and
+$\wt(e_i) = 1 < d$, so the $Z$-distance condition forces $e_i \in \row(H_Z)$ (handling
+degenerate weight-$1$ stabilizers). Symmetrically, $e_i \in \row(H_X)$ for every $i \in B$.
+Every $t \in C$ is nonzero in at least one row of $H_Z$ and at least one row of $H_X$. Applying
+Lemma~\ref{lem:cover} to the rows of $H_Z$ with $(A, C)$ and to the rows of $H_X$ with $(B, C)$
+yields integers $r_Z', r_X' \ge 0$ such that
+\[
+  \rank(H_Z) = |A| + r_Z', \quad \rank(H_X) = |B| + r_X', \quad
+  |C| \le w r_Z', \quad |C| \le w r_X'.
+\]
+Since $n = |C| + |A \cup B| \le |A| + |B| + |C|$ and $k + \rank(H_X) + \rank(H_Z) \le n$:
+\begin{itemize}
+\item If $w \ge 2$, then
+  $w(\rank(H_X) + \rank(H_Z)) = w(|A| + |B|) + w r_X' + w r_Z' \ge 2(|A| + |B|) + 2|C| \ge 2n$,
+  so $w k + 2n \le w(k + \rank(H_X) + \rank(H_Z)) \le w n$.
+\item If $w = 1$, then $\rank(H_X) + \rank(H_Z) = |A| + |B| + r_X' + r_Z' \ge |A| + |B| + |C| \ge n$,
+  forcing $k = 0$. If $w = 0$, then $|C| = 0$ and $\rank(H_X) + \rank(H_Z) \ge |A| + |B| \ge n$,
+  again forcing $k = 0$.
+\end{itemize}
+For part~3, choose $N_0 = \lceil 2/\delta \rceil$ and take a code of length $n \ge N_0$. Then
+$d \ge \delta n \ge 2$ and $k > 0$, so part~2 forces $w \ge 2$. Part~1 then yields
+$w(1 - 2 h_2(\delta) - \varepsilon)n \le w k \le (w - 2)n$, and dividing by $n > 0$ gives
+\eqref{eq:d2-weight-lb}.
+\end{IEEEproof}
+
+\begin{proposition}[Sharpness at $d = 2$]\label{prop:d2-tight}
+For every even integer $w \ge 4$ and every $t \ge 1$, the $t$-fold direct sum of the
+$[[w, w-2, 2]]$ CSS code (defined by $H_X = H_Z = (1, \dots, 1) \in \F_2^{1 \times w}$) is a
+strict $w$-LDPC binary CSS code (row weight $w$, column weight $1$) of length $n = tw$,
+dimension $k = t(w-2)$, and distance $d = 2$, attaining $wk + 2n = wn$ with equality. For
+$w = 2$, the same construction yields a $[[2t, 0, \infty]]$ CSS code (vacuously satisfying
+$d \ge 2$) that likewise attains $wk + 2n = wn$.
+\end{proposition}
+
+\begin{IEEEproof}
+Because $w$ is even, the all-ones vector is self-orthogonal, so $H_X H_Z^{\T} = 0$. Each block
+contributes rank $1$ to $H_X$ and $H_Z$, giving $k = t(w-2)$ and
+$wk + 2n = wt(w-2) + 2tw = tw^2 = wn$. Every column is nonzero, so no weight-$1$ vector lies
+in $\ker(H_X)$ or $\ker(H_Z)$, giving $d \ge 2$; when $w \ge 4$, $e_1 + e_2$ is a weight-$2$
+nontrivial logical, so $d = 2$, whereas for $w = 2$ we have $k = 0$ and $d = \infty$.
+\end{IEEEproof}
+
+As noted in Section~I, the ceiling $R \le 1 - 2/w$ for $d \ge 2$ also appears
+in~\cite[Thm.~4]{WeiEtAl26}, alongside $R \le 1 - 4/(w+1)$ for CSS codes with $d \ge 3$. We
+now show that requiring superlogarithmic distance $d / \log n \to \infty$ forces strictly
+tighter ceilings.
+
+\subsection{Superlogarithmic-Distance Converses for Fixed Check Weight}
+Throughout this subsection, fix a check weight $w \ge 3$ (with $w \ge 4$ for the CSS theorem)
+and an integer $T \ge 1$, and set
+\begin{equation}\label{eq:converse-params}
+  B \coloneqq (w + 1)^T, \qquad M \coloneqq B^3, \qquad E \coloneqq \frac{n}{B}, \qquad
+  g \coloneqq 8 B \ln(2n).
+\end{equation}
+We analyze an $n$-qubit binary stabilizer (or CSS) code ($n \ge 1$) of dimension $k$,
+stabilizer rank $r = n - k$, check weight at most $w$ (no column-weight bound assumed), and
+distance $d$ satisfying
+\begin{equation}\label{eq:dist-threshold}
+  d \ge 8 B^4 \ln(2n) = g M.
+\end{equation}
+Notice that for $w \ge 3$, $T \ge 1$, and $n \ge 1$, we have $B \ge 4$,
+$g \ge 32 \ln 2 > 22.1$, and $d \ge g M > 22 M > 2M$.
+
+We track positive real site costs $c_i > 0$ ($i \in [m]$), initialized at $c_i = 1$ (total cost
+$n$). The cost of a Pauli or binary vector $v$ is $c(v) = \sum_{i \in \supp(v)} c_i$, which is
+subadditive: $c(u + v) \le c(u) + c(v)$. A site is \emph{light} if $c_i \le M$ and \emph{heavy}
+if $c_i > M$. Whenever total cost is at most $B^2 n$, Markov's inequality ensures strictly
+fewer than $B^2 n / M = n / B = E$ heavy sites.
+
+\begin{lemma}[Degenerate-Cycle Graph Estimate via the Irregular Moore Bound]\label{lem:graph-moore}
+Suppose an $m$-qubit stabilizer code ($m \le n$) has stabilizer space $S$ of dimension
+$s \le n$ with an independent check basis of size $s$, and positive site costs such that every
+nontrivial logical operator in $S^{\perp_{\mathrm{symp}}} \setminus S$ has cost at least $d$
+satisfying~\eqref{eq:dist-threshold}. Let $\epsilon_1, \dots, \epsilon_l \in \F_2^{2m}$ be
+linearly independent Pauli error vectors, each of cost at most $M$, whose syndrome vectors with
+respect to the $s$ check rows each have Hamming weight exactly $2$. Let $a$ be the $\F_2$-rank
+of the $s \times l$ syndrome-incidence matrix, and let
+$t = \dim_{\F_2}(S \cap \operatorname{span}\{\epsilon_1, \dots, \epsilon_l\})$. Then
+\begin{equation}\label{eq:graph-bound}
+  0 \le l - a - t \le E.
+\end{equation}
+The same bound holds with $t = 0$ for a binary classical linear code $\ker(H)$ on at most $n$
+coordinates whose nonzero codewords all have cost at least $d$, taking $\epsilon_1, \dots, \epsilon_l$
+to be standard basis vectors of light weight-$2$ columns of $H$.
+\end{lemma}
+
+\begin{IEEEproof}
+Interpret the $s \times l$ syndrome matrix as the incidence matrix of a multigraph $G$ on
+$s \le n$ check vertices with $l$ edges (no self-loops, as each column has weight $2$). Its
+kernel (the $\F_2$-cycle space of $G$) has dimension $l - a$. Because
+$\epsilon_1, \dots, \epsilon_l$ are linearly independent, the coordinate map
+$\sum_{e=1}^l c_e \epsilon_e \mapsto c \in \F_2^l$ is an isomorphism from
+$\operatorname{span}\{\epsilon_1, \dots, \epsilon_l\}$ onto $\F_2^l$. Since every stabilizer
+has zero syndrome, this map sends $S \cap \operatorname{span}\{\epsilon_1, \dots, \epsilon_l\}$
+injectively into the cycle space of $G$; hence $t \le l - a$, proving the lower bound
+in~\eqref{eq:graph-bound}.
+
+For the upper bound, repeatedly perform the following step while the current multigraph
+contains a cycle of length strictly less than $g$ (including $2$-cycles from parallel edges):
+choose such a cycle $C_j$, set $w_j = \sum_{e \in C_j} \epsilon_e$, and delete one edge
+$e_j \in C_j$. Each $w_j$ has zero syndrome (so $w_j \in S^{\perp_{\mathrm{symp}}}$) and cost
+$c(w_j) \le |C_j| M < g M \le d$, whence $w_j \in S$. Because $e_j$ appears in $C_j$ and in no
+later cycle $C_{j'}$ ($j' > j$), linear independence of $\{\epsilon_e\}$ implies that the
+recorded stabilizers $w_1, \dots, w_q$ are linearly independent; thus $q \le t$. Deleting an
+edge from a cycle leaves the incidence rank $a$ unchanged and decreases the cycle-space
+dimension by $1$. The resulting graph $G'$ is therefore a \emph{simple} graph on at most $n$
+vertices with girth at least $g$ and cycle-space dimension $(l - a) - q \ge l - a - t$.
+
+Decompose $G'$ into connected components. Acyclic components contribute $0$ to the cycle-space
+dimension. Let $H$ be a connected component containing at least one cycle, with $v$ vertices
+and $e_H$ edges. Iteratively prune all vertices of degree $1$ from $H$ to obtain its $2$-core
+$H_0$, with $v_0 \le v$ vertices and $e_0$ edges. Each pruning step removes $1$ vertex and $1$
+edge, preserving the cycle-space dimension $e_0 - v_0 + 1 = e_H - v + 1$, preserving
+connectivity, and maintaining girth $g_0 \ge g$ and minimum degree $\delta(H_0) \ge 2$. In
+particular, $v \ge v_0 \ge g$ and the average degree $u = 2e_0 / v_0$ satisfies $u \ge 2$. By
+the irregular Moore bound of Alon, Hoory, and Linial~\cite[Thm.~1]{AlonHooryLinial02},
+\[
+  n \ge v_0 \ge (u - 1)^{\lfloor (g_0 - 1)/2 \rfloor}.
+\]
+(Indeed, for odd $g_0 = 2r+1$, $1 + u\sum_{i=0}^{r-1}(u-1)^i \ge (u-1)^r$ for all $u \ge 2$;
+for even $g_0 = 2r$, $2\sum_{i=0}^{r-1}(u-1)^i \ge (u-1)^{r-1}$.) Since $g_0 \ge g > 22$, we
+have $\lfloor (g_0 - 1)/2 \rfloor \ge g/2 - 1 > g/4$, so
+$(u - 1)^{g/4} \le v_0 \le n < 2n$. Taking logarithms gives
+\[
+  \ln(u - 1) \le \frac{4 \ln(2n)}{g} = \frac{1}{2B}.
+\]
+Since $0 < 1/(2B) \le 1/8$, we have $e^{1/(2B)} \le 1 + \frac{1}{2B} + \frac{1}{4B^2} < 1 + \frac{1}{B}$,
+whence $u \le 2 + 1/B$ and $e_0 - v_0 + 1 = (u/2 - 1)v_0 + 1 \le v/(2B) + 1$. Since the cyclic
+components have disjoint vertex sets of size at least $g$ each, there are at most $n/g$ of
+them, and summing over all cyclic components yields
+\[
+  l - a - t \le \sum_H \left(\frac{v(H)}{2B} + 1\right)
+  \le \frac{n}{2B} + \frac{n}{g}
+  = \left(\frac{1}{2} + \frac{1}{8\ln(2n)}\right) E < E,
+\]
+as $8\ln(2n) \ge 8\ln 2 > 5.5$. The classical case follows identically because no nonzero
+codeword has cost $< d$, forcing $q = 0$.
+\end{IEEEproof}
+
+\begin{lemma}[Weighted Quantum Deletion Rounds]\label{lem:quantum-deletion}
+Consider an $n$-qubit binary stabilizer (resp.\ CSS) code of dimension $k$, stabilizer rank
+$r = n - k$, check weight at most $w \ge 3$, and distance $d$ satisfying~\eqref{eq:dist-threshold}.
+There exists a reduced binary stabilizer (resp.\ CSS) code on $m \le n$ qubits with the same
+dimension $k$, stabilizer rank $s = m - k \le r$, an independent check basis (resp.\ pure CSS
+check bases) of row weight at most $w$, and positive site costs of total cost at most $B n$,
+such that:
+\begin{enumerate}
+\item Every nontrivial logical operator of the reduced code has cost at least $d$;
+\item Defining a site to be \emph{light-good} if it has cost at most $M$ and every nonidentity
+  single-site Pauli at that site has syndrome weight at least $2$, at most
+  $D \coloneqq E + (w + 1)n/T$ sites are not light-good.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Start from an independent check basis of size $r$ (chosen from the given weight-$\le w$ checks;
+pure in the CSS case) and unit site costs $c_i = 1$. We run at most $T$ deletion rounds. At the
+start of a round (having $m \le n$ sites, independent checks $R_1, \dots, R_s$ of weight
+$\le w$, dimension $k = m - s$, total cost $\le (w+1)^t n$ after $t$ rounds, and logical cost
+$\ge d$), mark a light site ($c_i \le M$) \emph{bad} if some nonidentity single-site Pauli
+$P_i$ has syndrome weight $0$ or $1$. (In a CSS code, since $X$- and $Z$-checks occupy disjoint
+rows, the syndrome weight of $Y_i$ is the sum of those of $X_i$ and $Z_i$, so a bad site always
+admits a \emph{pure} bad single-site Pauli.) Partition the $b = b_0 + b_1$ bad light sites into
+$U_0$ ($b_0$ sites admitting a zero-syndrome single-site Pauli $P_i$) and $U_1$ ($b_1$ sites
+admitting a unit-syndrome single-site Pauli $P_i$). We compare two deletion operations:
+
+\emph{Operation A (delete $U_0$, removing $b_0$ sites).} For each $i \in U_0$, $P_i$ has zero
+syndrome and cost $\le M < d$, so $P_i \in S$. By commutativity of $S$, $P_i$ is unique at site
+$i$, and every check row acts at site $i$ as $I$ or $P_i$. Restricting $S$ to $[m] \setminus U_0$
+has kernel $\operatorname{span}\{P_i : i \in U_0\}$ of dimension $b_0$, so the projected
+stabilizer space $\pi(S)$ has dimension $s - b_0$ and is spanned by $s - b_0$ projected check
+rows of weight $\le w$ (pure if the original rows were pure). Two checks have zero symplectic
+pairing on $U_0$, so their projections commute. Dimension is $(m - b_0) - (s - b_0) = k$. Any
+reduced logical $v'$ on $[m] \setminus U_0$ extends by $I$ on $U_0$ to an original logical of
+identical cost; keeping surviving costs unchanged preserves total cost.
+
+\emph{Operation B (pivot-delete $W \subseteq U_1$, removing $|W| \ge b_1 / w$ sites).} For each
+$i \in U_1$, let $R_{a_i}$ be the unique check row anticommuting with $P_i$. Because each check
+has weight at most $w$, at most $w$ sites in $U_1$ share the same pivot row. Selecting one
+representative site per distinct pivot row yields $W \subseteq U_1$ of size $|W| \ge b_1 / w$
+with distinct pivot rows $\{R_{a_i} : i \in W\}$. Delete the sites $W$ and the rows
+$\{R_{a_i} : i \in W\}$, restricting the remaining $s - |W|$ rows to $[m] \setminus W$.
+\begin{itemize}
+\item Every surviving row commutes with every $P_i$ ($i \in W$), so it acts as $I$ or $P_i$ at
+  site $i$; hence the surviving restricted rows commute (and remain pure in the CSS case) and
+  have weight $\le w$.
+\item The surviving restricted rows are linearly independent: if a nonempty combination $R$ of
+  surviving rows vanished on $[m] \setminus W$, then $R = \prod_{i \in W'} P_i$ for a nonempty
+  subset $W' \subseteq W$ (since the original rows were independent), and choosing $i_0 \in W'$
+  would give $\langle R, R_{a_{i_0}} \rangle_{\mathrm{symp}} = 1$, contradicting $R \in S$.
+  Thus dimension stays $(m - |W|) - (s - |W|) = k$.
+\item Given any reduced normalizer $v'$ on $[m] \setminus W$, extend it by $I$ on $W$ to
+  $\tilde{v}$ and define the lift
+  $v = \tilde{v} \cdot \prod_{i \in W : \langle \tilde{v}, R_{a_i} \rangle_{\mathrm{symp}} = 1} P_i$.
+  Then $v$ commutes with all surviving and deleted rows, so $v \in S^{\perp_{\mathrm{symp}}}$.
+  If $v \in S$, writing $v = \sum_a \alpha_a R_a$ and pairing with $P_i$ ($i \in W$) yields
+  $\alpha_{a_i} = \langle v, P_i \rangle_{\mathrm{symp}} = 0$, so $v$ uses only surviving rows
+  and $v' = \pi(v)$ is a reduced stabilizer. Thus reduced logicals lift to original logicals.
+\item Update surviving site costs by
+  \[
+    c'_j \coloneqq c_j + \sum_{i \in W : j \in \supp(R_{a_i})} c_i \qquad (j \notin W).
+  \]
+  Whenever $\langle \tilde{v}, R_{a_i} \rangle_{\mathrm{symp}} = 1$, some $j \in \supp(v')$ lies
+  in $\supp(R_{a_i})$, so $c'(v') \ge c(v) \ge d$. Since $|\supp(R_{a_i}) \setminus W| \le w - 1$,
+  total cost satisfies
+  $\sum_{j \notin W} c'_j \le \sum_{j \notin W} c_j + (w - 1)\sum_{i \in W} c_i \le (w + 1)\sum_j c_j$.
+\end{itemize}
+
+In each round, execute whichever of Operation~A or Operation~B deletes more sites; this deletes
+at least $\max(b_0, b_1/w) \ge b/(w + 1)$ sites (since $b_0 + b_1 = b$). Because at most $n$
+sites can be deleted in total, among the $T$ pre-round stages $t = 0, \dots, T - 1$ at least one
+must satisfy $b \le (w + 1)n / T$. At that pre-round stage, total cost is at most
+$(w + 1)^{T-1} n \le B n$, so at most $Bn / M = n/B^2 \le E$ sites are heavy, leaving at most
+$E + (w+1)n/T = D$ sites outside the light-good set.
+\end{IEEEproof}
+
+\begin{lemma}[Weighted Classical Estimate]\label{lem:classical-est}
+Let $H \in \F_2^{p \times \ell}$ be a binary parity-check matrix of length $\ell \le n$, full
+row rank $p$, row weights at most $w \ge 3$, and dimension $K = \ell - p$. Suppose the $\ell$
+coordinates carry positive costs summing to at most $B n$ such that every nonzero codeword in
+$\ker(H)$ has cost at least $d$ satisfying~\eqref{eq:dist-threshold}. Then
+\begin{equation}\label{eq:classical-est}
+  3 K \le (w - 2) p + F, \qquad F \coloneqq 4 E + \frac{2n}{T}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Run at most $T$ classical deletion rounds starting from $H$. At the start of round
+$t \in \{0, \dots, T-1\}$, total cost is at most $B (w + 1)^t n \le B^2 n$, so at most
+$B^2 n / M = E$ coordinates are heavy. No light zero column can exist (it would give a
+weight-$1$ codeword of cost $\le M < d$), and no two light weight-$1$ columns can share a check
+row (their sum would be a weight-$2$ codeword of cost $\le 2M < d$). Deleting all light
+weight-$1$ columns together with their distinct unique check rows preserves linear independence
+of the surviving rows (each surviving row vanishes on the deleted columns), preserves dimension
+$K$, and allows unique codeword extension with the same cost update as in Operation~B of
+Lemma~\ref{lem:quantum-deletion} (multiplying total cost by at most $w + 1$ and maintaining
+nonzero codeword cost $\ge d$).
+
+Since at most $\ell \le n$ columns can be deleted over $T$ rounds, some pre-round stage has at
+most $n_1 \le n/T$ light weight-$1$ columns, rank $p' \le p$, length $\ell' = K + p'$, and
+$n_H \le E$ heavy columns. Letting $n_2$ be the number of light weight-$2$ columns,
+Lemma~\ref{lem:graph-moore} (classical case, $t = 0$) gives $n_2 \le a + E \le p' + E$. All
+remaining $n_{\ge 3} = \ell' - n_H - n_1 - n_2$ columns have weight at least $3$. Counting ones
+in the matrix gives
+\begin{align*}
+  w p' &\ge n_1 + 2 n_2 + 3 n_{\ge 3} \\
+  &= 3 \ell' - 3 n_H - 2 n_1 - n_2 \\
+  &\ge 3(K + p') - 3 E - \frac{2n}{T} - (p' + E)
+  = 3 K + 2 p' - F.
+\end{align*}
+Rearranging and using $p' \le p$ with $w - 2 > 0$ proves~\eqref{eq:classical-est}.
+\end{IEEEproof}
+
+We now prove the core structural lemma connecting degenerate weight-$2$ CSS graph cycles to a
+classical code on the remaining qubits.
+
+\begin{lemma}[CSS Graph-Edge Projection Identity]\label{lem:css-projection}
+Let $H_X \in \F_2^{x \times m}$ and $H_Z \in \F_2^{z \times m}$ be full-row-rank binary CSS
+check matrices ($H_X H_Z^{\T} = 0$) of dimension $k = m - x - z$. Let $A \subseteq [m]$ be any
+coordinate subset, and define
+\[
+  a \coloneqq \rank\big((H_X)_A\big), \qquad
+  t_Z \coloneqq \dim_{\F_2}\{v \in \row(H_Z) : \supp(v) \subseteq A\}, \qquad
+  h \coloneqq |A| - a - t_Z.
+\]
+Choose $P \subseteq [m] \setminus A$ of size $|P| = x - a$ extending a column basis of
+$(H_X)_A$ to a column basis of $H_X$ (so $(H_X)_{A \cup P}$ has full row rank $x$), and set
+$J \coloneqq [m] \setminus (A \cup P)$. Then:
+\begin{enumerate}
+\item $\rank\big((H_Z)_J\big) = z - t_Z$;
+\item $\dim_{\F_2} \ker\big((H_Z)_J\big) = k - h$;
+\item Extending any nonzero $u \in \ker\big((H_Z)_J\big)$ by zero on $A \cup P$ yields a
+  nontrivial $X$-logical in $\ker(H_Z) \setminus \row(H_X)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $H = [m] \setminus A$. The restriction map $\pi_H : \row(H_Z) \to \F_2^H$ has kernel
+$\{v \in \row(H_Z) : \supp(v) \subseteq A\}$ of dimension $t_Z$. Now let
+$\pi_J : \row(H_Z) \to \F_2^J$ be restriction to $J \subseteq H$; clearly
+$\ker(\pi_H) \subseteq \ker(\pi_J)$. Conversely, if $v \in \row(H_Z)$ satisfies $v_J = 0$, then
+CSS orthogonality $H_X v = 0$ gives
+\[
+  (H_X)_P v_P = (H_X)_A v_A \in \col\big((H_X)_A\big).
+\]
+By construction of $P$, the columns of $(H_X)_P$ are linearly independent modulo
+$\col((H_X)_A)$, forcing $v_P = 0$. Hence $v_H = 0$, so $\ker(\pi_J) = \ker(\pi_H)$ has
+dimension $t_Z$, proving part~1: $\rank((H_Z)_J) = z - t_Z$.
+
+For part~2, $|J| = m - |A| - (x - a)$, so
+\[
+  \dim \ker\big((H_Z)_J\big) = |J| - (z - t_Z)
+  = (m - x - z) - (|A| - a - t_Z) = k - h.
+\]
+
+For part~3, let $\tilde{u} \in \F_2^m$ agree with $u \in \ker((H_Z)_J) \setminus \{0\}$ on $J$
+and vanish on $A \cup P$. Clearly $H_Z \tilde{u} = (H_Z)_J u = 0$. If
+$\tilde{u}^{\T} = \lambda^{\T} H_X$ for some $\lambda \in \F_2^x$, then restricting to
+$A \cup P$ gives $0 = \lambda^{\T} (H_X)_{A \cup P}$, which forces $\lambda = 0$ because
+$(H_X)_{A \cup P}$ has full row rank $x$, contradicting $u \neq 0$. Thus
+$\tilde{u} \in \ker(H_Z) \setminus \row(H_X)$.
+\end{IEEEproof}
+
+Assembling Lemmas~\ref{lem:graph-moore}--\ref{lem:css-projection} delivers our main converse
+for binary CSS codes.
+
+\begin{theorem}[Fixed-Weight Superlogarithmic-Distance Converse for Binary CSS Codes]\label{thm:css-superlog}
+Let $w \ge 4$ and $T \ge 1$ be integers. Every $n$-qubit binary CSS code ($n \ge 1$) of check
+weight at most $w$ (with no column-weight bound assumed), dimension $k$, and distance
+$d \ge 8 (w + 1)^{4T} \ln(2n)$ satisfies
+\begin{equation}\label{eq:css-finite-converse}
+  \frac{k}{n} \le \frac{(w - 4)(w - 2)}{w^2 + 2} + \frac{8}{T}.
+\end{equation}
+Consequently:
+\begin{enumerate}
+\item For any sequence of binary CSS codes of fixed check weight $w \ge 4$ with $n \to \infty$
+  and $d / \log n \to \infty$,
+  \begin{equation}\label{eq:css-asym-ceiling}
+    \limsup_{n \to \infty} \frac{k}{n} \le \frac{(w - 4)(w - 2)}{w^2 + 2},
+    \qquad
+    \liminf_{n \to \infty} \left(1 - \frac{k}{n}\right) \ge \frac{6(w - 1)}{w^2 + 2}.
+  \end{equation}
+  In particular, for $w \le 4$, superlogarithmic distance forces $k/n \to 0$.
+\item If a binary CSS code of check weight at most $w \ge 4$ has rate
+  $k/n \ge \frac{(w-4)(w-2)}{w^2+2} + \eta$ for some $\eta > 0$, then
+  \begin{equation}\label{eq:css-log-dist}
+    d < 8 (w + 1)^{4 \lceil 8/\eta \rceil} \ln(2n) = O_{w, \eta}(\log n).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Apply Lemma~\ref{lem:quantum-deletion} to obtain a reduced binary CSS code on $m \le n$ qubits
+with independent pure check matrices $H_X \in \F_2^{x \times m}$ and $H_Z \in \F_2^{z \times m}$
+($x + z = s = m - k \le r = n - k$), row weights at most $w$, total site cost at most $B n$,
+logical cost at least $d$, and at least $m_{\mathrm{lg}} \ge m - D$ light-good sites, where
+$D = E + (w+1)n/T$. On every light-good site, both the $H_X$-column and the $H_Z$-column have
+Hamming weight at least $2$.
+
+Let $A \subseteq [m]$ be the set of light-good sites whose column in $H_X$ has weight exactly
+$2$, and set $l_X = |A|$, $a = \rank((H_X)_A)$,
+$t_Z = \dim\{v \in \row(H_Z) : \supp(v) \subseteq A\}$, and $h = l_X - a - t_Z$. Applying
+Lemma~\ref{lem:graph-moore} to the single-site $Z$-errors $\{Z_i : i \in A\}$ (each having
+cost $\le M$ and syndrome weight $2$ in $H_X$, with span-stabilizer dimension $t_Z$) yields
+$0 \le h \le E$.
+
+Now apply Lemma~\ref{lem:css-projection} to $A$. Deleting dependent rows of $(H_Z)_J$ produces
+a full-row-rank classical parity-check matrix $H' \in \F_2^{(z - t_Z) \times |J|}$ of row
+weight at most $w$, dimension $K = k - h$, total site cost at most $B n$, and minimum nonzero
+codeword cost at least $d$. By Lemma~\ref{lem:classical-est},
+\[
+  3(k - h) \le (w - 2)(z - t_Z) + F, \qquad F = 4 E + \frac{2n}{T}.
+\]
+Dividing by $w - 2 \ge 2$ and substituting into $l_X = a + t_Z + h$ using $a \le x$,
+$x + z = s$, and $h \le E$ yields
+\[
+  l_X \le x + z - \frac{3k}{w - 2} + h + \frac{3h + F}{w - 2}
+  \le s - \frac{3k}{w - 2} + E + \frac{3E + F}{w - 2}.
+\]
+Interchanging $X$ and $Z$, the number $l_Z$ of light-good sites with weight-$2$ column in $H_Z$
+satisfies the identical bound.
+
+Now count total nonzero entries across $H_X$ and $H_Z$. The $s$ rows contribute at most $w s$
+incidences. Each of the $m_{\mathrm{lg}}$ light-good sites contributes at least $3$ incidences
+in $H_X$ unless it is one of the $l_X$ weight-$2$ columns, and at least $3$ in $H_Z$ unless it
+is one of the $l_Z$ weight-$2$ columns. Thus
+\[
+  w s \ge \big(3 m_{\mathrm{lg}} - l_X\big) + \big(3 m_{\mathrm{lg}} - l_Z\big)
+  \ge 6(m - D) - l_X - l_Z.
+\]
+Substituting $m = k + s$ and the upper bounds on $l_X, l_Z$ gives
+\begin{equation}\label{eq:css-pre-s}
+  \left(6 + \frac{6}{w - 2}\right) k
+  \le (w - 4) s + 6 D + 2 E + \frac{6 E + 2 F}{w - 2}.
+\end{equation}
+Because $w \ge 4$, we have $w - 4 \ge 0$, so replacing $s \le r = n - k$ and moving
+$(w - 4)k$ to the left yields
+\[
+  \frac{w^2 + 2}{w - 2} \, k
+  \le (w - 4) n + 6 D + 2 E + \frac{6 E + 2 F}{w - 2},
+\]
+using $6 + \frac{6}{w-2} + (w - 4) = \frac{(w+2)(w-2) + 6}{w - 2} = \frac{w^2 + 2}{w - 2}$.
+Dividing by $\frac{w^2+2}{w-2} n$ and applying the elementary error-term bound
+(Appendix~\ref{app:error-bounds}) proves~\eqref{eq:css-finite-converse}.
+
+For part~1, if $d / \log n \to \infty$, then~\eqref{eq:dist-threshold} holds for every fixed
+$T \ge 1$ and all sufficiently large $n$; sending $n \to \infty$ and then $T \to \infty$
+yields~\eqref{eq:css-asym-ceiling}, noting $1 - \frac{(w-4)(w-2)}{w^2+2} = \frac{6(w-1)}{w^2+2}$.
+For $w \le 3$, monotonicity embeds the code into $w = 4$, giving $\limsup k/n \le 0$. For
+part~2, setting $T = \lceil 8/\eta \rceil$ makes $8/T \le \eta$ (in fact the strict inequality
+in Appendix~\ref{app:error-bounds} gives strict contradiction with~\eqref{eq:css-finite-converse}),
+forcing~\eqref{eq:dist-threshold} to fail and yielding~\eqref{eq:css-log-dist}.
+\end{IEEEproof}
+
+\begin{corollary}[Strengthened Check-Weight Lower Bound for CSS GV Attainment]\label{cor:gv-weight-6}
+Let $\delta \in (0, 1/2)$ and $\varepsilon > 0$ satisfy $1 - 2 h_2(\delta) - \varepsilon > 0$.
+Any constant check weight $w \in \N$ admitting an infinite sequence of binary CSS codes of
+unbounded blocklength ($n \to \infty$) with rate at least $1 - 2 h_2(\delta) - \varepsilon$ and
+distance $d \ge \delta n$ (or any $d / \log n \to \infty$) must satisfy
+\begin{equation}\label{eq:gv-weight-6}
+  w \ge 5 \qquad \text{and} \qquad 2 h_2(\delta) + \varepsilon \ge \frac{6(w - 1)}{w^2 + 2}.
+\end{equation}
+In particular, as $2 h_2(\delta) + \varepsilon \to 0$, every admissible check weight obeys
+$w(\delta, \varepsilon) \ge (6 - o(1)) / (2 h_2(\delta) + \varepsilon)$.
+\end{corollary}
+
+\begin{IEEEproof}
+By Theorem~\ref{thm:css-superlog}(1), $1 - 2h_2(\delta) - \varepsilon \le (w-4)(w-2)/(w^2+2)$
+for $w \ge 4$ (and positivity rules out $w \le 4$). Rearranging yields~\eqref{eq:gv-weight-6}.
+\end{IEEEproof}
+
+Finally, a direct local Pauli-multiplicity analysis yields the analogous superlogarithmic-distance
+converse for general (non-CSS) binary stabilizer codes.
+
+\begin{theorem}[Fixed-Weight Superlogarithmic-Distance Converse for General Stabilizer Codes]\label{thm:stab-superlog}
+Let $w \ge 3$ and $T \ge 1$ be integers. Every $n$-qubit binary stabilizer code ($n \ge 1$) of
+check weight at most $w$ (no column-weight bound assumed), dimension $k$, and distance
+$d \ge 8(w + 1)^{4T} \ln(2n)$ satisfies
+\begin{equation}\label{eq:stab-finite-converse}
+  \frac{k}{n} \le \frac{w - 3}{w + 2} + \frac{5}{T}.
+\end{equation}
+Consequently, any sequence of binary stabilizer codes of fixed check weight $w \ge 3$ with
+$n \to \infty$ and $d / \log n \to \infty$ satisfies
+\begin{equation}\label{eq:stab-asym-ceiling}
+  \limsup_{n \to \infty} \frac{k}{n} \le \frac{w - 3}{w + 2}, \qquad
+  \liminf_{n \to \infty} \left(1 - \frac{k}{n}\right) \ge \frac{5}{w + 2},
+\end{equation}
+and any binary stabilizer code of check weight at most $w \ge 3$ with rate
+$k/n \ge \frac{w-3}{w+2} + \eta$ (for some $\eta > 0$) satisfies
+$d < 8(w + 1)^{4 \lceil 5/\eta \rceil} \ln(2n) = O_{w,\eta}(\log n)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Apply Lemma~\ref{lem:quantum-deletion} to obtain a reduced stabilizer code on $m \le n$ qubits
+with $s = m - k \le r = n - k$ independent checks of weight at most $w$, total site cost at
+most $B n$, logical cost at least $d$, and $m_{\mathrm{lg}} \ge m - D$ light-good sites.
+
+At each light-good site $i$, let $q_i$ be the number of check rows acting nontrivially on site
+$i$, and let $u_X, u_Y, u_Z$ be the multiplicities of $X, Y, Z$ among those checks, so
+$u_X + u_Y + u_Z = q_i$. The syndrome weights of the single-site Paulis $X_i, Y_i, Z_i$ are
+$q_i - u_X, q_i - u_Y, q_i - u_Z$, all at least $2$. Summing gives $2 q_i \ge 6$, so
+$q_i \ge 3$. We select local weight-$2$-syndrome Paulis at site $i$ as follows:
+\begin{itemize}
+\item If $q_i = 3$, then $u_X = u_Y = u_Z = 1$, so all three single-site Paulis have syndrome
+  weight $2$; select $p_i = 2$ linearly independent ones (e.g., $X_i$ and $Z_i$).
+\item If $q_i = 4$, then $u_X, u_Y, u_Z \le 2$ with sum $4$, so at least one multiplicity equals
+  $2$ and the corresponding single-site Pauli has syndrome weight $2$; select $p_i = 1$ such
+  Pauli.
+\item If $q_i \ge 5$, select $p_i = 0$ Paulis.
+\end{itemize}
+In all cases, $p_i + q_i \ge 5$. Let $l = \sum_i p_i$ be the total number of selected Paulis.
+They are linearly independent over $\F_2$ (different sites have disjoint supports, and $X_i, Z_i$
+are independent on the same site), each has cost $\le M$, and each has syndrome weight $2$.
+Because $\sum_i q_i \le w s$, summing $p_i + q_i \ge 5$ over all light-good sites yields
+\[
+  l + w s \ge 5 m_{\mathrm{lg}} \ge 5(m - D).
+\]
+On the other hand, Lemma~\ref{lem:graph-moore} gives $l \le a + t + E \le 2 s + E$ (since both
+$a$ and $t$ are at most $s$). Combining the two bounds and substituting $m = k + s$ yields
+\[
+  5(k + s) \le (w + 2) s + 5 D + E \implies 5 k \le (w - 3) s + 5 D + E.
+\]
+Since $w \ge 3$, replacing $s \le r = n - k$ gives $(w + 2)k \le (w - 3)n + 5D + E$, and
+Appendix~\ref{app:error-bounds} verifies $(5D + E)/((w + 2)n) < 5/T$,
+proving~\eqref{eq:stab-finite-converse}. The asymptotic and logarithmic-distance conclusions
+follow exactly as in Theorem~\ref{thm:css-superlog}.
+\end{IEEEproof}
+
+Table~\ref{tab:converse-values} compares exact rational values of the fixed-weight rate
+ceilings across check weights $w \in \{4, 5, 6, 8, 10, 12\}$. For every $w \ge 4$,
+Theorem~\ref{thm:css-superlog} strictly improves Wei et al.'s~\cite{WeiEtAl26} $d \ge 3$ CSS
+bound $1 - 4/(w+1)$ by $\frac{2(w^2 - 7)}{(w+1)(w^2+2)} > 0$, and Theorem~\ref{thm:stab-superlog}
+strictly improves their $d \ge 4$ stabilizer bound $1 - 3/w$ by $\frac{2(w - 3)}{w(w+2)} > 0$.
+
+\begin{table}[!t]
+\centering
+\caption{Exact Fixed-Weight Asymptotic Rate Ceilings ($k/n$) for Binary CSS and General Stabilizer Codes}
+\label{tab:converse-values}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+& CSS & CSS & CSS $d/\log n \to \infty$ & Stabilizer & Stab.\ $d/\log n \to \infty$ \\
+$w$ & $d \ge 2$ & $d \ge 3$~\cite{WeiEtAl26} & (Thm.~\ref{thm:css-superlog}) & $d \ge 4$~\cite{WeiEtAl26} & (Thm.~\ref{thm:stab-superlog}) \\
+\midrule
+$4$  & $1/2$  & $1/5$  & $0$     & $1/4$  & $1/6$  \\
+$5$  & $3/5$  & $1/3$  & $1/9$   & $2/5$  & $2/7$  \\
+$6$  & $2/3$  & $3/7$  & $4/19$  & $1/2$  & $3/8$  \\
+$8$  & $3/4$  & $5/9$  & $4/11$  & $5/8$  & $1/2$  \\
+$10$ & $4/5$  & $7/11$ & $8/17$  & $7/10$ & $7/12$ \\
+$12$ & $5/6$  & $9/13$ & $40/73$ & $3/4$  & $9/14$ \\
+\midrule
+$1-R$ ($w\to\infty$) & $2/w$ & $\sim 4/w$ & $\sim 6/w$ & $3/w$ & $\sim 5/w$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Geometric Consistency and Toric-Code Test of Lemma~\ref{lem:css-projection}]\label{rem:toric-hyperbolic}
+Theorem~\ref{thm:css-superlog} shows that weight-$4$ CSS codes cannot simultaneously achieve
+positive rate and superlogarithmic distance, even without any geometric-locality constraint.
+This aligns cleanly with surface-code geometry: the Euclidean toric code has $w = 4$ and
+$d = \sqrt{n} \gg \log n$, but $R = 2/n \to 0$; hyperbolic surface codes achieve positive rate
+with $d = \Theta(\log n)$, and require $\max(p, q) \ge 5$ since $1/4 + 1/4 = 1/2$ is Euclidean.
+Lemma~\ref{lem:css-projection} itself holds for arbitrary CSS codes without any distance
+hypothesis: on the $4 \times 4$ toric code ($n = 32$, $x = z = 15$, $k = 2$), omitting one star
+and one plaquette leaves $28$ weight-$2$ star columns ($|A| = 28$), and exact binary arithmetic
+verifies $a = 14$, $t_Z = 12$, $h = 2$, and $\rank((H_Z)_J) = 15 - 12 = 3$ with
+$\dim \ker((H_Z)_J) = k - h = 0$.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+We have established a unified achievability and converse picture for the rate--distance and
+check-weight tradeoffs of binary CSS qLDPC codes. On the achievability side, strict $w$-LDPC
+binary CSS codes (bounded row and column weights) approach the full asymmetric CSS
+Gilbert--Varshamov region $R = 1 - h_2(\delta_X) - h_2(\delta_Z)$ via reciprocal-scalar AEL
+amplification and the full joint Pauli hashing rate $1 - H(X,Z)$ via $\GL_m(\F_2)$ block
+mixing. On the converse side, fixed check weight $w$ imposes an explicit ceiling
+$(w-4)(w-2)/(w^2+2)$ above which CSS distance collapses to $O(\log n)$, showing that
+linear-distance binary CSS codes require check weight $w \ge 5$ and asymptotic redundancy at
+least $6(w-1)/(w^2+2)$ (with general stabilizer counterpart $5/(w+2)$ for $w \ge 3$).
+
+Several concrete open problems emerge from this work:
+\begin{enumerate}
+\item \emph{Optimal check-weight scaling near the CSS GV bound:} Corollary~\ref{cor:gv-weight-6}
+  forces $w(\delta,\varepsilon) \ge (6 - o(1))/(2h_2(\delta) + \varepsilon)$, whereas
+  Theorem~\ref{thm:asymmetric-gv} gives $w = m\Delta(w_b+1)$ with implicit base-family
+  dependence on $\varepsilon$. Determining the true asymptotic growth of $w(\delta,\varepsilon)$
+  (and whether $w = \mathrm{poly}(1/\varepsilon)$ is achievable) remains open.
+\item \emph{Tightness of the superlogarithmic fixed-weight ceilings:} Are the ceilings
+  $(w-4)(w-2)/(w^2+2)$ (CSS) and $(w-3)/(w+2)$ (general stabilizer) sharp, or can tighter
+  degeneracy-aware graph bounds increase the leading redundancy coefficients $6$ and $5$?
+\item \emph{Efficient decoding near the CSS GV bound:} Our distance and hashing proofs use
+  probabilistic block mixing and typicality syndrome decoding. Constructing explicit,
+  linear-time decodable strict $w$-LDPC binary CSS codes approaching $1 - 2h_2(\delta)$ or
+  $1 - H(X,Z)$ remains an important algorithmic challenge.
+\item \emph{Complete formal verification:} Extending our Lean~4 formalization beyond
+  Lemmas~\ref{lem:shortening}, \ref{lem:transport}, and \ref{lem:cover} and
+  Theorems~\ref{thm:block-mixing} and \ref{thm:d2-converse} to cover the high-rate quantum
+  Tanner base family, random-matching AEL amplification, and the superlogarithmic converses of
+  Section~\ref{sec:converses}-B is a natural target for future work.
+\end{enumerate}
+
+\appendices
+
+\section{Typical-Set Estimates for Theorem~\ref{thm:pauli-hashing}}\label{app:typicality}
+Let $P = P_{X,Z}$ be a distribution on $\mathcal{A} = \F_2^2$ with support $\mathcal{A}_+ = \{a \in \mathcal{A} : P(a) > 0\}$.
+For a sequence pair $(x,z) \in \F_2^N \times \F_2^N$, let $Q_{x,z}$ denote its joint empirical
+type on $\mathcal{A}$. For tolerance $\nu > 0$, define the strongly typical set
+\[
+  \cT_N(\nu) \coloneqq \Big\{(x,z) \in \F_2^N \times \F_2^N :
+  \supp(Q_{x,z}) \subseteq \mathcal{A}_+,\;
+  \max_{a \in \mathcal{A}} |Q_{x,z}(a) - P(a)| \le \nu\Big\}.
+\]
+For each $a \in \mathcal{A}$, Hoeffding's inequality gives
+$\Prob[|Q_{X^N, Z^N}(a) - P(a)| > \nu] \le 2 e^{-2\nu^2 N}$, and coordinates outside
+$\mathcal{A}_+$ occur with probability $0$; hence
+$\Prob[(X^N, Z^N) \notin \cT_N(\nu)] \le 8 e^{-2\nu^2 N}$.
+
+For any fixed joint type $Q$ on $\mathcal{A}$, the type class $\mathcal{T}(Q)$ has cardinality
+at most $2^{N H(Q)}$ (since $1 \ge \sum_{(x,z) \in \mathcal{T}(Q)} Q^N(x,z) = |\mathcal{T}(Q)| 2^{-N H(Q)}$).
+Likewise, for any fixed $z' \in \F_2^N$ having marginal type $Q_Z$, the conditional type class
+$\{x' : Q_{x', z'} = Q\}$ has cardinality at most $2^{N H_Q(X \mid Z)}$ (by applying the same
+identity to the product conditional distribution $Q_{X|Z}^N(\cdot \mid z')$). There are at most
+$(N + 1)^4$ joint types on $\mathcal{A}$. By continuity of $Q \mapsto H(Q)$,
+$Q \mapsto H_Q(X \mid Z) = H(Q) - H(Q_Z)$, and $Q \mapsto H_Q(Z \mid X) = H(Q) - H(Q_X)$ on
+the probability simplex, for any
+$u > 0$ we can choose $\nu > 0$ small enough that every type $Q$ in $\cT_N(\nu)$ satisfies
+$H(Q) \le H(X,Z) + u/2$, $H_Q(X \mid Z) \le H(X \mid Z) + u/2$, and
+$H_Q(Z \mid X) \le H(Z \mid X) + u/2$. Summing over at most $(N + 1)^4$ types yields
+$|\cT_N(\nu)| \le (N+1)^4 2^{N(H(X,Z) + u/2)} \le 2^{N(H(X,Z) + u)}$ and
+$|\{x' : (x',z') \in \cT_N(\nu)\}| \le (N+1)^4 2^{N(H(X\mid Z) + u/2)} \le 2^{N(H(X\mid Z) + u)}$
+(and symmetrically for fixed $x'$) for all sufficiently large $N$.
+
+\section{Finite Error-Term Bounds for Theorems~\ref{thm:css-superlog} and~\ref{thm:stab-superlog}}\label{app:error-bounds}
+Let $E/n = (w+1)^{-T}$, $D/n = E/n + (w+1)/T$, and $F/n = 4E/n + 2/T$. Since $w \ge 3$ and
+$T \ge 1$, induction on $T$ gives $(w+1)^T \ge 4^T \ge 4T$, so $E/n \le 1/(4T) < 1/T$.
+
+\emph{CSS error term ($w \ge 4$).} From~\eqref{eq:css-pre-s}, the normalized error term is
+\begin{align*}
+  \mathcal{E}_{\mathrm{CSS}}
+  &\coloneqq \frac{w - 2}{w^2 + 2}\left(6\frac{D}{n} + 2\frac{E}{n} + \frac{6 E/n + 2 F/n}{w - 2}\right) \\
+  &= \frac{\big(6(w+1)(w-2) + 4\big)/T + \big(8(w-2) + 14\big) E/n}{w^2 + 2}.
+\end{align*}
+For $w \ge 4$, we have $6(w+1)(w-2) + 4 = 6w^2 - 6w - 8 < 6(w^2 + 2)$ and
+$2(w^2 + 2) - (8w - 2) = 2(w - 1)(w - 3) \ge 6 > 0$, so $(8w - 2)/(w^2 + 2) < 2$. Using
+$E/n < 1/T$ yields the strict bound
+\[
+  \mathcal{E}_{\mathrm{CSS}} < \frac{6}{T} + \frac{2}{T} = \frac{8}{T}.
+\]
+
+\emph{General stabilizer error term ($w \ge 3$).} From the proof of
+Theorem~\ref{thm:stab-superlog}, the normalized error term is
+\[
+  \mathcal{E}_{\mathrm{stab}}
+  \coloneqq \frac{5 D/n + E/n}{w + 2}
+  = \frac{5(w + 1)/T + 6 E/n}{w + 2}.
+\]
+Using $E/n \le 1/(4T)$, we obtain $5(w + 1) + 6/4 = 5w + 6.5 < 5w + 10 = 5(w + 2)$, hence the
+strict bound
+\[
+  \mathcal{E}_{\mathrm{stab}} < \frac{5}{T}.
+\]
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The finite transport,
+reciprocal-scalar block-mixing, and distance-two converse results were validated by
+machine-checked Lean~4 proofs, and all mathematical arguments were cross-checked by independent
+AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of
+his employment with Alphabet Inc. The views expressed are his own and do not necessarily
+reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

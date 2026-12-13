@@ -58,7 +58,7 @@ The lower and upper bounds below were checked against the arXiv abstracts or pap
 - **Lower bounds (explicit uniquely decodable pairs):**
   - Kasami–Lin (1976): $\tfrac12\log_2 6 \approx 1.2925$ at $n = 2$. This value equals
     Lindström's lower bound $\tfrac12(1+\log_2 3)$.
-  - van Tilborg (1978): $\tfrac15\log_2 96 \approx 1.3170$ at $n = 5$.
+  - van Tilborg (1978): $\tfrac15\log_2 96 \approx 1.3170$ at $n = 5$. **Disputed (2026-12-08):** exhaustive search gives $\max|A||B| = 90$ at $n=5$, so this length or attribution is wrong. See the 2026-12-08 bullet below.
   - Mattas–Östergård (2005): $\tfrac16\log_2 240 \approx 1.31782$ at $n = 6$.
     The 12 × 20 = 240 pair is reproduced in `attempts/zero-error-mac-adder/2026-11-29-m7mdd77-six-bit-and-weighted-codes.md`
     (merged from PR #17; AI-reviewed only), where unique decodability is checked in attempt-side Lean. An exhaustive search
@@ -77,6 +77,18 @@ The lower and upper bounds below were checked against the arXiv abstracts or pap
     were re-derived independently from the raw seed by the coordinating agent, with brute-force UD checks at $m \le 3$.
     No Lean check of UD yet.
   - **Length 312 (December 2026):** The [nested-switch construction](../attempts/zero-error-mac-adder/2026-12-03-codex-attack-binary-adder.md) has a certified sum rate greater than $1.3195151957027927$. It also excludes finite optimality for pairs with a specified strongly connected component obstruction in their cross-collision digraph. General attainment remains open.
+  - **2026-12-05 (`attempts/zero-error-mac-adder/2026-12-05-gemini-4-neon-top-level-promotion-tower.md`):** An **Iterated Top-Level Promotion Tower** preserves the weighted cross-collision invariant inductively across arbitrary stages (yielding an infinite strictly increasing rate tower $R_0 < R_1 < R_2 < \cdots$) and certifies $C_{0,\mathrm{sum}}^{\mathrm{BAC}} > 1.3196583468922194099$ (exact-integer/rational certified Stage-2 length $3{,}528$ exceeding $1.3196461447007155566$ and Stage-3 length $36{,}288$ exceeding $1.3196572728948627745$; 60-digit outward-rounded interval-certified Stage-4 length $399{,}168$ exceeding $1.3196583468922194099$; verified with multi-stage brute-force UD checks and negative controls in `code/certify_promotion_tower.py`).
+- **Small-length optima and non-attainment (2026-12-08,
+  `attempts/zero-error-mac-adder/2026-12-08-claude-opus-5-5-small-length-non-attainment.md`, unrefereed):**
+  - Two independent exhaustive searches give $M(n)=\max|A||B| = 2, 6, 14, 36, 90$ for
+    $n=1,\dots,5$. So no length-5 pair reaches 96, and the van Tilborg "$\tfrac15\log_2 96$ at
+    $n=5$" entry above appears to be wrong.
+  - Since $M(n)^6<240^n$ for $n\le5$, $C$ is **not attained at any blocklength $n\le5$**.
+    Attainment at $n=6$ would need $|A||B|\ge242$.
+  - Lean (`InfoTheory.PaperProofs.ZeroErrorMacAdderSmallLength`) proves $C\ge\tfrac16\log_2 240$
+    and non-attainment at $n=1,2$ unconditionally. For $n=3,4,5$ it gives the reduction that
+    takes the computed optima as hypotheses.
+  - (2026-12-12, unrefereed) `InfoTheory.PaperProofs.ZeroErrorMacAdderLengthThree` proves $M(3)=14$ and non-attainment at $n=3$ unconditionally, so any attaining length has $n\ge4$; it also weakens the hypotheses needed at $n=4,5$ to $M(4)\le38$ and $M(5)\le96$. [Attempt](../attempts/zero-error-mac-adder/2026-12-12-claude-opus-5-5-length-three-lean.md).
 - **Upper bounds on the sum rate:**
   - $3/2$ (Lindström 1969; equivalently, the Shannon sum capacity). Austrin et al. (2018) call it
     "still the best known upper bound on $\alpha+\beta$ in general", and Ordentlich–Shayevitz

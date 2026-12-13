@@ -1,0 +1,836 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Second- and Third-Order Asymptotics, Keyless Phase Transitions, and Average-Error Capacity of Covert Communication},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Covert communication, square-root law, second-order asymptotics, third-order asymptotics, channel dispersion, missed detection, total variation, secret key, average error probability}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Phibar}{\bar{\Phi}}
+\newcommand{\Nlaw}{\mathcal{N}}
+
+\title{Exact Second- and Third-Order Asymptotics, Keyless Phase Transitions, and Average-Error Capacity of Covert Communication}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by an independent adversarial
+referee agent; the results in this draft are supported by analytical proofs and exact rational
+finite-blocklength checks, and remain awaiting formal Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/covert-communication-second-order.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Higher-Order Asymptotics of Covert Communication}{Higher-Order Asymptotics of Covert Communication}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We develop a unified finite-blocklength theory of square-root-law covert communication over discrete memoryless channels under Kullback--Leibler (KL) divergence, total variation (TV), and fixed-false-alarm missed-detection covertness constraints. First, for arbitrary nonredundant finite input alphabets under maximal decoding error, we determine the exact second-order throughput expansion across all three metrics: the dispersion coefficient is governed by a linear program over the compact polytope of first-order-optimal active compositions, settling in particular the missed-detection dispersion conjecture of Tahmasbi and Bloch and showing when keyless codes achieve the same expansion. Second, for binary-input channels, we sharpen the expansion to bounded additive error for all three metrics, identifying the exact third-order logarithmic term as one quarter of the log blocklength whenever the active log-likelihood variance at the legitimate receiver is positive and zero otherwise. Third, at the critical equal-divergence boundary where first-order secret-key requirements vanish, we establish a sharp separation between keyed and keyless operation: attaining optimal dispersion still requires a key scaling as the fourth root of the blocklength times the square root of its logarithm, whereas strictly keyless communication under TV and missed detection exhibits a positive detection floor, a strictly smaller first-order constant with a positive second-order correction above the floor, and a critical square-root-over-log scaling law at the TV floor. Finally, under average decoding error and KL covertness, we determine the exact first-order covert capacity via a one-dimensional Gaussian-mixture divergence equation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Covert communication, square-root law, second-order asymptotics, third-order asymptotics, channel dispersion, missed detection, total variation, secret key, average error probability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{overt} communication requires a transmitter (Alice) to send reliable messages to a legitimate receiver (Bob) over a noisy channel while concealing the very existence of transmission from an eavesdropping warden (Willie). Following the discovery of the square-root law on additive white Gaussian noise (AWGN) channels by Bash, Goeckel, and Towsley~\cite{BashGoeckelTowsley13}, Bloch~\cite{Bloch16} and Wang, Wornell, and Zheng~\cite{WangWornellZheng16} established the exact first-order scaling of covert throughput over general discrete memoryless channels (DMCs). Whenever the innocent (``off'') symbol's warden distribution $Q_0$ does not lie in the convex hull of the active warden distributions, the number of reliably transmitted covert nats over $n$ channel uses scales as $\Theta(\sqrt{n})$, with a first-order constant determined by Bob's Kullback--Leibler (KL) divergences and Willie's $\chi^2$-geometry. Moreover, Bloch~\cite{Bloch16} showed that at first order, no shared secret key is required whenever Bob's active divergence strictly exceeds Willie's.
+
+In the finite-blocklength regime~\cite{PolyanskiyPoorVerdu10}, the natural next scale for covert communication is $n^{1/4}$, reflecting central-limit fluctuations across the $\Theta(\sqrt{n})$ active channel uses. Tahmasbi and Bloch~\cite{TahmasbiBloch19} initiated the second-order theory for binary-input DMCs under maximal decoding error, establishing the exact $n^{1/4}$ dispersion up to $O(\log n)$ under KL covertness and obtaining first-order-tight bounds with non-matching second-order terms under total variation (TV) and fixed-false-alarm missed-detection (MD) constraints. Several foundational questions remained open in~\cite{TahmasbiBloch19} and the subsequent survey~\cite{BlochEtAl21}:
+\begin{enumerate}
+  \item \emph{Missed-detection and variational-distance dispersion:} Tahmasbi and Bloch proved second-order converses for both TV and MD and conjectured that both are achievable. Recent work by Zhang, Zhou, and Li~\cite{ZhangZhouLi26} addressed binary-input TV via smoothed pulse-position modulation (PPM), leaving the MD conjecture and arbitrary finite input alphabets open.
+  \item \emph{General finite input alphabets ($|\mathcal{X}| \ge 3$):} When multiple active input symbols compete at first order, the exact $n^{1/4}$ dispersion under KL, TV, and MD was unknown;~\cite{TahmasbiBloch19} remarked only that multi-input extensions might follow from first-order methods without giving a dispersion formula.
+  \item \emph{Third-order ($\log n$) asymptotics and the equal-divergence key boundary:} Existing analyses leave an $O(\log n)$ ambiguity even for binary KL, and at the critical boundary $D(P_1\|P_0) = D(Q_1\|Q_0)$ where the first-order key rate vanishes~\cite{Bloch16,TahmasbiBloch19,BounharSarkissWigger25}, neither the exact sub-$\sqrt{n}$ key requirement nor the behavior of strictly keyless codes was understood.
+  \item \emph{Average error probability:} In~\cite[Appendix~A]{TahmasbiBloch19}, Tahmasbi and Bloch observed that replacing maximal error with average error makes even the \emph{first-order} constant depend on $\varepsilon$ (no strong converse). For AWGN channels, Bouette, Luzzi, and Bloch~\cite{BouetteLuzziBloch25} proved non-matching first-order upper and lower bounds whose DMC analogues are $\sqrt{2\delta}/\sqrt{1-\varepsilon}$ and $\sqrt{2\delta}/(1-\varepsilon)$, leaving the exact constant open.
+\end{enumerate}
+
+\subsection{Positioning Against Prior Art and Technical Ingredients}
+
+Table~\ref{tab:prior-art} summarizes how our main results advance the strongest prior literature, identifying in each regime the specific technical barrier overcome, the new analytical ingredient introduced, and the exact sharpness attained.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison with Strongest Prior Results in Covert Communication Asymptotics}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}%
+>{\raggedright\arraybackslash}p{2.3cm}%
+>{\raggedright\arraybackslash}p{3.3cm}%
+>{\raggedright\arraybackslash}p{3.1cm}%
+>{\raggedright\arraybackslash}p{3.4cm}%
+>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Regime} & \textbf{Strongest Prior Result} & \textbf{Technical Barrier} & \textbf{New Ingredient} & \textbf{Our Result \& Sharpness} \\
+\midrule
+General finite-input DMC dispersion (KL, TV, MD) &
+Binary KL up to $O(\log n)$~\cite{TahmasbiBloch19}; binary TV via PPM~\cite{ZhangZhouLi26}; binary MD open; $|\mathcal{X}|\ge 3$ open. &
+PPM Berry--Esseen loses $O(n^{-1/4})$; scalar warden tests miss transverse shifts in $g^\perp$ for $|\mathcal{X}|\ge 3$. &
+Orthogonal $L^2$ constant-composition vs.\ product bound $O(n^{-1/2})$; Gaussian-mixture box-swap deconvolution in $g^\perp$. &
+Exact $L\sqrt{n} + B_* n^{1/4} + o(n^{1/4})$ for all $|\mathcal{X}|<\infty$ and KL, TV, MD (Thm.~\ref{thm:multi-input}). \\
+\addlinespace
+Binary third-order asymptotics (KL, TV, MD) &
+$O(\log n)$ remainder for KL~\cite{TahmasbiBloch19} and TV~\cite{ZhangZhouLi26}; MD dispersion open. &
+Weight-class bucketing loses $O(\log n)$; threshold decoders lose $O(\log n)$ in expurgation. &
+Exponential shortfall bound $\E[e^{\kappa(x-w)_+}]\le C$; ML overlap bound + $l\le C g$ ratio control. &
+Exact $\frac{1}{4}\1_{V>0}\log n + O(1)$ for KL, TV, MD, and keyless under strict advantage (Thm.~\ref{thm:third-order}). \\
+\addlinespace
+Equal-divergence key scaling ($D=E$) &
+First-order key rate $[E-D]^+\sqrt{n}$ vanishes at $D=E$~\cite{Bloch16,TahmasbiBloch19,BounharSarkissWigger25}. &
+First-order shift masks residual divergence $D(R\|Q_*^{\otimes n})$ and moderate-deviation tails. &
+Marginal-shifted KL split + word-union moderate-deviation tilt; adaptive-cutoff KL bound. &
+Sharp $c_a\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}$ key length; bounded keys force $M=O(1)$ under KL (Thm.~\ref{thm:key-equal}). \\
+\addlinespace
+Keyless ($K=1$) at $D=E$, $V,W>0$ (TV, MD) &
+No characterization of keyless throughput or detection floors at $D=E$ with fixed $\varepsilon$. &
+Global TV approximation loses $O(w^{-1/4})$, masking Bob's $\frac{1}{2}\log w$ coding gain. &
+Combined test $U\cup\{S>t\}$; histogram transfer + adaptive cutoff $T=m_0+\log d(z^n)$. &
+Exact floors $H(0,a)$; $D A\sqrt{n} + \Theta(n^{1/4}\log n) + O(n^{1/4})$ above; exact $\sqrt{n/\log n}$ law at TV floor (Thms.~\ref{thm:keyless-above}--\ref{thm:tv-floor}). \\
+\addlinespace
+Average-error first-order capacity (binary KL, TV) &
+$\varepsilon$-dependence noted~\cite{TahmasbiBloch19}; non-matching AWGN bracket~\cite{BouetteLuzziBloch25}. &
+Convexity $D(R\|Q_0^n)\ge \mu D(R_1\|Q_0^n)$ fails; linear score yields loose $\sqrt{2\delta}/\mu$. &
+Donsker--Varadhan with convex Gaussian-mixture LLR test function + innocent padding. &
+Exact $(D/\sqrt{\chi})a^*(1-\varepsilon,\delta)\sqrt{n}$ under KL (strictly inside bracket); linear rate under TV for $\delta>1-\varepsilon$ (Thm.~\ref{thm:avg-error}). \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Summary of Main Contributions}
+
+Working in natural logarithms throughout (with conversion to bits obtained by dividing log message counts, divergences, and standard deviations by $\ln 2$), we establish six main theorems organized around a unified constant-composition framework:
+\begin{enumerate}
+  \item \emph{Multi-input second-order dispersion (Theorem~\ref{thm:multi-input}):} For any nonredundant finite-input DMC and any of the three covertness metrics (KL, TV, MD), the maximal-error key-assisted optimum satisfies
+  \begin{equation*}
+    \log M^* = L\sqrt{n} + B_* n^{1/4} + o(n^{1/4}), \qquad B_* = \max_{b\in F_s} \Phi^{-1}(\varepsilon)\sqrt{v\cdot b},
+  \end{equation*}
+  where $F_s$ is the nonempty compact polytope of first-order-optimal active compositions. Optimizing $v\cdot b$ over $F_s$ is a linear program that minimizes Bob's variance when $\varepsilon < 1/2$ and maximizes it when $\varepsilon > 1/2$ (illustrated by an explicit four-active-input channel in Example~\ref{ex:four-input}). Setting $k=1$ settles the missed-detection conjecture of~\cite{TahmasbiBloch19}. Furthermore, any $b\in F_s$ is achievable with $[e\cdot b - L]^+\sqrt{n} + o(\sqrt{n})$ nats of key, and keylessly ($K=1$) whenever $e\cdot b < L$.
+  \item \emph{Binary third-order asymptotics to $O(1)$ (Theorem~\ref{thm:third-order}):} For binary-input DMCs under KL, TV, and MD,
+  \begin{equation*}
+    \log M^* = \frac{s_0 D}{\sqrt{\chi}}\sqrt{n} + \sqrt{\frac{s_0 V}{\sqrt{\chi}}}\,\Phi^{-1}(\varepsilon)\,n^{1/4} + \frac{1}{4}\1_{V>0}\log n + O(1),
+  \end{equation*}
+  with the identical expansion holding keylessly if $D > E$, or if $D = E$, $W = 0$, and $V > 0$, $\varepsilon > 1/2$.
+  \item \emph{Equal-divergence key-length phase transitions (Theorem~\ref{thm:key-equal}):} At $D = E > 0$ with $W > 0$, achieving $\log M_n \ge m_n^\star - O(n^a + \log n)$ (or $-o(n^{1/4})$ at $a=1/4$) requires sharp key length $\log K_n = (c_a + o(1))\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}$, with $c_a = \sqrt{3/2 - 2a}$ for KL and $\sqrt{1 - 2a}$ for TV/MD. When $W = 0$, the sharp key length drops to $\Theta(n^{1/4})$ (or $O(\log n)$ / keyless). Under KL with $W > 0$, any code sequence with $M_n \to \infty$ must satisfy $\liminf \log K_n / \sqrt{(W/D)\log M_n \log\log M_n} \ge 1$; in particular, bounded keys force bounded message counts.
+  \item \emph{Keyless separation and critical floor laws at $D = E$ (Theorems~\ref{thm:keyless-above} and~\ref{thm:tv-floor}):} For $K = 1$ with $D = E > 0$ and $V, W > 0$, both TV and MD exhibit strictly positive detection floors $\delta_{\mathrm{fl}} = H(0, a)$ below which $M^*$ is uniformly bounded. Above the floor, the optimal first-order constant $D A$ is strictly smaller than the keyed constant, and the second-order correction is \emph{positive} and of order $n^{1/4}\log n$, driven by Bob's $\frac{1}{2}\log w$ third-order coding gain. At the exact TV floor $\delta = 1 - a$, $\log M^* \sim \frac{\sqrt{2} D h}{\sqrt{\chi}}\sqrt{n/\log n}$, refined to $o(1)$ accuracy in $\frac{h^2 n}{\chi y^2}$. At the MD floor, $\log M^* = O(n^{1/3}(\log n)^{2/3})$.
+  \item \emph{Exact average-error covert capacity (Theorem~\ref{thm:avg-error}):} For binary-input DMCs under average error $\varepsilon \in (0,1)$ and KL budget $\delta > 0$, the exact first-order constant is $(D/\sqrt{\chi})\,a^*(1-\varepsilon, \delta)$, where $a^*(\mu,\delta)$ uniquely solves $D(\mu\Nlaw(a,1)+(1-\mu)\Nlaw(0,1)\,\|\,\Nlaw(0,1)) = \delta$. It lies strictly inside the bracket $(\sqrt{2\delta/(1-\varepsilon)},\,\sqrt{2\delta}/(1-\varepsilon))$ and approaches the upper endpoint as $\delta\downarrow 0$. By contrast, under TV covertness with $\delta > 1 - \varepsilon$, the square-root law breaks down and a positive linear rate is achievable.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the channel model, covertness metrics, and notation. Section~\ref{sec:engine} develops the two reusable analytical engines: the orthogonal $L^2$ constant-composition likelihood comparison and the $O(1)$-accurate binary reliability bounds. Section~\ref{sec:multi} proves the general finite-input second-order theorem and presents Example~\ref{ex:four-input}. Section~\ref{sec:third} establishes the binary third-order asymptotics. Section~\ref{sec:equal} analyzes the equal-divergence boundary, proving the moderate-deviation key-length laws and the keyless phase transitions above and at the detection floor. Section~\ref{sec:avg} establishes the average-error first-order capacity. Section~\ref{sec:conclusion} concludes with open problems. Routine Gaussian approximation estimates and moderate-deviation tilting verifications are deferred to Appendices~\ref{app:ref-laws} and~\ref{app:md-kl}.
+
+\section{System Model and Preliminaries}\label{sec:prelim}
+
+All logarithms $\log$ are natural (base $e$) unless noted otherwise, and throughput and key sizes are measured in nats. Let $\Phi$ and $\phi$ denote the standard normal cumulative distribution function (CDF) and density, $\Phibar(x) = 1 - \Phi(x)$, and $h_2(p) = -p\log p - (1-p)\log(1-p)$ the binary entropy in nats. For $a \in \R$ and $j \in \mathbb{Z}_{\ge 0}$, let $(a)_j = a(a-1)\cdots(a-j+1)$ denote the falling factorial, $a_+ = \max(a, 0)$, and $a \vee b = \max(a, b)$.
+
+\subsection{Discrete Memoryless Covert Channel}
+Consider a discrete memoryless wiretap channel $(\mathcal{X}, W_{Y|X}, W_{Z|X}, \mathcal{Y}, \mathcal{Z})$ with finite input alphabet $\mathcal{X} = \{0, 1, \dots, k\}$ ($k \ge 1$) and finite output alphabets $\mathcal{Y}, \mathcal{Z}$, where $0 \in \mathcal{X}$ is the designated innocent symbol. For each $i \in \{0, 1, \dots, k\}$, denote Bob's and Willie's single-letter output distributions by
+\begin{equation*}
+  P_i(\cdot) = W_{Y|X}(\cdot \mid i), \qquad Q_i(\cdot) = W_{Z|X}(\cdot \mid i).
+\end{equation*}
+Throughout the paper we assume the standard square-root-law regularity conditions~\cite{WangWornellZheng16,Bloch16,TahmasbiBloch19}:
+\begin{enumerate}
+  \item \emph{Absolute continuity:} $P_i \ll P_0$ and $Q_i \ll Q_0$ for all $i \in \{1, \dots, k\}$. Without loss of generality, we restrict $\mathcal{Y}$ to $\supp(P_0)$ and $\mathcal{Z}$ to $\supp(Q_0)$ so that $P_0(y) > 0$ and $Q_0(z) > 0$ everywhere.
+  \item \emph{Nonredundancy:} $Q_0 \notin \conv\{Q_1, \dots, Q_k\}$. For binary inputs ($k = 1$), this is simply $Q_1 \neq Q_0$.
+\end{enumerate}
+
+Let $H = L^2_0(Q_0) = \{f : \mathcal{Z} \to \R : \E_{Q_0}[f(Z)] = 0\}$ equipped with the $Q_0$-weighted inner product $\langle f, f' \rangle = \sum_{z \in \mathcal{Z}} Q_0(z) f(z) f'(z)$ and norm $\|f\| = \sqrt{\langle f, f \rangle}$. For each active input $i \in \{1, \dots, k\}$, define
+\begin{align*}
+  u_i(z) &= \frac{Q_i(z)}{Q_0(z)} - 1 \in H, & d_i &= D(P_i \| P_0), \\
+  v_i &= \Var_{P_i}\!\left(\log\frac{P_i(Y)}{P_0(Y)}\right), & e_i &= D(Q_i \| Q_0).
+\end{align*}
+Note that $\|u_i\|^2 = \chi^2(Q_i \| Q_0) = \sum_z (Q_i(z) - Q_0(z))^2 / Q_0(z)$. For $b = (b_1, \dots, b_k) \in \R^k$, write $Ub = \sum_{i=1}^k b_i u_i \in H$ and $d\cdot b = \sum_{i=1}^k d_i b_i$ (and similarly for $v\cdot b$, $e\cdot b$). For binary inputs ($k=1$), we abbreviate
+\begin{align*}
+  D &= D(P_1 \| P_0), & E &= D(Q_1 \| Q_0), & u &= \frac{Q_1}{Q_0} - 1, \\
+  V &= \Var_{P_1}\!\left(\log\frac{P_1}{P_0}\right), & W &= \Var_{Q_1}\!\left(\log\frac{Q_1}{Q_0}\right), & \chi &= \chi^2(Q_1 \| Q_0) > 0.
+\end{align*}
+
+\subsection{Codes, Reliability, and Covertness Metrics}
+For blocklength $n \ge 1$, message size $M \ge 1$, and secret-key size $K \ge 1$, a deterministic $(n, M, K)$ code consists of key-indexed encoders $f_s : \{1, \dots, M\} \to \mathcal{X}^n$ and decoders $\varphi_s : \mathcal{Y}^n \to \{1, \dots, M\}$ for each $s \in \{1, \dots, K\}$. Message $M_{\mathrm{msg}}$ and shared key $S$ are independent and uniform on $\{1, \dots, M\}$ and $\{1, \dots, K\}$, respectively. A code is \emph{keyless} if $K = 1$. For any $x^n \in \mathcal{X}^n$, write $P_{x^n} = \bigotimes_{j=1}^n P_{x_j}$ and $Q_{x^n} = \bigotimes_{j=1}^n Q_{x_j}$, and denote the innocent product laws by $P_0^{\otimes n}$ and $N = Q_0^{\otimes n}$.
+
+Given $\varepsilon \in (0, 1)$, a code satisfies the \emph{maximal-error} reliability criterion if
+\begin{equation*}
+  \max_{1 \le s \le K} \max_{1 \le m \le M} P_{f_s(m)}\bigl(\varphi_s(Y^n) \neq m\bigr) \le \varepsilon,
+\end{equation*}
+and satisfies the \emph{average-error} reliability criterion if
+\begin{equation*}
+  \frac{1}{MK} \sum_{s=1}^K \sum_{m=1}^M P_{f_s(m)}\bigl(\varphi_s(Y^n) \neq m\bigr) \le \varepsilon.
+\end{equation*}
+The induced warden output distribution is the uniform mixture
+\begin{equation*}
+  R = \frac{1}{MK} \sum_{s=1}^K \sum_{m=1}^M Q_{f_s(m)}.
+\end{equation*}
+We consider three standard covertness constraints on $R$ relative to the innocent law $N = Q_0^{\otimes n}$:
+\begin{enumerate}
+  \item \emph{KL divergence:} $D(R \| N) \le \delta$, for fixed $\delta > 0$.
+  \item \emph{Total variation:} $\TV(R, N) = \frac{1}{2}\|R - N\|_1 \le \delta$, for fixed $\delta \in (0, 1)$.
+  \item \emph{Fixed-false-alarm missed detection (MD):} For fixed $\alpha \in (0, 1)$ and $\delta \in (0, 1 - \alpha)$,
+  \begin{equation*}
+    \beta_\alpha(N, R) \ge 1 - \alpha - \delta,
+  \end{equation*}
+  where $\beta_\alpha(N, R) = \inf_{\psi} \int (1 - \psi)\, dR$ is the minimum missed-detection probability over tests $\psi : \mathcal{Z}^n \to [0, 1]$ with false-alarm probability $\int \psi\, dN \le \alpha$. Equivalently, the maximum detection power minus $\alpha$ satisfies $1 - \beta_\alpha(N, R) - \alpha \le \delta$. Every converse proved in this paper uses \emph{deterministic} tests $\psi \in \{0, 1\}$, whereas every achievability construction holds even against \emph{randomized} tests $\psi \in [0, 1]$; thus all results hold identically under both test conventions.
+\end{enumerate}
+
+For each metric, let $s_0 > 0$ denote the corresponding permitted Gaussian mean shift:
+\begin{equation}\label{eq:s0-def}
+  s_0 = \begin{cases}
+    \sqrt{2\delta}, & \text{KL } (\delta > 0), \\
+    2\Phi^{-1}\!\left(\frac{1+\delta}{2}\right), & \text{TV } (0 < \delta < 1), \\
+    \Phi^{-1}(1-\alpha) - \Phi^{-1}(1-\alpha-\delta), & \text{MD } (0 < \alpha < 1,\ 0 < \delta < 1-\alpha).
+  \end{cases}
+\end{equation}
+Notice that in the notation of~\cite{TahmasbiBloch19}, $\Phi^{-1}(1-\alpha) = Q^{-1}(\alpha) = \Upsilon$ and $-\Phi^{-1}(1-\alpha-\delta) = Q^{-1}(1-\alpha-\delta) = \Lambda$, so $s_0 = \Lambda + \Upsilon > 0$ for MD. We write $M^*$ (or $M^*_{\mathrm{avg}}$ under average error) for the largest message size $M$ admitting a feasible $(n, M, K)$ code under the stated key regime (either unrestricted $K \ge 1$ or keyless $K = 1$).
+
+\begin{remark}[Scope of verification]\label{rem:verification}
+All theorems, propositions, and lemmas in this paper are proved analytically. Finite-blocklength algebraic identities underlying Lemma~\ref{lem:sparse-l2}, Example~\ref{ex:four-input}, and the keyless histogram-transfer and adaptive-cutoff bounds in Section~\ref{sec:equal}, as well as numerical evaluations for Table~\ref{tab:avg-bracket}, have been cross-checked with exact rational and floating-point scripts archived in the supplementary code repository. Formal mechanization of the Berry--Esseen and Gaussian-mixture proofs in Lean~4 has not yet been carried out and remains an open engineering task.
+\end{remark}
+
+\section{Core Analytical Engines}\label{sec:engine}
+
+Two self-contained tools underpin nearly every theorem in this paper: a sharp $L^2$ comparison between constant-composition and sparse i.i.d.\ output laws (Section~\ref{subsec:sparse-l2}), and an $O(1)$-accurate reliability characterization for binary constant-weight codes (Section~\ref{subsec:binary-rel}).
+
+\subsection{Constant-Composition vs.\ Sparse Product Output Laws}\label{subsec:sparse-l2}
+
+Consider a single receiver with output rows $R_0, R_1, \dots, R_k$ on a finite alphabet $\mathcal{A}$ satisfying $R_i \ll R_0$ and $\supp(R_0) = \mathcal{A}$. Define $\tilde{u}_i = R_i/R_0 - 1 \in L^2_0(R_0)$ and let $C_R = \max\{1,\max_i \|\tilde{u}_i\|_{L^2(R_0)}\}$. Given active symbol counts $m = (m_1, \dots, m_k) \in \mathbb{Z}_{\ge 0}^k$ of total weight $w = \sum_{i=1}^k m_i \le n$, let $F_m$ be the output law induced by a uniformly random word $X^n \in \mathcal{X}^n$ of composition $(n - w, m_1, \dots, m_k)$, and let $G_m = \bar{R}^{\otimes n}$ be the i.i.d.\ product law with matching single-letter marginal
+\begin{equation*}
+  \bar{R} = R_0 + \sum_{i=1}^k \frac{m_i}{n}(R_i - R_0).
+\end{equation*}
+Denote their Radon--Nikodym densities with respect to $R_0^{\otimes n}$ by $f_m = dF_m/dR_0^{\otimes n}$ and $g_m = dG_m/dR_0^{\otimes n}$.
+
+\begin{lemma}[Sparse Constant-Composition Comparison]\label{lem:sparse-l2}
+Fix $C_0 > 0$. Uniformly over all compositions $m$ with $w = \sum_{i=1}^k m_i \le C_0 \sqrt{n}$:
+\begin{enumerate}
+  \item \emph{($L^2$ and TV approximation)}
+  \begin{equation}\label{eq:l2-diff}
+    \|f_m - g_m\|_{L^2(R_0^{\otimes n})} = O(w / n) = O(n^{-1/2}), \qquad \|f_m\|_{L^2(R_0^{\otimes n})} + \|g_m\|_{L^2(R_0^{\otimes n})} = O(1),
+  \end{equation}
+  and consequently $\TV(F_m, G_m) \le \frac{1}{2}\|f_m - g_m\|_{L^2(R_0^{\otimes n})} = O(n^{-1/2})$.
+  \item \emph{(KL approximation, general $k \ge 1$)}
+  \begin{equation}\label{eq:kl-multi}
+    \bigl|D(F_m \| R_0^{\otimes n}) - D(G_m \| R_0^{\otimes n})\bigr| = O(n^{-3/8}).
+  \end{equation}
+  \item \emph{(Deterministic ratio and sharper KL bounds for $k = 1$)} When $k = 1$ (so $m = w$, $\tilde{u} = R_1/R_0 - 1$), there exists a constant $C_1$ depending only on $(R_0, R_1, C_0)$ such that for all sufficiently large $n$ and every $z^n \in \mathcal{A}^n$,
+  \begin{equation}\label{eq:f-le-Cg}
+    f_w(z^n) \le C_1 g_w(z^n).
+  \end{equation}
+  Consequently,
+  \begin{equation}\label{eq:kl-binary}
+    D(F_w \| G_w) = O(n^{-1/2}), \qquad \text{and more sharply } D(F_w \| G_w) \le \chi^2(F_w \| G_w) \le n^{-1 + o(1)}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+If $w = 0$, then $f_m \equiv g_m \equiv 1$ and all claims are trivial; assume $w \ge 1$. For any word $x^n$ with active support $S = \{t \in [n] : x_t \neq 0\}$, its likelihood ratio against $R_0^{\otimes n}$ expands as
+\begin{equation*}
+  \prod_{t \in S} \bigl(1 + \tilde{u}_{x_t}(z_t)\bigr) = \sum_{T \subseteq S} \prod_{t \in T} \tilde{u}_{x_t}(z_t).
+\end{equation*}
+Averaging over $X^n$ yields orthogonal subset expansions in $L^2(R_0^{\otimes n})$:
+\begin{equation*}
+  f_m(z^n) = \sum_{T \subseteq [n]} p_{|T|} A_T(z_T), \qquad g_m(z^n) = \sum_{T \subseteq [n]} q^{|T|} B_T(z_T),
+\end{equation*}
+where $q = w/n$, $p_j = (w)_j / (n)_j$ for $j \le w$ and $p_j = 0$ for $j > w$, $A_T = \E_{\mathrm{wo}}[\bigotimes_{t\in T} \tilde{u}_{X_t}]$ is the expectation under sampling $j = |T|$ active labels \emph{without replacement} from the multiset of $w$ active symbols, and $B_T = \E_{\mathrm{with}}[\bigotimes_{t\in T} \tilde{u}_{Y_t}]$ is the expectation under sampling $j$ active labels \emph{with replacement} (i.i.d.\ with probabilities $m_i/w$). Because $\E_{R_0}[\tilde{u}_i] = 0$, tensors indexed by distinct subsets $T \neq T'$ are orthogonal in $L^2(R_0^{\otimes n})$. Moreover, the terms for $|T| \in \{0, 1\}$ coincide identically ($p_0 = q^0 = 1$, $p_1 = q^1 = w/n$, and $A_T = B_T$ for $|T| \le 1$).
+
+Fix $T$ with $|T| = j \ge 2$. If $j \le w$, factor $p_j / q^j = \prod_{i=0}^{j-1} \frac{1 - i/w}{1 - i/n}$. Since $i < w \le n$, each factor lies in $[0, 1]$ with shortfall $1 - \frac{1-i/w}{1-i/n} = \frac{i}{w}\cdot\frac{n-w}{n-i} \le \frac{i}{w}$. Bounding the product shortfall by the sum of shortfalls yields
+\begin{equation*}
+  0 \le q^j - p_j \le q^j \sum_{i=0}^{j-1} \frac{i}{w} = q^j \frac{\binom{j}{2}}{w}.
+\end{equation*}
+Furthermore, viewing sampling with replacement as drawing $j$ indices i.i.d.\ from $\{1, \dots, w\}$ (each carrying a fixed label of the multiset), the law conditional on all $j$ draws being distinct is identical to sampling without replacement. The collision probability is at most $\binom{j}{2}/w$, so the $\ell^1$ distance between the label laws is at most $2\binom{j}{2}/w$. Since every pure tensor $\bigotimes_{t\in T}\tilde{u}_{a_t}$ has $L^2(R_0^{\otimes j})$ norm at most $C_R^j$, the triangle inequality gives
+\begin{equation*}
+  \|p_j A_T - q^j B_T\|_2 \le (q^j - p_j)\|A_T\|_2 + q^j\|A_T - B_T\|_2 \le 3 C_R^j q^j \frac{\binom{j}{2}}{w}.
+\end{equation*}
+If $j > w \ge 1$, then $p_j = 0$ and $\binom{j}{2}/w \ge (w+1)/2 \ge 1$, so $\|q^j B_T\|_2 \le q^j C_R^j \le 3 C_R^j q^j \binom{j}{2}/w$ continues to hold. (In the binary case $k = 1$, $A_T = B_T = \tilde{u}^{\otimes T}$, so the factor $3$ tightens to $1$ and the squared distance is exact: $\sum_{j=2}^n \binom{n}{j} \|\tilde{u}\|_2^{2j} (q^j - p_j)^2$.) Summing over all subsets $T$ with $|T| = j \ge 2$ and using $\binom{n}{j} \le n^j / j!$ with $r = C_R^2 n q^2 = C_R^2 w^2 / n \le C_R^2 C_0^2$ gives
+\begin{equation*}
+  \|f_m - g_m\|_2^2 \le \frac{9}{4 w^2} \sum_{j=2}^\infty \frac{r^j}{j!} j^2(j-1)^2 = \frac{9 e^r}{4 w^2}(r^4 + 4r^3 + 2r^2) = O(w^2 / n^2),
+\end{equation*}
+using the polynomial identity $j^2(j-1)^2 = (j)_4 + 4(j)_3 + 2(j)_2$ and $r/w = C_R^2 w/n$. Similarly, since $p_j \le q^j$ and $\|A_T\|_2, \|B_T\|_2 \le C_R^j$, orthogonality gives $\|f_m\|_2^2, \|g_m\|_2^2 \le \sum_{j=0}^n \binom{n}{j} (C_R^2 q^2)^j \le e^r = O(1)$, proving~(1).
+
+For~(2), observe that for all $x, y \ge 0$ with $z = |x - y|$,
+\begin{equation}\label{eq:xlogx-cont}
+  |x\log x - y\log y| \le \frac{4}{e} z^{3/4} + \frac{1}{2} z(x + y).
+\end{equation}
+Indeed, assuming $0 \le y \le x$, write $x\log x - y\log y = \int_y^x (1 + \log t)\,dt$. On $(0, e^{-1})$, $1 + \log t < 0$ is increasing, so $\int_y^x (-(1+\log t))_+\,dt \le \int_0^{u} (-1-\log t)\,dt = -u\log u \le \frac{4}{e} u^{3/4} \le \frac{4}{e} z^{3/4}$, where $u = \min(z, e^{-1})$ and we used $\xi \log(1/\xi) \le 1/e$ for $\xi = u^{1/4} \in (0, 1]$. On $[e^{-1}, \infty)$, $0 \le 1 + \log t \le t$, so $\int_y^x (1 + \log t)_+\,dt \le \int_y^x t\,dt = \frac{1}{2} z(x + y)$. Applying~\eqref{eq:xlogx-cont} with $x = f_m$, $y = g_m$, integrating against $R_0^{\otimes n}$, and applying H\"older's inequality ($\E[|f_m-g_m|^{3/4}] \le \|f_m-g_m\|_2^{3/4}$) and Cauchy--Schwarz gives
+\begin{equation*}
+  |D(F_m \| R_0^{\otimes n}) - D(G_m \| R_0^{\otimes n})| \le \frac{4}{e}\|f_m - g_m\|_2^{3/4} + \frac{1}{2}\|f_m - g_m\|_2(\|f_m\|_2 + \|g_m\|_2) = O(n^{-3/8}).
+\end{equation*}
+
+For~(3), let $k = 1$ and write $r_i = 1 + \tilde{u}(z_i) = R_1(z_i)/R_0(z_i) \ge 0$. Dropping the distinctness restriction in the sum over ordered $w$-tuples of indices gives
+\begin{equation*}
+  f_w(z^n) = \frac{1}{(n)_w}\sum_{(i_1,\dots,i_w)\text{ distinct}} \prod_{t=1}^w r_{i_t} \le \frac{n^w}{(n)_w}\left(1 + \frac{1}{n}\sum_{i=1}^n \tilde{u}(z_i)\right)^w \le \frac{n^w}{(n)_w} \exp\!\left(q\sum_{i=1}^n \tilde{u}(z_i)\right).
+\end{equation*}
+Since $w = O(\sqrt{n})$, $\frac{n^w}{(n)_w} = \prod_{j=0}^{w-1}(1 - j/n)^{-1} \le C_2$. Moreover, $\tilde{u}$ is bounded on $\mathcal{A}$, so for all large $n$ we have $|q\tilde{u}(z_i)| \le 1/2$, whence $\log(1 + q\tilde{u}(z_i)) \ge q\tilde{u}(z_i) - q^2\tilde{u}(z_i)^2$. Summing over $i$ yields $\log g_w(z^n) \ge q\sum_{i=1}^n \tilde{u}(z_i) - q^2 n \|\tilde{u}\|_\infty^2$, and since $q^2 n = w^2/n \le C_0^2$, we obtain $f_w(z^n) \le C_1 g_w(z^n)$ everywhere, proving~\eqref{eq:f-le-Cg}. Using $D(F_w \| G_w) \le \chi^2(F_w \| G_w) = \E_{R_0^{\otimes n}}[(f_w - g_w)^2 / g_w]$ and $|f_w/g_w - 1| \le C_1 + 1$ immediately gives $D(F_w \| G_w) \le (C_1 + 1)\|f_w - g_w\|_2 = O(n^{-1/2})$. For the sharper bound in~\eqref{eq:kl-binary}, let $E_0 = \{|\sum_{i=1}^n \tilde{u}(Z_i)| \le C_3\sqrt{n\log n}\}$ with $C_3$ chosen by Hoeffding's inequality so that $R_0^{\otimes n}(E_0^c) \le n^{-6}$. On $E_0$, $g_w^{-1} = \exp(-q\sum_i \tilde{u}(Z_i) + O(1)) \le n^{o(1)}$, so $\E[\1_{E_0}(f_w - g_w)^2 / g_w] \le n^{o(1)}\|f_w - g_w\|_2^2 = n^{-1 + o(1)}$. On $E_0^c$,~\eqref{eq:f-le-Cg} gives $(f_w - g_w)^2/g_w \le (C_1 + 1)^2 g_w$, whose expectation is at most $(C_1+1)^2 \sqrt{R_0^{\otimes n}(E_0^c)}\,\|g_w\|_2 = O(n^{-3})$. Combining both pieces yields~\eqref{eq:kl-binary}.
+\end{IEEEproof}
+
+\subsection{Binary Constant-Weight Reliability to Bounded Additive Error}\label{subsec:binary-rel}
+
+For a binary-input channel with $D = D(P_1\|P_0) > 0$ and $\varepsilon \in (0, 1)$, define
+\begin{equation}\label{eq:f-def}
+  b = \sqrt{V}\,\Phi^{-1}(\varepsilon), \qquad j = \frac{1}{2}\1_{V > 0}, \qquad f(x) = D x + b\sqrt{x} + j\log x \quad (x \ge 1).
+\end{equation}
+Since $f'(x) = D + \frac{b}{2\sqrt{x}} + \frac{j}{x} \to D > 0$ as $x \to \infty$, there exists $x_0 \ge 1$ depending only on $(P_0, P_1, \varepsilon)$ such that $f'(x) \ge D/2$ for all $x \ge x_0$, making $f$ strictly increasing on $[x_0, \infty)$.
+
+\begin{lemma}[Binary Reliability to $O(1)$]\label{lem:binary-rel}
+Assume $k = 1$, $D > 0$, and $\varepsilon \in (0, 1)$.
+\begin{enumerate}
+  \item \emph{(Exponential weight-shortfall converse)} There exist constants $\kappa = D/2 > 0$ and $C > 0$ depending only on $(P_0, P_1, \varepsilon)$ such that for every deterministic $(n, M, K)$ code with maximal error at most $\varepsilon$ and $\log M = f(x)$ ($x \ge x_0$), if $W_{\mathrm{cw}}$ denotes the Hamming weight of $f_S(M_{\mathrm{msg}})$ for uniform $(S, M_{\mathrm{msg}})$, then
+  \begin{equation}\label{eq:exp-shortfall}
+    \E\bigl[\exp\bigl(\kappa(x - W_{\mathrm{cw}})_+\bigr)\bigr] \le C, \qquad \E\bigl[(x - W_{\mathrm{cw}})_+\bigr] = O(1).
+  \end{equation}
+  \item \emph{(ML constant-weight achievability)} Fix $C_0 > 0$. There exists a constant $c_1 > 0$ depending only on $(P_0, P_1, \varepsilon, C_0)$ such that for every integer $w$ with $w \to \infty$ and $w \le C_0 \sqrt{n}$, if $M_0 = \lfloor c_1 \exp(f(w)) \rfloor$ codewords are drawn independently and uniformly from the binary weight-$w$ shell, then with probability $1 - O(M_0^{-1/2})$ deleting at most a fraction $M_0^{-1/2}$ of the codewords yields a deterministic constant-weight code (under maximum-likelihood decoding) of size $M \ge (1 - M_0^{-1/2}) M_0$ (so $\log M = f(w) + O(1)$) whose maximal error probability is at most $\varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~(1):} Fix any key $s$, message $m$, codeword $x^n$ of weight $w$, and decoding region $\mathcal{D}_{s,m}$ satisfying $P_{x^n}(\mathcal{D}_{s,m}) \ge 1 - \varepsilon$. Let $\ell(y) = \log(P_1(y)/P_0(y))$ and $L_{x^n}(Y^n) = \sum_{i : x_i = 1} \ell(Y_i)$, a sum of $w$ i.i.d.\ bounded random variables under $P_{x^n}$ with mean $w D$ and variance $w V$. If $V > 0$, Berry--Esseen~\cite[Ch.~V]{Petrov75} yields $P_{x^n}(L_{x^n} \le w D + b\sqrt{w} + C_0') \ge \Phi(\Phi^{-1}(\varepsilon) + C_0'/\sqrt{w V}) - K_{\mathrm{BE}}/\sqrt{w} \ge \varepsilon + c_0/\sqrt{w}$ for suitable constants $C_0', c_0 > 0$ and all $w \ge w_0$. Hence $P_{x^n}(\mathcal{D}_{s,m} \cap \{L_{x^n} \le \gamma\}) \ge c_0/\sqrt{w}$ with $\gamma = w D + b\sqrt{w} + C_0'$, and changing measure to $P_0^{\otimes n}$ gives
+\begin{equation}\label{eq:cell-mass}
+  P_0^{\otimes n}(\mathcal{D}_{s,m}) \ge e^{-\gamma} P_{x^n}(\mathcal{D}_{s,m} \cap \{L_{x^n} \le \gamma\}) \ge c_0 e^{-C_0'} e^{-f(w)}.
+\end{equation}
+For $0 \le w < w_0$, $L_{x^n} \le w_0 \max_y \ell(y)$ on $\supp(P_{x^n})$, so~\eqref{eq:cell-mass} holds for all $w \ge 0$ with $f(w \vee 1)$ after adjusting the constant. If $V = 0$, then $L_{x^n} = w D$ a.s.\ under $P_{x^n}$, giving $P_0^{\otimes n}(\mathcal{D}_{s,m}) \ge (1-\varepsilon)e^{-w D} = (1-\varepsilon)e^{-f(w)}$ directly. Summing~\eqref{eq:cell-mass} over the disjoint regions $\{\mathcal{D}_{s,m}\}_{m=1}^M$ at each key $s$ and averaging over $(s, m)$ gives $\E[\exp(\log M - f(W_{\mathrm{cw}} \vee 1))] \le C'$. For any $x \ge x_0$ and $w \ge 0$, since $f'(u) \ge D/2$ on $[x_0, \infty)$, we have $f(x) - f(w \vee 1) \ge \frac{D}{2}(x - w)_+ - C''$ whenever $w \le x$, while $(x - w)_+ = 0$ for $w > x$. Thus $\E[\exp(\frac{D}{2}(x - W_{\mathrm{cw}})_+)] \le 1 + C' e^{C''}$, and Jensen's inequality gives $\E[(x - W_{\mathrm{cw}})_+] = O(1)$.
+
+\emph{Part~(2):} Draw $X_1, \dots, X_{M_0}$ i.i.d.\ uniformly of weight $w$, and decode by maximizing $L_{X_m}(Y^n)$ with fixed tie-breaking. We first bound the pairwise error probability when a rival $X_{m'}$ shares $k = |S \cap S'|$ active coordinates with the true codeword $X_m$ (supports $S, S'$). Write $L_{\mathrm{ov}} = \sum_{i \in S\cap S'} \ell(Y_i)$, $L_1 = \sum_{i \in S\setminus S'} \ell(Y_i)$, and $L_2 = \sum_{i \in S'\setminus S} \ell(Y_i)$, which are mutually independent under $P_{X_m}$.
+
+Suppose $V > 0$. Set $\gamma = D w + b\sqrt{w} - C_2'$ with $C_2' > 0$ chosen via Berry--Esseen to ensure $P_{X_m}(L_{X_m} < \gamma) \le \varepsilon - c_2/\sqrt{w}$ for some constant $c_2 > 0$ and all large $w$. Put $B = \max(e^{\max_y \ell(y)}, e^{3D}) > 1$. We claim that the rival event $E_{m,m'} = \{L_{\mathrm{ov}} + L_1 \ge \gamma\} \cap \{L_2 \ge L_1\}$ obeys
+\begin{equation}\label{eq:rival-bound}
+  P_{X_m}(E_{m,m'}) \le \frac{C_3 B^k e^{-\gamma}}{w}.
+\end{equation}
+For $k > w/2$, our choice $B \ge e^{3D}$ gives $B^k e^{-\gamma}/w \ge e^{\frac{1}{2}Dw - b\sqrt{w} + C_2'}/w \ge 1$ for all large $w$, so~\eqref{eq:rival-bound} is trivial. For $k \le w/2$, condition on $L_{\mathrm{ov}} = L \le k\log B$. Then $L_1$ and $L_2$ are sums of $m_1 = w - k \ge w/2$ i.i.d.\ copies of $\ell(Y)$ under $P_1$ and $P_0$, respectively. By Berry--Esseen, every unit interval $I = [u, u+1)$ satisfies $\Prob(L_1 \in I) \le \frac{1}{\sqrt{2\pi m_1 V}} + \frac{2K_{\mathrm{BE}}}{\sqrt{m_1}} \le C_4 / \sqrt{w}$ uniformly in $u \in \R$. For $L_2$ (which equals $-\infty$ if any coordinate leaves $\supp(P_1)$), changing measure from $P_0^{\otimes m_1}$ to $P_1^{\otimes m_1}$ on $\{L_2 \ge u\}$ (where $dP_0^{\otimes m_1} = e^{-L_2} dP_1^{\otimes m_1}$) and summing over unit intervals $[u+r, u+r+1)$ yields
+\begin{equation}\label{eq:unit-com}
+  \Prob(L_2 \ge u) = \sum_{r=0}^\infty \E_{P_1^{\otimes m_1}}\!\left[e^{-L_2}\1_{u+r \le L_2 < u+r+1}\right] \le \frac{C_4 e^{-u}}{(1 - e^{-1})\sqrt{w}}.
+\end{equation}
+Partitioning $\{L_1 \ge \gamma - L\}$ into unit intervals $I_r = [\gamma - L + r, \gamma - L + r + 1)$ and summing gives
+\begin{equation*}
+  \Prob(L_1 \ge \gamma - L,\ L_2 \ge L_1) \le \sum_{r=0}^\infty \Prob(L_1 \in I_r)\,\Prob(L_2 \ge \gamma - L + r) \le \frac{C_4^2 e^{L - \gamma}}{(1-e^{-1})^2 w},
+\end{equation*}
+proving~\eqref{eq:rival-bound}. If instead $V = 0$, then $P_1(y) = e^D P_0(y)$ on $\supp(P_1)$ and $P_0(\supp(P_1)) = e^{-D}$; a rival ties or beats $X_m$ only if all $w-k$ of its private coordinates fall in $\supp(P_1)$, which occurs with exact probability $e^{-D(w-k)} \le B^k e^{-D w}$.
+
+Next, conditional on $S$, the overlaps $K_{m,m'} = |S \cap S'|$ ($m' \neq m$) are i.i.d.\ hypergeometric. For any $t \ge 1$, expanding $t^K = \sum_{\ell=0}^w (t-1)^\ell \binom{K}{\ell}$ and using $\E[\binom{K}{\ell}] = \binom{w}{\ell}\frac{(w)_\ell}{(n)_\ell} \le \frac{w^{2\ell}}{\ell!\, n^\ell}$ gives
+\begin{equation}\label{eq:overlap-mgf}
+  \E[t^{K_{m,m'}}] \le \exp\!\left((t - 1)\frac{w^2}{n}\right).
+\end{equation}
+Since $w \le C_0\sqrt{n}$, $\mu_B = \E[B^K]$ and $\sigma_B^2 = \Var(B^K)$ are bounded by constants. Setting $Z_m = \sum_{m'\neq m} B^{K_{m,m'}}$ and $C_5 = 2\mu_B$, Chebyshev's inequality yields $\Prob(Z_m > C_5 M_0) \le \frac{\sigma_B^2 M_0}{(\mu_B M_0)^2} = O(M_0^{-1})$. Whenever $Z_m \le C_5 M_0$, the union bound over $m' \neq m$ gives conditional error at most $\varepsilon - c_2/\sqrt{w} + C_3 C_5 c_1 e^{C_2'}/\sqrt{w} \le \varepsilon$ for $V > 0$ (or $C_5 c_1 \le \varepsilon$ for $V = 0$) once $c_1 > 0$ is chosen sufficiently small. Hence the expected fraction of ``bad'' messages (those with $Z_m > C_5 M_0$) is $O(M_0^{-1})$. By Markov's inequality, with probability $1 - O(M_0^{-1/2})$ at most a fraction $M_0^{-1/2}$ of messages are bad. Deleting the bad messages from the ML codebook can only enlarge the ML decision region of every surviving message, yielding a code of size $M \ge (1 - M_0^{-1/2}) M_0$ with maximal error at most $\varepsilon$.
+\end{IEEEproof}
+
+\section{Multi-Input Second-Order Dispersion under KL, TV, and Missed Detection}\label{sec:multi}
+
+We now turn to general finite-input DMCs ($\mathcal{X} = \{0, 1, \dots, k\}$) under maximal decoding error $\varepsilon \in (0, 1)$. If $d_i = 0$ for all $i \ge 1$, then $P_i = P_0$ for all $i$, so the decoding success probabilities at any key sum to at most $1$ and $M^* \le (1-\varepsilon)^{-1} = O(1)$ under every metric. Assume henceforth that $\max_{1\le i\le k} d_i > 0$.
+
+\begin{proposition}[Projection Geometry and Optimal Face]\label{prop:geom}
+Under the nonredundancy condition $Q_0 \notin \conv\{Q_1, \dots, Q_k\}$ and $\max_i d_i > 0$:
+\begin{enumerate}
+  \item There exist $h \in H$ and $a_{\mathrm{sep}} > 0$ such that $\langle h, u_i \rangle \ge a_{\mathrm{sep}}$ for all $i = 1, \dots, k$, and hence $a_{\mathrm{sep}} \|b\|_1 \le \langle h, Ub \rangle \le \|h\|\,\|Ub\|$ for every $b \in \R_{\ge 0}^k$.
+  \item The convex set $\mathcal{K} = \{Ub : b \in \R_{\ge 0}^k,\ d\cdot b = 1\} \subset H$ is closed and bounded away from $0$, and attains a unique minimum-norm element $c g$ with $c > 0$ and $\|g\| = 1$.
+  \item The supporting inequality $\langle g, Ub \rangle \ge c\,(d\cdot b)$ holds for all $b \in \R_{\ge 0}^k$.
+  \item For every $s > 0$, setting $L = s/c$, the optimal composition face
+  \begin{equation}\label{eq:Fs-def}
+    F_s = \bigl\{b \in \R_{\ge 0}^k : Ub = s g,\ d\cdot b = L\bigr\}
+  \end{equation}
+  is a nonempty compact convex polytope.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Since $u_i = Q_i/Q_0 - 1 \in H$ and $0 \notin \conv\{u_1, \dots, u_k\}$, strict hyperplane separation in the finite-dimensional Hilbert space $H$ produces $h \in H$ and $a_{\mathrm{sep}} > 0$ with $\langle h, u_i \rangle \ge a_{\mathrm{sep}}$ for all $i$, giving~(1). If $\{Ub^{(r)}\} \subset \mathcal{K}$ is bounded in norm, then~(1) forces $\{\|b^{(r)}\|_1\}$ to be bounded, so a subsequence converges to $b \in \R_{\ge 0}^k$ with $d\cdot b = 1$ and $Ub^{(r)} \to Ub \in \mathcal{K}$. Thus $\mathcal{K}$ is closed, and $0 \notin \mathcal{K}$ because $d\cdot b = 1$ implies $\|b\|_1 > 0$. Strict convexity of $\|\cdot\|^2$ on $H$ gives a unique minimum-norm point $c g \in \mathcal{K}$ with $c > 0$, $\|g\| = 1$. Optimality of $c g$ on the convex set $\mathcal{K}$ implies $\langle c g, Ub - c g \rangle \ge 0$, i.e., $\langle g, Ub \rangle \ge c$ whenever $b \ge 0$ and $d\cdot b = 1$. By positive homogeneity, $\langle g, Ub \rangle \ge c(d\cdot b)$ holds whenever $d\cdot b > 0$. If $d\cdot b = 0$, fix any $b_* \ge 0$ with $d\cdot b_* = 1$ and apply the inequality to $b_* + t b$ for $t > 0$: $\langle g, Ub_* \rangle + t \langle g, Ub \rangle \ge c$; dividing by $t$ and letting $t \to \infty$ gives $\langle g, Ub \rangle \ge 0 = c(d\cdot b)$, proving~(3). Finally, scaling any $b_* \in \R_{\ge 0}^k$ with $Ub_* = c g$ and $d\cdot b_* = 1$ by $L = s/c$ shows $F_s \neq \emptyset$, and~(1) implies $\|b\|_1 \le (\|h\|/a_{\mathrm{sep}}) s$ on $F_s$, establishing compactness.
+\end{IEEEproof}
+
+For any of the three covertness metrics with permitted shift $s = s_0$ from~\eqref{eq:s0-def}, set $L = s/c$ and define the multi-input dispersion coefficient
+\begin{equation}\label{eq:Bstar-def}
+  B_* = \max_{b \in F_s} \Phi^{-1}(\varepsilon)\sqrt{v \cdot b}.
+\end{equation}
+Because $v \cdot b$ is linear in $b$, maximizing or minimizing $v\cdot b$ over the polytope $F_s$ is a finite linear program whose direction is dictated by the sign of $\Phi^{-1}(\varepsilon)$: minimum variance for $\varepsilon < 1/2$, zero for $\varepsilon = 1/2$, and maximum variance for $\varepsilon > 1/2$.
+
+\begin{theorem}[Multi-Input Second-Order Dispersion]\label{thm:multi-input}
+Consider a nonredundant finite-input DMC with $\max_i d_i > 0$ and maximal decoding error $\varepsilon \in (0, 1)$. For each of the three covertness metrics (KL, TV, and MD) with shift $s = s_0$ in~\eqref{eq:s0-def}:
+\begin{enumerate}
+  \item With an unrestricted shared secret key,
+  \begin{equation}\label{eq:multi-expansion}
+    \log M^* = L\sqrt{n} + B_* n^{1/4} + o(n^{1/4}).
+  \end{equation}
+  \item For every $b \in F_s$, the expansion $L\sqrt{n} + \Phi^{-1}(\varepsilon)\sqrt{v\cdot b}\,n^{1/4} + o(n^{1/4})$ is achievable using at most $[e\cdot b - L]^+\sqrt{n} + o(\sqrt{n})$ nats of shared key. In particular, if $e\cdot b < L$ for some maximizer $b \in F_s$ of~\eqref{eq:Bstar-def}, then~\eqref{eq:multi-expansion} holds keylessly ($K = 1$).
+\end{enumerate}
+\end{theorem}
+
+When $k = 1$, $c = \sqrt{\chi}/D$, $L = s_0 D / \sqrt{\chi}$, and $F_{s_0} = \{s_0 / \sqrt{\chi}\}$ is a singleton; in the MD case $s_0 = \Lambda + \Upsilon$, so Theorem~\ref{thm:multi-input} resolves the missed-detection conjecture of Tahmasbi and Bloch~\cite{TahmasbiBloch19} (and is further sharpened to $O(1)$ in Theorem~\ref{thm:third-order}).
+
+\emph{Proof roadmap for Theorem~\ref{thm:multi-input}:} For achievability, we fix $b \in F_s$, back off the active counts by $n^{3/16}$, and apply Lemma~\ref{lem:sparse-l2} together with random constant-composition coding, resolvability truncation, and inverse-polynomial expurgation. The key novelty lies in the converse. A per-type reliability bound and a single linear warden test along $g$ confine only the projected shift $\langle g, Um/\sqrt{n}\rangle \to s$, which does \emph{not} prevent transverse shifts in $g^\perp$ from altering Bob's variance $v\cdot b$. To eliminate transverse shifts, we pass to a subsequential weak limit of the normalized shift $y_m = Um/\sqrt{n}$ on the one-point compactification $H \cup \{\infty\}$, rule out mass at infinity, and show via a Gaussian-mixture box-swap test (for TV/MD) or marginal-shifted KL deconvolution (for KL) that any nonzero transverse component strictly violates the covertness budget. Thus $y_m \to s g$ in probability, confining $m/\sqrt{n}$ to $F_s$ and yielding the dispersion converse.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:multi-input}]
+\emph{Step 1 (Achievability and Part~2):} Fix $b \in F_s$ and set $m_i = \lfloor (\sqrt{n} - n^{3/16}) b_i \rfloor$ for $i = 1, \dots, k$, with total weight $w = \sum_i m_i = O(\sqrt{n})$. Then $r_n := \|Um / \sqrt{n}\| = s - s n^{-5/16} + O(n^{-1/2})$. By Lemma~\ref{lem:sparse-l2}(1)--(2), the uniform fixed-composition output law $F_m$ differs from the product law $G_m = \bar{Q}^{\otimes n}$ by $O(n^{-1/2})$ in TV and $O(n^{-3/8})$ in KL. By Lemma~\ref{lem:ref-constraints} in Appendix~\ref{app:ref-laws}, the three reference metrics on $G_m$ equal $r_n^2/2 + O(n^{-1/2})$ (KL), $2\Phi(r_n/2) - 1 + O(n^{-1/2})$ (TV), and $\Phi(\Phi^{-1}(1-\alpha) - r_n) + O(n^{-1/2})$ (MD, even against randomized tests). Because each limiting Gaussian function has strictly nonzero derivative at $s > 0$ in the covert direction, $F_m$ satisfies the respective covertness constraint with slack $\Omega(n^{-5/16})$.
+
+Draw $M_0$ codewords at each of $K_0$ keys independently from the uniform shell of composition $m$. Within each key, use a deterministic threshold decoder selecting the unique message $j$ whose Bob log-likelihood $L_{x_j}(Y^n) = \log\bigl(P_{x_j}(Y^n) / P_0^{\otimes n}(Y^n)\bigr)$ exceeds $\gamma$. Under the true codeword, $L_{x_j}(Y^n)$ has mean $\mu = d\cdot m$ and variance $\sigma^2 = v\cdot m$. Set $\tau = n^{-1/8}$. When $v\cdot b > 0$, take $\gamma = \mu + \sigma\Phi^{-1}(\varepsilon - 2\tau)$; since the centered summands are bounded and $\sigma \asymp n^{1/4}$, Berry--Esseen bounds the true-word miss probability by $\varepsilon - \tau$ for large $n$. When $v\cdot b = 0$, every active row with $b_i > 0$ has $v_i = 0$, so $L_{x_j} = \mu$ a.s.\ and $\gamma = \mu - 1$ gives zero miss probability. For any independent rival codeword $X'$, conditioning on $Y^n$ and applying Markov's inequality yields $\Prob(L_{X'}(Y^n) > \gamma \mid Y^n) \le e^{-\gamma} f_{B,m}(Y^n)$, where $f_{B,m}$ denotes Bob's uniform-composition density against $P_0^{\otimes n}$. Integrating against the true averaged output, which also has density $f_{B,m}$, gives expected false-pass probability at most $e^{-\gamma}\|f_{B,m}\|_2^2$, which is $O(e^{-\gamma})$ by Lemma~\ref{lem:sparse-l2}(1). Setting $M_0 = \lfloor e^\gamma n^{-13} \rfloor$ makes the expected probability of any false pass $O(n^{-13})$.
+
+For warden resolvability, truncate each codeword's likelihood ratio $L_x^W = dQ_x/dN$ where $\log L_x^W > T := e\cdot m + n^{3/8}$. Because $w = O(\sqrt{n})$ and the active summands are bounded, Hoeffding's inequality bounds the deleted mass per codeword by $\exp(-\Omega(n^{1/4}))$. The centered sample mean of the $M_0 K_0$ i.i.d.\ truncated densities has expected squared $L^2(N)$ norm at most $e^T / (M_0 K_0)$ (since $(L_x^W)^2 \1_{\log L_x^W \le T} \le e^T L_x^W$). Taking $K_0 \ge 1$ to be the smallest integer with $\log(M_0 K_0) \ge e\cdot m + 2 n^{3/8}$ makes the expected TV error $\E[\TV(R_{\mathcal{C}}, F_m)]$ exponentially small in $n^{1/4}$. Note that $\log M_0 = L\sqrt{n} + \Phi^{-1}(\varepsilon)\sqrt{v\cdot b}\,n^{1/4} + O(n^{3/16})$, so $\log K_0 \le [e\cdot b - L]^+\sqrt{n} + o(\sqrt{n})$, and $K_0 = 1$ eventually whenever $e\cdot b < L$.
+
+By Markov's inequality, there exists a deterministic codebook with average false-pass probability at most $n^{-10}$ and $\TV(R_{\mathcal{C}}, F_m) \le n^{-10}$. Discard keys whose average false-pass probability exceeds $n^{-6}$ (a fraction at most $n^{-4}$; if $K_0 = 1$, this keeps the unique key). Within each surviving key, discard messages whose false-pass probability exceeds $\tau$ (at most a fraction $n^{-6}/\tau = o(n^{-4})$), and keep exactly $M = \lfloor (1 - n^{-4}) M_0 \rfloor$ messages per surviving key by discarding extras if needed. Restricting the decoder leaves every surviving message's true-miss probability unchanged and total error at most $(\varepsilon - \tau) + \tau = \varepsilon$. Removing an $O(n^{-4})$ fraction of $(s, m)$ pairs changes the warden mixture by $O(n^{-4})$ in TV, and hence by $O(n^{-3}\log n)$ in KL via coupling and Fano's inequality (cf.~\cite[Lemma~2.7]{CsiszarKorner11}): $|H(R) - H(R')| \le \xi n\log|\mathcal{Z}| + h_2(\xi)$ and $|\E_R\log N - \E_{R'}\log N| \le \xi n \max_z |\log Q_0(z)|$. Both are negligible compared to the $\Omega(n^{-5/16})$ covertness slack. Finally, $\log M = L\sqrt{n} + \Phi^{-1}(\varepsilon)\sqrt{v\cdot b}\,n^{1/4} + o(n^{1/4})$, proving Part~(2) and the lower bound of Part~(1).
+
+\emph{Step 2 (Per-type reliability bound for the converse):} Fix any feasible $(n, M, K)$ code and any key $s$. Partition the $M$ messages by their active count vector $m \in \mathbb{Z}_{\ge 0}^k$. If a type class contains $J$ messages, we claim
+\begin{equation}\label{eq:per-type}
+  \log J \le d\cdot m + z_\varepsilon \sqrt{v\cdot m} + O(\log(n+2)), \qquad z_\varepsilon = \Phi^{-1}(\varepsilon),
+\end{equation}
+with an implicit constant depending only on the channel and $\varepsilon$. Indeed, write $\mu = d\cdot m$ and $\sigma^2 = v\cdot m$. Because the centered active log-likelihood summands are bounded by a channel constant, the sum of their third absolute moments is at most $C_B \sigma^2$, so Berry--Esseen gives a CDF error $O(1/\sigma)$ for large $\sigma$. Thus $\gamma = \mu + z_\varepsilon \sigma + C'$ satisfies $P_{x^n}(L_{x^n} \le \gamma) \ge \varepsilon + c_1/(1+\sigma)$ for suitable fixed $C', c_1 > 0$ (using Chebyshev for bounded $\sigma$, including $\sigma = 0$). Intersecting with the decoding region $\mathcal{D}_{s,m}$ and changing measure to $P_0^{\otimes n}$ yields $P_0^{\otimes n}(\mathcal{D}_{s,m}) \ge e^{-\gamma} c_1/(1+\sigma)$; summing over the $J$ disjoint regions proves~\eqref{eq:per-type}.
+
+Since there are at most $(n+1)^k$ types, at each key the types with $J < M / (n+1)^{k+2}$ hold at most a fraction $(n+1)^{-2}$ of the messages. Call the remaining types \emph{retained} (without modifying the code). On every retained type,~\eqref{eq:per-type} holds with $\log M$ in place of $\log J$ (increasing the $O(\log(n+2))$ term). Suppose for contradiction that along a subsequence of blocklengths,
+\begin{equation}\label{eq:contra-multi}
+  \log M \ge L\sqrt{n} + (B_* + \eta) n^{1/4}
+\end{equation}
+for some fixed $\eta > 0$. Draw $(S, M_{\mathrm{msg}})$ uniformly, let $m$ be the resulting active count vector, $y_m = Um/\sqrt{n} \in H$, and $a_m = \langle g, y_m \rangle \ge 0$. Since $d_i = 0 \implies P_i = P_0 \implies v_i = 0$, we have $v_i \le C_2 d_i$ for all $i$ with $C_2 = \max_{d_i > 0} v_i/d_i$. Hence whenever $d\cdot m < L\sqrt{n}$, $\sqrt{v\cdot m} = O(n^{1/4})$, so~\eqref{eq:per-type},~\eqref{eq:contra-multi}, and Proposition~\ref{prop:geom}(3) imply uniformly on retained types:
+\begin{equation}\label{eq:retained-lb}
+  \frac{d\cdot m}{\sqrt{n}} \ge L - O(n^{-1/4}), \qquad a_m \ge s - O(n^{-1/4}).
+\end{equation}
+
+\emph{Step 3 (First-order concentration $y_m \to s g$ in probability):} For $z \in \mathcal{Z}$, let $G(z) \in H$ be the unique Riesz vector satisfying $\langle f, G(z)\rangle = f(z)$ for all $f \in H$. Then $G$ is bounded, has mean $0$ and identity covariance under $Q_0$, and has mean $u_i$ under $Q_i$. Define $S_n = n^{-1/2}\sum_{j=1}^n G(Z_j) \in H$. Conditional on a codeword of composition $m$, $\E[S_n \mid x^n] = y_m$ and $\E[\|S_n - y_m\|^2 \mid x^n] \le \max_z \|G(z)\|^2$ uniformly over \emph{all} codewords. On any bounded ball $\|y_m\| \le K_0$, Proposition~\ref{prop:geom}(1) implies $w = \|m\|_1 \le (\|h\|/a_{\mathrm{sep}}) K_0 \sqrt{n}$, so the conditional covariance of $S_n - y_m$ is $I + O(n^{-1/2})$ uniformly, and by the triangular-array CLT and Cram\'er--Wold, $S_n - y_m \xrightarrow{d} \Nlaw(0, I)$ uniformly on $\|y_m\| \le K_0$.
+
+\emph{Case A (KL):} Let $\bar{Q} = Q_0(1 + U\E[m]/n)$ be the average single-letter marginal of $R$. Summing the coordinate log-ratios yields the exact identity
+\begin{equation}\label{eq:kl-split}
+  D(R \| N) = n D(\bar{Q} \| Q_0) + D(R \| \bar{Q}^{\otimes n}).
+\end{equation}
+By Pinsker's inequality, $D(\bar{Q}\|Q_0) \le \delta/n$ gives $\|\bar{Q} - Q_0\|_1 = O(n^{-1/2})$, and Taylor expansion of $n D(\bar{Q}\|Q_0) = \frac{1}{2}\|\E y_m\|^2 + O(n^{-1/2})$ yields $\|\E y_m\| \le s + O(n^{-1/2})$. On the other hand,~\eqref{eq:retained-lb}, nonnegativity $a_m \ge 0$, and the $O(n^{-2})$ non-retained mass give $\langle g, \E y_m \rangle = \E[a_m] \ge s - O(n^{-1/4})$. Therefore $\E y_m \to s g$, $n D(\bar{Q}\|Q_0) \to s^2/2 = \delta$, and $D(R \| \bar{Q}^{\otimes n}) \to 0$. By Pinsker's inequality and the CLT under $\bar{Q}^{\otimes n}$, $S_n \xrightarrow{d} \Nlaw(s g, I)$ under $R$. By Proposition~\ref{prop:geom}(1), $\E[\|y_m\|] \le C \E[\|m\|_1/\sqrt{n}] \le C' \langle h, \E y_m \rangle = O(1)$, so the laws of $y_m$ are tight. Every subsequential weak limit $\lambda$ of $y_m$ therefore satisfies $\lambda * \Nlaw(0, I) = \Nlaw(s g, I)$; since the Gaussian characteristic function is nowhere zero, $\lambda = \delta_{s g}$, so $y_m \to s g$ in probability.
+
+\emph{Case B (TV and MD):} Put $t = s/2$ for TV and $t = \Phi^{-1}(1-\alpha)$ for MD, with $\pi_* = \Phi(s - t)$ (so $\pi_* - \Phibar(t) = \delta$ for TV and $\pi_* = \alpha + \delta$ for MD). Consider the deterministic rejection region
+\begin{equation}\label{eq:two-event-test}
+  \mathcal{R}_n = \bigl\{\langle g, S_n \rangle > t_n\bigr\} \cup \bigl\{\langle h, S_n \rangle > (a_{\mathrm{sep}}/2)\log n\bigr\},
+\end{equation}
+where $t_n = t$ for TV and $t_n = t + C_3/\sqrt{n}$ for MD. By Hoeffding's inequality, the second event has null probability $n^{-\omega(1)}$; by null Berry--Esseen on $\langle g, S_n \rangle$, choosing $C_3$ large enough makes $N(\mathcal{R}_n) \le \alpha$ for MD, while $N(\mathcal{R}_n) = \Phibar(t) + O(n^{-1/2})$ for TV. In both metrics, the covertness constraint forces $R(\mathcal{R}_n) \le \pi_* + O(n^{-1/2})$.
+
+Conditional on a codeword with $w > \sqrt{n}\log n$, $\E[\langle h, S_n\rangle \mid x^n] \ge a_{\mathrm{sep}} w/\sqrt{n} > a_{\mathrm{sep}}\log n$, so Hoeffding gives $Q_{x^n}(\mathcal{R}_n) \ge 1 - \exp(-\Omega(\log^2 n))$. For $w \le \sqrt{n}\log n$, $\langle g, S_n \rangle$ has mean $a_m$ and variance $1 + O(w/n)$, so Berry--Esseen (with boundedness of $|x|\phi(x)$) yields $Q_{x^n}(\langle g, S_n \rangle > t_n) = \Phi(a_m - t) + O(\log n / \sqrt{n})$ uniformly. By~\eqref{eq:retained-lb}, every retained type has power at least $\pi_* - O(n^{-1/4})$. Comparing against $R(\mathcal{R}_n) \le \pi_* + O(n^{-1/2})$ forces $\Prob(w > \sqrt{n}\log n) \to 0$ and $a_m \to s$ in probability (any fixed positive excess in $a_m - s$ on a nonvanishing probability set would strictly raise average power).
+
+To rule out transverse spread in $g^\perp$, pass to a subsequence along which the law of $y_m$ converges weakly on the one-point compactification $H \cup \{\infty\}$ to $\lambda + \rho\delta_\infty$, where $\rho \in [0, 1]$ and $\lambda$ is a finite measure of mass $1 - \rho$ supported on $\{y \in H : \langle g, y \rangle = s\}$. By the uniform conditional CLT on bounded balls and Chebyshev's inequality using the uniform bound on $\E[\|S_n - y_m\|^2 \mid x^n]$ for $\|y_m\| \to \infty$, the law of $S_n$ under $R$ converges weakly on $H \cup \{\infty\}$ to $\int \Nlaw(y, I)\,d\lambda(y) + \rho\delta_\infty$, while under $N$ it converges to $\Nlaw(0, I)$. For any $u > 0$ and $A > 0$, the event $\{\langle g, S_n \rangle > t + u\} \cup \{\|S_n\| > A\}$ (including $\infty$) has boundary of measure zero under both limits. Taking $A$ large enough that its limiting null mass is strictly below $\alpha$ (for MD), letting $n \to \infty$, then $A \to \infty$, then $u \downarrow 0$ yields $\rho + (1-\rho)\pi_* \le \pi_*$ for MD and $\rho + (1-\rho)\pi_* - \Phibar(t) \le \delta = \pi_* - \Phibar(t)$ for TV. Since $\pi_* < 1$, both force $\rho = 0$.
+
+Now write $S_n = (X, Y_\perp) \in \R \times g^\perp$. The limiting law under $R$ has density $e^{s x - s^2/2} J(y)$ with respect to $\Nlaw(0, 1) \otimes \Nlaw(0, I_\perp)$, where
+\begin{equation*}
+  J(y) = \int_{g^\perp} \exp\!\left(\langle y, v \rangle - \frac{1}{2}\|v\|^2\right) d\lambda_\perp(v),
+\end{equation*}
+and $\lambda_\perp$ is the projection of $\lambda$ onto $g^\perp$. Since $\langle y, v \rangle - \frac{1}{2}\|v\|^2 \le \frac{1}{2}\|y\|^2$, dominated convergence shows $J$ is strictly positive and continuous on $g^\perp$, with $\E_{\Nlaw(0, I_\perp)}[J(Y_\perp)] = 1$. Suppose $J \not\equiv 1$ (so $\dim g^\perp \ge 1$). For TV, since $\E[J] = 1$, there exists $y_0 \in g^\perp$ with $J(y_0) > 1$; as $e^{s t - s^2/2} = 1$ at $t = s/2$, continuity produces an open box $B = (t - \eta_1, t) \times U_0$ on which $e^{sx - s^2/2} J(y) > 1$. Adding $B$ to $\{x > t\}$ gives a continuity set whose limiting TV difference strictly exceeds $\delta$, contradicting TV covertness at large $n$. For MD, choose $y_1, y_2 \in g^\perp$ with $J(y_1) > J(y_2) > 0$, choose $0 < \eta_0 < \eta_1$ small enough that $e^{-s\eta_1} J(y_1) > e^{s\eta_1} J(y_2)$, and choose open boxes $U_1 \ni y_1$, $U_2 \ni y_2$ such that $B_1 = (t - \eta_1, t) \times U_1$ and $B_2 = (t + \eta_0, t + \eta_1) \times U_2$ satisfy $\inf_{B_1} e^{sx-s^2/2}J > \sup_{B_2} e^{sx-s^2/2}J$ and have equal positive null Gaussian mass. Then for $0 < \epsilon < \eta_0$ sufficiently small, the continuity set $E_\epsilon = (\{x > t + \epsilon\} \setminus B_2) \cup B_1$ has limiting null mass $\Phibar(t + \epsilon) < \alpha$ and limiting alternative mass strictly exceeding $\pi_* = \alpha + \delta$, contradicting MD covertness at large $n$. Thus $J \equiv 1$, i.e., $\lambda_\perp * \Nlaw(0, I_\perp) = \Nlaw(0, I_\perp)$; Gaussian deconvolution gives $\lambda_\perp = \delta_0$, so $y_m \to s g$ in probability.
+
+\emph{Step 4 (Second-order contradiction):} For every metric, $y_m \to s g$ in probability together with~\eqref{eq:retained-lb} and $c(d\cdot m/\sqrt{n}) \le a_m$ implies $d\cdot m/\sqrt{n} \to L$ in probability. By Proposition~\ref{prop:geom}(1) and compactness, $\dist(m/\sqrt{n}, F_s) \to 0$ in probability. By continuity of $b \mapsto z_\varepsilon\sqrt{v\cdot b}$, the event $\mathcal{E}_n = \{m \text{ retained and } z_\varepsilon\sqrt{v\cdot m/\sqrt{n}} \le B_* + \eta/2\}$ has probability $1 - o(1)$. On $\mathcal{E}_n$,~\eqref{eq:per-type},~\eqref{eq:contra-multi}, and Proposition~\ref{prop:geom}(3) force
+\begin{equation}\label{eq:am-excess}
+  a_m \ge c\,\frac{d\cdot m}{\sqrt{n}} \ge s + c\bigl(\eta/2 - o(1)\bigr) n^{-1/4}.
+\end{equation}
+For KL, combining~\eqref{eq:am-excess} on $\mathcal{E}_n$,~\eqref{eq:retained-lb} on the remaining retained types (of probability $o(1)$), and $a_m \ge 0$ on the $O(n^{-2})$ non-retained types gives $\E[a_m] \ge s + c(\eta/2 - o(1)) n^{-1/4}$, contradicting $\|\E y_m\| \le s + O(n^{-1/2})$. For TV and MD, evaluating the test $\mathcal{R}_n$ in~\eqref{eq:two-event-test} gives conditional power at least $\pi_* + (\phi(s-t) c\eta/2 - o(1))n^{-1/4}$ on $\mathcal{E}_n$ (using the first event for $w \le \sqrt{n}\log n$ and the second for larger $w$), at least $\pi_* - O(n^{-1/4})$ on the remaining $o(1)$ retained types, and nonnegativity on the $O(n^{-2})$ non-retained types. Averaging yields $R(\mathcal{R}_n) \ge \pi_* + (\phi(s-t) c\eta/2 - o(1))n^{-1/4}$, contradicting $R(\mathcal{R}_n) \le \pi_* + O(n^{-1/2})$. Hence~\eqref{eq:contra-multi} is impossible for every $\eta > 0$.
+\end{IEEEproof}
+
+\begin{example}[Non-Singleton Optimal Face and Dispersion Switching]\label{ex:four-input}
+Let $k = 4$, take $Q_0 = (1/3, 1/3, 1/3)$ on $|\mathcal{Z}| = 3$, and set orthogonal vectors $a = (1, -1, 0)$ and $j = (1, 1, -2)$ in $H = L^2_0(Q_0)$ ($\|a\|^2 = 2/3$, $\|j\|^2 = 2$). Define the four active warden directions
+\begin{equation*}
+  u_1 = \frac{a}{4} + \frac{j}{8}, \quad u_2 = \frac{a}{4} - \frac{j}{8}, \quad u_3 = \frac{a}{4}, \quad u_4 = \frac{a}{2} + \frac{j}{8},
+\end{equation*}
+which satisfy $Q_i = Q_0(1 + u_i) > 0$ and $\langle a, u_i \rangle > 0$ (nonredundant). At Bob, take $P_0 = (1/2, 1/8, 1/4, 1/8)$ with $P_1 = P_2 = (1/2, 1/2, 0, 0)$ and $P_3 = P_4 = (1, 0, 0, 0)$. Then in bits, $d = (1, 1, 1, 1)$ and $v = (1, 1, 0, 0)$. On the slice $b \ge 0$, $\sum_{i=1}^4 b_i = 1$, orthogonality of $a$ and $j$ yields
+\begin{equation*}
+  \|Ub\|^2 = \frac{(1 + b_4)^2}{16}\|a\|^2 + \frac{(b_1 - b_2 + b_4)^2}{64}\|j\|^2 \ge \frac{\|a\|^2}{16} = \frac{1}{24},
+\end{equation*}
+with equality if and only if $b_4 = 0$ and $b_1 = b_2$. Scaling to $F_s$ gives $c = \|a\|/4$, $L = 4s/\|a\|$ bits, and $F_s = \{b \ge 0 : b_1 = b_2,\ b_4 = 0,\ 2b_1 + b_3 = L\}$. Thus $v\cdot b = 2 b_1$ ranges across $[0, L]$ on $F_s$: for $\varepsilon < 1/2$, the unique optimal dispersion is $B_* = 0$ (achieved by symbol $3$ alone), whereas for $\varepsilon > 1/2$, $B_* = \Phi^{-1}(\varepsilon)\sqrt{L} > 0$ is uniquely achieved by combining the opposite transverse shifts $u_1$ and $u_2$ in equal proportions ($b_1 = b_2 = L/2$, $b_3 = b_4 = 0$) to cancel their $j$-components. Moreover, for every $i \in \{1, 2, 3\}$ we have $e_i \le \chi^2(Q_i \| Q_0) / \ln 2 \le \frac{7}{96\ln 2} < 0.11 < 1 = d_i$ bits (explicitly $e_1 < 0.051$, $e_2 < 0.057$, and $e_3 < 0.031$ bits), so the entire optimal face $F_s$ satisfies $e\cdot b < L$ and achieves~\eqref{eq:multi-expansion} keylessly.
+\end{example}
+
+\section{Exact Third-Order Logarithmic Asymptotics for Binary Inputs}\label{sec:third}
+
+For binary-input DMCs ($k = 1$, $D > 0$), combining Lemmas~\ref{lem:sparse-l2} and~\ref{lem:binary-rel} sharpens the second-order expansion across all three covertness metrics all the way to $O(1)$, pinpointing the exact $\log n$ coefficient. Recall $f(x) = D x + b\sqrt{x} + \frac{1}{2}\1_{V > 0}\log x$ from~\eqref{eq:f-def}.
+
+\begin{theorem}[Binary Third-Order Asymptotics]\label{thm:third-order}
+Consider a binary-input DMC with $P_1 \ll P_0$, $Q_1 \ll Q_0$, $Q_1 \neq Q_0$, $D > 0$, and maximal decoding error $\varepsilon \in (0, 1)$. For each covertness metric (KL, TV, and MD) with shift $s_0$ in~\eqref{eq:s0-def}:
+\begin{enumerate}
+  \item With an unrestricted shared secret key,
+  \begin{equation}\label{eq:third-order}
+    \log M^* = f\!\left(s_0\sqrt{\frac{n}{\chi}}\right) + O(1) = \frac{s_0 D}{\sqrt{\chi}}\sqrt{n} + \sqrt{\frac{s_0 V}{\sqrt{\chi}}}\,\Phi^{-1}(\varepsilon)\,n^{1/4} + \frac{1}{4}\1_{V > 0}\log n + O(1).
+  \end{equation}
+  \item The identical expansion~\eqref{eq:third-order} holds keylessly ($K = 1$) whenever $D > E$, or whenever $D = E$, $W = 0$, and $b > 0$ (i.e., $V > 0$ and $\varepsilon > 1/2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Converse:} Write $\log M = f(x)$ on the increasing branch $x \ge x_0$ (if $M$ stays bounded the upper bound is trivial). By Lemma~\ref{lem:binary-rel}(1), the random codeword weight $W_{\mathrm{cw}}$ satisfies $\E[\exp(\kappa(x - W_{\mathrm{cw}})_+)] \le C$ and $\E[(x - W_{\mathrm{cw}})_+] = O(1)$.
+
+For KL, the identity~\eqref{eq:kl-split} gives $\delta \ge D(R\|N) \ge n D(Q_0(1 + u\E[W_{\mathrm{cw}}]/n) \| Q_0)$. Pinsker's inequality gives $\E[W_{\mathrm{cw}}] = O(\sqrt{n})$, and Taylor expansion yields $\frac{\chi}{2n}(\E[W_{\mathrm{cw}}])^2 \le \delta + O(n^{-1/2})$, hence $\E[W_{\mathrm{cw}}] \le s_0\sqrt{n/\chi} + O(1)$. Since $x \le \E[W_{\mathrm{cw}}] + \E[(x - W_{\mathrm{cw}})_+] = \E[W_{\mathrm{cw}}] + O(1)$, we get $x \le s_0\sqrt{n/\chi} + O(1)$.
+
+For TV and MD, consider the linear score $S = \sum_{i=1}^n u(Z_i)/\sqrt{n\chi}$. For any nondecreasing function $\psi$, $\E_{Q_1}[\psi(u(Z))] - \E_{Q_0}[\psi(u(Z))] = \Cov_{Q_0}(u(Z), \psi(u(Z))) \ge 0$; thus $u(Z)$ under $Q_1$ stochastically dominates $u(Z)$ under $Q_0$, and the law of $S$ under a codeword of weight $w$ is stochastically increasing in $w$. First, $x = O(\sqrt{n})$: otherwise, along a subsequence with $x/\sqrt{n} \to \infty$, Lemma~\ref{lem:binary-rel}(1) gives $\Prob(W_{\mathrm{cw}} \ge x/2) \to 1$, and conditional on any codeword with $w \ge x/2$ we have $\E[S\mid x^n] = w\sqrt{\chi/n} \to \infty$ with uniformly bounded variance, so any deterministic threshold test $\{S > T\}$ has power tending to $1$ and null size $\to \Phibar(T)$, contradicting TV or MD for sufficiently large $T$. Now with $x = O(\sqrt{n})$, stochastic monotonicity bounds the conditional power of $\{S > t\}$ at weight $w$ below by its power at $w' = \min(w, \lfloor x \rfloor) \le x = O(\sqrt{n})$. By Berry--Esseen (variance $1 + O(w'/n)$ and bounded summands), $\Prob_{w'}(S > t) = \Phi(w'\sqrt{\chi/n} - t) + O(n^{-1/2})$ uniformly. Since $\Phi$ is $(2\pi)^{-1/2}$-Lipschitz, $\Phi(w'\sqrt{\chi/n} - t) \ge \Phi(x\sqrt{\chi/n} - t) - O(((x-w)_+ + 1)/\sqrt{n})$. Averaging and applying $\E[(x - W_{\mathrm{cw}})_+] = O(1)$ gives
+\begin{equation*}
+  R(S > t) \ge \Phi\!\left(x\sqrt{\chi/n} - t\right) - O(n^{-1/2}).
+\end{equation*}
+Taking $t = s_0/2$ (TV) or $t = \Phi^{-1}(1-\alpha) + C_1/\sqrt{n}$ (MD, with $C_1$ large enough that $N(S > t) \le \alpha$ by null Berry--Esseen) gives $\Phi(x\sqrt{\chi/n} - t) \le \Phi(s_0 - t) + O(n^{-1/2})$. Since $\phi(s_0 - t) > 0$, we obtain $x \le s_0\sqrt{n/\chi} + O(1)$. Applying $f$ (whose derivative is $D + O(n^{-1/4})$ near $s_0\sqrt{n/\chi}$) proves the upper bound of~\eqref{eq:third-order}.
+
+\emph{Achievability (Part~1):} Set $w = \lfloor s_0\sqrt{n/\chi} - C \rfloor$ for a large channel constant $C > 0$, and let $\mathcal{C}$ be a deterministic weight-$w$ code of size $\log M = f(w) + O(1)$ and maximal error $\le \varepsilon$ from Lemma~\ref{lem:binary-rel}(2). Using a shared uniform coordinate permutation as the secret key preserves every conditional decoding error by memorylessness and produces the exact uniform weight-$w$ output law $F_w$ at the warden. (If an $O(\sqrt{n})$-bit key is desired, sampling $K = \lceil n(1+\chi)^w \rceil$ permutations reduces the TV deviation from $F_w$ to at most $(2\sqrt{n})^{-1}$ via $\E\|K^{-1}\sum_{j=1}^K L_{\pi_j} - f_w\|_2^2 \le (1+\chi)^w/K$.) By Lemma~\ref{lem:sparse-l2}(1) and~(3), $\TV(F_w, G_w) = O(n^{-1/2})$ and $D(F_w \| G_w) = O(n^{-1/2})$, whence $D(F_w \| N) = D(G_w \| N) + D(F_w \| G_w) = \frac{\chi w^2}{2n} + O(n^{-1/2})$. Together with the Gaussian testing estimates on $G_w$ (Lemma~\ref{lem:ref-constraints}), all three covertness metrics on $F_w$ equal their Gaussian limits at $s = w\sqrt{\chi/n}$ up to $O(n^{-1/2})$. Because each Gaussian metric has strictly positive derivative at $s_0$, choosing $C$ sufficiently large ensures feasibility for all large $n$, giving $\log M = f(w) + O(1) = f(s_0\sqrt{n/\chi}) + O(1)$.
+
+\emph{Keyless achievability (Part~2):} Omit the permutation key and take the random code of $M_0 = \lfloor c_1 \exp(f(w)) \rfloor$ i.i.d.\ weight-$w$ codewords from Lemma~\ref{lem:binary-rel}(2). Truncate each codeword's warden density $L_X = dQ_X/dN$ at log threshold $T = (\log M_0 + w E)/2$. When $D > E$, $\log M_0 - w E = (D - E)w + O(\sqrt{w}) = \Omega(w)$, so Hoeffding's inequality bounds the deleted mass $\Prob_{Q_X}(\log L_X > T)$ by $\exp(-\Omega(w))$. When $D = E$, $W = 0$, and $b > 0$, we have $\log M_0 - w E = b\sqrt{w} + O(\log w) = \Omega(\sqrt{w})$ while $\log L_X = w E$ a.s.\ under $Q_X$, so the deleted mass is identically zero for large $w$. In both cases, the centered sample mean of the truncated densities has expected squared $L^2(N)$ error at most $e^T / M_0 = \exp(-\frac{1}{2}(\log M_0 - w E)) = \exp(-\Omega(\sqrt{w}))$. Thus the raw random codebook satisfies $\E[\TV(R_{\mathrm{raw}}, F_w)] \le \exp(-\Omega(\sqrt{w}))$. Conditioning on the high-probability event of Lemma~\ref{lem:binary-rel}(2) (probability $1 - O(M_0^{-1/2})$), selecting a codebook below the conditional expectation, and deleting the at most $M_0^{-1/2}$ fraction of bad messages yields a deterministic keyless code with maximal error $\le \varepsilon$ and $\TV(R, F_w) \le \exp(-\Omega(\sqrt{w})) = \exp(-\Omega(n^{1/4}))$. By finite-alphabet entropy continuity, $|D(R\|N) - D(F_w\|N)| = O(n\exp(-\Omega(n^{1/4}))) = o(n^{-1/2})$, so all three covertness constraints are met by enlarging $C$.
+\end{IEEEproof}
+
+\section{Equal-Divergence Phase Transitions and Keyless Separation}\label{sec:equal}
+
+When $D = E > 0$, the first-order secret-key rate $[E - D]^+\sqrt{n}$ vanishes~\cite{Bloch16,TahmasbiBloch19}. Theorem~\ref{thm:third-order}(2) shows that if $W = 0$ and $b > 0$, no key is needed even to $O(1)$ accuracy. We now show that whenever the warden's active log-likelihood variance is positive ($W > 0$), the boundary $D = E$ exhibits a rich hierarchy of phase transitions separating unrestricted-key, moderate-key, and strictly keyless covert communication.
+
+\subsection{Minimum Secret-Key Length at Equal Divergence}
+
+Throughout this section we consider binary-input DMCs with $D = E > 0$, $\chi = \chi^2(Q_1\|Q_0) > 0$, and maximal error $\varepsilon \in (0, 1)$. For each covertness metric with shift $s_0$ in~\eqref{eq:s0-def}, set $A_0 = s_0 / \sqrt{\chi}$ and
+\begin{equation*}
+  m_n^\star = A_0 D\sqrt{n} + \Phi^{-1}(\varepsilon)\sqrt{A_0 V}\,n^{1/4}.
+\end{equation*}
+For $a \in [0, 1/4)$, call a sequence of feasible $(n, M_n, K_n)$ codes \emph{$a$-optimal} if $\log M_n \ge m_n^\star - O(n^a + \log n)$; for $a = 1/4$, call it \emph{dispersion-optimal} if $\log M_n \ge m_n^\star - o(n^{1/4})$.
+
+\begin{theorem}[Sharp Key-Length Scaling at $D = E$]\label{thm:key-equal}
+Assume $k = 1$, $D = E > 0$, and $\varepsilon \in (0, 1)$.
+\begin{enumerate}
+  \item \emph{(Positive warden variance, $W > 0$)} For each $a \in [0, 1/4]$, the minimum key length among $a$-optimal (or dispersion-optimal at $a=1/4$) codes satisfies
+  \begin{equation}\label{eq:key-sharp-Wpos}
+    \log K_n = \bigl(c_a + o(1)\bigr)\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}, \qquad
+    c_a = \begin{cases}
+      \sqrt{\frac{3}{2} - 2a}, & \text{KL}, \\
+      \sqrt{1 - 2a}, & \text{TV or MD}.
+    \end{cases}
+  \end{equation}
+  In particular, achieving the optimal $n^{1/4}$ dispersion ($a = 1/4$) requires $\log K_n = (1 + o(1))\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}$ under KL and $(2^{-1/2} + o(1))\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}$ under TV or MD.
+  \item \emph{(Zero warden variance, $W = 0$)} For each $a \in [0, 1/4]$ and every metric, the sharp key length is
+  \begin{equation}\label{eq:key-sharp-W0}
+    \log K_n = \Bigl(\sqrt{A_0 V}\,[\Phi^{-1}(1-\varepsilon)]_+ + o(1)\Bigr) n^{1/4}.
+  \end{equation}
+  Moreover, achievability holds with message remainder $O(\log n)$, with $K_n = 1$ if $V > 0$ and $\varepsilon > 1/2$, and with $\log K_n = O(\log n)$ if $V = 0$ or $\varepsilon = 1/2$.
+  \item \emph{(Global KL impossibility and subcapacity key rate)} Under KL covertness ($D(R_n\|N) \le \delta$) with $W > 0$, every feasible code sequence with $M_n \to \infty$ satisfies
+  \begin{equation}\label{eq:global-kl-key}
+    \liminf_{n \to \infty} \frac{\log K_n}{\sqrt{(W/D)\log M_n\,\log\log M_n}} \ge 1.
+  \end{equation}
+  Consequently, a bounded key forces $M_n = O(1)$ uniformly in $n$. Furthermore, for any fixed $L_0 \in (0, A_0 D)$, the sharp key length for throughput $\log M_n = L_0\sqrt{n} + O(n^{1/4})$ is $\bigl(\sqrt{L_0 W/(2D)} + o(1)\bigr) n^{1/4}\sqrt{\log n}$.
+\end{enumerate}
+\end{theorem}
+
+Here ``sharp'' in Parts~(1)--(3) means that every admissible code sequence has normalized $\liminf$ at least the stated constant, and there exists an admissible sequence attaining that constant. The full proof of Theorem~\ref{thm:key-equal} (combining moderate-deviation tilting on the codeword-likelihood union $T_n = \bigcup_{s,m}\{\ell_{x_{s,m}} > \log(MK) + d_n\}$ with the marginal-shifted KL identity~\eqref{eq:kl-split} and constant-weight KL resolvability) is given in Appendix~\ref{app:md-kl}.
+
+\subsection{Keyless Phase Transitions under TV and Missed Detection}\label{subsec:keyless-phase}
+
+While Theorem~\ref{thm:key-equal}(3) shows that keyless ($K = 1$) communication at $D = E$ with $W > 0$ collapses to $M^* = O(1)$ under \emph{KL} covertness for every $\delta > 0$, the behavior under \emph{TV} and \emph{MD} is dramatically richer. When $V, W > 0$, Bob's optimal constant-weight code has size $\log M \approx D w + b\sqrt{w} + \frac{1}{2}\log w$, so under any transmitted codeword $x$, Willie's own log-likelihood $\ell_x(Z^n)$ exceeds $\log M$ with probability approximately
+\begin{equation*}
+  \Prob_x(\ell_x > \log M) \approx 1 - \Phi\!\left(\frac{b}{\sqrt{W}} + \frac{\log w}{2\sqrt{W w}}\right) \approx 1 - a - c\frac{\log w}{\sqrt{w}},
+\end{equation*}
+where we define the channel-and-error constants
+\begin{equation}\label{eq:ach-def}
+  a = \Phi\!\left(\frac{b}{\sqrt{W}}\right) \in (0, 1), \qquad c = \frac{\phi(b/\sqrt{W})}{2\sqrt{W}} > 0, \qquad h = -\log a > 0.
+\end{equation}
+For identical channels ($P_i = Q_i$), $b/\sqrt{W} = \Phi^{-1}(\varepsilon)$ and $a = \varepsilon$. Intuitively, Willie can always detect the fraction $1 - a$ of outputs where the transmitted codeword's own likelihood exceeds $M$, on a union event of vanishing null mass $O(w^{-1/2})$; on the remaining fraction $a$, Willie performs the optimal Gaussian shift test on the aggregate score. This yields the effective detection function, for $r \in (0, 1)$ and $s > 0$,
+\begin{equation}\label{eq:H-def}
+  H(s, r) = 1 - r\Phi(t - s) - q, \qquad
+  (t, q) = \begin{cases}
+    \bigl(\frac{s}{2} - \frac{\log r}{s},\ \Phibar(t)\bigr), & \text{TV}, \\
+    \bigl(\Phi^{-1}(1 - \alpha),\ \alpha\bigr), & \text{MD},
+  \end{cases}
+\end{equation}
+extended continuously to $s = 0$ by $H(0, r) = 1 - r$ (TV) and $H(0, r) = (1 - \alpha)(1 - r)$ (MD). Notice the exact identity $r\phi(t - s) = \phi(t)$ for TV (since $\frac{1}{2}(t^2 - (t-s)^2) = ts - s^2/2 = -\log r$). Differentiating~\eqref{eq:H-def} therefore gives, for both TV and MD and all $s > 0$, $r \in (0, 1)$,
+\begin{equation}\label{eq:H-deriv}
+  H_s(s, r) = r\phi(t - s) > 0, \qquad H_r(s, r) = -\Phi(t - s) < 0,
+\end{equation}
+with $\lim_{s\to\infty} H(s, a) = 1$ (TV) and $1 - \alpha$ (MD). Because $H_r < 0$ and $a < 1$, $H(s, a) > H(s, 1)$ for every $s > 0$.
+
+\begin{theorem}[Keyless Detection Floor and Super-Dispersion Above the Floor]\label{thm:keyless-above}
+Consider a keyless ($K = 1$) binary-input DMC with $D = E > 0$, $V > 0$, $W > 0$, and maximal error $\varepsilon \in (0, 1)$, under either TV ($\delta \in (0, 1)$) or MD ($\alpha \in (0, 1)$, $\delta \in (0, 1 - \alpha)$). Let $\delta_{\mathrm{fl}} = H(0, a)$ be the detection floor ($1 - a$ for TV, $(1 - \alpha)(1 - a)$ for MD).
+\begin{enumerate}
+  \item If $\delta < \delta_{\mathrm{fl}}$, then $M^*$ is uniformly bounded in $n$.
+  \item If $\delta > \delta_{\mathrm{fl}}$, let $s_* \in (0, s_0)$ be the unique solution to $H(s_*, a) = \delta$, set $A = s_*/\sqrt{\chi}$, and let $t_*$ be the threshold in~\eqref{eq:H-def} at $(s_*, a)$. Then
+  \begin{equation}\label{eq:keyless-above}
+    \log M^* = D A\sqrt{n} + \frac{D c\,\Phi(t_* - s_*)}{2\sqrt{A\chi}\,a\,\phi(t_* - s_*)}\, n^{1/4}\log n + O(n^{1/4}).
+  \end{equation}
+  In particular, the first-order constant $D A$ is strictly below the keyed constant $D s_0/\sqrt{\chi}$, and the second-order term is strictly positive of order $n^{1/4}\log n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Critical Scaling at the Detection Floor]\label{thm:tv-floor}
+Under the hypotheses of Theorem~\ref{thm:keyless-above}:
+\begin{enumerate}
+  \item At the exact TV detection floor $\delta = 1 - a$,
+  \begin{equation}\label{eq:tv-floor-lead}
+    \log M^* \sim \frac{\sqrt{2}\, D h}{\sqrt{\chi}}\sqrt{\frac{n}{\log n}},
+  \end{equation}
+  and more precisely, with $y = (\log M^*)/D$,
+  \begin{equation}\label{eq:tv-floor-refine}
+    \frac{h^2 n}{\chi y^2} = \log y - 5\log\log y + 2\log\frac{h\sqrt{a}}{c\sqrt{2\pi}} + o(1).
+  \end{equation}
+  \item At the exact MD detection floor $\delta = (1 - \alpha)(1 - a)$, we have the upper bound $\log M^* = O\bigl(n^{1/3}(\log n)^{2/3}\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+The key technical difficulty in Theorems~\ref{thm:keyless-above} and~\ref{thm:tv-floor} is on the achievability side: to capture the $\Theta((\log w)/\sqrt{w})$ reduction in Willie's recognizable fraction coming from Bob's $\frac{1}{2}\log w$ coding gain, the testing metric must be bounded to accuracy $O(w^{-1/2})$ rather than $O(w^{-1/4})$. Estimating the empirical density $Y$ in global $L^1$ after a fixed truncation loses $O(w^{-1/4})$. We overcome this barrier via an \emph{adaptive output-dependent truncation} $T(z^n) = m_0 + \log d(z^n)$ that tightens the cutoff near the decision boundary $r g(z^n) = \lambda$, paired with a histogram-transfer argument comparing the fixed-cutoff mean density $l_0$ to $r g$.
+
+\begin{IEEEproof}[Proof of Theorems~\ref{thm:keyless-above} and~\ref{thm:tv-floor}]
+Define $r_x = a + c\frac{\log x}{\sqrt{x}}$ and $s_x = x\sqrt{\chi/n}$. We establish matching upper and lower bounds on the optimal testing metric $\mathcal{M}$ (equal to $\TV(R, N)$ for TV and $1 - \beta_\alpha(N, R) - \alpha$ for MD) in terms of $H(s_x, r_x)$ up to $O(x^{-1/2})$, and then invert.
+
+\emph{Step 1 (Keyless converse):} Let $\mathcal{C}$ be any keyless code of size $M$ with $m = \log M = f(x) \to \infty$ (where $x = O(\sqrt{n})$ by Theorem~\ref{thm:third-order}). We claim
+\begin{equation}\label{eq:keyless-conv}
+  \mathcal{M} \ge H(s_x, r_x) - O(x^{-1/2}),
+\end{equation}
+attained by deterministic tests. Let $w_i$ and $\ell_i = \log(Q_{x^{(i)}}/N)$ be the weight and warden log-likelihood of codeword $i$, and form the deterministic union $U = \bigcup_{i : w_i \ge x/2} \{\ell_i > m\}$. For each $w_i \ge x/2$, the unit-interval change-of-measure bound~\eqref{eq:unit-com} (now applied on Willie's channel with $W > 0$) gives $N(\ell_i > m) \le C e^{-m}/\sqrt{w_i} \le C' e^{-m}/\sqrt{x}$. Summing over at most $M = e^m$ messages yields $N(U) = O(x^{-1/2})$.
+
+Reject on $U \cup \{S > t\}$. For any message $i$ with $x/2 \le w_i \le 2x$, split $S = S_{\mathrm{act}} + S_{\mathrm{inn}}$ into its active and innocent parts. Since $S_{\mathrm{inn}}$ is independent of $(\ell_i, S_{\mathrm{act}})$ and has mean $0$ and variance $1 - w_i/n$, conditioning on the active outputs and applying Berry--Esseen to $S_{\mathrm{inn}}$ gives $\Prob(S_{\mathrm{inn}} \le t - S_{\mathrm{act}} \mid Z_{\mathrm{act}}) = \Phi(t - S_{\mathrm{act}}) + O(n^{-1/2} + w_i/n)$. Replacing $S_{\mathrm{act}}$ by its mean $w_i\sqrt{\chi/n}$ incurs expected error at most $(2\pi)^{-1/2}\sqrt{\Var_i(S_{\mathrm{act}})} = O(\sqrt{w_i/n}) = O(x^{-1/2})$ (using $x = O(\sqrt{n})$). Thus
+\begin{equation*}
+  \Prob_i(U^c \cap \{S \le t\}) \le \Prob_i(\ell_i \le m)\,\Phi(t - w_i\sqrt{\chi/n}) + O(x^{-1/2}).
+\end{equation*}
+By Berry--Esseen on $\ell_i$, $\Prob_i(\ell_i \le m) \le \Phi(g_m(w_i)) + O(x^{-1/2})$, where $g_m(w) = (m - D w)/\sqrt{W w}$. Because $m > 0$ and $D > 0$, $g_m'(w) = -(m + Dw)/(2\sqrt{W}\,w^{3/2}) < 0$ is strictly negative with $|g_m'(w)| = \Theta(x^{-1/2})$ on $[x/2, 2x]$, and at $w = x$ Taylor expansion yields $\Phi(g_m(x)) = \Phi(b/\sqrt{W} + \frac{\log x}{2\sqrt{Wx}}) = r_x + O((\log x)^2/x) = r_x + O(x^{-1/2})$. Hence $\Prob_i(\ell_i \le m) \le r_x + O((1 + (x - w_i)_+)/\sqrt{x})$, and $\Phi(t - w_i\sqrt{\chi/n}) \le \Phi(t - s_x) + O((x - w_i)_+/\sqrt{n})$. For $w_i > 2x$, $m - Dw_i \le -\frac{1}{4} D w_i$ for large $x$, so Hoeffding gives $\Prob_i(\ell_i \le m) \le e^{-\Omega(x)}$; for $w_i < x/2$, Lemma~\ref{lem:binary-rel}(1) gives $\Prob(W_{\mathrm{cw}} < x/2) \le C e^{-\kappa x/2}$. Averaging over all $M$ messages and using $\E[(x - W_{\mathrm{cw}})_+] = O(1)$ gives average acceptance at most $r_x\Phi(t - s_x) + O(x^{-1/2})$, while $N(U \cup \{S > t\}) \le \Phibar(t) + O(x^{-1/2})$. Setting $t = t(s_x, r_x)$ for TV, or $t = \Phi^{-1}(1-\alpha) + C_1/\sqrt{x}$ (so $N(U\cup\{S>t\}) \le \alpha$) for MD, proves~\eqref{eq:keyless-conv}.
+
+\emph{Step 2 (Keyless achievability via adaptive cutoff):} Take the random constant-weight code of Lemma~\ref{lem:binary-rel}(2) with weight $w$, $M_0 = \lfloor c_1 \exp(f(w)) \rfloor$, $m_0 = \log M_0 = f(w) + O(1)$, $s = w\sqrt{\chi/n}$, and $r = r_w$. We prove that after deleting bad messages there exists a deterministic keyless code with maximal error $\le \varepsilon$ and
+\begin{equation}\label{eq:keyless-ach}
+  \mathcal{M} \le H(s, r) + O(w^{-1/2}),
+\end{equation}
+valid both when $s$ lies in any compact subinterval $[s_{\min}, s_{\max}] \subset (0, \infty)$ (for TV and MD) and when $s \asymp 1/\sqrt{\log n}$ (for TV).
+
+Let $L_X = dQ_X/dN$ for uniform weight-$w$ $X$, $Y = M_0^{-1}\sum_{j=1}^{M_0} L_{X_j}$, and $g = dG_w/dN$. Set $\lambda = 1$ for TV and $\lambda = r\exp(st - s^2/2)$ with $t = \Phi^{-1}(1-\alpha)$ for MD. For TV, $\TV(R_{\mathrm{raw}}, N) = \int (\lambda - Y)_+\,dN$. For MD, any randomized test $\psi$ with $\int \psi\,dN \le \alpha$ satisfies
+\begin{equation*}
+  \int \psi Y\,dN - \alpha = 1 - \alpha - \lambda\int(1-\psi)\,dN + \int(1-\psi)(\lambda - Y)\,dN \le (1-\alpha)(1-\lambda) + \int(\lambda - Y)_+\,dN.
+\end{equation*}
+On the other hand, $\int (\lambda - r g)_+\,dN = \lambda N(\log g < st - s^2/2) - r G_w(\log g < st - s^2/2)$. By Lemma~\ref{lem:ref-constraints}(3) (valid even in the shrinking-$s$ regime), these two probabilities equal $\Phi(t) + O(n^{-1/2})$ and $\Phi(t - s) + O(n^{-1/2})$ with $t = t(s, r)$ for TV and $t = \Phi^{-1}(1-\alpha)$ for MD (where $\lambda\Phi(t) = \lambda(1-\alpha)$ cancels). Hence it suffices to show
+\begin{equation}\label{eq:keyless-loss}
+  \E\int (\lambda - Y)_+\,dN \le \int (\lambda - r g)_+\,dN + O(w^{-1/2});
+\end{equation}
+indeed, because $(\lambda - Y)_+ \le \lambda = O(1)$, conditioning on the $1 - O(M_0^{-1/2})$ reliability event of Lemma~\ref{lem:binary-rel}(2) and deleting at most $M_0^{-1/2}$ of the messages changes the bound by only $O(M_0^{-1/2}) = o(w^{-1/2})$.
+
+\emph{Substep 2a (Fixed-cutoff mean via histogram transfer):} Define $l_0 = \E_X[L_X \1_{\log L_X \le m_0}]$ and its total mass $p_0 = \int l_0\,dN = \Prob_{Q_X}(\log L_X \le m_0) = r + O(w^{-1/2})$ (by Berry--Esseen and $m_0 = f(w) + O(1)$). We claim
+\begin{equation}\label{eq:l0-rg}
+  \int |l_0 - r g|\,dN = O(w^{-1/2}).
+\end{equation}
+Both sub-probability measures $\mu_1 = l_0\,dN$ and $\mu_2 = p_0 f_w\,dN$ are exchangeable, so $\int |l_0 - p_0 f_w|\,dN$ equals the $\ell^1$ distance between their output histogram laws. Under $\mu_1$, the histogram is $I + A_1$ restricted to an event $E(A_1)$ depending solely on the active histogram $A_1 \sim \mathrm{Mult}(w, Q_1)$, where $I \sim \mathrm{Mult}(n - w, Q_0)$ is independent. Under $\mu_2$, the law is identical to $I + A_2$ on $E(A_1)$ where $A_2 \sim \mathrm{Mult}(w, Q_1)$ is an independent copy. Letting $J \sim \mathrm{Mult}(n-w+1, Q_0)$, the density of $I + e_z$ against $J$ at histogram $k$ is $k_z / ((n-w+1)Q_0(z))$, whose mean absolute deviation from $1$ is at most $\sqrt{\Var(J_z)} / ((n-w+1)Q_0(z)) = O((n-w)^{-1/2})$. Thus any single-count transfer $e_{z_1} - e_{z_2}$ shifts the law of $I$ by $O((n-w)^{-1/2})$ in $\ell^1$. Telescoping along the $\frac{1}{2}\|A_1 - A_2\|_1$ transfers converting $A_1$ to $A_2$ gives
+\begin{equation*}
+  \int |l_0 - p_0 f_w|\,dN \le O\bigl((n-w)^{-1/2}\bigr)\,\E\|A_1 - A_2\|_1 = O(\sqrt{w/n}) = O(w^{-1/2}),
+\end{equation*}
+since $\E\|A_1 - A_2\|_1 = O(\sqrt{w})$ and $w = O(\sqrt{n})$. Combining with $|p_0 - r| = O(w^{-1/2})$ and $\int |f_w - g|\,dN = O(n^{-1/2})$ (Lemma~\ref{lem:sparse-l2}) proves~\eqref{eq:l0-rg}.
+
+\emph{Substep 2b (Adaptive output-dependent cutoff):} For each output $z^n \in \mathcal{Z}^n$, set
+\begin{equation*}
+  d(z^n) = \min\bigl(1,\ \max(w^{-1/2},\ |r g(z^n) - \lambda|)\bigr), \qquad T(z^n) = m_0 + \log d(z^n) \le m_0,
+\end{equation*}
+and let $Y_T(z^n) = M_0^{-1}\sum_{j=1}^{M_0} L_{X_j}(z^n)\1_{\log L_{X_j}(z^n) \le T(z^n)}$ with mean $\mu_T(z^n) = \E[Y_T(z^n)]$. Fix a small constant $\eta_0 > 0$ and let $\mathcal{T}$ be the set of outputs whose empirical letter frequencies all lie within $\eta_0$ of $Q_0$. By Hoeffding's inequality, $N(\mathcal{T}^c) + G_w(\mathcal{T}^c) \le e^{-\Omega(n)}$. For any $z^n \in \mathcal{T}$ and any unit interval $I = [u, u+1)$, write $\alpha_i = 1 + u(z_i)$ and $\bar{\alpha} = n^{-1}\sum_{i=1}^n \alpha_i = 1 + O(\eta_0) \ge 1/2$. Dropping distinctness as in Lemma~\ref{lem:sparse-l2}(3) gives
+\begin{equation*}
+  \E_X\bigl[L_X(z^n)\1_{\log L_X(z^n) \in I}\bigr] \le \frac{n^w}{(n)_w}(\bar{\alpha})^w\,\Prob_{\tilde{Q}_{z^n}^{\otimes w}}\!\left(\sum_{r=1}^w \log\alpha_{I_r} \in I\right) \le C_1 g(z^n)\cdot \frac{C_2}{\sqrt{w}},
+\end{equation*}
+where $\tilde{Q}_{z^n}(i) = \alpha_i/(n\bar{\alpha})$ is a tilted empirical law converging to $Q_1$ as $\eta_0 \to 0$; for small enough $\eta_0$, $\log\alpha_{I_1}$ is bounded on its support with variance at least $W/2 > 0$, so Berry--Esseen gives the $C_2/\sqrt{w}$ unit-interval bound uniformly on $\mathcal{T}$. Summing this bound over the at most $2 + |\log d|$ unit intervals covering $(T, m_0]$, and over the downward intervals $(T - i - 1, T - i]$ with $L_X^2 \le e^{T - i} L_X$ (using $e^T/M_0 = d$), yields for all $z^n \in \mathcal{T}$:
+\begin{equation}\label{eq:adaptive-bounds}
+  0 \le l_0(z^n) - \mu_T(z^n) \le \frac{C_3 g(z^n)(1 + |\log d(z^n)|)}{\sqrt{w}}, \qquad \Var(Y_T(z^n)) \le \frac{C_3 g(z^n) d(z^n)}{\sqrt{w}}.
+\end{equation}
+
+We verify $\int_{\mathcal{T}} g|\log d|\,dN \le \int_0^{\frac{1}{2}\log w} G_w(|rg - \lambda| < e^{-v})\,dv = O(1)$ in both regimes. When $s \in [s_{\min}, s_{\max}]$, $\lambda$ and $r$ are bounded away from $0$ and $\infty$, so for small $u' = e^{-v}$ we have $G_w(|rg-\lambda| < u') = O(u' + n^{-1/2})$ by Lemma~\ref{lem:ref-constraints}(3), integrating to $O(1)$. In the shrinking TV regime ($s \asymp 1/\sqrt{\log n}$, $\lambda = 1$, $r \to a < 1$), once $e^{-v} \le (1-a)/2$, $|r g - 1| < e^{-v}$ forces $\log g \ge c_0 > 0$; Chebyshev's inequality on $\log g$ under $G_w$ (mean $s^2/2 + o(s^2)$, variance $s^2(1+o(1))$) bounds this probability by $O(s^2)$, and $\int_0^{\frac{1}{2}\log w} O(s^2)\,dv = O(s^2\log w) = O(1)$. On $\mathcal{T}^c$,~\eqref{eq:f-le-Cg} gives $|\mu_T - rg| \le (C_1 + 1)g$, contributing $O(G_w(\mathcal{T}^c)) = e^{-\Omega(n)}$. Combining~\eqref{eq:l0-rg} and~\eqref{eq:adaptive-bounds} therefore gives $\int |\mu_T - r g|\,dN = O(w^{-1/2})$.
+
+\emph{Substep 2c (Fluctuation bound):} Write $Y \ge Y_T = \mu_T + \xi$ with $\E[\xi] = 0$, and put $\Delta = \lambda - r g$. Since $u \mapsto (\lambda - u)_+$ is $1$-Lipschitz, $(\lambda - Y)_+ \le (\Delta - \xi)_+ + |\mu_T - r g|$. For any mean-zero $\xi$: if $|\Delta| < w^{-1/2}$, $\E[(\Delta - \xi)_+] - \Delta_+ \le \E|\xi| \le \sqrt{\E\xi^2}$; if $|\Delta| \ge w^{-1/2}$, subtracting the linear part on the side of $0$ containing $\Delta$ yields
+\begin{equation*}
+  \E[(\Delta - \xi)_+] - \Delta_+ \le \E\bigl[|\xi|\1_{|\xi| \ge |\Delta|}\bigr] \le \frac{\E[\xi^2]}{|\Delta|}.
+\end{equation*}
+On $\mathcal{T}$,~\eqref{eq:adaptive-bounds} gives $\sqrt{\E\xi^2} \le \sqrt{C_3 g}/\sqrt{w}$ when $|\Delta| < w^{-1/2}$ (since $d = w^{-1/2}$), and $\E[\xi^2]/|\Delta| \le C_3 g/\sqrt{w}$ when $|\Delta| \ge w^{-1/2}$ (since $d \le |\Delta|$). On $\mathcal{T}^c$, bound $(\lambda - Y)_+ \le \lambda$. Integrating against $N$ (with $\int g\,dN = 1$ and $\int\sqrt{g}\,dN \le 1$) establishes~\eqref{eq:keyless-loss}, and hence~\eqref{eq:keyless-ach}.
+
+\emph{Step 3 (Inversion for Theorem~\ref{thm:keyless-above}):} By~\eqref{eq:H-deriv}, $H(s, a) > H(0, a) = \delta_{\mathrm{fl}}$ for all $s > 0$. If $\delta < \delta_{\mathrm{fl}}$, then~\eqref{eq:keyless-conv} immediately contradicts $M \to \infty$, proving Part~(1). If $\delta > \delta_{\mathrm{fl}}$,~\eqref{eq:keyless-conv} and~\eqref{eq:keyless-ach} first force $x/\sqrt{n} \to A = s_*/\sqrt{\chi}$ (any subsequential limit $A' > A$ gives $H(A'\sqrt{\chi}, a) > \delta$, while any fixed $A' < A$ is achievable via $w = \lfloor A'\sqrt{n}\rfloor$). Writing $y = A\sqrt{n} + \Delta_n$ with $\Delta_n = o(\sqrt{n})$, the first-order Taylor expansion of $H$ at $(s_*, a)$ via~\eqref{eq:H-deriv} first forces $|s_y - s_*| = O(|r_y - a| + n^{-1/4})$, i.e., $\Delta_n = O(n^{1/4}\log n)$. Then $r_y - a = \frac{c}{2\sqrt{A}}\frac{\log n}{n^{1/4}} + O(n^{-1/4})$ and $s_y - s_* = \Delta_n\sqrt{\chi/n}$, with quadratic remainder $O(n^{-1/2}\log^2 n) = o(n^{-1/4})$, giving
+\begin{equation*}
+  H(s_y, r_y) = \delta + a\phi(t_* - s_*)\sqrt{\frac{\chi}{n}}\,\Delta_n - \Phi(t_* - s_*)\frac{c}{2\sqrt{A}}\frac{\log n}{n^{1/4}} + O(n^{-1/4}).
+\end{equation*}
+Setting $H(s_y, r_y) = \delta \pm O(n^{-1/4})$ (matching~\eqref{eq:keyless-conv} and~\eqref{eq:keyless-ach}) solves uniquely for $\Delta_n$ up to $O(n^{1/4})$, and applying $\log M^* = f(x) = D x + O(n^{1/4})$ yields~\eqref{eq:keyless-above}.
+
+\emph{Step 4 (Inversion at the detection floor, Theorem~\ref{thm:tv-floor}):} At $\delta = \delta_{\mathrm{fl}}$,~\eqref{eq:keyless-conv} forces $x = o(\sqrt{n})$, so $s_x \to 0$. For MD, $H(s_x, r_x) = \delta_{\mathrm{fl}} - (1-\alpha)(r_x - a) + a\phi(\Phi^{-1}(1-\alpha)) s_x (1 + o(1))$, so~\eqref{eq:keyless-conv} implies $s_x = x\sqrt{\chi/n} = O((\log x)/\sqrt{x})$, yielding $x = O(n^{1/3}(\log n)^{2/3})$ and Part~(2).
+
+For TV at $\delta = 1 - a$, integrating $H_s$ in~\eqref{eq:H-deriv} from $0$ to $s$ gives $H(s, r) = 1 - r + J(s, r)$, where with $h_r = -\log r$,
+\begin{equation*}
+  J(s, r) = r\int_0^s \phi\!\left(\frac{h_r}{v} - \frac{v}{2}\right) dv = \frac{\sqrt{r}\,h_r}{\sqrt{2\pi}} \int_{h_r/s}^\infty u^{-2}\exp\!\left(-\frac{u^2}{2} - \frac{h_r^2}{8 u^2}\right) du,
+\end{equation*}
+after substituting $u = h_r/v$ (and noting $r e^{h_r/2} = \sqrt{r}$). As $s \downarrow 0$ with $r \to a \in (0, 1)$, $\exp(-h_r^2/(8u^2)) = 1 + O(s^2)$ uniformly on $u \ge z := h_r/s \to \infty$, and integration by parts gives $\int_z^\infty u^{-2} e^{-u^2/2}\,du = z^{-3} e^{-z^2/2}(1 + O(z^{-2}))$. Therefore
+\begin{equation*}
+  J(s, r) = \frac{\sqrt{r}\,s^3}{h_r^2\sqrt{2\pi}} e^{-h_r^2/(2s^2)}(1 + o(1)).
+\end{equation*}
+For any fixed $K \in \R$, let $u_n \sim \frac{\sqrt{2} h}{\sqrt{\chi}}\sqrt{n/\log n}$ be the unique solution (for large $n$) of
+\begin{equation*}
+  F_n(u_n) := \frac{h^2 n}{\chi u_n^2} - \log u_n + 5\log\log u_n = K.
+\end{equation*}
+At $x = u_n$, $s_x \sim h/\sqrt{\log x}$ and $(h_{r_x}^2 - h^2)/s_x^2 = O((\log x)^2/\sqrt{x}) = o(1)$, while $e^{-h^2/(2s_x^2)} = x^{-1/2}(\log x)^{5/2} e^{-K/2}$, so
+\begin{equation*}
+  \frac{J(s_{u_n}, r_{u_n})}{r_{u_n} - a} \longrightarrow \frac{h\sqrt{a}}{c\sqrt{2\pi}} e^{-K/2}.
+\end{equation*}
+Let $K_* = 2\log\frac{h\sqrt{a}}{c\sqrt{2\pi}}$. For any $K > K_*$, $J(s_{u_n}, r_{u_n})/(r_{u_n} - a)$ stays bounded strictly below $1$, and $u_n^{-1/2} = o(r_{u_n} - a)$; thus~\eqref{eq:keyless-ach} applies at $w = \lfloor u_n \rfloor$ (where $s_w \asymp 1/\sqrt{\log n}$) and yields a feasible code with $\log M = f(w) + O(1)$. Conversely, for any $K < K_*$, $J(s_{u_n}, r_{u_n}) - (r_{u_n} - a) \ge \epsilon_0(r_{u_n} - a) \gg u_n^{-1/2}$. Moreover, for all $x > e^2$ we have $r_x' = c(1 - \frac{1}{2}\log x) x^{-3/2} < 0$, so by~\eqref{eq:H-deriv}, $\frac{d}{dx} H(s_x, r_x) = H_s\sqrt{\chi/n} + H_r r_x' > 0$ is strictly positive. Hence every $x \ge u_n$ violates~\eqref{eq:keyless-conv} for large $n$, forcing $x < u_n$. Finally, near $u_n$ we have $|F_n'(u)| = O((\log u)/u)$, so rounding $u_n$ to $\lfloor u_n \rfloor$, the $O(1)$ coding loss, and replacing $x$ by $y = (\log M^*)/D = x + O(\sqrt{x})$ each perturb $F_n$ by $O((\log u_n)/\sqrt{u_n}) = o(1)$. Squeezing $K \to K_*$ from both sides proves~\eqref{eq:tv-floor-refine} and~\eqref{eq:tv-floor-lead}.
+\end{IEEEproof}
+
+\section{Average-Error First-Order Covert Capacity}\label{sec:avg}
+
+We now replace the maximal decoding error criterion with the \emph{average} error probability $\varepsilon \in (0, 1)$ over uniform $(S, M_{\mathrm{msg}})$ on a binary-input DMC ($k = 1$, $P_1 \ll P_0$, $Q_1 \ll Q_0$, $Q_1 \neq Q_0$) with unrestricted secret key size. For $\mu \in (0, 1]$ and $a \ge 0$, define the Gaussian-mixture KL divergence
+\begin{equation}\label{eq:phi-mu-def}
+  \phi_\mu(a) = D\bigl(\mu\Nlaw(a, 1) + (1-\mu)\Nlaw(0, 1)\,\big\|\,\Nlaw(0, 1)\bigr) = \E_{X \sim \Nlaw(0, 1)}\bigl[h(1 - \mu + \mu L_a(X))\bigr],
+\end{equation}
+where $h(t) = t\log t$ and $L_a(x) = e^{a x - a^2/2}$.
+
+\begin{proposition}[Properties of $\phi_\mu$ and Its Inverse $a^*$]\label{prop:phi-mu}
+For every $\mu \in (0, 1]$:
+\begin{enumerate}
+  \item $\phi_\mu$ is continuous and strictly increasing on $[0, \infty)$ with $\phi_\mu(0) = 0$, and satisfies
+  \begin{equation}\label{eq:phi-bracket}
+    \frac{1}{2}\mu^2 a^2 \le \phi_\mu(a) \le \frac{1}{2}\mu a^2,
+  \end{equation}
+  with both inequalities strict whenever $\mu \in (0, 1)$ and $a > 0$.
+  \item Consequently, for every $\delta > 0$, $\phi_\mu(a) = \delta$ has a unique positive root $a^*(\mu, \delta)$, which is jointly continuous in $(\mu, \delta)$, satisfies $a^*(1, \delta) = \sqrt{2\delta}$, and obeys the strict bracket
+  \begin{equation}\label{eq:a-bracket}
+    \sqrt{\frac{2\delta}{\mu}} < a^*(\mu, \delta) < \frac{\sqrt{2\delta}}{\mu} \qquad (0 < \mu < 1,\ \delta > 0).
+  \end{equation}
+  \item For each fixed $\mu \in (0, 1)$, as $\delta \downarrow 0$,
+  \begin{equation}\label{eq:small-delta}
+    \phi_\mu(a) = \frac{1}{2}\mu^2 a^2 + O_\mu(a^4) \quad (a \downarrow 0), \qquad a^*(\mu, \delta) = \frac{\sqrt{2\delta}}{\mu}\bigl(1 + O_\mu(\delta)\bigr).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Since $|h(1 - \mu + \mu L_a)| \le e^{-1} + (1 + L_a)^2$ and $\E[L_a^2] = e^{a^2}$, dominated convergence gives joint continuity of $\phi_\mu(a)$. The upper bound in~\eqref{eq:phi-bracket} follows from convexity of KL along the segment from $\Nlaw(0,1)$ to $\Nlaw(a,1)$ (strict for $0 < \mu < 1, a > 0$ by strict convexity of $h$). The lower bound follows from Donsker--Varadhan with $f(x) = t x$: $\phi_\mu(a) \ge \sup_t (\mu a t - t^2/2) = \mu^2 a^2/2$ (strict because the mixture density $1 - \mu + \mu L_a$ is not proportional to $e^{tx}$ for $0 < \mu < 1, a > 0$). Differentiating under the integral sign (justified by $|\partial_a h(1-\mu+\mu L_a)| \le C(|x|+a)(1 + |x|a + a^2)L_a$) and changing measure $L_a\,d\Nlaw(0,1) = d\Nlaw(a,1)$ yields $\phi_\mu'(a) = \mu\E_{Y\sim\Nlaw(0,1)}[\psi_a(Y + a) Y]$ where $\psi_a(x) = 1 + \log(1-\mu+\mu L_a(x))$. Since $|\psi_a'(x)| = \frac{\mu a L_a(x)}{1-\mu+\mu L_a(x)} \le a$ is bounded and strictly positive for $a > 0$, Stein's identity gives $\phi_\mu'(a) = \mu\E[\psi_a'(Y + a)] > 0$. This proves~(1) and~(2).
+
+For~(3), set $k_4(u) = (1+u)\log(1+u) - u - \frac{1}{2}u^2 + \frac{1}{6}u^3$. Then $k_4(0) = k_4'(0) = k_4''(0) = k_4'''(0) = 0$ and $k_4^{(4)}(u) = 2(1+u)^{-3}$. Since $u = \mu(L_a - 1) \ge -\mu > -1$ everywhere, Taylor's theorem yields $0 \le k_4(u) \le \frac{u^4}{12(1-\mu)^3}$ on $[-\mu, \infty)$. Taking expectations using $\E[L_a^m] = e^{\binom{m}{2}a^2}$ gives $\E[u] = 0$, $\frac{1}{2}\E[u^2] = \frac{1}{2}\mu^2(e^{a^2} - 1) = \frac{1}{2}\mu^2 a^2 + O(a^4)$, $-\frac{1}{6}\E[u^3] = -\frac{1}{6}\mu^3(e^{3a^2} - 3e^{a^2} + 2) = O(a^4)$, and $\E[u^4] = \mu^4(e^{6a^2} - 4e^{3a^2} + 6e^{a^2} - 3) = O(a^4)$. Hence $\phi_\mu(a) = \frac{1}{2}\mu^2 a^2 + O_\mu(a^4)$, and inverting at $\phi_\mu(a^*) = \delta$ proves~\eqref{eq:small-delta}.
+\end{IEEEproof}
+
+\begin{theorem}[Average-Error First-Order Covert Capacity]\label{thm:avg-error}
+Consider a binary-input DMC with $P_1 \ll P_0$, $Q_1 \ll Q_0$, $Q_1 \neq Q_0$, and average decoding error $\varepsilon \in (0, 1)$, with unrestricted key size.
+\begin{enumerate}
+  \item Under KL covertness $D(R \| N) \le \delta$ ($\delta > 0$), if $D > 0$, then
+  \begin{equation}\label{eq:avg-kl-cap}
+    \lim_{n \to \infty} \frac{\log M^*_{\mathrm{avg}}(n, \varepsilon, \delta)}{\sqrt{n}} = \frac{D}{\sqrt{\chi}}\, a^*(1 - \varepsilon, \delta).
+  \end{equation}
+  (If $D = 0$, then $M^*_{\mathrm{avg}} \le (1-\varepsilon)^{-1}$.)
+  \item Under TV covertness $\TV(R, N) \le \delta$ with $\delta > 1 - \varepsilon$ and $D > 0$, the square-root law fails: there exists $c > 0$ such that $\log M^*_{\mathrm{avg}} \ge c n$ for all sufficiently large $n$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:avg-bracket} illustrates $a^*(1-\varepsilon, \delta)$ at $\delta = 1$ against the DMC analogues $\sqrt{2\delta/(1-\varepsilon)}$ and $\sqrt{2\delta}/(1-\varepsilon)$ of the non-matching AWGN bounds of Bouette, Luzzi, and Bloch~\cite{BouetteLuzziBloch25}, showing that the exact constant lies strictly between both endpoints. By Proposition~\ref{prop:phi-mu}(3), in the stringent covertness limit $\delta \downarrow 0$ the average-error capacity converges to $(1 - \varepsilon)^{-1}$ times the maximal-error capacity.
+
+\begin{table}[t]
+\centering
+\caption{Exact Average-Error Factor $a^*(1-\varepsilon, \delta)$ vs.\ Elementary Brackets at $\delta = 1$ (Numerical Illustration, Values Rounded to Four Decimal Places)}
+\label{tab:avg-bracket}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\varepsilon$ & Lower bound $\sqrt{2\delta/(1-\varepsilon)}$ & Exact $a^*(1-\varepsilon, 1)$ & Upper bound $\sqrt{2\delta}/(1-\varepsilon)$ \\
+\midrule
+$0.1$ & $1.4907$ & $1.5602$ & $1.5713$ \\
+$0.5$ & $2.0000$ & $2.3820$ & $2.8284$ \\
+$0.9$ & $4.4721$ & $5.1322$ & $14.1421$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:avg-error}]
+\emph{Part~(1), Converse:} If $D = 0$, then $P_1 = P_0$ and the success probabilities at each key sum to at most $1$, so $M(1-\varepsilon) \le 1$. Assume $D > 0$ and $\log M \ge L\sqrt{n}$ along a subsequence, and set $a_0 = \sqrt{\chi}\,L/D$. Fix $\eta \in (0, 1-\varepsilon)$ and $\kappa > 0$ small enough that $\mu := 1 - \varepsilon/(1-\eta) - \kappa > 0$. Call a key-message pair $(s, m)$ \emph{good} if its decoding success probability is at least $\eta$. By Markov's inequality on the average error, the fraction of good pairs is at least $1 - \varepsilon/(1-\eta)$. Within each key $s$, partition the good messages by weight $w$. If $J$ good messages of key $s$ share weight $w$, Chebyshev's inequality on Bob's log-likelihood $\Lambda_x$ (mean $w D$, variance $w V$) gives $P_x(\Lambda_x > \gamma) \le \eta/2$ for $\gamma = w D + \sqrt{2 w V/\eta}$; changing measure on $\mathcal{D}_{s,m} \cap \{\Lambda_x \le \gamma\}$ and summing over the $J$ disjoint regions yields $\log J \le w D + \sqrt{2 w V/\eta} + \log(2/\eta)$. Call good pairs in weight classes of size at least $M/(n+1)^3$ \emph{retained}. At most a fraction $(n+1)^{-2}$ of pairs are good but non-retained, so for large $n$ the fraction $\mu_n'$ of retained good pairs satisfies $\mu_n' \ge \mu$, and every retained good pair satisfies $a_m := w\sqrt{\chi/n} \ge a_0 - o(1)$.
+
+Fix any $a_1 \in (0, a_0)$ and define the test function $\psi(x) = \log(1 - \mu + \mu L_{a_1}(x))$, which is convex (log-sum-exp of affine functions), nondecreasing, $a_1$-Lipschitz, and bounded below by $\log(1-\mu)$. Let $S_n = \sum_{i=1}^n u(Z_i)/\sqrt{n\chi}$. By Donsker--Varadhan,
+\begin{equation*}
+  \delta \ge D(R \| N) \ge \E_R[\psi(S_n)] - \log \E_N\bigl[e^{\psi(S_n)}\bigr].
+\end{equation*}
+Because $u$ is bounded with $\E_{Q_0}[u] = 0$ and $\E_{Q_0}[u^2] = \chi$, we have $\E_N[e^{\psi(S_n)}] = 1 - \mu + \mu e^{-a_1^2/2}(\E_{Q_0}[e^{a_1 u/\sqrt{n\chi}}])^n \to 1$, so the log-normalization vanishes.
+
+Fix any codeword of weight $w$ and split $S_n = T_0 + A$ into independent innocent ($n-w$ terms) and active ($w$ terms) parts, with $\E[A] = a_m \ge 0$. By Jensen's inequality in $A$ and monotonicity of $\psi$, $\E[\psi(S_n)] \ge \E[\psi(T_0 + a_m)] \ge \E[\psi(T_0 + c)]$ for any $c \le a_m$. If $w \le n^{3/4}$, coupling $T_0$ with the full null sum $T_0'$ gives $\E|T_0 - T_0'| \le \sqrt{w/n} \le n^{-1/8}$, and since $W_1(T_0', \Nlaw(0,1)) \to 0$ and $\psi$ is $a_1$-Lipschitz, $\E[\psi(T_0 + c)] = \E_{\Nlaw(c,1)}[\psi] + o(1)$ uniformly in $c$ and $w \le n^{3/4}$. If $w > n^{3/4}$, then $a_m \ge \sqrt{\chi}\,n^{1/4}$ and $\Var(T_0) \le 1$, so Chebyshev gives $\Prob(T_0 \ge -a_m/2) \ge 1 - 4/a_m^2$ and $\E[\psi(T_0 + a_m)] \ge \psi(a_m/2)(1 - 4/a_m^2) + \log(1-\mu) \to +\infty$ uniformly. Consequently, $\E[\psi(S_n)] \ge \E_{\Nlaw(a_1,1)}[\psi] - o(1)$ on every retained good pair (for large $n$, since $a_m \ge a_1$) and $\E[\psi(S_n)] \ge \E_{\Nlaw(0,1)}[\psi] - o(1)$ on every pair. Averaging over $(s, m)$ and using $\mu_n' \ge \mu$ and $\E_{\Nlaw(a_1,1)}[\psi] \ge \E_{\Nlaw(0,1)}[\psi]$ yields
+\begin{equation*}
+  \delta \ge \mu\,\E_{\Nlaw(a_1,1)}[\psi] + (1-\mu)\,\E_{\Nlaw(0,1)}[\psi] - o(1) = \phi_\mu(a_1) - o(1).
+\end{equation*}
+Hence $a_1 \le a^*(\mu, \delta)$. Letting $a_1 \uparrow a_0$ and then $\kappa, \eta \downarrow 0$, continuity of $a^*$ gives $a_0 \le a^*(1-\varepsilon, \delta)$.
+
+\emph{Part~(1), Achievability:} Fix $\varepsilon' \in (0, \varepsilon)$, put $\mu = (1-\varepsilon)/(1-\varepsilon') \in (0, 1)$, fix $a \in (0, a^*(\mu, \delta))$ so that $\phi_\mu(a) < \delta$, and set $w = \lfloor a\sqrt{n/\chi} \rfloor$. By Lemma~\ref{lem:binary-rel}(2), there exists a weight-$w$ code of size $M_1$ with maximal error at most $\varepsilon'$ and $\log M_1 = w D + O(\sqrt{w})$. Augment it with $N_{\mathrm{pad}} = \lfloor M_1(1-\mu)/\mu \rfloor$ dummy messages mapped to the all-innocent word $0^n$ (always declared errors), and apply a shared uniform coordinate permutation key ($K = n!$). Then $\mu_n := M_1 / (M_1 + N_{\mathrm{pad}}) \ge \mu$ with $\mu_n \to \mu$, so the average error is at most $\mu_n\varepsilon' + 1 - \mu_n \le 1 - \mu(1-\varepsilon') = \varepsilon$.
+
+The exact induced warden law is $R = \mu_n F_w + (1 - \mu_n) N$, with density $1 - \mu_n + \mu_n f_w$ against $N$. By Lemma~\ref{lem:sparse-l2}(1) and~\eqref{eq:xlogx-cont}, replacing $f_w$ by $g_w$ changes $D(R\|N) = \E_N[h(1-\mu_n+\mu_n f_w)]$ by $O(n^{-3/8})$. Under $N$, $\log g_w \xrightarrow{d} \Nlaw(-a^2/2, a^2)$ (Lemma~\ref{lem:ref-constraints}). Moreover, $|h(1-\mu_n+\mu_n g_w)| \le e^{-1} + (1 + g_w)^2$ and $\E_N[g_w^3] = (1 + 3 q^2 \chi + O(q^3))^n \to e^{3a^2} < \infty$, so $\{h(1-\mu_n+\mu_n g_w)\}$ is uniformly integrable. Therefore $D(R\|N) \to \phi_\mu(a) < \delta$, ensuring KL covertness for large $n$. Since $\log(M_1 + N_{\mathrm{pad}}) \ge \log M_1 = (a D/\sqrt{\chi})\sqrt{n} + O(n^{1/4})$, letting $a \uparrow a^*(\mu, \delta)$ and $\varepsilon' \downarrow 0$ proves~\eqref{eq:avg-kl-cap}.
+
+\emph{Part~(2):} Suppose $\delta > 1 - \varepsilon$ and $D > 0$ (so $P_1 \neq P_0$ and Bob's channel capacity $C(W_{Y|X}) > 0$). Choose $\mu \in (1-\varepsilon, \delta)$ with $\mu < 1$, pick $\varepsilon'' \in (0, 1)$ satisfying $\mu\varepsilon'' + 1 - \mu \le \varepsilon$, and fix $r \in (0, C(W_{Y|X}))$. Take an ordinary maximal-error channel code of size $M_1 = \lfloor e^{rn} \rfloor$ and error at most $\varepsilon''$, and pad it with $\lfloor M_1(1-\mu)/\mu \rfloor$ all-innocent words (with $K = 1$). Then the average error is at most $\varepsilon$, while $\TV(R, N) = \TV(\mu_n R_1 + (1-\mu_n)N, N) = \mu_n \TV(R_1, N) \le \mu_n \to \mu < \delta$, giving $\log M^*_{\mathrm{avg}} \ge r n$ for all large $n$.
+\end{IEEEproof}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a comprehensive higher-order asymptotic theory for square-root-law covert communication over discrete memoryless channels, resolving the multi-input second-order dispersion across KL, TV, and missed detection, sharpening binary asymptotics to $O(1)$ across all three metrics, mapping the equal-divergence key-length and keyless phase transitions, and determining the exact average-error first-order capacity under KL covertness.
+
+Several compelling problems remain open for future investigation:
+\begin{enumerate}
+  \item \emph{Exact scaling at the MD detection floor:} Theorem~\ref{thm:tv-floor}(2) gives the upper bound $\log M^* = O(n^{1/3}(\log n)^{2/3})$ at $\delta = (1-\alpha)(1-a)$, whereas our adaptive-cutoff analysis loses a factor of $\log(1/s)$ because $\lambda/r \to 1$ as $s \downarrow 0$. Determining the exact scaling exponent and constant at the MD floor remains open.
+  \item \emph{Nonbinary keyless phase transitions:} Extending Theorems~\ref{thm:key-equal}--\ref{thm:tv-floor} to $|\mathcal{X}| \ge 3$ when multiple active compositions achieve $e\cdot b = L$ on the optimal face $F_s$ requires tracking competing warden log-likelihood spectra across $F_s$.
+  \item \emph{Average error under TV for $\delta \le 1 - \varepsilon$ and second-order average-error asymptotics:} Theorem~\ref{thm:avg-error}(2) shows that TV covertness breaks the square-root law when $\delta > 1 - \varepsilon$, leaving open the exact first-order constant for $\delta \le 1 - \varepsilon$, the $n^{1/4}$ second-order expansion under average error, and whether the Gaussian-mixture formula~\eqref{eq:avg-kl-cap} extends to AWGN channels where variable input amplitudes are available~\cite{BouetteLuzziBloch25}.
+  \item \emph{Formal verification:} Mechanizing a reusable Berry--Esseen theorem and the constant-composition proofs of Sections~\ref{sec:engine}--\ref{sec:avg} in Lean~4 would bring these finite-blocklength covertness laws under full machine-checked certification.
+\end{enumerate}
+
+\appendices
+
+\section{Reference-Law Asymptotics}\label{app:ref-laws}
+
+\begin{lemma}[Gaussian Reference Estimates for Sparse Product Laws]\label{lem:ref-constraints}
+Consider a finite-input warden channel with $Q_i \ll Q_0$, active counts $m = (m_1, \dots, m_k)$ of total weight $w = \sum_i m_i = O(\sqrt{n})$, product law $G_m = \bar{Q}^{\otimes n}$ where $\bar{Q} = Q_0(1 + Um/n)$, density $g_m = dG_m/dN$, and $r_n = \|Um/\sqrt{n}\|$.
+\begin{enumerate}
+  \item \emph{(KL)} $D(G_m \| N) = \frac{1}{2} r_n^2 + O(n^{-1/2})$.
+  \item \emph{(TV and MD for bounded $r_n$)} Uniformly when $r_n$ lies in a compact subinterval $[r_{\min}, r_{\max}] \subset (0, \infty)$,
+  \begin{align*}
+    \TV(G_m, N) &= 2\Phi(r_n / 2) - 1 + O(n^{-1/2}), \\
+    \beta_\alpha(N, G_m) &= \Phi\bigl(\Phi^{-1}(1 - \alpha) - r_n\bigr) + O(n^{-1/2}),
+  \end{align*}
+  where $\beta_\alpha$ allows randomized Neyman--Pearson tests.
+  \item \emph{(Uniform log-density CDF for shrinking $r_n$)} For $k = 1$ with $s = w\sqrt{\chi/n} > 0$ bounded above (including $s \to 0$ with $s \sqrt{n} \to \infty$), uniformly over all $u \in \R$ (and left limits),
+  \begin{align*}
+    N(\log g_w \le s u - s^2/2) &= \Phi(u) + O(n^{-1/2}), \\
+    G_w(\log g_w \le s u - s^2/2) &= \Phi(u - s) + O(n^{-1/2}),
+  \end{align*}
+  whenever $|u| s = O(1)$ (or for fixed $u$).
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Write $v(z) = (Um)(z)/\sqrt{n} \in H$, so $\|v\| = r_n$, $\|v\|_\infty = O(w/\sqrt{n}) = O(1)$, and $\log g_m(Z^n) = \sum_{i=1}^n \log(1 + n^{-1/2} v(Z_i))$. Expanding $\log(1 + t) = t - \frac{1}{2} t^2 + O(|t|^3)$ for $|t| \le 1/2$ and using $\E_{Q_0}[v] = 0$, $\E_{Q_0}[v^2] = r_n^2$ gives:
+\begin{itemize}
+  \item Under $N$: $\E_N[\log g_m] = -\frac{1}{2}r_n^2 + O(r_n^3/\sqrt{n})$ (for $k=1$, $\|v\|_\infty = O(s)$) and $O(n^{-1/2})$ in general; $\Var_N(\log g_m) = r_n^2 + O(r_n^3/\sqrt{n})$; sum of centered third absolute moments $O(r_n^3/\sqrt{n})$ (or $O(n^{-1/2})$ in general).
+  \item Under $G_m$: multiplying by $(1 + n^{-1/2} v)$ gives $\E_{G_m}[\log g_m] = D(G_m \| N) = \frac{1}{2}r_n^2 + O(r_n^3/\sqrt{n})$ (proving~(1)), $\Var_{G_m}(\log g_m) = r_n^2 + O(r_n^3/\sqrt{n})$, and third-moment sum $O(r_n^3/\sqrt{n})$.
+\end{itemize}
+For~(3) ($k = 1$, $r_n = s$), Berry--Esseen therefore yields CDF error $O((s^3/\sqrt{n})/s^3) = O(n^{-1/2})$ uniformly for both $N$ and $G_w$ (and for left limits by continuity of $\Phi$). The standardized argument under $N$ is $\frac{su + O(s^3/\sqrt{n})}{s(1 + O(s/\sqrt{n}))} = u + O((s^2 + |u|s)/\sqrt{n})$; since $|u|s = O(1)$ and $s = O(1)$, the shift is $O(n^{-1/2})$, changing $\Phi$ by $O(n^{-1/2})$. The identical calculation holds under $G_w$ around $u - s$. For~(2), $\TV(G_m, N) = G_m(\log g_m > 0) - N(\log g_m > 0) = \Phi(r_n/2) - \Phi(-r_n/2) + O(n^{-1/2}) = 2\Phi(r_n/2) - 1 + O(n^{-1/2})$. For MD, the Neyman--Pearson test rejects above a threshold $\gamma_n$ with possible tie randomization at $\gamma_n$; bracketing $\alpha$ between the left and right tail probabilities under $N$ gives $\gamma_n = -r_n^2/2 + r_n\Phi^{-1}(1-\alpha) + O(n^{-1/2})$, and evaluating the left and right CDFs under $G_m$ at $\gamma_n$ bounds tie mass by $O(n^{-1/2})$ and yields $\beta_\alpha(N, G_m) = \Phi(\Phi^{-1}(1-\alpha) - r_n) + O(n^{-1/2})$.
+\end{IEEEproof}
+
+\section{Proof of Equal-Divergence Key-Length Scaling}\label{app:md-kl}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:key-equal}]
+Put $w_* = A_0\sqrt{n}$, $z_\varepsilon = \Phi^{-1}(\varepsilon)$, and $b_n = n^a + \log n$ for $a \in [0, 1/4)$ (for $a = 1/4$, write $\log M_n \ge m_n^\star - \eta_n n^{1/4}$ with $\eta_n \to 0$ and take $b_n = \max(\eta_n n^{1/4}, \log n) = o(n^{1/4})$).
+
+\emph{Step 1 (Weight concentration for Parts~1--2):} Partitioning each key's messages by weight as in~\eqref{eq:per-type}, all messages in \emph{retained} weight classes (size at least $M_n / (n+1)^3$, total probability at least $1 - (n+1)^{-2}$) satisfy $\log M_n \le w D + z_\varepsilon\sqrt{w V} + O(\log n)$. Inverting $w \mapsto w D + z_\varepsilon\sqrt{w V}$ against $\log M_n \ge m_n^\star - O(b_n)$ forces $w \ge w_* - O(b_n)$ uniformly on all retained words. For TV and MD, applying the score test $G_n = \{S > t_n\}$ (with $t_n = s_0/2$ for TV and $t_n = \Phi^{-1}(1-\alpha) + C/\sqrt{n}$ chosen so $N(G_n) \le \alpha - n^{-2}$ for MD, target power $\pi_* = \Phi(s_0 - t)$) gives $R_n(G_n) \le \pi_* + O(n^{-1/2})$ (TV) or $\le \pi_*$ (MD), while every retained word has power at least $\pi_* - O(b_n/\sqrt{n})$. Hence $W_{\mathrm{cw}}/\sqrt{n} \to A_0$ in probability. For KL,~\eqref{eq:kl-split} with $\bar{w} = \E[W_{\mathrm{cw}}]$ and $Q_* = Q_0(1 + \bar{w}u/n)$ yields $\bar{w} \le w_* + O(1)$, while $w \ge w_* - O(b_n)$ on retained words gives $\bar{w} \ge w_* - O(b_n)$, whence $W_{\mathrm{cw}}/\sqrt{n} \to A_0$ in probability and
+\begin{equation}\label{eq:kl-residual}
+  D(R_n \| Q_*^{\otimes n}) = D(R_n \| N) - n D(Q_* \| Q_0) = O(b_n / \sqrt{n}).
+\end{equation}
+
+\emph{Step 2 (Moderate-deviation key converse):} Suppose $W > 0$ and, on a subsequence, $\log K_n \le (c' + o(1))\sqrt{A_0 W}\,n^{1/4}\sqrt{\log n}$ with $0 < c' < c_a$. Fix $c \in (c', c_a)$ and set
+\begin{equation*}
+  T_n = \bigcup_{s=1}^{K_n} \bigcup_{m=1}^{M_n} \bigl\{\ell_{f_s(m)} > \log(M_n K_n) + d_n\bigr\},
+\end{equation*}
+so $N(T_n) \le e^{-d_n}$ by Markov and the union bound. On every retained word with $w \le 2w_*$,~\eqref{eq:per-type} gives $\log M_n - w D \le O(n^{1/4})$ while $w \ge w_* - O(b_n) = (1 - o(1))A_0\sqrt{n}$, so whenever $d_n = o(n^{1/4}\sqrt{\log n})$, the threshold satisfies $\log(M_n K_n) + d_n \le w D + c\sqrt{w W \log n}$ for all large $n$. To lower-bound $\Prob_x(\ell_x > w D + c\sqrt{w W \log n})$ uniformly over $w \in [w_*/2, 2w_*]$, tilt $Q_1$ exponentially by $\theta > 0$ so that the tilted mean of $\ell_x$ equals $w D + \sqrt{w W}(c\sqrt{\log n} + 2)$ (giving $\theta = c\sqrt{\log n/(w W)} + O(1/\sqrt{w})$). By Berry--Esseen under the tilted law, the interval of width two tilted standard deviations centered at the tilted mean lies above the threshold and has probability bounded below by a positive constant. Undoing the tilt costs $\exp(-\frac{1}{2}c^2\log n - O(\sqrt{\log n}) - O((\log n)^{3/2}/\sqrt{w})) = n^{-c^2/2 + o(1)}$, uniformly.
+
+For TV and MD, take $d_n = 3\log n$ and form the deterministic test $G_n \cup T_n$. For any retained word with $w \le 2w_*$, the active score $|S_{\mathrm{act}}| \le 2 A_0 \|u\|_\infty/\sqrt{\chi} = O(1)$ is deterministically bounded, while the independent innocent score $S_{\mathrm{inn}}$ lies below $t - 2 A_0\|u\|_\infty/\sqrt{\chi}$ with probability bounded away from zero. Thus $Q_x(T_n \setminus G_n) \ge \Omega(1)\cdot n^{-c^2/2 + o(1)}$ uniformly on retained words with $w \le 2w_*$ (probability $1 - o(1)$). Since $N(T_n) \le n^{-3}$, $G_n \cup T_n$ remains an admissible size-$\alpha$ test for MD and adds $n^{-c^2/2 + o(1)}$ to power over the baseline $\pi_* - O(b_n/\sqrt{n})$. Because $c^2/2 < 1/2 - a$, this contradicts TV and MD covertness.
+
+For KL, take $d_n = n^{1/4}/\log n$ and set $A_n = T_n \cap \{\sum_{i=1}^n u(Z_i) \le \sqrt{n}\log n\}$. By Hoeffding's inequality, the second event drops superpolynomially small mass under every word of weight $w \le 2w_*$, so $p_n := R_n(A_n) \ge n^{-c^2/2 + o(1)}$. Meanwhile $dQ_*^{\otimes n}/dN \le \exp((\bar{w}/n)\sum_i u(Z_i)) \le e^{O(\log n)}$ on $A_n$, so $q_n := Q_*^{\otimes n}(A_n) \le \exp(-d_n + O(\log n))$. By binary data processing for KL and $h_2(p) \le p(1 + \log(1/p))$,
+\begin{equation*}
+  D(R_n \| Q_*^{\otimes n}) \ge p_n\log(1/q_n) - h_2(p_n) \ge p_n\bigl(d_n - O(\log n)\bigr) = n^{1/4 - c^2/2 + o(1)}.
+\end{equation*}
+Since $c^2/2 < 3/4 - a$, we have $1/4 - c^2/2 > a - 1/2$, contradicting~\eqref{eq:kl-residual}.
+
+If $W = 0$, then $\ell_x = w D$ a.s.\ under $Q_x$. By~\eqref{eq:per-type} and $W_{\mathrm{cw}}/\sqrt{n} \to A_0$, we have $w D - \log M_n \ge -z_\varepsilon\sqrt{A_0 V}\,n^{1/4} - o(n^{1/4})$ on an event of probability $1 - o(1)$. Whenever $-z_\varepsilon\sqrt{A_0 V} = \sqrt{A_0 V}\,\Phi^{-1}(1-\varepsilon) > 0$ and $\log K_n$ falls below this coefficient by a fixed margin, each such word has $Q_x(\ell_x > \log(M_n K_n) + d_n) = 1$, producing the same contradictions and proving the converse of Part~(2).
+
+\emph{Step 3 (Achievability for Parts~1--2):} Fix $c > c_a$. Choose $w = \lfloor w_* - n^a \rfloor$ for $a \in (0, 1/4)$, $w = \lfloor w_* - \log n \rfloor$ for $a = 0$, and $w = \lfloor w_* - n^{1/4 - \eta} \rfloor$ for $a = 1/4$ (with $\eta > 0$ smaller than the polynomial margin below). Draw $M_0$ i.i.d.\ uniform weight-$w$ words at each of $K_0$ keys, with threshold decoding and $M_0 = \lfloor e^\gamma n^{-13} \rfloor$ ($\log M_0 = w D + z_\varepsilon\sqrt{w V} - O(\log n)$) as in Theorem~\ref{thm:multi-input}, and take the smallest integer $K_0 \ge 1$ such that $\log L \ge w D + c\sqrt{w W \log n}$ where $L = M_0 K_0$. For TV and MD, truncate each warden density above $e^{B_n}$ with $B_n = w D + c'\sqrt{w W\log n}$ ($c_a < c' < c$); Chernoff tilting bounds the deleted mass by $p \le n^{-c'^2/2 + o(1)}$ and the truncated $L^2(N)$ variance gives $\E[\TV(R_{\mathcal{C}}, F_w)] \le p + \frac{1}{2}\sqrt{e^{B_n}/L} = o(n^{a - 1/2})$ by a polynomial margin.
+
+For KL, symmetry among the $L$ i.i.d.\ codewords and Jensen's inequality conditioned on $(X_1, Z^n)$ yield
+\begin{equation}\label{eq:kl-jensen}
+  \E[D(R_{\mathcal{C}} \| G_w)] \le D(F_w \| G_w) + \E_{X, Z}\!\left[\log\!\left(1 + \frac{e^{\ell_X(Z)}}{L f_w(Z)}\right)\right].
+\end{equation}
+By Lemma~\ref{lem:sparse-l2}(3), $D(F_w \| G_w) \le n^{-1 + o(1)}$. Write $\bar{r} = n^{-1}\sum_{i=1}^n (1 + u(Z_i))$. Whenever $\bar{r} \ge 1/2$, sampling indices i.i.d.\ with weights $(1+u(Z_i))/(n\bar{r}) = O(1/n)$ hits distinct indices in $w = O(\sqrt{n})$ draws with probability at least $\prod_{j=0}^{w-1}(1 - C j/n) \ge c_f > 0$, giving $f_w(Z) \ge c_f (\bar{r})^w$. On $\{\bar{r} \ge 1 - \log n / \sqrt{n}\}$, this gives $f_w(Z) \ge n^{-C_1}$; on the complement (whose probability under $Q_X$ is $e^{-\Omega(\log^2 n)}$ by Hoeffding), $e^{\ell_X}/f_w \le \binom{n}{w} \le 2^n$, contributing $O(n e^{-\Omega(\log^2 n)})$. Applying $\log(1 + e^v) \le \theta^{-1} e^{\theta v}$ with $\theta = c\sqrt{\log n / (w W)} \in (0, 1]$ and expanding the bounded-summand MGF $\log\E[e^{\theta(\ell_X - w D)}] = \frac{1}{2}w W \theta^2 + O(w\theta^3)$ bounds the expectation in~\eqref{eq:kl-jensen} by $n^{1/4 - c^2/2 + o(1)}$, which is $o(n^{a - 1/2})$ by a polynomial margin. Letting $Q_q = Q_0(1 + (w/n)u)$ be the exact coordinate-averaged single-letter marginal of every weight-$w$ codebook (so $G_w = Q_q^{\otimes n}$), we have $D(R_{\mathcal{C}} \| N) = n D(Q_q \| Q_0) + D(R_{\mathcal{C}} \| G_w)$ and $n D(Q_q \| Q_0) \le \delta - \Omega((w_* - w)/\sqrt{n})$; Markov's inequality and the inverse-polynomial expurgation of Theorem~\ref{thm:multi-input} (which changes TV by $O(n^{-4})$ and KL by $O(n^{-3}\log n)$) produce a feasible code. Sending $c \downarrow c_a$ via a diagonal sequence proves Part~(1). When $W = 0$, taking $w = \lfloor w_* - \log n \rfloor$ and $\log L \ge w D + C_2\log n$ gives zero truncation loss and negligible variance/KL error in~\eqref{eq:kl-jensen}, yielding Part~(2).
+
+\emph{Step 4 (Part~3):} At each key, at least $3/4$ of the decoding regions satisfy $P_0^{\otimes n}(\mathcal{D}_{s,m}) \le 4/M_n$. By~\eqref{eq:cell-mass}, every such message of weight $w$ obeys $\log M_n \le f(w \vee 1) + O(1)$, independent of $n$. Setting $m = \log M_n \to \infty$, all these weights satisfy $w \ge m/D - O(\sqrt{m})$. Taking $d_m = \sqrt{m}/\log m$, if $\log K_n \le (c' + o(1))\sqrt{(W/D) m\log m}$ with $c' < 1$, then for any $c \in (c', 1)$ the standardized threshold $(\log(M_n K_n) + d_m - w D)/\sqrt{w W}$ is at most $c\sqrt{\log m}$ uniformly for all $w \ge m/D - O(\sqrt{m})$. Hence the tilted lower bound (or Berry--Esseen, giving probability $\frac{1}{2} + O(w^{-1/2})$, whenever the threshold is $\le 0$) gives $Q_x(\ell_x > \log(M_n K_n) + d_m) \ge m^{-c^2/2 + o(1)}$ uniformly. Letting $T_n = \bigcup_{s,m}\{\ell_{f_s(m)} > \log(M_n K_n) + d_m\}$, we have $p_n = R_n(T_n) \ge \frac{3}{4} m^{-c^2/2 + o(1)}$ and $N(T_n) \le e^{-d_m}$. Binary DPI gives $D(R_n \| N) \ge p_n d_m - h_2(p_n) = m^{1/2 - c^2/2 + o(1)} \to \infty$, contradicting $D(R_n \| N) \le \delta$ and proving~\eqref{eq:global-kl-key}. For $\log M_n = L_0\sqrt{n} + O(n^{1/4})$ with $0 < L_0 < A_0 D$,~\eqref{eq:global-kl-key} gives the lower coefficient $\sqrt{L_0 W/(2D)}$, and repeating Step~3 at $w = \lfloor (L_0/D)\sqrt{n} \rfloor$ (where $n D(Q_q \| Q_0)$ leaves constant positive KL slack) achieves~\eqref{eq:kl-jensen} $\to 0$ for every $c > 1/\sqrt{2}$ in the $\sqrt{w W\log n}$ normalization, matching $\sqrt{L_0 W/(2D)}$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction and cross-checked by an independent adversarial AI referee agent; no separate human peer review was performed. The results in this draft are supported by analytical proofs and exact rational checks of finite-blocklength identities, and remain awaiting formal Lean~4 verification. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

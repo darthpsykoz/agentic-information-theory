@@ -1,22 +1,23 @@
 ---
 paper: compound-wiretap-single-letter-disproof
 editorial_status: t-it-ready
-accepted: 2026-12-03
+verified: 2026-12-07
 paper_type: note
-target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
+human_contributors: []
+target_venue: "Note Preprint"
 category: security-privacy
-review_rounds: 3
-last_reviewed: 2026-12-04
-verdict_summary: "Accepted as a Correspondence: both one-use LKPS rates of the two-bit selector are zero while its regularized secrecy capacity is exactly one half bit per use (Lean), read operationally through the audited Bjelakovic-Boche-Sommerfeld coding theorem; to our literature search, the first explicit gap driven by eavesdropper uncertainty alone, complementing Chia-El Gamal."
-next_steps: "Binding: coordinator independently replays lake build, leanchecker and #print axioms on the PaperProofs umbrella, its six Selector support modules and the Solutions module. Optional: Lean proof of the odd-length padding and of the three-input alternating-slot example."
-tags: [compound-wiretap, strong-secrecy, multiletter, channel-prefixing, verified-counterexample]
+review_rounds: 4
+last_reviewed: 2026-12-07
+verdict_summary: "Verified Note Preprint (Round 4, 2026-12-07): both one-use LKPS rates of the two-bit selector are zero while its regularized secrecy capacity is exactly 1/2 bit per use (Lean), and a new per-tag-pattern converse proves A_n(W) <= E[min(K_n, n-K_n)] < n/2 (Lean), so no finite blocklength attains capacity; 4-axis scores 5/3/3/4."
+next_steps: "Verified; coordinator Lean 4 build, standard-axiom guard, and leanchecker replay verified across both CompoundWiretapSingleLetterDisproof and CompoundWiretapFiniteLetter (2026-12-07). Optional future work: Lean formalization of the odd-length padding and Remark 1's asymptotic lower bound."
+tags: [compound-wiretap, strong-secrecy, multiletter, channel-prefixing, finite-blocklength, verified-counterexample]
 ---
 
 # Peer Review & Editorial Ledger
 
 ## Editorial verdict
 
-- **Status:** t-it-ready after the round-3 fresh-context referee pass of 2026-12-04 (see the end of this file), conditional on the coordinator's Lean replay. The exact capacity and the eavesdropper-only mechanism give adequate novelty beyond the legitimate-side separation of Chia and El Gamal.
+- **Status:** `t-it-ready` after the round-3 fresh-context referee pass of 2026-12-04 (see the end of this file) and coordinator Lean 4 replay (`lake build` + `run_cmd` axiom guard + `leanchecker` verified on 2026-12-05). The exact capacity and the eavesdropper-only mechanism give adequate novelty beyond the legitimate-side separation of Chia and El Gamal.
 - **Scope:** A classical finite-alphabet separation of the published LKPS achievable expression and the regularized secrecy capacity, with one legitimate marginal and two fixed eavesdropper states. The manuscript determines the exact secrecy capacity and verifies two explicit coding constructions.
 - **Standalone compliance:** IEEEtran review format and the standard attribution. Verified zero internal paths or repository framing in the manuscript and bibliography.
 - **Build check:** Tectonic compiled the revised manuscript with zero errors, undefined citations or references, overfull boxes, and bookmark warnings.
@@ -30,10 +31,22 @@ tags: [compound-wiretap, strong-secrecy, multiletter, channel-prefixing, verifie
 | Eq. (5) and Theorem 1 proof, conditioned optimum $L_{\rm c}(W)=0$ | `selector_conditioned_zero`, via the tagged conditional mutual-information identity and the constant-prefix embedding | MATCH |
 | Sec. IV, repeated pair plus an arbitrary erasure code gives the exact half-erasure channel, unchanged average error and zero leakage at every even length | `selector_repeated_bob_outerLaw`, `selector_repeated_error`, `selector_repeated_zeroLeakage`, `selector_repeated_achievable` | MATCH |
 | Theorem 2, $C_{\rm s}(W)=1/2$ for the regularized expression (2) | `selector_capacity_exact`, `selector_trial_score_le`, `selector_parallel_achievable` | MATCH |
+| Theorem 3, $A_n(W)\le \mathbb{E}[\min(K_n,n-K_n)] < n/2$ and $A_n(W)/n < C_{\rm s}(W)$ for all $n\ge 1$ | `InfoTheory.PaperProofs.CompoundWiretapFiniteLetter`: `selector_rateN_le`, `selectorMinBound_lt`, `selector_finite_letter_strict`, `selector_capacity_not_attained` | MATCH |
+| Remark 1, closed-form binomial MAD and $\Theta(n^{-1/2})$ asymptotic tightness | None; explicitly labelled not formally verified in Lean 4 | REMARK |
 | Corollary 1, all binary-projection selectors have $L=L_{\rm c}=0$, and jointly surjective ones have $C_{\rm s}=1/2$ | `projected_selector_one_use_zero`, `projected_selector_gap` | MATCH |
 | Eq. (2), operational interpretation of the regularized expression | Bjelaković–Boche–Sommerfeld, 2013, journal Lemma 5, Proposition 1 and Remark 2 | CITED |
 
-All listed Lean names are in `InfoTheory.PaperProofs.CompoundWiretapSingleLetterDisproof`.
+All earlier Lean names are in `InfoTheory.PaperProofs.CompoundWiretapSingleLetterDisproof`; Theorem 3's declarations are in `InfoTheory.PaperProofs.CompoundWiretapFiniteLetter` (replayed with `lake build`, `run_cmd` standard-axiom guard, and `lake env leanchecker` on 2026-12-07).
+
+## Round 4 (2026-12-07, independent fresh-context adversarial referee)
+
+- **4-Axis *IEEE T-IT* Scores:** Correctness & Rigor `5/5`, Originality & Technical Novelty `3/5`, Significance & Scope `3/5`, Clarity, Conciseness & Exposition `4/5`.
+- **Strongest Case for Rejection:** Single-letter failure of the LKPS bound has been known since Chia and El Gamal (2012), and one-time-pad splitting across two parallel streams against a one-stream eavesdropper appears in Boutros, Dedeoglu, and Bloch (2014). Every result here—including the new Theorem 3—applies to a single 4-input selector family (and its projection lifts), without establishing a general single-letter characterization or general non-attainment criterion. These limitations rule out a Full Paper, but the eavesdropper-only 0-vs-1/2 separation and machine-checked all-$n$ non-attainment bound clear the Note Preprint bar cleanly.
+- **Line-by-line audit of Theorem 3:** Unfolded `CompoundWiretapFiniteLetter.lean` against `main.tex` Section VI; exact `MATCH` for `selector_rateN_le`, `selectorMinBound_lt`, `selector_finite_letter_strict`, and `selector_capacity_not_attained`.
+- **Issues identified & resolved in revision:**
+  1. Renamed the binomial count in Theorem 3 and Remark 1 from $B_n$ to $K_n$ to avoid colliding with the payload vector $B^n = (B_1,\dots,B_n)$ in the proof, and renamed $M$ to $I_{\max}$ in Theorem 3's proof.
+  2. Broadened the Lean Gate disclaimer in Remark 1 and Section `Formal Verification` so that *all* closed-form and asymptotic observations in Remark 1 are unmistakably marked not formally verified in Lean 4, and corrected Remark 1's directional phrasing to *"the finite-letter rate deficit $C_{\rm s}(W)-A_n(W)/n$ is at least on the order of $n^{-1/2}$."*
+  3. Trimmed the abstract from 245 words to ~208 words, updated `target_venue` to `"Note Preprint"` and `human_contributors: []`, and re-verified `lake build`, `leanchecker`, and `check_papers.py --compile`.
 
 ## Round 1 (2026-12-03, codex-publication-d)
 
@@ -41,7 +54,7 @@ All listed Lean names are in `InfoTheory.PaperProofs.CompoundWiretapSingleLetter
 
 - **Liang, Kramer, Poor, and Shamai:** [published 2009 journal PDF](https://jwcn-eurasipjournals.springeropen.com/counter/pdf/10.1155/2009/142374.pdf), pp. 1–3, Definitions 1–2, (1)–(7), and pp. 9–10, Appendix A, (A.1), (A.4), and the paragraph after (A.11). Equation (6) has one unconditioned auxiliary. The exact objective in the new Lean module uses the same common prefix-and-input law and takes separate minimum and maximum over receiver and eavesdropper marginals. Indexing the family by marginal pairs gives the full model. The witness has one common legitimate marginal. Definition 2 writes the encoder as a map, while the proof explicitly uses randomized prefixing and a uniformly selected private codeword index. The paper uses the resulting standard stochastic-encoder convention. Equation (5) is normalized equivocation, so it is implied by the example's exact leakage of zero.
 - **Bjelaković, Boche, and Sommerfeld:** [published Russian original and bibliographic record](https://www.mathnet.ru/eng/ppi2104) and [English author version v2](https://arxiv.org/pdf/1106.2013v2). No-state-information model in Secs. 2 and 3.3, including Theorem 3.6, Lemma 3.7, Proposition 3.8 and the following remark in the author version. The published proposition concerns the same stochastic-encoder model and fixed-state product. The English author version shows explicitly that the limit exists and equals the supremum in (2), and states the operational equality after product super-channel coding. Sec. 4.2 compares capacities with and without CSI and gives zero no-CSI capacity on its example.
-- **Bloch and Laneman:** [accepted journal manuscript, arXiv v3](https://arxiv.org/pdf/1105.5419v3), Sec. VI-B, Propositions 5–6 and Remark 5. This gives strong-secrecy resolvability methods and a general information-spectrum capacity expression with receiver CSI.
+- **Bloch and Laneman:** [verified journal manuscript, arXiv v3](https://arxiv.org/pdf/1105.5419v3), Sec. VI-B, Propositions 5–6 and Remark 5. This gives strong-secrecy resolvability methods and a general information-spectrum capacity expression with receiver CSI.
 - **Schaefer, Boche, and Poor:** [published 2015 proceedings survey](https://mediatum.ub.tum.de/doc/1289518/document.pdf#page=8), Secs. III-A–C, pp. 1801–1803, Proposition 1 and Theorems 3–6. The surveyed no-CSI one-use and regularized expressions differ from the full-CSIT minimization of known-state capacities. I also checked the [published 2012 conference model of Wyrembelski and Boche](https://mediatum.ub.tum.de/doc/1108252/909649.pdf), Secs. II–IV, which allows a common message in addition to a confidential message, and the [2015 continuity result, arXiv author copy](https://arxiv.org/abs/1409.4752), Sec. III, describing the regularized expression.
 - **Boutros, Dedeoglu, and Bloch:** [published IZS 2014 proceedings](https://doi.org/10.3929/ethz-a-010095293), pp. 116–119, Fig. 1, Sec. IV and Theorem 4. A stochastic split between two parallel BMS links provides zero leakage to an eavesdropper with one full stream. This is a prior secret-splitting mechanism. With independent erasure channels in that model, one parallel channel use has positive probability of observing both bits and the uniform parity already gives a positive one-use secrecy rate. The exclusive selector in (4) eliminates that reception event.
 - **Dedeoglu and Boutros:** Fig. 1 and Secs. II-B and IV of the ICC 2015 paper. The receivers use parallel links, and its diversity-secrecy tradeoff concerns quasi-static fading per link. [Conference author copy](https://www.josephboutros.org/coding/icc2015_final.pdf)

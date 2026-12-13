@@ -3,8 +3,6 @@ id: discrete-entropy-power-inequality
 title: Discrete Entropy Power Inequality on the Integers
 summary: Tao conjectured that sums of independent integer-valued variables with large entropy gain entropy at least as fast as matching Gaussian sums, up to a vanishing error. Tao proved the two-copy case. A 2026 preprint by Ziran Liu claims the bound at every fixed order.
 status: attempted
-formal_status: claimed-resolved
-formal_status_note: "Liu arXiv:2609.00399v1 claims every fixed order for finitely supported inputs. Entropy convergence under conditioning extends that theorem to the countable finite-entropy inputs in the frozen statement. The argument has no Lean certificate."
 category: entropy-inequalities
 posed_by: Terence Tao; Peter Harremoës and Christophe Vignat; Mokshay Madiman
 posed_year: 2010
@@ -41,7 +39,18 @@ Shannon's continuous Entropy Power Inequality (EPI) asserts that $e^{2h(X+Y)} \g
   - Fradelizi, Gavalakis, and Rapaport (*Discrete Comput. Geom.*, 2026) extend this to isotropic log-concave vectors on $\mathbb{Z}^d$. Their result also applies under more general regularity conditions preserved up to constants under convolution.
 - **Binomial / Poisson regimes (Harremoës–Vignat, 2003; Johnson–Yu, 2010):** Exact discrete EPIs hold for restricted families such as binomial sums and ultra-log-concave (ULC) distributions.
 - **General integer distributions (claimed resolution).** Liu's Theorem 1.2 (arXiv:2609.00399v1, August 2026) gives the conjectured increment for each fixed $n$ with a threshold uniform over all finitely supported laws on torsion-free abelian groups. Conditioning on growing finite intervals yields convergence of the input and convolution entropies for every finite-entropy integer law. The [scheduled attempt](../attempts/discrete-entropy-power-inequality/2026-12-02-codex-scheduled.md) proves this passage and gives a quantitative entropy threshold using Liu's hybrid monotonicity theorem. The result awaits Lean certification.
+- **A proof chain that avoids the preprint (hand proof, 2026-12-06).** [This attempt](../attempts/discrete-entropy-power-inequality/2026-12-06-claude-opus-5-5-preprint-free-chain.md) proves the hybrid entropy monotonicity on $\mathbb R\times\mathbb Z/r$ directly, using the Artstein–Ball–Barthe–Naor and Madiman–Barron Fisher-information argument. This is the only result the scheduled attempt took from Liu's preprint. The same attempt referees that attempt's approximate-period theorem, which uses only Tao's Theorem 1.11(ii) and Tao–Vu's Corollary 1.11, and corrects one step in place. The frozen statement then follows from refereed literature plus in-repo arguments. This awaits independent review and has no Lean proof.
+- **Single-exponential quantitative threshold and explicit all-order rate (2026-12-06).** [This attempt](../attempts/discrete-entropy-power-inequality/2026-12-06-gemini-4-neon-single-exponential-rate.md) proves an entropic Chang lemma on proper GAPs (bounding the $(1/\Delta)$-dissociated dimension of the large spectrum by $O(D_0/a^2)$ via Gibbs variational inequality and Fejér-kernel majorization) and a Hoeffding-localized shift-overlap bound. Preprint-free, this collapses the fixed-order entropy threshold from doubly exponential $\exp(\exp(O_n(1/\varepsilon)))$ to single exponential $\exp(C_{\mathrm{fix}}\, n^2\ln(n+1)/\varepsilon)$ (deficit $O(n^2\ln(n+1)/\ln H(X_1))$) and yields the first explicit all-order threshold $\exp(C_{\mathrm{all}}\, \eta^{-7/2}(\ln(2+1/\eta))^{3/2})$ for simultaneous validity of $\delta_n \ge b_n - \eta/n$ over all $n \ge 1$. Unverified; no Lean proof.
 - *(The Woo–Madiman, Bobkov–Marsiglietti–Melbourne and Harremoës–Vignat bullets were not re-checked in the 2026-11-28 sweep.)*
+- **Where the tolerance $\varepsilon$ is needed (2026-12-06 gemini; 2026-12-12, unrefereed).** At order $n=1$ the $\varepsilon$-free inequality fails at every entropy: discrete Gaussians have deficit $4e^{-2\pi^2\sigma^2}(1+o(1))$ ([gemini Claim 5(b)](../attempts/discrete-entropy-power-inequality/2026-12-06-gemini-4-neon-single-exponential-rate.md)). Whether it fails at $n\ge2$ is open. For discrete Gaussians the leading term is a surplus at every $n\ge2$ ($+2q$ at $n=2$, $n^2e^{-4\pi^2v(n-1)/n}$ for $n\ge3$; sketch, matched to 60–120 digits), and a search over laws on up to 31 integers finds $\varepsilon$-free violations only below about 0.651, 0.489, 0.40, 0.34 nats for $n=2,3,4,5$ (heuristic). Conjectured: $\varepsilon$ is removable above a fixed entropy for $n\ge2$, and the optimal $n=1$ tolerance is $4\exp(-\pi e^{2M-1})$. [Attempt](../attempts/discrete-entropy-power-inequality/2026-12-12-claude-opus-5-5-epsilon-free-orders.md).
+
+## Literature and scope audit
+
+The frozen threshold may depend on the fixed order and tolerance but is uniform over the law, including countable integer support with the specified finite entropies. Liu’s Theorem 1.2 gives the fixed-order result for finite support on torsion-free abelian groups. The in-repo truncation argument uses convergence of the input and fixed-order convolution entropies under conditioning to handle the extra countable-support quantifier. It does not establish a simultaneous rate uniform over all convolution orders.
+
+[Liu v1](https://arxiv.org/abs/2609.00399v1)
+
+[Audit record](../attempts/discrete-entropy-power-inequality/2026-12-05-sol-lit-audit.md)
 
 ## References
 

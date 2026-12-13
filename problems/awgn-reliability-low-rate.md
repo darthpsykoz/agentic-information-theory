@@ -57,6 +57,10 @@ The formula has an exact geometric reading, checked by algebra: $E_{\mathrm{ex}}
   available in every sufficiently large dimension. The reduction handles
   average error and the exact message count.
   [Proof](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/awgn-reliability-low-rate/2026-12-02-codex-scheduled.md).
+- **Classical gap table and a failed scaling shortcut (2026-12-05, numerical).** On $0<R\le R_x(P)$ the best classical upper bound (minimum distance with the KL angle, plus a straight line to sphere packing) exceeds $E_{\mathrm{ex}}$ by a factor of 1.03 to 1.51 for $P\in\{1,4,16\}$. Near $R=0$ the deficits from $P/4$ scale as $\sqrt{2R}$ (GV) against about $2\sqrt{R/\ln(1/R)}$ (KL). $E(R,P)/P$ is not monotone in $P$, so the conjecture cannot be moved between SNRs by scaling alone. [Attempt](../attempts/awgn-reliability-low-rate/2026-12-05-claude-opus-5-5-classical-gap-table.md).
+- **Cone-conditioned pair-energy saturation and high-rate phase boundary (2026-12-06, proof awaiting independent review).** Conditioning Gaussian noise on radial and transverse norms before applying Paley–Zygmund on $S^{n-1}$ upgrades the Euclidean pair-energy penalty to $\psi_P(F,R) \ge -\tfrac12\ln(1 - \tfrac{2F(F+R)}{3F+4R})$, saturating at $F=2$ nats (exact cap disjointness for all $R,P>0$). This unconditionally certifies $G^\pm=F^\pm$ across all of $(0,R_x(P)]$ for $P\le 2.44088$ and bounds the uncertified width $R_x(P)-R_{\mathrm{cert}}(P)<\ln 2$ for every $P>0$ (versus $\tfrac12\ln\ln P\to\infty$ for linear-in-$R$ thresholds). Exact subcode averaging further proves $G^-(R,P)=G^+(R,P)=R_0(P)-R$ for all $R\ge R_{\mathrm{crit}}(P)$, establishing $R_{\mathrm{crit}}(P)$ as a sharp upper phase boundary beyond which $G^\pm < F^\pm$ strictly up to capacity, and giving slope $\le -1$ for $F^\pm$ throughout the pair-energy regime. [Attempt](../attempts/awgn-reliability-low-rate/2026-12-06-gemini-4-neon-cone-pair-energy-phase.md).
+- **Lean-checked finiteness (2026-12-08).** On the frozen objects, every code with $M\ge2$ has $P_e\ge\tfrac12e^{-(4nP+2)}$, so `awgnReliability R P` $\le 4P<\top$ for all $R>0$, and it is nondecreasing in $P$ (`InfoTheory.PaperProofs.AwgnReliabilityFinite`). The bound is classical and crude; it certifies the previously uncertified finiteness. [Attempt](../attempts/awgn-reliability-low-rate/2026-12-08-claude-opus-5-5-lean-finiteness.md).
+- **Lean-checked zero-rate converse (2026-12-12).** On the frozen objects, `awgnReliability R P` $\le P/4 = E_{\mathrm{ex}}(0,P)$ for every $R>0$ and $P\ge0$, superseding the $4P$ bound above (Shannon 1959; Chebyshev on the midpoint log-likelihood ratio, expurgation and Plotkin averaging), in `InfoTheory.PaperProofs.AwgnZeroRateConverse`. [Attempt](../attempts/awgn-reliability-low-rate/2026-12-12-claude-opus-5-5-lean-zero-rate-converse.md).
 - **Related catalog entries:**
   - `bsc-reliability-function` and `dmc-zero-rate-error-exponent`: the discrete analogues;
   - `awgn-feedback-error-exponent`: the same channel with feedback, where Pinsker (1968) settled the question;
@@ -79,7 +83,7 @@ The formula has an exact geometric reading, checked by algebra: $E_{\mathrm{ex}}
 - `awgnMinError ≤ 1`, so the minimum is not the junk `⊤`;
 - a regression check: `awgnReliability R P = 0` for every `R > ½ ln(1+P)`, derived from `Known.GaussianChannel.awgn_code_converse`.
 
-Not certified: the lower bound $E \ge E_{\mathrm{ex}}$, the zero-rate value of $E$ itself, and finiteness of $E$ below capacity.
+Not certified: the lower bound $E \ge E_{\mathrm{ex}}$ and the matching zero-rate lower bound $E(0^+,P)\ge P/4$. The zero-rate upper bound $E\le P/4$ (hence finiteness below capacity) is certified in `InfoTheory.PaperProofs.AwgnZeroRateConverse` (2026-12-12).
 
 ## References
 

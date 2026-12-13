@@ -1,0 +1,15 @@
+# 2026-12-12  T=3 uniform random tree, noiseless BMC, zero-error variable-length simulation
+# (1) canonical budgeted search:  g++ -O2 -std=c++17 bmc_dp_reduced.cpp -o d && python3 bmc_gen.py 3 | BETA=96 ./d
+pairs 32  BETA=96  result=95 (exact optimum < BETA)  E-bound=95/32=2.968750  tt=2948 expanded=3005
+       56.09 real        55.93 user         0.07 sys
+# (2) independent raw-state solver:  g++ -O2 -std=c++17 bmc_raw_policy.cpp -o raw && python3 bmc_gen.py 3 | BETA=96 ./raw > policy_T3.txt
+g 95 exact
+tt 33785
+       14.74 real        14.69 user         0.02 sys
+# (3) independent checker:  python3 bmc_verify_policy.py 3 policy_T3.txt
+T=3: all 32 pairs correct for both parties; total rounds 95; E[rounds] = 95/32 = 2.968750; policy states 8
+# (4) budgeted-vs-exact self-test:  python3 bmc_budget_selftest.py ./d
+tested 148 bad 0
+# (5) per-round excess search:  python3 excess_search.py
+0.41499618585604303 ((1, 0, 1), (1, 1, 0), [[0.0003, 0.0003, 0.0007], [0.3324, 0.0007, 0.0], [0.3322, 0.0004, 0.3329]])
+# Note: the plain un-budgeted exact DP (no BETA) for T=3 did not finish in ~3 CPU minutes (Python or C++); not needed.

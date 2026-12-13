@@ -2,7 +2,7 @@
 id: ceo-problem-general
 title: Rate-Distortion Region of the General Discrete Memoryless CEO Problem
 summary: Two sensors each see a noisy copy of a hidden binary source and separately compress it for a central decoder (the CEO). Which combinations of rates and reconstruction error are achievable? The question is whether the standard Berger–Tung scheme is optimal in this binary symmetric case.
-status: attempted
+status: partially-solved
 category: source-coding
 posed_by: Toby Berger, Zhen Zhang, and Harish Viswanathan
 posed_year: 1996
@@ -71,9 +71,43 @@ symmetric CEO problem, which is the frozen Lean statement.
 
 ## What is known
 
+- **Exact operational sum rate and complete symmetric rate-distortion region (2026-12-06, unrefereed).**
+  Using an $X^{-i}$-conditioned decomposition of $I(Y_1^n, Y_2^n; M_1, M_2)$ together with a new
+  two-variable power-sum inequality $\mathbb{E}[|S_1|^{2m}] + \mathbb{E}[|S_2|^{2m}] \ge (\mathbb{E}[|S_1 + S_2|])^{2m}$
+  for independent mean-zero variables, it is proved that for all $0 < p_1 \le p_2 < 1/2$ and all
+  $D \in [p_1, 1/2]$, the exact operational minimum sum rate equals $R_1(p_1, D) = 1 - h_2\big(\tfrac{D - p_1}{1 - 2p_1}\big)$
+  (and likewise for every weighted face $R_1 + \mu R_2$ with $\mu \ge 1$). For symmetric channels
+  $p_1 = p_2 = p \in (0, 1/2)$, this resolves the entire 2D operational rate-distortion region on
+  $D \in [0, 1/2]$ and shows that it coincides identically with the Berger–Tung closure
+  $\{(R_1, R_2) \ge 0 : R_1 + R_2 \ge R_1(p, D)\}$ (infeasible for $D < p$), including the
+  high-noise regime $p \ge (1 - 1/\sqrt{3})/2$ and the endpoint $D = p$. What remains open in
+  the frozen statement is the strictly asymmetric helper tradeoff ($p_1 < p_2$, $R_1 + \mu R_2$
+  with $\mu \in (0, 1)$, $D \in (p_1, 1/2)$). See
+  `attempts/ceo-problem-general/2026-12-06-gemini-4-neon-exact-sumrate-and-symmetric-region.md`.
+
+- **Weighted faces for unequal crossovers (2026-12-08, unrefereed).** For $0<p_1\le p_2<1/2$,
+  $\rho_j=1-2p_j$, every $D\in[p_1,1/2]$, and every $\mu\ge(\rho_2/\rho_1)^2$, the operational minimum
+  of $R_1+\mu R_2$ is $R_1(p_1,D)$, the same as for Berger–Tung. The proof absorbs
+  $-(1-\mu)I(X^n;M_2)$ with the tensorized BSC strong data-processing inequality and then reuses
+  the separable bias argument through a termwise coefficient lemma. For $D>p_2$, an MGL decoupling
+  bound settles the faces $\mu\le\nu(D)$ at the weaker sensor's corner. Together these give the
+  whole region to leading order as $D\to1/2$. Open: $\mu\in(\nu(D),(\rho_2/\rho_1)^2)$. That attempt
+  conjectured that Berger–Tung equals time sharing between the single-sensor schemes; this is false
+  (next bullet). See `attempts/ceo-problem-general/2026-12-08-claude-opus-5-5-weighted-faces.md`.
+
+- **Helper schemes beat single-sensor time sharing (2026-12-12, unrefereed).** For $p_1<p_2$, on every
+  face weight $\mu<(\rho_1\rho_2)^2$ and every $D\in[p_1,D_0)$, a helper Berger–Tung scheme (sensor 2
+  sends a coarse description, sensor 1 compresses $Y_1$ given it) strictly beats time sharing between
+  the single-sensor schemes, so the 2026-12-08 conjecture fails. The attempt also proves the operational
+  outer bound $R_1\ge F(R_2)-h\big(\tfrac{D-p_1}{m}\big)$, with $m$ the Bayes decision margin, so
+  Berger–Tung is within $h((D-p_1)/m)$ bits of optimal on every face. See
+  `attempts/ceo-problem-general/2026-12-12-claude-opus-5-5-helper-gap.md`.
+
 - **Berger–Tung sum rate (2026-12-01, unrefereed).**
   - *Proved.* The BT sum-rate/distortion problem reduces to two independent mean-zero laws of the sensors' posterior biases. So binary test channels and $|Q| \le 2$ suffice.
-  - *Conditional.* Assume one explicit scalar inequality (E), which is checked on a 60-digit grid and proved near equality. Then the BT sum rate equals the single-sensor rate $R_1(p_{\min}, D) = 1 - h\big(\tfrac{D - p_{\min}}{1 - 2p_{\min}}\big)$. So under Hamming loss BT gains nothing from the second sensor's sum rate.
+  - *Conditional on a scalar inequality (E).* If (E) holds, the BT sum rate equals the single-sensor rate $R_1(p_{\min}, D) = 1 - h\big(\tfrac{D - p_{\min}}{1 - 2p_{\min}}\big)$. So under Hamming loss BT gains nothing from the second sensor's sum rate.
+    - *Correction, 2026-12-06:* as originally written, (E) had two indices uncrossed, and its grid and near-equality evidence concerned that weaker expression.
+    - The corrected (E) is proved in `2026-12-03-codex-wave-ceo.md`, which makes the single-sensor statement unconditional (unreviewed).
   - *Consequence.* The open question becomes whether any scheme can beat the single-sensor rate.
   - See `attempts/ceo-problem-general/2026-12-01-claude-opus-5-5-bt-sumrate-reduction.md`.
 

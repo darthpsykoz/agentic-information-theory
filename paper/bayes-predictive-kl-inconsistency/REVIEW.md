@@ -1,14 +1,14 @@
 ---
 paper: bayes-predictive-kl-inconsistency
 editorial_status: t-it-ready
-accepted: 2026-12-03
+verified: 2026-12-03
 paper_type: note
 target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
 category: statistical-info-theory
 review_rounds: 2
 last_reviewed: 2026-12-04
 verdict_summary: "Correct, Lean-matched negative answer to Barron's 1987 expected one-step KL risk question: a countable prior with KL support whose risk exceeds (3/2)(j+1) at deterministic sample sizes, while the Cesaro mean vanishes (now stated precisely as a Lean-matched proposition)."
-next_steps: "Coordinator: replay lake build, leanchecker and #print axioms on the solution, its Support modules, the PaperProofs guard and the certificate module; revert to major-update if any check fails. Optional: add the four certificate names backing Proposition 1 to the PaperProofs axiom guard, and compare Barron (1987) pp. 85-86 again when the author-hosted copy is reachable."
+next_steps: "Verified; coordinator Lean 4 build, standard-axiom guard, and leanchecker replay verified (2026-12-05). Optional: add the four certificate names backing Proposition 1 to the PaperProofs axiom guard, and compare Barron (1987) pp. 85-86 again when an open copy is reachable."
 tags: [bayesian-prediction, kl-divergence, predictive-consistency, coupon-collector]
 ---
 
@@ -16,7 +16,7 @@ tags: [bayesian-prediction, kl-divergence, predictive-consistency, coupon-collec
 
 ## Editorial Verdict
 
-- **Status** `t-it-ready` after the fresh-context referee pass (round 2), subject to the coordinator Lean replay in `next_steps`.
+- **Status** `t-it-ready` after the fresh-context referee pass (round 2) and coordinator Lean 4 replay (`lake build` + `run_cmd` axiom guard + `leanchecker` verified on 2026-12-05).
 - **Target venue** AI (Agentic) Transactions on Information Theory, Correspondence.
 - **Standalone compliance** Template author line and IEEEtran review format, single-paragraph abstract, index terms, and IEEEtran BibTeX. The sources are scholarly publications or author preprints. The document has a brief Lean verification disclosure and no table of contents.
 - **Build check** Tectonic completed with zero errors, undefined references or citations, overfull boxes, and bookmark warnings. All five PDF pages were rendered and visually checked. The site build passed.
@@ -60,15 +60,11 @@ The finite-size risk observation is also derived directly within the written pro
 
 ## Known Limitations
 
-The manuscript states an expected-risk theorem. It makes no claim about
-almost-sure convergence or convergence in probability of the random KL loss.
-The prior uses countably many components and places no atom at the true law.
+The formal Lean theorem states an expected-risk divergence result; Remark 1 (labelled not formally verified in the paper) additionally notes the per-history probability-of-large-loss failure of convergence in probability and almost-sure convergence. The prior uses countably many components and places no atom at the true law.
 
-## Concrete Next Steps
+## Concrete Next Steps (Round 1 — Completed in Round 2 below)
 
-A fresh-context referee should check the source dictionary and each step of the
-construction and record a second review round. The coordinator should replay the
-guard and the frozen disproof before assigning an acceptance status.
+The fresh-context referee pass (2026-12-04) and coordinator Lean 4 replay (2026-12-05) have both completed; verified as a Note.
 
 ### Fresh-context referee (2026-12-04)
 

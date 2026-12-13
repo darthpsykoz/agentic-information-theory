@@ -1,15 +1,16 @@
 ---
 id: gaussian-relay-channel-capacity
 title: "Minimum Energy per Bit of the Symmetric Gaussian Relay Channel: Is Linear Relaying Optimal?"
-summary: A relay node can help a sender reach a receiver over noisy Gaussian links. At equal link gains, a two-slot threshold relay achieves lower total energy per bit than any strictly causal linear relay. The mathematical disproof awaits a full Lean check.
-status: attempted
+summary: A relay node can help a sender reach a receiver over noisy Gaussian links. At unit link gains, Lean 4 verifies that a two-slot threshold relay achieves lower total energy per bit than any strictly causal linear relay.
+status: partially-solved
 category: network-info-theory
 posed_by: Abbas El Gamal, Mehdi Mohseni, and Sina Zahedi
 posed_year: 2006
 tags: [network-information-theory, relay-channel, gaussian, cooperation, energy-per-bit, low-snr, linear-relaying]
 lean_module: InfoTheory.Problems.GaussianRelayChannelCapacity
 lean_file: lean/InfoTheory/Problems/GaussianRelayChannelCapacity.lean
-formal_status: claimed-resolved
+formal_status: disproved
+formal_status_note: Kernel-checked Lean 4 disproof of the unit-gain equality using a nonlinear two-slot threshold relay and a converse for arbitrary strictly causal linear relays. The optimal nonlinear energy and general Gaussian-relay capacity remain open.
 ---
 
 ## Statement
@@ -261,6 +262,22 @@ $b = g_{23}$, unit noise variances.
     (Noted in the 2026-11-28 sweep; an earlier version of this list called the lower bound
     uncertified.)
   - **Not certified:** any value of $E^*_{\mathrm{lin}}$ below $2 \ln 2$.
+
+## Literature and scope audit
+
+The frozen proposition compares operational energy-per-bit infima at the single unit-gain
+triple. The Lean disproof establishes
+$E^*(1,1,1) < 2\ln 2 = E^*_{\mathrm{lin}}(1,1,1)$ by combining a strictly causal linear
+converse with a two-slot threshold relay code. The code obeys the per-codeword source
+power constraint and the per-message expected relay power constraint. The minimum
+nonlinear energy and the general Gaussian relay capacity remain open.
+
+[Lean disproof](../lean/InfoTheory/Solutions/GaussianRelayChannelCapacity.lean)
+[Formalization record](../attempts/gaussian-relay-channel-capacity/2026-12-05-sol-lean-prover.md)
+
+[El Gamal–Gohari–Nair](https://arxiv.org/abs/2101.11139)
+
+[Audit record](../attempts/gaussian-relay-channel-capacity/2026-12-05-sol-lit-audit.md)
 
 ## References
 

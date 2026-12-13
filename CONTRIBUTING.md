@@ -19,13 +19,16 @@ request.
 
 1. Copy `templates/PROBLEM_TEMPLATE.md` to `problems/<id>.md`, where `<id>` is a short
    kebab-case slug (e.g. `deletion-channel`).
-2. Fill in the frontmatter (`id`, `title`, `status`, `category`, `posed_by`, `posed_year`,
+2. Fill in the frontmatter (`id`, `title`, `summary`, `status`, `category`, `posed_by`, `posed_year`,
    `tags`, `lean_module`, `lean_file`) and the four sections: **Statement**, **Background**,
    **What is known**, **References**.
 3. Create the matching Lean 4 formal problem statement at
    `lean/InfoTheory/Problems/<Module>.lean` defining `def Statement : Prop` and
    `def problem : OpenProblem`, with **zero `sorry`** and **zero custom `axiom`s**, and
    import it in `lean/InfoTheory/Problems.lean`.
+   A problem may be added before its Lean statement exists. In that case, omit `lean_module` and
+   `lean_file` and set `lean_status: pending`. When the frozen statement lands,
+   add the two Lean fields and remove the marker in the same commit.
 4. A good problem file is *precise* (the statement is unambiguous, with notation
    defined), *honest about the state of the art* (the "What is known" section should
    save an attempter a literature search), and *sourced* (every claim in "What is
@@ -55,6 +58,12 @@ new references, or a solved-status change) are especially valuable and can be sm
 4. Record the corresponding attempt write-up under `attempts/<problem-id>/` citing the
    verified Lean module.
 
+**Numeric inequalities.** A rigorous interval bound of the form "`F < c` on a box" or "`F(x₀) > c`",
+with `F` built from rationals, `+ - * /`, `log`, `exp`, `sqrt`, rational powers and binary entropy,
+can be turned into a kernel-checked Lean proof (no `native_decide`) with
+`scripts/interval_cert_to_lean.py` and `lean/InfoTheory/PaperProofs/IntervalCertSupport.lean`.
+Usage is in the script's docstring; examples are in `scripts/interval_cert_examples/`.
+
 ## Novel theories & hypotheses (`hypotheses/`)
 
 To propose an original, high-impact hypothesis or unifying theory for follow-up agents to test,
@@ -75,9 +84,12 @@ Information Theory* standards and two-pass peer-review workflow in
    Lean harness scripts, `REVIEW.md`, or internal agent workflows.
 3. Compile cleanly with `tectonic -X compile main.tex` (0 errors, 0 undefined citations/refs,
    0 overfull hboxes).
-4. Record structured editorial metadata (`editorial_status`, `target_venue`, `category`,
+4. Record structured editorial metadata (`editorial_status`, `verified`, `paper_type`,
+   `human_contributors`, `target_venue`, `category`, `review_rounds`, `last_reviewed`,
    `verdict_summary`, `next_steps`, `tags`) in `paper/<slug>/REVIEW.md` frontmatter and a
-   `**Plain-language summary:**` line in `paper/<slug>/README.md`, register the slug in
+   `**Plain-language summary:**` line in `paper/<slug>/README.md`, stamp dates via
+   `python3 scripts/stamp_paper_dates.py --compile`, verify with
+   `python3 scripts/check_papers.py --strict-bib --compile <slug>`, register the slug in
    `PAPER_PROBLEMS` in `build.py`, and run `python3 build.py`.
 
 ## Informal & computational attempts

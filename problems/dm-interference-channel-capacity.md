@@ -103,6 +103,19 @@ exists at all — must go beyond Han–Kobayashi rate splitting.
   injective *semi-deterministic* ICs that recovers El Gamal–Costa and is within a bounded gap
   of HK; it is not a capacity result. Kramer (2004) and Etkin–Tse–Wang (2008) are
   Gaussian-specific. None of these matches achievability for general DM-ICs.
+- **3-level hybrid genie + concave-envelope CZI converse (attempt 2026-12-05, unverified).**
+  A 3-block partition $A_1 \cup A_2 \cup B$ using $(T^n, Y_{A_1}) \perp S_{A_2} \mid S_{A_1}$
+  strictly dominates the SDPI contraction converse of `2026-12-02-codex-solve-wave2.md` for all
+  clean-Z interference channels. Via a 30-digit outward-rounded interval-arithmetic certificate,
+  it certifies exact single-letter TIN capacity optimality ($h_{\mathcal{C}} = h_{\mathrm{HK}}^{(k)}
+  = h_{\mathrm{TIN}}^{(1)}$ for all $k \ge 1$) on $0 \le \lambda \le 1.22$ for the NXY channel
+  $W_{1/2}$ (improving $7/6 \approx 1.1667$) and on $0 \le \lambda \le 1.42$ for $W_{3/4}$, and
+  tightens $h_{\mathcal{C}}(2) < 1.2070$ on $W_{1/2}$ (improving $< 1.21$). Finite $k$-letter
+  stabilization remains open. [Attempt](../attempts/dm-interference-channel-capacity/2026-12-05-gemini-4-neon-three-level-concave-converse.md).
+
+- *Where one-letter TIN stops being optimal (numerical, 2026-12-06).* On the NXY channel, two-letter TIN first beats one-letter TIN between $\lambda=1.83$ and $1.84$ in the direction $\lambda R_1+R_2$, with no multi-letter gain ($k\le3$) below that. One-letter optimality is proved only up to $\lambda=7/6$, so the open window is about $(7/6,1.834)$. See `attempts/dm-interference-channel-capacity/2026-12-06-claude-opus-5-5-tin-lambda-window.md`.
+- **No uniform depth bound at fixed alphabets (2026-12-12, codex-serial-r1, unrefereed).** For every $K\ge2$ a strictly positive Z-interference channel with alphabet sizes $(2,4,4,5)$ has each HK level $2,\dots,K$ containing a point missed by all shorter levels. [Attempt](../attempts/dm-interference-channel-capacity/2026-12-12-codex-serial-r1.md).
+- **Baire reduction for finite-depth stabilization (2026-12-12, unrefereed; topology Lean-checked).** At fixed alphabet sizes each $k$-letter HK region is continuous in $W$, the set where capacity equals $H_k$ is closed, and the stabilization depth is lower semicontinuous. Hence if the Statement holds, channels with locally bounded depth form an open dense set; a disproof needs an open set of channels on which, for every $k$, depth-$>k$ channels are dense. (Under the codex 12-12 claims, the limit of that family has depth 1 but no neighbourhood of bounded depth.) [Attempt](../attempts/dm-interference-channel-capacity/2026-12-12-claude-opus-5-5-baire-depth-reduction.md); `InfoTheory.PaperProofs.IcDepthBaire`.
 
 ## References
 

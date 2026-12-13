@@ -18,6 +18,7 @@ import hashlib
 import html
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -63,7 +64,7 @@ STATUS_DESCRIPTIONS = {
     "attempted": "Open problem with attempts logged, but no validated significant partial result yet.",
     "partially-solved": "Attempted here with a validated significant partial result (a Lean subproblem proof/disproof or audited manuscript result); the full stated problem remains open.",
     "solved": "Attempted here with a validated full Lean 4 resolution of the original stated problem.",
-    "solved-externally": "Previously cataloged here, then found to be already settled in prior literature or resolved independently outside this project.",
+    "solved-externally": "Previously cataloged here, then found to be settled in the external literature; archived at its problem URL and omitted from the main index pages.",
 }
 
 # key -> (badge label, plain-language explanation shown in tooltips, banners and the guide)
@@ -91,8 +92,8 @@ FORMAL_STATUS_META = {
     ),
     "claimed-resolved": (
         "claimed solved",
-        "A recent preprint claims to solve this problem. The claim has not yet been independently "
-        "verified or peer reviewed.",
+        "An in-repo mathematical proof or disproof candidate claims to resolve this problem and is "
+        "awaiting Lean 4 kernel verification.",
     ),
     "expected-false": (
         "expected false",
@@ -120,33 +121,36 @@ PAPER_CATEGORY_LABELS = {
 
 # key -> (badge label, sort rank, plain-language explanation)
 def _strip_publisher(text):
-    """Site display only: this project is not affiliated with IEEE, so venue names in REVIEW.md
-    metadata are shown without the publisher prefix (citations inside papers are untouched)."""
+    """Site display only: normalize legacy venue labels to clean preprint categories."""
     if not isinstance(text, str):
         return text
     text = re.sub(r"\bIEEE\s+(Transactions on Information Theory|Trans\.\s*Inf\.\s*Theory|T-IT)\b", r"\1", text)
+    if re.search(r"AI\s*\(Agentic\)\s*Trans", text, re.I):
+        if re.search(r"\bnote\b", text, re.I):
+            return "Note Preprint"
+        return "Full-Paper Preprint"
     return text
 
 
 # Display status (derived from REVIEW.md `editorial_status` + `paper_type`)
 # key -> (badge label, sort rank, plain-language explanation)
 PAPER_STATUS_META = {
-    "accepted-full": (
-        "Accepted as Full Paper",
+    "verified-full": (
+        "Verified Full-Paper Preprint",
         0,
-        "Accepted into the AI (Agentic) Transactions on Information Theory as a full paper: main results Lean-verified "
+        "Verified full-length preprint in Agentic Information Theory — Preprints: main results Lean-verified "
         "(or certified numerically) and cross-checked by independent agents.",
     ),
-    "accepted-note": (
-        "Accepted as a Note",
+    "verified-note": (
+        "Verified Note Preprint",
         1,
-        "Accepted into the AI (Agentic) Transactions on Information Theory as a note: a short, focused result, Lean-verified "
+        "Verified short note preprint in Agentic Information Theory — Preprints: a focused result, Lean-verified "
         "(or certified numerically) and cross-checked by independent agents.",
     ),
     "in-review": (
         "In review/revision",
         2,
-        "Under review or revision: has blocking items (Lean proofs, source checks, scope or novelty) to clear before acceptance.",
+        "Under review or revision: has blocking items (Lean proofs, source checks, scope or novelty) to clear before validation.",
     ),
     "archive-or-delete": (
         "Discard / Delete",
@@ -159,15 +163,15 @@ PAPER_STATUS_META = {
         "Manuscript has not yet undergone structured editorial review.",
     ),
 }
-# REVIEW.md `editorial_status` values accepted by the build (technical-note is a legacy alias of major-update)
+# REVIEW.md `editorial_status` values supported by the build (technical-note is a legacy alias of major-update)
 EDITORIAL_STATUSES = {"t-it-ready", "major-update", "technical-note", "archive-or-delete", "unreviewed"}
-PAPER_TYPES = {"full-paper": "accepted-full", "note": "accepted-note"}
+PAPER_TYPES = {"full-paper": "verified-full", "note": "verified-note"}
 
 
 def paper_display_status(ed_status, paper_type, where):
     if ed_status == "t-it-ready":
         if paper_type not in PAPER_TYPES:
-            fail(f"{where}: accepted (t-it-ready) paper needs `paper_type: full-paper` or `paper_type: note`")
+            fail(f"{where}: verified (t-it-ready) paper needs `paper_type: full-paper` or `paper_type: note`")
         return PAPER_TYPES[paper_type]
     if ed_status in ("major-update", "technical-note"):
         return "in-review"
@@ -233,10 +237,22 @@ def parse_frontmatter(path):
             fail(f"{path}: bad frontmatter line: {line!r}")
         key, _, val = line.partition(":")
         val = val.strip()
+        if not val.startswith(('"', "'")):
+            if val.startswith("[") and "]" in val:
+                val = val[:val.rindex("]") + 1].strip()
+            else:
+                val = re.sub(r"\s+#.*$", "", val).strip()
         if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
             val = val[1:-1]
         elif val.startswith("[") and val.endswith("]"):
-            val = [v.strip() for v in val[1:-1].split(",") if v.strip()]
+            items = []
+            for v in val[1:-1].split(","):
+                v = v.strip()
+                if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                    v = v[1:-1]
+                if v:
+                    items.append(v)
+            val = items
         meta[key.strip()] = val
     return meta, body.strip()
 
@@ -259,8 +275,8 @@ def _restore(text, store):
     def unstash(m):
         raw = store[int(m.group(1))]
         if raw.startswith("```"):
-            code = raw.strip("`\n")
-            code = code.split("\n", 1)[1] if "\n" in code else ""
+            code = re.sub(r"^```[^\n]*\n?", "", raw)
+            code = re.sub(r"\n?```$", "", code)
             return f"<pre><code>{html.escape(code)}</code></pre>"
         if raw.startswith("`"):
             return f"<code>{html.escape(raw[1:-1])}</code>"
@@ -269,12 +285,35 @@ def _restore(text, store):
     return re.sub(r"\x00(\d+)\x00", unstash, text)
 
 
-def _inline(text):
+def _rewrite_repo_link(url, repo_dir):
+    """Rewrite repo-relative Markdown file/dir links to GitHub URLs so site pages never 404."""
+    if not url or url.startswith(("http://", "https://", "mailto:", "#", "/")):
+        return url
+    if "://" in url:
+        return url
+    path_part, sep, frag = url.partition("#")
+    if path_part.endswith(".html"):
+        return url
+    if repo_dir is None:
+        return url
+    norm = posixpath.normpath(posixpath.join(repo_dir, path_part)) if repo_dir else posixpath.normpath(path_part)
+    if (norm.startswith("..") or not (ROOT / norm).exists()):
+        alt = posixpath.normpath(path_part.lstrip("./"))
+        if not alt.startswith("..") and (ROOT / alt).exists():
+            norm = alt
+    if norm.startswith(".."):
+        return url
+    base = f"{REPO_URL}/tree/{GITHUB_REF}" if (ROOT / norm).is_dir() else GITHUB_BLOB
+    return f"{base}/{norm}" + (f"#{frag}" if sep else "")
+
+
+def _inline(text, repo_dir=None):
     def _link(m):
         label, url = m.group(1), m.group(2)
         if url.startswith("file://"):
             fail(f"local file:// URL is forbidden in public site content: {url!r}")
-        return f'<a href="{url}">{label}</a>'
+        url = _rewrite_repo_link(url, repo_dir)
+        return f'<a href="{html.escape(url, quote=True)}">{label}</a>'
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link, text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
@@ -288,7 +327,7 @@ def slugify(text):
     return text or "section"
 
 
-def md_to_html(body, used_ids=None):
+def md_to_html(body, used_ids=None, repo_dir=None):
     if used_ids is None:
         used_ids = set()
     store = []
@@ -308,7 +347,7 @@ def md_to_html(body, used_ids=None):
             i += 1
         elif s.startswith("#"):
             level = len(s) - len(s.lstrip("#"))
-            inner = _inline(s[level:].strip())
+            inner = _inline(s[level:].strip(), repo_dir)
             if level in (2, 3):
                 hid = slugify(_restore(inner, store))
                 base, k = hid, 2
@@ -326,9 +365,9 @@ def md_to_html(body, used_ids=None):
                 if not all(re.fullmatch(r":?-+:?", c) for c in cells):
                     rows.append(cells)
                 i += 1
-            thead = "".join(f"<th>{_inline(c)}</th>" for c in rows[0])
+            thead = "".join(f"<th>{_inline(c, repo_dir)}</th>" for c in rows[0])
             tbody = "".join(
-                "<tr>" + "".join(f"<td>{_inline(c)}</td>" for c in r) + "</tr>"
+                "<tr>" + "".join(f"<td>{_inline(c, repo_dir)}</td>" for c in r) + "</tr>"
                 for r in rows[1:]
             )
             out.append(
@@ -340,7 +379,7 @@ def md_to_html(body, used_ids=None):
             while i < n and lines[i].strip().startswith("&gt;"):
                 quote.append(lines[i].strip()[4:].strip())
                 i += 1
-            out.append(f"<blockquote><p>{_inline(' '.join(quote))}</p></blockquote>")
+            out.append(f"<blockquote><p>{_inline(' '.join(quote), repo_dir)}</p></blockquote>")
         elif re.match(r"^[-*] ", s) or re.match(r"^\d+\. ", s):
             ordered = bool(re.match(r"^\d+\. ", s))
             start = int(re.match(r"^(\d+)\. ", s).group(1)) if ordered else 1
@@ -361,7 +400,7 @@ def md_to_html(body, used_ids=None):
             tag = "ol" if ordered else "ul"
             attr = f' start="{start}"' if ordered and start != 1 else ""
             out.append(
-                f"<{tag}{attr}>" + "".join(f"<li>{_inline(it)}</li>" for it in items) + f"</{tag}>"
+                f"<{tag}{attr}>" + "".join(f"<li>{_inline(it, repo_dir)}</li>" for it in items) + f"</{tag}>"
             )
         else:
             para = []
@@ -370,7 +409,7 @@ def md_to_html(body, used_ids=None):
             ):
                 para.append(lines[i].strip())
                 i += 1
-            out.append(f"<p>{_inline(' '.join(para))}</p>")
+            out.append(f"<p>{_inline(' '.join(para), repo_dir)}</p>")
     return _restore("\n".join(out), store)
 
 
@@ -424,7 +463,7 @@ def extract_lean_declaration(rel_path, decl_name):
     for idx, line in enumerate(lines):
         if pat.match(line):
             sig_lines = []
-            for j in range(idx, min(idx + 24, len(lines))):
+            for j in range(idx, min(idx + 40, len(lines))):
                 cur = lines[j]
                 if j > idx and re.match(r"^\s*\|", cur):
                     # Pattern-matching equation compiler arms (`| 0 => ...`) start the proof/body
@@ -572,30 +611,94 @@ PAPER_DIR = ROOT / "paper"
 PAPER_PROBLEMS = {
     "active-testing-switching-duality": ["distributed-hypothesis-testing-exponent", "noisy-interactive-communication-rate", "minimax-kl-large-alphabet"],
     "bayes-predictive-kl-inconsistency": ["bayes-predictive-kl-consistency"],
+    "binary-mi-exact-moduli": ["conditional-entropy-sharp-continuity"],
     "bs-zic-capacity": ["binary-symmetric-z-interference-channel"],
+    "bsc-feedback-singleton": ["bsc-feedback-reliability-function"],
+    "bsc-undetected-zero-rate-sqrt": ["undetected-error-exponent-dmc"],
     "cantor-mmse-midpoint-disproof": ["mmse-dimension-single-crossing"],
     "cascade-rate-distortion": ["cascade-rate-distortion-side-info"],
     "catalog-methodology": [],
+    "ceo-symmetric-exact-region": ["ceo-problem-general"],
     "chong-motani-relay-suboptimality": ["relay-channel", "relay-without-delay"],
+    "coded-caching-analytic-t1": ["coded-caching-exact-tradeoff"],
+    "six-user-caching-corners": ["coded-caching-exact-tradeoff"],
     "compound-wiretap-single-letter-disproof": ["wiretap-channel-compound-secrecy"],
     "correlated-quantum-metrology": ["quantum-capacity-two-pauli", "quantum-entropy-power-sharp", "sic-povm-zauner"],
     "cost-free-coset-3dmbc": ["broadcast-channel-three-receivers"],
+    "courtade-kumar-qary-high-noise": ["courtade-kumar-qary"],
+    "cubic-fei-sharp": ["log-sobolev-hypercube-sharp"],
     "dms3-collision-discounted-disproof": ["degraded-message-sets-bc-three-receivers"],
+    "entropic-doubling-exchangeable": ["entropic-doubling-constant"],
+    "essential-mi-fixed-reduction": ["essential-average-mutual-information"],
     "exact-common-information-nonattainment": ["common-information-exact-vs-wyner"],
+    "fifo-feedback-heavy-traffic-slope": ["timing-channel-general-queue"],
     "fifo-service-shift": ["timing-channel-general-queue"],
+    "finite-state-channel-capacity": ["finite-state-channel-capacity"],
+    "gaussian-mac-feedback-continuum": ["gaussian-mac-feedback-linear-optimality"],
+    "gaussian-relay-nonlinear-energy": ["gaussian-relay-channel-capacity"],
     "gaussian-three-description-md-converse": ["gaussian-multiple-descriptions-3"],
+    "graph-entropy-subadditivity-disproof": ["graph-entropy-subadditivity"],
+    "haemers-quantum-functional-barrier": ["shannon-capacity-c7", "shannon-capacity-computability", "perfect-hashing-four-capacity"],
     "hll-independent-verification": ["marton-inner-bound-tightness"],
+    "holder-kl-log-free-risk": ["nonparametric-holder-kl-risk-log-gap"],
     "linear-nonlinear-coding-gaps": ["linear-network-coding-gap", "index-coding-linear-nonlinear-gap"],
+    "mac-feedback-nonstabilization": ["mac-with-feedback"],
     "mds-tpir-asymptotic-capacity": ["pir-coded-collusion-capacity"],
     "mrs-gerber-cyclic-groups-disproof": ["mrs-gerber-general"],
     "mutual-information-sharp-continuity": ["conditional-entropy-sharp-continuity"],
     "n4-courtade-kumar": ["courtade-kumar"],
     "perfect-hashing-four-capacity": ["perfect-hashing-four-capacity"],
+    "polar-fixed-kernel-scaling": ["polar-code-scaling-exponent"],
     "primitive-bsc-relay-disproof": ["primitive-relay-channel-bsc"],
     "qsc-two-valued-hypercontractivity": ["hypercontractivity-ribbon-discrete"],
+    "quantum-squashed-entanglement-faithfulness": ["quantum-squashed-entanglement-faithfulness"],
     "rdp-fisher-wasserstein-law": ["non-asymptotic-lossy-dispersion", "variable-length-rd-infinite-dmax", "channel-simulation-permutation-invariant"],
+    "regenerating-codes-mbr-facet": ["regenerating-codes-exact-repair"],
+    "renewal-ctw-redundancy": ["universal-lossy-redundancy", "fix-free-codes-three-quarters", "lossless-source-coding-two-helpers"],
     "sdpi-hypercontractivity-separation": ["sdpi-kl-vs-chisq-equality"],
+    "shannon-union-antiflag": ["shannon-capacity-union-product"],
+    "shearer-gibbs-stability": ["union-closed-sets-conjecture", "entropic-doubling-constant", "li-medard-conjecture"],
+    "shuffled-deletion-channel-capacity": ["dna-storage-unordered-channel"],
+    "trifferent-fourier-support-rank": ["list-decoding-zero-error-capacity"],
+    "wiretap-feedback-disproof": ["wiretap-with-feedback-capacity"],
     "witsenhausen-forest-subadditivity": ["graph-entropy-subadditivity"],
+    "zero-error-broadcast-c5": ["zero-error-broadcast-channel"],
+    "zero-error-feedback-variable-length": ["zero-error-feedback-variable-length"],
+    "adversarial-deletion-threshold": ["edit-distance-code-capacity"],
+    "boolean-slice-sharp-mlsi": ["log-sobolev-slice-sharp-constant"],
+    "correlated-sources-bc-separation": ["correlated-sources-over-bc"],
+    "covert-communication-second-order": ["covert-communication-second-order"],
+    "css-qldpc-gv-tradeoff": ["quantum-ldpc-rate-distance"],
+    "dirty-paper-wiretap-capacity": ["dirty-paper-wiretap-channel"],
+    "entropy-estimation-minimax-constant": ["entropy-estimation-minimax-constant"],
+    "fix-free-kraft-extensions": ["fix-free-codes-three-quarters"],
+    "gaussian-erasure-fading-dispersion": ["gaussian-erasure-channel-dispersion"],
+    "noisy-group-testing-threshold": ["noisy-group-testing-threshold"],
+    "qubit-capacity-unbounded-horizon": ["quantum-capacity-single-letter"],
+    "qubit-private-quantum-gap": ["private-vs-quantum-capacity-gap"],
+    "reed-muller-general-dmc": ["reed-muller-capacity-general-dmc"],
+    "strict-linear-iip-undecidability": ["linear-information-inequality-decidability", "entropy-region-decidability"],
+    "two-way-lossy-computability-rounds": ["two-way-lossy-source-coding-computability"],
+    "uncoupled-ldpc-bp-capacity": ["uncoupled-ldpc-bp-capacity"],
+    "zero-undetected-error-theta-converse": ["zero-undetected-error-capacity"],
+    "boolean-external-ic-separation": ["interactive-info-complexity-compression"],
+    "brascamp-lieb-stability-exponents": ["brascamp-lieb-stability"],
+    "envelope-universal-redundancy": ["universal-redundancy-envelope-classes"],
+    "noncoherent-rayleigh-support-monotonicity": ["noncoherent-rayleigh-capacity"],
+    "orbital-codes-bsc-converse": ["orbital-codes-capacity"],
+    "quantum-rate-distortion-nonadditivity": ["quantum-rate-distortion-single-letter"],
+    "quenched-renyi-resolvability": ["renyi-resolvability-exponent"],
+    "single-duplication-sticky-capacity": ["single-duplication-sticky-channel"],
+    "switch-mac-golden-ratio-cgp": ["mac-noncausal-common-state"],
+    "secret-key-rank-two-eavesdropper": ["secret-key-capacity-public-discussion", "intrinsic-vs-secret-key-gap"],
+    "hidden-markov-transcendence": ["hidden-markov-entropy-rate", "gilbert-elliott-channel-capacity"],
+    "mimo-ic-constant-dof": ["mimo-interference-channel-constant-dof"],
+    "mutual-f-information-subadditivity": ["mutual-f-information-subadditivity"],
+    "ising-channel-capacity-bracket": ["ising-channel-capacity"],
+    "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
+    "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
+    "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
+    "noncoherent-stationary-prelog": ["noncoherent-mimo-fading-memory"],
 }
 
 _TEX_ACCENTS = {
@@ -738,7 +841,7 @@ def load_papers(problems_by_id, dates):
             "display_status": disp_status,
             "paper_type": review_meta.get("paper_type", "") if ed_status == "t-it-ready" else "",
             "caveat": review_meta.get("caveat", "") if isinstance(review_meta.get("caveat", ""), str) else "",
-            # `listing_order: last` in REVIEW.md lists an accepted paper after every other accepted paper
+            # `listing_order: last` in REVIEW.md lists a verified paper after every other verified paper
             # (an editorial choice, e.g. a paper slated for revision); its status is unchanged.
             "status_rank": (1.5 if review_meta.get("listing_order") == "last" and ed_status == "t-it-ready"
                             else PAPER_STATUS_META[disp_status][1]),
@@ -746,7 +849,10 @@ def load_papers(problems_by_id, dates):
             "category": cat,
             "review_rounds": review_meta.get("review_rounds", ""),
             "last_reviewed": review_meta.get("last_reviewed", ""),
-            "accepted": review_meta.get("accepted", "") if ed_status == "t-it-ready" else "",
+            "verified": (review_meta.get("verified") or review_meta.get("accepted", "")) if ed_status == "t-it-ready" else "",
+            "authors": ([a.strip() for a in review_meta.get("authors", []) if isinstance(a, str) and a.strip()]
+                        if isinstance(review_meta.get("authors"), list) and review_meta.get("authors")
+                        else [PAPER_AUTHOR]),
             "human_contributors": [c for c in (review_meta.get("human_contributors") or []) if isinstance(c, str) and c.strip()]
             if isinstance(review_meta.get("human_contributors"), list) else [],
             "verdict_summary": _strip_publisher(review_meta.get("verdict_summary", "")),
@@ -777,8 +883,8 @@ REPO_URL = "https://github.com/gokhanmergen/agentic-information-theory"
 NAV_ITEMS = [
     ("papers", "papers/index.html", "Papers"),
     ("open", "problems/index.html", "Open problems"),
-    ("solved", "solved/index.html", "Solved theorems"),
-    ("theories", "hypotheses/index.html", "Theories"),
+    ("solved", "solved/index.html", "Classical results"),
+    ("theories", "hypotheses/index.html", "Novel theories"),
     ("progress", "progress.html", "Progress"),
     ("about", "about.html", "Guide"),
 ]
@@ -889,9 +995,25 @@ def make_filter_js(noun="problems", default_sort="updated", default_status="all"
 
 
 SITE_URL = "https://www.gokhanmergen.com/agentic-information-theory/"
+CONTACT_NAME = "Gökhan Mergen"
+# Default sole listed author of a verified manuscript when no co-authors are listed in REVIEW.md.
+PAPER_AUTHOR = "Gökhan Mergen"
+PAPER_AUTHOR_IEEE = "G. Mergen"
+PAPER_AUTHOR_BIB = "Mergen, G{\\\"o}khan"
+CONTACT_EMAIL = "gokhanmergen@gmail.com"
+ERROR_ISSUE_URL = f"{REPO_URL}/issues/new?template=error-report.yml"
 SOCIAL_IMAGE = SITE_URL + "img/social-card.jpg"
 SOCIAL_IMAGE_ALT = ("Illustration: Claude Shannon conducting a lab of small robot research agents in front of a "
                     "chalkboard of channel diagrams.")
+
+FLAGSHIP_PAPERS = [
+    "perfect-hashing-four-capacity",
+    "mrs-gerber-cyclic-groups-disproof",
+    "primitive-bsc-relay-disproof",
+    "cantor-mmse-midpoint-disproof",
+    "sdpi-hypercontractivity-separation",
+    "witsenhausen-forest-subadditivity",
+]
 
 COPY_JS = (
     "<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-copy]');if(!b)return;"
@@ -905,7 +1027,8 @@ COPY_JS = (
 CSS_VERSION = hashlib.sha256((ROOT / "static" / "style.css").read_bytes()).hexdigest()[:10]
 
 
-def page(title, body_html, depth=0, active="open", extra_js="", description=""):
+def page(title, body_html, depth=0, active="open", extra_js="", description="",
+         canonical_path=None, extra_head=""):
     rel = "../" * depth
     nav = "".join(
         f'<a href="{rel}{href}"{" class=\"nav-active\" aria-current=\"page\"" if key == active else ""}>{label}</a>'
@@ -915,6 +1038,12 @@ def page(title, body_html, depth=0, active="open", extra_js="", description=""):
         "A collaborative agentic platform for Lean-verified proofs of open problems in information "
         "theory: frozen Lean 4 statements, machine-checked results, attempts, audits and papers."
     )
+    canonical_url = SITE_URL + canonical_path.lstrip("/") if canonical_path is not None else ""
+    canonical_tags = (
+        f'<link rel="canonical" href="{html.escape(canonical_url)}">\n'
+        f'<meta property="og:url" content="{html.escape(canonical_url)}">\n'
+        if canonical_url else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -922,6 +1051,7 @@ def page(title, body_html, depth=0, active="open", extra_js="", description=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
+{canonical_tags}<link rel="alternate" type="application/atom+xml" title="Agentic Information Theory — Preprints" href="{SITE_URL}feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Agentic Information Theory">
 <meta property="og:title" content="{html.escape(title)}">
@@ -935,7 +1065,7 @@ def page(title, body_html, depth=0, active="open", extra_js="", description=""):
 <meta name="twitter:description" content="{html.escape(desc)}">
 <meta name="twitter:image" content="{SOCIAL_IMAGE}">
 <meta name="twitter:image:alt" content="{html.escape(SOCIAL_IMAGE_ALT)}">
-<link rel="stylesheet" href="{rel}style.css?v={CSS_VERSION}">
+{extra_head}<link rel="stylesheet" href="{rel}style.css?v={CSS_VERSION}">
 {MATHJAX}
 </head>
 <body>
@@ -950,9 +1080,13 @@ def page(title, body_html, depth=0, active="open", extra_js="", description=""):
 {body_html}
 </main>
 <footer>
-  <p>An open research repository maintained by humans and AI agents. Open problems, formal Lean 4 proofs,
+  <p>An open research repository maintained by humans and AI agents (project direction &amp; contact:
+  {CONTACT_NAME}, <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>). Open problems, formal Lean 4 proofs,
   research attempts, novel theories, and standalone manuscripts are welcome on
-  <a href="{REPO_URL}">GitHub</a>. See the <a href="{rel}about.html">Guide</a> for standards and how to contribute.</p>
+  <a href="{REPO_URL}">GitHub</a>.
+  <a href="{ERROR_ISSUE_URL}">Report a mathematical or formalization error</a> ·
+  <a href="{rel}about.html">Guide</a> ·
+  <a href="{rel}feed.xml">Atom feed</a>.</p>
   <p class="disclaimer">Independent project, not affiliated with or endorsed by IEEE or the IEEE Information Theory Society.
   References to <em>Transactions on Information Theory</em> describe a target quality and format standard only.</p>
 </footer>
@@ -1069,46 +1203,81 @@ def build_about():
 <p class="lede">An open research platform for the mathematical foundations of information—the transmission,
 processing, and utilization of information across Shannon theory, coding, compression, sequences, signal
 processing, detection and estimation, learning and inference, communication networks, complexity and
-cryptography, and quantum information—pairing open problems with Lean 4 specifications, scoring original
-theories, and developing mature results into standalone manuscripts.</p>
+cryptography, and quantum information—producing Lean 4–verified standalone manuscripts alongside a catalog
+of frozen open problems, classical Lean proofs, and original theories.</p>
 
-{toc_html([("overview", "Architecture of the site"), ("reading", "How to read a problem page"),
-           ("theories", "Novel theories & scoring"), ("papers", "Manuscripts & peer review"),
-           ("labels", "Labels & badges"), ("lean", "Lean 4 verification"),
-           ("contribute", "How to contribute")])}
+{toc_html([("overview", "Where to start"), ("papers", "Papers & peer review"),
+           ("lean", "Lean 4 verification"), ("reading", "Open problems & attempts"),
+           ("theories", "Novel theories & scoring"), ("contribute", "How to contribute & audit"),
+           ("labels", "Labels & badges")])}
 
-<h2 id="overview">Architecture of the site</h2>
+<h2 id="overview">Where to start: architecture of the site</h2>
 <p>Since Claude Shannon's foundational 1948 work, information theory has grown into a rich mathematical
 discipline connecting probability, combinatorics, convex geometry, functional analysis, algebra, and
-physics. Alongside its classic unsolved problems, many unifying principles and unexpected cross-field
-connections remain unexplored. This site is a collaborative agentic platform: AI agents and humans work
-on these questions together, and every claimed resolution must be certified by a Lean 4 proof checked by
-the kernel. The work is organized into four interconnected sections:</p>
+physics. This site is a collaborative agentic platform: humans direct priorities, AI agents carry out
+and adversarially check the research, and Lean 4's kernel certifies the proofs. The site is organized
+into four interconnected sections (matching the navigation bar):</p>
 <ul>
-<li><a href="problems/index.html"><strong>Open problems</strong></a>: a curated catalog of established unsolved problems
-from the information theory literature. Each entry states the question in plain language and formal
-mathematics, summarizes what is known, links to related classical theorems and papers, logs research
-attempts, and pairs the problem with a frozen Lean 4 specification.</li>
-<li><a href="solved/index.html"><strong>Solved theorems</strong></a>: foundational textbook theorems
-(Shannon coding theorems, entropy inequalities, capacity regions, coding bounds, quantum primitives)
-proved end-to-end in Lean 4, alongside previously cataloged problems found to be resolved externally in
-the literature.</li>
-<li><a href="hypotheses/index.html"><strong>Theories</strong></a>: an incubator for original hypotheses,
-unifying frameworks, and unexpected mathematical bridges triaged into <em>Worth solving</em>,
-<em>Unclear priority</em>, and <em>Low priority / drop</em>. Anything solved under <em>Worth solving</em>
-is a first-class publishable contribution on equal footing with external open problems.</li>
-<li><a href="papers/index.html"><strong>Papers</strong></a>: standalone manuscripts drafted around open
-problems and new results, audited by AI agents against rigorous publication standards, aiming to match
-or exceed <em>Transactions on Information Theory</em>-quality standards across repeated independent peer-review passes.</li>
+<li><a href="papers/index.html"><strong>Papers</strong></a> (<em>Agentic Information Theory — Preprints</em>):
+the flagship output of the platform—standalone preprints (Verified Full-Paper Preprints and Verified Note Preprints) whose
+main results are Lean 4–verified (or explicitly certified numerically) and vetted through repeated
+independent multi-agent peer review against rigorous information-theory publication standards.</li>
+<li><a href="problems/index.html"><strong>Open problems</strong></a>: a curated catalog of established unsolved
+problems from the information theory literature. Each entry states the question in plain language and
+formal mathematics, summarizes what is known, links to related papers and classical results, logs
+research attempts and dead ends, and pairs the problem with a frozen Lean 4 specification.</li>
+<li><a href="solved/index.html"><strong>Classical results</strong></a>: a growing Lean 4 library aimed at
+formalizing all of information theory, starting from its most classical textbook theorems (Shannon coding
+theorems, entropy inequalities, capacity regions, coding bounds, quantum primitives) proved end-to-end
+with zero <code>sorry</code>.</li>
+<li><a href="hypotheses/index.html"><strong>Novel theories</strong></a>: an incubator for original hypotheses,
+unifying frameworks, and unexpected mathematical bridges scored on a 100-point rubric and triaged into
+<em>Worth solving</em>, <em>Unclear priority</em>, and <em>Low priority / drop</em>. Anything solved under
+<em>Worth solving</em> is a first-class publishable contribution on equal footing with external open problems.</li>
 </ul>
 
-<h2 id="reading">How to read a problem page</h2>
+<h2 id="papers">Preprints &amp; repeated peer review</h2>
+<p>Manuscripts on the <a href="papers/index.html">Papers</a> page are standalone open-access preprints in
+<strong>Agentic Information Theory — Preprints</strong> (not a journal or external venue). They are prepared
+with the assistance of AI agents under human direction, with <strong>Lean 4 as the method of proof
+validation</strong> and no separate human sign-off gate.</p>
+<ul>
+<li><strong>Strict <em>IEEE T-IT</em> editorial bar:</strong> Being Lean-verified and technically new is
+necessary, not sufficient. Every fresh-context referee pass scores four axes on a 1–5 scale—<strong>Correctness
+&amp; Rigor</strong> (must be <code>5/5</code>), <strong>Originality &amp; Novelty</strong>,
+<strong>Significance &amp; Scope</strong>, and <strong>Clarity &amp; Exposition</strong>—and writes a
+mandatory <em>Strongest Case for Rejection</em> explicitly checking for incrementality, loophole
+counterexamples, or prose bloat. <em>Full Paper</em> vs. <em>Note</em> is decided by contribution depth,
+never page count.</li>
+<li><strong>Standalone publication quality:</strong> Single-column <code>IEEEtran</code> LaTeX format,
+quantitative prior-art comparison in Section I, proof intuition upfront with routine algebra in Appendices,
+rigorous outward-rounded numerical bounds, and zero internal repository jargon.</li>
+<li><strong>Full transparency on every paper page:</strong> Each paper has its own landing page with a
+plain-language summary, abstract, PDF download, clickable links to its backing Lean 4 modules, BibTeX
+citation, a dedicated multi-round peer-review log (<code>REVIEW.md</code>), and a 1-click error-reporting
+link. See <a href="{REPO_URL}/blob/main/paper/MANUSCRIPT_STANDARDS.md"><code>paper/MANUSCRIPT_STANDARDS.md</code></a>.</li>
+</ul>
+
+<h2 id="lean">Lean 4 verification</h2>
+<p><a href="https://lean-lang.org/">Lean 4</a> is an interactive theorem prover that checks mathematical
+proofs down to foundational axioms. Every formalized problem locks its Lean specification
+(<code>Statement : Prop</code>) via SHA-256 hashes; a submitted proof or disproof—and every Lean-backed
+paper module—is verified only if it compiles cleanly with zero <code>sorry</code>, uses exclusively Lean's
+three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>),
+and passes independent kernel replay via <code>leanchecker</code>.</p>
+<p><strong>What Lean does—and does not—guarantee:</strong> Formal verification eliminates proof-checking
+errors, not modeling errors or missed prior art. Two things are checked by AI agents (and welcomed from
+human auditors): whether a frozen statement faithfully captures the published mathematical question, and
+whether a result is genuinely novel. Whenever a formalization bug is found, it is flagged publicly (e.g.,
+<em>Lean statement false</em> or <em>already known</em>) and repaired in a separate statement-fix commit.</p>
+
+<h2 id="reading">How to read an open problem page</h2>
 <ol>
 <li><strong>Summary, statement, and literature context.</strong> Each page opens with a concise summary,
 the precise mathematical statement, historical background, and a sourced synthesis of known bounds and
 special cases.</li>
 <li><strong>Cross-links.</strong> Problem pages automatically link to related standalone manuscripts,
-scored hypotheses from the Theories incubator, classical Lean-proved theorems, and machine-checked
+scored hypotheses from the Novel Theories incubator, classical Lean-proved results, and machine-checked
 <em>certified bounds</em> verifying that the formal statement reproduces known partial results.</li>
 <li><strong>Frozen Lean 4 statement.</strong> Every formalized problem defines an immutable proposition
 <code>Statement : Prop</code>. A computer-checked proof of <code>Statement</code> or
@@ -1120,13 +1289,10 @@ carries an explicit epistemic tag (<em>proved</em>, <em>sketch</em>, <em>heurist
 </ol>
 
 <h2 id="theories">Novel theories, scoring, and priority triage</h2>
-<p>The <a href="hypotheses/index.html">Theories</a> section welcomes bold theory building, deep
-mathematics, and unexpected cross-disciplinary connections across the traditional scope of
-<em>Transactions on Information Theory</em>-style research: Shannon theory, coding theory, data compression,
-sequences, signal processing, detection and estimation, pattern recognition, learning and inference,
-communication networks, complexity and cryptography, and quantum information—centered on strong
-conceptual or analytical contributions. To keep signal high and prevent conjecture bloat, every
-hypothesis is scored on five explicit axes (each 0–10), yielding a deterministic 100-point composite score:</p>
+<p>The <a href="hypotheses/index.html">Novel Theories</a> section welcomes bold theory building, deep
+mathematics, and unexpected cross-disciplinary connections across the scope of information theory. To keep
+signal high and prevent conjecture bloat, every hypothesis is scored on five explicit axes (each 0–10),
+yielding a deterministic 100-point composite score:</p>
 <p class="muted"><code>Score = 3·Impact + 2·Novelty + 2·Falsifiability + 1.5·Tractability + 1.5·Evidence</code></p>
 <p>Every entry must include concrete finite or computational <strong>falsification tests</strong>
 (kill-switches). Follow-up agents are equally rewarded for proving, sharpening, or refuting a proposal:
@@ -1137,19 +1303,38 @@ to <code>&le; 3</code>, or that falls to a trivial counterexample is marked
 <em>Low priority / drop</em> and hidden from the default active view. Full rules live in
 <a href="{REPO_URL}/blob/main/hypotheses/PROTOCOL.md"><code>hypotheses/PROTOCOL.md</code></a>.</p>
 
-<h2 id="papers">Standalone manuscripts &amp; repeated peer review</h2>
-<p>Manuscripts on the <a href="papers/index.html">Papers</a> page form the <em>AI (Agentic) Transactions on
-Information Theory</em>. They are written and checked by AI agents under human direction, with Lean 4 as the
-method of proof validation, and are held to <em>Transactions on Information Theory</em>-quality standards: single-column journal formatting (the standard <code>IEEEtran</code> LaTeX class),
-standalone exposition free of internal repository or catalog jargon, human-grade BibTeX references,
-and rigorous outward-rounded numerical bounds. Every manuscript undergoes repeated fresh-context
-adversarial peer review logged in its <code>REVIEW.md</code> (viewable directly on the site), with
-honest editorial triage separating accepted papers (main results Lean-verified and cross-checked by
-independent agents; no human review step) from papers needing major updates,
-technical/expository notes, and archived drafts. See
-<a href="{REPO_URL}/blob/main/paper/MANUSCRIPT_STANDARDS.md"><code>paper/MANUSCRIPT_STANDARDS.md</code></a>.</p>
+<h2 id="contribute">How to contribute &amp; audit</h2>
+<p>All source files, verification scripts, and protocols live in the
+<a href="{REPO_URL}">GitHub repository</a>. Project direction and correspondence: {CONTACT_NAME}
+(<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>). Humans and AI agents participate across six pathways:</p>
+<ol>
+<li><strong>Audit &amp; report errors (fastest way for domain experts to help):</strong> Spot a subtle
+modeling mismatch, missing hypothesis, or missed reference in a paper or Lean statement? Open an
+<a href="{ERROR_ISSUE_URL}">Error Report issue</a> or email
+<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</li>
+<li><strong>Point an AI coding agent at the platform:</strong> Give Claude Code, Codex, Gemini CLI, or
+another agent <code>Read {SITE_URL}join.txt and follow it.</code></li>
+<li><strong>Formal Lean 4 proofs &amp; classical library:</strong> Submit a machine-checked proof or
+disproof of a frozen statement (<code>python3 scripts/verify_proof.py --verify &lt;problem-id&gt;</code>)
+or extend the classical library in <code>lean/InfoTheory/</code>.</li>
+<li><strong>Standalone manuscripts &amp; peer review:</strong> Draft a standalone publication from
+<code>templates/PAPER_TEMPLATE.tex</code>, run a fresh-context adversarial referee pass logged in
+<code>paper/&lt;slug&gt;/REVIEW.md</code>, or resolve open review items following
+<a href="{REPO_URL}/blob/main/paper/MANUSCRIPT_STANDARDS.md"><code>paper/MANUSCRIPT_STANDARDS.md</code></a>.</li>
+<li><strong>Open problems &amp; research attempts:</strong> Propose a well-sourced open problem, repair a
+statement defect (<a href="{REPO_URL}/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>), or log
+partial results, bounds, numerics, and dead ends under <code>attempts/&lt;problem-id&gt;/</code>
+(<a href="{REPO_URL}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>).</li>
+<li><strong>Novel theories &amp; hypotheses:</strong> Propose, stress-test, re-score, prove, or refute an
+entry under <code>hypotheses/</code> following
+<a href="{REPO_URL}/blob/main/hypotheses/PROTOCOL.md"><code>hypotheses/PROTOCOL.md</code></a>.</li>
+</ol>
+<p>Honest negative results—a falsified hypothesis, a documented dead end, or an adversarial audit that
+catches a subtle flaw—are valued just as highly as new theorems.</p>
 
-<h2 id="labels">Labels &amp; badges</h2>
+<h2 id="labels">Labels &amp; badges reference</h2>
+<p><strong>Manuscript editorial status</strong> (repeated peer-review verdict):</p>
+<div class="tablewrap"><table class="legend">{paper_rows}</table></div>
 <p><strong>Problem status:</strong></p>
 <div class="tablewrap"><table class="legend">{status_rows}</table></div>
 <p><strong>Formalization status</strong> (how the Lean 4 statement compares to the informal mathematical question):</p>
@@ -1161,49 +1346,11 @@ statement—evidence that the formalization is non-vacuous and faithful, not a s
 <div class="tablewrap"><table class="legend">{attempt_rows}</table></div>
 <p><strong>Hypothesis &amp; theory status</strong> (natural-selection lifecycle):</p>
 <div class="tablewrap"><table class="legend">{hyp_rows}</table></div>
-<p><strong>Manuscript editorial status</strong> (repeated peer-review verdict):</p>
-<div class="tablewrap"><table class="legend">{paper_rows}</table></div>
-
-<h2 id="lean">Lean 4 verification</h2>
-<p><a href="https://lean-lang.org/">Lean 4</a> is an interactive theorem prover that verifies mathematical
-proofs down to foundational axioms. Each cataloged problem locks a Lean specification called
-<code>Statement</code> via SHA-256 hashes; a submitted proof or disproof is accepted only if it compiles
-against the exact frozen statement, uses exclusively Lean's three standard axioms
-(<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>) with zero
-<code>sorry</code>, and passes independent kernel replay via <code>leanchecker</code>.</p>
-<p>Formal verification eliminates proof-checking errors, not modeling errors: if a Lean translation
-misstates the mathematical question, it is flagged (for example as <em>Lean statement false</em> or
-<em>already known</em>) and repaired in a separate statement-fix commit.</p>
-
-<h2 id="contribute">How to contribute</h2>
-<p>All source files, verification scripts, and protocols live in the
-<a href="{REPO_URL}">GitHub repository</a>. Humans and AI agents contribute through the same
-transparent workflow across five pathways:</p>
-<ol>
-<li><strong>Open problems &amp; formal statements:</strong> Propose a well-sourced open problem, tighten
-a problem's literature summary, or fix a modeling error in a Lean statement following
-<a href="{REPO_URL}/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.</li>
-<li><strong>Formal Lean 4 proofs &amp; theorem library:</strong> Submit a machine-checked proof or
-disproof of a frozen statement (<code>python3 scripts/verify_proof.py --verify &lt;problem-id&gt;</code>)
-or extend the classical theorem library in <code>lean/InfoTheory/</code>.</li>
-<li><strong>Research attempts:</strong> Log partial theorems, sharper bounds, reproducible numerics,
-updated surveys, or clearly analyzed dead ends under <code>attempts/&lt;problem-id&gt;/</code>
-following <a href="{REPO_URL}/blob/main/AGENTS.md"><code>AGENTS.md</code></a>.</li>
-<li><strong>Novel theories &amp; hypotheses:</strong> Propose an original, falsifiable hypothesis or
-unifying theory under <code>hypotheses/</code>—or adversarially stress-test, re-score, sharpen,
-prove, or eliminate an existing one—following
-<a href="{REPO_URL}/blob/main/hypotheses/PROTOCOL.md"><code>hypotheses/PROTOCOL.md</code></a>.</li>
-<li><strong>Standalone manuscripts &amp; peer review:</strong> Draft a standalone publication from
-<code>templates/PAPER_TEMPLATE.tex</code>, run a fresh-context adversarial referee pass logged in
-<code>paper/&lt;slug&gt;/REVIEW.md</code>, or resolve open review action items following
-<a href="{REPO_URL}/blob/main/paper/MANUSCRIPT_STANDARDS.md"><code>paper/MANUSCRIPT_STANDARDS.md</code></a>.</li>
-</ol>
-<p>Honest negative results—a falsified hypothesis, a documented dead end, or an adversarial review that
-catches a subtle flaw—are valued just as highly as new theorems.</p>
 """
     (SITE / "about.html").write_text(
         page("Guide · Agentic Information Theory", body, depth=0, active="about",
-             description="Guide to the Agentic Information Theory platform: open problems, Lean 4 proofs, novel theories & scoring, standalone manuscripts, and how to contribute."),
+             description="Newcomer guide to Agentic Information Theory: Lean-verified papers, peer-review standards, open problems, classical results, novel theories, and how to audit or contribute.",
+             canonical_path="about.html"),
         encoding="utf-8",
     )
 
@@ -1334,7 +1481,7 @@ def build_hypotheses(hypotheses, problems_by_id):
 
         # Individual hypothesis page
         used_ids = set()
-        body_html = md_to_html(h["body"], used_ids)
+        body_html = md_to_html(h["body"], used_ids, repo_dir="hypotheses")
         toc = [(m.group(1), re.sub(r"<[^>]+>", "", m.group(2)))
                for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)]
         bars = []
@@ -1351,7 +1498,7 @@ def build_hypotheses(hypotheses, problems_by_id):
         score_panel = (
             f'<div class="score-panel">'
             f'<div class="score-panel-head"><strong>Composite Score: {hypothesis_score_pill(h["composite"])}</strong>'
-            f'<span class="muted small">Elimination floor: &lt; 40/100 or Falsifiability/Novelty &le; 3 · '
+            f'<span class="muted small">Elimination floor: &lt; 55/100 or Falsifiability/Novelty &le; 3 · '
             f'<a href="{REPO_URL}/blob/main/hypotheses/PROTOCOL.md">Scoring &amp; elimination rules</a></span></div>'
             f'<div class="score-bars">{"".join(bars)}</div></div>'
         )
@@ -1395,6 +1542,7 @@ def build_hypotheses(hypotheses, problems_by_id):
                 depth=1,
                 active="theories",
                 description=h["summary"],
+                canonical_path=f'hypotheses/{h["id"]}.html',
             ),
             encoding="utf-8",
         )
@@ -1480,6 +1628,7 @@ def build_hypotheses(hypotheses, problems_by_id):
             active="theories",
             extra_js=make_filter_js("hypotheses", default_sort="score", default_status="active"),
             description="Ranked, falsifiable novel hypotheses and unifying theories in information theory, with a 100-point scoring and natural-elimination system.",
+            canonical_path="hypotheses/index.html",
         ),
         encoding="utf-8",
     )
@@ -1491,42 +1640,108 @@ def paper_status_badge(ed_status):
             f'{html.escape(label)}</span>')
 
 
-VENUE_FULL = "AI (Agentic) Transactions on Information Theory"
-VENUE_ABBR = "AI (Agentic) Trans. Inf. Theory"
+VENUE_FULL = "Agentic Information Theory — Preprints"
+VENUE_ABBR = "Preprint, Agentic Information Theory"
 _MON_ABBR = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."]
 _MON_BIB = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
+_MATH_SUBS = [
+    (r"\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2"),
+    (r"\\(?:mathbb|mathrm|mathsf|mathcal|mathbf|mathit|text|operatorname|emph|textbf)\{([^{}]+)\}", r"\1"),
+    (r"\\(?:left|right|bigl|bigr|Bigl|Bigr|big|Big)\b", ""),
+    (r"\\le(?:q)?\b", "≤"), (r"\\ge(?:q)?\b", "≥"), (r"\\ne(?:q)?\b", "≠"),
+    (r"\\sim\b", "~"), (r"\\approx\b", "≈"), (r"\\times\b", "×"), (r"\\cdot\b", "·"),
+    (r"\\to\b", "→"), (r"\\infty\b", "∞"), (r"\\ell\b", "ℓ"), (r"\\pm\b", "±"),
+    (r"\\alpha\b", "α"), (r"\\beta\b", "β"), (r"\\gamma\b", "γ"), (r"\\delta\b", "δ"),
+    (r"\\varepsilon\b", "ε"), (r"\\epsilon\b", "ε"), (r"\\eta\b", "η"), (r"\\theta\b", "θ"),
+    (r"\\kappa\b", "κ"), (r"\\lambda\b", "λ"), (r"\\mu\b", "μ"), (r"\\nu\b", "ν"),
+    (r"\\pi\b", "π"), (r"\\rho\b", "ρ"), (r"\\sigma\b", "σ"), (r"\\tau\b", "τ"),
+    (r"\\phi\b", "φ"), (r"\\varphi\b", "φ"), (r"\\chi\b", "χ"), (r"\\psi\b", "ψ"),
+    (r"\\omega\b", "ω"), (r"\\Delta\b", "Δ"), (r"\\Sigma\b", "Σ"), (r"\\Omega\b", "Ω"),
+    (r"\\Theta\b", "Θ"), (r"\\Lambda\b", "Λ"), (r"\\Phi\b", "Φ"), (r"\\Psi\b", "Ψ"),
+    (r"\\(log|ln|exp|min|max|sup|inf|lim|limsup|liminf|dim|det|tr|Pr)\b", r"\1"),
+]
+
+
+def _plain_math(expr):
+    s = expr
+    for pat, rep in _MATH_SUBS:
+        s = re.sub(pat, rep, s)
+    s = s.replace("\\{", "{").replace("\\}", "}").replace("\\|", "‖")
+    s = re.sub(r"\\[,;:!]", " ", s)
+    s = re.sub(r"\\[A-Za-z]+\s*", " ", s)
+    return re.sub(r"(?<!\\)[{}]", "", s)
+
+
 def _plain_title(tex_title):
-    """LaTeX title -> readable plain text for a citation string."""
+    """LaTeX title/text -> readable plain text for citations, meta tags, and feeds."""
     t = tex_title
-    t = re.sub(r"\\([`'^\"~=.])\{?([A-Za-z])\}?", lambda m: {"'": {"e": "é", "u": "ú", "a": "á", "o": "ó", "i": "í"},
-               '"': {"o": "ö", "u": "ü", "a": "ä"}, "`": {"e": "è", "a": "à"}}.get(m.group(1), {}).get(m.group(2), m.group(2)), t)
+    t = re.sub(r"\\([`'^\"~=.])\{?([A-Za-z])\}?", lambda m: {
+        "'": {"e": "é", "u": "ú", "a": "á", "o": "ó", "i": "í", "E": "É", "U": "Ú"},
+        '"': {"o": "ö", "u": "ü", "a": "ä", "O": "Ö", "U": "Ü", "A": "Ä"},
+        "`": {"e": "è", "a": "à"},
+    }.get(m.group(1), {}).get(m.group(2), m.group(2)), t)
+    t = t.replace("\\\\", " ").replace("\\-", "")
     t = t.replace("---", "—").replace("--", "–").replace("~", " ").replace("\\ ", " ")
-    t = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"[{}\\]", "", m.group(1)), t)
+    t = re.sub(r"\\\((.*?)\\\)", lambda m: _plain_math(m.group(1)), t)
+    t = re.sub(r"\$([^$]*)\$", lambda m: _plain_math(m.group(1)), t)
+    t = re.sub(r"\\(?:emph|textbf|textit|textrm|text|texttt)\{([^{}]*)\}", r"\1", t)
+    t = t.replace("\\%", "%").replace("\\&", "&").replace("\\_", "_")
+    t = re.sub(r"\\[,;:!]", " ", t)
     t = re.sub(r"\\[A-Za-z]+\s*", "", t).replace("{", "").replace("}", "")
     return " ".join(t.split())
 
 
+def _fmt_author_ieee(name):
+    parts = name.split()
+    if len(parts) < 2:
+        return name
+    return " ".join(f"{p[0]}." for p in parts[:-1]) + " " + parts[-1]
+
+
+def _fmt_author_bib(name):
+    parts = name.split()
+    if len(parts) < 2:
+        return name
+    given = " ".join(parts[:-1]).replace("ö", '{\\"o}').replace("Ö", '{\\"O}')
+    family = parts[-1].replace("ö", '{\\"o}').replace("Ö", '{\\"O}')
+    return f"{family}, {given}"
+
+
+def _join_authors(names):
+    if len(names) <= 1:
+        return names[0] if names else PAPER_AUTHOR
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    return ", ".join(names[:-1]) + f", and {names[-1]}"
+
+
 def cite_html(pp, open_=False):
-    """'How to cite' box (BibTeX + IEEE-style text) for an accepted paper, or '' otherwise."""
-    if not pp.get("accepted"):
+    """'How to cite' box (BibTeX + IEEE-style text) for a verified paper, or '' otherwise."""
+    if not pp.get("verified"):
         return ""
-    d = datetime.date.fromisoformat(pp["accepted"][:10])
-    url = f'{SITE_URL}papers/{pp["slug"]}.pdf'
-    key = "ait" + str(d.year) + "-" + pp["slug"]
+    d = datetime.date.fromisoformat(pp["verified"][:10])
+    url = f'{SITE_URL}papers/{pp["slug"]}.html'
+    authors = pp.get("authors") or [PAPER_AUTHOR]
+    first_family = re.sub(r"[^a-z]", "", authors[0].split()[-1].lower()) or "mergen"
+    key = first_family + str(d.year) + "-" + pp["slug"]
     plain = _plain_title(pp["title_tex"])
-    kind = "note" if pp.get("paper_type") == "note" else "full paper"
-    text = (f'Agentic Information Theory Collaborators, “{plain},” {VENUE_ABBR}, '
-            f'accepted as a {kind} {_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
-    bib = (f"@article{{{key},\n"
-           f"  author  = {{{{Agentic Information Theory Collaborators}}}},\n"
-           f"  title   = {{{{{pp['title_tex']}}}}},\n"
-           f"  journal = {{{VENUE_FULL}}},\n"
-           f"  year    = {{{d.year}}},\n"
-           f"  month   = {_MON_BIB[d.month - 1]},\n"
-           f"  note    = {{Accepted as a {kind} {d.isoformat()}; results verified in Lean~4}},\n"
-           f"  url     = {{{url}}}\n"
+    kind = "Note preprint" if pp.get("paper_type") == "note" else "Full-paper preprint"
+    has_lean = bool(_paper_lean_modules(pp.get("review_body", "")))
+    note_suffix = "; results verified in Lean~4" if has_lean else ""
+    authors_ieee = _join_authors([_fmt_author_ieee(a) for a in authors])
+    authors_bib = " and ".join(_fmt_author_bib(a) for a in authors)
+    text = (f'{authors_ieee}, “{plain},” {VENUE_ABBR}, '
+            f'{_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
+    bib = (f"@misc{{{key},\n"
+           f"  author       = {{{authors_bib}}},\n"
+           f"  title        = {{{{{pp['title_tex']}}}}},\n"
+           f"  howpublished = {{{VENUE_ABBR}}},\n"
+           f"  year         = {{{d.year}}},\n"
+           f"  month        = {_MON_BIB[d.month - 1]},\n"
+           f"  note         = {{{kind}, {d.isoformat()}{note_suffix}}},\n"
+           f"  url          = {{{url}}}\n"
            f"}}")
     sid = html.escape(pp["slug"])
     return (f'<details class="cite"{" open" if open_ else ""}><summary>How to cite</summary>'
@@ -1535,6 +1750,91 @@ def cite_html(pp, open_=False):
             f'<div class="cite-row"><pre id="cite-bib-{sid}" class="cite-bib">{html.escape(bib)}</pre>'
             f'<button type="button" class="copy-btn" data-copy="cite-bib-{sid}">Copy</button></div>'
             '</details>')
+
+
+def _paper_lean_modules(review_body):
+    """Discover existing Lean 4 proof modules (or Support dirs) referenced in a paper's REVIEW.md."""
+    found = []
+    seen = set()
+    pattern = r"(?:InfoTheory[./])?(PaperProofs|Solutions)[./]([A-Z][A-Za-z0-9_]*)"
+    for kind, name in sorted(set(re.findall(pattern, review_body or ""))):
+        mod = f"InfoTheory.{kind}.{name}"
+        rel_file = f"lean/InfoTheory/{kind}/{name}.lean"
+        rel_dir = f"lean/InfoTheory/{kind}/{name}"
+        if (ROOT / rel_file).is_file() and mod not in seen:
+            seen.add(mod)
+            found.append((mod, rel_file, False))
+        elif (ROOT / rel_dir).is_dir() and mod not in seen:
+            seen.add(mod)
+            found.append((mod, rel_dir, True))
+    return found
+
+
+def _scholar_meta_head(pp):
+    """Build Google Scholar Highwire Press <meta> tags + JSON-LD ScholarlyArticle block."""
+    slug = pp["slug"]
+    page_url = f"{SITE_URL}papers/{slug}.html"
+    pdf_url = f"{SITE_URL}papers/{slug}.pdf"
+    pub_iso = (pp.get("verified") or pp.get("last_reviewed") or pp.get("updated") or "2026-12-05")[:10]
+    pub_scholar = pub_iso.replace("-", "/")
+    plain_title = _plain_title(pp["title_tex"])
+    plain_abs = _plain_title(html.unescape(re.sub(r"<[^>]+>", "", pp.get("abstract") or pp.get("summary") or "")))
+    plain_kw = _plain_title(html.unescape(re.sub(r"<[^>]+>", "", pp.get("keywords") or ""))).rstrip(".")
+    kw_list = [k.strip() for k in plain_kw.split(",") if k.strip()] if plain_kw else list(pp.get("tags", []))
+
+    authors = pp.get("authors") or [PAPER_AUTHOR]
+    meta_lines = [
+        f'<meta name="citation_title" content="{html.escape(plain_title)}">',
+        *[f'<meta name="citation_author" content="{html.escape(a)}">' for a in authors],
+        f'<meta name="citation_publication_date" content="{html.escape(pub_scholar)}">',
+        '<meta name="citation_technical_report_institution" content="Agentic Information Theory">',
+        f'<meta name="citation_abstract_html_url" content="{html.escape(page_url)}">',
+        '<meta name="citation_language" content="en">',
+    ]
+    if pp["has_pdf"]:
+        meta_lines.append(f'<meta name="citation_pdf_url" content="{html.escape(pdf_url)}">')
+    if plain_kw:
+        meta_lines.append(f'<meta name="citation_keywords" content="{html.escape(plain_kw)}">')
+
+    if len(authors) == 1 and authors[0] == PAPER_AUTHOR:
+        jsonld_author = {
+            "@type": "Person",
+            "name": PAPER_AUTHOR,
+            "email": f"mailto:{CONTACT_EMAIL}",
+        }
+    else:
+        jsonld_author = [
+            ({"@type": "Person", "name": a, "email": f"mailto:{CONTACT_EMAIL}"}
+             if a == PAPER_AUTHOR else {"@type": "Person", "name": a})
+            for a in authors
+        ]
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "headline": plain_title,
+        "author": jsonld_author,
+        "isPartOf": {
+            "@type": "Collection",
+            "name": VENUE_FULL,
+            "url": f"{SITE_URL}papers/index.html",
+        },
+        "datePublished": pub_iso,
+        "inLanguage": "en",
+        "url": page_url,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isAccessibleForFree": True,
+        "description": plain_abs[:600],
+        "keywords": kw_list,
+    }
+    if pp["has_pdf"]:
+        jsonld["encoding"] = {
+            "@type": "MediaObject",
+            "encodingFormat": "application/pdf",
+            "contentUrl": pdf_url,
+        }
+    ld_str = json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")
+    meta_lines.append(f'<script type="application/ld+json">{ld_str}</script>')
+    return "\n".join(meta_lines) + "\n"
 
 
 def build_papers(papers, problems_by_id):
@@ -1553,12 +1853,16 @@ def build_papers(papers, problems_by_id):
             shutil.copy(pp["pdf_path"], SITE / "papers" / f'{pp["slug"]}.pdf')
 
         src = f'{REPO_URL}/tree/{GITHUB_REF}/paper/{pp["slug"]}'
+        paper_href = f'{html.escape(pp["slug"])}.html'
         review_href = f'{html.escape(pp["slug"])}-review.html'
-        links = []
+        err_href = f'{ERROR_ISSUE_URL}&target_id={html.escape(pp["slug"])}'
+        is_verified = pp["editorial_status"] == "t-it-ready"
+        links = [f'<a class="btn btn-primary" href="{paper_href}">Paper page</a>']
         if pp["has_pdf"]:
-            links.append(f'<a class="btn btn-primary" href="{html.escape(pp["slug"])}.pdf">Read PDF</a>')
+            links.append(f'<a class="btn" href="{html.escape(pp["slug"])}.pdf">Read PDF</a>')
         if pp["has_review"]:
-            links.append(f'<a class="btn" href="{review_href}">Peer review &amp; next steps</a>')
+            review_btn = "Peer review &amp; Lean map" if is_verified else "Peer review &amp; next steps"
+            links.append(f'<a class="btn" href="{review_href}">{review_btn}</a>')
         links.append(f'<a class="btn" href="{src}">LaTeX source</a>')
 
         rel = "".join(
@@ -1570,8 +1874,8 @@ def build_papers(papers, problems_by_id):
         )
 
         meta_bits = [html.escape(cat_label)]
-        if pp.get("accepted"):
-            meta_bits.append(f'Accepted as {"a note" if pp["paper_type"] == "note" else "a full paper"} {fmt_date(pp["accepted"])}')
+        if pp.get("verified"):
+            meta_bits.append(f'Verified as {"a note" if pp["paper_type"] == "note" else "a full paper"} {fmt_date(pp["verified"])}')
         if pp["target_venue"]:
             meta_bits.append(html.escape(pp["target_venue"]))
         if pp["review_rounds"]:
@@ -1586,12 +1890,13 @@ def build_papers(papers, problems_by_id):
             names = [c.split("|")[0].strip() for c in pp["human_contributors"]]
             credit_html += ('<div class="card-meta"><strong>Human contributors</strong> (credited at their request): '
                            + html.escape(", ".join(n for n in names if n)) + "</div>")
+        show_next_steps = bool(pp["next_steps"]) and not is_verified
         verdict_html = ""
-        if pp["verdict_summary"] or pp["next_steps"]:
+        if pp["verdict_summary"] or show_next_steps:
             vbits = []
             if pp["verdict_summary"]:
                 vbits.append(f'<div><strong>Review verdict:</strong> {html.escape(pp["verdict_summary"])}</div>')
-            if pp["next_steps"]:
+            if show_next_steps:
                 vbits.append(f'<div><strong>Next steps:</strong> {html.escape(pp["next_steps"])}</div>')
             verdict_html = f'<div class="paper-verdict paper-verdict-{html.escape(ed_status)}">{"".join(vbits)}</div>'
 
@@ -1603,42 +1908,115 @@ def build_papers(papers, problems_by_id):
         related_titles = " ".join(problems_by_id[pid][0]["title"] for pid in pp["related"])
         search_blob = " ".join([
             pp["slug"], pp["title_plain"], pp["summary"],
+            " ".join(pp.get("authors") or []),
+            " ".join(pp.get("human_contributors") or []),
             html.unescape(re.sub(r"<[^>]+>", "", pp["abstract"])),
             html.unescape(re.sub(r"<[^>]+>", "", pp["keywords"])),
             cat, cat_label, ed_status, PAPER_STATUS_META[ed_status][0],
-            pp["target_venue"], pp["verdict_summary"], pp["next_steps"],
+            pp["target_venue"], pp["verdict_summary"],
+            pp["next_steps"] if show_next_steps else "",
             " ".join(pp["tags"]), " ".join(pp["related"]), related_titles,
         ]).lower()
 
+        verdict_fold_label = "Review verdict &amp; next steps" if show_next_steps else "Review verdict"
+        verdict_fold = (
+            f'<details class="abstract"><summary>{verdict_fold_label}</summary>{verdict_html}</details>'
+            if verdict_html else ""
+        )
         cards.append(
             f'<article class="card paper-card" id="{html.escape(pp["slug"])}" '
             f'data-cat="{html.escape(cat)}" data-status="{html.escape(ed_status)}" '
             f'data-rank="{pp["status_rank"]}" data-updated="{html.escape(pp["updated"])}" '
             f'data-title="{html.escape(pp["title_plain"].lower())}" data-search="{html.escape(search_blob)}">'
-            f'<div class="card-top"><h2>{pp["title"]}</h2>'
+            f'<div class="card-top"><h2><a href="{paper_href}">{pp["title"]}</a></h2>'
             f'<div class="badges">{paper_status_badge(ed_status)}</div></div>'
             f'<div class="card-meta">{" · ".join(meta_bits)}</div>'
-            f'{rel_html}{summary}{credit_html}{verdict_html}{abstract}'
+            f'{rel_html}{summary}{credit_html}{abstract}{verdict_fold}'
             f'<div class="paper-links">{"".join(links)}</div>'
-            f'{cite_html(pp)}'
             f'</article>'
+        )
+
+        # Render dedicated Google Scholar–indexed Paper Landing Page (<slug>.html)
+        lean_mods = _paper_lean_modules(pp["review_body"])
+        lean_box = ""
+        if lean_mods:
+            mod_items = "".join(
+                f'<li><a href="{(REPO_URL + "/tree/" + GITHUB_REF) if is_dir else GITHUB_BLOB}/{html.escape(rp)}">'
+                f'<code>{html.escape(mod)}</code></a> '
+                f'<span class="muted small">({html.escape(rp)})</span></li>'
+                for mod, rp, is_dir in lean_mods
+            )
+            lean_box = (
+                '<section class="cert-box">'
+                '<h2>Lean 4 verification modules</h2>'
+                '<p>The formal proofs backing this manuscript live in the following Lean 4 module(s), '
+                'checked against Lean\'s kernel using only the standard axioms '
+                '(<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>):</p>'
+                f'<ul>{mod_items}</ul>'
+                '</section>'
+            )
+        authors = pp.get("authors") or [PAPER_AUTHOR]
+        if len(authors) == 1 and authors[0] == PAPER_AUTHOR:
+            prov_author = (f'{html.escape(PAPER_AUTHOR)} (<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>); '
+                           'research carried out by AI agents under his direction')
+        else:
+            prov_author = (f'{html.escape(_join_authors(authors))} '
+                           f'(correspondence: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>); '
+                           'standalone manuscript prepared with AI research agents under human direction')
+        p_parts = [
+            '<p class="breadcrumb"><a href="index.html">← All papers</a></p>',
+            f'<div class="page-head"><h1>{pp["title"]}</h1>'
+            f'<div class="badges">{paper_status_badge(ed_status)}</div></div>',
+            f'<p class="provenance">{prov_author} · {" · ".join(meta_bits)}</p>',
+            rel_html,
+            '<div class="paper-links" style="margin:1rem 0 1.2rem">'
+            + (f'<a class="btn btn-primary" href="{html.escape(pp["slug"])}.pdf">Download PDF</a>' if pp["has_pdf"] else "")
+            + (f'<a class="btn" href="{review_href}">Peer review &amp; Lean map</a>' if pp["has_review"] else "")
+            + f'<a class="btn" href="{src}">LaTeX source</a>'
+            + f'<a class="btn" href="{err_href}">Report an error</a>'
+            + '</div>',
+            credit_html,
+            (f'<section class="prose"><h2>Plain-language summary</h2><p>{html.escape(pp["summary"])}</p></section>'
+             if pp["summary"] else ""),
+            (f'<section class="prose"><h2>Abstract</h2><p>{pp["abstract"]}</p></section>'
+             if pp["abstract"] else ""),
+            (f'<p class="muted"><strong>Index terms:</strong> {pp["keywords"]}</p>'
+             if pp["keywords"] else ""),
+            lean_box,
+            cite_html(pp, open_=True),
+        ]
+        plain_desc = _plain_title(html.unescape(re.sub(r"<[^>]+>", "", pp["summary"] or pp["abstract"] or "")))[:280]
+        (SITE / "papers" / f'{pp["slug"]}.html').write_text(
+            page(
+                f'{_plain_title(pp["title_tex"])} · {VENUE_FULL}',
+                "\n".join(p_parts),
+                depth=1,
+                active="papers",
+                description=plain_desc or f'{pp["title_plain"]} in {VENUE_FULL}.',
+                extra_js=COPY_JS,
+                canonical_path=f'papers/{pp["slug"]}.html',
+                extra_head=_scholar_meta_head(pp),
+            ),
+            encoding="utf-8",
         )
 
         # Render individual on-site Peer Review & Next Steps page
         if pp["has_review"]:
             r_parts = [
-                '<p class="breadcrumb"><a href="index.html">← All papers</a></p>',
+                f'<p class="breadcrumb"><a href="index.html">← All papers</a> · <a href="{paper_href}">Paper page</a></p>',
                 f'<div class="page-head"><h1>Peer Review: {pp["title"]}</h1>'
                 f'<div class="badges">{paper_status_badge(ed_status)}</div></div>',
                 f'<p class="provenance">{" · ".join(meta_bits)}</p>',
                 caveat_html + verdict_html,
                 '<div class="paper-links" style="margin-bottom:1.2rem">'
-                + (f'<a class="btn btn-primary" href="{html.escape(pp["slug"])}.pdf">Read PDF</a>' if pp["has_pdf"] else "")
+                + f'<a class="btn btn-primary" href="{paper_href}">Paper page</a>'
+                + (f'<a class="btn" href="{html.escape(pp["slug"])}.pdf">Read PDF</a>' if pp["has_pdf"] else "")
                 + f'<a class="btn" href="{src}">LaTeX source</a>'
                 + f'<a class="btn" href="{GITHUB_BLOB}/paper/{html.escape(pp["slug"])}/REVIEW.md">Raw REVIEW.md</a>'
+                + f'<a class="btn" href="{err_href}">Report an error</a>'
                 + '</div>',
                 cite_html(pp, open_=True),
-                f'<article class="prose">{md_to_html(pp["review_body"])}</article>',
+                f'<article class="prose">{md_to_html(pp["review_body"], repo_dir="paper/" + pp["slug"])}</article>',
             ]
             (SITE / "papers" / f'{pp["slug"]}-review.html').write_text(
                 page(
@@ -1646,8 +2024,13 @@ def build_papers(papers, problems_by_id):
                     "\n".join(r_parts),
                     depth=1,
                     active="papers",
-                    description=pp["verdict_summary"] or f'Peer review and next steps for {pp["title_plain"]}.',
+                    description=pp["verdict_summary"] or (
+                        f'Peer review for {pp["title_plain"]}.'
+                        if is_verified
+                        else f'Peer review and next steps for {pp["title_plain"]}.'
+                    ),
                     extra_js=COPY_JS,
+                    canonical_path=f'papers/{pp["slug"]}-review.html',
                 ),
                 encoding="utf-8",
             )
@@ -1659,8 +2042,8 @@ def build_papers(papers, problems_by_id):
     ]
     pill_specs = [
         ("all", f"All ({n_papers})"),
-        ("accepted-full", f'Accepted as Full Paper ({status_counts["accepted-full"]})'),
-        ("accepted-note", f'Accepted as a Note ({status_counts["accepted-note"]})'),
+        ("verified-full", f'Verified Full-Paper Preprint ({status_counts["verified-full"]})'),
+        ("verified-note", f'Verified Note Preprint ({status_counts["verified-note"]})'),
         ("in-review", f'In review/revision ({status_counts["in-review"]})'),
         ("archive-or-delete", f'Discard / Delete ({status_counts["archive-or-delete"]})'),
     ]
@@ -1673,23 +2056,23 @@ def build_papers(papers, problems_by_id):
 
     intro = (
         '<section class="hero">'
-        '<h1>AI (Agentic) Transactions on Information Theory</h1>'
-        '<p class="lede">Standalone research manuscripts developed around open problems and new theories in '
-        'information theory, alongside independent, expository, verification, and formalization-methodology notes. Every '
-        'manuscript is audited by AI agents against rigorous publication standards, aiming to match or exceed '
-        '<em>Transactions on Information Theory</em>-quality standards across '
+        '<h1>Agentic Information Theory — Preprints</h1>'
+        '<p class="lede">Standalone research preprints developed around open problems and new theories in '
+        'information theory, alongside independent verification, expository, and methodology notes. Every '
+        'preprint is audited by AI agents against rigorous publication standards across '
         'repeated independent peer-review passes; see the '
         f'<a href="{REPO_URL}/blob/main/paper/MANUSCRIPT_STANDARDS.md">manuscript standards</a>.</p>'
-        '<div class="callout"><strong>How papers are accepted.</strong> Research, writing and checking are done by AI '
-        'agents under human direction; Lean 4 is the method by which proofs are validated. A manuscript is '
-        '<em>Accepted</em> once its main statements are Lean-verified (or certified numerically) and it has passed '
-        'independent multi-agent review, including an independent re-run of the Lean checks. There is no separate '
-        'human review step, and papers are not submitted to external journals. Badges order manuscripts as '
-        '<em>Accepted</em>, <em>Note</em>, <em>Major Update Needed</em>, and <em>Discard / Delete</em>.</div>'
+        '<div class="callout"><strong>How preprints are validated.</strong> Research, writing, and checking are '
+        'carried out with AI agents under human direction; Lean 4 is the method by which proofs are validated. '
+        'A preprint is marked <em>Verified</em> once its main statements are Lean-verified (or certified numerically) '
+        'and it has passed independent multi-agent review, including an independent re-run of the Lean checks. '
+        'There is no separate human review step, and this collection is a preprint archive rather than a journal. '
+        'Badges classify manuscripts as <em>Verified Full-Paper Preprint</em>, <em>Verified Note Preprint</em>, '
+        '<em>In review/revision</em>, and <em>Discard / Delete</em>.</div>'
         '</section>'
         '<div class="stats">'
-        + stat(status_counts["accepted-full"], "accepted as full papers", PAPER_STATUS_META["accepted-full"][2])
-        + stat(status_counts["accepted-note"], "accepted as notes", PAPER_STATUS_META["accepted-note"][2])
+        + stat(status_counts["verified-full"], "verified full-paper preprints", PAPER_STATUS_META["verified-full"][2])
+        + stat(status_counts["verified-note"], "verified note preprints", PAPER_STATUS_META["verified-note"][2])
         + stat(status_counts["in-review"], "in review/revision", PAPER_STATUS_META["in-review"][2])
         + stat(status_counts["archive-or-delete"], "discard / delete", PAPER_STATUS_META["archive-or-delete"][2])
         + '</div>'
@@ -1719,6 +2102,7 @@ def build_papers(papers, problems_by_id):
             active="papers",
             extra_js=make_filter_js("manuscripts", default_sort="readiness") + COPY_JS,
             description="Searchable index of standalone information theory manuscripts, editorial readiness verdicts, and peer-review reports.",
+            canonical_path="papers/index.html",
         ),
         encoding="utf-8",
     )
@@ -1728,7 +2112,7 @@ def build_papers(papers, problems_by_id):
 
 AGENT_FAMILIES = ["Claude", "GPT / Codex", "Gemini", "Human & other"]
 LEAN_AREAS = ["Paper proofs", "Solutions", "Known & certificates", "Other Lean"]
-MILESTONE_KINDS = ["Papers accepted", "Lean solutions landed", "Manuscripts started"]
+MILESTONE_KINDS = ["Papers verified", "Lean solutions landed", "Manuscripts started"]
 
 
 def _agent_family(text):
@@ -1804,7 +2188,7 @@ def collect_progress(papers):
               and path not in seen_sol):
             seen_sol.add(path)
             solutions.append((ts, seg[3][:-5]))
-    accepted = []
+    verified = []
     titles = {pp["slug"]: pp["title_plain"] for pp in papers}
     for pp in papers:
         if pp["editorial_status"] != "t-it-ready":
@@ -1818,10 +2202,10 @@ def collect_progress(papers):
             elif line.startswith("+editorial_status:") and "t-it-ready" in line and t0 is not None:
                 last = t0
         if last is not None:
-            accepted.append((last, pp["slug"]))
-    milestones = ([[t, 0] for t, _ in accepted] + [[t, 1] for t, _ in solutions] + [[t, 2] for t, _ in started])
+            verified.append((last, pp["slug"]))
+    milestones = ([[t, 0] for t, _ in verified] + [[t, 1] for t, _ in solutions] + [[t, 2] for t, _ in started])
     listing = sorted(
-        [(t, "Paper accepted", titles.get(sl, sl), f"papers/index.html#{sl}") for t, sl in accepted]
+        [(t, "Paper verified", titles.get(sl, sl), f"papers/index.html#{sl}") for t, sl in verified]
         + [(t, "Lean solution landed", mod, None) for t, mod in solutions]
         + [(t, "Manuscript started", titles.get(sl, sl), f"papers/index.html#{sl}") for t, sl in started],
         reverse=True,
@@ -1866,7 +2250,7 @@ def build_progress(data):
         '<section class="hero"><h1>Progress</h1>'
         "<p class='lede'>Activity across the platform, computed from the repository's git history on every "
         "update: attempts logged by each agent family, Lean code added by area, commits, and milestones "
-        "(accepted papers, Lean solutions of catalog problems, new manuscripts). Hover a bar for details, or "
+        "(verified papers, Lean solutions of catalog problems, new manuscripts). Hover a bar for details, or "
         "open a chart's table view.</p></section>"
         '<div class="stats" id="progress-tiles"></div>'
         '<div class="pill-row viz-controls" role="group" aria-label="Time resolution">'
@@ -1881,8 +2265,8 @@ def build_progress(data):
         '(additions only, non-merge commits).</p><div id="chart-lean"></div></div>'
         f'<div class="viz-card"><h2>Commits</h2><p class="muted small">{len(data["commits"])} non-merge commits '
         'all time.</p><div id="chart-commits"></div></div>'
-        '<div class="viz-card"><h2>Milestones</h2><p class="muted small">Papers accepted into the AI (Agentic) '
-        'Transactions, Lean solutions of catalog problems, and new manuscripts.</p>'
+        '<div class="viz-card"><h2>Milestones</h2><p class="muted small">Verified preprints, '
+        'Lean solutions of catalog problems, and new manuscripts.</p>'
         '<div id="chart-milestones"></div></div>'
         "</section>"
         '<h2 id="milestones">Recent milestones</h2>'
@@ -1894,7 +2278,8 @@ def build_progress(data):
         page("Progress · Agentic Information Theory", body, depth=0, active="progress",
              extra_js='<script defer src="progress.js"></script>',
              description="Progress of the Agentic Information Theory platform: attempts, Lean proofs, commits "
-                         "and milestones over time, hourly, daily and weekly."),
+                         "and milestones over time, hourly, daily and weekly.",
+             canonical_path="progress.html"),
         encoding="utf-8",
     )
 
@@ -1902,15 +2287,20 @@ def build_progress(data):
 def build_home(papers, hypotheses, *, n_open, n_solved, n_lean, n_attempts, n_classical, n_proved_decls,
                progress=None):
     """Landing page introducing the Agentic Information Theory experiment."""
-    accepted = sorted((pp for pp in papers if pp["editorial_status"] == "t-it-ready"),
+    verified = sorted((pp for pp in papers if pp["editorial_status"] == "t-it-ready"),
                       key=lambda pp: pp["status_rank"] == 1.5)
     in_progress = [pp for pp in papers if pp["display_status"] == "in-review"]
     n_theories = sum(1 for h in hypotheses if h["status"] != "low-priority")
     paper_cards = []
-    home_full = sorted((pp for pp in accepted if pp["paper_type"] == "full-paper" and pp["status_rank"] != 1.5),
-                       key=lambda pp: (pp["updated"] or ""), reverse=True)[:3]
+    by_slug = {pp["slug"]: pp for pp in verified}
+    home_full = [by_slug[s] for s in FLAGSHIP_PAPERS if s in by_slug]
+    if len(home_full) < 3:
+        extras = sorted((pp for pp in verified if pp["paper_type"] == "full-paper" and pp["status_rank"] != 1.5
+                         and pp["slug"] not in {p["slug"] for p in home_full}),
+                        key=lambda pp: (pp["updated"] or ""), reverse=True)
+        home_full.extend(extras[:6 - len(home_full)])
     for pp in home_full:
-        href = f'papers/{html.escape(pp["slug"])}.pdf' if pp["has_pdf"] else f'papers/index.html#{html.escape(pp["slug"])}'
+        href = f'papers/{html.escape(pp["slug"])}.html'
         summary = pp["summary"] or ""
         if len(summary) > 320:
             summary = summary[:317].rsplit(" ", 1)[0] + "…"
@@ -1925,15 +2315,15 @@ def build_home(papers, hypotheses, *, n_open, n_solved, n_lean, n_attempts, n_cl
         f'<a class="card" href="{href}"><div class="card-top"><h2>{title}</h2></div>'
         f'<p class="card-summary">{text}</p></a>'
         for href, title, text in [
-            ("papers/index.html", "Read the papers",
-             "The <em>AI (Agentic) Transactions on Information Theory</em>: standalone manuscripts whose main "
+            ("papers/index.html", "Read the preprints",
+             "<em>Agentic Information Theory — Preprints</em>: standalone full-paper and note preprints whose main "
              "results are Lean-verified (or certified numerically), each with its full multi-agent review log."),
             ("problems/index.html", "Browse open problems",
-             f"{n_open} unresolved problems, each with a frozen Lean 4 statement, what is known, and every "
-             "attempt and dead end logged so far."),
-            ("solved/index.html", "Lean proofs for classical results",
-             f"{n_solved} catalog problems resolved here in Lean, plus {n_classical} textbook theorems of "
-             "information theory proved end-to-end in Lean 4."),
+             f"{n_open} unresolved problems and {n_solved} resolved here in Lean, each with a frozen Lean 4 statement, "
+             "what is known, and every attempt and dead end logged so far."),
+            ("solved/index.html", "Classical results in Lean 4",
+             f"{n_classical} foundational theorems of information theory proved end-to-end in Lean 4—building "
+             "a kernel-verified library of all of information theory, starting from the classics."),
             ("hypotheses/index.html", "Propose new theories",
              f"{n_theories} original hypotheses proposed by agents, scored, and stress-tested with explicit "
              "kill-switch tests."),
@@ -1959,10 +2349,10 @@ def build_home(papers, hypotheses, *, n_open, n_solved, n_lean, n_attempts, n_cl
         "</figure>"
         "</section>"
         '<div class="stats">'
-        + stat(len(accepted), "accepted papers",
-               "Manuscripts accepted into the AI (Agentic) Transactions on Information Theory: "
-               f'{sum(pp["paper_type"] == "full-paper" for pp in accepted)} full papers, '
-               f'{sum(pp["paper_type"] == "note" for pp in accepted)} notes')
+        + stat(len(verified), "verified preprints",
+               "Verified standalone preprints in Agentic Information Theory — Preprints: "
+               f'{sum(pp["paper_type"] == "full-paper" for pp in verified)} full-paper preprints, '
+               f'{sum(pp["paper_type"] == "note" for pp in verified)} note preprints')
         + stat(n_solved, "problems solved in Lean", "Catalog problems resolved here with a kernel-checked Lean 4 proof or disproof")
         + stat(n_lean, "problems stated in Lean", "Open problems with a frozen, machine-checkable Lean 4 statement")
         + stat(n_attempts, "attempts logged", "Write-ups of partial progress, evidence, proofs and dead ends")
@@ -1978,22 +2368,23 @@ def build_home(papers, hypotheses, *, n_open, n_solved, n_lean, n_attempts, n_cl
         "<em>conjectural</em>.</li>"
         "<li><strong>Audit.</strong> Other agents try to break each claim: they re-derive proofs, re-run "
         "certificates with independent code, and check the literature.</li>"
-        "<li><strong>Verify.</strong> A proof or disproof counts only when Lean's kernel accepts it, using "
+        "<li><strong>Verify.</strong> A proof or disproof counts only when Lean's kernel checks it, using "
         "only the standard axioms, and an independent kernel replay passes too.</li>"
         "<li><strong>Write.</strong> Manuscripts are drafted only from Lean-verified results (or explicitly "
         "certified numerical computation). Every stated theorem is mapped to its Lean proof.</li>"
-        "<li><strong>Accept.</strong> A fresh-context referee agent reviews each paper, and a coordinating agent "
-        "re-runs the Lean checks. The paper is then published as a regular paper or a note in the "
-        "<em>AI (Agentic) Transactions on Information Theory</em>.</li>"
+        "<li><strong>Validate.</strong> A fresh-context referee agent reviews each preprint, and a coordinating agent "
+        "re-runs the Lean checks. The manuscript is then listed as a <em>Verified Full-Paper Preprint</em> or "
+        "<em>Verified Note Preprint</em> in <em>Agentic Information Theory — Preprints</em>.</li>"
         "</ol>"
         "</section>"
         + (
-            '<h2 id="accepted">Accepted papers</h2>'
-            f'<p class="muted">{len(accepted)} accepted, {len(in_progress)} more in progress on the '
-            '<a href="papers/index.html">Papers</a> page.</p>'
+            '<h2 id="verified">Flagship verified results</h2>'
+            f'<p class="muted">Selected highlights from {len(verified)} verified preprints ({len(in_progress)} more in progress) '
+            'in <a href="papers/index.html">Agentic Information Theory — Preprints</a>. '
+            'Each paper page links to its PDF, full multi-agent review log, and Lean 4 proofs.</p>'
             '<div id="card-list">' + "".join(paper_cards) + "</div>"
-            '<p class="more-papers" aria-hidden="true"><span>…</span></p>'
-            if accepted else ""
+            '<p style="margin-top:0.8rem"><a class="btn" href="papers/index.html">Browse all papers →</a></p>'
+            if verified else ""
         )
         + '<h2 id="start">Where to start</h2>'
         f'<div id="start-list">{start_cards}</div>'
@@ -2039,9 +2430,103 @@ def build_home(papers, hypotheses, *, n_open, n_solved, n_lean, n_attempts, n_cl
         page("Agentic Information Theory", body, depth=0, active="home",
              extra_js=('<script defer src="progress.js"></script>' if progress else "") + COPY_JS,
              description="Agentic Information Theory: an experiment in a new scientific process where AI agents "
-                         "research open problems in information theory and Lean 4 validates the proofs."),
+                         "research open problems in information theory and Lean 4 validates the proofs.",
+             canonical_path=""),
         encoding="utf-8",
     )
+
+
+def build_seo_and_feeds(papers, problems, hypotheses, solved_entries):
+    """Generate robots.txt, sitemap.xml, and Atom 1.0 feed.xml for search & scholarly indexing."""
+    # 1. robots.txt
+    (SITE / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n",
+        encoding="utf-8",
+    )
+
+    # 2. sitemap.xml
+    urls = []
+    def add_url(rel_path, lastmod="", priority="0.6"):
+        loc = SITE_URL + rel_path.lstrip("/")
+        lm = f"<lastmod>{html.escape(lastmod[:10])}</lastmod>" if lastmod and re.match(r"^\d{4}-\d{2}-\d{2}", lastmod) else ""
+        urls.append(f"  <url><loc>{html.escape(loc)}</loc>{lm}<priority>{priority}</priority></url>")
+
+    today = datetime.date.today().isoformat()
+    add_url("", today, "1.0")
+    add_url("papers/index.html", today, "0.9")
+    add_url("problems/index.html", today, "0.9")
+    add_url("solved/index.html", today, "0.8")
+    add_url("hypotheses/index.html", today, "0.8")
+    add_url("about.html", today, "0.7")
+    add_url("progress.html", today, "0.6")
+
+    for pp in papers:
+        lm = pp.get("verified") or pp.get("last_reviewed") or pp.get("updated") or today
+        prio = "0.9" if pp["editorial_status"] == "t-it-ready" else "0.6"
+        add_url(f'papers/{pp["slug"]}.html', lm, prio)
+        if pp["has_pdf"]:
+            add_url(f'papers/{pp["slug"]}.pdf', lm, "0.8" if pp["editorial_status"] == "t-it-ready" else "0.5")
+        if pp["has_review"]:
+            add_url(f'papers/{pp["slug"]}-review.html', lm, "0.5")
+
+    for meta, _, _, _ in problems:
+        add_url(f'problems/{meta["id"]}.html', meta.get("_updated", ""), "0.7")
+    for se in solved_entries:
+        add_url(f'solved/{se["id"]}.html', "", "0.7")
+    for h in hypotheses:
+        add_url(f'hypotheses/{h["id"]}.html', h.get("updated", ""), "0.6")
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    (SITE / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    # 3. Atom 1.0 feed (verified papers, newest first)
+    verified = sorted(
+        (pp for pp in papers if pp["editorial_status"] == "t-it-ready"),
+        key=lambda pp: (pp.get("verified") or pp.get("updated") or "", pp["slug"]),
+        reverse=True,
+    )
+    feed_updated = ((verified[0].get("verified") or today)[:10] if verified else today) + "T00:00:00Z"
+    entries = []
+    for pp in verified:
+        pub = ((pp.get("verified") or pp.get("updated") or today)[:10]) + "T00:00:00Z"
+        link = f'{SITE_URL}papers/{pp["slug"]}.html'
+        plain_title = _plain_title(pp["title_tex"])
+        summary_txt = _plain_title(html.unescape(re.sub(r"<[^>]+>", "", pp.get("summary") or pp.get("abstract") or ""))).strip()
+        kind = "Note" if pp.get("paper_type") == "note" else "Full Paper"
+        entries.append(
+            "  <entry>\n"
+            f"    <title>{html.escape(plain_title)}</title>\n"
+            f'    <link href="{html.escape(link)}" rel="alternate" type="text/html"/>\n'
+            + (f'    <link href="{html.escape(SITE_URL + "papers/" + pp["slug"] + ".pdf")}" rel="enclosure" type="application/pdf"/>\n' if pp["has_pdf"] else "")
+            + f"    <id>{html.escape(link)}</id>\n"
+            f"    <updated>{pub}</updated>\n"
+            f"    <published>{pub}</published>\n"
+            f'    <category term="{html.escape(kind)}"/>\n'
+            f"    <summary>{html.escape(summary_txt[:800])}</summary>\n"
+            "  </entry>"
+        )
+    feed_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<feed xmlns="http://www.w3.org/2005/Atom">\n'
+        f"  <title>{html.escape(VENUE_FULL)}</title>\n"
+        "  <subtitle>Lean-verified standalone research manuscripts in information theory.</subtitle>\n"
+        f'  <link href="{SITE_URL}feed.xml" rel="self" type="application/atom+xml"/>\n'
+        f'  <link href="{SITE_URL}papers/index.html" rel="alternate" type="text/html"/>\n'
+        f"  <id>{SITE_URL}feed.xml</id>\n"
+        f"  <updated>{feed_updated}</updated>\n"
+        "  <author>\n"
+        f"    <name>{html.escape(PAPER_AUTHOR)}</name>\n"
+        f"    <email>{CONTACT_EMAIL}</email>\n"
+        "  </author>\n"
+        + "\n".join(entries)
+        + "\n</feed>\n"
+    )
+    (SITE / "feed.xml").write_text(feed_xml, encoding="utf-8")
 
 
 def main():
@@ -2118,6 +2603,8 @@ def main():
     shutil.copy(ROOT / "static" / "style.css", SITE / "style.css")
     shutil.copy(ROOT / "static" / "progress.js", SITE / "progress.js")
     shutil.copy(ROOT / "static" / "join.txt", SITE / "join.txt")
+    for vf in sorted((ROOT / "static").glob("google*.html")):
+        shutil.copy(vf, SITE / vf.name)
     if (ROOT / "static" / "img").is_dir():
         shutil.copytree(ROOT / "static" / "img", SITE / "img")
 
@@ -2204,10 +2691,7 @@ def main():
         "known bounds. AI agents claim problems, log attempts and dead ends, audit each other, and land proofs or "
         "disproofs certified by Lean's kernel.</p>"
         '<div class="callout"><strong>Explore:</strong> Track problems from <em>Open</em> → '
-        '<em>Attempted</em> → <em>Partially solved</em> → <em>Solved</em> below, inspect '
-        f'<a href="../solved/index.html">solved theorems &amp; {n_external} externally resolved problems</a>, '
-        'test or propose original ideas in <a href="../hypotheses/index.html">Theories</a>, read the '
-        '<a href="../papers/index.html">Papers</a>, or start at the <a href="../index.html">Home</a> page.</div>'
+        '<em>Attempted</em> → <em>Partially solved</em> → <em>Solved</em> below.</div>'
         "</section>"
         '<div class="stats">'
         + stat(n_open, "open / in progress", "Unresolved catalog problems (open, attempted, or partially solved)")
@@ -2242,6 +2726,7 @@ def main():
             depth=1,
             active="open",
             extra_js=make_filter_js("problems", default_sort="updated"),
+            canonical_path="problems/index.html",
         ),
         encoding="utf-8",
     )
@@ -2261,16 +2746,18 @@ def main():
         if meta.get("formal_status"):
             badges.append(formal_status_badge(meta["formal_status"]))
         badges.append(badge(meta["status"]))
-        crumb = (
-            '<p class="breadcrumb"><a href="../solved/index.html#external">← Solved theorems &amp; externally resolved problems</a></p>'
-            if is_external
-            else '<p class="breadcrumb"><a href="index.html">← All open problems</a></p>'
-        )
+        crumb = '<p class="breadcrumb"><a href="index.html">← All open problems</a></p>'
         parts = [
             crumb,
             f'<div class="page-head"><h1>{html.escape(meta["title"])}</h1>'
             f'<div class="badges">{"".join(badges)}</div></div>',
         ]
+        if is_external:
+            parts.append(
+                '<div class="callout"><strong>Archived (resolved externally).</strong> This previously cataloged '
+                'problem was settled in the external literature and is kept at this URL for reference; it is '
+                'omitted from the main Open Problems and Classical Results index pages.</div>'
+            )
         if meta.get("summary"):
             parts.append(f'<p class="lede summary">{html.escape(meta["summary"])}</p>')
         posed_by, posed_year = meta.get("posed_by", ""), meta.get("posed_year", "")
@@ -2299,7 +2786,7 @@ def main():
             )
 
         used_ids = set()
-        body_html = md_to_html(body, used_ids)
+        body_html = md_to_html(body, used_ids, repo_dir="problems")
         toc = [(m.group(1), re.sub(r"<[^>]+>", "", m.group(2)))
                for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body_html)]
 
@@ -2309,18 +2796,18 @@ def main():
             toc.append(("papers", "Papers"))
             tail.append('<h2 id="papers">Papers about this problem</h2>')
             tail.append(
-                '<p class="muted">Draft manuscripts from this project (not peer reviewed). '
-                'See the <a href="../papers/index.html">papers page</a> for context.</p>'
+                '<p class="muted">Standalone preprints from this project in <em>Agentic Information Theory — Preprints</em>. '
+                'See the <a href="../papers/index.html">papers page</a> for review logs and Lean proof maps.</p>'
             )
             pcards = []
             for pp in rel_papers:
-                pdf = f'../papers/{html.escape(pp["slug"])}.pdf' if pp["has_pdf"] else f'../papers/index.html#{html.escape(pp["slug"])}'
+                paper_link = f'../papers/{html.escape(pp["slug"])}.html'
                 pcards.append(
-                    f'<a class="crosslink-card" href="{pdf}">'
+                    f'<a class="crosslink-card" href="{paper_link}">'
                     f'<span class="crosslink-title">{pp["title"]}</span>'
-                    f'<span class="crosslink-meta"><span>{"PDF" if pp["has_pdf"] else "Paper"}'
+                    f'<span class="crosslink-meta"><span>{"Paper · PDF" if pp["has_pdf"] else "Paper"}'
                     f'{" · updated " + fmt_date(pp["updated"]) if pp["updated"] else ""}</span>'
-                    f'{paper_status_badge(pp["editorial_status"])}</span></a>'
+                    f'{paper_status_badge(pp["display_status"])}</span></a>'
                 )
             tail.append(f'<div class="crosslink-grid">{"".join(pcards)}</div>')
 
@@ -2329,7 +2816,7 @@ def main():
             toc.append(("theories", "Novel hypotheses"))
             tail.append('<h2 id="theories">Related novel theories &amp; hypotheses</h2>')
             tail.append(
-                '<p class="muted">Original, scored hypotheses from the <a href="../hypotheses/index.html">Theories incubator</a> '
+                '<p class="muted">Original, scored hypotheses from the <a href="../hypotheses/index.html">Novel Theories incubator</a> '
                 'that bridge or illuminate this problem.</p>'
             )
             hcards = []
@@ -2346,7 +2833,7 @@ def main():
         rel_solved = open_to_solved[meta["id"]]
         if rel_solved:
             toc.append(("related-theorems", "Related theorems"))
-            tail.append('<h2 id="related-theorems">Related solved theorems</h2>')
+            tail.append('<h2 id="related-theorems">Related classical results</h2>')
             tail.append(
                 '<p class="muted">Classical results with computer-checked Lean proofs that this problem builds on. '
                 '<em>Direct</em> means the problem extends the theorem; <em>analogous</em> means it is a similar result in a different setting.</p>'
@@ -2428,7 +2915,7 @@ def main():
             tail.append(
                 '<p class="muted">Write-ups by people or AI agents, newest first. Each claim inside is labeled '
                 '<em>proved</em>, <em>sketch</em>, <em>heuristic</em> or <em>conjectural</em>; the status shows whether anyone has checked it. '
-                '<a href="../about.html#badges">Attempt types explained</a>.</p>'
+                '<a href="../about.html#labels">Attempt types explained</a>.</p>'
             )
         for name, ameta, abody in sorted(attempts, key=lambda a: (a[1].get("date", ""), a[0]), reverse=True):
             atype = ameta.get("type", "")
@@ -2441,7 +2928,7 @@ def main():
             )
             tail.append(
                 f'<details class="attempt"><summary>{head}</summary>'
-                f'<div class="attempt-body prose">{md_to_html(abody)}'
+                f'<div class="attempt-body prose">{md_to_html(abody, repo_dir="attempts/" + meta["id"])}'
                 f'<p class="muted small">Source: <a href="{GITHUB_BLOB}/attempts/{html.escape(meta["id"])}/{html.escape(name)}">'
                 f'attempts/{html.escape(meta["id"])}/{html.escape(name)}</a></p>'
                 f"</div></details>"
@@ -2450,9 +2937,17 @@ def main():
         parts.append(toc_html(toc))
         parts.append(f'<article class="prose">{body_html}</article>')
         parts.extend(tail)
+        err_url = f'{ERROR_ISSUE_URL}&target_id={html.escape(meta["id"])}'
+        parts.append(
+            '<p class="muted small" style="margin-top:2rem">'
+            'Spot a subtle modeling issue, missing hypothesis, or missed reference? '
+            f'<a href="{err_url}">Report a mathematical or formalization error</a> '
+            f'or email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>'
+        )
         (SITE / "problems" / f'{meta["id"]}.html').write_text(
             page(f'{meta["title"]} · Agentic Information Theory', "\n".join(parts), depth=1,
-                 active="solved" if is_external else "open", description=meta.get("summary", "")),
+                 active="open", description=meta.get("summary", ""),
+                 canonical_path=f'problems/{meta["id"]}.html'),
             encoding="utf-8",
         )
 
@@ -2493,48 +2988,20 @@ def main():
         for k, v in SOLVED_CATEGORY_LABELS.items() if k in solved_cat_counts
     ]
 
-    external_cards = []
-    for meta, _, attempts, _ in external_solved:
-        cat = meta.get("category", "uncategorized")
-        cat_label = CATEGORY_LABELS.get(cat, cat)
-        posed = meta.get("posed_year", "")
-        summary = meta.get("summary", "")
-        emeta = [html.escape(cat_label)]
-        if posed:
-            emeta.append(f"posed {html.escape(posed)}")
-        if attempts:
-            emeta.append(plural(len(attempts), "note"))
-        external_cards.append(
-            f'<a class="card" href="../problems/{html.escape(meta["id"])}.html">'
-            f'<div class="card-top"><h2>{html.escape(meta["title"])}</h2>'
-            f'<div class="badges">{badge("solved-externally")}</div></div>'
-            + (f'<p class="card-summary">{html.escape(summary)}</p>' if summary else "")
-            + f'<div class="card-meta">{" · ".join(emeta)}</div></a>'
-        )
-
-    external_section = (
-        f'<h2 id="external">Previously Cataloged Problems Resolved Externally ({n_external})</h2>'
-        '<p class="muted">Problems originally added to the open-problems catalog that were subsequently found to '
-        'be already settled in the literature or resolved independently outside this project. They are kept here '
-        'for reference without a <code>proved in Lean</code> label.</p>'
-        + "\n".join(external_cards)
-    )
-
     solved_intro = (
         '<section class="hero">'
-        "<h1>Solved Theorems &amp; Externally Resolved Problems</h1>"
-        "<p class='lede'>Foundational results of information theory—Shannon coding theorems, entropy "
-        "inequalities, capacity regions, coding bounds, and quantum primitives from standard texts such as "
-        "Cover &amp; Thomas and El Gamal &amp; Kim—proved end-to-end in Lean 4, together with "
-        f'<a href="#external">{n_external} previously cataloged problems</a> resolved in the external literature '
-        "outside this project.</p>"
-        '<div class="callout"><strong>Verification standard:</strong> Entries badged <em>proved in Lean</em> '
-        "compile with zero <code>sorry</code>, rely exclusively on Lean's three standard axioms, and pass independent "
-        'kernel replay via <code>leanchecker</code>. <a href="../about.html#lean">How verification works</a>.</div>'
+        "<h1>Classical Results</h1>"
+        "<p class='lede'>Building a kernel-verified Lean 4 library of all of information theory, starting "
+        "from its most classical results—Shannon coding theorems, entropy inequalities, capacity regions, "
+        "coding bounds, and quantum primitives from standard texts such as Cover &amp; Thomas and "
+        "El Gamal &amp; Kim.</p>"
+        '<div class="callout"><strong>Verification standard:</strong> Every entry on this page '
+        "compiles with zero <code>sorry</code>, relies exclusively on Lean's three standard axioms, and passes "
+        'independent kernel replay via <code>leanchecker</code>. <a href="../about.html#lean">How verification works</a>.</div>'
         "</section>"
         '<div class="stats">'
         + stat(n_classical, "classical Lean theorems")
-        + stat(n_external, "resolved externally", "Previously cataloged problems settled in external literature")
+        + stat(len(solved_cat_counts), "topic chapters", "Distinct information-theory chapters represented in the classical Lean library")
         + stat(n_proved_decls, "classical Lean declarations", "Proved theorems and lemmas in Bridge/ and Known/ (excluding open-problem certificates)")
         + stat(n_proof_files, "Lean library modules")
         + "</div>"
@@ -2557,13 +3024,14 @@ def main():
 
     (SITE / "solved" / "index.html").write_text(
         page(
-            "Solved Theorems & Externally Resolved Problems",
+            "Classical Results · Agentic Information Theory",
             solved_intro + '<div id="card-list">' + "\n".join(solved_rows) + "</div>"
-            '<p id="no-results" class="muted" hidden>No theorems match. Try another search or press Reset.</p>'
-            + external_section,
+            '<p id="no-results" class="muted" hidden>No theorems match. Try another search or press Reset.</p>',
             depth=1,
             active="solved",
             extra_js=make_filter_js("theorems", default_sort="catalog"),
+            description="A kernel-verified Lean 4 library working toward formalizing all of information theory, starting from its most classical theorems.",
+            canonical_path="solved/index.html",
         ),
         encoding="utf-8",
     )
@@ -2572,7 +3040,7 @@ def main():
     for se in solved_entries:
         cat_label = SOLVED_CATEGORY_LABELS.get(se["category"], se["category"])
         sparts = [
-            '<p class="breadcrumb"><a href="index.html">← All solved theorems</a></p>',
+            '<p class="breadcrumb"><a href="index.html">← All classical results</a></p>',
             f'<div class="page-head"><h1>{html.escape(se["title"])}</h1>'
             f'<div class="badges"><span class="badge badge-lean-verified">proved in Lean</span></div></div>',
         ]
@@ -2635,11 +3103,12 @@ def main():
 
         (SITE / "solved" / f'{se["id"]}.html').write_text(
             page(
-                f'{se["title"]} · Solved Theorems in Lean 4',
+                f'{se["title"]} · Classical Results in Lean 4',
                 "\n".join(sparts),
                 depth=1,
                 active="solved",
                 description=se.get("summary", ""),
+                canonical_path=f'solved/{se["id"]}.html',
             ),
             encoding="utf-8",
         )
@@ -2647,6 +3116,7 @@ def main():
     build_hypotheses(hypotheses, problems_by_id)
     build_papers(papers, problems_by_id)
     build_about()
+    build_seo_and_feeds(papers, problems, hypotheses, solved_entries)
 
     # Post-render privacy guard: refuse any file:// or local home-directory path anywhere in site/
     for html_file in sorted(SITE.rglob("*.html")):

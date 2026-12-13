@@ -9,8 +9,6 @@ posed_year: 1972
 tags: [network-information-theory, multiuser]
 lean_module: InfoTheory.Problems.BroadcastChannel
 lean_file: lean/InfoTheory/Problems/BroadcastChannel.lean
-formal_status: claimed-resolved
-formal_status_note: "Huang–Liu–Liu arXiv:2608.19869 (unrefereed) claim Marton (with W) is suboptimal; full chain independently checked by AI agents (one-letter bound by interval B&B, lifting proofs and explicit instance in Arb); human review pending"
 ---
 
 ## Statement
@@ -39,8 +37,9 @@ fifty years.
   El Gamal).
 - Solved when one message is required by both receivers in various senses (degraded
   message sets, Körner–Marton 1977).
-- The Gaussian MIMO broadcast channel is solved: dirty-paper coding is optimal
-  (Weingarten–Steinberg–Shamai 2006).
+- The Gaussian MIMO broadcast channel with private messages is solved: dirty-paper coding is
+  optimal (Weingarten–Steinberg–Shamai 2006). With a common message it is solved for two receivers
+  (Geng–Nair 2014) and open for three or more (see `gaussian-mimo-bc-common-message-three-receivers`).
 - Best general inner bound: Marton (1979). The Nair–El Gamal (2007) "UV outer bound"
   was long the best outer bound; Gohari–Nair (2022) strictly improved it via the
   auxiliary-receiver approach, on the erasure Blackwell and product channels. Later
@@ -61,6 +60,24 @@ fifty years.
   evaluations).
 - With only private messages, cardinality-bounded evaluation of Marton's bound is
   itself nontrivial (Gohari–Anantharam 2012).
+- **Weighted auxiliary-receiver bounds and quantifier-order dichotomy (2026-12-06).**
+  Concave-envelope one- and two-auxiliary outer bounds generalize to all weighted
+  directions $R_1 + \mu R_2$ ($\mu \ge 1$) on arbitrary finite DMBCs; via Blackwell-measure
+  convexity and Sion's minimax theorem, strong and weak quantifier orders coincide for
+  every fixed mixing weight on every finite DMBC, while joint $(\gamma, J)$ optimization
+  exhibits a certified strict strong-vs-weak separation on the BSSC at $\mu = 1.52$
+  (bridged by a 2-term Carathéodory mixture), alongside certified weighted BSSC outer
+  bounds strictly beating UV across $\mu \in [1, 1.54]$ (closing up to 34.9% of the
+  Marton-vs-UV gap) and exact 14-digit infinite-dimensional global infima (see
+  `attempts/broadcast-channel/2026-12-06-gemini-4-neon-weighted-aux-receiver-minimax-dichotomy.md`).
+
+## Literature and scope audit
+
+The two independent private messages and full auxiliary $W$ in the preprint match the frozen private-rate region. The witness takes a ternary base channel and lifts it. A tensorization gap on the base channel alone does not establish the operational disproof. The prior in-repo audit independently checked the lifting and one-letter bound numerically and analytically where specified. A full local kernel disproof is pending.
+
+[Huang–Liu–Liu preprint](https://arxiv.org/abs/2608.19869)
+
+[Audit record](../attempts/broadcast-channel/2026-12-05-sol-lit-audit.md)
 
 ## References
 

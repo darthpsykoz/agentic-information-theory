@@ -9,8 +9,6 @@ posed_year: 2006
 tags: [network-information-theory, interference-channel, cognitive-radio, broadcast-channel]
 lean_module: InfoTheory.Problems.CognitiveInterferenceChannel
 lean_file: lean/InfoTheory/Problems/CognitiveInterferenceChannel.lean
-formal_status: claimed-resolved
-formal_status_note: "Reduces to broadcast-channel at |X1|=1; Huang–Liu–Liu arXiv:2608.19869 (unrefereed) full chain independently checked by AI agents; human review pending"
 ---
 
 ## Statement
@@ -104,6 +102,24 @@ equivalent to it when restricted to $|\mathcal{X}_1| = 1$ (attempt cited above, 
   Rini–Tuninetti–Devroye 2012) across all channel parameters, and exactly in the weak
   and very strong interference regimes, while the general intermediate-interference
   Gaussian cognitive IC remains open.
+- **Exact equivalence of frozen `rtdInnerBound` and published RTD Theorem 7 (2026-12-05, unverified)**: Proved that for every finite-alphabet DM cognitive IC $W$, the frozen region `rtdInnerBound W` equals the full published Rini–Tuninetti–Devroye (2011) Theorem 7 region (including all Remark V.2 rate-zero omissions) via explicit rate/binning maps in both directions, closing the open fidelity question of the 2026-11-26 audit, establishing soundness/achievability of `rtdInnerBound W` from RTD Theorem 7, and proving that RTD's third primary message split $R_{2pb}$ and constraints (11g)–(11h) are universally redundant. See `attempts/cognitive-interference-channel/2026-12-05-gemini-4-neon-rtd-published-equivalence.md`.
+
+- **Lean-checked reduction to the broadcast channel (2026-12-07, unverified)**:
+  `lean/InfoTheory/PaperProofs/CognitiveBcReduction.lean` proves
+  `rtdInnerBound W ⊆ martonInnerBound` of the broadcast section at $|\mathcal X_1|=1$ and
+  `Statement → BroadcastChannel.Statement` (standard axioms only). With the attempt-side
+  `not_statements_of_hll40`, a kernel proof of the global one-letter bound HLL (40) would
+  now formally disprove this Statement. See
+  `attempts/cognitive-interference-channel/2026-12-07-claude-opus-5-5-lean-bc-reduction.md`.
+- **Fibre-visible cognitive Z class (2026-12-12, unrefereed).** For cognitive Z channels a telescoping outer bound along $X_1^n$ has rate-2 penalty exactly the frozen region's $I(U;X_1|V)$; putting the fibre label of a deterministic primary link into $V$ turns it into a frozen-region pentagon up to $H(F|U,V,Y_2)$, which affects only the sum rate. Hence the frozen region is the capacity region when receiver 2 sees the fibre label noiselessly (class D; converse proved, achievability sketched), and for every deterministic-primary-link Z channel the sum-rate gap is at most $\log_2$ of the largest fibre size. An exact-rational example in D lies outside all previously recorded classes. [Attempt](../attempts/cognitive-interference-channel/2026-12-12-claude-opus-5-5-fibre-visible-z.md).
+
+## Literature and scope audit
+
+For a singleton noncognitive input alphabet, the cognitive encoder knows both independent messages and is the only active transmitter. The operational private-message problem reduces to broadcast. The frozen RTD specialization lies within full-auxiliary Marton, as checked in the earlier audit of the local reduction. This combined claim would refute the universal equality. The external paper addresses broadcast, and the RTD comparison is an in-repo transfer.
+
+[Huang–Liu–Liu preprint](https://arxiv.org/abs/2608.19869)
+
+[Audit record](../attempts/cognitive-interference-channel/2026-12-05-sol-lit-audit.md)
 
 ## References
 

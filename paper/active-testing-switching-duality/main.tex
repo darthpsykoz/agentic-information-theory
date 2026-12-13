@@ -9,6 +9,12 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Two-Regime Chernoff–KL Duality and the Exact Double-Logarithmic Switching Law for Active Sequential Hypothesis Testing},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Active sequential hypothesis testing, Chernoff bound, controlled sensing, impulse control, Kullback–Leibler divergence, Markovian switching costs, second-order asymptotics}
+}
 
 % IEEEtran native theorem environments
 \newtheorem{theorem}{Theorem}
@@ -40,17 +46,20 @@
 
 \title{Two-Regime Chernoff--KL Duality and the Exact Double-Logarithmic Switching Law for Active Sequential Hypothesis Testing}
 
-\author{{\it Agentic Information Theory} Collaborators%
-\thanks{Manuscript of the \emph{AI (Agentic) Transactions on Information Theory}.
-The research, drafting and checking were carried out by AI agents under human direction.}\\[0.6ex]{\normalsize\upshape Draft of December~3, 2026} % PAPER-DATE
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+The research, drafting and checking were carried out by AI agents under human direction; the main
+results are validated by Lean~4 proofs or certified numerical computation and cross-checked by
+independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/active-testing-switching-duality.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape December~5, 2026} % PAPER-DATE
 }
 
-\markboth{Two-Regime Chernoff--KL Duality Under Switching Costs}{Two-Regime Chernoff--KL Duality Under Switching Costs}
+\markboth{Two-Regime Chernoff--KL Duality Under Switching Budgets}{Two-Regime Chernoff--KL Duality Under Switching Budgets}
 
 \setlength{\emergencystretch}{3em}
 
 \begin{document}
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
 Active sequential hypothesis testing with Markovian action-switching costs is analyzed in the small-error regime as the maximal error probability $\alpha$ vanishes. While fixed unit-order switching costs preserve Chernoff's classical first-order Kullback--Leibler (KL) rate through lazy block-switching, we uncover two sharp asymptotic phenomena governing optimal sensing under switching penalties. First, in the macroscopic switching regime where transition costs scale proportionally to $\ln(1/\alpha)$ with a positive metric $\kappa c(a,a')$, we prove that the optimal normalized Bayesian cost converges to the minimum of a finite adaptive switching-tree KL program whose branching structure is constrained by observational equivalences among hypotheses. We establish finite attainment over trees of depth at most $M|\mathcal{A}|$, show that observational equivalences generate a strictly positive value of switching-adaptive exploration, and demonstrate a strict Bayesian versus minimax separation under policy randomization. Second, in the fixed unit-order switching-cost regime, we resolve the exact second-order excess cost above Chernoff's first-order benchmark via a canonical action-time coordinate transformation and an exponential-deficit change-of-measure reduction. The second-order scaling exhibits a sharp digraph dichotomy governed by the transverse-noise dependency graph on the optimal action support: acyclic graphs incur only $O(1)$ excess cost in finitely many switches, whereas cyclic graphs incur an unavoidable $\Theta(\ln\ln\ln(1/\alpha))$ overhead. Whenever the out-degree-zero peeling core has size two, we determine the exact universal asymptotic constant $W_{\mathrm{cycle}}/(2\ln 2)$, where $W_{\mathrm{cycle}}$ is the directed switching-cycle weight. Exact dynamic programming and Monte Carlo experiments corroborate both regimes.
@@ -77,8 +86,8 @@ This paper resolves both questions completely and establishes a unified two-regi
 
   \item \emph{Canonical Action-Time Coordinates and Digraph Dichotomy (Lemma~\ref{lem:deficit} and Theorem~\ref{thm:part2}):} In the fixed switching-cost regime ($w(a,a') = O(1)$), consider any hypothesis $H_i$ with a strictly non-degenerate basic optimal Chernoff allocation $\lambda^*$ of support $S$ ($|S|=k \ge 2$) and active competitor set $J$ ($|J|=k$). Transforming the active LLR shortfalls $r_J(t)$ into canonical action-time coordinates $\theta(t) = D_{S,J}^{-\top} r_J(t) \in \R^k$ diagonalizes the drift under every $a \in S$ ($\E_i[\Delta\theta_a] = -1$ and $\E_i[\Delta\theta_{a'}]=0$ for $a'\neq a$) and yields an exact \emph{exponential-deficit reduction} (Lemma~\ref{lem:deficit}) bounding the excess cost of \emph{every} causal $\alpha$-reliable policy (without assuming threshold stopping) from below by switching cost plus a linear terminal penalty on $\|\theta(\tau)\|_1$. Defining the \emph{transverse-noise dependency digraph} $G_i = (S, E_i)$ with $(a \to b) \in E_i$ iff $\sigma_{b|a}^2 := \Var_{P_i^a}(\Delta\theta_b) > 0$, and peeling out-degree-zero vertices to form $\Score(G_i)$, we establish a sharp dichotomy (Theorem~\ref{thm:part2}):
   \begin{itemize}
-    \item If $G_i$ is acyclic ($\Score(G_i) = \emptyset$), then $\Delta_i(\alpha) = O(1)$, attained in at most $k - 1$ switches in topological order.
-    \item If $G_i$ contains a directed cycle ($\Score(G_i) \neq \emptyset$), then every causal $\alpha$-reliable policy suffers $\Delta_i(\alpha) = \Theta(\ln\ln\ln(1/\alpha))$, with explicit asymptotic lower and upper constants $\mu^*(\Score)/\ln 2$ and $\frac{|\Score|-1}{|\Score|} \WTSP(\Score)/\ln 2$, respectively.
+    \item If $G_i$ is acyclic ($\Score(G_i) = \emptyset$), then $\Delta_i(\alpha)=O(1)$. The topological cleanup uses at most $k-1$ switches between action blocks, and probing and fallback contribute bounded expected switching cost.
+    \item If $G_i$ contains a directed cycle ($\Score(G_i) \neq \emptyset$), then the optimal excess satisfies $\Delta_i(\alpha)=\Theta(\ln\ln\ln(1/\alpha))$, with explicit asymptotic lower and upper constants $\mu^*(\Score)/\ln 2$ and $\frac{|\Score|-1}{|\Score|} \WTSP(\Score)/\ln 2$, respectively.
   \end{itemize}
 
   \item \emph{Exact Universal Constant for Two-Action Cores (Theorem~\ref{thm:exact_const}):} Whenever $|\Score(G_i)| = 2$ (say $\Score = \{a_1, a_2\}$, even inside a larger action space $|\calA| \ge 2$ and hypothesis set $M \ge 3$), our lower and upper constants coincide identically:
@@ -545,7 +554,7 @@ Set the threshold floor $B := 32 \ln\ln L$ (so $e^B = (\ln L)^{32}$), external-a
 \begin{equation}\label{eq:mk_rec}
   m_k \;:=\; \frac{\sqrt{m_{k-1}}}{A\, x_{k-1}^2} \quad \Longleftrightarrow \quad x_k \;=\; \frac{1}{2} x_{k-1} - 2\ln x_{k-1} - \ln A,
 \end{equation}
-where $A := \max(1, C_1)$ (with $C_1, C_2$ the uniform constants from Lemma~\ref{lem:one_epoch} across all pairs $(a, b(a))$ in $\Score$), and $K$ is the largest integer such that $x_K \ge B$. Let us lower-bound $K$: dividing $x_{k-1} = 2 x_k + 4\ln x_{k-1} + 2\ln A$ by $2^{K-k+1}$ and telescoping from $k=1$ to $K$ yields
+where $A := \max(1, C_1)$ (with $C_1, C_2$ the uniform constants from Lemma~\ref{lem:one_epoch} across all pairs $(a, b(a))$ in $\Score$), and the recursion stops at the first $x_{K+1}<B$, with $K$ the last index in the prefix satisfying $x_k\ge B$. Let us lower-bound $K$: dividing $x_{k-1} = 2 x_k + 4\ln x_{k-1} + 2\ln A$ by $2^{K-k+1}$ and telescoping from $k=1$ to $K$ yields
 \begin{equation*}
   \frac{x_0}{2^K} \;=\; x_K + \sum_{j=0}^{K-1} \frac{2\ln x_{K-1-j} + \ln A}{2^j}.
 \end{equation*}
@@ -807,29 +816,48 @@ gives $O(1)$ expected terminal overshoot across all coordinates on
 successful paths.
 
 \emph{Fresh fallback and total cost.}
-For the fallback, probe every action on fresh observations for
-$\lceil B'\ln(L+e)\rceil$ samples, with $B'$ sufficiently large.
-Select a hypothesis with positive LLRs against all rivals, using a
-fixed choice if there is no such hypothesis.
-As above, the selected hypothesis differs from the true one with
-probability $O(L^{-4})$. For the selected hypothesis $H_j$ choose an
-optimal vector in~\eqref{eq:chernoff_lp}, and take a fresh deterministic
-block for each positive component $x_a$, of length
-$\lceil x_a(L_{\mathrm{thr}}+L^{3/4})\rceil$. Declare $H_j$ if these blocks
-alone pass all the thresholds $\ln(4M/\alpha)$.
-When the selection is correct, their mean LLR margin is of order
-$L^{3/4}$, and the probability of any threshold failure is
-$O(e^{-c''\sqrt{L}})$. The sampling cost in that case is
-$L/D_s^*(j)+O(L^{3/4})$ and there are only finitely many switches.
-If the thresholds fail, restart with fresh complete cycles of all
-actions until a hypothesis meets all its thresholds $\ln(4M/\alpha)$
-at a cycle boundary. Under each true hypothesis every LLR against a
-rival has positive mean per cycle. The probability of needing more
-than $n$ cycles decays exponentially in $n$ for $n$ above a sufficiently
-large constant times $L$. This gives conditional expected restart cost
-$O(L)$ uniformly in the previous history. Each of the two fallback
-decision rules uses at most $\alpha/4$ of the error budget by change of
-measure, so the combined test is $\alpha$-reliable.
+At restart, discard earlier scores and retain the previous action for
+the first switching charge. Put $L_f=\ln(2/\alpha)$. Choose $q\in(0,1)$
+so that the half-likelihood affinity of every distinguishable
+action--hypothesis pair is at most $q^2$. Write
+\[
+ n_p=\left\lceil\frac{3\ln(L_f+1)}{-\ln q}\right\rceil+1,
+ \qquad
+ n_c=\left\lceil\frac{2 L_f}{-\ln q}\right\rceil+1.
+\]
+Take a block of $n_p$ samples at the entry action, then one such block
+at every action in a fixed order. Choose a candidate with strictly
+positive pairwise log-likelihood ratios against every rival, with a
+fixed default if none passes. For candidate $H_j$, take one block at
+every action $a$, of length
+$n_p+\lceil (L_f+L_f^{3/4})x_a^{(j)}\rceil$, where $x^{(j)}$ minimizes
+the sampling-cost LP for $H_j$. Accept the candidate if its cumulative
+log-likelihood ratios since restart reach
+$\ell_f=L_f+\ln(2M)$ against every rival at the end of these blocks.
+Otherwise reset the scores, sample each action $n_c$ times in a fixed
+order, and report the hypothesis with strictly positive pairwise
+scores, with a fixed default when no such hypothesis exists.
+
+Under $H_j$ the wrong-candidate probability is $O(L_f^{-4})$ by the
+affinity bound on a distinguishing probe block for each rival. Along
+the deterministic route for $H_j$ the terminal likelihood means are
+at least $L_f+L_f^{3/4}$ and their variances are $O(L_f)$.
+Chebyshev's inequality bounds the probability of a failed verification
+along this route by $O(L_f^{-1/2})$. The fixed schedule costs
+$L_f/D_s^*(j)+O(L_f^{3/4})$, with a bounded number of switches.
+The whole fallback has pathwise cost $O(L_f)$. Thus wrong routes
+and the correction batch contribute $o(L_f)$ to the expected cost.
+
+For any earlier history and true hypothesis, stopped likelihood
+change of measure bounds the probability of a wrong accepted
+candidate by $M e^{-\ell_f}=\alpha/4$. Each wrong sign in the
+correction batch has probability at most $q^{n_c}\le e^{-2L_f}$
+under the fresh causal law. Summing over rivals and over the
+$O(L_f)$ possible correction entry times gives at most $\alpha/4$
+for all sufficiently large $L_f$. The fallback therefore has
+conditional error at most $\alpha/2$ and conditional expected
+cost $L_f/D_s^*(j)+o(L_f)$ under every $H_j$, uniformly in the
+entry history and previous action.
 
 The finite first-test prefix uses only $S$. The stopped cost identity
 \eqref{eq:mart_exact} applies to its sampling cost. On success the
@@ -849,20 +877,17 @@ wrongly entered first test.
 \end{IEEEproof}
 
 \begin{remark}[Finite-Moment Robustness and Rank-$1$ Noise, not formally verified]
-Notice that the converse~\eqref{eq:part2_lb} uses only finite third moments $\E_i[|Z_{ij}^a|^3] < \infty$. Under finite $p$-th moments ($p > 2$) without finite MGFs, replacing the logarithmic margin $\gamma(u) = C\sqrt{u\ln u}$ with a polynomial margin $C u^{\frac{1}{2}+\beta}$ (any $\beta > 0$) still achieves $O(\ln\ln\ln(1/\alpha))$ excess cost (with constant larger by $(1 - 2\beta)^{-1}$). Furthermore,~\eqref{eq:transverse_2x2} reveals that even a \emph{one-dimensional} Gaussian sensor $Y_t \sim \mathcal{N}(\mu_i^{(a)}, 1)$ (whose $2 \times 2$ LLR covariance matrix has rank~$1$) satisfies $\sigma_{2|1}^2 > 0$ and $\sigma_{1|2}^2 > 0$ automatically whenever $\mu_1^{(a)} \neq \mu_2^{(a)}$ and $\mu_1^{(a)}, \mu_2^{(a)} \neq \mu_0^{(a)}$, because the noise vector $(\mu_1 - \mu_0, \mu_2 - \mu_0)$ is never parallel to the quadratic KL drift vector $(\frac{1}{2}(\mu_1-\mu_0)^2, \frac{1}{2}(\mu_2-\mu_0)^2)$.
+Notice that the converse~\eqref{eq:part2_lb} uses only finite third moments $\E_i[|Z_{ij}^a|^3] < \infty$. Under finite $p$-th moments ($p > 2$) without finite MGFs, replacing the logarithmic margin $\gamma(u) = C\sqrt{u\ln u}$ with a polynomial margin $C u^{\frac{1}{2}+\beta}$, where $0<\beta<1/2$, gives a contracting deterministic scale recursion with stage-count factor $(1 - 2\beta)^{-1}$. Extending the excess-cost estimate to these moment assumptions also requires control of abort costs and terminal deviations. Furthermore,~\eqref{eq:transverse_2x2} reveals that even a \emph{one-dimensional} Gaussian sensor $Y_t \sim \mathcal{N}(\mu_i^{(a)}, 1)$ (whose $2 \times 2$ LLR covariance matrix has rank~$1$) satisfies $\sigma_{2|1}^2 > 0$ and $\sigma_{1|2}^2 > 0$ automatically whenever $\mu_1^{(a)} \neq \mu_2^{(a)}$ and $\mu_1^{(a)}, \mu_2^{(a)} \neq \mu_0^{(a)}$, because the noise vector $(\mu_1 - \mu_0, \mu_2 - \mu_0)$ is never parallel to the quadratic KL drift vector $(\frac{1}{2}(\mu_1-\mu_0)^2, \frac{1}{2}(\mu_2-\mu_0)^2)$.
 \end{remark}
 
 \begin{remark}[Formal verification]
-Lemmas~\ref{lem:pruning}, \ref{lem:deficit}, and \ref{lem:one_epoch} and
-Proposition~\ref{prop:separation} were verified in Lean~4. The one-epoch
-proof uses the cited Berry--Esseen theorem. Lean also verifies the
-macroscopic limit in Theorem~\ref{thm:part1}, including the converse
-for arbitrary causal policies and an attaining sequence of measurable
-adaptive traversals with one fresh finite fallback batch. For the
-fixed-cost regime, Lean checks the deterministic graph peeling and
-cycle-cost bound, the outside-support noise estimate, and the Phase~A
-landing bound. The operational switching limits in
-Theorems~\ref{thm:part2} and~\ref{thm:exact_const} await formal verification.
+The supplementary Lean~4 formalization verifies
+Lemmas~\ref{lem:pruning}, \ref{lem:deficit}, and~\ref{lem:one_epoch},
+Proposition~\ref{prop:separation}, and
+Theorems~\ref{thm:part1}, \ref{thm:part2}, and~\ref{thm:exact_const}.
+It covers the cost infima over causal tests, the explicit policy
+families, and simultaneous first-order optimality in the fixed-cost
+regime. The one-epoch estimate (Lemma~\ref{lem:one_epoch}), the cyclic converse (Theorem~\ref{thm:part2}), and the exact two-action constant (Theorem~\ref{thm:exact_const}) use the cited Berry--Esseen bound~\cite{Shevtsova2011}. The decimal constants in Proposition~\ref{prop:separation} are certified separately by a supplementary exact-rational computation. The Monte Carlo and dynamic-programming simulations in Section~\ref{sec:numerics} are illustrative and are not formally verified.
 \end{remark}
 
 \section{Numerical Verification and Structural Illustrations}\label{sec:numerics}
@@ -933,7 +958,7 @@ $1600$ & $3.8511$ & $5.9941$ & $2.8505$ & $1.6667$ & $1.5625$ \\
 \end{tabular}
 \end{table}
 
-To illustrate the scale in Theorem~\ref{thm:exact_const} across extreme horizons, we simulated a block policy with a margin computed from the other coordinate at each block boundary. The model is the one-dimensional Gaussian three-hypothesis example $Y_t \sim \mathcal{N}(\mu_i^{(a)}, 1)$ with $\mu_0^{(1)} = \mu_0^{(2)} = 0$, $\mu_1^{(1)} = \mu_2^{(2)} = 2$, and $\mu_2^{(1)} = \mu_1^{(2)} = \sqrt{2}$ giving $D = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ and $\sigma_{2|1} = \sigma_{1|2} = (2\sqrt{2}-2)/3 \approx 0.2761 > 0$. The simulation under $H_0$ spans $L = 10^2$ to $L = 10^{64}$ and uses Gaussian block increments and the Rao--Blackwellized martingale estimator $\widehat{\Delta} = \sum w(a_{t-1},a_t) + \frac{2}{3}\ln 2 - \theta_1(\tau) - \theta_2(\tau)$ ($4000$ trials per horizon, standard error $\le 0.021$). As shown in Fig.~\ref{fig:part2}(b), for symmetric costs $w = (1, 1)$ ($\Wcyc = 2$), repeatedly squaring $L$ ($10^8 \to 10^{16} \to 10^{32} \to 10^{64}$, each adding $\ln 2$ to $\ln\ln L$) increases the simulated policy's estimated excess by $+1.03, +1.06, +1.10$ per squaring. The empirical slope is $1.53$ and the limiting slope in the theorem is $1/\ln 2 \approx 1.443$. For asymmetric costs $w = (0.5, 2.5)$ ($\Wcyc = 3$), consecutive squarings display the predicted alternating staircase increments $+2.51, +0.63, +2.43, +0.96$ (matching $w_{21}=2.5$ and $w_{12}=0.5$), whose full-cycle slope across $10^8 \to 10^{32}$ is $2.204$ versus the exact theoretical limit $\Wcyc/(2\ln 2) = 2.164$.
+To illustrate the scale in Theorem~\ref{thm:exact_const} across extreme horizons, we simulated a block policy with a margin computed from the other coordinate at each block boundary. The model is the one-dimensional Gaussian three-hypothesis example $Y_t \sim \mathcal{N}(\mu_i^{(a)}, 1)$ with $\mu_0^{(1)} = \mu_0^{(2)} = 0$, $\mu_1^{(1)} = \mu_2^{(2)} = 2$, and $\mu_2^{(1)} = \mu_1^{(2)} = \sqrt{2}$ giving $D = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ and $\sigma_{2|1} = \sigma_{1|2} = (2\sqrt{2}-2)/3 \approx 0.2761 > 0$. The simulation under $H_0$ spans $L = 10^2$ to $L = 10^{64}$ and uses Gaussian block increments and the Rao--Blackwellized martingale estimator $\widehat{\Delta} = \sum w(a_{t-1},a_t) + \frac{2}{3}\ln 2 - \theta_1(\tau) - \theta_2(\tau)$ ($4000$ trials per horizon, standard error $\le 0.022$). As shown in Fig.~\ref{fig:part2}(b), for symmetric costs $w = (1, 1)$ ($\Wcyc = 2$), repeatedly squaring $L$ ($10^8 \to 10^{16} \to 10^{32} \to 10^{64}$, each adding $\ln 2$ to $\ln\ln L$) increases the simulated policy's estimated excess by $+1.03, +1.06, +1.10$ per squaring. The empirical slope is $1.53$ and the limiting slope in the theorem is $1/\ln 2 \approx 1.443$. For asymmetric costs $w = (0.5, 2.5)$ ($\Wcyc = 3$), consecutive squarings display the predicted alternating staircase increments $+2.51, +0.63, +2.43, +0.96$ (matching $w_{21}=2.5$ and $w_{12}=0.5$), whose full-cycle slope across $10^8 \to 10^{32}$ is $2.204$ versus the exact theoretical limit $\Wcyc/(2\ln 2) = 2.164$.
 
 \begin{figure}[!t]
 \centering
@@ -954,8 +979,11 @@ Three natural open problems remain for future investigation:
 \end{enumerate}
 
 \section*{Acknowledgment}
-This work was carried out by AI agents under human direction. Independent AI referees reviewed
-the proofs and numerical computations. No separate human review was performed.
+This work was carried out by AI agents under human direction. The main results were validated by
+machine-checked Lean~4 proofs (with exact-rational certification for the printed example
+constants) and were cross-checked by independent AI referee agents; no separate human review was
+performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

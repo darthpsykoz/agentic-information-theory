@@ -1,0 +1,980 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Secrecy Capacity of the Scalar Degraded Gaussian Dirty-Paper Wiretap Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Dirty-paper coding, Gaussian wiretap channel, I-MMSE, noncausal state, physical-layer security, secrecy capacity, soft covering, strong secrecy}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{Secrecy Capacity of the Scalar Degraded Gaussian Dirty-Paper Wiretap Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytical proofs were independently
+audited and the numerical benchmark is certified by exact rational arithmetic.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/dirty-paper-wiretap-capacity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Secrecy Capacity of the Gaussian Dirty-Paper Wiretap Channel}{Secrecy Capacity of the Gaussian Dirty-Paper Wiretap Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact weak and strong secrecy capacity of the scalar Gaussian dirty-paper wiretap channel with noncausal encoder state and identical state gain at both receivers, where Bob observes $Y_i = X_i + S_i + Z_{Y,i}$ and Eve observes $Z_i = X_i + S_i + Z_{Z,i}$ under average transmit power $P$. For $0 < N_Y < N_Z$ and state variance $Q > 0$, both capacities equal a closed one-dimensional maximization over the signal-plus-state power $v$ of a two-branch Gaussian binning rate, whereas capacity vanishes whenever $N_Y \ge N_Z$. The converse establishes a non-asymptotic finite-blocklength inequality bounding the per-letter mutual information difference between Bob and Eve by the secrecy capacity for every blocklength and arbitrary randomized encoders, yielding an exact equivocation-rate converse. Its core mechanism couples vector I-MMSE along an SNR interpolation between Eve and Bob with a conditional state-estimation lower bound and a coordinatewise linear-estimation Minkowski comparison forbidding upward crossings of a Gaussian comparison curve. Matching strong-secrecy achievability is proved directly on continuous alphabets via Gaussian binning, truncated-likelihood-ratio soft covering in total variation, per-block peak-power truncation, and maximal coupling. We further show strict positivity of the optimal trade-off parameter whenever $P, Q > 0$, derive the exact three-regime infinite-state capacity limit, and certify at $(P,Q,N_Y,N_Z)=(1,1,1,2)$ that the capacity is given by a degree-nine polynomial root lying strictly between $0.3157933583$ and $0.3157933584$ bits/use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Dirty-paper coding, Gaussian wiretap channel, I-MMSE, noncausal state, physical-layer security, secrecy capacity, soft covering, strong secrecy.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{S}{ecret} communication over noisy channels with encoder side information brings together two cornerstones of Shannon theory: Wyner's wiretap channel~\cite{Wyner75} (generalized by Csisz\'ar and K\"orner~\cite{CsiszarKorner78} and specialized to the Gaussian channel by Leung-Yan-Cheong and Hellman~\cite{LeungYanCheongHellman78}) and Gel'fand--Pinsker coding for channels with noncausal state at the transmitter~\cite{GelfandPinsker80}, whose Gaussian instance is Costa's dirty-paper coding~\cite{Costa83}. Without an eavesdropper, Costa~\cite{Costa83} proved that known additive Gaussian interference $S_i \sim \mathcal{N}(0,Q)$ incurs zero capacity loss: the capacity of $Y_i = X_i + S_i + Z_{Y,i}$ equals $\frac{1}{2}\log_2(1 + P/N_Y)$, identical to the state-free channel. Once an eavesdropper observes $Z_i = X_i + S_i + Z_{Z,i}$, however, the known interference plays two competing roles. It impairs decoding at the legitimate receiver, yet it simultaneously acts as natural randomness that helps mask the confidential message from the eavesdropper. Balancing state cancellation against state-assisted masking has kept the exact secrecy capacity of the Gaussian dirty-paper wiretap channel open since the problem was formulated in~\cite{MitrpantHanVinckLuo06,ChenHanVinck08}.
+
+\subsection{Prior Art and the Converse Barrier}
+Over the past two decades, a substantial body of work developed inner bounds, approximate capacity characterizations, and strong-secrecy extensions for wiretap channels with encoder state information:
+\begin{itemize}
+  \item \emph{Single-letter achievable rates and state-as-key schemes:} Mitrpant, Han Vinck, and Luo~\cite{MitrpantHanVinckLuo06} introduced an achievable rate region for the Gaussian dirty-paper wiretap channel by combining dirty-paper precoding with wiretap randomization. Chen and Han Vinck~\cite{ChenHanVinck08} derived the discrete memoryless Gel'fand--Pinsker--wiretap inner bound $R_s = \max [I(U;Y) - \max\{I(U;S), I(U;Z)\}]^+$, while Liu and Chen~\cite{LiuChen07} studied wiretap channels with two-sided state information.
+  \item \emph{Constant-gap characterization:} El-Halabi, Liu, Georghiades, and Shamai~\cite{ElHalabiLiuGeorghiadesShamai12} analyzed the degraded Gaussian dirty-paper wiretap channel through a deterministic model and showed that restricting to inputs $X$ independent of $S$ (choosing $U = X + S$ when $N_Y < N_Z$) achieves the secrecy capacity to within $1/2$ bit per channel use.
+  \item \emph{Strong secrecy, causal state, and multi-auxiliary bounds:} Chia and El Gamal~\cite{ChiaElGamal12} studied the causal-state wiretap channel. For noncausal state, Goldfeld, Cuff, and Permuter~\cite{GoldfeldCuffPermuter20} established strong-secrecy and semantic-security inner bounds via soft covering~\cite{Cuff13} and resolved special degraded cases, while Bunin \emph{et al.}~\cite{BuninGoldfeldPermuterShamaiCuffPiantanida20} and Sreekumar \emph{et al.}~\cite{SreekumarBuninGoldfeldPermuterShamai21} studied joint message--key semantic security and cost-constrained wiretap channels.
+\end{itemize}
+Despite these advances, the exact secrecy capacity $C_s(P,Q,N_Y,N_Z)$ remained unknown for finite $Q > 0$ even in the canonical scalar Gaussian benchmark $(P,Q,N_Y,N_Z) = (1,1,1,2)$.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Inner and Outer Bounds on $C_s(P,Q,N_Y,N_Z)$ at the Canonical Benchmark $(P,Q,N_Y,N_Z)=(1,1,1,2)$}
+\label{tab:benchmark}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Scheme or Bound & Type & Closed-Form Expression (bits/use) & Value (bits/use) \\
+\midrule
+State-free wiretap ($Q=0$)~\cite{LeungYanCheongHellman78} & Baseline & $\tfrac{1}{2}\log_2(4/3)$ & $0.207519$ \\
+Naive Costa ($X \perp S$, $\alpha = 1/2$)~\cite{ChenHanVinck08} & Inner & $\tfrac{1}{2}\log_2(11/8)$ & $0.229716$ \\
+Optimal $X \perp S$ ($U = X + S$)~\cite{ElHalabiLiuGeorghiadesShamai12} & Inner & $\tfrac{1}{2}\log_2(3/2)$ & $0.292481$ \\
+\textbf{Exact secrecy capacity (Theorems~\ref{thm:capacity} and~\ref{thm:benchmark})} & \textbf{Exact} & $\tfrac{1}{2}\log_2\bigl(p(x^*)/q(x^*)\bigr)$ & $\mathbf{0.315793}$ \\
+Separate genie/wiretap bound ($\max_v \min\{L_a(r), H(v)\}$) & Outer & $\tfrac{1}{2}\log_2\!\bigl((1+\sqrt{5})/2\bigr)$ & $0.347121$ \\
+Wiretap-only bound ($H(4)$) & Outer & $\tfrac{1}{2}\log_2(5/3)$ & $0.368483$ \\
+Genie-aided Costa bound ($S^n$ at Bob)~\cite{Costa83} & Outer & $\tfrac{1}{2}\log_2(2)$ & $0.500000$ \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\footnotesize\emph{Note:} Numerical values are rounded to six decimal places; Theorem~\ref{thm:benchmark} certifies the strict outward-rounded bracket $0.3157933583 < C_s(1,1,1,2) < 0.3157933584$ bits/use. The separate outer bound attains its maximum at $v = 1 + \sqrt{5}$, yielding $\frac{1}{2}\log_2\varphi = 0.3471209568\ldots$, where $\varphi = (1+\sqrt{5})/2$ is the golden ratio.
+\end{table}
+
+The obstruction separating prior inner and outer bounds is fundamental. Two elementary outer bounds are available immediately for any blocklength-$n$ code with $T^n = X^n + S^n$ and normalized second moments $v = \frac{1}{n}\E\norm{T^n}^2$ and $k = \frac{1}{n}|\E\ip{S^n/\sqrt{Q}}{T^n}|$: revealing $S^n$ to Bob yields the genie bound $L_a(r) = \frac{1}{2}\log(1 + r/N_Y)$ with $r = v - k^2$, while applying the degraded-wiretap converse directly to $T^n$ yields $H(v) = \frac{1}{2}\log\frac{1+v/N_Y}{1+v/N_Z}$. Yet even intersecting these two bounds at each $(v,k)$ gives $\max_v \min\{L_a(r), H(v)\}$, which remains strictly loose: at $(1,1,1,2)$, it equals $\frac{1}{2}\log_2\frac{1+\sqrt{5}}{2} \approx 0.347121$ bits/use against the true capacity $0.315793$ bits/use (Table~\ref{tab:benchmark}). The reason is that the wiretap bound drops the conditional minimum mean-square error (MMSE) term $m(t) = \frac{1}{n}\E\norm{T^n - \E[T^n \mid M, W_t^n]}^2$ in the I-MMSE derivative of $\frac{1}{n}I(M; W_t^n)$, whereas standard Csisz\'ar--K\"orner single-letterization cannot simultaneously enforce both $I(U;S)$ and $I(U;Z)$ penalties when $X^n$ is arbitrarily correlated with $S^n$ and Eve does not decode an auxiliary variable. Conversely, conditioning Eve on $S^n$ is invalid because $I(M; Z^n \mid S^n) = I(M; Z^n) + I(M; S^n \mid Z^n)$ can be strictly positive even under perfect secrecy.
+
+\subsection{Main Contributions}
+This paper resolves the secrecy capacity of the scalar degraded Gaussian dirty-paper wiretap channel with identical state gain at both receivers completely, matching the single-auxiliary Gaussian Chen--Han Vinck rate across every parameter regime. Specifically, our contributions are as follows:
+\begin{enumerate}
+  \item \emph{Exact weak and strong secrecy capacity (Theorem~\ref{thm:capacity}):} For all $P, Q, N_Y, N_Z \ge 0$, we determine $C_s(P,Q,N_Y,N_Z)$ exactly under both weak secrecy ($\frac{1}{n}I(M;Z^n) \to 0$) and strong secrecy ($I(M;Z^n) \to 0$). For $0 < N_Y < N_Z$ and $Q > 0$, it reduces to an elementary one-dimensional maximization of a continuous, two-branch Gaussian binning functional over $v \in [(\sqrt{Q}-\sqrt{P})_+^2, (\sqrt{Q}+\sqrt{P})^2]$. In particular, multi-auxiliary superposition, state-as-key extraction, time sharing, and non-Gaussian precoding cannot exceed one-dimensional Gaussian Costa-style binning for the identical-gain model. We also clarify that $N_Y \ge N_Z$ forces $C_s = 0$ when both receivers experience the same state gain; positive secrecy capacity for $N_Y > N_Z$~\cite{MitrpantHanVinckLuo06,ChenHanVinck08} arises solely under unequal state gains.
+  \item \emph{Non-asymptotic finite-blocklength and equivocation converse via I-MMSE ODE comparison (Theorem~\ref{thm:nonasymp}):} Rather than constructing a single-letter auxiliary from an $n$-letter code, we track the message-information curve $F(t) = \frac{1}{n}I(M; W_t^n)$ along the SNR path $W_t^n = \sqrt{t}\,T^n + N^n$ for $t \in [1/N_Z, 1/N_Y]$ using the vector I-MMSE identity~\cite{GuoShamaiVerdu05,GuoWuShamaiVerdu11}. Whenever $F(t)$ reaches or exceeds a matched scalar Gaussian comparison curve $g(t)$, the residual information about $T^n$ bounds the conditional state-estimation error $e(t)$ from below. Subtracting an exact scalar multiple $cT^n$ from the normalized state $G^n$ renders the Gaussian residual conditionally orthogonal to the auxiliary $U$ given $W_t$; applying the same scalar no-intercept linear MMSE estimator coordinatewise to $W_t^n$ and invoking Minkowski's inequality converts the lower bound on $e(t)$ into $m(t) \ge m_*(t)$ and hence $F'(t) \le g'(t)$. A mean-value-theorem no-upward-crossing argument then yields the finite-blocklength bound $\frac{1}{n}[I(M;Y^n) - I(M;Z^n)] \le C_s \log 2$ for every $n \ge 1$, from which the exact equivocation converse follows immediately.
+  \item \emph{Self-contained continuous-alphabet strong-secrecy achievability (Section~\ref{sec:achievability}):} To avoid unverified discrete-to-continuous limiting arguments under unbounded quadratic costs, we prove strong-secrecy achievability directly on $\R^n$ using Gaussian random binning, truncated-likelihood-ratio soft covering in total variation (exploiting the finite moment generating function of quadratic Gaussian information densities), per-block peak-power truncation ($\norm{X^n}^2 \le nP$ almost surely), and a tight maximal-coupling leakage bound.
+  \item \emph{Structural properties, $Q \to \infty$ phase diagram, and exact benchmark at $(1,1,1,2)$ (Theorem~\ref{thm:benchmark}, Corollaries~\ref{cor:wpos} and~\ref{cor:qinf}):} We prove that every global maximizer satisfies $w(v^*) > 0$ whenever $P, Q > 0$, showing that strictly positive input--state correlation or nonzero binning parameter is always strictly beneficial relative to the $w \le 0$ wiretap regime. We derive the exact three-regime closed-form limit $\lim_{Q \to \infty} C_s(P,Q,N_Y,N_Z)$, revealing an intermediate regime $P < N_Z < P + 2N_Y$ in which arbitrarily strong known interference fails to achieve either the Costa limit $\frac{1}{2}\log_2(1+P/N_Y)$ or the high-SNR wiretap limit $\frac{1}{2}\log_2(N_Z/N_Y)$ (e.g., $\frac{1}{2}\log_2(9/5) \approx 0.423998 < 0.5$ bits/use at $(P,N_Y,N_Z)=(1,1,2)$). Finally, at $(1,1,1,2)$, we reduce the capacity to the unique root in $(0, 1/5)$ of an explicit degree-nine integer polynomial and certify $0.3157933583 < C_s(1,1,1,2) < 0.3157933584$ bits/use by exact rational arithmetic.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:model} defines the channel model, notation, and states all main theorems and corollaries. Section~\ref{sec:converse} proves the converse (Theorems~\ref{thm:capacity} and~\ref{thm:nonasymp}). Section~\ref{sec:achievability} establishes continuous-alphabet strong-secrecy achievability. Section~\ref{sec:structure} proves Corollaries~\ref{cor:wpos} and~\ref{cor:qinf} and Theorem~\ref{thm:benchmark}. Section~\ref{sec:conclusion} discusses the unequal-state-gain obstruction and open extensions. Routine algebraic verifications and the exact polynomial and rational-bracket computations are collected in Appendices~\ref{app:algebra} and~\ref{app:benchmark}.
+
+\section{Channel Model and Main Results}\label{sec:model}
+
+\subsection{Channel Model and Operational Definitions}
+Let $P, Q, N_Y, N_Z \ge 0$ be fixed nonnegative real parameters. Over $n \ge 1$ channel uses, the scalar Gaussian dirty-paper wiretap channel with identical state gain at both receivers is given by
+\begin{equation}\label{eq:channel}
+  Y_i = X_i + S_i + Z_{Y,i}, \qquad Z_i = X_i + S_i + Z_{Z,i}, \qquad i = 1, \dots, n,
+\end{equation}
+where $S^n = (S_1, \dots, S_n) \sim \mathcal{N}(0, Q I_n)$, $Z_Y^n \sim \mathcal{N}(0, N_Y I_n)$, and $Z_Z^n \sim \mathcal{N}(0, N_Z I_n)$ are mutually independent Gaussian vectors (with $\mathcal{N}(0, 0)$ denoting the point mass at $0$). A confidential message $M$ is uniformly distributed on a finite set $\mathcal{M}_n = \{1, \dots, |\mathcal{M}_n|\}$, independent of $(S^n, Z_Y^n, Z_Z^n)$. Knowing the entire state vector $S^n$ noncausally, the encoder uses local randomness $\Theta$ (independent of $(M, S^n, Z_Y^n, Z_Z^n)$) to form a measurable channel input $X^n = f_n(M, S^n, \Theta) \in \R^n$ satisfying the average power constraint
+\begin{equation}\label{eq:power}
+  \frac{1}{n}\E\norm{X^n}^2 \le P.
+\end{equation}
+The legitimate receiver applies a measurable decoder $\hat{M} = \phi_n(Y^n) \in \mathcal{M}_n$ with average error probability $P_e^{(n)} = \Pr(\hat{M} \ne M)$.
+
+Throughout the paper, $\log$ denotes the natural logarithm, $\log_2$ denotes the base-$2$ logarithm, $h_2(p) = -p\log p - (1-p)\log(1-p)$ is the binary entropy in nats, and mutual information $I(\cdot;\cdot)$ and differential entropy $h(\cdot)$ are measured in nats unless decorated with a subscript $2$ ($I_2$, $H_2$, in bits). Capacities and rates are expressed in bits per channel use. We write $(u)_+ = \max\{u, 0\}$ and $\norm{\cdot}$ for the Euclidean norm on $\R^n$.
+
+\begin{definition}\label{def:capacity}
+A rate $R \ge 0$ (in bits/use) is \emph{weakly secretly achievable} if there exists a sequence of blocklength-$n$ codes with $|\mathcal{M}_n| \ge 2^{nR}$ (for all sufficiently large $n$) satisfying~\eqref{eq:power} such that
+\begin{equation*}
+  \lim_{n\to\infty} P_e^{(n)} = 0 \qquad \text{and} \qquad \lim_{n\to\infty} \frac{1}{n} I(M; Z^n) = 0.
+\end{equation*}
+It is \emph{strongly secretly achievable} if, in addition, $\lim_{n\to\infty} I(M; Z^n) = 0$. The \emph{weak secrecy capacity} $C_s^{\mathrm{w}}(P, Q, N_Y, N_Z)$ and \emph{strong secrecy capacity} $C_s^{\mathrm{s}}(P, Q, N_Y, N_Z)$ are the respective suprema of achievable rates. More generally, a rate--equivocation pair $(R, R_e)$ with $R, R_e \ge 0$ is \emph{achievable} if there exists a sequence of codes satisfying~\eqref{eq:power} with $\lim_{n\to\infty} \frac{1}{n}\log_2|\mathcal{M}_n| = R$, $P_e^{(n)} \to 0$, and $\liminf_{n\to\infty} \frac{1}{n} H_2(M \mid Z^n) \ge R_e$.
+\end{definition}
+
+Because the channel reliability and secrecy metrics depend only on the two marginal conditional laws $P_{Y^n \mid X^n, S^n}$ and $P_{Z^n \mid X^n, S^n}$, they are invariant to any coupling between $Z_Y^n$ and $Z_Z^n$.
+
+\subsection{Parameterization and Main Theorems}
+For $0 < A := N_Y < B := N_Z$, define the inverse noise variances $a := 1/A$, $b := 1/B$ (so $0 < b < a$), and for $t > 0$ and $u \ge 0$ set
+\begin{equation}\label{eq:LH_def}
+  L_t(u) := \frac{1}{2}\log(1 + t u), \qquad H_t(u) := L_t(u) - L_b(u), \qquad H(u) := H_a(u) = \frac{1}{2}\log\frac{1 + a u}{1 + b u}.
+\end{equation}
+For $Q > 0$, define the feasible second-moment domain
+\begin{equation}\label{eq:feasible_set}
+  \mathcal{F}(P, Q) := \Bigl\{(v, k) \in \R^2 : v \ge 0,\; 0 \le k \le \sqrt{v},\; v + Q - 2k\sqrt{Q} \le P\Bigr\}.
+\end{equation}
+A value $v \ge 0$ admits some $k$ with $(v, k) \in \mathcal{F}(P, Q)$ if and only if
+\begin{equation}\label{eq:v_range}
+  v \in \mathcal{V}(P, Q) := \bigl[v_{\min},\, v_{\max}\bigr], \qquad v_{\min} := (\sqrt{Q} - \sqrt{P})_+^2, \qquad v_{\max} := (\sqrt{Q} + \sqrt{P})^2,
+\end{equation}
+and for each $v \in \mathcal{V}(P, Q)$ the minimum feasible $k$ is
+\begin{equation}\label{eq:kmin_def}
+  k_{\min}(v) := \frac{(v + Q - P)_+}{2\sqrt{Q}}.
+\end{equation}
+For any $(v, k) \in \mathcal{F}(P, Q)$, define
+\begin{equation}\label{eq:rw_d_def}
+  r(v, k) := v - k^2, \qquad w(v, k) := k\sqrt{v + B} - v, \qquad d(v, k) := \frac{\bigl(w(v, k)_+\bigr)^2}{B - 2 w(v, k)}.
+\end{equation}
+As verified in Lemma~\ref{lem:gaussian_comp}, $B - 2 w(v, k) \ge (\sqrt{v + B} - \sqrt{v})^2 > 0$ everywhere on $\mathcal{F}(P, Q)$, so $d(v, k) \ge 0$ is always well-defined and finite. Define the two-branch rate functional (in nats/use)
+\begin{equation}\label{eq:Phi_def}
+  \Phi(v, k) :=
+  \begin{cases}
+    H(v) - H\bigl(d(v, k)\bigr), & w(v, k) \le A, \\
+    L_a\bigl(r(v, k)\bigr), & w(v, k) > A,
+  \end{cases}
+\end{equation}
+and set $\psi(v) := \Phi(v, k_{\min}(v))$ for $v \in \mathcal{V}(P, Q)$.
+
+\begin{theorem}[Exact Weak and Strong Secrecy Capacity]\label{thm:capacity}
+For every $(P, Q, N_Y, N_Z) \in [0, \infty)^4$, the weak and strong secrecy capacities of the scalar Gaussian dirty-paper wiretap channel~\eqref{eq:channel}--\eqref{eq:power} coincide and equal $C_s(P, Q, N_Y, N_Z)$ (in bits/use), where:
+\begin{enumerate}
+  \item If $0 < N_Y < N_Z$ and $Q > 0$, then
+  \begin{equation}\label{eq:Cs_main}
+    C_s(P, Q, N_Y, N_Z) = \frac{1}{\log 2} \max_{v \in [(\sqrt{Q}-\sqrt{P})_+^2,\, (\sqrt{Q}+\sqrt{P})^2]} \Phi\bigl(v, k_{\min}(v)\bigr).
+  \end{equation}
+  \item If $0 < N_Y < N_Z$ and $Q = 0$, then $C_s(P, 0, N_Y, N_Z) = H(P) / \log 2 = \frac{1}{2}\log_2\frac{1 + P/N_Y}{1 + P/N_Z}$.
+  \item If $N_Y \ge N_Z$ or $P = 0$, then $C_s(P, Q, N_Y, N_Z) = 0$.
+  \item If $N_Y = 0 < N_Z$ and $P > 0$, then $C_s(P, Q, 0, N_Z) = +\infty$.
+\end{enumerate}
+Moreover, every rate $R \in [0, C_s(P, Q, N_Y, N_Z))$ (as well as $R = 0$ when $C_s = 0$) is strongly secretly achievable even under the stricter per-block peak power constraint $\norm{X^n}^2 \le nP$ almost surely.
+\end{theorem}
+
+\begin{remark}[Identical vs.\ Unequal State Gains When $N_Y \ge N_Z$]\label{rem:unequal_gains}
+Case~3 of Theorem~\ref{thm:capacity} shows that under the identical-gain model~\eqref{eq:channel}, $N_Y \ge N_Z$ forces $C_s = 0$ regardless of $P$ and $Q$, because Bob's output is stochastically degraded with respect to Eve's output. This is fully consistent with~\cite{MitrpantHanVinckLuo06,ChenHanVinck08}: the well-known phenomenon of positive secrecy capacity when $N_Y > N_Z$ arises in the unequal-state-gain model $Y_i = X_i + S_i + Z_{Y,i}$, $Z_i = X_i + \beta S_i + Z_{Z,i}$ with $\beta \ne 1$ (for instance $\beta > 1$ or $\beta = 0$), where the eavesdropper cannot simulate Bob's channel without knowing $S_i$.
+\end{remark}
+
+The converse proof of Theorem~\ref{thm:capacity} establishes a significantly stronger finite-blocklength inequality that holds without any secrecy constraint or asymptotic limit.
+
+\begin{theorem}[Non-Asymptotic Finite-Blocklength and Equivocation Converse]\label{thm:nonasymp}
+Let $0 < N_Y < N_Z$ and $P, Q \ge 0$. For every blocklength $n \ge 1$, every finite-alphabet message $M$ independent of $(S^n, Z_Y^n, Z_Z^n)$, and every measurable randomized encoder $X^n = f_n(M, S^n, \Theta)$ satisfying $\frac{1}{n}\E\norm{X^n}^2 \le P$,
+\begin{equation}\label{eq:nonasymp}
+  \frac{1}{n} I(M; Y^n) - \frac{1}{n} I(M; Z^n) \le C_s(P, Q, N_Y, N_Z) \log 2.
+\end{equation}
+Consequently, every achievable rate--equivocation pair $(R, R_e)$ satisfies $R_e \le C_s(P, Q, N_Y, N_Z)$. The same conclusion holds when $N_Y \ge N_Z$ or $P = 0$ with $C_s = 0$.
+\end{theorem}
+
+Next we record two structural consequences of Theorem~\ref{thm:capacity} that illuminate the optimal signaling regime and the infinite-interference limit.
+
+\begin{corollary}[Strict Positivity of $w$ at Every Global Maximizer]\label{cor:wpos}
+For all $P > 0$, $Q > 0$, and $0 < A < B$, every global maximizer $v^* \in \mathcal{V}(P, Q)$ of $v \mapsto \Phi(v, k_{\min}(v))$ satisfies $w(v^*, k_{\min}(v^*)) > 0$.
+\end{corollary}
+
+Thus the optimum never lies in the region $w \le 0$ where the pure wiretap curve $H(v)$ is active; it always operates either in the interior balanced-binning regime $0 < w^* \le A$ (where $I(U; S) = I(U; Z)$) or in the genie-limited Costa regime $w^* > A$.
+
+\begin{corollary}[Exact Three-Regime Infinite-State Limit]\label{cor:qinf}
+For fixed $P > 0$ and $0 < A = N_Y < B = N_Z$, the secrecy capacity converges as $Q \to \infty$ to the closed-form three-regime limit
+\begin{equation}\label{eq:qinf}
+  \lim_{Q\to\infty} C_s(P, Q, A, B) =
+  \begin{cases}
+    \dfrac{1}{2}\log_2\!\left(\dfrac{B}{A}\right), & B \le P, \\[10pt]
+    \dfrac{1}{2}\log_2\!\left(\dfrac{(B + P)^2}{4PA + (B - P)^2}\right), & P < B < P + 2A, \\[10pt]
+    \dfrac{1}{2}\log_2\!\left(1 + \dfrac{P}{A}\right), & B \ge P + 2A.
+  \end{cases}
+\end{equation}
+\end{corollary}
+
+Corollary~\ref{cor:qinf} uncovers a sharp phase transition in $Q \to \infty$: when $B \le P$, infinite interference saturates the high-SNR wiretap ceiling $\frac{1}{2}\log_2(B/A)$; when $B \ge P + 2A$, it achieves the full genie-aided Costa capacity $\frac{1}{2}\log_2(1 + P/A)$; yet throughout the intermediate regime $P < B < P + 2A$, even arbitrarily strong known Gaussian interference falls strictly short of both ceilings. At $(P, A, B) = (1, 1, 2)$, for example, $\lim_{Q\to\infty} C_s(1, Q, 1, 2) = \frac{1}{2}\log_2(9/5) \approx 0.423998 < 0.5$ bits/use.
+
+Finally, we solve the canonical benchmark $(P, Q, N_Y, N_Z) = (1, 1, 1, 2)$ in exact algebraic form.
+
+\begin{theorem}[Exact Solution at $(P, Q, N_Y, N_Z) = (1, 1, 1, 2)$]\label{thm:benchmark}
+Let $v(x) = x^2 + 4x + 2$ and $z(x) = v(x)\,x = x^3 + 4x^2 + 2x$. Define the degree-nine polynomial
+\begin{equation}\label{eq:f_poly}
+  f(x) := 16 - 80x - 104x^2 - 112x^3 + 76x^4 + 320x^5 + 266x^6 + 96x^7 + 16x^8 + x^9.
+\end{equation}
+Then $f$ has a unique root $x^* \in (0, 1/5) \subset (0, \sqrt{6} - 2)$, and for $(P, Q, N_Y, N_Z) = (1, 1, 1, 2)$ the secrecy capacity equals
+\begin{equation}\label{eq:Cs_1112}
+  C_s(1, 1, 1, 2) = \frac{1}{2}\log_2\!\left(\frac{(1 + v(x^*))\bigl(4 - z(x^*)\bigr)^2}{(2 + v(x^*))\bigl(8 - 4z(x^*) + z(x^*)^2\bigr)}\right) = \frac{1}{2}\log_2\!\left(\frac{p(x^*)}{q(x^*)}\right),
+\end{equation}
+where $p(x) = (1 + v(x))(2 - 2x - x^2)^2$ and $q(x) = 8 - 4z(x) + z(x)^2$. Moreover, as certified by exact rational arithmetic (Appendix~\ref{app:benchmark}),
+\begin{equation}\label{eq:Cs_bracket}
+  0.3157933583 < C_s(1, 1, 1, 2) < 0.3157933584 \quad \text{bits/use},
+\end{equation}
+attained at $v^* = v(x^*) \approx 2.671632$, $k^* = v^*/2 \approx 1.335816$, input--state correlation $\rho_{X,S} = k^* - 1 \approx 0.335816$, and binning parameter $\lambda^* \approx 0.261144$.
+\end{theorem}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[xscale=2.7, yscale=9.2, font=\small]
+  % Axes
+  \draw[->] (0,0) -- (4.25,0) node[right] {$v$};
+  \draw[->] (0,0) -- (0,0.56) node[above] {Rate (bits/use)};
+  % Grid
+  \foreach \x in {1,2,3,4} {
+    \draw[gray!25, thin] (\x,0) -- (\x,0.52);
+    \draw (\x,0.008) -- (\x,-0.008) node[below] {$\x$};
+  }
+  \foreach \y in {0.1,0.2,0.3,0.4,0.5} {
+    \draw[gray!25, thin] (0,\y) -- (4.05,\y);
+    \draw (0.03,\y) -- (-0.03,\y) node[left] {$\y$};
+  }
+  \node[below left] at (0,0) {$0$};
+  % Wiretap curve H(v) (dashed blue)
+  \draw[blue!70!black, dashed, thick] plot[smooth] coordinates {
+    (0.00,0.0000) (0.20,0.0628) (0.40,0.1112) (0.60,0.1498) (0.80,0.1813)
+    (1.00,0.2075) (1.20,0.2297) (1.40,0.2487) (1.60,0.2653) (1.80,0.2797)
+    (2.00,0.2925) (2.20,0.3038) (2.40,0.3140) (2.60,0.3232) (2.80,0.3315)
+    (3.00,0.3390) (3.20,0.3459) (3.40,0.3523) (3.60,0.3581) (3.80,0.3635) (4.00,0.3685)
+  };
+  % Genie curve La(r) (dash-dotted green)
+  \draw[green!50!black, dashdotted, thick] plot[smooth] coordinates {
+    (0.00,0.0000) (0.20,0.1255) (0.40,0.2218) (0.60,0.2973) (0.80,0.3568)
+    (1.00,0.4037) (1.20,0.4399) (1.40,0.4668) (1.60,0.4854) (1.80,0.4964)
+    (2.00,0.5000) (2.20,0.4964) (2.40,0.4854) (2.60,0.4668) (2.80,0.4399)
+    (3.00,0.4037) (3.20,0.3568) (3.40,0.2973) (3.60,0.2218) (3.80,0.1255) (4.00,0.0000)
+  };
+  % Exact Phi(v, k_min(v)) (solid crimson)
+  \draw[red!75!black, very thick] plot[smooth] coordinates {
+    (0.00,0.0000) (0.20,0.0628) (0.40,0.1112) (0.60,0.1498) (0.80,0.1813)
+    (1.00,0.2075) (1.20,0.2297) (1.40,0.2487) (1.60,0.2653) (1.80,0.2797)
+    (2.00,0.2925) (2.10,0.2982) (2.20,0.3033) (2.30,0.3077) (2.40,0.3112)
+    (2.50,0.3139) (2.60,0.3154) (2.70,0.3157) (2.80,0.3145) (2.90,0.3115)
+    (3.00,0.3064) (3.10,0.2987) (3.20,0.2880) (3.30,0.2737) (3.40,0.2551)
+    (3.50,0.2314) (3.60,0.2017) (3.70,0.1649) (3.80,0.1199) (3.90,0.0654) (4.00,0.0000)
+  };
+  % Key points
+  \fill[black] (2.00,0.2925) circle[x radius=0.025, y radius=0.0075];
+  \node[below right, font=\footnotesize] at (1.98,0.282) {$v=2$ ($X\perp S$)};
+  \fill[red!75!black] (2.6716,0.3158) circle[x radius=0.028, y radius=0.0085];
+  \draw[red!75!black, dotted] (2.6716,0) -- (2.6716,0.3158);
+  \node[above, red!75!black, font=\footnotesize] at (2.67,0.326) {$v^*\!\approx\!2.672,\; C_s\!\approx\!0.3158$};
+  \fill[blue!70!black] (3.2361,0.3471) circle[x radius=0.025, y radius=0.0075];
+  \node[above right, blue!70!black, font=\footnotesize] at (3.25,0.354) {$v_{\mathrm{sep}}\!=\!1+\sqrt{5}$};
+  % Legend
+  \draw[fill=white, draw=gray!60] (0.14,0.405) rectangle (1.56,0.535);
+  \draw[red!75!black, very thick] (0.20,0.508) -- (0.45,0.508) node[right, black, font=\footnotesize] {Exact $\Phi(v,k_{\min}(v))$};
+  \draw[blue!70!black, dashed, thick] (0.20,0.468) -- (0.45,0.468) node[right, black, font=\footnotesize] {Wiretap $H(v)$};
+  \draw[green!50!black, dashdotted, thick] (0.20,0.428) -- (0.45,0.428) node[right, black, font=\footnotesize] {Genie $L_a(r(v))$};
+\end{tikzpicture}
+\caption{Exact secrecy-rate profile $\Phi(v, k_{\min}(v))/\log 2$ versus the wiretap bound $H(v)/\log 2$ and genie bound $L_a(r)/\log 2$ at $(P, Q, N_Y, N_Z) = (1, 1, 1, 2)$ on $v \in [0, 4]$. The exact curve coincides with $H(v)$ up to $v = 2$ ($X \perp S$), separates $C^1$-tangentially with $d(v) = O((v-2)^2)$, peaks at $v^* \approx 2.672$ with $C_s \approx 0.3158$ bits/use, and stays strictly below the separate intersection peak $\frac{1}{2}\log_2((1+\sqrt{5})/2) \approx 0.3471$ bits/use at $v_{\mathrm{sep}} = 1+\sqrt{5}$.}
+\label{fig:benchmark_curve}
+\end{figure}
+
+Figure~\ref{fig:benchmark_curve} illustrates the geometry of Theorem~\ref{thm:benchmark} and Corollary~\ref{cor:wpos}: $\Phi(v, k_{\min}(v))$ matches $H(v)$ for $v \in [0, 2]$, peels away with matching right derivative at $v = 2$, attains its unique peak at $v^* \approx 2.672$ strictly inside the $0 < w < A$ branch, and lies strictly below $\min\{L_a(r), H(v)\}$ throughout $(2, 4)$.
+
+\begin{remark}[Verification Scope]\label{rem:verification}
+All analytical results in this paper (Theorems~\ref{thm:capacity}--\ref{thm:benchmark} and Corollaries~\ref{cor:wpos}--\ref{cor:qinf}) are proved in full detail in Sections~\ref{sec:converse}--\ref{sec:structure} and Appendices~\ref{app:algebra}--\ref{app:benchmark}; the outward-rounded numerical bracket~\eqref{eq:Cs_bracket} in Theorem~\ref{thm:benchmark} is additionally certified by exact rational arithmetic. Machine-checked formalization of the analytical proofs in a proof assistant is not yet completed and is left for future work.
+\end{remark}
+
+\section{Proof of the Converse (Theorems~\ref{thm:capacity} and~\ref{thm:nonasymp})}\label{sec:converse}
+
+\subsection{Proof Roadmap}
+Before giving the formal lemmas, we outline the four-step converse architecture for the core regime $0 < A = N_Y < B = N_Z$, $Q > 0$:
+\begin{enumerate}
+  \item \emph{Second-moment reduction and sign symmetry:} Any blocklength-$n$ code induces $T^n = X^n + S^n$ with normalized power $v = \frac{1}{n}\E\norm{T^n}^2$ and correlation $\tilde{k} = \frac{1}{n}\E\ip{S^n/\sqrt{Q}}{T^n}$. Flipping the sign of $S^n/\sqrt{Q}$ globally when $\tilde{k} < 0$ yields $G^n \sim \mathcal{N}(0, I_n)$ independent of $M$ with nonnegative correlation $k = |\tilde{k}| \ge 0$ while relaxing the power constraint to $(v, k) \in \mathcal{F}(P, Q)$ (Lemma~\ref{lem:moments}).
+  \item \emph{SNR interpolation and baseline bounds:} Introducing $W_t^n = \sqrt{t}\,T^n + N^n$ ($N^n \sim \mathcal{N}(0, I_n)$), the curve $F(t) = \frac{1}{n}I(M; W_t^n)$ interpolates smoothly between Eve ($t = b$) and Bob ($t = a$). Vector I-MMSE yields $2F'(t) \le \frac{v}{1+tv} - m(t)$, which immediately gives $F(a) - F(b) \le H(v)$ (covering $w \le 0$), while revealing $G^n$ to Bob gives $F(a) \le L_a(r)$ (covering $r = 0$ and $w \ge A$).
+  \item \emph{Gaussian comparison curve:} In the remaining interior regime $r > 0$ and $0 < w < A$, we construct a scalar Gaussian triple $(G, T, U)$ with matched second moments $(1, k, v)$ and $U = T - \lambda G$ chosen so that $I(U; G) = I(U; W_b)$. Its message-information proxy $g(t) = I(U; W_t) - I(U; G)$ vanishes at $t = b$, equals $H(v) - H(d)$ at $t = a$, and has derivative $2g'(t) = \frac{v}{1+tv} - m_*(t)$ with $m_*(t) = \lambda^2 e_*(t)$ (Lemma~\ref{lem:gaussian_comp}).
+  \item \emph{Conditional-estimation comparison and no-upward-crossing:} Whenever $F(t) \ge g(t)$ for $t \in (b, a)$, the excess message information caps $I(G^n; M, W_t^n)$, forcing the per-coordinate state MMSE $e(t)$ to satisfy $e(t) \ge e_*(t)$. Subtracting $c T^n$ from $G^n$ with $c = \Cov(G, U \mid W_t)/\Cov(T, U \mid W_t) > 0$ makes $G - cT$ conditionally orthogonal to $U$ given $W_t$ in the Gaussian model. Applying that exact scalar linear estimator coordinatewise to $W_t^n$ achieves MSE $(1 - c\lambda)^2 e_*(t)$ using only the three matched raw second moments $(1, k, v)$, even for non-centered, correlated, non-Gaussian block codes. Minkowski's inequality then forces $m(t) \ge m_*(t)$, hence $F'(t) \le g'(t)$, preventing $F - g$ from ever rising above its value at $t = b$ (Lemma~\ref{lem:comparison}).
+\end{enumerate}
+
+\subsection{Second-Moment Reduction and Global Sign Flip}
+
+\begin{lemma}[Second-Moment Feasibility]\label{lem:moments}
+Assume $Q > 0$, and fix any blocklength-$n$ code with finite-alphabet message $M \perp S^n$ and randomized encoder $X^n = f_n(M, S^n, \Theta)$ satisfying~\eqref{eq:power}. Set $T^n := X^n + S^n$, $v := \frac{1}{n}\E\norm{T^n}^2$, and $\tilde{k} := \frac{1}{n}\E\ip{S^n/\sqrt{Q}}{T^n}$. Choose the deterministic sign $\sigma := +1$ if $\tilde{k} \ge 0$ and $\sigma := -1$ if $\tilde{k} < 0$, and define $G^n := \sigma S^n / \sqrt{Q}$ and $k := \sigma \tilde{k} = |\tilde{k}|$. Then:
+\begin{enumerate}
+  \item $G^n \sim \mathcal{N}(0, I_n)$ is independent of $(M, \Theta, Z_Y^n, Z_Z^n)$, and $\frac{1}{n}\E\ip{G^n}{T^n} = k \ge 0$.
+  \item $(v, k) \in \mathcal{F}(P, Q)$, so $v \in \mathcal{V}(P, Q)$ and $k_{\min}(v) \le k \le \sqrt{v}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Because $S^n \sim \mathcal{N}(0, Q I_n)$ is centrally symmetric and independent of $(M, \Theta, Z_Y^n, Z_Z^n)$, multiplying by the deterministic sign $\sigma \in \{+1, -1\}$ preserves the distribution $G^n \sim \mathcal{N}(0, I_n)$ and its independence from $(M, \Theta, Z_Y^n, Z_Z^n)$. By the Cauchy--Schwarz inequality,
+\begin{equation*}
+  0 \le k = \frac{1}{n}\E\ip{G^n}{T^n} \le \left(\frac{1}{n}\E\norm{G^n}^2\right)^{1/2}\left(\frac{1}{n}\E\norm{T^n}^2\right)^{1/2} = \sqrt{v}.
+\end{equation*}
+Moreover, since $k = |\tilde{k}| \ge \tilde{k}$ and $\sqrt{Q} > 0$,
+\begin{equation*}
+  v + Q - 2k\sqrt{Q} \le v + Q - 2\tilde{k}\sqrt{Q} = \frac{1}{n}\E\norm{T^n - S^n}^2 = \frac{1}{n}\E\norm{X^n}^2 \le P.
+\end{equation*}
+Thus $(v, k) \in \mathcal{F}(P, Q)$. Finally, the interval $[\frac{(v+Q-P)_+}{2\sqrt{Q}}, \sqrt{v}]$ is nonempty if and only if $v + Q - P \le 2\sqrt{Qv}$, which is equivalent to $(\sqrt{v} - \sqrt{Q})^2 \le P$, i.e., $v \in \mathcal{V}(P, Q)$.
+\end{IEEEproof}
+
+\subsection{SNR Interpolation, Regularity, and Baseline Bounds}
+For $t > 0$, let $N^n \sim \mathcal{N}(0, I_n)$ be independent of $(M, S^n, \Theta, T^n)$, and define the SNR-parameterized observation
+\begin{equation}\label{eq:Wt_def}
+  W_t^n := \sqrt{t}\,T^n + N^n, \qquad F(t) := \frac{1}{n} I(M; W_t^n).
+\end{equation}
+Since $Y^n = \sqrt{A}\,W_a^n$ and $Z^n = \sqrt{B}\,W_b^n$ in distribution (for $a = 1/A$ and $b = 1/B$), scale invariance of mutual information gives
+\begin{equation}\label{eq:F_endpoints}
+  F(a) = \frac{1}{n} I(M; Y^n), \qquad F(b) = \frac{1}{n} I(M; Z^n).
+\end{equation}
+Define the per-coordinate conditional MMSEs
+\begin{equation}\label{eq:em_def}
+  e(t) := \frac{1}{n}\E\norm{G^n - \E[G^n \mid M, W_t^n]}^2, \qquad m(t) := \frac{1}{n}\E\norm{T^n - \E[T^n \mid M, W_t^n]}^2.
+\end{equation}
+
+\begin{lemma}[I-MMSE Regularity and Baseline Bounds]\label{lem:immse_base}
+Under the hypotheses of Lemma~\ref{lem:moments} (with $Q \ge 0$), let $v = \frac{1}{n}\E\norm{T^n}^2 < \infty$. Then:
+\begin{enumerate}
+  \item $F$ is differentiable (hence continuous) on $(0, \infty)$, and for every $t > 0$,
+  \begin{equation}\label{eq:Fprime_bound}
+    2 F'(t) = \frac{1}{n}\E\norm{T^n - \E[T^n \mid W_t^n]}^2 - m(t) \le \frac{v}{1 + tv} - m(t) \le \frac{v}{1 + tv}.
+  \end{equation}
+  In particular, for $0 < b < a$, $F(a) - F(b) \le H(v)$.
+  \item If $Q > 0$, then for every $t > 0$ (with $r = v - k^2 \ge 0$),
+  \begin{equation}\label{eq:genie_bound}
+    F(t) \le \frac{1}{n} I(T^n; W_t^n \mid G^n) \le L_t(r).
+  \end{equation}
+  \item If $Q > 0$, then for every $t > 0$, $e(t) \ge (1 + tv)^{-1} > 0$ and
+  \begin{equation}\label{eq:e_lower}
+    -\frac{1}{2}\log e(t) \le \frac{1}{n} I(G^n; M, W_t^n) \le \frac{1}{n} I(T^n; W_t^n \mid M) \le L_t(v) - F(t).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Since $\E\norm{T^n}^2 = nv \le n(\sqrt{P} + \sqrt{Q})^2 < \infty$ and $\mathcal{M}_n$ is finite, each $m_0 \in \mathcal{M}_n$ with $\Pr(M = m_0) > 0$ satisfies $\E[\norm{T^n}^2 \mid M = m_0] \le nv / \Pr(M = m_0) < \infty$. By the vector I-MMSE theorem~\cite[Thm.~2]{GuoShamaiVerdu05} (see also~\cite{GuoWuShamaiVerdu11} for further regularity properties of Gaussian MMSE), both $t \mapsto I(T^n; W_t^n)$ and $t \mapsto I(T^n; W_t^n \mid M = m_0)$ are differentiable on $(0, \infty)$ with derivatives $\frac{1}{2}\E\norm{T^n - \E[T^n \mid W_t^n]}^2$ and $\frac{1}{2}\E[\norm{T^n - \E[T^n \mid M=m_0, W_t^n]}^2 \mid M = m_0]$, respectively. Because $M - T^n - W_t^n$ forms a Markov chain,
+\begin{equation*}
+  F(t) = \frac{1}{n}\bigl[I(T^n; W_t^n) - I(T^n; W_t^n \mid M)\bigr]
+\end{equation*}
+is differentiable (hence continuous) on $(0, \infty)$ and satisfies the identity in~\eqref{eq:Fprime_bound}. Comparing $\E[T^n \mid W_t^n]$ against the no-intercept linear estimator $\hat{T}_{\mathrm{lin}}^n = \frac{\sqrt{t}\,v}{1 + tv} W_t^n$ gives
+\begin{equation*}
+  \frac{1}{n}\E\norm{T^n - \E[T^n \mid W_t^n]}^2 \le \frac{1}{n}\E\norm{T^n - \hat{T}_{\mathrm{lin}}^n}^2 = \frac{v}{(1 + tv)^2} + \frac{tv^2}{(1 + tv)^2} = \frac{v}{1 + tv},
+\end{equation*}
+which holds even when $\E[T^n] \ne 0$ because $N^n \perp T^n$, $\E[N^n] = 0$, and $\frac{1}{n}\E\norm{N^n}^2 = 1$. Since $(F(t) - L_t(v))' = F'(t) - \frac{v}{2(1+tv)} \le 0$ for all $t > 0$, the mean value theorem gives $F(a) - L_a(v) \le F(b) - L_b(v)$, i.e., $F(a) - F(b) \le H(v)$.
+
+2) Using $M \perp G^n$ and the conditional Markov chain $M - (T^n, G^n) - W_t^n$,
+\begin{align*}
+  I(M; W_t^n) &\le I(M; W_t^n, G^n) = I(M; W_t^n \mid G^n) \le I(T^n; W_t^n \mid G^n) \\
+  &= h\bigl(\sqrt{t}(T^n - k G^n) + N^n \mid G^n\bigr) - h(N^n) \\
+  &\le h\bigl(\sqrt{t}(T^n - k G^n) + N^n\bigr) - \frac{n}{2}\log(2\pi e).
+\end{align*}
+By direct expansion (without assuming zero mean),
+\begin{equation*}
+  \frac{1}{n}\E\norm{\sqrt{t}(T^n - k G^n) + N^n}^2 = t(v - 2k^2 + k^2) + 1 = 1 + t r.
+\end{equation*}
+By the Gaussian maximum-entropy inequality for a given second moment, $h(\sqrt{t}(T^n - k G^n) + N^n) \le \frac{n}{2}\log(2\pi e(1 + tr))$, yielding~\eqref{eq:genie_bound}.
+
+3) First, note that $G^n \perp M$ gives $I(G^n; M, W_t^n) = I(G^n; W_t^n \mid M)$. Because $N^n$ is independent of $(M, G^n, \Theta, T^n)$, the conditional Markov chain $G^n - (M, T^n) - W_t^n$ holds even for randomized encoders, so conditional data processing yields
+\begin{equation*}
+  \frac{1}{n} I(G^n; M, W_t^n) \le \frac{1}{n} I(T^n; W_t^n \mid M) = \frac{1}{n} I(T^n; W_t^n) - F(t) \le L_t(v) - F(t),
+\end{equation*}
+where $\frac{1}{n}I(T^n; W_t^n) \le L_t(v)$ follows from integrating~\eqref{eq:Fprime_bound} (or Gaussian maximum entropy on $W_t^n$). This proves the second and third inequalities of~\eqref{eq:e_lower}.
+
+For the first inequality of~\eqref{eq:e_lower}, let $\hat{G}^n := \E[G^n \mid M, W_t^n]$. If $e(t) = 0$, then $G^n = \hat{G}^n$ almost surely, which would imply $I(G^n; \hat{G}^n) = +\infty$ since $G^n$ is continuous, contradicting $I(G^n; \hat{G}^n) \le I(G^n; M, W_t^n) \le n L_t(v) < \infty$. Hence $e(t) > 0$. Let $\phi_1(g) = (2\pi)^{-n/2} e^{-\norm{g}^2/2}$ be the density of $G^n$ and $q(g \mid \hat{g}) = (2\pi e(t))^{-n/2} e^{-\norm{g-\hat{g}}^2/(2e(t))}$. By data processing and nonnegativity of relative entropy (avoiding any density assumption on $\hat{G}^n$),
+\begin{align*}
+  \frac{1}{n} I(G^n; M, W_t^n) &\ge \frac{1}{n} I(G^n; \hat{G}^n) = \frac{1}{n}\E\!\left[\KL\bigl(P_{G^n \mid \hat{G}^n} \,\|\, \phi_1\bigr)\right] \\
+  &= \frac{1}{n}\E\!\left[\KL\bigl(P_{G^n \mid \hat{G}^n} \,\|\, q(\cdot \mid \hat{G}^n)\bigr)\right] + \frac{1}{n}\E\!\left[\log\frac{q(G^n \mid \hat{G}^n)}{\phi_1(G^n)}\right] \\
+  &\ge -\frac{1}{2}\log e(t) - \frac{1}{2 e(t)} \cdot \frac{1}{n}\E\norm{G^n - \hat{G}^n}^2 + \frac{1}{2}\cdot\frac{1}{n}\E\norm{G^n}^2 = -\frac{1}{2}\log e(t).
+\end{align*}
+Combining~\eqref{eq:e_lower} with $F(t) \ge 0$ gives $-\frac{1}{2}\log e(t) \le L_t(v) = \frac{1}{2}\log(1+tv)$, hence $e(t) \ge (1+tv)^{-1} > 0$.
+\end{IEEEproof}
+
+\subsection{Scalar Gaussian Comparison Law}
+Fix $0 < A < B$, $Q > 0$, and $(v, k) \in \mathcal{F}(P, Q)$ with $r = v - k^2 > 0$. Construct independent standard normal random variables $G, D, N \sim \mathcal{N}(0, 1)$, and set
+\begin{equation}\label{eq:gauss_law}
+  S := \sqrt{Q}\,G, \qquad T := k G + \sqrt{r}\,D, \qquad X := T - S, \qquad W_t := \sqrt{t}\,T + N,
+\end{equation}
+and for a parameter $\lambda \in [0, k]$ define the scalar Gaussian auxiliary
+\begin{equation}\label{eq:U_def}
+  U := T - \lambda G = (k - \lambda) G + \sqrt{r}\,D.
+\end{equation}
+Note that $\E[G^2] = 1$, $\E[GT] = k$, $\E[T^2] = k^2 + r = v$, and $\E[X^2] = v + Q - 2k\sqrt{Q} \le P$. Set
+\begin{equation}\label{eq:lam_defs}
+  \lambda_C := \frac{k}{1 + a r}, \qquad M_0 := \sqrt{v + B} - k, \qquad \lambda_0 := \frac{w(v, k)}{M_0}, \qquad \lambda := \min\bigl\{\lambda_C,\, (\lambda_0)_+\bigr\}.
+\end{equation}
+Since $k \le \sqrt{v} < \sqrt{v + B}$, we have $M_0 > 0$ strictly, so $\lambda_0$ is well-defined.
+
+\begin{lemma}[Properties of the Scalar Gaussian Comparison Law]\label{lem:gaussian_comp}
+Let $0 < A < B$, $Q > 0$, and $(v, k) \in \mathcal{F}(P, Q)$ with $r = v - k^2 > 0$. Under~\eqref{eq:gauss_law}--\eqref{eq:lam_defs}:
+\begin{enumerate}
+  \item $B - 2 w(v, k) = M_0^2 + r \ge (\sqrt{v + B} - \sqrt{v})^2 > 0$ (which holds for all $(v, k) \in \mathcal{F}(P, Q)$, including $r = 0$), so $d = d(v, k) \ge 0$ is finite.
+  \item For any $\lambda' \in [0, k]$, $I(U; G) \ge I(U; W_b) \iff \lambda' \le \lambda_0$, with equality if and only if $\lambda' = \lambda_0$.
+  \item $\lambda_0 \ge \lambda_C \iff w(v, k) \ge A$, with equality if and only if $w(v, k) = A$.
+  \item With $\lambda = \min\{\lambda_C, (\lambda_0)_+\}$, the Chen--Han Vinck binning expression equals $\Phi(v, k)$:
+  \begin{equation}\label{eq:CHV_equals_Phi}
+    I(U; W_a) - \max\bigl\{I(U; G),\, I(U; W_b)\bigr\} = \Phi(v, k).
+  \end{equation}
+  In particular, the two branches of $\Phi(v, k)$ in~\eqref{eq:Phi_def} agree continuously at $w(v, k) = A$.
+  \item In the interior regime $0 < w(v, k) < A$, we have $0 < \lambda = \lambda_0 < \lambda_C$, $I(U; G) = I(U; W_b)$, $\Var(T \mid U) = d(v, k)$, and the comparison curve
+  \begin{equation}\label{eq:g_def}
+    g(t) := I(U; W_t) - I(U; G) = H_t(v) - H_t(d), \qquad t \in [b, a],
+  \end{equation}
+  satisfies $g(b) = 0$, $g(a) = H(v) - H(d) = \Phi(v, k)$,
+  \begin{align}\label{eq:g_identities}
+    L_t(v) - g(t) &= I(G; U, W_t) = -\frac{1}{2}\log e_*(t), \nonumber \\
+    m_*(t) &= \lambda^2 e_*(t) = \frac{d}{1 + td}, \qquad 2 g'(t) = \frac{v}{1 + tv} - m_*(t),
+  \end{align}
+  where $e_*(t) := \Var(G \mid U, W_t)$ and $m_*(t) := \Var(T \mid U, W_t)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+The elementary algebraic identities for parts 1--3 and $\Var(T \mid U) = d$ are verified in Appendix~\ref{app:algebra}; we summarize the key steps here. Direct expansion gives $M_0^2 + r = (v + B - 2k\sqrt{v+B} + k^2) + (v - k^2) = B - 2w$, and since $k \le \sqrt{v}$, $M_0 \ge \sqrt{v+B} - \sqrt{v} > 0$, establishing part~1.
+
+For part~2, since $U, G, W_b$ are jointly zero-mean Gaussian with $\Var(U) = (k-\lambda')^2 + r > 0$, $\Var(G) = 1$, and $\Var(W_b) = bv + 1 = b(v+B)$, both covariances $\Cov(U, G) = k - \lambda' \ge 0$ and $\Cov(U, W_b) = \sqrt{b}(v - \lambda' k) \ge 0$ are nonnegative on $[0, k]$. Comparing their squared correlation coefficients yields
+\begin{align*}
+  I(U; G) \ge I(U; W_b) &\iff \frac{(k - \lambda')^2}{\Var(U)} \ge \frac{b(v - \lambda' k)^2}{\Var(U)\,b(v+B)} \\
+  &\iff (k - \lambda')\sqrt{v+B} \ge v - \lambda' k \iff \lambda' \le \lambda_0.
+\end{align*}
+For part~3, $k - \lambda_0 = r / M_0 > 0$, and $M_0(1+ar)(\lambda_0 - \lambda_C) = r(a w - 1)$ (Appendix~\ref{app:algebra}), so $\lambda_0 \ge \lambda_C \iff w \ge A$.
+
+For part~4, check the three regimes of $w$:
+\begin{itemize}
+  \item If $w \le 0$: then $\lambda = 0$, $U = T$, $I(U; W_b) \ge I(U; G)$ by part~2, and $I(T; W_a) - I(T; W_b) = L_a(v) - L_b(v) = H(v) = \Phi(v, k)$ since $d = 0$.
+  \item If $w \ge A$: then $\lambda = \lambda_C \le \lambda_0$, so $I(U; G) \ge I(U; W_b)$ by part~2. Moreover,
+  \begin{equation*}
+    \Cov(G, U \mid W_a) = (k - \lambda_C) - \frac{a k(v - \lambda_C k)}{1 + av} = \frac{k - \lambda_C(1 + ar)}{1 + av} = 0,
+  \end{equation*}
+  so $G \perp U \mid W_a$ by joint Gaussianity. Hence $I(U; G \mid W_a) = 0$, which gives $I(U; W_a) - I(U; G) = I(U; W_a \mid G) = I(\sqrt{r} D; \sqrt{ar} D + N) = L_a(r)$ (which equals $\Phi(v, k)$ for $w > A$).
+  \item If $0 < w \le A$: then $0 < \lambda = \lambda_0 \le \lambda_C$, so $I(U; G) = I(U; W_b)$ by part~2. Since $U - T - W_t$ is Markov and $(T, U, W_t)$ is jointly Gaussian with $\Var(T \mid U) = d$ (Appendix~\ref{app:algebra}),
+  \begin{equation*}
+    I(U; W_t) = I(T; W_t) - I(T; W_t \mid U) = L_t(v) - L_t(d).
+  \end{equation*}
+  Subtracting $I(U; G) = I(U; W_b) = L_b(v) - L_b(d)$ yields~\eqref{eq:g_def}, and evaluating at $t = a$ gives $H(v) - H(d) = \Phi(v, k)$. At $w = A$ (where $\lambda_0 = \lambda_C$), the two computations yield $H(v) - H(d) = I(U; W_a) - I(U; G) = L_a(r)$, so the two branches of $\Phi$ match continuously at $w = A$.
+\end{itemize}
+
+Finally, for part~5 ($0 < w < A$), since $\lambda = \lambda_0 > 0$, $T = U + \lambda G$ is an invertible affine function of $G$ given $U$. Therefore $I(T; W_t \mid U) = I(G; W_t \mid U)$ and $m_*(t) = \Var(T \mid U, W_t) = \lambda^2 \Var(G \mid U, W_t) = \lambda^2 e_*(t)$. Also $\Var(T \mid U) = d$ and $U - T - W_t$ give $m_*(t) = \frac{d}{1 + td}$, and differentiating $g(t) = L_t(v) - L_t(d) - I(U; G)$ yields $2g'(t) = \frac{v}{1+tv} - \frac{d}{1+td} = \frac{v}{1+tv} - m_*(t)$. Lastly,
+\begin{align*}
+  L_t(v) - g(t) &= I(T; W_t) - I(U; W_t) + I(U; G) = I(T; W_t \mid U) + I(G; U) \\
+  &= I(G; W_t \mid U) + I(G; U) = I(G; U, W_t) = -\frac{1}{2}\log e_*(t),
+\end{align*}
+where the last equality holds because $G \sim \mathcal{N}(0,1)$ and $(G, U, W_t)$ is jointly Gaussian.
+\end{IEEEproof}
+
+\subsection{Conditional-Estimation Comparison and No-Upward-Crossing}
+
+\begin{lemma}[ODE Comparison in the Interior Regime $0 < w < A$]\label{lem:comparison}
+Assume $0 < A < B$, $Q > 0$, and let $(v, k) \in \mathcal{F}(P, Q)$ be induced by a blocklength-$n$ code via Lemma~\ref{lem:moments}, with $r = v - k^2 > 0$ and $0 < w(v, k) < A$. Let $F(t)$ and $g(t)$ be given by~\eqref{eq:Wt_def} and~\eqref{eq:g_def}. Then:
+\begin{enumerate}
+  \item For every $t \in (b, a)$ such that $F(t) \ge g(t)$, we have $e(t) \ge e_*(t)$, $m(t) \ge m_*(t)$, and $F'(t) \le g'(t)$.
+  \item Consequently,
+  \begin{equation}\label{eq:interior_converse}
+    F(a) - F(b) \le g(a) = H(v) - H(d) = \Phi(v, k).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Fix $t \in (b, a)$ with $F(t) \ge g(t)$. Combining~\eqref{eq:e_lower} in Lemma~\ref{lem:immse_base} with~\eqref{eq:g_identities} in Lemma~\ref{lem:gaussian_comp} gives
+\begin{equation}\label{eq:e_chain}
+  -\frac{1}{2}\log e(t) \le \frac{1}{n} I(G^n; M, W_t^n) \le L_t(v) - F(t) \le L_t(v) - g(t) = -\frac{1}{2}\log e_*(t),
+\end{equation}
+whence $e(t) \ge e_*(t)$.
+
+Now define the scalar projection coefficient
+\begin{equation}\label{eq:c_def}
+  c := \frac{\Cov(G, U \mid W_t)}{\Cov(T, U \mid W_t)} = \frac{k - \lambda(1 + t r)}{v - \lambda k},
+\end{equation}
+where the covariances are computed under the scalar Gaussian comparison law~\eqref{eq:gauss_law}--\eqref{eq:U_def} with $\lambda = \lambda_0 \in (0, \lambda_C)$. Since $t < a$ and $\lambda < \lambda_C = k/(1+ar)$, we have $k - \lambda(1+tr) > k - \lambda_C(1+ar) = 0$; since $\lambda < k$, we also have $v - \lambda k > v - k^2 = r > 0$. Thus $c > 0$. Moreover, as shown in Appendix~\ref{app:algebra},
+\begin{equation}\label{eq:1mclam}
+  1 - c\lambda = \frac{r + (k - \lambda)^2 + t\lambda^2 r}{v - \lambda k} > 0.
+\end{equation}
+By choice of $c$, $\Cov(G - cT, U \mid W_t) = \Cov(G, U \mid W_t) - c\Cov(T, U \mid W_t) = 0$. Since $(G, T, U, W_t)$ is jointly Gaussian, $G - cT$ is conditionally independent of $U$ given $W_t$. Therefore, using $T = U + \lambda G$,
+\begin{align}
+  \Var(G - cT \mid W_t) &= \Var(G - cT \mid U, W_t) = \Var\bigl((1 - c\lambda)G - cU \mid U, W_t\bigr) \nonumber \\
+  &= (1 - c\lambda)^2 \Var(G \mid U, W_t) = (1 - c\lambda)^2 e_*(t). \label{eq:lin_var}
+\end{align}
+Because $(G - cT, W_t)$ is zero-mean jointly Gaussian with $\Cov(G - cT, W_t) = \sqrt{t}(k - cv)$ and $\Var(W_t) = 1 + tv$, the scalar linear MMSE estimator of $G - cT$ from $W_t$ is $\alpha W_t$ with
+\begin{equation}\label{eq:alpha_def}
+  \alpha := \frac{\sqrt{t}(k - cv)}{1 + tv},
+\end{equation}
+and its mean-square error equals~\eqref{eq:lin_var}. Applying this \emph{same} scalar linear estimator coordinatewise to the $n$-letter code vector $W_t^n$ gives an average squared error that depends \emph{only} on the three matched raw second moments $\frac{1}{n}\E\norm{G^n}^2 = 1$, $\frac{1}{n}\E\ip{G^n}{T^n} = k$, and $\frac{1}{n}\E\norm{T^n}^2 = v$ (together with $N^n \perp (G^n, T^n)$, $\E[N^n] = 0$, $\frac{1}{n}\E\norm{N^n}^2 = 1$; see Appendix~\ref{app:algebra}):
+\begin{equation}\label{eq:matched_lmmse}
+  \frac{1}{n}\E\norm{(G^n - c T^n) - \alpha W_t^n}^2 = 1 - 2(c + \alpha\sqrt{t})k + (c + \alpha\sqrt{t})^2 v + \alpha^2 = (1 - c\lambda)^2 e_*(t).
+\end{equation}
+Crucially,~\eqref{eq:matched_lmmse} holds for arbitrary non-centered, correlated, non-Gaussian block codes.
+
+Now consider the estimator $\hat{G}^n := \alpha W_t^n + c\,\E[T^n \mid M, W_t^n]$ of $G^n$, which is a measurable function of $(M, W_t^n)$. Writing
+\begin{equation*}
+  G^n - \hat{G}^n = \bigl[(G^n - cT^n) - \alpha W_t^n\bigr] + c\bigl(T^n - \E[T^n \mid M, W_t^n]\bigr),
+\end{equation*}
+MMSE optimality of $\E[G^n \mid M, W_t^n]$ and Minkowski's inequality in $L^2$ together with~\eqref{eq:e_chain},~\eqref{eq:1mclam}, and~\eqref{eq:matched_lmmse} yield
+\begin{align*}
+  \sqrt{e_*(t)} \le \sqrt{e(t)} &\le \left(\frac{1}{n}\E\norm{G^n - \hat{G}^n}^2\right)^{1/2} \\
+  &\le \left(\frac{1}{n}\E\norm{(G^n - cT^n) - \alpha W_t^n}^2\right)^{1/2} + c\left(\frac{1}{n}\E\norm{T^n - \E[T^n \mid M, W_t^n]}^2\right)^{1/2} \\
+  &= (1 - c\lambda)\sqrt{e_*(t)} + c\sqrt{m(t)}.
+\end{align*}
+Subtracting $(1 - c\lambda)\sqrt{e_*(t)}$ from both sides and dividing by $c > 0$ gives $\lambda\sqrt{e_*(t)} \le \sqrt{m(t)}$, i.e., $m(t) \ge \lambda^2 e_*(t) = m_*(t)$. Substituting into~\eqref{eq:Fprime_bound} and~\eqref{eq:g_identities} yields
+\begin{equation*}
+  2 F'(t) \le \frac{v}{1 + tv} - m(t) \le \frac{v}{1 + tv} - m_*(t) = 2 g'(t),
+\end{equation*}
+proving $F'(t) \le g'(t)$.
+
+2) Define $D(t) := F(t) - g(t)$ for $t \in [b, a]$. By Lemma~\ref{lem:immse_base}, $D$ is differentiable (hence continuous) on $(0, \infty)$ and in particular continuous on $[b, a]$ and differentiable on $(b, a)$; since $g(b) = 0$ we have $D(b) = F(b) \ge 0$. Suppose for contradiction that $D(a) > D(b)$, and define
+\begin{equation*}
+  t_0 := \sup\bigl\{t \in [b, a] : D(t) \le D(b)\bigr\}.
+\end{equation*}
+The set is nonempty (it contains $b$). By continuity of $D$, $D(t_0) = D(b) < D(a)$, so $t_0 < a$, and $D(t) > D(b) \ge 0$ for every $t \in (t_0, a]$. Thus $F(t) > g(t)$ for all $t \in (t_0, a)$, so part~1 implies $D'(t) = F'(t) - g'(t) \le 0$ for every $t \in (t_0, a)$. By the mean value theorem, $D(a) \le D(t_0) = D(b)$, a contradiction. Hence $D(a) \le D(b)$, which is~\eqref{eq:interior_converse}.
+\end{IEEEproof}
+
+\subsection{Monotonicity in \texorpdfstring{$k$}{k}, Boundary Cases, and Proofs of Theorem~\ref{thm:nonasymp} and the Converse of Theorem~\ref{thm:capacity}}
+
+\begin{lemma}[Continuity and Monotonicity of $\Phi(v, k)$]\label{lem:Phi_mono}
+For $0 < A < B$ and $Q > 0$, $\Phi(v, k)$ is continuous on $\mathcal{F}(P, Q)$ and weakly decreasing in $k$ for each fixed $v \in \mathcal{V}(P, Q)$. Consequently,
+\begin{equation*}
+  \max_{(v, k) \in \mathcal{F}(P, Q)} \Phi(v, k) = \max_{v \in \mathcal{V}(P, Q)} \Phi\bigl(v, k_{\min}(v)\bigr),
+\end{equation*}
+and the maximum is attained on the compact interval $\mathcal{V}(P, Q)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because $B - 2w(v, k) \ge (\sqrt{v+B} - \sqrt{v})^2 > 0$ on $\mathcal{F}(P, Q)$ (Lemma~\ref{lem:gaussian_comp}), the map $(v, k) \mapsto d(v, k)$ is continuous on $\mathcal{F}(P, Q)$. Continuity of $\Phi$ across the switching boundary $w(v, k) = A$ was shown in Lemma~\ref{lem:gaussian_comp} for $r > 0$; if $r = 0$, then $k = \sqrt{v}$, so $w = \sqrt{v}(\sqrt{v+B}-\sqrt{v})$ and $d = v$, giving $H(v) - H(d) = 0 = L_a(0)$ on both branches.
+
+Fix $v \in \mathcal{V}(P, Q)$. As $k$ increases in $[k_{\min}(v), \sqrt{v}]$:
+\begin{itemize}
+  \item $r(v, k) = v - k^2$ decreases strictly, so $L_a(r)$ decreases strictly;
+  \item $w(v, k) = k\sqrt{v+B} - v$ increases strictly;
+  \item wherever $w \le 0$, $d = 0$ is constant, and wherever $w > 0$, the numerator $w^2$ increases while the positive denominator $B - 2w$ decreases, so $d(v, k)$ increases strictly;
+  \item since $H'(u) = \frac{a - b}{2(1+au)(1+bu)} > 0$, $H(v) - H(d(v, k))$ decreases weakly in $k$.
+\end{itemize}
+Together with continuity at $w(v, k) = A$, this proves that $k \mapsto \Phi(v, k)$ is weakly decreasing on $[k_{\min}(v), \sqrt{v}]$, so $\Phi(v, k) \le \Phi(v, k_{\min}(v))$. Since $k_{\min}$ is continuous on the compact interval $\mathcal{V}(P, Q)$, the maximum is attained.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:nonasymp} and the Converse of Theorem~\ref{thm:capacity}]
+Consider all parameter regimes in turn:
+
+\emph{Case 1: $0 < A = N_Y < B = N_Z$ and $Q > 0$.} Fix any blocklength $n \ge 1$ and any randomized code satisfying~\eqref{eq:power}, and let $(v, k) \in \mathcal{F}(P, Q)$ be given by Lemma~\ref{lem:moments}. Observe that none of the four cases below requires $F(b)$ to vanish:
+\begin{itemize}
+  \item If $r = 0$: by~\eqref{eq:genie_bound} and $F(b) \ge 0$, $F(a) - F(b) \le F(a) \le L_a(0) = 0 = \Phi(v, k)$ (since $r = 0 \implies d = v$).
+  \item If $r > 0$ and $w(v, k) \le 0$: by Lemma~\ref{lem:immse_base}, $F(a) - F(b) \le H(v) = \Phi(v, k)$.
+  \item If $r > 0$ and $0 < w(v, k) < A$: by Lemma~\ref{lem:comparison}, $F(a) - F(b) \le H(v) - H(d) = \Phi(v, k)$.
+  \item If $r > 0$ and $w(v, k) \ge A$: by~\eqref{eq:genie_bound} and $F(b) \ge 0$, $F(a) - F(b) \le F(a) \le L_a(r) = \Phi(v, k)$.
+\end{itemize}
+Combining with~\eqref{eq:F_endpoints} and Lemma~\ref{lem:Phi_mono} gives
+\begin{equation}\label{eq:nonasymp_proof}
+  \frac{1}{n} I(M; Y^n) - \frac{1}{n} I(M; Z^n) = F(a) - F(b) \le \Phi(v, k) \le \Phi\bigl(v, k_{\min}(v)\bigr) \le \max_{v' \in \mathcal{V}(P,Q)} \Phi\bigl(v', k_{\min}(v')\bigr),
+\end{equation}
+which establishes~\eqref{eq:nonasymp} for Case~1.
+
+\emph{Case 2: $0 < A < B$ and $Q = 0$.} Here $T^n = X^n$ has $v = \frac{1}{n}\E\norm{X^n}^2 \le P$. By Lemma~\ref{lem:immse_base}, $F(a) - F(b) \le H(v) \le H(P) = C_s(P, 0, A, B)\log 2$.
+
+\emph{Case 3: $N_Y \ge N_Z$ or $P = 0$.} If $N_Y \ge N_Z$, couple $Y^n = Z^n + \tilde{Z}^n$, where $\tilde{Z}^n \sim \mathcal{N}(0, (N_Y - N_Z)I_n)$ is independent of $(M, S^n, \Theta, Z^n)$; data processing yields $I(M; Y^n) \le I(M; Z^n)$, so $I(M; Y^n) - I(M; Z^n) \le 0$. If $P = 0$, then $X^n = 0$ almost surely, so $Y^n = S^n + Z_Y^n$ is independent of $M$, giving $I(M; Y^n) = 0$ and hence $I(M; Y^n) - I(M; Z^n) \le 0$.
+
+\emph{Equivocation and weak-secrecy converses:} By Fano's inequality, any sequence of codes with $P_e^{(n)} \to 0$ satisfies $H_2(M \mid Y^n) \le 1 + P_e^{(n)}\log_2|\mathcal{M}_n|$ and hence
+\begin{equation*}
+  \frac{1}{n} I_2(M; Y^n) = \frac{1}{n}\bigl[H_2(M) - H_2(M \mid Y^n)\bigr] \ge \bigl(1 - P_e^{(n)}\bigr)\frac{1}{n}\log_2|\mathcal{M}_n| - \frac{1}{n}.
+\end{equation*}
+For any achievable rate--equivocation pair $(R, R_e)$, $\frac{1}{n}\log_2|\mathcal{M}_n| \to R < \infty$ ensures $\frac{1}{n} H_2(M \mid Y^n) \le \frac{1}{n} + P_e^{(n)}\frac{1}{n}\log_2|\mathcal{M}_n| \to 0$, so across all three cases (including $N_Y = N_Z = 0$),
+\begin{align*}
+  \frac{1}{n} H_2(M \mid Z^n) &= \frac{1}{n}\bigl[H_2(M) - I_2(M; Z^n)\bigr] \\
+  &= \frac{1}{n}\bigl[I_2(M; Y^n) - I_2(M; Z^n)\bigr] + \frac{1}{n} H_2(M \mid Y^n) \le C_s(P, Q, N_Y, N_Z) + o(1).
+\end{align*}
+Taking $\liminf_{n\to\infty}$ yields $R_e \le C_s(P, Q, N_Y, N_Z)$. For weak secrecy (where $|\mathcal{M}_n| \ge 2^{nR}$ and $\frac{1}{n} I_2(M; Z^n) \to 0$, with no upper constraint on $|\mathcal{M}_n|$), combining Fano's inequality directly with~\eqref{eq:nonasymp} yields
+\begin{equation*}
+  \bigl(1 - P_e^{(n)}\bigr) R - \frac{1}{n} \le \frac{1}{n} I_2(M; Y^n) \le \frac{1}{n} I_2(M; Z^n) + C_s(P, Q, N_Y, N_Z)
+\end{equation*}
+for all sufficiently large $n$; letting $n \to \infty$ gives $R \le C_s(P, Q, N_Y, N_Z)$ and hence $C_s^{\mathrm{s}} \le C_s^{\mathrm{w}} \le C_s$.
+\end{IEEEproof}
+
+\section{Continuous-Alphabet Strong-Secrecy Achievability}\label{sec:achievability}
+
+To complete the proof of Theorem~\ref{thm:capacity}, we construct explicit strong-secrecy codes directly over $\R^n$ without appealing to discrete-alphabet approximation arguments under unbounded quadratic costs. When $C_s = 0$ (i.e., $N_Y \ge N_Z$ or $P = 0$), rate $R = 0$ is trivially achievable. We treat the main regime $0 < A < B$, $Q > 0$ first, and then handle $Q = 0$ and $N_Y = 0 < N_Z$.
+
+\subsection{Strict Power Slack and Gaussian Binning Ensemble}
+Fix $0 < A < B$, $Q > 0$, $P > 0$, and let $R \in (0, C_s(P, Q, A, B))$ be any target rate in bits/use. Pick a maximizer $v^* \in \mathcal{V}(P, Q)$ of $\psi(v) = \Phi(v, k_{\min}(v))$ and set $k^* = k_{\min}(v^*)$ and $r^* = v^* - (k^*)^2$. Because $C_s > 0$, we must have $r^* > 0$ (as $r^* = 0$ forces $\Phi = 0$) and $\E[X^2] = v^* + Q - 2k^*\sqrt{Q} \le P$ under the scalar Gaussian law~\eqref{eq:gauss_law}--\eqref{eq:lam_defs}. In fact $\E[X^2] > 0$, since $X = 0$ almost surely implies $v^* = Q$, $k^* = \sqrt{Q}$, $r^* = 0$.
+
+To enforce the strict per-block peak power constraint $\norm{X^n}^2 \le nP$ almost surely, fix $\epsilon \in (0, 1)$ and scale the channel input toward zero while keeping $(U, G)$ unchanged:
+\begin{equation*}
+  X_\epsilon := (1 - \epsilon) X = (1 - \epsilon)\bigl(U + (\lambda - \sqrt{Q}) G\bigr), \qquad T_\epsilon := X_\epsilon + S, \qquad W_{t,\epsilon} := \sqrt{t}\,T_\epsilon + N.
+\end{equation*}
+Then $\Var(X_\epsilon) = (1 - \epsilon)^2 \E[X^2] \le (1 - \epsilon)^2 P < P$, while $X_\epsilon$ remains a deterministic linear function of $(U, G)$. Because $\Var(U) = (k^* - \lambda)^2 + r^* \ge r^* > 0$ and $\Var(W_{t,\epsilon} \mid U) \ge 1$ for every $t > 0$, both $I(U; W_{a,\epsilon})$ and $I(U; W_{b,\epsilon})$ vary continuously with $\epsilon$ as $\epsilon \to 0^+$ (and $I(U; G)$ is independent of $\epsilon$). By~\eqref{eq:CHV_equals_Phi}, we may choose $\epsilon \in (0, 1)$ small enough that
+\begin{equation*}
+  R\log 2 < I(U; W_{a,\epsilon}) - \max\bigl\{I(U; G),\, I(U; W_{b,\epsilon})\bigr\}.
+\end{equation*}
+Henceforth drop the subscript $\epsilon$ from $(X, T, W_a, W_b)$, noting that $\Var(X) < P$ strictly and $X = \kappa_1 U + \kappa_2 G$ is deterministic given $(U, G)$.
+
+Choose real numbers $R'$, $J$, and $\tau$ (in nats) satisfying
+\begin{equation}\label{eq:rate_choices}
+  R\log 2 < R', \qquad J > \max\bigl\{I(U; G),\, I(U; W_b)\bigr\}, \qquad R' + J < \tau < I(U; W_a).
+\end{equation}
+For each blocklength $n \ge 1$, set $\mathcal{M}_n := \lfloor e^{n R'}\rfloor$ and $\mathcal{J}_n := \lfloor e^{n J}\rfloor$; for all sufficiently large $n$, $\mathcal{M}_n \ge 2^{nR}$ and $\mathcal{J}_n \ge 1$. Generate a random codebook $\mathcal{C} = \{U^n(m, l) : 1 \le m \le \mathcal{M}_n,\; 1 \le l \le \mathcal{J}_n\}$ with entries drawn independently from $P_U^n$, where $P_U = \mathcal{N}(0, \Var(U))$.
+
+\emph{Ideal and real experiments:} For a fixed codebook $\mathcal{C}$, define the \emph{ideal joint law} $P^{\mathrm{id}}_{\mathcal{C}}$ by drawing $(M, L)$ uniformly on $\{1,\dots,\mathcal{M}_n\} \times \{1,\dots,\mathcal{J}_n\}$, generating $G^n \sim P_{G \mid U}^n(\cdot \mid U^n(M, L))$, setting $\tilde{X}_i = \kappa_1 U_i(M, L) + \kappa_2 G_i$, and passing $\tilde{X}^n + \sqrt{Q}\,G^n$ through the channel to produce $(\tilde{W}_a^n, \tilde{W}_b^n)$. Because $P_{G \mid U}$ is a nondegenerate Gaussian kernel (as $\Var(G \mid U) = r^* / \Var(U) > 0$), the ideal posterior over the bin index $L$ given $(M = m, G^n = g^n)$,
+\begin{equation}\label{eq:posterior_enc}
+  P^{\mathrm{id}}_{\mathcal{C}}(L = l \mid M = m, G^n = g^n) = \frac{p_{G \mid U}^n(g^n \mid U^n(m, l))}{\sum_{l'=1}^{\mathcal{J}_n} p_{G \mid U}^n(g^n \mid U^n(m, l'))},
+\end{equation}
+has a strictly positive denominator for every $(m, g^n)$.
+
+The \emph{real encoder} operates on the true state $G^n = S^n/\sqrt{Q} \sim P_G^n$ and uniform message $M$ as follows: given $(M, G^n)$, it samples $L$ according to the posterior~\eqref{eq:posterior_enc}, forms $\tilde{X}_i = \kappa_1 U_i(M, L) + \kappa_2 G_i$, and transmits the peak-power-truncated input
+\begin{equation}\label{eq:peak_trunc}
+  X^n := \tilde{X}^n \mathbf{1}\bigl\{\norm{\tilde{X}^n}^2 \le nP\bigr\},
+\end{equation}
+which guarantees $\norm{X^n}^2 \le nP$ almost surely. Let $P^{\mathrm{real}}_{\mathcal{C}}$ denote the induced joint distribution of $(M, L, G^n, X^n, W_a^n, W_b^n)$, and let $P^{\mathrm{mid}}_{\mathcal{C}}$ denote the intermediate law before applying the truncation~\eqref{eq:peak_trunc} (i.e., transmitting $\tilde{X}^n$).
+
+\emph{Threshold decoder:} Let $\iota_n(u^n; w^n) := \log \frac{p_{W_a \mid U}^n(w^n \mid u^n)}{p_{W_a}^n(w^n)}$ be the $n$-letter information density of the scalar Gaussian pair $(U, W_a)$. Given $W_a^n$, the decoder outputs the unique message $\hat{m}$ for which there exists $l \in \{1,\dots,\mathcal{J}_n\}$ with $\iota_n(U^n(\hat{m}, l); W_a^n) > n\tau$, and declares an error otherwise.
+
+\subsection{Truncated-Likelihood-Ratio Soft Covering in Total Variation}
+
+\begin{lemma}[Continuous-Alphabet Gaussian Soft Covering]\label{lem:soft_covering}
+Let $(U, V)$ be a zero-mean bivariate Gaussian pair with positive variances and correlation $|\rho_{U,V}| < 1$. Let $U^n(1), \dots, U^n(\mathcal{J}_n)$ be i.i.d.\ draws from $P_U^n$ with $\mathcal{J}_n = \lfloor e^{nJ}\rfloor$ and $J > I(U; V)$, and define the random induced output density
+\begin{equation*}
+  q_{\mathcal{C}}(v^n) := \frac{1}{\mathcal{J}_n} \sum_{l=1}^{\mathcal{J}_n} p_{V \mid U}^n\bigl(v^n \mid U^n(l)\bigr).
+\end{equation*}
+Then there exists a constant $\beta > 0$ (depending only on $P_{U,V}$ and $J$) such that
+\begin{equation}\label{eq:soft_cov_tv}
+  \E_{\mathcal{C}}\Bigl[\norm{q_{\mathcal{C}} - p_V^n}_{\TV}\Bigr] \le 2 e^{-n\beta}
+\end{equation}
+for all sufficiently large $n$.
+\end{lemma}
+
+\begin{IEEEproof}
+Pick $s \in (I(U; V), J)$, and let $\iota(u; v) := \log(p_{V \mid U}(v \mid u)/p_V(v))$ and $\iota_n(u^n; v^n) := \sum_{i=1}^n \iota(u_i; v_i)$. Because $(U, V)$ is nondegenerate Gaussian ($|\rho_{U,V}| < 1$), $\iota(U; V)$ is a quadratic form in standard Gaussian random variables with finite mean $I(U; V)$; therefore its moment generating function $\Lambda(\theta) := \log\E[e^{\theta \iota(U; V)}]$ is finite in an open neighborhood of $\theta = 0$ with $\Lambda'(0) = I(U; V) < s$. By the Chernoff bound, there exists $\gamma_1 > 0$ such that
+\begin{equation*}
+  \eta_n := \Pr\bigl(\iota_n(U^n; V^n) > ns\bigr) \le e^{-n\gamma_1}
+\end{equation*}
+for all $n \ge 1$.
+
+Now truncate the transition kernel above likelihood ratio $e^{ns}$:
+\begin{equation*}
+  \tilde{p}(v^n \mid u^n) := p_{V \mid U}^n(v^n \mid u^n)\,\mathbf{1}\bigl\{\iota_n(u^n; v^n) \le ns\bigr\}, \qquad \tilde{q}_{\mathcal{C}}(v^n) := \frac{1}{\mathcal{J}_n}\sum_{l=1}^{\mathcal{J}_n} \tilde{p}\bigl(v^n \mid U^n(l)\bigr),
+\end{equation*}
+and set $\mu(v^n) := \E_{\mathcal{C}}[\tilde{q}_{\mathcal{C}}(v^n)] = \int \tilde{p}(v^n \mid u^n)\,dP_U^n(u^n) \le p_V^n(v^n)$. Note that
+\begin{equation*}
+  \int \bigl(p_V^n(v^n) - \mu(v^n)\bigr)\,dv^n = \E_{\mathcal{C}}\!\left[\int \bigl(q_{\mathcal{C}}(v^n) - \tilde{q}_{\mathcal{C}}(v^n)\bigr)\,dv^n\right] = \eta_n.
+\end{equation*}
+By the triangle inequality in $L^1(\R^n)$,
+\begin{align}
+  2\,\E_{\mathcal{C}}\norm{q_{\mathcal{C}} - p_V^n}_{\TV} &= \E_{\mathcal{C}}\!\int |q_{\mathcal{C}}(v^n) - p_V^n(v^n)|\,dv^n \nonumber \\
+  &\le \E_{\mathcal{C}}\!\int \bigl(q_{\mathcal{C}}(v^n) - \tilde{q}_{\mathcal{C}}(v^n)\bigr)\,dv^n + \int \bigl(p_V^n(v^n) - \mu(v^n)\bigr)\,dv^n \nonumber \\
+  &\quad + \E_{\mathcal{C}}\!\int |\tilde{q}_{\mathcal{C}}(v^n) - \mu(v^n)|\,dv^n \nonumber \\
+  &= 2\eta_n + \int \E_{\mathcal{C}}|\tilde{q}_{\mathcal{C}}(v^n) - \mu(v^n)|\,dv^n, \label{eq:tv_split}
+\end{align}
+where the last step uses Tonelli's theorem. For each fixed $v^n \in \R^n$, $\tilde{q}_{\mathcal{C}}(v^n) / p_V^n(v^n)$ is the average of $\mathcal{J}_n$ i.i.d.\ random variables $Z_l := \frac{\tilde{p}(v^n \mid U^n(l))}{p_V^n(v^n)}$ satisfying $0 \le Z_l \le e^{ns}$ and $\E[Z_l] = \frac{\mu(v^n)}{p_V^n(v^n)} \le 1$. Hence
+\begin{equation*}
+  \Var(Z_l) \le \E[Z_l^2] \le e^{ns} \E[Z_l] \le e^{ns},
+\end{equation*}
+and Cauchy--Schwarz gives
+\begin{equation*}
+  \E_{\mathcal{C}}|\tilde{q}_{\mathcal{C}}(v^n) - \mu(v^n)| = p_V^n(v^n)\,\E_{\mathcal{C}}\!\left|\frac{1}{\mathcal{J}_n}\sum_{l=1}^{\mathcal{J}_n}(Z_l - \E[Z_l])\right| \le p_V^n(v^n)\sqrt{\frac{e^{ns}}{\mathcal{J}_n}}.
+\end{equation*}
+Integrating over $v^n \in \R^n$ and substituting into~\eqref{eq:tv_split} yields
+\begin{equation*}
+  \E_{\mathcal{C}}\norm{q_{\mathcal{C}} - p_V^n}_{\TV} \le \eta_n + \frac{1}{2}\sqrt{\frac{e^{ns}}{\mathcal{J}_n}} \le e^{-n\gamma_1} + e^{-n(J-s)/2}
+\end{equation*}
+for all sufficiently large $n$ (since $\mathcal{J}_n = \lfloor e^{nJ}\rfloor \ge \frac{1}{4} e^{nJ}$). Setting $\beta := \min\{\gamma_1, (J-s)/2\} > 0$ gives~\eqref{eq:soft_cov_tv}.
+\end{IEEEproof}
+
+\subsection{Posterior Encoding, Peak-Power Truncation, and Strong Secrecy}
+
+\begin{lemma}[Reliability and Strong Secrecy via Maximal Coupling]\label{lem:strong_sec}
+Under the codebook ensemble, posterior encoder~\eqref{eq:posterior_enc}, peak-power truncation~\eqref{eq:peak_trunc}, and threshold decoder above, there exists a sequence of deterministic codebooks $\mathcal{C}_n$ such that $P_e^{(n)}(\mathcal{C}_n) \to 0$ and $I(M; W_b^n \mid \mathcal{C} = \mathcal{C}_n) \to 0$ as $n \to \infty$.
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Step 1: Ideal decoding error vanishes.} Under $P^{\mathrm{id}}_{\mathcal{C}}$, the error event $\mathcal{E}$ is contained in the union of the missed-detection event $\{\iota_n(U^n(M, L); \tilde{W}_a^n) \le n\tau\}$ and the false-alarm event $\bigcup_{m' \ne M, l'} \{\iota_n(U^n(m', l'); \tilde{W}_a^n) > n\tau\}$. Since $\E[\iota_n(U^n(M, L); \tilde{W}_a^n)] = n I(U; W_a) > n\tau$ and $\iota_n$ is a sum of i.i.d.\ finite-variance variables, the weak law of large numbers implies $\Pr_{\mathcal{C}, \mathrm{id}}(\iota_n(U^n(M, L); \tilde{W}_a^n) \le n\tau) \to 0$. For any competitor $(m', l')$ with $m' \ne M$, $U^n(m', l')$ is independent of $\tilde{W}_a^n$ with marginal $P_U^n$, so by change of measure
+\begin{align*}
+  \Pr\bigl(\iota_n(U^n(m', l'); \tilde{W}_a^n) > n\tau\bigr) &= \iint_{\{\iota_n > n\tau\}} p_U^n(u^n) p_{W_a}^n(w^n)\,du^n dw^n \\
+  &\le e^{-n\tau} \iint p_{U, W_a}^n(u^n, w^n)\,du^n dw^n = e^{-n\tau}.
+\end{align*}
+By the union bound over at most $\mathcal{M}_n \mathcal{J}_n \le e^{n(R' + J)}$ competitors, the ideal ensemble error probability satisfies
+\begin{equation*}
+  \E_{\mathcal{C}}\bigl[P^{\mathrm{id}}_{\mathcal{C}}(\mathcal{E})\bigr] \le \Pr\bigl(\iota_n(U^n; W_a^n) \le n\tau\bigr) + e^{-n(\tau - R' - J)} \to 0.
+\end{equation*}
+
+\emph{Step 2: Total-variation coupling between ideal, intermediate, and real laws.} For each $m \in \{1, \dots, \mathcal{M}_n\}$, let $q_{G,m}(g^n) := P^{\mathrm{id}}_{\mathcal{C}}(G^n = g^n \mid M = m)$ and $q_{W_b, m}(w^n) := P^{\mathrm{id}}_{\mathcal{C}}(\tilde{W}_b^n = w^n \mid M = m)$ be the ideal bin-averaged densities. Because $(U, G)$ and $(U, W_b)$ are nondegenerate Gaussian pairs ($r^* > 0$ gives $|\rho_{U,G}| < 1$, and independent unit noise gives $|\rho_{U,W_b}| < 1$) and $J > \max\{I(U; G), I(U; W_b)\}$, Lemma~\ref{lem:soft_covering} gives $\beta_1 > 0$ such that
+\begin{equation}\label{eq:both_tv}
+  \E_{\mathcal{C}}\!\left[\frac{1}{\mathcal{M}_n}\sum_{m=1}^{\mathcal{M}_n} \norm{q_{G,m} - p_G^n}_{\TV}\right] \le 2 e^{-n\beta_1}, \qquad \E_{\mathcal{C}}\!\left[\frac{1}{\mathcal{M}_n}\sum_{m=1}^{\mathcal{M}_n} \norm{q_{W_b,m} - p_{W_b}^n}_{\TV}\right] \le 2 e^{-n\beta_1}.
+\end{equation}
+Since $P^{\mathrm{mid}}_{\mathcal{C}}$ and $P^{\mathrm{id}}_{\mathcal{C}}$ share the exact same conditional kernel from $(M, G^n)$ to $(L, \tilde{X}^n, \tilde{W}_a^n, \tilde{W}_b^n)$ (by construction of~\eqref{eq:posterior_enc}), their full joint laws differ in total variation by exactly the discrepancy in the $(M, G^n)$ marginals:
+\begin{equation}\label{eq:id_mid_tv}
+  \norm{P^{\mathrm{mid}}_{\mathcal{C}} - P^{\mathrm{id}}_{\mathcal{C}}}_{\TV} = \frac{1}{\mathcal{M}_n}\sum_{m=1}^{\mathcal{M}_n} \norm{q_{G,m} - p_G^n}_{\TV}.
+\end{equation}
+Next, under $P^{\mathrm{id}}_{\mathcal{C}}$ averaged over $\mathcal{C}$, $\tilde{X}^n \sim \mathcal{N}(0, \Var(X) I_n)$ with $\Var(X) < P$ strictly. By Cram\'er's Chernoff bound for the $\chi^2_n$ distribution, there exists $\beta_2 > 0$ such that
+\begin{equation*}
+  \E_{\mathcal{C}}\!\left[P^{\mathrm{id}}_{\mathcal{C}}\bigl(\norm{\tilde{X}^n}^2 > nP\bigr)\right] = \Pr\bigl(\norm{\tilde{X}^n}^2 > nP\bigr) \le e^{-n\beta_2}.
+\end{equation*}
+Since $P^{\mathrm{real}}_{\mathcal{C}}$ agrees with $P^{\mathrm{mid}}_{\mathcal{C}}$ on the event $\{\norm{\tilde{X}^n}^2 \le nP\}$,
+\begin{equation}\label{eq:mid_real_tv}
+  \norm{P^{\mathrm{real}}_{\mathcal{C}} - P^{\mathrm{mid}}_{\mathcal{C}}}_{\TV} \le P^{\mathrm{mid}}_{\mathcal{C}}\bigl(\norm{\tilde{X}^n}^2 > nP\bigr) \le P^{\mathrm{id}}_{\mathcal{C}}\bigl(\norm{\tilde{X}^n}^2 > nP\bigr) + \norm{P^{\mathrm{mid}}_{\mathcal{C}} - P^{\mathrm{id}}_{\mathcal{C}}}_{\TV}.
+\end{equation}
+Combining~\eqref{eq:both_tv}--\eqref{eq:mid_real_tv} via the triangle inequality and data processing for TV shows that there exists $\beta_3 > 0$ such that, for all sufficiently large $n$,
+\begin{equation*}
+  \E_{\mathcal{C}}\bigl[P_e^{(n)}(\mathcal{C})\bigr] \le \E_{\mathcal{C}}\bigl[P^{\mathrm{id}}_{\mathcal{C}}(\mathcal{E})\bigr] + \E_{\mathcal{C}}\norm{P^{\mathrm{real}}_{\mathcal{C}} - P^{\mathrm{id}}_{\mathcal{C}}}_{\TV} \to 0,
+\end{equation*}
+and, denoting $\delta(\mathcal{C}) := \norm{P^{\mathrm{real}}_{\mathcal{C}}(M, W_b^n) - P_M P_{W_b}^n}_{\TV}$,
+\begin{equation*}
+  \E_{\mathcal{C}}\bigl[\delta(\mathcal{C})\bigr] \le \E_{\mathcal{C}}\norm{P^{\mathrm{real}}_{\mathcal{C}} - P^{\mathrm{id}}_{\mathcal{C}}}_{\TV} + \E_{\mathcal{C}}\!\left[\frac{1}{\mathcal{M}_n}\sum_{m=1}^{\mathcal{M}_n}\norm{q_{W_b, m} - p_{W_b}^n}_{\TV}\right] \le 7 e^{-n\beta_3}.
+\end{equation*}
+By Markov's inequality applied jointly to $P_e^{(n)}(\mathcal{C})$ and $\delta(\mathcal{C})$, for each sufficiently large $n$ there exists a deterministic codebook $\mathcal{C}_n$ with $P_e^{(n)}(\mathcal{C}_n) \le 3\,\E_{\mathcal{C}}[P_e^{(n)}(\mathcal{C})] \to 0$ and $\delta_n := \delta(\mathcal{C}_n) \le 21 e^{-n\beta_3}$.
+
+\emph{Step 3: Maximal-coupling strong secrecy.} Fix $\mathcal{C}_n$ and let $((M, W_b^n), (M', W_b'^n))$ be a maximal coupling of $P^{\mathrm{real}}_{\mathcal{C}_n}(M, W_b^n)$ and $P_M P_{W_b}^n$, so that the mismatch indicator $E := \mathbf{1}\{(M, W_b^n) \ne (M', W_b'^n)\}$ satisfies $\Pr(E = 1) = \delta_n$. Since $M, M', E$ take values in finite sets (while $W_b^n, W_b'^n \in \R^n$ are continuous), conditional discrete entropies are well-defined and satisfy $H(M' \mid W_b'^n) = H(M') = H(M)$ and $H(M \mid W_b^n, E = 0) = H(M' \mid W_b'^n, E = 0)$. Because conditioning reduces entropy and $H(M \mid W_b^n) \ge H(M \mid W_b^n, E)$,
+\begin{align*}
+  I(M; W_b^n) &= H(M' \mid W_b'^n) - H(M \mid W_b^n) \\
+  &\le \bigl[H(E) + H(M' \mid W_b'^n, E)\bigr] - H(M \mid W_b^n, E) \\
+  &= h_2(\delta_n) + \delta_n\bigl[H(M' \mid W_b'^n, E = 1) - H(M \mid W_b^n, E = 1)\bigr] \\
+  &\le h_2(\delta_n) + \delta_n \log \mathcal{M}_n.
+\end{align*}
+Since $\delta_n \le 21 e^{-n\beta_3}$ and $\log \mathcal{M}_n \le n R'$, we obtain $I(M; W_b^n) \to 0$ exponentially fast as $n \to \infty$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Completion of the Proof of Theorem~\ref{thm:capacity}]
+Lemma~\ref{lem:strong_sec} proves strong-secrecy achievability of every $R < C_s(P, Q, A, B)$ for $0 < A < B$, $Q > 0$, and $P > 0$. For $Q = 0$ and $0 < A < B$, $P > 0$, take $U = X \sim \mathcal{N}(0, (1-\epsilon)^2 P)$ independent of a dummy state $G \sim \mathcal{N}(0, 1)$ generated privately (so $I(U; G) = 0$); the exact same proof in Lemma~\ref{lem:strong_sec} yields strong secrecy at any rate $R < H(P)/\log 2$. For $N_Y = 0 < N_Z$ and $P > 0$, Bob can locally add independent Gaussian noise $\tilde{Z}_Y^n \sim \mathcal{N}(0, A I_n)$ for arbitrarily small $A \in (0, B)$ (and by averaging over $\tilde{Z}_Y^n$, there exists a deterministic shift $\tilde{z}_Y^n \in \R^n$ giving a deterministic decoder $\phi_n(Y^n)$ with at most the same error probability, without affecting Eve's channel). When $Q > 0$, evaluating~\eqref{eq:Cs_main} at $v = P + Q$ and $k = \sqrt{Q}$ (feasible since $v + Q - 2k\sqrt{Q} = P$ and $r = P$, with $w = \sqrt{Q}\sqrt{P + Q + B} - (P + Q)$ independent of $A$) gives either $w \le 0$ (so $\Phi = H_{1/A}(P + Q)$) or $w > 0$ (so $w > A$ and $\Phi = L_{1/A}(P)$ once $0 < A < w$). Hence for all sufficiently small $A > 0$, $C_s(P, Q, 0, B) \ge C_s(P, Q, A, B) \ge \frac{1}{\log 2}\min\{L_{1/A}(P), H_{1/A}(P+Q)\}$ (or $H_{1/A}(P)/\log 2$ when $Q = 0$), which diverges to $+\infty$ as $A \to 0^+$. Together with the converse in Section~\ref{sec:converse}, this completes the proof of Theorem~\ref{thm:capacity}.
+\end{IEEEproof}
+
+\section{Structural Corollaries and Exact Benchmark Evaluation}\label{sec:structure}
+
+\subsection{Proof of Corollary~\ref{cor:wpos} (Strict Positivity of \texorpdfstring{$w(v^*)$}{w(v*)})}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:wpos}]
+Assume $P > 0$, $Q > 0$, and $0 < A < B$, and write $\psi(v) := \Phi(v, k_{\min}(v))$ and $w(v) := w(v, k_{\min}(v))$ on $\mathcal{V}(P, Q) = [v_{\min}, v_{\max}]$.
+First, at the right endpoint $v_{\max} = (\sqrt{Q}+\sqrt{P})^2 > 0$, we have $k_{\min}(v_{\max}) = \sqrt{v_{\max}}$, so
+\begin{equation*}
+  w(v_{\max}) = \sqrt{v_{\max}}\bigl(\sqrt{v_{\max} + B} - \sqrt{v_{\max}}\bigr) > 0.
+\end{equation*}
+Second, on the relatively open subset $\{v \in \mathcal{V}(P, Q) : w(v) < 0\}$ (which excludes $v_{\max}$, so every point in it admits points strictly to its right in the same set), we have $d(v, k_{\min}(v)) = 0$ and $\psi(v) = H(v)$, which is strictly increasing since $H'(v) = \frac{a - b}{2(1+av)(1+bv)} > 0$. Thus no global maximizer can satisfy $w(v^*) < 0$.
+
+Third, suppose $w(v_0) = 0$ for some $v_0 \in [v_{\min}, v_{\max})$. (Necessarily $v_0 < v_{\max}$ because $w(v_{\max}) > 0$.) Since $k_{\min}(v) = \frac{(v + Q - P)_+}{2\sqrt{Q}}$ is piecewise linear with bounded one-sided derivatives and $\sqrt{v + B}$ is smooth on $[0, \infty)$, the function $w(v)$ is locally Lipschitz near $v_0$; hence $w(v) = O(v - v_0)$ as $v \to v_0^+$. Because $B - 2w(v_0) = B > 0$, it follows that
+\begin{equation*}
+  d\bigl(v, k_{\min}(v)\bigr) = \frac{(w(v)_+)^2}{B - 2w(v)} = O\bigl((v - v_0)^2\bigr) \qquad (v \to v_0^+).
+\end{equation*}
+Since $H(0) = 0$ and $H'(0) = (a - b)/2 < \infty$, we obtain $H(d(v, k_{\min}(v))) = O((v - v_0)^2)$ as $v \to v_0^+$. Because $w(v) < A$ for all $v$ sufficiently close to $v_0$, $\psi(v) = H(v) - H(d(v, k_{\min}(v)))$ near $v_0$, and its right derivative at $v_0$ satisfies
+\begin{equation*}
+  \psi'_+(v_0) = H'(v_0) > 0.
+\end{equation*}
+Hence $\psi(v) > \psi(v_0)$ for all $v > v_0$ sufficiently close to $v_0$, so $v_0$ cannot be a global maximizer. Therefore every global maximizer $v^*$ satisfies $w(v^*) > 0$.
+\end{IEEEproof}
+
+\subsection{Proof of Corollary~\ref{cor:qinf} (Exact \texorpdfstring{$Q \to \infty$}{Q -> infinity} Phase Diagram)}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:qinf}]
+Fix $P > 0$ and $0 < A < B$, and consider $Q > P$. Parameterize $v \in \mathcal{V}(P, Q) = [(\sqrt{Q}-\sqrt{P})^2, (\sqrt{Q}+\sqrt{P})^2]$ by
+\begin{equation*}
+  v = (\sqrt{Q} + s)^2, \qquad s \in [-\sqrt{P},\, \sqrt{P}],
+\end{equation*}
+and set $u := s^2 \in [0, P]$. For $Q > P$, $v + Q - P = 2Q + 2s\sqrt{Q} + u - P \ge 2Q - 2\sqrt{PQ} - P > 0$ for all sufficiently large $Q$, so~\eqref{eq:kmin_def} gives
+\begin{equation*}
+  k_{\min}(v) = \sqrt{Q} + s + \frac{u - P}{2\sqrt{Q}}, \qquad r\bigl(v, k_{\min}(v)\bigr) = v - k_{\min}(v)^2 = P - u + O(Q^{-1/2}),
+\end{equation*}
+uniformly over $s \in [-\sqrt{P}, \sqrt{P}]$. Likewise, $\sqrt{v + B} = \sqrt{Q} + s + \frac{B}{2(\sqrt{Q}+s)} + O(Q^{-3/2})$, so
+\begin{align*}
+  w\bigl(v, k_{\min}(v)\bigr) &= k_{\min}(v)\sqrt{v + B} - v \\
+  &= \left(\sqrt{Q} + s + \frac{u - P}{2\sqrt{Q}}\right)\left(\sqrt{Q} + s + \frac{B}{2(\sqrt{Q}+s)} + O(Q^{-3/2})\right) - (\sqrt{Q}+s)^2 \\
+  &= \frac{B - P + u}{2} + O(Q^{-1/2}),
+\end{align*}
+uniformly in $s \in [-\sqrt{P}, \sqrt{P}]$. Furthermore, $H(v) = \frac{1}{2}\log\frac{B(v+A)}{A(v+B)} = \frac{1}{2}\log\frac{B}{A} + O(Q^{-1})$ uniformly in $s$.
+
+Define $w_\infty(u) := \frac{B - P + u}{2}$ for $u \in [0, P]$, noting that $B - 2 w_\infty(u) = P - u \ge 0$, and define the limit profile
+\begin{equation*}
+  \Psi(u) :=
+  \begin{cases}
+    \dfrac{1}{2}\log\dfrac{B}{A} - H\!\left(\dfrac{(w_\infty(u)_+)^2}{P - u}\right), & w_\infty(u) \le A,\; u < P, \\[10pt]
+    L_a(P - u), & w_\infty(u) > A,
+  \end{cases}
+\end{equation*}
+with $\Psi(P) := 0$ (continuous as $u \to P^-$ because $w_\infty(P) = B/2 > 0$, so either $B/2 > A$ giving $L_a(0) = 0$, or $B/2 \le A$ giving $d_\infty(u) \to +\infty$ and $H(d_\infty(u)) \to \frac{1}{2}\log\frac{B}{A}$). Let us check that $\Phi(v, k_{\min}(v)) \to \Psi(s^2)$ uniformly over $s \in [-\sqrt{P}, \sqrt{P}]$ as $Q \to \infty$: away from $u = P$ (say $P - u \ge \delta > 0$), $B - 2w(v, k_{\min}(v)) = P - u + O(Q^{-1/2})$ is bounded away from $0$, so both branches converge uniformly to the corresponding branches of $\Psi$, which match continuously at $w_\infty(u) = A$ (verified below); near $u = P$ ($P - u \le \delta$), the bounds $0 \le \Phi(v, k) \le L_a(r)$ (since Lemma~\ref{lem:gaussian_comp} gives $\Phi(v, k) \le I(U; W_a) - I(U; G) \le I(T; W_a \mid G) = L_a(r)$ for $r > 0$, and $\Phi = 0 = L_a(0)$ for $r = 0$) and $0 \le \Psi(u) \le L_a(P - u)$ ensure that both functions lie in $[0, L_a(\delta) + o(1)]$, which is arbitrarily small as $\delta \to 0^+$. Hence uniform convergence holds on all of $[-\sqrt{P}, \sqrt{P}]$, and
+\begin{equation*}
+  \lim_{Q\to\infty} C_s(P, Q, A, B) = \frac{1}{\log 2}\max_{u \in [0, P]} \Psi(u).
+\end{equation*}
+
+On $\{u \in [0, P] : w_\infty(u) \le 0\}$, $\Psi(u) = \frac{1}{2}\log\frac{B}{A}$ is constant. On $\{u \in [0, P] : w_\infty(u) \ge 0\}$, as $u$ increases, $w_\infty(u) \ge 0$ increases and $P - u$ decreases, so $d_\infty(u) = w_\infty(u)^2/(P - u)$ increases strictly (hence $\frac{1}{2}\log\frac{B}{A} - H(d_\infty(u))$ decreases strictly) and $L_a(P - u)$ decreases strictly; both branches agree at $w_\infty(u) = A$ (where $P - u = B - 2A$ and $d_\infty = A^2/(B-2A)$, giving $\frac{B + d_\infty}{A + d_\infty} = \frac{B(B-2A)+A^2}{A(B-2A)+A^2} = \frac{(B-A)^2}{A(B-A)} = 1 + \frac{B-2A}{A} = 1 + a(P-u)$). Therefore $\Psi$ attains its maximum at $u^* = (P - B)_+ \in [0, P]$ (and on all of $[0, P - B]$ when $B \le P$):
+\begin{itemize}
+  \item If $B \le P$: $u^* = P - B$, $w_\infty(u^*) = 0$, and $\Psi(u^*) = \frac{1}{2}\log\frac{B}{A}$.
+  \item If $P < B < P + 2A$: $u^* = 0$, $0 < w_\infty(0) = \frac{B-P}{2} < A$, and $d_\infty(0) = \frac{(B-P)^2}{4P}$, yielding
+  \begin{equation*}
+    \Psi(0) = \frac{1}{2}\log\frac{B}{A} - \frac{1}{2}\log\frac{1 + d_\infty(0)/A}{1 + d_\infty(0)/B} = \frac{1}{2}\log\frac{B + d_\infty(0)}{A + d_\infty(0)} = \frac{1}{2}\log\frac{(B + P)^2}{4PA + (B - P)^2}.
+  \end{equation*}
+  \item If $B \ge P + 2A$: $u^* = 0$, $w_\infty(0) = \frac{B-P}{2} \ge A$, and $\Psi(0) = L_a(P) = \frac{1}{2}\log(1 + P/A)$.
+\end{itemize}
+Dividing by $\log 2$ gives~\eqref{eq:qinf}.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\caption{Three-Regime Infinite-State ($Q \to \infty$) Secrecy Capacity Phase Diagram (Corollary~\ref{cor:qinf})}
+\label{tab:qinf}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & $u^*$ & Limiting $w_\infty(u^*)$ & $\lim_{Q\to\infty} C_s$ (bits/use) \\
+\midrule
+Wiretap-limited ($B \le P$) & $[0, P - B]$ & $w_\infty \le 0$ & $\tfrac{1}{2}\log_2(B/A)$ \\
+Balanced ($P < B < P + 2A$) & $0$ & $0 < w_\infty = \tfrac{B-P}{2} < A$ & $\tfrac{1}{2}\log_2\frac{(B+P)^2}{4PA + (B-P)^2}$ \\
+Genie-limited ($B \ge P + 2A$) & $0$ & $w_\infty = \tfrac{B-P}{2} \ge A$ & $\tfrac{1}{2}\log_2(1 + P/A)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:qinf} summarizes the three regimes of Corollary~\ref{cor:qinf}. Notably, in the balanced intermediate regime $P < B < P + 2A$, the optimal limiting scheme keeps $u^* = 0$ (meaning $v \sim Q$, i.e., asymptotic orthogonality between $X$ and $S$ at leading order, since $s = 0$), yet retains a strictly positive binning parameter $w_\infty(0) = (B - P)/2 \in (0, A)$ that exacts a permanent secrecy penalty $H(d_\infty(0)) > 0$ even as $Q \to \infty$.
+
+\subsection{Proof of Theorem~\ref{thm:benchmark} (Exact Solution at \texorpdfstring{$(1, 1, 1, 2)$}{(1, 1, 1, 2)})}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:benchmark}]
+At $(P, Q, A, B) = (1, 1, 1, 2)$, we have $a = 1$, $b = 1/2$, $\mathcal{V}(1, 1) = [0, 4]$, $k_{\min}(v) = v/2$, and $w(v) = \frac{v}{2}(\sqrt{v + 2} - 2)$. First observe that $w(v) < 1 = A$ for all $v \in [0, 4]$, because
+\begin{equation*}
+  \bigl(\tfrac{v}{2}\sqrt{v+2}\bigr)^2 - (v + 1)^2 = \frac{1}{4}\bigl[v^2(v+2) - 4(v+1)^2\bigr] = \frac{1}{4}\bigl[v(v - 4)(v + 2) - 4\bigr] \le -1 < 0.
+\end{equation*}
+Thus only the $w \le A$ branch $\psi(v) = H(v) - H(d(v))$ is active on $[0, 4]$. On $[0, 2]$, $\sqrt{v+2} \le 2$, so $w(v) \le 0$ and $\psi(v) = H(v)$ is strictly increasing up to $H(2)/\log 2 = \frac{1}{2}\log_2(3/2)$; by Corollary~\ref{cor:wpos}, the global maximum lies strictly inside $(2, 4)$.
+
+For $v \in [2, 4]$, perform the bijective substitution
+\begin{equation*}
+  x := \sqrt{v + 2} - 2 \in [0,\, \sqrt{6} - 2].
+\end{equation*}
+Then $v = (x + 2)^2 - 2 = x^2 + 4x + 2$, $2 + v = (x + 2)^2$, $z := v x = x^3 + 4x^2 + 2x$, $w = z/2 > 0$, and $d = \frac{w^2}{2 - 2w} = \frac{z^2}{8 - 4z}$. Direct substitution using $1 + d = \frac{8 - 4z + z^2}{8 - 4z}$ and $1 + d/2 = \frac{16 - 8z + z^2}{2(8 - 4z)} = \frac{(4 - z)^2}{2(8 - 4z)}$ gives
+\begin{equation*}
+  \exp\bigl(2(H(v) - H(d))\bigr) = \frac{1 + v}{1 + v/2} \cdot \frac{1 + d/2}{1 + d} = \frac{2(1+v)}{2+v} \cdot \frac{(4 - z)^2}{2(8 - 4z + z^2)} = \frac{(1 + v)(4 - z)^2}{(2 + v)(8 - 4z + z^2)}.
+\end{equation*}
+Since $4 - z = 4 - 2x - 4x^2 - x^3 = (x + 2)(2 - 2x - x^2)$ and $2 + v = (x + 2)^2$, the factor $(x + 2)^2$ cancels identically, yielding
+\begin{equation*}
+  \exp\bigl(2(H(v) - H(d))\bigr) = \frac{p(x)}{q(x)}, \qquad p(x) := (1 + v)(2 - 2x - x^2)^2, \qquad q(x) := 8 - 4z + z^2.
+\end{equation*}
+Observe that $q(x) = (z - 2)^2 + 4 \ge 4 > 0$ for all $x \in \R$. As verified by exact polynomial expansion in Appendix~\ref{app:benchmark},
+\begin{equation}\label{eq:pq_deriv}
+  p'(x) q(x) - p(x) q'(x) = 2 f(x),
+\end{equation}
+where $f(x)$ is the degree-nine polynomial~\eqref{eq:f_poly}.
+
+The sign pattern of the coefficients of $f$ is $(+, -, -, -, +, +, +, +, +, +)$, which has exactly two sign changes; by Descartes' rule of signs, $f$ has at most two positive roots (counted with multiplicity). Exact rational evaluation gives
+\begin{equation*}
+  f(0) = 16 > 0, \quad f(1/5) = -\frac{9401769}{1953125} < 0, \quad f(1/2) = -\frac{22671}{512} < 0, \quad \lim_{x\to+\infty} f(x) = +\infty.
+\end{equation*}
+Therefore $f$ has at least one root in $(0, 1/5)$ and at least one root in $(1/2, \infty)$; since it has at most two positive roots in total, there is a \emph{unique} root $x^* \in (0, 1/5) \subset (0, \sqrt{6}-2)$ (noting $\sqrt{6} - 2 \approx 0.4495 > 1/5$ and $1/2 > \sqrt{6} - 2$). Consequently, $f(x) > 0$ on $[0, x^*)$ and $f(x) < 0$ on $(x^*, \sqrt{6} - 2]$, so $(p/q)'(x) = 2f(x)/q(x)^2$ changes sign strictly from positive to negative at $x^*$. Thus $p/q$ attains its unique global maximum on $[0, \sqrt{6}-2]$ at $x^*$, establishing~\eqref{eq:Cs_1112}. The certified outward-rounded numerical bracket~\eqref{eq:Cs_bracket} is proved by exact rational arithmetic in Appendix~\ref{app:benchmark}.
+\end{IEEEproof}
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have established the exact weak and strong secrecy capacity, a non-asymptotic finite-blocklength equivocation converse, and the infinite-state phase diagram of the scalar degraded Gaussian dirty-paper wiretap channel with identical state gain at both receivers. A key structural takeaway is that single-auxiliary Gaussian Costa-style binning is globally optimal: neither multi-auxiliary superposition, nor state-as-key extraction, nor nonlinear Witsenhausen-type precoding can outperform the one-dimensional Gaussian law~\eqref{eq:gauss_law}--\eqref{eq:U_def}.
+
+At the same time, the proof clarifies precisely where the remaining open problems lie:
+\begin{enumerate}
+  \item \emph{Unequal state gains ($Z_i = X_i + \beta S_i + Z_{Z,i}$ with $\beta \ne 1$):} When $\beta \ne 1$, the two receivers observe distinct linear combinations $X + S$ and $X + \beta S$, so they do not lie on a common scalar SNR path $W_t = \sqrt{t}\,T + N$. In particular, positive secrecy capacity is achievable even when $N_Y > N_Z$~\cite{MitrpantHanVinckLuo06,ChenHanVinck08}, and the I-MMSE comparison method of Section~\ref{sec:converse} does not apply directly. Determining the exact secrecy capacity for $\beta \ne 1$ (including the receiver-only state case $\beta = 0$ and stronger-eavesdropper interference $\beta > 1$) remains an important open problem.
+  \item \emph{Vector/MIMO Gaussian dirty-paper wiretap channels:} Extending the conditional-estimation Minkowski comparison to matrix covariance constraints $(V, K)$—even with identical state gain matrix at both receivers—requires replacing scalar projections $c$ and $\alpha$ with matrix estimators and checking whether matrix I-MMSE yields a matching Gaussian comparison trajectory.
+  \item \emph{Causal state and general discrete memoryless channels:} For causal state at the encoder~\cite{ChiaElGamal12} or general discrete memoryless wiretap channels with noncausal state~\cite{GoldfeldCuffPermuter20}, the Gaussian I-MMSE machinery is unavailable, and single-letterizing the secrecy capacity remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Algebraic Verifications for the Gaussian Comparison Law}\label{app:algebra}
+
+We verify the algebraic identities used in Lemmas~\ref{lem:gaussian_comp} and~\ref{lem:comparison} for $0 < A < B$, $a = 1/A$, $b = 1/B$, and $(v, k) \in \mathcal{F}(P, Q)$ with $r = v - k^2 > 0$. Recall $w = k\sqrt{v+B} - v$, $M_0 = \sqrt{v+B} - k > 0$, and $\lambda_0 = w / M_0$.
+
+\emph{1) Identity $B - 2w = M_0^2 + r$:}
+\begin{equation*}
+  M_0^2 + r = \bigl(v + B - 2k\sqrt{v+B} + k^2\bigr) + (v - k^2) = B - 2\bigl(k\sqrt{v+B} - v\bigr) = B - 2w.
+\end{equation*}
+
+\emph{2) Identity $k - \lambda_0 = r / M_0$ and equivalence $\lambda_0 \ge \lambda_C \iff w \ge A$:}
+\begin{equation*}
+  k - \lambda_0 = \frac{k(\sqrt{v+B} - k) - (k\sqrt{v+B} - v)}{M_0} = \frac{v - k^2}{M_0} = \frac{r}{M_0} > 0.
+\end{equation*}
+Notice also that $k M_0 = k\sqrt{v+B} - k^2 = w + r$. Hence, since $\lambda_C = k / (1 + ar)$,
+\begin{equation*}
+  M_0(1 + ar)(\lambda_0 - \lambda_C) = w(1 + ar) - k M_0 = w(1 + ar) - (w + r) = r(aw - 1).
+\end{equation*}
+Because $M_0 > 0$, $1 + ar > 0$, and $r > 0$, we obtain $\lambda_0 \ge \lambda_C \iff aw \ge 1 \iff w \ge A$, with equality if and only if $w = A$.
+
+\emph{3) Conditional variance $\Var(T \mid U) = d$ for $0 < w < A$:} Under~\eqref{eq:gauss_law}--\eqref{eq:U_def} with $\lambda = \lambda_0$, we have $T = kG + \sqrt{r}D$ and $U = (k - \lambda_0)G + \sqrt{r}D$. By bivariate Gaussian conditioning,
+\begin{equation*}
+  \Var(T \mid U) = \Var(T) - \frac{\Cov(T, U)^2}{\Var(U)} = \frac{v\bigl((k-\lambda_0)^2 + r\bigr) - \bigl(k(k-\lambda_0) + r\bigr)^2}{(k-\lambda_0)^2 + r} = \frac{\lambda_0^2 r}{(k-\lambda_0)^2 + r},
+\end{equation*}
+where the numerator simplifies via $v = k^2 + r$:
+\begin{equation*}
+  (k^2 + r)(k - \lambda_0)^2 + r(k^2 + r) - \bigl(k(k-\lambda_0) + r\bigr)^2 = r\bigl[(k-\lambda_0)^2 + k^2 - 2k(k-\lambda_0)\bigr] = \lambda_0^2 r.
+\end{equation*}
+Substituting $\lambda_0 = w/M_0$ and $k - \lambda_0 = r/M_0$ gives
+\begin{equation*}
+  \Var(T \mid U) = \frac{(w/M_0)^2 r}{(r/M_0)^2 + r} = \frac{w^2}{r + M_0^2} = \frac{w^2}{B - 2w} = d.
+\end{equation*}
+
+\emph{4) Explicit formula for $c$ and positivity of $1 - c\lambda$:} Under the scalar Gaussian law at $t \in (b, a)$ with $\lambda = \lambda_0 \in (0, \lambda_C)$,
+\begin{align*}
+  \Cov(G, U \mid W_t) &= (k - \lambda) - \frac{t k(v - \lambda k)}{1 + tv} = \frac{k - \lambda(1 + t(v - k^2))}{1 + tv} = \frac{k - \lambda(1 + tr)}{1 + tv}, \\
+  \Cov(T, U \mid W_t) &= (v - \lambda k) - \frac{t v(v - \lambda k)}{1 + tv} = \frac{v - \lambda k}{1 + tv},
+\end{align*}
+giving $c = \frac{k - \lambda(1 + tr)}{v - \lambda k}$ as in~\eqref{eq:c_def}. Consequently,
+\begin{align*}
+  1 - c\lambda &= \frac{(v - \lambda k) - \lambda k + \lambda^2(1 + tr)}{v - \lambda k} \\
+  &= \frac{(k^2 + r - 2\lambda k + \lambda^2) + t\lambda^2 r}{v - \lambda k} = \frac{r + (k-\lambda)^2 + t\lambda^2 r}{v - \lambda k} > 0.
+\end{align*}
+
+\emph{5) Raw-second-moment identity~\eqref{eq:matched_lmmse}:} For any blocklength-$n$ code with $G^n, T^n, N^n$ satisfying $\frac{1}{n}\E\norm{G^n}^2 = 1$, $\frac{1}{n}\E\ip{G^n}{T^n} = k$, $\frac{1}{n}\E\norm{T^n}^2 = v$, $N^n \perp (G^n, T^n)$, $\E[N^n] = 0$, and $\frac{1}{n}\E\norm{N^n}^2 = 1$, substituting $W_t^n = \sqrt{t}\,T^n + N^n$ gives
+\begin{align*}
+  \frac{1}{n}\E\norm{(G^n - cT^n) - \alpha W_t^n}^2 &= \frac{1}{n}\E\norm{G^n - (c + \alpha\sqrt{t})T^n - \alpha N^n}^2 \\
+  &= 1 - 2(c + \alpha\sqrt{t})k + (c + \alpha\sqrt{t})^2 v + \alpha^2.
+\end{align*}
+Because the scalar Gaussian triple $(G, T, N)$ has the exact same raw second moments $(1, k, v)$ and $N \perp (G, T)$, this quadratic expression equals $\E[(G - cT - \alpha W_t)^2] = \Var(G - cT \mid W_t) = (1 - c\lambda)^2 e_*(t)$ identically, proving~\eqref{eq:matched_lmmse}.
+
+\section{Exact Polynomial Expansion and Rational Certification at \texorpdfstring{$(1, 1, 1, 2)$}{(1, 1, 1, 2)}}\label{app:benchmark}
+
+With $v(x) = x^2 + 4x + 2$ and $z(x) = x^3 + 4x^2 + 2x$, direct expansion of $p(x) = (x^2 + 4x + 3)(2 - 2x - x^2)^2$ and $q(x) = 8 - 4z(x) + z(x)^2$ gives
+\begin{align*}
+  p(x) &= 12 - 8x - 28x^2 + 4x^3 + 19x^4 + 8x^5 + x^6, \\
+  q(x) &= 8 - 8x - 12x^2 + 12x^3 + 20x^4 + 8x^5 + x^6.
+\end{align*}
+Differentiating term by term yields
+\begin{align*}
+  p'(x) &= -8 - 56x + 12x^2 + 76x^3 + 40x^4 + 6x^5, \\
+  q'(x) &= -8 - 24x + 36x^2 + 80x^3 + 40x^4 + 6x^5,
+\end{align*}
+and computing the exact polynomial product $p'(x)q(x) - p(x)q'(x)$ (in which the degree-$10$ and degree-$11$ terms cancel identically since both $p$ and $q$ are monic of degree $6$ with identical $x^5$ coefficient $8$) gives
+\begin{align*}
+  p'(x) q(x) - p(x) q'(x) &= 32 - 160x - 208x^2 - 224x^3 + 152x^4 \\
+  &\quad + 640x^5 + 532x^6 + 192x^7 + 32x^8 + 2x^9 = 2 f(x),
+\end{align*}
+verifying~\eqref{eq:pq_deriv} identically.
+
+To certify the outward-rounded numerical bracket~\eqref{eq:Cs_bracket}, first observe that for all $x \in [0, 1/5]$,
+\begin{align*}
+  f'(x) &= -80 - 208x - 336x^2 + 304x^3 + 1600x^4 + 1596x^5 + 672x^6 + 128x^7 + 9x^8 \\
+  &\le -80 + 304(1/5)^3 + 1600(1/5)^4 + 1596(1/5)^5 + 672(1/5)^6 + 128(1/5)^7 + 9(1/5)^8 \\
+  &= -80 + \frac{2166949}{390625} < -74 < 0.
+\end{align*}
+Hence $f$ is strictly decreasing on $[0, 1/5]$. Define the exact rational endpoints
+\begin{equation*}
+  x_{\mathrm{lo}} := \frac{1613959071}{10^{10}}, \qquad x_{\mathrm{hi}} := \frac{1613959072}{10^{10}}.
+\end{equation*}
+Exact rational evaluation confirms $0 < x_{\mathrm{lo}} < x_{\mathrm{hi}} < 1/5$ and
+\begin{equation*}
+  f(x_{\mathrm{lo}}) > 9.18 \times 10^{-9} > 0 > -2.78 \times 10^{-9} > f(x_{\mathrm{hi}}),
+\end{equation*}
+so $x^* \in (x_{\mathrm{lo}}, x_{\mathrm{hi}})$. Since $p/q$ is strictly increasing on $[0, x^*]$, we have the strict lower bound $p(x^*)/q(x^*) > r_{\mathrm{lo}} := p(x_{\mathrm{lo}})/q(x_{\mathrm{lo}})$. For the upper bound, because $f$ is decreasing on $[0, 1/5]$ and $q(x) = (z(x)-2)^2 + 4 \ge 4$, every $x \in [x_{\mathrm{lo}}, x^*]$ satisfies
+\begin{equation*}
+  0 \le \left(\frac{p}{q}\right)'(x) = \frac{2 f(x)}{q(x)^2} \le \frac{2 f(x_{\mathrm{lo}})}{16} = \frac{f(x_{\mathrm{lo}})}{8}.
+\end{equation*}
+By the mean value theorem,
+\begin{equation*}
+  r_{\mathrm{lo}} < \frac{p(x^*)}{q(x^*)} \le r_{\mathrm{hi}} := r_{\mathrm{lo}} + (x_{\mathrm{hi}} - x_{\mathrm{lo}})\frac{f(x_{\mathrm{lo}})}{8}.
+\end{equation*}
+Evaluating the exact rationals $r_{\mathrm{lo}}$ and $r_{\mathrm{hi}}$ to $20$ decimal digits gives
+\begin{equation*}
+  1.5492679854307283491 < r_{\mathrm{lo}} < \frac{p(x^*)}{q(x^*)} \le r_{\mathrm{hi}} < 1.5492679854307283493.
+\end{equation*}
+Finally, comparing against $2^{2 \times 0.3157933583} < 1.54926798540$ and $2^{2 \times 0.3157933584} > 1.54926798560$ certifies the strict outward-rounded bracket
+\begin{equation*}
+  0.3157933583 < C_s(1, 1, 1, 2) = \frac{1}{2}\log_2\!\left(\frac{p(x^*)}{q(x^*)}\right) < 0.3157933584 \quad \text{bits/use}.
+\end{equation*}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytical proofs were independently audited by AI agents and the numerical benchmark was certified by exact rational arithmetic; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

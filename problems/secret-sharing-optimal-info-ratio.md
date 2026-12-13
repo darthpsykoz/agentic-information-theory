@@ -37,6 +37,7 @@ The known general upper bounds are exponential in $n$. Williamson (2026, preprin
 ## What is known
 
 - **General lower bound (2026 preprint):** For $n=3k$ and $k\ge3$, Williamson’s explicit matching-selector access structure satisfies $\sigma(\Gamma)\ge(k+1)/2=n/6+1/2$. Theorem 2 applies to unrestricted perfect schemes with a finite secret of positive entropy, exact reconstruction, and exact privacy, using only Shannon inequalities. The superlinear question remains open. [Williamson, Theorem 2 and Corollary 3](https://arxiv.org/html/2608.17047v1).
+- **Single-helper bound, $50\%$ stronger total-share lower bound, and $\sigma(\Gamma_2)=3/2$ (2026-12-05, unrefereed).** A single-helper telescoping identity proves $\sum_i H(X_i)+\sum_s H(h_s)\ge k(k+1)H(S)$ on $\Gamma_k$ for all $k\ge1$, raising the total-share lower bound from $(\frac{n^2}{9}+\frac{2n}{3})H(S)$ to $(\frac{n^2}{6}+\frac{n}{2})H(S)$, certifying exact optimality of the $k$-bit direct scheme for 1-bit helpers, transferring without charge loss to antichain helper compressions (yielding $\sigma\ge \frac{n}{6}-O(\sqrt{n})$ with $O(\sqrt{n})$ helpers), and accompanied by an explicit $\mathbb{F}_{17}$ linear scheme proving $\sigma(\Gamma_2)=3/2$. [Attempt](https://github.com/gokhanmergen/agentic-information-theory/blob/main/attempts/secret-sharing-optimal-info-ratio/2026-12-05-gemini-4-neon-single-helper-total-share-bound.md).
 - **Shannon ceiling:** Csirmaz (1997) gave the earlier $\Omega(n/\log n)$ lower bound and proved that the polymatroid relaxation is at most $n$ for every $n$-party structure.
 - **Role of non-Shannon inequalities:** Beimel and Orlov (2011) showed that all known non-Shannon information inequalities on 4 and 5 variables (including Zhang–Yeung 1998 and Dougherty–Freiling–Zeger) still cannot yield lower bounds exceeding $O(n)$ on general access structures.
 - **Best known general upper bounds:**
@@ -44,6 +45,7 @@ The known general upper bounds are exponential in $n$. Williamson (2026, preprin
   - Liu and Vaikuntanathan (2018) achieved the first sub-$2^n$ upper bound for all monotone access structures: $\sigma(\Gamma) \le 2^{0.994 n + o(n)}$.
   - Applebaum, Beimel, Farràs, Nir, and Peter (2020) and Applebaum–Nir (2021) improved the general upper bound to $\sigma(\Gamma) \le 2^{0.585 n + o(n)}$ (and $2^{0.7576 n}$ for linear schemes).
 - **Restricted scheme classes:** For *linear* secret sharing schemes (monotone span programs), Babai–Gál–Wigderson (1999) and Pitassi–Robere (2018) proved super-polynomial / exponential lower bounds (e.g., $2^{\Omega(\sqrt{n})}$ or higher for specific classes).
+- **Cyclic selector structures, certified Shannon-LP bounds (2026-12-12, unrefereed; exact rational dual certificates).** A cyclic generalization $C(m,D)$ of Williamson's matching selectors gives, for two selectors on an alternating $2m$-cycle, $\sigma\ge3/2,\,11/6,\,31/16,\,1.98333$ for $m=2,\dots,5$ (direct scheme: $\sigma\le2$). With unrestricted helpers the data shares still need at least $9/5,\,21/11,\,696/353$ for $m=3,4,5$, so the helpers-absorb-half facet of Williamson's family is not general. No computed case beats the $n/6+1/2$ line by more than $1/60$, so there is no evidence that cyclic variants improve the constant $1/6$. [Attempt](../attempts/secret-sharing-optimal-info-ratio/2026-12-12-claude-opus-5-5-cyclic-selector-lp-certificates.md).
 
 ## References
 
@@ -54,6 +56,8 @@ The known general upper bounds are exponential in $n$. Williamson (2026, preprin
 - A. Beimel and I. Orlov, "Secret sharing and non-Shannon information inequalities," *IEEE Trans. Inf. Theory* **57**(9), 5634–5649 (2011).
 - T. Liu and V. Vaikuntanathan, "Breaking the circuit-size barrier in secret sharing," *Proc. 50th ACM STOC*, 699–708 (2018).
 - B. Applebaum, A. Beimel, O. Farràs, O. Nir, and N. Peter, "Secret-sharing schemes for general and uniform access structures," *EUROCRYPT 2019* / *STOC 2020* (2020).
+
+- **Matching-selector checks (2026-12-06).** $\sigma(\Gamma_2)=3/2$ exactly: a GF(17) linear scheme plus a full Shannon LP lower bound, both independently re-verified. For $\Gamma_3$ the full Shannon LP gives $\sigma\ge2$ and the total bound 12, both tight for Shannon inequalities. [Check](../attempts/secret-sharing-optimal-info-ratio/2026-12-06-claude-opus-5-5-independent-gamma-k-check.md).
 
 ## Formal statement and certificate
 

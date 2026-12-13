@@ -41,6 +41,8 @@ For one-way communication, Shannon's theorem establishes the exact capacity $1 -
   - Efremenko, Gelles, and Haeupler (2016) analyzed tolerable noise and rates across erasure, feedback, and BSC models. Per Haeupler's paper, rate $1 - \Theta(H(\varepsilon))$ is achievable over channels with feedback and over erasure channels.
 - **Exact scaling of $1 - C_{\mathrm{int}}(\varepsilon)$ remains open.** For random errors the known range is from the Shannon lower bound $\Omega(\varepsilon \log(1/\varepsilon))$ up to Haeupler's upper bound $O(\sqrt{\varepsilon})$. Haeupler conjectures (Conjecture 1.2 of arXiv:1408.1467v2) that $1 - \Theta(\sqrt\varepsilon)$ is the interactive capacity for random errors. In Haeupler's own channel model this implies that the $O(h(\varepsilon))$ question has a negative answer. It does **not** imply that the frozen Lean `Statement` is false, because the Lean model gives adaptive simulations extra signalling power that Haeupler's model rules out (see "Formal statement and certificate"). *(Second opinion 2026-11-28: the `expected-false` label added earlier that day was withdrawn for this reason; see `attempts/noisy-interactive-communication-rate/2026-11-28-claude-opus-5-5-second-opinion.md`.)* No 2025–2026 converse was found in the 2026-11-28 search.
 
+- **Back-channel hashing (2026-12-06, heuristic dead end).** Sending Haeupler's consistency hashes over the Lean model's listening back-channel gives, in block accounting, overhead $\Theta(\sqrt{\varepsilon/\log(1/\varepsilon)})$. That is still far above $h(\varepsilon)$, so the error-waste term needs a different mechanism. [Attempt](../attempts/noisy-interactive-communication-rate/2026-12-06-claude-opus-5-5-backchannel-hashing.md).
+
 ## Formal statement and certificate
 
 Adversarial audit (2026-11-27): the Lean `Statement` is open. It is **not** a faithful copy of
@@ -71,7 +73,14 @@ Haeupler's model (second opinion, 2026-11-28; corrected below).
     conversely. Hence Conjecture 1.2, an upper bound in his model, says nothing about upper
     bounds on the Lean `C_int`. Near the one-way corner, the listener can signal back at rate
     `½h(η)` while costing the speaker only a fraction `η` of its bits. It is plausible, but
-    unverified, that such cheap back-signalling changes the `√ε` scaling.
+    unverified, that such cheap back-signalling changes the `√ε` scaling. *Update (2026-12-12,
+    unrefereed):* the noiseless round of the Lean model (a binary multiplying channel) already
+    beats one bit per round: a zero-error 8-state protocol computes the depth-3 uniform random
+    tree in 95/32 < 3 expected rounds (exact computation, optimal at depth 3), and chunking gives
+    a noiseless rate of at least 96/95 > 1, refuting Claim 6 of the 2026-12-08 rate-one-barrier
+    attempt. If the chunks survive noise with o(1) overhead, the frozen `Statement` holds for a
+    model artefact rather than for the intended question, so the statement fix below is urgent.
+    [Attempt](../attempts/noisy-interactive-communication-rate/2026-12-12-claude-opus-5-5-bmc-beats-rate-one.md).
   - *Recommended statement fix* (for the `Known/` owner; Lean not edited here): quantify the
     error bound over arbitrary symbols delivered in both-listen rounds, as in the
     Ghaffari–Haeupler–Sudan rule. Alternatively, restrict the simulation to a fixed alternating

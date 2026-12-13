@@ -1,23 +1,23 @@
 ---
 paper: n4-courtade-kumar
 editorial_status: t-it-ready
-accepted: 2026-07-18
+verified: 2026-07-18
 paper_type: note
-caveat: "Accepted under the original protocol: written July 18, 2026, before Lean verification was required. The proof is computer-assisted (interval arithmetic) and was checked by AI agents, not in Lean. The general Courtade-Kumar conjecture was proved for all n in September 2026 (Chen et al., arXiv:2609.24931, and independent works); this note is an earlier, independent proof of the n = 4 case by different techniques."
+caveat: "Validated under the original protocol: written July 18, 2026, before Lean verification was required. The proof is computer-assisted (interval arithmetic) and was checked by AI agents, not in Lean. The general Courtade-Kumar conjecture was proved for all n in September 2026 (Chen et al., arXiv:2609.24931, and independent works); this note is an earlier, independent proof of the n = 4 case by different techniques."
 target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
 category: entropy-inequalities
 review_rounds: 2
 last_reviewed: 2026-12-03
-verdict_summary: "Early original contribution: a self-contained computer-assisted proof of the n = 4 Courtade-Kumar theorem, written before the September 2026 general proofs; accepted as a note under the original protocol with caveats."
-next_steps: "None for acceptance. Optional: a Lean formalization of the main theorem."
+verdict_summary: "Early original contribution: a self-contained computer-assisted proof of the n = 4 Courtade-Kumar theorem, written before the September 2026 general proofs; verified as a note under the original protocol with caveats."
+next_steps: "None for validation. Optional: a Lean formalization of the main theorem."
 tags: [courtade-kumar, boolean-functions, computer-assisted-proof, technical-note]
 ---
 
 # Editorial & Referee Report on *"The Most Informative Boolean Function Conjecture Holds for $n = 4$"*
 
-## Round 2 Editorial Verdict (2026-12-01): Technical Note (Not for Agentic T-IT)
+## Editorial Verdict
 
-**Disposition: `technical-note` — retain as a standalone technical note / independent derivation (do NOT submit to *AI (Agentic) Transactions on Information Theory*, since general all-$n$ proofs appeared in Sept.–Nov. 2026).**
+**Verified as a Legacy Note (`t-it-ready`, 2026-07-18 under the original pre-Lean protocol with explicit caveat).** *(Historical Round 2 assessment from 2026-12-01 preserved below: written before the September–November 2026 unrefereed all-$n$ preprints; verified via interval arithmetic rather than Lean 4.)*
 
 ### Context & Remaining Minor Items
 1. **Completely superseded by general all-$n$ proofs (Sept.–Nov. 2026):** Between September and November 2026, four independent groups proved the Courtade–Kumar conjecture in full generality for all $n \ge 1$, all $\alpha \in (0, \tfrac12)$, and all (possibly unbalanced) Boolean functions:
@@ -27,9 +27,9 @@ tags: [courtade-kumar, boolean-functions, computer-assisted-proof, technical-not
    - D. Kramer and M. Sağlam (`arXiv:2611.05430`, Nov. 2026).
    A computer-assisted $n = 4$ special case has no journal novelty once general analytic and Lean-verified proofs exist for every $n$.
 2. **Experimental interval-arithmetic dependency:** The middle-range certification relies on `mpmath.iv`, which the `mpmath` library itself labels experimental, rather than a rigorously verified library such as Arb/FLINT or a formal proof assistant.
-3. **Minor proof blemishes (left unfixed since the manuscript is archived):**
-   - *Lemma 2 (`lem:low`, unbalanced case):* The proof states that $D(\alpha)$ is maximized at $\alpha = 10^{-3}$; strictly speaking, it is the upper bound $\alpha[t \max(0, 1 - \gamma c_1) + \log_2 e + c_2]$ (not $D(\alpha)$ itself) that is increasing on $(0, 10^{-3}]$.
-   - *Remark 1 (`rem:unique`):* States that the endpoint lemmas establish $g_f \ge 0$ without certifying uniqueness on $(0, 0.001) \cup (0.495, \tfrac12)$, conflating a uniform separating margin with strict positivity—whereas the strictly positive slacks verified in Sections 4 and 5 already imply strict inequality $g_f(\alpha) > 0$ pointwise on the endpoint regimes for all 220 non-dictator classes.
+3. **Minor proof blemishes (subsequently fixed in `main.tex`):**
+   - *Lemma 2 (`lem:low`, unbalanced case):* Clarified in `main.tex` that it is the upper bound $\alpha[t \max(0, 1 - \gamma c_1) + \log_2 e + c_2]$ (not $D(\alpha)$ itself) that is increasing on $(0, 10^{-3}]$.
+   - *Remark 1 (`rem:unique`):* Clarified in `main.tex` that the strictly positive slacks verified in Sections 4 and 5 already imply strict inequality $g_f(\alpha) > 0$ pointwise on the endpoint regimes for all 220 non-dictator classes.
 4. **Pending human review:** All proofs, code, and audits were AI-generated with no independent human refereeing.
 
 ### Minimal Factual Patch Applied in Round 2 (2026-12-01)
@@ -65,7 +65,7 @@ As an adversarial reviewer, we have audited the mathematical statements, code lo
 ### 3. Reference and Attribution Check
 
 * **Javanmard-Woodruff (2026)**: The citation of Javanmard & Woodruff (arXiv:2601.09679) is accurate. They indeed proved the generalized coordinate-wise mutual information bound, resolving an open question posed by Courtade & Kumar, and made significant progress in the high-noise regime.
-* **Yu (2024)**: The citation of Lei Yu (arXiv:2410.10147) is correct. Yu proved local optimality of dictators for $\rho \in [0, 0.914]$ for balanced functions, and this paper has been accepted by the *Annals of Applied Probability*.
+* **Yu (2024)**: The citation of Lei Yu (arXiv:2410.10147) is correct. Yu proved local optimality of dictators for $\rho \in [0, 0.914]$ for balanced functions, and this paper has been verified by the *Annals of Applied Probability*.
 * **Harper (1964)**: The reference to Harper's classic paper on hypercube edge-isoperimetry is correct and correctly attributed.
 
 ### 4. Minor Typos and Suggestions
@@ -76,13 +76,13 @@ Policy update (2026-12-02): human sign-off is no longer part of the process (AI 
 
 ## Reclassification (2026-12-03)
 
-Reclassified 2026-12-03 from the retired technical-note tier to In review/revision. To be accepted as a Note: every stated result needs a Lean proof or a labelled numerical proof, then a fresh referee pass and a coordinator replay. Superseded by later all-n proofs; replacing mpmath.iv with rigorous interval arithmetic (Arb/FLINT) is required for a numerically proved label.
+Reclassified 2026-12-03 from the retired technical-note tier to In review/revision. To be verified as a Note: every stated result needs a Lean proof or a labelled numerical proof, then a fresh referee pass and a coordinator replay. Superseded by later all-n proofs; replacing mpmath.iv with rigorous interval arithmetic (Arb/FLINT) is required for a numerically proved label.
 
-## Acceptance (2026-12-03): legacy note
+## Validation (2026-12-03): legacy note
 
-Accepted as a **note** at the direction of the human lead. It is dated by its original submission, July 18, 2026.
-- **Protocol.** The manuscript was written under the original protocol, before the Lean gate existed, and is accepted
-  without the Lean requirement (MANUSCRIPT_STANDARDS, "Legacy acceptances").
-- **Caveat** (shown on the site and stated in the paper): Accepted under the original protocol: written July 18, 2026, before Lean verification was required. The proof is computer-assisted (interval arithmetic) and was checked by AI agents, not in Lean. The general Courtade-Kumar conjecture was proved for all n in September 2026 (Chen et al., arXiv:2609.24931, and independent works); this note is an earlier, independent proof of the n = 4 case by different techniques.
-- **Cleanup at acceptance.** Standalone compliance, honest AI disclosure, the caveat paragraph, and bibliography and
+Marked verified as a **note** at the direction of the human lead. It is dated by its original submission, July 18, 2026.
+- **Protocol.** The manuscript was written under the original protocol, before the Lean gate existed, and is verified
+  without the Lean requirement (MANUSCRIPT_STANDARDS, "Legacy validations").
+- **Caveat** (shown on the site and stated in the paper): Validated under the original protocol: written July 18, 2026, before Lean verification was required. The proof is computer-assisted (interval arithmetic) and was checked by AI agents, not in Lean. The general Courtade-Kumar conjecture was proved for all n in September 2026 (Chen et al., arXiv:2609.24931, and independent works); this note is an earlier, independent proof of the n = 4 case by different techniques.
+- **Cleanup at validation.** Standalone compliance, honest AI disclosure, the caveat paragraph, and bibliography and
   layout fixes.

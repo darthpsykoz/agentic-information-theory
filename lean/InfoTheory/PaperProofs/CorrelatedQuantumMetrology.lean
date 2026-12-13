@@ -1,3 +1,20 @@
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LocalizedBlockCovariance
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SpikyScaling
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliOperationalLiminf
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliBareOperational
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliAsymptoticConverse
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliCovarianceEvolution
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliHybridBound
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LindbladOperationalBounds
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LindbladEulerGaugeLimit
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LindbladEulerGaugePath
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliRamseyQFI
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LindbladPhysicalStates
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.LindbladGauge
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliRecoveryLimit
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliSyndromeRecovery
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.AncillaFreePauli
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.PauliGram
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.DiagonalDephasing
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.GaussianChannel
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.GaussianGauge
@@ -16,6 +33,13 @@ import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SpinGaussianBoun
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SpinVariationalDual
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.RamseyBlocks
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.RaisedCosine
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedAchievability
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.DephasingLongTimeGeometry
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.DephasingLongTimeRatio
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedPhysicalMemory
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedMemoryLimit
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedOperationalMemory
+import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedDickeLadder
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.RecoveryEntangledMemory
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.RecoveryEntangledSchedule
 import InfoTheory.PaperProofs.CorrelatedQuantumMetrologySupport.SqueezedDickeOperators
@@ -474,6 +498,309 @@ theorem staggered_corollary_matrices (m : ℕ) :
     · rintro _ ⟨w, hw, _, _, rfl⟩
       exact (le_abs_self _).trans (by simpa using signal_abs_le (1 : Vec (2 * m)) w hw)
   exact ⟨psd 1, psd v, hdiag, hHad, hker, by rw [hHad]; exact hopt.csSup_eq⟩
+
+/-- The kernel regime in Proposition 1, with its actual maximizing vector. -/
+theorem variational_uniform_kernel (hn : 0 < n) (t γ : ℝ) (ht : 0 < t) (hγ : 0 < γ)
+    (σ : Correlation n) (hσ : σ.PosSemidef) (hker : σ.mulVec (1 : Vec n) = 0) :
+    inBox (1 : Vec n) ∧
+    numerator t 1 (1 : Vec n)/(1+scaledNoise t γ σ 1) = 4*(n:ℝ)^2*t^2 ∧
+    variational t γ σ 1 = 4*(n:ℝ)^2*t^2 := by
+  have h := variational_constant_row_sum hn t γ 0 ht hγ.le σ hσ hker
+  refine ⟨fun i => by simp,?_,?_⟩
+  · have hS : signal 1 (1 : Vec n) = n := by simp [signal,dotProduct]
+    rw [numerator,hS,scaledNoise,noise,hker,dotProduct_zero]
+    ring
+  · simpa [mul_comm, mul_left_comm, mul_assoc] using h
+
+/-- The constant-positive-row-sum variational law tends to its SQL
+term in asymptotic equivalence, with the exact rate coefficient. -/
+theorem variational_uniform_row_sum_ratio (hn : 0 < n) (γ lam : ℝ)
+    (hγ : 0 < γ) (hlam : 0 < lam) (σ : Correlation n) (hσ : σ.PosSemidef)
+    (hrow : σ.mulVec (1 : Vec n) = fun _ => lam) :
+    Filter.Tendsto (fun t : ℝ => variational t γ σ (1 : Vec n)/((n:ℝ)*t/(γ*lam)))
+      Filter.atTop (𝓝 1) := by
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  let c := 4*γ*lam*n
+  have hc : 0 < c := by dsimp only [c]; positivity
+  have hi : Filter.Tendsto (fun t : ℝ => c⁻¹*t⁻¹) Filter.atTop (𝓝 0) := by
+    simpa only [mul_zero] using (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul c⁻¹
+  have h : Filter.Tendsto (fun t : ℝ => (1+c⁻¹*t⁻¹)⁻¹) Filter.atTop (𝓝 1) := by
+    have hAdd : Filter.Tendsto (fun t : ℝ => 1+c⁻¹*t⁻¹) Filter.atTop (𝓝 1) := by
+      simpa only [add_zero] using hi.const_add 1
+    simpa only [inv_one] using hAdd.inv₀ (one_ne_zero : (1:ℝ) ≠ 0)
+  apply h.congr'
+  filter_upwards [Filter.eventually_ge_atTop (1:ℝ)] with t ht
+  have ht' : 0 < t := by linarith
+  rw [variational_constant_row_sum hn t γ lam ht' hγ.le σ hσ hrow]
+  have hden : 1+4*γ*lam*t*n ≠ 0 := by positivity
+  have hden' : 1+c⁻¹*t⁻¹ ≠ 0 := by positivity
+  dsimp only [c] at hden' ⊢
+  field_simp
+  <;> ring
+
+/-- The independent and collective special cases, including both exact
+finite-time formulas and their stated long-time equivalents. -/
+theorem variational_uniform_independent_collective (hn : 0 < n) (γ : ℝ) (hγ : 0 < γ) :
+    (∀ t : ℝ, 0 < t →
+      variational t γ (1 : Correlation n) 1 = 4*(n:ℝ)^2*t^2/(1+4*n*γ*t)) ∧
+    (Filter.Tendsto (fun t : ℝ => variational t γ (1 : Correlation n) 1/((n:ℝ)*t/γ))
+      Filter.atTop (𝓝 1)) ∧
+    (∀ t : ℝ, 0 < t →
+      variational t γ (Matrix.vecMulVec 1 1 : Correlation n) 1 = 4*(n:ℝ)^2*t^2/(1+4*(n:ℝ)^2*γ*t)) ∧
+    (Filter.Tendsto (fun t : ℝ => variational t γ (Matrix.vecMulVec 1 1 : Correlation n) 1/(t/γ))
+      Filter.atTop (𝓝 1)) := by
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hI : (1 : Correlation n).PosSemidef := Matrix.PosSemidef.one
+  have hi : (1 : Correlation n).mulVec 1 = fun _ => (1:ℝ) := Matrix.one_mulVec _
+  have hC : (Matrix.vecMulVec 1 1 : Correlation n).PosSemidef := by
+    simpa using Matrix.posSemidef_vecMulVec_self_star (1 : Vec n)
+  have hc : (Matrix.vecMulVec 1 1 : Correlation n).mulVec 1 = fun _ => (n:ℝ) := by
+    ext i
+    simp [Matrix.mulVec,dotProduct,Matrix.vecMulVec_apply]
+  refine ⟨fun t ht => ?_,?_,fun t ht => ?_,?_⟩
+  · rw [variational_constant_row_sum hn t γ 1 ht hγ.le _ hI hi]
+    ring
+  · simpa using variational_uniform_row_sum_ratio hn γ 1 hγ one_pos _ hI hi
+  · rw [variational_constant_row_sum hn t γ n ht hγ.le _ hC hc]
+    ring
+  · have h := variational_uniform_row_sum_ratio hn γ n hγ hn' _ hC hc
+    have he (t : ℝ) : (n:ℝ)*t/(γ*n) = t/γ := by field_simp
+    simpa only [he] using h
+
+/-- Uniform comparison with the minimum of the two branches in the
+constant-row-sum formula. -/
+private theorem rowSum_harmonic_bounds (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
+    min x y / 2 ≤ (4*x*y)/(y+4*x) ∧ (4*x*y)/(y+4*x) ≤ 4*min x y := by
+  have hp : 0 < y+4*x := by positivity
+  constructor
+  · apply (le_div_iff₀ hp).2
+    have h1 := mul_le_mul_of_nonneg_right (min_le_left x y) hy.le
+    have h2 := mul_le_mul_of_nonneg_right (min_le_right x y) hx.le
+    nlinarith
+  · apply (div_le_iff₀ hp).2
+    rcases le_total x y with h | h
+    · rw [min_eq_left h]
+      nlinarith [sq_nonneg x]
+    · rw [min_eq_right h]
+      nlinarith [sq_nonneg y, mul_nonneg hx.le hy.le]
+
+/-- The critical scaling in Proposition 1, with uniform constants for
+all positive interrogation times. A two-sided estimate of the row
+sum at a dimension gives the displayed estimate at that dimension. -/
+theorem variational_uniform_critical_bounds (hn : 0 < n) (t γ lam β a b : ℝ)
+    (ht : 0 < t) (hγ : 0 < γ) (ha : 0 < a) (hb : 0 < b)
+    (σ : Correlation n) (hσ : σ.PosSemidef) (hrow : σ.mulVec (1 : Vec n) = fun _ => lam)
+    (hlo : a*(n:ℝ)^(-β) ≤ lam) (hup : lam ≤ b*(n:ℝ)^(-β)) :
+    let B := min ((n:ℝ)^2*t^2) (t/γ*(n:ℝ)^(1+β))
+    min 1 b⁻¹/2*B ≤ variational t γ σ (1 : Vec n) ∧
+      variational t γ σ (1 : Vec n) ≤ 4*max 1 a⁻¹*B := by
+  dsimp only
+  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
+  have hnp : 0 < (n:ℝ)^(-β) := Real.rpow_pos_of_pos hn' _
+  have hlam : 0 < lam := (mul_pos ha hnp).trans_le hlo
+  let x := (n:ℝ)^2*t^2
+  let y := (n:ℝ)*t/(γ*lam)
+  let q := t/γ*(n:ℝ)^(1+β)
+  let s := (n:ℝ)^(-β)
+  have hx : 0 < x := by dsimp only [x]; positivity
+  have hy : 0 < y := by dsimp only [y]; positivity
+  have hq : 0 < q := by dsimp only [q]; positivity
+  have hs : 0 < s := hnp
+  have hqs : q*s = (n:ℝ)*t/γ := by
+    dsimp only [q,s]
+    rw [mul_assoc,← Real.rpow_add hn',show 1+β+(-β) = 1 by ring,Real.rpow_one]
+    ring
+  have hyq : y*lam = q*s := by
+    rw [hqs]
+    dsimp only [y]
+    field_simp
+  have hl : b⁻¹*q ≤ y := by
+    apply (inv_mul_le_iff₀ hb).2
+    apply le_of_mul_le_mul_right _ hs
+    calc q*s = y*lam := hyq.symm
+         _ ≤ y*(b*s) := mul_le_mul_of_nonneg_left hup hy.le
+         _ = b*y*s := by ring
+  have hu : y ≤ a⁻¹*q := by
+    apply (le_inv_mul_iff₀ ha).2
+    apply le_of_mul_le_mul_right _ hs
+    calc a*y*s = y*(a*s) := by ring
+         _ ≤ y*lam := mul_le_mul_of_nonneg_left hlo hy.le
+         _ = q*s := hyq
+  have hF : variational t γ σ (1 : Vec n) = (4*x*y)/(y+4*x) := by
+    rw [variational_constant_row_sum hn t γ lam ht hγ.le σ hσ hrow]
+    have hnz : 1+4*γ*lam*t*n ≠ 0 := by positivity
+    have hnz' : y+4*x ≠ 0 := by positivity
+    dsimp only [x,y] at hnz' ⊢
+    field_simp
+  have hl' : min 1 b⁻¹*min x q ≤ min x y := by
+    rw [mul_min_of_nonneg _ _ (by positivity : 0 ≤ min 1 b⁻¹)]
+    apply min_le_min
+    · simpa only [one_mul] using mul_le_mul_of_nonneg_right (min_le_left (1:ℝ) b⁻¹) hx.le
+    · exact (mul_le_mul_of_nonneg_right (min_le_right (1:ℝ) b⁻¹) hq.le).trans hl
+  have hu' : min x y ≤ max 1 a⁻¹*min x q := by
+    rw [mul_min_of_nonneg _ _ (by positivity : 0 ≤ max 1 a⁻¹)]
+    apply min_le_min
+    · simpa only [one_mul] using mul_le_mul_of_nonneg_right (le_max_left (1:ℝ) a⁻¹) hx.le
+    · exact hu.trans (mul_le_mul_of_nonneg_right (le_max_right (1:ℝ) a⁻¹) hq.le)
+  change min 1 b⁻¹/2*min x q ≤ _ ∧ _ ≤ 4*max 1 a⁻¹*min x q
+  rw [hF]
+  obtain ⟨h1,h2⟩ := rowSum_harmonic_bounds x y hx hy
+  constructor <;> nlinarith
+
+/-- An eventual two-sided critical spectral rate yields a two-sided
+variational rate uniformly over every positive interrogation time.
+The constants depend only on the two constants in the spectral rate. -/
+theorem variational_uniform_critical_rate
+    (σ : (m : ℕ) → Correlation m) (lam : ℕ → ℝ) (γ β a b : ℝ)
+    (hγ : 0 < γ) (ha : 0 < a) (hb : 0 < b)
+    (hPSD : ∀ m, (σ m).PosSemidef)
+    (hrow : ∀ m, (σ m).mulVec (1 : Vec m) = fun _ => lam m)
+    (hscale : ∀ᶠ m : ℕ in Filter.atTop, a*(m:ℝ)^(-β) ≤ lam m ∧ lam m ≤ b*(m:ℝ)^(-β)) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ m : ℕ in Filter.atTop,
+      ∀ t : ℝ, 0 < t →
+      let B := min ((m:ℝ)^2*t^2) (t/γ*(m:ℝ)^(1+β))
+      c*B ≤ variational t γ (σ m) 1 ∧ variational t γ (σ m) 1 ≤ C*B := by
+  refine ⟨min 1 b⁻¹/2,4*max 1 a⁻¹,by positivity,by positivity,?_⟩
+  filter_upwards [hscale,Filter.eventually_ge_atTop (1:ℕ)] with m hm hm'
+  intro t ht
+  exact variational_uniform_critical_bounds (by omega) t γ (lam m) β a b ht hγ ha hb
+    (σ m) (hPSD m) (hrow m) hm.1 hm.2
+
+
+/-- The physical block covariance on the numbered probe coordinates. -/
+def localizedFinCovariance (m : ℕ) : Correlation (2+m) :=
+  Matrix.reindex finSumFinEquiv finSumFinEquiv (localizedBlockCovariance m)
+
+/-- The numbered physical block covariance is positive semidefinite. -/
+theorem localizedFinCovariance_posSemidef (m : ℕ) : (localizedFinCovariance m).PosSemidef :=
+  (localizedBlockCovariance_posSemidef m).submatrix finSumFinEquiv.symm
+
+private theorem localizedFinCovariance_forms (m : ℕ) (w : Vec (2+m)) :
+    let x : LocalizedBits m → ℝ := w ∘ finSumFinEquiv
+    signal 1 w = x (Sum.inl 0)+x (Sum.inl 1)+(∑ i, x (Sum.inr i)) ∧
+    noise (localizedFinCovariance m) w = (x (Sum.inl 0)-x (Sum.inl 1))^2+(∑ i, x (Sum.inr i))^2 := by
+  dsimp only
+  let e : LocalizedBits m ≃ Fin (2+m) := finSumFinEquiv
+  let M := localizedBlockCovariance m
+  let x := w ∘ e
+  have h := localizedBlockCovariance_forms x
+  constructor
+  · change (1 : Vec (2+m)) ⬝ᵥ w = _
+    have he : (1 : Vec (2+m)) ⬝ᵥ w = (1 : LocalizedBits m → ℝ) ⬝ᵥ x :=
+      (comp_equiv_dotProduct_comp_equiv (1 : Vec (2+m)) w e).symm
+    exact he.trans h.1
+  · change w ⬝ᵥ (M.submatrix e.symm e.symm).mulVec w = _
+    rw [Matrix.submatrix_mulVec_equiv,dotProduct_comp_equiv_symm]
+    exact h.2
+
+set_option maxHeartbeats 1000000 in
+/-- The localized covariance in Proposition 1 attains the exact stated
+value at the explicit pair plus fractional tail optimizer. -/
+theorem localized_variational_exact (m : ℕ) (hm : 0 < m) (t γ : ℝ) (ht : 0 < t) (hγ : 0 < γ)
+    (hscale : 1 ≤ 8*γ*t*m) :
+    let w : Vec (2+m) := (Sum.elim (fun _ : Fin 2 => (1:ℝ))
+      (fun _ : Fin m => (8*γ*t*m)⁻¹)) ∘ finSumFinEquiv.symm
+    inBox w ∧ numerator t 1 w/(1+scaledNoise t γ (localizedFinCovariance m) w)=16*t^2+t/γ ∧
+    variational t γ (localizedFinCovariance m) 1=16*t^2+t/γ ∧
+    ∀ i : Fin m, 0 < w (finSumFinEquiv (Sum.inr i)) ∧
+      (1 < 8*γ*t*m → w (finSumFinEquiv (Sum.inr i)) < 1) := by
+  dsimp only
+  let e : LocalizedBits m ≃ Fin (2+m) := finSumFinEquiv
+  let c : ℝ := (8*γ*t*m)⁻¹
+  let y₀ : ℝ := (8*γ*t)⁻¹
+  let u : LocalizedBits m → ℝ := Sum.elim (fun _ : Fin 2 => (1:ℝ)) (fun _ : Fin m => c)
+  let w := u ∘ e.symm
+  have hc : 0 ≤ c ∧ c ≤ 1 := ⟨by dsimp only [c]; positivity,inv_le_one_of_one_le₀ hscale⟩
+  have hw : inBox w := by
+    intro i
+    change |u (e.symm i)| ≤ 1
+    obtain i | i := e.symm i
+    · norm_num [u]
+    · simpa [u,abs_of_nonneg hc.1] using hc.2
+  have hy₀ : (∑ i : Fin m, u (Sum.inr i)) = y₀ := by
+    have hm' : (m:ℝ) ≠ 0 := by positivity
+    simp only [u,Sum.elim_inr,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,c,y₀]
+    field_simp
+  have hu : w ∘ e=u := by funext i; simp [w]
+  have hS := localizedFinCovariance_forms m w
+  change (signal 1 w = (w ∘ e) (Sum.inl 0)+(w ∘ e) (Sum.inl 1)+∑ i, (w ∘ e) (Sum.inr i)) ∧
+    noise (localizedFinCovariance m) w = ((w ∘ e) (Sum.inl 0)-(w ∘ e) (Sum.inl 1))^2 +
+      (∑ i, (w ∘ e) (Sum.inr i))^2 at hS
+  rw [hu,hy₀] at hS
+  have he : numerator t 1 w/(1+scaledNoise t γ (localizedFinCovariance m) w)=16*t^2+t/γ := by
+    rw [numerator,scaledNoise,hS.1,hS.2]
+    simp only [u,Sum.elim_inl,sub_self,zero_pow (by decide : (2:ℕ) ≠ 0),zero_add,show (1:ℝ)+1=2 by norm_num]
+    unfold y₀
+    field_simp
+    <;> ring
+  refine ⟨hw,he,?_,?_⟩
+  swap
+  · intro i
+    change 0 < w (e (Sum.inr i)) ∧ (1 < 8*γ*t*m → w (e (Sum.inr i)) < 1)
+    simp only [w,Function.comp_apply,Equiv.symm_apply_apply,u,Sum.elim_inr]
+    exact ⟨by dsimp only [c]; positivity, inv_lt_one_of_one_lt₀⟩
+  apply IsGreatest.csSup_eq
+  refine ⟨⟨w,hw,he.symm⟩,?_⟩
+  rintro _ ⟨v,hv,rfl⟩
+  let x := v ∘ e
+  let y := ∑ i : Fin m, x (Sum.inr i)
+  have hxy (i : LocalizedBits m) : |x i| ≤ 1 := hv (e i)
+  have hs := localizedFinCovariance_forms m v
+  change signal 1 v = x (Sum.inl 0)+x (Sum.inl 1)+y ∧
+    noise (localizedFinCovariance m) v = (x (Sum.inl 0)-x (Sum.inl 1))^2+y^2 at hs
+  have hsignal : |signal 1 v| ≤ 2+|y| := by
+    rw [hs.1]
+    have hp : |x (Sum.inl 0)+x (Sum.inl 1)| ≤ 2 := by
+      calc
+        _ ≤ |x (Sum.inl 0)|+|x (Sum.inl 1)| := abs_add_le _ _
+        _ ≤ 2 := by linarith [hxy (Sum.inl 0),hxy (Sum.inl 1)]
+    exact (abs_add_le _ _).trans (add_le_add_left hp _)
+  have hy : |y| ≤ m := by
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (by
+      simpa using Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hxy (Sum.inr i)))
+  have hnoise : y^2 ≤ noise (localizedFinCovariance m) v := by
+    rw [hs.2]
+    linarith [sq_nonneg (x (Sum.inl 0)-x (Sum.inl 1))]
+  have hsq : (signal 1 v)^2 ≤ (2+|y|)^2 := by
+    simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg (signal 1 v)) hsignal 2
+  have hpos : 0 < 1+4*γ*t*y^2 := by positivity
+  have hden : 1+4*γ*t*y^2 ≤ 1+scaledNoise t γ (localizedFinCovariance m) v := by
+    exact add_le_add_right (mul_le_mul_of_nonneg_left hnoise (by positivity : 0 ≤ 4*γ*t)) _
+  have hbound := (localized_block_scalar t γ m ht hγ hscale).2
+    (show 4*t^2*(2+|y|)^2/(1+4*γ*t*|y|^2) ∈ _ from
+      ⟨|y|,⟨by linarith [abs_nonneg y],hy⟩,rfl⟩)
+  rw [sq_abs] at hbound
+  calc
+    _ ≤ numerator t 1 v/(1+4*γ*t*y^2) := div_le_div_of_nonneg_left (by unfold numerator; positivity) hpos hden
+    _ ≤ 4*t^2*(2+|y|)^2/(1+4*γ*t*y^2) := by
+      apply div_le_div_of_nonneg_right _ hpos.le
+      exact mul_le_mul_of_nonneg_left hsq (by positivity)
+    _ ≤ _ := hbound
+
+/-- The actual matrix inverse in the spectral surrogate of the localized
+regime grows at least as the paper's `8 N t²` lower bound. -/
+theorem localized_spectralSurrogate_lower (m : ℕ) (t γ : ℝ) (ht : 0 < t) (hγ : 0 < γ) :
+    let d := ((2+m:ℕ):ℝ)
+    let A := (4*γ) • localizedFinCovariance m + (d*t)⁻¹ • (1 : Correlation (2+m))
+    8*d*t^2 ≤ 4*t*((1 : Vec (2+m)) ⬝ᵥ A⁻¹.mulVec 1) := by
+  dsimp only
+  let d := ((2+m:ℕ):ℝ)
+  have ha : 0 < (d*t)⁻¹ := by dsimp only [d]; positivity
+  have hh := localizedBlockCovariance_inverse_form m (d*t)⁻¹ (4*γ) ha (by positivity)
+  let e : LocalizedBits m ≃ Fin (2+m) := finSumFinEquiv
+  let A := (4*γ) • localizedBlockCovariance m + (d*t)⁻¹ • (1 : Matrix (LocalizedBits m) (LocalizedBits m) ℝ)
+  have hA : (4*γ) • localizedFinCovariance m + (d*t)⁻¹ • (1 : Correlation (2+m)) =
+      Matrix.reindex e e A := by
+    ext i j
+    simp [localizedFinCovariance,A,e,Matrix.reindex_apply,Matrix.one_apply]
+  rw [hA,Matrix.inv_reindex]
+  change _ ≤ 4*t*((1 : Vec (2+m)) ⬝ᵥ (A⁻¹.submatrix e.symm e.symm).mulVec 1)
+  rw [Matrix.submatrix_mulVec_equiv,dotProduct_comp_equiv_symm]
+  change _ ≤ 4*t*((1 : LocalizedBits m → ℝ) ⬝ᵥ A⁻¹.mulVec 1)
+  dsimp only [A]
+  rw [hh,div_inv_eq_mul]
+  have hRest : 0 ≤ (m:ℝ)/((4*γ)*(m:ℝ)+(d*t)⁻¹) := by positivity
+  nlinarith [mul_nonneg ht.le hRest]
 
 section SpinDual
 
@@ -973,6 +1300,209 @@ theorem spinGaussianAdaptiveInformation_unscaled_bounds {d : ℕ} {K : Type} [Fi
     have hh := mul_le_mul_of_nonneg_left hcomp.2 (show (0:ℝ) ≤ 2 by norm_num)
     linarith
 
+/-- The raised-cosine branch at every width stated in the manuscript. -/
+theorem spinGaussianAdaptiveInformation_squeezed {d : ℕ} {K : Type} [Fintype K]
+    (e : Fin d ≃ (Fin n → Bool)) (t γ ω : ℝ) (ht : 0 < t) (hγ : 0 ≤ γ)
+    (A : Matrix (Fin n) K ℝ) (g w : Vec n) (hw : inBox w) (L : ℕ) (hL : 2 ≤ L) :
+    numerator t g w * (Real.cos (raisedCosineAngle L)^2 /
+      (4*raisedCosineVariance L+scaledNoise t γ (A*Aᵀ) w)) ≤
+      spinGaussianAdaptiveInformation e t γ ω A g := by
+  have H := raisedCosineSqueezed_le_adaptiveSup (spinMirror e) (spinProductProbe e w)
+    (spinProductProbe_norm e w hw) (spinGaussianSignal e g) (spinGaussianJumps e γ A)
+    (spinMirror_signal e g) (fun k => spinMirror_signal e (fun i => Real.sqrt γ * A i k)) ω t ht L hL
+  dsimp only at H
+  rw [spinProductProbe_projectedSignal e w g hw] at H
+  simp only [spinProductProbe_projectedJump e w γ A hw,mul_pow,Real.sq_sqrt hγ,← Finset.mul_sum] at H
+  unfold numerator signal scaledNoise spinGaussianAdaptiveInformation
+  rw [dotProduct,noise_factor_eq]
+  convert H using 1 <;> ring
+
+/-- The two operationally achievable branches in the exact combined
+lower bound of Theorem 1(c). -/
+theorem spinGaussianAdaptiveInformation_squeezed_and_ramsey {d : ℕ} {K : Type} [Fintype K]
+    (e : Fin d ≃ (Fin n → Bool)) (t γ ω : ℝ) (ht : 0 < t) (hγ : 0 ≤ γ)
+    (A : Matrix (Fin n) K ℝ) (g w : Vec n) (hw : inBox w) :
+    let x := scaledNoise t γ (A*Aᵀ) w
+    numerator t g w * max
+      (sSup {v : ℝ | ∃ b : ℕ, 0 < b ∧ v = Real.exp (-x/b)/b})
+      (sSup {v : ℝ | ∃ L : ℕ, 2 ≤ L ∧ v = Real.cos (raisedCosineAngle L)^2 /
+        (4*raisedCosineVariance L+x)}) ≤ spinGaussianAdaptiveInformation e t γ ω A g := by
+  dsimp only
+  let x := scaledNoise t γ (A*Aᵀ) w
+  let c := numerator t g w
+  change c * max _ _ ≤ _
+  by_cases hc : c=0
+  · rw [hc,zero_mul]
+    have H := spinGaussianAdaptiveInformation_ramsey e t γ ω ht hγ A g w hw
+    simpa only [show numerator t g w = 0 from hc,zero_mul] using H
+  have hcp : 0 < c := lt_of_le_of_ne (numerator_nonneg t g w) (Ne.symm hc)
+  rw [mul_comm c,← le_div_iff₀ hcp]
+  apply max_le
+  · have h₁ : (Real.exp (-x)/1) ∈ {v : ℝ | ∃ b : ℕ, 0 < b ∧ v = Real.exp (-x/b)/b} :=
+      ⟨1,Nat.one_pos,by norm_num⟩
+    apply csSup_le ⟨_,h₁⟩
+    rintro _ ⟨b,hb,rfl⟩
+    apply (le_div_iff₀ hcp).2
+    convert spinGaussianAdaptiveInformation_ramseyBlocks e t γ ω ht hγ A g w hw b hb using 1 <;> ring
+  · have h₂ : (Real.cos (raisedCosineAngle 2)^2/(4*raisedCosineVariance 2+x)) ∈
+        {v : ℝ | ∃ L : ℕ, 2 ≤ L ∧ v = Real.cos (raisedCosineAngle L)^2/(4*raisedCosineVariance L+x)} :=
+      ⟨2,le_rfl,rfl⟩
+    apply csSup_le ⟨_,h₂⟩
+    rintro _ ⟨L,hL,rfl⟩
+    apply (le_div_iff₀ hcp).2
+    rw [mul_comm]
+    exact spinGaussianAdaptiveInformation_squeezed e t γ ω ht hγ A g w hw L hL
+
+private theorem spinVariational_weight_le {K : Type} [Fintype K]
+    (t γ : ℝ) (ht : 0 < t) (hγ : 0 ≤ γ) (A : Matrix (Fin n) K ℝ) (g w : Vec n) (hw : inBox w) :
+    numerator t g w/(1+scaledNoise t γ (A*Aᵀ) w) ≤ variational t γ (A*Aᵀ) g := by
+  unfold variational
+  refine le_csSup ?_ ?_
+  swap
+  · exact ⟨w,hw,rfl⟩
+  refine ⟨4*t^2*(∑ i, |g i|)^2,?_⟩
+  rintro _ ⟨z,hz,rfl⟩
+  have hn : 0 ≤ scaledNoise t γ (A*Aᵀ) z := by
+    rw [scaledNoise,noise_factor_eq]
+    positivity
+  exact (div_le_self (numerator_nonneg t g z) (by linarith)).trans (numerator_le t g z hz)
+
+private theorem dephasingFactor_norm_eq_noise {K : Type} [Fintype K]
+    (A : Matrix (Fin n) K ℝ) (w : Vec n) : ‖dephasingFactor A w‖^2 = noise (A*Aᵀ) w := by
+  rw [noise_factor_eq]
+  simp only [EuclideanSpace.norm_sq_eq,dephasingFactor_apply,Real.norm_eq_abs,sq_abs]
+
+/-- The long-time QFI ratio in Theorem 1(c), in both Gram range cases. -/
+theorem spinGaussianAdaptiveInformation_long_time {d : ℕ} {K : Type} [Fintype K]
+    (e : Fin d ≃ (Fin n → Bool)) (γ ω : ℝ) (hγ : 0 < γ)
+    (A : Matrix (Fin n) K ℝ) (g : Vec n) (hg : g ≠ 0) :
+    Filter.Tendsto (fun t => spinGaussianAdaptiveInformation e t γ ω A g /
+      variational t γ (A*Aᵀ) g) Filter.atTop (nhds 1) := by
+  classical
+  let F := fun t => spinGaussianAdaptiveInformation e t γ ω A g
+  let V := fun t => variational t γ (A*Aᵀ) g
+  have hσ : (A*Aᵀ).PosSemidef := by
+    have he : Aᴴ = Aᵀ := by ext i j; simp [Matrix.conjTranspose_apply]
+    simpa only [he] using Matrix.posSemidef_self_mul_conjTranspose A
+  have hVle (t : ℝ) (ht : 0 < t) : V t ≤ adaptive t γ (A*Aᵀ) g :=
+    (variational_sandwich t γ _ g ht hγ.le hσ).1
+  have hFle (t : ℝ) (ht : 0 < t) : F t ≤ adaptive t γ (A*Aᵀ) g :=
+    spinGaussianAdaptiveInformation_le e t γ ω ht hγ.le A g
+  have hsig (w : Vec n) : signal g w = spinDotFunctional g w := by simp [signal,dotProduct]
+  by_cases hgR : ∃ v : EuclideanSpace ℝ K, dephasingFactorTranspose A v = g
+  · obtain ⟨w,α,hw,hT,hancel,hgauge⟩ := dephasingRangeBoxGauge γ hγ A g hg hgR
+    have hwb := (inBox_iff_norm_le w).2 hw
+    let a := ‖α‖^2
+    let Γ := γ*noise (A*Aᵀ) w
+    have ha : 0 < a := by
+      have hne : α ≠ 0 := by
+        intro hz
+        apply hg
+        ext i
+        simpa [hz,dephasingFactorTranspose] using hancel i
+      dsimp only [a]
+      positivity
+    have hΓ : 0 < Γ := by
+      dsimp only [Γ]
+      rw [← dephasingFactor_norm_eq_noise]
+      positivity
+    have hΩ : (signal g w)^2 = Γ*a := by
+      rw [hsig,hgauge]
+      simp only [Γ,a,dephasingFactor_norm_eq_noise]
+    have haEq : ∑ k, (α k)^2 = a := by
+      simp only [a,EuclideanSpace.norm_sq_eq,Real.norm_eq_abs,sq_abs]
+    have hbound (t : ℝ) (ht : 0 < t) : adaptive t γ (A*Aᵀ) g ≤ a*t := by
+      have H := (adaptive_spinDual_isLeast t γ ht hγ.le A g).2
+        (Set.mem_range_self (fun k => α k))
+      simp only [dephasingFactorTranspose] at hancel
+      simp only [hancel,abs_zero,Finset.sum_const_zero,mul_zero,add_zero,haEq] at H
+      rw [mul_pow,Real.sq_sqrt ht.le,Real.sq_sqrt ha.le,mul_comm] at H
+      exact H
+    apply dephasingRange_ratio_tendsto F V a Γ ha hΓ
+    intro t ht
+    have hnum : numerator t g w = a*t*(4*Γ*t) := by rw [numerator,hΩ]; ring
+    have hnoise : scaledNoise t γ (A*Aᵀ) w = 4*Γ*t := by unfold scaledNoise Γ; ring
+    refine ⟨?_,(hVle t ht).trans (hbound t ht),(hFle t ht).trans (hbound t ht),?_⟩
+    · have H := spinVariational_weight_le t γ ht hγ.le A g w hwb
+      rw [hnum,hnoise] at H
+      convert H using 1 <;> ring
+    · intro L hL
+      have H := spinGaussianAdaptiveInformation_squeezed e t γ ω ht hγ.le A g w hwb L hL
+      rw [hnum,hnoise] at H
+      convert H using 1 <;> ring
+  · obtain ⟨w,α,hw,hT,hgauge,_⟩ := dephasingNullBoxGauge γ hγ A g
+    have hwb := (inBox_iff_norm_le w).2 hw
+    let lam := spinDotFunctional g w
+    let κ := Real.sqrt (∑ k, (α k)^2)
+    have hlam : 0 < lam := by
+      by_contra! hnonpos
+      apply hgR
+      let v : EuclideanSpace ℝ K := WithLp.toLp 2 fun k => Real.sqrt γ*α k
+      refine ⟨v,?_⟩
+      ext i
+      have H := Finset.single_le_sum (f := fun j => |g j-Real.sqrt γ*∑ k, A j k*α k|)
+        (fun j _ => abs_nonneg _) (Finset.mem_univ i)
+      rw [hgauge] at H
+      have hzero := abs_eq_zero.mp (le_antisymm (H.trans hnonpos) (abs_nonneg _))
+      change (∑ k, A i k * (Real.sqrt γ * α k)) = g i
+      have hsum : (∑ k, A i k * (Real.sqrt γ * α k)) = Real.sqrt γ * ∑ k, A i k * α k := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro k _
+        ring
+      exact hsum.trans (sub_eq_zero.mp hzero).symm
+    have hnoise (t : ℝ) : scaledNoise t γ (A*Aᵀ) w = 0 := by
+      rw [scaledNoise,← dephasingFactor_norm_eq_noise,hT,norm_zero]
+      ring
+    have hnum (t : ℝ) : numerator t g w = (2*t*lam)^2 := by rw [numerator,hsig]; dsimp [lam]; ring
+    have hbound (t : ℝ) (ht : 0 < t) : adaptive t γ (A*Aᵀ) g ≤ (Real.sqrt t*κ+2*t*lam)^2 := by
+      have H := (adaptive_spinDual_isLeast t γ ht hγ.le A g).2 (Set.mem_range_self α)
+      rw [hgauge] at H
+      exact H
+    apply dephasingNull_ratio_tendsto F V lam κ hlam (Real.sqrt_nonneg _)
+    intro t ht
+    refine ⟨?_,?_,(hFle t ht).trans (hbound t ht),(hVle t ht).trans (hbound t ht)⟩
+    · simpa only [hnoise,hnum,neg_zero,Real.exp_zero,mul_one] using
+        spinGaussianAdaptiveInformation_ramsey e t γ ω ht hγ.le A g w hwb
+    · simpa only [hnoise,hnum,add_zero,div_one] using
+        spinVariational_weight_le t γ ht hγ.le A g w hwb
+
+/-- Single-interrogation information, maximized over arbitrary mixed
+probe–ancilla inputs and finite retained noiseless ancilla dimensions. -/
+noncomputable def spinGaussianParallelInformation {d : ℕ} {K : Type} [Fintype K]
+    (e : Fin d ≃ (Fin n → Bool)) (t γ ω : ℝ) (A : Matrix (Fin n) K ℝ) (g : Vec n) : ℝ :=
+  sSup {v : ℝ | ∃ (a : ℕ) (ρ : InfoTheory.DensityMatrix (a*d)) (B L : Matrix (Fin (a*d)) (Fin (a*d)) ℂ),
+    let output := fun s => diagonalDephasingWithAncilla (spinGaussianSignal e g) (spinGaussianJumps e γ A) s t ρ.mat
+    (∀ i j, HasDerivAt (fun s => output s i j) (B i j) ω) ∧
+      IsSLD (output ω) B L ∧ v = sldInformation (output ω) L}
+
+/-- The exact variational box upper bound on the operational parallel
+optimum with one physical interaction and no controls. -/
+theorem spinGaussianParallelInformation_le {d : ℕ} {K : Type} [Fintype K]
+    (e : Fin d ≃ (Fin n → Bool)) (t γ ω : ℝ) (ht : 0 < t) (hγ : 0 ≤ γ)
+    (A : Matrix (Fin n) K ℝ) (g : Vec n) :
+    spinGaussianParallelInformation e t γ ω A g ≤ variational t γ (A*Aᵀ) g := by
+  unfold spinGaussianParallelInformation
+  let Y := {v : ℝ | ∃ (a : ℕ) (ρ : InfoTheory.DensityMatrix (a*d))
+      (B L : Matrix (Fin (a*d)) (Fin (a*d)) ℂ),
+    let output := fun s => diagonalDephasingWithAncilla (spinGaussianSignal e g) (spinGaussianJumps e γ A) s t ρ.mat
+    (∀ i j, HasDerivAt (fun s => output s i j) (B i j) ω) ∧
+      IsSLD (output ω) B L ∧ v = sldInformation (output ω) L}
+  change sSup Y ≤ _
+  by_cases hne : Y.Nonempty
+  · apply csSup_le hne
+    rintro _ ⟨a,ρ,B,L,hB,hL,rfl⟩
+    obtain ⟨B',hB',_,hb⟩ := spinGaussianSingleInterrogation_information_le_box e t γ ω ht hγ A g ρ
+    have he : B'=B := by
+      ext i j
+      exact (hB' i j).unique (hB i j)
+    subst B'
+    exact hb L hL
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne,Real.sSup_empty]
+    have H := spinVariational_weight_le t γ ht hγ A g 0 (by intro i; simp)
+    simpa [numerator,signal] using H
+
+
 /-- At fixed noise and nonzero signal the operational ratio tends to
 one from positive interrogation times. -/
 theorem spinGaussianAdaptiveInformation_short_time {d : ℕ} {K : Type} [Fintype K]
@@ -1094,12 +1624,498 @@ theorem spinGaussian_fullGauge_infimum_eq_box {d : ℕ} {K : Type} [Fintype K]
   rw [funext he]
   exact (adaptive_spinDual_isLeast t γ ht hγ A g).csInf_eq
 
+open scoped Matrix.Norms.L2Operator in
+/-- The exact attained distance in Theorem 2(a), for every choice of
+real covariance factors and nonnegative physical rates. -/
+theorem threePauli_spinLindblad_distance_isLeast
+    {KX KY KZ : Type*} [Fintype KX] [Fintype KY] [Fintype KZ]
+    (X : Matrix (Fin n) KX ℝ) (Y : Matrix (Fin n) KY ℝ) (Z : Matrix (Fin n) KZ ℝ)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) :
+    IsLeast {r : ℝ | ∃ S : LogicalOperator n, S ∈ pauliLindbladSpan
+      (physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z)) ∧
+      S.IsHermitian ∧ r = ‖spinPauliJump .z g - S‖}
+      (lambdaBox (γZ • (Z*Zᵀ)) ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)) g) := by
+  have H := pauliLindbladDistance_isLeast (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z) g
+  simpa only [lambdaBox,pauliOddColumns_scaled_zero_iff X Y Z γX γY γZ hX hY hZ,
+    inBox_iff_norm_le,signal,dotProduct,spinDotFunctional_apply,and_assoc] using H
+
+open scoped Matrix.Norms.L2Operator in
+/-- Every real PSD covariance triple in Theorem 2(a) has finite physical
+jump factors that attain the claimed Schur–Hadamard LP distance. -/
+theorem threePauli_covarianceLindblad_distance_isLeast
+    (σX σY σZ : Correlation n) (hσX : σX.PosSemidef) (hσY : σY.PosSemidef) (hσZ : σZ.PosSemidef)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) :
+    ∃ X Y Z : Correlation n, σX = X*Xᵀ ∧ σY = Y*Yᵀ ∧ σZ = Z*Zᵀ ∧
+      IsLeast {r : ℝ | ∃ S : LogicalOperator n, S ∈ pauliLindbladSpan
+        (physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z)) ∧
+        S.IsHermitian ∧ r = ‖spinPauliJump .z g - S‖}
+        (lambdaBox (γZ • σZ) ((γX*γY) • Matrix.hadamard σX σY) g) := by
+  obtain ⟨X,rfl⟩ := realCovariance_has_factor σX hσX
+  obtain ⟨Y,rfl⟩ := realCovariance_has_factor σY hσY
+  obtain ⟨Z,rfl⟩ := realCovariance_has_factor σZ hσZ
+  exact ⟨X,Y,Z,rfl,rfl,rfl,threePauli_spinLindblad_distance_isLeast X Y Z γX γY γZ hX hY hZ g⟩
+
+private theorem threePauliAmplitude_eq_lambdaBox
+    {KX KY KZ : Type*} [Fintype KX] [Fintype KY] [Fintype KZ]
+    (X : Matrix (Fin n) KX ℝ) (Y : Matrix (Fin n) KY ℝ) (Z : Matrix (Fin n) KZ ℝ)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) :
+    pauliHeisenbergAmplitude (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z) g =
+      lambdaBox (γZ • (Z*Zᵀ)) ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)) g := by
+  simp only [pauliHeisenbergAmplitude,lambdaBox,pauliOddColumns_scaled_zero_iff X Y Z γX γY γZ hX hY hZ,
+    inBox_iff_norm_le,signal,dotProduct,spinDotFunctional_apply,and_assoc]
+
+open scoped Matrix.Norms.L2Operator in
+/-- Exact finite-time lower bound, long-time coefficient, and linear
+bound at zero amplitude in Theorem 2(b), with the physical rates and
+both covariance constraints of the paper. The statements hold for
+every real covariance factorization. -/
+theorem threePauli_spin_adaptive_heisenberg
+    {KX KY KZ : Type*} [Fintype KX] [Fintype KY] [Fintype KZ]
+    (X : Matrix (Fin n) KX ℝ) (Y : Matrix (Fin n) KY ℝ) (Z : Matrix (Fin n) KZ ℝ)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) :
+    let amplitude := lambdaBox (γZ • (Z*Zᵀ)) ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)) g
+    let J := physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z)
+    let F := fun ω t => sSup (lindbladAdaptiveInformationValues (spinPauliJump .z g) J ω t)
+    (∀ ω t, 0 < t → 4*amplitude^2*t^2 ≤ F ω t) ∧
+    (∀ ω, Filter.Tendsto (fun t => F ω t / t^2) Filter.atTop (𝓝 (4*amplitude^2))) ∧
+    (amplitude = 0 → ∃ c : ℝ, 0 ≤ c ∧ ∀ ω t, 0 < t → F ω t ≤ c*t) := by
+  have hamplitude := threePauliAmplitude_eq_lambdaBox X Y Z γX γY γZ hX hY hZ g
+  dsimp only
+  rw [← hamplitude]
+  refine ⟨fun ω t ht => pauliHeisenberg_lower_adaptiveSup _ _ _ g ω t ht.le,
+    fun ω => pauliAdaptiveInformation_tendsto_heisenberg _ _ _ g ω,?_⟩
+  intro h
+  obtain ⟨c,hc,hu⟩ := pauliAdaptiveInformation_sql_of_zero_amplitude _ _ _ g h
+  exact ⟨c,hc,fun ω t ht => hu ω t ht.le⟩
+
+open scoped Matrix.Norms.L2Operator in
+/-- Theorem 2(b) for every PSD covariance triple, including zero
+noise rates and singular or zero covariances. -/
+theorem threePauli_covariance_adaptive_heisenberg
+    (σX σY σZ : Correlation n) (hσX : σX.PosSemidef) (hσY : σY.PosSemidef) (hσZ : σZ.PosSemidef)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) :
+    ∃ X Y Z : Correlation n, σX=X*Xᵀ ∧ σY=Y*Yᵀ ∧ σZ=Z*Zᵀ ∧
+    let amplitude := lambdaBox (γZ • σZ) ((γX*γY) • Matrix.hadamard σX σY) g
+    let J := physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z)
+    let F := fun ω t => sSup (lindbladAdaptiveInformationValues (spinPauliJump .z g) J ω t)
+    (∀ ω t, 0 < t → 4*amplitude^2*t^2 ≤ F ω t) ∧
+    (∀ ω, Filter.Tendsto (fun t => F ω t / t^2) Filter.atTop (𝓝 (4*amplitude^2))) ∧
+    (amplitude = 0 → ∃ c : ℝ, 0 ≤ c ∧ ∀ ω t, 0 < t → F ω t ≤ c*t) := by
+  obtain ⟨X,rfl⟩ := realCovariance_has_factor σX hσX
+  obtain ⟨Y,rfl⟩ := realCovariance_has_factor σY hσY
+  obtain ⟨Z,rfl⟩ := realCovariance_has_factor σZ hσZ
+  exact ⟨X,Y,Z,rfl,rfl,rfl,threePauli_spin_adaptive_heisenberg X Y Z γX γY γZ hX hY hZ g⟩
+
+private theorem threePauliHybridValues_eq_covariance
+    {KX KY KZ : Type*} [Fintype KX] [Fintype KY] [Fintype KZ]
+    (X : Matrix (Fin n) KX ℝ) (Y : Matrix (Fin n) KY ℝ) (Z : Matrix (Fin n) KZ ℝ)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) (t : ℝ) :
+    pauliHybridValues (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z) g t =
+      {v | ∃ w : Vec n, inBox w ∧ ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)).mulVec w=0 ∧
+        v=4*t^2*(signal g w)^2/(1+4*γZ*t*noise (Z*Zᵀ) w)} := by
+  let U := Real.sqrt γX • X
+  let V := Real.sqrt γY • Y
+  let A := Real.sqrt γZ • Z
+  have hW (w : Vec n) : dephasingFactor (pauliMixedColumns U V) w=0 ↔
+      ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)).mulVec w=0 := by
+    rw [pauliMixed_scaled_kernel_iff_overlaps X Y γX γY hX hY w]
+    constructor
+    · intro h k l
+      have hh := congrArg (fun v : EuclideanSpace ℝ (KX × KY) => v (k,l)) h
+      simpa [pauliMixedColumns,U,V,Matrix.smul_apply,smul_eq_mul] using hh
+    · intro h
+      ext ⟨k,l⟩
+      change dephasingFactor (pauliMixedColumns U V) w (k,l) = 0
+      simpa [pauliMixedColumns,U,V,Matrix.smul_apply,smul_eq_mul] using h k l
+  have hA : A*Aᵀ=γZ • (Z*Zᵀ) := by
+    unfold A
+    rw [Matrix.transpose_smul,Matrix.smul_mul,Matrix.mul_smul,smul_smul,← pow_two,Real.sq_sqrt hZ]
+  have hQ (w : Vec n) : pauliHybridObjective A g t w=
+      4*t^2*(signal g w)^2/(1+4*γZ*t*noise (Z*Zᵀ) w) := by
+    rw [pauliHybridObjective,← noise_factor_eq A w,hA,noise,Matrix.smul_mulVec,dotProduct_smul]
+    simp only [signal,dotProduct,noise,smul_eq_mul]
+    congr 1 <;> ring
+  ext v
+  simp only [pauliHybridValues,Set.mem_setOf_eq,← inBox_iff_norm_le,hW,hQ,U,V,A]
+
+open scoped Matrix.Norms.L2Operator in
+/-- The finite-time hybrid estimate of Theorem 2(c) in the paper's
+unscaled physical covariance and noise-rate normalization. -/
+theorem threePauli_spin_adaptive_hybrid
+    {KX KY KZ : Type*} [Fintype KX] [Fintype KY] [Fintype KZ]
+    (X : Matrix (Fin n) KX ℝ) (Y : Matrix (Fin n) KY ℝ) (Z : Matrix (Fin n) KZ ℝ)
+    (γX γY γZ : ℝ) (hX : 0 ≤ γX) (hY : 0 ≤ γY) (hZ : 0 ≤ γZ) (g : Vec n) (ω t : ℝ) (ht : 0 < t) :
+    let J := physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (Real.sqrt γZ • Z)
+    let F := sSup (lindbladAdaptiveInformationValues (spinPauliJump .z g) J ω t)
+    let S := {v | ∃ w : Vec n, inBox w ∧ ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)).mulVec w=0 ∧
+      v=4*t^2*(signal g w)^2/(1+4*γZ*t*noise (Z*Zᵀ) w)}
+    IsGreatest S (sSup S) ∧ Real.exp (-1)*sSup S ≤ F := by
+  have he := threePauliHybridValues_eq_covariance X Y Z γX γY γZ hX hY hZ g t
+  dsimp only
+  rw [← he]
+  exact ⟨pauliHybridValues_isGreatest _ _ _ _ t ht.le,pauliHybrid_lower_adaptiveSup _ _ _ g ω t ht.le⟩
+
+private theorem lambdaBox_transverse_pos_scale (A : Correlation n) (g : Vec n) (c : ℝ) (hc : c ≠ 0) :
+    lambdaBox 0 (c • A) g = lambdaBox 0 A g := by
+  simp only [lambdaBox,Matrix.smul_mulVec,smul_eq_zero,hc,false_or]
+
+open scoped Matrix.Norms.L2Operator in
+/-- Corollary 1's positive normalized Heisenberg criterion for all
+sequences of two-axis factors and positive physical noise rates. -/
+theorem twoPauli_corollary_liminf_iff (X Y : (n : ℕ) → Correlation n)
+    (γX γY : ℝ) (hX : 0 < γX) (hY : 0 < γY) (ω : ℝ) :
+    let F (n : ℕ) (t : ℝ) := sSup (lindbladAdaptiveInformationValues (spinPauliJump .z (1 : Vec n))
+      (physicalPauliJumps (Real.sqrt γX • X n) (Real.sqrt γY • Y n) (0 : Correlation n)) ω t)
+    0 < Filter.liminf (fun n : ℕ => Filter.liminf (fun t : ℝ => F n t / ((n:ℝ)^2*t^2)) Filter.atTop) Filter.atTop ↔
+      0 < Filter.liminf (fun n : ℕ => lambdaBox 0 (Matrix.hadamard (X n*(X n)ᵀ) (Y n*(Y n)ᵀ)) (1 : Vec n)/(n:ℝ)) Filter.atTop := by
+  have h (m : ℕ) : pauliHeisenbergAmplitude (Real.sqrt γX • X m) (Real.sqrt γY • Y m)
+      (0 : Correlation m) 1 = lambdaBox 0 (Matrix.hadamard (X m*(X m)ᵀ) (Y m*(Y m)ᵀ)) 1 := by
+    have hh := threePauliAmplitude_eq_lambdaBox (X m) (Y m) (0 : Correlation m)
+      γX γY 0 hX.le hY.le le_rfl 1
+    simpa [lambdaBox_transverse_pos_scale _ _ _ (mul_ne_zero hX.ne' hY.ne')] using hh
+  simpa only [h] using pauliAdaptiveInformation_normalized_liminf_pos_iff
+    (fun m => Real.sqrt γX • X m) (fun m => Real.sqrt γY • Y m) (fun m => (0 : Correlation m)) ω
+
+open scoped Matrix.Norms.L2Operator in
+/-- The physical covariance version of the normalized Heisenberg
+criterion, for arbitrary PSD covariance sequences. -/
+theorem twoPauli_covariance_corollary_liminf_iff
+    (σX σY : (n : ℕ) → Correlation n) (hσX : ∀ n, (σX n).PosSemidef) (hσY : ∀ n, (σY n).PosSemidef)
+    (γX γY : ℝ) (hX : 0 < γX) (hY : 0 < γY) (ω : ℝ) :
+    ∃ X Y : (n : ℕ) → Correlation n, (∀ n, σX n=X n*(X n)ᵀ) ∧ (∀ n, σY n=Y n*(Y n)ᵀ) ∧
+    let F (n : ℕ) (t : ℝ) := sSup (lindbladAdaptiveInformationValues (spinPauliJump .z (1 : Vec n))
+      (physicalPauliJumps (Real.sqrt γX • X n) (Real.sqrt γY • Y n) (0 : Correlation n)) ω t)
+    (0 < Filter.liminf (fun n : ℕ => Filter.liminf (fun t : ℝ => F n t / ((n:ℝ)^2*t^2)) Filter.atTop) Filter.atTop ↔
+      0 < Filter.liminf (fun n : ℕ => lambdaBox 0 (Matrix.hadamard (σX n) (σY n)) (1 : Vec n)/(n:ℝ)) Filter.atTop) := by
+  choose X hXf using fun n => realCovariance_has_factor (σX n) (hσX n)
+  choose Y hYf using fun n => realCovariance_has_factor (σY n) (hσY n)
+  refine ⟨X,Y,hXf,hYf,?_⟩
+  simpa only [hXf,hYf] using twoPauli_corollary_liminf_iff X Y γX γY hX hY ω
+
+private def staggeredXFactor (m : ℕ) : Matrix (Fin (2*m)) Unit ℝ := fun _ _ => 1
+private def staggeredYFactor (m : ℕ) : Matrix (Fin (2*m)) Unit ℝ := fun i _ => staggered m i
+
+open scoped Matrix.Norms.L2Operator in
+/-- The staggered GHZ code with fast syndrome recovery attains exactly
+the noiseless physical adaptive QFI, without a retained ancilla. -/
+theorem staggered_ghz_exact_adaptiveInformation (m : ℕ) (hm : 2 ≤ m)
+    (γX γY : ℝ) (ω t : ℝ) (ht : 0 ≤ t) :
+    let X := Real.sqrt γX • staggeredXFactor m
+    let Y := Real.sqrt γY • staggeredYFactor m
+    let Z : Matrix (Fin (2*m)) Unit ℝ := 0
+    sSup (lindbladAdaptiveInformationValues (spinPauliJump .z (1 : Vec (2*m))) (physicalPauliJumps X Y Z) ω t) =
+      4*((2*m:ℕ):ℝ)^2*t^2 := by
+  dsimp only
+  let X := Real.sqrt γX • staggeredXFactor m
+  let Y := Real.sqrt γY • staggeredYFactor m
+  let Z : Matrix (Fin (2*m)) Unit ℝ := 0
+  let H := spinPauliJump .z (1 : Vec (2*m))
+  let J := physicalPauliJumps X Y Z
+  have hxy (k l : Unit) : ∑ i, X i k*Y i l*(1 : Vec (2*m)) i = 0 := by
+    change (∑ i, (Real.sqrt γX*1)*(Real.sqrt γY*staggered m i)*(1:ℝ))=0
+    simp only [mul_one,← mul_assoc,← Finset.mul_sum,sum_staggered,mul_zero]
+  have hLower := pauliBareRamsey_lower_adaptiveSup X Y Z 1 1
+    (by intro i; simp) (by omega) hxy ω t ht
+  have hNorm : ‖H‖ = ((2*m:ℕ):ℝ) := by simp [H,pauliLinear_diag_norm]
+  have hUpper := lindbladAdaptiveInformationSup_gauged_le H (spinPauliJump_isHermitian .z _) J
+    0 0 0 (by simp [Matrix.IsHermitian]) ω t ht
+  dsimp only at hLower hUpper
+  apply le_antisymm
+  · have hBound : sSup (lindbladAdaptiveInformationValues H J ω t) ≤
+        4*(t*((2*m:ℕ):ℝ))^2 := by
+      simpa [lindbladGaugeNoise,lindbladGaugeTerm,hNorm] using hUpper
+    convert hBound using 1
+    ring
+  · simpa [Z] using hLower
+
+open scoped Matrix.Norms.L2Operator in
+/-- The single-probe HNLS condition fails wherever both transverse
+local noise rates are positive. -/
+theorem localTransversePauli_has_longitudinal_in_span {n : ℕ} (i : Fin n)
+    (γX γY : ℝ) (hX : 0 < γX) (hY : 0 < γY) :
+    let J : Bool → LogicalOperator n := fun b => if b then (Real.sqrt γY:ℂ) • spinPauli .y i
+      else (Real.sqrt γX:ℂ) • spinPauli .x i
+    spinPauli .z i ∈ pauliLindbladSpan J := by
+  dsimp only
+  let p : ℂ := Real.sqrt γX
+  let q : ℂ := Real.sqrt γY
+  let J : Bool → LogicalOperator n := fun b => if b then q • spinPauli .y i else p • spinPauli .x i
+  let U := pauliLindbladSpan J
+  change _ ∈ U
+  have hprod (b c : Bool) : J b*J c ∈ U := Submodule.subset_span (Or.inr ⟨(b,c),rfl⟩)
+  have hs := U.sub_mem (hprod false true) (hprod true false)
+  have hc : J false*J true-J true*J false = (p*q*(2*Complex.I)) • spinPauli .z i := by
+    change (p • spinPauli .x i)*(q • spinPauli .y i)-(q • spinPauli .y i)*(p • spinPauli .x i)=_
+    rw [Matrix.smul_mul,Matrix.mul_smul,smul_smul,Matrix.smul_mul,Matrix.mul_smul,smul_smul,
+      mul_comm q p,← smul_sub,spinPauli_xy_commutator,if_pos rfl,smul_smul]
+  rw [hc] at hs
+  have hp : p ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 hX).ne'
+  have hq : q ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.2 hY).ne'
+  have hz : p*q*(2*Complex.I) ≠ 0 := mul_ne_zero (mul_ne_zero hp hq) (mul_ne_zero (by norm_num) Complex.I_ne_zero)
+  have h := U.smul_mem ((p*q*(2*Complex.I))⁻¹) hs
+  rwa [smul_smul,inv_mul_cancel₀ hz,one_smul] at h
+
+/-- The X covariance in the spiky example is positive semidefinite,
+has unit diagonal, and leaves the Y covariance unchanged in the
+Schur–Hadamard product. -/
+theorem spiky_covariance_pair {m : ℕ} (hm : 0 < m) :
+    let X : Correlation (m+1) := Matrix.vecMulVec 1 1
+    X.PosSemidef ∧ (∀ i, X i i = 1) ∧ (spikyCovariance m).PosSemidef ∧
+      (∀ i, spikyCovariance m i i = 1) ∧ Matrix.hadamard X (spikyCovariance m) = spikyCovariance m := by
+  dsimp only
+  have hX : (Matrix.vecMulVec (1 : Vec (m+1)) 1).PosSemidef := by
+    simpa using Matrix.posSemidef_vecMulVec_self_star (1 : Vec (m+1))
+  exact ⟨hX,fun i => by simp [Matrix.vecMulVec_apply],
+    (spikyCovariance_posSemidef_unitDiagonal hm).1,
+    (spikyCovariance_posSemidef_unitDiagonal hm).2,by ext i j; simp [Matrix.hadamard,Matrix.vecMulVec_apply]⟩
+
+
+/-- The normalized projection onto the actual Schur–Hadamard kernel
+has the coefficient in Proposition 2(a). -/
+theorem spiky_schurHadamard_projection {m : ℕ} (hm : 0 < m) :
+    let M := Matrix.hadamard (Matrix.vecMulVec 1 1) (spikyCovariance m)
+    ‖(Matrix.toEuclideanLin M).ker.starProjection (WithLp.toLp 2 (1 : Vec (m+1)))‖^2/((m:ℝ)+1) =
+      (m:ℝ)*(1+Real.sqrt (2*m-1))^2/(((m:ℝ)+1)*(3*m-1)) := by
+  dsimp only
+  rw [(spiky_covariance_pair hm).2.2.2.2]
+  exact spikyCovariance_normalized_projection_sq hm
+
+/-- The exact physical Schur–Hadamard amplitude of the spiky covariance
+pair in Proposition 2. -/
+theorem spiky_lambdaBox {m : ℕ} (hm : 0 < m) :
+    lambdaBox 0 (Matrix.hadamard (Matrix.vecMulVec 1 1) (spikyCovariance m)) (1 : Vec (m+1)) =
+      1+Real.sqrt (2*m-1) := by
+  rw [(spiky_covariance_pair hm).2.2.2.2]
+  apply IsGreatest.csSup_eq
+  simpa [lambdaBox,inBox,signal,dotProduct,Matrix.zero_mulVec] using spikyCovariance_box_isGreatest hm
+
+open scoped Matrix.Norms.L2Operator in
+set_option maxHeartbeats 1000000 in
+/-- Proposition 2(b) gives the exact long-time coefficient for every
+positive choice of transverse rates, every physical covariance
+factorization, and every real operating frequency. -/
+theorem spiky_adaptiveHeisenberg_limit {m : ℕ} (hm : 0 < m)
+    {KX KY : Type*} [Fintype KX] [Fintype KY]
+    (X : Matrix (Fin (m+1)) KX ℝ) (Y : Matrix (Fin (m+1)) KY ℝ)
+    (hX : X*Xᵀ = Matrix.vecMulVec 1 1) (hY : Y*Yᵀ = spikyCovariance m)
+    (γX γY : ℝ) (hγX : 0 < γX) (hγY : 0 < γY) (ω : ℝ) :
+    let F (t : ℝ) := sSup (lindbladAdaptiveInformationValues (spinPauliJump .z (1 : Vec (m+1)))
+      (physicalPauliJumps (Real.sqrt γX • X) (Real.sqrt γY • Y) (0 : Correlation (m+1))) ω t)
+    Filter.Tendsto (fun t => F t/t^2) Filter.atTop (𝓝 (4*(1+Real.sqrt (2*m-1))^2)) := by
+  have h := (threePauli_spin_adaptive_heisenberg X Y (0 : Correlation (m+1))
+    γX γY 0 hγX.le hγY.le le_rfl 1).2.1 ω
+  dsimp only at h ⊢
+  have ha : lambdaBox ((0 : ℝ) • ((0 : Correlation (m+1))*((0 : Correlation (m+1))ᵀ)))
+      ((γX*γY) • Matrix.hadamard (X*Xᵀ) (Y*Yᵀ)) 1 = 1+Real.sqrt (2*m-1) := by
+    rw [hX,hY,zero_smul,lambdaBox_transverse_pos_scale _ _ _ (mul_ne_zero hγX.ne' hγY.ne'),
+      spiky_lambdaBox hm]
+  rw [ha] at h
+  simpa only [Real.sqrt_zero,zero_smul] using h
+
 end SpinDual
 
 end InfoTheory.PaperProofs.CorrelatedQuantumMetrology
 
 run_cmd do
   for result in [
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.variational_uniform_kernel,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.variational_uniform_row_sum_ratio,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.variational_uniform_independent_collective,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.variational_uniform_critical_bounds,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.variational_uniform_critical_rate,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localizedFinCovariance_posSemidef,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localized_variational_exact,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localized_spectralSurrogate_lower,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localizedBlockCovariance_posSemidef,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localizedBlockCovariance_forms,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localizedBlockCovariance_inverse_form,
+
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spiky_covariance_pair,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spiky_schurHadamard_projection,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spiky_lambdaBox,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spiky_adaptiveHeisenberg_limit,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyCovariance_normalized_projection_sq,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyNormalizedProjection_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyAmplitude_isTheta_sqrt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyHeisenberg_coefficient_asymptotic,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyHeisenberg_coefficient_rates,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyHeisenberg_normalized_tendsto_zero,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyCovariance_posSemidef_unitDiagonal,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyCovariance_kernel_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spikyCovariance_box_isGreatest,
+
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.twoPauli_covariance_corollary_liminf_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliLinear_diag_norm,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.normalizedAmplitude_liminf_pos_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliHeisenbergAmplitude_uniform_bounds,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliAdaptiveInformation_normalized_liminf_pos_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliBareRamsey_lower_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.twoPauli_corollary_liminf_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.staggered_ghz_exact_adaptiveInformation,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.localTransversePauli_has_longitudinal_in_span,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerControlledOutput_gauged_information_le,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladLinearControlledEvolution_gauged_information_le,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladAdaptiveInformationSup_gauged_le,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedRecoveryOutput_eq_lindbladControlledOutput,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliRamsey_lower_adaptiveSup_of_bddAbove,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliHeisenbergAmplitude_adaptiveLower_of_bddAbove,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliRamsey_lower_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliHeisenberg_lower_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliAdaptiveInformation_le_distance_gauge,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliAdaptiveInformation_tendsto_heisenberg,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliAdaptiveInformation_sql_of_zero_amplitude,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliAxisCovarianceDissipator_factor,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauli_covariance_master_equation,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliLongitudinal_rate_eq_covariance,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliHybridValues_isGreatest,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliHybrid_lower_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.threePauli_spin_adaptive_heisenberg,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.threePauli_covariance_adaptive_heisenberg,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.threePauli_spin_adaptive_hybrid,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.withNoiselessAncillaHom_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.norm_withNoiselessAncilla_le,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.norm_matrix_reindex_eq,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladEvolution_reindex,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedLindbladEvolution_eq_reindexed,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladControlledOutput_eq_linear,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladAdaptiveInformationValues_bddAbove,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedRecoveryRamseyReadout_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliRamsey_lower_of_physical_output_bounds,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugeMatrix_isHermitian,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedDerivative_eq_row,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedDerivative_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedDerivative_connection,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugeScaledAlpha_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugeScaledBeta_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.eulerGaugeUnitary_self,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.eulerGaugeUnitary_unitary,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.eulerGaugeUnitary_hasDerivAt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedKraus_self,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedKraus_complete,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedKraus_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladEulerGaugedKraus_hasDerivAt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladAdaptiveInformationValues,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladControlledOutput_differentiableAt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedLindbladEulerChannel_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedLindbladEvolution_properties,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.lindbladControlledDensity_mat,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliLindbladSpan_has_Hermitian_gauge,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinProductWeight_eq_indicator_of_saturated,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.ancillaFreePauliCode_compression_eq_tagged,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.ancillaFreePauliCode_has_recovery,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedRecoveryOutput_readout,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladEvolution_differentiableAt_frequency,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.numberedRecoveryOutput_differentiableAt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixSuperoperator_exp_entry,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDephasingEvolution_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDephasingEvolution_ramsey,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDephasingEvolution_ramsey_hasDerivAt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladianCLM_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladianCLM_affine,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladEvolution_zero,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixLindbladEvolution_hasDerivAt_time,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixSandwichCLM_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.quantumChannelCLM_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixReindexCLM_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pullbackQubitDecoder_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixOperatorCompression_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDephasingCLM_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.recoveredPhysicalStep_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_recoveredPhysicalStep_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeSupport_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeRemainder_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoderKraus_complete,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeCompletionKraus_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_apply_basis,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_conjTranspose,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_apply_right_code,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_apply_left_code,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_apply_expanded,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.mixLeakage_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.mixLeakage_unmix,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.mixLeakage_zero_of_gram_diagonal,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.normalizedLeakage_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.leakageGram_diagonalize,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.leakageSyndromeFrame_isometries,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.normalizedLeakage_reconstruct,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.indexedKrausChannel_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeRecoveryChannel_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_commutator,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.syndromeDecoder_dissipator,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixDissipator_scalar_unit,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.matrixDissipator_real_smul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.exists_syndromeDecoder_logicalDephasing,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_has_recovery,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinProductWeight_saturated_agree,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinProductWeight_neg,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauli_isHermitian,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauliJump_isHermitian,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauliJump_transverse_diag,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliWitness_jump_mul_zero_of_mixed,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliMixed_scaled_kernel_iff_overlaps,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.boxPurification_partialTrace,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.reflectedBoxPurification_partialTrace,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurification_ancillary_qubits,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_isometry,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliBoxWitness_eq_expectation_diff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_compression_scalar,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_pauli_pair_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.appendPurifyingIdentity_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.appendPurifyingIdentity_conjTranspose,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_longitudinal_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_transverse_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_pauli_adjoint_pair_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.codeLeakage_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_pauli_compression,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_leakage_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.productPurificationCode_leakage_gram_posSemidef,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliSupportAtMost_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauliJump_support,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.ancillaFreePauliCode_offdiag,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.ancillaFreePauliCode_isometry,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.threePauli_spinLindblad_distance_isLeast,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.threePauli_covarianceLindblad_distance_isLeast,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauli_z,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.oddSpinDiagonal_pauli,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.oddSpinDiagonal_pauli_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauli_xy_commutator,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.oddSpinDiagonal_pauliJump,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.oddSpinDiagonal_pauliJump_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauliJump_xy_commutator,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauliJump_z_eq_diagonal,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliLindbladDistance_isLeast,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliMixedColumns_gram,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliOddColumns_zero_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.realCovariance_has_factor,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.pauliOddColumns_scaled_zero_iff,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauli_x,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinPauli_y,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.oddSpinDiagonal_one,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinGaussianAdaptiveInformation_squeezed,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinGaussianAdaptiveInformation_squeezed_and_ramsey,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinGaussianAdaptiveInformation_long_time,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.spinGaussianParallelInformation_le,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineSqueezed_le_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.dephasingFactor_pairing,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.dephasingNullBoxGauge,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.dephasingRangeBoxGauge,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.dephasingNull_ratio_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.dephasingRange_ratio_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.squeezedMemory_spin_le_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryAmplitude_norm,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryIsometryMatrix_conjTranspose_mul,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryStateVector_norm,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_posSemidef,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_trace,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalJy_mul_raisedCosineMemoryIsometryMatrix,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.trace_raisedCosineMemoryState_pull,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_Jy_moment,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_Jy_second_moment,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_Jy_variance_eq,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineVariance_pos,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_X_edges,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineMemoryState_X_normalized,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.diagonalLindblad_apply,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.diagonalDephasingStep_zero,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.diagonalDephasingStep_add,
@@ -1236,6 +2252,24 @@ run_cmd do
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosine_sum_sq,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosine_neighbor_sum,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.raisedCosineVariance_lt,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.sldObjective_le_of_pointwise_limit,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.sld_objective_scale,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.controlledDensity_mat,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalTagIndex_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalSelectedProduct_tag,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.runReflectionMemorySlot_apply_logical,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.runReflectionMemorySlots_apply,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.reflectionMemorySchedule_apply_logical,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.finiteMemorySlotFactor_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.finiteProtectedMemoryMatrix_tendsto,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.limitProtectedMemoryMatrix_eq_logical,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.squeezedMemoryObjective_le_adaptiveSup,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalJx_mulVec_dicke_up,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDicke_upward_X_overlap,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDicke_upward_X_ladder,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDicke_X_overlap_zero,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalJx_isHermitian,
+      ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.logicalDicke_downward_X_ladder,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.controlledMatrix_eq,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.controlledMatrix_congr,
       ``InfoTheory.PaperProofs.CorrelatedQuantumMetrology.controlledMatrix_append,

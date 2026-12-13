@@ -1,0 +1,1240 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Uncoupled Irregular LDPC Ensembles Universally Achieve Capacity on Binary Memoryless Symmetric Channels Under Belief Propagation},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Low-density parity-check codes, belief propagation, density evolution, binary memoryless symmetric channels, binary symmetric channel, capacity-achieving ensembles, universal coding}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\degr}{\preceq}
+
+\title{Uncoupled Irregular LDPC Ensembles Universally Achieve Capacity on Binary Memoryless Symmetric Channels Under Belief Propagation}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytical proofs in this draft were
+independently audited and corroborated by numerical density-evolution and population-dynamics
+computations, with formal Lean~4 verification in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/uncoupled-ldpc-bp-capacity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Uncoupled LDPC Ensembles Universally Achieve BMS Capacity Under BP}{Uncoupled LDPC Ensembles Universally Achieve BMS Capacity Under BP}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Whether ordinary uncoupled irregular low-density parity-check (LDPC) code ensembles can achieve
+the Shannon capacity of general binary-input memoryless output-symmetric (BMS) channels---such
+as the binary symmetric channel (BSC) and the binary-input additive white Gaussian noise
+(BIAWGN) channel---under belief propagation (BP) decoding has remained an open problem since
+the introduction of density evolution. We resolve this question in the affirmative and prove a
+stronger universal theorem: for every design rate $R \in (0,1)$ and every prescribed minimum
+check degree $d_{c,\min} \ge 2$, we construct an explicit sequence of uncoupled single-edge-type
+irregular LDPC degree-distribution pairs of exact design rate $R$, with no degree-two variable
+nodes (and no degree-two check nodes whenever $d_{c,\min} \ge 3$), that universally decodes
+every BMS channel of conditional entropy strictly below $1-R$ under sum-product BP density
+evolution. In particular, the supremum of uncoupled BP thresholds on the BSC equals the Shannon
+threshold $h^{-1}(1-R)$. The proof bypasses infinite-dimensional fixed-point analysis via a
+two-sided telescoping bound on the BMS entropy-gain functional: a flat-plus-harmonic check
+profile controls all higher moments uniformly from below, while a shifted flat variable profile
+yields a matching upper bound via initial Bhattacharyya contraction, forcing strict monotone
+entropy descent to zero. We complement this construction with an elementary density-evolution
+converse, an exact degree-complexity asymptotic, a reconciliation with stability and
+parity-check density bounds, and numerical corroboration on the BEC, BSC, and BIAWGN channel.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Belief propagation, binary memoryless symmetric channels, binary symmetric channel,
+capacity-achieving codes, density evolution, irregular LDPC codes, universal coding.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{L}{ow-density} parity-check (LDPC) codes, introduced by Gallager~\cite{Gallager62}
+and revitalized through irregular Tanner graphs and density evolution~\cite{LubyMitzenmacherShokrollahiSpielman01,RichardsonUrbanke01,RichardsonShokrollahiUrbanke01},
+are among the most thoroughly studied families of capacity-approaching codes.
+For an uncoupled irregular ensemble characterized by edge-perspective degree-distribution
+polynomials $(\lambda, \rho)$ of design rate
+$R(\lambda,\rho) = 1 - \int_0^1 \rho(z)\,dz / \int_0^1 \lambda(z)\,dz$,
+the asymptotic performance of the sum-product belief propagation (BP) decoder on a
+binary-input memoryless output-symmetric (BMS) channel is governed by the density-evolution (DE)
+recursion~\cite{RichardsonUrbanke01,RichardsonUrbanke08}.
+
+On the binary erasure channel (BEC), density evolution collapses to a one-dimensional scalar
+recursion, enabling explicit capacity-achieving uncoupled sequences---most notably tornado and
+heavy-tail ensembles---whose average node degrees scale optimally as $O(\log(1/\varepsilon))$
+with the gap to capacity $\varepsilon$~\cite{Shokrollahi99,LubyMitzenmacherShokrollahiSpielman01}.
+On general BMS channels such as the binary symmetric channel (BSC) and the binary-input
+additive white Gaussian noise (BIAWGN) channel, however, density evolution acts on
+infinite-dimensional spaces of symmetric log-likelihood-ratio (LLR) distributions. Although
+numerical degree-distribution optimization yields uncoupled irregular ensembles operating within
+$0.0045\text{ dB}$ of the BIAWGN Shannon limit~\cite{ChungForneyRichardsonUrbanke01}, proving
+whether uncoupled irregular LDPC ensembles can actually \emph{achieve} capacity under BP on the
+BSC or general BMS channels---or whether a strictly positive universal gap persists---has
+remained a celebrated open problem~\cite{RichardsonUrbanke08}.
+
+A decisive breakthrough arrived through \emph{spatial coupling}: Kudekar, Richardson, and
+Urbanke~\cite{KudekarRichardsonUrbanke11,KudekarRichardsonUrbanke13} (see also Kumar
+\emph{et~al.}~\cite{KumarYoungMacrisPfister14}) proved that coupling a chain of regular or
+irregular LDPC ensembles causes the BP threshold to saturate to the maximum a posteriori (MAP)
+threshold of the underlying uncoupled ensemble, thereby achieving universal capacity over all
+BMS channels under BP. While spatial coupling solved the engineering problem of universal
+capacity-achieving iterative decoding with modest degrees, it left unresolved the fundamental
+theoretical question of whether spatial coupling is \emph{necessary}: can ordinary uncoupled
+single-edge-type irregular LDPC ensembles achieve BSC capacity---or even universal BMS
+capacity---under BP decoding?
+
+\subsection{Positioning Against Prior Art}
+To situate our contribution precisely against the literature, Table~\ref{tab:comparison}
+compares our construction with the strongest existing theoretical results on capacity-achieving
+LDPC ensembles under BP.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Capacity-Achieving LDPC Ensembles Under Belief Propagation}
+\label{tab:comparison}
+\begin{tabular}{lccccc}
+\toprule
+Ensemble family & Channel scope & Uncoupled? & Universal? & $\lambda_2 = \rho_2 = 0$? & Avg.\ degree ($d_v, d_c$) \\
+\midrule
+Heavy-tail / Tornado~\cite{Shokrollahi99,LubyMitzenmacherShokrollahiSpielman01} & BEC only & Yes & No~\cite{LiuUrbanke21} & No ($\lambda_2 > 0$) & $\Theta(\log(1/\varepsilon))$ \\
+Numerically optimized~\cite{ChungForneyRichardsonUrbanke01} & BIAWGN (num.) & Yes & No & No ($\lambda_2 > 0$) & $0.0045\text{ dB}$ gap \\
+Spatially coupled~\cite{KudekarRichardsonUrbanke13,KumarYoungMacrisPfister14} & All BMS & No & Yes & Yes (regular) & $\mathrm{poly}\log(1/\varepsilon)$ \\
+\textbf{This work (Thm.~\ref{thm:universal})} & \textbf{All BMS} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} ($j_0 \ge 2$) & $\Theta_R(\varepsilon\,e^{\Theta_R(1/\varepsilon)})$ \\
+\midrule
+Lower bound~\cite{SasonUrbanke03} & Any BMS & Any linear & --- & --- & $\Omega(\log(1/\varepsilon))$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Strongest existing results:} For uncoupled irregular LDPC ensembles under BP,
+capacity achievability was previously established only for the
+BEC~\cite{Shokrollahi99,LubyMitzenmacherShokrollahiSpielman01}. On general BMS channels,
+universal BP capacity was proved only via spatial
+coupling~\cite{KudekarRichardsonUrbanke13,KumarYoungMacrisPfister14}. Moreover, Liu and
+Urbanke~\cite{LiuUrbanke21} proved that standard check-regular BEC capacity-achieving sequences
+are \emph{not} universal under BP, and Sason and Urbanke~\cite{SasonUrbanke03} proved that any
+binary linear block code family approaching BMS capacity within gap $\varepsilon$ requires
+parity-check density (and hence average node degree) $\Omega(\log(1/\varepsilon))$.
+
+\item \emph{Technical barrier:} Two obstacles thwarted direct extensions of BEC constructions
+to general BMS channels. First, classical BEC capacity-achieving sequences rely on a positive
+fraction $\lambda_2 > 0$ of degree-two variable nodes saturating the BEC stability condition
+$\lambda'(0)\rho'(1)\epsilon = 1$; because any non-erasure BMS channel of equal entropy $H(c)=\epsilon$
+has strictly larger Bhattacharyya parameter $B(c) > H(c)$, such ensembles violate the stability
+condition $\lambda'(0)\rho'(1)B(c) < 1$ on the BSC and BIAWGN channel~\cite{RichardsonUrbanke08,LiuUrbanke21}.
+Second, tracking the infinite-dimensional LLR density along DE iterations makes ruling out
+intermediate BP fixed points between $H(x_0)=H(c)$ and $H=0$ notoriously difficult without an
+explicit potential function or spatial boundary wave.
+
+\item \emph{New analytical ingredient:} We bypass density tracking completely by analyzing the
+exact BMS \emph{entropy-gain functional}
+$G(a,b) = H(a) - H(a*b) = H(a\boxtimes b) - H(b) = \sum_{k\ge 1} c_k(1 - m_k(a)) m_k(b)$.
+Pairing a \emph{flat-plus-harmonic} check-degree profile with a \emph{shifted flat}
+variable-degree profile (having $\lambda_2 = 0$ and minimum variable degree $K+1 \ge 3$) causes
+$G(\cdot,\cdot)$ to telescope simultaneously on both sides of the Tanner graph. On the check
+side, the flat component telescopes cleanly across all moments $m_k$ while the harmonic
+correction compensates for higher moments via Jensen's inequality and a geometric truncation
+bound, yielding a universal lower bound $Z G(x_t, y_t) \ge 1 - r_t^{M'}$ valid for \emph{every}
+BMS channel. On the variable side, the initial degree shift $K$ enforces a Bhattacharyya
+contraction $H(a_K) \le s(1-u_t)$, yielding a matching telescoping upper bound
+$G(x_{t+1}, y_t) \le \frac{sM}{NM'}(1-r_t^{M'})$. Physical degradation then converts the
+difference into a strict one-step Lyapunov descent on conditional entropy:
+$H(x_t) - H(x_{t+1}) \ge (\frac{1}{Z} - \frac{sM}{NM'})(1 - r_t^{M'})$, which rules out every
+intermediate fixed point in one stroke and forces $H(x_t) \to 0$ without interchanging the
+iteration and degree limits.
+
+\item \emph{Sharpness and limitations:} The achieved BP entropy threshold $1 - R$ is exact for
+every $R \in (0,1)$, matching our elementary BMS DE converse (Theorem~\ref{thm:converse}).
+However, the construction is not degree-optimal: Proposition~\ref{prop:scaling} shows that
+achieving entropy gap $\varepsilon = (1-R) - s \to 0^+$ requires truncation parameter
+$M = \Theta_{R,j_0,K}(e^{qA/\varepsilon})$ (maximum check degree $M+1$) and average degrees
+$d_v, d_c = \Theta_{R,j_0,K}(\varepsilon\,e^{qA/\varepsilon})$, exponentially larger than
+Sason--Urbanke's $\Omega(\log(1/\varepsilon))$ lower bound~\cite{SasonUrbanke03}. In addition,
+our theorems establish asymptotic BP density-evolution thresholds (the standard infinite-length
+tree limit of~\cite{RichardsonUrbanke01,RichardsonUrbanke08}) rather than finite-blocklength
+error bounds.
+\end{itemize}
+
+\subsection{Main Contributions}
+The contributions of this paper are fivefold:
+\begin{enumerate}
+\item \emph{Universal BMS capacity without spatial coupling or degree-two nodes}
+(Theorem~\ref{thm:universal}): For every $R \in (0,1)$ and every prescribed minimum check
+degree $d_{c,\min} = j_0 + 1 \ge 2$, we construct an explicit exact-rate-$R$ sequence of
+uncoupled irregular LDPC ensembles $(\lambda^{(M)}, \rho^{(M)})$ with $\lambda_2^{(M)} = 0$
+(and $\rho_2^{(M)} = 0$ when $j_0 \ge 2$) that universally decodes every BMS channel of
+conditional entropy strictly below $1-R$ under BP density evolution.
+
+\item \emph{Elementary BMS density-evolution converse} (Theorem~\ref{thm:converse}): Using
+the same entropy-gain series and single-copy physical-degradation upgrading on the
+node-perspective entropy functional, we give a self-contained elementary proof that successful
+BP density evolution for any uncoupled pair $(\lambda,\rho)$ on any BMS channel $c$ implies
+$H(c) \le 1 - R(\lambda,\rho)$, complementing the GEXIT matching
+converse~\cite{MeassonMontanariUrbanke05,MeassonMontanariRichardsonUrbanke09}. Together with
+Theorem~\ref{thm:universal}, this proves that the exact BSC BP supremum equals
+$p_{\mathrm{Sh}}(R) = h^{-1}(1-R)$ (Corollary~\ref{cor:bsc}).
+
+\item \emph{Exact degree-complexity scaling} (Proposition~\ref{prop:scaling}): We derive the
+exact first-order asymptotic of the rate-matched threshold margin, showing that the truncation
+degree satisfies $M = \Theta_{R,j_0,K}(\exp(qA/\varepsilon))$ with an explicit constant $qA$.
+
+\item \emph{Reconciliation with classical obstructions} (Section~\ref{sec:discussion}): We
+explain quantitatively why the construction coexists seamlessly with the Richardson--Urbanke
+stability condition, Liu--Urbanke's non-universality theorem~\cite{LiuUrbanke21},
+Sason--Urbanke's density bound~\cite{SasonUrbanke03}, and GEXIT area
+matching~\cite{MeassonMontanariUrbanke05,MeassonMontanariUrbanke08}.
+
+\item \emph{Independent numerical corroboration} (Section~\ref{sec:numerics}): We corroborate
+our purely analytic theorems with exact BEC evaluations up to $M = 10^{100}$, high-precision
+quantized FFT density evolution on the BSC confirming all intermediate proof inequalities,
+and zero-approximation Monte Carlo population dynamics on both the BSC and the BIAWGN channel.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} sets notation and develops the BMS channel algebra, physical
+degradation, and the entropy-gain functional. Section~\ref{sec:results} defines the explicit
+universal ensemble family, outlines the proof architecture, and states Theorems~\ref{thm:universal}
+and~\ref{thm:converse}, Corollary~\ref{cor:bsc}, and Proposition~\ref{prop:scaling}.
+Section~\ref{sec:proofs} contains all complete proofs. Section~\ref{sec:discussion} reconciles
+the results with the coding-theory literature and presents the numerical corroboration.
+Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Preliminaries and BMS Channel Algebra}\label{sec:prelim}
+
+Throughout this paper, $\ln$ denotes the natural logarithm, $\log_2$ denotes the base-$2$
+logarithm, and all entropies are measured in bits. For $p \in [0,1]$, the binary entropy
+function is $h(p) := -p\log_2 p - (1-p)\log_2(1-p)$ with $0\log_2 0 := 0$. For an integer
+$n \ge 1$, $H_n := \sum_{k=1}^n k^{-1}$ denotes the $n$-th harmonic number, with $H_0 := 0$.
+
+\subsection{BMS Channels, Functionals, and Operations}
+A \emph{binary-input memoryless output-symmetric (BMS) channel} $a$ takes a uniform input sign
+$X \in \{-1,+1\}$ to an output $Y$ in a standard Borel space $\mathcal{Y}$ admitting a measurable
+involution $\iota:\mathcal{Y}\to\mathcal{Y}$ such that the conditional law of $\iota(Y)$ given
+$X=-1$ equals the conditional law of $Y$ given $X=+1$~\cite{RichardsonUrbanke08}.
+Let $P_+ := P_{Y\mid X=+1}$, $P_- := P_{Y\mid X=-1}$, and $\mu := \frac{1}{2}(P_+ + P_-)$, with
+Radon--Nikodym derivatives $f_\pm := dP_\pm / d\mu$ satisfying $f_+ + f_- = 2$.
+The log-likelihood ratio (LLR) and posterior-mean magnitude are
+\begin{equation}
+L := \ln\frac{f_+(Y)}{f_-(Y)} \in [-\infty,+\infty], \qquad
+D := \bigl|\E[X \mid Y]\bigr| = \frac{|f_+(Y) - f_-(Y)|}{2} = \left|\tanh\!\left(\frac{L}{2}\right)\right| \in [0,1].
+\end{equation}
+By output symmetry, the distribution of $D$ given $X=+1$ equals its unconditional distribution.
+We associate with $a$ its conditional entropy, Bhattacharyya parameter, and even moments:
+\begin{equation}
+H(a) := H(X \mid Y) = \E\!\left[h\!\left(\frac{1-D}{2}\right)\right], \quad
+B(a) := \E\!\left[\sqrt{1-D^2}\right], \quad
+m_k(a) := \E\!\left[D^{2k}\right] \; (k \ge 1),
+\end{equation}
+and abbreviate the second moment by $m(a) := m_1(a) = \E[D^2]$. Note that $1 - D^2 = f_+(Y) f_-(Y)$,
+so $B(a) = \int \sqrt{f_+ f_-}\,d\mu = \int \sqrt{dP_+\,dP_-}$ coincides with the standard
+Bhattacharyya parameter~\cite{RichardsonUrbanke08}. The MAP bit-error probability is
+$P_e(a) := \frac{1}{2}\E[1-D]$.
+
+Given two independent BMS channels $a$ and $b$, their \emph{variable-node convolution} $a * b$
+is the BMS channel observing a single uniform bit $X$ through independent uses of $a$ and $b$,
+with output $(Y_a, Y_b)$ (equivalently, LLR $L_a + L_b$, which is well-defined almost surely
+because $\Prob(L=-\infty\mid X=+1) = \Prob(L=+\infty\mid X=-1) = 0$). Their \emph{check-node convolution}
+$a \boxtimes b$ is the BMS channel observing the parity $S = X_1 X_2$ of two independent
+uniform bits $X_1, X_2$ via independent uses of $a$ and $b$, with output $(Y_a, Y_b)$
+(equivalently, LLR $2\operatorname{atanh}(\tanh(L_a/2)\tanh(L_b/2))$).
+For an integer $i \ge 1$, $a^{*i}$ and $a^{\boxtimes i}$ denote the $i$-fold self-convolutions;
+by convention $a^{*0}$ is the completely noisy (useless) channel $y_{-1}$ with $D \equiv 0$,
+$H(y_{-1})=1$, and $m_k(y_{-1})=0$ for all $k \ge 1$, which acts as the identity for $*$.
+For finite nonnegative weights $(p_\ell)$ with $\sum_\ell p_\ell = 1$ and BMS channels
+$(a_\ell)$, the \emph{convex mixture} $\sum_\ell p_\ell a_\ell$ selects branch $J = \ell$ with
+probability $p_\ell$ independently of $X$, passes $X$ through $a_J$, and outputs $(J, Y_J)$
+(or equivalently its scalar LLR $L$, as shown in Lemma~\ref{lem:degradation}).
+
+We write $a \degr b$ if $b$ is \emph{physically degraded} with respect to $a$ (equivalently,
+$a$ is \emph{upgraded} with respect to $b$), meaning that there exists a Markov kernel $W$
+such that $(X, Y_a, Y_b)$ forms a Markov chain $X \to Y_a \to Y_b$ with $Y_b \sim W(\cdot\mid Y_a)$
+and $Y_a, Y_b$ realizing $a, b$ respectively~\cite{RichardsonUrbanke08}. Two BMS channels are
+\emph{equivalent} if each is degraded with respect to the other.
+
+\begin{lemma}[Sufficiency, Mixtures, and Physical Degradation]\label{lem:degradation}
+Let $a, b, a', b'$ be BMS channels.
+\begin{enumerate}
+\item \emph{LLR sufficiency and lossless mixtures:} The scalar LLR $L$ is a sufficient
+statistic for $X$ from $Y$, so $Y$ and $L$ are equivalent BMS observations. Moreover, in any
+finite convex mixture $\sum_\ell p_\ell a_\ell$ with branch index $J$ and LLR $L$, we have
+$X \perp J \mid L$; hence revealing the branch index $J$ is lossless, the LLR distribution of
+the mixture is the convex combination of the component LLR distributions, and the functionals
+$H$, $B$, and $m_k$ ($k \ge 1$) are affine under convex mixtures.
+\item \emph{Monotonicity under degradation:} If $a \degr b$, then $H(a) \le H(b)$,
+$B(a) \le B(b)$, and $m_k(a) \ge m_k(b)$ for every integer $k \ge 1$.
+\item \emph{Preservation:} If $a \degr a'$ and $b \degr b'$, then $a * b \degr a' * b'$ and
+$a \boxtimes b \degr a' \boxtimes b'$. If $a_\ell \degr a_\ell'$ for all $\ell$, then
+$\sum_\ell p_\ell a_\ell \degr \sum_\ell p_\ell a_\ell'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For part~1, $\Prob(X=+1 \mid Y) = f_+(Y)/2 = (1 + e^{-L})^{-1}$ depends on $Y$ only through $L$,
+so $X \to L \to Y$ and $X \to Y \to L$ are both Markov chains. In a mixture with branch $J$,
+for every branch $\ell$ we have $\Prob(X=+1 \mid J=\ell, Y_\ell) = (1 + e^{-L})^{-1}$, which
+does not depend on $\ell$. Therefore $\Prob(X=+1 \mid J, L) = (1 + e^{-L})^{-1} = \Prob(X=+1 \mid L)$,
+showing $X \perp J \mid L$. Hence $(J, Y_J)$ and $L$ are mutually physically degraded, and
+taking expectations over $J$ yields affineness of $H$, $B$, and $m_k$.
+
+For part~2, let $X \to Y_a \to Y_b$ be a Markov chain. The data processing inequality yields
+$H(a) = H(X \mid Y_a) \le H(X \mid Y_b) = H(b)$. By the tower and Markov properties,
+$\E[X \mid Y_b] = \E[\E[X \mid Y_a] \mid Y_b]$. Since $u \mapsto u^{2k}$ is convex on $[-1,1]$
+for every $k \ge 1$, conditional Jensen's inequality gives
+\begin{equation}
+D_b^{2k} = (\E[X \mid Y_b])^{2k} \le \E\!\left[(\E[X \mid Y_a])^{2k} \mid Y_b\right] = \E[D_a^{2k} \mid Y_b],
+\end{equation}
+and taking expectations gives $m_k(b) \le m_k(a)$. Similarly, since $u \mapsto \sqrt{1-u^2}$ is
+concave on $[-1,1]$, conditional Jensen gives $B(b) = \E[\sqrt{1-(\E[X\mid Y_b])^2}] \ge
+\E[\sqrt{1-(\E[X\mid Y_a])^2}] = B(a)$.
+
+For part~3, given degrading kernels $W_a: Y_a \mapsto Y_{a'}$ and $W_b: Y_b \mapsto Y_{b'}$,
+applying $W_a$ and $W_b$ independently to the two coordinates degrades $(Y_a, Y_b)$ to
+$(Y_{a'}, Y_{b'})$ while preserving conditional independence given $X$ (for $*$) and given
+$(X_1, X_2)$ (for $\boxtimes$). For mixtures, applying the degrading kernel $W_\ell$
+conditionally on $J=\ell$ yields a degradation of the branch-revealed channels, hence also of
+their LLR distributions by part~1.
+\end{IEEEproof}
+
+\subsection{Uncoupled Irregular LDPC Ensembles and Density Evolution}
+An \emph{edge-perspective degree-distribution pair} $(\lambda, \rho)$ consists of two
+polynomials
+\begin{equation}
+\lambda(z) = \sum_{d=2}^{d_{v,\max}} \lambda_d z^{d-1}, \qquad
+\rho(z) = \sum_{d=2}^{d_{c,\max}} \rho_d z^{d-1},
+\end{equation}
+with finitely many nonzero nonnegative coefficients satisfying $\lambda(1) = \rho(1) = 1$.
+For any polynomial $f(z)$ we write $J(f) := \int_0^1 f(z)\,dz$. The \emph{design rate} and
+average node degrees of the uncoupled ensemble $\mathrm{LDPC}(n, \lambda, \rho)$ are
+\begin{equation}
+R(\lambda, \rho) := 1 - \frac{J(\rho)}{J(\lambda)}, \qquad
+d_v := \frac{1}{J(\lambda)}, \qquad d_c := \frac{1}{J(\rho)}.
+\end{equation}
+Given a BMS channel $c$, the \emph{sum-product BP density-evolution (DE)} recursion initializes
+$x_0 := c$ and defines, for every integer $t \ge 0$,
+\begin{equation}\label{eq:de-recursion}
+y_t := \sum_{j \ge 1} \rho_{j+1}\, x_t^{\boxtimes j}, \qquad
+x_{t+1} := \sum_{i \ge 1} \lambda_{i+1}\, (c * y_t^{*i}),
+\end{equation}
+where we follow the standard convention that $\rho_{j+1}$ is the fraction of edges incident to
+check nodes of degree $j+1$ (receiving $j$ incoming extrinsic variable messages) and
+$\lambda_{i+1}$ is the fraction of edges incident to variable nodes of degree $i+1$ (receiving
+$i$ incoming extrinsic check messages). By Lemma~\ref{lem:degradation}, the recursion
+\eqref{eq:de-recursion} is well-defined on equivalence classes of BMS channels (equivalently, on
+symmetric LLR distributions) and represents the exact message distributions in the locally
+tree-like limit of BP decoding~\cite{RichardsonUrbanke01,RichardsonUrbanke08}.
+
+We say that $(\lambda, \rho)$ \emph{decodes $c$ under BP density evolution} if
+$\lim_{t\to\infty} H(x_t) = 0$. This condition is equivalent to vanishing BP error probability
+$P_e(x_t) \to 0$ and to weak convergence of the LLR distribution of $x_t$ (given $X=+1$) to
+the point mass $\Delta_{+\infty}$ at $+\infty$: indeed, concavity of $h$ gives
+$2 P_e(x_t) = \E[1 - D_t] \le \E[h((1-D_t)/2)] = H(x_t)$; conversely, $P_e(x_t) \to 0$ implies
+$D_t \to 1$ in probability, whence $H(x_t) \to 0$ by bounded convergence and
+$\Prob(L_t \le M_0 \mid X=+1) \le P_e(x_t) + \Prob(D_t \le \tanh(M_0/2)) \to 0$ for every
+$M_0 > 0$.
+
+For the binary symmetric channel $\mathrm{BSC}(p)$ with crossover probability $p \in [0,1/2]$,
+the \emph{BP threshold} is
+\begin{equation}
+p_{\mathrm{BP}}(\lambda,\rho) := \sup\bigl\{p \in [0,1/2] : (\lambda,\rho) \text{ decodes } \mathrm{BSC}(p) \text{ under BP DE}\bigr\},
+\end{equation}
+and the Shannon threshold at rate $R \in (0,1)$ is $p_{\mathrm{Sh}}(R) := h^{-1}(1-R) \in (0,1/2)$.
+
+\subsection{Moment Series, Bhattacharyya Bounds, and Entropy-Gain Duality}
+The entire analysis rests on two elementary properties of BMS channels: the even-moment
+expansion of conditional entropy and the exact duality of the entropy-gain functional.
+
+\begin{lemma}[Entropy Series and Bhattacharyya Inequalities]\label{lem:series}
+For every BMS channel $a$,
+\begin{equation}\label{eq:entropy-series}
+1 - H(a) = \sum_{k=1}^{\infty} c_k\, m_k(a), \qquad
+c_k := \frac{1}{(\ln 2)\,2k(2k-1)}, \qquad \sum_{k=1}^{\infty} c_k = 1,
+\end{equation}
+and
+\begin{equation}\label{eq:bhatt-chain}
+H(a) \le B(a) \le \sqrt{1 - m(a)}.
+\end{equation}
+Moreover, for any two BMS channels $a$ and $b$,
+\begin{equation}\label{eq:mult-props}
+B(a * b) = B(a)\,B(b), \qquad m_k(a \boxtimes b) = m_k(a)\,m_k(b) \quad (k \ge 1).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For $d \in [0,1)$, differentiating $1 - h((1-d)/2)$ gives
+\begin{equation}
+\frac{d}{dd}\!\left[1 - h\!\left(\frac{1-d}{2}\right)\right]
+= \frac{1}{2\ln 2}\ln\frac{1+d}{1-d}
+= \frac{1}{\ln 2}\operatorname{atanh}(d)
+= \frac{1}{\ln 2}\sum_{k=1}^{\infty} \frac{d^{2k-1}}{2k-1}.
+\end{equation}
+Integrating term by term from $0$ to $d \in [0,1)$ yields
+$1 - h((1-d)/2) = \sum_{k=1}^\infty c_k d^{2k}$. Because
+$\sum_{k=1}^\infty \frac{1}{2k(2k-1)} = \sum_{k=1}^\infty (\frac{1}{2k-1} - \frac{1}{2k}) = \ln 2$,
+we have $\sum_{k=1}^\infty c_k = 1$, and the identity extends to $d=1$ by continuity.
+Taking expectations over $D \in [0,1]$ via the monotone convergence theorem gives
+\eqref{eq:entropy-series}.
+
+For \eqref{eq:bhatt-chain}, define $\phi(v) := h((1 - \sqrt{1-v^2})/2)$ for $v \in [0,1]$.
+Then $\phi(0)=0$, $\phi(1)=1$, and setting $d = \sqrt{1-v^2} \in (0,1)$ for $v \in (0,1)$
+gives $dd/dv = -v/d$, whence
+\begin{align}
+\phi'(v) &= \frac{v\operatorname{atanh} d}{d\ln 2}, \\
+\phi''(v) &= \frac{1}{\ln 2}\left[\frac{\operatorname{atanh} d}{d} - \frac{1-d^2}{d^3}\!\left(\frac{d}{1-d^2} - \operatorname{atanh} d\right)\right]
+= \frac{\operatorname{atanh} d - d}{d^3\ln 2} > 0.
+\end{align}
+Hence $\phi$ is convex on $[0,1]$, so $\phi(v) \le v$ for all $v \in [0,1]$. Substituting
+$v = \sqrt{1-D^2}$ and taking expectations gives $H(a) \le B(a)$. Concavity of $t \mapsto \sqrt{t}$
+and Jensen's inequality then yield $B(a) = \E[\sqrt{1-D^2}] \le \sqrt{1 - \E[D^2]} = \sqrt{1 - m(a)}$.
+
+For \eqref{eq:mult-props}, the product measure of independent observations yields
+\begin{equation}
+B(a*b) = \int \sqrt{d(P_+^{(a)}\otimes P_+^{(b)})\,d(P_-^{(a)}\otimes P_-^{(b)})} = B(a)\,B(b).
+\end{equation}
+For $a \boxtimes b$, let $X_1, X_2$ be independent uniform signs with outputs $Y_1, Y_2$.
+Independence gives $\E[X_1 X_2 \mid Y_1, Y_2] = \E[X_1 \mid Y_1]\E[X_2 \mid Y_2]$, so
+$D_{a\boxtimes b} = D_a D_b$ with $D_a \perp D_b$, whence
+$m_k(a\boxtimes b) = \E[D_a^{2k} D_b^{2k}] = m_k(a)m_k(b)$.
+\end{IEEEproof}
+
+\begin{definition}[Entropy-Gain Functional]\label{def:gain}
+For any two BMS channels $a$ and $b$, define the \emph{entropy gain} of observing $b$ in
+addition to $a$ by
+\begin{equation}
+G(a,b) := H(a) - H(a * b).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Entropy-Gain Duality, Expansion, and DE Monotonicity]\label{lem:gain}
+For all BMS channels $a$ and $b$,
+\begin{equation}\label{eq:gain-duality}
+G(a,b) = H(a \boxtimes b) - H(b) = \sum_{k=1}^{\infty} c_k \bigl(1 - m_k(a)\bigr)\,m_k(b).
+\end{equation}
+In particular:
+\begin{enumerate}
+\item $G(a,b) \ge 0$, and $G(\cdot,\cdot)$ is affine in convex mixtures in each argument
+separately.
+\item If $a_1 \degr a_2$ and $b_1 \degr b_2$, then $G(a_1, b) \le G(a_2, b)$ and
+$G(a, b_1) \ge G(a, b_2)$.
+\item Along any density-evolution recursion \eqref{eq:de-recursion}, we have
+$x_{t+1} \degr x_t$ and $y_{t+1} \degr y_t$ for all $t \ge 0$; hence $H(x_t)$ is nonincreasing
+and $m_k(x_t)$ is nondecreasing for every $k \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $X_1, X_2 \in \{-1,+1\}$ be independent uniform bits observed through independent BMS
+channels $a, b$ with outputs $Y_1, Y_2$, and set $S := X_1 X_2$. Since
+$(X_1, X_2) \leftrightarrow (S, X_1)$ is a bijection, the chain rule for entropy gives
+\begin{equation}
+H(a) + H(b) = H(X_1, X_2 \mid Y_1, Y_2) = H(S \mid Y_1, Y_2) + H(X_1 \mid S, Y_1, Y_2).
+\end{equation}
+By definition, $H(S \mid Y_1, Y_2) = H(a \boxtimes b)$. Conditioned on $S = s \in \{-1,+1\}$,
+we have $X_2 = s X_1$; by output symmetry of $b$ (applying the involution $\iota$ to $Y_2$
+when $s = -1$), $Y_2$ is conditionally distributed as an independent observation of $X_1$
+through $b$, so $H(X_1 \mid S=s, Y_1, Y_2) = H(a * b)$ for both $s \in \{-1,+1\}$. Thus
+$H(a) + H(b) = H(a \boxtimes b) + H(a * b)$ (cf.\ the entropy duality rule
+in~\cite[Ch.~4]{RichardsonUrbanke08}), yielding $G(a,b) = H(a \boxtimes b) - H(b)$.
+Substituting \eqref{eq:entropy-series} and \eqref{eq:mult-props} gives
+\begin{align}
+H(a \boxtimes b) - H(b)
+&= \bigl(1 - H(b)\bigr) - \bigl(1 - H(a \boxtimes b)\bigr) \nonumber\\
+&= \sum_{k=1}^{\infty} c_k m_k(b) - \sum_{k=1}^{\infty} c_k m_k(a) m_k(b)
+= \sum_{k=1}^{\infty} c_k \bigl(1 - m_k(a)\bigr) m_k(b).
+\end{align}
+Parts~1 and~2 follow immediately from \eqref{eq:gain-duality}, $0 \le m_k(\cdot) \le 1$, and
+Lemma~\ref{lem:degradation}.
+
+For part~3, at $t=0$ each branch $c * y_0^{*i}$ upgrades $c$ because discarding the $i$ check
+messages is a physical degradation; taking the convex mixture over $\lambda_{i+1}$ gives
+$x_1 \degr c = x_0$. Inductively, if $x_t \degr x_{t-1}$, then Lemma~\ref{lem:degradation}
+gives $x_t^{\boxtimes j} \degr x_{t-1}^{\boxtimes j}$ for every $j \ge 1$, hence
+$y_t \degr y_{t-1}$, hence $c * y_t^{*i} \degr c * y_{t-1}^{*i}$ for every $i \ge 1$, hence
+$x_{t+1} \degr x_t$. Monotonicity of $H(x_t)$ and $m_k(x_t)$ then follows from
+Lemma~\ref{lem:degradation}.
+\end{IEEEproof}
+
+\section{The Explicit Universal Family and Main Results}\label{sec:results}
+
+Fix a design rate $R \in (0,1)$, set $q := 1 - R \in (0,1)$, and fix an arbitrary integer
+$j_0 \ge 1$, which prescribes the minimum check-node degree $d_{c,\min} := j_0 + 1 \ge 2$
+(choosing $j_0 = 2$ eliminates degree-two check nodes entirely). Choose a fixed integer
+$K = K(q) \ge 2$ satisfying
+\begin{equation}\label{eq:K-cond}
+2^{1 - K/2} \le \frac{q}{2}, \qquad K c_1 \left(\frac{q}{4}\right)^2 \ge 1,
+\end{equation}
+where $c_1 = (2\ln 2)^{-1}$; explicitly,
+$K = \max\!\bigl\{2, \lceil 2\log_2(4/q)\rceil, \lceil 32(\ln 2)/q^2\rceil\bigr\}$ suffices
+(for $R = 1/2$, $K = 89$). Set the harmonic check-weight constant
+\begin{equation}\label{eq:C-def}
+C := \frac{2 j_0^2}{R^{j_0}}.
+\end{equation}
+For any integer $M > j_0$, write $M' := M - j_0 + 1 \ge 2$ and define the \emph{flat-plus-harmonic}
+check-degree distribution polynomial
+\begin{equation}\label{eq:rho-def}
+Z_M := \sum_{j=j_0}^{M} \left(1 + \frac{C}{j}\right), \qquad
+\rho^{(M)}(z) := \frac{1}{Z_M} \sum_{j=j_0}^{M} \left(1 + \frac{C}{j}\right) z^j.
+\end{equation}
+For any integer $N \ge 1$, define the \emph{shifted flat} variable-degree distribution
+polynomial
+\begin{equation}\label{eq:LN-def}
+L_N(z) := \frac{1}{N} \sum_{i=K}^{K+N-1} z^i.
+\end{equation}
+Observe that $\rho^{(M)}$ has minimum check degree $d_{c,\min} = j_0 + 1$ and $L_N$ has
+minimum variable degree $d_{v,\min} = K + 1 \ge 3$ (so $\lambda_2 = 0$, and for $j_0 \ge 2$
+we have $\lambda_2 = \rho_2 = 0$). For a mixing parameter $\theta \in [0,1]$, define the
+convex-mixed variable polynomial
+\begin{equation}\label{eq:lam-mix}
+\lambda_{N,\theta}(z) := (1 - \theta)\,L_N(z) + \theta\,L_{N+1}(z).
+\end{equation}
+
+\subsection{Proof Roadmap and Intuition}
+Why does pairing \eqref{eq:rho-def} with \eqref{eq:lam-mix} succeed universally across all BMS
+channels? Before stating our main theorems, we highlight the four interlocking ideas of the
+proof:
+\begin{enumerate}
+\item \emph{Check-side telescoping:} With flat check weights $1/Z$ alone, summing
+$c_k(1-r_k)r_k^j$ over $j = j_0, \dots, M$ telescopes to $c_k r_k^{j_0}(1 - r_k^{M'})$, which
+yields $(1 - r^{M'})(1 - j_0 H(x_t))$ and loses the term $j_0 H(x_t)(1 - r^{M'})$ when the
+channel is noisy ($H(x_t)$ bounded away from $0$). Adding the $O(1/j)$ harmonic weight
+$C/j$ repairs this loss across \emph{all} BMS channels at once: by Jensen's inequality
+$r_k \ge r^k$, the entire conditional entropy $H(x_t)$ is bounded by a harmonic series in the
+single moment $r = m(x_t)$, and truncating that series to $M'$ terms costs at most a factor of
+$1 - r^{M'}$. Consequently, the $k=1$ term of the harmonic part alone restores
+$j_0 H(x_t)(1 - r^{M'})$, giving $Z_M G(x_t, y_t) \ge 1 - r_t^{M'}$.
+
+\item \emph{Variable-side telescoping:} By linearity of $G(\cdot, y_t)$ and the definition
+$G(a_i, y_t) = H(a_i) - H(a_{i+1})$ with $a_i = c * y_t^{*i}$, the uniform variable block $L_N$
+telescopes to $G(x_{t+1}, y_t) = (H(a_K) - H(a_{K+N}))/N \le H(a_K)/N$. Bounding $H(a_K)$
+crudely by $H(c) \le s$ fails as $r_t \to 1$ because $1 - r_t^{M'}$ vanishes while $s/N$ does
+not. The fixed minimum degree shift $K \ge 2$ eliminates this gap: when $u_t = m(y_t) \ge 1/2$,
+multiplicativity of the Bhattacharyya parameter gives $H(a_K) \le (1-u_t)^{K/2} \le s(1-u_t)$;
+when $u_t < 1/2$, either $H(a_K) \le s(1-u_t)$ directly or each of the $K$ initial check
+observations drops the entropy by $\Omega(q^2 u_t)$, forcing $H(a_K) \le s - u_t \le s(1-u_t)$.
+In both cases $G(x_{t+1}, y_t) \le \frac{sM}{NM'}(1 - r_t^{M'})$.
+
+\item \emph{One-line Lyapunov descent via physical degradation:} Since $x_{t+1} \degr x_t$,
+we have $H(x_t * y_t) \ge H(x_{t+1} * y_t)$ with the \emph{same} check channel $y_t$, so
+\begin{equation*}
+H(x_t) - H(x_{t+1}) \ge G(x_t, y_t) - G(x_{t+1}, y_t)
+\ge \left(\frac{1}{Z_M} - \frac{sM}{N M'}\right)(1 - r_t^{M'}).
+\end{equation*}
+Whenever $N > s Z_M M / M'$, the prefactor is strictly positive, so summing over $t$ forces
+$r_t \to 1$ and $H(x_t) \to 0$.
+
+\item \emph{Exact rate matching:} Because $J(\rho^{(M)}) \sim (\ln M)/M$ and
+$J(L_N) \sim (\ln N)/N$, matching $J(\rho^{(M)})/J(\lambda) = q$ sets $N_M \sim q M \sim q Z_M$,
+so $N_M M'/(Z_M M) \to q = 1 - R$ as $M \to \infty$, overtaking every $s < 1 - R$.
+\end{enumerate}
+
+\subsection{Statements of Main Theorems}
+
+\begin{theorem}[Universal BMS Capacity Without Spatial Coupling or Degree-Two Nodes]\label{thm:universal}
+Fix any design rate $R \in (0,1)$, set $q := 1 - R$, fix any integer $j_0 \ge 1$ (minimum check
+degree $d_{c,\min} = j_0 + 1$), and fix $K = K(q) \ge 2$ satisfying \eqref{eq:K-cond}.
+\begin{enumerate}
+\item \emph{Universal decoding criterion:} Let $s \in [q/2, q)$, let $M > j_0$ and $N \ge 1$
+be integers, and let $\theta \in [0,1]$. If
+\begin{equation}\label{eq:descent-cond}
+N > s\, Z_M \frac{M}{M'},
+\end{equation}
+then the uncoupled irregular LDPC pair $(\lambda_{N,\theta}, \rho^{(M)})$ decodes
+\emph{every} BMS channel $c$ satisfying $H(c) \le s$ under sum-product BP density evolution.
+
+\item \emph{Exact-rate universal sequence:} There exists an integer
+$M_0 = M_0(R, j_0, K) > j_0$ such that for every $M \ge M_0$, there exist a unique integer
+$N_M \ge 1$ and a unique $\theta_M \in [0,1)$ such that $\lambda^{(M)} := \lambda_{N_M,\theta_M}$
+satisfies $R(\lambda^{(M)}, \rho^{(M)}) = R$ exactly. Every pair $(\lambda^{(M)}, \rho^{(M)})$
+has minimum variable degree $K+1 \ge 3$ ($\lambda_2^{(M)} = 0$) and minimum check degree
+$j_0 + 1$ ($\rho_2^{(M)} = 0$ whenever $j_0 \ge 2$), and its universal BMS BP entropy
+threshold
+\begin{align}
+H_{\mathrm{BP}}^{\mathrm{univ}}(\lambda, \rho)
+:= \sup\bigl\{s \in [0,1] :{}& (\lambda, \rho) \text{ decodes every BMS channel } c \nonumber\\
+&\text{with } H(c) \le s\bigr\}
+\end{align}
+satisfies
+\begin{equation}\label{eq:univ-limit}
+\lim_{M \to \infty} H_{\mathrm{BP}}^{\mathrm{univ}}\bigl(\lambda^{(M)}, \rho^{(M)}\bigr) = 1 - R.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Elementary BMS Density-Evolution Converse]\label{thm:converse}
+Let $(\lambda, \rho)$ be any uncoupled irregular LDPC degree-distribution pair of design rate
+$R(\lambda,\rho) \in (0,1)$, and let $c$ be any BMS channel. If $(\lambda,\rho)$ decodes $c$
+under sum-product BP density evolution, then
+\begin{equation}\label{eq:de-converse}
+H(c) \le 1 - R(\lambda,\rho).
+\end{equation}
+\end{theorem}
+
+Combining Theorems~\ref{thm:universal} and~\ref{thm:converse} resolves the BSC and general BMS
+BP capacity problem for uncoupled ensembles cleanly:
+
+\begin{corollary}[Exact BSC and BMS BP Threshold Supremum]\label{cor:bsc}
+For every design rate $R \in (0,1)$ and every prescribed pair of minimum degrees
+$d_{v,\min}^* \ge 2$ and $d_{c,\min}^* \ge 2$,
+\begin{align}
+\sup\bigl\{p_{\mathrm{BP}}(\lambda,\rho) : R(\lambda,\rho) = R\bigr\}
+&= \sup\bigl\{p_{\mathrm{BP}}(\lambda,\rho) : R(\lambda,\rho) = R,\;
+d_{v,\min} \ge d_{v,\min}^*,\; d_{c,\min} \ge d_{c,\min}^*\bigr\} \nonumber\\
+&= p_{\mathrm{Sh}}(R) = h^{-1}(1-R).
+\end{align}
+More generally, for every family $\{c_\eta\}$ of BMS channels spanning conditional entropies
+$(0, 1)$, including the BEC and the BIAWGN channel, the supremum over uncoupled
+degree-distribution pairs $(\lambda,\rho)$ of exact design rate $R$ of the BP entropy threshold
+\begin{equation*}
+H_{\mathrm{BP}}(\lambda,\rho; \{c_\eta\})
+:= \sup\bigl\{s \in (0,1) : (\lambda,\rho) \text{ decodes every } c_\eta \text{ with } H(c_\eta) \le s\bigr\}
+\end{equation*}
+equals $1 - R$.
+\end{corollary}
+
+Finally, we determine the exact asymptotic degree complexity of the sequence in
+Theorem~\ref{thm:universal}.
+
+\begin{proposition}[Exact Asymptotic Degree Scaling]\label{prop:scaling}
+Under the assumptions of Theorem~\ref{thm:universal}, define the strictly positive constant
+\begin{equation}\label{eq:A-const}
+A = A(R, j_0, K) := H_K - H_{j_0} + \frac{2 j_0}{R^{j_0}} - \ln(1 - R) > 0.
+\end{equation}
+Then the exact-rate sequence $(\lambda^{(M)}, \rho^{(M)})$ satisfies
+\begin{equation}\label{eq:ratio-asymp}
+\frac{N_M M'}{Z_M M} = q - \frac{q A}{\ln M} + O_{R, j_0, K}\!\left(\frac{1}{(\ln M)^2}\right)
+\qquad (M \to \infty).
+\end{equation}
+Consequently, the minimal truncation parameter
+$M_\varepsilon := \min\{M \ge M_0 : N_M > (q-\varepsilon) Z_M M / M'\}$
+satisfying the sufficient condition \eqref{eq:descent-cond} at entropy gap
+$\varepsilon := (1 - R) - s \in (0, q/2]$ scales as
+\begin{equation}\label{eq:deg-scaling}
+M_\varepsilon = \Theta_{R, j_0, K}\!\left(e^{q A / \varepsilon}\right), \qquad
+d_c(\rho^{(M_\varepsilon)}) = \Theta_{R, j_0, K}\!\left(\varepsilon\,e^{q A / \varepsilon}\right), \qquad
+d_v(\lambda^{(M_\varepsilon)}) = q\,d_c(\rho^{(M_\varepsilon)})
+\end{equation}
+as $\varepsilon \to 0^+$.
+\end{proposition}
+
+\section{Proofs of the Main Results}\label{sec:proofs}
+
+We break the proof of Theorem~\ref{thm:universal} and Proposition~\ref{prop:scaling} into four
+self-contained lemmas, followed by the proof of Theorem~\ref{thm:converse} and
+Corollary~\ref{cor:bsc}.
+
+\subsection{Check-Side and Variable-Side Telescoping Lemmas}
+
+\begin{lemma}[Harmonic Tail and Geometric Truncation]\label{lem:harmonic}
+Let $x$ be a BMS channel with $r := m(x) \in (0, 1)$. Then
+\begin{equation}\label{eq:H-harmonic}
+H(x) \le 2 c_1 (1 - r) \sum_{m=1}^{\infty} \frac{r^{m-1}}{m}.
+\end{equation}
+Moreover, for every integer $M' \ge 1$ and every $r \in (0,1)$,
+\begin{equation}\label{eq:geom-trunc}
+\sum_{m=1}^{M'} \frac{r^{m-1}}{m} \ge (1 - r^{M'}) \sum_{m=1}^{\infty} \frac{r^{m-1}}{m}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For every integer $k \ge 1$, convexity of $t \mapsto t^k$ on $[0,1]$ and Jensen's inequality
+yield $r_k := m_k(x) = \E[(D^2)^k] \ge (\E[D^2])^k = r^k$. By Lemma~\ref{lem:series} and
+Tonelli's theorem for nonnegative series,
+\begin{equation}
+H(x) = \sum_{k=1}^{\infty} c_k (1 - r_k)
+\le \sum_{k=1}^{\infty} c_k (1 - r^k)
+= (1 - r) \sum_{k=1}^{\infty} c_k \sum_{m=1}^{k} r^{m-1}
+= (1 - r) \sum_{m=1}^{\infty} r^{m-1} \sum_{k=m}^{\infty} c_k.
+\end{equation}
+For each integer $m \ge 1$, summing over all integers $n \ge 2m$ (which includes all even
+integers $2k$ with $k \ge m$) gives the telescoping upper bound
+\begin{equation}
+\sum_{k=m}^{\infty} c_k
+= \frac{1}{\ln 2}\sum_{k=m}^{\infty} \frac{1}{2k(2k-1)}
+\le \frac{1}{\ln 2}\sum_{n=2m}^{\infty} \frac{1}{n(n-1)}
+= \frac{1}{(\ln 2)(2m - 1)}
+\le \frac{1}{(\ln 2)\,m} = \frac{2 c_1}{m},
+\end{equation}
+since $2m - 1 \ge m$ for $m \ge 1$ and $2c_1 = (\ln 2)^{-1}$. Substituting this into the
+previous display yields \eqref{eq:H-harmonic}.
+
+For \eqref{eq:geom-trunc}, bound the finite sum below by replacing $1/m$ with $1/M'$, and
+bound the tail above by replacing $1/m$ with $1/(M'+1)$:
+\begin{align}
+r^{M'} \sum_{m=1}^{M'} \frac{r^{m-1}}{m}
+&\ge \frac{r^{M'}}{M'} \sum_{m=1}^{M'} r^{m-1}
+= \frac{r^{M'}(1 - r^{M'})}{M'(1 - r)} \nonumber\\
+&\ge \frac{1 - r^{M'}}{M' + 1} \sum_{m=M'+1}^{\infty} r^{m-1}
+\ge (1 - r^{M'}) \sum_{m=M'+1}^{\infty} \frac{r^{m-1}}{m}.
+\end{align}
+Adding $(1 - r^{M'})\sum_{m=1}^{M'} r^{m-1}/m$ to both sides yields \eqref{eq:geom-trunc}.
+\end{IEEEproof}
+
+\begin{lemma}[Check-Side Telescoping Lower Bound]\label{lem:check-bound}
+Fix $R \in (0,1)$, $j_0 \ge 1$, and $M > j_0$, and let $C$, $Z_M$, $\rho^{(M)}$, and $M'$ be
+defined by \eqref{eq:C-def}--\eqref{eq:rho-def}. Let $x$ be any BMS channel satisfying
+$H(x) \le 1 - R$, and set $y := \sum_{j=j_0}^{M} \rho_{j+1}^{(M)}\, x^{\boxtimes j}$ and
+$r := m(x)$. Then
+\begin{equation}\label{eq:check-lower}
+Z_M\, G(x, y) \ge 1 - r^{M'}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Put $r_k := m_k(x)$ for $k \ge 1$, so $r = r_1$. Because $D \in [0,1]$, we have
+$D^{2k} \le D^2$, hence $r_k \le r$ for all $k \ge 1$. By Lemma~\ref{lem:series},
+\begin{equation}
+1 - H(x) = \sum_{k=1}^{\infty} c_k r_k \le r \sum_{k=1}^{\infty} c_k = r,
+\end{equation}
+so $r \ge 1 - H(x) \ge R > 0$. If $r = 1$, then $1 - r^{M'} = 0$ and \eqref{eq:check-lower}
+holds trivially by Lemma~\ref{lem:gain}. Assume now that $R \le r < 1$.
+
+By Lemmas~\ref{lem:series} and~\ref{lem:gain}, $m_k(y) = \rho^{(M)}(r_k)$, so
+$Z_M G(x, y) = S_{\mathrm{unif}} + S_{\mathrm{harm}}$, where
+\begin{equation}
+S_{\mathrm{unif}} := \sum_{k=1}^{\infty} c_k (1 - r_k) \sum_{j=j_0}^{M} r_k^j, \qquad
+S_{\mathrm{harm}} := \sum_{k=1}^{\infty} c_k (1 - r_k) \sum_{j=j_0}^{M} \frac{C}{j}\, r_k^j.
+\end{equation}
+For the flat component $S_{\mathrm{unif}}$, exact geometric telescoping yields
+$(1 - r_k)\sum_{j=j_0}^{M} r_k^j = r_k^{j_0}(1 - r_k^{M'})$. Using $r_k \le r$ (so
+$1 - r_k^{M'} \ge 1 - r^{M'} > 0$) and the elementary inequality
+$1 - r_k^{j_0} = (1 - r_k)\sum_{\ell=0}^{j_0-1} r_k^\ell \le j_0(1 - r_k)$, we obtain
+\begin{align}
+S_{\mathrm{unif}}
+&= \sum_{k=1}^{\infty} c_k r_k^{j_0} (1 - r_k^{M'})
+\ge (1 - r^{M'}) \sum_{k=1}^{\infty} c_k r_k^{j_0} \nonumber\\
+&\ge (1 - r^{M'}) \sum_{k=1}^{\infty} c_k \bigl(1 - j_0(1 - r_k)\bigr)
+= (1 - r^{M'})\bigl(1 - j_0 H(x)\bigr). \label{eq:Sunif}
+\end{align}
+Notice that \eqref{eq:Sunif} holds regardless of the sign of $1 - j_0 H(x)$, since
+$1 - r^{M'} > 0$.
+
+For the harmonic component $S_{\mathrm{harm}}$, discarding all nonnegative terms $k \ge 2$
+retains the $k=1$ term alone. Re-indexing via $m = j - j_0 + 1 \in \{1,\dots,M'\}$ and noting
+that $j = m + j_0 - 1 \le j_0 m$ for all $m \ge 1$ and $j_0 \ge 1$, we obtain
+\begin{align}
+S_{\mathrm{harm}}
+&\ge c_1 (1 - r) \sum_{j=j_0}^{M} \frac{C}{j}\, r^j
+\ge \frac{C c_1 r^{j_0}}{j_0} (1 - r) \sum_{m=1}^{M'} \frac{r^{m-1}}{m} \nonumber\\
+&\ge \frac{C r^{j_0}}{2 j_0} (1 - r^{M'})\, 2 c_1 (1 - r) \sum_{m=1}^{\infty} \frac{r^{m-1}}{m}
+\ge \frac{C r^{j_0}}{2 j_0} (1 - r^{M'})\, H(x), \label{eq:Sharm}
+\end{align}
+where the third inequality applies \eqref{eq:geom-trunc} and the fourth applies
+\eqref{eq:H-harmonic}. Since $r \ge R$ and $C = 2 j_0^2 / R^{j_0}$, we have
+$C r^{j_0}/(2 j_0) \ge j_0$, so \eqref{eq:Sharm} gives
+$S_{\mathrm{harm}} \ge j_0 H(x)(1 - r^{M'})$. Adding this to \eqref{eq:Sunif} cancels the
+$j_0 H(x)(1 - r^{M'})$ terms and establishes \eqref{eq:check-lower}.
+\end{IEEEproof}
+
+\begin{lemma}[Variable-Side Contraction and Telescoping Upper Bound]\label{lem:var-bound}
+Fix $R \in (0,1)$, $q := 1 - R$, $j_0 \ge 1$, $M > j_0$, $N \ge 1$, $\theta \in [0,1]$, and
+$K \ge 2$ satisfying \eqref{eq:K-cond}. Let $s \in [q/2, q)$, let $c$ be any BMS channel with
+$H(c) \le s$, let $x$ be any BMS channel with $r := m(x)$, and set
+$y := \sum_{j=j_0}^M \rho_{j+1}^{(M)}\, x^{\boxtimes j}$ and
+$x' := \sum_{i \ge 1} (\lambda_{N,\theta})_{i+1}\, (c * y^{*i})$. Then
+\begin{equation}\label{eq:var-upper}
+G(x', y) \le \frac{s M}{N M'}(1 - r^{M'}).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Put $u := m(y) = \rho^{(M)}(r)$ and $a_i := c * y^{*i}$ for integers $i \ge 0$, so $a_0 = c$
+and $a_{i+1} = a_i * y$. We first show that
+\begin{equation}\label{eq:aK-bound}
+H(a_K) \le s(1 - u).
+\end{equation}
+Consider two cases:
+\begin{itemize}
+\item \emph{Case 1 ($u \ge 1/2$):} By Lemma~\ref{lem:series}, $B(c) \le 1$, and
+$B(y) \le \sqrt{1 - u}$, we have
+\begin{equation}
+H(a_K) \le B(a_K) = B(c)\, B(y)^K \le (1 - u)^{K/2}.
+\end{equation}
+Since $0 \le 1 - u \le 1/2$ and \eqref{eq:K-cond} with $q \in (0,1)$ implies $K > 4$ (so
+$K/2 - 1 > 0$), we have $(1 - u)^{K/2 - 1} \le 2^{1 - K/2} \le q/2 \le s$ by \eqref{eq:K-cond}.
+Multiplying by $1 - u \ge 0$ yields \eqref{eq:aK-bound} (including at $u = 1$, where both sides
+vanish).
+
+\item \emph{Case 2 ($u < 1/2$):} Suppose for contradiction that $H(a_K) > s(1 - u)$. Then
+$H(a_K) > s/2 \ge q/4$. Because $a_K \degr a_i$ for every $0 \le i < K$,
+Lemma~\ref{lem:degradation} gives $H(a_i) \ge H(a_K) > q/4$, and Lemma~\ref{lem:series} gives
+$1 - m(a_i) \ge H(a_i)^2 > (q/4)^2$. Retaining only the $k=1$ term in \eqref{eq:gain-duality},
+we obtain for every $0 \le i < K$:
+\begin{equation}
+H(a_i) - H(a_{i+1}) = G(a_i, y) \ge c_1 \bigl(1 - m(a_i)\bigr) u \ge c_1 \left(\frac{q}{4}\right)^2 u.
+\end{equation}
+Summing from $i = 0$ to $K - 1$ and invoking \eqref{eq:K-cond}, $H(a_0) = H(c) \le s < 1$, and
+$u \ge 0$ yields
+\begin{equation}
+H(a_K) \le H(c) - K c_1 \left(\frac{q}{4}\right)^2 u \le s - u = s(1 - u) - (1 - s) u \le s(1 - u),
+\end{equation}
+contradicting our assumption. Hence \eqref{eq:aK-bound} holds in both cases.
+\end{itemize}
+
+Next, evaluate $G(\cdot, y)$ on the shifted flat channel
+$x'_N := \frac{1}{N}\sum_{i=K}^{K+N-1} a_i$. By affineness of $G(\cdot, y)$ in its first
+argument (Lemma~\ref{lem:gain}) and Definition~\ref{def:gain},
+\begin{align}
+G(x'_N, y)
+&= \frac{1}{N} \sum_{i=K}^{K+N-1} G(a_i, y)
+= \frac{1}{N} \sum_{i=K}^{K+N-1} \bigl(H(a_i) - H(a_{i+1})\bigr) \nonumber\\
+&= \frac{H(a_K) - H(a_{K+N})}{N} \le \frac{H(a_K)}{N} \le \frac{s(1 - u)}{N}.
+\end{align}
+The same calculation for $L_{N+1}$ gives $G(x'_{N+1}, y) \le \frac{s(1-u)}{N+1} \le \frac{s(1-u)}{N}$.
+Taking the convex combination $x' = (1-\theta)x'_N + \theta x'_{N+1}$ preserves this upper
+bound: $G(x', y) \le \frac{s(1-u)}{N}$.
+
+Finally, since $r \in [0,1]$ and every exponent $j$ in $\rho^{(M)}$ satisfies $j \le M$, we
+have $u = \rho^{(M)}(r) \ge r^M$, so $1 - u \le 1 - r^M$. Moreover, for $r \in [0,1]$, the
+average $(1 - r^k)/k = (1 - r)\cdot \frac{1}{k}\sum_{\ell=0}^{k-1} r^\ell$ is nonincreasing in
+$k \ge 1$ because $r^\ell$ is nonincreasing in $\ell$. Since $M \ge M' \ge 1$, this yields
+\begin{equation}
+1 - u \le 1 - r^M \le \frac{M}{M'}(1 - r^{M'}),
+\end{equation}
+which establishes \eqref{eq:var-upper}.
+\end{IEEEproof}
+
+\subsection{Exact Rate Matching and Asymptotic Scaling}
+
+\begin{lemma}[Exact Rate Matching and Ratio Asymptotic]\label{lem:rate-match}
+Fix $R \in (0,1)$, $q := 1 - R$, $j_0 \ge 1$, and $K \ge 2$, and let $A > 0$ be defined by
+\eqref{eq:A-const}. There exists $M_0 = M_0(R, j_0, K) > j_0$ such that for every integer
+$M \ge M_0$, there exist a unique integer $N_M \ge 1$ and a unique $\theta_M \in [0,1)$ with
+$R(\lambda_{N_M, \theta_M}, \rho^{(M)}) = R$. Moreover, as $M \to \infty$,
+\begin{equation}\label{eq:lem-ratio}
+\frac{N_M M'}{Z_M M} = q - \frac{q A}{\ln M} + O_{R, j_0, K}\!\left(\frac{1}{(\ln M)^2}\right).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+First note that $A > 0$: indeed, $H_K \ge H_2 = 3/2 > 0$, $-\ln(1-R) > 0$, and
+$2 j_0 / R^{j_0} > 2 j_0 > j_0 \ge H_{j_0}$, so $A = H_K + (2j_0/R^{j_0} - H_{j_0}) - \ln q > 0$.
+
+Compute the integrals $J(\rho^{(M)})$ and $J(L_N)$ explicitly using
+$\frac{1}{j(j+1)} = \frac{1}{j} - \frac{1}{j+1}$:
+\begin{align}
+Z_M &= (M - j_0 + 1) + C(H_M - H_{j_0 - 1}) = M + O_{R,j_0}(\ln M), \label{eq:ZM-asymp} \\
+Z_M J(\rho^{(M)}) &= \sum_{j=j_0}^{M} \left(1 + \frac{C}{j}\right)\frac{1}{j+1}
+= (H_{M+1} - H_{j_0}) + C\!\left(\frac{1}{j_0} - \frac{1}{M+1}\right), \label{eq:Jrho-exact} \\
+J(L_N) &= \frac{1}{N}\sum_{i=K}^{K+N-1} \frac{1}{i+1} = \frac{H_{K+N} - H_K}{N}. \label{eq:JLN-exact}
+\end{align}
+Recall the Euler--Maclaurin expansion $H_n = \ln n + \gamma + O(1/n)$ as $n \to \infty$, where
+$\gamma$ is the Euler--Mascheroni constant. Hence
+\begin{equation}\label{eq:Jrho-asymp}
+J(\rho^{(M)}) = \frac{\ln M + \gamma - H_{j_0} + C/j_0 + O_{R,j_0}(1/M)}{Z_M}, \quad
+J(L_N) = \frac{\ln N + \gamma - H_K + O_K(1/N)}{N}.
+\end{equation}
+Because $J(L_N)$ is the Ces\`aro average of the strictly decreasing positive sequence
+$(K+1)^{-1}, (K+2)^{-1}, \dots$, the map $N \mapsto J(L_N)$ is strictly decreasing on
+$\mathbb{Z}_{\ge 1}$ with $J(L_1) = (K+1)^{-1}$ and $\lim_{N\to\infty} J(L_N) = 0$.
+Since $J(\rho^{(M)})/q > 0$ and $\lim_{M\to\infty} J(\rho^{(M)})/q = 0$, there exists
+$M_0 = M_0(R, j_0, K) > j_0$ such that $J(\rho^{(M)})/q \le J(L_1)$ for all $M \ge M_0$.
+For each $M \ge M_0$, strict monotonicity of $J(L_N)$ yields a unique integer $N_M \ge 1$ such
+that
+\begin{equation}\label{eq:bracket}
+J(L_{N_M + 1}) < \frac{J(\rho^{(M)})}{q} \le J(L_{N_M}).
+\end{equation}
+Setting $\theta_M := \frac{J(L_{N_M}) - J(\rho^{(M)})/q}{J(L_{N_M}) - J(L_{N_M+1})} \in [0,1)$
+gives $J(\lambda_{N_M,\theta_M}) = (1-\theta_M)J(L_{N_M}) + \theta_M J(L_{N_M+1}) = J(\rho^{(M)})/q$,
+which is equivalent to $R(\lambda_{N_M,\theta_M}, \rho^{(M)}) = 1 - q = R$ (and $\theta_M$ is
+unique because $J(L_{N_M}) > J(L_{N_M+1})$).
+
+To prove \eqref{eq:lem-ratio}, fix any constants $0 < b_- < q < b_+$. By \eqref{eq:ZM-asymp}
+and \eqref{eq:Jrho-asymp}, for every fixed $b > 0$ we have
+$J(\rho^{(M)}) / J(L_{\lfloor bM\rfloor}) \to b$ as $M \to \infty$. Hence for all large $M$,
+$J(L_{\lfloor b_+ M\rfloor}) < J(\rho^{(M)})/q < J(L_{\lfloor b_- M\rfloor})$, forcing
+$\lfloor b_- M\rfloor \le N_M < \lfloor b_+ M\rfloor$. As $b_- < q < b_+$ were arbitrary,
+$N_M / M \to q$ and hence $N_M = \Theta_{R,j_0,K}(M)$.
+
+Now note that $J(L_{N_M}) - J(L_{N_M+1}) \le \frac{J(L_{N_M})}{N_M+1} = O((\ln M)/M^2)$, so
+\eqref{eq:bracket} implies
+$J(L_{N_M}) = J(\rho^{(M)})/q + O((\ln M)/M^2)$. Multiplying by $N_M = \Theta(M)$, substituting
+\eqref{eq:Jrho-asymp}, and rearranging gives
+\begin{equation}\label{eq:NM-ZM-raw}
+\frac{N_M}{Z_M} = q \cdot \frac{\ln N_M + \gamma - H_K + O((\ln M)/M)}{\ln M + \gamma - H_{j_0} + C/j_0 + O(1/M)}.
+\end{equation}
+Since $N_M / M \to q$, we first obtain $\ln N_M = \ln M + \ln q + o(1)$, which plugged into
+\eqref{eq:NM-ZM-raw} gives $N_M / Z_M = q(1 + O(1/\ln M))$. Because $Z_M / M = 1 + O((\ln M)/M)$,
+it follows that $N_M / (q M) = 1 + O(1/\ln M)$ and therefore
+$\ln N_M = \ln M + \ln q + O(1/\ln M)$. Substituting this sharpened estimate back into
+\eqref{eq:NM-ZM-raw} and noting that
+$(\gamma - H_{j_0} + C/j_0) - (\ln q + \gamma - H_K) = H_K - H_{j_0} + C/j_0 - \ln q = A$
+(since $C/j_0 = 2j_0/R^{j_0}$), we obtain
+\begin{equation}
+\frac{N_M}{Z_M}
+= q\left(1 - \frac{A + O(1/\ln M)}{\ln M + \gamma - H_{j_0} + C/j_0 + O(1/M)}\right)
+= q - \frac{q A}{\ln M} + O_{R,j_0,K}\!\left(\frac{1}{(\ln M)^2}\right).
+\end{equation}
+Finally, $M'/M = 1 - (j_0 - 1)/M = 1 + O_{j_0}(1/M)$, so multiplying by $M'/M$ preserves the
+$O((\ln M)^{-2})$ error term and yields \eqref{eq:lem-ratio}.
+\end{IEEEproof}
+
+\subsection{Proofs of Theorem~\ref{thm:universal} and Proposition~\ref{prop:scaling}}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:universal}]
+For part~1, fix $s \in [q/2, q)$, integers $M > j_0$ and $N \ge 1$ satisfying
+\eqref{eq:descent-cond}, and $\theta \in [0,1]$, and let $c$ be any BMS channel with
+$H(c) \le s$. Run the BP density-evolution recursion \eqref{eq:de-recursion} for
+$(\lambda_{N,\theta}, \rho^{(M)})$ initialized at $x_0 = c$, and put $r_t := m(x_t)$.
+By Lemma~\ref{lem:gain}, $x_{t+1} \degr x_t$ for all $t \ge 0$, so
+$H(x_t) \le H(c) \le s < 1 - R$. Therefore Lemma~\ref{lem:check-bound} gives
+$G(x_t, y_t) \ge Z_M^{-1}(1 - r_t^{M'})$, while Lemma~\ref{lem:var-bound} gives
+$G(x_{t+1}, y_t) \le \frac{sM}{N M'}(1 - r_t^{M'})$.
+
+Furthermore, since $x_{t+1} \degr x_t$, Lemma~\ref{lem:degradation} gives
+$x_{t+1} * y_t \degr x_t * y_t$ with the \emph{same} check channel $y_t$, and hence
+$H(x_t * y_t) - H(x_{t+1} * y_t) \ge 0$. Rewriting the one-step entropy drop via
+Definition~\ref{def:gain} yields
+\begin{align}
+H(x_t) - H(x_{t+1})
+&= \bigl[G(x_t, y_t) - G(x_{t+1}, y_t)\bigr] + \bigl[H(x_t * y_t) - H(x_{t+1} * y_t)\bigr] \nonumber\\
+&\ge G(x_t, y_t) - G(x_{t+1}, y_t)
+\ge \delta\,(1 - r_t^{M'}), \label{eq:lyapunov}
+\end{align}
+where $\delta := Z_M^{-1} - s M / (N M') > 0$ by \eqref{eq:descent-cond}.
+Summing \eqref{eq:lyapunov} over $t = 0, 1, \dots, T-1$ gives
+\begin{equation}
+\delta \sum_{t=0}^{T-1} (1 - r_t^{M'}) \le H(x_0) - H(x_T) \le H(c) \le s.
+\end{equation}
+Since $1 - r_t^{M'} \ge 0$ for every $t$ and $\delta > 0$, the series
+$\sum_{t=0}^{\infty} (1 - r_t^{M'})$ converges. Consequently $\lim_{t\to\infty} r_t^{M'} = 1$,
+and because $M'$ is fixed, $\lim_{t\to\infty} r_t = 1$. By Lemma~\ref{lem:series},
+$0 \le H(x_t) \le \sqrt{1 - r_t} \to 0$, proving that $(\lambda_{N,\theta}, \rho^{(M)})$
+decodes $c$ under BP density evolution.
+
+For part~2, Lemma~\ref{lem:rate-match} yields $M_0 = M_0(R, j_0, K)$ and the unique exact-rate
+pairs $(\lambda^{(M)}, \rho^{(M)})$ for all $M \ge M_0$. By construction, every monomial in
+$\lambda^{(M)}$ has exponent at least $K \ge 2$ (minimum variable degree $K+1 \ge 3$, so
+$\lambda_2^{(M)} = 0$) and every monomial in $\rho^{(M)}$ has exponent at least $j_0$ (minimum
+check degree $j_0 + 1$, so $\rho_2^{(M)} = 0$ when $j_0 \ge 2$). By \eqref{eq:lem-ratio},
+$\lim_{M\to\infty} \frac{N_M M'}{Z_M M} = q = 1 - R$. For any $s \in [q/2, q)$, once $M$ is
+large enough that $\frac{N_M M'}{Z_M M} > s$, part~1 implies
+$H_{\mathrm{BP}}^{\mathrm{univ}}(\lambda^{(M)}, \rho^{(M)}) \ge s$. Thus
+$\liminf_{M\to\infty} H_{\mathrm{BP}}^{\mathrm{univ}}(\lambda^{(M)}, \rho^{(M)}) \ge 1 - R$.
+On the other hand, Theorem~\ref{thm:converse} (proved independently below) gives
+$H_{\mathrm{BP}}^{\mathrm{univ}}(\lambda^{(M)}, \rho^{(M)}) \le 1 - R$ for every $M \ge M_0$
+(since e.g.\ $\mathrm{BEC}(s)$ has conditional entropy $s$ for every $s \in (1-R, 1)$),
+establishing \eqref{eq:univ-limit}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:scaling}]
+We first verify that $\frac{N_M M'}{Z_M M} < q$ strictly for every $M \ge M_0$. Indeed, suppose
+for contradiction that $\frac{N_M M'}{Z_M M} \ge q$ for some fixed $M \ge M_0$. Then
+Theorem~\ref{thm:universal} part~1 implies that $(\lambda^{(M)}, \rho^{(M)})$ decodes
+$\mathrm{BEC}(s)$ for every $s \in [q/2, q)$. Along the BEC recursion
+$x_{t+1} = s\lambda^{(M)}(1 - \rho^{(M)}(1 - x_t))$ with $x_0 = s$, convergence $x_t \to 0$
+forces $s\lambda^{(M)}(1 - \rho^{(M)}(1 - x)) < x$ for all $x \in (0, s]$ (and trivially for
+$x \in (s, 1]$). Letting $s \uparrow q$ yields $q\lambda^{(M)}(1 - \rho^{(M)}(1 - x)) \le x$
+for all $x \in [0, 1]$, with strict inequality $q\lambda^{(M)}(1 - \rho^{(M)}(1 - x)) \le q < x$
+on $(q, 1)$. Because $(\rho^{(M)})'(1-x) > 0$ on $(0, 1)$, integrating against
+$(\rho^{(M)})'(1-x)\,dx$ over $[0,1]$ gives the contradiction
+\begin{align}
+J(\rho^{(M)})
+&= q J(\lambda^{(M)})
+= \int_0^1 q\lambda^{(M)}\bigl(1 - \rho^{(M)}(1-x)\bigr)(\rho^{(M)})'(1-x)\,dx \nonumber\\
+&< \int_0^1 x\,(\rho^{(M)})'(1-x)\,dx = J(\rho^{(M)}).
+\end{align}
+Hence $\frac{N_M M'}{Z_M M} < q$ for every $M \ge M_0$.
+
+The expansion \eqref{eq:ratio-asymp} is \eqref{eq:lem-ratio} in Lemma~\ref{lem:rate-match}.
+Thus there exist constants $B = B(R, j_0, K) > 0$ and $M_1 = M_1(R, j_0, K) > \max\{M_0, e^{2B/(qA)}\}$
+such that for all $M \ge M_1$,
+\begin{equation}
+q - \frac{q A}{\ln M} - \frac{B}{(\ln M)^2}
+\le \frac{N_M M'}{Z_M M}
+\le q - \frac{q A}{\ln M} + \frac{B}{(\ln M)^2}.
+\end{equation}
+Notice that $x \mapsto \frac{q A}{x} - \frac{B}{x^2}$ is strictly decreasing on
+$[\ln M_1, \infty)$ since $\ln M_1 > 2B/(qA)$, and that
+$\eta_1 := q - \max_{M_0 \le M < M_1} \frac{N_M M'}{Z_M M} > 0$ because the maximum is over a
+finite set of values strictly less than $q$. Setting $\ln M_\pm := \frac{q A}{\varepsilon} \pm c_0$
+with a constant $c_0 = c_0(R, j_0, K) > B / (q A)$, we have
+\begin{equation}
+\frac{q A}{\ln M_\pm} = \varepsilon \mp \frac{c_0}{q A}\,\varepsilon^2 + O(\varepsilon^3),
+\qquad \frac{B}{(\ln M_\pm)^2} = \frac{B}{(q A)^2}\,\varepsilon^2 + O(\varepsilon^3).
+\end{equation}
+Consequently, for all sufficiently small $\varepsilon \in (0, \eta_1)$ (with
+$\lfloor M_- \rfloor \ge M_1$), we have
+$\frac{qA}{\ln\lceil M_+ \rceil} + \frac{B}{(\ln\lceil M_+ \rceil)^2} \le \frac{qA}{\ln M_+} + \frac{B}{(\ln M_+)^2} < \varepsilon$,
+so \eqref{eq:descent-cond} holds at $M = \lceil M_+ \rceil$; conversely, \eqref{eq:descent-cond}
+fails for every $M \in [M_0, M_1)$ (since $\varepsilon < \eta_1$) and for every
+$M \in [M_1, \lfloor M_- \rfloor]$ (since
+$\frac{qA}{\ln M} - \frac{B}{(\ln M)^2} \ge \frac{qA}{\ln M_-} - \frac{B}{(\ln M_-)^2} > \varepsilon$).
+Hence $\lfloor M_- \rfloor < M_\varepsilon \le \lceil M_+ \rceil$, giving
+$\ln M_\varepsilon = \frac{q A}{\varepsilon} + O_{R,j_0,K}(1)$ and
+$M_\varepsilon = \Theta_{R, j_0, K}(e^{q A / \varepsilon})$. Finally, by
+\eqref{eq:ZM-asymp} and \eqref{eq:Jrho-asymp},
+\begin{equation}
+d_c(\rho^{(M_\varepsilon)}) = \frac{1}{J(\rho^{(M_\varepsilon)})}
+= \frac{Z_{M_\varepsilon}}{\ln M_\varepsilon + O(1)}
+= \Theta_{R, j_0, K}\!\left(\frac{M_\varepsilon}{\ln M_\varepsilon}\right)
+= \Theta_{R, j_0, K}\!\left(\varepsilon\, e^{q A / \varepsilon}\right),
+\end{equation}
+and exact rate matching $J(\rho^{(M_\varepsilon)})/J(\lambda^{(M_\varepsilon)}) = q$ gives
+$d_v(\lambda^{(M_\varepsilon)}) = q\,d_c(\rho^{(M_\varepsilon)})$.
+\end{IEEEproof}
+
+\subsection{Proofs of Theorem~\ref{thm:converse} and Corollary~\ref{cor:bsc}}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:converse}]
+Let $y_{-1}$ be the useless BMS channel ($m_k(y_{-1}) = 0$ for all $k \ge 1$, and
+$a * y_{-1} = a$ for all $a$). Along the DE recursion \eqref{eq:de-recursion} initialized at
+$x_0 = c$, set $r_{k,-1} := 0$ and $r_{k,t} := m_k(x_t)$ for $t \ge 0$ and $k \ge 1$.
+Define the node-perspective entropy functional
+\begin{equation}
+F(y) := \sum_{d \ge 2} \frac{\lambda_d}{d}\, H(c * y^{*d}),
+\end{equation}
+and observe that $F(y_{-1}) = H(c) \sum_{d\ge 2} \frac{\lambda_d}{d} = H(c) J(\lambda)$.
+
+For every $t \ge 0$, we have $y_t \degr y_{t-1}$ (for $t = 0$, every channel upgrades the
+useless channel $y_{-1}$; for $t \ge 1$, by Lemma~\ref{lem:gain}). Fix $t \ge 0$ and $d \ge 2$,
+and upgrade the $d$ copies of $y_{t-1}$ in $c * y_{t-1}^{*d}$ to $y_t$ one copy at a time:
+defining $a_{d,\ell} := c * y_{t-1}^{*(d-1-\ell)} * y_t^{*\ell}$ for $0 \le \ell \le d-1$, we
+have the exact telescoping identity
+\begin{align}
+H(c * y_{t-1}^{*d}) - H(c * y_t^{*d})
+&= \sum_{\ell=0}^{d-1} \bigl[H(a_{d,\ell} * y_{t-1}) - H(a_{d,\ell} * y_t)\bigr] \nonumber\\
+&= \sum_{\ell=0}^{d-1} \bigl[G(a_{d,\ell}, y_t) - G(a_{d,\ell}, y_{t-1})\bigr] \nonumber\\
+&= \sum_{\ell=0}^{d-1} \sum_{k=1}^{\infty} c_k \bigl(1 - m_k(a_{d,\ell})\bigr)\bigl(m_k(y_t) - m_k(y_{t-1})\bigr),
+\end{align}
+using Definition~\ref{def:gain} and \eqref{eq:gain-duality}. Since $y_t \degr y_{t-1}$,
+Lemma~\ref{lem:degradation} implies both $m_k(y_t) - m_k(y_{t-1}) \ge 0$ and
+$a_{d,\ell} \degr a_{d,0} = c * y_{t-1}^{*(d-1)}$ for every $\ell \in \{0,\dots,d-1\}$, so
+$1 - m_k(a_{d,\ell}) \le 1 - m_k(c * y_{t-1}^{*(d-1)})$. Summing over $\ell = 0, \dots, d-1$
+cancels the factor $1/d$ in $F$, giving
+\begin{equation}
+F(y_{t-1}) - F(y_t)
+\le \sum_{k=1}^{\infty} c_k \left[\sum_{d \ge 2} \lambda_d \bigl(1 - m_k(c * y_{t-1}^{*(d-1)})\bigr)\right]
+\bigl(m_k(y_t) - m_k(y_{t-1})\bigr).
+\end{equation}
+Observe that $\sum_{d\ge 2}\lambda_d m_k(c * y_{t-1}^{*(d-1)}) = m_k(x_t) = r_{k,t}$ for every
+$t \ge 0$ (at $t=0$, $c * y_{-1}^{*(d-1)} = c = x_0$; for $t \ge 1$, this is the definition of
+$x_t$ and affineness of $m_k$). Similarly, $m_k(y_t) = \rho(r_{k,t})$ for all $t \ge 0$, and
+$m_k(y_{-1}) = 0 = \rho(0) = \rho(r_{k,-1})$ because $\rho(z)$ has no constant term. Hence
+\begin{equation}\label{eq:F-step}
+F(y_{t-1}) - F(y_t) \le \sum_{k=1}^{\infty} c_k (1 - r_{k,t})\bigl[\rho(r_{k,t}) - \rho(r_{k,t-1})\bigr]
+\qquad (t \ge 0).
+\end{equation}
+Fix any integer $T \ge 0$ and sum \eqref{eq:F-step} from $t = 0$ to $T$. For each $k \ge 1$,
+we have $0 = r_{k,-1} \le r_{k,0} \le \dots \le r_{k,T} \le 1$. Because $z \mapsto 1 - z$ is
+nonincreasing and $\rho'(z) \ge 0$ on $[0,1]$, right-endpoint bounding and integration by parts
+(with $\rho(0) = 0$) yield
+\begin{align}
+\sum_{t=0}^{T} (1 - r_{k,t})\bigl[\rho(r_{k,t}) - \rho(r_{k,t-1})\bigr]
+&= \sum_{t=0}^{T} \int_{r_{k,t-1}}^{r_{k,t}} (1 - r_{k,t})\,\rho'(z)\,dz \nonumber\\
+&\le \sum_{t=0}^{T} \int_{r_{k,t-1}}^{r_{k,t}} (1 - z)\,\rho'(z)\,dz
+\le \int_0^1 (1 - z)\,\rho'(z)\,dz = J(\rho).
+\end{align}
+Weighting by $c_k$ and using $\sum_{k=1}^\infty c_k = 1$ gives
+\begin{equation}\label{eq:F-telescope}
+F(y_{-1}) - F(y_T) \le J(\rho) \qquad (\forall\, T \ge 0).
+\end{equation}
+Finally, suppose $(\lambda,\rho)$ decodes $c$, so $\lim_{T\to\infty} H(x_T) = 0$. For every $d$
+with $\lambda_d > 0$, we have $c * y_T^{*d} \degr c * y_T^{*(d-1)}$, so
+$0 \le H(c * y_T^{*d}) \le H(c * y_T^{*(d-1)}) \le \lambda_d^{-1} H(x_{T+1}) \to 0$.
+Because $\lambda$ has finitely many nonzero coefficients, $\lim_{T\to\infty} F(y_T) = 0$.
+Letting $T \to \infty$ in \eqref{eq:F-telescope} yields $H(c) J(\lambda) = F(y_{-1}) \le J(\rho)$,
+i.e., $H(c) \le J(\rho)/J(\lambda) = 1 - R(\lambda,\rho)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:bsc}]
+Fix $R \in (0,1)$ and prescribed minimum degrees $d_{v,\min}^* \ge 2$, $d_{c,\min}^* \ge 2$.
+By Theorem~\ref{thm:converse}, every uncoupled pair $(\lambda,\rho)$ of rate $R$ decoding
+$\mathrm{BSC}(p)$ satisfies $h(p) = H(\mathrm{BSC}(p)) \le 1 - R$, hence
+$p_{\mathrm{BP}}(\lambda,\rho) \le h^{-1}(1-R) = p_{\mathrm{Sh}}(R)$.
+Conversely, choose $j_0 := d_{c,\min}^* - 1 \ge 1$ and choose $K \ge \max\{2, d_{v,\min}^* - 1\}$
+satisfying \eqref{eq:K-cond}. By Theorem~\ref{thm:universal}, the exact-rate-$R$ sequence
+$(\lambda^{(M)}, \rho^{(M)})$ has minimum variable degree $K+1 \ge d_{v,\min}^*$ and minimum
+check degree $j_0 + 1 = d_{c,\min}^*$, and for every $s \in (0, 1-R)$ decodes $\mathrm{BSC}(p)$
+for all $p \le h^{-1}(s)$ once $M$ is sufficiently large. Thus
+$\liminf_{M\to\infty} p_{\mathrm{BP}}(\lambda^{(M)}, \rho^{(M)}) \ge h^{-1}(s)$ for all
+$s < 1 - R$; letting $s \uparrow 1 - R$ completes the proof for the BSC, and the identical
+argument applies to any BMS channel family spanning conditional entropies $(0,1)$.
+\end{IEEEproof}
+
+\section{Discussion and Numerical Corroboration}\label{sec:discussion}
+
+\subsection{Reconciliation with Classical Coding-Theory Obstructions}
+Because uncoupled irregular LDPC ensembles have long been viewed as falling short of universal
+BMS capacity under BP, it is illuminating to check how Theorem~\ref{thm:universal} reconciles
+with every established obstruction in the coding-theory literature:
+
+\begin{itemize}
+\item \emph{Stability condition and non-universality~\cite{RichardsonUrbanke08,LiuUrbanke21}:}
+The Richardson--Urbanke stability condition for BP decoding of a BMS channel $c$ requires
+$\lambda'(0)\rho'(1) B(c) < 1$~\cite{RichardsonUrbanke08}. Classical check-regular BEC
+capacity-achieving sequences have $\lambda_2 = \lambda'(0) > 0$ saturating
+$\lambda'(0)\rho'(1)\epsilon_{\mathrm{BEC}} = 1$; as shown by Liu and
+Urbanke~\cite{LiuUrbanke21}, such sequences cannot be universal because every non-erasure BMS
+channel of equal entropy $H(c) = \epsilon_{\mathrm{BEC}}$ satisfies $B(c) > H(c)$ (strictly
+by the strict convexity of $\phi$ in Lemma~\ref{lem:series}), immediately violating stability.
+In Theorem~\ref{thm:universal}, by contrast, $\lambda_2 = 0$, so $\lambda'(0)\rho'(1) = 0$ and
+the stability condition holds universally with maximal slack across \emph{all} BMS channels.
+
+\item \emph{Parity-check density lower bound~\cite{SasonUrbanke03}:} Sason and Urbanke proved
+that any sequence of binary linear block codes approaching capacity within multiplicative gap
+$\varepsilon$ on a BMS channel must have asymptotic parity-check density (and hence average
+degrees) growing at least as $\Omega(\log(1/\varepsilon))$. Proposition~\ref{prop:scaling} shows
+that our construction has average degrees scaling as $\Theta_{R,j_0,K}(\varepsilon\,e^{qA/\varepsilon})$,
+comfortably above the Sason--Urbanke floor.
+
+\item \emph{Area theorem and GEXIT matching~\cite{MeassonMontanariUrbanke05,MeassonMontanariUrbanke08,MeassonMontanariRichardsonUrbanke09}:}
+The matching condition states that approaching capacity under BP requires the variable-side
+and check-side GEXIT curves to match tightly across the entire decoding trajectory without
+crossing prematurely. Theorem~\ref{thm:converse} provides an elementary moment-series proof of
+the capacity barrier $H(c) \le 1 - R(\lambda,\rho)$, while our two-sided telescoping bounds
+in Lemmas~\ref{lem:check-bound} and~\ref{lem:var-bound} show precisely how the flat-plus-harmonic
+check profile and shifted flat variable profile achieve uniform matching across all noise
+levels and all BMS channel shapes simultaneously.
+
+\item \emph{Comparison with spatial coupling~\cite{KudekarRichardsonUrbanke11,KudekarRichardsonUrbanke13,KumarYoungMacrisPfister14}:}
+Spatial coupling remains vastly superior in degree complexity---achieving universal BMS
+capacity with regular degrees growing only logarithmically/polynomially in $1/\varepsilon$---whereas
+Theorem~\ref{thm:universal} establishes the complementary structural fact that spatial coupling
+is not theoretically required to reach universal BMS capacity under BP.
+\end{itemize}
+
+\subsection{Numerical Corroboration on BEC, BSC, and BIAWGN Channels}\label{sec:numerics}
+All analytical results in Sections~\ref{sec:results}--\ref{sec:proofs} are proved without any
+numerical assistance. As an independent sanity check and to illustrate the finite-$M$ behavior
+of the exact-rate construction, we evaluated the family $(\lambda^{(M)}, \rho^{(M)})$ at exact
+design rate $R = 1/2$ ($j_0 = 1$, Shannon entropy limit $1 - R = 0.500000$, BSC Shannon
+threshold $p_{\mathrm{Sh}}(0.5) = 0.110028$) using three independent numerical methods:
+\begin{enumerate}
+\item \emph{Exact BEC density evolution} (using $\ln(1-x)$ and $64$-node Gauss--Laguerre
+quadrature for the harmonic check tail) up to $M = 10^{100}$ at the exact theorem parameter
+$K = 89$ ($A(0.5, 1, 89) \approx 8.7646$).
+\item \emph{High-precision quantized FFT BSC density evolution} employing $O(\log N)$ binary
+doubling in the LLR domain and $O(\log M)$ binary doubling with composite Gauss--Legendre
+quadrature in the $U = -\ln D$ domain (cross-checked against brute-force $O(M+N)$ DE at
+$M=100, N=62, K=89, h(p)=0.49$ to five significant digits).
+\item \emph{Zero-approximation Monte Carlo population dynamics} ($P = 8000$ LLR samples,
+literal Tanner-tree sum-product updates) on both the BSC and the BIAWGN channel.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Numerical Corroboration at Exact Design Rate $R = 1/2$ ($j_0 = 1$, $h(p_{\mathrm{Sh}}) = 0.500000$, $p_{\mathrm{Sh}} = 0.110028$)}
+\label{tab:numerics}
+\begin{tabular}{@{}rrrrr@{\quad}rrrrr@{}}
+\toprule
+\multicolumn{5}{c}{Part A: Exact BEC DE ($K = 89$, Thm.~\ref{thm:universal})} &
+\multicolumn{5}{c}{Part B: Quantized FFT BSC vs.\ BEC DE ($K = 2$)} \\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+$M$ & $N/Z$ & $\epsilon_{\mathrm{BP}}^{\mathrm{BEC}}$ & $0.5 - \epsilon_{\mathrm{BP}}$ & $d_c$ &
+$M$ & $N/Z$ & $\epsilon_{\mathrm{BP}}^{\mathrm{BEC}}$ & $h(p_{\mathrm{BP}}^{\mathrm{BSC}})$ & $p_{\mathrm{BP}}^{\mathrm{BSC}}$ \\
+\midrule
+$10^4$    & $0.096622$ & $0.203199$ & $0.296801$ & $7.85\times 10^{2}$  & $10^2$ & $0.10766$ & $0.3133$ & $0.3026 \pm 0.0006$ & $0.0537$ \\
+$10^6$    & $0.225110$ & $0.247028$ & $0.252972$ & $5.75\times 10^{4}$  & $10^3$ & $0.21360$ & $0.3125$ & $0.3070 \pm 0.0006$ & $0.0548$ \\
+$10^8$    & $0.288268$ & $0.291450$ & $0.208550$ & $4.55\times 10^{6}$  & $10^4$ & $0.27353$ & $0.3131$ & $0.3149 \pm 0.0006$ & $0.0568$ \\
+$10^{10}$ & $0.327307$ & $0.327715$ & $0.172285$ & $3.76\times 10^{8}$  & $10^5$ & $0.31236$ & $0.3273$ & $0.3455 \pm 0.0006$ & $0.0645$ \\
+$10^{15}$ & $0.381478$ & $0.381480$ & $0.118520$ & $2.62\times 10^{13}$ & $10^6$ & $0.33959$ & $0.3451$ & $0.3750 \pm 0.0006$ & $0.0723$ \\
+$10^{20}$ & $0.409692$ & $0.409692$ & $0.090308$ & $2.01\times 10^{18}$ & $10^8$ & $0.37545$ & $0.3761$ & $0.4135 \pm 0.0006$ & $0.0831$ \\
+$10^{40}$ & $0.453691$ & $0.453691$ & $0.046309$ & $1.05\times 10^{38}$ & \multicolumn{5}{c}{\emph{BSC entropy threshold exceeds BEC for $M \ge 10^4$}} \\
+$10^{100}$& $0.481177$ & $0.481177$ & $0.018823$ & $4.28\times 10^{97}$ & \multicolumn{5}{c}{\emph{Both climb monotonically above $N/Z \to 0.5$}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:numerics} reports the numerical corroboration. Four features stand out:
+\begin{itemize}
+\item In Part~A ($K=89$), the exact rate-matched ratio $N/Z$ tracks the analytic prediction
+$q - qA/\ln M$ of Proposition~\ref{prop:scaling} closely (e.g., at $M = 10^{100}$,
+$0.5 - 0.5(8.7646)/(100\ln 10) = 0.480968$ versus exact $N/Z = 0.481177$), and the actual BEC
+threshold $\epsilon_{\mathrm{BP}}^{\mathrm{BEC}}$ sits strictly above $N/Z$ while converging
+tightly to it for large $M$.
+\item On the BSC at $K=89$ and exact rate $R=0.5$, FFT density evolution at
+$M = 10^6$ ($N/Z = 0.22511 > s = 0.220$, $\mathrm{BSC}(0.035235)$),
+$M = 10^8$ ($N/Z = 0.28827 > s = 0.280$, $\mathrm{BSC}(0.048502)$), and
+$M = 10^{10}$ ($N/Z = 0.32731 > s = 0.320$, $\mathrm{BSC}(0.058136)$) confirms that all four
+intermediate inequalities of the proof---$Z G(x_t,y_t) \ge 1 - r_t^M$,
+$H(a_K) \le s(1-u_t)$, $G(x_{t+1},y_t) \le \frac{s}{N}(1-r_t^M)$, and
+$H(x_t) - H(x_{t+1}) \ge (1/Z - s/N)(1 - r_t^M)$---hold strictly at every iteration, with
+$H(x_t)$ descending monotonically to $< 2\times 10^{-4}$ within $36$--$80$ iterations.
+\item In Part~B ($K=2$, exact rate $R=0.5$, where $p_{\mathrm{BP}}^{\mathrm{BSC}}$ reports the
+conservative lower endpoint of the $\pm 0.0006$ entropy bisection bracket), the BSC entropy
+threshold $h(p_{\mathrm{BP}}^{\mathrm{BSC}})$ not only climbs cleanly above $N/Z$, but for
+$M \ge 10^4$ actually \emph{exceeds} the BEC threshold $\epsilon_{\mathrm{BP}}^{\mathrm{BEC}}$
+(reaching $h(p_{\mathrm{BP}}^{\mathrm{BSC}}) \approx 0.4135$ versus
+$\epsilon_{\mathrm{BP}}^{\mathrm{BEC}} \approx 0.3761$ at $M = 10^8$).
+\item Independently, zero-approximation Monte Carlo population dynamics ($P = 8000$ LLRs) at
+$R=0.5, K=89, M=100, N=62 > 0.48 Z$ (testing part~1 of Theorem~\ref{thm:universal}) confirms
+convergence from $H = 0.48$ to $H = 0.00000$ (zero bit errors) in two iterations on both
+$\mathrm{BSC}(0.10350)$ and $\mathrm{BIAWGN}(\sigma = 0.94956)$, and at exact rate
+$R = 0.5, K = 2, M = 500, N = 99, \theta = 0.7865$ on $\mathrm{BSC}(0.05324)$ ($H = 0.30$)
+confirms monotone descent from $H = 0.30000$ to $H = 0.02403$ over $12$ iterations.
+\end{itemize}
+
+\begin{remark}[Verification Scope]
+All theorems and propositions in this manuscript are proved purely analytically without
+computer assistance; Table~\ref{tab:numerics} and the population-dynamics runs serve solely as
+independent numerical corroboration. Machine-checked formalization of the BMS channel algebra
+and Theorems~\ref{thm:universal}--\ref{thm:converse} in Lean~4 is underway; supplementary
+numerical scripts and verification artifacts are maintained at
+\url{https://github.com/gokhanmergen/agentic-information-theory}.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+We have proved that uncoupled single-edge-type irregular LDPC ensembles universally achieve
+capacity over the entire class of binary-input memoryless output-symmetric channels under
+belief propagation density evolution, even when degree-two variable and check nodes are
+excluded entirely. The proof relies only on elementary BMS channel algebra, physical
+degradation, and a two-sided telescoping comparison of the entropy-gain functional.
+
+Three natural open problems remain:
+\begin{enumerate}
+\item \emph{Optimal degree complexity of uncoupled BMS capacity-achieving ensembles:}
+Proposition~\ref{prop:scaling} yields average degrees growing exponentially in $1/\varepsilon$,
+whereas Sason and Urbanke's lower bound is $\Omega(\log(1/\varepsilon))$~\cite{SasonUrbanke03}.
+Determining the optimal degree scaling $d_{\mathrm{avg}}(\varepsilon)$ for uncoupled irregular
+LDPC ensembles on the BSC or universally over all BMS channels---in particular, whether
+polynomial or logarithmic scaling in $1/\varepsilon$ is attainable without spatial coupling---is
+wide open.
+\item \emph{Check-regular uncoupled ensembles on the BSC:} Our construction relies critically
+on heavy check-degree irregularity (the flat-plus-harmonic profile $\rho^{(M)}$) to achieve
+universal telescoping. Whether \emph{check-regular} uncoupled irregular LDPC ensembles can
+achieve BSC capacity under BP (even channel-specifically rather than universally) remains open.
+\item \emph{Finite-blocklength concentration and error floors:} Because every ensemble in
+Theorem~\ref{thm:universal} has minimum variable degree $K+1 \ge 3$ (no degree-two cycles),
+it is naturally protected against linear-size degree-two stopping sets. Quantifying finite-length
+block-error-rate concentration and scaling laws as $n \to \infty$ for fixed $M$---and
+determining how rapidly $n$ must grow with $M$---is a compelling direction for future work.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytical proofs in this
+draft were audited line by line and corroborated by independent numerical density-evolution and
+population-dynamics computations by independent AI agents; no separate human review was
+performed, and formal Lean~4 verification is pending.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

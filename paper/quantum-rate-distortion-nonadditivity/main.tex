@@ -1,0 +1,859 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact One-Copy Entanglement of Purification, Nonadditivity, and Unbounded Blocklength in Quantum Rate-Distortion},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum rate-distortion theory, entanglement of purification, nonadditivity, single-letterization, amplitude-damping channel, majorization}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\ketbra}[2]{|#1\rangle\langle#2|}
+\emergencystretch=1.5em
+
+\title{Exact One-Copy Entanglement of Purification, Nonadditivity, and Unbounded Blocklength in Quantum Rate--Distortion}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the scalar enclosures are validated by exact
+rational interval arithmetic and all analytical arguments were cross-checked by independent agents.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/quantum-rate-distortion-nonadditivity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Nonadditivity and Exact One-Copy Curves in Quantum Rate--Distortion}{Nonadditivity and Exact One-Copy Curves in Quantum Rate--Distortion}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The unassisted quantum rate--distortion function of a memoryless quantum source under average per-symbol entanglement-fidelity distortion is characterized by the regularized entanglement of purification, leaving open whether this limit single-letterizes or stabilizes at any finite blocklength, even for a single-qubit source. This paper resolves both questions negatively and establishes the first exact analytical evaluations of the channel-minimized one-copy entanglement of purification curve. For a qubit source with eigenvalues $p \ge 1/2$ and $1-p$, we prove that the one-copy cost equals the asymmetric amplitude-damping entropy curve $A(p,D)$ for every distortion $D \ge 0$ whenever $p \ge 3/5$, and on an explicit initial interval $0 \le D \le D_*(p)$ whenever $1/2 \le p < 3/5$, covering $D = 0.3$ for the maximally mixed qubit. At $p = 1/2$ and $D = 0.3$, this yields a certified two-copy separation exceeding $0.1625$ bits per qubit ($0.772178 < E_1 < 0.772179$ versus $E_2/2 < 0.609652$), preceded by a half-page standalone disproof via a first-weight compression bound. We further determine the exact bias threshold $p_* \in (0.915693, 0.915694)$ solving $p^2\ln(p/(1-p))=2$ that separates small-distortion time-sharing gains ($p < p_*$) from global convexity of the one-copy curve ($p \ge p_*$). Finally, a uniform $d$-dimensional near-Bell spectral-excess converse proves that for every finite blocklength $K$, the $K$-letter formula strictly exceeds the rate--distortion function at all distortions $0 < D \le 1/(64K2^K)$. We also document the minimum-output-entropy reformulation and numerical evidence of a high-distortion crossover from amplitude damping to isotropic states.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Entanglement of purification, nonadditivity, quantum lossy source coding, quantum rate--distortion theory, regularization, single-letterization.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{L}{ossy} compression of a memoryless quantum source---quantum rate--distortion theory---generalizes Schumacher's lossless quantum source coding theorem~\cite{Schumacher1995} by asking for the minimum number of qubits per source copy required to reconstruct a source state $\rho_A$ up to a prescribed average distortion $D$. Initiated by Barnum~\cite{Barnum2000} and developed by Devetak and Berger~\cite{DevetakBerger2002}, the operational coding theory was placed on a general foundation by Datta, Hsieh, and Wilde~\cite{DattaHsiehWilde2013}, Wilde, Datta, Hsieh, and Winter~\cite{WildeDattaHsiehWinter2013}, and Datta, Hsieh, Wilde, and Winter~\cite{DattaHsiehWildeWinter2013}; see also~\cite{KhanianWinter2022} for general mixed-state compression.
+
+Under the standard average per-symbol entanglement-fidelity distortion criterion, the behavior of the quantum rate--distortion function depends sharply on the available auxiliary resources:
+\begin{itemize}
+  \item With unlimited pre-shared entanglement, the entanglement-assisted rate--distortion function admits a clean single-letter formula, $R_{Q,\mathrm{ea}}(\rho_A, D) = \frac{1}{2}\min_{\calN} I(R;B)$, minimized over channels $\calN : A \to B$ meeting the single-letter distortion constraint~\cite{DattaHsiehWilde2013}.
+  \item With an unlimited classical side channel, the rate--distortion function is characterized by the regularized entanglement of formation~\cite{WildeDattaHsiehWinter2013}, extending the isotropic-qubit evaluation of Devetak and Berger~\cite{DevetakBerger2002}; quantum-to-classical rate--distortion coding admits a closely related measurement-based characterization~\cite{DattaHsiehWildeWinter2013}.
+  \item In the \emph{unassisted} setting, Barnum~\cite{Barnum2000} conjectured that $R_Q(\rho_A, D)$ equals the minimum coherent information $\min_{\calN} I_c(R\rangle B)$. Datta, Hsieh, and Wilde~\cite{DattaHsiehWilde2013} disproved this conjecture---showing that coherent information is only a strictly loose lower bound---and proved that the unassisted quantum rate--distortion function equals the regularized entanglement of purification:
+  \begin{equation}\label{eq:rq-reg}
+    R_Q(\rho_A, D) = \lim_{n \to \infty} \frac{1}{n} E_p^{(n)}(\rho_A^{\otimes n}, D),
+  \end{equation}
+  where $E_p$ is the entanglement of purification introduced by Terhal, Horodecki, Leung, and DiVincenzo~\cite{TerhalEtAl2002}, and $E_p^{(n)}$ minimizes $E_p$ over all $n$-copy channels $\calN_n$ meeting the average per-symbol distortion constraint.
+\end{itemize}
+
+Whether the regularization in~\eqref{eq:rq-reg} is genuinely necessary---that is, whether $R_Q(\rho_A, D) = E_p^{(1)}(\rho_A, D)$, or whether $R_Q(\rho_A, D) = \frac{1}{K} E_p^{(K)}(\rho_A^{\otimes K}, D)$ for some fixed finite blocklength $K$---has remained a central open question since~\cite{DattaHsiehWilde2013,WildeDattaHsiehWinter2013}, even for the simplest single-qubit sources $\rho_p = \diag(p, 1-p)$.
+
+\subsection{Quantitative Positioning Against Prior Literature}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Quantitative Comparison of Prior Unassisted Quantum Rate--Distortion Results and This Work}
+\label{tab:positioning}
+\begin{tabular}{@{}p{3.6cm}p{2.3cm}p{4.9cm}p{4.3cm}@{}}
+\toprule
+Reference & Object / Source & Result / Limitation & Comparison with This Work \\
+\midrule
+Barnum (2000)~\cite{Barnum2000} & General $\rho_A$ & Conjectured $R_Q = \min I_c(R\rangle B)$ & Loose lower bound~\cite{DattaHsiehWilde2013} \\
+Terhal et al.\ (2002)~\cite{TerhalEtAl2002} & Fixed $\omega_{RB}$ & Defined $E_p$; finite-dim.\ attainment & No channel minimization \\
+Chen--Winter (2012)~\cite{ChenWinter2012} & Fixed Werner state & Numerical evidence $E_p^\infty < E_p$ & Fixed state; not optimal over $\calN$ \\
+Datta--Hsieh--Wilde (2013)~\cite{DattaHsiehWilde2013} & General $\rho_A$ & $R_Q = \lim \frac{1}{n} E_p^{(n)}$; $R_{Q,\mathrm{ea}}$ single-letter & Single-letterization of $R_Q$ open \\
+Wilde et al.\ (2013)~\cite{WildeDattaHsiehWinter2013} & Qubit $I/2$ & Remark~5 asserts non-convexity; Fig.~2 isotropic & Unproved for $\min_{\calN} E_p$; AD beats iso. \\
+\midrule
+\textbf{Theorem~\ref{thm:short-disproof}} & Qubit $p=1/2$, $D=0.3$ & $E_1 > 0.634 > 0.609652 > E_2/2 \ge R_Q$ & Half-page standalone disproof \\
+\textbf{Theorem~\ref{thm:exact-e1} \& Cor.~\ref{cor:two-copy-gap}} & Qubit $\rho_p$ & Exact $E_1(p,D) = A(p,D)$; $0.1625$-bit gap & First exact $E_p^{(1)}$ curve \\
+\textbf{Theorem~\ref{thm:bias-threshold}} & Qubit $\rho_p$ & Exact convexity threshold $p_* \in (0.915693, 0.915694)$ & Dichotomy for time-sharing gains \\
+\textbf{Theorems~\ref{thm:near-bell} \&~\ref{thm:no-fixed-K}} & $d$-dim.\ \& $I/2$ & $E_p(\omega) \ge \log_2 d - O_d(\epsilon^2)$; no fixed $K$ & Rules out every $\frac{1}{K}E_p^{(K)}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four concrete questions clarify where this work advances the state of the art (summarized in Table~\ref{tab:positioning}):
+
+\emph{1) Strongest existing results:} Datta, Hsieh, and Wilde~\cite{DattaHsiehWilde2013} proved the regularized coding theorem~\eqref{eq:rq-reg}, established $R_Q(\rho_A, D) \ge R_{Q,\mathrm{ea}}(\rho_A, D)$, and showed that coherent information fails to achieve $R_Q$. Wilde, Datta, Hsieh, and Winter~\cite{WildeDattaHsiehWinter2013} proved that $D \mapsto R_Q(\rho_A, D)$ is convex by time-sharing, established tight single-letter bounds for the isotropic qubit source with classical assistance (via~\cite{DevetakBerger2002}), and evaluated numerical upper bounds on $E_p$ of isotropic (depolarizing-channel) states in~\cite[Fig.~2]{WildeDattaHsiehWinter2013}. In~\cite[Remark~5]{WildeDattaHsiehWinter2013}, they asserted that the finite-blocklength quantity $\frac{1}{k} E_p^{(k)}$ is non-convex in $D$ because $E_p(\omega)$ is not convex in $\omega$, and Chen and Winter~\cite{ChenWinter2012} gave numerical evidence that $E_p$ is non-additive on fixed two-qubit Werner states.
+
+\emph{2) Technical barrier preventing prior methods:} Neither fixed-state nonadditivity of $E_p$ nor non-convexity of $\omega \mapsto E_p(\omega)$ implies nonadditivity or non-convexity of the \emph{channel-minimized} function $D \mapsto E_p^{(1)}(\rho_A, D)$. A pointwise minimum of non-convex functions can be convex---indeed, Theorem~\ref{thm:bias-threshold} proves that $E_1(p, \cdot)$ \emph{is} globally convex for every qubit bias $p \ge p_* \approx 0.915694$---and a non-additive fixed state need not minimize $E_p$ under a distortion constraint. Furthermore, every standard entropic lower bound on $E_p$ (quantum mutual information, squashed entanglement, or coherent information) tensorizes and lower-bounds $R_Q$ itself, so it can never separate $E_p^{(1)}$ from $R_Q$. Conversely, twirling symmetrization fails because $E_p$ is non-convex; as we show, the true one-copy optimizer at small and moderate distortions is the non-unital, $SU(2)$-symmetry-breaking amplitude-damping channel, which strictly outperforms depolarizing channels.
+
+\emph{3) New conceptual and analytical ingredients:} We introduce two complementary \emph{fixed-reference purification-matrix converses} that hold uniformly over arbitrary finite purifying dimensions and exploit the fixed marginal constraint $\Tr_X(MM^\dagger) = \rho_R$ in an inherently non-tensorizing way:
+\begin{itemize}
+  \item \emph{Weighted Cauchy and second-singular-value compression (Section~\ref{sec:exact-e1}):} Contracting any purification matrix $M$ across $RX : BY$ against the source purification yields a comparison operator $S = I_2 \otimes C$ whose top singular value $\sqrt{t}$ has multiplicity at least two. Combined with the fixed-reference block-compression bound $\lambda \|(I_R \otimes \bra{x}) u\|^2 \le p$, a weighted Cauchy inequality and exact multiplicity-two remainder identity $\sigma_1(S(I - vv^\dagger)) = \sqrt{t}$ produce sharp lower bounds on the purification entropy matching the asymmetric amplitude-damping curve $A(p, D)$ exactly.
+  \item \emph{Uniform $d$-dimensional near-Bell excess bound (Section~\ref{sec:fixed-K}):} Orthogonal projection of $M$ onto the maximally entangled vector $\ket{\Phi_d}$ controls the total spectral excess $\sum_i (\lambda_i - 1/d)_+$ above the uniform weight $1/d$ uniformly over all ancillary dimensions. Majorization and Schur concavity then force the entropy drop below $\log_2 d$ to be quadratic ($O_d(\epsilon^2)$), whereas simple replacement time-sharing achieves a linear rate reduction $R_Q(I/2, D) \le 1 - \frac{4}{3}D$. Lifting to $d = 2^k$ via commuting local Bell projectors rules out every fixed $K$-letter expression $\frac{1}{K} E_p^{(K)}$ simultaneously, even under arbitrary correlated $K$-copy channels and entangled purifications.
+\end{itemize}
+
+\emph{4) Sharpness and remaining open questions:} Theorem~\ref{thm:exact-e1} is \emph{exact} on its entire domain (matching the amplitude-damping upper bound with zero slack), Theorem~\ref{thm:bias-threshold} locates the exact bias threshold $p_*$ for single-letter non-convexity, and Corollary~\ref{cor:small-D} captures the exact leading $O(D^2)$ asymptotics of $E_1(\frac{1}{2}, D)$. Three natural questions remain open and are stated explicitly in Section~\ref{sec:numerics-open}: (i) whether $R_Q(\rho_A, D)$ equals the lower convex envelope $\conv(E_p^{(1)})(\rho_A, D)$, (ii) whether correlated multi-letter channels beat $E_1(p, D)$ when $p \ge p_*$, and (iii) the exact value of $E_1(p, D)$ in the high-distortion crossover regime $D \in (D_*(p), 1-p^2)$ for $1/2 \le p < 3/5$.
+
+\subsection{Summary of Main Contributions}
+
+For a single-qubit source $\rho_p = \diag(p, 1-p)$ with $p \in [1/2, 1)$ and $r \coloneqq 1-p$, write $E_k(p, D) \coloneqq E_p^{(k)}(\rho_p^{\otimes k}, D)$ (measured in bits) and define the amplitude-damping curve
+\begin{equation}\label{eq:ad-def}
+  A(p, D) \coloneqq
+  \begin{cases}
+    h\!\left(\dfrac{(\sqrt{1-D} - p)^2}{1-p}\right), & 0 \le D \le 1-p^2, \\[1.6ex]
+    0, & D > 1-p^2,
+  \end{cases}
+\end{equation}
+where $h(x) = -x\log_2 x - (1-x)\log_2(1-x)$ is the binary entropy in bits. Our main results are:
+\begin{enumerate}
+  \item \emph{Structural reformulation and zero-rate threshold (Propositions~\ref{prop:moe}--\ref{prop:ad-and-trivial}):} For every finite-dimensional source $\rho_A$, $E_p^{(1)}(\rho_A, D)$ equals a minimum output entropy over CPTP extensions $\calK : A \to BB'$; both $R_Q$ and $E_p^{(1)}$ vanish if and only if $D \ge 1 - \lambda_{\max}(\rho_A)^2$; and any single-letter purifier for $I/2$ with trivial receiver ancilla satisfies $S(\calN(I/2)) \ge h(\frac{1}{2}+D) \ge 1 - 4D^2$, already separating trivial-ancilla single-letter codes from $R_Q \le 1 - \frac{4}{3}D$ on $(0, 1/3)$.
+  \item \emph{Half-page standalone disproof (Theorem~\ref{thm:short-disproof}):} Stopping at the elementary first-weight bound of Lemma~\ref{lem:first-weight} already yields $E_1(\frac{1}{2}, 0.3) \ge h(4/25) > 0.634 > 0.609652 > \frac{1}{2} E_2(\frac{1}{2}, 0.3) \ge R_Q(\frac{1}{2}, 0.3)$, disproving $R_Q = E_p^{(1)}$ in half a page.
+  \item \emph{Exact one-copy curve and $0.1625$-bit two-copy separation (Theorem~\ref{thm:exact-e1} and Corollary~\ref{cor:two-copy-gap}):} $E_1(p, D) = A(p, D)$ holds for all $D \ge 0$ when $p \ge 3/5$, and for all $0 \le D \le D_*(p) \coloneqq 1 - (p + \sqrt{r Q(p)})^2$ when $1/2 \le p < 3/5$, where $Q(p) = \frac{4}{25}(2 - \frac{25p}{21})$. At $p = 1/2$, $D_*(1/2) > 0.302386 > 0.3$, giving the exact certified separation
+  \begin{equation}\label{eq:intro-gap}
+    R_Q\!\left(\tfrac{1}{2}, 0.3\right) \le \frac{1}{2} E_2\!\left(\tfrac{1}{2}, 0.3\right) < 0.609652 < 0.772178 < E_1\!\left(\tfrac{1}{2}, 0.3\right) < 0.772179,
+  \end{equation}
+  a rate saving exceeding $0.162526$ bits per qubit (over $21\%$ relative reduction).
+  \item \emph{Exact bias phase transition for time-sharing (Theorem~\ref{thm:bias-threshold}):} Letting $p_*$ denote the unique root of $p^2\ln(p/(1-p)) = 2$ in $(1/2, 1)$ (satisfying $0.915693 < p_* < 0.915694$), every qubit source with $p \in [1/2, p_*)$ admits strict two-copy time-sharing gains $E_2(p, D)/2 < E_1(p, D)$ for all sufficiently small $D > 0$, whereas for all $p \in [p_*, 1)$ the exact one-copy curve $D \mapsto E_1(p, D) = A(p, D)$ is globally convex on $[0, \infty)$.
+  \item \emph{Uniform $d$-dimensional near-Bell converse and no fixed-$K$ formula (Theorems~\ref{thm:near-bell} and~\ref{thm:no-fixed-K}):} Every state $\omega_{RB}$ on $\mathbb{C}^d \otimes \mathbb{C}^d$ with $\omega_R = I_d/d$ and $\bra{\Phi_d}\omega_{RB}\ket{\Phi_d} \ge 1 - \epsilon$ ($d\epsilon \le 1/64$) satisfies $E_p(\omega_{RB}) \ge \log_2 d - \frac{d\tau^2}{(1-d^2\tau^2)\ln 2}$ with $\tau = \epsilon/(1-\sqrt{2\sqrt{d\epsilon}})^2$. Consequently, for every finite $K \ge 1$ and every $0 < D \le \frac{1}{64 K 2^K}$,
+  \begin{equation*}
+    R_Q\!\left(\tfrac{1}{2}, D\right) \le 1 - \frac{4}{3}D < 1 - \frac{64}{255\ln 2} D \le \min_{1 \le k \le K} \frac{1}{k} E_k\!\left(\tfrac{1}{2}, D\right),
+  \end{equation*}
+  ruling out every fixed $K$-letter entanglement-of-purification formula uniformly in $D$.
+  \item \emph{Numerical landscape and high-distortion crossover (Section~\ref{sec:numerics-open}):} Unconstrained numerical optimization of the minimum-output-entropy form matches $A(p, D)$ to $10^{-9}$ for $p=1/2, D \le 0.5$, but crosses over to isotropic-state values strictly below $A(\frac{1}{2}, D)$ for $D \ge 0.6$.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes definitions, the minimum-output-entropy reformulation, time-sharing convexity, the zero-rate threshold, and amplitude-damping achievability. Section~\ref{sec:exact-e1} develops the fixed-reference spectral converse, giving the half-page disproof (Theorem~\ref{thm:short-disproof}), the exact one-copy curve (Theorem~\ref{thm:exact-e1}), and the $0.1625$-bit two-copy separation (Corollary~\ref{cor:two-copy-gap}). Section~\ref{sec:bias-threshold} proves the exact source-bias phase transition $p_*$ (Theorem~\ref{thm:bias-threshold}). Section~\ref{sec:fixed-K} proves the uniform $d$-dimensional near-Bell excess bound (Theorem~\ref{thm:near-bell}), exact small-$D$ asymptotics (Corollary~\ref{cor:small-D}), and impossibility of fixed-$K$ formulas (Theorem~\ref{thm:no-fixed-K}). Section~\ref{sec:numerics-open} presents the numerical landscape, high-distortion crossover, verification remark, and open problems. Routine exact rational scalar checks are collected in Appendix~\ref{app:rational-checks}.
+
+\section{Preliminaries and Structural Reformulations}\label{sec:prelim}
+
+Throughout this paper, all Hilbert spaces are finite-dimensional, all quantum channels are completely positive trace-preserving (CPTP) linear maps, and all entropies are measured in bits (base-$2$ logarithms $\log_2$, with $\ln$ reserved for natural logarithms). The von Neumann entropy of a density operator $\sigma$ is $S(\sigma) = -\Tr(\sigma \log_2 \sigma)$, the Shannon entropy of a discrete probability vector $\bm{\lambda}$ is $H(\bm{\lambda}) = -\sum_i \lambda_i \log_2 \lambda_i$, and the binary entropy is $h(x) = -x\log_2 x - (1-x)\log_2(1-x)$ for $x \in [0, 1]$ with $0\log_2 0 = 0$. For matrices $X, Y$ of identical dimensions, $\langle X, Y \rangle \coloneqq \Tr(X^\dagger Y)$ denotes the Hilbert--Schmidt inner product, $\|X\|_F = \sqrt{\Tr(X^\dagger X)}$ the Frobenius norm, $\|X\|_\op$ the operator norm (largest singular value), and $\|X\|_1 = \Tr\sqrt{X^\dagger X}$ the trace norm. We write $x_+ \coloneqq \max\{x, 0\}$.
+
+\subsection{Quantum Rate--Distortion and Entanglement of Purification}
+
+Let $\rho_A$ be a density operator on $\calH_A$ with canonical purification $\ket{\psi^\rho}_{RA} \in \calH_R \otimes \calH_A$ (so $\Tr_R \ketbra{\psi^\rho}{\psi^\rho} = \rho_A$). For a quantum channel $\calN : \calL(\calH_A) \to \calL(\calH_B)$ with $\calH_B \cong \calH_A$, the \emph{entanglement fidelity}~\cite{Schumacher1995,Barnum2000} is
+\begin{equation*}
+  F_e(\rho_A, \calN) \coloneqq \bra{\psi^\rho} (\id_R \otimes \calN)\bigl(\ketbra{\psi^\rho}{\psi^\rho}_{RA}\bigr) \ket{\psi^\rho},
+\end{equation*}
+and the single-letter entanglement-fidelity distortion is $d(\rho_A, \calN) \coloneqq 1 - F_e(\rho_A, \calN)$. If $\calN$ has Kraus representation $\calN(\cdot) = \sum_j K_j (\cdot) K_j^\dagger$ with $\sum_j K_j^\dagger K_j = I_A$, then $F_e(\rho_A, \calN) = \sum_j |\Tr(\rho_A K_j)|^2$.
+
+For blocklength $n \ge 1$ and an $n$-copy channel $\calN_n : \calL(\calH_A^{\otimes n}) \to \calL(\calH_B^{\otimes n})$, let $\calN_n^{(i)}$ denote the induced marginal channel on the $i$-th copy obtained by tracing out all other reference-reproduction pairs from $(\id_{R^n} \otimes \calN_n)(\ketbra{\psi^\rho}{\psi^\rho}^{\otimes n})$. The average per-symbol distortion is
+\begin{equation*}
+  \bar{d}_n(\rho_A^{\otimes n}, \calN_n) \coloneqq \frac{1}{n} \sum_{i=1}^n \bigl(1 - F_e(\rho_{A_i}, \calN_n^{(i)})\bigr).
+\end{equation*}
+An unassisted $(n, R, D)$ quantum rate--distortion code consists of an encoder $\calE_n : A^n \to M$ with $\dim \calH_M \le 2^{nR}$ and a decoder $\calD_n : M \to B^n$ satisfying $\bar{d}_n(\rho_A^{\otimes n}, \calD_n \circ \calE_n) \le D$. A rate $R$ is achievable at distortion $D$ if for every $\delta > 0$ and all sufficiently large $n$ there exists an $(n, R + \delta, D + \delta)$ code, and $R_Q(\rho_A, D)$ denotes the infimum of achievable rates~\cite{DattaHsiehWilde2013}.
+
+For any bipartite state $\omega_{RB}$, its \emph{entanglement of purification}~\cite{TerhalEtAl2002} is
+\begin{equation*}
+  E_p(\omega_{RB}) \coloneqq \min_{\ket{\Psi}_{RXBY}} S(\Psi_{RX}),
+\end{equation*}
+where the minimum runs over all pure states $\ket{\Psi}_{RXBY}$ with arbitrary finite-dimensional ancillary spaces $\calH_X, \calH_Y$ such that $\Tr_{XY} \ketbra{\Psi}{\Psi} = \omega_{RB}$. Terhal et al.~\cite{TerhalEtAl2002} proved that this minimum is attained with finite ancillary dimensions ($\dim \calH_X, \dim \calH_Y \le \dim \calH_R \dim \calH_B$). For each $k \ge 1$ and $D \ge 0$, define the $k$-letter optimization
+\begin{equation}\label{eq:ep-k-def}
+  E_p^{(k)}(\rho_A^{\otimes k}, D) \coloneqq \min_{\substack{\calN_k : A^k \to B^k \\ \bar{d}_k(\rho_A^{\otimes k}, \calN_k) \le D}} E_p\Bigl((\id_{R^k} \otimes \calN_k)\bigl(\ketbra{\psi^\rho}{\psi^\rho}^{\otimes k}\bigr)\Bigr),
+\end{equation}
+where $E_p$ is taken across the bipartition $R^k : B^k$. Datta, Hsieh, and Wilde~\cite[Thm.~5]{DattaHsiehWilde2013} proved the coding theorem~\eqref{eq:rq-reg}, $R_Q(\rho_A, D) = \lim_{n \to \infty} \frac{1}{n} E_p^{(n)}(\rho_A^{\otimes n}, D)$.
+
+For a single-qubit source $\rho_A$, invariance of $F_e$ and $E_p$ under local unitaries allows us to work in the eigenbasis of $\rho_A$ and relabel $\ket{0} \leftrightarrow \ket{1}$ if necessary, so that $\rho_p \coloneqq \diag(p, 1-p)$ with $p \in [1/2, 1)$ and $r \coloneqq 1 - p \in (0, 1/2]$ (the pure case $p = 1$ trivially has $R_Q = E_p^{(1)} = 0$). We write $E_k(p, D) \coloneqq E_p^{(k)}(\rho_p^{\otimes k}, D)$ and $R_Q(p, D) \coloneqq R_Q(\rho_p, D)$.
+
+\subsection{Minimum-Output-Entropy Form, Time-Sharing, and Zero-Rate Threshold}
+
+We first record three clean structural properties that frame the rest of the paper.
+
+\begin{proposition}[Minimum-Output-Entropy Reformulation]\label{prop:moe}
+For every finite-dimensional quantum source $\rho_A$ and every $D \ge 0$,
+\begin{equation}\label{eq:moe}
+  E_p^{(1)}(\rho_A, D) = \min\Bigl\{ S\bigl(\calK(\rho_A)\bigr) : \calK : A \to B \otimes Y \text{ CPTP},\ 1 - F_e(\rho_A, \Tr_Y \circ \calK) \le D \Bigr\},
+\end{equation}
+where the minimum runs over all finite-dimensional ancillas $Y$ and is attained. Equivalently, $E_p^{(1)}(\rho_A, D)$ equals the minimum of $S((\id_R \otimes \Tr_B \circ \calW)(\ketbra{\psi^\rho}{\psi^\rho}))$ over broadcast channels $\calW : A \to B \otimes X$ satisfying $1 - F_e(\rho_A, \Tr_X \circ \calW) \le D$.
+\end{proposition}
+
+\begin{IEEEproof}
+Let $\calN : A \to B$ satisfy $1 - F_e(\rho_A, \calN) \le D$, and let $\ket{\Psi}_{RXBY}$ be any purification of $\omega_{RB} = (\id_R \otimes \calN)(\ketbra{\psi^\rho}{\psi^\rho})$. Because $\ket{\Psi}_{RXBY}$ and a Stinespring dilation $(\id_R \otimes V)\ket{\psi^\rho}_{RA}$ of $\calN$ both purify $\omega_{RB}$ (with $V : A \to B \otimes E$), there exists an isometry $W : E \to X \otimes Y$ such that $\ket{\Psi}_{RXBY} = (\id_R \otimes U)\ket{\psi^\rho}_{RA}$ for the isometry $U \coloneqq (I_B \otimes W)V : A \to B \otimes X \otimes Y$. Define the CPTP map $\calK(\cdot) \coloneqq \Tr_X(U (\cdot) U^\dagger) : A \to B \otimes Y$. Then $\Tr_Y \circ \calK = \calN$ meets the distortion constraint, and purity of $\ket{\Psi}_{RXBY}$ gives
+\begin{equation*}
+  S(\Psi_{RX}) = S(\Psi_{BY}) = S\bigl(\calK(\rho_A)\bigr).
+\end{equation*}
+Conversely, given any CPTP map $\calK : A \to B \otimes Y$ whose $B$-marginal $\calN = \Tr_Y \circ \calK$ meets the distortion constraint, let $U : A \to B \otimes Y \otimes X$ be a Stinespring isometry of $\calK$. Then $\ket{\Psi}_{RXBY} = (\id_R \otimes U)\ket{\psi^\rho}_{RA}$ purifies $(\id_R \otimes \calN)(\ketbra{\psi^\rho}{\psi^\rho})$ and has $S(\Psi_{RX}) = S(\Psi_{BY}) = S(\calK(\rho_A))$. Taking the minimum over both sides establishes~\eqref{eq:moe}; attainment follows from compactness of the feasible CPTP set together with the finite ancillary-dimension bound of~\cite{TerhalEtAl2002}. The broadcast formulation is immediate by setting $\calW(\cdot) \coloneqq \Tr_Y(U (\cdot) U^\dagger) : A \to B \otimes X$.
+\end{IEEEproof}
+
+\begin{proposition}[Time-Sharing Convexity and Zero-Rate Threshold]\label{prop:convex-zero}
+Let $\rho_A$ be a finite-dimensional quantum source with maximum eigenvalue $\lambda_{\max}(\rho_A)$, and define $D_{\max}(\rho_A) \coloneqq 1 - \lambda_{\max}(\rho_A)^2$.
+\begin{enumerate}
+  \item For every $k \ge 1$ and $D \ge 0$, $R_Q(\rho_A, D) \le \frac{1}{k} E_p^{(k)}(\rho_A^{\otimes k}, D)$. Moreover, for any $D_1, D_2 \ge 0$ with $(D_1 + D_2)/2 \le D$,
+  \begin{equation}\label{eq:two-copy-ts}
+    E_p^{(2)}(\rho_A^{\otimes 2}, D) \le E_p^{(1)}(\rho_A, D_1) + E_p^{(1)}(\rho_A, D_2).
+  \end{equation}
+  In particular, $D \mapsto R_Q(\rho_A, D)$ is convex and satisfies $R_Q(\rho_A, D) \le \conv(E_p^{(1)})(\rho_A, D)$, where $\conv(E_p^{(1)})$ denotes the lower convex envelope of $D \mapsto E_p^{(1)}(\rho_A, D)$.
+  \item $R_Q(\rho_A, D) = 0 \iff E_p^{(1)}(\rho_A, D) = 0 \iff D \ge D_{\max}(\rho_A)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+1) Subadditivity of $E_p$ under tensor products (using product purifications) implies that for any feasible $k$-copy channel $\calN_k$ and any integer $m \ge 1$, the $mk$-copy product channel $\calN_k^{\otimes m}$ has the same average per-symbol distortion $\bar{d}_{mk}(\rho_A^{\otimes mk}, \calN_k^{\otimes m}) = \bar{d}_k(\rho_A^{\otimes k}, \calN_k) \le D$ and satisfies $E_p^{(mk)}(\rho_A^{\otimes mk}, D) \le m E_p^{(k)}(\rho_A^{\otimes k}, D)$. Dividing by $mk$ and letting $m \to \infty$ yields $R_Q(\rho_A, D) \le \frac{1}{k} E_p^{(k)}(\rho_A^{\otimes k}, D)$ by~\eqref{eq:rq-reg}. Applying the same product-channel and product-purification construction to two feasible one-copy channels $\calN_1, \calN_2$ with distortions $D_1, D_2$ gives $\bar{d}_2(\rho_A^{\otimes 2}, \calN_1 \otimes \calN_2) = (D_1 + D_2)/2 \le D$ and proves~\eqref{eq:two-copy-ts}. Convexity of $R_Q(\rho_A, \cdot)$ follows by standard time-sharing~\cite[Remark~5]{WildeDattaHsiehWinter2013}, and $R_Q(\rho_A, D) \le E_p^{(1)}(\rho_A, D)$ together with convexity of $R_Q$ implies $R_Q(\rho_A, D) \le \conv(E_p^{(1)})(\rho_A, D)$.
+
+2) Write $\rho_A = \sum_i \lambda_i \ketbra{i}{i}$ with $\lambda_1 = \lambda_{\max}(\rho_A)$. If $D \ge D_{\max}(\rho_A)$, the constant replacement channel $\calN_{\mathrm{rep}}(\sigma) = \Tr(\sigma)\ketbra{1}{1}$ yields the product state $\omega_{RB} = \rho_R \otimes \ketbra{1}{1}_B$, which has $E_p(\omega_{RB}) = 0$ (take $X$ purifying $\rho_R$ and $Y$ trivial so $\Psi_{BY} = \ketbra{1}{1}$) and fidelity $F_e(\rho_A, \calN_{\mathrm{rep}}) = \lambda_1^2 = 1 - D_{\max}(\rho_A) \ge 1 - D$. Hence $0 \le R_Q(\rho_A, D) \le E_p^{(1)}(\rho_A, D) = 0$.
+
+Conversely, suppose $D < D_{\max}(\rho_A)$. By~\cite{DattaHsiehWilde2013},
+\begin{equation*}
+  E_p^{(1)}(\rho_A, D) \ge R_Q(\rho_A, D) \ge R_{Q,\mathrm{ea}}(\rho_A, D) = \frac{1}{2} \min_{\calN : d(\rho_A, \calN) \le D} I(R; B)_\omega,
+\end{equation*}
+where $\omega_{RB} = (\id_R \otimes \calN)(\ketbra{\psi^\rho}{\psi^\rho})$ and the minimum is attained over the compact set of feasible CPTP maps. If the minimum were zero, some feasible $\calN$ would satisfy $I(R; B)_\omega = 0$, forcing $\omega_{RB} = \rho_R \otimes \sigma_B$ for some state $\sigma_B$. Then
+\begin{equation*}
+  F_e(\rho_A, \calN) = \bra{\psi^\rho} (\rho_R \otimes \sigma_B) \ket{\psi^\rho} = \sum_i \lambda_i^2 \bra{i}\sigma_B\ket{i} \le \lambda_{\max}(\rho_A)^2 \sum_i \bra{i}\sigma_B\ket{i} = \lambda_{\max}(\rho_A)^2,
+\end{equation*}
+so $d(\rho_A, \calN) \ge 1 - \lambda_{\max}(\rho_A)^2 = D_{\max}(\rho_A) > D$, a contradiction. Therefore $R_Q(\rho_A, D) > 0$ and $E_p^{(1)}(\rho_A, D) > 0$.
+\end{IEEEproof}
+
+\subsection{Amplitude-Damping Achievability and the Trivial-Ancilla Barrier}
+
+For a single-qubit source $\rho_p = \diag(p, 1-p)$ ($p \in [1/2, 1)$, $r = 1-p$), Proposition~\ref{prop:convex-zero}(2) identifies the exact nontrivial distortion range as $D \in (0, 1 - p^2)$. We now establish the asymmetric amplitude-damping upper bound $A(p, D)$ from~\eqref{eq:ad-def} and exhibit why any single-letter purifier beating time-sharing must employ a nontrivial receiver ancilla $Y$.
+
+\begin{proposition}[Amplitude-Damping Achievability and Trivial-Ancilla Converse]\label{prop:ad-and-trivial}
+Let $p \in [1/2, 1)$, $r = 1-p$, and recall $A(p, D)$ from~\eqref{eq:ad-def}.
+\begin{enumerate}
+  \item For every $D \ge 0$, $E_1(p, D) \le A(p, D)$. When $0 \le D \le 1-p^2$, this bound is attained with trivial receiver ancilla $Y$ by the asymmetric amplitude-damping channel $\calN_{\mathrm{AD}}(\ell)$ with Kraus operators
+  \begin{equation}\label{eq:ad-kraus}
+    K_0 = \diag(1, \ell), \qquad K_1 = \sqrt{1 - \ell^2}\,\ketbra{0}{1}, \qquad \ell = \frac{\sqrt{1-D} - p}{r} \in [0, 1].
+  \end{equation}
+  \item For $p = 1/2$ and every qubit channel $\calN$ with $1 - F_e(I/2, \calN) \le D \le 1/2$,
+  \begin{equation}\label{eq:trivial-ancilla}
+    S\bigl(\calN(I/2)\bigr) \ge h\!\left(\frac{1}{2} + D\right) \ge 1 - 4D^2.
+  \end{equation}
+  Hence every single-letter purification with trivial receiver ancilla $Y$ has entropy at least $1 - 4D^2$, which strictly exceeds the elementary replacement time-sharing bound $R_Q(\frac{1}{2}, D) \le 1 - \frac{4}{3}D$ for all $D \in (0, 1/3)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+1) For $D \ge 1-p^2$, $E_1(p, D) = 0 = A(p, D)$ by Proposition~\ref{prop:convex-zero}(2) (corresponding to $\ell = 0$). For $0 \le D \le 1-p^2$, the operators in~\eqref{eq:ad-kraus} satisfy $K_0^\dagger K_0 + K_1^\dagger K_1 = \diag(1, \ell^2 + 1 - \ell^2) = I_2$, so $\calN_{\mathrm{AD}}(\ell)$ is CPTP. Its entanglement fidelity is
+\begin{equation*}
+  F_e\bigl(\rho_p, \calN_{\mathrm{AD}}(\ell)\bigr) = |\Tr(\rho_p K_0)|^2 + |\Tr(\rho_p K_1)|^2 = (p + r\ell)^2 + 0 = 1 - D,
+\end{equation*}
+and its output state is $\calN_{\mathrm{AD}}(\ell)(\rho_p) = \diag(1 - r\ell^2, r\ell^2) = \diag(1 - q, q)$ with $q = r\ell^2 = (\sqrt{1-D}-p)^2/r$. Applying Proposition~\ref{prop:moe} with trivial $Y$ ($\calK = \calN_{\mathrm{AD}}(\ell)$) gives $E_1(p, D) \le S(\calN_{\mathrm{AD}}(\ell)(\rho_p)) = h(q) = A(p, D)$.
+
+2) Write a Kraus representation of $\calN$ as $K_j = c_j I_2 + T_j$ with $\Tr(T_j) = 0$ and $c_j = \frac{1}{2}\Tr(K_j) \in \mathbb{C}$. Then $F_e(I/2, \calN) = \sum_j |c_j|^2$, and trace preservation $\sum_j K_j^\dagger K_j = I_2$ gives
+\begin{equation*}
+  2 = \Tr\!\left(\sum_j K_j^\dagger K_j\right) = \sum_j \bigl(2|c_j|^2 + \|T_j\|_F^2\bigr) \implies \sum_j \|T_j\|_F^2 = 2\bigl(1 - F_e(I/2, \calN)\bigr) \le 2D.
+\end{equation*}
+Using $\sum_j K_j^\dagger K_j = I_2$ again, the cross terms $c_j T_j^\dagger + \bar{c}_j T_j$ cancel identically in
+\begin{equation*}
+  \calN(I/2) - \frac{I_2}{2} = \frac{1}{2}\sum_j \bigl(K_j K_j^\dagger - K_j^\dagger K_j\bigr) = \frac{1}{2}\sum_j \bigl(T_j T_j^\dagger - T_j^\dagger T_j\bigr).
+\end{equation*}
+By the triangle inequality and $\|T_j T_j^\dagger\|_1 = \|T_j^\dagger T_j\|_1 = \|T_j\|_F^2$,
+\begin{equation*}
+  \left\|\calN(I/2) - \frac{I_2}{2}\right\|_1 \le \frac{1}{2}\sum_j \bigl(\|T_j T_j^\dagger\|_1 + \|T_j^\dagger T_j\|_1\bigr) = \sum_j \|T_j\|_F^2 \le 2D.
+\end{equation*}
+Since $\calN(I/2) - I_2/2$ is a traceless $2 \times 2$ Hermitian matrix with eigenvalues $\pm \delta$ ($\delta \ge 0$), its trace norm is $2\delta$, so $\delta \le D$. For $D \le 1/2$, monotonicity of $h$ gives $S(\calN(I/2)) = h(\frac{1}{2} + \delta) \ge h(\frac{1}{2} + D)$. The standard inequality $h(\frac{1+u}{2}) \ge 1 - u^2$ for $u \in [0, 1]$ (setting $u = 2D$, since $1 - u^2 - h(\frac{1+u}{2})$ vanishes at $u=0,1$ and is convex on $[0,1]$ as its second derivative is $\frac{2}{\ln 2(1-u^2)} - 2 > 0$) gives~\eqref{eq:trivial-ancilla}. Finally, time-sharing between the identity channel ($D=0$, rate $1$) and the replacement channel ($D = 3/4$, rate $0$) yields $R_Q(\frac{1}{2}, D) \le 1 - \frac{4}{3}D$ for $0 \le D \le 3/4$ by Proposition~\ref{prop:convex-zero}, and $1 - 4D^2 > 1 - \frac{4}{3}D$ on $(0, 1/3)$.
+\end{IEEEproof}
+
+\section{Exact One-Copy Curve via Fixed-Reference Spectral Compression}\label{sec:exact-e1}
+
+Proposition~\ref{prop:ad-and-trivial}(2) shows why proving a genuine converse for $E_1(p, D)$ requires controlling purifications with \emph{arbitrary} finite ancillary dimensions $\dim \calH_X, \dim \calH_Y$. In this section we develop a purification-matrix converse that achieves this without any dimension restriction.
+
+\subsection{Proof Roadmap}
+Given any feasible one-copy output $\omega_{RB}$ and any purification $\ket{\Psi}_{RXBY}$, we view $\ket{\Psi}$ as a matrix $M$ with rows indexed by $RX$ and columns by $BY$, so that $\Psi_{RX} = M M^\dagger$ and $\Tr_X(MM^\dagger) = \rho_p = \diag(p, r)$. The argument proceeds in three stages:
+\begin{enumerate}
+  \item \emph{Overlap reduction and first-weight bound (Lemma~\ref{lem:first-weight}):} Contracting $M$ against $\ket{\psi^{\rho_p}}$ produces a normalized ancillary matrix $C$ ($\|C\|_F = 1$) such that $S \coloneqq I_2 \otimes C$ has large overlap $\operatorname{Re}\langle S, M\rangle \ge \sqrt{p} + \sqrt{q}$. Meanwhile, the fixed reference marginal forces the leading left singular vector $u$ of $M$ to spread across $X$: every $X$-slice carries squared norm at most $p/\lambda$. This immediately bounds the complement $s = 1 - \lambda$ of the top squared singular value via $q \le s(2 - p/(1-s))$, already giving a half-page disproof of $R_Q = E_p^{(1)}$ at $p=1/2, D=0.3$ (Theorem~\ref{thm:short-disproof}).
+  \item \emph{Weighted Cauchy and multiplicity-two remainder bound (Lemma~\ref{lem:second-sv}):} To close the gap from $h(s)$ to the exact value $h(q) = A(p, D)$, we apply a weighted Cauchy inequality with $b I + c S^\dagger S$ to the leading rank-$1$ term of $M$, while reserving the second singular value $V = \sqrt{\lambda_2}$ of $M$ in the remainder. Crucially, because $S = I_2 \otimes C$ repeats every singular value with multiplicity at least two, deleting the rank-$1$ projection along $v$ preserves the top singular value $\sqrt{t}$ of $S(I - vv^\dagger)$ \emph{exactly}.
+  \item \emph{Entropy compensation (Theorem~\ref{thm:exact-e1}):} When $s < q$, the extra entropy $sH$ of the normalized tail weights pays for the residual gap $h(q) - h(s)$ over all $D \ge 0$ when $p \ge 3/5$, and over $0 \le D \le D_*(p)$ when $1/2 \le p < 3/5$.
+\end{enumerate}
+
+\subsection{Overlap Reduction and Half-Page Standalone Disproof}
+
+For $p \in [1/2, 1)$, $r = 1-p$, and $0 \le D < 1-p^2$, set
+\begin{equation}\label{eq:z-q-def}
+  z \coloneqq \sqrt{1-D} \in (p, 1], \qquad q \coloneqq \frac{(z - p)^2}{r} \in (0, r].
+\end{equation}
+Notice that $A(p, D) = h(q)$.
+
+\begin{lemma}[Overlap Reduction and First-Weight Bound]\label{lem:first-weight}
+Let $p \in [1/2, 1)$, $r = 1-p$, $0 \le D < 1-p^2$, and let $\ket{\Psi}_{RXBY}$ be any purification of a state $\omega_{RB} = (\id_R \otimes \calN)(\ketbra{\psi^{\rho_p}}{\psi^{\rho_p}})$ with $1 - F_e(\rho_p, \calN) \le D$ and arbitrary finite ancillas $X, Y$. Zero-pad $X, Y$ to equal dimension $m \ge 2$, and let $M \in \mathbb{C}^{2m \times 2m}$ be the coefficient matrix of $\ket{\Psi}$ across $RX : BY$ (so $\|M\|_F = 1$ and $\Tr_X(MM^\dagger) = \diag(p, r)$). Write the squared singular values of $M$ in nonincreasing order as $\lambda = \lambda_1 \ge \lambda_2 \ge \cdots$, with leading singular pair $(u, v)$ ($M v = \sqrt{\lambda}\,u$, $\|u\| = \|v\| = 1$), and set $s \coloneqq 1 - \lambda$. Then there exists $C \in \mathbb{C}^{m \times m}$ with $\|C\|_F = 1$ such that, setting $S \coloneqq I_2 \otimes C$:
+\begin{enumerate}
+  \item $\operatorname{Re}\langle S, M \rangle \ge \sqrt{p} + \sqrt{q}$.
+  \item For every unit vector $x \in \calH_X$, $\lambda \|(I_R \otimes \bra{x}) u\|^2 \le p$. Consequently, $\lambda \|S^\dagger u\|^2 \le p$.
+  \item If $s < q$, then $s > 0$ and
+  \begin{equation}\label{eq:first-weight}
+    q \le s\!\left(2 - \frac{p}{1-s}\right).
+  \end{equation}
+  \item If $0 < s < q$, define $f \coloneqq (s - \lambda_2)/s \in [0, 1)$ and let $H \coloneqq H(\lambda_2/s, \lambda_3/s, \dots)$ be the entropy of the normalized tail spectrum. Then $S(\Psi_{RX}) = h(s) + s H$ and
+  \begin{equation}\label{eq:tail-entropy}
+    H \ge \max\bigl\{h(f), -\log_2(1-f)\bigr\} \ge 2f.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Write $M$ in $2 \times 2$ blocks $M_{ab} \in \mathbb{C}^{m \times m}$ ($a, b \in \{0, 1\}$) indexed by the computational bases of $R$ and $B$. Since $\Tr_X(MM^\dagger) = \diag(p, r)$, its $(0, 0)$ entry gives $\|M_{00}\|_F^2 + \|M_{01}\|_F^2 = p$, hence $\|M_{00}\|_F \le \sqrt{p}$.
+
+1) Contracting $\ket{\Psi}_{RXBY}$ against $\ket{\psi^{\rho_p}}_{RB} = \sqrt{p}\ket{00} + \sqrt{r}\ket{11}$ yields the unnormalized $XY$ matrix $G \coloneqq \sqrt{p} M_{00} + \sqrt{r} M_{11}$, which satisfies $\|G\|_F^2 = \bra{\psi^{\rho_p}}\omega_{RB}\ket{\psi^{\rho_p}} = F_e(\rho_p, \calN) \ge 1 - D = z^2 > p^2 > 0$. Setting $C \coloneqq G / \|G\|_F$ (so $\|C\|_F = 1$) and $S \coloneqq I_2 \otimes C$, we obtain
+\begin{align*}
+  z \le \|G\|_F &= \operatorname{Re}\langle \diag(\sqrt{p}, \sqrt{r}) \otimes C, M \rangle \\
+  &= \sqrt{r}\,\operatorname{Re}\langle S, M \rangle + (\sqrt{p} - \sqrt{r})\operatorname{Re}\langle C, M_{00} \rangle \\
+  &\le \sqrt{r}\,\operatorname{Re}\langle S, M \rangle + (\sqrt{p} - \sqrt{r})\sqrt{p},
+\end{align*}
+using $\sqrt{p} - \sqrt{r} \ge 0$ and Cauchy--Schwarz $\operatorname{Re}\langle C, M_{00}\rangle \le \|C\|_F \|M_{00}\|_F \le \sqrt{p}$. Rearranging and recalling $\sqrt{q} = (z - p)/\sqrt{r}$ gives $\operatorname{Re}\langle S, M\rangle \ge \sqrt{p} + \sqrt{q}$.
+
+2) For any unit vector $x \in \calH_X$, extend $x$ to an orthonormal basis $\{x_1, \dots, x_m\}$ of $\calH_X$ with $x_1 = x$. Since $\lambda u u^\dagger \le M M^\dagger$ in the Loewner order, compressing to $\calH_R \otimes \mathbb{C} x_1$ and bounding a single positive diagonal $X$-block by the sum of all diagonal $X$-blocks yields
+\begin{align*}
+  \lambda (I_R \otimes \bra{x}) u u^\dagger (I_R \otimes \ket{x})
+  &\le (I_R \otimes \bra{x}) MM^\dagger (I_R \otimes \ket{x}) \\
+  &\le \sum_{j=1}^m (I_R \otimes \bra{x_j}) MM^\dagger (I_R \otimes \ket{x_j}) = \rho_p.
+\end{align*}
+Taking the operator norm (or trace against the unit vector $(I_R \otimes \bra{x}) u / \|(I_R \otimes \bra{x}) u\|$) gives $\lambda \|(I_R \otimes \bra{x}) u\|^2 \le \lambda_{\max}(\rho_p) = p$. Let $C C^\dagger = \sum_{j=1}^m \alpha_j \ketbra{x_j}{x_j}$ be an eigendecomposition with $\alpha_j \ge 0$ and $\sum_j \alpha_j = \|C\|_F^2 = 1$. Then $S S^\dagger = I_R \otimes C C^\dagger$, so
+\begin{equation*}
+  \lambda \|S^\dagger u\|^2 = \lambda u^\dagger S S^\dagger u = \sum_{j=1}^m \alpha_j \lambda \|(I_R \otimes \bra{x_j}) u\|^2 \le \sum_{j=1}^m \alpha_j p = p.
+\end{equation*}
+
+3) Suppose $s < q$. Since $q \le r = 1 - p \le 1/2$, we have $\lambda = 1 - s > p \ge 1/2$, hence $2\lambda^2 > 2p^2 \ge p$. Let $w \coloneqq |u^\dagger S v| \le \|S^\dagger u\| \le \sqrt{p/\lambda}$. Decompose both $S$ and $M$ orthogonally into the complex line spanned by $uv^\dagger$ and its orthogonal complement:
+\begin{equation*}
+  M = \sqrt{\lambda}\,uv^\dagger + M_\perp, \qquad S = (u^\dagger S v)\,uv^\dagger + S_\perp,
+\end{equation*}
+with $\|M_\perp\|_F^2 = 1 - \lambda = s$ and $\|S_\perp\|_F^2 = \|S\|_F^2 - w^2 = 2 - w^2$. By Cauchy--Schwarz,
+\begin{equation*}
+  \operatorname{Re}\langle S, M \rangle \le \sqrt{\lambda}\,w + \sqrt{s(2 - w^2)}.
+\end{equation*}
+The function $w \mapsto \sqrt{\lambda}\,w + \sqrt{s(2 - w^2)}$ has derivative $\sqrt{\lambda} - w\sqrt{s/(2-w^2)}$, which is nonnegative on $[0, \sqrt{2\lambda}]$ (as $w^2 \le 2\lambda \iff w^2(1-\lambda) \le \lambda(2-w^2)$). Because $w \le \sqrt{p/\lambda} < \sqrt{2\lambda}$, substituting $w = \sqrt{p/\lambda}$ gives
+\begin{equation*}
+  \sqrt{p} + \sqrt{q} \le \operatorname{Re}\langle S, M\rangle \le \sqrt{p} + \sqrt{s\!\left(2 - \frac{p}{\lambda}\right)}.
+\end{equation*}
+Canceling $\sqrt{p}$ and squaring yields~\eqref{eq:first-weight}. Since $q > 0$, this forces $s > 0$.
+
+4) By the grouping property of Shannon entropy, $S(\Psi_{RX}) = H(1-s, \lambda_2, \lambda_3, \dots) = h(s) + s H$. The largest entry of the normalized tail vector $(\lambda_2/s, \lambda_3/s, \dots)$ is $\lambda_2/s = 1 - f$. Grouping all remaining entries into a single mass $f$ cannot increase entropy, giving $H \ge h(f)$; simultaneously, the min-entropy lower bound gives $H \ge -\log_2(1-f)$. Finally, $h(f) \ge 2f$ on $[0, 1/2]$ by concavity of $h$ (matching at $f=0, 1/2$), while on $[1/2, 1)$ the convex function $-\log_2(1-f)$ equals $1 = 2f$ at $f = 1/2$ and has derivative $\frac{1}{(1-f)\ln 2} \ge \frac{2}{\ln 2} > 2$, so $-\log_2(1-f) \ge 2f$. This proves~\eqref{eq:tail-entropy}.
+\end{IEEEproof}
+
+Remarkably, Lemma~\ref{lem:first-weight}(3) alone already suffices to disprove the single-letter formula $R_Q = E_p^{(1)}$ with a substantial margin in half a page.
+
+\begin{theorem}[Standalone Disproof via First-Weight Compression]\label{thm:short-disproof}
+For the maximally mixed qubit source $\rho_{1/2} = I_2/2$ at distortion $D = 3/10$,
+\begin{equation}\label{eq:short-disproof}
+  R_Q\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) \le \frac{1}{2} E_2\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) < 0.609652 < 0.634 < E_1\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right),
+\end{equation}
+where the numerical enclosures are certified by exact rational interval arithmetic (Appendix~\ref{app:rational-checks}).
+\end{theorem}
+
+\begin{IEEEproof}
+For the two-copy upper bound, apply the identity channel ($D_1 = 0$, cost $E_1(\frac{1}{2}, 0) = 1$) to the first qubit and $\calN_{\mathrm{AD}}$ at distortion $D_2 = 3/5$ to the second qubit. By Propositions~\ref{prop:convex-zero}(1) and~\ref{prop:ad-and-trivial}(1),
+\begin{equation}\label{eq:two-copy-ub}
+  R_Q\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) \le \frac{1}{2} E_2\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) \le \frac{1 + A(\frac{1}{2}, \frac{3}{5})}{2} < 0.609652,
+\end{equation}
+using the certified rational enclosure in Appendix~\ref{app:rational-checks}.
+
+For the one-copy lower bound, at $p = 1/2$ and $D = 3/10$ we have $q = 2(\sqrt{7/10} - 1/2)^2 > 118/525 = \frac{4}{25}(2 - \frac{1/2}{1 - 4/25})$ (Appendix~\ref{app:rational-checks}). Take any purification $\ket{\Psi}_{RXBY}$ of a feasible output, with ordered squared singular values $\lambda = 1-s \ge \lambda_2 \ge \cdots$.
+\begin{itemize}
+  \item If $s \ge q$, then $\lambda \le 1 - q$, so the probability vector $(1-q, q, 0, \dots)$ majorizes $(\lambda, \lambda_2, \dots)$ (its first partial sum $1-q \ge \lambda$, and all subsequent partial sums equal $1$). By Schur concavity of Shannon entropy~\cite{MarshallOlkinArnold2011}, $S(\Psi_{RX}) \ge h(q) > h(4/25) > 0.634$.
+  \item If $s < q$, then Lemma~\ref{lem:first-weight}(3) gives $g_{1/2}(s) \ge q > g_{1/2}(4/25)$, where $g_p(x) \coloneqq x(2 - p/(1-x))$. On $[0, 1/2)$, $g_{1/2}'(x) = 2 - \frac{1}{2(1-x)^2} > 0$, so $g_{1/2}$ is strictly increasing and therefore $s > 4/25$. Since $4/25 < s < q < 1/2$, Lemma~\ref{lem:first-weight}(4) gives $S(\Psi_{RX}) = h(s) + s H \ge h(s) > h(4/25) > 0.634$.
+\end{itemize}
+Minimizing over all purifications and feasible channels proves $E_1(\frac{1}{2}, \frac{3}{10}) > 0.634$, completing~\eqref{eq:short-disproof}.
+\end{IEEEproof}
+
+\subsection{Weighted Cauchy and Second-Singular-Value Spectral Converse}
+
+To upgrade Theorem~\ref{thm:short-disproof} from a lower bound to the \emph{exact} one-copy curve $E_1(p, D) = A(p, D)$, we sharpen the Cauchy step by weighting along $S^\dagger S$ and separating the second singular value of $M$.
+
+\begin{lemma}[Weighted Cauchy and Multiplicity-Two Remainder Bound]\label{lem:second-sv}
+Adopt the notation and assumptions of Lemma~\ref{lem:first-weight} with $0 < s < q \le r$. Put $a \coloneqq \sqrt{p}$, $U \coloneqq \sqrt{s}$, $V \coloneqq \sqrt{\lambda_2} = U\sqrt{1-f}$, and let $t \in (0, 1]$ be the largest eigenvalue of $CC^\dagger$. For any $c \in (0, U]$ with $b \coloneqq a - c > 0$:
+\begin{enumerate}
+  \item (Weighted Cauchy bound.)
+  \begin{equation}\label{eq:weighted-cauchy}
+    \sqrt{\lambda}\,|u^\dagger S v| \le \frac{b}{2} + \frac{c}{2}\|Sv\|^2 + \frac{1}{2}\!\left(\frac{p t}{b + c t} + \frac{(\lambda - p)(1 - t)}{b + c(1 - t)}\right).
+  \end{equation}
+  \item (Exact multiplicity-two remainder bound.) Writing $M_\perp \coloneqq M - \sqrt{\lambda}\,uv^\dagger$ and $S_1 \coloneqq S(I - vv^\dagger)$, the largest singular value of $S_1$ equals $\sqrt{t}$ \emph{exactly}, and
+  \begin{equation}\label{eq:remainder-bound}
+    \operatorname{Re}\langle S, M_\perp \rangle \le V\sqrt{t} + \frac{sf}{2c} + \frac{c}{2}\bigl(2 - \|Sv\|^2 - t\bigr).
+  \end{equation}
+  \item (Dual spectral implications.)
+  \begin{align}
+    b(b + V - c) \ge \lambda - p &\implies \sqrt{q} \le V + \frac{sf}{2c}, \label{eq:dual-6} \\
+    b^2 \ge \lambda - p &\implies \sqrt{q} \le \frac{c}{2} + \frac{s}{2c}. \label{eq:dual-7}
+  \end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $s < q \le r = 1 - p$, we have $\lambda = 1 - s > p$, so $\lambda - p > 0$.
+
+1) The operator $W \coloneqq b I + c S^\dagger S$ is strictly positive definite (as $b > 0$, $c > 0$). By Cauchy--Schwarz and AM--GM,
+\begin{equation*}
+  \sqrt{\lambda}\,|u^\dagger S v| = \bigl|\bigl(W^{-1/2} S^\dagger (\sqrt{\lambda}\,u)\bigr)^\dagger \bigl(W^{1/2} v\bigr)\bigr|
+  \le \frac{1}{2} v^\dagger W v + \frac{\lambda}{2} u^\dagger S W^{-1} S^\dagger u.
+\end{equation*}
+The first term is $\frac{b}{2} + \frac{c}{2}\|Sv\|^2$. By the push-through identity $S(bI + cS^\dagger S)^{-1} S^\dagger = S S^\dagger (bI + c S S^\dagger)^{-1}$ and $S S^\dagger = I_R \otimes CC^\dagger$, let $CC^\dagger = \sum_{j=1}^m \alpha_j \ketbra{x_j}{x_j}$ with $t = \alpha_1 \ge \alpha_2 \ge \cdots \ge \alpha_m \ge 0$ and $\sum_{j=1}^m \alpha_j = 1$. Setting $w_j \coloneqq \lambda \|(I_R \otimes \bra{x_j}) u\|^2$ and $\phi(x) \coloneqq \frac{x}{b + cx}$, we have $0 \le w_j \le p$ (by Lemma~\ref{lem:first-weight}(2)), $\sum_{j=1}^m w_j = \lambda$, and
+\begin{equation*}
+  \lambda u^\dagger S W^{-1} S^\dagger u = \sum_{j=1}^m w_j \phi(\alpha_j).
+\end{equation*}
+Observe that $\phi'(x) = \frac{b}{(b+cx)^2} > 0$, so $\phi$ is strictly increasing on $[0, \infty)$. We check both cases for $t$:
+\begin{itemize}
+  \item \emph{Case $t \ge 1/2$:} For every $j \ge 2$, $\alpha_j \le \sum_{i \ge 2} \alpha_i = 1 - t \le t$. By monotonicity of $\phi$, $w_1 \le p$, and $\phi(t) \ge \phi(1-t)$,
+  \begin{align*}
+    \sum_{j=1}^m w_j \phi(\alpha_j)
+    &\le w_1 \phi(t) + (\lambda - w_1)\phi(1-t) \\
+    &= p\phi(t) + (\lambda - p)\phi(1-t) - (p - w_1)\bigl(\phi(t) - \phi(1-t)\bigr) \\
+    &\le p\phi(t) + (\lambda - p)\phi(1-t).
+  \end{align*}
+  \item \emph{Case $t < 1/2$:} Every eigenvalue satisfies $\alpha_j \le t < 1 - t$. Since $\lambda - p > 0$ and $\phi(t) < \phi(1-t)$,
+  \begin{equation*}
+    \sum_{j=1}^m w_j \phi(\alpha_j)
+    \le \sum_{j=1}^m w_j \phi(t) = \lambda \phi(t) = p\phi(t) + (\lambda - p)\phi(t)
+    \le p\phi(t) + (\lambda - p)\phi(1-t).
+  \end{equation*}
+\end{itemize}
+Combining both cases yields~\eqref{eq:weighted-cauchy}.
+
+2) Because $M_\perp v = 0$, we have $\langle S, M_\perp \rangle = \langle S_1, M_\perp \rangle$ where $S_1 = S(I - vv^\dagger)$. Clearly $\|S_1\|_F^2 = \|S\|_F^2 - \|Sv\|^2 = 2 - \|Sv\|^2$. To determine the top singular value $\sigma_1(S_1)$, let $E_t \coloneqq \{y \in \mathbb{C}^{2m} : S^\dagger S y = t y\}$ be the top right singular subspace of $S = I_2 \otimes C$. Since $S^\dagger S = I_2 \otimes C^\dagger C$, if $y_C \in \mathbb{C}^m$ is a unit eigenvector of $C^\dagger C$ with eigenvalue $t$, then $\ket{0} \otimes y_C$ and $\ket{1} \otimes y_C$ are orthonormal vectors in $E_t$, so $\dim E_t \ge 2$. Therefore $E_t \cap v^\perp \neq \{0\}$. Choosing a unit vector $y_0 \in E_t \cap v^\perp$ gives $\|S_1 y_0\| = \|S y_0\| = \sqrt{t}$, hence $\sigma_1(S_1) \ge \sqrt{t}$; conversely $\sigma_1(S_1) = \|S(I-vv^\dagger)\|_\op \le \|S\|_\op = \sqrt{t}$. Thus $\sigma_1(S_1) = \sqrt{t}$ \emph{exactly}, and consequently
+\begin{equation*}
+  \sum_{k \ge 2} \sigma_k(S_1)^2 = \|S_1\|_F^2 - \sigma_1(S_1)^2 = 2 - \|Sv\|^2 - t.
+\end{equation*}
+Let $\sigma_1(M_\perp) \ge \sigma_2(M_\perp) \ge \cdots$ be the singular values of $M_\perp$; note that $\sigma_1(M_\perp) = \sqrt{\lambda_2} = V$ and $\sum_{k \ge 2} \sigma_k(M_\perp)^2 = \sum_{j \ge 3} \lambda_j = s - \lambda_2 = sf$. By von Neumann's trace inequality~\cite[Thm.~7.4.1.1]{HornJohnson2013} followed by $xy \le \frac{x^2}{2c} + \frac{c y^2}{2}$ for every $k \ge 2$,
+\begin{align*}
+  \operatorname{Re}\langle S_1, M_\perp \rangle
+  &\le \sigma_1(M_\perp)\sigma_1(S_1) + \sum_{k \ge 2} \sigma_k(M_\perp)\sigma_k(S_1) \\
+  &\le V\sqrt{t} + \frac{1}{2c}\sum_{k \ge 2} \sigma_k(M_\perp)^2 + \frac{c}{2}\sum_{k \ge 2} \sigma_k(S_1)^2 \\
+  &= V\sqrt{t} + \frac{sf}{2c} + \frac{c}{2}\bigl(2 - \|Sv\|^2 - t\bigr),
+\end{align*}
+which is~\eqref{eq:remainder-bound}.
+
+3) Adding~\eqref{eq:weighted-cauchy} and~\eqref{eq:remainder-bound} cancels the $\frac{c}{2}\|Sv\|^2$ terms identically and yields
+\begin{equation*}
+  \operatorname{Re}\langle S, M \rangle \le \frac{b}{2} + c + \frac{sf}{2c} + G(t),
+\end{equation*}
+where $G : (0, 1] \to \mathbb{R}$ is defined by
+\begin{equation*}
+  G(t) \coloneqq \frac{p}{2}\phi(t) + \frac{\lambda - p}{2}\phi(1-t) + V\sqrt{t} - \frac{c}{2}t.
+\end{equation*}
+Since $\phi''(x) = -\frac{2bc}{(b+cx)^3} < 0$, $\lambda - p > 0$, and $V \ge 0$, every term in $G(t)$ is concave on $(0, 1]$, so $G$ is concave on $(0, 1]$. Recalling $b + c = a = \sqrt{p}$ and $\phi'(x) = \frac{b}{(b+cx)^2}$, we compute
+\begin{equation*}
+  G'(1) = \frac{p b}{2(b+c)^2} - \frac{(\lambda - p)b}{2 b^2} + \frac{V}{2} - \frac{c}{2} = \frac{1}{2}\!\left(b - \frac{\lambda - p}{b} + V - c\right).
+\end{equation*}
+If $b(b + V - c) \ge \lambda - p$, then $G'(1) \ge 0$, so concavity implies $G(t) \le G(1) = \frac{p}{2a} + V - \frac{c}{2} = \frac{a}{2} + V - \frac{c}{2}$. Hence
+\begin{equation*}
+  a + \sqrt{q} \le \operatorname{Re}\langle S, M \rangle \le \frac{b}{2} + c + \frac{sf}{2c} + \frac{a}{2} + V - \frac{c}{2} = a + V + \frac{sf}{2c},
+\end{equation*}
+using $b + c = a$. Subtracting $a$ proves~\eqref{eq:dual-6}.
+
+For~\eqref{eq:dual-7}, charge \emph{all} singular values $k \ge 1$ of $M_\perp$ by $xy \le \frac{x^2}{2c} + \frac{cy^2}{2}$ instead of reserving $k = 1$, replacing~\eqref{eq:remainder-bound} with $\operatorname{Re}\langle S_1, M_\perp\rangle \le \frac{s}{2c} + \frac{c}{2}(2 - \|Sv\|^2)$. Adding~\eqref{eq:weighted-cauchy} gives $\operatorname{Re}\langle S, M\rangle \le \frac{b}{2} + c + \frac{s}{2c} + \widetilde{G}(t)$, where $\widetilde{G}(t) = \frac{p}{2}\phi(t) + \frac{\lambda - p}{2}\phi(1-t)$ is concave with $\widetilde{G}'(1) = \frac{1}{2}(b - (\lambda - p)/b)$. If $b^2 \ge \lambda - p$, then $\widetilde{G}(t) \le \widetilde{G}(1) = \frac{a}{2}$, giving $a + \sqrt{q} \le \frac{b}{2} + c + \frac{s}{2c} + \frac{a}{2} = a + \frac{c}{2} + \frac{s}{2c}$, which is~\eqref{eq:dual-7}.
+\end{IEEEproof}
+
+\subsection{Exact One-Copy Curve and the 0.1625-Bit Two-Copy Separation}
+
+We are now ready to establish the exact channel-minimized one-copy entanglement of purification curve $E_1(p, D)$ over a broad region of the $(p, D)$ plane.
+
+\begin{theorem}[Exact One-Copy Entanglement of Purification Curve]\label{thm:exact-e1}
+Let $\rho_p = \diag(p, 1-p)$ with $p \in [1/2, 1)$ and $r = 1 - p$, and let $A(p, D)$ be the amplitude-damping curve~\eqref{eq:ad-def}.
+\begin{enumerate}
+  \item If $p \ge 3/5$, then $E_1(p, D) = A(p, D)$ for every $D \ge 0$.
+  \item If $1/2 \le p < 3/5$, define
+  \begin{equation}\label{eq:Qp-Dstar}
+    Q(p) \coloneqq \frac{4}{25}\!\left(2 - \frac{25p}{21}\right), \qquad D_*(p) \coloneqq 1 - \Bigl(p + \sqrt{r Q(p)}\Bigr)^2.
+  \end{equation}
+  Then $E_1(p, D) = A(p, D)$ for every $0 \le D \le D_*(p)$. In particular, at $p = 1/2$, $Q(1/2) = 118/525$ and $D_*(1/2) \in (0.302386, 0.302387)$, so $E_1(\frac{1}{2}, D) = A(\frac{1}{2}, D)$ holds on $[0, 0.302386]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+The upper bound $E_1(p, D) \le A(p, D)$ holds for all $p \in [1/2, 1)$ and $D \ge 0$ by Proposition~\ref{prop:ad-and-trivial}(1). For the converse, if $D \ge 1 - p^2$ then $A(p, D) = 0 \le E_1(p, D)$. Assume henceforth that $0 \le D < 1 - p^2$, and let $\ket{\Psi}_{RXBY}$ be any purification of a feasible output with ordered squared singular values $\lambda = 1 - s \ge \lambda_2 \ge \cdots$. As in Theorem~\ref{thm:short-disproof}, if $s \ge q$, then $(1-q, q, 0, \dots)$ majorizes the spectrum and Schur concavity yields $S(\Psi_{RX}) \ge h(q) = A(p, D)$. Assume therefore that $0 < s < q \le r$ (using Lemma~\ref{lem:first-weight}(3)). In terms of Lemma~\ref{lem:first-weight}(4), we must prove $h(q) - h(s) \le s H$.
+
+\emph{Part 1 ($p \ge 3/5$):} Here $s < q \le r \le 2/5$. Choose $c = k U$ with piecewise constant $k$:
+\begin{equation*}
+  k \coloneqq
+  \begin{cases}
+    1, & 0 < s \le 1/50, \\
+    4/5, & 1/50 < s \le 1/20, \\
+    141/200, & 1/20 < s < 2/5.
+  \end{cases}
+\end{equation*}
+We claim that in all three intervals,
+\begin{equation}\label{eq:p35-cond}
+  \sqrt{1 - p - s} + k\sqrt{s} \le \sqrt{p}.
+\end{equation}
+Since the left-hand side decreases in $p$ and the right-hand side increases in $p$, it suffices to verify~\eqref{eq:p35-cond} at $p = 3/5$, i.e., $\sqrt{\frac{2}{5} - s} + k\sqrt{s} \le \sqrt{\frac{3}{5}}$. On the first two intervals, $s \mapsto \sqrt{\frac{2}{5}-s} + k\sqrt{s}$ has positive derivative for $s < \frac{2}{5}\frac{k^2}{1+k^2}$ (which exceeds $1/50$ for $k=1$ and exceeds $1/20$ for $k=4/5$), so its maximum is attained at the right endpoint, where exact rational arithmetic verifies strict inequality (Appendix~\ref{app:rational-checks}). On $(1/20, 2/5)$, Cauchy--Schwarz gives $(\sqrt{\frac{2}{5}-s} + k\sqrt{s})^2 \le \frac{2}{5}(1 + k^2) < \frac{3}{5}$ since $k = 141/200$ satisfies $1 + k^2 = \frac{59881}{40000} < \frac{3}{2}$.
+
+Because $\lambda - p = 1 - p - s > 0$,~\eqref{eq:p35-cond} implies $b = \sqrt{p} - k\sqrt{s} \ge \sqrt{\lambda - p} > 0$, so $b^2 \ge \lambda - p$ holds everywhere and Lemma~\ref{lem:second-sv}(3) applies. Let $T \coloneqq \frac{1}{k} - 1 \ge 0$. We claim $\sqrt{q/s} \le 1 + \frac{Tf}{2}$:
+\begin{itemize}
+  \item If $V \ge c$, then $b(b + V - c) \ge b^2 \ge \lambda - p$, so~\eqref{eq:dual-6} gives
+  \begin{equation*}
+    \sqrt{\frac{q}{s}} \le \sqrt{1 - f} + \frac{f}{2k} \le 1 - \frac{f}{2} + \frac{f}{2k} = 1 + \frac{Tf}{2},
+  \end{equation*}
+  using $\sqrt{1-f} \le 1 - f/2$.
+  \item If $V < c$, then $U\sqrt{1-f} < k U$, so $f > 1 - k^2 = (1-k)(1+k) \ge 1 - k$. Equation~\eqref{eq:dual-7} then gives
+  \begin{equation*}
+    \sqrt{\frac{q}{s}} \le \frac{k + 1/k}{2} = 1 + \frac{(1-k)^2}{2k} = 1 + \frac{T(1-k)}{2} \le 1 + \frac{Tf}{2}.
+  \end{equation*}
+\end{itemize}
+Squaring yields $q - s \le s f(T + T^2 f/4) \le s f(T + T^2/4)$ (as $f \le 1$). By concavity of $h$ on $(0, 1)$,
+\begin{equation*}
+  h(q) - h(s) \le (q - s) h'(s) \le s f\!\left(T + \frac{T^2}{4}\right)\log_2\!\left(\frac{1-s}{s}\right).
+\end{equation*}
+For $s \le 1/50$, $T = 0$ gives $h(q) - h(s) \le 0 \le 2sf$. For $1/50 < s \le 1/20$, $\frac{1-s}{s} < 49 < 2^6$ and $(T + T^2/4)\cdot 6 = \frac{51}{32} < 2$. For $1/20 < s < 2/5$, $\frac{1-s}{s} < 19 < 2^{17/4}$ (as $19^4 < 2^{17}$) and $(T + T^2/4)\cdot \frac{17}{4} < 2$ (Appendix~\ref{app:rational-checks}). Hence $h(q) - h(s) \le 2sf \le sH$ by~\eqref{eq:tail-entropy}, completing Part~1.
+
+\emph{Part 2 ($1/2 \le p < 3/5$, $0 \le D \le D_*(p)$):} Since $D \mapsto q(p, D)$ is strictly decreasing on $[0, 1-p^2]$, the hypothesis $D \le D_*(p)$ is equivalent to $q \ge Q(p)$. Put $s_0 \coloneqq 4/25$ and $L \coloneqq 2 - \frac{1/2}{1 - s_0} = \frac{59}{42}$. Observe that $Q(p) = s_0(2 - \frac{p}{1-s_0}) = g_p(s_0)$, where $g_p(x) \coloneqq x(2 - \frac{p}{1-x})$ has derivative $g_p'(x) = 2 - \frac{p}{(1-x)^2} \ge 2 - \frac{1}{p} \ge 0$ (strictly positive on $[0, 1-p)$). By~\eqref{eq:first-weight}, $g_p(s) \ge q \ge g_p(s_0)$, so monotonicity of $g_p$ forces $s \ge s_0 = 4/25$. Moreover, since $s \ge s_0$ and $p \ge 1/2$,~\eqref{eq:first-weight} also implies
+\begin{equation*}
+  \frac{q}{s} \le 2 - \frac{p}{1 - s} \le 2 - \frac{1/2}{1 - s_0} = L = \frac{59}{42}.
+\end{equation*}
+
+Assume for contradiction that $H < [h(q) - h(s)]/s$. Since $h'$ is strictly decreasing on $(0, 1)$, $s \ge s_0$, and $L s_0 = \frac{118}{525} < \frac{1}{2}$ (so $h'(s_0 x) > 0$ for all $x \in [1, L]$), we obtain
+\begin{equation*}
+  H < \frac{h(q) - h(s)}{s} = \int_1^{q/s} h'(sx)\,dx \le \int_1^L h'(s_0 x)\,dx = \frac{h(Ls_0) - h(s_0)}{s_0} < 0.85,
+\end{equation*}
+using the certified rational bound in Appendix~\ref{app:rational-checks}. We now deduce a sharp bound on $f$: if $f \ge 1/2$, then~\eqref{eq:tail-entropy} would yield $H \ge -\log_2(1-f) \ge 1 > 0.85$, a contradiction. Thus $f < 1/2$. On $[0, 1/2)$, $h$ is strictly increasing and $h(0.3) > 0.87 > 0.85$ (Appendix~\ref{app:rational-checks}), so $h(f) \le H < 0.85$ forces $f < 0.3$. Concavity of $h$ on $[0, 0.3]$ then yields
+\begin{equation}\label{eq:H-29f}
+  H \ge h(f) \ge \frac{h(0.3)}{0.3}\,f > 2.9 f.
+\end{equation}
+
+Apply Lemma~\ref{lem:second-sv}(3) with $k \coloneqq 23/50$, $c \coloneqq k U$, and $b \coloneqq \sqrt{p} - kU$. Since $U = \sqrt{s} < \sqrt{r} \le 1/\sqrt{2} \le \sqrt{p}$, we have $b > (1-k)/\sqrt{2} > 0$. Setting $w_0 \coloneqq 83/100$, we have $w_0^2 = 0.6889 < 0.7 < 1 - f$, so $V = U\sqrt{1-f} \ge w_0 U$. Therefore, writing $\lambda - p = 1 - p - U^2$,
+\begin{align*}
+  b(b + V - c) - (\lambda - p)
+  &\ge (\sqrt{p} - kU)\bigl(\sqrt{p} + (w_0 - 2k)U\bigr) - (1 - p - U^2) \\
+  &= (2p - 1) - (3k - w_0)\sqrt{p}\,U + \bigl[1 + k(2k - w_0)\bigr]U^2.
+\end{align*}
+Here $3k - w_0 = 11/20 > 0$ and $1 + k(2k - w_0) = 5207/5000 > 0$. For fixed $U \le 1/\sqrt{2}$, the $p$-derivative of the right-hand side is $2 - \frac{(3k - w_0)U}{2\sqrt{p}} \ge 2 - \frac{3k-w_0}{2} > 0$, so it is minimized on $[1/2, 3/5)$ at $p = 1/2$. Using $U \ge \sqrt{s_0} = 2/5$, at $p = 1/2$ it is bounded below by
+\begin{equation*}
+  U\left(\frac{2}{5}\bigl[1 + k(2k - w_0)\bigr] - \frac{3k - w_0}{\sqrt{2}}\right) > 0
+\end{equation*}
+(Appendix~\ref{app:rational-checks}). Hence~\eqref{eq:dual-6} applies and gives $\sqrt{q} \le U\sqrt{1-f} + \frac{Uf}{2k} \le U(1 + \frac{Tf}{2})$ with $T = \frac{1}{k} - 1 = \frac{27}{23}$.
+
+Finally, define $\varphi(x) \coloneqq h(x^2)$ for $x \in [2/5, 1/\sqrt{2}]$. Direct differentiation gives $\varphi'(x) = 2x\log_2((1-x^2)/x^2)$ and
+\begin{equation*}
+  \varphi''(x) = \frac{2}{\ln 2}\!\left(\ln\!\left(\frac{1-x^2}{x^2}\right) - \frac{2}{1-x^2}\right).
+\end{equation*}
+Both terms inside the parentheses decrease strictly on $(0, 1)$, and at $x = 2/5$ we have $\ln(21/4) < 2 < 50/21 = \frac{2}{1 - 4/25}$ (Appendix~\ref{app:rational-checks}), so $\varphi$ is strictly concave on $[2/5, 1/\sqrt{2}]$. Since $2/5 \le U < \sqrt{q} \le \sqrt{r} \le 1/\sqrt{2}$, the tangent inequality at $U$ gives
+\begin{align*}
+  h(q) - h(s) &= \varphi(\sqrt{q}) - \varphi(U) \le \varphi'(U)(\sqrt{q} - U) \\
+  &\le 2U \log_2\!\left(\frac{1-s}{s}\right)\cdot \frac{U T f}{2} = s f T \log_2\!\left(\frac{1-s}{s}\right) \le s f T \log_2\!\left(\frac{21}{4}\right).
+\end{align*}
+Because $(21/4)^5 < 2^{12}$, we have $\log_2(21/4) < 12/5$, and $\frac{12}{5} T = \frac{12}{5}\cdot\frac{27}{23} = \frac{324}{115} < 2.9$. Combined with~\eqref{eq:H-29f}, this yields $h(q) - h(s) < 2.9 s f \le s H$, contradicting $H < [h(q) - h(s)]/s$. Thus $S(\Psi_{RX}) \ge h(q) = A(p, D)$ in every case.
+\end{IEEEproof}
+
+\begin{corollary}[Certified $0.1625$-Bit Two-Copy Separation]\label{cor:two-copy-gap}
+For $\rho_{1/2} = I_2/2$ at $D = 3/10$,
+\begin{equation}\label{eq:exact-gap}
+  R_Q\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) \le \frac{1}{2} E_2\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) < 0.609652 < 0.772178 < E_1\!\left(\tfrac{1}{2}, \tfrac{3}{10}\right) < 0.772179,
+\end{equation}
+yielding a strict two-copy rate saving $E_1(\frac{1}{2}, \frac{3}{10}) - \frac{1}{2} E_2(\frac{1}{2}, \frac{3}{10}) > 0.162526$ bits per source qubit (over $21.0\%$ relative reduction), where the numerical enclosures are certified by exact rational interval arithmetic (Appendix~\ref{app:rational-checks}).
+\end{corollary}
+
+\begin{IEEEproof}
+At $p = 1/2$, $D_*(1/2) > 0.302386 > 3/10$, so Theorem~\ref{thm:exact-e1}(2) gives $E_1(\frac{1}{2}, \frac{3}{10}) = A(\frac{1}{2}, \frac{3}{10})$. Combining~\eqref{eq:two-copy-ub} with the certified rational enclosure $0.772178 < A(\frac{1}{2}, \frac{3}{10}) < 0.772179$ from Appendix~\ref{app:rational-checks} yields~\eqref{eq:exact-gap}.
+\end{IEEEproof}
+
+\section{Exact Source-Bias Phase Transition for Time-Sharing Nonadditivity}\label{sec:bias-threshold}
+
+Wilde, Datta, Hsieh, and Winter~\cite[Remark~5]{WildeDattaHsiehWinter2013} suggested that finite-blocklength expressions $\frac{1}{k} E_p^{(k)}$ are generally non-convex in $D$ because $E_p$ is non-convex in the state. Using Theorem~\ref{thm:exact-e1}, we can test this claim rigorously for single-qubit sources across all biases $p \in [1/2, 1)$---and discover an exact phase transition: non-convexity of $D \mapsto E_1(p, D)$ holds if and only if $p$ lies strictly below a critical bias $p_* \approx 0.915694$.
+
+\begin{theorem}[Exact Bias Threshold for One-Copy Convexity]\label{thm:bias-threshold}
+Let $p_*$ be the unique solution in $(1/2, 1)$ of the transcendental equation
+\begin{equation}\label{eq:pstar-eq}
+  p^2 \ln\!\left(\frac{p}{1-p}\right) = 2.
+\end{equation}
+Then $0.915693 < p_* < 0.915694$ (certified by exact rational interval arithmetic, Appendix~\ref{app:rational-checks}), and for the qubit source $\rho_p = \diag(p, 1-p)$ ($p \in [1/2, 1)$):
+\begin{enumerate}
+  \item If $1/2 \le p < p_*$, then $D \mapsto E_1(p, D)$ is strictly concave on a nonempty interval $[0, \delta_*(p)]$. Consequently, for every sufficiently small $D > 0$,
+  \begin{equation}\label{eq:small-D-ts}
+    R_Q(p, D) \le \frac{1}{2} E_2(p, D) \le \frac{A(p, 0) + A(p, 2D)}{2} < A(p, D) = E_1(p, D).
+  \end{equation}
+  \item If $p_* \le p < 1$, then $E_1(p, D) = A(p, D)$ for all $D \ge 0$ and $D \mapsto E_1(p, D)$ is convex on $[0, \infty)$. In particular, $\conv(E_1(p, \cdot)) = E_1(p, \cdot)$, so no time-sharing among one-copy protocols improves upon $E_1(p, D)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+First verify uniqueness of $p_*$: on $[1/2, 1)$, both $p^2$ and $\ln(p/(1-p))$ are nonnegative and strictly increasing, so $\psi(p) \coloneqq p^2 \ln(p/(1-p)) - 2$ increases strictly from $\psi(1/2) = -2 < 0$ to $\lim_{p \uparrow 1} \psi(p) = +\infty$. Thus~\eqref{eq:pstar-eq} has a unique root $p_* \in (1/2, 1)$, bracketed in $(0.915693, 0.915694)$ by Appendix~\ref{app:rational-checks}.
+
+Now fix $p \in [1/2, 1)$ and $r = 1 - p$. For $D \in (0, 1 - p^2)$, recall $z = \sqrt{1-D} \in (p, 1)$ and $q = (z-p)^2/r \in (0, r)$. Since $\frac{dz}{dD} = -\frac{1}{2z}$ and $\frac{dq}{dD} = -\frac{z-p}{rz}$, differentiating $A(p, D) = h(q)$ yields
+\begin{equation}\label{eq:A-prime}
+  A'(D) = -\frac{z - p}{r z \ln 2} \ln\!\left(\frac{1-q}{q}\right) < 0.
+\end{equation}
+Differentiating a second time using $\frac{d}{dD}\bigl(-\frac{z-p}{rz}\bigr) = \frac{p}{2rz^3}$ and $\frac{d}{dD}\ln(\frac{1-q}{q}) = -\frac{1}{q(1-q)}\frac{dq}{dD} = \frac{1}{z(z-p)(1-q)}$ (since $rq = (z-p)^2$) gives
+\begin{equation}\label{eq:A-double-prime}
+  A''(D) = \frac{N_p(D)}{2 r z^3 \ln 2}, \qquad N_p(D) \coloneqq p \ln\!\left(\frac{1-q}{q}\right) - \frac{2z}{1-q}.
+\end{equation}
+As $D$ increases on $(0, 1-p^2)$, both $z$ and $q$ decrease strictly; hence $\ln((1-q)/q)$ increases strictly while $2z/(1-q)$ decreases strictly. Therefore $N_p(D)$ is strictly increasing on $(0, 1-p^2)$, with right-hand limit at $D = 0$ ($z \to 1$, $q \to r = 1-p$) equal to
+\begin{equation*}
+  \lim_{D \downarrow 0} N_p(D) = p \ln\!\left(\frac{p}{1-p}\right) - \frac{2}{p} = \frac{\psi(p)}{p}.
+\end{equation*}
+
+1) Suppose $1/2 \le p < p_*$. Then $\psi(p) < 0$, so by continuity there exists $\delta_0(p) \in (0, 1-p^2)$ such that $A''(D) < 0$ for all $D \in (0, \delta_0(p))$. By Theorem~\ref{thm:exact-e1}, $E_1(p, D) = A(p, D)$ holds on $[0, \delta_1(p)]$ for $\delta_1(p) = D_*(p) > 0$ (when $p < 3/5$) or $\delta_1(p) = 1-p^2$ (when $p \ge 3/5$). Setting $\delta_*(p) \coloneqq \min\{\delta_0(p), \delta_1(p)\} > 0$, $E_1(p, \cdot)$ is strictly concave on $[0, \delta_*(p)]$. For any $0 < D < \min\{\delta_0(p)/2, \delta_1(p)\}$, both $0$ and $2D$ lie in $[0, \delta_0(p)]$, so strict concavity of $A(p, \cdot)$ on $[0, \delta_0(p)]$ together with Propositions~\ref{prop:convex-zero}(1) and~\ref{prop:ad-and-trivial}(1) gives
+\begin{align*}
+  R_Q(p, D) \le \frac{1}{2} E_2(p, D) &\le \frac{E_1(p, 0) + E_1(p, 2D)}{2} \\
+  &\le \frac{A(p, 0) + A(p, 2D)}{2} < A(p, D) = E_1(p, D).
+\end{align*}
+
+2) Suppose $p_* \le p < 1$. Because $p_* > 0.915 > 3/5$, Theorem~\ref{thm:exact-e1}(1) ensures $E_1(p, D) = A(p, D)$ for all $D \ge 0$. Since $\psi(p) \ge 0$ and $N_p$ is strictly increasing, $A''(D) > 0$ on $(0, 1-p^2)$, so $A'(D)$ is strictly increasing and negative on $(0, 1-p^2)$. As $D \uparrow 1-p^2$, $z \to p$ and $q = (z-p)^2/r \downarrow 0$, so~\eqref{eq:A-prime} gives
+\begin{equation*}
+  \lim_{D \uparrow 1-p^2} A'(D) = -\lim_{q \downarrow 0} \frac{\sqrt{r q}}{r p \ln 2} \ln\!\left(\frac{1-q}{q}\right) = 0.
+\end{equation*}
+Because $A(p, D)$ is continuous on $[0, \infty)$ and identically $0$ for $D \ge 1-p^2$, its derivative is nondecreasing on $(0, \infty)$ (increasing continuously to $0$ at $1-p^2$ and constant $0$ thereafter). Hence $D \mapsto E_1(p, D) = A(p, D)$ is convex on $[0, \infty)$.
+\end{IEEEproof}
+
+\begin{remark}[Correlated Multi-Letter Protocols for $p \ge p_*$]\label{rem:high-bias-open}
+Theorem~\ref{thm:bias-threshold}(2) demonstrates that the time-sharing mechanism cannot separate $R_Q(p, D)$ from $E_1(p, D)$ when $p \ge p_*$. Whether $R_Q(p, D) = E_1(p, D)$ actually holds in the high-bias regime $p \ge p_*$, or whether genuinely correlated multi-copy channels and entangled purifications still yield a strict gain over $E_1(p, D)$, remains open.
+\end{remark}
+
+\section{Uniform \texorpdfstring{$d$}{d}-Dimensional Near-Bell Converse and Impossibility of Fixed-\texorpdfstring{$K$}{K} Formulas}\label{sec:fixed-K}
+
+The results of Sections~\ref{sec:exact-e1} and~\ref{sec:bias-threshold} refute the single-letter formula $R_Q = E_p^{(1)}$, leaving open whether some \emph{larger} fixed blocklength $K$ might suffice: $R_Q(\rho, D) = \frac{1}{K} E_p^{(K)}(\rho^{\otimes K}, D)$. We now rule out every finite blocklength $K$ simultaneously for $\rho_{1/2} = I_2/2$ via a uniform $d$-dimensional near-Bell spectral-excess bound.
+
+\subsection{Uniform \texorpdfstring{$d$}{d}-Dimensional Near-Bell Purification Converse}
+
+Let $\ket{\Phi_d} \coloneqq \frac{1}{\sqrt{d}} \sum_{i=1}^d \ket{ii} \in \mathbb{C}^d \otimes \mathbb{C}^d$ denote the canonical $d$-dimensional maximally entangled state.
+
+\begin{theorem}[Uniform $d$-Dimensional Near-Bell Excess Bound]\label{thm:near-bell}
+Let $d \ge 2$ and let $\omega_{RB}$ be any bipartite state on $\mathbb{C}^d \otimes \mathbb{C}^d$ with fixed maximally mixed reference marginal $\omega_R = I_d/d$ and Bell overlap $\bra{\Phi_d}\omega_{RB}\ket{\Phi_d} \ge 1 - \epsilon$, where $d\epsilon \le 1/64$. Define
+\begin{equation}\label{eq:eta-tau-def}
+  \eta \coloneqq \sqrt{2\sqrt{d\epsilon}} \le \frac{1}{2}, \qquad \tau \coloneqq \frac{\epsilon}{(1 - \eta)^2} \le 4\epsilon \le \frac{1}{16d} < \frac{1}{d}.
+\end{equation}
+Then for every purification $\ket{\Psi}_{RXBY}$ of $\omega_{RB}$ (with arbitrary finite ancillas $X, Y$), the ordered eigenvalues $\lambda_1 \ge \lambda_2 \ge \cdots$ of $\Psi_{RX}$ satisfy the total excess bound
+\begin{equation}\label{eq:excess-bound}
+  \sum_i \left(\lambda_i - \frac{1}{d}\right)_+ \le \tau.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:ep-near-bell}
+  E_p(\omega_{RB}) \ge H\!\left(\frac{1}{d} + \tau,\ \underbrace{\frac{1}{d}, \dots, \frac{1}{d}}_{d-2},\ \frac{1}{d} - \tau\right) \ge \log_2 d - \frac{d \tau^2}{(1 - d^2 \tau^2)\ln 2}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Write the purification $\ket{\Psi}_{RXBY}$ as a matrix $M$ with rows $RX$ and columns $BY$, so $\Psi_{RX} = M M^\dagger$, $\|M\|_F = 1$, and $\Tr_X(MM^\dagger) = \omega_R = I_d/d$. Projecting $\ket{\Psi}_{RXBY}$ orthogonally onto the subspace $\mathbb{C}\ket{\Phi_d}_{RB} \otimes \calH_X \otimes \calH_Y$ decomposes $M$ as
+\begin{equation*}
+  M = M_0 + Z, \qquad M_0 \coloneqq \frac{1}{\sqrt{d}}\,I_d \otimes C,
+\end{equation*}
+where $C$ is the coefficient matrix of the unnormalized $XY$ vector $(\bra{\Phi_d}_{RB} \otimes I_{XY})\ket{\Psi}_{RXBY}$. By orthogonality of the projection,
+\begin{equation*}
+  \|C\|_F^2 = \|M_0\|_F^2 = \bra{\Phi_d}\omega_{RB}\ket{\Phi_d} \ge 1 - \epsilon, \qquad \|Z\|_F^2 = 1 - \|M_0\|_F^2 \le \epsilon,
+\end{equation*}
+and $\|C\|_F^2 \le 1$. Applying local unitaries on $X$ and $Y$ (and zero-padding so $\dim \calH_X, \dim \calH_Y \ge 2$) preserves $\omega_R$, the singular values of $M$, and $\|Z\|_F$, so we may assume that $C$ is rectangular diagonal with singular values $c_1 \ge c_2 \ge \cdots \ge 0$ satisfying $\sum_j c_j^2 = \|C\|_F^2 \le 1$.
+
+Let $(s_i, u_i, v_i)$ be a singular value decomposition of $M$ ($M v_i = s_i u_i$, $M^\dagger u_i = s_i v_i$, $\lambda_i = s_i^2$), and let $\mathcal{I} \coloneqq \{i : \lambda_i > 1/d\}$. If $\mathcal{I} = \emptyset$, then~\eqref{eq:excess-bound} holds trivially as $0 \le \tau$.
+
+Assume therefore that $\mathcal{I} \neq \emptyset$. Then $1/\sqrt{d} < \|M\|_\op \le \|M_0\|_\op + \|Z\|_\op \le c_1/\sqrt{d} + \sqrt{\epsilon}$, so $c_1 > 1 - \sqrt{d\epsilon} > 0$ (as $d\epsilon \le 1/64$). Hence
+\begin{equation*}
+  c_2^2 \le 1 - c_1^2 < 1 - (1 - \sqrt{d\epsilon})^2 = 2\sqrt{d\epsilon} - d\epsilon \le 2\sqrt{d\epsilon} = \eta^2 \le \frac{1}{4}.
+\end{equation*}
+Let $P \coloneqq I_R \otimes (I_X - \ketbra{1}{1}_X)$ and $Q \coloneqq I_B \otimes (I_Y - \ketbra{1}{1}_Y)$ project off the first ancillary basis vector on the row and column sides, respectively. Because $C$ is diagonal, $P M_0 = P M_0 Q$ and $Q M_0^\dagger = Q M_0^\dagger P$, both with operator norm $c_2/\sqrt{d} \le \eta/\sqrt{d}$.
+
+For each $i \in \mathcal{I}$, define $a_i \coloneqq s_i \|P u_i\|$ and $b_i \coloneqq s_i \|Q v_i\|$. Since $s_i > 1/\sqrt{d}$, multiplying $M v_i = s_i u_i$ by $P$ yields
+\begin{align*}
+  a_i = \|P M v_i\| &\le \|P M_0 Q v_i\| + \|P Z v_i\| \\
+  &\le \frac{\eta}{\sqrt{d}}\|Q v_i\| + \|Z v_i\| \le \eta s_i \|Q v_i\| + \|Z v_i\| = \eta b_i + \|Z v_i\|.
+\end{align*}
+Symmetrically, multiplying $M^\dagger u_i = s_i v_i$ by $Q$ yields $b_i \le \eta a_i + \|Z^\dagger u_i\|$. Taking $\ell_2$-norms over $i \in \mathcal{I}$ and using orthonormality of $\{v_i\}$ and $\{u_i\}$ (so $\sum_{i \in \mathcal{I}} \|Z v_i\|^2 \le \|Z\|_F^2 \le \epsilon$ and $\sum_{i \in \mathcal{I}} \|Z^\dagger u_i\|^2 \le \|Z^\dagger\|_F^2 \le \epsilon$) gives
+\begin{equation*}
+  \|a\|_2 \le \eta \|b\|_2 + \sqrt{\epsilon}, \qquad \|b\|_2 \le \eta \|a\|_2 + \sqrt{\epsilon}.
+\end{equation*}
+Adding both inequalities yields $(1 - \eta)(\|a\|_2 + \|b\|_2) \le 2\sqrt{\epsilon}$, while substituting the second into the first gives $(1 - \eta^2)\|a\|_2 \le (1 + \eta)\sqrt{\epsilon}$, i.e., $\|a\|_2 \le \sqrt{\epsilon}/(1-\eta)$ and hence $\sum_{i \in \mathcal{I}} a_i^2 \le \tau$.
+
+Next, for each $i \in \mathcal{I}$, the positive semidefinite bound $\lambda_i u_i u_i^\dagger \le M M^\dagger$ compressed to the range of $I - P = I_R \otimes \ketbra{1}{1}_X$ is dominated by the sum of all diagonal $X$-blocks of $MM^\dagger$, which equals $\omega_R = I_d/d$:
+\begin{equation*}
+  \lambda_i (I - P) u_i u_i^\dagger (I - P) \le (I - P) M M^\dagger (I - P) \le \frac{1}{d}(I - P).
+\end{equation*}
+Hence $\lambda_i \|(I - P) u_i\|^2 \le 1/d$. Since $\|P u_i\|^2 + \|(I - P) u_i\|^2 = 1$, we obtain
+\begin{equation*}
+  \lambda_i - \frac{1}{d} \le \lambda_i - \lambda_i \|(I - P) u_i\|^2 = \lambda_i \|P u_i\|^2 = a_i^2.
+\end{equation*}
+Summing over $i \in \mathcal{I}$ proves~\eqref{eq:excess-bound}.
+
+Finally, consider the probability vector $\bm{w} \coloneqq (\frac{1}{d} + \tau, \frac{1}{d}, \dots, \frac{1}{d}, \frac{1}{d} - \tau, 0, \dots)$ with $d - 2$ middle entries equal to $1/d$ (well-defined because $\tau < 1/d$). For every $1 \le j < d$,~\eqref{eq:excess-bound} gives
+\begin{equation*}
+  \sum_{i=1}^j \lambda_i \le \frac{j}{d} + \sum_{i=1}^j \left(\lambda_i - \frac{1}{d}\right)_+ \le \frac{j}{d} + \tau = \sum_{i=1}^j w_i,
+\end{equation*}
+while for $j \ge d$, $\sum_{i=1}^j \lambda_i \le 1 = \sum_{i=1}^j w_i$. Thus $\bm{w}$ majorizes $\bm{\lambda}$, and Schur concavity of Shannon entropy~\cite{MarshallOlkinArnold2011} gives $S(\Psi_{RX}) \ge H(\bm{w})$, proving the first inequality in~\eqref{eq:ep-near-bell}.
+
+For the second inequality in~\eqref{eq:ep-near-bell}, let $G_d(u) \coloneqq \log_2 d - H(\frac{1}{d} + u, \frac{1}{d}, \dots, \frac{1}{d}, \frac{1}{d} - u)$ for $u \in [0, 1/d)$. Then $G_d(0) = 0$, $G_d'(u) = \frac{1}{\ln 2}\ln\bigl(\frac{1 + du}{1 - du}\bigr)$ satisfies $G_d'(0) = 0$, and
+\begin{equation}\label{eq:Gd-second-deriv}
+  G_d''(u) = \frac{2d}{(1 - d^2 u^2)\ln 2}.
+\end{equation}
+For $0 \le u \le \tau < 1/d$, $\frac{2d}{\ln 2} \le G_d''(u) \le \frac{2d}{(1 - d^2\tau^2)\ln 2}$. Integrating twice from $0$ to $\tau$ yields
+\begin{equation}\label{eq:Gd-two-sided}
+  \frac{d \tau^2}{\ln 2} \le G_d(\tau) \le \frac{d \tau^2}{(1 - d^2 \tau^2)\ln 2},
+\end{equation}
+which establishes~\eqref{eq:ep-near-bell}.
+\end{IEEEproof}
+
+\subsection{Small-\texorpdfstring{$D$}{D} Asymptotics and Impossibility of Any Fixed-\texorpdfstring{$K$}{K} Formula}
+
+Specializing Theorem~\ref{thm:near-bell} to $d = 2$ yields an independent proof of both the exact quadratic small-$D$ expansion of $E_1(\frac{1}{2}, D)$ and a strict two-copy separation on $0 < D \le 2^{-20}$.
+
+\begin{corollary}[Small-$D$ Asymptotics and Independent Small-$D$ Disproof]\label{cor:small-D}
+For $\rho_{1/2} = I_2/2$:
+\begin{enumerate}
+  \item $E_1(\frac{1}{2}, D) = 1 - \frac{2}{\ln 2} D^2 + o(D^2)$ as $D \downarrow 0$ (and in fact $E_1(\frac{1}{2}, D) = A(\frac{1}{2}, D) = 1 - \frac{2}{\ln 2} D^2 + O(D^3)$ by Theorem~\ref{thm:exact-e1}).
+  \item Independently of Section~\ref{sec:exact-e1}, for every $0 < D \le 2^{-20}$,
+  \begin{equation*}
+    R_Q\!\left(\tfrac{1}{2}, D\right) \le \frac{1}{2} E_2\!\left(\tfrac{1}{2}, D\right) < E_1\!\left(\tfrac{1}{2}, D\right).
+  \end{equation*}
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+1) For $d = 2$ and $\epsilon = D \le 1/128$, Theorem~\ref{thm:near-bell} gives $E_1(\frac{1}{2}, D) \ge h(\frac{1}{2} + \tau)$ with $\tau = D(1 + O(D^{1/4}))$. For the matching upper bound, Proposition~\ref{prop:ad-and-trivial}(1) with $\ell = 1 - x$ ($x \in [0, 1]$) gives $F_e = (1 - x/2)^2 = 1 - x + x^2/4 \ge 1 - x$ and output eigenvalues $\frac{1}{2} \pm (x - x^2/2)$, so choosing $x = D$ is feasible and yields $E_1(\frac{1}{2}, D) \le h(\frac{1}{2} + D - D^2/2)$. Applying~\eqref{eq:Gd-two-sided} at $d = 2$ gives $1 - h(\frac{1}{2} + u) = \frac{2u^2}{\ln 2} + O(u^4)$, proving Part~1.
+
+2) For $0 < D \le 2^{-20}$, apply the identity channel on copy~$1$ and $\calN_{\mathrm{AD}}(\ell = 1 - 2D)$ on copy~$2$. The average distortion is $\frac{1}{2}(0 + 2D - D^2) \le D$, and product purifications yield $E_2(\frac{1}{2}, D) \le 1 + h(\frac{1}{2} + \beta)$ with $\beta \coloneqq 2D(1 - D)$. At $d = 2$, $\eta = (8D)^{1/4} \le 2^{-17/4} < 1/16$, so $\tau = D/(1-\eta)^2 \le (16/15)^2 D < \frac{6}{5}D \le \frac{1}{8}$ and $1/(1 - 4\tau^2) \le 16/15$, while $\beta = 2D(1-D) > \frac{9}{5}D$. Writing $g(u) \coloneqq 1 - h(\frac{1}{2}+u) = G_2(u)$,~\eqref{eq:Gd-two-sided} gives
+\begin{equation*}
+  g(\beta) \ge \frac{2\beta^2}{\ln 2} > \frac{2}{\ln 2}\left(\frac{9}{5}\right)^2 D^2
+  > 2\cdot \frac{2}{\ln 2}\left(\frac{6}{5}\right)^2 \frac{16}{15} D^2
+  \ge \frac{4\tau^2}{(1 - 4\tau^2)\ln 2} \ge 2 g(\tau),
+\end{equation*}
+since $(9/5)^2 = 405/125 > 384/125 = 2(6/5)^2(16/15)$. Thus $1 + h(\frac{1}{2}+\beta) < 2 h(\frac{1}{2}+\tau)$, whence $E_2(\frac{1}{2}, D) < 2 E_1(\frac{1}{2}, D)$.
+\end{IEEEproof}
+
+Lifting Theorem~\ref{thm:near-bell} to $d = 2^k$ via commuting local Bell projectors now proves that no finite blocklength $K$ can ever capture $R_Q(\rho_{1/2}, D)$.
+
+\begin{theorem}[Impossibility of Any Fixed-$K$-Letter Formula]\label{thm:no-fixed-K}
+For every integer $K \ge 1$ and every distortion $D$ satisfying $0 < D \le \frac{1}{64 K 2^K}$,
+\begin{equation}\label{eq:no-fixed-K}
+  R_Q\!\left(\tfrac{1}{2}, D\right) \le 1 - \frac{4}{3}D < 1 - \frac{64}{255\ln 2} D \le \min_{1 \le k \le K} \frac{1}{k} E_k\!\left(\tfrac{1}{2}, D\right).
+\end{equation}
+In particular, there is no finite blocklength $K \ge 1$ such that $R_Q(\rho_{1/2}, D) = \frac{1}{K} E_p^{(K)}(\rho_{1/2}^{\otimes K}, D)$ holds for all $D \in (0, 3/4)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Fix $K \ge 1$, any $1 \le k \le K$, and any $0 < D \le \frac{1}{64 K 2^K} \le \frac{1}{64 k 2^k}$. Let $\calN_k : A^k \to B^k$ be \emph{any} (possibly correlated) $k$-copy CPTP channel satisfying $\bar{d}_k((I_2/2)^{\otimes k}, \calN_k) \le D$, and let $\omega_{R^k B^k} \coloneqq (\id_{R^k} \otimes \calN_k)(\ketbra{\Phi_2}{\Phi_2}^{\otimes k})$. Notice that $\omega_{R^k} = (I_2/2)^{\otimes k} = I_{2^k}/2^k$.
+
+For each $i \in \{1, \dots, k\}$, let $\Pi_i \coloneqq \ketbra{\Phi_2}{\Phi_2}_{R_i B_i} \otimes I_{\text{rest}}$ be the projector onto the Bell state on copy $i$. Because the operators $\Pi_1, \dots, \Pi_k$ act on disjoint tensor factors, they mutually commute and satisfy $\prod_{i=1}^k \Pi_i = \ketbra{\Phi_{2^k}}{\Phi_{2^k}}_{R^k B^k}$. On their joint eigenbasis (where each $\Pi_i$ has eigenvalue $b_i \in \{0, 1\}$), the elementary union-bound inequality $1 - \prod_{i=1}^k b_i \le \sum_{i=1}^k (1 - b_i)$ yields the operator inequality
+\begin{equation*}
+  I_{R^k B^k} - \ketbra{\Phi_{2^k}}{\Phi_{2^k}} \le \sum_{i=1}^k (I_{R^k B^k} - \Pi_i).
+\end{equation*}
+Taking the trace against $\omega_{R^k B^k}$ gives
+\begin{align*}
+  1 - \bra{\Phi_{2^k}}\omega_{R^k B^k}\ket{\Phi_{2^k}}
+  &\le \sum_{i=1}^k \bigl(1 - \Tr(\Pi_i \omega_{R^k B^k})\bigr) \\
+  &= \sum_{i=1}^k \bigl(1 - F_e(I_2/2, \calN_k^{(i)})\bigr) \le k D.
+\end{align*}
+Thus $\omega_{R^k B^k}$ satisfies the hypotheses of Theorem~\ref{thm:near-bell} with $d = 2^k$ and $\epsilon = kD$, since $d\epsilon = k 2^k D \le 1/64$. By~\eqref{eq:eta-tau-def}, $\tau \le 4kD$ and $d\tau \le 1/16$, so $1 - d^2 \tau^2 \ge 255/256$. Equation~\eqref{eq:ep-near-bell} then gives
+\begin{align*}
+  \frac{1}{k} E_p(\omega_{R^k B^k})
+  &\ge 1 - \frac{2^k \tau^2}{k (1 - d^2 \tau^2)\ln 2}
+  \ge 1 - \frac{2^k (4kD)^2}{k (255/256)\ln 2} \\
+  &= 1 - \frac{4096}{255\ln 2}\, k 2^k D^2
+  \ge 1 - \frac{64}{255\ln 2} D,
+\end{align*}
+using $k 2^k D \le 1/64$ in the last step. Taking the minimum over all feasible $\calN_k$ and over $1 \le k \le K$ establishes the rightmost inequality in~\eqref{eq:no-fixed-K}. Finally, $\frac{64}{255\ln 2} < 0.37 < \frac{4}{3}$ (since $\ln 2 > 0.693$), while time-sharing between the identity channel and the replacement channel gives $R_Q(\frac{1}{2}, D) \le 1 - \frac{4}{3}D$ for all $0 \le D \le 3/4$. This proves~\eqref{eq:no-fixed-K}.
+\end{IEEEproof}
+
+\section{Numerical Landscape, High-Distortion Crossover, and Open Problems}\label{sec:numerics-open}
+
+To complement the exact analytical results of Sections~\ref{sec:exact-e1}--\ref{sec:fixed-K} and explore the remaining parameter regime $1/2 \le p < 3/5$, $D \in (D_*(p), 1-p^2)$, we report reproducible numerical optimization experiments based on Proposition~\ref{prop:moe}. All entries in Tables~\ref{tab:hull-gaps} and~\ref{tab:crossover} are numerical evaluations or feasible upper bounds (not certified lower bounds) and are clearly separated from our proved theorems.
+
+\subsection{Time-Sharing Chords and Non-Convexity Gaps Across Source Biases}
+
+For each $p \in [1/2, 1)$, Proposition~\ref{prop:convex-zero}(1) and Proposition~\ref{prop:ad-and-trivial}(1) imply that any chord connecting $(0, h(p))$ to $(D_1, A(p, D_1))$ yields a rigorous achievable upper bound on $R_Q(p, D)$ for $D \in [0, D_1]$. Table~\ref{tab:hull-gaps} displays the steepest chord from $(0, h(p))$ to $A(p, \cdot)$ across representative source biases, evaluated on a $200{,}001$-point grid in $\ell \in [0, 1]$. For $p = 1/2$, time-sharing between $D = 0$ and $D_1 = 0.6990$ yields $R_Q(\frac{1}{2}, D) \le 1 - 1.3686 D$ on $[0, 0.6990]$, opening a maximal gap of $0.1832$ bits at $D = 0.2855$ ($A = 0.7925$ versus chord $0.6093$), well inside the exact-equality interval $[0, D_*(1/2)]$ of Theorem~\ref{thm:exact-e1}(2)! As $p$ approaches $p_* \approx 0.915694$, the non-convexity gap vanishes smoothly, disappearing completely for $p \ge p_*$ in exact agreement with Theorem~\ref{thm:bias-threshold}.
+
+\begin{table}[t]
+\centering
+\caption{Amplitude-Damping Curve vs.\ Optimal Time-Sharing Chord from $(0, h(p))$ Across Source Biases}
+\label{tab:hull-gaps}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Bias $p$ & Chord slope & Endpoint $D_1$ & Max-gap $D$ & Gap $A(p,D) - \text{chord}$ \\
+\midrule
+$0.50$ & $1.3686$ & $0.6990$ & $0.2855$ & $0.1832$ \\
+$0.55$ & $1.4742$ & $0.6323$ & $0.2518$ & $0.1395$ \\
+$0.60$ & $1.5893$ & $0.5591$ & $0.2171$ & $0.1016$ \\
+$0.70$ & $1.8704$ & $0.3946$ & $0.1459$ & $0.0436$ \\
+$0.80$ & $2.2962$ & $0.2114$ & $0.0746$ & $0.0100$ \\
+$0.90$ & $3.1818$ & $0.0264$ & $0.0132$ & $< 10^{-4}$ \\
+$\ge p_*$ & --- & $0$ & --- & $0$ (globally convex) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Symmetry Breaking and High-Distortion Crossover at \texorpdfstring{$p = 1/2$}{p = 1/2}}
+
+Using the Stinespring parametrization $U = X(X^\dagger X)^{-1/2} : \mathbb{C}^2 \to \mathbb{C}^2_B \otimes \mathbb{C}^{m}_Y \otimes \mathbb{C}^{r}_X$ of Proposition~\ref{prop:moe}, we minimized $S(\Tr_X(U \rho_p U^\dagger))$ subject to $F_e \ge 1 - D$ via sequential quadratic programming (25 random restarts) with ancillary dimensions up to $(m, r) = (3, 4)$, and compared the resulting upper bounds against both $A(\frac{1}{2}, D)$ and numerical upper bounds on $E_p(\omega_{\mathrm{iso}}(D))$ for the depolarizing-channel isotropic output $\omega_{\mathrm{iso}}(D) = (1-D)\ketbra{\Phi_2}{\Phi_2} + \frac{D}{3}(I_4 - \ketbra{\Phi_2}{\Phi_2})$ used in~\cite[Fig.~2]{WildeDattaHsiehWinter2013}. Table~\ref{tab:crossover} summarizes the comparison at $p = 1/2$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Comparison of $A(\frac{1}{2}, D)$, Numerical Minimum of $E_1(\frac{1}{2}, D)$ (Proposition~\ref{prop:moe}), and Isotropic-State $E_p$ Upper Bound}
+\label{tab:crossover}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$D$ & $0.05$ & $0.10$ & $0.20$ & $0.30$ & $0.40$ & $0.50$ & $0.60$ & $0.70$ \\
+\midrule
+$E_p(\omega_{\mathrm{iso}}(D))$ (num.\ UB) & $0.99915$ & $0.99631$ & $0.98269$ & $0.95256$ & $0.74490$ & $0.46075$ & $0.21333$ & $0.03558$ \\
+$A(\frac{1}{2}, D)$ (AD exact) & $0.99296$ & $0.97247$ & $0.89449$ & $0.77218$ & $0.61186$ & $0.42225$ & $0.21930$ & $0.04199$ \\
+Num.\ $\min S(\calK(I/2))$ & $0.99296$ & $0.97247$ & $0.89449$ & $0.77218$ & $0.61186$ & $0.42225$ & $0.21333$ & $0.03558$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two striking qualitative phenomena emerge from Table~\ref{tab:crossover}:
+\begin{enumerate}
+  \item \emph{Spontaneous $SU(2)$ symmetry breaking at small and moderate $D$:} Although $\rho_{1/2} = I_2/2$ and the entanglement-fidelity distortion are $SU(2)$-invariant, the depolarizing channel is strictly suboptimal throughout $D \in (0, 0.5]$ (e.g., $0.95256$ versus the exact minimum $0.77218$ at $D = 0.3$). Non-convexity of $E_p$ invalidates twirling, and the optimal one-copy channel breaks symmetry by damping toward a pure state. Moreover, the numerical minimum agrees with $A(\frac{1}{2}, D)$ to within $3.4 \times 10^{-9}$ all the way up to $D = 0.5$, well beyond our proved threshold $D_*(1/2) \approx 0.302386$.
+  \item \emph{High-distortion crossover to isotropic states:} For $D \ge 0.6$, the unconstrained optimizer strictly beats $A(\frac{1}{2}, D)$ ($0.21333 < 0.21930$ at $D = 0.6$, and $0.03558 < 0.04199$ at $D = 0.7$, independently corroborated at $D = 0.605$ where an explicit purification achieves $0.20242 < A(\frac{1}{2}, 0.605) = 0.20935$) and matches the isotropic-state $E_p$ upper bound to all printed digits. Thus $E_1(\frac{1}{2}, D) = A(\frac{1}{2}, D)$ cannot extend to the entire interval $[0, 3/4]$; a genuine phase crossover occurs at some $D_c(\frac{1}{2}) \in (0.5, 0.6)$, demonstrating that the restriction $D \le D_*(p)$ in Theorem~\ref{thm:exact-e1}(2) reflects a real physical phenomenon rather than merely a proof artifact.
+\end{enumerate}
+
+\begin{remark}[Scope of Verification]\label{rem:verification}
+All structural and analytical results in Sections~\ref{sec:prelim}--\ref{sec:fixed-K} are proved by self-contained matrix-analytic arguments, and every printed numerical inequality in Theorems~\ref{thm:short-disproof}, \ref{thm:exact-e1}, and~\ref{thm:bias-threshold}, Corollary~\ref{cor:two-copy-gap}, and Appendix~\ref{app:rational-checks} is certified by reproducible exact rational interval arithmetic (integer square roots and truncated $\operatorname{atanh}$ series with rigorous geometric remainders; supplementary verification code is archived in the public repository). Formalization of the matrix-analytic theorems in Lean~4 remains ongoing.
+\end{remark}
+
+\subsection{Open Problems}
+
+Our results resolve the single-letterization and fixed-blocklength questions for unassisted quantum rate--distortion of qubit sources, while sharpening three concrete open problems:
+\begin{enumerate}
+  \item \emph{Does convexification of $E_p^{(1)}$ suffice?} Every separation established in this paper (Theorems~\ref{thm:short-disproof}, \ref{thm:bias-threshold}, and~\ref{thm:no-fixed-K} and Corollaries~\ref{cor:two-copy-gap} and~\ref{cor:small-D}) uses unequal per-copy distortions via time-sharing, and therefore does not rule out the convexified single-letter formula $R_Q(\rho_A, D) \stackrel{?}{=} \conv(E_p^{(1)})(\rho_A, D)$. Determining whether genuinely correlated multi-letter channels or entangled purifications can strictly beat $\conv(E_p^{(1)})(\rho_A, D)$ is the central remaining question in unassisted quantum rate--distortion.
+  \item \emph{High-bias qubit sources ($p \ge p_*$):} For $p \in [p_*, 1)$, $E_1(p, \cdot) = A(p, \cdot)$ is globally convex (Theorem~\ref{thm:bias-threshold}(2)), so any strict separation $R_Q(p, D) < E_1(p, D)$ in this regime would simultaneously refute $R_Q = \conv(E_p^{(1)})$. Conversely, proving $R_Q(p, D) = A(p, D)$ for $p \ge p_*$ would yield the first exact non-trivial evaluation of $R_Q$.
+  \item \emph{Exact high-distortion crossover for $1/2 \le p < 3/5$:} Determine $E_1(p, D)$ on $(D_*(p), 1-p^2)$ and locate the exact crossover distortion $D_c(p)$ at which the amplitude-damping channel ceases to be one-copy optimal (numerically $D_c(\frac{1}{2}) \in (0.5, 0.6)$).
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+We have resolved the single-letterization and fixed-blocklength regularization problems for the unassisted quantum rate--distortion function of single-qubit sources. By introducing two non-tensorizing purification-matrix converses anchored to the fixed reference marginal, we established the exact channel-minimized one-copy entanglement of purification curve $E_1(p, D) = A(p, D)$ for all distortions when $p \ge 3/5$ and on $[0, D_*(p)]$ when $1/2 \le p < 3/5$, certified a $0.1625$-bit two-copy separation at $p = 1/2, D = 0.3$, identified the exact source-bias phase transition $p_* \in (0.915693, 0.915694)$ separating time-sharing nonadditivity from global one-copy convexity, and proved via a uniform $d$-dimensional near-Bell excess bound that no finite blocklength $K$ can represent $R_Q(\rho_{1/2}, D)$ uniformly over $D$. Together with the numerical discovery of a high-distortion crossover from amplitude damping to isotropic states, these results clarify the geometry of unassisted lossy quantum compression and focus future work squarely on whether convexifying the single-letter curve suffices.
+
+\appendices
+
+\section{Exact Rational Certification of Scalar Constants}\label{app:rational-checks}
+
+Every numerical inequality appearing in Theorems~\ref{thm:short-disproof}, \ref{thm:exact-e1}, and~\ref{thm:bias-threshold} and Corollary~\ref{cor:two-copy-gap} is verified in exact rational arithmetic (Python \texttt{fractions.Fraction} with integer square roots at scale $10^{16}$ and the $100$-term $\operatorname{atanh}$ series with rigorous geometric tail bound $\ln x \in [L_n(x), L_n(x) + \frac{2\zeta^{2n+1}}{(2n+1)(1-\zeta^2)}]$ for $x \ge 1$, $\zeta = \frac{x-1}{x+1}$, $L_n(x) = 2\sum_{j=0}^{n-1} \frac{\zeta^{2j+1}}{2j+1}$). All printed upper bounds are rounded upward and all printed lower bounds are rounded downward:
+\begin{enumerate}
+  \item \emph{Constants in Theorem~\ref{thm:exact-e1}(1) ($p \ge 3/5$):}
+  \begin{itemize}
+    \item Right endpoints of~\eqref{eq:p35-cond}: $\sqrt{\frac{2}{5} - \frac{1}{50}} + \sqrt{\frac{1}{50}} < 0.7579 < 0.7745 < \sqrt{\frac{3}{5}}$, and $\sqrt{\frac{2}{5} - \frac{1}{20}} + \frac{4}{5}\sqrt{\frac{1}{20}} < 0.7705 < \sqrt{\frac{3}{5}}$.
+    \item Third interval ($k = 141/200$, $T = 59/141$): $\frac{2}{5}(1 + k^2) = \frac{59881}{100000} < \frac{3}{5}$; $19^4 = 130321 < 131072 = 2^{17}$; and $\frac{17}{4}(T + T^2/4) = \frac{624869}{318096} < 2$.
+  \end{itemize}
+  \item \emph{Constants in Theorems~\ref{thm:short-disproof} and~\ref{thm:exact-e1}(2) ($1/2 \le p < 3/5$):}
+  \begin{itemize}
+    \item $s_0 = 4/25$, $L = 59/42$, $q_0 = Ls_0 = 118/525$: $h(s_0) > 0.634309 > 0.634$, $\frac{h(q_0) - h(s_0)}{s_0} < 0.85$, and $h(3/10) > 0.87$ (hence $h(0.3)/0.3 > 2.9$).
+    \item $k = 23/50$, $w_0 = 83/100$: $w_0^2 = \frac{6889}{10000} < \frac{7}{10}$; $\frac{2}{5}[1 + k(2k - w_0)] = \frac{5207}{12500} = 0.41656 > 0.38891 > \frac{11}{20\sqrt{2}} = \frac{3k-w_0}{\sqrt{2}}$.
+    \item Concavity and tangent slope: $\ln(21/4) < 2 < 50/21$; $(21/4)^5 = \frac{4084101}{1024} < 4096 = 2^{12}$ gives $\log_2(21/4) < 12/5$; and $\frac{12}{5}(\frac{1}{k} - 1) = \frac{324}{115} < \frac{29}{10}$.
+    \item Domain endpoint at $p = 1/2$: $D_*(1/2) = 1 - (\frac{1}{2} + \sqrt{\frac{59}{525}})^2 \in (0.302386, 0.302387)$.
+  \end{itemize}
+  \item \emph{Two-copy separation enclosures (Theorem~\ref{thm:short-disproof} and Corollary~\ref{cor:two-copy-gap}):}
+  \begin{itemize}
+    \item At $p = 1/2, D = 3/10$: $q = 2(\sqrt{7/10} - 1/2)^2 > 118/525$, and $0.772178 < h(q) < 0.772179$.
+    \item At $p = 1/2, D = 3/5$: $q_2 = 2(\sqrt{2/5} - 1/2)^2$, and $0.609651 < \frac{1 + h(q_2)}{2} < 0.609652$.
+  \end{itemize}
+  \item \emph{Source-bias threshold (Theorem~\ref{thm:bias-threshold}):} Writing $\psi(p) = p^2\ln(p/(1-p)) - 2$, exact rational enclosures give $\psi(0.915693) < 0 < \psi(0.915694)$, certifying $p_* \in (0.915693, 0.915694)$.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The numerical enclosures were validated by exact rational interval arithmetic and all analytical arguments were cross-checked by independent AI referee agents; no separate human review was performed, and formalization of the main analytical theorems in Lean~4 remains ongoing.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -192,12 +192,24 @@ def check_catalog() -> int:
     errors = []
     seen_lean_files = set()
     open_count = 0
+    pending = []
 
     for pid, (md, meta) in catalog.items():
         if meta.get("status") in ("open", "attempted", "partially-solved"):
             open_count += 1
         lean_mod = meta.get("lean_module")
         lean_file = meta.get("lean_file")
+        lean_status = meta.get("lean_status")
+        if lean_status == "pending":
+            # A newly added problem whose frozen Lean statement is not written yet.
+            # It must carry no Lean fields until the statement lands (then drop the marker).
+            if lean_mod or lean_file:
+                errors.append(f"{md.name}: lean_status: pending but lean_module/lean_file are set")
+            else:
+                pending.append(pid)
+            continue
+        if lean_status is not None:
+            errors.append(f"{md.name}: unknown lean_status {lean_status!r} (only 'pending' is allowed)")
         if not lean_mod or not lean_file:
             errors.append(f"{md.name}: missing lean_module or lean_file frontmatter")
             continue
@@ -240,6 +252,8 @@ def check_catalog() -> int:
         f"CATALOG CHECK PASSED: {len(catalog)} total problems "
         f"({open_count} open/attempted/partially-solved), all Lean Core & Problem statements clean."
     )
+    if pending:
+        print(f"  {len(pending)} problem(s) await a frozen Lean statement (lean_status: pending).")
     return 0
 
 

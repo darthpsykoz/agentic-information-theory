@@ -1,0 +1,644 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={A Single-Letter Semidefinite Strong Converse and Exact Graph-Noise Capacities for Zero-Undetected-Error Coding},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Zero-undetected-error capacity, erasures-only capacity, Lovasz theta function, semidefinite programming, strong converse, Hoffman ratio bound, Fourier rigidity, Cayley graphs}
+}
+
+% IEEEtran native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\THb}{\mathrm{TH}}
+\newcommand{\STAB}{\mathrm{STAB}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Cay}{\mathrm{Cay}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Tc}{\Theta^\circ}
+\newcommand{\Gc}{G^\circ}
+\newcommand{\Rak}{\overline{R}_{\mathrm{AK\text{-}GiF}}}
+\newcommand{\Zch}{\mathsf{Z}}
+
+\title{A Single-Letter Semidefinite Strong Converse and Exact Graph-Noise Capacities for Zero-Undetected-Error Coding}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the pentagon Fourier-rigidity theorem is formally verified in Lean~4, and formal Lean~4 verification of the remaining theorems is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/zero-undetected-error-theta-converse.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Semidefinite Strong Converse and Exact Capacities for Zero-Undetected-Error Coding}{Semidefinite Strong Converse and Exact Capacities for Zero-Undetected-Error Coding}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We introduce a single-letter, polynomial-size semidefinite programming (SDP) strong converse $\Theta^\circ(W)$ for the zero-undetected-error (erasures-only) capacity $C_{0u}(W)$ of any finite discrete memoryless channel (DMC) $W$. Defining the compatibility graph $G^\circ(W)$ on $\operatorname{supp}(W)$ with intra-row edges deleted, we formulate $\Theta^\circ(W)$ as the minimax divergence to positive vectors in the antiblocking Lov\'asz theta body $\mathrm{TH}(\overline{G^\circ(W)})$. We prove a finite-block Bessel inequality yielding an exponential strong converse $C_{0u}(W) \le \Theta^\circ(W)$, a primal--dual geometric-mean identity, uniform computability on rational DMCs, exact tensorization, support-coupling monotonicity, uniform dominance over output-set refinement and mismatch converses, and convergence to $\log_2 \vartheta(G)$ as noise vanishes. On every $d$-regular graph-noise channel $W_\epsilon(G)$, $\Theta^\circ$ yields a closed-form linear upper bound below $\log_2 \vartheta(G)$ on $(0, 1-\vartheta(G)/N]$, exact for $\Theta^\circ$ on all involution-free girth-$\ge 5$ Cayley graphs and odd cycles $C_q$ ($q \ge 5$). Pairing this converse with one-letter Forney achievability on equitable maximum independent sets with $\alpha(G)=\vartheta(G)$ determines $C_{0u}(W_\epsilon(G)) = \log_2 \alpha(G) - \epsilon \log_2 \lambda$ for $0 < \epsilon \le 1 - \alpha(G)/N$, resolving all Hoffman-tight graph-noise channels—including Petersen ($2-\epsilon$), Kneser, rook's, and Schl\"afli ($\log_2 3 - \epsilon$) graphs—with $C_0 = 0 < C_{0u} < C$. On the noisy pentagon $W_{\epsilon,5}$, we establish $\frac{1}{2}\log_2 5 - \epsilon + \epsilon^2/2 \le C_{0u}(W_{\epsilon,5}) \le \frac{1}{2}\log_2 5 - \epsilon\log_2\varphi$, prove Fourier rigidity of maximum independent sets in $C_5^{\boxtimes n}$ (yielding a fixed-blocklength slope-$1$ barrier, a pairing classification, and output uniformity at $\epsilon^* = 1 - 1/\sqrt{5}$), and prove strict separations from refinement and Haemers rank bounds.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Zero-undetected-error capacity, erasures-only capacity, Lov\'asz theta function, semidefinite programming, strong converse, Hoffman ratio bound, Fourier rigidity, Cayley graphs.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} communication with erasures and zero undetected error—introduced by Forney~\cite{Forney1968} and Pinsker and Sheverdyaev~\cite{PinskerSheverdyaev1970}—a decoder for a discrete memoryless channel (DMC) $W : \cX \to \cY$ is allowed to declare an erasure symbol $\mathsf{e}$, but must never output a wrong message with positive probability. The \emph{zero-undetected-error capacity} $C_{0u}(W)$ is the supremum of rates achievable with vanishing erasure probability and strictly zero undetected error~\cite{CsiszarNarayan1995,CsiszarKorner2011}. Equivalently, $C_{0u}(W)$ is the mismatch capacity of $W$ under the strict erasures-only decoding metric $d(x,y) = 0$ if $W(y\mid x) > 0$ and $d(x,y) = -\infty$ otherwise~\cite{CsiszarNarayan1995}.
+
+Despite nearly six decades of study, no single-letter characterization or general algorithm for computing $C_{0u}(W)$ is known. Prior exact determinations of $C_{0u}(W)$ have largely been confined to regimes where $C_{0u}(W)$ collapses to the ordinary Shannon capacity $C(W)$—notably channels with acyclic bipartite support graphs~\cite{PinskerSheverdyaev1970} (such as binary erasure and Z-channels), channels whose transition matrix factorizes as $A(x)B(y)$ on its support~\cite{CsiszarNarayan1995}, and symmetric typewriters at crossover $1/2$~\cite{BunteLapidothSamorodnitsky2014}. Ahlswede, Cai, and Zhang~\cite{AhlswedeCaiZhang1996} exhibited channels with $C_{0u}(W) < C(W)$ and conjectured that $C_{0u}(W)$ approaches the Sperner capacity as noise vanishes on a fixed support; Bunte, Lapidoth, and Samorodnitsky~\cite{BunteLapidothSamorodnitsky2013,BunteLapidothSamorodnitsky2014} proved this conjecture (for undirected symmetric graph channels, the noise-free limit is the Shannon capacity $\log_2 \Theta(G)$ of the confusability graph $G$~\cite{Lovasz1979}) and established a multi-letter Forney characterization of $C_{0u}(W)$. However, exact closed-form capacities on cyclic-support channels exhibiting strict double separation $C_0(W) = 0 < C_{0u}(W) < C(W)$ have remained scarce, and even the small-noise scaling of $C_{0u}(W_{\epsilon,5})$ on the noisy pentagon was open.
+
+On the converse side, Asadi Kangarshahi and Guill\'en i F\`abregas~\cite{AsadiKangarshahiGuillen2021} introduced a general single-letter upper bound $\Rak(W)$ to mismatch capacity via joint distributions over auxiliary outputs; specializing to erasures-only decoding yields the \emph{output-set refinement converse} $U(W) = \inf_K C(V_K)$, which strictly improves $C(W)$ on several channels yet fails to capture Lov\'asz's theta function $\vartheta(G)$ on odd cycles $C_q$ ($q \ge 5$). Meanwhile, linear-algebraic rank bounds in the spirit of Haemers~\cite{Haemers1979} and Bukh and Cox~\cite{BukhCox2019} tightly bound directed cyclic typewriters and the Schl\"afli complement, but remain strictly above $\log_2 \vartheta(C_q)$ on odd cycles because the fractional Haemers bound of $C_q$ is $q/2 > \vartheta(C_q)$~\cite{BukhCox2019}. Semidefinite programming (SDP) relaxations based on Lov\'asz's theta body $\THb(G)$~\cite{Lovasz1979,GrotschelLovaszSchrijver1988} play a foundational role in zero-error and quantum/no-signaling-assisted zero-error capacities~\cite{CubittLeungMatthewsWinter2011,DuanSeveriniWinter2013,DuanWinter2016} as well as antiblocking entropy splitting~\cite{CsiszarKornerLovaszMartonSimonyi1990,Marton1993}, yet a single-letter SDP strong converse for \emph{zero-undetected-error} capacity combining output-measure tilting with Lov\'asz-theta geometry has remained missing.
+
+\subsection{Main Contributions and Positioning}\label{sec:contributions}
+
+We introduce $\Tc(W)$, a single-letter $(|\supp(W)|+1)\times(|\supp(W)|+1)$ SDP strong converse defined on a compatibility graph $\Gc(W)$ over $V := \supp(W)$ obtained by connecting $(x,y)$ and $(x',y')$ if and only if $x \neq x'$, $W(y'\mid x) > 0$, and $W(y\mid x') > 0$. Deleting intra-row edges ($x = x'$) is the key structural idea: in any length-$n$ strict zero-undetected-error code $(f, g)$, the set $\cP$ of all correctly decoded message--output pairs $(m, y^n)$ forms an independent set in $(\Gc(W))^{\boxtimes n}$, so Bessel's inequality applies simultaneously across \emph{all} pairs in $\cP$ without auxiliary flags. Table~\ref{tab:positioning} positions $\Tc(W)$ against existing converses. Our five main contributions are:
+
+\begin{enumerate}
+\item \emph{Finite-block exponential strong converse, primal--dual identity, and computability (Theorem~\ref{thm:strong-converse}):} For every positive $w \in \THb(\overline{\Gc(W)})$ and every strict zero-undetected-error code, we prove $\sum_{(m,y^n)\in\cP}\prod_{i=1}^n w(f(m)_i, y_i) \le 1$, yielding $\E[\ind_S 2^{-T}] \le 1/M$ and an exponential strong converse at every rate $R > \Tc(W)$. By Sion's minimax theorem~\cite{Sion1958} and Lov\'asz antiblocker duality (proved directly via SDP duality in Appendix~\ref{app:antiblocker}),
+\begin{equation}\label{eq:intro-dual}
+\Tc(W) = \log_2\!\left(\max_{u \in \THb(\Gc(W))} \sum_{x \in \cX} \prod_{y : W(y\mid x) > 0} u(x,y)^{W(y\mid x)}\right),
+\end{equation}
+and $\Tc(W)$ is uniformly computable to arbitrary rational precision on rational DMCs.
+\item \emph{Exact tensorization, monotonicity, dominance, and noise-free limit (Theorem~\ref{thm:properties}):} We prove $\Tc(W_1 \times W_2) = \Tc(W_1) + \Tc(W_2)$, monotonicity under row-wise support couplings, uniform dominance $\Tc(W) \le U(W) \le \Rak(W) \le C(W)$, and $\lim_{\epsilon\downarrow 0}\Tc(W_\epsilon(G)) = \log_2 \vartheta(G)$ for every graph $G$ without isolated vertices.
+\item \emph{Closed-form regular-graph converse, Cayley exactness, and exact capacities on equitable and Hoffman-tight graph-noise channels (Theorems~\ref{thm:regular} and~\ref{thm:equitable}):} For every $d$-regular graph $G$ on $N$ vertices, $\Tc(W_\epsilon(G))$ satisfies a closed-form two-branch bound whose linear branch $(1-\epsilon)\log_2\vartheta(G) + \epsilon\log_2((N-\vartheta(G))/d)$ decreases strictly below $\log_2\vartheta(G)$ whenever $G$ is not a disjoint union of cliques, is tangent to $C(W_\epsilon(G))$ at $\epsilon = 1 - \vartheta(G)/N$, and holds with exact equality for $\Tc$ on all involution-free girth-$\ge 5$ Cayley graphs and odd cycles $C_q$ ($q \ge 5$). Pairing this upper bound with one-letter Forney achievability on any equitable maximum independent set of a graph with $\alpha(G) = \vartheta(G)$ determines the \emph{exact} capacity $C_{0u}(W_\epsilon(G)) = \Tc(W_\epsilon(G)) = \log_2 \alpha(G) - \epsilon\log_2\lambda$ for all $0 < \epsilon \le 1 - \alpha(G)/N$. In particular, every Hoffman-tight graph attains this exact formula with $\lambda = -\tau_{\min}$—yielding exact capacities on the Petersen graph ($2 - \epsilon$), all Kneser graphs $KG(n,k)$, all rook's graphs $K_m \square K_m$ ($\log_2 m - \epsilon$), and the Schl\"afli graph ($\log_2 3 - \epsilon$), furnishing infinite families of channels with $C_0 = 0 < C_{0u} < C$ (Table~\ref{tab:exact-capacities}).
+\item \emph{Noisy pentagon linear-decay window, Fourier rigidity of $C_5^{\boxtimes n}$, fixed-blocklength slope barrier, and pairing classification (Theorems~\ref{thm:pentagon-window}--\ref{thm:pentagon-rigidity} and Proposition~\ref{prop:pairing}):} Combining a two-letter Forney evaluation on the Shannon pentagon code with Theorem~\ref{thm:regular}(b) proves
+\[
+\frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2} \le C_{0u}(W_{\epsilon,5}) \le \frac{1}{2}\log_2 5 - \epsilon\log_2\varphi \qquad \bigl(0 < \epsilon \le 1 - 1/\sqrt{5}\bigr),
+\]
+resolving the small-$\epsilon$ scaling of $C_{0u}(W_{\epsilon,5})$ (linear decay with slope in $[\log_2\varphi, 1]$; width $< 0.003008$ bits at $\epsilon = 1/100$). To explain both the slope gap and the tangency of $\Tc$ at $\epsilon^* = 1 - 1/\sqrt{5}$, we prove a Fourier-analytic rigidity characterization of maximum independent sets in strong powers $C_5^{\boxtimes n}$: $A \subseteq \Z_5^n$ has size $5^{n/2}$ and is independent if and only if $\widehat{\ind_A}(k) = 0$ on $\{-1,0,1\}^n\setminus\{0\}$, equivalently $\sum_{a \in A\cap N[y]}\varphi^{-d(a,y)} = 1$ for every $y \in \Z_5^n$. This rigidity forces $N_A(y) \ge 2$ off $A$, proves a fixed-blocklength slope-$1$ barrier $\frac{1}{n}F_n(A,\epsilon) \le \frac{1}{2}\log_2 5 - \epsilon + \frac{n-1}{2}\epsilon^2$ for every fixed $n$ and all small $\epsilon > 0$, classifies all slope-$1$ maximum independent sets as paired products of $2$-letter affine lines, and proves that at $\epsilon^* = 1 - 1/\sqrt{5}$ every maximum code induces a uniform output distribution with posterior $\varphi^{-d(a,y)}$, achieving ordinary Shannon capacity $C(W_{\epsilon^*,5}) = \Tc(W_{\epsilon^*,5})$.
+\item \emph{Quantitative separations, two-way incomparability with Haemers rank bounds, and exact capacity of $W_{\mathrm{six}}$ (Theorem~\ref{thm:separations}):} We determine $U(W_{\epsilon,q})$ exactly on $(0,1)$, proving strict separation $\Tc(W_{\epsilon,q}) < U(W_{\epsilon,q})$ on $(0, 1 - \vartheta(C_q)/q)$ and showing $\Tc(W_{1/100,5}) < 1.154022$ bits vs.\ $U(W_{1/100,5}) > 1.311928$ bits and fractional Haemers $> 1.321928$ bits. Conversely, Haemers rank bounds strictly beat $\Tc$ on cyclic typewriters $T_\varepsilon$ and by over $0.30$ bits on the noisy Schl\"afli complement $W_{1/200}(H)$. We also determine $C_{0u}(W_{\mathrm{six}}) = C(\Zch(1/50))$ and prove $\THb(\Gc(W))$ is strictly tighter than flag-based theta relaxations on a $4 \times 5$ support $S_{\mathrm{counter}}$.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of Single-Letter Converses for Zero-Undetected-Error Capacity $C_{0u}(W)$}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Converse & Strong converse & Tensorizes & Noise-free limit & $W_{1/100,5}$ (bits) & $W_{1/200}(H)$ (bits) \\
+\midrule
+Shannon capacity $C(W)$ & Yes & Yes & $\log_2 N$ & $< 2.2312$ & $< 4.6929$ \\
+AK--GiF / Refinement $U(W)$~\cite{AsadiKangarshahiGuillen2021} & Yes & Yes & $\ge \log_2(q/2)$ on $C_q$ & $> 1.3119$ & $\le 4.6929$ \\
+Haemers rank bound~\cite{Haemers1979,BukhCox2019} & Yes & No (multi-letter) & $\log_2 \mathcal{H}_f(G)$ & $\ge 1.3219$ (noise-free) & $\le \log_2 7 < 2.808$ \\
+\textbf{$\Tc(W)$ (this paper)} & \textbf{Yes (exp.)} & \textbf{Yes (exact)} & \textbf{$\log_2 \vartheta(G)$} & \textbf{$< 1.154022$} & \textbf{$> 3.1086$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:strong-converse} defines $\Gc(W)$ and $\Tc(W)$ and proves Theorem~\ref{thm:strong-converse}. Section~\ref{sec:properties} establishes tensorization, monotonicity, dominance, and the noise-free limit (Theorem~\ref{thm:properties}). Section~\ref{sec:regular} proves the closed-form $d$-regular bound, Cayley exactness, and matching Forney achievability on equitable and Hoffman-tight graphs (Theorems~\ref{thm:regular} and~\ref{thm:equitable}). Section~\ref{sec:pentagon} treats the noisy pentagon, proving the linear-decay window, Fourier rigidity of $C_5^{\boxtimes n}$, fixed-blocklength slope barrier, endpoint uniformity, and pairing classification (Theorems~\ref{thm:pentagon-window}--\ref{thm:pentagon-rigidity} and Proposition~\ref{prop:pairing}). Section~\ref{sec:separations} establishes quantitative separations, two-way incomparability with Haemers rank bounds, and the exact capacity of $W_{\mathrm{six}}$ (Theorem~\ref{thm:separations}). Section~\ref{sec:discussion} discusses implications and open problems, and Appendix~\ref{app:antiblocker} provides a self-contained SDP proof of Lov\'asz antiblocker duality.
+
+\section{The Compatibility Graph \texorpdfstring{$\Gc(W)$}{G0(W)}, \texorpdfstring{$\Tc(W)$}{Theta0(W)}, and Strong Converse}\label{sec:strong-converse}
+
+All logarithms $\log_2$ are base~$2$, and all rates, entropies, and divergences are in bits. Let $W : \cX \to \cY$ be a finite DMC ($|\cX|, |\cY| < \infty$) with support $V := \supp(W) = \{(x,y) \in \cX \times \cY : W(y\mid x) > 0\}$. A deterministic length-$n$ \emph{strict zero-undetected-error code} $(f, g)$ with $M \ge 1$ messages consists of an encoder $f : \{1,\dots,M\} \to \cX^n$ and a decoder $g : \cY^n \to \{1,\dots,M,\mathsf{e}\}$ such that for all distinct $m \neq m'$ and all $y^n \in \cY^n$, $g(y^n) = m' \implies W^{\otimes n}(y^n \mid f(m)) = 0$. The zero-undetected-error capacity $C_{0u}(W)$ is the supremum of rates $R \ge 0$ for which there exist codes of size $M_n \ge 2^{nR} - 1$ whose maximal erasure probability $\max_m \Prob(g(Y^n) = \mathsf{e} \mid X^n = f(m))$ vanishes as $n \to \infty$~\cite{Forney1968,CsiszarNarayan1995}.
+
+\emph{Compatibility graph and Lov\'asz theta body.} Define the undirected graph $\Gc(W) = (V, E^\circ)$ on vertex set $V = \supp(W)$ by placing an edge $(x,y) \sim (x',y')$ if and only if
+\[
+x \neq x', \qquad W(y'\mid x) > 0, \qquad \text{and} \qquad W(y\mid x') > 0.
+\]
+For any finite undirected graph $G = (V, E)$, recall that an \emph{orthonormal representation} of $G$ is a family of unit vectors $\{a_v\}_{v\in V} \subset \R^m$ satisfying $\langle a_v, a_{v'}\rangle = 0$ whenever $v \neq v'$ are non-adjacent in $G$~\cite{Lovasz1979,GrotschelLovaszSchrijver1988}. The \emph{antiblocking theta body} $\THb(\overline{G}) \subset \R_{\ge 0}^V$ consists of all $w \in \R_{\ge 0}^V$ such that $w_v \le \langle c, a_v\rangle^2$ for some unit handle $c \in \R^m$ and orthonormal representation $\{a_v\}$ of $G$. Note that inequality can always be upgraded to exact equality by orthogonal padding: if $0 \le w_v \le \langle c, a_v\rangle^2$, set $\lambda_v := \sqrt{w_v}/|\langle c, a_v\rangle| \in [0,1]$ (with $\lambda_v = 0$ if $w_v = 0$, replacing $a_v$ by $-a_v$ if $\langle c, a_v\rangle < 0$) and work in $\R^m \oplus \R^V$ with $c' := c \oplus 0$ and $a'_v := \lambda_v(a_v \oplus 0) + \sqrt{1-\lambda_v^2}(0 \oplus e_v)$; then $\{a'_v\}$ remains an orthonormal representation of $G$ with $\langle c', a'_v\rangle^2 = w_v$. Equivalently, $\THb(\overline{G})$ is the projection onto diagonals of the spectrahedron
+\begin{equation}\label{eq:sp-def}
+\cS_{\mathrm{P}}(G) := \bigl\{N \in \mathbb{S}_+^{1+|V|} : N_{0,0}=1,\; N_{0,v}=N_{v,v}\;\forall v,\; N_{v,v'}=0 \text{ on non-edges of } G\bigr\},
+\end{equation}
+and $\THb(G)$ is the projection onto diagonals of the dual spectrahedron
+\begin{equation}\label{eq:sd-def}
+\cS_{\mathrm{D}}(G) := \bigl\{M \in \mathbb{S}_+^{1+|V|} : M_{0,0}=1,\; M_{0,v}=M_{v,v}\;\forall v,\; M_{v,v'}=0 \text{ on edges of } G\bigr\},
+\end{equation}
+equivalently all $u \in \R_{\ge 0}^V$ admitting a unit handle $d$ and scaled vectors $\{b_v\}$ with $\|b_v\|^2 = \langle d, b_v\rangle = u_v$ and $\langle b_v, b_{v'}\rangle = 0$ on edges of $G$~\cite[Sec.~9.3]{GrotschelLovaszSchrijver1988}. We define
+\begin{equation}\label{eq:theta-circ-def}
+\Tc(W) := \inf_{w \in \THb(\overline{\Gc(W)})\cap \R_{>0}^V} L(w), \qquad
+L(w) := \max_{x \in \cX} \sum_{y : (x,y)\in V} W(y\mid x)\log_2\frac{W(y\mid x)}{w(x,y)}.
+\end{equation}
+
+\begin{theorem}[SDP Strong Converse, Primal--Dual Identity, and Computability]\label{thm:strong-converse}
+For every finite DMC $W : \cX \to \cY$:
+\begin{enumerate}
+\item[(a)] \emph{Finite-block Bessel inequality and exponential strong converse:} Let $w \in \THb(\overline{\Gc(W)})$ be strictly positive. Then $L(w) \ge 0$, and for every length-$n$ strict zero-undetected-error code $(f,g)$ with $M \ge 1$ equiprobable messages, let $\cP$ be the set of pairs $(m, y^n)$ with $g(y^n)=m$ and $W^{\otimes n}(y^n\mid f(m)) > 0$, $S := \{(m, Y^n) \in \cP\}$, and $T := \sum_{i=1}^n \log_2[W(Y_i\mid f(m)_i)/w(f(m)_i, Y_i)]$. Then
+\begin{equation}\label{eq:bessel}
+\sum_{(m, y^n) \in \cP} \prod_{i=1}^n w\bigl(f(m)_i, y_i\bigr) \le 1, \qquad
+\E\bigl[\ind_S \cdot 2^{-T}\bigr] \le \frac{1}{M}, \qquad
+\Prob[S,\; T \le a] \le \frac{2^a}{M} \quad (\forall a \in \R).
+\end{equation}
+Consequently $C_{0u}(W) \le \Tc(W)$, and at every fixed rate $R > \Tc(W)$ the average success probability $\Prob[S]$ of strict zero-undetected-error codes of size $M \ge \max(1, \lfloor 2^{nR}\rfloor)$ decays exponentially in $n$.
+\item[(b)] \emph{Strong duality and prior elimination:}
+\begin{equation}\label{eq:dual-id}
+\begin{aligned}
+\Tc(W) &= \max_{P\in\Delta(\cX),\, u\in\THb(\Gc(W))} \sum_{(x,y)\in V} P(x)W(y\mid x)\log_2\frac{u(x,y)}{P(x)} \\
+&= \log_2\!\left(\max_{u\in\THb(\Gc(W))} \sum_{x\in\cX} \prod_{y:W(y\mid x)>0} u(x,y)^{W(y\mid x)}\right).
+\end{aligned}
+\end{equation}
+\item[(c)] \emph{Uniform computability:} $\Tc(W)$ is uniformly algorithmically computable to arbitrary rational precision from a rational description of $W$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Let $w \in \THb(\overline{\Gc(W)})\cap\R_{>0}^V$, witnessed by unit handle $c \in \R^m$ and unit orthonormal representation $\{a_v\}_{v\in V}$ of $\Gc(W)$ with $w_v = \langle c, a_v\rangle^2$. Because each row $R_x := \{(x,y) : W(y\mid x) > 0\}$ is an independent set of $\Gc(W)$, the vectors $\{a_{(x,y)} : (x,y)\in R_x\}$ are pairwise orthogonal, so Bessel's inequality gives $\sum_{y:(x,y)\in V} w(x,y) \le \|c\|^2 = 1$; by Gibbs's inequality, $L(w) \ge 0$.
+
+For a length-$n$ strict zero-undetected-error code $(f,g)$, write $x(m) := f(m)$ with coordinates $x_1(m),\dots,x_n(m)$, and for each $(m,y^n)\in\cP$ define the unit vector $U(m,y^n) := \bigotimes_{i=1}^n a_{(x_i(m),y_i)}$ in $(\R^m)^{\otimes n}$. Take distinct pairs $(m,y^n) \neq (m',\tilde y^n)$ in $\cP$:
+\begin{itemize}
+\item If $m = m'$, then $y_i \neq \tilde y_i$ at some coordinate $i$ with $x_i(m) = x_i(m')$. Thus $(x_i(m), y_i)$ and $(x_i(m), \tilde y_i)$ are distinct non-adjacent vertices of $\Gc(W)$, so the vectors $a_{(x_i(m), y_i)}$ and $a_{(x_i(m), \tilde y_i)}$ are orthogonal.
+\item If $m \neq m'$, then $g(\tilde y^n) = m'$ and strict zero undetected error force $W^{\otimes n}(\tilde y^n\mid x(m)) = 0$, so $W(\tilde y_i\mid x_i(m)) = 0$ at some coordinate $i$. Since $W(y_i\mid x_i(m)) > 0$, we have $\tilde y_i \neq y_i$, so $(x_i(m), y_i) \neq (x_i(m'), \tilde y_i)$ are non-adjacent in $\Gc(W)$ (regardless of whether $x_i(m) = x_i(m')$), giving $a_{(x_i(m), y_i)} \perp a_{(x_i(m'), \tilde y_i)}$.
+\end{itemize}
+Hence $\{U(m,y^n) : (m,y^n)\in\cP\}$ is an orthonormal system (without assuming $f$ is injective). Applying Bessel's inequality to $C := c^{\otimes n}$ gives
+\[
+\sum_{(m,y^n)\in\cP}\prod_{i=1}^n w(x_i(m), y_i) \le \sum_{(m,y^n)\in\cP} \langle C, U(m,y^n)\rangle^2 \le \|C\|^2 = 1.
+\]
+Drawing $m \sim \Unif(\{1,\dots,M\})$ and $Y^n \sim W^{\otimes n}(\cdot\mid x(m))$, the identity $\E[\ind_S 2^{-T}] = \frac{1}{M}\sum_{(m,y^n)\in\cP}\prod_{i=1}^n w(x_i(m),y_i) \le 1/M$ and Markov's bound $\Prob[S, T \le a] \le 2^a/M$ follow immediately.
+
+Fix $R > L(w) \ge 0$, set $\eta := (R - L(w))/2 > 0$, $a := n(L(w)+\eta)$, and $B := \max_{(x,y)\in V} |\log_2(W(y\mid x)/w(x,y))|$. Conditioned on any fixed $m$, $T$ is a sum of $n$ independent variables in $[-B, B]$ with mean $\sum_{i=1}^n D(W(\cdot\mid x_i(m))\|w(x_i(m),\cdot)) \le n L(w)$. If $B = 0$, then $T = 0 \le a$ almost surely and $\Prob[T > a] = 0$; if $B > 0$, Hoeffding's inequality gives $\Prob[T > a \mid m] \le \exp(-n\eta^2/(2B^2))$ uniformly in $m$. Averaging over $m$,
+\[
+\Prob[S] \le \Prob[S, T \le a] + \Prob[T > a] \le \frac{2^{n(L(w)+\eta)}}{M} + \ind\{B>0\}\exp\!\left(-\frac{n\eta^2}{2B^2}\right),
+\]
+which decays exponentially whenever $M \ge \max(1, \lfloor 2^{nR}\rfloor)$ (for $n \ge 1/R$, $M \ge \frac{1}{2}2^{nR}$). Thus $C_{0u}(W) \le L(w)$, and taking the infimum over $w$ gives $C_{0u}(W) \le \Tc(W)$.
+
+\emph{Part~(b).} Set $\cW_+ := \THb(\overline{\Gc(W)})\cap\R_{>0}^V$. Notice that $\cW_+$ is convex and nonempty: assigning $a_{(x,y)} = e_y \in \R^\cY$ (valid because same-column vertices $(x,y), (x',y)$ with $x\neq x'$ are adjacent in $\Gc(W)$) and $c = |\cY|^{-1/2}\mathbf{1}$ gives $w_{\mathrm{unif}}(x,y) = 1/|\cY| \in \cW_+$. Define $\Psi(P,w) := \sum_{(x,y)\in V} P(x)W(y\mid x)\log_2\frac{W(y\mid x)}{w(x,y)}$ on $\Delta(\cX)\times\cW_+$. Since $\Delta(\cX)$ is compact convex, $\Psi(\cdot,w)$ is linear (hence concave and continuous), and $\Psi(P,\cdot)$ is convex and continuous, Sion's minimax theorem~\cite[Cor.~3.3]{Sion1958} yields
+\[
+\Tc(W) = \inf_{w\in\cW_+}\max_{P\in\Delta(\cX)}\Psi(P,w) = \max_{P\in\Delta(\cX)}\inf_{w\in\cW_+}\Psi(P,w),
+\]
+where the outer maximum is attained because $P \mapsto \inf_{w\in\cW_+}\Psi(P,w)$ is upper semicontinuous (infimum of continuous functions) on compact $\Delta(\cX)$.
+
+Fix $P \in \Delta(\cX)$, set $q_v := P(x)W(y\mid x)$ for $v = (x,y) \in V$, and $V_q := \{v\in V : q_v > 0\}$. We prove
+\begin{equation}\label{eq:antiblocker-kl}
+\inf_{w\in\cW_+} \sum_{v\in V_q} q_v\log_2\frac{1}{w_v} = \max_{u\in\THb(\Gc(W))} \sum_{v\in V_q} q_v\log_2\frac{u_v}{q_v}.
+\end{equation}
+For $(\ge)$, let $(c, \{\tilde a_v\})$ witness $w \in \cW_+$ ($\|\tilde a_v\|^2 = \langle c, \tilde a_v\rangle = w_v$, orthogonal on non-edges) and $(d, \{b_v\})$ witness $u \in \THb(\Gc(W))$ ($\|b_v\|^2 = \langle d, b_v\rangle = u_v$, orthogonal on edges). Then $\{b_v \otimes \tilde a_v\}_{v\in V}$ are pairwise orthogonal with $\|b_v\otimes \tilde a_v\|^2 = \langle d\otimes c, b_v\otimes \tilde a_v\rangle = u_v w_v$, so Bessel's inequality gives $\sum_v u_v w_v \le 1$, and Jensen's inequality gives $\sum_{v\in V_q} q_v\log_2(u_v w_v/q_v) \le \log_2(\sum_{v\in V_q} u_v w_v) \le 0$.
+
+For $(\le)$, minimize $F(w) := \sum_{v\in V_q} q_v\ln(1/w_v)$ over compact convex $\THb(\overline{\Gc(W)})$. Since $F(w_{\mathrm{unif}}) < \infty$ and $F(w)\to+\infty$ as any $w_v\downarrow 0$ ($v\in V_q$), the minimum is attained at $w^*\in\THb(\overline{\Gc(W)})$ with $w^*_v > 0$ on $V_q$, and $(1-\delta)w^* + \delta w_{\mathrm{unif}} \in \cW_+$ gives $\inf_{\cW_+} F = F(w^*)$. First-order optimality yields $\sum_{v\in V_q} (q_v/w^*_v) w_v \le \sum_{v\in V_q} q_v = 1$ for all $w \in \THb(\overline{\Gc(W)})$. Defining $u^*_v := q_v/w^*_v$ on $V_q$ and $0$ otherwise, we have $\langle u^*, w\rangle \le 1$ on $\THb(\overline{\Gc(W)})$, so by the antiblocker theorem $\THb(\overline{G})^* = \THb(G)$ (proved directly via SDP duality in Appendix~\ref{app:antiblocker}; see~\cite[Sec.~9.3]{GrotschelLovaszSchrijver1988}), $u^* \in \THb(\Gc(W))$ attains equality in~\eqref{eq:antiblocker-kl}.
+
+Adding $\sum_{v\in V_q} q_v\log_2 W(y\mid x)$ to~\eqref{eq:antiblocker-kl} establishes the first equality in~\eqref{eq:dual-id}. Setting $g_x(u) := \prod_{y:W(y\mid x)>0} u(x,y)^{W(y\mid x)}$, every row $R_{x_0}$ is an independent set of $\Gc(W)$, so $\ind_{R_{x_0}} \in \THb(\Gc(W))$ achieves $\sum_x g_x = 1$. Maximizing $\sum_x P(x)\log_2(g_x(u)/P(x))$ over $P\in\Delta(\cX)$ by Gibbs's inequality yields $\log_2(\sum_x g_x(u))$ (attained at $P(x) = g_x(u)/\sum_{x'} g_{x'}(u)$), proving~\eqref{eq:dual-id}.
+
+\emph{Part~(c).} Both spectrahedra $\cS_{\mathrm{P}}(\Gc(W))$ and $\cS_{\mathrm{D}}(\Gc(W))$ contain the explicit strictly positive definite rational matrix $N_0$ with $(N_0)_{0,0} = 1$, $(N_0)_{0,v} = (N_0)_{v,v} = \frac{1}{2|V|}$, and $(N_0)_{v,v'} = 0$ for $v\neq v'$ (Schur complement $\frac{1}{2|V|}I - \frac{1}{4|V|^2}\mathbf{1}\mathbf{1}^T \succeq \frac{1}{4|V|}I \succ 0$). Hence strictly positive definite rational matrices are dense in both spectrahedra, and positive definiteness is decidable in exact rational arithmetic via Sylvester's criterion. Enumerating strictly feasible rational $N \in \cS_{\mathrm{P}}$ and $M \in \cS_{\mathrm{D}}$ and evaluating rational enclosures of $L(\diag(N))$ and $\log_2\sum_x g_x(\diag(M))$ yields converging rational upper and lower bounds to $\Tc(W)$ by~\eqref{eq:dual-id}. (Furthermore, restricting to $u_v \ge \tau/(2|V|)$—which by concavity and nonnegativity of $g_x$ loses at most a multiplicative factor $1-\tau$—gives bounded gradients so the ellipsoid method computes $\Tc(W)$ to additive error $\delta$ in time polynomial in $|V|$, $\log(1/\delta)$, and the bit-length of $W$.)
+\end{IEEEproof}
+
+\section{Structural Properties: Tensorization, Dominance, and Noise-Free Limit}\label{sec:properties}
+
+For any DMC $W : \cX \to \cY$, let $B_y^W := \{x \in \cX : W(y\mid x) > 0\}$ be the input support of output $y$. Say that $V : \cX \to \cY_V$ \emph{support-coupling dominates} $W : \cX \to \cY_W$ if for every $x \in \cX$ there exists a joint probability distribution $K_x$ on $\cY_V \times \cY_W$ with marginals $V(\cdot\mid x)$ and $W(\cdot\mid x)$ such that $B_{y_V}^V \subseteq B_{y_W}^W$ whenever $K_x(y_V, y_W) > 0$. In particular, an \emph{output-set refinement} $V_K$ of $W$ splits each output $y \in \cY$ into nonempty subsets $A \subseteq B_y^W$ via row-stochastic transitions $K_x(A\mid y)$ (supported on $\{A : x \in A \subseteq B_y^W\}$), defining $V_K(A\mid x) := \sum_y W(y\mid x) K_x(A\mid y)$; we set
+\[
+U(W) := \inf_{K} C(V_K),
+\]
+where the infimum runs over all output-set refinements $V_K$ of $W$. Notice that $U(W) \le \Rak(W)$ for the Asadi Kangarshahi--Guill\'en i F\`abregas mismatch converse~\cite[Thm.~1]{AsadiKangarshahiGuillen2021}: since the set of output-set refinements $K$ is a compact convex polytope and $(P_X, K) \mapsto I(P_X, V_K)$ is concave-continuous in $P_X \in \Delta(\cX)$ and convex-continuous in $K$, Sion's minimax theorem~\cite[Cor.~3.3]{Sion1958} gives $U(W) = \max_{P_X} \min_K I(P_X, V_K)$. For any $P_X \in \Delta(\cX)$ and any auxiliary channel $P_{\hat Y \mid X, Y}$ feasible in~\cite[Thm.~1]{AsadiKangarshahiGuillen2021} for the erasures-only metric, setting $A(\hat y) := \{x' \in \supp(P_X) : P_{\hat Y \mid X}(\hat y \mid x') > 0\}$ satisfies $x \in A(\hat y) \subseteq B_y^W$ whenever $P_X(x)W(y\mid x)P_{\hat Y\mid X,Y}(\hat y\mid x,y) > 0$; grouping outputs with identical $A(\hat y)$ (and taking $K_x(B_y^W \mid y) = 1$ for $x \notin \supp(P_X)$) defines an output-set refinement $K$ with $I(P_X, V_K) \le I(P_X, P_{\hat Y\mid X})$ by the data processing inequality, proving $U(W) \le \Rak(W)$.
+
+\begin{theorem}[Additivity, Support-Coupling Monotonicity, Dominance, and Noise-Free Limit]\label{thm:properties}
+For all finite DMCs $W, W_1, W_2, V$:
+\begin{enumerate}
+\item[(a)] \emph{Exact tensorization:} $\Tc(W_1 \times W_2) = \Tc(W_1) + \Tc(W_2)$; in particular, $\frac{1}{n}\Tc(W^{\otimes n}) = \Tc(W)$ for all $n \ge 1$.
+\item[(b)] \emph{Support-coupling monotonicity:} If $V$ support-coupling dominates $W$, then $\Tc(W) \le \Tc(V)$.
+\item[(c)] \emph{Uniform dominance:} $\Tc(W) \le U(W) \le \Rak(W) \le C(W)$.
+\item[(d)] \emph{Noise-free limit:} Let $G = (V_G, E_G)$ be any finite undirected graph on $N$ vertices with no isolated vertices, and let $W_\epsilon(G)$ be its $\epsilon$-noise channel ($W_\epsilon(x\mid x) = 1-\epsilon$ and $W_\epsilon(y\mid x) = \epsilon/\deg_G(x)$ for $y \sim_G x$). Then $\lim_{\epsilon\downarrow 0}\Tc(W_\epsilon(G)) = \log_2 \vartheta(G)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Write $V_k := \supp(W_k)$ and $G_k^\circ := \Gc(W_k)$ ($k=1,2$); then $\supp(W_1\times W_2) = V_1\times V_2$.
+\begin{itemize}
+\item \emph{Subadditivity ($\le$):} Let $(c_k, \{a_{v_k}^{(k)}\})$ witness $w_k \in \THb(\overline{G_k^\circ})\cap\R_{>0}^{V_k}$. Let $(v_1,v_2)\neq(v'_1,v'_2)$ be non-adjacent in $\Gc(W_1\times W_2)$, where $v_k=(x_k,y_k)$, $v'_k=(x'_k,y'_k)$. If $(x_1,x_2)=(x'_1,x'_2)$, then $y_k\neq y'_k$ for some $k$, making $v_k\neq v'_k$ non-adjacent in $G_k^\circ$ and $a_{v_k}^{(k)}\perp a_{v'_k}^{(k)}$. If $(x_1,x_2)\neq(x'_1,x'_2)$, non-adjacency forces some factor to vanish, say $W_1(y'_1\mid x_1)=0$; since $W_1(y_1\mid x_1)>0$, $v_1\neq v'_1$ are non-adjacent in $G_1^\circ$, so $a_{v_1}^{(1)}\perp a_{v'_1}^{(1)}$. Thus $w_1\otimes w_2\in\THb(\overline{\Gc(W_1\times W_2)})$, and additivity of divergence gives $\Tc(W_1\times W_2)\le \Tc(W_1)+\Tc(W_2)$.
+\item \emph{Superadditivity ($\ge$):} Let $(d_k, \{b_{v_k}^{(k)}\})$ witness $u_k\in\THb(G_k^\circ)$. If $(v_1,v_2)\sim_{\Gc(W_1\times W_2)}(v'_1,v'_2)$, then $(x_1,x_2)\neq(x'_1,x'_2)$ and $W_k(y'_k\mid x_k)W_k(y_k\mid x'_k)>0$ for both $k=1,2$; hence $x_k\neq x'_k$ for some $k$, giving $v_k\sim_{G_k^\circ}v'_k$ and $b_{v_k}^{(k)}\perp b_{v'_k}^{(k)}$. Thus $u_1\otimes u_2\in\THb(\Gc(W_1\times W_2))$, and~\eqref{eq:dual-id} gives
+\begin{align*}
+2^{\Tc(W_1\times W_2)}
+&\ge \sum_{x_1,x_2}\prod_{y_1,y_2}\bigl(u_1(x_1,y_1)u_2(x_2,y_2)\bigr)^{W_1(y_1\mid x_1)W_2(y_2\mid x_2)} \\
+&= \left(\sum_{x_1} g_{x_1}(u_1)\right)\!\left(\sum_{x_2} g_{x_2}(u_2)\right).
+\end{align*}
+Maximizing over $u_1, u_2$ proves $\Tc(W_1\times W_2)\ge \Tc(W_1)+\Tc(W_2)$.
+\end{itemize}
+
+\emph{Part~(b).} Given couplings $K_x$ witnessing support-coupling dominance and any $u \in \THb(\Gc(W))$ witnessed by $(d, \{b_{(x,y_W)}\})$, for each $(x,y_V)\in\supp(V)$ choose $y_W^*(x,y_V)$ with $K_x(y_V, y_W^*(x,y_V)) > 0$ maximizing $u(x,y_W)$, and set $\tilde u(x,y_V) := u(x,y_W^*(x,y_V))$ and $\tilde b_{(x,y_V)} := b_{(x,y_W^*(x,y_V))}$. Whenever $(x,y_V)\sim_{\Gc(V)}(x',y'_V)$, we have $x\neq x'$, $x'\in B_{y_V}^V \subseteq B_{y_W^*(x,y_V)}^W$, and $x\in B_{y'_V}^V \subseteq B_{y_W^*(x',y'_V)}^W$, so $(x,y_W^*(x,y_V))\sim_{\Gc(W)}(x',y_W^*(x',y'_V))$ and $\tilde b_{(x,y_V)}\perp \tilde b_{(x',y'_V)}$. Hence $\tilde u\in\THb(\Gc(V))$, and for every $x\in\cX$,
+\[
+\prod_{y_W} u(x,y_W)^{W(y_W\mid x)} = \prod_{y_V,y_W} u(x,y_W)^{K_x(y_V,y_W)} \le \prod_{y_V} \tilde u(x,y_V)^{V(y_V\mid x)}.
+\]
+Summing over $x$ and maximizing over $u$ in~\eqref{eq:dual-id} proves $\Tc(W) \le \Tc(V)$.
+
+\emph{Part~(c).} For any DMC $V$ and any positive output law $Q$ on used outputs, $a_{(x,y)}=e_y$ and $c=\sum_y\sqrt{Q(y)}\,e_y$ give $w(x,y)=Q(y)\in\THb(\overline{\Gc(V)})$, so $\Tc(V)\le\inf_Q\max_x D(V(\cdot\mid x)\|Q)=C(V)$. Applying Part~(b) to every output-set refinement $V_K$ gives $\Tc(W)\le \Tc(V_K)\le C(V_K)$, whence $\Tc(W)\le U(W)\le \Rak(W)\le C(W)$.
+
+\emph{Part~(d).} Since $G$ has no isolated vertices, $G$ has at least one edge, so $\vartheta(G)\le N-1 < N$ and $d_{\min} := \min_x \deg_G(x) \ge 1$. Let $z^*\in\THb(G)$ attain $\sum_x z^*_x = \vartheta(G)$. Define $u_{\mathrm{diag}}(x,x):=z^*_x$ and $u_{\mathrm{diag}}(x,y):=0$ for $x\neq y$; because the diagonal induces $G$ inside $\Gc(W_\epsilon(G))$, $u_{\mathrm{diag}}\in\THb(\Gc(W_\epsilon(G)))$. Also $u_{\mathrm{unif}} := \frac{1}{N}\sum_x \ind_{R_x} = \frac{1}{N}\mathbf{1} \in \THb(\Gc(W_\epsilon(G)))$. By convexity, $u := (1-\epsilon)u_{\mathrm{diag}} + \epsilon u_{\mathrm{unif}} \in \THb(\Gc(W_\epsilon(G)))$, yielding
+\begin{equation}\label{eq:noisefree-lb}
+2^{\Tc(W_\epsilon(G))} \ge \sum_{x\in V_G} \bigl((1-\epsilon)z^*_x\bigr)^{1-\epsilon}\left(\frac{\epsilon}{N}\right)^\epsilon
+\xrightarrow[\epsilon\downarrow 0]{} \sum_{x:z^*_x>0} z^*_x = \vartheta(G).
+\end{equation}
+For the matching upper bound, the primal construction of Theorem~\ref{thm:regular} below (with $d$ replaced by $d_{\min} \ge 1$) gives $\Tc(W_\epsilon(G)) \le (1-\epsilon)\log_2\vartheta(G) + \epsilon\log_2((N-\vartheta(G))/d_{\min}) \to \log_2\vartheta(G)$ for $0 < \epsilon \le 1 - \vartheta(G)/N$.
+\end{IEEEproof}
+
+\section{Regular Graph-Noise Channels, Cayley Exactness, and Exact Capacities on Equitable Independent Sets}\label{sec:regular}
+
+We now specialize $\Tc$ to $\epsilon$-noise channels on $d$-regular graphs, where the primal SDP construction yields a closed-form two-branch converse that matches Forney's random-coding achievability bound on every graph with $\alpha(G) = \vartheta(G)$ admitting an equitable maximum independent set.
+
+\begin{theorem}[Closed-Form Bound on $d$-Regular Graphs and Exactness on Girth-$\ge 5$ Cayley Graphs]\label{thm:regular}
+Let $G = (V_G, E_G)$ be a $d$-regular undirected graph on $N$ vertices ($d \ge 1$), and $W_\epsilon(G)$ its $\epsilon$-noise channel ($0 < \epsilon < 1$).
+\begin{enumerate}
+\item[(a)] For all $0 < \epsilon < 1$,
+\begin{equation}\label{eq:regular-ub}
+\begin{aligned}
+C_{0u}(W_\epsilon(G)) &\le \Tc(W_\epsilon(G)) \\
+&\le \begin{cases}
+(1-\epsilon)\log_2\vartheta(G) + \epsilon\log_2\dfrac{N-\vartheta(G)}{d}, & 0 < \epsilon \le 1 - \dfrac{\vartheta(G)}{N},\\[8pt]
+\log_2 N - h_2(\epsilon) - \epsilon\log_2 d, & 1 - \dfrac{\vartheta(G)}{N} \le \epsilon < 1.
+\end{cases}
+\end{aligned}
+\end{equation}
+Whenever $G$ is not a disjoint union of cliques, $\vartheta(G) > N/(d+1)$, so the linear branch decreases strictly below $\log_2\vartheta(G)$ at rate $\log_2\frac{d\vartheta(G)}{N-\vartheta(G)} > 0$ on $(0, 1-\vartheta(G)/N]$ and is tangent to $C(W_\epsilon(G))$ at $\epsilon = 1 - \vartheta(G)/N$. In particular, whenever $\Theta(G) = \vartheta(G)$ (e.g., $C_5$, Paley graphs of prime-power order $q \equiv 1\pmod 4$ with $q \ge 5$, Kneser graphs $KG(n,k)$ with $n \ge 2k+1, k \ge 2$, the Petersen graph, and the Schl\"afli graph), any symmetric noise $\epsilon \in (0, 1-\Theta(G)/N]$ strictly reduces $C_{0u}(W_\epsilon(G))$ below $\log_2\Theta(G)$ at an explicit linear rate.
+\item[(b)] If $G = \Cay(\Gamma, S)$ is a Cayley graph of a finite group $\Gamma$ with symmetric generating set $S = S^{-1}$ ($1 \notin S$, $|S| = d$), girth at least $5$, and no involutions in $S$ ($s^2 \neq 1$ for all $s \in S$)—in particular, for every odd cycle $C_q$ ($q \ge 5$, $N = q$, $d = 2$, $\vartheta(C_q) = \frac{q\cos(\pi/q)}{1+\cos(\pi/q)}$)—then~\eqref{eq:regular-ub} holds with \emph{exact equality} for $\Tc(W_\epsilon(G))$ on the entire interval $0 < \epsilon < 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Let $(h, \{v_x\}_{x\in V_G}) \subset \R^m$ be an optimal orthonormal representation of $G$ with $\langle h, v_x\rangle \ge \vartheta(G)^{-1/2}$. In $\R^m \oplus \R^{V_G}$ with standard basis $\{e_y\}_{y\in V_G}$, for parameters $\beta \in [0,1]$ and $\gamma \in (0,1]$, define unit vectors
+\[
+a_{(x,x)} := \sqrt{1-\beta}\,(v_x\oplus 0) + \sqrt{\beta}\,(0\oplus e_x), \qquad
+a_{(x,y)} := 0\oplus e_y \quad (x\sim_G y),
+\]
+\[
+c := \sqrt{1-\gamma}\,(h\oplus 0) + \sqrt{\frac{\gamma}{N}}\,(0\oplus\mathbf{1}).
+\]
+Checking all four pair types shows $\{a_{(x,y)}\}$ is an orthonormal representation of $\Gc(W_\epsilon(G))$: same-row pairs have distinct outputs so $\langle e_y, e_{y'}\rangle = 0$; non-adjacent diagonal pairs have $x\not\sim_G x'$ so $\langle v_x, v_{x'}\rangle = 0$ and $\langle e_x, e_{x'}\rangle = 0$; non-adjacent diagonal vs.\ off-diagonal pairs $(x,x)$ and $(x',y')$ must have $y' \neq x$ (otherwise $x'\sim_G x$ makes them adjacent in $\Gc$); and non-adjacent off-diagonal pairs have $y\neq y'$. Thus $w(x,y) := \langle c, a_{(x,y)}\rangle^2 \in \THb(\overline{\Gc(W_\epsilon(G))})$ satisfies $w(x,y) = \gamma/N$ for $x\sim_G y$, and setting $\beta := \frac{\gamma/N}{(1-\gamma)/\vartheta(G)+\gamma/N}$ (independent of $x$) gives
+\[
+w(x,x) \ge \frac{1-\gamma}{\vartheta(G)} + \frac{\gamma}{N} =: q_0, \qquad w(x,y) = \frac{\gamma}{N} =: q_1 \quad (x\sim_G y).
+\]
+For $0 < \epsilon \le 1 - \vartheta(G)/N$, choose $\gamma := \frac{N\epsilon}{N-\vartheta(G)} \in (0, 1]$ so $q_0 = (1-\epsilon)/\vartheta(G)$ and $q_1 = \epsilon/(N-\vartheta(G))$, yielding
+\[
+D\bigl(W_\epsilon(\cdot\mid x)\,\|\,w(x,\cdot)\bigr) \le (1-\epsilon)\log_2\vartheta(G) + \epsilon\log_2\frac{N-\vartheta(G)}{d}.
+\]
+For $1-\vartheta(G)/N \le \epsilon < 1$, Theorem~\ref{thm:properties}(c) gives $\Tc(W_\epsilon(G)) \le C(W_\epsilon(G)) = \log_2 N - h_2(\epsilon) - \epsilon\log_2 d$.
+
+If $G$ is not a disjoint union of cliques, some connected component $G_0$ (order $N_0$) is $d$-regular and not $K_{d+1}$: if $G_0 = C_q$ (odd $q \ge 5, d=2$), then $\vartheta(C_q) = \frac{q\cos(\pi/q)}{1+\cos(\pi/q)} > q/3$; otherwise Brooks's theorem gives $\chi(G_0) \le d$, so $\vartheta(G_0) \ge \alpha(G_0) \ge N_0/d > N_0/(d+1)$, while every other component has $\vartheta \ge \alpha \ge N_j/(d+1)$ by greedy coloring. Summing yields $\vartheta(G) > N/(d+1)$, making the linear slope strictly negative. Tangency at $\epsilon = 1-\vartheta(G)/N$ is immediate by differentiation.
+
+\emph{Part~(b).} Because $G = \Cay(\Gamma, S)$ is vertex-transitive, averaging an optimal matrix in $\cS_{\mathrm{D}}(G)$ over $\Gamma$ yields a unit vector $h \in \R^m$ and vectors $\{b_x\}_{x\in\Gamma} \subset \R^m$ with $\|b_x\|^2 = \langle h, b_x\rangle = \vartheta(G)/N$ and $\langle b_x, b_{x'}\rangle = 0$ on edges of $G$. In $\R^m \otimes \R^S$ with standard basis $\{e_s\}_{s\in S}$ and $g := d^{-1/2}\sum_{s\in S} e_s$, define unit handle $D := h \otimes g$ and
+\[
+B_{(x,x)} := b_x \otimes g, \qquad B_{(x,xs)} := (h - b_{xs}) \otimes d^{-1/2} e_s \qquad (x\in\Gamma,\; s\in S).
+\]
+Direct calculation gives $\|B_{(x,x)}\|^2 = \langle D, B_{(x,x)}\rangle = \vartheta(G)/N$ and $\|B_{(x,xs)}\|^2 = \langle D, B_{(x,xs)}\rangle = (1-\vartheta(G)/N)/d = (N-\vartheta(G))/(dN)$. For any edge $(x,y)\sim_{\Gc}(x',y')$ ($x\neq x'$):
+\begin{enumerate}
+\item \emph{Diagonal--diagonal:} $x\sim_G x'$, so $b_x \perp b_{x'}$.
+\item \emph{Diagonal--off-diagonal:} $(x,x)\sim(x',x's)$ forces $x'=xt$ ($t\in S$) and $ts \in \{1\}\cup S$. Since girth $\ge 5$ excludes the $3$-cycle $1-t-ts-1$, we must have $ts = 1$, i.e., $x's = x$, giving $\langle b_x, h - b_x\rangle = 0$.
+\item \emph{Off-diagonal--off-diagonal ($s_1\neq s_2$):} $e_{s_1} \perp e_{s_2}$.
+\item \emph{Off-diagonal--off-diagonal (same $s$):} $(x,xs)\sim(x',x's)$ with $\Delta := x^{-1}x' \neq 1$ requires $\Delta s, \Delta^{-1}s \in \{1\}\cup S$. If $\Delta s = 1$, then $\Delta^{-1}s = s^2 \in \{1\}\cup S$; since $s^2 \neq 1$, $s^2\in S$ creates the $3$-cycle $1-s-s^2-1$, impossible. Symmetrically $\Delta^{-1}s \neq 1$. Thus $\Delta s = t_1\in S$ and $\Delta^{-1}s = t_2\in S$, giving $\Delta = t_1 s^{-1} = s t_2^{-1}$. Since $1\notin S$ and $\Delta \neq 1$, the four vertices $1, t_1, \Delta, s$ are pairwise distinct ($t_1 = s \implies \Delta = 1$) and form a $4$-cycle $1-t_1-\Delta-s-1$, contradicting girth $\ge 5$.
+\end{enumerate}
+Thus $u^{(0)}(x,x) := \vartheta(G)/N$, $u^{(0)}(x,xs) := (N-\vartheta(G))/(dN)$ belongs to $\THb(\Gc(W_\epsilon(G)))$, matching the linear branch of~\eqref{eq:regular-ub} via~\eqref{eq:dual-id}. Similarly, $B^{(1)}_{(x,x)} := 0$ and $B^{(1)}_{(x,xs)} := d^{-1/2}e_s$ with handle $g$ certify $u^{(1)} \in \THb(\Gc(W_\epsilon(G)))$ ($u^{(1)}(x,x)=0$, $u^{(1)}(x,xs)=1/d$). For $\epsilon \in [1-\vartheta(G)/N, 1)$, the convex combination $u_\epsilon := \frac{1-\epsilon}{\vartheta(G)/N}u^{(0)} + \bigl(1-\frac{1-\epsilon}{\vartheta(G)/N}\bigr)u^{(1)} \in \THb(\Gc(W_\epsilon(G)))$ has entries $(1-\epsilon)$ on the diagonal and $\epsilon/d$ off-diagonal, achieving $C(W_\epsilon(G))$ in~\eqref{eq:dual-id}.
+\end{IEEEproof}
+
+\emph{Forney achievability on regular graphs.} Recall Forney's random-coding achievability bound for erasures-only decoding~\cite{Forney1968},~\cite[eq.~(10)]{BunteLapidothSamorodnitsky2014}: for any finite DMC $W : \cX \to \cY$, any blocklength $t \ge 1$, and any input distribution $P \in \Delta(\cX^t)$,
+\begin{equation}\label{eq:forney-general}
+C_{0u}(W) \ge \frac{1}{t} \sum_{y \in \cY^t} (P W^{\otimes t})(y) \log_2 \frac{1}{P(S_y)}, \qquad S_y := \{x \in \cX^t : W^{\otimes t}(y \mid x) > 0\},
+\end{equation}
+where terms with $(P W^{\otimes t})(y) = 0$ are omitted. In particular, taking $P = \Unif(A)$ on a nonempty subset $A \subseteq \cX^t$ and setting $N_A(y) := |A \cap S_y|$ gives
+\begin{equation}\label{eq:forney-unif}
+C_{0u}(W) \ge \frac{1}{t} F_t(A, W), \qquad
+F_t(A, W) := \log_2 |A| - \frac{1}{|A|} \sum_{x \in A} \sum_{y \in \cY^t} W^{\otimes t}(y \mid x) \log_2 N_A(y).
+\end{equation}
+For an independent set $I$ of a graph $G = (V_G, E_G)$ and $y \in V_G \setminus I$, write $k_y := |N_G(y) \cap I|$ for the number of neighbors of $y$ inside $I$. Call $I$ \emph{equitable} if $k_y$ is constant on $V_G \setminus I$.
+
+\begin{theorem}[Matching Forney Achievability on Equitable Independent Sets and Hoffman-Tight Exact Capacities]\label{thm:equitable}
+Let $G = (V_G, E_G)$ be a $d$-regular undirected graph on $N$ vertices ($d \ge 1$), and let $0 < \epsilon < 1$.
+\begin{enumerate}
+\item[(a)] \emph{One-letter Forney evaluation:} For any nonempty independent set $I \subseteq V_G$,
+\begin{align}\label{eq:forney-indep}
+C_{0u}(W_\epsilon(G)) &\ge F_1(I, W_\epsilon(G))
+= \log_2 |I| - \frac{\epsilon}{d|I|}\sum_{y \notin I} k_y \log_2 k_y \nonumber\\
+&\le (1-\epsilon)\log_2 |I| + \epsilon \log_2 \frac{N - |I|}{d}
+\end{align}
+(with $0\log_2 0 := 0$), where the right-hand inequality holds with equality for every (equivalently, some) $\epsilon \in (0, 1)$ if and only if $I$ is equitable, i.e., $k_y \equiv \lambda := \frac{d|I|}{N - |I|}$ on $V_G \setminus I$.
+\item[(b)] \emph{Exact capacity via equitable maximum independent sets:} Suppose $\alpha(G) = \vartheta(G)$ and $G$ admits an equitable maximum independent set $I$ with outside neighbor count $\lambda = \frac{d\alpha(G)}{N - \alpha(G)}$. Then for all $0 < \epsilon \le 1 - \alpha(G)/N$,
+\begin{equation}\label{eq:equitable-exact}
+C_{0u}(W_\epsilon(G)) = \Tc(W_\epsilon(G)) = \log_2 \alpha(G) - \epsilon \log_2 \lambda = (1-\epsilon)\log_2 \alpha(G) + \epsilon \log_2 \frac{N - \alpha(G)}{d}.
+\end{equation}
+Moreover, whenever $G$ is not a disjoint union of cliques, $0 < C_{0u}(W_\epsilon(G)) < C(W_\epsilon(G))$ strictly for all $0 < \epsilon < 1 - \alpha(G)/N$; if $\diam(G) = 2$, then also $C_0(W_\epsilon(G)) = 0$.
+\item[(c)] \emph{Hoffman-tight graphs:} Let $\tau < 0$ be the least adjacency eigenvalue of $G$. If $G$ attains the Hoffman ratio bound $\alpha(G) = \frac{N(-\tau)}{d - \tau}$, then $\alpha(G) = \vartheta(G)$ and every maximum independent set of $G$ is equitable with $\lambda = -\tau$, so
+\begin{equation}\label{eq:hoffman-exact}
+C_{0u}(W_\epsilon(G)) = \Tc(W_\epsilon(G)) = \log_2 \alpha(G) - \epsilon \log_2(-\tau) \qquad \bigl(0 < \epsilon \le 1 - \alpha(G)/N\bigr).
+\end{equation}
+In particular,~\eqref{eq:hoffman-exact} yields exact zero-undetected-error capacities for all four families listed in Table~\ref{tab:exact-capacities}—the Petersen graph, all Kneser graphs $KG(n,k)$ ($n \ge 2k$, $k \ge 1$), all rook's graphs $K_m \square K_m$ ($m \ge 2$), and the Schl\"afli graph—furnishing infinite families of channels satisfying $C_0(W_\epsilon(G)) = 0 < C_{0u}(W_\epsilon(G)) < C(W_\epsilon(G))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[!t]
+\centering
+\caption{Exact Zero-Undetected-Error Capacities of Hoffman-Tight Graph-Noise Channels $W_\epsilon(G)$ for $0 < \epsilon \le \epsilon_0 = 1 - \alpha(G)/N$ (Strict Separation $C_0 = 0 < C_{0u} < C$ Holds on $(0, \epsilon_0)$)}
+\label{tab:exact-capacities}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Graph $G$ & $(N, d)$ & $\alpha = \vartheta$ & $\lambda = -\tau$ & $\epsilon_0$ & Exact $C_{0u}(W_\epsilon(G))$ (bits) & $C_0 = 0 < C_{0u} < C$ \\
+\midrule
+Petersen $KG(5,2)$ & $(10, 3)$ & $4$ & $2$ & $3/5$ & $2 - \epsilon$ & Yes ($\diam = 2$) \\
+Kneser $KG(n,k)$ ($n \ge 2k$) & $\bigl(\binom{n}{k}, \binom{n-k}{k}\bigr)$ & $\binom{n-1}{k-1}$ & $\binom{n-k-1}{k-1}$ & $(n-k)/n$ & $\log_2\binom{n-1}{k-1} - \epsilon\log_2\binom{n-k-1}{k-1}$ & $k \ge 2,\, n \ge 3k - 1$ \\
+Rook's $K_m \square K_m$ ($m \ge 2$) & $(m^2, 2m-2)$ & $m$ & $2$ & $1 - 1/m$ & $\log_2 m - \epsilon$ & Yes ($\diam = 2$) \\
+Schl\"afli $\mathrm{srg}(27,16,10,8)$ & $(27, 16)$ & $3$ & $2$ & $8/9$ & $\log_2 3 - \epsilon$ & Yes ($\diam = 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Since $d \ge 1$, $G$ has an edge, so $1 \le |I| \le N - 1$ and $N - |I| \ge 1$. Take $P = \Unif(I)$ in~\eqref{eq:forney-unif}. Because $I$ is independent, each output $y \in I$ satisfies $S_y \cap I = \{y\}$, so $N_I(y) = 1$ and $\log_2 N_I(y) = 0$. Each output $y \notin I$ satisfies $S_y \cap I = N_G(y) \cap I$, so $N_I(y) = k_y$ and $(P W_\epsilon(G))(y) = \frac{1}{|I|}\sum_{x \in I} W_\epsilon(y\mid x) = \frac{\epsilon k_y}{d|I|}$. Therefore
+\[
+C_{0u}(W_\epsilon(G)) \ge F_1(I, W_\epsilon(G)) = \log_2 |I| - \frac{\epsilon}{d|I|}\sum_{y \notin I} k_y \log_2 k_y.
+\]
+Every vertex in $I$ has $d$ neighbors, all lying in $V_G \setminus I$, so $\sum_{y \notin I} k_y = d|I|$. Since $t \mapsto t \log_2 t$ is strictly convex on $[0,\infty)$ (with $0\log_2 0 := 0$), Jensen's inequality across the $N - |I|$ vertices $y \notin I$ yields
+\[
+\frac{1}{N - |I|}\sum_{y \notin I} k_y \log_2 k_y \ge \frac{d|I|}{N - |I|} \log_2 \frac{d|I|}{N - |I|},
+\]
+with equality if and only if $k_y \equiv \frac{d|I|}{N - |I|}$ on $V_G \setminus I$. Substituting into $F_1(I, W_\epsilon(G))$ gives~\eqref{eq:forney-indep} and the equality characterization.
+
+\emph{Part~(b).} When $|I| = \alpha(G) = \vartheta(G)$ and $k_y \equiv \lambda = \frac{d\alpha(G)}{N - \alpha(G)}$ on $V_G \setminus I$, the lower bound of Part~(a) coincides identically with the linear upper bound of Theorem~\ref{thm:regular}(a) across $0 < \epsilon \le 1 - \alpha(G)/N$, establishing~\eqref{eq:equitable-exact}. Because every row of $W_\epsilon(G)$ is a permutation of $(1-\epsilon, \epsilon/d, \dots, \epsilon/d)$ and every column sums to~$1$, $W_\epsilon(G)$ is weakly symmetric with capacity $C(W_\epsilon(G)) = \log_2 N - h_2(\epsilon) - \epsilon\log_2 d$. Its second derivative $\frac{d^2}{d\epsilon^2}C(W_\epsilon(G)) = \frac{1}{\epsilon(1-\epsilon)\ln 2} > 0$ on $(0,1)$ implies strict convexity, with unique minimum $C(W_{d/(d+1)}(G)) = \log_2\frac{N}{d+1} \ge 0$ at $\epsilon = \frac{d}{d+1}$. Since the linear branch $\ell(\epsilon) := C_{0u}(W_\epsilon(G))$ is tangent to $C(W_\epsilon(G))$ at $\epsilon_0 := 1 - \alpha(G)/N \in (0, 1)$, strict convexity gives $\ell(\epsilon) < C(W_\epsilon(G))$ strictly for all $0 < \epsilon < \epsilon_0$. If $G$ is not a disjoint union of cliques, Theorem~\ref{thm:regular}(a) gives $\alpha(G) = \vartheta(G) > N/(d+1)$, hence $\epsilon_0 < d/(d+1)$, so $\ell(\epsilon_0) = C(W_{\epsilon_0}(G)) > C(W_{d/(d+1)}(G)) \ge 0$ and $\ell(0) = \log_2\alpha(G) > 0$, forcing $C_{0u}(W_\epsilon(G)) > 0$ on $(0, \epsilon_0]$. Finally, if $\diam(G) = 2$, any two distinct vertices $x, x' \in V_G$ are either adjacent (sharing output $x$) or have a common neighbor $z$ (sharing output $z$), so the confusability graph of $W_\epsilon(G)$ is complete and $C_0(W_\epsilon(G)) = 0$.
+
+\emph{Part~(c).} Let $A$ be the adjacency matrix of $G$ ($A\mathbf{1} = d\mathbf{1}$). By Lov\'asz's spectral bound~\cite[Thm.~9]{Lovasz1979}, $\alpha(G) \le \vartheta(G) \le \frac{N(-\tau)}{d - \tau}$, so Hoffman tightness $\alpha(G) = \frac{N(-\tau)}{d - \tau}$ immediately gives $\alpha(G) = \vartheta(G)$. For any maximum independent set $I$ ($|I| = \alpha := \alpha(G)$), let $v := \ind_I - \frac{\alpha}{N}\mathbf{1}$. Then $\langle v, \mathbf{1}\rangle = 0$, $\|v\|^2 = \frac{\alpha(N-\alpha)}{N}$, and $\ind_I^T A \ind_I = 0$, so
+\[
+v^T A v = -\frac{2\alpha}{N}\ind_I^T A \mathbf{1} + \frac{\alpha^2}{N^2}\mathbf{1}^T A \mathbf{1} = -\frac{d\alpha^2}{N} = \tau\frac{\alpha(N-\alpha)}{N} = \tau\|v\|^2,
+\]
+using $-d\alpha = \tau(N-\alpha)$. Since $\tau$ is the minimum eigenvalue of $A$ on $\mathbf{1}^\perp$, equality forces $A v = \tau v$, i.e., $A\ind_I - \frac{d\alpha}{N}\mathbf{1} = \tau\ind_I - \frac{\tau\alpha}{N}\mathbf{1}$ (see also~\cite[Sec.~2.4]{GodsilMeagher2015}). Evaluating at any $y \notin I$ yields $k_y = (A\ind_I)_y = \frac{(d-\tau)\alpha}{N} = -\tau$. Part~(b) then proves~\eqref{eq:hoffman-exact}.
+
+Verifying the four families in Table~\ref{tab:exact-capacities}:
+\begin{itemize}
+\item \emph{Kneser graphs $KG(n,k)$ ($n \ge 2k$, $k \ge 1$) and Petersen graph $KG(5,2)$:} Here $N = \binom{n}{k}$, $d = \binom{n-k}{k}$, and the least adjacency eigenvalue is $\tau = -\binom{n-k-1}{k-1}$~\cite[Thm.~13]{Lovasz1979},~\cite[Sec.~2.4]{GodsilMeagher2015}. Since $d - \tau = \binom{n-k}{k} + \binom{n-k-1}{k-1} = \frac{n}{k}\binom{n-k-1}{k-1}$, the ratio bound equals $\frac{k}{n}\binom{n}{k} = \binom{n-1}{k-1}$, attained by any star $I = \{S \in \binom{[n]}{k} : 1 \in S\}$ with $\epsilon_0 = (n-k)/n$. Two intersecting $k$-subsets have a common disjoint $k$-subset iff $n - (2k-1) \ge k$, i.e., $n \ge 3k - 1$; hence $\diam(KG(n,k)) = 2$ (and $C_0 = 0 < C_{0u} < C$ on $(0,\epsilon_0)$) whenever $k \ge 2$ and $n \ge 3k - 1$, in particular for the Petersen graph $KG(5,2)$ ($C_{0u} = 2 - \epsilon$ on $(0, 3/5]$) and all $KG(n,2)$ with $n \ge 5$.
+\item \emph{Rook's graphs $K_m \square K_m$ ($m \ge 2$):} Here $N = m^2$, $d = 2(m-1)$, and as the Cartesian product of two copies of $K_m$ (eigenvalues $m-1, -1$), the eigenvalues are $2m-2, m-2, -2$, so $\tau = -2$. The ratio bound is $\frac{2m^2}{2m} = m$, attained by the diagonal transversal $\{(i,i) : 1 \le i \le m\}$ with $\epsilon_0 = 1 - 1/m$, and $\diam(K_m \square K_m) = 2$.
+\item \emph{Schl\"afli graph $G_{\mathrm{Sch}}$:} Strongly regular with parameters $\mathrm{srg}(27,16,10,8)$, so its nontrivial eigenvalues solve $x^2 - 2x - 8 = 0$, giving spectrum $16, 4, -2$ ($\tau = -2$), ratio bound $\frac{27\cdot 2}{16+2} = 3$, attained by any triangle of the complement $H$ ($\mathrm{srg}(27,10,1,5)$), with $\epsilon_0 = 8/9$ and $\diam(G_{\mathrm{Sch}}) = 2$.
+\end{itemize}
+This completes the proof.
+\end{IEEEproof}
+
+\section{The Noisy Pentagon: Linear-Decay Window, Fourier Rigidity, and Slope Barriers}\label{sec:pentagon}
+
+Unlike the Hoffman-tight graphs of Theorem~\ref{thm:equitable}, the $5$-cycle $C_5$ has $\alpha(C_5) = 2 < \sqrt{5} = \vartheta(C_5) = \Theta(C_5)$, so one-letter independent sets cannot match $\Tc(W_{\epsilon,5})$. Here we analyze the noisy pentagon $W_{\epsilon,5} := W_\epsilon(C_5)$ ($W_{\epsilon,5}(x\mid x) = 1-\epsilon$, $W_{\epsilon,5}(x\pm 1\mid x) = \epsilon/2$ on $\Z_5$) by combining two-letter Forney coding with a Fourier-analytic rigidity theorem for maximum independent sets of the strong powers $C_5^{\boxtimes n}$. Throughout this section, let $\varphi := \frac{1+\sqrt{5}}{2}$ be the golden ratio and $\mu := \varphi^{-1} = \frac{\sqrt{5}-1}{2}$.
+
+\begin{theorem}[Noisy Pentagon Linear-Decay Window]\label{thm:pentagon-window}
+For the noisy pentagon $W_{\epsilon,5}$, the lower bound
+\begin{equation}\label{eq:pentagon-lb}
+C_{0u}(W_{\epsilon,5}) \ge \frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2}
+\end{equation}
+holds for all $\epsilon \in [0, 1]$, and combining with Theorem~\ref{thm:regular}(b) gives
+\begin{equation}\label{eq:pentagon-window}
+\frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2} \le C_{0u}(W_{\epsilon,5}) \le \Tc(W_{\epsilon,5}) = \frac{1}{2}\log_2 5 - \epsilon\log_2\varphi \qquad \bigl(0 < \epsilon \le 1 - 1/\sqrt{5}\bigr).
+\end{equation}
+Consequently, $C_{0u}(W_{\epsilon,5})$ decreases linearly below $\frac{1}{2}\log_2 5$ as $\epsilon \downarrow 0$ with first-order slope in $[\log_2\varphi, 1] \subset (0.694241, 1]$. At $\epsilon = 1/100$,
+\begin{equation}\label{eq:pentagon-100}
+1.151014 < C_{0u}(W_{1/100,5}) < 1.154022\text{ bits},
+\end{equation}
+pinning $C_{0u}(W_{1/100,5})$ to an interval of width less than $0.003008$ bits.
+\end{theorem}
+
+\begin{IEEEproof}
+Take the two-letter Shannon independent set $S_2 := \{(k, 2k) : k \in \Z_5\} \subset \Z_5^2$ of $C_5^{\boxtimes 2}$ ($|S_2| = 5$) and $P = \Unif(S_2)$ in~\eqref{eq:forney-unif}. For $\epsilon \in (0, 1)$, under $W_{\epsilon,5}^{\otimes 2}$, an output $y \in \Z_5^2$ is compatible with $a \in S_2$ iff $y - a \in \{-1,0,1\}^2$. Each of the $5$ codewords has $9$ compatible outputs, so $\sum_{y \in \Z_5^2} N_{S_2}(y) = 45$. For $y = (k, 2k) \in S_2$, independence of $S_2$ gives $N_{S_2}(y) = 1$. For any $y = (y_1, y_2) \notin S_2$, define the syndrome $s := y_2 - 2y_1 \in \Z_5 \setminus \{0\}$; as $(z_1, z_2)$ ranges over $\{-1,0,1\}^2$, the nine values of $z_2 - 2z_1 \pmod 5$ take $0$ once (at $(0,0)$) and each nonzero residue in $\Z_5\setminus\{0\}$ exactly twice: $(0,1),(-1,-1)\mapsto 1$; $(-1,0),(1,-1)\mapsto 2$; $(1,0),(-1,1)\mapsto 3$; $(0,-1),(1,1)\mapsto 4$. Thus $N_{S_2}(y) = 2$ for all $20$ non-codewords $y \notin S_2$. Since a transmitted codeword $X \in S_2$ produces $Y = X$ with probability $(1-\epsilon)^2$ and $Y \notin S_2$ with probability $1 - (1-\epsilon)^2 = 2\epsilon - \epsilon^2$,~\eqref{eq:forney-unif} yields
+\[
+C_{0u}(W_{\epsilon,5}) \ge \frac{1}{2} F_2(S_2, W_{\epsilon,5}) = \frac{1}{2}\bigl(\log_2 5 - (2\epsilon - \epsilon^2)\bigr) = \frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2}.
+\]
+At the boundary points $\epsilon \in \{0, 1\}$, the support of $W_{\epsilon,5}^{\otimes 2}(\cdot\mid a)$ is a strict subset of $a + \{-1,0,1\}^2$, so $N_{S_2}(y)$ only decreases and~\eqref{eq:pentagon-lb} holds a fortiori (indeed $C_{0u}(W_{0,5}) = \log_2 5$ and $C_{0u}(W_{1,5}) \ge \frac{1}{2}\log_2 5$).
+For the upper bound, Theorem~\ref{thm:regular}(b) with $N = 5$, $d = 2$, and $\vartheta(C_5) = \sqrt{5}$ gives
+\[
+\Tc(W_{\epsilon,5}) = (1-\epsilon)\log_2\sqrt{5} + \epsilon\log_2\frac{5-\sqrt{5}}{2} = \frac{1}{2}\log_2 5 + \epsilon\log_2\frac{\sqrt{5}-1}{2} = \frac{1}{2}\log_2 5 - \epsilon\log_2\varphi
+\]
+on $(0, 1 - 1/\sqrt{5}]$. At $\epsilon = 1/100$, direct evaluation yields $\frac{1}{2}\log_2 5 - \frac{1}{100} + \frac{1}{20000} = 1.15101404\dots > 1.151014$ and $\frac{1}{2}\log_2 5 - \frac{1}{100}\log_2\varphi = 1.15402162\dots < 1.154022$, with gap $0.00300758\dots < 0.003008$.
+\end{IEEEproof}
+
+\emph{Fourier rigidity of $C_5^{\boxtimes n}$ and fixed-blocklength slope barrier.} Theorem~\ref{thm:pentagon-window} leaves a narrow slope gap $[\log_2\varphi, 1]$ between the $\Tc$ converse and two-letter Forney achievability. Why does no fixed-blocklength uniform-on-support Forney code improve slope~$1$, and why is the linear branch of $\Tc(W_{\epsilon,5})$ tangent to $C(W_{\epsilon,5})$ at $\epsilon^* = 1 - 1/\sqrt{5}$? Both phenomena are governed by a sharp Fourier rigidity theorem for maximum independent sets in the strong powers $C_5^{\boxtimes n}$ (contrast the Fourier characterization of maximum independent sets in \emph{weak/tensor} graph powers in~\cite{AlonDinurFriedgutSudakov2004}).
+
+Write $N[y] := y + \{-1,0,1\}^n \subseteq \Z_5^n$ for the closed neighborhood of $y$ in $C_5^{\boxtimes n}$, $d(a, y) := |\{i : a_i \neq y_i\}|$ for the Hamming distance, $N_A(y) := |A \cap N[y]|$, $\omega := e^{2\pi i/5}$, and $\widehat{\ind_A}(k) := \sum_{a \in A} \omega^{k \cdot a}$ for $k \in \Z_5^n$. Abbreviate the $n$-letter uniform-input Forney functional by $F_n(A, \epsilon) := F_n(A, W_{\epsilon,5}) = \log_2 |A| - \frac{1}{|A|}\sum_{a \in A}\sum_{y \in \Z_5^n} W_{\epsilon,5}^{\otimes n}(y\mid a)\log_2 N_A(y)$ for nonempty $A \subseteq \Z_5^n$ and $\epsilon \in [0, 1]$ (with $W_{0,5}^{\otimes n}(y\mid a) = \ind\{y = a\}$). Call $A \subseteq \Z_5^n$ a \emph{maximum independent set} of $C_5^{\boxtimes n}$ if $A$ is independent in $C_5^{\boxtimes n}$ and $|A| = 5^{n/2}$ (attaining Lov\'asz's bound $|A| \le \vartheta(C_5^{\boxtimes n}) = 5^{n/2}$).
+
+\begin{theorem}[Fourier Rigidity, Fixed-Blocklength Slope Barrier, and Endpoint Optimality on $C_5^{\boxtimes n}$]\label{thm:pentagon-rigidity}
+Let $n \ge 0$ and $A \subseteq \Z_5^n$.
+\begin{enumerate}
+\item[(a)] \emph{Fourier and rigidity characterizations:} The following three statements are equivalent:
+\begin{enumerate}
+\item[(i)] $A$ is a maximum independent set of $C_5^{\boxtimes n}$ (independent of size $5^{n/2}$);
+\item[(ii)] $|A| = 5^{n/2}$ and $\widehat{\ind_A}(k) = 0$ for every nonzero $k \in \{-1,0,1\}^n$;
+\item[(iii)] for every $y \in \Z_5^n$,
+\begin{equation}\label{eq:rigidity-id}
+\sum_{a \in A \cap N[y]} \varphi^{-d(a, y)} = 1.
+\end{equation}
+\end{enumerate}
+In particular, maximum independent sets of size $5^{n/2}$ exist only for even $n$, and whenever $A$ is a maximum independent set, every non-codeword $y \in \Z_5^n \setminus A$ satisfies $N_A(y) \ge 2$.
+\item[(b)] \emph{Forney ceiling and weighted Lov\'asz closure:} For every maximum independent set $A$ of $C_5^{\boxtimes n}$ and every $\epsilon \in [0, 1]$,
+\begin{equation}\label{eq:forney-ceiling}
+F_n(A, \epsilon) \le \frac{n}{2}\log_2 5 - \bigl(1 - (1-\epsilon)^n\bigr).
+\end{equation}
+Moreover, for every nonempty $A \subseteq \Z_5^n$,
+\begin{equation}\label{eq:weighted-lovasz}
+F_n(A, 0) \le \log_2\!\left(\sum_{a \in A} \frac{1}{N_A(a)}\right) \le \frac{n}{2}\log_2 5,
+\end{equation}
+and for $n \ge 1$ we have $F_n(A, 0) < \frac{n}{2}\log_2 5$ strictly whenever $A$ is not a maximum independent set.
+\item[(c)] \emph{Fixed-blocklength slope barrier:} For every fixed blocklength $n \ge 1$, there exists $\epsilon_n > 0$ such that for all $\epsilon \in (0, \epsilon_n]$ and every nonempty $A \subseteq \Z_5^n$,
+\begin{equation}\label{eq:slope-barrier}
+\frac{1}{n} F_n(A, \epsilon) \le \frac{1}{2}\log_2 5 - \epsilon + \frac{n-1}{2}\epsilon^2.
+\end{equation}
+\item[(d)] \emph{Endpoint output uniformity and posterior at $\epsilon^* = 1 - 1/\sqrt{5}$:} Let $A$ be a maximum independent set of $C_5^{\boxtimes n}$, $X \sim \Unif(A)$, and $Y \sim W_{\epsilon^*,5}^{\otimes n}(\cdot \mid X)$ at $\epsilon^* := 1 - 1/\sqrt{5}$. Then $Y$ is uniformly distributed on $\Z_5^n$ ($\Prob(Y = y) = 5^{-n}$ for all $y \in \Z_5^n$), and the posterior distribution is
+\begin{equation}\label{eq:posterior-estar}
+\Prob(X = a \mid Y = y) = \varphi^{-d(a, y)} \qquad \bigl(\forall y \in \Z_5^n,\; \forall a \in A \cap N[y]\bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Define the symmetric circulant kernel $M : \Z_5 \to \R_{\ge 0}$ by $M(0) := 1$, $M(\pm 1) := \mu = 1/\varphi$, and $M(\pm 2) := 0$. Using $2\cos(2\pi/5) = \mu$ and $2\cos(4\pi/5) = -\varphi = -1/\mu$, direct evaluation on $\Z_5$ verifies both the real umbrella Gram factorization
+\[
+M(u - v) = \frac{\sqrt{5}}{5} + \frac{5-\sqrt{5}}{5}\cos\frac{2\pi(u-v)}{5} = \sum_{j=0}^{2} w_j(u) w_j(v),
+\]
+where $w_0(x) := 5^{-1/4}$, $w_1(x) := \sqrt{\frac{5-\sqrt{5}}{5}}\cos\frac{2\pi x}{5}$, $w_2(x) := \sqrt{\frac{5-\sqrt{5}}{5}}\sin\frac{2\pi x}{5}$, and the Fourier eigenvalues $\lambda(c) := \sum_{t\in\Z_5} M(t)\omega^{ct} = 1 + 2\mu\cos(2\pi c/5)$:
+\[
+\lambda(0) = 1 + 2\mu = \sqrt{5}, \qquad \lambda(\pm 1) = \frac{5-\sqrt{5}}{2} > 0, \qquad \lambda(\pm 2) = 0.
+\]
+Define the product kernel $K_n(a, b) := \prod_{i=1}^n M(a_i - b_i)$ on $\Z_5^n \times \Z_5^n$. Then $K_n(a, b) = \varphi^{-d(a,b)}$ if $a \in N[b]$ and $K_n(a, b) = 0$ otherwise; in particular $K_n(a, a) = 1$, $0 \le K_n(a, b) \le \mu < 1$ for $a \neq b$, and $\sum_{y \in \Z_5^n} K_n(a, y) = \lambda(0)^n = 5^{n/2}$. Expanding $K_n(a, b) = \sum_{\sigma \in \{0,1,2\}^n} \Phi_\sigma(a)\Phi_\sigma(b)$ with $\Phi_\sigma(x) := \prod_{i=1}^n w_{\sigma_i}(x_i)$ and $\Phi_{\mathbf{0}}(x) = 5^{-n/4}$ gives, for any $A \subseteq \Z_5^n$ and weights $p : A \to \R$,
+\begin{equation}\label{eq:quad-split}
+\sum_{a, b \in A} p_a p_b K_n(a, b) = 5^{-n/2}\!\left(\sum_{a \in A} p_a\right)^2 + \sum_{\sigma \neq \mathbf{0}}\!\left(\sum_{a \in A} p_a \Phi_\sigma(a)\right)^2.
+\end{equation}
+
+\emph{Part~(a).} Taking $p \equiv 1$ in~\eqref{eq:quad-split} for an independent set $A$ gives $|A| \ge 5^{-n/2}|A|^2$, recovering Lov\'asz's bound $|A| \le 5^{n/2}$. If (i) holds ($|A| = 5^{n/2}$), then every squared term for $\sigma \neq \mathbf{0}$ in~\eqref{eq:quad-split} must vanish, i.e., $\sum_{a \in A} \Phi_\sigma(a) = 0$ for all $\sigma \neq \mathbf{0}$. Consequently, for every $y \in \Z_5^n$,
+\[
+s_A(y) := \sum_{a \in A} K_n(a, y) = \sum_{\sigma} \Phi_\sigma(y) \sum_{a \in A} \Phi_\sigma(a) = \Phi_{\mathbf{0}}(y)\cdot |A|\cdot 5^{-n/4} = 1,
+\]
+which is~\eqref{eq:rigidity-id}, proving (i)$\implies$(iii).
+
+Conversely, assume (iii), i.e., $s_A(y) = 1$ for all $y \in \Z_5^n$. For any $b \in A$, $1 = s_A(b) = 1 + \sum_{a \in A\setminus\{b\}} K_n(a, b)$ with $K_n \ge 0$ forces $K_n(a, b) = 0$ for all distinct $a, b \in A$, so $A$ is independent. Summing $s_A(y) = 1$ over $y \in \Z_5^n$ gives $5^n = \sum_{a \in A} \sum_y K_n(a, y) = |A|\cdot 5^{n/2}$, so $|A| = 5^{n/2}$, proving (iii)$\implies$(i).
+
+For (ii)$\iff$(iii), taking the discrete Fourier transform of $s_A$ yields
+\[
+\widehat{s_A}(k) := \sum_{y \in \Z_5^n} s_A(y)\omega^{k \cdot y} = \widehat{\ind_A}(k) \prod_{i=1}^n \lambda(k_i) \qquad (\forall k \in \Z_5^n).
+\]
+By Fourier inversion on $\Z_5^n$, $s_A \equiv 1$ holds iff $\widehat{s_A}(0) = 5^n$ and $\widehat{s_A}(k) = 0$ for all $k \neq 0$. Since $\lambda(0) = \sqrt{5}$ and $\prod_{i=1}^n \lambda(k_i) \neq 0$ iff $k \in \{-1,0,1\}^n$, this is equivalent to $|A|\cdot 5^{n/2} = 5^n$ and $\widehat{\ind_A}(k) = 0$ for every nonzero $k \in \{-1,0,1\}^n$. Finally, $|A|^2 = 5^n$ in $\Z$ forces $n$ to be even by unique prime factorization; and if $y \notin A$, every term in~\eqref{eq:rigidity-id} has $d(a, y) \ge 1$ and hence $\varphi^{-d(a,y)} \le \mu < 1$, forcing $N_A(y) \ge 2$.
+
+\emph{Part~(b).} For a maximum independent set $A$ and any $x \in A$, if $Y \sim W_{\epsilon,5}^{\otimes n}(\cdot\mid x)$ satisfies $Y \neq x$, then $Y \in N[x]\setminus\{x\}$ cannot lie in the independent set $A$, so $N_A(Y) \ge 2$ by Part~(a) and $\log_2 N_A(Y) \ge 1$. Since $\Prob(Y \neq x \mid x) = 1 - (1-\epsilon)^n$, averaging over $x \in A$ yields~\eqref{eq:forney-ceiling}.
+
+Now let $A \subseteq \Z_5^n$ be any nonempty set, and put $p_a := 1/N_A(a) > 0$ for $a \in A$ and $S := \sum_{a \in A} p_a$. Applying $\ln t \le t - 1$ to $t = |A|/(N_A(a) S)$ and summing over $a \in A$ yields $\sum_{a \in A} \ln\frac{|A|}{N_A(a) S} \le \sum_{a \in A} \frac{|A|}{N_A(a)S} - |A| = 0$, proving the first inequality $F_n(A, 0) = \frac{1}{|A|}\sum_{a \in A} \log_2\frac{|A|}{N_A(a)} \le \log_2 S$ of~\eqref{eq:weighted-lovasz}. Next, for every $(a, b) \in A \times A$: if $a \notin N[b]$, then $K_n(a, b) = 0$; if $a \in N[b]$, then $p_a p_b K_n(a, b) \le p_a p_b \le \frac{1}{2}(p_a^2 + p_b^2)$, with \emph{strict} inequality whenever $a \neq b$ because $K_n(a, b) \le \mu < 1$ and $p_a p_b > 0$. Summing over $a, b \in A$ and applying~\eqref{eq:quad-split} gives
+\[
+5^{-n/2} S^2 \le \sum_{a, b \in A} p_a p_b K_n(a, b) \le \sum_{\substack{a,b \in A \\ a \in N[b]}} \frac{p_a^2 + p_b^2}{2} = \sum_{a \in A} p_a^2 N_A(a) = S,
+\]
+whence $S \le 5^{n/2}$, with strict inequality $S < 5^{n/2}$ whenever $A$ is not independent. If $A$ is independent, then $N_A(a) = 1$ for every $a \in A$, so $S = |A| \le 5^{n/2}$ with strict inequality unless $|A| = 5^{n/2}$. Taking $\log_2$ completes the proof of~\eqref{eq:weighted-lovasz} and strictness.
+
+\emph{Part~(c).} Fix $n \ge 1$. Induction on $n$ gives $(1-\epsilon)^n \le 1 - n\epsilon + \frac{n(n-1)}{2}\epsilon^2$ for all $\epsilon \in [0, 1]$; substituting into~\eqref{eq:forney-ceiling} yields~\eqref{eq:slope-barrier} for all maximum independent sets $A$ and all $\epsilon \in [0, 1]$. For each of the finitely many nonempty non-maximum sets $A \subseteq \Z_5^n$, Part~(b) gives $\frac{1}{n}F_n(A, 0) < \frac{1}{2}\log_2 5$. Because $\epsilon \mapsto \frac{1}{n}F_n(A, \epsilon) + \epsilon$ is continuous at $\epsilon = 0$, there exists $\epsilon_A > 0$ such that $\frac{1}{n}F_n(A, \epsilon) + \epsilon < \frac{1}{2}\log_2 5$ for all $\epsilon \in (0, \epsilon_A]$. Setting $\epsilon_n := \min\bigl(\{1\} \cup \{\epsilon_A : A \subseteq \Z_5^n \text{ nonempty, not maximum}\}\bigr) > 0$ establishes~\eqref{eq:slope-barrier} uniformly for all nonempty $A \subseteq \Z_5^n$ and all $\epsilon \in (0, \epsilon_n]$.
+
+\emph{Part~(d).} At $\epsilon^* = 1 - 1/\sqrt{5}$, we have $1 - \epsilon^* = 5^{-1/2}$ and $\frac{\epsilon^*}{2} = \frac{\sqrt{5}-1}{2\sqrt{5}} = 5^{-1/2}\mu$, so $W_{\epsilon^*,5}(y\mid a) = 5^{-1/2}M(a - y)$ for all $a, y \in \Z_5$, and hence $W_{\epsilon^*,5}^{\otimes n}(y\mid a) = 5^{-n/2}K_n(a, y)$. For $X \sim \Unif(A)$ with $|A| = 5^{n/2}$, Part~(a) gives
+\[
+\Prob(Y = y) = \frac{1}{5^{n/2}}\sum_{a \in A} 5^{-n/2} K_n(a, y) = 5^{-n} s_A(y) = 5^{-n},
+\]
+and for every $a \in A \cap N[y]$, $\Prob(X = a \mid Y = y) = \frac{5^{-n/2} K_n(a,y)}{\sum_{b \in A} 5^{-n/2} K_n(b,y)} = K_n(a, y) = \varphi^{-d(a,y)}$.
+\end{IEEEproof}
+
+\begin{remark}[Operational Implications of Pentagon Rigidity]\label{rem:endpoint-operational}
+Theorem~\ref{thm:pentagon-rigidity} illuminates both endpoints of the window~\eqref{eq:pentagon-window}:
+\begin{enumerate}
+\item \emph{Structural explanation of tangency at $\epsilon^*$:} Because $W_{\epsilon^*,5}$ is symmetric with row entropy $h_2(\epsilon^*) + \epsilon^*$, Theorem~\ref{thm:pentagon-rigidity}(d) immediately implies $\frac{1}{n}I(X;Y) = \log_2 5 - h_2(\epsilon^*) - \epsilon^* = C(W_{\epsilon^*,5}) = \Tc(W_{\epsilon^*,5})$ for every maximum independent set $A$ of $C_5^{\boxtimes n}$. Thus every maximum zero-error code is capacity-achieving for \emph{ordinary} Shannon capacity at the exact noise level $\epsilon^* = 1 - 1/\sqrt{5}$ where the linear branch of $\Tc(W_{\epsilon,5})$ touches $C(W_{\epsilon,5})$. Its Forney rate $\frac{1}{n}F_n(A, \epsilon^*)$ is strictly smaller because the posterior $\varphi^{-d(a,y)}$ is nonuniform whenever $N_A(y) \ge 2$ (e.g., for $S_2$ at $\epsilon^*$, $0.760964 < \frac{1}{2}F_2(S_2, \epsilon^*) < C(W_{\epsilon^*,5}) < 0.777197$ bits).
+\item \emph{Diverging-blocklength requirement:} By the multi-letter Forney formula $C_{0u}(W) = \sup_{n \ge 1} \frac{1}{n}\max_{A \neq \emptyset} F_n(A, W)$~\cite[Thm.~III.1]{BunteLapidothSamorodnitsky2014}, Theorem~\ref{thm:pentagon-rigidity}(c) shows that no fixed blocklength $n$ under uniform-on-support Forney coding can achieve a small-$\epsilon$ decay slope strictly below~$1$: achieving any slope $s \in [\log_2\varphi, 1)$ requires blocklengths $n(\epsilon) \to \infty$ as $\epsilon \downarrow 0$.
+\item \emph{Distance constraints from~\eqref{eq:rigidity-id}:} Setting $d_A(y) := \min_{a \in A \cap N[y]} d(a,y)$,~\eqref{eq:rigidity-id} immediately gives $N_A(y) \ge \varphi^{d_A(y)}$; moreover, $N_A(y) = 2$ for $y \notin A$ forces the two compatible codewords to lie at Hamming distances $1$ and $2$ from $y$ (since $\varphi^{-d_1} + \varphi^{-d_2} = 1$ with $d_1, d_2 \ge 1$ has unique solution $\{d_1, d_2\} = \{1, 2\}$).
+\end{enumerate}
+\end{remark}
+
+In fact, the rigidity identity~\eqref{eq:rigidity-id} completely classifies all maximum independent sets of $C_5^{\boxtimes n}$ achieving the optimal first-order slope~$1$: they are precisely the Cartesian products of $2$-letter affine Shannon lines. Call $A \subseteq \Z_5^n$ ($n \ge 2$ even) a \emph{paired affine code} if there exist a partition of $\{1,\dots,n\}$ into $n/2$ disjoint pairs $\{i_1, j_1\}, \dots, \{i_{n/2}, j_{n/2}\}$, signs $t_1, \dots, t_{n/2} \in \{\pm 1\}$, and offsets $c_1, \dots, c_{n/2} \in \Z_5$ such that
+\[
+A = \bigl\{x \in \Z_5^n : x_{i_m} - 2 t_m x_{j_m} = c_m \text{ in } \Z_5 \text{ for all } m = 1,\dots, n/2\bigr\}.
+\]
+
+\begin{proposition}[Pairing Classification of Slope-$1$ Maximum Independent Sets]\label{prop:pairing}
+Let $n \ge 2$ be even, and let $A \subseteq \Z_5^n$ be a maximum independent set of $C_5^{\boxtimes n}$. Then the right derivative of $\frac{1}{n} F_n(A, \epsilon)$ at $\epsilon = 0^+$ satisfies
+\begin{equation}\label{eq:pairing-slope}
+\left.\frac{d}{d\epsilon}\frac{1}{n} F_n(A, \epsilon)\right|_{\epsilon=0^+} \le -1,
+\end{equation}
+with equality if and only if $A$ is a paired affine code. Moreover, every paired affine code satisfies $\frac{1}{n} F_n(A, \epsilon) = \frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2}$ for all $\epsilon \in [0, 1]$.
+\end{proposition}
+
+\begin{IEEEproof}
+Expanding $W_{\epsilon,5}^{\otimes n}(y\mid a) = (1-\epsilon)^{n-d(a,y)}(\epsilon/2)^{d(a,y)}$ at $\epsilon = 0^+$ (with $N_A(a) = 1$ at $d = 0$ and probability $\frac{\epsilon}{2} + O(\epsilon^2)$ at each single-coordinate shift $y = a + s e_i$, $i \in \{1,\dots,n\}$, $s \in \{\pm 1\}$) yields
+\[
+\left.\frac{d}{d\epsilon}\frac{1}{n} F_n(A, \epsilon)\right|_{\epsilon=0^+} = -\frac{1}{2n|A|}\sum_{a \in A}\sum_{i=1}^n \sum_{s \in \{\pm 1\}} \log_2 N_A(a + s e_i) \le -1,
+\]
+since $a + s e_i \notin A$ implies $N_A(a + s e_i) \ge 2$ by Theorem~\ref{thm:pentagon-rigidity}(a). Equality holds iff $N_A(a + s e_i) = 2$ for every $a \in A$, $i \in \{1,\dots,n\}$, and $s \in \{\pm 1\}$.
+
+If $A$ is a paired affine code, each pair block $\{i_m, j_m\}$ is isomorphic via translation and sign reflection to $S_2 = \{(k, 2k) : k \in \Z_5\}$. Because $W_{\epsilon,5}^{\otimes n}$ and $N_A$ factor across the $n/2$ disjoint pairs, $F_n(A, \epsilon) = \frac{n}{2} F_2(S_2, W_{\epsilon,5}) = n\bigl(\frac{1}{2}\log_2 5 - \epsilon + \frac{\epsilon^2}{2}\bigr)$ for all $\epsilon \in [0, 1]$, attaining equality in~\eqref{eq:pairing-slope}.
+
+Conversely, suppose $N_A(a + s e_i) = 2$ for all $a \in A$, $i$, and $s \in \{\pm 1\}$. Fix $(a, i, s)$ and let $b \in A \setminus \{a\}$ be the unique other codeword in $A \cap N[a + s e_i]$. By Remark~\ref{rem:endpoint-operational}(3), $d(b, a + s e_i) = 2$. Since $b \in N[a + s e_i]$, we have $b_r - a_r \in \{0, \pm 1\}$ for all $r \neq i$ and $b_i - a_i \in \{0, s, 2s\}$; independence of $A$ forbids $b_i - a_i \in \{0, s\}$, forcing $b_i = a_i + 2s$. Thus $d(b, a + s e_i) = 2$ forces a unique coordinate $j \neq i$ and sign $t \in \{\pm 1\}$ with $b = a + 2s e_i + t e_j$.
+
+Comparing $s = +1$ ($b_+ = a + 2e_i + t_+ e_{j_+}$) and $s = -1$ ($b_- = a - 2e_i + t_- e_{j_-}$), their difference is $b_+ - b_- = -e_i + t_+ e_{j_+} - t_- e_{j_-}$ in $\Z_5^n$. Since $b_+, b_- \in A$ are distinct, independence of $A$ requires some coordinate of $b_+ - b_-$ to lie in $\{\pm 2\}$, which forces $j_+ = j_- =: j$ and $t_- = -t_+$. Writing $t := t_+$ and $h := 2e_i + t e_j$, we have $b_\pm = a \pm h \in A$. Applying the same step at $a' := a + h \in A$—where $a \in A \cap N[a' - e_i]$ is the unique competitor for the $-e_i$ shift—forces $a' + h = a + 2h \in A$, and iterating around $\Z_5$ shows that the entire $5$-element affine line $L(a, i) := a + \Z_5 h$ lies in $A$. Furthermore, $2h = -e_i + 2t e_j$ in $\Z_5^n$, so $a \pm 2h \in L(a, i) \subseteq A$ are the unique competitors of $a$ for the shifts $a \pm t e_j$. Hence $j$'s partner at $a$ is $i$, with the same line $L(a, j) = L(a, i)$. Consequently: (i) at every $a \in A$, the partnership relation defines a perfect matching $M(a)$ of $\{1,\dots,n\}$; and (ii) for each fixed $i$, the lines $\{L(a, i) : a \in A\}$ partition $A$ into $5$-element sets (for $b \in L(a, i)$, $b \pm h \in L(a, i)$ already supply the unique competitors at $b \pm e_i$, so $L(b, i) = L(a, i)$).
+
+To show that the matching and affine relations are global across $A$, draw $X \sim \Unif(A)$ and fix any ordering $\pi = (\pi_1,\dots,\pi_n)$ of $\{1,\dots,n\}$. For each $r \in \{1,\dots,n\}$, put $i := \pi_r$, $X_{<r} := (X_{\pi_1},\dots,X_{\pi_{r-1}})$, and $L_i := L(X, i)$. Conditioned on any realization $\ell = a + \Z_5(2e_i + t e_j)$ of $L_i$, $X$ is uniform on the $5$ points of $\ell$. If $j \notin \{\pi_1,\dots,\pi_{r-1}\}$, then $X_{<r}$ is constant along $\ell$ while $X_i$ takes all $5$ values in $\Z_5$ equally often, so $H(X_i \mid X_{<r}, L_i = \ell) = \log_2 5$; if $j \in \{\pi_1,\dots,\pi_{r-1}\}$, then $X_j$ determines $X_i$ on $\ell$, so $H(X_i \mid X_{<r}, L_i = \ell) = 0$. Therefore
+\[
+H(X_{\pi_r} \mid X_{<r}) \ge H(X_{\pi_r} \mid X_{<r}, L_{\pi_r}) = \Prob\bigl(\text{partner of }\pi_r\text{ in }M(X)\text{ appears after }\pi_r\text{ in }\pi\bigr)\,\log_2 5.
+\]
+Summing over $r = 1,\dots,n$, every perfect matching $M(a)$ has $n/2$ edges, each contributing $1$ to the sum of probabilities, so
+\[
+\frac{n}{2}\log_2 5 = H(X) = \sum_{r=1}^n H(X_{\pi_r} \mid X_{<r}) \ge \sum_{r=1}^n H(X_{\pi_r} \mid X_{<r}, L_{\pi_r}) = \frac{n}{2}\log_2 5.
+\]
+Thus equality holds at every $r$, meaning $I(X_{\pi_r}; L_{\pi_r} \mid X_{<r}) = 0$. Pick any $a_0 \in A$ and any pair $\{i, j\} \in M(a_0)$, with line $\ell_0 = L(a_0, i) = a_0 + \Z_5(2e_i + t e_j)$ satisfying $x_i - 2t x_j = c_0 := (a_0)_i - 2t(a_0)_j$. Choosing an ordering $\pi$ with $\pi_1 = j$ and $\pi_2 = i$ yields $I(X_i; L_i \mid X_j) = 0$. For every $u \in \Z_5$, since $\ell_0 \subseteq A$ contains a point with $j$-coordinate $u$, we have $\Prob(X_j = u, L_i = \ell_0) = 1/|A| > 0$, and on $\{X_j = u, L_i = \ell_0\}$ we have $X_i = c_0 + 2t u$ deterministically. Conditional independence then forces $\Prob(X_i = c_0 + 2tu \mid X_j = u) = 1$, so every $a \in A$ satisfies $a_i - 2t a_j = c_0$. Applying this to all $n/2$ disjoint pairs $\{i_m, j_m\} \in M(a_0)$ places $A$ inside a paired affine code of cardinality $5^{n/2} = |A|$, proving equality.
+\end{IEEEproof}
+
+\section{Separations, Two-Way Incomparability, and Exact Capacity of \texorpdfstring{$W_{\mathrm{six}}$}{Wsix}}\label{sec:separations}
+
+\begin{theorem}[Quantitative Separations, Two-Way Incomparability, and Exact Capacity of $W_{\mathrm{six}}$]\label{thm:separations}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \emph{Exact $U(W_{\epsilon,q})$ and strict odd-cycle separation:} For every odd $q \ge 5$ and $0 < \epsilon < 1$, writing $W_{\epsilon,q} := W_\epsilon(C_q)$,
+\begin{equation}\label{eq:U-odd-cycle}
+U(W_{\epsilon,q}) =
+\begin{cases}
+\log_2(q/2) - \epsilon, & 0 < \epsilon \le 1/2,\\
+\log_2 q - h_2(\epsilon) - \epsilon = C(W_{\epsilon,q}), & 1/2 \le \epsilon < 1.
+\end{cases}
+\end{equation}
+Consequently, $\Tc(W_{\epsilon,q}) < U(W_{\epsilon,q})$ strictly across the entire interval $0 < \epsilon < 1 - \vartheta(C_q)/q$. On the rational pentagon channel $W_{1/100,5}$, Theorem~\ref{thm:pentagon-window} gives $1.151014 < C_{0u}(W_{1/100,5}) \le \Tc(W_{1/100,5}) < 1.154022$ bits, strictly beating $U(W_{1/100,5}) = \log_2(5/2) - 1/100 > 1.311928$ bits and the fractional-Haemers bound $\log_2(5/2) > 1.321928$ bits~\cite{BukhCox2019}.
+\item[(b)] \emph{Two-way incomparability with Haemers rank bounds:}
+  \begin{itemize}
+  \item For every cyclic typewriter channel $T_\varepsilon$ on $q \ge 3$ inputs ($T_\varepsilon(x\mid x)=1-\varepsilon$, $T_\varepsilon(x+1\mid x)=\varepsilon$, $0 < \varepsilon < 1$), we have $\frac{1}{n}\Tc(T_\varepsilon^{\otimes n}) = \Tc(T_\varepsilon) = C(T_\varepsilon) = \log_2 q - h_2(\varepsilon)$, whereas the Haemers rank bound yields $C_{0u}(T_\varepsilon) \le \log_2(q-1)$ (matching the noise-free Sperner limit~\cite{BunteLapidothSamorodnitsky2013,BunteLapidothSamorodnitsky2014}). In particular, whenever $0 < \varepsilon < 1/2$ satisfies $h_2(\varepsilon) < \log_2\frac{q}{q-1}$ (for example, all $0 < \varepsilon \le 1/10$ when $q = 3$), $\Tc(T_\varepsilon)$ is strictly larger than the rank upper bound $\log_2(q-1)$.
+  \item For the noisy Schl\"afli complement channel $W_{1/200}(H)$ ($27$ inputs, $10$-regular, $C_0 = 0$), Haemers's rank bound yields $C_{0u}(W_{1/200}(H)) \le \log_2 7 < 2.808$ bits, whereas $\frac{1}{n}\Tc(W_{1/200}(H)^{\otimes n}) = \Tc(W_{1/200}(H)) \ge \frac{199}{200}\log_2 9 - h_2(1/200) > 3.108$ bits (a gap exceeding $0.30$ bits per use).
+  \end{itemize}
+\item[(c)] \emph{Exact capacity of the six-input antichain channel $W_{\mathrm{six}}$:} Let $W_{\mathrm{six}}$ have six inputs $a_1,a_2,a_3,b_1,b_2,b_3$ and three outputs $B_j$ ($j\in\{1,2,3\}$) with supports $\{a_1,a_2,a_3\}\cup\{b_i : i\neq j\}$, transition probabilities $W_{\mathrm{six}}(B_i\mid a_i) = 49/50$, $W_{\mathrm{six}}(B_j\mid a_i) = 1/100$ ($j\neq i$), and $W_{\mathrm{six}}(B_j\mid b_i) = 1/2$ ($j\neq i$). Then
+\begin{equation}\label{eq:wsix-exact}
+\begin{aligned}
+C_{0u}(W_{\mathrm{six}}) &= \Tc(W_{\mathrm{six}}) = U(W_{\mathrm{six}}) = C\bigl(\Zch(1/50)\bigr) \\
+&= \log_2\!\left(1 + \frac{49}{50}\cdot 50^{-1/49}\right) \approx 0.92964051\text{ bits}.
+\end{aligned}
+\end{equation}
+\item[(d)] \emph{Strict tightness over flag-based theta relaxations:} Define $\cU_\vartheta(W) := \{u \in \R_{\ge 0}^V : u_\sigma \in \THb(\Gc(W))\;\forall \sigma : \cX \to \cY \text{ with } (x,\sigma(x))\in V\}$, where $u_\sigma$ restricts $u$ to $\{(x,\sigma(x)) : x\in\cX\}$. On the $4\times 5$ support $S_{\mathrm{counter}}$ with rows $[1,1,1,1,1]$, $[1,1,1,0,0]$, $[0,0,1,1,1]$, $[1,0,0,1,1]$, we have $\THb(\Gc(S_{\mathrm{counter}})) \subsetneq \cU_\vartheta(S_{\mathrm{counter}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} Fix odd $q \ge 5$. For $0 < \epsilon \le 1/2$, define the refinement $V_K$ splitting the diagonal mass $1-\epsilon$ of input $x$ into $\epsilon$ on $B_x = \{x-1,x,x+1\}$ and $(1-2\epsilon)/2$ on each of $\{x-1,x\}$ and $\{x,x+1\}$, leaving off-diagonal masses $\epsilon/2$ on $B_{x\pm 1}$. By symmetry, uniform $X$ attains $C(V_K) = \log_2 q - (1-2\epsilon)\cdot 1 - 2\epsilon\cdot \frac{3}{2} = \log_2(q/2) - \epsilon$; for $1/2 \le \epsilon < 1$, the trivial refinement gives $U(W_{\epsilon,q}) \le C(W_{\epsilon,q}) = \log_2 q - h_2(\epsilon) - \epsilon$.
+
+For the matching lower bound on \emph{all} $0 < \epsilon < 1$, note that $K \mapsto I(P_{\mathrm{unif}}, V_K)$ is convex in $K$ and invariant under dihedral symmetries of $C_q$. Averaging any refinement $K$ over the dihedral group preserves $B_{A}\subseteq B_y$ and can only decrease $I(P_{\mathrm{unif}}, V_K)$, yielding a symmetric refinement parameterized by diagonal mass $a \in [0, 1-\epsilon]$ kept on $B_x$ and off-diagonal mass $d \in [0, \epsilon/2]$ kept on $B_{x\pm 1}$ (sending any positive mass to singletons contributes $0$ to $H(X\mid A)$, while sending the remaining $1-\epsilon-a$ and $\epsilon-2d$ to size-$\le 2$ sets contributes at most $1$ bit per unit mass). Thus $H(X\mid A) \le f(a,d) := -a\log_2\frac{a}{a+2d} - 2d\log_2\frac{d}{a+2d} + 1 - a - 2d$. Since $\partial f/\partial d = 2\log_2\frac{a+2d}{2d} \ge 0$, the maximum over $d \in [0, \epsilon/2]$ occurs at $d^* = \epsilon/2$. At $d = \epsilon/2$, $\partial f/\partial a = \log_2\frac{a+\epsilon}{2a}$ is nonnegative iff $a \le \epsilon$. Hence:
+\begin{itemize}
+\item if $0 < \epsilon \le 1/2$, the maximum occurs at $a^* = \epsilon \le 1-\epsilon$, giving $f(\epsilon,\epsilon/2) = 1 + \epsilon$ and $U(W_{\epsilon,q}) \ge \log_2(q/2) - \epsilon$;
+\item if $1/2 \le \epsilon < 1$, we have $a \le 1-\epsilon \le \epsilon$, so the maximum occurs at $a^* = 1-\epsilon$, giving $f(1-\epsilon,\epsilon/2) = h_2(\epsilon) + \epsilon$ and $U(W_{\epsilon,q}) \ge C(W_{\epsilon,q})$.
+\end{itemize}
+This proves~\eqref{eq:U-odd-cycle}. Since $\Tc(W_{\epsilon,q})$ is the tangent line to the strictly convex function $C(W_{\epsilon,q})$ at $\epsilon = 1-\vartheta(C_q)/q > 1/2$ and lies strictly below $\log_2(q/2)-\epsilon$ at both $\epsilon = 0$ ($\log_2\vartheta(C_q) < \log_2(q/2)$) and $\epsilon = 1/2$, we have $\Tc(W_{\epsilon,q}) < U(W_{\epsilon,q})$ strictly on all of $(0, 1-\vartheta(C_q)/q)$.
+
+\emph{Part~(b).} For $T_\varepsilon$ ($q\ge 3$, $0 < \varepsilon < 1$), any distinct inputs $x\neq x'$ have $\{x,x+1\}\cap\{x',x'+1\}$ of size at most $1$, so adjacency in $\Gc(T_\varepsilon)$ forces $y = y'$ and $\{x,x'\} = \{y-1, y\}$. Hence $\Gc(T_\varepsilon)$ is a disjoint union of $q$ edges $K_2$, giving $\THb(\Gc(T_\varepsilon)) = \{u \ge 0 : u(y,y) + u(y-1,y) \le 1\;\forall y\}$ and $\frac{1}{n}\Tc(T_\varepsilon^{\otimes n}) = \Tc(T_\varepsilon) = C(T_\varepsilon) = \log_2 q - h_2(\varepsilon)$. Conversely, let $P \in \R^{q\times q}$ be the cyclic shift matrix ($P_{x, x+1} = 1$, $0$ elsewhere). Then $I - P$ has kernel $\mathrm{span}(\mathbf{1})$, so $\rank_{\R}(I - P) = q - 1$, while $(I - P)_{x,y} \in \{1, -1\}$ on $\supp(T_\varepsilon)$ and $(I - P)_{x,y} = 0$ outside $\supp(T_\varepsilon)$. By the same diagonal-submatrix rank argument detailed below for $H$, every strict zero-undetected-error code for $T_\varepsilon$ has at most $(q-1)^n$ messages with positive decoding probability, proving $C_{0u}(T_\varepsilon) \le \log_2(q-1)$. Whenever $h_2(\varepsilon) < \log_2\frac{q}{q-1}$ (in particular, $h_2(1/10) < 0.4690 < 0.5849 < \log_2(3/2)$ for $q = 3$), $\Tc(T_\varepsilon) = \log_2 q - h_2(\varepsilon) > \log_2(q-1)$.
+
+For the $10$-regular $27$-vertex Schl\"afli complement $H$, its adjacency matrix $A$ satisfies $A\mathbf{1}=10\mathbf{1}$ and $A^2 = 5I - 4A + 5J_{27}$ (diameter $2$, so $C_0(W_d(H)) = 0$), and $\rank_{\R}(I - A) = 7$. Observe that $(I - A)_{xx} = 1$, $(I - A)_{xy} = -1$ on edges of $H$, and $(I - A)_{xy} = 0$ on non-edges, so $I - A$ is nonzero on \emph{every} pair $(x,y) \in \supp(W_d(H))$ and zero outside $\supp(W_d(H))$. For any length-$n$ strict zero-undetected-error code $(f, g)$ with $M$ codewords that all have at least one non-erased output $y^{(m)} \in \supp(W_d(H)^{\otimes n}(\cdot\mid f(m)))$ (which holds for every message once $\max_m \Prob(g(Y^n)=\mathsf{e}\mid f(m)) < 1$), the $M \times M$ matrix $((I-A)^{\otimes n})_{f(m), y^{(m')}}$ is diagonal with nonzero diagonal entries, hence has rank $M \le (\rank_{\R}(I-A))^n = 7^n$, proving $C_{0u}(W_d(H)) \le \log_2 7 < 2.808$ for all $d \in (0, 1)$. On the other hand, $Z := \frac{1}{6}(I + J_{27} - A)$ satisfies $Z_{xx} = 1/3$, $Z_{xy} = 0$ on edges of $H$, and $M_{\mathrm{int}} := 18(Z - \frac{1}{9}J_{27}) = 3I + J_{27} - 3A$ satisfies $M_{\mathrm{int}}^2 = 18 M_{\mathrm{int}}$, so $Z \succeq \frac{1}{9}J_{27}$, proving $\frac{1}{3}\mathbf{1}\in\THb(H)$ and $\vartheta(H) \ge 9$. Applying~\eqref{eq:noisefree-lb} at uniform $z^* = \frac{1}{3}\mathbf{1}$ and Theorem~\ref{thm:properties}(a) gives $\frac{1}{n}\Tc(W_{1/200}(H)^{\otimes n}) = \Tc(W_{1/200}(H)) \ge \frac{199}{200}\log_2 9 - h_2(1/200) > 3.1086$.
+
+\emph{Part~(c).} Restricting $W_{\mathrm{six}}$ to inputs $\{a_1, b_1\}$ and merging $B_2, B_3$ yields the Z-channel $\Zch(1/50)$ (acyclic bipartite graph), so Pinsker--Sheverdyaev~\cite{PinskerSheverdyaev1970} gives $C_{0u}(W_{\mathrm{six}}) \ge C(\Zch(1/50))$. For the matching upper bound, let $Q_{\Zch} = (q_0, q_1)$ be the capacity-achieving output law of $\Zch(1/50)$, where $q_1 = 2^{-C(\Zch(1/50))} \approx 0.524989$ and $q_0 = 1 - q_1 \approx 0.475011$ (so $q_1 < 2q_0$ and $\frac{3}{2}q_1 < 1$). Form the $4$-output refinement $V_K$ on labels $(A_0, B_1, B_2, B_3)$ with $A_0 := \{a_1,a_2,a_3\} \subseteq B_j$: leave every $b_i$ row unchanged; on each $a_i$ row, split the $49/50$ mass on $B_i$ into $\alpha := \frac{49}{50}\frac{q_1}{2q_0} \in (0, 49/50)$ on $B_i$ and $\frac{49}{50}-\alpha$ on $A_0$, leaving $1/100$ on $B_j$ ($j\neq i$). Under the reference output distribution $Q := (r, q_1/2, q_1/2, q_1/2)$ with $r := 1 - \frac{3}{2}q_1 = (2q_0 - q_1)/2 > 0$, every $b_i$ has $D(V_K(\cdot\mid b_i)\|Q) = \log_2(1/q_1) = C(\Zch(1/50))$, and every $a_i$ has $V_K(A_0\mid a_i)/r = V_K(B_i\mid a_i)/Q(B_i) = \frac{49/50}{q_0}$ and $V_K(B_j\mid a_i)/Q(B_j) = \frac{1/50}{q_1}$ ($j\neq i$), giving $D(V_K(\cdot\mid a_i)\|Q) = C(\Zch(1/50))$. Thus $C(\Zch(1/50)) \le C_{0u}(W_{\mathrm{six}}) \le \Tc(W_{\mathrm{six}}) \le U(W_{\mathrm{six}}) \le C(V_K) \le C(\Zch(1/50))$.
+
+\emph{Part~(d).} On $S_{\mathrm{counter}}$, the five vertices $C_5 := \{(0,0),(1,1),(0,2),(2,3),(3,4)\}$ induce a $5$-cycle in $\Gc(S_{\mathrm{counter}})$ containing two non-adjacent vertices $(0,0)$ and $(0,2)$ in row $0$. Extending an optimal Lov\'asz orthonormal representation of $C_5$ (handle $h$, unit vectors $\{a_v\}_{v\in C_5}$ with $\langle h, a_v\rangle^2 = 1/\sqrt{5}$) by fresh mutually orthogonal unit vectors orthogonal to $h$ and $\{a_v\}$ for all vertices outside $C_5$ shows $\frac{1}{\sqrt{5}}\ind_{C_5} \in \THb(\overline{\Gc(S_{\mathrm{counter}})})$. Setting $u_{\mathrm{half}} := \frac{1}{2}\ind_{C_5}$ yields $\langle u_{\mathrm{half}}, \frac{1}{\sqrt{5}}\ind_{C_5}\rangle = \frac{\sqrt{5}}{2} > 1$, so $u_{\mathrm{half}} \notin \THb(\Gc(S_{\mathrm{counter}}))$. Yet every $\sigma : \{0,1,2,3\}\to\{0,1,2,3,4\}$ selects at most one of $(0,0)$ and $(0,2)$, so the active subset of $C_5$ has size at most $4$ and induces a bipartite subgraph of $P_4$; hence $(u_{\mathrm{half}})_\sigma \in \STAB(\Gc(S_{\mathrm{counter}})) \subseteq \THb(\Gc(S_{\mathrm{counter}}))$ for all $135$ valid choice functions $\sigma$.
+\end{IEEEproof}
+
+\section{Discussion and Open Problems}\label{sec:discussion}
+
+\begin{enumerate}
+\item \emph{Superadditivity of $C_{0u}$ and failure of mixed product converses with $\Tc$:} While $C_{0u}(W\times V) \le C_{0u}(W) + U(V)$, replacing $U(V)$ by $\Tc(V)$ fails—and indeed $C_{0u}$ itself is strictly superadditive on graph-noise products. For the Schl\"afli graph $G_{\mathrm{Sch}}$ and its complement $H$ at $d = 1/200$, Theorem~\ref{thm:equitable}(c) gives $C_{0u}(W_d(G_{\mathrm{Sch}})) = \Tc(W_d(G_{\mathrm{Sch}})) = \log_2 3 - d$ while Theorem~\ref{thm:separations}(b) gives $C_{0u}(W_d(H)) \le \log_2 7$, so $C_{0u}(W_d(H)) + C_{0u}(W_d(G_{\mathrm{Sch}})) \le \log_2 21 - d < 4.388$ bits, whereas the diagonal code $\{(x, x) : x \in V_{G_{\mathrm{Sch}}}\}$ is a zero-error independent set of $H \boxtimes G_{\mathrm{Sch}}$ of size $27$ and yields $C_{0u}(W_d(H)\times W_d(G_{\mathrm{Sch}})) \ge (1-d)^2\log_2 27 > 4.707$ bits.
+\item \emph{One-parameter generalization of $W_{\mathrm{six}}$:} The exact refinement of Theorem~\ref{thm:separations}(c) extends verbatim to every parameter $p \in (0,1)$ with $C(\Zch(p)) > \log_2(3/2)$, giving $C_{0u}(W_{\mathrm{six}}(p)) = C(\Zch(p))$.
+\item \emph{Open problems:}
+  \begin{enumerate}
+  \item[(i)] \emph{Algorithmic computability of $C_{0u}(W)$:} Because $\Tc$ tensorizes exactly (Theorem~\ref{thm:properties}(a)), computing $C_{0u}(W)$ on general rational DMCs requires a non-tensorizing upper-bound hierarchy.
+  \item[(ii)] \emph{High-noise and non-equitable regular graphs:} Determine $C_{0u}(W_\epsilon(G))$ for $\epsilon > 1 - \alpha(G)/N$ on the Hoffman-tight graphs of Theorem~\ref{thm:equitable}(c) (where $\Tc(W_\epsilon(G))$ meets $C(W_\epsilon(G))$), and investigate whether multi-letter codes close the gap to $\Tc$ on non-equitable regular graphs with $\alpha(G) = \vartheta(G)$.
+  \item[(iii)] \emph{Exact pentagon slope and quantitative stability:} Determine the exact small-$\epsilon$ slope of $C_{0u}(W_{\epsilon,5})$ within $[\log_2\varphi, 1]$. By Theorem~\ref{thm:pentagon-rigidity}(c), beating slope~$1$ requires diverging blocklength $n(\epsilon) \to \infty$ as $\epsilon \downarrow 0$; on the converse side, establishing a quantitative stability version of Theorem~\ref{thm:pentagon-rigidity}(a) for near-maximum independent sets of size $5^{(1/2 - \delta)n}$—and extending the fixed-blocklength barrier with explicit quantitative thresholds to arbitrary non-uniform input laws and Csisz\'ar--K\"orner--Hui / LM lower bounds—are natural next steps.
+  \item[(iv)] \emph{Unified directed--undirected SDP converse:} Does there exist a single-letter or hierarchical SDP converse that captures directed Sperner capacity on $T_\varepsilon$ while retaining $\vartheta(C_5)$ on $W_{\epsilon,5}$?
+  \end{enumerate}
+\end{enumerate}
+
+\begin{remark}[Formal and Numerical Verification]\label{rem:verification}
+Theorem~\ref{thm:pentagon-rigidity} (Fourier and rigidity characterizations of maximum independent sets in $C_5^{\boxtimes n}$, Forney ceiling, weighted Lov\'asz closure, fixed-blocklength slope barrier, and output uniformity and posterior at $\epsilon^* = 1 - 1/\sqrt{5}$) has been formally verified in Lean~4 / Mathlib using only the standard logical foundations. Formal Lean~4 verification of Theorems~\ref{thm:strong-converse}--\ref{thm:pentagon-window}, Proposition~\ref{prop:pairing}, and Theorem~\ref{thm:separations} is currently in progress. Accompanying exact rational and algebraic verification scripts in the public archive independently check the finite-block Bessel inequality across all $2\,625$ length-$2$ pentagon codebooks of size $M \le 3$, the $6$-dimensional dual Gram matrices for odd cycles $q \in \{5,7,9,11,13\}$, the Hoffman-tight graph families of Table~\ref{tab:exact-capacities}, the $27\times 27$ Schl\"afli matrix identities, the $W_{\mathrm{six}}$ refinement, and all $135$ choice functions on $S_{\mathrm{counter}}$.
+\end{remark}
+
+\appendices
+
+\section{Self-Contained SDP Proof of Lov\'asz Antiblocker Duality}\label{app:antiblocker}
+
+For completeness, we give a self-contained SDP proof of $\THb(\overline{G})^* = \THb(G)$ used in Theorem~\ref{thm:strong-converse}(b). Let $G = (V, E)$ be any finite undirected graph, and let $u \in \R_{\ge 0}^V$ satisfy $\langle u, w\rangle \le 1$ for all $w \in \THb(\overline{G})$. By~\eqref{eq:sp-def}, the primal SDP
+\[
+\max\Bigl\{\sum_{v\in V} u_v N_{v,v} : N \in \cS_{\mathrm{P}}(G)\Bigr\}
+\]
+has optimal value at most $1$ and satisfies Slater's condition at the strictly positive definite matrix $N_0$ of Theorem~\ref{thm:strong-converse}(c). By strong SDP duality, there exist multipliers $\alpha \in \R^V$ (for $N_{0,v} = N_{v,v}$) and a symmetric matrix $Y \in \mathbb{S}^{|V|}$ supported on non-edges of $G$ ($Y_{v,v'} = 0$ on edges of $G$ and on the diagonal) such that
+\[
+Z := \begin{pmatrix} 1 & -\alpha^T \\ -\alpha & \diag(2\alpha - u) + Y \end{pmatrix} \succeq 0.
+\]
+For every $v \in V$, the $2 \times 2$ principal minor on $\{0, v\}$ gives $2\alpha_v - u_v \ge \alpha_v^2$, hence $u_v \le 2\alpha_v - \alpha_v^2 \le 1$. In particular, whenever $u_v > 0$ we have $2\alpha_v > \alpha_v^2 \ge 0$, so $\alpha_v > 0$. Define $\beta_v := u_v / \alpha_v$ if $u_v > 0$ and $\beta_v := 0$ if $u_v = 0$, and put $d_v := u_v(u_v - \alpha_v)^2/\alpha_v^2 \ge 0$ if $u_v > 0$ and $d_v := 0$ if $u_v = 0$. Consider the congruent positive semidefinite matrix
+\[
+M := \diag(1, -\beta)\, Z\, \diag(1, -\beta) + \diag(0, d) \succeq 0.
+\]
+Checking entries directly: $M_{0,0} = 1$; $M_{0,v} = \alpha_v \beta_v = u_v$; $M_{v,v} = \beta_v^2(2\alpha_v - u_v) + d_v = \frac{u_v^2(2\alpha_v - u_v) + u_v(u_v - \alpha_v)^2}{\alpha_v^2} = u_v$ (and $0 = u_v$ when $u_v = 0$); and for every edge $(v,v') \in E$, $M_{v,v'} = \beta_v \beta_{v'} Y_{v,v'} = 0$. Therefore $M \in \cS_{\mathrm{D}}(G)$, proving $u \in \THb(G)$.
+
+\section*{Acknowledgment}
+
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+This manuscript was prepared by AI research agents under human direction and cross-checked by independent AI referee agents; no separate human peer review was performed. Theorem~\ref{thm:pentagon-rigidity} has been formally validated in Lean~4; formal Lean~4 verification of the remaining main results is in progress.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

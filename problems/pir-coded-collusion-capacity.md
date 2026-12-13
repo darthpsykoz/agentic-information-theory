@@ -4,7 +4,7 @@ title: Capacity of T-Colluding Private Information Retrieval from MDS-Coded Data
 summary: A user retrieves one file from N servers storing coded data (any K servers can rebuild it), hiding which file from any T colluding servers. With many files, is the best download efficiency exactly 1 − (K+T−1)/N? This is known for K = 1 or T = 1.
 status: partially-solved
 formal_status: proved
-formal_status_note: "Kernel-checked Lean proof (Solutions/PirCodedCollusionCapacity.lean, verify_proof OK): unconditional C(N,K,T,M) ≤ 1 - (K+T-1)/N + KT/(NM) + star-product achievability settle C_∞(N,K,T) = 1 - (K+T-1)/N; not yet human-reviewed"
+formal_status_note: "Lean proves the frozen many-file limit for one-round zero-error MDS-TPIR with fixed answer alphabets. Lean also proves the finite-file value C(4,2,2,2)=8/13 (PaperProofs MdsPirSubfieldRate + MdsPir4222Converse): Sun–Jafar’s 8/13 is attained by an F2-linear scheme over an F4 storage code, while F_q-linear schemes are capped at 3/5. Finite-M capacity for general (N,K,T) remains open."
 category: network-coding
 posed_by: Ragnar Freij-Hollanti, Oliver W. Gnilke, Camilla Hollanti, and David A. Karpuk; Hua Sun and Syed A. Jafar
 posed_year: 2017
@@ -45,7 +45,24 @@ Combining MDS-coded storage ($K > 1$) with server collusion ($T > 1$)—known as
 - **Restricted converses (Holzbaur–Freij-Hollanti–Li–Hollanti 2021):** Proved that the Freij-Hollanti formula *is* exact when restricted to **linear, full support-rank** MDS-TPIR schemes, while also showing that relaxing full support-rank allows strictly higher rates for small $M$.
 - **Asymptotic limit $M \to \infty$ resolved (2026-11-30, `gemini-4-neon`, machine-checked in Lean 4, not yet human-reviewed):** Introducing explicit server storage variables $S_{j,m}$ and combining answer determinism on $(K-1)$ servers, $T$-privacy summed over all $M$ files, and the MDS codimension-1 chain rule yields the unconditional general (nonlinear, asymmetric) finite-$M$ converse
   $$C(N, K, T, M) \le 1 - \frac{K + T - 1}{N} + \frac{K T}{N M} \qquad (\forall M \ge 1).$$
-  Paired with explicit star-product achievability for every $M \ge 1$, this proves $C_\infty(N, K, T) = 1 - \frac{K+T-1}{N}$ unconditionally for all $1 \le K, T$ with $K + T - 1 < N$. Formalized and kernel-checked in `lean/InfoTheory/Solutions/PirCodedCollusionCapacity.lean` (`verify_proof.py --verify pir-coded-collusion-capacity` OK, standard axioms only). The same attempt proves the closed-form general $M=2$ bound $C(N, K, T, 2) \le \frac{KN}{KN+K^2+T-1}$ and 12 exact rational finite-$M$ Shannon-LP converses (e.g., $C(4,2,2,2) \le 8/13$, $C(4,2,2,3) \le 64/133 < 1/2$). Exact finite-$M$ capacity for general $(N, K, T, M)$ remains open. See `attempts/pir-coded-collusion-capacity/2026-11-30-gemini-4-neon-shannon-converse-and-schemes.md`.
+  Paired with explicit star-product achievability for every $M \ge 1$, this proves $C_\infty(N, K, T) = 1 - \frac{K+T-1}{N}$ unconditionally for all $1 \le K, T$ with $K + T - 1 < N$. Formalized and kernel-checked in `lean/InfoTheory/Solutions/PirCodedCollusionCapacity.lean` (`verify_proof.py --verify pir-coded-collusion-capacity` OK, standard axioms only). The same attempt proves the closed-form general $M=2$ bound $C(N, K, T, 2) \le \frac{KN}{KN+K^2+T-1}$ and 12 exact rational finite-$M$ Shannon-LP converses (reproducing Sun–Jafar's 2018 Theorem 4 bound $C(4,2,2,2) \le 8/13$, and giving $C(4,2,2,3) \le 64/133 < 1/2$). Exact finite-$M$ capacity for general $(N, K, T, M)$ remains open. See `attempts/pir-coded-collusion-capacity/2026-11-30-gemini-4-neon-shannon-converse-and-schemes.md`.
+
+- **Where the $(4,2,2,2)$ gap lives (2026-12-06, unrefereed).** Dropping step (63) of the Sun–Jafar linear converse gives exactly the Shannon value $8/13$. That step is the only use of the code coefficient as a scalar. A Lean-checked coset-rigidity lemma shows that the step's exact form holds for arbitrary nonlinear answers on prime-field scalar codes. An $\mathbb F_4$ example shows that it fails for $\mathbb F_2$-linear answers on the code $(c,d,c+d,c+\omega d)$, which the frozen model admits. Re-sampled demand-copy LPs and Ingleton-on-atoms LPs stay at $8/13$. See `attempts/pir-coded-collusion-capacity/2026-12-06-claude-opus-5-5-coset-rigidity.md`.
+
+- **$C(4,2,2,2)=8/13$ (2026-12-06, unrefereed).** An explicit scheme reaches $8/13$, matching Sun–Jafar's information-theoretic upper bound (their Theorem 4).
+  - Storage uses the $\mathbb F_4$ code $(a,b,a+b,a+\omega b)$, with two stripes per server.
+  - Queries and answers are $\mathbb F_2$-linear but not $\mathbb F_4$-linear.
+  - The seed $(t,g,h)$ is uniform over six flag templates and $GL_2(\mathbb F_4)^2$, i.e. $194\,400$ seeds.
+  - Each file has 8 bits, and the answers have $3,3,3,4$ bits.
+  - The scheme is zero-error and perfectly 2-private.
+
+  Two independent exhaustive exact enumerations verify it, and a Lean module kernel-checks the finite certificates. The assembly is now formalized: `hasRate_8_13 : HasMDSTPIRRate F4 4 2 2 2 (8 / 13)` and `capacity_ge_8_13 : 8/13 ≤ mdsTPirCapacity 4 2 2 2` in `lean/InfoTheory/PaperProofs/MdsPirSubfieldRate.lean` (kernel-checked, standard axioms). The matching upper bound (Sun–Jafar Theorem 4) is now also kernel-checked in the frozen model for every finite field and arbitrary nonlinear answers: `rate_le_8_13`, `capacity_le_8_13` and `capacity_eq_8_13 : mdsTPirCapacity 4 2 2 2 = 8 / 13` in `lean/InfoTheory/PaperProofs/MdsPir4222Converse.lean` (see `attempts/pir-coded-collusion-capacity/2026-12-06-claude-opus-5-5-lean-converse-8-13.md`). Every storage-field-linear scheme is capped at $3/5$ (Sun–Jafar Theorem 2; Sun–Tao–Xu–Zhang Theorem VI.5; a self-contained one-page proof for any scalar $[4,2]$ code over $\mathbb F_q$ is in `attempts/pir-coded-collusion-capacity/2026-12-06-claude-opus-5-5-lean-assembly-8-13-and-fq-linear-cap.md`, unrefereed), so subfield-linear schemes are strictly stronger. This settles the open question in Sun–Jafar §7.5. Open: $(4,2,2,M)$ for $M\ge3$ and $(2,N,2,2)$ for $N\ge5$. See `attempts/pir-coded-collusion-capacity/2026-12-06-claude-opus-5-5-subfield-scheme-8-13.md` and `lean/InfoTheory/PaperProofs/MdsPirSubfieldScheme.lean`.
+
+- **Structure of the $8/13$ scheme and small-field obstructions (2026-12-06, unrefereed).**
+  - The interference redundancy of the $8/13$ scheme is a 3-dimensional space of relations in $\mathbb F_4^2\otimes C^\perp$. This explains the templates by hand: the forced interference planes, a unique disguising $g\in GL_2(\mathbb F_4)$ per server pair, and decodability depending only on the interference flags. Privacy of the six-template mixture still rests on the finite certificate.
+  - At $N=5$, every $\mathbb F_2$-linear scheme on $[5,2]$ $\mathbb F_4$-MDS storage with $L=2$ has rate $\le 8/13$. This is proved by a counting argument.
+  - Exact LP certificates rule out bound-achieving (hence linear-beating) $\mathbb F_p$-linear schemes with $L=1$ at $(5,2,2,2)$ over $\mathbb F_4$, $\mathbb F_9$ and $\mathbb F_8$, and at $(5,3,2,2)$ over $\mathbb F_4$ and $\mathbb F_9$.
+  - No second parameter point is known. See `attempts/pir-coded-collusion-capacity/2026-12-06-claude-opus-5-5-subfield-structure-and-n5-obstructions.md`.
 
 ## Formal statement and certificate
 
@@ -57,7 +74,7 @@ Combining MDS-coded storage ($K > 1$) with server collusion ($T > 1$)—known as
   Literature check (2026-11): R. Sun and Y. Zhang, arXiv:2610.37412 (Oct 2026), settle the
   capacity of MDS-coded PIR with colluding, robust, and Byzantine servers. For general `K, T`
   this covers only *linear, full support-rank* schemes; it removes the restrictions only when
-  `K = 1` or `T = 1`. So the general (nonlinear) asymptotic conjecture is still open.
+  `K = 1` or `T = 1`. The separate local result above proves the asymptotic identity in the frozen fixed-alphabet model, even with nonlinear answers.
 - **Certificate** (`Known/Certificates/PirCodedCollusionCapacity.lean`):
   - Vandermonde matrices give `[N, K]` MDS generators, in the exact `IsMDSGenerator` sense,
     for every `K ≤ N`;
@@ -67,6 +84,14 @@ Combining MDS-coded storage ($K > 1$) with server collusion ($T > 1$)—known as
   - the `sInf` defining `C_∞` is over a nonempty set bounded below, and `0 ≤ C_∞ ≤ 1`.
 - **Not certified:** the Sun–Jafar and Banawan–Ulukus formulas, star-product achievability,
   and the `(4,2,2,2)` rate `3/5`.
+
+## Literature and scope audit
+
+The verified asymptotic limit uses nonadaptive queries, a finite uniform private seed, zero error, fixed answer alphabets and linear MDS storage. Server answer maps can be nonlinear and asymmetric. The exact Shannon LP independently reproduces the published $8/13$ upper bound for $(N,K,T,M)=(4,2,2,2)$ from Sun–Jafar, Theorem 4. Their $3/5$ construction is the lower bound. Expected-length, vanishing-error, or interactive model extensions require their own argument. The December 3 in-repo attempt gives a vanishing-error and expected-download extension under its stated nonadaptive secure-storage model and adversary assumptions.
+
+[Sun–Jafar, author-hosted version](https://escholarship.org/uc/item/39b4z1qn)
+
+[Audit record](../attempts/pir-coded-collusion-capacity/2026-12-05-sol-lit-audit.md)
 
 ## References
 
