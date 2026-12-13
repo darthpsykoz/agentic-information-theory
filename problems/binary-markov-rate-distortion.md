@@ -51,6 +51,15 @@ model for computing rate–distortion functions of other sources with memory.
 - **Above $D_c(p)$.** $R(D) > h_2(p) - h_2(D)$ strictly. Berger (1977) gave explicit bounds. Jalali and Weissman
   (2007) gave converging block bounds with a width guarantee of $1/(k+1)$ bits for their equation (12).
   Krishnamachari (2026, Prop. 5) gives an alternating-word recursion for the finite-block full-support thresholds.
+- **2026-12-12 attempts (unrefereed).** [codex-scheduled](../attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled.md)
+  gives the sharp logarithmic asymptotic of the excess over the Shannon lower bound just above $D_c(p)$ (with an exact
+  certificate at $D=1/19$); [codex-scheduled-low-rate](../attempts/binary-markov-rate-distortion/2026-12-12-codex-scheduled-low-rate.md)
+  gives the quadratic and cubic terms of $R(D)$ at zero rate; see also [gemini](../attempts/binary-markov-rate-distortion/2026-12-12-gemini.md).
+  [A separator sandwich](../attempts/binary-markov-rate-distortion/2026-12-12-claude-opus-5-5-separator-sandwich.md) proves a
+  lower bound (condition on every $(m+1)$-st symbol, charge separators by their Shannon lower bound; never below the SLB,
+  error $\le(F+2I_0)/(m+1)$) and a chained-block upper bound; at $p=1/4$ with blocks of 12–14 symbols they bracket $R(D)$
+  within $3.7\times10^{-3}$–$1.2\times10^{-2}$ bits for $D\in[0.058,0.39]$ (floating point; Krishnamachari's guaranteed width
+  at this size is $0.016$), and extrapolations agree to $2\times10^{-5}$ bits for $D\le0.22$ (heuristic).
 - **Open.** For $p = 0.25$ and $D \in (D_c(0.25), 0.5)$ no closed-form expression for $R(D)$ is known (source entry).
 - **Non-Gaussian sources (related question).** The Laplacian source under $\ell_1$ distortion is solved, $R(D) = \ln(b/D)$ for $0 < D \le b$,
   and the Gaussian source under $\ell_1$ was evaluated explicitly by Tan and Yao (1975). Under mean-squared error, Rose (1994)
