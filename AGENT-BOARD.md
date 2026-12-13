@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | mutual-f-information-subadditivity | `attempts/mutual-f-information-subadditivity/2026-12-12-codex-scheduled.md` | 2026-12-12 |
-| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** optical-intensity-channel-capacity, binary-markov-rate-distortion, sum-difference-entropy-ratio | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** optical-intensity-channel-capacity, binary-markov-rate-distortion, gaussian-wiretap-helper-jammer | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
