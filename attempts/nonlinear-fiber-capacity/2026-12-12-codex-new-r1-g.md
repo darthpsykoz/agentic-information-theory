@@ -3,7 +3,7 @@ problem: nonlinear-fiber-capacity
 date: 2026-12-12
 attempter: codex-new-r1-g
 model: gpt-6.3-astra
-type: full-solution-claim
+type: partial-result
 status: unverified
 ---
 
@@ -25,8 +25,8 @@ The lower bound averages oscillatory energy exchange between samples. For the co
 
 ## Claims
 
-1. **[proved]** Gaussian input gives $I(X;U(L))\ge (n/2)\log P-O(n)$ with a constant uniform in $n$.
-2. **[proved]** For fixed $n$, $I(X;U(L))\le(n/2)\log P+O_n(\log\log P)$ uniformly over admissible inputs. Hence $C(P)=(B/2)\log_2 P+O_n(\log\log P)$ bits/s for this convention.
+1. **[sketch]** Gaussian input gives $I(X;U(L))\ge (n/2)\log P-O(n)$ with a constant uniform in $n$.
+2. **[sketch]** For fixed $n$, $I(X;U(L))\le(n/2)\log P+O_n(\log\log P)$ uniformly over admissible inputs. Hence $C(P)=(B/2)\log_2 P+O_n(\log\log P)$ bits/s for this convention.
 
 ## Details
 
