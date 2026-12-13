@@ -111,7 +111,7 @@ We position our contributions quantitatively against the existing literature thr
     \item \emph{Radial Gaussianization paired with Talagrand's $T_2$ inequality (Theorem~\ref{thm:kl-t2}) and Berbee blocking (Theorem~\ref{thm:mixing}):} Multiplying $X \sim P$ on $S^{n-1}$ by an independent $R \sim \chi_n/\sqrt{n}$ preserves $\DKL$ to $\gamma_n = \mathcal{N}(0, I_n/n)$ exactly, yielding $W_2(P, \gamma_n) \le \sqrt{2/n} + \sqrt{2\DKL(P\|\sigma_{n-1})/n}$ in five elementary lines. Combining Theorem~\ref{thm:finite-n} with blocking and Berbee's coupling~\cite{Berbee1979} extends the barrier to all $m_n$-dependent ($m_n = o(n)$) and suitably $\beta$-mixing sequences.
   \end{itemize}
 
-  \item \emph{Quantitative sharpness and remaining gaps:} Table~\ref{tab:ensembles} summarizes the ensembles ruled out at the exact threshold $I(s)$. The constant $I(s)$ is sharp across all five classes (attained by $\sigma_{n-1}$ and by normalized i.i.d.\ Gaussian vectors), and the linear scaling $W_2^2(P_a, \Law(Z_a)) = \Theta(\|a\|_\infty)$ in Lemma~\ref{lem:perm-w2} is order-sharp (verified numerically in Section~\ref{sec:barriers}). Section~\ref{sec:conclusion} candidly identifies what remains open: general isotropic log-concave laws with $\DKL(P_n\|\sigma_{n-1}) = \Theta(n)$, continuous exchangeable mixtures with R\'enyi-2 entropy $H_2 = \Theta(n)$, and structured high-KL discrete codes whose fourth-moment dispersion $\sigma^2 + 12\varepsilon$ remains $\Omega_s(\gamma^3)$.
+  \item \emph{Quantitative sharpness and remaining gaps:} Table~\ref{tab:ensembles} summarizes the ensembles ruled out at the exact threshold $I(s)$. The constant $I(s)$ is sharp across all five classes (attained by $\sigma_{n-1}$ and by normalized i.i.d.\ Gaussian vectors), and the linear scaling $W_2^2(P_a, \Law(Z_a)) = \Theta(\|a\|_\infty)$ in Lemma~\ref{lem:perm-w2} is order-sharp (proved in Section~\ref{sec:barriers}). Section~\ref{sec:conclusion} candidly identifies what remains open: general isotropic log-concave laws with $\DKL(P_n\|\sigma_{n-1}) = \Theta(n)$, continuous exchangeable mixtures with R\'enyi-2 entropy $H_2 = \Theta(n)$, and structured high-KL discrete codes whose fourth-moment dispersion $\sigma^2 + 12\varepsilon$ remains $\Omega_s(\gamma^3)$.
 \end{enumerate}
 
 \begin{table}[!t]
@@ -161,7 +161,7 @@ Let $\mathcal{C} \subset S^{n-1}$ be a spherical code of cardinality $M := M(n, 
 
 For the reverse inequality, fix an arbitrary Borel probability measure $P \in \mathcal{P}(S^{n-1})$ and an integer $N \ge 1$. Draw $X_1, \dots, X_N \stackrel{\text{i.i.d.}}{\sim} P$ and form the random conflict graph $G$ on vertex set $\{1, \dots, N\}$ with an edge $\{i, j\}$ ($i \neq j$) whenever $X_i \cdot X_j > s$. Note that duplicate points satisfy $X_i \cdot X_j = 1 > s$ and are therefore always adjacent; consequently, every independent set $S$ in $G$ maps to a subset $\{X_i : i \in S\} \subset S^{n-1}$ of pairwise distinct points with pairwise inner products at most $s$. Thus the independence number of $G$ satisfies $\alpha(G) \le M(n, \theta)$ almost surely.
 
-By the Caro--Wei inequality~\cite[Ch.~3]{AlonSpencer2016}, $\alpha(G) \ge \sum_{i=1}^N (1 + \deg_G(i))^{-1}$. Taking expectations and applying Jensen's inequality to the convex function $t \mapsto (1 + t)^{-1}$ on $[0, \infty)$, where $\E[\deg_G(i)] = (N - 1) p_s(P)$ for each $i$, we obtain
+By the Caro--Wei inequality (selecting every vertex that precedes all its neighbors in a uniformly random vertex ordering~\cite[Probabilistic Lens: Tur\'an's Theorem]{AlonSpencer2016}), $\alpha(G) \ge \sum_{i=1}^N (1 + \deg_G(i))^{-1}$. Taking expectations and applying Jensen's inequality to the convex function $t \mapsto (1 + t)^{-1}$ on $[0, \infty)$, where $\E[\deg_G(i)] = (N - 1) p_s(P)$ for each $i$, we obtain
 \begin{equation}\label{eq:caro-wei}
 M(n, \theta) \ge \E[\alpha(G)] \ge \sum_{i=1}^N \E\!\left[\frac{1}{1 + \deg_G(i)}\right]
 \ge \frac{N}{1 + (N - 1) p_s(P)}.
@@ -250,7 +250,7 @@ Evaluating $\DKL(Q^* \| \mu^{\otimes 2})$ from~\eqref{eq:kernel-factorization}, 
 \end{align*}
 where the last inequality follows from the convexity of $I$ on $[0, 1)$.
 
-\emph{Step 2: General centered $L^2$ measures.} Let $U \sim \mu$ on $\R^d$. For each integer $m \ge 1$, partition $[-m, m]^d$ into finitely many cubes of side length $2^{-m}$, and let $\mathcal{P}_m$ be the resulting finite measurable partition of $\R^d$ obtained by adjoining $\R^d \setminus [-m, m]^d$. Define the conditional-expectation quantization $U_m := \E[U \mid \sigma(\mathcal{P}_m)]$ and its finitely supported law $\mu_m := \Law(U_m)$. Because $U \in L^2(\mu)$, $\E\|U - U_m\|^2 \to 0$ as $m \to \infty$; each $\mu_m$ is centered ($\E[U_m] = \E[U] = 0$) and has second moment $d v_m := \E\|U_m\|^2 \to d v > 0$, so $v_m > 0$ for all sufficiently large $m$.
+\emph{Step 2: General centered $L^2$ measures.} Let $U \sim \mu$ on $\R^d$. For each integer $m \ge 1$, partition $[-m, m]^d$ into finitely many disjoint measurable cubes of side length $2^{-m}$, and let $\mathcal{P}_m$ be the resulting finite measurable partition of $\R^d$ obtained by adjoining $\R^d \setminus [-m, m]^d$. Define the conditional-expectation quantization $U_m := \E[U \mid \sigma(\mathcal{P}_m)]$ and its finitely supported law $\mu_m := \Law(U_m)$. Comparing $U_m$ with the $\sigma(\mathcal{P}_m)$-measurable approximation that maps each cube to its center and $\R^d \setminus [-m, m]^d$ to $0$ yields $\E\|U - U_m\|^2 \le d\,4^{-m} + \E[\|U\|^2\1_{\{U \notin [-m, m]^d\}}] \to 0$ as $m \to \infty$ by dominated convergence since $U \in L^2(\mu)$; each $\mu_m$ is centered ($\E[U_m] = \E[U] = 0$) and has second moment $d v_m := \E\|U_m\|^2 \to d v > 0$, so $v_m > 0$ for all sufficiently large $m$.
 
 For each large $m$, Step~1 provides a symmetric coupling $\tilde{Q}_m \in \Pi(\mu_m, \mu_m)$ with $\E_{\tilde{Q}_m}[U_m \cdot V_m] = r d v_m$ and $\DKL(\tilde{Q}_m \| \mu_m^{\otimes 2}) \le d I(r)$. Let $\kappa_m(u, \cdot) := \Law(U \mid U_m = u)$ be a regular conditional probability kernel on $\R^d$, and lift $\tilde{Q}_m$ to a symmetric coupling $Q_m \in \Pi(\mu, \mu)$ by drawing $U \sim \kappa_m(U_m, \cdot)$ and $V \sim \kappa_m(V_m, \cdot)$ conditionally independently given $(U_m, V_m) \sim \tilde{Q}_m$. Because $Q_m = \tilde{Q}_m(\kappa_m \otimes \kappa_m)$ and $\mu^{\otimes 2} = \mu_m^{\otimes 2}(\kappa_m \otimes \kappa_m)$, the data-processing inequality gives
 \[
@@ -423,7 +423,7 @@ so $\Delta \ge \frac{\gamma}{4(I(s) + 4 L_s)}$. In either case, applying $(u + v
 \[
 \sigma^2 + 12\varepsilon = \big(\sigma^{2/3}\big)^3 + \big((12\varepsilon)^{1/3}\big)^3 \ge \frac{\Delta^3}{4} \ge c_0(s, \gamma).
 \]
-Applying Proposition~\ref{prop:conflict-id} to $P_n = \Unif(\mathcal{C}_n)$ yields the final statement.
+For a sequence of spherical codes $\mathcal{C}_n \subset S^{n-1}$ with $\liminf_{n\to\infty} n^{-1}\ln|\mathcal{C}_n| \ge I(s) + \gamma$, the uniform measures $P_n = \Unif(\mathcal{C}_n)$ satisfy $-n^{-1}\ln p_s(P_n) = n^{-1}\ln|\mathcal{C}_n| \ge I(s) + \gamma/2$ for all sufficiently large $n \ge \frac{8\ln 2}{\gamma}$; applying~\eqref{eq:dichotomy} at excess $\gamma/2$ yields $\sigma^2 + 12\varepsilon \ge c_0(s, \gamma/2) = \Omega_s(\gamma^3)$.
 \end{IEEEproof}
 
 \begin{remark}[Asymptotic Specialization and Finite-$n$ Calibration]
@@ -477,7 +477,7 @@ using $\sqrt{S_+} + \sqrt{S_-} \le \sqrt{2(S_+ + S_-)} = \sqrt{2}$. For signed p
 \end{IEEEproof}
 
 \begin{remark}[Order-Sharpness of Lemma~\ref{lem:perm-w2}]
-For the balanced Rademacher vector $a = (\pm 1/\sqrt{n}, \dots, \pm 1/\sqrt{n}) \in S^{n-1}$ ($\|a\|_\infty = n^{-1/2}$), the number of $+1/\sqrt{n}$ entries in $Z_a$ differs from $n/2$ by $\Theta(\sqrt{n})$, each mismatch costing squared error $(2/\sqrt{n})^2 = 4/n$, so $W_2^2(P_a, \Law(Z_a)) = \Theta(n^{-1/2}) = \Theta(\|a\|_\infty)$ (numerically $0.0688$ vs.\ $4\sqrt{2}\,n^{-1/2} = 0.2530$ at $n = 500$). Thus the linear dependence on $\|a\|_\infty$ in~\eqref{eq:perm-w2} is order-optimal.
+For the balanced Rademacher vector $a = (\pm 1/\sqrt{n}, \dots, \pm 1/\sqrt{n}) \in S^{n-1}$ with even $n$ ($\|a\|_\infty = n^{-1/2}$), any vector in $\operatorname{supp}(P_a)$ has $n/2$ positive entries while $Z_a$ has $K \sim \Bin(n, 1/2)$ positive entries. Every coupling therefore incurs at least $|K - n/2|$ mismatched coordinates of squared cost $(2/\sqrt{n})^2 = 4/n$ (attained by the monotone coupling), yielding the exact value $W_2^2(P_a, \Law(Z_a)) = \frac{4}{n}\E|K - n/2| = 2\binom{n}{n/2}2^{-n} = \sqrt{8/(\pi n)}(1 - O(n^{-1})) = \Theta(\|a\|_\infty)$ (at $n = 500$, $0.07133$ vs.\ $4\sqrt{2}\,n^{-1/2} \approx 0.25298$). Thus the linear dependence on $\|a\|_\infty$ in~\eqref{eq:perm-w2} is order-optimal.
 \end{remark}
 
 Lemma~\ref{lem:perm-w2} handles every vector with small $\|a\|_\infty$. To eliminate $\|a\|_\infty = o(1)$ completely and obtain a \emph{uniform, unconditional} barrier over all $a \in S^{n-1}$, we match the finitely many heavy coordinates directly.
@@ -518,7 +518,7 @@ On $\mathcal{E}$, the heavy slots contribute $\sum_{j \in \pi^{-1}(H)} X_j Y_j =
   \[
   \sum_{j=1}^{n'} \E\|U_j\|^4 = n'\E\big[(Y_1 - \mu)^4\big] \le 4\tilde{\eta}^2\, n' v \le 4\tilde{\eta}^2.
   \]
-  Thus $\sigma^2(Z_{\hat{b}}) \le \frac{8}{n'} + 8\tilde{\eta}^2 \le \frac{16}{n} + 8\tilde{\eta}^2$. For all sufficiently large $n$ (depending only on $s$ and $\eta_0$, not on $a$), $\Delta_n(\tilde{\eta}) := (\frac{16}{n} + 8\tilde{\eta}^2)^{1/3} + (48\sqrt{2}\,\tilde{\eta})^{1/3} \le \frac{1 - s}{8}$. Applying Theorem~\ref{thm:finite-n}(b) to $P_{\hat{b}}$ in dimension $n' \le n$ gives
+  Thus $\sigma^2(Z_{\hat{b}}) \le \frac{8}{n'} + 8\tilde{\eta}^2 \le \frac{16}{n} + 8\tilde{\eta}^2$. For all sufficiently large $n$ (depending only on $s$ and $\eta_0$, not on $a$), $\Delta_n(\tilde{\eta}) := (\frac{16}{n} + 8\tilde{\eta}^2)^{1/3} + (48\sqrt{2}\,\tilde{\eta})^{1/3} \le \frac{1 - s}{8}$. Applying Theorem~\ref{thm:finite-n}(b) to $P_{\hat{b}}$ in dimension $n' \le n$, multiplying by $n'/n$, and using $D \le n' \le n$ gives
   \[
   -\frac{1}{n}\ln p_s(P_a) \le \frac{\eta_0^{-2}\ln n}{n} + I(s) + \big(2 I(s) + 8 L_s\big)\Delta_n(\tilde{\eta}) + \frac{2\ln 2}{n}.
   \]
@@ -583,7 +583,7 @@ W_2^2\big(P, \Law(\tilde{X})\big)
 \end{align*}
 Applying the triangle inequality for $W_2$ establishes~\eqref{eq:radial-w2}.
 
-Now decompose $Z \sim \gamma_n$ into $n$ independent coordinate summands $U_i = Z_i e_i$ with $Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1/n)$. Then $m = 0$, $D = n$, $\sum_{i<j}\tr(C_i C_j) = 0$, and $\sum_{i=1}^n \E\|U_i\|^4 = n \cdot \frac{3}{n^2} = \frac{3}{n}$, so $\sigma^2(\gamma_n) = \frac{6}{n}$. With $\varepsilon = W_2^2(P, \gamma_n) \le (\sqrt{2/n} + \sqrt{2\delta})^2 \le \frac{4}{n} + 4\delta$, Theorem~\ref{thm:finite-n}(b) immediately yields~\eqref{eq:sublinear-kl-barrier} with excess $O_s(\delta^{1/3} + n^{-1/3})$. Under the hypothesis of~\eqref{eq:kl-converse}, Corollary~\ref{cor:dichotomy} forces
+Now decompose $Z \sim \gamma_n$ into $n$ independent coordinate summands $U_i = Z_i e_i$ with $Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1/n)$. Then $m = 0$, $D = n$, $\sum_{i<j}\tr(C_i C_j) = 0$, and $\sum_{i=1}^n \E\|U_i\|^4 = n \cdot \frac{3}{n^2} = \frac{3}{n}$, so $\sigma^2(\gamma_n) = \frac{6}{n}$. Choosing an optimal $W_2$ coupling $(X, Z)$ of $P$ and $\gamma_n$ (which exists since both laws have finite second moments) gives $\varepsilon = W_2^2(P, \gamma_n) \le (\sqrt{2/n} + \sqrt{2\delta})^2 \le \frac{4}{n} + 4\delta$, so Theorem~\ref{thm:finite-n}(b) immediately yields~\eqref{eq:sublinear-kl-barrier} with excess $O_s(\delta^{1/3} + n^{-1/3})$. Under the hypothesis of~\eqref{eq:kl-converse} (which holds trivially if $\DKL(P \| \sigma_{n-1}) = \infty$), Corollary~\ref{cor:dichotomy} forces
 \[
 c_0(s, \gamma) \le \sigma^2(\gamma_n) + 12\varepsilon \le \frac{6}{n} + 12\!\left(\frac{4}{n} + 4\delta\right) = \frac{54}{n} + 48\delta,
 \]
@@ -641,14 +641,14 @@ By Cauchy--Schwarz on each block, $\|U_j\|^4 = (\sum_{i \in I_j} Z_{n,i}^2)^2 \l
 \]
 Since $W_2(P_n, \Law(Z')) \le W_2(P_n, \Law(Z^{(n)})) + (\E\|Z^{(n)} - Z'\|^2)^{1/2} = o(1)$, Theorem~\ref{thm:finite-n}(b) completes the proof.
 
-\emph{Part (b):} Construct the same blocks $U_1, \dots, U_K$ and sum $Z' = \sum_{j=1}^K U_j$ using the given $(B_n, m_n)$. By induction using Berbee's coupling lemma~\cite[Sec.~4.2]{Berbee1979}, there exist mutually independent random vectors $\tilde{U}_1, \dots, \tilde{U}_K$ on a common probability space with $\tilde{U}_j \stackrel{d}{=} U_j$ for each $j$ such that
+\emph{Part (b):} Construct the same blocks $U_1, \dots, U_K$ and sum $Z' = \sum_{j=1}^K U_j$ using the given $(B_n, m_n)$. Set $\tilde{U}_1 := U_1$, and inductively for $j = 2, \dots, K$, apply Berbee's coupling lemma~\cite[Sec.~4.2]{Berbee1979} (using independent auxiliary uniform random variables) to construct $\tilde{U}_j \stackrel{d}{=} U_j$ independent of $(U_1, \dots, U_{j-1}, \tilde{U}_1, \dots, \tilde{U}_{j-1})$ with $\Prob(U_j \neq \tilde{U}_j) \le \beta_n(m_n)$ (since the auxiliary variables from earlier steps are independent of $(U_1, \dots, U_K)$, the total-variation coupling cost equals $d_{\mathrm{TV}}(\Law(U_{1:j-1}, U_j), \Law(U_{1:j-1}) \otimes \Law(U_j)) \le \beta_n(m_n)$). Thus $\tilde{U}_1, \dots, \tilde{U}_K$ are mutually independent with $\tilde{U}_j \stackrel{d}{=} U_j$ and
 \[
 \Prob(\exists\, j : U_j \neq \tilde{U}_j) \le \sum_{j=2}^K \beta_n(m_n) = (K - 1)\beta_n(m_n) \le \frac{n}{B_n}\beta_n(m_n) = o(1).
 \]
 Set $\tilde{Z}' := \sum_{j=1}^K \tilde{U}_j$. Because $|Z_{n,i}| \le K_3/\sqrt{n}$ almost surely, both $\|Z'\|$ and $\|\tilde{Z}'\|$ are bounded almost surely by $K_3$, so $\|Z' - \tilde{Z}'\|^2 \le 4 K_3^2\,\1_{\{\exists j : U_j \neq \tilde{U}_j\}}$, giving $\E\|Z' - \tilde{Z}'\|^2 \le 4 K_3^2 (n/B_n)\beta_n(m_n) = o(1)$. Since $\tilde{U}_1, \dots, \tilde{U}_K$ are mutually independent, centered, supported on pairwise orthogonal subspaces of dimension $B_n$, and share the exact marginals of $U_1, \dots, U_K$, we have $D(\tilde{Z}') \le n$, $\sigma^2(\tilde{Z}') \le 2 K_2 B_n / n = o(1)$, and $W_2(P_n, \Law(\tilde{Z}')) = o(1)$ by the triangle inequality. Theorem~\ref{thm:finite-n}(b) yields $\limsup_{n\to\infty} -n^{-1}\ln p_s(P_n) \le I(s)$.
 \end{IEEEproof}
 
-For example, any bounded stationary geometrically ergodic Markov chain ($\beta_n(\ell) \le C e^{-c\ell}$) satisfies Theorem~\ref{thm:mixing}(b) with $m_n = \lceil (2/c)\ln n \rceil$ and $B_n = \lfloor\sqrt{n}\rfloor$, giving $(n/B_n)\beta_n(m_n) \le C n^{-3/2} \to 0$.
+For example, any bounded stationary geometrically ergodic Markov chain ($\beta_n(\ell) \le C e^{-c\ell}$) satisfies Theorem~\ref{thm:mixing}(b) with $m_n = \lceil (2/c)\ln n \rceil$ and $B_n = \lceil\sqrt{n}\rceil$, giving $(n/B_n)\beta_n(m_n) \le C n^{-3/2} \to 0$.
 
 \section{All-Angle Counterexample to the Large-Deviation Distance-Spectrum Formula}\label{sec:chang}
 
