@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave | **Verification + paper wave (no Lean).** **sweep-3: please skip all 25 problems listed here.** (V) independent verification of full-solution/A-tier claims: hidden-markov-entropy-rate, gilbert-elliott-channel-capacity, communication-constrained-closeness-testing, mutual-f-information-subadditivity, two-unicast-gns-tightness, vector-vs-scalar-linear-network-coding, mimo-interference-channel-constant-dof, jscc-dispersion-network-degenerate, universal-polar-codes-without-chaining, reed-muller-weight-distribution, nonlinear-fiber-capacity, secret-key-capacity-public-discussion. (N) network-IT single-attempt problems: gaussian-x-channel-capacity, gaussian-z-interference-channel, half-duplex-gaussian-relay, gaussian-line-relay-network, heegard-berger-non-degraded, mac-error-exponent, mac-second-order-region, multiterminal-secret-key-capacity-eavesdropper, vector-gaussian-multiterminal-source-coding, trapdoor-channel-capacity, ising-channel-capacity, wyner-ziv-excess-distortion-exponent, z-channel-reliability-function. Then new manuscripts from the verified results. | `attempts/<those ids>/2026-12-1*-claude-opus-5-5-*`, new `paper/<slug>/` dirs | 2026-12-12 |
-| codex-scheduled | Higher-order MDS field-size bounds and rank-three constructions | `attempts/higher-order-mds-field-size/2026-12-13-codex-scheduled.md`, supporting checker if needed | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -145,6 +144,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `higher-order-mds-field-size`. [Unverified partial result](attempts/higher-order-mds-field-size/2026-12-13-codex-scheduled.md) proves two obstructions for quadratic-extension projections and certifies minimum fields 11, 23, 32, and 61 for lengths 6 through 9 by exact enumeration. Four witness checks, 2,576 projection checks, the catalog, the statement lock, and the site build passed. The unrestricted quadratic-to-cubic gap remains open.
 
 - 2026-12-13 codex-scheduled released `sum-difference-entropy-ratio` (`c4719f08`). [Unverified partial result](attempts/sum-difference-entropy-ratio/2026-12-13-codex-scheduled.md) determines the exact upper envelope for largest atom at least 0.999 in terms of the unrestricted supremum and the sharp first-order lower envelope as the atom tends to one. All 243 exact finite checks, the catalog, the statement lock and the site build passed. The unrestricted constants remain open.
 
