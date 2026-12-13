@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Drafting pass (Pass 0/1) only. The paper answers in the negative, for P <= 2.794e-3, the open question of Belhadj Amor-Steinberg-Wigger whether the control-theoretic linear-feedback schemes achieve the feedback sum capacity of the symmetric Gaussian BC. An explicit 81-letter nonlinear scheme has certified sum-rate slope >= 0.501299 nats/unit energy, against < 1/2 for every linear-feedback scheme, via a mismatched-decoding moment certificate evaluated exactly in rational arithmetic (two independent engines, bit-identical). Every proof step was re-derived and both engines re-run. Self-scores C4/N4/S3/E4 (Note track). Correctness cannot be 5/5 while Lemmas 1-4, Corollaries 1-2 and Theorems 1-2 have no Lean backing."
-next_steps: "(1) Blocking Lean gate: formalize Lemma 2 (ln cosh polynomial bound), Lemma 3 (superletter mismatched-decoding achievability with the expected-power constraint), Lemma 4 (sign symmetry of the conditional energies), Lemma 1 (weighted barrier) and the glue to Theorems 1-2 in a PaperProofs module. Alternatively, obtain an explicit editorial ruling that a computer-assisted Note with Lean-backed benchmark and NUMERIC certificate may pass with the analytic lemmas proved in text. (2) Fresh-context adversarial referee pass (Pass 2) on main.tex: audit Lemma 3, the scheme intuition paragraph and the positioning claims. (3) Optional: check the published IEEE T-IT version of Belhadj Amor-Steinberg-Wigger 2015 for Cor. 2/3 and eq. (13) numbering; the arXiv v1 numbering is cited, as flagged in the bib note. Also obtain Ozarow-Leung 1984 and Bhaskaran 2008 to see whether their outer bounds narrow the slope window [0.501299, 1]. (4) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug (done separately), rebuild site."
+verdict_summary: "Pass 2 (fresh-context referee): no error in any proof (fixed a Bhaskaran misattribution, the N0 convention and added the kappa <= 2/3 enhanced-receiver remark); every proof re-derived, both exact engines re-run bit-identically, outward rounding confirmed. Answers the Belhadj Amor-Steinberg-Wigger sum-capacity question negatively for P <= 2.794e-3 and shows feedback raises the sum-rate capacity per unit energy of the symmetric Gaussian BC (slope in [0.501299, 2/3]). Scores C4/N4/S3/E4, Note track; held at major-update only by the Lean gate (Lemmas 1-4, Cor. 1-2, Thms 1-2 have no Lean backing)."
+next_steps: "(1) Blocking Lean gate: PaperProofs module for Lemma 2 (ln cosh bound), Lemma 1 (weighted barrier, strict), Lemma 4 (sign symmetry), Lemma 3 (superletter mismatched-decoding achievability under the expected-power model) and the glue to Theorems 1-2; Prop. 2 may stay NUMERIC. A Lean disproof of the paired sum-capacity statement would follow from the same glue. (2) Drafting agent: confirm the Remark 4 enhanced-receiver bound (added in Pass 2) and, if Ozarow-Leung 1984 becomes accessible, compare with its outer bound. (3) Optional: published BASW numbering (cited from arXiv v1). (4) Coordinator: lake build/leanchecker on GaussianBcFbLinearClosedForm, check_papers, stamp --check, rebuild site."
 tags: [broadcast-channel, feedback, linear-feedback, sum-capacity, low-snr, capacity-per-unit-cost, mismatched-decoding, computer-assisted-proof, exact-arithmetic]
 ---
 
@@ -69,6 +69,7 @@ tags: [broadcast-channel, feedback, linear-feedback, sum-capacity, low-snr, capa
 | Theorem 1 (sum-rate separation, $P\le P_A$; slope bound for $P\le P_0$; numbers at $P_0$) | Glue of Props. 1–2, Lemmas 3–4, Cor. 1. The constants at $P_0$ are `NUMERIC` (`compare_engines.py`: rate thresholds, $P_0$ and certified sum rounded down; $C_{\rm LF}(P_0)$ rounded up). | `NONE` (constants `NUMERIC`) |
 | Corollary 2 (slope and $E_b/N_0$) | glue; dB values are plain float evaluations of closed-form constants (−1.6030137 dB, −1.5917454 dB) | `NONE` |
 | Theorem 2 (asymmetric rate pairs outside $\mathcal C_{\rm LF}$) | glue of Lemma 1, Lemma 3, Lemma 4, Cor. 1, Prop. 2 | `NONE` |
+| Remark 4 (enhanced-receiver outer bound $\kappa\le2/3$; added in Pass 2) | unnumbered remark, proof sketch in text, labelled "not formally verified in Lean 4" | `NONE` (remark) |
 
 Note 1. The Lean object `linearFbSumRate h h P` is `sSup` of $R_1+R_2$ over `InLinearFbRegion h h P`. That region is exactly (4)–(5) with $h_1=h_2=h$; its sum-constraint coefficient is $2|h_1h_2|$, which equals $2h^2$ here. `linearFbSumRate_symm_eq` holds for any $t>1$ solving the cubic, which matches "for any such root". The uniqueness of the root (convexity) is stated in the proof only. The paper says "max", and attainment is proved in the Lean lower-bound lemma `log2_le_linearFbSumRate_symm`. Lean was **not** run in this pass (instruction); the module's `run_cmd` axiom guard is present in source. The coordinator must re-run `lake build` and `leanchecker`.
 
@@ -212,3 +213,62 @@ No published result shows any scheme beating the linear-feedback sum capacity or
    - OL84 and Bhaskaran 2008 outer bounds at low SNR;
    - Ganti–Lapidoth–Telatar for the exact GMI statement.
 4. Coordinator: re-verify the Lean module `GaussianBcFbLinearClosedForm` (`lake build`, `leanchecker`, `#print axioms`), run `stamp_paper_dates.py --check`, run `check_papers.py --compile`, and rebuild the site.
+
+
+### Round 2 — fresh-context referee (2026-12-13, independent adversarial referee, Pass 2)
+
+Audit done line by line **before** reading the source attempts; attempts were consulted only afterwards to cross-check.
+
+**Scores (IEEE T-IT rubric).** Correctness `4/5` (mathematics sound; `5/5` blocked only by the §1.6 Lean gate). Novelty `4/5`. Significance `3/5`. Exposition `4/5`. **Recommendation:** `major-update`, Note track. No downgrade to archive: Novelty and Significance both clear the Note bar.
+
+**Proof audit.**
+
+- **Prop. 1.** Re-derived: root existence/uniqueness; sum-bound case split (identity $2ax-x^2=a^2(1-\rho^2)$, and $2ax_0-x_0^2=2a(t-1)$ with equality); attainment with $\rho\in[0,1]$; strict slope. The identities $t\,g(s)-s\,g(t)=(s-t)(st(s+t+1)+1)$ and $g(1+v)|_{a=2u}=4(v-u)(1+v)+v^3$ were checked in exact rationals at random points. Lean read only (not run): `exists_cubic_root`, `linearFbSumRate_symm_eq` (any root $t>1$), `log2_root_lt`, `linearFbSumRate_symm_lt_slope`, attainment via `log2_le_linearFbSumRate_symm`; `InLinearFbRegion` unfolds to (4)–(5) with $2|h_1h_2|=2h^2$. **MATCH** confirmed.
+- **Lemma 1.** Correct; the box in the compactness step does contain the region because $h_1^2P_1+h_2^2P_2+2h_1h_2\sqrt{P_1P_2}=(h_1\sqrt{P_1}+h_2\sqrt{P_2})^2\le(h_1+h_2)^2P$.
+- **Lemma 2.** Proved independently: $\varphi'=\psi$, $\psi'=\tanh^2y-y^2+\tfrac23y^4$, $\tanh y\ge y-y^3/3$ on $y\ge0$, case split at $\sqrt3$. Valid for **all** real $y$ (even function). It is the Taylor truncation after the positive $y^6/45$ term (next term $-17y^8/2520$). 50-digit check on $(0,8)$: min gap $6.7\times10^{-27}>0$.
+- **Lemma 3.** Correct. Ensemble: per fixed message pair the block tuples are i.i.d. with the scheme law because each block restarts and uses only intra-block feedback, codeword entries are i.i.d. uniform, and noise is i.i.d.; feedback creates **no** dependence across superletters. Wrong codewords are independent of receiver $k$'s outputs. $\E e^{\Lambda}=1$, Markov, union bound with $N\ge\lambda\ell/n-1$: exponent check correct. Integrability via $|uT-\ln\cosh T|\le2|T|$. Power: since $e(u)\equiv E$, **every** codebook and **every** message pair has expected energy $NE\le\ell P$, which is stronger than the expected (over messages and noise) constraint (8) of BASW. Not a per-codeword almost-sure constraint, but that is the benchmark's model too (BASW eq. (8), re-read). Encoder causal. $P$-dependence: duty cycle $\lambda=nP/E\le1$ with silent letters; rates scale linearly in $P$, so the bounds hold for every $P\le E/n$. Strict thresholds plus closure correctly handled.
+- **Lemma 4.** Re-derived both involutions $\alpha$, $\beta$ against the scheme as written; the orbit of $(1,1)$ is all of $\{\pm1\}^2$. Correct for all parameters.
+- **Cor. 1.** One line, correct.
+- **Prop. 2.** `compare_engines.py` re-run (2 min 34 s): output identical to `code/compare_engines_output.txt` up to the timing line. Both engines were read and checked against Sec. IV-A (phase recursions, $S_{k0},S_{k1}$, $X_n$, $F_k$, $k_0=a_2c_0^2$, $k_1=a_1c_1^2$, $m_1=a_1\rho_1c_1$, $m_2=a_2\rho_2c_0$); engine A's phase-1 energy cross terms ($\E[U_1V]=\E[U_2S_{10}]$) and the Hermite-orthogonality $\E[p^2]$ (grouped by Rademacher pattern) are correct. Table II parameters match `run_certificates.py` and engine B's hand transcription. Row B margin: $W/E=0.50129993$, floor $0.501299$.
+- **Outward rounding.** $W/E$ and $P_0$ floors by exact `Fraction` comparison; rate thresholds and certified sum rounded down with $10^{-40}$ margin on 60-digit logs; $C_{\rm LF}(P_0)$ bounded by $\log_2$ of the upper end of an exact bisection bracket, rounded up. All directions correct. $10\log_{10}(\ln2/(2\cdot0.501299))=-1.6030137$ dB, $10\log_{10}\ln2=-1.5917454$ dB.
+- **Thm 1, Cor. 2, Thm 2.** Glue correct. The chain needed is exactly $\mu_k\ge B_k$ (Cor. 1), $W>E/2$ (Prop. 2), Lemma 3 at $P\le E/n$, and Prop. 1 / Lemma 1; that is what the code certifies.
+
+**Errors found and fixed in `main.tex` (Pass 2).**
+
+1. **Misattribution (fixed).** The Discussion cited Bhaskaran 2008 as a BC-with-feedback *outer bound*. Its abstract (OpenAlex, DOI 10.1109/TIT.2008.929945) shows it is an achievability result (feedback from one receiver enlarges the region) plus a capacity-achieving scheme for the degraded case. It is now cited correctly in Sec. I.
+2. **Unevaluated, easy outer bound (fixed).** The paper gave the slope window as $[0.501299,1]$ and said BC-specific outer bounds "may narrow it". A standard enhanced-receiver converse (receiver 1 also gets $Y_2$; $V_t=(M_2,Y^{t-1})$; Fano; conditional EPI with $\tilde Y=(Y_1+Y_2)/2$, $N=(Z_2-Z_1)/2$ independent) gives $R_1+2R_2\le P$ and $2R_1+R_2\le P$ in nats for **every** $P$. So $\CFB(P)\le2P/(3\ln2)$ and $\kappa\le2/3$. Added as **Remark 4** (labelled proof sketch, not formally verified in Lean 4, no novelty claimed); Table I, Sec. I "Sharpness", end of Sec. II and Discussion item 2 now read $[0.501299,2/3]$. The source attempts had this bound (via an internal attempt and [GEM12]); the draft had dropped it.
+3. **$E_b/N_0$ convention (fixed).** "With $N_0=2$ the two-sided noise spectral density" is wrong: $N_0$ is one-sided; now "two-sided noise spectral density $N_0/2=1$".
+4. **Wording (fixed).** "Every linear-feedback code with positive sum rate has $E_b/N_0>\ln2$" is now phrased in terms of rates *achievable* with linear-feedback codes, in the statement and proof of Cor. 2. A single finite code is not constrained by the capacity region.
+5. **Abstract (fixed).** "the certified gain is 0.3 percent" is now "about 0.3 percent": the certified ratio is $\ge1.0029945$, so the bare value 0.3% was rounded up.
+
+**Not changed (noted).** Sec. I says GLSW's schemes are optimal at high SNR "for most noise correlations"; BASW Sec. I says "irrespective of the correlation". This is harmless but should be aligned with the GLSW abstract.
+
+**Primary sources (this pass).**
+
+- BASW arXiv:1404.2584v1 re-read via `pdftotext`: the open-question quote is verbatim in Sec. I; eq. (8) is an expected average block-power constraint over messages and noise; eq. (13) gives the LF form; eqs. (26)–(28) give Ozarow's region under sum power; Cor. 2 is (42)–(45) and Cor. 3 is (46).
+- Bhaskaran 2008: abstract only (OpenAlex; closed access). The result is not an outer bound; see fix 1.
+- Ozarow–Leung 1984: closed access; no legitimate full text found. Not needed for any claim now made: Remark 4 is self-contained and makes no attribution.
+- Murin–Kaspi–Dabora arXiv:1412.6782v1: an LF extension of OL that makes no nonlinear claim.
+- El Gamal–Kim lecture notes (local `1001.3404v1.pdf`, Lecture 18): the BC-with-feedback slides give only El Gamal 1978 and the OL example, with no outer bound.
+
+**Novelty.**
+
+- Searches run: two extended and three standard web searches covering nonlinear vs. linear feedback on the Gaussian BC, LF suboptimality for private messages, and BC-with-feedback minimum energy per bit or capacity per unit cost.
+- None found any result that beats $C_{\rm LF}$ or $\mathcal C_{\rm LF}$ for private messages, or any slope $>1/2$.
+- Closest results: Wu–Minero–Wigger (common message); Truong–Yamamoto (attains $C_{\rm LF}$); learned codes (noisy feedback, no capacity claims).
+- The novelty claim stands.
+
+**Strongest case for rejection (referee's own).**
+
+- The effect is 0.26% in slope, and the scheme was found by numerical parameter search. The certificate is a GMI bound plus a large exact computation, and Lemma 3 is a textbook argument.
+- An AE could call this "a computer-assisted existence proof of a negligible gain" with no structural theory of optimal nonlinear feedback. The result also says nothing at moderate or high SNR, where the question is usually posed.
+- Overcome for a **Note**. BASW posed the question explicitly. A strict separation of any size settles it in the negative, and also shows that feedback strictly raises the BC sum-rate capacity per unit energy, which no prior scheme achieved. The mechanism is identifiable: a message modulated by the intended receiver's own feedback-known observation. The certificate method is reusable and removes uncontrolled remainders.
+- Not a Full Paper: no characterization, tiny gain, narrow regime.
+
+**Formatting / leakage.**
+
+- No repository leakage: Lean appears only in the verification remark, `\thanks` and the Acknowledgment.
+- Abstract: 231 words, no math displays or citations. IEEEkeywords present. All bib entries cited (Bhaskaran is now cited correctly).
+- `check_papers.py --compile gaussian-bc-nonlinear-feedback`: 0 errors, 0 undefined, 0 overfull, no slug warnings. `stamp_paper_dates.py --check`: exit 0. PDF is 16 pages, within the Note range.
+
+**Ledger update.** Add the row "Remark 4 (enhanced-receiver outer bound, $\kappa\le2/3$): unnumbered remark, proof sketch in text — `NONE` (labelled, not a numbered result)". All other rows of the Round 1 map are confirmed as stated (Prop. 1 `MATCH`, Prop. 2 `NUMERIC`, the rest `NONE`).
