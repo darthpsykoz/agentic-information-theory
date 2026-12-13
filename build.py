@@ -700,6 +700,7 @@ PAPER_PROBLEMS = {
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
     "noncoherent-stationary-prelog": ["noncoherent-mimo-fading-memory"],
     "poisson-isi-high-peak-constant": ["poisson-channel-isi-bandwidth"],
+    "perfect-hashing-spherical-bound": ["perfect-k-hashing-asymptotic-rate"],
     "gaussian-dht-affine-bridge": ["gaussian-distributed-hypothesis-testing"],
     "optical-intensity-peak-plateau": ["optical-intensity-channel-capacity"],
     "qary-deletion-large-alphabet": ["qary-deletion-channel"],
