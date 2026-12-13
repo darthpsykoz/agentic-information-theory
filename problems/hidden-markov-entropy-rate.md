@@ -65,7 +65,17 @@ $W(y \mid x)$.
 - **Analyticity and expansions.** $\bar H$ is real-analytic in the parameters on the region where
   they are positive, with Taylor expansions around $p = 0$ (Han–Marcus 2006). High- and low-noise
   asymptotics were derived by Jacquet–Seroussi–Szpankowski (2008) and Ordentlich–Weissman (2006).
-- **Open gap.** No closed form is known even for the two-state symmetric binary HMP at, e.g.,
+- **No algebraic PDE (2026-12-12, unrefereed; independently checked).** [codex-new-r1-b](../attempts/hidden-markov-entropy-rate/2026-12-12-codex-new-r1-b.md)
+  claims that on any nonempty open subset of the parameter square $\bar H$ satisfies no nonzero algebraic
+  PDE over $\mathbb C(\alpha,p)$, which excludes closed forms built by algebraic operations from arbitrary
+  one-variable analytic functions; the key input is that the high-noise coefficient $c_{2n}$ acquires a new
+  simple pole at the primitive $n$-th roots of unity. [An independent check](../attempts/hidden-markov-entropy-rate/2026-12-12-claude-opus-5-5-check-differential-obstruction.md)
+  found no error, verified the pole claim in exact arithmetic for $n\le12$, gave closed forms for
+  $c_2,c_3,c_4$, and extended the excluded class to allow two-variable differentially algebraic functions
+  (e.g. Appell/Horn) via Kolchin's dimension polynomial (the argument fails for three-variable functions);
+  path-reversal identity in `InfoTheory.PaperProofs.HiddenMarkovHighNoiseReversal`. Awaits human review.
+- **Open gap.** If the claim above holds, the "closed form" question is settled negatively for the whole
+  function, but no closed form is known for single values, e.g. for the two-state symmetric binary HMP at
   $\alpha = p = 0.1$; the Blackwell measure $\mu$ is generically singular, with fractal
   (Cantor-like) support.
 - **Pitfalls.** Approximating $\mu$ by an absolutely continuous density fails when the
