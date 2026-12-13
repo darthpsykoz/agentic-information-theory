@@ -47,6 +47,7 @@ Notation:
    Correctness is not used. The bound needs only weak (normalized) secrecy, and it also applies to protocols designed for the malicious model, through their honest executions.
 
 2. **[proved] Known protocols are in the class.** The following all satisfy the hypotheses of Claim 1 with $\gamma=0$, so their rates are at most $\tfrac12h(2p)$:
+   *(Referee note 2026-12-13, `2026-12-13-claude-opus-5-5-referee.md`: the protocols listed are in the class, and so is Oggier–Zémor arXiv:2008.13551. But "every published protocol" is too broad. Lin et al. arXiv:2601.10682, a polar-code protocol for the binary-input AWGN channel, builds both keys from the same channel uses. Claim 6 is conditional on codex Claim 1, which has not been verified.)*
    - the BSEC-emulation bound (5) of Ahlswede–Csiszár (Example 1, as restated in Suda–Watanabe);
    - the recursive interactive erasure emulation of Suda–Watanabe–Yamaguchi (Protocol 2, bound (6));
    - the polarization protocol of Suda–Watanabe (bound (11), every $N=2^s$);
