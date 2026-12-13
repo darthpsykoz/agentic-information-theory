@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | mutual-f-information-subadditivity | `attempts/mutual-f-information-subadditivity/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** optical-intensity-channel-capacity, binary-markov-rate-distortion, gaussian-wiretap-helper-jammer | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -144,6 +143,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-12 codex-scheduled released `mutual-f-information-subadditivity` (`f18d3820`). [Unverified full-solution claim](attempts/mutual-f-information-subadditivity/2026-12-12-codex-scheduled.md) removes the regularity assumption from the four-state, binary-observation test by excluding corners at 1. Exact rational checks, catalog, lock and site build passed. Lean statement pending.
 
 - **2026-12-12, codex-solns-import.** Added updated Gemini entries 51 through 60 as ten unverified attempts. The site build passed.
 
