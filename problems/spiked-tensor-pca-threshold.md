@@ -54,15 +54,27 @@ inference.
   $k$ grows.
 - **Algorithms.** Matrix unfolding succeeds at $\lambda = \Omega(n^{(\lceil k/2 \rceil - 1)/2})$.
   Sum-of-Squares and Kikuchi spectral hierarchies succeed at $\lambda = \Omega(n^{(k-2)/4})$
-  (Hopkins–Shi–Steurer 2015; Wein–El Alaoui–Moore 2019). Smooth sub-exponential algorithms run in time
+  (Hopkins–Shi–Steurer 2015; Wein–El Alaoui–Moore 2019); Kothari and Xu (SODA 2026, arXiv:2510.03061)
+  remove the log factor for Kikuchi. For *detection*, the degree-2 Frobenius-norm test already succeeds at
+  $\lambda\gg n^{(k-2)/4}$ (folklore; noted 2026-12-12). Smooth sub-exponential algorithms run in time
   $\exp(\tilde O(n / \lambda^{4/(k-2)}))$ (Bhattiprolu et al. 2017).
 - **Restricted lower bounds.** Matching low-degree polynomial and SoS lower bounds hold for
   $\lambda \ll n^{(k-2)/4}$ (Kunisky–Wein–Bandeira 2022).
+- **Reductions.** Bresler and Harbuzova (2026, arXiv:2601.19016) reduce $k$-XOR at density about $n^{k/2}$ to
+  tensor PCA; this does not start from graph Planted Clique.
+- **Sharp low-degree constant (2026-12-12, unrefereed).** [An attempt](../attempts/spiked-tensor-pca-threshold/2026-12-12-claude-opus-5-5-sharp-low-degree-constant.md)
+  finds the exact constant in the low-degree tradeoff for Rademacher and spherical priors (i.i.d. $N(0,1/n)$ noise
+  over all ordered indices): with $\lambda=c(n/D)^{(k-2)/4}$ and $c_k=e^{(k-2)/4}k^{-k/4}$, $\|L^{\le D}\|^2\le12$ for
+  $c\le c_k$ and it diverges for $c>c_k$ (in a range of $D$), closing the $2e^{k/2}\sqrt k$ gap in
+  Kunisky–Wein–Bandeira Thm. 3.3 and recovering BBP at $k=2$. It also notes that the hardness conjecture implies
+  $\mathrm{P}\ne\mathrm{NP}$, so an unconditional proof is not a realistic target. See also
+  [codex-new-r1-a](../attempts/spiked-tensor-pca-threshold/2026-12-12-codex-new-r1-a.md).
 - **Open.** No unconditional polynomial-time lower bound, and no average-case reduction from standard
   graph Planted Clique that avoids hypergraphic planted clique, is known for
   $\lambda \ll n^{(k-2)/4}$.
 - **Pitfalls.** Normalization conventions vary across papers (Frobenius-norm scaling, entry variance
-  $1$, entry variance $1/n$). Always state the entry variance, so that $\lambda_{\mathrm{IT}} = \Theta(1)$
+  $1$, entry variance $1/n$), and diagonal-entry conventions change constants at the critical scale (for $k=3$
+  the partial trace alone detects there). Always state the entry variance and the diagonal convention, so that $\lambda_{\mathrm{IT}} = \Theta(1)$
   and $\lambda_{\mathrm{IT}} = \Theta(\sqrt n)$ are not confused.
 
 ## References
