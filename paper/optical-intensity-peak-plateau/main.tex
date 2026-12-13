@@ -1,0 +1,542 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Peak-Penalty Laws, Binary Plateaus, and Zero-Slack Duality Bounds for the Free-Space Optical Intensity Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Optical intensity channel, channel capacity, discrete input distributions, duality upper bounds, peak power constraint, KKT conditions, I-MMSE}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\mmse}{\operatorname{mmse}}
+\newcommand{\dd}{\,\mathrm{d}}
+\emergencystretch=1.5em
+
+\title{Peak-Penalty Laws, Binary Plateaus, and Zero-Slack Duality Bounds for the Free-Space Optical Intensity Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were audited and
+cross-checked numerically by independent agents, while formal Lean~4 verification is ongoing.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/optical-intensity-peak-plateau.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Peak-Penalty Laws, Binary Plateaus, and Duality Bounds for Optical Intensity Channels}{Peak-Penalty Laws, Binary Plateaus, and Duality Bounds for Optical Intensity Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish structural, asymptotic, and finite-SNR capacity theorems for the discrete-time free-space optical intensity channel $Y = X + Z$ with $X \ge 0$ and $Z \sim \mathcal{N}(0, \sigma^2)$ under both average-only (Model~A: $\mathbb{E}[X] \le \mathcal{E}$) and peak-and-average (Model~B: $0 \le X \le A$, $\mathbb{E}[X] \le \alpha A$) intensity constraints. First, for Model~B, we prove that the Karush--Kuhn--Tucker (KKT) curvature of every binary input is an exact shifted Gaussian convolution of $\operatorname{sech}^2$, yielding a universal binary-optimality threshold $A_{\mathrm{conv}} > \sqrt{2\pi}$ ($\approx 2.9217$) valid for all duty cycles $\alpha \in (0, 1]$ and an exact scalar boundary criterion. Second, we discover and prove a peak-inactive binary plateau phenomenon: for every sufficiently small average intensity $\mathcal{E} > 0$, there is an explicit interval $[x_1^*(\mathcal{E}), x_2(\mathcal{E})]$ of diverging width $\sqrt{2\log(1/\mathcal{E})} - 4/\sqrt{2\pi} + o(1)$ on which the unique Model~B optimizer is interior binary, the peak boundary carries zero mass ($A \notin \operatorname{supp}(P^*)$), capacity is identically constant in $A$, and $A \mapsto C_B(A, \mathcal{E}/A)$ is non-concave. Third, for Model~A, we prove that imposing a peak $R$ at fixed mean $m > 0$ incurs the sharp exponential penalty $C_A(m) - F_R(m) = \Theta_m(e^{-C_A'(m) R})$, together with bounded support gaps, near-optimal support bounds $\Omega_m(\log(1/\epsilon))$ to $O_m(\log^{3/2}(1/\epsilon))$, and effective finite-grid computability. Finally, we prove an exact derivative-cancellation identity for piecewise Gaussian--exponential dual densities that removes all supremum slack, giving a closed-form one-parameter upper bound $U_1(\mathcal{E}; \delta)$ that simultaneously matches exact high-SNR asymptotics, sharpens the low-SNR asymptote to a strict non-asymptotic inequality for all $\mathcal{E} \le e^{-9/2}$, and stays within $0.0051$ bits of capacity at moderate SNR.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Optical intensity channel, channel capacity, discrete input distributions, peak-power constraint, duality upper bounds, Karush--Kuhn--Tucker conditions, I-MMSE.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} thermal-noise-limited free-space optical and visible-light communication links using intensity modulation with direct detection (IM-DD), the transmitted signal is an optical intensity and must remain nonnegative. In normalized discrete time, the channel is
+\begin{equation}\label{eq:channel}
+Y = X + Z, \qquad Z \sim \N(0, \sigma^2), \qquad X \ge 0,
+\end{equation}
+with $X$ independent of $Z$. Scaling $X \mapsto X/\sigma$ and $Y \mapsto Y/\sigma$ normalizes $\sigma = 1$ without loss of generality; throughout this paper, we work in unit-noise coordinates and measure mutual information in nats unless bits ($\div \ln 2$) are explicitly stated. Two standard input constraint models arise from eye-safety and optical-driver physics~\cite{LapidothMoserWigger2009}:
+\begin{itemize}
+  \item \emph{Model~A (average intensity only):} $\E[X] \le \mathcal{E}$ ($\mathcal{E} > 0$), with capacity
+  \[
+  C_A(\mathcal{E}) := \sup\big\{I(X; X + Z) : X \ge 0,\; \E[X] \le \mathcal{E}\big\}.
+  \]
+  \item \emph{Model~B (peak and average intensity):} $0 \le X \le A$ and $\E[X] \le \alpha A$ ($A > 0$, $\alpha \in (0, 1]$), with capacity
+  \[
+  C_B(A, \alpha) := \max\big\{I(X; X + Z) : 0 \le X \le A,\; \E[X] \le \alpha A\big\}.
+  \]
+\end{itemize}
+When analyzing peak truncation at a fixed mean $m = \mathcal{E} > 0$, we also write
+\[
+F_R(m) := \max\big\{I(X; X + Z) : 0 \le X \le R,\; \E[X] \le m\big\} = C_B(R, \min(1, m/R)),
+\]
+and $C_B^{\mathrm{abs}}(A, \mathcal{E}) := C_B(A, \mathcal{E}/A) = F_A(\mathcal{E})$ for $A \ge \mathcal{E}$.
+
+Unlike the quadratic-constrained radio AWGN channel, the nonnegativity and linear mean constraints force capacity-achieving inputs to be discrete: finite-support under Model~B~\cite{Smith1971,ChanHranilovicKschischang2005} and countably infinite-support with an atom at $0$ under Model~A~\cite{ChanHranilovicKschischang2005,FahsAbouFaycal2018}. No elementary closed-form formula is known for $C_A(\mathcal{E})$ or $C_B(A, \alpha)$ at general moderate signal-to-noise ratio (SNR).
+
+\subsection{Prior Art and Quantitative Gaps}
+
+Lapidoth, Moser, and Wigger~\cite{LapidothMoserWigger2009} established tight high-SNR asymptotics via capacity duality, proving $C_A(\mathcal{E}) = \frac{1}{2}\ln\frac{e\mathcal{E}^2}{2\pi} + o(1)$ as $\mathcal{E} \to \infty$ and $C_B(A, \alpha) = \frac{1}{2}\ln\frac{A^2}{2\pi e} + o(1)$ for $\alpha \ge 1/2$, while leaving a factor-$2\sqrt{2}$ low-SNR gap for Model~A. That low-SNR asymptote was later resolved by Li~\cite{Li2025Optical}, who proved $C_A(\mathcal{E}) \sim \mathcal{E}\sqrt{\frac{1}{2}\ln(1/\mathcal{E})}$ as $\mathcal{E} \downarrow 0$. Finite-SNR bounds and support-size analyses were further sharpened by Farid and Hranilovic~\cite{FaridHranilovic2010}, Thangaraj, Kramer, and B\"ocherer~\cite{ThangarajKramerBocherer2017}, Moser et al.~\cite{MoserMylonakisWangWigger2018}, Dytso et al.~\cite{DytsoYagliPoorShamai2020}, Chaaban, Rezki, and Alouini~\cite{ChaabanRezkiAlouini2022}, and Barletta and Dytso~\cite{BarlettaDytso2026}.
+
+Despite this extensive literature, four fundamental finite-SNR questions remained open:
+\begin{enumerate}
+  \item \emph{Universal asymmetric binary-optimality threshold in Model~B:} For $\alpha \ge 1/2$, Model~B reduces to symmetric peak-only AWGN on $[-A/2, A/2]$, where on-off keying is optimal iff $A \le 2\bar{A} \approx 3.33185$~\cite{SharmaShamai2010}. For asymmetric duty cycles $\alpha \in (0, 1/2)$, no analytic universal binary-optimality region covering all $\alpha$ simultaneously was known.
+  \item \emph{Peak-boundary occupancy in Model~B:} In symmetric peak-constrained AWGN, the peak boundary $\pm A/2$ always belongs to the support of the optimal input~\cite{Smith1971}. Whether $A \in \supp(P^*)$ always holds in asymmetric Model~B---or whether the peak constraint can go strictly inactive over an entire interval of $A$---remained unexplored.
+  \item \emph{Exact peak-truncation cost for Model~A:} How fast does $F_R(m)$ converge to $C_A(m)$ as $R \to \infty$ at fixed mean $m > 0$, how large are the gaps between consecutive atoms of the Model~A optimizer, and how many atoms suffice to approach $C_A(m)$ within $\epsilon$ nats?
+  \item \emph{Closing the moderate-SNR closed-form gap for Model~A:} At moderate SNR ($\mathcal{E} \in [0.5, 4]$), the closed-form lower and upper bounds of~\cite[Thm.~14]{LapidothMoserWigger2009} leave a gap of $0.56$--$0.82$ bits, largely because evaluating $\sup_{x \ge 0}[D(\N(x, 1) \,\|\, R) - \lambda(x - \mathcal{E})]$ term-by-term introduces substantial supremum slack, while finite-support Blahut--Arimoto dual densities diverge quadratically beyond their truncation point.
+\end{enumerate}
+
+\subsection{Main Contributions}
+
+This paper resolves all four questions through an integrated Karush--Kuhn--Tucker (KKT), Gaussian-smoothing, and convex-duality analysis:
+\begin{enumerate}
+  \item \emph{Universal binary optimality and exact curvature unimodality in Model~B (Theorem~\ref{thm:model-b-binary}):} We show that for every binary input $P_{x_1, p} = (1-p)\delta_0 + p\delta_{x_1}$ ($p \in (0, 1/2]$), the KKT curvature $h''_{x_1, p}(x)$ is an exact shifted Gaussian convolution of $\sech^2$, symmetric and strictly unimodal about a shifted center $c \ge x_1/2$ with global minimum independent of $p$. Consequently, boundary on-off keying $P_{A, \min(\alpha, 1/2)}$ is uniquely optimal for \emph{every} $\alpha \in (0, 1]$ whenever $A \le A_{\mathrm{conv}}$, where $A_{\mathrm{conv}} > \sqrt{2\pi} \approx 2.50663$ (numerically $2.92167$), and whenever $h''_{A, \alpha}(A) \le 0$ optimality reduces to the single scalar inequality $h'_{A, \alpha}(A) \ge 0$.
+  \item \emph{Peak-inactive binary plateau phenomenon (Theorem~\ref{thm:plateau}):} We prove that any interior binary stationary point $(x_1, p)$ with $h''_{x_1, p}(x_1) < 0$ automatically generates an exact plateau $[x_1, x_2]$ on which $P_{x_1, p}$ is the unique Model~B optimizer, $A \notin \supp(P^*)$ on $(x_1, x_2)$, $C_B^{\mathrm{abs}}(A, \mathcal{E})$ is identically constant in $A$, and $A \mapsto C_B^{\mathrm{abs}}(A, \mathcal{E})$ fails concavity on $[2\mathcal{E}, \infty)$. We prove analytically that this plateau exists for all sufficiently small $\mathcal{E} > 0$ with diverging width $x_2(\mathcal{E}) - x_1^*(\mathcal{E}) = \sqrt{2\ln(1/\mathcal{E})} - 4/\sqrt{2\pi} + O((\ln(1/\mathcal{E}))^{-1/2})$.
+  \item \emph{Sharp peak-penalty law, support geometry, and effective computability (Theorem~\ref{thm:peak-penalty} and Proposition~\ref{prop:computable}):} For every fixed $m > 0$, we prove $C_A'(m) = \lambda > 0$ exists and establish the exact two-sided exponential peak penalty $C_A(m) - F_R(m) = \Theta_m(e^{-\lambda R})$ as $R \to \infty$, bounded support gaps and tail mass $P^*([R, \infty)) = \Theta_m(e^{-\lambda R})$ for the Model~A optimizer, near-optimal support size $\Omega_m(\ln(1/\epsilon))$ to $O_m(\ln^{3/2}(1/\epsilon))$, and explicit non-asymptotic cutoff and finite-grid computability bounds.
+  \item \emph{Zero-slack piecewise Gaussian--exponential duality bound and practical dual certificates (Theorem~\ref{thm:zero-slack} and Proposition~\ref{prop:tail-lemma}):} For piecewise Gaussian--exponential dual densities $R_{\delta, \lambda, w}$, we prove an exact algebraic cancellation $g'(x) = \Phi(\delta - x)(x - \lambda) - K\varphi(\delta - x)$ ($K = 1 + \ln(R(\delta^+)/R(\delta^-))$). Whenever $K \in [0, 1]$, truncated-Gaussian variance positivity forces $\sup_{x \ge 0} g(x) = \max(g(0), g_\infty)$ with \emph{zero slack}. Setting $K = 1$ yields a closed-form one-parameter bound $C_A(\mathcal{E}) \le U_1(\mathcal{E}; \delta)$ that simultaneously matches exact high-SNR asymptotics, strengthens Li's low-SNR asymptote~\cite{Li2025Optical} to the strict non-asymptotic inequality $C_A(\mathcal{E}) < \mathcal{E}\sqrt{\frac{1}{2}\ln(1/\mathcal{E})} - 0.13\mathcal{E}/\sqrt{2\ln(1/\mathcal{E})}$ for all $\mathcal{E} \le e^{-9/2}$, and closes the moderate-SNR closed-form gap to $0.0037$--$0.0051$ bits at $\mathcal{E} \in \{0.5, 1, 2, 4\}$. Complementing $U_1$, Proposition~\ref{prop:tail-lemma} provides a shifted-exponential dual tail lemma and quadratic-envelope grid supremum bound that numerically bracket $C_A(\mathcal{E})$ to $\sim 10^{-5}$ bits.
+\end{enumerate}
+
+\section{Preliminaries and KKT Framework}\label{sec:prelim}
+
+Let $\varphi(y) := (2\pi)^{-1/2}e^{-y^2/2}$, $\Phi(y) := \int_{-\infty}^y \varphi(t)\dd t$, $\bar\Phi(y) := 1 - \Phi(y)$, $\phi_x(y) := \varphi(y - x)$, $\sigma(t) := (1 + e^{-t})^{-1}$, and $h_0 := \frac{1}{2}\ln(2\pi e)$. For any Borel probability measure $P$ on $[0, \infty)$ with finite mean, let $q_P(y) := (\varphi * P)(y) = \int \varphi(y - x)\dd P(x)$ be the output density and define the marginal information density
+\begin{equation}\label{eq:info-dens}
+i(x; P) := D(\phi_x \,\|\, q_P) = -h_0 - \E[\ln q_P(x + Z)],
+\end{equation}
+where $Z \sim \N(0, 1)$. Then $I(P) := I(X; X + Z) = \int i(x; P)\dd P(x)$, and for any two finite-mean laws $P, Q$ on $[0, \infty)$ with $D(q_Q \,\|\, q_P) < \infty$, the exact divergence identity holds:
+\begin{equation}\label{eq:div-id}
+I(Q) = \int i(x; P)\dd Q(x) - D(q_Q \,\|\, q_P).
+\end{equation}
+More generally, for any output probability density $r$ on $\R$ with finite cross-entropy against $q_Q$, capacity duality gives
+\begin{equation}\label{eq:duality}
+I(Q) = \int D(\phi_x \,\|\, r)\dd Q(x) - D(q_Q \,\|\, r) \le \int D(\phi_x \,\|\, r)\dd Q(x).
+\end{equation}
+From~\eqref{eq:div-id}, if a feasible Model~B law $P^*$ on $[0, A]$ with $\E_{P^*}[X] \le \mathcal{E}$ admits $\lambda \ge 0$ satisfying $\lambda(\E_{P^*}[X] - \mathcal{E}) = 0$ and $i(x; P^*) - \lambda(x - \mathcal{E}) \le I(P^*)$ for all $x \in [0, A]$, then every feasible $Q$ satisfies $I(Q) - I(P^*) \le \lambda(\E_Q[X] - \mathcal{E}) - D(q_Q \,\|\, q_{P^*}) \le 0$, with equality only if $q_Q = q_{P^*}$ a.e. Since $e^{-t^2/2}\widehat{Q}(t) = e^{-t^2/2}\widehat{P^*}(t)$ for all $t \in \R$ forces $Q = P^*$, the KKT conditions are sufficient for \emph{unique} global optimality. Necessity is classical~\cite{Smith1971,ChanHranilovicKschischang2005}.
+
+For a binary law $P_{x_1, p} := (1 - p)\delta_0 + p\delta_{x_1}$ ($x_1 > 0$, $p \in (0, 1/2]$), set $\lambda(x_1, p) := (i(x_1; P_{x_1, p}) - i(0; P_{x_1, p}))/x_1$ and define its KKT excess function
+\begin{equation}\label{eq:kkt-h}
+h_{x_1, p}(x) := i(x; P_{x_1, p}) - \lambda(x_1, p)(x - p x_1) - I(P_{x_1, p})
+= i(x; P_{x_1, p}) - \lambda(x_1, p)x - i(0; P_{x_1, p}).
+\end{equation}
+
+\section{Universal Binary Optimality and Peak-Inactive Plateaus in Model~B}\label{sec:model-b}
+
+\subsection{Boundary Atom, Curvature Unimodality, and Universal Binary Region}
+
+\begin{lemma}[Atom at Zero and Active-Average Binary Structure]\label{lem:atom-zero}
+For every $A > 0$ and $\alpha \in (0, 1]$, the unique Model~B optimizer $P^*$ satisfies $0 \in \supp(P^*)$. For $\alpha \in [1/2, 1]$, the average constraint is inactive and $C_B(A, \alpha) = C_{\mathrm{AWGN}}(A/2)$. For $\alpha \in (0, 1/2)$, every capacity-achieving binary input has support $\{0, x_1\}$ with $2\alpha A < x_1 \le A$, active average constraint $p = \alpha A/x_1 \in (0, 1/2)$, and $\lambda(x_1, p) > 0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $x_0 := \inf\supp(P^*)$ and assume $x_0 > 0$. Let $X \sim P^*$ and $X' := X - x_0$. Then $X'$ is non-degenerate (as $C_B(A, \alpha) > 0$), $\supp(P_{X'}) \subseteq [0, A - x_0]$, $\E[X'] \le \alpha A - x_0 < \alpha A$, and $I(X'; X' + Z) = I(X; X + Z)$. Hence there exists $s > 1$ such that $sX'$ is feasible for Model~B. By the I-MMSE relation~\cite{GuoShamaiVerdu2005},
+\[
+I(sX'; sX' + Z) - I(X'; X' + Z) = \frac{1}{2}\int_1^{s^2} \mmse(X' \mid \sqrt{\gamma}\,X' + Z)\dd\gamma > 0,
+\]
+since $\mmse(X' \mid \sqrt{\gamma}\,X' + Z) = 0$ is impossible for a non-degenerate $X'$ (all Gaussian translates $\N(\sqrt{\gamma}\,x, 1)$ are mutually absolutely continuous). This contradicts optimality of $P^*$, so $0 \in \supp(P^*)$.
+
+For $\alpha \ge 1/2$, shifting $[0, A]$ to $[-A/2, A/2]$ yields the symmetric peak-only AWGN optimizer~\cite{Smith1971}, whose mean is $A/2 \le \alpha A$. Now fix $\alpha \in (0, 1/2)$ and let a binary law $P$ achieve $C_B(A, \alpha)$. By the first part, $P = P_{x_1, p}$ with $x_1 \in (0, A]$ and $p x_1 \le \alpha A$. By reflection $X \mapsto x_1 - X$ and strict concavity of differential entropy, $G(p) := I(P_{x_1, p})$ is strictly concave and symmetric about $p = 1/2$ with $G'(p) = i(x_1; P_{x_1, p}) - i(0; P_{x_1, p}) > 0$ on $(0, 1/2)$ and $G'(1/2) = 0$. If $x_1 > 2\alpha A$, then $p \le \alpha A/x_1 < 1/2$, so $G'(p) > 0$ forces $p = \alpha A/x_1$ and $\lambda(x_1, p) = G'(p)/x_1 > 0$. If $x_1 < 2\alpha A$, scaling $x_1$ up slightly with $p = 1/2$ remains feasible and strictly increases $I$ by I-MMSE. Finally, if $x_1 = 2\alpha A < A$, optimality forces $p = 1/2$ and $\lambda = 0$, while direct differentiation (see Theorem~\ref{thm:model-b-binary}) gives $h'_{x_1, 1/2}(x_1) = x_1\,\E[\sigma(-x_1(x_1/2 + Z))] > 0$, contradicting $h_{x_1, 1/2}(x) \le 0$ on $[0, A]$ near $x_1^+$. Thus $2\alpha A < x_1 \le A$.
+\end{IEEEproof}
+
+\begin{theorem}[Curvature Unimodality, Universal Binary Region, and Scalar Criterion]\label{thm:model-b-binary}
+For every $x_1 > 0$ and $p \in (0, 1/2]$,
+\begin{equation}\label{eq:h-dd}
+h''_{x_1, p}(x) = 1 - \frac{x_1^2}{4}\,\E\!\left[\sech^2\!\left(\frac{x_1}{2}(x - c + Z)\right)\right],
+\qquad c := \frac{x_1}{2} + \frac{1}{x_1}\ln\frac{1 - p}{p} \ge \frac{x_1}{2}.
+\end{equation}
+The function $h''_{x_1, p}$ is even about $c$, strictly decreasing on $(-\infty, c)$, strictly increasing on $(c, \infty)$, and tends to $1$ as $|x| \to \infty$. Its global minimum is $h''_{x_1, p}(c) = 1 - \gamma(x_1^2/4)$, independent of $p$, where $\gamma(t) := t\,\E[\sech^2(\sqrt{t}\,Z)]$ is strictly increasing from $0$ to $\infty$ on $(0, \infty)$ and satisfies $\gamma(t) < \sqrt{2t/\pi}$. Consequently:
+\begin{enumerate}
+  \item Letting $A_{\mathrm{conv}}$ be the unique positive root of $\gamma(A^2/4) = 1$, we have $A_{\mathrm{conv}} > \sqrt{2\pi} \approx 2.50663$ (numerically $A_{\mathrm{conv}} \approx 2.92167$), and for \emph{every} $A \in (0, A_{\mathrm{conv}}]$ and \emph{every} $\alpha \in (0, 1]$, $P_{A, \min(\alpha, 1/2)}$ is the unique Model~B capacity-achieving distribution.
+  \item For any $A > 0$ and $\alpha \in (0, 1/2]$ with $h''_{A, \alpha}(A) \le 0$, $P_{A, \alpha}$ achieves $C_B(A, \alpha)$ if and only if $h'_{A, \alpha}(A) \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Write $q_{x_1, p}(y) = \varphi(y)e^{u(y)}$, where $u(y) := \ln(1 - p) + \ln(1 + e^{x_1(y - c)})$ with $c = \frac{x_1}{2} + \frac{1}{x_1}\ln\frac{1-p}{p} \ge \frac{x_1}{2}$. Then $i(x; P_{x_1, p}) = \frac{x^2}{2} - \E[u(x + Z)]$, with $u'(y) = x_1\sigma(x_1(y - c)) \in (0, x_1)$ and $u''(y) = \frac{x_1^2}{4}\sech^2(\frac{x_1}{2}(y - c)) \in (0, x_1^2/4]$. Uniform boundedness justifies differentiating under the expectation, giving
+\begin{equation}\label{eq:h-d}
+i'(x; P_{x_1, p}) = x - x_1\,\E[\sigma(x_1(x - c + Z))]
+\end{equation}
+and~\eqref{eq:h-dd}. Put $g_{x_1}(s) := \E[\sech^2(\frac{x_1}{2}(s + Z))] = \int_{\R} \sech^2(\frac{x_1}{2}v)\,\varphi(v - s)\dd v$. Clearly $g_{x_1}$ is even and vanishes as $|s| \to \infty$. Differentiating in $s$, integrating by parts, and folding onto $(0, \infty)$ using oddness of $\frac{\dd}{\dd v}\sech^2(\frac{x_1}{2}v) < 0$ on $(0, \infty)$ gives
+\[
+g'_{x_1}(s) = \int_0^\infty \left(\frac{\dd}{\dd v}\sech^2\!\left(\frac{x_1}{2}v\right)\right)\big[\varphi(v - s) - \varphi(v + s)\big]\dd v < 0 \qquad \forall s > 0,
+\]
+since $\varphi(v - s) > \varphi(v + s)$ for $v, s > 0$. Thus $h''_{x_1, p}$ is even about $c$, strictly decreasing on $(-\infty, c)$, and strictly increasing on $(c, \infty)$, with minimum $h''_{x_1, p}(c) = 1 - \gamma(x_1^2/4)$.
+
+Substituting $u = \sqrt{t}\,z$ gives $\gamma(t) = (2\pi)^{-1/2}\int_{\R} \sech^2(u)\,\sqrt{t}\,e^{-u^2/(2t)}\dd u$. Since $t \mapsto \sqrt{t}\,e^{-u^2/(2t)}$ is strictly increasing on $(0, \infty)$ for every $u$, $\gamma$ increases strictly from $0$ to $\infty$, and $e^{-u^2/(2t)} < 1$ ($u \ne 0$) with $\int_{\R}\sech^2(u)\dd u = 2$ yields $\gamma(t) < \sqrt{2t/\pi}$. Hence the unique root $A_{\mathrm{conv}}$ of $\gamma(A^2/4) = 1$ satisfies $A_{\mathrm{conv}} > \sqrt{2\pi}$.
+
+For claim~(1), if $A \le A_{\mathrm{conv}}$ and $p = \min(\alpha, 1/2)$, then $h''_{A, p}(x) \ge 1 - \gamma(A^2/4) \ge 0$ everywhere (strictly for $x \ne c$), so $h_{A, p}$ is strictly convex on $[0, A]$ with $h_{A, p}(0) = h_{A, p}(A) = 0$. Hence $h_{A, p} < 0$ on $(0, A)$ and $\lambda(A, p) \ge 0$ with complementary slackness, proving unique optimality of $P_{A, p}$.
+
+For claim~(2), necessity is immediate from $h_{A, \alpha}(x) \le 0 = h_{A, \alpha}(A)$ on $[0, A]$. Conversely, assume $h''_{A, \alpha}(A) \le 0$ and $h'_{A, \alpha}(A) \ge 0$. If $h''_{A, \alpha}(A) = 0$ with $A = c$, then $h'' \ge 0$ everywhere and convexity gives $h < 0$ on $(0, A)$. Otherwise $\{x : h''_{A, \alpha}(x) < 0\} = (c - r, c + r)$ for some $r > 0$ containing $A$ in its closure. On $(c - r, A) \cap [0, A]$, $h'' < 0$ implies $h'(x) > h'(A) \ge 0$, which rules out $c - r \le 0$ (otherwise $h' > 0$ on $(0, A)$, contradicting $h(0) = h(A) = 0$). Thus $0 < c - r < A$, so $h < 0$ on $[c - r, A)$ by integrating $h' > 0$, and $h < 0$ on $(0, c - r]$ by convexity on $[0, c - r]$ with $h(0) = 0$ and $h(c - r) < 0$. Hence $h_{A, \alpha} < 0$ on $(0, A)$, certifying optimality.
+\end{IEEEproof}
+
+\subsection{The Peak-Inactive Binary Plateau Theorem}
+
+\begin{theorem}[Peak-Inactive Binary Plateau and Low-$\mathcal{E}$ Asymptotics]\label{thm:plateau}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Exact plateau criterion.)} Suppose $(x_1, p) \in (0, \infty) \times (0, 1/2)$ satisfies $h'_{x_1, p}(x_1) = 0$ and $h''_{x_1, p}(x_1) < 0$, and set $\mathcal{E} := p x_1$. Then $h_{x_1, p}(x) < 0$ on $(0, x_1)$, and there exists a unique $x_2 > x_1$ such that $h_{x_1, p} < 0$ on $(x_1, x_2)$, $h_{x_1, p}(x_2) = 0$, $h'_{x_1, p}(x_2) > 0$, and $h_{x_1, p} > 0$ on $(x_2, \infty)$. Consequently, for every $A \in [x_1, x_2]$, $P_{x_1, p}$ is the unique Model~B optimizer for $(A, \mathcal{E}/A)$: $C_B^{\mathrm{abs}}(A, \mathcal{E}) = I(P_{x_1, p})$ is identically constant in $A$ on $[x_1, x_2]$, and $A \notin \supp(P^*)$ for all $A \in (x_1, x_2)$. If in addition $x_1$ globally maximizes $F_{\mathcal{E}}(x) := I(P_{x, \mathcal{E}/x})$ over $[2\mathcal{E}, \infty)$, then for every $A > x_2$ no binary input achieves $C_B^{\mathrm{abs}}(A, \mathcal{E})$ (so $|\supp(P^*)| \ge 3$), and $A \mapsto C_B^{\mathrm{abs}}(A, \mathcal{E})$ is non-concave on $[2\mathcal{E}, \infty)$.
+  \item \emph{(Analytic existence and asymptotics as $\mathcal{E} \downarrow 0$.)} For every $\mathcal{E} > 0$, $F_{\mathcal{E}}$ attains a global maximum on $(2\mathcal{E}, \infty)$ at some $x_1^*(\mathcal{E})$ with $h'_{x_1^*, p^*}(x_1^*) = 0$ ($p^* = \mathcal{E}/x_1^*$). As $\mathcal{E} \downarrow 0$, every global maximizer obeys
+  \begin{align}
+  x_1^*(\mathcal{E}) &= \sqrt{2\ln\frac{1}{\mathcal{E}}} + \frac{\frac{1}{2}\ln\big(2\ln(1/\mathcal{E})\big) + 1}{\sqrt{2\ln(1/\mathcal{E})}} + O\!\left(\frac{(\ln\ln(1/\mathcal{E}))^2}{(\ln(1/\mathcal{E}))^{3/2}}\right), \label{eq:x1-asymp}\\
+  h''_{x_1^*, p^*}(x_1^*) &= 1 - \frac{x_1^*(\mathcal{E})}{\sqrt{2\pi}} + O\!\left(\frac{1}{x_1^*(\mathcal{E})}\right) \to -\infty, \label{eq:hdd-asymp}
+  \end{align}
+  so the criterion of part~(1) holds for all sufficiently small $\mathcal{E} > 0$, with upper plateau endpoint
+  \begin{equation}\label{eq:x2-asymp}
+  x_2(\mathcal{E}) = 2x_1^*(\mathcal{E}) - \frac{4}{\sqrt{2\pi}} + O\!\left(\frac{1}{\sqrt{\ln(1/\mathcal{E})}}\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(1):} Put $h := h_{x_1, p}$. By Theorem~\ref{thm:model-b-binary}, $\{x : h''(x) < 0\} = (c - r, c + r)$ for some $r > 0$, with $x_1 \in (c - r, c + r)$. On $[c - r, x_1]$, $h'' \le 0$ (strictly on $(c - r, x_1]$) and $h'(x_1) = 0$ imply $h' > 0$ on $[c - r, x_1)$, hence $h < 0$ on $[c - r, x_1)$. If $c - r > 0$, convexity on $[0, c - r]$ with $h(0) = 0$ and $h(c - r) < 0$ yields $h < 0$ on $(0, c - r]$ as well. On $(x_1, c + r]$, $h'' \le 0$ and $h'(x_1) = 0$ give $h' < 0$ and hence $h < 0$. On $[c + r, \infty)$, $h'' > 0$ for $x > c + r$ with $\lim_{x \to \infty} h''(x) = 1$, so $h'$ increases strictly from $h'(c + r) < 0$ to $+\infty$, possessing a unique zero $x_{\min} > c + r$. Thus $h$ decreases strictly on $[c + r, x_{\min}]$ and increases strictly to $+\infty$ on $[x_{\min}, \infty)$, giving a unique $x_2 > x_{\min} > x_1$ with $h(x_2) = 0$, $h < 0$ on $(x_1, x_2)$, $h'(x_2) > 0$, and $h > 0$ on $(x_2, \infty)$. Since $\lambda(x_1, p) > 0$ by Lemma~\ref{lem:atom-zero}, KKT sufficiency certifies unique optimality of $P_{x_1, p}$ on $[0, A]$ for every $A \in [x_1, x_2]$.
+
+If $x_1$ globally maximizes $F_{\mathcal{E}}$ on $[2\mathcal{E}, \infty)$ and $A > x_2$, then $h(A) > 0$ violates KKT for $P_{x_1, p}$, forcing $C_B^{\mathrm{abs}}(A, \mathcal{E}) > I(P_{x_1, p}) = \max_{x \ge 2\mathcal{E}} F_{\mathcal{E}}(x)$. Every feasible binary law $Q$ on $[0, A]$ with $\E_Q[X] \le \mathcal{E}$ obeys $I(Q) \le \max_{x \ge 2\mathcal{E}} F_{\mathcal{E}}(x)$ (shifting the lower atom to $0$ preserves $I$ and reduces mean, and raising $p$ or the upper atom to mean $\mathcal{E}$ increases $I$), so no binary input achieves $C_B^{\mathrm{abs}}(A, \mathcal{E})$. Finally, $A \mapsto C_B^{\mathrm{abs}}(A, \mathcal{E})$ is nondecreasing on $[2\mathcal{E}, \infty)$, constant on $[x_1, x_2]$, and strictly larger for $A > x_2$, so it cannot be concave on $[2\mathcal{E}, \infty)$.
+
+\emph{Part~(2):} Differentiating $F_{\mathcal{E}}(x_1) = I(P_{x_1, \mathcal{E}/x_1})$ on $(2\mathcal{E}, \infty)$ gives
+\[
+F'_{\mathcal{E}}(x_1) = -\frac{\mathcal{E}}{x_1^2}\big(i(x_1) - i(0)\big) + \frac{\mathcal{E}}{x_1}i'(x_1) = \frac{\mathcal{E}}{x_1}\,h'_{x_1, p}(x_1).
+\]
+Since $F'_{\mathcal{E}}(2\mathcal{E}^+) = \frac{1}{2}h'_{2\mathcal{E}, 1/2}(2\mathcal{E}) > 0$ and $0 < F_{\mathcal{E}}(x_1) \le H_b(\mathcal{E}/x_1) \to 0$ as $x_1 \to \infty$, $F_{\mathcal{E}}$ attains a global maximum at some $x_1^*(\mathcal{E}) \in (2\mathcal{E}, \infty)$ with $h'_{x_1^*, p^*}(x_1^*) = 0$. The low-$\mathcal{E}$ asymptotic proof of~\eqref{eq:x1-asymp}--\eqref{eq:x2-asymp} is completed in Appendix~\ref{app:plateau}.
+\end{IEEEproof}
+
+\section{Sharp Peak-Penalty Law and Effective Computability for Model~A}\label{sec:peak-penalty}
+
+We now turn to Model~A and its peak-truncated approximation $F_R(m)$ at fixed mean $m > 0$.
+
+\begin{proposition}[Effective Peak Cutoff and Finite-Grid Computability]\label{prop:computable}
+Fix $m > 0$, set $T := 2e^2(m + 1)$ and $s := (T/2 - m)^{-1} > 0$.
+\begin{enumerate}
+  \item For every $R \ge T$,
+  \begin{equation}\label{eq:eff-cutoff}
+  0 \le C_A(m) - F_R(m) \le B_R := \ln\!\left(1 + \frac{\sqrt{5/4}\,e^{-sR}}{1 - e^{-s}}\right).
+  \end{equation}
+  \item For any integers $k \ge 2$, $N \ge 1$, and any $R > 0$, put $K := k\lceil 4R/\sqrt{k}\rceil$. Enumerate all discrete laws supported on $\{jR/N : 0 \le j \le N\}$ with at most $K$ atoms and weights in multiples of $1/N$, rescaling all support points of each positive-mean law by $\min(1, m/b)$ (where $b$ is its mean). Let $L$ be the maximum mutual information over this finite set. Then
+  \begin{equation}\label{eq:finite-grid}
+  L \le F_R(m) \le L + 10(1 + R^2)2^{-k} + \frac{(K + 1)R^2}{N},
+  \end{equation}
+  and for $R \ge T$, $L \le C_A(m) \le L + 10(1 + R^2)2^{-k} + (K + 1)R^2/N + B_R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part~(1):} Since $\E|Y| \le m + \sqrt{2/\pi} < m + 1$, comparing $q_X$ against the centered Laplace density of scale $m + 1$ yields $C_A(m) \le \ln(2e(m + 1)) - h_0$. For $R \ge T$, a uniform input on $[0, T]$ has mean $T/2$ and gives $F_R(T/2) \ge h(X) - h_0 = \ln T - h_0$ by conditioning on $Z$. Since $T = 2e^2(m + 1)$, $F_R(T/2) - F_R(m) \ge \ln T - \ln(2e(m + 1)) = 1$. By concavity of $m \mapsto F_R(m)$ with $F_R(0) = 0$, any supporting line $a + tx \ge F_R(x)$ at $m$ satisfies $a \ge 0$ and $t \ge (F_R(T/2) - F_R(m))/(T/2 - m) \ge s$.
+
+For any feasible Model~A input $X$, partition $[0, \infty)$ into core bin $B_{-1} = [0, R]$ and tail bins $B_j = (R + j, R + j + 1]$ ($j \ge 0$), and let $J$ be the bin index of $X$. Since $\E[X] \le m < \infty$, $H(J) < \infty$. Conditional on $J = -1$, $I(X; Y \mid J = -1) - t\E[X \mid J = -1] \le a$; conditional on $J = j \ge 0$, $\Var(X \mid J = j) \le 1/4$, so Gaussian maximum entropy gives $I(X; Y \mid J = j) \le \frac{1}{2}\ln(5/4) =: d$, hence $I(X; Y \mid J = j) - t\E[X \mid J = j] \le d - t(R + j)$. Revealing $J$ to the decoder and applying Gibbs' inequality $H(J) + \sum p_j s_j \le \ln\sum e^{s_j}$ gives
+\[
+I(X; Y) - tm \le H(J) + \E\big[I(X; Y \mid J) - t\E[X \mid J]\big]
+\le \ln\!\left(e^a + \sum_{j=0}^\infty e^{d - t(R + j)}\right) \le a + B_R,
+\]
+using $a \ge 0$ and $t \ge s$. Adding $tm$ yields $I(X; Y) \le F_R(m) + B_R$.
+
+\emph{Part~(2):} For any laws $P, Q$ supported on $[0, R]$, differentiating $q_P(y) = \int \varphi(y - x)\dd P(x)$ gives $i'_P(x) = x - \E_Z[\E_P[X \mid Y = x + Z]] \in [-R, R]$. Applying~\eqref{eq:div-id} in both directions gives $|I(P) - I(Q)| \le R\,\E|X - X'|$ for every coupling $(X, X')$ of $(P, Q)$.
+
+Given any feasible $P$ on $[0, R]$, partition $[0, R]$ into $M := \lceil 4R/\sqrt{k}\rceil$ equal cells of length $\ell \le \sqrt{k}/4$. On each nonempty cell, by Carath\'eodory's theorem on the moment curve $(1, x, \dots, x^{k-1})$, replace the conditional law of $P$ by a discrete law with at most $k$ atoms matching moments through degree $k - 1$; call the resulting $K$-atomic law $\tilde P$ (which preserves $\E[\tilde X] = \E[X] \le m$). For any output densities $q_1, q_2$ from $[0, R]$, $\varphi(|y| + R) \le q_j(y) \le \varphi(0)$ implies $|1 + \ln \xi| \le w(y) := 1 + y^2 + R^2$ for all $\xi$ between $q_1(y)$ and $q_2(y)$, so $|h(q_P) - h(q_{\tilde P})| \le \int w(y)|q_P(y) - q_{\tilde P}(y)|\dd y$. Expanding $\varphi(y - x)$ to degree $k - 1$ about each cell's left endpoint cancels all matched moments; by Cauchy--Schwarz and the probabilists' Hermite norm $\E[H_k(Z)^2] = k!$,
+\[
+\int_{\R} w(y)|\partial_u^k \varphi(y - u)|\dd y \le \|w(u + Z)\|_2 \sqrt{k!} \le 5(1 + R^2)\sqrt{k!} \qquad \forall u \in [0, R].
+\]
+Summing the integral Taylor remainders over the two densities costs at most
+\[
+\frac{10(1 + R^2)(\sqrt{k}/4)^k}{\sqrt{k!}} \le 10(1 + R^2)2^{-k}
+\]
+(since $k! \ge (k/e)^k$ and $\sqrt{e}/4 < 1/2$). Finally, rounding each atom location of $\tilde P$ down to the $R/N$-grid and each weight (except the leftmost) down to a multiple of $1/N$ while transferring the remainder to the leftmost atom neither increases the mean nor exceeds expected displacement $(K + 1)R/N$, giving~\eqref{eq:finite-grid}.
+\end{IEEEproof}
+
+\begin{theorem}[Sharp Peak-Penalty Law and Near-Optimal Support Bounds]\label{thm:peak-penalty}
+For every fixed $m > 0$, $C_A$ is differentiable at $m$ with $\lambda := C_A'(m) > 0$, and the unique Model~A optimizer $P^*$ has bounded support gaps and tail mass $P^*([R, \infty)) = \Theta_m(e^{-\lambda R})$. Moreover:
+\begin{enumerate}
+  \item As $R \to \infty$,
+  \begin{equation}\label{eq:sharp-penalty}
+  C_A(m) - F_R(m) = \Theta_m(e^{-\lambda R}).
+  \end{equation}
+  \item The minimum support cardinality $K_{\min}(m, \epsilon)$ of a feasible Model~A input achieving $I(Q) \ge C_A(m) - \epsilon$ satisfies
+  \begin{equation}\label{eq:support-eps}
+  \Omega_m\!\left(\ln\frac{1}{\epsilon}\right) \le K_{\min}(m, \epsilon) \le O_m\!\left(\left(\ln\frac{1}{\epsilon}\right)^{3/2}\right) \qquad (\epsilon \downarrow 0).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Existence, KKT, and differentiability):} The set of laws on $[0, \infty)$ with $\E[X] \le m$ is weakly compact by Markov tightness and lower semicontinuity of the mean. Writing $h(q_P) = \int (-\ln \rho)\dd q_P - D(q_P \,\|\, \rho)$ for the normalizing density $\rho(y) \propto e^{-\sqrt{|y|}}$ shows $P \mapsto h(q_P)$ is weakly upper semicontinuous (the cross-entropy is continuous by the uniform first-moment bound, and KL is weakly lower semicontinuous). Hence an optimizer $P^*$ exists (and is unique by strict concavity of $h(q_P)$ and injectivity of $\varphi * \cdot$). Since $C_A$ is concave and unbounded (by uniform inputs), every supergradient $\lambda$ at $m$ is strictly positive and $\E_{P^*}[X] = m$.
+
+Set $a := C_A(m) - \lambda m$ and $q := q_{P^*}$. Mixing $(1 - t)P^* + t\delta_x$ in~\eqref{eq:div-id} has output KL at most $t^2\chi^2(\phi_x \,\|\, q) < \infty$ (as $q(y) \ge P^*([0, M])\varphi(|y| + M)$ for some $M$ with $P^*([0, M]) > 0$). Dividing by $t \downarrow 0$ and integrating against $P^*$ yields
+\begin{equation}\label{eq:model-a-kkt}
+i(x; P^*) \le a + \lambda x \quad (\forall x \ge 0), \qquad i(x; P^*) = a + \lambda x \quad P^*\text{-a.s.}
+\end{equation}
+Because $C_A(m) > 0$, $\supp(P^*)$ contains at least two distinct equality points, which uniquely determine $\lambda$; hence $C_A$ is differentiable at $m$. Combining~\eqref{eq:div-id} and~\eqref{eq:model-a-kkt} gives, for every feasible $Q$,
+\begin{equation}\label{eq:kkt-gap-kl}
+C_A(m) - I(Q) \ge D(q_Q \,\|\, q).
+\end{equation}
+
+\emph{Step 2 (Upper bound $C_A(m) - F_R(m) = O_m(e^{-\lambda R})$ via signed mass restoration):} For any $u \ge 0$, let $p := P^*([u, u + 1])$. If $p > 0$, pick a KKT equality point $x \in [u, u + 1]$ and write $q \ge p\,q_{\mathrm{cond}}$ where $q_{\mathrm{cond}}$ is the output of $P^*(\cdot \mid [u, u + 1])$. By convexity of $D(\phi_x \,\|\, \cdot)$ and $D(\phi_x \,\|\, \phi_{x'}) = (x - x')^2/2 \le 1/2$, we get $a + \lambda u \le i(x; P^*) \le -\ln p + 1/2$, hence $P^*([u, u + 1]) \le e^{1/2 - a - \lambda u}$. Summing unit intervals above $R$ shows $p_R := P^*((R, \infty)) = O_m(e^{-\lambda R})$ and $b_R := \int_{(R, \infty)} x\dd P^*(x) = O_m((1 + R)e^{-\lambda R})$.
+
+Fix two disjoint bounded Borel sets $S_1, S_2 \subset [0, R_0]$ of positive $P^*$-mass with distinct conditional means $u_1 < u_2$. For $R > R_0$, define the truncated and restored measure
+\[
+Q_R := P^*(\cdot \cap [0, R]) + c_1 P^*(\cdot \mid S_1) + c_2 P^*(\cdot \mid S_2),
+\]
+where $(c_1, c_2)$ solves $c_1 + c_2 = p_R$ and $u_1 c_1 + u_2 c_2 = b_R$. Because $|c_1|, |c_2| = O_m((1 + R)e^{-\lambda R})$, $Q_R$ is a valid probability measure on $[0, R]$ with $\E_{Q_R}[X] = m$ for all sufficiently large $R$, and $Q_R \ll P^*$. Since $Q_R$ equals $0$ on $(R, \infty)$ and adds $c_j/P^*(S_j)$ to $\dd Q_R/\dd P^*$ on $S_j$,~\eqref{eq:div-id} and data processing yield
+\begin{align*}
+C_A(m) - F_R(m) \le C_A(m) - I(Q_R)
+&= D(q_{Q_R} \,\|\, q) \le D(Q_R \,\|\, P^*) \\
+&\le \chi^2(Q_R \,\|\, P^*)
+= p_R + \frac{c_1^2}{P^*(S_1)} + \frac{c_2^2}{P^*(S_2)} = O_m(e^{-\lambda R}).
+\end{align*}
+
+\emph{Step 3 (Lower bound, support gaps, and support cardinality via double smoothing):} Convolve once more with $\varphi$: let $g_Q := q_Q * \varphi = P_Q * \phi^{(2)}$, where $\phi^{(2)}(z) := (4\pi)^{-1/2}e^{-z^2/4}$. By Jensen's inequality and~\eqref{eq:model-a-kkt}, $\ln g_{P^*}(x) \ge \E[\ln q(x + Z)] = -h_0 - i(x; P^*) \ge -h_0 - a - \lambda x$, giving $g_{P^*}(x) \ge c\,e^{-\lambda x}$ for $x \ge 0$ with $c := e^{-h_0 - a} > 0$. Conversely, summing over unit intervals $[j, j + 1)$ using $P^*([j, j + 1]) \le e^{1/2 - a - \lambda j}$ yields
+\[
+e^{\lambda x} g_{P^*}(x) \le \frac{e^{1/2 - a}}{\sqrt{4\pi}}\sum_{j=0}^\infty \exp\!\left(\lambda(x - j) - \frac{(|x - j| - 1)_+^2}{4}\right) \le B < \infty \qquad \forall x \ge 0.
+\]
+Now let $Q$ be any feasible law with $\delta := C_A(m) - I(Q)$. By the Cauchy--Schwarz / weighted-$L^2$ reverse triangle inequality, $-\ln z \ge 2(1 - \sqrt{z})$, and~\eqref{eq:kkt-gap-kl},
+\begin{align*}
+\big|\sqrt{g_Q(x)} - \sqrt{g_{P^*}(x)}\big|^2
+&\le \int_{\R} \varphi(x - y)\big(\sqrt{q_Q(y)} - \sqrt{q(y)}\big)^2\dd y \\
+&\le \|\varphi\|_\infty \int_{\R} \big(\sqrt{q_Q} - \sqrt{q}\big)^2
+\le \|\varphi\|_\infty D(q_Q \,\|\, q) \le \|\varphi\|_\infty \delta.
+\end{align*}
+Thus whenever $0 \le x \le U$ and $\delta \le c\,e^{-\lambda U}/(4\|\varphi\|_\infty)$, we have $(c/4)e^{-\lambda x} \le g_Q(x) \le 4B e^{-\lambda x}$. Choose $D > 0$ fixed so large that $4B e^{-D^2/4}(e^{\lambda D} + e^{-\lambda D}) < c/4$. Every open interval $(x - D, x + D) \subseteq [0, U]$ must carry positive $Q$-mass: otherwise every point $x' \notin (x - D, x + D)$ satisfies $\phi^{(2)}(x - x') \le e^{-D^2/4}\big(\phi^{(2)}(x - D - x') + \phi^{(2)}(x + D - x')\big)$, integrating to $g_Q(x) \le e^{-D^2/4}(g_Q(x - D) + g_Q(x + D)) < (c/4)e^{-\lambda x}$, a contradiction.
+
+Taking $U = R + 2D$ for any $Q$ supported on $[0, R]$ leaves $(R, R + 2D)$ empty, forcing $C_A(m) - F_R(m) > c\,e^{-\lambda(R + 2D)}/(4\|\varphi\|_\infty) = \Omega_m(e^{-\lambda R})$, which completes~\eqref{eq:sharp-penalty}. Taking $Q = P^*$ ($\delta = 0$) bounds the contribution to $g_{P^*}(x)$ from outside $(x - D, x + D)$ by $(c/4)e^{-\lambda x}$ for all $x \ge D$, forcing $P^*((x - D, x + D)) \ge (3c/4)e^{-\lambda x}$ (since $\phi^{(2)} \le 1$); hence optimal support gaps are at most $2D$ and $P^*([R, \infty)) = \Theta_m(e^{-\lambda R})$. Finally, for any $\epsilon$-optimal $Q$, setting $U = \lambda^{-1}\ln(c/(4\|\varphi\|_\infty \epsilon))$ and packing disjoint intervals of length $2D$ in $[0, U]$ yields $K_{\min}(m, \epsilon) = \Omega_m(\ln(1/\epsilon))$, while choosing $R, k = \Theta_m(\ln(1/\epsilon))$ in Proposition~\ref{prop:computable} yields $K = k\lceil 4R/\sqrt{k}\rceil = O_m(\ln^{3/2}(1/\epsilon))$.
+\end{IEEEproof}
+
+\section{Zero-Slack Duality Upper Bounds and Practical Certificates for Model~A}\label{sec:duality}
+
+\subsection{Exact Derivative Cancellation and the Closed-Form Bound $U_1(\mathcal{E}; \delta)$}
+
+\begin{theorem}[Zero-Slack Piecewise Gaussian--Exponential Duality Bound]\label{thm:zero-slack}
+For $\delta \in \R$, $\lambda > 0$, and $w \in (0, 1)$, define the probability density
+\begin{equation}\label{eq:piecewise-R}
+R_{\delta, \lambda, w}(y) := (1 - w)\frac{\varphi(y)}{\Phi(\delta)}\mathbf{1}_{\{y < \delta\}} + w\lambda e^{-\lambda(y - \delta)}\mathbf{1}_{\{y \ge \delta\}},
+\end{equation}
+and the dual objective $g(x) := D(\phi_x \,\|\, R_{\delta, \lambda, w}) - \lambda(x - \mathcal{E})$.
+\begin{enumerate}
+  \item \emph{(Exact derivative cancellation and zero-slack supremum.)} For every $x \in \R$,
+  \begin{equation}\label{eq:g-deriv}
+  g'(x) = \Phi(\delta - x)(x - \lambda) - K\,\varphi(\delta - x), \qquad K := 1 + \ln\frac{R_{\delta, \lambda, w}(\delta^+)}{R_{\delta, \lambda, w}(\delta^-)}.
+  \end{equation}
+  Whenever $K \in [0, 1]$, $x \mapsto g'(x)/\Phi(\delta - x)$ is strictly increasing on $\R$, so
+  \begin{equation}\label{eq:zero-slack-sup}
+  C_A(\mathcal{E}) \le \sup_{x \ge 0} g(x) = \max\big(g(0),\, g_\infty\big),
+  \end{equation}
+  where $g_\infty := \lim_{x \to \infty} g(x) = -h_0 - \ln(w\lambda) + \lambda(\mathcal{E} - \delta)$.
+  \item \emph{(Single-parameter continuous-density bound.)} Let $\delta_0 \in (0, 1)$ be the unique real root of $(\delta^2 - 1)\Phi(\delta) + \delta\varphi(\delta) = 0$ ($\delta_0 \approx 0.83992368$). Setting $K = 1$ (continuity at $\delta$) and $g(0) = g_\infty$ yields, for every $\delta > \delta_0$ and every $\mathcal{E} > 0$,
+  \begin{equation}\label{eq:U1-bound}
+  C_A(\mathcal{E}) \le U_1(\mathcal{E}; \delta) := -\frac{\varphi(\delta)}{2(\delta\Phi(\delta) + \varphi(\delta))} + \ln\!\left(\Phi(\delta) + \frac{\varphi(\delta)}{\lambda(\delta)}\right) + \lambda(\delta)\mathcal{E},
+  \end{equation}
+  where $\lambda(\delta) := \frac{(\delta^2 - 1)\Phi(\delta) + \delta\varphi(\delta)}{2(\delta\Phi(\delta) + \varphi(\delta))} > 0$.
+  \item \emph{(Simultaneous high-SNR and non-asymptotic low-SNR sharpness.)} Choosing $\delta(\mathcal{E}) \downarrow \delta_0$ with $\lambda(\delta(\mathcal{E})) = 1/\mathcal{E}$ yields the exact high-SNR asymptote
+  \begin{equation}\label{eq:U1-high}
+  U_1(\mathcal{E}; \delta(\mathcal{E})) = \frac{1}{2}\ln\frac{e\mathcal{E}^2}{2\pi} + \left(\frac{\Phi(\delta_0)}{\varphi(\delta_0)} - \delta_0\right)\frac{1}{\mathcal{E}} + O\!\left(\frac{1}{\mathcal{E}^2}\right) \qquad (\mathcal{E} \to \infty).
+  \end{equation}
+  Choosing $\delta = \sqrt{2\ln(1/\mathcal{E})}$ yields, for \emph{every} $\mathcal{E} \in (0, e^{-9/2}]$, the strict non-asymptotic upper bound
+  \begin{equation}\label{eq:U1-low}
+  C_A(\mathcal{E}) \le U_1\!\left(\mathcal{E}; \sqrt{2\ln\frac{1}{\mathcal{E}}}\right) < \mathcal{E}\sqrt{\frac{1}{2}\ln\frac{1}{\mathcal{E}}} - 0.13\,\frac{\mathcal{E}}{\sqrt{2\ln(1/\mathcal{E})}},
+  \end{equation}
+  with exact expansion $\mathcal{E}\sqrt{\frac{1}{2}\ln(1/\mathcal{E})} - \big(\frac{1}{2} - \frac{1}{2\sqrt{2\pi}}\big)\frac{\mathcal{E}}{\sqrt{2\ln(1/\mathcal{E})}} + O(\mathcal{E}(\ln(1/\mathcal{E}))^{-3/2})$ as $\mathcal{E} \downarrow 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(1):} Clearly $\int_{\R} R_{\delta, \lambda, w}(y)\dd y = 1$, and $-\ln R_{\delta, \lambda, w}(y)$ grows quadratically on $y < \delta$ and linearly on $y \ge \delta$, so~\eqref{eq:duality} gives $C_A(\mathcal{E}) \le \sup_{x \ge 0} g(x)$. Put $a := \delta - x$, $c_g := -\ln(1 - w) + \ln\Phi(\delta) + \frac{1}{2}\ln(2\pi)$, and $c_e := -\ln(w\lambda) - \lambda\delta$. Using the truncated-normal moments $\E[\mathbf{1}_{Z < a}] = \Phi(a)$, $\E[Z\mathbf{1}_{Z < a}] = -\varphi(a)$, and $\E[Z^2\mathbf{1}_{Z < a}] = \Phi(a) - a\varphi(a)$, we obtain $\E[(x + Z)^2\mathbf{1}_{Z < a}] = (x^2 + 1)\Phi(a) - (x + \delta)\varphi(a)$ and $\E[(x + Z)\mathbf{1}_{Z \ge a}] = x(1 - \Phi(a)) + \varphi(a)$. Substituting into $g(x) = -h_0 + \E[-\ln R_{\delta, \lambda, w}(x + Z)] - \lambda(x - \mathcal{E})$ gives
+\[
+g(x) = g_\infty + \Phi(\delta - x)\!\left(c_g - c_e + \frac{1}{2} + \frac{x^2}{2} - \lambda x\right) + \varphi(\delta - x)\!\left(\lambda - \frac{x + \delta}{2}\right).
+\]
+Differentiating with $\frac{\dd}{\dd x}\Phi(\delta - x) = -\varphi(\delta - x)$ and $\frac{\dd}{\dd x}\varphi(\delta - x) = (\delta - x)\varphi(\delta - x)$, the $x^2/2$ and $\lambda x$ terms inside the $\varphi(\delta - x)$ coefficient cancel identically:
+\begin{align*}
+g'(x) &= \Phi(\delta - x)(x - \lambda) + \varphi(\delta - x)\!\left[-(c_g - c_e) - 1 - \frac{x^2}{2} + \lambda x + (\delta - x)\!\left(\lambda - \frac{x + \delta}{2}\right)\right] \\
+&= \Phi(\delta - x)(x - \lambda) - \left(c_g - c_e + 1 - \lambda\delta + \frac{\delta^2}{2}\right)\varphi(\delta - x),
+\end{align*}
+and $-\ln R(\delta^-) = c_g + \delta^2/2$, $-\ln R(\delta^+) = c_e + \lambda\delta$ confirm $c_g - c_e + 1 - \lambda\delta + \delta^2/2 = K$, proving~\eqref{eq:g-deriv}.
+
+Now let $r(t) := \varphi(t)/\Phi(t)$ and $m(x) := g'(x)/\Phi(\delta - x) = x - \lambda - K r(\delta - x)$. Since $Z \mid (Z < t)$ is non-degenerate with mean $-r(t)$ and second moment $1 - t r(t)$,
+\[
+1 + r'(t) = 1 - r(t)(t + r(t)) = \Var(Z \mid Z < t) > 0 \qquad \forall t \in \R,
+\]
+while $r'(t) < 0$. Hence for every $K \in [0, 1]$ and all $x \in \R$,
+\[
+m'(x) = 1 + K r'(\delta - x) = (1 - K) + K\Var(Z \mid Z < \delta - x) > 0.
+\]
+Thus $g'(x) = \Phi(\delta - x)m(x)$ changes sign at most once on $[0, \infty)$ (from negative to positive), proving~\eqref{eq:zero-slack-sup}.
+
+\emph{Part~(2):} Setting $K = 1$ (i.e.\ $w = \varphi(\delta)/(\varphi(\delta) + \lambda\Phi(\delta)) \in (0, 1)$) gives $c_g - c_e = \lambda\delta - \delta^2/2$ and
+\[
+g(0) - g_\infty = \Phi(\delta)\!\left(\frac{1}{2} + \lambda\delta - \frac{\delta^2}{2}\right) + \varphi(\delta)\!\left(\lambda - \frac{\delta}{2}\right).
+\]
+Equating $g(0) = g_\infty$ solves linearly for $\lambda = \lambda(\delta) = N(\delta)/(2D(\delta))$, where $D(\delta) := \delta\Phi(\delta) + \varphi(\delta) = \E[(\delta + Z)_+] > 0$ and $N(\delta) := (\delta^2 - 1)\Phi(\delta) + \delta\varphi(\delta)$. Since $N'(\delta) = 2\delta\Phi(\delta)$, $N$ decreases strictly on $(-\infty, 0]$ from $0$ to $-1/2$ and increases strictly on $[0, \infty)$ with $N(1) = \varphi(1) > 0$, yielding a unique root $\delta_0 \in (0, 1)$ and $\lambda(\delta) > 0$ iff $\delta > \delta_0$. Substituting $w\lambda = \lambda\varphi(\delta)/(\varphi(\delta) + \lambda\Phi(\delta))$ and the algebraic identity $\frac{\delta^2 - 1}{2} - \lambda(\delta)\delta = -\frac{\varphi(\delta)}{2D(\delta)}$ into $g_\infty$ yields~\eqref{eq:U1-bound}.
+
+\emph{Part~(3):} Since $\lambda(\delta_0) = 0$ and $\lambda'(\delta_0) = \delta_0\Phi(\delta_0)/D(\delta_0) > 0$, solving $\lambda(\delta(\mathcal{E})) = 1/\mathcal{E}$ for large $\mathcal{E}$ gives $\delta(\mathcal{E}) = \delta_0 + O(\mathcal{E}^{-1})$, and substituting into $g_\infty = -h_0 + \ln(\mathcal{E} + \Phi(\delta)/\varphi(\delta)) + 1 - \delta/\mathcal{E}$ gives~\eqref{eq:U1-high}.
+
+For low SNR, write the exact identity $\lambda(\delta) = \frac{\delta}{2} - \frac{\Phi(\delta)}{2D(\delta)}$ and set $\delta = \sqrt{2\ln(1/\mathcal{E})} \ge 3$ (i.e.\ $\mathcal{E} \le e^{-9/2}$), so $\varphi(\delta) = \mathcal{E}/\sqrt{2\pi}$. Then
+\[
+U_1(\mathcal{E}; \delta) - \frac{\delta}{2}\mathcal{E}
+= -\frac{\varphi(\delta)}{2D(\delta)} + \ln\!\left(1 + \frac{\varphi(\delta)}{\lambda(\delta)} - \bar\Phi(\delta)\right) - \frac{\Phi(\delta)}{2D(\delta)}\mathcal{E}.
+\]
+For all $\delta \ge 3$: (i) $\ln(1 + u) \le u$; (ii) $\bar\Phi(\delta) > \frac{\delta}{\delta^2 + 1}\varphi(\delta)$ (as $\frac{\dd}{\dd t}[\bar\Phi(t) - \frac{t}{t^2 + 1}\varphi(t)] = -\frac{2}{(t^2 + 1)^2}\varphi(t) < 0$); (iii) $\lambda(\delta) > \frac{\delta^2 - 1}{2\delta}$ and $D(\delta) < \frac{2\delta^2 + 1}{2\delta}$ (since $\delta\varphi(\delta) \le (2\pi e)^{-1/2} < 1/2$); and (iv) $\varphi(\delta)/\Phi(\delta) < \delta^{-2}$ (since $\delta^2\varphi(\delta) \le 9\varphi(3) < 0.04 < \Phi(3) \le \Phi(\delta)$), so $\frac{\Phi(\delta)}{2D(\delta)} > \frac{1}{2(\delta + \delta^{-2})}$. Combining (i)--(iv) yields, for all $\delta \ge 3$,
+\begin{align*}
+\frac{U_1(\mathcal{E}; \delta) - \frac{\delta}{2}\mathcal{E}}{\mathcal{E}/\delta}
+&< \frac{1}{\sqrt{2\pi}}\!\left(\frac{\delta^2(\delta^2 + 3)}{\delta^4 - 1} - \frac{\delta^2}{2\delta^2 + 1}\right) - \frac{\delta}{2(\delta + \delta^{-2})} \\
+&\le \frac{1}{\sqrt{2\pi}}\!\left(\frac{108}{80} - \frac{9}{19}\right) - \frac{27}{56} < -0.1325,
+\end{align*}
+proving~\eqref{eq:U1-low}, while taking $\delta \to \infty$ gives the exact asymptotic coefficient $-(\frac{1}{2} - \frac{1}{2\sqrt{2\pi}})$.
+\end{IEEEproof}
+
+\subsection{Shifted-Exponential Dual Tail Lemma for Arbitrary Finite-Support Certificates}
+
+Because any finite-support Blahut--Arimoto output density decays quadratically in the log-tail beyond its support, it cannot directly certify Model~A via~\eqref{eq:duality}. Guided by the exponential envelope of Theorem~\ref{thm:peak-penalty}, mixing in a tiny shifted-exponential tail reduces the unbounded dual supremum to a finite check:
+
+\begin{proposition}[Shifted-Exponential Dual Tail Lemma and Grid Supremum]\label{prop:tail-lemma}
+Let $P$ be any law on $[0, x_0]$, fix $\eta \in (0, 1)$, $0 < \mu < \lambda$, and $t_0 \ge 0$, and let $r$ be the output density of the mixture input $X' \sim (1 - \eta)P + \eta(x_0 + \mathrm{Exp}(\mu))$. Define $f(x) := D(\phi_x \,\|\, r) - \lambda x$ and $\psi(t) := \E[-\ln\Phi(t + Z)]$ (so $\psi(0) = 1$).
+\begin{enumerate}
+  \item For every $x \ge x_0 + \mu + t_0$,
+  \begin{equation}\label{eq:tail-bound}
+  f(x) \le -\ln\eta - h_0 - \ln\mu - \frac{\mu^2}{2} + \psi(t_0) + \mu(x - x_0) - \lambda x,
+  \end{equation}
+  whose right-hand side is strictly decreasing in $x$. Hence for every $X_1 \ge x_0 + \mu + t_0$ and $m > 0$,
+  $C_A(m) \le \lambda m + \max\big(\sup_{x \in [0, X_1]} f(x),\, \mathrm{RHS}_{\eqref{eq:tail-bound}}(X_1)\big)$.
+  \item For every $x \in \R$, $f''(x) = 1 - \E[\Var(X' \mid Y' = x + Z)] \le 1$. Consequently, on every cell $[x_i, x_i + h] \subset [0, X_1]$,
+  \[
+  f(x_i + t) \le \min\big(Q_1(t),\, Q_2(t)\big) \qquad \forall t \in [0, h],
+  \]
+  where $Q_1(t) := f(x_i) + f'(x_i)t + t^2/2$ and $Q_2(t) := f(x_{i+1}) - f'(x_{i+1})(h - t) + (h - t)^2/2$, so $\max_{[x_i, x_{i+1}]} f$ is bounded above by evaluating $Q_1, Q_2$ at $t \in \{0, h\}$ and at the unique root $t^*$ of the affine equation $Q_1(t) = Q_2(t)$ when $t^* \in (0, h)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part~(1):} The exponentially modified Gaussian output density of $x_0 + \mathrm{Exp}(\mu)$ is $r_e(y) = \mu e^{-\mu(y - x_0) + \mu^2/2}\Phi(y - x_0 - \mu)$. Since $r \ge \eta r_e$,
+\[
+D(\phi_x \,\|\, r) \le -\ln\eta - h_0 - \E[\ln r_e(x + Z)]
+= -\ln\eta - h_0 - \ln\mu + \mu(x - x_0) - \frac{\mu^2}{2} + \psi(x - x_0 - \mu).
+\]
+Since $-\ln\Phi$ is decreasing, $\psi(x - x_0 - \mu) \le \psi(t_0)$ for $x \ge x_0 + \mu + t_0$, proving~\eqref{eq:tail-bound} (and $\psi(0) = \E[-\ln U] = 1$ since $\Phi(Z) \sim \mathrm{Unif}(0, 1)$). Since $\mu < \lambda$, the right-hand side decreases in $x$, and~\eqref{eq:duality} yields the bound on $C_A(m)$.
+
+\emph{Part~(2):} For any Gaussian mixture $r = P_{X'} * \varphi$, Tweedie's identity gives $(\ln r)''(y) = -1 + \Var(X' \mid Y' = y)$, so $f''(x) = 1 - \E[\Var(X' \mid Y' = x + Z)] \le 1$. Integrating $f'' \le 1$ twice from $x_i$ and $x_{i+1}$ yields $f(x_i + t) \le \min(Q_1(t), Q_2(t))$, and $Q_1 - Q_2$ is affine because both quadratics share leading coefficient $1/2$.
+\end{IEEEproof}
+
+\section{Numerical Phase Diagram and Moderate-SNR Benchmarks}\label{sec:numerics}
+
+To illustrate Theorems~\ref{thm:model-b-binary}--\ref{thm:zero-slack} and Proposition~\ref{prop:tail-lemma}, we summarize high-accuracy double-precision evaluations (distinct from the analytic theorems above; supplementary code reproduces all tables).
+
+\subsection{Model~B Binary Phase Diagram and Tricritical Point}
+
+For Model~B, numerically tracing the unconstrained binary maximizer $x_1^*(\mathcal{E})$ and the KKT curvature sign reveals that $F_{\mathcal{E}}$ is unimodal on $(2\mathcal{E}, \infty)$ across all tested $\mathcal{E} > 0$, and the peak-inactive binary plateau of Theorem~\ref{thm:plateau} persists throughout $0 < \mathcal{E} < \mathcal{E}_c \approx 0.09161$. At the tricritical point $(\mathcal{E}_c, A_c, \alpha_c) \approx (0.09161, 3.61581, 0.02534)$, $h''_{x_1^*, p^*}(x_1^*) = 0$ and the plateau shrinks to a single point $x_1^* = x_2 = A_c$; for $\mathcal{E} > \mathcal{E}_c$, the third atom is born strictly inside $(0, A^*)$ rather than at the peak boundary $x_2 > x_1^*$ (Table~\ref{tab:model-b}).
+
+\begin{table}[!t]
+\centering
+\caption{Numerical Model~B Binary Phase Diagram ($\sigma = 1$, Capacity in Nats)}
+\label{tab:model-b}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}r l r r r r@{}}
+\toprule
+$\mathcal{E}$ & \textbf{Transition Regime} & $x_1^*$ or $A^*$ & $x_2$ or $x_{\mathrm{birth}}$ & $\alpha$ at transition & $C_B$ (nats) \\
+\midrule
+$0.0001$ & Peak-inactive plateau & $4.99349$ & $7.76209$ & $[1.29, 2.00]\times 10^{-5}$ & $0.000200$ \\
+$0.0050$ & Peak-inactive plateau & $4.18265$ & $5.73538$ & $[0.87, 1.20]\times 10^{-3}$ & $0.007571$ \\
+$0.0200$ & Peak-inactive plateau & $3.89042$ & $4.82656$ & $[4.14, 5.14]\times 10^{-3}$ & $0.026145$ \\
+$0.0500$ & Peak-inactive plateau & $3.71362$ & $4.13108$ & $[1.21, 1.35]\times 10^{-2}$ & $0.057720$ \\
+$0.0800$ & Peak-inactive plateau & $3.63570$ & $3.73553$ & $[2.14, 2.20]\times 10^{-2}$ & $0.085576$ \\
+$0.0916$ & Tricritical ($\mathcal{E}_c$) & $3.61581$ & $3.61581$ & $0.02534$ & $0.095674$ \\
+$0.2000$ & Interior birth & $3.51078$ & $3.19346$ & $0.05697$ & $0.177885$ \\
+$0.5000$ & Interior birth & $3.40688$ & $2.63699$ & $0.14676$ & $0.341606$ \\
+$1.0000$ & Interior birth & $3.35016$ & $2.13708$ & $0.29849$ & $0.501393$ \\
+$1.6659$ & Symmetric ($\alpha = 1/2$) & $3.33185$ & $1.66593$ & $0.50000$ & $0.570976$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model~A Moderate-SNR Bounds and Empirical Peak Penalty}
+
+Table~\ref{tab:model-a} compares the closed-form zero-slack upper bound $U_1(\mathcal{E}) := \inf_{\delta > \delta_0} U_1(\mathcal{E}; \delta)$ of Theorem~\ref{thm:zero-slack} against the classical closed-form bounds of~\cite[Thm.~14, eqs.~(46), (48)]{LapidothMoserWigger2009} and the numerical dual brackets obtained by combining Blahut--Arimoto with Proposition~\ref{prop:tail-lemma}. Across $\mathcal{E} \in \{0.5, 1, 2, 4\}$, the single-parameter closed-form bound $U_1(\mathcal{E})$ lies within $0.0037$--$0.0051$ bits of capacity (compared to $0.107$--$0.229$ bits for~\cite[(48)]{LapidothMoserWigger2009} and a $0.56$--$0.82$-bit lower-to-upper closed-form gap), while the shifted-exponential dual certificate closes the numerical bracket to $\le 6 \times 10^{-5}$ bits.
+
+\begin{table}[!t]
+\centering
+\caption{Model~A Moderate-SNR Capacity Comparison in Bits ($\sigma = 1$)}
+\label{tab:model-a}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+$\mathcal{E}$ & LMW LB~\cite{LapidothMoserWigger2009} & Num.\ Bracket (Prop.~\ref{prop:tail-lemma}) & $U_1(\mathcal{E})$ (Thm.~\ref{thm:zero-slack}) & $U_1 - C_A$ & LMW UB~\cite{LapidothMoserWigger2009} & $\delta^*$ \\
+\midrule
+$0.5$ & $0.0741$ & $[0.529728, 0.529767]$ & $0.534410$ & $\le 0.00468$ & $0.6368$ & $1.6442$ \\
+$1.0$ & $0.2593$ & $[0.859959, 0.859994]$ & $0.865051$ & $\le 0.00509$ & $1.0189$ & $1.4267$ \\
+$2.0$ & $0.7245$ & $[1.331279, 1.331337]$ & $1.336046$ & $\le 0.00477$ & $1.5492$ & $1.2378$ \\
+$4.0$ & $1.4929$ & $[1.952320, 1.952378]$ & $1.956099$ & $\le 0.00378$ & $2.1816$ & $1.0892$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, evaluating the peak penalty $C_A(1) - F_R(1)$ at $m = 1$ (where $\lambda = C_A'(1) \approx 0.39745$ nats per unit intensity) across $R \in \{4, 6, 8, 10, 12, 14, 16, 18\}$ yields $e^{\lambda R}(C_A(1) - F_R(1)) \approx 0.497, 0.382, 0.340, 0.319, 0.309, 0.303, 0.300, 0.300$ bits, confirming the sharp exponential decay $\Theta_m(e^{-\lambda R})$ of Theorem~\ref{thm:peak-penalty} with prefactor $\approx 0.30$ bits at $m = 1$.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We have established four complementary exact results for the free-space optical intensity channel: a universal $\sech^2$-curvature binary-optimality threshold $A_{\mathrm{conv}} > \sqrt{2\pi}$ for Model~B; a peak-inactive binary plateau theorem demonstrating zero peak-boundary mass and non-concavity in $A$ at small mean intensity; a sharp two-sided exponential peak-penalty law $C_A(m) - F_R(m) = \Theta_m(e^{-C_A'(m) R})$ with support-gap and support-cardinality bounds for Model~A; and a zero-slack piecewise Gaussian--exponential duality upper bound $U_1(\mathcal{E}; \delta)$ that is simultaneously asymptotically exact at high SNR, non-asymptotically sharper than the leading low-SNR law, and accurate to $0.005$ bits at moderate SNR. Open problems remaining include closing the gap between $\Omega_m(\ln(1/\epsilon))$ and $O_m(\ln^{3/2}(1/\epsilon))$ in~\eqref{eq:support-eps}, determining the exact asymmetric Model~B support-size growth law as $A \to \infty$, and proving analytically the uniqueness of the tricritical point $\mathcal{E}_c$.
+
+\appendices
+
+\section{Low-$\mathcal{E}$ Asymptotic Proof of Theorem~\ref{thm:plateau}(2)}\label{app:plateau}
+
+We complete the proof of~\eqref{eq:x1-asymp}--\eqref{eq:x2-asymp} as $\mathcal{E} \downarrow 0$. Let $x_1^* = x_1^*(\mathcal{E}) \in (2\mathcal{E}, \infty)$ be any global maximizer of $F_{\mathcal{E}}$, with $p^* = \mathcal{E}/x_1^*$ and $h'_{x_1^*, p^*}(x_1^*) = 0$.
+
+\emph{Step 1 ($x_1^* \to \infty$):} For any $x_1 \le M$, the Gaussian second-moment bound gives $F_{\mathcal{E}}(x_1) \le \frac{1}{2}\ln(1 + \Var(X)) \le \frac{1}{2}\E[X^2] = \frac{1}{2}\mathcal{E} x_1 \le \frac{M}{2}\mathcal{E}$. Conversely, evaluating $F_{\mathcal{E}}$ at $s := \sqrt{2\ln(1/\mathcal{E})}$ ($p_s = \mathcal{E}/s$) using $\ln(1 + e^{sv}) = sv_+ + \ln(1 + e^{-s|v|})$ yields $F_{\mathcal{E}}(s) = \mathcal{E}\sqrt{\frac{1}{2}\ln(1/\mathcal{E})}(1 - o(1)) \gg \frac{M}{2}\mathcal{E}$. Hence $x_1^*(\mathcal{E}) \to \infty$ and $p^* \to 0$.
+
+\emph{Step 2 (Sharp stationarity estimates):} Put $d := x_1^* - c = \frac{x_1^*}{2} - \frac{1}{x_1^*}\ln\frac{1 - p^*}{p^*}$. We bound the three pieces of $i'(x_1^*) = \lambda = (i(x_1^*) - i(0))/x_1^*$:
+\begin{enumerate}
+  \item Since $q_{x_1^*, p^*}(y) \ge (1 - p^*)\varphi(y)$, $0 \le i(0) \le -\ln(1 - p^*)$.
+  \item Using $\ln(1 + e^{x_1^* v}) = x_1^* v_+ + \ln(1 + e^{-x_1^*|v|})$ and $\varphi(z) \le (2\pi)^{-1/2}$,
+  \[
+  \E[u(x_1^* + Z)] = \ln(1 - p^*) + x_1^*\,\E[(d + Z)_+] + \varepsilon_1,
+  \qquad 0 < \varepsilon_1 \le \frac{\pi^2}{6\sqrt{2\pi}\,x_1^*},
+  \]
+  giving $\lambda = \frac{x_1^*}{2} - \E[(d + Z)_+] - (\ln(1 - p^*) + i(0) + \varepsilon_1)/x_1^*$.
+  \item Since $\sigma(-x_1^* v) - \mathbf{1}_{\{v \le 0\}}$ is odd and equals $(1 + e^{x_1^* v})^{-1}$ on $(0, \infty)$, and $|\varphi(v - d) - \varphi(v + d)| \le 2v/\sqrt{2\pi e}$,
+  \[
+  \big|i'(x_1^*) - x_1^*\Phi(-d)\big|
+  = \left|x_1^*\int_0^\infty \frac{\varphi(v - d) - \varphi(v + d)}{1 + e^{x_1^* v}}\dd v\right|
+  \le \frac{\pi^2}{6\sqrt{2\pi e}\,x_1^*}.
+  \]
+\end{enumerate}
+Equating $i'(x_1^*) = \lambda$ and using $\frac{1}{2} - \Phi(-d) = \Phi(d) - \frac{1}{2}$ yields
+\begin{equation}\label{eq:stat-d}
+x_1^*\!\left(\Phi(d) - \frac{1}{2}\right) = \E[(d + Z)_+] + R_{\mathcal{E}},
+\qquad R_{\mathcal{E}} = O\!\left(\frac{1}{x_1^*}\right).
+\end{equation}
+Recall $\E[(d + Z)_+] = \varphi(d) + d\Phi(d) > 0$. If $d \le 0$, the left-hand side of~\eqref{eq:stat-d} is $\le 0$ while for $d \in (-1, 0]$ the right-hand side is $\ge \E[(-1 + Z)_+] - o(1) > 0$, and for $d \le -1$ the left-hand side diverges to $-\infty$ while the right-hand side is $\ge -O(1/x_1^*)$. If $d \ge 1$, since $c = x_1^* - d > x_1^*/2$,
+\[
+x_1^*\!\left(\Phi(d) - \frac{1}{2}\right) - \big(\varphi(d) + d\Phi(d)\big)
+= c\Phi(d) - \frac{x_1^*}{2} - \varphi(d) > \frac{x_1^*}{2}(2\Phi(1) - 1) - \frac{1}{\sqrt{2\pi}} \to +\infty.
+\]
+Hence $d \in (0, 1)$ for all small $\mathcal{E}$. Using $\Phi(d) - \frac{1}{2} \ge \varphi(1)d$ forces $d = O(1/x_1^*)$. Expanding $\Phi(d) - \frac{1}{2} = \frac{d}{\sqrt{2\pi}} + O(d^3)$ and $\E[(d + Z)_+] = \frac{1}{\sqrt{2\pi}} + \frac{d}{2} + O(d^2)$ in~\eqref{eq:stat-d} gives $x_1^* d = 1 + O(1/x_1^*)$. Since $x_1^* d = \frac{(x_1^*)^2}{2} - \ln(x_1^*/\mathcal{E}) + O(p^*)$, bootstrapping yields~\eqref{eq:x1-asymp}.
+
+\emph{Step 3 (Curvature divergence and plateau upper endpoint $x_2$):} Substituting $u = \frac{x_1^*}{2}(d + z)$ into~\eqref{eq:h-dd}, using $|\varphi(t) - \varphi(0)| \le t^2/(2\sqrt{2\pi})$ and $\int_{\R}\sech^2(u)\dd u = 2$, yields
+\[
+h''_{x_1^*, p^*}(x_1^*) = 1 - \frac{x_1^*}{2}\int_{\R} \sech^2(u)\,\varphi\!\left(\frac{2u}{x_1^*} - d\right)\dd u
+= 1 - \frac{x_1^*}{\sqrt{2\pi}} + O\!\left(\frac{1}{x_1^*}\right) \to -\infty,
+\]
+proving~\eqref{eq:hdd-asymp}. Finally, for $x = x_1^* + \Delta$ with $\Delta \in [\frac{1}{2}x_1^*, 2x_1^*]$, set $s := x - c = \Delta + d \ge \frac{1}{2}x_1^*$. Splitting $\E[\ln(1 + e^{-x_1^*(s + Z)})]$ on $\{Z > -s/2\}$ versus $\{Z \le -s/2\}$ shows this remainder is $O(e^{-(x_1^*)^2/8})$, whence
+\[
+i(x_1^* + \Delta) = \frac{(x_1^* + \Delta)^2}{2} - \ln(1 - p^*) - x_1^*(\Delta + d) + O(e^{-(x_1^*)^2/8})
+= \frac{\Delta^2}{2} + \frac{(x_1^*)^2}{2} - 1 + O\!\left(\frac{1}{x_1^*}\right).
+\]
+Using $\lambda = \frac{x_1^*}{2} - \frac{1}{\sqrt{2\pi}} + O(1/x_1^*)$ and $i(0) = O(p^*)$ gives, uniformly on $\Delta \in [\frac{1}{2}x_1^*, 2x_1^*]$,
+\[
+h_{x_1^*, p^*}(x_1^* + \Delta)
+= \frac{1}{2}\!\left[\Delta^2 - \left(x_1^* - \frac{2}{\sqrt{2\pi}}\right)\Delta + \frac{2x_1^*}{\sqrt{2\pi}}\right] + O(1).
+\]
+Evaluating at $\Delta_\pm := x_1^* - \frac{4}{\sqrt{2\pi}} \pm \frac{C}{x_1^*}$ (for a sufficiently large constant $C > 0$) changes sign from negative to positive, so uniqueness of $x_2 > x_1^*$ in Theorem~\ref{thm:plateau}(1) yields~\eqref{eq:x2-asymp}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were validated by
+independent analytical audits and numerical cross-checks by independent AI referee agents; no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
