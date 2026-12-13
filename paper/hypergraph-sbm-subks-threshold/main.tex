@@ -79,7 +79,7 @@ Above the KS threshold ($K > 1$), polynomial-time spectral algorithms based on n
 
 For ordinary graphs ($d = 2$), the landscape is extensively understood. When $q = 2$, Mossel, Neeman, and Sly~\cite{MosselNeemanSly15,MosselNeemanSly18} proved that the information-theoretic threshold coincides identically with the KS threshold $K = 1$. For multi-community graphs, Banks, Moore, Neeman, and Netrapalli~\cite{BanksMooreNeemanNetrapalli16} used second-moment and mutual-information arguments to prove that weak recovery is possible strictly below the KS threshold for all $q \ge 5$ (and Abbe and Sandon~\cite{AbbeSandon18} established achievability above KS for general block models).
 
-For hypergraphs ($d \ge 3$), nearly all rigorous information-theoretic results to date have focused on the binary symmetric case $q = 2$. Gu and Polyanskiy~\cite{GuPolyanskiy23} established via broadcasting on hypertrees that the KS threshold is information-theoretically tight for $(d = 3, q = 2)$, $(d = 4, q = 2)$, and all $d \ge 5, q = 2$ with signal-to-degree ratio $\lambda := s/c \ge 1/5$. Gu and Pandey~\cite{GuPandey24} proved that for $q = 2$ in the large-degree limit, KS remains tight for $d \in \{3, 4, 5, 6\}$, whereas a sub-KS phase opens at $d \ge 7$ via an edge-count divergence bound $L > \log 2$. Recently, Gu~\cite{Gu26} extended exact binary hypertree reconstruction thresholds to all $(d = 5, q = 2)$ and broad $(d = 6, q = 2)$ regimes. On the structural side, Mossel, Sly, and Sohn~\cite{MosselSlySohn25} established general equivalence principles connecting weak recovery, hypothesis testing, and mutual information in stochastic block models and planted factor graphs.
+For hypergraphs ($d \ge 3$), nearly all rigorous information-theoretic results to date have focused on the binary symmetric case $q = 2$. Gu and Polyanskiy~\cite{GuPolyanskiy23} established via broadcasting on hypertrees that the KS threshold is information-theoretically tight for $(d = 3, q = 2)$, $(d = 4, q = 2)$, and all $d \ge 5, q = 2$ with signal-to-degree ratio $\lambda := s/c \ge 1/5$. Gu and Pandey~\cite{GuPandey24} proved that for $q = 2$ in the large-degree limit, KS remains tight for $d \in \{3, 4, 5, 6\}$, whereas a sub-KS phase opens at $d \ge 7$ via an edge-count divergence bound $L > \log 2$ (and non-tightness regimes also occur at $d \ge 5$). Recently, Gu~\cite{Gu26} established exact binary hypertree reconstruction and two-community weak-recovery thresholds across broader parameter regimes via channel-comparison and computer-assisted population-dynamics methods. On the structural side, Mossel, Sly, and Sohn~\cite{MosselSlySohn25} established general equivalence principles connecting weak recovery, hypothesis testing, and mutual information in stochastic block models and planted factor graphs.
 
 \begin{table}[!t]
 \centering
@@ -92,12 +92,12 @@ For hypergraphs ($d \ge 3$), nearly all rigorous information-theoretic results t
 $d$ & Prior Sub-KS Results & Component Entropy & Isolate Reservoir \\
     &                      & $L > (1-\kappa)\log q$ (Thm.~\ref{thm:component}) & $L + \Hloc > \log q$ (Thms.~\ref{thm:reservoir}--\ref{thm:certified}) \\
 \midrule
-$2$ & $q \ge 5$~\cite{BanksMooreNeemanNetrapalli16}; $q = 2$ KS-tight~\cite{MosselNeemanSly15} & $q \ge 9$ & --- (see Section~\ref{sec:discussion}) \\
+$2$ & $q \ge 5$~\cite{BanksMooreNeemanNetrapalli16}; $q = 2$ KS-tight~\cite{MosselNeemanSly15} & $q \ge 11$ (large $c$) & --- (see Section~\ref{sec:discussion}) \\
 $3$ & $q = 2$ KS-tight~\cite{GuPolyanskiy23} & $q \ge 5$ ($s=15, b=436$) & $\bm{q \ge 4}$ ($K_0 = 0.996 < 1$) \\
 $4$ & $q = 2$ KS-tight~\cite{GuPolyanskiy23} & $q \ge 4$ ($s=6, b=103$) & $\bm{q \ge 3}$ ($s=25, b=1851$; $K_0 = 0.95$) \\
-$5$ & $q = 2$ KS-tight~\cite{Gu26} & $q \ge 3$ ($s=7, b=190$) & $q \ge 3$ \\
+$5$ & $q = 2$ large-$c$ KS-tight~\cite{GuPandey24} & $q \ge 3$ ($s=7, b=190$) & $q \ge 3$ \\
 $6$ & $q = 2$ large-$c$ KS-tight~\cite{GuPandey24} & $q \ge 3$ ($s=4, b=77$) & $q \ge 3$ \\
-$7$ & $q \ge 2$~\cite{GuPandey24} ($L > \log 2$) & $q \ge 2$ ($s=41, b=10046$) & $q \ge 2$ ($K_0$ reduced from $0.924$ to $< 0.89$) \\
+$7$ & $q \ge 2$~\cite{GuPandey24} ($L > \log 2$) & $q \ge 2$ ($s=41, b=10046$) & $q \ge 2$ (strictly lowers $K_0 < 0.924$) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -218,13 +218,13 @@ For any fixed integer cutoff $J \ge 1$, conditioning on $\mathcal{M}$ gives
 \[
 \frac{1}{n} H(\sigma \mid H) \ge \frac{1}{n} H(\sigma \mid H, \mathcal{M}) = \frac{1}{n}\sum_{j \ge 1} \E\!\left[\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!}\right] \ge \sum_{j=1}^J \E\!\left[\frac{1}{n}\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!}\right].
 \]
-By Stirling's approximation, $\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!} = m_j H(m_{1,j}/m_j, \dots, m_{q,j}/m_j) + O(q\log(n+1))$ whenever $m_j \ge 1$. Using~\eqref{eq:comp-conv} and bounded convergence (each summand is bounded in $[0, \log q]$), the $j$-th expectation converges to $\frac{\Prob(T = j)}{j}\log q$. Letting $J \to \infty$ gives $\liminf_{n \to \infty} n^{-1} H(\sigma \mid H) \ge \log q \sum_{j \ge 1} \Prob(T = j)/j$. Conversely, denoting by $C(H) = \sum_{j \ge 1} m_j$ the total number of connected components of $H$, we have $H(\sigma \mid H) \le \E[C(H)]\log q$ and $C(H) \le \sum_{j=1}^J m_j + n/(J+1)$ for every $J \ge 1$. Taking expectations, using $\E[m_j]/n \to \Prob(T=j)/j$, and letting $J \to \infty$ gives $\limsup_{n\to\infty} n^{-1} H(\sigma \mid H) \le \log q \sum_{j \ge 1} \Prob(T = j)/j$.
+By Stirling's approximation, $\log\frac{m_j!}{\prod_{r=1}^q m_{r,j}!} = m_j H(m_{1,j}/m_j, \dots, m_{q,j}/m_j) + O(q\log(n+1))$ whenever $m_j \ge 1$. Using~\eqref{eq:comp-conv} and bounded convergence (each summand is bounded in $[0, \log q]$; when $\Prob(T = j) = 0$, the summand is at most $(m_j/n)\log q \xrightarrow{\Prob} 0$), the $j$-th expectation converges to $\frac{\Prob(T = j)}{j}\log q$. Letting $J \to \infty$ gives $\liminf_{n \to \infty} n^{-1} H(\sigma \mid H) \ge \log q \sum_{j \ge 1} \Prob(T = j)/j$. Conversely, denoting by $C(H) = \sum_{j \ge 1} m_j$ the total number of connected components of $H$, we have $H(\sigma \mid H) \le \E[C(H)]\log q$ and $C(H) \le \sum_{j=1}^J m_j + n/(J+1)$ for every $J \ge 1$. Taking expectations, using $\E[m_j]/n \to \Prob(T=j)/j$, and letting $J \to \infty$ gives $\limsup_{n\to\infty} n^{-1} H(\sigma \mid H) \le \log q \sum_{j \ge 1} \Prob(T = j)/j$.
 
 To evaluate the progeny sum, define the generating function $F(z) := \E[z^T \1_{T < \infty}]$ for $z \in [0, 1]$. Conditioning on the $\Pois(s)$ hyperedges at the root gives the functional equation
 \begin{equation}\label{eq:F-eq}
 F(z) = z \exp\!\bigl(s(F(z)^k - 1)\bigr), \qquad z \in [0, 1].
 \end{equation}
-As $z$ increases from $0$ to $1$, $F(z)$ increases strictly and smoothly from $0$ to $F(1) = u$. Rearranging~\eqref{eq:F-eq} as $\log z = \log x + s(1 - x^k)$ where $x = F(z) \in (0, u)$, and recalling from~\eqref{eq:ks-uk} that $\frac{d}{dx}(\log x + s(1 - x^k)) = \frac{1}{x}(1 - ks x^k) > 0$ throughout $(0, u)$, the change of variables $x = F(z)$ yields
+As $z$ increases from $0$ to $1$, $F(z)$ increases strictly and smoothly from $0$ to $F(1) = u$. Rearranging~\eqref{eq:F-eq} as $\log z = \log x + s(1 - x^k)$ where $x = F(z) \in (0, u)$, and recalling from the discussion preceding~\eqref{eq:ks-uk} that $\frac{d}{dx}(\log x + s(1 - x^k)) = \frac{1}{x}(1 - ks x^k) > 0$ throughout $(0, u)$ for every $s > 0$ (whether $ks \le 1$ or $ks > 1$), the change of variables $x = F(z)$ yields
 \begin{equation}\label{eq:progeny-integral}
 \begin{aligned}
 \sum_{j \ge 1} \frac{\Prob(T = j)}{j}
@@ -386,7 +386,7 @@ In particular,~\eqref{eq:component-crit} holds whenever $\gamma(s, d)\log q > \f
 \end{equation}
 \item \emph{(Sharp large-$q$ recovery threshold.)} Fix $d \ge 3$ and $b > 0$. The set of recoverable $s > 0$ at $a = b + q^k s$ is an upward-closed interval, and as $q \to \infty$,
 \begin{equation}\label{eq:s-star-asymp}
-\frac{1}{k} \le s^*(d, q, b) \le \frac{1}{k} + \frac{C_{d,b} + o(1)}{(\log q)^{1/3}}, \qquad C_{d,b} := \left(\frac{3 k^2 (b + 1/k)}{2 d}\, h\!\left(\frac{1}{k b + 1}\right)\right)^{1/3}\!.
+\frac{1}{k} \le s^*(d, q, b) \le \frac{1}{k} + \frac{C_{d,b} + o(1)}{(\log q)^{1/3}}, \qquad C_{d,b} := \left(\frac{3 (b + 1/k)}{2 d k}\, h\!\left(\frac{1}{k b + 1}\right)\right)^{1/3}\!.
 \end{equation}
 Consequently, for every fixed $s > 1/k$ and $b > ks^2 - s$ (so that $K = ks^2/(b+s) < 1$), weak recovery holds strictly below the Kesten--Stigum threshold for all sufficiently large $q$.
 \end{enumerate}
@@ -431,7 +431,7 @@ The lower bound $s^*(d, q, b) \ge 1/k$ is Proposition~\ref{prop:union}(3). For t
 \begin{equation}\label{eq:gamma-asymp}
 \gamma\!\left(\frac{1 + \epsilon}{k}, d\right) = \frac{2 \epsilon^3}{3 k^2} + O(\epsilon^4).
 \end{equation}
-Meanwhile, as $\epsilon \downarrow 0$, $\frac{c}{d} h(s/c) = \frac{b + 1/k}{d} h\bigl(\frac{1}{kb + 1}\bigr) + O(\epsilon)$. Setting $\epsilon = (C_{d,b} + \eta)(\log q)^{-1/3}$ for any fixed $\eta > 0$ gives $\gamma\log q > \frac{c}{d} h(s/c)$ for all sufficiently large $q$, proving~\eqref{eq:s-star-asymp}.
+Meanwhile, as $\epsilon \downarrow 0$, $\frac{c}{d} h(s/c) = \frac{b + 1/k}{d} h\bigl(\frac{1}{kb + 1}\bigr) + O(\epsilon)$. Setting $\epsilon = (k C_{d,b} + \eta)(\log q)^{-1/3}$ for any fixed $\eta > 0$ gives $\gamma\log q > \frac{c}{d} h(s/c)$ for all sufficiently large $q$ at $s = \frac{1}{k} + \frac{\epsilon}{k} = \frac{1}{k} + (C_{d,b} + \eta/k)(\log q)^{-1/3}$, proving~\eqref{eq:s-star-asymp}.
 \end{IEEEproof}
 
 As an elementary finite-parameter illustration of the simplified inequality $\gamma\log q > \frac{c}{d}h(s/c)$ in Theorem~\ref{thm:component}(1), at $(d = 3, q = 64, s = 2, b = 7)$ we have $K = 8/9 < 1$, $e^{-2} \le u < 1/4$ by direct evaluation of~\eqref{eq:extinct}, $\kappa > 5/48$, and $64^{3\gamma} > 128 > \exp(9 h(2/9))$ since $9^9 = 387{,}420{,}489 < 421{,}654{,}016 = 512 \cdot 7^7$. However, dropping the loose relaxation~\eqref{eq:dL-lower} and optimizing the exact criterion~\eqref{eq:component-crit} over $(s, b)$ dramatically lowers the required community count $q$, as we now prove.
@@ -484,7 +484,7 @@ Dividing by $d$ gives the first limit in~\eqref{eq:L-lim}. For $\kappa(s, d)$, r
 Since $q \mapsto \frac{q^{d-1} - 1}{2d(d-1)} - \log q$ has positive derivative $\frac{q^{d-2}}{2d} - \frac{1}{q} = \frac{q^{d-1} - 2d}{2dq} > 0$ for all $q \ge q_{\min}(d)$ and $d \ge 3$ (checking $5^2 > 6$, $4^3 > 8$, $3^4 > 10$, $3^5 > 12$, $2^6 > 14$), condition~\eqref{eq:L-lim-crit} holds for all $q \ge q_{\min}(d)$.
 \end{IEEEproof}
 
-Table~\ref{tab:component-witnesses} lists explicit integer sub-KS witnesses certifying $L > (1-\kappa)\log q$ at $q = q_{\min}(d)$ for each $d \in \{3, 4, 5, 6, 7\}$, together with the limiting sub-KS ratio $K_0^{\lim} := \frac{2d(d-1)\log q}{q^{d-1}-1}$. Notably, numerical sweeps over $s \in (1/k, 10^5]$ along $K = 1$ indicate that $L < (1-\kappa)\log q$ holds throughout $K \le 1$ at $q = q_{\min}(d) - 1$; breaking past $q_{\min}(3) = 5$ and $q_{\min}(4) = 4$ therefore requires strictly improving upon the data-processing lower bound $H(\sigma \mid G) \ge H(\sigma \mid H)$.
+Table~\ref{tab:component-witnesses} lists explicit integer sub-KS witnesses certifying $L > (1-\kappa)\log q$ at $q = q_{\min}(d)$ for each $d \in \{3, 4, 5, 6, 7\}$, together with the limiting divergence $\Llim(1)$ and $\log q_{\min}$ (whose ratio gives the limiting sub-KS threshold $K_0^{\lim} := \frac{2d(d-1)\log q}{q^{d-1}-1}$). Notably, numerical sweeps over $s \in (1/k, 10^5]$ along $K = 1$ indicate that $L < (1-\kappa)\log q$ holds throughout $K \le 1$ at $q = q_{\min}(d) - 1$; breaking past $q_{\min}(3) = 5$ and $q_{\min}(4) = 4$ therefore requires strictly improving upon the data-processing lower bound $H(\sigma \mid G) \ge H(\sigma \mid H)$.
 
 \begin{table}[!t]
 \centering
@@ -519,7 +519,7 @@ For any profile vector $\tau = (\tau_1, \dots, \tau_q) \in \Z_{\ge 0}^q$, define
 \begin{equation}\label{eq:local-boltzmann}
 Z(\tau) := \sum_{j=1}^q \left(\frac{a}{b}\right)^{\tau_j}, \qquad p(r \mid \tau) := \frac{(a/b)^{\tau_r}}{Z(\tau)}, \qquad r \in [q].
 \end{equation}
-Let $U = (U_1, \dots, U_n) \stackrel{\mathrm{i.i.d.}}{\sim} \Unif[0, 1]$ be auxiliary randomness independent of $(\sigma, H, B)$. We call a subset $S = S(G, U) \subseteq [n]$ a \emph{local $(G, U)$-measurable independent set} of radius $\ell \ge 1$ if: (i) no hyperedge of $G$ contains two vertices of $S$; and (ii) for every $v \in [n]$, the indicator $\1_{v \in S}$ is an isomorphism-invariant measurable function of the labeled radius-$\ell$ ball $(B_G(v, \ell), U_{B_G(v, \ell)})$ around $v$ in $G$. Let $\mathcal{T}_c$ denote the limiting rooted Poisson-$c$ Galton--Watson $d$-uniform hypertree with i.i.d.\ $\Unif[0, 1]$ vertex marks and downward broadcast labels (where each incident hyperedge at the root is independently monochromatic of the root's color with probability $pa/c$, monochromatic of another color $j$ with probability $pb/c$, and heterochromatic with probability $(1 - qp)b/c$, and each child independently initiates an unlabeled Poisson-$c$ subtree). Write $M = (M_1, \dots, M_q)$ for the root's monochromatic-other-$k$ edge profile on $\mathcal{T}_c$, and let $\rho_S(\tau) := \Prob_{\mathcal{T}_c}(v_{\mathrm{root}} \in S,\; M = \tau)$.
+Let $U = (U_1, \dots, U_n) \stackrel{\mathrm{i.i.d.}}{\sim} \Unif[0, 1]$ be auxiliary randomness independent of $(\sigma, H, B)$. We call a subset $S = S(G, U) \subseteq [n]$ a \emph{local $(G, U)$-measurable independent set} of radius $\ell \ge 1$ if: (i) no hyperedge of $G$ contains two vertices of $S$; and (ii) for every $v \in [n]$, the indicator $\1_{v \in S}$ is an isomorphism-invariant measurable function of the labeled radius-$\ell$ ball $(B_G(v, \ell), U_{B_G(v, \ell)})$ around $v$ in $G$. Let $\mathcal{T}_c$ denote the limiting rooted Poisson-$c$ Galton--Watson $d$-uniform hypertree with i.i.d.\ $\Unif[0, 1]$ vertex marks and downward broadcast labels (where the other $k$ vertices of each incident hyperedge at the root are independently all of the root's color with probability $pa/c$, all of a specific color $j \ne \sigma_{v_{\mathrm{root}}}$ with probability $pb/c$, and non-monochromatic with probability $(1 - qp)b/c$, and each child independently initiates an unlabeled Poisson-$c$ subtree). Write $M = (M_1, \dots, M_q)$ for the root's monochromatic-other-$k$ edge profile on $\mathcal{T}_c$, and let $\rho_S(\tau) := \Prob_{\mathcal{T}_c}(v_{\mathrm{root}} \in S,\; M = \tau)$.
 
 \begin{theorem}[Independent-Set Refinement of Signal-Component Entropy]\label{thm:is}
 Fix $d \ge 3$, $q \ge 2$, and $a > b > 0$, and let $S = S(G, U)$ be any local $(G, U)$-measurable independent set of finite radius $\ell \ge 1$. Then
@@ -530,7 +530,7 @@ where
 \begin{equation}\label{eq:delta-is}
 \DeltaIS(d, q, a, b; S) := \sum_{\tau \in \Z_{\ge 0}^q} \rho_S(\tau)\!\left(H\bigl(p(\cdot \mid \tau)\bigr) - \frac{q}{Z(\tau)}\log q\right) \ge 0,
 \end{equation}
-with $H(p(\cdot \mid \tau)) > \frac{q}{Z(\tau)}\log q$ strictly for every $\tau \ne 0$. In particular, choosing the radius-$1$ degree-priority rule $v \in S \iff \deg_G(v) \ge 1$ and $(\deg_G(v), U_v) < (\deg_G(w), U_w)$ lexicographically for every neighbor $w$ of $v$ in $G$, and retaining only degree-$1$ vertices yields the explicit closed-form strict improvement
+with $H(p(\cdot \mid \tau)) > \frac{q}{Z(\tau)}\log q$ strictly for every $\tau \ne 0$. In particular, choosing the radius-$2$ degree-priority rule $v \in S \iff \deg_G(v) \ge 1$ and $(\deg_G(v), U_v) < (\deg_G(w), U_w)$ lexicographically for every neighbor $w$ of $v$ in $G$, and retaining only the unit-profile ($\sum_r \tau_r = 1$) degree-$1$ terms in~\eqref{eq:delta-is} yields the explicit closed-form strict improvement
 \begin{equation}\label{eq:delta-is-1}
 \begin{aligned}
 \DeltaIS^{(1)}(d, q, a, b)
@@ -633,7 +633,7 @@ For any two distinct vertices $v \ne w$, the number of $d$-subsets containing bo
 \end{equation}
 In particular, the event $E_n := \{|I(G)| \ge m_n\}$ satisfies $\Prob(E_n) \to 1$.
 
-Using auxiliary randomness $U \perp (\sigma, G)$, let $R = R(G, U)$ be a uniformly random $m_n$-element subset of $I(G)$ on $E_n$, and $R := \emptyset$ on $E_n^c$. Let $\bm{n} := (n_1(\sigma), \dots, n_q(\sigma))$ denote the class-size vector of $\sigma$. For any fixed realization $(G = g, U = u, \bm{n} = \nu)$, the subset $R = R(g, u)$ is deterministic. Enumerating $[n] \setminus R = \{v_1, \dots, v_M\}$ and applying the chain rule followed by conditioning reduces entropy gives
+Using auxiliary i.i.d.\ vertex marks $U = (U_1, \dots, U_n) \sim \Unif[0, 1]^n$ independent of $(\sigma, G)$, let $R = R(G, U)$ select the $m_n$ vertices of $I(G)$ with smallest marks $U_w$ on $E_n$ (a uniformly random $m_n$-element subset of $I(G)$, preserving vertex exchangeability of $(G, U, \sigma)$), and set $R := \emptyset$ on $E_n^c$. Let $\bm{n} := (n_1(\sigma), \dots, n_q(\sigma))$ denote the class-size vector of $\sigma$. For any fixed realization $(G = g, U = u, \bm{n} = \nu)$, the subset $R = R(g, u)$ is deterministic. Enumerating $[n] \setminus R = \{v_1, \dots, v_M\}$ and applying the chain rule followed by conditioning reduces entropy gives
 \begin{align*}
 H(\sigma \mid G = g, U = u, \bm{n} = \nu) &\ge H(\sigma_{[n]\setminus R} \mid G = g, U = u, \bm{n} = \nu) \\
 &= \sum_{j=1}^M H(\sigma_{v_j} \mid G = g, U = u, \bm{n} = \nu, \sigma_{v_1}, \dots, \sigma_{v_{j-1}}) \\
@@ -787,7 +787,7 @@ All numerical checks—including independent verification of the progeny integra
 
 Theorem~\ref{thm:certified} demonstrates that higher-order hypergraph interactions lower the community count required for a sub-Kesten--Stigum statistical--computational gap: whereas graphs ($d = 2$) exhibit a sub-KS phase starting at $q = 5$~\cite{BanksMooreNeemanNetrapalli16}, $3$-uniform hypergraphs already admit weak recovery strictly below KS at $q = 4$, and $4$-uniform hypergraphs already do so at $q = 3$. At the same time, the lower block of Table~\ref{tab:certified} provides both a sanity check and a sharp diagnostic of the limits of our framework:
 \begin{enumerate}
-\item \emph{Consistency with KS-tightness theorems:} At $(d = 2, q = 4)$ and $(d \in \{4, 5, 6\}, q = 2)$, where KS-tightness is either established~\cite{GuPolyanskiy23,GuPandey24,Gu26} or conjectured, $\Llim + \Hgauss - \log q$ is strictly negative (ranging from $-0.081$ to $-0.169$).
+\item \emph{Consistency with KS-tightness theorems:} At $(d = 2, q = 4)$ and $(d \in \{4, 5, 6\}, q = 2)$, where large-degree KS-tightness is either established~\cite{GuPolyanskiy23,GuPandey24,Gu26} or conjectured, $\Llim + \Hgauss - \log q$ is strictly negative (ranging from $-0.081$ to $-0.169$).
 \item \emph{Why single-vertex conditioning misses $(d = 2, q = 5)$ and $(d = 3, q = 3)$:} At $(d = 2, q = 5)$ (where sub-KS recovery holds~\cite{BanksMooreNeemanNetrapalli16}), $\Llim + \Hgauss(2, 5; 1) - \log 5 \approx -0.167 < 0$; similarly at $(d = 3, q = 3)$, $\Llim + \Hgauss(3, 3; 1) - \log 3 \approx -0.133 < 0$. The precise information-theoretic obstruction is that the chain-rule step $H(\sigma_v \mid G, \sigma_{v_1}, \dots, \sigma_{v_{j-1}}) \ge H(\sigma_v \mid G, \sigma_{[n]\setminus(R \cup \{v\})})$ reveals \emph{all} remaining labels in the hypergraph. Consequently, vertex $v$ observes the full-information Gaussian channel with signal-to-noise ratio $\mu = K_0 q^{d-1}/(d-1)$, rather than the smaller self-consistent belief-propagation effective signal-to-noise ratio governing the true Bethe free energy. Conditioning on full neighborhoods underestimates $n^{-1} H(\sigma \mid G)$ by precisely the gap between the full-revelation single-site entropy and the replica-symmetric cavity entropy.
 \item \emph{Complementarity of $\DeltaIS$ and $\Hloc$:} In the sparse near-percolation regime ($ks \approx 1$), the bound $\kappa(s, d)\log q + \DeltaIS$ dominates $\Hloc$ because $\kappa(s, d) \approx 1 - (k/d)s$ captures macroscopic ambiguity across disconnected signal components, whereas at moderate-to-large degree $\kappa \to 0$ and $\DeltaIS = O(1/c) \to 0$ while $\Hloc \to \Hgauss > 0$. Moreover, along the near-zero-noise boundary $b = ks^2 - s \downarrow 0$ ($\epsilon = ks - 1 \downarrow 0$),
 \begin{align*}
