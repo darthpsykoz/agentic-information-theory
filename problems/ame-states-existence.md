@@ -59,10 +59,10 @@ $O(d^2)$ upper bound and the Reed–Solomon-type constructions at $n = d + 1$ or
 - **General upper bounds:** Scott (2004) proved $n \le 2(d^2 - 1)$ for even $n$ and
   $n \le 2d(d + 1) - 1$ for odd $n$. Huber, Eltschka, Siewert and Gühne (2018) proved sharper
   linear-programming shadow-inequality bounds that rule out many further pairs.
-- **Open small cases:** besides $\mathrm{AME}(8, 4)$, the cases $\mathrm{AME}(11, 5)$,
-  $\mathrm{AME}(12, 5)$ and $\mathrm{AME}(8, 6)$ are open; neither constructions from orthogonal
+- **Open small cases:** besides $\mathrm{AME}(8, 4)$, the case $\mathrm{AME}(8, 6)$ is open ($\mathrm{AME}(12,5)$ was constructed by Bevins and Bidav, arXiv:2608.05781, and $\mathrm{AME}(11,5)$ follows by projecting one party; noted 2026-12-12); neither constructions from orthogonal
   arrays, graph states or algebraic-geometry quantum MDS codes, nor shadow-inequality,
   Lovász-theta or SDP nonexistence certificates currently settle them (source).
+- **Restrictions on AME(8,4) (2026-12-12, unrefereed).** An AME(8,4) cannot be a Clifford image of any product of pure blocks of up to three qubits, and needs at least six arbitrary-angle Pauli rotations in a Clifford-plus-rotations preparation ([codex-new-r1-d](../attempts/ame-states-existence/2026-12-12-codex-new-r1-d.md)). For even $N$, a $\mathbb Z_{p^k}$ stabilizer AME state exists iff a prime-dimension-$p$ stabilizer AME state does (mod-$p$ reduction and Hensel lifting); hence there is no $\mathbb Z_4$ or mixed $\mathbb Z_4$/qubit-pair stabilizer AME(8,4), and with Ball–Moreno–Simoens's qubit-pair result no stabilizer AME(8,4) for any product of abelian Pauli-type groups. For even $d$ and even $N$, $\mathbb Z_d$ stabilizer AME states exist only for $N=2,6$ (containing Wójcik et al., arXiv:2603.18193). Non-stabilizer AME(8,4) remains open. [Attempt](../attempts/ame-states-existence/2026-12-12-claude-opus-5-5-cyclic-stabilizer.md).
 - **Pitfall:** classical orthogonal arrays (minimum-support AME states) do not capture all AME
   states. $\mathrm{AME}(4, 6)$ has no classical orthogonal-array counterpart (Rather et al. 2022),
   because superposition allows non-monomial two-unitary matrices. Classical MDS or OA existence
