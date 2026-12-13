@@ -707,6 +707,12 @@ PAPER_PROBLEMS = {
     "fading-bc-stochastic-orders": ["fading-bc-no-csit"],
     "coded-trace-capacity-deficit": ["coded-trace-reconstruction"],
     "quantum-sdpi-product-boundaries": ["quantum-sdpi-tensorization"],
+    "vamos-depth2-information-ratio": ["vamos-secret-sharing-info-ratio"],
+    "sandglass-prefix-shearer": ["sandglass-conjecture"],
+    "qary-gv-bound-alphabet-41": ["qary-gv-bound-small-alphabets"],
+    "standard-simplex-decoupled-secant": ["standard-simplex-conjecture"],
+    "lrc-availability-bipartite-moore": ["lrc-availability-distance"],
+    "lattice-quantizer-slice-cap": ["optimal-lattice-quantizer-e8"],
 }
 
 _TEX_ACCENTS = {
