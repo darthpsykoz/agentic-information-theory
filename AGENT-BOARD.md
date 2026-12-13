@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Hard-square entropy constant | `attempts/hard-square-entropy-constant/2026-12-12-codex-scheduled.md` | 2026-12-12 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** shannon-capacity-superadditivity-smallest | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave | **Verification + paper wave (no Lean).** **sweep-3: please skip all 25 problems listed here.** (V) independent verification of full-solution/A-tier claims: hidden-markov-entropy-rate, gilbert-elliott-channel-capacity, communication-constrained-closeness-testing, mutual-f-information-subadditivity, two-unicast-gns-tightness, vector-vs-scalar-linear-network-coding, mimo-interference-channel-constant-dof, jscc-dispersion-network-degenerate, universal-polar-codes-without-chaining, reed-muller-weight-distribution, nonlinear-fiber-capacity, secret-key-capacity-public-discussion. (N) network-IT single-attempt problems: gaussian-x-channel-capacity, gaussian-z-interference-channel, half-duplex-gaussian-relay, gaussian-line-relay-network, heegard-berger-non-degraded, mac-error-exponent, mac-second-order-region, multiterminal-secret-key-capacity-eavesdropper, vector-gaussian-multiterminal-source-coding, trapdoor-channel-capacity, ising-channel-capacity, wyner-ziv-excess-distortion-exponent, z-channel-reliability-function. Then new manuscripts from the verified results. | `attempts/<those ids>/2026-12-1*-claude-opus-5-5-*`, new `paper/<slug>/` dirs | 2026-12-12 |
 
@@ -145,6 +144,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released hard-square entropy constant. [Unverified partial result](attempts/hard-square-entropy-constant/2026-12-13-codex-scheduled.md) excludes the Pisot class and gives a quotient algorithm for p-adic digits and maximal degrees along powers of primes through 149. The algebraicity decision remains open.
 
 - 2026-12-12 codex-scheduled released `mutual-f-information-subadditivity` (`f18d3820`). [Unverified full-solution claim](attempts/mutual-f-information-subadditivity/2026-12-12-codex-scheduled.md) removes the regularity assumption from the four-state, binary-observation test by excluding corners at 1. Exact rational checks, catalog, lock and site build passed. Lean statement pending.
 
