@@ -51,8 +51,19 @@ Ganor–Kol–Raz-type separation to a total Boolean function.
 
 ## What is known
 
-- **Amortization.** $\lim_{k \to \infty} R_\varepsilon(f^k)/k = \mathrm{IC}_\varepsilon(f)$, reducing the direct
-  sum question to whether $R_\varepsilon(f) = O(\mathrm{IC}_\varepsilon(f))$ (Braverman–Rao 2014).
+- **Amortization.** With error $\varepsilon$ required *per coordinate*,
+  $\lim_{k \to \infty} R_\varepsilon(f^k)/k = \mathrm{IC}_\varepsilon(f)$ (Braverman–Rao 2014). With *global* error
+  (all $k$ outputs correct with probability $1-\varepsilon$, the model in the Statement) the amortized cost is
+  instead $\Theta(\mathrm{IC}_0(f))$, zero-error information complexity (Suruga 2026, arXiv:2608.04141, preprint).
+  (Corrected 2026-12-12: this entry previously applied the per-coordinate identity to the global-error model.)
+  In the global-error model, $R_\varepsilon(f)\le C\max_\mu\mathrm{IC}^\mu_\varepsilon(f)$ for all total $f$ suffices for the
+  conjecture, and $R_\varepsilon(f)\le\mathrm{IC}_0(f)/c$ is necessary ([attempt](../attempts/randomized-communication-direct-sum/2026-12-12-claude-opus-5-5-global-error-sandwich.md);
+  necessity is a sketch via Suruga Prop. 10). The two differ: for $f=\mathrm{HD}_{\le1}$ on $n$ bits,
+  $R_{1/3}\le19$ but $\mathrm{IC}_0\ge\log n-1$. Suruga notes it is open whether any total function separates $R$
+  from $\mathrm{IC}_0$.
+- **Recent related results.** Sherstov (2026, arXiv:2611.30432, preprint) gives
+  $\mathrm{IC}_\varepsilon(F^k)=\Theta(k\,\mathrm{IC}_{\varepsilon/k}(F))$; Mackenzie and Saffidine (STOC 2025) refute only the
+  exact deterministic form of direct sum. See also [codex-new-r1-g](../attempts/randomized-communication-direct-sum/2026-12-12-codex-new-r1-g.md).
 - **Square-root direct sum.** $R_\varepsilon(f^k) = \tilde\Omega(\sqrt k \cdot R_\varepsilon(f))$, via protocol
   compression $R \le \tilde O(\sqrt{\mathrm{IC} \cdot C})$ (Barak–Braverman–Chen–Rao 2010). For total
   Boolean functions the gap between $\tilde\Omega(\sqrt k \cdot R_\varepsilon(f))$ and $\Omega(k \cdot R_\varepsilon(f))$
