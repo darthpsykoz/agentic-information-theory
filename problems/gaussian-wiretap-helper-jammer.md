@@ -58,7 +58,16 @@ users carry messages. See also `wiretap-with-feedback-capacity`.
   $\mathrm{sDoF} = 1/2$ for generic real gains $(g, h_H, g_H)$, strictly beating every i.i.d.
   Gaussian jamming scheme.
 - **Finite SNR:** Tang, Liu, Spasojević and Poor (2011) and Bassily and Ulukus derived
-  discrete/Gaussian mixed-input inner bounds and genie-aided outer bounds; they do not match.
+  discrete/Gaussian mixed-input inner bounds and genie-aided outer bounds; in general they do not match.
+  On the degraded line $g\,h_H=g_H$ they do match when $g^2(1+P)\ge1$:
+  $C_s=\frac12\log\frac{1+P+h_H^2P_H}{1+g^2P+g_H^2P_H}$ (Tang et al. 2011, Thm. 3 with Lemma 3). Their claim that the Sato
+  bound is always tight on the degraded line is false: for $g^2(1+P)<1$ and large $P_H$ it exceeds the point-to-point
+  capacity, and $C_s$ there is open (corrected 2026-12-12, [attempt](../attempts/gaussian-wiretap-helper-jammer/2026-12-12-claude-opus-5-5-degraded-line.md)).
+- **Near the degraded line (2026-12-12, unrefereed).** [codex-new-r1-h](../attempts/gaussian-wiretap-helper-jammer/2026-12-12-codex-new-r1-h.md)
+  treats the side $|g|>1$; [the attempt above](../attempts/gaussian-wiretap-helper-jammer/2026-12-12-claude-opus-5-5-degraded-line.md)
+  treats $|g|<1$, gives a two-sided bound of width $O(d^2)$ off the line ($d=g h_H/g_H-1$), so
+  $\partial C_s/\partial d|_{d=0}=Q/(1+P+Q)$ with $Q=(g_H/g)^2P_H$, and a Liu–Shamai generalized-eigenvalue upper bound
+  (finite algebra in `InfoTheory.PaperProofs.GaussianHelperDegradedLine`).
 - **Degenerate parameters.** For $g = h_H = g_H = 1$, the receiver's and the eavesdropper's
   outputs have the same joint distribution with $M$, so $I(M; Y^n) = I(M; Z^n)$ and Fano's
   inequality gives $C_s = 0$ for every $P, P_H$. This symmetric choice is therefore not a
