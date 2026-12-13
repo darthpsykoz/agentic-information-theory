@@ -41,7 +41,13 @@ automorphisms, which rules out the symmetric constructions one would try first.
 - **Automorphism group.** A series of algebraic and computational papers (Conway–Pless 1982;
   Borello; Feulner–Nebe 2012; Yankov) restricted the automorphism group of any such code to order
   at most $5$. Baek and Kim (arXiv:2612.10610, December 2026, unrefereed) rule out the remaining
-  odd and larger symmetries, giving $|\mathrm{Aut}(C)| \le 2$.
+  odd and larger symmetries, giving $|\mathrm{Aut}(C)| \le 2$; that paper notes independent preprints by Tomar and by
+  McGuire on the same cases.
+- **Fourth-moment method (2026-12-12, unrefereed).** [codex-new-r1-h](../attempts/extremal-self-dual-72-code/2026-12-12-codex-new-r1-h.md)
+  bounds a fourth-moment quantity $T_4\in[7{,}629{,}528{,}979{,}440,\ 7{,}861{,}612{,}716{,}144]$. [A follow-up](../attempts/extremal-self-dual-72-code/2026-12-12-claude-opus-5-5-moment-saturation.md)
+  confirms it and shows in exact arithmetic that both endpoints are attained by feasible points of the same moment
+  program, so only new constraints can shrink it; a random-block model puts $T_4\approx7.6457\times10^{12}$, inside the
+  interval, so this method is unlikely to rule out the code.
 - **Lattice analogue.** Nebe (2012) constructed an extremal even unimodular lattice
   $\Gamma_{72}$ in dimension $72$.
 - **Pitfall.** Nebe's lattice $\Gamma_{72}$ does not yield a binary $[72, 36, 16]$ code via
