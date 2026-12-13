@@ -88,7 +88,10 @@ Understanding precisely when global KL contraction matches local $\chi^2$ contra
     - for a channel with identical rows, both constants equal `0`;
     - for the noiseless source, the Nair ribbon is exactly `p = q` (the Bonami–Beckner region with `ρ = 1`);
     - the noiseless source satisfies all the hypotheses of `Statement` and its conclusion.
-- Not certified: `s_KL(Unif, BSC(p)) = (1-2p)²` for `0 < p < 1/2`, and the general inequality `s_{χ²} ≤ s_KL`.
+  - `s_KL(Unif, BSC(p)) = (1-2p)²` for every `p ∈ [0,1]` (Ahlswede–Gács; `sdpiKLAt_bsc_uniform`), hence `s_KL = s_{χ²}` there (`sdpiKLAt_eq_chiSq_bsc_uniform`);
+  - the general inequality `s_{χ²}(Q, W) ≤ s_KL(Q, W)` for every finite `Q`, `W`, with no full-support hypothesis (`sdpiChiSqAt_le_sdpiKLAt`, via the tilt `Q + t(P−Q)` and the local expansion of KL).
+  Both were added by deliquidate (PR #32, 2026-12-13; `attempts/sdpi-kl-vs-chisq-equality/2026-12-13-deliquidate.md`).
+- Not certified: the channel-level equality `η_KL = η_{χ²}`, and the DSBS ribbon for `0 < p < 1/2`.
 
 ## References
 
