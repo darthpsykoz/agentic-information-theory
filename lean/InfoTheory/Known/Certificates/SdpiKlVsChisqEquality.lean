@@ -40,9 +40,18 @@ Certified here, about the exact objects of `Statement` (no junk values):
 * **`statement_false : ¬ Statement`.** The catalog statement (a catalog formulation, not a
   published conjecture; see the problem file's provenance note) is refuted by `(exQ, exW)`.
 
-Not certified: `s_KL(Unif, BSC(p)) = (1 - 2p)²` for `0 < p < 1/2` (Ahlswede–Gács; the series
-`gSym_hasSum` gives it termwise, but it is not stated here), the general inequality
-`s_{χ²} ≤ s_KL`, the channel-level equality `η_KL = η_{χ²}`, and the DSBS ribbon for
+* **`sdpiKLAt_bsc_uniform` — `s_KL(Unif, BSC(p)) = (1 - 2p)²` for all `p ∈ [0, 1]`**
+  (Ahlswede–Gács), via the termwise series comparison `gSym_mul_le`
+  (`g(a t) ≤ a² g(t)` for `|a|, |t| ≤ 1`, endpoints by continuity of `gSym`)
+  and tilted inputs `boolTilt` for sharpness; hence
+  `sdpiKLAt_eq_chiSq_bsc_uniform : s_KL = s_χ²` at uniform input.
+
+* **`sdpiChiSqAt_le_sdpiKLAt` — the general inequality `s_{χ²}(Q, W) ≤ s_KL(Q, W)`**
+  for every finite `Q`, `W` (no full-support hypothesis), via the tilt
+  `P_t = Q + t(P − Q)` and the sharp local expansion
+  `D(P_t ‖ Q) = t²/(2 log 2) · χ²(P ‖ Q) + O(t³)`.
+
+Not certified: the channel-level equality `η_KL = η_{χ²}` and the DSBS ribbon for
 `0 < p < 1/2`.
 -/
 
@@ -1403,5 +1412,709 @@ theorem sdpiKLAt_ex : sdpiKLAt exQ exW = 9 / 100 := le_antisymm sdpiKLAt_ex_le s
     note): the reversible source `(exQ, exW)` has two-sided equality `s_KL = s_{χ²} = 9/100`, but
     its hypercontractivity ribbon misses `(p, q) = (127/100, 4)`. -/
 theorem statement_false : ¬ Statement := not_statement_of_sdpiKLAt_ex_le sdpiKLAt_ex_le
+
+/-! ### Regression: `BSC(p)` with uniform input, `s_KL = (1 - 2p)²` -/
+
+theorem gSym_even (w : ℝ) : gSym (-w) = gSym w := by unfold gSym; ring
+
+theorem gSym_continuous : Continuous gSym := by
+  unfold gSym
+  exact (Real.continuous_mul_log.comp (continuous_const.add continuous_id)).add
+    (Real.continuous_mul_log.comp (continuous_const.sub continuous_id))
+
+theorem gSym_mul_le_of_lt {a t : ℝ} (ha : |a| ≤ 1) (ht : |t| < 1) :
+    gSym (a * t) ≤ a ^ 2 * gSym t := by
+  have hat : |a * t| < 1 := by
+    rw [abs_mul]
+    exact lt_of_le_of_lt (mul_le_of_le_one_left (abs_nonneg t) ha) ht
+  have h2 := gSym_hasSum hat
+  have h3 := (gSym_hasSum ht).mul_left (a ^ 2)
+  refine hasSum_le (fun k => ?_) h2 h3
+  have hterm := gSym_term_nonneg t k
+  have ha2 : a ^ 2 ≤ 1 := by
+    rw [sq_le_one_iff_abs_le_one]; exact ha
+  have hak : (a ^ 2) ^ k ≤ 1 := pow_le_one₀ (sq_nonneg a) ha2
+  have e : (a * t) ^ (2 * k + 2) / ((2 * k + 1) * (k + 1)) =
+      (a ^ 2) ^ k * (a ^ 2 * (t ^ (2 * k + 2) / ((2 * k + 1) * (k + 1)))) := by
+    rw [mul_pow, show a ^ (2 * k + 2) = (a ^ 2) ^ k * a ^ 2 by
+      rw [pow_add, pow_mul]]
+    ring
+  rw [e]
+  exact mul_le_of_le_one_left (mul_nonneg (sq_nonneg a) hterm) hak
+
+theorem gSym_mul_le {a t : ℝ} (ha : |a| ≤ 1) (ht : |t| ≤ 1) :
+    gSym (a * t) ≤ a ^ 2 * gSym t := by
+  rcases lt_or_eq_of_le ht with h | h
+  · exact gSym_mul_le_of_lt ha h
+  · -- |t| = 1: extend from the interior by continuity
+    have hcont1 : Continuous fun s : ℝ => gSym (a * s) :=
+      gSym_continuous.comp (continuous_const.mul continuous_id)
+    have hcont2 : Continuous fun s : ℝ => a ^ 2 * gSym s :=
+      continuous_const.mul gSym_continuous
+    rcases (abs_eq (by norm_num : (0:ℝ) ≤ 1)).1 h with rfl | rfl
+    · refine le_of_tendsto_of_tendsto (hcont1.continuousWithinAt (s := Set.Iio 1))
+        (hcont2.continuousWithinAt (s := Set.Iio 1)) ?_
+      filter_upwards [self_mem_nhdsWithin,
+        eventually_nhdsWithin_of_eventually_nhds (Ioi_mem_nhds (show (-1:ℝ) < 1 by norm_num))]
+        with s hs1 hs2
+      exact gSym_mul_le_of_lt ha (abs_lt.2 ⟨hs2, hs1⟩)
+    · refine le_of_tendsto_of_tendsto (hcont1.continuousWithinAt (s := Set.Ioi (-1)))
+        (hcont2.continuousWithinAt (s := Set.Ioi (-1))) ?_
+      filter_upwards [self_mem_nhdsWithin,
+        eventually_nhdsWithin_of_eventually_nhds (Iio_mem_nhds (show (-1:ℝ) < 1 by norm_num))]
+        with s hs1 hs2
+      exact gSym_mul_le_of_lt ha (abs_lt.2 ⟨hs1, hs2⟩)
+
+theorem kl_bool_uniform (P : ProbDist Bool) :
+    klDivergence P ProbDist.uniform =
+      gSym (P.pmf true - P.pmf false) / (2 * Real.log 2) := by
+  have hs := P.sum_one
+  simp only [Fintype.sum_bool] at hs
+  have hu : ∀ x, (ProbDist.uniform : ProbDist Bool).pmf x = 1 / 2 := by
+    intro x; simp [ProbDist.uniform]
+  set t := P.pmf true - P.pmf false with htdef
+  have ht : P.pmf true = (1 + t) / 2 := by rw [htdef]; linarith
+  have hf : P.pmf false = (1 - t) / 2 := by rw [htdef]; linarith
+  unfold klDivergence
+  rw [Fintype.sum_bool, hu, hu]
+  by_cases h1 : P.pmf true ≤ 0
+  · have hpt : P.pmf true = 0 := le_antisymm h1 (P.nonneg true)
+    have hpf : P.pmf false = 1 := by linarith
+    have ht1 : t = -1 := by rw [htdef, hpt, hpf]; norm_num
+    rw [ite_eq_left h1, ite_eq_right (by rw [hpf]; norm_num), hpf, ht1]
+    unfold gSym log2
+    norm_num
+  · by_cases h2 : P.pmf false ≤ 0
+    · have hpf : P.pmf false = 0 := le_antisymm h2 (P.nonneg false)
+      have hpt : P.pmf true = 1 := by linarith
+      have ht1 : t = 1 := by rw [htdef, hpt, hpf]; norm_num
+      rw [ite_eq_right h1, ite_eq_left h2, hpt, ht1]
+      unfold gSym log2
+      norm_num
+    · rw [ite_eq_right h1, ite_eq_right h2]
+      have e1 : P.pmf true / (1 / 2) = 1 + t := by rw [ht]; ring
+      have e2 : P.pmf false / (1 / 2) = 1 - t := by rw [hf]; ring
+      rw [e1, e2, ht, hf]
+      unfold gSym log2
+      ring
+
+theorem bsc_out_uniform (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (y : Bool) :
+    ((bsc p h0 h1).joint ProbDist.uniform).snd.pmf y = ProbDist.uniform.pmf y := by
+  have hu : ∀ x, (ProbDist.uniform : ProbDist Bool).pmf x = 1 / 2 := by
+    intro x; simp [ProbDist.uniform]
+  rw [out_pmf, Fintype.sum_bool, hu, hu, hu]
+  cases y <;> simp only [bsc] <;> norm_num <;> ring
+
+theorem bsc_out_bias (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (P : ProbDist Bool) :
+    ((bsc p h0 h1).joint P).snd.pmf true - ((bsc p h0 h1).joint P).snd.pmf false =
+      (1 - 2 * p) * (P.pmf true - P.pmf false) := by
+  have hT : ((bsc p h0 h1).joint P).snd.pmf true =
+      P.pmf true * (1 - p) + P.pmf false * p := by
+    rw [out_pmf, Fintype.sum_bool]; simp only [bsc]; norm_num
+  have hF : ((bsc p h0 h1).joint P).snd.pmf false =
+      P.pmf false * (1 - p) + P.pmf true * p := by
+    rw [out_pmf, Fintype.sum_bool]; simp only [bsc]; norm_num; ring
+  rw [hT, hF]; ring
+
+/-- Global KL contraction for BSC(p) at uniform input. -/
+theorem kl_bsc_uniform_le (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) (P : ProbDist Bool) :
+    klDivergence ((bsc p h0 h1).joint P).snd ((bsc p h0 h1).joint ProbDist.uniform).snd ≤
+      (1 - 2 * p) ^ 2 * klDivergence P ProbDist.uniform := by
+  rw [kl_congr (fun _ => rfl) (bsc_out_uniform p h0 h1), kl_bool_uniform, kl_bool_uniform,
+    bsc_out_bias]
+  have hs := P.sum_one
+  simp only [Fintype.sum_bool] at hs
+  have ht : |P.pmf true - P.pmf false| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> linarith [P.nonneg true, P.nonneg false]
+  have ha : |(1 : ℝ) - 2 * p| ≤ 1 := by rw [abs_le]; constructor <;> linarith
+  have h := gSym_mul_le ha ht
+  have hl2 : (0:ℝ) < 2 * Real.log 2 := by positivity
+  rw [div_le_iff₀ hl2]
+  calc gSym ((1 - 2 * p) * (P.pmf true - P.pmf false))
+      ≤ (1 - 2 * p) ^ 2 * gSym (P.pmf true - P.pmf false) := h
+    _ = (1 - 2 * p) ^ 2 * (gSym (P.pmf true - P.pmf false) / (2 * Real.log 2)) *
+          (2 * Real.log 2) := by field_simp
+
+/-- Tilted Bool input with bias `z`: `P(true) = (1+z)/2`, `P(false) = (1-z)/2`. -/
+noncomputable def boolTilt (z : ℝ) (h0 : 0 ≤ z) (h1 : z ≤ 1) : ProbDist Bool :=
+  ProbDist.bernoulli ((1 + z) / 2) (by linarith) (by linarith)
+
+theorem boolTilt_bias (z : ℝ) (h0 : 0 ≤ z) (h1 : z ≤ 1) :
+    (boolTilt z h0 h1).pmf true - (boolTilt z h0 h1).pmf false = z := by
+  simp [boolTilt, ProbDist.bernoulli]; ring
+
+theorem gSym_pos_of_mem {z : ℝ} (h0 : 0 < z) (h1 : z ≤ 1 / 10) : 0 < gSym z := by
+  have gA := abs_le.1 (gSym_near z h0 (by linarith))
+  have hE : z ^ 3 / (1 - z) ≤ 10 / 9 * z ^ 3 := by
+    rw [div_le_iff₀ (by linarith)]; nlinarith [pow_pos h0 3]
+  nlinarith [pow_pos h0 3]
+
+theorem kl_boolTilt (z : ℝ) (h0 : 0 ≤ z) (h1 : z ≤ 1) :
+    klDivergence (boolTilt z h0 h1) ProbDist.uniform = gSym z / (2 * Real.log 2) := by
+  rw [kl_bool_uniform, boolTilt_bias]
+
+theorem ratio_boolTilt_ge (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1)
+    {z : ℝ} (hz0 : 0 < z) (hz1 : z ≤ 1 / 10) :
+    (1 - 2 * p) ^ 2 - 5 * z ≤
+      klDivergence ((bsc p h0 h1).joint (boolTilt z hz0.le (by linarith))).snd
+          ((bsc p h0 h1).joint ProbDist.uniform).snd /
+        klDivergence (boolTilt z hz0.le (by linarith)) ProbDist.uniform := by
+  set a := 1 - 2 * p with ha_def
+  have ha : |a| ≤ 1 := by rw [ha_def, abs_le]; constructor <;> linarith
+  rw [kl_congr (fun _ => rfl) (bsc_out_uniform p h0 h1), kl_bool_uniform, kl_boolTilt,
+    bsc_out_bias, boolTilt_bias]
+  have hgpos : 0 < gSym z := gSym_pos_of_mem hz0 hz1
+  have hl2 : (0:ℝ) < 2 * Real.log 2 := by positivity
+  rw [div_div_div_cancel_right₀ hl2.ne', le_div_iff₀ hgpos]
+  -- bounds from gSym_near at z and |a| * z
+  have gA := abs_le.1 (gSym_near z hz0 (by linarith))
+  have hE1 : z ^ 3 / (1 - z) ≤ 10 / 9 * z ^ 3 := by
+    rw [div_le_iff₀ (by linarith)]; nlinarith [pow_pos hz0 3]
+  have hgz_up : gSym z ≤ z ^ 2 + 20 / 9 * z ^ 3 := by linarith
+  rw [← ha_def]
+  rcases eq_or_ne a 0 with ha0eq | ha0
+  · rw [ha0eq]
+    have hg0 : gSym (0 : ℝ) = 0 := by unfold gSym; norm_num
+    rw [zero_mul, hg0]
+    nlinarith [hgpos, hz0]
+  · have haw : 0 < |a| * z := mul_pos (abs_pos.2 ha0) hz0
+    have haw1 : |a| * z < 1 := by
+      calc |a| * z ≤ 1 * (1 / 10) := by
+            apply mul_le_mul ha hz1 (by linarith) (by norm_num)
+        _ < 1 := by norm_num
+    have gB := abs_le.1 (gSym_near (|a| * z) haw haw1)
+    have hE2 : (|a| * z) ^ 3 / (1 - |a| * z) ≤ 10 / 9 * z ^ 3 := by
+      rw [div_le_iff₀ (by linarith)]
+      have h1 : (|a| * z) ^ 3 ≤ z ^ 3 := by
+        rw [mul_pow]
+        exact mul_le_of_le_one_left (by positivity)
+          (pow_le_one₀ (abs_nonneg a) ha)
+      have haw10 : |a| * z ≤ 1 / 10 :=
+        le_trans (mul_le_of_le_one_left hz0.le ha) hz1
+      nlinarith [h1, pow_pos hz0 3,
+        mul_le_mul_of_nonneg_left haw10 (pow_nonneg hz0.le 3)]
+    have hga : gSym (a * z) = gSym (|a| * z) := by
+      rcases le_total 0 a with h | h
+      · rw [abs_of_nonneg h]
+      · rw [abs_of_nonpos h, show a * z = -((-a) * z) by ring, gSym_even]
+    rw [hga]
+    have ha2 : a ^ 2 ≤ 1 := by rw [sq_le_one_iff_abs_le_one]; exact ha
+    have hg_low : 7 / 9 * z ^ 2 ≤ gSym z := by
+      have := gA.1
+      nlinarith [pow_pos hz0 3, hE1]
+    have hup := mul_le_mul_of_nonneg_left hgz_up (sq_nonneg a)
+    have hdown := mul_le_mul_of_nonneg_left hg_low (show (0:ℝ) ≤ 5 * z by linarith)
+    have hgb : a ^ 2 * z ^ 2 - 20 / 9 * z ^ 3 ≤ gSym (|a| * z) := by
+      have e : (|a| * z) ^ 2 = a ^ 2 * z ^ 2 := by rw [mul_pow, sq_abs]
+      nlinarith [gB.1, hE2, e]
+    nlinarith [pow_pos hz0 3, ha2, hup, hdown, hgb]
+
+/-- **`s_KL(Unif, BSC(p)) = (1 - 2p)²` for all `p ∈ [0, 1]`** (Ahlswede–Gács).
+    Closes the gap named in this certificate's header; with
+    `sdpiChiSqAt_bsc_uniform`, the uniform-input BSC is an equality case
+    `s_KL = s_χ²`. -/
+theorem sdpiKLAt_bsc_uniform (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) :
+    sdpiKLAt (ProbDist.uniform : ProbDist Bool) (bsc p h0 h1) = (1 - 2 * p) ^ 2 := by
+  have hmem : ∀ (z : ℝ) (hz0 : 0 < z) (hz1 : z ≤ 1 / 10),
+      klDivergence ((bsc p h0 h1).joint (boolTilt z hz0.le (by linarith))).snd
+          ((bsc p h0 h1).joint ProbDist.uniform).snd /
+        klDivergence (boolTilt z hz0.le (by linarith)) ProbDist.uniform ∈
+      { r : ℝ | ∃ (P : ProbDist Bool),
+        AbsCont P ProbDist.uniform ∧ klDivergence P ProbDist.uniform > 0 ∧
+        r = klDivergence ((bsc p h0 h1).joint P).snd
+          ((bsc p h0 h1).joint ProbDist.uniform).snd / klDivergence P ProbDist.uniform } := by
+    intro z hz0 hz1
+    refine ⟨boolTilt z hz0.le (by linarith), ?_, ?_, rfl⟩
+    · intro x hx; simp [ProbDist.uniform] at hx
+    · rw [kl_boolTilt]
+      exact div_pos (gSym_pos_of_mem hz0 hz1) (by positivity)
+  have hbdd : BddAbove { r : ℝ | ∃ (P : ProbDist Bool),
+      AbsCont P ProbDist.uniform ∧ klDivergence P ProbDist.uniform > 0 ∧
+      r = klDivergence ((bsc p h0 h1).joint P).snd
+        ((bsc p h0 h1).joint ProbDist.uniform).snd / klDivergence P ProbDist.uniform } := by
+    refine ⟨(1 - 2 * p) ^ 2, ?_⟩
+    rintro r ⟨P, _, hP, rfl⟩
+    rw [div_le_iff₀ hP]
+    exact kl_bsc_uniform_le p h0 h1 P
+  apply le_antisymm
+  · apply Real.sSup_le _ (by positivity)
+    rintro r ⟨P, _, hP, rfl⟩
+    rw [div_le_iff₀ hP]
+    exact kl_bsc_uniform_le p h0 h1 P
+  · apply le_of_forall_pos_le_add
+    intro ε hε
+    set z := min (1 / 10) (ε / 5) with hz
+    have hz0 : 0 < z := lt_min (by norm_num) (by linarith)
+    have hz1 : z ≤ 1 / 10 := min_le_left _ _
+    have hz2 : z ≤ ε / 5 := min_le_right _ _
+    have hle := le_csSup hbdd (hmem z hz0 hz1)
+    have hge := ratio_boolTilt_ge p h0 h1 hz0 hz1
+    unfold sdpiKLAt
+    linarith
+
+
+/-- The uniform-input BSC is an equality case: `s_KL = s_χ² = (1 - 2p)²`. -/
+theorem sdpiKLAt_eq_chiSq_bsc_uniform (p : ℝ) (h0 : 0 ≤ p) (h1 : p ≤ 1) :
+    sdpiKLAt (ProbDist.uniform : ProbDist Bool) (bsc p h0 h1) =
+      sdpiChiSqAt (ProbDist.uniform : ProbDist Bool) (bsc p h0 h1) := by
+  rw [sdpiKLAt_bsc_uniform, sdpiChiSqAt_bsc_uniform]
+
+/-! ### The general inequality `s_{χ²}(Q, W) ≤ s_KL(Q, W)`
+
+Local expansion along the tilt `P_t = Q + t(P - Q)`: as `t → 0`,
+`D(P_t ‖ Q) = t²/(2 log 2) · χ²(P ‖ Q) + O(t³)`, and similarly at the output,
+so every `χ²` ratio is a limit of KL ratios, hence `≤ s_KL(Q, W)`. No
+full-support hypothesis on `Q` is needed: absolute continuity `P ≪ Q` (part of
+the ratio set) forces the perturbation to vanish where `Q` does. The inequality
+itself is classical (Ahlswede–Gács era local expansion); what is certified here
+is the gap named in the header above. -/
+
+/-- Taylor bound for `φ(s) = (1+s) log (1+s)` at `0`, from `log_one_sub_near_sq`. -/
+theorem phi_near {s : ℝ} (hs : |s| ≤ 1 / 2) :
+    |(1 + s) * Real.log (1 + s) - s - s ^ 2 / 2| ≤ 4 * |s| ^ 3 := by
+  have hs1 : |s| < 1 := lt_of_le_of_lt hs (by norm_num)
+  have h := log_one_sub_near_sq (-s) (by rwa [abs_neg])
+  rw [abs_neg] at h
+  have hden : (0 : ℝ) < 1 - |s| := by linarith [abs_nonneg s]
+  have h3 : (0 : ℝ) ≤ |s| ^ 3 := by positivity
+  have hbound : |s| ^ 3 / (1 - |s|) ≤ 2 * |s| ^ 3 := by
+    rw [div_le_iff₀ hden]
+    nlinarith [mul_nonneg (show (0 : ℝ) ≤ 1 - 2 * |s| by linarith) h3]
+  have hlog : |Real.log (1 + s) - s + s ^ 2 / 2| ≤ 2 * |s| ^ 3 := by
+    have heq : Real.log (1 - -s) + -s + (-s) ^ 2 / 2
+        = Real.log (1 + s) - s + s ^ 2 / 2 := by ring
+    rw [heq] at h
+    exact le_trans h hbound
+  have heq : (1 + s) * Real.log (1 + s) - s - s ^ 2 / 2
+      = (1 + s) * (Real.log (1 + s) - s + s ^ 2 / 2) - s ^ 3 / 2 := by ring
+  have hs' := abs_le.1 hs
+  have h1s : |1 + s| ≤ 3 / 2 := by
+    rw [abs_le]; constructor <;> linarith
+  rw [heq]
+  calc |(1 + s) * (Real.log (1 + s) - s + s ^ 2 / 2) - s ^ 3 / 2|
+      ≤ |(1 + s) * (Real.log (1 + s) - s + s ^ 2 / 2)| + |s ^ 3 / 2| :=
+        abs_sub _ _
+    _ ≤ (3 / 2) * (2 * |s| ^ 3) + |s| ^ 3 / 2 := by
+        have hA : |(1 + s) * (Real.log (1 + s) - s + s ^ 2 / 2)|
+            ≤ (3 / 2) * (2 * |s| ^ 3) := by
+          rw [abs_mul]
+          exact mul_le_mul h1s hlog (abs_nonneg _) (by norm_num)
+        have hB : |s ^ 3 / 2| = |s| ^ 3 / 2 := by
+          rw [abs_div, abs_pow]; norm_num
+        linarith
+    _ ≤ 4 * |s| ^ 3 := by linarith
+
+/-- The tilt `R + t(S - R) = (1 - t)R + tS` as a probability distribution. -/
+noncomputable def tilt {γ : Type*} [Fintype γ] (R S : ProbDist γ) (t : ℝ)
+    (h0 : 0 ≤ t) (h1 : t ≤ 1) : ProbDist γ where
+  pmf := fun a => R.pmf a + t * (S.pmf a - R.pmf a)
+  nonneg := fun a => by
+    have heq : R.pmf a + t * (S.pmf a - R.pmf a)
+        = (1 - t) * R.pmf a + t * S.pmf a := by ring
+    rw [heq]
+    exact add_nonneg (mul_nonneg (by linarith) (R.nonneg a))
+      (mul_nonneg h0 (S.nonneg a))
+  sum_one := by
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
+      R.sum_one, S.sum_one]
+    ring
+
+theorem tilt_pmf {γ : Type*} [Fintype γ] (R S : ProbDist γ) (t : ℝ)
+    (h0 : 0 ≤ t) (h1 : t ≤ 1) (a : γ) :
+    (tilt R S t h0 h1).pmf a = R.pmf a + t * (S.pmf a - R.pmf a) := rfl
+
+/-- Cubic error weights `∑ |S - R|³/R²` (terms with `R a ≤ 0` vanish). -/
+noncomputable def cubicSum {γ : Type*} [Fintype γ] (R S : ProbDist γ) : ℝ :=
+  ∑ a, if R.pmf a ≤ 0 then 0 else |S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 2
+
+theorem cubicSum_nonneg {γ : Type*} [Fintype γ] (R S : ProbDist γ) :
+    0 ≤ cubicSum R S := by
+  unfold cubicSum
+  apply Finset.sum_nonneg
+  intro a _
+  split_ifs
+  · exact le_rfl
+  · exact div_nonneg (by positivity) (by positivity)
+
+/-- Relative perturbation weights `∑ |(S - R)/R|` (terms with `R a ≤ 0` vanish). -/
+noncomputable def ratioSum {γ : Type*} [Fintype γ] (R S : ProbDist γ) : ℝ :=
+  ∑ a, if R.pmf a ≤ 0 then 0 else |(S.pmf a - R.pmf a) / R.pmf a|
+
+theorem ratioSum_nonneg {γ : Type*} [Fintype γ] (R S : ProbDist γ) :
+    0 ≤ ratioSum R S := by
+  unfold ratioSum
+  apply Finset.sum_nonneg
+  intro a _
+  split_ifs
+  · exact le_rfl
+  · exact abs_nonneg _
+
+/-- Per-letter Taylor error of `D(tilt R S t ‖ R)` against its quadratic term,
+    before the (cancelling) linear term is separated out. -/
+noncomputable def tiltErr {γ : Type*} [Fintype γ] (R S : ProbDist γ) (t : ℝ)
+    (a : γ) : ℝ :=
+  if R.pmf a ≤ 0 then 0 else
+    R.pmf a * ((1 + t * (S.pmf a - R.pmf a) / R.pmf a)
+        * Real.log (1 + t * (S.pmf a - R.pmf a) / R.pmf a)
+      - t * (S.pmf a - R.pmf a) / R.pmf a
+      - (t * (S.pmf a - R.pmf a) / R.pmf a) ^ 2 / 2) / Real.log 2
+
+/-- **Local expansion of KL along a tilt.** For `S ≪ R` and `t` small enough
+    that every relative perturbation is `≤ 1/2` in absolute value,
+    `D(R + t(S-R) ‖ R) = t²/(2 log 2) · χ²(S ‖ R) + O(t³)`. -/
+theorem kl_tilt_approx {γ : Type*} [Fintype γ] (R S : ProbDist γ)
+    (hSR : AbsCont S R) {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1)
+    (hsmall : ∀ a, R.pmf a ≠ 0 → |t * (S.pmf a - R.pmf a) / R.pmf a| ≤ 1 / 2) :
+    |klDivergence (tilt R S t ht0.le ht1) R
+        - t ^ 2 / (2 * Real.log 2) * chiSqDivergence S R|
+      ≤ 4 * t ^ 3 / Real.log 2 * cubicSum R S := by
+  have hL : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hsum_d : ∑ a, (S.pmf a - R.pmf a) = 0 := by
+    rw [Finset.sum_sub_distrib, S.sum_one, R.sum_one, sub_self]
+  have hlin : ∑ a, t * (S.pmf a - R.pmf a) / Real.log 2 = 0 := by
+    rw [← Finset.sum_div, ← Finset.mul_sum, hsum_d, mul_zero, zero_div]
+  have hterm : ∀ a : γ,
+      (if (tilt R S t ht0.le ht1).pmf a ≤ 0 then 0
+        else (tilt R S t ht0.le ht1).pmf a
+          * log2 ((tilt R S t ht0.le ht1).pmf a / R.pmf a))
+      - t ^ 2 / (2 * Real.log 2)
+        * (if R.pmf a ≤ 0 then 0 else (S.pmf a - R.pmf a) ^ 2 / R.pmf a)
+      = tiltErr R S t a + t * (S.pmf a - R.pmf a) / Real.log 2 := by
+    intro a
+    by_cases hr : R.pmf a ≤ 0
+    · have hR0 : R.pmf a = 0 := le_antisymm hr (R.nonneg a)
+      have hS0 : S.pmf a = 0 := hSR a hR0
+      rw [tilt_pmf, hR0, hS0]
+      simp [tiltErr, hr]
+    · have hrpos : 0 < R.pmf a := lt_of_not_ge hr
+      have hs := hsmall a hrpos.ne'
+      have hs' := abs_le.1 hs
+      have htiltpos : 0 < (tilt R S t ht0.le ht1).pmf a := by
+        rw [tilt_pmf]
+        have heq : R.pmf a + t * (S.pmf a - R.pmf a)
+            = R.pmf a * (1 + t * (S.pmf a - R.pmf a) / R.pmf a) := by
+          field_simp
+        rw [heq]
+        exact mul_pos hrpos (by linarith)
+      have hdiv : (tilt R S t ht0.le ht1).pmf a / R.pmf a
+          = 1 + t * (S.pmf a - R.pmf a) / R.pmf a := by
+        rw [tilt_pmf]
+        field_simp
+      rw [ite_eq_right (not_le.mpr htiltpos), ite_eq_right hr, hdiv, tilt_pmf]
+      unfold tiltErr log2
+      rw [ite_eq_right hr]
+      field_simp
+      ring
+  have hkey : klDivergence (tilt R S t ht0.le ht1) R
+        - t ^ 2 / (2 * Real.log 2) * chiSqDivergence S R
+      = ∑ a, tiltErr R S t a := by
+    calc klDivergence (tilt R S t ht0.le ht1) R
+          - t ^ 2 / (2 * Real.log 2) * chiSqDivergence S R
+        = ∑ a, ((if (tilt R S t ht0.le ht1).pmf a ≤ 0 then 0
+            else (tilt R S t ht0.le ht1).pmf a
+              * log2 ((tilt R S t ht0.le ht1).pmf a / R.pmf a))
+          - t ^ 2 / (2 * Real.log 2)
+            * (if R.pmf a ≤ 0 then 0 else (S.pmf a - R.pmf a) ^ 2 / R.pmf a)) := by
+          unfold klDivergence chiSqDivergence
+          rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      _ = ∑ a, (tiltErr R S t a + t * (S.pmf a - R.pmf a) / Real.log 2) :=
+          Finset.sum_congr rfl (fun a _ => hterm a)
+      _ = ∑ a, tiltErr R S t a := by
+          rw [Finset.sum_add_distrib, hlin, add_zero]
+  have herr : ∀ a : γ, |tiltErr R S t a|
+      ≤ (4 * t ^ 3 / Real.log 2)
+        * (if R.pmf a ≤ 0 then 0 else |S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 2) := by
+    intro a
+    by_cases hr : R.pmf a ≤ 0
+    · simp [tiltErr, hr]
+    · have hrpos : 0 < R.pmf a := lt_of_not_ge hr
+      have hs := hsmall a hrpos.ne'
+      have hX := phi_near hs
+      have hs3 : |t * (S.pmf a - R.pmf a) / R.pmf a| ^ 3
+          = t ^ 3 * |S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 3 := by
+        rw [abs_div, abs_mul, abs_of_pos ht0, abs_of_pos hrpos, div_pow, mul_pow]
+      rw [hs3] at hX
+      rw [tiltErr, ite_eq_right hr, ite_eq_right hr, abs_div, abs_mul, abs_of_pos hrpos,
+        abs_of_pos hL]
+      calc R.pmf a * |(1 + t * (S.pmf a - R.pmf a) / R.pmf a)
+              * Real.log (1 + t * (S.pmf a - R.pmf a) / R.pmf a)
+            - t * (S.pmf a - R.pmf a) / R.pmf a
+            - (t * (S.pmf a - R.pmf a) / R.pmf a) ^ 2 / 2| / Real.log 2
+          ≤ R.pmf a * (4 * (t ^ 3 * |S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 3))
+              / Real.log 2 :=
+            (div_le_div_iff_of_pos_right hL).mpr (mul_le_mul_of_nonneg_left hX hrpos.le)
+        _ = (4 * t ^ 3 / Real.log 2)
+              * (|S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 2) := by
+            field_simp
+  rw [hkey]
+  calc |∑ a, tiltErr R S t a| ≤ ∑ a, |tiltErr R S t a| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ a, (4 * t ^ 3 / Real.log 2)
+          * (if R.pmf a ≤ 0 then 0
+            else |S.pmf a - R.pmf a| ^ 3 / (R.pmf a) ^ 2) :=
+        Finset.sum_le_sum (fun a _ => herr a)
+    _ = 4 * t ^ 3 / Real.log 2 * cubicSum R S := by
+        rw [cubicSum, Finset.mul_sum]
+
+/-- If `δ ≤ 1/(2(M+1))` and `ratioSum R S ≤ M`, every relative perturbation
+    of the tilt `R + δ(S - R)` is `≤ 1/2` in absolute value. -/
+theorem tilt_small_of_ratioSum_le {γ : Type*} [Fintype γ] (R S : ProbDist γ)
+    {M δ : ℝ} (hδpos : 0 < δ) (htM : δ ≤ 1 / (2 * (M + 1))) (hM : 0 ≤ M)
+    (hRM : ratioSum R S ≤ M) :
+    ∀ a, R.pmf a ≠ 0 → |δ * (S.pmf a - R.pmf a) / R.pmf a| ≤ 1 / 2 := by
+  intro a ha
+  have hrpos : 0 < R.pmf a := lt_of_le_of_ne (R.nonneg a) (Ne.symm ha)
+  have hterm : |(S.pmf a - R.pmf a) / R.pmf a| ≤ ratioSum R S := by
+    have h := Finset.single_le_sum
+      (s := Finset.univ)
+      (f := fun a => if R.pmf a ≤ 0 then 0
+        else |(S.pmf a - R.pmf a) / R.pmf a|)
+      (fun i _ => by split_ifs; exact le_rfl; exact abs_nonneg _)
+      (Finset.mem_univ a)
+    rw [ite_eq_right (not_le.mpr hrpos)] at h
+    exact h
+  have hle : |(S.pmf a - R.pmf a) / R.pmf a| ≤ M := le_trans hterm hRM
+  have heq : |δ * (S.pmf a - R.pmf a) / R.pmf a|
+      = δ * |(S.pmf a - R.pmf a) / R.pmf a| := by
+    rw [mul_div_assoc, abs_mul, abs_of_pos hδpos]
+  rw [heq]
+  calc δ * |(S.pmf a - R.pmf a) / R.pmf a|
+      ≤ (1 / (2 * (M + 1))) * M :=
+        mul_le_mul htM hle (abs_nonneg _)
+          (div_nonneg zero_le_one (by linarith))
+    _ ≤ 1 / 2 := by
+        rw [div_mul_eq_mul_div, one_mul,
+          div_le_iff₀ (by linarith : (0 : ℝ) < 2 * (M + 1))]
+        linarith
+
+theorem chiSq_nonneg {γ : Type*} [Fintype γ] (P Q : ProbDist γ) :
+    0 ≤ chiSqDivergence P Q := by
+  unfold chiSqDivergence
+  apply Finset.sum_nonneg
+  intro a _
+  split_ifs with h
+  · exact le_rfl
+  · exact div_nonneg (sq_nonneg _) (le_of_not_ge h)
+
+/-- Every `χ²` ratio (with `P ≪ Q`, `χ²(P ‖ Q) > 0`) is `≤ s_KL(Q, W)`:
+    it is the `t → 0` limit of the KL ratios of the tilts `Q + t(P - Q)`. -/
+theorem chiSq_ratio_le_sdpiKLAt {α β : Type*} [Fintype α] [Fintype β]
+    (Q : ProbDist α) (W : DMC α β) (P : ProbDist α) (hPQ : AbsCont P Q)
+    (hchi : 0 < chiSqDivergence P Q) :
+    chiSqDivergence (W.joint P).snd (W.joint Q).snd / chiSqDivergence P Q
+      ≤ sdpiKLAt Q W := by
+  have hL : 0 < Real.log 2 := Real.log_pos one_lt_two
+  apply le_of_forall_pos_le_add
+  intro ε hε
+  set X := chiSqDivergence P Q with hXdef
+  set Y := chiSqDivergence (W.joint P).snd (W.joint Q).snd with hYdef
+  have hYnn : 0 ≤ Y := chiSq_nonneg _ _
+  set Bin := cubicSum Q P with hBindef
+  set Bout := cubicSum (W.joint Q).snd (W.joint P).snd with hBoutdef
+  set M := ratioSum Q P + ratioSum (W.joint Q).snd (W.joint P).snd with hMdef
+  have hBin : 0 ≤ Bin := cubicSum_nonneg _ _
+  have hBout : 0 ≤ Bout := cubicSum_nonneg _ _
+  have hM : 0 ≤ M := add_nonneg (ratioSum_nonneg _ _) (ratioSum_nonneg _ _)
+  set δ := min 1 (min (1 / (2 * (M + 1)))
+    (min (2 * X / (32 * (Bin + 1)))
+      (min (ε * X / (32 * (Bout + 1)))
+        ((ε * X ^ 2 / (Y + 1)) / (32 * (Bin + 1)))))) with hδdef
+  have hδpos : 0 < δ := by
+    rw [hδdef]
+    refine lt_min one_pos (lt_min ?_ (lt_min ?_ (lt_min ?_ ?_)))
+    · exact div_pos one_pos (by linarith)
+    · exact div_pos (by linarith) (by linarith)
+    · exact div_pos (mul_pos hε hchi) (by linarith)
+    · exact div_pos (div_pos (mul_pos hε (pow_pos hchi 2)) (by linarith))
+        (by linarith)
+  have ht1 : δ ≤ 1 := by rw [hδdef]; exact min_le_left _ _
+  have htM : δ ≤ 1 / (2 * (M + 1)) := by
+    rw [hδdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
+  have htBin : δ ≤ 2 * X / (32 * (Bin + 1)) := by
+    rw [hδdef]
+    exact le_trans (min_le_right _ _)
+      (le_trans (min_le_right _ _) (min_le_left _ _))
+  have htBout : δ ≤ ε * X / (32 * (Bout + 1)) := by
+    rw [hδdef]
+    exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
+      (le_trans (min_le_right _ _) (min_le_left _ _)))
+  have htBinε : δ ≤ (ε * X ^ 2 / (Y + 1)) / (32 * (Bin + 1)) := by
+    rw [hδdef]
+    exact le_trans (min_le_right _ _) (le_trans (min_le_right _ _)
+      (le_trans (min_le_right _ _) (min_le_right _ _)))
+  have hMin : ratioSum Q P ≤ M := by
+    rw [hMdef]; exact le_add_of_nonneg_right (ratioSum_nonneg _ _)
+  have hMout : ratioSum (W.joint Q).snd (W.joint P).snd ≤ M := by
+    rw [hMdef]; exact le_add_of_nonneg_left (ratioSum_nonneg _ _)
+  -- local expansions at input and output
+  have hexp_in := kl_tilt_approx Q P hPQ hδpos ht1 (tilt_small_of_ratioSum_le Q P hδpos htM hM hMin)
+  rw [← hXdef, ← hBindef] at hexp_in
+  have hexp_out := kl_tilt_approx (W.joint Q).snd (W.joint P).snd
+    (absCont_out W P Q hPQ) hδpos ht1 (tilt_small_of_ratioSum_le _ _ hδpos htM hM hMout)
+  rw [← hYdef, ← hBoutdef] at hexp_out
+  -- the output of the tilt is the tilt of the outputs
+  have hout_eq : klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+        (W.joint Q).snd
+      = klDivergence (tilt (W.joint Q).snd (W.joint P).snd δ hδpos.le ht1)
+          (W.joint Q).snd := by
+    apply kl_congr _ (fun y => rfl)
+    intro y
+    rw [out_pmf, tilt_pmf, out_pmf, out_pmf]
+    have hterm : ∀ x : α, (tilt Q P δ hδpos.le ht1).pmf x * W.trans x y
+        = Q.pmf x * W.trans x y
+          + δ * (P.pmf x * W.trans x y - Q.pmf x * W.trans x y) :=
+      fun x => by rw [tilt_pmf]; ring
+    rw [Finset.sum_congr rfl (fun x _ => hterm x), Finset.sum_add_distrib,
+      ← Finset.mul_sum, Finset.sum_sub_distrib]
+  -- error coefficients
+  have hc0 : (0 : ℝ) < δ ^ 2 / (2 * Real.log 2) :=
+    div_pos (pow_pos hδpos 2) (by linarith)
+  have hcoef_bound : ∀ (B K : ℝ), 0 ≤ B → 0 ≤ K →
+      δ ≤ K / (32 * (B + 1)) → 8 * δ * B ≤ K / 4 := by
+    intro B K hB hK hδB
+    have h1 : δ * B ≤ (K / (32 * (B + 1))) * B :=
+      mul_le_mul_of_nonneg_right hδB hB
+    have h2 : (K / (32 * (B + 1))) * B ≤ K / 32 := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith : (0 : ℝ) < 32 * (B + 1))]
+      have h3 : K * B ≤ K * (B + 1) :=
+        mul_le_mul_of_nonneg_left (by linarith) hK
+      linarith
+    linarith
+  have herr_bound : ∀ (B c : ℝ), 8 * δ * B ≤ c →
+      4 * δ ^ 3 / Real.log 2 * B ≤ δ ^ 2 / (2 * Real.log 2) * c := by
+    intro B c hc
+    have heq : 4 * δ ^ 3 / Real.log 2 * B
+        = δ ^ 2 / (2 * Real.log 2) * (8 * δ * B) := by
+      field_simp
+      ring
+    rw [heq]
+    exact mul_le_mul_of_nonneg_left hc hc0.le
+  have hBin_half : 8 * δ * Bin ≤ X / 2 := by
+    have h := hcoef_bound Bin (2 * X) hBin (by linarith) htBin
+    linarith
+  have hBin_eps : 8 * δ * Bin ≤ (ε * X ^ 2 / (Y + 1)) / 4 :=
+    hcoef_bound Bin (ε * X ^ 2 / (Y + 1)) hBin
+      (div_nonneg (mul_nonneg hε.le (pow_nonneg hchi.le 2)) (by linarith))
+      htBinε
+  have hBout_eps : 8 * δ * Bout ≤ ε * X / 4 :=
+    hcoef_bound Bout (ε * X) hBout (mul_nonneg hε.le hchi.le) htBout
+  -- two-sided bounds on the tilted KL divergences
+  have hDin_lo : δ ^ 2 / (2 * Real.log 2) * X - 4 * δ ^ 3 / Real.log 2 * Bin
+      ≤ klDivergence (tilt Q P δ hδpos.le ht1) Q := by
+    have h := (abs_le.1 hexp_in).1
+    linarith
+  have hDin_hi : klDivergence (tilt Q P δ hδpos.le ht1) Q
+      ≤ δ ^ 2 / (2 * Real.log 2) * X + 4 * δ ^ 3 / Real.log 2 * Bin := by
+    have h := (abs_le.1 hexp_in).2
+    linarith
+  have hDout_lo : δ ^ 2 / (2 * Real.log 2) * Y - 4 * δ ^ 3 / Real.log 2 * Bout
+      ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+          (W.joint Q).snd := by
+    rw [hout_eq]
+    have h := (abs_le.1 hexp_out).1
+    linarith
+  have hDin_pos : 0 < klDivergence (tilt Q P δ hδpos.le ht1) Q := by
+    have herr := herr_bound Bin (X / 2) hBin_half
+    have h1 : δ ^ 2 / (2 * Real.log 2) * (X / 2)
+        ≤ klDivergence (tilt Q P δ hδpos.le ht1) Q := by linarith
+    exact lt_of_lt_of_le (mul_pos hc0 (by linarith)) h1
+  have htilt_abs : AbsCont (tilt Q P δ hδpos.le ht1) Q := by
+    intro a ha
+    rw [tilt_pmf, ha, hPQ a ha]
+    simp
+  have hDout_nn : 0 ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+      (W.joint Q).snd :=
+    InfoTheory.Bridge.klDivergence_nonneg _ _ (absCont_out W _ Q htilt_abs)
+  -- the tilted KL ratio is in the KL ratio set, hence ≤ s_KL
+  have hbdd : BddAbove {r : ℝ | ∃ (P' : ProbDist α), AbsCont P' Q ∧
+      klDivergence P' Q > 0 ∧
+      r = klDivergence (W.joint P').snd (W.joint Q).snd
+        / klDivergence P' Q} := by
+    refine ⟨1, ?_⟩
+    rintro r ⟨P', hP'Q, hpos, rfl⟩
+    rw [div_le_one hpos]
+    exact InfoTheory.Bridge.klDivergence_channel_le W P' Q hP'Q
+  have hmem : klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+        (W.joint Q).snd / klDivergence (tilt Q P δ hδpos.le ht1) Q
+      ≤ sdpiKLAt Q W :=
+    le_csSup hbdd ⟨tilt Q P δ hδpos.le ht1, htilt_abs, hDin_pos, rfl⟩
+  -- and it is within ε of the χ² ratio
+  have hb_nn : (0 : ℝ) ≤ (ε * X ^ 2 / (Y + 1)) / 4 :=
+    div_nonneg (div_nonneg (mul_nonneg hε.le (pow_nonneg hchi.le 2))
+      (by linarith)) (by norm_num)
+  have hXb : (0 : ℝ) < X + (ε * X ^ 2 / (Y + 1)) / 4 := by linarith
+  have hYb : Y * ((ε * X ^ 2 / (Y + 1)) / 4) / X ≤ ε * X / 4 := by
+    rw [div_le_iff₀ hchi]
+    have heq : Y * ((ε * X ^ 2 / (Y + 1)) / 4)
+        = (ε * X / 4 * X) * (Y / (Y + 1)) := by
+      field_simp
+    rw [heq]
+    have hfrac1 : Y / (Y + 1) ≤ 1 := by
+      rw [div_le_one (by linarith : (0 : ℝ) < Y + 1)]; linarith
+    have hnn : (0 : ℝ) ≤ ε * X / 4 * X :=
+      mul_nonneg (div_nonneg (mul_nonneg hε.le hchi.le) (by norm_num)) hchi.le
+    calc (ε * X / 4 * X) * (Y / (Y + 1)) ≤ (ε * X / 4 * X) * 1 :=
+          mul_le_mul_of_nonneg_left hfrac1 hnn
+      _ = ε * X / 4 * X := mul_one _
+  have hfrac : Y / X - ε
+      ≤ (Y - ε * X / 4) / (X + (ε * X ^ 2 / (Y + 1)) / 4) := by
+    rw [le_div_iff₀ hXb]
+    have hexp : (Y / X - ε) * (X + (ε * X ^ 2 / (Y + 1)) / 4)
+        = Y + Y * ((ε * X ^ 2 / (Y + 1)) / 4) / X - ε * X
+          - ε * ((ε * X ^ 2 / (Y + 1)) / 4) := by
+      field_simp
+      ring
+    rw [hexp]
+    have hεb : (0 : ℝ) ≤ ε * ((ε * X ^ 2 / (Y + 1)) / 4) :=
+      mul_nonneg hε.le hb_nn
+    have hεX : (0 : ℝ) < ε * X := mul_pos hε hchi
+    linarith
+  have hDin_le : klDivergence (tilt Q P δ hδpos.le ht1) Q
+      ≤ δ ^ 2 / (2 * Real.log 2) * (X + (ε * X ^ 2 / (Y + 1)) / 4) := by
+    have herr := herr_bound Bin ((ε * X ^ 2 / (Y + 1)) / 4) hBin_eps
+    linarith
+  have hDout_ge : δ ^ 2 / (2 * Real.log 2) * (Y - ε * X / 4)
+      ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+          (W.joint Q).snd := by
+    have herr := herr_bound Bout (ε * X / 4) hBout_eps
+    linarith
+  have hratio : Y / X - ε
+      ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd (W.joint Q).snd
+        / klDivergence (tilt Q P δ hδpos.le ht1) Q := by
+    rw [le_div_iff₀ hDin_pos]
+    by_cases hYa : 0 ≤ Y - ε * X / 4
+    · calc (Y / X - ε) * klDivergence (tilt Q P δ hδpos.le ht1) Q
+          ≤ ((Y - ε * X / 4) / (X + (ε * X ^ 2 / (Y + 1)) / 4))
+              * klDivergence (tilt Q P δ hδpos.le ht1) Q :=
+            mul_le_mul_of_nonneg_right hfrac hDin_pos.le
+        _ ≤ ((Y - ε * X / 4) / (X + (ε * X ^ 2 / (Y + 1)) / 4))
+              * (δ ^ 2 / (2 * Real.log 2) * (X + (ε * X ^ 2 / (Y + 1)) / 4)) :=
+            mul_le_mul_of_nonneg_left hDin_le (div_nonneg hYa hXb.le)
+        _ = δ ^ 2 / (2 * Real.log 2) * (Y - ε * X / 4) := by
+            field_simp
+        _ ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+              (W.joint Q).snd := hDout_ge
+    · have hneg : (Y - ε * X / 4) / (X + (ε * X ^ 2 / (Y + 1)) / 4) < 0 :=
+        div_neg_of_neg_of_pos (lt_of_not_ge hYa) hXb
+      calc (Y / X - ε) * klDivergence (tilt Q P δ hδpos.le ht1) Q
+          ≤ ((Y - ε * X / 4) / (X + (ε * X ^ 2 / (Y + 1)) / 4))
+              * klDivergence (tilt Q P δ hδpos.le ht1) Q :=
+            mul_le_mul_of_nonneg_right hfrac hDin_pos.le
+        _ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hneg.le hDin_pos.le
+        _ ≤ klDivergence (W.joint (tilt Q P δ hδpos.le ht1)).snd
+              (W.joint Q).snd := hDout_nn
+  have hfinal : Y / X ≤ sdpiKLAt Q W + ε := by linarith
+  exact hfinal
+
+/-- **The general inequality `s_{χ²}(Q, W) ≤ s_KL(Q, W)`**, for arbitrary
+    finite alphabets and arbitrary reference input `Q` (no full-support
+    hypothesis). Classical local-expansion argument; see `kl_tilt_approx`. -/
+theorem sdpiChiSqAt_le_sdpiKLAt {α β : Type*} [Fintype α] [Fintype β]
+    (Q : ProbDist α) (W : DMC α β) :
+    sdpiChiSqAt Q W ≤ sdpiKLAt Q W := by
+  apply Real.sSup_le _ (sdpiKLAt_nonneg Q W)
+  rintro r ⟨P, hPQ, hchi, rfl⟩
+  exact chiSq_ratio_le_sdpiKLAt Q W P hPQ hchi
 
 end InfoTheory.Known.Certificates.SdpiKlVsChisqEquality
