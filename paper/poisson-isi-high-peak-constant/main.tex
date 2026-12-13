@@ -1,0 +1,502 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The High-Peak-Power Capacity of the Two-Tap Poisson Channel with Intersymbol Interference},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Poisson channel, intersymbol interference, direct detection, molecular communication, high-SNR asymptotics, channel capacity, Perron root, duality bound}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Pois}{\mathrm{Pois}}
+\newcommand{\Cl}{\underline{C}}
+\newcommand{\Cu}{\overline{C}}
+\newcommand{\pmax}{p_{\max}}
+\newcommand{\clip}{\mathrm{clip}}
+
+\title{The High-Peak-Power Capacity of the Two-Tap Poisson Channel with Intersymbol Interference}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical constants are certified by computations with directed rounding, the analytic results are proved in the text, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/poisson-isi-high-peak-constant.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{High-Peak Capacity of the Two-Tap Poisson ISI Channel}{High-Peak Capacity of the Two-Tap Poisson ISI Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the discrete-time Poisson channel with two-tap intersymbol interference: the photon count at time $t$ is Poisson with mean $\lambda_0+p_0X_t+p_1X_{t-1}$, where $\lambda_0\ge0$ is a dark current and the input intensities obey a peak constraint $X_t\le A$. Its capacity is unknown at every finite peak. We determine it at high peak up to a vanishing term. For every dark current and all positive taps, the capacity equals $\tfrac12\log A+\log(\max(p_0,p_1)\,\varrho)-\tfrac12\log(2\pi e)+o(1)$, where $\varrho$ is the Perron root of the positive integral operator on the unit interval whose kernel is the inverse square root of the noiseless normalized output, $(p_0y+p_1x)^{-1/2}$. The lower bound uses a stationary Markov input built from the Perron eigenfunction, a genie that reveals the previous input, and a square-root variance-stabilizing estimate; it is explicit at every peak. The upper bound applies Gibbs' inequality to an explicit sequential output distribution driven by a clipped causal inverse filter that is resynchronized periodically; the eigenfunction weights telescope, and the case of a larger delayed tap follows from an exact time-reversal symmetry. Unlike Gaussian channels with intersymbol interference, a delayed tap strictly lowers the high-peak constant below that of the channel that keeps only the stronger tap. The loss is largest for equal taps, where a certified computation places it between 0.541191 and 0.541341 nats; there the exact constant lies about 0.888 nats below the upper bound obtained by ignoring the memory. Without the delayed tap the formula reduces to the known memoryless constant.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Poisson channel, intersymbol interference, direct detection, molecular communication, high-SNR asymptotics, channel capacity, Perron root, duality bound.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{D}{irect-detection} optical links and diffusion-based molecular links are modelled by Poisson channels: the receiver counts photons or molecules whose arrival rate follows the transmitted intensity. In continuous time with no bandwidth limit the capacity is known in closed form~\cite{Kabanov78,Davis80,WynerI88}. In the discrete-time memoryless model, $Y\sim\Pois(\lambda_0+X)$ with $0\le X\le A$, optimal inputs are discrete~\cite{Shamai90,CaoHranilovicChen14,DytsoBarlettaShamai21}, no closed form is known, and the capacity is known asymptotically at low power~\cite{LapidothSVW11} and at high power~\cite{LapidothMoser09}; see also~\cite{CheraghchiRibeiro19,FanZouGaoChenWang26}. In particular, Lapidoth and Moser~\cite[eq.~(20)]{LapidothMoser09} showed that under a peak constraint $A$, for any fixed dark current,
+\begin{equation}\label{eq:LM}
+C_{\rm mem}(A)=\tfrac12\log A-\tfrac12\log\tfrac{\pi e}{2}+o(1)\qquad(A\to\infty).
+\end{equation}
+
+Real links have memory. Slow detectors and dispersive or scattering media spread each pulse over several symbol periods, and in molecular channels molecules released in one slot keep arriving in later slots. The simplest model with memory is the \emph{two-tap Poisson channel with intersymbol interference (ISI)},
+\begin{equation}\label{eq:channel}
+Y_t\mid X^n\ \sim\ \Pois\bigl(\lambda_0+p_0X_t+p_1X_{t-1}\bigr),\qquad t=1,\dots,n,
+\end{equation}
+with outputs conditionally independent given $X^n$, inputs $X_t\in[0,A]$, $X_0=0$, dark current $\lambda_0\ge0$ and taps $p_0,p_1>0$. This is the two-tap case of the LTI-Poisson channel of Aminian \emph{et al.}~\cite{AminianEtAl15}, who gave a finite-letter characterization of capacity together with two computable bounds: a lower bound by stationary inputs with a genie revealing the past inputs, and an upper bound by a memoryless relaxation. Related work treats the transmission of a single bit over Poisson channels with memory~\cite{AhmadypourGohari21}, the finite support of the best i.i.d.\ input~\cite{YuanPeng26}, spectrally constrained continuous-time models~\cite{ShamaiLapidoth93}, fading~\cite{ChakrabortyNarayan07}, and optical intensity channels with Gaussian noise and bandwidth limits~\cite{HranilovicKschischang04}. To our knowledge, the capacity of~\eqref{eq:channel} is not known at any finite $A$, and no high-peak constant, i.e.\ the limit of $C-\frac12\log A$, has been determined for any Poisson channel with ISI.
+
+\subsection{Strongest Existing Results and the Barrier}
+
+Since $Y_t$ depends on the inputs only through $S'_t=p_0X_t+p_1X_{t-1}\in[0,(p_0+p_1)A]$, the bound $I(X^n;Y^n)\le\sum_tI(S'_t;Y_t)$ (the upper bound of~\cite{AminianEtAl15}) combined with~\eqref{eq:LM} gives
+\begin{equation}\label{eq:memUB}
+\limsup_{A\to\infty}\bigl[C-\tfrac12\log A\bigr]\le\tfrac12\log(p_0+p_1)-\tfrac12\log\tfrac{\pi e}2 .
+\end{equation}
+This bound treats the interference $p_1X_{t-1}$ as if it were useful signal. The receiver, however, knows $X_{t-1}$ only up to an error of the same order as the shot noise, $O(\sqrt A)$, so this term carries little information. Conversely, to our knowledge the genie lower bound of~\cite{AminianEtAl15} has not been evaluated asymptotically, and it involves an optimization over stationary input laws on a continuum. The high-power upper bound of~\cite{LapidothMoser09} relies on the duality bound~\cite{LapidothMoser03} with a product output law and on input distributions that escape to infinity. Both tools are built for memoryless channels. With memory, a product output law cannot account for the interference, and Gaussian ISI tools such as the zero-forcing decision-feedback equalizer bound~\cite{ShamaiOzarowWyner91} have no direct analogue, because the shot noise depends on the signal.
+
+\subsection{Contributions}
+
+\begin{itemize}
+\item \emph{Exact high-peak constant (Theorem~\ref{thm:main}).} For all $\lambda_0\ge0$ and $p_0,p_1>0$,
+\[
+C=\tfrac12\log A+\log\bigl(\pmax\,\varrho(p_0,p_1)\bigr)-\tfrac12\log(2\pi e)+o(1),\qquad \pmax=\max(p_0,p_1),
+\]
+where $\varrho(p_0,p_1)$ is the Perron root of the integral operator with kernel $(p_0y+p_1x)^{-1/2}$ on $[0,1]$. The upper bound has an explicit rate, $O(A^{-1/16})$.
+\item \emph{New ingredients.} The constant is the value of a transfer-operator (pressure) problem (Proposition~\ref{prop:var}). The upper bound uses an explicit sequential output law. Its state is a clipped causal inverse filter, resynchronized on blocks, and it is weighted by the Perron eigenfunction so that the eigenfunction terms telescope. The square-root weight $(y+1)^{-1/2}$ makes the state-estimation error, which is of the same order as the shot noise, cost nothing at order $O(1)$. A time-reversal symmetry (Lemma~\ref{lem:reversal}) handles $p_1>p_0$, where causal inversion is unstable.
+\item \emph{A shot-noise ISI penalty (Corollary~\ref{cor:penalty}).} The high-peak constant is strictly below that of the single-tap channel with gain $\pmax$. It is smallest for equal taps, and the loss is at most $\operatorname{arsinh}\sqrt{\min(p_0,p_1)/\pmax}$. For Gaussian ISI channels the opposite holds at every SNR (Remark~\ref{rem:awgn}).
+\item \emph{Certified constants (Proposition~\ref{prop:numeric})} and an explicit finite-peak lower bound (Theorem~\ref{thm:lower}).
+\end{itemize}
+
+Table~\ref{tab:compare} compares the constants for equal taps. The exact constant lies about $0.888$ nats below the bound~\eqref{eq:memUB} and about $0.541$ nats below the single-tap constant (Proposition~\ref{prop:numeric} gives certified enclosures of both gaps).
+
+\begin{table}[t]
+\centering
+\caption{High-peak constants $\lim_{A\to\infty}[C-\tfrac12\log A]$ in nats for $(p_0,p_1)=(1,1)$, any $\lambda_0\ge0$. Bounds are rounded outward.}
+\label{tab:compare}
+\begin{tabular}{lll}
+\toprule
+Quantity & Source & Value \\
+\midrule
+Memoryless relaxation (upper bound) & \eqref{eq:memUB}, from~\cite{AminianEtAl15,LapidothMoser09} & $\le\tfrac12\log2-\tfrac12\log\tfrac{\pi e}2\le-0.379217$\\
+Single-tap channel, gain $\pmax=1$ (reference) & \eqref{eq:LM}, \cite{LapidothMoser09} & $-\tfrac12\log\tfrac{\pi e}2\in[-0.725792,-0.725791]$\\
+Two-tap ISI channel (exact) & Theorem~\ref{thm:main}, Proposition~\ref{prop:numeric} & $[-1.267133,\,-1.266982]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Sharpness and limitations.} The first two terms of the expansion are exact, the stationary Markov input of Theorem~\ref{thm:lower} is optimal to within $o(1)$, and the constant is pinned down to six decimals by certified computation. The constant is a Perron root and has no closed form. The converse's error term decays slowly and its constant is not explicit, so the upper bound is not useful at practical peak values. Only two taps are treated; the $L$-tap and average-power versions are stated as conjectures (Remarks~\ref{rem:Ltap} and~\ref{rem:avg}).
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} sets up notation and the Perron data. Section~\ref{sec:results} states the results. Sections~\ref{sec:lower} and~\ref{sec:upper} prove the lower and upper bounds. Section~\ref{sec:disc} discusses extensions. The appendices contain the operator-theoretic and Poisson lemmas and the certified computation.
+
+\section{Preliminaries}\label{sec:prelim}
+
+All logarithms are natural and information is in nats. $\Pois(\mu)$ is the Poisson law with mean $\mu$ and $H(\mu)$ denotes its entropy. For an input distribution $P_{X^n}$ on $[0,A]^n$ let $I(X^n;Y^n)$ be computed for~\eqref{eq:channel}, and set
+\[
+C_n(A)=\frac1n\sup_{P_{X^n}}I(X^n;Y^n),\qquad \Cl(A)=\liminf_{n\to\infty}C_n(A),\qquad \Cu(A)=\limsup_{n\to\infty}C_n(A).
+\]
+The capacity $C(A)=\lim_nC_n(A)$ lies between $\Cl$ and $\Cu$ whenever it exists; our results hold for both, so we never need the existence of the limit. When the dependence on parameters matters we write $C_n(\lambda_0,p_0,p_1,A)$, and so on. We write $U_t=X_t/A\in[0,1]$, $\mu_t=\lambda_0+A(p_0U_t+p_1U_{t-1})$ and $N_t=Y_t-\mu_t$.
+
+\subsection{The Transfer Operator}
+
+For $p_0,p_1>0$ define the kernel and the operator
+\begin{equation}\label{eq:kernel}
+K(x,y)=(p_0y+p_1x)^{-1/2},\qquad (Kf)(x)=\int_0^1K(x,y)f(y)\,dy,\qquad x,y\in[0,1].
+\end{equation}
+Here $x$ plays the role of the previous normalized input and $y$ of the current one, so $p_0y+p_1x$ is the normalized noiseless output. Let $\varrho=\varrho(p_0,p_1)$ be the spectral radius of $K$ on $L^2[0,1]$ and put
+\begin{equation}\label{eq:kappa}
+\kappa(p_0,p_1)=\log\bigl(\pmax\,\varrho(p_0,p_1)\bigr)-\tfrac12\log(2\pi e),\qquad \pmax=\max(p_0,p_1).
+\end{equation}
+
+\begin{lemma}[Perron data]\label{lem:perron}
+Let $p_0,p_1>0$. Then $K$ is compact and positive on $L^2[0,1]$ with $\varrho\ge(p_0+p_1)^{-1/2}$, and there are functions $\psi$ on $[0,1]$ and $\varphi$ on $(0,1]$ with $K\psi=\varrho\psi$ on $[0,1]$ and $\int_0^1K(x,y)\varphi(x)\,dx=\varrho\varphi(y)$ on $(0,1]$, such that:
+\begin{enumerate}
+\item[(i)] $\psi$ is continuous with $0<\psi_{\min}\le\psi\le\psi_{\max}<\infty$, and $|\psi(x)-\psi(x')|\le c_\psi|x-x'|^{1/2}$ for some constant $c_\psi$;
+\item[(ii)] $\varphi$ is integrable and $0<\varphi_{\min}\le\varphi(y)\le c_\varphi y^{-1/2}$;
+\item[(iii)] \emph{(Collatz--Wielandt bounds)} if $f$ is bounded and measurable on $[0,1]$ with $\inf f>0$, and $Kf\le sf$ (resp.\ $Kf\ge sf$) almost everywhere, then $\varrho\le s$ (resp.\ $\varrho\ge s$), with strict inequality if the hypothesis is strict on a set of positive measure;
+\item[(iv)] $\varrho(p_0,p_1)=\varrho(p_1,p_0)$ and $\varrho(tp_0,tp_1)=t^{-1/2}\varrho(p_0,p_1)$ for $t>0$.
+\end{enumerate}
+\end{lemma}
+
+The proof (Appendix~\ref{app:perron}) uses the Krein--Rutman theorem~\cite{KreinRutman48,Schaefer74} and a short bootstrap. The kernel is unbounded at the corner $(0,0)$, so the classical Jentzsch theorem for continuous kernels does not apply directly. Part~(iii) extends the matrix bounds of Collatz and Wielandt~\cite{Collatz42,Wielandt50}. By~(iv), $\kappa$ is symmetric in $(p_0,p_1)$ and $\kappa(tp_0,tp_1)=\kappa(p_0,p_1)+\frac12\log t$, as it must be, since scaling the taps by $t$ is equivalent to scaling the peak.
+
+\begin{definition}[Perron chain]\label{def:chain}
+The \emph{Perron chain} is the stationary Markov chain $(U_t)$ on $[0,1]$ with transition density and stationary density
+\[
+k(x,y)=\frac{K(x,y)\psi(y)}{\varrho\,\psi(x)},\qquad \pi(x)=\frac{\varphi(x)\psi(x)}{\int_0^1\varphi\psi}.
+\]
+\end{definition}
+
+The density $k(x,\cdot)$ integrates to $(K\psi)(x)/(\varrho\psi(x))=1$, and
+\[
+\int_0^1\pi(x)k(x,y)\,dx=\frac{\psi(y)\varphi(y)}{\int_0^1\varphi\psi}=\pi(y),
+\]
+so $\pi$ is stationary. Since $\pi(y)\le c\,y^{-1/2}$, $\E|\log U_t|<\infty$.
+
+\subsection{Two Poisson Estimates}
+
+\begin{lemma}\label{lem:poisson}
+Let $Y\sim\Pois(\mu)$ and $\beta(\mu)=\E\bigl[(2\sqrt Y-2\sqrt\mu)^2\bigr]$.
+\begin{enumerate}
+\item[(a)] For $\mu\ge2$, $H(\mu)\ge\frac12\log(2\pi e\mu)-\theta(\mu)$, where $\theta(\mu)=\frac{7}{6\mu}+\frac12e^{-\mu/8}\log\mu+\frac12e^{-\mu}\log(2\pi)$.
+\item[(b)] $\beta(\mu)\le4$ for all $\mu>0$, and $\limsup_{\mu\to\infty}\beta(\mu)\le1$.
+\end{enumerate}
+\end{lemma}
+
+Part~(b) is the variance-stabilizing property of the square-root transform~\cite{Anscombe48}. The proofs are in Appendix~\ref{app:poisson}.
+
+\section{Main Results}\label{sec:results}
+
+\begin{theorem}[High-peak capacity]\label{thm:main}
+For every $\lambda_0\ge0$ and $p_0,p_1>0$,
+\[
+\lim_{A\to\infty}\bigl[\Cl(A)-\tfrac12\log A\bigr]=\lim_{A\to\infty}\bigl[\Cu(A)-\tfrac12\log A\bigr]=\kappa(p_0,p_1).
+\]
+Moreover, there are constants $c$ and $A_0$, depending on $(\lambda_0,p_0,p_1)$, such that $C_n(A)\le\frac12\log A+\kappa(p_0,p_1)+cA^{-1/16}+c(\log A)/n$ for all $A\ge A_0$ and $n\ge1$.
+\end{theorem}
+
+The lower bound is explicit at every peak.
+
+\begin{theorem}[Firm lower bound]\label{thm:lower}
+Let $\lambda_0\ge0$, $p_0,p_1>0$, $A>0$, let $(U_1,U_2)$ be two consecutive states of the Perron chain, and put $S=p_0U_2+p_1U_1$. Then
+\[
+\Cl(A)\ge\tfrac12\log A+\log(p_0\varrho)-\tfrac12\log(2\pi e)-\tfrac12\E\log\Bigl(1+\frac{\lambda_0}{AS}\Bigr)-\tfrac12\log\E\bigl[\beta(\lambda_0+AS)\bigr].
+\]
+As $A\to\infty$, $\E\log(1+\lambda_0/(AS))\to0$ and $\limsup_A\E\beta(\lambda_0+AS)\le1$, so the right-hand side is at least $\frac12\log A+\log(p_0\varrho)-\frac12\log(2\pi e)-o(1)$. The same bound holds with $(p_0,p_1)$ swapped on the right-hand side.
+\end{theorem}
+
+The constant is the value of a variational problem in which the Perron chain is optimal.
+
+\begin{proposition}[Variational characterization]\label{prop:var}
+Let $p_0,p_1>0$, and let $(U_0,U_1)$ be $[0,1]$-valued random variables with a common marginal law, such that the conditional law of $U_1$ given $U_0$ has a density $q(U_0,\cdot)$ with $\E|\log q(U_0,U_1)|<\infty$. Write $h(U_1|U_0)=-\E\log q(U_0,U_1)$. Then $\E\log(p_0U_1+p_1U_0)>-\infty$ and
+\[
+h(U_1|U_0)-\tfrac12\E\log(p_0U_1+p_1U_0)\le\log\varrho,
+\]
+with equality for two consecutive states of the Perron chain.
+\end{proposition}
+
+At high peak, a stationary input achieves roughly $h(X_t\mid X_{t-1})+\log p_0-\frac12\E\log\mu_t-\frac12\log(2\pi e)$: the receiver observes $X_t$ through $2\sqrt{Y_t}\approx2\sqrt{\mu_t}+\mathcal N(0,1)$ and the map $X_t\mapsto2\sqrt{\mu_t}$ has slope $p_0/\sqrt{\mu_t}$. Proposition~\ref{prop:var} says that the Perron chain maximizes the input-dependent part of this expression.
+
+\begin{corollary}[Shot-noise ISI penalty]\label{cor:penalty}
+Let $\lambda_0\ge0$ and $p_0,p_1>0$, and write $\kappa_1(g)=\frac12\log g-\frac12\log\frac{\pi e}2$ for the high-peak constant~\eqref{eq:LM} of the memoryless channel with gain $g$.
+\begin{enumerate}
+\item[(a)] $\varrho(p_0,p_1)<2/\sqrt{\pmax}$, i.e.\ $\kappa(p_0,p_1)<\kappa_1(\pmax)$. Consequently, with $C$ denoting either $\Cl$ or $\Cu$,
+\[
+\lim_{A\to\infty}\bigl[C(\lambda_0,p_0,p_1,A)-C_{\rm mem}(\lambda_0,\pmax A)\bigr]=-D_1(p_0,p_1)<0,
+\]
+where $C_{\rm mem}(\lambda_0,\cdot)$ is the capacity of the memoryless channel $\Pois(\lambda_0+X)$ under the stated peak, and $D_1=\kappa_1(\pmax)-\kappa=\log\bigl(2/(\sqrt{\pmax}\,\varrho)\bigr)$.
+\item[(b)] $0<D_1(p_0,p_1)\le\operatorname{arsinh}\sqrt{\min(p_0,p_1)/\pmax}$.
+\item[(c)] For fixed $p_0$, $p_1\mapsto\kappa(p_0,p_1)$ is strictly decreasing on $(0,p_0]$ and strictly increasing on $[p_0,\infty)$. Equivalently, $D_1$ depends only on $r=\min(p_0,p_1)/\pmax$, is strictly increasing in $r\in(0,1]$, and is largest for equal taps.
+\end{enumerate}
+\end{corollary}
+
+\begin{proposition}[Certified constants]\label{prop:numeric}
+Proved by certified computation with directed rounding: for $p_0=1$ the following enclosures hold, where $D_1$ is as in Corollary~\ref{cor:penalty} and $D_2=\frac12\log(p_0+p_1)-\frac12\log\frac{\pi e}2-\kappa$ is the gap to the bound~\eqref{eq:memUB}.
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+\toprule
+$p_1$ & $\varrho(1,p_1)$ & $\kappa(1,p_1)$ & $D_1$ & $D_2$\\
+\midrule
+0.1 & $[1.686212,1.686314]$ & $[-0.896454,-0.896393]$ & $[0.170602,0.170663]$ & $[0.218257,0.218318]$\\
+0.25 & $[1.520499,1.520636]$ & $[-0.999900,-0.999810]$ & $[0.274019,0.274109]$ & $[0.385590,0.385681]$\\
+0.5 & $[1.356110,1.356268]$ & $[-1.114318,-1.114202]$ & $[0.388410,0.388527]$ & $[0.591143,0.591260]$\\
+0.75 & $[1.246290,1.246459]$ & $[-1.198767,-1.198632]$ & $[0.472841,0.472976]$ & $[0.752649,0.752784]$\\
+1 & $[1.163934,1.164109]$ & $[-1.267133,-1.266982]$ & $[0.541191,0.541341]$ & $[0.887764,0.887915]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+By Lemma~\ref{lem:perron}(iv), $D_1$ and $D_2$ for general taps depend only on the ratio $\min(p_0,p_1)/\pmax$.
+\end{proposition}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+The lower bound follows from Theorem~\ref{thm:lower}, applied with the taps in the order that puts $\pmax$ first, since $\Cl$ is symmetric in $(p_0,p_1)$ (Lemma~\ref{lem:reversal}) and so is $\varrho$. For the upper bound, Proposition~\ref{prop:upper} in Section~\ref{sec:upper} treats $p_0\ge p_1$; Lemma~\ref{lem:reversal} and Lemma~\ref{lem:perron}(iv) transfer it to $p_1>p_0$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:penalty}]
+(a) For any $a,b>0$ and $x\in(0,1]$, $(K_{a,b}1)(x)=\int_0^1(ay+bx)^{-1/2}dy<\int_0^1(ay)^{-1/2}dy=2/\sqrt a$. By Lemma~\ref{lem:perron}(iii) with $f\equiv1$, $\varrho(a,b)<2/\sqrt a$. Taking $(a,b)=(p_0,p_1)$ and, using~(iv), $(a,b)=(p_1,p_0)$ gives $\varrho<2/\sqrt{\pmax}$. The limit follows from Theorem~\ref{thm:main} and~\eqref{eq:LM}, since the memoryless channel with gain $\pmax$ and peak $A$ is the channel $\Pois(\lambda_0+X')$ with peak $\pmax A$.
+
+(b) By scaling and symmetry we may take $\pmax=p_0=1$ and $p_1=r\in(0,1]$. Then $(K1)(x)=2(\sqrt{1+rx}-\sqrt{rx})$ is decreasing in $x$, so Lemma~\ref{lem:perron}(iii) gives $\varrho\ge(K1)(1)=2(\sqrt{1+r}-\sqrt r)$. Hence $D_1=\log(2/\varrho)\le-\log(\sqrt{1+r}-\sqrt r)=\log(\sqrt{1+r}+\sqrt r)=\operatorname{arsinh}\sqrt r$.
+
+(c) Let $0<b<b'$, let $\psi$ be the right Perron eigenfunction for $K_{a,b}$ and $\varphi'$ the left one for $K_{a,b'}$. Since $K_{a,b'}<K_{a,b}$ for $x>0$ and $\varphi',\psi>0$,
+\[
+\varrho(a,b')\langle\varphi',\psi\rangle=\langle\varphi',K_{a,b'}\psi\rangle<\langle\varphi',K_{a,b}\psi\rangle=\varrho(a,b)\langle\varphi',\psi\rangle,
+\]
+so $\varrho(a,\cdot)$ is strictly decreasing. For $p_1\le p_0$, $\kappa=\log(p_0\varrho(p_0,p_1))-\frac12\log(2\pi e)$ is therefore strictly decreasing in $p_1$. For $p_1\ge p_0$, Lemma~\ref{lem:perron}(iv) gives $p_1\varrho(p_0,p_1)=\sqrt{p_1}\,\varrho(1,p_0/p_1)$, and both factors strictly increase with $p_1$. The statement about $D_1=\log 2-\log\varrho(1,r)$ is the same fact.
+\end{IEEEproof}
+
+The proof of Proposition~\ref{prop:numeric} is the computation described in Appendix~\ref{app:cert}.
+
+\section{Proof of the Lower Bound}\label{sec:lower}
+
+\begin{lemma}[Markov genie bound~\cite{AminianEtAl15}]\label{lem:genie}
+If $X_1,X_2,\dots$ is a stationary Markov chain on $[0,A]$, then $\Cl(A)\ge I(X_2;Y_2\mid X_1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+By the chain rule, $I(X^n;Y^n)=\sum_{t}I(X_t;Y^n\mid X^{t-1})\ge\sum_{t}I(X_t;Y_t\mid X^{t-1})$. Given $X_{t-1}$, the input $X_t$ is independent of $X^{t-2}$ (Markov property), and $Y_t$ is independent of $X^{t-2}$ given $(X_t,X_{t-1})$ by~\eqref{eq:channel}. Hence $(X_t,Y_t)$ is independent of $X^{t-2}$ given $X_{t-1}$, and $I(X_t;Y_t\mid X^{t-1})=I(X_t;Y_t\mid X_{t-1})$. By stationarity, this equals $I(X_2;Y_2\mid X_1)$ for $t\ge2$. Thus $C_n(A)\ge\frac{n-1}nI(X_2;Y_2\mid X_1)$.
+\end{IEEEproof}
+
+\begin{lemma}[Variance stabilization]\label{lem:stab}
+Let $(U_t)$ be a stationary Markov chain on $[0,1]$ whose transition law has a density $q$ with $\E|\log q(U_1,U_2)|<\infty$, let $p_0>0$, $p_1\ge0$, and suppose $S=p_0U_2+p_1U_1$ satisfies $\E|\log S|<\infty$. Then for every $A>0$,
+\[
+\begin{split}
+\Cl(A)\ge{}&\tfrac12\log A+\log p_0+h(U_2|U_1)-\tfrac12\E\log S-\tfrac12\log(2\pi e)\\
+&-\tfrac12\E\log\Bigl(1+\frac{\lambda_0}{AS}\Bigr)-\tfrac12\log\E\beta(\lambda_0+AS).
+\end{split}
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Take $X_t=AU_t$ in Lemma~\ref{lem:genie}. The conditional differential entropy $h(X_2|X_1)=\log A+h(U_2|U_1)$ is finite, and $I(X_2;Y_2|X_1)\le H(Y_2)<\infty$, so
+\[
+I(X_2;Y_2\mid X_1)=h(X_2\mid X_1)-h(X_2\mid X_1,Y_2),
+\]
+with both terms finite. Fix $X_1=x'$. The map $X_2\mapsto V=2\sqrt{\lambda_0+p_1x'+p_0X_2}=2\sqrt{\mu_2}$ is $C^1$ and increasing with derivative $p_0/\sqrt{\mu_2}$, so
+\[
+h(X_2\mid X_1,Y_2)=h(V\mid X_1,Y_2)-\log p_0+\tfrac12\E\log\mu_2 .
+\]
+Since $2\sqrt{Y_2}$ is a function of the conditioning variables, and the Gaussian law maximizes differential entropy under a second-moment constraint~\cite{CoverThomas06},
+\[
+\begin{split}
+h(V\mid X_1,Y_2)&=h(V-2\sqrt{Y_2}\mid X_1,Y_2)\le h(V-2\sqrt{Y_2})\\
+&\le\tfrac12\log\bigl(2\pi e\,\E(V-2\sqrt{Y_2})^2\bigr)=\tfrac12\log\bigl(2\pi e\,\E\beta(\mu_2)\bigr),
+\end{split}
+\]
+because $Y_2\sim\Pois(\mu_2)$ given $(X_1,X_2)$. Finally, $\mu_2=\lambda_0+AS$ and $\E\log\mu_2=\log A+\E\log S+\E\log(1+\lambda_0/(AS))$, which is finite. Combining these identities with Lemma~\ref{lem:genie} gives the claim.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:lower}]
+For the Perron chain, $-\log k(U_1,U_2)=\frac12\log S+\log\varrho+\log\psi(U_1)-\log\psi(U_2)$. All four terms are integrable, since $\psi$ is bounded above and below and $\E|\log S|\le\E|\log(p_0U_2)|+|\log(p_0+p_1)|<\infty$. By stationarity the $\psi$ terms have equal means, so $h(U_2|U_1)-\frac12\E\log S=\log\varrho$. Lemma~\ref{lem:stab} gives the bound. As $A\to\infty$, $\E\log(1+\lambda_0/(AS))\downarrow0$ by monotone convergence (it is finite at $A=1$), and $\limsup_A\E\beta(\lambda_0+AS)\le1$ by the reverse Fatou lemma, using Lemma~\ref{lem:poisson}(b) ($\beta\le4$ and $\limsup\beta\le1$) and $S>0$ almost surely. The swapped version follows from Lemma~\ref{lem:reversal}, since $\Cl$ is symmetric.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:var}]
+Let $\ell=\log k(U_0,U_1)=-\frac12\log S-\log\varrho+\log\psi(U_1)-\log\psi(U_0)$ with $S=p_0U_1+p_1U_0$. Then $\ell\ge-\frac12\log(p_0+p_1)-\log\varrho-\log(\psi_{\max}/\psi_{\min})$, so $\E\ell\in(-\infty,\infty]$ is well defined. Also $\E[(\ell-\log q)^+]\le\E[k/q]\le1$, so $\E[\ell-\log q]$ is well defined, and by Jensen's inequality it is at most $\log\E[k/q]\le0$. Since $\log q$ is integrable, $\E\ell\le\E\log q=-h(U_1|U_0)<\infty$. Because $U_0$ and $U_1$ have the same law and $\log\psi$ is bounded, $\E\ell=-\frac12\E\log S-\log\varrho$. Therefore $\E\log S>-\infty$ and $h(U_1|U_0)-\frac12\E\log S\le\log\varrho$. Equality for the Perron chain was shown in the proof of Theorem~\ref{thm:lower}.
+\end{IEEEproof}
+
+\section{Proof of the Upper Bound}\label{sec:upper}
+
+\subsection{Time Reversal}
+
+\begin{lemma}[Time reversal]\label{lem:reversal}
+For all $n$, $A$ and $\lambda_0$, $|C_n(\lambda_0,p_0,p_1,A)-C_n(\lambda_0,p_1,p_0,A)|\le\bigl(1+\log(1+\lambda_0+\pmax A)\bigr)/n$. Hence $\Cl$ and $\Cu$ are symmetric in $(p_0,p_1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $P_{X^n}$ and set $W_j=X_{n+1-j}$, $j=1,\dots,n$. For $2\le t\le n$, put $j=n+2-t\in\{2,\dots,n\}$. Then $p_0X_t+p_1X_{t-1}=p_1W_j+p_0W_{j-1}$. Hence, given $W^n$, the outputs $\tilde Y_j:=Y_{n+2-j}$, $2\le j\le n$, are independent and $\Pois(\lambda_0+p_1W_j+p_0W_{j-1})$. That is, they are outputs $2,\dots,n$ of the channel with swapped taps driven by $W^n$. Since $W^n$ is a bijective image of $X^n$,
+\[
+I(X^n;Y^n)\le I(X^n;Y_2^n)+H(Y_1)=I(W^n;\tilde Y_2^n)+H(Y_1)\le nC_n(\lambda_0,p_1,p_0,A)+H(Y_1).
+\]
+$Y_1$ has mean at most $m=\lambda_0+p_0A$, so $H(Y_1)$ is at most the entropy of the geometric law with mean $m$, namely $(m+1)\log(m+1)-m\log m\le1+\log(1+m)$. The map $X^n\mapsto W^n$ preserves the peak constraint. Exchanging the roles of the two channels proves the lemma.
+\end{IEEEproof}
+
+\subsection{The Bound for $p_0\ge p_1$}
+
+\begin{proposition}\label{prop:upper}
+Let $\lambda_0\ge0$ and $p_0\ge p_1>0$. There are $c$ and $A_0$ such that for all $A\ge A_0$, $n\ge1$ and all $P_{X^n}$ on $[0,A]^n$,
+\[
+\frac1nI(X^n;Y^n)\le\tfrac12\log A+\log(p_0\varrho)-\tfrac12\log(2\pi e)+cA^{-1/16}+c\,\frac{\log A}{n}.
+\]
+\end{proposition}
+
+\emph{Idea.} By Gibbs' inequality, $H(Y^n)\le\E[-\log R(Y^n)]$ for every probability mass function $R$ on $\Z_{\ge0}^n$. We take $R$ sequential: the law of $Y_t$ given the past is built around an estimate $s_{t-1}$ of $U_{t-1}$, obtained by inverting the filter causally. The law spreads its mass over the window of outputs compatible with $s_{t-1}$, with weight $(y+1)^{-1/2}\psi(\cdot)$. The weight $(y+1)^{-1/2}$ matches the leading term of $-H(\mu)$, and the normalizer of the window law is $p_0\varrho\sqrt A$ because $K\psi=\varrho\psi$. The ratio $\psi(\text{new state})/\psi(\text{old state})$ telescopes along the trajectory. The estimate is reset on blocks of length $T\approx A^{1/4}$ so that its error, which grows at most linearly when $p_1\le p_0$, stays below the window margin.
+
+\emph{Parameters.} Let $\delta=A^{-1/8}$, $\eta=A^{-1/16}$, $M_A=A^{1/5}$, $T=\lceil A^{1/4}\rceil$, $G=\lceil A\rceil$ and $L=\log(\psi_{\max}/\psi_{\min})$.
+
+\emph{The conditional laws.} For $s\in[0,1]$ and $y\in\Z_{\ge0}$ let
+\[
+u_s(y)=\frac{y-\lambda_0-p_1As}{p_0A},\qquad \sigma(y,s)=\clip_{[0,1]}\bigl(u_s(y)\bigr),
+\]
+and the window $W_s=\{y\in\Z_{\ge0}:u_s(y)\in[-2\delta,1+2\delta]\}$.
+Thus $\sigma(y,s)$ is the clipped inverse-filter estimate of the current normalized input, given the output $y$ and the estimate $s$ of the previous input. Define
+\begin{gather*}
+r_1(y|s)=\frac{(y+1)^{-1/2}\,\psi(\sigma(y,s))}{\psi(s)\,Z(s)}\,\mathbf 1\{y\in W_s\},\qquad Z(s)=\sum_{y\in W_s}\frac{(y+1)^{-1/2}\psi(\sigma(y,s))}{\psi(s)},\\
+r(y|s)=(1-\eta)\,r_1(y|s)+\eta\,r_2(y),\qquad r_2(y)=\frac1{(y+1)(y+2)} .
+\end{gather*}
+Each $r(\cdot|s)$ is a probability mass function.
+
+\emph{The output law.} Partition $\{1,\dots,n\}$ into consecutive blocks of length $T$; the last block may be shorter. For a block $\{t_0,\dots,t_1\}$ and $g\in\{0,\dots,G\}$, define the states $s^{(g)}_{t_0-1}=g/G$ and $s^{(g)}_t=\sigma(y_t,s^{(g)}_{t-1})$ for $t_0\le t\le t_1$, and let
+\[
+R_{\rm block}(y_{t_0}^{t_1})=\frac1{G+1}\sum_{g=0}^G\prod_{t=t_0}^{t_1}r\bigl(y_t\bigm|s^{(g)}_{t-1}\bigr).
+\]
+Each summand is a sequential product of conditional mass functions, so $R_{\rm block}$ is a probability mass function. Let $R$ be the product of the block laws. Then $R>0$ everywhere because $r\ge\eta r_2>0$.
+
+\begin{lemma}[Normalizer]\label{lem:normalizer}
+There is a constant $c_Z$ such that $\sup_{s\in[0,1]}Z(s)\le p_0\varrho\sqrt A\,(1+c_ZA^{-1/16})$ for all $A\ge1$. Also, $\inf_sZ(s)\to\infty$ as $A\to\infty$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $s$ and let $b=\lambda_0+p_1As$, so that $u_s(y)\in[0,1]$ if and only if $y\in[b,b+p_0A]$.
+
+\emph{Central part.} For integers $y\in[b,b+p_0A]$ and $v\in[y,y+1]$ we have $(y+1)^{-1/2}\le v^{-1/2}$ and $|\sigma(v,s)-\sigma(y,s)|\le1/(p_0A)$. By Lemma~\ref{lem:perron}(i), $\psi(\sigma(y,s))\le\psi(\sigma(v,s))+c_\psi(p_0A)^{-1/2}$, where $\sigma(v,s)=\clip_{[0,1]}((v-b)/(p_0A))$. Summing over $y$ and using $\int_b^{b+c}v^{-1/2}dv\le2\sqrt c$,
+\[
+\sum_{y\in[b,b+p_0A]}(y+1)^{-1/2}\psi(\sigma(y,s))\le\int_b^{b+p_0A}v^{-1/2}\psi\Bigl(\tfrac{v-b}{p_0A}\Bigr)dv+\frac{\psi_{\max}}{\sqrt{p_0A}}+2c_\psi\sqrt{\frac{p_0A+1}{p_0A}}.
+\]
+Substitute $v=b+p_0Au$. Since $\lambda_0\ge0$, $v\ge A(p_0u+p_1s)$, so the integral is at most $p_0A\cdot A^{-1/2}\int_0^1(p_0u+p_1s)^{-1/2}\psi(u)\,du=p_0\sqrt A\,(K\psi)(s)=p_0\varrho\sqrt A\,\psi(s)$.
+
+\emph{Lower margin} ($u_s(y)\in[-2\delta,0)$). There are at most $m=\lfloor2\delta p_0A\rfloor+1$ such integers. A sum of $(y+1)^{-1/2}$ over $m$ distinct nonnegative integers is at most $\sum_{k=1}^mk^{-1/2}\le2\sqrt m$, so this part is at most $2\psi_{\max}\sqrt{2\delta p_0A+1}$.
+
+\emph{Upper margin} ($u_s(y)\in(1,1+2\delta]$). Here $y>p_0A$, so this part is at most $\psi_{\max}(2\delta p_0A+1)/\sqrt{p_0A}$.
+
+Dividing by $\psi(s)\ge\psi_{\min}$, the excess over $p_0\varrho\sqrt A$ is $O(1+\sqrt{\delta A}+\delta\sqrt A)=O(\sqrt A\,A^{-1/16})$. For the last claim, $Z(s)\ge(\psi_{\min}/\psi_{\max})\lfloor p_0A\rfloor(\lambda_0+(p_0+p_1)A+1)^{-1/2}$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:upper}]
+\emph{Step 1: reduction to one-step terms.} Since the outputs are conditionally independent given $X^n$, $I(X^n;Y^n)=H(Y^n)-\sum_t\E H(\mu_t)\le\E[-\log R(Y^n)]-\sum_t\E H(\mu_t)$. In each block, bound the mixture below by its term with $g=g^*$, the grid point nearest to $U_{t_0-1}$; for the first block, $g^*=0$ is exact because $U_0=0$. This is a pointwise inequality, so $g^*$ may depend on $X^n$. Write $s_t$ for the resulting states and
+\[
+F(y,s)=-\log r(y|s)-\log\psi(s)+\log\psi(\sigma(y,s)).
+\]
+Since $s_t=\sigma(Y_t,s_{t-1})$, we have $-\log r(Y_t|s_{t-1})=F(Y_t,s_{t-1})+\log\psi(s_{t-1})-\log\psi(s_t)$, and the last two terms telescope within each block to at most $L$. With at most $n/T+1$ blocks,
+\begin{equation}\label{eq:accounting}
+I(X^n;Y^n)\le\Bigl(\frac nT+1\Bigr)\bigl(\log(G+1)+L\bigr)+\sum_{t=1}^n\E\Phi_t,\qquad \Phi_t=\E\bigl[F(Y_t,s_{t-1})\bigm|X^n,Y^{t-1}\bigr]-H(\mu_t).
+\end{equation}
+Here $s_{t-1}$ is a function of $(X^n,Y^{t-1})$ and, given $(X^n,Y^{t-1})$, $Y_t\sim\Pois(\mu_t)$.
+
+\emph{Step 2: pointwise bounds on $F$.} Since $r\ge\eta r_2$ and $\psi(\sigma)/\psi(s)\le e^L$,
+\begin{equation}\label{eq:Falways}
+F(y,s)\le\log\tfrac1\eta+2\log(y+2)+L\qquad\text{for all }y.
+\end{equation}
+For $y\in W_s$, $r\ge(1-\eta)r_1$, and the $\psi$ factors cancel exactly:
+\begin{equation}\label{eq:Fwindow}
+F(y,s)\le-\log(1-\eta)+\log Z(s)+\tfrac12\log(y+1).
+\end{equation}
+
+\emph{Step 3: the estimation error.} Let $e_t=s_t-U_t$. Since $u_{s_{t-1}}(Y_t)-U_t=-\frac{p_1}{p_0}e_{t-1}+\frac{N_t}{p_0A}$, and clipping to $[0,1]\ni U_t$ does not increase the distance to $U_t$,
+\[
+|e_t|\le\frac{p_1}{p_0}|e_{t-1}|+\frac{|N_t|}{p_0A}\le|e_{t-1}|+\frac{|N_t|}{p_0A}.
+\]
+This is the only place where $p_1\le p_0$ is used. At a block start $|e_{t_0-1}|\le1/(2G)$, and inside a block at most $T-1$ noise terms accumulate. Since $\E|N_\tau|\le\E\sqrt{\mu_\tau}\le\sqrt{\lambda_0+(p_0+p_1)A}$,
+\[
+\E|e_{t-1}|\le\frac1{2G}+\frac{T\sqrt{\lambda_0+(p_0+p_1)A}}{p_0A}=O(A^{-1/4}),\qquad\Pr\bigl[|e_{t-1}|>\delta\bigr]=O(A^{-1/8}).
+\]
+
+\emph{Step 4: case analysis.} Put $\kappa_A=\frac12\log A+\log(p_0\varrho)-\frac12\log(2\pi e)$ and $B_A=\log\frac1\eta+2\log(\lambda_0+(p_0+p_1)A+2)+L=O(\log A)$.
+
+(i) \emph{Always.} By~\eqref{eq:Falways}, Jensen's inequality and $H\ge0$, $\Phi_t\le\log\frac1\eta+2\log(\mu_t+2)+L\le B_A$.
+
+(ii) \emph{If $\mu_t\le M_A$.} Then $\Phi_t\le\frac1{16}\log A+2\log(A^{1/5}+2)+L$. The coefficient of $\log A$ here is $\frac1{16}+\frac25<\frac12$, so $\Phi_t\le\kappa_A$ for $A\ge A_0$.
+
+(iii) \emph{If $\mu_t>M_A$ and $|e_{t-1}|\le\delta$.} If $Y_t\notin W_{s_{t-1}}$, then by Step~3 and $p_1\le p_0$ we must have $|N_t|>p_0A\delta$. By Chebyshev's inequality, the conditional probability of this event is at most $P_{\rm out}=\mu_t/(p_0A\delta)^2=O(A^{-3/4})$. Split the conditional expectation of $F$ according to $Y_t\in W_{s_{t-1}}$ or not. By Lemma~\ref{lem:normalizer}, the right side of~\eqref{eq:Fwindow} is nonnegative for large $A$, so the in-window part is at most $-\log(1-\eta)+\log Z(s_{t-1})+\frac12\log(\mu_t+1)$, by Jensen's inequality. By~\eqref{eq:Falways}, Cauchy--Schwarz, and the concavity of $\log^2$ on $[e,\infty)$, the out-of-window part is at most
+\[
+\Bigl(\log\tfrac1\eta+L\Bigr)P_{\rm out}+2\log(\mu_t+3)\sqrt{P_{\rm out}}=O(A^{-3/8}\log A).
+\]
+Combining this with Lemma~\ref{lem:poisson}(a), which applies since $\mu_t>M_A\ge2$, and Lemma~\ref{lem:normalizer},
+\[
+\Phi_t\le\log Z(s_{t-1})+\tfrac12\log\Bigl(1+\frac1{\mu_t}\Bigr)-\tfrac12\log(2\pi e)+\theta(\mu_t)+2\eta+O(A^{-3/8}\log A)\le\kappa_A+O(A^{-1/16}),
+\]
+using $-\log(1-\eta)\le2\eta$, $\log(1+c_ZA^{-1/16})\le c_ZA^{-1/16}$, and $\theta(\mu)+\frac1{2\mu}=O(1/\mu)=O(A^{-1/5})$ for $\mu>M_A$.
+
+(iv) \emph{If $\mu_t>M_A$ and $|e_{t-1}|>\delta$.} Use~(i).
+
+Since $\kappa_A+O(A^{-1/16})\ge0$ and $B_A\ge0$ for large $A$, in all cases $\Phi_t\le\kappa_A+O(A^{-1/16})+B_A\mathbf 1\{|e_{t-1}|>\delta\}$. Taking expectations and using Step~3, $\E\Phi_t\le\kappa_A+O(A^{-1/16})+O(A^{-1/8}\log A)$. In~\eqref{eq:accounting}, the block overhead per symbol is $(\log(G+1)+L)/T=O(A^{-1/4}\log A)$, plus $(\log(G+1)+L)/n=O((\log A)/n)$. Dividing by $n$ completes the proof.
+\end{IEEEproof}
+
+\begin{remark}[Rate of convergence]\label{rem:rate}
+The $A^{-1/16}$ term comes from the lower window margin in Lemma~\ref{lem:normalizer}, which is $O(\sqrt{\delta})$ in relative terms. The constants involve $\psi_{\max}/\psi_{\min}$ and $c_\psi$, which we have not bounded explicitly. In floating-point experiments with $p_0=p_1=1$ and $\lambda_0=1$, $\sup_sZ(s)/(p_0\varrho\sqrt A)$ was still about $3$ at $A=10^6$; the central part was already within $10^{-5}$ of $1$. Thus the upper bound of Proposition~\ref{prop:upper} identifies the asymptote but is not numerically useful at practical peaks. A sharper tail bound for the accumulated shot noise would allow a smaller window margin~$\delta$ and a faster rate; we have not pursued this.
+\end{remark}
+
+\section{Discussion}\label{sec:disc}
+
+\begin{remark}[Contrast with Gaussian ISI]\label{rem:awgn}
+For the Gaussian channel $Y_t=p_0X_t+p_1X_{t-1}+Z_t$, the Shamai--Ozarow--Wyner bound~\cite{ShamaiOzarowWyner91} shows that i.i.d.\ inputs with any law achieve at least the mutual information of the memoryless channel $Y=gX+Z$. Here $g$ is the geometric mean of the magnitude of the frequency response, which equals $\pmax$ for two taps. Since the Gaussian memoryless channel is degraded as the gain decreases, the Gaussian ISI channel is never worse than its single-tap channel with gain $\pmax$, at any SNR, under peak or average-power constraints. Corollary~\ref{cor:penalty} shows that in the Poisson case the inequality is reversed at high peak, by the constant $D_1>0$. The reason is that the delayed tap adds shot noise of variance $p_1X_{t-1}$ to the observation of $X_t$, while the information it carries about $X_{t-1}$ is worth only $O(1)$ nats at high peak.
+\end{remark}
+
+\begin{remark}[Finite-peak illustration; floating point, not certified]\label{rem:finiteA}
+For $\lambda_0=1$ we evaluated the genie bound $I(X_2;Y_2|X_1)$ of Lemma~\ref{lem:genie} in floating point for a $200$-level discretization of the Perron chain, with the outputs truncated far in the tail. Each value is a capacity lower bound up to floating-point and truncation error. Rounded to four decimals, for $(p_0,p_1)=(1,0.5)$ we obtained $0.4075$, $1.3171$, $2.3842$ and $3.5054$ nats at $A=10,10^2,10^3,10^4$, against the asymptote $\frac12\log A+\kappa\approx0.0370$, $1.1883$, $2.3396$ and $3.4909$. For $(1,1)$ we obtained $0.3530$, $1.2003$, $2.2439$ and $3.3569$ nats, against $-0.1158$, $1.0355$, $2.1868$ and $3.3381$. Restricting the functional of Proposition~\ref{prop:var} to independent pairs $(U_0,U_1)$ and maximizing it approximately by a fixed-point iteration gives a constant that is smaller by only about $0.008$--$0.009$ nats for $p_1/p_0\in\{0.25,0.5,1\}$, so input memory buys little at high peak. We have no matching converse for i.i.d.\ inputs.
+\end{remark}
+
+\begin{remark}[More taps; conjectural, not formally verified in Lean~4]\label{rem:Ltap}
+For $Y_t\sim\Pois(\lambda_0+\sum_{k=0}^Lp_kX_{t-k})$ we conjecture that $C=\frac12\log A+\log\mathsf M(p)+\mathsf P(p)-\frac12\log(2\pi e)+o(1)$. Here $\mathsf M(p)=\exp\frac1{2\pi}\int_0^{2\pi}\log|\sum_kp_ke^{ik\omega}|\,d\omega$ is the Mahler measure of the tap polynomial and $\mathsf P(p)=\sup[h_{\rm rate}(U)-\frac12\E\log\sum_kp_kU_{t-k}]$ is the corresponding pressure. For $L=1$, $\mathsf M=\pmax$ and $\mathsf P=\log\varrho$, which is Theorem~\ref{thm:main}. When the tap polynomial has no zeros in the closed unit disc, the causal inverse filter is stable and the proof of Proposition~\ref{prop:upper} should carry over; mixed-phase taps admit no single time reversal and need a new idea.
+\end{remark}
+
+\begin{remark}[Average-power constraint; conjectural, not formally verified in Lean~4]\label{rem:avg}
+Under the additional constraint $\frac1n\sum_t\E X_t\le\alpha A$, the same approach with the tilted kernel $K_\nu(x,y)=K(x,y)e^{-\nu y}$ suggests $C=\frac12\log A+\min_{\nu\ge0}[\log(\pmax\varrho_\nu)+\nu\alpha]-\frac12\log(2\pi e)+o(1)$, with $\varrho_\nu$ the Perron root of $K_\nu$ (taps ordered so that the larger one multiplies $y$). At $p_1=0$, $\varrho_\nu=\sqrt{\pi/\nu}\,\mathrm{erf}\sqrt\nu$, and this expression with $p_0=1$ coincides with the asymptotic capacity of Lapidoth and Moser~\cite[eqs.~(14), (17), (20)]{LapidothMoser09}: for $0<\alpha<\frac13$ the minimizing $\nu$ equals their parameter $\mu$, and for $\alpha\ge\frac13$ the minimum is at $\nu=0$.
+\end{remark}
+
+\emph{Open problems.} Natural next steps are an effective converse (explicit constants and a faster rate), the $L$-tap and average-power versions above, the second-order behaviour of the gap between the capacity and its asymptote, and the structure of optimal inputs at finite peak. Our results identify the asymptotically optimal input as a continuous-state Markov chain. In contrast, at low power two-level inputs are often optimal for the memoryless channel~\cite{CaoHranilovicChen14}.
+
+\emph{Verification.} Proposition~\ref{prop:numeric} rests on a computer-assisted Collatz--Wielandt enclosure with directed rounding (Appendix~\ref{app:cert}). The supplementary verification code contains it, together with an independent interval-arithmetic implementation and the floating-point scripts behind Remarks~\ref{rem:rate} and~\ref{rem:finiteA}. The analytic results are proved in the text and have not been formalized in Lean~4.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:perron}}\label{app:perron}
+
+\emph{Compactness and positivity.} Integrating first in $x$, $\iint(p_0y+p_1x)^{-1}\,dx\,dy=\int_0^1p_1^{-1}\log\bigl(1+p_1/(p_0y)\bigr)dy<\infty$. So $K$ is Hilbert--Schmidt, hence compact, and it maps nonnegative functions to nonnegative functions. Since $K(x,y)\ge c_0:=(p_0+p_1)^{-1/2}$, we have $K^m1\ge c_0^m1$ and so $\varrho\ge c_0>0$. The cone of nonnegative functions in $L^2[0,1]$ is closed and generating. By the Krein--Rutman theorem~\cite{KreinRutman48} (see also~\cite{Schaefer74}), $\varrho$ is an eigenvalue of $K$ with an eigenvector $\tilde\psi\ge0$, $\tilde\psi\ne0$. The same holds for the adjoint $K^\top$, which is the integral operator with the transposed kernel and has the same spectral radius; call its eigenvector $\tilde\varphi$.
+
+\emph{Bootstrap for $\psi$.} For $x>0$, $K(x,\cdot)\le(p_1x)^{-1/2}$, so $\tilde\psi(x)=\varrho^{-1}(K\tilde\psi)(x)\le\varrho^{-1}(p_1x)^{-1/2}\|\tilde\psi\|_1$ for almost every $x$. By the arithmetic--geometric mean inequality, $K(x,y)\le(4p_0p_1xy)^{-1/4}$, so for almost every $x$
+\[
+\tilde\psi(x)\le\varrho^{-1}(4p_0p_1x)^{-1/4}\int_0^1y^{-1/4}\,\varrho^{-1}(p_1y)^{-1/2}\|\tilde\psi\|_1\,dy=c_1x^{-1/4}.
+\]
+Finally, $K(x,y)\le(p_0y)^{-1/2}$ gives $(K\tilde\psi)(x)\le\int_0^1(p_0y)^{-1/2}c_1y^{-1/4}dy<\infty$ for every $x\in[0,1]$. Define $\psi=\varrho^{-1}K\tilde\psi$ pointwise on $[0,1]$. Then $\psi=\tilde\psi$ almost everywhere, $K\psi=\varrho\psi$ everywhere, and $\psi\le\psi_{\max}<\infty$. Moreover $\psi\ge\varrho^{-1}c_0\|\tilde\psi\|_1=:\psi_{\min}>0$.
+
+\emph{Regularity of $\psi$.} For each $y>0$, $K(\cdot,y)$ is continuous on $[0,1]$ and dominated by $(p_0y)^{-1/2}$. Dominated convergence therefore shows that $\psi$ is continuous. For $x>0$, differentiation under the integral sign is justified on $[x/2,1]$, and it gives
+\[
+|\psi'(x)|\le\frac{p_1\psi_{\max}}{2\varrho}\int_0^1(p_0y+p_1x)^{-3/2}dy\le\frac{p_1\psi_{\max}}{\varrho p_0}(p_1x)^{-1/2}.
+\]
+Hence $|\psi(x')-\psi(x)|\le c\,|\sqrt{x'}-\sqrt x|\le c\,|x'-x|^{1/2}$.
+
+\emph{Left eigenfunction.} For $y\in(0,1]$ define $\varphi(y)=\varrho^{-1}\int_0^1K(x,y)\tilde\varphi(x)\,dx$, which is finite because $K(\cdot,y)\le(p_0y)^{-1/2}$. Then $\varphi=\tilde\varphi$ almost everywhere, the eigen-equation holds on $(0,1]$, and $\varrho^{-1}c_0\|\tilde\varphi\|_1\le\varphi(y)\le\varrho^{-1}(p_0y)^{-1/2}\|\tilde\varphi\|_1$.
+
+\emph{Collatz--Wielandt.} If $Kf\le sf$ almost everywhere, Tonelli's theorem gives
+\[
+\varrho\langle\varphi,f\rangle=\langle\varphi,Kf\rangle\le s\langle\varphi,f\rangle,
+\]
+where $0<\langle\varphi,f\rangle<\infty$. If $sf-Kf>0$ on a set of positive measure, the inequality is strict because $\varphi>0$. The reverse inequality is proved in the same way.
+
+\emph{Symmetry and scaling.} $K_{p_1,p_0}(x,y)=K_{p_0,p_1}(y,x)$, so $K_{p_1,p_0}$ is the adjoint of $K_{p_0,p_1}$ and has the same spectral radius. Also $K_{tp_0,tp_1}=t^{-1/2}K_{p_0,p_1}$.
+
+\section{Proof of Lemma~\ref{lem:poisson}}\label{app:poisson}
+
+\emph{Tail bound.} For $0<\epsilon<1$, $\Pr[Y\le(1-\epsilon)\mu]\le e^{-\mu\epsilon^2/2}$. Indeed, the Chernoff bound with $\E e^{-\tau Y}=e^{\mu(e^{-\tau}-1)}$ and $\tau=-\log(1-\epsilon)$ gives $\exp(-\mu[\epsilon+(1-\epsilon)\log(1-\epsilon)])$. Moreover $\epsilon+(1-\epsilon)\log(1-\epsilon)\ge\epsilon^2/2$, since both sides vanish at $0$ and the derivative of the left side is $-\log(1-\epsilon)\ge\epsilon$.
+
+\emph{(a)} By Robbins' form of Stirling's formula~\cite{Robbins55}, $\log y!\ge y\log y-y+\frac12\log(2\pi y)$ for $y\ge1$; with $0\log0=0$ the same holds at $y=0$ without the last term. Hence $-\log\Pr[Y=y]\ge\mu\phi(y/\mu)+\frac12\log(2\pi y)\mathbf 1\{y\ge1\}$ with $\phi(\tau)=\tau\log\tau-\tau+1$. The function $d(\tau)=\phi(\tau)-\frac{(\tau-1)^2}2+\frac{(\tau-1)^3}6$ satisfies $d(1)=d'(1)=0$ and $d''(\tau)=(\tau-1)^2/\tau\ge0$, so $d\ge0$ on $[0,\infty)$. With $\tau=Y/\mu$, $\E(\tau-1)^2=1/\mu$ and $\E(\tau-1)^3=1/\mu^2$, hence $\E\mu\phi(Y/\mu)\ge\frac12-\frac1{6\mu}$. Next, $\log\tau\ge(\tau-1)-2(\tau-1)^2$ for $\tau\ge\frac12$: the difference vanishes at $1$, and its derivative $(\tau-1)(4-1/\tau)$ has the sign of $\tau-1$. Since $\mu\ge2$, the event $\{Y\ge\mu/2\}$ implies $Y\ge1$. Since $\E[(\tau-1);\tau\ge\frac12]=-\E[(\tau-1);\tau<\frac12]\ge0$,
+\[
+\E[\log Y;Y\ge1]\ge\Pr[Y\ge\tfrac\mu2]\log\mu+\E[\log\tau;\tau\ge\tfrac12]\ge(1-e^{-\mu/8})\log\mu-\frac2\mu .
+\]
+Finally $\Pr[Y\ge1]=1-e^{-\mu}$. Adding the three pieces gives~(a).
+
+\emph{(b)} $(\sqrt Y-\sqrt\mu)^2=(Y-\mu)^2/(\sqrt Y+\sqrt\mu)^2\le(Y-\mu)^2/\mu$, so $\beta\le4$. For $0<\epsilon<1$, on $\{Y\ge(1-\epsilon)\mu\}$ we have $(\sqrt Y-\sqrt\mu)^2\le(Y-\mu)^2/\bigl(\mu(1+\sqrt{1-\epsilon})^2\bigr)$, while on the complement $(\sqrt Y-\sqrt\mu)^2\le\mu$. Hence $\beta(\mu)\le4(1+\sqrt{1-\epsilon})^{-2}+4\mu e^{-\mu\epsilon^2/2}$. Taking $\epsilon=\mu^{-1/3}$ gives $\limsup\beta\le1$. (In fact $\beta(\mu)\to1$, the classical variance-stabilization limit~\cite{Anscombe48}, but only the upper bound is needed.)
+
+\section{The Certified Computation}\label{app:cert}
+
+By Lemma~\ref{lem:perron}(iv) we take $p_0=1$. Fix a partition $0=x_0<\dots<x_N=1$ of floating-point numbers and a positive step function $f=\sum_jf_j\mathbf 1_{[x_j,x_{j+1})}$. Then
+\[
+(Kf)(x)=\sum_jf_j\int_{x_j}^{x_{j+1}}(y+p_1x)^{-1/2}dy=\sum_jf_j\frac{2(x_{j+1}-x_j)}{\sqrt{x_{j+1}+p_1x}+\sqrt{x_j+p_1x}},
+\]
+and $Kf$ is nonincreasing in $x$ because the kernel is. Therefore
+$(Kf)(x_{i+1})\le(Kf)(x)\le(Kf)(x_i)$ for $x$ in cell~$i$, and Lemma~\ref{lem:perron}(iii) yields
+\[
+\min_i\frac{(Kf)(x_{i+1})}{f_i}\le\varrho(1,p_1)\le\max_i\frac{(Kf)(x_i)}{f_i}.
+\]
+This bounds the Perron root of the infinite-dimensional operator. The partition and $f$ may be arbitrary floating-point data; only the $N+1$ values $(Kf)(x_i)$ must be enclosed. We used the graded mesh $x_i=(i/N)^3$ with $N=8000$, and for $f$ a floating-point Perron vector of the cell-collocation matrix. The cancellation-free form above was evaluated with every IEEE-754 operation widened outward by one unit in the last place. The integral is decreasing in $c=p_1x$, so the upper (resp.\ lower) bound uses a lower (resp.\ upper) enclosure of $c$. Each decimal $p_1$ is enclosed by its two neighbouring doubles. Sums of positive terms are enlarged by the standard bound $\gamma_N=Nu/(1-Nu)$, $u=2^{-53}$, on accumulated rounding error. The logarithms giving $\kappa$, $D_1$ and $D_2$ were computed in $100$-bit interval arithmetic, and all printed values are rounded outward.
+
+The enclosure width is first order in the cell size, because the bound cannot beat the variation of $Kf$ across a cell. An independent implementation in $80$-bit interval arithmetic with $N=800$ gives enclosures that contain those of Proposition~\ref{prop:numeric}; for example, $\varrho(1,1)\in[1.163152,1.164893]$. The floating-point value $\log\varrho(1,1)\approx0.15188$ obtained by power iteration lies inside the certified interval.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The numerical constants were certified by computations with directed rounding and outward-rounded interval arithmetic. The analytic results are proved in the text, were cross-checked by an independent AI referee agent, and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
