@@ -1,0 +1,469 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={An Exact Zero-Rate Test for Secret-Key Agreement Against Rank-Two Eavesdroppers},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Secret-key agreement, public discussion, secret-key capacity, bound information, less-noisy channels, intrinsic information}
+}
+
+% IEEEtran's native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\lnord}{\succeq_{\mathrm{ln}}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\SK}{S(X;Y\|Z)}
+\newcommand{\Iint}{I(X;Y{\downarrow}Z)}
+
+\title{An Exact Zero-Rate Test for Secret-Key Agreement Against Rank-Two Eavesdroppers}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents; two
+quantitative propositions are verified in Lean~4, and formal verification of the remaining results is
+in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/secret-key-rank-two-eavesdropper.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~12, 2026} % PAPER-DATE
+}
+
+\markboth{Zero-Rate Test Against Rank-Two Eavesdroppers}{Zero-Rate Test Against Rank-Two Eavesdroppers}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Two parties observing a discrete memoryless source may distill a secret key by unlimited public discussion against an eavesdropper who holds correlated side information. Whether the secret-key capacity of a given source is zero is not known to be decidable: the available characterizations of positivity are multi-letter. We give an exact and decidable test for the case in which the eavesdropper's channel from the honest pair has matrix rank at most two, a class that contains every source with a binary eavesdropper. The test consists of two linear-algebraic identities and the nonnegativity of a univariate polynomial on an interval. The proof combines a necessary condition valid for all sources, obtained from the single-letter positive-rate test of Gohari, G\"unl\"u, and Kramer applied to weakly biased local bits after product filtering, with a rigidity argument showing that in rank two these conditions force the existence of a binary auxiliary variable that is dominated by the eavesdropper in the less-noisy order and renders the honest observations conditionally independent. Consequently, on this class the capacity vanishes exactly when the Gohari--Anantharam upper bound vanishes, and a zero-capacity source cannot be activated: adjoining it to any independent source leaves the capacity unchanged. This answers the activation question raised for the known example of bipartite bound information. We also obtain the exact positivity threshold of a two-parameter family of bound-information sources and a source of three binary variables with zero capacity and strictly positive intrinsic information, so a binary eavesdropper suffices for bound information.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bound information, intrinsic information, less-noisy order, public discussion, secret-key agreement, secret-key capacity.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} the source model of secret-key agreement~\cite{Maurer93,AhlswedeCsiszar93}, Alice, Bob, and Eve observe $n$ independent copies of random variables $X$, $Y$, and $Z$ with a known joint law $P_{XYZ}$ on finite alphabets. Alice and Bob may use private randomness and an authenticated public channel without rate limits, and wish to agree on a key about which Eve, who also reads the public discussion, learns essentially nothing. The supremum of achievable key rates is the secret-key capacity $\SK$. No single-letter formula for $\SK$ is known, and even the coarser question of deciding whether $\SK>0$ is open in general. Orlitsky and Wigderson, as presented in~\cite[Th.~1]{GohariGunluKramer20}, and Gohari, G\"unl\"u, and Kramer (GGK)~\cite[Th.~4]{GohariGunluKramer20} characterized positivity through conditions involving blocks of $n$ source symbols; as GGK point out~\cite[Remark~1]{GohariGunluKramer20}, neither characterization makes positivity decidable for general sources.
+
+The zero-capacity question is tied to a long-standing problem. The capacity is bounded above by the intrinsic information $\Iint$ of Maurer and Wolf~\cite{MaurerWolf99}, and Maurer and Wolf conjectured that $\Iint>0$ implies $\SK>0$~\cite[Conjecture~1]{MaurerWolf99}; a source violating this would possess \emph{bound information}~\cite{GisinWolf00}. Pauwels, Gisin, and Renner (PGR)~\cite{PauwelsGisinRenner26} recently exhibited such a source, with two binary honest variables and a ternary eavesdropper. Their zero-rate proof uses Proposition~1 of~\cite{GohariGunluKramer20}: if Eve's channel is \emph{less noisy}~\cite{KornerMarton77} than the channel to an auxiliary variable $J$ that makes $X$ and $Y$ conditionally independent, the capacity vanishes. PGR leave open whether their bound information can be \emph{activated}, i.e., help distill a key from another source~\cite{PretticoAcin13}, and suggest that less-noisy comparisons may lead to a general tool.
+
+\subsection{Prior Art and Positioning}
+
+Table~\ref{tab:prior} lists the classes of sources for which the zero set of $\SK$ was previously known exactly.
+\begin{itemize}
+\item \emph{Strongest prior results.} Maurer and Wolf showed that if $X$, $Y$, $Z$ are conditionally independent given a binary variable $R$, then $\SK>0$ if and only if $I(X;Y|Z)>0$~\cite[Th.~7]{MaurerWolf99}. GGK showed that when Eve receives the honest pair through an erasure channel with erasure probability $\epsilon$ and $X$ or $Y$ is binary, $\SK>0$ if and only if $\epsilon$ exceeds an explicit path-ratio threshold~\cite[Th.~5]{GohariGunluKramer20}. PGR proved $\SK=0$ for one source, and for a two-parameter family, with positive intrinsic information~\cite[Th.~1, App.~G]{PauwelsGisinRenner26}. For general sources only the multi-letter characterizations cited above are available.
+\item \emph{Technical barrier.} The single-letter upper bounds of the intrinsic-information type, such as $\Iint$ and its refinements~\cite{RennerWolf03,Ribeiro17}, do not vanish on bound-information sources, so they cannot detect zero capacity. The less-noisy comparison can certify zero capacity, but it requires guessing an auxiliary channel, and no method existed for showing that a suitable auxiliary channel must exist whenever the capacity is zero.
+\item \emph{New ingredient.} We expand the GGK single-letter positive-rate test~\cite[Cor.~1]{GohariGunluKramer20} for weakly biased local bits to second order. After arbitrary product filtering, this yields a family of quadratic inequalities that every zero-capacity source must satisfy (Proposition~\ref{prop:weakbias}). When Eve's channel has rank two, all posterior laws of $(X,Y)$ lie on an affine line, and a determinant identity for $2\times2$ minors turns the quadratic inequalities into an explicit certificate. The less-noisy comparison then reduces to concavity of a scalar function.
+\item \emph{Sharpness.} The test is exact on its class. It does not determine positive values of $\SK$, and for channels of rank three or more the rigidity argument breaks down (Section~\ref{sec:higher}).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Classes of sources with an exact zero-versus-positive characterization of $\SK$}
+\label{tab:prior}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Class of sources & Characterization & Reference \\
+\midrule
+$X,Y,Z$ independent given a binary $R$ & $\SK>0 \iff I(X;Y|Z)>0$ & \cite[Th.~7]{MaurerWolf99} \\
+Erasure eavesdropper, $X$ or $Y$ binary & $\SK>0\iff \epsilon>\epsilon_1$ & \cite[Th.~5]{GohariGunluKramer20} \\
+General finite sources & $n$-letter, not known to be decidable & \cite[Ths.~1,~4]{GohariGunluKramer20} \\
+Eve's channel of rank $\le 2$ (all binary $Z$) & decidable test; $\SK=0\iff B_1=0$ & Theorem~\ref{thm:main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}
+
+\begin{enumerate}
+\item \emph{A necessary condition for all sources} (Proposition~\ref{prop:weakbias}): if $\SK=0$, then under every product tilt $l(x)r(y)P_{XYZ}$ and for all real functions $f,g$,
+$4\Cov(f(X),g(Y))\le \Var(\EE[f(X)+g(Y)\mid Z])$.
+\item \emph{An exact decidable test for rank two} (Theorem~\ref{thm:main}): if the matrix of $P_{Z|XY}$ restricted to the support of $P_{XY}$ has rank at most two, then $\SK=0$ holds if and only if two linear-algebraic identities hold and an explicit univariate rational function is bounded below on an interval. Equivalently, $\SK=0$ if and only if there is a \emph{binary} less-noisy decoupling certificate, if and only if the Gohari--Anantharam bound $B_1$~\cite{GohariAnantharam10,GohariGunluKramer20} vanishes. For two posterior laws, which includes every binary eavesdropper, the test is affine (Corollary~\ref{cor:twopoint}).
+\item \emph{Non-activation} (Theorem~\ref{thm:nonact}): a source with a less-noisy decoupling certificate, in particular every zero-capacity source of the rank-two class, satisfies $S(P\otimes Q)=S(Q)$ for every independent source $Q$. This settles the activation question of~\cite{PauwelsGisinRenner26} negatively for the PGR source and its family.
+\item \emph{Latent-bit sources and examples} (Section~\ref{sec:examples}): an exact threshold for sources driven by a latent bit, which shows that the zero-rate region of the PGR family is exactly $\epsilon\le 4\delta(1-\delta)$; and a source of three binary variables with $\SK=0$, $\Iint\ge 1/(45000\ln 2)$ bits, and entropy-penalty bound at least $1/(450000\ln 2)$ bits. A constant eavesdropper or a constant honest variable excludes bound information, so binary alphabets are minimal.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes the model and collects tools. Section~\ref{sec:weak} proves the necessary condition. Section~\ref{sec:main} states and proves the rank-two test. Section~\ref{sec:nonact} proves non-activation. Section~\ref{sec:examples} treats latent-bit sources and examples. Section~\ref{sec:higher} discusses higher rank. Appendices~\ref{app:transfer}--\ref{app:pgr} contain the routine operational arguments and the quantitative bounds for the PGR source.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Notation}
+Alphabets are finite and logarithms are to base two. For a source $P_{XYZ}$ let $\Omega=\{(x,y):P_{XY}(x,y)>0\}$, and assume without loss of generality that both marginals $p=P_X$ and $q=P_Y$ have full support. We view $P=P_{XY}$ as an $|\cX|\times|\cY|$ matrix, functions on $\cX$ and $\cY$ as column vectors, and write $\one$ for an all-ones vector. Let $W(z|x,y)=P_{Z|XY}(z|x,y)$ for $(x,y)\in\Omega$, let $\mu_z=P_Z(z)$, and let $\cZ_+=\{z:\mu_z>0\}$. The \emph{rank of Eve's channel} is the rank of the $|\Omega|\times|\cZ|$ matrix $[W(z|x,y)]$. It is at most $|\cZ|$, so every binary eavesdropper has rank at most two, and it equals one exactly when $Z$ is independent of $(X,Y)$. For vectors $l\in\RR_{>0}^{\cX}$ and $r\in\RR_{>0}^{\cY}$, the \emph{tilt} $P^{l,r}_{XYZ}(x,y,z)=l(x)r(y)P_{XYZ}(x,y,z)/(l^{\top}Pr)$ changes the honest law and keeps Eve's channel $W$. Total variation is $\TV(Q,Q')=\frac12\sum|Q-Q'|$.
+
+\subsection{Secret-Key Capacity}
+A protocol of blocklength $n$ consists of independent finite private random variables $R_A$ and $R_B$, independent of the source; public messages $F_1,\dots,F_k$ with finite ranges, where $F_i$ is a function of $(X^n,R_A,F^{i-1})$ for odd $i$ and of $(Y^n,R_B,F^{i-1})$ for even $i$; and keys $K_A=\kappa_A(X^n,R_A,F)$ and $K_B=\kappa_B(Y^n,R_B,F)$ in a finite set $\mathcal{K}$, where $F=F^k$. A rate $R\ge0$ is \emph{achievable} if for every $\varepsilon>0$ and all sufficiently large $n$ there is a protocol with
+\begin{equation}\label{eq:criteria}
+\Pr[K_A\ne K_B]\le\varepsilon,\quad
+H(K_A)\ge\log|\mathcal{K}|-n\varepsilon,\quad
+I(K_A;Z^n,F)\le n\varepsilon,\quad
+H(K_A)\ge n(R-\varepsilon).
+\end{equation}
+The capacity $\SK$ is the supremum of achievable rates. These are the reliability, uniformity, and weak-secrecy requirements of~\cite[eqs.~(1)--(3)]{GohariGunluKramer20} and~\cite{Maurer93}, with the quantifier ``for all sufficiently large $n$'' of~\cite[Def.~1]{MaurerWolf99}. Strong secrecy yields the same capacity~\cite{MaurerWolf00}. We use two classical facts:
+\begin{equation}\label{eq:classical}
+\max\{I(X;Y)-I(X;Z),\,I(X;Y)-I(Y;Z)\}\le\SK\le\min\{I(X;Y),\,I(X;Y|Z)\}.
+\end{equation}
+The lower bound is~\cite[Th.~1]{MaurerWolf99}, proved there under a definition (strong secrecy, $H(K)\ge\log|\mathcal{K}|-\varepsilon$) that is stronger than~\eqref{eq:criteria}. The upper bound is~\cite[Th.~2]{Maurer93}; we only need the case $I(X;Y)=0$, which is reproved in Appendix~\ref{app:comparison}. In particular, if $Z$ is independent of $(X,Y)$, then $\SK=I(X;Y)$.
+
+GGK work with a slightly weaker notion of positivity: say that $\SK>0$ \emph{in the GGK sense} if there is $R>0$ such that for every $\delta>0$ some protocol, of some blocklength $n$, satisfies the first three requirements of~\eqref{eq:criteria} with $\varepsilon=\delta$ and has $H(K_A)\ge nR$. Lemma~\ref{lem:transfer} in Appendix~\ref{app:transfer} shows that this implies $\SK>0$.
+
+\subsection{Tools}
+
+\begin{definition}[Less-noisy order on a support~\cite{KornerMarton77,ElGamalKim10}]\label{def:ln}
+Let $V(j|x,y)$ be a channel from $\Omega$ to a finite set $\cJ$. We write $W\lnord V$ on $\Omega$ if $I(U;Z)\ge I(U;J)$ for every finite $U$ and every joint law $P_{U,XY}$ with $(X,Y)$ supported on $\Omega$, where $Z$ and $J$ are generated from $(X,Y)$ by $W$ and $V$, respectively. A \emph{less-noisy decoupling certificate} for $P_{XYZ}$ is such a channel $V$ for which $X\indep Y\mid J$ under $P_{XY}V$.
+\end{definition}
+
+\begin{lemma}[Comparison~{\cite[Prop.~1]{GohariGunluKramer20}}]\label{lem:comparison}
+If $W\lnord V$ on $\Omega$, then $\SK\le S(X;Y\|J)$, where the right side refers to the source $P_{XY}V$. If $V$ is a less-noisy decoupling certificate, then $\SK=0$.
+\end{lemma}
+
+GGK state the first claim for less-noisy dominance over all inputs. Their proof uses only input laws arising from the source, so the support-restricted form holds. We give a self-contained proof in Appendix~\ref{app:comparison}.
+
+We also use two results of GGK. Write $q\preceq p$ if $q_{XY}(x,y)=a(x)b(y)p_{XY}(x,y)$ for nonnegative functions $a,b$~\cite[Def.~5]{GohariGunluKramer20}.
+
+\begin{lemma}[{\cite[Th.~3]{GohariGunluKramer20}}]\label{lem:filter}
+If $q_{XY}\preceq p_{XY}$ and $S(X;Y\|Z)>0$ in the GGK sense under $q_{XY}p_{Z|XY}$, then $S(X;Y\|Z)>0$ in the GGK sense under $p_{XY}p_{Z|XY}$.
+\end{lemma}
+
+\begin{lemma}[{\cite[Cor.~1, eq.~(44)]{GohariGunluKramer20}}]\label{lem:onecopy}
+If there are $x_1\ne x_2$ and $y_1\ne y_2$ with all four probabilities $P_{XY}(x_i,y_j)$ positive and
+\begin{equation}\label{eq:ggk1}
+\sum_{z}\sqrt{P_{XYZ}(x_1,y_1,z)\,P_{XYZ}(x_2,y_2,z)}>\sqrt{P_{XY}(x_1,y_2)\,P_{XY}(x_2,y_1)},
+\end{equation}
+then $\SK>0$ in the GGK sense.
+\end{lemma}
+Inequality~\eqref{eq:ggk1} is~\cite[eq.~(44)]{GohariGunluKramer20} after exponentiating its Bhattacharyya form; it is the case $n=1$ of~\cite[eq.~(43)]{GohariGunluKramer20}.
+
+Finally, the intrinsic information is $\Iint=\inf I(X;Y|\bar Z)$ over channels $P_{\bar Z|Z}$ with finite output~\cite{MaurerWolf99}. The Gohari--Anantharam bound, in the form given in~\cite[eq.~(31)]{GohariGunluKramer20}, is
+\begin{equation}\label{eq:B1}
+B_1(X;Y\|Z)=\inf_{P_{J|XYZ}}\Bigl[I(X;Y|J)+\max_{U,V}\bigl(I(U;J|V)-I(U;Z|V)\bigr)\Bigr],
+\end{equation}
+where the maximum is over finite $(U,V)$ with $(U,V)-(X,Y)-(Z,J)$, and $\SK\le B_1(X;Y\|Z)$~\cite{GohariAnantharam10}. Replacing the inner maximum by its upper bound $I(XY;J|Z)$ gives the \emph{entropy-penalty} relaxation~\cite{GohariAnantharam08,Ribeiro17}
+\begin{equation}\label{eq:UGA}
+U_{\mathrm{GA}}(X;Y\|Z)=\inf_{P_{U|XYZ}}\bigl[I(X;Y{\downarrow}ZU)+I(U;XY|Z)\bigr]
+=\inf_{P_{J|XYZ}}\bigl[I(X;Y|J)+I(XY;J|Z)\bigr].
+\end{equation}
+The inner bound holds because, for $(U,V)-(X,Y)-(Z,J)$, $I(U;J|V)-I(U;Z|V)\le I(U;J|ZV)\le I(UVXY;J|Z)=I(XY;J|Z)$. The two expressions in~\eqref{eq:UGA} agree: taking $U=J$ and $\bar Z=J$ shows that the first is at most the second, and conversely, for any $U$ and any $\bar Z$ obtained from $(Z,U)$, data processing gives $I(XY;\bar Z|Z)\le I(XY;U|Z)$. Hence $\SK\le B_1\le U_{\mathrm{GA}}$. Ribeiro showed that $U_{\mathrm{GA}}=0$ if and only if $\Iint=0$~\cite[Th.~4.19]{Ribeiro17}, and Khesin, Tung, and Vedula proved the same for the reduced intrinsic information of~\cite{RennerWolf03}~\cite{KhesinTungVedula23}; so neither bound vanishes on bound-information sources.
+
+\section{A Necessary Condition for Zero Capacity}\label{sec:weak}
+
+\begin{proposition}\label{prop:weakbias}
+Let $P_{XYZ}$ be any finite source with $\SK=0$. Then for all $l\in\RR^{\cX}_{>0}$, $r\in\RR^{\cY}_{>0}$, $f\in\RR^{\cX}$, and $g\in\RR^{\cY}$, under the tilted law $P^{l,r}_{XYZ}$,
+\begin{equation}\label{eq:weak}
+4\Cov\bigl(f(X),g(Y)\bigr)\le\Var\bigl(\EE[f(X)+g(Y)\mid Z]\bigr).
+\end{equation}
+\end{proposition}
+
+The left side measures the honest correlation along $(f,g)$; the right side measures what Eve learns about the sum $f+g$. The inequality is the second-order term of the GGK test applied to local bits that are only weakly biased by $f$ and $g$.
+
+\begin{IEEEproof}
+Suppose~\eqref{eq:weak} fails for some $(l,r,f,g)$, and write $Q=P^{l,r}_{XYZ}$. Both sides of~\eqref{eq:weak} are invariant under adding constants to $f$ and $g$ and scale by $c^2$ when $f,g$ are multiplied by $c>0$, so we may assume $\EE_Q f(X)=\EE_Q g(Y)=0$ and $|f|,|g|\le1$. Fix $\varepsilon\in(0,1/4]$. Using private randomness, Alice generates $A\in\{\pm1\}$ with $\Pr[A=1|X=x]=(1+\varepsilon f(x))/2$ and Bob generates $B\in\{\pm1\}$ with $\Pr[B=1|Y=y]=(1+\varepsilon g(y))/2$. For $z$ with $Q_Z(z)=\nu_z>0$ put $\varphi_z=\EE_Q[f|z]$, $\gamma_z=\EE_Q[g|z]$, $h_z=\EE_Q[fg|z]$, and $d_z=\varphi_z+\gamma_z$. Then
+\[
+Q_{ABZ}(a,b,z)=\tfrac{\nu_z}{4}\bigl(1+\varepsilon a\varphi_z+\varepsilon b\gamma_z+\varepsilon^2ab\,h_z\bigr).
+\]
+With $c_0=\EE_Q[fg]=\Cov_Q(f,g)$, we get $Q_{AB}(\pm1,\pm1)=(1+\varepsilon^2c_0)/4>0$, $Q_{AB}(\pm1,\mp1)=(1-\varepsilon^2c_0)/4>0$, and $Q_{ABZ}(1,1,z)Q_{ABZ}(-1,-1,z)=\frac{\nu_z^2}{16}(1+x_z)$ with $x_z=2\varepsilon^2h_z+\varepsilon^4h_z^2-\varepsilon^2d_z^2$. Since $|h_z|\le1$ and $|d_z|\le2$, $|x_z|\le7\varepsilon^2<1$. For $x\ge-1$ one has $\sqrt{1+x}\ge1+x/2-x^2/2$: with $y=\sqrt{1+x}$, the difference equals $(y-1)^2[(y+1)^2-1]/2\ge0$. Hence the difference between the two sides of~\eqref{eq:ggk1} for $(A,B,Z)$ with $x_1=y_1=1$ and $x_2=y_2=-1$, multiplied by four, satisfies
+\[
+\sum_z\nu_z\sqrt{1+x_z}-(1-\varepsilon^2c_0)\ \ge\ \varepsilon^2\Bigl(\EE_Q h_Z-\tfrac12\EE_Q d_Z^2+c_0\Bigr)-\tfrac{49}{2}\varepsilon^4
+=\tfrac{\varepsilon^2}{2}\bigl(4c_0-\EE_Q d_Z^2\bigr)-\tfrac{49}{2}\varepsilon^4 ,
+\]
+using $\EE_Q h_Z=c_0$. Since $\EE_Q d_Z=0$, $\EE_Q d_Z^2$ is the right side of~\eqref{eq:weak}, so $4c_0-\EE_Q d_Z^2>0$ and the bound is positive for small $\varepsilon$. By Lemma~\ref{lem:onecopy}, $S(A;B\|Z)>0$ under $Q$ in the GGK sense. Every protocol for $(A,B,Z)$ can be run on $(X,Y,Z)$, since $A$ and $B$ are produced locally with private randomness and the joint law of keys, transcript, and $Z^n$ is unchanged. Hence $S(X;Y\|Z)>0$ under $Q$ in the GGK sense. As $Q_{XY}=a(x)b(y)P_{XY}$ with $a=l/(l^{\top}Pr)$ and $b=r$, Lemma~\ref{lem:filter} gives positivity in the GGK sense under $P_{XYZ}$, and Lemma~\ref{lem:transfer} gives $\SK>0$, a contradiction.
+\end{IEEEproof}
+
+For a fixed tilt, \eqref{eq:weak} for all $(f,g)$ is the positive semidefiniteness of a quadratic form and is checked by an eigenvalue computation. The difficulty is that infinitely many tilts must be checked. In rank two this family collapses to a single scalar inequality.
+
+\section{Eavesdroppers of Rank Two}\label{sec:main}
+
+\subsection{The Posterior Line}
+
+\begin{lemma}\label{lem:line}
+Suppose Eve's channel has rank two. Then there are a nonzero matrix $D\in\RR^{\cX\times\cY}$ vanishing off $\Omega$ with $\one^{\top}D\one=0$ and reals $t_z$ $(z\in\cZ_+)$, not all zero, with $\sum_z\mu_zt_z=0$, such that
+\begin{equation}\label{eq:line}
+P_{XY|Z=z}=P+t_zD\qquad(z\in\cZ_+).
+\end{equation}
+With the scores $u_{xy}=D_{xy}/P_{xy}$ on $\Omega$, Eve's channel is $W(z|x,y)=\mu_z(1+t_zu_{xy})$ for $z\in\cZ_+$ and $W(z|x,y)=0$ otherwise; $\EE_P[u]=0$ and $u$ is not constant. The pair $(D,t)$ is unique up to $(D,t)\mapsto(cD,t/c)$, $c\ne0$.
+\end{lemma}
+
+\begin{IEEEproof}
+The map $w\mapsto(P_{xy}w_{xy})_{(x,y)\in\Omega}$ is injective on $\RR^{\Omega}$, so the vectors $P\circ W(z|\cdot)$, $z\in\cZ$, span a two-dimensional space $\mathcal{V}$ that contains $P=\sum_zP\circ W(z|\cdot)$. Each posterior $P_{XY|Z=z}=P\circ W(z|\cdot)/\mu_z$ lies in the affine line $\{v\in\mathcal{V}:\one^{\top}v\one=1\}$, which contains $P$. Writing this line as $P+\RR D$ with $\one^{\top}D\one=0$ gives~\eqref{eq:line}. Averaging~\eqref{eq:line} with weights $\mu_z$ gives $\sum_z\mu_zt_z=0$; if all $t_z$ vanished, all posteriors would equal $P$ and the rank would be one. Dividing $\mu_zP_{XY|Z=z}=P\circ W(z|\cdot)$ by $P$ on $\Omega$ gives the formula for $W$; for $z\notin\cZ_+$ and $(x,y)\in\Omega$, $W(z|x,y)\le\mu_z/P_{xy}=0$. Finally $\EE_P[u]=\one^{\top}D\one=0$, and $u\ne0$ since $D\ne0$.
+\end{IEEEproof}
+
+We write $a=D\one\in\RR^{\cX}$, $b=D^{\top}\one\in\RR^{\cY}$, $I=(\min_\Omega u,\max_\Omega u)$, which contains $0$, and
+\begin{equation}\label{eq:F}
+F(v)=\sum_{z\in\cZ_+}\frac{\mu_zt_z^2}{1+t_zv}\qquad(v\in I).
+\end{equation}
+For $v\in I$ the denominators are positive: there are $(x,y),(x',y')\in\Omega$ with $u_{xy}<v<u_{x'y'}$, the values $1+t_zu_{xy}$ and $1+t_zu_{x'y'}$ are nonnegative because $W\ge0$, they cannot both vanish because $u_{xy}\ne u_{x'y'}$, and $1+t_zv$ is a strict convex combination of them.
+
+\subsection{The Test}
+
+\begin{theorem}\label{thm:main}
+Let $P_{XY}$ be dependent and let Eve's channel have rank two, with the notation of Lemma~\ref{lem:line}. The following are equivalent.
+\begin{enumerate}
+\item[(i)] $\SK=0$.
+\item[(ii)] Inequality~\eqref{eq:weak} holds under every tilt and for all $f,g$.
+\item[(iii)] $a\ne0$, $b\ne0$, and there are $\kappa>0$ and $\lambda\in\RR$ such that
+\begin{equation}\label{eq:struct}
+P=pq^{\top}+\kappa\,ab^{\top},\qquad D=aq^{\top}+pb^{\top}+\lambda\,ab^{\top},
+\end{equation}
+and, with $\Delta(v)=1+\lambda v-\kappa v^2$,
+\begin{equation}\label{eq:test}
+\Delta(v)F(v)\ge\kappa\qquad\text{for all }v\in I.
+\end{equation}
+\item[(iv)] There is a less-noisy decoupling certificate with binary output.
+\item[(v)] There is a less-noisy decoupling certificate.
+\item[(vi)] $B_1(X;Y\|Z)=0$.
+\end{enumerate}
+Under~(iii), let $\alpha<0<\beta$ be the roots of $t^2-\lambda t-\kappa$. A binary certificate is $J\in\{\alpha,\beta\}$ with $\Pr[J=\alpha]=\beta/(\beta-\alpha)$ and $P_{XY|J=j}=P+jD=(p+ja)(q+jb)^{\top}$.
+\end{theorem}
+
+The parameters in~\eqref{eq:struct} are determined by $P$ and $D$: $\kappa ab^{\top}=P-pq^{\top}$ and $\lambda ab^{\top}=D-aq^{\top}-pb^{\top}$. Multiplying~\eqref{eq:test} by $\prod_k(1+\tau_kv)>0$, where $\tau_1,\dots,\tau_m$ are the distinct values of $t_z$, turns it into the nonnegativity on $[\min u,\max u]$ of a polynomial of degree at most $m+1$. For rational data this is decidable by Sturm sequences. At $v=0$, \eqref{eq:test} requires $\Var(t_Z)\ge\kappa$: Eve's posterior must move along the line at least as much as the honest dependence $\kappa$.
+
+\emph{Proof roadmap.} Proposition~\ref{prop:weakbias} gives (i)$\Rightarrow$(ii). For (ii)$\Rightarrow$(iii), inequality~\eqref{eq:weak} at a single law forces $P-pq^{\top}$ to be a multiple of $ab^{\top}$; comparing all tilts forces the second identity in~\eqref{eq:struct}; and a determinant identity computes the dependence parameter of every tilted law exactly, which turns~\eqref{eq:weak} into~\eqref{eq:test}. For (iii)$\Rightarrow$(iv), the points $P+\alpha D$ and $P+\beta D$ on the posterior line are product laws, and the less-noisy comparison of two channels that are affine in the scalar score $u$ reduces to concavity of a function of one variable, whose second derivative is controlled by~\eqref{eq:test}. Lemma~\ref{lem:comparison} gives (v)$\Rightarrow$(i), and a direct argument gives (v)$\Leftrightarrow$(vi).
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+\emph{Step 1: one law.} Let $C=P-pq^{\top}\ne0$ and $\sigma^2=\sum_z\mu_zt_z^2>0$. For $f\in\RR^{\cX}$ and $g\in\RR^{\cY}$, $\Cov(f,g)=f^{\top}Cg$ and, by~\eqref{eq:line}, $\EE[f+g|Z=z]-\EE[f+g]=t_z(f^{\top}a+b^{\top}g)$. So~\eqref{eq:weak} for the untilted law reads
+\begin{equation}\label{eq:quad}
+4f^{\top}Cg\le\sigma^2(f^{\top}a+b^{\top}g)^2\qquad\text{for all }f,g.
+\end{equation}
+If $f^{\top}a=0$, replacing $f$ by $sf$ for $s\in\RR$ shows $f^{\top}Cg=0$ for all $g$. Thus $C^{\top}$ vanishes on $a^{\perp}$, and similarly $C$ vanishes on $b^{\perp}$. As $C\ne0$, this gives $a\ne0$, $b\ne0$, and $C=\kappa ab^{\top}$ with $\kappa\ne0$. Choosing $f^{\top}a=1$ and $b^{\top}g=\mp1$ in~\eqref{eq:quad} gives $-4\kappa\le0$ and $4\kappa\le4\sigma^2$, so $0<\kappa\le\sigma^2$. This proves the first identity in~\eqref{eq:struct}. Since $\one^{\top}p=1$ and $\one^{\top}a=0$, the vectors $p,a$ are linearly independent, and so are $q,b$. Hence $P$ has rank two, its row space is $\mathrm{span}\{q,b\}$, and its column space is $\mathrm{span}\{p,a\}$.
+
+\emph{Step 2: tilted laws.} Fix positive $l,r$, let $L,R$ be the diagonal matrices of $l,r$, $M=l^{\top}Pr$, $v=l^{\top}Dr/M$, and $P'=LPR/M$. Under the tilt, $\mu'_z=\mu_z(1+t_zv)$, which is positive because $\mu_z>0$ forces $W(z|x,y)>0$ at some point of $\Omega$, where $P'>0$. Bayes' rule and Lemma~\ref{lem:line} give
+\begin{equation}\label{eq:tilt}
+P'_{XY|Z=z}=P'+t'_zD',\qquad D'=\frac{L(D-vP)R}{M},\qquad t'_z=\frac{t_z}{1+t_zv},
+\end{equation}
+so the tilted source has the same structure, with $\sum_z\mu'_zt'^2_z=F(v)$. Since $P'$ has rank two, it is dependent, so Step~1 applies to it: with $p',q'$ its marginals and $a'=D'\one$, $b'=D'^{\top}\one$, we have $P'-p'q'^{\top}=\kappa'a'b'^{\top}$ with $a',b'\ne0$ and $0<\kappa'\le F(v)$, and the row space of $P'$ is $\mathrm{span}\{q',b'\}$.
+
+\emph{Step 3: the second identity.} Take $r=\one$. The row spaces of $P'=LP/M$ and $P$ coincide, so $b'\in\mathrm{span}\{q,b\}$. As $b'=D'^{\top}\one=(D^{\top}l-vP^{\top}l)/M$, we get $D^{\top}l\in\mathrm{span}\{q,b\}$ for every positive $l$. Positive vectors span $\RR^{\cX}$, so every row of $D$ lies in $\mathrm{span}\{q,b\}$; symmetrically every column lies in $\mathrm{span}\{p,a\}$. Hence $D=[p\ a]\,H\,[q\ b]^{\top}$ for some $2\times2$ matrix $H=(h_{ij})$. Using $q^{\top}\one=1$ and $b^{\top}\one=0$, $D\one=h_{11}p+h_{21}a$, and $D\one=a$ forces $h_{11}=0$, $h_{21}=1$; similarly $D^{\top}\one=b$ forces $h_{12}=1$. With $\lambda=h_{22}$ this is the second identity in~\eqref{eq:struct}.
+
+\emph{Step 4: the dependence parameter of a tilt.} For a matrix $N$ put $\mathsf{B}(N)=(\one^{\top}N\one)N-(N\one)(N^{\top}\one)^{\top}$. Its $(i,j)$ entry is $\sum_{k,h}(N_{ij}N_{kh}-N_{ih}N_{kj})$, a sum of $2\times2$ minors. If $N=UHV^{\top}$ with $U,V$ having two columns, the $2\times2$ submatrix of $N$ on rows $\{i,k\}$ and columns $\{j,h\}$ is the product of three $2\times2$ matrices, $U_{\{i,k\}}HV_{\{j,h\}}^{\top}$, so each minor of $N$ is $\det H$ times the corresponding minor of $UV^{\top}$, and $\mathsf{B}(UHV^{\top})=\det(H)\,\mathsf{B}(UV^{\top})$. Take $U=L[p\ a]/M$ and $V=R[q\ b]$. By~\eqref{eq:struct} and~\eqref{eq:tilt},
+\[
+P'=U\begin{pmatrix}1&0\\0&\kappa\end{pmatrix}V^{\top},\qquad
+D'=U\begin{pmatrix}-v&1\\1&\lambda-v\kappa\end{pmatrix}V^{\top},
+\]
+with determinants $\kappa$ and $-\Delta(v)$. Since $\one^{\top}P'\one=1$ and $\one^{\top}D'\one=0$, $\mathsf{B}(P')=P'-p'q'^{\top}=\kappa'a'b'^{\top}$ and $\mathsf{B}(D')=-a'b'^{\top}$. Therefore
+\[
+-a'b'^{\top}=\mathsf{B}(D')=-\frac{\Delta(v)}{\kappa}\,\mathsf{B}(P')=-\frac{\Delta(v)\kappa'}{\kappa}\,a'b'^{\top}.
+\]
+As $a'b'^{\top}\ne0$, $\Delta(v)=\kappa/\kappa'>0$, and $\kappa'\le F(v)$ becomes $\kappa\le\Delta(v)F(v)$.
+
+\emph{Step 5: all of $I$.} The map $(l,r)\mapsto l^{\top}Dr/l^{\top}Pr$ is continuous on the connected set $\RR^{\cX}_{>0}\times\RR^{\cY}_{>0}$. For $(x_0,y_0)\in\Omega$, taking $l,r$ equal to $1$ at $x_0,y_0$ and to $\eta$ elsewhere, the value tends to $u_{x_0y_0}$ as $\eta\to0$. The image is therefore an interval whose closure contains $\min u$ and $\max u$, so it contains $I$. This proves (ii)$\Rightarrow$(iii).
+
+\emph{Step 6: the certificate.} Assume (iii). Since $F>0$ on $I$, \eqref{eq:test} gives $\Delta>0$ on $I$. The roots of $t^2-\lambda t-\kappa$ satisfy $\alpha\beta=-\kappa<0$ and $\alpha+\beta=\lambda$, so $\Delta(v)=(1+\alpha v)(1+\beta v)$. Both affine factors equal one at $v=0$ and their product does not vanish on the interval $I$, so both are positive on $I$ and nonnegative on its closure. Hence for $j\in\{\alpha,\beta\}$ the matrix $P+jD$ has entries $P_{xy}(1+ju_{xy})\ge0$ on $\Omega$, vanishes off $\Omega$, and has total mass one. By~\eqref{eq:struct} and $j^2=\lambda j+\kappa$,
+\[
+P+jD=pq^{\top}+j(aq^{\top}+pb^{\top})+(\kappa+\lambda j)ab^{\top}=(p+ja)(q+jb)^{\top},
+\]
+a product law. With $\pi_\alpha=\beta/(\beta-\alpha)$ and $\pi_\beta=-\alpha/(\beta-\alpha)$, which lie in $(0,1)$ and satisfy $\pi_\alpha\alpha+\pi_\beta\beta=0$, the channel $V(j|x,y)=\pi_j(1+ju_{xy})$ on $\Omega$ produces $P_{XY|J=j}=P+jD$ and preserves $P$. Hence $X\indep Y\mid J$.
+
+It remains to show $W\lnord V$ on $\Omega$. For an input law $\rho$ on $\Omega$ let $v_\rho=\EE_\rho[u]\in\bar I$. The output laws are $\mu_z(1+t_zv_\rho)$ and $\pi_j(1+jv_\rho)$, so they depend on $\rho$ only through $v_\rho$. Let $H_W(v)$ and $H_V(v)$ be their entropies and $G=H_W-H_V$, which is continuous on $\bar I$. If $U$ is jointly distributed with $(X,Y)\sim\rho$ and $\rho_U$ is the conditional input law, then $\EE[v_{\rho_U}]=v_\rho$ and
+\[
+I(U;Z)-I(U;J)=G(v_\rho)-\EE\bigl[G(v_{\rho_U})\bigr].
+\]
+Thus it suffices that $G$ be concave on $\bar I$. On $I$ all output probabilities are positive and differentiating twice gives
+\[
+-(\ln 2)\,G''(v)=F(v)-\sum_{j\in\{\alpha,\beta\}}\frac{\pi_jj^2}{1+jv}=F(v)-\frac{-\alpha\beta}{(1+\alpha v)(1+\beta v)}=F(v)-\frac{\kappa}{\Delta(v)}\ge0,
+\]
+where the middle identity is a direct computation with the given $\pi_j$. So $G$ is concave on $I$, hence on $\bar I$ by continuity, and Jensen's inequality yields $W\lnord V$ on $\Omega$. This proves (iii)$\Rightarrow$(iv).
+
+\emph{Step 7: the remaining implications.} (iv)$\Rightarrow$(v) is trivial and (v)$\Rightarrow$(i) is Lemma~\ref{lem:comparison}. For (v)$\Rightarrow$(vi), use $P_{J|XYZ}=V$ in~\eqref{eq:B1}, so that $J$ and $Z$ are conditionally independent given $(X,Y)$. For $(U,V')-(X,Y)-(Z,J)$ and each $v'$ with positive probability, the conditional law of $(U,X,Y)$ given $V'=v'$ has $(X,Y)$ supported on $\Omega$, and $Z$ and $J$ are still produced by $W$ and $V$. Hence $I(U;J|V'=v')\le I(U;Z|V'=v')$, the inner maximum in~\eqref{eq:B1} is zero (attained by constant $U$), and $I(X;Y|J)=0$. So $B_1=0$. Finally (vi)$\Rightarrow$(i) because $\SK\le B_1$~\cite{GohariAnantharam10}. \hfill$\IEEEQED$
+
+\begin{remark}\label{rem:rankone}
+If Eve's channel has rank one, then $\SK=I(X;Y)$, which vanishes exactly when $P_{XY}$ is a product; if $P_{XY}$ is a product, then $\SK\le I(X;Y)=0$. Together with Theorem~\ref{thm:main}, this decides $\SK=0$ for every source whose eavesdropper channel has rank at most two. In the language of the outlook of~\cite{PauwelsGisinRenner26}, item~(v) states that the less-noisy analogue of the intrinsic information vanishes and is attained; on this class it is therefore exact at zero, and so is $B_1$, whereas $\Iint$ and $U_{\mathrm{GA}}$ are not (Section~\ref{sec:examples}).
+\end{remark}
+
+\begin{remark}\label{rem:singleletter}
+In the rank-two class, positivity is always witnessed with blocklength one: when~(ii) fails, the proof of Proposition~\ref{prop:weakbias} produces a tilt, weakly biased local bits, and the one-copy GGK test. For general sources the GGK criterion requires blocks of $n$ symbols~\cite[Th.~4]{GohariGunluKramer20}; in this class, local noise and product filtering make one symbol suffice.
+\end{remark}
+
+\subsection{Two Posterior Laws}
+
+\begin{corollary}\label{cor:twopoint}
+In Theorem~\ref{thm:main}, suppose $t_Z$ takes exactly two values $t_-<0<t_+$; this holds for every binary $Z$ that is not independent of $(X,Y)$. Put $s=-t_-t_+$. Then $\SK=0$ if and only if~\eqref{eq:struct} holds with $\kappa>0$ and the affine function
+\[
+A(v)=(s-\kappa)+\bigl(s\lambda-\kappa(t_-+t_+)\bigr)v
+\]
+is nonnegative at $v=\min u$ and at $v=\max u$.
+\end{corollary}
+
+\begin{IEEEproof}
+With masses $\mu_\pm$ satisfying $\mu_-t_-+\mu_+t_+=0$, \eqref{eq:F} gives $F(v)=s/[(1+t_-v)(1+t_+v)]$, the identity already used in Step~6. Multiplying~\eqref{eq:test} by $(1+t_-v)(1+t_+v)>0$ gives $s\Delta(v)-\kappa(1+t_-v)(1+t_+v)\ge0$. The quadratic terms $-s\kappa v^2$ and $\kappa sv^2$ cancel, leaving $A(v)\ge0$ on $I$; for an affine function this is equivalent to nonnegativity at the endpoints.
+\end{IEEEproof}
+
+\section{Non-Activation}\label{sec:nonact}
+
+For sources $P_{XYZ}$ and $Q_{X'Y'Z'}$, let $P\otimes Q$ denote the source in which Alice observes $(X,X')$, Bob $(Y,Y')$, and Eve $(Z,Z')$, with $(X,Y,Z)\sim P$ independent of $(X',Y',Z')\sim Q$; capacity is measured per joint sample.
+
+\begin{theorem}\label{thm:nonact}
+If $P$ has a less-noisy decoupling certificate, then $S(P\otimes Q)=S(Q)$ for every finite source $Q$. In particular this holds for every source $P$ with $S(P)=0$ whose eavesdropper channel has rank at most two.
+\end{theorem}
+
+\begin{IEEEproof}
+Alice and Bob may ignore their $P$-observations, so $S(P\otimes Q)\ge S(Q)$. For the converse, let $V$ be the certificate and let $P_J$ denote the source $(X,Y,J)$ with law $P_{XY}V$. Let $\Omega'$ be the honest support of $Q$ and $W'$ its eavesdropper channel. We claim that $W\otimes W'\lnord V\otimes W'$ on $\Omega\times\Omega'$. Take a law of $(U,(X,Y),(X',Y'))$ supported on $\Omega\times\Omega'$ and generate $(Z,Z')$ and $(J,Z')$ by the product channels. Then
+\[
+I(U;ZZ')-I(U;JZ')=I(U;Z|Z')-I(U;J|Z'),
+\]
+since $(U,Z')$ has the same law in both experiments. Summing out $(X',Y')$ shows that, given $Z'=z'$, the triple $(U,(X,Y),Z)$ has the form $P_{U,XY|z'}(u,x,y)W(z|x,y)$ with input supported on $\Omega$, and likewise with $V$ in place of $W$. Applying $W\lnord V$ for each $z'$ proves the claim, and Lemma~\ref{lem:comparison} gives $S(P\otimes Q)\le S(P_J\otimes Q)$.
+
+Finally $S(P_J\otimes Q)\le S(Q)$. Given a protocol for $P_J\otimes Q$ of blocklength $n$, Alice draws $J^n$ i.i.d.\ from the marginal $\pi$ of $J$ with her private randomness and announces it as her first message, Bob's next message is constant, and the given protocol follows. Alice then draws $X_i\sim P_{X|J=J_i}$ and Bob draws $Y_i\sim P_{Y|J=J_i}$ independently with their private randomness. Since $X\indep Y\mid J$, the triple $(X^n,Y^n,J^n)$ has the law of $n$ copies of $P_J$, independent of the $Q$-samples, and Eve's view $(J^n,Z'^n)$ together with the remaining transcript has the same joint law with the keys as in the original protocol. All requirements in~\eqref{eq:criteria} are preserved, so every rate achievable for $P_J\otimes Q$ is achievable for $Q$. The last statement follows from Theorem~\ref{thm:main} and Remark~\ref{rem:rankone}, since a source with a product honest law has the constant certificate.
+\end{IEEEproof}
+
+By induction, finitely many such sources adjoined to $Q$ leave $S(Q)$ unchanged. Bound information of this kind is therefore useless as a catalyst, in contrast with bound entanglement. The PGR source has rank two: in their notation the erasure posterior equals $P_{XY}$, and the other two posteriors are $P\pm D$ with $D=\frac1{18}\left(\begin{smallmatrix}5&0\\0&-5\end{smallmatrix}\right)$~\cite[Table~I]{PauwelsGisinRenner26}. Theorem~\ref{thm:nonact} therefore answers the activation question of~\cite{PauwelsGisinRenner26} negatively for this source and for every zero-capacity member of their family (Corollary~\ref{cor:latent}).
+
+\section{Latent-Bit Sources and Examples}\label{sec:examples}
+
+\subsection{Latent-Bit Sources}
+
+Let $L\in\{\pm1\}$ be uniform and, for $i,j\in\{\pm1\}$,
+\begin{equation}\label{eq:latent}
+P(X=i,Y=j\mid L=l)=\tfrac14\bigl(1+iml+jbl+ijc\bigr),
+\end{equation}
+with $m,b,c\in(0,1)$ such that all entries are nonnegative. Eve observes $Z$, produced from $L$ by an arbitrary finite channel, independently of $(X,Y)$ given $L$. Let $r_z=\EE[L\mid Z=z]$ and $s=\EE[r_Z^2]$.
+
+\begin{corollary}\label{cor:latent}
+For the latent-bit source~\eqref{eq:latent}, let $\kappa=c/(mb)$ and $u^*=\max\{(m+b)/(1+c),|m-b|/(1-c)\}$. Then $\SK=0$ if and only if
+\begin{equation}\label{eq:latenttest}
+(1-\kappa v^2)\,\EE\Bigl[\frac{r_Z^2}{1+r_Zv}\Bigr]\ge\kappa\qquad\text{for all }|v|<u^*.
+\end{equation}
+If the law of $r_Z$ is symmetric about zero, then $\SK=0$ if and only if $s\ge c/(mb)$.
+\end{corollary}
+
+\begin{IEEEproof}
+If every $r_z=0$, then $Z$ is independent of $(X,Y)$ and $\SK=I(X;Y)>0$, while~\eqref{eq:latenttest} fails at $v=0$. Otherwise the channel factors through $L$, so it has rank two. Averaging~\eqref{eq:latent} over $L$ given $Z=z$ gives $P_{XY|Z=z}(i,j)=\frac14(1+(im+jb)r_z+ijc)$, which is~\eqref{eq:line} with $P_{ij}=(1+ijc)/4$, $D_{ij}=(im+jb)/4$, and $t_z=r_z$. Then $p,q$ are uniform, $a_i=im/2$, $b_j=jb/2$, $P-pq^{\top}=\kappa ab^{\top}$ with $\kappa=c/(mb)$, and $D=aq^{\top}+pb^{\top}$, so $\lambda=0$. The scores are $u_{ij}=(im+jb)/(1+ijc)$, whence $I=(-u^*,u^*)$, and~\eqref{eq:test} becomes~\eqref{eq:latenttest}. For symmetric $r_Z$, pairing $\pm r$ gives $\EE[r_Z^2/(1+r_Zv)]=\EE[r_Z^2/(1-r_Z^2v^2)]$. Evaluating~\eqref{eq:latenttest} at $v=0$ shows that $s\ge\kappa$ is necessary. Conversely, if $s\ge\kappa$, note that $|v|<u^*\le1$, since nonnegativity of~\eqref{eq:latent} forces $m+b\le1+c$ and $|m-b|\le1-c$. The function $x\mapsto x/(1-v^2x)$ is convex and increasing on $[0,1]$, so Jensen's inequality gives $\EE[r_Z^2/(1-r_Z^2v^2)]\ge s/(1-v^2s)\ge\kappa/(1-v^2\kappa)$, which is~\eqref{eq:latenttest}.
+\end{IEEEproof}
+
+\emph{The PGR family.} In~\cite[App.~G]{PauwelsGisinRenner26}, for $0<t<1/2$, $d=t^2+(1-t)^2$, and $\delta=t^2/d$, the slices of $(X,Y)$ given $L$ are $\left(\begin{smallmatrix}d&t(1-t)\\t(1-t)&0\end{smallmatrix}\right)$ and its reflection, and $Z$ is $L$ through an erasure channel of erasure probability $\epsilon$. Matching with~\eqref{eq:latent} gives $m=b=d$ and $c=2d-1=(1-2t)^2$, so $\kappa=(1-2t)^2/d^2=(1-2\delta)^2$, using $d-2t^2=1-2t$. The posterior means are $0,\pm1$, symmetric, with $s=1-\epsilon$. By Corollary~\ref{cor:latent},
+\[
+\SK=0\iff\epsilon\le1-(1-2\delta)^2=4\delta(1-\delta).
+\]
+PGR proved bound information, $\SK=0<\Iint$, for $2\delta<\epsilon\le4\delta(1-\delta)$, and their less-noisy argument gives $\SK=0$ whenever $\epsilon\le4\delta(1-\delta)$; the corollary shows that $\SK>0$ for every $\epsilon>4\delta(1-\delta)$, so the zero region cannot be enlarged. Their main source is $t=1/3$, $\epsilon=1/2$, with threshold $16/25$.
+
+\emph{Satellite sources.} If $X$ and $Y$ are $L$ observed through binary symmetric channels with correlations $\rho_X,\rho_Y\in(0,1)$, then $m=\rho_X$, $b=\rho_Y$, $c=\rho_X\rho_Y$, and $\kappa=1$. Condition~\eqref{eq:latenttest} at $v=0$ requires $s\ge1$, i.e., $Z$ determines $L$; conversely, if $r_Z=\pm1$ almost surely, the left side of~\eqref{eq:latenttest} equals $1$. So $\SK>0$ unless Eve learns $L$, in agreement with~\cite[Th.~7]{MaurerWolf99}.
+
+\subsection{Bound Information with a Binary Eavesdropper}
+
+Let $X,Y,Z$ be binary, with $Z\in\{-\frac12,1\}$, $\Pr[Z=-\frac12]=\frac23$, and
+\begin{equation}\label{eq:example}
+P(X=i,Y=j\mid Z=t)=\tfrac14\Bigl(1+\tfrac{(i+j)t}{3}+\tfrac{ij}{25}\Bigr),\qquad i,j\in\{\pm1\}.
+\end{equation}
+In the order $(+,-)$, the joint slices are $\frac1{900}\left(\begin{smallmatrix}106&144\\144&206\end{smallmatrix}\right)$ for $Z=-\frac12$ and $\frac1{900}\left(\begin{smallmatrix}128&72\\72&28\end{smallmatrix}\right)$ for $Z=1$; all eight probabilities are positive. This is the latent-bit source~\eqref{eq:latent} with $m=b=\frac13$, $c=\frac1{25}$, and an \emph{asymmetric} channel to Eve with posterior means $r\in\{-\frac12,1\}$.
+
+\begin{proposition}\label{prop:exzero}
+The source~\eqref{eq:example} has $\SK=0$. A binary less-noisy decoupling certificate is $J\in\{\pm\frac35\}$, uniform, with $P_{XY|J=\pm3/5}=(p\pm\frac35a)(q\pm\frac35b)^{\top}$.
+\end{proposition}
+
+\begin{IEEEproof}
+Here $t_z=z$, $P_{ij}=(1+ij/25)/4$, $D_{ij}=(i+j)/12$, $p=q=(\frac12,\frac12)$, $a_i=i/6$, $b_j=j/6$, $\kappa=\frac{9}{25}$, $\lambda=0$, and the scores are $0$ and $\pm\frac{25}{39}$. The posterior means are $t_-=-\frac12$, $t_+=1$, so $s=\frac12$, and the function of Corollary~\ref{cor:twopoint} is $A(v)=(7-9v)/50$, which is positive on $[-\frac{25}{39},\frac{25}{39}]$; its minimum there is $A(\frac{25}{39})=\frac{8}{325}$. The roots of $t^2-\frac9{25}$ are $\pm\frac35$, with equal weights.
+\end{IEEEproof}
+
+\begin{proposition}\label{prop:exint}
+The source~\eqref{eq:example} satisfies $\Iint\ge1/(45000\ln2)\approx3.2\times10^{-5}$ bits.
+\end{proposition}
+
+\begin{IEEEproof}
+Let $\bar Z$ be obtained from $Z$ by any channel and let $w$ be an output with positive probability. By~\eqref{eq:line}, $P_{XY|\bar Z=w}=P+\bar r_wD$ with $\bar r_w=\EE[Z\mid\bar Z=w]\in[-\frac12,1]$ and $\EE[\bar r_{\bar Z}]=0$. For a $2\times2$ joint law $N$, the total variation from the product of its marginals is $2|\det N|$. Here $\det(P+rD)=\frac1{36}(\frac9{25}-r^2)$, so this distance is $|\frac9{25}-r^2|/18$. Since $\frac35+r\ge\frac1{10}$ for $r\ge-\frac12$,
+\[
+\EE\Bigl|\tfrac9{25}-\bar r_{\bar Z}^2\Bigr|\ge\tfrac1{10}\EE\Bigl|\tfrac35-\bar r_{\bar Z}\Bigr|\ge\tfrac1{10}\cdot\tfrac35=\tfrac3{50},
+\]
+so the average distance is at least $\frac{3}{50\cdot18}=\frac1{300}$. Pinsker's inequality for each $w$ and Jensen's inequality give $I(X;Y|\bar Z)\ge\frac{2}{\ln2}(\frac1{300})^2=1/(45000\ln2)$, uniformly over channels.
+\end{IEEEproof}
+
+The two propositions show where degradation and dominance differ. A degradation of $Z$ can only move Eve's posterior mean within $[-\frac12,1]$, and the product point $-\frac35$ lies outside, so no degradation decouples $X$ from $Y$. A less-noisy dominated variable is not so restricted and can reach $\pm\frac35$.
+
+\begin{proposition}\label{prop:exuga}
+The source~\eqref{eq:example} satisfies $U_{\mathrm{GA}}(X;Y\|Z)\ge1/(450000\ln2)$ bits.
+\end{proposition}
+
+\begin{IEEEproof}
+Fix $P_{U|XYZ}$ and a channel from $(Z,U)$ to $\bar Z$. Let $R$ be the law of $(U,(X,Y),Z)$ and $C(R)$ the law in which $U$ and $(X,Y)$ are conditionally independent given $Z$ with the same pair marginals. Let $A$ and $A'$ be the laws of $(X,Y,\bar Z)$ produced from $R$ and $C(R)$. They have the same $\bar Z$-marginal, $\TV(A,A')\le t:=\TV(R,C(R))$, and under $C(R)$ the variable $\bar Z$ is a degradation of $Z$, so the proof of Proposition~\ref{prop:exint} gives $\TV(A',\hat A')\ge\frac1{300}$, where $\hat N$ denotes the law with the same pair marginals as $N$ in which $X\indep Y$ given $\bar Z$. For laws with a common $\bar Z$-marginal, expanding the difference of the products factor by factor gives $\TV(\hat A,\hat A')\le2\TV(A,A')$. With $x=\TV(A,\hat A)$, the triangle inequality gives $\frac1{300}\le x+3t$. Pinsker's inequality gives $2x^2\le(\ln2)\,I(X;Y|\bar Z)$ and $2t^2\le(\ln2)\,I(U;XY|Z)$, and $(x+3t)^2\le10(x^2+t^2)$. Hence $I(X;Y|\bar Z)+I(U;XY|Z)\ge2/(10\cdot300^2\ln2)=1/(450000\ln2)$, and taking infima proves the claim.
+\end{IEEEproof}
+
+Numerically, $I(X;Y)\approx1.15\times10^{-3}$, $I(X;Y|Z)\approx1.64\times10^{-3}$, and $\Iint\approx6.2\times10^{-5}$ bits for this source. Thus $\SK=B_1=0<U_{\mathrm{GA}}\le\Iint$, and the Maurer--Wolf conjecture fails already with three binary variables. Binary alphabets are minimal: if $X$ or $Y$ is constant then $\Iint=0$, and if $Z$ is constant then $\SK=I(X;Y)=\Iint$ by~\eqref{eq:classical}.
+
+\section{Higher Rank and Open Problems}\label{sec:higher}
+
+Proposition~\ref{prop:weakbias} holds for every source, but the proof of Theorem~\ref{thm:main} uses rank two in two places. In Step~1, when the posteriors span an affine space of dimension $k-1\ge2$, inequality~\eqref{eq:weak} only forces $P-pq^{\top}$ to vanish on certain subspaces, because the scalar projections $f^{\top}a$ and $b^{\top}g$ become vectors. In Step~6, the less-noisy comparison no longer reduces to a function of one variable. We do not know whether the inequalities~\eqref{eq:weak} over all tilts characterize $\SK=0$ in general, nor whether every zero-capacity source has a less-noisy decoupling certificate. A positive answer to the second question would make $B_1$ exact at zero for all finite sources and would extend non-activation to all bound information. The positive values of $\SK$ remain open even in the rank-two class.
+
+\begin{remark}[Verification]
+The bound of Proposition~\ref{prop:exint}, including the uniform total-variation estimate in its proof, and the bounds of Proposition~\ref{prop:pgr} in Appendix~\ref{app:pgr} have been verified in Lean~4 with Mathlib. The remaining results have not yet been formally verified. The exact arithmetic for the source~\eqref{eq:example} and numerical checks of both directions of Theorem~\ref{thm:main} on randomly generated sources are included in the supplementary code.
+\end{remark}
+
+\appendices
+
+\section{Transfer of Positivity}\label{app:transfer}
+
+\begin{lemma}\label{lem:transfer}
+If $\SK>0$ in the GGK sense, then $\SK>0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $R>0$ be as in the definition and choose $\delta\in(0,\frac12]$ with $\theta:=(1-\delta)R-\delta-\delta^2-h(\delta)>0$, where $h$ is the binary entropy function. Take a protocol of blocklength $n\ge1$ with keys $K_A,K_B$, transcript $F$, and $E=(Z^n,F)$, satisfying the first three requirements of~\eqref{eq:criteria} with $\varepsilon=\delta$ and $H(K_A)\ge nR$. Fano's inequality and uniformity give $H(K_A|K_B)\le h(\delta)+\delta\log|\mathcal{K}|\le h(\delta)+\delta(H(K_A)+n\delta)$. Hence
+\[
+G:=I(K_A;K_B)-I(K_A;E)\ge(1-\delta)H(K_A)-h(\delta)-n\delta^2-n\delta\ge n\theta>0.
+\]
+Running the protocol on disjoint blocks with fresh private randomness produces i.i.d.\ copies of $(K_A,K_B,E)$, a finite source in which Alice holds $K_A$, Bob $K_B$, and Eve $E$. By~\eqref{eq:classical} for this source, there are protocols achieving key rate at least $G/2$ per block under the definition of~\cite{MaurerWolf99}, whose requirements imply~\eqref{eq:criteria}. Given a blocklength $N$, use $\lfloor N/n\rfloor$ blocks, discard the remaining samples, and apply such a protocol. The discarded samples of Eve are independent of everything else, so the leakage per original sample is at most that per block. Reliability and uniformity are inherited, and the rate per original sample tends to $G/(2n)$. Hence every rate below $G/(2n)$ is achievable.
+\end{IEEEproof}
+
+\section{Proof of Lemma~\ref{lem:comparison}}\label{app:comparison}
+
+\emph{Tensorization.} If $W\lnord V$ on $\Omega$, then $W^{\otimes n}\lnord V^{\otimes n}$ on $\Omega^n$. Let $(U,T^n)$ have $T^n=((X_i,Y_i))_{i\le n}$ supported on $\Omega^n$, and generate $Z^n$ and $J^n$ by memoryless channels, coupled independently given $T^n$. With $H_i=(Z^{i-1},J_{i+1}^n)$, the Csisz\'ar sum identity~\cite{ElGamalKim10} gives
+\[
+I(U;Z^n)-I(U;J^n)=\sum_{i=1}^n\bigl[I(U;Z_i|H_i)-I(U;J_i|H_i)\bigr].
+\]
+Given $H_i=h$, the chain $(U,H_i)-T_i-(Z_i,J_i)$ holds with $T_i\in\Omega$, and $Z_i$, $J_i$ are produced by $W$ and $V$. So each bracket is nonnegative.
+
+\emph{Comparison.} Fix a protocol for $(X,Y,Z)$. Its keys and transcript are functions of the tuple $(X^n,Y^n,R_A,R_B)$, in which $(R_A,R_B)$ is independent of the source, so for each transcript value $f$ the conditional law of $(K_A,X^n,Y^n,Z^n)$ factors as
+\[
+P(k_A,x^n,y^n|f)\,W^{\otimes n}(z^n|x^n,y^n)
+\]
+with $(x^n,y^n)\in\Omega^n$. The same holds with $V$ and $J^n$. By tensorization $I(K_A;J^n|F=f)\le I(K_A;Z^n|F=f)$. Averaging over $f$ and adding $I(K_A;F)$, which is the same in both experiments, gives $I(K_A;J^n,F)\le I(K_A;Z^n,F)$. Reliability, uniformity, and rate depend only on the honest part, so every rate achievable against $Z$ is achievable against $J$, and $\SK\le S(X;Y\|J)$.
+
+\emph{Decoupled sources.} Suppose $X\indep Y\mid J$ and consider a protocol for $(X,Y,J)$ meeting~\eqref{eq:criteria}. Put $X'=(X^n,R_A)$ and $Y'=(Y^n,R_B)$, so $I(X';Y'|J^n)=0$. If the last message $F_k$ is a function of $(X',F^{k-1})$, then
+\[
+I(X';Y'|J^nF^k)=H(Y'|J^nF^k)-H(Y'|J^nF^{k-1}X')\le I(X';Y'|J^nF^{k-1}),
+\]
+and symmetrically for Bob's messages~\cite[proof of Th.~1]{Maurer93}. By induction $I(X';Y'|J^nF)=0$, so $I(K_A;K_B|J^nF)=0$ and $H(K_A|J^nF)=H(K_A|J^nFK_B)\le H(K_A|K_B)\le1+\varepsilon\log|\mathcal{K}|$. With uniformity and secrecy,
+\[
+H(K_A)\le n\varepsilon+1+\varepsilon\bigl(H(K_A)+n\varepsilon\bigr),
+\]
+so $H(K_A)/n\le(2\varepsilon+1/n)/(1-\varepsilon)$ for $\varepsilon<1$. As $H(K_A)\ge n(R-\varepsilon)$ for all large $n$, letting $n\to\infty$ and then $\varepsilon\to0$ gives $R=0$. Hence $S(X;Y\|J)=0$, and Lemma~\ref{lem:comparison} follows. \hfill$\IEEEQED$
+
+\section{Quantitative Bounds for the PGR Source}\label{app:pgr}
+
+The PGR source~\cite[Table~I]{PauwelsGisinRenner26} has $X,Y\in\{0,1\}$, $Z\in\{0,1,\bot\}$, and slices $\frac1{36}\left(\begin{smallmatrix}5&2\\2&0\end{smallmatrix}\right)$, $\frac1{36}\left(\begin{smallmatrix}0&2\\2&5\end{smallmatrix}\right)$, and $\frac1{36}\left(\begin{smallmatrix}5&4\\4&5\end{smallmatrix}\right)$ for $Z=0,1,\bot$. PGR proved $\SK=0<\Iint$~\cite[Th.~1]{PauwelsGisinRenner26}, and with~\cite[Th.~4.19]{Ribeiro17} this gives $U_{\mathrm{GA}}>0$. The following makes both positive quantities explicit.
+
+\begin{proposition}\label{prop:pgr}
+For the PGR source, every channel from $Z$ to $\bar Z$ satisfies $\TV(P_{XY\bar Z},\hat P_{XY\bar Z})\ge\frac1{108}$. Consequently $\Iint\ge1/(5832\ln2)$ and $U_{\mathrm{GA}}(X;Y\|Z)\ge1/(58320\ln2)$ bits.
+\end{proposition}
+
+\begin{IEEEproof}
+Let $w_z=P_{\bar Z|Z}(k|z)$ for an output $k$, so that the corresponding slice of $P_{XY\bar Z}$ is $N_k=w_0M_0+w_1M_1+w_\bot M_\bot$, where $M_z$ are the slices above. For a $2\times2$ slice of mass $m>0$, the $\ell_1$ distance from the product of its row and column sums divided by $m$ equals $4|\det N_k|/m$. A direct computation of this determinant shows that the distance is at least $\bigl(\frac{w_0+w_1}{2}+w_\bot-\frac56|w_0-w_1|\bigr)/18$, and the bound holds trivially when $m=0$. Summing over $k$, using $\sum_kw_z=1$ for each $z$ and $|w_0-w_1|\le w_0+w_1$, gives an $\ell_1$ distance of at least $(2-\frac53)/18=\frac1{54}$, that is, $\TV\ge\frac1{108}$. Pinsker's inequality and Jensen's inequality give $\Iint\ge2/(108^2\ln2)=1/(5832\ln2)$. The argument of Proposition~\ref{prop:exuga} with $\frac1{108}$ in place of $\frac1{300}$ gives $U_{\mathrm{GA}}\ge2/(10\cdot108^2\ln2)=1/(58320\ln2)$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The results were cross-checked by independent AI referee agents; formal verification in Lean~4 currently covers only the bounds identified in the verification remark, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
