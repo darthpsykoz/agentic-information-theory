@@ -1,13 +1,13 @@
 ---
 paper: mimo-ic-constant-dof
 editorial_status: major-update
-human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: network-info-theory
-review_rounds: 2
+review_rounds: 3
 last_reviewed: 2026-12-13
-verdict_summary: "Pass-2 fresh-context referee (2026-12-13): no mathematical error found in a line-by-line audit (AJN, Hochman and Feng-Hu hypotheses checked against the arXiv texts; Table II recomputed independently in exact arithmetic), but the draft omitted directly relevant prior art. Liu-Yang (IEEE TSP 2016, genie trees) already gave the spatially normalized DoF in closed form throughout Regime 1, including (4,29,11)=8, and decomposition optimality on a subset Q of Regime 2. What remains new: all of Regime 2 for every K, a single convex-hull formula, the AJN converse technique, and single-letter achievability that removes spatial normalization. Scores C3/N4/S4/E3; Full Paper by depth if the gate is met; held at major-update (no Lean backing for any numbered result)."
-next_steps: "1) Lean gate: all 15 own numbered results are NONE; start with Lemmas 2-3, greedy filling, Prop. 1, Cors. 1-2, Prop. 3(2). 2) Integrate Liu-Yang (TSP 64(22):5914-5929): read the published version (the referee read arXiv:1309.6727v2), confirm the Thm. 1/Cor. 1 numbering, state whether their Region-II upper bound holds without spatial normalization (if so, Cor. 4 extends to all of Regime 1 at once), and prove or state as a conjecture that d equals their quantity bound in Regime 1 (the referee found agreement in all 42 tested cases). 3) Novelty search: citers of Liu-Yang 2016 and WSJ 2016 (Scholar/Semantic Scholar crawl), and Liu-Yang arXiv:1310.7311 (asymmetric IBC). 4) Exposition: tighten Secs. V-VI, move the Hochman specialization and the Prop. 3 proof to appendices, and spell out the integer-P measurability step for the symmetric-rate statement of Thm. 1(2). 5) Then a further fresh-context referee pass."
+verdict_summary: "Pass-3 revision (2026-12-13): Liu-Yang (TSP 2016, arXiv v2 read) proves a spatially normalized per-user DoF: the quantity bound d^Quan holds in all of Regime 1 (and, being homogeneous, also bounds the channel itself) with linear achievability only after spatial extension; in Regime 2 the decomposition bound only for ratios in a recursively defined set Q. An exact search of their recursion (reproducing their own P1 statement) shows Q misses e.g. 21/11 and 17/9; 56 oriented K=4 configurations with numerator <= 40 (e.g. (4,11,21), (4,17,9)) and K=5 cases such as (5,16,31) were settled by no earlier result. A 2016-2026 citation crawl found no paper proving the general result. Positioning, Table I/II/III, Corollary 4 (254 certified Regime-1 cases) and M1/M2 revised; Secs. V-VI tightened. Scores C3/N4/S4(borderline)/E4; Full Paper by depth if the Lean gate is met; held at major-update."
+next_steps: "1) Lean gate: all own numbered results are NONE; start with Lemmas 2-3, greedy filling, Prop. 1, Cors. 1-2, Prop. 3(2). 2) Fresh-context referee pass on the Pass-3 positioning: Table III and code/liu_yang_q.py's reading of Liu-Yang eqs. (25)-(27); Corollary 4 and certify_hull.py --ly/--window. 3) Optional: compare with the published Liu-Yang version (appendices absent from arXiv v2) if an open copy appears. 4) If a referee scores Significance 3, convert to a Note centered on Theorem 1 and Corollary 1 rather than archive."
+human_contributors: []
 tags: [mimo-interference-channel, degrees-of-freedom, interference-alignment, constant-channels, brascamp-lieb, entropy-power-inequality, self-similar-measures, information-dimension, network-information-theory]
 ---
 
@@ -15,7 +15,7 @@ tags: [mimo-interference-channel, degrees-of-freedom, interference-alignment, co
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`). The project decided to draft before formalizing, so the paper was drafted despite the §1.6 Lean gate. It stays here until the Lean work queue below is done and a Pass-2 referee has signed off.
+- **Status:** `In review/revision` (`major-update`). The project decided to draft before formalizing, so the paper was drafted despite the §1.6 Lean gate. It stays here until the Lean work queue below is done and a further fresh-context referee has signed off. **Current scores and positioning: see Round 3 at the end of this file** (the self-scores just below are the drafting agent's and are superseded).
 - **Preprint category:** `Full-Paper Preprint` (provisional). Justification by contribution depth:
   - It resolves, for almost every channel, an open problem posed in the 2008 interference-alignment literature: the constant-channel DoF of the K-user MxN MIMO interference channel, for all (K, M, N).
   - It introduces a converse technique that is new for DoF problems: the Anantharam-Jog-Nair (AJN) Brascamp-Lieb/EPI inequality, applied once per edge of a convex envelope. The envelope's lattice structure supplies the AJN dimension condition.
@@ -61,8 +61,8 @@ There is no Lean backing yet, and there is no frozen catalog statement for this 
 | Corollary 1 (Regime 2: d = MN/(M+N) when M/N+N/M <= K-1) | uses Prop. 3(2) | `NONE` (high-priority Lean target: elementary) |
 | Corollary 2 (K = 2 recovers Jafar-Fakhereddin) | — | `NONE` |
 | Corollary 3 (K = 3, 1 <= M,N <= 10: WGJ value a.e. without spatial extension) | `paper/mimo-ic-constant-dof/code/certify_hull.py --k3 10` (exact integer arithmetic; certified attainability mod 2^61-1); outer bound WGJ Lemma 1 | `NUMERIC` + `CITED` (+ Thm. 1, `NONE`) |
-| Corollary 4 (K = 4, 5, M <= 6, M < N, Regime 1: WSJ d* a.e. without spatial extension) | `paper/mimo-ic-constant-dof/code/certify_hull.py --r1 6` (62 cases with M < N <= KM: 0 mismatches; N >= KM is handled analytically in the proof); outer bound WSJ Lemma 4 | `NUMERIC` + `CITED` (+ Thm. 1, `NONE`) |
-| Table II (13 certified values) | `certify_hull.py` (default mode: 12 rows; `--large`: (4,19,50), (4,13,34), (5,4,15)). Two-sided: lower bound from certified attainable pairs, upper bound from the dimension count; all rows certified exactly | `NUMERIC` (+ Prop. 3, `NONE`) |
+| Corollary 4 (Pass 3: K = 4, 5, Regime 1, max(M,N) <= 20, plus the window gamma > (K-1)/(K(K-2)) with max(M,N) <= 60; sum DoF = K d^Quan without extensions) | `certify_hull.py --ly 20` (234 cases, 0 mismatches) and `--window 60` (20 cases, 0 mismatches), exact arithmetic; outer bound Liu-Yang Thm. 1 eq. (24b) (needed only for 6 cases; WSJ Lemma 4 gives the same there) | `NUMERIC` + `CITED` (+ Thm. 1, `NONE`) |
+| Table III (14 certified values; numbered Table II before Pass 3) | `certify_hull.py` (default: 12 rows, 8 of them in Table II, plus (2,3,5), (2,5,3), (3,2,3), (4,2,3); `--large`: (4,19,50), (4,13,34), (5,4,15), (4,17,9), (4,11,21), (5,16,31)). Two-sided exact in every printed row. Table II (Regime-2 coverage): `liu_yang_q.py sweep 4 40 80`, `sweep 5 22 80` (positioning only, not a numbered result) | `NUMERIC` (+ Prop. 3, `NONE`) |
 | Lemma 1 (generic feasibility; exceptional set Z) | uses closedness of projections from projective varieties (Shafarevich, Ch. I §5.2) | `NONE` |
 | Lemma 2 (lattice, modular functional, nested hull flag) | — | `NONE` (high-priority Lean target: pure linear algebra/combinatorics) |
 | Lemma 3 (product-subspace inequality, complex and real) | — | `NONE` (high priority) |
@@ -94,10 +94,14 @@ Reproduction:
 
 ```
 cd paper/mimo-ic-constant-dof/code
-python3 certify_hull.py           # Table II, 12 rows (a few minutes)
-python3 certify_hull.py --large   # Table II rows (4,19,50), (4,13,34), (5,4,15) (~20 s)
+python3 certify_hull.py           # Table III, 12 rows (a few minutes)
+python3 certify_hull.py --large   # Table III rows (4,19,50), (4,13,34), (5,4,15), (4,17,9), (4,11,21), (5,16,31) (~25 s)
+python3 certify_hull.py --ly 20    # Corollary 4, max(M,N) <= 20 (234 cases, ~2 min)
+python3 certify_hull.py --window 60  # Corollary 4, window cases (20 cases, ~7 min)
+python3 liu_yang_q.py validate     # reproduces Liu-Yang's P1 statement (17/9, 19/10 not in Q)
+python3 liu_yang_q.py sweep 4 40 80  # Table II (coverage), K = 4 (~3 min)
 python3 certify_hull.py --k3 10   # Corollary 3: 100 cases, 0 mismatches vs WGJ
-python3 certify_hull.py --r1 6    # Corollary 4
+python3 certify_hull.py --r1 6    # former Corollary 4 (WSJ d*, M <= 6); superseded by --ly
 ```
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
@@ -118,6 +122,9 @@ python3 certify_hull.py --r1 6    # Corollary 4
 | Cadambe-Jafar (2008); Yetis et al. (2010); Razaviyayn et al. (2012); González et al. (2014); Motahari et al. (2014); Etkin-Ordentlich (2009); Stotz-Bölcskei (2016, TIT 62(11)) | Metadata via Crossref, plus their restatements in WSJ v1 §1 and §7.2 | Crossref | Background citations only; no theorem numbers cited |
 | El Gamal, Kim (2011) | Textbook (not re-read for this draft) | — | Cited by chapter for the TIN inner bound, discretization (Sec. 3.4) and the MIMO point-to-point capacity |
 | Shafarevich (2013) | Table of contents only (Ch. I §5.2, "The image of a projective variety is closed") | doi 10.1007/978-3-642-37956-7 | Closedness of F_τ in Lemma 1 |
+| Liu, Yang (2016) — Pass 3 | arXiv:1309.6727v2 (26 May 2016), full text; v1 (2013) skimmed; published TSP version paywalled (abstract via Semantic Scholar matches v2); v2 lacks its appendices | https://arxiv.org/abs/1309.6727v2 | Def. 1 (spatial extensions), fns. 2-3, 5, 8; eqs. (7)-(13), (25)-(27); Lemmas 1-2, 5; Thm. 1 (24a)/(24b), Thm. 2, Cor. 1; Sec. III-B and Table II; Sec. IV-A (34)-(35); Sec. V-A (spatial extension in achievability); Table IV and Exs. 4-8 |
+| Wang, Sun, Jafar (2016) — Pass 3 | journal author copy j73.pdf | http://newport.eecs.uci.edu/~syed/papers/j73.pdf | Thm. 1 statement (M_T/M_R in P, P ⊂ (3/8,1], so M_T < M_R; M_R ≤ 20/100 restrictions and remark), Thm. 3 (small ratios, both orientations via Appendix B-B), Sec. VI-A (reciprocal (8,3) example), Sec. VII-B (monotonicity in K; duality remark) |
+| Sridharan, Yu (2015) | arXiv:1312.2681v1 full text; TIT metadata via Crossref | https://arxiv.org/abs/1312.2681 | Abstract, Def. 4.2 (packing ratio), spatially normalized DoF convention |
 
 Novelty searches:
 - by the informal referees: arXiv API queries listed in the second-referee attempt file;
@@ -422,3 +429,177 @@ Sweeps:
    Revise the novelty claims accordingly. The referee's edits are a minimal correction, not the final positioning.
 3. Citation crawl for 2016–2026 follow-ups.
 4. Exposition tightening (Secs. V–VI to appendices where routine) and M1–M2.
+
+## Round 3 — revision (Pass 3, 2026-12-13)
+
+Revision agent (did not draft the manuscript and did not act as the Pass-2 referee). Read `paper/MANUSCRIPT_STANDARDS.md`,
+the manuscript, this file (all rounds), the four attempt files, and the primary sources listed below. No Lean was run.
+
+### 1. Liu–Yang 2016: what it actually proves (version read and comparison)
+
+**Version read.** arXiv:1309.6727**v2** (26 May 2016), full text via `pdftotext`. The published version
+(IEEE TSP 64(22):5914–5929, 15 Nov. 2016, DOI 10.1109/TSP.2016.2586747; metadata via Crossref) is paywalled and has no
+open copy (OpenAlex and Semantic Scholar list only the arXiv copy). The IEEE abstract (served by Semantic Scholar) matches
+v2 apart from wording, and v2 postdates submission by six months, so v2 is taken as the accepted text. Caveat: v2 has
+unresolved cross-references to its appendices ("Appendices ?? and ??"); the appendices with the proofs of Lemmas 1–2 and
+Corollary 2 are not in v2. arXiv:1309.6727v1 (2013, 6 pp.) is a short conference-style version. Theorem and equation
+numbers below are v2's.
+
+**Model.** G-cell, K-user-per-cell symmetric MIMO IBC/IMAC; constant complex channels with i.i.d. continuous entries
+(generic), full CSI. The K-user IC of this paper is G = K, one user per cell.
+
+**DoF notion (the key point).** Def. 1: d(M,N) = max_m d̄(mM,mN)/m, where d̄ is the per-user DoF without spatial
+extension. So all their DoF statements are **spatially normalized and per-user (symmetric)**. "Linear IA" (fn. 3) means no
+time/frequency extension but finite spatial extension allowed. "Asymptotic IA" (fn. 2) is Cadambe–Jafar over infinite
+time/frequency extensions.
+
+**Thm. 1 (upper bounds).** (24a) d ≤ d^Decom for M/N ∈ R^I ∩ Q; (24b) d ≤ d^Quan for all M/N ∈ R^II.
+Region I/II = this paper's Regime 2/1. Proof (Sec. IV): genie trees, Fano with ℓ channel uses, integer genie dimensions
+L_IR = q N − p M. Since d^Quan is homogeneous of degree 1 and d ≥ d̄, **(24b) is also an upper bound on the symmetric DoF
+of the channel itself (no spatial normalization)**. This answers the Pass-2 question "does the Region-II upper bound hold
+without spatial normalization": yes.
+
+**Thm. 2 (achievability).** d ≥ d^Decom in Region I by asymptotic IA (needs channel variation; not a constant-channel
+result); d ≥ d^Quan in Region II by linear IA, designed at the "minimal configurations" and extended to other (M,N) "by
+removing the redundant antennas and considering the finite spatial extensions" (Sec. V-A). So **Regime-1 achievability is
+spatially normalized in general**; it is extension-free only where the construction applies directly with integer d
+(e.g. their Ex. 4, (G,K,M,N) = (4,1,29,11), d = 8).
+
+**Cor. 1** = Thm. 1 + Thm. 2. **The set Q** (eq. (25)): ratios q̃/p̃ produced by generalized Fibonacci recursions (26)
+over "partial genie trees" with constraint (27). Footnote 8 defers the description of Q; Sec. III-B states that Q contains
+every previously resolved configuration (their Table II, cases 1–5) except ξ = 19/10 and 17/9 for G = 4.
+
+**Computation of Q (new, `code/liu_yang_q.py`).** Our reading of (26)–(27) for one user per cell: node pairs (p̃,q̃)_{c,n}
+= Σ_{r∈I} (p̃,q̃)_{r,n−1} − (p̃,q̃)_{c,n−2}, I a nonempty subset of the interferers, initial (0,1) and (−1,0); (27a) ⇔ the
+irresolvable dimension L = q̃N − p̃M is non-increasing along each node's history; p̃, q̃ > 0; a tree certifies M/N = q̃/p̃
+when the root reaches L = 0 (eq. (75)). Exact integer BFS over canonical states (simultaneous cell permutations); the
+reachable state set closes up after ≤ 6 levels for every excluded ratio, so non-membership is decided, not just
+"not found". **Validation:** for G = 4 the search finds every ratio of WSJ's P1 in Q except exactly 17/9 and 19/10 — the
+statement of LY Sec. III-B — and also finds LY's Ex. 5 (31/12) at depth 4. A relaxation that drops p̃, q̃ > 0 does reach
+L = 0 for 17/9, so the positivity constraints are what exclude these ratios.
+
+**Coverage of Regime 2 (new Table II of the revised paper; `python3 liu_yang_q.py sweep K amax 80`).** Earlier results:
+WSJ Thm. 1 (K = 4, M_T < M_R only, ratio in P1∪P2∪P3; valid for all K ≥ 4 by monotonicity, WSJ Sec. VII-B), LY's Q,
+GMK (real channels; K ≥ (M+N)/gcd or K ≤ ⌊max/min⌋+1), integer ratio < K.
+- K = 4, ξ = a/b > 1 reduced, a ≤ 40: 302 Regime-2 ratios; 273 in Q, 29 not in Q. **56 oriented configurations settled
+  by no earlier result**: both orientations of 27 ratios (21/11, 23/12, 24/13, 25/13, 25/17, 27/14, 28/15, 28/19, 29/15,
+  31/16, 31/17, 31/21, 32/17, 33/17, 33/25, 34/23, 35/18, 35/19, 35/24, 36/19, 37/19, 37/20, 37/25, 37/28, 39/20,
+  40/21, 40/27) plus (M,N) = (17,9), (19,10) (WSJ covers only M_T < M_R; no information-theoretic duality theorem is known).
+- K = 5: all 109 Regime-2 ratios with a ≤ 22 are in Q (exhaustive; the a ≤ 40 sweep was stopped because each K = 5
+  ratio costs minutes: about 16^5 subset choices per BFS level). Individual searches place 31/16, 33/17, 35/18, 37/19,
+  39/20, 41/21, 43/22, 50/17, 56/19, 59/20, 62/21 outside Q (closure proofs) and 21/11, 25/13, 29/15, 23/8, 25/9,
+  32/11, 37/13, 38/13, 44/15 inside; (5,16,31), d = 496/47, is settled by no earlier result. Ratios 23 ≤ a ≤ 30 for
+  K = 5 were not swept, so 31/16 is not claimed to be the smallest.
+- Pattern (observation, labelled as such in the Conclusion): 2 − 1/k ∉ Q iff k ≥ (K−1)² in all computed cases for K = 4, 5.
+
+**Example triples first settled here** (all certified two-sided by `certify_hull.py --large`, and by Cor. 1):
+(4,17,9) d = 153/26; (4,19,10) d = 190/29; (4,11,21) and (4,21,11) d = 231/32; (4,13,24) d = 312/37; (4,17,25)
+d = 425/42; (5,16,31) d = 496/47.
+
+**Regime 1 (was the non-normalized DoF open?).** Yes, in general. Before this paper: upper bound d^Quan valid for the
+channel (LY (24b)); matching achievability only after spatial extension except for integer-valued directly constructed
+cases. New `certify_hull.py --ly 20` and `--window 60`: K ∈ {4,5}, all 234 Regime-1 (M,N) with max ≤ 20 and all 20
+Regime-1 (M,N) with max ≤ 60 in the window γ ∈ ((K−1)/(K(K−2)), Regime-2 boundary): certified d_lo = d^Quan in all 254,
+two-sided by the dimension count alone in 248 (the 6 others use LY (24b) / WSJ Lemma 4). d^Quan non-integer in 80;
+K·d^Quan non-integer in 24 (no single-shot linear scheme or time sharing can reach these). Note: for max(M,N) ≤ 20,
+Regime 1 lies inside WSJ's small-ratio range, where d^Quan = d* (checked exactly in all 234); the window cases (e.g.
+(4,19,50), (4,14,37), (5,15,56)) are the ones where only LY gives the value. Corollary 4 is rewritten accordingly
+(replaces the old WSJ-only, M ≤ 6 version).
+
+**Also new relative to LY/WSJ:** all their bounds are for the symmetric (per-user) DoF; Theorem 1 bounds the sum DoF and
+proves the limit exists.
+
+### 2. Citation crawl (2016–2026)
+
+Searched (2026-12-13):
+- **Forward citations of LY 2016** (DOI 10.1109/TSP.2016.2586747): OpenAlex `cites:W2963741838` (32 works) and Semantic
+  Scholar citations API (9 works).
+- **Forward citations of WSJ 2016** (DOI 10.1109/TIT.2016.2599515): OpenAlex `cites:W1772591849` (18 works) and Semantic
+  Scholar (13 works).
+- OpenAlex full-text-index searches (from 2016): "degrees of freedom K-user MIMO interference channel constant channel
+  coefficients"; "degrees of freedom MIMO interference channel without spatial extension" (other queries rate-limited).
+- Web searches: the LY title; "constant channel ... decomposition optimal conjecture Wang Sun Jafar resolved"; "MIMO
+  interference channel degrees of freedom constant information dimension / rational dimensions 2020–2026".
+- arXiv API: rate-limited ("Rate exceeded") from this sandbox; not used.
+
+Findings (no work settles the general constant-channel K-user M×N DoF, or Regime 2 outside Q, or the non-normalized
+Regime-1 DoF):
+- Sridharan–Yu, IEEE TIT 61(6):3339–3364, 2015 (arXiv:1312.2681v1 read): G-cell MIMO cellular networks; decomposition
+  optimality for some configurations, full characterization only for single-antenna users; "packing ratios" for
+  two-cell linear designs; spatially normalized. **Added as a citation** (packing ratios are close in spirit to the
+  attainable pairs).
+- Liu–Yang, arXiv:1310.7311v1 / ICC 2014 (asymmetric IBC): irreducible/proper conditions; two-cell results. Not relevant
+  to K ≥ 3 cells with one user each.
+- "Degrees of freedom of rank-deficient MIMO interference channels" (IEEE TIT 2015), "Replication-based outer bounds"
+  (IEEE TIT 2017, DOI 10.1109/TIT.2017.2728559) and the 2018 UC Irvine thesis "Optimal Use of Multiple Antennas in
+  Interference Networks" (B. Yuan): rank-deficient and CSIT-uncertainty settings, not full-rank constant channels.
+- 3-user (p,p+1) MIMO IC (TCOM 2014), asymmetric 3-user with square direct links (Allerton 2014): K = 3 only.
+- DoF of uplink–downlink / full-duplex multiantenna cellular networks (IEEE TIT 2016, DOI 10.1109/TIT.2016.2529839;
+  IEEE TWC 2018), MISO IBC with delayed CSIT, DoF–delay trade-offs with delayed CSIT: different models.
+- IEICE 2018 (W. Liu et al., IA feasibility with equalized antennas): linear feasibility only.
+- Y. Pang, 2019 CU Boulder thesis: GDoF/constant-gap for partially connected MIMO ICs.
+- Secure groupcast (TIT 2024), generic linear computation broadcast (TIT 2024), H. Sun arXiv:2611.09636 (2026, distributed
+  linear computation; abstract checked), over-the-air computation (TCOM 2026): cite WSJ for genie-chain techniques only.
+- Ghasemi–Motahari–Khandani, IEEE TIT 68(3), 2022: already cited (real channels).
+- Nothing found using Brascamp–Lieb-type inequalities or self-similar inputs for MIMO DoF converses/achievability.
+
+Disposition impact: none of these proves the full result; the paper is not superseded. Not checked: Google Scholar
+"cited by" (no API access); IEEE Xplore citation lists.
+
+### 3. Manuscript changes
+
+- **Abstract** (245 words by count): sum-DoF converse stated; Regime-2 novelty stated relative to genie chains/trees with
+  the 21/11 example; Regime-1 claim limited to "previously known only after spatial normalization".
+- **Sec. I:** Table I rows for LY and this paper rewritten (per-user vs sum, normalization, Q recursive). Prior-work
+  paragraph on LY rewritten from the v2 text (Def. 1, Thm. 1 (24a)/(24b), Thm. 2, Q, Sec. III-B), plus Sridharan–Yu.
+  Barrier paragraph: why trees reach only Q; symmetric vs sum DoF. Contributions: "Consequences" bullet rewritten; new
+  "Relation to genie chains and genie trees" list (Regime 2 counts, Regime 1, sum DoF/limit, method) and an explicit
+  "what we do not obtain" sentence (no Regime-1 closed form).
+- **Sec. II:** Corollary 1 discussion rewritten with precise prior coverage (WSJ Thm. 1 orientation and K ≥ 4 extension,
+  LY Q, GMK) and the Q computation, labelled as not used in any proof; new Table II (coverage). The certified-values table is now Table III (float order). Corollary 4 replaced
+  (K ∈ {4,5}: Regime 1 with max ≤ 20, and the window with max ≤ 60; 254 cases); counts of fractional values. Table III (certified values, formerly Table II):
+  status column made precise (s.n. legend; (4,13,34) is in LY's Q), three new rows (4,17,9), (4,11,21), (5,16,31) marked
+  new. (4,19,50) sentence: LY's bound covers the channel itself; what is new is extension-free achievability.
+- **M1 fixed:** proof of Thm. 1(2) now spells out the integer-power reduction: Borel sets A_k (symmetric rate
+  (d − ε/2) log k at power k), B_ε = limsup A_k^c null by Prop. 2 + Tonelli, then real P ∈ [k, k+1).
+- **M2 fixed differently:** the theorem number in Shafarevich could not be verified in the 3rd edition from a legitimate
+  source (only the 2nd-edition numbering "Thm. 1.10" via a secondary citation, arXiv:2510.13049). Lemma 1's proof now uses
+  only the statement that is the title of Ch. I §5.2 ("the image of a projective variety [under a regular map] is
+  closed"), via an explicit compactification H_c ⊂ P and Ī_τ ∩ (X × H_c) = I_τ. No theorem number is cited.
+- **Secs. V–VI tightened:** the Hochman specialization moved to new Appendix C; the proof of Proposition 3 moved to new
+  Appendix F with a three-sentence proof idea left in Sec. VI.
+- **Conclusion:** d = d^Quan stated as a conjecture supported by the 254 certified cases; the 2 − 1/k pattern for Q noted
+  as an observation.
+- **Bibliography:** added SridharanYu15 (Crossref-verified: TIT 61(6):3339–3364, Jun. 2015). All entries cited.
+- **Code:** `code/liu_yang_q.py` (new); `code/certify_hull.py` gains `--ly N`, `--window N` and three `--large` rows.
+- **README.md:** plain-language summary and file list updated.
+
+### 4. Re-assessment
+
+| Axis | Score | Reason |
+|---|---|---|
+| Correctness & Rigor | **3/5** | No error found in the revised parts; M1 and M2 repaired. Unchanged cap: no Lean backing for any own numbered result (§1.6). Corollary 4 now also relies on a published (unformalized, partly appendix-less in arXiv v2) LY bound, but only for 6 cases where WSJ Lemma 4 gives the same bound. |
+| Originality & Novelty | **4/5** | The method (AJN converse; lattice/hull flag; single-letter self-similar MIMO achievability) has no precedent found in the crawl. Result-level novelty is now quantified: Regime 2 outside WSJ ∪ Q ∪ GMK (56 of the 604 oriented K = 4 ratio classes M/N ≠ 1 with numerator ≤ 40; for K = 5 none with numerator ≤ 22, but e.g. (5,16,31)), the sum-DoF (not symmetric) converse and limit existence everywhere, and the non-normalized Regime-1 values. Not 5, because most closed-form values were known in normalized/symmetric form. |
+| Significance & Scope | **4/5** (borderline 3) | Resolves the a.e. non-normalized DoF for all (K,M,N), which WGJ/WSJ/LY each sidestepped via spatial normalization; Regime 2 is closed uniformly. Against: the explicit new values are a residual set, and in Regime 1 the formula is a computation with only conjectured agreement with d^Quan. A strict AE could give 3. |
+| Clarity & Exposition | **4/5** | Section I now answers the four §1.5(3) questions with counts; routine mechanics in appendices. 30 pages (from 27) because of the positioning material. |
+
+**Paper type: Full Paper (provisional), by contribution depth**: a complete a.e. characterization for every (K,M,N)
+plus a new converse/achievability architecture. If a later referee scores Significance 3, the right outcome is a
+**Note** focused on Corollary 1 + Theorem 1, not archive: the result is genuine and not superseded.
+
+**Strongest Case for Rejection (updated).** "In Regime 2 the decomposition value was already known on WSJ's P-sets and
+on LY's Q, which covers about 90% of small ratios; in Regime 1 LY already had the closed form, and the paper's own
+formula only reproduces it numerically. What remains is a thin residual set, a non-normalization refinement, and a
+heavy, unformalized analytic machinery (AJN, Hochman, Feng–Hu)." *Response:* the residual is not thin in the limit (the
+excluded fraction grows with the antenna numbers: K = 4 has 2 excluded ratios with a ≤ 20 and 29 with a ≤ 40); the
+non-normalized DoF is the operational quantity and was open everywhere outside integer vertex values; the sum-DoF converse
+is new; and the paper's statement does not depend on the Q computation. The objection bears on Significance, not on
+correctness.
+
+### 5. Remaining blockers (unchanged in kind)
+
+1. Lean gate (§1.6): every own numbered result is still `NONE`.
+2. Optional: read the published LY version (appendices) if an institutional copy becomes available; confirm that the
+   journal numbering of Thm. 1 / eqs. (12), (24b), (25)–(27) matches v2.
+3. A fresh-context referee pass on the revised positioning (Table II coverage, Corollary 4) and on `liu_yang_q.py`'s reading of
+   LY (26)–(27).
