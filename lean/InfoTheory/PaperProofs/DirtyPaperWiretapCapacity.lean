@@ -1,9 +1,10 @@
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Benchmark
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Comparison
+import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Degradation
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.InfiniteState
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Optimizer
 
-/-! Scalar optimization for the degraded Gaussian dirty-paper wiretap channel. -/
+/-! Scalar optimization and finite-block degradation for the Gaussian dirty-paper wiretap channel. -/
 
 open Set
 
@@ -167,7 +168,11 @@ theorem benchmark_scalar_max {x : ℝ} (hx : x ∈ Ioo 0 (1/5)) (hf : benchmarkF
     exact benchmark_bits_bracket hx hf
 
 run_cmd do
-  for result in #[``feasible_iff, ``minCorrelation_feasible, ``residual_nonneg,
+  for result in #[``noisyMessageLaw_semigroup, ``noisyMessageLaw_eq_map,
+      ``blockMutualInformation_noisy_le, ``blockMutualInformation_ne_top,
+      ``messageInformation_le_of_noise_order, ``normalized_messageInformation_difference_nonpos,
+      ``normalized_outputInformation_difference_nonpos, ``messageInformation_eq_zero_of_zero_power,
+      ``feasible_iff, ``minCorrelation_feasible, ``residual_nonneg,
       ``denominator_pos, ``phi_branches_eq, ``continuousOn_phi, ``antitone_phi,
       ``exists_phi_maximizer, ``tradeoff_pos_of_maximizer,
       ``scalarValue_tendsto_infiniteState, ``scalarValue_tendsto_noiseless, ``gaussianRate_mono,
