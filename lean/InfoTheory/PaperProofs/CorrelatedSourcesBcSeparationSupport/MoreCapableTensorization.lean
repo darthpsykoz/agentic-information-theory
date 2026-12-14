@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.MoreCapableDefect
+import InfoTheory.PaperProofs.MutualInformationSharpContinuitySupport.Phi
 
 /-! The memoryless more-capable comparison, with an additive one-letter defect. -/
 
@@ -309,5 +310,128 @@ theorem moreCapable_power_conditional (W₁ : DMC A Y) (W₂ : DMC A Y') (h : Mo
     condMutualInfo (channelJointWithSide (W₂.power n) P) ≤
       condMutualInfo (channelJointWithSide (W₁.power n) P) := by
   simpa using moreCapable_additive_power_conditional W₁ W₂ (η := 0) (fun Q => by simpa using h Q) n P
+
+private theorem mapped_joint {T S : Type*} [Fintype T] [Fintype S] (C : DMC A T) (D : DMC A S)
+    (f : T → S) (h : ∀ a, (dmcRow C a).map f = dmcRow D a) (P : ProbDist A) :
+    (C.joint P).map (Prod.map id f) = D.joint P := by
+  classical
+  apply pmf_ext
+  rintro ⟨a,s⟩
+  unfold ProbDist.map
+  dsimp only [DMC.joint, Prod.map, id_eq]
+  rw [Fintype.sum_prod_type, Finset.sum_eq_single a]
+  · simp only [Prod.mk.injEq, true_and]
+    have hp (t : T) : (if f t = s then P.pmf a * C.trans a t else 0) =
+        P.pmf a * (if f t = s then C.trans a t else 0) := by split_ifs <;> simp
+    simp_rw [hp, ← Finset.mul_sum]
+    exact congrArg (P.pmf a * ·) (congrArg (fun Q => Q.pmf s) (h a))
+  · intro a' _ ha'
+    simp [ha']
+  · simp
+
+private noncomputable def coupleChannel (W V : DMC A Y) : DMC A (Y × Y) where
+  trans a := (maxCoupling (dmcRow W a) (dmcRow V a)).pmf
+  nonneg a := (maxCoupling (dmcRow W a) (dmcRow V a)).nonneg
+  sum_one a := (maxCoupling (dmcRow W a) (dmcRow V a)).sum_one
+
+private theorem coupled_error_le (W V : DMC A Y) (P : ProbDist A) :
+    estErrorProb ((coupleChannel W V).joint P).snd id ≤ channelTVDistance W V := by
+  classical
+  change (∑ p : Y × Y, if p.2 ≠ p.1 then
+    ∑ a, P.pmf a * (coupleChannel W V).trans a p else 0) ≤ _
+  have hterm (p : Y × Y) :
+      (if p.2 ≠ p.1 then ∑ a, P.pmf a * (coupleChannel W V).trans a p else 0) =
+      ∑ a, P.pmf a * (if p.2 ≠ p.1 then (coupleChannel W V).trans a p else 0) := by
+    split_ifs <;> simp
+  simp_rw [hterm]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum]
+  change (∑ a, P.pmf a * estErrorProb (maxCoupling (dmcRow W a) (dmcRow V a)) id) ≤ _
+  simp_rw [maxCoupling_estErrorProb]
+  calc
+    _ ≤ ∑ a, P.pmf a * channelTVDistance W V := by
+      apply Finset.sum_le_sum
+      intro a _
+      apply mul_le_mul_of_nonneg_left _ (P.nonneg a)
+      unfold channelTVDistance
+      exact le_csSup (Set.finite_range _).bddAbove ⟨a, rfl⟩
+    _ = _ := by rw [← Finset.sum_mul, P.sum_one, one_mul]
+
+private theorem coupled_fano (Q : ProbDist (Y × Y)) {δ : ℝ} (hδ : estErrorProb Q id ≤ δ) :
+    condEntropy Q ≤ fanoModulus (Fintype.card Y) δ := by
+  let b := Fintype.card Y
+  by_cases h : b ≤ 1
+  · rw [fanoModulus, ite_eq_left h]
+    exact (condEntropy_le_shannonEntropy Q).trans
+      (shannonEntropy_eq_zero_of_card_le_one Q.fst h).le
+  · have hb : 2 ≤ b := by omega
+    have hbound : condEntropy Q ≤ MutualInformationSharpContinuity.fanoFn b (estErrorProb Q id) :=
+      fano_inequality Q id hb
+    rw [fanoModulus, ite_eq_right h]
+    change condEntropy Q ≤ MutualInformationSharpContinuity.fanoFn b (min δ (1 - 1 / (b : ℝ)))
+    rw [← MutualInformationSharpContinuity.phi_eq_fanoFn_min hb]
+    exact hbound.trans <|
+      (MutualInformationSharpContinuity.fanoFn_le_phi hb (estErrorProb_nonneg Q id)
+        (estErrorProb_le_one Q id)).trans
+        (MutualInformationSharpContinuity.phi_mono hb (estErrorProb_nonneg Q id) hδ)
+
+/-- The model's one-letter mutual information changes by at most the clipped Fano cost
+of the supremum of the input-wise total variation distances. -/
+theorem mutualInfo_le_add_channelFano (W V : DMC A Y) (P : ProbDist A) :
+    W.mutualInfo P ≤ V.mutualInfo P + fanoModulus (Fintype.card Y) (channelTVDistance W V) := by
+  let C := coupleChannel W V
+  let R := (C.joint P).snd
+  have hrow₁ (x : A) : (dmcRow C x).map Prod.fst = dmcRow W x := by
+    rw [map_fst_eq]
+    exact maxCoupling_fst _ _
+  have hrow₂ (x : A) : (dmcRow C x).map Prod.snd = dmcRow V x := by
+    rw [map_snd_eq]
+    exact maxCoupling_snd _ _
+  have hleft : W.mutualInfo P ≤ C.mutualInfo P := by
+    unfold DMC.mutualInfo
+    rw [← mapped_joint C W Prod.fst hrow₁ P]
+    exact mutualInfo_map_right_le _ _
+  have hR : R.snd = (V.joint P).snd := by
+    apply pmf_ext
+    intro y
+    change (∑ y' : Y, ∑ a : A, P.pmf a * C.trans a (y',y)) = ∑ a : A, P.pmf a * V.trans a y
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    congr 1
+    have hrow := hrow₂ a
+    rw [map_snd_eq] at hrow
+    exact congrArg (fun Q => Q.pmf y) hrow
+  have hC : C.mutualInfo P ≤ V.mutualInfo P + condEntropy R := by
+    have hrows : (∑ a, P.pmf a * shannonEntropy (dmcRow V a)) ≤
+        ∑ a, P.pmf a * shannonEntropy (dmcRow C a) := by
+      refine Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left ?_ (P.nonneg a)
+      rw [← hrow₂ a]
+      exact shannonEntropy_map_le _ _
+    rw [mutualInfo_output_sub_row, mutualInfo_output_sub_row, condEntropy, hR]
+    change _ ≤ _ + (shannonEntropy ((C.joint P).snd) - _)
+    linarith
+  exact hleft.trans (hC.trans (add_le_add_right (coupled_fano R (coupled_error_le W V P)) _))
+
+/-- The finite-block conditional information inequality in Theorem 5(3)(c), for the
+actual and approximating marginal channels and the manuscript's two clipped Fano costs. -/
+theorem conditional_moreCapable_tv_shift (W₁ V₁ : DMC A Y) (W₂ V₂ : DMC A Y')
+    (h : MoreCapable V₁ V₂) (n : ℕ) (P : ProbDist ((Fin n → A) × Z)) :
+    condMutualInfo (channelJointWithSide (W₂.power n) P) ≤
+      condMutualInfo (channelJointWithSide (W₁.power n) P) +
+        n * (fanoModulus (Fintype.card Y) (channelTVDistance W₁ V₁) +
+          fanoModulus (Fintype.card Y') (channelTVDistance W₂ V₂)) := by
+  apply moreCapable_additive_power_conditional
+  intro Q
+  have h2 := mutualInfo_le_add_channelFano W₂ V₂ Q
+  have h1 := mutualInfo_le_add_channelFano V₁ W₁ Q
+  have hsym : channelTVDistance V₁ W₁ = channelTVDistance W₁ V₁ := by
+    unfold channelTVDistance
+    congr 1
+    ext d
+    simp only [Set.mem_range]
+    exact exists_congr fun x => by rw [tvDistance_comm]
+  rw [hsym] at h1
+  linarith [h Q]
 
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation
