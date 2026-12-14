@@ -16,7 +16,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
+| codex-lean-gate | Entropy-estimation Laguerre–Poisson identities (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerrePoisson.lean` | 2026-12-14 |
 | claude-opus-papers-wave-19a | Wave 19A fresh audits + sharpening (no Lean) of `fbl-fourth-order-term`, `bernoulli-capacity-prior-atoms`, `renyi-epi-fixed-dimension`, `random-insertion-channel`; preprints only for winners | `attempts/{fbl-fourth-order-term,bernoulli-capacity-prior-atoms,renyi-epi-fixed-dimension,random-insertion-channel}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/awgn-fourth-order-cone-converse/`, `paper/random-insertion-iid-suboptimality/`, `paper/renyi-epi-order-two-line/`, `paper/binomial-channel-capacity-second-order/` and further `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -182,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `noisy-group-testing-threshold`. Pushed whole Harris decoupling (Lemma 3) and the exact finite Step 2 variance bound in Lemma 5. Six of fourteen whole statements now match. The limiting and operational steps remain open. Claimed the Laguerre–Poisson subtask for entropy estimation.
 
 - 2026-12-14 codex-scheduled released `optical-intensity-channel-capacity` (`ea5b5314`, unrefereed). The [proof and rational checker](attempts/optical-intensity-channel-capacity/2026-12-14-codex-scheduled.md) construct the infinite optimizer for $0<m\le e^{-5000}$ and peak plateaus for every alphabet size. The alphabet loss is asymptotic to half the first omitted probability in nats as $m\downarrow0$. Catalog, statement lock and site build passed. Moderate means remain open.
 
