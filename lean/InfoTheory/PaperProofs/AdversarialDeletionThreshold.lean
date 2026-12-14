@@ -7,6 +7,9 @@ import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.TwoEndedScalar
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityPotentials
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairExtraction
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
 
 /-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
 
@@ -412,7 +415,13 @@ run_cmd do
       ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``pairGain_exact,
       ``pairAlpha_exact,
       ``pairScalarBounds, ``pairCutoffBounds, ``pairCost_at_gain,
-      ``pairCost_deriv_at_gain, ``pairCost_concave, ``pairCost_tangent] do
+      ``pairCost_deriv_at_gain, ``pairCost_concave, ``pairCost_tangent,
+      ``unitGapWord_count_one, ``unitGapWord_count_zero, ``piecewise_pairLcsLength_le,
+      ``exists_distinct_pair_of_large_mean, ``pairSignatureClass_mean_bound,
+      ``pairDistinct_of_signatureClass_mean, ``pairDistinct_of_paper_stage_mean,
+      ``densityPotentialDrop_nonneg, ``densityPotentialDrop_ge_of_spread,
+      ``densityLossConstant_pos, ``dyadic_densityPotentialDrop_ge,
+      ``slidingDeficit_subinterval_diff, ``slidingDeficit_progression_of_inner] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

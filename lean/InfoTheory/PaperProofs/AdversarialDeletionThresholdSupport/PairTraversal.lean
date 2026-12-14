@@ -17,14 +17,14 @@ def unitGapWord (backward : Bool) (gaps : List ℕ) : List Bool :=
     unitGapWord backward (a ++ b) = unitGapWord backward a ++ unitGapWord backward b := by
   simp [unitGapWord]
 
-@[simp] private theorem unitGapWord_count_one (backward : Bool) (gaps : List ℕ) :
+@[simp] theorem unitGapWord_count_one (backward : Bool) (gaps : List ℕ) :
     (unitGapWord backward gaps).count true = gaps.length := by
   induction gaps with
   | nil => rfl
   | cons z gaps ih =>
     cases backward <;> simp [unitGapWord, List.count_replicate] at ih ⊢ <;> omega
 
-@[simp] private theorem unitGapWord_count_zero (backward : Bool) (gaps : List ℕ) :
+@[simp] theorem unitGapWord_count_zero (backward : Bool) (gaps : List ℕ) :
     (unitGapWord backward gaps).count false = gaps.sum := by
   induction gaps with
   | nil => rfl
