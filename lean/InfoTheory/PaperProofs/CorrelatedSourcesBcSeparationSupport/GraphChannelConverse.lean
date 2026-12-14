@@ -61,7 +61,7 @@ private theorem graph_word_entropy_penalty (G : Finset (U × V)) (P : ProbDist �
   simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
     Finset.sum_le_sum (s := (Finset.univ : Finset (Fin n))) (fun i _ => hbound i)
 
-private theorem graph_condEntropy_recovered_side {Y : Type*} [Fintype Y]
+theorem graph_condEntropy_recovered_side {Y : Type*} [Fintype Y]
     (P : ProbDist Ω) (y : Ω → Y) (side : Ω → A) (dec : Y → A)
     (h : ∀ z, dec (y z) = side z) :
     condEntropy (P.map (fun z => (y z, side z))) =
@@ -112,16 +112,16 @@ section Operational
 
 variable {U V : Type*} [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V]
 
-private theorem graph_log2_two_mul (x : ℝ) (hx : 0 < x) :
+theorem graph_log2_two_mul (x : ℝ) (hx : 0 < x) :
     log2 (2 * x) = 1 + log2 x := by
   change Real.logb 2 (2 * x) = 1 + Real.logb 2 x
   rw [Real.logb_mul (by norm_num) hx.ne', Real.logb_self_eq_one (by norm_num)]
 
-private theorem graph_log2_mono {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
+theorem graph_log2_mono {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
     log2 x ≤ log2 y :=
   div_le_div_of_nonneg_right (Real.log_le_log hx hxy) (Real.log_nonneg (by norm_num))
 
-private theorem graph_messageCount_log_lower (n : ℕ) (r : ℝ) :
+theorem graph_messageCount_log_lower (n : ℕ) (r : ℝ) :
     n * r ≤ log2 (messageCount n r : ℝ) + 1 := by
   let x := (2 : ℝ) ^ ((n : ℝ) * r)
   let m := messageCount n r
@@ -135,26 +135,15 @@ private theorem graph_messageCount_log_lower (n : ℕ) (r : ℝ) :
   rw [he] at hlog
   linarith
 
-set_option maxHeartbeats 1000000 in
-/-- The sum of three message log-counts, with extra weight on their common
-message, is bounded for every deterministic graph code of success at least one
-half. A uniform successful message tuple loses at most one bit of entropy. -/
-theorem graph_code_weighted_log_bound (G : Finset (U × V)) (hG : G.Nonempty)
-    {n m₀ m₁ m₂ : ℕ} (hm₀ : 0 < m₀) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
-    (C : CommonPrivateCode (graphChannel G) n m₀ m₁ m₂)
-    (hC : C.averageError ≤ 1 / 2)
-    (M : ℕ) (hU : Fintype.card U = M) (hV : Fintype.card V = M)
-    (l B : ℝ) (hl : 0 ≤ l)
-    (hB : ∀ μ : ProbDist (U × V), (∀ z, 0 < μ.pmf z → z ∈ G) →
-      shannonEntropy μ - ((1+l)/2) * (shannonEntropy μ.fst + shannonEntropy μ.snd) ≤ B) :
-    (1 + l) * log2 (m₀ : ℝ) + log2 (m₁ : ℝ) + log2 (m₂ : ℝ) ≤
-      n * ((1 + l) * log2 (M : ℝ) + B) + (1 + l) := by
-  classical
-  let : Nonempty U := ⟨hG.choose.1⟩
-  let : Nonempty V := ⟨hG.choose.2⟩
-  let : Nonempty (Fin m₀) := ⟨⟨0,hm₀⟩⟩
-  let : Nonempty (Fin m₁) := ⟨⟨0,hm₁⟩⟩
-  let : Nonempty (Fin m₂) := ⟨⟨0,hm₂⟩⟩
+/-- The tuples decoded correctly by both receivers account for at least half
+of all message triples when the actual graph code's average error is at most one half. -/
+theorem graph_successful_code_messages {G : Finset (U × V)} {n m₀ m₁ m₂ : ℕ}
+    (hm₀ : 0 < m₀) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (C : CommonPrivateCode (graphChannel G) n m₀ m₁ m₂) (hC : C.averageError ≤ 1/2) :
+    ∃ Good : Finset (Fin m₀ × Fin m₁ × Fin m₂), Good.Nonempty ∧
+      ((m₀*m₁*m₂ : ℕ) : ℝ) ≤ 2*Good.card ∧
+      ∀ m ∈ Good, C.decode₁ (fun i => (C.encode m i).val.1) = (m.1,m.2.1) ∧
+        C.decode₂ (fun i => (C.encode m i).val.2) = (m.1,m.2.2) := by
   let Msg := Fin m₀ × Fin m₁ × Fin m₂
   let y (m : Msg) := fun i => (C.encode m i).val
   let ok (m : Msg) :=
@@ -191,19 +180,49 @@ theorem graph_code_weighted_log_bound (G : Finset (U × V)) (hG : G.Nonempty)
     linarith
   have hGpos : (0 : ℝ) < Good.card := by linarith
   have hGood : Good.Nonempty := Finset.card_pos.mp (by exact_mod_cast hGpos)
+  exact ⟨Good,hGood,hhalf,fun _ hm => (Finset.mem_filter.mp hm).2⟩
+
+set_option maxHeartbeats 1000000 in
+/-- The sum of three message log-counts, with extra weight on their common
+message, is bounded for every deterministic graph code of success at least one
+half. A uniform successful message tuple loses at most one bit of entropy. -/
+theorem graph_code_weighted_log_bound (G : Finset (U × V)) (hG : G.Nonempty)
+    {n m₀ m₁ m₂ : ℕ} (hm₀ : 0 < m₀) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (C : CommonPrivateCode (graphChannel G) n m₀ m₁ m₂)
+    (hC : C.averageError ≤ 1 / 2)
+    (M : ℕ) (hU : Fintype.card U = M) (hV : Fintype.card V = M)
+    (l B : ℝ) (hl : 0 ≤ l)
+    (hB : ∀ μ : ProbDist (U × V), (∀ z, 0 < μ.pmf z → z ∈ G) →
+      shannonEntropy μ - ((1+l)/2) * (shannonEntropy μ.fst + shannonEntropy μ.snd) ≤ B) :
+    (1 + l) * log2 (m₀ : ℝ) + log2 (m₁ : ℝ) + log2 (m₂ : ℝ) ≤
+      n * ((1 + l) * log2 (M : ℝ) + B) + (1 + l) := by
+  classical
+  let : Nonempty U := ⟨hG.choose.1⟩
+  let : Nonempty V := ⟨hG.choose.2⟩
+  let : Nonempty (Fin m₀) := ⟨⟨0,hm₀⟩⟩
+  let : Nonempty (Fin m₁) := ⟨⟨0,hm₁⟩⟩
+  let : Nonempty (Fin m₂) := ⟨⟨0,hm₂⟩⟩
+  let Msg := Fin m₀ × Fin m₁ × Fin m₂
+  let y (m : Msg) := fun i => (C.encode m i).val
+  let N : ℕ := m₀*m₁*m₂
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (Nat.mul_pos (Nat.mul_pos hm₀ hm₁) hm₂)
+  obtain ⟨Good,hGood,hhalf,hdecoded⟩ := graph_successful_code_messages hm₀ hm₁ hm₂ C hC
+  have hGpos : (0 : ℝ) < Good.card := Nat.cast_pos.mpr hGood.card_pos
   let : Nonempty ↥Good := ⟨⟨hGood.choose,hGood.choose_spec⟩⟩
   let P : ProbDist ↥Good := ProbDist.uniform
   let side (m : ↥Good) := m.val.1
-  have hsuccess (m : ↥Good) : ok m.val := (Finset.mem_filter.mp m.property).2
+  have hsuccess (m : ↥Good) := hdecoded m.val m.property
   have hinj : Function.Injective (fun m : ↥Good => y m.val) := by
     intro x z he
     change y x.val = y z.val at he
     have hx := hsuccess x
     have hz := hsuccess z
     have h₁ : (x.val.1,x.val.2.1) = (z.val.1,z.val.2.1) := by
-      rw [← hx.1, ← hz.1, he]
+      rw [← hx.1, ← hz.1]
+      exact congrArg (fun y : Fin n → U × V => C.decode₁ (fun i => (y i).1)) he
     have h₂ : (x.val.1,x.val.2.2) = (z.val.1,z.val.2.2) := by
-      rw [← hx.2, ← hz.2, he]
+      rw [← hx.2, ← hz.2]
+      exact congrArg (fun y : Fin n → U × V => C.decode₂ (fun i => (y i).2)) he
     exact Subtype.ext (Prod.ext (Prod.mk.inj h₁).1
       (Prod.ext (Prod.mk.inj h₁).2 (Prod.mk.inj h₂).2))
   have hbound := graph_success_entropy_bound G P (fun m => y m.val) side
