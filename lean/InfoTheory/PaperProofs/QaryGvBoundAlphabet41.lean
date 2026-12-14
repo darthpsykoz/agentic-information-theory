@@ -1,4 +1,7 @@
 import InfoTheory.Bridge.MethodOfTypes
+import InfoTheory.PaperProofs.QaryGvBoundAlphabet41Support.Simplex
+import InfoTheory.PaperProofs.QaryGvBoundAlphabet41Support.Pole
+import InfoTheory.PaperProofs.QaryGvBoundAlphabet41Support.Laplace
 
 /-! Finite entropy and prefix-agreement identities for Taylor-jet alphabet restriction. -/
 
@@ -160,7 +163,8 @@ theorem unallocatedTierLeaves_counterexample :
   positivity
 
 run_cmd do
-  for result in #[``treeLevelThreshold, ``tierEntropyBound, ``unallocatedTierLeaves_counterexample] do
+  for result in #[``treeLevelThreshold, ``tierEntropyBound, ``unallocatedTierLeaves_counterexample, ``simplexScore_eq, ``twoValueSimplexLemma,
+      ``poleObjective_infimum, ``poleProfile_cancellation, ``orderTwoLaplace_formula, ``laplacePhase_at_zero, ``laplaceCriterion_of_drift] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

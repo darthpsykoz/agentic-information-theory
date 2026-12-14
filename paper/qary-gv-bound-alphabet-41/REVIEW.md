@@ -37,12 +37,12 @@ A strict *IEEE T-IT* Associate Editor could argue that: (i) moving the alphabet 
 |---|---|---|
 | Proposition 1 (Fejér-kernel zeta & class-number asymptotics) | Self-contained analytic proof from Weil's theorem; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
 | Lemma 1 (Exact difference count & uniform pair-ratio bound) | Analytic/algebraic-geometric proof (Riemann–Roch + weak approximation + Euler product); Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
-| Lemma 2 (Expurgation exponent, exact Laplace criterion & variance bound $9605/9216$) | Analytic probabilistic proof; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
+| Lemma 2 (Expurgation exponent, exact Laplace criterion & variance bound $9605/9216$) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.orderTwoLaplace_formula`, `laplacePhase_at_zero`, and `laplaceCriterion_of_drift` verify the scalar transform formula, normalization, derivative at zero, and existence of positive gain and tilt satisfying the strict criterion. Deriving the pair-law masses, the curvature bound, and the coding implication remain open in Lean. | `WEAKER` |
 | Theorem 1 & Corollary 1 ($q^* \le 41$, widened intervals & peak gains for $q = 41..45$) | `attempts/qary-gv-bound-small-alphabets/code/certify_q41_exact.py` (pure `fractions.Fraction` exact outward interval arithmetic) + Lemmas 1–2 | `NUMERIC` (Pending Lean phase for Lemmas 1–2 & concavity reduction) |
 | Proposition 2 (Exact order-$r$ tree-level threshold decomposition) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.treeLevelThreshold` | `MATCH` |
-| Lemma 3 (Two-Value Simplex Lemma) | Elementary 1D convexity/concavity proof; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
+| Lemma 3 (Two-Value Simplex Lemma) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.simplexScore_eq` and `twoValueSimplexLemma` verify attainment, full support, equality of small coordinates, uniqueness of a strictly large coordinate, and the printed two-value form and range of $w$. | `MATCH` |
 | Proposition 3 (Log-Sum Concentration Principle) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.tierEntropyBound`, `unallocatedTierLeaves_counterexample` | `WEAKER` (both inequalities are verified. The stated equality criterion has a counterexample.) |
-| Proposition 4 (Pole-Dominance Obstruction) | Analytic calculus + Proposition 1 cancellation; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
+| Proposition 4 (Pole-Dominance Obstruction) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.poleObjective_infimum` and `poleProfile_cancellation` verify strict decrease, the pole-boundary limit and infimum, and exact cancellation in the scalar expression. Deriving the saddlepoint objective from the zeta limit and controlling the typical profile remain open in Lean. | `WEAKER` |
 | Theorem 2(a)–(b) (Order-$1$ failure at $q = 41$ & global $q = 40$ negativity for $r = 2, 3, 4$) | `attempts/qary-gv-bound-small-alphabets/code/certify_q41_exact.py` + `attempts/qary-gv-bound-small-alphabets/2026-12-12-codex-new-r1-c.md` | `NUMERIC` (Pending Lean phase for concavity reduction) |
 
 ### Lean verification and correctness finding (2026-12-13)
@@ -50,6 +50,10 @@ A strict *IEEE T-IT* Associate Editor could argue that: (i) moving the alphabet 
 `InfoTheory.PaperProofs.QaryGvBoundAlphabet41` passed the package build, kernel replay and standard-axiom guard. The finite pair-law model in Proposition 2 expands the ordered letter-pair weights on every prefix. Its disjoint-support condition is imposed on the original full jets, which is where the proof deletes cross-letter terms.
 
 Proposition 3 permits fewer than $M_j$ allocated leaves. Take $Q=49$, $r=2$, $j=1$ and $q=3$, with each letter giving mass one to a distinct singleton in tier 1. Every active law is uniform and all three $t_{a,j}/m_{a,j}$ ratios equal one. The first two expressions in the display equal zero, while the final expression is $3\ln(2352/3)>0$. For $T_j>0$, equality throughout requires all $M_j$ leaves to be allocated and each allocated leaf to carry mass $T_j/M_j$. For $T_j=0$, all three expressions vanish. The statement and any downstream use of its equality criterion need this correction. The two existing numerical entries retain their pending analytic dependencies.
+
+The single-bucket construction in Proposition 3 also requires $T_j \le 1$, since any one letter's tier mass is at most one. The earlier three-singleton example has $T_j=3$. A concentration claim should specify feasible tier and letter masses. The entropy upper bounds apply to all the stated allocations.
+
+The second pass checked the simplex lemma independently of Proposition 3. Lean models a permutation by choosing the location of the distinguished coordinate. It verifies the exact entropy–collision objective on the finite probability simplex. The scalar parts of Lemma 2 and Proposition 4 also use independent arguments. The entry and all three new support modules passed the scoped build, kernel replay and standard-axiom guard. No new `CITED` hypotheses were introduced.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -97,7 +101,7 @@ A demanding *IEEE T-IT* referee could argue: (1) moving $q^*$ from $42$ (Cohen�
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Formal Lean 4 verification (§1.6) has not yet been carried out (held at `major-update`).
+- The outstanding dependencies in the verification map keep the §1.6 Lean gate open.
 - The seven numerical extensions in Remark 3 are empirical optimization findings rather than formally certified impossibility proofs over all possible partitions/marginals; whether $q^* \le 40$ holds remains open.
 - Fresh-context Pass-2 adversarial referee audit and `tectonic` PDF compilation remain to be completed.
 
