@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | No-feedback RLL erasure capacity and finite-memory inputs | `attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled-bec.md` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for orbital-codes-bsc-converse | `paper/orbital-codes-bsc-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/OrbitalCodesBscConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noncoherent-rayleigh-support-monotonicity | `paper/noncoherent-rayleigh-support-monotonicity/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoncoherentRayleighSupportMonotonicity*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for lrc-availability-bipartite-moore | `paper/lrc-availability-bipartite-moore/REVIEW.md`, `lean/InfoTheory/PaperProofs/LrcAvailabilityBipartiteMoore*` | 2026-12-13 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `noisy-group-testing-threshold`. Kernel-checked the exact smooth interior tilt optimizer (700e3298) and the full local SPEX KL duality, including the sharp endpoint and failure below threshold. The row-sum bounds and operational converse and achievability remain open in Lean.
 
 - 2026-12-13 codex-lean-gate released `uncoupled-ldpc-bp-capacity`. A further skeptical reread found no substantive gap. Kernel-checked exact rate matching and the degree-polynomial integrals, and advanced the scalar entropy descent and convergence proof. The standard-Borel BMS foundations and operational conclusions remain open in Lean.
 
