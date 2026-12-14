@@ -1,12 +1,13 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsConvolution
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.Linarith
 
-/-! Scalar steps in the uncoupled LDPC density-evolution argument. -/
+/-! Entropy, convolution, and scalar steps for uncoupled LDPC density evolution. -/
 
 open Filter Finset
 open scoped BigOperators Topology
@@ -246,6 +247,38 @@ theorem entropyConvergesOfGainBounds (H r checkGain variableGain : ℕ → ℝ)
     _ ≤ checkGain n - variableGain n := sub_le_sub (hcheck n) (hvar n)
     _ ≤ _ := hcomparison n
 
+/-- Lemma 2 for the original conditional output measures. The moment sum
+uses the coefficient at index $n+1$ and includes both endpoints. -/
+theorem BinaryObservation.entropySeries_bhattacharyya {Y Z : Type*}
+    [MeasurableSpace Y] [MeasurableSpace Z] (a : BinaryObservation Y) (b : BinaryObservation Z) :
+    HasSum (fun n : ℕ => entropyCoefficient n * a.moment (n + 1)) (1 - a.entropy) ∧
+    HasSum entropyCoefficient 1 ∧
+    a.entropy ≤ a.bhattacharyya ∧ a.bhattacharyya ≤ Real.sqrt (1 - a.moment 1) ∧
+    (a.variableNode b).bhattacharyya = a.bhattacharyya * b.bhattacharyya ∧
+    ∀ k : ℕ, 1 ≤ k → (a.check b).moment k = a.moment k * b.moment k :=
+  ⟨a.hasSum_entropy_moment, hasSum_entropyCoefficient, a.entropy_le_bhattacharyya,
+    a.bhattacharyya_le_sqrt_one_sub_moment, a.bhattacharyya_variable b, fun k _ => a.moment_check b k⟩
+
+/-- The first indexed coefficient is the constant used in the descent estimate. -/
+theorem entropyCoefficient_zero : entropyCoefficient 0 = firstEntropyCoefficient := by
+  simp [entropyCoefficient, firstEntropyCoefficient, mul_comm]
+
+/-- The two estimates in Lemma 4 on the paper's reliability moments. -/
+theorem BinaryObservation.harmonicEntropy_geometricTruncation {Y : Type*}
+    [MeasurableSpace Y] (a : BinaryObservation Y) (hr₀ : 0 < a.moment 1) (hr₁ : a.moment 1 < 1) :
+    a.entropy ≤ 2 * firstEntropyCoefficient * (1 - a.moment 1) *
+      (∑' n : ℕ, a.moment 1 ^ n / ((n : ℝ) + 1)) ∧
+    ∀ (r : ℝ), 0 < r → r < 1 → ∀ M : ℕ, 1 ≤ M →
+      (1 - r^M) * (∑' n : ℕ, r ^ n / ((n : ℝ) + 1)) ≤
+        ∑ n ∈ range M, r ^ n / ((n : ℝ) + 1) := by
+  refine ⟨?_, fun r h₀ h₁ M _ => harmonicGeometricTruncation h₀ h₁ M⟩
+  have h : 2 * firstEntropyCoefficient = 1 / Real.log 2 := by
+    unfold firstEntropyCoefficient
+    field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+  rw [h]
+  exact a.entropy_le_harmonic_moment hr₀ hr₁
+
+
 run_cmd do
   for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation,
       ``eventually_exactRateMatch, ``integral_flatPolynomial, ``integral_checkPolynomial,
@@ -258,7 +291,13 @@ run_cmd do
       ``exactRate_minimalTruncation_degreeScaling,
       ``checkNormalizer_ge, ``variableEntropyContraction, ``power_antitone,
       ``checkPolynomial_ge_lastPower, ``geomGap_le_scaled, ``mixedVariableGainUpper,
-      ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds] do
+      ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds,
+      ``BinaryObservation.setIntegral_posteriorMean, ``BinaryObservation.moment_one_pow_le,
+      ``BinaryObservation.moment_le_moment_one, ``BinaryObservation.entropy_nonneg,
+      ``BinaryObservation.variableNode_outputSymmetric, ``BinaryObservation.check_outputSymmetric,
+      ``BinaryObservation.entropySeries_bhattacharyya, ``entropyCoefficient_zero,
+      ``BinaryObservation.harmonicEntropy_geometricTruncation,
+      ``BinaryObservation.hasSum_check_entropyGap, ``BinaryObservation.check_entropyGap_ge_firstMoment] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
