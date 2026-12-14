@@ -6,6 +6,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLikelihood
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashCircular
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformation
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NestedFlash
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -14,7 +15,7 @@ import Mathlib.Tactic.Linarith
 /-! Stochastic-order proofs and limit arguments for fading broadcast channels. -/
 
 open Filter MeasureTheory
-open scoped Topology
+open scoped Topology ProbabilityTheory
 
 namespace InfoTheory.PaperProofs.FadingBcStochasticOrders
 
@@ -120,6 +121,80 @@ theorem highSnrCapacityOffset (μ : Measure ℝ) [IsProbabilityMeasure μ]
   rw [integral_congr_ae he, integral_add hf (integrable_const _)]
   simp
 
+/-- Usual stochastic dominance of the two squared-gain laws. -/
+def FadingGainSurvivalOrder (μ₁ μ₂ : Measure ℂ) : Prop :=
+  ∀ t ≥ 0, (μ₂.map (fun h => ‖h‖ ^ 2)) (Set.Ioi t) ≤
+    (μ₁.map (fun h => ‖h‖ ^ 2)) (Set.Ioi t)
+
+/-- Stochastic degradation between the actual coherent receiver laws. -/
+def FadingDegraded (μ₁ μ₂ : Measure ℂ) : Prop :=
+  ∃ K : ProbabilityTheory.Kernel CoherentOutput CoherentOutput,
+    ProbabilityTheory.IsMarkovKernel K ∧
+    ∀ x, K ∘ₘ fadingReceiverLaw μ₁ x = fadingReceiverLaw μ₂ x
+
+/-- Less-noisy comparison on all auxiliary/input joint probability laws. -/
+def FadingLessNoisy (μ₁ μ₂ : Measure ℂ) : Prop :=
+  ∀ (U : Type) [MeasurableSpace U] (ρ : Measure (U × ℂ)) [IsProbabilityMeasure ρ],
+    fadingAuxiliaryInformation μ₂ ρ ≤ fadingAuxiliaryInformation μ₁ ρ
+
+/-- Less-noisy comparison on all auxiliary/input joint probability laws of finite
+average input power at most the given cap. -/
+def FadingLessNoisyAtPower (μ₁ μ₂ : Measure ℂ) (P : ℝ) : Prop :=
+  ∀ (U : Type) [MeasurableSpace U] (ρ : Measure (U × ℂ)) [IsProbabilityMeasure ρ],
+    Integrable (fun x => ‖x‖ ^ 2) ρ.snd → (∫ x, ‖x‖ ^ 2 ∂ρ.snd) ≤ P →
+      fadingAuxiliaryInformation μ₂ ρ ≤ fadingAuxiliaryInformation μ₁ ρ
+
+/-- Theorem 1(c) → (d). Even binary auxiliaries within one positive power cap
+force usual stochastic dominance of the squared fading gains. -/
+theorem survival_order_of_fading_binary_lessNoisy (μ₁ μ₂ : Measure ℂ)
+    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] (P : ℝ) (hP : 0 < P)
+    (hln : ∀ (ρ : Measure (Bool × ℂ)) [IsProbabilityMeasure ρ],
+      Integrable (fun x => ‖x‖ ^ 2) ρ.snd → (∫ x, ‖x‖ ^ 2 ∂ρ.snd) ≤ P →
+      fadingAuxiliaryInformation μ₂ ρ ≤ fadingAuxiliaryInformation μ₁ ρ) :
+    FadingGainSurvivalOrder μ₁ μ₂ := by
+  have hm : Measurable (fun h : ℂ => ‖h‖ ^ 2) := by fun_prop
+  let : IsProbabilityMeasure (μ₁.map (fun h => ‖h‖ ^ 2)) :=
+    (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
+  let : IsProbabilityMeasure (μ₂.map (fun h => ‖h‖ ^ 2)) :=
+    (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
+  intro t ht
+  apply survival_order_of_nestedFlashRamps _ _ _ ht
+  intro c hc b hb
+  simpa only [nestedFlashRamp] using nestedFlash_ramp_order μ₁ μ₂ P hP hln c b hc hb
+
+/-- The power-constrained less-noisy order at any fixed positive cap is
+equivalent to stochastic dominance of the squared fading gains. -/
+theorem fading_lessNoisyAtPower_iff_survival (μ₁ μ₂ : Measure ℂ)
+    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] (P : ℝ) (hP : 0 < P) :
+    FadingLessNoisyAtPower μ₁ μ₂ P ↔ FadingGainSurvivalOrder μ₁ μ₂ := by
+  constructor
+  · intro h
+    apply survival_order_of_fading_binary_lessNoisy μ₁ μ₂ P hP
+    intro ρ _ hI hpow
+    exact h Bool ρ hI hpow
+  · intro h U _ ρ _ _ _
+    exact fading_lessNoisy_of_survival_order μ₁ μ₂ h ρ
+
+/-- Theorem 1. The four orders in the manuscript coincide without any gain
+moment condition. The preceding theorem also verifies the every-positive-cap version. -/
+theorem fading_lessNoisy_collapse (μ₁ μ₂ : Measure ℂ)
+    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] :
+    (FadingDegraded μ₁ μ₂ ↔ FadingLessNoisy μ₁ μ₂) ∧
+    (FadingLessNoisy μ₁ μ₂ ↔ ∃ P > 0, FadingLessNoisyAtPower μ₁ μ₂ P) ∧
+    ((∃ P > 0, FadingLessNoisyAtPower μ₁ μ₂ P) ↔ FadingGainSurvivalOrder μ₁ μ₂) := by
+  have hDL : FadingDegraded μ₁ μ₂ → FadingLessNoisy μ₁ μ₂ := by
+    intro h U _ ρ _
+    exact fading_lessNoisy_of_degraded μ₁ μ₂ h ρ
+  have hLP : FadingLessNoisy μ₁ μ₂ → ∃ P > 0, FadingLessNoisyAtPower μ₁ μ₂ P := by
+    intro h
+    exact ⟨1, zero_lt_one, fun U _ ρ _ _ _ => h U ρ⟩
+  have hPS : (∃ P > 0, FadingLessNoisyAtPower μ₁ μ₂ P) → FadingGainSurvivalOrder μ₁ μ₂ := by
+    rintro ⟨P, hP, h⟩
+    exact (fading_lessNoisyAtPower_iff_survival μ₁ μ₂ P hP).mp h
+  have hSD : FadingGainSurvivalOrder μ₁ μ₂ → FadingDegraded μ₁ μ₂ :=
+    fading_degraded_of_survival_order μ₁ μ₂
+  exact ⟨⟨hDL, hSD ∘ hPS ∘ hLP⟩, ⟨hLP, hDL ∘ hSD ∘ hPS⟩, ⟨hPS, hLP ∘ hDL ∘ hSD⟩⟩
+
 run_cmd do
   for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
@@ -143,7 +218,12 @@ run_cmd do
       ``circularNoise_map_unit, ``flash_klDiv_map_equiv, ``flashCircularInformation_eq_real,
       ``fixedGainJointKernel_apply, ``fadingAuxiliaryInformation_eq_lintegral,
       ``flashInputJoint_probability, ``fixedGain_flash_jointInformation,
-      ``fadingFlash_normalized_eq_integral, ``truncation_order_of_fading_moreCapable] do
+      ``fadingFlash_normalized_eq_integral, ``truncation_order_of_fading_moreCapable,
+      ``nestedFlash_binary_chain, ``nestedFlashInputJoint_snd, ``nestedFlashInputJoint_power,
+      ``fadingNestedFlash_chain, ``fadingNestedFlash_normalized_eq_difference,
+      ``nestedFlash_truncationDifference_order, ``nestedFlash_ramp_order,
+      ``survival_order_of_fading_binary_lessNoisy, ``fading_lessNoisyAtPower_iff_survival,
+      ``fading_lessNoisy_collapse] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
