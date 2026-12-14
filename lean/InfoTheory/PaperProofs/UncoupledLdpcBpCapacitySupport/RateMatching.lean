@@ -50,7 +50,8 @@ theorem checkNormalizer_ge {R : ℝ} (hR : 0 < R) (j₀ m : ℕ) :
     (m : ℝ) ≤ checkNormalizer R j₀ m := by
   simpa [checkNormalizer] using sum_le_sum fun j (_ : j ∈ range m) => checkWeight_ge_one hR j₀ j
 
-private theorem flatIntegral_pos (K : ℕ) {N : ℕ} (hN : 0 < N) : 0 < flatIntegral K N := by
+/-- The finite flat integral is positive for a nonempty block. -/
+theorem flatIntegral_pos (K : ℕ) {N : ℕ} (hN : 0 < N) : 0 < flatIntegral K N := by
   have hs : 0 < ∑ i ∈ range N, 1 / ((K : ℝ) + i + 1) := by
     have hlow := single_le_sum (f := fun i : ℕ => (1 : ℝ) / ((K : ℝ) + i + 1))
       (fun i _ => by positivity) (mem_range.mpr hN)
@@ -66,7 +67,8 @@ private theorem checkIntegral_pos {R : ℝ} (hR : 0 < R) (j₀ : ℕ) {m : ℕ} 
     exact single_le_sum (fun j _ => div_nonneg (hw j).le (by positivity)) (mem_range.mpr hm)
   exact div_pos hs ((Nat.cast_pos.mpr hm).trans_le (checkNormalizer_ge hR j₀ m))
 
-private theorem flatIntegral_strictAntiOn (K : ℕ) :
+/-- Appending the next, smaller term strictly lowers the flat average. -/
+theorem flatIntegral_strictAntiOn (K : ℕ) :
     StrictAntiOn (flatIntegral K) (Set.Ici 1) := by
   apply strictAntiOn_of_succ_lt ordConnected_Ici
   intro N _ hN _
@@ -90,7 +92,8 @@ private theorem flatIntegral_strictAntiOn (K : ℕ) :
   rw [div_lt_iff₀ (by positivity)]
   nlinarith only [hnext]
 
-private theorem tendsto_flatIntegral (K : ℕ) : Tendsto (flatIntegral K) atTop (𝓝 0) := by
+/-- The average of the shifted reciprocal sequence tends to zero. -/
+theorem tendsto_flatIntegral (K : ℕ) : Tendsto (flatIntegral K) atTop (𝓝 0) := by
   have h : Tendsto (fun i : ℕ => (K : ℝ) + i + 1) atTop atTop :=
     tendsto_atTop_add_const_right _ 1 (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop)
   have h' : Tendsto (fun i : ℕ => 1 / ((K : ℝ) + i + 1)) atTop (𝓝 0) := by
@@ -145,7 +148,8 @@ private theorem flatIntegral_bracket (K : ℕ) {a : ℝ} (ha : 0 < a) (ha₁ : a
     rw [show n - 1 + 2 = n + 1 by omega] at H
     exact le_of_not_gt H
 
-private theorem mixedIntegral_rate_iff {R : ℝ} {j₀ m K N : ℕ} {θ : ℝ}
+/-- An exact design rate is equivalent to the corresponding integral equation. -/
+theorem mixedIntegral_rate_iff {R : ℝ} {j₀ m K N : ℕ} {θ : ℝ}
     (hR : R < 1) (hN : 1 ≤ N) (hθ : θ ∈ Ico (0 : ℝ) 1) :
     mixedDesignRate R j₀ m K N θ = R ↔
       mixedIntegral K N θ = checkIntegral R j₀ m / (1 - R) := by

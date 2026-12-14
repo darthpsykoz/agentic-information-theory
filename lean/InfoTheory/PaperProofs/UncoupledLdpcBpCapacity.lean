@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -247,6 +248,9 @@ theorem entropyConvergesOfGainBounds (H r checkGain variableGain : ℕ → ℝ)
 run_cmd do
   for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation,
       ``eventually_exactRateMatch, ``integral_flatPolynomial, ``integral_checkPolynomial,
+      ``flatIntegral_harmonic, ``checkIntegral_harmonic, ``tendsto_checkNormalizer_div_terms,
+      ``tendsto_exactRateLength_div_terms, ``tendsto_exactRateRatio,
+      ``exists_exactRateSequence_eventually_descent, ``tendsto_exactRateRatio_firstCorrection,
       ``checkNormalizer_ge, ``variableEntropyContraction, ``power_antitone,
       ``checkPolynomial_ge_lastPower, ``geomGap_le_scaled, ``mixedVariableGainUpper,
       ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds] do
