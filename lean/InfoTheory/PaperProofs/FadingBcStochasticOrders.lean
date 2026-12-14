@@ -3,6 +3,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Nakagami
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.GaussianDegradation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.LessNoisy
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLikelihood
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashCircular
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -127,7 +128,14 @@ run_cmd do
       ``fading_lessNoisy_of_degraded, ``fading_lessNoisy_of_survival_order,
       ``halfNormal_abs_mean, ``flash_logMixture_clipped, ``flash_rareLogRatio_clipped,
       ``flashGaussian_rareLogRatio, ``halfNormal_shiftLikelihood_mean,
-      ``flashGaussian_commonLogRatio, ``flashGaussianLogIntegrals_bound] do
+      ``flashGaussian_commonLogRatio, ``flashGaussianLogIntegrals_bound,
+      ``binaryGaussian_row_kl, ``binaryGaussian_row_kl_ne_top,
+      ``flashBinary_jointInformation, ``binaryGaussian_jointInformation,
+      ``binaryGaussian_jointInformation_ne_top, ``flashGaussian_realInformation_eq,
+      ``flashGaussianLogIntegrals_uniform, ``circularNoise_map_parts,
+      ``binaryCircularKernel_map_parts, ``flashGaussian_circularInformation_eq_real,
+      ``flashCircularJoint_fst, ``flashCircularJoint_eq_map,
+      ``flashCircularInformation_ne_top, ``flashCircularInformation_bound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

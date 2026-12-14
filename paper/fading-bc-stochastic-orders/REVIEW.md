@@ -42,7 +42,7 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Concavity of $f_X(s)$ in squared gain) | None yet (analytically audited) | `NONE` |
-| Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.flashGaussianLogIntegrals_bound` | `WEAKER` (the normalized real Gaussian log-likelihood integrals satisfy the printed error bound with both constants. Their identification with the complex-channel mutual information is pending.) |
+| Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.flashCircularInformation_bound`, `flashCircularJoint_eq_map`, `flashCircularJoint_fst`, `flashCircularInformation_ne_top` | `MATCH` (the input law has the two printed masses and the output is the physical complex channel with independent `CN(0,1)` noise. Its finite joint mutual information satisfies the printed error bound with both constants, including at zero gain.) |
 | Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes gives $\Pr(S_2>a)\le\Pr(S_1>a)$ for all nonnegative thresholds $a$, with no moment assumptions. Connecting the probes to power-constrained less-noisiness in (c) → (d) is pending.) |
 | Theorem 1(a) → (b) → (c) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.fading_lessNoisy_of_degraded` | `MATCH` (data processing for the actual CSIR receiver laws gives comparison for every auxiliary and input joint law, hence for every positive power cap by restriction) |
 | Theorem 1(d) \(\Rightarrow\) (a) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.fading_degraded_of_survival_order` | `MATCH` (usual stochastic dominance of the squared gains yields one Markov garbling between the CSIR output laws for every complex input, without moment assumptions) |
@@ -70,6 +70,10 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 `FadingBcStochasticOrdersSupport.GaussianDegradation` proves the whole implication Theorem 1(d) → (a). It verifies the circular Gaussian law of the recombined noise, including the zero first-gain case, and composes the gain and observation kernels to preserve the target receiver law for every input. The package entry and this support module pass the build, kernel replay, and standard-axiom guard with no cited-theorem hypotheses.
 
 `FadingBcStochasticOrdersSupport.LessNoisy` proves the forward data-processing comparison on joint probability laws including auxiliaries. `FadingBcStochasticOrdersSupport.FlashLikelihood` proves the two real Gaussian integral estimates and the resulting error bound in Lemma 2. The package entry and both support modules pass kernel replay and the standard-axiom guard. These results require no cited-theorem hypotheses.
+
+### Lean verification update (2026-12-14)
+
+`FadingBcStochasticOrdersSupport.FlashMeasures` identifies the likelihood integrals with real Gaussian mutual information via KL disintegration. `FadingBcStochasticOrdersSupport.FlashCircular` proves the independent Gaussian coordinate decomposition, removes the common imaginary factor from KL, and identifies the coded binary label with the physical complex input. This completes Lemma 2. The entry and both support modules pass kernel replay and the standard-axiom guard. No cited-theorem hypotheses are needed.
 
 The extension in the unnumbered AWGN-versus-Rayleigh remark requires \(\Pr(S_2 > \bar{s}_1)>0\) to infer that the deterministic first channel is not less noisy. Nondegeneracy and \(\mathbb{E}[S_2]\le\bar{s}_1\) alone allow the second gain to be supported entirely below \(\bar{s}_1\).
 
