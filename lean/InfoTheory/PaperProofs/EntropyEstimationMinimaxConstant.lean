@@ -10,11 +10,12 @@ import Mathlib.Tactic.FieldSimp
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
 open Filter MeasureTheory
-open scoped Topology NNReal
+open scoped Topology NNReal ENNReal
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
 
@@ -836,6 +837,168 @@ theorem entropyApproximationConstant_tendsto_zero :
   · filter_upwards [self_mem_nhdsWithin] with a ha
     exact entropyApproximationConstant_le_error ha ⟨k,hk⟩
 
+/-- The total variation measure of the finite signed spectral witness. -/
+noncomputable def witnessVariation (σ : SignedMeasure ℝ≥0) : Measure ℝ≥0 :=
+  σ.toJordanDecomposition.posPart + σ.toJordanDecomposition.negPart
+
+/-- The two paper size bounds for a finite-budget signed measure. -/
+def WitnessMomentBudget (a : ℝ) (σ : SignedMeasure ℝ≥0) : Prop :=
+  witnessVariation σ Set.univ ≤ 1 ∧
+  Integrable (fun y : ℝ≥0 => (y : ℝ)) (witnessVariation σ) ∧
+  (∫ y : ℝ≥0, (y : ℝ) ∂witnessVariation σ) ≤ a
+
+private theorem witnessVariation_finite (σ : SignedMeasure ℝ≥0) :
+    IsFiniteMeasure (witnessVariation σ) := by
+  unfold witnessVariation
+  infer_instance
+
+private theorem c0_integrable_for_finite (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (μ : Measure ℝ≥0) [IsFiniteMeasure μ] : Integrable (fun y => g y) μ :=
+  BoundedContinuousFunction.integrable μ g.toBCF
+
+private theorem witnessIntegral_le_abs_variation (σ : SignedMeasure ℝ≥0)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    witnessIntegral σ g ≤ ∫ y, |g y| ∂witnessVariation σ := by
+  let J := σ.toJordanDecomposition
+  have hp := c0_integrable_for_finite g J.posPart
+  have hn := c0_integrable_for_finite g J.negPart
+  change (∫ y, g y ∂J.posPart) - (∫ y, g y ∂J.negPart) ≤ ∫ y, |g y| ∂(J.posPart + J.negPart)
+  rw [integral_add_measure hp.abs hn.abs]
+  have h₁ : (∫ y, g y ∂J.posPart) ≤ ∫ y, |g y| ∂J.posPart :=
+    integral_mono hp hp.abs fun y => le_abs_self _
+  have h₂ : (∫ y, -(g y) ∂J.negPart) ≤ ∫ y, |g y| ∂J.negPart :=
+    integral_mono hn.neg hn.abs fun y => neg_le_abs _
+  rw [integral_neg] at h₂
+  linarith
+
+/-- Filling the unused variation mass at zero proves the signed-measure bound on the norm. -/
+theorem witnessIntegral_le_momentNorm {a : ℝ} (σ : SignedMeasure ℝ≥0)
+    (hσ : WitnessMomentBudget a σ) (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    witnessIntegral σ g ≤ momentNorm a g := by
+  let ν := witnessVariation σ
+  letI : IsFiniteMeasure ν := witnessVariation_finite σ
+  let c : ℝ≥0∞ := 1 - ν Set.univ
+  let Q : Measure ℝ≥0 := c • Measure.dirac 0
+  have hc : c ≠ ∞ := ne_of_lt ((tsub_le_self : c ≤ 1).trans_lt ENNReal.one_lt_top)
+  have hmQ : Integrable (fun y : ℝ≥0 => (y : ℝ)) Q :=
+    (integrable_dirac (by simp)).smul_measure hc
+  have hmean : (∫ y : ℝ≥0, (y : ℝ) ∂(ν + Q)) ≤ a := by
+    rw [integral_add_measure hσ.2.1 hmQ]
+    have hz : (∫ y : ℝ≥0, (y : ℝ) ∂Q) = 0 := by simp [Q, integral_smul_measure]
+    rw [hz, add_zero]
+    exact hσ.2.2
+  have hp : IsProbabilityMeasure (ν + Q) := ⟨by
+    simp only [Q, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, c]
+    exact add_tsub_cancel_of_le hσ.1⟩
+  let P : MomentBudget a := ⟨ν+Q,hp,hσ.2.1.add_measure hmQ,hmean⟩
+  have hv := (c0_integrable_for_finite g ν).abs
+  have hQ : Integrable (fun y : ℝ≥0 => |g y|) Q := (integrable_dirac (by simp)).smul_measure hc
+  have hcompare : (∫ y, |g y| ∂ν) ≤ ∫ y, |g y| ∂P.law := by
+    change _ ≤ ∫ y, |g y| ∂(ν+Q)
+    rw [integral_add_measure hv hQ]
+    exact le_add_of_nonneg_right (integral_nonneg fun y => abs_nonneg _)
+  exact (witnessIntegral_le_abs_variation σ g).trans (hcompare.trans (integral_abs_le_momentNorm P g))
+
+/-- Splitting a probability law by the sign of the function gives an actual signed
+measure attaining that law's absolute-value expectation. -/
+theorem exists_signed_witness_of_momentLaw {a : ℝ} (P : MomentBudget a)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    ∃ σ : SignedMeasure ℝ≥0, WitnessMomentBudget a σ ∧ witnessIntegral σ g = ∫ y, |g y| ∂P.law := by
+  letI := P.probability
+  let s : Set ℝ≥0 := {y | 0 ≤ g y}
+  have hs : MeasurableSet s := measurableSet_le measurable_const g.continuous.measurable
+  let J : JordanDecomposition ℝ≥0 :=
+    ⟨P.law.restrict s, P.law.restrict sᶜ, ⟨sᶜ, hs.compl, by
+      simp [Measure.restrict_apply, hs.compl], by
+      simp [Measure.restrict_apply, hs]⟩⟩
+  let σ := J.toSignedMeasure
+  have hJ : σ.toJordanDecomposition = J := J.toJordanDecomposition_toSignedMeasure
+  have hvar : witnessVariation σ = P.law := by
+    unfold witnessVariation
+    rw [hJ]
+    exact Measure.restrict_add_restrict_compl hs
+  refine ⟨σ, ⟨by simp [hvar], by simpa [hvar] using P.integrable,
+    by simpa [hvar] using P.mean_le⟩, ?_⟩
+  have hp := (c0_integrable_for_finite g J.posPart).abs
+  have hn := (c0_integrable_for_finite g J.negPart).abs
+  have hsplit := integral_add_measure hp hn
+  have hparts : witnessVariation σ = J.posPart + J.negPart := by rw [witnessVariation,hJ]
+  rw [← hparts, hvar] at hsplit
+  rw [hsplit, witnessIntegral, hJ]
+  have hpos : (∫ y, |g y| ∂J.posPart) = ∫ y, g y ∂J.posPart := by
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem hs (μ := P.law)] with y hy
+    exact abs_of_nonneg hy
+  have hneg : (∫ y, |g y| ∂J.negPart) = -(∫ y, g y ∂J.negPart) := by
+    rw [← integral_neg]
+    apply integral_congr_ae
+    filter_upwards [ae_restrict_mem hs.compl (μ := P.law)] with y hy
+    exact abs_of_nonpos (le_of_not_ge hy)
+  rw [hpos, hneg, sub_eq_add_neg]
+
+/-- The exact signed-measure support-function description used in Proposition 2. -/
+theorem momentNorm_eq_signed_sup {a : ℝ} (ha : 0 ≤ a) (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    momentNorm a g = sSup {v : ℝ | ∃ σ : SignedMeasure ℝ≥0,
+      WitnessMomentBudget a σ ∧ witnessIntegral σ g = v} := by
+  let S := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, WitnessMomentBudget a σ ∧ witnessIntegral σ g = v}
+  have hσ₀ : WitnessMomentBudget a (0 : SignedMeasure ℝ≥0) := by
+    simp [WitnessMomentBudget, witnessVariation, SignedMeasure.toJordanDecomposition_zero, ha]
+  have hS : S.Nonempty := ⟨_, 0, hσ₀, rfl⟩
+  have hupper (v : ℝ) (hv : v ∈ S) : v ≤ momentNorm a g := by
+    obtain ⟨σ,hσ,hv⟩ := hv
+    rw [← hv]
+    exact witnessIntegral_le_momentNorm σ hσ g
+  have hB : BddAbove S := ⟨_, hupper⟩
+  refine le_antisymm ?_ (csSup_le hS hupper)
+  apply momentNorm_le_of_integrals ha
+  intro P
+  obtain ⟨σ,hσ,he⟩ := exists_signed_witness_of_momentLaw P g
+  exact le_csSup hB ⟨σ,hσ,he⟩
+
+private noncomputable def witnessLinearOnC0 (σ : SignedMeasure ℝ≥0) :
+    ZeroAtInftyContinuousMap ℝ≥0 ℝ →ₗ[ℝ] ℝ where
+  toFun g := witnessIntegral σ g
+  map_add' g h := by
+    unfold witnessIntegral
+    change (∫ y, g y + h y ∂σ.toJordanDecomposition.posPart) -
+        (∫ y, g y + h y ∂σ.toJordanDecomposition.negPart) = _
+    rw [integral_add (c0_integrable_for_finite g _)
+        (c0_integrable_for_finite h _),
+      integral_add (c0_integrable_for_finite g _)
+        (c0_integrable_for_finite h _)]
+    ring
+  map_smul' c g := by
+    unfold witnessIntegral
+    change (∫ y, c*g y ∂σ.toJordanDecomposition.posPart) -
+        (∫ y, c*g y ∂σ.toJordanDecomposition.negPart) = c * _
+    simp only [integral_const_mul, mul_sub]
+
+/-- Every admissible gap witness gives a lower bound for the primal approximation
+constant, the weak-duality direction of Proposition 2. -/
+theorem witnessEntropyTarget_le_approximationConstant {a : ℝ} (ha : 0 ≤ a)
+    (σ : SignedMeasure ℝ≥0) (hσ : WitnessMomentBudget a σ)
+    (hgap : ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) :
+    witnessIntegral σ entropyTarget_c0 ≤ entropyApproximationConstant a := by
+  let L := witnessLinearOnC0 σ
+  have hspan : subunitBesselSpan ≤ L.ker := by
+    apply Submodule.span_le.mpr
+    intro g hg
+    obtain ⟨t,rfl⟩ := hg
+    change witnessBesselTransform σ t.val = 0
+    exact hgap t ⟨t.property.1.le,t.property.2.le⟩
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨h,rfl⟩
+  have hvan : L h.val = 0 := hspan h.property
+  have he : L (entropyTarget_c0 - h.val) = L entropyTarget_c0 := by rw [map_sub, hvan, sub_zero]
+  change L entropyTarget_c0 ≤ momentNorm a (entropyTarget_c0 - h.val)
+  rw [← he]
+  exact witnessIntegral_le_momentNorm σ hσ (entropyTarget_c0 - h.val)
+
+/-- The actual Poisson–Laguerre expectation equals the paper's Bessel kernel. -/
+theorem laguerrePoisson_unbiased {t y L : ℝ} (ht : 0 ≤ t) (hy : 0 ≤ y) (hL : 0 < L) :
+    (∫ k, ordinaryLaguerre k (L*t) ∂ProbabilityTheory.poissonMeasure ⟨y/L, div_nonneg hy hL.le⟩) =
+      besselKernel t y := ordinaryLaguerre_poisson_eq_angular ht hy hL
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -853,7 +1016,11 @@ run_cmd do
       ``entropyApproximationConstant_nonneg, ``entropyApproximationConstant_le_one,
       ``entropyApproximationConstant_mono, ``entropyApproximationConstant_budget_scale,
       ``entropyApproximationConstant_le_uniform, ``entropyApproximationConstant_continuousOn,
-      ``entropyApproximationConstant_tendsto_zero] do
+      ``entropyApproximationConstant_tendsto_zero, ``momentNorm_le_of_integrals,
+      ``witnessIntegral_le_momentNorm, ``exists_signed_witness_of_momentLaw,
+      ``momentNorm_eq_signed_sup, ``witnessEntropyTarget_le_approximationConstant,
+      ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
+      ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

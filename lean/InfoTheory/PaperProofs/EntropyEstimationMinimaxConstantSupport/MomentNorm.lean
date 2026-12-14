@@ -96,6 +96,13 @@ theorem momentNorm_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (g : ZeroAtIn
 private noncomputable def mixWithZero (μ : Measure ℝ≥0) (u : ℝ) : Measure ℝ≥0 :=
   ENNReal.ofReal u • μ + ENNReal.ofReal (1-u) • Measure.dirac 0
 
+/-- An upper bound valid on each budgeted law is an upper bound on the moment norm. -/
+theorem momentNorm_le_of_integrals {a b : ℝ} (ha : 0 ≤ a) (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (h : ∀ P : MomentBudget a, (∫ y, |g y| ∂P.law) ≤ b) : momentNorm a g ≤ b := by
+  apply csSup_le (momentNormValues_nonempty ha g)
+  rintro _ ⟨P,rfl⟩
+  exact h P
+
 private theorem integrable_mixWithZero {f : ℝ≥0 → ℝ} (_hf : Measurable f) (μ : Measure ℝ≥0)
     (hμ : Integrable f μ) (u : ℝ) : Integrable f (mixWithZero μ u) := by
   exact (hμ.smul_measure ENNReal.ofReal_ne_top).add_measure
