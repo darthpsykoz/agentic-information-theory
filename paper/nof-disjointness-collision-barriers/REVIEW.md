@@ -41,15 +41,21 @@ A strict *IEEE T-IT* Associate Editor could press four forceful objections:
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Sharpened product-distribution rectangle corruption, $3\sqrt{2}\sqrt{|D|/n}$) | Pending Lean 4 formalization (exact enumeration verified for $n = 5$ in `attempts/nof-set-disjointness/code/verify_nof_disjointness_audit.py` and in Pass 2 Python audit for $n = 5, 6$ across $800$ trials) | `NONE` |
-| Theorem 1 (Finite-$n$ and asymptotic weighted collision-vs.-prediction lower bound) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Finite-$n$ and asymptotic weighted collision-vs.-prediction lower bound) | The exact per-transcript discrepant collision identity is proved by `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.discrepant_collision_mass`. The numbered bounds remain open in Lean. | `NONE` |
 | Theorem 2 (Silent-output-player $\chi^2$-divergence lower bound) | Pending Lean 4 formalization | `NONE` |
-| Corollary 1 (Simultaneous binary linear exact ratio identity $2^{\dim(U_x \cap V_y)}$) | Pending Lean 4 formalization (verified across 15 random matrix pairs in `attempts/nof-set-disjointness/code/verify_nof_disjointness_audit.py`) | `NONE` |
-| Proposition 1 (Majority-amplification barrier via $\chi^2$ data processing) | Pending Lean 4 formalization | `NONE` |
+| Corollary 1 (Simultaneous binary linear exact ratio identity $2^{\dim(U_x \cap V_y)}$) | `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.binary_linear_overlap_ratio` proves the exact affine binary ratio identity. The communication lower bounds still require Theorem 2. | `WEAKER` |
+| Proposition 1 (Majority-amplification barrier via $\chi^2$ data processing) | `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.repeated_projection_barrier` proves the pointwise projection inequality and the two divergence identities. `secondMoment_productLaw` proves the ratio factorization for product laws. The application of the structural independence hypotheses and the seed-averaged growth remain open in Lean. | `WEAKER` |
 | Lemma 2 (Finite-field matrix rank lower bound) | Sherstov and Storozhenko (FOCS 2024 / arXiv:2410.20094, Thm. 3.15) | `CITED` |
 | Theorem 3 (Pure $\F_2$ multi-copy and single-copy $\F_{2^d}$ linear-sketch barriers) | Pending Lean 4 formalization (conditional on Lemma 2) | `NONE` |
-| Lemma 3 / Appendix A (Tight $3/4$ algebraic product-shift inequality) | Pending Lean 4 formalization (checked in Pass 2 over $10^6$ exponential quadruples and all $81$ corners in $\{0, 1, 100\}^4$) | `NONE` |
-| Lemma 4 / Appendix A (Two-step Jensen inequality) | Pending Lean 4 formalization (checked over 200 random Beta laws in `verify_nof_disjointness_audit.py`) | `NONE` |
-| Lemma 5 / Appendix B (Characteristic-two rank sketch uniformity) | Pending Lean 4 formalization (checked by exhaustive enumeration over $\F_2^3$ in `verify_nof_disjointness_audit.py`) | `NONE` |
+| Lemma 3 / Appendix A (Tight $3/4$ algebraic product-shift inequality) | `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.tight_product_shift` and `tight_product_shift_corner` | `MATCH` |
+| Lemma 4 / Appendix A (Two-step Jensen inequality) | `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.two_step_jensen` | `MATCH` |
+| Lemma 5 / Appendix B (Characteristic-two rank sketch uniformity) | `InfoTheory.PaperProofs.NofDisjointnessCollisionBarriers.characteristic_two_rank_sketch_distribution` | `MATCH` |
+
+### Lean verification pass
+
+- Lemma 3 includes the stated equality case, and Lemma 4 is proved for measurable random variables on an arbitrary probability space. Lemma 5 proves both the message law and the exact support cardinality over every finite field of characteristic two.
+- The checked finite statement of Corollary 1 is the exact ratio for the coupled and decoupled laws of two affine binary messages. The checked statements of Proposition 1 are monotonicity for each transcript coordinate and multiplicativity when both transcript laws factor as products.
+- Theorem 1 still needs the rectangle corruption transfer and prediction bound. Theorems 2 and 3 still need the communication reductions. Lemma 2 remains the manuscript's published rank-testing input.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
