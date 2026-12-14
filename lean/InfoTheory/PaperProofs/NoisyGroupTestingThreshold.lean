@@ -2,6 +2,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.SpexDuality
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TiltOptimizer
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.RowDeletion
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ConvexMinorant
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ReadBoundVariance
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.DeletionIndependence
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
