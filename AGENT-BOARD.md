@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Binary hidden Markov entropy rate and precision complexity | `attempts/hidden-markov-entropy-rate/2026-12-13-codex-scheduled-precision.md` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-13 |
