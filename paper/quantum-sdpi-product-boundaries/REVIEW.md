@@ -38,15 +38,24 @@ tags: [quantum-information, strong-data-processing, contraction-coefficients, re
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Theorem 1 (QC--quantum percolation, binary reduction, erasure-product equality) | None yet (analytically audited; numerical spot checks in Python) | `NONE` |
-| Proposition 1 (Bell-state obstruction to quantum conditional SDPI) | None yet (elementary rational arithmetic $3125/729 > 4$, analytically audited) | `NONE` |
+| Proposition 1 (Bell-state obstruction to quantum conditional SDPI) | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.bell_input_entropy_gap`, `bell_output_entropy_gap`, `bellPair_partialTrace`, `depolarizedBellPair_partialTrace`, `bellEntropyGap_strict` | `WEAKER` (the actual Bell matrices and local depolarization have the stated spectra and identical side-information marginals. Lean verifies both Holevo entropy gaps and the printed strict decimal bound. The entanglement witness for the pair and the global relative-entropy contraction coefficient of the depolarizing channel remain outside this package.) |
+| Proposition 1, uniform Bell ensemble entropy calculation | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.bell_input_entropy_gap`, `bell_output_entropy_gap`, `bellPair_partialTrace`, `depolarizedBellPair_partialTrace`, `bellEntropyGap_strict` | `MATCH` (the side-information marginal is constant in the label both before and after the local channel, the input entropy gap is one bit, and the output gap is the printed expression strictly above $0.262483$) |
 | Theorem 2 (Universal noncommutative repetition bound & pure-binary cq sharpness) | None yet (analytically audited; 300-pair numerical stress test + exact power series) | `NONE` |
 | Proposition 2 (Heterogeneous odds-additive bound for unital qubit products) | None yet (analytically audited) | `NONE` |
-| Lemma 1 (Hermitian/anti-Hermitian splitting for symmetric Petz metrics) | None yet (analytically audited) | `NONE` |
+| Lemma 1 (Hermitian/anti-Hermitian splitting for symmetric Petz metrics) | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.petzForms_hermitian_split` | `MATCH` (both the primal and dual quadratic forms in the eigenbasis of the reference split for arbitrary Hermitian matrices and every symmetric mean) |
 | Theorem 3 (Half-tracial and dual output-tracial Petz $\chi^2_\kappa$-tensorization) | None yet (analytically audited; 30-test cross-check to $\le 1.44 \times 10^{-15}$) | `NONE` |
 | Corollary 1 (Necessary non-flatness condition for local $\chi^2_\kappa$-violation) | None yet (direct corollary of Theorem 3) | `NONE` |
-| Theorem 4 (Global SLD failure & fixed-reference Wigner--Yanase failure on $\mathcal{A}_\gamma^{\otimes n}$) | None yet (analytically audited; operator identity & closed-form checks to $< 10^{-12}$) | `NONE` |
+| Theorem 4 (Global SLD failure & fixed-reference Wigner--Yanase failure on $\mathcal{A}_\gamma^{\otimes n}$) | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.dampAdjoint_centered_variance_gap`, `sldCoherenceRatio_limit`, `sldBoundaryRatio_strict`, `sldBoundaryRatio_tendsto_one`, `wy_twoCopy_boundary_strict` | `WEAKER` (the actual channel's operator and centered-variance identities are exact, as are the scalar boundary limits and strict comparisons. The extremal characterization of the contraction coefficients and the tensor-power coherence ratio are still pending.) |
+| Theorem 4(1), operator identity and centered variance gap | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.dampAdjoint_squared_of_zero_entry`, `dampAdjoint_centered_variance_gap` | `MATCH` (both identities use the actual amplitude-damping Kraus realization and its adjoint) |
+| Theorem 4(2)–(3), scalar SLD and WY witness comparisons | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.sldCoherenceRatio_limit`, `sldBoundaryRatio_strict`, `sldBoundaryRatio_tendsto_one`, `sldCoherenceRatio_numeric`, `wy_twoCopy_boundary_strict` | `MATCH` (includes the left limit in $p$, its strict comparison with $1-\gamma$, its convergence to one with $n$, the stated SLD witness decimals, and the strict two-copy comparison of the WY boundary factors) |
 | Proposition 3 (Skewed-BKM obstruction & boundary algebraic protection) | None yet (analytically audited; $2{,}400+$ exact-eigenbasis BKM checks) | `NONE` |
 | Lemmas 2--4 (Appendices A--B auxiliary analytic lemmas) | None yet (analytically audited) | `NONE` |
+
+### Lean verification update (2026-12-14)
+
+`InfoTheory.PaperProofs.QuantumSdpiProductBoundaries` and its four support modules pass the scoped build, kernel replay, and standard-axiom guard. The proofs use no cited-theorem hypotheses. The Bell calculation uses the exact local trace-and-replace map with mixing weight one half on the first qubit. A Lean-backed version of Proposition 1 can state the Bell information ratio and its strict bound directly while identifying the depolarizing channel's global coefficient as a separate result.
+
+The proof of Lemma 3(2) has a transposition in the displayed rewrite of $r_s(u)$. The identity from the lemma's own definition is $r_s(u)=[u^2+(1-u^2)/s]^{-1}$. It gives the strict monotonicity for $0\le u<1$ used in the argument.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
