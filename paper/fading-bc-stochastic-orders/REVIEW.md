@@ -43,7 +43,7 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 |---|---|---|
 | Lemma 1 (Concavity of $f_X(s)$ in squared gain) | None yet (analytically audited) | `NONE` |
 | Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | None yet (analytically audited; checked across 36 triples) | `NONE` |
-| Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes implies strict survival-probability ordering for all nonnegative thresholds, with no moment assumptions. The Gaussian nested flash construction and the degradedness kernel remain pending.) |
+| Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes gives $\Pr(S_2>a)\le\Pr(S_1>a)$ for all nonnegative thresholds $a$, with no moment assumptions. The Gaussian nested flash construction and the degradedness kernel remain pending.) |
 | Theorem 2 (Exact characterization of more capable) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Maximal more-capable capacity region) | None yet (analytically audited) | `NONE` |
 | Proposition 1 (Effective finite Hausdorff approximation) | None yet (analytically audited) | `NONE` |
