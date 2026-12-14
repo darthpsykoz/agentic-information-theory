@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RookGraphs
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.CapacityGap
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.HoffmanTight
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RegularStrictness
