@@ -7,6 +7,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashCircular
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformation
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.NestedFlash
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.MoreCapable
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -195,6 +196,56 @@ theorem fading_lessNoisy_collapse (μ₁ μ₂ : Measure ℂ)
     fading_degraded_of_survival_order μ₁ μ₂
   exact ⟨⟨hDL, hSD ∘ hPS ∘ hLP⟩, ⟨hLP, hDL ∘ hSD ∘ hPS⟩, ⟨hPS, hLP ∘ hDL ∘ hSD⟩⟩
 
+/-- Increasing-concave order in the equivalent integrated-truncation form. -/
+def FadingGainTruncationOrder (μ₁ μ₂ : Measure ℂ) : Prop :=
+  ∀ a > 0, (∫ s, min s a ∂μ₂.map (fun h => ‖h‖^2)) ≤
+    ∫ s, min s a ∂μ₁.map (fun h => ‖h‖^2)
+
+/-- More-capable comparison on all finite-power input laws. -/
+def FadingMoreCapable (μ₁ μ₂ : Measure ℂ) : Prop :=
+  ∀ (ν : Measure ℂ) [IsProbabilityMeasure ν], Integrable (fun x => ‖x‖^2) ν →
+    fadingAuxiliaryInformation μ₂ (ν.map (fun x => (x,x))) ≤
+      fadingAuxiliaryInformation μ₁ (ν.map (fun x => (x,x)))
+
+/-- More-capable comparison on all input laws at the prescribed positive power cap. -/
+def FadingMoreCapableAtPower (μ₁ μ₂ : Measure ℂ) (P : ℝ) : Prop :=
+  ∀ (ν : Measure ℂ) [IsProbabilityMeasure ν], Integrable (fun x => ‖x‖^2) ν →
+    (∫ x, ‖x‖^2 ∂ν) ≤ P →
+    fadingAuxiliaryInformation μ₂ (ν.map (fun x => (x,x))) ≤
+      fadingAuxiliaryInformation μ₁ (ν.map (fun x => (x,x)))
+
+/-- The more-capable equivalence at every individual positive cap. -/
+theorem fading_moreCapableAtPower_iff_truncationOrder
+    (hImmse : GuoShamaiVerduVectorIMMSE2005) (μ₁ μ₂ : Measure ℂ)
+    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+    (hμ₁ : Integrable id (μ₁.map (fun h => ‖h‖^2)))
+    (hμ₂ : Integrable id (μ₂.map (fun h => ‖h‖^2)))
+    (P : ℝ) (hP : 0 < P) :
+    FadingMoreCapableAtPower μ₁ μ₂ P ↔ FadingGainTruncationOrder μ₁ μ₂ := by
+  constructor
+  · intro h
+    exact truncation_order_of_fading_moreCapable μ₁ μ₂ P hP h
+  · intro h ν _ hν _
+    exact fading_moreCapable_of_truncation_order hImmse μ₁ μ₂ hμ₁ hμ₂ h ν hν
+
+/-- Theorem 2, with the vector I–MMSE theorem as an explicit cited premise. -/
+theorem fading_moreCapable_characterization (hImmse : GuoShamaiVerduVectorIMMSE2005)
+    (μ₁ μ₂ : Measure ℂ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+    (hμ₁ : Integrable id (μ₁.map (fun h => ‖h‖^2)))
+    (hμ₂ : Integrable id (μ₂.map (fun h => ‖h‖^2))) :
+    (FadingMoreCapable μ₁ μ₂ ↔ ∃ P > 0, FadingMoreCapableAtPower μ₁ μ₂ P) ∧
+      ((∃ P > 0, FadingMoreCapableAtPower μ₁ μ₂ P) ↔ FadingGainTruncationOrder μ₁ μ₂) := by
+  have hMP : FadingMoreCapable μ₁ μ₂ → ∃ P > 0, FadingMoreCapableAtPower μ₁ μ₂ P := by
+    intro h
+    exact ⟨1, zero_lt_one, fun ν _ hν _ => h ν hν⟩
+  have hPT : (∃ P > 0, FadingMoreCapableAtPower μ₁ μ₂ P) → FadingGainTruncationOrder μ₁ μ₂ := by
+    rintro ⟨P, hP, h⟩
+    exact truncation_order_of_fading_moreCapable μ₁ μ₂ P hP h
+  have hTM : FadingGainTruncationOrder μ₁ μ₂ → FadingMoreCapable μ₁ μ₂ := by
+    intro h ν _ hν
+    exact fading_moreCapable_of_truncation_order hImmse μ₁ μ₂ hμ₁ hμ₂ h ν hν
+  exact ⟨⟨hMP, hTM ∘ hPT⟩, ⟨hPT, hMP ∘ hTM⟩⟩
+
 run_cmd do
   for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
@@ -223,7 +274,16 @@ run_cmd do
       ``fadingNestedFlash_chain, ``fadingNestedFlash_normalized_eq_difference,
       ``nestedFlash_truncationDifference_order, ``nestedFlash_ramp_order,
       ``survival_order_of_fading_binary_lessNoisy, ``fading_lessNoisyAtPower_iff_survival,
-      ``fading_lessNoisy_collapse] do
+      ``fading_lessNoisy_collapse, ``integral_le_of_gainTruncationOrder,
+      ``fixedGainJointInformation_eq_modulus, ``complexGainJoint_map_realVector,
+      ``complexGainInformation_eq_realVector, ``realVectorPower_map_parts,
+      ``integrable_realVectorPower_map_parts, ``fadingInputInformation_eq_lintegral,
+      ``GuoShamaiVerduVectorIMMSE2005, ``complexGainMMSE_antitone,
+      ``complexGainMMSE_eq_realVector, ``complexGainInformation_hasDerivWithinAt,
+      ``realVectorGainMMSE_le_optimalLinearRisk, ``complexGainMMSE_le_optimalLinearRisk,
+      ``complexGainInformation_regular_of_IMMSE, ``fadingInputInformation_eq_integral_of_IMMSE,
+      ``fading_moreCapable_of_truncation_order, ``fading_moreCapableAtPower_iff_truncationOrder,
+      ``fading_moreCapable_characterization] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

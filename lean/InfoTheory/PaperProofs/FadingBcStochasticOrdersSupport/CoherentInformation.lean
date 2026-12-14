@@ -173,6 +173,33 @@ private theorem phase_exists (h : ℂ) : ∃ u : ℂ, ‖u‖ = 1 ∧ u * (‖h�
   rw [Complex.norm_div, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (norm_nonneg h), div_self hn]
 
+/-- A fixed-gain circular Gaussian channel depends on the complex gain only
+through its modulus, for any Borel joint law of the auxiliary and input. -/
+theorem fixedGainJointInformation_eq_modulus (ρ : Measure (U × ℂ)) [IsProbabilityMeasure ρ]
+    (h : ℂ) :
+    jointInformation (fixedGainJointKernel ρ h) =
+      jointInformation (fixedGainJointKernel ρ (‖h‖ : ℂ)) := by
+  obtain ⟨u, hu, hphase⟩ := phase_exists h
+  have hune : u ≠ 0 := norm_ne_zero_iff.mp (by rw [hu]; norm_num)
+  let e := MeasurableEquiv.mulLeft₀ u hune
+  let E := (MeasurableEquiv.refl U).prodCongr e
+  have hm : fixedGainJointKernel ρ h = (fixedGainJointKernel ρ (‖h‖ : ℂ)).map E := by
+    have hrotate := Measure.map_prod_map ρ circularNoise
+      (measurable_id : Measurable (id : U × ℂ → U × ℂ)) e.measurable
+    rw [Measure.map_id, show circularNoise.map e = circularNoise from circularNoise_map_unit u hu]
+      at hrotate
+    rw [fixedGainJointKernel_apply, fixedGainJointKernel_apply,
+      Measure.map_map E.measurable (by fun_prop)]
+    nth_rw 1 [hrotate]
+    rw [Measure.map_map (by fun_prop) (measurable_id.prodMap e.measurable)]
+    congr 1
+    funext p
+    change (p.1.1, h * p.1.2 + u * p.2) =
+      (p.1.1, u * ((‖h‖ : ℂ) * p.1.2 + p.2))
+    rw [mul_add, ← mul_assoc, hphase]
+  rw [hm]
+  exact jointInformation_map_snd_equiv _ e
+
 /-- Fixed complex gains reduce to the real nonnegative amplitude by a
 measurable rotation of the observed output. -/
 theorem fixedGain_flash_jointInformation (a Δ : ℝ) (h : ℂ)
