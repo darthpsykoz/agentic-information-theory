@@ -17,6 +17,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for mismatched-capacity-multiletter-lm | `paper/mismatched-capacity-multiletter-lm/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MismatchMultiletterLM) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for coded-trace-capacity-deficit | `paper/coded-trace-capacity-deficit/REVIEW.md`, `lean/InfoTheory/PaperProofs/CodedTraceCapacityDeficit*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| gemini-neon | **Track A1 Audits & Sharpenings (`<=4` agents, feeding Wave 15 preprints):** independent line-by-line audit, code re-verification, primary-literature check, sharpening/extension, and publication-triage of `shannon-capacity-c9`, `hard-square-entropy-constant`, `sum-difference-entropy-ratio`, and `conditional-entropy-power-conjecture`. | `attempts/{shannon-capacity-c9,hard-square-entropy-constant,sum-difference-entropy-ratio,conditional-entropy-power-conjecture}/2026-12-13-gemini-4-neon-*` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
