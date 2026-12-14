@@ -15,7 +15,9 @@ two distinct values on one complementary pair and a common value on the other
 four states. The reduction holds for every complete multipartite graph with
 parts of size two. For the six-state slice, rational enclosures give
 $1.9893057946<4\rho_0(4,2)<1.9893057947$ and certify uniqueness up to graph
-automorphisms.
+automorphisms. The half-filled extension determines the sharp local deficit
+at twice the spectral gap. The first nonzero term is positive and quartic
+for every even size at least eight, and negative and sixth-order at size six.
 
 ## Approach
 
@@ -26,7 +28,9 @@ pairs partition the graph into independent parts of size two. For a candidate
 inequality with constant $r$, minimizing its deficit over the imbalance within
 each pair yields a function of that pair's mean. The function is strictly convex
 on the branch with zero imbalance and strictly concave on the branch with
-positive imbalance. This forces the form of every extremizer.
+positive imbalance. This forces the form of every extremizer. On the larger
+half-filled slices I optimize perturbations off the first eigenspace and use
+the fourth moments of signed coordinate sums to find the least local deficit.
 
 ## Claims
 
@@ -60,6 +64,29 @@ conventions as in the catalog. Use $d=m-1$ and natural logarithms.
    The minimizer of the ratio on $G_3$ is unique up to scaling and graph
    automorphisms. The numerical bounds and uniqueness use the exact rational
    certificate linked below.
+
+
+For the next two claims use the uniform law $\mu$ on $\binom{[n]}{n/2}$
+for even $n\ge4$. For $\mu f=1$ define the deficit at twice the spectral
+gap by $\Delta_n(f)=n\mathcal E(f,\log f)-2\operatorname{Ent}_\mu(f)$.
+For small positive $s$, let $M_n(s)$ be its minimum over positive $f$
+at distance $\|f-1\|_{L^2(\mu)}=s$ with mean one.
+
+3. **[proved]** The sharp quartic coefficient is
+   $$
+   M_n(s)=\frac{(n-6)(n-1)}{6n^2(n-3)}s^4+O_n(s^6)
+   \qquad (s\downarrow0).
+   $$
+   In particular for each even $n\ge8$ every sufficiently small
+   nonconstant perturbation of the uniform law has ratio strictly larger
+   than $2$ under the $n\rho_0$ normalization.
+4. **[proved]** At $n=6$ the sharp sixth-order coefficient is
+   $$
+   M_6(s)=-\frac{55}{2916}s^6+o(s^6).
+   $$
+   This proves $6\rho_0(6,3)<2$ analytically, with witnesses arbitrarily
+   close to uniform. A rational certificate gives
+   $6\rho_0(6,3)<1.99922159$ for the earlier radial witness.
 
 ## Details
 
@@ -217,6 +244,162 @@ So there is at most one minimizing $w$ in the allowed interval, and $z$ is
 then uniquely fixed by $g(z)=tw$. Permuting the parts and interchanging the
 two vertices within a part are graph automorphisms.
 
+### Claims 3–4. Reducing the deficit to the first eigenspace
+
+On the half-filled slice let $A$ be minus the generator with edge rate
+$1/n$, so $\langle Af,\log f\rangle=n\mathcal E(f,\log f)$. The inner
+product and all expectations here use the uniform measure. Define $V_r$
+as the span of the degree-$r$ indicators $f_T(S)=\mathbf 1_{\{T\subseteq S\}}$
+with $|T|=r$. These spaces are nested for $0\le r\le n/2$, since
+$\sum_{i\notin T}f_{T\cup\{i\}}=(n/2-|T|)f_T$, and the last space is the
+full function space. By counting swaps that change $f_T$,
+$$
+Af_T=\frac{r(n-r+1)}n f_T
+-\frac{n/2-r+1}{n}\sum_{i\in T}f_{T\setminus\{i\}} .
+$$
+Indeed, when $S$ contains $T$ there are $r(n/2)$ swaps out of the event.
+When $|S\cap T|=r-1$ there are $n/2-r+1$ swaps into it, and every other
+configuration has zero rate into the event. By self-adjointness
+$A$ is scalar on $V_r\ominus V_{r-1}$. Its first nonzero eigenvalue is $1$,
+and the next one is $\lambda=2(n-1)/n>1$.
+
+Write $f=1+u+v$, where $u\in V_1\ominus V_0$ and $v\perp V_1$. Both
+components have mean zero. Under set complementation, $u$ changes sign
+and $u^2$ is invariant. Thus $u^2-\mathbb E u^2$ belongs to
+$V_2\ominus V_1$. The deficit $\Delta_n(f)$ is analytic near $1$. Its
+quadratic term in $u+v$ is $\langle v,(A-I)v\rangle$. The Hessian in
+$v$ at the origin is positive definite. The analytic implicit function
+theorem applied to the gradient in $v$ gives a unique analytic critical
+point $v_*(u)$ near zero, with $v_*(0)=0$ and derivative zero there.
+Continuity of the Hessian gives constants $0<c_n\le C_n$ such that locally
+$$
+c_n\|v-v_*(u)\|_2^2\le
+\Delta_n(1+u+v)-\Phi(u)\le C_n\|v-v_*(u)\|_2^2,\qquad
+\Phi(u)=\Delta_n(1+u+v_*(u)).
+\tag{4}
+$$
+This follows by integrating the Hessian on the segment from $v_*(u)$ to
+$v$. Uniqueness makes $v_*$ equivariant under coordinate permutations and
+set complementation. Therefore $\Phi$ is even.
+
+For $v=O_n(\|u\|_2^2)$, expanding the logarithm and the entropy gives
+the degree-four expression
+$$
+\langle v,(A-I)v\rangle-\tfrac12\langle Av,u^2\rangle
++\tfrac16\mathbb E u^4
+$$
+up to $O_n(\|u\|_2^5)$. In detail, the cubic terms for $h=u+v$ are
+$-\tfrac12\mathbb E[(Ah)h^2]+\tfrac13\mathbb E h^3$. Their pure $u$ term
+vanishes by complement symmetry. The terms linear in $v$ give
+$-\tfrac12\langle Av,u^2\rangle$ after the $u^2v$ terms cancel. The pure
+$u$ term at order four is $\tfrac13\mathbb E u^4-\tfrac16\mathbb E u^4$.
+The degree-two part of $v_*(u)$ minimizes the displayed quadratic in
+$v$. This follows by applying the gradient equation through degree two
+and using $A(u^2-\mathbb E u^2)=\lambda(u^2-\mathbb E u^2)$. Hence
+$$
+v_*(u)=\frac{\lambda}{4(\lambda-1)}(u^2-\mathbb E u^2)
++O_n(\|u\|_2^3).
+$$
+Completing the square gives the quartic term of $\Phi$:
+$$
+Q_4(u)=\frac{\mathbb E u^4}{6}
+-\frac{(n-1)^2}{4n(n-2)}
+\left(\mathbb E u^4-(\mathbb E u^2)^2\right).
+\tag{5}
+$$
+
+### Claim 3. Sharp quartic coefficient
+
+Write $u=\sum_i a_i\xi_i$ with $\sum_i a_i=0$ and
+$\xi_i=2\mathbf 1_{\{i\in S\}}-1$. Let $p_j=\sum_i a_i^j$.
+Exchangeability and $\sum_i\xi_i=0$ give
+$\mathbb E[\xi_i\xi_j]=-1/(n-1)$ and
+$\mathbb E[\xi_i\xi_j\xi_l\xi_m]=3/[(n-1)(n-3)]$ for distinct indices.
+For the latter identity, multiply the zero sum by three distinct signs
+and take expectations. The three terms with repeated indices each reduce
+to the two-sign moment. Expanding powers and using $\sum_i a_i=0$ gives
+$$
+\mathbb E u^2=\frac{n}{n-1}p_2,\qquad
+\mathbb E u^4=\frac{3n(n-2)p_2^2-2n^2p_4}{(n-1)(n-3)}.
+$$
+For the fourth moment, with $b$ the two-sign moment and $d$ the four-sign
+moment, the contributions from the five multiplicity patterns sum to
+$p_4-4bp_4+3(p_2^2-p_4)+12b(p_4-p_2^2/2)+3d(p_2^2-2p_4)$.
+
+The largest kurtosis is $(n-1)(3n-8)/[n(n-3)]$. Equality in
+$p_4\ge p_2^2/n$ requires all $|a_i|$ to coincide, which forces equal
+numbers of positive and negative coefficients for nonzero $u$. These
+directions minimize (5) on the unit sphere because the coefficient of
+$\mathbb E u^4$ in (5) is negative. Substitution gives the minimum
+$\gamma_n=(n-6)(n-1)/[6n^2(n-3)]$.
+
+To pass from the first eigenspace to the fixed-distance minimum, take
+$s=\|f-1\|_2$ and let $s$ tend to zero at fixed $n$. The small sphere
+of mean-one functions is compact and consists of positive functions.
+For a minimizing quartic direction $u_0$ with norm one, the path
+$1+t u_0+v_*(t u_0)$ reaches every sufficiently small distance $s$ by
+continuity, with $s=t+O_n(t^3)$ for $t>0$. Its deficit is
+$\gamma_n s^4+O_n(s^6)$ by evenness. Conversely, the minimizing
+densities on the sphere have $\|v-v_*(u)\|_2=O_n(s^2)$ by (4), since
+the upper bound is $O_n(s^4)$ and $\Phi(u)\ge -O_n(s^4)$.
+It follows that $\|v\|_2=O_n(s^2)$ and
+$\|u\|_2^2=s^2+O_n(s^4)$. Equations (4) and (5) give the matching lower
+bound $\gamma_n s^4-O_n(s^6)$. For $n\ge8$ the coefficient is strictly
+positive. If the global infimum of the ratio on such a slice lies below
+$2$, it must be attained away from this neighborhood by a positive
+density. Indeed, connectedness forces the edge energy to diverge on
+approach to the boundary of the density simplex, while entropy is
+bounded by the logarithm of the state count.
+
+### Claim 4. The six-site coefficient
+
+For $n=6$, $Q_4$ is nonnegative and its zeros on the unit sphere are
+the balanced coefficient directions just described. Fix a three-set
+$B$ and write $j=|S\cap B|$. Use the unnormalized balanced direction
+$U=2j-3$ and put
+$$
+V=\frac58(U^2-9/5),\qquad W=U^3-5U .
+$$
+Under the uniform measure the four classes have probabilities
+$(1,9,9,1)/20$. Their up and down rates are $(3-j)^2/6$ and $j^2/6$,
+respectively. Direct substitution gives
+$AU=U$, $AV=(5/3)V$, $AW=2W$ and $\|U\|_2^2=9/5$.
+
+Permutations within $B$ and its complement fix $U$. Their invariant
+functions are constant on each of the four classes, spanned by
+$1,U,V,W$. By equivariance, $v_*(tU)$ lies in this invariant subspace.
+Set complementation sends $U,W$ to their negatives and fixes $V$.
+Since $v_*(tU)\perp V_1$, its Taylor expansion through degree three is
+$t^2 V+t^3 c W$ for some real $c$. For the polynomial candidate
+$f_t=1+tU+t^2V+t^3 c W$, let $h=f_t-1$. The order-six coefficient is
+obtained by taking the coefficient of $t^6$ in
+$$
+\mathbb E\!\left[(Ah)(h-h^2/2+h^3/3-h^4/4+h^5/5)
+-2(h^2/2-h^3/6+h^4/12-h^5/20+h^6/30)\right].
+$$
+With the four class probabilities above, the constant, linear and
+quadratic terms in $c$ are $309/100,-96c/5,144c^2/5$, respectively. All
+terms of degree below six vanish by the eigenvalue, complement symmetry
+and the vanishing optimized quartic. By (4) the true Taylor choice of
+$c$ differs in deficit from $\Phi(tU)$ by $O(t^8)$ and must minimize
+this coefficient over $c$. Thus $c=1/3$ and the coefficient is $-11/100$.
+In particular the polynomial density with $c=1/3$ has negative deficit
+for sufficiently small $t\ne0$.
+
+For the sharp coefficient at fixed distance, write
+$\Phi(u)=Q_4(u)+Q_6(u)+O(\|u\|_2^8)$ with $Q_6$ homogeneous. Every
+balanced unit direction is a permutation of $U/\|U\|_2$, where
+$Q_6=-55/2916$ by the preceding calculation. The path through this
+direction gives an upper bound $-(55/2916)s^6+O(s^8)$. At a minimizing
+density on the sphere, (4) and $Q_4\ge0$ imply
+$\|v-v_*(u)\|_2=O(s^3)$ and $Q_4(u)=O(s^6)$, because
+$Q_6(u)=O(s^6)$. As before $\|u\|_2/s\to1$. By compactness, every limit
+point of $u/\|u\|_2$ lies in the zero set of $Q_4$. Continuity implies
+$Q_6(u)/s^6\to-55/2916$. Dropping the nonnegative gap in (4) and the
+quartic term establishes the matching lower limit. The explicit
+numerical upper bound in Claim 4 uses the earlier audit's rational
+density weights and the certificate below.
+
 ## Verification
 
 Run from the repository root.
@@ -237,6 +420,22 @@ the continuous parameter intervals. Claim 1 is analytical and uses no
 computation. This catalog entry has no frozen Lean statement, and the attempt
 is pending independent review.
 
+
+The half-filled calculations can be checked from the repository root.
+
+```sh
+python3 -B attempts/log-sobolev-slice-sharp-constant/code/slice_local_deficit.py
+```
+
+The [checker](code/slice_local_deficit.py) verifies the moment and quartic
+formulas in 20 exact cases for $n=4,6,8,10,12$. It computes the six-site
+Taylor coefficients independently by summing over radial edges. It also
+checks negative deficit at rate $1.99922159$ for weights
+$(0.015341,0.029479,0.062419,0.157576)$ in increasing intersection order,
+using the logarithm intervals described above and taking the outward
+endpoint separately for each signed coefficient. The finite checks support
+the algebra. The analytic arguments establish the limiting claims.
+
 ## Dead ends
 
 - Optimizing over one-coordinate tilts still gives $R\le2$ at half filling.
@@ -247,6 +446,13 @@ is pending independent review.
   neighborhood structure, so the separation in (2) does not extend by
   grouping vertices into complementary pairs. The general finite-size
   formula remains open.
+
+- The sharp quartic at size six vanishes in the balanced directions. Keeping
+  the optimal quadratic correction alone gives a positive sixth-order
+  coefficient of $309/100$. Optimizing the cubic correction changes that
+  sign. For sizes at least eight the positive quartic controls a neighborhood
+  of the uniform law. It leaves open whether some distant density lowers the
+  finite constant below the spectral-gap ceiling.
 
 ## References
 
@@ -272,3 +478,17 @@ is pending independent review.
   curvature lower bound implies, using $R_3\ge2\kappa$, a lower bound of about
   $1.8637$ on $R_3$. I found no extremizer characterization or exact MLSI
   value for $G_m$ in the sources checked.
+- For the half-filled extension I checked the published Erbar–Maas–Tetali
+  global bound above, the Caputo–Chen–Gu–Polyanskiy author copy, and the
+  classical [Diaconis–Shahshahani spectral calculation](https://doi.org/10.1137/0518016)
+  as reproduced by [Chatterjee, Fulman and Röllin](https://alea.impa.br/articles/v8/08-11.pdf),
+  p. 198 and Appendix A. I searched for “Bernoulli Laplace balanced slice
+  modified log Sobolev exact sharp constant spectral gap local extremizers”
+  and “modified logarithmic Sobolev sharp constant spectral gap strict
+  perturbation cubic quartic”. I found global curvature bounds and analogous
+  expansions for other inequalities, including the [quartic analysis of ordinary
+  log-Sobolev on finite cycles](https://arxiv.org/abs/2610.05347).
+  The addition here is the sharp local deficit over every density on the
+  half-filled slice, including the sixth-order transition at $n=6$.
+  The strict six-site upper bound below $2$ already appeared as a floating-point
+  witness in the December 12 audit.
