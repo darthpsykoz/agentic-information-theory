@@ -1,0 +1,14 @@
+# The Cut-Set Bound Is Not Tight for the Symmetric Gaussian Two-Way Relay Channel
+
+**Plain-language summary:** In a two-way relay channel, two users who cannot hear each other swap messages through a relay that hears the sum of their noisy signals and broadcasts back to both. When every link has the same signal quality, the simplest limit (the cut-set bound) says that neither user can send faster than over a single direct link of that quality. Clever lattice codes, which let the relay forward only the sum of the two messages, come within half a bit of this limit, and nobody knew whether the remaining half bit could be closed. This note proves that it cannot be closed completely. At every signal quality the true capacity is strictly below the cut-set bound. The argument shows that a code operating at the limit would have to tie the two messages tightly together in everything the network observes, while also hiding the relay's noise from both users. Weak, artificial noisy views of the users' signals would then undo the tie cheaply, yet the same views can carry almost no information, which is a contradiction. The improvement is extremely small. At signal-to-noise ratio 1 the capacity is at most 0.5 bits minus about 0.0000002 bits, and a simple time-sharing scheme mixing two known methods achieves 0.39805 bits. The numbers are certified by two independently written programs in interval arithmetic, in which every rounding error is pushed in the safe direction.
+
+## Files
+
+- `main.tex`: standalone IEEEtran manuscript source.
+- `references.bib`: BibTeX bibliography.
+- `main.pdf`: compiled PDF.
+- `REVIEW.md`: peer-review ledger, verification map, source log and reproduction commands.
+- `code/`: supplementary verification code. Run everything from inside `code/` with Python 3 (standard library only).
+  - `converse_certificate.py` with `ivdec.py`: certificate behind Theorem 2 (80-digit `decimal` intervals with directed rounding). It also runs two exact sanity checks (not proofs) of the finite-dimensional facts in Lemma 4. Run `python3 converse_certificate.py` (under 1 s). Expected output: `converse_certificate.out.txt`, with one `violated=True` line per row of Table II; at S=1 the line ends with `- 2.2794E-7 bits`.
+  - `independent_interval_check.py`: independent re-certification of Theorem 2 (exact rational intervals rounded outward to 2^-320, its own ln/sqrt/exp brackets; shares no code with the files above). Run `python3 independent_interval_check.py` (about 0.5 s). Expected output: `independent_interval_check.out.txt`, six lines `side+violation=True`; at S=1, `gap_bits>=2.2794e-7`.
+  - `achievability_check.py` (uses `ivdec.py`): interval values of the cut-set, decode-and-forward, lattice and time-sharing rates (Proposition 2, Corollary 1) and of the upper bound in Remark 2. Run `python3 achievability_check.py` (under 1 s). Expected output: `achievability_check.out.txt`; at S=1, `envelope>=0.398053384`.

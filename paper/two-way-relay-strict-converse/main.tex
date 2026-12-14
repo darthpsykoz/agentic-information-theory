@@ -1,0 +1,470 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Cut-Set Bound Is Not Tight for the Symmetric Gaussian Two-Way Relay Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Two-way relay channel, Gaussian channel, converse, cut-set bound, physical-layer network coding, I-MMSE, optimal transport}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\KL}{\mathsf{D}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\mmse}{\mathrm{mmse}}
+\newcommand{\Csym}{C_{\mathrm{sym}}}
+\newcommand{\eu}{\mathrm{e}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{The Cut-Set Bound Is Not Tight for the Symmetric Gaussian Two-Way Relay Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are certified by two independently written programs in outward-rounded interval arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/two-way-relay-strict-converse.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Strict Converse for the Gaussian Two-Way Relay Channel}{Strict Converse for the Gaussian Two-Way Relay Channel}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+In the full-duplex Gaussian two-way relay channel, two terminals without a direct link exchange messages through a relay. When every link has signal-to-noise ratio S, the best known outer bound on the symmetric exchange rate is the cut-set bound, one half of the binary logarithm of 1+S, nested lattice codes come within half a bit of it, and its tightness has remained open. We prove that the cut-set bound is never tight: for every finite S>0 there is a positive constant such that every achievable rate pair, under adaptive encoding at all three nodes and expected average power constraints, has its smaller rate at least that constant below the cut-set bound. Operating near the cut-set bound forces the relay's channel output and the terminals' outputs, taken together, to make the two messages strongly conditionally dependent, while the relay noise becomes almost invisible at the terminals. Weak Gaussian observations of weighted differences of the two inputs remove this dependence at a cost that, by the I-MMSE relation, is linear in their signal-to-noise ratio. A comparison of perturbed relay outputs, which uses log-concavity of Gaussian mixtures and a dimension-free noise-replacement estimate, shows that the same observations can carry only quadratically small information, a contradiction. Certified interval arithmetic gives explicit gaps. At unit signal-to-noise ratio the symmetric capacity lies between 0.39805 bits, achieved by time sharing with power control between decode-and-forward and lattice coding, and 0.5 bits minus 2.2794 times ten to the minus seven.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Two-way relay channel, Gaussian channel, converse, cut-set bound, physical-layer network coding, I-MMSE relation, optimal transport.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{T}{wo-way} relaying is the simplest network in which a relay should forward a function of the messages rather than the messages themselves. Two terminals $A$ and $B$ without a direct link exchange independent messages through a relay $R$; each terminal knows its own message, so the relay only needs to deliver enough for each terminal to recover the other message. Rankov and Wittneben~\cite{RankovWittneben06} extended decode-and-forward (DF), amplify-and-forward and compress-and-forward (CF) relaying to this channel, and half-duplex protocols were studied in~\cite{Knopp06,RankovWittneben07,KimMitranTarokh08,KimDevroyeMitranTarokh11}; Zhang, Liew and Lam~\cite{ZhangLiewLam06} proposed physical-layer network coding. For the Gaussian two-way relay channel (TWRC), Nam, Chung and Lee~\cite{NamChungLee10} and Wilson, Narayanan, Pfister and Sprintson~\cite{WilsonNarayananPfisterSprintson10} showed that nested lattice codes, with which the relay decodes the modulo-lattice sum of the two codewords, come within $\frac12$ bit per user of the cut-set bound, and G\"und\"uz, Tuncel and Nayak~\cite{GunduzTuncelNayak08} showed the same for CF when the two downlink noise variances are equal. Avestimehr, Sezgin and Tse~\cite{AvestimehrSezginTse08,AvestimehrSezginTse10} proved that the cut-set bound is the capacity of the linear deterministic TWRC and that it is achievable within a constant gap in the Gaussian case.
+
+We consider the symmetric full-duplex Gaussian TWRC in which every link has signal-to-noise ratio (SNR) $S>0$. Let $\Csym(S)$ be the largest $R$ such that $(R,R)$ lies in the capacity region. Then~\cite[eqs.~(3)--(4)]{NamChungLee10}
+\begin{equation}\label{eq:known}
+\Bigl[\tfrac12\log_2\bigl(\tfrac12+S\bigr)\Bigr]^+\le\Csym(S)\le\tfrac12\log_2(1+S).
+\end{equation}
+The upper bound is the cut-set bound~\cite{CoverThomas06}: it bounds each rate by the capacity of a single uplink and of a single downlink. We ask whether it is tight at some finite SNR.
+
+\subsection{Contributions}
+
+\emph{The cut-set bound is never tight.} For every $S>0$ there is $\epsilon(S)>0$ such that every achievable rate pair $(R_A,R_B)$ satisfies $\min(R_A,R_B)\le\frac12\log_2(1+S)-\epsilon(S)$ (Theorem~\ref{thm:strict}). The model allows the terminals to adapt their inputs to everything they have received from the relay, and imposes only expected average power constraints.
+
+\emph{Certified gaps.} Interval arithmetic gives explicit values of $\epsilon(S)$ at six SNRs (Theorem~\ref{thm:cert}, Table~\ref{tab:cert}); for example $\Csym(1)\le\frac12-2.2794\times10^{-7}$ bits.
+
+\emph{A better lower bound at moderate SNR.} Time sharing with power control between DF and lattice coding gives $\Csym(S)\ge(1+2S)/(4\eu\ln2)$ bits for $(\eu-1)/2\le S\le\eu-\frac12$ (Proposition~\ref{prop:ach}). This is an elementary observation, which we include because it strictly improves on the better of the two schemes throughout that interval. Table~\ref{tab:bench} collects the bounds at $S=1$.
+
+\begin{table}[t]
+\caption{Bounds on $\Csym(1)$ (Bits per Channel Use)}
+\label{tab:bench}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bound & Value & Source \\
+\midrule
+Cut-set bound & $0.5$ & \cite[eq.~(3)]{NamChungLee10} \\
+\textbf{This note} (upper) & $\mathbf{0.5-2.2794\times10^{-7}}$ & Theorem~\ref{thm:cert} \\
+\textbf{Time sharing, DF and lattice} (lower) & $\mathbf{0.39805}$ & Proposition~\ref{prop:ach} \\
+Decode-and-forward & $0.39624$ & \cite[Remark~1]{GunduzTuncelNayak08} \\
+Nested lattice codes & $0.29248$ & \cite[Thm.~1]{NamChungLee10}, \cite{WilsonNarayananPfisterSprintson10} \\
+Compress-and-forward & $0.20751$ & \cite[eq.~(16)]{GunduzTuncelNayak08} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prior Art, Barrier, New Ingredients, and Sharpness}
+
+\emph{Strongest prior result.} For the single-pair full-duplex Gaussian TWRC we know of no outer bound below the cut-set bound $\frac12\log_2(1+S)$ in~\eqref{eq:known}. G\"und\"uz, Tuncel and Nayak~\cite[Prop.~2]{GunduzTuncelNayak08} gave a tighter outer bound for discrete memoryless channels when the terminals' encoders ignore their received signals; in the Gaussian case they compare with the cut-set bound. For the one-way relay channel the cut-set bound is known to be loose~\cite{WuOzgur18,WuOzgurXie17,WuBarnesOzgur19,BarnesWuOzgur17,ElGamalGohariNair22}, and for the two-pair TWRC a genie-aided bound improves on it~\cite{YuanXinLiewLi19}. In a companion preprint~\cite{MergenPrimitiveRelay26} we show that the strengthened cutset bound of~\cite{ElGamalGohariNair22} is not tight for the Gaussian primitive relay channel.
+
+\emph{Barrier.} Each cut-set constraint is a point-to-point bound that one direction can approach on its own, and in the linear deterministic model both directions meet it simultaneously~\cite[Thm.~1]{AvestimehrSezginTse08}. Any strict converse must therefore use the noise at the relay, and it must allow the terminals to adapt their inputs to the relay's broadcast, which rules out single-letter arguments with independent inputs. The typical-set geometry behind the one-way results~\cite{WuOzgur18,WuOzgurXie17,WuBarnesOzgur19} uses the interplay of a direct link with a relay link, which is absent here.
+
+\emph{New ingredients.} (i) Near the cut-set bound, the relay output and the terminal outputs, taken together, carry about $\frac12\ln(1+S)$ nats per channel use about each message given the other, but at most about $\frac12\ln(1+2S)<\ln(1+S)$ about the pair. Hence they make the messages conditionally dependent at a linear rate (Lemma~\ref{lem:struct}), while the relay noise becomes nearly invisible at the terminals. (ii) Given the transcript, the posterior of the messages is an exponential family with the pairwise interaction $-\ip{x_A}{x_B}$. Weak Gaussian observations (probes) of $X_A-\beta X_B$ and $X_B-\beta X_A$ remove the dependence at an information cost that is linear in their SNR. The bound comes from the I-MMSE relation~\cite{GuoShamaiVerdu05} (Lemmas~\ref{lem:immse} and~\ref{lem:probes}). (iii) Adding a probe to the relay output perturbs the relay output in two mirror-image directions. Log-concavity of Gaussian mixtures cancels the first-order terms, and a dimension-free noise-replacement estimate controls the hidden relay noise. Together they show that the probes carry only quadratically small information (Lemmas~\ref{lem:arm}--\ref{lem:mid}), which contradicts (ii).
+
+\emph{Sharpness.} The argument is perturbative. The certified gaps range from $8.5\times10^{-14}$ to $2.3\times10^{-7}$ bits (Table~\ref{tab:cert}), and the interval for $\Csym(1)$ in Corollary~\ref{cor:interval} still has width about $0.102$ bits. Section~\ref{sec:disc} explains why this architecture cannot give a macroscopic gap.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes the model and two tools. Section~\ref{sec:struct} derives the structure forced by near-tightness, and Section~\ref{sec:probes} introduces the probes. Section~\ref{sec:compare} compares perturbed relay outputs. Section~\ref{sec:main} proves the main results and gives the achievability bound. Section~\ref{sec:disc} discusses limitations. Appendix~\ref{app:cert} describes the certified computation.
+
+\section{Model and Preliminaries}\label{sec:prelim}
+
+\subsection{Channel Model}
+Logarithms are natural and information is in nats unless a value is given in bits. Fix $S>0$ and a block length $n$. The messages $M_A$ and $M_B$ are independent and uniform on $\{1,\dots,N_A\}$ and $\{1,\dots,N_B\}$, with $N_u=\lceil2^{nR_u}\rceil$, and $M:=(M_A,M_B)$. A code consists of measurable maps with
+\[
+X_{A,i}=f_{A,i}(M_A,Y_A^{i-1}),\qquad X_{B,i}=f_{B,i}(M_B,Y_B^{i-1}),\qquad X_{R,i}=f_{R,i}(Y_R^{i-1}),
+\]
+and the channel is
+\[
+Y_{R,i}=X_{A,i}+X_{B,i}+Z_{R,i},\qquad Y_{A,i}=X_{R,i}+Z_{A,i},\qquad Y_{B,i}=X_{R,i}+Z_{B,i},
+\]
+where $Z_{R,i},Z_{A,i},Z_{B,i}$ are independent standard Gaussian variables, independent over $i$ and of $M$. The power constraints are $\frac1n\sum_{i=1}^n\E[X_{u,i}^2]\le S$ for $u\in\{A,B,R\}$. Terminal $A$ decodes $M_B$ from $(M_A,Y_A^n)$, and terminal $B$ decodes $M_A$ from $(M_B,Y_B^n)$. A pair $(R_A,R_B)$ is achievable if there are codes whose error probability tends to $0$. The capacity region $\mathcal C$ is the closure of the set of achievable pairs, and $\Csym(S):=\sup\{R:(R,R)\in\mathcal C\}$. A per-codeword power constraint implies the expected one, so our converse also covers that model.
+
+\subsection{Notation}
+We write $C(t):=\frac12\ln(1+t)$, $c:=C(S)$, $b:=1+S$ and $h_0:=\frac12\ln(2\pi\eu)$. Further, $Y:=Y_R^n$, $Z:=Z_R^n$, $D_i:=(Y_{A,i},Y_{B,i})$, $D:=D^n$, $X_u:=X_u^n$, and $H:=(Y,D)$, listed in the chronological order $Y_{R,1},D_1,Y_{R,2},D_2,\dots$. The Euclidean inner product and norm on $\R^n$ are $\ip uv$ and $\nrm u$, and $\gamma_n:=\cN(0,I_n)$. For a vector process $Q=(Q_1,\dots,Q_n)$ and a random variable $U$ we write
+\[
+L(Q\mid U):=\sum_{i=1}^nh(Q_i\mid Q^{i-1},D^{i-1},U),
+\]
+and $L(Q)$ when $U$ is constant. Because $X_{A,i}$ is a function of $(M_A,Y_A^{i-1})$, $X_A$ is a function of $(M_A,D)$, and likewise for $B$. Every output below contains an independent Gaussian component and has finite second moment, so all differential entropies are finite.
+
+\subsection{The Deficit and the Reduction to Codes}
+For a given code define the \emph{deficit}
+\[
+x:=c-\tfrac1n\min\bigl\{I(M_A;Y_B^n\mid M_B),\,I(M_B;Y_A^n\mid M_A)\bigr\}.
+\]
+By Fano's inequality and $\ln N_u\ge nR_u\ln2$, a code with error probability $P_e$ satisfies $I(M_j;Y_k^n\mid M_k)\ge(1-P_e)nR_j\ln2-\ln2$, so
+\begin{equation}\label{eq:fano}
+x\le c-(1-P_e)\min(R_A,R_B)\ln2+\tfrac{\ln2}{n}.
+\end{equation}
+Our converse shows that every code has $x>x^*$ for an explicit $x^*>0$. By~\eqref{eq:fano}, letting $n\to\infty$ and taking closures then gives $\min(R_A,R_B)\le(c-x^*)/\ln2$ on all of $\mathcal C$.
+
+\subsection{Two Tools}
+
+\begin{lemma}[Conditional Gaussian coupling]\label{lem:couple}
+Let $Q\sim\gamma_n$ and let $F$ be a random element of a Polish space with $I(Q;F)<\infty$. On an extension of the probability space there is $Q'\sim\gamma_n$, independent of $F$, with $\E\nrm{Q-Q'}^2\le2I(Q;F)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $Q\sim\gamma_n$, $\E\,\KL(P_{Q|F}\|\gamma_n)=I(Q;F)$. For each value $\phi$ of $F$, Talagrand's inequality~\cite{Talagrand96} gives a coupling $\pi_\phi$ of $P_{Q|F=\phi}$ and $\gamma_n$ with second moment of the displacement at most $2\KL(P_{Q|F=\phi}\|\gamma_n)$. The optimal plans can be chosen measurably in $\phi$~\cite[Cor.~5.22]{Villani09}. Disintegrate $P_F(d\phi)\,\pi_\phi(dq,dq')$ into $P_{F,Q}$ and a kernel to $q'$, and draw $Q'$ from this kernel. The conditional law of $Q'$ given $F$ is $\gamma_n$, so $Q'$ is independent of $F$, and averaging gives the bound.
+\end{IEEEproof}
+
+\begin{lemma}[I-MMSE probe bound]\label{lem:immse}
+Let $V$ be an $\R^n$-valued function of $(M,H)$, let $\gamma>0$, and let $T=\sqrt\gamma\,V+N$ with $N\sim\gamma_n$ independent of $(M,H)$. Then
+\[
+\mmse(V\mid H,T):=\E\nrm{V-\E[V\mid H,T]}^2\le\frac2\gamma\,I(M;T\mid H).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Given $H=\xi$, $V$ takes finitely many values, since $M$ does. For $s\ge0$ let $I_\xi(s):=I(V;\sqrt sV+N\mid H=\xi)$ and let $m_\xi(s)$ be the corresponding minimum mean-square error. By~\cite[Thm.~2, eq.~(22)]{GuoShamaiVerdu05}, which requires only a finite second moment, $I_\xi'(s)=\frac12m_\xi(s)$. Since $I_\xi(0)=0$ and $I_\xi'$ is bounded, $I_\xi(\gamma)=\frac12\int_0^\gamma m_\xi(s)\,ds$. The function $m_\xi$ is nonincreasing, because an observation at lower SNR is a degraded version of one at higher SNR. Hence $I_\xi(\gamma)\ge\frac\gamma2m_\xi(\gamma)$. Averaging over $\xi$ gives $I(V;T\mid H)\ge\frac\gamma2\mmse(V\mid H,T)$. Finally, $I(V;T\mid H)\le I(M;T\mid H)$ because $V$ is a function of $(M,H)$.
+\end{IEEEproof}
+
+\section{The Structure Forced by Near-Tightness}\label{sec:struct}
+
+For $x\ge0$ define
+\begin{equation}\label{eq:G}
+p(x):=b(1-\eu^{-2x}),\qquad\kappa(x):=\sqrt{S\,p(x)},\qquad G(x):=2(c-x)-C\bigl(2S+2\kappa(x)\bigr).
+\end{equation}
+At $x=0$ we have $G(0)=\ln(1+S)-\frac12\ln(1+2S)>0$, because $(1+S)^2>1+2S$.
+
+\begin{lemma}[Structure near the cut-set bound]\label{lem:struct}
+For every code with deficit $x$:
+\begin{enumerate}
+\item $x\ge0$, and $\eta:=\frac1nI(Z;D\mid M)\le2x$;
+\item $h(H\mid U)=L(Y\mid U)+2nh_0$ for $U\in\{\emptyset,M_A,M_B,M\}$, and $L(Y\mid M)=nh_0$;
+\item $|\E\ip{X_A}{X_B}|\le n\kappa(x)$;
+\item $I(M_A;M_B\mid H)\ge nG(x)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) Given $(M,Z)$, $X_{R,i}$ is a function of $D^{i-1}$, and $(Z_{A,i},Z_{B,i})$ is independent of $(M,Z,D^{i-1})$. Hence $h(D\mid M,Z)=2nh_0$. In the same way, $h(Y_k^n\mid M)\ge h(Y_k^n\mid M,Z,Z_j^n)=nh_0$ for $\{j,k\}=\{A,B\}$, where $Z_j^n$ is the downlink noise of the other terminal. By the Gaussian maximum-entropy bound~\cite{CoverThomas06} and Jensen's inequality with the relay power constraint, $h(Y_k^n)\le n(h_0+c)$. Then $n(c-x)\le I(M_j;Y_k^n\mid M_k)\le n(h_0+c)-h(Y_k^n\mid M)$, so $nh_0\le h(Y_k^n\mid M)\le n(h_0+x)$. This gives $x\ge0$ and $n\eta=h(D\mid M)-2nh_0\le h(Y_A^n\mid M)+h(Y_B^n\mid M)-2nh_0\le2nx$.
+
+(2) Expand $h(H\mid U)$ chronologically. The term for $D_i$ is $h(D_i\mid Y^i,D^{i-1},U)=2h_0$, since $X_{R,i}$ is a function of $Y^{i-1}$ and the current downlink noises are independent of $(Y^i,D^{i-1},M)$. Given $(Y^{i-1},D^{i-1},M)$, both $X_{A,i}$ and $X_{B,i}$ are known, so the term for $Y_i$ is $h(Z_{R,i})=h_0$ when $U=M$.
+
+(3) Let $\mathcal F_i:=(Y^{i-1},D^{i-1},M_B)$. Then $X_{B,i}$ is $\mathcal F_i$-measurable. Put $\mu_i:=\E[X_{A,i}\mid\mathcal F_i]$ and $p:=\frac1n\sum_i\E\mu_i^2$. Given $\mathcal F_i$, $Y_i-X_{B,i}=X_{A,i}+Z_{R,i}$ has conditional variance at most $1+\E[X_{A,i}^2\mid\mathcal F_i]-\mu_i^2$. By (2), the maximum-entropy bound and Jensen's inequality,
+\[
+n(c-x)\le I(M_A;Y_B^n\mid M_B)\le I(M_A;H\mid M_B)=L(Y\mid M_B)-nh_0\le nC(S-p).
+\]
+Hence $\eu^{2(c-x)}=b\,\eu^{-2x}\le1+S-p$, that is, $p\le p(x)$. By Cauchy--Schwarz, applied first in expectation and then over $i$,
+\[
+\Bigl|\sum_i\E[X_{A,i}X_{B,i}]\Bigr|=\Bigl|\sum_i\E[\mu_iX_{B,i}]\Bigr|\le\sqrt{np}\sqrt{nS}\le n\kappa(x).
+\]
+
+(4) By (2) and Jensen's inequality, $I(M;H)=L(Y)-nh_0\le\sum_iC(\E(X_{A,i}+X_{B,i})^2)\le nC(2S+2\kappa(x))$, using (3). Since $M_A$ and $M_B$ are independent, the chain rule gives the identity
+\[
+I(M_A;M_B\mid H)=I(M_A;H\mid M_B)+I(M_B;H\mid M_A)-I(M;H).
+\]
+Each conditional term is at least $n(c-x)$, by data processing from $Y_k^n$ to $H$.
+\end{IEEEproof}
+
+Item (1) says that near the cut-set bound the relay noise is nearly invisible at the terminals once both messages are known. Item (4) says that the whole transcript $H$ ties the messages together at a positive rate.
+
+\section{Probes Remove the Dependence}\label{sec:probes}
+
+Fix $\gamma>0$ and $\beta\ge0$ with $2\beta\gamma\le1$. Let $N_1,N_2\sim\gamma_n$ be independent of each other and of everything else, and define the \emph{probes}
+\[
+T_1:=\sqrt\gamma\,(X_A-\beta X_B)+N_1,\qquad T_2:=\sqrt\gamma\,(X_B-\beta X_A)+N_2,\qquad J_\ell:=I(M;T_\ell\mid H).
+\]
+
+\begin{lemma}[Dependence versus probe information]\label{lem:probes}
+With $K:=1+\dfrac{1-2\beta\gamma}{\gamma(1+\beta)^2}$, every code satisfies $I(M_A;M_B\mid H)\le K\,(J_1+J_2)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $P:=(T_1,T_2)$. Then
+\[
+I(M_A;M_B\mid H)\le I(M_A;M_B,P\mid H)=I(M_A;P\mid H)+I(M_A;M_B\mid H,P).
+\]
+Given $(M,H)$, the probes are independent Gaussian vectors with known means, so $I(M_A;P\mid H)\le I(M;P\mid H)\le J_1+J_2$.
+
+For the second term, fix $(H,P)$ and let $q$ be the posterior of $M$. The joint density of $(H,P)$ given $M=m$ factorizes chronologically. The uplink contributes $\exp(-\frac12\nrm{y-x_A-x_B}^2)$, where $x_A,x_B$ are the inputs determined by $m$ and $d$. The downlink factors depend on $(y,d)$ only. The probes contribute $\exp(-\frac12\nrm{t_1-\sqrt\gamma(x_A-\beta x_B)}^2-\frac12\nrm{t_2-\sqrt\gamma(x_B-\beta x_A)}^2)$. Collecting the terms that couple $x_A$ and $x_B$ gives
+\[
+\ln q(m)=f(m_A)+g(m_B)-(1-2\beta\gamma)\ip{x_A}{x_B}+\text{const}.
+\]
+Let $r:=q_Aq_B$ be the product of the marginals of $q$. Since $r$ and $q$ have the same marginals, the separable terms have equal expectations under $q$ and $r$. Hence
+\[
+\KL(q\|r)\le\KL(q\|r)+\KL(r\|q)=(\E_q-\E_r)\ln\frac qr=-(1-2\beta\gamma)\,\mathsf C,\qquad\mathsf C:=\tr\Cov_q(X_A,X_B).
+\]
+Let $V_A:=\tr\Var_q(X_A)$, $V_B:=\tr\Var_q(X_B)$ and $s:=\tr\Var_q(X_A-\beta X_B)+\tr\Var_q(X_B-\beta X_A)=(1+\beta^2)(V_A+V_B)-4\beta\mathsf C$. Since $|\mathsf C|\le\sqrt{V_AV_B}\le\frac12(V_A+V_B)$, we get $-\mathsf C\le s/(2(1+\beta)^2)$. Indeed, multiplying by $2(1+\beta)^2$, this inequality is equivalent to $-\mathsf C\le\frac12(V_A+V_B)$. Averaging over $(H,P)$ and using Lemma~\ref{lem:immse},
+\begin{align*}
+I(M_A;M_B\mid H,P)&\le\frac{1-2\beta\gamma}{2(1+\beta)^2}\bigl[\mmse(X_A-\beta X_B\mid H,T_1)+\mmse(X_B-\beta X_A\mid H,T_2)\bigr]\\
+&\le\frac{1-2\beta\gamma}{\gamma(1+\beta)^2}(J_1+J_2).
+\end{align*}
+Here we used that the posterior variance given $(H,T_1,T_2)$ is on average at most the minimum mean-square error given $(H,T_\ell)$.
+\end{IEEEproof}
+
+For small $\gamma$, $K\approx1/\gamma$. Together with Lemma~\ref{lem:struct}(4), the probes must therefore carry information at least of order $nG\gamma$, which is linear in $\gamma$.
+
+\section{Perturbed Relay Outputs}\label{sec:compare}
+
+We now bound the probe information from above. For the simplest design it is of order $n\gamma^2$, plus a term that vanishes with $x$ (proof of Theorem~\ref{thm:strict}). Fix $t>0$ and $\mu\in\R$, and put
+\[
+\lambda:=t\sqrt\gamma,\quad\omega:=t\gamma,\quad v:=1+\lambda^2,\quad\alpha:=\mu\sqrt\gamma,\quad a:=\frac{1+\omega(1-\beta)/2}{\sqrt v},
+\]
+\[
+c_A:=\sqrt\gamma-\alpha(1+\omega),\quad c_B:=-\beta\sqrt\gamma-\alpha(1-\beta\omega),\quad L_f:=\frac{(1-\beta\omega)^2S+v}{b},
+\]
+\[
+u(x):=(1-\alpha\lambda)^2+\alpha^2+(c_A^2+c_B^2)S+2|c_Ac_B|\,\kappa(x).
+\]
+Note that $u(x)>0$. The \emph{arms} are the perturbed relay outputs
+\[
+W_1:=Y+\lambda T_1=(1+\omega)X_A+(1-\beta\omega)X_B+Z+\lambda N_1,\qquad W_2:=Y+\lambda T_2,
+\]
+where $W_2$ is $W_1$ with the roles of $A$ and $B$ exchanged.
+
+\begin{lemma}[One arm]\label{lem:arm}
+For $\ell\in\{1,2\}$, $J_\ell\le h(W_\ell/\sqrt v\mid D)-h(Y\mid D)+nx+\frac n2\ln\bigl(u(x)L_f\bigr)$.
+\end{lemma}
+
+\begin{IEEEproof}
+We treat $\ell=1$; the case $\ell=2$ is its mirror image. We write $W=W_1$ and $T=T_1$.
+
+\emph{(i) Change of variables.} The map $(Y,T,D)\mapsto(W,T,D)$ has unit Jacobian. Hence
+\[
+h(W,T,D)=h(Y,D)+h(T\mid H)=L(Y)+2nh_0+nh_0+J_1.
+\]
+Here we used Lemma~\ref{lem:struct}(2), and that given $(M,H)$ the probe is a known shift of $N_1$. Now expand $h(W,T,D)$ chronologically. The past $(W^{i-1},T^{i-1})$ determines $Y^{i-1}$ and hence $X_{R,i}$, and the current downlink noises are independent of $(W^i,T^i,D^{i-1})$. So the downlink terms sum to $2nh_0$, and
+\begin{align*}
+L(Y)+nh_0+J_1&=\sum_ih(W_i,T_i\mid W^{i-1},T^{i-1},D^{i-1})\\
+&\le L(W)+\sum_ih(T_i\mid W_i).
+\end{align*}
+
+\emph{(ii) Probe residual.} $T-\alpha W=c_AX_A+c_BX_B-\alpha Z+(1-\alpha\lambda)N_1$, and $Z_i,N_{1,i}$ are independent of $(X_{A,i},X_{B,i})$. By the maximum-entropy bound, the power constraints, Lemma~\ref{lem:struct}(3) and Jensen's inequality, $\sum_ih(T_i\mid W_i)\le\sum_ih(T_i-\alpha W_i)\le nh_0+\frac n2\ln u(x)$.
+
+\emph{(iii) Removing the known input.} Given $(D^{i-1},M_A)$, $X_{A,i}$ is known. What remains of $W_i$ is $(1-\beta\omega)X_{B,i}+Z_i+\lambda N_{1,i}$. Hence $L(W\mid M_A)\le\frac n2\ln\bigl(2\pi\eu((1-\beta\omega)^2S+v)\bigr)=n(h_0+c)+\frac n2\ln L_f$.
+
+\emph{(iv) Entropy given the messages.} Given $(M,D)$, $W-Z-\lambda N_1$ is known. By Lemma~\ref{lem:struct}(1) and data processing along $Z+\lambda N_1\to Z\to D$ given $M$,
+\[
+h(W,D\mid M)=h(D\mid M)+h(Z+\lambda N_1\mid M,D)\ge(2nh_0+n\eta)+\bigl(nh_0+\tfrac n2\ln v-n\eta\bigr).
+\]
+
+\emph{(v) The cut at terminal $A$.} $I(M_B;W,D\mid M_A)\ge I(M_B;Y_A^n\mid M_A)\ge n(c-x)$.
+
+\emph{Combination.} By the chain rule in chronological order, $I(M_A;W,D)\ge\sum_iI(M_A;W_i\mid W^{i-1},D^{i-1})=L(W)-L(W\mid M_A)$. Therefore
+\begin{align*}
+h(W,D)&=I(M_A;W,D)+I(M_B;W,D\mid M_A)+h(W,D\mid M)\\
+&\ge L(W)-L(W\mid M_A)+n(c-x)+3nh_0+\tfrac n2\ln v.
+\end{align*}
+Insert (i)--(iii) and $h(Y,D)=L(Y)+2nh_0$, and use $h(W/\sqrt v\mid D)=h(W\mid D)-\frac n2\ln v$.
+\end{IEEEproof}
+
+For the next two lemmas let $Q'\sim\gamma_n$ be independent of all other variables, and define the \emph{fresh-noise} versions
+\begin{gather*}
+Y':=X_A+X_B+Q',\\
+W'_1:=\frac{(1+\omega)X_A+(1-\beta\omega)X_B}{\sqrt v}+Q',\qquad W'_2:=\frac{(1+\omega)X_B+(1-\beta\omega)X_A}{\sqrt v}+Q'.
+\end{gather*}
+Only the joint law of each of these with $D$ enters below. For $0<\vartheta<\frac12$ and $\eta\ge0$ put
+\[
+\sigma^2_\vartheta(\eta):=\frac{\eta-\frac12\ln(1-2\vartheta)}{\vartheta},\qquad \mathcal R_\vartheta(\eta):=\sqrt{2\eta}+\eta+\sqrt{2\eta\,\sigma^2_\vartheta(\eta)}+2\eta.
+\]
+
+\begin{lemma}[Noise replacement]\label{lem:replace}
+Let $U=A+Q$, where $A$ is a function of $(M,D)$, $Q\sim\gamma_n$ is independent of $M$, and $I(Q;D\mid M)\le n\eta$. Let $U'=A+Q'$. Then, for every $\vartheta\in(0,\frac12)$,
+\[
+h(U\mid D)\le h(U'\mid D)+n\bigl(\sqrt{2\eta}+\eta\bigr),\qquad h(U'\mid D)\le h(U\mid D)+n\bigl(\sqrt{2\eta\,\sigma^2_\vartheta(\eta)}+2\eta\bigr).
+\]
+This applies to $U=Y$ and to $U=W_\ell/\sqrt v$, with $Q=Z$ and $Q=(Z+\lambda N_\ell)/\sqrt v$ respectively, and with $\eta$ from Lemma~\ref{lem:struct}(1).
+\end{lemma}
+
+\begin{IEEEproof}
+Since $Q$ is independent of $M$, we have $I(Q;M,D)=I(Q;D\mid M)\le n\eta$. Lemma~\ref{lem:couple} with $F=(M,D)$ yields a version of $Q'$, independent of $(M,D)$, with $\E\nrm{U-U'}^2=\E\nrm{Q-Q'}^2\le2n\eta$. The entropies in the claim depend only on the laws of $(U,D)$ and $(U',D)$, so we may use this coupling.
+
+Given $D$, the vector $A$ takes finitely many values. So the conditional density $q_D$ of $U'$ given $D$ is a finite Gaussian mixture, and $\phi:=\ln q_D+\frac12\nrm\cdot^2$ is a log-sum-exp of affine functions, hence convex. Its score $s:=\nabla\ln q_D$ satisfies $s(U')=-\E[Q'\mid U',D]$. The tangent inequality for $\phi$ at $w$, evaluated at $w'$, reads
+\begin{equation}\label{eq:tangent}
+\ln q_D(w')\ge\ln q_D(w)+\ip{s(w)}{w'-w}-\tfrac12\nrm{w'-w}^2.
+\end{equation}
+
+\emph{Upper bound.} By Gibbs' inequality, $h(U\mid D)\le-\E\ln q_D(U)$. Apply~\eqref{eq:tangent} with $w=U'$ and $w'=U$, and then Cauchy--Schwarz. Conditional Jensen gives $\E\nrm{s(U')}^2\le\E\nrm{Q'}^2=n$. Hence
+\[
+h(U\mid D)\le h(U'\mid D)+\sqrt{n\cdot2n\eta}+n\eta.
+\]
+
+\emph{Lower bound.} Let $p_D$ be the conditional density of $U$ given $D$. Then $h(U'\mid D)-h(U\mid D)=\E[\ln q_D(U)-\ln q_D(U')]+\E\,\KL(p_D\|q_D)$. Both $p_D$ and $q_D$ are mixtures over the same conditional law of $M$ given $D$. By joint convexity of relative entropy~\cite{CoverThomas06},
+\[
+\E\,\KL(p_D\|q_D)\le\E\,\KL(P_{Q\mid M,D}\|\gamma_n)=I(Q;D\mid M)\le n\eta.
+\]
+By~\eqref{eq:tangent} with $w=U$ and $w'=U'$, $\E[\ln q_D(U)-\ln q_D(U')]\le\sqrt{\E\nrm{s(U)}^2}\sqrt{2n\eta}+n\eta$. To bound $\E\nrm{s(U)}^2$ we use the variational inequality $\E_Pg\le\KL(P\|P')+\ln\E_{P'}\eu^g$ for measurable $g\ge0$~\cite{DonskerVaradhan83}. It follows from $\KL(P\|P'_g)\ge0$ for the tilted law $dP'_g\propto\eu^g\,dP'$, first for bounded $g$ and then by monotone convergence. Take $P=P_{U,D}$, $P'=P_{U',D}$ and $g=\vartheta\nrm{s_D(u)}^2$. Here $\KL(P\|P')\le\KL(P_{U,M,D}\|P_{U',M,D})=I(Q;D\mid M)\le n\eta$, and by conditional Jensen, $\E\eu^{\vartheta\nrm{s(U')}^2}\le\E\eu^{\vartheta\nrm{Q'}^2}=(1-2\vartheta)^{-n/2}$. Hence $\E\nrm{s(U)}^2\le n\sigma^2_\vartheta(\eta)$, which proves the lower bound.
+
+Finally, $I((Z+\lambda N_\ell)/\sqrt v;D\mid M)\le I(Z;D\mid M)=n\eta$, by data processing, because $N_\ell$ is independent of $(M,Z,D)$.
+\end{IEEEproof}
+
+\begin{lemma}[Midpoint]\label{lem:mid}
+If $a\le1$, then $h(W'_1\mid D)+h(W'_2\mid D)\le2h(Y'\mid D)+\dfrac{\omega^2(1+\beta)^2}{2v}\,n\bigl(S+\kappa(x)\bigr)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $W'_1=\mathrm{mid}+\delta$ and $W'_2=\mathrm{mid}-\delta$, with $\mathrm{mid}:=a(X_A+X_B)+Q'$ and $\delta:=\frac{\omega(1+\beta)}{2\sqrt v}(X_A-X_B)$. Let $q_D$ be the conditional density of $\mathrm{mid}$ given $D$. As in the proof of Lemma~\ref{lem:replace}, $\ln q_D+\frac12\nrm\cdot^2$ is convex, so $\ln q_D(m+\delta)+\ln q_D(m-\delta)\ge2\ln q_D(m)-\nrm\delta^2$. By Gibbs' inequality,
+\[
+h(W'_1\mid D)+h(W'_2\mid D)\le-\E\ln q_D(W'_1)-\E\ln q_D(W'_2)\le2h(\mathrm{mid}\mid D)+\E\nrm\delta^2.
+\]
+By Lemma~\ref{lem:struct}(3), $\E\nrm{X_A-X_B}^2\le2nS+2n\kappa(x)$. Finally, for $0<a\le1$,
+\[
+h(\mathrm{mid}\mid D)=n\ln a+h(X_A+X_B+Q'/a\mid D)=h_0n+I(X_A+X_B;X_A+X_B+Q'/a\mid D).
+\]
+This is at most $h_0n+I(X_A+X_B;Y'\mid D)=h(Y'\mid D)$, because the channel with noise $Q'/a$ is a degraded version of the channel with noise $Q'$.
+\end{IEEEproof}
+
+\section{Main Results}\label{sec:main}
+
+\subsection{The Master Inequality}
+
+A \emph{design} is a tuple $(\gamma,\beta,t,\mu,\vartheta)$ with $\gamma>0$, $\beta\ge0$, $2\beta\gamma\le1$, $t>0$, $\mu\in\R$, $0<\vartheta<\frac12$, and $a\le1$. For $x\ge0$ put
+\begin{equation}\label{eq:r}
+r(x):=x+\tfrac12\ln\bigl(u(x)L_f\bigr)+\frac{\omega^2(1+\beta)^2\bigl(S+\kappa(x)\bigr)}{4v}+\mathcal R_\vartheta(2x).
+\end{equation}
+
+\begin{proposition}[Master inequality]\label{prop:master}
+For every design, every block length and every code, the deficit $x$ satisfies $G(x)/(2K)\le r(x)$. Consequently, if $G(x^*)/(2K)>r(x^*)$ for some $x^*\ge0$, then every $(R_A,R_B)\in\mathcal C$ satisfies $\min(R_A,R_B)\le\frac12\log_2(1+S)-x^*/\ln2$.
+\end{proposition}
+
+\begin{IEEEproof}
+Add Lemma~\ref{lem:arm} for $\ell=1,2$. Use the upper bound of Lemma~\ref{lem:replace} for each $W_\ell/\sqrt v$, the lower bound for $Y$, and then Lemma~\ref{lem:mid}. The terms $h(Y'\mid D)$ cancel, and since $\mathcal R_\vartheta$ is nondecreasing and $\eta\le2x$,
+\[
+J_1+J_2\le2n\,r(x).
+\]
+Lemmas~\ref{lem:struct}(4) and~\ref{lem:probes} give $nG(x)\le K(J_1+J_2)$, which proves the first claim.
+
+For the second claim, note that $G$ is nonincreasing in $x$. The function $r$ is nondecreasing in $x$, because $\kappa$, $u$, the midpoint term and $\mathcal R_\vartheta$ are. Hence $G(x)/(2K)>r(x)$ for every $x\in[0,x^*]$, and every code has deficit $x>x^*$. The conclusion follows from~\eqref{eq:fano}.
+\end{IEEEproof}
+
+\subsection{Strictness at Every SNR}
+
+\begin{theorem}\label{thm:strict}
+For every $S>0$ there is $\epsilon(S)>0$ such that every $(R_A,R_B)\in\mathcal C$ satisfies $\min(R_A,R_B)\le\frac12\log_2(1+S)-\epsilon(S)$. In particular, $\Csym(S)<\frac12\log_2(1+S)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Take $\beta=0$, $t=b$, $\mu=1$ and $\vartheta=\frac14$. Then $\alpha=\sqrt\gamma$, $\lambda=b\sqrt\gamma$, $\omega=b\gamma$, $v=1+b^2\gamma$, $c_A=-b\gamma^{3/2}$, $c_B=-\sqrt\gamma$ and $K=(1+\gamma)/\gamma$. Moreover, $a\le1$ if and only if $\gamma\le4S/b$. At $x=0$, $\kappa=0$ and $\mathcal R_\vartheta(0)=0$, and a direct expansion gives
+\[
+u(0)L_f=\bigl(1-b\gamma+b^2\gamma^2+b^2S\gamma^3\bigr)(1+b\gamma)=1+b^2(b+S)\gamma^3+b^3S\gamma^4.
+\]
+Hence, using $\ln(1+y)\le y$,
+\[
+\frac{G(0)}{2K}-r(0)\ge\gamma\Bigl[\frac{G(0)}{2(1+\gamma)}-\frac{b^2S\gamma}{4}-\frac{b^2(b+S)\gamma^2}2-\frac{b^3S\gamma^3}2\Bigr].
+\]
+Since $G(0)>0$, the bracket is positive for all sufficiently small $\gamma\in(0,4S/b]$; fix such a $\gamma$. For this fixed design, $G$ and $r$ are continuous at $x=0$: $\kappa(x)\to0$, and $\mathcal R_{1/4}(2x)\to0$ because $\sigma^2_{1/4}$ is bounded near $0$. Hence $G(x^*)/(2K)>r(x^*)$ for some $x^*>0$. Proposition~\ref{prop:master} gives the claim with $\epsilon(S)=x^*/\ln2$.
+\end{IEEEproof}
+
+\subsection{Certified Gaps}
+
+\begin{table}[t]
+\caption{Certified Gaps Below the Cut-Set Bound (Theorem~\ref{thm:cert})}
+\label{tab:cert}
+\centering
+\begin{tabular}{@{}rllllll@{}}
+\toprule
+$S$ & $\gamma$ & $\beta$ & $t$ & $\mu$ & $x^*$ (nats) & gap $g_S$ (bits) \\
+\midrule
+$0.1$ & $0.0346518792$ & $0.0213589921$ & $1.07742122$ & $0.944979566$ & $7.93\times10^{-11}$ & $1.1440\times10^{-10}$ \\
+$0.5$ & $0.0585038105$ & $0.06816555$ & $1.40844706$ & $0.872400373$ & $4.64\times10^{-8}$ & $6.6941\times10^{-8}$ \\
+$1$ & $0.0440952404$ & $0.090345525$ & $1.8450257$ & $0.858588594$ & $1.58\times10^{-7}$ & $2.2794\times10^{-7}$ \\
+$3$ & $0.0112592644$ & $0.0889343773$ & $3.71185311$ & $0.889550148$ & $8.49\times10^{-8}$ & $1.2248\times10^{-7}$ \\
+$10$ & $8.64191606\times10^{-4}$ & $0.0508413368$ & $10.5266931$ & $0.945502278$ & $2.21\times10^{-9}$ & $3.1883\times10^{-9}$ \\
+$100$ & $2.00207794\times10^{-6}$ & $0.010116577$ & $100.017596$ & $0.989885417$ & $5.91\times10^{-14}$ & $8.5263\times10^{-14}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Proved by certified interval arithmetic]\label{thm:cert}
+For each row of Table~\ref{tab:cert}, the design $(\gamma,\beta,t,\mu,\vartheta)$ with $\vartheta=\sqrt{2x^*}$ satisfies $G(x^*)/(2K)>r(x^*)$. Hence every $(R_A,R_B)\in\mathcal C$ satisfies $\min(R_A,R_B)\le\frac12\log_2(1+S)-g_S$, with $g_S$ as listed. In particular, $\Csym(1)\le\frac12-2.2794\times10^{-7}$ bits and $\Csym(10)\le\frac12\log_2 11-3.1883\times10^{-9}$ bits.
+\end{theorem}
+
+\begin{IEEEproof}
+This is a finite computation; Appendix~\ref{app:cert} describes it. For each row, both sides of the master inequality are enclosed in outward-rounded intervals, and the side conditions $2\beta\gamma\le1$, $a\le1$ and $0<\vartheta<\frac12$ are verified. The lower end of the interval for $G(x^*)/(2K)$ exceeds the upper end of the interval for $r(x^*)$. Proposition~\ref{prop:master} then applies, and $g_S$ is the lower end of the interval for $x^*/\ln2$, rounded down.
+\end{IEEEproof}
+
+\begin{remark}[Why the gaps are small; not formally verified]\label{rem:size}
+With $\beta=0$, $t=b$, $\mu=1$, the proof of Theorem~\ref{thm:strict} shows that the margin $\max_\gamma[G(0)/(2K)-r(0)]$ is, to leading order, $G(0)^2/\bigl(4(b^2S+2G(0))\bigr)$. At $S=1$ this is about $1.2\times10^{-3}$ nats. The noise-replacement term grows like $\mathcal R_\vartheta(2x)\approx4\sqrt x$. This suggests that the certified deficit is roughly the square of a quarter of the margin, which is of order $10^{-7}$ at $S=1$. Allowing $\beta>0$ and free $(t,\mu)$ roughly doubles the certified deficit. As $S\to0$, $G(0)\sim S^2/2$, and the gaps become very small.
+\end{remark}
+
+\subsection{Achievability and the Best Known Interval}
+
+\begin{proposition}\label{prop:ach}
+Let $P_1:=(\eu-1)/2$ and $P_2:=\eu-\frac12$. For every $S\in[P_1,P_2]$,
+\[
+\Csym(S)\ge\frac{1+2S}{4\eu\ln2}\ \text{bits}.
+\]
+On $(P_1,P_2)$ this is strictly larger than both the DF rate $\frac14\log_2(1+2S)$ and the lattice rate $\frac12\log_2(\frac12+S)$.
+\end{proposition}
+
+\begin{IEEEproof}
+With Gaussian inputs and a constant time-sharing variable, the DF region of~\cite[Remark~1, eqs.~(1)--(3)]{GunduzTuncelNayak08} gives the symmetric rate $\min\{C(P),\frac12C(2P)\}/\ln2=\frac14\log_2(1+2P)$ at power $P$ on every link. Theorem~1 of~\cite{NamChungLee10}, with all powers equal to $P\ge\frac12$, gives the symmetric rate $\frac12\log_2(\frac12+P)$. Run the DF code with power $P_1$ on a fraction $\theta:=(P_2-S)/(P_2-P_1)$ of the block, and the lattice code with power $P_2$ on the rest. The average power at every node is then $\theta P_1+(1-\theta)P_2=S$, and the rate is $\theta\cdot\frac14\log_2(1+2P_1)+(1-\theta)\cdot\frac12\log_2(\frac12+P_2)$. Since $1+2P_1=\frac12+P_2=\eu$, this equals $\bigl(\frac\theta4+\frac{1-\theta}2\bigr)/\ln2=(1+2S)/(4\eu\ln2)$.
+
+The functions $\phi_1(P)=\frac14\ln(1+2P)$ and $\phi_2(P)=\frac12\ln(\frac12+P)$ are strictly concave. Their tangents at $P_1$ and $P_2$ have the common slope $1/(2\eu)$. At $P_1$ the tangent has value $\frac14$, and at $P_2$ it has value $\frac12$, matching both functions; so the line $(1+2P)/(4\eu)$ is a common tangent. Therefore it lies strictly above both curves except at the tangency points.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:interval}
+$\Csym(1)\in[0.39805,\ 0.5-2.2794\times10^{-7}]$ and $\Csym(10)\in[1.69615,\ \frac12\log_2 11-3.1883\times10^{-9}]$ bits.
+\end{corollary}
+
+\begin{IEEEproof}
+Upper ends: Theorem~\ref{thm:cert}. Lower ends: Proposition~\ref{prop:ach} gives $3/(4\eu\ln2)\ge0.398053$ at $S=1$, and the lattice rate gives $\frac12\log_2(10.5)\ge1.696158$ at $S=10$. Both values are interval-certified and rounded down.
+\end{IEEEproof}
+
+\begin{remark}[A lattice region that does not help at the symmetric point]\label{rem:ggb}
+Ghasemi-Goojani and Behroozi~\cite[Thm.~2]{GhasemiGoojaniBehroozi14} enlarge the TWRC rate region with lattice codes that recover non-integer linear combinations. Their region is the closed convex hull of the union of the regions $\{R_1\le A(\alpha),R_2\le B(\alpha)\}$ and their mirror images, with $A(\alpha)=\frac12\log_2\frac{S}{(\alpha-1)^2S+\alpha^2}$, $B(\alpha)=\frac12\log_2\frac{\alpha^2S}{(\alpha-1)^2S+\alpha^2}$ and $0\le\alpha\le1$. A symmetric point $(R,R)$ of the hull satisfies $R\le\max_\alpha\frac12(A+B)$. This maximum is attained at $\alpha_*^2=S/(1+S)$ and equals $\frac12\log_2\frac{S+\alpha_*(1+S)}2<\frac12\log_2(\frac12+S)$. So the region improves on lattice coding only at asymmetric points. The bound above ignores nonnegativity of rates and is therefore only an upper bound on the region's symmetric rate.
+\end{remark}
+
+\section{Discussion}\label{sec:disc}
+
+\emph{What the proof uses.} The converse needs three properties of the channel: the uplink is a Gaussian multiple-access channel whose likelihood couples the inputs only through $\ip{x_A}{x_B}$; the downlinks are additive Gaussian, so the relay noise is nearly invisible at the terminals when the downlinks are saturated; and the cut-set constraints for both directions are active together. Deterministic encoders and expected average power constraints suffice. We have not treated shared randomness or unequal SNRs; we expect every step to have an analogue in the asymmetric case.
+
+\emph{Where the losses are.} The I-MMSE step of Lemma~\ref{lem:immse} is what makes the margin of order $G(0)^2$. A cruder alternative averages $m$ independent copies of unweighted probes and estimates the posterior mean from them. It gives a margin of order $G(0)^4$; combined with a cruder noise-replacement estimate, a floating-point evaluation at $S=1$ then yields deficits of order $10^{-13}$ nats only. The remaining loss is the square root in Lemma~\ref{lem:replace}. Its first-order term $\E\ip{s(U')}{Q-Q'}$ is generically of order $\sqrt\eta$. An exact martingale coupling would remove it, but none exists, because $\E[Q\mid M,D]\ne0$ while $\E[Q'\mid M,D]=0$. We see no way to make this architecture give a macroscopic gap.
+
+\emph{Open questions.} The exact value of $\Csym(S)$ remains unknown at every $S>0$. Natural next steps are a non-perturbative outer bound below the cut-set bound, for example a single-letter bound that captures the dependence in Lemma~\ref{lem:struct}(4), and any symmetric scheme beyond the time-sharing envelope of Proposition~\ref{prop:ach}.
+
+\emph{Verification.} The numerical statements (Theorem~\ref{thm:cert} and the values in Corollary~\ref{cor:interval}) were certified by two independently written programs. One uses decimal intervals with directed rounding; the other uses exact rational intervals with outward rounding and its own elementary functions. Both, with run commands and expected outputs, are part of the supplementary verification code. The analytic lemmas are proved in the text and have not been formalized in Lean~4.
+
+\appendices
+
+\section{The Certified Computation}\label{app:cert}
+
+Floating-point search is used only to choose the designs in Table~\ref{tab:cert}; the certificate does not depend on how they were found. The decimal inputs in the table are exact rationals, and the computation evaluates~\eqref{eq:G},~\eqref{eq:r} and $K$ at the stated $x^*$ in interval arithmetic. The first program uses 80-digit decimal arithmetic. It rounds $+,-,\times,\div$ outward, and it widens the values of $\exp$, $\ln$ and $\sqrt{\cdot}$ by a relative $10^{-75}$, far above their error at working precision. The second program uses exact rational arithmetic and rounds every enclosure outward to the grid $2^{-320}$. It brackets $\sqrt{\cdot}$ by integer square roots, $\ln$ by the series for $2\operatorname{artanh}$ with a geometric tail bound, and $1-\eu^{-y}$ by alternating-series bounds. For the Donsker--Varadhan parameter it uses a fixed dyadic rational just below $\sqrt{2x^*}$; any fixed $\vartheta\in(0,\frac12)$ is admissible. Both programs check $2\beta\gamma\le1$, $a\le1$ and $0<\vartheta<\frac12$, and both find, for every row, a lower end of $G(x^*)/(2K)$ above the upper end of $r(x^*)$. At $S=1$ the enclosures are $G/(2K)\ge3.603142\times10^{-3}$ and $r\le3.583642\times10^{-3}$. The second program also shows that each design still certifies at an $x$ two to four percent larger than the stated $x^*$, so the table entries are not at the edge. The printed gaps $g_S$ are lower ends of interval enclosures of $x^*/\ln2$, rounded down to five significant digits. A third script evaluates, in the same decimal interval arithmetic, the achievable rates used in Corollary~\ref{cor:interval} and Remark~\ref{rem:ggb}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The numerical results were validated by certified computation in outward-rounded interval arithmetic, by two independently written programs, and all results were cross-checked by independent AI referee agents; the analytic lemmas are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
