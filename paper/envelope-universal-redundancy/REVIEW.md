@@ -41,9 +41,11 @@ tags: [source-coding, universal-compression, minimax-redundancy, shtarkov-regret
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (First-order asymptotics, strict separation $A_c < A_s$, $A_s/A_c \to e$, computability) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (First-order asymptotics, strict separation $A_c < A_s$, $A_s/A_c \to e$, computability), full statement | Part 1 is verified below. The strict-slack limits, separation, and computability remain to be formalized. | `NONE` |
+| Theorem 1, part 1 (singleton at unit envelope mass, zero redundancy and regret) | `InfoTheory.PaperProofs.EnvelopeUniversalRedundancy.critical_powerLaw` | `MATCH` |
 | Theorem 2 (Fixed-length expected redundancy through $o(1)$) | Pending Lean 4 formalization | `NONE` |
-| Theorem 3 (Fixed-length worst-case regret through $o(1)$ and saddle-point regimes) | Pending Lean 4 formalization | `NONE` |
+| Theorem 3 (Fixed-length worst-case regret through $o(1)$ and saddle-point regimes), full statement | The unique positive saddle and its ratio limit are verified below. The count-slice expansion and the subleading regimes remain to be formalized. | `NONE` |
+| Theorem 3, scalar saddle equation with positive leading coefficient and $t_n/n\to1$ | `InfoTheory.PaperProofs.EnvelopeUniversalRedundancy.existsUnique_regret_saddle` and `regret_saddle_ratio_tendsto` | `MATCH` |
 | Lemma 1 (Count sufficiency and countable-alphabet minimax duality) | Pending Lean 4 formalization | `NONE` |
 | Proposition 1 (Properties of $c(a), s(a)$, separation, heavy-tail limit, computability) | Pending Lean 4 formalization | `NONE` |
 | Proposition 2 (Fixed-dimensional scalar Poisson and capped-multinomial Jeffreys volumes) | Pending Lean 4 formalization | `NONE` |
@@ -55,6 +57,13 @@ tags: [source-coding, universal-compression, minimax-redundancy, shtarkov-regret
 | Lemma 6 (Excess moments and concentration) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Three-letter local limit theorem and conditional domination) | Pending Lean 4 formalization | `NONE` |
 | Lemma 8 (Appendix A: uniform bound and asymptotic expansion of $\mathbb{E}[Z\log Z]$) | Pending Lean 4 formalization | `NONE` |
+
+The critical-envelope theorem uses countable probability mass functions, their actual i.i.d. product measures, KL divergence against all probability coding measures, and the Shtarkov sum over all words. The saddle declarations apply to any positive leading coefficient and require no cited hypotheses. The paper's separate positivity result for $A_s$ remains in the Proposition 1 row.
+
+### Proof corrections identified during the Lean pass
+
+- In Proposition 1's proof of the heavy-tail limit, for $a>1$ and $\beta<1$ the printed comparison with $a^{-2}$ has the inequality reversed. Restricting to $\beta\in[1/2,1)$ gives $a^{-1-\beta}\le a^{-3/2}$ on $[1,\infty)$. This yields a uniform integrable majorant after multiplication by $\log(2+\sqrt{2a/\pi})$ and leaves the stated limit unchanged.
+- Appendix B's evaluation of $S(a)$ can avoid deciding $\lfloor a\rfloor$ at arbitrary computable inputs. Compute an integer $M>a$, sum $p_{\min(k,a)}(k)$ for $k\le M$, and add the tail $1-\sum_{k\le M}p_a(k)$. The formula agrees with the same Poisson Shtarkov sum and is computable at integer endpoints as well.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
