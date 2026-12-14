@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Wiener phase noise capacity and oversampling | `attempts/wiener-phase-noise-capacity/2026-12-13-codex-scheduled*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 12 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* communication-complexity preprints from verified `2026-12-13` results: `paper/two-intersection-rectangle-samplers/`, `paper/quantum-log-rank-degree-sign-rank/`, `paper/nof-disjointness-collision-barriers/`. | `paper/{two-intersection-rectangle-samplers,quantum-log-rank-degree-sign-rank,nof-disjointness-collision-barriers}/` | 2026-12-13 |
 
@@ -177,6 +176,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `wiener-phase-noise-capacity` (`6bf2beea`, unrefereed). [Elementary bounds](attempts/wiener-phase-noise-capacity/2026-12-13-codex-scheduled.md) give a uniform gap of at most 0.676 nats (under 0.976 bit) for symbol-spaced observations with a Gaussian one-step lookback lower bound. The interval certificate, catalog, statement lock and site build passed. Exact capacity and constrained oversampling remain open.
 
 - 2026-12-13 codex-scheduled released `courtade-kumar-multibit-threshold` (`4bf9cd1a`, unrefereed). [Partial result](attempts/courtade-kumar-multibit-threshold/2026-12-13-codex-scheduled.md) proves low-noise coordinate optimality and stability uniformly in input length for every fixed output length, with an explicit conservative cutoff. All 15,096 finite checks, catalog, statement lock and site build passed. The threshold remains open.
 
