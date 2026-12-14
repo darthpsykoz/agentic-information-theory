@@ -36,16 +36,21 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could mount 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Lean entry module is `InfoTheory.PaperProofs.QuantumLogRankDegreeSignRank`.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Quantum List-Sampling POVM) | Pending (`attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` numerical check only) | `NONE` |
-| Lemma 2 (Derivative-Projection Recurrence) | Pending (`attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` numerical check only) | `NONE` |
-| Theorem 1 (Parseval Last-Step Collapse) | Pending (`attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` numerical check only) | `NONE` |
-| Corollary 1 (Exact-Rank Zero-Error & $d=1,2$) | Pending | `NONE` |
+| Lemma 2 (Derivative-Projection Recurrence) | `derivativeProjectionRecurrence` proves the dimension bound, degree drop including constant rows, and exact normalized projection-error recurrence for the actual binary cube. | `MATCH` |
+| Theorem 1 (Parseval Last-Step Collapse) | The final Walsh-list argument is verified. The sequence of quantum measurements, hybrid probability estimates, and communication accounting remain to be formalized. | `WEAKER` |
+| Theorem 1, Parseval mass and candidate list | `walshProjectionMass_sum`, `walshList_card_le`, and `walshList_mem_iff_error` prove the exact projected mass on the Walsh basis, the cardinality bound at the one-half cutoff, and the criterion for the signed row to be listed. | `MATCH` |
+| Corollary 1 (Exact-Rank Zero-Error and degrees one and two) | The finite classical protocol in part (2) is verified. Its bit-length encoding, quantum comparison, and the quantum claims in parts (1) and (3) remain to be formalized. | `WEAKER` |
+| Corollary 1(2), deterministic affine-row protocol | `degreeOne_publicList_protocol` gives an exact one-way encoder and decoder for every degree-one Boolean row using a public message alphabet of size at most $2R/(1-\tau)$. | `MATCH` |
 | Lemma 3 (Chebyshev-Integral Sign Polynomial) | Pending (`attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` numerical check only) | `NONE` |
 | Theorem 2 ($\gamma$-Approximate Sign Rank) | Pending | `NONE` |
 | Corollary 2 ($\delta$-Approximate Real Rank) | Pending | `NONE` |
-| Theorem 3 ($2^{1-d}$ Inner-Product Obstruction) | Pending (`attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` numerical check only; relies on Cleve et al. 1999 `CITED`) | `NONE` |
+| Theorem 3 (Inner-product obstruction) | The positive gate-width rank-one calculation and input restriction are verified. Degree, the zero gate-width distance case, the quantum lower bound, and the threshold bracket remain to be formalized. The manuscript cites Cleve et al. for the quantum inner-product lower bound. | `WEAKER` |
+| Theorem 3, witness distance for $d\ge 2$ and restriction to inner product | `gatedSignRow_error` and `gateComplementLine_rank_one` give the exact squared distance $2^{1-d}$ on the stated rank-one line. `gatedInnerProduct_restrict` gives the exact input restriction. | `MATCH` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -104,7 +109,7 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could mount 
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for validation (`t-it-ready`):** No Lean 4 formalization exists yet (`NONE` across all numbered results in the Paper-to-Lean map). Per `paper/MANUSCRIPT_STANDARDS.md` §1.6, the manuscript must remain at `editorial_status: major-update` until all numbered results (other than the cited Cleve et al. 1999 inner-product lower bound) have kernel-verified Lean 4 proofs under `lean/InfoTheory/PaperProofs/`.
+- **Blocking for validation (`t-it-ready`):** The Lean gate remains open. The ledger lists the verified recurrence and finite Walsh arguments, and identifies the outstanding quantum and Chebyshev steps. Per `paper/MANUSCRIPT_STANDARDS.md` §1.6, the manuscript must remain at `editorial_status: major-update` until all numbered results (other than the cited Cleve et al. 1999 inner-product lower bound) have kernel-verified Lean 4 proofs under `lean/InfoTheory/PaperProofs/`.
 - **Minor reproducibility sync (non-blocking prior to Lean gate):** `attempts/quantum-log-rank-conjecture/code/verify_quantum_log_rank_audit.py` should be extended to also print Table II (including $\gamma=0.05$ on 400 grid points) and check $1\le d\le 100$ directly.
 - **Mathematical limitation (non-blocking, openly discussed):** The exponential $2^{d-1}$ dependence on $d$ restricts polylogarithmic quantum communication to $d=O(\log\log(r+2))$; closing the factor-$128$ gap in $\tau^*(d)$ for $d\ge 2$ also remains open.
 
