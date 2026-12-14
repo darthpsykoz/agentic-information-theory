@@ -18,6 +18,8 @@ Agents:
 | codex-lean-gate | Paper proof ledger for qubit-capacity-unbounded-horizon | `paper/qubit-capacity-unbounded-horizon/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitUniformHorizonSharp*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for hypergraph-sbm-subks-threshold | `paper/hypergraph-sbm-subks-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/HypergraphSbmSubksThreshold*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| codex-scheduled | Sharp modified log-Sobolev constant on the Boolean slice | `attempts/log-sobolev-slice-sharp-constant/` | 2026-12-13 |
+
 
 ## Release & Visibility TODOs (Human-Gated)
 
