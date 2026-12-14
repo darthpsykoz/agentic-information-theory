@@ -36,20 +36,23 @@ As a strict *IEEE T-IT* Associate Editor conducting a fresh-context adversarial 
 3. **Reliance on extreme check irregularity and heavy-tail truncation:** Because the check distribution mixes flat and harmonic weights up to degree $M+1$, the result does not resolve whether *check-regular* uncoupled ensembles can achieve BSC capacity under BP.
    - *Why this objection is overcome:* Theorem 1 resolves the unconstrained uncoupled irregular LDPC problem completely (and even eliminates degree-two variable and check nodes), while Section VI explicitly isolates check-regular BSC capacity as a distinct open problem.
 4. **Missing Lean 4 formalization (currently blocking):** Per §1.6 of `MANUSCRIPT_STANDARDS.md`, no manuscript may be promoted to `t-it-ready` before every numbered theorem, lemma, proposition, and corollary has a kernel-verified Lean 4 proof.
-   - *Disposition:* This objection is strictly blocking under §1.6. Accordingly, the manuscript remains at `editorial_status: major-update` with all Lean verdicts marked `NONE` until the Lean 4 formalization passes `lake build`, `leanchecker`, and standard-axiom checks and the final Lean-correspondence audit is completed.
+   - *Disposition:* This objection is strictly blocking under §1.6. Accordingly, the manuscript remains at `editorial_status: major-update` while the BMS channel algebra and the main results still require kernel-verified proofs.
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
+
+The module `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity` passed the targeted build, kernel replay, and standard-axiom guard. The proof-of-Theorem-1 implication below assumes the manuscript's entropy bound and one-step descent. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Sufficiency, Mixtures, and Physical Degradation) | Pending Lean 4 formalization | `NONE` |
 | Lemma 2 (Entropy Series and Bhattacharyya Inequalities) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Entropy-Gain Duality, Expansion, and DE Monotonicity) | Pending Lean 4 formalization | `NONE` |
-| Theorem 1 (Universal BMS Capacity Without Spatial Coupling or Degree-Two Nodes) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Universal BMS Capacity Without Spatial Coupling or Degree-Two Nodes) | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.entropyConvergesOfDescent` proves the limits $r_t \to 1$ and $H(x_t) \to 0$ given the scalar descent and entropy bound. Establishing those premises for BMS density evolution and proving Part 2 remain open in Lean. | `WEAKER` |
 | Theorem 2 (Elementary BMS Density-Evolution Converse) | Pending Lean 4 formalization | `NONE` |
 | Corollary 1 (Exact BSC and BMS BP Threshold Supremum) | Pending Lean 4 formalization | `NONE` |
 | Proposition 1 (Exact Asymptotic Degree Scaling) | Pending Lean 4 formalization | `NONE` |
-| Lemma 4 (Harmonic Tail and Geometric Truncation) | Pending Lean 4 formalization | `NONE` |
+| Lemma 4 (Harmonic Tail and Geometric Truncation), geometric truncation | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.harmonicGeometricTruncation` proves the exact inequality with $n=m-1$ and $M=M'$. | `MATCH` |
+| Lemma 4, harmonic entropy bound | Pending the BMS moment expansion and harmonic tail summation in Lean | `NONE` |
 | Lemma 5 (Check-Side Telescoping Lower Bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 6 (Variable-Side Contraction and Telescoping Upper Bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Exact Rate Matching and Ratio Asymptotic) | Pending Lean 4 formalization | `NONE` |
@@ -73,7 +76,7 @@ As a strict *IEEE T-IT* Associate Editor conducting a fresh-context adversarial 
 | Kudekar, Richardson, Urbanke (2011) | arXiv / journal metadata (*IEEE Trans. Inf. Theory*, vol. 57, no. 2, pp. 803–834, Feb. 2011) | arXiv (Round 2 verified) | Spatial coupling threshold saturation on BEC |
 | Kudekar, Richardson, Urbanke (2013) | arXiv:1201.2999 / EPFL / DBLP metadata (*IEEE Trans. Inf. Theory*, vol. 59, no. 12, pp. 7761–7813, Dec. 2013) | `https://arxiv.org/abs/1201.2999` (Round 2 verified) | Universal BMS capacity under BP via spatial coupling |
 | Kumar, Young, Macris, Pfister (2014) | arXiv:1309.7543 / Duke / DOI `10.1109/TIT.2014.2360692` (*IEEE Trans. Inf. Theory*, vol. 60, no. 12, pp. 7389–7415, Dec. 2014) | `https://arxiv.org/abs/1309.7543` (Round 2 verified; fixed page range `7389--7414` → `7389--7415`) | Potential-function threshold saturation for irregular SC-LDPC/LDGM on BMS channels |
-| Liu & Urbanke (2021) | arXiv:2009.08640 / DBLP / DOI `10.1109/TIT.2021.3119392` (*IEEE Trans. Inf. Theory*, vol. 67, no. 12, pp. 7782–7806, Dec. 2021) | `https://arxiv.org/abs/2009.08640` (Round 2 verified) | Stability and non-universality of classical degree-two-saturated BEC LDPC sequences under BP |
+| Liu & Urbanke (2021) | Author version arXiv:2009.08640v1, §§3.1–3.3, and published bibliographic record (DOI `10.1109/TIT.2021.3119392`). Journal full text was inaccessible. | [Author PDF](https://arxiv.org/pdf/2009.08640), [EPFL journal record](https://infoscience.epfl.ch/items/f2d86143-8114-4313-ab9d-50f7bd0174e4) | Author-version Theorem 3.2 requires uniform second-derivative control in addition to the limiting instability condition. Section 3.2 treats the heavy-tail Poisson sequence rigorously. Section 3.3 presents an informal right-regular argument. |
 | 2020–2026 literature sweep | Independent web priority search (Dec. 2026) | Web search (Rounds 1 & 2) | Confirmed no prior proof of uncoupled irregular LDPC capacity achievability on BSC or general BMS channels under BP |
 
 ## Round-by-Round Review Log
@@ -99,11 +102,17 @@ As a strict *IEEE T-IT* Associate Editor conducting a fresh-context adversarial 
 - **Literature & BibTeX audit:** Verified all 15 references via web bibliographic search; **fixed** `KumarYoungMacrisPfister14` page range from `7389--7414` to `7389--7415` (DOI `10.1109/TIT.2014.2360692`). Confirmed 224-word single-paragraph abstract, zero uncited `.bib` entries, zero repository leakage, and clean compilation with 0 errors and 0 overfull hboxes.
 - **Editorial disposition:** Mathematical, numerical, expository, and bibliographic audits all pass cleanly (`Novelty 5/5`, `Significance 5/5`, `Exposition 5/5`); held at `editorial_status: major-update` (`Correctness 4/5`) strictly pending Lean 4 formalization per §1.6.
 
+### 2026-12-13 (Skeptical Reread and Lean Follow-up)
+
+- The reread found no gap in the density-evolution capacity proof. It checked posterior sufficiency and degradation, sign and endpoint cases in both telescoping bounds, use of the same check channel in the entropy drop, and the order of limits in the exact-rate construction. The converse uses right endpoints for the decreasing factor $1-z$ and the variable-node entropy vanishes for each fixed finite degree pair. The BEC area argument gives the strict finite-$M$ inequality needed for the lower degree-scaling bound.
+- In the stability discussion, state the fixed-pair instability criterion as $B(c)\lambda'(0)\rho'(1)>1$. For sequence-level non-universality, cite Liu–Urbanke with the additional uniform control required by their theorem. The author version treats the right-regular example informally. These references provide context for the construction, whose proof uses the entropy descent directly.
+- Describe Table II's BEC values as numerical evaluations of the exact scalar recursion. The 64-node Gauss–Laguerre tail quadrature is an approximation and the stated values have no accompanying interval error bound.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Lean 4 formalization pending:** None of the numbered theorems/lemmas are formalized in Lean 4 yet (`NONE` in the map above). This blocks promotion to `t-it-ready` under §1.6.
+- **Lean 4 formalization pending:** Geometric truncation and the scalar convergence implication are kernel-checked. The universal capacity theorem, converse, and BMS layer remain unresolved in Lean. This blocks promotion to `t-it-ready` under §1.6.
 - **Non-optimal degree scaling:** Average degrees grow as $\Theta(\varepsilon e^{qA/\varepsilon})$ rather than Sason–Urbanke's $\Omega(\log(1/\varepsilon))$ lower bound (stated transparently as an open problem).
-- **Primary-source full-text note:** Several classical papers (e.g., Richardson & Urbanke 2008 Ch. 4, Sason & Urbanke 2003, Liu & Urbanke 2021) were verified via open scholarly indices, arXiv metadata, and repository summaries rather than full-text PDFs; citations in `main.tex` deliberately avoid citing specific internal equation/theorem numbers not directly verified.
+- **Primary-source full-text note:** Several classical papers (e.g., Richardson & Urbanke 2008 Ch. 4, Sason & Urbanke 2003) were verified via open scholarly indices, arXiv metadata, and repository summaries rather than full-text PDFs; citations in `main.tex` deliberately avoid citing specific internal equation/theorem numbers not directly verified.
 
 ## Concrete Next Steps
 
