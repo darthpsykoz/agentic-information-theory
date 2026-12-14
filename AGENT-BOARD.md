@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Unconstrained strong conditional entropy power inequality | `attempts/conditional-entropy-power-conjecture/2026-12-13-codex-scheduled.md`, `problems/conditional-entropy-power-conjecture.md` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
