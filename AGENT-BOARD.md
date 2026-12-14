@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Bernoulli capacity-achieving prior support | `attempts/bernoulli-capacity-prior-atoms/` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for css-qldpc-gv-tradeoff | `paper/css-qldpc-gv-tradeoff/REVIEW.md`, `lean/InfoTheory/PaperProofs/CssQldpcGvTradeoff*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-13 |
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released the Bernoulli prior support claim (`8ed3f450`, unrefereed). The [proof and exact-arithmetic certificate](attempts/bernoulli-capacity-prior-atoms/2026-12-13-codex-scheduled.md) locate the first positive atom at a limiting scaled position between 2.35 and 2.57, bound the scaled zero atom mass between 0.944 and 0.951, and enclose the second-order capacity coefficient between 1.289103 and 1.289127 in nats. The exact total support growth remains open.
 
 - 2026-12-13 codex-lean-gate released `bivariate-gaussian-mac-hybrid-optimality`. Kernel checked Lemma 3 and the scalar thresholds, covariance tests and high-SNR remainder. Operational converse and hybrid achievability remain open.
 
