@@ -52,13 +52,13 @@ Verdict of the drafting agent: none of these is fatal. Item 1 bears on the Signi
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-There is no Lean backing yet, and there is no frozen catalog statement for this problem. Verdicts: `CITED` means a published result used as a black box (exempt from local formalization per §1.6). `NUMERIC` means a finite computation certified in exact integer/rational arithmetic. `NONE` means the paper's own result, not yet formalized; these rows are the Lean work queue.
+The decomposition-regime calculation has Lean backing. There is no frozen catalog statement for this problem. Verdicts: `CITED` means a published result used as a black box (exempt from local formalization per §1.6). `NUMERIC` means a finite computation certified in exact integer/rational arithmetic. `NONE` means the paper's own result, not yet formalized; these rows are the Lean work queue.
 
 | Stated result in `main.tex` | Backing / evidence | Verdict |
 |---|---|---|
 | Proposition 1 (elementary properties of f and d; MN/(M+N) <= d <= min(M,N)) | — | `NONE` |
 | Theorem 1 (main: converse for H_c outside a proper algebraic set; a.e. achievability) | assembled from Lemmas 1-10, Props. 2-3, Thms. A-C | `NONE` |
-| Corollary 1 (Regime 2: d = MN/(M+N) when M/N+N/M <= K-1) | uses Prop. 3(2) | `NONE` (high-priority Lean target: elementary) |
+| Corollary 1 (Regime 2: d = MN/(M+N) when M/N+N/M <= K-1) | `InfoTheory.PaperProofs.MimoIcConstantDof.decompositionEnvelope` | `WEAKER` (the exact envelope and crossing follow from the explicit dimension-count premise. The geometric premise and the operational DoF identity remain pending.) |
 | Corollary 2 (K = 2 recovers Jafar-Fakhereddin) | — | `NONE` |
 | Corollary 3 (K = 3, 1 <= M,N <= 10: WGJ value a.e. without spatial extension) | `paper/mimo-ic-constant-dof/code/certify_hull.py --k3 10` (exact integer arithmetic; certified attainability mod 2^61-1); outer bound WGJ Lemma 1 | `NUMERIC` + `CITED` (+ Thm. 1, `NONE`) |
 | Corollary 4 (Pass 3: K = 4, 5, Regime 1, max(M,N) <= 20, plus the window gamma > (K-1)/(K(K-2)) with max(M,N) <= 60; sum DoF = K d^Quan without extensions) | `certify_hull.py --ly 20` (234 cases, 0 mismatches) and `--window 60` (20 cases, 0 mismatches), exact arithmetic; outer bound Liu-Yang Thm. 1 eq. (24b) (needed only for 6 cases; WSJ Lemma 4 gives the same there) | `NUMERIC` + `CITED` (+ Thm. 1, `NONE`) |
@@ -79,6 +79,10 @@ There is no Lean backing yet, and there is no frozen catalog statement for this 
 | Lemma 10 (Borel measurability of C_Σ and DoF), proof in App. D | — | `NONE` |
 | Proposition 3 (Jacobian criterion; dimension count; mod-p certificate) | — | `NONE` |
 | Remark 1 ((3,7,10) not reachable by time-shared single-shot linear schemes), Remark 2 (reciprocity, scale invariance observed) | labelled in the text as not formally verified | `COMPLIANT` |
+
+The module `InfoTheory.PaperProofs.MimoIcConstantDof` passed its build, kernel replay and standard-axiom guard. Its attainability predicate uses all cross-link arrays over the complex numbers and uniform transmit and receive subspace dimensions. It ignores the diagonal link entries. The hull ranges over the finite set of dimension pairs with weights zero on unattainable pairs, and the proof establishes the stated crossing as a maximum. The internal dimension-count implication of Proposition 3(2) enters as a hypothesis. No published result enters as a new conditional premise.
+
+The following counts describe the original ledger before the decomposition-regime proof.
 
 **Counts.**
 
