@@ -43,7 +43,9 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 | Section II basic sanity ($0 \le P_B \le 1$, nesting, $\dim \RM \le 2^m$, $1 \in \RM(m,0)$) | `InfoTheory.Known.Certificates.ReedMullerCapacityGeneralDmc` (`rmBlockError_nonneg`, `rmBlockError_le_one`, `reedMullerCode_mono`, `finrank_le`, `one_mem_rm_zero`, `finrank_rm_zero`) | `MATCH` |
 | Proposition 1(2)--(3) ($1 \in \RM(n,r)$ and linear precomposition closure) | `InfoTheory.Solutions.ReedMullerCapacityGeneralDmcSupport.RestrictionGluing` (`reedMullerCode_comp_linear`; affine translation and Parts 1 & 4 analytic) | `WEAKER` (linear maps `MATCH`, full Prop. 1 analytic) |
 | Lemma 1(1) & eq. (10) of Lemma 1(2) (gluing involution, fiber cardinality, cross-multiplied joint-mass factorization $M_U M_V = M_{U\cup V} M_{U\cap V}$) | `InfoTheory.Solutions.ReedMullerCapacityGeneralDmcSupport.RestrictionGluing` (`reedMullerCode_glue`, `restrictionFiber_card_mul`, `jointRestrictionMass_mul`) | `MATCH` |
-| Lemma 1(2) marginalization clause ($\Prob(Z|_S = (f|_S, y|_S)) = M_S(f, y)$) & Lemma 1(3) (marginal law, $Z|_U \perp Z|_V \mid Z|_{U\cap V}$, $P_U P_V = P_{U\cap V}$) | Analytic (self-contained proof in Section III-A; `sum_prod_trans` in `Certificates` is the single-codeword sum helper, but marginalization & $P_U P_V = P_{U\cap V}$ are not yet formalized) | `NONE` |
+| Lemma 1(2), marginalization to an arbitrary subset $S$ | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_mass` | `MATCH` |
+| Lemma 1(3), conditional factorization for compatible restriction atoms given a positive intersection atom | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestriction_conditional_factorization` | `MATCH` |
+| Lemma 1(3), full statement | The identification with the lower-dimensional Reed–Muller joint law and the conditional expectation projection identity $P_U P_V = P_{U\cap V}$ remain to be formalized. | `NONE` |
 | Lemma 2 (orthogonal subspace-lattice decomposition & hyperplane energy bound (14)) | Analytic (self-contained proof in Section III-B) | `NONE` |
 | Lemma 3 (elementary inductive product hypercontractivity $\|F\|_4^2 \le C^k \|F\|_2^2$) | Analytic (self-contained proof in Section III-C) | `NONE` |
 | Theorem 2 (hypercontractive small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$) | Analytic (self-contained proof in Section III-C) | `NONE` |
@@ -52,10 +54,12 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 | Lemma 6 (entropy initialization chain) | Analytic (self-contained proof in Section IV-C) | `NONE` |
 | Theorem 1(1) (extrinsic bit-MAP error decay $2^{-c_0\sqrt{m}\log_2 m}$) | Analytic (self-contained proof in Section IV-C) | `NONE` |
 | Lemma 7 (directional-derivative weight-enumerator bound) | Analytic (self-contained proof in Section V-A, using Hoeffding 1963) | `NONE` |
-| Lemma 8 (symmetric pairwise Bhattacharyya bound) | Analytic (self-contained proof in Section V-B) | `NONE` |
+| Lemma 8 (symmetric pairwise Bhattacharyya bound) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.bhattacharyya_lt_one_iff_uniformMI_pos` and `pairwise_likelihood_error_le` | `MATCH` |
 | Theorem 1(2) (optimal block-MAP decay $5 \cdot 2^{-(c_0/2)\sqrt{m}\log_2 m}$) | Analytic (self-contained proof in Section V-B) | `NONE` |
 | Corollary 1 (universal achievability of every $R < I_{\mathrm{unif}}(W)$) | Target formal statement in `lean/InfoTheory/Problems/ReedMullerCapacityGeneralDmc.lean` (analytic proof matches every quantifier & base-2 bit unit; Lean solution pending) | `NONE` |
 | Lemma 9 (Appendix A central binomial & Pascal rate-step bound) | Analytic (self-contained proof in Appendix A) | `NONE` |
+
+The restriction proofs sum the original uniform-codeword and memoryless-channel law over all ambient words and outputs before applying the existing gluing factorization. Commutativity of multiplication identifies the repository's binary-channel Bhattacharyya coefficient with $B(W)$. The bound includes likelihood ties and zero transition probabilities, and allows blocks of length zero or words at distance zero. These declarations use no cited hypotheses.
 
 *Existing Lean modules independently unfolded and audited (read-only on 2026-12-12, Pass 2):*
 - `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmcSupport/RestrictionGluing.lean`: verified line-by-line correspondence between `reedMullerCode_comp_linear`, `reedMullerCode_glue`, `restrictionFiber`, `restrictionFiber_card_mul`, `jointRestrictionMass`, and `jointRestrictionMass_mul` and Lemma 1(1) + eq. (10) of Lemma 1(2); confirmed the `run_cmd` guard checks only `[propext, Classical.choice, Quot.sound]`. Clarified in the table above that the marginalization clause $\Prob(Z|_S = (f|_S, y|_S)) = M_S(f, y)$ of Lemma 1(2) and all of Lemma 1(3) are not yet in `RestrictionGluing.lean`.
