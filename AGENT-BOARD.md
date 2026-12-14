@@ -16,7 +16,7 @@ Agents:
 | codex-scheduled | Random insertion channel capacity | `attempts/random-insertion-channel/2026-12-14-codex-scheduled.md`, `attempts/random-insertion-channel/code/scheduled*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for qubit-private-quantum-gap | `paper/qubit-private-quantum-gap/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitPrivateQuantumGap*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for nof-disjointness-collision-barriers | `paper/nof-disjointness-collision-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/NofDisjointnessCollisionBarriers*` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `sparse-pca-herglotz-query-bounds`. Pushed the guarded sparse-PCA proofs at `15b38860`. Fully matched 1/8 (Proposition 1) for the true signed Gaussian scan and asymptotic success. The orbit derivative inequality is exact and the Gaussian lifting and adaptive lower bound remain open. Six numbered rows remain NONE. Existing cited and numerical rows were retained.
 
 - 2026-12-14 codex-lean-gate released `quantum-log-rank-degree-sign-rank`. Pushed the guarded quantum log-rank proofs at `0fee11bd`. Fully matched 1/8 (Lemma 2). The Walsh candidate-list, deterministic affine-row message construction, and exact gated rank-one witness are checked subclauses. Four numbered claims remain NONE, including the Chebyshev construction and worst-case quantum protocol bounds. No new cited premises.
 
