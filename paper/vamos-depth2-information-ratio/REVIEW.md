@@ -31,15 +31,25 @@ tags: [secret-sharing, vamos-matroid, non-shannon-inequalities, copy-lemma, exac
 A skeptical referee could argue that: (i) the proofs are computer-assisted LP dual certificates rather than short closed-form hand derivations, (ii) the optimal ratios $\sigma(\Gamma_e)$ remain open in $[404/351, 4/3]$ and $[67/59, 4/3]$, and (iii) the manuscript could be formatted as a concise *IEEE T-IT* Correspondence/Note if compressed further. Rebuttal: every improvement on Vámos since Metcalf-Burton (2011) and Gürpınar–Romashchenko (2019) has been LP/copy-lemma based; our dual proofs are remarkably compact ($97$--$157$ Shannon inequalities, zero-dependency exact rational verification in $<0.1$s), accompanied by exact integer primal sharpness witnesses and a genuine structural mechanism (coupled split-pair depth-$2$ copying) that breaks hard depth-$1$ plateaus across both port orbits.
 
 ### Paper-to-Lean Verification Map (§1.6)
-| Manuscript Claim | Proof Method | Current Certification | Target Lean 4 Module |
-|---|---|---|---|
-| Lemma 1 (Multi-page copy lemma) | Analytic (conditional i.i.d. sampling) | Audited | Pending (Lean phase deferred) |
-| Lemma 2 (Symmetrized coupled extensions) | Analytic (group averaging) | Audited + verified in Python | Pending (Lean phase deferred) |
-| Theorem 1(a) ($\sigma(\Gamma_4) \ge 54/47$) | Exact rational dual certificate (97 UB, 109 EQ, den 47) | Pure-`Fraction` verified, 0 slack | Pending (Lean phase deferred) |
-| Theorem 1(b) ($\sigma(\Gamma_4) \ge 404/351$) | Exact rational dual certificate (144 UB, 138 EQ, den 702) | Pure-`Fraction` verified, 0 slack | Pending (Lean phase deferred) |
-| Theorem 2(a) ($\sigma(\Gamma_0) \ge 42/37$) | Exact rational dual certificate (145 UB, 136 EQ, den 37) | Pure-`Fraction` verified, 0 slack | Pending (Lean phase deferred) |
-| Theorem 2(b) ($\sigma(\Gamma_0) \ge 67/59$) | Exact rational dual certificate (157 UB: 154 Shannon + 3 cap; 125 EQ; den 118) | Pure-`Fraction` verified, 0 slack | Pending (Lean phase deferred) |
-| Proposition 1 (Exact primal sharpness) | Exact integer primal witnesses ($q = 2, 12, 8, 24$) | Exact integer verified | Pending (Lean phase deferred) |
+
+Declarations are in `InfoTheory.PaperProofs.VamosDepth2InformationRatio`.
+
+| Manuscript claim | Lean declaration | Verdict and scope |
+|---|---|---|
+| Lemma 1 (Multi-page copy lemma) | `multiPageCopy_lemma` | MATCH. The finite conditional product law has the required single-page marginals, page exchangeability, elemental Shannon inequalities and entropy identity for every selection of pages and composite subtuples. |
+| Lemma 2 (Symmetrized coupled extensions) | — | NONE. The arbitrary-system claim has the counterexample below. For the intended LP constraint families, the required simultaneous symmetry and feasibility proof remains open in Lean. |
+| Theorem 1(a) ($\sigma(\Gamma_4) \ge 54/47$) | `lower_twoPure` | WEAKER. The pure depth-2 relaxation satisfies the exact dual bound $54/47$. |
+| Theorem 1(b) ($\sigma(\Gamma_4) \ge 404/351$) | `lower_twoCoupled` | WEAKER. The coupled three-page relaxation satisfies the exact dual bound $404/351$. |
+| Theorem 2(a) ($\sigma(\Gamma_0) \ge 42/37$) | `lower_threeThree` | WEAKER. The coupled three-page relaxation satisfies the exact dual bound $42/37$. |
+| Theorem 2(b) ($\sigma(\Gamma_0) \ge 67/59$) | `lower_threeFour` | WEAKER. The coupled four-page relaxation satisfies the exact dual bound $67/59$. |
+| Proposition 1 (Exact primal sharpness) | — | NUMERIC. A scratch run of the existing generator reproduced all four exact integer feasibility checks at scales $2,12,8,24$. Label this finite computation explicitly as numerically proved in the manuscript (§1.6). |
+
+Whole numbered unconditional MATCH coverage is 1/5 (20%). The targeted entry build passed its axiom guard, and the entry and all eight support modules passed independent kernel replay. The four dual checks regenerate the tagged LP rows, verify admissibility and nonnegative inequality weights, and verify every objective coefficient and the dual constant in the kernel. The pure-Fraction verifier independently accepted all four archived certificates. `normalized_port_base` proves that an actual finite perfect scheme for either representative port yields the normalized base entropy constraints, with the share-cap parameter and the rank-based secrecy equations. The operational bounds still require the structured, symmetrized auxiliary extensions of those base entropies and transport to the dealer orbits. No CITED hypotheses are used.
+
+### Corrections identified during Lean formalization
+
+1. **Section I characterization of the 4-sets.** For dealer $0$, the coalition $\{2,3,4,5\}$ contains none of the listed minimal triples and has rank $3$. Adding dealer $0$ raises its rank to $4$. For dealer $4$, the coalition $\{0,1,2,3\}$ behaves the same way. Both therefore remain forbidden under the rank definition, as checked by `rankThree_forbidden_examples`. Change the informal description to qualify the remaining 4-sets of rank $4$. The rank definition and LP certificates already use the correct test.
+2. **Lemma 2 arbitrary-system quantifier.** Take dealer $0$ with depth-1 spine $(2,3,6,7)$ and page $((01),4,5)$. Start with a finite perfect scheme of secret entropy $H>0$. Append mutually independent $L$-bit strings $U_i$ to shares $i=4,5,6,7$, and append all four strings to each of shares $2$ and $3$. These auxiliary strings are independent of the original scheme, so qualified and forbidden sets remain as prescribed. The dealer stabilizer preserves the set $\{2,3\}$, hence the spine determines every auxiliary string under every relabeling. Conditional copying then reproduces those strings in each page. The entropy of $U=\{4^{(1)},4^{(2)}\}$ gains $L$ and that of $V=\{4^{(1)},5^{(2)}\}$ gains $2L$, because distinct labels carry distinct strings. If $K$ bounds the absolute old entropy difference over the finite stabilizer, choose $L>K+H$ in the same entropy units. The single linear row $h_{\mathrm{d1}}(V)-h_{\mathrm{d1}}(U)\ge1$ then holds for every normalized relabeled coupled extension. The permitted swap of labels $4,5$ on page 2 interchanges $U,V$, so the asserted invariant extension cannot satisfy the row. Restrict the lemma to the structured share-cap, Shannon, secrecy, single-page marginal and conditional-independence rows. Their preservation is the property used in the main theorem proofs.
 
 ---
 
