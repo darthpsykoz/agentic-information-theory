@@ -16,7 +16,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for single-duplication-sticky-capacity | `paper/single-duplication-sticky-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/SingleDuplicationStickyCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for phase-retrieval-lattice-converse | `paper/phase-retrieval-lattice-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/PhaseRetrievalLatticeConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-parity-blackboard-thresholds | `paper/sparse-parity-blackboard-thresholds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseParityBlackboardThresholds*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for ldp-independence-interactivity | `paper/ldp-independence-interactivity/REVIEW.md`, `lean/InfoTheory/PaperProofs/LdpIndependenceInteractivity*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for sample-compression-side-bits | `paper/sample-compression-side-bits/REVIEW.md`, `lean/InfoTheory/PaperProofs/SampleCompressionSideBits*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `ldp-independence-interactivity`. Kernel-checked the full binary variational curve and its attaining law, plus the binary feasibility boundary. The adaptive testing converse and higher alphabet comparisons remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `lattice-quantizer-slice-cap`. Kernel-checked the radial integral and full strict shell sign pattern, the per-coset doubled-distance and expected bounds, and the two-crossing slice moment comparison. The facet assembly and capacity asymptotics remain open in Lean.
 
