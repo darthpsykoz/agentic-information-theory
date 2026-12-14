@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.CapacityGap
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.BlockedRank
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Schlafli
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Typewriter

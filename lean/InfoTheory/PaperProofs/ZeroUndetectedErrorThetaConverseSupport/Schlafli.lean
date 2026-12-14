@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.CapacityGap
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ScalarRank
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RankFlags
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
@@ -160,26 +161,21 @@ claim for the noisy Schläfli complement. -/
 theorem noisySchlafli_zeroError_codeSize (n M : ℕ) :
     (∃ (enc : Fin M → Fin n → Fin 27) (dec : (Fin n → Fin 27) → Option (Fin M)),
       ∀ m y, 0 < (noisySchlafli.power n).trans (enc m) y → dec y = some m) ↔ M ≤ 1 := by
-  classical
-  constructor
-  · rintro ⟨enc, dec, hc⟩
-    by_contra! hM
-    let a : Fin M := ⟨0, by omega⟩
-    let b : Fin M := ⟨1, by omega⟩
-    obtain ⟨y, hy⟩ := Classical.axiomOfChoice (fun i : Fin n =>
-      schlafli_closed_neighborhoods_intersect (enc a i) (enc b i))
-    have hs (x z : Fin 27) :
-        0 < noisySchlafli.trans x z ↔ x = z ∨ schlafliAdj x z = true :=
-      positive_graphNoise_iff schlafliComplement 10 schlafli_regular (by decide) (1/200)
-        (by norm_num) (by norm_num) x z
-    have ha := hc a y ((power_trans_pos_iff _ _ _).mpr fun i => (hs _ _).mpr (hy i).1)
-    have hb := hc b y ((power_trans_pos_iff _ _ _).mpr fun i => (hs _ _).mpr (hy i).2)
-    exact (by decide : (0 : ℕ) ≠ 1) (congrArg Fin.val (Option.some.inj (ha.symm.trans hb)))
-  · intro hM
-    haveI : Subsingleton (Fin M) := ⟨fun a b => Fin.ext (by omega)⟩
-    refine ⟨fun _ _ => 0, fun _ => if h : Nonempty (Fin M) then some (Classical.choice h) else none,
-      fun m y _ => ?_⟩
-    rw [dif_pos ⟨m⟩, Subsingleton.elim (Classical.choice ⟨m⟩) m]
+  refine graphNoise_zeroError_codeSize schlafliComplement 10 schlafli_regular
+    (by decide) (by norm_num) (by norm_num) ?_ n M
+  intro x y
+  by_cases hxy : x = y
+  · exact Or.inl hxy
+  · by_cases h : schlafliComplement.Adj x y
+    · exact Or.inr (Or.inl h)
+    · obtain ⟨z, hx, hy⟩ := schlafli_closed_neighborhoods_intersect x y
+      rcases hx with rfl | hx
+      · rcases hy with he | hy
+        · exact (hxy he.symm).elim
+        · exact (h (schlafliComplement.adj_symm hy)).elim
+      · rcases hy with rfl | hy
+        · exact (h hx).elim
+        · exact Or.inr (Or.inr ⟨z,hx,hy⟩)
 
 /-- An exact dual lower bound for the noisy Schläfli complement. -/
 theorem noisySchlafli_theta_ge :

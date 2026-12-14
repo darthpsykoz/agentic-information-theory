@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.CapacityGap
 import InfoTheory.PaperProofs.HaemersQuantumFunctionalBarrierSupport.CycleLower
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Pentagon
 import InfoTheory.PaperProofs.HaemersQuantumFunctionalBarrierSupport.CycleTheta
@@ -701,37 +702,10 @@ private theorem cycle_linear_lt_entropy {N T ε : ℝ}
     (hN : 0 < N) (hT : 0 < T) (hTN : T < N) (hε : 0 < ε)
     (hsmall : ε < 1-T/N) :
     (1-ε)*log2 T + ε*log2 ((N-T)/2) < log2 N - binaryEntropy ε - ε := by
-  have hq : 0 < 1-T/N := sub_pos.mpr ((div_lt_one hN).mpr hTN)
-  have hq' : 0 < T/N := div_pos hT hN
-  have hε' : 0 < 1-ε := by linarith
-  let P : ProbDist Bool := ⟨fun x => if x then ε else 1-ε,
-    fun x => by cases x; exact hε'.le; exact hε.le, by simp⟩
-  let Q : ProbDist Bool := ⟨fun x => if x then 1-T/N else T/N,
-    fun x => by cases x; exact hq'.le; exact hq.le, by simp⟩
-  have hac : AbsCont P Q := by
-    intro x hx
-    cases x
-    · exact (hq'.ne' hx).elim
-    · exact (hq.ne' hx).elim
-  have hpos : 0 < klDivergence P Q := by
-    by_contra! h
-    have he := (Bridge.klDivergence_eq_zero_iff P Q hac).mp
-      (le_antisymm h (Bridge.klDivergence_nonneg P Q hac))
-    exact hsmall.ne (congrArg (fun D : ProbDist Bool => D.pmf true) he)
-  have hdiff : klDivergence P Q =
-      (log2 N - binaryEntropy ε - ε) - ((1-ε)*log2 T + ε*log2 ((N-T)/2)) := by
-    unfold klDivergence
-    simp only [P,Q,Fintype.sum_bool,ite_true,Bool.false_eq_true,ite_false,
-      if_neg hε.not_ge,if_neg hε'.not_ge, binaryEntropy,negPLogP,log2]
-    rw [show 1-T/N = (N-T)/N by field_simp [hN.ne'],
-      Real.log_div hε.ne' (div_pos (sub_pos.mpr hTN) hN).ne',
-      Real.log_div hε'.ne' hq'.ne', Real.log_div (sub_pos.mpr hTN).ne' hN.ne',
-      Real.log_div hT.ne' hN.ne',
-      Real.log_div (sub_pos.mpr hTN).ne' (by norm_num : (2 : ℝ) ≠ 0)]
-    field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
-    ring
-  rw [hdiff] at hpos
-  exact sub_pos.mp hpos
+  have hε₁ : ε < 1 := by linarith [div_pos hT hN]
+  have hlog : log2 2 = 1 := div_self (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
+  simpa only [hlog, mul_one] using
+    regularGraphNoise_linear_lt_capacity_expression hN hT hTN two_pos hε hε₁ hsmall.ne
 
 /-- The theta bound strictly improves on the output-set refinement bound
 throughout the low branch, including noise levels above one half. -/
