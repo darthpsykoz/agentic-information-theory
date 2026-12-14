@@ -86,12 +86,20 @@ and corresponding receiver output alphabet. -/
 noncomputable def moreCapableDefect {X Y₁ Y₂ : Type*} [Fintype X] [Fintype Y₁] [Fintype Y₂]
     (W₁ : DMC X Y₁) (W₂ : DMC X Y₂) : ℝ := sInf (moreCapableCosts W₁ W₂)
 
+/-- Each pair's cost in the directional more-capable defect is nonnegative. -/
+theorem moreCapable_pair_cost_nonneg {X Y₁ Y₂ : Type*}
+    [Fintype X] [Fintype Y₁] [Fintype Y₂] [Nonempty X]
+    (W₁ V₁ : DMC X Y₁) (W₂ V₂ : DMC X Y₂) :
+    0 ≤ fanoModulus (Fintype.card Y₁) (channelTVDistance W₁ V₁) +
+      fanoModulus (Fintype.card Y₂) (channelTVDistance W₂ V₂) :=
+  add_nonneg (fanoModulus_nonneg _ (channelTVDistance_nonneg W₁ V₁))
+    (fanoModulus_nonneg _ (channelTVDistance_nonneg W₂ V₂))
+
 private theorem moreCapableCosts_nonneg {X Y₁ Y₂ : Type*}
     [Fintype X] [Fintype Y₁] [Fintype Y₂] [Nonempty X]
     {W₁ : DMC X Y₁} {W₂ : DMC X Y₂} {d : ℝ} (hd : d ∈ moreCapableCosts W₁ W₂) : 0 ≤ d := by
   obtain ⟨V₁, V₂, _, rfl⟩ := hd
-  exact add_nonneg (fanoModulus_nonneg _ (channelTVDistance_nonneg W₁ V₁))
-    (fanoModulus_nonneg _ (channelTVDistance_nonneg W₂ V₂))
+  exact moreCapable_pair_cost_nonneg W₁ V₁ W₂ V₂
 
 private theorem moreCapableDefect_le {X Y₁ Y₂ : Type*} [Fintype X] [Fintype Y₁] [Fintype Y₂]
     [Nonempty X] (W₁ V₁ : DMC X Y₁) (W₂ V₂ : DMC X Y₂) (h : MoreCapable V₁ V₂) :

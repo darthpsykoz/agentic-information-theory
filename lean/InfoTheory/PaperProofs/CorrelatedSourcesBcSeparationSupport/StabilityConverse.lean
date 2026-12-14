@@ -287,7 +287,8 @@ theorem jscc_moreCapable_joint_entropy_cut_fano [Nonempty U] [Nonempty V]
   obtain ⟨hf₁, hf₂⟩ := jscc_decoding_entropy_bounds P W enc dec₁ dec₂ hε
   nlinarith [jscc_moreCapable_joint_entropy_cut P W V₁ V₂ h enc]
 
-private theorem rate_le_of_floor_bound {ρ H B F : ℝ} (hρ : 0 ≤ ρ) (hH : 0 < H) (hF : 0 ≤ F)
+/-- Remove the floor and a vanishing linear error from a uniformly bounded sequence of code rates. -/
+theorem rate_le_of_floor_bound {ρ H B F : ℝ} (hρ : 0 ≤ ρ) (hH : 0 < H) (hF : 0 ≤ F)
     (h : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N,
       (Nat.floor (ρ * n) : ℝ) * H ≤ n * B + 2 + (Nat.floor (ρ * n) : ℝ) * ε * F) :
     ρ * H ≤ B := by
@@ -314,7 +315,8 @@ private theorem rate_le_of_floor_bound {ρ H B F : ℝ} (hρ : 0 ≤ ρ) (hH : 0
   dsimp only [gap] at hn'
   nlinarith
 
-private theorem logCardNonnegative (A : Type*) [Fintype A] [Nonempty A] :
+/-- The logarithmic size of a nonempty finite alphabet is nonnegative. -/
+theorem logCardNonnegative (A : Type*) [Fintype A] [Nonempty A] :
     0 ≤ log2 (Fintype.card A : ℝ) :=
   div_nonneg (Real.log_nonneg (by exact_mod_cast (Fintype.card_pos (α := A))))
     (Real.log_nonneg (by norm_num))
@@ -350,7 +352,8 @@ theorem transmissibleRate_mul_entropy_le_moreCapable_capacity [Nonempty U] [None
   dsimp only [B,Δ] at hbulk
   linarith only [hbulk]
 
-private theorem zero_transmissible [Nonempty X] (P : ProbDist (U × V))
+/-- Zero source symbols can be transmitted with zero error. -/
+theorem zero_transmissible [Nonempty X] (P : ProbDist (U × V))
     (W : BroadcastChannel X Y₁ Y₂) : IsBcTransmissibleAtRatio P W 0 := by
   refine ⟨le_rfl, fun ε hε => ⟨0, fun n _ => ?_⟩⟩
   have hk : Nat.floor ((0 : ℝ) * n) = 0 := by simp
@@ -405,6 +408,20 @@ private theorem exists_moreCapable_approximation [Nonempty X] (W₁ : DMC X Y₁
   rw [hzero]
   exact mutualInfo_nonneg (W₁.joint Q)
 
+/-- Any uniform lower bound on the costs of approximating pairs also bounds the
+infimum, since a pair with constant second output is always available. -/
+theorem le_moreCapableDefect_of_le_cost [Nonempty X] (W₁ : DMC X Y₁) (W₂ : DMC X Y₂) {d : ℝ}
+    (h : ∀ (V₁ : DMC X Y₁) (V₂ : DMC X Y₂), MoreCapable V₁ V₂ →
+      d ≤ fanoModulus (Fintype.card Y₁) (channelTVDistance W₁ V₁) +
+        fanoModulus (Fintype.card Y₂) (channelTVDistance W₂ V₂)) :
+    d ≤ moreCapableDefect W₁ W₂ := by
+  unfold moreCapableDefect
+  refine le_csInf ?_ ?_
+  · obtain ⟨V₂,hV₂⟩ := exists_moreCapable_approximation W₁ W₂
+    exact ⟨_,W₁,V₂,hV₂,rfl⟩
+  · rintro _ ⟨V₁,V₂,hm,rfl⟩
+    exact h V₁ V₂ hm
+
 /-- Taking the infimum over the actual same-alphabet approximants gives a
 capacity-based operational upper bound with the directional defect. -/
 theorem optimalBcTransmissionRatio_le_capacity_add_defect [Nonempty X] [Nonempty U] [Nonempty V]
@@ -414,14 +431,10 @@ theorem optimalBcTransmissionRatio_le_capacity_add_defect [Nonempty X] [Nonempty
   apply (le_div_iff₀ hH).mpr
   have hdef : optimalBcTransmissionRatio P W * shannonEntropy P - (marginalFst W).capacity ≤
       moreCapableDefect (marginalFst W) (marginalSnd W) := by
-    unfold moreCapableDefect
-    refine le_csInf ?_ ?_
-    · obtain ⟨V₂,h⟩ := exists_moreCapable_approximation (marginalFst W) (marginalSnd W)
-      exact ⟨_, marginalFst W, V₂, h, rfl⟩
-    · intro d hd
-      obtain ⟨V₁,V₂,h,rfl⟩ := hd
-      have hb := (le_div_iff₀ hH).mp (optimalBcTransmissionRatio_le_moreCapable_capacity P W V₁ V₂ h hH)
-      linarith only [hb]
+    apply le_moreCapableDefect_of_le_cost
+    intro V₁ V₂ h
+    have hb := (le_div_iff₀ hH).mp (optimalBcTransmissionRatio_le_moreCapable_capacity P W V₁ V₂ h hH)
+    linarith only [hb]
   linarith only [hdef]
 
 end FiniteBlock
