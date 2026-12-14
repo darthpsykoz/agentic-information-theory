@@ -256,11 +256,11 @@ private theorem exists_supporting_slope {M x : ℝ} {f : ℝ → ℝ}
     rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hxz)] at hs
     linarith
 
-private theorem abscissa_in_interval {M N : ℕ} (p : DimensionPair M N) :
+theorem abscissa_in_interval {M N : ℕ} (p : DimensionPair M N) :
     (p.1.val : ℝ) ∈ Set.Icc 0 (M : ℝ) :=
   ⟨by positivity, by exact_mod_cast Nat.le_of_lt_succ p.1.isLt⟩
 
-private theorem envelope_le_attainable {K M N : ℕ} (hM : 0 < M) {p : DimensionPair M N}
+theorem envelope_le_attainable {K M N : ℕ} (hM : 0 < M) {p : DimensionPair M N}
     (hp : Attainable K M N p) : envelope K M N p.1.val ≤ p.2.val :=
   (envelope_isLeast hM (abscissa_in_interval p)).2
     (by simpa using mix_weights hp hp (t := 0) le_rfl zero_le_one)

@@ -1,8 +1,8 @@
-import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeBasics
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.HullFlag
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Tactic.FieldSimp
 
-/-! The decomposition-regime envelope for the constant symmetric MIMO interference channel. -/
+/-! The alignment envelope and hull flag for the constant symmetric MIMO interference channel. -/
 
 open scoped BigOperators
 open Module
@@ -127,7 +127,13 @@ run_cmd do
   for result in #[``attainable_fullReceive, ``attainable_fullTransmit_iff, ``attainableEndpoints,
       ``envelope_minimum, ``envelope_convex, ``envelope_monotone_endpoints,
       ``envelope_piecewise_linear, ``envelope_vertices_attainable, ``envelope_crossing_bounds,
-      ``decompositionEnvelope] do
+      ``decompositionEnvelope, ``abscissa_in_interval, ``envelope_le_attainable,
+      ``Configuration.interference_le, ``Configuration.functional_modular,
+      ``Configuration.minimizes_receive, ``Configuration.minimizes_nested,
+      ``Configuration.exists_largest_minimizer, ``Configuration.universalTuples_of_not_mem_exceptional,
+      ``Configuration.largest_minimizer_uniform, ``Configuration.uniform_minimizes_of_support,
+      ``Configuration.exists_minimizer_of_strict_support, ``Configuration.hull_flag_of_support,
+      ``Configuration.hull_flag] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
