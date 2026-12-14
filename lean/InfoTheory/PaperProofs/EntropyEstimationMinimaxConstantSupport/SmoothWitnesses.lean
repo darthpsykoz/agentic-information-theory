@@ -679,6 +679,122 @@ theorem planarWitnessConvolution_fourier_support (σ : SignedMeasure ℂ) (κ : 
     exact hξ (by rw [planarWitnessConvolution_fourier, hband ξ h, mul_zero])
   exact ⟨hb,hB⟩
 
+/-- The pushforward of the smoothing kernel by spatial dilation. -/
+noncomputable def planarWitnessScaleKernel (κ : Measure ℂ) (δ : ℝ) : Measure ℂ :=
+  κ.map (fun z => δ • z)
+
+instance (κ : Measure ℂ) [IsProbabilityMeasure κ] (δ : ℝ) :
+    IsProbabilityMeasure (planarWitnessScaleKernel κ δ) := by
+  unfold planarWitnessScaleKernel
+  infer_instance
+
+/-- Spatial scaling preserves centering and multiplies the kernel's second
+moment by the square of the scale. -/
+theorem planarWitnessScaleKernel_moments (κ : Measure ℂ) (δ : ℝ)
+    (hκ : Integrable (fun z : ℂ => ‖z‖^2) κ) (hk : ∫ z, z ∂κ = 0) :
+    (∫ z, z ∂planarWitnessScaleKernel κ δ) = 0 ∧
+      Integrable (fun z : ℂ => ‖z‖^2) (planarWitnessScaleKernel κ δ) ∧
+      (∫ z, ‖z‖^2 ∂planarWitnessScaleKernel κ δ) = δ^2 * ∫ z, ‖z‖^2 ∂κ := by
+  have hm : Measurable (fun z : ℂ => δ • z) := by fun_prop
+  have he (z : ℂ) : ‖δ • z‖^2 = δ^2 * ‖z‖^2 := by rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+  have hId : Continuous (fun z : ℂ => z) := continuous_id
+  have hNorm : Continuous (fun z : ℂ => ‖z‖^2) := continuous_norm.pow 2
+  unfold planarWitnessScaleKernel
+  refine ⟨?_,?_,?_⟩
+  · rw [integral_map hm.aemeasurable hId.aestronglyMeasurable, integral_smul, hk, smul_zero]
+  · apply (integrable_map_measure hNorm.aestronglyMeasurable hm.aemeasurable).mpr
+    change Integrable (fun z : ℂ => ‖δ • z‖^2) κ
+    simpa only [he] using hκ.const_mul (δ^2)
+  · rw [integral_map hm.aemeasurable hNorm.aestronglyMeasurable]
+    simp_rw [he]
+    rw [integral_const_mul]
+
+/-- The variation cost of the scaled centered convolution is at most
+δ² times the kernel second moment times the original variation mass. -/
+theorem planarWitnessConvolution_scaled_secondMoment_le (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsProbabilityMeasure κ] (δ : ℝ) (hσ : Integrable (fun z : ℂ => ‖z‖^2) σ.totalVariation)
+    (hκ : Integrable (fun z : ℂ => ‖z‖^2) κ) (hk : ∫ z, z ∂κ = 0) :
+    (∫ z, ‖z‖^2 ∂(planarWitnessConvolution σ (planarWitnessScaleKernel κ δ)).totalVariation) ≤
+      (∫ z, ‖z‖^2 ∂σ.totalVariation) +
+        δ^2 * (∫ z, ‖z‖^2 ∂κ) * σ.totalVariation.real univ := by
+  obtain ⟨h₁,h₂,h₃⟩ := planarWitnessScaleKernel_moments κ δ hκ hk
+  have h := (planarWitnessConvolution_secondMoment_le σ (planarWitnessScaleKernel κ δ) hσ h₂ h₁).2
+  rw [h₃] at h
+  linarith
+
+private theorem planarWitnessConvolutionMeasure_scale_test (μ κ : Measure ℂ)
+    [IsFiniteMeasure μ] [IsProbabilityMeasure κ] (δ : ℝ)
+    {f : ℂ → ℝ} (hf : Measurable f) :
+    (∫ z, f z ∂planarWitnessConvolutionMeasure μ (planarWitnessScaleKernel κ δ)) =
+      ∫ p : ℂ × ℂ, f (p.1+δ • p.2) ∂μ.prod κ := by
+  have hm : Measurable (fun z : ℂ => δ • z) := by fun_prop
+  have ha : Measurable (fun p : ℂ × ℂ => p.1+p.2) := by fun_prop
+  unfold planarWitnessConvolutionMeasure planarWitnessScaleKernel
+  have hmap := Measure.map_prod_map μ κ (measurable_id : Measurable (id : ℂ → ℂ)) hm
+  rw [Measure.map_id] at hmap
+  rw [hmap, Measure.map_map ha (measurable_id.prodMap hm)]
+  exact integral_map (ha.comp (measurable_id.prodMap hm)).aemeasurable hf.aestronglyMeasurable
+
+private theorem planarWitnessConvolutionMeasure_scale_tendsto (μ κ : Measure ℂ)
+    [IsFiniteMeasure μ] [IsProbabilityMeasure κ]
+    {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0)) {f : ℂ → ℝ} (hf : Continuous f)
+    {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C) :
+    Tendsto (fun n => ∫ z, f z ∂planarWitnessConvolutionMeasure μ (planarWitnessScaleKernel κ (δ n)))
+      atTop (𝓝 (∫ z, f z ∂μ)) := by
+  simp_rw [planarWitnessConvolutionMeasure_scale_test μ κ _ hf.measurable]
+  have hF : Tendsto (fun n => ∫ p : ℂ × ℂ, f (p.1 + δ n • p.2) ∂μ.prod κ)
+      atTop (𝓝 (∫ p : ℂ × ℂ, f p.1 ∂μ.prod κ)) := by
+    apply tendsto_integral_of_dominated_convergence (fun _ => C)
+    · intro n
+      apply Continuous.aestronglyMeasurable
+      exact hf.comp (by fun_prop)
+    · exact integrable_const _
+    · exact fun n => Filter.Eventually.of_forall fun p => hC _
+    · exact Filter.Eventually.of_forall fun p => by
+        have hp : Tendsto (fun n => p.1 + δ n • p.2) atTop (𝓝 p.1) := by
+          have hprod : Tendsto (fun n : ℕ => δ n • p.2) atTop (𝓝 ((0 : ℝ) • p.2)) :=
+            hδ.smul (tendsto_const_nhds (x := p.2))
+          simpa only [zero_smul, add_zero] using (tendsto_const_nhds (x := p.1)).add hprod
+        exact (hf.tendsto p.1).comp hp
+  have he : (∫ p : ℂ × ℂ, f p.1 ∂μ.prod κ) = ∫ z, f z ∂μ := by
+    rw [← integral_map measurable_fst.aemeasurable hf.aestronglyMeasurable,
+      Measure.map_fst_prod, measure_univ, one_smul]
+  rwa [he] at hF
+
+private theorem planarWitness_signedBoundedIntegrable (σ : SignedMeasure ℂ)
+    {f : ℂ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C) : σ.Integrable f := by
+  rw [VectorMeasure.Integrable, ← SignedMeasure.totalVariation_eq_variation σ]
+  exact (integrable_const C).mono' hf.aestronglyMeasurable (Filter.Eventually.of_forall hC)
+
+/-- As the scale tends to zero, the convolution converges against each bounded
+continuous test in the actual signed measure pairing. -/
+theorem planarWitnessConvolution_scaled_pairing_tendsto (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsProbabilityMeasure κ] {δ : ℕ → ℝ} (hδ : Tendsto δ atTop (𝓝 0))
+    {f : ℂ → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C) :
+    Tendsto (fun n => ∫ᵛ x, f x ∂<•planarWitnessConvolution σ (planarWitnessScaleKernel κ (δ n)))
+      atTop (𝓝 (∫ᵛ x, f x ∂<•σ)) := by
+  let p := σ.toJordanDecomposition.posPart
+  let q := σ.toJordanDecomposition.negPart
+  have hgoal : (∫ᵛ x, f x ∂<•σ) = (∫ z, f z ∂p) - ∫ z, f z ∂q := by
+    conv_lhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition σ]
+    change (∫ᵛ x, f x ∂<•(p.toSignedMeasure - q.toSignedMeasure)) = _
+    rw [VectorMeasure.integral_sub_vectorMeasure
+      (planarWitness_signedBoundedIntegrable _ hf.measurable hC)
+      (planarWitness_signedBoundedIntegrable _ hf.measurable hC),
+      VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
+  have he (n : ℕ) :
+      (∫ᵛ x, f x ∂<•planarWitnessConvolution σ (planarWitnessScaleKernel κ (δ n))) =
+        (∫ z, f z ∂planarWitnessConvolutionMeasure p (planarWitnessScaleKernel κ (δ n))) -
+          ∫ z, f z ∂planarWitnessConvolutionMeasure q (planarWitnessScaleKernel κ (δ n)) := by
+    unfold planarWitnessConvolution
+    rw [VectorMeasure.integral_sub_vectorMeasure
+      (planarWitness_signedBoundedIntegrable _ hf.measurable hC)
+      (planarWitness_signedBoundedIntegrable _ hf.measurable hC),
+      VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
+  simp_rw [he, hgoal]
+  exact (planarWitnessConvolutionMeasure_scale_tendsto p κ hδ hf hC).sub
+    (planarWitnessConvolutionMeasure_scale_tendsto q κ hδ hf hC)
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -692,7 +808,9 @@ run_cmd do
       ``planarWitnessConvolutionMeasure, ``planarWitnessConvolution, ``planarWitnessConvolution_variation_le,
       ``planarWitnessConvolution_mass_le, ``planarWitnessConvolution_secondMoment_le,
       ``planarWitnessFourier, ``planarWitnessFourier_radialWitnessLift,
-      ``planarWitnessConvolution_fourier, ``planarWitnessConvolution_fourier_support] do
+      ``planarWitnessConvolution_fourier, ``planarWitnessConvolution_fourier_support,
+      ``planarWitnessScaleKernel, ``planarWitnessScaleKernel_moments,
+      ``planarWitnessConvolution_scaled_secondMoment_le, ``planarWitnessConvolution_scaled_pairing_tendsto] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
