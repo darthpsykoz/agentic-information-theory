@@ -1,0 +1,724 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Schur-Square Classification, Sharp Length Thresholds, and Elliptic Rigidity of Long Non-GRS MDS Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={MDS codes, generalized Reed-Solomon codes, Schur product, elliptic codes, finite projective geometry, rational normal curves}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\GRS}{\mathrm{GRS}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\rk}{\operatorname{rank}}
+
+\title{Schur-Square Classification, Sharp Length Thresholds, and Elliptic Rigidity of Long Non-GRS MDS Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the computational verifications and explicit
+threshold checks are validated by exact finite-field arithmetic and cross-checked by independent
+agents, while machine-checked Lean~4 formalization of the algebraic-geometric proofs is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/non-grs-mds-schur-classification.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Schur-Square Classification of Long Non-GRS MDS Codes}{Schur-Square Classification of Long Non-GRS MDS Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Over an odd prime-power field $\F_q$, generalized Reed--Solomon (GRS) codes of length $n \ge 2k+3$ are characterized by attaining the minimal Schur-square dimension $h(C) = 2k-1$. This paper investigates the structure and maximum length of long non-GRS $[n,k]_q$ MDS codes at the next two strata $h(C) = 2k$ and $h(C) = 2k+1$, strictly separating completely unconditional theorems from results conditional on recent restricted-sumset, quadratic-hull, and deep-hole preprints. Unconditionally, we prove a secant-avoidance projection lemma for rational normal subarcs, determine the exact maximum even elliptic group order $2M(q)$ over odd $q = p^m$ via Waterhouse's trace theorem—correcting a one-unit odd-degree obstruction in recent elliptic-code length formulas—establish an exact-size monotone coupling lemma for restricted triple sums, construct non-GRS $[(q+5)/2,k]_q$ MDS codes with $h(C)=2k$ and hull $R_{k-1} \cup \ell$ for every $k \ge 4$ and odd $q \ge 4k+1$, and prove a structural dichotomy at $h(C)=2k+1$ separating $k=4$ (unique quadric surfaces) from $k \ge 5$ (no nondegenerate surfaces, degree at most $k+1$ and genus at most two for general-position integral hulls, and a genus-two index-two coset obstruction for $q \ge 37$). Combining secant-avoidance projection with singular plane-cubic group laws yields a deep-hole-free $k=4$ classification ($q \ge 205$), a deep-hole-free length-$(q+1)$ lower bound $h \ge 2d+1$ ($q \ge 307$), and exact maximum length $M(q)$ for $4 \le k \le \lfloor\sqrt{q}\rfloor$ ($q \ge 289$), while sharpening general-$k$ thresholds from $q \ge 10^6$ down to $q \ge 3415$ and $q \ge 24583$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Maximum distance separable (MDS) codes, generalized Reed--Solomon codes, Schur product, elliptic codes, rational normal curves, arcs in finite projective spaces.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{linear} $[n,k,d]_q$ code $C \subseteq \F_q^n$ is maximum distance separable (MDS) if it attains the Singleton bound $d = n - k + 1$. Geometrically, an $[n,k]_q$ MDS code with $k \ge 2$ corresponds, up to monomial equivalence, to an $n$-arc in the projective space $\PG(k-1,q)$: a set of $n$ points such that every $k$ are in general linear position. The canonical examples are generalized Reed--Solomon (GRS) codes, whose columns lie on a rational normal curve $R_{k-1} \subset \PG(k-1,q)$ and achieve length $n \le q+1$.
+
+A foundational rigidity question, originating with Segre's theorem that every $(q+1)$-arc in $\PG(2,q)$ for odd $q$ is a conic~\cite{Segre55Ovals,Segre55Curves}, asks which long MDS codes must be GRS, and how long a non-GRS $[n,k]_q$ MDS code can be when $3 \le k \le n - 3$. Over prime fields $\F_p$, Ball~\cite{Ball12} proved both the MDS conjecture ($n \le p+1$) and the uniqueness of GRS codes at length $p+1$ for $k \le p$. Over non-prime fields $\F_q$ ($q = p^m$, $m \ge 2$), the landscape is far richer: Ball and De~Beule~\cite{BallDeBeule12} extended the MDS bound to $k \le 2p-2$, and rigidity results surveyed by Ball and Lavrauw~\cite{BallLavrauw19} show that arcs of length exceeding roughly $q - \sqrt{q}$ extend to rational normal curves. On the constructive side, Glynn~\cite{Glynn86} discovered a sporadic non-GRS $[10,5,6]_9$ MDS code of length $q+1$, while Cauchy-matrix constructions~\cite{RothLempel89}, twisted Reed--Solomon codes~\cite{BeelenPuchingerRosenkilde22}, and MDS elliptic codes~\cite{HanRen23,HanRen24} produce non-GRS MDS codes of length around $q/2 + O(\sqrt{q})$.
+
+A sharp algebraic invariant separating GRS from non-GRS codes is the dimension of the Schur square $C * C := \langle u * v : u, v \in C \rangle$ under coordinatewise multiplication, denoted
+\begin{equation}\label{eq:schur-def}
+h(C) := \dim_{\F_q}(C * C) = \rk\!\bigl(\ev_2 : H^0(\PP^{k-1}, \mathcal{O}(2)) \to \F_q^n\bigr).
+\end{equation}
+Any $[n,k]_q$ MDS code with $n \ge 2k-1$ satisfies $h(C) \ge 2k-1$ (as proved algebraically by Mirandola and Z\'emor~\cite{MirandolaZemor15} and geometrically via quadric separation). When $n \ge 2k+3$, Castelnuovo's lemma~\cite{ACGH85} characterizes equality: $h(C) = 2k-1$ if and only if $C$ is GRS. Thus every non-GRS MDS code of length $n \ge 2k+3$ satisfies $h(C) \ge 2k$, naturally stratifying non-GRS MDS codes by their excess Schur-square dimension $h(C) - (2k-1) \ge 1$.
+
+\subsection{Positioning Relative to Prior Art}
+Recent developments across coding theory, finite geometry, and additive combinatorics have opened a direct assault on the first non-GRS stratum $h(C) = 2k$:
+\begin{itemize}
+  \item \emph{Strongest existing results.} For MDS elliptic codes of dimension $k$, Han and Ren~\cite{HanRen23,HanRen24} proved that the maximal length is close to $q/2 + \sqrt{q}$, and Chen, Hu, Huang, and Zhao~\cite{ChenHuHuangZhao26} proposed exact formulas for both parity regimes of $q + 1 + \lfloor 2\sqrt{q}\rfloor$ (their Theorems~23 and~31) along with an index-two coset necessity criterion at exact half-order for even $k \le N/10$. For general MDS codes with $h(C) = 2k$, Li and Yuan~\cite{LiYuan26} classified the quadratic hull $V(I_2(C))$ for $k \ge 5$ and $n \ge 2k+3$ over $\overline{\F}_q$, while Fan~\cite{Fan26} established uniform deep-hole extension bounds for Reed--Solomon codes. In the genus-two setting, Chen~\cite{Chen26Genus2} proved the uniform upper bound $n < (2q + 10\sqrt{q} + 16)/3$.
+  \item \emph{Specific technical barriers.} Five barriers stood in the way of a sharp, low-threshold classification of long $h(C) = 2k$ codes and an understanding of $h(C) = 2k+1$: (i) ruling out rational normal subarcs $R_{k-1}$ plus off-curve points previously required deep-hole theorems~\cite{Fan26} imposing large logarithmic barriers $q \ge 10^6$; (ii) standard Bernoulli$(1/3)$ sampling plus Markov's inequality in smooth elliptic groups required group orders $N \gtrsim 5.7 \times 10^4$ to cover all $3 \le j \le |A|/2$; (iii) existing elliptic-code length formulas overlooked an odd-degree Waterhouse trace obstruction when $p \mid \lfloor\sqrt{q}\rfloor$; (iv) it was unknown whether the elliptic classification cutoff $n \ge (q+7)/2$ could be lowered at dimensions $k \ge 5$; and (v) the structural behavior of the next stratum $h(C) = 2k+1$ had not been systematically contrasted between $k = 4$ and $k \ge 5$.
+  \item \emph{New conceptual and analytical ingredients.} We overcome these barriers via five ingredients: (i) a completely unconditional \emph{Secant-Avoidance Projection Lemma} reducing off-curve extensions of $R_{r-1} \subset \PP^{r-1}$ to $\PP^3$, combined with the three singular plane-cubic group laws of orders $q$, $q-1$, and $q+1$ to eliminate deep-hole preprints entirely in key regimes; (ii) an \emph{Exact-Size Monotone Coupling Lemma} comparing uniform fixed-size subsets to binomial sampling at their median, yielding a $3.54\times$ stronger per-triple decay rate; (iii) a Waterhouse Theorem~4.1 parity audit identifying the exact maximum even elliptic group order $2M(q)$ over odd $q = p^m$; (iv) an explicit norm-one imaginary-chord family of $[(q+5)/2,k]_q$ MDS codes for every $k \ge 4$; and (v) a minimal-degree surface and Lang-isogeny pullback analysis separating $h(C) = 2k+1$ at $k = 4$ from $k \ge 5$.
+  \item \emph{Sharpness and remaining gaps.} The elliptic classification cutoff $n \ge (q+7)/2$ is uniformly sharp at every $k \ge 4$ (Theorem~\ref{thm:sharpness}), the maximum length $M(q)$ is exactly attained across all $4 \le k \le (M(q)-3)/2$ (Theorem~\ref{thm:waterhouse}), and the $R_3$ extension bound $b \le (q+1)/2$ is sharp for all odd $q \ge 205$ (with the matching $((q+3)/2)$-arc construction existing for all odd $q \ge 3$). Three substantive gaps remain open: eliminating the deep-hole hypothesis in the intermediate band $(q+7)/2 \le n < (q+2k-1)/2$ when $k \gg \sqrt{q}$, classifying reducible hulls at $h(C) = 2k+1$ for $k \ge 5$, and bounding $h(C)$ from above for putative $(q+1)$-arcs.
+\end{itemize}
+
+Because several contemporary papers in this area are recent 2026 preprints~\cite{ChenHuHuangZhao26,HanRen26,Fan26,Chen26Genus2,LiYuan26}, we maintain a strict separation throughout this paper between \emph{completely unconditional} theorems (relying solely on published classical results) and \emph{conditional} theorems whose external hypotheses are stated explicitly. Table~\ref{tab:comparison} summarizes our quantitative advances and exact dependency footprints.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison of Results, Thresholds, and External Dependencies}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Result / Regime & Prior / Baseline & This Paper & Odd $q$ Threshold & Dependencies \\
+\midrule
+Max elliptic coset $M(q)$ & $\frac{q+1}{2}+s$~\cite{ChenHuHuangZhao26} & $\frac{q+1}{2}+s-\mathbf{1}_{\{m\text{ odd},\,p\mid s\}}$ & All odd $q = p^m$ & Unconditional \\
+Secant-avoidance ($R_{r-1}$) & Deep-hole~\cite{Fan26} & Projection to $R_3 \cup \{Q'\}$ & All odd $q$, $r \ge 4$ & Unconditional \\
+$R_{r-1}$ off-curve bound & $q \ge 10^6$ (Fan) & $b \le (q{+}1)/2 + r - 4$ & $q \ge 205$ & (HR3) only \\
+$k=4$, $h=8$, $n \ge \frac{q+7}{2}$ & $q \ge 10^6$ (Fan) & Elliptic classification & $q \ge 205$ & (HR3) only \\
+Max $h=2k$ ($k \le \lfloor\sqrt{q}\rfloor$) & $q \ge 10^6$ (Fan) & Exact max $M(q)$ & $q \ge 289$ & (LY), (HR3) \\
+$n=q+1$ ($2d+3 \le q+1$) & $q \ge 10^6$ (Fan) & $h \ge 2d+1$ & $q \ge 307$ ($337$ at $p{=}\frac{1}{2}$) & (LY), (HR3) \\
+Smooth elliptic inv.\ sum & $q \ge 10^6$ (Bern.\ $\frac{1}{3}$) & Exact coset criterion & $q \ge 3415$ & (HR3), (HR-Odd) \\
+General $k \ge 4$ classif. & $q \ge 10^6$ & Full classif.\ + minors & $q \ge 24583$ & (LY), (HR3), (HR-Odd), (Fan) \\
+Cutoff $(q{+}7)/2$ sharpness & $k = 4$ only & All $k \ge 4$, $n=\frac{q+5}{2}$ & Odd $q \ge 4k+1$ & Unconditional \\
+Next stratum $h = 2k+1$ & Unclassified & $k{=}4$ quadric vs.\ $k{\ge}5$ curve & $q \ge 37$ ($g{=}2$ cosets) & Unconditional \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Contributions}
+Write $q = p^m$ for an odd prime power, $s := \lfloor \sqrt{q} \rfloor$, and define
+\begin{equation}\label{eq:Mq-def}
+M(q) := \frac{q+1}{2} + s - \mathbf{1}_{\{m \text{ odd and } p \mid s\}}.
+\end{equation}
+Our main contributions are organized into seven results:
+\begin{enumerate}
+  \item \emph{Secant-Avoidance Projection and Fan-Free $R_3$ Extension Bound} (Lemma~\ref{lem:secant-avoidance} and Theorem~\ref{thm:R3-bound}): Unconditionally, any off-curve arc extension $T \cup \{Q\}$ of $T \subset R_{r-1}(\F_q)$ projects to $T' \cup \{Q'\} \subset \PP^3$ with $|T'| = |T| - r + 4$ and $Q' \notin R_3$. Under Hypothesis~(HR3) alone (no deep-hole preprint), this yields $|T| \le (q+1)/2 + r - 4$ for all odd $q \ge 205$, sharp at $r = 4$ for all odd $q \ge 205$.
+  \item \emph{Waterhouse Odd-Degree Trace Obstruction} (Theorem~\ref{thm:waterhouse}): Unconditionally, the maximum even order of an elliptic curve $E(\F_q)$ over odd $q = p^m$ is $2M(q)$, attained by an explicit non-GRS $[M(q),k]_q$ MDS code with $h(C) = 2k$. This identifies and corrects a one-unit omission in both parity branches of~\cite[Thms.~23 and~31]{ChenHuHuangZhao26} (e.g., at $q = 5^5 = 3125$, $q = 3^{11}$, and $q = 5^{19}$).
+  \item \emph{Deep-Hole-Free and Probability-Free $k = 4$ Classification} (Lemma~\ref{lem:k4-hull} and Theorem~\ref{thm:k4-class}): Under Hypothesis~(HR3) alone, every $[n,4]_q$ MDS code with $q \ge 205$, $n \ge (q+7)/2$, and $h(C) = 8$ is an elliptic index-two coset code, and its maximum length is $M(q)$.
+  \item \emph{Deep-Hole-Free Length-$(q+1)$ Obstruction and $M(q)$ Bound} (Lemma~\ref{lem:monotone-coupling}, Proposition~\ref{prop:small-elliptic}, and Theorem~\ref{thm:fan-free-general}): Combining exact-size monotone coupling with Secant-Avoidance Projection under Hypotheses~(LY) and~(HR3) (completely independent of~\cite{Fan26}), every non-GRS $[q+1,k]_q$ MDS code with $q \ge 307$ ($q \ge 337$ at uniform $p = 1/2$), $d = \min(k,q+1-k) \ge 4$, and $2d+3 \le q+1$ has $h \ge 2d+1$ on its dimension-$d$ side; and for $q \ge 289$ and $4 \le k \le \lfloor\sqrt{q}\rfloor$, the maximum length of any $[n,k]_q$ MDS code with $h(C) = 2k$ is exactly $M(q)$.
+  \item \emph{Sharpened General-$k$ Classification} (Proposition~\ref{prop:smooth-elliptic} and Theorem~\ref{thm:general-k}): Exact-size monotone coupling lowers the smooth elliptic inverse-sum threshold for all $3 \le j \le |A|/2$ from $q \ge 10^6$ to $q \ge 3415$ (under (HR3) and (HR-Odd)), and lowers the full deep-hole-conditional classification, puncturing, and mixed-minor theorems across all $k \ge 4$ from $q \ge 10^6$ to $q \ge 24583$.
+  \item \emph{Uniform All-$k$ Sharpness of $n \ge (q+7)/2$} (Theorem~\ref{thm:sharpness}): Unconditionally, for every $k \ge 4$ and odd $q \ge 4k+1$, we construct explicit non-GRS $[(q+5)/2,k]_q$ MDS codes with $h(C) = 2k$ and quadratic hull $R_{k-1} \cup \ell$, proving that $(q+7)/2$ cannot be reduced at any dimension $k \ge 4$.
+  \item \emph{Structural Dichotomy at $h(C) = 2k+1$} (Theorem~\ref{thm:next-stratum}): Unconditionally, $h(C) = 2k+1$ admits unique quadric surfaces at $k = 4$ (with explicit codes on $Q^+(3,p)$ exceeding $(p+1)/2$ and the shortened Glynn $[9,4,6]_9$ code exceeding $M(9) = 8$), whereas for all $k \ge 5$ no irreducible nondegenerate variety of dimension $\ge 2$ can lie in $V(I_2(C))$, integral hulls whose general hyperplane sections are in linear general position have degree $\le k+1$ and arithmetic genus $\le 2$, and every smooth genus-$2$ curve over $\F_q$ ($q \ge 37$) meets both cosets of every index-two subgroup of its Jacobian.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation, coding-geometry dictionaries, and the four explicitly named external hypotheses. Section~\ref{sec:tools} proves our unconditional geometric, arithmetic, and probabilistic tools along with the Fan-free $R_3$ extension bound. Section~\ref{sec:fan-free} proves the Fan-free $k = 4$ classification, the small-field elliptic maximum, and the Fan-free length-$(q+1)$ and $M(q)$ theorems. Section~\ref{sec:general-k} establishes the sharpened general-$k$ classification and the uniform all-$k$ sharpness construction. Section~\ref{sec:next-stratum} analyzes the next stratum $h(C) = 2k+1$. Section~\ref{sec:computational} presents our exact computational verification over small fields, and Section~\ref{sec:conclusion} concludes with open problems. Routine threshold calculations and explicit verification parameters are deferred to Appendices~\ref{app:thresholds} and~\ref{app:constructions}.
+
+\section{Preliminaries, Notation, and External Hypotheses}\label{sec:prelim}
+
+Throughout, $q = p^m$ denotes an odd prime power, $\F_q$ the finite field of order $q$, and $\overline{\F}_q$ an algebraic closure. We write $\ln$ for the natural logarithm.
+
+\subsection{MDS Codes, Arcs, Schur Squares, and Quadratic Hulls}
+Let $C \subseteq \F_q^n$ be a linear $[n,k]_q$ MDS code with $k \times n$ generator matrix $G = [g_1,\dots,g_n]$. The columns define a set $S = \{[g_1],\dots,[g_n]\} \subset \PG(k-1,q)$ of $n$ points in general linear position (an \emph{$n$-arc}), uniquely determined up to projective equivalence $\mathrm{PGL}(k,\F_q)$ by the monomial equivalence class of $C$. Duality maps an $[n,k]_q$ MDS code $C$ to an $[n,n-k]_q$ MDS code $C^\perp$, preserving the GRS property.
+
+For $u, v \in \F_q^n$, let $u * v = (u_1 v_1,\dots,u_n v_n)$ denote their Schur (componentwise) product. The \emph{Schur square} $C * C = \langle u * v : u, v \in C \rangle$ has dimension $h(C) := \dim_{\F_q}(C * C)$. Viewing the rows of $G$ as a basis of $H^0(\PP^{k-1},\mathcal{O}(1))$, the space $C * C$ is the image of the quadratic evaluation map
+\[
+\ev_2 : H^0(\PP^{k-1},\mathcal{O}(2)) \to \F_q^n, \qquad F \mapsto (F(g_1),\dots,F(g_n)),
+\]
+whose kernel $I_2(C) := \ker(\ev_2) \subseteq H^0(\PP^{k-1},\mathcal{O}(2))$ is the space of homogeneous quadrics vanishing on $S$. Thus $\dim_{\F_q} I_2(C) = \binom{k+1}{2} - h(C)$, and the \emph{quadratic hull} of $C$ is the closed subscheme $V(I_2(C)) \subseteq \PP^{k-1}_{\F_q}$.
+
+For any $[n,k]_q$ MDS code with $n \ge 2k-1$, any $2k-1$ columns impose independent conditions on quadrics: to isolate a given point $P_0$ from $2k-2$ others, partition the $2k-2$ points into two disjoint $(k-1)$-subsets, take linear forms vanishing on each subset, and multiply them to obtain a reducible quadric vanishing at all $2k-2$ points and nonzero at $P_0$. Hence $h(C) \ge 2k-1$~\cite{MirandolaZemor15}. By Castelnuovo's lemma~\cite[Ch.~III]{ACGH85}, when $n \ge 2k+3$, equality $h(C) = 2k-1$ holds if and only if $S$ lies on a rational normal curve $R_{k-1} \subset \PP^{k-1}$ (which is split over $\F_q$ because it contains rational points), i.e., if and only if $C$ is GRS.
+
+\subsection{Elliptic MDS Codes and Restricted Sumsets}
+Let $E/\F_q$ be a smooth projective elliptic curve with origin $O \in E(\F_q)$, group of rational points $G := E(\F_q)$ of order $N := |G|$, and isomorphism $\Pic^0(E) \xrightarrow{\sim} E$ given by $[D] \mapsto \sum_{P} \operatorname{ord}_P(D) P$. By the Hasse bound,
+\begin{equation}\label{eq:hasse}
+q + 1 - \lfloor 2\sqrt{q}\rfloor \le N \le q + 1 + \lfloor 2\sqrt{q}\rfloor.
+\end{equation}
+For a complete linear system $|L|$ of degree $k \ge 3$ on $E$, the embedding $\varphi_L : E \hookrightarrow \PP^{k-1}$ maps $E$ to a linearly normal smooth elliptic curve of degree $k$. For any $n$-subset $A \subseteq G$, evaluating a basis of $H^0(E, L)$ on $A$ (choosing local trivializations at each point of $A$) defines an $[n,k]_q$ linear code. By the elliptic divisor law, $k$ distinct points $P_1,\dots,P_k \in A$ lie on a hyperplane in $\PP^{k-1}$ if and only if $P_1 + \dots + P_k = t := [L(-kO)]$ in $G$. Thus the code is MDS if and only if $t \notin \Sigma_k(A)$, where for any finite abelian group $U$, subset $S \subseteq U$, and integer $j \ge 1$, the \emph{$j$-fold restricted sumset} is
+\[
+\Sigma_j(S) := \{s_1 + \dots + s_j : s_1,\dots,s_j \in S \text{ pairwise distinct}\}.
+\]
+Because $E \hookrightarrow \PP^{k-1}$ is normally generated for $k \ge 3$, the multiplication map $\operatorname{Sym}^2 H^0(E, L) \to H^0(E, L^2)$ is surjective, and Riemann--Roch gives $\dim H^0(E, L^2) = 2k$. Whenever $n > 2k$, a nonzero section of $L^2$ has at most $\deg(L^2) = 2k < n$ zeros, so evaluation on $A$ is injective and $h(C) = 2k$.
+
+\subsection{Explicit External Hypotheses}
+To keep the dependency structure of every theorem transparent, we isolate the four results drawn from recent 2026 preprints (together with their published antecedents in~\cite{HanRen23,HanRen24}). For a finite abelian group $U$, write $U[2] := \{x \in U : 2x = 0\}$.
+
+\begin{definition}[Named External Hypotheses]\label{def:hypotheses}
+We refer to the following four statements by label:
+\begin{itemize}
+  \item \textbf{Hypothesis~(HR3)} (\emph{3-Sumset Covering Lemma}; Han--Ren~\cite{HanRen23,HanRen24,HanRen26}, as formulated in~\cite[Lemma~8]{ChenHuHuangZhao26}): Let $U$ be a finite abelian group with $|U[2]| \le 4$. If $S \subseteq U$ satisfies $|S| > \max\{0.4|U|, 102\}$ (more generally, $|S| > \max\{0.4|U|, 12|U[2]| + 54\}$), then either $\Sigma_3(S) = U$ or $S$ is contained in a coset of an index-two subgroup of $U$.
+  \item \textbf{Hypothesis~(HR-Odd)} (\emph{Odd-Order Restricted Sumset Covering}; Han--Ren~\cite[Thm.~1.1]{HanRen26}): Let $G$ be a finite abelian group of odd order $|G| > 605$. If $A \subseteq G$ satisfies $|A| > |G|/3 + 1$, then $\Sigma_j(A) = G$ for every integer $4 \le j \le |A| - 4$.
+  \item \textbf{Hypothesis~(LY)} (\emph{Quadratic Hull Classification at $h(C)=2k$}; Li--Yuan~\cite[Thm.~1.1]{LiYuan26}): Let $C$ be an $[n,k]_q$ MDS code with $k \ge 5$, $n \ge 2k+3$, and $h(C) = 2k$. Then $V(I_2(C)) \subset \PP^{k-1}$ is geometrically reduced, and over $\overline{\F}_q$ is either (i) the union of a rational normal curve $R_{k-1}$ and one of an isolated point, a secant line, or a tangent line; or (ii) a linearly normal geometrically integral curve of degree $k$ and arithmetic genus $1$.
+  \item \textbf{Hypothesis~(Fan)} (\emph{Deep-Hole Extension Bound for Reed--Solomon Codes}; Fan~\cite[Ch.~1, Thm.~1.1(v) and Lemma~2.1]{Fan26}): Let $R_{r-1} \subset \PP^{r-1}_{\F_q}$ be a split rational normal curve with $r \ge 4$, and let $T \subset R_{r-1}(\F_q)$ have size $b' \le q$. If
+  \[
+  b' - r \ge \max\!\bigl\{(208 q \ln q)^{1/3},\, 608 \ln q\bigr\},
+  \]
+  then no point $Q \in \PP^{r-1}(\F_q) \setminus R_{r-1}$ extends $T$ to a $(b'+1)$-arc. (Equivalently, upon moving an omitted parameter of $R_{r-1}(\F_q)$ to $\infty$ and dualizing, an affine Reed--Solomon code of length $b'$, dimension $b' - r$, and redundancy $r$ has no non-GRS single-coordinate extension.)
+\end{itemize}
+\end{definition}
+
+\begin{remark}[Dependency Discipline]\label{rem:dependency}
+Every theorem, proposition, and lemma below without a hypothesis tag is \emph{completely unconditional}, depending only on classical published results. Every conditional statement explicitly lists the exact subset of $\{(\mathrm{HR3}), (\mathrm{HR\text{-}Odd}), (\mathrm{LY}), (\mathrm{Fan})\}$ on which it relies.
+\end{remark}
+
+\section{Unconditional Geometric, Arithmetic, and Probabilistic Tools}\label{sec:tools}
+
+We begin by developing the four core engines that drive all subsequent classifications: secant-avoidance projection, the singular plane-cubic reduction, the Waterhouse odd-degree trace analysis, and exact-size monotone coupling.
+
+\subsection{Secant-Avoidance Projection and the Fan-Free \texorpdfstring{$R_3$}{R3} Extension Bound}
+
+A central geometric obstacle in analyzing $h(C) = 2k$ codes is excluding arcs consisting of many points on a rational normal curve $R_{r-1} \subset \PP^{r-1}$ together with a single off-curve point $Q \notin R_{r-1}$. Rather than invoking deep-hole bounds in arbitrary dimension, we project $R_{r-1}$ inductively down to the twisted cubic $R_3 \subset \PP^3$ while keeping the off-curve point off the curve.
+
+\begin{lemma}[Secant-Avoidance Projection Lemma; Unconditional]\label{lem:secant-avoidance}
+Let $q$ be any prime power, $r \ge 4$, $R_{r-1} \subset \PP^{r-1}_{\F_q}$ a split rational normal curve, $T \subset R_{r-1}(\F_q)$ a subset of size $b \ge r - 2$, and $Q \in \PP^{r-1}(\F_q) \setminus R_{r-1}$. If $T \cup \{Q\}$ is a $(b+1)$-arc in $\PP^{r-1}(\F_q)$, then there exists an $(r-4)$-element subset $S \subset T$ such that linear projection from $\langle S \rangle$ to $\PP^3$ maps $T \setminus S$ to a $(b - r + 4)$-subset $T' \subset R_3(\F_q)$ and $Q$ to an off-curve point $Q' \in \PP^3(\F_q) \setminus R_3$ such that $T' \cup \{Q'\}$ is a $(b - r + 5)$-arc in $\PP^3(\F_q)$.
+\end{lemma}
+
+\begin{IEEEproof}
+We induct on $r \ge 4$. The base case $r = 4$ is trivial with $S = \emptyset$.
+
+For the inductive step, let $r \ge 5$ and assume the result holds for $r - 1$. For any point $P \in T$, linear projection $\pi_P : \PP^{r-1} \dashrightarrow \PP^{r-2}$ from $P$ maps $R_{r-1}$ birationally onto a split rational normal curve $R_{r-2} \subset \PP^{r-2}$, and maps $T \setminus \{P\}$ injectively onto a $(b-1)$-subset of $R_{r-2}(\F_q)$. Moreover, because $T \cup \{Q\}$ is an arc in $\PP^{r-1}$, $\pi_P(T \setminus \{P\}) \cup \{\pi_P(Q)\}$ is a $b$-arc in $\PP^{r-2}$.
+
+When does $\pi_P(Q)$ fall onto $R_{r-2}$? Precisely when the line $\overline{PQ}$ meets $R_{r-1}$ in a scheme of degree at least $2$ (either a secant line meeting $R_{r-1}$ in $P$ and another point over $\overline{\F}_q$, or the tangent line to $R_{r-1}$ at $P$). We claim that $Q \notin R_{r-1}$ lies on \emph{at most one} secant or tangent line of $R_{r-1}$ over $\overline{\F}_q$. Suppose to the contrary that two distinct lines $\ell_1, \ell_2$ through $Q$ each meet $R_{r-1}$ in a subscheme of degree $\ge 2$. Since $\ell_1 \cap \ell_2 = \{Q\}$ and $Q \notin R_{r-1}$, the intersections $Z_1 = \ell_1 \cap R_{r-1}$ and $Z_2 = \ell_2 \cap R_{r-1}$ are disjoint zero-dimensional subschemes of $R_{r-1}$, so the $2$-plane $\Pi = \langle \ell_1, \ell_2 \rangle \cong \PP^2$ contains the zero-dimensional subscheme $Z = Z_1 \cup Z_2 \subset R_{r-1}$ of degree $\deg(Z) \ge 4$. Over $\overline{\F}_q$, pick a degree-$4$ closed subscheme $Z' \subseteq Z \subset \PP^1$, defined by a nonzero binary form $F \in H^0(\PP^1, \mathcal{O}(4))$. A binary form $G \in H^0(\PP^1, \mathcal{O}(r-1))$ vanishes on $Z'$ if and only if $F \mid G$; because $r - 1 \ge 4$, the kernel of restriction $H^0(\PP^1, \mathcal{O}(r-1)) \to H^0(Z', \mathcal{O}_{Z'})$ is $F \cdot H^0(\PP^1, \mathcal{O}(r-5))$ of dimension $r - 4$, so the image has dimension $r - (r - 4) = 4$ in every characteristic. Hence $Z'$ spans a $\PP^3$, contradicting $Z' \subset \Pi \cong \PP^2$.
+
+Thus at most one secant or tangent line of $R_{r-1}$ passes through $Q$. Because a line meets $R_{r-1}$ in at most $2$ points, at most $2$ points $P \in T$ can satisfy $\pi_P(Q) \in R_{r-2}$. Since $b \ge r - 2 \ge 3 > 2$, we may select $P_1 \in T$ outside this line. Then $Q_1 := \pi_{P_1}(Q) \notin R_{r-2}$, and $\pi_{P_1}(T \setminus \{P_1\}) \cup \{Q_1\}$ is a $b$-arc in $\PP^{r-2}$ with $|T \setminus \{P_1\}| = b - 1 \ge (r - 1) - 2$. Applying the induction hypothesis completes the proof.
+\end{IEEEproof}
+
+Projecting a twisted cubic $R_3 \subset \PP^3$ from an off-curve rational point $Q' \notin R_3$ produces a singular plane cubic whose smooth locus is a one-dimensional algebraic group over $\F_q$ of order $q$, $q-1$, or $q+1$. Combining Lemma~\ref{lem:secant-avoidance} with Hypothesis~(HR3) immediately yields a sharp, deep-hole-free extension bound.
+
+\begin{theorem}[Fan-Free $R_{r-1}$ Extension Bound; Conditional only on (HR3)]\label{thm:R3-bound}
+Assume Hypothesis~(HR3). Let $q \ge 205$ be an odd prime power, $r \ge 4$, $R_{r-1} \subset \PP^{r-1}_{\F_q}$ a split rational normal curve, $T \subset R_{r-1}(\F_q)$ of size $b$, and $Q \in \PP^{r-1}(\F_q) \setminus R_{r-1}$. If $T \cup \{Q\}$ is a $(b+1)$-arc, then
+\begin{equation}\label{eq:R3-bound}
+b \le \frac{q+1}{2} + r - 4.
+\end{equation}
+At $r = 4$, the bound $b \le (q+1)/2$ is sharp for every odd prime power $q \ge 205$ (and a matching $((q+3)/2)$-arc exists for every odd prime power $q \ge 3$).
+\end{theorem}
+
+\begin{IEEEproof}
+If $b < r - 2$, then $b \le r - 3 < (q+1)/2 + r - 4$ holds trivially. Assume $b \ge r - 2$. By Lemma~\ref{lem:secant-avoidance}, there exists a $(b - r + 4)$-subset $T' \subset R_3(\F_q)$ and $Q' \in \PP^3(\F_q) \setminus R_3$ such that $T' \cup \{Q'\}$ is an arc in $\PP^3(\F_q)$. It suffices to prove $|T'| \le (q+1)/2$.
+
+Project $R_3$ from $Q'$ onto a plane $\PP^2$. The image $C_3 := \pi_{Q'}(R_3) \subset \PP^2$ is an irreducible singular plane cubic with a unique singular point $P_0 \in C_3(\F_q)$, and $T' \cup \{Q'\}$ is an arc in $\PP^3$ if and only if no three points of $T'$ are coplanar with $Q'$, i.e., no three distinct points of $\pi_{Q'}(T')$ are collinear in $\PP^2$. Over $\overline{\F}_q$, every point $Q' \in \PP^3(\F_q) \setminus R_3$ lies on a unique tangent line, real secant line, or conjugate imaginary chord of $R_3$ (this partition holds in every characteristic, including $p = 3$, as two distinct tangents or chords of $R_3$ cannot meet off $R_3$ without spanning a plane of intersection degree $\ge 4$ with $R_3$, impossible since $\deg(R_3) = 3$). Suppose for contradiction that $|T'| \ge (q+3)/2$. We analyze all three cases:
+\begin{enumerate}
+  \item \emph{Cusp ($Q'$ lies on the tangent line to $R_3$ at $P_t \in R_3(\F_q)$).} The smooth locus $U := C_3^{\mathrm{sm}}(\F_q) \cong (\F_q, +)$ is an abelian group of odd order $q$ with $|U[2]| = 1$ and no index-two subgroup. Normalizing $P_t = c(\infty)$ so that $Q' = [0:0:1:c]$ for some $c \in \F_q$, projection maps $c(t) = [1:t:t^2:t^3]$ to $[1:t:t^3 - c t^2]$, and three distinct points $t_1, t_2, t_3 \in U$ are collinear in $\PP^2$ if and only if $t_1 + t_2 + t_3 = c$ in $U$ (valid in every odd characteristic, including $p = 3$, where $c \ne 0$ cannot be shifted to $0$). Let $T_0 := \pi_{Q'}(T' \setminus \{P_t\}) \subseteq U$. Then $c \notin \Sigma_3(T_0)$, while $|T_0| \ge |T'| - 1 \ge (q+1)/2 > \max\{0.4q, 102\}$ for all odd $q \ge 205$. Hypothesis~(HR3) forces $\Sigma_3(T_0) = U \ni c$, a contradiction.
+  \item \emph{Split node ($Q'$ lies on a real secant $\overline{P_1 P_2}$ with $P_1, P_2 \in R_3(\F_q)$).} Because $Q', P_1, P_2$ are collinear, at most one of $P_1, P_2$ can belong to $T'$ (otherwise $T' \cup \{Q'\}$ contains three collinear points, violating the arc condition in $\PP^3$). The smooth locus $U := C_3^{\mathrm{sm}}(\F_q) \cong \F_q^\times$ is cyclic of even order $q - 1$ with $|U[2]| = 2$; normalizing $P_1 = c(0)$, $P_2 = c(\infty)$ gives $Q' = [1:0:0:c]$ for some $c \in \F_q^\times$, and three distinct points $t_1, t_2, t_3 \in U$ are collinear iff $t_1 t_2 t_3 = c$ in $U$. Letting $T_0 := \pi_{Q'}(T' \setminus \{P_1, P_2\}) \subseteq U$, we have $c \notin \Sigma_3(T_0)$ and $|T_0| \ge |T'| - 1 \ge (q+1)/2 > |U|/2$, so $T_0$ cannot lie in any index-two coset of $U$, and $|T_0| \ge (q+1)/2 > \max\{0.4(q-1), 102\}$ for all odd $q \ge 205$. Hypothesis~(HR3) yields $\Sigma_3(T_0) = U \ni c$, a contradiction.
+  \item \emph{Non-split node ($Q'$ lies on an imaginary chord $\overline{c(z) c(z^q)}$ with $z \in \F_{q^2} \setminus \F_q$).} No rational point of $R_3(\F_q)$ maps to $P_0$. The smooth locus is the norm-one subgroup $U := \{u \in \F_{q^2}^\times : u^{q+1} = 1\}$, cyclic of even order $q + 1$ with $|U[2]| = 2$, realized via $x \mapsto \phi(x) := (x - z)/(x - z^q)$ with $\phi(\infty) = 1$. Three distinct points $x_1, x_2, x_3 \in \PP^1(\F_q)$ are coplanar with $Q' = [c(z) - u c(z^q)]$ iff $\phi(x_1)\phi(x_2)\phi(x_3) = u$. Setting $T_0 := \phi(T') \subseteq U$, we have $u \notin \Sigma_3(T_0)$ and $|T_0| = |T'| \ge (q+3)/2 = |U|/2 + 1$, so $T_0$ cannot lie in any index-two coset of $U$, and $|T_0| \ge (q+3)/2 > \max\{0.4(q+1), 102\}$ for all odd $q \ge 203$. Hypothesis~(HR3) yields $\Sigma_3(T_0) = U \ni u$, a contradiction.
+\end{enumerate}
+Hence $|T'| \le (q+1)/2$, giving~\eqref{eq:R3-bound}. Sharpness at $r = 4$ is achieved by taking $T' = \phi^{-1}(U^2)$ of size $(q+1)/2$ and any $Q' = [c(z) - u c(z^q)]$ with $u \in U \setminus U^2$, which forms a $((q+3)/2)$-arc for every odd $q \ge 3$ (matching~\eqref{eq:R3-bound} for all odd $q \ge 205$, and already maximal at $p = 13, 17$; see Theorem~\ref{thm:sharpness} and Appendix~\ref{app:constructions}).
+\end{IEEEproof}
+
+\subsection{Waterhouse Odd-Degree Trace Obstruction and Maximum Even Elliptic Order}
+
+Because the maximum length of an elliptic index-two coset code is half the largest even order of $E(\F_q)$, determining the exact maximum length requires the exact maximum even elliptic group order over every odd prime power $q = p^m$.
+
+\begin{theorem}[Maximum Even Elliptic Order and Trace Correction; Unconditional]\label{thm:waterhouse}
+Let $q = p^m$ be an odd prime power, $s = \lfloor\sqrt{q}\rfloor$, and $M(q) = \frac{q+1}{2} + s - \mathbf{1}_{\{m \text{ odd},\, p \mid s\}}$. Then:
+\begin{enumerate}
+  \item[(a)] The largest even integer occurring as $|E(\F_q)|$ for an elliptic curve $E/\F_q$ is exactly $2M(q)$.
+  \item[(b)] For every integer $3 \le k \le M(q) - 1$, there exists an $[M(q), k]_q$ elliptic MDS code $C$; moreover, whenever $M(q) > 2k$, this code satisfies $h(C) = 2k$ and is therefore non-GRS.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+(a) Write $|E(\F_q)| = q + 1 - t$, where the Frobenius trace $t \in \mathbb{Z}$ satisfies $|t| \le 2\sqrt{q}$. Because $q + 1$ is even, $|E(\F_q)|$ is even if and only if $t$ is even. The largest even integer not exceeding $2\sqrt{q}$ is $2s = 2\lfloor\sqrt{q}\rfloor$ (if $2s + 2 \le 2\sqrt{q}$ then $s + 1 \le \sqrt{q}$, contradicting $s = \lfloor\sqrt{q}\rfloor$). Thus the largest candidate even group order is $q + 1 + 2s$, corresponding to trace $t = -2s$.
+
+By Waterhouse's classification of Frobenius traces of elliptic curves over $\F_q$~\cite[Thm.~4.1]{Waterhouse69}, an integer $t$ with $|t| \le 2\sqrt{q}$ occurs as a Frobenius trace over $\F_{p^m}$ ($p$ odd) if and only if one of the following holds:
+\begin{itemize}
+  \item $\gcd(t, p) = 1$;
+  \item $m$ is even and either $t = \pm 2\sqrt{q}$, or ($t = \pm\sqrt{q}$ and $p \not\equiv 1 \pmod 3$), or ($t = 0$ and $p \not\equiv 1 \pmod 4$);
+  \item $m$ is odd and either $t = 0$, or ($p = 3$ and $t = \pm 3^{(m+1)/2}$).
+\end{itemize}
+If $m$ is even, then $s = \sqrt{q}$ and $t = -2\sqrt{q} = -2s$ occurs (maximally supersingular curve). If $m$ is odd and $p \nmid s$, then since $p$ is odd we have $\gcd(-2s, p) = 1$, so $t = -2s$ occurs.
+
+Now suppose $m$ is odd and $p \mid s$. Then $s \ge p \ge 3$, so $t = -2s$ is nonzero, even, and divisible by $p$. In the odd-degree Waterhouse list, the only nonzero traces divisible by odd $p$ occur for $p = 3$ and equal $\pm 3^{(m+1)/2}$, which are \emph{odd}. Consequently, $t = -2s$ does \emph{not} occur as the Frobenius trace of any elliptic curve over $\F_q$. On the other hand, the next largest even candidate is $t' = -2(s - 1)$, which satisfies $|t'| < 2s \le 2\sqrt{q}$ and $\gcd(2(s-1), p) = 1$ (since $p$ is odd and $p \mid s$ implies $p \nmid (s - 1)$). Therefore $t' = -2(s-1)$ always occurs, giving maximum even order $q + 1 + 2(s - 1) = 2M(q)$.
+
+(b) Let $E/\F_q$ be an elliptic curve with $|E(\F_q)| = 2M(q)$. Because $2M(q)$ is even, the finite abelian group $G = E(\F_q)$ admits an index-two subgroup $H \le G$ of order $|H| = M(q)$. Fix any point $P_{\mathrm{out}} \in G \setminus H$, and set $L := \mathcal{O}_E((k-1)O + P_{\mathrm{out}})$ of degree $k \ge 3$. Evaluating a basis of $H^0(E, L)$ at the points of $A := H$ (with chosen fiber trivializations, equivalently replacing $L$ by an isomorphic divisor disjoint from $A$ via weak approximation) defines an $[M(q), k]_q$ linear code $C$. For any $k$ distinct points $P_1,\dots,P_k \in H$, their sum lies in $H$, whereas $[L(-kO)] = P_{\mathrm{out}} \notin H$. Thus $P_{\mathrm{out}} \notin \Sigma_k(H)$, so $C$ is MDS. When $M(q) > 2k$, normal generation of $|L|$ ($k \ge 3$) and Riemann--Roch give $h(C) = \dim H^0(E, L^2) = 2k > 2k - 1$, proving $C$ is non-GRS.
+\end{IEEEproof}
+
+\begin{remark}[Correction to Both Parity Branches of~\cite{ChenHuHuangZhao26}]\label{rem:waterhouse-catch}
+In~\cite[Thms.~23 and~31]{ChenHuHuangZhao26}, the maximal length $\operatorname{MEC}(k,q)$ of MDS elliptic codes over odd $\F_q$ is stated as $(q + 1 + \lfloor 2\sqrt{q}\rfloor)/2$ when $q + 1 + \lfloor 2\sqrt{q}\rfloor$ is even and $(q + \lfloor 2\sqrt{q}\rfloor)/2$ when it is odd. Because $q+1$ is even, both branches simplify identically to $\frac{q+1}{2} + s$, overlooking the Waterhouse obstruction when $m$ is odd and $p \mid s$. Concrete counterexamples occur in both parity branches:
+\begin{itemize}
+  \item \emph{Odd branch (\cite[Thm.~31]{ChenHuHuangZhao26}):} At $q = 5^5 = 3125$, $s = 55$ ($5 \mid 55$) and $\lfloor 2\sqrt{q}\rfloor = 111$ is odd. The formula in~\cite[Thm.~31]{ChenHuHuangZhao26} predicts $1618$ (requiring even group order $3236$, trace $-110$), which does not exist; the maximum even order is $3234$ (trace $-108$), while the odd order $3237$ (trace $-111$) cannot support a length-$1618$ MDS elliptic code for $3 \le k \le 300$ (Proposition~\ref{prop:small-elliptic}), so the true maximum is $M(3125) = 1617$. The same obstruction occurs at $q = 3^5 = 243$ ($M = 136$), $q = 3^{11} = 177147$ ($M = 88993$), and $q = 7^{13}$.
+  \item \emph{Even branch (\cite[Thm.~23]{ChenHuHuangZhao26}):} At $q = 5^{19}$, $s = 4367320$ ($5 \mid s$) and $\lfloor 2\sqrt{q}\rfloor = 2s$ is even. The formula in~\cite[Thm.~23]{ChenHuHuangZhao26} predicts $\frac{q+1}{2} + s = 9536747531383$, whereas trace $-2s$ is forbidden and the true maximum is $M(5^{19}) = 9536747531382$.
+\end{itemize}
+\end{remark}
+
+\subsection{Exact-Size Monotone Coupling Lemma}
+
+To push restricted-triple covering from $j = 3$ up to all $3 \le j \le |A|/2$ without losing a factor of $1/3$ to Markov's inequality, we compare a uniform fixed-size subset directly to independent Bernoulli sampling at a binomial median.
+
+\begin{lemma}[Exact-Size Monotone Coupling; Unconditional]\label{lem:monotone-coupling}
+Let $U$ be a finite abelian group of order $N$, let $A \subseteq U$ have size $a$, and suppose that for every target $t \in U$ there exist at least $L$ pairwise disjoint $3$-element subsets of $A$ each summing to $t$. Fix an integer $1 \le m \le a$, and set $p := m/(a+1)$ (or $p := 1/2$ when $m = \lfloor a/2 \rfloor$). If $2N(1 - p^3)^L < 1$, then there exists a deterministic $m$-element subset $R \subseteq A$ such that $\Sigma_3(R) = U$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $R_m$ be drawn uniformly from all $m$-element subsets of $A$, and for each $t \in U$ define the bad event
+\[
+\mathcal{B}_t := \{R \subseteq A : \text{none of the } L \text{ disjoint triples for } t \text{ is contained in } R\}.
+\]
+Let $f_t(k) := \Pr(R_k \in \mathcal{B}_t)$ for $0 \le k \le a$. Because $\mathcal{B}_t$ is monotone decreasing under set inclusion, coupling $R_k \subset R_{k+1}$ by adding one uniformly random element of $A \setminus R_k$ shows that $f_t(k)$ is non-increasing in $k$.
+
+Now let $R_{\mathrm{ind}} \subseteq A$ be formed by retaining each element of $A$ independently with probability $p$. Conditioned on $|R_{\mathrm{ind}}| = k$, the set $R_{\mathrm{ind}}$ is uniformly distributed over all $k$-subsets of $A$, so $\Pr(R_{\mathrm{ind}} \in \mathcal{B}_t \mid |R_{\mathrm{ind}}| = k) = f_t(k)$. Since the $L$ triples for $t$ are pairwise disjoint, each survives in $R_{\mathrm{ind}}$ independently with probability $p^3$, giving
+\begin{equation}\label{eq:coupling-ineq}
+(1 - p^3)^L = \Pr(R_{\mathrm{ind}} \in \mathcal{B}_t) = \sum_{k=0}^{a} \Pr(|R_{\mathrm{ind}}| = k) f_t(k) \ge f_t(m) \Pr(|R_{\mathrm{ind}}| \le m).
+\end{equation}
+We verify $\Pr(|R_{\mathrm{ind}}| \le m) \ge 1/2$ in both cases. When $m = \lfloor a/2 \rfloor$ and $p = 1/2$, symmetry of $\mathrm{Bin}(a, 1/2)$ around $a/2$ directly yields $\Pr(|R_{\mathrm{ind}}| \le \lfloor a/2 \rfloor) \ge 1/2$ (equality for odd $a$, strict inequality for even $a$). For general $1 \le m \le a$ and $p = m/(a+1)$, the mean satisfies $ap = am/(a+1) < m$, so $\lceil ap \rceil \le m$; by the binomial median theorem of Kaas and Buhrman~\cite{KaasBuhrman80} (every median $M$ of $\mathrm{Bin}(a,p)$ satisfies $\lfloor ap \rfloor \le M \le \lceil ap \rceil$), we have $\Pr(|R_{\mathrm{ind}}| \le m) \ge 1/2$.
+
+Substituting $\Pr(|R_{\mathrm{ind}}| \le m) \ge 1/2$ into~\eqref{eq:coupling-ineq} gives $f_t(m) \le 2(1 - p^3)^L$ for every $t \in U$. By a union bound over all $N$ targets $t \in U$,
+\[
+\Pr\bigl(\Sigma_3(R_m) \ne U\bigr) \le \sum_{t \in U} f_t(m) \le 2N(1 - p^3)^L < 1,
+\]
+so at least one $m$-subset $R \subseteq A$ satisfies $\Sigma_3(R) = U$.
+\end{IEEEproof}
+
+Compared with independent Bernoulli$(1/3)$ sampling plus Markov's inequality—which yields failure probability $N(26/27)^L$ per target—Lemma~\ref{lem:monotone-coupling} at $p = 1/2$ improves the per-triple decay base from $26/27 \approx 0.9630$ to $7/8 = 0.875$, a factor of $\ln(7/8)/\ln(26/27) \approx 3.54$ reduction in the required number of triples $L$.
+
+\section{Fan-Free Classification at \texorpdfstring{$k = 4$}{k = 4}, Length-\texorpdfstring{$(q+1)$}{(q+1)} Obstruction, and Maximum Length \texorpdfstring{$M(q)$}{M(q)}}\label{sec:fan-free}
+
+In this section we eliminate Fan's deep-hole preprint~\cite{Fan26} completely from three major regimes: the full $k = 4$ classification at $q \ge 205$, the length-$(q+1)$ lower bound $h \ge 2d+1$ at $q \ge 307$, and the exact maximum $h(C) = 2k$ length $M(q)$ for $4 \le k \le \lfloor\sqrt{q}\rfloor$ at $q \ge 289$.
+
+\subsection{Complete Intersection Quadrics in \texorpdfstring{$\PP^3$}{P3} and the \texorpdfstring{$k = 4$}{k = 4} Classification}
+
+At $k = 4$, we do not even need Hypothesis~(LY): the quadratic hull is directly cut out by two quadrics in $\PP^3$.
+
+\begin{lemma}[Complete Intersection Hull at $k = 4$; Unconditional]\label{lem:k4-hull}
+Let $C$ be an $[n,4]_q$ MDS code with $n \ge 9$ and $h(C) = 8$, with column arc $S \subset \PP^3(\F_q)$. Then $I_2(C) = \langle Q_1, Q_2 \rangle$ has dimension $2$, the quadrics $Q_1, Q_2$ have no common plane factor, and their complete intersection $X = V(Q_1, Q_2) \subset \PP^3$ has degree $4$, arithmetic genus $1$, no embedded components, and a unique nonplanar irreducible component $Y$ (defined over $\F_q$ with multiplicity $1$), which is either:
+\begin{enumerate}
+  \item[(i)] a split twisted cubic $R_3 \subset \PP^3$ (with $X = R_3 \cup L$ for a residual line $L$ and $|S \cap R_3| \ge n - 2$); or
+  \item[(ii)] a linearly normal geometrically integral curve $X = Y$ of degree $4$ and arithmetic genus $1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $\dim H^0(\PP^3, \mathcal{O}(2)) = 10$ and $h(C) = 8$, we have $\dim I_2(C) = 2$. Let $Q_1, Q_2$ be a basis of $I_2(C)$. If $Q_1, Q_2$ shared a common linear factor over $\overline{\F}_q$, their intersection would consist of a plane $\Pi$ and a line $L$. Because $S$ is an arc in $\PP^3$, any plane contains at most $3$ points of $S$ and any line contains at most $2$ points of $S$, so $\Pi \cup L$ covers at most $3 + 2 = 5 < 9 \le n$ points of $S$, impossible. Thus $Q_1, Q_2$ form a regular sequence in $\overline{\F}_q[x_0,x_1,x_2,x_3]$, so $X = V(Q_1, Q_2)$ is a one-dimensional complete intersection of degree $2 \cdot 2 = 4$ with no embedded components and Koszul resolution
+\begin{equation}\label{eq:koszul}
+0 \to \mathcal{O}_{\PP^3}(-4) \to \mathcal{O}_{\PP^3}(-2)^{\oplus 2} \to \mathcal{O}_{\PP^3} \to \mathcal{O}_X \to 0.
+\end{equation}
+From~\eqref{eq:koszul}, $\chi(\mathcal{O}_X) = 1 - 2\chi(\mathcal{O}_{\PP^3}(-2)) + \chi(\mathcal{O}_{\PP^3}(-4)) = 1 - 0 + (-1) = 0$, so $p_a(X) = 1 - \chi(\mathcal{O}_X) = 1$.
+
+Over $\overline{\F}_q$, write the top-dimensional cycle of $X$ as $\sum_i m_i C_i$ with $\sum_i m_i \deg(C_i) = 4$. If every component $C_i$ were planar, each line covers at most $2$ points of $S$ and any planar curve of degree $\ge 2$ lies in a plane, hence covers at most $3$ points of $S$. Checking all partitions of total degree $\le 4$ into planar components—four lines ($\le 8$), conic plus two lines ($\le 3 + 2 + 2 = 7$), two conics ($\le 6$), plane cubic plus line ($\le 5$), or plane quartic ($\le 3$)—shows that a union of planar components covers at most $8 < 9 \le n$ points of $S$.
+
+Hence $X$ has at least one nonplanar geometric component $Y$. Any nonplanar irreducible curve in $\PP^3$ has degree $\ge 3$. Since $\sum m_i \deg(C_i) = 4$, $Y$ is unique, occurs with multiplicity $m = 1$, and has degree $3$ or $4$. By uniqueness, $Y$ is Frobenius-invariant and therefore defined over $\F_q$.
+\begin{itemize}
+  \item If $\deg(Y) = 3$, then $Y = R_3$ is a twisted cubic and the residual component is a line $L$ covering at most $2$ points of $S$. Thus $|S \cap R_3| \ge n - 2 \ge 7 > 0$, so $R_3$ has $\F_q$-rational points and is split over $\F_q$.
+  \item If $\deg(Y) = 4$, then $X = Y$ is geometrically integral of degree $4$ and $p_a(X) = 1$. Twisting~\eqref{eq:koszul} by $\mathcal{O}_{\PP^3}(1)$ and using $H^1(\PP^3, \mathcal{O}(-1)) = H^2(\PP^3, \mathcal{O}(-3)) = 0$ yields $H^0(\PP^3, \mathcal{O}(1)) \cong H^0(X, \mathcal{O}_X(1))$, so $X$ is linearly normal.
+\end{itemize}
+This completes the proof.
+\end{IEEEproof}
+
+We also record the standard lifting lemma for singular integral curves of arithmetic genus $1$, which applies in every dimension $k \ge 4$.
+
+\begin{lemma}[Singular Genus-$1$ Normalization Lift; Unconditional]\label{lem:singular-lift}
+Let $X \subset \PP^{k-1}_{\F_q}$ ($k \ge 4$) be a linearly normal, geometrically integral curve of degree $k$ and arithmetic genus $1$ containing an $n$-arc $S \subset X(\F_q)$ with $n \ge 2$. If $X$ is singular, then $X$ has geometric genus $0$ and a unique singular point $P_0 \in X(\F_q)$, its normalization is $\tilde{X} \cong \PP^1_{\F_q}$, and $X$ is the linear projection of a split rational normal curve $R_k \subset \PP^k_{\F_q}$ from an off-curve point $Q \in \PP^k(\F_q) \setminus R_k$. Moreover, the lifts of $S \setminus \{P_0\}$ (at least $n - 1$ points on $R_k(\F_q)$) together with $Q$ form an arc in $\PP^k(\F_q)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\nu : \tilde{X} \to X$ be the normalization. By the genus formula $1 = p_a(X) = p_g(\tilde{X}) + \sum_{P \in X(\overline{\F}_q)} \delta_P$ with $\delta_P \ge 1$ at every singular point, the existence of a singularity forces $p_g(\tilde{X}) = 0$ and a unique geometric singular point $P_0$ with $\delta_{P_0} = 1$. By uniqueness, $P_0$ is Frobenius-invariant, hence $P_0 \in X(\F_q)$. Since $n \ge 2$, $S \setminus \{P_0\}$ contains a smooth $\F_q$-rational point, which lifts to a rational point on $\tilde{X}$; thus $\tilde{X} \cong \PP^1_{\F_q}$.
+
+Pulling back $\mathcal{O}_X(1)$ gives a base-point-free $k$-dimensional linear subsystem (since $X$ is Gorenstein of $p_a(X) = 1$ and $\deg \mathcal{O}_X(1) = k \ge 1$, Riemann--Roch gives $h^0(X, \mathcal{O}_X(1)) = k$, so linear normality forces $X$ to be nondegenerate in $\PP^{k-1}$)
+\[
+V := \nu^* H^0(X, \mathcal{O}_X(1)) \subset H^0(\PP^1, \mathcal{O}(k)).
+\]
+Since $\dim H^0(\PP^1, \mathcal{O}(k)) = k + 1$, $V$ has codimension $1$ and therefore corresponds to linear projection $\pi_Q : \PP^k \dashrightarrow \PP^{k-1}$ of the rational normal curve $R_k = |\mathcal{O}_{\PP^1}(k)|(\PP^1) \subset \PP^k$ from a unique point $Q \in \PP^k(\F_q)$. Because $V$ is base-point-free, $Q \notin R_k$. Each point of $S \setminus \{P_0\}$ lies in the smooth locus of $X$, hence lifts uniquely to a rational point of $R_k(\F_q)$; denote the set of lifts by $\tilde{S} \subset R_k(\F_q)$, so $|\tilde{S}| \ge n - 1$. To verify that $\tilde{S} \cup \{Q\}$ is an arc in $\PP^k(\F_q)$: any $\le k+1$ points of $\tilde{S}$ are linearly independent by the Vandermonde determinant on $R_k$, and any $m \le k$ points of $\tilde{S}$ together with $Q$ are linearly independent because their projections under $\pi_Q$ are $m$ distinct points of the arc $S \subset \PP^{k-1}(\F_q)$, hence linearly independent in $\PP^{k-1}$.
+\end{IEEEproof}
+
+\begin{theorem}[Fan-Free and Probability-Free $k = 4$ Classification; Conditional only on (HR3)]\label{thm:k4-class}
+Assume Hypothesis~(HR3). Let $q \ge 205$ be an odd prime power and $n \ge (q+7)/2$. An $[n,4]_q$ MDS code $C$ satisfies $h(C) = 8$ if and only if, up to monomial equivalence, $C$ is obtained from an $n$-element subset $A \subseteq E(\F_q)$ on a smooth elliptic curve $E/\F_q$ embedded by a complete degree-$4$ line bundle $L$, such that for some index-two subgroup $H \le E(\F_q)$ and coset $a + H$,
+\begin{equation}\label{eq:elliptic-coset}
+A \subseteq a + H \qquad \text{and} \qquad [L(-4O)] \notin 4a + H.
+\end{equation}
+In particular, the maximum length of any $[n,4]_q$ MDS code with $h(C) = 8$ is exactly $M(q)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Sufficiency follows from Section~\ref{sec:prelim}: if $A \subseteq a + H$ and $t := [L(-4O)] \notin 4a + H$, then $\Sigma_4(A) \subseteq 4a + H$ avoids $t$, so $C$ is MDS, and $n \ge (q+7)/2 > 8 = 2k$ implies $h(C) = \dim H^0(E, L^2) = 8$.
+
+For necessity, let $C$ be an $[n,4]_q$ MDS code with $n \ge (q+7)/2 \ge 106$ and $h(C) = 8$. By Lemma~\ref{lem:k4-hull}, the quadratic hull $X = V(I_2(C))$ falls into three cases:
+\begin{itemize}
+  \item \emph{Case 1: $X = R_3 \cup L$.} Since $h(C) = 8 > 7 = h(R_3)$, $S$ cannot lie entirely on $R_3$, so there exists $Q \in S \setminus R_3$. Meanwhile $T := S \cap R_3$ has size $b \ge n - 2 \ge (q+3)/2$, contradicting Theorem~\ref{thm:R3-bound} at $r = 4$ ($b \le (q+1)/2$).
+  \item \emph{Case 2: $X$ is a singular integral degree-$4$ curve.} By Lemma~\ref{lem:singular-lift}, $S \setminus \{P_0\}$ lifts to a subset $\tilde{S} \subset R_4(\F_q)$ of size $b \ge n - 1 \ge (q+5)/2$ extended to an arc by $Q \in \PP^4(\F_q) \setminus R_4$, contradicting Theorem~\ref{thm:R3-bound} at $r = 5$ ($b \le (q+3)/2$).
+  \item \emph{Case 3: $X = E$ is a smooth elliptic curve.} Let $G = E(\F_q)$ of order $N = |G| \le q + 1 + 2\sqrt{q}$, $A = S \subseteq G$, and $t = [L(-4O)] \notin \Sigma_4(A)$. Notice that for every odd $q \ge 205$ (Appendix~\ref{app:thresholds}):
+  \begin{equation}\label{eq:k4-ineqs}
+  \frac{q+5}{2} > \max\{0.4 N,\, 102\} \qquad \text{and} \qquad \frac{q+3}{2} > \max\{0.25 N,\, 102\}.
+  \end{equation}
+  Suppose for contradiction that $A$ is not contained in any index-two coset of $G$.
+  \begin{itemize}
+    \item If there exists $x \in A$ such that $A \setminus \{x\}$ is not contained in any index-two coset of $G$, then $|A \setminus \{x\}| \ge (q+5)/2 > \max\{0.4N, 102\}$ by~\eqref{eq:k4-ineqs}, so Hypothesis~(HR3) gives $\Sigma_3(A \setminus \{x\}) = G \ni t - x$, whence $t \in \Sigma_4(A)$, contradicting MDS.
+    \item Otherwise, for every $x \in A$, $A \setminus \{x\}$ lies in an index-two coset of $G$. Fix $x_0 \in A$ and let $B := A \setminus \{x_0\} \subseteq a + H$ for an index-two subgroup $H \le G$; then $x_0 \notin a + H$ (else $A \subseteq a + H$). Translate $A$ by $-a$ and $t$ by $-4a$ so that $B \subseteq H$ and $x_0 \notin H$. Since $|B| \ge (q+5)/2 > 0.4N = 0.8|H| > |H|/2$ and $|B| > 102$, $B$ cannot lie in any index-two coset of $H$. If $t \notin H$, then $t - x_0 \in H = \Sigma_3(B)$ by Hypothesis~(HR3) in $H$, giving $t \in x_0 + \Sigma_3(B) \subseteq \Sigma_4(A)$. If $t \in H$, pick any $b_1 \in B$; then $|B \setminus \{b_1\}| \ge (q+3)/2 > \max\{0.5|H|, 102\}$ by~\eqref{eq:k4-ineqs}, so Hypothesis~(HR3) in $H$ gives $t - b_1 \in \Sigma_3(B \setminus \{b_1\})$, hence $t \in \Sigma_4(B) \subseteq \Sigma_4(A)$, contradiction.
+  \end{itemize}
+  Thus $A \subseteq a + H$ for some index-two subgroup $H \le G$. Applying the same deletion of one element $b_1 \in A$ inside $a + H$ shows $t \notin 4a + H$ (otherwise $t - b_1 \in 3a + H = \Sigma_3(A \setminus \{b_1\})$).
+\end{itemize}
+Finally, $A \subseteq a + H$ forces $n \le |H| = N/2 \le M(q)$ by Theorem~\ref{thm:waterhouse}(a), and Theorem~\ref{thm:waterhouse}(b) attains $n = M(q)$.
+\end{IEEEproof}
+
+\subsection{Small-Field Elliptic Maximum and Fan-Free Higher-Dimensional Theorems}
+
+We next give a completely self-contained proof (using only Theorem~\ref{thm:waterhouse} and Hypothesis~(HR3)) of the exact maximum length of elliptic MDS codes for $q \ge 289$ and $3 \le k \le (q + 1 - 2\sqrt{q})/10$.
+
+\begin{proposition}[Small-Field Elliptic Maximum Length; Conditional only on (HR3)]\label{prop:small-elliptic}
+Assume Hypothesis~(HR3). For every odd prime power $q \ge 289$ and every integer $3 \le k \le (q + 1 - 2\sqrt{q})/10$, the maximum length of any $[n,k]_q$ elliptic MDS code is $M(q)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Attainment of $M(q)$ is Theorem~\ref{thm:waterhouse}(b). For the upper bound, let $E/\F_q$ be an elliptic curve with $G = E(\F_q)$, $N = |G|$, and let $A \subseteq G$ define an $[n,k]_q$ elliptic MDS code avoiding target $t \in G$, so $t \notin \Sigma_k(A)$. By~\eqref{eq:hasse}, $N \ge q + 1 - 2\sqrt{q} \ge 289 + 1 - 34 = 256$, and $k \le N/10$. Suppose for contradiction that $n = |A| \ge M(q) + 1$.
+
+\emph{Case 1: $N$ is odd.} By Theorem~\ref{thm:waterhouse}(a), $2M(q) \ge q + 1 + 2s - 2$, whereas $N \le q + 1 + \lfloor 2\sqrt{q}\rfloor \le q + 1 + 2s + 1 \le 2M(q) + 3$. Hence $n \ge M(q) + 1 \ge (N - 1)/2$. Fix any $(k-3)$-element subset $S_0 \subseteq A$ with sum $\sigma$. Then
+\[
+|A \setminus S_0| = n - (k - 3) \ge \frac{N-1}{2} - \frac{N}{10} + 3 = 0.4N + 2.5.
+\]
+Since $N$ is odd and $N \ge 257$, we have $|A \setminus S_0| \ge 105.3 > \max\{0.4N, 102\}$, and $G$ has no index-two subgroup. Hypothesis~(HR3) gives $\Sigma_3(A \setminus S_0) = G \ni t - \sigma$, so $t \in \Sigma_k(A)$, contradiction.
+
+\emph{Case 2: $N$ is even.} By Theorem~\ref{thm:waterhouse}(a), $N \le 2M(q)$, so $n \ge M(q) + 1 \ge N/2 + 1$. If $k = 3$, then $|A| \ge N/2 + 1 > \max\{0.4N, 102\}$ (as $N \ge 256$) cannot lie in an index-two coset, so Hypothesis~(HR3) immediately gives $t \in \Sigma_3(A)$. Assume $k \ge 4$.
+\begin{itemize}
+  \item If no index-two coset $a + H$ of $G$ satisfies $|A \setminus (a + H)| \le k - 3$, pick any $(k-3)$-subset $S_0 \subseteq A$ with sum $\sigma$. Then $A \setminus S_0$ cannot lie in any index-two coset of $G$, and $|A \setminus S_0| \ge N/2 + 1 - (N/10 - 3) = 0.4N + 4 \ge 106.4 > \max\{0.4N, 102\}$, so Hypothesis~(HR3) gives $t - \sigma \in \Sigma_3(A \setminus S_0)$ and $t \in \Sigma_k(A)$.
+  \item Otherwise, some index-two coset $a + H$ satisfies $r := |A \setminus (a + H)| \le k - 3$. Translate $A$ by $-a$ and $t$ by $-ka$ so that $B := A \cap H$ and $C := A \setminus H$ have $|C| = r$ and $|B| = n - r$. Since $n \ge |H| + 1$ and $|B| \le |H|$, we have $r \ge 1$. Choose an integer $s_0 \in \{r-1, r\}$ of the same parity as the coset of $t$: set $s_0 := 2\lfloor r/2 \rfloor$ (even) if $t \in H$, and $s_0 := 2\lfloor(r-1)/2\rfloor + 1$ (odd, valid since $r \ge 1$) if $t \notin H$. In both cases $0 \le s_0 \le r \le k - 3$ and $r - s_0 \in \{0, 1\}$. Select $s_0$ distinct elements from $C$ and $k - 3 - s_0$ distinct elements from $B$, letting $\sigma$ be their sum; by construction $t - \sigma \in H$. The remaining subset $B' \subseteq B$ has size
+  \begin{align*}
+  |B'| &= (n - r) - (k - 3 - s_0) = n - (k - 3) - (r - s_0) \\
+       &\ge \frac{N}{2} + 1 - \left(\frac{N}{10} - 3\right) - 1 = 0.4N + 3 = 0.8|H| + 3.
+  \end{align*}
+  Because $N \ge 256$, $|B'| \ge 105.4 > 102$ and $|B'| > 0.5|H|$, so $B'$ cannot lie in an index-two coset of $H$ and $|H[2]| \le |G[2]| \le 4$. Hypothesis~(HR3) in $H$ gives $\Sigma_3(B') = H \ni t - \sigma$, so $t \in \Sigma_k(A)$, contradiction.
+\end{itemize}
+Therefore $n \le M(q)$.
+\end{IEEEproof}
+
+Combining Theorem~\ref{thm:R3-bound}, Lemma~\ref{lem:monotone-coupling}, Proposition~\ref{prop:small-elliptic}, and Hypothesis~(LY) yields our main Fan-free theorems across all dimensions $k \ge 4$.
+
+\begin{theorem}[Fan-Free Length-$(q+1)$ Obstruction and $M(q)$ Bound; Conditional on (LY) and (HR3)]\label{thm:fan-free-general}
+Assume Hypotheses~(LY) and~(HR3).
+\begin{enumerate}
+  \item[(a)] \emph{(Length-$(q+1)$ Schur-Square Obstruction.)} Let $q \ge 307$ be an odd prime power (or $q \ge 337$ using uniform sampling $p = 1/2$). If $C$ is a non-GRS $[q+1, k]_q$ MDS code with $d := \min(k, q+1-k) \ge 4$ and $2d + 3 \le q + 1$, then the dimension-$d$ side ($C$ or $C^\perp$) satisfies $h \ge 2d + 1$.
+  \item[(b)] \emph{(Exact Maximum $h(C)=2k$ Length for $k \le \lfloor\sqrt{q}\rfloor$.)} For every odd prime power $q \ge 289$ and every integer $4 \le k \le \lfloor\sqrt{q}\rfloor$, the maximum length of \emph{any} $[n,k]_q$ MDS code with $h(C) = 2k$ is exactly $M(q)$. In particular, $n_{\mathrm{non\text{-}GRS}}(k,q) \ge M(q)$ in this range.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+(a) Replacing $C$ by $C^\perp$ if necessary (duality preserves MDS and GRS), let $C$ be a non-GRS $[q+1, d]_q$ MDS code with $4 \le d \le (q-2)/2$. Since $q+1 \ge 2d+3$, Castelnuovo's lemma~\cite{ACGH85} rules out $h(C) = 2d - 1$. Suppose for contradiction that $h(C) = 2d$. By Lemma~\ref{lem:k4-hull} (for $d = 4$) and Hypothesis~(LY) (for $d \ge 5$), the quadratic hull $X = V(I_2(C)) \subset \PP^{d-1}$ has a unique Frobenius-invariant main component of degree $d - 1$ or $d$ (for $d \ge 5$, $d - 1 \ge 4 > 1$ ensures $R_{d-1}$ is the unique component of degree $d - 1$, hence defined over $\F_q$ and split because it contains $\ge q - 1 > 0$ rational points):
+\begin{itemize}
+  \item If $X$ contains $R_{d-1}$ plus an isolated point, secant, or tangent line, then $S$ has $b \ge (q+1) - 2 = q - 1$ points on $R_{d-1}(\F_q)$ plus at least one off-curve point $Q \in S \setminus R_{d-1}$ (since $h(C) = 2d > 2d - 1$). Theorem~\ref{thm:R3-bound} with $r = d$ forces $q - 1 \le (q+1)/2 + d - 4$, i.e., $d \ge (q+5)/2$, contradicting $d \le (q-2)/2$.
+  \item If $X$ is a singular integral curve of degree $d$ and arithmetic genus $1$, Lemma~\ref{lem:singular-lift} produces $b \ge q$ points on $R_d(\F_q)$ extended by $Q \notin R_d$. Theorem~\ref{thm:R3-bound} with $r = d + 1$ forces $q \le (q+1)/2 + d - 3$, i.e., $d \ge (q+5)/2$, the same contradiction.
+  \item If $X = E$ is a smooth elliptic curve with $G = E(\F_q)$ of order $N = |G|$, then $A = S \subseteq G$ has size $a = q + 1$ and avoids $t = [L(-dO)]$ (i.e., $t \notin \Sigma_d(A)$). Let $D := (q + 1) - \max\{\lfloor N/2 \rfloor, 102\} - 1$ and $L := \lfloor D/3 \rfloor$. Starting from $A$, greedily extract pairwise disjoint triples summing to any fixed target $u \in G$: before selecting the $i$-th triple ($1 \le i \le L$), at most $3(L-1) < D$ elements have been removed, so the remaining set has size strictly greater than $\max\{N/2, 102\}$; hence it cannot lie in an index-two coset of $G$ and exceeds $\max\{0.4N, 102\}$. Hypothesis~(HR3) therefore supplies the $i$-th triple, giving at least $L$ disjoint triples per target $u \in G$.
+
+  Set $d_{\max} := \lfloor (q-2)/2 \rfloor$, $m := (q+1) - (d_{\max} - 3)$, and $p := m/(q+2)$ (or simply $m := \lfloor (q+1)/2 \rfloor$ and $p := 1/2$). As verified in Appendix~\ref{app:thresholds}, $2N(1 - p^3)^L < 1$ holds for every $N$ in the Hasse interval~\eqref{eq:hasse} and every odd prime power $q \ge 307$ (and $q \ge 337$ for $p = 1/2$). By Lemma~\ref{lem:monotone-coupling}, there exists $R \subseteq A$ of size $m$ with $\Sigma_3(R) = G$. Because $|A \setminus R| = (q+1) - m \ge d - 3$ (for $p = 1/2$, $\lceil (q+1)/2 \rceil > (q-2)/2 - 3 \ge d - 3$), fixing any $d - 3$ elements of $A \setminus R$ with sum $\sigma$ and choosing a triple in $R$ summing to $t - \sigma$ gives $t \in \Sigma_d(A)$, contradicting MDS.
+\end{itemize}
+Hence $h(C) \ge 2d + 1$.
+
+(b) Theorem~\ref{thm:waterhouse}(b) provides an $[M(q), k]_q$ elliptic MDS code with $h(C) = 2k$ (since $q \ge 289$ and $k \le \sqrt{q}$ imply $2k < M(q)$). Conversely, suppose an $[n,k]_q$ MDS code $C$ with $4 \le k \le \lfloor\sqrt{q}\rfloor$ and $h(C) = 2k$ satisfies $n \ge M(q) + 1 \ge (q+1)/2 + \lfloor\sqrt{q}\rfloor$. Note $n \ge 2k + 3$ (as $q \ge 289$ gives $(q+1)/2 + \sqrt{q} - 1 \ge 161 > 37 \ge 2\lfloor\sqrt{q}\rfloor + 3$). By Lemma~\ref{lem:k4-hull} and Hypothesis~(LY):
+\begin{itemize}
+  \item In the $R_{k-1}$ plus off-curve point/line case, Theorem~\ref{thm:R3-bound} ($r = k$, $b \ge n - 2$) gives $n - 2 \le (q+1)/2 + k - 4$, so $n \le (q+1)/2 + k - 2 < (q+1)/2 + \lfloor\sqrt{q}\rfloor \le M(q) + 1$, contradiction.
+  \item In the singular integral curve case, Lemma~\ref{lem:singular-lift} and Theorem~\ref{thm:R3-bound} ($r = k + 1$, $b \ge n - 1$) give $n - 1 \le (q+1)/2 + k - 3$, so $n \le (q+1)/2 + k - 2 < M(q) + 1$, contradiction.
+\end{itemize}
+Therefore $C$ is a smooth elliptic MDS code. Since $k \le \sqrt{q} \le (q + 1 - 2\sqrt{q})/10$ for all $q \ge 289$ (Appendix~\ref{app:thresholds}), Proposition~\ref{prop:small-elliptic} forces $n \le M(q)$, contradiction.
+\end{IEEEproof}
+
+\section{General-\texorpdfstring{$k$}{k} Classification at Sharpened Thresholds and Uniform Sharpness}\label{sec:general-k}
+
+When $k$ is large relative to $\sqrt{q}$ (up to $n \ge 2k+3$), the linear loss $r - 4$ in Theorem~\ref{thm:R3-bound} leaves a gap for $(q+7)/2 \le n < (q + 2k - 1)/2$. In this full-dimension regime, we combine Lemma~\ref{lem:monotone-coupling}, Hypothesis~(HR-Odd), and Hypothesis~(Fan) to lower the threshold from $q \ge 10^6$ down to $q \ge 3415$ (smooth elliptic) and $q \ge 24583$ (full classification), and then prove unconditionally that the cutoff $n \ge (q+7)/2$ is sharp at every $k \ge 4$.
+
+\subsection{Sharpened Smooth Elliptic Inverse-Sum Criterion}
+
+\begin{proposition}[Smooth Elliptic Inverse-Sum Criterion at $q \ge 3415$; Conditional on (HR3) and (HR-Odd)]\label{prop:smooth-elliptic}
+Assume Hypotheses~(HR3) and~(HR-Odd). Let $q \ge 3415$ be an odd prime power, let $E/\F_q$ be a smooth elliptic curve with $G = E(\F_q)$, and let $A \subseteq G$ satisfy $|A| \ge (q+7)/2$. Fix an integer $j$ with $3 \le j \le |A|/2$ and a target $t \in G$. Then $t \notin \Sigma_j(A)$ if and only if there exists an index-two subgroup $H \le G$ and a coset $a + H$ such that $A \subseteq a + H$ and $t \notin ja + H$.
+\end{proposition}
+
+\begin{IEEEproof}
+Sufficiency is immediate since $\Sigma_j(A) \subseteq ja + H$. For necessity, let $N = |G| \in [q+1-\lfloor 2\sqrt{q}\rfloor, q+1+\lfloor 2\sqrt{q}\rfloor]$ and suppose $t \notin \Sigma_j(A)$.
+
+\emph{Case 1: $N$ is odd.} Since $q \ge 3415$, we have $N \ge 3415 + 1 - 116 = 3300 > 605$ and $|A| \ge (q+7)/2 > N/3 + 1$. For $4 \le j \le |A|/2 \le |A| - 4$, Hypothesis~(HR-Odd) immediately yields $\Sigma_j(A) = G \ni t$, contradiction. For $j = 3$, $|A| \ge (q+7)/2 > \max\{0.4N, 102\}$ and $G$ has no index-two subgroup, so Hypothesis~(HR3) gives $\Sigma_3(A) = G \ni t$, contradiction.
+
+\emph{Case 2: $N$ is even.} Set $\varepsilon := 0.06$ and $D := \lfloor \varepsilon N \rfloor$. We consider two subcases according to whether deleting at most $D$ elements can place $A$ inside an index-two coset of $G$.
+\begin{itemize}
+  \item \emph{Non-coset branch.} Suppose no index-two coset of $G$ contains a subset of $A$ of size $|A| - D$. As verified in Appendix~\ref{app:thresholds}, $|A| - D > \max\{0.4N, 102\}$ for all $q \ge 3415$. By greedy extraction using Hypothesis~(HR3), every target $u \in G$ has at least $L := \lfloor D/3 \rfloor$ pairwise disjoint triples in $A$. Applying Lemma~\ref{lem:monotone-coupling} with $m = \lfloor |A|/2 \rfloor$ and $p = 1/2$, we have $2N(7/8)^L < 1$ for all $q \ge 3415$ (Appendix~\ref{app:thresholds}), yielding $R \subseteq A$ of size $\lfloor |A|/2 \rfloor$ with $\Sigma_3(R) = G$. Since $|A \setminus R| = \lceil |A|/2 \rceil \ge j - 3$, fixing $j - 3$ elements of $A \setminus R$ and completing with a triple in $R$ yields $t \in \Sigma_j(A)$, contradiction.
+  \item \emph{Near-coset branch.} Otherwise, after translating $A$ by $-a$ (and $t$ by $-ja$), there is an index-two subgroup $H \le G$ ($|H| = N/2$) such that $B := A \cap H$ satisfies $|B| \ge |A| - D$ and $|A| \le |H| + D$. Let $L' := \lfloor (|B| - \max\{|H|/2, 102\} - 1)/3 \rfloor$. Inside $H$, before extracting the $i$-th disjoint triple ($1 \le i \le L'$), more than $\max\{|H|/2, 102\}$ elements remain, which cannot lie in an index-two coset of $H$; hence Hypothesis~(HR3) in $H$ yields at least $L'$ pairwise disjoint triples in $B$ for every target $u \in H$. Set $m' := |B| - \lfloor |A|/2 \rfloor + 3$ and $p' := m'/(|B|+1)$. By Appendix~\ref{app:thresholds}, $2|H|(1 - (p')^3)^{L'} < 1$ for all $q \ge 3415$ and every valid $(|A|, |B|)$. Lemma~\ref{lem:monotone-coupling} in $H$ produces $R \subseteq B$ of size $m'$ with $\Sigma_3(R) = H$ and $|B \setminus R| = \lfloor |A|/2 \rfloor - 3 \ge j - 3$.
+
+  Now if $t \in H$, fixing $j - 3$ elements of $B \setminus R$ and using a triple in $R$ yields $t \in \Sigma_j(B) \subseteq \Sigma_j(A)$, contradiction. Thus $t \notin H$. If $A \not\subseteq H$, pick an outsider $x_0 \in A \setminus H$; then $t - x_0 \in H$. For $j \ge 4$, fixing $x_0$ and $j - 4$ elements of $B \setminus R$ and completing with a triple in $R$ gives $t \in \Sigma_j(A)$. For $j = 3$, since $2|B| - |H| > 4 \ge |H[2]|$ (Appendix~\ref{app:thresholds}), the intersection $B \cap ((t - x_0) - B)$ has size at least $2|B| - |H| > |H[2]|$; at most $|H[2]|$ elements $b \in B$ satisfy $2b = t - x_0$, so there exist distinct $b_1, b_2 \in B$ with $b_1 + b_2 = t - x_0$, giving $t = x_0 + b_1 + b_2 \in \Sigma_3(A)$, contradiction.
+\end{itemize}
+Therefore $A \subseteq H$ and $t \notin H$; undoing the translation proves the claim.
+\end{IEEEproof}
+
+\subsection{General-\texorpdfstring{$k$}{k} Classification, Puncturing, and Mixed-Operation Obstructions}
+
+\begin{theorem}[General-$k$ Classification and Obstructions at $q \ge 24583$; Conditional on (LY), (HR3), (HR-Odd), and (Fan)]\label{thm:general-k}
+Assume Hypotheses~(LY), (HR3), (HR-Odd), and~(Fan), and let $q \ge 24583$ be an odd prime power.
+\begin{enumerate}
+  \item[(a)] \emph{(Full Classification at $h(C) = 2k$.)} For every $k \ge 4$ and $n \ge \max\{2k+3, (q+7)/2\}$, an $[n,k]_q$ MDS code $C$ satisfies $h(C) = 2k$ if and only if, up to monomial equivalence, $C$ is an elliptic MDS code defined by $A \subseteq E(\F_q)$ and a complete degree-$k$ bundle $L$ satisfying $A \subseteq a + H$ and $[L(-kO)] \notin ka + H$ for an index-two subgroup $H \le E(\F_q)$. Consequently, for all $4 \le k \le (M(q)-3)/2$, the maximum length of any $[n,k]_q$ MDS code with $h(C) = 2k$ is $M(q)$.
+  \item[(b)] \emph{(Length-$(q+1)$ and Puncturing Obstruction.)} Put $d := \min(k, q+1-k)$. If $C$ is a non-GRS $[q+1, k]_q$ MDS code with $d \ge 4$ and $2d + 3 \le q + 1$, then any puncturing of its dimension-$d$ side to length $n \ge \max\{M(q) + 1, 2d + 3\}$ satisfies $h \ge 2d + 1$.
+  \item[(c)] \emph{(Middle-Dimension Mixed-Minor Obstruction.)} Let $C$ be a non-GRS $[q+1, k]_q$ MDS code, and let $C'$ be an $[n, e]_q$ code obtained from $C$ or $C^\perp$ by any sequence of shortenings and puncturings. If
+  \[
+  n > M(q), \qquad n \ge 2e + 3, \qquad e \ge \max\!\bigl\{(208 q \ln q)^{1/3},\, 608 \ln q\bigr\},
+  \]
+  then $h(C') \ge 2e + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+(a) Sufficiency is as in Section~\ref{sec:prelim}. For necessity, let $C$ have $h(C) = 2k$, $k \ge 4$, and $n \ge \max\{2k+3, (q+7)/2\}$. By Lemma~\ref{lem:k4-hull} ($k = 4$) and Hypothesis~(LY) ($k \ge 5$), $V(I_2(C))$ is either $R_{k-1}$ plus an off-curve point/line, a singular integral degree-$k$ curve of arithmetic genus $1$, or a smooth elliptic curve $E$.
+
+In the first two cases, we obtain an arc $T \cup \{Q\} \subset \PP^{r-1}(\F_q)$ with $r \in \{k, k+1\}$, $T \subset R_{r-1}(\F_q)$ of size $b \ge n - 2$ (when $r = k$) or $b \ge n - 1$ (when $r = k + 1$, via Lemma~\ref{lem:singular-lift}), and $Q \notin R_{r-1}$. Notice that $b \le q + 1$, so $n \le q + 3$. Set $b' := \min(b, q)$; we verify that
+\begin{equation}\label{eq:bprime-r}
+b' - r \ge \frac{q + 5}{4}.
+\end{equation}
+Indeed:
+\begin{itemize}
+  \item If $b \le q$, then $b' = b$. Since $n \ge 2k + 3$, we have $k \le (n - 3)/2$. When $r = k$ and $b \ge n - 2$, $b' - r \ge n - 2 - k \ge (n - 1)/2 \ge (q + 5)/4$. When $r = k + 1$ and $b \ge n - 1$, $b' - r \ge (n - 1) - (k + 1) = n - 2 - k \ge (n - 1)/2 \ge (q + 5)/4$.
+  \item If $b = q + 1$, then $b' = q$, and $n \le q + 3$ (if $r = k$) or $n \le q + 2$ (if $r = k + 1$). From $n \ge 2k + 3$, in the $r = k$ case we have $k \le (n-3)/2 \le q/2$, so $b' - r = q - k \ge q/2 > (q+5)/4$; in the $r = k+1$ case we have $k \le (q-1)/2$, so $b' - r = q - k - 1 \ge (q-1)/2 > (q+5)/4$.
+\end{itemize}
+Thus~\eqref{eq:bprime-r} holds in every case. By Appendix~\ref{app:thresholds}, $(q + 5)/4 \ge \max\{(208 q \ln q)^{1/3}, 608 \ln q\}$ for all odd $q \ge 24583$, contradicting Hypothesis~(Fan).
+
+Therefore $V(I_2(C)) = E$ is a smooth elliptic curve. Since $n \ge 2k + 3$ implies $k < n/2$ and $q \ge 24583 > 3415$, Proposition~\ref{prop:smooth-elliptic} forces $A \subseteq a + H$ and $[L(-kO)] \notin ka + H$, whence $n \le |H| \le M(q)$ by Theorem~\ref{thm:waterhouse}(a). When $4 \le k \le (M(q)-3)/2$, Theorem~\ref{thm:waterhouse}(b) attains $M(q)$.
+
+(b) Let $C_0$ be the dimension-$d$ side of $C$, and let $C'$ be a puncturing of $C_0$ to length $n \ge \max\{M(q) + 1, 2d + 3\}$. Then $C'$ is an $[n, d]_q$ MDS code. Could $C'$ be GRS? If $n = q + 1$, then $C' = C_0$ is already non-GRS. If $n \le q$ and $C'$ were GRS, its $n$ columns would form a subset $T \subset R_{d-1}(\F_q)$ of size $n \le q$, and since $C_0$ is non-GRS, at least one omitted column of $C_0$ would yield an off-curve point $Q \notin R_{d-1}$ extending $T$ to an $(n+1)$-arc. Since $n - d \ge (n + 3)/2 > (q + 5)/4 \ge \max\{(208 q \ln q)^{1/3}, 608 \ln q\}$, Hypothesis~(Fan) forbids such an extension. Hence $C'$ is non-GRS, so Castelnuovo's lemma rules out $h(C') = 2d - 1$. Meanwhile, $n > M(q)$ rules out $h(C') = 2d$ by part~(a). Thus $h(C') \ge 2d + 1$.
+
+(c) Suppose $h(C') \le 2e$. By part~(a) ($n > M(q) \ge (q+7)/2$ and $n \ge 2e + 3$), we cannot have $h(C') = 2e$, so $h(C') = 2e - 1$, forcing $C'$ to be GRS by Castelnuovo's lemma. Reverse the sequence of puncturings and shortenings one step at a time back to the original $[q+1, k]_q$ (or $[q+1, q+1-k]_q$) code. At each intermediate $[b, f]_q$ code before adding back one coordinate, both $f$ and $b - f$ are non-decreasing along the reverse chain (reversing a puncturing increases $b - f$ while keeping $f$ fixed; reversing a shortening increases $f$ while keeping $b - f$ fixed). Since initially $f = e \ge \max\{(208 q \ln q)^{1/3}, 608 \ln q\}$ and $b - f = n - e \ge e + 3 > e$, both $f$ and $b - f$ meet Fan's threshold at every step, and $b \le q$. Reversing a puncturing applies Hypothesis~(Fan) directly with $r = f$ and $b' = b$; reversing a shortening applies Hypothesis~(Fan) to the dual code (since the dual of a shortening is a puncturing) with $r = b - f$ and $b' = b$. By induction, every code along the reverse chain is GRS, contradicting that $C$ is non-GRS.
+\end{IEEEproof}
+
+\subsection{Uniform Sharpness of \texorpdfstring{$n \ge (q+7)/2$}{n >= (q+7)/2} at Every Dimension \texorpdfstring{$k \ge 4$}{k >= 4}}
+
+The following unconditional construction proves that the length threshold $n \ge (q+7)/2$ in Theorems~\ref{thm:k4-class} and~\ref{thm:general-k}(a) is tight at \emph{every} dimension $k \ge 4$.
+
+\begin{theorem}[Uniform Sharpness at Every $k \ge 4$; Unconditional]\label{thm:sharpness}
+For every integer $k \ge 4$ and every odd prime power $q \ge 4k + 1$, there exists an explicit non-GRS $[(q+5)/2, k]_q$ MDS code $C$ with $h(C) = 2k$ whose quadratic hull is $V(I_2(C)) = R_{k-1} \cup \ell$ (the union of a split rational normal curve and an imaginary chord), not an elliptic curve.
+\end{theorem}
+
+\begin{IEEEproof}
+Let $R_{k-1} \subset \PP^{k-1}_{\F_q}$ be the rational normal curve given by $c(x) = (1, x, \dots, x^{k-1})$ for $x \in \F_q$ and $c(\infty) = (0, \dots, 0, 1)$. Fix $z \in \F_{q^2} \setminus \F_q$ (for instance, $z = \sqrt{\delta}$ for a nonsquare $\delta \in \F_q^\times$). The M\"obius map
+\[
+\phi : \PP^1(\F_q) \to U := \{u \in \F_{q^2}^\times : u^{q+1} = 1\}, \qquad \phi(x) := \frac{x - z}{x - z^q}, \quad \phi(\infty) := 1,
+\]
+is a bijection onto the cyclic norm-one subgroup $U$ of even order $q + 1$. Let $U^2 \le U$ be the unique index-two subgroup of squares, and define $T := \{c(x) : x \in \PP^1(\F_q),\; \phi(x) \in U^2\} \subset R_{k-1}(\F_q)$, so $|T| = (q+1)/2$.
+
+Because $|U \setminus U^2| = (q+1)/2 \ge 2$, choose two distinct nonsquares $u_1, u_2 \in U \setminus U^2$, and define two points on the conjugate chord $\ell := \overline{c(z) c(z^q)} \subset \PP^{k-1}$:
+\[
+Q_j := \bigl[c(z) - u_j c(z^q)\bigr], \qquad j \in \{1, 2\}.
+\]
+Applying the $q$-power Frobenius $\sigma$ coordinatewise gives
+\[
+\sigma\bigl(c(z) - u_j c(z^q)\bigr) = c(z^q) - u_j^q c(z) = c(z^q) - u_j^{-1} c(z) = -u_j^{-1}\bigl(c(z) - u_j c(z^q)\bigr),
+\]
+so $Q_1, Q_2$ are $\F_q$-rational points in $\PP^{k-1}(\F_q)$ (explicit $\F_q^k$ representatives are given by scaling by $\alpha_j = 1$ if $u_j = -1$ and $\alpha_j = \sqrt{\delta}(1 + u_j^{-1})$ otherwise). Let $S := T \cup \{Q_1, Q_2\}$; then $|S| = (q+5)/2 \ge 2k + 3$ since $q \ge 4k + 1$.
+
+\emph{MDS property.} We check that every $k$ points of $S$ are linearly independent:
+\begin{enumerate}
+  \item Any $k$ points of $T$ are linearly independent by the Vandermonde determinant on $R_{k-1}$.
+  \item A hyperplane through $k - 1$ distinct points $c(x_1),\dots,c(x_{k-1}) \in T$ is cut out on $R_{k-1}$ by the unique (up to scalar) degree-$(k-1)$ binary form $F(X,Y)$ vanishing at $x_1,\dots,x_{k-1}$. Writing $F(X,Y) = Y^{\mathbf{1}_{\{\infty\in\{x_i\}\}}} \prod_{x_i \ne \infty} (X - x_i Y)$, this hyperplane contains $Q_j$ if and only if $F(z,1) - u_j F(z^q, 1) = 0$, i.e.,
+  \[
+  u_j = \frac{F(z,1)}{F(z^q,1)} = \prod_{x_i \ne \infty} \frac{z - x_i}{z^q - x_i} = \prod_{i=1}^{k-1} \phi(x_i) \in U^2,
+  \]
+  which is impossible because $u_j \in U \setminus U^2$.
+  \item Any hyperplane containing both $Q_1, Q_2$ and $k - 2$ points $c(x_1),\dots,c(x_{k-2}) \in T$ contains the entire line $\ell = \overline{Q_1 Q_2}$, hence vanishes at $c(z)$ and $c(z^q)$ as well as $c(x_1),\dots,c(x_{k-2})$. Its associated degree-$(k-1)$ binary form $F(X,Y)$ vanishes at $k$ distinct points of $\PP^1(\F_{q^2})$, forcing $F \equiv 0$.
+\end{enumerate}
+
+\emph{Schur-square dimension and hull.} Because $q \ge 4k + 1$, we have $|T| = (q+1)/2 \ge 2k + 1 > 2k - 2$. Any quadric $Q \in I_2(T)$ restricts to a binary form of degree $2(k-1) = 2k - 2$ on $\PP^1$ with at least $2k + 1$ zeros, hence vanishes identically on $R_{k-1}$. Thus $I_2(T) = I_2(R_{k-1})$, of codimension $h(R_{k-1}) = 2k - 1$. Restricted to $\ell \cong \PP^1$, every $Q \in I_2(R_{k-1})$ vanishes at the two points $c(z)$ and $c(z^q)$, hence is a scalar multiple of the unique quadratic form on $\ell$ vanishing at $\{c(z), c(z^q)\}$. Because $R_{k-1}$ ($k \ge 3$) is cut out scheme-theoretically by quadrics (the $2 \times 2$ minors of the $2 \times (k-1)$ catalecticant matrix) and $Q_1 \notin R_{k-1}$, some $Q_0 \in I_2(R_{k-1})$ satisfies $Q_0(Q_1) \ne 0$ (and hence $Q_0(Q_2) \ne 0$). Consequently, the evaluation map $I_2(R_{k-1}) \to \F_q^2$ on $\{Q_1, Q_2\}$ has rank $1$, giving $h(C) = (2k - 1) + 1 = 2k$ and $I_2(C) = I_2(R_{k-1} \cup \ell)$. To verify $V(I_2(C)) = R_{k-1} \cup \ell$ explicitly for every $k \ge 4$, change coordinates on $\PP^1_{\overline{\F}_q}$ so that $z = 0$ and $z^q = \infty$; then $\ell = \overline{e_0 e_{k-1}} = V(x_1,\dots,x_{k-2})$, and among the $2 \times 2$ minors $M_{i,j} = x_i x_{j+1} - x_{i+1} x_j$ ($0 \le i < j \le k-2$) spanning $I_2(R_{k-1})$, only $M_{0, k-2}$ is nonzero on $\ell$, so every other minor $M_{i,j}$ lies in $I_2(C)$. For any $P = [x_0:\dots:x_{k-1}] \in V(I_2(C)) \setminus R_{k-1}$, we have $M_{0, k-2}(P) \ne 0$, meaning the first and last columns $(x_0, x_1)^T$ and $(x_{k-2}, x_{k-1})^T$ of the catalecticant matrix are linearly independent; since $M_{0,m}(P) = M_{m,k-2}(P) = 0$ for every middle column $1 \le m \le k-3$, each $(x_m, x_{m+1})^T$ is proportional to both, hence zero, forcing $x_1 = \dots = x_{k-2} = 0$ and $P \in \ell$. Thus $V(I_2(C)) = R_{k-1} \cup \ell$. Since $|S| \ge 2k+3$ and $h(C) = 2k > 2k-1$, $C$ is non-GRS.
+\end{IEEEproof}
+
+\section{Structural Dichotomy for the Next Stratum \texorpdfstring{$h(C) = 2k + 1$}{h(C) = 2k + 1}}\label{sec:next-stratum}
+
+Theorem~\ref{thm:fan-free-general}(a) shifts the search for long non-GRS MDS codes (including putative $(q+1)$-arcs) to the stratum $h(C) \ge 2k + 1$. We establish a sharp structural dichotomy at $h(C) = 2k + 1$ separating $k = 4$ from $k \ge 5$, and prove that the elliptic index-two subgroup mechanism cannot persist at genus $2$.
+
+\begin{theorem}[Structural Dichotomy at $h(C) = 2k + 1$; Unconditional]\label{thm:next-stratum}
+Let $C$ be an $[n,k]_q$ MDS code over a finite field $\F_q$ with $h(C) = 2k + 1$ and $k \ge 4$.
+\begin{enumerate}
+  \item[(a)] \emph{(Dimension $k = 4$: Quadric Surfaces.)} At $k = 4$, $h(C) = 9 = 3k - 3$ implies $\dim I_2(C) = 1$, so the quadratic hull $V(I_2(C)) = Q \subset \PP^3$ is a unique quadric surface. Explicitly, the hyperbolic quadric $Q^+(3,p)$ supports non-GRS $[9,4,6]_{13}$ and $[10,4,7]_{17}$ MDS codes with $h(C) = 9$ and length exceeding $(p+1)/2$, and shortening the Glynn $[10,5,6]_9$ code yields a $[9,4,6]_9$ MDS code with $h(C) = 9$ and length $9 > M(9) = 8$.
+  \item[(b)] \emph{(Dimension $k \ge 5$: Surface Exclusion and Curve Bounds.)} For every $k \ge 5$, no irreducible nondegenerate projective variety $Y \subset \PP^{k-1}_{\overline{\F}_q}$ of dimension $r \ge 2$ can be contained in $V(I_2(C))$. Moreover, if $X = V(I_2(C)) \subset \PP^{k-1}$ is a geometrically integral nondegenerate curve whose general hyperplane section $\Gamma = X \cap H \subset \PP^{k-2}$ is in linear general position (which holds automatically whenever $p > \deg(X)$, or more generally whenever the sectional monodromy group is $(k-1)$-transitive; cf.\ Rathmann~\cite{Rathmann87}), then $\deg(X) \le k + 1$ and $p_a(X) \le 2$.
+  \item[(c)] \emph{(Genus-$2$ Coset Obstruction.)} Let $X/\F_q$ be a smooth projective geometrically integral curve of genus $2$ over any finite field $\F_q$ with $q \ge 37$. Fix $P_0 \in X(\F_q)$ and the Abel--Jacobi map $\iota : X \hookrightarrow \Jac(X)$, $P \mapsto [P - P_0]$. Then $\iota(X(\F_q))$ meets \emph{both} cosets of every index-two subgroup $H \le \Jac(X)(\F_q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+(a) At $k = 4$, $\dim H^0(\PP^3, \mathcal{O}(2)) = 10$, so $h(C) = 9$ forces $\dim I_2(C) = 1$, giving a unique quadric surface $Q = V(I_2(C)) \subset \PP^3$. The explicit $[9,4,6]_{13}$, $[10,4,7]_{17}$, and shortened Glynn $[9,4,6]_9$ codes are certified by exact finite-field arithmetic in Section~\ref{sec:computational}.
+
+(b) Let $Y \subset \PP^{k-1}_{\overline{\F}_q}$ be any irreducible nondegenerate variety of dimension $r \ge 1$ ($r \le k - 2$), and let $h_Y(2) := \dim_{\overline{\F}_q} (R_Y)_2$ be its quadratic Hilbert value, where $R_Y$ is the homogeneous coordinate ring of $Y$. We prove by induction on $r$ that
+\begin{equation}\label{eq:min-deg-hilbert}
+h_Y(2) \ge (r + 1)\!\left(k - \frac{r}{2}\right),
+\end{equation}
+matching varieties of minimal degree~\cite{EisenbudHarris87}. Since $Y$ is nondegenerate in $\PP^{k-1}$ of dimension $r \ge 1$, we can select $k$ points of $Y(\overline{\F}_q)$ in general linear position; any $k - 1$ of them span a hyperplane whose intersection with $Y$ spans that hyperplane. Hence the Zariski-open locus of hyperplanes $H = V(\ell)$ for which $(Y \cap H)_{\mathrm{red}}$ spans $H \cong \PP^{k-2}$ is nonempty. Because $Y$ is integral and nondegenerate, $\ell$ is a non-zerodivisor on $R_Y$ and $(R_Y)_1 \xrightarrow{\cdot \ell} (R_Y)_2$ is injective.
+\begin{itemize}
+  \item For $r = 1$, a general hyperplane meets $Y$ in a finite reduced set $\Gamma \subset \PP^{k-2}$ spanning $\PP^{k-2}$, so $(R_Y)_2/\ell(R_Y)_1$ surjects onto $(R_\Gamma)_2$. Picking a linear form $L$ nonvanishing on $\Gamma$ injects $(R_\Gamma)_1 \hookrightarrow (R_\Gamma)_2$, giving $h_\Gamma(2) \ge h_\Gamma(1) = k - 1$ and $h_Y(2) \ge k + (k - 1) = 2(k - 1/2)$.
+  \item For $r \ge 2$, by Bertini's theorem over $\overline{\F}_q$ a general hyperplane section $Y' := (Y \cap H)_{\mathrm{red}} \subset \PP^{k-2}$ is integral, nondegenerate, and of dimension $r - 1$. Surjection of $(R_Y)_2/\ell(R_Y)_1 \twoheadrightarrow (R_{Y'})_2$ and the induction hypothesis give
+  \[
+  h_Y(2) \ge k + h_{Y'}(2) \ge k + r\!\left(k - 1 - \frac{r - 1}{2}\right) = (r + 1)\!\left(k - \frac{r}{2}\right).
+  \]
+\end{itemize}
+For $2 \le r \le k - 3$, the forward difference $(r+2)(k - (r+1)/2) - (r+1)(k - r/2) = k - r - 1 \ge 2$ is strictly positive, so every $2 \le r \le k - 2$ satisfies $h_Y(2) \ge 3(k - 1) = 3k - 3$ (and $r = k - 1$ means $Y = \PP^{k-1}$ with $h_Y(2) = \binom{k+1}{2} > 3k - 3$). Since $k \ge 5$ implies $3k - 3 > 2k + 1 = h(C)$, no such $Y$ can lie in $V(I_2(C))$ (as $Y \subseteq V(I_2(C))$ would force $h_Y(2) \le h(C)$).
+
+Now suppose $X = V(I_2(C)) \subset \PP^{k-1}$ is a geometrically integral nondegenerate curve of degree $d$ whose general hyperplane section $\Gamma = X \cap H \subset \PP^{k-2}$ consists of $d$ points in linear general position. From the injection $(R_X)_1 \xrightarrow{\cdot \ell} (R_X)_2$ and surjection onto $(R_\Gamma)_2$, we get $h_\Gamma(2) \le h_X(2) - h_X(1) \le (2k + 1) - k = k + 1$. On the other hand, any $\min\{d, 2(k-2)+1\} = \min\{d, 2k - 3\}$ points in linear general position in $\PP^{k-2}$ impose independent conditions on quadrics (via products of two hyperplanes as in Section~\ref{sec:prelim}), so $\min\{d, 2k - 3\} \le h_\Gamma(2) \le k + 1$. Because $k \ge 5$ gives $k + 1 < 2k - 3$, we conclude $d \le k + 1$. In particular, for every integer $m \ge 2$ we have $m(k - 2) + 1 \ge 2k - 3 > d$, so $h_\Gamma(m) = d$ for all $m \ge 2$ (while $h_\Gamma(1) = k - 1$). Summing the first-difference inequalities $h_X(m) - h_X(m - 1) \ge h_\Gamma(m)$ up to $N \gg 0$ and comparing with the Hilbert polynomial $h_X(N) = dN + 1 - p_a(X)$ yields (valid in every characteristic, matching Castelnuovo's genus bound~\cite[Ch.~III]{ACGH85})
+\[
+dN + 1 - p_a(X) = h_X(N) \ge h_X(0) + h_\Gamma(1) + \sum_{m=2}^{N} h_\Gamma(m) = 1 + (k - 1) + (N - 1)d,
+\]
+whence $p_a(X) \le d - (k - 1) \le (k + 1) - (k - 1) = 2$.
+
+(c) For $q \ge 37$, the Hasse--Weil bound gives $|X(\F_q)| \ge q + 1 - 4\sqrt{q} > 13 > 0$, so a base point $P_0 \in X(\F_q)$ exists. Write $J := \Jac(X)$ and let $F : J \to J$ be the $q$-power Frobenius endomorphism. The Lang isogeny $\wp := F - 1 : J \to J$ is a finite \'etale Galois cover of $J$ with Galois group $J(\F_q) = \ker(\wp)$. Given any index-two subgroup $H \le J(\F_q)$, factoring $\wp$ through $J/H$ produces a finite \'etale degree-$2$ Galois cover $\pi_H : J/H \to J$ defined over $\F_q$. Because $J$ is geometrically connected, $J/H$ is geometrically connected, so $\pi_H$ is a nontrivial geometrically connected abelian \'etale double cover of $J$.
+
+Pulling $\pi_H$ back along $\iota : X \hookrightarrow J$ gives a finite \'etale double cover $\pi : \tilde{X} := X \times_J (J/H) \to X$ defined over $\F_q$. Since $\iota_* : \pi_1^{\mathrm{ab}}(X_{\overline{\F}_q}) \xrightarrow{\sim} \pi_1(J_{\overline{\F}_q})$ is an isomorphism, $\tilde{X}$ is smooth and geometrically irreducible over $\F_q$. For any $P \in X(\F_q)$ and $y \in J(\overline{\F}_q)$ with $F(y) - y = \iota(P)$, we have $F(y + H) = (y + H) + (\iota(P) + H)$ in $J/H$, so $P$ lifts to two $\F_q$-rational points on $\tilde{X}$ if and only if $\iota(P) \in H$. Fix any $x_0 \in J(\F_q) \setminus H$ and let $\pi' : \tilde{X}' \to X$ be the quadratic twist obtained by pulling back the translated cover $\wp(y) = x + x_0$; then $\tilde{X}'$ is likewise smooth and geometrically irreducible over $\F_q$, and $P \in X(\F_q)$ lifts to $\tilde{X}'(\F_q)$ if and only if $\iota(P) \notin H$.
+
+By the Riemann--Hurwitz formula for an unramified degree-$2$ cover (valid in every characteristic since $\wp$ is \'etale), $2g(\tilde{X}) - 2 = 2(2g(X) - 2) = 4$, so $g(\tilde{X}) = g(\tilde{X}') = 3$. Applying the Hasse--Weil bound to $\tilde{X}$ and $\tilde{X}'$ yields
+\[
+|\tilde{X}(\F_q)|,\; |\tilde{X}'(\F_q)| \ge q + 1 - 6\sqrt{q} > 0 \qquad \text{for all } q \ge 37
+\]
+(at $q = 37$, $38 - 6\sqrt{37} > 1.50$). Projecting any rational point of $\tilde{X}(\F_q)$ (resp.\ $\tilde{X}'(\F_q)$) to $X(\F_q)$ exhibits a point $P \in X(\F_q)$ with $\iota(P) \in H$ (resp.\ $\iota(P) \notin H$).
+\end{IEEEproof}
+
+\begin{remark}[Geometric Meaning and Genus-$2$ Length Bound]
+In contrast to elliptic curves—where an index-two subgroup $H \le E(\F_q)$ yields an evaluation set of half the curve's rational points avoiding any target outside $H$—for a smooth genus-$2$ curve $X/\F_q$ with $q \ge 37$ the MDS hyperplane condition $P_1 + \dots + P_k + Q \sim L$ quantifies over all $Q \in X(\F_q)$, and because $\iota(X(\F_q))$ meets both cosets of every index-two subgroup of $\Jac(X)(\F_q)$, no index-two subgroup separation can prevent residual points $Q$ from landing in both cosets. Complementing this structural obstruction, Chen~\cite{Chen26Genus2} recently proved that any $[n,k]_q$ MDS algebraic-geometry code from a genus-$2$ curve with $3 \le k \le n - 3$ satisfies $n < (2q + 10\sqrt{q} + 16)/3$.
+\end{remark}
+
+\section{Exact Computational Verification and Small-Field Summary}\label{sec:computational}
+
+To complement our asymptotic theorems and certify the small-field examples cited in Theorems~\ref{thm:waterhouse}, \ref{thm:sharpness}, and~\ref{thm:next-stratum}, we performed exact finite-field arithmetic computations across prime and non-prime odd fields (details in Appendix~\ref{app:constructions}).
+
+\begin{table}[!t]
+\centering
+\caption{Exact Elliptic $M(q)$-Attainment at $k = 4$ ($h = 8$) and Glynn Code Audit Over Small Odd Fields}
+\label{tab:small-fields}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrcl@{}}
+\toprule
+Field $\F_q$ & Type & $2M(q)$ & $M(q)$ & $h(C)$ & Exact Verification Scope \\
+\midrule
+$\F_9$ & Elliptic ($k=4$) & $16$ & $8$ & $8$ & All $\binom{8}{4}=70$ minors MDS \\
+$\F_{11}$ & Elliptic ($k=4$) & $18$ & $9$ & $8$ & All $\binom{9}{4}=126$ minors; $0/1464$ ext.\ in $\PG(3,11)$ \\
+$\F_{13}$ & Elliptic ($k=4$) & $20$ & $10$ & $8$ & All $\binom{10}{4}=210$ minors; $0/2380$ ext.\ in $\PG(3,13)$ \\
+$\F_{17}$ & Elliptic ($k=4$) & $26$ & $13$ & $8$ & All $\binom{13}{4}=715$ minors MDS \\
+$\F_{19}$ & Elliptic ($k=4$) & $28$ & $14$ & $8$ & All $\binom{14}{4}=1001$ minors MDS \\
+$\F_{25}$ & Elliptic ($k=4$) & $36$ & $18$ & $8$ & Exact index-$2$ subgroup + $200$ random minors \\
+$\F_{27}$ & Elliptic ($k=4$) & $38$ & $19$ & $8$ & Exact index-$2$ subgroup (char.~$3$) + $200$ minors \\
+$\F_{29}$ & Elliptic ($k=4$) & $40$ & $20$ & $8$ & Exact index-$2$ subgroup + $200$ random minors \\
+$\F_{31}$ & Elliptic ($k=4$) & $42$ & $21$ & $8$ & Exact index-$2$ subgroup + $200$ random minors \\
+$\F_{49}$ & Elliptic ($k=4$) & $64$ & $32$ & $8$ & Exact index-$2$ subgroup + $200$ random minors \\
+\midrule
+$\F_9$ & Glynn $[10,5,6]_9$ & --- & $n=10$ & $10$ & All $\binom{10}{5}$ minors MDS; $h(C)=h(C^\perp)=10=2k$ \\
+$\F_9$ & Shortened Glynn $[9,4,6]_9$ & --- & $n=9$ & $9$ & All $\binom{9}{4}$ minors MDS; $h=9=2k+1$, $n > M(9)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:small-fields} records explicit elliptic MDS codes attaining $M(q)$ at $k = 4$ with $h(C) = 8$ across all ten odd prime powers $q \in \{9, 11, 13, 17, 19, 25, 27, 29, 31, 49\}$ (including four non-prime fields $\F_9, \F_{25}, \F_{27}, \F_{49}$), together with exhaustive completeness checks in $\PG(3,11)$ and $\PG(3,13)$ showing that the maximal elliptic $M(p)$-arcs admit \emph{zero} extending points in the entire projective space. It also certifies the Glynn $[10,5,6]_9$ code: both $C$ and $C^\perp$ have Schur-square dimension $10 = 2k$ (explaining why Glynn escapes Theorem~\ref{thm:fan-free-general}(a) only by having $q = 9 < 307$ and $2d + 3 = 13 > 10$), its puncturing $[9,5,5]_9$ has $h = 9$, and its shortening $[9,4,6]_9$ is an MDS code with $h = 9 = 2k + 1$ and length $9 > M(9) = 8$.
+
+\begin{table}[!t]
+\centering
+\caption{Waterhouse Odd-Degree Trace Obstructions Over Odd Prime Powers (Theorem~\ref{thm:waterhouse})}
+\label{tab:waterhouse-r3}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrl@{}}
+\toprule
+Odd $q = p^m$ & $s = \lfloor\sqrt{q}\rfloor$ & $p \mid s$ & Parity of $q+1+\lfloor 2\sqrt{q}\rfloor$ & True $M(q)$ vs.\ $\frac{q+1}{2}+s$ \\
+\midrule
+$3^5 = 243$ & $15$ & Yes & Odd & $136$ vs.\ $137$ \\
+$5^5 = 3125$ & $55$ & Yes & Odd & $1617$ vs.\ $1618$ \\
+$3^{11} = 177147$ & $420$ & Yes & Odd & $88993$ vs.\ $88994$ \\
+$7^{13} = 96889010407$ & $311269$ & Yes & Odd & $48444816472$ vs.\ $48444816473$ \\
+$5^{19} = 19073486328125$ & $4367320$ & Yes & Even & $9536747531382$ vs.\ $9536747531383$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition, exact depth-first search over the three singular plane-cubic groups ($\mathbb{Z}_p$, $\mathbb{Z}_{p-1}$, $\mathbb{Z}_{p+1}$) for $p \in \{5, 7, 11, 13, 17\}$ confirms that the maximum extendable subset size $|T| \subset R_3(\F_p)$ drops to exactly $(p+1)/2$ across all three off-curve orbits starting at $p = 13$ (Appendix~\ref{app:constructions}), while exhaustive minor checks certify the all-$k$ chord construction of Theorem~\ref{thm:sharpness} at $(p,k) \in \{(13,4),(17,4),(17,5),(19,4),(19,5),(23,5),(23,6)\}$ and explicit $h = 9$ MDS codes $[9,4,6]_{13}$ and $[10,4,7]_{17}$ on $Q^+(3,p)$ (Theorem~\ref{thm:next-stratum}(a)).
+
+\begin{remark}[Computational Certification and Formal-Verification Scope]\label{rem:verification}
+All finite-field constructions, exhaustive minor checks, $\PG(3,p)$ completeness searches, Waterhouse arithmetic witnesses (Table~\ref{tab:waterhouse-r3}), and finite-range numerical threshold checks (Appendix~\ref{app:thresholds}) were independently reproduced in Python using exact finite-field and integer arithmetic; the verification scripts are archived in the supplementary repository linked in the author footnote. Machine-checked Lean~4 formalization of the algebraic-geometric and additive-combinatorial proofs remains ongoing work and is not claimed in this preprint.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a unified Schur-square framework for long non-GRS MDS codes over odd finite fields, sharply delineating completely unconditional geometric and arithmetic results from those conditional on contemporary 2026 preprints. At the first non-GRS stratum $h(C) = 2k$, Secant-Avoidance Projection and singular plane-cubic group laws completely remove deep-hole hypotheses in dimension $k = 4$ ($q \ge 205$), at length $q+1$ ($q \ge 307$), and for maximum length $M(q)$ up to $k \le \lfloor\sqrt{q}\rfloor$ ($q \ge 289$), while exact-size monotone coupling lowers general-$k$ thresholds by more than $40\times$ and the norm-one imaginary-chord family proves that the elliptic cutoff $n \ge (q+7)/2$ is uniformly sharp at every $k \ge 4$.
+
+Four open problems emerge naturally from this work:
+\begin{enumerate}
+  \item \emph{Eliminating deep-hole hypotheses in the intermediate band.} Because Lemma~\ref{lem:secant-avoidance} loses one curve point per projection step, ruling out $R_{k-1} \cup \{Q\}$ in $(q+7)/2 \le n < (q+2k-1)/2$ for $k \gg \sqrt{q}$ without Hypothesis~(Fan) remains open.
+  \item \emph{Full hull classification at $h(C) = 2k + 1$ for $k \ge 5$.} Theorem~\ref{thm:next-stratum}(b) excludes surfaces and bounds integral curves with general hyperplane sections in linear general position to $\deg(X) \le k + 1$, $p_a(X) \le 2$, but classifying reducible hulls (e.g., $R_{k-1}$ plus two chords, or an elliptic curve plus a line) and proving geometric reducedness require an analog of~\cite{LiYuan26} at excess dimension $2$.
+  \item \emph{Middle-dimension length-$(q+1)$ codes.} Theorem~\ref{thm:fan-free-general}(a) requires $2d + 3 \le q + 1$; understanding the middle regime $d \in \{(q-1)/2, (q+1)/2\}$—precisely where the Glynn $[10,5,6]_9$ code sits—remains open.
+  \item \emph{Formalization in Lean~4.} Mechanizing the unconditional components (Lemma~\ref{lem:secant-avoidance}, Theorem~\ref{thm:waterhouse}, Lemma~\ref{lem:monotone-coupling}, Theorem~\ref{thm:sharpness}, and Theorem~\ref{thm:next-stratum}(a)--(b)) in Lean~4/Mathlib is a natural next step.
+\end{enumerate}
+
+\appendices
+
+\section{Analytic and Finite-Range Verification of Field-Size Thresholds}\label{app:thresholds}
+
+We verify every explicit field-size threshold used in Sections~\ref{sec:tools}--\ref{sec:general-k}, combining exact finite-range checks with elementary calculus for the infinite tails so that every threshold holds for \emph{all} odd prime powers $q$ above the stated floor.
+
+\subsection{Threshold \texorpdfstring{$q \ge 205$}{q >= 205} (Theorems~\ref{thm:R3-bound} and~\ref{thm:k4-class})}
+For odd $q \ge 205$, $(q+1)/2 \ge 103 > 102$ and $(q+1)/2 > 0.4(q+1) > 0.4q > 0.4(q-1)$. Moreover, for every $N \le q + 1 + 2\sqrt{q}$:
+\begin{align*}
+\frac{q+5}{2} - 0.4(q + 1 + 2\sqrt{q}) &= 0.1(\sqrt{q} - 4)^2 + 0.5 > 0,\\
+\frac{q+3}{2} - 0.25(q + 1 + 2\sqrt{q}) &= 0.25(\sqrt{q} - 1)^2 + 1 > 0,
+\end{align*}
+for all $q \ge 1$, while $(q+3)/2 \ge 104 > 102$ for all odd $q \ge 205$. This establishes~\eqref{eq:k4-ineqs}.
+
+\subsection{Threshold \texorpdfstring{$q \ge 289$}{q >= 289} (Proposition~\ref{prop:small-elliptic} and Theorem~\ref{thm:fan-free-general}(b))}
+For $q \ge 289$, $\sqrt{q} \ge 17$, so $N_{\min} = q + 1 - \lfloor 2\sqrt{q}\rfloor \ge 256$, giving $0.4 N_{\min} + 3 \ge 105.4 > 102$ (and for odd $N \ge 257$, $0.4 N + 2.5 \ge 105.3 > 102$). Moreover, $(q + 1 - 2\sqrt{q})/10 - \sqrt{q} = ((\sqrt{q} - 6)^2 - 35)/10 > 0$ for all $\sqrt{q} \ge 12$ ($q \ge 144$), confirming $\lfloor\sqrt{q}\rfloor \le (q + 1 - 2\sqrt{q})/10$.
+
+\subsection{Threshold \texorpdfstring{$q \ge 307$}{q >= 307} and \texorpdfstring{$q \ge 337$}{q >= 337} (Theorem~\ref{thm:fan-free-general}(a))}
+For any odd $q \ge 305$ and any integer $N$ in the Hasse interval $[q + 1 - \lfloor 2\sqrt{q}\rfloor, q + 1 + \lfloor 2\sqrt{q}\rfloor]$, define $D := (q + 1) - \max\{\lfloor N/2 \rfloor, 102\} - 1$ and $L := \lfloor D/3 \rfloor$. With $d_{\max} = \lfloor(q-2)/2\rfloor$, $m = (q+1) - (d_{\max} - 3)$, and $p = m/(q+2)$, direct evaluation over all odd integers $305 \le q \le 1001$ and all $N$ in the Hasse interval confirms $2N(1 - p^3)^L < 1$ (first odd prime power $q = 307$; with uniform $p = 1/2$, the inequality holds for all odd $337 \le q \le 1001$).
+
+For the tail $q \ge 1001$, we have $N/2 > 102$, $N \le q + 1 + 2\sqrt{q}$, $D \ge \frac{q}{2} - \sqrt{q} - \frac{1}{2}$, so $L \ge (q - 2\sqrt{q} - 7)/6$, and $p \ge 1/2$ in both choices (since $m \ge (q+1)/2 + 4 > (q+2)/2$). Setting
+\[
+\psi_1(q) := \ln\!\bigl(2(q + 1 + 2\sqrt{q})\bigr) + \frac{q - 2\sqrt{q} - 7}{6}\ln\frac{7}{8},
+\]
+we have $\psi_1(1001) < -13.0 < 0$ and for all $q \ge 1001$,
+\[
+\psi_1'(q) = \frac{1 + q^{-1/2}}{q + 1 + 2\sqrt{q}} + \frac{1 - q^{-1/2}}{6}\ln\frac{7}{8} < 0.0011 - 0.021 < 0,
+\]
+proving $2N(1 - p^3)^L \le e^{\psi_1(q)} < 1$ for all $q \ge 1001$.
+
+\subsection{Threshold \texorpdfstring{$q \ge 3415$}{q >= 3415} (Proposition~\ref{prop:smooth-elliptic})}
+Set $\varepsilon = 0.06$, $A_{\min} = (q+7)/2$, and $D = \lfloor 0.06 N \rfloor$. For every odd integer $3415 \le q \le 6001$ and every even $N \in [q + 1 - \lfloor 2\sqrt{q}\rfloor, q + 1 + \lfloor 2\sqrt{q}\rfloor]$ (with $H = N/2$, $B_{\min} = A_{\min} - D$, $A_{\max} = H + D$), direct finite-range computation confirms all inequalities simultaneously: $N_{\min} > 605$, $A_{\min} > N_{\max}/3 + 1$, $B_{\min} > \max\{0.4N, H/2 + 2, 102\}$, $2N(7/8)^{\lfloor D/3 \rfloor} < 1$, and $2H(1 - (p')^3)^{L'} < 1$ where $m' = B_{\min} - \lfloor A_{\max}/2 \rfloor + 3$, $p' = m'/(B_{\min} + 1)$, and $L' = \lfloor (B_{\min} - \max\{H/2, 102\} - 1)/3 \rfloor$. Because $p' = 1 - (\lfloor |A|/2 \rfloor - 2)/(|B| + 1)$ is increasing in $|B|$ and decreasing in $|A|$, evaluating at $(B_{\min}, A_{\max})$ bounds all valid pairs $(|A|, |B|)$ conservatively.
+
+For the tail $q \ge 6001$, we have $N \ge N_{\min} \ge 5848 > 5800$, $D \le 0.06 N$, and
+\[
+B_{\min} \ge \frac{q+7}{2} - 0.06(q + 2\sqrt{q} + 1) = 0.44q - 0.12\sqrt{q} + 3.44 > 0.42(q + 2\sqrt{q} + 1) \ge 0.42 N
+\]
+(since $0.02q - 0.96\sqrt{q} + 3.02 > 0$ for all $q > 2025$). Thus $B_{\min} > 0.4 N$, $2B_{\min} - H > 0.34 N > 4$, $L = \lfloor D/3 \rfloor \ge 0.02 N - 1$, $A_{\max} \le 0.56 N$,
+\[
+p' = 1 - \frac{\lfloor A_{\max}/2 \rfloor - 2}{B_{\min} + 1} \ge 1 - \frac{0.28 N}{0.42 N} = \frac{1}{3},
+\]
+and $L' \ge (0.42 N - 0.25 N - 4)/3 \ge 0.056 N - 2$. For $N \ge 5800$, both $\ln(2N) + (0.02N - 1)\ln(7/8)$ (value $< -5.99$ at $N = 5800$, derivative $N^{-1} + 0.02\ln(7/8) < -0.0024$) and $\ln(N) + (0.056N - 2)\ln(26/27)$ (value $< -3.51$ at $N = 5800$, derivative $N^{-1} + 0.056\ln(26/27) < -0.0019$) are strictly negative and strictly decreasing. Hence both coupling inequalities hold for all $q \ge 6001$.
+
+\subsection{Threshold \texorpdfstring{$q \ge 24583$}{q >= 24583} (Theorem~\ref{thm:general-k})}
+Let $f(q) := (q+5)/4 - 608 \ln q$ and $g(q) := ((q+5)/4)^3 - 208 q \ln q$. Then $f'(q) = 1/4 - 608/q > 0$ for all $q > 2432$, and $f(24583) = 6147 - 608\ln(24583) > 0.23 > 0$. Similarly, $g'(q) = \frac{3}{4}((q+5)/4)^2 - 208(\ln q + 1) > 0$ for all $q \ge 200$, and $g(24583) > 0$ (since $(208 \cdot 24583 \cdot \ln 24583)^{1/3} < 372.6 < 6147$). Thus $(q+5)/4 \ge \max\{(208 q \ln q)^{1/3}, 608 \ln q\}$ for all $q \ge 24583$.
+
+\section{Explicit Constructions and Small-Field Verification Parameters}\label{app:constructions}
+
+We record the explicit algebraic models used in the exact finite-field verification of Section~\ref{sec:computational}.
+
+\subsection{Explicit \texorpdfstring{$k = 4$}{k = 4} Elliptic Embeddings}
+For each odd prime power $q \in \{9, 11, 13, 17, 19, 25, 27, 29, 31, 49\}$, we construct a smooth Weierstrass curve $E : y^2 = x^3 + a_2 x^2 + ax + b$ over $\F_q$ ($a_2 = 0$ if $p \ne 3$; $a_2 \in \F_q$ chosen so $E$ is ordinary when $p = 3$) attaining $|E(\F_q)| = 2M(q)$, form an index-two subgroup $H \le E(\F_q)$ (either $2E(\F_q)$ when cyclic of index $2$, or $2E(\F_q) \cup (P_1 + 2E(\F_q))$ when $E(\F_q)[2] \cong \mathbb{Z}_2^2$), pick $P_{\mathrm{out}} = (x_0, y_0) \in E(\F_q) \setminus H$, and evaluate the basis $\{1, x, y, (y + y_0)/(x - x_0)\}$ of $H^0(E, \mathcal{O}(3O + P_{\mathrm{out}}))$ at all $P \in H$ (mapping $O \mapsto (0,0,1,0)$). For every tested field, $h(C) = 8$ and all checked $4 \times 4$ minors are nonsingular (Table~\ref{tab:small-fields}).
+
+\subsection{Glynn \texorpdfstring{$[10,5,6]_9$}{[10,5,6]9} and Shortened \texorpdfstring{$[9,4,6]_9$}{[9,4,6]9} Codes}
+Representing $\F_9 = \F_3[i]/(i^2 + 1)$ with $c = 1 + i$ ($c^4 = -1$), the Glynn $10$-arc~\cite{Glynn86} in $\PG(4,9)$ has columns $(1, t, t^2 + c t^6, t^3, t^4)^T$ for $t \in \F_9$ together with $(0,0,0,0,1)^T$. Exact Gaussian elimination over $\F_9$ verifies all $\binom{10}{5} = 252$ minors are nonzero, $h(C) = h(C^\perp) = 10 = 2k$, puncturing the last coordinate yields $h = 9$, and shortening at the last coordinate produces a $[9,4,6]_9$ MDS code with $h = 9 = 2k + 1$ and length $9 > M(9) = 8$.
+
+\subsection{Exact Maximum Extendable Subsets of the Twisted Cubic \texorpdfstring{$R_3$}{R3}}
+By the correspondence in the proof of Theorem~\ref{thm:R3-bound}, an extendable subset $T \subset R_3(\F_p)$ corresponds to a subset avoiding a fixed $3$-sum target in $\mathbb{Z}_p$ (cusp, plus at most $1$ tangent point), $\mathbb{Z}_{p-1}$ (split node, plus at most $1$ secant point), or $\mathbb{Z}_{p+1}$ (non-split node). Exact branch-and-bound search yields Table~\ref{tab:r3-dfs}, confirming that $|T| \le (p+1)/2$ already holds across all three orbits at $p = 13$ and $p = 17$ (whereas $p \in \{5, 7, 11\}$ permit $(p+3)/2$ via small-group arithmetic-progression sets).
+
+\begin{table}[!t]
+\centering
+\caption{Exact Maximum Size $|T| \subset R_3(\F_p)$ Extendable by One Off-Curve Point in $\PG(3,p)$}
+\label{tab:r3-dfs}
+\footnotesize
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Prime $p$ & $(p+1)/2$ & Cusp ($\mathbb{Z}_p$) & Split node ($\mathbb{Z}_{p-1}$) & Non-split node ($\mathbb{Z}_{p+1}$) \\
+\midrule
+$5$ & $3$ & $5$ & $4$ & $4$ \\
+$7$ & $4$ & $5$ & $5$ & $5$ \\
+$11$ & $6$ & $7$ & $7$ & $6$ \\
+$13$ & $7$ & $7$ & $7$ & $7$ \\
+$17$ & $9$ & $9$ & $9$ & $9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The computational verifications and explicit threshold bounds were validated by exact finite-field arithmetic and cross-checked by independent AI referee agents; machine-checked Lean~4 formalization of the main theorems is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

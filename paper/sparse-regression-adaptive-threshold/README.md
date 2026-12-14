@@ -1,0 +1,10 @@
+# Sharp Second-Order Adaptive Screening Thresholds and Small-Support Exact Recovery in Binary Sparse Linear Regression
+
+**Plain-language summary:** In binary sparse linear regression, an unknown $k$-sparse binary vector $\beta \in \{0, 1\}^p$ is observed through $n$ noisy Gaussian linear measurements $y = X\beta + z$ with polynomially small noise $\sigma = p^{-\alpha}$. While exhaustive search succeeds at the information-theoretic limit $n_{\mathrm{IT}} = 2k\ln(p/k)/\ln(1 + k/\sigma^2)$, standard convex relaxations such as the Lasso require roughly $2k\ln p$ samples. Setting $L = \ln(p/k)$ and $\ell = \ln L$, this preprint pinpoints a sharp second-order computational phase transition for adaptive residual screening strictly below $2k\ln(p/k)$: whenever $k\sqrt{2/(L\ell)} \to \infty$, a parameter-free correlation screening procedure followed by binary rounding reuses the same design matrix without sample splitting and recovers $\beta$ exactly at $n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$ for every fixed $c < c_* = 2 - \ln(4\pi) \approx -0.531024$---saving a fixed fraction $\theta$ below $2k\ln p$ for polynomial sparsity $k = p^{\theta + o(1)}$. Conversely, for every fixed $c > c_*$, the idealized cascade stalls at the Lambert-$W$ fixed point $x_{\mathrm{stall}}(c) = -W_0(-H(c)) < 1$ and a dyadic lower-triangular block decomposition proves that no oracle-batch monotone screening procedure obeying the natural false-selection budget can reach $\lceil k\sqrt{2/(L\ell)} \rceil$ true hits. In the complementary small-support regimes, polynomial-time subset enumeration recovers $\beta$ at $n = \lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$ for $k \to \infty$ with $k \le L/\ell$, and for every fixed $k \ge 1$ the exact integer sample threshold is $\lfloor k/\alpha \rfloor + 1$, matching the information-theoretic limit with zero computational gap.
+
+## Directory Contents
+
+- `main.tex` --- standalone IEEEtran preprint source.
+- `references.bib` --- complete BibTeX bibliography (15 verified primary sources).
+- `main.pdf` --- compiled PDF preprint.
+- `REVIEW.md` --- peer-review, primary-source, and verification ledger.

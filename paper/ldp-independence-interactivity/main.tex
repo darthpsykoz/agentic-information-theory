@@ -1,0 +1,958 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Collapse of Sequential Interactivity in Locally Private Independence Testing Across All Feasible Regimes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Bipartite graph expansion, hypothesis testing, independence testing, local differential privacy, martingale inequalities, sequential interactivity, variational sample complexity}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Prod}{Prod}
+\DeclareMathOperator{\ov}{ov}
+
+\title{Collapse of Sequential Interactivity in Locally Private Independence Testing Across All Feasible Regimes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the proofs, analytical bounds, and numerical
+tables have been audited analytically by independent agents and checked by reproducible computation,
+while machine-checked Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/ldp-independence-interactivity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Collapse of Sequential Interactivity in Locally Private Independence Testing}{Collapse of Sequential Interactivity in Locally Private Independence Testing}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine whether sequential interactivity reduces the sample complexity of independence testing on $[k]\times[k]$ under $\varepsilon$-local differential privacy ($\varepsilon\in(0,1]$) with public randomness, uniformly across every feasible total-variation distance $\alpha\in(0,1)$. First, we establish the exact feasibility boundary for the alternative hypothesis: distributions at total-variation distance at least $\alpha$ from all product laws exist if and only if $F := k(1-\alpha) \ge h(k) := \lfloor\sqrt{k}\rfloor + (\sqrt{k}-\lfloor\sqrt{k}\rfloor)^2$. Second, introducing the purely geometric Frobenius variational functional $R(k,\alpha) := \min_{L(P)\le F}\|P-pq^\top\|_F^2$ where $L(P) := k(1-\TV(P,\Prod_k))$, we prove that the sequentially interactive and non-interactive public-coin sample complexities coincide up to a universal constant factor throughout the entire feasible region: $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \asymp n_{\mathrm{NI}}(k,\alpha,\varepsilon) \asymp 1/(\varepsilon^2 R(k,\alpha))$. The upper bound uses a public-coin Rademacher Frobenius tester; the matching interactive converse combines the reverse Kullback--Leibler chain rule under the product null with a four-swap multivariate Leibniz martingale interpolation that controls adaptive histories across non-uniform marginals. Third, we evaluate $1/R(k,\alpha)$ up to universal constants across all five feasible sub-regimes outside the narrow transition window $c k^{1/4} < g < C k^{1/4}\sqrt{\log k}$, where $g := 1+(F-\sqrt{k})_+$. Fourth, we compute the exact binary curve $R(2,\alpha) = \alpha^2(1+\alpha/2)^2$ for all $\alpha\in(0,\sqrt{2}-1]$. Finally, we prove a universal non-asymptotic overlap barrier $L(P_G)\ge k^{1/2}+\frac{1}{4}k^{1/4}-2$ ($k\ge 121$) for every simple $d$-regular bipartite graph $G$, structurally explaining the $k^{1/4}$ transition scale.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bipartite graph expansion, hypothesis testing, independence testing, local differential privacy, martingale inequalities, sequential interactivity, variational sample complexity.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{n} the local model of differential privacy (LDP), introduced by Warner~\cite{Warner65} and formalized in modern learning and statistical theory by Kasiviswanathan \emph{et al.}~\cite{KasiviswanathanEtAl11} and Duchi, Jordan, and Wainwright~\cite{DuchiJordanWainwright13,DuchiJordanWainwright18}, each of $n$ users holds a single private observation $X_i$ drawn independently from an unknown distribution $P$ and releases a locally randomized transcript $Z_i$ through an $\varepsilon$-LDP channel before any central aggregator observes the data. A fundamental architectural question in locally private inference is the \emph{power of interactivity}: how much statistical sample complexity is saved when later users may adapt their local randomizers to the messages of earlier users (\emph{sequential interactivity}, SI), as opposed to fixing all channels simultaneously as functions of shared public randomness (\emph{non-interactive}, NI, protocols)?
+
+The landscape of interactivity in LDP is remarkably heterogeneous. For basic discrete distribution estimation and one-dimensional mean estimation, Duchi, Jordan, and Wainwright~\cite{DuchiJordanWainwright18} established that sequential adaptivity confers no asymptotic gain. At the other extreme, Joseph, Mao, Neel, and Roth~\cite{JosephMaoNeelRoth19} proved an exponential separation between SI and NI protocols for an engineered tree-based hypothesis testing problem (and Joseph, Mao, and Roth~\cite{JosephMaoRoth20} later separated sequential from fully interactive multi-round LDP). For natural learning, testing, and functional estimation tasks, polynomial separations have been demonstrated across several settings: convex optimization and learning~\cite{DuchiRogers19,DanielyFeldman19}, discrete goodness-of-fit testing without public randomness~\cite{BerrettButucea20}, quadratic functional estimation~\cite{ButuceaRohdeSteinberger23}, and structured estimation~\cite{AcharyaCanonneSunTyagi22}. In contrast, when shared public randomness is available, Acharya, Canonne, Freitag, and Tyagi~\cite{AcharyaCanonneFreitagTyagi19} and Acharya \emph{et al.}~\cite{AcharyaCanonneFreitagSunTyagi21,AcharyaCanonneLiuSunTyagi22} showed that public-coin NI protocols match SI protocols for uniformity and goodness-of-fit testing, as well as for independence testing in the ordinary small-distance regime where $\alpha$ is bounded away from $1$.
+
+Independence testing on $[k]\times[k]$—deciding whether a joint law $P$ on $[k]\times[k]$ is a product distribution $P = pq^\top$ or is at total-variation distance at least $\alpha$ from the entire manifold $\Prod_k$ of product distributions—presents a qualitatively richer composite hypothesis-testing structure than uniformity testing. In the non-private setting, its minimax sample complexity is $\Theta(\max(k/\alpha^2, k^{4/3}/\alpha^{4/3}))$~\cite{DiakonikolasKane16}. Under $\varepsilon$-LDP ($\varepsilon\in(0,1]$), small-distance perturbations around the uniform distribution (in the spirit of Paninski~\cite{Paninski08}) give $n_{\mathrm{SI}}\asymp n_{\mathrm{NI}}\asymp k^2/(\alpha^2\varepsilon^2)$ for $\alpha \le c_0$~\cite{AcharyaCanonneFreitagSunTyagi21}. Yet as $\alpha$ approaches $1$—the extreme high-separation regime where the alternative is nearly singular relative to every product law—the small-distance formula $k^2/(\alpha^2\varepsilon^2)$ breaks down completely: the true complexity drops dramatically from $\Theta(k^2/\varepsilon^2)$ down to $\Theta(k/\varepsilon^2)$ near the feasibility boundary, and the composite null $\Prod_k$ forces any converse to grapple with non-uniform marginals whose optimal null match depends on the secret alternative. Whether sequential interactivity can exploit this near-one geometric collapse to achieve a super-constant speedup over public-coin non-interactive protocols over any feasible regime $(k,\alpha)$ has remained open.
+
+In this paper, we resolve this question completely in the negative: across the \emph{entire} feasible region of $(k,\alpha)$ and all $\varepsilon\in(0,1]$, public-coin non-interactive and sequentially interactive sample complexities coincide up to an absolute universal constant factor, governed by a single protocol-independent Frobenius variational functional $R(k,\alpha)$. Beyond establishing this collapse, we characterize the exact feasibility threshold, evaluate $1/R(k,\alpha)$ across all regimes outside a narrow $k^{1/4}$-scale transition window, compute $R(2,\alpha)$ in exact closed form, and prove a universal deterministic barrier for simple $d$-regular bipartite graphs explaining why the $k^{1/4}$ scale is structurally unavoidable.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To situate our results precisely within the literature, we summarize the quantitative comparison in Table~\ref{tab:prior-art} and address four benchmark questions.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison with Prior Art on Interactivity and Testing Under Local Differential Privacy.}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{3.6cm} @{}}
+\toprule
+Work & Model / Randomness & Task & Sample / Separation Rate & Scope / Limitations \\
+\midrule
+Duchi--Jordan--Wainwright~\cite{DuchiJordanWainwright13,DuchiJordanWainwright18} & SI vs.\ NI $\varepsilon$-LDP & Discrete / mean estimation & No asymptotic SI gain ($\ell_1/\ell_2$ minimax rates) & Estimation, not composite testing \\
+Joseph--Mao--Neel--Roth~\cite{JosephMaoNeelRoth19,JosephMaoRoth20} & NI vs.\ SI vs.\ fully interactive LDP & Tree hypothesis testing & Exponential NI/SI and SI/full-int.\ separations & Engineered tree tasks, not natural testing \\
+Duchi--Rogers~\cite{DuchiRogers19}; Daniely--Feldman~\cite{DanielyFeldman19} & SI vs.\ NI $\varepsilon$-LDP & Estimation / learning & Polynomial NI/SI separations & Communication/learning reductions, not independence \\
+Berrett--Butucea~\cite{BerrettButucea20}; Butucea \emph{et al.}~\cite{ButuceaRohdeSteinberger23} & Private-coin NI vs.\ SI $\varepsilon$-LDP & Discrete testing / quadratic functional & Faster SI separation rates; two elbows for quadratic functional & Private-coin NI (no shared randomness) or estimation \\
+Acharya \emph{et al.}~\cite{AcharyaCanonneFreitagTyagi19,AcharyaCanonneFreitagSunTyagi21,AcharyaCanonneLiuSunTyagi22,AcharyaCanonneSunTyagi22} & Public-coin NI vs.\ SI $\varepsilon$-LDP & Uniformity, identity, independence testing & $\Theta(k^2/(\alpha^2\varepsilon^2))$ for independence at small $\alpha$ & Small-distance regime ($\alpha\le c_0$); breaks down as $\alpha\to 1$ \\
+\textbf{This paper (Prop.~\ref{prop:feas}, Thms.~\ref{thm:collapse}--\ref{thm:barrier})} & \textbf{Public-coin NI vs.\ SI $\varepsilon$-LDP ($\varepsilon\in(0,1]$)} & \textbf{Independence testing on $[k]\times[k]$, all feasible $\alpha$} & \textbf{Exact $F\ge h(k)$; $n_{\mathrm{SI}}\asymp n_{\mathrm{NI}}\asymp (\varepsilon^2 R)^{-1}$ everywhere; exact $R(2,\alpha)$; $d$-reg.\ barrier $k^{1/2}+\frac{1}{4}k^{1/4}-2$} & \textbf{Uniform across all $(k,\alpha,\varepsilon)$; $1/R$ window $c k^{1/4}<g<C k^{1/4}\sqrt{\log k}$ and private-coin/full-int.\ open} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{1) Strongest existing results:} For public-coin LDP independence testing on $[k]\times[k]$, Acharya, Canonne, Freitag, Sun, and Tyagi~\cite{AcharyaCanonneFreitagSunTyagi21} (extending~\cite{AcharyaCanonneFreitagTyagi19}) established the rate $\Theta(k^2/(\alpha^2\varepsilon^2))$ for both public-coin NI and SI protocols when $\alpha$ is bounded away from $1$ (via a Paninski-type perturbation at distance $3\alpha \le 1/2$), while Acharya, Canonne, Liu, Sun, and Tyagi~\cite{AcharyaCanonneLiuSunTyagi22} developed interactive chi-square and average-information bounds for uniformity and identity testing against a fixed simple null. For private-coin protocols, Berrett and Butucea~\cite{BerrettButucea20} demonstrated polynomial separations between private-coin NI and SI testing of discrete distributions, and Butucea, Rohde, and Steinberger~\cite{ButuceaRohdeSteinberger23} identified two elbows separating NI and SI estimation of quadratic functionals. None of these works determined the exact feasibility boundary $F\ge h(k)$, the uniform sample complexity of LDP independence testing as $\alpha\to 1$, or whether SI outperforms public-coin NI in the near-one regime.
+
+\emph{2) Technical barriers:} Three distinct obstacles prevented a uniform characterization across all feasible $(k,\alpha)$. First, extrapolating the small-distance perturbation $P_{ij} = (1 + 6\alpha x_i y_j)/k^2$ fails once $\alpha > 1/6$, and in fact the rate $k^2/(\alpha^2\varepsilon^2)$ is strictly wrong once $F = k(1-\alpha) = o(k)$: the complexity drops to $\Theta(k F/\varepsilon^2)$ for $F \ge 100\sqrt{k}$, to $\Theta(k g/\varepsilon^2)$ for $C k^{1/4}\sqrt{\log k} \le g \le 100\sqrt{k}$, and bottoms out at $\Theta(k/\varepsilon^2)$ for $g \le c k^{1/4}$. Second, in the transition regime where the variational minimizer $P^*$ of $R(k,\alpha) = \min_{L(P)\le F}\|P-pq^\top\|_F^2$ is not known in closed form and may have \emph{non-uniform} marginals $p,q$, testing a randomly permuted $P^*_{\pi,\sigma}$ against a fixed uniform null $u_k u_k^\top$ fails because the marginal fluctuations $p_\pi - u_k$ leak information to the test; conversely, pairing $P^*_{\pi,\sigma}$ with its matched product null $N_{\pi,\sigma} = p_\pi \otimes q_\sigma$ makes the null transcript distribution $\Pi(N_{\pi,\sigma})$ depend on the secret permutations $(\pi,\sigma)$, breaking standard single-null interactive lower-bound machinery~\cite{AcharyaCanonneLiuSunTyagi22}. Third, constructing sparse uniform-marginal alternatives that closely track the feasibility boundary $F \approx \sqrt{k}$ requires simultaneously controlling product overlaps against arbitrary heavy, medium, and tiny marginal profiles, while understanding why the $k^{1/4}$ scale emerges requires a deterministic combinatorial lower bound applicable to arbitrary regular bipartite graphs.
+
+\emph{3) New conceptual and analytical ingredients:} We resolve all three barriers through five cohesive technical tools:
+\begin{itemize}
+\item \emph{Exact feasibility via diagonal majorization and interpolation monotonicity (Proposition~\ref{prop:feas}):} Data processing reduces minimal product overlap to diagonal laws, Karamata majorization identifies the greedy cap allocation, and linear interpolation from the uniform marginal yields a piecewise-$C^1$ nonnegative derivative by Abel summation, proving $\mathcal{F}(k,\alpha)\ne\varnothing \iff F \ge h(k)$.
+\item \emph{Frobenius equivalence and four-swap martingale converse (Theorem~\ref{thm:collapse}):} A public-coin Rademacher bilinear tester achieves $O(1/(\varepsilon^2 R(k,\alpha)))$ universally via a sharp fourth-moment bound $\mathbb{E}[(x^\top D y)^4]\le 9\|D\|_F^4$ and Paley--Zygmund constant $1/36$. For the matching SI converse, we combine the reverse Kullback--Leibler (KL) chain rule under the matched product null $\Pi(N_{\pi,\sigma})$ with a \emph{four-swap multivariate Leibniz martingale interpolation} along two disjoint row swaps and two disjoint column swaps. Because same-side mixed derivatives of $p(t_1,t_2)\otimes q(t_3,t_4)$ vanish identically, one-step ratios have order $|B|\in\{1,2\}$ with zero conditional mean and pointwise $\varepsilon$-LDP control, yielding $\mathbb{E}[M_A(r)^2]\lesssim H^{|A|}\prod_{b\in A}\Delta_b^2$ for $|A|\le 4$ and closing the converse for all $g\le k^{1/3}$.
+\item \emph{Five-regime variational evaluation (Theorem~\ref{thm:eval}):} Combining an empirical uniform-cell Chernoff net ($F\ge 100\sqrt{k}$), a marginal-cap moment analysis with a layer-cake collision and greedy-pairing argument ($F\le 100\sqrt{k}$ and $g\le c k^{1/4}$), and a pseudorandom $d$-matching multigraph analyzed via a nine-pair charging scheme ($C k^{1/4}\sqrt{\log k}\le g\le 100\sqrt{k}$, overlapping the four-swap converse on $[C k^{1/4}\sqrt{\log k}, k^{1/3}]$), we determine $1/R(k,\alpha)$ up to universal constants outside the narrow transition window.
+\item \emph{Exact global $k=2$ variational curve (Theorem~\ref{thm:k2}):} Exploiting the rank-one structure of $P-pq^\top$ on $\Delta_{2\times 2}$ with two explicit piecewise product witnesses, we prove $R(2,\alpha) = \alpha^2(1+\alpha/2)^2$ on the entire feasible interval $(0,\sqrt{2}-1]$ with unique minimizer $P_*(\alpha)$.
+\item \emph{Universal deterministic $d$-regular bipartite graph barrier (Theorem~\ref{thm:barrier} and Corollary~\ref{cor:minimax-barrier}):} Pairing greedy shared-neighbor extraction (Bound~A) with uniform $r$-subset neighborhood averaging via a telescoping identity and fourth-order Taylor remainder (Bound~B) plus a high-degree certificate (Bound~C), we prove $L(P_G)\ge k^{1/2}+\frac{1}{4}k^{1/4}-2$ for every simple $d$-regular bipartite graph ($k\ge 121$, $2\le d\le k$).
+\end{itemize}
+
+\emph{4) Sharpness and remaining limitations:} Theorem~\ref{thm:collapse} is sharp up to universal constants across the \emph{entire} feasible parameter space $(k,\alpha,\varepsilon)$ with no excluded regimes; Proposition~\ref{prop:feas} and Theorem~\ref{thm:k2} are completely exact; Theorem~\ref{thm:barrier} is non-asymptotic with explicit constants and matches the $\Theta(k^{1/4})$ lower transition threshold up to a constant factor. Three open directions remain: (i) removing the $\sqrt{\log k}$ factor in the narrow evaluation window $c k^{1/4} < g < C k^{1/4}\sqrt{\log k}$ for $1/R(k,\alpha)$; (ii) analyzing private-coin NI protocols (where shared randomness is absent and SI can beat NI); and (iii) extending the equivalence or separation analysis to fully interactive (multi-round) LDP protocols and related composite tasks such as closeness testing.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} formalizes the LDP protocol model, introduces the variational functional $R(k,\alpha)$, and proves Proposition~\ref{prop:feas}. Section~\ref{sec:collapse} states Theorems~\ref{thm:collapse} and~\ref{thm:eval}, proves the public-coin NI upper bound, derives the reverse-KL chain rule and uniform-marginal subsquare converse (Lemmas~\ref{lem:rev-kl} and~\ref{lem:subsquare}), and settles the small-$\alpha$ and bounded-$k$ regimes. Section~\ref{sec:four-swap} develops the large-$F$ analysis, marginal moment and layer-cake collision bounds (Lemmas~\ref{lem:marginals} and~\ref{lem:collision}), the four-swap martingale converse (Lemma~\ref{lem:martingale}), and the $d$-matching overlap construction (Lemma~\ref{lem:d-matching}), completing the proofs of Theorems~\ref{thm:collapse} and~\ref{thm:eval}. Section~\ref{sec:k2} proves Theorem~\ref{thm:k2} for $k=2$. Section~\ref{sec:barrier} proves Theorem~\ref{thm:barrier} and Corollary~\ref{cor:minimax-barrier}. Section~\ref{sec:numerics} reports reproducible numerical verifications. Section~\ref{sec:conclusion} concludes with open problems. Routine Chernoff net rounding, martingale-induction bookkeeping, $d$-matching tail/charging proofs, and telescoping Taylor algebra are relegated to Appendices~\ref{app:large-F}--\ref{app:bound-B}.
+
+\section{Problem Formulation, Feasibility Boundary, and Variational Functional}\label{sec:prelim}
+
+\subsection{Notation and Locally Private Testing Model}
+For an integer $k \ge 2$, write $[k] := \{1,\dots,k\}$, let $\Delta_k := \{p\in[0,1]^k : \sum_{i=1}^k p_i = 1\}$ denote the probability simplex on $[k]$, and let $\Delta_{k\times k}$ denote the set of probability distributions on $[k]\times[k]$, identified with nonnegative $k\times k$ matrices summing to $1$. Let $u_k := (1/k,\dots,1/k)^\top \in \Delta_k$ denote the uniform distribution. For $P\in\Delta_{k\times k}$, denote its row and column marginals by $p_i := \sum_{j=1}^k P_{ij}$ and $q_j := \sum_{i=1}^k P_{ij}$, and define its centered covariance matrix
+\begin{equation}\label{eq:D-def}
+D(P) := P - p q^\top.
+\end{equation}
+Denote the manifold of product distributions by $\Prod_k := \{a b^\top : a,b\in\Delta_k\}$. The total-variation distance between $P,Q\in\Delta_{k\times k}$ is
+\begin{equation}\label{eq:tv-def}
+\TV(P,Q) := \frac{1}{2}\sum_{i,j=1}^k |P_{ij}-Q_{ij}| = 1 - \ov(P,Q), \qquad \ov(P,Q) := \sum_{i,j=1}^k \min(P_{ij}, Q_{ij}),
+\end{equation}
+and the distance from $P$ to independence is $\TV(P,\Prod_k) := \min_{a,b\in\Delta_k}\TV(P, ab^\top)$. All logarithms $\log$ and $\ln$ are natural unless a base is indicated, and KL divergence $\KL(A\|B) := \sum_z A(z)\ln(A(z)/B(z))$ is measured in nats. We write $x_+ := \max(x,0)$, $\|M\|_F := (\sum_{i,j} M_{ij}^2)^{1/2}$ for the Frobenius norm, $\|M\|_1 := \sum_{i,j}|M_{ij}|$, and $\langle A, B\rangle := \sum_{i,j} A_{ij} B_{ij}$. We write $X\lesssim Y$ (or $X=O(Y)$) if $X\le C Y$ for a universal constant $C>0$, and $X\asymp Y$ if $X\lesssim Y$ and $Y\lesssim X$.
+
+\begin{definition}[Local Differential Privacy and Testing Protocols]\label{def:ldp}
+Let $\varepsilon > 0$ and let $\mathcal{X} = [k]\times[k]$. An \emph{$\varepsilon$-LDP randomizer} (channel) $Q:\mathcal{X}\to\mathcal{Z}$ with discrete output alphabet $\mathcal{Z}$ satisfies
+\begin{equation}\label{eq:ldp-def}
+Q(z \mid x) \le e^\varepsilon Q(z \mid x') \qquad \forall\, x,x'\in\mathcal{X},\; z\in\mathcal{Z}.
+\end{equation}
+(For general measurable output spaces,~\eqref{eq:ldp-def} applies identically to Radon--Nikodym densities with respect to a dominating measure.) Suppose users $t=1,\dots,n$ hold i.i.d.\ samples $X_t=(A_t,B_t)\sim P\in\Delta_{k\times k}$, and all parties share independent public randomness $U$.
+\begin{itemize}
+\item A \emph{public-coin non-interactive (NI) protocol} selects $\varepsilon$-LDP channels $Q_1,\dots,Q_n$ as functions of $U$ alone; user $t$ independently releases $Z_t \sim Q_t(\cdot\mid X_t; U)$.
+\item A \emph{public-coin sequentially interactive (SI) protocol} lets users speak once in order $t=1,\dots,n$: user $t$'s $\varepsilon$-LDP channel $Q_t(\cdot\mid\cdot\,;\,U,Z_{<t})$ depends arbitrarily on $(U, Z_1,\dots,Z_{t-1})$, and user $t$ outputs $Z_t \sim Q_t(\cdot\mid X_t; U, Z_{<t})$.
+\end{itemize}
+After observing $(U, Z_1,\dots,Z_n)$, the analyst outputs a decision $\psi(U, Z_1,\dots,Z_n)\in\{0,1\}$. A protocol solves \emph{independence testing at distance $\alpha\in(0,1)$} if $\mathbb{P}_P(\psi=0)\ge 2/3$ for all $P\in\Prod_k$ and $\mathbb{P}_P(\psi=1)\ge 2/3$ for all $P\in\Delta_{k\times k}$ with $\TV(P,\Prod_k)\ge\alpha$. We denote by $n_{\mathrm{NI}}(k,\alpha,\varepsilon)$ and $n_{\mathrm{SI}}(k,\alpha,\varepsilon)$ the minimum number of users $n\ge 1$ for which a public-coin NI, respectively SI, $\varepsilon$-LDP protocol succeeds.
+\end{definition}
+
+Clearly $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \le n_{\mathrm{NI}}(k,\alpha,\varepsilon)$ whenever the alternative set is nonempty.
+
+\subsection{Product Overlap, Feasibility Threshold, and Variational Functional}
+Throughout the paper, set
+\begin{equation}\label{eq:params}
+s := \sqrt{k}, \qquad m := \lfloor s\rfloor, \qquad h(k) := m + (s - m)^2, \qquad F := k(1-\alpha), \qquad g := 1 + (F - s)_+.
+\end{equation}
+Define the scaled product overlap of $P\in\Delta_{k\times k}$ by
+\begin{equation}\label{eq:L-def}
+L(P) := k\bigl(1 - \TV(P,\Prod_k)\bigr) = k \max_{a,b\in\Delta_k}\sum_{i,j=1}^k \min(P_{ij}, a_i b_j).
+\end{equation}
+Thus $\TV(P,\Prod_k) \ge \alpha$ holds if and only if $L(P) \le F$. Denote the alternative set by
+\begin{equation}\label{eq:feasible-set}
+\mathcal{F}(k,\alpha) := \{P\in\Delta_{k\times k} : L(P) \le F\}.
+\end{equation}
+Whenever $\mathcal{F}(k,\alpha)\ne\varnothing$, define the Frobenius variational functional
+\begin{equation}\label{eq:R-def}
+R(k,\alpha) := \min_{P\in\mathcal{F}(k,\alpha)} \|P - p q^\top\|_F^2.
+\end{equation}
+
+\begin{proposition}[Exact Feasibility Boundary and Basic Properties of $R(k,\alpha)$]\label{prop:feas}
+For every integer $k\ge 2$ and $\alpha\in(0,1)$:
+\begin{enumerate}
+\item The alternative set $\mathcal{F}(k,\alpha)$ is nonempty if and only if $F \ge h(k)$, equivalently $\alpha \le \alpha_{\max}(k) := 1 - h(k)/k$. Equality $L(P) = h(k)$ is attained by the uniform diagonal distribution $P_{\mathrm{diag}} := \diag(u_k)$.
+\item Whenever $F \ge h(k)$, the minimum in~\eqref{eq:R-def} is attained by some $P^*\in\mathcal{F}(k,\alpha)$, and
+\begin{equation}\label{eq:R-envelope}
+\frac{4\alpha^2}{k^2} \le R(k,\alpha) \le \frac{1}{k} - \frac{1}{k^2} < \frac{1}{k}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part~1 (Feasibility boundary):} We establish $L(P) \ge h(k)$ for every $P\in\Delta_{k\times k}$ in three steps.
+
+\emph{Step~1 (Reduction to diagonal distributions):} Let $P\in\Delta_{k\times k}$ have row marginal $p\in\Delta_k$, and let $\diag(p)\in\Delta_{k\times k}$ place mass $p_i$ on $(i,i)$ for each $i\in[k]$. Define the stochastic kernel $K(j\mid i) := P_{ij}/p_i$ whenever $p_i>0$, and $K(\cdot\mid i) := u_k$ when $p_i=0$. Applying the channel $\mathrm{id}\otimes K$ to $\diag(p)$ outputs $P$, and applying $\mathrm{id}\otimes K$ to any product law $a\otimes b$ outputs $a\otimes (Kb)\in\Prod_k$. By the data-processing inequality for total-variation distance~\cite{CoverThomas06},
+\begin{equation*}
+\TV(P, a\otimes(Kb)) \le \TV(\diag(p), a\otimes b) \qquad \forall\, a,b\in\Delta_k.
+\end{equation*}
+Minimizing over $a,b\in\Delta_k$ yields $\TV(P,\Prod_k) \le \TV(\diag(p),\Prod_k)$, i.e., $L(P)\ge L(\diag(p))$.
+
+\emph{Step~2 (Cap formulation and greedy majorization):} We claim that for every $p\in\Delta_k$,
+\begin{equation}\label{eq:phi-def}
+\frac{1}{k}L(\diag(p)) = \max_{a,b\in\Delta_k}\sum_{i=1}^k \min(p_i, a_i b_i) = \max\Biggl\{\sum_{i=1}^k t_i^2 : 0\le t_i\le\sqrt{p_i},\; \sum_{i=1}^k t_i \le 1\Biggr\} =: \Phi(p).
+\end{equation}
+Indeed, for any $a,b\in\Delta_k$, setting $t_i := \min(\sqrt{p_i}, \sqrt{a_i b_i})$ gives $0\le t_i\le\sqrt{p_i}$, $t_i^2 = \min(p_i, a_i b_i)$, and $\sum_{i=1}^k t_i \le \sum_{i=1}^k \sqrt{a_i b_i} \le (\sum_i a_i)^{1/2}(\sum_i b_i)^{1/2} = 1$ by Cauchy--Schwarz. Conversely, for any feasible $t = (t_1,\dots,t_k)$, padding $t$ to sum to $1$ (e.g., $a_1 = t_1 + (1-\sum_j t_j)$ and $a_i = t_i$ for $i\ge 2$) and taking $b = a\in\Delta_k$ yields $a_i b_i = a_i^2 \ge t_i^2$, hence $\min(p_i, a_i b_i)\ge t_i^2$.
+
+Sort $p$ without loss of generality as $p_1\ge p_2\ge\dots\ge p_k\ge 0$. Since $p_i\in[0,1]$, $\sum_{i=1}^k \sqrt{p_i} \ge \sum_{i=1}^k p_i = 1$. If $p_1 = 1$, then $\Phi(p) = 1 \ge h(k)/k$ (as $h(k) = m + (s-m)^2 \le m + (s-m) = s \le k$). Otherwise $p_1 < 1$, so $\sum_{i=1}^k \sqrt{p_i} > 1$ and there is a unique integer $r\in\{1,\dots,k-1\}$ such that $\sum_{i=1}^r \sqrt{p_i} \le 1 < \sum_{i=1}^{r+1}\sqrt{p_i}$. Set $u := 1 - \sum_{i=1}^r \sqrt{p_i} \in [0,\sqrt{p_{r+1}})$ and define the greedy vector $t^*(p)$ by $t^*_i = \sqrt{p_i}$ ($1\le i\le r$), $t^*_{r+1} = u$, and $t^*_i = 0$ ($i > r+1$). For any feasible $t$ with $\sum_i t_i = 1$ (any feasible $t$ with $\sum_i t_i < 1$ is coordinatewise dominated by one summing to $1$ because $\sum_i\sqrt{p_i} > 1$) and decreasing rearrangement $t_{(1)}\ge\dots\ge t_{(k)}$, every prefix satisfies $\sum_{i=1}^j t_{(i)} \le \min(1, \sum_{i=1}^j \sqrt{p_i}) = \sum_{i=1}^j t^*_i$. Thus $t^*$ majorizes $t$, and convexity of $x\mapsto x^2$ (Karamata's inequality) implies
+\begin{equation}\label{eq:phi-greedy}
+\Phi(p) = \sum_{i=1}^r p_i + u^2.
+\end{equation}
+At $p = u_k$, $\sqrt{p_i} = 1/s$, so $r = m = \lfloor s\rfloor$, $u = (s-m)/s$, and $L(P_{\mathrm{diag}}) = k\Phi(u_k) = m + (s-m)^2 = h(k)$.
+
+\emph{Step~3 (Minimization at $u_k$ via linear interpolation):} Fix any $p\in\Delta_k\setminus\{u_k\}$ with $p_1\ge\dots\ge p_k\ge 0$, and consider the segment $p(\theta) := (1-\theta)u_k + \theta p$ for $\theta\in[0,1]$, with direction $v := p - u_k$ satisfying $v_1\ge\dots\ge v_k$, $v_1 > 0$, and $\sum_{i=1}^k v_i = 0$. For every $\theta\in(0,1)$, all coordinates satisfy $0 < p_k(\theta) \le \dots \le p_1(\theta) < 1$. For each $j\in\{1,\dots,k-1\}$, the prefix function $\psi_j(\theta) := \sum_{i=1}^j \sqrt{p_i(\theta)}$ satisfies $\psi_j''(\theta) = -\frac{1}{4}\sum_{i=1}^j v_i^2 p_i(\theta)^{-3/2} < 0$ (as $v_1>0$), so $\psi_j$ is strictly concave and solves $\psi_j(\theta)=1$ at most twice in $(0,1)$. Hence the tie set $\mathcal{T} := \{\theta\in(0,1) : \exists j,\; \psi_j(\theta)=1\}$ is finite. On each open subinterval of $(0,1)\setminus\mathcal{T}$, the index $r(\theta)\equiv r$ is constant and $\varphi(\theta) := \Phi(p(\theta)) = \sum_{i=1}^r p_i(\theta) + (1-\psi_r(\theta))^2$ is continuously differentiable with
+\begin{equation*}
+\varphi'(\theta) = \sum_{i=1}^r \biggl(1 - \frac{u(\theta)}{\sqrt{p_i(\theta)}}\biggr) v_i = \sum_{i=1}^k c_i v_i,
+\end{equation*}
+where $u(\theta) := 1 - \psi_r(\theta) \in (0,\sqrt{p_{r+1}(\theta)})$, $c_i := 1 - u(\theta)/\sqrt{p_i(\theta)}$ for $1\le i\le r$, and $c_i := 0$ for $r < i \le k$. Because $u(\theta) < \sqrt{p_{r+1}(\theta)} \le \sqrt{p_r(\theta)} \le \dots \le \sqrt{p_1(\theta)}$, the coefficients satisfy $c_1 \ge c_2 \ge \dots \ge c_r \ge 0 = c_{r+1} = \dots = c_k$. Setting prefix sums $S_\ell := \sum_{i=1}^\ell v_i$, we have $S_k = 0$ and $S_\ell \ge 0$ for every $\ell\in[k]$ (as $v_1\ge\dots\ge v_k$ implies each prefix average is at least the overall average $0$). By Abel summation,
+\begin{equation*}
+\varphi'(\theta) = \sum_{\ell=1}^{r} (c_\ell - c_{\ell+1}) S_\ell \ge 0.
+\end{equation*}
+Since $|L(P)-L(P')| \le k\|P-P'\|_1$, $\varphi(\theta) = \frac{1}{k}L(\diag(p(\theta)))$ is continuous on $[0,1]$. Having nonnegative derivative outside the finite set $\mathcal{T}$, $\varphi$ is nondecreasing on $[0,1]$, so $\Phi(p) = \varphi(1) \ge \varphi(0) = \Phi(u_k) = h(k)/k$. Thus $L(P) \ge h(k)$ for all $P\in\Delta_{k\times k}$, with equality at $P_{\mathrm{diag}}$.
+
+\emph{Part~2 (Attainment and universal bounds):} Since $L$ is continuous on the compact simplex $\Delta_{k\times k}$, $\mathcal{F}(k,\alpha)$ is compact and nonempty for $F\ge h(k)$, so the continuous objective $P\mapsto\|P-pq^\top\|_F^2$ attains its minimum $R(k,\alpha)$. Every $P\in\mathcal{F}(k,\alpha)$ satisfies $\|D(P)\|_1 = 2\TV(P,pq^\top) \ge 2\TV(P,\Prod_k) \ge 2\alpha$, so Cauchy--Schwarz over the $k^2$ entries yields $\|D(P)\|_F^2 \ge \|D(P)\|_1^2/k^2 \ge 4\alpha^2/k^2$. Conversely, $P_{\mathrm{diag}}\in\mathcal{F}(k,\alpha)$ satisfies $\|D(P_{\mathrm{diag}})\|_F^2 = k(k^{-1}-k^{-2})^2 + (k^2-k)k^{-4} = k^{-1}-k^{-2}$.
+\end{IEEEproof}
+
+\begin{remark}[Semialgebraic Character of $R(k,\alpha)$]\label{rem:semialg}
+Notice that $R(k,\alpha)$ is purely geometric—independent of $\varepsilon$, $n$, and all protocol details. Expanding the pairwise minima in~\eqref{eq:L-def} by sign cases expresses $R(k,\alpha)\le \tau$ as a first-order sentence in the theory of real closed fields; hence $R(k,\alpha)$ is computable to within any multiplicative factor by real quantifier elimination (e.g., halving $2^{-j}$ from $j=0$ until infeasible yields a factor-two bracket—terminating since $4\alpha^2/k^2 \le R(k,\alpha) < 1/k$—and subsequent bisection achieves any desired multiplicative accuracy). Our Theorem~\ref{thm:eval} below evaluates $1/R(k,\alpha)$ explicitly in closed asymptotic form outside a narrow transition window.
+\end{remark}
+
+\section{Collapse of Sequential Interactivity Across All Feasible Regimes}\label{sec:collapse}
+
+We now state our two main sample-complexity theorems.
+
+\begin{theorem}[Universal Collapse of SI vs.\ NI Sample Complexity]\label{thm:collapse}
+There exist universal constants $0 < c_1 \le C_1 < \infty$ such that for every integer $k \ge 2$, every feasible distance parameter $\alpha\in(0,1)$ with $F = k(1-\alpha) \ge h(k)$, and every privacy parameter $\varepsilon\in(0,1]$,
+\begin{equation}\label{eq:collapse-main}
+\frac{c_1}{\varepsilon^2 R(k,\alpha)} \;\le\; n_{\mathrm{SI}}(k,\alpha,\varepsilon) \;\le\; n_{\mathrm{NI}}(k,\alpha,\varepsilon) \;\le\; \frac{C_1}{\varepsilon^2 R(k,\alpha)}.
+\end{equation}
+In particular, the interactivity ratio $n_{\mathrm{NI}}(k,\alpha,\varepsilon)/n_{\mathrm{SI}}(k,\alpha,\varepsilon) \le C_1/c_1$ is uniformly bounded by a universal constant across the entire feasible parameter space.
+\end{theorem}
+
+\begin{theorem}[Asymptotic Evaluation of $1/R(k,\alpha)$ Across Feasible Regimes]\label{thm:eval}
+There exist universal constants $K_0 \ge 2$, $c > 0$, and $C > 0$ such that for every integer $k \ge K_0$ and every feasible $\alpha\in(0,1)$ (i.e., $F = k(1-\alpha) \ge h(k)$), with $s=\sqrt{k}$ and $g = 1 + (F-s)_+$:
+\begin{enumerate}
+\item \emph{(Small-distance regime, $\alpha \le 1/6$):} $1/R(k,\alpha) \asymp k^2/\alpha^2$.
+\item \emph{(Large-$F$ regime, $\alpha \ge 1/6$ and $F \ge 100 s$):} $1/R(k,\alpha) \asymp k F = k^2(1-\alpha)$. Together with Regime~1, $1/R(k,\alpha) \asymp k^2(1-\alpha)/\alpha^2$ whenever $F \ge 100 s$.
+\item \emph{(Intermediate near-one regime, $F \le 100 s$ and $g \ge C\sqrt{s\log k}$):} $1/R(k,\alpha) \asymp k g$.
+\item \emph{(Extreme near-one regime, $F \le 100 s$ and $g \le c\sqrt{s}$):} $1/R(k,\alpha) \asymp k$.
+\item \emph{(Transition window, $c\sqrt{s} < g < C\sqrt{s\log k}$):} $k \lesssim 1/R(k,\alpha) \lesssim k g$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof roadmap:} The upper bound in Theorem~\ref{thm:collapse} is proved uniformly in Subsection~\ref{subsec:upper} by a single public-coin NI Frobenius tester. The matching SI converse and Theorem~\ref{thm:eval} are established by covering every feasible pair $(k,\alpha)$ with five regimes:
+\begin{enumerate}
+\item[(i)] $\alpha \le 1/6$ (all $k\ge 2$): settled via Lemma~\ref{lem:subsquare} and an even-subsquare sign perturbation (Subsection~\ref{subsec:rev-kl}).
+\item[(ii)] $k < K_0$ and $\alpha > 1/6$: settled immediately by Lemma~\ref{lem:subsquare} applied to $P_{\mathrm{diag}}$ (Subsection~\ref{subsec:rev-kl}).
+\item[(iii)] $k \ge K_0$, $\alpha \ge 1/6$, and $F \ge 100 s$: settled via Cauchy--Schwarz lower bound on $R$ and an empirical uniform-cell Chernoff net (Subsection~\ref{subsec:large-F} and Appendix~\ref{app:large-F}).
+\item[(iv)] $k \ge K_0$, $F \le 100 s$, and $g \le k^{1/3}$: settled by proving $R\gtrsim 1/(kg)$ (and $R\asymp 1/k$ for $g\le c\sqrt{s}$) in Subsection~\ref{subsec:collision}, then applying the four-swap martingale converse directly to a variational minimizer $P^*$ of $R(k,\alpha)$ (Subsection~\ref{subsec:four-swap} and Appendix~\ref{app:martingale}).
+\item[(v)] $k \ge K_0$, $F \le 100 s$, and $C\sqrt{s\log k} \le g \le 100 s$: settled by constructing a uniform-margin $d$-matching multigraph $P_G\in\mathcal{F}(k,\alpha)$ with $\|D(P_G)\|_F^2 = O(1/(kg))$ and invoking Lemma~\ref{lem:subsquare} (Subsection~\ref{subsec:d-matching} and Appendix~\ref{app:d-matching}).
+\end{enumerate}
+Crucially, for sufficiently large $k \ge K_0$, the interval $[C k^{1/4}\sqrt{\log k},\, k^{1/3}]$ is nonempty, so regimes~(iv) and~(v) overlap and cover the entire region $F \le 100 s$ without gaps—including the transition window $c k^{1/4} < g < C k^{1/4}\sqrt{\log k}$ where $1/R(k,\alpha)$ is not yet evaluated in closed form.
+
+\subsection{Public-Coin Non-Interactive Upper Bound}\label{subsec:upper}
+
+\begin{IEEEproof}[Proof of Upper Bound in Theorem~\ref{thm:collapse}]
+Fix any feasible $(k,\alpha)$ and $\varepsilon\in(0,1]$, and abbreviate $R := R(k,\alpha) > 0$. Let $x,y\in\{-1,+1\}^k$ be independent Rademacher vectors, and for any $P\in\Delta_{k\times k}$ with $D = D(P) = P - pq^\top$, set
+\begin{equation*}
+Z := x^\top D y = \sum_{i,j=1}^k D_{ij} x_i y_j = \mathbb{E}_P[x_A y_B] - \mathbb{E}_P[x_A]\mathbb{E}_P[y_B].
+\end{equation*}
+Then $\mathbb{E}[Z] = 0$ and $\mathbb{E}[Z^2] = \sum_{i,j} D_{ij}^2 = \|D\|_F^2$. Writing $u_i := \sum_{j=1}^k D_{ij} y_j$ and conditioning first on $y$, independence of the Rademacher coordinates of $x$ gives
+\begin{equation*}
+\mathbb{E}_x[Z^4 \mid y] = \sum_{i=1}^k u_i^4 + 3\sum_{i\ne i'} u_i^2 u_{i'}^2 \le 3\Biggl(\sum_{i=1}^k u_i^2\Biggr)^2.
+\end{equation*}
+Taking expectation over $y$ and applying Cauchy--Schwarz to each pair $(i,i')$,
+\begin{equation*}
+\mathbb{E}[Z^4] \le 3\sum_{i,i'=1}^k \mathbb{E}_y[u_i^2 u_{i'}^2] \le 3\Biggl(\sum_{i=1}^k \sqrt{\mathbb{E}_y[u_i^4]}\Biggr)^2.
+\end{equation*}
+Applying the same Rademacher fourth-moment inequality to each $u_i = \sum_j D_{ij} y_j$ gives $\mathbb{E}_y[u_i^4] \le 3(\sum_j D_{ij}^2)^2$, hence $\sqrt{\mathbb{E}_y[u_i^4]} \le \sqrt{3}\sum_j D_{ij}^2$, and therefore
+\begin{equation}\label{eq:fourth-moment}
+\mathbb{E}[Z^4] \le 3\Biggl(\sqrt{3}\sum_{i,j=1}^k D_{ij}^2\Biggr)^2 = 9\|D\|_F^4.
+\end{equation}
+By the Paley--Zygmund inequality applied to $Z^2$ at threshold $1/2$, whenever $\|D\|_F^2 > 0$,
+\begin{equation}\label{eq:pz}
+\mathbb{P}\!\Bigl(|Z| \ge \sqrt{\|D\|_F^2/2}\Bigr) \ge \frac{1}{4}\frac{(\mathbb{E}[Z^2])^2}{\mathbb{E}[Z^4]} \ge \frac{1}{36}.
+\end{equation}
+Thus, under any $P\in\mathcal{F}(k,\alpha)$ (where $\|D\|_F^2 \ge R$), $|Z| \ge \tau := \sqrt{R/2}$ with probability at least $1/36$, whereas under any $P\in\Prod_k$, $Z = 0$ identically.
+
+We now construct the public-coin NI protocol. Draw $M_{\mathrm{tr}} := 100$ independent pairs $(x^{(r)}, y^{(r)})$ uniformly from $\{-1,+1\}^k\times\{-1,+1\}^k$ using public randomness $U$. Partition $n = 300 m_{\mathrm{grp}}$ users into $300$ disjoint groups of size $m_{\mathrm{grp}}$, assigning three groups to each trial $r\in[100]$ to estimate $\mu_{r,1} := \mathbb{E}_P[x^{(r)}_A y^{(r)}_B]$, $\mu_{r,2} := \mathbb{E}_P[x^{(r)}_A]$, and $\mu_{r,3} := \mathbb{E}_P[y^{(r)}_B]$. Each user in a group evaluates the corresponding bit $W\in\{-1,+1\}$ on their private sample $(A_t, B_t)$ and releases $\tilde{W}\in\{-1,+1\}$ via Warner's binary randomized response~\cite{Warner65}: $\tilde{W} = W$ with probability $e^\varepsilon/(e^\varepsilon+1)$ and $\tilde{W} = -W$ with probability $1/(e^\varepsilon+1)$. This channel is $\varepsilon$-LDP and satisfies $\mathbb{E}[\tilde{W}\mid W] = \tanh(\varepsilon/2)\,W$.
+
+For each of the $300$ groups, the analyst computes the clipped empirical estimator
+\begin{equation*}
+\hat{\mu}_{r,\ell} := \clip_{[-1,1]}\!\Biggl(\frac{1}{m_{\mathrm{grp}}\tanh(\varepsilon/2)}\sum_{t\in G_{r,\ell}} \tilde{W}_t\Biggr), \qquad \ell\in\{1,2,3\},
+\end{equation*}
+forms $\hat{Z}^{(r)} := \hat{\mu}_{r,1} - \hat{\mu}_{r,2}\hat{\mu}_{r,3}$, and rejects ($\psi=1$) if and only if $\max_{1\le r\le 100}|\hat{Z}^{(r)}| \ge \tau/2$.
+
+Conditioned on any realization of $U$, since $\mu_{r,\ell}\in[-1,1]$, clipping can only decrease $|\hat{\mu}_{r,\ell} - \mu_{r,\ell}|$, and the unclipped average is the mean of $m_{\mathrm{grp}}$ i.i.d.\ random variables bounded in $[-B, B]$ with $B := 1/\tanh(\varepsilon/2)$. By Hoeffding's inequality at deviation $\eta := \tau/8 = \sqrt{R}/(8\sqrt{2})$,
+\begin{equation*}
+\mathbb{P}\bigl(|\hat{\mu}_{r,\ell} - \mu_{r,\ell}| > \tau/8 \mid U\bigr) \le 2\exp\!\Biggl(-\frac{m_{\mathrm{grp}} \eta^2 \tanh^2(\varepsilon/2)}{2}\Biggr) = 2\exp\!\Biggl(-\frac{m_{\mathrm{grp}} R \tanh^2(\varepsilon/2)}{256}\Biggr).
+\end{equation*}
+Choosing $m_{\mathrm{grp}} := \bigl\lceil \frac{256\ln(6000)}{R\tanh^2(\varepsilon/2)}\bigr\rceil$, a union bound over all $300$ estimators shows that the good event $\mathcal{E} := \{\forall r,\ell:\, |\hat{\mu}_{r,\ell} - \mu_{r,\ell}| \le \tau/8\}$ fails with probability at most $600/6000 = 1/10$ (both conditionally on $U$ and unconditionally). On $\mathcal{E}$, because $\hat{\mu}_{r,2},\mu_{r,3}\in[-1,1]$, every trial satisfies
+\begin{equation*}
+|\hat{Z}^{(r)} - Z^{(r)}| \le |\hat{\mu}_{r,1}-\mu_{r,1}| + |\hat{\mu}_{r,2}||\hat{\mu}_{r,3}-\mu_{r,3}| + |\hat{\mu}_{r,2}-\mu_{r,2}||\mu_{r,3}| \le \frac{3\tau}{8}.
+\end{equation*}
+Hence under $H_0$ ($Z^{(r)}=0$), $\mathcal{E}$ implies $\max_r|\hat{Z}^{(r)}|\le 3\tau/8 < \tau/2$, giving Type~I error $\le 1/10 < 1/3$. Under $H_1$, if at least one trial satisfies $|Z^{(r)}|\ge\tau$, then $\mathcal{E}$ implies $|\hat{Z}^{(r)}| \ge 5\tau/8 > \tau/2$; by~\eqref{eq:pz}, Type~II error is at most $(1 - 1/36)^{100} + 1/10 \le e^{-100/36} + 0.1 < 0.17 < 1/3$. Finally, for $\varepsilon\in(0,1]$, $\tanh(\varepsilon/2) \ge \varepsilon\tanh(1/2) > 0.462\,\varepsilon$ and $R < 1/2$, so $n = 300 m_{\mathrm{grp}} \le C_1/(\varepsilon^2 R)$ for an explicit universal constant $C_1$.
+\end{IEEEproof}
+
+\subsection{Reverse-KL Chain Rule and Uniform-Marginal Subsquare Converse}\label{subsec:rev-kl}
+
+We now establish the core information-theoretic lower-bound tool for sequentially interactive protocols. Taking KL divergence in the \emph{reverse} direction—from the product null $\Pi(N)$ to the alternative $\Pi(P)$—places the history expectation strictly under $\Pi(N)$, which is essential for handling adaptivity.
+
+\begin{lemma}[Reverse-KL Chain Rule for SI $\varepsilon$-LDP Protocols]\label{lem:rev-kl}
+Suppose a public-coin SI $\varepsilon$-LDP protocol with $n$ users solves independence testing on $[k]\times[k]$ at distance $\alpha$. For any distribution $P\in\Delta_{k\times k}$, denote by $\Pi_u(P)$ the distribution of $Z_{1:n}$ given $U=u$ and by $\Pi(P)$ the joint distribution of $(U, Z_{1:n})$. For each $(u, z_{<t})$, let $Q_t(\cdot\mid\cdot\,;\,u,z_{<t})$ be user $t$'s $\varepsilon$-LDP channel, define $b_z(u,z_{<t}) := \min_{x\in[k]^2} Q_t(z\mid x; u, z_{<t})$, and for every $z$ with $b_z(u,z_{<t}) > 0$ define the normalized query matrix $f_z(u,z_{<t})\in[0,1]^{k\times k}$ by
+\begin{equation}\label{eq:fz-def}
+f_z(u, z_{<t})(x) := \frac{Q_t(z\mid x; u, z_{<t})/b_z(u, z_{<t}) - 1}{e^\varepsilon - 1}.
+\end{equation}
+Then $\sum_{z: b_z>0} b_z(u, z_{<t}) \le 1$, and for any coupled pair of random distributions $(N, P)$ supported on $\Prod_k \times \mathcal{F}(k,\alpha)$,
+\begin{equation}\label{eq:rev-kl-bound}
+\frac{2}{9} \;\le\; (e^\varepsilon - 1)^2 \sum_{t=1}^n \mathbb{E}_{(N,P)}\mathbb{E}_{U, Z_{<t}\sim \Pi(N)}\Biggl[\sum_{z: b_z > 0} b_z(U, Z_{<t})\,\langle P - N, f_z(U, Z_{<t})\rangle^2\Biggr].
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For every realization $(N, P)\in\Prod_k\times\mathcal{F}(k,\alpha)$, the testing guarantee yields
+\begin{equation*}
+\TV(\Pi(N),\Pi(P)) \ge \mathbb{P}_N(\psi=0) - \mathbb{P}_P(\psi=0) \ge \frac{2}{3} - \frac{1}{3} = \frac{1}{3}.
+\end{equation*}
+By Pinsker's inequality~\cite{CoverThomas06} and the KL chain rule (since $U$ has identical law under $N$ and $P$),
+\begin{equation*}
+\frac{2}{9} \le 2\TV(\Pi(N),\Pi(P))^2 \le \KL(\Pi(N)\|\Pi(P)) = \sum_{t=1}^n \mathbb{E}_{U, Z_{<t}\sim\Pi(N)}\Bigl[\KL\bigl(N_{Z_t\mid U, Z_{<t}} \,\big\|\, P_{Z_t\mid U, Z_{<t}}\bigr)\Bigr].
+\end{equation*}
+Fix $(u, z_{<t})$ and abbreviate $Q(z\mid x) := Q_t(z\mid x; u, z_{<t})$ and $b_z := b_z(u, z_{<t})$. For any fixed $x_0$, $\sum_z b_z \le \sum_z Q(z\mid x_0) = 1$. If $b_z = 0$, then~\eqref{eq:ldp-def} forces $Q(z\mid x) = 0$ for all $x$, so $N_Z(z) = P_Z(z) = 0$, contributing $0$ to the KL divergence. For every $z$ with $b_z > 0$,~\eqref{eq:ldp-def} gives $1 \le Q(z\mid x)/b_z \le e^\varepsilon$, so $f_z(x)\in[0,1]$, $P_Z(z) = \sum_x P(x) Q(z\mid x) \ge b_z$, and $N_Z(z) - P_Z(z) = b_z(e^\varepsilon - 1)\langle N - P, f_z\rangle$. Bounding KL by $\chi^2$-divergence (via $\ln y \le y - 1$ for $y>0$),
+\begin{equation*}
+\KL(N_Z \| P_Z) \le \sum_{z: b_z > 0} \frac{(N_Z(z) - P_Z(z))^2}{P_Z(z)} \le (e^\varepsilon - 1)^2 \sum_{z: b_z > 0} b_z\,\langle P - N, f_z\rangle^2.
+\end{equation*}
+Summing over $t=1,\dots,n$ and taking expectation over $(N, P)$ yields~\eqref{eq:rev-kl-bound}.
+\end{IEEEproof}
+
+When $N\in\Prod_k$ is deterministic (independent of $P$), the transcript $(U, Z_{<t})$ and query weights $b_z(U, Z_{<t})$ under $\Pi(N)$ are completely independent of $P$. For any distribution $P$ with uniform marginals on a subsquare $[l]\times[l]$, permuting rows and columns independently yields an exact second-moment identity.
+
+\begin{lemma}[Uniform-Marginal Subsquare Permutation Converse]\label{lem:subsquare}
+Suppose $P\in\mathcal{F}(k,\alpha)$ is supported on $[l]\times[l]$ for some $2\le l\le k$ with uniform marginals $p_i = q_i = 1/l$ ($i\in[l]$) and $0$ elsewhere, and set $N := pq^\top$, $D := P - N$. Let $\pi,\sigma$ be independent uniform permutations of $[l]$ (fixing $\{l+1,\dots,k\}$), and let $(D_{\pi,\sigma})_{ij} := D_{\pi(i),\sigma(j)}$. Then for every fixed matrix $f\in[0,1]^{k\times k}$,
+\begin{equation}\label{eq:perm-exact}
+\mathbb{E}_{\pi,\sigma}\bigl[\langle D_{\pi,\sigma}, f\rangle^2\bigr] = \frac{\|D\|_F^2\,\|\tilde{f}\|_F^2}{(l-1)^2} \le \frac{l^2}{4(l-1)^2}\|D\|_F^2 \le \|D\|_F^2,
+\end{equation}
+where $\tilde{f}\in\mathbb{R}^{l\times l}$ is the doubly centered restriction of $f$ to $[l]\times[l]$. Consequently, for every $\varepsilon > 0$,
+\begin{equation}\label{eq:subsquare-lb}
+n_{\mathrm{SI}}(k,\alpha,\varepsilon) \;\ge\; \frac{2}{9(e^\varepsilon - 1)^2 \|D\|_F^2},
+\end{equation}
+and for every $\varepsilon\in(0,1]$, $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{2}{9(e-1)^2 \varepsilon^2 \|D\|_F^2}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because $D$ is supported on $[l]\times[l]$ with all row and column sums equal to $0$, $\langle D_{\pi,\sigma}, f\rangle = \langle D_{\pi,\sigma}, \tilde{f}\rangle$, where $\tilde{f} := (I_l - \frac{1}{l}J_l) f|_{[l]\times[l]} (I_l - \frac{1}{l}J_l)$ and $J_l$ is the $l\times l$ all-ones matrix. For any two zero-sum vectors $u,v\in\mathbb{R}^l$ and uniform $\sigma\in S_l$, $\mathbb{E}_\sigma[u_{\sigma(b)} v_{\sigma(b')}] = \frac{\langle u,v\rangle}{l-1}(\delta_{bb'} - \frac{1}{l})$. Conditioning on $\pi$ and taking expectation over $\sigma$, using that every row of $\tilde{f}$ sums to $0$, gives
+\begin{equation*}
+\mathbb{E}_{\pi,\sigma}\bigl[\langle D_{\pi,\sigma}, \tilde{f}\rangle^2\bigr] = \frac{1}{l-1}\sum_{a,a'=1}^l \Biggl(\sum_{b=1}^l \tilde{f}_{ab}\tilde{f}_{a'b}\Biggr) \mathbb{E}_\pi\Biggl[\sum_{j=1}^l D_{\pi(a),j} D_{\pi(a'),j}\Biggr].
+\end{equation*}
+Since every column of $D$ sums to $0$, $\mathbb{E}_\pi[D_{\pi(a),j} D_{\pi(a'),j}] = \frac{\|D_{\cdot,j}\|_2^2}{l-1}(\delta_{aa'} - \frac{1}{l})$. Summing over $j$ gives $\frac{\|D\|_F^2}{l-1}(\delta_{aa'} - \frac{1}{l})$, and because every column of $\tilde{f}$ sums to $0$, summing over $a,a'$ yields the exact identity in~\eqref{eq:perm-exact}. Because $\tilde{f}$ is an orthogonal projection of $f|_{[l]\times[l]} - \frac{1}{2}J_l$, whose entries lie in $[-1/2,1/2]$, we have $\|\tilde{f}\|_F^2 \le l^2/4$; since $l/(l-1)\le 2$ for $l\ge 2$,~\eqref{eq:perm-exact} follows.
+
+Applying Lemma~\ref{lem:rev-kl} to the deterministic null $N$ and random alternative $P_{\pi,\sigma}\in\mathcal{F}(k,\alpha)$ (independent of $(U, Z_{<t})$ under $\Pi(N)$), using $\sum_z b_z \le 1$ and $e^\varepsilon - 1 \le (e-1)\varepsilon$ for $\varepsilon\in(0,1]$, yields~\eqref{eq:subsquare-lb}.
+\end{IEEEproof}
+
+Lemma~\ref{lem:subsquare} immediately resolves Regimes~(i) and~(ii):
+\begin{itemize}
+\item \emph{Regime~(i) ($\alpha \le 1/6$, all $k\ge 2$):} Note that $h(k) \le s = \sqrt{k}$, so $\alpha_{\max}(k) \ge 1 - 1/\sqrt{2} > 1/6$ and every $\alpha\le 1/6$ is feasible. Let $l := 2\lfloor k/2\rfloor \ge 2k/3$ be the largest even integer at most $k$, fix a balanced sign vector $x\in\{-1,+1\}^l$ ($\sum_{i=1}^l x_i = 0$), and define $P\in\Delta_{k\times k}$ by $P_{ij} := (1 + 6\alpha x_i x_j)/l^2$ on $[l]\times[l]$ and $0$ elsewhere. Since $6\alpha\le 1$, $P$ is a valid distribution with uniform marginals $1/l$ on $[l]$ and $\TV(P,pq^\top) = 3\alpha$. For any product law $ab^\top\in\Prod_k$, marginal contraction and the triangle inequality give
+\begin{align*}
+\TV(P,pq^\top) &\le \TV(P, ab^\top) + \TV(ab^\top, pq^\top) \\
+&\le \TV(P, ab^\top) + \TV(a,p) + \TV(b,q) \le 3\TV(P, ab^\top),
+\end{align*}
+so $\TV(P,\Prod_k)\ge \alpha$, i.e., $P\in\mathcal{F}(k,\alpha)$. Its squared Frobenius norm is $\|D(P)\|_F^2 = 36\alpha^2/l^2 \le 81\alpha^2/k^2$. By Proposition~\ref{prop:feas}(2), $4\alpha^2/k^2 \le R(k,\alpha) \le 81\alpha^2/k^2$, so $1/R(k,\alpha)\asymp k^2/\alpha^2$, and Lemma~\ref{lem:subsquare} gives $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{2 k^2}{729(e-1)^2 \varepsilon^2 \alpha^2} \asymp \frac{1}{\varepsilon^2 R(k,\alpha)}$.
+\item \emph{Regime~(ii) ($k < K_0$ and feasible $\alpha > 1/6$):} Applying Lemma~\ref{lem:subsquare} directly to the uniform diagonal law $P_{\mathrm{diag}}\in\mathcal{F}(k,\alpha)$ (which has $\|D(P_{\mathrm{diag}})\|_F^2 = k^{-1} - k^{-2} < 1/k$) yields
+\begin{equation}\label{eq:universal-diag-lb}
+n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{2k}{9(e-1)^2 \varepsilon^2} \qquad \text{for every feasible } (k,\alpha).
+\end{equation}
+When $k < K_0$ and $\alpha > 1/6$, $R(k,\alpha) \ge 4\alpha^2/k^2 > 1/(9 K_0^2)$, so~\eqref{eq:universal-diag-lb} gives $n_{\mathrm{SI}} \ge \frac{2}{81 K_0^2 (e-1)^2}\cdot\frac{1}{\varepsilon^2 R(k,\alpha)}$.
+\end{itemize}
+
+\section{Four-Swap Martingale Converse and Variational Analysis Across All Regimes}\label{sec:four-swap}
+
+We now resolve the remaining large-distance regimes ($\alpha > 1/6$, $k \ge K_0$), establishing both Theorem~\ref{thm:collapse} and Theorem~\ref{thm:eval} in full.
+
+\subsection{Large-$F$ Regime (\texorpdfstring{$\alpha\ge 1/6$ and $F\ge 100 s$}{alpha >= 1/6 and F >= 100 s})}\label{subsec:large-F}
+
+\begin{lemma}[Large-$F$ Variational Characterization and SI Converse]\label{lem:large-F}
+For every $k\ge 2$ and feasible $\alpha\ge 1/6$,
+\begin{equation}\label{eq:R-large-F-lb}
+R(k,\alpha) \ge \frac{1}{36 k F}.
+\end{equation}
+Moreover, whenever $\alpha\ge 1/6$ and $F \ge 100 s$ (which automatically forces $k \ge 14400$), we have $R(k,\alpha) \le \frac{660}{k F}$ and, for all $\varepsilon\in(0,1]$,
+\begin{equation}\label{eq:nSI-large-F}
+n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{4 k F}{297(e-1)^2 \varepsilon^2} \asymp \frac{1}{\varepsilon^2 R(k,\alpha)}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+We prove~\eqref{eq:R-large-F-lb} here and defer the empirical-law Chernoff net construction proving $R(k,\alpha)\le 660/(kF)$ and~\eqref{eq:nSI-large-F} to Appendix~\ref{app:large-F}. If $F \ge k/4$, then $4\alpha^2/k^2 \ge 1/(9k^2) \ge 1/(36 k F)$, giving~\eqref{eq:R-large-F-lb} by Proposition~\ref{prop:feas}(2). Suppose instead $F < k/4$, let $P\in\mathcal{F}(k,\alpha)$, and set $E := \{(i,j)\in[k]^2 : P_{ij} > 1/k^2\}$. Testing $P$ against the uniform product $u_k u_k^\top$ gives
+\begin{equation*}
+\frac{F}{k} \ge \frac{L(P)}{k} \ge \sum_{i,j=1}^k \min\Bigl(P_{ij}, \frac{1}{k^2}\Bigr) = \frac{|E|}{k^2} + \sum_{(i,j)\notin E} P_{ij},
+\end{equation*}
+which implies both $|E| \le k F$ and $\sum_{(i,j)\in E} P_{ij} \ge 1 - F/k$. Testing $P$ against $pq^\top$ then yields
+\begin{equation*}
+\sum_{(i,j)\in E} (P_{ij} - p_i q_j)_+ \ge \sum_{(i,j)\in E} P_{ij} - \sum_{i,j=1}^k \min(P_{ij}, p_i q_j) \ge 1 - \frac{2F}{k} > \frac{1}{2}.
+\end{equation*}
+By Cauchy--Schwarz over $E$, $\|D(P)\|_F^2 \ge \sum_{(i,j)\in E}(P_{ij}-p_i q_j)_+^2 \ge (1/2)^2/|E| \ge 1/(4kF)$.
+\end{IEEEproof}
+
+\subsection{Marginal Moments, Layer-Cake Collisions, and Small-$g$ Greedy Pairing (\texorpdfstring{$F\le 100 s$}{F <= 100 s})}\label{subsec:collision}
+
+Throughout this subsection, assume $F \le 100 s$ (with $F\ge h(k)$) and $k$ sufficiently large. For any $P\in\mathcal{F}(k,\alpha)$ with marginals $p,q$, rescale $W := k P$ with row sums $w_i := k p_i$ and column sums $v_j := k q_j$ ($\sum_i w_i = \sum_j v_j = k$).
+
+\begin{lemma}[Marginal Row-Sum Cap and Moment Bounds]\label{lem:marginals}
+Let $k\ge 10^6$ and $h(k)\le F \le 100 s$, and set $r_0 := \lfloor k/(F+1)\rfloor$. For every $P\in\mathcal{F}(k,\alpha)$:
+\begin{enumerate}
+\item Every subset $S\subseteq [k]$ of size $|S| = r_0$ satisfies $\sum_{i\in S} w_i \le F$.
+\item Consequently, the row marginal $p$ satisfies
+\begin{equation}\label{eq:marg-moments}
+\max_{i\in[k]} p_i \le \frac{5g}{k}, \qquad \sum_{i=1}^k p_i^2 = O\!\Bigl(\frac{1}{k}\Bigr), \qquad \sum_{i=1}^k p_i^3 = O\!\Bigl(\frac{k + g^3}{k^3}\Bigr),
+\end{equation}
+with universal implied constants, and the same three bounds hold for the column marginal $q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part~1:} Suppose for contradiction that some $S\subseteq[k]$ with $|S|=r_0$ satisfies $\sum_{i\in S} w_i > F$, i.e., $\sum_{i\in S} p_i > F/k$. Choose $M'\in(F/k,\, \min((F+1)/k, \sum_{i\in S} p_i)]$ and scale down $\tilde{p}_i := \frac{M'}{\sum_{i'\in S} p_{i'}} p_i \le p_i$ for $i\in S$, so $\sum_{i\in S}\tilde{p}_i = M'$. Set $t_i := \sqrt{\tilde{p}_i}\le\sqrt{p_i}$ for $i\in S$ and $t_i := 0$ for $i\notin S$. By Cauchy--Schwarz,
+\begin{equation*}
+\sum_{i=1}^k t_i = \sum_{i\in S}\sqrt{\tilde{p}_i} \le \sqrt{r_0 M'} \le \sqrt{\frac{k}{F+1}\cdot\frac{F+1}{k}} = 1.
+\end{equation*}
+By Step~1 and~\eqref{eq:phi-def} in the proof of Proposition~\ref{prop:feas}, $L(P) \ge L(\diag(p)) = k\Phi(p) \ge k\sum_{i\in S} t_i^2 = k M' > F$, contradicting $P\in\mathcal{F}(k,\alpha)$.
+
+\emph{Part~2:} Sort $w_1\ge\dots\ge w_k\ge 0$. Since $r_0 > k/(F+1) - 1 = s^2/(F+1) - 1$, we have
+\begin{equation*}
+F - r_0 < \frac{(F-s)(F+s) + F}{F+1} + 1 \le 2(F-s)_+ + 2 = 2g,
+\end{equation*}
+using $(F+s)/(F+1)<2$ when $F>s$ and $(F-s)(F+s)\le 0$ when $F\le s$. By Part~1, $0 \le \sum_{i=1}^{r_0}(w_i - 1) \le F - r_0 < 2g$ (nonnegativity holds because $w$ is sorted decreasingly with mean $1$). For every $i\in[r_0]$, the deficit satisfies $(1-w_i)_+ \le (1-w_{r_0})_+ \le \frac{1}{k-r_0}\sum_{j=r_0+1}^k(1-w_j) = \frac{1}{k-r_0}\sum_{i=1}^{r_0}(w_i-1) < \frac{2g}{k-r_0}$. Note that $h(k) \ge s - 1/4$ implies $F+1 > s$, so $r_0 < s \le k/1000$ (for $k\ge 10^6$), giving $r_0/(k-r_0) < 1$ and hence
+\begin{equation}\label{eq:top-excess}
+\sum_{i=1}^{r_0} (w_i - 1)_+ = \sum_{i=1}^{r_0}(w_i - 1) + \sum_{i=1}^{r_0}(1 - w_i)_+ < 2g + \frac{2g r_0}{k - r_0} < 4g.
+\end{equation}
+In particular $w_1 \le 1 + 4g \le 5g$, proving $\max_i p_i \le 5g/k$. For all $i > r_0$, $w_i \le w_{r_0} \le \frac{1}{r_0}\sum_{j=1}^{r_0} w_j \le 1 + 2g/r_0$. Since $k\ge 10^6$ ($s\ge 1000$) and $F\le 100 s$, we have $r_0 > \frac{s^2}{100 s + 1} - 1 \ge s(\frac{1}{100.001} - \frac{1}{1000}) > \frac{s}{120}$ and $g\le 100 s$, so $w_i \le 1 + 24000 = O(1)$ for all $i > r_0$. Using $w_i^2 \le 2 + 2(w_i-1)_+^2$ and $w_i^3 \le 4 + 4(w_i-1)_+^3$ on $i\le r_0$ together with~\eqref{eq:top-excess} yields $\sum_{i=1}^k w_i^2 = O(k + g^2) = O(k)$ and $\sum_{i=1}^k w_i^3 = O(k + g^3)$. Dividing by $k^2$ and $k^3$ gives~\eqref{eq:marg-moments}; transposing $P$ gives the same bounds for $q$.
+\end{IEEEproof}
+
+\begin{lemma}[Layer-Cake Collision and Small-$g$ Greedy-Pairing Bounds]\label{lem:collision}
+There exist universal constants $K_1\ge 10^6$, $c_2 > 0$, and $c > 0$ such that for every $k \ge K_1$ and $h(k)\le F \le 100 s$:
+\begin{enumerate}
+\item $R(k,\alpha) \ge \frac{c_2}{k g}$.
+\item If in addition $g \le c\sqrt{s}$, then $R(k,\alpha) \ge \frac{1}{10 k}$ (and hence $R(k,\alpha)\asymp 1/k$).
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $P\in\mathcal{F}(k,\alpha)$ and $W = k P$. Note that $F\le 100 s$ and $k\ge 10^6$ ensure $\alpha = 1 - F/k \ge 9/10 > 1/6$. Let $c_* > 0$ be a small universal constant chosen below. If $g \ge c_* s$, then $F \le 100 s \le (100/c_*) g$, and~\eqref{eq:R-large-F-lb} already yields $\|D(P)\|_F^2 \ge \frac{c_*}{3600 k g}$.
+
+Assume therefore $g < c_* s$ (with $c_* \le 1/212$) and $k$ sufficiently large. Then $F \le s + g < (1+c_*)s$, so $r_0 = \lfloor k/(F+1)\rfloor \ge s/2$. As in the proof of Lemma~\ref{lem:marginals}, $w_i \le 1 + 2g/r_0 \le 1 + 4g/s$ for all $i > r_0$, and $\sum_{i=1}^{r_0}(w_i-1)_+ < 4g$, so the total positive excess satisfies $\sum_{i=1}^k (w_i - 1)_+ \le 4g + 4 g s \le 5 g s$. Since $\sum_{i=1}^k (1-w_i)_+ = \sum_{i=1}^k (w_i-1)_+ \le 5 g s$, set $B := 100$ and call row $i$ \emph{good} if $w_i \ge 1 - B g/s$, and \emph{bad} otherwise. By Markov's inequality, $|\mathrm{Bad}| \le 5 g s/(B g/s) = k/20$, so bad rows carry total mass $< k/20$ and $|\mathrm{Good}| \ge \frac{19}{20}k$.
+
+Set $r := \lceil s + 210 g\rceil \le s + 211 g < 2s$. For every $S\subseteq\mathrm{Good}$ of size $|S| = r$:
+\begin{align*}
+\sum_{i\in S} w_i &\ge r\Bigl(1 - \frac{100 g}{s}\Bigr) \ge (s + 210 g)\Bigl(1 - \frac{100 g}{s}\Bigr) = s + 110 g - \frac{21000 g^2}{s} > s + 10 g > F
+\end{align*}
+(using $g < s/210$ and $F \le s + g - 1 < s + g$), while splitting $S$ into $S\cap[r_0]$ and $S\setminus[r_0]$ gives
+\begin{equation*}
+\sum_{i\in S} w_i \le r + 4g + r\cdot\frac{4g}{s} \le s + 211 g + 4g + 8g = s + 223 g.
+\end{equation*}
+Let $M_j := \max_{i\in S} W_{ij}$ and $M_{\mathrm{tot}} := \sum_{j=1}^k M_j$. If $M_{\mathrm{tot}} \le k/r$, then $a := u_S\in\Delta_k$ and any $b\in\Delta_k$ with $b_j \ge r M_j/k$ satisfy $a_i b_j \ge M_j/k \ge P_{ij}$ for all $i\in S, j\in[k]$, implying $F \ge L(P) \ge \sum_{i\in S} w_i > F$, a contradiction. Therefore $M_{\mathrm{tot}} > k/r \ge s^2/(s + 211 g) > s - 211 g$, which yields the $r$-row collision inequality:
+\begin{equation}\label{eq:r-row-coll}
+\sum_{j=1}^k \Biggl(\sum_{i\in S} W_{ij} - \max_{i\in S} W_{ij}\Biggr) = \sum_{i\in S} w_i - M_{\mathrm{tot}} \le C_0 g, \qquad C_0 := 434.
+\end{equation}
+
+\emph{Part~1 (Layer-cake lower bound):} Set $t := c_0/g$ with $c_0 := \min(1/8, 1/(512 C_0))$, and let $E_{\mathrm{small}} := \{(i,j) : i\in\mathrm{Good},\; W_{ij} < t\}$ and $W'_{ij} := W_{ij}\mathbf{1}_{(i,j)\in E_{\mathrm{small}}}$. Because $(x_1,\dots,x_r)\mapsto \sum_i x_i - \max_i x_i = \min_{i^*}\sum_{i\ne i^*} x_i$ is coordinatewise nondecreasing on $[0,\infty)^r$,~\eqref{eq:r-row-coll} holds with $W'$ in place of $W$. Letting $N_j(S,u) := |\{i\in S : W'_{ij} > u\}|$, the layer-cake identity gives
+\begin{equation*}
+\sum_{j=1}^k\Biggl(\sum_{i\in S} W'_{ij} - \max_{i\in S} W'_{ij}\Biggr) = \sum_{j=1}^k \int_0^t \bigl(N_j(S,u) - 1\bigr)_+\,du \le C_0 g.
+\end{equation*}
+Suppose for contradiction that $\sum_{(i,j)\in E_{\mathrm{small}}} W_{ij} \ge k/2$. Set $b_j(u) := |\{i\in\mathrm{Good} : W'_{ij} > u\}|$, so $\sum_{j=1}^k \int_0^t b_j(u)\,du \ge k/2$. Choose $S\subseteq\mathrm{Good}$ uniformly among all $\binom{G_0}{r}$ subsets of size $r$, where $G_0 := |\mathrm{Good}|\in[\frac{19}{20}k, k]$. For any $(j,u)$ with $b := b_j(u) \ge 2$, using $(N-1)_+ \ge \frac{1}{2}N\mathbf{1}\{N\ge 2\}$ and conditioning on a specified hit $i_a\in S$,
+\begin{equation*}
+\mathbb{P}(N_j(S,u)=1\mid i_a\in S) = \prod_{\ell=0}^{r-2}\Bigl(1 - \frac{b-1}{G_0 - 1 - \ell}\Bigr) \le \exp\!\Bigl(-\frac{(r-1)(b-1)}{G_0}\Bigr)
+\end{equation*}
+(with the left-hand side equal to $0$ if $r-1 > G_0 - b$). Since $1 - e^{-x} \ge \frac{1}{2}\min(1,x)$ for $x\ge 0$, $G_0\le k$, $r\ge s$, $r-1\ge s/2$, and $b-1\ge b/2$,
+\begin{equation*}
+\mathbb{E}_S\bigl[(N_j(S,u) - 1)_+\bigr] \ge \frac{1}{2}\cdot\frac{b r}{G_0}\cdot\frac{1}{2}\min\!\Bigl(1, \frac{(r-1)(b-1)}{G_0}\Bigr) \ge \frac{b}{4s}\min\!\Bigl(1, \frac{b}{4s}\Bigr).
+\end{equation*}
+The region $\{b_j(u) < 1/(4t)\}$ contributes at most $k\cdot t\cdot\frac{1}{4t} = k/4$ to $\sum_j\int_0^t b_j(u)\,du$, so the complementary region $\{b_j(u)\ge 1/(4t)\}$ (where $b_j(u) \ge 1/(4c_0)\ge 2$) carries integral at least $k/4$. Taking expectation over $S$ yields
+\begin{equation*}
+C_0 g \ge \frac{1}{4s}\min\!\Bigl(1, \frac{1}{16 s t}\Bigr)\cdot\frac{k}{4} = \frac{1}{16}\min\!\Bigl(s, \frac{g}{16 c_0}\Bigr).
+\end{equation*}
+Choosing $c_* := \min(1/212, 1/(32 C_0)) = 1/(32 C_0)$ gives both $s/16 > 2 C_0 g$ and $g/(256 c_0) \ge 2 C_0 g$, a contradiction. Thus $\sum_{(i,j)\in E_{\mathrm{small}}} W_{ij} < k/2$. Since good rows carry at least $\frac{19}{20}k$ mass, $E_{\mathrm{large}} := \{(i,j) : i\in\mathrm{Good},\, W_{ij}\ge t\}$ carries at least $\frac{9}{20}k$ mass, whence $\|P\|_F^2 \ge \frac{1}{k^2}\cdot t\cdot \frac{9}{20}k = \frac{9 c_0}{20 k g} = \Omega(k^{-3/2})$. By Lemma~\ref{lem:marginals}, $\|pq^\top\|_F = \|p\|_2\|q\|_2 = O(k^{-1}) \ll \|P\|_F$ for $k$ sufficiently large, so the triangle inequality $\|D(P)\|_F \ge \|P\|_F - \|pq^\top\|_F$ gives $\|D(P)\|_F^2 \ge \frac{1}{2}\|P\|_F^2 \ge \frac{9 c_0}{40 k g}$.
+
+\emph{Part~2 (Small-$g$ greedy pairing):} Now assume $g \le c\sqrt{s}$ with $c := \sqrt{c_0/(4 C_0)}$ (and $k$ large enough that $g < c_* s$). Greedily extract vertex-disjoint pairs $\{i_1,i_2\}\subseteq\mathrm{Good}$ sharing a column $j$ with both $(i_1,j),(i_2,j)\in E_{\mathrm{large}}$. If at least $\lfloor r/2\rfloor$ pairs were extracted, taking $\lfloor r/2\rfloor$ pairs (plus one good row if $r$ is odd) forms $S\subseteq\mathrm{Good}$ of size $r$; if $p_j\ge 1$ of these pairs share column $j$, column $j$ contributes at least $(2p_j - 1)t \ge p_j t$ to $\sum_{i\in S} W_{ij} - \max_{i\in S} W_{ij}$, so~\eqref{eq:r-row-coll} gives
+\begin{equation*}
+C_0 g \ge \lfloor r/2\rfloor t \ge \frac{s}{3}\cdot\frac{c_0}{g} = \frac{c_0 s}{3 g},
+\end{equation*}
+contradicting $g^2 \le \frac{c_0}{4 C_0} s$. Thus fewer than $r$ rows are paired, carrying total mass at most $s + 223 g \le k/20$ for large $k$. On the remaining good rows $R_{\mathrm{rem}}$, $E_{\mathrm{large}}\cap(R_{\mathrm{rem}}\times[k])$ carries at least $\frac{9}{20}k - \frac{1}{20}k = \frac{2}{5}k$ mass and has at most one entry per column (by maximality of the greedy pairing), hence at most $k$ entries. By Cauchy--Schwarz, $\|P\|_F^2 \ge k^{-2}(2k/5)^2/k = \frac{4}{25 k}$; by the triangle inequality $\|D(P)\|_F \ge \|P\|_F - \|pq^\top\|_F = \frac{2}{5\sqrt{k}} - O(k^{-1})$, we obtain $\|D(P)\|_F^2 \ge \frac{1}{10 k}$ for $k$ sufficiently large.
+\end{IEEEproof}
+
+\subsection{Four-Swap Martingale Converse for \texorpdfstring{$F\le 100 s$ and $g\le k^{1/3}$}{F <= 100 s and g <= k\textasciicircum(1/3)}}\label{subsec:four-swap}
+
+We now establish the key interactive converse on a general variational minimizer $P^*\in\mathcal{F}(k,\alpha)$ whose marginals $p,q$ need not be uniform. Let $D := P^* - pq^\top$ with $\|D\|_F^2 = R := R(k,\alpha)$. Draw independent uniform permutations $\pi,\sigma\in S_k$, and pair the permuted alternative $P_{\pi,\sigma}(i',j') := P^*_{\pi^{-1}(i'), \sigma^{-1}(j')}$ with its \emph{matched} product null $N_{\pi,\sigma} := p_\pi \otimes q_\sigma$, where $(p_\pi)_{i'} := p_{\pi^{-1}(i')}$ and $(q_\sigma)_{j'} := q_{\sigma^{-1}(j')}$.
+
+For a fixed public realization $u$, time step $t\in[n]$, and history $z_{<t}$, augment the history to $\omega = (z_{<t}, j)$ by sampling an auxiliary index $J\in\mathcal{Z}\cup\{\perp\}$ conditionally given $(u, z_{<t})$ with $\mathbb{P}(J=z\mid u,z_{<t}) = b_z(u,z_{<t})$ (for $b_z>0$) and $\mathbb{P}(J=\perp\mid u,z_{<t}) = 1 - \sum_{z: b_z>0} b_z(u,z_{<t}) \ge 0$, setting $f(\omega) := f_j(u,z_{<t})\in[0,1]^{k\times k}$ and $f(z_{<t},\perp) := 0$. Crucially, the law $\Pi_u(N)(\omega) = \Pi_u(N)(z_{<t})\mathbb{P}(J=j\mid u,z_{<t})$ depends on $N$ \emph{solely} through $\Pi_u(N)(z_{<t})$, and the inner expectation in Lemma~\ref{lem:rev-kl} at step $t$ given $U=u$ equals
+\begin{equation}\label{eq:aug-step}
+\mathcal{E}_t(u) := \mathbb{E}_{\pi,\sigma}\Biggl[\sum_\omega \Pi_u(N_{\pi,\sigma})(\omega)\,\langle D_{\pi,\sigma}, f(\omega)\rangle^2\Biggr].
+\end{equation}
+
+Because every row sum and column sum of $D$ vanishes, introducing independent uniform dummy indices $a,b\in[k]$ yields the doubly centered contrast identity
+\begin{equation*}
+\langle D_{\pi,\sigma}, f\rangle = \sum_{i,j=1}^k D_{ij}\,\mathbb{E}_{a,b}\bigl[\Delta_{\pi,\sigma}(f; i,a; j,b)\bigr],
+\end{equation*}
+where $\Delta_{\pi,\sigma}(f; i,a; j,b) := f_{\pi(i),\sigma(j)} - f_{\pi(a),\sigma(j)} - f_{\pi(i),\sigma(b)} + f_{\pi(a),\sigma(b)} \in [-2,2]$. Squaring with primed indices $(i',j')$ and fresh independent uniform dummies $(a',b')$,
+\begin{equation}\label{eq:double-contrast}
+\mathcal{E}_t(u) = \sum_{i,j,i',j'=1}^k D_{ij} D_{i'j'} \,\mathbb{E}_{a,b,a',b'}\bigl[I(i,a,i',a';\, j,b,j',b')\bigr],
+\end{equation}
+where
+\begin{equation*}
+I(i,a,i',a';\, j,b,j',b') := \mathbb{E}_{\pi,\sigma}\Biggl[\sum_\omega \Pi_u(N_{\pi,\sigma})(\omega)\,\Delta_{\pi,\sigma}(f(\omega); i,a; j,b)\,\Delta_{\pi,\sigma}(f(\omega); i',a'; j',b')\Biggr].
+\end{equation*}
+Whenever $i=a$, $i'=a'$, $j=b$, or $j'=b'$, we have $I = 0$ identically. Otherwise, call the \emph{row side non-colliding} if $\{i,a\}\cap\{i',a'\}=\varnothing$ and \emph{colliding} otherwise; define column collisions identically for $\{j,b\}$ and $\{j',b'\}$.
+
+On a non-colliding row side, the disjoint transpositions $\tau_1 = (i\;a)$ and $\tau_2 = (i'\;a')$ acting on the right of $\pi$ commute, and each flips the sign of the product of contrasts $\Phi_{\pi,\sigma}(\omega) := \Delta_{\pi,\sigma}(f(\omega); i,a; j,b)\Delta_{\pi,\sigma}(f(\omega); i',a'; j',b')\in[-4,4]$; analogously $\tau_3 = (j\;b)$ and $\tau_4 = (j'\;b')$ act on $\sigma$ on a non-colliding column side. Let $\mathcal{S}\subseteq\{1,2,3,4\}$ index the active swaps ($|\mathcal{S}|\in\{0,2,4\}$), with swapped marginal differences $\Delta_1 := |p_i-p_a|$, $\Delta_2 := |p_{i'}-p_{a'}|$, $\Delta_3 := |q_j-q_b|$, $\Delta_4 := |q_{j'}-q_{b'}|$. Averaging over the commuting group $\{0,1\}^{\mathcal{S}}$ preserves the law of $(\pi,\sigma)$ and converts $I$ into an alternating sum over $\Pi_u(N_{\pi,\sigma}(\theta))$ ($\theta\in\{0,1\}^{\mathcal{S}}$):
+\begin{equation}\label{eq:alt-sum-bound}
+|I| \le \frac{4}{2^{|\mathcal{S}|}}\mathbb{E}_{\pi,\sigma}\Biggl[\sum_\omega \Biggl|\sum_{\theta\in\{0,1\}^{\mathcal{S}}} (-1)^{\sum_{b\in\mathcal{S}}\theta_b} \Pi_u\bigl(N_{\pi,\sigma}(\theta)\bigr)(\omega)\Biggr|\Biggr].
+\end{equation}
+
+Interpolating each active swap linearly on $\theta\in[0,1]^{\mathcal{S}}$ preserves a smooth family of product distributions $N(\theta) = p(\theta)\otimes q(\theta)\in\Prod_k$ (because active swaps on the same side act on disjoint coordinates). By the multivariate Fundamental Theorem of Calculus and the exact cancellation of the query distribution $\sum_j \mathbb{P}(J=j\mid u,z_{<t}) = 1$,
+\begin{equation}\label{eq:ftc}
+\sum_\omega \Biggl|\sum_{\theta\in\{0,1\}^{\mathcal{S}}} (-1)^{\sum_{b\in\mathcal{S}}\theta_b} \Pi_u(N(\theta))(\omega)\Biggr| \le \int_{[0,1]^{\mathcal{S}}} \sum_{z_{<t}} \bigl|\partial_{\mathcal{S}} \Pi_u(N(\theta))(z_{<t})\bigr|\,d\theta,
+\end{equation}
+where $\partial_A := \prod_{b\in A}\frac{\partial}{\partial\theta_b}$. The core analytical engine bounding the $L^1$ norm of this mixed history derivative is the following martingale lemma, proved in Appendix~\ref{app:martingale}.
+
+\begin{lemma}[Multivariate Leibniz Martingale Bound for Product-Null Swaps]\label{lem:martingale}
+Fix public randomness $u$, permutations $(\pi,\sigma)$, a set of commuting disjoint swaps $\mathcal{S}\subseteq\{1,2,3,4\}$, and $\theta\in[0,1]^{\mathcal{S}}$. Set $T := n\varepsilon^2$ and $H := 1 + T$. For $0\le r\le n$ and $A\subseteq\mathcal{S}$, define on the ($\theta$-independent) support of $P_\theta(z_{1:r}) := \Pi_u(N(\theta))(z_{1:r})$ the normalized mixed derivative
+\begin{equation}\label{eq:MA-def}
+M_A(r) := \frac{\partial_A P_\theta(Z_{1:r})}{P_\theta(Z_{1:r})}, \qquad M_\varnothing(r) \equiv 1.
+\end{equation}
+Then $M_A$ is a martingale whose one-step increments involve only subsets $B\subseteq A$ with $|B\cap\{1,2\}|\le 1$ and $|B\cap\{3,4\}|\le 1$ (since same-side mixed derivatives $\partial_{1}\partial_{2}N(\theta)$ and $\partial_{3}\partial_{4}N(\theta)$ vanish identically), and there exist explicit universal constants $C_0,\dots,C_4$ such that for every $A\subseteq\mathcal{S}$ and $0\le r\le n$,
+\begin{equation}\label{eq:MA-L2}
+\mathbb{E}_\theta\bigl[M_A(r)^2\bigr] \le C_{|A|} H^{|A|}\prod_{b\in A}\Delta_b^2.
+\end{equation}
+Consequently, there is a universal constant $C_{\mathrm{sw}} > 0$ such that for all non-degenerate indices,
+\begin{equation}\label{eq:swap-estimate}
+|I(i,a,i',a';\, j,b,j',b')| \le C_{\mathrm{sw}} \prod_{b\in\mathcal{S}}\bigl(\sqrt{H}\,\Delta_b\bigr).
+\end{equation}
+\end{lemma}
+
+We now assemble~\eqref{eq:swap-estimate} with Lemma~\ref{lem:marginals} and Lemma~\ref{lem:collision} to prove the SI converse across $F\le 100 s$, $g\le k^{1/3}$.
+
+\begin{proposition}[SI Converse on \texorpdfstring{$F\le 100 s$, $g\le k^{1/3}$}{F <= 100 s, g <= k\textasciicircum(1/3)}]\label{prop:four-swap-converse}
+There exists a universal constant $c_3 > 0$ such that for every $k\ge K_1$, every feasible $\alpha$ with $F\le 100 s$ and $g\le k^{1/3}$, and every $\varepsilon\in(0,1]$,
+\begin{equation}\label{eq:four-swap-lb}
+n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{c_3}{\varepsilon^2 R(k,\alpha)}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Assume $T := n\varepsilon^2 \le 1/R$ (otherwise~\eqref{eq:four-swap-lb} holds with $c_3=1$), and set $H := 1 + T$. By Lemma~\ref{lem:collision}(1), $R \gtrsim 1/(kg)$, so $H \lesssim kg$. Define $U_{ij} := |D_{ij}|$, $v_i := p_i + 1/k$, and $w'_j := q_j + 1/k$. Then $\sum_j U_{ij} \le 2p_i$, $\sum_i U_{ij}\le 2q_j$, $\mathbb{E}_a[|p_i - p_a|] \le v_i$, and $\mathbb{E}_b[|q_j - q_b|] \le w'_j$. Because $g\le k^{1/3}$ implies $g^3\le k$, Lemma~\ref{lem:marginals} yields
+\begin{equation}\label{eq:vw-moments}
+\max_i v_i = O\!\Bigl(\frac{g}{k}\Bigr), \qquad \sum_i v_i^2 = O\!\Bigl(\frac{1}{k}\Bigr), \qquad \sum_i v_i^3 = O\!\Bigl(\frac{1}{k^2}\Bigr),
+\end{equation}
+and the identical bounds for $w'$. We bound the right-hand side of~\eqref{eq:double-contrast} by partitioning over the four collision patterns of $(a,a')$ and $(b,b')$:
+
+\emph{1) Neither side collides ($|\mathcal{S}| = 4$):} Dropping the non-collision indicator and averaging~\eqref{eq:swap-estimate} over independent uniform $(a,a',b,b')$ contributes at most
+\begin{equation*}
+C_{\mathrm{sw}} H^2 \sum_{i,j,i',j'} U_{ij} U_{i'j'} v_i v_{i'} w'_j w'_{j'} = C_{\mathrm{sw}} H^2 \Biggl(\sum_{i,j} U_{ij} v_i w'_j\Biggr)^2.
+\end{equation*}
+By Cauchy--Schwarz on $U_{ij} = \sqrt{U_{ij}}\cdot\sqrt{U_{ij}}$ and~\eqref{eq:vw-moments},
+\begin{align*}
+\sum_{i,j} U_{ij} v_i w'_j
+&\le \Biggl(\sum_{i,j} U_{ij} v_i^2\Biggr)^{1/2}\Biggl(\sum_{i,j} U_{ij} (w'_j)^2\Biggr)^{1/2} \\
+&\le \Biggl(2\sum_i p_i v_i^2\Biggr)^{1/2}\Biggl(2\sum_j q_j (w'_j)^2\Biggr)^{1/2} = O\!\Bigl(\frac{1}{k^2}\Bigr),
+\end{align*}
+so this contribution is $O(H^2/k^4)$.
+
+\emph{2) Only rows collide ($|\mathcal{S}| = 2$, column swaps active):} For fixed $i,i'$, $\mathbb{P}_{a,a'}(\{i,a\}\cap\{i',a'\}\ne\varnothing) \le \mathbf{1}_{i=i'} + \frac{3}{k}$ (union bound over $a=i'$, $a'=i$, $a=a'$ when $i\ne i'$). Averaging~\eqref{eq:swap-estimate} over $(b,b')$ contributes at most
+\begin{equation*}
+C_{\mathrm{sw}} H \Biggl[\sum_{i=1}^k \Biggl(\sum_{j=1}^k U_{ij} w'_j\Biggr)^2 + \frac{3}{k}\Biggl(\sum_{i,j=1}^k U_{ij} w'_j\Biggr)^2\Biggr].
+\end{equation*}
+For the first sum, Cauchy--Schwarz gives
+\begin{equation*}
+\Biggl(\sum_{j=1}^k U_{ij} w'_j\Biggr)^2 \le \Biggl(\sum_{j=1}^k U_{ij}\Biggr)\Biggl(\sum_{j=1}^k U_{ij}(w'_j)^2\Biggr) \le 2\Bigl(\max_r p_r\Bigr)\sum_{j=1}^k U_{ij}(w'_j)^2;
+\end{equation*}
+summing over $i$ and using $\sum_i U_{ij} \le 2q_j \le 2w'_j$ and~\eqref{eq:vw-moments} yields $O((g/k)\cdot k^{-2}) = O(g/k^3)$. For the second sum, $\sum_{i,j} U_{ij} w'_j \le 2\sum_j (w'_j)^2 = O(1/k)$, so $\frac{3}{k}(\sum U_{ij} w'_j)^2 = O(1/k^3) = O(g/k^3)$. Hence this case contributes $O(H g / k^3)$.
+
+\emph{3) Only columns collide:} By symmetry, this case also contributes $O(H g / k^3)$.
+
+\emph{4) Both sides collide ($|\mathcal{S}| = 0$, $|I|\le 4$):} Multiplying $(\mathbf{1}_{i=i'}+3/k)(\mathbf{1}_{j=j'}+3/k)$ and using $\sum_{i,j} U_{ij}^2 = R$, $\sum_i (\sum_j U_{ij})^2 \le 4\sum_i p_i^2 = O(1/k)$, $\sum_j (\sum_i U_{ij})^2 = O(1/k)$, and $(\sum_{i,j} U_{ij})^2 \le 4$ gives $O(R + 1/k^2)$.
+
+\emph{Combining all four terms:} Since $H \lesssim kg$, $g^3\le k$, and $R \gtrsim 1/(kg)$, we have
+\begin{equation*}
+\frac{H^2}{k^4} \lesssim \frac{g^2}{k^2} = \frac{g^3}{k}\cdot\frac{1}{kg} \le \frac{1}{kg} \lesssim R, \qquad \frac{H g}{k^3} \lesssim \frac{g^2}{k^2} \lesssim R, \qquad \frac{1}{k^2} = \frac{g}{k}\cdot\frac{1}{kg} \lesssim R.
+\end{equation*}
+Therefore $\mathcal{E}_t(u) = O(R)$ uniformly in $u$ and $t\in[n]$. Substituting into Lemma~\ref{lem:rev-kl} yields $\frac{2}{9} \le n(e^\varepsilon - 1)^2 \cdot O(R) \lesssim T R$, proving~\eqref{eq:four-swap-lb}.
+\end{IEEEproof}
+
+\subsection{Uniform-Margin \texorpdfstring{$d$}{d}-Matching Construction for \texorpdfstring{$C\sqrt{s\log k}\le g\le 100 s$}{C sqrt(s log k) <= g <= 100 s}}\label{subsec:d-matching}
+
+To complete the overlap with Proposition~\ref{prop:four-swap-converse} and evaluate $1/R(k,\alpha)$ in Regime~3 of Theorem~\ref{thm:eval}, we construct a uniform-marginal sparse distribution from $d$ independent random perfect matchings.
+
+\begin{lemma}[Pseudorandom $d$-Matching Overlap Bound]\label{lem:d-matching}
+There exist universal constants $K_2\ge K_1$, $c_1 > 0$, and $C > 0$ such that for every $k \ge K_2$ and every $F\in[h(k), 100 s]$ with $g = 1+(F-s)_+ \ge C\sqrt{s\log k}$, setting $d := \lfloor c_1 g\rfloor \ge 1$, there exists a $d$-regular bipartite multigraph $G$ on $[k]\times[k]$ (a union of $d$ perfect matchings) whose uniform edge law $P_G := \frac{1}{kd} A_G$ (with multiplicity matrix $A_G$) has uniform marginals $p = q = u_k$ and satisfies
+\begin{equation}\label{eq:d-matching-bounds}
+L(P_G) \le F \qquad \text{and} \qquad \|D(P_G)\|_F^2 \le \frac{4}{k d} = O\!\Bigl(\frac{1}{k g}\Bigr).
+\end{equation}
+\end{lemma}
+
+\emph{Proof outline (complete proof in Appendix~\ref{app:d-matching}):} Let $G$ be the union of $d$ independent uniform perfect matchings on $[k]\times[k]$. First, Markov's inequality on $\mathbb{E}[\sum_{i,j} (A_G)_{ij}^2] = kd + d(d-1) \le 2kd$ yields $\|P_G\|_F^2 \le 4/(kd)$ with probability at least $1/2$, while sampling-without-replacement Chernoff bounds certify three simultaneous pseudorandomness properties (P1)--(P3) in both directions with probability $1 - o(1)$: (P1) edge-density upper bounds for all $(A,B)$; (P2) vertex-expansion collision and disjoint-neighborhood bounds for all $|A|\le 32 s$; and (P3) dyadic-level expansion bounds for $64\le u\le\sqrt{d}$ and $|A|\le\lceil 2us\rceil$. Second, for any candidate product factors $a,b\in\Delta_k$, scaling $X := s a$, $Y := s b$ ($\sum X_i = \sum Y_j = s$) yields $d\,L(P_G) \le \sum_{e=(i,j)\in E(G)}\min(1, d X_i Y_j)$. Partitioning vertices on each side into \emph{heavy} ($>1/16$), \emph{medium} ($(64/d, 1/16]$), and \emph{tiny} ($\le 64/d$) classes and assigning total vertex budgets $\frac{d}{2}X_i$ and $\frac{d}{2}Y_j$ (summing to $d s$), we charge all nine class pairs via AM--GM, two-dimensional layer-cake integration, polytope extreme-point reduction, and dyadic decomposition, proving $d\,L(P_G) \le ds + O(d^2 + s\log k)$. Dividing by $d$ gives $L(P_G) \le s + O(d + s\log k/d) \le F$ for $c_1$ sufficiently small and $C$ sufficiently large.
+
+\begin{IEEEproof}[Completion of Theorems~\ref{thm:collapse} and~\ref{thm:eval}]
+Pick $K_0 \ge K_2$ large enough that $C K_0^{1/4}\sqrt{\log K_0} \le K_0^{1/3}$. We now combine all five regimes:
+\begin{itemize}
+\item For $\alpha \le 1/6$ (all $k\ge 2$) and for $k < K_0$, $\alpha > 1/6$, Regimes~(i) and~(ii) in Subsection~\ref{subsec:rev-kl} prove both Theorem~\ref{thm:collapse} and Regime~1 of Theorem~\ref{thm:eval}.
+\item For $k\ge K_0$, $\alpha\ge 1/6$, and $F \ge 100 s$, Lemma~\ref{lem:large-F} proves both Theorem~\ref{thm:collapse} and Regime~2 of Theorem~\ref{thm:eval}.
+\item For $k\ge K_0$, $F\le 100 s$, and $g \ge C\sqrt{s\log k}$, Lemma~\ref{lem:collision}(1) and Lemma~\ref{lem:d-matching} give $1/R(k,\alpha)\asymp kg$ (Regime~3 of Theorem~\ref{thm:eval}), and applying Lemma~\ref{lem:subsquare} to the uniform-marginal law $P_G\in\mathcal{F}(k,\alpha)$ yields $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{kd}{18(e-1)^2\varepsilon^2} \asymp \frac{1}{\varepsilon^2 R(k,\alpha)}$.
+\item For $k\ge K_0$, $F\le 100 s$, and $g\le k^{1/3}$ (which overlaps $[C\sqrt{s\log k}, 100 s]$ since $k\ge K_0$), Proposition~\ref{prop:four-swap-converse} yields $n_{\mathrm{SI}}(k,\alpha,\varepsilon) \gtrsim \frac{1}{\varepsilon^2 R(k,\alpha)}$, completing Theorem~\ref{thm:collapse} over all feasible $(k,\alpha,\varepsilon)$. Finally, Lemma~\ref{lem:collision}(1)--(2) and Proposition~\ref{prop:feas}(2) yield $1/R(k,\alpha)\asymp k$ for $g\le c\sqrt{s}$ and $k \lesssim 1/R(k,\alpha)\lesssim kg$ throughout $F\le 100 s$, establishing Regimes~4 and~5 of Theorem~\ref{thm:eval}.
+\end{itemize}
+\end{IEEEproof}
+
+\section{Exact Global Variational Curve for \texorpdfstring{$k = 2$}{k = 2}}\label{sec:k2}
+
+For $k = 2$, Proposition~\ref{prop:feas} gives $h(2) = 1 + (\sqrt{2}-1)^2 = 4 - 2\sqrt{2}$ and exact feasibility range $\alpha \in (0, \sqrt{2}-1]$. Remarkably, $R(2,\alpha)$ admits an exact closed form across the entire feasible range, showing a strictly positive cubic correction $+\alpha^3 + \alpha^4/4$ above the general Cauchy--Schwarz floor $4\alpha^2/k^2 = \alpha^2$.
+
+\begin{theorem}[Exact Global $k=2$ Variational Constant]\label{thm:k2}
+For every feasible $\alpha\in(0, \sqrt{2}-1]$,
+\begin{equation}\label{eq:R2-exact}
+R(2,\alpha) = \alpha^2\Bigl(1 + \frac{\alpha}{2}\Bigr)^2,
+\end{equation}
+uniquely attained (up to row and column permutation) by the uniform-marginal symmetric distribution
+\begin{equation}\label{eq:Pstar-2}
+P_*(\alpha) := \begin{pmatrix} \frac{1}{4}+\delta & \frac{1}{4}-\delta \\ \frac{1}{4}-\delta & \frac{1}{4}+\delta \end{pmatrix}, \qquad \delta := \frac{\alpha}{2} + \frac{\alpha^2}{4} \in \Bigl(0, \frac{1}{4}\Bigr].
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $P = \begin{pmatrix} p_{11} & p_{12} \\ p_{21} & p_{22}\end{pmatrix}\in\Delta_{2\times 2}$ have row marginals $(p, 1-p)$, column marginals $(q, 1-q)$, and correlation $\delta := p_{11} - pq$. Then $P - pq^\top = \begin{pmatrix}\delta & -\delta \\ -\delta & \delta\end{pmatrix}$, so $\|P - pq^\top\|_F^2 = 4\delta^2$.
+
+\emph{Step~1 (Global lower bound and uniqueness):} Suppose $\TV(P,\Prod_2) \ge \alpha > 0$, so $\delta\ne 0$. By permuting columns if necessary, assume $\delta > 0$; by simultaneously swapping both rows and both columns (preserving $\delta$ and mapping $(p,q)\mapsto(1-p,1-q)$), assume $p + q \ge 1$; by transposing $P$ if necessary, assume $p \ge q$ (hence $p\ge 1/2$). Note $0 \le pq < p_{11} \le \min(p,q) \le p$. We consider two cases:
+\begin{itemize}
+\item \emph{Case~1 ($\sqrt{p_{11}} \ge p$):} Then $\sqrt{p_{11}}\ge\max(p,q)$. Take $a = b = (\sqrt{p_{11}}, 1-\sqrt{p_{11}})\in\Delta_2$. Then $a_1 b_1 = p_{11}$, $a_1 b_2 = \sqrt{p_{11}} - p_{11} \ge p - p_{11} = p_{12}$, $a_2 b_1 = \sqrt{p_{11}} - p_{11} \ge q - p_{11} = p_{21}$, and $a_2 b_2 = 1 - 2\sqrt{p_{11}} + p_{11} \le 1 - p - q + p_{11} = p_{22}$. Hence
+\begin{equation*}
+\TV(P,\Prod_2) \le \TV(P, a\otimes b) = p_{22} - a_2 b_2 = 2\sqrt{pq + \delta} - (p + q).
+\end{equation*}
+Setting $s_0 := (p+q)/2 \ge 1/2$, AM--GM gives $pq \le s_0^2$, so
+\begin{equation*}
+2\sqrt{pq + \delta} - (p+q) \le 2\sqrt{s_0^2 + \delta} - 2s_0 = \frac{2\delta}{\sqrt{s_0^2 + \delta} + s_0} \le \frac{2\delta}{\sqrt{\frac{1}{4} + \delta} + \frac{1}{2}} = 2\sqrt{\tfrac{1}{4} + \delta} - 1,
+\end{equation*}
+with equality if and only if $s_0 = 1/2$ and $pq = s_0^2$, i.e., $p = q = 1/2$.
+
+\item \emph{Case~2 ($\sqrt{p_{11}} < p$):} Since $q \ge 1 - p$, we have $p^2 > p_{11} = pq + \delta \ge p(1-p) + \delta > p(1-p)$, which forces $p > 1/2$ and
+\begin{equation*}
+\delta < p(2p - 1) < 2p(2p - 1) = \Bigl(2p - \frac{1}{2}\Bigr)^2 - \frac{1}{4},
+\end{equation*}
+whence $2p > \sqrt{1/4 + \delta} + 1/2$. Take $a = (p, 1-p)$ and $b = (y, 1-y)$ with $y := p_{11}/p = q + \delta/p \in (0, 1)$. Then $a_1 b_1 = p_{11}$, $a_1 b_2 = p_{12}$, $a_2 b_1 - p_{21} = \delta/p > 0$, and $p_{22} - a_2 b_2 = \delta/p > 0$, so
+\begin{equation*}
+\TV(P,\Prod_2) \le \TV(P, a\otimes b) = \frac{\delta}{p} < \frac{2\delta}{\sqrt{\frac{1}{4} + \delta} + \frac{1}{2}} = 2\sqrt{\tfrac{1}{4} + \delta} - 1.
+\end{equation*}
+\end{itemize}
+In both cases $\alpha \le 2\sqrt{1/4 + \delta} - 1$, equivalently $\delta \ge \alpha/2 + \alpha^2/4$, giving $\|P-pq^\top\|_F^2 = 4\delta^2 \ge \alpha^2(1+\alpha/2)^2$. Equality forces Case~1, $p = q = 1/2$, and $\delta = \alpha/2 + \alpha^2/4$, i.e., $P = P_*(\alpha)$ up to row/column permutation.
+
+\emph{Step~2 (Exact TV distance of $P_*(\alpha)$):} Write $P_*(\alpha) = \begin{pmatrix} a & b \\ b & a\end{pmatrix}$ with $a := 1/4 + \delta\in(1/4, 1/2]$ and $b := 1/4 - \delta\in[0, 1/4)$ ($a+b = 1/2$). For any $(x,y)\in[0,1]^2$, set $u := \sqrt{xy}$ and $v := \sqrt{(1-x)(1-y)}$. By Cauchy--Schwarz, $u + v \le \sqrt{(x + 1 - x)(y + 1 - y)} = 1$. Since $2\sqrt{a} > 1$, we cannot have both $u > \sqrt{a}$ and $v > \sqrt{a}$.
+\begin{itemize}
+\item If $u, v \le \sqrt{a}$, maximizing the convex coordinatewise-increasing function $u^2 + v^2$ over the polygon $\{u,v\in[0,\sqrt{a}] : u+v\le 1\}$ gives $u^2 + v^2 \le a + (1-\sqrt{a})^2$, hence
+\begin{equation*}
+\ov\bigl(P_*(\alpha),\, (x,1-x)\otimes(y,1-y)\bigr) \le u^2 + v^2 + 2b \le a + (1-\sqrt{a})^2 + 2b = 2 - 2\sqrt{a}.
+\end{equation*}
+\item If (say) $u > \sqrt{a}$, then $v \le 1 - u < 1 - \sqrt{a} < \sqrt{a}$, so $\min(a,u^2)+\min(a,v^2) = a + v^2 < a + (1-\sqrt{a})^2$, again yielding $\ov < 2 - 2\sqrt{a}$.
+\end{itemize}
+Finally, $(x,y) = (\sqrt{a},\sqrt{a})$ satisfies $x(1-x) = \sqrt{a} - a = b + \sqrt{a} - 1/2 > b$ and attains $\ov = a + 2b + (1-\sqrt{a})^2 = 2 - 2\sqrt{a}$. Therefore $\TV(P_*(\alpha), \Prod_2) = 2\sqrt{1/4+\delta} - 1 = \alpha$, completing the proof.
+\end{IEEEproof}
+
+\begin{remark}[Exact Non-Asymptotic SI Lower Bound for $k = 2$]\label{rem:k2-lb}
+Because the unique minimizer $P_*(\alpha)$ has uniform marginals on $[2]\times[2]$, applying Lemma~\ref{lem:subsquare} directly to $P_*(\alpha)$ yields the explicit non-asymptotic converse
+\begin{equation*}
+n_{\mathrm{SI}}(2,\alpha,\varepsilon) \ge \frac{2}{9(e^\varepsilon - 1)^2 \alpha^2(1 + \alpha/2)^2} \qquad \forall\,\alpha\in(0,\sqrt{2}-1],\; \varepsilon > 0,
+\end{equation*}
+which at the feasibility boundary $\alpha = \sqrt{2}-1$ gives $R(2,\sqrt{2}-1) = 1/4$, strictly $1.457\times$ larger than the Cauchy--Schwarz floor $(\sqrt{2}-1)^2 \approx 0.1716$.
+\end{remark}
+
+\section{Universal Deterministic \texorpdfstring{$d$}{d}-Regular Bipartite Graph Barrier}\label{sec:barrier}
+
+Theorem~\ref{thm:eval} shows that $1/R(k,\alpha)$ transitions from $\Theta(k)$ (for $g \le c k^{1/4}$) to $\Theta(k g)$ (for $g \ge C k^{1/4}\sqrt{\log k}$). A natural structural question is whether the $\Theta(k^{1/4})$ transition scale is merely an artifact of random $d$-matching union bounds or irregular marginals—or whether deterministic structured bipartite expanders (such as $C_4$-free projective planes or Ramanujan graphs) could achieve smaller product overlap $L(P_G) = s + o(k^{1/4})$ at degree $d \gg 1$. Theorem~\ref{thm:barrier} below rules this out completely for \emph{every} simple $d$-regular bipartite graph.
+
+Let $G = ([k],[k],E)$ be a simple $d$-regular bipartite graph ($2\le d\le k$) with adjacency matrix $A_G\in\{0,1\}^{k\times k}$, and let $P_G := \frac{1}{kd}A_G$ be its uniform edge distribution (which has uniform marginals and $\|D(P_G)\|_F^2 = \frac{1}{kd} - \frac{1}{k^2}$). For any nonempty row subset $A\subseteq[k]$ and its column neighborhood $B := N(A)\subseteq[k]$, testing $P_G$ against the product law $a = u_A$, $b = u_B$ covers all $|A|d$ edges in $A\times B$ (each carrying mass $\frac{1}{kd}$ since $G$ is simple), yielding the exact overlap certificate
+\begin{equation}\label{eq:graph-cert}
+L(P_G) \ge k\cdot |A|d\cdot \min\!\Bigl(\frac{1}{kd},\, \frac{1}{|A||N(A)|}\Bigr) = \min\!\Bigl(|A|,\, \frac{kd}{|N(A)|}\Bigr).
+\end{equation}
+In particular, taking $A = [k]$ immediately gives $L(P_G) \ge \min(k, d) = d$.
+
+\begin{theorem}[Non-Asymptotic Overlap Barrier for Simple $d$-Regular Bipartite Graphs]\label{thm:barrier}
+Let $G = ([k],[k],E)$ be any simple $d$-regular bipartite graph with $2\le d\le k$, let $s = \sqrt{k}$, and let $P_G = \frac{1}{kd}A_G$. Then:
+\begin{enumerate}
+\item \emph{(Bound~A, greedy shared-neighbor pairing):} For every $k\ge 6$ and $2\le d\le k$,
+\begin{equation}\label{eq:bound-A}
+L(P_G) \ge s + \frac{s}{4d} - 2.
+\end{equation}
+\item \emph{(Bound~B, uniform $r$-subset neighborhood averaging):} For every $k\ge 6$ and $2\le d\le \frac{4}{5}s$,
+\begin{equation}\label{eq:bound-B}
+L(P_G) \ge s + \frac{d-1}{4} - \frac{3}{2}.
+\end{equation}
+\item \emph{(Bound~C, high-degree regime):} For every $k\ge 121$ and $d > \frac{4}{5}s$,
+\begin{equation}\label{eq:bound-C}
+L(P_G) \ge \max\!\Bigl(\frac{11}{10}s - 1,\; d\Bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Universal Minimax $k^{1/4}$ Barrier]\label{cor:minimax-barrier}
+For every integer $k\ge 121$, every degree $2\le d\le k$, and every simple $d$-regular bipartite graph $G = ([k],[k],E)$,
+\begin{equation}\label{eq:minimax-barrier}
+L(P_G) \ge s + \frac{\sqrt{s}}{4} - 2 = k^{1/2} + \frac{1}{4}k^{1/4} - 2.
+\end{equation}
+\end{corollary}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:barrier} and Corollary~\ref{cor:minimax-barrier}]
+\emph{Proof of Bound~A ($k\ge 6$, $2\le d\le k$):} Greedily extract vertex-disjoint pairs $\{r_1,r_2\}\subseteq[k]$ of rows sharing at least one common neighbor column. When the procedure terminates with $m_0$ pairs, the remaining $k - 2m_0$ rows have pairwise disjoint $d$-element neighborhoods in $[k]$, so $(k - 2m_0)d \le k$, hence $2m_0 \ge k(1 - 1/d)$. Each extracted pair satisfies $|N(\{r_1,r_2\})| \le 2d - 1$. Set
+\begin{equation*}
+t_0 := \sqrt{\frac{kd}{2(2d-1)}} = \frac{s}{2\sqrt{1 - \frac{1}{2d}}}.
+\end{equation*}
+Because $d\mapsto d/(2d-1)$ is decreasing for $d\ge 2$ and $k\ge 6$, we have $2t_0 \le \sqrt{4k/3} \le k/2 \le k(1-1/d) \le 2m_0$ and $t_0 > \sqrt{6}/2 > 1$, so $t := \lfloor t_0\rfloor \in\{1,\dots,m_0\}$ is valid. Letting $A$ be the union of $t$ disjoint pairs gives $|A| = 2t$ and $|N(A)| \le (2d-1)t$, whence $\frac{kd}{|N(A)|} \ge \frac{kd}{(2d-1)t} = \frac{2t_0^2}{t} \ge 2t$. By~\eqref{eq:graph-cert} and the inequality $(1-x)^{-1/2}\ge 1 + x/2$ on $[0,1)$ (as $(1+x/2)^2(1-x) = 1 - \frac{3}{4}x^2 - \frac{1}{4}x^3 \le 1$),
+\begin{equation*}
+L(P_G) \ge 2\lfloor t_0\rfloor > 2t_0 - 2 = \frac{s}{\sqrt{1 - \frac{1}{2d}}} - 2 \ge s + \frac{s}{4d} - 2.
+\end{equation*}
+
+\emph{Proof of Bound~B ($k\ge 6$, $2\le d\le \frac{4}{5}s$):} Averaging $|N(A)|$ over a uniformly random $r$-subset $A\subseteq[k]$ with $r := \lfloor s + \frac{d-1}{4}\rfloor$ yields the exact hypergeometric identity
+\begin{equation}\label{eq:hypergeom-N}
+\mathbb{E}\bigl[|N(A)|\bigr] = k\Biggl(1 - \frac{\binom{k-r}{d}}{\binom{k}{d}}\Biggr) = k\Biggl(1 - \prod_{i=0}^{d-1}\Bigl(1 - \frac{r}{k-i}\Bigr)\Biggr).
+\end{equation}
+In Appendix~\ref{app:bound-B}, we establish via a telescoping identity and fourth-order Taylor remainder that
+\begin{equation}\label{eq:telescoping-ub}
+\mathbb{E}\bigl[|N(A)|\bigr] \le \frac{k^2}{k - d + 1}\Bigl(1 - \Bigl(1 - \frac{r}{k}\Bigr)^d\Bigr) \qquad (\text{for all } 1\le r, d \text{ with } r+d\le k),
+\end{equation}
+and deduce that there exists $|A|=r$ certifying $\min(r, kd/|N(A)|) \ge s + \frac{d-1}{4} - \frac{3}{2}$, proving~\eqref{eq:bound-B}.
+
+\emph{Proof of Bound~C ($k\ge 121$, $d > \frac{4}{5}s$):} We always have $L(P_G)\ge d$. If $d\ge \frac{5}{4}s$, then $d > \frac{11}{10}s - 1$ holds trivially. Assume $\frac{4}{5}s < d < \frac{5}{4}s$ and $s\ge 11$, and set $r := \lfloor \frac{11}{10}s\rfloor$ (note $r+d < 2.35 s < k$). By~\eqref{eq:telescoping-ub}, there exists $|A|=r$ with
+\begin{equation*}
+\frac{kd}{|N(A)|} \ge \frac{k - d + 1}{k}\cdot\frac{d}{1 - (1 - r/k)^d}.
+\end{equation*}
+Writing $u = d\ln(\frac{1}{1-r/k}) > 0$, since $u\mapsto u/(1-e^{-u})$ is strictly increasing on $(0,\infty)$, $d\mapsto d/(1-(1-r/k)^d)$ is increasing in $d$. Moreover $y := r/k \le \frac{11}{10 s} \le \frac{1}{10}$, and by concavity of $\ln(1-y)+1.06 y$ on $[0,0.1]$ (checked at $y=0.1$: $\ln(0.9) = -0.10536\dots > -0.106$), $1 - y \ge e^{-1.06 y}$. Hence $(1 - r/k)^{\frac{4}{5}s} \ge e^{-1.06\cdot 1.1\cdot 0.8} = e^{-0.9328} > 0.393$, and therefore
+\begin{equation*}
+\frac{kd}{|N(A)|} \ge \Bigl(1 - \frac{5}{4s}\Bigr)\frac{0.8 s}{1 - 0.393} > \Bigl(1 - \frac{5}{44}\Bigr)\cdot 1.317 s > 1.167 s > \frac{11}{10} s \ge r.
+\end{equation*}
+By~\eqref{eq:graph-cert}, $L(P_G) \ge r > \frac{11}{10}s - 1$.
+
+\emph{Proof of Corollary~\ref{cor:minimax-barrier}:} Fix $k\ge 121$ and $2\le d\le k$. If $2\le d\le \sqrt{s}$, Bound~A gives $L(P_G)\ge s + \frac{s}{4\sqrt{s}} - 2 = s + \frac{\sqrt{s}}{4} - 2$. If $\sqrt{s} < d \le \frac{4}{5}s$, Bound~B gives $L(P_G) \ge s + \frac{\sqrt{s}-1}{4} - \frac{3}{2} = s + \frac{\sqrt{s}}{4} - \frac{7}{4}$. If $d > \frac{4}{5}s$, Bound~C gives $L(P_G) \ge \frac{11}{10}s - 1 > s + \frac{\sqrt{s}}{4} - 2$ (as $0.1 s - 0.25\sqrt{s} + 1 = 0.1(\sqrt{s}-1.25)^2 + 0.84375 > 0$).
+\end{IEEEproof}
+
+\begin{remark}[Structural Implication for the Transition Window]\label{rem:barrier-implication}
+Theorem~\ref{thm:barrier} reveals a sharp degree trade-off for every simple $d$-regular bipartite graph: at small degree $d \ll k^{1/4}$, inevitable shared-neighbor collisions force $L(P_G) - s \gtrsim s/d$ (Bound~A), whereas at larger degree $d \gg k^{1/4}$, random-subset neighborhood collisions force $L(P_G) - s \gtrsim d$ (Bound~B). Balancing the two at $d \asymp k^{1/4}$ gives the universal $\frac{1}{4}k^{1/4} - 2$ barrier—even for optimal $C_4$-free projective-plane incidence graphs $\mathrm{PG}(2,q)$ or Ramanujan expanders. Meanwhile, closing the $\sqrt{\log k}$ factor between Corollary~\ref{cor:minimax-barrier} and Lemma~\ref{lem:d-matching} at $d\asymp k^{1/4}$ remains subtle: standard expander mixing gives $e(A,B) \le \frac{d}{k}|A||B| + 2\sqrt{d|A||B|}$, which at $|A|\approx|B|\approx s$ yields $2\sqrt{d}\,s$ rather than $ds + O(\sqrt{s}\,d)$, and therefore fails to control sparse vertex expansion at $|A|\approx s$.
+\end{remark}
+
+\section{Numerical Verification}\label{sec:numerics}
+
+To validate our exact formulas, non-asymptotic bounds, and analytical constants independently, we executed a reproducible Python verification suite (archived in the companion repository) covering all four analytical pillars of the paper:
+\begin{enumerate}
+\item \emph{Feasibility boundary (Proposition~\ref{prop:feas}):} Confirmed $k\Phi(u_k) = h(k)$ to precision $<10^{-12}$ for $k\in\{2,3,4,5,6,9,10,16\}$, and verified over $200$ random Dirichlet non-uniform marginals per $k$ that every non-uniform diagonal overlap strictly exceeds $\Phi(u_k)$.
+\item \emph{Exact $k=2$ variational curve (Theorem~\ref{thm:k2}):} Matched $R(2,\alpha) = \alpha^2(1+\alpha/2)^2$ to precision $<10^{-6}$ against numerical bisection across $\alpha\in\{0.05, 0.10, 0.20, 0.30, 0.38, 0.41\}$ (Table~\ref{tab:k2}), and verified the global lower bound $\|D\|_F^2 \ge \TV_{\mathrm{ub}}^2(1+\TV_{\mathrm{ub}}/2)^2$ across $2000$ random non-uniform $2\times 2$ distributions ($\min\text{gap} = +1.648\times 10^{-8} \ge 0$).
+\item \emph{Deterministic $d$-regular barrier (Theorem~\ref{thm:barrier}):} Evaluated Bound~A, Bound~B, and Corollary~\ref{cor:minimax-barrier} on certified $C_4$-free projective-plane incidence graphs $\mathrm{PG}(2,q)$ ($q\in\{3,5,7,11\}$) and random simple $d$-regular bipartite graphs ($k\in\{144,225\}$, $d\in\{2,3,4,6,9\}$), reported with outward-rounded (rounded-down) lower bounds in Table~\ref{tab:barrier}.
+\item \emph{Four-swap martingale identity (Lemma~\ref{lem:martingale}):} Computed the exact $16$-term $L^1$ alternating sum~\eqref{eq:alt-sum-bound} for an explicit $2$-user adaptive $\varepsilon = 0.3$ LDP protocol on $k = 4$ with four commuting swaps, obtaining $3.6256\times 10^{-8} = 0.0163\, H^2\prod_{b=1}^4 \Delta_b$, well inside~\eqref{eq:swap-estimate}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Exact Global $k=2$ Variational Curve $R(2,\alpha) = \alpha^2(1+\alpha/2)^2$ (Theorem~\ref{thm:k2}) vs.\ Cauchy--Schwarz Lower Bound $4\alpha^2/k^2 = \alpha^2$.}
+\label{tab:k2}
+\footnotesize
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\alpha$ & $R(2,\alpha) = \alpha^2(1+\alpha/2)^2$ & Cauchy--Schwarz $\alpha^2$ & Ratio $(1+\alpha/2)^2$ \\
+\midrule
+$0.05$ & $0.002627$ & $0.002500$ & $1.0506$ \\
+$0.10$ & $0.011025$ & $0.010000$ & $1.1025$ \\
+$0.20$ & $0.048400$ & $0.040000$ & $1.2100$ \\
+$0.30$ & $0.119025$ & $0.090000$ & $1.3225$ \\
+$0.38$ & $0.204485$ & $0.144400$ & $1.4161$ \\
+$0.41$ & $0.244085$ & $0.168100$ & $1.4520$ \\
+$\sqrt{2}-1 \approx 0.414214$ & $0.250000$ (exact $1/4$) & $0.171573$ & $1.4571$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Theorem~\ref{thm:barrier} and Corollary~\ref{cor:minimax-barrier} Evaluated on $C_4$-Free Projective Planes $\mathrm{PG}(2,q)$ and Simple $d$-Regular Bipartite Graphs. All Theoretical Lower Bounds Are Outward-Rounded (Rounded Down).}
+\label{tab:barrier}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Graph Family & $k$ & $d$ & $s=\sqrt{k}$ & Observed Cert.\ $L(P_G)$ & Bound A / B Floor & Univ.\ Floor ($k\ge 121$) \\
+\midrule
+$\mathrm{PG}(2,3)$ & $13$ & $4$ & $3.606$ & $L_A = 2.000,\; L_{\mathrm{unif}} = 4$ & $1.830$ (A) & --- \\
+$\mathrm{PG}(2,5)$ & $31$ & $6$ & $5.568$ & $L_A = 4.000,\; L_{\mathrm{unif}} = 6$ & $3.799$ (A) & --- \\
+$\mathrm{PG}(2,7)$ & $57$ & $8$ & $7.550$ & $L_A = 6.000,\; L_{\mathrm{unif}} = 8$ & $5.785$ (A) & --- \\
+$\mathrm{PG}(2,11)$ & $133$ & $12$ & $11.533$ & $L_A = 10.000,\; L_{\mathrm{unif}} = 12$ & $9.772$ (A) & $10.381$ \\
+\midrule
+Simple $d$-regular & $144$ & $2$ & $12.000$ & $L_A = 12.000,\; L_B = 12.000$ & $11.500$ (A) / $10.750$ (B) & $10.866$ \\
+Simple $d$-regular & $144$ & $4$ & $12.000$ & $L_A = 12.000,\; L_B = 12.000$ & $10.750$ (A) / $11.250$ (B) & $10.866$ \\
+Simple $d$-regular & $144$ & $9$ & $12.000$ & $L_A = 12.000,\; L_B = 14.000$ & $10.333$ (A) / $12.500$ (B) & $10.866$ \\
+Simple $d$-regular & $225$ & $2$ & $15.000$ & $L_A = 16.000,\; L_B = 15.000$ & $14.875$ (A) / $13.750$ (B) & $13.968$ \\
+Simple $d$-regular & $225$ & $4$ & $15.000$ & $L_A = 16.000,\; L_B = 15.000$ & $13.937$ (A) / $14.250$ (B) & $13.968$ \\
+Simple $d$-regular & $225$ & $9$ & $15.000$ & $L_A = 14.000,\; L_B = 17.000$ & $13.416$ (A) / $15.500$ (B) & $13.968$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Formal-Verification Status]\label{rem:verification}
+All analytical statements in this manuscript have been audited mathematically and checked numerically via the archived verification script; machine-checked Lean~4 formalization of Propositions~\ref{prop:feas}--\ref{prop:four-swap-converse}, Lemmas~\ref{lem:rev-kl}--\ref{lem:d-matching}, Theorems~\ref{thm:collapse}--\ref{thm:barrier}, and Corollary~\ref{cor:minimax-barrier} has not yet been completed and remains in progress.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established that for independence testing on $[k]\times[k]$ under $\varepsilon$-local differential privacy with shared public randomness, sequential interactivity yields at most a universal constant-factor reduction in sample complexity across the entire feasible range $k(1-\alpha) \ge h(k)$ and $\varepsilon\in(0,1]$. Both sample complexities are captured up to universal constants by $1/(\varepsilon^2 R(k,\alpha))$, whose asymptotic scaling we determined everywhere outside the narrow near-one transition window $c k^{1/4} < g < C k^{1/4}\sqrt{\log k}$, alongside the exact $k=2$ variational curve and a universal $k^{1/2} + \frac{1}{4}k^{1/4} - 2$ overlap barrier for all simple $d$-regular bipartite graphs.
+
+Four natural open questions arise from this work:
+\begin{enumerate}
+\item \emph{Closing the $\sqrt{\log k}$ transition window:} Determine whether $1/R(k,\alpha)\asymp kg$ extends all the way down to $g \asymp k^{1/4}$ (by removing the $\sqrt{\log k}$ factor from Lemma~\ref{lem:d-matching}, perhaps via deterministic algebraic constructions or refined second-moment analysis), or whether a logarithmic factor persists.
+\item \emph{Private-coin NI vs.\ SI independence testing:} Without shared public randomness, private-coin NI protocols cannot deploy the public Rademacher tester of Subsection~\ref{subsec:upper}, and polynomial separations between private-coin NI and SI protocols are expected as in~\cite{BerrettButucea20}.
+\item \emph{Fully interactive (multi-round) LDP protocols:} Our converse applies to sequentially interactive protocols where each user speaks once; whether multi-round protocols (in which users may speak across several rounds while keeping each user's entire transcript $\varepsilon$-LDP, as in~\cite{JosephMaoRoth20}) can achieve a super-constant gain for independence testing remains open.
+\item \emph{Related composite testing problems:} Extending the matched-null four-swap martingale methodology to locally private closeness testing of two unknown distributions on $[k]$ and high-dimensional sparse linear regression is a promising direction for future research.
+\end{enumerate}
+
+\appendices
+
+\section{Empirical-Law Rounded-Net Chernoff Bound for Lemma~\ref{lem:large-F}}\label{app:large-F}
+
+\begin{IEEEproof}[Proof of Upper Bound on $R$ and~\eqref{eq:nSI-large-F} in Lemma~\ref{lem:large-F}]
+Assume $\alpha\ge 1/6$ and $F = k(1-\alpha) \ge 100 s$. Then $\frac{5}{6}k \ge F \ge 100\sqrt{k}$, forcing $\sqrt{k}\ge 120$ and $k\ge 14400$. Set $M := \lfloor kF/32\rfloor$; since $kF \ge 100\cdot 120^3 > 10^8$, we have $kF/33 < M \le kF/32$.
+
+Draw $M$ independent uniform cells $(I_1,J_1),\dots,(I_M,J_M)\sim\Unif([k]\times[k])$, and let $\hat{P}\in\Delta_{k\times k}$ be their empirical distribution, $\hat{P}_{ij} := \frac{1}{M}\sum_{m=1}^M \mathbf{1}_{(I_m,J_m)=(i,j)}$.
+
+\emph{Step~1 (Rounded-up net and Chernoff bound):} For any $a,b\in\Delta_k$, define $a'_i := \frac{1}{k}\lceil k a_i\rceil$ and $b'_j := \frac{1}{k}\lceil k b_j\rceil$. Then $a_i \le a'_i < a_i + 1/k$, so $\sum_{i=1}^k a'_i \le 2$ (and $\sum_{j=1}^k b'_j \le 2$). Each vector $(k a'_1,\dots,k a'_k)$ consists of $k$ nonnegative integers summing to at most $2k$; by stars and bars, the number of such vectors is $\binom{3k}{k} \le 2^{3k}$. Hence the set $\mathcal{N}_k$ of all rounded pairs $(a',b')$ has cardinality $|\mathcal{N}_k| \le \binom{3k}{k}^2 \le 2^{6k}$.
+
+Using $\min(\sum_{m=1}^M u_m, v) \le \sum_{m=1}^M \min(u_m, v)$ for $u_m,v\ge 0$, every $(a,b)$ and its rounded pair $(a',b')\in\mathcal{N}_k$ satisfy
+\begin{equation*}
+\sum_{i,j=1}^k \min(\hat{P}_{ij}, a_i b_j) \le \sum_{i,j=1}^k \min(\hat{P}_{ij}, a'_i b'_j) \le \frac{1}{M}\sum_{m=1}^M \min\bigl(1, M a'_{I_m} b'_{J_m}\bigr).
+\end{equation*}
+For a fixed $(a',b')\in\mathcal{N}_k$, the variables $Y_m := \min(1, M a'_{I_m} b'_{J_m})\in[0,1]$ are i.i.d.\ with
+\begin{equation*}
+\mathbb{E}[Y_m] \le \frac{M}{k^2}\Biggl(\sum_{i=1}^k a'_i\Biggr)\Biggl(\sum_{j=1}^k b'_j\Biggr) \le \frac{4M}{k^2} \le \frac{F}{8k}.
+\end{equation*}
+By convexity of $y\mapsto e^y$ on $[0,1]$, $\mathbb{E}[e^{Y_m}] \le 1 + (e-1)\mathbb{E}[Y_m] \le \exp(\frac{(e-1)F}{8k})$. By Markov's inequality on $\exp(\sum_{m=1}^M Y_m)$,
+\begin{equation*}
+\mathbb{P}\Biggl(\frac{1}{M}\sum_{m=1}^M Y_m > \frac{F}{k}\Biggr) \le \exp\!\Biggl(-\frac{MF}{k}\Bigl(1 - \frac{e-1}{8}\Bigr)\Biggr) \le \exp\!\Bigl(-\frac{MF}{2k}\Bigr),
+\end{equation*}
+since $1 - (e-1)/8 > 0.785 > 1/2$. Because $M > kF/33$ and $F\ge 100 s$, $\frac{MF}{2k} > \frac{F^2}{66} \ge \frac{10000 k}{66} > 151 k > 6 k\ln 2 + \ln 2$ (as $k\ge 14400$). By a union bound over $\mathcal{N}_k$, the event $\mathcal{G} := \{L(\hat{P})\le F\} = \{\hat{P}\in\mathcal{F}(k,\alpha)\}$ satisfies $\mathbb{P}(\mathcal{G}) \ge 1 - 2^{6k} e^{-151 k} \ge 1/2$.
+
+\emph{Step~2 (Frobenius upper bound and SI converse):} Set $N := u_k u_k^\top$. Since $\hat{P}$ is an empirical average of $M$ i.i.d.\ draws from $N$, $\mathbb{E}[\|\hat{P} - N\|_F^2] = \frac{1-k^{-2}}{M} \le \frac{1}{M}$, and similarly $\mathbb{E}[\|\hat{p} - u_k\|_2^2] \le \frac{1}{M}$ and $\mathbb{E}[\|\hat{q} - u_k\|_2^2] \le \frac{1}{M}$. Using $\hat{p}\hat{q}^\top - N = (\hat{p}-u_k)\hat{q}^\top + u_k(\hat{q}-u_k)^\top$, $\|\hat{q}\|_2\le 1$, and $\|u_k\|_2 \le 1$ gives $\mathbb{E}[\|\hat{p}\hat{q}^\top - N\|_F^2] \le 4/M$, hence $\mathbb{E}[\|\hat{P}-\hat{p}\hat{q}^\top\|_F^2] \le 2\cdot\frac{1}{M} + 2\cdot\frac{4}{M} = \frac{10}{M}$. Conditioning on $\mathcal{G}$ (of probability $\ge 1/2$) gives a distribution $\tilde{P}$ supported on $\mathcal{F}(k,\alpha)$ with $\mathbb{E}[\|D(\tilde{P})\|_F^2] \le \frac{20}{M} < \frac{660}{k F}$, certifying $R(k,\alpha) \le \frac{660}{k F}$.
+
+Finally, for any fixed $f\in[0,1]^{k\times k}$, $\mathbb{E}[\langle \hat{P} - N, f\rangle^2] = \Var_N(f)/M \le 1/(4M)$, so conditioning on $\mathcal{G}$ yields $\mathbb{E}[\langle \tilde{P} - N, f\rangle^2] \le 1/(2M)$. Applying Lemma~\ref{lem:rev-kl} with deterministic null $N$ and independent random alternative $\tilde{P}$ gives
+\begin{equation*}
+\frac{2}{9} \le n(e^\varepsilon - 1)^2\cdot\frac{1}{2M} \implies n_{\mathrm{SI}}(k,\alpha,\varepsilon) \ge \frac{4M}{9(e-1)^2 \varepsilon^2} \ge \frac{4 k F}{297(e-1)^2 \varepsilon^2}.
+\end{equation*}
+\end{IEEEproof}
+
+\section{Inductive Proof of the Multivariate Leibniz Martingale Bound (Lemma~\ref{lem:martingale})}\label{app:martingale}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:martingale}]
+Fix $u$, $(\pi,\sigma)$, $\mathcal{S}\subseteq\{1,2,3,4\}$, and $\theta\in[0,1]^{\mathcal{S}}$. Write $p_s(z_s\mid z_{<s};\theta) := \sum_{x\in[k]^2} N(\theta)(x) Q_s(z_s\mid x; u, z_{<s})$ so that $P_\theta(z_{1:r}) = \prod_{s=1}^r p_s(z_s\mid z_{<s};\theta)$. By~\eqref{eq:ldp-def}, for any $(z_{<s}, z_s)$, $p_s(z_s\mid z_{<s};\theta) = 0$ if and only if $Q_s(z_s\mid x; u, z_{<s}) = 0$ for all $x$, independent of $\theta$; hence the support of $P_\theta$ is independent of $\theta$.
+
+For any $A\subseteq\mathcal{S}$ and $1\le r\le n$, differentiating $P_\theta(z_{1:r}) = P_\theta(z_{1:r-1})\, p_r(z_r\mid z_{<r};\theta)$ by the multivariate Leibniz product rule and dividing by $P_\theta(z_{1:r})$ (pulling out the $B=\varnothing$ term) gives
+\begin{equation}\label{eq:martingale-inc}
+M_A(r) - M_A(r-1) = \sum_{\varnothing\ne B\subseteq A} M_{A\setminus B}(r-1)\,\rho_B(r), \qquad \rho_B(r) := \frac{\partial_B p_r(Z_r\mid Z_{<r};\theta)}{p_r(Z_r\mid Z_{<r};\theta)}.
+\end{equation}
+We verify three properties of the one-step ratio $\rho_B(r)$ for every nonempty $B\subseteq\mathcal{S}$:
+\begin{enumerate}
+\item \emph{Zero conditional mean:} Since $\sum_{z_r} p_r(z_r\mid z_{<r};\theta) = 1$ identically in $\theta$, differentiating in $B\ne\varnothing$ yields $\mathbb{E}_\theta[\rho_B(r)\mid Z_{<r}] = \sum_{z_r} \partial_B p_r(z_r\mid Z_{<r};\theta) = 0$. Hence $M_A(r) - M_A(r-1)$ is a martingale difference sequence with respect to $\mathcal{F}_r := \sigma(Z_{1:r})$.
+\item \emph{Vanishing of same-side mixed derivatives and $\ell_1$ norm:} Because $N(\theta) = p(\theta)\otimes q(\theta)$ where $p(\theta)$ depends affinely on $\theta_1,\theta_2$ on disjoint coordinates and $q(\theta)$ depends affinely on $\theta_3,\theta_4$ on disjoint coordinates, $\partial_B N(\theta) \equiv 0$ whenever $|B\cap\{1,2\}|=2$ or $|B\cap\{3,4\}|=2$. For all remaining nonempty $B$ (which have $|B|\in\{1,2\}$), $\sum_x \partial_B N(\theta)(x) = 0$ and $\|\partial_B N(\theta)\|_1 = 2^{|B|}\prod_{b\in B}\Delta_b$.
+\item \emph{Pointwise $\varepsilon$-LDP bound:} For any $z_r$ with $b_{z_r} := \min_x Q_r(z_r\mid x; u, z_{<r}) > 0$, write $Q_r(z_r\mid x) = (1 + \frac{e^\varepsilon-1}{2})b_{z_r} + \psi(x)$ with $|\psi(x)| \le \frac{e^\varepsilon-1}{2}b_{z_r}$ by~\eqref{eq:ldp-def}. Since $\sum_x \partial_B N(\theta)(x) = 0$ and $p_r(z_r\mid z_{<r};\theta) \ge b_{z_r}$,
+\begin{equation*}
+|\rho_B(r)| = \frac{|\sum_x \partial_B N(\theta)(x)\psi(x)|}{p_r(z_r\mid z_{<r};\theta)} \le \frac{e^\varepsilon - 1}{2}\|\partial_B N(\theta)\|_1 \le 2(e-1)\varepsilon \prod_{b\in B}\Delta_b,
+\end{equation*}
+using $|B|\le 2$ and $e^\varepsilon - 1 \le (e-1)\varepsilon$ for $\varepsilon\in(0,1]$.
+\end{enumerate}
+
+By orthogonality of martingale increments in~\eqref{eq:martingale-inc}, observing that at most $8$ nonempty subsets $B\subseteq A$ have $\rho_B \not\equiv 0$ (namely subsets with $|B\cap\{1,2\}|\le 1$ and $|B\cap\{3,4\}|\le 1$), Cauchy--Schwarz gives
+\begin{equation*}
+\mathbb{E}_\theta\bigl[M_A(r)^2\bigr] \le 8\cdot 4(e-1)^2 \varepsilon^2 \sum_{\substack{\varnothing\ne B\subseteq A \\ |B\cap\{1,2\}|\le 1,\,|B\cap\{3,4\}|\le 1}} \Biggl(\prod_{b\in B}\Delta_b^2\Biggr) \sum_{s=1}^r \mathbb{E}_\theta\bigl[M_{A\setminus B}(s-1)^2\bigr].
+\end{equation*}
+We prove~\eqref{eq:MA-L2} by induction on $|A|\in\{0,1,2,3,4\}$ with $C_0 := 1$. The base case $|A|=0$ is trivial since $M_\varnothing \equiv 1$. For $1\le |A|\le 4$, every nonempty $B\subseteq A$ has $|A\setminus B|\le |A|-1$, so $H^{|A\setminus B|} \le H^{|A|-1}$ (as $H = 1+n\varepsilon^2\ge 1$). Applying the inductive hypothesis to each $M_{A\setminus B}(s-1)$ and using $r\varepsilon^2 \le n\varepsilon^2 \le H$ yields
+\begin{equation*}
+\mathbb{E}_\theta\bigl[M_A(r)^2\bigr] \le 32(e-1)^2 \Biggl(\sum_{\substack{\varnothing\ne B\subseteq A\\ |B|\le 2}} C_{|A\setminus B|}\Biggr) H^{|A|}\prod_{b\in A}\Delta_b^2,
+\end{equation*}
+completing the induction with explicit universal constants $C_1,\dots,C_4$.
+
+Finally, by Cauchy--Schwarz,
+\begin{equation*}
+\sum_{z_{<t}} \bigl|\partial_{\mathcal{S}} P_\theta(z_{<t})\bigr| = \mathbb{E}_\theta\bigl[|M_{\mathcal{S}}(t-1)|\bigr] \le \sqrt{C_{|\mathcal{S}|}}\,H^{|\mathcal{S}|/2}\prod_{b\in\mathcal{S}}\Delta_b.
+\end{equation*}
+Integrating over $\theta\in[0,1]^{\mathcal{S}}$ in~\eqref{eq:ftc} and substituting into~\eqref{eq:alt-sum-bound} yields~\eqref{eq:swap-estimate} with universal constant $C_{\mathrm{sw}} := 4\max_{0\le m\le 4}\sqrt{C_m}/2^m$.
+\end{IEEEproof}
+
+\section{Probabilistic Verification and Charging Analysis for Lemma~\ref{lem:d-matching}}\label{app:d-matching}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:d-matching}]
+Let $G$ be the union of $d := \lfloor c_1 g\rfloor$ independent uniform perfect matchings $M_1,\dots,M_d$ on $[k]\times[k]$, with edge-multiplicity matrix $A_G$ and edge counts $e(A,B) := \sum_{i\in A, j\in B}(A_G)_{ij}$. We require $0 < c_1 \le 1/(9600 e)$ (fixing $c_1$ sufficiently small below after the universal constant $K$ in~(P1)--(P3) is chosen, and then choosing $C$ sufficiently large) so that $\rho := 24 e d/s \le 2400 e c_1 \le 1/4$ (since $d\le c_1 g \le 100 c_1 s$). Note that $K$ below depends only on $\rho \le 1/4$ (and is independent of $c_1$), and once $K, c_1, C$ are fixed, choosing $K_2$ sufficiently large ensures $c_1 g \ge 2$ (hence $d \ge \frac{1}{2} c_1 g \ge \frac{1}{2} c_1 C k^{1/4}\sqrt{\log k}$) and $\sqrt{d} \ge \max(64,\, 40 K\log k)$.
+
+\emph{Part~1 (Simultaneous pseudorandomness properties and Frobenius norm):} We show that for a sufficiently large universal constant $K$, the following three properties hold simultaneously for both $G$ and its transpose $G^\top$ with probability $1 - o(1)$ as $k\to\infty$:
+\begin{itemize}
+\item[(P1)] For all nonempty $A,B\subseteq[k]$, $e(A,B) \le K\bigl(\frac{d|A||B|}{k} + (|A|+|B|)\log k\bigr)$.
+\item[(P2)] For all nonempty $A\subseteq[k]$ with $|A|\le 32 s$: (a) $d|A| - |N(A)| \le K(d^2 + s\log k)$; and (b) for all $B\subseteq[k]\setminus A$, $e(B, N(A)) \le K\bigl(\frac{d^2|B|}{s} + (s+|B|)\log k\bigr)$.
+\item[(P3)] For every dyadic $u = 2^r\in[64,\sqrt{d}]$, every $A\subseteq[k]$ with $1\le |A|\le \lceil 2us\rceil$, and every $B\subseteq[k]$, $e(A,B) \le \frac{u|B|}{8} + K(1+|A|)\log k + \frac{K d^2}{u}$.
+\end{itemize}
+
+\emph{Proof of (P1):} Fix $A,B$ of sizes $a,b$. Among the $da$ edge slots $(r,i)\in[d]\times A$, any fixed subset of $l$ slots ($l_r$ in matching $M_r$, $\sum l_r = l$) all land in $B$ with probability $\prod_{r=1}^d \prod_{j=0}^{l_r-1}\frac{b-j}{k-j} \le (b/k)^l$ (sampling without replacement). By a union bound over $\binom{da}{l} \le (eda/l)^l$ subsets, $\mathbb{P}(e(A,B)\ge l) \le (\frac{edab}{kl})^l$. At $l := \lceil K(\frac{dab}{k} + (a+b)\log k)\rceil$ with $K\ge e^3$, the base is at most $e^{-2}$, giving $\mathbb{P}(e(A,B)\ge l) \le k^{-2K(a+b)}$. Summing over $\binom{k}{a}\binom{k}{b}\le k^{a+b}$ choices of $(A,B)$ gives failure probability $O(k^{2-4K}) = o(1)$.
+
+\emph{Proof of (P2):} Fix $A$ of size $a\le 32 s$ and expose its $da$ slots sequentially. At each slot, the image is uniform over at least $k-a+1$ remaining columns in its matching, while at most $da$ columns have been seen previously; thus each slot collides with an already-seen column with conditional probability at most $p_A := \frac{da}{k-a} \le \frac{33 d}{s}$ (for large $k$). Hence $d|A|-|N(A)|$ is stochastically dominated by $\mathrm{Bin}(da, p_A)$ of mean $\le 1056 d^2$. At $l := \lceil K(d^2 + s\log k)\rceil$ with $K\ge 2000 e^2$, the binomial tail is at most $(e\cdot 1056/K)^l \le e^{-l} \le k^{-Ks}$; summing over $\le 32 s\cdot k^{32 s}$ choices of $A$ gives $o(1)$. Conditioned on exposing $A$'s slots, $|N(A)|\le da$, so for any $B\subseteq[k]\setminus A$ of size $b$, any $l$ slots from $B$ land in $N(A)$ with conditional probability at most $(|N(A)|/(k-a))^l \le (33 d/s)^l$. At $l := \lceil K(\frac{d^2 b}{s} + (s+b)\log k)\rceil$ with $K\ge 33 e^2$, the tail is at most $k^{-K(s+b)}$, and summing over $\le k^{32s + b}$ choices of $(A,B)$ gives $o(1)$.
+
+\emph{Proof of (P3):} Fix dyadic $u\in[64,\sqrt{d}]$ and $A$ of size $1\le a\le \lceil 2us\rceil \le 3us$. For any $B$ of size $b$ and $l := \lceil \frac{ub}{8} + K(1+a)\log k + \frac{Kd^2}{u}\rceil$, the slot bound gives $\mathbb{P}(e(A,B)\ge l) \le (\frac{edab}{kl})^l \le (\frac{ed(3us)b}{k(ub/8)})^l = \rho^l$, where $\rho = 24 ed/s \le 1/4$. Summing over all $B\subseteq[k]$ yields
+\begin{equation*}
+\sum_{B\subseteq[k]} \rho^l \le \rho^{K(1+a)\log k + K d^2/u} (1 + \rho^{u/8})^k \le \rho^{K(1+a)\log k + K d^2/u} \exp\bigl(k\rho^{u/8}\bigr).
+\end{equation*}
+Writing $k\rho^{u/8} = s^2 \rho^2 \cdot \rho^{u/8 - 2} = (24e)^2 d^2 \rho^{u/8 - 2}$ and noting that $u\ge 64 \implies u/8 - 2 \ge u/16$ and $\sup_{x>0} x 4^{-x/16} = \frac{16}{e\ln 4} < 5$, we obtain $k\rho^{u/8} \le 5(24e)^2 d^2/u$. Choosing $K\ge 5(24e)^2 + 10$ makes $\rho^{K d^2/u}\exp(k\rho^{u/8}) \le 1$ (since $\ln(1/\rho)\ge\ln 4 > 1$) and $\rho^{K(1+a)\log k} \le k^{-K(1+a)}$. Summing over $\le k^a$ sets $A$ of size $a$ and $\le \log_2 k$ dyadic values of $u$ yields failure probability $O(k^{-K}\log k) = o(1)$.
+
+Finally, each $(A_G)_{ij}\sim\mathrm{Bin}(d, 1/k)$, so $\mathbb{E}[\sum_{i,j}(A_G)_{ij}^2] = kd + d(d-1) \le 2kd$. By Markov's inequality, $\mathbb{P}(\sum_{i,j}(A_G)_{ij}^2 \le 4kd) \ge 1/2$. For $k$ sufficiently large, there exists a realization $G$ satisfying (P1)--(P3) in both directions and $\|D(P_G)\|_F^2 \le \|P_G\|_F^2 \le 4/(kd)$.
+
+\emph{Part~2 (Nine-pair overlap charging analysis):} Fix $a,b\in\Delta_k$ and scale $X_i := s a_i$, $Y_j := s b_j$ ($\sum_i X_i = \sum_j Y_j = s$). Then
+\begin{equation*}
+d\, L(P_G) = \sum_{i,j} \min\bigl((A_G)_{ij},\, d X_i Y_j\bigr) \le \sum_{e=(i,j)\in E(G)} \min(1, d X_i Y_j).
+\end{equation*}
+Partition rows into $H_X := \{X_i > 1/16\}$ (\emph{heavy}), $M_X := \{64/d < X_i \le 1/16\}$ (\emph{medium}), and $T_X := \{X_i \le 64/d\}$ (\emph{tiny}), and columns into $H_Y, M_Y, T_Y$. Note $|H_X|, |H_Y| < 16 s \le 32 s$. Assign total charging budget $\frac{d}{2}X_i$ to each row $i$ and $\frac{d}{2}Y_j$ to each column $j$ (total budget $ds$). We bound all nine pairs:
+\begin{enumerate}
+\item \emph{$H_X\times H_Y$:} By (P1), $e(H_X, H_Y) \le K(256 d + 32 s\log k) = O(d^2 + s\log k)$ (uncharged).
+\item \emph{$H_X\times(M_Y\cup T_Y)$ and $(M_X\cup T_X)\times H_Y$:} Retain one edge per reached vertex $j\in N(H_X)\cap(M_Y\cup T_Y)$; discarded edges number at most $d|H_X| - |N(H_X)| \le K(d^2+s\log k)$ by (P2a). On each retained edge $(i,j)$ with $j\in T_Y$, AM--GM gives $\min(1, d X_i Y_j) \le \sqrt{X_i\cdot d Y_j} \le \frac{X_i}{2} + \frac{d Y_j}{2}$: charge $\frac{X_i}{2}$ to $i\in H_X$ (total $\le d\cdot X_i/2$ over $i$'s $d$ incident edges) and $\frac{d Y_j}{2}$ to $j\in T_Y$ (at most one retained edge). On each retained edge with $j\in M_Y$, $\frac{d}{4}Y_j > 16 > 1$, so charge only $\frac{d}{4}Y_j$ to $j\in M_Y$ (leaving $\frac{d}{4}Y_j$ unused). Apply identically to $(M_X\cup T_X)\times H_Y$.
+\item \emph{$T_X\times T_Y$:} Letting $A_u := \{i\in T_X : X_i > u\}$ and $B_v := \{j\in T_Y : Y_j > v\}$ ($\int_0^{64/d}|A_u|\,du\le s$, $\int_0^{64/d}|B_v|\,dv\le s$), integrating (P1) over $[0,64/d]^2$ yields
+\begin{equation*}
+\sum_{e\in E(T_X,T_Y)} d X_i Y_j = d\int_0^{64/d}\!\!\int_0^{64/d} e(A_u,B_v)\,du\,dv \le K(d^2 + 128 s\log k).
+\end{equation*}
+\item \emph{$M_X\times T_Y$ (and symmetrically $T_X\times M_Y$):} Split $T_Y$ into $T_Y^{(1)} := T_Y\cap N(H_X)$ and $T_Y^{(2)} := T_Y\setminus N(H_X)$. On $M_X\times T_Y^{(1)}$, $d X_i Y_j \le 64 X_i$; integrating (P2b) applied to $A = H_X$ and $B = A_u := \{i\in M_X : X_i > u\}\subseteq[k]\setminus H_X$ over $u\in[0,1/16]$ yields at most $64 K(d^2 + \frac{17}{16}s\log k)$. On $M_X\times T_Y^{(2)}$, charge $\frac{d}{2}Y_j$ to $j$'s unused budget; the uncharged excess is at most
+\begin{equation*}
+\sum_{j\in T_Y^{(2)}} d Y_j\Biggl(\sum_{i\in M_X} (A_G)_{ij} X_i - \frac{1}{2}\Biggr)_+ \le 64\sum_{j=1}^k\Biggl(\sum_{i\in M_X} (A_G)_{ij} X_i - \frac{1}{2}\Biggr)_+.
+\end{equation*}
+This convex function of $X\in\{x\in[0,1/16]^k : \sum x_i \le s\}$ is maximized at an extreme point $x^*$ supported on a set $A^*$ of size $|A^*|\le\lfloor 16 s\rfloor + 1 \le 32 s$ with $x^*_i\le 1/16$. Since $(\frac{c}{16}-\frac{1}{2})_+ \le \frac{1}{16}(c-1)$ for every integer $c\ge 1$, the excess is at most $4(d|A^*|-|N(A^*)|) \le 4 K(d^2+s\log k)$ by (P2a).
+\item \emph{$M_X\times M_Y$:} Set $S_X := \sum_{i\in M_X} X_i \le s$ and $S_Y := \sum_{j\in M_Y} Y_j \le s$. Split $M_X = M_X^{\mathrm{lo}}\cup M_X^{\mathrm{hi}}$ at $1/\sqrt{d}$, and likewise $M_Y$.
+\begin{itemize}
+\item On $M_X^{\mathrm{hi}}\times M_Y^{\mathrm{hi}}$, $|M_X^{\mathrm{hi}}|\le \sqrt{d}S_X$ and $|M_Y^{\mathrm{hi}}|\le\sqrt{d}S_Y$, so (P1) gives $e(M_X^{\mathrm{hi}}, M_Y^{\mathrm{hi}}) \le K d^2 + K\sqrt{d}\log k\,(S_X+S_Y)$.
+\item On $M_X\times M_Y^{\mathrm{lo}}$, partition $M_Y^{\mathrm{lo}}$ dyadically into $B_u := \{j\in M_Y^{\mathrm{lo}} : u < d Y_j \le 2u\}$ for $u = 2^r\in[64,\sqrt{d}]$. For $j\in B_u$, $\min(1, d X_i Y_j) \le \min(1, 2u X_i) =: z_i^{(u)}\in[0,1]$, with $M_z := \sum_{i\in M_X} z_i^{(u)} \le 2u S_X \le 2us$. Maximizing $z\mapsto \sum_i z_i e(\{i\}, B_u)$ over $\{z\in[0,1]^k : \sum z_i = M_z\}$ at an extreme point (a convex combination $(1-\theta)\mathbf{1}_{A_0} + \theta\mathbf{1}_{A_1}$ with $|A_0|=\lfloor M_z\rfloor$, $|A_1|=\lceil M_z\rceil \le \lceil 2us\rceil$) and applying (P3) gives
+\begin{equation*}
+\sum_{i\in M_X} z_i^{(u)} e(\{i\}, B_u) \le \frac{u|B_u|}{8} + K(1 + 2u S_X)\log k + \frac{K d^2}{u}.
+\end{equation*}
+Summing over dyadic $u\in[64,\sqrt{d}]$ gives at most $\sum_{j\in M_Y^{\mathrm{lo}}}\frac{d}{8}Y_j + 4K\sqrt{d}\log k\, S_X + \frac{K}{32}d^2 + K\log^2 k$. Repeat symmetrically for $M_X^{\mathrm{lo}}\times M_Y$.
+\end{itemize}
+Across both subcases, each $i\in M_X$ is charged at most $(\frac{d}{8} + 5K\sqrt{d}\log k)X_i \le \frac{d}{4}X_i$ (its remaining budget, since $\sqrt{d}\ge 40 K\log k$), and symmetrically for each $j\in M_Y$.
+\end{enumerate}
+Summing all budgets (total $ds$) and all uncharged excesses across items~1--5 (using $2K\log^2 k \le 2K s\log k$ for $k\ge 10^6$) gives
+\begin{equation*}
+d\, L(P_G) \le d s + 400 K d^2 + 320 K s\log k.
+\end{equation*}
+Setting $c_1 := \min\{1/(9600 e),\, 1/(1600 K)\}$ and $C := \sqrt{2560 K / c_1}$, and dividing by $d$ (using $\frac{1}{2} c_1 g \le d \le c_1 g$), we obtain
+\begin{equation*}
+L(P_G) \le s + 400 K c_1 g + \frac{640 K s\log k}{c_1 g} \le s + \frac{g}{4} + \frac{g}{4} = s + \frac{g}{2} \le s + g - 1 = F
+\end{equation*}
+(since $g \ge 2$).
+\end{IEEEproof}
+
+\section{Telescoping and Taylor-Remainder Proof of Bound~B in Theorem~\ref{thm:barrier}}\label{app:bound-B}
+
+\begin{IEEEproof}[Proof of~\eqref{eq:telescoping-ub} and Bound~B in Theorem~\ref{thm:barrier}]
+First verify~\eqref{eq:telescoping-ub} for any $1\le r, d$ with $r + d \le k$. In~\eqref{eq:hypergeom-N}, set $x_i := \frac{r}{k-i}$ ($0\le i\le d-1$), which satisfies $\frac{r}{k} \le x_i \le \frac{r}{k-d+1} \le 1$. By the exact telescoping identity $1 - \prod_{i=0}^{d-1}(1-x_i) = \sum_{i=0}^{d-1} x_i\prod_{\ell=0}^{i-1}(1-x_\ell)$,
+\begin{equation*}
+1 - \prod_{i=0}^{d-1}\Bigl(1 - \frac{r}{k-i}\Bigr) \le \frac{r}{k-d+1}\sum_{i=0}^{d-1}\Bigl(1 - \frac{r}{k}\Bigr)^i = \frac{k}{k-d+1}\Bigl(1 - \Bigl(1 - \frac{r}{k}\Bigr)^d\Bigr).
+\end{equation*}
+Multiplying by $k$ establishes~\eqref{eq:telescoping-ub}.
+
+Now assume $k\ge 6$ and $2\le d\le \frac{4}{5}s$ (note that $2\le \frac{4}{5}\sqrt{k}$ requires $k\ge 7$, so $k=6$ is vacuous; assume $k\ge 7$). Set $r := \lfloor s + \frac{d-1}{4}\rfloor$. Then $r \le s + \frac{d-1}{4} < \frac{6}{5}s$, so $r + d < 2s \le k$ (for $k\ge 4$), and $r\ge 2$. Consider $f_d(y) := (1-y)^d - \bigl(1 - dy + \binom{d}{2}y^2 - \binom{d}{3}y^3\bigr)$ on $[0,1]$. For $d\in\{1,2,3\}$ we have $f_d\equiv 0$, while for all integers $d\ge 4$ we have $f_d(0) = f_d'(0) = f_d''(0) = f_d'''(0) = 0$ and $f_d^{(4)}(y) = d(d-1)(d-2)(d-3)(1-y)^{d-4} \ge 0$ on $[0,1]$. By Taylor's theorem, $1 - (1-y)^d \le dy - \binom{d}{2}y^2 + \binom{d}{3}y^3$ for all integers $d\ge 1$ and $y\in[0,1]$. Applying this at $y = r/k$ in~\eqref{eq:telescoping-ub} and setting $x := \frac{(d-1)r}{2k}$, noting $\frac{(d-1)(d-2)}{6}y^2 \le \frac{(d-1)^2}{6}y^2 = \frac{2}{3}x^2$, there exists a subset $A\subseteq[k]$ of size $|A|=r$ such that
+\begin{equation*}
+|N(A)| \le \mathbb{E}\bigl[|N(A)|\bigr] \le \frac{k}{k-d+1}\cdot d r\cdot \Bigl(1 - x + \frac{2}{3}x^2\Bigr).
+\end{equation*}
+Because $d\le\frac{4}{5}s$ and $r<\frac{6}{5}s$, we have $x < \frac{1}{2}\cdot\frac{4}{5}\cdot\frac{6}{5} = \frac{12}{25} < \frac{1}{2}$. Therefore $(1 - x + \frac{2}{3}x^2)(1 + x) = 1 - \frac{1}{3}x^2(1-2x) \le 1$, so $(1 - x + \frac{2}{3}x^2)^{-1} \ge 1 + x$. Substituting into~\eqref{eq:graph-cert} yields
+\begin{equation}\label{eq:boundB-step}
+\frac{kd}{|N(A)|} \ge \frac{k-d+1}{r}\Bigl(1 + \frac{(d-1)r}{2k}\Bigr) = \frac{k}{r} + \frac{d-1}{2} - \frac{d-1}{r} - \frac{(d-1)^2}{2k}.
+\end{equation}
+With $\Delta := \frac{d-1}{4} > 0$, we have $r\le s + \Delta$, so $\frac{k}{r} \ge \frac{s^2}{s+\Delta} > s - \Delta$ (since $(s+\Delta)(s-\Delta) = s^2 - \Delta^2 < s^2$). Moreover, for every $k\ge 7$ and $d\ge 2$, we claim $r \ge \frac{8}{11}s$: indeed, if $s\ge 4$ then $r > s - \frac{3}{4} \ge \frac{13}{16}s > \frac{8}{11}s$; if $s\in[3,4)$ then $r\ge 3 > \frac{3}{4}s$; if $s\in[2.75,3)$ then $s + \frac{1}{4}\ge 3$, so $r\ge 3 > s$; and if $s\in[\sqrt{7}, 2.75)$ then $r\ge 2 > \frac{2}{2.75}s = \frac{8}{11}s$. Consequently, using $d-1 < \frac{4}{5}s$,
+\begin{equation*}
+\frac{d-1}{r} + \frac{(d-1)^2}{2k} < \frac{\frac{4}{5}s}{\frac{8}{11}s} + \frac{(\frac{4}{5})^2}{2} = \frac{11}{10} + \frac{8}{25} = 1.42 < \frac{3}{2}.
+\end{equation*}
+Combining this with~\eqref{eq:boundB-step} gives $\frac{kd}{|N(A)|} > s + \frac{d-1}{4} - \frac{3}{2}$. Since $|A| = r > s + \frac{d-1}{4} - 1 > s + \frac{d-1}{4} - \frac{3}{2}$,~\eqref{eq:graph-cert} yields $L(P_G) \ge s + \frac{d-1}{4} - \frac{3}{2}$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results were audited
+analytically by independent AI referee agents and checked by reproducible numerical computation,
+while machine-checked Lean~4 formalization is pending; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

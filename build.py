@@ -732,6 +732,9 @@ PAPER_PROBLEMS = {
     "phase-retrieval-lattice-converse": ["phase-retrieval-computational-gap"],
     "planted-clique-low-degree-treewidth": ["planted-clique-threshold"],
     "sparse-parity-blackboard-thresholds": ["learning-sparse-parities-with-noise"],
+    "non-grs-mds-schur-classification": ["non-grs-mds-codes"],
+    "sparse-regression-adaptive-threshold": ["sparse-regression-computational-gap"],
+    "ldp-independence-interactivity": ["ldp-interactivity-separation"],
 }
 
 _TEX_ACCENTS = {

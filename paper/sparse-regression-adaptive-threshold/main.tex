@@ -1,0 +1,1609 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Sharp Second-Order Adaptive Screening Thresholds and Small-Support Exact Recovery in Binary Sparse Linear Regression},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Binary sparse linear regression, computational-statistical gap, adaptive residual screening, Lambert W function, all-or-nothing phase transition, high-dimensional inference}
+}
+
+% IEEEtran native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\round}{\operatorname{round}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title{Sharp Second-Order Adaptive Screening Thresholds and Small-Support Exact Recovery in Binary Sparse Linear Regression}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; numerical constants, algebraic identities,
+and finite-dimensional trials were verified by reproducible computation, while formal Lean~4
+mechanization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sparse-regression-adaptive-threshold.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Adaptive Screening Thresholds in Binary Sparse Linear Regression}{Adaptive Screening Thresholds in Binary Sparse Linear Regression}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study exact support recovery in binary sparse linear regression $y = X\beta + z \in \RR^n$
+with i.i.d.\ $\cN(0, 1)$ design $X \in \RR^{n \times p}$, $k$-sparse binary signal
+$\beta \in \{0, 1\}^p$, and polynomially small Gaussian noise $z \sim \cN(0, \sigma^2 I_n)$,
+$\sigma = p^{-\alpha}$ ($\alpha > 0$). Setting $L = \ln(p/k)$ and $\ell = \ln L$, we pinpoint
+a sharp second-order transition for adaptive residual screening strictly below $2k\ln(p/k)$.
+Whenever $k = o(p)$ and $k\sqrt{2/(L\ell)} \to \infty$, parameter-free correlation screening
+followed by binary rounding reuses $X$ without sample splitting and recovers $\beta$ exactly
+with high probability at $n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$ for every fixed
+$c < c_* := 2 - \ln(4\pi)$, finishing its cascade in at most
+$\lceil 2\ln\ell / \Delta(H') \rceil + 2$ rounds via Lambert-$W$ tangency. For polynomial
+sparsity $k = p^{\theta + o(1)}$ ($0 < \theta < 1$), this recovers $\beta$ at
+$(1 - \theta + o(1))2k\ln p$, saving a fixed fraction $\theta$ below the Lasso threshold.
+Conversely, for every fixed $c > c_*$, the idealized cascade stalls at $-W_0(-H(c)) < 1$,
+and a dyadic lower-triangular block decomposition proves that no oracle-batch monotone
+screening rule obeying the natural false-selection budget reaches
+$\lceil k\sqrt{2/(L\ell)} \rceil$ true hits. Finally, subset enumeration succeeds at
+$n = \lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$ for $k \to \infty$, $k \le L/\ell$, and for
+fixed $k \ge 1$ the exact integer threshold is $\lfloor k/\alpha \rfloor + 1$ with zero
+computational gap.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Binary sparse linear regression, computational-statistical gap, adaptive residual screening,
+Lambert $W$ function, all-or-nothing phase transition, high-dimensional inference.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{B}{inary} sparse linear regression is a canonical model for studying sharp
+phase transitions and statistical--computational trade-offs in high-dimensional inference.
+One observes $n$ noisy linear measurements
+\begin{equation}\label{eq:model}
+  y = X\beta + z \in \RR^n,
+\end{equation}
+where $X \in \RR^{n \times p}$ has i.i.d.\ $\cN(0, 1)$ entries, $z \sim \cN(0, \sigma^2 I_n)$
+is independent Gaussian noise, and $\beta \in \{0, 1\}^p$ has exactly $k$ nonzero entries
+with support $S := \supp(\beta)$. Understanding the exact sample complexity $n = n(p, k, \sigma)$
+needed for exact recovery of $\beta$---both information-theoretically and by polynomial-time
+algorithms---connects compressed sensing, sparse superposition coding, and statistical physics.
+
+On the information-theoretic side, Wainwright~\cite{Wainwright09IT} characterized the
+scaling of exact support recovery, and Gamarnik and Zadik~\cite{GamarnikZadik17,GamarnikZadik22}
+together with Reeves, Xu, and Zadik~\cite{ReevesXuZadik19} proved a sharp all-or-nothing
+transition at the information-theoretic threshold
+\begin{equation}\label{eq:n-it}
+  n_{\mathrm{IT}}(k, p, \sigma) := \frac{2k \ln(p/k)}{\ln(1 + k/\sigma^2)}.
+\end{equation}
+When $k = o(p)$ and $k/\sigma^2 \to \infty$, exhaustive maximum-likelihood search achieves
+vanishing recovery error as soon as $n \ge (1 + \varepsilon) n_{\mathrm{IT}}$, whereas any
+estimator fails to recover even a nontrivial fraction of $S$ when
+$n \le (1 - \varepsilon) n_{\mathrm{IT}}$. By contrast, convex relaxation via the Lasso
+requires $n_{\mathrm{LASSO}} \approx 2k \ln p$ samples~\cite{Wainwright09Lasso} (or more
+precisely $2k\ln(p - k)$ under standard Gaussian designs), and when $\sigma$ is polynomially
+small in $p$, $n_{\mathrm{IT}}$ drops by an unbounded factor relative to $2k\ln p$.
+
+This dramatic separation motivated an intensive study of algorithmic barriers. Gamarnik and
+Zadik~\cite{GamarnikZadik17,GamarnikZadik22} established an Overlap Gap Property (OGP) for
+binary sparse regression below roughly $2k \ln p$ samples (see also the general OGP
+framework~\cite{GamarnikJagannathWein20,Gamarnik21OGP}), obstructing local search and
+noise-stable algorithms. Bandeira, El Alaoui, Hopkins, Schramm, Wein, and
+Zadik~\cite{BandeiraEtAl22} linked the Franz--Parisi free-energy criterion to low-degree
+polynomial lower bounds and showed that iterative screening achieves approximate recovery
+above any fixed multiple $n > (2 + \varepsilon) k \ln(p/k)$. Yet discrete signals exhibit a
+striking subtlety: when the noise is \emph{exponentially} small ($\sigma = 2^{-\Omega(p)}$),
+lattice basis reduction (LLL) breaks the low-degree and OGP barriers completely and recovers
+$\beta$ from as few as $n = 1$ measurement~\cite{GamarnikKizildagZadik21} (a phenomenon
+paralleling lattice algorithms surpassing sum-of-squares in
+clustering~\cite{ZadikSongWeinBruna22}). Between constant noise and exponentially small noise
+lies the intermediate regime of \emph{polynomially small noise}
+\begin{equation}\label{eq:poly-noise}
+  \sigma = p^{-\alpha} \qquad (\text{fixed } \alpha > 0),
+\end{equation}
+where lattice reduction fails to separate the exponentially many binary combinations in
+polynomial time, while $n_{\mathrm{IT}}$ still scales as $\Theta(k)$ (for polynomial $k$) or
+$k/\alpha$ (for fixed $k$), far below $2k \ln p$.
+
+In parallel, Joseph and Barron~\cite{JosephBarron14} introduced adaptive successive decoding
+for sparse superposition codes (SPARCs) over Gaussian channels---iteratively correlating a
+shrinking residual against dictionary columns and adding threshold crossings---and Rush,
+Greig, and Venkataramanan~\cite{RushGreigVenkataramanan17} achieved capacity for SPARCs via
+approximate message passing (AMP). Adapting residual screening from structured block-sparse
+codebooks with power allocation to unstructured equal-weight binary signals in~\eqref{eq:model}
+raises four concrete quantitative questions:
+\begin{enumerate}
+  \item \emph{Strongest existing benchmark:} Above what exact sample count can a
+  polynomial-time algorithm achieve \emph{exact} support recovery of $\beta \in \{0, 1\}^p$
+  at polynomially small noise $\sigma = p^{-\alpha}$? Prior analyses of Lasso~\cite{Wainwright09Lasso}
+  require $n \approx 2k\ln p$, iterative screening in~\cite{BandeiraEtAl22} establishes
+  approximate recovery for fixed $n/(k\ln(p/k)) > 2$, and LLL~\cite{GamarnikKizildagZadik21}
+  requires exponentially small noise $\sigma = 2^{-\Omega(p)}$.
+  \item \emph{Technical barrier:} Why did earlier analyses stall at $(2 + \varepsilon) k\ln(p/k)$
+  or lose exactness? Below $2k\ln(p/k)$, the typical true correlation falls below the null
+  maximum $\sqrt{2\ln(p/k)}$, so a single screening pass fails; moreover, reusing the same
+  design matrix $X$ across adaptive rounds introduces complex correlations between past
+  selections and future residual scores, while standard restricted-isometry approximations
+  for $\|y\|_2^2/(nk)$ incur $O(L^{-1/2})$ errors that mask the $O(\sqrt{\ell/L})$
+  second-order residual shrinkage.
+  \item \emph{New analytical ingredients:} We combine four tools: (i)~an exact conditional
+  Gaussian covariance factorization $M M^\top = I_k - \mathbf{1}\mathbf{1}^\top / K$
+  ($K = k + \sigma^2$) yielding uniform Mills-ratio tail counts for initial extreme true
+  scores; (ii)~a leave-one-column-out decoupling bound controlling false selections without
+  sample splitting; (iii)~a centered residual expansion around $\|y\|_2^2$ coupled with an
+  exact Lambert-$W$ cascade analysis that isolates the critical constant
+  $c_* = 2 - \ln(4\pi) \approx -0.531024$; and (iv)~a dyadic lower-triangular block
+  decomposition of the adaptive batch-interaction matrix that yields a matching converse
+  against arbitrary oracle-chosen monotone batches.
+  \item \emph{Sharpness and remaining gaps:} The adaptive screening transition is sharp down
+  to the $O(1)$ second-order constant $c_* = 2 - \ln(4\pi)$ (Theorem~\ref{thm:achievability}
+  vs.\ Theorem~\ref{thm:converse}). For polynomial sparsity $k = p^{\theta + o(1)}$
+  ($0 < \theta < 1$), Theorem~\ref{thm:achievability} achieves a fixed fractional saving
+  $\theta > 0$ below $2k\ln p$. For fixed $k \ge 1$, Theorem~\ref{thm:small-support}(b) pins
+  down the exact integer sample threshold $\lfloor k/\alpha \rfloor + 1$ with zero
+  information--computation gap. Candidly, for subpolynomial growing sparsity $k = p^{o(1)}$,
+  $2k\ln(p/k) = (1 - o(1))2k\ln p$, so achieving a fixed fractional saving $(1 - \varepsilon)2k\ln p$
+  (or proving a lower bound against unrestricted polynomial-time algorithms) remains open.
+\end{enumerate}
+
+Table~\ref{tab:prior-art} positions our results quantitatively alongside the primary literature.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Positioning Relative to Prior Literature on Binary Sparse Linear Regression ($k = o(p)$, $L = \ln(p/k)$, $\ell = \ln L$).}
+\label{tab:prior-art}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Reference & Sparsity \& Noise & Method / Barrier & Sample Complexity $n$ & Guarantee \\
+\midrule
+Reeves--Xu--Zadik~\cite{ReevesXuZadik19} & $k = o(p)$, general $\sigma$ & Exhaustive ML (IT) & $2kL/\ln(1 + k/\sigma^2)$ & All-or-nothing exact \\
+Wainwright~\cite{Wainwright09Lasso} & $k = o(p)$, small $\sigma$ & $\ell_1$-QP (Lasso) & $(2 + o(1))k\ln(p - k)$ & Exact support \\
+Gamarnik--Zadik~\cite{GamarnikZadik22} & $k = o(p)$, small $\sigma$ & OGP barrier & Below $\approx 2k\ln p$ & Local-method barrier \\
+Gamarnik et al.~\cite{GamarnikKizildagZadik21} & $k = o(p)$, $\sigma = 2^{-\Omega(p)}$ & Lattice (LLL) & $n = 1$ suffices & Exact (poly-time) \\
+Bandeira et al.~\cite{BandeiraEtAl22} & $k = o(p)$, small $\sigma$ & Screen / Franz--Parisi & $(2 + \varepsilon)kL$ (fixed $\varepsilon > 0$) & Approx.\ / LDP \\
+\midrule
+\textbf{Thm.~\ref{thm:achievability} (this work)} & $ka \to \infty$, $\sigma = p^{-\alpha}$ & Adaptive screen + round & $\lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$, $c < c_*$ & \textbf{Exact (poly-time)} \\
+\textbf{Cor.~\ref{cor:poly-sparsity} (this work)} & $k = p^{\theta+o(1)}$, $\sigma = p^{-\alpha}$ & Adaptive screen + round & $(1 - \theta + o(1)) 2k\ln p$ & \textbf{Exact ($\theta$-saving)} \\
+\textbf{Thm.~\ref{thm:converse} (this work)} & $ka \to \infty$, $\sigma = p^{-\alpha}$ & Oracle-batch converse & $\lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$, $c > c_*$ & \textbf{Stalls $< \lceil ka \rceil$} \\
+\textbf{Thm.~\ref{thm:small-support}(a) (this work)} & $k \to \infty, k \le L/\ell$, $\sigma = p^{-\alpha}$ & List enum.\ + screen & $\lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$ & \textbf{Exact (poly-time)} \\
+\textbf{Thm.~\ref{thm:small-support}(b) (this work)} & Fixed $k \ge 1$, $\sigma = p^{-\alpha}$ & Exhaustive / packing & $\lfloor k/\alpha \rfloor + 1$ (tight) & \textbf{Exact (zero gap)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Contributions}\label{sec:contributions}
+
+Throughout the paper, $\ln$ denotes the natural logarithm, $L := \ln(p/k)$, $\ell := \ln L$,
+$b := \sqrt{2L}$, $a := \sqrt{2/(L\ell)}$, and
+\begin{equation}\label{eq:cstar}
+  c_* := 2 - \ln(4\pi) \in [-0.531025, -0.531024].
+\end{equation}
+Our main contributions are threefold:
+
+\begin{enumerate}
+  \item \emph{Sharp second-order adaptive screening achievability (Theorem~\ref{thm:achievability} and Corollary~\ref{cor:poly-sparsity}):}
+  When $k = o(p)$, $ka \to \infty$, and $\sigma = p^{-\alpha}$ (fixed $\alpha > 0$),
+  Algorithm~1 runs at most $\lceil \ell \rceil$ rounds of residual correlation screening
+  at threshold $t = b + 6\ell/b$ on the single unsplit matrix $X$, followed by
+  $\lceil 3\log_2 p \rceil$ steps of coordinatewise binary rounding
+  $u \mapsto \round_{\{0,1\}}(u + X^\top(y - Xu)/n)$. For every fixed $c < c_*$ and
+  $n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$, Algorithm~1 recovers $\beta$
+  exactly with probability $1 - o(1)$, without knowing $c$. Setting
+  $H(c) := e^{-c/2}/\sqrt{4\pi} = e^{(c_* - c)/2 - 1} > 1/e$, the screening cascade crosses
+  $x = 2\ell$ within $\lceil 2\ln\ell / \Delta(H') \rceil + 1$ rounds for any
+  $H' \in (1/e, H(c))$ (where $\Delta(H') = \min_{x \ge 0}(H' e^x - x) \ge 1 + \ln H' > 0$)
+  and reduces support errors to $O(k/\ell)$ in one additional round, after which binary
+  rounding halves errors at every iteration. For polynomial sparsity $k = p^{\theta + o(1)}$
+  ($0 < \theta < 1$), this achieves exact recovery at $(1 - \theta + o(1)) 2k\ln p$, beating
+  the $2k\ln p$ Lasso threshold by the fixed fraction $\theta$.
+
+  \item \emph{Matching oracle-batch screening converse (Theorem~\ref{thm:converse}):}
+  Under the identical scaling with any fixed $c > c_*$, $H(c) < 1/e$ and the idealized
+  cascade $x_{r+1} = H(c) e^{x_r}$ ($x_0 = 0$) stalls monotonically at the exact Lambert-$W$
+  fixed point $x_{\mathrm{stall}}(c) = -W_0(-H(c)) \in (0, 1)$~\cite{CorlessEtAl96}. Using a
+  dyadic lower-triangular block decomposition of the batch-interaction Gram matrix (with
+  explicit depth constant $S_{\mathrm{dyad}} = \sum_{i=0}^\infty 2^{-i/2}\sqrt{1 + i} < 5.8620$),
+  we prove that with probability $1 - o(1)$, \emph{no} monotone screening sequence at
+  threshold $t$ obeying the false-selection budget $|A_r \setminus S| \le k L^{-3}$ can ever
+  reach $q = \lceil ka \rceil$ true selections---even when an omniscient oracle chooses every
+  batch adaptively. Moreover, Algorithm~1 respects this false-selection budget with high
+  probability on both sides of $c_*$.
+
+  \item \emph{Small-support polynomial-time recovery and exact fixed-$k$ integer threshold (Theorem~\ref{thm:small-support}):}
+  Complementary to $ka \to \infty$, whenever $k \to \infty$ with $k \le L/\ell$ (which
+  overlaps the $ka \to \infty$ regime on $\sqrt{L\ell} \ll k \le L/\ell$), enumerating
+  $\lceil 3\sqrt{k} \rceil$-subsets of a correlation-screened candidate list runs in
+  polynomial time $O(np^{14})$ and recovers $\beta$ exactly at the sharper sample size
+  $n = \lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$. For every fixed integer $k \ge 1$ and
+  fixed $\alpha > 0$, we establish the exact integer sample threshold
+  $n_{\min}(k, \alpha) = \lfloor k/\alpha \rfloor + 1$: exhaustive search succeeds in
+  $O(p^k)$ time whenever $\alpha n > k$, while a volume-packing converse inside $B_n(R + 1)$
+  proves that no (even computationally unbounded, randomized) estimator can achieve success
+  probability tending to $1$ whenever $\alpha n \le k$---including the boundary case
+  $\alpha n = k$. Since $\lim_{p \to \infty} n_{\mathrm{IT}}(k, p, p^{-\alpha}) = k/\alpha$,
+  the fixed-$k$ regime exhibits zero information--computation gap.
+\end{enumerate}
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:prelim} formalizes the model, notation, uniform Gram bounds (Lemma~\ref{lem:gram}),
+and exact conditional Gaussian score representation with uniform Mills-ratio tail counts
+(Proposition~\ref{prop:cond-scores}). Section~\ref{sec:achievability} specifies Algorithm~1
+and proves Theorem~\ref{thm:achievability} and Corollary~\ref{cor:poly-sparsity}.
+Section~\ref{sec:converse} defines oracle-batch monotone screening and proves the matching
+converse (Theorem~\ref{thm:converse}). Section~\ref{sec:small-support} proves
+Theorem~\ref{thm:small-support} for small growing supports and fixed $k$.
+Section~\ref{sec:numerics} reports 60-digit certified outward-rounded constants and finite-$p$
+empirical verification. Section~\ref{sec:conclusion} concludes with open problems. Routine
+proofs of Lemmas~\ref{lem:gram} and~\ref{lem:dyadic} and the uniform tail concentration step
+of Proposition~\ref{prop:cond-scores} are deferred to Appendices~\ref{app:gram}--\ref{app:dyadic}.
+
+\section{Problem Formulation and Preliminaries}\label{sec:prelim}
+
+\subsection{Model and Asymptotic Notation}\label{sec:model}
+
+Fix an integer ambient dimension $p \ge 2$, sparsity $1 \le k < p$, sample size $n \ge 1$,
+and noise level $\sigma = p^{-\alpha}$ for a fixed constant $\alpha > 0$. Let
+$\cB_k := \{\beta \in \{0, 1\}^p : \|\beta\|_0 = k\}$ be the set of weight-$k$ binary vectors.
+We observe $y = X\beta + z \in \RR^n$ as in~\eqref{eq:model}, where $X \in \RR^{n \times p}$
+has i.i.d.\ $\cN(0, 1)$ entries and $z \sim \cN(0, \sigma^2 I_n)$ is independent of $X$.
+We write $X_j \in \RR^n$ for the $j$th column of $X$, $X_J \in \RR^{n \times |J|}$ for the
+submatrix indexed by $J \subset [p] := \{1, \dots, p\}$, and $\1_J \in \{0, 1\}^p$ for the
+indicator vector of $J$ (with $\1_m \in \RR^m$ denoting the all-ones vector of length $m$).
+All achievability guarantees (Theorems~\ref{thm:achievability} and~\ref{thm:small-support})
+and the oracle-batch converse (Theorem~\ref{thm:converse}) hold uniformly over every
+deterministic support $S = \supp(\beta)$ with $|S| = k$, and therefore also under the
+uniform prior $\beta \sim \mathrm{Unif}(\cB_k)$; the information-theoretic converse in
+Theorem~\ref{thm:small-support}(b) is stated under $\beta \sim \mathrm{Unif}(\cB_k)$ (which
+implies the same minimax lower bound over $\cB_k$).
+
+Throughout, $\|\cdot\|_2$ denotes the Euclidean norm on vectors and $\|\cdot\|_{\op}$ the
+spectral (operator) norm on matrices. For a matrix $M \in \RR^{p \times p}$ and index sets
+$I, J \subset [p]$, $M_{I, J}$ denotes the $|I| \times |J|$ submatrix with rows in $I$ and
+columns in $J$ (and $M_{JJ} := M_{J, J}$). We denote the normalized Gram matrix, signal
+amplitude scale, variance parameter, and normalized initial true scores by
+\begin{equation}\label{eq:core-objs}
+  G := \frac{1}{n} X^\top X, \qquad
+  \mu := \sqrt{\frac{n}{k}}, \qquad
+  K := k + \sigma^2, \qquad
+  W_j := \frac{X_j^\top y}{\sqrt{nk}} \quad (j \in [p]).
+\end{equation}
+For $k = o(p)$ (and $p$ large enough that $p/k > e^e$), recall
+\begin{equation}\label{eq:asymp-params}
+  L := \ln\!\left(\frac{p}{k}\right), \qquad
+  \ell := \ln L, \qquad
+  b := \sqrt{2L}, \qquad
+  a := \sqrt{\frac{2}{L\ell}}, \qquad
+  t := b + \frac{6\ell}{b}.
+\end{equation}
+Note the exact algebraic relations
+\begin{equation}\label{eq:identities}
+  \frac{ba}{2} = \frac{1}{\sqrt{\ell}}, \qquad
+  a\ell = \sqrt{\frac{2\ell}{L}} = o(1), \qquad
+  a\ell^4 = \sqrt{\frac{2\ell^7}{L}} = o(1), \qquad
+  t - b = \frac{6\ell}{\sqrt{2L}} = o\!\left(\frac{1}{\sqrt{\ell}}\right).
+\end{equation}
+For any $c \in \RR$, define
+\begin{equation}\label{eq:H-def}
+  H(c) := \frac{e^{-c/2}}{\sqrt{4\pi}} = e^{(c_* - c)/2 - 1},
+\end{equation}
+where $c_* = 2 - \ln(4\pi)$ satisfies $H(c_*) = 1/e$, $H(c) > 1/e \iff c < c_*$, and
+$H(c) < 1/e \iff c > c_*$. We write $\bar{\Phi}(u) := \PP(Z \ge u)$ for $Z \sim \cN(0, 1)$,
+and use standard asymptotic notation $O(\cdot), o(\cdot), O_P(\cdot), o_P(\cdot)$ as
+$p \to \infty$ (with ``with high probability,'' abbreviated w.h.p., meaning probability
+$1 - o(1)$ as $p \to \infty$).
+
+\subsection{Uniform Gram Concentration and Noise Bounds}\label{sec:gram}
+
+All growing-$k$ proofs rely on a single uniform restricted-isometry event for the normalized
+Gram matrix $G = X^\top X / n$ and Euclidean norm control on $z$.
+
+\begin{lemma}[Uniform Gram Concentration and Noise Bounds]\label{lem:gram}
+Let $D \in \{k, p\}$, $C := 100$, set $\delta_0(D) := 0$, and for $1 \le s \le k$ define
+\begin{equation}\label{eq:delta-def}
+  \delta_s(D) := C \sqrt{\frac{s \ln(eD/s)}{n}}.
+\end{equation}
+Suppose $k \to \infty$ with $k = o(p)$ and $n \ge k(L + 1)$ for all sufficiently large $p$.
+Fix any $S \subset [p]$ with $|S| = k$. Then, with probability $1 - o(1)$ as $p \to \infty$,
+the following hold simultaneously:
+\begin{enumerate}
+  \item[(a)] For every $1 \le s \le k$ and every $J \subset S$ with $|J| \le s$,
+  $\|G_{JJ} - I_{|J|}\|_{\op} \le \delta_s(k)$.
+  \item[(b)] For every $1 \le s \le k$ and every $J \subset [p]$ with $|J| \le s$,
+  $\|G_{JJ} - I_{|J|}\|_{\op} \le \delta_s(p)$.
+  \item[(c)] $\|z\|_2 / \sqrt{n} \le 2\sigma$, and for every $J \subset [p]$ with $|J| \le k$,
+  $\|X_J^\top z / n\|_2 \le 2\sigma \sqrt{1 + \delta_{|J|}(p)}$.
+\end{enumerate}
+In particular, whenever $n = (2 + o(1)) kL$, we have $\delta_k(k) = O(L^{-1/2})$ and
+$\delta_k(p) = O(1)$. Furthermore, for any disjoint sets $I, J \subset [p]$ with
+$|I \cup J| \le s \le k$, the off-diagonal block $G_{I, J}$ satisfies
+$\|G_{I, J}\|_{\op} \le \delta_s(D)$ (taking $D = k$ if $I \cup J \subset S$ and $D = p$
+otherwise).
+\end{lemma}
+
+The proof of Lemma~\ref{lem:gram} combines a standard $1/4$-net on the unit sphere with
+Laurent--Massart $\chi_n^2$ tail bounds~\cite{LaurentMassart00,Vershynin18} and is given in
+Appendix~\ref{app:gram}.
+
+\subsection{Conditional Gaussian True-Score Representation and Uniform Tail Counts}\label{sec:cond-scores}
+
+The second pillar of our analysis is an exact conditional representation of the true inner
+products $X_S^\top y$ given $y$, which yields uniform Mills-ratio control over the extreme
+initial scores $W_j$ ($j \in S$).
+
+\begin{proposition}[Conditional Gaussian Score Factorization and Uniform Tail Count]\label{prop:cond-scores}
+Fix any $S \subset [p]$ with $|S| = k$.
+\begin{enumerate}
+  \item[(a)] \emph{(Exact conditional factorization.)} Conditional on $y \in \RR^n$, there
+  exists $g = (g_j)_{j \in S} \sim \cN(0, I_k)$ independent of $y$ such that, setting
+  $\bar{g} := k^{-1}\sum_{j \in S} g_j$,
+  \begin{equation}\label{eq:exact-W}
+    W_j = \frac{\|y\|_2^2}{K \sqrt{nk}} + \frac{\|y\|_2}{\sqrt{nk}}
+    \left(g_j - \left(1 - \frac{\sigma}{\sqrt{K}}\right)\bar{g}\right)
+    \qquad \text{for all } j \in S.
+  \end{equation}
+  \item[(b)] \emph{(Uniform approximation and Mills-ratio tail count.)} Suppose $k = o(p)$,
+  $ka \to \infty$, $\sigma = p^{-\alpha}$ (fixed $\alpha > 0$), and
+  \begin{equation}\label{eq:n-scaling}
+    n = \left\lceil k\left(b - \sqrt{\ell + c}\right)^2 \right\rceil
+  \end{equation}
+  for a fixed constant $c \in \RR$. Then
+  \begin{equation}\label{eq:unif-W}
+    \max_{j \in S} \left|W_j - (\mu + g_j)\right| = o_P\!\left(\frac{1}{\sqrt{\ell}}\right),
+  \end{equation}
+  and the counting process
+  \begin{equation}\label{eq:N-def}
+    N(x) := \#\left\{j \in S : W_j \ge b - \frac{x}{\sqrt{\ell}}\right\}
+  \end{equation}
+  satisfies the uniform asymptotic law
+  \begin{equation}\label{eq:unif-N}
+    \sup_{x \in [-1,\, 2\ln\ell + 2]} \left|\frac{N(x)}{ka H(c) e^x} - 1\right|
+    \xrightarrow{\;\PP\;} 0 \qquad (p \to \infty).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+For part~(a), let $x_i := (X_{ij})_{j \in S} \in \RR^k$ for each row $i \in \{1, \dots, n\}$.
+The pairs $(x_i, y_i)$ with $y_i = \1_k^\top x_i + z_i$ are i.i.d.\ centered jointly Gaussian
+vectors with $\Cov(x_i) = I_k$, $\Var(y_i) = k + \sigma^2 = K$, and $\Cov(x_i, y_i) = \1_k$.
+By standard Gaussian conditioning, conditional on $y = (y_1, \dots, y_n)^\top$, the vectors
+$x_1, \dots, x_n$ are independent with
+\begin{equation}\label{eq:row-cond}
+  \EE[x_i \mid y] = \frac{y_i}{K}\1_k, \qquad
+  \Cov(x_i \mid y) = I_k - \frac{1}{K}\1_k \1_k^\top.
+\end{equation}
+Hence $X_S^\top y = \sum_{i=1}^n y_i x_i$ is conditionally Gaussian given $y$ with mean
+$(\|y\|_2^2 / K)\1_k$ and covariance $\|y\|_2^2 (I_k - K^{-1}\1_k \1_k^\top)$. Define the
+symmetric matrix
+\begin{equation}\label{eq:M-matrix}
+  M := I_k - \frac{\gamma}{k}\1_k \1_k^\top, \qquad \gamma := 1 - \frac{\sigma}{\sqrt{K}}.
+\end{equation}
+Using $(\1_k\1_k^\top)^2 = k\1_k\1_k^\top$ and
+$2\gamma - \gamma^2 = 1 - (1 - \gamma)^2 = 1 - \sigma^2/K = k/K$, we obtain the exact
+factorization
+\begin{equation}\label{eq:MMT}
+  M M^\top = I_k - \frac{2\gamma - \gamma^2}{k}\1_k \1_k^\top = I_k - \frac{1}{K}\1_k \1_k^\top.
+\end{equation}
+Therefore, conditional on $y$, $X_S^\top y$ has the exact law of
+$(\|y\|_2^2 / K)\1_k + \|y\|_2 M g$ for $g \sim \cN(0, I_k)$ independent of $y$. Moreover,
+since $\sigma > 0$, $M$ is invertible (with eigenvalues $1$ and $\sigma/\sqrt{K} > 0$), so
+defining $g := \|y\|_2^{-1} M^{-1}(X_S^\top y - (\|y\|_2^2/K)\1_k)$ on the full-probability
+event $\{y \neq 0\}$ realizes $g \sim \cN(0, I_k)$ independent of $y$ directly on the same
+probability space. Dividing by $\sqrt{nk}$ and noting $(Mg)_j = g_j - \gamma \bar{g}$
+establishes~\eqref{eq:exact-W}.
+
+For~\eqref{eq:unif-W} in part~(b), observe that $\|y\|_2^2 / K \sim \chi_n^2$, so
+$\|y\|_2^2 / (Kn) = 1 + O_P(n^{-1/2})$. Consequently,
+\begin{equation*}
+  \frac{\|y\|_2^2}{K\sqrt{nk}} = \mu \cdot \frac{\|y\|_2^2}{Kn}
+  = \mu + O_P\!\left(\frac{\mu}{\sqrt{n}}\right) = \mu + O_P\!\left(\frac{1}{\sqrt{k}}\right),
+\end{equation*}
+and
+\begin{equation*}
+  \frac{\|y\|_2^2}{nk} = \frac{K}{k}\cdot\frac{\|y\|_2^2}{Kn}
+  = \left(1 + \frac{\sigma^2}{k}\right)\left(1 + O_P(n^{-1/2})\right)
+  = 1 + O_P\!\left(n^{-1/2} + \frac{\sigma^2}{k}\right),
+\end{equation*}
+which implies $\frac{\|y\|_2}{\sqrt{nk}} - 1 = O_P(n^{-1/2} + \sigma^2/k)$. Since
+$ka = k\sqrt{2/(L\ell)} \to \infty$, we have $k \gg \sqrt{L\ell} \gg \ell$, so
+$k^{-1/2} = o(\ell^{-1/2})$. Moreover, $\max_{j \in S}|g_j| = O_P(\sqrt{\ln k})$ and
+$|\bar{g}| = O_P(k^{-1/2}) = o_P(\ell^{-1/2})$. Since $n = (2 + o(1)) kL$,
+\begin{equation*}
+  \left(\frac{1}{\sqrt{n}} + \frac{\sigma^2}{k}\right)\sqrt{\ln k}
+  = O\!\left(\sqrt{\frac{\ln k}{k L}} + \frac{p^{-2\alpha}\sqrt{\ln k}}{k}\right)
+  = o\!\left(\frac{1}{\sqrt{\ell}}\right),
+\end{equation*}
+because $\frac{\ell\ln k}{kL} = o(1)$ (if $k \ge L$ then $\frac{\ell}{L}\frac{\ln k}{k} = o(1)$,
+while if $k < L$ then $\ln k < \ell$ and $k \gg \sqrt{L\ell}$ give
+$\frac{\ell^2}{kL} = o((\ell/L)^{3/2}) = o(1)$) and $p^{-2\alpha}\sqrt{\ell\ln k} \to 0$. Substituting
+these bounds into~\eqref{eq:exact-W} proves~\eqref{eq:unif-W}. Finally, the uniform
+Mills-ratio concentration~\eqref{eq:unif-N} follows from~\eqref{eq:unif-W}, grid Chebyshev
+concentration with geometric variance decay, and monotonicity; full details are given in
+Appendix~\ref{app:mills}.
+\end{IEEEproof}
+
+\section{Adaptive Residual Screening and the Sharp Second-Order Threshold}\label{sec:achievability}
+
+\subsection{Algorithm Specification and Roadmap}\label{sec:alg}
+
+We analyze the following completely $c$-agnostic, single-pass-data algorithm (no sample
+splitting).
+
+\vspace{0.5ex}
+\noindent\hrulefill\\
+\noindent\textbf{Algorithm 1: Adaptive Residual Screening with Binary-Rounding Cleanup}\\
+\noindent\textbf{Input:} Design matrix $X \in \RR^{n \times p}$, observation $y \in \RR^n$,
+sparsity $k \in \{1, \dots, p - 1\}$.\\
+\noindent\textbf{Parameters:} $L = \ln(p/k)$, $\ell = \ln L$, $b = \sqrt{2L}$,
+$t = b + 6\ell/b$, $R_{\max} = \lceil \ell \rceil$, $S_{\max} = \lceil 3\log_2 p \rceil$.
+\begin{enumerate}
+  \item \emph{Adaptive residual screening:} Initialize $A_0 := \emptyset$. For
+  $r = 0, 1, \dots, R_{\max} - 1$:
+  \begin{enumerate}
+    \item Form the residual $r^{(r)} := y - X\1_{A_r}$. If $r^{(r)} = 0$, set $A := A_r$ and
+    proceed to Step~2.
+    \item Define the newly eligible batch
+    \begin{equation}\label{eq:screen-rule}
+      C_{r+1} := \left\{j \in [p] \setminus A_r : X_j^\top r^{(r)} \ge t\|r^{(r)}\|_2\right\},
+    \end{equation}
+    set $A_{r+1} := A_r \cup C_{r+1}$. If $C_{r+1} = \emptyset$, set $A := A_{r+1}$ and
+    proceed to Step~2.
+  \end{enumerate}
+  If the loop completes, set $A := A_{R_{\max}}$.
+  \item \emph{Binary-rounding cleanup:} Set $u^{(0)} := \1_A \in \{0, 1\}^p$. For
+  $s = 0, 1, \dots, S_{\max} - 1$, update coordinatewise
+  \begin{equation}\label{eq:rounding}
+    u^{(s+1)} := \round_{\{0, 1\}}\!\left(u^{(s)} + \frac{1}{n} X^\top(y - X u^{(s)})\right),
+  \end{equation}
+  where $\round_{\{0,1\}}(v)_j := \1\{v_j \ge 1/2\}$.
+  \item \textbf{Output:} $\hat{\beta} := u^{(S_{\max})}$.
+\end{enumerate}
+\noindent\hrulefill
+\vspace{0.5ex}
+
+Each screening round and each rounding iteration costs $O(np)$ arithmetic operations, so
+Algorithm~1 runs in $O(np(\ell + \log p))$ time.
+
+\emph{Proof roadmap.} The analysis splits cleanly into four modular lemmas:
+\begin{itemize}
+  \item \textbf{False-selection budget (Lemma~\ref{lem:null-budget}):} A leave-one-column-out
+  coupling shows that the total number of false coordinates selected across all $\lceil \ell \rceil$
+  rounds obeys $|F| \le k L^{-3}$ w.h.p.\ on \emph{both} sides of $c_*$.
+  \item \textbf{Uniform residual shrinkage and score drift (Lemma~\ref{lem:shrink-drift}):}
+  Expanding $\|y - X\1_B\|_2^2$ directly around $\|y\|_2^2$ (rather than around $nk$) retains
+  $o_P(a)$ accuracy, showing that the normalized cutoff drops linearly as
+  $b - x/\sqrt{\ell} + o_P(1/\sqrt{\ell})$ for $x = |B|/(ka) \le 2\ell$, while uniform Gram
+  control limits score drift to at most $o(ka)$ unselected true coordinates.
+  \item \textbf{Lambert-$W$ cascade escape (Lemma~\ref{lem:cascade}):} Combining
+  Proposition~\ref{prop:cond-scores} with Lemma~\ref{lem:shrink-drift} yields the scalar
+  recursion $x_{r+1} \ge H' e^{x_r}$ with $H' > 1/e$, which escapes past $2\ln\ell$ in at most
+  $\lceil 2\ln\ell / \Delta(H') \rceil$ rounds and jumps past $2\ell$ in one further round;
+  one more screening round then drives missed true coordinates down to $O(k/\ell) = o(k)$.
+  \item \textbf{Error-halving binary cleanup (Lemma~\ref{lem:cleanup}):} Once
+  $\|u^{(0)} - \beta\|_0 = o(k)$, each step of~\eqref{eq:rounding} halves the Hamming error
+  until exact recovery $\hat{\beta} = \beta$ is reached.
+\end{itemize}
+
+\subsection{Supporting Lemmas}\label{sec:ach-lemmas}
+
+\begin{lemma}[Null False-Selection Budget]\label{lem:null-budget}
+Let $k = o(p)$ with $p/k > e$ (so $L > 1$ and $\ell > 0$), and let
+$A_0 \subset A_1 \subset \dots \subset A$ be the sequence of active sets generated by Step~1
+of Algorithm~1 (for any $n \ge 1$ and $\sigma > 0$). Let $F := A \setminus S$ be the final
+set of falsely selected null coordinates. Then
+\begin{equation}\label{eq:null-exp}
+  \EE[|F|] < k \lceil \ell \rceil L^{-6},
+\end{equation}
+and consequently $\PP(|F| \le k L^{-3}) \ge 1 - \lceil \ell \rceil L^{-3} = 1 - o(1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix any null coordinate $j \in [p] \setminus S$. Consider the \emph{leave-one-out} execution
+of Step~1 of Algorithm~1 obtained by removing column $X_j$ (equivalently, prohibiting $j$ from
+ever being added to $A_r$, while keeping the parameters $L, \ell, b, t, R_{\max}$ unchanged).
+Let $r^{(0)}_{(-j)}, \dots, r^{(T_j - 1)}_{(-j)}$ be the nonzero residuals produced by this
+leave-one-out execution, where $T_j \le R_{\max} = \lceil \ell \rceil$. Since $j \notin S$,
+$y = X_S\1_S + z$ and the entire leave-one-out run depend only on $(X_{[p]\setminus\{j\}}, z)$
+and are therefore statistically independent of $X_j \sim \cN(0, I_n)$.
+
+Suppose $j \in F$, and let $r^* \in \{0, \dots, R_{\max} - 1\}$ be the \emph{first} round in
+which $j$ is selected in the original execution (so $r^{(r)} \neq 0$ for all $r \le r^*$ and
+$C_{r+1} \neq \emptyset$ for all $r < r^*$). Because $j \notin A_r$ for every $r \le r^*$,
+induction on $r = 0, \dots, r^*$ shows that the original and leave-one-out active sets,
+batches, and residuals coincide identically up to round $r^*$; in particular, the
+leave-one-out execution cannot halt prior to round $r^*$, so $r^* < T_j$ and
+$r^{(r^*)} = r^{(r^*)}_{(-j)} \neq 0$. Thus
+\begin{equation*}
+  \{j \in F\} \subseteq \bigcup_{s=0}^{T_j - 1}
+  \left\{X_j^\top \frac{r^{(s)}_{(-j)}}{\|r^{(s)}_{(-j)}\|_2} \ge t\right\}.
+\end{equation*}
+Conditional on $(X_{[p]\setminus\{j\}}, z)$, each unit vector
+$r^{(s)}_{(-j)}/\|r^{(s)}_{(-j)}\|_2$ is deterministic and independent of $X_j$, so its inner
+product with $X_j$ is $\cN(0, 1)$. Using the standard Gaussian tail bound
+$\bar{\Phi}(t) \le \frac{1}{2} e^{-t^2/2} \le e^{-t^2/2}$ (valid for all $t > 0$) gives
+\begin{equation*}
+  \PP(j \in F) \le \lceil \ell \rceil e^{-t^2/2}.
+\end{equation*}
+Since $t^2 = (b + 6\ell/b)^2 = 2L + 12\ell + 36\ell^2/(2L) > 2L + 12\ell$, we have
+$e^{-t^2/2} < e^{-L - 6\ell} = (k/p) L^{-6}$. Summing over all $p - k < p$ null coordinates
+$j \notin S$ yields~\eqref{eq:null-exp}, and Markov's inequality gives
+$\PP(|F| > k L^{-3}) \le \EE[|F|]/(k L^{-3}) < \lceil \ell \rceil L^{-3} = o(1)$.
+\end{IEEEproof}
+
+\begin{lemma}[Uniform Residual Shrinkage and Score Drift]\label{lem:shrink-drift}
+Suppose $k = o(p)$, $ka \to \infty$, $\sigma = p^{-\alpha}$, and $n$ satisfies~\eqref{eq:n-scaling}
+for a fixed $c \in \RR$. Set $M := \lceil 2ka\ell \rceil$.
+\begin{enumerate}
+  \item[(a)] Uniformly over all sets $A = B \cup F$ with $B \subset S$, $m := |B| \le M$,
+  $F \subset [p] \setminus S$, and $|F| \le k L^{-3}$, writing $r := y - X\1_A$ and
+  $x := m/(ka)$,
+  \begin{equation}\label{eq:unif-cutoff}
+    \frac{t \|r\|_2}{\sqrt{nk}} = b - \frac{x}{\sqrt{\ell}} + o_P\!\left(\frac{1}{\sqrt{\ell}}\right).
+  \end{equation}
+  \item[(b)] For every fixed $\eta > 0$ and $\epsilon \in (0, 1)$, with probability $1 - o(1)$,
+  simultaneously for all $A = B \cup F$ with $B \subset S$, $|B| \le M$,
+  $F \subset [p]\setminus S$, and $|F| \le k L^{-3}$, at most $\epsilon ka$ coordinates
+  $j \in S \setminus B$ satisfy
+  \begin{equation}\label{eq:drift-exceed}
+    \left|\frac{X_j^\top r}{\sqrt{nk}} - W_j\right| > \frac{\eta}{\sqrt{\ell}}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Work on the high-probability event of Lemma~\ref{lem:gram} together with
+$\|y\|_2^2 / (Kn) = 1 + O_P(n^{-1/2})$. Since $ka \to \infty$ implies $k \gg \sqrt{L\ell} \gg \ell$,
+we have $n^{-1/2} = O((kL)^{-1/2}) = o(a)$ and $\sigma^2/k = o(a)$, whence
+\begin{equation}\label{eq:ynk}
+  \frac{\|y\|_2^2}{nk} = \frac{K}{k}\cdot\frac{\|y\|_2^2}{Kn} = 1 + o_P(a).
+\end{equation}
+For part~(a), write $r = (y - X\1_B) - X\1_F$ and expand $\|y - X\1_B\|_2^2$ directly around
+$\|y\|_2^2$:
+\begin{align*}
+  \|y - X\1_B\|_2^2 - \|y\|_2^2
+  &= -2(X\1_S + z)^\top X\1_B + \|X\1_B\|_2^2 \\
+  &= -n m - 2n\1_S^\top(G_{SS} - I_k)\1_B + n\1_B^\top(G_{BB} - I_m)\1_B - 2z^\top X\1_B,
+\end{align*}
+where we used $\1_S^\top \1_B = \1_B^\top \1_B = m$. Dividing by $nk$ and applying
+Lemma~\ref{lem:gram}, every error term is uniformly $o(a)$ for $m \le M = \lceil 2ka\ell \rceil$:
+\begin{itemize}
+  \item $\frac{2}{k}|\1_S^\top(G_{SS} - I_k)\1_B| \le 2\delta_k(k)\sqrt{m/k} = O(L^{-1/2}\sqrt{a\ell}) = O(L^{-3/4}\ell^{1/4}) = o(a)$;
+  \item $\frac{1}{k}|\1_B^\top(G_{BB} - I_m)\1_B| \le \delta_k(k)(m/k) = o(a)$;
+  \item $\frac{2}{nk}|z^\top X\1_B| \le \frac{2\|z\|_2}{\sqrt{n}}\frac{\sqrt{(1+\delta_k(k))m}}{k} = O(\sigma/\sqrt{k}) = o(a)$.
+\end{itemize}
+Combining with~\eqref{eq:ynk} gives $\|y - X\1_B\|_2^2 / (nk) = 1 - m/k + o_P(a)$ uniformly
+for $m \le M$. Moreover, the false columns perturb the normalized norm by at most
+\begin{equation*}
+  \frac{\|X\1_F\|_2}{\sqrt{nk}} \le \sqrt{(1 + \delta_k(p))\frac{|F|}{k}} = O(L^{-3/2}) = o(a).
+\end{equation*}
+Since $(M/k)^2 = O((a\ell)^2) = O(\ell/L) = o(a)$, the Taylor expansion
+$\sqrt{1 - u} = 1 - u/2 + O(u^2)$ (for $|u| \le 1/2$) yields
+\begin{equation*}
+  \frac{\|r\|_2}{\sqrt{nk}} = 1 - \frac{m}{2k} + o_P(a).
+\end{equation*}
+Multiplying by $t = b + 6\ell/b = b + o(1/\sqrt{\ell})$ and using $ba/2 = 1/\sqrt{\ell}$
+(from~\eqref{eq:identities}) gives
+\begin{equation*}
+  \frac{t\|r\|_2}{\sqrt{nk}} = b - \frac{bm}{2k} + o_P\!\left(\frac{1}{\sqrt{\ell}}\right)
+  = b - \frac{x}{\sqrt{\ell}} + o_P\!\left(\frac{1}{\sqrt{\ell}}\right),
+\end{equation*}
+proving~\eqref{eq:unif-cutoff}.
+
+For part~(b), observe that for every $j \in S \setminus B$,
+\begin{equation*}
+  \frac{X_j^\top r}{\sqrt{nk}} - W_j = -\frac{X_j^\top X\1_A}{\sqrt{nk}}
+  = -\mu \left(G_{S\setminus B, B}\1_B + G_{S\setminus B, F}\1_F\right)_j.
+\end{equation*}
+Suppose for contradiction that some $A = B \cup F$ (with $|B| \le M$, $|F| \le k L^{-3}$)
+produces at least $h := \lceil \epsilon ka \rceil$ coordinates $j \in S \setminus B$
+violating~\eqref{eq:drift-exceed}. Let $T \subset S \setminus B$ be any subset of size
+$|T| = h$ of such coordinates, and let $v_T := -\mu(G_{T, B}\1_B + G_{T, F}\1_F) \in \RR^h$.
+Then $\|v_T\|_2 > \eta\sqrt{h/\ell} \ge \eta\sqrt{\epsilon}\sqrt{ka/\ell}$. On the other hand,
+$T \cap B = \emptyset$ and $T \cap F = \emptyset$, with $|T \cup B| \le M + h \le k$ and
+$|T \cup F| \le h + k L^{-3} \le k$ for all large $p$. By the off-diagonal bound in
+Lemma~\ref{lem:gram},
+\begin{equation}\label{eq:drift-upper}
+  \|v_T\|_2 \le \mu\left(\delta_{M+h}(k)\sqrt{M} + \delta_k(p)\sqrt{k L^{-3}}\right).
+\end{equation}
+Dividing the square of each term by $ka/\ell$ and noting $\mu^2/n = 1/k$ gives
+\begin{align*}
+  \frac{\mu^2 \delta_{M+h}(k)^2 M}{ka/\ell}
+  &= C^2 \frac{(M+h)\ln(ek/(M+h)) \cdot M\ell}{k^2 a}
+  = O\!\left(\frac{(ka\ell)^2 \cdot \ell^2}{k^2 a}\right) = O(a\ell^4) = o(1), \\
+  \frac{\mu^2 \delta_k(p)^2 k L^{-3}}{ka/\ell}
+  &= O\!\left(\frac{L \cdot k L^{-3}}{ka/\ell}\right)
+  = O\!\left(\frac{\ell^{3/2}}{L^{3/2}}\right) = o(1).
+\end{align*}
+Thus $\|v_T\|_2 = o(\sqrt{ka/\ell})$, contradicting $\|v_T\|_2 \ge \eta\sqrt{\epsilon}\sqrt{ka/\ell}$
+for all sufficiently large $p$.
+\end{IEEEproof}
+
+\begin{lemma}[Exact Lambert-$W$ Cascade Dynamics]\label{lem:cascade}
+For any $H' > 0$, define $f_{H'}(x) := H' e^x - x$ on $[0, \infty)$.
+\begin{enumerate}
+  \item[(a)] \emph{(Escape for $H' > 1/e$.)} If $H' > 1/e$, then
+  \begin{equation}\label{eq:delta-H}
+    \Delta(H') := \min_{x \ge 0} \left(H' e^x - x\right)
+    = \begin{cases}
+      1 + \ln H', & \text{if } 1/e < H' \le 1, \\
+      H', & \text{if } H' > 1,
+    \end{cases}
+  \end{equation}
+  satisfies $\Delta(H') \ge 1 + \ln H' > 0$. Consequently, any sequence $(x_r)_{r \ge 0}$ with
+  $x_0 = 0$ obeying $x_{r+1} \ge H' e^{x_r}$ whenever $0 \le x_r \le U$ (for any $U > 0$)
+  crosses $U$ within at most $\lceil U / \Delta(H') \rceil$ iterations.
+  \item[(b)] \emph{(Stalling for $0 < H' < 1/e$.)} If $0 < H' < 1/e$, the equation
+  $x = H' e^x$ has a unique solution in $(0, 1)$, given by $x_{\mathrm{stall}} := -W_0(-H') \in (0, 1)$,
+  where $W_0$ is the principal branch of the Lambert $W$ function~\cite{CorlessEtAl96}. The
+  idealized recursion $x_{r+1} = H' e^{x_r}$ with $x_0 = 0$ is strictly increasing and
+  converges monotonically to $x_{\mathrm{stall}} < 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For part~(a), $f'_{H'}(x) = H' e^x - 1$ and $f''_{H'}(x) = H' e^x > 0$, so $f_{H'}$ is strictly
+convex on $[0, \infty)$. If $1/e < H' \le 1$, then $f'_{H'}(x) = 0$ has the unique root
+$x_0 = -\ln H' \ge 0$, where $f_{H'}(x_0) = 1 + \ln H' > 0$. If $H' > 1$, then $f'_{H'}(x) > 0$
+for all $x \ge 0$, so the minimum on $[0, \infty)$ is $f_{H'}(0) = H' > 1 + \ln H' > 0$
+(using $e^u > 1 + u$ for $u = \ln H' > 0$). Thus $x_{r+1} - x_r \ge \Delta(H')$ whenever $0 \le x_r \le U$, so after
+$R_0 := \lceil U / \Delta(H') \rceil$ steps we have $\max_{0 \le r \le R_0} x_r \ge U$.
+
+For part~(b), when $0 < H' < 1/e$, $-H' \in (-1/e, 0)$, so the equation $(-x) e^{-x} = -H'$
+has the unique root $x_{\mathrm{stall}} = -W_0(-H') \in (0, 1)$~\cite{CorlessEtAl96}. Because
+$g(x) := H' e^x$ is strictly increasing on $[0, x_{\mathrm{stall}}]$ with $g(0) = H' > 0$ and
+$g(x_{\mathrm{stall}}) = x_{\mathrm{stall}}$, induction gives $0 = x_0 < x_1 < \dots < x_{\mathrm{stall}}$.
+By monotone convergence, $x_r \uparrow x_\infty \in (0, x_{\mathrm{stall}}]$ with
+$g(x_\infty) = x_\infty$; uniqueness of the fixed point on $(0, 1)$ forces
+$x_\infty = x_{\mathrm{stall}}$.
+\end{IEEEproof}
+
+\begin{lemma}[Error-Halving Binary-Rounding Cleanup]\label{lem:cleanup}
+Suppose $k \to \infty$ with $k = o(p)$, $\sigma = p^{-\alpha}$, and $n \ge k(L + 1)$ for all
+large $p$. Work on the high-probability event of Lemma~\ref{lem:gram}. For any deterministic
+sequence $d_0 = d_0(p) = o(k)$, for all sufficiently large $p$, every binary initialization
+$u^{(0)} \in \{0, 1\}^p$ satisfying $\|u^{(0)} - \beta\|_0 \le d_0$ produces exact recovery
+$u^{(S_{\max})} = \beta$ after $S_{\max} = \lceil 3\log_2 p \rceil$ iterations of~\eqref{eq:rounding},
+using the same $(X, y)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $u \in \{0, 1\}^p$ have Hamming error $d := \|u - \beta\|_0 \le d_0$, and let $u^+$
+denote the next iterate of~\eqref{eq:rounding}, namely
+$u^+ := \round_{\{0,1\}}(u + X^\top(y - Xu)/n)$. Set $e := u - \beta \in \{-1, 0, 1\}^p$
+(so $\|e\|_2 = \sqrt{d}$) and write
+\begin{equation*}
+  u + \frac{1}{n} X^\top(y - X u) = \beta + \xi, \qquad
+  \xi := (I_p - G) e + \frac{1}{n} X^\top z.
+\end{equation*}
+If $d = 0$, then $e = 0$ and by Lemma~\ref{lem:gram}(c) every coordinate satisfies
+$|\xi_j| \le 2\sigma\sqrt{1 + \delta_1(p)} = O(\sigma) < 1/2$ for all large $p$, so $u^+ = \beta$
+(zero errors remain zero).
+
+If $1 \le d \le d_0$, suppose for contradiction that $d^+ := \|u^+ - \beta\|_0 \ge h := \lceil d/2 \rceil$.
+Select a subset $T \subset [p]$ of size $|T| = h$ on which $u^+_j \neq \beta_j$. On every
+$j \in T$, $|\xi_j| \ge 1/2$, so $\|\xi_T\|_2 \ge \sqrt{h}/2 \ge \sqrt{d}/(2\sqrt{2})$.
+Conversely, let $U := T \cup \supp(e)$; then $|U| \le d + h \le 2d \le 2d_0 \le k$ for large $p$.
+Applying Lemma~\ref{lem:gram}(b)--(c) to $U$ and $T$ gives
+\begin{equation*}
+  \|\xi_T\|_2 \le \|(G_{UU} - I_{|U|}) e_U\|_2 + \left\|\left(\frac{1}{n} X^\top z\right)_T\right\|_2
+  \le \delta_{d+h}(p)\sqrt{d} + 2\sigma\sqrt{1 + \delta_h(p)}.
+\end{equation*}
+Since $n \ge kL$ and $d + h \le 2d \le 2d_0$, writing $u_d := d/k \in (0, d_0/k]$,
+\begin{align*}
+  \delta_{d+h}(p)^2
+  &= C^2 \frac{(d+h)\ln(ep/(d+h))}{n}
+   \le 2C^2 \frac{d}{kL}\left(L + 1 + \ln\frac{k}{d}\right) \\
+  &= 2C^2\left(u_d\left(1 + \frac{1}{L}\right) + \frac{u_d \ln(1/u_d)}{L}\right).
+\end{align*}
+Because $u \mapsto u\ln(1/u)$ tends to $0$ as $u \to 0^+$ and $d_0/k \to 0$, we have
+$\sup_{1 \le d \le d_0} \delta_{d+h}(p) = o(1)$, while $2\sigma\sqrt{1 + \delta_h(p)} = o(1) = o(\sqrt{d})$.
+Hence $\|\xi_T\|_2 = o(\sqrt{d})$, contradicting $\|\xi_T\|_2 \ge \sqrt{d}/(2\sqrt{2})$ for
+all large $p$. Thus $d^+ \le \lceil d/2 \rceil - 1 \le \lfloor d/2 \rfloor$ at every step.
+Starting from $d_0 < p$, halving reaches $d = 0$ in at most $\lfloor \log_2 p \rfloor + 1 \le S_{\max}$
+steps, and zero errors persist thereafter.
+\end{IEEEproof}
+
+\subsection{Main Achievability Theorem and Polynomial-Sparsity Corollary}\label{sec:thm1}
+
+\begin{theorem}[Sharp Second-Order Adaptive Screening Recovery]\label{thm:achievability}
+Suppose $k = o(p)$, $ka = k\sqrt{2/(L\ell)} \to \infty$, $\sigma = p^{-\alpha}$ for fixed
+$\alpha > 0$, and
+\begin{equation*}
+  n = \left\lceil k\left(\sqrt{2L} - \sqrt{\ell + c}\right)^2 \right\rceil
+\end{equation*}
+for a fixed constant $c < c_* = 2 - \ln(4\pi)$. Then Algorithm~1 runs in $O(np(\ell + \log p))$
+time and recovers $\beta$ exactly with probability $1 - o(1)$ as $p \to \infty$, uniformly
+over all $\beta \in \cB_k$. Moreover, for any $H' \in (1/e, H(c))$, with probability $1 - o(1)$
+the screening stage reduces the support error $|A_r \triangle S|$ to $O(k/\ell)$ within at
+most
+\begin{equation}\label{eq:round-bound}
+  R_{\mathrm{esc}}(H') := \left\lceil \frac{2\ln\ell}{\Delta(H')} \right\rceil + 2
+  \le \left\lceil \frac{2\ln\ell}{1 + \ln H'} \right\rceil + 2
+\end{equation}
+rounds, where $\Delta(H')$ is given by~\eqref{eq:delta-H}.
+\end{theorem}
+
+\begin{IEEEproof}
+Since $c < c_*$, we have $H := H(c) > 1/e$. Fix any $H' \in (1/e, H)$, and choose small
+constants $\eta \in (0, 1/4)$ and $\epsilon \in (0, 1/4)$ such that
+\begin{equation}\label{eq:Hprime-choice}
+  (1 - \epsilon) H e^{-2\eta} - \epsilon \ge H'.
+\end{equation}
+Let $\cE$ denote the intersection of the high-probability events from Lemma~\ref{lem:gram},
+Proposition~\ref{prop:cond-scores}(b), Lemma~\ref{lem:null-budget}, and
+Lemma~\ref{lem:shrink-drift}(a)--(b) (with the chosen $\eta, \epsilon$). Then
+$\PP(\cE) = 1 - o(1)$, and we show deterministically on $\cE$ (for all sufficiently large $p$)
+that Algorithm~1 outputs $\hat{\beta} = \beta$.
+
+Let $B_r := A_r \cap S$, $F_r := A_r \setminus S$, $m_r := |B_r|$, and $x_r := m_r / (ka)$ for
+each round $r \ge 0$ of Step~1. By Lemma~\ref{lem:null-budget}, $|F_r| \le |F| \le k L^{-3}$
+for all $r$.
+
+\emph{Step 1: Cascade escape to $m_r \ge 2ka\ell$.}
+Suppose at round $r < R_{\max}$ we have $0 \le x_r \le 2\ln\ell$ (so $m_r \le M = \lceil 2ka\ell \rceil$).
+Note that $r^{(r)} \neq 0$ for all large $p$: if $r^{(r)} = 0$, then
+$X\1_{S\setminus B_r} = X\1_{F_r} - z$, whence Lemma~\ref{lem:gram} gives
+$\sqrt{(1 - \delta_k(k))(k - m_r)/k} \le \|X\1_{F_r}\|_2/\sqrt{nk} + \|z\|_2/\sqrt{nk} = O(L^{-3/2})$,
+forcing $k - m_r = O(k L^{-3}) = o(k/\ell)$ and contradicting $m_r \le M = o(k)$.
+By Lemma~\ref{lem:shrink-drift}(a), for all large $p$,
+\begin{equation*}
+  \frac{t\|r^{(r)}\|_2}{\sqrt{nk}} \le b - \frac{x_r - \eta}{\sqrt{\ell}}.
+\end{equation*}
+Consider every coordinate $j \in S$ counted in $N(x_r - 2\eta)$, i.e., satisfying
+$W_j \ge b - (x_r - 2\eta)/\sqrt{\ell}$. Either $j \in B_r$ (in which case $j \in B_{r+1}$ by
+monotonicity $A_r \subset A_{r+1}$), or $j \in S \setminus B_r$, in which case $j$ fails to
+enter $B_{r+1}$ only if its score drift satisfies
+$X_j^\top r^{(r)} / \sqrt{nk} - W_j < -\eta/\sqrt{\ell}$. By Lemma~\ref{lem:shrink-drift}(b),
+at most $\epsilon ka$ coordinates in $S \setminus B_r$ can suffer such drift. Since
+$x_r - 2\eta \in [-1, 2\ln\ell]$, Proposition~\ref{prop:cond-scores}(b) yields
+$N(x_r - 2\eta) \ge (1 - \epsilon) ka H e^{x_r - 2\eta}$ for all large $p$. Combining these
+bounds with $e^{x_r} \ge 1$ and~\eqref{eq:Hprime-choice},
+\begin{equation*}
+  x_{r+1} = \frac{m_{r+1}}{ka}
+  \ge \frac{N(x_r - 2\eta) - \epsilon ka}{ka}
+  \ge \left((1 - \epsilon) H e^{-2\eta} - \epsilon\right) e^{x_r}
+  \ge H' e^{x_r}.
+\end{equation*}
+In particular, $x_{r+1} \ge x_r + \Delta(H') > x_r$, so $m_{r+1} > m_r$ and $C_{r+1} \neq \emptyset$
+(Step~1 cannot halt prematurely while $x_r \le 2\ln\ell$).
+By Lemma~\ref{lem:cascade}(a) with $U = 2\ln\ell$, after at most
+$R_1 := \lceil 2\ln\ell / \Delta(H') \rceil$ rounds we reach $x_{r_1} \ge 2\ln\ell$ for some
+$r_1 \le R_1$. If already $x_{r_1} \ge 2\ell$, set $r_2 := r_1$. Otherwise
+$2\ln\ell \le x_{r_1} < 2\ell$, so $m_{r_1} \le M$ still holds (and hence $r^{(r_1)} \neq 0$),
+and applying the exact same argument at $x = 2\ln\ell$ (since $x_{r_1} \ge 2\ln\ell$ makes the
+cutoff at most $b - (2\ln\ell - \eta)/\sqrt{\ell}$) gives
+\begin{equation*}
+  x_{r_1 + 1} \ge H' e^{2\ln\ell} = H' \ell^2 \ge 2\ell > x_{r_1}
+\end{equation*}
+for all large $p$ (since $H' > 1/e$ and $\ell \to \infty$), so again $C_{r_1 + 1} \neq \emptyset$.
+Setting $r_2 := r_1 + 1 \le R_1 + 1$,
+we obtain $m_{r_2} \ge 2ka\ell$ (note $r_2 + 1 \le R_{\mathrm{esc}}(H') \le \lceil \ell \rceil = R_{\max}$
+for all large $p$).
+
+\emph{Step 2: Post-cascade bulk capture to $O(k/\ell)$ errors.}
+At round $r_2$, $m := m_{r_2} \ge 2ka\ell$ and $|F_{r_2}| \le k L^{-3}$. If $r^{(r_2)} = 0$,
+the argument in Step~1 gives $k - m = O(k L^{-3}) = o(k/\ell)$ and hence
+$|A \triangle S| = O(k L^{-3}) = o(k/\ell)$ immediately, so we jump to Step~3. Otherwise, by the triangle inequality and
+Lemma~\ref{lem:gram},
+\begin{align*}
+  \frac{\|r^{(r_2)}\|_2}{\sqrt{nk}}
+  &\le \frac{\|X\1_{S\setminus B_{r_2}}\|_2 + \|X\1_{F_{r_2}}\|_2 + \|z\|_2}{\sqrt{nk}} \\
+  &\le \sqrt{(1 + \delta_k(k))\left(1 - \frac{m}{k}\right)}
+     + \sqrt{(1 + \delta_k(p))\frac{|F_{r_2}|}{k}} + \frac{2\sigma}{\sqrt{k}} \\
+  &\le \left(1 + O(L^{-1/2})\right)\left(1 - \frac{m}{2k}\right) + O(L^{-3/2})
+  \le 1 - a\ell + O(L^{-1/2}).
+\end{align*}
+Multiplying by $t = b + 6\ell/b$ and using $ba\ell = 2\sqrt{\ell}$ and $b L^{-1/2} = \sqrt{2}$,
+the normalized screening cutoff at round $r_2$ satisfies
+\begin{equation}\label{eq:bulk-cutoff}
+  \frac{t\|r^{(r_2)}\|_2}{\sqrt{nk}} \le b - 2\sqrt{\ell} + O(1).
+\end{equation}
+On the remaining true coordinates $S \setminus B_{r_2}$, writing $B := B_{r_2}$ and $F' := F_{r_2}$,
+\begin{equation*}
+  \frac{X_{S\setminus B}^\top r^{(r_2)}}{\sqrt{nk}}
+  = \mu \1_{S\setminus B} + w, \qquad
+  w := \mu(G_{S\setminus B, S\setminus B} - I)\1_{S\setminus B}
+     - \mu G_{S\setminus B, F'}\1_{F'} + \frac{X_{S\setminus B}^\top z}{\sqrt{nk}}.
+\end{equation*}
+Because $m \ge 2ka\ell = 2k\sqrt{2\ell/L} > k L^{-3} \ge |F'|$ for large $p$, the disjoint
+union $U' := (S \setminus B) \cup F'$ satisfies $|U'| = k - m + |F'| < k$. By Lemma~\ref{lem:gram},
+\begin{equation*}
+  \|w\|_2 \le \mu \delta_k(k)\sqrt{k} + \mu \delta_k(p)\sqrt{k L^{-3}}
+  + 2\mu \sigma \sqrt{1 + \delta_k(p)} \le 2C\sqrt{k}
+\end{equation*}
+for all sufficiently large $p$ (since $\mu \delta_k(k) \le \sqrt{2} C$ and the remaining two
+terms are $o(\sqrt{k})$ deterministically). Meanwhile, $\mu = b - \sqrt{\ell + c} + o(1) = b - \sqrt{\ell} + o(1)$, so comparing with
+\eqref{eq:bulk-cutoff} gives
+\begin{equation*}
+  \mu - \frac{t\|r^{(r_2)}\|_2}{\sqrt{nk}} \ge \sqrt{\ell} - O(1) \ge \frac{1}{2}\sqrt{\ell}
+\end{equation*}
+for all large $p$. Every true coordinate $j \in S \setminus B_{r_2 + 1}$ still missed after
+round $r_2$ must therefore satisfy $w_j < -\frac{1}{2}\sqrt{\ell}$, so
+\begin{equation*}
+  |S \setminus B_{r_2 + 1}| \le \frac{4\|w\|_2^2}{\ell} \le \frac{16 C^2 k}{\ell}.
+\end{equation*}
+Since $|F_{r_2 + 1}| \le k L^{-3} = o(k/\ell)$ and $B_r$ is nondecreasing in $r$ while
+$|F_r| \le k L^{-3}$ throughout Step~1, at round $r_2 + 1 \le R_{\mathrm{esc}}(H')$ and at
+termination of Step~1 we have $|A \triangle S| \le d_0(p) := (16 C^2 + 1)k/\ell = o(k)$.
+
+\emph{Step 3: Exact recovery via binary-rounding cleanup.}
+Applying Lemma~\ref{lem:cleanup} with the deterministic sequence $d_0(p) = (16 C^2 + 1)k/\ell = o(k)$ yields
+$\hat{\beta} = u^{(S_{\max})} = \beta$ on $\cE$, completing the proof.
+\end{IEEEproof}
+
+\begin{corollary}[Fixed Fractional Saving Below $2k\ln p$ for Polynomial Sparsity]\label{cor:poly-sparsity}
+Let $k = p^{\theta + o(1)}$ for a fixed constant $\theta \in (0, 1)$, and let $\sigma = p^{-\alpha}$
+for fixed $\alpha > 0$. Then $ka \to \infty$ and $L = (1 - \theta + o(1))\ln p$, so
+Algorithm~1 recovers $\beta$ exactly with probability $1 - o(1)$ in polynomial time using
+\begin{equation*}
+  n = (1 - \theta + o(1)) \cdot 2k\ln p
+\end{equation*}
+samples, achieving a fixed fractional saving $\theta > 0$ below the $2k\ln p$ Lasso threshold.
+\end{corollary}
+
+\begin{IEEEproof}
+Since $k = p^{\theta + o(1)}$, $L = \ln(p/k) = (1 - \theta + o(1))\ln p \to \infty$,
+$\ell = \ln L = (1 + o(1))\ln\ln p$, and $ka = p^{\theta + o(1)}\sqrt{2/(L\ell)} \to \infty$.
+Theorem~\ref{thm:achievability} with any fixed $c < c_*$ yields exact recovery at
+$n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil = (1 + o(1)) 2kL = (1 - \theta + o(1)) 2k\ln p$.
+\end{IEEEproof}
+
+\section{Matching Oracle-Batch Screening Converse}\label{sec:converse}
+
+We now show that the constant $c_* = 2 - \ln(4\pi)$ in Theorem~\ref{thm:achievability} is
+exact for the entire class of monotone adaptive residual screening procedures at threshold
+$t = b + 6\ell/b$---even when an omniscient oracle selects the batches.
+
+\begin{definition}[Oracle-Batch Monotone Screening Procedure]\label{def:oracle-batch}
+Given $(X, y)$ and threshold $t > 0$, an \emph{oracle-batch monotone screening sequence} is
+any finite strictly increasing chain of index sets
+$\emptyset = A_0 \subsetneq A_1 \subsetneq \dots \subsetneq A_R \subset [p]$ such that,
+for every step $r \in \{0, \dots, R - 1\}$ with residual $r^{(r)} := y - X\1_{A_r}$, we have
+$r^{(r)} \neq 0$ and every newly added coordinate $j \in C_{r+1} := A_{r+1} \setminus A_r$
+satisfies the screening test
+\begin{equation}\label{eq:oracle-test}
+  X_j^\top r^{(r)} \ge t \|r^{(r)}\|_2.
+\end{equation}
+The choice of $C_{r+1}$ among all eligible unselected coordinates may be completely arbitrary
+and may depend on $(X, y, z, S)$. We say the sequence \emph{respects the false-selection budget}
+if $|A_r \setminus S| \le k L^{-3}$ for all $r \le R$.
+\end{definition}
+
+By Lemma~\ref{lem:null-budget}, Algorithm~1 itself is an oracle-batch monotone screening
+procedure that respects the false-selection budget $|A_r \setminus S| \le k L^{-3}$ with
+probability $1 - o(1)$ for \emph{every} $c \in \RR$.
+
+The core technical obstruction in proving a converse against arbitrary adaptive batch
+schedules is that different true coordinates $j$ are selected at different rounds $r(j)$, so
+their score gains $-\mu\sum_{u \in A_{r(j)-1}} G_{j, u}$ involve a \emph{strictly
+block-lower-triangular} truncation of the Gram matrix $G$ whose structure depends adaptively
+on the oracle's choices. Bounding the drift round by round would accumulate a separate
+exceptional set per round and fail when $R$ grows. We overcome this by decomposing the
+strictly lower-triangular batch-interaction matrix into disjoint dyadic off-diagonal blocks.
+
+\begin{lemma}[Dyadic Lower-Triangular Block Operator-Norm Bound]\label{lem:dyadic}
+Work on the event of Lemma~\ref{lem:gram}. Let $A_R = B_{\mathrm{tot}} \cup F_{\mathrm{tot}}$
+be the final active set of an oracle-batch sequence with $B_{\mathrm{tot}} \subset S$,
+$F_{\mathrm{tot}} \subset [p]\setminus S$, and $N_{\mathrm{tot}} := |A_R| \le k$. Let
+$D_0 := 2^{\lceil \log_2 \max(N_{\mathrm{tot}}, 1) \rceil}$ be the smallest power of two
+satisfying $D_0 \ge N_{\mathrm{tot}}$, and assume $D_0 \le k$. For each $u \in A_R$, let
+$r(u) \in \{1, \dots, R\}$ denote the unique batch index such that $u \in C_{r(u)}$. Define
+the batch-causal interaction matrices $\Gamma^{(B)} \in \RR^{|B_{\mathrm{tot}}| \times |B_{\mathrm{tot}}|}$
+and $\Gamma^{(F)} \in \RR^{|B_{\mathrm{tot}}| \times |F_{\mathrm{tot}}|}$ by
+\begin{align*}
+  \Gamma^{(B)}_{j, u} &:= G_{j, u} \1\{r(u) < r(j)\} \qquad (j, u \in B_{\mathrm{tot}}), \\
+  \Gamma^{(F)}_{j, u} &:= G_{j, u} \1\{r(u) < r(j)\} \qquad (j \in B_{\mathrm{tot}},\, u \in F_{\mathrm{tot}}).
+\end{align*}
+Then
+\begin{equation}\label{eq:dyadic-bound}
+  \|\Gamma^{(B)}\|_{\op} \le 2 S_{\mathrm{dyad}}\, \delta_{D_0}(k), \qquad
+  \|\Gamma^{(F)}\|_{\op} \le 2 S_{\mathrm{dyad}}\, \delta_{D_0}(p),
+\end{equation}
+where the universal dyadic constant
+\begin{equation}\label{eq:S-dyad}
+  S_{\mathrm{dyad}} := \sum_{i=0}^{\infty} 2^{-i/2} \sqrt{1 + i} \in [5.861978, 5.861979]
+\end{equation}
+converges absolutely.
+\end{lemma}
+
+The complete proof of Lemma~\ref{lem:dyadic}, including exact handling of batch ties straddling
+dyadic splits, is given in Appendix~\ref{app:dyadic}.
+
+\begin{theorem}[Matching Oracle-Batch Screening Converse]\label{thm:converse}
+Suppose $k = o(p)$, $ka \to \infty$, $\sigma = p^{-\alpha}$ for fixed $\alpha > 0$, and
+\begin{equation*}
+  n = \left\lceil k\left(\sqrt{2L} - \sqrt{\ell + c}\right)^2 \right\rceil
+\end{equation*}
+for a fixed constant $c > c_* = 2 - \ln(4\pi)$. Set $q := \lceil ka \rceil$. Then:
+\begin{enumerate}
+  \item[(a)] $H(c) < 1/e$, and the idealized cascade $x_{r+1} = H(c) e^{x_r}$ ($x_0 = 0$)
+  stalls strictly below $1$, converging monotonically to $x_{\mathrm{stall}}(c) := -W_0(-H(c)) \in (0, 1)$.
+  \item[(b)] Uniformly over all $\beta \in \cB_k$, with probability $1 - o(1)$ as $p \to \infty$,
+  no oracle-batch monotone screening sequence $(A_r)$ at threshold $t = b + 6\ell/b$ respecting
+  the false-selection budget $|A_r \setminus S| \le k L^{-3}$ can ever reach $q = \lceil ka \rceil$
+  true selections ($|A_r \cap S| \ge q$).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Part~(a) follows immediately from~\eqref{eq:H-def} ($c > c_* \iff H(c) < 1/e$) and
+Lemma~\ref{lem:cascade}(b).
+
+For part~(b), since $H := H(c) < 1/e$, we have $H e < 1$. Choose $\eta > 0$ small enough that
+$\theta := H e^{1 + 2\eta} < 1$, and set $\gamma := (1 - \theta)/3 > 0$ and
+$\varepsilon_1 := (1 - \theta)/(3\theta) > 0$, so that $(1 + \varepsilon_1)\theta = 1 - 2\gamma$.
+Work on the high-probability event $\cE'$ intersecting Lemma~\ref{lem:gram},
+Proposition~\ref{prop:cond-scores}(b), and Lemma~\ref{lem:shrink-drift}(a). Suppose for
+contradiction that on $\cE'$ there exists an oracle-batch monotone screening sequence $(A_r)$
+respecting $|A_r \setminus S| \le k L^{-3}$ that achieves $|A_r \cap S| \ge q$.
+
+\emph{Step 1: Truncation and thinning to exactly $q$ true hits.}
+Let $R \ge 1$ be the first step with $|A_R \cap S| \ge q$, so $|A_{R-1} \cap S| < q$. If
+$|A_R \cap S| > q$, delete arbitrary true coordinates from the final batch $C_R \cap S$ so
+that $|A_R \cap S| = q$ exactly; deleting coordinates from the final batch does not alter any
+earlier active set $A_0, \dots, A_{R-1}$ or residual $r^{(0)}, \dots, r^{(R-1)}$, so every
+remaining coordinate $j \in B_{\mathrm{tot}} := A_R \cap S$ still satisfies~\eqref{eq:oracle-test}
+against $r^{(r(j) - 1)}$. Set $F_{\mathrm{tot}} := A_R \setminus S$, so $|B_{\mathrm{tot}}| = q$
+and $|F_{\mathrm{tot}}| \le k L^{-3}$.
+
+\emph{Step 2: Positive fraction of true hits require gain $\ge \eta / \sqrt{\ell}$.}
+For every $r \in \{0, \dots, R - 1\}$, we have $|A_r \cap S| \le q - 1 < ka \le M$ and
+$|A_r \setminus S| \le k L^{-3}$. By Lemma~\ref{lem:shrink-drift}(a), uniformly for all
+$r \in \{0, \dots, R - 1\}$ and all sufficiently large $p$,
+\begin{equation*}
+  \frac{t\|r^{(r)}\|_2}{\sqrt{nk}}
+  \ge b - \frac{|A_r \cap S|}{ka \sqrt{\ell}} - \frac{\eta}{\sqrt{\ell}}
+  \ge b - \frac{1 + \eta}{\sqrt{\ell}}.
+\end{equation*}
+On the other hand, by Proposition~\ref{prop:cond-scores}(b) and $ka \le q$, for all large $p$,
+\begin{equation*}
+  N(1 + 2\eta) \le (1 + \varepsilon_1) ka H e^{1 + 2\eta} = (1 - 2\gamma) ka \le (1 - \gamma) q.
+\end{equation*}
+Hence at least $\gamma q$ coordinates $j \in B_{\mathrm{tot}}$ have initial score
+$W_j < b - (1 + 2\eta)/\sqrt{\ell}$ yet satisfy
+$X_j^\top r^{(r(j) - 1)}/\sqrt{nk} \ge b - (1 + \eta)/\sqrt{\ell}$. Defining the gain vector
+$\Delta = (\Delta_j)_{j \in B_{\mathrm{tot}}} \in \RR^q$ by
+\begin{equation*}
+  \Delta_j := \frac{X_j^\top r^{(r(j) - 1)}}{\sqrt{nk}} - W_j
+  = -\mu \sum_{u \in A_{r(j) - 1}} G_{j, u},
+\end{equation*}
+at least $\gamma q$ entries satisfy $\Delta_j \ge \eta / \sqrt{\ell}$, yielding the $\ell_2$
+lower bound
+\begin{equation}\label{eq:gain-lower}
+  \|\Delta\|_2 \ge \eta \sqrt{\gamma} \sqrt{\frac{q}{\ell}}.
+\end{equation}
+
+\emph{Step 3: Joint upper bound via dyadic block decomposition.}
+Notice that $\Delta = -\mu(\Gamma^{(B)}\1_q + \Gamma^{(F)}\1_{|F_{\mathrm{tot}}|})$ in the
+notation of Lemma~\ref{lem:dyadic}. Since $L^{-3} = o(a)$, we have
+$|F_{\mathrm{tot}}| \le k L^{-3} = o(q)$, so $N_{\mathrm{tot}} = q + |F_{\mathrm{tot}}| < 2q$
+for all large $p$. Consequently, the smallest power of two $D_0 \ge N_{\mathrm{tot}}$ satisfies
+$D_0 < 2 N_{\mathrm{tot}} < 4q = o(k) \le k$. Applying Lemma~\ref{lem:dyadic} gives
+\begin{equation*}
+  \|\Delta\|_2 \le \mu\left(\|\Gamma^{(B)}\|_{\op}\sqrt{q} + \|\Gamma^{(F)}\|_{\op}\sqrt{|F_{\mathrm{tot}}|}\right)
+  \le 2 S_{\mathrm{dyad}}\, \mu \left(\delta_{D_0}(k)\sqrt{q} + \delta_{D_0}(p)\sqrt{k L^{-3}}\right).
+\end{equation*}
+Dividing the square of each term by $q/\ell$ and using $\mu^2/n = 1/k$, $D_0 < 4q$, and
+$q = \lceil ka \rceil$:
+\begin{align*}
+  \frac{\mu^2 \delta_{D_0}(k)^2 q}{q/\ell}
+  &= C^2 \frac{D_0 \ln(ek/D_0)}{k} \ell
+  = O\!\left(a \ln(1/a) \cdot \ell\right) = O(a\ell^2) = O\!\left(\sqrt{\frac{\ell^3}{L}}\right) = o(1), \\
+  \frac{\mu^2 \delta_{D_0}(p)^2 k L^{-3}}{q/\ell}
+  &= C^2 \frac{D_0 \ln(ep/D_0)}{k} \cdot \frac{k L^{-3} \ell}{q}
+  = O\!\left(\frac{q(L + \ell) L^{-3} \ell}{q}\right) = O\!\left(\frac{\ell}{L^2}\right) = o(1).
+\end{align*}
+Thus $\|\Delta\|_2 = o(\sqrt{q/\ell})$, contradicting~\eqref{eq:gain-lower} for all
+sufficiently large $p$.
+\end{IEEEproof}
+
+\section{Small-Support Regime and Exact Fixed-\texorpdfstring{$k$}{k} Integer Threshold}\label{sec:small-support}
+
+Theorem~\ref{thm:achievability} requires $ka = k\sqrt{2/(L\ell)} \to \infty$, leaving open
+the regime of very small supports $k \lesssim \sqrt{L\ell}$ and fixed $k \ge 1$. We now
+resolve both regimes completely. First, we record an elementary Gaussian small-ball bound
+used in both parts of Theorem~\ref{thm:small-support}.
+
+\begin{lemma}[Elementary Gaussian Small-Ball Bound]\label{lem:small-ball}
+Let $g \sim \cN(0, I_n)$ ($n \ge 1$). For every radius $r > 0$,
+\begin{equation}\label{eq:small-ball}
+  \PP(\|g\|_2 \le r) \le \left(\frac{r\sqrt{e}}{\sqrt{n}}\right)^n.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Bounding the standard Gaussian density by $(2\pi)^{-n/2}$ on the Euclidean ball
+$B_n(r) := \{x \in \RR^n : \|x\|_2 \le r\}$ of volume $\pi^{n/2} r^n / \Gamma(n/2 + 1)$ gives
+\begin{equation*}
+  \PP(\|g\|_2 \le r) \le (2\pi)^{-n/2} \vol(B_n(r)) = \frac{r^n}{2^{n/2}\Gamma(n/2 + 1)}.
+\end{equation*}
+By Stirling's lower bound $\Gamma(x + 1) \ge (x/e)^x$ for all $x > 0$, we have
+$2^{n/2}\Gamma(n/2 + 1) \ge (n/e)^{n/2}$, yielding~\eqref{eq:small-ball}.
+\end{IEEEproof}
+
+\begin{theorem}[Small-Support Recovery and Exact Fixed-$k$ Integer Threshold]\label{thm:small-support}
+Let $\sigma = p^{-\alpha}$ for a fixed constant $\alpha > 0$.
+\begin{enumerate}
+  \item[(a)] \emph{(Small growing supports.)} Suppose $k \to \infty$ with $k \le L/\ell$, and set
+  \begin{equation}\label{eq:n-small-k}
+    n = \left\lceil k\left(\sqrt{2L} - \sqrt{\frac{L}{k}}\right)^2 \right\rceil.
+  \end{equation}
+  Then there exists a polynomial-time algorithm (running in $O(np^{14})$ time) that recovers
+  $\beta$ exactly with probability $1 - o(1)$ as $p \to \infty$, uniformly over all
+  $\beta \in \cB_k$.
+  \item[(b)] \emph{(Exact fixed-$k$ integer threshold.)} Fix any integer $k \ge 1$ and any
+  integer $n \ge 1$ independent of $p$. Define
+  \begin{equation}\label{eq:n-min-fixed}
+    n_{\min}(k, \alpha) := \left\lfloor \frac{k}{\alpha} \right\rfloor + 1.
+  \end{equation}
+  If $n \ge n_{\min}(k, \alpha)$ (equivalently $\alpha n > k$), exhaustive minimum-residual
+  search runs in $O(n k p^k)$ polynomial time and recovers $\beta$ exactly with probability
+  $1 - o(1)$ uniformly over $\beta \in \cB_k$. Conversely, if $n \le n_{\min}(k, \alpha) - 1$
+  (equivalently $\alpha n \le k$), then under $\beta \sim \mathrm{Unif}(\cB_k)$ there exists
+  a constant $c_0 = c_0(k, n) > 0$ independent of $p$ such that \emph{every} (possibly
+  randomized, computationally unbounded) estimator $\hat{\beta}(X, y)$ satisfies
+  \begin{equation}\label{eq:fixed-k-converse}
+    \limsup_{p \to \infty} \PP\left(\hat{\beta}(X, y) = \beta\right) \le 1 - c_0 < 1.
+  \end{equation}
+  Furthermore, $\lim_{p \to \infty} n_{\mathrm{IT}}(k, p, p^{-\alpha}) = k/\alpha$, so
+  $n_{\min}(k, \alpha) = \lfloor \lim_{p \to \infty} n_{\mathrm{IT}}(k, p, p^{-\alpha}) \rfloor + 1$
+  with zero information--computation gap.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Complete Coverage of $k = o(p)$]\label{rem:coverage}
+Since $\sqrt{L\ell} = o(L/\ell)$, Theorems~\ref{thm:achievability} and~\ref{thm:small-support}
+together cover \emph{every} sparsity scaling $k = o(p)$---from fixed $k \ge 1$, through
+$k \to \infty$ with $k \le L/\ell$, to $k \gg \sqrt{L\ell}$. On the overlap
+$\sqrt{L\ell} \ll k \le L/\ell$, we have $\sqrt{L/k} \ge \sqrt{\ell}$, so the enumeration
+procedure of Theorem~\ref{thm:small-support}(a) improves the second-order deficit over
+Algorithm~1 (at the cost of higher polynomial degree).
+\end{remark}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:small-support}]
+\emph{Part (a): Small growing supports ($k \to \infty$, $k \le L/\ell$).}
+Set $v := \sqrt{L/k}$. Since $k \le L/\ell$ and $k \to \infty$, we have $v \ge \sqrt{\ell} \to \infty$
+and $v = o(\sqrt{L}) = o(b)$, so $n = (2 - o(1)) kL \ge k(L + 1)$ for all large $p$, and
+$\mu = \sqrt{n/k} = b - v + o(1)$. Consider the following algorithm:
+\begin{enumerate}
+  \item Form the initial candidate list
+  \begin{equation*}
+    \cL := \left\{j \in [p] : \frac{X_j^\top y}{\|y\|_2} \ge b - 2v\right\}
+  \end{equation*}
+  (if $y = 0$, abort). If $|\cL| > k e^{4L/\sqrt{k}}$, abort and output $0$.
+  \item Set $s_0 := \lceil 3\sqrt{k} \rceil$. For every $s_0$-subset $W \subset \cL$:
+  \begin{enumerate}
+    \item Form $r_W := y - X\1_W$. If $r_W = 0$, set $A_W := W$; else perform one residual
+    screening step $A_W := W \cup \{j \in [p] \setminus W : X_j^\top r_W \ge t\|r_W\|_2\}$
+    with $t = b + 6\ell/b$.
+    \item Run $S_{\max} = \lceil 3\log_2 p \rceil$ steps of binary rounding~\eqref{eq:rounding}
+    initialized at $u^{(0)} = \1_{A_W}$ to produce $\hat{\beta}_W \in \{0, 1\}^p$.
+  \end{enumerate}
+  \item Among all candidates $\hat{\beta}_W$ with $\|\hat{\beta}_W\|_0 = k$, output one
+  minimizing $\|y - X\hat{\beta}_W\|_2$ (or output $0$ if none has weight $k$).
+\end{enumerate}
+
+\emph{Runtime.} When $|\cL| \le k e^{4L/\sqrt{k}}$, the number of $s_0$-subsets satisfies
+\begin{equation*}
+  \binom{|\cL|}{s_0} \le |\cL|^{s_0}
+  \le \exp\!\left(\lceil 3\sqrt{k} \rceil \ln k + \lceil 3\sqrt{k} \rceil \frac{4L}{\sqrt{k}}\right).
+\end{equation*}
+Since $k \le L/\ell$, we have $\sqrt{k}\ln k \le \sqrt{L/\ell}\ln(L/\ell) = o(L)$, while
+$\lceil 3\sqrt{k} \rceil \cdot 4L/\sqrt{k} = (12 + o(1)) L$. Thus the total exponent is
+$(12 + o(1))L \le 12.5\ln p$ for all sufficiently large $p$, so at most $p^{12.5}$ branches
+are explored, each taking $O(np\log p)$ time, for total runtime $O(np^{13.5}\log p) = O(np^{14})$.
+
+\emph{List size and true inclusion.} For every null coordinate $j \notin S$, $X_j$ is
+independent of $y$, so $X_j^\top y / \|y\|_2 \sim \cN(0, 1)$. Using $b - 2v > 0$ and
+$2bv = 2\sqrt{2} L/\sqrt{k}$,
+\begin{equation*}
+  \PP(j \in \cL) = \bar{\Phi}(b - 2v) \le \exp\!\left(-\frac{(b - 2v)^2}{2}\right)
+  \le \frac{k}{p} \exp\!\left(2\sqrt{2} \frac{L}{\sqrt{k}}\right).
+\end{equation*}
+Thus $\EE[|\cL \setminus S|] \le k e^{2\sqrt{2} L/\sqrt{k}}$, and since $4 - 2\sqrt{2} > 1$
+and $L/\sqrt{k} \to \infty$, Markov's inequality gives
+$\PP(|\cL| > k e^{4L/\sqrt{k}}) \le O(e^{-(4 - 2\sqrt{2}) L/\sqrt{k}}) = o(1)$.
+For true coordinates $j \in S$, Proposition~\ref{prop:cond-scores}(a) gives
+\begin{equation*}
+  \frac{X_j^\top y}{\|y\|_2} = \frac{\|y\|_2}{K} + g_j - \left(1 - \frac{\sigma}{\sqrt{K}}\right)\bar{g},
+\end{equation*}
+where $\|y\|_2 / K = \sqrt{n/K}(1 + O_P(n^{-1/2})) = b - v + o_P(1)$ and $|\bar{g}| = O_P(k^{-1/2}) = o_P(1)$.
+Let $E_1 := \{\|y\|_2/K - (1 - \sigma/\sqrt{K})\bar{g} \ge b - \frac{3}{2}v\}$, which satisfies
+$\PP(E_1) = 1 - o(1)$, and define $N_{\mathrm{bad}} := \#\{j \in S : g_j < -v/2\}$.
+Unconditionally, $\EE[N_{\mathrm{bad}}] = k\bar{\Phi}(v/2) = o(k)$ because $v \to \infty$, so
+$N_{\mathrm{bad}} = o_P(k)$ by Markov's inequality. On $E_1$, every $j \in S \setminus \cL$
+must satisfy $g_j < -v/2$, so $|S \setminus \cL| \le N_{\mathrm{bad}} = o_P(k)$ and hence
+$|\cL \cap S| = (1 - o_P(1)) k \ge s_0$ w.h.p.
+
+\emph{True witness branch.} On the event $|\cL \cap S| \ge s_0$, let $W^* \subset \cL \cap S$
+be the first $s_0$ coordinates of $\cL \cap S$ in index order. Crucially, membership of
+$j \in S$ in $\cL$ depends only on $(X_S, z)$, so $W^*$ and $r_{W^*} = y - X\1_{W^*}$ are
+measurable with respect to $(X_S, z)$ and hence statistically independent of all null columns
+$\{X_j : j \notin S\}$. Conditional on $(X_S, z)$ (on $r_{W^*} \neq 0$, which holds for large $p$ on the event of
+Lemma~\ref{lem:gram} since $\|X\1_{S\setminus W^*}\|_2 \ge \sqrt{n(1-\delta_k(k))(k-s_0)} > 2\sigma\sqrt{n} \ge \|z\|_2$),
+every null $j \notin S$ passes the single screening step with probability
+$\bar{\Phi}(t) \le \frac{1}{2} e^{-t^2/2} < (k/p) L^{-6}$, so
+$\EE[|A_{W^*} \setminus S|] < k L^{-6}$ and $|A_{W^*} \setminus S| \le k L^{-3}$ w.h.p.
+Meanwhile, on the event of Lemma~\ref{lem:gram},
+\begin{align*}
+  \frac{\|r_{W^*}\|_2}{\sqrt{nk}}
+  &\le \sqrt{(1 + \delta_k(k))\left(1 - \frac{s_0}{k}\right)} + \frac{2\sigma}{\sqrt{k}}
+  \le \left(1 + O(L^{-1/2})\right)\left(1 - \frac{3}{2\sqrt{k}}\right) + O\!\left(\frac{\sigma}{\sqrt{k}}\right),
+\end{align*}
+so multiplying by $t = b + 6\ell/b$ and noting $b \cdot \frac{3}{2\sqrt{k}} = \frac{3}{\sqrt{2}} v$
+gives
+\begin{equation*}
+  \frac{t\|r_{W^*}\|_2}{\sqrt{nk}} \le b - \frac{3}{\sqrt{2}} v + O(1).
+\end{equation*}
+On $S \setminus W^*$,
+$X_{S\setminus W^*}^\top r_{W^*} / \sqrt{nk} = \mu \1_{S\setminus W^*} + w^*$ with
+$\|w^*\|_2 \le \mu \delta_k(k)\sqrt{k} + 2\mu\sigma\sqrt{1 + \delta_k(p)} \le 2C\sqrt{k}$
+for all large $p$.
+Because $\mu = b - v + o(1)$ and $\frac{3}{\sqrt{2}} - 1 > 1$, for all large $p$ the gap
+between $\mu$ and the cutoff exceeds $v$, so at most $\|w^*\|_2^2 / v^2 \le 4C^2 k/v^2$
+true coordinates are missed. Hence $|A_{W^*} \triangle S| \le d_0(p) := 4C^2 k/v^2 + k L^{-3} = o(k)$
+w.h.p.\ for a deterministic sequence $d_0(p)$, and Lemma~\ref{lem:cleanup} guarantees
+$\hat{\beta}_{W^*} = \beta$ w.h.p.
+
+\emph{Unique minimum residual among weight-$k$ candidates.}
+For any wrong $\beta' \in \cB_k \setminus \{\beta\}$, $d' := \|\beta' - \beta\|_2^2 \ge 2$
+and $X(\beta' - \beta) \sim \cN(0, d' I_n)$. By Lemma~\ref{lem:small-ball} with
+$r = \varepsilon\sqrt{n/2}$ ($\varepsilon := e^{-2}$, so $\varepsilon\sqrt{e/2} < e^{-1}$),
+\begin{equation*}
+  \PP\!\left(\|X(\beta' - \beta)\|_2 \le \varepsilon\sqrt{n}\right)
+  \le \left(\varepsilon\sqrt{\frac{e}{2}}\right)^n < e^{-n}.
+\end{equation*}
+A union bound over all $|\cB_k| - 1 < (ep/k)^k = e^{k(L + 1)}$ wrong vectors gives failure
+probability at most $e^{k(L+1) - (2 - o(1)) kL} = e^{-(1 - o(1)) kL} = o(1)$. Since
+$\|z\|_2 = O_P(\sigma\sqrt{n}) = o_P(\sqrt{n})$, every wrong $\beta' \in \cB_k \setminus \{\beta\}$
+satisfies $\|y - X\beta'\|_2 \ge \|X(\beta - \beta')\|_2 - \|z\|_2 > \|z\|_2 = \|y - X\beta\|_2$,
+so Step~3 uniquely returns $\hat{\beta}_{W^*} = \beta$ w.h.p.
+
+\emph{Part (b): Fixed $k \ge 1$ and fixed integer $n \ge 1$.}
+First compute the asymptotic information-theoretic limit from~\eqref{eq:n-it}:
+\begin{equation*}
+  n_{\mathrm{IT}}(k, p, p^{-\alpha})
+  = \frac{2k(\ln p - \ln k)}{\ln(1 + k p^{2\alpha})}
+  = \frac{2k(\ln p - \ln k)}{2\alpha\ln p + \ln k + O(p^{-2\alpha})}
+  \longrightarrow \frac{k}{\alpha} \qquad (p \to \infty).
+\end{equation*}
+Hence $n_{\min}(k, \alpha) = \lfloor k/\alpha \rfloor + 1 = \lfloor \lim_{p\to\infty} n_{\mathrm{IT}}(k, p, p^{-\alpha}) \rfloor + 1$.
+
+\emph{Achievability ($\alpha n > k$).}
+Let $\hat{\beta} := \arg\min_{\beta' \in \cB_k} \|y - X\beta'\|_2$, evaluated over all
+$\binom{p}{k} \le p^k$ vectors in $O(n k p^k)$ time. Since $\|z\|_2^2/\sigma^2 \sim \chi_n^2$
+with fixed $n$, $\PP(\|z\|_2 > \sigma\ln p) \to 0$. For every $\beta' \in \cB_k \setminus \{\beta\}$,
+$d' = \|\beta' - \beta\|_2^2 \ge 2$, so Lemma~\ref{lem:small-ball} with
+$r = 2\sigma\ln p / \sqrt{2}$ yields
+\begin{equation*}
+  \PP\!\left(\|X(\beta' - \beta)\|_2 \le 2\sigma\ln p\right)
+  \le \left(\frac{\sqrt{2e}\, p^{-\alpha} \ln p}{\sqrt{n}}\right)^n.
+\end{equation*}
+By a union bound over the fewer than $p^k$ wrong candidates in $\cB_k$,
+\begin{equation*}
+  \PP\!\left(\exists \beta' \in \cB_k \setminus \{\beta\} : \|X(\beta' - \beta)\|_2 \le 2\sigma\ln p\right)
+  \le p^{k - \alpha n} \left(\sqrt{2e}\ln p\right)^n \longrightarrow 0,
+\end{equation*}
+since $\alpha n > k$. On the intersection of both events,
+$\|y - X\beta'\|_2 \ge \|X(\beta - \beta')\|_2 - \|z\|_2 > \sigma\ln p \ge \|z\|_2 = \|y - X\beta\|_2$
+for every $\beta' \neq \beta$, so $\hat{\beta} = \beta$.
+
+\emph{Converse ($\alpha n \le k$).}
+Let $M_k := |\cB_k| = \binom{p}{k}$. By averaging over internal randomness, it suffices to
+bound $\PP(\hat{\beta}(X, y) = \beta)$ uniformly for every deterministic measurable estimator
+$\hat{\beta}$. Fix the radius $R := \sqrt{4nk}$. For each $\beta' \in \cB_k$,
+$X\beta' \sim \cN(0, k I_n)$ satisfies $\EE[\|X\beta'\|_2^2] = nk$, so Markov's inequality
+gives $\PP(\|X\beta'\|_2 > R) \le nk / R^2 = 1/4$. Letting
+$N_{\mathrm{out}}(X) := \#\{\beta' \in \cB_k : \|X\beta'\|_2 > R\}$, we have
+$\EE[N_{\mathrm{out}}(X)] \le M_k/4$, and a second application of Markov's inequality gives
+$\PP_X(N_{\mathrm{out}}(X) \ge M_k/2) \le 1/2$. Thus the event
+$\cG_X := \{X : |\cC_X| \ge M_k/2\}$, where
+$\cC_X := \{\beta' \in \cB_k : \|X\beta'\|_2 \le R\}$, satisfies $\PP(\cG_X) \ge 1/2$.
+
+Fix any $X \in \cG_X$. The deterministic estimator $\hat{\beta}(X, \cdot)$ partitions $\RR^n$
+into pairwise disjoint measurable decoding regions
+$D_{\beta'} := \{y \in \RR^n : \hat{\beta}(X, y) = \beta'\}$. Set
+$\widetilde{D}_{\beta'} := D_{\beta'} \cap B_n(R + 1)$. Since the sets
+$\{\widetilde{D}_{\beta'}\}_{\beta' \in \cC_X}$ are disjoint subsets of $B_n(R + 1)$,
+$\sum_{\beta' \in \cC_X} \vol(\widetilde{D}_{\beta'}) \le \vol(B_n(R + 1))$. Consequently,
+at most $|\cC_X|/2$ elements of $\cC_X$ can have volume exceeding
+$2\vol(B_n(R + 1))/|\cC_X| \le 4\vol(B_n(R + 1))/M_k$, so the subset
+\begin{equation*}
+  \cC'_X := \left\{\beta' \in \cC_X : \vol(\widetilde{D}_{\beta'}) \le \frac{4\vol(B_n(R + 1))}{M_k}\right\}
+\end{equation*}
+satisfies $|\cC'_X| \ge |\cC_X|/2 \ge M_k / 4$.
+
+For every $\beta' \in \cC'_X$, whenever $\|z\|_2 \le 1$ we have $X\beta' + z \in B_n(R + 1)$, so
+\begin{equation*}
+  \PP_z(X\beta' + z \in D_{\beta'})
+  \le \PP_z(X\beta' + z \in \widetilde{D}_{\beta'}) + \PP_z(\|z\|_2 > 1).
+\end{equation*}
+Writing $z = \sigma g$ with $g \sim \cN(0, I_n)$ and setting
+$U_{\beta'} := \sigma^{-1}(\widetilde{D}_{\beta'} - X\beta')$, we have
+$\PP_z(X\beta' + z \in \widetilde{D}_{\beta'}) = \PP(g \in U_{\beta'})$ and, since
+$\sigma = p^{-\alpha}$, $\alpha n \le k$, and $M_k = \binom{p}{k} \ge p^k / (2k!)$ for all
+large $p$,
+\begin{equation*}
+  \vol(U_{\beta'}) = \sigma^{-n} \vol(\widetilde{D}_{\beta'})
+  \le \frac{4 p^{\alpha n} \vol(B_n(R + 1))}{p^k / (2k!)}
+  \le 8 k!\, \vol(B_n(R + 1)) =: V_{\max},
+\end{equation*}
+a finite constant depending only on $(k, n)$ and independent of $p$. Let $B := B_n(\rho_{\max})$
+be the centered Euclidean ball of volume $V_{\max}$, and write the standard Gaussian density
+on $\RR^n$ as $\phi_n(w) := \psi_n(\|w\|_2)$, where $\psi_n(\rho) := (2\pi)^{-n/2} e^{-\rho^2/2}$.
+Because $\psi_n(\rho)$ is strictly decreasing in $\rho \ge 0$, any measurable set $U \subset \RR^n$
+with $\vol(U) \le \vol(B)$ satisfies
+\begin{align*}
+  \PP(g \in U) - \PP(g \in B)
+  &= \int_{U \setminus B} \phi_n(w)\, dw - \int_{B \setminus U} \phi_n(w)\, dw \\
+  &\le \psi_n(\rho_{\max})\left(\vol(U \setminus B) - \vol(B \setminus U)\right) \\
+  &= \psi_n(\rho_{\max})\left(\vol(U) - \vol(B)\right) \le 0.
+\end{align*}
+Thus $q_{\max} := \PP(g \in B_n(\rho_{\max})) < 1$ (depending only on $k, n$) bounds
+$\PP(g \in U_{\beta'}) \le q_{\max}$ for every $\beta' \in \cC'_X$. Since
+$\PP(\|z\|_2 > 1) = \PP(\|g\|_2 > p^\alpha) \to 0$ as $p \to \infty$, averaging over
+$\beta \sim \mathrm{Unif}(\cB_k)$ and $X$ gives
+\begin{equation*}
+  \PP(\hat{\beta}(X, y) \neq \beta)
+  \ge \PP(\cG_X) \cdot \frac{|\cC'_X|}{M_k} \cdot \left(1 - q_{\max} - \PP(\|z\|_2 > 1)\right)
+  \ge \frac{1 - q_{\max}}{8} - o(1),
+\end{equation*}
+establishing~\eqref{eq:fixed-k-converse} with $c_0 := (1 - q_{\max})/8 > 0$.
+\end{IEEEproof}
+
+\section{Certified Constants and Finite-Dimension Verification}\label{sec:numerics}
+
+To complement the asymptotic theory of Sections~\ref{sec:achievability}--\ref{sec:small-support},
+we evaluate all exact constants to $60$ decimal digits in arbitrary-precision decimal
+arithmetic (using Machin's formula for $\pi$, Newton iteration for $W_0$, and certified tail
+truncation $< 10^{-58}$ for $S_{\mathrm{dyad}}$) and report outward-rounded
+width-$10^{-6}$ enclosures in Table~\ref{tab:constants}. Notice from~\eqref{eq:H-def} and
+Lemma~\ref{lem:cascade}(a) that for $c \in [-\ln(4\pi), c_*)$ the exact minimum cascade
+progress simplifies to the closed-form linear expression
+$\Delta(H(c)) = 1 + \ln H(c) = (c_* - c)/2$.
+
+\begin{table}[!t]
+\centering
+\caption{Certified Outward-Rounded Enclosures for the Adaptive Screening Transition Constants ($c_* = 2 - \ln(4\pi) \in [-0.531025, -0.531024]$, $1/e \in [0.367879, 0.367880]$, $S_{\mathrm{dyad}} \in [5.861978, 5.861979]$).}
+\label{tab:constants}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$c - c_*$ & Constant $c$ (interval) & $H(c)$ (interval) & Regime & Cascade invariant ($\Delta(H)$ or $x_{\mathrm{stall}}$) \\
+\midrule
+$-0.50$ & $[-1.031025, -1.031024]$ & $[0.472366, 0.472367]$ & Escapes ($c < c_*$) & $\Delta(H) = 0.25$ (exact) \\
+$-0.20$ & $[-0.731025, -0.731024]$ & $[0.406569, 0.406570]$ & Escapes ($c < c_*$) & $\Delta(H) = 0.10$ (exact) \\
+$-0.05$ & $[-0.581025, -0.581024]$ & $[0.377192, 0.377193]$ & Escapes ($c < c_*$) & $\Delta(H) = 0.025$ (exact) \\
+$\phantom{+}0.00$ & $[-0.531025, -0.531024]$ & $[0.367879, 0.367880]$ & Critical ($c = c_*$) & Tangency ($\Delta = 0$, $x_{\mathrm{stall}} = 1$) \\
+$+0.05$ & $[-0.481025, -0.481024]$ & $[0.358796, 0.358797]$ & Stalls ($c > c_*$) & $x_{\mathrm{stall}} \in [0.792739, 0.792740]$ \\
+$+0.20$ & $[-0.331025, -0.331024]$ & $[0.332871, 0.332872]$ & Stalls ($c > c_*$) & $x_{\mathrm{stall}} \in [0.616816, 0.616817]$ \\
+$+0.50$ & $[-0.031025, -0.031024]$ & $[0.286504, 0.286505]$ & Stalls ($c > c_*$) & $x_{\mathrm{stall}} \in [0.448782, 0.448783]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To illustrate Corollary~\ref{cor:poly-sparsity} in moderate finite dimension, we also test
+adaptive residual screening followed by binary-rounding cleanup at $p = 4000$, $k = 25$, and
+$\sigma = p^{-1.5}$ (fixed pseudorandom seed \texttt{20261213}, $10$ independent trials).
+Here $L = \ln(4000/25) \approx 5.0752$, $b = \sqrt{2L} \approx 3.1860$, the Lasso benchmark
+is $2k\ln p \approx 414.70$, and $2k\ln(p/k) \approx 253.76$. At $n = 290$---strictly below
+$0.70 \cdot 2k\ln p$ ($n/(2k\ln p) \approx 0.6993$)---running up to $8$ rounds of residual
+screening with calibrated finite-$p$ threshold $t_{\mathrm{cal}} = b + 0.35$ followed by up
+to $15$ steps of binary rounding~\eqref{eq:rounding} achieves $10/10$ exact recoveries of
+$\beta$.
+
+\begin{remark}[Verification Status]\label{rem:verification}
+All numerical enclosures in Table~\ref{tab:constants}, the covariance identity~\eqref{eq:MMT},
+the cascade dynamics of Lemma~\ref{lem:cascade}, and the finite-dimensional experiment above
+were independently verified by reproducible Python scripts archived with the supplementary
+code. Formal Lean~4 mechanization of Theorems~\ref{thm:achievability}--\ref{thm:small-support},
+Proposition~\ref{prop:cond-scores}, Corollary~\ref{cor:poly-sparsity}, and
+Lemmas~\ref{lem:gram}--\ref{lem:small-ball} has not yet been carried out and is deferred
+to subsequent work.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have established a sharp second-order phase transition for adaptive residual screening in
+binary sparse linear regression at polynomially small noise $\sigma = p^{-\alpha}$, showing
+exact polynomial-time recovery down to $n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$
+for all $c < c_* = 2 - \ln(4\pi)$ (Theorem~\ref{thm:achievability}) and a matching
+oracle-batch converse for all $c > c_*$ via dyadic lower-triangular block decomposition
+(Theorem~\ref{thm:converse}), together with small-support subset enumeration and the exact
+fixed-$k$ integer threshold $\lfloor k/\alpha \rfloor + 1$ (Theorem~\ref{thm:small-support}).
+
+Three natural open problems remain:
+\begin{enumerate}
+  \item \emph{Subpolynomial growing sparsity below $2k\ln p$:} When $k = p^{o(1)}$ with
+  $k \to \infty$, we have $2k\ln(p/k) = (1 - o(1)) 2k\ln p$, so neither
+  Theorem~\ref{thm:achievability} nor Theorem~\ref{thm:small-support}(a) yields a fixed
+  fractional saving $(1 - \varepsilon) 2k\ln p$. At a fixed fractional deficit
+  $\mu = (1 - \delta) b + o(1)$ ($\delta \in (0, 1)$) with $\ln k = o(L)$, the initial true
+  tail above $b$ is exponentially small in $L$ (yielding zero initial hits w.h.p.), while any
+  list threshold near $\mu$ admits $\exp(\Omega(L))$ null coordinates, making subset
+  enumeration of a growing fraction of $S$ superpolynomial. Determining whether any
+  polynomial-time algorithm beats $(1 - \varepsilon) 2k\ln p$ for subpolynomial growing $k$
+  at $\sigma = p^{-\alpha}$---or proving a computational lower bound broader than low-degree
+  polynomials and monotone screening---remains open.
+  \item \emph{Critical behavior at $c = c_*$:} Theorems~\ref{thm:achievability}
+  and~\ref{thm:converse} leave open the exact critical point $c = c_* = 2 - \ln(4\pi)$, where
+  $H(c_*) = 1/e$ and the cascade map $x \mapsto H(c_*) e^x$ is tangent to the diagonal at
+  $x = 1$. Resolving $c = c_*$ requires tracking subleading $O((\ln\ell)^2/\ell)$ corrections
+  in the Mills ratio and random fluctuations of $N(x)$ near $x = 1$.
+  \item \emph{Non-monotone and lower-threshold screening:} Theorem~\ref{thm:converse} rules
+  out monotone screening at the false-selection-safe threshold $t = b + 6\ell/b$ under the
+  budget $|F| \le k L^{-3}$. Analyzing algorithms that deliberately tolerate a larger initial
+  false-positive rate and subsequently prune false selections (or combine AMP with discrete
+  denoising at vanishing noise) is an intriguing direction for further work.
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:gram}}\label{app:gram}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:gram}]
+Fix $D \in \{k, p\}$, $1 \le s \le k$, and a subset $J$ of size $|J| = s$ (with $J \subset S$
+if $D = k$, and $J \subset [p]$ if $D = p$). Let $\mathcal{N}_J$ be a $1/4$-net on the unit
+sphere $\mathbb{S}^{s-1}$; by volumetric packing~\cite[Cor.~4.2.13]{Vershynin18},
+$|\mathcal{N}_J| \le (1 + 2/(1/4))^s = 9^s$. For any symmetric matrix $A \in \RR^{s \times s}$
+and any $u \in \mathbb{S}^{s-1}$, choosing $v \in \mathcal{N}_J$ with $\|u - v\|_2 \le 1/4$
+gives
+\begin{equation*}
+  |u^\top A u - v^\top A v| = |(u - v)^\top A (u + v)|
+  \le \|u - v\|_2 \|A\|_{\op} \|u + v\|_2 \le \frac{1}{2}\|A\|_{\op},
+\end{equation*}
+whence taking the supremum over $u \in \mathbb{S}^{s-1}$ yields
+$\|A\|_{\op} \le 2\max_{v \in \mathcal{N}_J} |v^\top A v|$.
+
+For each fixed $v \in \mathcal{N}_J$, $X_J v \sim \cN(0, I_n)$, so
+$v^\top(G_{JJ} - I_s)v = \|X_J v\|_2^2 / n - 1$ has the law of $\chi_n^2 / n - 1$. By the
+Laurent--Massart $\chi_n^2$ tail bounds~\cite[Lemma~1]{LaurentMassart00}, for all $w > 0$,
+\begin{equation*}
+  \PP\!\left(\frac{\chi_n^2}{n} - 1 \ge 2\sqrt{\frac{w}{n}} + \frac{2w}{n}\right) \le e^{-w}, \qquad
+  \PP\!\left(1 - \frac{\chi_n^2}{n} \ge 2\sqrt{\frac{w}{n}}\right) \le e^{-w}.
+\end{equation*}
+For any $u > 0$, setting $w := \frac{n}{8}\min(u^2, u)$ gives
+$2\sqrt{w/n} + 2w/n \le \left(\frac{1}{\sqrt{2}} + \frac{1}{4}\right) u < u$ (for $u \le 1$,
+$2\sqrt{w/n} + 2w/n = u/\sqrt{2} + u^2/4 < u$; for $u > 1$, $\sqrt{u} < u$ gives
+$2\sqrt{w/n} + 2w/n = \sqrt{u}/\sqrt{2} + u/4 < u$, while the lower tail $1 - \chi_n^2/n \ge u$
+has probability zero). Hence, for every $u > 0$,
+\begin{equation}\label{eq:chi2-sym}
+  \PP\!\left(\left|\frac{\chi_n^2}{n} - 1\right| \ge u\right)
+  \le 2\exp\!\left(-\frac{n}{8}\min(u^2, u)\right).
+\end{equation}
+
+Now set $x_s := s\ln(eD/s)/n$. Since $s \mapsto s\ln(eD/s)$ is increasing on $[1, D]$ and
+$n \ge k(L + 1) = k\ln(ep/k) \ge k\ln(ek/k)$, we have $0 < x_s \le 1$ for all $1 \le s \le k$.
+With $C = 100$ and $u_s := \delta_s(D)/2 = 50\sqrt{x_s}$, the condition $x_s \le 1$ implies
+$\sqrt{x_s} \ge x_s$, so $\min(u_s^2, u_s) \ge 50 x_s$ whether $u_s \le 1$ or $u_s > 1$.
+Since there are $\binom{D}{s} \le (eD/s)^s$ subsets of size $s$, a union bound over all
+$J$ of size $s$ and all $v \in \mathcal{N}_J$ gives
+\begin{align*}
+  \PP\!\left(\exists |J| = s : \|G_{JJ} - I_s\|_{\op} > \delta_s(D)\right)
+  &\le 2 \left(\frac{9eD}{s}\right)^s \exp\!\left(-\frac{50}{8} s \ln\!\left(\frac{eD}{s}\right)\right) \\
+  &\le 2 \exp\!\left(\left(1 + \ln 9 - \frac{25}{4}\right) s\ln\!\left(\frac{eD}{s}\right)\right)
+  \le 2 \left(\frac{s}{eD}\right)^{3s},
+\end{align*}
+where we used $\ln(eD/s) \ge 1$ (since $s \le D$) and $1 + \ln 9 < 3.25 = \frac{25}{4} - 3$.
+Summing over $1 \le s \le k$: the $s = 1$ term is $2(eD)^{-3} = O(k^{-3})$; the terms
+$2 \le s \le \lfloor \sqrt{k} \rfloor$ are each at most $2(e\sqrt{k})^{-6}$ (contributing
+$O(k^{-5/2})$); and the terms $\lfloor \sqrt{k} \rfloor < s \le k$ are each at most
+$2 e^{-3s} \le 2 e^{-3\sqrt{k}}$ (contributing $O(k e^{-3\sqrt{k}})$). Since $k \to \infty$,
+the total failure probability over all $1 \le s \le k$ is $O(k^{-5/2}) = o(1)$, proving
+parts~(a) and~(b) (noting that for $|J| < s$, $\|G_{JJ} - I_{|J|}\|_{\op} \le \delta_{|J|}(D) \le \delta_s(D)$).
+
+For part~(c), $\|z\|_2^2 / (n\sigma^2) \sim \chi_n^2 / n$, so~\eqref{eq:chi2-sym} at $u = 3$
+gives $\PP(\|z\|_2/\sqrt{n} > 2\sigma) \le 2 e^{-3n/8} = o(1)$. On the event of parts~(b)--(c),
+for every $J \subset [p]$ with $|J| \le k$,
+\begin{equation*}
+  \left\|\frac{1}{n} X_J^\top z\right\|_2
+  \le \left\|\frac{1}{\sqrt{n}} X_J\right\|_{\op} \frac{\|z\|_2}{\sqrt{n}}
+  = \sqrt{\|G_{JJ}\|_{\op}}\, \frac{\|z\|_2}{\sqrt{n}}
+  \le 2\sigma \sqrt{1 + \delta_{|J|}(p)}.
+\end{equation*}
+Finally, if $I, J \subset [p]$ are disjoint with $U := I \cup J$ and $|U| \le s \le k$, then
+for any unit vectors $u \in \RR^{|I|}$ and $v \in \RR^{|J|}$, embedding $(u, 0)$ and $(0, v)$
+in $\RR^{|U|}$ yields $u^\top G_{I, J} v = (u, 0)^\top (G_{UU} - I_{|U|}) (0, v) \le \|G_{UU} - I_{|U|}\|_{\op} \le \delta_s(D)$.
+\end{IEEEproof}
+
+\section{Uniform Mills-Ratio Tail Concentration for Proposition~\ref{prop:cond-scores}}\label{app:mills}
+
+\begin{IEEEproof}[Proof of~\eqref{eq:unif-N} in Proposition~\ref{prop:cond-scores}]
+From~\eqref{eq:n-scaling}, $k(b - \sqrt{\ell + c})^2 \le n < k(b - \sqrt{\ell + c})^2 + 1$, so
+\begin{equation*}
+  0 \le \mu - \left(b - \sqrt{\ell + c}\right)
+  \le \frac{1}{2k(b - \sqrt{\ell + c})}
+  = O\!\left(\frac{1}{k\sqrt{L}}\right) = o\!\left(\frac{1}{\sqrt{\ell}}\right).
+\end{equation*}
+Set $\tau(x) := \sqrt{\ell + c} - x/\sqrt{\ell}$. Combining this with~\eqref{eq:unif-W},
+there exists a deterministic sequence $\varepsilon_p \to 0$ such that the event
+\begin{equation}\label{eq:unif-pert}
+  \max_{j \in S} \left|W_j - (b - \sqrt{\ell + c} + g_j)\right| \le \frac{\varepsilon_p}{\sqrt{\ell}}
+\end{equation}
+holds with probability $1 - o(1)$. On~\eqref{eq:unif-pert}, defining
+$N_0(x) := \#\{j \in S : g_j \ge \tau(x)\}$, we have for every $x \in [-1, 2\ln\ell + 2]$
+\begin{equation}\label{eq:N-sandwich}
+  N_0(x - \varepsilon_p) \le N(x) \le N_0(x + \varepsilon_p).
+\end{equation}
+
+We first verify the Mills-ratio asymptotic for $p(x) := \bar{\Phi}(\tau(x))$ uniformly on
+$I_\ell := [-2, 2\ln\ell + 3]$. For $x \in I_\ell$, $\tau(x) = \sqrt{\ell}(1 + O((\ln\ell)/\ell)) \to \infty$,
+and
+\begin{equation*}
+  \tau(x)^2 = (\ell + c) - 2\sqrt{1 + \frac{c}{\ell}}\, x + \frac{x^2}{\ell}
+  = \ell + c - 2x + O\!\left(\frac{(\ln\ell)^2}{\ell}\right),
+\end{equation*}
+uniformly on $I_\ell$. Applying the two-sided Mills-ratio bound
+$(u^{-1} - u^{-3})(2\pi)^{-1/2} e^{-u^2/2} \le \bar{\Phi}(u) \le u^{-1}(2\pi)^{-1/2} e^{-u^2/2}$
+($u > 0$) and using $e^{-\ell/2} = L^{-1/2}$ and $(2\pi L\ell)^{-1/2} = a / \sqrt{4\pi}$ gives
+\begin{equation}\label{eq:px-asymp}
+  \sup_{x \in I_\ell} \left|\frac{p(x)}{a H(c) e^x} - 1\right| \longrightarrow 0 \qquad (p \to \infty).
+\end{equation}
+
+Now fix arbitrary small parameters $\rho \in (0, 1/4)$ and $\varepsilon_0 \in (0, 1/4)$. Form
+the uniform grid $x_m := -1 + m\rho$ for $m = -1, 0, 1, \dots, M_\rho$, where
+$M_\rho := \lceil (2\ln\ell + 3)/\rho \rceil + 2$ (since $\rho < 1/4$, we have
+$x_{-1} = -1 - \rho > -2$ and
+$2\ln\ell + 2 + 2\rho \le x_{M_\rho} < 2\ln\ell + 2 + 3\rho < 2\ln\ell + 3$, so all grid
+points lie in $I_\ell$ for large $p$). Since
+$g_j \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$, each $N_0(x_m) \sim \mathrm{Bin}(k, p(x_m))$
+satisfies $\Var(N_0(x_m)) \le k p(x_m)$. By Chebyshev's inequality and a union bound over all
+grid points,
+\begin{align*}
+  &\PP\!\left(\exists m \in \{-1, \dots, M_\rho\} : |N_0(x_m) - k p(x_m)| > \varepsilon_0 k p(x_m)\right) \\
+  &\qquad \le \sum_{m=-1}^{M_\rho} \frac{1}{\varepsilon_0^2 k p(x_m)}
+   \le \frac{2}{\varepsilon_0^2 k a H(c)} \sum_{m=-1}^{\infty} e^{-x_m} \\
+  &\qquad = \frac{2 e^{1 + \rho}}{\varepsilon_0^2 (1 - e^{-\rho}) H(c)} \cdot \frac{1}{ka} \longrightarrow 0,
+\end{align*}
+for all large $p$ (using~\eqref{eq:px-asymp} and $ka \to \infty$). On the complementary
+high-probability event together with~\eqref{eq:N-sandwich} (with $\varepsilon_p \le \rho/2$),
+for every $x \in [-1, 2\ln\ell + 2]$, set $m := \lfloor (x + 1)/\rho \rfloor \in \{0, \dots, M_\rho - 2\}$,
+so that $x_m \le x < x_{m+1}$ with both $m - 1 \ge -1$ and $m + 2 \le M_\rho$. By
+monotonicity of $N_0(\cdot)$,
+\begin{equation*}
+  (1 - \varepsilon_0) k p(x_{m-1}) \le N_0(x_{m-1}) \le N(x) \le N_0(x_{m+2}) \le (1 + \varepsilon_0) k p(x_{m+2}).
+\end{equation*}
+Dividing by $ka H(c) e^x$ and applying~\eqref{eq:px-asymp} gives, with probability $1 - o(1)$,
+\begin{equation*}
+  (1 - \varepsilon_0) e^{-2\rho} - o(1) \le \frac{N(x)}{ka H(c) e^x} \le (1 + \varepsilon_0) e^{2\rho} + o(1)
+\end{equation*}
+uniformly over all $x \in [-1, 2\ln\ell + 2]$. Since $\rho, \varepsilon_0 > 0$ are arbitrary,
+\eqref{eq:unif-N} follows.
+\end{IEEEproof}
+
+\section{Proof of Lemma~\ref{lem:dyadic}}\label{app:dyadic}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:dyadic}]
+List all $N_{\mathrm{tot}} = |A_R|$ elements of $A_R = B_{\mathrm{tot}} \cup F_{\mathrm{tot}}$
+in nondecreasing order of their batch index $r(\cdot)$ (breaking ties within any batch
+arbitrarily), and append $D_0 - N_{\mathrm{tot}}$ dummy indices at the end to form an
+ordered sequence $\pi_1, \dots, \pi_{D_0}$ of length $D_0 = 2^m \le k$. Embed $\Gamma^{(B)}$
+and $\Gamma^{(F)}$ into $D_0 \times D_0$ matrices $\widetilde{\Gamma}^{(B)}, \widetilde{\Gamma}^{(F)}$
+indexed by $\{1, \dots, D_0\} \times \{1, \dots, D_0\}$ via
+\begin{align*}
+  \widetilde{\Gamma}^{(B)}_{a, b} &:= G_{\pi_a, \pi_b} \1\{\pi_a \in B_{\mathrm{tot}},\, \pi_b \in B_{\mathrm{tot}},\, r(\pi_b) < r(\pi_a)\}, \\
+  \widetilde{\Gamma}^{(F)}_{a, b} &:= G_{\pi_a, \pi_b} \1\{\pi_a \in B_{\mathrm{tot}},\, \pi_b \in F_{\mathrm{tot}},\, r(\pi_b) < r(\pi_a)\},
+\end{align*}
+with zeros on all dummy rows and columns. Clearly $\|\Gamma^{(B)}\|_{\op} = \|\widetilde{\Gamma}^{(B)}\|_{\op}$
+and $\|\Gamma^{(F)}\|_{\op} = \|\widetilde{\Gamma}^{(F)}\|_{\op}$.
+
+Because the ordering is nondecreasing in $r(\cdot)$, $r(\pi_b) < r(\pi_a)$ implies $b < a$.
+Partition $\{1, \dots, D_0\}$ recursively into dyadic intervals: for each depth
+$i \in \{0, 1, \dots, m - 1\}$, there are $2^i$ pairwise disjoint intervals
+$I_{i, \nu} := \{(\nu - 1) s_i + 1, \dots, \nu s_i\}$ ($\nu = 1, \dots, 2^i$) of length
+$s_i := D_0 / 2^i$, each split into its left half $L_{i, \nu}$ and right half $R_{i, \nu}$
+of size $s_i/2$. Every strictly lower-triangular index pair $(a, b)$ with $1 \le b < a \le D_0$
+belongs to the product $R_{i, \nu} \times L_{i, \nu}$ for a \emph{unique} pair $(i, \nu)$
+(determined by the most significant bit where the $0$-based binary expansions of $a - 1$ and
+$b - 1$ differ).
+
+Fix a depth $i$ and node $\nu$, and let
+$L^{\mathrm{real}}_{i, \nu} := \{b \in L_{i, \nu} : \pi_b \in A_R\}$ and
+$R^{\mathrm{real}}_{i, \nu} := \{a \in R_{i, \nu} : \pi_a \in A_R\}$. Since $r(\pi_u)$ is
+nondecreasing in $u$ on $\{1, \dots, N_{\mathrm{tot}}\}$, for every
+$b \in L^{\mathrm{real}}_{i, \nu}$ and $a \in R^{\mathrm{real}}_{i, \nu}$ we have
+$r(\pi_b) \le r(\pi_a)$, and \emph{at most one} batch index $r^*_{i, \nu}$ can appear in both
+$L^{\mathrm{real}}_{i, \nu}$ and $R^{\mathrm{real}}_{i, \nu}$. Define the straddling subsets
+\begin{equation*}
+  L'_{i, \nu} := \{b \in L^{\mathrm{real}}_{i, \nu} : r(\pi_b) = r^*_{i, \nu}\}, \qquad
+  R'_{i, \nu} := \{a \in R^{\mathrm{real}}_{i, \nu} : r(\pi_a) = r^*_{i, \nu}\}
+\end{equation*}
+(both empty if no batch straddles the split). Then we have the exact set identity
+\begin{equation*}
+  \{(a, b) \in R^{\mathrm{real}}_{i, \nu} \times L^{\mathrm{real}}_{i, \nu} : r(\pi_b) < r(\pi_a)\}
+  = (R^{\mathrm{real}}_{i, \nu} \times L^{\mathrm{real}}_{i, \nu}) \setminus (R'_{i, \nu} \times L'_{i, \nu}).
+\end{equation*}
+Writing $\widetilde{\Gamma}^{(B)} = \sum_{i=0}^{m-1} \sum_{\nu=1}^{2^i} M^{(B)}_{i, \nu}$
+where $M^{(B)}_{i, \nu}$ restricts $\widetilde{\Gamma}^{(B)}$ to the block
+$R_{i, \nu} \times L_{i, \nu}$, each $M^{(B)}_{i, \nu}$ is the difference of two disjoint
+off-diagonal submatrices of $G_{UU} - I_{|U|}$ (with row sets in $R_{i, \nu} \cap \pi^{-1}(B_{\mathrm{tot}})$
+and column sets in $L_{i, \nu} \cap \pi^{-1}(B_{\mathrm{tot}})$, union of size at most
+$|I_{i, \nu}| = s_i \le k$ inside $S$). By the off-diagonal bound in Lemma~\ref{lem:gram},
+\begin{equation*}
+  \|M^{(B)}_{i, \nu}\|_{\op} \le \delta_{s_i}(k) + \delta_{s_i}(k) = 2\delta_{s_i}(k),
+\end{equation*}
+and identically for $\widetilde{\Gamma}^{(F)} = \sum_{i=0}^{m-1} \sum_{\nu=1}^{2^i} M^{(F)}_{i, \nu}$
+(with columns in $F_{\mathrm{tot}} \subset [p]$),
+\begin{equation*}
+  \|M^{(F)}_{i, \nu}\|_{\op} \le 2\delta_{s_i}(p).
+\end{equation*}
+
+At any fixed depth $i$, the $2^i$ blocks $\{M^{(B)}_{i, \nu}\}_{\nu=1}^{2^i}$ have pairwise
+disjoint row supports ($R_{i, \nu} \subset I_{i, \nu}$) and pairwise disjoint column supports
+($L_{i, \nu} \subset I_{i, \nu}$), so the operator norm of their sum equals the maximum of
+their operator norms:
+\begin{equation*}
+  \left\|\sum_{\nu=1}^{2^i} M^{(B)}_{i, \nu}\right\|_{\op}
+  = \max_{1 \le \nu \le 2^i} \|M^{(B)}_{i, \nu}\|_{\op} \le 2\delta_{s_i}(k),
+\end{equation*}
+and similarly $\left\|\sum_{\nu=1}^{2^i} M^{(F)}_{i, \nu}\right\|_{\op} \le 2\delta_{s_i}(p)$.
+
+Finally, for either $D \in \{k, p\}$, since $D_0 \le k \le D$ implies $\ln(eD/D_0) \ge 1$ and
+$\ln 2 < 1$, the ratio $\delta_{s_i}(D)/\delta_{D_0}(D)$ with $s_i = D_0 / 2^i$ satisfies
+\begin{equation*}
+  \frac{\delta_{s_i}(D)}{\delta_{D_0}(D)}
+  = \sqrt{\frac{(D_0 / 2^i)\ln(eD \cdot 2^i / D_0)}{D_0 \ln(eD / D_0)}}
+  = 2^{-i/2} \sqrt{1 + \frac{i \ln 2}{\ln(eD / D_0)}}
+  \le 2^{-i/2} \sqrt{1 + i}.
+\end{equation*}
+Summing over $i = 0, 1, \dots, m - 1$ by the triangle inequality yields~\eqref{eq:dyadic-bound},
+where $S_{\mathrm{dyad}}$ is given by~\eqref{eq:S-dyad}. Writing $i = 400 + j$ ($j \ge 0$),
+the inequality $1 + j/401 \le e^{j/401} \le 2^{j/2}$ implies
+$\sqrt{1 + i} \le \sqrt{401}\, 2^{j/4}$. Truncating at $i = 399$ therefore leaves tail at most
+\begin{equation*}
+  2^{-200}\sqrt{401} \sum_{j=0}^{\infty} 2^{-j/4}
+  = \frac{2^{-200}\sqrt{401}}{1 - 2^{-1/4}} < 10^{-58},
+\end{equation*}
+certifying~\eqref{eq:S-dyad}.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. All numerical constants,
+algebraic identities, and finite-dimensional experiments were verified by reproducible
+Python scripts; formal Lean~4 mechanization is pending, and no separate human peer review
+was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of
+his employment with Alphabet Inc. The views expressed are his own and do not necessarily
+reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
