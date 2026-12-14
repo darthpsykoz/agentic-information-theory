@@ -180,15 +180,8 @@ theorem ordinaryLaguerre_poisson_eq_angular {t y L : ℝ}
 
 /-- Szegő, `Orthogonal Polynomials`, 4th ed. (1975), equation (7.21.3),
 using the ordinary Laguerre normalization of equation (5.1.6) at α = 0.
-This published inequality is an explicit hypothesis where used. -/
+The inequality is proved in the Laguerre Szegő support module. -/
 def SzegoLaguerreBound : Prop :=
   ∀ (k : ℕ) (u : ℝ), 0 ≤ u → Real.exp (-u/2) * |ordinaryLaguerre k u| ≤ 1
-
-/-- The manuscript's form of the classical bound, conditional on Szegő (7.21.3). -/
-theorem ordinaryLaguerre_abs_le_exp (hSzego : SzegoLaguerreBound) (k : ℕ) {u : ℝ}
-    (hu : 0 ≤ u) : |ordinaryLaguerre k u| ≤ Real.exp (u/2) := by
-  have h := mul_le_mul_of_nonneg_left (hSzego k u hu) (Real.exp_pos (u/2)).le
-  rwa [← mul_assoc, ← Real.exp_add, show u/2 + -u/2 = 0 by ring, Real.exp_zero,
-    one_mul, mul_one] at h
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant

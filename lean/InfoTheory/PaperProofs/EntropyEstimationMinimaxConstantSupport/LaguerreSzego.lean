@@ -94,20 +94,11 @@ private theorem bargmann_exp_power_integrable (m : ℕ) (a : ℝ) :
         Real.exp (a^2/2) * (‖z‖^(2*0)*Real.exp (-(1/2*‖z‖^2)) +
           ‖z‖^(2*m)*Real.exp (-(1/2*‖z‖^2)))
       rw [Real.norm_of_nonneg (by positivity), mul_assoc, ← Real.exp_add]
-      simp only [mul_zero, pow_zero, one_mul, ← add_mul]
+      simp only [mul_zero, pow_zero, one_mul]
       calc
         _ ≤ (1+‖z‖^(2*m)) * Real.exp (a^2/2 + -(1/2*‖z‖^2)) :=
           mul_le_mul hp (Real.exp_le_exp.mpr he) (by positivity) (by positivity)
         _ = _ := by rw [Real.exp_add]; ring
-
-private theorem bargmannMonomial_integrable (p q : ℕ) :
-    Integrable (bargmannMonomial p q) (volume : Measure ℂ) := by
-  refine (bargmann_exp_power_integrable (p+q) 0).mono' ?_
-    (Filter.Eventually.of_forall fun z => ?_)
-  · exact Continuous.aestronglyMeasurable (by unfold bargmannMonomial; fun_prop)
-  · rw [bargmannMonomial, norm_mul, norm_mul, norm_pow, norm_pow, norm_star,
-      Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, ← pow_add, zero_mul,
-      Real.exp_zero, mul_one]
 
 private theorem bargmannMonomial_integral_diag (k : ℕ) :
     (∫ z, bargmannMonomial k k z) = (Real.pi * (k ! : ℝ) : ℝ) := by
@@ -321,10 +312,18 @@ theorem szegoLaguerreBound : SzegoLaguerreBound := by
     abs_of_nonneg (Real.exp_pos _).le, abs_of_nonneg Real.pi_pos.le,
     abs_of_nonneg (by positivity : 0 ≤ (k ! : ℝ)), one_mul] using h
 
+/-- Szegő’s bound in the manuscript’s unweighted form. -/
+theorem ordinaryLaguerre_abs_le_exp (k : ℕ) {u : ℝ}
+    (hu : 0 ≤ u) : |ordinaryLaguerre k u| ≤ Real.exp (u/2) := by
+  have h := mul_le_mul_of_nonneg_left (szegoLaguerreBound k u hu) (Real.exp_pos (u/2)).le
+  rwa [← mul_assoc, ← Real.exp_add, show u/2 + -u/2 = 0 by ring, Real.exp_zero,
+    one_mul, mul_one] at h
+
 run_cmd do
-  let axioms ← Lean.collectAxioms ``szegoLaguerreBound
-  let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
-  unless extra.isEmpty do
-    throwError "szegoLaguerreBound depends on disallowed axioms: {extra}"
+  for declaration in #[``szegoLaguerreBound, ``ordinaryLaguerre_abs_le_exp] do
+    let axioms ← Lean.collectAxioms declaration
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{declaration} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant

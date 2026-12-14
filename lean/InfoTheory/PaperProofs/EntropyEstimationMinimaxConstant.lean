@@ -13,6 +13,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreSzego
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreVariance
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreDiscrepancyTail
@@ -1433,7 +1434,7 @@ run_cmd do
       ``exists_positiveSpectralWitness_at_one, ``entropyApproximationConstant_pos,
       ``entropyUniformApproximationConstant_pos, ``entropyApproximationConstant_tendsto_uniform,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
-      ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp,
+      ``laguerrePoisson_unbiased, ``szegoLaguerreBound, ``ordinaryLaguerre_abs_le_exp,
       ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
       ``laguerreEntropyEstimator_normalized_variance, ``witness_poissonMixture_discrepancy,
       ``mixedPoissonMass_discrepancy_tail_log, ``mixedPoissonMass_negPrior_denominator,

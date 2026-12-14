@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreSzego
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Mul
@@ -359,21 +360,21 @@ private theorem laguerreWeightedOperator_iterate_uniform {H : ℝ → ℝ} (hH :
   rw [← hF.2 r t]
   exact (hM ⟨(r,t), ⟨hr,ht⟩, rfl⟩).trans (le_max_left _ _)
 
-private theorem laguerreWeight_laguerre_abs_le {L t : ℝ} (hSzego : SzegoLaguerreBound)
+private theorem laguerreWeight_laguerre_abs_le {L t : ℝ}
     (hL : 0 ≤ L) (ht : 0 ≤ t) (k : ℕ) :
     |laguerreWeight L t * ordinaryLaguerre k (L*t)| ≤ Real.exp (-(L*t)/2) := by
   have hw : 0 < laguerreWeight L t := Real.exp_pos _
   rw [abs_mul, abs_of_pos hw]
   calc
     _ ≤ laguerreWeight L t * Real.exp ((L*t)/2) :=
-      mul_le_mul_of_nonneg_left (ordinaryLaguerre_abs_le_exp hSzego k (mul_nonneg hL ht))
+      mul_le_mul_of_nonneg_left (ordinaryLaguerre_abs_le_exp k (mul_nonneg hL ht))
         (Real.exp_pos _).le
     _ = _ := by rw [laguerreWeight, ← Real.exp_add]; congr 1; ring
 
 /-- The uniform count-discrepancy bound for the two mixed-Poisson priors.
 This gives the stronger scale factor L in the prefactor before conversion
 to the printed fifth-power bound. -/
-theorem mixedPoissonMass_discrepancy_tail (σ : SignedMeasure ℝ≥0) (hSzego : SzegoLaguerreBound)
+theorem mixedPoissonMass_discrepancy_tail (σ : SignedMeasure ℝ≥0)
     {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) :
@@ -408,7 +409,7 @@ theorem mixedPoissonMass_discrepancy_tail (σ : SignedMeasure ℝ≥0) (hSzego :
     intro t ht
     rw [uIoc_of_le hbB] at ht
     rw [Real.norm_eq_abs, mul_right_comm, abs_mul]
-    have hp := laguerreWeight_laguerre_abs_le hSzego hL₀.le (hb.trans ht.1).le k
+    have hp := laguerreWeight_laguerre_abs_le hL₀.le (hb.trans ht.1).le k
     have hu : Real.exp (-(L*t)/2) ≤ Real.exp (-(L*b)/2) := by
       apply Real.exp_le_exp.mpr
       have := mul_le_mul_of_nonneg_left ht.1.le hL₀.le
@@ -434,7 +435,7 @@ theorem mixedPoissonMass_discrepancy_tail (σ : SignedMeasure ℝ≥0) (hSzego :
     _ = _ := by ring
 
 /-- The countwise inequality in Lemma 7 at the manuscript's scale L = log S. -/
-theorem mixedPoissonMass_discrepancy_tail_log (σ : SignedMeasure ℝ≥0) (hSzego : SzegoLaguerreBound)
+theorem mixedPoissonMass_discrepancy_tail_log (σ : SignedMeasure ℝ≥0)
     {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) :
@@ -443,7 +444,7 @@ theorem mixedPoissonMass_discrepancy_tail_log (σ : SignedMeasure ℝ≥0) (hSze
         |mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) (Real.log S) k -
           mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) (Real.log S) k| ≤
             C * (1+Real.log S)^5 * S^(-b/2) / (k+1 : ℝ)^4 := by
-  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hSzego hb hbB hgap hH
+  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hb hbB hgap hH
   refine ⟨C,hC,?_⟩
   intro common inst S hS hL k
   have haux : Real.log S ≤ (1+Real.log S)^5 := by
@@ -708,7 +709,7 @@ private theorem mixedPoissonMass_negPrior_denominator_pow (σ : SignedMeasure �
 /-- The manuscript's chi-square estimate, with the stronger log power 6
 from the weighted Laguerre proof. -/
 theorem mixedPoissonMass_chiSquare_bound (σ : SignedMeasure ℝ≥0)
-    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
+    {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η : ℝ≥0) (hη : 0 < η) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (c : ℝ≥0) {L : ℝ}, 1 ≤ L →
@@ -722,7 +723,7 @@ theorem mixedPoissonMass_chiSquare_bound (σ : SignedMeasure ℝ≥0)
   have hs : Summable (fun k : ℕ => 1 / (k+1 : ℝ)^3) := by
     have h := (Real.summable_one_div_nat_pow (p := 3)).mpr (by norm_num)
     simpa only [Nat.cast_add, Nat.cast_one] using (summable_nat_add_iff 1).mpr h
-  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hSzego hb hbB hgap hH
+  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hb hbB hgap hH
   have hZ : 0 ≤ Z := tsum_nonneg (fun _ => by positivity)
   refine ⟨(8*C^2/(η : ℝ))*Z, mul_nonneg (by positivity) hZ, ?_⟩
   intro c L hL common p q
@@ -906,7 +907,7 @@ theorem four_discreteMassTV_sq_le_chiSquare {α : Type*} {p q : α → ℝ}
 /-- The chi-square bound in its logarithmic asymptotic form, including the
 small-o estimate used for tensorization. -/
 theorem mixedPoissonMass_chiSquare_asymptotic (σ : SignedMeasure ℝ≥0)
-    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η c : ℝ≥0) (hη : 0 < η) :
     let common := η • entropyHeavyTail + c • Measure.dirac 0
@@ -915,7 +916,7 @@ theorem mixedPoissonMass_chiSquare_asymptotic (σ : SignedMeasure ℝ≥0)
       (mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) (Real.log S))
     (χ =O[atTop] fun S => (Real.log S)^14 * S^(-b)) ∧ (χ =o[atTop] fun S => S⁻¹) := by
   intro common χ
-  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ hSzego (zero_lt_one.trans hb) hbB
+  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ (zero_lt_one.trans hb) hbB
     hgap hH η hη
   have hbound' : ∀ᶠ S : ℝ in atTop, ‖χ S‖ ≤ D * ((Real.log S)^6 * S^(-b)) := by
     filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1, eventually_gt_atTop (0 : ℝ)]
@@ -947,7 +948,7 @@ set_option maxHeartbeats 700000 in
 /-- The product total variation tends to zero for the actual mixed Poisson
 priors in Lemma 7. The two priors are probability measures. -/
 theorem mixedPoissonMass_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
-    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η c : ℝ≥0) (hη : 0 < η) :
     let common := η • entropyHeavyTail + c • Measure.dirac 0
@@ -961,7 +962,7 @@ theorem mixedPoissonMass_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
   let p (S : ℝ) := mixedPoissonMass πp (Real.log S)
   let q (S : ℝ) := mixedPoissonMass πq (Real.log S)
   let χ (S : ℝ) := discreteChiSquare (p S) (q S)
-  have hχ := (mixedPoissonMass_chiSquare_asymptotic σ hSzego hb hbB hgap hH η c hη).2
+  have hχ := (mixedPoissonMass_chiSquare_asymptotic σ hb hbB hgap hH η c hη).2
   have hχ' : χ =o[atTop] (fun S : ℝ => S⁻¹) := hχ
   have hr : Tendsto (fun S : ℕ => (S : ℝ) * χ S) atTop (𝓝 0) := by
     have h := hχ'.tendsto_div_nhds_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
@@ -977,7 +978,7 @@ theorem mixedPoissonMass_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
   change Tendsto tv atTop (𝓝 0)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hExp
     (Filter.Eventually.of_forall fun _ => div_nonneg (tsum_nonneg fun _ => abs_nonneg _) (by positivity)) ?_
-  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ hSzego (zero_lt_one.trans hb) hbB
+  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ (zero_lt_one.trans hb) hbB
     hgap hH η hη
   filter_upwards [(Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 1]
     with S hL
@@ -1050,7 +1051,7 @@ theorem entropyWitnessPriors_probability (σ : SignedMeasure ℝ≥0)
 /-- The product-TV conclusion of Lemma 7 with the precise residual atom
 and with both probability-prior instances inferred from the witness budget. -/
 theorem entropyWitnessPriors_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
-    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
     (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
     (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η : ℝ≥0) (hη : 0 < η)
     (hbudget : σ.totalVariation.real univ + (η : ℝ) ≤ 1) :
@@ -1064,7 +1065,7 @@ theorem entropyWitnessPriors_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
   have hzero : poissonWitnessTransform σ 0 = 0 :=
     hgap 0 (fun h => lt_irrefl _ ((zero_lt_one.trans hb).trans_le (mem_Icc.mp h).1))
   have hprob := entropyWitnessPriors_probability σ hzero η hbudget
-  exact @mixedPoissonMass_product_tv_tendsto σ hSzego b B hb hbB hgap hH η _ hη hprob.1 hprob.2
+  exact @mixedPoissonMass_product_tv_tendsto σ b B hb hbB hgap hH η _ hη hprob.1 hprob.2
 
 run_cmd do
   for declaration in #[``ordinaryLaguerre_ode, ``laguerreWeightedOperator,

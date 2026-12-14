@@ -1,4 +1,4 @@
-import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreSzego
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Data.Nat.Choose.Sum
@@ -217,15 +217,15 @@ private theorem ordinaryLaguerre_abs_sub_one_small (k : ℕ) {u : ℝ} (hu : 0 �
       exact mul_le_mul_of_nonneg_left hsum (mul_nonneg (Nat.cast_nonneg k) hu)
 
 /-- The sharp two-scale bound used to integrate the Laguerre increment in
-the low-frequency estimator. The large-argument case uses the cited bound. -/
-theorem ordinaryLaguerre_abs_sub_one_le (hSzego : SzegoLaguerreBound) (k : ℕ) {u : ℝ}
+the low-frequency estimator. The large-argument case uses the proved Szegő bound. -/
+theorem ordinaryLaguerre_abs_sub_one_le (k : ℕ) {u : ℝ}
     (hu : 0 ≤ u) (hu₁ : u ≤ 1) :
     |ordinaryLaguerre k u - 1| ≤ 3 * min ((k : ℝ)*u) 1 := by
   by_cases hk : (k : ℝ)*u ≤ 1
   · rw [min_eq_left hk]
     exact ordinaryLaguerre_abs_sub_one_small k hu hk
   · rw [min_eq_right (le_of_not_ge hk)]
-    have hp := ordinaryLaguerre_abs_le_exp hSzego k hu
+    have hp := ordinaryLaguerre_abs_le_exp k hu
     have he : Real.exp (1/2) < 2 := by
       have h : Real.exp (1/2)^2 = Real.exp 1 := by
         rw [pow_two, ← Real.exp_add]
@@ -234,7 +234,7 @@ theorem ordinaryLaguerre_abs_sub_one_le (hSzego : SzegoLaguerreBound) (k : ℕ) 
     have hl := Real.exp_le_exp.mpr (show u/2 ≤ 1/2 by linarith)
     linarith [abs_sub (ordinaryLaguerre k u) (1 : ℝ), abs_one (α := ℝ)]
 
-private theorem laguerreQuotient_intervalBound (hSzego : SzegoLaguerreBound) {k : ℕ}
+private theorem laguerreQuotient_intervalBound {k : ℕ}
     (hk : 0 < k) :
     (∫ u in (0 : ℝ)..1, |(ordinaryLaguerre k u - 1)/u|) ≤
       3 * (1 + Real.log (k : ℝ)) := by
@@ -251,7 +251,7 @@ private theorem laguerreQuotient_intervalBound (hSzego : SzegoLaguerreBound) {k 
   have h₀ : (∫ u in (0 : ℝ)..a, f u) ≤ ∫ _ in (0 : ℝ)..a, (3 * (k : ℝ)) := by
     apply intervalIntegral.integral_mono_on_of_le_Ioo ha₀.le hl (intervalIntegrable_const)
     intro u hu
-    have habs := ordinaryLaguerre_abs_sub_one_le hSzego k hu.1.le (hu.2.le.trans ha₁)
+    have habs := ordinaryLaguerre_abs_sub_one_le k hu.1.le (hu.2.le.trans ha₁)
     have hle := habs.trans (mul_le_mul_of_nonneg_left (min_le_left ((k : ℝ)*u) (1 : ℝ)) (by norm_num))
     dsimp [f]
     rw [abs_div, abs_of_pos hu.1]
@@ -266,7 +266,7 @@ private theorem laguerreQuotient_intervalBound (hSzego : SzegoLaguerreBound) {k 
   have h₁ : (∫ u in a..1, f u) ≤ ∫ u in a..1, 3*u⁻¹ := by
     apply intervalIntegral.integral_mono_on_of_le_Ioo ha₁ hr hinv
     intro u hu
-    have habs := ordinaryLaguerre_abs_sub_one_le hSzego k (ha₀.trans hu.1).le hu.2.le
+    have habs := ordinaryLaguerre_abs_sub_one_le k (ha₀.trans hu.1).le hu.2.le
     have hle := habs.trans (mul_le_mul_of_nonneg_left (min_le_right ((k : ℝ)*u) (1 : ℝ)) (by norm_num))
     dsimp [f]
     rw [abs_div, abs_of_pos (ha₀.trans hu.1), ← div_eq_mul_inv]
@@ -281,7 +281,7 @@ private theorem laguerreQuotient_intervalBound (hSzego : SzegoLaguerreBound) {k 
 
 /-- Exact Lipschitz estimate printed for the single-step low-frequency
 estimator, with the logarithmic dependence on the count. -/
-theorem laguerreLowEstimator_succ_sub_abs_le (hSzego : SzegoLaguerreBound)
+theorem laguerreLowEstimator_succ_sub_abs_le
     {L : ℝ} (hL : 0 ≤ L) (k : ℕ) :
     |laguerreLowEstimator L (k+1) - laguerreLowEstimator L k| ≤
       6*L*Real.log ((k : ℝ)+3) := by
@@ -295,7 +295,7 @@ theorem laguerreLowEstimator_succ_sub_abs_le (hSzego : SzegoLaguerreBound)
       simp [ordinaryLaguerre]
       linarith
     · refine (intervalIntegral.abs_integral_le_integral_abs zero_le_one).trans
-        ((laguerreQuotient_intervalBound hSzego (Nat.pos_of_ne_zero hj₀)).trans ?_)
+        ((laguerreQuotient_intervalBound (Nat.pos_of_ne_zero hj₀)).trans ?_)
       have hlog : Real.log (j : ℝ) ≤ Real.log (k+1 : ℝ) :=
         Real.log_le_log (by exact_mod_cast Nat.pos_of_ne_zero hj₀)
           (by exact_mod_cast (Finset.mem_range.mp hj).le)
@@ -320,7 +320,7 @@ theorem laguerreLowEstimator_succ_sub_abs_le (hSzego : SzegoLaguerreBound)
       have h := mul_le_mul_of_nonneg_left hlog (show 0 ≤ 3*L by positivity)
       linarith
 
-private theorem laguerreLowEstimator_sub_abs_le (hSzego : SzegoLaguerreBound)
+private theorem laguerreLowEstimator_sub_abs_le
     {L : ℝ} (hL : 0 ≤ L) {j k : ℕ} (hjk : j ≤ k) :
     |laguerreLowEstimator L k - laguerreLowEstimator L j| ≤
       6*L*((k : ℝ)-j)*Real.log ((k : ℝ)+3) := by
@@ -334,7 +334,7 @@ private theorem laguerreLowEstimator_sub_abs_le (hSzego : SzegoLaguerreBound)
       _ ≤ |laguerreLowEstimator L (k+1) - laguerreLowEstimator L k| +
           |laguerreLowEstimator L k - laguerreLowEstimator L j| := abs_sub_le _ _ _
       _ ≤ 6*L*Real.log ((k : ℝ)+3) + 6*L*((k : ℝ)-j)*Real.log ((k : ℝ)+3) :=
-        add_le_add (laguerreLowEstimator_succ_sub_abs_le hSzego hL k) ih
+        add_le_add (laguerreLowEstimator_succ_sub_abs_le hL k) ih
       _ ≤ 6*L*Real.log ((↑(k+1) : ℝ)+3) +
           6*L*((k : ℝ)-j)*Real.log ((↑(k+1) : ℝ)+3) :=
         add_le_add (mul_le_mul_of_nonneg_left hlog (by positivity))
@@ -350,7 +350,7 @@ private theorem log_tangent_le {x a : ℝ} (hx : 0 < x) (ha : 0 < a) :
 
 /-- A pointwise second/fourth moment envelope centered at the integer part
 of the Poisson mean. The latter has distance at most one from the true mean. -/
-theorem laguerreLowEstimator_centered_square_le (hSzego : SzegoLaguerreBound)
+theorem laguerreLowEstimator_centered_square_le
     {L rate : ℝ} (hL : 0 ≤ L) (hRate : 0 ≤ rate) (n : ℕ) :
     (laguerreLowEstimator L n - laguerreLowEstimator L ⌊rate⌋₊)^2 ≤
       144 * L^2 * (((n : ℝ)-rate)^2 + rate) *
@@ -380,10 +380,10 @@ theorem laguerreLowEstimator_centered_square_le (hSzego : SzegoLaguerreBound)
       6*L*|(n : ℝ)-j| * Real.log (((max n j : ℕ) : ℝ)+3) := by
     rcases le_total j n with h | h
     · rw [max_eq_left h, abs_of_nonneg (show 0 ≤ (n : ℝ)-j from sub_nonneg.mpr (by exact_mod_cast h))]
-      exact laguerreLowEstimator_sub_abs_le hSzego hL h
+      exact laguerreLowEstimator_sub_abs_le hL h
     · rw [max_eq_right h, abs_sub_comm (laguerreLowEstimator L n),
         abs_sub_comm (n : ℝ), abs_of_nonneg (show 0 ≤ (j : ℝ)-n from sub_nonneg.mpr (by exact_mod_cast h))]
-      exact laguerreLowEstimator_sub_abs_le hSzego hL h
+      exact laguerreLowEstimator_sub_abs_le hL h
   have hlog₀ : 0 ≤ Real.log (((max n j : ℕ) : ℝ)+3) :=
     Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) (max n j)])
   have hdiff' := hdiff.trans (mul_le_mul (mul_le_mul_of_nonneg_left hdist (by positivity))
@@ -431,7 +431,7 @@ open ProbabilityTheory in
 /-- The low-frequency variance on the actual Poisson law. Bounding the
 mean-square error about the count at the integer part of the mean uses only
 the exact second and fourth central moments. -/
-private theorem laguerreLowEstimator_poisson (hSzego : SzegoLaguerreBound)
+private theorem laguerreLowEstimator_poisson
     {L : ℝ} (hL : 0 ≤ L) (rate : ℝ≥0) :
     MemLp (laguerreLowEstimator L) 2 (poissonMeasure rate) ∧
     variance (laguerreLowEstimator L) (poissonMeasure rate) ≤
@@ -446,7 +446,7 @@ private theorem laguerreLowEstimator_poisson (hSzego : SzegoLaguerreBound)
   let M (n : ℕ) := 144*L^2*(a*r n^2 + a*x + b*r n^4 + b*x*r n^2)
   have hx : 0 ≤ x := rate.coe_nonneg
   have hM (n : ℕ) : f n ^ 2 ≤ M n := by
-    have h := laguerreLowEstimator_centered_square_le hSzego hL hx n
+    have h := laguerreLowEstimator_centered_square_le hL hx n
     change f n^2 ≤ 144*L^2*(r n^2+x)*(a+(r n)^2/(x+3)^2) at h
     convert h using 1
     dsimp [M, b]
@@ -601,7 +601,7 @@ theorem laguerreEntropyEstimator_split {J : Type*} (terms : Finset J) (b t : J �
 
 /-- Exact uniform bound for the high-frequency term under Szegő's inequality. -/
 theorem laguerreHighEstimator_abs_le {J : Type*} (terms : Finset J) (b t : J → ℝ)
-    (hSzego : SzegoLaguerreBound) {L q : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
+    {L q : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
     (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q) (k : ℕ) :
     |laguerreHighEstimator terms L q b t k| ≤
       (L+∑ j ∈ terms, |b j|) * Real.exp (L*q/2) := by
@@ -609,7 +609,7 @@ theorem laguerreHighEstimator_abs_le {J : Type*} (terms : Finset J) (b t : J →
   let M := Real.exp (L*q/2)
   have ha : 0 < a := inv_pos.mpr hL
   have hb (u : ℝ) (hu₀ : 0 ≤ u) (hu₁ : u ≤ q) : |ordinaryLaguerre k (L*u)| ≤ M :=
-    (ordinaryLaguerre_abs_le_exp hSzego k (mul_nonneg hL.le hu₀)).trans
+    (ordinaryLaguerre_abs_le_exp k (mul_nonneg hL.le hu₀)).trans
       (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hu₁ hL.le) (by norm_num)))
   have hi : IntervalIntegrable (fun u : ℝ => (u^2)⁻¹) volume a q :=
     intervalIntegrable_inv_sq_pos ha hcut
@@ -719,13 +719,13 @@ private theorem variance_add_three_le {Ω : Type*} [MeasurableSpace Ω] {μ : Me
 
 open ProbabilityTheory in
 private theorem laguerreHighEstimator_poisson {J : Type*} (terms : Finset J) (b t : J → ℝ)
-    (hSzego : SzegoLaguerreBound) {L q : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
+    {L q : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
     (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q) (r : ℝ≥0) :
     MemLp (laguerreHighEstimator terms L q b t) 2 (poissonMeasure r) ∧
       variance (laguerreHighEstimator terms L q b t) (poissonMeasure r) ≤
         (L+∑ j ∈ terms, |b j|)^2 * Real.exp (L*q) := by
   let K := (L+∑ j ∈ terms, |b j|) * Real.exp (L*q/2)
-  have hb k := laguerreHighEstimator_abs_le terms b t hSzego hL hcut hfreq k
+  have hb k := laguerreHighEstimator_abs_le terms b t hL hcut hfreq k
   have hm : MemLp (laguerreHighEstimator terms L q b t) 2 (poissonMeasure r) :=
     MemLp.of_bound (.of_discrete) K (Filter.Eventually.of_forall hb)
   refine ⟨hm, (variance_le_expectation_sq (.of_discrete)).trans ?_⟩
@@ -745,14 +745,14 @@ open ProbabilityTheory in
 /-- Single-symbol variance estimate for the actual estimator. Its terms retain
 the separate frequency and Poisson intensity factors from the variance proof. -/
 theorem laguerreEntropyEstimator_poisson_variance {J : Type*} (terms : Finset J) (b t : J → ℝ)
-    (hSzego : SzegoLaguerreBound) {L q c : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
+    {L q c : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
     (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q) (r : ℝ≥0) :
     variance (laguerreEntropyEstimator terms L q c b t) (poissonMeasure r) ≤
       3*(144*L^2*(r : ℝ)*(2*Real.log ((r : ℝ)+3)^2+4) +
         (L+∑ j ∈ terms, |b j|)^2 * Real.exp (L*q) +
         L^2*(Real.log L-c)^2*(r : ℝ)) := by
-  obtain ⟨hD, vD⟩ := laguerreLowEstimator_poisson hSzego hL.le r
-  obtain ⟨hU, vU⟩ := laguerreHighEstimator_poisson terms b t hSzego hL hcut hfreq r
+  obtain ⟨hD, vD⟩ := laguerreLowEstimator_poisson hL.le r
+  obtain ⟨hU, vU⟩ := laguerreHighEstimator_poisson terms b t hL hcut hfreq r
   obtain ⟨hA, vA⟩ := laguerreAffineEstimator_poisson L c r
   have he : laguerreEntropyEstimator terms L q c b t = fun k =>
       laguerreLowEstimator L k + laguerreHighEstimator terms L q b t k +
@@ -766,7 +766,7 @@ open ProbabilityTheory in
 Poisson count law. The vector of weights represents the printed simplex
 using nonnegative coordinates summing to one. -/
 theorem laguerreEntropyEstimator_normalized_variance {J : Type*} (terms : Finset J)
-    (b t : J → ℝ) (hSzego : SzegoLaguerreBound)
+    (b t : J → ℝ)
     {S : ℕ} {m : ℝ≥0} {q c : ℝ} (hq₀ : 0 < q) (hq₁ : q < 1)
     (hS : Real.exp (1/q) ≤ (S : ℝ)) (hm : (m : ℝ) ≤ (S : ℝ)^2)
     (P : Fin S → ℝ≥0) (hP : ∑ i, P i = 1)
@@ -825,7 +825,7 @@ theorem laguerreEntropyEstimator_normalized_variance {J : Type*} (terms : Finset
       calc
         _ ≤ 144*L^2*r*(22*L^2) := mul_le_mul_of_nonneg_left h (by positivity)
         _ = _ := by ring
-    refine (laguerreEntropyEstimator_poisson_variance terms b t hSzego hL₀ hcut hfreq (m*P i)).trans ?_
+    refine (laguerreEntropyEstimator_poisson_variance terms b t hL₀ hcut hfreq (m*P i)).trans ?_
     apply mul_le_mul_of_nonneg_left _ (by norm_num)
     change 144*L^2*r*(2*Real.log (r+3)^2+4) + (L+B)^2*Real.exp (L*q) +
       L^2*(Real.log L-c)^2*r ≤ _
