@@ -38,15 +38,21 @@ tags: [zero-error, communication-complexity, log-rank-conjecture, rectangle-samp
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Proposition 1 (Rectangle--$\mathrm{SBP}$ equivalence & pullback monotonicity) | Pending (`lean/InfoTheory/PaperProofs/`) | `NONE` |
-| Proposition 2 (Signed rectangle rank to total $(2u, u, u+1)$ encoding) | Pending (`lean/InfoTheory/PaperProofs/`) | `NONE` |
-| Theorem 1 (Exact $C_b, C_a$, explicit constants, universal dominance) | Pending (`lean/InfoTheory/PaperProofs/`); finite checks in `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` | `NONE` |
+| Proposition 1 (Rectangle--$\mathrm{SBP}$ equivalence & pullback monotonicity) | `InfoTheory.PaperProofs.TwoIntersectionRectangleSamplers.rectangle_sbp_equivalence` and `rectangleCost_pullback` | `MATCH` |
+| Proposition 2 (Signed rectangle rank to total $(2u, u, u+1)$ encoding) | `InfoTheory.PaperProofs.TwoIntersectionRectangleSamplers.signed_rectangle_total_encoding` | `MATCH` |
+| Theorem 1 (Exact $C_b, C_a$, explicit constants, universal dominance) | `InfoTheory.PaperProofs.TwoIntersectionRectangleSamplers.upper_layer_explicit` proves the entire explicit upper bound on $C_b$, with `coordinateSampler_acceptance` for the exact inclusion law. The $C_a$ construction, lower bounds, and dominance remain open in Lean. | `WEAKER` |
 | Theorem 2 (Continuous $[0,1]^d$ threshold $D(M)$ bound & $a = 0$ saving) | Pending (`lean/InfoTheory/PaperProofs/`); finite checks in `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` | `NONE` |
 | Corollary 1 (Recovery of $D(M) = O(\log(\operatorname{rank}_+(M)+2)\log(r+2))$) | Pending (`lean/InfoTheory/PaperProofs/`) | `NONE` |
 | Lemma 1 (Minority-density rank cleanup) | Pending (`lean/InfoTheory/PaperProofs/`); random trials in `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` | `NONE` |
 | Lemma 2 (Hereditary monochromatic rectangles via continuous sampling) | Pending (`lean/InfoTheory/PaperProofs/`); finite check in `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` | `NONE` |
-| Theorem 3 (Total vs. promise-independent separation & $\mathrm{IP}_m$ $\log_2 u + \Theta(1)$ bounds) | Pending (`lean/InfoTheory/PaperProofs/`); finite check in `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` | `NONE` |
+| Theorem 3 (Total vs. promise-independent separation & $\mathrm{IP}_m$ $\log_2 u + \Theta(1)$ bounds) | `InfoTheory.PaperProofs.TwoIntersectionRectangleSamplers.total_intersection_rank` proves the exact rank bounds in part (a). The tailored separation and weighted inner-product bounds remain open in Lean. | `WEAKER` |
 | Proposition 3 (Appendix A: Nisan--Wigderson hereditary rectangle reduction) | Pending (`lean/InfoTheory/PaperProofs/`) | `NONE` |
+
+### Lean verification pass
+
+- Proposition 1 uses actual two-party binary protocol trees and probability laws on public seeds. Finite inputs and bounded depth give finitely many deterministic trees. Each accepting transcript determines a rectangle. Sampling a uniform transcript scales the original acceptance probability by $2^{-c}$. The reverse conversion uses two exchanged membership bits.
+- Proposition 2 uses the indicated positive and negative rectangle families and returns finite sets on exactly $2u$ coordinates representing every Boolean matrix entry.
+- The checked clauses of Theorem 1 are the independent-coordinate inclusion probability and every inequality in the displayed explicit bound on $C_b$. The checked clauses of Theorem 3 are the rank bound $d+1$ and its improvement to $d$ at $a=0$.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -93,11 +99,11 @@ tags: [zero-error, communication-complexity, log-rank-conjecture, rectangle-samp
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Lean 4 formalization pending (blocking for `t-it-ready`):** No numbered result in `main.tex` has a kernel-verified Lean 4 proof yet (`NONE` across the Paper-to-Lean map). Per `paper/MANUSCRIPT_STANDARDS.md` §1.6, the paper must remain at `editorial_status: major-update` until Lean 4 formalization is completed.
+- **Lean 4 formalization pending (blocking for `t-it-ready`):** The map records complete proofs of Propositions 1 and 2 and clauses of Theorems 1 and 3. The remaining proofs block promotion under `paper/MANUSCRIPT_STANDARDS.md` §1.6.
 - **Archived verification script gap (blocking for `t-it-ready`):** `attempts/log-rank-conjecture/code/verify_log_rank_audit.py` reproduces Tests 1--4 and the unweighted $\mathrm{IP}_m$ checks, but does not yet contain the exhaustive $m = 3, 4$ weighted ($\lambda = 4/3$) Lindsey optimization or the Tables II--III outward-rounding generator.
 - **External lower-bound input:** The lower bounds in Theorem 1 depend on Göös--Watson (2016, Cor. 1.2 & Sec. 1.4), $\mathrm{SBP}(\mathrm{UDISJ}_n) = \Omega(n)$. In any future Lean formalization, this published theorem can either be formalized from Razborov's distributional bound or taken as an explicit hypothesis in Theorem 1's lower-bound statement.
 
 ## Concrete Next Steps
 
-1. Formalize Propositions 1--3, Lemmas 1--2, Theorems 1--3, and Corollary 1 in `lean/InfoTheory/PaperProofs/TwoIntersectionSamplers.lean` with full `lake build`, `leanchecker`, and standard-axiom verification.
+1. Formalize Proposition 3, Lemmas 1–2, Theorem 2, Corollary 1, and the remaining clauses of Theorems 1 and 3 in `lean/InfoTheory/PaperProofs/TwoIntersectionRectangleSamplers.lean` with full `lake build`, `leanchecker`, and standard-axiom verification.
 2. Add the exhaustive $m = 3, 4$ weighted ($\lambda = 4/3$) Lindsey check and the Tables II--III outward-rounding generator to the archived Python verification script before promotion to `t-it-ready`.
