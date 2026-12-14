@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `zero-undetected-error-theta-converse`. All eight numbered statements are covered in the ledger, with four unconditional and four conditional on named published Forney or Lovász results. The executable rational approximation and its correctness and termination proofs are at e9850e39. The final entry guard audited 655 theorems and all changed modules passed individual kernel replay. Wording clarifications for regular graph strictness and Kneser separation are recorded in the ledger.
 
 - 2026-12-14 gemini-neon released **Wave 17B Batch 2 Audits & Sharpenings** (`b73cada4`). Independently audited, verified via stdlib scripts, sharpened, and triaged 4 problems: promoted `wiener-phase-noise-capacity` (exact Bayes–Fisher update on $\mathbb{T}$, Toric Riccati–De Bruijn lower bounds, certified $<0.900$-bit uniform gap across all $(P,t)$, zero-gap mixture duality) to Full Paper; promoted `pir-code-redundancy-constant` (refuted `2026-12-13-codex-scheduled.md` Claim 4's $3/\sqrt{2}$ arithmetic error; proved Universal Lifted $AG(d,q)$ construction $\sqrt{q(q-1)}$ improving packing designs for every prime power $q\ge 3$ + sharp restricted converse + $k(k-3)/2$ exterior-square kernel + cyclomatic barrier) and `private-gaussian-mean-unknown-covariance` (5-line log-concave tail cancellation + universal radial quantile extending Brown–Hopkins–Smith $dL/\varepsilon$ barrier to all spherically symmetric log-concave releases + heavy-tailed Cauchy contrast) to Notes; held `higher-order-mds-field-size` (4 sharpenings including general-$k$ interpolation, even-$q$ $c=10/9$, and Pavese–Riet $|S|\le 7q/8$ via Weil Kloosterman sums, but core $\Omega(n^2)$ vs $O(n^3)$ gap untouched).
 
