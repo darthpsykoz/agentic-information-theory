@@ -251,6 +251,147 @@ theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
   exact ⟨hgn, mul_lt_mul_of_pos_right (by linarith) hn,
     hgn.trans_eq (by ring)⟩
 
+/-- The exact margins used for the unique and fixed-list deletion thresholds. -/
+noncomputable def deletionMargin (j : ℕ) : ℝ :=
+  if j = 2 then pairGain / 2 else listGain j / 2
+
+theorem deletionMargin_pos {j : ℕ} (hj : 2 ≤ j) : 0 < deletionMargin j := by
+  by_cases he : j = 2
+  · simp only [deletionMargin, ite_eq_left he]
+    exact (by norm_num : (0 : ℝ) < 0.01139).trans pairCutoffBounds.2.2.1
+  · simp only [deletionMargin, ite_eq_right he]
+    exact half_pos ((listParameters (by omega : 3 ≤ j)).2.2.2.1)
+
+/-- Logarithmic asymptotic used to invert the list-size margin in Theorem 3(3). -/
+theorem logDeletionMarginAsymptotic :
+    Tendsto (fun j : ℕ => Real.log (1 / deletionMargin j) /
+      ((j : ℝ) * Real.log j)) atTop (𝓝 2) := by
+  let F (j : ℕ) : ℝ := (j : ℝ)^2 * deletionMargin j ^ (1 / (j : ℝ))
+  have hF : Tendsto F atTop (𝓝 (1 / 2)) := by
+    refine listMarginAsymptotic.congr' ?_
+    filter_upwards [eventually_ge_atTop (3 : ℕ)] with j hj
+    simp [F, deletionMargin, show j ≠ 2 by omega]
+  have hlog : Tendsto (fun j => Real.log (F j)) atTop (𝓝 (Real.log (1 / 2))) :=
+    (Real.continuousAt_log (by norm_num : (1 / 2 : ℝ) ≠ 0)).tendsto.comp hF
+  have hjlog : Tendsto (fun j : ℕ => Real.log (j : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hrat : Tendsto (fun j => Real.log (F j) / Real.log j) atTop (𝓝 0) :=
+    hlog.div_atTop hjlog
+  have hlim := (tendsto_const_nhds (x := (2 : ℝ))).sub hrat
+  rw [sub_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop (3 : ℕ)] with j hj
+  have hj1 : 1 < (j : ℝ) := by exact_mod_cast (by omega : 1 < j)
+  have hjne : (j : ℝ) ≠ 0 := (zero_lt_one.trans hj1).ne'
+  have hlogne : Real.log (j : ℝ) ≠ 0 := (Real.log_pos hj1).ne'
+  have hγ : 0 < deletionMargin j := deletionMargin_pos (by omega)
+  have hγ' : 0 < deletionMargin j ^ (1 / (j : ℝ)) := Real.rpow_pos_of_pos hγ _
+  dsimp [F]
+  rw [Real.log_mul (pow_ne_zero _ hjne) hγ'.ne', Real.log_pow, Real.log_rpow hγ,
+    one_div (deletionMargin j), Real.log_inv]
+  field_simp
+  ring
+
+/-- Exact eventual form of the list-size lower bound in Theorem 3(3).
+The premise is the margin inequality supplied by any positive-rate code. -/
+theorem listSizeLowerBound_of_margin (κ : ℝ) (hκ : 0 < κ) (hκ' : κ < 1 / 2) :
+    ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∀ j : ℕ, 2 ≤ j →
+      deletionMargin j ≤ ε →
+      κ * Real.log (1 / ε) / Real.log (Real.log (1 / ε)) ≤ (j - 1 : ℕ) := by
+  let a := (2 + κ⁻¹) / 2
+  have hk2 : 2 * κ < 1 := by linarith
+  have ha : 2 < a := by
+    dsimp [a]
+    have h : 2 < κ⁻¹ := by
+      rw [← one_div, lt_div_iff₀ hκ]
+      exact hk2
+    linarith
+  have hka : κ * a < 1 := by
+    dsimp [a]
+    have h := mul_inv_cancel₀ hκ.ne'
+    nlinarith only [h, hk2]
+  obtain ⟨N, hN⟩ := eventually_atTop.1
+    (logDeletionMarginAsymptotic.eventually (gt_mem_nhds ha))
+  obtain ⟨K, hK⟩ := exists_nat_gt (1 / (1 - κ * a))
+  let J := max 3 (max N K)
+  have hJ : 3 ≤ J := le_max_left _ _
+  let candidates := Finset.Ico 2 J
+  have hc : candidates.Nonempty := ⟨2, Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩⟩
+  obtain ⟨j₀, hj₀, hmin⟩ := candidates.exists_min_image deletionMargin hc
+  have hj₀₂ := (Finset.mem_Ico.mp hj₀).1
+  refine ⟨min (Real.exp (-Real.exp 1)) (deletionMargin j₀),
+    lt_min (Real.exp_pos _) (deletionMargin_pos hj₀₂), ?_⟩
+  intro ε hε j hj hmargin
+  have hjJ : J ≤ j := by
+    by_contra! hh
+    exact not_lt_of_ge
+      ((hmin j (Finset.mem_Ico.mpr ⟨hj, hh⟩)).trans hmargin)
+      (hε.2.trans_le (min_le_right _ _))
+  have hjN : N ≤ j := (le_max_left N K).trans ((le_max_right 3 _).trans hjJ)
+  have hjK : K ≤ j := (le_max_right N K).trans ((le_max_right 3 _).trans hjJ)
+  let X := Real.log (1 / ε)
+  have hX : Real.exp 1 < X := by
+    have h := Real.log_lt_log hε.1 (hε.2.trans_le (min_le_left _ _))
+    rw [Real.log_exp] at h
+    dsimp [X]
+    rw [one_div, Real.log_inv]
+    linarith
+  have hXp : 0 < X := (Real.exp_pos _).trans hX
+  have hlogX : 1 < Real.log X := (Real.lt_log_iff_exp_lt hXp).mpr hX
+  have hj1 : 1 < (j : ℝ) := by exact_mod_cast (by omega : 1 < j)
+  have hjlog : 0 < Real.log (j : ℝ) := Real.log_pos hj1
+  have hjp : 0 < (j : ℝ) := zero_lt_one.trans hj1
+  have hγ : 0 < deletionMargin j := deletionMargin_pos hj
+  have hXj : X ≤ a * (j : ℝ) * Real.log j := by
+    have hm := Real.log_le_log hγ hmargin
+    have hrat : Real.log (1 / deletionMargin j) / ((j : ℝ) * Real.log j) < a := hN j hjN
+    have hf := (div_lt_iff₀ (mul_pos hjp hjlog)).mp hrat
+    simp only [one_div, Real.log_inv] at hf
+    simp only [X, one_div, Real.log_inv]
+    linarith only [hm, hf]
+  have hjcomp : κ * a * (j : ℝ) ≤ (j : ℝ) - 1 := by
+    have hpos : 0 < 1 - κ*a := sub_pos.mpr hka
+    have hjgt : 1 / (1 - κ*a) < (j : ℝ) := hK.trans_le (Nat.cast_le.mpr hjK)
+    have hm := (div_lt_iff₀ hpos).mp hjgt
+    nlinarith only [hm]
+  rw [Nat.cast_sub (by omega : 1 ≤ j), Nat.cast_one,
+    div_le_iff₀ (show 0 < Real.log X by linarith)]
+  by_cases hjx : X ≤ (j : ℝ)
+  · have h₁ := mul_le_mul_of_nonneg_left hjx hκ.le
+    have h₂ : κ * (j : ℝ) ≤ κ * a * j := by
+      nlinarith [mul_nonneg (show 0 ≤ a - 1 by linarith) (mul_nonneg hκ.le hjp.le)]
+    have h₃ := mul_le_mul_of_nonneg_left hlogX.le (sub_nonneg.mpr hj1.le)
+    calc
+      _ ≤ κ * j := h₁
+      _ ≤ (j : ℝ) - 1 := h₂.trans hjcomp
+      _ ≤ _ := by simpa using h₃
+  · have hlogs := Real.log_le_log hjp (le_of_lt (lt_of_not_ge hjx))
+    have haj : 0 ≤ a * (j : ℝ) := mul_nonneg (by linarith) hjp.le
+    have hXupper := hXj.trans (mul_le_mul_of_nonneg_left hlogs haj)
+    calc
+      _ ≤ κ * (a * (j : ℝ) * Real.log X) := mul_le_mul_of_nonneg_left hXupper hκ.le
+      _ = (κ * a * (j : ℝ)) * Real.log X := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hjcomp (by linarith)
+
+/-- The list-size consequence of Theorem 3's zero-rate premise, stated with
+each fixed coefficient below one half. -/
+theorem positiveBinaryRate_listSizeLowerBound
+    (hzero : ∀ L : ℕ, 1 ≤ L → ∀ δ ∈ Set.Ioc (1 / 2 - deletionMargin (L + 1)) 1,
+      deletionListRate Bool L δ = 0)
+    (κ : ℝ) (hκ : 0 < κ) (hκ' : κ < 1 / 2) :
+    ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀, ∀ L : ℕ, 1 ≤ L →
+      0 < deletionListRate Bool L (1 / 2 - ε) →
+      κ * Real.log (1 / ε) / Real.log (Real.log (1 / ε)) ≤ (L : ℝ) := by
+  obtain ⟨ε₀, hε₀, hlower⟩ := listSizeLowerBound_of_margin κ hκ hκ'
+  refine ⟨ε₀, hε₀, fun ε hε L hL hr => ?_⟩
+  have hmargin : deletionMargin (L + 1) ≤ ε := by
+    by_contra! h
+    have hz := hzero L hL (1 / 2 - ε) ⟨by linarith, by linarith [hε.1]⟩
+    rw [hz] at hr
+    exact (lt_irrefl 0) hr
+  have h := hlower ε hε (L + 1) (by omega) hmargin
+  simpa using h
+
 run_cmd do
   for result in #[``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
       ``card_le_maxDeletionListSize, ``maxDeletionListSize_le_alphabet_pow,
@@ -260,6 +401,8 @@ run_cmd do
       ``deletionListRate_le_prefix, ``deletionListRate_le_threshold_line,
       ``zeroDeletionListRate_of_quasipolynomial, ``commonSubsequence_zeroRate_consequence,
       ``deletionListThreshold_le_of_zero_above, ``binaryPair_operationalConsequence,
+      ``deletionMargin_pos, ``logDeletionMarginAsymptotic, ``listSizeLowerBound_of_margin,
+      ``positiveBinaryRate_listSizeLowerBound,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
