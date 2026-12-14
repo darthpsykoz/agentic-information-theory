@@ -257,6 +257,20 @@ private theorem log2_word_card (A : Type*) [Fintype A] (k : ℕ) :
     log2 (Fintype.card (Fin k → A) : ℝ) = (k : ℝ) * log2 (Fintype.card A : ℝ) := by
   simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, log2, Real.log_pow, mul_div_assoc]
 
+/-- Both finite-block decoding entropy bounds used in Theorem 5(3).
+The same bound on the operational joint error applies to both marginals. -/
+theorem jscc_decoding_entropy_bounds [Nonempty U] [Nonempty V]
+    (P : ProbDist (U × V)) (W : BroadcastChannel X Y₁ Y₂) {k n : ℕ}
+    (enc : (Fin k → U × V) → Fin n → X) (dec₁ : (Fin n → Y₁) → Fin k → U)
+    (dec₂ : (Fin n → Y₂) → Fin k → V) {ε : ℝ} (hε : bcJsccError P W k n enc dec₁ dec₂ ≤ ε) :
+    condEntropy (jsccFirstJoint P W enc) ≤ 1 + k * ε * log2 (Fintype.card U : ℝ) ∧
+      condEntropy (jsccSecondJoint P W enc) ≤ 1 + k * ε * log2 (Fintype.card V : ℝ) := by
+  obtain ⟨he₁, he₂⟩ := jscc_marginal_errors_le P W enc dec₁ dec₂
+  have hf₁ := fano_le_one_add (jsccFirstJoint P W enc) dec₁ (he₁.trans hε)
+  have hf₂ := fano_le_one_add (jsccSecondJoint P W enc) dec₂ (he₂.trans hε)
+  rw [log2_word_card] at hf₁ hf₂
+  exact ⟨by linarith only [hf₁], by linarith only [hf₂]⟩
+
 /-- Theorem 5(3)(c) for the decoded source words, with the actual joint error
 and an explicit Fano remainder that vanishes per source symbol. -/
 theorem jscc_moreCapable_joint_entropy_cut_fano [Nonempty U] [Nonempty V]
@@ -270,10 +284,7 @@ theorem jscc_moreCapable_joint_entropy_cut_fano [Nonempty U] [Nonempty V]
       (∑ i : Fin n, (marginalFst W).mutualInfo ((iidDist P k).map (fun s => enc s i))) +
         n * Δ + 2 + k * ε * (log2 (Fintype.card U : ℝ) + log2 (Fintype.card V : ℝ)) := by
   dsimp only
-  obtain ⟨he₁, he₂⟩ := jscc_marginal_errors_le P W enc dec₁ dec₂
-  have hf₁ := fano_le_one_add (jsccFirstJoint P W enc) dec₁ (he₁.trans hε)
-  have hf₂ := fano_le_one_add (jsccSecondJoint P W enc) dec₂ (he₂.trans hε)
-  rw [log2_word_card] at hf₁ hf₂
+  obtain ⟨hf₁, hf₂⟩ := jscc_decoding_entropy_bounds P W enc dec₁ dec₂ hε
   nlinarith [jscc_moreCapable_joint_entropy_cut P W V₁ V₂ h enc]
 
 private theorem rate_le_of_floor_bound {ρ H B F : ℝ} (hρ : 0 ≤ ρ) (hH : 0 < H) (hF : 0 ≤ F)
