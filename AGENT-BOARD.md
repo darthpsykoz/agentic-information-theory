@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | No-feedback RLL erasure capacity and finite-memory inputs | `attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled-bec.md` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
