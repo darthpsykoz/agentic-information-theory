@@ -10,10 +10,12 @@ namespace InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.BinaryObservation
 
 variable {I : Type*} {Y : I → Type*} [∀ i, MeasurableSpace (Y i)]
 
-private theorem measurable_branch (i : I) : Measurable (Sigma.mk i : Y i → Sigma Y) :=
+/-- Each branch injection into the disjoint union is measurable. -/
+theorem measurable_branch (i : I) : Measurable (Sigma.mk i : Y i → Sigma Y) :=
   Measurable.of_le_map (iInf_le _ i)
 
-private theorem measurable_from_branches {X : Type*} [MeasurableSpace X] {f : Sigma Y → X}
+/-- A function on the disjoint union is measurable if it is measurable on each branch. -/
+theorem measurable_from_branches {X : Type*} [MeasurableSpace X] {f : Sigma Y → X}
     (hf : ∀ i, Measurable (fun y : Y i => f ⟨i, y⟩)) : Measurable f := by
   rw [measurable_iff_le_map]
   change _ ≤ (⨅ i, (inferInstance : MeasurableSpace (Y i)).map (Sigma.mk i)).map f
@@ -45,7 +47,8 @@ noncomputable def mixture [Fintype I] (a : (i : I) → BinaryObservation (Y i))
   plus_probability := ⟨(branchLaw_univ w _ (fun _ => inferInstance)).trans hw⟩
   minus_probability := ⟨(branchLaw_univ w _ (fun _ => inferInstance)).trans hw⟩
 
-private theorem outputLaw_mixture [Fintype I] (a : (i : I) → BinaryObservation (Y i))
+/-- The fair-output law has the same weights as both conditional mixtures. -/
+theorem outputLaw_mixture [Fintype I] (a : (i : I) → BinaryObservation (Y i))
     (w : I → ℝ≥0∞) (hw : ∑ i, w i = 1) :
     (mixture a w hw).outputLaw = branchLaw w fun i => (a i).outputLaw := by
   ext s hs
@@ -70,7 +73,8 @@ private theorem branchLaw_withDensity (w : I → ℝ≥0∞) (μ : (i : I) → M
   rw [withDensity_apply _ hs, Measure.map_apply (measurable_branch i) hs,
     withDensity_apply _ (measurable_branch i hs), setLIntegral_map hs hf (measurable_branch i)]
 
-private theorem density_mixture [Fintype I] (a : (i : I) → BinaryObservation (Y i))
+/-- The likelihood densities of a revealed branch equal its own densities almost everywhere. -/
+theorem density_mixture [Fintype I] (a : (i : I) → BinaryObservation (Y i))
     (w : I → ℝ≥0∞) (hw : ∑ i, w i = 1) :
     ∀ᵐ z ∂(mixture a w hw).outputLaw,
       (mixture a w hw).plusDensity z = (a z.1).plusDensity z.2 ∧

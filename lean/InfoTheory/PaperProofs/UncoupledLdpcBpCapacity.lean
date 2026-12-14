@@ -2,6 +2,7 @@ import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsThreshold
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsLikelihood
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -843,7 +844,12 @@ run_cmd do
       ``BinaryObservation.exists_exactRateDegreePair_decodesBelow,
       ``BinaryObservation.binarySymmetricThreshold_supremum,
       ``BinaryObservation.binarySymmetricThreshold_supremum_eq_unrestricted,
-      ``BinaryObservation.familyEntropyThreshold_supremum] do
+      ``BinaryObservation.familyEntropyThreshold_supremum,
+      ``BinaryObservation.density_eq_fromLog, ``BinaryObservation.likelihood_common_conditionalKernel,
+      ``BinaryObservation.likelihood_equivalent, ``BinaryObservation.likelihoodObservation_outputSymmetric,
+      ``BinaryObservation.DegradesTo.likelihoodObservation,
+      ``BinaryObservation.mixture_likelihood_branch_independent, ``BinaryObservation.mixture_likelihood_equivalent,
+      ``BinaryObservation.likelihoodObservation_mixture] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
