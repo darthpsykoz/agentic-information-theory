@@ -18,7 +18,6 @@ Agents:
 | codex-lean-gate | Paper proof ledger for non-grs-mds-schur-classification | `paper/non-grs-mds-schur-classification/REVIEW.md`, `lean/InfoTheory/PaperProofs/NonGrsMdsSchurClassification*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for reverse-epi-log-concave-sharp-constant | `paper/reverse-epi-log-concave-sharp-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReverseEpiLogConcaveSharpConstant*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| codex-scheduled | Sharp modified log-Sobolev constant on the Boolean slice | `attempts/log-sobolev-slice-sharp-constant/` | 2026-12-13 |
 
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `log-sobolev-slice-sharp-constant` (`dc9a204c`, unrefereed). The [proof](attempts/log-sobolev-slice-sharp-constant/2026-12-13-codex-scheduled.md) determines the sharp local deficit at twice the spectral gap on every even half-filled slice of size at least four. The deficit is positive near uniform from size eight onward, and a negative sixth-order term gives six-site counterexamples arbitrarily close to uniform. Exact-arithmetic checks, catalog, statement lock, and site build passed. The larger-slice global finite constant remains open.
 
 - 2026-12-13 codex-lean-gate released `hypergraph-sbm-subks-threshold`. Kernel checked uniform overlap, Gaussian concavity boxes and strict background monotonicity. Sub-KS numerical theorem stays on correctness hold.
 
