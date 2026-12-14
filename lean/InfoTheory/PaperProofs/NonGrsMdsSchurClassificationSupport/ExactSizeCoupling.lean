@@ -286,6 +286,72 @@ theorem exists_exactSize_triple_cover_ratio (cited : CitedKaasBuhrmanBinomialMed
   exists_exactSize_triple_cover A hmn p (binomial_ratio_le_quota cited A.card m hm hmn p hp)
     hT hbound
 
+/-- Greedy removal yields disjoint representations whenever every remaining set
+of sufficient size has a restricted triple for the target. -/
+theorem exists_disjoint_triples_of_dense_cover (A : Finset G) (B L : ℕ) (t : G)
+    (hroom : ∀ j < L, B + 3*j < A.card)
+    (hcover : ∀ S : Finset G, S ⊆ A → B < S.card → t ∈ restrictedTripleSums S) :
+    ∃ T : Fin L → Finset G,
+      (∀ l, T l ⊆ A ∧ (T l).card = 3 ∧ ∑ x ∈ T l, x = t) ∧
+      Pairwise fun j l => Disjoint (T j) (T l) := by
+  induction L with
+  | zero =>
+      exact ⟨Fin.elim0, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
+  | succ L ih =>
+      obtain ⟨T, hT, hd⟩ := ih (fun j hj => hroom j (Nat.lt_succ_of_lt hj))
+      let used := Finset.univ.biUnion T
+      have hu : used ⊆ A := by
+        intro x hx
+        obtain ⟨l, _, hx⟩ := Finset.mem_biUnion.mp hx
+        exact (hT l).1 hx
+      have hucard : used.card = 3*L := by
+        rw [show used = Finset.univ.biUnion T from rfl,
+          Finset.card_biUnion (fun _ _ _ _ h => hd h)]
+        simp [fun l => (hT l).2.1, mul_comm]
+      have hleft : B < (A \ used).card := by
+        rw [Finset.card_sdiff_of_subset hu, hucard]
+        have h := hroom L (Nat.lt_succ_self L)
+        omega
+      obtain ⟨S, hS, hcardS, hsumS⟩ := hcover (A \ used) Finset.sdiff_subset hleft
+      have hdis (i : Fin L) : Disjoint (T i) S := by
+        apply Finset.disjoint_left.mpr
+        intro x hx hxS
+        exact (Finset.mem_sdiff.mp (hS hxS)).2 (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hx⟩)
+      refine ⟨Fin.snoc T S, ?_, ?_⟩
+      · intro i
+        refine Fin.lastCases ?_ (fun i => ?_) i
+        · simpa only [Fin.snoc_last] using
+            And.intro (hS.trans Finset.sdiff_subset) (And.intro hcardS hsumS)
+        · simpa only [Fin.snoc_castSucc] using hT i
+      · intro i j hij
+        revert hij
+        refine Fin.lastCases ?_ (fun i => ?_) i
+        · refine Fin.lastCases ?_ (fun j _ => ?_) j
+          · exact fun h => False.elim (h rfl)
+          · simpa only [Fin.snoc_last, Fin.snoc_castSucc] using (hdis j).symm
+        · refine Fin.lastCases (fun _ => ?_) (fun j h => ?_) j
+          · simpa only [Fin.snoc_last, Fin.snoc_castSucc] using hdis i
+          · simpa only [Fin.snoc_castSucc] using hd (fun e => h (congrArg Fin.castSucc e))
+
+/-- If a subset covers by triples, a disjoint prescribed prefix extends the
+covering to the higher restricted sumset. -/
+theorem exists_restricted_sum_of_triple_cover (A R : Finset G) (hRA : R ⊆ A)
+    {j : ℕ} (hj₃ : 3 ≤ j) (hleft : j-3 ≤ (A \ R).card)
+    (hcover : restrictedTripleSums R = Set.univ) (t : G) :
+    ∃ V : Finset G, V ⊆ A ∧ V.card = j ∧ ∑ x ∈ V, x = t := by
+  obtain ⟨S, hS, hcard⟩ := Finset.exists_subset_card_eq hleft
+  have hmem : t - ∑ x ∈ S, x ∈ restrictedTripleSums R := by rw [hcover]; trivial
+  obtain ⟨T, hT, hTcard, hTsum⟩ := hmem
+  have hd : Disjoint S T := by
+    apply Finset.disjoint_left.mpr
+    intro x hxS hxT
+    exact (Finset.mem_sdiff.mp (hS hxS)).2 (hT hxT)
+  refine ⟨S ∪ T, Finset.union_subset (hS.trans Finset.sdiff_subset) (hT.trans hRA), ?_, ?_⟩
+  · rw [Finset.card_union_of_disjoint hd, hcard, hTcard]
+    omega
+  · rw [Finset.sum_union hd, hTsum]
+    abel
+
 end RestrictedSums
 
 /-- The uniform length comparison needed before applying the quadratic-hull
@@ -304,7 +370,8 @@ run_cmd do
   for result in #[``setBernoulli_no_disjoint_triple, ``binomial_half_le_floor,
       ``CitedKaasBuhrmanBinomialMedian, ``binomial_ratio_le_quota,
       ``exists_exactSize_triple_cover, ``exists_exactSize_triple_cover_half,
-      ``exists_exactSize_triple_cover_ratio, ``twice_sqrt_add_three_le_half_field] do
+      ``exists_exactSize_triple_cover_ratio, ``twice_sqrt_add_three_le_half_field,
+      ``exists_disjoint_triples_of_dense_cover, ``exists_restricted_sum_of_triple_cover] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
