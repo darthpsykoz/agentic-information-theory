@@ -9,15 +9,25 @@ Rates in bits per channel use, S = common SNR:
   envelope       (1+2S)/(4 e ln 2)        for S in [(e-1)/2, e-1/2]
   GGB upper      (1/2) log2((S + a(1+S))/2), a = sqrt(S/(1+S))   (Remark 3; an upper bound
                  on the symmetric rate of the lattice region discussed there)
-Printed lower bounds are interval lower ends; upper bounds are interval upper ends.
+Printed lower bounds are interval lower ends rounded down; upper bounds are interval upper ends rounded up.
 Usage (from this directory): python3 achievability_check.py   (stdlib only, < 1 s)
 """
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_FLOOR, ROUND_CEILING
 from ivdec import I, exp, ln, sqrt
 
 ONE = I(1)
 LN2 = ln(I(2))
 E = exp(ONE)
+
+
+def lo9(d):
+    """Round the Decimal d DOWN to 9 decimals (printed lower bounds)."""
+    return d.quantize(D("1e-9"), rounding=ROUND_FLOOR)
+
+
+def hi9(d):
+    """Round the Decimal d UP to 9 decimals (printed upper bounds)."""
+    return d.quantize(D("1e-9"), rounding=ROUND_CEILING)
 
 
 def log2(z):
@@ -36,13 +46,13 @@ for s in ("0.1", "0.5", "1", "1.5", "2", "3", "10", "100"):
     env = (ONE + 2 * S) / (4 * E * LN2) if in_env else None
     a = sqrt(S / (ONE + S))
     ggb = log2((S + a * (ONE + S)) / 2) / 2
-    line = "S=%-4s cut<=%.9f  DF>=%.9f  lattice>=%.9f" % (s, cut.hi, df.lo, lat.lo)
+    line = "S=%-4s cut<=%s  DF>=%s  lattice>=%s" % (s, hi9(cut.hi), lo9(df.lo), lo9(lat.lo))
     if env is not None:
-        line += "  envelope>=%.9f (envelope - DF >= %.3e)" % (env.lo, (env - df).lo)
-    line += "  GGB-symmetric<=%.6f (lattice - GGB >= %.3e)" % (ggb.hi, (lat - ggb).lo)
+        line += "  envelope>=%s (envelope - DF >= %s)" % (lo9(env.lo), lo9((env - df).lo))
+    line += "  GGB-symmetric<=%s (lattice - GGB >= %s)" % (hi9(ggb.hi), lo9((lat - ggb).lo))
     print(line)
     if env is not None:
         assert (env - df).lo > 0 and (env - lat).lo > 0
     assert (lat - ggb).lo > 0
-print("tangency points: P1=(e-1)/2 in [%.9f,%.9f], P2=e-1/2 in [%.9f,%.9f]"
-      % ((E - ONE).lo / 2, (E - ONE).hi / 2, (E - I(D('0.5'))).lo, (E - I(D('0.5'))).hi))
+print("tangency points: P1=(e-1)/2 in [%s,%s], P2=e-1/2 in [%s,%s]"
+      % (lo9((E - ONE).lo / 2), hi9((E - ONE).hi / 2), lo9((E - I(D('0.5'))).lo), hi9((E - I(D('0.5'))).hi)))

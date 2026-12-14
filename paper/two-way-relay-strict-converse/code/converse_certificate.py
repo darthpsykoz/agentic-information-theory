@@ -8,7 +8,7 @@ inequality of Proposition 1,
 is enclosed here with ivdec.I (stdlib decimal, 80 digits, directed rounding for + - * /;
 exp/ln/sqrt widened by 1e-75 relative).  The Donsker-Varadhan parameter is the fixed real
 number lambda = sqrt(2x) (enclosed as an interval).  The script asserts the side conditions
-    2 beta gamma <= 1,  a <= 1,  0 < lambda < 1/2,
+    2 beta gamma <= 1,  0 < a <= 1,  0 < lambda < 1/2,
 and that LHS = G/(2K) is certainly larger than RHS = r at the stated x.  By monotonicity
 (LHS nonincreasing, RHS nondecreasing in x) the inequality then fails on all of [0, x], hence
 min(R_A, R_B) <= (1/2) log2(1+S) - x/ln 2 bits for every achievable rate pair.
@@ -81,7 +81,7 @@ def certify(S, x, gam, beta, t, mu):
     K = one + (one - 2 * beta * gam) / (gam * (one + beta) * (one + beta))
     lhs = G / (2 * K)
     assert (2 * beta * gam).hi <= 1, "2 beta gam <= 1 fails"
-    assert a.hi <= 1, "a <= 1 fails"
+    assert a.hi <= 1 and a.lo > 0, "0 < a <= 1 fails"
     assert ls.lo > 0 and ls.hi < D("0.5")
     assert beta.lo >= 0 and gam.lo > 0
     ok = lhs.lo > r.hi
@@ -130,7 +130,7 @@ if __name__ == "__main__":
           " max of -trCov - s/(2(1+beta)^2) = %.2e (should be <= 0)" % (w1, w2))
     for row in TABLE:
         ok, lhs, r, bits, cut = certify(*row)
-        print("S=%-5s x=%s nats: LHS>=%.6e  RHS<=%.6e  violated=%s  =>  min(R_A,R_B) <= (1/2)log2(1+S) - %s bits"
+        print("S=%-5s x=%s nats: LHS>=%s  RHS<=%s  violated=%s  =>  min(R_A,R_B) <= (1/2)log2(1+S) - %s bits"
               "  [(1/2)log2(1+S) <= %s]"
-              % (row[0], row[1], lhs.lo, r.hi, ok, floor_sig(bits.lo), ceil_sig(cut.hi)))
+              % (row[0], row[1], floor_sig(lhs.lo, 7), ceil_sig(r.hi, 7), ok, floor_sig(bits.lo), ceil_sig(cut.hi)))
         assert ok

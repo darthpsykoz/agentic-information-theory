@@ -10,7 +10,7 @@ operation the enclosure is rounded OUTWARD to the dyadic grid 2^-PREC.  Transcen
 Every function is monotone on the inputs used, so endpoint evaluation is valid
 (ln, sqrt increasing; |.| handled by explicit case split).
 
-For each design the script checks the side conditions (2 beta gamma <= 1, a <= 1,
+For each design the script checks the side conditions (2 beta gamma <= 1, 0 < a <= 1,
 0 < lambda_DV < 1/2, with lambda_DV a fixed dyadic rational just below sqrt(2x)) and
 LHS_lo = (G/(2K))_lo > RHS_hi = r_hi at the stated x.  It also bisects (in the rationals)
 for the largest x at which the same design still certifies, to show the stated x is not at
@@ -179,7 +179,7 @@ def evaluate(S, x, gam, beta, t, mu):
     r = x + i_ln(u * Lf) / 2 + mid + R
     K = 1 + (1 - 2 * beta * gam) / (gam * (1 + beta) * (1 + beta))
     lhs = G / (2 * K)
-    side = (2 * beta * gam).hi <= 1 and a.hi <= 1 and beta.lo >= 0 and gam.lo > 0
+    side = (2 * beta * gam).hi <= 1 and a.hi <= 1 and a.lo > 0 and beta.lo >= 0 and gam.lo > 0
     return lhs, r, side, c
 
 
@@ -209,6 +209,19 @@ def floor_sig(q, k=5):
     return "%d.%se%d" % (m // 10 ** (k - 1), str(m % 10 ** (k - 1)).zfill(k - 1), e)
 
 
+def ceil_sig(q, k=8):
+    """Smallest number with k significant decimal digits that is >= the positive rational q."""
+    e = 0
+    while q * F(10) ** (k - 1 - e) >= F(10) ** k:
+        e += 1
+    while q * F(10) ** (k - 1 - e) < F(10) ** (k - 1):
+        e -= 1
+    m = -((-(q * F(10) ** (k - 1 - e))).__floor__())
+    if m >= 10 ** k:
+        m //= 10; e += 1
+    return "%d.%se%d" % (m // 10 ** (k - 1), str(m % 10 ** (k - 1)).zfill(k - 1), e)
+
+
 def certifies(S, x, g, be, t, mu):
     lhs, r, side, _ = evaluate(S, x, g, be, t, mu)
     return side and lhs.lo > r.hi, lhs, r
@@ -219,8 +232,9 @@ if __name__ == "__main__":
         S, x, g, be, t, mu = (to_f(s) for s in row)
         ok, lhs, r = certifies(S, x, g, be, t, mu)
         gap_bits = Iv(x) / Iv(*LN2)
-        print("S=%-5s x=%s: side+violation=%s  LHS_lo=%.7e  RHS_hi=%.7e  margin=%.3e  gap_bits>=%s"
-              % (row[0], row[1], ok, float(lhs.lo), float(r.hi), float(lhs.lo - r.hi), floor_sig(gap_bits.lo)))
+        print("S=%-5s x=%s: side+violation=%s  LHS_lo>=%s  RHS_hi<=%s  margin>=%s  gap_bits>=%s"
+              % (row[0], row[1], ok, floor_sig(lhs.lo, 8), ceil_sig(r.hi, 8), floor_sig(lhs.lo - r.hi, 4),
+                 floor_sig(gap_bits.lo)))
         assert ok
         # largest certifiable x for this fixed design (rational bisection on a log scale)
         lo, hi = x, 2 * x

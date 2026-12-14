@@ -108,7 +108,7 @@ Section~\ref{sec:prelim} fixes the model and two tools. Section~\ref{sec:struct}
 \section{Model and Preliminaries}\label{sec:prelim}
 
 \subsection{Channel Model}
-Logarithms are natural and information is in nats unless a value is given in bits. Fix $S>0$ and a block length $n$. The messages $M_A$ and $M_B$ are independent and uniform on $\{1,\dots,N_A\}$ and $\{1,\dots,N_B\}$, with $N_u=\lceil2^{nR_u}\rceil$, and $M:=(M_A,M_B)$. A code consists of measurable maps with
+Logarithms are natural and information is in nats unless a value is given in bits. Fix $S>0$ and a block length $n$. The messages $M_A$ and $M_B$ are independent and uniform on $\{1,\dots,N_A\}$ and $\{1,\dots,N_B\}$, with $N_u=\lceil2^{nR_u}\rceil$, and $M:=(M_A,M_B)$. A code consists of deterministic measurable maps with
 \[
 X_{A,i}=f_{A,i}(M_A,Y_A^{i-1}),\qquad X_{B,i}=f_{B,i}(M_B,Y_B^{i-1}),\qquad X_{R,i}=f_{R,i}(Y_R^{i-1}),
 \]
@@ -154,7 +154,7 @@ Let $V$ be an $\R^n$-valued function of $(M,H)$, let $\gamma>0$, and let $T=\sqr
 \end{lemma}
 
 \begin{IEEEproof}
-Given $H=\xi$, $V$ takes finitely many values, since $M$ does. For $s\ge0$ let $I_\xi(s):=I(V;\sqrt sV+N\mid H=\xi)$ and let $m_\xi(s)$ be the corresponding minimum mean-square error. By~\cite[Thm.~2, eq.~(22)]{GuoShamaiVerdu05}, which requires only a finite second moment, $I_\xi'(s)=\frac12m_\xi(s)$. Since $I_\xi(0)=0$ and $I_\xi'$ is bounded, $I_\xi(\gamma)=\frac12\int_0^\gamma m_\xi(s)\,ds$. The function $m_\xi$ is nonincreasing, because an observation at lower SNR is a degraded version of one at higher SNR. Hence $I_\xi(\gamma)\ge\frac\gamma2m_\xi(\gamma)$. Averaging over $\xi$ gives $I(V;T\mid H)\ge\frac\gamma2\mmse(V\mid H,T)$. Finally, $I(V;T\mid H)\le I(M;T\mid H)$ because $V$ is a function of $(M,H)$.
+Given $H=\xi$, $V$ takes finitely many values, since $M$ does. For $s\ge0$ let $I_\xi(s):=I(V;\sqrt sV+N\mid H=\xi)$ and let $m_\xi(s)$ be the corresponding minimum mean-square error. By~\cite[Thm.~2, eq.~(22)]{GuoShamaiVerdu05}, which requires only a finite second moment, $I_\xi'(s)=\frac12m_\xi(s)$. Since $I_\xi(0)=0$ and $I_\xi'$ is bounded, $I_\xi(\gamma)=\frac12\int_0^\gamma m_\xi(s)\,ds$. The function $m_\xi$ is nonincreasing, because an observation at lower SNR is a degraded version of one at higher SNR. Hence $I_\xi(\gamma)\ge\frac\gamma2m_\xi(\gamma)$. Averaging over $\xi$ gives $I(V;T\mid H)\ge\frac\gamma2\mmse(V\mid H,T)$. Finally, $I(V;T\mid H)\le I(M;T\mid H)$ because $V$ is a function of $(M,H)$. The lemma is the conditional vector form of the scalar bound~\cite[Cor.~2, eq.~(49)]{GuoShamaiVerdu05}.
 \end{IEEEproof}
 
 \section{The Structure Forced by Near-Tightness}\label{sec:struct}
@@ -329,7 +329,7 @@ Finally, $I((Z+\lambda N_\ell)/\sqrt v;D\mid M)\le I(Z;D\mid M)=n\eta$, by data 
 \end{IEEEproof}
 
 \begin{lemma}[Midpoint]\label{lem:mid}
-If $a\le1$, then $h(W'_1\mid D)+h(W'_2\mid D)\le2h(Y'\mid D)+\dfrac{\omega^2(1+\beta)^2}{2v}\,n\bigl(S+\kappa(x)\bigr)$.
+If $0<a\le1$, then $h(W'_1\mid D)+h(W'_2\mid D)\le2h(Y'\mid D)+\dfrac{\omega^2(1+\beta)^2}{2v}\,n\bigl(S+\kappa(x)\bigr)$.
 \end{lemma}
 
 \begin{IEEEproof}
@@ -348,7 +348,7 @@ This is at most $h_0n+I(X_A+X_B;Y'\mid D)=h(Y'\mid D)$, because the channel with
 
 \subsection{The Master Inequality}
 
-A \emph{design} is a tuple $(\gamma,\beta,t,\mu,\vartheta)$ with $\gamma>0$, $\beta\ge0$, $2\beta\gamma\le1$, $t>0$, $\mu\in\R$, $0<\vartheta<\frac12$, and $a\le1$. For $x\ge0$ put
+A \emph{design} is a tuple $(\gamma,\beta,t,\mu,\vartheta)$ with $\gamma>0$, $\beta\ge0$, $2\beta\gamma\le1$, $t>0$, $\mu\in\R$, $0<\vartheta<\frac12$, and $0<a\le1$. For $x\ge0$ put
 \begin{equation}\label{eq:r}
 r(x):=x+\tfrac12\ln\bigl(u(x)L_f\bigr)+\frac{\omega^2(1+\beta)^2\bigl(S+\kappa(x)\bigr)}{4v}+\mathcal R_\vartheta(2x).
 \end{equation}
@@ -374,7 +374,7 @@ For every $S>0$ there is $\epsilon(S)>0$ such that every $(R_A,R_B)\in\mathcal C
 \end{theorem}
 
 \begin{IEEEproof}
-Take $\beta=0$, $t=b$, $\mu=1$ and $\vartheta=\frac14$. Then $\alpha=\sqrt\gamma$, $\lambda=b\sqrt\gamma$, $\omega=b\gamma$, $v=1+b^2\gamma$, $c_A=-b\gamma^{3/2}$, $c_B=-\sqrt\gamma$ and $K=(1+\gamma)/\gamma$. Moreover, $a\le1$ if and only if $\gamma\le4S/b$. At $x=0$, $\kappa=0$ and $\mathcal R_\vartheta(0)=0$, and a direct expansion gives
+Take $\beta=0$, $t=b$, $\mu=1$ and $\vartheta=\frac14$. Then $\alpha=\sqrt\gamma$, $\lambda=b\sqrt\gamma$, $\omega=b\gamma$, $v=1+b^2\gamma$, $c_A=-b\gamma^{3/2}$, $c_B=-\sqrt\gamma$ and $K=(1+\gamma)/\gamma$. Moreover, $a>0$, and $a\le1$ if and only if $\gamma\le4S/b$. At $x=0$, $\kappa=0$ and $\mathcal R_\vartheta(0)=0$, and a direct expansion gives
 \[
 u(0)L_f=\bigl(1-b\gamma+b^2\gamma^2+b^2S\gamma^3\bigr)(1+b\gamma)=1+b^2(b+S)\gamma^3+b^3S\gamma^4.
 \]
@@ -410,14 +410,14 @@ For each row of Table~\ref{tab:cert}, the design $(\gamma,\beta,t,\mu,\vartheta)
 \end{theorem}
 
 \begin{IEEEproof}
-This is a finite computation; Appendix~\ref{app:cert} describes it. For each row, both sides of the master inequality are enclosed in outward-rounded intervals, and the side conditions $2\beta\gamma\le1$, $a\le1$ and $0<\vartheta<\frac12$ are verified. The lower end of the interval for $G(x^*)/(2K)$ exceeds the upper end of the interval for $r(x^*)$. Proposition~\ref{prop:master} then applies, and $g_S$ is the lower end of the interval for $x^*/\ln2$, rounded down.
+This is a finite computation; Appendix~\ref{app:cert} describes it. For each row, both sides of the master inequality are enclosed in outward-rounded intervals, and the side conditions $2\beta\gamma\le1$, $0<a\le1$ and $0<\vartheta<\frac12$ are verified. The lower end of the interval for $G(x^*)/(2K)$ exceeds the upper end of the interval for $r(x^*)$. Proposition~\ref{prop:master} then applies, and $g_S$ is the lower end of the interval for $x^*/\ln2$, rounded down.
 \end{IEEEproof}
 
 \begin{remark}[Why the gaps are small; not formally verified]\label{rem:size}
 With $\beta=0$, $t=b$, $\mu=1$, the proof of Theorem~\ref{thm:strict} shows that the margin $\max_\gamma[G(0)/(2K)-r(0)]$ is, to leading order, $G(0)^2/\bigl(4(b^2S+2G(0))\bigr)$. At $S=1$ this is about $1.2\times10^{-3}$ nats. The noise-replacement term grows like $\mathcal R_\vartheta(2x)\approx4\sqrt x$. This suggests that the certified deficit is roughly the square of a quarter of the margin, which is of order $10^{-7}$ at $S=1$. Allowing $\beta>0$ and free $(t,\mu)$ roughly doubles the certified deficit. As $S\to0$, $G(0)\sim S^2/2$, and the gaps become very small.
 \end{remark}
 
-\subsection{Achievability and the Best Known Interval}
+\subsection{Achievability and an Explicit Interval}
 
 \begin{proposition}\label{prop:ach}
 Let $P_1:=(\eu-1)/2$ and $P_2:=\eu-\frac12$. For every $S\in[P_1,P_2]$,
@@ -447,7 +447,7 @@ Ghasemi-Goojani and Behroozi~\cite[Thm.~2]{GhasemiGoojaniBehroozi14} enlarge the
 
 \section{Discussion}\label{sec:disc}
 
-\emph{What the proof uses.} The converse needs three properties of the channel: the uplink is a Gaussian multiple-access channel whose likelihood couples the inputs only through $\ip{x_A}{x_B}$; the downlinks are additive Gaussian, so the relay noise is nearly invisible at the terminals when the downlinks are saturated; and the cut-set constraints for both directions are active together. Deterministic encoders and expected average power constraints suffice. We have not treated shared randomness or unequal SNRs; we expect every step to have an analogue in the asymmetric case.
+\emph{What the proof uses.} The converse needs three properties of the channel: the uplink is a Gaussian multiple-access channel whose likelihood couples the inputs only through $\ip{x_A}{x_B}$; the downlinks are additive Gaussian, so the relay noise is nearly invisible at the terminals when the downlinks are saturated; and the cut-set constraints for both directions are active together. The model has deterministic encoders and decoders and expected average power constraints. We have not treated private or common randomness at the nodes, or unequal SNRs; we expect every step to have an analogue in the asymmetric case.
 
 \emph{Where the losses are.} The I-MMSE step of Lemma~\ref{lem:immse} is what makes the margin of order $G(0)^2$. A cruder alternative averages $m$ independent copies of unweighted probes and estimates the posterior mean from them. It gives a margin of order $G(0)^4$; combined with a cruder noise-replacement estimate, a floating-point evaluation at $S=1$ then yields deficits of order $10^{-13}$ nats only. The remaining loss is the square root in Lemma~\ref{lem:replace}. Its first-order term $\E\ip{s(U')}{Q-Q'}$ is generically of order $\sqrt\eta$. An exact martingale coupling would remove it, but none exists, because $\E[Q\mid M,D]\ne0$ while $\E[Q'\mid M,D]=0$. We see no way to make this architecture give a macroscopic gap.
 
@@ -459,7 +459,7 @@ Ghasemi-Goojani and Behroozi~\cite[Thm.~2]{GhasemiGoojaniBehroozi14} enlarge the
 
 \section{The Certified Computation}\label{app:cert}
 
-Floating-point search is used only to choose the designs in Table~\ref{tab:cert}; the certificate does not depend on how they were found. The decimal inputs in the table are exact rationals, and the computation evaluates~\eqref{eq:G},~\eqref{eq:r} and $K$ at the stated $x^*$ in interval arithmetic. The first program uses 80-digit decimal arithmetic. It rounds $+,-,\times,\div$ outward, and it widens the values of $\exp$, $\ln$ and $\sqrt{\cdot}$ by a relative $10^{-75}$, far above their error at working precision. The second program uses exact rational arithmetic and rounds every enclosure outward to the grid $2^{-320}$. It brackets $\sqrt{\cdot}$ by integer square roots, $\ln$ by the series for $2\operatorname{artanh}$ with a geometric tail bound, and $1-\eu^{-y}$ by alternating-series bounds. For the Donsker--Varadhan parameter it uses a fixed dyadic rational just below $\sqrt{2x^*}$; any fixed $\vartheta\in(0,\frac12)$ is admissible. Both programs check $2\beta\gamma\le1$, $a\le1$ and $0<\vartheta<\frac12$, and both find, for every row, a lower end of $G(x^*)/(2K)$ above the upper end of $r(x^*)$. At $S=1$ the enclosures are $G/(2K)\ge3.603142\times10^{-3}$ and $r\le3.583642\times10^{-3}$. The second program also shows that each design still certifies at an $x$ two to four percent larger than the stated $x^*$, so the table entries are not at the edge. The printed gaps $g_S$ are lower ends of interval enclosures of $x^*/\ln2$, rounded down to five significant digits. A third script evaluates, in the same decimal interval arithmetic, the achievable rates used in Corollary~\ref{cor:interval} and Remark~\ref{rem:ggb}.
+Floating-point search is used only to choose the designs in Table~\ref{tab:cert}; the certificate does not depend on how they were found. The decimal inputs in the table are exact rationals, and the computation evaluates~\eqref{eq:G},~\eqref{eq:r} and $K$ at the stated $x^*$ in interval arithmetic. The first program uses 80-digit decimal arithmetic. It rounds $+,-,\times,\div$ outward, and it widens the values of $\exp$, $\ln$ and $\sqrt{\cdot}$ by a relative $10^{-75}$, far above their error at working precision. The second program uses exact rational arithmetic and rounds every enclosure outward to the grid $2^{-320}$. It brackets $\sqrt{\cdot}$ by integer square roots, $\ln$ by the series for $2\operatorname{artanh}$ with a geometric tail bound, and $1-\eu^{-y}$ by alternating-series bounds. For the Donsker--Varadhan parameter it uses a fixed dyadic rational just below $\sqrt{2x^*}$; any fixed $\vartheta\in(0,\frac12)$ is admissible. Both programs check $2\beta\gamma\le1$, $0<a\le1$ and $0<\vartheta<\frac12$, and both find, for every row, a lower end of $G(x^*)/(2K)$ above the upper end of $r(x^*)$. At $S=1$ the enclosures are $G/(2K)\ge3.603142\times10^{-3}$ and $r\le3.583642\times10^{-3}$. The second program also shows that each design still certifies at an $x$ two to four percent larger than the stated $x^*$, so the table entries are not at the edge. The printed gaps $g_S$ are lower ends of interval enclosures of $x^*/\ln2$, rounded down to five significant digits. A third script evaluates, in the same decimal interval arithmetic, the achievable rates used in Corollary~\ref{cor:interval} and Remark~\ref{rem:ggb}.
 
 \section*{Acknowledgment}
 This work was carried out by AI agents under human direction. The numerical results were validated by certified computation in outward-rounded interval arithmetic, by two independently written programs, and all results were cross-checked by independent AI referee agents; the analytic lemmas are proved in the text and have not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.

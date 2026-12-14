@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Note Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Note track, Pass 0/1 draft. It proves that the cut-set bound is strictly loose for the symmetric full-duplex Gaussian TWRC at every S>0, for adaptive encoders under expected power. It gives certified gaps at six SNRs, e.g. C_sym(1) <= 1/2 - 2.2794e-7 bits; the earlier 2.2795e-7 was rounded the wrong way. Every analytic step was re-derived while drafting and both interval certifiers reproduce. Held at major-update because the analytic chain has no Lean backing (Sec. 1.6 gate) and no fresh-context referee pass has been done on the manuscript."
-next_steps: "(1) Fresh-context adversarial referee pass (Pass 2) on main.tex: re-derive Lemmas 1-7 and Proposition 1, re-run the three scripts, audit outward rounding, and score the four axes. (2) Lean 4 PaperProofs module, or an explicit editorial ruling for this computer-assisted Note. Easiest first: the Theorem 1 algebra (u(0)L_f expansion, a<=1 iff gamma<=4S/b), the covariance inequality and KL identity of Lemma 4, the Proposition 2 tangent computation and the Remark 2 maximization. Lemmas 1, 6 and 7 (transport, Gaussian mixtures, I-MMSE) are the hard part. (3) Optional non-blocking source checks: Rankov-Wittneben ISIT 2006 full text; the ETT 2010 journal version of Avestimehr-Sezgin-Tse; the NCL T-IT 2010 journal version (arXiv v1 read). (4) Consider tightening to <=15 pages. (5) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
+verdict_summary: "Note track, after a fresh-context Pass 2 (2026-12-13). The referee re-derived Lemmas 1-7, Proposition 1, Theorem 1 (the beta=0, t=b, mu=1, theta=1/4 design gives a positive margin at every S>0), Proposition 2 and Corollary 1, and re-ran all three scripts. No mathematical error affects a stated result. One statement-level slip was fixed: the design condition a<=1 admitted a<-1, where the midpoint lemma fails, so it now reads 0<a<=1 and both certifiers check a>0. Other fixes: model now says deterministic codes; Lemma 2 credited as the conditional form of GSV Cor. 2; script printouts now use directed rounding. Referee scores C4/N4/S3/E3. Held at major-update only by the Lean gate (Sec. 1.6)."
+next_steps: "(1) Lean 4 PaperProofs module for the analytic chain, or an explicit editorial ruling for this computer-assisted Note. Easiest first: Theorem 1 algebra (u(0)L_f expansion, 0<a<=1 iff gamma<=4S/b), the Lemma 4 KL identity and covariance inequality, the Proposition 2 tangent computation, Remark 2. Hard part: Lemmas 1, 2, 6, 7 (transport, I-MMSE, Gaussian mixtures). (2) Optional, non-blocking: one sentence that private randomness reduces to the deterministic case via super-messages (sketched in Round 2, unverified); re-read the GTN Allerton 2008 copy (403 for the Round 2 referee); AST ETT 2010 and NCL journal versions. (3) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug, rebuild site."
 tags: [two-way-relay-channel, gaussian-channel, converse, cut-set-bound, physical-layer-network-coding, i-mmse, optimal-transport, certified-computation]
 ---
 
@@ -15,7 +15,7 @@ tags: [two-way-relay-channel, gaussian-channel, converse, cut-set-bound, physica
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`), after drafting Pass 0/1. It is blocked by the Lean gate and by the missing fresh-context referee pass on the manuscript.
+- **Status:** `In review/revision` (`major-update`). The fresh-context Pass 2 was completed on 2026-12-13 (referee scores C4/N4/S3/E3, Note; see Round 2). The paper is now blocked only by the Lean gate (§1.6).
 - **Preprint category:** `Note Preprint`.
   - The contribution is one focused qualitative theorem: the cut-set bound is never tight for the symmetric full-duplex Gaussian TWRC.
   - It comes with a short self-contained perturbative converse and certified margins at six SNRs.
@@ -158,9 +158,129 @@ No outer bound below the cut-set bound was found for the single-pair full-duplex
   3. Euler's number is typeset as `\mathrm{e}`; the probe gain is called `ω`.
   4. Intro wording on CF within ½ bit restricted to equal downlink noise variances (GTN Prop. 3 hypothesis).
 
-### Round 2 (pending — independent fresh-context referee)
+### Round 2 — fresh-context referee (2026-12-13, independent agent, Pass 2)
 
-- To do: an independent line-by-line audit, a re-run of all three scripts, and four-axis scores.
+The referee audited `main.tex` line by line before opening the source attempts in `attempts/two-way-relay-channel-capacity/`. Those attempts were read afterwards, only to compare findings.
+
+**Scores (IEEE T-IT rubric, §2).**
+
+| Axis | Score | Reason |
+|---|---|---|
+| Correctness & Rigor | **4/5** | No mathematical error affects any stated result; one statement-level slip was fixed (finding 1). Capped below 5 only by §1.6: Lemmas 1–7, Proposition 1 and Theorem 1 have no Lean backing. |
+| Originality & Novelty | **4/5** | First strict converse for the single-pair full-duplex Gaussian TWRC that we could find. The architecture is new: a dependence identity forced by near-tightness, an exponential-family posterior removed by weighted-difference probes priced by I-MMSE, and mirrored arms with log-concavity and noise replacement. The individual tools are standard. |
+| Significance & Scope | **3/5** | Settles a natural qualitative question left open since the 2010 half-bit results, with adaptive encoders. Against this: the gaps are 10⁻¹⁴–10⁻⁷ bits, the method is perturbative, and only the symmetric, deterministic-code case is treated. |
+| Clarity & Exposition | **3/5** | Section I answers the four positioning questions and has a benchmark table. The proofs are correct but dense; Section V introduces nine auxiliary symbols with little motivation for the design. About 14 pages before the references, so acceptable for a Note. |
+
+**Disposition.** Note Preprint. `editorial_status: major-update`, held by the Lean gate alone.
+
+**Strongest Case for Rejection.**
+- *Size of the effect.* The best gap is 2.28×10⁻⁷ bits, and the S=1 interval [0.39805, 0.5] is no narrower in practice. A strict AE could call this an existence result with no engineering or quantitative content. The paper concedes that the architecture cannot give a macroscopic gap.
+- *Generic tools.* Talagrand's T2 inequality, I-MMSE and its corollary mmse ≤ 2I/snr, Donsker–Varadhan, and log-sum-exp convexity are standard. Lemma 2 is the conditional form of GSV Cor. 2, and is now credited as such. The transport/I-MMSE style is shared with the author's companion primitive-relay preprint, although the architecture there differs (pinning and emulation, versus probes and arms here).
+- *Trust base.* The chain is long and unformalized, with measurable selection, chronological entropy bookkeeping under feedback, and a posterior factorization through the causal likelihood.
+- *Narrow scope.* Symmetric SNRs only; deterministic codes only.
+- *Why it is overcome for a Note.*
+  - The question is natural, and the answer "never tight at any S>0, even with adaptive encoders" is clean.
+  - The mechanism is reusable: near-tightness of two separate cuts forces conditional dependence, which an exponential-family posterior makes cheap to destroy, and log-concavity makes it impossible for the probes to carry it.
+  - Every step re-derived without error.
+  - It is not a loophole result: the obstruction is the relay noise in a Gaussian MAC.
+  - Novelty and Significance are both ≥ 3, so archival is not warranted.
+
+**Line-by-line audit (all re-derived independently).**
+- *Model and Fano.* Fano gives `I(M_j;Y_k^n|M_k) ≥ (1−P_e)nR_j ln2 − ln2`, so (eq:fano) and the closure argument are correct. A per-codeword constraint implies the expected one. Fano is applied for each direction separately, so the joint-error definition of NCL is also covered.
+- *Lemma 1.*
+  - `E D(P_{Q|F}‖γ_n) = I(Q;F)` because the marginal of Q is γ_n.
+  - Talagrand T2, measurable selection (Villani Cor. 5.22) and the kernel construction are sound.
+  - In Lemma 6, Q' is independent only of (M,D), not of everything. This is enough, because only the laws of (U',D) enter, and s(U') = −E[Q'|U',D] holds in the coupled space since P_{M,D,Q'} is a product.
+- *Lemma 2.*
+  - GSV arXiv cs/0412108v1 was read: Thm. 2, eq. (22), is the vector I-MMSE identity, assuming only E‖X‖²<∞.
+  - Conditioning on H=ξ is legitimate: N is independent of (M,H), and V is finitely valued given ξ.
+  - mmse is monotone by degradation. The bound mmse ≤ 2I/γ is the conditional vector form of GSV Cor. 2 (eqs. (48)–(49)); a citation was added.
+- *Lemma 3.*
+  - (1): `h(D|M,Z)=2nh0` because Y^{i−1} is a function of (M,Z,D^{i−2}). Also `h(Y_k|M) ≥ nh0`, the max-entropy bound and `η ≤ 2x` all check.
+  - (2): the chronological expansion checks: the downlink noise at time i is independent of (Y^i,D^{i−1},M), and given (M, past) the uplink term is h(Z_{R,i}).
+  - (3): μ_i, Jensen, `p ≤ b(1−e^{−2x})`, and Cauchy–Schwarz first in expectation and then over i all check.
+  - (4): the identity was re-derived from entropies using M_A ⊥ M_B, and `I(M;H) ≤ nC(2S+2κ)` holds.
+- *Lemma 4.*
+  - The cross terms are uplink −⟨x_A,x_B⟩ and +βγ from each probe, so the exponent is −(1−2βγ)⟨x_A,x_B⟩; x_A depends on (m_A,d) only.
+  - The symmetrized KL equals −(1−2βγ) tr Cov. q has full support, so q ≪ r and r ≪ q.
+  - s = (1+β²)(V_A+V_B) − 4βC, and `−C ≤ s/(2(1+β)²)` ⟺ `−C ≤ (V_A+V_B)/2`.
+  - `I(M;T_1,T_2|H) ≤ J_1+J_2` uses conditional independence of the probes given (M,H). K checks.
+- *Lemma 5.*
+  - (i): the Jacobian is 1, `h(T|H) = nh0 + J_1`, and the downlink terms in the (W,T,D) expansion are 2h0 because (W^i,T^i) determines Y^i.
+  - (ii): c_A and c_B were re-expanded; the current Z_i and N_{1,i} are independent of the current inputs.
+  - (iii), (iv) and (v) check. Data processing `Z+λN_1 → Z → D | M` holds.
+  - The combination was re-summed to exactly the stated bound.
+- *Lemma 6.*
+  - The tangent inequality from convexity of `ln q_D + ½‖·‖²` checks, and so do both Cauchy–Schwarz steps and `E‖s(U')‖² ≤ n`.
+  - Joint convexity uses the same mixing weights P(m|D) for p_D and q_D, which holds since Q' ⊥ (M,D).
+  - For the DV step, `D(P_{U,D}‖P_{U',D}) ≤ I(Q;M,D) = I(Q;D|M)`, and `E e^{ϑ‖s(U')‖²} ≤ (1−2ϑ)^{−n/2}`.
+  - Both directions give exactly R_ϑ.
+- *Lemma 7.*
+  - mid = a(X_A+X_B)+Q' and δ = ω(1+β)/(2√v)(X_A−X_B) were re-expanded.
+  - Midpoint convexity checks, and so does `E‖X_A−X_B‖² ≤ 2n(S+κ)`.
+  - The degradation step needs 0<a≤1 (finding 1).
+- *Proposition 1.*
+  - Summing gives `J_1+J_2 ≤ 2n r(x)` with R_ϑ(η), and `η ≤ 2x` with R_ϑ nondecreasing.
+  - G is nonincreasing and r is nondecreasing for fixed ϑ, so every code has deficit > x*.
+- *Theorem 1.*
+  - With β=0, t=b, μ=1: α=√γ, c_A=−bγ^{3/2}, c_B=−√γ, L_f=1+bγ, and `u(0)=1−bγ+b²γ²+b²Sγ³` (using 1+S=b).
+  - The product `u(0)L_f = 1+b²(b+S)γ³+b³Sγ⁴` was re-expanded.
+  - a>0 always, and `a ≤ 1 ⟺ 1+bγ/4 ≤ b ⟺ γ ≤ 4S/b`.
+  - The bracket tends to G(0)/2 > 0 as γ→0, for **every** S>0, because `(1+S)² > 1+2S`. With ϑ=1/4, `σ² = 4η+2ln2`, so `R_{1/4}(2x) → 0` and continuity gives x*>0.
+  - The constant ε(S) is not uniform: as S→0, G(0) ~ S²/2, and as S→∞ the bracket requires γ ≲ G(0)/(b²S). The theorem claims only existence for each S, so it is correct as stated.
+- *Remark 1.* Maximizing `γG0/2 − γ²(G0/2+b²S/4)` gives `G0²/(4(b²S+2G0))`, which is 1.206×10⁻³ at S=1; `G(0) ~ S²/2` checks.
+- *Proposition 2.*
+  - `1+2P_1 = ½+P_2 = e` and `P_2−P_1 = e/2`, so θ/4 + (1−θ)/2 = (1+2S)/(4e).
+  - Both slopes are 1/(2e), with values ¼ and ½, so the line is a common tangent; strict concavity gives strict improvement on (P_1,P_2).
+  - The per-node average power is exactly S.
+- *Corollary 1.* `3/(4e ln2) = 0.3980533…` ≥ 0.39805 and `½log₂10.5 = 1.6961587…` ≥ 1.69615, both rounded down. At S=10 the envelope of max(DF, lattice) is the lattice curve, because S > P_2.
+- *Remark 2.* `α*² = S/(1+S)` was re-derived, with denominator 2S(1−α*). The value `½log₂((S+α*(1+S))/2)` and the strict inequality `⟺ α*<1` check.
+
+**Certificates (re-run 2026-12-13).**
+- All three scripts reproduced their stored outputs byte for byte *before* the display fix below.
+- Rigor was audited:
+  - `ivdec`: decimal +,−,×,÷ use directed rounding. exp, ln and sqrt are correctly rounded by the decimal module and widened by 1e-75 relative, which is ample.
+  - The independent checker uses dyadic outward rounding, isqrt brackets, an artanh series with a geometric tail, and an alternating bracket for 1−e^{−y} (valid for y<1).
+- The design values match Table II, and the formulas match (eq:G), (eq:r) and K term by term.
+- Margins at S=1: LHS ≥ 3.6031425e-3 and RHS ≤ 3.5836415e-3. The gaps in Table II are floor-rounded; the decimal and rational programs agree on all six rows.
+
+**Findings and fixes applied in this round.**
+1. **Design condition admitted a < −1** (statement-level; no stated number affected). The design required only `a ≤ 1`. With β up to 1/(2γ) and large t, a can be below −1; for example γ=10⁻³, β=500, t=10³ gives a ≈ −7.9. There the degradation step of Lemma 7 fails. *Fix:* the design condition and Lemma 7 now read `0<a≤1`; Theorem 1 notes a>0; Theorem 2's proof and Appendix A list `0<a≤1`; both certifiers now assert a>0. All Table II designs have a≈1−O(γ)>0, and Theorem 1 has a>0.
+2. **Non-directed display rounding in script printouts** (cosmetic; the paper's numbers were already correct):
+   - `converse_certificate.py` printed `LHS>=3.603143e-03`, rounded *up* from 3.6031425e-3, and `RHS<=3.583641e-03`, rounded *down*.
+   - The independent checker printed float-rounded ends, and `achievability_check.py` used `%.9f`.
+   - *Fix:* all printouts now use floor for lower ends and ceiling for upper ends, and the `.out.txt` files were regenerated. README expectations (`- 2.2794E-7 bits`, `envelope>=0.398053384`) still hold. The reproduction-table lines quoted in Round 1 above show the old format.
+3. **Credit for Lemma 2.** It is the conditional vector form of GSV Cor. 2 (eq. (49)); a sentence was added.
+4. **Scope wording.** The model now says "deterministic measurable maps", and the Discussion now says "deterministic encoders and decoders… We have not treated private or common randomness".
+   - The referee's sketch, not verified and not in the paper: private terminal randomness reduces to deterministic super-messages. The reason is that `I(M_A;Y_B|M_B) ≤ I(M_A,Θ_A;Y_B|M_B,Θ_B)`, and Lemmas 2, 4 and 6 only need finite second moments, not finitely many messages.
+   - Relay randomness and common randomness are less immediate.
+   - This scope is standard; NCL's model is also deterministic.
+5. **Overclaim in a heading.** "Achievability and the Best Known Interval" is now "Achievability and an Explicit Interval". Superposition/TDM schemes such as Ong–Kellett–Johnson (ISIT 2011) were not exhaustively compared at the symmetric point.
+
+**Novelty search (Round 2).**
+- The referee searched the web for: Gaussian TWRC outer bounds tighter than cut-set; "two-way relay" with cut-set "loose" or "not tight"; strict converse; dependence balance.
+- Ashar–Prathyusha–Bhashyam–Thangaraj (arXiv:1208.2116v2, Allerton 2012) concerns the *half-duplex* TWRC with a direct link. Its bounds are derived from the half-duplex cut-set bound, so there is no overlap.
+- Gohari–Kramer (arXiv:2009.14814v4) on dependence balance was grepped: no two-way relay channel.
+- Yuan et al. 2019 covers the two-pair case only (already cited). The Wu–Özgür line and EGN cover the one-way relay channel only (already cited).
+- No published bound below the cut-set bound was found for the single-pair full-duplex Gaussian TWRC. The novelty claim stands.
+
+**Sources re-checked in this round.**
+- GSV arXiv cs/0412108v1 (PDF text): Thm. 2, eq. (22); Cor. 2, eqs. (48)–(50).
+- NCL arXiv:0902.2438 (PDF text):
+  - Sec. II model: deterministic adaptive encoders f_i(W_i, Y_i^{t−1}), per-codeword power, joint error probability, convex closure.
+  - Eqs. (1)–(3): cut-set. Thm. 1, eq. (4): the lattice rate `½log(P/(2P)+P)` = `½log(½+P)`.
+  - Citations "[eqs. (3)–(4)]" and "[Thm. 1]" are correct.
+- GTN Allerton 2008: the author-copy URL returned HTTP 403 in this round. The Round 1 reading is relied on (non-blocking; the DF value ¼log₂(1+2P) is standard).
+
+**Formatting and leakage.**
+- No repository leakage in `main.tex` or `references.bib`.
+- 24 bib entries, all cited.
+- The abstract is 242 words, with no equations, `\cite` or `\ref`.
+- IEEEtran 12pt draftclsnofoot onecolumn, no amsthm, `\thispagestyle{plain}`, and the Alphabet disclaimer is verbatim.
+- Builds: `check_papers.py --compile two-way-relay-strict-converse` gives 0 errors, 0 undefined, 0 overfull. `stamp_paper_dates.py --check` returns 0.
+- Length is 17 pp: main text and appendix ≈ 14 pp, references ≈ 2 pp. The referee judged this acceptable for a Note. Further trimming would mean dropping Remark 2, which is a useful prior-art check, so it was not done.
+
+**Remaining blockers.** Only the §1.6 Lean gate: Lemmas 1–7, Proposition 1 and Theorem 1 are proved in the text only.
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
