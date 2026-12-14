@@ -39,7 +39,7 @@ A strict *IEEE T-IT* Associate Editor could press five serious objections agains
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-All Lean~4 formalization is deferred to the subsequent mechanization phase. Every numbered result below (9 in total: Theorems~1--6, Corollary~1, Lemmas~1--2) is marked `NONE` until kernel-verified Lean~4 proofs land.
+The full numbered statements remain open in Lean. The verified outer CSS ensemble identities are recorded under Lemma 2.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -50,8 +50,12 @@ All Lean~4 formalization is deferred to the subsequent mechanization phase. Ever
 | Theorem~\ref{thm:stab-concat-barrier} (General-stabilizer random outer concatenation converse for $0 < \delta \le 16/125$) | Pending (Lean phase deferred) | `NONE` |
 | Theorem~\ref{thm:css-gf} (CSS cross-paired binary Cauchy--Schwarz and Full CSS Pivot-Fourier bounds with exact equality on disjoint single-qubit CSS codes) | Pending (Lean phase deferred); cross-checked on `[[4,2,1]]`, `[[4,2,2]]`, `[[6,4,2]]`, `[[7,1,3]]` in `attempts/quantum-code-rate-distance-tradeoff/code/verify_qcode_audit_and_css.py` | `NONE` |
 | Theorem~\ref{thm:css-gf-barrier} (CSS-GV generating-function barrier for $0 < \delta \le 1/13$) | Pending (Lean phase deferred); all Appendix~\ref{app:rat-css} exact rational inequalities verified in `attempts/quantum-code-rate-distance-tradeoff/code/verify_qcode_audit_and_css.py` | `NONE` |
-| Lemma~\ref{lem:gl-neg-corr} (Exact $\mathrm{GL}(m, \mathbb{F}_2)$ invariance and strict pairwise negative correlation $q_X < p_X^2$ for outer CSS codes, $m \ge 2$) | Pending (Lean phase deferred); brute-force verified for $m \in \{3, 4\}$ in Round~2 and spot-checked in `attempts/quantum-code-rate-distance-tradeoff/code/verify_qcode_audit_and_css.py` | `NONE` |
+| Lemma~\ref{lem:gl-neg-corr} (Exact $\mathrm{GL}(m, \mathbb{F}_2)$ invariance and pairwise negative correlation for outer CSS codes, $m \ge 2$), full statement | The uniform one-hit and two-hit probability formulas and their comparison remain to be formalized. | `NONE` |
+| Lemma 2, fixed cardinalities, proper-subset condition for $K<m$, and equality with the nonzero vectors when $K=m$ for $A_X$ and $A_Z$ | `InfoTheory.PaperProofs.CssStabilizerGvBarriers.outerCSS_hit_card`, `outerCSS_hit_nonzero`, `outerCSS_hit_card_strict`, and `outerCSS_full_hit_sets` | `MATCH` |
+| Lemma 2, $\mathrm{GL}(m,\mathbb F_2)$ action on valid outer CSS pairs, $A_X$ transport and constant two-hit incidence on distinct nonzero pairs | `InfoTheory.PaperProofs.CssStabilizerGvBarriers.outerCSSPermutation`, `outerCSSPermutation_xHit_iff`, and `outerCSS_pair_hit_invariant` | `MATCH` |
 | Theorem~\ref{thm:css-concat-barrier} (CSS-GV random outer concatenation barrier for $X/Z$-symmetric sublinear inner CSS blocks and arbitrary outer splits, $0 < \delta \le 1/13$) | Pending (Lean phase deferred) | `NONE` |
+
+Lean uses actual binary linear subspaces and the standard dot product. The dimension-based cardinal $2^{m-m_Z}-2^{m_X}$ equals the manuscript's $2^{m-m_Z}(1-2^{-K})$ under $m_X+m_Z=m-K$ and $K\le m$. The GL permutation acts on the nested spaces $T_X\subseteq T_Z^\perp$ and dualizes the upper space to recover the $Z$ stabilizer. This represents the same inverse-transpose action on $T_Z$. These declarations use no cited hypotheses.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
