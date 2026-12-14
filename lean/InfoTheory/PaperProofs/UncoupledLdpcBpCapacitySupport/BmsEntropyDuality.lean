@@ -164,7 +164,8 @@ def swapInputs (a : BinaryObservation Y) : BinaryObservation Y :=
   rw [minusDensity, outputLaw_swapInputs]
   rfl
 
-private theorem eq_of_laws {a b : BinaryObservation Y}
+/-- A binary observation is determined by its two conditional laws. -/
+theorem eq_of_laws {a b : BinaryObservation Y}
     (hplus : a.plus = b.plus) (hminus : a.minus = b.minus) : a = b := by
   cases a; cases b
   simp_all

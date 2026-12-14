@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsEntropyDuality
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsDegradation
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -301,7 +301,14 @@ run_cmd do
       ``BinaryObservation.entropy_eq_binary_posterior, ``BinaryObservation.entropy_mapEquiv,
       ``BinaryObservation.entropy_parity_split, ``BinaryObservation.entropy_duality,
       ``BinaryObservation.variableGain_eq_check_entropyGap, ``BinaryObservation.hasSum_variableGain,
-      ``BinaryObservation.variableGain_ge_firstMoment, ``BinaryObservation.variableGain_nonneg] do
+      ``BinaryObservation.variableGain_ge_firstMoment, ``BinaryObservation.variableGain_nonneg,
+      ``BinaryObservation.integral_posterior_degrades_le, ``BinaryObservation.entropy_le_of_degradesTo,
+      ``BinaryObservation.moment_le_of_degradesTo, ``BinaryObservation.bhattacharyya_le_of_degradesTo,
+      ``BinaryObservation.DegradesTo.variableNode, ``BinaryObservation.DegradesTo.check,
+      ``BinaryObservation.degradesTo_refl, ``BinaryObservation.DegradesTo.trans,
+      ``BinaryObservation.variableNode_degradesTo_first, ``BinaryObservation.gain_sub_gain_le_entropy_drop,
+      ``BinaryObservation.variableGain_le_of_degradesTo_left,
+      ``BinaryObservation.variableGain_le_of_degradesTo_right] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
