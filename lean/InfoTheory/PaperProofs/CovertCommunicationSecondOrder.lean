@@ -1,6 +1,9 @@
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceKL
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MarginalKL
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingBounds
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WardenMarginal
 import InfoTheory.Bridge.Mathlib
 
 /-! Projection geometry and average-error coding for finite warden channels. -/
@@ -163,7 +166,10 @@ run_cmd do
       ``message_bound_of_equal_rows, ``averageCovertSizes_bddAbove,
       ``averageErrorTV_max_linearRate_of_distinct_rows, ``averageCovertMax_of_equal_rows,
       ``averageErrorTV_linearRate, ``averageError_message_bound_zero_divergence,
-      ``referenceKL_finite, ``referenceKL_uniform] do
+      ``referenceKL_finite, ``referenceKL_uniform, ``coordinateAverage_expectation,
+      ``marginalShiftKL, ``marginalShiftKL_lower_bound,
+      ``finiteTV_eq_null_shortfall, ``finiteTV_le_half_l2_density, ``randomizedTest_power_excess_le, ``klNats_ge_event_binary, ``likelihoodUnion_null_bound, ``likelihoodUnion_kl_cost,
+      ``codebookWardenLaw_uniform_eq_keyed, ``codebookWarden_marginal, ``averageActiveWeight_sq_le_kl] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
