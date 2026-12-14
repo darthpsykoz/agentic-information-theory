@@ -1,0 +1,553 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Improved Upper Bound on the Capacity of Random Multiple Access with Ternary Feedback},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Random multiple access, collision channel, ternary feedback, collision resolution algorithms, maximum stable throughput, genie-aided converse, potential function, certified computation}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\Sb}{\mathsf{S}_\beta}
+\newcommand{\tW}{\widetilde{W}}
+\newcommand{\CRA}{C_{\mathrm{RA}}}
+\newcommand{\Kc}{\mathsf{K}}
+\newcommand{\Gone}{\mathsf{G}_1}
+\newcommand{\Gtwo}{\mathsf{G}_2}
+\newcommand{\Ec}{\mathsf{E}}
+
+\title{Improved Upper Bound on the Capacity of Random Multiple Access with Ternary Feedback}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the inequalities behind the main bound are certified by rigorous ball arithmetic, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/collision-channel-genie-upper-bound.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Upper Bound for Random Access with Ternary Feedback}{Upper Bound for Random Access with Ternary Feedback}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We consider the slotted random-access channel with infinitely many users, Poisson arrivals and ternary (idle, success, collision) feedback. Its capacity, the supremum of the arrival rates that some decentralized collision-resolution algorithm can support stably, is known to lie between about 0.48776 packets per slot, achieved by the Mosely--Humblet splitting algorithm, and 0.5683, the upper bound proved by Tsybakov and Likhanov in 1987. We prove that the capacity is at most 0.551. This is the first improvement of the upper bound in nearly four decades, and it closes about 21.5 percent of the gap. The proof has three parts. First, a genie scans the transmitted set one component at a time, reveals only packet counts, and stops as soon as two packets have been found. The revealed transcript determines the channel feedback, and the posterior law of the packet field stays a product of independent, conditioned Poisson components of four simple types. Second, an additive potential on these components, combined with a perspective function of the two scan-survival probabilities, bounds the expected number of successes of every genie-aided policy, and hence of every algorithm, by a constant per slot. Arbitrary mixing of many components within one slot reduces to three single-component inequalities on unbounded domains. Third, we exhibit explicit potentials, degree-twelve Bernstein polynomials in an exponential variable, and verify the three inequalities by rigorous ball arithmetic. We also explain why product-form genies of this kind appear to stall near 0.548.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Random multiple access, collision channel, ternary feedback, collision resolution algorithms, maximum stable throughput, genie-aided converse, potential function, certified computation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{I}{n} the classical model of random multiple access, an infinite population of users shares a slotted broadcast channel~\cite{BertsekasGallager92,Gallager85,Tsybakov85}. New packets arrive according to a Poisson process of rate $\lambda$ packets per slot, each at a new user. In each slot every user holding a packet either transmits or stays silent. A slot with exactly one transmission is a \emph{success}. A slot with two or more transmissions is a \emph{collision}, and all of its packets are lost. At the end of each slot all users learn whether the slot was idle, a success or a collision. A collision-resolution algorithm (CRA) decides who transmits, using only the arrival time of each user's packet, the common feedback history and randomness. The capacity $\CRA$ is the supremum of the arrival rates at which some CRA keeps the backlog stable. Determining $\CRA$ is one of the oldest open problems at the interface of information theory and networking~\cite{EphremidesHajek98}.
+
+\subsection{Prior Bounds}
+
+ALOHA~\cite{Abramson70} in its slotted form has throughput $1/e\approx0.368$~\cite{BertsekasGallager92}. Tree algorithms~\cite{Capetanakis79,TsybakovMikhailov78,Massey81} use the feedback to resolve collisions systematically and reach about $0.43$. Gallager's first-come first-served splitting algorithm~\cite{Gallager78} reaches $0.4871$. The refinement of Mosely and Humblet~\cite{MoselyHumblet85}, whose efficiency was recomputed by Verd\'u~\cite{Verdu86}, reaches about $0.48776$. This is the best known achievable rate.
+
+The converse side has a longer history (Table~\ref{tab:prior}). Pippenger~\cite{Pippenger81} proved $\CRA\le0.744$ by an information-theoretic counting argument. Hajek~\cite{Hajek82} and Humblet~\cite{Humblet80} sharpened it to $0.711$ and $0.704$, as reported in~\cite{CruzHajek82}. Molle~\cite{Molle82} introduced the \emph{genie} method: a fictitious helper reveals extra information to the algorithm, so that the genie-aided optimum is an upper bound on the unaided one. His genie labels two busy arrival points in every collision and gives $0.6731$. Cruz and Hajek~\cite{CruzHajek82} used a smaller amount of revealed information. Their genie reveals the locations of up to two packets, and the posterior state consists of known packets, a Poisson region, and Poisson regions conditioned to contain at least two packets. A linear potential with one constant weight per object type then gives $0.6126$. Mikhailov and Tsybakov~\cite{MikhailovTsybakov81} obtained $0.587$, and Zhang and Berger~\cite{ZhangBerger85} reported $0.578$. Tsybakov and Likhanov~\cite{TsybakovLikhanov87} proved
+\begin{equation}\label{eq:TL}
+\CRA\le 0.5683,
+\end{equation}
+and they pointed out an incorrect inequality in the argument of~\cite{ZhangBerger85}. The bound~\eqref{eq:TL} has stood since 1987, and it has not been improved since.
+
+\begin{table}[t]
+\caption{Bounds on the capacity $\CRA$ of the Poisson random-access channel with ternary feedback}
+\label{tab:prior}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Year & Source & Value & Type \\
+\midrule
+1978--79 & Tree algorithms~\cite{Capetanakis79,TsybakovMikhailov78,Massey81} & $\approx 0.43$ & achievable \\
+1978 & FCFS splitting, Gallager~\cite{Gallager78} & $0.4871$ & achievable \\
+1985 & Mosely--Humblet~\cite{MoselyHumblet85,Verdu86} & $0.48776$ & achievable (best known) \\
+\midrule
+1981 & Pippenger~\cite{Pippenger81} & $0.744$ & upper bound \\
+1980--82 & Humblet~\cite{Humblet80}; Hajek~\cite{Hajek82} & $0.704$; $0.711$ & upper bounds \\
+1982 & Molle~\cite{Molle82}, two-point genie & $0.6731$ & upper bound \\
+1982 & Cruz--Hajek~\cite{CruzHajek82}, location genie & $0.6126$ & upper bound \\
+1981 & Mikhailov--Tsybakov~\cite{MikhailovTsybakov81} & $0.587$ & upper bound \\
+1985 & Zhang--Berger~\cite{ZhangBerger85} & $0.578$ & upper bound (one step disputed in~\cite{TsybakovLikhanov87}) \\
+1987 & Tsybakov--Likhanov~\cite{TsybakovLikhanov87} & $0.5683$ & upper bound (best before this paper) \\
+\midrule
+2026 & This paper (Corollary~\ref{cor:main}) & $0.551$ & upper bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Barrier}
+
+A converse must hold for \emph{every} CRA, including algorithms that in a single slot transmit an arbitrary measurable union of pieces of many partially resolved regions together with fresh arrivals, using arrival times, private coins and common coins. The exact posterior law of the packet field after such slots is a high-dimensional, entangled object. Genie arguments make it tractable by revealing more, but the revealed information must not be so rich that the genie-aided system becomes much better than the real one. Molle's and Cruz--Hajek's genies reveal packet \emph{locations}, and their potentials use one constant weight per object type. The values they obtained, $0.6731$ and $0.6126$, are far from~\eqref{eq:TL}.
+
+\subsection{Contributions}
+
+We prove $\CRA\le 0.551$ (Corollary~\ref{cor:main}). This improves~\eqref{eq:TL} by $0.0173$ and closes $21.5\%$ of the gap $[0.48776,0.5683]$. The proof has three ingredients.
+\begin{enumerate}
+\item \emph{A count-revealing genie with a stopping rule} (Section~\ref{sec:genie}). In each slot the genie scans the transmitted pieces of the independent components of the current state in a fixed order, with fresh arrivals last. It reveals only packet \emph{counts}, at the coarsest granularity that still determines the feedback, and it stops as soon as two packets have been found. The posterior stays a product over components of four types: a known single packet, a Poisson region conditioned on at least one point, a Poisson region conditioned on at least two points, and fresh Poisson space (Lemma~\ref{lem:closure}).
+\item \emph{A potential argument that handles arbitrary mixing} (Section~\ref{sec:potential}). The potential is additive over components, with weights $\psi_1(u)$ and $\psi_2(w)$ that depend on the measure of each conditioned region. Within a slot we track the two probabilities that the scan is still running with count $0$ or $1$, and we charge the rest of the slot to a perspective function of these probabilities. Each scan step then becomes a separate one-dimensional inequality, and three single-component conditions imply that the expected number of successes plus the potential grows by at most $c$ per slot, for \emph{every} genie-aided policy (Theorem~\ref{thm:reduction}).
+\item \emph{An explicit certificate} (Section~\ref{sec:certificate}). With $c=0.551$, $\beta=0.465$ and $\psi_i$ given by degree-12 Bernstein polynomials in $e^{-0.35u}$, the three conditions hold on their full unbounded domains. We verify them by rigorous ball arithmetic (Theorem~\ref{thm:certificate}). An independent floating-point interval verifier, written separately, confirms the result.
+\end{enumerate}
+
+\emph{Sharpness.} The gap to the best algorithm, $0.48776$, remains open. Section~\ref{sec:limits} gives evidence that the method cannot go much further. Discretized linear programs indicate that no certificate with our shadow function can go below about $0.5504$, and that no certificate for this genie can go much below $0.548$. The excess of the genie-aided system over splitting algorithms comes entirely from slots that cut two or more independent components. A short combinatorial fact (Proposition~\ref{prop:cell}) shows why any genie whose posterior is a product over components must reveal this kind of information.
+
+\subsection{Organization}
+
+Section~\ref{sec:model} fixes the model and reduces stability to a throughput bound. Section~\ref{sec:genie} defines the genie and proves that the state stays a product. Section~\ref{sec:potential} states and proves the reduction theorem. Section~\ref{sec:certificate} gives the certificate and the main bound. Section~\ref{sec:limits} discusses the limits of the method, and Section~\ref{sec:conclusion} concludes. Appendix~\ref{app:steps} collects the one-step formulas, and Appendix~\ref{app:cert} describes the certification.
+
+\section{Model and Preliminaries}\label{sec:model}
+
+\subsection{Notation}
+
+Throughout, $p_1(x)=1-e^{-x}$ and $p_2(x)=1-(1+x)e^{-x}$ are the probabilities that a Poisson variable of mean $x$ is at least $1$ and at least $2$. We write
+\[
+\varphi(x)=\frac{1-e^{-x}}{x},\qquad \varphi(0)=1,\qquad \varphi(\infty)=0,\qquad \theta(a)=\frac{a}{e^{a}-1},\qquad \theta(0)=1.
+\]
+For a Borel set $\cA$ and a point process $\Pi$, $\Pi(\cA)$ is the number of points of $\Pi$ in $\cA$. Lebesgue measure on $\cX=[0,\infty)\times[0,1]$ is denoted $\mu$.
+
+\subsection{Random Access with Ternary Feedback}
+
+Slot $t\in\N=\{1,2,\dots\}$ is the time interval $[t-1,t)$. Packets arrive at the times $\tau_1<\tau_2<\cdots$ of a Poisson process of rate $\lambda$. Packet $k$ belongs to its own user, who has a private random element $\omega_k$ in a standard Borel space. The $\omega_k$ are i.i.d., independent of the arrival times, and there is a common random element $\Upsilon$ independent of everything else. A \emph{CRA} is a sequence of Borel maps $\delta_t(\tau,\omega,f_1,\dots,f_{t-1},\upsilon)\in\{0,1\}$. A user whose packet arrived at $\tau<t-1$ and has not yet been delivered transmits in slot $t$ if and only if $\delta_t(\tau_k,\omega_k,F_1,\dots,F_{t-1},\Upsilon)=1$. Here $F_s\in\{0,1,e\}$ is the feedback of slot $s$. It is $0$, $1$ or $e$ according as zero, one, or at least two packets were transmitted in slot $s$. A packet is delivered in the slot in which it is the only one transmitted. Because each user can compute its own past transmissions from $(\tau,\omega)$ and the feedback, this description covers every decentralized algorithm, first-come first-served or not, with or without memory.
+
+Let $N^{\mathrm a}_T$ be the number of packets that arrived before time $T$, let $J_T$ be the number of successes in slots $1,\dots,T$, and let $Q_T=N^{\mathrm a}_T-J_T$ be the backlog at time $T$.
+
+\begin{definition}\label{def:stable}
+A CRA is \emph{stable} at rate $\lambda$ if $Q_T/T\to0$ in probability as $T\to\infty$. The capacity $\CRA$ is the supremum of the rates $\lambda$ at which some CRA is stable.
+\end{definition}
+
+Definition~\ref{def:stable} is the weakest of the usual notions, so an upper bound on $\CRA$ under it applies to all of them. If the backlog process has a stationary distribution~\cite{Molle82}, then $Q_T$ is tight and $Q_T/T\to0$ in probability. If the mean packet delay is finite~\cite{TsybakovLikhanov87}, even only in the Ces\`aro sense $\limsup_T T^{-1}\E\sum_{k:\tau_k<T}D_k<\infty$, then $\E Q_T=o(T)$ by the argument in the proof of Lemma~\ref{lem:stability}, and the same conclusion holds.
+
+\begin{lemma}\label{lem:stability}
+Suppose $c>0$ is such that $\E[J_T]\le cT$ for every CRA, every $\lambda$ and every $T\in\N$. Then $\CRA\le c$. The same holds if stability is defined by finite Ces\`aro mean delay.
+\end{lemma}
+
+\begin{IEEEproof}
+Let a CRA be stable at rate $\lambda$. Since $0\le Q_T\le N^{\mathrm a}_T$ and $\E[(N^{\mathrm a}_T/T)^2]=\lambda^2+\lambda/T$ is bounded, the family $\{Q_T/T\}$ is uniformly integrable. Convergence to $0$ in probability therefore implies $\E[Q_T]/T\to0$. Hence $\lambda T-cT\le \E[N^{\mathrm a}_T]-\E[J_T]=\E[Q_T]=o(T)$, which gives $\lambda\le c$.
+
+For the delay version, let $D_k$ be the delay of packet $k$ and fix $M>0$. A packet that arrived before $T-M$ and is still backlogged at time $T$ has $D_k>M$. Hence $Q_T\le M^{-1}\sum_{k:\tau_k<T}D_k+N^{\mathrm a}_T-N^{\mathrm a}_{T-M}$, and if the Ces\`aro mean delay is at most $\bar D$, then $\limsup_T\E[Q_T]/T\le\lambda\bar D/M$. Letting $M\to\infty$ gives $\E[Q_T]=o(T)$, and we conclude as before.
+\end{IEEEproof}
+
+\subsection{The Packet Field as a Marked Poisson Process}
+
+Every probability law on a standard Borel space is the image of the uniform law on $[0,1]$ under a Borel map~\cite{Kallenberg02}. We may therefore write $\omega_k=h(v_k)$ with $v_k$ i.i.d.\ uniform on $[0,1]$. By the marking theorem~\cite{Kingman93}, the points $(\lambda\tau_k,v_k)$ form a Poisson process $\Pi$ on $\cX$ with intensity $\mu$. Fix a value $\upsilon$ of the common randomness; since $\Upsilon$ is independent of $\Pi$, it suffices to prove $\E[J_T\mid\Upsilon=\upsilon]\le cT$ for each $\upsilon$. With $\upsilon$ fixed, the users who would transmit in slot $t$ given the feedback history $f^{t-1}$ are the points of $\Pi$ in the Borel set
+\begin{equation}\label{eq:txset}
+\cA_t(f^{t-1})=\bigl\{(y,v)\in\cX:\ y<\lambda(t-1),\ \delta_t\bigl(y/\lambda,h(v),f^{t-1},\upsilon\bigr)=1\bigr\},
+\end{equation}
+which has $\mu(\cA_t)\le\lambda(t-1)<\infty$. Let $\Pi_t$ be $\Pi$ with the packets delivered before slot $t$ removed. Then $F_t=\min\{\Pi_t(\cA_t(F^{t-1})),2\}$, where $2$ stands for $e$, and the unique point of $\Pi_t$ in $\cA_t$ is delivered when $F_t=1$. Two features matter below. Given $\upsilon$, a CRA is a map from the finite set of feedback histories to Borel sets of finite measure, and the arrival constraint $y<\lambda(t-1)$ will only be used to know that $\cA_t$ has finite measure.
+
+\section{The Count-2 Scan Genie}\label{sec:genie}
+
+\subsection{Genie-Aided Policies}
+
+We enlarge the class of policies. A \emph{genie-aided policy} chooses in slot $t$ a Borel set $\cA_t\subseteq\cX$ of finite measure as a function of the genie transcript $\Gamma^{t-1}=(\Gamma_1,\dots,\Gamma_{t-1})$ defined below. The channel acts as before: $F_t=\min\{\Pi_t(\cA_t),2\}$, and a lone transmitted point is delivered. We will show that $F_t$ is a function of $\Gamma_t$ (Lemma~\ref{lem:closure}). Hence the policy $\cA_t=\cA_t(F^{t-1})$ of~\eqref{eq:txset} is a genie-aided policy, and it produces the same successes on every sample path. A bound on $\E[J_T]$ for all genie-aided policies is therefore a bound for every CRA. Since no arrival constraint is imposed, a genie-aided policy may even transmit points that have not yet arrived. The bound we prove holds for all of them, uniformly in $\lambda$.
+
+\subsection{States}
+
+A \emph{state} is a finite family of pairwise disjoint Borel cells in $\cX$, each with finite positive measure and a type. The complement of the cells is the \emph{fresh region}. The types are as follows:
+\begin{itemize}
+\item $\Ec(n)$: the content of the cell is known; it holds exactly $n\in\{0,1\}$ points of $\Pi$, all delivered;
+\item $\Kc$: the cell holds exactly one point of $\Pi$, not yet delivered;
+\item $\Gone$: the cell holds at least one point of $\Pi$;
+\item $\Gtwo$: the cell holds at least two points of $\Pi$.
+\end{itemize}
+The \emph{event} of a state is the intersection over its cells of $\{\Pi(\mathcal C)=n\}$, $\{\Pi(\mathcal C)=1\}$, $\{\Pi(\mathcal C)\ge1\}$ or $\{\Pi(\mathcal C)\ge2\}$, according to the type of the cell $\mathcal C$. It does not depend on which points are delivered, because every delivered point lies in an $\Ec$-cell.
+
+\begin{lemma}\label{lem:product}
+Let $\Lambda$ be the event of a state. Then $\Prob(\Lambda)>0$, and under $\Prob(\cdot\mid\Lambda)$ the restrictions of $\Pi$ to the cells and to the fresh region are independent. The restriction to the fresh region is a Poisson process with intensity $\mu$. On a $\Kc$-cell $\mathcal Q$ it is a single point with law $\mu(\cdot\cap\mathcal Q)/\mu(\mathcal Q)$. On a $\Gone$-cell or $\Gtwo$-cell $\mathcal C$ it is a Poisson process with intensity $\mu$ on $\mathcal C$, conditioned on having at least one, or at least two, points.
+\end{lemma}
+
+\begin{IEEEproof}
+The restrictions of a Poisson process to disjoint Borel sets are independent Poisson processes~\cite{Kingman93}. Each factor of $\Lambda$ is measurable with respect to the restriction to one cell, and has positive probability because each cell has finite positive measure. Conditioning independent random elements on a product of events of positive probability keeps them independent and conditions each one on its own event. A Poisson process on $\mathcal Q$ conditioned to have one point has that point uniformly distributed on $\mathcal Q$.
+\end{IEEEproof}
+
+\subsection{The Scan}
+
+Fix a state with event $\Lambda$ and a transmission set $\cA$ of finite measure. For every $\Kc$-, $\Gone$- or $\Gtwo$-cell $\mathcal C$ with $\mu(\cA\cap\mathcal C)>0$, call $\cA\cap\mathcal C$ a \emph{piece}. A cell met by $\cA$ in a null set is left untouched; this changes events only by null sets. $\Ec$-cells contain no undelivered points. The \emph{fresh slice} is $\cA$ minus all cells; let $x\ge0$ be its measure. The genie orders the pieces in any manner fixed by the state and $\cA$, places the fresh slice last, and scans them with a counter $\kappa$ that starts at $0$. It reveals the information listed in Table~\ref{tab:reveal} and stops the scan as soon as $\kappa=2$, meaning that at least two transmitted packets have been found. Pieces after the stopping point, and the fresh slice if it is not reached, are not inspected.
+
+\begin{table}[t]
+\caption{What the genie reveals about a scanned piece, as a function of the current count $\kappa$}
+\label{tab:reveal}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Piece & $\kappa=0$ & $\kappa=1$ \\
+\midrule
+piece of a $\Kc$-cell & $0$ or $1$ & $0$ or $1$ \\
+piece of a $\Gone$-cell & $0$, $1$ or $\ge2$ & $0$ or $\ge1$ \\
+piece of a $\Gtwo$-cell & $0$, $1$ or $\ge2$ & $0$, $1$ or $\ge2$ \\
+fresh slice (last) & $0$, $1$ or $\ge2$ & $0$ or $\ge1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The counter is increased by the number revealed. A revealed ``$\ge1$'' at $\kappa=1$ and a revealed ``$\ge2$'' set $\kappa=2$. The new state is obtained as follows. Here $\mathcal C$ is the cell, $\mathcal P=\cA\cap\mathcal C$ is its piece and $\mathcal R=\mathcal C\setminus\mathcal P$ is the remainder.
+\begin{itemize}
+\item $\Kc$-cell: if $\Pi(\mathcal P)=0$, then $\mathcal P$ becomes $\Ec(0)$ and $\mathcal R$ stays $\Kc$. If $\Pi(\mathcal P)=1$, then $\mathcal P$ becomes $\Kc$ and $\mathcal R$ becomes $\Ec(0)$.
+\item $\Gone$-cell: ``$0$'' makes $\mathcal P$ an $\Ec(0)$-cell and $\mathcal R$ a $\Gone$-cell. ``$1$'' makes $\mathcal P$ a $\Kc$-cell, ``$\ge2$'' makes it a $\Gtwo$-cell and ``$\ge1$'' makes it a $\Gone$-cell. In these three cases $\mathcal R$ returns to the fresh region.
+\item $\Gtwo$-cell: ``$0$'' makes $\mathcal P$ an $\Ec(0)$-cell and $\mathcal R$ a $\Gtwo$-cell. ``$1$'' makes $\mathcal P$ a $\Kc$-cell and $\mathcal R$ a $\Gone$-cell. ``$\ge2$'' makes $\mathcal P$ a $\Gtwo$-cell, and $\mathcal R$ returns to the fresh region.
+\item Fresh slice $\mathcal B$ at $\kappa=0$: ``$0$'' gives an idle slot and $\mathcal B$ becomes $\Ec(0)$. ``$1$'' gives a success; the point is delivered and $\mathcal B$ becomes $\Ec(1)$. ``$\ge2$'' gives a collision and $\mathcal B$ becomes a $\Gtwo$-cell.
+\item Fresh slice $\mathcal B$ at $\kappa=1$: the single packet found so far lies in a $\Kc$-cell $\mathcal Q^\ast\subseteq\cA$ created or confirmed during this scan. ``$0$'' gives a success: the point in $\mathcal Q^\ast$ is delivered, $\mathcal Q^\ast$ becomes $\Ec(1)$ and $\mathcal B$ becomes $\Ec(0)$. ``$\ge1$'' gives a collision and $\mathcal B$ becomes a $\Gone$-cell.
+\item If the scan stops before the fresh slice, the slot is a collision.
+\item If the scan ends without stopping and $x=0$, the slot is idle when $\kappa=0$. When $\kappa=1$, it is a success, treated as ``$0$'' at $\kappa=1$ above.
+\end{itemize}
+Cells of measure zero created by these rules are discarded. The slot-$t$ transcript $\Gamma_t$ is the list of revealed values. The state after slot $t$ is a function of $\Gamma^t$, and the policy is a function of $\Gamma^{t-1}$.
+
+\begin{lemma}\label{lem:closure}
+\begin{enumerate}
+\item The feedback $F_t$ is a function of $\Gamma_t$ (and of the state and $\cA_t$, which are functions of $\Gamma^{t-1}$).
+\item If $\Lambda$ is the event of the state before slot $t$, then for every value $\gamma$ of $\Gamma_t$ with $\Prob(\Gamma_t=\gamma\mid\Lambda)>0$, the event $\Lambda\cap\{\Gamma_t=\gamma\}$ coincides, up to a null set, with the event of the state produced by the rules above.
+\item Consequently $\Gamma_t$ takes finitely many values, $\sigma(\Gamma^t)$ is generated by a finite partition into events of states, and Lemma~\ref{lem:product} describes the conditional law of $\Pi$ given $\Gamma^t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) If the scan stops, the inspected pieces, which are disjoint subsets of $\cA_t$, contain at least two undelivered points, so $F_t=e$. If the scan reaches the fresh slice with $\kappa=0$, then all non-fresh pieces are empty and $\Pi_t(\cA_t)=\Pi(\mathcal B)$, so revealing $0$, $1$ or $\ge2$ on $\mathcal B$ determines $F_t$. If it reaches the fresh slice with $\kappa=1$, then $\Pi_t(\cA_t)=1+\Pi(\mathcal B)$, so revealing $0$ or $\ge1$ determines $F_t$. The case $x=0$ is the same with $\Pi(\mathcal B)=0$.
+
+(2) A value $\gamma$ specifies the inspected pieces and, for each, an event about the number of points in it. Each event depends only on the restriction of $\Pi$ to that piece. Which pieces are inspected, and at which count, is determined by the outcomes at earlier pieces, so $\{\Gamma_t=\gamma\}$ is an intersection of such events. Intersecting with the factor of $\Lambda$ for the cell $\mathcal C$ of each piece, and writing $N(\cdot)=\Pi(\cdot)$, we use the identities
+\begin{align*}
+\{N(\mathcal P)=0\}\cap\{N(\mathcal C)\ge1\}&=\{N(\mathcal P)=0\}\cap\{N(\mathcal R)\ge1\},\\
+\{N(\mathcal P)=1\}\cap\{N(\mathcal C)\ge1\}&=\{N(\mathcal P)=1\},\\
+\{N(\mathcal P)\ge j\}\cap\{N(\mathcal C)\ge1\}&=\{N(\mathcal P)\ge j\}\qquad(j=1,2),\\
+\{N(\mathcal P)=0\}\cap\{N(\mathcal C)\ge2\}&=\{N(\mathcal P)=0\}\cap\{N(\mathcal R)\ge2\},\\
+\{N(\mathcal P)=1\}\cap\{N(\mathcal C)\ge2\}&=\{N(\mathcal P)=1\}\cap\{N(\mathcal R)\ge1\},\\
+\{N(\mathcal P)\ge2\}\cap\{N(\mathcal C)\ge2\}&=\{N(\mathcal P)\ge2\},\\
+\{N(\mathcal P)=0\}\cap\{N(\mathcal Q)=1\}&=\{N(\mathcal P)=0\}\cap\{N(\mathcal Q\setminus\mathcal P)=1\},\\
+\{N(\mathcal P)=1\}\cap\{N(\mathcal Q)=1\}&=\{N(\mathcal P)=1\}\cap\{N(\mathcal Q\setminus\mathcal P)=0\}.
+\end{align*}
+The right-hand sides are exactly the factors that the update rules assign to $\mathcal P$ and $\mathcal R$. A remainder that ``returns to the fresh region'' carries no factor. For the fresh slice, $\{N(\mathcal B)=n\}$ for $n\in\{0,1\}$ becomes an $\Ec(n)$ factor, while $\{N(\mathcal B)\ge1\}$ and $\{N(\mathcal B)\ge2\}$ become $\Gone$ and $\Gtwo$ factors. When a point is delivered, the corresponding $\Kc$- or fresh factor $\{N(\cdot)=1\}$ is relabelled $\Ec(1)$, which does not change the event. Uninspected cells keep their factors. Pieces or remainders of measure zero have $N=0$ almost surely, which accounts for the null sets.
+
+(3) By induction on $t$, using (2) and the fact that each piece has finitely many possible revealed values.
+\end{IEEEproof}
+
+\begin{remark}
+The scan reveals the coarsest information that both determines the feedback and keeps the posterior a product. At count $1$, a $\Gone$-piece reveals only ``$0$ or $\ge1$'', because ``$\ge1$'' already implies a collision. The finer split ``$1$ or $\ge2$'' is kept for $\Gtwo$-pieces, because ``$1$'' at count $0$ leaves the remainder conditioned on at least one point. Without that information the posterior of the remainder would not be of one of the four types. The genie of~\cite{CruzHajek82} reveals \emph{locations} of packets. Ours never reveals a location beyond the cell structure, and it has the additional type $\Gone$.
+\end{remark}
+
+\section{The Potential Theorem}\label{sec:potential}
+
+\subsection{Statement}
+
+Let $c\in(0,1]$ and $\beta\in(0,1]$. For $A\in\R$, $B\ge0$ and $C>0$ define
+\begin{equation}\label{eq:S}
+\Sb(A,B,C)=\sup_{z\ge0}\bigl(A-Bz-Ce^{-\beta z}\bigr).
+\end{equation}
+Let $\psi_1,\psi_2:[0,\infty)\to[0,\infty)$ be bounded, with $\psi_1\le c$. We define three families of conditions.
+
+\smallskip\noindent\emph{Condition (F).} For every $x>0$, with $T_0(x)=xe^{-x}+p_2(x)\psi_2(x)$ and $B_F(x)=p_1(x)\bigl(c-\psi_1(x)\bigr)$,
+\[
+\Sb\bigl(T_0(x),\,B_F(x),\,c\bigr)\le0.
+\]
+
+\smallskip\noindent\emph{Condition (G1).} For every $a>0$ and $b\ge0$, with $u=a+b$, $\theta=\theta(a)$ and $K=\theta\,p_1(b)\bigl(\psi_1(b)-\psi_1(u)\bigr)/a$, the quantities
+\begin{align*}
+A_1&=K+\theta+(1-\theta)\psi_2(a)-\psi_1(u),\\
+B_1&=c-K-\psi_1(a)+\psi_1(u),\\
+C_1&=c\Bigl(1+\theta\beta\,\varphi\bigl(\beta a/p_1(b)\bigr)\Bigr)
+\end{align*}
+satisfy $B_1\ge0$ and $\Sb(A_1,B_1,C_1)\le0$. When $b=0$, the argument of $\varphi$ is $+\infty$ and $C_1=c$.
+
+\smallskip\noindent\emph{Condition (G2).} For every $d>0$ and $r\ge0$, with $w=d+r$,
+\[
+\eta=\frac{de^{-d}p_1(r)}{de^{-d}p_1(r)+p_2(d)},\qquad \kappa_2=\frac{e^{-d}p_2(r)\bigl(\psi_2(r)-\psi_2(w)\bigr)}{de^{-d}p_1(r)+p_2(d)},
+\]
+the quantities
+\begin{align*}
+A_2&=\kappa_2+\eta\bigl(1+\psi_1(r)\bigr)+(1-\eta)\psi_2(d)-\psi_2(w),\\
+B_2&=c-\kappa_2-\eta\bigl(1-c+\psi_1(r)\bigr)-(1-\eta)\psi_2(d)+\psi_2(w),\\
+C_2&=c\Bigl(1+\eta\beta\,\varphi\bigl(\beta d\,p_1(r)/p_2(r)\bigr)\Bigr)
+\end{align*}
+satisfy $B_2\ge0$ and $\Sb(A_2,B_2,C_2)\le0$. When $r=0$, $\eta=0$ and $C_2=c$.
+
+\begin{theorem}[Reduction]\label{thm:reduction}
+Let $c,\beta,\psi_1,\psi_2$ be as above and satisfy (F), (G1) and (G2). Define the potential of a state as
+\[
+\Psi=(1-c)\cdot\#\{\Kc\text{-cells}\}+\sum_{\Gone\text{-cells }\mathcal U}\psi_1\bigl(\mu(\mathcal U)\bigr)+\sum_{\Gtwo\text{-cells }\mathcal W}\psi_2\bigl(\mu(\mathcal W)\bigr).
+\]
+Then for every genie-aided policy and every $t\in\N$,
+\begin{equation}\label{eq:drift}
+\E\bigl[(J_t-J_{t-1})+(\Psi_t-\Psi_{t-1})\bigm|\Gamma^{t-1}\bigr]\le c,
+\end{equation}
+where $\Psi_t$ is the potential of the state after slot $t$ and $\Psi_0=0$. Consequently $\E[J_T]\le cT-\E[\Psi_T]\le cT$ for every $T\in\N$, every CRA satisfies the same bound, and $\CRA\le c$.
+\end{theorem}
+
+The direction of the argument deserves a comment. The potential is not a Lyapunov function certifying the stability of one algorithm. It is a sub-solution of the average-reward optimality inequality of the genie-aided control problem. For \emph{every} state and \emph{every} action, the expected reward (successes) plus the change of a nonnegative potential is at most $c$. Summing over time then bounds the reward of every policy. This is the linear-programming dual of the genie-aided throughput maximization, and the work lies in verifying the inequality for arbitrary actions.
+
+\subsection{Three Auxiliary Facts}
+
+\begin{lemma}\label{lem:sup}
+Let $m(y)=y(1-\ln y)$ for $0<y<1$, $m(0)=0$ and $m(y)=1$ for $y\ge1$. For $A\in\R$, $B\ge0$, $C>0$ and $\beta>0$,
+\[
+\Sb(A,B,C)=A-C\,m\bigl(B/(\beta C)\bigr).
+\]
+In particular, $\Sb$ is nondecreasing in $A$ and nonincreasing in $B$ and in $C$.
+\end{lemma}
+
+\begin{IEEEproof}
+The function $h(z)=A-Bz-Ce^{-\beta z}$ is concave with $h'(z)=-B+\beta Ce^{-\beta z}$. If $B\ge\beta C$, then $h'\le0$ on $[0,\infty)$ and the supremum is $h(0)=A-C$. If $0<B<\beta C$, the maximizer is $z^\ast=\beta^{-1}\ln(\beta C/B)$, and $h(z^\ast)=A-(B/\beta)\bigl(1+\ln(\beta C/B)\bigr)=A-C\,m(B/(\beta C))$. If $B=0$, the supremum is $\lim_{z\to\infty}h(z)=A$. Monotonicity in $A,B,C$ holds pointwise in $z$.
+\end{IEEEproof}
+
+For $P_0,P_1\ge0$ define the \emph{perspective}
+\begin{equation}\label{eq:persp}
+\tW(P_0,P_1)=cP_1+cP_0\,e^{-\beta P_1/P_0}\quad(P_0>0),\qquad \tW(0,P_1)=cP_1.
+\end{equation}
+It is positively homogeneous of degree one, and it equals $P_0V(P_1/P_0)$ for the \emph{shadow function} $V(z)=c(z+e^{-\beta z})$. Also $\tW(1,0)=c$ and $\tW(P_0,P_1)\ge cP_1$.
+
+\begin{lemma}\label{lem:K}
+For all $P_0,P_1\ge0$ and $q\in[0,1]$, $\tW\bigl((1-q)P_0,\,qP_0+(1-q)P_1\bigr)\le\tW(P_0,P_1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+If $P_0=0$, both sides are linear and the claim reads $c(1-q)P_1\le cP_1$. If $P_0>0$ and $q=1$, the left side is $cP_0\le cP_0(z+e^{-\beta z})$ with $z=P_1/P_0$, because $z+e^{-\beta z}\ge1$ for $\beta\le1$. If $P_0>0$ and $q<1$, put $z=P_1/P_0$ and $s=q/(1-q)$. Then
+\[
+\frac{1+s}{cP_0}\Bigl[\tW(P_0,P_1)-\tW\bigl((1-q)P_0,qP_0+(1-q)P_1\bigr)\Bigr]
+=s\bigl(z+e^{-\beta z}-1\bigr)+e^{-\beta z}\bigl(1-e^{-\beta s}\bigr)\ge0,
+\]
+since $e^{-\beta z}\ge1-\beta z\ge1-z$ for $\beta\le1$.
+\end{IEEEproof}
+
+The third fact turns one scan step through a $\Gone$- or $\Gtwo$-piece into the conditions (G1) and (G2). For such a piece, let $q_0$ be the probability that it reveals $0$, and let $q_1$ be the probability that it reveals exactly $1$ at count $0$. A scan that is running with count $0$ or $1$ with probabilities $(P_0,P_1)$ then continues with probabilities
+\begin{equation}\label{eq:transition}
+(P_0',P_1')=(q_0P_0,\;q_1P_0+q_0P_1).
+\end{equation}
+For a $\Gone$-piece, a revealed ``$\ge1$'' at count $1$ stops the scan. For a $\Gtwo$-piece, the revealed ``$1$'' at count $1$ stops it. Let $g_0$ and $g_1$ be the expected changes of $\Psi$ caused by the step, conditionally on the step being taken at count $0$ and at count $1$, respectively. These quantities are computed in Appendix~\ref{app:steps}.
+
+\begin{lemma}\label{lem:G}
+For a $\Gone$-piece of measure $a$ in a $\Gone$-cell of measure $u=a+b$, and for a $\Gtwo$-piece of measure $d$ in a $\Gtwo$-cell of measure $w=d+r$, the following holds. If (G1), respectively (G2), holds at these parameters, then for all $P_0,P_1\ge0$,
+\begin{equation}\label{eq:stepineq}
+P_0g_0+P_1g_1+\tW(P_0',P_1')\le\tW(P_0,P_1).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+By Appendix~\ref{app:steps}, $1-q_0>0$, and with $\tilde g_j=g_j/(1-q_0)$ and $\tilde q_1=q_1/(1-q_0)$ we have $A=\tilde g_0+c\tilde q_1$ and $B=c-\tilde g_1$, where $(A,B)=(A_1,B_1)$ or $(A_2,B_2)$. Also $\tilde q_1=\theta(a)$ or $\eta$, and $t:=q_1/q_0=a/p_1(b)$ or $d\,p_1(r)/p_2(r)$, with $t=\infty$ when $q_0=0$. If $P_0=0$, the left side of~\eqref{eq:stepineq} minus the right side equals $P_1\bigl(g_1+cq_0-c\bigr)=-P_1(1-q_0)B\le0$. If $P_0>0$, write $z=P_1/P_0$. By~\eqref{eq:persp} and~\eqref{eq:transition},
+\[
+\tW(P_0',P_1')-\tW(P_0,P_1)=cq_1P_0-c(1-q_0)P_1-cP_0e^{-\beta z}\bigl(1-q_0e^{-\beta t}\bigr).
+\]
+Dividing the left side of~\eqref{eq:stepineq} minus the right side by $P_0(1-q_0)$ gives
+\[
+\tilde g_0+z\tilde g_1+c\tilde q_1-cz-c\,\frac{1-q_0e^{-\beta t}}{1-q_0}\,e^{-\beta z}=A-Bz-Ce^{-\beta z},
+\]
+because $q_0=q_1/t$ gives
+\[
+\frac{1-q_0e^{-\beta t}}{1-q_0}=1+\frac{q_0(1-e^{-\beta t})}{1-q_0}=1+\tilde q_1\beta\varphi(\beta t)=\frac{C}{c},
+\]
+and this also holds when $q_0=0$. The right side is at most $\Sb(A,B,C)\le0$.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:reduction}}
+
+\begin{IEEEproof}
+By Lemma~\ref{lem:closure}, $\sigma(\Gamma^{t-1})$ is generated by finitely many events of states. Each has positive probability, and given each the policy chooses a fixed set $\cA$. It suffices to prove~\eqref{eq:drift} conditionally on one such event $\Lambda$. All expectations below are under $\Prob(\cdot\mid\Lambda)$, so Lemma~\ref{lem:product} applies.
+
+Let the scanned pieces be $\mathcal P_1,\dots,\mathcal P_M$ in scan order, followed by the fresh slice of measure $x$. For $0\le m\le M$, let $P_j^{(m)}$ be the probability that the scan has not stopped after $m$ pieces and the count is $j\in\{0,1\}$. Let $R_m$ be the expected change of $\Psi$ caused by the first $m$ steps; a step that is not taken causes no change. The outcome at piece $m$ depends only on the restriction of $\Pi$ to the cell of $\mathcal P_m$. By Lemma~\ref{lem:product} it is independent of the outcomes at earlier pieces, and its law is the one computed in Appendix~\ref{app:steps}. Hence $(P_0^{(m)},P_1^{(m)})$ evolves by~\eqref{eq:transition} for $\Gone$- and $\Gtwo$-pieces, and by $\bigl((1-q)P_0,\;qP_0+(1-q)P_1\bigr)$ for a $\Kc$-piece with $q=\mu(\mathcal P)/\mu(\mathcal Q)$. Moreover $R_m-R_{m-1}=P_0^{(m-1)}g_0+P_1^{(m-1)}g_1$, where $g_0=g_1=0$ for a $\Kc$-piece because a $\Kc$-cell is replaced by exactly one $\Kc$-cell. Define
+\[
+\Xi_m=R_m+\tW\bigl(P_0^{(m)},P_1^{(m)}\bigr),\qquad \Xi_0=\tW(1,0)=c.
+\]
+By Lemma~\ref{lem:K} for $\Kc$-pieces and Lemma~\ref{lem:G} for $\Gone$- and $\Gtwo$-pieces, $\Xi_m\le\Xi_{m-1}$ for every $m$.
+
+Now consider the fresh step, with $(P_0,P_1)=(P_0^{(M)},P_1^{(M)})$. If the count is $0$, the slice of measure $x$ produces a success with probability $xe^{-x}$ and a $\Gtwo$-cell of measure $x$ with probability $p_2(x)$. The expected gain in $J+\Psi$ is therefore $T_0(x)$. If the count is $1$, the slot is a success with probability $e^{-x}$. Then the packet of the $\Kc$-cell $\mathcal Q^\ast$ is delivered and its weight $1-c$ is removed, which gives a net gain $1-(1-c)=c$. With probability $p_1(x)$ the slice becomes a $\Gone$-cell of measure $x$. The expected gain is therefore $T_1(x)=ce^{-x}+p_1(x)\psi_1(x)=c-B_F(x)$. If the scan stopped earlier, the slot is a collision and the fresh step contributes nothing. Hence
+\[
+\E\bigl[(J_t-J_{t-1})+(\Psi_t-\Psi_{t-1})\bigm|\Lambda\bigr]=R_M+P_0T_0(x)+P_1T_1(x).
+\]
+We claim $P_0T_0(x)+P_1T_1(x)\le\tW(P_0,P_1)$. For $x=0$ we have $T_0=0$ and $T_1=c$, and $cP_1\le\tW$. For $x>0$ we have $B_F(x)\ge0$ because $\psi_1\le c$. If $P_0=0$, the claim reads $P_1(c-B_F)\le cP_1$. If $P_0>0$, dividing by $P_0$ and writing $z=P_1/P_0$ turns the claim into
+\[
+T_0(x)-B_F(x)z-ce^{-\beta z}\le\Sb\bigl(T_0(x),B_F(x),c\bigr)\le0,
+\]
+which is (F). Therefore the conditional expectation is at most $R_M+\tW(P_0,P_1)=\Xi_M\le\Xi_0=c$, which is~\eqref{eq:drift}.
+
+Given $\Gamma^{t}$, the state has finitely many cells, and there are finitely many possible transcripts. Since $\psi_1,\psi_2$ are bounded, $\Psi_t$ is therefore bounded, and so is $J_t\le t$. Taking expectations in~\eqref{eq:drift} and summing over $t=1,\dots,T$ gives $\E[J_T]+\E[\Psi_T]\le cT$. Since $\Psi_T\ge0$, $\E[J_T]\le cT$. By Section~\ref{sec:genie}, every CRA with fixed common randomness is a genie-aided policy with the same successes. Averaging over the common randomness and applying Lemma~\ref{lem:stability} gives $\CRA\le c$.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:roles}
+Each hypothesis has a specific role. The bound $\psi_1\le c$ is used only to make $B_F\ge0$, which (F) requires anyway. The assumption $\beta\le1$ is used only in Lemma~\ref{lem:K}, that is, for the mixing of known single packets. The normalization $\psi_1(0^+)=1-c$ is not a hypothesis. It is nevertheless forced in practice. When a tiny $\Gone$-cell is transmitted in full ($b=0$, $u\to0$), condition (G1) degenerates to $A_1-c\le0$ with $A_1-c\to1-c-\psi_1(0^+)$, so $\psi_1(0^+)\ge1-c$ is necessary.
+\end{remark}
+
+\section{The Certificate and the Main Bound}\label{sec:certificate}
+
+Let $s=e^{-\rho u}$ with $\rho=7/20$, and let
+\begin{equation}\label{eq:bernstein}
+\psi_i(u)=P_i\bigl(e^{-\rho u}\bigr),\qquad P_i(s)=\sum_{k=0}^{12}\frac{\pi_{i,k}}{10^6}\binom{12}{k}s^k(1-s)^{12-k},\qquad i=1,2,
+\end{equation}
+with the integer coefficients $\pi_{i,k}$ of Table~\ref{tab:coef}. The coefficient $\pi_{1,12}=449000$ gives $\psi_1(0)=P_1(1)=0.449=1-c$ exactly. The coefficients $\pi_{i,0}$ are the limits $\psi_i(\infty)$.
+
+\begin{table}[t]
+\caption{Bernstein coefficients $\pi_{i,k}$ of the certificate~\eqref{eq:bernstein} for $c=551/1000$, $\beta=465/1000$, $\rho=7/20$}
+\label{tab:coef}
+\centering
+\begin{tabular}{@{}rrr|rrr@{}}
+\toprule
+$k$ & $\pi_{1,k}$ & $\pi_{2,k}$ & $k$ & $\pi_{1,k}$ & $\pi_{2,k}$ \\
+\midrule
+0 & 208046 & 550429 & 7 & 13865768 & 2774238 \\
+1 & 1327287 & 507553 & 8 & $-7026116$ & $-1202521$ \\
+2 & $-4721640$ & 572088 & 9 & 3146124 & 1480203 \\
+3 & 13254743 & 903789 & 10 & $-428456$ & 243576 \\
+4 & $-20487310$ & $-824382$ & 11 & 546119 & 721813 \\
+5 & 23535318 & 2463843 & 12 & 449000 & 655813 \\
+6 & $-19859705$ & $-1999893$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Certificate; proved by certified ball arithmetic]\label{thm:certificate}
+Let $c=551/1000$, $\beta=465/1000$, and let $\psi_1,\psi_2$ be given by~\eqref{eq:bernstein} and Table~\ref{tab:coef}. Then $0.2080\le\psi_1\le0.4548<c$ and $\psi_2\ge0.4539$ on $[0,\infty)$, both functions are bounded, and conditions (F), (G1) and (G2) hold on their entire unbounded domains.
+\end{theorem}
+
+\begin{IEEEproof}
+The proof is a finite computation in rigorous midpoint-radius (ball) arithmetic at 160 bits, described in Appendix~\ref{app:cert}. The unbounded domains are covered by finitely many boxes, together with explicit tail and corner enclosures. On every box, the quantities $A,B,C$ are enclosed, and Lemma~\ref{lem:sup} gives an upper bound on $\Sb$ that is certified to be negative.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:main}
+The capacity of the Poisson random-access channel with ternary feedback satisfies $\CRA\le0.551$.
+\end{corollary}
+
+\begin{IEEEproof}
+Combine Theorems~\ref{thm:reduction} and~\ref{thm:certificate}.
+\end{IEEEproof}
+
+\begin{remark}[Margins and robustness]\label{rem:margins}
+The certified box bounds stop as soon as a box is certified negative, so they do not measure the true slack. At points, the slack is smallest in three places. The first is the limit $x\to\infty$ of (F), where $\Sb=\psi_2(\infty)-c=-5.71\times10^{-4}$. The second is thin pieces of large $\Gone$-cells in (G1), around $a\approx0.028$, $b\approx50$, where $\Sb\approx-3.1\times10^{-4}$. The third is small $\Gtwo$-cells transmitted almost in full in (G2), where $\Sb\approx-5.2\times10^{-4}$. The certificate is therefore not an artefact of loose enclosures. Two perturbations make the verification fail at genuine violations of (F): raising $\pi_{2,0}$ by $1000$, which pushes $\psi_2(\infty)$ above $c$, and lowering $c$ to $0.5505$ while keeping $\psi_1(0)=1-c$. For the second perturbation the conditions are also violated at points of (G1) and (G2).
+\end{remark}
+
+\begin{remark}[A simpler certificate]\label{rem:simple}
+A low-degree certificate already beats~\eqref{eq:TL}. Take $c=553/1000$ and $\beta=47/100$, and let $\psi_i(u)=\sum_{j=0}^5\alpha_{i,j}e^{-ju/2}$ with
+\begin{align*}
+10^4(\alpha_{1,0},\dots,\alpha_{1,5})&=(2077,\,-359,\,6111,\,-21149,\,35945,\,-18155),\\
+10^4(\alpha_{2,0},\dots,\alpha_{2,5})&=(4118,\,493,\,1798,\,-430,\,4466,\,-3926).
+\end{align*}
+Then conditions (F), (G1) and (G2) also hold. The same ball-arithmetic verifier certifies them, which gives $\CRA\le0.553$.
+\end{remark}
+
+\section{Limits of the Method}\label{sec:limits}
+
+How far can a genie of this kind go? The value of the genie-aided control problem is a lower limit for every certificate of Theorem~\ref{thm:reduction}. The following facts are numerical evidence, not theorems.
+
+\begin{remark}[Numerical evidence; not a proof]\label{rem:lp}
+Treat $c$, the Bernstein coefficients of $\psi_1,\psi_2$ and the shadow function as unknowns. The conditions of Theorem~\ref{thm:reduction}, sampled on grids, then form a linear program. With the one-exponential shadow $V(z)=c(z+e^{-\beta z})$, the smallest feasible $c$ is $0.55079$, $0.55057$, $0.55037$, $0.55059$, $0.55114$ and $0.55171$ for $\beta=0.455,0.46,\dots,0.48$. Our certificate at $0.551$ is within about $6\times10^{-4}$ of the best sampled value. Shadows that are sums of a few exponentials gain at most about $4\times10^{-5}$. A nonparametric version, with piecewise-linear $\psi_i$ and a gridded convex shadow, gives $0.54835$. The same discretization gives $0.48725$ for splitting algorithms, against the true value $0.48776$, so it is biased low by about $5\times10^{-4}$. These computations suggest that this genie cannot certify much below $0.548$--$0.549$.
+\end{remark}
+
+Restricting the actions allowed within one slot in the nonparametric program locates the source of the excess over splitting algorithms (Table~\ref{tab:leak}). Mixing known single packets into a slot, or choosing the scan order, is essentially worthless to the genie-aided system. All of the excess comes from slots that cut two or more independent conditioned components, or one component together with fresh space. The binding constraints of the program are \emph{slivers}: thin pieces of $\Gone$- or $\Gtwo$-cells scanned while the count is already $1$ with positive probability.
+
+\begin{table}[t]
+\caption{Smallest feasible $c$ in the nonparametric linear program for restricted genie-aided action classes (numerical evidence, discretization bias about $-5\times10^{-4}$)}
+\label{tab:leak}
+\centering
+\begin{tabular}{@{}lc@{}}
+\toprule
+Actions allowed within one slot & smallest $c$ \\
+\midrule
+pure splitting: one piece of one component, or a fresh slice alone & $0.48725$ \\
+one $\Gone$/$\Gtwo$ piece together with $\Kc$-pieces, no fresh slice & $0.48726$ \\
+one $\Gone$/$\Gtwo$ piece followed by a fresh slice & $0.53653$ \\
+several $\Gone$/$\Gtwo$ pieces, no fresh slice, no $\Kc$-pieces & $0.54347$ \\
+all actions, scan order fixed as $\Gtwo$, $\Gone$, $\Kc$, fresh & $0.54829$ \\
+all actions & $0.54835$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The following elementary fact shows that this leak cannot be removed by a cleverer genie with product-form posteriors.
+
+\begin{proposition}\label{prop:cell}
+Let $N_1,N_2$ be the numbers of points of a point process in two disjoint pieces, and let $\mathsf A_1,\mathsf A_2\subseteq\{0,1,2,\dots\}$ be nonempty sets with $\mathsf A_1\times\mathsf A_2\subseteq\{(n_1,n_2):n_1+n_2\ge2\}$. Then $\mathsf A_1\subseteq\{n\ge2\}$, or $\mathsf A_2\subseteq\{n\ge2\}$, or both $\mathsf A_1,\mathsf A_2\subseteq\{n\ge1\}$.
+\end{proposition}
+
+\begin{IEEEproof}
+If $0\in\mathsf A_1$, every $n_2\in\mathsf A_2$ satisfies $n_2\ge2$. Otherwise $\mathsf A_1\subseteq\{n\ge1\}$. If moreover $1\in\mathsf A_1$, every $n_2\in\mathsf A_2$ satisfies $n_2\ge1$. Otherwise $\mathsf A_1\subseteq\{n\ge2\}$.
+\end{IEEEproof}
+
+Consider a genie whose posterior stays a product over components, and a collision slot that transmits pieces of two independent components. Each transcript value is then a product event that implies a collision. Proposition~\ref{prop:cell} says that the genie must reveal that one piece holds at least two packets, or that both pieces are nonempty. For a sliver of vanishing measure, ``nonempty'' nearly pins down a packet's location. This is information that real ternary feedback does not provide, and it is exactly the information that the binding sliver constraints exploit. We therefore believe that moving substantially below $0.548$ requires posterior states that are not products over components, for example jointly conditioned pairs of regions.
+
+As a separate check of Theorem~\ref{thm:reduction} that does not use the shadow function, we evaluated the exact one-slot drift of the genie scan by random-restart hill climbing. The search covered states with up to six $\Kc$, $\Gone$ and $\Gtwo$ components plus a fresh slice, with arbitrary measures, pieces and scan orders. The largest drift found was $0.55044<0.551$. A Monte Carlo simulation on literal Poisson points confirmed that the transcript reproduces the true feedback in all $240\,000$ trials, and that the empirical mean of the one-slot gain matches the exact scan recursion.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We proved $\CRA\le0.551$ for the Poisson random-access channel with ternary feedback. This is the first improvement over the bound $0.5683$ of Tsybakov and Likhanov. The proof combines a count-revealing genie that stops at two packets, an additive potential with a perspective shadow function that reduces arbitrary within-slot mixing to single-component inequalities, and a certificate verified by rigorous ball arithmetic. The method is general. Any genie whose posterior stays in a finite family of independent component types, together with a potential that is additive over components, yields a reduction of the same form. Our numerical evidence locates the limit of the present genie near $0.548$, and it traces the remaining excess to the mixing of several partially resolved components. Two natural next steps are genies with non-product posterior states, for example jointly conditioned pairs of regions, and achievability results that exploit mixing, which would show whether part of the gap $[0.48776,0.551]$ is real throughput.
+
+\appendices
+
+\section{One-Step Probabilities and Potential Changes}\label{app:steps}
+
+Under Lemma~\ref{lem:product}, the count of a $\Gone$-cell of measure $u$ is Poisson$(u)$ conditioned on being $\ge1$. A piece of measure $a$ with remainder $b=u-a$ has independent Poisson counts $N(\mathcal P)\sim$ Poisson$(a)$ and $N(\mathcal R)\sim$ Poisson$(b)$ before conditioning. Hence the piece reveals $0$, exactly $1$, or $\ge2$ with probabilities
+\[
+q_0=\frac{e^{-a}p_1(b)}{p_1(u)},\qquad q_1=\frac{ae^{-a}}{p_1(u)},\qquad q_2=\frac{p_2(a)}{p_1(u)}.
+\]
+Thus $1-q_0=p_1(a)/p_1(u)>0$, $\tilde q_1=q_1/(1-q_0)=\theta(a)$, $q_0/(1-q_0)=\theta(a)p_1(b)/a$ and $q_1/q_0=a/p_1(b)$. By the update rules, the potential changes by $\psi_1(b)-\psi_1(u)$, $(1-c)-\psi_1(u)$ and $\psi_2(a)-\psi_1(u)$ in the three outcomes at count $0$. At count $1$ it changes by $\psi_1(b)-\psi_1(u)$ or $\psi_1(a)-\psi_1(u)$, the latter with probability $1-q_0$. Therefore
+\begin{align*}
+\tilde g_0&=\frac{g_0}{1-q_0}=K+\theta\bigl(1-c-\psi_1(u)\bigr)+(1-\theta)\bigl(\psi_2(a)-\psi_1(u)\bigr),\\
+\tilde g_1&=\frac{g_1}{1-q_0}=K+\psi_1(a)-\psi_1(u),
+\end{align*}
+with $K=\theta p_1(b)(\psi_1(b)-\psi_1(u))/a$. Then $\tilde g_0+c\theta=A_1$ and $c-\tilde g_1=B_1$.
+
+For a $\Gtwo$-cell of measure $w$, a piece of measure $d$ and $r=w-d$,
+\[
+q_0=\frac{e^{-d}p_2(r)}{p_2(w)},\qquad q_1=\frac{de^{-d}p_1(r)}{p_2(w)},\qquad q_2=\frac{p_2(d)}{p_2(w)},
+\]
+and these sum to one because $\{N(\mathcal C)\ge2\}$ is the disjoint union of the three events in Lemma~\ref{lem:closure}. Here $1-q_0=(de^{-d}p_1(r)+p_2(d))/p_2(w)>0$, $\tilde q_1=\eta$, $q_0/(1-q_0)\cdot(\psi_2(r)-\psi_2(w))=\kappa_2$, and $q_1/q_0=dp_1(r)/p_2(r)$. The three outcomes change the potential by $\psi_2(r)-\psi_2(w)$, $(1-c)+\psi_1(r)-\psi_2(w)$ and $\psi_2(d)-\psi_2(w)$, at either count. Hence $g_0=g_1$ and
+\[
+\tilde g_0=\tilde g_1=\kappa_2+\eta\bigl(1-c+\psi_1(r)\bigr)+(1-\eta)\psi_2(d)-\psi_2(w),
+\]
+so $\tilde g_0+c\eta=A_2$ and $c-\tilde g_1=B_2$. At count $1$, the outcomes ``$1$'' and ``$\ge2$'' both stop the scan, so the transition~\eqref{eq:transition} holds at both counts.
+
+For a $\Kc$-cell $\mathcal Q$ and a piece $\mathcal P$, the piece holds the point with probability $q=\mu(\mathcal P)/\mu(\mathcal Q)$, and in either outcome exactly one $\Kc$-cell remains, so the potential does not change.
+
+\section{Certification of Theorem~\ref{thm:certificate}}\label{app:cert}
+
+\subsection{Primary Verifier: Ball Arithmetic}
+
+All quantities are computed with the Arb midpoint-radius ball arithmetic of the FLINT library, through its Python interface, at 160 bits. Arb's operations $+,-,\times,\div$, $\exp$, $\mathrm{expm1}$ and $\log$ return balls that contain the exact result. Box endpoints are dyadic rationals, and the certificate coefficients enter as exact rationals.
+
+\emph{Special functions.} The functions $e^{-x}$, $p_1$, $\varphi$, $\theta$, $g(x)=p_2(x)/x^2$ and $H(x)=(e^x-1-x)/x^2$ are monotone, and they are evaluated only at box endpoints. For $x<2^{-12}$, $g$ and $H$ are enclosed by truncated alternating or positive series, which avoids cancellation.
+
+\emph{Polynomial ranges.} The range of $P_i$, $P_i'$ or $P_i''$ on an interval of $s$ is enclosed by the convex-hull property of Bernstein coefficients, after exact de Casteljau subdivision onto the interval. The difference quotients $(\psi_1(b)-\psi_1(u))/a=\rho\,s_b\,\varphi(\rho a)\,\Delta P_1(s_u,s_b)$ and the analogous quantity for $\psi_2$ are enclosed by intersecting two bounds. The first is the mean-value range $P'(\text{hull})$. The second is the centred form $\Delta P(\text{mid})\pm\frac12\sup|P''|\,(r_x+r_y)$, where $r_x,r_y$ are the radii of the two $s$-intervals.
+
+\emph{Supremum over $z$.} By Lemma~\ref{lem:sup}, on a box with $A\le A^{\mathrm{hi}}$, $B\ge B^{\mathrm{lo}}>0$ and $C\ge C^{\mathrm{lo}}>0$ we have $\Sb\le A^{\mathrm{hi}}-C^{\mathrm{lo}}\,m\bigl(B^{\mathrm{lo}}/(\beta C^{\mathrm{lo}})\bigr)$, because $m$ is nondecreasing.
+
+\emph{Domains.}
+\begin{itemize}
+\item (F): On $(0,2^{-10}]$, we use $m(y)\ge y(1-\ln y)$ for all $y>0$ to obtain $\Sb/x\le (T_0/x)^{\mathrm{hi}}-\beta^{-1}(B_F/x)^{\mathrm{lo}}\bigl(1+\ln(\beta c/B_F^{\mathrm{hi}})\bigr)$, and certify this is $\le-0.93$. On $[2^{-10},80]$ we use adaptive bisection, with 1813 boxes. On $[80,\infty)$ a single box gives $\Sb\le-5.7\times10^{-4}$.
+\item (G1), $u\le2$, in coordinates $(u,f)$ with $a=fu$: In the corner $u\le2^{-6}$, $f\ge7/8$ we certify $B_1\ge\beta c(1+\beta)\ge\beta C_1$. The supremum is then attained at $z=0$, and $\Sb\le A_1-c=u\,M(u,f)$. Here $M$ is an explicit expression in difference quotients, which uses $\psi_1(0)=1-c$. We certify $M\le-0.41$. The rest of $u\le2$ is covered by 22\,831 boxes.
+\item (G1), $u\ge2$, in coordinates $(a,b)$: $[0,20]\times[0,60]$ is covered by 12\,922 boxes. The tail $b\ge60$ takes 443 boxes, and for $a\ge20$ a single enclosure uses $|K|\le\theta(20)\operatorname{osc}(\psi_1)/20$.
+\item (G2): the same decomposition in $(w,f)$ and $(d,r)$, with 26\,616, 2\,177 and 400 boxes plus one enclosure for $d\ge20$. The singular-looking ratios are rewritten as $\eta=1/(1+dH(d)/p_1(r))$ and $p_2(r)/p_1(r)=1-\theta(r)$.
+\end{itemize}
+
+The program also checks $0.208046\le\psi_1\le0.454744$, $\psi_2\ge0.453992$ and $\psi_1(0)=1-c$ exactly. It runs in about 30 seconds on a laptop. Random self-tests confirm that the polynomial and difference-quotient enclosures contain exact rational evaluations.
+
+\subsection{Second Verifier: Floating-Point Intervals}
+
+A second program was written independently and uses different coordinates and enclosures. It works in IEEE double-precision interval arithmetic and widens every operation outward by one unit in the last place. Elementary function values are widened by a relative $10^{-13}$, so this program assumes that the platform's $\exp$, $\mathrm{expm1}$ and $\log$ are accurate to that level. The primary verifier makes no such assumption. The second program also certifies all conditions, using 4\,731, about 150\,000 and about 66\,000 boxes for (F), (G1) and (G2), in about 11 seconds. A further consistency test confirms, at 4000 random points, that a first-principles evaluation of the one-step drift lies inside the enclosures used by the second program.
+
+\subsection{Reproducibility}
+
+The supplementary verification code contains both verifiers, the negative controls of Remark~\ref{rem:margins}, the simpler certificate of Remark~\ref{rem:simple}, the drift search and Monte Carlo test of Section~\ref{sec:limits}, the linear programs of Remark~\ref{rem:lp} and Table~\ref{tab:leak}, and the recorded outputs. The analytic reduction (Lemmas~\ref{lem:stability}--\ref{lem:G}, Theorem~\ref{thm:reduction} and Proposition~\ref{prop:cell}) is proved in the text and has not been formalized in a proof assistant.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The inequalities behind the main bound were validated by certified ball arithmetic and by an independent interval computation, and all arguments were cross-checked by independent AI referee agents; the analytic reduction is proved in the text and has not yet been formalized in Lean~4. No separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
