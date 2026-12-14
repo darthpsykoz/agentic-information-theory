@@ -14,6 +14,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDu
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreVariance
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
@@ -1246,6 +1247,18 @@ theorem laguerrePoisson_unbiased {t y L : ℝ} (ht : 0 ≤ t) (hy : 0 ≤ y) (hL
     (∫ k, ordinaryLaguerre k (L*t) ∂ProbabilityTheory.poissonMeasure ⟨y/L, div_nonneg hy hL.le⟩) =
       besselKernel t y := ordinaryLaguerre_poisson_eq_angular ht hy hL
 
+/-- The exact discrepancy of the two Poisson mixtures in Lemma 6. The common
+measure contains the shared tail and atom and cancels in the signed difference. -/
+theorem witness_poissonMixture_discrepancy (σ : SignedMeasure ℝ≥0)
+    (common : Measure ℝ≥0) [IsFiniteMeasure common] {L b B : ℝ}
+    (hL : 0 < L) (hb : 0 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Set.Icc b B, witnessBesselTransform σ t = 0) (k : ℕ) :
+    mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) L k -
+      mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) L k =
+        2*L * ∫ t in b..B, witnessBesselTransform σ t * Real.exp (-(L*t)) *
+          ordinaryLaguerre k (L*t) :=
+  mixedPoissonMass_discrepancy σ common hL hb hbB hgap k
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -1283,7 +1296,7 @@ run_cmd do
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
       ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp,
       ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
-      ``laguerreEntropyEstimator_normalized_variance] do
+      ``laguerreEntropyEstimator_normalized_variance, ``witness_poissonMixture_discrepancy] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
