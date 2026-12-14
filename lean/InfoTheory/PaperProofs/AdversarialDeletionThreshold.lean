@@ -1,8 +1,14 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PrefixShortening
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SlidingDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.TwoEndedScalars
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
+
+open Filter
+open scoped Topology
 
 namespace InfoTheory.PaperProofs.AdversarialDeletionThreshold
 
@@ -131,6 +137,89 @@ theorem listParameters {j : ℕ} (hj : 3 ≤ j) :
       _ = _ := by ring
     linarith [show (1 - 1/J)*(m*D) = m*D - m*D/J by ring]
 
+set_option maxHeartbeats 500000 in
+/-- The exact margin limit in Theorem 3(3), for the displayed sequence
+`γ_j = listGain j / 2` for `j ≥ 3`. -/
+theorem listMarginAsymptotic :
+    Tendsto (fun j : ℕ => (j : ℝ)^2 * (listGain j / 2) ^ (1 / (j : ℝ))) atTop (𝓝 (1/2)) := by
+  let prefactor (j : ℕ) : ℝ := middleFraction j / (2 * ((j : ℝ) - 1))
+  have hone_div : Tendsto (fun j : ℕ => (1 : ℝ) / j) atTop (𝓝 0) :=
+    tendsto_one_div_atTop_nhds_zero_nat
+  have hmiddle : Tendsto middleFraction atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hone_div ?_ ?_
+    · exact Eventually.of_forall (fun j => by unfold middleFraction; positivity)
+    · filter_upwards [eventually_ge_atTop (3 : ℕ)] with j hj
+      exact (middle_bounds hj).2.le
+  have hroot_lower :
+      Tendsto (fun j : ℕ => (1 / ((j : ℝ)^3)) ^ (1 / (j : ℝ))) atTop (𝓝 1) := by
+    have h := (tendsto_rpow_div.comp (tendsto_natCast_atTop_atTop (R := ℝ))).inv₀
+      (by norm_num : (1 : ℝ) ≠ 0)
+    have hpow := h.pow 3
+    simp only [inv_one, one_pow] at hpow
+    refine hpow.congr' (Eventually.of_forall (fun j => ?_))
+    have hj : 0 ≤ (j : ℝ) := by positivity
+    change (((j : ℝ) ^ (1 / (j : ℝ)))⁻¹)^3 =
+      (1 / ((j : ℝ)^3)) ^ (1 / (j : ℝ))
+    rw [one_div ((j : ℝ)^3), Real.inv_rpow (pow_nonneg hj _),
+      ← Real.rpow_natCast_mul hj, mul_comm ((3 : ℕ) : ℝ), Real.rpow_mul_natCast hj, inv_pow]
+  have hroot : Tendsto (fun j : ℕ => prefactor j ^ (1 / (j : ℝ))) atTop (𝓝 1) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hroot_lower tendsto_const_nhds ?_ ?_
+    · filter_upwards [eventually_ge_atTop (4 : ℕ)] with j hj
+      have hj' : 4 ≤ (j : ℝ) := by exact_mod_cast hj
+      have hp : 0 < (j : ℝ) := by linarith
+      have hm := (middle_bounds (by omega : 3 ≤ j)).1
+      apply Real.rpow_le_rpow (by positivity) _ (by positivity)
+      dsimp [prefactor]
+      rw [le_div_iff₀ (by linarith : 0 < 2 * ((j : ℝ) - 1)), div_mul_eq_mul_div₀]
+      refine le_trans ?_ hm
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_nonneg (show 0 ≤ ((j : ℝ) - 4) by linarith) (sq_nonneg (j : ℝ))]
+    · filter_upwards [eventually_ge_atTop (4 : ℕ)] with j hj
+      have hj' : 4 ≤ (j : ℝ) := by exact_mod_cast hj
+      have hp : 0 < (j : ℝ) := by linarith
+      have hm := (middle_bounds (by omega : 3 ≤ j)).2
+      have hdenom : 0 < 2 * ((j : ℝ) - 1) := by linarith
+      have hnonneg : 0 ≤ prefactor j :=
+        div_nonneg (by unfold middleFraction; positivity) hdenom.le
+      have hbound : prefactor j ≤ 1 := by
+        dsimp [prefactor]
+        rw [div_le_one hdenom]
+        linarith [hm.trans_le (one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 4) hj')]
+      calc
+        _ ≤ (1 : ℝ) ^ (1 / (j : ℝ)) := Real.rpow_le_rpow hnonneg hbound (by positivity)
+        _ = 1 := Real.one_rpow _
+  have hscale : Tendsto (fun j : ℕ => prefactor j ^ (1 / (j : ℝ)) *
+      (1 - 1 / (j : ℝ)) * (1/2 - middleFraction j)) atTop (𝓝 (1/2)) := by
+    simpa only [sub_zero, one_mul] using
+      (hroot.mul (hone_div.const_sub 1)).mul (hmiddle.const_sub (1/2))
+  refine hscale.congr' (by
+    filter_upwards [eventually_ge_atTop (3 : ℕ)] with j hj
+    let J : ℝ := j
+    let z := (1 - 1/J) * (1/2 - middleFraction j) / J^2
+    have hJ : 3 ≤ J := by dsimp [J]; exact_mod_cast hj
+    have hJp : 0 < J := by linarith
+    have hdenom : 0 < J - 1 := by linarith
+    have hm : 0 ≤ middleFraction j := by unfold middleFraction; positivity
+    have hhalf : 0 ≤ 1/2 - middleFraction j := by
+      linarith [(middle_bounds hj).2.trans_le (one_div_le_one_div_of_le (by norm_num) hJ)]
+    have hz : 0 ≤ z :=
+      div_nonneg (mul_nonneg (sub_nonneg.mpr ((div_le_one hJp).mpr (by linarith))) hhalf)
+        (sq_nonneg J)
+    have hfactor : listGain j / 2 = prefactor j * z^j := by
+      change middleFraction j / (J - 1) * z^j / 2 =
+        middleFraction j / (2 * (J - 1)) * z^j
+      field_simp [hdenom.ne'] <;> ring
+    have hpre : 0 ≤ prefactor j := div_nonneg hm (mul_nonneg (by norm_num) hdenom.le)
+    have hzid : J^2 * z = (1 - 1/J) * (1/2 - middleFraction j) :=
+      mul_div_cancel₀ _ (pow_ne_zero _ hJp.ne')
+    change prefactor j ^ (1/J) * (1 - 1/J) * (1/2 - middleFraction j) =
+      J^2 * (listGain j / 2)^ (1/J)
+    rw [hfactor, Real.mul_rpow hpre (pow_nonneg hz _), ← Real.rpow_natCast_mul hz,
+      show (j : ℝ) * (1/J) = 1 by change J * (1/J) = 1; field_simp, Real.rpow_one]
+    calc
+      _ = prefactor j ^ (1/J) * ((1 - 1/J) * (1/2 - middleFraction j)) := by rw [mul_assoc]
+      _ = _ := by rw [← hzid]; ring)
+
 /-- The maximum budget of the single-ended clock, including its per-length
 consequence on balanced words. -/
 theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
@@ -161,7 +250,9 @@ theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
     hgn.trans_eq (by ring)⟩
 
 run_cmd do
-  for result in #[``listParameters, ``singleEndedCeiling, ``pairGain_exact, ``pairAlpha_exact,
+  for result in #[``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
+      ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``pairGain_exact,
+      ``pairAlpha_exact,
       ``pairScalarBounds, ``pairCutoffBounds, ``pairCost_at_gain,
       ``pairCost_deriv_at_gain, ``pairCost_concave, ``pairCost_tangent] do
     let axioms ← Lean.collectAxioms result
