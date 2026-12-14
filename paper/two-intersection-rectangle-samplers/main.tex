@@ -1,0 +1,1197 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Rectangle-Sampling Costs for Two-Intersection Systems, Continuous Nonnegative-Threshold Communication, and Barriers for the Log-Rank Conjecture},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Communication complexity, log-rank conjecture, nonnegative rank, rectangle sampling, small bounded-error probability, two-intersection set systems}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rankp}{\operatorname{rank}_+}
+\newcommand{\srr}{\operatorname{srr}}
+\newcommand{\SBP}{\operatorname{SBP}}
+\newcommand{\Crect}{C_{\mathrm{rect}}}
+\newcommand{\UDISJ}{\mathrm{UDISJ}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\Pr}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+
+\title{Exact Rectangle-Sampling Costs for Two-Intersection Systems, Continuous Nonnegative-Threshold Communication, and Barriers for the Log-Rank Conjecture}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the main arguments were audited analytically
+and cross-checked on finite instances by reproducible numerical scripts (machine-checked Lean~4
+formalization is pending).
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/two-intersection-rectangle-samplers.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Rectangle Samplers for Two-Intersection Systems and the Log-Rank Conjecture}{Rectangle Samplers for Two-Intersection Systems and the Log-Rank Conjecture}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Motivated by the signed-rectangle-rank and two-intersection reformulation of the log-rank
+conjecture due to Hambardzumyan, Lovett, and Shirley, we determine the exact complexity of
+promise-independent combinatorial rectangle samplers for the two-intersection promise
+$|S \cap T| \in \{a, b\}$ over $2^{[d]} \times 2^{[d]}$ across all integers $0 \le a < b \le d$.
+Setting $g = b - a$ and $h = d - a$, we prove that favoring layer $b$ over layer $a$ costs
+$C_b = \Theta(1 + (b/g)\log(d/b))$, whereas favoring layer $a$ over layer $b$ costs
+$C_a = \Theta(h/g)$, via matching unique-disjointness embeddings and a red--blue color-marking
+cancellation sampler that removes logarithmic overhead in $C_a$. Across the entire parameter cone
+we establish universal dominance $C_b = O(C_a)$ with explicit non-asymptotic constants and a
+$\Theta(d/\log d)$ separation at $(a, b) = (0, 1)$. Extending the upper-layer sampler to
+continuous nonnegative-threshold factorizations $u_x, v_y \in [0, 1]^d$, we obtain
+$D(M) = O((1 + (b/g)\log(d/b))\log^2(r + 2))$ for rank-$r$ Boolean matrices in either orientation,
+and a sharper zero-overlap bound at $a = 0$ recovering $D(M) = O(\log(\rank_+(M) + 2)\log(r + 2))$.
+Finally, on the middle-layer parameters $(d = 2u, a = u, b = u + 1)$, promise-independent
+samplers cost $\Theta(u)$, whereas total families have rank at most $2u + 1$, conditional
+polylogarithmic samplers under the log-rank conjecture, and an explicit padded inner-product
+family with tailored cost $\log_2 u + \Theta(1)$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Communication complexity, two-intersection set systems, log-rank conjecture, nonnegative rank,
+rectangle sampling, small bounded-error probability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{he} log-rank conjecture of Lov\'asz and Saks~\cite{LovaszSaks88,LovaszSaks93} is
+one of the central open problems linking linear algebra, combinatorics, and zero-error interactive
+communication. For a total Boolean matrix $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ with
+real rank $r = \rank_{\RR}(M)$, the classical rank bound of Mehlhorn and
+Schmidt~\cite{MehlhornSchmidt82} shows that the deterministic two-party communication complexity
+satisfies $D(M) \ge \log_2 r$. Lov\'asz and Saks conjectured that this lower bound is tight up to a
+polynomial: $D(M) \le C(\log_2(r + 2))^c$ for universal constants $C, c > 0$. Despite decades of
+work---including the hereditary monochromatic-rectangle reduction of Nisan and
+Wigderson~\cite{NisanWigderson95}, the equivalence to small-bias and low-cost rectangle samplers of
+Gavinsky and Lovett~\cite{GavinskyLovett14}, the $O(\sqrt{r}\log r)$ upper bound of
+Lovett~\cite{Lovett16}, its refinement to $O(\sqrt{r})$ via matrix discrepancy by Sudakov and
+Tomon~\cite{SudakovTomon25}, the $\tilde{\Omega}((\log r)^2)$ lower-bound separation of G\"o\"os,
+Pitassi, and Watson~\cite{GoosPitassiWatson18}, and the refutation of the randomized
+log-approximate-rank analogue by Chattopadhyay, Mande, and
+Sherif~\cite{ChattopadhyayMandeSherif20}---an exponential gap remains between $O(\sqrt{r})$ and
+$\tilde{\Omega}((\log r)^2)$.
+
+A recent structural breakthrough by Hambardzumyan, Lovett, and
+Shirley~\cite{HambardzumyanLovettShirley26} recasts the log-rank conjecture in purely combinatorial
+set-intersection terms. They introduce the \emph{signed rectangle rank} $\srr(M)$---the minimum
+number of all-ones combinatorial rectangles needed to express $M$ as a $\pm 1$-sum---and prove that
+$\srr(M) = O(r \log(r + 2))$. As we record explicitly in Proposition~\ref{prop:hls-encoding}, any
+matrix with $\srr(M) = u$ admits a \emph{total} two-intersection set representation
+$S_x, T_y \subseteq [d]$ on a universe of size $d = 2u$ such that
+\begin{equation}\label{eq:hls-middle}
+  |S_x \cap T_y| = \begin{cases}
+    u + 1, & \text{if } M_{xy} = 1, \\
+    u, & \text{if } M_{xy} = 0.
+  \end{cases}
+\end{equation}
+Thus the log-rank conjecture is equivalent to showing that every total $(d = 2u, a = u, b = u + 1)$
+two-intersection family admits a deterministic communication protocol---or, equivalently via the
+Nisan--Wigderson and Gavinsky--Lovett reductions, a small bounded-error probability ($\SBP$)
+rectangle sampler---of cost $\operatorname{polylog}(u)$.
+
+This reformulation suggests a natural attack: construct a \emph{promise-independent} distribution
+over combinatorial rectangles on $2^{[d]} \times 2^{[d]}$ that separates the two intersection
+layers $|S \cap T| = b$ and $|S \cap T| = a$ (with no condition off the promise), and then restrict
+the sampler to the total family $\{(S_x, T_y)\}$ representing $M$. If such a promise-independent
+sampler had polylogarithmic cost at $(d = 2u, a = u, b = u + 1)$, the log-rank conjecture would
+follow immediately.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+To place our results precisely in the literature, we summarize the strongest existing benchmarks,
+the technical barriers separating them, our new analytical ingredients, and sharpness across regimes
+(see Table~\ref{tab:prior-art}).
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison With Prior Results in Communication Complexity and Rank Factorizations}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}%
+>{\raggedright\arraybackslash}p{3.4cm}%
+>{\raggedright\arraybackslash}p{3.3cm}%
+>{\raggedright\arraybackslash}p{5.0cm}%
+>{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+Reference & Model / Hypothesis & Quantitative Result & Relation to This Work \\
+\midrule
+Mehlhorn--Schmidt~\cite{MehlhornSchmidt82} & General rank-$r$ Boolean $M$ & $D(M) \ge \log_2 r$ & Baseline lower bound \\
+Aho--Ullman--Yannakakis~\cite{AhoUllmanYannakakis83} & Partition number $\chi(M)$ & $D(M) = O(\log^2 \chi(M))$ & Partition-to-protocol bridge \\
+Nisan--Wigderson~\cite{NisanWigderson95} & Hereditary $\gamma$-dense mono.\ rect. & $D(M) = O((\log(1/\gamma) + \log r)\log r)$ & Used in Theorem~\ref{thm:continuous} \\
+Yannakakis~\cite{Yannakakis91}; Kol et al.~\cite{KolMoranShpilkaYehudayoff14} & Nonnegative rank $\rankp(M)$ & $N^1(M) \le \log_2 \rankp(M)$; smooth rect. & Recovered at $a = 0, b = 1$ \\
+Gavinsky--Lovett~\cite{GavinskyLovett14} & Randomized / zero-comm.\ protocols & Reduces log-rank to mono.\ rect.\ / zero-comm. & Guides sampling-to-$D(M)$ \\
+G\"o\"os--Watson~\cite{GoosWatson16} & Unique disjointness $\UDISJ_n$ & $\SBP(\UDISJ_n) = \Theta(n)$ & Lower-bound engine (Thm.~\ref{thm:exact-costs}) \\
+Lovett~\cite{Lovett16} & General rank-$r$ Boolean $M$ & $D(M) = O(\sqrt{r}\log r)$ & Best pre-2023 upper bound \\
+Sudakov--Tomon~\cite{SudakovTomon25} & General rank-$r$ Boolean $M$ & $D(M) = O(\sqrt{r})$ & Current best general bound \\
+Hambardzumyan et al.~\cite{HambardzumyanLovettShirley26} & Signed rect.\ rank $\srr(M)$ & $\srr(M) = O(r\log(r+2))$; total $(2u,u,u{+}1)$ & Target regime of Thms.~\ref{thm:exact-costs}, \ref{thm:separation} \\
+\textbf{This work (Thm.~\ref{thm:exact-costs})} & Promise $|S \cap T| \in \{a, b\}$ & $C_b = \Theta(1 + \frac{b}{g}\log\frac{d}{b})$, $C_a = \Theta(\frac{h}{g})$, $C_b = O(C_a)$ & Complete 3-parameter diagram \\
+\textbf{This work (Thm.~\ref{thm:continuous})} & $u_x, v_y \in [0,1]^d$, gap $(a, b)$ & $D(M) = O((1 + \frac{b}{g}\log\frac{d}{b})\log^2(r{+}2))$; $a{=}0$ drop & Unifies binary \& $\rankp(M)$ \\
+\textbf{This work (Thm.~\ref{thm:separation})} & Total $(2u, u, u+1)$ families & Promise $\Theta(u)$ vs.\ cond.\ $\mathrm{polylog}(u)$; $\IP_m$: $\log_2 u \pm O(1)$ & Sharp barrier for HLS attack \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{enumerate}
+\item \emph{Strongest existing results.} For general rank-$r$ Boolean matrices, the sharpest
+unconditional deterministic bound is $D(M) = O(\sqrt{r})$~\cite{SudakovTomon25}, while
+Hambardzumyan, Lovett, and Shirley~\cite{HambardzumyanLovettShirley26} reduce the conjecture to
+total $(d = 2u, a = u, b = u + 1)$ two-intersection systems with $u = O(r \log(r + 2))$. On the
+lower-bound side, G\"o\"os and Watson~\cite{GoosWatson16} prove $\SBP(\UDISJ_n) = \Theta(n)$ for
+unique set-disjointness (building on Razborov~\cite{Razborov92}), and nonnegative rank
+$\rankp(M)$~\cite{Yannakakis91,KolMoranShpilkaYehudayoff14} governs exact zero-overlap covers.
+
+\item \emph{Specific technical barriers.} No prior work characterized the exact $\SBP$
+rectangle-sampling cost across the full three-parameter cone $0 \le a < b \le d$ in both
+orientations. For the reverse orientation $C_a$ (favoring the smaller intersection $|S \cap T| = a$
+over $b$), naive complement-sampling on $A = [d] \setminus S$, $B = [d] \setminus T$ incurs an
+unwanted logarithmic overhead $\log(d/h)$ because unions rather than intersections are tested. For
+the forward orientation $C_b$, standard disjointness embeddings fail to capture the sparse
+logarithmic factor $\log(d/b)$ when $d \ge 2b$. Moreover, deterministic communication bounds for
+continuous nonnegative-threshold factorizations $u_x, v_y \in [0, 1]^d$ interpolating between
+nonnegative rank ($a = 0$) and dense signed representations ($a \approx b$) were missing.
+
+\item \emph{New analytical ingredients.} Four ideas overcome these barriers: (i)~a
+\emph{red--blue color-marking cancellation} rectangle sampler coupled with conditional Markov
+concentration on $A \triangle B$, eliminating the $\log(d/h)$ factor in $C_a$ and achieving the
+exact $O(h/g)$ rate; (ii)~a two-regime block-encoded $\UDISJ_{mk}$ embedding for $C_b$ matching
+$1 + (b/g)\log(d/b)$ uniformly across $d \ge 2b$ and $b \le d < 2b$; (iii)~a single-shot continuous
+threshold sampler on $[0, 1]^d$ combined with a minority-density rank-cleanup lemma and a
+self-contained Nisan--Wigderson hereditary peeling protocol; and (iv)~a weighted Lindsey
+discrepancy bound (with weight $\lambda = 4/3$) on a total padded inner-product family, sharpening
+the naive unweighted $\frac{1}{2}\log_2 u$ bound to the optimal leading constant $1 \cdot \log_2 u$.
+
+\item \emph{Sharpness and remaining limitations.} Theorem~\ref{thm:exact-costs} is tight up to
+universal constants for every integer triple $0 \le a < b \le d$ in both orientations, and
+Theorem~\ref{thm:separation}(b) pins down $C_{\mathrm{rect}}(\IP_m)$ on the total HLS family to
+within $3.62 + o(1)$ additive bits (specifically, within $3.62$ bits for all $m \ge 11$, with
+$\log_2 u - 2.62 - o(1) \le C_{\mathrm{rect}}(\IP_m) \le \log_2 u + 1$).
+Our results do not improve the unconditional $O(\sqrt{r})$ exponent for general matrices; rather,
+they prove rigorously that any polylogarithmic resolution via the HLS two-intersection framework
+must exploit the global \emph{totality} of the family rather than promise-independent sampling.
+\end{enumerate}
+
+\subsection{Summary of Main Contributions}
+
+We establish three main theorems:
+\begin{itemize}
+\item \textbf{Complete promise-independent phase diagram (Theorem~\ref{thm:exact-costs}):} For all
+integers $0 \le a < b \le d$ with $g = b - a$ and $h = d - a$,
+\begin{equation*}
+  C_b = \Theta\!\left(1 + \frac{b}{g}\log_2\frac{d}{b}\right), \qquad C_a = \Theta\!\left(\frac{h}{g}\right),
+\end{equation*}
+with explicit non-asymptotic upper bounds $C_b \le 1 + \lceil b/g \rceil \log_2(d/b) \le 1 +
+\frac{2(d - b)}{g \ln 2} < 1 + \frac{2h}{g \ln 2}$ and $C_a \le 4 + \frac{(8\ln 4 + 2)h}{g}$.
+Consequently, $C_b = O(C_a)$ universally across the entire parameter cone, while $C_a / C_b =
+\Theta(d / \log d)$ at $(a, b) = (0, 1)$.
+
+\item \textbf{Continuous $[0, 1]^d$ nonnegative-threshold communication (Theorem~\ref{thm:continuous}):}
+For any rank-$r$ Boolean matrix $M$ admitting vectors $u_x, v_y \in [0, 1]^d$ and thresholds
+$0 \le a < b \le d$ ($g = b - a$) separating ones from zeros in either orientation,
+\begin{equation*}
+  D(M) = O\!\left(\left(1 + \frac{b}{g}\log_2\frac{d}{b}\right)\log^2(r + 2)\right).
+\end{equation*}
+In particular, $M$ satisfies the log-rank conjecture whenever $d = \operatorname{poly}(r + 2)$ and
+$b/g = \operatorname{polylog}(r + 2)$. At the zero-overlap boundary $a = 0$, the adverse
+probability vanishes at a single draw, improving the bound to
+$D(M) = O((\log_2(d/b + 2) + \log_2(r + 2))\log_2(r + 2))$ and recovering the classical
+nonnegative-rank bound $D(M) = O(\log_2(\rankp(M) + 2)\log_2(r + 2))$ via exact column-preserving
+rescaling (Corollary~\ref{cor:nonneg-rank}).
+
+\item \textbf{Total vs.\ promise-independent separation on the HLS parameters
+(Theorem~\ref{thm:separation}):} Every total $(d, a, b)$ two-intersection matrix has
+$\rank_{\RR}(M) \le d + 1$. On the HLS middle-layer parameters $(d = 2u, a = u, b = u + 1)$,
+promise-independent samplers cost $C_b = \Theta(u)$ and $C_a = \Theta(u)$ in both orientations,
+whereas the log-rank conjecture implies tailored samplers of cost $O(\operatorname{polylog}(u))$---an
+exponential separation. Unconditionally, for every $m \ge 3$ and $u = 2^m$, an explicit total
+$(2u, u, u + 1)$ family representing padded inner product $\IP_m$ ($\rank_{\RR}(\IP_m) = u - 1$)
+satisfies $\SBP(\IP_m) \ge \log_2(4(u - 5)/49)$ and
+$1 + \log_2(4(u - 5)/49) \le \Crect(\IP_m) \le \log_2 u + 1$.
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, the equivalence between rectangle samplers and
+$\SBP$ communication, and the HLS encoding. Section~\ref{sec:exact-costs} proves
+Theorem~\ref{thm:exact-costs}. Section~\ref{sec:continuous} proves the minority-density rank
+cleanup lemma, the hereditary continuous-sampling lemma, Theorem~\ref{thm:continuous}, and
+Corollary~\ref{cor:nonneg-rank}. Section~\ref{sec:separation} proves Theorem~\ref{thm:separation}.
+Section~\ref{sec:numerics} reports reproducible numerical verifications and explicit regime tables.
+Section~\ref{sec:conclusion} concludes with open problems. Appendix~\ref{app:nw} provides a
+self-contained proof of the Nisan--Wigderson hereditary rectangle reduction used in
+Theorem~\ref{thm:continuous}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout the paper, $\log$ without a subscript denotes $\log_2$ when appearing in asymptotic
+bounds, while explicit constants specify $\log_2$ and $\ln$ unambiguously. For an integer
+$n \ge 0$, $[n] := \{1, \dots, n\}$ (with $[0] = \emptyset$). For a finite set $S \subseteq [d]$,
+$\one_S \in \{0, 1\}^d$ denotes its indicator vector. All matrices are over $\RR$; $J$ denotes the
+all-ones matrix of conformable dimension, and $\langle u, v \rangle = \sum_{i=1}^d u(i) v(i)$
+denotes the standard Euclidean inner product on $\RR^d$.
+
+\subsection{Deterministic Communication and Matrix Rank}
+
+Let $\mathcal{X}, \mathcal{Y}$ be finite nonempty sets and $M \in \{0, 1\}^{\mathcal{X} \times
+\mathcal{Y}}$ a total Boolean matrix. Its \emph{deterministic communication complexity} $D(M)$ is
+the minimum worst-case number of bits exchanged by a deterministic two-party protocol in which
+Alice holds $x \in \mathcal{X}$, Bob holds $y \in \mathcal{Y}$, and both parties output $M_{xy}$
+on every input pair $(x, y)$ (for background, see~\cite{RaoYehudayoff20}). If only one party is
+required to output, one additional bit informs the other party, changing $D(M)$ by at most $1$.
+We record the degenerate cases: if $M$ is constant, then $D(M) = 0$; if $\rank_{\RR}(M) = 1$, then
+the $1$-entries of $M$ form a single combinatorial rectangle $A \times B$ and $D(M) \le 2$ (Alice
+transmits $\one_{x \in A}$ and Bob transmits $\one_{y \in B}$).
+
+The \emph{nonnegative rank} $\rankp(M)$ is the minimum integer $d \ge 0$ for which there exist
+entrywise nonnegative matrices $U \in \RR_{\ge 0}^{\mathcal{X} \times d}$ and
+$V \in \RR_{\ge 0}^{\mathcal{Y} \times d}$ such that $M = U V^T$~\cite{Yannakakis91}. Always
+$\rank_{\RR}(M) \le \rankp(M)$.
+
+\subsection{Rectangle Samplers and Small Bounded-Error Probability}
+
+A \emph{combinatorial rectangle} in $\mathcal{X} \times \mathcal{Y}$ is a Cartesian product
+$R = A \times B$ with $A \subseteq \mathcal{X}$ and $B \subseteq \mathcal{Y}$. It is
+\emph{monochromatic} for $M$ if $M$ is constant on $A \times B$ (and $1$-monochromatic or
+$0$-monochromatic according to that constant).
+
+\begin{definition}[Rectangle Sampler and Cost]\label{def:rect-sampler}
+Let $F : \mathcal{D} \to \{0, 1\}$ be a partial Boolean function on a promise domain
+$\mathcal{D} = \mathcal{D}_1 \sqcup \mathcal{D}_0 \subseteq \mathcal{X} \times \mathcal{Y}$ with
+$\mathcal{D}_1 \ne \emptyset$. A \emph{rectangle sampler} for $F$ with threshold
+$\alpha \in (0, 1]$ is a probability distribution $\mathcal{P}$ over combinatorial rectangles
+$R = A \times B \subseteq \mathcal{X} \times \mathcal{Y}$ such that
+\begin{align}
+  \PP_{R \sim \mathcal{P}}[(x, y) \in R] &\ge \alpha \qquad \forall (x, y) \in \mathcal{D}_1,
+  \label{eq:sbp-yes}\\
+  \PP_{R \sim \mathcal{P}}[(x, y) \in R] &\le \frac{\alpha}{2} \qquad \forall (x, y) \in \mathcal{D}_0.
+  \label{eq:sbp-no}
+\end{align}
+No condition is imposed on pairs outside $\mathcal{D}$. The \emph{rectangle-sampling cost} of $F$ is
+\begin{equation}\label{eq:crect-def}
+  \Crect(F) := \inf_{(\mathcal{P}, \alpha)} \bigl(1 + \log_2(1/\alpha)\bigr) \ge 1.
+\end{equation}
+\end{definition}
+
+Following B\"ohler, Gla\ss er, and Meister~\cite{BohlerGlasserMeister06} and G\"o\"os and
+Watson~\cite{GoosWatson16}, a public-coin $\SBP$ communication protocol $\Pi$ for $F$ of integer
+worst-case communication $c \in \NN$ and threshold $\alpha \in (0, 1]$ exchanges at most $c$ bits
+in the worst case (with both parties outputting the acceptance decision) and accepts with
+probability $\ge \alpha$ on $\mathcal{D}_1$ and $\le \alpha/2$ on $\mathcal{D}_0$; its cost is
+$c + \log_2(1/\alpha)$, and $\SBP(F)$ is the infimum over all valid protocols. The two measures
+agree up to an additive constant of $1$ (under either two-party or one-party output) and respect
+local pullbacks.
+
+\begin{proposition}[Rectangle--$\SBP$ Equivalence and Pullback Monotonicity]\label{prop:sbp-equiv}
+For every partial Boolean function $F : \mathcal{D} \to \{0, 1\}$ with $\mathcal{D}_1 \ne \emptyset$,
+\begin{equation}\label{eq:sbp-equiv}
+  \SBP(F) - 1 \le \Crect(F) \le \SBP(F) + 1.
+\end{equation}
+Moreover, if $F' : \mathcal{D}' \to \{0, 1\}$ has nonempty $1$-domain $\mathcal{D}'_1 \ne \emptyset$
+and maps $\phi : \mathcal{X}' \to \mathcal{X}$, $\psi : \mathcal{Y}' \to \mathcal{Y}$ send
+$\mathcal{D}'_1$ into $\mathcal{D}_1$ and $\mathcal{D}'_0$ into $\mathcal{D}_0$, then
+$\Crect(F) \ge \Crect(F')$.
+\end{proposition}
+
+\begin{IEEEproof}
+Given a rectangle sampler $(\mathcal{P}, \alpha)$ for $F$, a public-coin protocol samples
+$A \times B \sim \mathcal{P}$, Alice sends $\one_{x \in A}$, and Bob sends $\one_{y \in B}$
+($2$ bits so both parties learn membership, or $1$ bit if only Bob outputs). This yields an $\SBP$
+protocol of cost at most $2 + \log_2(1/\alpha) = 1 + (1 + \log_2(1/\alpha))$, proving
+$\SBP(F) \le \Crect(F) + 1$.
+
+Conversely, given a $c$-bit public-coin $\SBP$ protocol $\Pi$ with threshold $\alpha$, for every
+fixed random string $\omega$ the set of inputs accepted by $\Pi(\cdot, \cdot; \omega)$ is a
+disjoint union of $m_\omega \le 2^c$ combinatorial rectangles $R_{\omega, 1}, \dots, R_{\omega, m_\omega}$
+(padded with empty rectangles to length $2^c$). Drawing $\omega$ according to $\Pi$ and
+$j \sim \Unif([2^c])$ independently yields a rectangle sampler with
+$\PP[(x, y) \in R_{\omega, j}] = 2^{-c} \PP[\Pi(x, y) = 1]$, which satisfies~\eqref{eq:sbp-yes}--\eqref{eq:sbp-no}
+with threshold $\alpha' = 2^{-c}\alpha$. Its cost is
+$1 + \log_2(1/\alpha') = 1 + c + \log_2(1/\alpha)$, proving $\Crect(F) \le \SBP(F) + 1$.
+
+Finally, for any local reduction $(\phi, \psi)$, pulling back each rectangle $A \times B \sim
+\mathcal{P}$ to $\phi^{-1}(A) \times \psi^{-1}(B)$ yields a rectangle distribution on
+$\mathcal{X}' \times \mathcal{Y}'$ with identical inclusion probabilities on every pair $(x', y')$,
+hence $\Crect(F) \ge \Crect(F')$.
+\end{IEEEproof}
+
+\subsection{Two-Intersection Systems and the Signed-Rectangle-Rank Encoding}
+
+Fix integers $0 \le a < b \le d$, and define the gap and complementary ceiling parameters
+\begin{equation}\label{eq:gh-def}
+  g := b - a \ge 1, \qquad h := d - a \ge g \ge 1.
+\end{equation}
+On the full power sets $\mathcal{X} = \mathcal{Y} = 2^{[d]}$, let
+$\mathcal{D}(d, a, b) := \{(S, T) \in 2^{[d]} \times 2^{[d]} : |S \cap T| \in \{a, b\}\}$.
+We denote by $C_b = C_b(d, a, b)$ the rectangle-sampling cost of favoring layer $b$ over layer $a$
+($\mathcal{D}_1 = \{|S \cap T| = b\}$, $\mathcal{D}_0 = \{|S \cap T| = a\}$), and by
+$C_a = C_a(d, a, b)$ the rectangle-sampling cost of favoring layer $a$ over layer $b$
+($\mathcal{D}_1 = \{|S \cap T| = a\}$, $\mathcal{D}_0 = \{|S \cap T| = b\}$). Because any sampler
+valid on $\mathcal{D}(d, a, b)$ restricts to any subset $\mathcal{F} \times \mathcal{G} \subseteq
+\mathcal{D}(d, a, b)$, we call $C_b$ and $C_a$ \emph{promise-independent} costs.
+
+A pair of indexed families $(\{S_x\}_{x \in \mathcal{X}}, \{T_y\}_{y \in \mathcal{Y}})$ in
+$2^{[d]}$ is a \emph{total $(d, a, b)$ two-intersection family} if $|S_x \cap T_y| \in \{a, b\}$
+for every $(x, y) \in \mathcal{X} \times \mathcal{Y}$; it represents the Boolean matrix
+$M_{xy} := (|S_x \cap T_y| - a)/g$. The following elementary encoding connects the signed rectangle
+rank of~\cite{HambardzumyanLovettShirley26} directly to the parameters $(d = 2u, a = u, b = u + 1)$.
+
+\begin{proposition}[Signed Rectangle Rank to Total $(2u, u, u + 1)$ Systems]\label{prop:hls-encoding}
+Suppose $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ can be written as a $\pm 1$-sum of
+$u = u_+ + u_- \ge 1$ all-ones combinatorial rectangles:
+\begin{equation*}
+  M = \sum_{i=1}^{u_+} \one_{A_i \times B_i} - \sum_{j=1}^{u_-} \one_{C_j \times D_j}.
+\end{equation*}
+Then $M$ is represented by a total $(d = 2u, a = u, b = u + 1)$ two-intersection family
+$(\{S_x\}, \{T_y\})$ on $[2u]$.
+\end{proposition}
+
+\begin{IEEEproof}
+For each negative rectangle $C_j \times D_j$, the identity
+\begin{equation*}
+  -\one_{C_j \times D_j} = \one_{C_j \times (\mathcal{Y} \setminus D_j)}
+    + \one_{(\mathcal{X} \setminus C_j) \times \mathcal{Y}} - J
+\end{equation*}
+holds entrywise on $\mathcal{X} \times \mathcal{Y}$: if $x \in C_j$ and $y \in D_j$, the right-hand
+side is $0 + 0 - 1 = -1$; if $x \in C_j$ and $y \notin D_j$, it is $1 + 0 - 1 = 0$; if
+$x \notin C_j$, it is $0 + 1 - 1 = 0$. Summing over all terms and adding $u_+ J$ to both sides yields
+\begin{equation*}
+  M + u J = \sum_{i=1}^{u_+} \one_{A_i \times B_i}
+    + \sum_{j=1}^{u_-} \bigl(\one_{C_j \times (\mathcal{Y} \setminus D_j)}
+    + \one_{(\mathcal{X} \setminus C_j) \times \mathcal{Y}}\bigr)
+    + \sum_{\ell=1}^{u_+} \one_{\mathcal{X} \times \mathcal{Y}}.
+\end{equation*}
+The right-hand side is a sum of $u_+ + 2u_- + u_+ = 2(u_+ + u_-) = 2u$ positive rectangles
+$E_k \times F_k$ ($k \in [2u]$). Defining $S_x := \{k \in [2u] : x \in E_k\}$ and
+$T_y := \{k \in [2u] : y \in F_k\}$ gives $|S_x \cap T_y| = u + M_{xy} \in \{u, u + 1\}$ for all
+$(x, y) \in \mathcal{X} \times \mathcal{Y}$.
+\end{IEEEproof}
+
+Combined with $\srr(M) = O(r \log(r + 2))$~\cite{HambardzumyanLovettShirley26},
+Proposition~\ref{prop:hls-encoding} shows that every nonzero rank-$r$ Boolean matrix ($r \ge 1$)
+embeds as a total $(2u, u, u + 1)$ two-intersection family with $u = O(r \log(r + 2))$.
+
+\section{Exact Promise-Independent Rectangle-Sampling Costs}\label{sec:exact-costs}
+
+Before stating Theorem~\ref{thm:exact-costs}, we explain the structural asymmetry between the two
+orientations $C_b$ and $C_a$. Favoring the larger intersection $|S \cap T| = b$ over $a$ is
+naturally performed by drawing $s = \lceil b/g \rceil$ uniform coordinates and requiring all of
+them to belong to $S \cap T$; this costs $1 + \lceil b/g \rceil \log_2(d/b)$, which can be as small
+as $\Theta(\log d)$ when $b = 1, a = 0$. By contrast, favoring the smaller intersection
+$|S \cap T| = a$ over $b$ corresponds in the complements $A = [d] \setminus S$, $B = [d] \setminus T$
+to favoring a \emph{larger union} $|A \cup B| = h$ over $h - g$. Simply sampling elements of
+$A \cup B$ fails to define a combinatorial rectangle, while naive inclusion--exclusion sampling
+loses a $\log(d/h)$ factor. We eliminate this logarithmic overhead via a \emph{red--blue
+color-marking cancellation} sampler: each coordinate is marked independently with probability
+$p = 1 - 4^{-1/g}$ and colored red or blue; requiring all marks in $A$ to be red and all marks in
+$B$ to be blue kills acceptance whenever a mark hits $A \cap B$, while local coin weights
+$2^{m_U - L} q^{h - |U|}$ cancel the exact color-probability factor $2^{-(m_A + m_B)}$ on
+$M \cap A \cap B = \emptyset$.
+
+\begin{theorem}[Exact Promise-Independent Sampling Costs and Universal Dominance]\label{thm:exact-costs}
+Uniformly over all integer triples $0 \le a < b \le d$, with $g = b - a$ and $h = d - a$,
+\begin{equation}\label{eq:exact-theta}
+  C_b = \Theta\!\left(1 + \frac{b}{g}\log_2\frac{d}{b}\right), \qquad
+  C_a = \Theta\!\left(\frac{h}{g}\right).
+\end{equation}
+Specifically, the upper bounds satisfy the explicit non-asymptotic inequalities
+\begin{align}
+  C_b &\le 1 + \left\lceil \frac{b}{g} \right\rceil \log_2\frac{d}{b}
+       \le 1 + \frac{2(d - b)}{g \ln 2}
+       < 1 + \frac{2h}{g \ln 2}, \label{eq:cb-explicit}\\
+  C_a &\le 2 + 2\left\lceil 4(1 - 4^{-1/g}) h \right\rceil + \frac{2h}{g}
+       \le 4 + \frac{(8\ln 4 + 2)h}{g}. \label{eq:ca-explicit}
+\end{align}
+In particular, $C_b = O(C_a)$ uniformly across the entire parameter cone $0 \le a < b \le d$, while
+at $(a, b) = (0, 1)$ ($d \ge 2$) the two costs separate exponentially: $C_b = \Theta(\log d)$ and
+$C_a = \Theta(d)$, so $C_a / C_b = \Theta(d / \log d)$.
+\end{theorem}
+
+\begin{IEEEproof}
+We establish the four bounds---upper bounds for $C_b$ and $C_a$, followed by matching lower bounds
+for $C_a$ and $C_b$---and verify every boundary case.
+
+\emph{1) Upper bound on $C_b$ and universal dominance:}
+Set $s := \lceil b/g \rceil \ge 1$ (since $b \ge g \ge 1$). Draw $i_1, \dots, i_s \sim \Unif([d])$
+independently and define the random rectangle $R = \mathcal{A} \times \mathcal{B}$ by
+$\mathcal{A} := \{S \subseteq [d] : \{i_1, \dots, i_s\} \subseteq S\}$ and
+$\mathcal{B} := \{T \subseteq [d] : \{i_1, \dots, i_s\} \subseteq T\}$.
+For every $(S, T) \in 2^{[d]} \times 2^{[d]}$,
+\begin{equation*}
+  \PP[(S, T) \in R] = \left(\frac{|S \cap T|}{d}\right)^s.
+\end{equation*}
+When $|S \cap T| = b$ (indeed whenever $|S \cap T| \ge b$), the inclusion probability is at least
+$\alpha := (b/d)^s > 0$. When $|S \cap T| = a$ (indeed whenever $|S \cap T| \le a$), using
+$1 - x \le e^{-x}$ for all $x \in \RR$ and $s \ge b/g$, the inclusion probability is at most
+\begin{equation*}
+  \left(\frac{a}{d}\right)^s = \alpha\left(1 - \frac{g}{b}\right)^s \le \alpha e^{-s g / b}
+  \le \alpha e^{-1} < \frac{\alpha}{2}.
+\end{equation*}
+Notice this holds at both endpoints $a = 0$ (where $(a/d)^s = 0 < \alpha/2$) and $b = d$ (where
+$\alpha = 1$ and $a/d = 1 - g/d$). Hence
+\begin{equation*}
+  C_b \le 1 + \log_2\frac{1}{\alpha} = 1 + \left\lceil \frac{b}{g} \right\rceil \log_2\frac{d}{b}.
+\end{equation*}
+Because $b/g \ge 1$, we have $\lceil b/g \rceil < 2b/g$. Using $\ln(d/b) = \ln(1 + (d - b)/b) \le
+(d - b)/b$ and $d - b = h - g < h$ (with equality at $b = d$ in the first two inequalities and
+strict inequality in the last since $h \ge 1$), we obtain
+\begin{equation*}
+  1 + \left\lceil \frac{b}{g} \right\rceil \log_2\frac{d}{b}
+  \le 1 + \frac{2b}{g}\cdot\frac{\ln(d/b)}{\ln 2}
+  \le 1 + \frac{2(d - b)}{g\ln 2}
+  < 1 + \frac{2h}{g\ln 2},
+\end{equation*}
+establishing~\eqref{eq:cb-explicit}.
+
+\emph{2) Upper bound on $C_a$ (red--blue color-marking cancellation):}
+For $S, T \subseteq [d]$, set $A := [d] \setminus S$ and $B := [d] \setminus T$. Then
+$|A \cup B| = d - |S \cap T|$ equals $h$ on layer $a$ and $h - g$ on layer $b$. In particular,
+$|A| \le h$ and $|B| \le h$ for every pair on the promise $\mathcal{D}(d, a, b)$. Set
+\begin{equation*}
+  q := 4^{-1/g} \in \left[\tfrac{1}{4}, 1\right), \qquad
+  p := 1 - q \in \left(0, \tfrac{3}{4}\right], \qquad
+  L := \lceil 4ph \rceil \ge 1.
+\end{equation*}
+Draw mutually independent public randomness $(M, c, \xi, \zeta)$ as follows: include each
+$i \in [d]$ in the mark set $M \subseteq [d]$ independently with probability $p$; assign each
+$i \in [d]$ an independent uniform color $c(i) \in \{\mathrm{red}, \mathrm{blue}\}$; and draw
+$\xi, \zeta \sim \Unif[0, 1]$. For $U \in \{A, B\}$, let $m_U := |M \cap U|$. Define the
+combinatorial rectangle $\mathcal{A} \times \mathcal{B}$ by placing $S \in \mathcal{A}$ if and only
+if
+\begin{equation*}
+  |A| \le h, \quad m_A \le L, \quad c(i) = \mathrm{red} \;\;\forall i \in M \cap A, \quad
+  \text{and} \quad \xi \le 2^{m_A - L} q^{h - |A|},
+\end{equation*}
+and placing $T \in \mathcal{B}$ if and only if
+\begin{equation*}
+  |B| \le h, \quad m_B \le L, \quad c(i) = \mathrm{blue} \;\;\forall i \in M \cap B, \quad
+  \text{and} \quad \zeta \le 2^{m_B - L} q^{h - |B|}.
+\end{equation*}
+Whenever $|U| \le h$ and $m_U \le L$, both factors $2^{m_U - L}$ and $q^{h - |U|}$ lie in $(0, 1]$,
+so the local coin thresholds are valid probabilities, and membership in $\mathcal{A}$ (resp.\
+$\mathcal{B}$) depends solely on $S$ (resp.\ $T$) and the public randomness.
+
+Fix any $(S, T) \in \mathcal{D}(d, a, b)$ and condition on the mark set $M$.
+\begin{itemize}
+\item If $M \cap A \cap B \ne \emptyset$, any $i \in M \cap A \cap B$ cannot be simultaneously
+red and blue, so the conditional acceptance probability is $0$.
+\item If $M \cap A \cap B = \emptyset$, the marked subsets $M \cap A$ and $M \cap B$ are disjoint
+of sizes $m_A$ and $m_B$, so the color event occurs with probability $2^{-(m_A + m_B)}$. If also
+$m_A, m_B \le L$, the independent coin thresholds $\xi, \zeta$ both succeed with probability
+$2^{m_A + m_B - 2L} q^{2h - |A| - |B|}$. Multiplying cancels $2^{m_A + m_B}$ identically, yielding
+conditional probability $2^{-2L} q^{2h - |A| - |B|}$.
+\end{itemize}
+Averaging over $M$ and factoring $\PP[M \cap A \cap B = \emptyset] = q^{|A \cap B|}$ (valid even
+when $A \cap B = \emptyset$, since $q^0 = 1$) gives
+\begin{align}
+  \PP[(S, T) \in \mathcal{A} \times \mathcal{B}]
+  &= 2^{-2L} q^{2h - |A| - |B|} \PP[M \cap A \cap B = \emptyset \text{ and } m_A, m_B \le L] \nonumber\\
+  &= 2^{-2L} q^{2h - |A| - |B| + |A \cap B|} \PP[m_A, m_B \le L \mid M \cap A \cap B = \emptyset] \nonumber\\
+  &= 2^{-2L} q^{2h - |A \cup B|} \PP[m_A, m_B \le L \mid M \cap A \cap B = \emptyset], \label{eq:color-exact}
+\end{align}
+where the last line uses $|A| + |B| - |A \cap B| = |A \cup B|$. Conditioned on
+$M \cap A \cap B = \emptyset$, we have $m_A = |M \cap (A \setminus B)|$ and
+$m_B = |M \cap (B \setminus A)|$. Because coordinate marks are mutually independent, conditioning
+on $M \cap A \cap B = \emptyset$ leaves the marks on $A \triangle B$ i.i.d.\ $\mathrm{Bernoulli}(p)$,
+so
+\begin{equation*}
+  \EE[m_A + m_B \mid M \cap A \cap B = \emptyset] = p |A \triangle B| \le p(|A| + |B|) \le 2ph.
+\end{equation*}
+Since $m_A + m_B$ is a nonnegative integer and $L = \lceil 4ph \rceil$, Markov's inequality yields
+\begin{equation*}
+  \PP[\max(m_A, m_B) > L \mid M \cap A \cap B = \emptyset]
+  \le \PP[m_A + m_B \ge L + 1 \mid M \cap A \cap B = \emptyset]
+  \le \frac{2ph}{L + 1} < \frac{1}{2},
+\end{equation*}
+so the conditional probability in~\eqref{eq:color-exact} lies in $(1/2, 1]$.
+
+Set $\alpha := \frac{1}{2} 2^{-2L} q^h$. On layer $a$, $|A \cup B| = h$, so~\eqref{eq:color-exact}
+gives acceptance probability at least $\frac{1}{2} 2^{-2L} q^h = \alpha$. On layer $b$,
+$|A \cup B| = h - g$, so $q^{2h - |A \cup B|} = q^{h + g} = q^h \cdot 4^{-1} = \frac{1}{4} q^h$,
+giving acceptance probability at most $2^{-2L} \cdot \frac{1}{4} q^h = \alpha / 2$. Since
+$\log_2(1/q) = 2/g$, $p = 1 - e^{-(\ln 4)/g} \le (\ln 4)/g$, and $\lceil x \rceil < x + 1$, we
+conclude
+\begin{equation*}
+  C_a \le 1 + \log_2\frac{1}{\alpha}
+  = 2 + 2\lceil 4ph \rceil + \frac{2h}{g}
+  < 2 + (8ph + 2) + \frac{2h}{g}
+  \le 4 + \frac{(8\ln 4 + 2)h}{g},
+\end{equation*}
+proving~\eqref{eq:ca-explicit}.
+
+\emph{3) Lower bounds via unique-disjointness embeddings:}
+Let $\UDISJ_n$ denote the promise problem on $\{0, 1\}^n \times \{0, 1\}^n$ with
+$\mathcal{D}_1 = \{(x, y) : |x \cap y| = 0\}$ and $\mathcal{D}_0 = \{(x, y) : |x \cap y| = 1\}$
+(identifying $x, y \in \{0, 1\}^n$ with subsets of $[n]$). By G\"o\"os and
+Watson~\cite[Cor.~1.2 and Sec.~1.4]{GoosWatson16} (building on Razborov~\cite{Razborov92}), there
+exists an absolute constant $c_0 > 0$ such that $\SBP(\UDISJ_n) \ge c_0 n$ for all integers
+$n \ge 1$. By Proposition~\ref{prop:sbp-equiv} and $\Crect \ge 1$,
+\begin{equation}\label{eq:udisj-crect}
+  \Crect(\UDISJ_n) \ge \max(1, c_0 n - 1) \ge \frac{c_0}{2} n \qquad \forall n \ge 1,
+\end{equation}
+where the second inequality holds because $c_0 n - 1 \ge \frac{c_0}{2}n$ when $c_0 n \ge 2$ and
+$1 > \frac{c_0}{2}n$ when $c_0 n < 2$.
+
+\emph{Lower bound on $C_a$:} Set $n := \lfloor h/g \rfloor$. Since $h \ge g \ge 1$, we have
+$n \ge 1$ and $n \ge h/(2g)$ (since $\lfloor x \rfloor \ge x/2$ for all real $x \ge 1$). Partition
+a subset of $[d]$ into a common set $P_0$ of size $a$ and $n$ pairwise disjoint blocks
+$B_1, \dots, B_n$ of size $g$ each; the total number of coordinates used is $a + ng \le a + h = d$.
+Define $\phi(x) := P_0 \cup \bigcup_{j : x_j = 1} B_j$ and
+$\psi(y) := P_0 \cup \bigcup_{j : y_j = 1} B_j$. Then $|\phi(x) \cap \psi(y)| = a + g|x \cap y|$,
+which equals $a$ on disjoint pairs and $a + g = b$ on uniquely intersecting pairs. By
+Proposition~\ref{prop:sbp-equiv} and~\eqref{eq:udisj-crect},
+\begin{equation*}
+  C_a \ge \Crect(\UDISJ_n) \ge \frac{c_0}{2} n \ge \frac{c_0}{4}\cdot\frac{h}{g} = \Omega\!\left(\frac{h}{g}\right).
+\end{equation*}
+Note this covers $a = 0$ ($P_0 = \emptyset$) and $b = d$ ($h = g$, $n = 1$) seamlessly.
+
+\emph{Lower bound on $C_b$:} For any integers $m \ge 1$ and $k \ge 1$ satisfying
+\begin{equation}\label{eq:block-budget}
+  mg \le b \qquad \text{and} \qquad mg(2^k - 1) \le d - b,
+\end{equation}
+we embed $\UDISJ_{mk}$ into the layer-$b$ promise as follows. Write $x = (x^{(1)}, \dots, x^{(m)})$
+and $y = (y^{(1)}, \dots, y^{(m)})$ with $x^{(j)}, y^{(j)} \in \{0, 1\}^k$. Allocate a fixed common
+set $P_0$ of size $b - mg \ge 0$, together with pairwise disjoint blocks $B_{j, w}$ of size $g$
+indexed by $j \in [m]$ and $w \in \{0, 1\}^k$. The total coordinate count is
+$(b - mg) + m \cdot 2^k \cdot g = b + mg(2^k - 1) \le d$ by~\eqref{eq:block-budget}. Define
+\begin{equation*}
+  \phi(x) := P_0 \cup \bigcup_{j=1}^m B_{j, x^{(j)}}, \qquad
+  \psi(y) := P_0 \cup \bigcup_{j=1}^m \bigcup_{\substack{w \in \{0, 1\}^k \\ w \cap y^{(j)} = \emptyset}} B_{j, w}.
+\end{equation*}
+Block $j$ contributes $g$ elements to $\phi(x) \cap \psi(y)$ if $x^{(j)} \cap y^{(j)} = \emptyset$
+and $0$ otherwise. Thus
+\begin{equation*}
+  |\phi(x) \cap \psi(y)| = (b - mg) + g\bigl|\{j \in [m] : x^{(j)} \cap y^{(j)} = \emptyset\}\bigr|.
+\end{equation*}
+If $x \cap y = \emptyset$, all $m$ blocks are disjoint and $|\phi(x) \cap \psi(y)| = b$; if
+$|x \cap y| = 1$, the unique collision spoils exactly one block and $|\phi(x) \cap \psi(y)| = b - g = a$.
+By Proposition~\ref{prop:sbp-equiv} and~\eqref{eq:udisj-crect}, $C_b \ge \frac{c_0}{2} mk$.
+
+We now partition the parameter cone into two regimes:
+\begin{itemize}
+\item \emph{Sparse regime ($d \ge 2b$):} Choose $m := \lfloor b/g \rfloor \ge 1$ and
+$k := \lfloor \log_2(d/b) \rfloor \ge 1$. Then $mg \le b$ and
+$mg(2^k - 1) \le b(d/b - 1) = d - b$, so~\eqref{eq:block-budget} holds. Since $b/g \ge 1$ and
+$\log_2(d/b) \ge 1$, we have $m \ge \frac{b}{2g}$ and $k \ge \frac{1}{2}\log_2(d/b)$, whence
+$C_b \ge \frac{c_0}{8}\frac{b}{g}\log_2\frac{d}{b}$. Together with $C_b \ge 1$, this yields
+$C_b \ge \frac{1}{2}\min(1, c_0/8)\bigl(1 + \frac{b}{g}\log_2\frac{d}{b}\bigr)$.
+\item \emph{Dense regime ($b \le d < 2b$):} Choose $k := 1$ and $m := \lfloor (d - b)/g \rfloor \ge 0$.
+Since $d - b < b$, we have $mg \le d - b < b$ and $mg(2^1 - 1) = mg \le d - b$,
+satisfying~\eqref{eq:block-budget} whenever $m \ge 1$. Recall $\frac{b}{g}\log_2\frac{d}{b} \le
+\frac{d - b}{g \ln 2}$. If $m \ge 1$, then $m \ge \frac{d - b}{2g}$ gives
+$C_b \ge \frac{c_0}{4}\frac{d - b}{g} \ge \frac{c_0 \ln 2}{4}\frac{b}{g}\log_2\frac{d}{b}$, and
+combining with $C_b \ge 1$ gives
+$C_b \ge \frac{1}{2}\min(1, \frac{c_0 \ln 2}{4})\bigl(1 + \frac{b}{g}\log_2\frac{d}{b}\bigr)$.
+If $m = 0$ (i.e., $d - b < g$, including $b = d$), then $\frac{b}{g}\log_2\frac{d}{b} < 1/\ln 2$,
+so $C_b \ge 1 > \frac{1}{1 + 1/\ln 2}\bigl(1 + \frac{b}{g}\log_2\frac{d}{b}\bigr)$.
+\end{itemize}
+In all cases $C_b = \Omega\bigl(1 + \frac{b}{g}\log_2\frac{d}{b}\bigr)$. Combining the matching
+bounds proves~\eqref{eq:exact-theta}, universal dominance $C_b = O(C_a)$, and the $\Theta(d/\log d)$
+separation at $(a, b) = (0, 1)$ ($d \ge 2$), where $g = 1$, $h = d$, $C_b = \Theta(\log d)$, and
+$C_a = \Theta(d)$.
+\end{IEEEproof}
+
+\begin{remark}[Sharpening the Constant in $C_a$ on the Promise]\label{rem:ca-const}
+In the proof of~\eqref{eq:ca-explicit}, we bounded $|A \triangle B| \le |A| + |B| \le 2h$, which
+works even if $|A \cup B|$ were only constrained via $|A|, |B| \le h$. Because every promise pair
+actually satisfies $|A \triangle B| \le |A \cup B| \le h$, one may replace $L = \lceil 4ph \rceil$
+by $L = \lceil 2ph \rceil$ while maintaining
+$\PP[m_A + m_B \ge L + 1 \mid M \cap A \cap B = \emptyset] \le ph / (L + 1) < 1/2$, improving the
+explicit upper bound in~\eqref{eq:ca-explicit} to $C_a \le 4 + \frac{(4\ln 4 + 2)h}{g}$.
+\end{remark}
+
+\section{Continuous \texorpdfstring{$[0, 1]^d$}{[0, 1]\textasciicircum d} Nonnegative-Threshold Factorizations and Deterministic Communication}\label{sec:continuous}
+
+We now show that the upper-layer rectangle sampler extends seamlessly from binary set indicators
+$\one_{S_x}, \one_{T_y} \in \{0, 1\}^d$ to arbitrary continuous vectors $u_x, v_y \in [0, 1]^d$
+satisfying a one-sided threshold separation, and converts into a deterministic communication upper
+bound for low-rank Boolean matrices. The roadmap has three steps: (i)~a minority-density rank
+cleanup lemma turning any low-rank submatrix of density $\le 1/(4R)$ into a monochromatic rectangle
+of area $\ge 1/4$ (Lemma~\ref{lem:cleanup}); (ii)~a single-shot continuous rectangle sampler
+generating hereditary monochromatic rectangles of explicit density (Lemma~\ref{lem:continuous-rect});
+and (iii)~the Nisan--Wigderson hereditary rectangle reduction (Proposition~\ref{prop:nw} in
+Appendix~\ref{app:nw}).
+
+\begin{theorem}[Deterministic Communication for Continuous Nonnegative-Threshold Matrices]\label{thm:continuous}
+Let $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ be a Boolean matrix of real rank
+$r = \rank_{\RR}(M)$. Suppose there exist an integer $d \ge 1$, real numbers $0 \le a < b \le d$
+with $g := b - a > 0$, and vectors $u_x, v_y \in [0, 1]^d$ for all $x \in \mathcal{X}$,
+$y \in \mathcal{Y}$ such that either
+\begin{equation}\label{eq:pos-orient}
+  \langle u_x, v_y \rangle \ge b \quad \text{whenever } M_{xy} = 1, \qquad
+  \langle u_x, v_y \rangle \le a \quad \text{whenever } M_{xy} = 0,
+\end{equation}
+or the reversed orientation holds ($\langle u_x, v_y \rangle \le a$ whenever $M_{xy} = 1$ and
+$\langle u_x, v_y \rangle \ge b$ whenever $M_{xy} = 0$). Then
+\begin{equation}\label{eq:det-general}
+  D(M) = O\!\left(\left(1 + \frac{b}{g}\log_2\frac{d}{b}\right)\log^2(r + 2)\right).
+\end{equation}
+Moreover, at the zero-overlap endpoint $a = 0$, the bound improves to
+\begin{equation}\label{eq:det-a0}
+  D(M) = O\!\left(\left(\log_2\!\left(\frac{d}{b} + 2\right) + \log_2(r + 2)\right)\log_2(r + 2)\right),
+\end{equation}
+shaving off a full $\log(r + 2)$ factor from~\eqref{eq:det-general} whenever $d/b \ge r^{\Omega(1)}$.
+\end{theorem}
+
+Before proving Theorem~\ref{thm:continuous}, we note its immediate specialization to nonnegative
+rank~\cite{Yannakakis91}.
+
+\begin{corollary}[Recovery of the Nonnegative-Rank Communication Bound]\label{cor:nonneg-rank}
+For every Boolean matrix $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ of real rank $r$ and
+nonnegative rank $d = \rankp(M)$,
+\begin{equation}\label{eq:nonneg-rank-bound}
+  D(M) = O\!\left(\log_2(\rankp(M) + 2)\log_2(r + 2)\right).
+\end{equation}
+\end{corollary}
+
+\begin{IEEEproof}
+If $M = 0$, then $D(M) = 0$. Otherwise $d = \rankp(M) \ge r \ge 1$, and there exist nonnegative
+matrices $U \in \RR_{\ge 0}^{\mathcal{X} \times d}$, $V \in \RR_{\ge 0}^{\mathcal{Y} \times d}$
+with $M = U V^T$. For each coordinate $i \in [d]$, set $\alpha_i := \max_{x \in \mathcal{X}} U_{x, i}$
+and $\beta_i := \max_{y \in \mathcal{Y}} V_{y, i}$. If $\alpha_i = 0$ or $\beta_i = 0$, put
+$u_x(i) = v_y(i) = 0$. Otherwise pick $x_i, y_i$ attaining $\alpha_i$ and $\beta_i$; nonnegativity
+of $U, V$ implies
+\begin{equation*}
+  \alpha_i \beta_i = U_{x_i, i} V_{y_i, i} \le \sum_{j=1}^d U_{x_i, j} V_{y_i, j} = M_{x_i, y_i} \le 1.
+\end{equation*}
+Setting $u_x(i) := U_{x, i} / \alpha_i \in [0, 1]$ and $v_y(i) := \alpha_i V_{y, i} \in [0, \alpha_i \beta_i] \subseteq [0, 1]$
+preserves the inner product identically: $\langle u_x, v_y \rangle = \sum_{i=1}^d U_{x, i} V_{y, i} = M_{xy} \in \{0, 1\}$.
+Thus~\eqref{eq:pos-orient} holds with $a = 0$ and $b = 1$. Since $r \le d = \rankp(M)$,
+applying~\eqref{eq:det-a0} gives~\eqref{eq:nonneg-rank-bound}.
+\end{IEEEproof}
+
+We now prove the two structural lemmas underlying Theorem~\ref{thm:continuous}.
+
+\begin{lemma}[Minority-Density Rank Cleanup]\label{lem:cleanup}
+Let $N \in \{0, 1\}^{p \times q}$ ($p, q \ge 1$) be a Boolean matrix of real rank at most $r'$, and
+set $R := r' + 1 \ge 1$. If either the $1$-density or the $0$-density of $N$ is at most $1/(4R)$,
+then $N$ contains a monochromatic combinatorial rectangle of relative area at least $1/4$ (i.e.,
+at least $pq/4$ entries).
+\end{lemma}
+
+\begin{IEEEproof}
+Let $E \in \{0, 1\}^{p \times q}$ be the indicator of the minority value ($E = N$ or $E = J - N$).
+Then $\rank_{\RR}(E) \le \rank_{\RR}(N) + 1 \le r' + 1 = R$, and the average entry of $E$ satisfies
+$\mu(E) \le 1/(4R)$. Let $P_0 \subseteq [p]$ be the set of rows of $E$ whose $1$-fraction is at
+most $1/(2R)$, and set $k := p - |P_0|$. If $k \ge 1$, then since each of the $k$ rows outside
+$P_0$ has $1$-fraction strictly exceeding $1/(2R)$, we have
+$\frac{1}{4R} \ge \mu(E) > \frac{k}{p}\cdot\frac{1}{2R}$, forcing $k < p/2$; this inequality also
+holds trivially when $k = 0$. In either case $|P_0| > p/2$ (in particular $P_0 \ne \emptyset$).
+
+Let $E_{P_0}$ denote the restriction of $E$ to the rows in $P_0$. Since
+$\rank_{\RR}(E_{P_0}) \le \rank_{\RR}(E) \le R$, choose a basis $B_{\mathrm{rows}} \subseteq P_0$
+for the row space of $E_{P_0}$, with $|B_{\mathrm{rows}}| \le R$. Each row in $B_{\mathrm{rows}}$
+has at most $q/(2R)$ nonzero entries, so the union of the column supports of all rows in
+$B_{\mathrm{rows}}$ has cardinality at most $|B_{\mathrm{rows}}| \cdot q/(2R) \le q/2$. Let
+$Q_0 \subseteq [q]$ be the complement of this union; then $|Q_0| \ge q/2$ (hence $Q_0 \ne \emptyset$).
+Because every row of $E_{P_0}$ is a linear combination of the rows in $B_{\mathrm{rows}}$ and every
+row in $B_{\mathrm{rows}}$ vanishes identically on $Q_0$, every row of $E_{P_0}$ vanishes
+identically on $Q_0$. Thus $P_0 \times Q_0$ is monochromatic in $N$ with area
+$|P_0| \cdot |Q_0| \ge (p/2)(q/2) = pq/4$.
+\end{IEEEproof}
+
+\begin{lemma}[Hereditary Rectangles via Continuous Sampling]\label{lem:continuous-rect}
+Let $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ satisfy~\eqref{eq:pos-orient} with
+$0 \le a < b \le d$, $g = b - a$, and $\rank_{\RR}(M) = r' \ge 1$, and set $R := r' + 1 \ge 2$.
+Then every nonempty submatrix $N = M|_{\mathcal{X}' \times \mathcal{Y}'}$ contains a monochromatic
+combinatorial rectangle of relative area at least $\gamma$, where:
+\begin{enumerate}
+\item if $a > 0$, one may take $\gamma := \beta / (32 R)$ with
+\begin{equation}\label{eq:stot-beta}
+  s_{\mathrm{tot}} := \left\lceil \frac{b}{g}\ln(32 R^2) \right\rceil, \qquad
+  \beta := \left(\frac{b}{d}\right)^{s_{\mathrm{tot}}};
+\end{equation}
+\item if $a = 0$, one may take $\gamma := b / (4 R d)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\delta$ be the $1$-density of $N = M|_{\mathcal{X}' \times \mathcal{Y}'}$. If
+$\delta \le 1/(4R)$, Lemma~\ref{lem:cleanup} yields a $0$-monochromatic rectangle of relative area
+at least $1/4$; since $R \ge 2$ and $b/d \le 1$, we have $1/4 \ge b/(4Rd) \ge \beta/(32 R)$, so
+both claims follow immediately.
+
+Assume now that $\delta > 1/(4R)$. For any integer $s \ge 1$, define a distribution $\mathcal{D}_s$
+over combinatorial rectangles $A \times B \subseteq \mathcal{X}' \times \mathcal{Y}'$ by drawing
+$i_1, \dots, i_s \sim \Unif([d])$ and $\xi_1, \dots, \xi_s, \zeta_1, \dots, \zeta_s \sim \Unif[0, 1]$
+mutually independently, and setting
+\begin{equation*}
+  A := \{x \in \mathcal{X}' : \forall j \in [s],\, \xi_j \le u_x(i_j)\}, \qquad
+  B := \{y \in \mathcal{Y}' : \forall j \in [s],\, \zeta_j \le v_y(i_j)\}.
+\end{equation*}
+For any $(x, y) \in \mathcal{X}' \times \mathcal{Y}'$, conditional on $i_j = i$, the event
+$\{\xi_j \le u_x(i) \text{ and } \zeta_j \le v_y(i)\}$ has probability $u_x(i) v_y(i)$ because
+$u_x(i), v_y(i) \in [0, 1]$. Averaging over $i_j \sim \Unif([d])$ and using independence across
+$j \in [s]$ gives the exact inclusion probability
+\begin{equation}\label{eq:cont-inc}
+  \PP_{A \times B \sim \mathcal{D}_s}[(x, y) \in A \times B]
+  = \prod_{j=1}^s \left(\frac{1}{d}\sum_{i=1}^d u_x(i) v_y(i)\right)
+  = \left(\frac{\langle u_x, v_y \rangle}{d}\right)^s.
+\end{equation}
+For $A \times B \sim \mathcal{D}_s$, define the relative $1$-mass and $0$-mass inside $N$:
+\begin{equation*}
+  U := \frac{|\{(x, y) \in A \times B : N_{xy} = 1\}|}{|\mathcal{X}'||\mathcal{Y}'|}, \qquad
+  V := \frac{|\{(x, y) \in A \times B : N_{xy} = 0\}|}{|\mathcal{X}'||\mathcal{Y}'|}.
+\end{equation*}
+
+\emph{Case 1 ($a = 0$):} Set $s = 1$. Whenever $N_{xy} = 0$,~\eqref{eq:pos-orient} and
+$u_x, v_y \in [0, 1]^d$ force $\langle u_x, v_y \rangle = 0$, so~\eqref{eq:cont-inc} gives
+$\PP[(x, y) \in A \times B] = 0$. Since $\mathcal{X}' \times \mathcal{Y}'$ is finite, $V = 0$ with
+probability $1$, i.e., every rectangle in the support of $\mathcal{D}_1$ is almost surely
+$1$-monochromatic. Meanwhile, $\EE[U] \ge (b/d)\delta > b/(4Rd)$. Thus there exists a
+$1$-monochromatic rectangle $A \times B$ with relative area $U \ge b/(4Rd)$.
+
+\emph{Case 2 ($a > 0$):} Set $s = s_{\mathrm{tot}}$ as in~\eqref{eq:stot-beta}. By~\eqref{eq:cont-inc},
+every $1$-entry has inclusion probability at least $(b/d)^s = \beta$, while every $0$-entry has
+inclusion probability at most
+\begin{equation*}
+  \left(\frac{a}{d}\right)^s = \beta\left(1 - \frac{g}{b}\right)^s
+  \le \beta e^{-s g / b} \le \frac{\beta}{32 R^2}.
+\end{equation*}
+By linearity of expectation and $1 - \delta \le 1$,
+\begin{equation*}
+  \EE[U - 4RV] \ge \beta\delta - 4R(1 - \delta)\frac{\beta}{32 R^2}
+  > \beta\left(\frac{1}{4R} - \frac{1}{8R}\right) = \frac{\beta}{8R}.
+\end{equation*}
+Hence there exists a realization $A \times B$ satisfying $U - 4RV \ge \beta/(8R)$. Since $U, V \ge 0$,
+this rectangle is nonempty, has relative area $U + V \ge U \ge \beta/(8R)$, and has $0$-fraction
+$V/(U + V) \le V/U \le 1/(4R)$. Applying Lemma~\ref{lem:cleanup} to $N|_{A \times B}$ yields a
+monochromatic rectangle inside $A \times B$ of relative area at least
+$\frac{1}{4}(U + V) \ge \beta/(32 R)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:continuous}]
+If $r = 0$, then $M = 0$ and $D(M) = 0$; if $r = 1$, then $D(M) \le 2$. Assume now $r \ge 2$. Let
+$\widetilde{M} := M$ in the positive orientation~\eqref{eq:pos-orient} and $\widetilde{M} := J - M$
+in the reversed orientation; then $D(\widetilde{M}) = D(M)$, $\widetilde{M}$
+satisfies~\eqref{eq:pos-orient}, and $r' := \rank_{\RR}(\widetilde{M})$ satisfies
+$r - 1 \le r' \le r + 1$. If $r' \le 1$, then $D(M) = D(\widetilde{M}) \le 2$; otherwise $r' \ge 2$
+and $\log_2(r' + 2) = \Theta(\log_2(r + 2))$. Set $R := r' + 1 \ge 3$.
+
+By Lemma~\ref{lem:continuous-rect}, every nonempty submatrix of $\widetilde{M}$ contains a
+monochromatic rectangle of relative area at least $\gamma$. Applying the
+Nisan--Wigderson hereditary rectangle reduction (Proposition~\ref{prop:nw} in
+Appendix~\ref{app:nw}, cf.~\cite{NisanWigderson95,GavinskyLovett14}) yields
+\begin{equation}\label{eq:nw-applied}
+  D(M) = O\!\left(\left(\log_2\frac{1}{\gamma} + \log_2(r' + 2)\right)\log_2(r' + 2)\right).
+\end{equation}
+\begin{itemize}
+\item For $a > 0$, substituting $\gamma = \beta/(32 R)$ with $s_{\mathrm{tot}} =
+\lceil \frac{b}{g}\ln(32 R^2) \rceil \le 2\frac{b}{g}\ln(32 R^2)$ (since $b/g \ge 1$ and
+$\ln(32 R^2) \ge \ln 288 > 5$) gives
+\begin{equation*}
+  \log_2\frac{1}{\gamma}
+  = \log_2(32 R) + s_{\mathrm{tot}}\log_2\frac{d}{b}
+  = O\!\left(\left(1 + \frac{b}{g}\log_2\frac{d}{b}\right)\log_2(r + 2)\right).
+\end{equation*}
+Substituting into~\eqref{eq:nw-applied} yields~\eqref{eq:det-general}.
+\item For $a = 0$, substituting $\gamma = b/(4 R d)$ gives
+\begin{equation*}
+  \log_2\frac{1}{\gamma} + \log_2(r' + 2)
+  = \log_2\frac{d}{b} + \log_2(4R) + \log_2(r' + 2)
+  = O\!\left(\log_2\!\left(\frac{d}{b} + 2\right) + \log_2(r + 2)\right),
+\end{equation*}
+which upon substitution into~\eqref{eq:nw-applied} yields~\eqref{eq:det-a0} (and also
+implies~\eqref{eq:det-general} at $a = 0$, where $b/g = 1$).
+\end{itemize}
+This completes the proof.
+\end{IEEEproof}
+
+\begin{remark}[Why the $C_a$ Sampler Cannot Beat Theorem~\ref{thm:continuous}, and the Role of $\log^2(r + 2)$ at $a = 0$]\label{rem:dominance-and-a0}
+Two structural subtleties deserve emphasis. First, one might ask whether applying the $C_a$
+red--blue color-marking sampler to the reversed orientation yields a stronger bound than
+Theorem~\ref{thm:continuous} in dense regimes ($b$ close to $d$). Theorem~\ref{thm:exact-costs}
+rules this out universally: because $\frac{b}{g}\log_2\frac{d}{b} \le \frac{d - b}{g\ln 2} <
+\frac{h}{g\ln 2}$ across the entire cone $0 \le a < b \le d$, complementing $M \mapsto J - M$ and
+running the upper-layer sampler always dominates the $C_a$ sampler up to constants.
+
+Second, in the zero-overlap bound~\eqref{eq:det-a0}, the additive $+\log_2(r + 2)$ inside the
+parenthesis cannot in general be absorbed into $\log_2(d/b + 2)$ without an upper bound on $r$ in
+terms of $d/b$. Indeed, consider the $k$-bit non-disjointness matrix on $\{0, 1\}^k \times \{0, 1\}^k$
+with every coordinate replicated $b$ times ($d = kb$, $a = 0$): every $1$-entry has intersection at
+least $b$, every $0$-entry has intersection $0$, and $d/b = k$, yet $r = \rank_{\RR}(M) = 2^k - 1$,
+so $\log_2(r + 2) = \Theta(k) \gg \log_2(d/b + 2) = \Theta(\log k)$. Whenever $r \le (d/b)^{O(1)}$
+(in particular for exact nonnegative factorizations, where $r \le d$ and $b = 1$), the two terms
+merge cleanly into $O(\log_2(d/b + 2)\log_2(r + 2))$.
+\end{remark}
+
+\section{Total vs.\ Promise-Independent Separation on the Exact HLS Parameters}\label{sec:separation}
+
+By Proposition~\ref{prop:hls-encoding} and~\cite{HambardzumyanLovettShirley26}, resolving the
+log-rank conjecture reduces to analyzing total two-intersection families at $(d = 2u, a = u,
+b = u + 1)$ with $u = O(r \log(r + 2))$. At these parameters, $g = 1$ and $h = u$, so
+Theorem~\ref{thm:exact-costs} yields
+\begin{equation}\label{eq:hls-promise-linear}
+  C_b(2u, u, u + 1) = \Theta(u), \qquad C_a(2u, u, u + 1) = \Theta(u) \qquad (u \ge 1).
+\end{equation}
+Thus no promise-independent rectangle sampler---in either orientation---can achieve sublinear cost
+in $u$, ruling out any family-oblivious sampling attack on the HLS reduction. Theorem~\ref{thm:separation}
+contrasts this $\Theta(u)$ promise-independent barrier with the complexity of \emph{tailored}
+samplers that exploit the totality of a fixed family $(\mathcal{F}, \mathcal{G})$.
+
+\begin{theorem}[Total vs.\ Promise-Independent Separation at $(2u, u, u + 1)$]\label{thm:separation}
+\mbox{}
+\begin{enumerate}
+\item[\textup{(a)}] \emph{Rank bound and conditional separation:} For every total
+$(d, a, b)$ two-intersection family $(\{S_x\}, \{T_y\})$ representing a Boolean matrix $M$,
+\begin{equation}\label{eq:total-rank}
+  \rank_{\RR}(M) \le d + 1
+\end{equation}
+(and $\rank_{\RR}(M) \le d$ when $a = 0$). Consequently, if the log-rank conjecture holds
+($D(M) \le C(\log_2(r + 2))^c$), then every nonzero total $(d = 2u, a = u, b = u + 1)$ matrix $M$
+admits a tailored rectangle sampler of cost
+\begin{equation*}
+  \Crect(M) \le D(M) + 1 \le C\bigl(\log_2(2u + 3)\bigr)^c + 1 = O\bigl(\operatorname{polylog}(u)\bigr),
+\end{equation*}
+exponentially separating tailored total-family samplers from the promise-independent costs
+$C_b(2u, u, u + 1) = \Theta(u)$ and $C_a(2u, u, u + 1) = \Theta(u)$.
+
+\item[\textup{(b)}] \emph{Sharp unconditional characterization on a total HLS family:} For every
+integer $m \ge 3$ and $u := 2^m \ge 8$, there exists an explicit total $(d = 2u, a = u, b = u + 1)$
+two-intersection family representing the $m$-bit inner-product matrix
+$\IP_m(x, y) := \langle x, y \rangle_{\FF_2}$ on $\FF_2^m \times \FF_2^m$, with exact real rank
+$\rank_{\RR}(\IP_m) = u - 1$, whose tailored $\SBP$ and rectangle-sampling costs satisfy
+\begin{align}
+  \SBP(\IP_m) &\ge \log_2\!\left(\frac{4(u - 5)}{49}\right) = \log_2 u - \log_2\frac{49}{4} - o(1), \label{eq:ip-sbp-lb}\\
+  1 + \log_2\!\left(\frac{4(u - 5)}{49}\right) &\le \Crect(\IP_m) \le \log_2 u + 1. \label{eq:ip-crect-tight}
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} Let $U \in \{0, 1\}^{\mathcal{X} \times d}$ have rows $\one_{S_x}$ and
+$V \in \{0, 1\}^{\mathcal{Y} \times d}$ have rows $\one_{T_y}$. Because the family is total on
+$\mathcal{X} \times \mathcal{Y}$, we have $M = \frac{1}{b - a}(U V^T - a J)$ entrywise. Since
+$\rank_{\RR}(U V^T) \le d$ and $\rank_{\RR}(a J) \le 1$ (and $0$ when $a = 0$), subadditivity of
+rank gives~\eqref{eq:total-rank}. Next, any deterministic protocol of communication $D(M)$
+partitions $\mathcal{X} \times \mathcal{Y}$ into at most $2^{D(M)}$ monochromatic rectangles;
+choosing uniformly among its $1$-monochromatic leaves (padded with empty rectangles to $2^{D(M)}$)
+gives a rectangle sampler with $\alpha = 2^{-D(M)}$ and zero false-positive probability, so
+$\Crect(M) \le 1 + D(M)$. Substituting $r \le d + 1 = 2u + 1$ under the log-rank conjecture yields
+$\Crect(M) \le C(\log_2(2u + 3))^c + 1 = O(\operatorname{polylog}(u))$, whereas~\eqref{eq:hls-promise-linear}
+gives $\Theta(u)$ for any promise-independent sampler.
+
+\emph{Part (b):} Fix $m \ge 3$ and $u = 2^m \ge 8$. Partition the universe $[2u]$ into a copy of
+$\FF_2^m$ (of size $u$) and a disjoint padding set $P_0$ of size $u$. For each $x, y \in \FF_2^m$,
+define
+\begin{equation*}
+  S_x := \{x\} \cup P_0, \qquad
+  T_y := \bigl\{z \in \FF_2^m : \langle z, y \rangle_{\FF_2} = 1\bigr\} \cup P_0.
+\end{equation*}
+For every pair $(x, y) \in \FF_2^m \times \FF_2^m$,
+$|S_x \cap T_y| = |P_0| + \one_{\{\langle x, y \rangle_{\FF_2} = 1\}} = u + \IP_m(x, y) \in \{u, u + 1\}$,
+so $(\{S_x\}, \{T_y\})$ is a total $(2u, u, u + 1)$ family representing $M := \IP_m$.
+
+To compute $\rank_{\RR}(M)$, let $H := J - 2M = \bigl((-1)^{\langle x, y \rangle_{\FF_2}}\bigr)_{x, y \in \FF_2^m}$
+be the $u \times u$ Walsh--Hadamard matrix. Since $H H^T = u I_u$, all singular values of $H$ equal
+$\sqrt{u}$ (so $\rank_{\RR}(H) = u$ and $\|H\|_{\mathrm{op}} = \sqrt{u}$). Because
+$M = \frac{1}{2}(J - H)$ and row $0$ of $M$ is identically zero, we have
+$u - 1 = \rank_{\RR}(H) - \rank_{\RR}(J) \le \rank_{\RR}(M) \le u - 1$, hence
+$\rank_{\RR}(\IP_m) = u - 1$.
+
+For the entry counts, row $0$ has $0$ ones while each of the $u - 1$ nonzero rows $x$ has exactly
+$u/2$ ones, so
+\begin{equation}\label{eq:ip-counts}
+  \#1(M) = \frac{u(u - 1)}{2}, \qquad \#0(M) = u^2 - \#1(M) = \frac{u(u + 1)}{2}.
+\end{equation}
+We now apply a \emph{weighted Lindsey discrepancy bound} (cf.~\cite{ChorGoldreich88,RaoYehudayoff20})
+with weight $\lambda = 4/3$. Since $M = \frac{1}{2}(J - H)$ and $J - M = \frac{1}{2}(J + H)$,
+\begin{equation*}
+  M - \frac{4}{3}(J - M) = \frac{7}{3} M - \frac{4}{3} J = -\frac{1}{6} J - \frac{7}{6} H.
+\end{equation*}
+For any combinatorial rectangle $R = A \times B \subseteq \FF_2^m \times \FF_2^m$, let $\#1(R)$ and
+$\#0(R)$ denote the numbers of $1$-entries and $0$-entries of $M$ inside $R$. Setting
+$z := \sqrt{|A||B|} \ge 0$ and applying Cauchy--Schwarz with $\|H\|_{\mathrm{op}} = \sqrt{u}$ gives
+\begin{align}
+  \#1(R) - \frac{4}{3}\#0(R)
+  &= -\frac{1}{6}|A||B| - \frac{7}{6}\langle \one_A, H \one_B \rangle \nonumber\\
+  &\le -\frac{1}{6} z^2 + \frac{7}{6}\sqrt{u}\, z
+  = -\frac{1}{6}\left(z - \frac{7}{2}\sqrt{u}\right)^2 + \frac{49}{24} u
+  \le \frac{49}{24} u. \label{eq:weighted-lindsey}
+\end{align}
+(Whereas the unweighted difference $\#1(R) - \#0(R) \le u^{3/2}$ yields only $\frac{1}{2}\log_2 u - O(1)$,
+the negative quadratic term $-\frac{1}{6} z^2$ for $\lambda = 4/3 > 1$ drops the rectangle bound
+from $u^{3/2}$ to $O(u)$, doubling the leading logarithmic constant to the exact optimum $1$.)
+
+Now let $\Pi$ be any $c$-bit public-coin $\SBP$ protocol for $M$ with threshold $\alpha > 0$. For
+each coin realization $\omega$, the accepted input set $\mathrm{acc}(\omega)$ is a disjoint union
+of at most $2^c$ combinatorial rectangles, so summing~\eqref{eq:weighted-lindsey} yields
+$\#1(\mathrm{acc}(\omega)) - \frac{4}{3}\#0(\mathrm{acc}(\omega)) \le 2^c \cdot \frac{49}{24} u$.
+Taking expectation over $\omega$ and using~\eqref{eq:ip-counts} together with
+$\PP[\Pi(x, y) = 1] \ge \alpha$ on $1$-entries and $\le \alpha/2$ on $0$-entries gives
+\begin{equation*}
+  2^c \cdot \frac{49}{24} u
+  \ge \alpha \cdot \frac{u(u - 1)}{2} - \frac{4}{3}\cdot\frac{\alpha}{2}\cdot\frac{u(u + 1)}{2}
+  = \frac{\alpha u}{6}(u - 5).
+\end{equation*}
+Since $m \ge 3$ implies $u \ge 8 > 5$, dividing by $\frac{49}{24}\alpha u$ yields
+$2^c / \alpha \ge 4(u - 5)/49$, and taking $\log_2$ proves~\eqref{eq:ip-sbp-lb}.
+
+For rectangle samplers ($c = 0$, a single rectangle per draw), the identical inequality gives
+$1/\alpha \ge 4(u - 5)/49$, yielding the lower bound in~\eqref{eq:ip-crect-tight}:
+$\Crect(\IP_m) = \inf(1 + \log_2(1/\alpha)) \ge 1 + \log_2(4(u - 5)/49)$. For the matching upper
+bound, sample $z \sim \Unif(\FF_2^m)$ and output the combinatorial rectangle
+$R_z := \{z\} \times \{y \in \FF_2^m : \langle z, y \rangle_{\FF_2} = 1\}$. Every $1$-entry
+$(x, y)$ belongs to $R_z$ iff $z = x$ (probability $1/u$), while no $0$-entry belongs to any $R_z$
+(probability $0 \le 1/(2u)$). Thus $\Crect(\IP_m) \le 1 + \log_2 u$, establishing~\eqref{eq:ip-crect-tight}.
+\end{IEEEproof}
+
+\section{Numerical Verification and Parameter Regimes}\label{sec:numerics}
+
+To cross-check all algebraic identities, constant bounds, and edge cases independently of our
+analytic derivations, we executed a reproducible Python verification suite covering five tests:
+\begin{enumerate}
+\item \emph{Exact $2^d$ enumeration of the red--blue color-marking sampler:} Over all $2^d$ mark
+subsets $M \subseteq [d]$ for $(d, a, b) \in \{(6, 1, 3), (7, 2, 3), (8, 2, 5)\}$, we confirmed the
+exact cancellation identity~\eqref{eq:color-exact} to machine precision ($< 10^{-12}$), the Markov
+bound $\PP[m_A, m_B \le L \mid M \cap A \cap B = \emptyset] \ge 1/2$, and the $\ge \alpha$ vs.\
+$\le \alpha/2$ separation.
+\item \emph{Exhaustive grid check of both $\UDISJ$ embeddings:} Across all integer triples
+$0 \le a < b \le d < 20$ plus an explicit bit-level simulation at $(d = 40, a = 1, b = 7)$, we
+confirmed the coordinate budget~\eqref{eq:block-budget} and exact intersection sizes ($a$ vs.\ $b$)
+on all disjoint and uniquely intersecting pairs.
+\item \emph{Minority-density rank cleanup:} Across $30$ random low-rank $\{0, 1\}$ matrices with
+density $\le 1/(4R)$, the basis-elimination construction of Lemma~\ref{lem:cleanup} consistently
+produced a monochromatic rectangle of relative area $\ge 1/4$.
+\item \emph{Universal dominance and continuous sampling:} Across all integer triples
+$0 \le a < b \le d \le 60$, we verified
+$(b/g)\log_2(d/b) \le (d - b)/(g\ln 2) < h/(g\ln 2)$, and we confirmed~\eqref{eq:cont-inc} by
+exact $d^s$-tuple enumeration for continuous vectors in $[0, 1]^d$ at $d = 5$, $s \in \{1, 2, 3\}$.
+\item \emph{Total padded $\IP_m$ family and weighted Lindsey bound:} For $m \in \{2, 3, 4\}$, we
+verified totality ($|S_x \cap T_y| \in \{u, u + 1\}$), exact rank $u - 1$, and all singular values
+of $H$ equal to $\sqrt{u}$. Exhaustive optimization over all nonempty row subsets confirmed
+$\max_{A, B} (\#1(A \times B) - \frac{4}{3}\#0(A \times B)) = 5 \le \frac{49}{24} \cdot 8 =
+\frac{49}{3} = 16.33\ldots$ at $m = 3$ ($u = 8$) and $\frac{40}{3} \le \frac{49}{24} \cdot 16 =
+\frac{98}{3} = 32.66\ldots$ at $m = 4$ ($u = 16$), matching~\eqref{eq:weighted-lindsey}.
+\end{enumerate}
+
+Table~\ref{tab:regimes} compares the explicit non-asymptotic upper bounds of
+Theorem~\ref{thm:exact-costs} across six representative parameter regimes at $d = 1024$ (all upper
+bounds outward-rounded \emph{up} to two decimal places). It illustrates both the universal dominance
+$C_b = O(C_a)$ and the dramatic sparse separation ($C_b \le 11.00$ vs.\ $C_a \le 8194.00$ at
+$a = 0, b = 1$). Table~\ref{tab:ip-separation} contrasts the tailored bounds of
+Theorem~\ref{thm:separation}(b) on the total $(2u, u, u + 1)$ padded $\IP_m$ family against the
+promise-independent costs of Theorem~\ref{thm:exact-costs} (lower bounds outward-rounded \emph{down},
+upper bounds outward-rounded \emph{up}), making the exponential gap $\log_2 u + \Theta(1)$ vs.\
+$\Theta(u)$ concrete.
+
+\begin{table*}[t]
+\centering
+\caption{Explicit Non-Asymptotic Promise-Independent Upper Bounds at $d = 1024$ (Theorem~\ref{thm:exact-costs}; All Upper Bounds Rounded Up)}
+\label{tab:regimes}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Regime ($d = 1024$) & $a$ & $b$ & $g$ & $h$ &
+$1 + \lceil\frac{b}{g}\rceil\log_2\frac{d}{b}$ &
+$1 + \frac{2(d-b)}{g\ln 2}$ &
+Eq.~\eqref{eq:ca-explicit} (exact $L$) &
+$4 + \frac{(8\ln 4 + 2)h}{g}$ \\
+\midrule
+Sparse ($a = 0, b = 1$) & $0$ & $1$ & $1$ & $1024$ & $11.00$ & $2952.76$ & $8194.00$ & $13408.53$ \\
+Sparse ($a = 0, b = 8$) & $0$ & $8$ & $8$ & $1024$ & $8.00$ & $367.45$ & $1562.00$ & $1679.57$ \\
+Moderate gap & $32$ & $64$ & $32$ & $992$ & $9.00$ & $87.57$ & $402.00$ & $409.81$ \\
+HLS middle layer & $512$ & $513$ & $1$ & $512$ & $512.56$ & $1475.44$ & $4098.00$ & $6706.27$ \\
+Dense gap & $900$ & $960$ & $60$ & $124$ & $2.49$ & $4.08$ & $30.14$ & $31.06$ \\
+Top layer ($b = d$) & $1000$ & $1024$ & $24$ & $24$ & $1.00$ & $1.00$ & $16.00$ & $17.10$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Tailored vs.\ Promise-Independent Costs on the Total $(d = 2u, a = u, b = u + 1)$ Padded $\IP_m$ Family (Lower Bounds Rounded Down, Upper Bounds Rounded Up)}
+\label{tab:ip-separation}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$m$ & $u = 2^m$ & $d = 2u$ & $\rank_{\RR}(\IP_m)$ &
+$\SBP(\IP_m)$ LB & $\Crect(\IP_m)$ LB & $\Crect(\IP_m)$ UB &
+Promise $C_b$ UB & Promise $C_a$ UB \\
+\midrule
+$4$ & $16$ & $32$ & $15$ & $0.00^{\dagger}$ & $1.00^{\dagger}$ & $5$ & $16.52$ & $213.45$ \\
+$5$ & $32$ & $64$ & $31$ & $1.14$ & $2.14$ & $6$ & $32.54$ & $422.90$ \\
+$6$ & $64$ & $128$ & $63$ & $2.26$ & $3.26$ & $7$ & $64.55$ & $841.79$ \\
+$8$ & $256$ & $512$ & $255$ & $4.35$ & $5.35$ & $9$ & $256.56$ & $3355.14$ \\
+$10$ & $1024$ & $2048$ & $1023$ & $6.37$ & $7.37$ & $11$ & $1024.56$ & $13408.53$ \\
+$12$ & $4096$ & $8192$ & $4095$ & $8.38$ & $9.38$ & $13$ & $4096.56$ & $53622.10$ \\
+\bottomrule
+\end{tabular}\\[0.5ex]
+\parbox{0.94\linewidth}{\footnotesize $^{\dagger}$At $m = 4$ ($u = 16$), $\log_2(4(u-5)/49) \approx -0.16$, so the trivial floors $\SBP \ge 0$ and $\Crect \ge 1$ dominate; the weighted Lindsey bound becomes nontrivial for $m \ge 5$. Columns ``Promise $C_b$ UB'' and ``Promise $C_a$ UB'' evaluate $1 + \lceil b/g\rceil\log_2(d/b)$ in~\eqref{eq:cb-explicit} and the closed-form bound $4 + (8\ln 4 + 2)h/g$ in~\eqref{eq:ca-explicit}, respectively (the exact-$L$ formula in~\eqref{eq:ca-explicit} yields $8u + 2$).}
+\end{table*}
+
+\begin{remark}[Verification Scope]\label{rem:verification}
+All theorems, lemmas, and corollaries in this manuscript are proved analytically from first
+principles, while finite-instance identities, embeddings, rank-cleanup trials, dominance checks,
+and weighted Lindsey bounds were cross-checked by reproducible Python scripts archived alongside
+the manuscript. Machine-checked Lean~4 / Mathlib formalization is planned for future work.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have completely determined the promise-independent rectangle-sampling complexity of the
+two-intersection promise problem $|S \cap T| \in \{a, b\}$ over $2^{[d]} \times 2^{[d]}$ across
+every integer parameter triple $0 \le a < b \le d$, extended the upper-layer sampler to continuous
+$[0, 1]^d$ nonnegative-threshold factorizations with a sharp zero-overlap specialization recovering
+the nonnegative-rank communication bound, and quantified the exact barrier facing family-oblivious
+rectangle-sampling attacks on the Hambardzumyan--Lovett--Shirley signed-rectangle-rank reduction of
+the log-rank conjecture.
+
+Three concrete open questions emerge naturally from this work:
+\begin{enumerate}
+\item \emph{Exploiting totality at $(d = 2u, a = u, b = u + 1)$:} Theorem~\ref{thm:exact-costs}
+rules out promise-independent samplers of sublinear cost $o(u)$, while Theorem~\ref{thm:separation}(a)
+shows that the log-rank conjecture demands tailored samplers of cost $\operatorname{polylog}(u)$
+for every total $(2u, u, u + 1)$ family. Can one construct tailored rectangle samplers of cost
+$O(u^{1/2 - \varepsilon})$ directly from the global totality condition $|S_x \cap T_y| \in \{u, u+1\}$?
+\item \emph{Maximum tailored $\SBP$ cost of total $(2u, u, u + 1)$ families:}
+Theorem~\ref{thm:separation}(b) exhibits a total $(2u, u, u + 1)$ family with
+$\Crect(M) = \log_2 u + \Theta(1)$, whereas the Sudakov--Tomon bound~\cite{SudakovTomon25} combined
+with $\rank_{\RR}(M) \le 2u + 1$ gives $\Crect(M) \le D(M) + 1 = O(\sqrt{u})$. Note that while
+one-sided partition separations~\cite{GoosPitassiWatson18} immediately yield total $(2u, u, u + 1)$
+families (via Proposition~\ref{prop:hls-encoding} with $u = \chi_1(M)$) achieving deterministic
+complexity $D(M) = \tilde{\Omega}(\log^2 u)$, any matrix with $1$-partition number $\chi_1(M) = u$
+still admits a uniform-leaf rectangle sampler of cost $\Crect(M) \le 1 + \log_2 u$. Exhibiting a
+total $(2u, u, u + 1)$ family with superlogarithmic tailored rectangle-sampling cost
+$\Crect(M) = \omega(\log u)$---which requires separating $\SBP(M)$ from $\log \srr(M)$---remains
+open.
+\item \emph{Signed and approximate continuous factorizations:} Theorem~\ref{thm:continuous} handles
+nonnegative vectors $u_x, v_y \in [0, 1]^d$. Identifying structural conditions under which
+bounded-entry signed factorizations $u_x, v_y \in [-1, 1]^d$ admit sub-polynomial rectangle samplers
+remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Self-Contained Proof of the Nisan--Wigderson Hereditary Rectangle Reduction}\label{app:nw}
+
+For completeness, we include a self-contained proof of the hereditary monochromatic-rectangle
+reduction of Nisan and Wigderson~\cite{NisanWigderson95} (in the form used by Gavinsky and
+Lovett~\cite[Lemma~3.2]{GavinskyLovett14}) invoked in the proof of Theorem~\ref{thm:continuous}.
+
+\begin{proposition}[Hereditary Monochromatic Rectangles to Deterministic Protocols]\label{prop:nw}
+Let $M \in \{0, 1\}^{\mathcal{X} \times \mathcal{Y}}$ be a Boolean matrix of real rank
+$r = \rank_{\RR}(M) \ge 2$, and suppose there exists $\gamma \in (0, 1]$ such that every nonempty
+submatrix $N$ of $M$ contains a monochromatic combinatorial rectangle of relative area at least
+$\gamma$. Then
+\begin{align}
+  D(M) &\le \bigl(\lfloor \log_2(r - 1) \rfloor + 1\bigr)
+            \left(2\left\lceil \log_2\!\left(\frac{2r \ln 2}{\gamma} + 2\right)\right\rceil + 1\right) + 2 \nonumber\\
+       &= O\!\left(\left(\log_2\frac{1}{\gamma} + \log_2(r + 2)\right)\log_2(r + 2)\right).
+  \label{eq:nw-explicit}
+\end{align}
+\end{proposition}
+
+\begin{IEEEproof}
+First deduplicate identical rows and identical columns of $M$ by keeping one canonical
+representative per distinct row and per distinct column. Call the resulting submatrix
+$M_0 \in \{0, 1\}^{\mathcal{X}_0 \times \mathcal{Y}_0}$. Since Alice and Bob can map their inputs
+locally to canonical representatives without communication, $D(M) = D(M_0)$,
+$\rank_{\RR}(M_0) = r$, and every nonempty submatrix of $M_0$ is a submatrix of $M$ and therefore
+inherits the $\gamma$-dense monochromatic rectangle property. Choose $r$ linearly independent
+columns of $M_0$; every other column is a fixed linear combination of these $r$ columns, so each
+row is uniquely determined by its restriction to those $r$ binary coordinates. Hence
+$|\mathcal{X}_0| \le 2^r$, and symmetrically $|\mathcal{Y}_0| \le 2^r$.
+
+We prove by induction on $r' = \rank_{\RR}(N)$ that any nonempty submatrix
+$N = M_0|_{X' \times Y'}$ with $r' \ge 2$ admits a protocol reducing the problem to a submatrix of
+rank at most $\lfloor (r' + 1)/2 \rfloor$ using at most
+$2\lceil \log_2(\frac{2r \ln 2}{\gamma} + 2) \rceil + 1$ bits.
+
+\emph{Rank-splitting inequality:} Let $A \times B \subseteq X' \times Y'$ be any nonempty
+monochromatic rectangle in $N$. Let $V := \mathrm{rowspan}(N) \subseteq \RR^{Y'}$,
+$R_A := \mathrm{rowspan}(M_0|_{A \times Y'}) \subseteq V$, and let $\pi_B : \RR^{Y'} \to \RR^B$ be
+coordinate projection onto $B$. Because $M_0|_{A \times B}$ is monochromatic, its rank is at most
+$1$, so $\dim(\pi_B(R_A)) \le 1$. By the rank--nullity theorem applied to $\pi_B|_{R_A}$,
+$\dim(\ker(\pi_B) \cap R_A) = \dim(R_A) - \dim(\pi_B(R_A)) \ge \rank_{\RR}(M_0|_{A \times Y'}) - 1$.
+Since $\ker(\pi_B) \cap R_A \subseteq \ker(\pi_B) \cap V$ and
+$\dim(\pi_B(V)) = \rank_{\RR}(M_0|_{X' \times B})$, the rank--nullity theorem on $\pi_B|_V$ gives
+\begin{equation}\label{eq:rank-split}
+  \rank_{\RR}(M_0|_{A \times Y'}) + \rank_{\RR}(M_0|_{X' \times B})
+  \le \rank_{\RR}(N) + 1 = r' + 1.
+\end{equation}
+Hence at least one of $M_0|_{A \times Y'}$ or $M_0|_{X' \times B}$ has real rank at most
+$\lfloor (r' + 1)/2 \rfloor$.
+
+\emph{Greedy peeling decomposition:} Initialize $(X_0, Y_0) := (X', Y')$. While $X_{t-1} \times Y_{t-1}$
+is nonempty ($t = 1, 2, \dots$), choose a monochromatic rectangle $A_t \times B_t \subseteq X_{t-1} \times Y_{t-1}$
+with $|A_t||B_t| \ge \gamma |X_{t-1}||Y_{t-1}|$. Since $|B_t| \le |Y_{t-1}|$ and
+$|A_t| \le |X_{t-1}|$, we have $|A_t| \ge \gamma |X_{t-1}|$ and $|B_t| \ge \gamma |Y_{t-1}|$. By
+\eqref{eq:rank-split}, either:
+\begin{itemize}
+\item $\rank_{\RR}(M_0|_{A_t \times Y_{t-1}}) \le \lfloor (r' + 1)/2 \rfloor$ (\emph{row step}): set
+$X_t := X_{t-1} \setminus A_t$ and $Y_t := Y_{t-1}$; or
+\item $\rank_{\RR}(M_0|_{X_{t-1} \times B_t}) \le \lfloor (r' + 1)/2 \rfloor$ (\emph{column step}):
+set $X_t := X_{t-1}$ and $Y_t := Y_{t-1} \setminus B_t$.
+\end{itemize}
+In either case, $|X_t||Y_t| \le (1 - \gamma)|X_{t-1}||Y_{t-1}|$, so after $t$ steps
+$|X_t||Y_t| \le (1 - \gamma)^t |X'||Y'| \le e^{-\gamma t} 2^{2r}$. For
+$t_0 := \lfloor \frac{2r \ln 2}{\gamma} \rfloor + 1 > \frac{2r \ln 2}{\gamma}$, we have
+$e^{-\gamma t_0} 2^{2r} < 1$, forcing $|X_{t_0}||Y_{t_0}| = 0$. Therefore the peeling terminates in
+$T \le \lfloor \frac{2r \ln 2}{\gamma} \rfloor + 1$ steps.
+
+\emph{One-round protocol:} Both parties precompute the fixed sequence of steps $1, \dots, T$ for
+$X' \times Y'$. Since the removed row sets $\{A_t\}$ are pairwise disjoint across row steps and the
+removed column sets $\{B_t\}$ are pairwise disjoint across column steps, Alice determines the unique
+row step $t_A \in [T]$ with $x \in A_{t_A}$ (or sets $t_A := T + 1$ if none exists), and Bob
+determines the unique column step $t_B \in [T]$ with $y \in B_{t_B}$ (or sets $t_B := T + 1$).
+Because $X_T \times Y_T = \emptyset$, we cannot have $t_A = t_B = T + 1$; and because no step is
+simultaneously a row step and a column step, $t_A \ne t_B$. Alice transmits $t_A \in \{1, \dots, T + 1\}$
+using $\lceil \log_2(T + 1) \rceil$ bits. Bob compares $t_B$ with $t_A$: if $t_A < t_B$, Bob sends
+$0$ ($1$ bit) and both restrict to $A_{t_A} \times Y_{t_A - 1}$ (containing $(x, y)$ since $y$ was
+not removed before step $t_A$); if $t_B < t_A$, Bob sends $1$ followed by $t_B \in [T]$
+($1 + \lceil \log_2 T \rceil$ bits) and both restrict to $X_{t_B - 1} \times B_{t_B}$. Thus in at
+most $2\lceil \log_2(T + 1) \rceil + 1 \le 2\lceil \log_2(\frac{2r\ln 2}{\gamma} + 2) \rceil + 1$
+bits, the rank drops from $r'$ to at most $\lfloor (r' + 1)/2 \rfloor$.
+
+\emph{Round count:} Let $r_0 = r \ge 2$ and $r_{k+1} = \lfloor (r_k + 1)/2 \rfloor$. Then
+$r_{k+1} - 1 = \lfloor (r_k - 1)/2 \rfloor \le (r_k - 1)/2$, so by induction
+$r_k - 1 \le (r - 1)/2^k$. At $k = \lfloor \log_2(r - 1) \rfloor + 1$, we have $(r - 1)/2^k < 1$,
+forcing $r_k \le 1$. Once the rank is at most $1$, at most $2$ final bits compute $M_{xy}$ for both
+parties. Summing over all rounds yields~\eqref{eq:nw-explicit}.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical proofs were audited
+analytically and cross-checked on finite instances by reproducible numerical scripts; machine-checked
+Lean~4 formalization is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

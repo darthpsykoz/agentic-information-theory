@@ -1,0 +1,654 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Quantum Communication Bounds from Low One-Sided Algebraic Degree, Row-Wise Approximation, and Approximate Sign Rank},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum log-rank conjecture, communication complexity, low-degree polynomials, approximate sign rank, Parseval's identity, Chebyshev polynomials}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\IP}{\mathrm{IP}}
+
+\title{Quantum Communication Bounds from Low One-Sided Algebraic Degree, Row-Wise Approximation, and Approximate Sign Rank}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytical proofs in this draft are supported by reproducible numerical verification, and formal Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/quantum-log-rank-degree-sign-rank.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Quantum Communication from Low One-Sided Degree and Sign Rank}{Quantum Communication from Low One-Sided Degree and Sign Rank}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish entanglement-assisted quantum communication upper bounds for total Boolean functions $f:\mathcal{X}\times\mathbb{F}_2^n\to\{0,1\}$ whose rows have $\mathbb{F}_2$-algebraic degree at most $d$ in Bob's input, without requiring XOR symmetry. First, we design a quantum list-sampling measurement that replaces Fourier-support sampling on arbitrary subspaces and obeys an exact discrete-derivative projection-error doubling recurrence under uniform shifts. Second, exploiting the fact that $d-1$ derivatives reduce any degree-$d$ row to a signed Walsh character, we apply Parseval's identity to collapse the final round into a single classical list index. Whenever every sign row lies within squared $L^2$ distance $2^{-d}/64$ of a real $R$-dimensional subspace, this yields $Q^*(f)=O(2^{d-1}\log(R+2))$ using $d-1$ quantum rounds, relaxing the $L^2$ tolerance fourfold over $d$-round sampling, giving a zero-error quantum protocol in the exact-rank case, and resolving the quantum log-rank conjecture for all one-sided degrees $d=O(\log\log(r+2))$. Third, for matrices of $\gamma$-margin approximate sign rank $a_\gamma$, an explicit Chebyshev-integral odd polynomial achieves $Q^*(f)=O(\gamma^{-1}(d+\log(1/\gamma))2^{d-1}\log(a_\gamma+2))$, a quadratic speedup in $1/\gamma$ over majority amplification. Finally, an inner-product witness proves that squared $L^2$ distance $2^{1-d}$ permits unbounded $Q^*(f)$ even at $R=1$, bracketing the critical threshold within a factor of $128$ across all $d\ge 1$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Approximate sign rank, Chebyshev polynomials, communication complexity, low-degree polynomials, Parseval's identity, quantum log-rank conjecture.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{central} open question in communication complexity is the log-rank conjecture of Lov\'asz and Saks~\cite{LovaszSaks88}, which asks whether the deterministic communication complexity $D(f)$ of every total Boolean function $f:\mathcal{X}\times\mathcal{Y}\to\{0,1\}$ is bounded by a polynomial in $\log_2 r$, where $r=\rank_{\R}(M_f)$ is the real rank of its communication matrix $M_f=(f(x,y))$. Its quantum analogue---the \emph{quantum log-rank conjecture}, formulated in the wake of Buhrman and de Wolf~\cite{BuhrmanDeWolf01} and de Wolf~\cite{deWolf02}---asks whether the bounded-error entanglement-assisted quantum communication complexity $Q^*(f)$ satisfies $Q^*(f)=\mathrm{poly}(\log r)$ for every total Boolean function $f$. Despite decades of effort, the best general upper bounds on $Q^*(f)$ remain inherited from deterministic protocols: Lovett's $D(f)=O(\sqrt{r}\log r)$~\cite{Lovett16} and the recent discrepancy-based improvement $D(f)=O(\sqrt{r})$ of Sudakov and Tomon~\cite{SudakovTomon25}.
+
+In parallel, two major lines of research have sharpened the landscape around rank-based quantum communication bounds. First, Lee and Shraibman~\cite{LeeShraibman09} studied approximate-rank formulations of the log-rank conjecture, building on Buhrman and de Wolf's lower bound $Q(f)=\Omega(\log\rank_{1/3}(S))$ for unentangled quantum communication~\cite{BuhrmanDeWolf01} (and Lee--Shraibman's approximate $\gamma_2$-norm lower bound for entanglement-assisted protocols~\cite{LeeShraibman09}). However, Chattopadhyay, Mande, and Sherif~\cite{ChattopadhyayMandeSherif20} refuted the classical log-approximate-rank conjecture, and Sinha and de Wolf~\cite{SinhaDeWolf19} and Anshu, Boddu, and Touchette~\cite{AnshuBodduTouchette19} independently proved exponential separations refuting the quantum log-approximate-rank conjecture as well (even for $Q^*(f)$). Thus, low approximate rank alone---even for total XOR functions---does not imply polylogarithmic quantum communication without additional algebraic structure. Second, for structured \emph{XOR functions} $f(x,y)=g(x+y)$ over $\F_2^n$, where all rows are translates of a single function and share a common Fourier spectrum, Zhang~\cite{Zhang14} introduced a discrete-derivative quantum protocol achieving exact cost $Q_E(f)=O(2^d\log r)$ when $\deg_{\F_2}(g)\le d$ (complementing classical parity-decision-tree bounds~\cite{TsangWongXieZhang13,GavinskyLovett14,HatamiHosseiniLovett18}).
+
+\subsection{Quantitative Positioning Against Prior Art}
+To position our contributions precisely, we address four benchmark questions relative to the strongest existing results (summarized in Table~\ref{tab:prior-art}):
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison of Rank-, Sign-Rank-, and Degree-Based Quantum Communication Bounds}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.9cm} @{}}
+\toprule
+Reference & Function Class / Assumption & Matrix Parameter & Quantum Cost $Q^*(f)$ / Bound \\
+\midrule
+Cleve \emph{et al.}~\cite{CleveVanDamNielsenTapp99} & Inner product $\IP_m(x,z)$ ($\deg_{\F_2}=1$) & $r = 2^m$, $R=1$ at $L^2$ err.\ $1$ & $Q^*(\IP_m) = \Omega(m)$ \\
+Buhrman--de Wolf~\cite{BuhrmanDeWolf01} & Arbitrary total Boolean $f$ & Exact rank $r$; approx.\ $\rank_{1/3}(S)$ & $Q_E^*(f)\ge\frac{1}{2}\log r$; unentangled $Q(f)=\Omega(\log\rank_{1/3}(S))$ \\
+Paturi--Simon~\cite{PaturiSimon86}, Forster~\cite{Forster02}, Hatami \emph{et al.}~\cite{HatamiHosseiniMeng23} & Arbitrary total Boolean $f$ & Sign rank $\rank_{\pm}(S)$ & Unbounded-error $U(f) = \log\rank_{\pm}(S) \pm O(1)$~\cite{PaturiSimon86}; lower bounds~\cite{Forster02,HatamiHosseiniMeng23} \\
+Zhang~\cite{Zhang14} & Symmetric XOR $g(x+y)$, $\deg_{\F_2}(g)\le d$ & Exact rank $r = \|\hat{g}\|_0$ & $Q_E(g\circ\oplus) = O(2^d\log r)$ \\
+Lovett~\cite{Lovett16}, Sudakov--Tomon~\cite{SudakovTomon25} & Arbitrary total Boolean $f$ & Exact rank $r = \rank_{\R}(M_f)$ & $Q^*(f) \le D(f) = O(\sqrt{r})$ \\
+Sinha--de Wolf~\cite{SinhaDeWolf19}, Anshu \emph{et al.}~\cite{AnshuBodduTouchette19} & Total XOR $f$ (unbounded degree) & $\log\rank_{1/3}(S) = O(\mathrm{polylog}\,n)$ & $Q^*(f) = n^{\Omega(1)}$ (exponential gap) \\
+\midrule
+\textbf{Theorem~\ref{thm:parseval} (this work)} & \textbf{Any one-sided} $\deg_{\F_2} f(x,\cdot)\le d$ & $R$-dim.\ subspace, $L^2$ err.\ $\le 2^{-d}/64$ & $Q^*(f) = O(2^{d-1}\log(R+2))$ ($d-1$ q-rounds) \\
+\textbf{Corollary~\ref{cor:exact} (this work)} & \textbf{Any one-sided} $\deg_{\F_2} f(x,\cdot)\le d$ & Exact rank $r = \rank_{\R}(M_f)$ & Zero-error $O(2^{d-1}\log(r+2))$; $d=1$ classical \\
+\textbf{Theorem~\ref{thm:sign-rank} (this work)} & \textbf{Any one-sided} $\deg_{\F_2} f(x,\cdot)\le d$ & $\gamma$-margin sign rank $a_\gamma$ & $Q^*(f) = O(\gamma^{-1}(d+\log(1/\gamma))2^{d-1}\log(a_\gamma+2))$ \\
+\textbf{Theorem~\ref{thm:obstruction} (this work)} & Explicit one-sided $\deg_{\F_2} f(x,\cdot)\le d$ & $R=1$ at $L^2$ err.\ $2^{1-d}$ & $Q^*(f) = \Omega(m)$; $\tau^*(d)\in[2^{-d}/64,\,2^{1-d}]$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{enumerate}
+\item \emph{Strongest existing results:} Without XOR symmetry, no general upper bound better than $Q^*(f)=O(\sqrt{r})$~\cite{SudakovTomon25} is known for exact rank $r$, and for approximate rank $\rank_{1/3}(S)$ no subpolynomial upper bound holds in general~\cite{SinhaDeWolf19,AnshuBodduTouchette19}. Under XOR symmetry $f(x,y)=g(x+y)$ with $\deg_{\F_2}(g)\le d$, Zhang~\cite{Zhang14} achieved $Q_E(f)=O(2^d\log r)$ via $d$ rounds of Fourier-support sampling and discrete differentiation.
+\item \emph{Technical barriers in prior methods:} Removing XOR symmetry breaks Zhang's protocol at two points: first, the rows $S_x$ no longer share a common sparse Walsh--Fourier support (indeed, the translates of even a single quadratic bent function span all $2^{2m}$ dimensions); second, approximate row subspaces (arising from $L^2$ approximation, $\delta$-approximate rank, or $\gamma$-margin sign rank~\cite{PaturiSimon86,Forster02,Sherstov11,HatamiHosseiniMeng23}) introduce entrywise or mean-square errors that can explode pointwise under iterated products. Moreover, converting a $\gamma$-margin sign-rank factorization into a tight row-wise approximation via probabilistic majority amplification (Hoeffding's inequality) incurs a quadratic $\gamma^{-2}$ degree penalty.
+\item \emph{New conceptual and analytical ingredients:} We overcome these barriers through three mechanisms: (i)~a \emph{quantum list-sampling POVM} (Lemma~\ref{lem:list-sampling}) operating on an arbitrary $D$-dimensional subspace $W$ using Markov norm truncation and Frobenius concentration on a shared random list of shifts, paired with an exact $L^2$ \emph{derivative-projection doubling recurrence} $\E_t[e_{k+1}(t)]\le 1-(1-e_k)^2\le 2e_k$ (Lemma~\ref{lem:derivative}) that requires no pointwise bound on the approximant; (ii)~a \emph{Parseval last-step collapse} (Theorem~\ref{thm:parseval}) showing that after $d-1$ derivatives the residual row is a signed Walsh character $\pm\chi_a$, so Parseval's identity bounds the candidate list by $2D_{d-1}$, eliminating the $d$-th quantum round, reducing the exponent from $2^d$ to $2^{d-1}$, and relaxing the $L^2$ tolerance fourfold from $2^{-d}/256$ to $2^{-d}/64$; and (iii)~an \emph{explicit Chebyshev-integral odd polynomial} $P_{2m+1}$ (Lemma~\ref{lem:chebyshev}) of degree $O(\gamma^{-1}\log(1/(\gamma\varepsilon)))$ that maps $[-1,-\gamma]\cup[\gamma,1]$ within $\varepsilon$ of $\{\pm 1\}$ via elementary calculus, achieving a quadratic $1/\gamma$ speedup in Theorem~\ref{thm:sign-rank}.
+\item \emph{Sharpness and limitations:} Theorem~\ref{thm:obstruction} constructs an explicit degree-$d$ family whose rows lie at exact squared $L^2$ distance $2^{1-d}$ from a single rank-$1$ vector ($R=1$) while $Q^*(f)=\Omega(m)$ via the inner-product lower bound of Cleve \emph{et al.}~\cite{CleveVanDamNielsenTapp99}. Thus the exponential tolerance scaling $2^{-d}$ in Theorem~\ref{thm:parseval} is optimal up to a constant factor of $128$ across all $d\ge 1$ (and exact at $d=1$, where $\tau^*(1)=1$). The main remaining limitation is the $2^{d-1}$ dependence on $d$, caused by squaring the subspace dimension $D_{k+1}\le D_k^2$ at each derivative step; we explain this barrier geometrically via quadratic bent functions in Section~\ref{sec:obstruction}.
+\end{enumerate}
+
+\subsection{Summary of Main Contributions}
+In summary, for any total Boolean function $f:\mathcal{X}\times\F_2^n\to\{0,1\}$ with $\max_{x\in\mathcal{X}}\deg_{\F_2}(f(x,\cdot))\le d$ ($d\ge 1$) and sign matrix $S_x(z)=(-1)^{f(x,z)}$:
+\begin{itemize}
+\item \textbf{Row-wise $L^2$ approximation and Parseval collapse (Theorem~\ref{thm:parseval} and Corollary~\ref{cor:exact}):} If a real $R$-dimensional subspace $V\subseteq\R^{\F_2^n}$ satisfies $\max_x \dist_2(S_x,V)^2\le 2^{-d}/64$, then $Q^*(f)=O(2^{d-1}\log(R+2))$ using $d-1$ quantum list-sampling rounds followed by one classical index of at most $\lceil 2^{d-1}\log_2(R+1)\rceil + 2$ bits. In the exact-rank case ($e_0=0$, $R\le r+1$), outputting $\bot$ on abort yields a \emph{zero-error} (Las Vegas) protocol that never outputs an incorrect bit and establishes $Q^*(f)=\mathrm{poly}(\log r)$ for all $d=O(\log\log(r+2))$ ($r\ge 2$) without XOR symmetry. At $d=1$ the protocol is purely classical and deterministic for every squared $L^2$ tolerance $\tau<1$; at $d=2$ it uses a single quantum round.
+\item \textbf{Quadratic margin speedup for $\gamma$-approximate sign rank (Lemma~\ref{lem:chebyshev}, Theorem~\ref{thm:sign-rank}, and Corollary~\ref{cor:approx-rank}):} If there exists a real matrix $A$ of rank $a_\gamma$ with $S_{xy}A_{xy}\in[\gamma,1]$ for all $(x,y)$ and $\gamma\in(0,1]$, then
+\begin{equation*}
+Q^*(f) = O\!\left(\frac{d + \log(1/\gamma)}{\gamma}\, 2^{d-1}\log(a_\gamma + 2)\right),
+\end{equation*}
+improving quadratically in $1/\gamma$ over Hoeffding majority amplification and yielding $Q^*(f)=O(d\,2^{d-1}\log(\rank_{1/3}(S)+2))$ for $1/3$-approximate rank.
+\item \textbf{Matching exponential obstruction (Theorem~\ref{thm:obstruction}):} For every $d\ge 1$ and $m\ge 1$, the degree-$d$ function $f_{d,m}(x,(z,w))=(x\cdot z)\prod_{j=1}^{d-1}w_j$ has exact squared $L^2$ distance $2^{1-d}$ from a $1$-dimensional subspace yet satisfies $Q^*(f_{d,m})=\Omega(m)$, bracketing the critical $R=1$ threshold tightly within $2^{-d}/64\le \tau^*(d)\le 2^{1-d}$.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} sets notation and preliminaries. Section~\ref{sec:list-sampling} presents the quantum list-sampling POVM (Lemma~\ref{lem:list-sampling}) and the derivative-projection recurrence (Lemma~\ref{lem:derivative}). Section~\ref{sec:parseval} proves Theorem~\ref{thm:parseval} and Corollary~\ref{cor:exact} via Parseval collapse and hybrid telescoping. Section~\ref{sec:sign-rank} constructs the Chebyshev-integral polynomial (Lemma~\ref{lem:chebyshev}) and proves Theorem~\ref{thm:sign-rank} and Corollary~\ref{cor:approx-rank}. Section~\ref{sec:obstruction} establishes the matching inner-product obstruction (Theorem~\ref{thm:obstruction}) and analyzes the bent-function barrier. Section~\ref{sec:numerical} reports reproducible numerical verifications, and Section~\ref{sec:conclusion} concludes with open problems. Routine concentration, coupling, and integral calculations appear in Appendices~\ref{app:list-sampling} and~\ref{app:chebyshev}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+Let $G=\F_2^n$ ($n\ge 1$) be equipped with addition modulo $2$ and the uniform probability measure $\mu(z)=2^{-n}$. For functions $g,h:G\to\R$, define the inner product and $L^2$ norm by
+\begin{equation*}
+\langle g, h\rangle := \E_{z\sim G}[g(z)h(z)] = \frac{1}{2^n}\sum_{z\in G} g(z)h(z), \qquad \|g\|_2 := \sqrt{\langle g, g\rangle}.
+\end{equation*}
+For a linear subspace $W\subseteq\R^G$, let $P_W:\R^G\to W$ denote the $L^2(G)$-orthogonal projection onto $W$, and let $\dist_2(g,W):=\|g-P_W g\|_2$. Let $\1\in\R^G$ denote the constant function $\1(z)=1$. The \emph{Walsh characters} $\chi_a(z):=(-1)^{\langle a,z\rangle_{\F_2}}$ for $a\in G$ (where $\langle a,z\rangle_{\F_2}=\sum_{j=1}^n a_j z_j\bmod 2$) form an orthonormal basis of $L^2(G)$.
+
+Every Boolean function $h:G\to\{0,1\}$ has a unique multilinear representation (algebraic normal form) over $\F_2$, $h(z)=\sum_{S\subseteq\{1,\dots,n\}} c_S \prod_{j\in S} z_j \pmod 2$ with $c_S\in\F_2$. Its \emph{$\F_2$-degree} is $\deg_{\F_2}(h):=\max\{|S|:c_S\neq 0\}$ (with $\deg_{\F_2}(0):=0$).
+
+Throughout, $\mathcal{X}$ is a nonempty finite set and $f:\mathcal{X}\times G\to\{0,1\}$ is a total Boolean function. Its Boolean communication matrix is $M_f=(f(x,z))_{x\in\mathcal{X},\,z\in G}$ with real rank $r:=\rank_{\R}(M_f)$, and its sign matrix is $S=(S_{xz})$ with rows $S_x(z):=(-1)^{f(x,z)}\in\{\pm 1\}$. Because $S=J-2M_f$ (where $J$ is the all-ones matrix), $\rank_{\R}(S)\le r+1$. Note that when $d=0$, each row $f(x,\cdot)$ is constant and $Q^*(f)\le 1$; we therefore assume $d\ge 1$ henceforth.
+
+\begin{definition}[Approximate Sign Rank and $\delta$-Approximate Rank]\label{def:ranks}
+For a sign matrix $S\in\{\pm 1\}^{\mathcal{X}\times G}$ and margin $\gamma\in(0,1]$, the \emph{$\gamma$-margin approximate sign rank} is
+\begin{equation*}
+a_\gamma(S) := \min\big\{\rank_{\R}(A) : A\in\R^{\mathcal{X}\times G},\; S_{xz}A_{xz}\in[\gamma,1]\;\forall (x,z)\big\}.
+\end{equation*}
+For $\delta\in[0,1)$, the \emph{$\delta$-approximate real rank} is
+\begin{equation*}
+\rank_\delta(S) := \min\big\{\rank_{\R}(B) : B\in\R^{\mathcal{X}\times G},\; |B_{xz}-S_{xz}|\le \delta\;\forall (x,z)\big\}.
+\end{equation*}
+\end{definition}
+Note that any matrix $B$ with $|B_{xz}-S_{xz}|\le\delta<1$ satisfies $S_{xz}B_{xz}\in[1-\delta,1+\delta]$, so scaling $A:=(1+\delta)^{-1}B$ yields $S_{xz}A_{xz}\in[\gamma,1]$ with $\gamma=(1-\delta)/(1+\delta)$, giving $a_{(1-\delta)/(1+\delta)}(S)\le\rank_\delta(S)$.
+
+We work in the standard two-party quantum communication model with unlimited prior entanglement~\cite{deWolf02,NielsenChuang10}. Alice receives $x\in\mathcal{X}$, Bob receives $y\in G$, and they exchange quantum (or classical) messages to compute $f(x,y)$. The \emph{bounded-error entanglement-assisted quantum communication complexity} $Q^*(f)$ is the minimum worst-case number of qubits exchanged over all protocols that output $f(x,y)$ with probability at least $2/3$ on every input $(x,y)$ (counting each classical bit as at most one qubit). Unlimited prior entanglement supplies any finite number of shared uniformly random bits via computational-basis measurements on shared EPR pairs. A protocol is \emph{zero-error} (Las Vegas) if on every input it outputs either the exact value $f(x,y)$ or an explicit abort symbol $\bot$, with $\Pr(\bot)\le 1/3$.
+
+For two distributions $P,Q$ on a finite set $\Omega$, their \emph{total variation distance} is $\TV(P,Q):=\frac{1}{2}\sum_{\omega\in\Omega}|P(\omega)-Q(\omega)|$. For real matrices, $\|M\|_F:=(\Tr(M^T M))^{1/2}$ is the Frobenius norm, and $M\preceq N$ denotes the Loewner semidefinite order ($N-M$ positive semidefinite). Logarithms $\log$ without a subscript denote $\log_2$, while $\ln$ denotes the natural logarithm.
+
+\section{Quantum List-Sampling and Derivative-Projection Recursion}\label{sec:list-sampling}
+We now build the two core analytical primitives that generalize Zhang's XOR protocol~\cite{Zhang14} to arbitrary asymmetric matrices with row-wise $L^2$ approximation error.
+
+\subsection{High-Level Architecture}
+In Zhang's protocol for an XOR function $f(x,y)=g(x+y)$, Alice sends a superposition over the sparse Walsh--Fourier support of $g$, and Bob shifts it by $y$ to sample a random pair $(t, S_x(y+t))$ before recursing on the discrete derivative $S_x(z)S_x(z+t)$. Without XOR symmetry, however, the rows $S_x$ do not share a sparse Fourier support, and Bob's input $y$ cannot be applied diagonally in a common Fourier basis.
+
+Our key idea is to work directly in an arbitrary publicly known $D$-dimensional subspace $W\subseteq\R^G$ containing $\1$. Using shared randomness, Alice and Bob draw a public list of $m=\lceil D^2/\eta^4\rceil$ uniform shifts $t_1,\dots,t_m\in G$. Bob evaluates an $L^2(G)$-orthonormal basis $u(z)\in\R^D$ of $W$ at the shifted points $z_i=y+t_i$, discards outliers with $\|u(z_i)\|_2^2>D/\eta$, and tests whether the empirical Gram matrix $B=\frac{1}{m}\sum_{i\text{ kept}} u(z_i)u(z_i)^T$ satisfies $B\preceq (1+\eta)I_D$. Whenever the list passes, $B/(1+\eta)\preceq I_D$ defines a valid quantum measurement (POVM) on Alice's $O(\log D)$-qubit state encoding $(\1, P_W s)$, whose outcome $(i,b)$ simulates the ideal pair $(t, s(y+t))$ within total variation $3\eta+\sqrt{2e}$, where $e=\|s-P_W s\|_2^2$. Crucially, updating $W$ to the product-translate span $W_t=\spn\{v(z)w(z+t):v,w\in W\}$ causes the expected squared $L^2$ projection error to at most double without requiring any pointwise bound on $P_W s$.
+
+\subsection{Quantum List-Sampling POVM}
+\begin{lemma}[Quantum List-Sampling POVM]\label{lem:list-sampling}
+Let $W\subseteq\R^G$ be a publicly known $D$-dimensional subspace ($D\ge 1$) containing $\1$, let $s:G\to\{\pm 1\}$ be known to Alice, let $p:=P_W s$, and let $e:=\|s-p\|_2^2\in[0,1]$. Let $y\in G$ be known to Bob, and fix $\eta\in(0,1)$. There exists a two-message entanglement-assisted quantum protocol outputting a pair $(t,b)\in G\times\{\pm 1\}$ or an abort symbol $\bot$ (known to both parties) such that:
+\begin{enumerate}
+\item The communication cost is $\lceil\log_2(2D+1)\rceil$ qubits from Alice to Bob and $\lceil\log_2(2\lceil D^2/\eta^4\rceil+1)\rceil$ classical bits from Bob to Alice, totaling $O(\log(D/\eta+2))$ qubits.
+\item Letting $P_{\mathrm{actual}}$ denote the output distribution on $\Omega:=(G\times\{\pm 1\})\cup\{\bot\}$ and $P_{\mathrm{ideal}}$ the distribution that draws $t\sim\mathrm{Unif}(G)$ and outputs $(t,s(y+t))$,
+\begin{equation}\label{eq:tv-bound}
+\TV(P_{\mathrm{actual}}, P_{\mathrm{ideal}}) \le 3\eta + \sqrt{2e}.
+\end{equation}
+\item If $e=0$, then $P_{\mathrm{actual}}$ never outputs an incorrect sign: $\Pr_{P_{\mathrm{actual}}}(b = -s(y+t)) = 0$, and $\Pr_{P_{\mathrm{actual}}}(\bot)\le 3\eta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix a publicly known $L^2(G)$-orthonormal basis $\{\phi_1,\dots,\phi_D\}$ of $W$, and define $u(z):=(\phi_1(z),\dots,\phi_D(z))^T\in\R^D$ for $z\in G$. By orthonormality, $\E_{z\sim G}[u(z)u(z)^T]=I_D$ and $\E_{z\sim G}[\|u(z)\|_2^2]=\Tr(I_D)=D$. Let $\hat{\1},\hat{p}\in\R^D$ be the basis coefficient vectors of $\1$ and $p$, so that $u(z)^T\hat{\1}=1$, $u(z)^T\hat{p}=p(z)$ for all $z\in G$, $\|\hat{\1}\|_2^2=1$, and $\|\hat{p}\|_2^2=\|p\|_2^2=1-e$.
+
+\emph{Protocol specification.}
+Set $m:=\lceil D^2/\eta^4\rceil$. Using shared EPR pairs measured in the computational basis, Alice and Bob draw $T=(t_1,\dots,t_m)\sim\mathrm{Unif}(G^m)$.
+\begin{enumerate}
+\item \emph{Alice's message:} In the Hilbert space $\mathcal{H}:=(\C^2\otimes\C^D)\oplus\C|\mathrm{fail}\rangle$ of dimension $2D+1$, Alice prepares the unit vector
+\begin{equation}\label{eq:alice-state}
+|\psi_s\rangle := \frac{1}{\sqrt{2}}|0\rangle|\hat{\1}\rangle + \frac{1}{\sqrt{2}}|1\rangle|\hat{p}\rangle + \sqrt{\frac{e}{2}}\,|\mathrm{fail}\rangle,
+\end{equation}
+which satisfies $\langle\psi_s|\psi_s\rangle=\frac{1}{2}+\frac{1-e}{2}+\frac{e}{2}=1$, and transmits $|\psi_s\rangle$ to Bob in $\lceil\log_2(2D+1)\rceil$ qubits.
+\item \emph{Bob's list test and POVM:} Bob sets $z_i:=y+t_i$ ($i=1,\dots,m$), defines the kept index set
+\begin{equation*}
+\mathcal{K}(T) := \big\{i\in\{1,\dots,m\} : \|u(z_i)\|_2^2 \le D/\eta\big\},
+\end{equation*}
+and forms the positive semidefinite matrix
+\begin{equation*}
+B(T) := \frac{1}{m}\sum_{i\in\mathcal{K}(T)} u(z_i)u(z_i)^T \in \R^{D\times D}.
+\end{equation*}
+Let $\mathcal{E}_{\mathrm{pass}}$ be the event that $B(T)\preceq (1+\eta)I_D$. If $\mathcal{E}_{\mathrm{pass}}$ fails, Bob outputs $\bot$ and sends $\bot$ to Alice.
+
+If $\mathcal{E}_{\mathrm{pass}}$ holds, define $|+1'\rangle:=|+\rangle=\frac{1}{\sqrt{2}}(|0\rangle+|1\rangle)$ and $|-1'\rangle:=|-\rangle=\frac{1}{\sqrt{2}}(|0\rangle-|1\rangle)$. For each $i\in\mathcal{K}(T)$ and $b\in\{\pm 1\}$, define the rank-$1$ positive semidefinite operator on $\mathcal{H}$,
+\begin{equation}\label{eq:povm-elem}
+E_{i,b} := \left(|b'\rangle\langle b'| \otimes \frac{u(z_i)u(z_i)^T}{m(1+\eta)}\right) \oplus 0_{\mathrm{fail}}.
+\end{equation}
+Summing over $i\in\mathcal{K}(T)$ and $b\in\{\pm 1\}$ gives
+\begin{equation*}
+\sum_{i\in\mathcal{K}(T)}\sum_{b\in\{\pm 1\}} E_{i,b}
+= \left(I_2 \otimes \frac{B(T)}{1+\eta}\right) \oplus 0_{\mathrm{fail}} \preceq I_{\mathcal{H}},
+\end{equation*}
+because $|+\rangle\langle +|+|-\rangle\langle -|=I_2$ and $B(T)/(1+\eta)\preceq I_D$ on $\mathcal{E}_{\mathrm{pass}}$ (including the degenerate case $\mathcal{K}(T)=\emptyset$, where $B(T)=0$). Setting
+\begin{equation*}
+E_{\bot} := I_{\mathcal{H}} - \sum_{i\in\mathcal{K}(T)}\sum_{b\in\{\pm 1\}} E_{i,b}
+= \left(I_2 \otimes \Big(I_D - \frac{B(T)}{1+\eta}\Big)\right) \oplus |\mathrm{fail}\rangle\langle\mathrm{fail}| \succeq 0,
+\end{equation*}
+the family $\{E_{i,b}\}_{i\in\mathcal{K}(T),\,b\in\{\pm 1\}}\cup\{E_{\bot}\}$ is a valid POVM on $\mathcal{H}$. Equivalently, applying a Hadamard gate to the branch qubit and the Kraus contraction $(Kv)_i = u(z_i)^T v/\sqrt{m(1+\eta)}$ with complementary operator $F=(I_D-B(T)/(1+\eta))^{1/2}$ realizes this measurement.
+
+Bob performs this POVM on $|\psi_s\rangle$. For every $i\in\mathcal{K}(T)$ and $b\in\{\pm 1\}$, since $\langle b'|0\rangle = 1/\sqrt{2}$ and $\langle b'|1\rangle = b/\sqrt{2}$, the conditional outcome probability given $T\in\mathcal{E}_{\mathrm{pass}}$ is
+\begin{align}
+q_{\mathrm{act}}(i,b\mid T)
+&= \langle\psi_s|E_{i,b}|\psi_s\rangle \nonumber\\
+&= \frac{1}{m(1+\eta)}\left|\frac{1}{2}u(z_i)^T\hat{\1} + \frac{b}{2}u(z_i)^T\hat{p}\right|^2
+= \frac{(1 + b\,p(z_i))^2}{4m(1+\eta)}. \label{eq:meas-prob}
+\end{align}
+Bob sends back either $(i,b)$ or $\bot$ in $\lceil\log_2(2m+1)\rceil$ classical bits, after which both parties know $(t_i,b)$ or $\bot$.
+\end{enumerate}
+
+The total communication is $\lceil\log_2(2D+1)\rceil + \lceil\log_2(2\lceil D^2/\eta^4\rceil+1)\rceil = O(\log(D/\eta+2))$ qubits. When $e=0$, we have $p(z)=s(z)\in\{\pm 1\}$ for every $z\in G$, so for $b=-s(z_i)$, $1+bp(z_i)=0$ and~\eqref{eq:meas-prob} vanishes identically; thus no wrong sign is ever output.
+
+Finally, the Frobenius concentration bound $\Pr(\neg\mathcal{E}_{\mathrm{pass}})\le\eta$, the Markov discard bound $\E[(m-|\mathcal{K}(T)|)/m]\le\eta$, and the coupling estimate yielding~\eqref{eq:tv-bound} (and $\Pr(\bot)\le 3\eta$ when $e=0$) are proved in full in Appendix~\ref{app:list-sampling}.
+\end{IEEEproof}
+
+\subsection{Discrete-Derivative Projection-Error Recurrence}
+\begin{lemma}[Derivative-Projection Recurrence]\label{lem:derivative}
+Let $s:G\to\{\pm 1\}$ be given by $s(z)=(-1)^{g(z)}$ with $g:G\to\F_2$, let $W\subseteq\R^G$ be a $D$-dimensional subspace containing $\1$, let $p:=P_W s$, and let $e:=\|s-p\|_2^2$. For each shift $t\in G$, define
+\begin{equation*}
+s_t(z) := s(z)s(z+t), \qquad W_t := \spn\{v(z)w(z+t) : v,w\in W\},
+\end{equation*}
+and let $e(t):=\dist_2(s_t, W_t)^2$. Then:
+\begin{enumerate}
+\item For every $t\in G$, $\1\in W_t$ and $\dim(W_t)\le D^2$.
+\item For every $t\in G$, $s_t(z)=(-1)^{g_t(z)}$ where $g_t(z):=g(z)+g(z+t)\pmod 2$ satisfies $\deg_{\F_2}(g_t)\le \max(\deg_{\F_2}(g)-1,\,0)$ (in particular, $g_t\equiv 0$ if $\deg_{\F_2}(g)=0$).
+\item If $e=0$, then $e(t)=0$ for every $t\in G$. In general, for $t\sim\mathrm{Unif}(G)$,
+\begin{equation}\label{eq:error-doubling}
+\E_{t\sim G}[e(t)] \le 1 - (1-e)^2 = 2e - e^2 \le 2e.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For~(1), taking $v=w=\1\in W$ gives $\1\in W_t$, and if $\{\phi_1,\dots,\phi_D\}$ spans $W$, then the $D^2$ functions $z\mapsto \phi_a(z)\phi_b(z+t)$ ($1\le a,b\le D$) span $W_t$, so $\dim(W_t)\le D^2$.
+
+For~(2), if $\deg_{\F_2}(g)=0$ then $g$ is constant, so $g_t\equiv 0$ has degree $0$. When $\deg_{\F_2}(g)\ge 1$, by $\F_2$-linearity of $g\mapsto g_t$, it suffices to check a single monomial $M_S(z)=\prod_{j\in S}z_j$ with $|S|\ge 1$. Expanding over $\F_2$,
+\begin{equation*}
+M_S(z) + M_S(z+t) = M_S(z) + \sum_{A\subseteq S}\Big(\prod_{j\in S\setminus A} t_j\Big)\prod_{j\in A} z_j
+= \sum_{A\subsetneq S}\Big(\prod_{j\in S\setminus A} t_j\Big)\prod_{j\in A} z_j,
+\end{equation*}
+because the unique $A=S$ term equals $M_S(z)$ and cancels modulo $2$. Every remaining term has degree $|A|\le |S|-1$.
+
+For~(3), if $e=0$ then $s\in W$, so $s_t\in W_t$ and $e(t)=0$ for every $t\in G$. In general, since $p\in W$, the function $z\mapsto p(z)p(z+t)$ belongs to $W_t$, whence
+\begin{equation*}
+e(t) \le \E_{z\sim G}\big[(s(z)s(z+t) - p(z)p(z+t))^2\big].
+\end{equation*}
+Taking the expectation over $t\sim\mathrm{Unif}(G)$ independent of $z\sim\mathrm{Unif}(G)$, the pair $(z, z'):=(z, z+t)$ is uniformly distributed on $G\times G$; hence $z$ and $z'$ are independent uniform elements of $G$. Using $s(z)^2=1$, $\E[s(z)p(z)]=\langle s,p\rangle=\|p\|_2^2=1-e$, and $\E[p(z)^2]=1-e$, we obtain
+\begin{align*}
+\E_{t\sim G}[e(t)]
+&\le \E_{z,z'\sim G}\big[s(z)^2 s(z')^2 - 2s(z)p(z)s(z')p(z') + p(z)^2 p(z')^2\big] \\
+&= 1 - 2(1-e)^2 + (1-e)^2 = 1 - (1-e)^2 \le 2e.
+\end{align*}
+Notice that this identity holds regardless of whether $|p(z)|$ exceeds $1$ at individual points $z$.
+\end{IEEEproof}
+
+\section{Parseval Last-Step Collapse and Low-Degree Bounds}\label{sec:parseval}
+A direct $d$-round iteration of Lemmas~\ref{lem:list-sampling} and~\ref{lem:derivative} reduces $S_x$ to a constant function after $d$ quantum rounds, incurring cost $O(2^d\log(R+2))$ and requiring squared $L^2$ tolerance $e_0\le 2^{-d}/256$. We now show that stopping one round early---at depth $d-1$, where the residual sign function is a signed Walsh character---collapses the final round into a classical Parseval list index, saving a factor of $2$ in the exponent, eliminating one quantum round, and relaxing the squared $L^2$ tolerance fourfold to $2^{-d}/64$.
+
+\begin{theorem}[One-Sided Low-Degree Bound with Parseval Last-Step Collapse]\label{thm:parseval}
+Let $d\ge 1$, and let $f:\mathcal{X}\times\F_2^n\to\{0,1\}$ be a total Boolean function with $\deg_{\F_2}(f(x,\cdot))\le d$ for every $x\in\mathcal{X}$. Suppose there exists a real subspace $V\subseteq\R^{\F_2^n}$ of dimension $R$ such that
+\begin{equation}\label{eq:l2-tol}
+\max_{x\in\mathcal{X}} \dist_2(S_x, V)^2 \le \frac{2^{-d}}{64}.
+\end{equation}
+Then there exists an entanglement-assisted quantum protocol computing $f$ with error probability strictly less than $1/3$ on every input, using $d-1$ rounds of quantum list sampling followed by a single classical message from Alice to Bob of at most $\lceil 2^{d-1}\log_2(R+1)\rceil + 2$ bits. Its total communication cost satisfies
+\begin{equation}\label{eq:thm1-cost}
+Q^*(f) = O\!\left(2^{d-1}\log(R+2)\right).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Notice first that~\eqref{eq:l2-tol} forces $R\ge 1$, since $\dist_2(S_x,\{0\})^2=1>2^{-d}/64$. Fix an input pair $(x,y)\in\mathcal{X}\times G$. Initialize $W_0:=V+\spn\{\1\}$, which has dimension $D_0:=\dim(W_0)\le R+1$, and $s_0:=S_x$, which satisfies $e_0:=\dist_2(s_0,W_0)^2\le \dist_2(S_x,V)^2\le 2^{-d}/64$. Set $\eta:=1/(300 d)\in(0,1)$.
+
+\emph{Phase 1 ($d-1$ quantum list-sampling rounds).}
+For $k=0,1,\dots,d-2$ (an empty loop when $d=1$), Alice and Bob invoke Lemma~\ref{lem:list-sampling} on $(s_k,W_k)$ with accuracy parameter $\eta$ using fresh shared EPR pairs in each round. If any round outputs $\bot$, both parties halt (and for bounded-error evaluation Bob outputs $0$). Otherwise, both learn a shift $t_k\in G$ and sign $b_k\in\{\pm 1\}$, Bob and Alice publicly update
+\begin{equation*}
+W_{k+1} := \spn\{v(z)w(z+t_k) : v,w\in W_k\},
+\end{equation*}
+and Alice privately updates $s_{k+1}(z):=s_k(z)s_k(z+t_k)$. By Lemma~\ref{lem:derivative}(1) and induction, $\1\in W_k$ and
+\begin{equation}\label{eq:dim-growth}
+D_k := \dim(W_k) \le D_0^{2^k} \le (R+1)^{2^k} \qquad (0\le k\le d-1).
+\end{equation}
+
+\emph{Phase 2 (Classical Parseval last round).}
+By Lemma~\ref{lem:derivative}(2) applied $d-1$ times, $s_{d-1}(z)=(-1)^{g_{d-1}(z)}$ has $\deg_{\F_2}(g_{d-1})\le 1$. Therefore $s_{d-1}=\sigma\chi_a$ for a unique sign $\sigma\in\{\pm 1\}$ and frequency $a\in G$, both known to Alice. Because $\{\chi_c:c\in G\}$ is an orthonormal basis of $L^2(G)$ and $P_{W_{d-1}}$ is an orthogonal projection of rank $D_{d-1}$, Parseval's identity yields
+\begin{equation*}
+\sum_{c\in G}\|P_{W_{d-1}}\chi_c\|_2^2 = \Tr(P_{W_{d-1}}) = D_{d-1}.
+\end{equation*}
+Consequently, the publicly computable candidate list
+\begin{equation*}
+\mathcal{L}_{d-1} := \left\{c\in G : \|P_{W_{d-1}}\chi_c\|_2^2 \ge \frac{1}{2}\right\}
+\end{equation*}
+has cardinality $|\mathcal{L}_{d-1}|\le 2D_{d-1}$ (and is nonempty since $\chi_0=\1\in W_{d-1}$ gives $0\in\mathcal{L}_{d-1}$). Moreover,
+\begin{equation*}
+e_{d-1} := \dist_2(s_{d-1}, W_{d-1})^2 = 1 - \|P_{W_{d-1}}\chi_a\|_2^2,
+\end{equation*}
+so $a\in\mathcal{L}_{d-1}$ if and only if $e_{d-1}\le 1/2$. If $e_{d-1}\le 1/2$, Alice sends Bob the canonical index of $a$ in $\mathcal{L}_{d-1}$ together with $\sigma$; otherwise she sends the canonical encoding of the fixed pair $(0,+1)\in\mathcal{L}_{d-1}\times\{\pm 1\}$. This message specifies an element of a set of size $2|\mathcal{L}_{d-1}|\le 4D_{d-1}$, requiring at most
+\begin{equation*}
+\lceil\log_2(4D_{d-1})\rceil = \lceil\log_2 D_{d-1}\rceil + 2 \le \lceil 2^{d-1}\log_2(R+1)\rceil + 2
+\end{equation*}
+classical bits by~\eqref{eq:dim-growth}. Bob receives $(a',\sigma')$, computes $\hat{S}:=\sigma'\chi_{a'}(y)\prod_{k=0}^{d-2} b_k\in\{\pm 1\}$, and outputs the bit $\frac{1-\hat{S}}{2}$.
+
+\emph{Correctness and hybrid telescoping analysis.}
+For each $0\le k\le d-1$, let $H_k$ denote the $k$-round transcript $((t_0,b_0),\dots,(t_{k-1},b_{k-1}))$ (or $\bot$ if an abort occurred). Compare two Markov executions producing $H_{d-1}$:
+\begin{itemize}
+\item The \emph{actual} execution $Q$, where round $k$ applies Lemma~\ref{lem:list-sampling} to $(s_k,W_k)$ (determined by $x$ and $H_k$), absorbing at $\bot$.
+\item The \emph{ideal} execution $P$, where round $k$ draws $t_k\sim\mathrm{Unif}(G)$ independently of prior rounds and sets $b_k:=s_k(y+t_k)$ (never aborting).
+\end{itemize}
+For $j\in\{0,1,\dots,d-1\}$, let $M^{(j)}$ be the distribution of $H_{d-1}$ when steps $0,\dots,j-1$ follow $P$ and steps $j,\dots,d-2$ follow $Q$. Then $M^{(0)}=Q(H_{d-1})$ and $M^{(d-1)}=P(H_{d-1})$. For each $j\in\{0,\dots,d-2\}$, $M^{(j)}$ and $M^{(j+1)}$ share the same ideal prefix $H_j\sim P$ and apply the same actual suffix transitions after step $j$. By the data-processing inequality for total variation distance and Lemma~\ref{lem:list-sampling}(2) applied conditionally on $H_j$,
+\begin{equation*}
+\TV\big(M^{(j)}, M^{(j+1)}\big) \le \E_{H_j\sim P}\big[\TV(Q_j(\cdot\mid H_j), P_j(\cdot\mid H_j))\big] \le 3\eta + \E_{H_j\sim P}\big[\sqrt{2e_j(H_j)}\big].
+\end{equation*}
+Under $P$, each shift $t_k$ is independent uniform on $G$, so applying Lemma~\ref{lem:derivative}(3) inductively gives $\E_P[e_j]\le 2^j e_0$ for all $0\le j\le d-1$. By Jensen's inequality (concavity of $\sqrt{\cdot}$) and the triangle inequality across $j=0,\dots,d-2$,
+\begin{equation}\label{eq:hybrid-tv}
+\TV\big(Q(H_{d-1}), P(H_{d-1})\big) \le \sum_{k=0}^{d-2}\left(3\eta + \sqrt{2^{k+1}e_0}\right).
+\end{equation}
+
+Under the ideal history $H_{d-1}\sim P$, telescoping the identity $s_{k+1}(y)s_k(y+t_k)=s_k(y)s_k(y+t_k)^2=s_k(y)$ yields
+\begin{equation*}
+s_{d-1}(y)\prod_{k=0}^{d-2} b_k = s_{d-1}(y)\prod_{k=0}^{d-2} s_k(y+t_k) = s_0(y) = S_x(y).
+\end{equation*}
+Hence Phase~2 outputs $S_x(y)$ whenever $e_{d-1}\le 1/2$. By Markov's inequality and $\E_P[e_{d-1}]\le 2^{d-1}e_0$, the error probability under $P$ is at most
+\begin{equation*}
+\Pr_P(e_{d-1} > 1/2) \le 2\,\E_P[e_{d-1}] \le 2^d e_0.
+\end{equation*}
+Because Bob's final output is a deterministic function of $(H_{d-1},x,y)$, combining this with~\eqref{eq:hybrid-tv}, $e_0\le 2^{-d}/64$, and $\eta=1/(300 d)$ yields an actual error probability bounded by
+\begin{align}
+\Pr_Q(\hat{S}\neq S_x(y))
+&\le 2^d e_0 + 3(d-1)\eta + \sum_{k=0}^{d-2}\sqrt{2^{k+1}\cdot\frac{2^{-d}}{64}} \nonumber\\
+&\le \frac{1}{64} + \frac{d-1}{100 d} + \frac{1}{8}\sum_{j=1}^{d-1} 2^{-j/2} \nonumber\\
+&< \frac{1}{64} + \frac{1}{100} + \frac{1}{8}\cdot\frac{2^{-1/2}}{1-2^{-1/2}}
+= \frac{1}{64} + \frac{1}{100} + \frac{\sqrt{2}+1}{8}
+< 0.32741 < \frac{1}{3}. \label{eq:err-budget}
+\end{align}
+
+\emph{Communication cost.}
+By Lemma~\ref{lem:list-sampling}(1) and~\eqref{eq:dim-growth}, round $k\in\{0,\dots,d-2\}$ uses $O(\log(D_k/\eta+2))=O(2^k\log(R+2)+\log(d+1))$ qubits. Summing over $k=0,\dots,d-2$ gives
+\begin{equation*}
+\sum_{k=0}^{d-2} O\big(2^k\log(R+2) + \log(d+1)\big) = O\big((2^{d-1}-1)\log(R+2) + (d-1)\log(d+1)\big).
+\end{equation*}
+Since $(d-1)\log_2(d+1)\le 2\cdot 2^{d-1}$ for every $d\ge 1$ and $\log_2(R+2)\ge 1$, adding the final classical message of $O(2^{d-1}\log(R+2))$ bits gives $Q^*(f)=O(2^{d-1}\log(R+2))$.
+\end{IEEEproof}
+
+\begin{corollary}[Exact-Rank Zero-Error Protocol and Low-Degree Regimes $d=1,2$]\label{cor:exact}
+Let $f:\mathcal{X}\times\F_2^n\to\{0,1\}$ satisfy $\deg_{\F_2}(f(x,\cdot))\le d$ for all $x\in\mathcal{X}$, with $r=\rank_{\R}(M_f)$.
+\begin{enumerate}
+\item \emph{Exact rank (zero-error protocol):} Taking $V=\operatorname{rowspan}(S)$ ($R\le r+1$, $e_0=0$) and having Bob output $\bot$ (rather than $0$) whenever a Phase~1 round aborts yields a zero-error (Las Vegas) entanglement-assisted protocol: it never outputs an incorrect bit, outputs $\bot$ with probability strictly less than $0.01$, and communicates $O(2^{d-1}\log(r+2))$ qubits. In particular, $Q^*(f)=\mathrm{poly}(\log r)$ whenever $d=O(\log\log(r+2))$ and $r\ge 2$.
+\item \emph{Degree $d=1$ (exact threshold $\tau<1$):} If $d=1$ and a real $R$-dimensional subspace $V$ satisfies $\max_x\dist_2(S_x,V)^2\le\tau$ for any $\tau\in[0,1)$, then the deterministic one-way classical communication complexity $D_{\mathrm{1\text{-}way}}(f)$ (from Alice to Bob) satisfies
+\begin{equation*}
+Q^*(f) \le D_{\mathrm{1\text{-}way}}(f) \le \left\lceil\log_2\!\left(\frac{2R}{1-\tau}\right)\right\rceil.
+\end{equation*}
+\item \emph{Degree $d=2$:} If $d=2$ and $\max_x\dist_2(S_x,V)^2\le 1/256$, then $f$ admits a $1$-quantum-round protocol of total cost $O(\log(R+2))$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+For~(1), when $e_0=0$, Lemma~\ref{lem:derivative}(3) guarantees $e_k=0$ deterministically at every non-aborted round $k\in\{0,\dots,d-1\}$ regardless of the shifts $t_0,\dots,t_{k-1}$. By Lemma~\ref{lem:list-sampling}(3), each quantum round never returns a wrong sign and aborts with probability at most $3\eta$. In Phase~2, $e_{d-1}=0$ implies $s_{d-1}=\sigma\chi_a\in W_{d-1}$, so $\|P_{W_{d-1}}\chi_a\|_2^2=1$ (at most $D_{d-1}$ characters satisfy this equality), and Alice always recovers $a$ without error. By the union bound over the $d-1$ quantum rounds, $\Pr(\bot)\le 3(d-1)\eta < 0.01$. When $d=O(\log\log(r+2))$, $2^{d-1}=(\log(r+2))^{O(1)}$, giving $Q^*(f)=\mathrm{poly}(\log r)$.
+
+For~(2), when $d=1$, every row has the form $S_x=\sigma_x\chi_{a_x}$ with $\sigma_x\in\{\pm 1\}$ and $a_x\in G$. Since $\dist_2(S_x,V)^2\le\tau<1$, we have $\|P_V\chi_{a_x}\|_2^2\ge 1-\tau>0$ (forcing $R\ge 1$). By Parseval's identity, $\sum_{c\in G}\|P_V\chi_c\|_2^2=\Tr(P_V)=R$, so the public list $\mathcal{L}_\tau:=\{c\in G:\|P_V\chi_c\|_2^2\ge 1-\tau\}$ has size $|\mathcal{L}_\tau|\le R/(1-\tau)$. Alice deterministically sends the index of $a_x$ in $\mathcal{L}_\tau$ and the sign $\sigma_x$ in $\lceil\log_2(2R/(1-\tau))\rceil$ bits, and Bob outputs $\frac{1-\sigma_x\chi_{a_x}(y)}{2}$ with zero error.
+
+Part~(3) is the direct specialization of Theorem~\ref{thm:parseval} to $d=2$, since $d-1=1$ and $2^{-2}/64=1/256$.
+\end{IEEEproof}
+
+\section{Quadratic Margin Speedup for \texorpdfstring{$\gamma$}{gamma}-Approximate Sign Rank}\label{sec:sign-rank}
+We now extend Theorem~\ref{thm:parseval} to matrices admitting a low-rank $\gamma$-margin sign factorization $S_{xy}A_{xy}\in[\gamma,1]$, connecting low-degree quantum communication to sign rank~\cite{PaturiSimon86,Forster02,HatamiHosseiniMeng23} and approximate rank~\cite{LeeShraibman09,Sherstov11}. To convert $A$ into a low-rank matrix $\tilde{A}$ with row-wise squared $L^2$ error at most $\varepsilon^2=2^{-d}/64$, we apply an odd polynomial $P$ entrywise to $A$ that approximates $\sgn(u)$ uniformly within $\varepsilon$ on $[-1,-\gamma]\cup[\gamma,1]$.
+
+While probabilistic majority amplification (the expected majority of $L$ independent $\{\pm 1\}$ variables of mean $u$, analyzed via Hoeffding's inequality) achieves $|M_L(u)-\sgn(u)|\le 2e^{-L\gamma^2/2}$ at odd degree $L=\Theta(\gamma^{-2}\log(1/\varepsilon))$, optimal polynomial approximation of $\sgn(u)$ achieves degree $\Theta(\gamma^{-1}\log(1/\varepsilon))$~\cite{EremenkoYuditskii07,Sherstov13}. To keep the theorem self-contained with explicit constants, we construct an elementary Chebyshev-integral polynomial achieving this quadratic speedup in $1/\gamma$ directly.
+
+\begin{lemma}[Explicit Chebyshev-Integral Sign Polynomial]\label{lem:chebyshev}
+Fix $\gamma\in(0,1)$ and $\varepsilon\in(0,1)$, and let $T_m$ denote the degree-$m$ Chebyshev polynomial of the first kind. Set
+\begin{equation}\label{eq:cheb-m}
+m := \left\lceil\frac{1}{\gamma}\ln\!\left(\frac{4(1+1/\varepsilon)}{\gamma}\right)\right\rceil,
+\end{equation}
+define the even degree-$2m$ polynomial
+\begin{equation}\label{eq:cheb-qm}
+q_m(v) := T_m\!\left(\frac{1+\gamma^2-2v^2}{1-\gamma^2}\right),
+\end{equation}
+and define the odd degree-$(2m+1)$ polynomial
+\begin{equation}\label{eq:cheb-P}
+P_{2m+1}(u) := \frac{\int_0^u q_m(v)\,dv}{\int_0^1 q_m(v)\,dv}.
+\end{equation}
+Then the denominator $\int_0^1 q_m(v)\,dv$ is strictly positive, and for every $u\in[-1,-\gamma]\cup[\gamma,1]$,
+\begin{equation}\label{eq:cheb-err}
+\big|P_{2m+1}(u) - \sgn(u)\big| \le \frac{1}{\frac{\gamma}{4}e^{m\gamma} - 1} \le \varepsilon.
+\end{equation}
+\end{lemma}
+
+The geometry of~\eqref{eq:cheb-qm}--\eqref{eq:cheb-P} is transparent: the quadratic map $x(v)=(1+\gamma^2-2v^2)/(1-\gamma^2)$ sends the interval $[\gamma,1]$ bijectively onto $[-1,1]$, where $|q_m(v)|=|T_m(x(v))|\le 1$, while sending $[0,\gamma/2]$ into $(1+\frac{3}{2}\gamma^2,\infty)$, where $q_m(v)$ grows exponentially as at least $\frac{1}{2}e^{m\gamma}$. Integrating $q_m$ therefore concentrates almost all mass inside $[0,\gamma]$, flattening $P_{2m+1}(u)$ to within $\varepsilon$ of $1$ on $[\gamma,1]$ (and $-1$ on $[-1,-\gamma]$ by oddness). The complete elementary proof is given in Appendix~\ref{app:chebyshev}.
+
+\begin{theorem}[Quadratic Margin Speedup for $\gamma$-Approximate Sign Rank]\label{thm:sign-rank}
+Let $d\ge 1$, let $f:\mathcal{X}\times\F_2^n\to\{0,1\}$ satisfy $\deg_{\F_2}(f(x,\cdot))\le d$ for all $x\in\mathcal{X}$, and let $\gamma\in(0,1]$. Let $a_\gamma:=a_\gamma(S)$ be the $\gamma$-margin approximate sign rank of $S$. Then
+\begin{equation}\label{eq:thm2-bound}
+Q^*(f) = O\!\left(\frac{d + \log(1/\gamma)}{\gamma}\, 2^{d-1}\log(a_\gamma + 2)\right).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $A\in\R^{\mathcal{X}\times G}$ achieve $\rank_{\R}(A)=a_\gamma$ with $S_{xy}A_{xy}\in[\gamma,1]$ for all $(x,y)$ (note $a_\gamma\ge 1$ because $A$ is nonzero).
+
+\emph{Case 1 ($\gamma=1$):} Then $S_{xy}A_{xy}=1$ implies $A=S$ identically, so applying Theorem~\ref{thm:parseval} to $V=\operatorname{rowspan}(A)$ ($R=a_1$, $e_0=0$) yields $Q^*(f)=O(2^{d-1}\log(a_1+2))$, which satisfies~\eqref{eq:thm2-bound} since $d+\log(1/1)=d\ge 1$.
+
+\emph{Case 2 ($\gamma\in(0,1)$):} Set $\varepsilon:=2^{-d/2}/8\in(0,1)$ (so $\varepsilon^2=2^{-d}/64$) and let $P_{2m+1}(u)=\sum_{j=0}^m c_{2j+1} u^{2j+1}$ be the odd polynomial of Lemma~\ref{lem:chebyshev} with $m=\lceil\gamma^{-1}\ln(4(1+1/\varepsilon)/\gamma)\rceil$. Define $\tilde{A}\in\R^{\mathcal{X}\times G}$ entrywise by $\tilde{A}_{xy}:=P_{2m+1}(A_{xy})$. Since $A_{xy}\in[-1,-\gamma]\cup[\gamma,1]$ and $\sgn(A_{xy})=S_{xy}$, Lemma~\ref{lem:chebyshev} implies $|\tilde{A}_{xy}-S_{xy}|\le\varepsilon$ for every $(x,y)$. Letting $V:=\operatorname{rowspan}(\tilde{A})$, every row $S_x$ satisfies
+\begin{equation*}
+\dist_2(S_x, V)^2 \le \|S_x - \tilde{A}_x\|_2^2 = \E_{y\sim G}\big[(S_{xy}-\tilde{A}_{xy})^2\big] \le \varepsilon^2 = \frac{2^{-d}}{64}.
+\end{equation*}
+
+To bound $R:=\dim(V)=\rank_{\R}(\tilde{A})$, denote by $A^{\circ k}$ the $k$-th entrywise (Hadamard) power of $A$. Writing $A=\sum_{\ell=1}^{a_\gamma} u_\ell v_\ell^T$ as a sum of $a_\gamma$ rank-$1$ matrices, expanding $A^{\circ k}=\sum_{\ell_1,\dots,\ell_k=1}^{a_\gamma}(u_{\ell_1}\circ\cdots\circ u_{\ell_k})(v_{\ell_1}\circ\cdots\circ v_{\ell_k})^T$ yields $\rank_{\R}(A^{\circ k})\le a_\gamma^k$. By subadditivity of rank and the binomial theorem (as $\binom{2m+1}{2j+1}\ge 1$),
+\begin{equation*}
+R = \rank_{\R}\!\left(\sum_{j=0}^m c_{2j+1} A^{\circ (2j+1)}\right) \le \sum_{j=0}^m a_\gamma^{2j+1} \le (a_\gamma + 1)^{2m+1}.
+\end{equation*}
+Since $(a_\gamma+1)^{2m+1}\ge 2^3=8\ge 2$, we have $\log_2(R+2)\le (2m+1)\log_2(a_\gamma+1)+1=O((2m+1)\log(a_\gamma+2))$. Moreover, because $1+1/\varepsilon=1+8\cdot 2^{d/2}\le 9\cdot 2^{d/2}$,~\eqref{eq:cheb-m} gives
+\begin{equation*}
+2m+1 \le \frac{2}{\gamma}\ln\!\left(\frac{36\cdot 2^{d/2}}{\gamma}\right) + 3 = O\!\left(\frac{d + \log(1/\gamma)}{\gamma}\right).
+\end{equation*}
+Applying Theorem~\ref{thm:parseval} to $V$ gives~\eqref{eq:thm2-bound}.
+\end{IEEEproof}
+
+\begin{corollary}[$\delta$-Approximate Real Rank Under Low One-Sided Degree]\label{cor:approx-rank}
+Under the hypotheses of Theorem~\ref{thm:sign-rank}, for any $\delta\in[0,1)$,
+\begin{equation*}
+Q^*(f) = O\!\left(\frac{d + \log(1/(1-\delta))}{1-\delta}\, 2^{d-1}\log(\rank_\delta(S) + 2)\right).
+\end{equation*}
+In particular, for standard $1/3$-approximate rank ($\delta=1/3$, corresponding to $\gamma=1/2$),
+\begin{equation*}
+Q^*(f) = O\!\left(d\, 2^{d-1}\log(\rank_{1/3}(S) + 2)\right).
+\end{equation*}
+\end{corollary}
+
+\begin{IEEEproof}
+As observed after Definition~\ref{def:ranks}, $a_\gamma(S)\le\rank_\delta(S)$ for $\gamma=(1-\delta)/(1+\delta)\in(0,1]$. Since $\frac{1}{2}(1-\delta)\le\gamma\le 1-\delta$, we have $\gamma^{-1}=\Theta((1-\delta)^{-1})$ and $\log(1/\gamma)\le \log(2/(1-\delta))=O(d+\log(1/(1-\delta)))$ as $d\ge 1$. Substituting into Theorem~\ref{thm:sign-rank} yields both claims.
+\end{IEEEproof}
+
+\begin{remark}[Contrast With the Refuted Quantum Log-Approximate-Rank Conjecture]
+Sinha and de Wolf~\cite{SinhaDeWolf19} and Anshu, Boddu, and Touchette~\cite{AnshuBodduTouchette19} showed that for general total Boolean functions, $Q^*(f)$ can be exponentially larger than $\log(\rank_{1/3}(S)+2)$. Corollary~\ref{cor:approx-rank} demonstrates that imposing a one-sided algebraic degree bound $d=O(\log\log(\rank_{1/3}(S)+2))$ completely restores a polylogarithmic quantum upper bound in $\rank_{1/3}(S)$---and even in the $\gamma$-margin sign rank $a_\gamma(S)$ whenever $\gamma^{-1}=\mathrm{poly}(\log(a_\gamma+2))$.
+\end{remark}
+
+\section{Matching Exponential \texorpdfstring{$2^{1-d}$}{2\^{}(1-d)} Obstruction and Structural Barriers}\label{sec:obstruction}
+We next show that the exponential $2^{-d}$ tolerance in Theorem~\ref{thm:parseval} is not an artifact of the derivative-doubling analysis: increasing the allowed squared $L^2$ error by a constant factor of $128$ destroys any rank-based upper bound on $Q^*(f)$, even for $R=1$.
+
+For each integer $d\ge 1$, define the \emph{critical rank-$1$ squared-$L^2$ threshold} $\tau^*(d)$ as the supremum of all $\tau\ge 0$ for which a finite bound $C(d,\tau)<\infty$ exists such that every total Boolean function $f:\mathcal{X}\times\F_2^n\to\{0,1\}$ (over all $n\ge 1$ and nonempty finite $\mathcal{X}$) satisfying $\max_x\deg_{\F_2}(f(x,\cdot))\le d$ and $\min_{\dim V=1}\max_x\dist_2(S_x,V)^2\le\tau$ obeys $Q^*(f)\le C(d,\tau)$.
+
+\begin{theorem}[Inner-Product Obstruction at Tolerance $2^{1-d}$]\label{thm:obstruction}
+For every integer $d\ge 1$ and every integer $m\ge 1$, there exists a total Boolean function $f_{d,m}:\F_2^m\times\F_2^{m+d-1}\to\{0,1\}$ and a $1$-dimensional subspace $V\subseteq\R^{\F_2^{m+d-1}}$ such that:
+\begin{enumerate}
+\item $\deg_{\F_2}(f_{d,m}(x,\cdot))\le d$ for every $x\in\F_2^m$;
+\item $\max_{x\in\F_2^m}\dist_2(S_x, V)^2 = 2^{1-d}$;
+\item $Q^*(f_{d,m}) \ge Q^*(\IP_m) = \Omega(m)$.
+\end{enumerate}
+Consequently, $\tau^*(1)=1$ identically, and for every $d\ge 1$,
+\begin{equation}\label{eq:threshold-bracket}
+\frac{2^{-d}}{64} \le \tau^*(d) \le 2^{1-d}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Set $n:=m+d-1$, write Bob's input as $y=(z,w)\in\F_2^m\times\F_2^{d-1}$, and define
+\begin{equation}\label{eq:ip-witness}
+f_{d,m}(x,(z,w)) := \left(\sum_{i=1}^m x_i z_i\right)\prod_{j=1}^{d-1} w_j \pmod 2,
+\end{equation}
+with the empty product interpreted as $1$ when $d=1$ (Alice's input $x$ may be padded with $d-1$ dummy bits if a square domain $\F_2^n\times\F_2^n$ is desired).
+
+For~(1), for each fixed $x\in\F_2^m$, the linear form $\sum_{i=1}^m x_i z_i$ has $\F_2$-degree at most $1$ and $\prod_{j=1}^{d-1}w_j$ has $\F_2$-degree $d-1$ in disjoint variables, so $\deg_{\F_2}(f_{d,m}(x,\cdot))\le d$.
+
+For~(2), consider $d\ge 2$ and $d=1$ separately:
+\begin{itemize}
+\item If $d\ge 2$, let $\mathbf{1}^{d-1}:=(1,\dots,1)\in\F_2^{d-1}$, $g(z,w):=\mathbf{1}_{\{w\neq \mathbf{1}^{d-1}\}}$, and $V:=\spn\{g\}$ ($\dim V=1$). Whenever $w\neq\mathbf{1}^{d-1}$, $f_{d,m}(x,(z,w))=0$ so $S_x(z,w)=1=g(z,w)$. Whenever $w=\mathbf{1}^{d-1}$ (which occurs with probability $2^{-(d-1)}=2^{1-d}$ under uniform $(z,w)$), $g(z,w)=0$ and $S_x(z,w)^2=1$. For any scalar $c\in\R$ and any $x\in\F_2^m$,
+\begin{equation*}
+\|S_x - c g\|_2^2 = (1 - 2^{1-d})(1-c)^2 + 2^{1-d},
+\end{equation*}
+which is uniquely minimized at $c=1$ with exact value $\dist_2(S_x,V)^2=2^{1-d}$ for every $x\in\F_2^m$.
+\item If $d=1$, let $V:=\spn\{\1\}$ ($\dim V=1$). Then $S_x(z)=\chi_x(z)$, so $\dist_2(S_0,V)^2=0$ while for every $x\neq 0$, $\langle\chi_x,\1\rangle=0$ gives $\dist_2(S_x,V)^2=\|\chi_x\|_2^2=1=2^{1-1}$. Thus $\max_x\dist_2(S_x,V)^2=1=2^{1-d}$.
+\end{itemize}
+
+For~(3), restricting Bob's input to $w=\mathbf{1}^{d-1}$ (empty restriction when $d=1$) embeds the $m$-bit inner-product function $\IP_m(x,z)=\sum_{i=1}^m x_i z_i\pmod 2$ as a subfunction of $f_{d,m}$. By the entanglement-assisted lower bound of Cleve, van Dam, Nielsen, and Tapp~\cite{CleveVanDamNielsenTapp99}, $Q^*(f_{d,m})\ge Q^*(\IP_m)=\Omega(m)$.
+
+Finally, letting $m\to\infty$ proves $\tau^*(d)\le 2^{1-d}$, while Theorem~\ref{thm:parseval} at $R=1$ proves $\tau^*(d)\ge 2^{-d}/64$, establishing~\eqref{eq:threshold-bracket}. At $d=1$, Corollary~\ref{cor:exact}(2) gives $Q^*(f)\le\lceil\log_2(2/(1-\tau))\rceil$ for every $\tau<1$, so $\tau^*(1)=1$.
+\end{IEEEproof}
+
+\begin{remark}[Structural Barrier to Improving $2^{d-1}$ to $\mathrm{poly}(d)$]\label{rem:bent}
+Even with the Parseval last-step collapse, each intermediate step $k\in\{0,\dots,d-2\}$ updates $W_k$ to the product-translate span $W_{k+1}=\spn\{v(z)w(z+t_k):v,w\in W_k\}$, squaring the dimension $D_{k+1}\le D_k^2$ and yielding $\log D_{d-1}\le 2^{d-1}\log D_0$. One might hope to bypass dimension squaring by embedding $W_0$ into a small translate-invariant subspace. However, consider the single quadratic bent function $S(z)=(-1)^{\sum_{j=1}^m z_{2j-1}z_{2j}}$ on $\F_2^{2m}$ ($d=2$, $R=1$). For any distinct shifts $t\neq t'\in\F_2^{2m}$, the product $S(z+t)S(z+t')$ is a nonconstant Walsh character up to sign, so $\langle S(\cdot+t), S(\cdot+t')\rangle=0$. Consequently, the translate span $\spn\{S(\cdot+t):t\in\F_2^{2m}\}$ has full dimension $2^{2m}$, even though each single-shift derivative $S(z)S(z+t)$ spans a $1$-dimensional space. Overcoming the $2^{d-1}$ factor therefore requires techniques that exploit low rank across multiple shifts simultaneously without expanding the full translate span.
+\end{remark}
+
+\section{Numerical Verification}\label{sec:numerical}
+To validate all algebraic constructions, measurement operators, error budgets, and polynomial bounds independently of the analytical proofs, we executed a reproducible Python/NumPy verification suite covering four finite test groups:
+\begin{enumerate}
+\item \emph{Quantum list-sampling POVM and derivative recurrence (Lemmas~\ref{lem:list-sampling}--\ref{lem:derivative}):} On $\F_2^4$ ($D=4$, $\eta=0.25$, $m=400$), we explicitly constructed the contraction $K$ on passing lists, confirmed $I_D-K^T K\succeq 0$, verified the exact measurement probabilities~\eqref{eq:meas-prob} to machine precision ($<10^{-12}$), and enumerated all $16$ shifts $t\in\F_2^4$ to verify $\E_t[e(t)]\le 1-(1-e)^2\le 2e$.
+\item \emph{Parseval last-step collapse and error budget (Theorem~\ref{thm:parseval}):} On $\F_2^4$ across dimensions $D\in\{1,3,6,10\}$, we verified $\sum_a \|P_W\chi_a\|_2^2=\dim(W)$ and $|\mathcal{L}|\le 2\dim(W)$, checked exact single-shift Walsh collapse on random degree-$2$ polynomials, and evaluated the exact finite-sum error budget in~\eqref{eq:err-budget} for all $1\le d\le 100$ (ranging from $0.01563$ at $d=1$ and $0.10902$ at $d=2$ to $0.32731$ at $d=100$, uniformly bounded by $0.32741<1/3$).
+\item \emph{Chebyshev-integral polynomial vs.\ Hoeffding majority (Lemma~\ref{lem:chebyshev} and Theorem~\ref{thm:sign-rank}):} Table~\ref{tab:cheb-hoeff} compares the odd degree $D_{\mathrm{Cheb}}=2m+1$ from~\eqref{eq:cheb-m} against the tightest odd Hoeffding majority degree $L_{\mathrm{H}}(\gamma,\varepsilon)$, defined as the least odd integer $L$ with $2e^{-L\gamma^2/2}\le\varepsilon$, at the identical target $\varepsilon=2^{-d/2}/8$. Analytical upper bounds are rounded \emph{up} and speedup ratios are rounded \emph{down}; empirical maximum errors are floating-point diagnostics computed via high-order Gauss--Legendre quadrature over $400$ grid points on $[\gamma,1]$. Even against the tightest same-target Hoeffding bound, $P_{2m+1}$ reduces degree by $1.38\times$--$1.54\times$ at $\gamma=0.50$ and by $9.52\times$--$12.50\times$ at $\gamma=0.05$, while empirically achieving errors several orders of magnitude below $\varepsilon$.
+\item \emph{Inner-product obstruction and bent-function diagnostic (Theorem~\ref{thm:obstruction} and Remark~\ref{rem:bent}):} We verified $\deg_{\F_2}(f_{d,3}(x,\cdot))\le d$ via the M\"obius transform and confirmed exact squared $L^2$ distance $2^{1-d}$ for all $d\in\{1,2,3,4\}$, and verified that the $16$ translates of $(-1)^{z_1 z_2 + z_3 z_4}$ on $\F_2^4$ have Gram matrix $I_{16}$ (rank $16$).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Explicit Chebyshev-Integral Degree $D_{\mathrm{Cheb}}=2m+1$ (Lemma~\ref{lem:chebyshev}) Against Tightest Hoeffding Majority Degree $L_{\mathrm{H}}$ at Identical Target $\varepsilon=2^{-d/2}/8$}
+\label{tab:cheb-hoeff}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$d$ & $\gamma$ & Target $\varepsilon$ & $m$ & $D_{\mathrm{Cheb}}$ & $L_{\mathrm{H}}$ & Speedup $L_{\mathrm{H}}/D_{\mathrm{Cheb}}$ & Lemma~\ref{lem:chebyshev} Bound & Quadrature Max Err. \\
+\midrule
+$2$  & $0.50$ & $1/16$  & $10$  & $21$  & $29$   & $\ge 1.38\times$  & $\le 5.70\times 10^{-2}$ & $4.78\times 10^{-6}$ \\
+$2$  & $0.25$ & $1/16$  & $23$  & $47$  & $111$  & $\ge 2.36\times$  & $\le 5.37\times 10^{-2}$ & $2.96\times 10^{-6}$ \\
+$2$  & $0.10$ & $1/16$  & $66$  & $133$ & $695$  & $\ge 5.22\times$  & $\le 5.76\times 10^{-2}$ & $7.22\times 10^{-7}$ \\
+$2$  & $0.05$ & $1/16$  & $145$ & $291$ & $2773$ & $\ge 9.52\times$  & $\le 6.03\times 10^{-2}$ & $2.04\times 10^{-7}$ \\
+\midrule
+$6$  & $0.50$ & $1/64$  & $13$  & $27$  & $39$   & $\ge 1.44\times$  & $\le 1.22\times 10^{-2}$ & $1.52\times 10^{-7}$ \\
+$6$  & $0.25$ & $1/64$  & $28$  & $57$  & $157$  & $\ge 2.75\times$  & $\le 1.49\times 10^{-2}$ & $2.07\times 10^{-7}$ \\
+$6$  & $0.10$ & $1/64$  & $79$  & $159$ & $971$  & $\ge 6.10\times$  & $\le 1.51\times 10^{-2}$ & $4.83\times 10^{-8}$ \\
+$6$  & $0.05$ & $1/64$  & $172$ & $345$ & $3883$ & $\ge 11.25\times$ & $\le 1.50\times 10^{-2}$ & $1.25\times 10^{-8}$ \\
+\midrule
+$10$ & $0.50$ & $1/256$ & $16$  & $33$  & $51$   & $\ge 1.54\times$  & $\le 2.70\times 10^{-3}$ & $5.01\times 10^{-9}$ \\
+$10$ & $0.25$ & $1/256$ & $34$  & $69$  & $201$  & $\ge 2.91\times$  & $\le 3.27\times 10^{-3}$ & $8.65\times 10^{-9}$ \\
+$10$ & $0.10$ & $1/256$ & $93$  & $187$ & $1249$ & $\ge 6.67\times$  & $\le 3.68\times 10^{-3}$ & $2.68\times 10^{-9}$ \\
+$10$ & $0.05$ & $1/256$ & $199$ & $399$ & $4991$ & $\ge 12.50\times$ & $\le 3.84\times 10^{-3}$ & $7.77\times 10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{remark}[Verification Scope]
+All analytical proofs in Sections~\ref{sec:list-sampling}--\ref{sec:obstruction} and Appendices~\ref{app:list-sampling}--\ref{app:chebyshev} are self-contained and corroborated by the reproducible numerical verification scripts archived in the supplementary code repository. Machine-checked formalization of Lemmas~\ref{lem:list-sampling}--\ref{lem:chebyshev} and Theorems~\ref{thm:parseval}--\ref{thm:obstruction} in Lean~4 is currently pending and is left for subsequent verification.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+We established a unified quantum communication framework for asymmetric Boolean matrices whose rows have bounded $\F_2$-algebraic degree $d$, replacing the Fourier-support symmetry required by XOR protocols with a random-list POVM, a projection-error doubling recurrence, a Parseval last-step collapse, and an explicit Chebyshev-integral polynomial for $\gamma$-margin sign rank. Together with the matching inner-product obstruction at squared $L^2$ tolerance $2^{1-d}$, these results pinpoint both the reach and the sharp $L^2$ boundary of derivative-projection quantum protocols.
+
+Three open questions emerge naturally:
+\begin{enumerate}
+\item \emph{Breaking the $2^{d-1}$ barrier:} Can the communication cost for one-sided degree-$d$ functions of real rank $r$ be reduced from $O(2^{d-1}\log r)$ to $O(\mathrm{poly}(d)\log r)$? Doing so would resolve the quantum log-rank conjecture whenever $\max_x\deg_{\F_2}(f(x,\cdot))=\mathrm{poly}(\log r)$.
+\item \emph{Sharp constant in $\tau^*(d)$:} We proved $\tau^*(1)=1$ and $2^{-d}/64\le \tau^*(d)\le 2^{1-d}$ for all $d\ge 2$. Determining the exact value of $\tau^*(d)$ for $d\ge 2$---in particular whether $\tau^*(2)=1/2$---remains open.
+\item \emph{Beyond $\F_2$-degree:} Does a list-sampling recursion apply under analytic or bias-based notions of low degree (such as small Gowers uniformity norms or low real degree over $\{\pm 1\}^n$) where exact algebraic degree can be large?
+\end{enumerate}
+
+\appendices
+
+\section{Concentration and Total-Variation Analysis for Lemma~\ref{lem:list-sampling}}\label{app:list-sampling}
+We retain the notation of Lemma~\ref{lem:list-sampling} and its proof. For fixed $y\in G$ and $T=(t_1,\dots,t_m)\sim\mathrm{Unif}(G^m)$, the points $z_i=y+t_i$ ($i=1,\dots,m$) are i.i.d.\ uniform on $G$.
+
+\emph{Step 1: Outlier discard and list-rejection probabilities.}
+Since $\E[\|u(z_i)\|_2^2]=D$, Markov's inequality gives
+\begin{equation}\label{eq:app-discard}
+\Pr\big(\|u(z_i)\|_2^2 > D/\eta\big) \le \frac{\E[\|u(z_i)\|_2^2]}{D/\eta} = \eta,
+\qquad \text{hence}\quad \E_T\!\left[\frac{m-|\mathcal{K}(T)|}{m}\right] \le \eta.
+\end{equation}
+Define the i.i.d.\ symmetric positive semidefinite matrices $X_i:=u(z_i)u(z_i)^T\mathbf{1}_{\{\|u(z_i)\|_2^2\le D/\eta\}}$, so $B(T)=\frac{1}{m}\sum_{i=1}^m X_i$. Clearly $\E[B(T)]=\E[X_1]\preceq\E[u(z_1)u(z_1)^T]=I_D$. By independence of $X_1,\dots,X_m$ and $\|u u^T\|_F^2=\|u\|_2^4$,
+\begin{align*}
+\E\big[\|B(T)-\E B(T)\|_F^2\big]
+&= \frac{1}{m}\E\big[\|X_1-\E X_1\|_F^2\big]
+\le \frac{1}{m}\E\big[\|X_1\|_F^2\big] \\
+&= \frac{1}{m}\E\big[\|u(z_1)\|_2^4\mathbf{1}_{\{\|u(z_1)\|_2^2\le D/\eta\}}\big]
+\le \frac{D}{m\eta}\E\big[\|u(z_1)\|_2^2\big] = \frac{D^2}{m\eta} \le \eta^3,
+\end{align*}
+where the last inequality uses $m=\lceil D^2/\eta^4\rceil\ge D^2/\eta^4$. Whenever $\mathcal{E}_{\mathrm{pass}}$ fails, $B(T)\npreceq(1+\eta)I_D$; because $\E B(T)\preceq I_D$, this implies $B(T)-\E B(T)\npreceq \eta I_D$, so $\lambda_{\max}(B(T)-\E B(T))>\eta$ and thus $\|B(T)-\E B(T)\|_F^2>\eta^2$. By Markov's inequality,
+\begin{equation}\label{eq:app-reject}
+\Pr(\neg\mathcal{E}_{\mathrm{pass}}) \le \Pr\big(\|B(T)-\E B(T)\|_F^2 > \eta^2\big) \le \frac{\eta^3}{\eta^2} = \eta.
+\end{equation}
+
+\emph{Step 2: Coupling on the extended space.}
+Consider the extended outcome space $\tilde{\Omega}:=G^m\times\big((\{1,\dots,m\}\times\{\pm 1\})\cup\{\bot\}\big)$ and the projection $\pi:\tilde{\Omega}\to\Omega$ mapping $(T,i,b)\mapsto (t_i,b)$ and $(T,\bot)\mapsto\bot$. Define three distributions on $\tilde{\Omega}$, all sharing the uniform marginal $T\sim\mathrm{Unif}(G^m)$:
+\begin{itemize}
+\item $\tilde{P}_{\mathrm{ideal}}$: given $T$, sample an index $i\in\{1,\dots,m\}$ uniformly at random and output $(T,i,s(z_i))$. Clearly $\pi(\tilde{P}_{\mathrm{ideal}})=P_{\mathrm{ideal}}$.
+\item $\tilde{P}_{\mathrm{thin}}$: if $T\notin\mathcal{E}_{\mathrm{pass}}$, output $(T,\bot)$; otherwise, for each $i\in\mathcal{K}(T)$ and $b\in\{\pm 1\}$, output $(T,i,b)$ with conditional probability
+\begin{equation*}
+q_{\mathrm{thin}}(i,b\mid T) := \frac{(1+b\,s(z_i))^2}{4m(1+\eta)} = \frac{\mathbf{1}_{\{b=s(z_i)\}}}{m(1+\eta)},
+\end{equation*}
+and output $(T,\bot)$ with the remaining probability $1-|\mathcal{K}(T)|/(m(1+\eta))\ge 0$.
+\item $\tilde{P}_{\mathrm{actual}}$: the protocol's joint distribution of $T$ and Bob's outcome, with conditional probabilities $q_{\mathrm{act}}(i,b\mid T)=(1+b\,p(z_i))^2/(4m(1+\eta))$ on $T\in\mathcal{E}_{\mathrm{pass}}$ and $i\in\mathcal{K}(T)$, and $\bot$ otherwise. Clearly $\pi(\tilde{P}_{\mathrm{actual}})=P_{\mathrm{actual}}$.
+\end{itemize}
+
+First compare $\tilde{P}_{\mathrm{ideal}}$ and $\tilde{P}_{\mathrm{thin}}$. For every non-abort outcome $(T,i,b)$, we have $\tilde{P}_{\mathrm{thin}}(T,i,b)\le\tilde{P}_{\mathrm{ideal}}(T,i,b)$, whereas for every abort outcome $(T,\bot)$, $\tilde{P}_{\mathrm{ideal}}(T,\bot)=0\le\tilde{P}_{\mathrm{thin}}(T,\bot)$. Hence $\TV(\tilde{P}_{\mathrm{ideal}},\tilde{P}_{\mathrm{thin}})=\tilde{P}_{\mathrm{thin}}(\bot)$. Using
+\begin{equation*}
+1 - \frac{|\mathcal{K}(T)|}{m(1+\eta)} = \frac{\eta}{1+\eta} + \frac{1}{1+\eta}\cdot\frac{m-|\mathcal{K}(T)|}{m} \le \eta + \frac{m-|\mathcal{K}(T)|}{m},
+\end{equation*}
+together with~\eqref{eq:app-discard} and~\eqref{eq:app-reject}, we obtain
+\begin{align}
+\TV(\tilde{P}_{\mathrm{ideal}},\tilde{P}_{\mathrm{thin}})
+&= \E_T\!\left[\mathbf{1}_{\neg\mathcal{E}_{\mathrm{pass}}} + \mathbf{1}_{\mathcal{E}_{\mathrm{pass}}}\!\left(1-\frac{|\mathcal{K}(T)|}{m(1+\eta)}\right)\right] \nonumber\\
+&\le \Pr(\neg\mathcal{E}_{\mathrm{pass}}) + \eta + \E_T\!\left[\frac{m-|\mathcal{K}(T)|}{m}\right] \le 3\eta. \label{eq:app-tv1}
+\end{align}
+Notice that when $e=0$, $p=s$ identically, so $\tilde{P}_{\mathrm{actual}}=\tilde{P}_{\mathrm{thin}}$ and $\Pr_{P_{\mathrm{actual}}}(\bot)=\tilde{P}_{\mathrm{thin}}(\bot)\le 3\eta$.
+
+Next compare $\tilde{P}_{\mathrm{thin}}$ and $\tilde{P}_{\mathrm{actual}}$. They agree on $\neg\mathcal{E}_{\mathrm{pass}}$ (both output $\bot$). Fix any passing list $T\in\mathcal{E}_{\mathrm{pass}}$ and set $\mathcal{S}:=\mathcal{K}(T)\times\{\pm 1\}$. Because $q_{\mathrm{act}}(\bot\mid T)-q_{\mathrm{thin}}(\bot\mid T)=\sum_{\omega\in\mathcal{S}}(q_{\mathrm{thin}}(\omega\mid T)-q_{\mathrm{act}}(\omega\mid T))$, the triangle inequality gives
+\begin{align*}
+\TV\big(q_{\mathrm{act}}(\cdot\mid T), q_{\mathrm{thin}}(\cdot\mid T)\big)
+&= \frac{1}{2}\sum_{\omega\in\mathcal{S}}|q_{\mathrm{act}}(\omega\mid T)-q_{\mathrm{thin}}(\omega\mid T)| \\
+&\quad + \frac{1}{2}|q_{\mathrm{act}}(\bot\mid T)-q_{\mathrm{thin}}(\bot\mid T)| \\
+&\le \sum_{\omega\in\mathcal{S}}|q_{\mathrm{act}}(\omega\mid T)-q_{\mathrm{thin}}(\omega\mid T)|.
+\end{align*}
+Define real vectors $\alpha,\beta\in\R^{\mathcal{S}}$ by $\alpha_{i,b}:=\frac{1+b\,p(z_i)}{2\sqrt{m(1+\eta)}}$ and $\beta_{i,b}:=\frac{1+b\,s(z_i)}{2\sqrt{m(1+\eta)}}$. Then $q_{\mathrm{act}}(i,b\mid T)=\alpha_{i,b}^2$, $q_{\mathrm{thin}}(i,b\mid T)=\beta_{i,b}^2$, $\|\alpha\|_2^2\le 1$, and $\|\beta\|_2^2\le 1$. By Cauchy--Schwarz,
+\begin{equation*}
+\sum_{(i,b)\in\mathcal{S}}|\alpha_{i,b}^2-\beta_{i,b}^2|
+\le \|\alpha-\beta\|_2\,\|\alpha+\beta\|_2
+\le 2\|\alpha-\beta\|_2.
+\end{equation*}
+Evaluating $\|\alpha-\beta\|_2^2$ directly gives
+\begin{align*}
+\|\alpha-\beta\|_2^2
+&= \sum_{i\in\mathcal{K}(T)}\sum_{b\in\{\pm 1\}}\frac{b^2(p(z_i)-s(z_i))^2}{4m(1+\eta)} \\
+&= \frac{1}{2m(1+\eta)}\sum_{i\in\mathcal{K}(T)}(p(z_i)-s(z_i))^2
+\le \frac{1}{2m}\sum_{i=1}^m (p(z_i)-s(z_i))^2,
+\end{align*}
+so $2\|\alpha-\beta\|_2\le\sqrt{\frac{2}{m}\sum_{i=1}^m(p(z_i)-s(z_i))^2}$. Averaging over $T$ and applying Jensen's inequality yields
+\begin{equation}\label{eq:app-tv2}
+\TV(\tilde{P}_{\mathrm{thin}},\tilde{P}_{\mathrm{actual}})
+\le \E_T\!\left[\sqrt{\frac{2}{m}\sum_{i=1}^m (p(z_i)-s(z_i))^2}\right]
+\le \sqrt{\frac{2}{m}\sum_{i=1}^m \E\big[(p(z_i)-s(z_i))^2\big]} = \sqrt{2e}.
+\end{equation}
+Combining~\eqref{eq:app-tv1} and~\eqref{eq:app-tv2} via the triangle inequality and data processing under $\pi$ establishes~\eqref{eq:tv-bound}.
+
+\section{Proof of Lemma~\ref{lem:chebyshev}}\label{app:chebyshev}
+Recall that the Chebyshev polynomial of the first kind $T_m$ ($m\ge 1$) has degree $m$ with positive leading coefficient $2^{m-1}$, satisfies $T_m(\cos\theta)=\cos(m\theta)$ (so $|T_m(x)|\le 1$ for $x\in[-1,1]$), and satisfies $T_m(\cosh\theta)=\cosh(m\theta)$ for $\theta\ge 0$ (so $T_m(x)\ge 1$ and is strictly increasing on $[1,\infty)$). For $\gamma\in(0,1)$ and $\varepsilon\in(0,1)$, observe that $\frac{4(1+1/\varepsilon)}{\gamma}>8>e>e^\gamma$, so $m=\lceil\gamma^{-1}\ln(4(1+1/\varepsilon)/\gamma)\rceil\ge 2$.
+
+Define $x(v):=\frac{1+\gamma^2-2v^2}{1-\gamma^2}$ for $v\in[0,1]$. Because $1-\gamma^2>0$, $x(v)$ is strictly decreasing on $[0,1]$ with $x(\gamma)=1$ and $x(1)=-1$, and $q_m(v)=T_m(x(v))$ is an even polynomial of degree $2m$. Examine three intervals:
+\begin{enumerate}
+\item On $[\gamma,1]$, $x(v)\in[-1,1]$, so $|q_m(v)|\le 1$.
+\item On $[0,\gamma]$, $x(v)\ge 1$, so $q_m(v)\ge 1>0$.
+\item On $[0,\gamma/2]$,
+\begin{equation*}
+x(v) \ge x(\gamma/2) = \frac{1+\gamma^2/2}{1-\gamma^2} = 1 + \frac{\frac{3}{2}\gamma^2}{1-\gamma^2} > 1 + \frac{3}{2}\gamma^2.
+\end{equation*}
+On the other hand, for every $\gamma\in(0,1)$, the power series of $\cosh(\gamma)$ satisfies
+\begin{equation*}
+\cosh(\gamma) = 1 + \sum_{k=1}^\infty\frac{\gamma^{2k}}{(2k)!}
+\le 1 + \gamma^2\sum_{k=1}^\infty\frac{1}{(2k)!}
+= 1 + (\cosh(1)-1)\gamma^2 < 1 + \frac{3}{2}\gamma^2,
+\end{equation*}
+since $\sum_{k=1}^\infty \frac{1}{(2k)!} \le \frac{1}{2} + \frac{1}{24}\sum_{j=0}^\infty 4^{-j} = \frac{1}{2}+\frac{1}{18} < 1 < \frac{3}{2}$. Hence $x(v)>\cosh(\gamma)$, so $\operatorname{arccosh}(x(v))>\gamma$, and therefore
+\begin{equation*}
+q_m(v) = \cosh\big(m\operatorname{arccosh}(x(v))\big) > \cosh(m\gamma) = \frac{e^{m\gamma}+e^{-m\gamma}}{2} > \frac{1}{2}e^{m\gamma}, \qquad \forall v\in[0,\gamma/2].
+\end{equation*}
+\end{enumerate}
+
+Split the denominator as $I:=\int_0^1 q_m(v)\,dv = I_0 + I_1$, where $I_0:=\int_0^\gamma q_m(v)\,dv$ and $I_1:=\int_\gamma^1 q_m(v)\,dv$. Since $q_m(v)>0$ on $[0,\gamma]$,
+\begin{equation*}
+I_0 \ge \int_0^{\gamma/2} q_m(v)\,dv > \frac{\gamma}{2}\cdot\frac{1}{2}e^{m\gamma} = \frac{\gamma}{4}e^{m\gamma}.
+\end{equation*}
+Meanwhile, $|q_m(v)|\le 1$ on $[\gamma,1]$ implies $|I_1|\le 1-\gamma<1$ and $\big|\int_u^1 q_m(v)\,dv\big|\le 1-u\le 1-\gamma<1$ for every $u\in[\gamma,1]$. By the choice of $m$ in~\eqref{eq:cheb-m}, $\frac{\gamma}{4}e^{m\gamma}\ge 1+1/\varepsilon>1$, whence $I=I_0+I_1>\frac{\gamma}{4}e^{m\gamma}-1\ge 1/\varepsilon>0$. Thus $P_{2m+1}(u)=I^{-1}\int_0^u q_m(v)\,dv$ is a well-defined odd polynomial of degree $2m+1$, and for every $u\in[\gamma,1]$,
+\begin{equation*}
+\big|P_{2m+1}(u)-1\big| = \frac{\big|\int_u^1 q_m(v)\,dv\big|}{I} < \frac{1}{\frac{\gamma}{4}e^{m\gamma}-1} \le \varepsilon.
+\end{equation*}
+By oddness of $P_{2m+1}$, for every $u\in[-1,-\gamma]$ we likewise have $|P_{2m+1}(u)+1|=|P_{2m+1}(-u)-1|<\frac{1}{\frac{\gamma}{4}e^{m\gamma}-1}\le\varepsilon$, proving~\eqref{eq:cheb-err}.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytical proofs in this draft are supported by reproducible numerical verification and analytical review, with Lean~4 formal verification pending; no separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

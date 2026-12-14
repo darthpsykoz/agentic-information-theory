@@ -735,6 +735,9 @@ PAPER_PROBLEMS = {
     "non-grs-mds-schur-classification": ["non-grs-mds-codes"],
     "sparse-regression-adaptive-threshold": ["sparse-regression-computational-gap"],
     "ldp-independence-interactivity": ["ldp-interactivity-separation"],
+    "two-intersection-rectangle-samplers": ["log-rank-conjecture"],
+    "quantum-log-rank-degree-sign-rank": ["quantum-log-rank-conjecture"],
+    "nof-disjointness-collision-barriers": ["nof-set-disjointness"],
 }
 
 _TEX_ACCENTS = {

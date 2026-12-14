@@ -1,0 +1,1411 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Weighted Collision Barriers and Density-Estimation Lower Bounds for Three-Player Number-on-Forehead Set Disjointness},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Communication complexity, number-on-forehead model, set disjointness, rectangle corruption, chi-square divergence, linear sketches, matrix rank}
+}
+
+% IEEEtran native theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\DISJ}{\mathrm{DISJ}}
+\newcommand{\RANK}{\mathrm{RANK}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ImOp}{\operatorname{Im}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\chisq}{\chi^2}
+
+\title{Weighted Collision Barriers and Density-Estimation Lower Bounds for Three-Player Number-on-Forehead Set Disjointness}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the results in this draft have been checked
+by independent analytical review and reproducible finite-dimensional numerical verification, while
+machine-checked Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/nof-disjointness-collision-barriers.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Collision Barriers for Three-Player NOF Disjointness}{Collision Barriers for Three-Player NOF Disjointness}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Determining the randomized communication complexity of three-player set disjointness in the
+number-on-the-forehead (NOF) model remains a central open problem, with a polynomial gap between
+the best lower bound $\Omega(\sqrt{n})$ and the linear upper bound $O(n)$. We develop a weighted
+collision-versus-prediction framework that yields $\Omega(n)$ lower bounds whenever transcript
+probabilities admit a low-cost two-party density estimator, paired with a matching linear-sketch
+barrier showing that removing this estimation hypothesis is as hard as testing matrix rank over
+finite fields. First, via a random-subset coupling of the product disjoint law
+$\mu_0 = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4})^{\otimes n}$, a tight $3/4$ algebraic
+product-shift inequality, and a two-step Jensen bound, we prove a rectangle corruption estimate
+with sharp constant $3\sqrt{2}\sqrt{|D|/n}$ over any discrepancy set $D$. Second, every
+randomized three-player protocol with error at most $\varepsilon \in [0, 1/2)$ on singleton
+intersections, communication $c$, and an $s$-bit two-party subprobability estimator $q_t$ obeys
+$\mathbb{E}_{\nu, r}[\sum_t p_t^2 / q_t] \ge 1 + (1 - 2\varepsilon)^2 - o(1)$ when $c + s = o(n)$,
+forcing $c + s = \Omega(n)$ below this threshold. Third, for silent-output-player protocols,
+independent-copy factorization and logarithmic quantization yield a conditional
+$\chi^2$-divergence bound $(1 - 2\varepsilon)^2 - o(1)$ (equaling $2^{\dim(U_x \cap V_y)} - 1$
+for simultaneous binary linear messages), and $\chi^2$ data processing rules out bypassing the
+ratio-$2$ ceiling via majority amplification. Finally, $O(\sqrt{n})$-bit multi-copy $\mathbb{F}_2$
+and single-copy $\mathbb{F}_{2^d}$ sketches reduce matrix rank testing to subprobability
+estimation, forcing $s = \Omega(n)$ unconditionally.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Communication complexity, number-on-forehead model, set disjointness, rectangle corruption,
+chi-square divergence, linear sketches, matrix rank.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{T}{he} number-on-the-forehead (NOF) multiparty communication model, introduced by
+Chandra, Furst, and Lipton~\cite{ChandraFurstLipton83} and developed by Babai, Nisan, and
+Szegedy~\cite{BabaiNisanSzegedy92}, is the most powerful classical model of multiparty
+communication. In this model, $k$ players receive binary strings $x^{(1)}, \dots, x^{(k)} \in
+\{0, 1\}^n$ representing subsets of $[n] := \{1, \dots, n\}$; player $j$ sees every input except
+$x^{(j)}$, and the players write bits onto a shared public blackboard using shared randomness to
+compute a Boolean function. Among all explicit functions, set disjointness,
+\begin{equation}\label{eq:disj-def}
+\DISJ_{n, k}\bigl(x^{(1)}, \dots, x^{(k)}\bigr)
+:= \1\!\left[\forall i \in [n],\; \prod_{j=1}^k x^{(j)}_i = 0\right],
+\end{equation}
+plays a foundational role in communication complexity, streaming, data structures, and proof
+complexity~\cite{RaoYehudayoff20}.
+
+For $k = 2$ players, the randomized communication complexity $R(\DISJ_{n, 2}) = \Theta(n)$ was
+settled by Kalyanasundaram and Schnitger~\cite{KalyanasundaramSchnitger92} and simplified by
+Razborov~\cite{Razborov92}. For $k \ge 3$, however, the overlapping inputs thwart direct
+two-party information-theoretic decompositions. Grolmusz~\cite{Grolmusz94} constructed a
+deterministic protocol of cost $O(\log^2 n + k^2 n / 2^k)$, beating the trivial $O(n)$ bound
+exponentially in $k$, yet remaining $\Theta(n)$ for every fixed $k \ge 3$. On the lower-bound
+side, Chattopadhyay and Ada~\cite{ChattopadhyayAda08} and Lee and Shraibman~\cite{LeeShraibman09}
+broke the logarithmic barrier with $\Omega(n^{1/(k+1)} / 2^{2^k})$ via multiparty pattern
+matrices and approximate degree; Beame and Huynh-Ngoc~\cite{BeameHuynhNgoc12} extended
+super-polylogarithmic bounds to $k = \Theta(\log^{1/3} n)$ players; and Sherstov improved the
+general-$k$ randomized lower bound first to $\Omega((n / 4^k)^{1/4})$~\cite{Sherstov16} and then
+to $\Omega(\sqrt{n} / (k 2^k))$ via directional derivatives~\cite{Sherstov14} (with a simplified
+proof by Rao and Yehudayoff~\cite{RaoYehudayoff15}, who also proved the deterministic lower
+bound $\Omega(n / 4^k)$). More recently, Yang and Zhang~\cite{YangZhang25} gave a collision-based
+deterministic one-way lower bound of $\Omega(n)$ for three players. Despite four decades of work,
+already for $k = 3$ players, a wide polynomial gap separates the strongest unrestricted randomized
+lower bound $\Omega(\sqrt{n})$ from the $O(n)$ upper bound (Table~\ref{tab:prior-art}).
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Quantitative Prior-Art Comparison for Multiparty NOF Set Disjointness $\DISJ_{n, k}$}
+\label{tab:prior-art}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}llll@{}}
+\toprule
+Reference & Model / Regime & General $k$ Bound & $k = 3$ Bound & Core Technique \\
+\midrule
+Kalyanasundaram--Schnitger~\cite{KalyanasundaramSchnitger92}, Razborov~\cite{Razborov92} & Rand., $k = 2$ & $\Theta(n)$ & --- & Rectangle corruption \\
+Grolmusz~\cite{Grolmusz94} & Det.\ upper & $O(\log^2 n + \frac{k^2 n}{2^k})$ & $O(n)$ & Low-degree polynomials \\
+Chattopadhyay--Ada~\cite{ChattopadhyayAda08}, Lee--Shraibman~\cite{LeeShraibman09} & Rand., $k \ge 3$ & $\Omega(n^{1/(k+1)} / 2^{2^k})$ & $\Omega(n^{1/4})$ & Pattern mat., approx.\ deg. \\
+Beame--Huynh-Ngoc~\cite{BeameHuynhNgoc12} & Rand., $k \le c\log^{1/3} n$ & Super-polylog & Subpolynomial & $(\varepsilon, \alpha)$-approx.\ degree \\
+Sherstov~\cite{Sherstov16} & Rand., $k \ge 3$ & $\Omega((n / 4^k)^{1/4})$ & $\Omega(n^{1/4})$ & Gen.\ pattern matrices \\
+Sherstov~\cite{Sherstov14} & Rand.\ / quant. & $\Omega(\sqrt{n} / (k 2^k))$ & $\Omega(\sqrt{n})$ & Directional derivatives \\
+Rao--Yehudayoff~\cite{RaoYehudayoff15} & Det.\ / rand. & $\Omega(n / 4^k)$ / $\Omega(\frac{\sqrt{n}}{k 2^k})$ & $\Omega(n)$ / $\Omega(\sqrt{n})$ & Cylinder intersections \\
+Yang--Zhang~\cite{YangZhang25} & Det.\ one-way & --- & $\Omega(n)$ & Det.\ collision transfer \\
+\midrule
+\textbf{This paper (Thm.~\ref{thm:collision-prediction})} & Rand., $s$-bit $q_t$ & --- & $c + s = \Omega_{\varepsilon, \delta}(n)$ & Weighted collision--pred. \\
+\textbf{This paper (Thm.~\ref{thm:silent-output}, Cor.~\ref{cor:binary-linear})} & Rand., silent $P_3$ & --- & $c = \Omega_{\varepsilon, \delta}(n)$ & $\chi^2$-div.\ / $2^{\dim(U_x \cap V_y)}$ \\
+\textbf{This paper (Thm.~\ref{thm:rank-barrier})} & $O(\sqrt{n})$ sketches & --- & $s = \Omega(n)$ barrier & $\F_2$ / $\F_{2^d}$ rank reduction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Technical Barrier and Conceptual Positioning}
+
+To position our results precisely relative to Table~\ref{tab:prior-art}, we address four
+questions:
+
+\begin{enumerate}
+\item \emph{Strongest existing result:} For unrestricted randomized three-player NOF protocols
+solving $\DISJ_{n, 3}$ with constant error, the strongest lower bound is
+$\Omega(\sqrt{n})$~\cite{Sherstov14,RaoYehudayoff15}, whereas deterministic protocols satisfy
+$\Omega(n)$~\cite{RaoYehudayoff15,YangZhang25}.
+
+\item \emph{Specific technical barrier:} Collision-based arguments for deterministic
+three-player protocols~\cite{YangZhang25} exploit a single colliding pair $(z, z')$ with the same
+transcript on disjoint $(x, y)$ that transfers to a singleton intersection $x \cap y = \{i\}$
+where $z_i \ne z'_i$. Under randomized error $\varepsilon \in (0, 1/2)$, unweighted collision
+transfer fails for two structural reasons: first, heavy transcript classes contribute mass
+proportional to $p_t^2$ to collisions while correctness weighs leaves linearly by $p_t$, so a
+small set of heavy leaves can absorb nearly all collisions; second, the output player (who sees
+both $x$ and $y$) can inspect $x \cap y$ directly and leak the intersection coordinate in
+$O(\log n)$ bits, breaking product-rectangle structure between $x$ and $y$.
+
+\item \emph{New conceptual and analytical ingredients:} We overcome the heavy-leaf distortion by
+reweighting each colliding transcript $t$ by $1 / (q_t + \lambda / 2^c)$, where $q_t$ is an
+auxiliary two-party subprobability estimate computed from separated $(x, y)$ in $s$ bits.
+Combined with a sharpened product-distribution rectangle corruption bound (Lemma~\ref{lem:corruption})
+derived via a random-subset coupling of $\mu_0 = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4})^{\otimes n}$
+(motivated by the fixed-size rectangle comparison of Braun, Fiorini, Pokutta, and
+Steurer~\cite{BraunFioriniPokuttaSteurer15}) and a tight $3/4$ algebraic product-shift
+inequality, weighted collision transfer pits $\sum_t (p_t^2 - d_t^2)/h_t$ directly against the
+prediction energy $\sum_t d_t^2 / h_t \ge (1 - 2\varepsilon)^2/(1 + \lambda)$
+(Theorem~\ref{thm:collision-prediction}). When the output player is silent, running the two
+$Z$-seeing speakers on independent copies of $Z$ produces an exact factored leaf distribution
+$a_t(x) b_t(y)$ that quantizes in $O(\log(n + 1))$ bits, turning the criterion into a conditional
+$\chi^2$-divergence lower bound $(1 - 2\varepsilon)^2 - o(1)$ (Theorem~\ref{thm:silent-output})
+and an exact subspace-overlap identity $2^{\dim(U_x \cap V_y)}$ for simultaneous binary linear
+sketches (Corollary~\ref{cor:binary-linear}). Conversely, using multi-copy $\F_2$ and single-copy
+$\F_{2^d}$ simultaneous linear sketches of cost $O(\sqrt{n})$ together with the finite-field
+matrix rank communication lower bound of Sherstov and
+Storozhenko~\cite{SherstovStorozhenko24}, we prove an unconditional $s = \Omega(n)$ estimation
+barrier (Theorem~\ref{thm:rank-barrier}).
+
+\item \emph{Sharpness and candid limitations:} The linear scaling $c = \Omega(n)$ in
+Theorem~\ref{thm:silent-output} and Corollary~\ref{cor:binary-linear} is order-optimal, matched
+by the trivial $n$-bit protocol in which one speaker reveals $Z$ ($\dim(U_x \cap V_y) = 0$).
+Proposition~\ref{prop:amplification} demonstrates via $\chi^2$ data processing that standard
+$K$-fold majority amplification cannot lower a single-shot ratio above $2$ into the regime of
+Theorem~\ref{thm:silent-output}. Furthermore, Theorem~\ref{thm:rank-barrier} shows that the
+$s$-bit estimation bottleneck is intrinsic to uniform density-ratio reweighting, even for
+$O(\sqrt{n})$-bit simultaneous linear sketches. Closing the unrestricted randomized gap between
+$\Omega(\sqrt{n})$ and $O(n)$ remains open.
+\end{enumerate}
+
+\subsection{Summary of Main Contributions}
+
+The technical contributions of this paper are organized around four main results:
+\begin{itemize}
+\item \textbf{Sharpened product-distribution rectangle corruption (Lemma~\ref{lem:corruption}):}
+For every rectangle $U = A \times B \subseteq \{0, 1\}^n \times \{0, 1\}^n$ with
+$\mu_0(U) = R > 0$ and every subset $D \subseteq [n]$,
+\begin{equation*}
+\frac{1}{n}\sum_{i \in D}\mu_i(U)
+\ge R\left(\frac{|D|}{n} - 3\sqrt{2}\sqrt{\frac{|D|}{n}}\sqrt{\frac{\ln(1/R)}{n}}\right).
+\end{equation*}
+The proof combines an exact $3/4$ algebraic product-shift inequality (tight on corners of
+$[0, 1]^4$), a joint $(S, S^c)$ Cauchy--Schwarz coupling restricted to $D$, and a boundary-checked
+two-step Jensen inequality, improving over naive decoupled bounds ($10\sqrt{2}$) by a factor of
+$10/3$.
+
+\item \textbf{General-error weighted collision-versus-prediction lower bound
+(Theorem~\ref{thm:collision-prediction}):}
+We establish an explicit finite-$n$ lower bound valid for all $n \ge 1$ and all regularization
+parameters, implying that for any randomized three-player NOF protocol with error at most
+$\varepsilon \in [0, 1/2)$ on $|x \cap y| = 1$ and any $s$-bit two-party consistency-and-estimation
+protocol outputting $q_t$ with $\sum_t q_t \le 1$, if $c + s = o(n)$ then
+$\liminf_{n \to \infty} \E_{\nu, r}[\sum_t p_t^2 / q_t] \ge 1 + (1 - 2\varepsilon)^2$.
+Consequently, any fixed gap $\delta > 0$ below $1 + (1 - 2\varepsilon)^2$ forces
+$c + s = \Omega_{\varepsilon, \delta}(n)$.
+
+\item \textbf{Silent-output-player $\chi^2$-divergence criterion, binary linear identity, and
+amplification barrier (Theorem~\ref{thm:silent-output}, Corollary~\ref{cor:binary-linear},
+Proposition~\ref{prop:amplification}):}
+When the $(x, y)$-seeing output player is silent (with arbitrary interaction allowed between the
+other two players), the decoupled independent-$Z$ leaf law $Q_T(t) = a_t(x, r) b_t(y, r)$ satisfies
+$\sum_t a_t b_t = 1$ and quantizes in $O_\delta(\log(n + 1))$ bits. Hence any $o(n)$-bit protocol
+must achieve coupled-versus-decoupled divergence
+$\E_{\nu, r}[\chisq(P_T \,\|\, Q_T)] \ge (1 - 2\varepsilon)^2 - o(1)$ (which equals conditional
+$\chi^2$-mutual information $I_{\chisq}(T_1; T_2 \mid X, Y, R)$ for simultaneous messages). For
+simultaneous binary linear messages with row spaces $U_{x, r}, V_{y, r} \subseteq \F_2^n$, we
+prove $\sum_t p_t^2 / (a_t b_t) = 2^{\dim(U_{x, r} \cap V_{y, r})}$, giving $c = \Omega_{\varepsilon, \delta}(n)$
+whenever $\E_{\nu, r}[2^{\dim(U_{X, r} \cap V_{Y, r})}] \le 1 + (1 - 2\varepsilon)^2 - \delta$.
+By $\chi^2$ data processing, $K$-fold majority amplification on the same input $Z$ never reduces
+this ratio.
+
+\item \textbf{Pure $\F_2$ and extension-field $\F_{2^d}$ linear-sketch barriers
+(Theorem~\ref{thm:rank-barrier}):}
+Using $k$ independent copies of $(A u^{(j)} + v^{(j)}, B u^{(j)} + v^{(j)})$ over $\F_2^m$
+(cost $2km = O(\sqrt{n})$ bits, with $k = 4$ for $\beta = 10/9$ and $k = 5$ for $\beta = 2$), as
+well as single-copy sketches over $\F_{2^d}$, we prove via Sherstov and
+Storozhenko~\cite{SherstovStorozhenko24} that producing any $s$-bit subprobability estimator
+$q_t$ with $\E_r[\sum_t p_t^2 / q_t] \le \beta$ on every singleton pair $|x \cap y| = 1$ requires
+$s = \Omega(n)$ bits. We characterize the exact field-size thresholds under the one-sided
+subprobability--Markov analysis ($\F_8$ / $3$ copies for beating error $1/2$; $\F_{16}$ / $4$
+copies for error $< 1/3$ at $\beta = 10/9$) and note in Remark~\ref{rem:two-sided-chi2} how a
+two-sided $\chi^2$ threshold analysis further tightens these to single-copy $\F_2$ (error
+$\le 12/25$) and $2$-copy $\F_2$ / $\F_4$ (error $\le 1/5$) at $\beta = 10/9$.
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} defines the communication model, input distributions, and auxiliary
+estimation interface. Section~\ref{sec:corruption} proves Lemma~\ref{lem:corruption}.
+Section~\ref{sec:collision-prediction} establishes Theorem~\ref{thm:collision-prediction}.
+Section~\ref{sec:silent} develops the silent-output-player $\chi^2$-divergence specialization
+(Theorem~\ref{thm:silent-output}), the simultaneous binary linear subspace identity
+(Corollary~\ref{cor:binary-linear}), and the majority-amplification barrier
+(Proposition~\ref{prop:amplification}). Section~\ref{sec:rank-barrier} proves the pure $\F_2$
+and $\F_{2^d}$ linear-sketch barriers (Theorem~\ref{thm:rank-barrier}).
+Section~\ref{sec:numerics} compiles quantitative threshold tables and reproducible finite-$n$
+verification checks, and Section~\ref{sec:conclusion} concludes with open problems. Routine
+algebraic sign-case checks, the boundary-checked two-step Jensen lemma, and the finite-field
+bijection proof are placed in Appendices~\ref{app:shift-jensen} and~\ref{app:rank-uniformity}.
+
+\section{Preliminaries and Problem Formulation}\label{sec:prelim}
+
+Throughout the paper, $n \ge 1$ denotes the universe size, $[n] := \{1, \dots, n\}$, natural
+logarithms are written $\ln$, base-$2$ logarithms are written $\log_2$, and binary entropy in
+nats is $h_e(p) := -p \ln p - (1 - p)\ln(1 - p)$ for $p \in [0, 1]$ with the standard continuity
+conventions $0\ln(1/0) := 0$ and $0\sqrt{\ln(1/0)} := 0$. For extended-real ratios involving
+nonnegative numbers $a, b \ge 0$, we adopt the convention $0/0 := 0$ and $a/0 := +\infty$ whenever
+$a > 0$.
+
+\subsection{Three-Player NOF Model and Set Disjointness}
+
+Let the three inputs be $x, y, z \in \{0, 1\}^n$. In the three-player NOF model:
+\begin{itemize}
+\item Player~1 ($P_1$) observes $(y, z)$ (missing $x$);
+\item Player~2 ($P_2$) observes $(x, z)$ (missing $y$);
+\item Player~3 ($P_3$), called the \emph{output player}, observes $(x, y)$ (missing $z$).
+\end{itemize}
+A randomized public-coin $c$-bit protocol $\Pi$ uses a public random string $r \in \mathcal{R}$
+(drawn from an arbitrary probability space; since $\{0, 1\}^{3n}$ is finite, one may take
+$\mathcal{R}$ finite without loss of generality). For each fixed $r$, $\Pi$ specifies a rooted
+binary communication tree of depth at most $c$: each internal node is labeled by one of the three
+players, who writes a bit onto the public blackboard as a deterministic function of their visible
+inputs and the transcript so far. By padding shorter leaves with dummy $0$ bits sent by $P_1$, we
+assume without loss of generality that every leaf has depth exactly $c$, so the transcript
+$T = T(x, y, z; r)$ takes values in $\mathcal{T} := \{0, 1\}^c$ of cardinality $M := 2^c$. At
+the end of the protocol, the output player $P_3$ outputs a Boolean decision
+$\hat{f}(x, y, r, T) \in \{0, 1\}$. Note that any protocol in which another player computes the
+answer can be converted into this form at the cost of one additional bit broadcast to the
+blackboard.
+
+Identifying a binary vector $x \in \{0, 1\}^n$ with its support $\{i \in [n] : x_i = 1\}$, we
+write $x \cap y := \{i \in [n] : x_i = y_i = 1\}$. On any pair $(x, y)$ with singleton
+intersection $x \cap y = \{i\}$, three-player set disjointness reduces to a single bit of $z$:
+\begin{equation}\label{eq:disj-singleton}
+\DISJ_{n, 3}(x, y, z) = 1 - z_i \qquad \text{whenever } x \cap y = \{i\}.
+\end{equation}
+Equivalently, mapping the Boolean decision $\hat{f} \in \{0, 1\}$ to the sign prediction
+$\hat{s}(x, y, r, T) := 2\hat{f}(x, y, r, T) - 1 \in \{-1, +1\}$, we have
+\begin{equation}\label{eq:sign-error}
+\hat{s}(x, y, r, T)\,(-1)^{z_i} = 1 - 2\,\1\!\bigl[\hat{f}(x, y, r, T) \ne \DISJ_{n, 3}(x, y, z)\bigr].
+\end{equation}
+
+\subsection{Hard Input Distributions and Transcript Functionals}
+
+Define the single-coordinate distribution $\pi$ on $\{0, 1\}^2$ by
+\begin{equation}\label{eq:pi-def}
+\pi(0, 0) = \frac{1}{2}, \qquad \pi(1, 0) = \frac{1}{4}, \qquad
+\pi(0, 1) = \frac{1}{4}, \qquad \pi(1, 1) = 0.
+\end{equation}
+Let $\mu_0 := \pi^{\otimes n}$ be the $n$-fold product distribution on $\{0, 1\}^n \times \{0, 1\}^n$,
+which is supported entirely on disjoint pairs ($x \cap y = \emptyset$). For each coordinate
+$i \in [n]$, let $\mu_i$ be the distribution obtained from $\mu_0$ by overwriting coordinate $i$
+with $(x_i, y_i) = (1, 1)$ while sampling all remaining $n - 1$ coordinates independently from
+$\pi$; thus $\mu_i$ is supported exclusively on pairs with $x \cap y = \{i\}$. Define the uniform
+singleton mixture
+\begin{equation}\label{eq:nu-def}
+\nu := \frac{1}{n}\sum_{i=1}^n \mu_i,
+\end{equation}
+which is supported on $\{(x, y) : |x \cap y| = 1\}$. Let $Z \sim \Unif(\{0, 1\}^n)$ be
+independent of $(X, Y)$ and the public randomness $r$.
+
+For fixed $(x, y, r)$ and $t \in \mathcal{T}$, define the transcript probability
+\begin{equation}\label{eq:pt-def}
+p_t = p_t(x, y, r) := \Prb_Z\!\left[T(x, y, Z; r) = t\right].
+\end{equation}
+When $x \cap y = \{i\}$, define the signed coordinate bias on leaf $t$ by
+\begin{equation}\label{eq:dt-def}
+d_t = d_t(x, y, r) := \E_Z\!\left[(-1)^{Z_i}\,\1\{T(x, y, Z; r) = t\}\right].
+\end{equation}
+Clearly $|d_t| \le p_t$, and in particular $d_t = 0$ whenever $p_t = 0$.
+
+For any probability distribution $P$ and nonnegative measure $Q$ on a finite set $\mathcal{T}$
+with $\sum_t Q(t) = 1$, recall the Pearson $\chi^2$-divergence
+\begin{equation}\label{eq:chisq-def}
+\chisq(P \,\|\, Q) := \sum_{t \in \mathcal{T}} \frac{(P(t) - Q(t))^2}{Q(t)}
+= \sum_{t \in \mathcal{T}} \frac{P(t)^2}{Q(t)} - 1.
+\end{equation}
+More generally, whenever $Q$ is a subprobability satisfying $\sum_{t \in \mathcal{T}} Q(t) \le 1$,
+Cauchy--Schwarz implies $\sum_{t \in \mathcal{T}} P(t)^2 / Q(t) \ge 1$.
+
+\subsection{Auxiliary Two-Party Consistency and Density Estimators}
+
+To formulate our weighted collision lower bound and matching estimation barrier cleanly, we
+introduce the following two-party interface for separated $(x, y)$.
+
+\begin{definition}[Auxiliary Two-Party Estimator]\label{def:aux-estimator}
+Let $\Pi$ be a $c$-bit randomized three-player NOF protocol with transcript space
+$\mathcal{T} = \{0, 1\}^c$ and public randomness $r \in \mathcal{R}$ (which may incorporate
+additional independent public coins). An \emph{$s$-bit auxiliary two-party estimator} $\mathcal{A}$
+for $\Pi$ is a family of deterministic two-party interactive protocols (one for each public pair
+$(r, t) \in \mathcal{R} \times \mathcal{T}$), of worst-case communication cost at most $s$ bits,
+between Alice (holding $x \in \{0, 1\}^n$) and Bob (holding $y \in \{0, 1\}^n$). Padding
+transcripts to $\{0, 1\}^s$, let $\tau = \mathcal{A}(x, y; r, t) \in \{0, 1\}^s$ be the resulting
+auxiliary transcript. Deterministic functions $C(r, t, \tau) \in \{0, 1\}$ and
+$q(r, t, \tau) \in [0, \infty)$ of $(r, t, \tau)$ must satisfy:
+\begin{enumerate}
+\item \emph{Output-player consistency:} $C(r, t, \mathcal{A}(x, y; r, t)) = 1$ if and only if
+$(x, y)$ is consistent with every message sent by $P_3$ along transcript $t$ under public
+randomness $r$;
+\item \emph{Pointwise subprobability:} Writing $q_t(x, y, r) := q(r, t, \mathcal{A}(x, y; r, t))$,
+\begin{equation}\label{eq:subprob}
+\sum_{t \in \mathcal{T}} q_t(x, y, r) \le 1 \qquad \text{for every } (x, y, r).
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+When $P_3$ is silent, condition~(1) holds trivially with $C \equiv 1$, and $\mathcal{A}$ only
+needs to approximate the leaf probabilities $p_t(x, y, r)$.
+
+\section{Sharpened Product-Distribution Rectangle Corruption}\label{sec:corruption}
+
+Our weighted collision transfer relies on comparing the mass of a combinatorial rectangle
+$U = A \times B \subseteq \{0, 1\}^n \times \{0, 1\}^n$ under the disjoint product measure
+$\mu_0$ against its average mass under the corrupted measures $\{\mu_i\}_{i \in D}$. Classical
+set-disjointness lower bounds~\cite{Razborov92,BraunFioriniPokuttaSteurer15} establish rectangle
+corruption on fixed-weight slices. Working directly on the product measure $\mu_0 = \pi^{\otimes n}$
+allows an exact random-subset coupling that decouples $X$ and $Y$ conditionally given a uniform
+coordinate partition $S \subseteq [n]$. By combining this coupling with a tight $3/4$ algebraic
+product-shift inequality and applying Cauchy--Schwarz jointly across $(S \cap D, S^c \cap D)$,
+we obtain a sharp corruption estimate scaling with $\sqrt{|D|/n}$.
+
+\begin{lemma}[Sharpened Product-Distribution Rectangle Corruption]\label{lem:corruption}
+Let $n \ge 1$. For every combinatorial rectangle $U = A \times B \subseteq \{0, 1\}^n \times
+\{0, 1\}^n$ with $R := \mu_0(U) > 0$ and every subset $D \subseteq [n]$,
+\begin{equation}\label{eq:corruption-sharp}
+\frac{1}{n}\sum_{i \in D}\mu_i(U)
+\ge R\left(\frac{|D|}{n} - 3\sqrt{2}\sqrt{\frac{|D|}{n}}\sqrt{\frac{\ln(1/R)}{n}}\right)
+\ge R\left(\frac{|D|}{n} - 3\sqrt{2}\sqrt{\frac{\ln(1/R)}{n}}\right).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+The second inequality in~\eqref{eq:corruption-sharp} is immediate from $|D| \le n$, so we prove
+the first. If $D = \emptyset$, both sides equal $0$; assume henceforth that $|D| \ge 1$.
+
+\emph{Step 1 (Random-subset coupling of $\mu_0$ and $\mu_i$):}
+Let $S \subseteq [n]$ be uniformly distributed over $2^{[n]}$. Conditioned on $S$, sample
+$X \in \{0, 1\}^n$ by setting $X_j \sim \Bern(1/2)$ independently for $j \in S$ and $X_j = 0$ for
+$j \in S^c := [n] \setminus S$; independently, sample $Y \in \{0, 1\}^n$ by setting
+$Y_j \sim \Bern(1/2)$ independently for $j \in S^c$ and $Y_j = 0$ for $j \in S$. Across
+coordinates $j \in [n]$, the pairs $(X_j, Y_j)$ are independent with marginal probabilities
+\begin{equation*}
+\Prb[(X_j, Y_j) = (0, 0)] = \frac{1}{2}\cdot\frac{1}{2} + \frac{1}{2}\cdot\frac{1}{2} = \frac{1}{2},
+\qquad
+\Prb[(X_j, Y_j) = (1, 0)] = \Prb[(X_j, Y_j) = (0, 1)] = \frac{1}{4},
+\end{equation*}
+and $\Prb[(X_j, Y_j) = (1, 1)] = 0$. Hence $(X, Y) \sim \mu_0$. Defining
+$a(S) := \Prb[X \in A \mid S]$ and $b(S) := \Prb[Y \in B \mid S]$, conditional independence of
+$X$ and $Y$ given $S$ gives
+\begin{equation}\label{eq:R-coupling}
+R = \mu_0(A \times B) = \E_S\bigl[a(S)\,b(S)\bigr].
+\end{equation}
+
+Now fix $i \in [n]$ and set $S' := S \setminus \{i\}$, which is uniform over
+$2^{[n] \setminus \{i\}}$ and independent of the fair coin $\1\{i \in S\}$. Conditioned on $S'$,
+for each $j \in \{0, 1\}$, let $a_j^{(i)}(S')$ be the probability that $X \in A$ when $X_i = j$,
+$X_k \sim \Bern(1/2)$ independently for $k \in S'$, and $X_k = 0$ for $k \notin S' \cup \{i\}$;
+similarly, let $b_j^{(i)}(S')$ be the probability that $Y \in B$ when $Y_i = j$,
+$Y_k \sim \Bern(1/2)$ independently for $k \in ([n] \setminus \{i\}) \setminus S'$, and
+$Y_k = 0$ for $k \in S'$. (When $n = 1$, $S' = \emptyset$ deterministically and
+$a_j^{(1)} = \1[j \in A]$, $b_j^{(1)} = \1[j \in B]$.) When $i \in S$, we have
+$a(S) = (a_0^{(i)} + a_1^{(i)})/2$ and $b(S) = b_0^{(i)}$; when $i \notin S$, we have
+$a(S) = a_0^{(i)}$ and $b(S) = (b_0^{(i)} + b_1^{(i)})/2$. Averaging~\eqref{eq:R-coupling} over
+$\1\{i \in S\}$ therefore yields
+\begin{equation}\label{eq:R-coord-i}
+R = \E_{S'}\!\left[\frac{2a_0^{(i)} b_0^{(i)} + a_1^{(i)} b_0^{(i)} + a_0^{(i)} b_1^{(i)}}{4}\right],
+\end{equation}
+while under $\mu_i$, coordinate $i$ is fixed to $(1, 1)$ and the remaining $n - 1$ coordinates
+follow $\pi^{\otimes (n-1)}$, so
+\begin{equation}\label{eq:mui-coord-i}
+\mu_i(U) = \E_{S'}\!\left[a_1^{(i)}(S')\,b_1^{(i)}(S')\right].
+\end{equation}
+
+\emph{Step 2 (Pointwise product shift):}
+By Lemma~\ref{lem:app-shift} in Appendix~\ref{app:shift-jensen}, every quadruple of nonnegative
+reals satisfies
+\begin{equation*}
+a_1 b_1 \ge \frac{2a_0 b_0 + a_1 b_0 + a_0 b_1}{4}
+- \frac{3}{4}\bigl(|a_1 - a_0|b_0 + a_0|b_1 - b_0|\bigr).
+\end{equation*}
+Taking expectation over $S'$ and combining~\eqref{eq:R-coord-i}--\eqref{eq:mui-coord-i} yields,
+for every $i \in [n]$,
+\begin{equation}\label{eq:mui-shift}
+\mu_i(U) \ge R - \frac{3}{4}\,\E_{S'}\!\left[\bigl|a_1^{(i)} - a_0^{(i)}\bigr|b_0^{(i)}
++ a_0^{(i)}\bigl|b_1^{(i)} - b_0^{(i)}\bigr|\right].
+\end{equation}
+
+\emph{Step 3 (Coordinate-bias representation and entropy--Pinsker bound):}
+For any $S \subseteq [n]$ and any $i \in S$, define
+$p_i(S) := \Prb[X_i = 1 \mid X \in A, S] = a_1^{(i)} / (a_0^{(i)} + a_1^{(i)})$ when $a(S) > 0$,
+and set $p_i(S) := 1/2$ when $a(S) = 0$. Then
+$2p_i(S) - 1 = (a_1^{(i)} - a_0^{(i)}) / (2a(S))$ whenever $a(S) > 0$, so
+$|a_1^{(i)} - a_0^{(i)}|\,b_0^{(i)} = 2 a(S) b(S)\,|2p_i(S) - 1|$ holds unconditionally (reducing
+to $0 = 0$ when $a(S) = 0$, since $a_0^{(i)}, a_1^{(i)} \ge 0$). Because $\Prb[i \in S \mid S'] = 1/2$,
+we obtain
+\begin{equation}\label{eq:bias-a}
+\E_{S'}\!\left[\bigl|a_1^{(i)} - a_0^{(i)}\bigr|b_0^{(i)}\right]
+= 4\,\E_S\!\left[a(S)b(S)\,|2p_i(S) - 1|\,\1\{i \in S\}\right].
+\end{equation}
+Symmetrically, setting $q_i(S) := \Prb[Y_i = 1 \mid Y \in B, S]$ for $i \in S^c$ when $b(S) > 0$
+and $q_i(S) := 1/2$ when $b(S) = 0$,
+\begin{equation}\label{eq:bias-b}
+\E_{S'}\!\left[a_0^{(i)}\bigl|b_1^{(i)} - b_0^{(i)}\bigr|\right]
+= 4\,\E_S\!\left[a(S)b(S)\,|2q_i(S) - 1|\,\1\{i \in S^c\}\right].
+\end{equation}
+
+Conditioned on $S$ with $a(S) > 0$, the distribution of $X$ given $(X \in A, S)$ is uniform on a
+set of size $2^{|S|} a(S)$, so its Shannon entropy in nats is
+$H_e(X \mid X \in A, S) = |S|\ln 2 - \ln(1 / a(S))$. By subadditivity of entropy and the binary
+Pinsker inequality~\cite{CoverThomas06},
+$\DKL(\Bern(p) \,\|\, \Bern(1/2)) = \ln 2 - h_e(p) \ge \frac{1}{2}(2p - 1)^2$ for all
+$p \in [0, 1]$, we obtain
+\begin{equation}\label{eq:pinsker-a}
+\sum_{i \in S} \bigl(2p_i(S) - 1\bigr)^2
+\le 2\sum_{i \in S}\bigl(\ln 2 - h_e(p_i(S))\bigr)
+\le 2\bigl(|S|\ln 2 - H_e(X \mid X \in A, S)\bigr)
+= 2\ln\frac{1}{a(S)}.
+\end{equation}
+By the identical argument on $Y$ given $(Y \in B, S)$, whenever $b(S) > 0$,
+\begin{equation}\label{eq:pinsker-b}
+\sum_{i \in S^c} \bigl(2q_i(S) - 1\bigr)^2 \le 2\ln\frac{1}{b(S)}.
+\end{equation}
+
+\emph{Step 4 (Joint Cauchy--Schwarz on $D$ and two-step Jensen):}
+For any $S$ with $a(S) b(S) > 0$, combining the $|D|$ terms across the disjoint partition
+$D = (D \cap S) \cup (D \cap S^c)$ via Cauchy--Schwarz and applying~\eqref{eq:pinsker-a}--\eqref{eq:pinsker-b}
+gives
+\begin{align}
+\sum_{i \in D \cap S} |2p_i(S) - 1| + \sum_{i \in D \cap S^c} |2q_i(S) - 1|
+&\le \sqrt{|D|\left(\sum_{i \in D \cap S}(2p_i(S) - 1)^2 + \sum_{i \in D \cap S^c}(2q_i(S) - 1)^2\right)} \nonumber \\
+&\le \sqrt{2|D|\left(\ln\frac{1}{a(S)} + \ln\frac{1}{b(S)}\right)}
+= \sqrt{2|D|\ln\frac{1}{a(S)b(S)}}. \label{eq:cs-D}
+\end{align}
+Summing~\eqref{eq:bias-a}--\eqref{eq:bias-b} over $i \in D$ and substituting~\eqref{eq:cs-D}
+(noting that terms with $a(S)b(S) = 0$ vanish on both sides under $0\sqrt{\ln(1/0)} = 0$),
+\begin{equation}\label{eq:sum-D-Z}
+\frac{1}{n}\sum_{i \in D}\E_{S'}\!\left[\bigl|a_1^{(i)} - a_0^{(i)}\bigr|b_0^{(i)}
++ a_0^{(i)}\bigl|b_1^{(i)} - b_0^{(i)}\bigr|\right]
+\le 4\sqrt{2}\sqrt{\frac{|D|}{n}}\cdot\frac{1}{\sqrt{n}}\,\E_S\!\left[Z_S\sqrt{\ln(1/Z_S)}\right],
+\end{equation}
+where $Z_S := a(S)b(S) \in [0, 1]$ satisfies $\E_S[Z_S] = R > 0$. By Lemma~\ref{lem:app-jensen}
+in Appendix~\ref{app:shift-jensen}, $\E_S[Z_S\sqrt{\ln(1/Z_S)}] \le R\sqrt{\ln(1/R)}$.
+Finally, averaging~\eqref{eq:mui-shift} over $i \in D$ and substituting~\eqref{eq:sum-D-Z} yields
+\begin{equation*}
+\frac{1}{n}\sum_{i \in D}\mu_i(U)
+\ge \frac{|D|}{n}R - \frac{3}{4}\cdot 4\sqrt{2}\,R\sqrt{\frac{|D|}{n}}\sqrt{\frac{\ln(1/R)}{n}}
+= R\left(\frac{|D|}{n} - 3\sqrt{2}\sqrt{\frac{|D|}{n}}\sqrt{\frac{\ln(1/R)}{n}}\right).
+\end{equation*}
+\end{IEEEproof}
+
+\begin{remark}[Constant Tightness]\label{rem:corruption-const}
+In Step~2, replacing the direct $3/4$ product-shift inequality of Lemma~\ref{lem:app-shift} by the
+two-step decomposition $a_1 b_1 \ge a_0 b_0 - |a_1 - a_0|b_0 - a_0|b_1 - b_0|$ combined with
+$a_0 b_0 - \frac{2a_0 b_0 + a_1 b_0 + a_0 b_1}{4} \ge -\frac{1}{4}(|a_1 - a_0|b_0 + a_0|b_1 - b_0|)$
+inflates the shift coefficient from $3/4$ to $5/4$, yielding $5\sqrt{2} \approx 7.071$; further
+bounding the $S$ and $S^c$ sums separately yields a constant of $10\sqrt{2} < 15$. Thus
+Lemma~\ref{lem:corruption} sharpens the constant to $3\sqrt{2} \approx 4.243$ while retaining the
+exact $\sqrt{|D|/n}$ dependence on $|D|$.
+\end{remark}
+
+\section{Weighted Collision-versus-Prediction Lower Bound}\label{sec:collision-prediction}
+
+We now connect Lemma~\ref{lem:corruption} to randomized three-player NOF protocols solving
+$\DISJ_{n, 3}$. The proof follows a three-step architecture:
+\begin{enumerate}
+\item Regularize the auxiliary subprobability estimator $q_t$ by $h_t := q_t + \lambda / M$
+($M = 2^c$, $\lambda > 0$) so that reciprocal weights $1/h_t$ stay uniformly bounded by
+$M/\lambda$ while $\sum_t h_t \le 1 + \lambda$.
+\item Transfer the weighted collision mass of two independent uniform strings $Z, Z'$ from
+$\mu_0$ to $\nu$ via Lemma~\ref{lem:corruption}, discarding tiny rectangles ($R < e^{-L}$) and
+atypical discrepancy sets ($|D(Z, Z')|/n < 1/2 - \eta$). Under $\nu$, twice the transferred
+discrepant-collision mass equals $\E_{\nu, r}[\sum_t (p_t^2 - d_t^2)/h_t]$.
+\item Lower bound the prediction energy $\E_{\nu, r}[\sum_t d_t^2 / h_t]$ by
+$(1 - 2\varepsilon)^2 / (1 + \lambda)$ via Cauchy--Schwarz, add the two bounds to cancel $d_t^2$,
+and let $\lambda \downarrow 0$ after $n \to \infty$.
+\end{enumerate}
+
+\begin{theorem}[Weighted Collision-vs.-Prediction Lower Bound]\label{thm:collision-prediction}
+Let $\Pi$ be a $c$-bit randomized three-player NOF protocol with transcript space
+$\mathcal{T} = \{0, 1\}^c$ ($M = 2^c$) that computes $\DISJ_{n, 3}$ with average error at most
+$\varepsilon \in [0, 1/2)$ under $(X, Y) \sim \nu$ and $Z \sim \Unif(\{0, 1\}^n)$ (in particular,
+this holds whenever $\Pi$ has worst-case error at most $\varepsilon$ on all inputs with
+$|x \cap y| = 1$). Let $\mathcal{A}$ be an $s$-bit auxiliary two-party estimator for $\Pi$
+(Definition~\ref{def:aux-estimator}) producing subprobability estimates $q_t(x, y, r)$.
+\begin{enumerate}
+\item \emph{Finite-$n$ lower bound:} For every $n \ge 1$, every $\lambda > 0$, every $L > 0$, and
+every $\eta \in (0, 1/2)$,
+\begin{equation}\label{eq:thm1-finite}
+\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{q_t}\right]
+\ge \frac{1 + (1 - 2\varepsilon)^2 - 2\eta - 6\sqrt{2}\sqrt{L/n}}{1 + \lambda}
+- \frac{M}{\lambda}\,e^{-2\eta^2 n} - \frac{M^2 2^s}{\lambda}\,e^{-L}.
+\end{equation}
+\item \emph{Asymptotic threshold:} For any fixed $\varepsilon \in [0, 1/2)$ and any sequence of
+protocols and estimators with $c + s = o(n)$ as $n \to \infty$,
+\begin{equation}\label{eq:thm1-asymp}
+\liminf_{n \to \infty}\,\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{q_t}\right]
+\ge 1 + (1 - 2\varepsilon)^2.
+\end{equation}
+\item \emph{Linear lower bound:} For any fixed $\varepsilon \in [0, 1/2)$ and $\delta > 0$, if
+\begin{equation}\label{eq:thm1-gap}
+\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{q_t}\right]
+\le 1 + (1 - 2\varepsilon)^2 - \delta,
+\end{equation}
+then $c + s = \Omega_{\varepsilon, \delta}(n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of~(1):} Fix $n \ge 1$, $\lambda > 0$, $L > 0$, and $\eta \in (0, 1/2)$. For every
+$(x, y, r)$ and $t \in \mathcal{T}$, define the regularized weight
+\begin{equation*}
+h_t(x, y, r) := q_t(x, y, r) + \frac{\lambda}{M} \ge \frac{\lambda}{M} > 0.
+\end{equation*}
+By~\eqref{eq:subprob}, $\sum_{t \in \mathcal{T}} h_t(x, y, r) = \sum_{t \in \mathcal{T}} q_t(x, y, r) + \lambda \le 1 + \lambda$
+pointwise. Moreover, under our ratio conventions ($0/0 = 0$ and $a/0 = +\infty$ for $a > 0$), we
+have $p_t^2 / q_t \ge p_t^2 / h_t$ in $[0, +\infty]$ for every $(x, y, r, t)$.
+
+Let $Z, Z'$ be independent uniform random strings in $\{0, 1\}^n$ (independent of $(X, Y)$ and
+$r$), let $D(Z, Z') := \{i \in [n] : Z_i \ne Z'_i\}$ be their discrepancy set, and define the
+weighted collision indicator
+\begin{equation*}
+W(x, y, r, Z, Z') := \sum_{t \in \mathcal{T}}
+\frac{\1\{T(x, y, Z; r) = T(x, y, Z'; r) = t\}}{h_t(x, y, r)}.
+\end{equation*}
+Because the events $\{T(x, y, Z; r) = T(x, y, Z'; r) = t\}$ are disjoint across $t \in \mathcal{T}$,
+we have $0 \le W \le M / \lambda$ pointwise. For every fixed $(x, y, r)$, independence of $Z$ and
+$Z'$ gives $\E_{Z, Z'}[W] = \sum_{t \in \mathcal{T}} p_t^2 / h_t$, and Cauchy--Schwarz gives
+\begin{equation}\label{eq:cs-mu0}
+1 = \left(\sum_{t \in \mathcal{T}} p_t\right)^2
+\le \left(\sum_{t \in \mathcal{T}} \frac{p_t^2}{h_t}\right)\left(\sum_{t \in \mathcal{T}} h_t\right)
+\le (1 + \lambda)\,\E_{Z, Z'}[W(x, y, r, Z, Z')].
+\end{equation}
+Averaging~\eqref{eq:cs-mu0} over $(X, Y) \sim \mu_0$ and $r$ yields
+$\E_{\mu_0, r, Z, Z'}[W] \ge (1 + \lambda)^{-1}$.
+
+Now fix $(r, z, z', t)$ and write $D := D(z, z')$. We partition the collision event
+$\mathcal{E}(r, z, z', t) := \{(x, y) : T(x, y, z; r) = T(x, y, z'; r) = t\}$ into at most $2^s$
+combinatorial rectangles of constant weight:
+\begin{itemize}
+\item Along the fixed communication path $t$ under public randomness $r$, $P_1$'s messages depend
+only on $(y, z)$ or $(y, z')$, so $P_1$ agrees with $t$ on both $z$ and $z'$ iff $y \in B_1(r, z, z', t)$
+for some subset $B_1 \subseteq \{0, 1\}^n$.
+\item Symmetrically, $P_2$ agrees with $t$ on both $z$ and $z'$ iff $x \in A_2(r, z, z', t)$ for
+some subset $A_2 \subseteq \{0, 1\}^n$.
+\item As a deterministic $s$-bit two-party protocol between $x$ and $y$, the estimator
+$\mathcal{A}(x, y; r, t)$ partitions $\{0, 1\}^n \times \{0, 1\}^n$ into at most $2^s$ pairwise
+disjoint combinatorial rectangles $\tilde{A}_\tau \times \tilde{B}_\tau$ indexed by
+$\tau \in \{0, 1\}^s$, on each of which both $C(r, t, \tau)$ and $q(r, t, \tau)$ are constant.
+\end{itemize}
+Let $\Gamma(r, t) := \{\tau \in \{0, 1\}^s : C(r, t, \tau) = 1\}$. By
+Definition~\ref{def:aux-estimator}(1), $P_3$ agrees with $t$ precisely on
+$\bigcup_{\tau \in \Gamma(r, t)} (\tilde{A}_\tau \times \tilde{B}_\tau)$. Intersecting with
+$A_2(r, z, z', t) \times B_1(r, z, z', t)$ partitions $\mathcal{E}(r, z, z', t)$ into the
+pairwise disjoint rectangles
+\begin{equation*}
+U_\tau := \bigl(\tilde{A}_\tau \cap A_2(r, z, z', t)\bigr)
+\times \bigl(\tilde{B}_\tau \cap B_1(r, z, z', t)\bigr),
+\qquad \tau \in \Gamma(r, t),
+\end{equation*}
+with $|\Gamma(r, t)| \le 2^s$, such that on each $U_\tau$ the weight $1/h_t$ takes the constant
+value $w_\tau := (q(r, t, \tau) + \lambda/M)^{-1} \in (0, M/\lambda]$.
+
+Set $\alpha := \frac{1}{2} - \eta - 3\sqrt{2}\sqrt{L/n}$, and define the good discrepancy event
+$\mathcal{G} := \{|D(Z, Z')|/n \ge 1/2 - \eta\}$. Fix $(z, z') \in \mathcal{G}$, $r$,
+$t \in \mathcal{T}$, and $\tau \in \Gamma(r, t)$, and write $R_\tau := \mu_0(U_\tau)$.
+If $R_\tau \ge e^{-L}$, then Lemma~\ref{lem:corruption} gives
+\begin{equation*}
+\frac{1}{n}\sum_{i \in D} w_\tau\,\mu_i(U_\tau)
+\ge w_\tau R_\tau\left(\frac{|D|}{n} - 3\sqrt{2}\sqrt{\frac{\ln(1/R_\tau)}{n}}\right)
+\ge \alpha\,w_\tau R_\tau.
+\end{equation*}
+If $R_\tau < e^{-L}$, then since $\alpha \le 1/2$ and $w_\tau \le M/\lambda$, we have
+$\alpha\,w_\tau R_\tau \le \frac{M}{2\lambda} e^{-L}$, and therefore
+\begin{equation*}
+\frac{1}{n}\sum_{i \in D} w_\tau\,\mu_i(U_\tau) \ge 0
+\ge \alpha\,w_\tau R_\tau - \frac{M}{2\lambda}\,e^{-L}.
+\end{equation*}
+Summing over $\tau \in \Gamma(r, t)$ ($|\Gamma(r, t)| \le 2^s$) and $t \in \mathcal{T}$
+($|\mathcal{T}| = M$) yields, for every $r$ and every $(z, z') \in \mathcal{G}$,
+\begin{equation*}
+\frac{1}{n}\sum_{i \in D}\E_{\mu_i}[W(X, Y, r, z, z')]
+\ge \alpha\,\E_{\mu_0}[W(X, Y, r, z, z')] - \frac{M^2 2^s}{2\lambda}\,e^{-L}.
+\end{equation*}
+Dropping the nonnegative contribution of $\mathcal{G}^c$ on the left and taking expectation over
+$(r, Z, Z')$,
+\begin{equation}\label{eq:transfer-step}
+\frac{1}{n}\sum_{i=1}^n \E_{\mu_i, r, Z, Z'}\!\left[W\,\1\{i \in D(Z, Z')\}\right]
+\ge \alpha\,\E_{\mu_0, r, Z, Z'}[W\,\1_{\mathcal{G}}] - \frac{M^2 2^s}{2\lambda}\,e^{-L}.
+\end{equation}
+Since $|D(Z, Z')| \sim \mathrm{Binomial}(n, 1/2)$, Hoeffding's inequality~\cite{Hoeffding63} gives
+$\Prb[\mathcal{G}^c] \le e^{-2\eta^2 n}$. Using $W \le M / \lambda$ and~\eqref{eq:cs-mu0},
+\begin{equation*}
+\E_{\mu_0, r, Z, Z'}[W\,\1_{\mathcal{G}}]
+= \E_{\mu_0, r, Z, Z'}[W] - \E_{\mu_0, r, Z, Z'}[W\,\1_{\mathcal{G}^c}]
+\ge \frac{1}{1 + \lambda} - \frac{M}{\lambda}\,e^{-2\eta^2 n}.
+\end{equation*}
+If $\alpha \ge 0$, multiplying by $\alpha \in [0, 1/2]$ and substituting into~\eqref{eq:transfer-step}
+yields
+\begin{equation}\label{eq:collision-lb}
+\frac{1}{n}\sum_{i=1}^n \E_{\mu_i, r, Z, Z'}\!\left[W\,\1\{i \in D(Z, Z')\}\right]
+\ge \frac{\alpha}{1 + \lambda} - \frac{M}{2\lambda}\,e^{-2\eta^2 n} - \frac{M^2 2^s}{2\lambda}\,e^{-L}.
+\end{equation}
+If $\alpha < 0$, then the right-hand side of~\eqref{eq:collision-lb} is strictly negative while
+the left-hand side is nonnegative, so~\eqref{eq:collision-lb} holds unconditionally for all
+$L > 0$, $\eta \in (0, 1/2)$, and $\lambda > 0$.
+
+Next, for every fixed $(x, y, r)$ with $x \cap y = \{i\}$ and every $t \in \mathcal{T}$, write
+$\1\{i \in D(Z, Z')\} = \frac{1}{2}(1 - (-1)^{Z_i}(-1)^{Z'_i})$. By independence of $Z$ and $Z'$,
+\begin{equation*}
+\E_{Z, Z'}\!\left[\1\{T(x, y, Z; r) = T(x, y, Z'; r) = t\}\,\1\{i \in D(Z, Z')\}\right]
+= \frac{p_t(x, y, r)^2 - d_t(x, y, r)^2}{2}.
+\end{equation*}
+Multiplying by $1 / h_t(x, y, r)$, summing over $t \in \mathcal{T}$, and averaging over
+$i \sim \Unif([n])$, $(X, Y) \sim \mu_i$, and $r$ shows that the left-hand side
+of~\eqref{eq:collision-lb} equals $\frac{1}{2}\,\E_{\nu, r}[\sum_{t \in \mathcal{T}} (p_t^2 - d_t^2)/h_t]$.
+Multiplying~\eqref{eq:collision-lb} by $2$ gives
+\begin{equation}\label{eq:diff-lb}
+\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2 - d_t^2}{h_t}\right]
+\ge \frac{1 - 2\eta - 6\sqrt{2}\sqrt{L/n}}{1 + \lambda}
+- \frac{M}{\lambda}\,e^{-2\eta^2 n} - \frac{M^2 2^s}{\lambda}\,e^{-L}.
+\end{equation}
+
+On the other hand, by~\eqref{eq:sign-error} and the error hypothesis on $(\nu, Z)$ (writing
+$\{i\} = X \cap Y$ for the unique intersection coordinate under $\nu$),
+\begin{align*}
+\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} |d_t(X, Y, r)|\right]
+&\ge \E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \hat{s}(X, Y, r, t)\,d_t(X, Y, r)\right] \\
+&= \E_{\nu, Z, r}\!\left[\hat{s}(X, Y, r, T)\,(-1)^{Z_i}\right]
+\ge 1 - 2\varepsilon > 0.
+\end{align*}
+Applying Cauchy--Schwarz over $(\nu, r, t)$ and using $\sum_{t \in \mathcal{T}} h_t \le 1 + \lambda$,
+\begin{equation}\label{eq:pred-lb}
+(1 - 2\varepsilon)^2
+\le \left(\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{|d_t|}{\sqrt{h_t}}\sqrt{h_t}\right]\right)^2
+\le \E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{d_t^2}{h_t}\right]
+\cdot \E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} h_t\right]
+\le (1 + \lambda)\,\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{d_t^2}{h_t}\right].
+\end{equation}
+Adding~\eqref{eq:diff-lb} and~\eqref{eq:pred-lb} (divided by $1 + \lambda$) and invoking
+$p_t^2 / q_t \ge p_t^2 / h_t$ yields~\eqref{eq:thm1-finite}.
+
+\emph{Proof of~(2):} Suppose $c + s = o(n)$ as $n \to \infty$, and set
+$\gamma_n := (c + s + 1)/n \to 0$. Fix any $\lambda > 0$ and choose
+$L := \sqrt{n(c + s + 1)} = n\sqrt{\gamma_n}$ and $\eta := \gamma_n^{1/8}$ (for $n$ sufficiently
+large that $\eta < 1/2$). Then $L / n = \sqrt{\gamma_n} \to 0$, $\eta = \gamma_n^{1/8} \to 0$,
+and the two exponential error terms satisfy
+\begin{align*}
+M^2 2^s e^{-L} &= \exp\!\bigl((2c + s)\ln 2 - \sqrt{n(c + s + 1)}\bigr)
+\le \exp\!\left((c + s + 1)\bigl(2\ln 2 - \gamma_n^{-1/2}\bigr)\right) \to 0, \\
+M e^{-2\eta^2 n} &= \exp\!\bigl(c\ln 2 - 2\gamma_n^{1/4} n\bigr)
+\le \exp\!\left((c + s + 1)\bigl(\ln 2 - 2\gamma_n^{-3/4}\bigr)\right) \to 0,
+\end{align*}
+since $c + s + 1 \ge 1$ and $\gamma_n \to 0$. Taking $\liminf_{n \to \infty}$
+in~\eqref{eq:thm1-finite} for fixed $\lambda > 0$ gives
+\begin{equation*}
+\liminf_{n \to \infty}\,\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{q_t}\right]
+\ge \frac{1 + (1 - 2\varepsilon)^2}{1 + \lambda}.
+\end{equation*}
+Because the left-hand side is independent of $\lambda$, letting $\lambda \downarrow 0$
+establishes~\eqref{eq:thm1-asymp}.
+
+\emph{Proof of~(3):} Note first that any protocol achieving error $\varepsilon < 1/2$ on $(\nu, Z)$
+must satisfy $c \ge 1$ (with $c = 0$, $P_3$ receives no information about $Z_i \sim \Bern(1/2)$
+and incurs error exactly $1/2$). If no uniform constant $\kappa(\varepsilon, \delta) > 0$
+existed with $c + s \ge \kappa(\varepsilon, \delta) n$ for all $n \ge 1$, then there would exist
+a sequence of instances with $(c_{n_k} + s_{n_k}) / n_k \to 0$ satisfying~\eqref{eq:thm1-gap};
+since $c_{n_k} \ge 1$, necessarily $n_k \to \infty$, and part~(2) applied to this sequence would
+give $1 + (1 - 2\varepsilon)^2 - \delta \ge 1 + (1 - 2\varepsilon)^2$, a contradiction. Thus
+$c + s = \Omega_{\varepsilon, \delta}(n)$.
+\end{IEEEproof}
+
+\section{Silent-Output-Player Protocols, \texorpdfstring{$\chi^2$}{Chi-Square}-Divergence, and Linear Messages}\label{sec:silent}
+
+Theorem~\ref{thm:collision-prediction} becomes completely self-contained when the output player
+$P_3$ does not speak: Alice (holding $x$) and Bob (holding $y$) can then construct an accurate
+subprobability estimator $q_t$ in only $O(\log(n + 1))$ bits, even when $P_1$ and $P_2$ interact
+arbitrarily over multiple rounds.
+
+\subsection{Independent-\texorpdfstring{$Z$}{Z} Factorization and \texorpdfstring{$\chi^2$}{Chi-Square}-Divergence Lower Bound}
+
+Suppose $P_3$ sends no messages on the blackboard (though $P_3$ still computes the final decision
+$\hat{f}(x, y, r, T)$). For fixed $(x, y, r)$ and each leaf $t \in \mathcal{T}$, let
+$E_1(y, r, t) \subseteq \{0, 1\}^n$ be the set of strings $z$ consistent with every bit sent by
+$P_1$ along path $t$, and let $E_2(x, r, t) \subseteq \{0, 1\}^n$ be the set of strings $z$
+consistent with every bit sent by $P_2$ along path $t$. Define the individual path probabilities
+\begin{equation}\label{eq:at-bt-def}
+a_t(x, r) := \Prb_Z\!\left[Z \in E_2(x, r, t)\right], \qquad
+b_t(y, r) := \Prb_Z\!\left[Z \in E_1(y, r, t)\right].
+\end{equation}
+Because $P_3$ is silent, $T(x, y, z; r) = t$ if and only if $z \in E_1(y, r, t) \cap E_2(x, r, t)$,
+so $p_t(x, y, r) = \Prb_Z[Z \in E_1(y, r, t) \cap E_2(x, r, t)] \le \min\{a_t(x, r), b_t(y, r)\}$.
+In particular, $a_t b_t = 0$ implies $p_t = 0$, so $p_t^2 / (a_t b_t)$ is always finite.
+
+Crucially, $(a_t(x, r) b_t(y, r))_{t \in \mathcal{T}}$ is an exact probability distribution on
+$\mathcal{T}$ even under arbitrary multi-round interaction between $P_1$ and $P_2$: if we sample
+two \emph{independent} uniform strings $Z^{(1)}, Z^{(2)} \sim \Unif(\{0, 1\}^n)$ and execute the
+communication tree with $P_1$ using $(y, Z^{(1)})$ and $P_2$ using $(x, Z^{(2)})$, then every pair
+$(Z^{(1)}, Z^{(2)})$ deterministically traces a unique root-to-leaf path $\tilde{T} \in \mathcal{T}$,
+reaching leaf $t$ iff $Z^{(1)} \in E_1(y, r, t)$ and $Z^{(2)} \in E_2(x, r, t)$. By independence
+of $Z^{(1)}$ and $Z^{(2)}$,
+\begin{equation}\label{eq:decoupled-law}
+Q_T(t) := \Prb_{Z^{(1)}, Z^{(2)}}\!\left[\tilde{T} = t\right]
+= a_t(x, r)\,b_t(y, r), \qquad \sum_{t \in \mathcal{T}} a_t(x, r)\,b_t(y, r) = 1.
+\end{equation}
+Writing $P_T(t) := p_t(x, y, r)$ for the true (coupled-$Z$) transcript law,~\eqref{eq:chisq-def}
+identifies the weighted second moment directly with the $\chi^2$-divergence between the coupled
+and decoupled transcript distributions:
+\begin{equation}\label{eq:chisq-identity}
+\sum_{t \in \mathcal{T}} \frac{p_t(x, y, r)^2}{a_t(x, r)\,b_t(y, r)}
+= 1 + \chisq\bigl(P_T \,\|\, Q_T\bigr).
+\end{equation}
+In the simultaneous-message special case $T = (T_1(y, Z; r), T_2(x, Z; r))$, we have
+$Q_T = P_{T_1 \mid y, r} \otimes P_{T_2 \mid x, r}$, so $\chisq(P_T \,\|\, Q_T)$ is precisely the
+conditional $\chi^2$-mutual information $I_{\chisq}(T_1; T_2 \mid X = x, Y = y, R = r)$.
+
+\begin{theorem}[Silent-Output-Player Lower Bound]\label{thm:silent-output}
+Let $\Pi$ be a $c$-bit randomized three-player NOF protocol in which $P_3$ is silent (while $P_1$
+and $P_2$ may interact arbitrarily) that computes $\DISJ_{n, 3}$ with average error at most
+$\varepsilon \in [0, 1/2)$ under $(\nu, Z)$.
+\begin{enumerate}
+\item If $c = o(n)$ as $n \to \infty$, then
+\begin{equation}\label{eq:silent-asymp}
+\liminf_{n \to \infty}\,\E_{\nu, r}\!\left[\chisq(P_T \,\|\, Q_T)\right]
+= \liminf_{n \to \infty}\,\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{a_t b_t}\right] - 1
+\ge (1 - 2\varepsilon)^2.
+\end{equation}
+\item For any fixed $\delta > 0$, if
+\begin{equation}\label{eq:silent-gap}
+\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{a_t b_t}\right]
+\le 1 + (1 - 2\varepsilon)^2 - \delta,
+\end{equation}
+then $c = \Omega_{\varepsilon, \delta}(n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Fix any $\epsilon > 0$. We construct an auxiliary two-party estimator $\mathcal{A}_\epsilon$
+(Definition~\ref{def:aux-estimator}) with cost $s = O_\epsilon(\log(n + 1))$. Since $P_3$ is
+silent, $C \equiv 1$ requires no communication. Given $(r, t)$, Alice (holding $x$) computes
+$a_t = a_t(x, r)$ locally and Bob (holding $y$) computes $b_t = b_t(y, r)$ locally. Because $Z$ is
+uniform on $\{0, 1\}^n$, every nonzero probability $a_t$ or $b_t$ is an integer multiple of
+$2^{-n}$ and hence lies in $[2^{-n}, 1]$. Set
+\begin{equation*}
+K_\epsilon(n) := \left\lceil \frac{n \ln 2}{\ln(1 + \epsilon)} \right\rceil.
+\end{equation*}
+If $a_t = 0$, Alice sets $\tilde{a}_t := 0$; if $a_t \in [2^{-n}, 1]$, Alice sets
+\begin{equation*}
+k_A := \left\lceil \frac{\ln(1/a_t)}{\ln(1 + \epsilon)} \right\rceil \in \{0, 1, \dots, K_\epsilon(n)\},
+\qquad \tilde{a}_t := (1 + \epsilon)^{-k_A}.
+\end{equation*}
+Then $\frac{a_t}{1 + \epsilon} < \tilde{a}_t \le a_t$ for all $a_t > 0$ (and $\tilde{a}_t = 0$
+when $a_t = 0$). Bob applies the identical rounding to $b_t$, obtaining $\tilde{b}_t$ with
+$\frac{b_t}{1 + \epsilon} < \tilde{b}_t \le b_t$ for all $b_t > 0$ and $\tilde{b}_t = 0 \iff b_t = 0$. Each party
+sends one symbol from an alphabet of size $K_\epsilon(n) + 2$, using
+\begin{equation*}
+s = 2\left\lceil \log_2\bigl(K_\epsilon(n) + 2\bigr) \right\rceil = O_\epsilon(\log(n + 1))
+\end{equation*}
+bits in total. Defining $q_t := \tilde{a}_t \tilde{b}_t$,~\eqref{eq:decoupled-law} guarantees
+$\sum_{t \in \mathcal{T}} q_t \le \sum_{t \in \mathcal{T}} a_t b_t = 1$ pointwise, and since
+$a_t b_t = 0 \implies p_t = 0$, every $(x, y, r, t)$ satisfies
+\begin{equation}\label{eq:quant-inflate}
+\frac{p_t^2}{q_t} \le (1 + \epsilon)^2 \frac{p_t^2}{a_t b_t}.
+\end{equation}
+
+For~(1), if $c = o(n)$, then for every fixed $\epsilon > 0$ we have $c + s = c + O_\epsilon(\log(n+1)) = o(n)$.
+Applying Theorem~\ref{thm:collision-prediction}(2) to $\mathcal{A}_\epsilon$ and using~\eqref{eq:quant-inflate}
+gives
+\begin{equation*}
+(1 + \epsilon)^2 \liminf_{n \to \infty}\,\E_{\nu, r}\!\left[\sum_{t \in \mathcal{T}} \frac{p_t^2}{a_t b_t}\right]
+\ge 1 + (1 - 2\varepsilon)^2.
+\end{equation*}
+Letting $\epsilon \downarrow 0$ and applying~\eqref{eq:chisq-identity} proves~\eqref{eq:silent-asymp}.
+
+For~(2), suppose~\eqref{eq:silent-gap} holds for a fixed $\delta > 0$. Since
+$1 + (1 - 2\varepsilon)^2 \le 2$, choosing $\epsilon := \sqrt{1 + \delta / 4} - 1 > 0$ gives
+\begin{equation*}
+(1 + \epsilon)^2\bigl(1 + (1 - 2\varepsilon)^2 - \delta\bigr)
+= \left(1 + \frac{\delta}{4}\right)\bigl(1 + (1 - 2\varepsilon)^2 - \delta\bigr)
+\le 1 + (1 - 2\varepsilon)^2 - \frac{\delta}{2}.
+\end{equation*}
+Combining~\eqref{eq:quant-inflate} with Theorem~\ref{thm:collision-prediction}(3) yields
+$c + O_\delta(\log(n + 1)) = \Omega_{\varepsilon, \delta}(n)$, and hence
+$c = \Omega_{\varepsilon, \delta}(n)$.
+\end{IEEEproof}
+
+\subsection{Exact Ratio Identity for Simultaneous Binary Linear Messages}
+
+When $P_1$ and $P_2$ send simultaneous $\F_2$-linear (or affine) functions of $Z$, the
+$\chi^2$-ratio evaluates in closed form in terms of the intersection dimension of their row
+spaces.
+
+\begin{corollary}[Simultaneous Binary Linear Protocols]\label{cor:binary-linear}
+Suppose $P_3$ is silent and, given $(x, y, r)$, $P_1$ sends $T_1 = M_1(y, r) Z + \alpha_1(y, r) \in \F_2^{c_1}$
+and $P_2$ sends $T_2 = M_2(x, r) Z + \alpha_2(x, r) \in \F_2^{c_2}$ simultaneously (total cost
+$c = c_1 + c_2$), where $M_1(y, r) \in \F_2^{c_1 \times n}$ has row space $V_{y, r} \subseteq \F_2^n$
+and $M_2(x, r) \in \F_2^{c_2 \times n}$ has row space $U_{x, r} \subseteq \F_2^n$. Then for every
+$(x, y, r)$,
+\begin{equation}\label{eq:binary-linear-id}
+\sum_{t \in \F_2^c} \frac{p_t(x, y, r)^2}{a_t(x, r)\,b_t(y, r)}
+= 2^{\dim(U_{x, r} \cap V_{y, r})}.
+\end{equation}
+Consequently, if the protocol computes $\DISJ_{n, 3}$ with error at most $\varepsilon \in [0, 1/2)$
+under $(\nu, Z)$ and satisfies
+\begin{equation}\label{eq:binary-linear-cond}
+\E_{\nu, r}\!\left[2^{\dim(U_{X, r} \cap V_{Y, r})}\right] \le 1 + (1 - 2\varepsilon)^2 - \delta
+\end{equation}
+for some fixed $\delta > 0$, then $c = \Omega_{\varepsilon, \delta}(n)$. In particular:
+\begin{enumerate}
+\item if $U_{x, r} \cap V_{y, r} = \{0\}$ almost surely under $(\nu, r)$, then $c = \Omega_\varepsilon(n)$;
+\item if $\dim(U_{x, r} \cap V_{y, r}) \le 1$ almost surely and
+$\Prb_{\nu, r}[\dim(U_{X, r} \cap V_{Y, r}) = 1] \le (1 - 2\varepsilon)^2 - \delta$, then
+$c = \Omega_{\varepsilon, \delta}(n)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Fix $(x, y, r)$. Translation by $(\alpha_1, \alpha_2)$ merely permutes the transcript alphabet
+without changing probabilities, so assume $\alpha_1 = 0$, $\alpha_2 = 0$. Under
+$Z \sim \Unif(\F_2^n)$, the linear map $Z \mapsto M_2 Z$ is uniform over its image
+$\ImOp(M_2)$ of cardinality $2^{\rk(M_2)} = 2^{\dim U_{x, r}}$, so $a_t = 2^{-\dim U_{x, r}}$ for
+$t_2 \in \ImOp(M_2)$ and $0$ otherwise. Symmetrically, $b_t = 2^{-\dim V_{y, r}}$ for
+$t_1 \in \ImOp(M_1)$ and $0$ otherwise. The joint map $Z \mapsto (M_1 Z, M_2 Z)$ has combined row
+space $U_{x, r} + V_{y, r}$, so $p_t = 2^{-\dim(U_{x, r} + V_{y, r})}$ on its image
+$\mathcal{S} \subseteq \ImOp(M_1) \times \ImOp(M_2)$ of cardinality $2^{\dim(U_{x, r} + V_{y, r})}$,
+and $p_t = 0$ outside $\mathcal{S}$. Therefore,
+\begin{align*}
+\sum_{t \in \F_2^c} \frac{p_t^2}{a_t b_t}
+&= \sum_{t \in \mathcal{S}} \frac{2^{-2\dim(U_{x, r} + V_{y, r})}}{2^{-\dim U_{x, r}}\,2^{-\dim V_{y, r}}} \\
+&= 2^{\dim U_{x, r} + \dim V_{y, r} - \dim(U_{x, r} + V_{y, r})}
+= 2^{\dim(U_{x, r} \cap V_{y, r})},
+\end{align*}
+proving~\eqref{eq:binary-linear-id}. Applying Theorem~\ref{thm:silent-output}(2) yields
+$c = \Omega_{\varepsilon, \delta}(n)$ under~\eqref{eq:binary-linear-cond}. Specialization~(1)
+follows immediately since $2^0 = 1 < 1 + (1 - 2\varepsilon)^2$, and~(2) follows because
+$2^d = 1 + d$ for $d \in \{0, 1\}$.
+\end{IEEEproof}
+
+\begin{remark}[Exponential Moment vs.\ Linear Average Dimension]\label{rem:exp-moment}
+Because $u \mapsto 2^u$ is convex, condition~\eqref{eq:binary-linear-cond} is equivalent to
+$\log_2 \E_{\nu, r}[2^{\dim(U_{X, r} \cap V_{Y, r})}] \le \log_2(1 + (1 - 2\varepsilon)^2) - \delta'$,
+which is strictly stronger than bounding the bare linear average $\E_{\nu, r}[\dim(U_{X, r} \cap V_{Y, r})]$
+unless $\dim(U_{X, r} \cap V_{Y, r})$ is bounded (as in~(2)). Note also that the linear lower bound
+$c = \Omega(n)$ is tight: the trivial protocol in which $P_1$ sends all $n$ bits of $Z$ and $P_2$
+stays silent has $U_x = \{0\}$, $V_y = \F_2^n$, $\dim(U_x \cap V_y) = 0$, error $0$, and cost $n$.
+\end{remark}
+
+\subsection{Why Majority Amplification Does Not Bypass the Ratio-\texorpdfstring{$2$}{2} Threshold}
+
+Since the threshold $1 + (1 - 2\varepsilon)^2$ increases from $10/9$ (at $\varepsilon = 1/3$) to
+$2$ as $\varepsilon \to 0$, one might ask whether amplifying a silent-output-player protocol by
+$K$-fold independent public-coin repetition on the same input $(x, y, Z)$ could drive $\varepsilon$
+close to $0$ and thereby bring a protocol whose single-shot ratio exceeds $2$ (or lies in
+$(10/9, 2)$) under Theorem~\ref{thm:silent-output}. The next proposition rules this out.
+
+\begin{proposition}[Amplification Barrier via $\chi^2$ Data Processing]\label{prop:amplification}
+Let $\Pi$ be a silent-output-player protocol with public randomness $r$, and let $\Pi^{\otimes K}$
+be its $K$-fold repetition ($K \ge 1$) executed on the same input $(x, y, Z)$ using $K$
+independent public seeds $\bm{r} = (r_1, \dots, r_K)$, producing transcript
+$\bm{T} = (T_1, \dots, T_K) \in \mathcal{T}^K$. Let $P_{\bm{T}}$ and $Q_{\bm{T}}$ denote the
+coupled-$Z$ and independent-$(Z^{(1)}, Z^{(2)})$ laws of $\bm{T}$ for fixed $(x, y, \bm{r})$.
+\begin{enumerate}
+\item For every $(x, y, \bm{r})$ and every $j \in \{1, \dots, K\}$,
+\begin{equation}\label{eq:amp-dpi}
+\sum_{\bm{t} \in \mathcal{T}^K} \frac{P_{\bm{T}}(\bm{t})^2}{Q_{\bm{T}}(\bm{t})}
+= 1 + \chisq\bigl(P_{\bm{T}} \,\|\, Q_{\bm{T}}\bigr)
+\ge 1 + \chisq\bigl(P_{T_j} \,\|\, Q_{T_j}\bigr)
+= \sum_{t_j \in \mathcal{T}} \frac{p_{t_j}^2}{a_{t_j} b_{t_j}}.
+\end{equation}
+In particular, $\E_{\nu, \bm{r}}[\sum_{\bm{t}} P_{\bm{T}}(\bm{t})^2 / Q_{\bm{T}}(\bm{t})] \ge
+\E_{\nu, r}[\sum_t p_t^2 / (a_t b_t)]$, so majority amplification can never reduce a single-shot
+ratio $\ge 2$ below the $\varepsilon \to 0$ ceiling $2$.
+\item Moreover, if the $K$ executions query pairwise disjoint coordinate blocks of $Z$ (or, for
+simultaneous binary linear sketches, the combined per-round row spaces
+$W_j := U_{x, r_j} + V_{y, r_j}$ form a direct sum $\bigoplus_{j=1}^K W_j \subseteq \F_2^n$), then
+\begin{equation}\label{eq:amp-power}
+\sum_{\bm{t} \in \mathcal{T}^K} \frac{P_{\bm{T}}(\bm{t})^2}{Q_{\bm{T}}(\bm{t})}
+= \prod_{j=1}^K \sum_{t_j \in \mathcal{T}} \frac{p_{t_j}^2}{a_{t_j} b_{t_j}},
+\end{equation}
+so whenever the single-shot ratios are uniformly bounded below by $1 + \eta_0$ for some
+$\eta_0 > 0$ (or are identically distributed across independent blocks with common value $> 1$),
+the composite ratio grows exponentially in $K$, outpacing the convergence of
+$1 + (1 - 2\varepsilon_K)^2$ toward $2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+For~(1), consider the coordinate projection $\pi_j : \mathcal{T}^K \to \mathcal{T}$,
+$\pi_j(t_1, \dots, t_K) = t_j$. Under $P_{\bm{T}}$, all $K$ copies use the same $Z$, so the
+marginal law of $T_j = \pi_j(\bm{T})$ is exactly $P_{T_j}$ (the single-shot coupled law for seed
+$r_j$). Under $Q_{\bm{T}}$, $P_1$ uses $Z^{(1)}$ across all $K$ rounds and $P_2$ uses an
+independent $Z^{(2)}$ across all $K$ rounds, so the marginal law of $\tilde{T}_j = \pi_j(\tilde{\bm{T}})$
+is exactly $Q_{T_j}$ (the single-shot decoupled law for seed $r_j$). Applying Cauchy--Schwarz on
+each fiber $\pi_j^{-1}(t_j)$ (equivalently, the data processing inequality for
+$\chi^2$-divergence~\cite{CoverThomas06}) gives
+\begin{equation*}
+\sum_{\bm{t} : t_j = u} \frac{P_{\bm{T}}(\bm{t})^2}{Q_{\bm{T}}(\bm{t})}
+\ge \frac{\bigl(\sum_{\bm{t} : t_j = u} P_{\bm{T}}(\bm{t})\bigr)^2}{\sum_{\bm{t} : t_j = u} Q_{\bm{T}}(\bm{t})}
+= \frac{P_{T_j}(u)^2}{Q_{T_j}(u)}
+\end{equation*}
+for every $u \in \mathcal{T}$; summing over $u \in \mathcal{T}$ yields~\eqref{eq:amp-dpi}.
+For~(2), when the $K$ rounds depend on pairwise disjoint coordinate blocks of $Z$ (or, for
+simultaneous binary linear sketches, when $W_1, \dots, W_K$ form a direct sum in $\F_2^n$, which
+implies that $\{U_{x, r_j}\}_{j=1}^K$ and $\{V_{y, r_j}\}_{j=1}^K$ are also direct sums so that
+both $(T_1, \dots, T_K)$ and $(\tilde{T}_1, \dots, \tilde{T}_K)$ have independent coordinates),
+both $P_{\bm{T}} = \bigotimes_{j=1}^K P_{T_j}$ and $Q_{\bm{T}} = \bigotimes_{j=1}^K Q_{T_j}$
+factor across $j = 1, \dots, K$, giving~\eqref{eq:amp-power}.
+\end{IEEEproof}
+
+\section{Simultaneous Linear-Sketch Barriers for Density Estimation}\label{sec:rank-barrier}
+
+Theorem~\ref{thm:collision-prediction} establishes $c + s = \Omega(n)$ whenever a protocol admits
+an $s$-bit subprobability estimator $q_t$ with $\E_{\nu, r}[\sum_t p_t^2 / q_t] \le 1 + (1 - 2\varepsilon)^2 - \delta$.
+A natural question is whether every short protocol---say, every simultaneous protocol of cost
+$O(\sqrt{n})$---automatically admits a sublinear-cost estimator $q_t$ achieving small ratio
+$\sum_t p_t^2 / q_t$, which would immediately upgrade the $\Omega(\sqrt{n})$ lower bound for
+$\DISJ_{n, 3}$ to $\Omega(n)$.
+
+We prove that the answer is emphatically \emph{no}: even for $O(\sqrt{n})$-bit simultaneous
+binary linear sketches (which do not compute disjointness), producing \emph{any} subprobability
+estimator $q_t$ with $\E_r[\sum_t p_t^2 / q_t] \le \beta$ on every singleton pair $|x \cap y| = 1$
+requires $s = \Omega(n)$ bits! The proof reduces the two-party finite-field matrix rank promise
+problem $\RANK_{\F, m, m}^{m-1, m}$ to subprobability density estimation and invokes the optimal
+lower bound of Sherstov and Storozhenko~\cite{SherstovStorozhenko24}.
+
+\begin{lemma}[Finite-Field Matrix Rank Lower Bound~{\cite[Thm.~3.15]{SherstovStorozhenko24}}]\label{lem:ss-rank}
+There exists an absolute constant $c_0 > 0$ such that for every finite field $\F$ and all
+integers $m > r_0 \ge 0$, every randomized public-coin (even quantum) two-party protocol in which
+Alice holds $A \in \F^{m \times m}$, Bob holds $B \in \F^{m \times m}$, and the players distinguish
+$\rk_{\F}(A + B) = r_0$ from $\rk_{\F}(A + B) = m$ with worst-case error at most
+$\frac{1}{2} - \frac{1}{4}|\F|^{-r_0 / 3}$ requires at least $c_0(1 + r_0^2 \log_2 |\F|)$ bits of
+communication.
+\end{lemma}
+
+\begin{theorem}[Pure $\F_2$ and Extension-Field $\F_{2^d}$ Linear-Sketch Barriers]\label{thm:rank-barrier}
+Let $\beta \ge 1$ be a fixed constant (for example, $\beta = 10/9$ corresponding to
+$\varepsilon = 1/3$ in Theorem~\ref{thm:collision-prediction}, or $\beta = 2$ corresponding to the
+$\varepsilon \to 0$ ceiling).
+\begin{enumerate}
+\item \emph{Pure $\F_2$ $k$-copy simultaneous linear sketch:} Let $k \ge 4$ be any integer
+satisfying $2^k > 9\beta$ (in particular, $k = 4$ for $\beta = 10/9$ and $k = 5$ for $\beta = 2$).
+For every $n \ge 2k^2 + 1$ (so $n \ge 33$ when $k = 4$), with $m := \lfloor\sqrt{(n - 1)/2}\rfloor$,
+there exists a deterministic silent-output-player simultaneous $\F_2$-linear protocol of total
+communication cost $c = 2km = O(\sqrt{n})$ bits such that any $s$-bit auxiliary two-party
+subprobability estimator $q_t(x, y, r)$ (with $\sum_t q_t \le 1$ pointwise) satisfying
+\begin{equation}\label{eq:uniform-singleton}
+\E_r\!\left[\sum_{t \in \F_2^{2km}} \frac{p_t(x, y)^2}{q_t(x, y, r)}\right] \le \beta
+\qquad \text{for every } (x, y) \text{ with } |x \cap y| = 1
+\end{equation}
+requires $s = \Omega(n)$ bits. Specifically, for $k = 4$ and $\beta = 10/9$, the simple threshold
+test $q_t \le 4 / 2^{8m}$ achieves worst-case rank-testing error at most $5/18 < 1/3$ for all
+$n \ge 33$. More generally, with the balanced threshold $\tau^* = \sqrt{2^k / \beta}$, any
+$k \ge 3$ satisfying $2^k > 4\beta$ achieves worst-case error $\sqrt{\beta / 2^k} < 1/2$ and
+forces $s = \Omega(n)$ for all sufficiently large $n$ (in particular, for all $n \ge 33$ when
+$(k, \beta) = (3, 10/9)$ or $(4, 2)$).
+
+\item \emph{Single-copy $\F_{2^d}$ linear sketch and one-sided Markov thresholds:} For any integer
+$d \ge 3$, let $q := 2^d$, $n \ge 8d + 1$, and $m := \lfloor\sqrt{(n - 1)/(2d)}\rfloor \ge 2$.
+There exists a single-copy simultaneous $\F_q$-linear sketch of cost $c = 2dm = O(\sqrt{n})$ bits
+whose transcript density jumps by exactly $q$ between $\rk_{\F_q}(A + B) = m$ and $m - 1$.
+Under the one-sided subprobability--Markov error bound $\max(1/\tau, \beta \tau / q)$ (which uses
+$\sum_t q_t \le 1$ alone at full rank and~\eqref{eq:uniform-singleton} only at rank $m - 1$),
+at $\beta = 10/9$:
+\begin{itemize}
+\item $\F_8$ ($d = 3$) is the minimal characteristic-$2$ field for which $\sqrt{\beta / q} < 1/2$
+(achieving balanced error $\sqrt{5/36} < 0.3727 < 3/8$, which already clears
+Lemma~\ref{lem:ss-rank} for all $m \ge 2$ and yields $s = \Omega(n)$);
+\item $\F_{16}$ ($d = 4$, $m = \lfloor\sqrt{(n - 1)/8}\rfloor$ for $n \ge 33$) is the minimal
+characteristic-$2$ field for which $\sqrt{\beta / q} < 1/3$ (with threshold $4 / 16^{2m}$ giving
+error $\le 5/18 < 1/3$ and $s = \Omega(n)$).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of~(1):} Let $k \ge 3$ satisfy $2^k > 4\beta$ (with $2^k > 9\beta$ forcing $k \ge 4$
+since $\beta \ge 1$), let $n \ge 2k^2 + 1$, and set $m := \lfloor\sqrt{(n - 1)/2}\rfloor$. We
+verify the three sizing constraints simultaneously: first, $m \ge \lfloor\sqrt{k^2}\rfloor = k \ge 3$;
+second, $2m^2 + 1 \le n$ by definition of $m$; third,
+$2km \le 2k\sqrt{(n - 1)/2} = \sqrt{2k^2(n - 1)} \le n$ because
+$n^2 - 2k^2 n + 2k^2 = n(n - 2k^2) + 2k^2 > 0$ for all $n \ge 2k^2$.
+
+Define the simultaneous $\F_2$-linear protocol $\Pi_{\mathrm{rk}}$ as follows. Interpret bits
+$1, \dots, m^2$ of $x$ as an $m \times m$ binary matrix $A \in \F_2^{m \times m}$, interpret bits
+$m^2 + 1, \dots, 2m^2$ of $y$ as a matrix $B \in \F_2^{m \times m}$, and interpret the first
+$2km \le n$ bits of $Z$ as $k$ independent pairs
+$(u^{(j)}, v^{(j)})_{j=1}^k \in (\F_2^m \times \F_2^m)^k$. Player~$P_1$ (seeing $y, Z$) sends
+\begin{equation*}
+T_1 := \bigl(B u^{(j)} + v^{(j)}\bigr)_{j=1}^k \in \F_2^{km},
+\end{equation*}
+Player~$P_2$ (seeing $x, Z$) sends
+\begin{equation*}
+T_2 := \bigl(A u^{(j)} + v^{(j)}\bigr)_{j=1}^k \in \F_2^{km},
+\end{equation*}
+and $P_3$ stays silent. The total communication cost is $c = 2km = O(\sqrt{n})$ bits.
+
+By Lemma~\ref{lem:app-rank-unif} in Appendix~\ref{app:rank-uniformity} applied to $\F_q = \F_2$,
+each copy $(A u^{(j)} + v^{(j)}, B u^{(j)} + v^{(j)})$ is uniformly distributed on a subspace of
+$\F_2^{2m}$ of cardinality $2^{m + \rk_{\F_2}(A + B)}$. Because the $k$ pairs $(u^{(j)}, v^{(j)})$
+are independent under $Z \sim \Unif(\{0, 1\}^n)$, the joint transcript $T = (T_1, T_2)$ is uniform
+on a set $\mathcal{S}(A, B) \subseteq \F_2^{2km}$ of cardinality
+$2^{km + k\,\rk_{\F_2}(A + B)}$. Setting $N := 2^{2km}$:
+\begin{itemize}
+\item if $\rk_{\F_2}(A + B) = m$, then $p_t = 1/N$ for all $t \in \F_2^{2km}$;
+\item if $\rk_{\F_2}(A + B) = m - 1$, then $p_t = 2^k / N$ on $\mathcal{S}(A, B)$ (of size
+$N / 2^k$) and $p_t = 0$ elsewhere.
+\end{itemize}
+
+Now suppose $\mathcal{A}$ is an $s$-bit auxiliary two-party subprobability estimator satisfying
+$\sum_t q_t \le 1$ pointwise and~\eqref{eq:uniform-singleton}. We construct a public-coin
+two-party protocol $\mathcal{P}$ solving $\RANK_{\F_2, m, m}^{m - 1, m}$:
+\begin{enumerate}
+\item Given inputs $A, B \in \F_2^{m \times m}$, Alice embeds $A$ into bits $1, \dots, m^2$ of
+$x \in \{0, 1\}^n$ with $x_{2m^2 + 1} = 1$ and all other coordinates $0$; Bob embeds $B$ into
+bits $m^2 + 1, \dots, 2m^2$ of $y \in \{0, 1\}^n$ with $y_{2m^2 + 1} = 1$ and all other
+coordinates $0$. Then $x \cap y = \{2m^2 + 1\}$, so $|x \cap y| = 1$ for every $(A, B)$, with
+zero communication.
+\item Using public randomness (independent of $\mathcal{A}$'s public coins $r$), Alice and Bob
+sample $(u^{(j)}, v^{(j)})_{j=1}^k \sim \Unif((\F_2^m \times \F_2^m)^k)$ and exchange $T_2$ and
+$T_1$ using $2km$ bits, so both parties obtain a sample $T \sim p(\cdot; x, y)$.
+\item Alice and Bob run $\mathcal{A}(x, y; r, T)$ using at most $s$ bits to compute $q_T(x, y, r)$.
+\item Fixing a threshold $\tau > 0$, they output ``full rank'' iff $q_T(x, y, r) \le \tau / N$.
+\end{enumerate}
+
+The total communication of $\mathcal{P}$ is $2km + s$ bits. We bound its worst-case error:
+\begin{itemize}
+\item \emph{Case $\rk_{\F_2}(A + B) = m$:} For each fixed $r$, the condition
+$\sum_{t \in \F_2^{2km}} q_t(x, y, r) \le 1$ implies strictly fewer than $N / \tau$ transcripts
+satisfy $q_t(x, y, r) > \tau / N$. Since $T$ is uniform on all $N$ transcripts and independent of
+$r$,
+\begin{equation}\label{eq:rank-err-full}
+\Prb_{T, r}\!\left[q_T > \frac{\tau}{N}\right] < \frac{N / \tau}{N} = \frac{1}{\tau}.
+\end{equation}
+\item \emph{Case $\rk_{\F_2}(A + B) = m - 1$:} For every $t \in \mathcal{S}(A, B)$,
+$p_t = 2^k / N$, so $q_t \le \tau / N \iff p_t / q_t \ge 2^k / \tau$ (including $q_t = 0$, where
+$p_t / q_t = +\infty$). By Markov's inequality applied to the nonnegative random variable
+$p_T / q_T$ and~\eqref{eq:uniform-singleton},
+\begin{equation}\label{eq:rank-err-def}
+\Prb_{T, r}\!\left[q_T \le \frac{\tau}{N}\right]
+= \Prb_{T, r}\!\left[\frac{p_T}{q_T} \ge \frac{2^k}{\tau}\right]
+\le \frac{\tau}{2^k}\,\E_r\!\left[\sum_{t \in \mathcal{S}(A, B)} p_t \cdot \frac{p_t}{q_t}\right]
+\le \frac{\beta \tau}{2^k}.
+\end{equation}
+\end{itemize}
+Taking $\tau := 3$ when $2^k > 9\beta$ gives error $< 1/3$ at rank $m$ and
+$\le 3\beta / 2^k < 1/3$ at rank $m - 1$ (and for $k = 4, \beta = 10/9$, taking $\tau := 4$ gives
+error $< 1/4$ at rank $m$ and $\le (40/9)/16 = 5/18 < 1/3$ at rank $m - 1$; for $k = 5, \beta = 2$,
+taking $\tau := 4$ gives error $\le 1/4$ on both cases). More generally, when $2^k > 4\beta$,
+choosing the balanced threshold $\tau^* := \sqrt{2^k / \beta}$ yields worst-case error at most
+$\sqrt{\beta / 2^k} < 1/2$. Because Lemma~\ref{lem:ss-rank} with $\F = \F_2$ and $r_0 = m - 1$
+permits error
+\begin{equation*}
+\frac{1}{2} - \frac{1}{4}\cdot 2^{-(m - 1)/3},
+\end{equation*}
+which already equals $3/8 = 0.375$ once $m \ge 4$ (and exceeds $0.3425 > 1/3$ for $m \ge 3$) and
+approaches $1/2$ as $m \to \infty$, the protocol clears Lemma~\ref{lem:ss-rank} for all
+$n \ge 2k^2 + 1$ whenever $2^k > 9\beta$ (where $m \ge k \ge 4$), for all $n \ge 33$ (where
+$m \ge 4$) in the high-error cases $(k, \beta) = (3, 10/9)$ ($\sqrt{5/36} < 3/8$) and
+$(k, \beta) = (4, 2)$ ($\sqrt{1/8} < 3/8$), and for all sufficiently large $n$ whenever
+$2^k > 4\beta$. Lemma~\ref{lem:ss-rank} therefore yields
+\begin{equation*}
+2km + s \ge c_0\bigl(1 + (m - 1)^2\bigr).
+\end{equation*}
+Since $m = \lfloor\sqrt{(n - 1)/2}\rfloor = \Theta(\sqrt{n})$, we have $2km = O(\sqrt{n})$ and
+$(m - 1)^2 = \Omega(n)$, forcing $s = \Omega(n)$.
+
+\emph{Proof of~(2):} Fix $d \ge 3$, $q = 2^d$, $n \ge 8d + 1$, and
+$m := \lfloor\sqrt{(n - 1)/(2d)}\rfloor$. Then $m \ge 2$, $2dm^2 + 1 \le n$, and
+$2dm \le \sqrt{2d(n - 1)} \le n$ (since $n \ge 8d + 1 > 2d$). Fixing a binary basis of $\F_q$ over
+$\F_2$, Alice and Bob encode $A, B \in \F_q^{m \times m}$ on disjoint $dm^2$-bit blocks of $x, y$
+with one shared $1$ at coordinate $2dm^2 + 1$, and read a single pair
+$(u, v) \in \F_q^m \times \F_q^m$ from the first $2dm$ bits of $Z$. Sending $(Bu + v, Au + v)$
+costs $c = 2dm = O(\sqrt{n})$ bits. By Lemma~\ref{lem:app-rank-unif}, $T$ is uniform on
+$q^{m + \rk_{\F_q}(A + B)}$ outcomes inside $\F_q^{2m}$ (size $N_q := q^{2m}$), giving a density
+jump of $q$ between rank $m$ and rank $m - 1$.
+
+Repeating the exact error analysis~\eqref{eq:rank-err-full}--\eqref{eq:rank-err-def} with $2^k$
+replaced by $q$ yields worst-case error $\le \max(1/\tau, \beta \tau / q)$, which is minimized at
+$\tau^* = \sqrt{q / \beta}$ with balanced error $\sqrt{\beta / q}$. At $\beta = 10/9$:
+\begin{itemize}
+\item for $q = 2$ ($\F_2$) and $q = 4$ ($\F_4$), $\sqrt{\beta/q}$ equals $\sqrt{5/9} > 0.745$ and
+$\sqrt{5/18} > 0.527$, both exceeding $1/2$;
+\item for $q = 8$ ($\F_8$, $d = 3$), $\sqrt{\beta/8} = \sqrt{5/36} = \sqrt{80/576} < \sqrt{81/576} = 3/8$,
+while Lemma~\ref{lem:ss-rank} permits error $\frac{1}{2} - \frac{1}{4}\cdot 8^{-(m-1)/3} \ge
+\frac{1}{2} - \frac{1}{4}\cdot 8^{-1/3} = 3/8$ for all $m \ge 2$, yielding
+$6m + s \ge c_0(1 + 3(m - 1)^2)$ and hence $s = \Omega(n)$;
+\item for standard bounded error $< 1/3$, one requires $\sqrt{\beta / q} < 1/3 \iff q > 9\beta = 10$,
+whose minimal power of $2$ is $q = 16$ ($\F_{16}$, $d = 4$), where $\tau = 4$ gives error
+$\le \max(1/4, 5/18) = 5/18 < 1/3$ for all $n \ge 33$, and Lemma~\ref{lem:ss-rank} yields
+$8m + s \ge c_0(1 + 4(m - 1)^2)$, forcing $s = \Omega(n)$.
+\end{itemize}
+\end{IEEEproof}
+
+\begin{remark}[Two-Sided $\chi^2$ Threshold Tightening to Single-Copy $\F_2$]\label{rem:two-sided-chi2}
+The proof of Theorem~\ref{thm:rank-barrier} uses only the subprobability constraint
+$\sum_t q_t \le 1$ on full-rank inputs and Markov's inequality on rank-$(m - 1)$ inputs.
+If one invokes~\eqref{eq:uniform-singleton} on \emph{both} rank cases for any $1 < \tau < q$,
+splitting $\sum_t p_t^2 / q_t$ across the decision event and its complement via Cauchy--Schwarz
+and Jensen yields the strictly tighter two-sided error bounds
+\begin{equation*}
+\Prb_{\rk = m}\!\left[q_T > \frac{\tau}{N}\right]
+\le \frac{\tau(\beta - 1)}{(\tau - 1)^2 + \tau^2(\beta - 1)},
+\qquad
+\Prb_{\rk = m - 1}\!\left[q_T \le \frac{\tau}{N}\right]
+\le \frac{q\tau(\beta - 1)}{(q - \tau)^2 + \tau^2(\beta - 1)}.
+\end{equation*}
+(Indeed, at rank $m$, setting $\gamma_r := \Prb_T[q_T > \tau/N \mid r]$ and
+$s_r := \sum_{q_t > \tau/N} q_t \ge \gamma_r \tau$ gives
+$\sum_t p_t^2/q_t \ge \gamma_r^2/s_r + (1 - \gamma_r)^2/(1 - s_r) \ge 1 + \frac{(\tau - 1)^2}{\tau}\frac{\gamma_r}{1 - \gamma_r \tau}$,
+which is convex in $\gamma_r \in [0, 1/\tau)$; the rank-$(m - 1)$ bound is analogous with
+$s_r \le \alpha_r \tau / q$.) At $\beta = 10/9$, this tightens the threshold test all the way down
+to \emph{single-copy $\F_2$} ($q = 2$, $\tau = 4/3$, error $\le \max(12/25, 6/13) = 12/25 = 0.48$,
+clearing Lemma~\ref{lem:ss-rank} for $m \ge 12$, i.e.\ $n \ge 289$) and \emph{$2$-copy $\F_2$ /
+single-copy $\F_4$} ($q = 4$, $\tau = 2$, error $\le \max(2/13, 1/5) = 1/5 < 1/3$). By contrast,
+at $\beta = 2$ no test can succeed for $q = 2$, because the constant estimator $q_t \equiv 1/N$
+($s = 0$) satisfies $\sum_t p_t^2/q_t \le 2$ on both rank $m$ and rank $m - 1$.
+\end{remark}
+
+\begin{remark}[Asymptotic Rank Budget Equivalence]\label{rem:f2-vs-f16}
+The $4$-copy $\F_2$ construction of Theorem~\ref{thm:rank-barrier}(1) doubles the matrix
+dimension relative to the single-copy $\F_{16}$ construction ($m_2 = \lfloor\sqrt{(n-1)/2}\rfloor
+\approx 2 m_{16}$), keeping the information-theoretic rank complexity
+$(m - 1)^2 \log_2 |\F| = (\frac{1}{2} - o(1)) n$ identical while remaining purely binary
+($\F_2$-linear) and generalizing cleanly to arbitrary $\beta \ge 1$ via $k = \lfloor\log_2(9\beta)\rfloor + 1$
+copies.
+\end{remark}
+
+\section{Quantitative Summary and Numerical Cross-Checks}\label{sec:numerics}
+
+Table~\ref{tab:error-thresholds} tabulates the exact and outward-rounded (rounded down) lower
+bounds on the $\chi^2$-divergence threshold $(1 - 2\varepsilon)^2$, the second-moment ratio
+threshold $1 + (1 - 2\varepsilon)^2$, and the log-exponential overlap threshold
+$\log_2(1 + (1 - 2\varepsilon)^2)$ across error rates $\varepsilon \in [0, 1/2)$ from
+Theorems~\ref{thm:collision-prediction}--\ref{thm:silent-output} and
+Corollary~\ref{cor:binary-linear}. Table~\ref{tab:sketch-comparison} summarizes the density jumps, one-sided balanced Markov error
+bounds $\sqrt{\beta / 2^k}$ (rounded up), and rational $\tau = 4$ worst-case errors for $k$-copy
+$\F_2$ and single-copy $\F_{2^d}$ sketches in Theorem~\ref{thm:rank-barrier}.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Exact and Outward-Rounded Thresholds of Theorems~\ref{thm:collision-prediction}--\ref{thm:silent-output} and Corollary~\ref{cor:binary-linear}}
+\label{tab:error-thresholds}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Error $\varepsilon$ & Exact $(1 - 2\varepsilon)^2$ & $\chi^2$ LB & Exact $1 + (1 - 2\varepsilon)^2$ & Ratio LB & $\log_2(1 + (1 - 2\varepsilon)^2)$ LB \\
+\midrule
+$0$ & $1$ & $1.0000$ & $2$ & $2.0000$ & $1.0000$ \\
+$1/20 = 0.05$ & $81/100$ & $0.8100$ & $181/100$ & $1.8100$ & $0.8559$ \\
+$1/10 = 0.10$ & $16/25$ & $0.6400$ & $41/25$ & $1.6400$ & $0.7136$ \\
+$1/6 \approx 0.167$ & $4/9$ & $0.4444$ & $13/9$ & $1.4444$ & $0.5305$ \\
+$1/4 = 0.25$ & $1/4$ & $0.2500$ & $5/4$ & $1.2500$ & $0.3219$ \\
+$1/3 \approx 0.333$ & $1/9$ & $0.1111$ & $10/9$ & $1.1111$ & $0.1520$ \\
+$2/5 = 0.40$ & $1/25$ & $0.0400$ & $26/25$ & $1.0400$ & $0.0565$ \\
+$9/20 = 0.45$ & $1/100$ & $0.0100$ & $101/100$ & $1.0100$ & $0.0143$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{One-Sided Markov Error Bounds for $k$-Copy $\F_2$ and Single-Copy $\F_{2^d}$ Rank-Testing Sketches (Theorem~\ref{thm:rank-barrier}; Errors Rounded Up)}
+\label{tab:sketch-comparison}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Sketch Family & Jump $2^k$ & Markov ($\beta = \frac{10}{9}$) & $\tau = 4$ ($\beta = \frac{10}{9}$) & Markov ($\beta = 2$) & One-Sided Regime Cleared \\
+\midrule
+$1$-copy $\F_2$ & $2$ & $0.7454$ & --- & $1.0000$ & None ($\ge 1/2$) \\
+$2$-copy $\F_2$ / $1$-copy $\F_4$ & $4$ & $0.5271$ & --- & $0.7072$ & None ($\ge 1/2$) \\
+$3$-copy $\F_2$ / $1$-copy $\F_8$ & $8$ & $0.3727$ & --- & $0.5000$ & High-err.\ ($\beta = \frac{10}{9}$) \\
+$4$-copy $\F_2$ / $1$-copy $\F_{16}$ & $16$ & $0.2636$ & $5/18 \le 0.2778$ & $0.3536$ & $< \frac{1}{3}$ ($\frac{10}{9}$); high-err.\ ($2$) \\
+$5$-copy $\F_2$ / $1$-copy $\F_{32}$ & $32$ & $0.1864$ & $1/4 = 0.2500$ & $0.2500$ & $< \frac{1}{3}$ (all $\beta \le 2$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Reproducible Numerical Verification and Formalization Status]\label{rem:verification}
+All key finite-dimensional identities and inequalities in this paper were cross-checked by
+reproducible numerical scripts archived with the supplementary verification materials: (i)~the
+tight $3/4$ algebraic product-shift inequality of Lemma~\ref{lem:app-shift} was checked over
+$10^6$ random exponential quadruples in $[0, \infty)^4$ and all $81$ corners in
+$\{0, 1, 100\}^4$ (achieving the exact ratio $1$ at $(a_0, a_1, b_0, b_1) = (1, 0, 1, 1)$), and
+the two-step Jensen inequality of Lemma~\ref{lem:app-jensen} was checked over $200$ random Beta
+distributions; (ii)~the sharpened $3\sqrt{2}\sqrt{|D|/n}$ corruption inequality of
+Lemma~\ref{lem:corruption} was checked by exact enumeration over all
+$(x, y) \in \{0, 1\}^n \times \{0, 1\}^n$ for $n = 5$ ($300$ random rectangles) and $n = 6$
+($500$ random rectangles and subsets $D$); (iii)~the binary linear exact
+identity~\eqref{eq:binary-linear-id} was verified across $15$ random pairs of $3 \times 6$
+matrices over $\F_2$; (iv)~exact uniformity of $(Au + v, Bu + v)$ on $2^{m + \rk(A+B)}$ outcomes
+was verified by exhaustive enumeration over $\F_2^3$ for both full-rank ($m = 3$) and
+rank-deficient ($m - 1 = 2$) pairs; and (v)~the two-sided $\chi^2$ threshold bounds of
+Remark~\ref{rem:two-sided-chi2} were verified across $3 \times 10^4$ random subprobability
+distributions. All proofs in Sections~\ref{sec:corruption}--\ref{sec:rank-barrier} and
+Appendices~\ref{app:shift-jensen}--\ref{app:rank-uniformity} are purely analytical;
+machine-checked Lean~4 formalization of these results is planned for a subsequent revision.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We introduced a weighted collision-versus-prediction framework for randomized three-player NOF
+set disjointness and mapped both its reach and its intrinsic limitations. On the positive side, a
+sharpened product-distribution rectangle corruption lemma (constant $3\sqrt{2}\sqrt{|D|/n}$)
+delivers linear $\Omega_{\varepsilon, \delta}(n)$ lower bounds whenever transcript probabilities
+admit a sublinear-cost two-party subprobability estimator with ratio below $1 + (1 - 2\varepsilon)^2$,
+which specializes cleanly to an unconditional conditional $\chi^2$-divergence lower bound for
+arbitrary interactive silent-output-player protocols and an exact $2^{\dim(U_x \cap V_y)}$
+subspace-overlap criterion for simultaneous binary linear protocols. On the barrier side,
+$\chi^2$ data processing rules out bypassing the ratio-$2$ threshold via majority amplification,
+and multi-copy $\F_2$ (as well as single-copy $\F_{2^d}$) linear sketches prove via finite-field
+matrix rank hardness that uniform subprobability estimation cannot be performed in $o(n)$ bits
+even for $O(\sqrt{n})$-bit simultaneous sketches.
+
+Three concrete open questions emerge naturally from this work:
+\begin{enumerate}
+\item \emph{Average-case versus worst-case estimation barrier:} Theorem~\ref{thm:rank-barrier}
+assumes the estimator bound~\eqref{eq:uniform-singleton} holds on \emph{every} singleton pair
+$|x \cap y| = 1$, whereas Theorem~\ref{thm:collision-prediction} requires only an average bound
+over $(X, Y) \sim \nu$. Does an $s = \Omega(n)$ estimation barrier persist under average-case
+guarantees on $\nu$?
+\item \emph{Sub-quadratic reweighting functionals:} The ratio $\sum_t p_t^2 / q_t$ corresponds to
+$\chi^2$-divergence (R\'enyi order $2$), which is sensitive to rare high-overlap subspaces
+(Remark~\ref{rem:exp-moment}). Can a Hellinger, KL, or information-complexity variant replace the
+reciprocal-density weight $1/h_t$ while preserving rectangle transfer via Lemma~\ref{lem:corruption}?
+\item \emph{Unrestricted randomized $k = 3$ exponent:} Closing the gap between
+$\Omega(\sqrt{n})$~\cite{Sherstov14} and $O(n)$ for unrestricted three-player randomized NOF
+protocols solving $\DISJ_{n, 3}$ remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Tight Algebraic Product-Shift and Two-Step Jensen Lemmas}\label{app:shift-jensen}
+
+\begin{lemma}[Tight Product-Shift Inequality]\label{lem:app-shift}
+For all $a_0, a_1, b_0, b_1 \ge 0$,
+\begin{equation}\label{eq:app-shift}
+a_1 b_1 \ge \frac{2a_0 b_0 + a_1 b_0 + a_0 b_1}{4}
+- \frac{3}{4}\bigl(|a_1 - a_0|\,b_0 + a_0\,|b_1 - b_0|\bigr).
+\end{equation}
+Moreover, the constant $3/4$ is tight, with equality attained at $(a_0, a_1, b_0, b_1) = (1, 0, 1, 1)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $\Delta_a := a_1 - a_0$ and $\Delta_b := b_1 - b_0$. Expanding $a_1 = a_0 + \Delta_a$ and
+$b_1 = b_0 + \Delta_b$, the deficit between the averaged term and $a_1 b_1$ is
+\begin{align*}
+E &:= \frac{2a_0 b_0 + (a_0 + \Delta_a)b_0 + a_0(b_0 + \Delta_b)}{4} - (a_0 + \Delta_a)(b_0 + \Delta_b) \\
+&= -\frac{3}{4}\bigl(\Delta_a b_0 + a_0 \Delta_b\bigr) - \Delta_a \Delta_b.
+\end{align*}
+We verify $E \le \frac{3}{4}(|\Delta_a| b_0 + a_0 |\Delta_b|)$ across all four sign cases of
+$(\Delta_a, \Delta_b)$:
+\begin{itemize}
+\item \emph{Case~1 ($\Delta_a \ge 0, \Delta_b \ge 0$):} Every term in $E$ is nonpositive, so
+$E \le 0 \le \frac{3}{4}(|\Delta_a| b_0 + a_0 |\Delta_b|)$.
+\item \emph{Case~2 ($\Delta_a \le 0, \Delta_b \le 0$):} Here $-\Delta_a = |\Delta_a|$,
+$-\Delta_b = |\Delta_b|$, and $-\Delta_a \Delta_b = -|\Delta_a||\Delta_b| \le 0$, so
+$E = \frac{3}{4}(|\Delta_a| b_0 + a_0 |\Delta_b|) - |\Delta_a||\Delta_b| \le \frac{3}{4}(|\Delta_a| b_0 + a_0 |\Delta_b|)$.
+\item \emph{Case~3 ($\Delta_a > 0, \Delta_b < 0$):} Because $b_1 \ge 0$, we have
+$|\Delta_b| = b_0 - b_1 \le b_0$, hence $|\Delta_b| - \frac{3}{4} b_0 \le \frac{1}{4} b_0 \le \frac{3}{4} b_0$.
+Therefore,
+\begin{equation*}
+E = \frac{3}{4} a_0 |\Delta_b| + \Delta_a\!\left(|\Delta_b| - \frac{3}{4} b_0\right)
+\le \frac{3}{4} a_0 |\Delta_b| + \frac{1}{4} \Delta_a b_0
+\le \frac{3}{4}\bigl(|\Delta_a| b_0 + a_0 |\Delta_b|\bigr).
+\end{equation*}
+\item \emph{Case~4 ($\Delta_a < 0, \Delta_b > 0$):} By symmetry, $a_1 \ge 0$ gives
+$|\Delta_a| = a_0 - a_1 \le a_0$, so
+\begin{equation*}
+E = \frac{3}{4}|\Delta_a| b_0 + \Delta_b\!\left(|\Delta_a| - \frac{3}{4} a_0\right)
+\le \frac{3}{4}|\Delta_a| b_0 + \frac{1}{4} a_0 \Delta_b
+\le \frac{3}{4}\bigl(|\Delta_a| b_0 + a_0 |\Delta_b|\bigr).
+\end{equation*}
+\end{itemize}
+At $(a_0, a_1, b_0, b_1) = (1, 0, 1, 1)$, we have $E = 3/4$ and $|a_1 - a_0|b_0 + a_0|b_1 - b_0| = 1$,
+establishing tightness.
+\end{IEEEproof}
+
+\begin{lemma}[Two-Step Jensen Inequality]\label{lem:app-jensen}
+Let $Z$ be a random variable taking values in $[0, 1]$ with $R := \E[Z] > 0$. Under the
+conventions $0\ln(1/0) := 0$ and $0\sqrt{\ln(1/0)} := 0$,
+\begin{equation}\label{eq:app-jensen}
+\E\!\left[Z\sqrt{\ln(1/Z)}\right] \le R\sqrt{\ln(1/R)}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+If $R = 1$, then $Z = 1$ almost surely and both sides of~\eqref{eq:app-jensen} vanish. For any
+$R \in (0, 1]$, define the tilted probability measure $\widetilde{\Prb}$ on the positive event
+$\{Z > 0\}$ by $\mathrm{d}\widetilde{\Prb} := (Z / R)\,\mathrm{d}\Prb$ (since
+$\E[Z\,\1\{Z > 0\}] = R > 0$). Applying Jensen's inequality to the concave function
+$u \mapsto \sqrt{u}$ on $[0, \infty)$ under $\widetilde{\Prb}$ gives
+\begin{equation*}
+\E\!\left[Z\sqrt{\ln(1/Z)}\right]
+= R\,\widetilde{\E}\!\left[\sqrt{\ln(1/Z)}\right]
+\le R\sqrt{\widetilde{\E}\!\left[\ln(1/Z)\right]}
+= R\sqrt{\frac{1}{R}\,\E\!\left[Z\ln(1/Z)\right]}.
+\end{equation*}
+Next, the function $\phi(z) := -z\ln z$ on $[0, 1]$ (with $\phi(0) := 0$) is continuous on
+$[0, 1]$ and strictly concave on $(0, 1)$ since $\phi''(z) = -1/z < 0$. By Jensen's inequality
+under $\Prb$,
+\begin{equation*}
+\E\!\left[Z\ln(1/Z)\right] = \E[\phi(Z)] \le \phi(\E[Z]) = R\ln(1/R).
+\end{equation*}
+Substituting this into the preceding display yields~\eqref{eq:app-jensen}.
+\end{IEEEproof}
+
+\section{Uniformity of Characteristic-Two Rank Sketches}\label{app:rank-uniformity}
+
+\begin{lemma}[Characteristic-Two Rank Sketch Distribution]\label{lem:app-rank-unif}
+Let $\F_q$ be a finite field of characteristic $2$ (i.e., $q = 2^d$ for some $d \ge 1$), let
+$m \ge 1$, and let $A, B \in \F_q^{m \times m}$ be arbitrary matrices. If
+$(u, v) \sim \Unif(\F_q^m \times \F_q^m)$, then the pair $(Au + v, Bu + v) \in \F_q^m \times \F_q^m$
+is uniformly distributed on a linear subspace of cardinality $q^{m + \rk_{\F_q}(A + B)}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Define the linear map $\Phi : \F_q^m \times \F_q^m \to \F_q^m \times \F_q^m$ by
+$\Phi(w_1, w_2) := (w_1, w_1 + w_2)$. Because $\operatorname{char}(\F_q) = 2$, we have
+$\Phi(\Phi(w_1, w_2)) = (w_1, 2w_1 + w_2) = (w_1, w_2)$, so $\Phi$ is a linear bijection.
+Moreover,
+\begin{equation*}
+\Phi(Au + v, Bu + v) = \bigl(Au + v,\; (A + B)u\bigr).
+\end{equation*}
+For every fixed $u \in \F_q^m$, as $v$ varies uniformly over $\F_q^m$, the first component
+$w_1 = Au + v$ is uniformly distributed on $\F_q^m$ and independent of $u$, hence independent of
+$w_2 = (A + B)u$. Meanwhile, as $u$ varies uniformly over $\F_q^m$, the linear image
+$w_2 = (A + B)u$ is uniformly distributed on $\ImOp(A + B)$, a subspace of $\F_q^m$ of
+cardinality $q^{\rk_{\F_q}(A + B)}$. Thus $(w_1, w_2)$ is uniform on the product subspace
+$\F_q^m \times \ImOp(A + B)$ of cardinality $q^{m + \rk_{\F_q}(A + B)}$. Applying the linear
+bijection $\Phi^{-1} = \Phi$ preserves uniformity and subspace cardinality, completing the proof.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The results in this draft were
+checked by independent analytical audit and reproducible finite-dimensional numerical verification;
+machine-checked Lean~4 formalization is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
