@@ -21,6 +21,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PositiveSpectrum
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonBias
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1394,6 +1395,138 @@ theorem entropyApproximationConstant_tendsto_uniform :
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with a ha
     exact (entropyApproximationConstant_le_uniform ha).trans_lt hv
 
+private theorem entropyBiasKernel_intervalIntegrable {a b : ℝ} {y : ℝ≥0}
+    (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
+    IntervalIntegrable (fun t => (besselKernel t y-1+t*(y : ℝ))/t^2) volume a b := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
+  have hi : IntegrableOn (fun t => entropyKernelIntegrand t y) (Set.Ioc a b) :=
+    (entropyKernelIntegrand_integrable y.coe_nonneg).mono_set (fun t ht => ha.trans_lt ht.1)
+  apply hi.congr_fun _ measurableSet_Ioc
+  intro t ht
+  simp only [entropyKernelIntegrand, ht.2.trans hb, ite_true]
+
+private theorem entropyBias_invSq_integral {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) :
+    (∫ t in q..(1 : ℝ), (t^2)⁻¹) = 1/q-1 := by
+  have h0 : (0 : ℝ) ∉ Set.uIcc q 1 := by
+    rw [Set.uIcc_of_le hq1]
+    exact fun h => hq.not_ge h.1
+  have h := integral_zpow (a := q) (b := 1) (n := -2) (Or.inr ⟨by norm_num, h0⟩)
+  norm_num [zpow_neg] at h
+  rw [h, one_div]
+  ring
+
+private theorem entropyBias_cutoff_integral {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) (y : ℝ≥0) :
+    (∫ x in q..(1 : ℝ), (besselKernel x y-1+x*(y : ℝ))/x^2) =
+      (∫ x in q..(1 : ℝ), besselKernel x y*(x^2)⁻¹) - (1/q-1) +
+        (y : ℝ)*Real.log (1/q) := by
+  have h0 (x : ℝ) (hx : x ∈ Set.uIcc q 1) : x ≠ 0 := by
+    rw [Set.uIcc_of_le hq1] at hx
+    exact (hq.trans_le hx.1).ne'
+  have h0' : (0 : ℝ) ∉ Set.uIcc q 1 := fun h => h0 0 h rfl
+  have hc : ContinuousOn (fun x : ℝ => x⁻¹) (Set.uIcc q 1) :=
+    continuousOn_inv₀.mono h0
+  have h2 : ContinuousOn (fun x : ℝ => (x^2)⁻¹) (Set.uIcc q 1) := by
+    have h : ContinuousOn (fun x : ℝ => x⁻¹^2) (Set.uIcc q 1) := hc.pow 2
+    simpa only [inv_pow] using h
+  have hB : ContinuousOn (fun x : ℝ => besselKernel x (y : ℝ)) (Set.uIcc q 1) :=
+    (besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).continuousOn
+  have he :
+      (∫ x in q..(1 : ℝ), (besselKernel x y-1+x*(y : ℝ))/x^2) =
+        ∫ x in q..(1 : ℝ), besselKernel x y*(x^2)⁻¹ - (x^2)⁻¹ + (y : ℝ)*x⁻¹ := by
+    apply intervalIntegral.integral_congr
+    intro x hx
+    field_simp [h0 x hx] <;> ring
+  have hJ : IntervalIntegrable (fun x => besselKernel x y*(x^2)⁻¹) volume q 1 :=
+    (hB.mul h2).intervalIntegrable
+  have hsub : IntervalIntegrable (fun x => besselKernel x y*(x^2)⁻¹ - (x^2)⁻¹) volume q 1 :=
+    hJ.sub h2.intervalIntegrable
+  have hmul : IntervalIntegrable (fun x => (y : ℝ)*x⁻¹) volume q 1 :=
+    hc.intervalIntegrable.const_mul _
+  rw [he, intervalIntegral.integral_add hsub hmul,
+    intervalIntegral.integral_sub hJ h2.intervalIntegrable, entropyBias_invSq_integral hq hq1,
+    intervalIntegral.integral_const_mul, integral_inv h0']
+
+/-- The paper's exact pointwise Poisson bias, with the entropy target and
+the residual integral above the estimator cutoff. -/
+theorem laguerreEntropyEstimator_poisson_bias {J : Type*} (terms : Finset J)
+    {L q : ℝ} (b t : J → ℝ) (hL : 0 < L) (hq : 0 < q) (hq1 : q ≤ 1)
+    (hfreq : ∀ j ∈ terms, 0 ≤ t j) (y : ℝ≥0) :
+    let r : ℝ≥0 := ⟨(y : ℝ)/L, div_nonneg y.coe_nonneg hL.le⟩
+    (y : ℝ)*Real.log y -
+      (∫ k, laguerreEntropyEstimator terms L q entropyKernelConstant b t k ∂ProbabilityTheory.poissonMeasure r) =
+    entropyTarget y - (∑ j ∈ terms, b j * besselKernel (t j) y) +
+      ∫ x in q..(1 : ℝ), besselKernel x y*(x^2)⁻¹ := by
+  intro r
+  let F (x : ℝ) := (besselKernel x y-1+x*(y : ℝ))/x^2
+  have hsplit : (∫ x in (0 : ℝ)..q, F x) + (∫ x in q..(1 : ℝ), F x) =
+      ∫ x in (0 : ℝ)..1, F x :=
+    intervalIntegral.integral_add_adjacent_intervals
+      (entropyBiasKernel_intervalIntegrable le_rfl hq.le hq1)
+      (entropyBiasKernel_intervalIntegrable hq.le hq1 le_rfl)
+  have hexpect := laguerreEntropyEstimator_poisson_expectation terms b t hL hq.le hfreq y
+    (c := entropyKernelConstant)
+  change (∫ k, laguerreEntropyEstimator terms L q entropyKernelConstant b t k ∂ProbabilityTheory.poissonMeasure r) =
+    (∫ x in (0 : ℝ)..q, F x) - 1/q + (y : ℝ)*(Real.log (1/q)-entropyKernelConstant) +
+      ∑ j ∈ terms, b j * besselKernel (t j) y at hexpect
+  have hkernel := bessel_entropy_kernel_split y.coe_nonneg
+  change (y : ℝ)*Real.log y+entropyKernelConstant*(y : ℝ) =
+    (∫ x in (0 : ℝ)..1, F x)+entropyTarget y-1 at hkernel
+  have hcut := entropyBias_cutoff_integral hq hq1 y
+  change (∫ x in q..(1 : ℝ), F x) = _ at hcut
+  rw [hexpect]
+  rw [← hsplit, hcut] at hkernel
+  nlinarith
+
+private theorem entropyBias_cutoff_tail_abs_le {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1) (y : ℝ≥0) :
+    |∫ x in q..(1 : ℝ), besselKernel x y*(x^2)⁻¹| ≤ 1/q-1 := by
+  have h0 (x : ℝ) (hx : x ∈ Set.uIcc q 1) : x ≠ 0 := by
+    rw [Set.uIcc_of_le hq1] at hx
+    exact (hq.trans_le hx.1).ne'
+  have h2 : ContinuousOn (fun x : ℝ => (x^2)⁻¹) (Set.uIcc q 1) := by
+    have h : ContinuousOn (fun x : ℝ => x⁻¹^2) (Set.uIcc q 1) := (continuousOn_inv₀.mono h0).pow 2
+    simpa only [inv_pow] using h
+  have hB : ContinuousOn (fun x : ℝ => besselKernel x (y : ℝ)) (Set.uIcc q 1) :=
+    (besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).continuousOn
+  refine (intervalIntegral.abs_integral_le_integral_abs hq1).trans ?_
+  rw [← entropyBias_invSq_integral hq hq1]
+  apply intervalIntegral.integral_mono_on hq1 ((hB.mul h2).intervalIntegrable.abs) h2.intervalIntegrable
+  intro x _
+  change |besselKernel x y * (x^2)⁻¹| ≤ (x^2)⁻¹
+  rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (x^2)⁻¹)]
+  exact mul_le_of_le_one_left (by positivity) (besselKernel_abs_le_one x y)
+
+/-- The empirical normalized Poisson bias is bounded by the actual
+moment norm at the empirical first moment and the printed cutoff error. -/
+theorem laguerreEntropyEstimator_normalized_poisson_bias_bound {J : Type*} (terms : Finset J)
+    {S : ℕ} (hS : 0 < S) (y : Fin S → ℝ≥0) {L q : ℝ} (b t : J → ℝ)
+    (hL : 0 < L) (hq : 0 < q) (hq1 : q ≤ 1) (hfreq : ∀ j ∈ terms, 0 ≤ t j)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (hg : ∀ u : ℝ≥0, g u = ∑ j ∈ terms, b j * besselKernel (t j) u) :
+    |(∑ i : Fin S, ((y i : ℝ)*Real.log (y i) -
+      ∫ k, laguerreEntropyEstimator terms L q entropyKernelConstant b t k
+        ∂ProbabilityTheory.poissonMeasure ⟨(y i : ℝ)/L, div_nonneg (y i).coe_nonneg hL.le⟩))/(S : ℝ)| ≤
+      momentNorm ((∑ i : Fin S, (y i : ℝ))/(S : ℝ)) (entropyTarget_c0-g) + (1/q-1) := by
+  let F (i : Fin S) := (y i : ℝ)*Real.log (y i) -
+    ∫ k, laguerreEntropyEstimator terms L q entropyKernelConstant b t k
+      ∂ProbabilityTheory.poissonMeasure ⟨(y i : ℝ)/L, div_nonneg (y i).coe_nonneg hL.le⟩
+  let G := entropyTarget_c0-g
+  have hpos : 0 < (S : ℝ) := by exact_mod_cast hS
+  have hF (i : Fin S) : |F i| ≤ |G (y i)| + (1/q-1) := by
+    dsimp only [F]
+    rw [laguerreEntropyEstimator_poisson_bias terms b t hL hq hq1 hfreq (y i), ← hg]
+    exact (abs_add_le _ _).trans (add_le_add le_rfl (entropyBias_cutoff_tail_abs_le hq hq1 (y i)))
+  change |(∑ i, F i)/(S : ℝ)| ≤ _
+  rw [abs_div, abs_of_pos hpos]
+  calc
+    _ ≤ (∑ i, |F i|)/(S : ℝ) :=
+      div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) hpos.le
+    _ ≤ (∑ i : Fin S, (|G (y i)|+(1/q-1)))/(S : ℝ) :=
+      div_le_div_of_nonneg_right (Finset.sum_le_sum (fun i _ => hF i)) hpos.le
+    _ = (∑ i : Fin S, |G (y i)|)/(S : ℝ) + (1/q-1) := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp [hpos.ne']
+    _ ≤ _ := add_le_add (entropyEmpirical_abs_average_le_momentNorm hS y G) le_rfl
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -1437,6 +1570,8 @@ run_cmd do
       ``laguerrePoisson_unbiased, ``szegoLaguerreBound, ``ordinaryLaguerre_abs_le_exp,
       ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
       ``laguerreEntropyEstimator_normalized_variance, ``witness_poissonMixture_discrepancy,
+      ``laguerreEntropyEstimator_poisson_expectation, ``laguerreEntropyEstimator_poisson_bias,
+      ``entropyEmpirical_abs_average_le_momentNorm, ``laguerreEntropyEstimator_normalized_poisson_bias_bound,
       ``mixedPoissonMass_discrepancy_tail_log, ``mixedPoissonMass_negPrior_denominator,
       ``mixedPoissonMass_chiSquare_asymptotic, ``entropyWitnessPriors_product_tv_tendsto] do
     let axioms ← Lean.collectAxioms result
