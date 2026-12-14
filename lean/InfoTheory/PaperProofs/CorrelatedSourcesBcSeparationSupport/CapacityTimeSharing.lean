@@ -333,6 +333,212 @@ theorem commonPrivateCapacity_timeSharing {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : 
     rintro _ ⟨⟨u,v⟩,⟨hu,hv⟩,rfl⟩
     exact timeSharing_mem_closure ⟨h₀,h₁⟩ hu hv) isClosed_closure) (mem_closure_image hf.continuousAt hpair)
 
+private theorem messageCount_mono (n : ℕ) {r s : ℝ} (h : r ≤ s) : messageCount n r ≤ messageCount n s := by
+  unfold messageCount
+  exact max_le_max_left 1 (Nat.floor_mono (Real.rpow_le_rpow_of_exponent_le (by norm_num)
+    (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg n))))
+
+private theorem achievable_downward {r s : Rates} (hr : IsCommonPrivateAchievable W r)
+    (hs : ∀ j, 0 ≤ s j) (hle : s ≤ r) : IsCommonPrivateAchievable W s := by
+  refine ⟨hs, fun ε hε => ?_⟩
+  obtain ⟨N, hN⟩ := hr.2 ε hε
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨C, hC⟩ := hN n hn
+  obtain ⟨D, hD⟩ := exists_commonPrivate_restriction C (messageCount_mono n (hle 0))
+    (messageCount_mono n (hle 1)) (messageCount_mono n (hle 2))
+  exact ⟨D, hD.trans hC⟩
+
+/-- The operational region is downward closed among nonnegative triples. -/
+theorem commonPrivateCapacity_downward {r s : Rates} (hr : r ∈ commonPrivateCapacity W)
+    (hs : ∀ j, 0 ≤ s j) (hle : s ≤ r) : s ∈ commonPrivateCapacity W := by
+  let f (a : Rates) : Rates := fun j => min (s j) (a j)
+  have hf : Continuous f := continuous_pi fun j => continuous_const.min (continuous_apply j)
+  have hir : f r = s := by funext j; exact min_eq_left (hle j)
+  let A := {a : Rates | IsCommonPrivateAchievable W a}
+  have h : f '' A ⊆ commonPrivateCapacity W := by
+    rintro _ ⟨a,ha,rfl⟩
+    exact subset_closure (achievable_downward ha (fun i => le_min (hs i) (ha.1 i))
+      (fun i => min_le_right _ _))
+  rw [← hir]
+  exact closure_minimal h isClosed_closure (mem_closure_image hf.continuousAt hr)
+
+private def splitMessages (A B C M N : ℕ) : Messages A (B*M) (C*N) ≃ Messages (A*B*C) M N where
+  toFun m :=
+    let x := finProdFinEquiv.symm m.2.1
+    let y := finProdFinEquiv.symm m.2.2
+    (finProdFinEquiv (finProdFinEquiv (m.1,x.1),y.1),x.2,y.2)
+  invFun m :=
+    let z := finProdFinEquiv.symm m.1
+    let ab := finProdFinEquiv.symm z.1
+    (ab.1,finProdFinEquiv (ab.2,m.2.1),finProdFinEquiv (z.2,m.2.2))
+  left_inv m := by
+    simp only [Equiv.symm_apply_apply]
+    exact Prod.ext rfl (Prod.ext (finProdFinEquiv.apply_symm_apply _) (finProdFinEquiv.apply_symm_apply _))
+  right_inv m := by
+    simp only [Equiv.symm_apply_apply]
+    refine Prod.ext ?_ (Prod.ext rfl rfl)
+    let z : Fin (A*B) × Fin C := finProdFinEquiv.symm m.1
+    change finProdFinEquiv (finProdFinEquiv (finProdFinEquiv.symm z.1),z.2) = m.1
+    rw [Equiv.apply_symm_apply]
+    exact finProdFinEquiv.apply_symm_apply m.1
+
+private def CommonPrivateCode.splitCommon {n A B C M N : ℕ}
+    (E : CommonPrivateCode W n (A*B*C) M N) : CommonPrivateCode W n A (B*M) (C*N) where
+  encode m := E.encode (splitMessages A B C M N m)
+  decode₁ y :=
+    let d := E.decode₁ y
+    let ab := finProdFinEquiv.symm (finProdFinEquiv.symm d.1).1
+    (ab.1,finProdFinEquiv (ab.2,d.2))
+  decode₂ y :=
+    let d := E.decode₂ y
+    let z := finProdFinEquiv.symm d.1
+    (finProdFinEquiv.symm z.1 |>.1,finProdFinEquiv (z.2,d.2))
+
+private theorem splitCommon_error_le {n A B C M N : ℕ}
+    (E : CommonPrivateCode W n (A*B*C) M N) (m : Messages A (B*M) (C*N)) :
+    E.splitCommon.errorAt m ≤ E.errorAt (splitMessages A B C M N m) := by
+  unfold CommonPrivateCode.errorAt
+  apply Finset.sum_le_sum
+  intro y _
+  let z := splitMessages A B C M N m
+  let good := E.decode₁ (fun i => (y i).1) = (z.1,z.2.1) ∧
+    E.decode₂ (fun i => (y i).2) = (z.1,z.2.2)
+  let good' := E.splitCommon.decode₁ (fun i => (y i).1) = (m.1,m.2.1) ∧
+    E.splitCommon.decode₂ (fun i => (y i).2) = (m.1,m.2.2)
+  let p := (W.power n).trans (E.encode z) y
+  change (if good' then 0 else p) ≤ (if good then 0 else p)
+  by_cases h : good
+  · have h' : good' := by
+      dsimp only [good',CommonPrivateCode.splitCommon]
+      rw [h.1,h.2]
+      dsimp only [z,splitMessages,Equiv.coe_fn_mk]
+      simp only [Equiv.symm_apply_apply, Prod.mk.injEq, true_and]
+      exact ⟨finProdFinEquiv.apply_symm_apply m.2.1,finProdFinEquiv.apply_symm_apply m.2.2⟩
+    simp [h,h']
+  · rw [ite_eq_right h]
+    have hp : 0 ≤ p := (W.power n).nonneg _ _
+    exact (ite_le_sup 0 p good').trans_eq (sup_eq_right.mpr hp)
+
+private theorem splitCommon_averageError_le {n A B C M N : ℕ}
+    (E : CommonPrivateCode W n (A*B*C) M N) : E.splitCommon.averageError ≤ E.averageError := by
+  unfold CommonPrivateCode.averageError
+  rw [show A*(B*M)*(C*N) = (A*B*C)*M*N by ac_rfl, ← (splitMessages A B C M N).sum_comp E.errorAt]
+  exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun m _ => splitCommon_error_le E m) (by positivity)
+
+private theorem messageCount_product_le (n : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    messageCount n a * messageCount n b ≤ messageCount n (a+b) := by
+  apply le_trans _ (le_max_right _ _)
+  apply Nat.le_floor
+  push_cast
+  rw [mul_add, Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+  exact mul_le_mul (messageCount_bounds n ha).2 (messageCount_bounds n hb).2 (by positivity) (by positivity)
+
+private theorem messageCount_split_eventual {δ a b : ℝ} (hδ : δ ∈ Set.Ioo (0 : ℝ) 1)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    ∀ᶠ n : ℕ in atTop, messageCount n ((1-δ)*(a+b)) ≤ messageCount n a * messageCount n b := by
+  by_cases h : a+b = 0
+  · refine Eventually.of_forall fun n => ?_
+    rw [h,mul_zero,messageCount_zero]
+    exact Nat.mul_pos (NeZero.pos _) (NeZero.pos _)
+  have hab : 0 < a+b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm h)
+  have hd : 0 < δ*(a+b) := mul_pos hδ.1 hab
+  obtain ⟨K,hK⟩ := exists_nat_ge (2/(δ*(a+b)))
+  filter_upwards [eventually_ge_atTop K] with n hn
+  have h := (div_le_iff₀ hd).mp (hK.trans (show (K : ℝ) ≤ n by exact_mod_cast hn))
+  have hs : (n : ℝ)*((1-δ)*(a+b))+2 ≤ (n : ℝ)*a+(n : ℝ)*b := by nlinarith only [h]
+  have hp := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num) hs
+  rw [Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_add (by norm_num : (0 : ℝ) < 2)] at hp
+  norm_num1 at hp
+  have hpow : (2 : ℝ)^((n : ℝ)*((1-δ)*(a+b))) ≤
+      ((2 : ℝ)^((n : ℝ)*a)/2) * ((2 : ℝ)^((n : ℝ)*b)/2) := by linarith only [hp]
+  exact_mod_cast ((messageCount_bounds n (mul_nonneg (sub_nonneg.mpr hδ.2.le) hab.le)).2.trans
+    (hpow.trans (mul_le_mul (messageCount_bounds n ha).1 (messageCount_bounds n hb).1 (by positivity) (by positivity))))
+
+private noncomputable def splitRates (α β γ : ℝ) (r : Rates) : Rates :=
+  rates (α*r 0) (β*r 0+r 1) (γ*r 0+r 2)
+
+private theorem achievable_split_scaled {α β γ δ : ℝ} (ha : 0 ≤ α) (hb : 0 ≤ β) (hc : 0 ≤ γ)
+    (hfrac : α+β+γ = 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) {r : Rates} (hr : IsCommonPrivateAchievable W r) :
+    IsCommonPrivateAchievable W ((1-δ) • splitRates α β γ r) := by
+  have h₀ := mul_nonneg ha (hr.1 0)
+  have h₁ := mul_nonneg hb (hr.1 0)
+  have h₂ := mul_nonneg hc (hr.1 0)
+  have hδ₀ : 0 ≤ 1-δ := sub_nonneg.mpr hδ.2.le
+  refine ⟨?_,?_⟩
+  · intro j
+    fin_cases j
+    · exact mul_nonneg hδ₀ h₀
+    · exact mul_nonneg hδ₀ (add_nonneg h₁ (hr.1 1))
+    · exact mul_nonneg hδ₀ (add_nonneg h₂ (hr.1 2))
+  intro ε he
+  obtain ⟨N,hN⟩ := hr.2 ε he
+  apply eventually_atTop.mp
+  filter_upwards [eventually_ge_atTop N,messageCount_split_eventual hδ h₁ (hr.1 1),
+    messageCount_split_eventual hδ h₂ (hr.1 2)] with n hn hnc₁ hnc₂
+  obtain ⟨E,hE⟩ := hN n hn
+  have he₀ : (α*r 0+β*r 0)+γ*r 0 = r 0 := by
+    linear_combination r 0 * hfrac
+  have hcomm : messageCount n (α*r 0)*messageCount n (β*r 0)*messageCount n (γ*r 0) ≤ messageCount n (r 0) := by
+    exact (Nat.mul_le_mul_right _ (messageCount_product_le n h₀ h₁)).trans
+      ((messageCount_product_le n (add_nonneg h₀ h₁) h₂).trans_eq (congrArg (messageCount n) he₀))
+  have (a b : ℕ) (x y : ℝ) : NeZero (messageCount a x * messageCount b y) :=
+    ⟨Nat.mul_ne_zero (NeZero.ne _) (NeZero.ne _)⟩
+  have : NeZero (messageCount n (α*r 0)*messageCount n (β*r 0)*messageCount n (γ*r 0)) :=
+    ⟨Nat.mul_ne_zero (NeZero.ne _) (NeZero.ne _)⟩
+  obtain ⟨E',hE'⟩ := exists_commonPrivate_restriction E hcomm le_rfl le_rfl
+  have hNC : messageCount n ((1-δ)*(α*r 0)) ≤ messageCount n (α*r 0) :=
+    messageCount_mono n (mul_le_of_le_one_left h₀ (by linarith [hδ.1]))
+  obtain ⟨D,hD⟩ := exists_commonPrivate_restriction E'.splitCommon hNC hnc₁ hnc₂
+  exact ⟨D,hD.trans ((splitCommon_averageError_le E').trans (hE'.trans hE))⟩
+
+private theorem splitRates_mem_closure {α β γ : ℝ} (ha : 0 ≤ α) (hb : 0 ≤ β) (hc : 0 ≤ γ)
+    (hfrac : α+β+γ = 1) {r : Rates} (hr : IsCommonPrivateAchievable W r) :
+    splitRates α β γ r ∈ commonPrivateCapacity W := by
+  let δ (n : ℕ) := (1 : ℝ)/(n+2 : ℕ)
+  have hδ : Tendsto δ atTop (𝓝 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat 1).comp (tendsto_add_atTop_nat 2)
+  have hδ' (n : ℕ) : δ n ∈ Set.Ioo (0 : ℝ) 1 := by
+    have hn : (1 : ℝ) < (n+2 : ℕ) := by exact_mod_cast (show 1 < n+2 by omega)
+    exact ⟨by dsimp [δ]; positivity, (div_lt_one (by linarith)).mpr hn⟩
+  have ha' : Tendsto (fun n => 1-δ n) atTop (𝓝 (1 : ℝ)) := by
+    simpa only [sub_zero] using tendsto_const_nhds.sub hδ
+  have hlim : Tendsto (fun n => (1-δ n) • splitRates α β γ r) atTop (𝓝 (splitRates α β γ r)) := by
+    simpa only [one_smul] using ha'.smul (tendsto_const_nhds (x := splitRates α β γ r))
+  exact isClosed_closure.mem_of_tendsto hlim (Eventually.of_forall fun n =>
+    subset_closure (achievable_split_scaled ha hb hc hfrac (hδ' n) hr))
+
+/-- Transfer a common-message portion to each private stream. The encoder
+packs the three portions into the old common message and each receiver retains
+its own portion and its old private message. -/
+theorem commonPrivateCapacity_rateSplit {r₀ r₁ r₂ s₁ s₂ : ℝ}
+    (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂) (h : s₁+s₂ ≤ r₀) (hr : rates r₀ r₁ r₂ ∈ commonPrivateCapacity W) :
+    rates (r₀-s₁-s₂) (s₁+r₁) (s₂+r₂) ∈ commonPrivateCapacity W := by
+  rcases eq_or_lt_of_le (show 0 ≤ r₀ by linarith) with h₀ | h₀
+  · have hs₁' : s₁ = 0 := by linarith
+    have hs₂' : s₂ = 0 := by linarith
+    simpa [hs₁',hs₂'] using hr
+  let α := (r₀-s₁-s₂)/r₀
+  let β := s₁/r₀
+  let γ := s₂/r₀
+  have ha : 0 ≤ α := div_nonneg (by linarith) h₀.le
+  have hb : 0 ≤ β := div_nonneg hs₁ h₀.le
+  have hc : 0 ≤ γ := div_nonneg hs₂ h₀.le
+  have hfrac : α+β+γ = 1 := by dsimp [α,β,γ]; field_simp; ring
+  let f := splitRates α β γ
+  have hf : Continuous f := by
+    apply continuous_pi
+    intro j
+    fin_cases j <;> dsimp [f,splitRates,rates] <;> fun_prop
+  have he : f (rates r₀ r₁ r₂) = rates (r₀-s₁-s₂) (s₁+r₁) (s₂+r₂) := by
+    funext j
+    fin_cases j <;> simp [f,splitRates,rates,α,β,γ,h₀.ne']
+  let A := {a : Rates | IsCommonPrivateAchievable W a}
+  have hi : f '' A ⊆ commonPrivateCapacity W := by
+    rintro _ ⟨r,hr,rfl⟩
+    exact splitRates_mem_closure ha hb hc hfrac hr
+  rw [← he]
+  exact closure_minimal hi isClosed_closure (mem_closure_image hf.continuousAt hr)
+
 end Operational
 
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation

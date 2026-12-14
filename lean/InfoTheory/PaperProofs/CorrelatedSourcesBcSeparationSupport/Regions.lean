@@ -205,6 +205,22 @@ private theorem trivialVertices_upper (P : ProbDist (U × V)) (j : Fin 3) (r : R
         sub_self]
       simpa [trivialVertices, rates] using h₂
 
+/-- The auxiliary that reveals the full source pair uses only the common pipe. -/
+theorem allCommon_mem_grayWynerRegion (P : ProbDist (U × V)) :
+    rates (shannonEntropy P) 0 0 ∈ grayWynerRegion P := by
+  let e := Fintype.equivFin (U × V)
+  have h₀ : shannonEntropy (P.map e) = shannonEntropy P := shannonEntropy_map_of_injective _ e.injective P
+  have hinj₁ : Function.Injective (fun z : U × V => (z.1, e z)) :=
+    fun _ _ h => e.injective (congrArg Prod.snd h)
+  have hinj₂ : Function.Injective (fun z : U × V => (z.2, e z)) :=
+    fun _ _ h => e.injective (congrArg Prod.snd h)
+  apply subset_closure
+  apply subset_convexHull ℝ
+  apply deterministicAuxiliary_mem P e
+  · rw [h₀]; exact le_rfl
+  · rw [shannonEntropy_map_of_injective _ hinj₁, h₀, sub_self]; exact le_rfl
+  · rw [shannonEntropy_map_of_injective _ hinj₂, h₀, sub_self]; exact le_rfl
+
 theorem trivialSplitRegion_subset_grayWynerRegion (P : ProbDist (U × V)) :
     trivialSplitRegion P ⊆ grayWynerRegion P :=
   closedConvex_mem_of_weighted_le P (trivialVertices_upper P)
