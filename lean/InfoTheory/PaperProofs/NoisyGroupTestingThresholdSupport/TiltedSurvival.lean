@@ -170,10 +170,43 @@ theorem runningMaximumSurvival_tilt_uniform {p θ δ η : ℝ} (hp : p ∈ Ioo (
   rw [← deletionWalkSurvival_eq_bernoulliExpect]
   exact hn d q hb
 
+theorem signedWalkSurvival_unit (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) (1/2)) (t : ℝ) (d : ℕ) :
+    signedWalkSurvival p hp t d ∈ Icc (0 : ℝ) 1 := by
+  unfold signedWalkSurvival deletionWalkSurvival
+  refine ⟨measureReal_nonneg, ?_⟩
+  exact (measureReal_mono (Set.subset_univ _)).trans_eq probReal_univ
+
+theorem signedWalkSurvival_antitone (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) (1/2)) (t : ℝ) :
+    Antitone (signedWalkSurvival p hp t) := by
+  apply antitone_nat_of_succ_le
+  intro d
+  induction d generalizing t with
+  | zero =>
+    by_cases ht : 0 ≤ t
+    · have h : signedWalkSurvival p hp t 0 = 1 := by
+        unfold signedWalkSurvival deletionWalkSurvival
+        have he : {z : Fin 0 → Fin 3 | ∀ r ≤ 0,
+            walkPrefix (fun j y => deletionWalkStep p (y j)) r z ≤ t} = Set.univ := by
+          ext z
+          simp [walkPrefix, ht]
+        rw [he, probReal_univ]
+      rw [h]
+      exact (signedWalkSurvival_unit p hp _ _).2
+    · simp only [signedWalkSurvival, deletionWalkSurvival_negative p hp _ (lt_of_not_ge ht)]
+      exact le_rfl
+  | succ d ih =>
+    by_cases ht : 0 ≤ t
+    · rw [signedWalkSurvival_succ p hp ht (d+1), signedWalkSurvival_succ p hp ht d]
+      exact add_le_add (mul_le_mul_of_nonneg_left (ih _) (by linarith [hp.2]))
+        (mul_le_mul_of_nonneg_left (ih _) hp.1.le)
+    · simp only [signedWalkSurvival, deletionWalkSurvival_negative p hp _ (lt_of_not_ge ht)]
+      exact le_rfl
+
 open Lean in
 run_cmd do
   for decl in #[``deletionWalkSurvival, ``signedWalkSurvival,
-      ``deletionWalkSurvival_eq_bernoulliExpect, ``runningMaximumSurvival_tilt_uniform] do
+      ``deletionWalkSurvival_eq_bernoulliExpect, ``runningMaximumSurvival_tilt_uniform,
+      ``signedWalkSurvival_unit, ``signedWalkSurvival_antitone] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
