@@ -1,0 +1,625 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Universal Sample-Complexity Barriers for Differentially Private Gaussian Mean Estimation Under Log-Concave Perturbation},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Differential privacy, Gaussian mean estimation, unknown covariance, log-concave measures, affine equivariance, sample complexity, Stein score identities}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\gl}{\mathfrak{gl}}
+\newcommand{\Spsd}{\mathbb{S}_+^d}
+\newcommand{\Spd}{\mathbb{S}_{++}^d}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\BetaDist}{\mathrm{Beta}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Universal Sample-Complexity Barriers for Differentially Private Gaussian Mean Estimation Under Log-Concave Perturbation}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and audited by an independent adversarial AI
+referee agent; this working draft is accompanied by reproducible numerical checks of explicit
+constants and is pending machine-checked Lean~4 formalization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/private-gaussian-logconcave-release-barrier.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Private Gaussian Mean Estimation Under Log-Concave Perturbation}{Private Gaussian Mean Estimation Under Log-Concave Perturbation}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Differentially private estimation of the mean $\mu \in \mathbb{R}^d$ of an unknown Gaussian distribution $\mathcal{N}(\mu, \Sigma)$ under Mahalanobis error exhibits a striking gap between statistically optimal exponential-time estimators, which require $\tilde{O}(d/\alpha^2 + d/(\alpha\varepsilon) + \log(1/\delta)/\varepsilon)$ samples, and the fastest known affine-equivariant polynomial-time Gaussian test-and-release mechanism, which pays a multiplicative $d\log(1/\delta)/\varepsilon$ penalty. This note proves that the penalty is inherent not only to Gaussian noise, but to every $(\varepsilon,\delta)$-differentially private test-and-release mechanism that outputs a single affine perturbation $b(D,R) + V(D,R)^{1/2}\Xi$ driven by a public seed $R$ and any non-degenerate, isotropic, spherically symmetric log-concave noise vector $\Xi$ (including Gaussian, spherical Laplace, generalized Gaussian, and uniform-ellipsoid noise). A five-line convexity argument on the upper tail of one-dimensional projections cancels the tail quantile $t_L$ identically in relative covariance comparisons, forcing universal sensitivity $|v^\top(V - V')v| \le (160\varepsilon/L)\,v^\top V' v$ for $L = \log(1/\delta)$. Combining an elementary radial tail bound, Ball's spherical cap inequality, Anderson--Borell trace control, and Stein score identities on $\mathfrak{gl}_d(\mathbb{R})$ and the solvable lower-triangular group yields $n \gtrsim d/\alpha^2 + d\min(\sqrt{L},\sqrt{d})/(\alpha\varepsilon) + dL/\varepsilon$ under affine equivariance and $n \gtrsim dL/(\varepsilon\log^2 L)$ without equivariance, together with structural obstructions explaining the $\log^2 L$ gap and a heavy-tailed multivariate Cauchy contrast.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Differential privacy, Gaussian mean estimation, unknown covariance, log-concave measures, affine equivariance, sample complexity, Stein score identities.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{E}{stimating} the mean $\mu \in \R^d$ of a $d$-dimensional Gaussian distribution $\mathcal{N}(\mu, \Sigma)$ from $n$ independent samples under $(\varepsilon,\delta)$-differential privacy~\cite{DworkRoth14} is a canonical benchmark in private statistical inference. When the covariance $\Sigma = I_d$ is known and accuracy is measured in Euclidean norm $\|\hat{\mu} - \mu\|_2 \le \alpha$, the minimax sample complexity is well understood up to logarithmic factors: Karwa and Vadhan~\cite{KarwaVadhan18} and Kamath \emph{et al.}~\cite{KamathLiSinghalUllman19} established the tight rate $\tilde{\Theta}(d/\alpha^2 + d/(\alpha\varepsilon) + \log(1/\delta)/\varepsilon)$ (see also~\cite{KamathSinghalUllman20,KamathMouzakisSinghalSteinkeUllman22}).
+
+When $\Sigma \succ 0$ is unknown and unbounded, the natural invariant accuracy metric is the Mahalanobis error $\|\Sigma^{-1/2}(\hat{\mu} - \mu)\|_2 \le \alpha$. A naive two-stage approach estimates $\Sigma$ privately first, which requires $\tilde{\Theta}(d^2/\alpha^2 + d^2/(\alpha\varepsilon) + \log(1/\delta)/\varepsilon)$ samples~\cite{KamathMouzakisSinghalSteinkeUllman22,PortellaHarvey25}. Remarkably, Brown, Gaboardi, Smith, Ullman, and Zakynthinou~\cite{BrownGaboardiSmithUllmanZakynthinou21} (and Ashtiani and Liaw~\cite{AshtianiLiaw22}) showed that this $d^2$ detour is statistically unnecessary: an exponential-time restricted Tukey-depth mechanism achieves
+\begin{equation}\label{eq:tukey-rate}
+  n = \tilde{O}\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{L}{\varepsilon}\right),
+  \qquad L := \log(1/\delta),
+\end{equation}
+matching the known-covariance rate with no $d^2$ penalty. Whether a polynomial-time $(\varepsilon,\delta)$-DP algorithm can match~\eqref{eq:tukey-rate} remains open. Recent polynomial-time estimators based on stabilized convex relaxations, sum-of-squares, robust-to-private reductions, or randomized preprocessing~\cite{KothariManurangsiVelingker22,AlabiKothariTankalaVenkatZhang23,HopkinsKamathMajidNarayanan23,KuditipudiDuchiHaque23,AndersonBakshiMajidTiegel25} either pay higher polynomial dependence on $d$ (such as $d^{3/2}$ or $d^2/\alpha^2$) or lose factors in $\alpha$, $\varepsilon$, or $L$, while practical implementations of Tukey depth remain exponential in $d$~\cite{BrownZakynthinou25}.
+
+Among computationally efficient estimators that avoid a $d^2/\alpha^2$ sampling penalty, the sharpest affine-invariant method is due to Brown, Hopkins, and Smith~\cite{BrownHopkinsSmith23}. In the full version~\cite[Thm.~8, Alg.~1, and Lemma~15]{BrownHopkinsSmith23}, their Gaussian test-and-release mechanism checks covariance-weighted stability against a random reference set and, upon passing, releases a single draw $\hat{\mu} \sim \mathcal{N}(\tilde{\mu}, \tilde{\Sigma})$ with data-dependent center and covariance, succeeding whenever
+\begin{equation}\label{eq:bhs-rate}
+  n \gtrsim \frac{d}{\alpha^2} + \frac{d\sqrt{L}}{\alpha\varepsilon} + \frac{d L}{\varepsilon}.
+\end{equation}
+Comparing~\eqref{eq:tukey-rate} and~\eqref{eq:bhs-rate} exposes a sharp separation in the small-$\delta$ regime (e.g., $\delta = e^{-d}$, where $L = d$): for constant $(\alpha, \varepsilon)$, the statistical rate~\eqref{eq:tukey-rate} is $\tilde{O}(d)$, whereas~\eqref{eq:bhs-rate} requires $\Omega(d^2)$ samples because $d$ and $L$ multiply rather than add.
+
+\subsection{Quantitative Positioning and Main Contributions}
+This note asks whether the multiplicative $dL/\varepsilon$ penalty in~\eqref{eq:bhs-rate} is an artifact of Gaussian noise calibration—which might be bypassed by replacing the final perturbation with a heavier-tailed log-concave law such as spherical Laplace ($\ell_2$-exponential) noise or a bounded-support ellipsoid law—or a universal structural barrier for single-perturbation test-and-release mechanisms.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison of Sample Complexity for $(\varepsilon,\delta)$-DP Gaussian Mean Estimation Under Mahalanobis Error $\alpha$ ($L = \log(1/\delta)$, $\alpha,\varepsilon \le 1$).}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result / Mechanism Class & Covariance & Running Time / Model & Sample Complexity $n$ \\
+\midrule
+Kamath \emph{et al.}~\cite{KamathLiSinghalUllman19} & Known $\Sigma = I_d$ & Poly-time (upper \& lower) & $\tilde{\Theta}\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{L}{\varepsilon}\right)$ \\[4pt]
+Brown \emph{et al.}~\cite{BrownGaboardiSmithUllmanZakynthinou21} & Unknown $\Sigma \succ 0$ & Exp-time (Tukey depth) & $\tilde{O}\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{L}{\varepsilon}\right)$ \\[4pt]
+Brown--Hopkins--Smith~\cite{BrownHopkinsSmith23} & Unknown $\Sigma \succ 0$ & Poly-time, affine-equiv. Gaussian & $O\!\left(\frac{d}{\alpha^2} + \frac{d\sqrt{L}}{\alpha\varepsilon} + \frac{dL}{\varepsilon}\right)$ \\[4pt]
+Kuditipudi--Duchi--Haque~\cite{KuditipudiDuchiHaque23} & Unknown $\Sigma \succ 0$ & Poly-time, hidden rand. & $\tilde{O}\!\left(\frac{d}{\alpha^2} + \frac{d\sqrt{L}}{\alpha\varepsilon} + \frac{d^{3/2} L}{\varepsilon}\right)$ \\[4pt]
+Anderson \emph{et al.}~\cite{AndersonBakshiMajidTiegel25} & Unknown $\Sigma \succ 0$ & Poly-time, SoS-based & $\tilde{O}\!\left(\frac{d^2}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{L}{\varepsilon}\right)$ \\[4pt]
+\textbf{Theorem~\ref{thm:equivariant} (this note)} & Unknown $\Sigma \succ 0$ & Any time, affine-equiv. log-concave & $\Omega\!\left(\frac{d}{\alpha^2} + \frac{d\min(\sqrt{L},\sqrt{d})}{\alpha\varepsilon} + \frac{dL}{\varepsilon}\right)$ \\[4pt]
+\textbf{Theorem~\ref{thm:nonequivariant}(a) (this note)} & Known $\Sigma = I_d$ & Any time, non-equiv. log-concave & $\Omega\!\left(\frac{d}{\alpha^2} + \frac{d\min(\sqrt{L},\sqrt{d})}{\alpha\varepsilon}\right)$ \\[4pt]
+\textbf{Theorem~\ref{thm:nonequivariant}(b) (this note)} & Unknown $\Sigma \succ 0$ & Any time, non-equiv. log-concave & $\Omega\!\left(\frac{dL}{\varepsilon\log^2 L}\right)$ ($d \ge 4\lceil 4\log L\rceil$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} summarizes how our lower bounds sit against the strongest prior results. Prior lower-bound techniques for private mean and covariance estimation (including fingerprinting codes~\cite{BunUllmanVadhan18,SteinkeUllman16}, generalized fingerprinting~\cite{KamathMouzakisSinghal22}, and score attacks for explicit covariance releases~\cite{PortellaHarvey25}) differentiate the \emph{released estimate} $\hat{\mu}$ alone; they cannot distinguish between the Tukey mechanism~\cite{BrownGaboardiSmithUllmanZakynthinou21} and perturbation mechanisms~\cite{BrownHopkinsSmith23}, and therefore cannot yield a $dL/\varepsilon$ lower bound for mean estimation. Conversely, naive tail comparisons for Gaussian mechanisms rely on the explicit quadratic exponent of the standard normal density and break down for non-Gaussian or compactly supported noise.
+
+We overcome both obstacles through four modular analytical ingredients:
+\begin{enumerate}
+  \item \textbf{Log-Concave Tail Cancellation (Lemma~\ref{lem:tail-cancel}):} For any non-degenerate, isotropic, spherically symmetric log-concave vector $\Xi \in \R^d$, the negative log tail $\psi(u) = -\log\Prob[e_1^\top \Xi > u]$ is convex on $[0,\infty)$ with $\psi(0) = \log 2$. Applying the three-point secant inequality at $\psi(t_L) = L/8$ yields $Q(t_L + h) \le \exp(-\frac{L}{16 t_L} h)\,Q(t_L)$. Under relative scale perturbations $h \ge t_L(s - s')/s'$, the quantile $t_L$ cancels \emph{identically}, forcing $|v^\top(V - V')v| \le (160\varepsilon/L)\,v^\top V' v$ uniformly across every spherically symmetric log-concave law, with a doubling extension (Corollary~\ref{cor:gsm-doubling}) covering random scale mixtures for all Gaussian scale mixtures (including Gaussian and spherical Laplace noise).
+  \item \textbf{Elementary Radial Tail and Universal Quantile Bound (Lemma~\ref{lem:radial-tail}):} Without appealing to deep convex-geometric machinery, a ten-line radial mode-and-tail proof gives $\Prob[\|\Xi\|_2 > u] \le 4\exp(-\frac{\sqrt{d}}{24}(u - 12\sqrt{d}))$ for all $d \ge 2$ and $u \ge 12\sqrt{d}$. Combined with Ball's spherical cap bound~\cite{Ball97}, this gives $t_L \le 18\max(\sqrt{L}, L/\sqrt{d})$ and $L/t_L \ge \frac{1}{18}\min(\sqrt{L}, \sqrt{d})$ for all $d \ge 1$ and $L \ge 64$, which is order-tight across Gaussian, spherical Laplace, and uniform-ball noise.
+  \item \textbf{Anderson--Borell Trace Control and Lie-Algebraic Score Identities (Lemma~\ref{lem:trace-control}, Theorems~\ref{thm:equivariant}--\ref{thm:nonequivariant}):} Anderson's theorem~\cite{Anderson55} and Borell's lemma~\cite{Borell74,Borell75} bound the noise trace universally ($\tr C \le 60\alpha^2$ for fixed scale, $\tr C \le 5616\alpha^2$ for bounded random scale). Applying Stein score identities to the \emph{unreleased} trace-normalized noise covariance $H = V/\tr V$ across all $d^2$ directions of $\gl_d(\R)$ (under affine equivariance) matches all three leading terms of~\eqref{eq:bhs-rate} with zero logarithmic loss. Without equivariance, averaging over a F\o lner family on the solvable lower-triangular group yields $n \gtrsim d(L/T_L)/(\alpha\varepsilon)$ for all $d \ge 1$ (even for known $\Sigma = I_d$) and $n \gtrsim dL/(\varepsilon\log^2 L)$ via iterated block shears.
+  \item \textbf{Structural Sharpness and Heavy-Tailed Contrast (Proposition~\ref{prop:obstructions}):} We prove that both $\log L$ factors in the non-equivariant shear bound are intrinsic to the cutoff and block-chaining method (via a Gronwall bound and block-count optimization), explain how non-amenability of $\GL_d(\R)$ blocks direct averaging of the $\gl_d(\R)$ identity without equivariance, and analyze multivariate Cauchy noise to show that one-dimensional halfspace comparisons fail under polynomial tails even though exact multivariate density ratios still force $\eta \lesssim \varepsilon/\min(d, L)$ at fixed center.
+\end{enumerate}
+
+Our bounds are sharp for the class studied: Theorem~\ref{thm:equivariant} matches~\eqref{eq:bhs-rate} term-for-term up to universal constants (since the reference-set randomness in~\cite[Lemma~15]{BrownHopkinsSmith23} can be disclosed privately as a public seed and the release parameters are affine-equivariant in exact arithmetic). At the same time, we emphasize the scope boundary: our results apply to public-seed single-perturbation mechanisms and do not rule out hidden data-dependent mixtures (as in~\cite{KuditipudiDuchiHaque23}) or non-elliptical samplers such as approximate Tukey depth.
+
+\subsection{Organization}
+Section~\ref{sec:model} defines the estimation task, the public-seed log-concave perturbation model, and affine equivariance, proving constant-seed equivalence (Proposition~\ref{prop:const-seed-equiv}). Section~\ref{sec:tail-tools} establishes the good-seed reduction, the log-concave tail cancellation lemma, the elementary radial tail and quantile bound, and Anderson--Borell trace control. Section~\ref{sec:main-bounds} proves the affine-equivariant and non-equivariant sample-complexity barriers (Theorems~\ref{thm:equivariant} and~\ref{thm:nonequivariant}). Section~\ref{sec:obstructions} presents Proposition~\ref{prop:obstructions} and discusses structural obstructions and open problems. Routine matrix calculus, trace constants, Gaussian scale-mixture doubling, and complete proofs of Theorem~\ref{thm:nonequivariant}(b) and Proposition~\ref{prop:obstructions} are deferred to Appendices~\ref{app:calculus}--\ref{app:shear-obstructions}.
+
+\section{Problem Formulation and Perturbation Model}\label{sec:model}
+
+All logarithms are natural ($\log = \ln$). For $d \ge 1$, $\Spsd$ and $\Spd$ denote the cones of symmetric positive semidefinite and positive definite $d \times d$ real matrices, respectively, and $\|\cdot\|_2$ denotes the Euclidean norm. Two datasets $D = (x_1,\dots,x_n)$ and $D' = (x'_1,\dots,x'_n)$ in $(\R^d)^n$ are \emph{neighboring} if they differ in at most one entry. A randomized mechanism $\mathcal{M}$ mapping $(\R^d)^n$ into a measurable space $(\mathcal{Z}, \mathcal{F})$ is \emph{$(\varepsilon,\delta)$-differentially private} ($(\varepsilon,\delta)$-DP) if for all neighboring $D, D'$ and all $E \in \mathcal{F}$,
+\[
+  \Prob[\mathcal{M}(D) \in E] \le e^{\varepsilon} \Prob[\mathcal{M}(D') \in E] + \delta.
+\]
+We write $L := \log(1/\delta)$ whenever $\delta \in (0,1)$, and we say two probability measures $\nu, \nu'$ on a measurable space are \emph{two-sided $(\varepsilon_0, \delta_0)$-indistinguishable} if $\nu(E) \le e^{\varepsilon_0}\nu'(E) + \delta_0$ and $\nu'(E) \le e^{\varepsilon_0}\nu(E) + \delta_0$ for every measurable set $E$.
+
+In \emph{private Gaussian mean estimation with unknown covariance}, $D = (X_1,\dots,X_n)$ consists of i.i.d.\ draws from $\mathcal{N}(\mu, \Sigma)$ with unknown $\mu \in \R^d$ and unknown $\Sigma \in \Spd$. An estimator $\mathcal{A}$ taking values in $\mathcal{Y} := \R^d \cup \{\bot\}$ (where $\bot$ denotes abstention/failure) achieves \emph{uniform $(2/3,\alpha)$-Mahalanobis accuracy} if for every $(\mu,\Sigma) \in \R^d \times \Spd$,
+\begin{equation}\label{eq:accuracy}
+  \Prob_{D \sim \mathcal{N}(\mu,\Sigma)^{\otimes n},\,\mathcal{A}}\!\left[\mathcal{A}(D) \in \R^d \text{ and } \|\Sigma^{-1/2}(\mathcal{A}(D) - \mu)\|_2 \le \alpha\right] \ge \frac{2}{3}.
+\end{equation}
+Thus outputting $\bot$ counts as inaccurate. A random vector $\Xi \in \R^d$ is \emph{spherically symmetric} if $U\Xi \stackrel{d}{=} \Xi$ for every orthogonal matrix $U \in O(d)$, \emph{isotropic} if $\E[\Xi] = 0$ and $\Cov(\Xi) = I_d$, and \emph{log-concave} if its law $\mu_\Xi$ satisfies $\mu_\Xi(\lambda A + (1-\lambda)B) \ge \mu_\Xi(A)^\lambda \mu_\Xi(B)^{1-\lambda}$ for all Borel sets $A, B \subseteq \R^d$ and $\lambda \in (0,1)$; by Borell's characterization~\cite{Borell74,Borell75}, non-degenerate log-concave measures on $\R^d$ are precisely those admitting a Lebesgue density $e^{-\phi(x)}$ with $\phi : \R^d \to (-\infty,+\infty]$ convex.
+
+\begin{definition}[Public-Seed Log-Concave Perturbation Mechanism]\label{def:mechanism}
+Let $(\mathcal{R}, \mathcal{B}(\mathcal{R}))$ be a standard Borel space equipped with a data-independent probability measure $\rho_R$ (possibly a point mass, in which case the seed is \emph{constant}). A \emph{public-seed log-concave perturbation mechanism} consists of:
+\begin{enumerate}
+  \item measurable parameter maps $p : (\R^d)^n \times \mathcal{R} \to [0,1]$, $b : (\R^d)^n \times \mathcal{R} \to \R^d$, and $V : (\R^d)^n \times \mathcal{R} \to \Spsd$;
+  \item a Markov kernel $r \mapsto \mathcal{L}_r$ assigning to each $r \in \mathcal{R}$ a non-degenerate, isotropic, spherically symmetric log-concave probability law on $\R^d$; and
+  \item optionally, an independent scale Markov kernel $r \mapsto \mathcal{S}_r$ supported on $[0,1]$ satisfying $\mathcal{S}_r([1/2, 1]) \ge 3/4$ for all $r \in \mathcal{R}$ (in the unmixed case, $\mathcal{S}_r = \delta_1$, i.e., $S \equiv 1$).
+\end{enumerate}
+Given input $D \in (\R^d)^n$, the mechanism draws $R \sim \rho_R$ independently of $D$; conditional on $R = r$, it outputs $Y = \bot$ with probability $1 - p(D,r)$, and otherwise outputs
+\begin{equation}\label{eq:release}
+  Y = b(D,r) + S\,V(D,r)^{1/2}\Xi,
+  \qquad (S, \Xi) \sim \mathcal{S}_r \otimes \mathcal{L}_r.
+\end{equation}
+The mechanism is \emph{public-seed $(\varepsilon,\delta)$-DP} if the joint release $(R, Y)$ is $(\varepsilon,\delta)$-DP.
+\end{definition}
+
+For each $r \in \mathcal{R}$, let $Q_r(u) := \Prob_{\Xi \sim \mathcal{L}_r}[e_1^\top \Xi > u]$ and $\psi_r(u) := -\log Q_r(u)$. For $L \ge 64$, Lemma~\ref{lem:tail-cancel} below ensures a unique quantile $t_L(r) > 0$ solving $Q_r(t_L(r)) = e^{-L/8}$; we denote $T_L := \sup_{r \in \mathcal{R}} t_L(r)$ (which Lemma~\ref{lem:radial-tail} bounds uniformly by $18\max(\sqrt{L}, L/\sqrt{d})$). For an affine map $x \mapsto Ax + a$ ($A \in \GL_d(\R)$, $a \in \R^d$), we write $AD + a := (Ax_1 + a,\dots,Ax_n + a)$ and set $A\bot + a := \bot$.
+
+\begin{definition}[Parameter Affine Equivariance]\label{def:equivariance}
+A public-seed perturbation mechanism is \emph{parameter affine-equivariant} if for every $D \in (\R^d)^n$, $A \in \GL_d(\R)$, and $a \in \R^d$, the joint law of $(p(AD+a,R),\, \ind_{p>0}b(AD+a,R),\, \ind_{p>0}V(AD+a,R))$ over $R \sim \rho_R$ coincides with the law of $(p(D,R),\, \ind_{p>0}(Ab(D,R)+a),\, \ind_{p>0}A V(D,R) A^\top)$.
+\end{definition}
+
+When the public seed is constant, parameter equivariance is not an extra structural assumption: it is automatically equivalent to ordinary output-law affine equivariance.
+
+\begin{proposition}[Constant-Seed Equivariance Equivalence]\label{prop:const-seed-equiv}
+Suppose $R \equiv r_0$ is constant and $\mathcal{S}_{r_0}$ has known positive second moment $\sigma_S^2 := \E[S^2] > 0$ (in particular, $\sigma_S^2 = 1$ when $S \equiv 1$). Then the mechanism satisfies output-law affine equivariance, $Y(AD+a) \stackrel{d}{=} A Y(D) + a$ for all $D \in (\R^d)^n$, $A \in \GL_d(\R)$, $a \in \R^d$, if and only if it is parameter affine-equivariant.
+\end{proposition}
+
+\begin{IEEEproof}
+Sufficiency follows from spherical symmetry of $\Xi$, as polar decomposition yields $A V^{1/2}\Xi \stackrel{d}{=} (A V A^\top)^{1/2}\Xi$. Conversely, if $Y(AD+a) \stackrel{d}{=} A Y(D) + a$, equating the point mass at $\bot$ gives $p(AD+a) = p(D)$. Whenever $p(D) > 0$, conditioning on $\R^d$ gives
+\[
+  b(AD+a) + S V(AD+a)^{1/2}\Xi \stackrel{d}{=} Ab(D) + a + S A V(D)^{1/2}\Xi.
+\]
+Because $\Xi$ is isotropic ($\E[\Xi] = 0$, $\Cov(\Xi) = I_d$) and independent of $S$, equating means yields $b(AD+a) = Ab(D) + a$ and equating covariances yields $\sigma_S^2 V(AD+a) = \sigma_S^2 A V(D) A^\top$, hence $V(AD+a) = A V(D) A^\top$.
+\end{IEEEproof}
+
+\section{Log-Concave Tail Cancellation, Radial Tails, and Trace Control}\label{sec:tail-tools}
+
+We now assemble the four probability-theoretic lemmas underlying our sample-complexity barriers. First, public-seed DP transfers to high-probability conditional DP on fixed seeds.
+
+\begin{lemma}[Conditional Good-Seed Reduction]\label{lem:good-seed}
+Consider a public-seed $(\varepsilon,\delta)$-DP mechanism on a standard Borel seed space $\mathcal{R}$ with $\delta = e^{-L}$. For every pair of neighboring datasets $(D, D')$, let $\mu_{D,r}$ and $\mu_{D',r}$ denote the conditional laws of $Y$ given $R = r$ on $\mathcal{Y} = \R^d \cup \{\bot\}$. Then the event $\{r \in \mathcal{G}(D, D')\}$ is jointly measurable in $(D, D', r)$, where the set of \emph{good seeds}
+\[
+  \mathcal{G}(D, D') := \left\{r \in \mathcal{R} : \mu_{D,r} \text{ and } \mu_{D',r} \text{ are two-sided } (\varepsilon, e^{-L/2})\text{-indistinguishable}\right\}
+\]
+satisfies $\rho_R(\mathcal{R} \setminus \mathcal{G}(D, D')) \le 2 e^{-L/2}$ for every neighboring $(D, D')$. If $R$ is constant, then $\mathcal{G}(D, D') = \mathcal{R}$ identically.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mathcal{A}_0 = \{A_1, A_2, \dots\}$ be a countable algebra generating the Borel $\sigma$-algebra $\mathcal{B}(\mathcal{Y})$ (e.g., the algebra generated by rational open boxes in $\R^d$ and $\{\bot\}$). By Definition~\ref{def:mechanism}, $(D, r) \mapsto \mu_{D,r}(A_j)$ is jointly measurable for each $j$. For fixed $(D, D', r)$, Carath\'eodory approximation with respect to the finite measure $\mu_{D,r} + \mu_{D',r}$ shows that the one-sided DP excess satisfies
+\[
+  E(D, D', r) := \sup_{A \in \mathcal{B}(\mathcal{Y})} \bigl(\mu_{D,r}(A) - e^{\varepsilon}\mu_{D',r}(A)\bigr)
+  = \sup_{j \ge 1} \bigl(\mu_{D,r}(A_j) - e^{\varepsilon}\mu_{D',r}(A_j)\bigr),
+\]
+which is jointly measurable in $(D, D', r)$ and nonnegative (take $A = \emptyset$). For each $m \ge 1$, set $E_m(r) := \max_{1 \le j \le m} (\mu_{D,r}(A_j) - e^\varepsilon \mu_{D',r}(A_j))_+$. Selecting at each $r$ the first index $j \le m$ achieving $E_m(r)$ (or $\emptyset$ if $E_m(r) = 0$) produces a Borel event $S_m \subseteq \mathcal{R} \times \mathcal{Y}$ such that $\E_R[E_m(R)] = \Prob[(R, Y(D)) \in S_m] - e^\varepsilon \Prob[(R, Y(D')) \in S_m] \le \delta$ by joint $(\varepsilon,\delta)$-DP. As $0 \le E_m(r) \uparrow E(D, D', r)$, monotone convergence gives $\E_R[E(D, D', R)] \le \delta = e^{-L}$. Repeating with $(D', D)$ and applying Markov's inequality yields $\rho_R(\max(E(D,D',R), E(D',D,R)) > e^{-L/2}) \le 2 e^{-L/2}$. When $R \equiv r_0$ is constant, $\max(E, E') \le e^{-L} < e^{-L/2}$, so $\mathcal{G}(D, D') = \mathcal{R}$.
+\end{IEEEproof}
+
+Next, on any good seed with non-negligible pass probability, conditional $(\varepsilon, e^{-L/2})$-DP induces two-sided $(3\varepsilon, e^{-L/3})$-indistinguishability on the released laws given passing: indeed, if $L \ge 64$, $e^{-L/16} \le \varepsilon \le 1$, and $\max(p, p') > e^{-L/8}$ (say $p \ge p'$), applying conditional DP to the event $\R^d$ gives $p' \ge e^{-\varepsilon}(p - e^{-L/2}) \ge \frac{1}{2e}e^{-L/8}$, hence $p/p' \le e^\varepsilon + 2e\,e^{-3L/8} \le e^{2\varepsilon}$ (since $2e\,e^{-3L/8} \le e^{-L/16} \le \varepsilon$ for $L \ge 64$). Dividing the conditional DP inequalities on Borel subsets of $\R^d$ by $p$ or $p'$ yields two-sided $(3\varepsilon, 2e\,e^{-3L/8})$-indistinguishability, and $2e\,e^{-3L/8} \le e^{-L/3}$ for all $L \ge 64$.
+
+Our first core analytical tool shows that log-concavity alone cancels the tail quantile $t_L$ identically in covariance comparisons.
+
+\begin{lemma}[Log-Concave Tail Cancellation and Sensitivity]\label{lem:tail-cancel}
+Let $L \ge 64$, $e^{-L/16} \le \varepsilon \le 1$, and let $\Xi \in \R^d$ ($d \ge 1$) be any non-degenerate, isotropic, spherically symmetric log-concave random vector, with $Q(u) := \Prob[e_1^\top \Xi > u]$ and $\psi(u) := -\log Q(u)$.
+\begin{enumerate}
+  \item There is a unique $t_L > 0$ solving $Q(t_L) = e^{-L/8}$; it satisfies $t_L \ge 1/2$, and for all $h \ge 0$,
+  \begin{equation}\label{eq:tail-shift}
+    Q(t_L + h) \le \exp\!\left(-\frac{L}{16 t_L} h\right) Q(t_L).
+  \end{equation}
+  \item Suppose $L \ge 128$. If $Y = b + V^{1/2}\Xi$ and $Y' = b' + (V')^{1/2}\Xi$ ($V, V' \in \Spsd$) are two-sided $(3\varepsilon, e^{-L/3})$-indistinguishable, then for every $v \in \R^d$,
+  \begin{equation}\label{eq:sens-unmixed}
+    |v^\top(V - V')v| \le \frac{160\varepsilon}{L}\,v^\top V' v,
+    \qquad
+    |v^\top(b - b')| \le \frac{64\varepsilon t_L}{L}\sqrt{v^\top V' v},
+  \end{equation}
+  with $v^\top V v = 0 \iff v^\top V' v = 0$ (and $v^\top b = v^\top b'$ in that case).
+  \item \emph{(Scale-Mixture Extension)} Let $S \in [0,1]$ be independent of $\Xi$ with $\Prob[S \ge 1/2] \ge 3/4$, and suppose $\psi$ satisfies the doubling condition $\psi(u/2) \ge \kappa\,\psi(u)$ on $\{u > 0 : Q(u) \le e^{-L/16}\}$ for some $\kappa \in (0, 1]$, with $L \ge \max(128, 256/\kappa)$. If $Y = b + S V^{1/2}\Xi$ and $Y' = b' + S (V')^{1/2}\Xi$ are two-sided $(3\varepsilon, e^{-L/3})$-indistinguishable, then for every $v \in \R^d$,
+  \begin{equation}\label{eq:sens-mixed}
+    |v^\top(V - V')v| \le \frac{320\varepsilon}{\kappa L}\,v^\top V' v,
+    \qquad
+    |v^\top(b - b')| \le \frac{64\varepsilon t_L}{\kappa L}\sqrt{v^\top V' v},
+  \end{equation}
+  and again $v^\top V v = 0 \iff v^\top V' v = 0$ (with $v^\top b = v^\top b'$ when zero).
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part 1:} By Borell's characterization~\cite{Borell74,Borell75} (or Pr\'ekopa--Leindler), $Z_1 := e_1^\top \Xi$ is a non-degenerate, centrally symmetric, univariate log-concave random variable, hence admits a continuous positive density on an open interval $(-B, B)$ ($B \in (0,\infty]$), with $Q(0) = 1/2$. For $t_1, t_2 \in (-B, B)$ and $\lambda \in (0,1)$, $\lambda(t_1,\infty) + (1-\lambda)(t_2,\infty) = (\lambda t_1 + (1-\lambda)t_2,\infty)$ gives $Q(\lambda t_1 + (1-\lambda)t_2) \ge Q(t_1)^\lambda Q(t_2)^{1-\lambda}$. Thus $\psi(u) = -\log Q(u)$ is convex and nondecreasing on $[0,\infty)$, continuous on $[0, B)$, with $\psi(0) = \log 2$ and $\lim_{u \to B^-}\psi(u) = +\infty$. Since $L/8 \ge 8 > \log 2$, the intermediate value theorem yields a unique $t_L \in (0, B)$ with $\psi(t_L) = L/8$. For $h > 0$, if $t_L + h \ge B$ then $Q(t_L + h) = 0$ and~\eqref{eq:tail-shift} is trivial; otherwise $0 < t_L < t_L + h < B$ and the three-point secant inequality for convex $\psi$ gives
+\[
+  \frac{\psi(t_L + h) - \psi(t_L)}{h}
+  \ge \frac{\psi(t_L) - \psi(0)}{t_L}
+  = \frac{L/8 - \log 2}{t_L}
+  \ge \frac{L}{16 t_L}
+\]
+(as $L \ge 16\log 2$), proving~\eqref{eq:tail-shift}. Moreover, $t_L \ge 1/2$: if $t_L < 1/2$, then $\psi(1/2) \ge L/8 \ge 8$ and convexity yields $\psi(u) \ge 8 + 2(8 - \log 2)(u - 1/2) \ge 8 + 14(u - 1/2)$ for $u \ge 1/2$ (including $\psi(u) = +\infty$ if $u \ge B$), so $1 = \E[Z_1^2] = 4\int_0^\infty u Q(u)\,du \le 4\int_0^{1/2}\frac{u}{2}\,du + 4\int_{1/2}^\infty u e^{-8 - 14(u-1/2)}\,du < \frac{1}{4} + 10^{-4}$, a contradiction.
+
+\emph{Part 2:} Fix $v \in \R^d$. By spherical symmetry, $v^\top V^{1/2}\Xi \stackrel{d}{=} s Z_1$ with $s := \sqrt{v^\top V v}$. Swap $(b, V)$ and $(b', V')$ if needed so $s \ge s'$, and negate $v$ if needed so $m := v^\top b \ge m' := v^\top b'$. If $s' = 0$, evaluating two-sided $(3\varepsilon, e^{-L/3})$-indistinguishability on the singleton $\{m'\}$ forces $s = 0$ (since $s > 0$ puts mass $0$ on $\{m'\}$ while $1 > e^{-L/3}$) and $m = m'$. Otherwise $s \ge s' > 0$. Comparing on the half-line $(m + t_L s, \infty)$ gives
+\[
+  Q(t_L) \le e^{3\varepsilon} Q(t_L + h) + e^{-L/3},
+  \qquad h := \frac{(m - m') + t_L(s - s')}{s'} \ge 0.
+\]
+Dividing by $Q(t_L) = e^{-L/8}$ and applying~\eqref{eq:tail-shift} yields $1 \le \exp(3\varepsilon - \frac{L}{16 t_L}h) + e^{-5L/24}$. For $L \ge 64$ and $\varepsilon \ge e^{-L/16}$, $e^{-5L/24} \le \frac{1}{2}e^{-L/16} \le \varepsilon/2$, and $1 - \varepsilon/2 \ge e^{-\varepsilon}$ on $[0,1]$. Hence $\frac{L}{16 t_L} h \le 4\varepsilon$, giving
+\[
+  \frac{s - s'}{s'} \le \frac{64\varepsilon}{L},
+  \qquad \frac{m - m'}{s'} \le \frac{64\varepsilon t_L}{L},
+\]
+where $t_L$ cancels identically in the first bound. Since $L \ge 128$ and $\varepsilon \le 1$, $\eta := 64\varepsilon/L \le 1/2$, so $|s^2 - (s')^2| = (s + s')(s - s') \le (2 + \eta)\eta(s')^2 \le \frac{5}{2}\eta(s')^2 = \frac{160\varepsilon}{L}(s')^2$. Regardless of whether the pair was swapped, $s' \le s'_{\mathrm{orig}}$ holds in both cases, establishing~\eqref{eq:sens-unmixed} in the original order.
+
+\emph{Part 3:} Let $q(u) := \E[\ind_{S > 0} Q(u/S)]$ and choose $t > 0$ with $Q(2t) = e^{-L/16}$ (so $2t = t_{L/2} \le t_L$). Then $q(t) \ge \Prob[S \ge 1/2]\,Q(2t) \ge \frac{3}{4}e^{-L/16}$. If $s' = 0$ and $s > 0$, the event $(m + ts, \infty)$ has probability $q(t)$ under $v^\top Y$ and $0$ under $v^\top Y'$, contradicting $q(t) \le e^{-L/3}$ (for $L \ge 64$); if $s = s' = 0$, the singleton $\{m'\}$ forces $m = m'$. Otherwise $s \ge s' > 0$. By doubling, $\psi(t) \ge \kappa\psi(2t) = \kappa L/16$; since $\kappa L \ge 256 > 32\log 2$, we have $\psi(t) - \psi(0) \ge \kappa L/32$. For every $S \in (0, 1]$ and $h > 0$, if $(t+h)/S \ge B$ then $Q((t+h)/S) = 0$ and the exponentiated bound $Q((t+h)/S) \le \exp(-\frac{\kappa L}{32 t} h) Q(t/S)$ is trivial; otherwise $0 < t \le t/S < (t+h)/S < B$ and convexity of $\psi$ gives
+\[
+  \psi\!\left(\frac{t+h}{S}\right) - \psi\!\left(\frac{t}{S}\right)
+  \ge \frac{\psi(t/S) - \psi(0)}{t/S}\cdot\frac{h}{S}
+  \ge \frac{\psi(t) - \psi(0)}{t}\cdot h
+  \ge \frac{\kappa L}{32 t} h.
+\]
+Exponentiating and averaging over $S > 0$ gives $q(t+h) \le \exp(-\frac{\kappa L}{32 t} h)q(t)$. Since $e^{-L/3}/q(t) \le \frac{4}{3}e^{-13L/48} \le \frac{1}{2}e^{-L/16} \le \varepsilon/2$ for $L \ge 64$, comparing on $(m + ts, \infty)$ forces $\frac{\kappa L}{32 t} h \le 4\varepsilon$, whence $(s - s')/s' \le 128\varepsilon/(\kappa L) \le 1/2$ (as $L \ge 256/\kappa$) and $(m - m')/s' \le 128\varepsilon t/(\kappa L) \le 64\varepsilon t_L/(\kappa L)$. Squaring via $(2+\eta)\eta \le \frac{5}{2}\eta$ gives~\eqref{eq:sens-mixed}.
+\end{IEEEproof}
+
+\begin{corollary}[Universal Doubling for Gaussian Scale Mixtures]\label{cor:gsm-doubling}
+If $\Xi \in \R^d$ ($d \ge 1$) is any isotropic log-concave Gaussian scale mixture $\Xi \stackrel{d}{=} \sqrt{W} G$ ($G \sim \mathcal{N}(0, I_d)$ independent of $W > 0$)—in particular, standard Gaussian or spherical Laplace ($\ell_2$-exponential, $p(\xi) \propto e^{-\sqrt{d+1}\|\xi\|_2}$)—then $\psi(u/2) \ge \frac{1}{5}\psi(u)$ for all $u \ge 0$, so Lemma~\ref{lem:tail-cancel}(3) holds with $\kappa = 1/5$ uniformly over all dimensions $d \ge 1$.
+\end{corollary}
+
+The proof of Corollary~\ref{cor:gsm-doubling} (Appendix~\ref{app:trace-doubling}) is a four-line Jensen argument from the elementary standard-normal tail inequality $Q_{\mathcal{N}}(x) \ge Q_{\mathcal{N}}(x/2)^5$.
+
+To convert the $t_L$-dependent translation sensitivity in~\eqref{eq:sens-unmixed} into a distribution-free bound on $L/t_L$, we establish an elementary universal radial tail bound for isotropic spherically symmetric log-concave laws.
+
+\begin{lemma}[Elementary Universal Radial Tail and Quantile Bound]\label{lem:radial-tail}
+For every $d \ge 2$ and every non-degenerate, isotropic, spherically symmetric log-concave random vector $\Xi \in \R^d$,
+\begin{equation}\label{eq:radial-tail}
+  \Prob[\|\Xi\|_2 > u] \le 4\exp\!\left(-\frac{\sqrt{d}}{24}\bigl(u - 12\sqrt{d}\bigr)\right)
+  \qquad \forall u \ge 12\sqrt{d}.
+\end{equation}
+Consequently, for all $d \ge 1$ and $L \ge 64$, the quantile $t_L$ of Lemma~\ref{lem:tail-cancel} satisfies
+\begin{equation}\label{eq:quantile-bound}
+  t_L \le 18\max\!\left(\sqrt{L},\, \frac{L}{\sqrt{d}}\right),
+  \qquad \text{hence} \qquad
+  \frac{L}{t_L} \ge \frac{1}{18}\min\!\left(\sqrt{L},\, \sqrt{d}\right).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $d \ge 2$. Write the density of $\Xi$ as $p(x) = e^{-\phi(\|x\|_2)}$, where $\phi : [0,\infty) \to (-\infty,+\infty]$ is convex, lower semicontinuous, nondecreasing (by symmetry and convexity), and finite on $[0, B)$ for some $B \in (0,\infty]$. The radius $\varrho := \|\Xi\|_2$ satisfies $\E[\varrho^2] = \tr\Cov(\Xi) = d$ and has density $g(r) = c_d r^{d-1} e^{-\phi(r)}$ on $(0, B)$.
+
+Set $h(r) := -\log g(r) = \phi(r) - (d-1)\log r - \log c_d$. Because $-(d-1)\log r$ is strictly convex on $(0,\infty)$, $h$ is strictly convex on $(0, B)$ with $\lim_{r \to 0^+} h(r) = +\infty$ (and $\lim_{r \to \infty} h(r) = +\infty$ if $B = \infty$), so $h$ attains its infimum at a unique point $r_* \in (0, B]$ (taking $r_* = B$ if $h$ is strictly decreasing on $(0, B)$ and $\phi(B^-) < \infty$).
+\begin{enumerate}
+  \item \emph{Bounding $g(r_*^-) r_*$:} For $r \in (0, r_*)$, monotonicity of $\phi$ gives $\phi(r) \le \phi(r_*^-)$, hence $g(r) \ge g(r_*^-)(r/r_*)^{d-1}$. Integrating over $(0, r_*)$ yields $1 \ge g(r_*^-) r_* / d$, so $g(r_*^-) r_* \le d$.
+  \item \emph{Bounding the mode $r_*$:} On $(0, r_*)$, the left derivative satisfies $h'_-(r) \le 0$, i.e., $\phi'_-(r) \le (d-1)/r$; taking $r \uparrow r_*$ gives $\phi'_-(r_*) \le (d-1)/r_*$. By convexity of $\phi$, for all $r \in (0, r_*)$,
+  \[
+    \phi(r_*^-) - \phi(r) \le \phi'_-(r_*)(r_* - r) \le (d-1)\left(1 - \frac{r}{r_*}\right) \le d - 1.
+  \]
+  Thus $g(r) \le g(r_*^-) e^{d-1}(r/r_*)^{d-1}$ on $(0, r_*)$. Integrating over $(0, \lambda r_*)$ with $\lambda := (2e)^{-1}$ gives
+  \[
+    \Prob\!\left[\varrho \le \frac{r_*}{2e}\right]
+    \le g(r_*^-) r_* \cdot e^{d-1}\frac{\lambda^d}{d}
+    \le e^{d-1} \lambda^d = \frac{1}{e} 2^{-d} \le \frac{1}{4e} < \frac{1}{10}
+  \]
+  for all $d \ge 2$. Therefore $\Prob[\varrho > r_*/(2e)] \ge 9/10$, and Markov's inequality on $\varrho^2$ gives $d = \E[\varrho^2] \ge \frac{9}{10}\frac{r_*^2}{4e^2}$, whence $r_* \le \sqrt{40/9}\,e\sqrt{d} < 6\sqrt{d}$.
+  \item \emph{Exponential radial tail:} If $2r_* \ge B$ (including $r_* = B$), then $\varrho \le B \le 2r_* < 12\sqrt{d}$ almost surely and~\eqref{eq:radial-tail} holds trivially. Otherwise $2r_* < B$, so $h'_+(r_*) \ge 0$, i.e., $\phi'_+(r_*) \ge (d-1)/r_*$. By convexity of $\phi$, for every $r \in [2r_*, B)$,
+  \[
+    h'_+(r) = \phi'_+(r) - \frac{d-1}{r} \ge \frac{d-1}{r_*} - \frac{d-1}{2r_*} = \frac{d-1}{2r_*}.
+  \]
+  Consequently, for every $u \ge 12\sqrt{d} > 2r_*$,
+  \begin{align*}
+    \Prob[\varrho > u] &= \int_u^B g(r)\,dr
+    \le g(2r_*)\int_u^\infty e^{-\frac{d-1}{2r_*}(r - 2r_*)}\,dr \\
+    &= g(2r_*)\frac{2r_*}{d-1}\exp\!\left(-\frac{d-1}{2r_*}(u - 2r_*)\right).
+  \end{align*}
+  Since $g(2r_*) \le g(r_*)$, $g(r_*) r_* \le d$, $\frac{2d}{d-1} \le 4$, and $\frac{d-1}{2r_*} \ge \frac{d-1}{12\sqrt{d}} \ge \frac{\sqrt{d}}{24}$ for all $d \ge 2$, we obtain~\eqref{eq:radial-tail}.
+  \item \emph{Quantile bound:} For $d \ge 2$, write $e_1^\top \Xi = \varrho U_1$ with $\varrho$ independent of $U \sim \Unif(S^{d-1})$. Ball's spherical cap bound~\cite[Lemma~2.2]{Ball97} gives $\Prob[U_1 > s] \le e^{-ds^2/2}$ for $s \in [0,1]$. Set $u_0 := 12\sqrt{d} + 6L/\sqrt{d}$; by~\eqref{eq:radial-tail}, $\Prob[\varrho > u_0] \le 4 e^{-L/4}$. If $L \le d$, put $t := \sqrt{L/(2d)}\,u_0 = (12\sqrt{L} + 6 L^{3/2}/d)/\sqrt{2} < 13\sqrt{L}$, noting $t/u_0 = \sqrt{L/(2d)} < 1$; then $\Prob[\varrho U_1 > t] \le \Prob[\varrho > u_0] + \Prob[U_1 > t/u_0] \le 5 e^{-L/4} < e^{-L/8}$ (for $L \ge 64$), so $t_L \le 13\sqrt{L}$. If $L > d$, then $|U_1| \le 1$ gives $\Prob[\varrho U_1 > u_0] \le \Prob[\varrho > u_0] \le 4 e^{-L/4} < e^{-L/8}$, so $t_L \le u_0 < 18 L/\sqrt{d}$. Finally, for $d = 1$, Chebyshev's inequality gives $\Prob[|Z_1| \le 2] \ge 3/4$; Borell's lemma~\cite{Borell74} (proved in Appendix~\ref{app:trace-doubling}; see also~\cite{LovaszVempala07} for isotropic log-concave tails) applied to $K = [-2,2]$ yields $Q(2s) \le \frac{1}{2}3^{-(s+1)/2}$ for $s \ge 1$, so taking $s = L/(4\log 3)$ gives $Q(2s) < e^{-L/8}$ and $t_L \le L/(2\log 3) < 18 L$. Combining all cases proves~\eqref{eq:quantile-bound}.
+\end{enumerate}
+\end{IEEEproof}
+
+\begin{remark}[Order-Tightness of~\eqref{eq:quantile-bound}]\label{rem:tight-quantile}
+The scaling $L/t_L \gtrsim \min(\sqrt{L},\sqrt{d})$ is sharp across the log-concave class: Gaussian noise has $L/t_L \asymp \sqrt{L}$; spherical Laplace noise ($p(\xi) \propto e^{-\sqrt{d+1}\|\xi\|_2}$, with moment generating function $\E[e^{\lambda e_1^\top\Xi}] = (1 - \lambda^2/(d+1))^{-(d+1)/2}$) has $L/t_L \asymp \min(\sqrt{L}, \sqrt{d})$, transitioning from sub-Gaussian to exponential tails at $L \asymp d$; and $\Unif(\sqrt{d+2}\,B_2^d)$ has $L/t_L \asymp \max(\sqrt{L}, L/\sqrt{d})$.
+\end{remark}
+
+Finally, replacing the Gaussian Laplace-transform calculation by Anderson's theorem~\cite{Anderson55} and Borell's lemma~\cite{Borell74} gives universal noise-trace control on the high-accuracy event.
+
+\begin{lemma}[Universal Trace Control via Anderson--Borell]\label{lem:trace-control}
+For fixed $(\mu, \Sigma)$ with $\Sigma = T T^\top$, write $u := T^{-1}(b - \mu)$, $C := T^{-1} V T^{-\top}$, and let $P(D, R) := \Prob_{S,\Xi}[Y \in \R^d \text{ and } \|\Sigma^{-1/2}(Y - \mu)\|_2 \le \alpha \mid D, R]$. Under~\eqref{eq:accuracy}:
+\begin{enumerate}
+  \item If $S \equiv 1$, then $\Prob_{D,R}[P(D, R) \ge 7/12] \ge 1/5$, and on $\{P(D, R) \ge 7/12\}$ one has $p \ge 7/12$, $\|u\|_2 \le \alpha$, and $\tr C \le 60\alpha^2$.
+  \item If $S \in [0, 1]$ satisfies $\Prob[S \ge 1/2 \mid R = r] \ge 3/4$, then $\Prob_{D,R}[P(D, R) \ge 23/36] \ge 1/13$, and on $\{P(D, R) \ge 23/36\}$ one has $p \ge 23/36$, $\|u\|_2 \le \alpha$, and $\tr C \le 5616\alpha^2$.
+\end{enumerate}
+\end{lemma}
+
+The proof of Lemma~\ref{lem:trace-control} is given in Appendix~\ref{app:trace-doubling}.
+
+\section{Universal Sample-Complexity Barriers}\label{sec:main-bounds}
+
+We now state and prove our main lower bounds for affine-equivariant and non-equivariant log-concave perturbation mechanisms.
+
+\begin{theorem}[Affine-Equivariant Log-Concave Perturbation Barrier]\label{thm:equivariant}
+Let $d \ge 2$, $0 < \alpha \le 1$, $\delta = e^{-L}$, and $e^{-L/16} \le \varepsilon \le 1$. Consider any parameter affine-equivariant, public-seed $(\varepsilon,\delta)$-DP log-concave perturbation mechanism (Definition~\ref{def:mechanism}) satisfying~\eqref{eq:accuracy}, and assume either $d \le e^{L/8}$ or that the seed $R$ is constant.
+\begin{enumerate}
+  \item For $S \equiv 1$ and $L \ge 640$, there exists a universal constant $c > 0$ such that
+  \begin{equation}\label{eq:equiv-bound}
+    n \ge c\left(\frac{d}{\alpha^2} + \frac{d\,(L/T_L)}{\alpha\varepsilon} + \frac{d L}{\varepsilon}\right)
+      \ge \frac{c}{18}\left(\frac{d}{\alpha^2} + \frac{d\min(\sqrt{L},\sqrt{d})}{\alpha\varepsilon} + \frac{d L}{\varepsilon}\right).
+  \end{equation}
+  \item For random $S \in [0,1]$ with $\Prob[S \ge 1/2 \mid R = r] \ge 3/4$, if every $\psi_r$ satisfies the $\kappa$-doubling condition of Lemma~\ref{lem:tail-cancel}(3) for a uniform $\kappa \in (0,1]$ and $L \ge \max(640, 1280/\kappa)$, then~\eqref{eq:equiv-bound} holds with the two privacy terms multiplied by $\kappa$ (in particular, with a universal constant for all Gaussian scale mixtures by Corollary~\ref{cor:gsm-doubling}).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $X = (X_1,\dots,X_n) \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$ with independent seed $R \sim \rho_R$. For each $i \in \{1,\dots,n\}$, let $X^{(i)}$ replace $X_i$ by an independent copy $X'_i \sim \mathcal{N}(0, I_d)$ with the same seed $R$, and mark quantities evaluated on $(X^{(i)}, R)$ with a prime. We treat parts~1 and~2 together by writing $\eta_V := 160\varepsilon/L$ and $\eta_b := 64\varepsilon T_L/L$ in part~1 (with $\kappa = 1$), and $\eta_V := 320\varepsilon/(\kappa L)$, $\eta_b := 64\varepsilon T_L/(\kappa L)$ in part~2; under the respective thresholds on $L$, we have $\eta_V \le 1/4$ in both cases.
+
+Define the linear-log pass weight $w := (1 + 8\log p / L)_+$ (with $w = 0$ if $p = 0$). Then $w > 0 \iff p > e^{-L/8}$, and on every good seed $r \in \mathcal{G}(X, X^{(i)})$ with $\max(w, w') > 0$, the pass-probability comparison $|\log(p/p')| \le 2\varepsilon$ implies $|w - w'| \le 16\varepsilon/L \le \eta_V$, while Lemma~\ref{lem:tail-cancel} yields $|v^\top(V - V')v| \le \eta_V v^\top V' v$ and $|v^\top(b - b')| \le \eta_b\sqrt{v^\top V' v}$ for all $v \in \R^d$.
+
+\emph{Step 1 (Bayes sampling term $d/\alpha^2$):} Restricting to $\Sigma = I_d$ with prior $\mu \sim \mathcal{N}(0, \tau^2 I_d)$ and letting $\tau \to \infty$ gives the mechanism-independent lower bound $n \ge 0.32\,d/\alpha^2$ for all $d \ge 2$ (and $n \ge 0.12\,d/\alpha^2$ for $d = 1$), proved in Appendix~\ref{app:calculus}.
+
+\emph{Step 2 (Full $\gl_d(\R)$ covariance score for $dL/\varepsilon$):} Set $H := V/\tr V$ if $V \ne 0$ and $H := 0$ if $V = 0$; put $K := w H$ and $q_+ := \E[w \ind_{V \ne 0}]$. For any $a, j \in \{1,\dots,d\}$, consider the population path $\mathcal{N}(0, A_t A_t^\top)$ with $A_t := I_d + t e_j e_a^\top$ ($|t| \le 1/2$). By parameter affine equivariance (Definition~\ref{def:equivariance}), the whitened expectation $\E_{X \sim \mathcal{N}(0, A_t A_t^\top), R}[K_{ja}(A_t^{-1} V A_t^{-\top})]$ is constant in $t$. As verified in Appendix~\ref{app:calculus}, the test is bounded with locally uniformly bounded derivative in $t$, so differentiating under the integral at $t = 0$ equates the expected negative fixed-data derivative to the expectation against the Gaussian density score $\sum_{i=1}^n (X_{ij} X_{ia} - \ind_{j=a})$. At $t = 0$, the negative derivative of $K_{ja}(A_t^{-1} V A_t^{-\top})$ equals $w(H_{aa} + \ind_{j=a} H_{jj} - 2 H_{ja}^2)$ (including at $V = 0$). Summing over $a, j \in \{1,\dots,d\}$ gives
+\[
+  \sum_{a,j=1}^d w\bigl(H_{aa} + \ind_{j=a} H_{jj} - 2 H_{ja}^2\bigr)
+  = w\bigl((d+1)\tr H - 2\tr(H^2)\bigr) \ge (d-1) w \ind_{V \ne 0},
+\]
+because $0 \preceq H \preceq I_d$ implies $\tr(H^2) \le \tr H = \ind_{V \ne 0}$. Since $K'$ evaluated on $(X^{(i)}, R)$ is independent of $X_i$ and $\E[X_{ij} X_{ia} - \ind_{j=a}] = 0$, subtracting $K'$ in the $i$-th summand yields
+\begin{equation}\label{eq:gl-score}
+  (d-1) q_+ \le \sum_{i=1}^n \E\!\left[X_i^\top (K - K') X_i - \tr(K - K')\right].
+\end{equation}
+On $r \in \mathcal{G}(X, X^{(i)})$, if $\max(w, w') = 0$ or $V = V' = 0$ then $K - K' = 0$. Otherwise $V, V' \ne 0$ by Lemma~\ref{lem:tail-cancel}, and $|\tr V - \tr V'| \le \eta_V \tr V'$ gives $\tr V \ge (1 - \eta_V)\tr V' \ge \frac{3}{4}\tr V'$, whence
+\[
+  |v^\top(H - H')v|
+  = \left|\frac{v^\top(V - V')v}{\tr V} + v^\top H' v\,\frac{\tr V' - \tr V}{\tr V}\right|
+  \le \frac{2\eta_V}{1 - \eta_V}\,v^\top H' v
+  \le \frac{8}{3}\eta_V\,v^\top H' v.
+\]
+Using $K - K' = w(H - H') + (w - w')H'$ and $|w - w'| \le \eta_V$, we get $|v^\top(K - K')v| \le 4\eta_V v^\top H' v$ for all $v \in \R^d$. Applying this to $v = X_i$ and $v = e_a$ ($a = 1,\dots,d$), dropping the good-seed indicator, and using independence of $X_i$ from $H'$ bounds the good-seed contribution per sample by $4\eta_V \E[X_i^\top H' X_i + \tr H'] = 8\eta_V \E[\tr H'] \le 8\eta_V$. On bad seeds $\mathcal{R} \setminus \mathcal{G}(X, X^{(i)})$, $-K' \preceq K - K' \preceq K$ implies $|X_i^\top(K - K')X_i - \tr(K - K')| \le \|X_i\|_2^2 + 1$; conditioning on $(X, X^{(i)})$ and applying Lemma~\ref{lem:good-seed} bounds the exceptional contribution by $2(d+1) e^{-L/2}$ (zero if $R$ is constant). Thus
+\begin{equation}\label{eq:qplus}
+  (d-1) q_+ \le n\bigl(8\eta_V + 2(d+1)e^{-L/2}\bigr).
+\end{equation}
+
+\emph{Step 3 (Deterministic-release score for $q_0$):} To handle mechanisms with positive mass on $V = 0$, set $f_\mu := (b - \mu)/\sqrt{\alpha^2 + \|b - \mu\|_2^2}$ and differentiate $\E_{\mathcal{N}(\mu, I_d), R}[w\ind_{V=0}(f_\mu)_a]$ at $\mu = 0$ along $\mu = t e_a$. The Gaussian score is $\sum_{i=1}^n X_{ia}$, and summing the negative fixed-data derivatives over $a = 1,\dots,d$ gives
+\[
+  \sum_{a=1}^d w\ind_{V=0}\,\frac{1}{\sqrt{\alpha^2 + \|b\|_2^2}}\left(1 - \frac{b_a^2}{\alpha^2 + \|b\|_2^2}\right)
+  \ge \frac{d-1}{\sqrt{\alpha^2 + \|b\|_2^2}}\,w\ind_{V=0}.
+\]
+Define $q_0 := \E[w\ind_{V=0,\,\|b\|_2 \le \alpha}]$. Since $\sqrt{\alpha^2 + \|b\|_2^2} \le \sqrt{2}\,\alpha$ on $\{\|b\|_2 \le \alpha\}$, subtracting the primed term in each summand gives
+\[
+  \frac{d-1}{\sqrt{2}\,\alpha}\,q_0
+  \le \sum_{i=1}^n \E\!\left[X_i^\top\bigl(w\ind_{V=0} f_0 - w'\ind_{V'=0} f'_0\bigr)\right].
+\]
+On a good seed with $\max(w, w') > 0$, Lemma~\ref{lem:tail-cancel} forces $\ind_{V=0} = \ind_{V'=0}$, and when $V = V' = 0$ it forces $b = b'$ (so $f_0 = f'_0$). Hence the difference equals $(w - w')\ind_{V'=0} f'_0$, whose inner product with $X_i$ has magnitude at most $\frac{16\varepsilon}{L}|X_i^\top f'_0|$ (with expectation at most $16\varepsilon/L$ by independence of $X_i$ and $\|f'_0\|_2 \le 1$). On bad seeds, the inner product is at most $2\|X_i\|_2$, contributing at most $4\sqrt{d}\,e^{-L/2}$. Thus
+\begin{equation}\label{eq:qzero}
+  \frac{d-1}{\sqrt{2}\,\alpha}\,q_0 \le n\left(\frac{16\varepsilon}{L} + 4\sqrt{d}\,e^{-L/2}\right).
+\end{equation}
+By reverse Markov on~\eqref{eq:accuracy}, $\Prob[P(X, R) > 1/3] \ge 1/2$. On $\{P(X, R) > 1/3\}$, we have $p > 1/3$ (so $w \ge 1 - \frac{8\log 3}{L} > 1/2$ for $L \ge 64$) and either $V \ne 0$ or $\|b\|_2 \le \alpha$ (since $V = 0$ and $\|b\|_2 > \alpha$ gives $P = 0$). Hence $q_+ + q_0 \ge 1/4$. Combining~\eqref{eq:qplus} and~\eqref{eq:qzero} using $\alpha \le 1$, $d - 1 \ge d/2$, and $2(d+1)e^{-L/2} + 4\sqrt{d}\,e^{-L/2} \le \eta_V$ (valid for $d \le e^{L/8}$, $\varepsilon \ge e^{-L/16}$, $L \ge 64$) gives
+\[
+  \frac{d}{8\sqrt{2}} \le (d-1)\left(q_+ + \frac{q_0}{\sqrt{2}\,\alpha}\right) \le 10 n \eta_V,
+\]
+establishing $n \ge c \kappa\, dL/\varepsilon$ (with $\kappa = 1$ in part~1).
+
+\emph{Step 4 (Translation score for $d(L/T_L)/(\alpha\varepsilon)$):} If $\eta_b > 1/4$, i.e., $\kappa(L/T_L)/\varepsilon < 256$, then $\alpha \le 1$ gives $\kappa d(L/T_L)/(\alpha\varepsilon) < 256 d/\alpha^2$, which is already implied by Step~1. Assume therefore that $\eta_b \le 1/4$. Define $B_\mu := (\alpha^2 + \tr V + \|b - \mu\|_2^2)^{1/2}$ and $F_\mu := w(b - \mu)/B_\mu$. Differentiating $\E_{\mathcal{N}(\mu, I_d), R}[(F_\mu)_a]$ at $\mu = 0$ along $\mu = t e_a$ and summing over $a = 1,\dots,d$ yields
+\begin{equation}\label{eq:trans-lhs}
+  \E\!\left[\frac{w}{B_0}\left(d - \frac{\|b\|_2^2}{B_0^2}\right)\right]
+  = \sum_{i=1}^n \E\!\left[X_i^\top (F_0 - F'_0)\right].
+\end{equation}
+By Lemma~\ref{lem:trace-control}, on an event of probability at least $1/5$ (resp.\ $1/13$ in part~2), we have $p \ge 7/12$ (so $w \ge 1/2$), $\|b\|_2 \le \alpha$, and $\tr V \le C_{\tr}\alpha^2$ ($C_{\tr} = 60$ in part~1, $5616$ in part~2). Since $d - \|b\|_2^2/B_0^2 \ge d - 1 \ge d/2$ and $B_0 \le \sqrt{2 + C_{\tr}}\,\alpha$, the left-hand side of~\eqref{eq:trans-lhs} is at least $c_1 d/\alpha$. On a good seed with $\max(w, w') > 0$, summing $|e_a^\top(b - b')|^2 \le \eta_b^2 V'_{aa}$ over $a = 1,\dots,d$ gives $\|b - b'\|_2 \le \eta_b\sqrt{\tr V'}$. By the triangle inequality on $(\alpha, \sqrt{\tr V}, b)$ and $|\sqrt{\tr V} - \sqrt{\tr V'}| \le \eta_V \sqrt{\tr V'}$,
+\[
+  \frac{|B_0 - B'_0|}{B'_0} \le \eta_V + \eta_b \le \frac{1}{4} + \frac{1}{4} = \frac{1}{2},
+\]
+so $B_0 \ge \frac{1}{2} B'_0$. Note also $\eta_V \le 10 \eta_b$ (since $t_L \ge 1/2$ by Lemma~\ref{lem:tail-cancel}(1) gives $T_L \ge 1/2$). Expanding $F_0 - F'_0 = w\frac{b - b'}{B_0} + w b'\frac{B'_0 - B_0}{B_0 B'_0} + (w - w')\frac{b'}{B'_0}$ and using $B_0 \ge \frac{1}{2} B'_0$, $|w - w'| \le \eta_V \le 10\eta_b$, we obtain on good seeds
+\[
+  |X_i^\top(F_0 - F'_0)|
+  \le 2\eta_b \frac{\sqrt{X_i^\top V' X_i}}{B'_0} + (2(\eta_V + \eta_b) + 10\eta_b)\frac{|X_i^\top b'|}{B'_0}
+  \le 32\eta_b\left(\frac{\sqrt{X_i^\top V' X_i}}{B'_0} + \frac{|X_i^\top b'|}{B'_0}\right).
+\]
+Dropping the good-seed indicator and taking expectations via independence of $X_i$ from $(V', b')$ gives at most $64\eta_b$ (since $\E[\sqrt{X_i^\top V' X_i} \mid V'] \le \sqrt{\tr V'} \le B'_0$ and $\E[|X_i^\top b'| \mid b'] \le \|b'\|_2 \le B'_0$). Bad seeds contribute at most $4\sqrt{d}\,e^{-L/2} \le \eta_b$ (for $d \le e^{L/8}$, $\varepsilon \ge e^{-L/16}$, $L \ge 64$). Hence $c_1 d/\alpha \le 65 n\eta_b$, yielding $n \ge c \kappa d(L/T_L)/(\alpha\varepsilon)$. Combining Steps~1, 3, and~4 with Lemma~\ref{lem:radial-tail} completes the proof.
+\end{IEEEproof}
+
+Without affine equivariance, we average over expanding parameter boxes on the solvable lower-triangular group. For known covariance ($\Sigma = I_d$), retaining the $\alpha^2/B_0^2$ term extends the translation barrier to $d = 1$ with no logarithmic loss; for unknown covariance, iterated block shears yield the $dL/(\varepsilon\log^2 L)$ barrier.
+
+\begin{theorem}[Non-Equivariant Log-Concave Perturbation Barriers]\label{thm:nonequivariant}
+Let $0 < \alpha \le 1$, $\delta = e^{-L}$, $L \ge 640$, and $e^{-L/16} \le \varepsilon \le 1$. Consider any public-seed $(\varepsilon,\delta)$-DP log-concave perturbation mechanism with $S \equiv 1$ (Definition~\ref{def:mechanism}, with no equivariance assumption), and assume either $d \le e^{L/8}$ or that the seed $R$ is constant.
+\begin{enumerate}
+  \item \emph{(Known covariance $\Sigma = I_d$, all $d \ge 1$):} If~\eqref{eq:accuracy} holds for $\Sigma = I_d$ and all $\mu \in \R^d$, then for a universal constant $c > 0$,
+  \begin{equation}\label{eq:nonequiv-known}
+    n \ge c\left(\frac{d}{\alpha^2} + \frac{d\,(L/T_L)}{\alpha\varepsilon}\right)
+      \ge \frac{c}{18}\left(\frac{d}{\alpha^2} + \frac{d\min(\sqrt{L},\sqrt{d})}{\alpha\varepsilon}\right).
+  \end{equation}
+  \item \emph{(Unknown covariance $\Sigma \succ 0$):} If~\eqref{eq:accuracy} holds for all $(\mu, \Sigma) \in \R^d \times \Spd$ and $d \ge 4\lceil 4\log L\rceil$, then for a universal constant $c > 0$,
+  \begin{equation}\label{eq:nonequiv-unknown}
+    n \ge c\,\frac{d L}{\varepsilon \log^2 L}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:nonequivariant}(a) and Roadmap for Part~(b)]
+\emph{Part (a):} By Appendix~\ref{app:calculus}, the Bayes posterior Laplace bound yields $n \ge 0.12\,d/\alpha^2$ for all $d \ge 1$. As in Theorem~\ref{thm:equivariant} (Step~4), if $\eta_b := 64\varepsilon T_L/L > 1/4$ then $d(L/T_L)/(\alpha\varepsilon) < 256 d/\alpha^2$ and~\eqref{eq:nonequiv-known} follows immediately; assume therefore $\eta_b \le 1/4$. Let $\mu \sim \Unif([-M, M]^d)$ with $M \to \infty$ at fixed $(n, d, \alpha, \varepsilon, L)$, and set $u := b - \mu$, $B_0 := (\alpha^2 + \tr V + \|u\|_2^2)^{1/2}$, $w := (1 + 8\log p/L)_+$, and $F := w u / B_0$. For each $a \in \{1,\dots,d\}$, shifting $\mu \mapsto \mu + t e_a$ translates the box $[-M, M]^d$ along coordinate $a$, changing the box indicator on a set of normalized volume $|t|/M$; since $|F_a| \le 1$, differentiating $\E_{\mu, D, R}[F_a]$ along $\mu + t e_a$ at $t = 0$ produces a boundary remainder of magnitude at most $1/M$ (cf.\ Appendix~\ref{app:shear-obstructions}). Summing over $a = 1,\dots,d$ and subtracting the primed term in each Gaussian score summand $Z_{ia} = X_{ia} - \mu_a$ yields
+\[
+  \E\!\left[\frac{w}{B_0}\left(d - \frac{\|u\|_2^2}{B_0^2}\right)\right]
+  \le \sum_{i=1}^n \E\!\left[Z_i^\top (F - F')\right] + \frac{d}{M}.
+\]
+To cover $d = 1$ as well as $d \ge 2$, observe the exact identity
+\[
+  d - \frac{\|u\|_2^2}{B_0^2}
+  = (d - 1) + \frac{\alpha^2 + \tr V}{B_0^2}
+  \ge (d - 1) + \frac{\alpha^2}{B_0^2}.
+\]
+By Lemma~\ref{lem:trace-control}(1), for every $\mu \in \R^d$ (hence under the uniform average over $[-M, M]^d$), the event $\{P(D, R) \ge 7/12\}$ has probability at least $1/5$, and on it $w \ge 1/2$, $\|u\|_2 \le \alpha$, and $\tr V \le 60\alpha^2$, so $B_0 \le \sqrt{62}\,\alpha$ and $(d-1) + \alpha^2/B_0^2 \ge d/62$ for \emph{all} $d \ge 1$. Hence the left-hand side is at least $d / (620\sqrt{62}\,\alpha)$. Because $\eta_V = 160\varepsilon/L \le 1/4$ and $\eta_b \le 1/4$, the replacement bound of Theorem~\ref{thm:equivariant} (Step~4) applies verbatim conditional on $\mu$, bounding the right-hand side by $65 n\eta_b + d/M$. Letting $M \to \infty$ proves~\eqref{eq:nonequiv-known}.
+
+\emph{Roadmap for Part (b):} Without affine equivariance, a single translation or shear score can fail if the mechanism concentrates its noise trace in a later coordinate block. We average $(\mu, T)$ over an expanding box $\Pi_M$ in the solvable group of translations and unit lower-triangular matrices ($\mu_i \sim \Unif[-M^i, M^i]$, $T_{ij} \sim \Unif[-M^{i-j}, M^{i-j}]$ for $i > j$), so that every translation $\mu \mapsto \mu + t T e_a$ and lower-triangular shear $T \mapsto T(I_d + t e_b e_a^\top)$ ($b > a$) has boundary remainder $O(d/M) \to 0$. Partitioning $\{1,\dots,d\}$ into $k = \lceil 4\log L\rceil$ consecutive blocks $A_1,\dots,A_k$ of size $m = \lfloor d/k \rfloor \ge 4$ and using the power cutoff $w = (p^r - \tau)_+$ ($r = 32\log L/L$, $\tau = L^{-4}$), a translation score on $A_1$ forces $q_1 := \E[w\tr H_{A_1 A_1}] \ge L^{-2}$, while the shear score on $(A_j, A_{j+1})$ using Lemma~\ref{lem:tail-cancel}'s universal covariance sensitivity $|v^\top(V-V')v| \le \frac{160\varepsilon}{L}v^\top V'v$ forces $q_{j+1} \ge 2 q_j$ whenever $n r \varepsilon \le c m$. Iterating $k-1$ times gives $q_k \ge 2^{k-1} L^{-2} > 1$, contradicting $\tr H \le 1$. The complete proof, including a fixed-constant trace rescaling $K_0 = 500$ that ensures $B_A \asymp B'_A$ uniformly across all log-concave laws when $L > d$, is detailed in Appendix~\ref{app:shear-obstructions}.
+\end{IEEEproof}
+
+\section{Structural Obstructions, Heavy-Tailed Contrast, and Discussion}\label{sec:obstructions}
+
+Two natural questions arise from Theorems~\ref{thm:equivariant} and~\ref{thm:nonequivariant}: (i) whether the $\log^2 L$ loss between~\eqref{eq:equiv-bound} and~\eqref{eq:nonequiv-unknown} can be eliminated within the non-equivariant shear proof, and (ii) whether dropping log-concavity in favor of heavy-tailed elliptical noise (such as multivariate Cauchy) escapes the covariance sensitivity barrier. The next proposition addresses both.
+
+\begin{proposition}[Structural Obstructions and Heavy-Tailed Contrast]\label{prop:obstructions}
+\begin{enumerate}
+  \item \emph{(Gronwall and block-chaining tightness):} Let $L \ge 64$ and $\tau \in (0, 1/2)$. Any $C^1$ cutoff $f : [-L/8, 0] \to [0, 1]$ satisfying $f(-L/8) = 0$, $f(0) \ge 1/2$, and $f'(x) \le \lambda(f(x) + \tau)$ on $[-L/8, 0]$ must satisfy
+  \begin{equation}\label{eq:gronwall}
+    \lambda \ge \frac{8}{L}\log\!\left(1 + \frac{1}{2\tau}\right).
+  \end{equation}
+  Moreover, in any $k$-block recurrence ($k \ge 2$) of the form $q_{j+1} \ge K^2 q_j$ reaching $q_k \ge 1$ from $q_1 \ge 1/L$ with block size $m = \lfloor d/k\rfloor$ and sample threshold $n r \varepsilon \asymp m / K$, the multiplicative overhead $k K$ obeys
+  \begin{equation}\label{eq:block-opt}
+    \min_{k \ge 2}\, k\,L^{\frac{1}{2(k-1)}} \ge \frac{e}{2}\log L.
+  \end{equation}
+  \item \emph{(Heavy-tailed multivariate Cauchy contrast):} Let $\Xi \sim \mathcal{T}_1(0, I_d)$ be standard $d$-dimensional Cauchy, with one-dimensional marginal upper tail $Q_1(t) = \frac{1}{\pi}\arctan(1/t)$ ($t > 0$). Then for every $t > 0$ and $\eta > 0$,
+  \begin{equation}\label{eq:cauchy-1d}
+    \frac{Q_1(t)}{Q_1((1+\eta)t)} < 1 + \eta,
+  \end{equation}
+  independent of $L$, so one-dimensional halfspace comparisons cannot force $\eta = O(\varepsilon/L)$. Nevertheless, for $d \ge 41$, $L \ge 320$, and $e^{-L/16} \le \varepsilon \le 1$, if $Y \sim \mathcal{T}_1(0, V)$ and $Y' \sim \mathcal{T}_1(0, I_d)$ with $V = \operatorname{diag}(1+\eta, 1,\dots,1)$ ($\eta > 0$) are two-sided $(3\varepsilon, e^{-L/3})$-indistinguishable, then
+  \begin{equation}\label{eq:cauchy-mv}
+    \eta \le \frac{320\varepsilon}{\min(d, L)}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+The proof of Proposition~\ref{prop:obstructions} is given in Appendix~\ref{app:shear-obstructions}. Part~1 explains why the $\log^2 L$ gap in Theorem~\ref{thm:nonequivariant}(b) is structurally entrenched. In Theorem~\ref{thm:equivariant}, affine equivariance eliminates boundary terms along all $d^2$ directions of $\gl_d(\R)$ at a single standard normal distribution. Without equivariance, imitating this by averaging over nearly right-invariant probability measures on $\GL_d(\R)$ hits a group-theoretic obstruction: for $d \ge 2$, $\GL_d(\R)$ contains a non-abelian free group and is \emph{non-amenable}, so no F\o lner sequence with vanishing boundary derivatives along all of $\gl_d(\R)$ exists. Averaging over the maximal amenable (solvable) Borel subgroup forces directed chaining across strictly lower-triangular shears, and~\eqref{eq:gronwall}--\eqref{eq:block-opt} show that one $\log L$ factor is forced by the multiplicative cutoff weight (since $r = 32\log L/L$ at $\tau = L^{-4}$ lies within a factor $1.1$ of~\eqref{eq:gronwall}) and the second $\log L$ factor is forced by optimizing the number of blocks $k$.
+
+Part~2 isolates the exact role of log-concavity. By~\eqref{eq:cauchy-1d}, super-polynomial tail decay is necessary for the one-dimensional halfspace method of Lemma~\ref{lem:tail-cancel}; yet~\eqref{eq:cauchy-mv} reveals that in high dimension $d \ge L$, multivariate Cauchy noise still suffers an $O(\varepsilon/L)$ scale-sensitivity bottleneck at fixed center $b = b'$ because the exact log-density ratio probes $(d+1)\BetaDist(1/2, d/2)$, whose upper tail decays exponentially up to $\Theta(d)$. Extending~\eqref{eq:cauchy-mv} to arbitrary center shifts $b \ne b'$ remains open because scale-invariant cones centered near $b$ can be intersected tangentially by spheres centered at $b'$, coupling radial and angular coordinates under anisotropic $V$.
+
+\begin{remark}[Verification Scope]\label{rem:verification}
+All explicit constants, finite-difference matrix derivatives, log-concave shift bounds across benchmark families (Gaussian, Laplace, uniform, generalized Gaussian, spherical Laplace, and uniform-ball laws), Anderson--Borell trace constants, and Cauchy tail comparisons in this note have been checked by a reproducible standalone Python verification script available in the public archive. Machine-checked Lean~4 formalization of the main theorems is in progress.
+\end{remark}
+
+\subsection*{Open Problems}
+Two natural problems remain open. First, can one relax the public-seed hypothesis in Theorems~\ref{thm:equivariant}--\ref{thm:nonequivariant} to handle \emph{hidden} data-dependent mixtures of log-concave perturbations (such as randomized preprocessing~\cite{KuditipudiDuchiHaque23})? Conditional tail comparison breaks for general mixtures because privacy of a mixture need not imply privacy given its component. Second, for heavy-tailed elliptical perturbations such as multivariate Cauchy noise with unknown center shifts $b \ne b'$, does the fixed-center sensitivity~\eqref{eq:cauchy-mv} generalize to full covariance sensitivity $|v^\top(V - V')v| \lesssim (\varepsilon/\min(d, L))\,v^\top V' v$, thereby extending the $d\min(d, L)/\varepsilon$ barrier beyond log-concave noise?
+
+\appendices
+
+\section{Matrix Calculus, Polarization, and Bayes Sampling Bound}\label{app:calculus}
+
+\emph{1. Derivatives of $H(t)$ and dominated convergence:} Let $V \in \Spsd$, $A_t := I_d + t e_j e_a^\top$ for fixed $a, j \in \{1,\dots,d\}$, and $|t| \le 1/2$. Then $A_t^{-1} = I_d - \frac{t}{1 + t\ind_{j=a}} e_j e_a^\top$, and $V(t) := A_t^{-1} V A_t^{-\top}$ satisfies
+\[
+  \dot{V}(0) = -e_j e_a^\top V - V e_a e_j^\top,
+  \qquad \tr\dot{V}(0) = -2 V_{ja},
+  \qquad \dot{V}_{ja}(0) = -V_{aa} - \ind_{j=a} V_{jj}.
+\]
+For $H(t) := V(t)/\tr V(t)$ (when $V \ne 0$, else $0$), the quotient rule yields
+\[
+  -\dot{H}_{ja}(0)
+  = \frac{-\dot{V}_{ja}(0)\tr V + V_{ja}\tr\dot{V}(0)}{(\tr V)^2}
+  = H_{aa} + \ind_{j=a} H_{jj} - 2 H_{ja}^2.
+\]
+The same formula holds for $H(t) = C(t)/(\alpha^2 + \tr C(t))$ along strictly lower-triangular shears $b > a$ (where $\ind_{b=a} = 0$, giving $-\dot{H}_{ba}(0) = H_{aa} - 2 H_{ba}^2$). To justify differentiating under the integral at $t = 0$, note that on $|t| \le 1/2$, $\|A_t^{-1}\|_{\mathrm{op}} \le 2$ and $\|A_t\|_{\mathrm{op}} \le 2$, so $\frac{1}{4}\tr V \le \tr V(t) \le 4\tr V$ and $\|V(t)\|_{\mathrm{op}} \le \tr V(t) \le 4\tr V$. Using $\frac{d}{dt}A_t^{-1} = -A_t^{-1} e_j e_a^\top A_t^{-1}$, one checks $|\dot{V}_{ja}(t)| \le 16\tr V$ and $|\tr\dot{V}(t)| \le 16\tr V$, hence $|\dot{H}_{ja}(t)| \le 256$ uniformly in $(V, R)$ and $|t| \le 1/2$ (and similarly for $f_\mu$ and $F_\mu$, whose denominators are at least $\alpha$). On $|t| \le 1/2$, the Gaussian density $p_t(x) = (2\pi)^{-nd/2}|\det A_t|^{-n}\exp(-\frac{1}{2}\sum_{i=1}^n \|A_t^{-1} x_i\|_2^2)$ satisfies $|\det A_t| \ge 1/2$ and $\|A_t^{-1} x_i\|_2^2 \ge \frac{1}{4}\|x_i\|_2^2$, so both $p_t(x)$ and $|\partial_t p_t(x)|$ are dominated by $C(n,d)(1 + \sum_{i=1}^n \|x_i\|_2^2)\exp(-\frac{1}{8}\sum_{i=1}^n \|x_i\|_2^2)$, which is integrable. Dominated convergence therefore justifies differentiating under the integral sign in Theorems~\ref{thm:equivariant} and~\ref{thm:nonequivariant}.
+
+\emph{2. PSD polarization (including null directions):} Suppose $H' \in \Spsd$ and $\Delta H$ is symmetric with $|v^\top \Delta H v| \le \eta\,v^\top H' v$ for all $v \in \R^d$ ($\eta > 0$). Then both $\eta H' + \Delta H$ and $\eta H' - \Delta H$ are positive semidefinite. If $x^\top H' x = 0$, then $x^\top(\eta H' \pm \Delta H)x = 0$, so positive semidefiniteness forces $(\eta H' \pm \Delta H)x = 0$, hence $\Delta H x = 0$ and $x^\top \Delta H y = 0$ (and symmetrically if $y^\top H' y = 0$). Otherwise $x^\top H' x > 0$ and $y^\top H' y > 0$; setting $\tilde{x} := x/\sqrt{x^\top H' x}$ and $\tilde{y} := y/\sqrt{y^\top H' y}$ gives
+\begin{align*}
+  |\tilde{x}^\top \Delta H \tilde{y}|
+  &= \frac{1}{4}\left|(\tilde{x}+\tilde{y})^\top \Delta H (\tilde{x}+\tilde{y}) - (\tilde{x}-\tilde{y})^\top \Delta H (\tilde{x}-\tilde{y})\right| \\
+  &\le \frac{\eta}{4}\bigl((\tilde{x}+\tilde{y})^\top H'(\tilde{x}+\tilde{y}) + (\tilde{x}-\tilde{y})^\top H'(\tilde{x}-\tilde{y})\bigr)
+  = \eta,
+\end{align*}
+proving $|x^\top \Delta H y| \le \eta\sqrt{(x^\top H' x)(y^\top H' y)}$ for all $x, y \in \R^d$.
+
+\emph{3. Bayes Gaussian posterior Laplace sampling bound:} Fix $\Sigma = I_d$ and place prior $\mu \sim \mathcal{N}(0, \tau^2 I_d)$ ($\tau > 0$). Given $D = (X_1,\dots,X_n)$, the posterior distribution of $\mu$ is $\mathcal{N}(\hat{\mu}_{\mathrm{post}}, \sigma_\tau^2 I_d)$ with $\sigma_\tau^2 := (n + \tau^{-2})^{-1}$. For any deterministic point $y \in \R^d$, diagonalizing the Gaussian integral yields
+\[
+  \Prob_{\mu \mid D}[\|y - \mu\|_2 \le \alpha]
+  \le e\,\E_{\mu \mid D}\!\left[e^{-\|y - \mu\|_2^2/\alpha^2}\right]
+  \le e\left(1 + \frac{2\sigma_\tau^2}{\alpha^2}\right)^{-d/2}.
+\]
+Averaging over any randomized output $\mathcal{A}(D)$ (with $\bot$ contributing $0$) and over $D$, the accuracy requirement~\eqref{eq:accuracy} implies $\frac{2}{3} \le e(1 + 2/((n + \tau^{-2})\alpha^2))^{-d/2}$. Letting $\tau \to \infty$ gives $(d/2)\log(1 + \frac{2}{n\alpha^2}) \le \log(3e/2)$, hence $n\alpha^2/d \ge \frac{1}{\log(3e/2)}\frac{x}{e^x - 1}$ with $x := \frac{2}{d}\log(3e/2) > 0$. Because $x \mapsto \frac{x}{e^x - 1}$ is strictly decreasing on $(0,\infty)$, the lower bound on $n\alpha^2/d$ is strictly increasing in $d \ge 1$: evaluating at $d = 1$ gives $n\alpha^2 \ge \frac{8}{9e^2 - 4} > 0.127 > 0.12$, and at $d \ge 2$ gives $n\alpha^2/d \ge \frac{2}{3e - 2} > 0.324 > 0.32$.
+
+\section{Proof of Lemma~\ref{lem:trace-control} and Corollary~\ref{cor:gsm-doubling}}\label{app:trace-doubling}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:trace-control}]
+By~\eqref{eq:accuracy}, $\E[P(D, R)] \ge 2/3$. For any $\theta \in (0, 2/3)$, reverse Markov gives $\frac{2}{3} \le \theta + (1 - \theta)\Prob[P \ge \theta]$, so $\Prob[P \ge \theta] \ge (2/3 - \theta)/(1 - \theta)$.
+\begin{enumerate}
+  \item \emph{Case $S \equiv 1$:} Take $\theta = 7/12$, so $\Prob[P \ge 7/12] \ge 1/5$. On $\{P \ge 7/12\}$, clearly $p \ge 7/12$. If $\|u\|_2 > \alpha$, projecting along $v = u/\|u\|_2$ forces $v^\top(u + C^{1/2}\Xi) = \|u\|_2 + (v^\top C v)^{1/2} Z_1 \le \alpha < \|u\|_2$, which implies $(v^\top C v)^{1/2} Z_1 < 0$ and hence has probability at most $1/2$ by central symmetry of $Z_1$, contradicting $P \ge 7/12$. Thus $\|u\|_2 \le \alpha$.
+
+  Let $K := \{x \in \R^d : \|C^{1/2} x\|_2 \le \alpha\}$, a centrally symmetric convex set. Decomposing $u = u_\parallel + u_\perp$ with $u_\parallel = C^{1/2} x_0 \in \mathrm{range}(C^{1/2})$ and $u_\perp \perp \mathrm{range}(C^{1/2})$ gives $\|u + C^{1/2}\Xi\|_2^2 = \|u_\perp\|_2^2 + \|C^{1/2}(\Xi + x_0)\|_2^2 \ge \|C^{1/2}(\Xi + x_0)\|_2^2$. By Anderson's theorem~\cite{Anderson55} applied to the centrally symmetric log-concave law $\mu_\Xi$ and translate $K - x_0$, $\mu_\Xi(K) \ge \mu_\Xi(K - x_0) \ge \Prob[\|u + C^{1/2}\Xi\|_2 \le \alpha] \ge P \ge 7/12$. For every $t \ge 1$, set $\lambda := \frac{t-1}{t+1} \in [0, 1)$. For any $x \in K$ and $y \notin t K$, the triangle inequality gives
+  \[
+    \|C^{1/2}(\lambda x + (1-\lambda)y)\|_2 > (1-\lambda)t\alpha - \lambda\alpha = \alpha,
+  \]
+  so $\lambda K + (1-\lambda)(\R^d \setminus tK) \subseteq \R^d \setminus K$. By Borell's log-concavity inequality~\cite{Borell74},
+  \begin{align*}
+    1 - \mu_\Xi(K) &\ge \mu_\Xi(K)^{\frac{t-1}{t+1}}\mu_\Xi(\R^d \setminus tK)^{\frac{2}{t+1}} \\
+    \implies \Prob[\|C^{1/2}\Xi\|_2 > t\alpha] &\le \left(\frac{1 - \mu_\Xi(K)}{\mu_\Xi(K)}\right)^{\frac{t+1}{2}} \le e^{-\beta_1(t+1)},
+  \end{align*}
+  where $\beta_1 := \frac{1}{2}\log(7/5)$. Integrating gives
+  \begin{align*}
+    \frac{\tr C}{\alpha^2}
+    &= \E\!\left[\frac{\|C^{1/2}\Xi\|_2^2}{\alpha^2}\right]
+    = \int_0^\infty 2t\,\Prob[\|C^{1/2}\Xi\|_2 > t\alpha]\,dt \\
+    &\le 1 + 2 e^{-2\beta_1}\left(\frac{1}{\beta_1} + \frac{1}{\beta_1^2}\right)
+    < 59.96 < 60.
+  \end{align*}
+  \item \emph{Case random $S \in [0,1]$ with $\rho := \Prob[S \ge 1/2 \mid R = r] \ge 3/4$:} Take $\theta = 23/36$, so $\Prob[P \ge 23/36] \ge 1/13$. On $\{P \ge 23/36\}$, $p \ge 23/36$ and $\|u\|_2 \le \alpha$ by applying the symmetry projection bound conditionally on $S$ (if $S = 0$ and $\|u\|_2 > \alpha$, the probability is $0$). Applying Anderson's theorem conditionally on $S = s$ gives $\Prob[\|u + s C^{1/2}\Xi\|_2 \le \alpha \mid S = s] \le \Prob[\|s C^{1/2}\Xi\|_2 \le \alpha \mid S = s]$, which is nonincreasing in $s \ge 0$. Hence
+  \[
+    \frac{23}{36} \le P \le (1 - \rho) + \rho\,\Prob\!\left[\left\|\tfrac{1}{2} C^{1/2}\Xi\right\|_2 \le \alpha\right],
+  \]
+  so $K_{1/2} := \{x : \|\frac{1}{2} C^{1/2} x\|_2 \le \alpha\}$ satisfies $\mu_\Xi(K_{1/2}) \ge 1 - \frac{13}{36\rho} \ge \frac{14}{27} > \frac{1}{2}$. Applying Borell's bound with $\beta_2 := \frac{1}{2}\log(14/13)$ yields $\frac{1}{4}\tr C/\alpha^2 \le 1 + 2 e^{-2\beta_2}(\beta_2^{-1} + \beta_2^{-2})$, hence $\tr C \le 5615.1\,\alpha^2 < 5616\,\alpha^2$.
+\end{enumerate}
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:gsm-doubling}]
+Let $Q_{\mathcal{N}}(x) := \Prob[G_1 > x]$ for $G_1 \sim \mathcal{N}(0,1)$. For every $x \ge 0$, $Q_{\mathcal{N}}(x/2) \le \frac{1}{2}e^{-x^2/8}$, so $Q_{\mathcal{N}}(x/2)^5 \le \frac{1}{32}e^{-5x^2/8}$. On the other hand, integrating the standard normal density over $[x, x+1]$ yields
+\[
+  Q_{\mathcal{N}}(x) \ge \frac{1}{\sqrt{2\pi}} e^{-(x+1)^2/2} = \frac{e^{-1/2}}{\sqrt{2\pi}} e^{-x^2/2 - x}.
+\]
+Because $\frac{x^2}{8} - x = \frac{(x-4)^2}{8} - 2 \ge -2$ and $32 e^{-5/2}/\sqrt{2\pi} > 1.04 > 1$, we have $Q_{\mathcal{N}}(x) \ge Q_{\mathcal{N}}(x/2)^5$ for all $x \ge 0$. For any Gaussian scale mixture $\Xi \stackrel{d}{=} \sqrt{W} G$, convexity of $y \mapsto y^5$ on $[0,\infty)$ and Jensen's inequality give
+\[
+  Q(u) = \E_W[Q_{\mathcal{N}}(u/\sqrt{W})] \ge \E_W[Q_{\mathcal{N}}(u/(2\sqrt{W}))^5] \ge \bigl(\E_W[Q_{\mathcal{N}}(u/(2\sqrt{W}))]\bigr)^5 = Q(u/2)^5,
+\]
+i.e., $\psi(u/2) \ge \frac{1}{5}\psi(u)$ for all $u \ge 0$. Standard Gaussian has $W \equiv 1$, and isotropic spherical Laplace ($\propto e^{-\sqrt{d+1}\|\xi\|_2}$) has $\sqrt{d+1}\Xi \stackrel{d}{=} \sqrt{\tilde{W}} G$ with $\tilde{W} \sim \mathrm{Gamma}(\frac{d+1}{2}, \text{rate}=\frac{1}{2})$ (matching the moment generating function $(1 - \lambda^2)^{-(d+1)/2}$).
+\end{IEEEproof}
+
+\section{Complete Proofs of Theorem~\ref{thm:nonequivariant}(b) and Proposition~\ref{prop:obstructions}}\label{app:shear-obstructions}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:nonequivariant}(b)]
+Let $L \ge 640$, $d \ge 4\lceil 4\log L\rceil$, and set $\tau := L^{-4}$, $r := 32\log L/L$, and $w := (p^r - \tau)_+$. Since $L \ge 640$, $r < 0.33 < 1/2$, so $2r\varepsilon \le 1$ and $e^{2r\varepsilon} - 1 \le 4 r\varepsilon$. Moreover $w > 0 \iff p > e^{-L/8}$, $w \ge (7/12)^{0.33} - 640^{-4} > 1/2$ on $\{p \ge 7/12\}$, and $w + \tau \le 1$ always. On any good seed with $\max(w, w') > 0$, $|\log(p/p')| \le 2\varepsilon$ gives $|w - w'| \le |p^r - (p')^r| \le (e^{2r\varepsilon} - 1)(p')^r \le 4r\varepsilon(w' + \tau)$ and $w \le e^{2r\varepsilon}(w' + \tau) \le 3(w' + \tau)$.
+
+Parameterize $X_i = \mu + T Z_i$ ($Z_i \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, I_d)$) with unit lower-triangular $T$ ($T_{ii} = 1$, $T_{ij} = 0$ for $j > i$), and put $u := T^{-1}(b - \mu)$, $C := T^{-1} V T^{-\top}$, $H := C/(\alpha^2 + \tr C)$. Let $\Pi_M$ be the product uniform prior with $\mu_i \sim \Unif[-M^i, M^i]$ ($1 \le i \le d$) and $T_{ij} \sim \Unif[-M^{i-j}, M^{i-j}]$ ($1 \le j < i \le d$). Write $\E$ for expectation over $(\mu, T) \sim \Pi_M$, data $D$, and seed $R$.
+\begin{itemize}
+  \item \emph{Boundary remainders:} For any bounded test $g(\mu, T) = \E_{D,R}[f \mid \mu, T]$ with $|g| \le G$, shifting $\mu \mapsto \mu + t T e_a$ translates the $\mu$-box in row $i \ge a$ by $|t|\,|T_{ia}| \le |t| M^{i-a}$ inside an interval of half-width $M^i$; the normalized symmetric-difference volume is at most $d |t| M^{-a} \le d |t|/M$, so the difference quotient $|\E_{\Pi_M}[g(\mu + t T e_a, T) - g(\mu, T)]/t|$ is bounded by $G d/M$ for all small $t \ne 0$. Because $t \mapsto g(\mu + t T e_a, T)$ is differentiable at $t = 0$ with a locally integrable dominating derivative (Appendix~\ref{app:calculus}), dominated convergence gives $|\frac{d}{dt}\E_{\Pi_M}[g(\mu + t T e_a, T)]|_{t=0}| \le G d/M$. Similarly, shearing $T \mapsto T(I_d + t e_b e_a^\top)$ ($b > a$) leaves all columns $j \ne a$ unchanged and translates column $a$ in rows $i \ge b$ by $t T_{ib}$ with $|T_{ib}| \le M^{i-b}$ inside an interval of half-width $M^{i-a}$, yielding normalized symmetric-difference volume at most $d |t| M^{a-b} \le d |t|/M$ and boundary derivative at most $G d/M$. The Gaussian density scores are $\sum_{i=1}^n Z_{ia}$ and $\sum_{i=1}^n Z_{ib} Z_{ia}$ respectively (since $\det(I_d + t e_b e_a^\top) = 1$).
+\end{itemize}
+
+\emph{Translation inequality on a block $A$ of size $m \ge 4$:} Set $K_0 := 500$, $B_A := (\alpha^2 + K_0^2 \tr C + \|u_A\|_2^2)^{1/2}$, $F := w\alpha u_A / B_A$, $h_A := \tr H_{AA}$, and $q_A := \E[w h_A]$. Because $L \ge 640$ and $d \ge 4\lceil 4\log 640\rceil = 104$, Lemma~\ref{lem:radial-tail} gives $T_L/L \le 18\max(L^{-1/2}, d^{-1/2}) \le 18/\sqrt{104} < 1.8$, so $\frac{64\varepsilon T_L}{L K_0} < 0.24 < \frac{1}{4}$ and $\eta_V := \frac{160\varepsilon}{L} \le \frac{1}{4}$. On every good seed with $\max(w, w') > 0$, Lemma~\ref{lem:tail-cancel}(2) gives $\|\Delta u_A\|_2 \le \frac{64\varepsilon T_L}{L}\sqrt{\tr C'_{AA}}$. Since $K_0\sqrt{\tr C'_{AA}} \le K_0\sqrt{\tr C'} \le B'_A$, we obtain
+\[
+  \frac{|B_A - B'_A|}{B'_A}
+  \le \frac{K_0|\sqrt{\tr C} - \sqrt{\tr C'}|}{B'_A} + \frac{\|\Delta u_A\|_2}{B'_A}
+  \le \eta_V + \frac{64\varepsilon T_L}{L K_0} \le \frac{1}{2},
+\]
+so $B_A \ge \frac{1}{2} B'_A$ unconditionally. Differentiating $F_a$ along $\mu + t T e_a$ and summing over $a \in A$ gives negative derivative sum $w\frac{\alpha}{B_A}(m - \|u_A\|_2^2/B_A^2) \ge \frac{3}{4} m w\alpha/B_A$. By Lemma~\ref{lem:trace-control}(1), on $\{P \ge 7/12\}$ (prob.\ $\ge 1/5$) we have $w \ge 1/2$ and $B_A \le \sqrt{2 + 60 K_0^2}\,\alpha \le 3873\alpha$, so the left-hand side is at least $c_1 m$ ($c_1 := 3/(40 \cdot 3873)$). Expanding $F - F' = \alpha[w\frac{u_A - u'_A}{B_A} + w u'_A\frac{B'_A - B_A}{B_A B'_A} + (w - w')\frac{u'_A}{B'_A}]$ with $z := Z_{i, A}$, using $B_A \ge \frac{1}{2} B'_A \ge \frac{1}{2}\sqrt{\alpha^2 + \tr C'}$ (as $K_0 \ge 1$, giving $\frac{\|\Delta u_A\|_2}{B_A} \le 128\frac{\varepsilon T_L}{L}\sqrt{h'_A}$ and $\frac{|B'_A - B_A|}{B_A} \le 2\eta_V + 128\frac{\varepsilon T_L}{L}\sqrt{h'_A}$), $w \le 3(w'+\tau)$, and $\eta_V \le r\varepsilon$ (since $32\log 640 > 160$), we obtain on good seeds
+\[
+  |z^\top(F - F')|
+  \le \alpha\varepsilon(w' + \tau)\left[384\frac{T_L}{L}\sqrt{z^\top H'_{AA} z} + \left(10 r + 384\frac{T_L}{L}\sqrt{h'_A}\right)\frac{|z^\top u'_A|}{B'_A}\right].
+\]
+Dropping the good-seed indicator, using independence of $z \sim \mathcal{N}(0, I_m)$ from primed quantities, and bounding $\E[(w'+\tau)\sqrt{h'_A}] \le \E[\sqrt{(w'+\tau)h'_A}] \le \sqrt{q_A + \tau}$ (since $w' + \tau \le 1$ and $h'_A \le 1$) gives at most $778\alpha\varepsilon[r + \frac{T_L}{L}\sqrt{q_A + \tau}]$. Bad seeds contribute at most $4\alpha\sqrt{m}\,e^{-L/2}$ (since $\|F - F'\|_2 \le 2\alpha$). Thus for an explicit universal constant $C_T > 0$,
+\begin{equation}\label{eq:T-ineq}
+  m \le C_T n\alpha\varepsilon\left[r + \frac{T_L}{L}\sqrt{q_A + \tau}\right] + C_T n\alpha\sqrt{m}\,e^{-L/2} + O(m d/M).
+\end{equation}
+
+\emph{Shear inequality on consecutive blocks $A < B$ of size $m \ge 4$:} Apply the shear $T(I_d + t e_b e_a^\top)$ to $w H_{ba}$ for $a \in A, b \in B$. By Appendix~\ref{app:calculus}, the summed negative derivative is $\sum_{a \in A, b \in B} w(H_{aa} - 2 H_{ba}^2) \ge (m - 2) w h_A \ge \frac{1}{2} m w h_A$ (as $\sum_{b \in B} H_{ba}^2 \le (H^2)_{aa} \le H_{aa}$). On good seeds with $\max(w, w') > 0$, $|(\alpha^2 + \tr C) - (\alpha^2 + \tr C')| \le \eta_V(\alpha^2 + \tr C')$, so $|v^\top(H - H')v| \le \frac{8}{3}\eta_V v^\top H' v$. By PSD polarization (Appendix~\ref{app:calculus}) and Cauchy--Schwarz on $H'$, with $y := Z_{i, B}$, $z := Z_{i, A}$, and $\frac{8}{3}\eta_V \le 3 r\varepsilon$,
+\[
+  |y^\top \Delta(w H_{BA}) z|
+  \le \bigl(3 \cdot 3 r\varepsilon + 4 r\varepsilon\bigr)(w' + \tau)\sqrt{(y^\top H'_{BB} y)(z^\top H'_{AA} z)}.
+\]
+Since $A \cap B = \emptyset$, $y$ and $z$ are conditionally independent $\mathcal{N}(0, I_m)$ given primed quantities, so taking expectations and applying Cauchy--Schwarz to $\sqrt{(w'+\tau)h'_B}\sqrt{(w'+\tau)h'_A}$ bounds the good-seed term by $13 r\varepsilon\sqrt{(q_B + \tau)(q_A + \tau)}$. Bad seeds contribute at most $4 m e^{-L/2}$ (since $|y^\top\Delta(w H_{BA})z| \le 2\|y\|_2\|z\|_2$). Hence for an explicit universal constant $C_S > 0$,
+\begin{equation}\label{eq:S-ineq}
+  m q_A \le C_S n r\varepsilon\sqrt{(q_A + \tau)(q_B + \tau)} + C_S n m e^{-L/2} + O(m^2 d/M).
+\end{equation}
+
+\emph{Block chaining:} Take $k := \lceil 4\log L\rceil$ consecutive blocks $A_1 < \dots < A_k$ of size $m := \lfloor d/k \rfloor \ge 4$, and pass to a subsequence $M_\ell \to \infty$ along which $q_{A_j} \to q_j \in [0, 1]$ for all $j = 1,\dots,k$. Suppose for contradiction that $n r\varepsilon \le c_0 m$ where $c_0 := \min(\frac{1}{4 C_T}, \frac{1}{6 C_S})$. Under $d \le e^{L/8}$ and $\varepsilon \ge e^{-L/16}$ (or constant seed, where bad-seed terms vanish), $n e^{-L/2} \le \frac{c_0 d}{r\varepsilon} e^{-L/2} \le \frac{c_0 L}{32\log L} e^{-5L/16}$, so $\max(C_T, C_S) n e^{-L/2} < \frac{1}{4} L^{-2}$ for all $L \ge 640$. If $q_1 < L^{-2}$, then $\tau = L^{-4} < L^{-2}$ and $T_L \le 18 L$ give $\frac{T_L}{L r}\sqrt{q_1 + \tau} \le \frac{18\sqrt{2}}{32\log 640} < 1$, so dividing~\eqref{eq:T-ineq} by $m$ gives $1 \le C_T c_0(1 + 1) + \frac{1}{4} \le \frac{3}{4}$, a contradiction. Thus $q_1 \ge L^{-2}$. Inductively, if $q_j \ge L^{-2} > \tau$, dividing~\eqref{eq:S-ineq} by $m$ gives $\frac{1}{2} q_j \le C_S c_0\sqrt{2 q_j(q_{j+1} + \tau)} \le \frac{1}{6}\sqrt{2 q_j(q_{j+1} + \tau)}$, whence $q_{j+1} \ge \frac{9}{2} q_j - \tau > 2 q_j$. Therefore $q_k \ge 2^{k-1} L^{-2} \ge \frac{1}{2} L^{4\log 2 - 2} > 1$ (since $4\log 2 > 2.77$ and $L \ge 640$), contradicting $q_k \le 1$. Hence $n > c_0 m/(r\varepsilon) = \Omega(d L/(\varepsilon\log^2 L))$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:obstructions}]
+\emph{Part 1:} Dividing $f'(x) \le \lambda(f(x) + \tau)$ by $f(x) + \tau > 0$ and integrating over $[-L/8, 0]$ yields $\log\frac{f(0)+\tau}{f(-L/8)+\tau} \le \lambda L/8$; using $f(-L/8) = 0$ and $f(0) \ge 1/2$ gives~\eqref{eq:gronwall}. For~\eqref{eq:block-opt}, since $x e^{a/x} \ge e a$ for all $x, a > 0$, setting $x = k - 1$ and $a = \frac{1}{2}\log L$ gives $k L^{1/(2(k-1))} > (k-1)e^{a/(k-1)} \ge \frac{e}{2}\log L$.
+
+\emph{Part 2:} Because $u \mapsto \arctan(u)/u$ is strictly decreasing on $(0,\infty)$, $\frac{\arctan(1/t)}{\arctan(1/((1+\eta)t))} < 1 + \eta$ for all $t, \eta > 0$, proving~\eqref{eq:cauchy-1d}. For~\eqref{eq:cauchy-mv}, the density of $\mathcal{T}_1(0, V)$ at $V = \operatorname{diag}(1+\eta, 1,\dots,1)$ relative to $V' = I_d$ is
+\[
+  \frac{f_{0,V}(y)}{f_{0,I_d}(y)}
+  = (1+\eta)^{-1/2}\left(1 - \frac{\eta}{1+\eta}\,B(y)\right)^{-(d+1)/2},
+  \qquad B(y) := \frac{y_1^2}{1 + \|y\|_2^2}.
+\]
+Using $\log(1+\eta) \le \eta$ and $-\log(1 - z) \ge z$ for $z \in [0,1)$, we have $\log\frac{f_{0,V}(y)}{f_{0,I_d}(y)} \ge \frac{\eta}{2(1+\eta)}(d+1)B(y) - \frac{\eta}{2}$. Under $Y' \sim \mathcal{T}_1(0, I_d)$ (representable as $G/\sqrt{W}$ with $G \sim \mathcal{N}(0, I_d)$ independent of $W \sim \chi^2_1$), $B(Y') = G_1^2/(W + \|G\|_2^2) \sim \BetaDist(1/2, d/2)$. Let $u := \min(\frac{d-1}{2}, \frac{L}{16})$; for $d \ge 41$ and $L \ge 320$, $u \ge 20$ and $u \ge \frac{1}{16}\min(d, L)$. Put $E_u := \{y \in \R^d : (d+1)B(y) \ge u\}$. Using $\Gamma(\frac{d+1}{2})/\Gamma(\frac{d}{2}) \ge \sqrt{(d-1)/2}$ (by log-convexity of $\Gamma$) and $1 - x \ge e^{-2x}$ on $[0, 1/2]$, integrating the $\BetaDist(1/2, d/2)$ density over $[x_0, x_1] = [\frac{u}{d+1}, \frac{u+1}{d+1}] \subseteq (0, 1/2]$ gives
+\[
+  p_0 := \Prob[Y' \in E_u]
+  \ge \frac{\sqrt{d-1}}{\sqrt{2\pi}}\cdot\frac{1}{d+1}\left(\frac{d+1}{u+1}\right)^{1/2} e^{-(d-2)\frac{u+1}{d+1}}
+  \ge \frac{e^{-(u+1)}}{\sqrt{6\pi(u+1)}}
+  \ge e^{-L/8},
+\]
+where the last inequality holds for all $L \ge 64$ since $u \le L/16$. For any $\eta > 0$, on $E_u$ we have $\Prob[Y \in E_u] \ge \exp(\frac{\eta}{2(1+\eta)}u - \frac{\eta}{2}) p_0$. Combining with $\Prob[Y \in E_u] \le e^{3\varepsilon} p_0 + e^{-L/3}$ and $e^{-L/3}/p_0 \le e^{-5L/24} \le e^{4\varepsilon} - e^{3\varepsilon}$ forces
+\[
+  \frac{\eta}{2(1+\eta)}u - \frac{\eta}{2} \le 4\varepsilon.
+\]
+Moreover, writing $Y = (\sqrt{1+\eta}\,Y'_1, Y'_2,\dots,Y'_d)$ shows $B(Y) = \bigl(1 + \frac{1 + \sum_{j=2}^d (Y'_j)^2}{(1+\eta)(Y'_1)^2}\bigr)^{-1}$ is strictly increasing in $\eta$, so $\eta \mapsto \Prob[Y \in E_u]$ is nondecreasing. At $\eta = 1$, $\frac{u}{4} - \frac{1}{2} \ge 4.5 > 4 \ge 4\varepsilon$, violating the inequality; by monotonicity we must have $\eta < 1$. Then $\frac{\eta}{2(1+\eta)}u - \frac{\eta}{2} \ge \frac{\eta}{4}(u - 2) \ge \frac{9}{40}\eta u$, yielding $\eta \le \frac{160\varepsilon}{9 u} \le \frac{320\varepsilon}{\min(d, L)}$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The explicit constants and analytic
+identities in this working draft were cross-checked by reproducible numerical verification and an
+independent adversarial AI referee agent; machine-checked Lean~4 formalization is pending, and no
+separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

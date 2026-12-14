@@ -817,6 +817,9 @@ PAPER_PROBLEMS = {
     "reed-muller-weight-plateaus": ["reed-muller-weight-distribution"],
     "symmetric-q-stability-outer-regimes": ["symmetric-q-stability-non-dictator"],
     "kneser-graph-splitting-deficit": ["graph-entropy-splitting-deficit"],
+    "wiener-phase-noise-sub-bit-gap": ["wiener-phase-noise-capacity"],
+    "lifted-affine-pir-codes": ["pir-code-redundancy-constant"],
+    "private-gaussian-logconcave-release-barrier": ["private-gaussian-mean-unknown-covariance"],
 }
 
 _TEX_ACCENTS = {

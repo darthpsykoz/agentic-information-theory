@@ -1,0 +1,1428 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Capacity of the Discrete-Time Wiener Phase-Noise Channel to Within 0.900 Bits},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Wiener phase noise, channel capacity, constant-gap bounds, Fisher information on the torus, de Bruijn identity, output duality, I-MMSE}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\erfcx}{\operatorname{erfcx}}
+\newcommand{\Ein}{\operatorname{Ein}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+
+\title{Capacity of the Discrete-Time Wiener Phase-Noise Channel to Within 0.900 Bits}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the finite numerical enclosures are validated
+by reproducible outward-rounded interval and exact rational arithmetic, while machine-checked
+Lean~4 formalization of the analytic theorems is currently pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/wiener-phase-noise-sub-bit-gap.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Wiener Phase-Noise Capacity to Within 0.900 Bits}{Wiener Phase-Noise Capacity to Within 0.900 Bits}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the capacity $C(P, t)$ of the discrete-time complex Gaussian channel impaired by
+Wiener phase noise of innovation variance $t > 0$ under average power constraint $P > 0$ to
+within strictly less than $0.900$~bits per channel use uniformly over all $(P, t) \in (0,\infty)^2$,
+improving the best previously published uniform constant gap of $6.65$~bits (later quoted as
+$7.36$~bits) by more than sevenfold. On the achievability side, we prove an exact additive
+Bayes--Fisher update identity on the circle $\T$ and track the multi-letter conditional output
+entropy of independent circular Gaussian inputs along the isotropic heat flow on the
+angular-difference torus $\T^{n-1}$. Combining circular Stam inequalities with a forward/backward
+Riccati recursion yields a closed-form lower bound whose gap to coherent capacity vanishes as
+$O(\sqrt{Pt})$ when $Pt \to 0$, an unaveraged-endpoint sharpening within $0.056$~bits certified
+($\approx 0.043$~bits numerically) of the exact infinite-memory Gaussian rate at high
+signal-to-noise ratio (SNR), and a wrapped-Gaussian heat-split extension valid across all drift
+variances. On the converse side, a two-derivative unwrapped score projection via vector I-MMSE, a
+Laplace endpoint principle, and a sharp scaled-complementary-error-function inequality yield an
+elementary scalar upper bound whose global gap to the infinite-memory Gaussian lower bound is
+certified via outward-rounded interval arithmetic to be at most $0.623764$~nats ($0.89991$~bits).
+We further construct a two-component mixture output density that matches Lapidoth's exact high-SNR
+asymptote with zero gap for every fixed $t > 0$, and establish a parameter-uniform $O((\ln m)/m)$
+block-genie approximation theorem yielding effective computability of $C(P, t)$ from $m$-symbol
+optimizations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Channel capacity, constant-gap approximation, de Bruijn identity, Fisher information on the torus,
+I-MMSE, output duality, Wiener phase noise.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{O}{scillator} phase instability is a central physical impairment in coherent optical
+fiber links, millimeter-wave transceivers, and satellite systems. In the standard symbol-spaced
+discrete-time model, a complex input sequence $X_1, X_2, \dots$ subject to average power constraint
+$P$ is corrupted by multiplicative carrier phase drift and additive white circularly symmetric
+complex Gaussian noise:
+\begin{equation}\label{eq:channel}
+Y_k = X_k e^{j \Theta_k} + Z_k, \qquad \Theta_k = \Theta_{k-1} + W_k \pmod{2\pi}, \qquad k = 1, 2, \dots,
+\end{equation}
+where $Z_k \stackrel{\text{i.i.d.}}{\sim} \CN(0, 1)$, $\Theta_0 \sim \Unif[0, 2\pi)$, and
+$W_k \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, t)$ with phase-noise innovation variance
+$t := \sigma_W^2 > 0$, all mutually independent and unknown at both transmitter and receiver.
+Because phase increments accumulate as a random walk on the circle $\T := \R/(2\pi\Z)$, the channel
+has infinite memory; independent and identically distributed (i.i.d.) inputs are strictly
+suboptimal, and no single-letter expression for the capacity $C(P, t)$ is known at finite
+signal-to-noise ratio (SNR).
+
+\subsection{Prior Art and Technical Barriers}
+The high-SNR asymptotic capacity of~\eqref{eq:channel} was characterized by Lapidoth~\cite{Lapidoth02},
+who proved that for any fixed innovation variance $t > 0$,
+\begin{equation}\label{eq:lapidoth}
+C(P, t) \ln 2 = \frac{1}{2} \ln\frac{P}{2} + \ln(2\pi) - h(W_t \bmod 2\pi) + o(1), \qquad P \to \infty,
+\end{equation}
+where $h(W_t \bmod 2\pi)$ is the differential entropy (in nats) of the wrapped Gaussian increment
+$W_t \bmod 2\pi$ with $W_t \sim \mathcal{N}(0, t)$. The capacity pre-log is therefore $1/2$ rather
+than~$1$, reflecting that the unknown phase consumes half the high-SNR degrees of freedom while
+the amplitude channel $|Y_k| \approx |X_k| + \mathcal{N}(0, 1/2)$ contributes $\frac{1}{2}\ln(P/2)$
+via the half-normal maximum-entropy distribution. Subsequent work established multi-antenna
+generalizations and the one-step genie outer bound~\cite{DurisiEtAl13,KhanzadiDurisiEriksson15},
+correlated multi-subchannel high-SNR characterizations~\cite{FarsiEtAl25}, numerical particle and
+discretized Markov rate bounds~\cite{BarbieriColavolpe11,BarlettaEtAl14}, and numerical
+output-duality bounds~\cite{LapidothMoser03,KhanzadiKrishnanSoderEriksson15} at selected fixed
+variances (e.g., $t \in \{10^{-3}, 10^{-2}\}$). In continuous time, Ghozlan and
+Kramer~\cite{GhozlanKramer17} showed that receiver oversampling at a rate growing with $P$ strictly
+beats the symbol-spaced pre-log $1/2$, while Barletta and Rini~\cite{BarlettaRini20} derived outer
+bounds and generalized degrees of freedom for multi-sample integrate-and-dump receivers.
+
+At finite SNR across \emph{all} parameter pairs $(P, t) \in (0, \infty)^2$, however, the strongest
+previously published uniform constant-gap characterization is due to Barletta and
+Rini~\cite{BarlettaRini17}, who established explicit inner and outer bounds within a constant gap
+of at most $6.65$~bits per channel use (subsequently quoted as $7.36$~bits in~\cite{BarlettaRini20}).
+Closing this multi-bit gap below $1$~bit uniformly over $(P, t)$ ran into three distinct analytical
+barriers:
+\begin{enumerate}
+\item \emph{Irreducible lookback floor and circular non-linearity in achievability:} Lower-bounding
+the conditional entropy $h(Y_k \mid X^n, Y^{k-1})$ of i.i.d.\ Gaussian inputs by conditioning on a
+single past symbol $(X_{k-1}, Y_{k-1})$ incurs an irreducible $\frac{1}{2}$-nat ($0.721$-bit) gap
+as $Pt \to 0$ (even at zero drift), whereas attempting to form an $\ell$-step weighted linear phase
+predictor $\Phi_{\ell+1} - \sum_{i=1}^\ell w_i \Phi_i$ fails because non-integer linear
+combinations are not well-defined modulo~$2\pi$.
+\item \emph{Analytical control of the phase mutual information $K_t(s)$ in duality converses:}
+Standard Gamma output-duality bounds~\cite{LapidothMoser03,KhanzadiKrishnanSoderEriksson15} leave a
+supremum involving the wrapped-Gaussian phase mutual information $K_t(s) := I(e^{jW_t}; \sqrt{s} e^{jW_t} + Z)$,
+which has no closed form. Without tight, analytically tractable lower bounds on $K_t(s)$ across
+both small and large drift, duality converses either require numerical optimization at each $(P, t)$
+or lose several bits in transition regimes. Moreover, a single Gamma auxiliary output density with
+shape $1/2$ cannot simultaneously match the $s = 0$ singularity and the $s \to \infty$ asymptote.
+\item \emph{Drift-dependent cut penalty in block approximations:} Partitioning a blocklength-$n$
+code into independent $m$-symbol blocks to approximate $C(P, t)$ ordinarily incurs a
+phase-tracking penalty of $\ln(2\pi) - h(W_t \bmod 2\pi)$ per block, which diverges as $t \to 0$.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison of Capacity Bounds for the Discrete-Time Wiener Phase-Noise Channel~\eqref{eq:channel}}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference / Result & Parameter Regime & Explicitness & Uniform Gap / Accuracy \\
+\midrule
+Lapidoth~\cite{Lapidoth02} & Fixed $t > 0$, $P \to \infty$ & Closed-form asymptote & $o(1)$ as $P \to \infty$ (non-uniform in $t$) \\
+Khanzadi \emph{et al.}~\cite{KhanzadiKrishnanSoderEriksson15} & Fixed $t \in \{10^{-3}, 10^{-2}\}$ & Numerical duality & No uniform global gap proved \\
+Barletta \& Rini~\cite{BarlettaRini17,BarlettaRini20} & All $(P, t) \in (0, \infty)^2$ & Closed-form bounds & $\le 6.65$~bits ($7.36$~bits in~\cite{BarlettaRini20}) \\
+\midrule
+Theorems~\ref{thm:riccati}--\ref{thm:gap} (this paper) & All $(P, t) \in (0, \infty)^2$ & Scalar $U_{\mathrm{sharp}}$, $L_{\mathrm{sharp}}$ & $\le 0.89991$~bits; $O(\sqrt{Pt})$ as $Pt \to 0$ \\
+\quad Regional bound ($t \le 1.7$) & $P > 0$, $t \le 1.7$ & Scalar $U_{\mathrm{sharp}}$, $L_{\mathrm{sharp}}$ & $\le 0.84493$~bits ($0.585660$~nats) \\
+\quad Regional bound ($t \ge 2.2$) & $P > 0$, $t \ge 2.2$ & Scalar $U_{\mathrm{sharp}}$, $L_{\mathrm{sharp}}$ & $\le 0.88545$~bits ($0.613747$~nats) \\
+Theorem~\ref{thm:mixture} (this paper) & Fixed $t > 0$, $P \to \infty$ & Two-component duality & $0$~bits asymptotic gap to~\eqref{eq:lapidoth} \\
+Theorem~\ref{thm:block} (this paper) & All $(P, t) \in (0, \infty)^2$ & $m$-block genie $G_m$ & $O((\ln m)/m)$ ($\le 0.97866$~bits at $m=4$) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Main Contributions}
+This paper overcomes all three barriers via new circular-diffusion, score-projection, and
+block-replacement techniques, summarized quantitatively in Table~\ref{tab:prior-art}:
+\begin{enumerate}
+\item \emph{Exact Bayes--Fisher update on $\T$ and Toric Riccati--De Bruijn multi-letter lower bounds}
+(Section~\ref{sec:toric}): For independent smooth circular variables $\Theta, E \in \T$ with
+$Y = \Theta + E \pmod{2\pi}$, we prove the exact identity $\E_Y[F(\Theta \mid Y)] = F(\Theta) + F(E)$
+for translation Fisher information. Tracking the full $n$-symbol conditional output entropy
+$h(Y^n \mid X^n)$ of i.i.d.\ $\CN(0, P)$ inputs along the isotropic heat flow on the
+angular-difference torus $\T^{n-1}$ from $v = 0$ to $v = t$ couples this identity with circular
+Stam inequalities~\cite{Stam59} into a forward/backward scalar Riccati recursion with fixed point
+$F^*(P, v) = P + \sqrt{P^2 + 2P/v}$. Integrating gives a one-line closed-form bound
+$C(P, t)\ln 2 \ge I_{\mathrm{Gauss}}(P, t) \ge \ln(1+P) - \Phi_{\mathrm{Ric}}(Pt)$ with
+$\Phi_{\mathrm{Ric}}(r) = \frac{1}{2}\ln(1 + r + \sqrt{r^2+2r}) \le \sqrt{r/2}$, eliminating the
+one-step lookback floor entirely. Keeping the two adjacent symbol energies unaveraged yields a
+sharper integral bound $\Psi(Pt)$, and splitting the heat integral at $t_0 \in (0, t]$ extends both
+bounds to match Lapidoth's exact high-SNR capacity within $\le 0.60441$~bits (closed-form
+$\Phi_{\mathrm{Ric}}$) and $\le 0.24318$~bits certified ($\approx 0.231$~bits numerically, within
+$0.056$~bits certified and $\approx 0.043$~bits numerically of the exact infinite-memory Gaussian
+rate) using~$\Psi$.
+\item \emph{Score-projected MMSE converse and asymptotically exact mixture duality}
+(Section~\ref{sec:converse}): Using vector I-MMSE~\cite{GuoShamaiVerdu05}, we project the phasor
+estimation error onto two score-generated observables of the unwrapped joint density of $(W, Y)$.
+This yields an exact rational lower bound $K_t'(s) \ge z + z^2 w_t(z)$ for all $t > 0$ and the
+exact $t = \infty$ score inequality $J'(s) \ge (1+2s)/(4s^2 + 3s + 1)$, which gives a three-line
+proof of $J(s) \ge \frac{1}{2}\ell_0(s) + \frac{\gamma}{2}$ via a Laplace endpoint principle.
+Pushing the two-derivative threshold to $t_0 = 2.2$ proves $K_t(s) \ge \frac{1}{2}\ell_0(s) + \frac{\gamma}{2}$
+for all $t \ge 2.2$, yielding the explicit large-drift upper bound
+$C(P, t)\ln 2 \le \frac{1}{2}\ln(1+P) + \frac{1}{2}\ln(2\pi/e) - \frac{\gamma}{2}$. Paired with
+the sharp inequality $\erfcx(x) \le (1 + \frac{2}{\sqrt{\pi}} x)^{-1}$, we obtain an elementary
+three-branch converse $U_{\mathrm{sharp}}(P, t)$. In addition, a two-component mixture output
+density $q(v) = (1-\epsilon) q_1(v) + \epsilon e^{-v}$ combined with the circular data-processing
+bound $K_t(s) \ge J(s) - \DKL(g_t \,\|\, \Unif(\T))$ achieves \emph{zero} high-SNR gap against
+Lapidoth's capacity~\eqref{eq:lapidoth} for every fixed $t > 0$.
+\item \emph{Certified uniform constant gap below $0.900$~bits} (Section~\ref{sec:gap}): Combining
+the Toric Riccati--De Bruijn lower bound $\Psi(Pt)$ (and the memoryless bound $B - \E[J(PX)]$) with
+$U_{\mathrm{sharp}}(P, t)$, we prove via Möbius-perspective convexity reductions and reproducible
+36-digit outward-rounded interval and exact rational polynomial certificates that
+$U_{\mathrm{sharp}}(P, t) - I_{\mathrm{Gauss}}(P, t) \le 0.623764$~nats ($\le 0.89991$~bits $< 0.900$~bits)
+across all $(P, t) \in (0, \infty)^2$, with tighter regional guarantees of $\le 0.84493$~bits for
+$t \le 1.7$ and $\le 0.88545$~bits for $t \ge 2.2$.
+\item \emph{Parameter-uniform $O((\ln m)/m)$ block-genie approximation} (Section~\ref{sec:block}):
+Using a sliding-window genie converse and a last-symbol independent Gaussian replacement whose
+phase-reference information cancels exactly when joining blocks, we prove that the $m$-symbol genie
+supremum $G_m(P, t)$ brackets $C(P, t)$ within $D_m/(m\ln 2) = O((\ln m)/m)$ uniformly in $(P, t)$
+(dropping below $1$~bit at $m = 4$ with $D_4/(4\ln 2) \le 0.97866$~bits), and show that $G_m(P, t)$
+is effectively computable to arbitrary precision via finite grid optimization.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation, basic properties of $C(P, t)$, and the one-step
+genie. Section~\ref{sec:toric} proves the circular Bayes--Fisher update identity and the Toric
+Riccati--De Bruijn multi-letter lower bounds. Section~\ref{sec:converse} develops the
+two-derivative score projection, the elementary converse $U_{\mathrm{sharp}}$, and the
+asymptotically exact two-component mixture duality bound. Section~\ref{sec:gap} certifies the
+global sub-$0.900$-bit uniform constant gap. Section~\ref{sec:block} proves the $O((\ln m)/m)$
+block-genie approximation and effective computability theorem. Section~\ref{sec:conclusion}
+discusses sharpness and remaining open problems. Routine polynomial, interval-arithmetic, and
+Gaussian-smoothing continuity details are relegated to Appendices~\ref{app:interval} and~\ref{app:block}.
+
+\section{System Model and Preliminaries}\label{sec:prelim}
+
+Throughout the paper, $\ln$ denotes the natural logarithm; information quantities are expressed in
+nats during derivations and converted to bits by dividing by $\ln 2$. For $v > 0$, let
+$W_v \sim \mathcal{N}(0, v)$ be a real centered Gaussian random variable of variance $v$, with
+wrapped-Gaussian density
+$g_v(\theta) := \sum_{k\in\Z} (2\pi v)^{-1/2} e^{-(\theta + 2\pi k)^2/(2v)}$
+on the circle $\T := \R/(2\pi\Z)$ equipped with Lebesgue measure $d\theta$. We write $\CN(0, \sigma^2)$
+for the circularly symmetric complex Gaussian distribution with independent real and imaginary parts
+of variance $\sigma^2/2$, so $Z \sim \CN(0, 1)$ has density $\pi^{-1} e^{-|z|^2}$ on $\C$ and
+differential entropy $h(Z) = \ln(\pi e)$.
+
+For the discrete-time Wiener phase-noise channel~\eqref{eq:channel} with innovation variance
+$t := \sigma_W^2 > 0$ and average power constraint $P > 0$, define the $n$-letter capacity supremum
+(in nats)
+\begin{equation}\label{eq:Cn-def}
+C_n(P, t) := \sup_{p_{X^n}:\, \frac{1}{n}\sum_{k=1}^n \E[|X_k|^2] \le P} I(X^n; Y^n),
+\end{equation}
+where the inputs $X^n = (X_1, \dots, X_n) \in \C^n$ are independent of $(\Theta_0, W^n, Z^n)$.
+The channel capacity in bits per channel use is
+\begin{equation}\label{eq:cap-def}
+C(P, t) := \lim_{n \to \infty} \frac{1}{n \ln 2} C_n(P, t).
+\end{equation}
+We write $B := \ln(1 + P)$ for the coherent AWGN capacity in nats, and define the infinite-memory
+i.i.d.\ Gaussian information rate (in nats) by
+\begin{equation}\label{eq:igauss-def}
+I_{\mathrm{Gauss}}(P, t) := \lim_{n \to \infty} \frac{1}{n} I(X^n; Y^n), \qquad X_k \stackrel{\text{i.i.d.}}{\sim} \CN(0, P).
+\end{equation}
+We collect four fundamental scalar functions used throughout: for $s \ge 0$, $Z \sim \CN(0, 1)$,
+and $A \sim \Unif(S^1)$ independent of $Z$,
+\begin{align}
+V_s &:= |\sqrt{s} + Z|^2, \qquad \ell_b(s) := \E\big[\ln(V_s + b)\big] \quad (b \ge 0), \label{eq:Vs-lb}\\
+J(s) &:= I(A;\, \sqrt{s} A + Z), \qquad K_t(s) := I(e^{j W_t};\, \sqrt{s} e^{j W_t} + Z). \label{eq:J-Kt}
+\end{align}
+Because $\sqrt{s} A + Z$ is circularly symmetric with squared magnitude $V_s$, polar coordinates
+give $h(\sqrt{s} A + Z) = h(V_s) + \ln \pi$ and hence the exact identity
+\begin{equation}\label{eq:J-hVs}
+J(s) = h(V_s) - 1, \qquad s \ge 0.
+\end{equation}
+Moreover, $\ell_0(s) = \ln s + E_1(s)$ for $s > 0$ and $\ell_0(0) = -\gamma$~\cite{LapidothMoser03},
+where $E_1(x) := \int_x^\infty e^{-u} u^{-1}\,du$ is the exponential integral and
+$\gamma = 0.57721566\dots$ is the Euler--Mascheroni constant. We also define the constants
+\begin{equation}\label{eq:c0-k}
+c_0 := \frac{1}{2}\ln\frac{2\pi}{e} \approx 0.418939, \qquad k := \frac{2}{\sqrt{\pi}} \approx 1.128379.
+\end{equation}
+
+\begin{lemma}[Existence, Symmetrization, and One-Step Genie~\cite{DurisiEtAl13}]\label{lem:prelim}
+For all $P > 0$ and $t > 0$:
+\begin{enumerate}
+\item[(a)] The limits~\eqref{eq:cap-def} and~\eqref{eq:igauss-def} exist, and
+$0 \le I_{\mathrm{Gauss}}(P, t) \le C(P, t)\ln 2 \le B = \ln(1+P)$.
+\item[(b)] In both $C_n(P, t)$ and the genie objective $I(X^n; Y^n \mid \Theta_0)$, restricting to
+input laws invariant under independent per-coordinate uniform rotations
+$X_k \mapsto X_k e^{j \Psi_k}$ ($\Psi_k \stackrel{\text{i.i.d.}}{\sim} \Unif[0, 2\pi)$) incurs no
+loss; under any such law, $Y^n$ is independent of the entire phase path $\Theta^n$.
+\item[(c)] Letting $G_1(P, t) := \sup_{\E[|X|^2] \le P} I(X; X e^{j W_t} + Z)$ denote the one-step
+genie capacity,
+\begin{equation}\label{eq:one-step-genie}
+C(P, t)\ln 2 \le G_1(P, t) = \sup_{\E[S] \le P} \Big(h(Y) - \ln(\pi e) - \E[K_t(S)]\Big),
+\end{equation}
+where $S := |X|^2 \ge 0$ and $Y = \sqrt{S} e^{j\Phi} + Z$ with $\Phi \sim \Unif[0, 2\pi)$ independent
+of $(S, Z)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For~(a), concatenating independent $n$- and $m$-symbol inputs and decoding each block marginally
+shows $C_{n+m}(P, t) \ge C_n(P, t) + C_m(P, t)$ by stationarity of $(\Theta_k)$ (since $\Theta_0$
+is uniform, $\Theta_n$ is uniform). Revealing $\Theta^n$ to the receiver gives
+$I(X^n; Y^n) \le I(X^n; Y^n \mid \Theta^n) \le \sum_{k=1}^n \ln(1 + \E[|X_k|^2]) \le n\ln(1+P)$ by
+Gaussian maximum entropy and concavity of $\ln(1+x)$. Fekete's superadditivity lemma yields the
+existence of~\eqref{eq:cap-def}. For i.i.d.\ $X_k \sim \CN(0, P)$, given any phase path $\Theta^n$
+the outputs $Y_k$ are i.i.d.\ $\CN(0, 1+P)$, so $h(Y^n) = n\ln(\pi e(1+P))$, while
+$h(Y^{n+m} \mid X^{n+m}) \le h(Y^n \mid X^n) + h(Y_{n+1}^{n+m} \mid X_{n+1}^{n+m}) = h(Y^n \mid X^n) + h(Y^m \mid X^m)$
+by conditioning and stationarity; hence $I(X^n; Y^n)$ is also superadditive and bounded by $nB$,
+so~\eqref{eq:igauss-def} exists.
+
+For~(b), rotating $X_k$ by an independent deterministic angle $\psi_k$ is equivalent to rotating
+$Y_k$ by $\psi_k$, which preserves $I(X^n; Y^n)$ and $I(X^n; Y^n \mid \Theta_0)$ because $Z_k$ is
+circularly symmetric. Averaging over $\Psi^n \sim \Unif(\T^n)$ preserves $\E[|X_k|^2]$ and can
+only increase mutual information by concavity of $p_{X^n} \mapsto I(X^n; Y^n)$ (and likewise given
+$\Theta_0$). Under a per-coordinate circularly symmetric input law, the conditional law of $Y^n$
+given $\Theta^n = \theta^n$ is invariant under shifting $\theta^n$ by any vector, so $Y^n$ is
+independent of $\Theta^n$.
+
+For~(c), by part~(b) it suffices to consider per-coordinate circularly symmetric input laws with
+$\frac{1}{n}\sum_{k=1}^n \E[|X_k|^2] \le P$, under which $Y_k$ is independent of $\Theta_{k-1}$ so
+$h(Y_k) = h(Y_k \mid \Theta_{k-1})$. The chain rule, dropping past outputs in $h(Y_k \mid Y^{k-1})$,
+and revealing $\Theta_{k-1}$ in $h(Y_k \mid X^n, Y^{k-1})$ then yield
+\begin{align*}
+I(X^n; Y^n) &= \sum_{k=1}^n \Big(h(Y_k \mid Y^{k-1}) - h(Y_k \mid X^n, Y^{k-1})\Big) \\
+&\le \sum_{k=1}^n \Big(h(Y_k \mid \Theta_{k-1}) - h(Y_k \mid X_k, \Theta_{k-1})\Big) = \sum_{k=1}^n I(X_k; Y_k \mid \Theta_{k-1}).
+\end{align*}
+Since $\Theta_{k-1}$ is independent of $X_k$, derotating $Y_k$ by $\Theta_{k-1}$ reduces each
+summand to the memoryless channel $Y = X e^{jW_t} + Z$, bounded above by $G_1(\E[|X_k|^2], t)$.
+Concavity of $P \mapsto G_1(P, t)$ (by time-sharing) gives $\frac{1}{n}I(X^n; Y^n) \le G_1(P, t)$.
+Symmetrizing $X$ by a uniform rotation shows $h(Y \mid X = x) = \ln(\pi e) + K_t(|x|^2)$ and
+completes~\eqref{eq:one-step-genie}.
+\end{IEEEproof}
+
+\begin{remark}[Normalization of Lapidoth's High-SNR Expansion]\label{rem:lapidoth}
+Under unit complex noise variance $Z_k \sim \CN(0, 1)$, the real amplitude channel at high SNR has
+noise variance $1/2$ and differential entropy $\frac{1}{2}\ln(\pi e)$. Since the maximum entropy of
+a nonnegative random variable $|X|$ with $\E[|X|^2] \le P$ is achieved by the half-normal law with
+entropy $\frac{1}{2}\ln(\pi e P / 2)$, the amplitude contributes $\frac{1}{2}\ln(P/2)$ rather than
+$\frac{1}{2}\ln P$, matching~\eqref{eq:lapidoth} and~\cite[Eq.~(76)]{KhanzadiKrishnanSoderEriksson15}.
+In contrast, an i.i.d.\ $\CN(0, P)$ input has Rayleigh amplitude $|X|$ with $h(|X|) = \frac{1}{2}\ln P + 1 - \ln 2 + \frac{\gamma}{2}$,
+so its exact high-SNR rate falls short of Lapidoth's capacity~\eqref{eq:lapidoth} by exactly
+\begin{equation}\label{eq:gauss-hi-gap}
+c_0 - \frac{\gamma}{2} = \frac{1}{2}\ln\frac{2\pi}{e} - \frac{\gamma}{2} \approx 0.130331\text{ nats} \approx 0.188027\text{ bits}.
+\end{equation}
+\end{remark}
+
+\section{Toric Bayes--Fisher Identity and Riccati--De Bruijn Multi-Letter Lower Bounds}\label{sec:toric}
+
+To surpass the $\frac{1}{2}$-nat low-drift floor of one-step lookback bounds without taking
+ill-defined non-integer linear combinations on the circle $\T$, we keep the full $n$-symbol vector
+of consecutive observation angle differences $\boldsymbol{\Delta} \in \T^{n-1}$ and deform the
+phase-noise variance continuously from $v = 0$ to $v = t$. At $v = 0$, coherent unitary combining
+across $n$ symbols collapses the phase-tracking cost to $O((\ln n)/n) \to 0$. Along $v \in (0, t]$,
+the heat equation on $\T^{n-1}$ equates the entropy growth rate to the sum of conditional
+coordinate Fisher informations, which we control recursively via an exact circular Bayes--Fisher
+identity.
+
+For a random variable $U \in \T$ with smooth strictly positive density $p \in C^\infty(\T)$, define
+its translation score $\rho_p(u) := p'(u)/p(u)$ and translation Fisher information
+\[
+F(U) := \int_{\T} \frac{(p'(u))^2}{p(u)}\,du = \E\big[\rho_p(U)^2\big].
+\]
+For jointly smooth strictly positive densities on $\T \times \mathcal{Y}$, we write
+$F(U \mid Y = y)$ for the Fisher information of the conditional density $p_{U \mid Y}(\cdot \mid y)$
+and let $F(U \mid Y)$ denote the corresponding random variable evaluated at $Y$.
+
+\begin{lemma}[Circular Bayes--Fisher Update, Stam Inequality, and Toric de Bruijn]\label{lem:bayes-fisher}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \emph{(Exact Bayes--Fisher update on $\T$.)} Let $\Theta, E \in \T$ be independent with
+smooth strictly positive densities $p, q \in C^\infty(\T)$. For $Y = \Theta + E \pmod{2\pi}$ (or
+$Y = E - \Theta \pmod{2\pi}$),
+\begin{equation}\label{eq:bayes-fisher}
+\E_Y\big[F(\Theta \mid Y)\big] = F(\Theta) + F(E).
+\end{equation}
+\item[(b)] \emph{(Circular Stam inequality~\cite{Stam59}.)} Let $U_1, \dots, U_k \in \T$ be mutually
+independent with smooth strictly positive densities. Then $S := \sum_{i=1}^k U_i \pmod{2\pi}$
+satisfies
+\begin{equation}\label{eq:circular-stam}
+F(S) \le \left(\sum_{i=1}^k F(U_i)^{-1}\right)^{-1},
+\end{equation}
+under the standard convention $0^{-1} = \infty$ and $\infty^{-1} = 0$ if any $F(U_i) = 0$.
+Moreover, the wrapped Gaussian $W_v \bmod 2\pi$ ($v > 0$) satisfies $F(W_v \bmod 2\pi) \le 1/v$.
+\item[(c)] \emph{(Isotropic de Bruijn identity on $\T^d$.)} Let $\boldsymbol{U} \in \T^d$ have a
+smooth strictly positive density $p_0 \in C^\infty(\T^d)$, and let $\boldsymbol{W}_v \in \T^d$ be
+independent with i.i.d.\ coordinates distributed as $W_v \bmod 2\pi$. Then $\boldsymbol{U}^{(v)} := \boldsymbol{U} + \boldsymbol{W}_v \pmod{2\pi}$
+satisfies, for all $t > 0$,
+\begin{equation}\label{eq:toric-debruijn}
+h(\boldsymbol{U}^{(t)}) - h(\boldsymbol{U}^{(0)}) = \frac{1}{2} \int_0^t \sum_{k=1}^d \E_{\boldsymbol{U}_{-k}^{(v)}}\!\Big[F\big(U_k^{(v)} \mid \boldsymbol{U}_{-k}^{(v)}\big)\Big]\,dv.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For~(a), let $r(y) := (p * q)(y) > 0$ be the density of $Y = \Theta + E \pmod{2\pi}$. The posterior
+density is $p(\theta \mid y) = p(\theta) q(y - \theta) / r(y)$, so differentiating with respect to
+$\theta$ eliminates $\ln r(y)$ and gives $\partial_\theta \ln p(\theta \mid y) = \rho_p(\theta) - \rho_q(y - \theta)$.
+By periodicity on $\T$, $\E[\rho_p(\Theta)] = \int_{\T} p'(\theta)\,d\theta = 0$ and similarly
+$\E[\rho_q(E)] = 0$. Substituting $e = y - \theta \pmod{2\pi}$ in the joint expectation yields
+\begin{align*}
+\E_Y\big[F(\Theta \mid Y)\big] &= \int_{\T}\int_{\T} \big(\rho_p(\theta) - \rho_q(e)\big)^2 p(\theta) q(e)\,d\theta\,de \\
+&= \E[\rho_p(\Theta)^2] - 2\,\E[\rho_p(\Theta)]\,\E[\rho_q(E)] + \E[\rho_q(E)^2] = F(\Theta) + F(E).
+\end{align*}
+Replacing $E$ by $-E$ (which has the same Fisher information) handles $Y = E - \Theta \pmod{2\pi}$.
+
+For~(b), if $F(U_i) = 0$ for some $i$, then $U_i \sim \Unif(\T)$, whence $S \sim \Unif(\T)$ and
+$F(S) = 0$, so~\eqref{eq:circular-stam} holds identically. Assume now that $F(U_i) > 0$ for all
+$i$, and let $p_S$ be the density of $S$. For any $i \in \{1, \dots, k\}$, translating the $i$-th
+summand and integrating by parts periodically on $\T$ shows that
+$\rho_{p_S}(s) = \E[\rho_{p_i}(U_i) \mid S = s]$. Hence for any weights $\alpha_1, \dots, \alpha_k \in \R$
+with $\sum_{i=1}^k \alpha_i = 1$, $\rho_{p_S}(S) = \E[\sum_{i=1}^k \alpha_i \rho_{p_i}(U_i) \mid S]$.
+By Jensen's inequality, independence, and $\E[\rho_{p_i}(U_i)] = 0$,
+$F(S) \le \E[(\sum_i \alpha_i \rho_{p_i}(U_i))^2] = \sum_{i=1}^k \alpha_i^2 F(U_i)$. Minimizing
+over $\sum_i \alpha_i = 1$ yields~\eqref{eq:circular-stam}. For the wrapped Gaussian, writing
+$W_v = \tilde{W}_v \pmod{2\pi}$ with unwrapped $\tilde{W}_v \sim \mathcal{N}(0, v)$ gives
+$\rho_{g_v}(w) = \E[-\tilde{W}_v / v \mid \tilde{W}_v \equiv w \pmod{2\pi}]$, so Jensen yields
+$F(W_v \bmod 2\pi) \le \E[\tilde{W}_v^2/v^2] = 1/v$.
+
+For~(c), the density $p_v(\boldsymbol{u}) = (p_0 * g_v^{\otimes d})(\boldsymbol{u})$ lies in
+$C^\infty([0, \infty) \times \T^d)$, satisfies $\min_{\T^d} p_v \ge \min_{\T^d} p_0 > 0$, and obeys
+the isotropic heat equation $\partial_v p_v = \frac{1}{2}\sum_{k=1}^d \partial_{u_k}^2 p_v$ on
+$[0, \infty) \times \T^d$. Differentiating $h(\boldsymbol{U}^{(v)}) = -\int_{\T^d} p_v \ln p_v$
+under the integral sign and integrating by parts periodically on compact $\T^d$ (with zero boundary
+terms) gives
+\[
+\frac{d}{dv} h(\boldsymbol{U}^{(v)}) = -\int_{\T^d} (1 + \ln p_v) \left(\frac{1}{2}\sum_{k=1}^d \partial_{u_k}^2 p_v\right) d\boldsymbol{u}
+= \frac{1}{2}\sum_{k=1}^d \int_{\T^d} \frac{(\partial_{u_k} p_v)^2}{p_v}\,d\boldsymbol{u}.
+\]
+Because $p_v(u_k \mid \boldsymbol{u}_{-k}) = p_v(\boldsymbol{u}) / p_v(\boldsymbol{u}_{-k})$ shares
+the same $u_k$-score as $p_v(\boldsymbol{u})$, the $k$-th integral equals
+$\E_{\boldsymbol{U}_{-k}^{(v)}}[F(U_k^{(v)} \mid \boldsymbol{U}_{-k}^{(v)})]$. Integrating from $0$
+to $t$ gives~\eqref{eq:toric-debruijn}.
+\end{IEEEproof}
+
+We now prove our main multi-letter achievability theorem.
+
+\begin{theorem}[Toric Riccati--De Bruijn Multi-Letter Lower Bounds]\label{thm:riccati}
+For all $P > 0$ and $t > 0$, define $\alpha(u) := \sqrt{1 + 2/u} - 1$ for $u > 0$ and
+\begin{align}
+\Phi_{\mathrm{Ric}}(r) &:= \frac{1}{2}\ln\Big(1 + r + \sqrt{r^2 + 2r}\Big), \qquad r \ge 0, \label{eq:phi-ric}\\
+\Psi(r) &:= \frac{1}{2}\,\E_{X_1, X_2 \stackrel{\text{i.i.d.}}{\sim} \Exp(1)}\!\left[
+\int_0^r \frac{du}{u + \big(2X_1 + \alpha(u)\big)^{-1} + \big(2X_2 + \alpha(u)\big)^{-1}}
+\right]. \label{eq:psi-def}
+\end{align}
+Then:
+\begin{enumerate}
+\item[(a)] \emph{(Closed-form bound.)}
+\begin{equation}\label{eq:riccati-closed}
+C(P, t)\ln 2 \ge I_{\mathrm{Gauss}}(P, t) \ge \ln(1 + P) - \Phi_{\mathrm{Ric}}(Pt),
+\end{equation}
+and $\Phi_{\mathrm{Ric}}(r) \le \sqrt{r/2}$ for all $r \ge 0$. In particular, the gap to coherent
+capacity vanishes as $O(\sqrt{Pt}) \to 0$ when $Pt \to 0$.
+\item[(b)] \emph{(Unaveraged-endpoint sharpening.)}
+\begin{equation}\label{eq:riccati-psi}
+C(P, t)\ln 2 \ge I_{\mathrm{Gauss}}(P, t) \ge \ln(1 + P) - \Psi(Pt).
+\end{equation}
+Moreover, $\Psi(r) \le \Phi_{\mathrm{Ric}}(r)$ for all $r > 0$, and $r \mapsto \Psi(r) - \frac{1}{2}\ln r$
+is strictly decreasing on $(0, \infty)$.
+\item[(c)] \emph{(Wrapped-Gaussian heat-split extension.)} For every $t_0 \in (0, t]$,
+\begin{equation}\label{eq:riccati-split}
+I_{\mathrm{Gauss}}(P, t) \ge \ln(1 + P) - \Big(\Psi(P t_0) + h(W_t \bmod 2\pi) - h(W_{t_0} \bmod 2\pi)\Big),
+\end{equation}
+and the same inequality holds with $\Phi_{\mathrm{Ric}}(P t_0)$ in place of $\Psi(P t_0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Take $X_1, \dots, X_n \stackrel{\text{i.i.d.}}{\sim} \CN(0, P)$ with $S_k := |X_k|^2 \stackrel{\text{i.i.d.}}{\sim} \Exp(1/P)$.
+By Lemma~\ref{lem:prelim}(b), $h(Y^n) = n\ln(\pi e(1+P))$, so
+\begin{equation}\label{eq:gauss-diff}
+I(X^n; Y^n) = n\ln(1+P) - \big(h(Y^n \mid X^n) - n\ln(\pi e)\big).
+\end{equation}
+Fix any realization $s^n \in (0, \infty)^n$ (which holds with probability~$1$). Derotating each
+output by $\arg X_k$ produces $D_k := \sqrt{s_k} e^{j\Theta_k} + Z_k = R_k e^{j\Phi_k}$ with
+$h(Y^n \mid X^n = x^n) = h(D^n)$. Writing $\tilde{Z}_k := e^{-j\Theta_k} Z_k \stackrel{\text{i.i.d.}}{\sim} \CN(0, 1)$
+(independent of $\Theta^n$) and $\sqrt{s_k} + \tilde{Z}_k = R_k e^{j E_k}$, the pairs
+$(R_1, E_1), \dots, (R_n, E_n)$ are mutually independent, independent of $(\Theta_1, W_2, \dots, W_n)$,
+have joint law independent of $t$, and satisfy $\Phi_k = \Theta_k + E_k \pmod{2\pi}$.
+
+\emph{Step 1 (Polar reduction and torus heat flow):} Setting $W_k^{(t)} := W_{k+1} \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, t)$
+for $k = 1, \dots, n-1$ (independent of $\Theta_1 = \Theta_0 + W_1 \sim \Unif(\T)$), define the
+angular differences
+$\Delta_k^{(t)} := \Phi_{k+1} - \Phi_k = W_k^{(t)} + E_{k+1} - E_k \pmod{2\pi}$ for
+$k = 1, \dots, n-1$. Since
+$\Theta_1 \sim \Unif(\T)$ is independent of $(R^n, E^n, W_1^{(t)}, \dots, W_{n-1}^{(t)})$, the angle
+$\Phi_1 = \Theta_1 + E_1 \pmod{2\pi}$
+is uniform on $\T$ and independent of $(R^n, \boldsymbol{\Delta}^{(t)})$. Under polar coordinates
+followed by the measure-preserving shear $(\Phi_1, \dots, \Phi_n) \mapsto (\Phi_1, \Delta_1, \dots, \Delta_{n-1})$
+on $\T^n$, the terms $h(R^n)$, $\E[\sum_k \ln R_k]$, and $h(\Phi_1) = \ln(2\pi)$ do not depend on
+$t$. Hence
+\begin{equation}\label{eq:h-diff-t0}
+h_t(D^n) - h_0(D^n) = h(\boldsymbol{\Delta}^{(t)} \mid R^n) - h(\boldsymbol{\Delta}^{(0)} \mid R^n).
+\end{equation}
+At $t = 0$, all $D_k$ observe the single uniform phasor $e^{j\Theta_1}$, so unitary combining
+yields $h_0(D^n) - n\ln(\pi e) = J(\sum_{k=1}^n s_k) \le \ln(1 + \sum_{k=1}^n s_k)$.
+
+Conditional on $R^n = r^n \in (0, \infty)^n$, the errors $E_k$ are independent with smooth strictly
+positive von Mises densities $q_k(e) \propto \exp(2\sqrt{s_k} r_k \cos e)$ on $\T$. Consequently,
+$\boldsymbol{\Delta}^{(0)}$ has smooth strictly positive density
+$p_0(\boldsymbol{\delta}) = \int_{\T} q_1(e_1) \prod_{k=2}^n q_k(e_1 + \sum_{j=1}^{k-1} \delta_j)\,de_1$
+on $\T^{n-1}$. Applying Lemma~\ref{lem:bayes-fisher}(c) at fixed $(s^n, r^n)$, averaging over
+$(S^n, R^n)$, and invoking Tonelli's theorem (the Fisher integrands are nonnegative) yields
+\begin{equation}\label{eq:torus-integral}
+h(\boldsymbol{\Delta}^{(t)} \mid R^n, S^n) - h(\boldsymbol{\Delta}^{(0)} \mid R^n, S^n)
+= \frac{1}{2} \int_0^t \sum_{k=1}^{n-1} \E\big[F_k(v)\big]\,dv,
+\end{equation}
+where $F_k(v) := F(\Delta_k^{(v)} \mid \boldsymbol{\Delta}_{-k}^{(v)}, R^n, S^n)$.
+
+\emph{Step 2 (Cut independence and three-term circular Stam):} Fix $k \in \{1, \dots, n-1\}$ and
+$v > 0$. Partition the independent variables into three independent blocks: left
+$\mathcal{L}_k := (E_1^k, W_1^{k-1})$, middle $W_k^{(v)}$, and right
+$\mathcal{R}_k := (E_{k+1}^n, W_{k+1}^{n-1})$. The pair $(\boldsymbol{\Delta}_{<k}^{(v)}, E_k)$
+depends only on $\mathcal{L}_k$, and $(\boldsymbol{\Delta}_{>k}^{(v)}, E_{k+1})$ depends only on
+$\mathcal{R}_k$. Consequently, conditional on $(\boldsymbol{\Delta}_{-k}^{(v)}, R^n, S^n)$, the
+three summands $-E_k$, $W_k^{(v)}$, and $E_{k+1}$ in $\Delta_k^{(v)} = W_k^{(v)} + E_{k+1} - E_k$
+(mod~$2\pi$) are mutually independent with smooth strictly positive conditional densities on $\T$.
+By Lemma~\ref{lem:bayes-fisher}(b),
+\begin{equation}\label{eq:cut-stam}
+F_k(v) \le \frac{1}{F(W_v \bmod 2\pi)^{-1} + L_k^{-1} + B_{k+1}^{-1}},
+\end{equation}
+where $L_k := F(E_k \mid \boldsymbol{\Delta}_{<k}^{(v)}, R^k, S^k)$ and
+$B_{k+1} := F(E_{k+1} \mid \boldsymbol{\Delta}_{>k}^{(v)}, R_{k+1}^n, S_{k+1}^n)$.
+
+\emph{Step 3 (Forward/backward Riccati recursion):} For each $k$, the von Mises score is
+$\rho_{q_k}(e) = -2\sqrt{s_k} r_k \sin e$. Because $R_k \sin E_k = \ImPart(\sqrt{s_k} + \tilde{Z}_k) \sim \mathcal{N}(0, 1/2)$,
+we have
+\begin{equation}\label{eq:E-fisher}
+\E_{R_k}\big[F(E_k \mid R_k, S_k = s_k)\big] = 4 s_k\,\E\big[(R_k \sin E_k)^2\big] = 2 s_k.
+\end{equation}
+In particular, $\E[L_1 \mid S_1 = s_1] = 2 s_1$. For $k \ge 2$, write
+$\Delta_{k-1}^{(v)} = E_k - U_{k-1} \pmod{2\pi}$ where $U_{k-1} := E_{k-1} - W_{k-1}^{(v)} \pmod{2\pi}$
+is independent of $E_k$ given $(\boldsymbol{\Delta}_{<k-1}^{(v)}, R^k, S^k)$. Applying
+Lemma~\ref{lem:bayes-fisher}(b) with $F(W_v \bmod 2\pi) \le 1/v$ gives
+$F(U_{k-1} \mid \boldsymbol{\Delta}_{<k-1}^{(v)}, R^{k-1}, S^{k-1}) \le L_{k-1}/(1 + v L_{k-1})$.
+Applying the exact Bayes--Fisher identity (Lemma~\ref{lem:bayes-fisher}(a)) to
+$\Delta_{k-1}^{(v)} = E_k - U_{k-1} \pmod{2\pi}$ yields
+\begin{align}
+\E_{\Delta_{k-1}^{(v)}}\big[L_k \mid \boldsymbol{\Delta}_{<k-1}^{(v)}, R^k, S^k\big]
+&= F(E_k \mid R_k, S_k) + F(U_{k-1} \mid \boldsymbol{\Delta}_{<k-1}^{(v)}, R^{k-1}, S^{k-1}) \nonumber\\
+&\le F(E_k \mid R_k, S_k) + \frac{L_{k-1}}{1 + v L_{k-1}}. \label{eq:bf-step}
+\end{align}
+Taking expectation over $(R^k, \boldsymbol{\Delta}_{<k-1}^{(v)}, S^{k-1})$ conditional on $S_k = s_k$
+(which is independent of all indices $< k$) and using~\eqref{eq:E-fisher} together with concavity of
+$x \mapsto x/(1 + vx)$ on $[0, \infty)$ gives
+\begin{equation}\label{eq:cond-riccati}
+\E[L_k \mid S_k = s_k] \le 2 s_k + \frac{\tilde{F}_{k-1}(v)}{1 + v \tilde{F}_{k-1}(v)},
+\qquad \tilde{F}_k(v) := \E[L_k].
+\end{equation}
+Averaging over $S_k \sim \Exp(1/P)$ yields the scalar Riccati recursion
+$\tilde{F}_k(v) \le 2P + \tilde{F}_{k-1}(v)/(1 + v \tilde{F}_{k-1}(v))$ with $\tilde{F}_1(v) = 2P$.
+The unique positive fixed point of $x = 2P + x/(1 + vx)$ is
+\begin{equation}\label{eq:riccati-fp}
+F^*(P, v) := P + \sqrt{P^2 + \frac{2P}{v}} > 2P.
+\end{equation}
+Since $x \mapsto 2P + x/(1 + vx)$ is increasing on $[0, \infty)$, induction gives
+$\tilde{F}_k(v) \le F^*(P, v)$ for all $k \ge 1$. By time-reversal symmetry of the chain,
+$\tilde{B}_{k+1}(v) := \E[B_{k+1}] = \tilde{F}_{n-k}(v) \le F^*(P, v)$ and
+$\E[B_{k+1} \mid S_{k+1} = s_{k+1}] \le 2 s_{k+1} + F^*(P, v)/(1 + v F^*(P, v))$.
+
+\emph{Step 4 (Proof of~(a), (b), and~(c)):} Observe that
+\[
+(v + x^{-1} + y^{-1})^{-1} = \inf_{\beta_1 + \beta_2 + \beta_3 = 1} \big(\beta_1^2/v + \beta_2^2 x + \beta_3^2 y\big)
+\]
+is jointly concave and coordinatewise nondecreasing in $(x, y) \in (0, \infty)^2$.
+
+For~(a), using $F(W_v \bmod 2\pi)^{-1} \ge v$ in~\eqref{eq:cut-stam} and Jensen's inequality over
+all randomness gives
+\[
+\E[F_k(v)] \le \frac{1}{v + 2/F^*(P, v)} = \frac{1}{\sqrt{v^2 + 2v/P}},
+\]
+where the equality uses $2/F^*(P, v) = \frac{v}{P}(\sqrt{P^2 + 2P/v} - P)$. Integrating over
+$v \in [0, t]$ via $u = Pv$ produces
+\[
+\frac{1}{2} \int_0^t \frac{dv}{\sqrt{v^2 + 2v/P}}
+= \frac{1}{2} \int_0^{Pt} \frac{du}{\sqrt{u^2 + 2u}}
+= \frac{1}{2}\ln\!\Big(1 + Pt + \sqrt{(Pt)^2 + 2Pt}\Big) = \Phi_{\mathrm{Ric}}(Pt).
+\]
+Substituting into~\eqref{eq:gauss-diff}--\eqref{eq:torus-integral}, dividing by $n$, and letting
+$n \to \infty$ (with $\frac{1}{n}\E[J(\sum_{k=1}^n S_k)] \le \frac{1}{n}\ln(1 + nP) \to 0$) proves
+\eqref{eq:riccati-closed}. Since $\Phi_{\mathrm{Ric}}'(r) = (2\sqrt{r^2 + 2r})^{-1} \le (2\sqrt{2r})^{-1}$,
+integrating from $0$ to $r$ gives $\Phi_{\mathrm{Ric}}(r) \le \sqrt{r/2}$.
+
+For~(b), apply Jensen's inequality to~\eqref{eq:cut-stam} conditional on the independent pair
+$(S_k, S_{k+1}) = (P X_1, P X_2)$ with $X_1, X_2 \stackrel{\text{i.i.d.}}{\sim} \Exp(1)$. Because
+$F^*(P, v)/(1 + v F^*(P, v)) = F^*(P, v) - 2P = P\alpha(Pv)$ where $\alpha(u) = \sqrt{1 + 2/u} - 1$,
+\eqref{eq:cond-riccati} gives $\E[L_k \mid S_k] \le P(2 X_1 + \alpha(Pv))$ and symmetrically
+$\E[B_{k+1} \mid S_{k+1}] \le P(2 X_2 + \alpha(Pv))$ for all $k = 1, \dots, n-1$ (including $k=1$
+and $k=n-1$, since $\alpha(Pv) > 0$). Hence
+\[
+\E[F_k(v)] \le \E_{X_1, X_2}\!\left[\frac{P}{Pv + (2X_1 + \alpha(Pv))^{-1} + (2X_2 + \alpha(Pv))^{-1}}\right].
+\]
+Integrating $v \in [0, t]$ with $u = Pv$ and taking $n \to \infty$ yields~\eqref{eq:riccati-psi}.
+Applying Jensen over $(X_1, X_2)$ inside the integrand (using $\E[2X_i + \alpha(u)] = 2 + \alpha(u) = F^*(1, u)$)
+immediately gives $\Psi(r) \le \Phi_{\mathrm{Ric}}(r)$. Finally, for every $r > 0$,
+$\frac{d}{dr}(\Psi(r) - \frac{1}{2}\ln r) = \frac{1}{2}\E[(r + c(r, X_1, X_2))^{-1} - r^{-1}] < 0$
+since $c(r, X_1, X_2) := (2X_1 + \alpha(r))^{-1} + (2X_2 + \alpha(r))^{-1} > 0$ almost surely.
+
+For~(c), split the integral~\eqref{eq:torus-integral} at $t_0 \in (0, t]$. On $[0, t_0]$, apply
+part~(b) (or part~(a)). On $[t_0, t]$, dropping $L_k^{-1} + B_{k+1}^{-1} > 0$ in~\eqref{eq:cut-stam}
+yields $\E[F_k(v)] \le F(W_v \bmod 2\pi)$. By the one-dimensional toric de Bruijn identity
+(Lemma~\ref{lem:bayes-fisher}(c) with $d=1$ applied to $g_v$),
+$\frac{1}{2}\int_{t_0}^t F(W_v \bmod 2\pi)\,dv = h(W_t \bmod 2\pi) - h(W_{t_0} \bmod 2\pi)$.
+Letting $n \to \infty$ establishes~\eqref{eq:riccati-split}.
+\end{IEEEproof}
+
+\begin{corollary}[High-SNR Behavior of the Toric Riccati--De Bruijn Bounds]\label{cor:hi-snr}
+For any fixed $t > 0$, choosing $t_0 = P^{-1/2}$ in Theorem~\ref{thm:riccati}(c) as $P \to \infty$
+yields
+\begin{align}
+\liminf_{P \to \infty} \Big(I_{\mathrm{Gauss}}(P, t) - C_{\mathrm{Lap}}(P, t)\Big) &\ge -c_0 \ge -0.41894\text{ nats} \;\;(-0.60441\text{ bits}) \quad\text{(via }\Phi_{\mathrm{Ric}}\text{)}, \label{eq:hi-snr-phi}\\
+\liminf_{P \to \infty} \Big(I_{\mathrm{Gauss}}(P, t) - C_{\mathrm{Lap}}(P, t)\Big) &\ge -\Big(\frac{1}{2}\ln\frac{\pi}{e} + \lim_{r \to \infty}\big(\Psi(r) - \frac{1}{2}\ln r\big)\Big), \label{eq:hi-snr-psi}
+\end{align}
+where $C_{\mathrm{Lap}}(P, t) := \frac{1}{2}\ln(P/2) + \ln(2\pi) - h(W_t \bmod 2\pi)$. By the
+interval certificate of Appendix~\ref{app:interval}, $\lim_{r\to\infty}(\Psi(r) - \frac{1}{2}\ln r) \le 0.096194$,
+so the right-hand side of~\eqref{eq:hi-snr-psi} is certified to be at least $-0.16856$~nats
+($-0.24318$~bits), within $0.056$~bits certified (and numerically $\approx 0.043$~bits) of the
+exact i.i.d.\ Gaussian high-SNR shortfall~\eqref{eq:gauss-hi-gap}.
+\end{corollary}
+
+\begin{IEEEproof}
+Take $t_0 = P^{-1/2} \to 0$, so $Pt_0 = P^{1/2} \to \infty$. Since $W_{t_0} \bmod 2\pi$ has
+differential entropy $\frac{1}{2}\ln(2\pi e t_0) + o(1)$ as $t_0 \to 0$ and
+$\Phi_{\mathrm{Ric}}(r) = \frac{1}{2}\ln(2r) + o(1)$ as $r \to \infty$, the $\frac{1}{2}\ln t_0$
+terms cancel in~\eqref{eq:riccati-split}:
+\begin{align*}
+\ln(1+P) &- \Phi_{\mathrm{Ric}}(P t_0) + h(W_{t_0} \bmod 2\pi) - h(W_t \bmod 2\pi) \\
+&= \frac{1}{2}\ln P + \frac{1}{2}\ln(\pi e) - h(W_t \bmod 2\pi) + o(1)
+= C_{\mathrm{Lap}}(P, t) - \frac{1}{2}\ln\frac{2\pi}{e} + o(1),
+\end{align*}
+proving~\eqref{eq:hi-snr-phi}. Replacing $\Phi_{\mathrm{Ric}}(r) = \frac{1}{2}\ln r + \frac{1}{2}\ln 2 + o(1)$
+by $\Psi(r) = \frac{1}{2}\ln r + c_\Psi + o(1)$ replaces $\frac{1}{2}\ln 2$ by $c_\Psi$ and
+yields~\eqref{eq:hi-snr-psi}. Here $c_\Psi := \lim_{r\to\infty}(\Psi(r) - \frac{1}{2}\ln r)$ exists
+by monotonicity (Theorem~\ref{thm:riccati}(b)) and is finite because for $u \ge 1$,
+$c(u, X_1, X_2) \le (2X_1)^{-1} + (2X_2)^{-1}$ implies
+$\E[c/(u(u+c))] \le \frac{2}{u}\E[(1 + 2u X_1)^{-1}] \le (\ln(1 + 2u) + e^{-1})/u^2 \in L^1([1, \infty))$,
+bounding $\Psi(r) - \frac{1}{2}\ln r$ below uniformly on $[1, \infty)$.
+\end{IEEEproof}
+
+\section{Score-Projected MMSE Converse and Asymptotically Exact Mixture Duality}\label{sec:converse}
+
+To pair with Theorem~\ref{thm:riccati}, we construct explicit upper bounds on the one-step genie
+capacity $G_1(P, t)$ in~\eqref{eq:one-step-genie}. The core difficulty is lower-bounding the
+wrapped-Gaussian phase mutual information $K_t(s)$ sharply enough to cancel the logarithmic term
+in output duality.
+
+\subsection{Two-Derivative Unwrapped Score Projection and Circular Comparison}
+
+\begin{proposition}[Score-Projected MMSE Lower Bounds and Circular Comparison]\label{prop:score}
+For all $t > 0$ and $s \ge 0$, set $F := 1/t + 2s$, $z := (1 + F)^{-1} \in (0, t/(1+t)]$, and
+\begin{equation}\label{eq:wt-def}
+w_t(z) := \frac{(1 - z)^2}{2(1 - z)^2 + z(1 - z^2) - z^2/t}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item[(a)] For every $t > 0$ and $s \ge 0$, the denominator of~\eqref{eq:wt-def} is strictly
+positive, $0 < w_t(z) \le 1/2$, and
+\begin{equation}\label{eq:Kt-prime}
+K_t'(s) \ge z + z^2 w_t(z).
+\end{equation}
+\item[(b)] In the uniform-phase limit $t = \infty$, for all $s \ge 0$,
+\begin{equation}\label{eq:J-prime}
+J'(s) \ge \frac{1 + 2s}{4s^2 + 3s + 1} \ge \frac{1}{1 + 2s}, \qquad
+J(s) \ge \frac{1}{2}\ln(1 + 2s) \ge \frac{1}{2}\ell_0(s) + \frac{\gamma}{2}.
+\end{equation}
+\item[(c)] For all $s \ge 0$ and $v \ge t > 0$, $K_t(s)$ is nondecreasing in $t$ and satisfies
+\begin{align}
+K_v(s) - K_t(s) &\le \frac{1}{2}\ln\frac{v}{t}, \label{eq:Kt-diff}\\
+K_t(s) &\ge J(s) - \DKL\big(g_t \,\|\, \Unif(\T)\big) = J(s) - \big(\ln(2\pi) - h(W_t \bmod 2\pi)\big). \label{eq:Kt-J-KL}
+\end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+For~(a), let $W \sim \mathcal{N}(0, t)$, $A = e^{jW}$, and $Y = \sqrt{s} A + Z$ with $Z \sim \CN(0, 1)$
+independent of $W$. Writing $Y$ as a two-dimensional real Gaussian channel with component noise
+variance $1/2$ and applying vector I-MMSE~\cite[Theorem~2]{GuoShamaiVerdu05} (where the scaling
+factor $2$ cancels the factor $1/2$) gives $K_t'(s) = \E[|A - \E[A \mid Y]|^2]$.
+
+Let $p(w, y) = (2\pi t)^{-1/2} e^{-w^2/(2t)} \pi^{-1} e^{-|y - \sqrt{s} e^{jw}|^2}$ be the joint
+density of $(W, Y)$ on $\R \times \C$, and set $R := \partial_w \ln p(w, y)$ and $R' := \partial_w R$.
+Direct differentiation using $y = \sqrt{s} e^{jw} + z$ and $\tilde{Z} := Z e^{-jW} \sim \CN(0, 1)$
+(independent of $W$) gives
+\[
+R = -\frac{W}{t} + 2\sqrt{s}\,\ImPart(\tilde{Z}), \qquad R' = -F - U, \qquad U := 2\sqrt{s}\,\RePart(\tilde{Z}).
+\]
+Thus $R \sim \mathcal{N}(0, F)$ and $U \sim \mathcal{N}(0, 2s)$ are mutually independent and
+independent of $W$ (hence of $A$). Define two complex observables via $w$-differentiation:
+\begin{align*}
+q_1 &:= \frac{1}{j p} \partial_w(A p) = A(1 - j R), \\
+q_2 &:= \frac{1}{j^2 p} \partial_w^2(A p) = A\big(1 - 2j R - R^2 - R'\big) = A\big(1 + F - R^2 + U - 2j R\big).
+\end{align*}
+For every fixed $y \in \C$, $p(w, y)$ and its $w$-derivatives decay like $e^{-w^2/(2t)}$ as
+$|w| \to \infty$, so integrating by parts yields $\E[q_k \mid Y = y] = 0$ for $k = 1, 2$. Hence
+each $q_k$ is orthogonal to $\E[A \mid Y]$, so the estimation error $\mathcal{E} := A - \E[A \mid Y]$
+satisfies $\E[\bar{\mathcal{E}} q_k] = \E[\bar{A} q_k] = 1$ for $k = 1, 2$ (using $\E[R] = \E[U] = 0$
+and $\E[R^2] = F$). Using $\Var(R^2) = 2 F^2$ and independence of $(R, U)$, the Gram matrix
+$G_{kl} := \E[\bar{q}_k q_l]$ has entries $G_{11} = 1 + F$, $G_{12} = G_{21} = 1 + 2F$, and
+$G_{22} = 1 + 4F + 2F^2 + 2s$. Orthogonalizing $q_2' := q_2 - \frac{G_{12}}{G_{11}} q_1$ yields
+$\E[\bar{\mathcal{E}} q_2'] = -F/(1 + F)$ and Schur complement
+\[
+\E[|q_2'|^2] = G_{22} - \frac{G_{12}^2}{G_{11}} = 2 F^2 + 2s + \frac{F}{1 + F}
+= F^2 \left(2 + \frac{2s}{F^2} + \frac{1}{F(1 + F)}\right) > 2 F^2.
+\]
+Projecting $\mathcal{E}$ onto $\operatorname{span}_{\C}\{q_1, q_2'\}$ gives
+\[
+K_t'(s) = \E[|\mathcal{E}|^2] \ge \frac{1}{1 + F} + \frac{1}{(1 + F)^2}\left(2 + \frac{2s}{F^2} + \frac{1}{F(1 + F)}\right)^{-1}.
+\]
+Substituting $F = (1-z)/z$ and $2s = F - 1/t$ converts the parenthesized expression \emph{identically}
+into $(2(1-z)^2 + z(1-z^2) - z^2/t)/(1-z)^2$. Since $2 + 2s/F^2 + 1/(F(1+F)) \ge 2$ for all $s \ge 0$,
+the denominator of $w_t(z)$ is strictly positive, $0 < w_t(z) \le 1/2$, and~\eqref{eq:Kt-prime} holds.
+
+For~(b), taking $W \sim \Unif(\T)$ removes the $-W/t$ term (boundary terms vanish by periodicity
+on $\T$), so $F = 2s$ and $z = (1 + 2s)^{-1}$. The identical projection gives
+\begin{align*}
+J'(s) &\ge \frac{1}{1+2s} + \frac{1}{(1+2s)^2}\left(2 + \frac{1}{2s} + \frac{1}{2s(1+2s)}\right)^{-1} \\
+&= \frac{1}{1+2s} + \frac{s}{(1+2s)(4s^2 + 3s + 1)} = \frac{1 + 2s}{4s^2 + 3s + 1},
+\end{align*}
+with equality $J'(0) = 1$ at $s = 0$. Since $(1+2s)^2 - (4s^2 + 3s + 1) = s \ge 0$, integrating
+from $0$ to $s$ gives $J(s) \ge \frac{1}{2}\ln(1 + 2s)$. Applying Lemma~\ref{lem:laplace}(a) below
+with $a = 1/2 > b = 0$ shows that $\sup_{s \ge 0}(\ell_0(s) - \ln(s + 1/2)) = \max(-\gamma - \ln(1/2), 0) = \ln 2 - \gamma$,
+so $\ln(1 + 2s) - \ell_0(s) \ge \gamma$, proving~\eqref{eq:J-prime}.
+
+For~(c), write $Y_t = \sqrt{s} e^{jW_t} + Z = R e^{j\Phi}$ in polar coordinates. The distribution
+of the radius $R$ does not depend on $t$, and conditional on $R = r$, the angle $\Phi$ has density
+$g_t * q_r$ on $\T$, where $q_r$ is the von Mises density of $E = \arg(\sqrt{s} + \tilde{Z})$ given
+$R = r$. Applying Lemma~\ref{lem:bayes-fisher}(c) ($d=1$) to $g_v * q_r$ shows
+$\frac{d}{dv} K_v(s) = \frac{1}{2}\E_R[F(W_v + E \mid R)] \ge 0$ (monotonicity in $t$), and
+Lemma~\ref{lem:bayes-fisher}(b) gives $F(W_v + E \mid R) \le F(W_v \bmod 2\pi) \le 1/v$; integrating
+from $t$ to $v$ yields~\eqref{eq:Kt-diff}. Finally, at $t = \infty$ the angle given $R = r$ is
+$\Unif(\T)$, so
+\[
+J(s) - K_t(s) = \E_R\big[\ln(2\pi) - h(W_t + E \mid R)\big] = \E_R\big[\DKL(g_t * q_R \,\|\, \Unif(\T))\big] \le \DKL(g_t \,\|\, \Unif(\T))
+\]
+by the data-processing inequality for Kullback--Leibler divergence under circular convolution with
+$q_R$, proving~\eqref{eq:Kt-J-KL}.
+\end{IEEEproof}
+
+\subsection{Laplace Endpoint Principle, Shifted Geometric Mean, and Sharp \texorpdfstring{$\erfcx$}{erfcx} Bound}
+
+\begin{lemma}[Analytic Auxiliary Tools for Shifted-Gamma Duality]\label{lem:laplace}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \emph{(Laplace endpoint principle.)} For every $b \ge 0$ and $s \ge 0$,
+\begin{equation}\label{eq:lb-prime}
+\ell_b'(s) = \int_0^1 \exp\!\left(-s x - \frac{b x}{1 - x}\right) dx.
+\end{equation}
+For any $a > b \ge 0$, the function $h(s) := \ell_b(s) - \ln(s + a)$ is quasiconvex on $[0, \infty)$:
+on every compact interval $[s_1, s_2] \subset [0, \infty)$ it attains its maximum at $\{s_1, s_2\}$,
+and on $[0, \infty)$ it satisfies $\sup_{s \ge 0} h(s) = \max(\ell_b(0) - \ln a,\, 0)$.
+\item[(b)] \emph{(Concavity of shifted geometric mean.)} For $b > 0$,
+$f(b) := \exp(\ell_b(0)) = b \exp(e^b E_1(b))$ is strictly increasing and strictly concave on
+$(0, \infty)$, with $f'(b) = f(b) e^b E_1(b)$.
+\item[(c)] \emph{(Sharp $\erfcx$ inequality.)} For all $x \ge 0$, with $k = 2/\sqrt{\pi}$,
+\begin{equation}\label{eq:erfcx-sharp}
+\erfcx(x) := e^{x^2}\erfc(x) \le \frac{1}{1 + k x}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For~(a), since $V_s = |\sqrt{s} + Z|^2$ has independent real and imaginary Gaussian parts of
+variance $1/2$, its Laplace transform is $\E[e^{-v V_s}] = (1+v)^{-1} e^{-s v/(1+v)}$ for $v \ge 0$.
+Applying Frullani's identity $\ln y = \int_0^\infty (e^{-v} - e^{-vy}) v^{-1}\,dv$ to $\ell_b(s)$
+and $\ell_b(0)$ and invoking Fubini's theorem (justified because $|e^{-v} - e^{-vy}|/v \le |1 - y|$
+on $(0, 1]$ with $\E[V_s] = 1 + s < \infty$, while $\E[e^{-v(V_s+b)}] \le (1+v)^{-1}$ on
+$[1, \infty)$) yields
+$\ell_b(s) - \ell_b(0) = \int_0^\infty e^{-bv} (1+v)^{-1} (1 - e^{-sv/(1+v)}) v^{-1}\,dv$.
+Differentiating under the integral sign (dominated by $(1+v)^{-2} \in L^1(0, \infty)$) and
+substituting $x = v/(1+v) \in (0, 1)$ gives~\eqref{eq:lb-prime}. Consequently,
+$h'(s) = \int_0^\infty e^{-sx} \psi(x)\,dx$ where $\psi(x) := \mathbf{1}_{x < 1} e^{-bx/(1-x)} - e^{-ax}$.
+Since $a > b \ge 0$, $\psi(x) > 0$ on $(0, x_0)$ and $\psi(x) < 0$ on $(x_0, \infty)$ for
+$x_0 := 1 - b/a \in (0, 1]$. If $h'(s_1) \ge 0$ for some $s_1 \ge 0$, then for every $s_2 > s_1$,
+\[
+e^{(s_2 - s_1) x_0} h'(s_2) = \int_0^\infty e^{-s_1 x} e^{(s_2 - s_1)(x_0 - x)} \psi(x)\,dx
+> \int_0^\infty e^{-s_1 x} \psi(x)\,dx = h'(s_1) \ge 0,
+\]
+because $e^{(s_2 - s_1)(x_0 - x)}$ exceeds $1$ where $\psi > 0$ and is below $1$ where $\psi < 0$.
+Hence $h$ has no interior local maximum on $(0, \infty)$, proving the endpoint property on every
+$[s_1, s_2]$. Since $\ell_b(s) \le \ln(1 + b + s)$ by Jensen, $\limsup_{s \to \infty} h(s) \le 0$.
+
+For~(b), since $V_0 \sim \Exp(1)$, integrating by parts gives
+$g(b) := \ell_b(0) = \int_0^\infty e^{-y} \ln(y + b)\,dy = \ln b + e^b E_1(b)$. Differentiating
+yields $g'(b) = e^b E_1(b) = \E[(V_0 + b)^{-1}] > 0$ and $g''(b) = -\E[(V_0 + b)^{-2}]$, whence
+$f'(b) = f(b) g'(b) > 0$ and
+$f''(b) = f(b)\big(g''(b) + (g'(b))^2\big) = -f(b)\,\Var((V_0 + b)^{-1}) < 0$.
+
+For~(c), set $\phi(x) := e^{-x^2}\big((1+kx)^{-1} - \erfcx(x)\big) = (1+kx)^{-1} e^{-x^2} - \erfc(x)$.
+Then $\phi(0) = 0$, $\lim_{x \to \infty} \phi(x) = 0$, and $\phi'(x) = (1+kx)^{-2} e^{-x^2} q(x)$,
+where $k = 2/\sqrt{\pi}$ gives
+\[
+q(x) = \frac{2}{\sqrt{\pi}}(1 + kx)^2 - k - 2x(1 + kx) = 2x\left[\left(\frac{4}{\pi} - 1\right) - \frac{2}{\sqrt{\pi}}\left(1 - \frac{2}{\pi}\right)x\right].
+\]
+Since $4/\pi - 1 > 0$ and $1 - 2/\pi > 0$, $q(x)$ is positive on $(0, x^*)$ and negative on
+$(x^*, \infty)$ for a unique $x^* > 0$. Thus $\phi$ increases from $0$ to $\phi(x^*)$ and then
+decreases to $0$, proving $\phi(x) \ge 0$ for all $x \ge 0$.
+\end{IEEEproof}
+
+\subsection{Elementary Three-Branch Converse and Asymptotically Exact Mixture Duality}
+
+\begin{theorem}[Elementary Score-Duality Converse]\label{thm:converse}
+For $t > 0$, set $u := \min(t, 2.2)$,
+\begin{equation}\label{eq:a-b-def}
+a(u) := 0.382 + \frac{1}{2u}, \qquad b(u) := \max\!\left(a(u) - 1,\; \frac{a(u) - 0.571}{2.25}\right),
+\end{equation}
+and define $c_3(u)$ by $c_3(u) := +\infty$ for $t < 1.7$, $c_3(u) := c_0 - \gamma/2$ for $t \ge 2.2$,
+and for $u \in [1.7, 2.2]$ by
+\begin{equation}\label{eq:c3-def}
+c_3(u) := c_0 - \min\!\left(\frac{\gamma}{2},\; -\frac{1}{2}\ln\frac{1 + 1/u}{2} + \frac{1}{2}\int_0^{u/(1+u)} w_u(z)\,dz\right).
+\end{equation}
+Define the elementary scalar upper bound (in nats)
+\begin{equation}\label{eq:Usharp-def}
+U_{\mathrm{sharp}}(P, t) := \min\!\left\{\, B,\;\; B + c_0 + \frac{1}{2}\ln a(u) - \ln\!\Big(\sqrt{1 + P} + k\sqrt{b(u)/2}\Big),\;\; \frac{B}{2} + c_3(u)\,\right\}.
+\end{equation}
+Then for all $P > 0$ and $t > 0$,
+\begin{equation}\label{eq:Usharp-bound}
+C(P, t)\ln 2 \le U_{\mathrm{sharp}}(P, t).
+\end{equation}
+In particular, for all $t \ge 2.2$ and $s \ge 0$, $K_t(s) \ge \frac{1}{2}\ell_0(s) + \frac{\gamma}{2}$
+and $C(P, t)\ln 2 \le \frac{1}{2}\ln(1+P) + c_0 - \frac{\gamma}{2} \le \frac{1}{2}\ln(1+P) + 0.130336$.
+\end{theorem}
+
+\begin{IEEEproof}
+The first branch $C(P, t)\ln 2 \le B$ is Lemma~\ref{lem:prelim}(a).
+
+For the second branch, observe from~\eqref{eq:wt-def} that for $0 < u \le 2.2$, the denominator of
+$w_u(z)$ decreases as $u$ decreases, so $w_u(z) \ge w_{2.2}(z)$ on $[0, u/(1+u)] \subseteq [0, 11/16]$.
+By the exact rational polynomial certificate in Appendix~\ref{app:interval} (Part~B1),
+$w_{2.2}(z) \ge w_{\min} := 71/250 = 0.284$ on $[0, 11/16]$. Setting $d(u) := (1 + 1/u)/2 \ge 8/11$
+and integrating~\eqref{eq:Kt-prime} with $z = (2(s + d(u)))^{-1}$ yields
+\[
+K_t(s) \ge K_u(s) \ge \frac{1}{2}\ln\!\left(1 + \frac{s}{d(u)}\right) + \frac{w_{\min} s}{4 d(u)(s + d(u))}
+\ge \frac{1}{2}\ln\!\left(1 + \frac{s}{a(u)}\right),
+\]
+where the last inequality uses $\ln(1 + x) \le x$ on the log ratio
+$\frac{1}{2}\ln(1 + \delta s / (a(u)(s + d(u))))$ with $\delta := 0.118 = 59/500$, valid for all
+$d(u) \ge 8/11$ because $(w_{\min} - 2\delta)(8/11) = 384/11000 > w_{\min} \delta = 368.632/11000$.
+Next, we verify $\ell_{b(u)}(s) \le \ln(s + a(u))$ for all $s \ge 0$ via Lemma~\ref{lem:laplace}(a).
+If $b(u) = a(u) - 1$, Jensen's inequality gives $\ell_{b(u)}(s) \le \ln(1 + b(u) + s) = \ln(s + a(u))$.
+Otherwise, $b(u) = (a(u) - 0.571)/2.25 > 0$ (since $a(u) \ge a(2.2) > 0.609 > 0.571$), and by
+Appendix~\ref{app:interval} (Part~B2), the concave increasing function $f(b) = \exp(\ell_b(0))$ of
+Lemma~\ref{lem:laplace}(b) satisfies $f(0.015) < 2.25(0.015) + 0.571 < a(2.2)$ and
+$f'(0.015) < 2.25$. Concavity gives $f(b) \le 2.25 b + 0.571$ for $b \ge 0.015$, while monotonicity
+gives $f(b) \le f(0.015) < a(2.2) \le a(u)$ for $b \le 0.015$; in both cases
+$\ell_{b(u)}(0) = \ln f(b(u)) \le \ln a(u)$, so Lemma~\ref{lem:laplace}(a) yields
+$\ell_{b(u)}(s) \le \ln(s + a(u))$ and hence $K_t(s) \ge \frac{1}{2}[\ell_{b(u)}(s) - \ln a(u)]$ for
+all $s \ge 0$.
+
+Now apply output duality~\cite{LapidothMoser03} to~\eqref{eq:one-step-genie} with the circularly
+symmetric auxiliary output density $q_Y(y) = q(|y|^2)/\pi$, where
+$q(v) = Z_q^{-1} (v + b)^{-1/2} e^{-v/[2(1+P)]}$ on $[0, \infty)$ with $b = b(u)$. Substituting
+$v + b = 2(1+P) x^2$ gives the normalizing constant
+$Z_q = \sqrt{2\pi(1+P)}\, \erfcx(\sqrt{b/[2(1+P)]})$. Since $h(Y) \le \ln \pi - \E[\ln q(|Y|^2)]$
+and $\E[|Y|^2] = 1 + \E[S] \le 1 + P$, combining with $K_t(S) \ge \frac{1}{2}[\ell_b(S) - \ln a(u)]$
+cancels $\frac{1}{2}\E[\ln(|Y|^2 + b)] = \frac{1}{2}\E[\ell_b(S)]$ identically:
+\begin{align*}
+G_1(P, t) &\le \ln Z_q + \frac{\E[|Y|^2]}{2(1+P)} - 1 + \frac{1}{2}\ln a(u) \\
+&\le \frac{B}{2} + c_0 + \frac{1}{2}\ln a(u) + \ln\erfcx\!\left(\sqrt{\frac{b(u)}{2(1+P)}}\right).
+\end{align*}
+Applying Lemma~\ref{lem:laplace}(c) yields the second branch of~\eqref{eq:Usharp-def}.
+
+For the third branch, let $t \ge 1.7$ and $u = \min(t, 2.2)$, with $d = d(u) \in [8/11, 27/34]$ and
+$z_0 = u/(1+u) = 1/(2d)$. Integrating~\eqref{eq:Kt-prime} via $dz/ds = -2z^2$ and using
+$w_u(z) \le 1/2$ on $[0, 1/(2(s+d))]$ gives
+\begin{equation}\label{eq:Kt-int-strong}
+K_u(s) \ge \frac{1}{2}\ln\!\left(1 + \frac{s}{d}\right) + \frac{1}{2}\int_0^{z_0} w_u(z)\,dz - \frac{1}{8(s+d)}.
+\end{equation}
+On $[0, 1.5]$, comparing $\frac{1}{2}\ln(1 + s/a(u))$ against $\frac{1}{2}\ell_0(s)$ by
+Lemma~\ref{lem:laplace}(a) reduces the minimum of the difference to the endpoints $s = 0$ (where it
+equals $\gamma/2$) and $s = 1.5$ (where Appendix~\ref{app:interval}, Part~B3 certifies
+$\frac{1}{2}\ln(1 + 1.5/a(1.7)) - \frac{1}{2}(\ln 1.5 + e^{-1.5}/1.5) > \gamma/2$, and $a(u) \le a(1.7)$).
+On $[1.5, \infty)$, subtracting $\frac{1}{2}\ell_0(s) = \frac{1}{2}(\ln s + E_1(s))$ from~\eqref{eq:Kt-int-strong}
+using $\ln(1 + d/s) \ge d/(s+d)$ and $E_1(s) \le e^{-s}/s$ gives
+\[
+K_u(s) - \frac{1}{2}\ell_0(s) \ge -\frac{1}{2}\ln d + \frac{1}{2}\int_0^{z_0} w_u(z)\,dz + \frac{d/2 - 1/8}{s+d} - \frac{e^{-s}}{2s}.
+\]
+Appendix~\ref{app:interval} (Part~B3) certifies $(d/2 - 1/8)/(s+d) > e^{-s}/(2s)$ on $[1.5, \infty)$
+for all $d \ge 8/11$ (since $e^{-s}(1 + d/s)$ decreases in $s$ on $[1.5, \infty)$ and
+$(d/2 - 1/8) - \frac{1}{2}e^{-1.5}(1 + d/1.5)$ increases in $d$) and certifies that at
+$u = 2.2$, $-\frac{1}{2}\ln(8/11) + \frac{1}{2}\int_0^{11/16} w_{2.2}(z)\,dz > \gamma/2$. Thus
+$K_t(s) \ge K_u(s) \ge \frac{1}{2}\ell_0(s) + (c_0 - c_3(u))$ for all $s \ge 0$. Applying the $b = 0$
+duality density $q(v) = (2\pi(1+P) v)^{-1/2} e^{-v/[2(1+P)]}$ yields
+$G_1(P, t) \le \frac{B}{2} + c_3(u)$, proving~\eqref{eq:Usharp-bound}.
+\end{IEEEproof}
+
+\begin{theorem}[Asymptotically Exact Two-Component Mixture Duality]\label{thm:mixture}
+For all $P > 0$, $t > 0$, and $s_* \ge 0$,
+\begin{equation}\label{eq:mixture-bound}
+C(P, t)\ln 2 \le \DKL\big(g_t \,\|\, \Unif(\T)\big) + \ln\!\big(e^{A(P, s_*)} + e^{B(P, s_*)}\big),
+\end{equation}
+where
+\begin{align}
+A(P, s_*) &:= \frac{1}{2}\ln\big(2\pi(1+P)\big) - \frac{1}{2} + \sup_{s \ge s_*}\!\left(\frac{1}{2}\ell_0(s) - J(s)\right), \label{eq:mix-A}\\
+B(P, s_*) &:= \frac{P}{2(1+P)} + \sup_{0 \le s \le s_*}\!\left(s - J(s) - \frac{s}{2(1+P)}\right). \label{eq:mix-B}
+\end{align}
+Moreover, for every $s > 0$,
+\begin{equation}\label{eq:J-nonasymp}
+\frac{1}{2}\ell_0(s) - J(s) \le -\frac{1}{2}\ln\frac{4\pi}{e} + H_b\!\left(\tfrac{1}{2}\erfc(\sqrt{s})\right) + \frac{1}{s} + \sqrt{\frac{\pi}{2}}\,e^{-s/4},
+\end{equation}
+where $H_b(p) := -p\ln p - (1-p)\ln(1-p)$. Consequently, for every fixed $t > 0$, taking
+$s_* = \frac{1}{4}\ln(1+P)$ matches Lapidoth's exact high-SNR capacity~\eqref{eq:lapidoth} with
+zero asymptotic gap as $P \to \infty$.
+\end{theorem}
+
+\begin{IEEEproof}
+Applying~\eqref{eq:Kt-J-KL} inside~\eqref{eq:one-step-genie} gives
+\begin{equation}\label{eq:G1-J-split}
+C(P, t)\ln 2 \le \DKL\big(g_t \,\|\, \Unif(\T)\big) + \sup_{\E[S] \le P} \Big(h(Y) - \ln(\pi e) - \E[J(S)]\Big).
+\end{equation}
+Take the two-component mixture auxiliary density $q_Y(y) = q(|y|^2)/\pi$ with
+$q(v) := (1-\epsilon) q_1(v) + \epsilon q_2(v)$ ($\epsilon \in (0, 1)$), where
+$q_1(v) := (2\pi(1+P) v)^{-1/2} e^{-v/[2(1+P)]}$ and $q_2(v) := e^{-v}$ on $(0, \infty)$. Then
+$-\ln q(v) \le \min(-\ln(1-\epsilon) - \ln q_1(v),\, -\ln \epsilon + v)$. Adding the nonnegative
+Lagrange term $\frac{1}{2(1+P)}(P - \E[S])$ and evaluating $\E[-\ln q(V_s)] - 1 - J(s) + \frac{P-s}{2(1+P)}$
+pointwise:
+\begin{itemize}
+\item For $s \ge s_*$, using the $q_1$ branch and $\E[V_s] = 1 + s$ gives
+$\frac{1+s}{2(1+P)} + \frac{P-s}{2(1+P)} = \frac{1}{2}$ and hence an upper bound
+$-\ln(1-\epsilon) + A(P, s_*)$.
+\item For $0 \le s \le s_*$, using the $q_2$ branch gives $\E[V_s] - 1 = s$ and hence an upper
+bound $-\ln\epsilon + B(P, s_*)$.
+\end{itemize}
+Setting $\epsilon = e^{B(P, s_*)}/(e^{A(P, s_*)} + e^{B(P, s_*)})$ equalizes both branches to
+$\ln(e^{A(P, s_*)} + e^{B(P, s_*)})$, establishing~\eqref{eq:mixture-bound}.
+
+To prove~\eqref{eq:J-nonasymp}, let $R_s := \sqrt{V_s} = \sqrt{(\sqrt{s} + Z_R)^2 + Z_I^2}$, where
+$Z_R, Z_I \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1/2)$. By the transformation $V_s = R_s^2$,
+$h(V_s) = h(R_s) + \ln 2 + \E[\ln R_s] = h(R_s) + \ln 2 + \frac{1}{2}\ell_0(s)$, so~\eqref{eq:J-hVs}
+gives the exact identity
+\[
+\frac{1}{2}\ell_0(s) - J(s) = 1 - \ln 2 - h(R_s).
+\]
+Let $E := \{Z_R > -\sqrt{s}\}$, so $\Pr(E^c) = \frac{1}{2}\erfc(\sqrt{s})$. For each fixed
+$Z_I = z_2 \ne 0$ and each value of $\mathbf{1}_E$, the map $z_1 \mapsto \sqrt{(\sqrt{s}+z_1)^2 + z_2^2}$
+is a smooth bijection onto $(|z_2|, \infty)$ with Jacobian $|\sqrt{s}+z_1|/R_s$. Conditioning
+reduces entropy, so
+\begin{align*}
+h(R_s) &\ge h(R_s \mid Z_I, \mathbf{1}_E) = h(Z_R \mid \mathbf{1}_E) + \E\!\left[\ln\frac{|\sqrt{s} + Z_R|}{R_s}\right] \\
+&= \frac{1}{2}\ln(\pi e) - H_b\big(\Pr(E^c)\big) - \frac{1}{2}\E\!\left[\ln\!\left(1 + \frac{Z_I^2}{(\sqrt{s} + Z_R)^2}\right)\right].
+\end{align*}
+By Jensen over $Z_I$ ($\E[Z_I^2] = 1/2$), the last expectation is at most
+$\E[\ln(1 + \frac{1}{2}(\sqrt{s}+Z_R)^{-2})]$. On $\{|\sqrt{s}+Z_R| \ge \sqrt{s}/2\}$, the integrand
+is at most $2/s$. On $A_s := \{|\sqrt{s}+Z_R| < \sqrt{s}/2\}$, we have $Z_R \le -\sqrt{s}/2$, so
+the density of $Z_R$ is at most $\pi^{-1/2} e^{-s/4}$, giving
+\[
+\E\!\left[\mathbf{1}_{A_s}\ln\!\left(1 + \frac{1}{2(\sqrt{s}+Z_R)^2}\right)\right]
+\le \frac{e^{-s/4}}{\sqrt{\pi}} \int_{-\infty}^{\infty} \ln\!\left(1 + \frac{1}{2u^2}\right) du
+= \sqrt{2\pi}\, e^{-s/4}.
+\]
+Combining these bounds proves~\eqref{eq:J-nonasymp}. Finally, with $s_* = \frac{1}{4}\ln(1+P) \to \infty$,
+\eqref{eq:J-nonasymp} yields $A(P, s_*) \le \overline{A}(P, s_*) := \frac{1}{2}\ln\frac{1+P}{2} + \delta(s_*)$
+where $\delta(s_*) := H_b(\frac{1}{2}\erfc(\sqrt{s_*})) + s_*^{-1} + \sqrt{\pi/2}\,e^{-s_*/4} \to 0$,
+while $B(P, s_*) \le \overline{B}(P, s_*) := \frac{1}{4}\ln(1+P) + \frac{1}{2}$. By monotonicity of
+$\ln(e^a + e^b)$, since $e^{\overline{B} - \overline{A}} = O(P^{-1/4}) \to 0$, we obtain
+$\ln(e^A + e^B) \le \ln(e^{\overline{A}} + e^{\overline{B}}) = \overline{A} + o(1) = \frac{1}{2}\ln(P/2) + o(1)$,
+which combines with $\DKL(g_t \,\|\, \Unif(\T)) = \ln(2\pi) - h(W_t \bmod 2\pi)$ to match~\eqref{eq:lapidoth}.
+\end{IEEEproof}
+
+\section{Certified Sub-0.900-Bit Uniform Constant Gap}\label{sec:gap}
+
+Combining Theorem~\ref{thm:riccati}(b) (and the memoryless lower bound
+$I_{\mathrm{Gauss}}(P, t) \ge B - \E[J(PX)]$, $X \sim \Exp(1)$, obtained by dropping past outputs
+in $h(Y_k \mid X^n, Y^{k-1})$) with Theorem~\ref{thm:converse} yields our main uniform constant-gap
+theorem.
+
+\begin{theorem}[Certified Sub-$0.900$-Bit Uniform Constant Gap]\label{thm:gap}
+Let $U_{\mathrm{sharp}}(P, t)$ be defined by~\eqref{eq:Usharp-def} and set
+$L_{\mathrm{sharp}}(P, t) := \max(0,\, U_{\mathrm{sharp}}(P, t) - 0.6238)$. Then for all
+$P > 0$ and $t > 0$,
+\begin{equation}\label{eq:global-gap}
+\frac{L_{\mathrm{sharp}}(P, t)}{\ln 2} \le \frac{I_{\mathrm{Gauss}}(P, t)}{\ln 2} \le C(P, t) \le \frac{U_{\mathrm{sharp}}(P, t)}{\ln 2}.
+\end{equation}
+Specifically, via the analytic reductions below and the reproducible 36-digit outward-rounded
+interval and exact rational polynomial certificate detailed in Appendix~\ref{app:interval},
+\begin{equation}\label{eq:sup-gap}
+\sup_{P > 0,\; t > 0} \frac{U_{\mathrm{sharp}}(P, t) - I_{\mathrm{Gauss}}(P, t)}{\ln 2}
+\le \frac{0.623764}{\ln 2} \le 0.89991\text{ bits} < 0.900\text{ bits},
+\end{equation}
+with regional bounds summarized in Table~\ref{tab:regional-gaps}.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Certified Regional Upper Bounds on $U_{\mathrm{sharp}}(P, t) - I_{\mathrm{Gauss}}(P, t)$ (Strict Outward Rounding)}
+\label{tab:regional-gaps}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Drift Regime & Bounded Grid (nats) & Tail $r \ge R$ (nats) & Certified Max (bits) \\
+\midrule
+$t \in (0, 1.7]$ & $\le 0.585660$ & $\le 0.584752$ & $\le 0.84493$ \\
+$t \in [1.7, 2.2]$ & $\le 0.623764$ & $\le 0.615539$ & $\le 0.89991$ \\
+$t \in [2.2, \infty)$ & $\le 0.613747$ & (analytic) & $\le 0.88545$ \\
+\midrule
+\textbf{Global $(0, \infty)^2$} & $\le \mathbf{0.623764}$ & $\le \mathbf{0.615539}$ & $\le \mathbf{0.89991}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{IEEEproof}
+By Theorem~\ref{thm:riccati}(b) and the memoryless lower bound
+$I_{\mathrm{Gauss}}(P, t) \ge B - \E[J(PX)]$ ($X \sim \Exp(1)$),
+\begin{equation}\label{eq:gap-min}
+U_{\mathrm{sharp}}(P, t) - I_{\mathrm{Gauss}}(P, t) \le
+\min\!\Big(U_{\mathrm{sharp}}(P, t) - B + \Psi(Pt),\;\; U_{\mathrm{sharp}}(P, t) - B + \E[J(PX)]\Big).
+\end{equation}
+We analyze the three drift regimes $t \in (0, 1.7]$, $t \in [1.7, 2.2]$, and $t \ge 2.2$ using three
+analytic reductions certified numerically in Appendix~\ref{app:interval}.
+
+\emph{1. Möbius-perspective endpoint reduction for the second branch of $U_{\mathrm{sharp}}$:}
+Write $r := Pt$ and $U_2(P, t) := B + c_0 + \frac{1}{2}\ln a(t) - \ln(\sqrt{1+P} + k\sqrt{b(t)/2})$
+for $t \in (0, 2.2]$. Multiplying both logarithm arguments by $\sqrt{t}$ gives
+\begin{equation}\label{eq:U2-mobius}
+U_2(r/t, t) - B = c_0 + \frac{1}{2}\ln A_t - \ln\!\Big(\sqrt{r + t} + k\sqrt{D_t / 2}\Big),
+\end{equation}
+where $A_t := t\, a(t) = 0.5 + 0.382\, t$ and
+$D_t := t\, b(t) = \max(0.5 - 0.618\, t,\; (0.5 - 0.189\, t)/2.25) > 0$ on $[0, 2.2]$. The two
+affine pieces of $D_t$ cross at $t_{\mathrm{mid}} = 1250/2403 \approx 0.520183 \in (0, 1.7)$. Define
+the strictly increasing Möbius coordinate $\xi := t / A_t$, so $1/A_t = 2(1 - 0.382\,\xi)$ is
+affine in $\xi$. Consequently, on each interval where $D_t$ is affine in $t$, both
+$(r + t)/A_t = r(2 - 0.764\,\xi) + \xi$ and $D_t/A_t$ are affine in $\xi$. Hence
+\[
+\frac{\sqrt{r + t} + k\sqrt{D_t / 2}}{\sqrt{A_t}} = \sqrt{\frac{r + t}{A_t}} + k\sqrt{\frac{D_t}{2 A_t}}
+\]
+is a sum of square roots of affine functions of $\xi$, and is therefore \emph{concave} in $\xi$.
+At every fixed $r > 0$, its minimum—and hence the maximum of $U_2(r/t, t) - B$—over $t \in [0, 1.7]$
+is attained at $\{0, t_{\mathrm{mid}}, 1.7\}$, and over any subinterval $[t_j, t_{j+1}] \subseteq [1.7, 2.2]$
+is attained at $\{t_j, t_{j+1}\}$.
+
+\emph{2. Concave quadrature enclosure of $\Psi(r)$:} For every $u > 0$, the integrand
+$(x_1, x_2) \mapsto (u + (2x_1 + \alpha(u))^{-1} + (2x_2 + \alpha(u))^{-1})^{-1}$ in~\eqref{eq:psi-def}
+is jointly concave on $[0, \infty)^2$ (as a positive combination of $(2x_i + \alpha(u))^{-1}$
+composed with $z \mapsto (u + z)^{-1}$, or directly as $\inf_{\beta_1+\beta_2+\beta_3=1}(\beta_1^2/u + \beta_2^2(2x_1+\alpha) + \beta_3^2(2x_2+\alpha))$).
+Applying conditional Jensen on a 31-bin partition of $\Exp(1)$ with bin probabilities $p_i$ and bin
+means $m_i$ yields a rigorous pointwise upper bound $\sum_{i,j} p_i p_j (u + c_{ij}(u))^{-1}$,
+where $c_{ij}(u) := (2m_i + \alpha(u))^{-1} + (2m_j + \alpha(u))^{-1}$ is strictly increasing in $u$
+(because $\alpha(u) = \sqrt{1 + 2/u} - 1$ decreases with $u$). Hence on every step $[u_a, u_b]$
+with $u_a > 0$,
+\begin{equation}\label{eq:psi-step}
+\Psi(u_b) - \Psi(u_a) \le \frac{1}{2} \sum_{i, j} p_i p_j \ln\frac{u_b + c_{ij}(u_a)}{u_a + c_{ij}(u_a)}.
+\end{equation}
+Starting from $\Psi(u_0) \le \Phi_{\mathrm{Ric}}(u_0)$ at $u_0 = 10^{-3}$ and stepping by factor
+$1.02$ over $688$ nodes to $R \approx 809.69$, Appendix~\ref{app:interval} (Part~B5) certifies a
+monotone upper sequence $\overline{\Psi}(u_n) \ge \Psi(u_n)$ and tail constant
+$\Psi(r) - \frac{1}{2}\ln r \le \overline{\Psi}(R) - \frac{1}{2}\ln R \le 0.096194$ for all
+$r \ge R$ (by Theorem~\ref{thm:riccati}(b)).
+
+\emph{3. Global and box bounds on $\E[J(PX)] - B/2$:} By Gaussian maximum entropy on $\C$ and
+on $\R$ applied to~\eqref{eq:J-hVs} with $\Var(V_s) = 1 + 2s$,
+$J(s) \le \min(\ln(1+s),\, c_0 + \frac{1}{2}\ln(1+2s))$. We claim that for all $s \ge 0$,
+\begin{equation}\label{eq:J-pen}
+J(s) \le c_0 + \frac{1}{2}\ln(1 + 2s) - 0.412\,(1 - s/2.4)_+.
+\end{equation}
+On $[2.4, \infty)$ this is immediate; on $[0, 2.4]$, subtracting $\ln(1+s)$ starts at
+$c_0 - 0.412 > 0$ at $s = 0$ and has derivative
+$0.412/2.4 - s/((1+s)(1+2s)) = 103/600 - s/((1+s)(1+2s)) > 0$ because
+$\max_{s \ge 0} \frac{s}{(1+s)(1+2s)} = 3 - 2\sqrt{2} < 103/600$ (equivalently $8 > (1697/600)^2$).
+Taking $s = PX$ ($X \sim \Exp(1)$) and writing $y := 1/(1+P) \in (0, 1)$, $h := 2(1-y)$, direct
+integration gives $\frac{1}{2}\E[\ln(1 + 2PX)] - \frac{B}{2} = \frac{1}{2}(\ln y + e^{y/h} E_1(y/h))$,
+while for $v := 2.4/P = 2.4 y/(1-y)$ the elementary inequality $e^{-v} \ge (2-v)/(2+v)$ yields
+\[
+\E\big[(1 - PX/2.4)_+\big] = 1 - \frac{1 - e^{-v}}{v} \ge \frac{v}{2 + v} = \frac{1.2\, y}{1 + 0.2\, y}.
+\]
+Thus $\E[J(PX)] - B/2 \le T(y) - 0.4944\, y/(1 + 0.2\, y)$, where
+$T(y) := c_0 + \frac{1}{2}\E[\ln(y + 2(1-y)X)] = c_0 + \frac{1}{2}(\ln y + e^{y/h} E_1(y/h))$ is
+concave in $y$ with $T'(y) = (e^{y/h} E_1(y/h)/h - 1)/h$. Five tangent lines certified in
+Appendix~\ref{app:interval} (Part~B4) prove $\E[J(PX)] - B/2 \le 0.483411$ for all $P > 0$. On
+compact power boxes $[P_{\mathrm{lo}}, P_{\mathrm{hi}}]$, conditional Jensen on the concave
+function $s \mapsto \min(\ln(1+s), c_0 + \frac{1}{2}\ln(1+2s))$ across the same 31 $\Exp(1)$ bins
+yields an even tighter endpoint-certified bound (since for each fixed $m > 0$, both
+$\ln((1+Pm)/\sqrt{1+P})$ and $(1+2Pm)/(1+P)$ attain their maxima on $[P_{\mathrm{lo}}, P_{\mathrm{hi}}]$
+at an endpoint).
+
+\emph{4. Synthesis across the three drift regimes:}
+\begin{itemize}
+\item \emph{$t \in (0, 1.7]$:} Using $U_{\mathrm{sharp}} \le \min(B, U_2)$ and the endpoint
+reduction to $t \in \{0, t_{\mathrm{mid}}, 1.7\}$, Appendix~\ref{app:interval} (Part~B6-A) certifies
+a gap $\le 0.585660$~nats ($\le 0.84493$~bits) on $(0, R]$ and
+$c_0 + \frac{1}{2}\ln A_{1.7} + (\overline{\Psi}(R) - \frac{1}{2}\ln R) \le 0.584752$~nats
+($\le 0.84362$~bits) on $[R, \infty)$.
+\item \emph{$t \in [1.7, 2.2]$:} Partition $[1.7, 2.2]$ into $25$ subintervals $[t_j, t_{j+1}]$ of
+width $0.02$. By monotonicity of $K_t$, $c_3(t) \le c_3(t_j)$ on $[t_j, t_{j+1}]$, certified via
+exact rational lower bounds on $\int_0^{z_0(t_j)} w_{t_j}(z)\,dz$ (Part~B3). Combining
+$\min(U_2 - B + \Psi, U_3 - B + \Psi, c_3(t_j) + \E[J(PX)] - B/2)$ with the box bound for
+$\E[J(PX)] - B/2$ certifies a gap $\le 0.623764$~nats ($\le 0.89991$~bits) on $(0, R]$ and
+$\le 0.615539$~nats ($\le 0.88804$~bits) on $[R, \infty)$ (Part~B6-B).
+\item \emph{$t \ge 2.2$:} Theorem~\ref{thm:converse} and Part~B4 give
+$U_3 - (B - \E[J(PX)]) \le (c_0 - \gamma/2) + 0.483411 \le 0.613747$~nats ($\le 0.88545$~bits).
+\end{itemize}
+Taking the maximum across all three regimes yields~\eqref{eq:sup-gap} and~\eqref{eq:global-gap}.
+\end{IEEEproof}
+
+\begin{remark}[Scope of Numerical Certification and Formal Verification]\label{rem:verification}
+All finite polynomial positivity checks and transcendental enclosures required by
+Theorems~\ref{thm:converse} and~\ref{thm:gap} and Corollary~\ref{cor:hi-snr} are certified by a
+self-contained, dependency-free Python script archived in the supplementary verification materials,
+using exact rational Bernstein/M\"obius certificates and 36-digit two-sided outward-rounded decimal
+interval arithmetic with two-ulp padding on every transcendental evaluation. Machine-checked Lean~4
+formalization of the analytic proofs in Sections~\ref{sec:prelim}--\ref{sec:block} is currently
+pending.
+\end{remark}
+
+\section{Parameter-Uniform \texorpdfstring{$O((\ln m)/m)$}{O((ln m)/m)} Block-Genie Approximation}\label{sec:block}
+
+The scalar bounds of Sections~\ref{sec:toric}--\ref{sec:gap} pin down $C(P, t)$ within $0.900$~bits
+in closed form. We now show that $C(P, t)$ can be approximated to \emph{arbitrary} accuracy by
+finite-block genie suprema with an explicit error bound completely independent of $(P, t)$. For
+each integer $m \ge 1$, define the $m$-symbol genie capacity (in nats)
+\begin{equation}\label{eq:Gm-def}
+G_m(P, t) := \sup_{\substack{p_{X^m}: \\ \E[|X_i|^2] \le P,\; 1 \le i \le m}} I(X^m; Y^m \mid \Theta_0),
+\end{equation}
+where $X^m$ is independent of $(\Theta_0, W^m, Z^m)$ and each coordinate individually obeys the
+average power constraint $\E[|X_i|^2] \le P$.
+
+To cancel the phase-reference cost when concatenating independent $m$-symbol blocks, we first
+record a comparison inequality for single-symbol phase mutual information under arbitrary priors.
+For any probability measure $\mu$ on the unit circle $S^1$ and $s \ge 0$, write
+$J_\mu(s) := I(A; \sqrt{s} A + Z)$ where $A \sim \mu$ is independent of $Z \sim \CN(0, 1)$, so
+$J(s) = J_{\Unif(S^1)}(s)$.
+
+\begin{lemma}[Phase-Information Comparison]\label{lem:phase-comp}
+For every probability measure $\mu$ on $S^1$ and all $s \ge u \ge 0$,
+\begin{equation}\label{eq:phase-comp}
+0 \le J_\mu(s) - J_\mu(u) \le J(s) - J(u) \le \ln\frac{1 + s}{1 + u}.
+\end{equation}
+Furthermore, $J(s) \le \frac{1}{2}\ln(2\pi e(1 + 2s)) - 1$ for all $s \ge 0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Given $A \sim \mu$, let $Y_1 = \sqrt{u} A + Z_1$ and $Y_2 = \sqrt{s - u}\, A + Z_2$ with
+independent $Z_1, Z_2 \sim \CN(0, 1)$. Unitary combining shows that $(Y_1, Y_2)$ is equivalent to
+$\sqrt{s} A + \tilde{Z}_1$ together with an independent noise $\tilde{Z}_2$, so
+$J_\mu(s) - J_\mu(u) = I(A; Y_2 \mid Y_1) = h(Y_2 \mid Y_1) - \ln(\pi e) \ge 0$. Because
+$(Y_1, Y_2)$ has joint law linear in $\mu$, conditional differential entropy $h(Y_2 \mid Y_1)$ is
+concave in $\mu$ and invariant under rotating $\mu$; averaging over uniform rotations therefore
+maximizes $h(Y_2 \mid Y_1)$ at $\mu = \Unif(S^1)$, proving the middle inequality. At
+$\mu = \Unif(S^1)$, the linear minimum mean-square error predictor of $A$ from $Y_1$ has error
+variance $1/(1+u)$; subtracting its scaled prediction from $Y_2$ leaves conditional variance
+$1 + (s - u)/(1 + u) = (1 + s)/(1 + u)$, so circular Gaussian maximum entropy yields
+$J(s) - J(u) \le \ln((1+s)/(1+u))$. The final bound follows from~\eqref{eq:J-hVs}, real Gaussian
+maximum entropy, and $\Var(V_s) = 1 + 2s$.
+\end{IEEEproof}
+
+\begin{theorem}[Parameter-Uniform $O((\ln m)/m)$ Block-Genie Approximation]\label{thm:block}
+For every integer $m \ge 1$ and all $P > 0$, $t > 0$, define
+\begin{equation}\label{eq:Dm-def}
+D_m := \frac{1}{2}\ln\frac{8\pi(m+1)}{e} + \Ein(1), \qquad \Ein(1) := \int_0^1 \frac{1 - e^{-u}}{u}\,du \le \frac{29}{36}.
+\end{equation}
+Then
+\begin{equation}\label{eq:block-sandwich}
+\max\!\left(0,\; \frac{G_m(P, t) - D_m}{m \ln 2}\right) \le C(P, t) \le \frac{G_m(P, t)}{m \ln 2}.
+\end{equation}
+In particular, $C(P, t) = \inf_{m \ge 1} \frac{G_m(P, t)}{m\ln 2} = \sup_{m \ge 1} \frac{G_m(P, t) - D_m}{m\ln 2}$,
+with uniform error $D_m/(m\ln 2) = O((\ln m)/m)$ independent of $(P, t)$, dropping below $1$~bit
+at $m = 4$ ($D_4/(4\ln 2) \le 0.97866$~bits; $\le 0.98189$~bits with $29/36$ in place of $\Ein(1)$).
+\end{theorem}
+
+\begin{IEEEproof}
+Write $g(Q) := I(X^m; Y^m \mid \Theta_0)$ for an $m$-symbol input law $Q$.
+
+\emph{Step 1 (Sliding-window converse):} Fix $n \ge m$ and any $n$-symbol input law with average
+power at most $P$. By Lemma~\ref{lem:prelim}(b), we may assume that the input law is invariant
+under independent per-coordinate uniform rotations, so $Y^n$ is independent of $\Theta^n$. For any
+index block $b = \{k+1, \dots, k+m\}$, dropping $Y^k$ from $h(Y_b \mid Y^k)$, using phase
+independence $h(Y_b) = h(Y_b \mid \Theta_k)$, and conditioning on $\Theta_k$ in the subtracted
+entropy gives
+\[
+I(X^n; Y_b \mid Y^k) = h(Y_b \mid Y^k) - h(Y_b \mid X^n, Y^k)
+\le h(Y_b \mid \Theta_k) - h(Y_b \mid X_b, \Theta_k) = I(X_b; Y_b \mid \Theta_k).
+\]
+Applying the chain rule along each of the $m$ residue-class partitions of $\{1, \dots, n\}$ into
+disjoint length-$m$ blocks (bounding the boundary fragments in each partition by $2m\ln(1 + nP)$
+via coherent reception) yields
+\[
+m\, I(X^n; Y^n) \le 2 m^2 \ln(1 + nP) + \sum_{k=0}^{n-m} I(X_{k+1}^{k+m}; Y_{k+1}^{k+m} \mid \Theta_k).
+\]
+Form the mixture law $\bar{Q}$ putting weight $1/n$ on each of the $n - m + 1$ window laws and
+weight $(m-1)/n$ on the zero vector $0^m$. For every coordinate $i \in \{1, \dots, m\}$, the
+expected energy under $\bar{Q}$ is at most $\frac{1}{n}\sum_{k=1}^n \E[|X_k|^2] \le P$. By
+concavity of $g(Q)$ in $Q$, $\sum_{k=0}^{n-m} I(X_{k+1}^{k+m}; Y_{k+1}^{k+m} \mid \Theta_k) \le n\, g(\bar{Q}) \le n\, G_m(P, t)$.
+Dividing by $mn$ and letting $n \to \infty$ gives $C(P, t)\ln 2 \le G_m(P, t)/m$.
+
+\emph{Step 2 (Last-symbol Gaussian replacement):} Let $Q$ be any per-coordinate circularly symmetric
+feasible $m$-symbol law, and write $S := |X_m|^2$. Form a new feasible law $R$ by keeping the
+prefix $X^{m-1}$ untouched and replacing $X_m$ with an independent $\CN(0, P)$ symbol $\tilde{X}_m$
+of squared magnitude $T := |\tilde{X}_m|^2 \sim \Exp(1/P)$ independent of $(X^{m-1}, S)$. Because
+$Y^m$ is independent of $\Theta_0$ under both $Q$ and $R$, the prefix output entropies $h(Y^{m-1})$
+agree. Under $Q$, dropping $Y^{m-1}$ gives
+$h(Y_m \mid Y^{m-1}) \le h(Y_m) = \ln(\pi e) + \E[J(S)] + I(S; V_S)$ (by~\eqref{eq:J-hVs} and
+$h(Y_m) = h(V_S) + \ln\pi$), whereas under $R$ the last output is independent $\CN(0, 1+P)$ with
+$h(\tilde{Y}_m \mid Y^{m-1}) = \ln(\pi e(1+P))$.
+
+In the conditional entropies given $(X^m, \Theta_0)$, the prefix terms $h(Y^{m-1} \mid X^{m-1}, \Theta_0)$
+agree. Let $\mu$ be the random posterior distribution of $e^{j\Theta_m}$ given $(\Theta_0, X^{m-1}, Y^{m-1})$.
+Because the last symbol does not affect the prefix channel, conditioning additionally on $X_m$ (or
+$\tilde{X}_m$) leaves $\mu$ unchanged, so the old and new last-symbol conditional entropies are
+$\ln(\pi e) + \E[J_\mu(S)]$ and $\ln(\pi e) + \E[J_\mu(T)]$, respectively. By Lemma~\ref{lem:phase-comp},
+checking the two cases $S \ge T$ ($J_\mu(S) \ge J_\mu(T)$) and $S < T$
+($J_\mu(T) - J_\mu(S) \le J(T) - J(S)$) yields $J(S) - J_\mu(S) + J_\mu(T) \le J(T) + (J(S) - J(T))_+$.
+Therefore
+\begin{equation}\label{eq:replace-cost}
+g(Q) - g(R) \le I(S; V_S) - \ln(1 + P) + \E[J(T)] + \E\big[(J(S) - J(T))_+\big].
+\end{equation}
+Observing $\sqrt{S} + \RePart(Z)$ and simulating $\ImPart(Z)$ gives
+$I(S; V_S) \le I(\sqrt{S}; \sqrt{S} + \RePart(Z)) \le \frac{1}{2}\ln(1 + 2P)$. Moreover,
+Lemma~\ref{lem:phase-comp} gives $(J(S) - J(T))_+ \le \ln_+((1+S)/(1+T)) \le \ln_+(S/T)$.
+Integrating over $T \sim \Exp(1/P)$ produces $\E_T[\ln_+(S/T)] = \Ein(S/P)$, where
+$\Ein(x) := \int_0^x (1 - e^{-u}) u^{-1}\,du$ is concave (its derivative $(1 - e^{-x})/x$ is
+decreasing). By Jensen's inequality and $\E[S] \le P$, $\E[\Ein(S/P)] \le \Ein(1)$ (and alternating
+Taylor bounds give $\Ein(1) \le 1 - 1/4 + 1/18 = 29/36$).
+
+\emph{Step 3 (Block joining and cancellation of $\E[J(T)]$):} Transmit $L$ independent blocks
+distributed according to $R$, writing $X^{(1:L)} := (X^{(1)}, \dots, X^{(L)})$ and
+$Y^{(1:L)} := (Y^{(1)}, \dots, Y^{(L)})$. Because $R$ is per-coordinate circularly symmetric, the
+block outputs $Y^{(1)}, \dots, Y^{(L)}$ are mutually independent even conditionally on any phase
+path, so $h(Y^{(1:L)}) = L\, h(Y^{(1)} \mid \Theta_0)$. In $h(Y^{(1:L)} \mid X^{(1:L)})$, the
+excess of block $\ell \ge 2$ over the genie entropy $h(Y^{(\ell)} \mid X^{(\ell)}, \Theta_{(\ell-1)m})$
+equals $I(\Theta_{(\ell-1)m}; Y^{(\ell)} \mid X^{(1:\ell)}, Y^{(1:\ell-1)})$.
+Fix all inputs, let $T \sim \Exp(1/P)$ denote the squared magnitude of the last symbol of block
+$\ell - 1$, and let $B_\ell := \sum_{i=1}^m |X^{(\ell)}_i|^2$ be the total energy of block $\ell$
+(so $\E[B_\ell] \le mP$). Revealing all phase increments within block $\ell$ (independent of
+$\Theta_{(\ell-1)m}$ and the past) and combining unitarily collapses $Y^{(\ell)}$ into a single
+observation of $e^{j\Theta_{(\ell-1)m}}$ at SNR $B_\ell$ plus independent $\CN(0, 1)$ noise. The
+last output of block $\ell - 1$ already observes the \emph{same} phasor $e^{j\Theta_{(\ell-1)m}}$
+at SNR $T$ (with marginally uniform prior given inputs). Dropping all earlier outputs increases
+the conditional output entropy while leaving the noise entropy unchanged, so the excess of block
+$\ell \ge 2$ is at most $\E[J(T + B_\ell) - J(T)]$. Block $\ell = 1$ incurs at most
+$\E[J(B_1)] \le \ln(1 + mP)$. Dividing by $Lm$ and letting $L \to \infty$ gives
+\begin{equation}\label{eq:joining-bound}
+m\, C(P, t)\ln 2 \ge g(R) - \E\big[J(T + B_2) - J(T)\big].
+\end{equation}
+
+Adding~\eqref{eq:replace-cost} and~\eqref{eq:joining-bound} cancels $\E[J(T)]$ identically!
+Applying Lemma~\ref{lem:phase-comp} and Jensen's inequality with $\E[T + B_2] \le (m+1)P$ yields
+\begin{align*}
+g(Q) - m\, C(P, t)\ln 2 &\le \frac{1}{2}\ln(1 + 2P) - \ln(1 + P) + \Ein(1) + \frac{1}{2}\ln\big(2\pi e(1 + 2(m+1)P)\big) - 1 \\
+&= \frac{1}{2}\ln\frac{(1+2P)(1 + 2(m+1)P)}{(1+P)^2} + \frac{1}{2}\ln\frac{2\pi}{e} + \Ein(1) \le D_m,
+\end{align*}
+since $(1+2P)/(1+P) \le 2$ and $(1 + 2(m+1)P)/(1+P) \le 2(m+1)$. Taking the supremum over $Q$
+(with no attainment assumption needed) proves~\eqref{eq:block-sandwich}. Evaluating $D_4/(4\ln 2)$
+gives $0.978654 \le 0.97866$~bits (and $0.981884 \le 0.98189$~bits with $29/36$).
+\end{IEEEproof}
+
+\begin{proposition}[Effective Computability of $G_m(P, t)$]\label{prop:computable}
+For every integer $m \ge 1$ and computable parameters $P, t > 0$, $G_m(P, t)$ is effectively
+computable to any prescribed accuracy $\varepsilon > 0$ via finite norm truncation, coordinate
+quantization, rational-polytope probability discretization, and interval quadrature. Hence
+Theorem~\ref{thm:block} provides a parameter-uniform algorithm approximating $C(P, t)$ to arbitrary
+precision.
+\end{proposition}
+
+The proof of Proposition~\ref{prop:computable}, including the Gaussian-smoothing entropy Lipschitz
+bound $2\sqrt{m}\,\delta$ and all four explicit error budgets, is given in Appendix~\ref{app:block}.
+While Proposition~\ref{prop:computable} settles effective computability in principle, the grid size
+scales exponentially in $m$ and polynomially in $\sqrt{P}/\varepsilon$; Theorems~\ref{thm:riccati}--\ref{thm:gap}
+complement it by delivering directly evaluable scalar bounds with a certified gap strictly below
+$0.900$~bits everywhere.
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have reduced the best known uniform constant gap for the discrete-time Wiener phase-noise
+channel from $6.65$--$7.36$~bits~\cite{BarlettaRini17,BarlettaRini20} to strictly below
+$0.900$~bits via explicit elementary bounds, while eliminating the low-drift lookback floor
+($O(\sqrt{Pt}) \to 0$ as $Pt \to 0$), matching Lapidoth's exact high-SNR asymptote with zero gap
+via two-component mixture duality, and establishing parameter-uniform $O((\ln m)/m)$ block-genie
+approximations.
+
+Three natural open problems remain:
+\begin{enumerate}
+\item \emph{Tightening the uniform gap and removing computer assistance:} At large drift $t \ge 2.2$,
+any single-component Gamma duality density of shape $1/2$ is capped at constant $c_0 - \gamma/2$ by
+its $s = 0$ singularity, leaving a $\sim 0.885$-bit gap against i.i.d.\ Gaussian inputs at moderate
+power $P \in [3, 50]$. Pairing Theorem~\ref{thm:mixture}'s two-component mixture (or a lower-order
+Gamma shape with a sharper non-asymptotic lower bound on $J(s)$) with a non-Gaussian amplitude law
+could push the uniform gap below $0.5$~bits, and it remains open whether a purely hand-verifiable
+sub-$1$-bit elementary gap can be proved without interval enclosures.
+\item \emph{Exact finite-SNR capacity and optimal input processes:} Neither the one-step genie
+converse nor i.i.d.\ circular Gaussian inputs (which lose $0.188$~bits even as $P \to \infty$) can
+yield the exact capacity $C(P, t)$. Characterizing the structure of capacity-achieving input
+processes with memory remains open.
+\item \emph{Oversampled continuous-time pre-log:} For the continuous-time or $L$-times oversampled
+integrate-and-dump Wiener phase-noise channel with $L \sim P^\alpha$ under strict bandwidth and
+filtering constraints~\cite{GhozlanKramer17,BarlettaRini20}, determining the exact high-SNR
+capacity pre-log remains a major open problem untouched by symbol-spaced methods.
+\end{enumerate}
+
+\appendices
+
+\section{Certified Polynomial and Interval-Arithmetic Enclosures}\label{app:interval}
+
+This appendix documents the exact finite inequalities certified by our dependency-free Python
+verification script using exact rational arithmetic and 36-digit two-sided outward-rounded decimal
+interval arithmetic (with floor/ceiling rounding and two-ulp outward padding on every
+$\sqrt{\cdot}$, $\ln$, and $\exp$ call). All fundamental constants are enclosed
+from first principles: $\pi$ via Machin's alternating series, $e = \exp(1)$, $\ln 2$,
+$\gamma \in [H_N - \ln N - 1/N,\, H_N - \ln N]$ with $N = 50\,000$ (giving
+$\gamma \in [0.57719, 0.57724]$), and $m(x) := e^x E_1(x)$ on $(0, 0.25]$ via the alternating
+series $E_1(x) = -\gamma - \ln x + \sum_{j=1}^\infty (-1)^{j-1} x^j / (j \cdot j!)$ bracketed at
+orders $12$ and $13$ (using monotonicity of $m$).
+
+For a rational polynomial $p(x) = \sum_{i=0}^n c_i x^i$ on $[a, b]$, we certify $p(x) \ge 0$ by
+applying the Möbius substitution $x = (a + b y)/(1 + y)$ ($y \ge 0$), clearing $(1+y)^n$, and
+verifying that all resulting rational coefficients are nonnegative, subdividing $[a, b]$
+recursively if necessary. On $[a, \infty)$, we verify nonnegativity of the shifted coefficients of
+$p(a + y)$.
+
+\begin{enumerate}
+\item \emph{Part~B1 (Lower bound $w_{2.2}(z) \ge 0.284$):} Writing
+$w_t(z) = N(z)/D_t(z)$ with $N(z) = (1-z)^2$ and $D_t(z) = 2 - 3z + (2 - 1/t) z^2 - z^3$, exact
+polynomial certification verifies $D_{2.2}(z) \ge 1/100$ and $N(z) - \frac{71}{250} D_{2.2}(z) \ge 0$
+on $[0, 11/16]$, together with the exact rational inequality
+$(\frac{71}{250} - 2\cdot \frac{59}{500})\cdot \frac{8}{11} \ge \frac{71}{250}\cdot \frac{59}{500}$.
+\item \emph{Part~B2 (Tangent to $f(b)$ at $b_0 = 0.015$):} Evaluating $m(0.015)$ in outward-rounded
+intervals certifies $f(0.015) \le 0.602126 < 2.25(0.015) + 0.571 = 0.60475 < a(2.2) \approx 0.609273$
+and $f'(0.015) \le 2.223300 < 2.25$.
+\item \emph{Part~B3 (Direct two-derivative bounds on $[1.7, 2.2]$):} Outward-rounded arithmetic
+certifies $\frac{1}{2}\ln(1 + 1.5/a(1.7)) - \frac{1}{2}(\ln 1.5 + e^{-1.5}/1.5) > \gamma/2$ on
+$[0, 1.5]$ and $d/2 - 1/8 > \frac{1}{2} e^{-1.5}(1 + d/1.5)$ at the worst case $d = 8/11$ on
+$[1.5, \infty)$. On each of the $26$ grid points $t_j = 1.70 + 0.02 j$ ($0 \le j \le 25$), the
+interval $[0, z_0(t_j)]$ is split into $16$ equal bins, and an exact rational step lower bound on
+$w_{t_j}(z)$ is certified on each bin, yielding rigorous upper bounds on $c_3(t_j)$ with
+$c_3(1.70) \le 0.178010$ and $-\frac{1}{2}\ln(8/11) + \frac{1}{2}\int_0^{11/16} w_{2.2}(z)\,dz > \gamma/2$,
+so $c_3(2.20) = c_0 - \gamma/2 \le 0.130336$.
+\item \emph{Part~B4 (Five-tangent bound on $\E[J(PX)] - B/2$):} With $h := 2(1-y)$,
+$T(y) = c_0 + \frac{1}{2}(\ln y + m(y/h))$, and $p(y) = 0.4944\, y / (1 + 0.2\, y)$, we certify
+$T(y) - p(y) \le 0.483411$ across five intervals covering $(0, 1)$: $(0, 0.012]$ (tangent at
+$y_0 = 0.004$), $[0.012, 0.04]$ ($y_0 = 0.022$), $[0.04, 0.10]$ ($y_0 = 0.060$), $[0.10, 0.35]$
+($y_0 = 0.15$), and $[0.35, 1)$ ($y_0 = 0.25$, using $T'(0.25) > 0$ and $p(y) \ge p(0.35)$). On
+each bounded interval $[a_q, b_q]$, replacing $p(y)$ by the lower linear bound
+$\frac{0.4944}{1 + 0.2 b_q} y$ reduces the tangent bound to endpoints. Combined with
+$c_3(2.20) \le 0.130336$, this certifies the $t \ge 2.2$ gap $\le 0.613747$~nats
+($\le 0.88545$~bits).
+\item \emph{Part~B5 (31-bin $\Exp(1)$ quadrature enclosure for $\Psi(r)$):} Partition $[0, \infty)$
+at the $31$ rational nodes
+\begin{gather*}
+0,\; \tfrac{1}{200},\; \tfrac{3}{200},\; \tfrac{3}{100},\; \tfrac{1}{20},\; \tfrac{2}{25},\; \tfrac{3}{25},\; \tfrac{17}{100},\; \tfrac{23}{100},\; \tfrac{3}{10},\; \tfrac{19}{50},\; \tfrac{12}{25},\; \tfrac{3}{5},\; \tfrac{37}{50},\; \tfrac{9}{10},\; \tfrac{27}{25}, \\
+\tfrac{32}{25},\; \tfrac{3}{2},\; \tfrac{7}{4},\; \tfrac{41}{20},\; \tfrac{12}{5},\; \tfrac{14}{5},\; \tfrac{13}{4},\; \tfrac{15}{4},\; \tfrac{87}{20},\; \tfrac{101}{20},\; \tfrac{59}{10},\; \tfrac{69}{10},\; \tfrac{81}{10},\; \tfrac{19}{2},\; \tfrac{56}{5}.
+\end{gather*}
+On each bin $[a, b)$, the exact probability $p = e^{-a} - e^{-b}$ and conditional mean
+$m = ((a+1)e^{-a} - (b+1)e^{-b})/p$ (and $p = e^{-a}$, $m = a+1$ on the tail bin) are enclosed in
+intervals. Because $(u_b + c)/(u_a + c) = 1 + (u_b - u_a)/(u_a + c)$ decreases with $c$, and
+$c_{ij}(u_a)$ decreases with $m_i, m_j$, and $\alpha(u_a)$, evaluating~\eqref{eq:psi-step} with
+upper bounds on $m_i, m_j, \alpha(u_a)$ (giving a lower bound on $c_{ij}(u_a)$) and upper bounds on
+the symmetric pair weights produces a certified upper sequence $\overline{\Psi}(u_n)$ across $688$
+geometric nodes from $u_0 = 10^{-3}$ (ratio $1.02$) to $R \approx 809.69$, with
+$\overline{\Psi}(R) - \frac{1}{2}\ln R \le 0.096194$.
+\item \emph{Part~B6 (Subintervals $t \in (0, 1.7]$ and $t \in [1.7, 2.2]$):} Evaluating the
+endpoint-reduced bounds on every step $[u_n, u_{n+1}]$ (using $r_{\mathrm{lo}} = u_n$ in the
+monotone converse terms and $\overline{\Psi}(u_{n+1})$ for $\Psi$) and on the tail $r \ge R$
+certifies the exact regional maxima listed in Table~\ref{tab:regional-gaps}, with global worst case
+$\le 0.623764$~nats ($\le 0.89991$~bits) occurring in the box $r \in [41.52, 42.36]$,
+$t \in [2.00, 2.02]$.
+\end{enumerate}
+
+\section{Proof of Proposition~\ref{prop:computable} (Effective Evaluation of \texorpdfstring{$G_m$}{G\_m})}\label{app:block}
+
+Rotate away the known starting phase $\Theta_0$ so $\Theta_0 = 0$. Given $\varepsilon > 0$, we
+construct a finite rational approximation to $G_m(P, t)$ in four explicit stages, each with an
+effective error bound tending to zero.
+
+\emph{Stage 1 (Norm truncation):} Choose an integer $K$ with $K^2 > 2m$ and replace any input
+realization $X^m$ having $\|X^m\|_2 > K\sqrt{P}$ by $0^m$. By Markov's inequality, the tail event
+$E := \{\|X^m\|_2 > K\sqrt{P}\}$ has probability $q := \Pr(E) \le a := m/K^2 < 1/2$. Let
+$\tilde{X}^m := X^m \mathbf{1}_{E^c}$ and $\tilde{Y}^m$ be its channel output. Splitting mutual
+information on $\mathbf{1}_E$ gives
+\[
+I(X^m; Y^m) \le H_b(q) + (1 - q)\, I(X^m; Y^m \mid E^c) + q\, I(X^m; Y^m \mid E).
+\]
+By concavity of differential entropy, $h(\tilde{Y}^m) \ge (1 - q)\, h(Y^m \mid E^c) + q\, h(Z^m)$,
+whereas conditional on $\tilde{X}^m = 0^m$ the output is always $Z^m$ (both on $E$ and on
+$\{X^m = 0^m\}$), so $h(\tilde{Y}^m \mid \tilde{X}^m) = (1 - q)\, h(Y^m \mid X^m, E^c) + q\, h(Z^m)$.
+Hence $(1 - q)\, I(X^m; Y^m \mid E^c) \le I(\tilde{X}^m; \tilde{Y}^m)$. On $E$, the conditional
+total expected energy is at most $mP/q$, so coherent Gaussian maximum entropy gives
+$q\, I(X^m; Y^m \mid E) \le q m \ln(1 + P/q) \le a m \ln(1 + P/a)$. Thus truncation loses at most
+$H_b(a) + a m \ln(1 + P/a)$ nats.
+
+\emph{Stage 2 (Coordinate quantization via Gaussian-smoothing Lipschitz continuity):} Round each real
+and imaginary coordinate of $\tilde{X}^m$ toward zero to integer multiples of $\sqrt{P}/N$
+($N \ge 1$), preserving $\E[|X_i|^2] \le P$ and ensuring $\|\tilde{X}^m - \hat{X}^m\|_2 \le \delta := \sqrt{2mP}/N$.
+We claim that for any bounded coupled signals $A, A' \in \C^m$ with $\|A - A'\|_2 \le \delta$ a.s.\
+and independent $Z^m \sim \CN(0, I_m)$,
+\begin{equation}\label{eq:gauss-lip}
+\big|h(A' + Z^m) - h(A + Z^m)\big| \le 2\sqrt{m}\,\delta.
+\end{equation}
+Indeed, interpolate $A_u := A + u(A' - A)$ for $u \in [0, 1]$ and let $p_u(y)$ be the density of
+$Y_u := A_u + Z^m$ on $\R^{2m}$. Differentiating under the Gaussian kernel gives the continuity
+equation $\partial_u p_u = -\nabla \cdot (p_u\, \E[A' - A \mid Y_u])$ and Tweedie's formula
+$\nabla \ln p_u(y) = -2\, \E[Z^m \mid Y_u = y]$ (factor $2$ from real component noise variance
+$1/2$). Because $A_u$ is bounded, $p_u$ and its derivatives have Gaussian tails while $|\ln p_u|$
+grows at most quadratically, justifying differentiation of $h(Y_u) = -\int p_u \ln p_u$ and
+integration by parts:
+\[
+\frac{d}{du} h(Y_u) = -\int \nabla \ln p_u \cdot \E[A' - A \mid Y_u]\, p_u
+= 2\,\E\big[\langle \E[Z^m \mid Y_u],\, \E[A' - A \mid Y_u] \rangle\big].
+\]
+By Cauchy--Schwarz and $\E[\|Z^m\|_2^2] = m$, $|\frac{d}{du} h(Y_u)| \le 2\sqrt{m}\,\delta$,
+proving~\eqref{eq:gauss-lip}. Coupling the same phase path $W^m$ before and after quantization,
+both marginally (for $h(Y^m)$) and for every fixed realization of $\tilde{X}^m$ (for
+$h(Y^m \mid X^m)$), shows that quantization changes mutual information by at most
+$4\sqrt{m}\,\delta = 4m\sqrt{2P}/N$.
+
+\emph{Stage 3 (Rational-polytope probability discretization):} Let $M$ be the finite number of
+grid points inside the ball of radius $K\sqrt{P}$. Rounding every nonzero grid probability down to
+a multiple of $1/H$ ($H > 2M$) and shifting the total remainder $q' \le b := M/H < 1/2$ to $0^m$
+preserves feasibility and changes mutual information by at most $H_b(b) + b\ln M$ (by splitting
+into common and residual components and bounding the mixture indicator information by $H_b(b)$ and
+the residual mutual information by $\ln M$).
+
+\emph{Stage 4 (Effective quadrature on compact boxes):} Every feasible grid law is supported inside
+$\|x\|_2 \le r := K\sqrt{P}$, so every output density (marginal or conditional on $x$) satisfies
+$\pi^{-m} e^{-(\|y\|_2 + r)^2} \le p(y) \le \pi^{-m} e^{-(\|y\|_2 - r)_+^2}$. These envelopes yield
+an explicit integrable Gaussian-times-polynomial tail bound on $|p(y)\ln p(y)|$ outside any compact
+box $[-L, L]^{2m}$. On $[-L, L]^{2m}$, truncating the standard normal increments $W^m$ to a compact
+cube incurs density error bounded by $\pi^{-m}$ times the Gaussian tail probability, and the
+strictly positive lower envelope controls $|\ln p(y)|$. The remaining finite sums and smooth
+integrals of elementary functions on compact cubes admit certified interval subdivision to any
+prescribed tolerance, completing the proof.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The finite numerical enclosures were
+validated by reproducible outward-rounded interval and exact rational arithmetic and were
+cross-checked by independent AI referee agents; machine-checked Lean~4 formalization of the
+analytic theorems is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

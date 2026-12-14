@@ -1,0 +1,1070 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Universal Lifted Affine-Geometry PIR Codes and Structural Barriers on Redundancy},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Affine geometry, distributed storage, exterior-square evaluation map, private information retrieval codes, redundancy bounds, Steiner systems}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\ind}[1]{\mathbf{1}[#1]}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rpir}{r_{\mathrm{PIR}}}
+\newcommand{\Npir}{N_{\mathrm{PIR}}}
+\newcommand{\Cut}{\operatorname{Cut}}
+
+\title{Universal Lifted Affine-Geometry PIR Codes and Structural Barriers on Redundancy}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; finite constructions and exact
+linear-algebraic claims have been verified computationally, and machine-checked Lean~4
+formalization of the main theorems is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/lifted-affine-pir-codes.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Universal Lifted Affine-Geometry PIR Codes}{Universal Lifted Affine-Geometry PIR Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A binary $k$-server private information retrieval (PIR) code of dimension $s$ and redundancy
+$r$ encodes $s$ message bits into $s + r$ coded bits so that every message bit admits $k$
+pairwise disjoint recovery sets. While the optimal redundancy scales as $\Theta_k(\sqrt{s})$
+for every fixed $k \ge 3$ and has exact leading constant $\sqrt{2}$ for $k \in \{3, 4\}$,
+the leading constant remains open for all $k \ge 5$. We introduce a universal lifted
+affine-geometry construction over $\mathbb{F}_q^d \times (\mathbb{Z}/m\mathbb{Z})$ using an
+explicit $\mu_{q-1}$-transversal odd-hitting-set rule and elementary two-prime density,
+proving $\limsup_{s \to \infty} r_{\mathrm{PIR}}(s, q+2)/\sqrt{s} \le \sqrt{q(q-1)}$ for
+every prime power $q \ge 3$, and the identical bound for $k = q+3$ when $q$ is odd. This
+strictly improves classical packing-design upper bounds for every odd prime power $q \ge 3$
+(including $\sqrt{12}$ to $\sqrt{6}$ at $k \in \{5, 6\}$ and $\sqrt{30}$ to $\sqrt{20}$ at
+$k \in \{7, 8\}$), with an explicit $O(s^{1/4})$ error term at $k \in \{5, 6\}$. A matching
+converse proves $r \ge \lceil \sqrt{q(q-1)s + 1/4} + 1/2 \rceil$ whenever every bit admits
+at least $q$ single-parity recoveries. On the lower-bound side, we determine the exact
+per-bit exterior-square kernel dimension $k(k-3)/2$ for all $k \ge 4$, sharpen the
+shared-sum multiplicity bound to $r - 3$ via induced $4$-PIR subcodes, establish a
+cyclomatic barrier $r > (3/\sqrt{2})\sqrt{s}$ for single-blue-parity graph extensions, and
+derive sharp bounds on the star-retaining Hadamard factorization problem.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Affine geometry, coding for distributed storage, exterior-square evaluation map, private
+information retrieval (PIR) codes, redundancy bounds, Steiner systems.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{P}{rivate} information retrieval (PIR) codes, introduced by Fazeli, Vardy,
+and Yaakobi~\cite{FazeliVardyYaakobi15,VardyYaakobi23}, enable any linear $k$-server
+information-theoretic PIR protocol to be emulated over a coded distributed storage system
+with storage overhead approaching~$1$ instead of the $k$-fold overhead of replication.
+Formally, a binary linear $[s+r, s]$ code with generator matrix $G \in \F_2^{s \times (s+r)}$
+is a \emph{$k$-server PIR code} if every message bit $x_i$ ($i \in [s]$) can be linearly
+recovered from each of $k$ pairwise disjoint subsets of coded coordinates. Letting
+$\rpir(s, k)$ denote the minimum redundancy $r$ over all binary $k$-server PIR codes of
+dimension~$s$, a fundamental extremal question is the asymptotic behavior of $\rpir(s, k)$
+for fixed $k \ge 3$ as $s \to \infty$, and in particular the leading constant
+\begin{equation}
+  \alpha_k \;:=\; \lim_{s \to \infty} \frac{\rpir(s, k)}{\sqrt{s}},
+\end{equation}
+whenever this limit exists. PIR codes form the single-symbol specialization of primitive
+multiset batch codes and are closely linked to locally repairable codes with
+availability~\cite{Skachek18,AsiYaakobi19,BoruchovskyGruicaNiemannYaakobi26}, PIR array
+codes~\cite{BlackburnEtzion19,ZhangWangWeiGe19}, projective Reed--Muller
+codes~\cite{VajhaRamkumarKumar17}, and lifted multiplicity
+codes~\cite{HolzbaurPolyanskayaPolyanskiiVorobyevYaakobi21}.
+
+For $k = 2$, a single global parity bit suffices, so $\rpir(s, 2) = 1$. For $k \in \{3, 4\}$,
+Rao and Vardy~\cite{RaoVardy17} settled $\rpir(s, k)$ exactly: the complete-graph parity
+construction yields $\rpir(s, 3) = \lceil \sqrt{2s + 1/4} + 1/2 \rceil$, and appending one
+overall parity column gives $\rpir(s, 4) = \rpir(s, 3) + 1$, whence $\alpha_3 = \alpha_4 =
+\sqrt{2}$. Starting at $k = 5$, however, the leading constant remains open. To position our
+results precisely against the literature:
+\begin{enumerate}
+  \item \emph{Strongest existing bounds:} On the lower-bound side, Rao and
+  Vardy~\cite{RaoVardy17} proved $\rpir(s, k) \ge \lceil \sqrt{2s + 1/4} + 1/2 \rceil$ for
+  all $k \ge 3$ (valid for arbitrary, possibly non-systematic generator matrices), which Kurz
+  and Yaakobi~\cite{KurzYaakobi21} refined additively via puncturing to
+  $\rpir(s, k) \ge \lceil \sqrt{2s + 1/4} + 1/2 \rceil + k - 3$; thus every known
+  unconditional lower bound still has leading constant~$\sqrt{2}$. On the upper-bound side,
+  explicit $(k-1)$-parallel-class array constructions give $(k-1)\sqrt{s}$ redundancy, while
+  $(k-1)$-point packing designs and Steiner systems $S(2, k-1, r)$~\cite{FazeliVardyYaakobi15,
+  VardyYaakobi23,HollmannLuhaaar22} achieve $\limsup_{s \to \infty} \rpir(s, k)/\sqrt{s} \le
+  \sqrt{(k-1)(k-2)}$ for odd~$k$, and (via the even-server $+1$ extension)
+  $\sqrt{(k-2)(k-3)}$ for even~$k$---yielding $\sqrt{12} \approx 3.4641$ for $k \in \{5, 6\}$,
+  $\sqrt{30} \approx 5.4772$ for $k \in \{7, 8\}$, and $\sqrt{56} \approx 7.4833$ for
+  $k \in \{9, 10\}$. For $k = 5$, Lin and Rosnes~\cite{LinRosnes18} formulated a systematic
+  Steiner-type criterion (Property~$S_5$) and found improved short codes for $s \le 32$ by
+  heuristic search, without an infinite explicit family.
+  \item \emph{Specific technical barriers:} Classical $(k-1)$-point packings devote all
+  $k - 1$ non-systematic recoveries to single-parity columns, hitting the pair-uniqueness
+  barrier $\binom{r}{2} \ge \binom{k-1}{2} s$. Replacing one single-parity recovery by a
+  global-parity recovery requires every target block to admit an odd hitting set for all
+  neighboring blocks, which must hold simultaneously across lifts of arbitrary modulus~$m$ to
+  interpolate every dimension~$s$ without gaps. Conversely, proving lower bounds above
+  $\sqrt{2s}$ is obstructed by non-systematic generator matrices~\cite{KurzYaakobi21} and
+  multi-parity cancellations, while attempts to extend the optimal $3$-server complete-graph
+  code with $o(\sqrt{s})$ extra parities run into coupled cut-space and Hadamard
+  factorization obstructions.
+  \item \emph{New conceptual and analytical ingredients:} We lift the affine geometry
+  $AG(d, q)$ over $\Z/m\Z$ using evaluation points $\{0\} \cup \mu_{q-1}$ whenever every
+  prime factor of~$m$ satisfies $p \equiv 1 \pmod{q-1}$, construct an explicit
+  $\mu_{q-1}$-transversal odd hitting set both off and on the projected affine line, and
+  fill all dimensional gaps via elementary two-prime Kronecker density (requiring neither
+  Dirichlet's theorem nor the Prime Number Theorem). On the converse and barrier side, we
+  identify the exact per-bit kernel of the Rao--Vardy exterior-square map via the line graph
+  of $K_{k-1}$ and the even-edge cycle space of $K_k$, extract an induced $4$-PIR subcode on
+  shared parity sums, prove a cut-space cyclomatic barrier for graph extensions, and give a
+  two-line affine-subspace lower bound for the star-retaining factorization problem.
+  \item \emph{Sharpness and remaining gaps:} Our upper bound $\sqrt{q(q-1)}$ is
+  \emph{exact} among all systematic codes with at least $q$ single-parity recoveries per bit
+  (Theorem~\ref{thm:converse}), and saves a full additive~$1$ in the leading constant
+  relative to packing designs for every odd prime power $q \ge 3$ ($k \in \{q+2, q+3\}$;
+  Table~\ref{tab:comparison}). At the same time, the unrestricted constant $\alpha_5 \in
+  [\sqrt{2}, \sqrt{6}]$ and the existence of $\alpha_k$ for $k \ge 5$ remain open: beating
+  $\sqrt{q(q-1)}$ requires genuine multi-parity recoveries, and raising the unconditional
+  lower bound above $\sqrt{2}$ requires exploiting how the per-bit kernel subspaces interact
+  with the evaluation map itself.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Asymptotic Upper Bounds on $\limsup_{s \to \infty} \rpir(s, k)/\sqrt{s}$ for Odd Prime Powers $q \ge 3$}
+\label{tab:comparison}
+\begin{tabular}{ccccccc}
+\toprule
+$q$ & Servers $k$ & MOLS / Array & Packing Design & Theorem~\ref{thm:lifted-ag} & Exact Value ($\approx$) & Reduction \\
+\midrule
+$3$  & $5, 6$   & $4$  & $\sqrt{12} \approx 3.4641$  & $\sqrt{6}$   & $2.4495$  & $29.3\%$ \\
+$5$  & $7, 8$   & $6$  & $\sqrt{30} \approx 5.4772$  & $\sqrt{20}$  & $4.4721$  & $18.4\%$ \\
+$7$  & $9, 10$  & $8$  & $\sqrt{56} \approx 7.4833$  & $\sqrt{42}$  & $6.4807$  & $13.4\%$ \\
+$9$  & $11, 12$ & $10$ & $\sqrt{90} \approx 9.4868$  & $\sqrt{72}$  & $8.4853$  & $10.6\%$ \\
+$11$ & $13, 14$ & $12$ & $\sqrt{132} \approx 11.4891$ & $\sqrt{110}$ & $10.4881$ & $8.7\%$ \\
+$13$ & $15, 16$ & $14$ & $\sqrt{182} \approx 13.4907$ & $\sqrt{156}$ & $12.4900$ & $7.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Contributions}
+The main results of this Note are organized into three complementary parts:
+\begin{itemize}
+  \item \emph{Universal lifted $AG(d, q)$ codes and sharp restricted converse
+  (Section~\ref{sec:lifted-ag}):} Theorem~\ref{thm:lifted-ag} constructs explicit systematic
+  binary $(q+2)$-server PIR codes of redundancy $r = q^d m + 1$ for every prime power
+  $q \ge 3$, $d \ge 1$, and admissible modulus $m$, yielding $\limsup_{s \to \infty}
+  \rpir(s, q+2)/\sqrt{s} \le \sqrt{q(q-1)}$ (and the same constant for $k = q+3$ when $q$ is
+  odd). Corollary~\ref{cor:k5-finite} specializes $q = 3$ to the explicit non-asymptotic
+  bound $\rpir(s, 5) \le \sqrt{6s} + (6 + 3\sqrt{6}/4)s^{1/4} + 1$ for all $s \ge 1$.
+  Theorem~\ref{thm:converse} proves the matching converse $r \ge \lceil \sqrt{q(q-1)s + 1/4}
+  + 1/2 \rceil$ for systematic codes with at least $q$ single-parity recoveries per bit.
+  \item \emph{Exterior-square kernel structure (Section~\ref{sec:kernel}):}
+  Theorem~\ref{thm:kernel-dim} shows that in \emph{any} (possibly non-systematic) binary
+  $k$-server PIR code ($k \ge 4$), every bit contributes a canonical subspace $K_i^{(k)}$ of
+  exact dimension $k(k-3)/2$ to the kernel of the Rao--Vardy evaluation map (in particular,
+  $\dim K_i^{(5)} = 5$). Theorem~\ref{thm:shared-tau} sharpens the multiplicity bound on bits
+  sharing a $4$-recovery parity sum $\tau$ at $k = 5$ to $|I_\tau| \le r - 3$ (and
+  $r - \Omega(\sqrt{d_1})$ when the external restriction has rank $d_1$) by extracting an
+  induced $4$-PIR subcode.
+  \item \emph{Barriers for star-retaining graph extensions (Section~\ref{sec:barriers}):}
+  Proposition~\ref{prop:max-deg} shows that extending a simple graph of maximum degree
+  $\Delta$ while keeping its vertex-star recoveries requires $\binom{h}{2} \ge \Delta$ extra
+  parities. Theorem~\ref{thm:cyclomatic} proves a cyclomatic barrier $r > (3/\sqrt{2})
+  \sqrt{s}$ for single-blue-parity graph extensions whose net red parity vanishes off the
+  target on its blue support. Theorem~\ref{thm:problem-p} reduces star-retaining extensions
+  of $K_{n+1}$ to a Hadamard factorization Problem~(P) on $K_n$, determines its order
+  $h_P(n) = \Theta(\sqrt{n})$, and establishes a two-line affine-subspace lower bound that
+  recovers the exact values $h_P(2), \dots, h_P(6) = 2, 3, 4, 4, 5$ without any SAT solver.
+\end{itemize}
+
+\subsection{Organization and Verification Scope}
+Section~\ref{sec:prelim} fixes notation and recalls known preliminaries.
+Section~\ref{sec:lifted-ag} presents the universal lifted affine-geometry construction and
+sharp restricted converse. Section~\ref{sec:kernel} develops the exterior-square kernel and
+shared-$\tau$ analysis. Section~\ref{sec:barriers} establishes the graph-extension barriers
+and Problem~(P) bounds. Section~\ref{sec:conclusion} concludes with open problems. Routine
+number-theoretic lemmas and explicit small-dimension witnesses for Problem~(P) are relegated
+to Appendices~\ref{app:nt} and~\ref{app:witnesses}.
+
+\begin{remark}[Computational Verification Status]\label{rem:verification}
+All finite instances in Table~\ref{tab:finite}, the exact $\F_2$-rank identities of
+Theorem~\ref{thm:kernel-dim} for $4 \le k \le 8$, the finite cyclomatic barrier of
+Theorem~\ref{thm:cyclomatic} for $1 \le s \le 5000$, and the explicit witnesses of
+Theorem~\ref{thm:problem-p} have been independently verified by reproducible Python scripts
+available in the supplementary archive. Machine-checked Lean~4 formalization of the main
+theorems is currently in progress; accordingly, every result in this preprint rests on the
+complete self-contained proofs presented here.
+\end{remark}
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+For a positive integer $n$, let $[n] := \{1, \dots, n\}$. All vector spaces, matrices, and
+sums of indicator vectors are taken over $\F_2$ unless stated otherwise. For $x, y \in
+\F_2^s$, we write $x \circ y \in \F_2^s$ for their coordinatewise (Hadamard) product and
+$\supp(x) := \{\ell \in [s] : x_\ell = 1\}$ for the support of $x$. For a subset
+$S \subseteq [s]$, $\mathbf{1}_S \in \F_2^s$ denotes its indicator vector, and $e_1, \dots,
+e_s$ denote the standard basis vectors of $\F_2^s$.
+
+\begin{definition}[Binary $k$-Server PIR Code]\label{def:pir-code}
+Let $s, n, k \ge 1$. A binary matrix $G \in \F_2^{s \times n}$ with columns $g_1, \dots,
+g_n \in \F_2^s$ is a \emph{$k$-server PIR generator matrix} (or \emph{$k$-PIR code}) if for
+every $i \in [s]$ there exist $k$ pairwise disjoint recovery sets $R_{i,1}, \dots, R_{i,k}
+\subseteq [n]$ such that $e_i \in \spn_{\F_2}\{g_j : j \in R_{i,\alpha}\}$ for each
+$\alpha \in [k]$. Passing to minimal subsets, we may assume $\sum_{j \in R_{i,\alpha}} g_j
+= e_i$. Let $\Npir(s, k)$ denote the minimum $n$ for which such a $G$ exists, and define the
+minimum redundancy
+\begin{equation}
+  \rpir(s, k) \;:=\; \Npir(s, k) - s.
+\end{equation}
+A $k$-PIR code is \emph{systematic} if $G = [I_s \mid P]$ for some parity matrix
+$P \in \F_2^{s \times r}$.
+\end{definition}
+
+We use three standard facts from the literature~\cite{FazeliVardyYaakobi15,RaoVardy17,
+KurzYaakobi21}:
+\begin{enumerate}
+  \item For every $s \ge 1$, $\rpir(s, 2) = 1$ and $\rpir(s, 3) = \lceil \sqrt{2s + 1/4} +
+  1/2 \rceil$ (achieved by the complete-graph vertex-star code).
+  \item For every $s \ge 1$ and every odd $k \ge 1$, appending the overall column sum
+  $g_{n+1} = \sum_{j=1}^n g_j$ to a $k$-PIR matrix yields a $(k+1)$-PIR matrix: for any
+  $i \in [s]$ with disjoint recovery sets $R_1, \dots, R_k \subseteq [n]$ summing to $e_i$,
+  the complementary set $R_{k+1} := \{n+1\} \cup ([n] \setminus \bigsqcup_{\alpha=1}^k
+  R_\alpha)$ is disjoint from $R_1, \dots, R_k$ and sums to $g_{n+1} + \sum_{j=1}^n g_j -
+  k e_i = e_i$ over $\F_2$ because $k$ is odd. Combined with puncturing any single column
+  ($\rpir(s, k+1) \ge \rpir(s, k) + 1$), this gives the exact even-server identity
+  \begin{equation}\label{eq:even-ext}
+    \rpir(s, 2t) \;=\; \rpir(s, 2t - 1) + 1 \qquad (s, t \ge 1).
+  \end{equation}
+  \item Let $G \in \F_2^{s \times (s+r)}$ be any (possibly non-systematic) $k$-PIR matrix.
+  Since every $e_i$ lies in the column space of $G$, $\rank(G) = s$. Permuting columns and
+  left-multiplying by an invertible matrix $A \in \mathrm{GL}_s(\F_2)$ yields the Rao--Vardy
+  normalized form~\cite{RaoVardy17}
+  \begin{equation}\label{eq:rv-norm}
+    G' \;=\; A G \;=\; [I_s \mid P],
+  \end{equation}
+  with parity columns $x'_1, \dots, x'_r \in \F_2^s$ and row vectors $u_1, \dots, u_s \in
+  \F_2^r$ of $P$. Letting $a_1, \dots, a_s \in \F_2^s$ be the columns of $A$ (a basis of
+  $\F_2^s$), a recovery set $R = S \sqcup T$ ($S \subseteq [s]$, $T \subseteq [r]$) for $e_i$
+  in $G$ satisfies $\sum_{j \in R} g'_j = a_i$, equivalently
+  \begin{equation}\label{eq:rv-rec}
+    t \cdot u \;=\; a_i + \mathbf{1}_S,
+  \end{equation}
+  where $t := \mathbf{1}_T \in \F_2^r$ and $t \cdot u := (t \cdot u_\ell)_{\ell=1}^s =
+  \sum_{j \in T} x'_j \in \F_2^s$. The \emph{exterior-square evaluation map}
+  $\mathcal{E} : \Lambda^2 \F_2^r \to \F_2^s$ is the linear map defined on the standard basis
+  $\{e_j \wedge e_{j'} : 1 \le j < j' \le r\}$ by
+  \begin{equation}\label{eq:eval-map}
+    \mathcal{E}(e_j \wedge e_{j'}) \;:=\; x'_j \circ x'_{j'}.
+  \end{equation}
+  Crucially, whenever $t, t' \in \F_2^r$ have \emph{disjoint supports} ($\supp(t) \cap
+  \supp(t') = \varnothing$), no diagonal terms $e_j \wedge e_j = 0$ occur in expanding
+  $t \wedge t'$, so
+  \begin{equation}\label{eq:wedge-disjoint}
+    \mathcal{E}(t \wedge t') \;=\; (t \cdot u) \circ (t' \cdot u).
+  \end{equation}
+\end{enumerate}
+
+\section{Universal Lifted Affine-Geometry PIR Codes and Sharp Restricted Converse}\label{sec:lifted-ag}
+
+The classical $(k-1)$-point packing construction attains $\sqrt{(k-1)(k-2)s}$ by using
+blocks of size $k - 1$ whose vertex-star parities supply all $k - 1$ non-systematic
+recoveries. To reduce the block size from $k - 1$ to $q = k - 2$ (saving one full unit in
+the asymptotic constant), we retain $q$ vertex-star recoveries per block and supply the
+$(q+2)$-th recovery from a single global parity combined with a carefully chosen subset~$C$
+of vertices outside the target block~$T$. The key combinatorial requirement is that $C$ must
+meet every neighboring block $U$ ($|U \cap T| = 1$) in an \emph{odd} number of vertices.
+Over the unlifted affine geometry $AG(d, q)$, the quotient $(\F_q^d / D) \setminus \{0\}$
+partitioned into $1$-dimensional subspaces yields $|U \cap C| = 1$ for every neighboring
+line. To lift $AG(d, q)$ by an arbitrary modulus~$m$ without destroying either pairwise
+uniqueness or odd intersection, we choose $m$ with all prime factors $\equiv 1 \pmod{q-1}$
+so that $(\Z/m\Z)^\times$ contains a subgroup $\mu_{q-1}$ whose nonzero differences are all
+units; the $q$ evaluation points $\{0\} \cup \mu_{q-1}$ then decompose every same-line
+intersection into a single $\mu_{q-1}$-orbit or a shifted $(1 - u)$-sum controlled by a
+single parity-adjusting set~$S_0$.
+
+\begin{theorem}[Universal Lifted $AG(d, q)$ Construction]\label{thm:lifted-ag}
+Let $q \ge 3$ be a prime power, $d \ge 1$ an integer, and $m \ge 1$ any integer all of whose
+prime factors satisfy $p \equiv 1 \pmod{q-1}$ (including the empty product $m = 1$). Then
+every dimension
+\begin{equation}\label{eq:smax}
+  1 \;\le\; s \;\le\; s_{\max}(q, d, m) \;:=\; \frac{q^d(q^d - 1)}{q(q - 1)}\, m^2
+\end{equation}
+admits an explicit systematic binary $(q+2)$-server PIR code of redundancy $r = q^d m + 1$,
+in which every information bit has its singleton recovery, $q$ single-parity recoveries, and
+one global-parity recovery. Consequently:
+\begin{enumerate}
+  \item For every prime power $q \ge 3$,
+  \begin{equation}\label{eq:asymp-q2}
+    \limsup_{s \to \infty} \frac{\rpir(s, q + 2)}{\sqrt{s}} \;\le\; \sqrt{q(q - 1)}.
+  \end{equation}
+  \item For every odd prime power $q \ge 3$,
+  \begin{equation}\label{eq:asymp-q3}
+    \limsup_{s \to \infty} \frac{\rpir(s, q + 3)}{\sqrt{s}}
+    \;=\; \limsup_{s \to \infty} \frac{\rpir(s, q + 2)}{\sqrt{s}}
+    \;\le\; \sqrt{q(q - 1)}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Ring units and evaluation points):}
+If $m = 1$, set $\xi_0 = \dots = \xi_{q-1} = 0 \in \Z/1\Z$. If $m > 1$, Lemma~\ref{lem:crt-omega}
+in Appendix~\ref{app:nt} provides an element $\omega \in (\Z/m\Z)^\times$ of exact order
+$q - 1$ such that $\omega^r - 1 \in (\Z/m\Z)^\times$ for all $1 \le r \le q - 2$. Define the
+multiplicative subgroup $\mu_{q-1} := \{1, \omega, \dots, \omega^{q-2}\} \subseteq
+(\Z/m\Z)^\times$ and the $q$ evaluation points
+\begin{equation}
+  \xi_0 := 0, \qquad \xi_j := \omega^{j-1} \in \Z/m\Z \quad (1 \le j \le q - 1).
+\end{equation}
+Every pairwise difference $\xi_{j'} - \xi_j$ ($0 \le j < j' \le q - 1$) equals either
+$\omega^{j'-1}$ (if $j = 0$) or $\omega^{j-1}(\omega^{j'-j} - 1)$ (if $j \ge 1$), and is
+therefore a unit in $\Z/m\Z$. Moreover, if $x \omega^r \equiv x \omega^s \pmod{m}$ with
+$0 \le r < s \le q - 2$, then $x \omega^r(\omega^{s-r} - 1) \equiv 0 \pmod{m}$ forces
+$x \equiv 0 \pmod{m}$; hence $\mu_{q-1}$ acts freely on $(\Z/m\Z) \setminus \{0\}$.
+
+\emph{Step 2 (Lifted hypergraph and code):}
+Let $V := \F_q^d \times (\Z/m\Z)$, so $|V| = q^d m$. Fix an arbitrary total order on
+$\F_q^d$, canonically ordering each of the $\frac{q^d(q^d - 1)}{q(q - 1)}$ affine lines $L$
+of $AG(d, q)$ as $(v_0, v_1, \dots, v_{q-1})$. For each affine line $L$ and each pair
+$(\alpha, \beta) \in (\Z/m\Z)^2$, define the $q$-element block
+\begin{equation}
+  U(L, \alpha, \beta) \;:=\; \big\{(v_j,\, \alpha \xi_j + \beta \bmod m) : 0 \le j \le q - 1\big\}
+  \;\subseteq\; V.
+\end{equation}
+This produces $s_{\max}(q, d, m) = \frac{q^d(q^d - 1)}{q(q - 1)} m^2$ blocks of size~$q$. We
+claim that any two distinct blocks intersect in at most one vertex. Indeed, if
+$U(L, \alpha, \beta)$ and $U(L', \alpha', \beta')$ share two distinct vertices $(v_{j_1},
+a_1)$ and $(v_{j_2}, a_2)$, then $v_{j_1} \neq v_{j_2}$ (since every block meets each fiber
+$\{v\} \times (\Z/m\Z)$ in at most one point), so $v_{j_1}, v_{j_2}$ determine the unique
+affine line $L = L'$. Subtracting the fiber equations yields $(\alpha - \alpha')(\xi_{j_1} -
+\xi_{j_2}) \equiv 0 \pmod{m}$. Because $\xi_{j_1} - \xi_{j_2}$ is a unit when $m > 1$ (and
+trivially $\alpha = \alpha' = 0$ when $m = 1$), we obtain $\alpha = \alpha'$ and hence
+$\beta = \beta'$, so the two blocks coincide.
+
+Choose any subset $\mathcal{B}$ of $s \le s_{\max}(q, d, m)$ blocks. Store the $s$
+systematic message bits $x_U$ ($U \in \mathcal{B}$), the $q^d m$ vertex-star parities
+$p_w := \sum_{U \in \mathcal{B} : w \in U} x_U$ ($w \in V$), and the global parity
+$g := \sum_{U \in \mathcal{B}} x_U$, for total redundancy $r = q^d m + 1$.
+
+\emph{Step 3 ($q + 2$ pairwise disjoint recovery sets):}
+Fix any target block $T = U(L, \alpha_T, \beta_T) \in \mathcal{B}$, where $L = b + D$ for a
+$1$-dimensional subspace $D \le \F_q^d$.
+\begin{itemize}
+  \item \emph{Recovery $1$:} $\{x_T\}$.
+  \item \emph{Recoveries $2, \dots, q + 1$:} For each $w \in T$, take $R_w := \{p_w\} \cup
+  \{x_U : U \in \mathcal{B} \setminus \{T\},\, w \in U\}$. Since distinct blocks intersect in
+  at most one vertex, each $R_w$ sums to $x_T$ and the $q + 1$ sets $\{x_T\}$ and
+  $\{R_w\}_{w \in T}$ are pairwise disjoint.
+  \item \emph{Recovery $q + 2$:} We construct a subset $C \subseteq V \setminus T$ such that
+  $|U \cap C|$ is odd for every $U \in \mathcal{B} \setminus \{T\}$ meeting~$T$.
+  \begin{enumerate}
+    \item \emph{Vertices off $L$ ($v \notin L$):} When $d \ge 2$, the nonzero quotient
+    $(\F_q^d / D) \setminus \{0\}$ partitions into $\frac{q^{d-1} - 1}{q - 1}$ one-dimensional
+    $\F_q$-subspaces $\F_q^\times \cdot \bar{w}$. Select one representative coset from each
+    such $1$-dimensional subspace, and include $(v, a) \in C$ whenever $v \notin L$ and
+    $(v - b) + D$ is a selected representative. If $U \in \mathcal{B} \setminus \{T\}$ meets
+    $T$ at $(v_{j_0}, a_{j_0})$ and projects to a different line $L' \neq L$, then
+    $L' \setminus \{v_{j_0}\} = \{v_{j_0} + \lambda u : \lambda \in \F_q^\times\}$ for some
+    $u \in \F_q^d \setminus D$. Since $v_{j_0} - b \in D$, the shifted cosets
+    $(v_{j_0} + \lambda u - b) + D = \lambda(u + D)$ traverse the entire $1$-dimensional
+    subspace $\F_q^\times \cdot (u + D)$ as $\lambda$ varies over $\F_q^\times$. Thus
+    $|U \cap C| = 1$ (odd).
+    \item \emph{Vertices over $L$ ($v \in L$):} If $m = 1$, $(L \times \Z/m\Z) \setminus T
+    = \varnothing$. For $m > 1$, let $Q \subset (\Z/m\Z) \setminus \{0\}$ be a transversal
+    containing exactly one element from each $\mu_{q-1}$-orbit (which exists because
+    $\mu_{q-1}$ acts freely). Define $S_0 \subseteq (\Z/m\Z) \setminus \{0\}$ by
+    \begin{equation}\label{eq:s0-def}
+      x \in S_0 \;\iff\; \sum_{u \in \mu_{q-1} \setminus \{1\}} \ind{x(1 - u) \in Q}
+      \;\equiv\; 0 \pmod{2}.
+    \end{equation}
+    For each $(v_j, a) \in (L \times (\Z/m\Z)) \setminus T$, let $\Delta := (a - (\alpha_T
+    \xi_j + \beta_T)) \bmod m \neq 0$, and place $(v_j, a) \in C$ if and only if either
+    ($j = 0$ and $\Delta \in S_0$) or ($j \ge 1$ and $\Delta \in Q$).
+
+    Now suppose $U = U(L, \alpha', \beta') \in \mathcal{B} \setminus \{T\}$ meets $T$ at
+    $(v_{j_0}, a_{j_0})$. Set $\alpha := (\alpha' - \alpha_T) \bmod m$; since $U \neq T$ and
+    they agree at $j_0$, we have $\alpha \neq 0$, and the fiber differences of $U$ relative
+    to $T$ are $\Delta_j = \alpha(\xi_j - \xi_{j_0}) \bmod m$.
+    \begin{itemize}
+      \item If $j_0 = 0$, then as $j$ runs over $\{1, \dots, q - 1\}$, $\Delta_j = \alpha
+      \omega^{j-1}$ traverses the orbit $\alpha \cdot \mu_{q-1}$ bijectively, hitting $Q$
+      exactly once; hence $|U \cap C| = 1$ (odd).
+      \item If $j_0 \ge 1$, put $x := -\alpha \xi_{j_0} \in (\Z/m\Z) \setminus \{0\}$ (nonzero
+      because $\xi_{j_0} \in \mu_{q-1}$ is a unit). At $j = 0$ we have $\Delta_0 = x$. As $j$
+      varies over $\{1, \dots, q - 1\} \setminus \{j_0\}$, the ratio $u := \xi_j \xi_{j_0}^{-1}$
+      traverses $\mu_{q-1} \setminus \{1\}$ bijectively, and $\Delta_j = \alpha \xi_{j_0}(u - 1)
+      = x(1 - u)$ (which is nonzero because $1 - u$ is a unit). Therefore
+      \begin{equation}
+        |U \cap C| \;=\; \ind{x \in S_0} + \sum_{u \in \mu_{q-1} \setminus \{1\}}
+        \ind{x(1 - u) \in Q} \;\equiv\; 1 \pmod{2}
+      \end{equation}
+      by~\eqref{eq:s0-def}.
+    \end{itemize}
+  \end{enumerate}
+  Finally, define Recovery $q + 2$ by
+  \begin{equation}
+    R_{q+2} \;:=\; \{g\} \cup \{p_w : w \in C\} \cup \{x_U : U \in \mathcal{B},\;
+    U \cap T = \varnothing,\; |U \cap C| \text{ even}\}.
+  \end{equation}
+  In the binary sum of the coordinates in $R_{q+2}$, the coefficient of $x_U$ is
+  $1 + |U \cap C| \equiv 1 \pmod{2}$ for $U = T$ (since $C \cap T = \varnothing$),
+  $1 + |U \cap C| \equiv 0 \pmod{2}$ whenever $|U \cap T| = 1$, and
+  $1 + |U \cap C| + \ind{|U \cap C| \text{ even}} \equiv 0 \pmod{2}$ whenever
+  $U \cap T = \varnothing$. Thus $R_{q+2}$ recovers $x_T$. Because $g$ is distinct from all
+  systematic and vertex-star columns, $C \cap T = \varnothing$, and $R_{q+2}$ reads only
+  systematic bits $x_U$ with $U \cap T = \varnothing$, all $q + 2$ recovery sets are pairwise
+  disjoint.
+\end{itemize}
+
+\emph{Step 4 (Asymptotic upper bounds):}
+Fix a prime power $q \ge 3$ and $\varepsilon \in (0, 1)$. Choose $d \ge 1$ large enough that
+$\sqrt{q^d/(q^d - 1)} < 1 + \varepsilon/3$. By Lemma~\ref{lem:crt-omega}, there exist two
+distinct primes $p_1, p_2 \equiv 1 \pmod{q-1}$. By Lemma~\ref{lem:kronecker} in
+Appendix~\ref{app:nt}, for all sufficiently large $s$, setting
+$x := \sqrt{\frac{q(q-1)s}{q^d(q^d-1)}}$, there exist integers $a, b \ge 0$ such that
+$m := p_1^a p_2^b \in [x, (1 + \varepsilon/3)x]$. Every prime factor of $m$ is $\equiv 1
+\pmod{q-1}$, and $m \ge x$ ensures $s \le s_{\max}(q, d, m)$, so
+\begin{align}
+  \rpir(s, q + 2) \;\le\; q^d m + 1
+  &\;\le\; (1 + \varepsilon/3) \sqrt{\frac{q^d}{q^d - 1}} \sqrt{q(q - 1)s} + 1 \nonumber\\
+  &\;<\; (1 + \varepsilon/3)^2 \sqrt{q(q - 1)s} + 1 \;\le\; (1 + \varepsilon)\sqrt{q(q - 1)s}
+\end{align}
+for all sufficiently large $s$ (since $(1 + \varepsilon/3)^2 \le 1 + \frac{7}{9}\varepsilon$).
+Letting $\varepsilon \to 0$ yields~\eqref{eq:asymp-q2}. When $q$ is odd, $q + 2$ is odd, so
+applying~\eqref{eq:even-ext} yields~\eqref{eq:asymp-q3}.
+\end{IEEEproof}
+
+For $q = 3$, every odd integer $m \ge 1$ has all prime factors $\equiv 1 \pmod{2}$, giving a
+clean non-asymptotic bound with $O(s^{1/4})$ error for all $s \ge 1$.
+
+\begin{corollary}[Explicit Finite-Sample Bound for $k \in \{5, 6\}$]\label{cor:k5-finite}
+For every integer $s \ge 1$,
+\begin{equation}\label{eq:k5-finite}
+  \rpir(s, 5) \;\le\; \sqrt{6s} + \left(6 + \frac{3\sqrt{6}}{4}\right) s^{1/4} + 1,
+  \qquad \rpir(s, 6) \;=\; \rpir(s, 5) + 1.
+\end{equation}
+\end{corollary}
+
+\begin{IEEEproof}
+Given $s \ge 1$, set $d := \lfloor \log_3(s^{1/4}) \rfloor + 1 \ge 1$ and $Q := 3^d$, so
+$s^{1/4} < Q \le 3 s^{1/4}$ and $Q \ge 3$. Put $m_0 := \sqrt{6s/(Q(Q-1))}$, and let $m$ be
+the least odd integer satisfying $m \ge m_0$, so $m < m_0 + 2$. Since $Q \ge 3$ implies
+$Q - 1 \ge \frac{2}{3}Q$, we have
+\begin{equation}
+  \sqrt{\frac{Q}{Q - 1}} \;=\; \sqrt{1 + \frac{1}{Q - 1}}
+  \;\le\; 1 + \frac{1}{2(Q - 1)} \;\le\; 1 + \frac{3}{4Q}.
+\end{equation}
+Applying Theorem~\ref{thm:lifted-ag} with $q = 3$ gives
+\begin{equation}
+  \rpir(s, 5) \;\le\; Q m + 1
+  \;<\; \sqrt{6s}\left(1 + \frac{3}{4Q}\right) + 2Q + 1
+  \;<\; \sqrt{6s} + \left(\frac{3\sqrt{6}}{4} + 6\right) s^{1/4} + 1.
+\end{equation}
+The identity for $k = 6$ follows from~\eqref{eq:even-ext}.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\caption{Verified Full-Design Finite Instances of Theorem~\ref{thm:lifted-ag}}
+\label{tab:finite}
+\begin{tabular}{ccccccc}
+\toprule
+$q$ & Servers $k$ & $(d, m, \omega)$ & $s = s_{\max}$ & $r = q^d m + 1$ & $r/\sqrt{s}$ & Packing Bound \\
+\midrule
+$3$ & $5$ ($+1$: $6$)  & $(2, 1, 1)$  & $12$  & $10$  & $2.8868$ & $\sqrt{12} \approx 3.4641$ \\
+$3$ & $5$ ($+1$: $6$)  & $(2, 5, 4)$  & $300$ & $46$  & $2.6558$ & $\sqrt{12} \approx 3.4641$ \\
+$4$ & $6$              & $(2, 7, 2)$  & $980$ & $113$ & $3.6097$ & $\sqrt{12} \approx 3.4641$ \\
+$5$ & $7$ ($+1$: $8$)  & $(2, 5, 2)$  & $750$ & $126$ & $4.6009$ & $\sqrt{30} \approx 5.4772$ \\
+$5$ & $7$ ($+1$: $8$)  & $(1, 25, 7)$ & $625$ & $126$ & $5.0400$ & $\sqrt{30} \approx 5.4772$ \\
+$7$ & $9$ ($+1$: $10$) & $(1, 13, 4)$ & $169$ & $92$  & $7.0769$ & $\sqrt{56} \approx 7.4833$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:finite} displays concrete full-design finite instances verified end-to-end
+(random sub-designs with $s < s_{\max}$ were likewise verified; note that
+even at $s = 750$ for $k = 7$, the finite ratio $r/\sqrt{s} = 4.6009$ already lies well
+below the asymptotic packing constant $\sqrt{30} \approx 5.4772$). Note also that for even
+prime powers $q = 2^a \ge 4$, $k = q + 2$ is even and Theorem~\ref{thm:lifted-ag} yields the
+constant $\sqrt{(k-2)(k-3)}$ explicitly without invoking Steiner-system existence, whereas
+for odd prime powers $q \ge 3$ it strictly beats packing designs at both $k = q + 2$ and
+$k = q + 3$.
+
+We now prove that $\sqrt{q(q-1)}$ is unimprovable within the natural class of systematic
+codes that allocate at least $q$ single-parity recoveries to every bit—a class that includes
+Theorem~\ref{thm:lifted-ag} and all Property~$S_{q+2}$ codes of Lin and
+Rosnes~\cite{LinRosnes18}.
+
+\begin{theorem}[Sharp Restricted Converse for Single-Parity Recoveries]\label{thm:converse}
+Let $q \ge 2$ be an integer, and let $G = [I_s \mid P] \in \F_2^{s \times (s+r)}$ be a
+systematic binary generator matrix such that every information bit $i \in [s]$ admits $q$
+pairwise disjoint recovery sets (each disjoint from $\{i\}$) that each contain exactly one
+parity column of~$P$. Then
+\begin{equation}\label{eq:sp-converse}
+  \binom{r}{2} \;\ge\; \binom{q}{2} s, \qquad
+  r \;\ge\; \left\lceil \sqrt{q(q - 1)s + \tfrac{1}{4}} + \tfrac{1}{2} \right\rceil.
+\end{equation}
+In particular, for every prime power $q \ge 3$, letting $\rpir^{\mathrm{sp}}(s, q + 2)$
+denote the minimum redundancy over systematic $(q+2)$-PIR codes in which every bit admits its
+singleton recovery together with at least $q$ single-parity recoveries among its $q + 2$
+pairwise disjoint recovery sets,
+\begin{equation}
+  \lim_{s \to \infty} \frac{\rpir^{\mathrm{sp}}(s, q + 2)}{\sqrt{s}} \;=\; \sqrt{q(q - 1)}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Fix $i \in [s]$, and let $R_{i,1}, \dots, R_{i,q}$ be its $q$ pairwise disjoint single-parity
+recovery sets, using distinct parity columns $p_{j_1}, \dots, p_{j_q}$ of~$P$ and systematic
+subsets $S_{i,a} \subseteq [s] \setminus \{i\}$. Since $p_{j_a} + \sum_{\ell \in S_{i,a}}
+e_\ell = e_i$, we have $\supp(p_{j_a}) = \{i\} \sqcup S_{i,a}$ for each $a \in [q]$. Because
+the sets $S_{i,1}, \dots, S_{i,q}$ are pairwise disjoint, every unordered pair
+$\{j_a, j_b\} \in \binom{\{j_1, \dots, j_q\}}{2}$ satisfies
+\begin{equation}
+  \supp(p_{j_a}) \cap \supp(p_{j_b}) \;=\; \{i\}.
+\end{equation}
+Hence the unordered pair $\{j_a, j_b\}$ uniquely determines the bit~$i$. The $s$ families
+$\binom{\{j_1, \dots, j_q\}}{2}$ ($i \in [s]$) are therefore pairwise disjoint subsets of
+$\binom{[r]}{2}$, each of cardinality $\binom{q}{2}$. Counting unordered pairs gives
+$\binom{q}{2} s \le \binom{r}{2}$, i.e., $(r - 1/2)^2 \ge q(q-1)s + 1/4$,
+establishing~\eqref{eq:sp-converse}. Combining~\eqref{eq:sp-converse} with
+Theorem~\ref{thm:lifted-ag} determines the exact limit $\sqrt{q(q-1)}$.
+\end{IEEEproof}
+
+\section{Exterior-Square Kernel Structure and Shared-Sum Bounds}\label{sec:kernel}
+
+To go beyond the restricted converse of Theorem~\ref{thm:converse} and handle arbitrary
+(possibly non-systematic) binary $k$-PIR codes, we analyze the Rao--Vardy evaluation map
+$\mathcal{E} : \Lambda^2 \F_2^r \to \F_2^s$ defined in~\eqref{eq:eval-map}. Because three
+disjoint recoveries already place every basis vector $a_i$ in the image of~$\mathcal{E}$,
+rank--nullity gives
+\begin{equation}\label{eq:rank-nullity}
+  \binom{r}{2} \;=\; s + \dim \ker \mathcal{E}.
+\end{equation}
+For $k \ge 4$, additional disjoint recoveries produce distinct quadratic representations of
+the same basis vector $a_i$; their differences populate $\ker\mathcal{E}$ with canonical
+subspaces $K_i^{(k)}$ whose sum $\sum_{i=1}^s K_i^{(k)} \subseteq \ker\mathcal{E}$ governs
+any excess of $\rpir(s, k)$ above $\sqrt{2s}$.
+
+\begin{theorem}[Exact Exterior-Square Kernel Dimension for All $k \ge 4$]\label{thm:kernel-dim}
+Let $G \in \F_2^{s \times (s+r)}$ be any (possibly non-systematic) binary $k$-server PIR
+generator matrix with $k \ge 4$, normalized as $G' = A G = [I_s \mid P]$ with evaluation map
+$\mathcal{E} : \Lambda^2 \F_2^r \to \F_2^s$. Then $\mathcal{E}$ is surjective, and every
+information bit $i \in [s]$ determines a canonical subspace $K_i^{(k)} \subseteq
+\ker\mathcal{E}$ of exact dimension
+\begin{equation}\label{eq:kernel-dim}
+  \dim K_i^{(k)} \;=\; \binom{k - 1}{2} - 1 \;=\; \frac{k(k - 3)}{2}.
+\end{equation}
+Consequently, $\binom{r}{2} \ge s + \dim\!\left(\sum_{i=1}^s K_i^{(k)}\right)$, and in
+particular $\dim K_i^{(5)} = 5$ for every $5$-server PIR code.
+\end{theorem}
+
+\begin{IEEEproof}
+Fix $i \in [s]$ and $k$ pairwise disjoint minimal recovery sets $R_\alpha = S_\alpha \sqcup
+T_\alpha$ ($\alpha \in [k]$) satisfying $t_\alpha \cdot u = a_i + \mathbf{1}_{S_\alpha}$
+per~\eqref{eq:rv-rec}, where $t_\alpha = \mathbf{1}_{T_\alpha}$. At most one recovery has
+$T_\alpha = \varnothing$, since two empty parity parts would yield $a_i = \mathbf{1}_{S_\alpha}
+= \mathbf{1}_{S_\beta}$ with $S_\alpha \cap S_\beta = \varnothing$, contradicting $a_i \neq 0$.
+
+\emph{Surjectivity of $\mathcal{E}$:}
+Pick three recoveries with nonempty disjoint parity parts $T_1, T_2, T_3$. If some recovery
+$R_k$ has $T_k = \varnothing$, then $a_i = \mathbf{1}_{S_k}$ is disjoint from $S_1, S_2$, so
+$\mathcal{E}(t_1 \wedge t_2) = (a_i + \mathbf{1}_{S_1}) \circ (a_i + \mathbf{1}_{S_2}) = a_i$
+by~\eqref{eq:wedge-disjoint}. Otherwise, all $T_\alpha$ are nonempty; evaluating
+$\mathcal{E}(t_1 \wedge t_2 + t_1 \wedge t_3 + t_2 \wedge t_3)$ coordinatewise via
+\eqref{eq:wedge-disjoint} gives $3 a_i(\ell)^2 = a_i(\ell)$ for $\ell \notin S_1 \cup S_2
+\cup S_3$, and $(a_i(\ell)+1)a_i(\ell) + (a_i(\ell)+1)a_i(\ell) + a_i(\ell)^2 = a_i(\ell)$
+for $\ell \in S_1$ (and symmetrically for $S_2, S_3$). Thus $a_i \in \operatorname{im}
+(\mathcal{E})$ for all $i \in [s]$, so $\mathcal{E}$ is surjective.
+
+\emph{Exact dimension of $K_i^{(k)}$:}
+Because the nonempty parity parts are pairwise disjoint, their indicator vectors are linearly
+independent, so $\Lambda^2 V_i$ embeds faithfully into $\Lambda^2 \F_2^r$. We consider the
+two possible cases:
+\begin{itemize}
+  \item \emph{Case 1 ($T_k = \varnothing$, and $T_1, \dots, T_{k-1} \neq \varnothing$):}
+  Here $a_i = \mathbf{1}_{S_k}$ is disjoint from $S_1, \dots, S_{k-1}$. Let
+  $V_i := \spn\{t_1, \dots, t_{k-1}\}$, so $\Lambda^2 V_i$ has basis $\{t_\alpha \wedge
+  t_\beta : 1 \le \alpha < \beta \le k - 1\}$ of size $\binom{k-1}{2}$. For any three
+  distinct $\alpha, \beta, \gamma \in [k-1]$, the vectors $(t_\alpha + t_\beta) \cdot u =
+  \mathbf{1}_{S_\alpha \sqcup S_\beta}$ and $t_\gamma \cdot u = \mathbf{1}_{S_k \sqcup
+  S_\gamma}$ have disjoint supports, and $T_\alpha \cup T_\beta$ is disjoint from $T_\gamma$.
+  By~\eqref{eq:wedge-disjoint}, $(t_\alpha + t_\beta) \wedge t_\gamma \in \ker\mathcal{E}$.
+  Define $K_i^{(k)} := \spn\{(t_\alpha + t_\beta) \wedge t_\gamma : \alpha, \beta, \gamma \in
+  [k-1] \text{ distinct}\}$. Each generator $(t_\alpha \wedge t_\gamma) + (t_\beta \wedge
+  t_\gamma)$ has weight~$2$ in the basis of $\Lambda^2 V_i$, so $K_i^{(k)} \subseteq \ker\Phi$,
+  where $\Phi(\sum c_{\alpha\beta} t_\alpha \wedge t_\beta) := \sum c_{\alpha\beta} \in \F_2$.
+  Conversely, any two basis elements $t_\alpha \wedge t_\beta$ and $t_{\alpha'} \wedge
+  t_{\beta'}$ either share an index (their sum is a single generator) or are disjoint (which
+  arises for $k \ge 5$, in which case their sum equals $(t_\alpha \wedge t_\beta + t_\alpha
+  \wedge t_{\alpha'}) + (t_\alpha \wedge t_{\alpha'} + t_{\alpha'} \wedge t_{\beta'})$, a
+  sum of two generators).
+  Hence $K_i^{(k)} = \ker\Phi$, which has dimension $\binom{k-1}{2} - 1 = k(k-3)/2$.
+  (Moreover, $\mathcal{E}(t_1 \wedge t_2) = a_i \neq 0$, so $K_i^{(k)} = \ker\mathcal{E} \cap
+  \Lambda^2 V_i$.)
+
+  \item \emph{Case 2 ($T_1, \dots, T_k \neq \varnothing$):}
+  Let $V_i := \spn\{t_1, \dots, t_k\}$ and identify $\Lambda^2 V_i$ with the edge space
+  $\F_2^{E(K_k)}$ via $t_\alpha \wedge t_\beta \leftrightarrow \{\alpha, \beta\}$. For any
+  four distinct $\alpha, \beta, \gamma, \delta \in [k]$, $(t_\alpha + t_\beta) \cdot u =
+  \mathbf{1}_{S_\alpha \sqcup S_\beta}$ and $(t_\gamma + t_\delta) \cdot u =
+  \mathbf{1}_{S_\gamma \sqcup S_\delta}$ have disjoint supports, and $T_\alpha \cup T_\beta$
+  is disjoint from $T_\gamma \cup T_\delta$, so $(t_\alpha + t_\beta) \wedge (t_\gamma +
+  t_\delta) \in \ker\mathcal{E}$ by~\eqref{eq:wedge-disjoint}. Define $K_i^{(k)}$ as the
+  span of all such elements. Under the identification with $\F_2^{E(K_k)}$, each generator
+  $(t_\alpha + t_\beta) \wedge (t_\gamma + t_\delta)$ is the $4$-cycle $(\alpha, \gamma,
+  \beta, \delta, \alpha)$, which lies in the even-edge cycle space $\mathcal{Z}_{\mathrm{even}}
+  (K_k) := \{Z \in \mathcal{Z}(K_k) : |Z| \equiv 0 \pmod{2}\}$. The cycle space
+  $\mathcal{Z}(K_k)$ has dimension $\binom{k}{2} - (k - 1) = \binom{k-1}{2}$, with a
+  fundamental basis of triangles $\Delta_{\alpha\beta} := \{\{1, \alpha\}, \{1, \beta\},
+  \{\alpha, \beta\}\}$ for unordered pairs $\{\alpha, \beta\} \subseteq \{2, \dots, k\}$.
+  Since every $\Delta_{\alpha\beta}$ has odd size~$3$, $\mathcal{Z}_{\mathrm{even}}(K_k)$
+  has codimension~$1$ in $\mathcal{Z}(K_k)$, i.e., dimension $\binom{k-1}{2} - 1 = k(k-3)/2$,
+  and is spanned by all pairwise sums $\Delta_{\alpha\beta} + \Delta_{\alpha'\beta'}$. If
+  $\{\alpha, \beta\}$ and $\{\alpha', \beta'\}$ share a vertex (say $\beta = \alpha'$), then
+  $\Delta_{\alpha\beta} + \Delta_{\beta\beta'}$ is the $4$-cycle $(1, \alpha, \beta, \beta',
+  1) = (t_1 + t_\beta) \wedge (t_\alpha + t_{\beta'}) \in K_i^{(k)}$; if they are disjoint,
+  then $\Delta_{\alpha\beta} + \Delta_{\alpha'\beta'} = (\Delta_{\alpha\beta} +
+  \Delta_{\alpha\alpha'}) + (\Delta_{\alpha\alpha'} + \Delta_{\alpha'\beta'}) \in K_i^{(k)}$.
+  Hence $K_i^{(k)} = \mathcal{Z}_{\mathrm{even}}(K_k)$, of exact dimension $k(k-3)/2$.
+\end{itemize}
+\end{IEEEproof}
+
+For $k = 4$, every bit has $\dim K_i^{(4)} = 2$, and in the optimal $4$-server code
+(complete graph plus one global parity), every bit satisfies $t_1 + t_2 + t_3 + t_4 =
+\mathbf{1}$, collapsing $\sum_{i=1}^s K_i^{(4)}$ into the $(r-1)$-dimensional space
+$\mathbf{1} \wedge \F_2^r$—consistent with $\alpha_4 = \sqrt{2}$. For $k = 5$, by contrast,
+every bit $i \in [s]$ has four nonempty disjoint parity parts $T_{i,1}, \dots, T_{i,4}$
+whose sum $\tau_i := t_{i,1} + t_{i,2} + t_{i,3} + t_{i,4} \in \F_2^r$ satisfies
+$|\tau_i| \ge 4$ and $K_i^{(5)} \supseteq \tau_i \wedge \spn\{t_{i,1}+t_{i,2},\, t_{i,1}+
+t_{i,3}\}$. The next theorem rules out single-$\tau$ collapse at $k = 5$ and sharpens the
+multiplicity bound on bits sharing a common $\tau$ by extracting an induced $4$-PIR subcode.
+
+\begin{theorem}[Sharpened Shared-$\tau$ Bound via Induced $4$-PIR Subcode]\label{thm:shared-tau}
+In any (possibly non-systematic) binary $5$-server PIR code $G \in \F_2^{s \times (s+r)}$
+normalized as $G' = A G = [I_s \mid P]$, fix $\tau \in \F_2^r$ and let
+$I_\tau := \{i \in [s] : \tau_i = \tau\}$, where $\tau_i = t_{i,1} + t_{i,2} + t_{i,3} +
+t_{i,4}$ for four nonempty disjoint parity parts of bit~$i$. Suppose $I_\tau \neq \varnothing$,
+let $W := \supp(\tau \cdot u) \subseteq [s]$, and set $d_1 := \dim \spn\{a_i|_{W^c} : i \in
+I_\tau\}$. Then:
+\begin{enumerate}
+  \item If $d_1 = 0$, then $|I_\tau| \le r - |\tau| \le r - 4$.
+  \item If $d_1 \ge 1$, then the submatrix $M_\tau$ of $P$ on rows $W^c$ and columns
+  $\supp(\tau)$ admits a linear row-projection $B M_\tau \in \F_2^{d_1 \times |\tau|}$ that
+  forms a binary $4$-server PIR generator matrix of dimension $d_1$ and length $|\tau|$,
+  whence
+  \begin{equation}\label{eq:shared-tau}
+    |I_\tau| \;\le\; r - \rpir(d_1, 4)
+    \;\le\; r - \left\lceil \sqrt{2d_1 + \tfrac{1}{4}} + \tfrac{1}{2} \right\rceil - 1
+    \;\le\; r - 3.
+  \end{equation}
+\end{enumerate}
+In particular, $|I_\tau| \le r - 3$ unconditionally, so the vectors $\tau_i$ take at least
+$\lceil s/(r-3) \rceil$ distinct values whenever $r \ge 4$.
+\end{theorem}
+
+\begin{IEEEproof}
+For every $i \in I_\tau$, summing~\eqref{eq:rv-rec} over $\alpha \in \{1, 2, 3, 4\}$ yields
+$\tau \cdot u = 4 a_i + \mathbf{1}_{S_{i,1} \sqcup \dots \sqcup S_{i,4}} = \mathbf{1}_{W_i}$
+over $\F_2$, so $W_i := S_{i,1} \sqcup \dots \sqcup S_{i,4} = \supp(\tau \cdot u) = W$ is
+common to all $i \in I_\tau$. Moreover, for each $i \in I_\tau$, the fifth recovery
+$(S_{i,5}, T_{i,5})$ satisfies $S_{i,5} \cap W = \varnothing$ and $T_{i,5} \cap \supp(\tau)
+= \varnothing$, so $a_i|_W = (t_{i,5} \cdot u)|_W \in V_{\bar{\tau}}|_W$, where
+$V_{\bar{\tau}} := \{t \cdot u : \supp(t) \subseteq [r] \setminus \supp(\tau)\}$ has
+dimension at most $r - |\tau|$ (this also holds when $T_{i,5} = \varnothing$, where
+$a_i|_W = 0$).
+
+If $d_1 = 0$, then $a_i|_{W^c} = 0$ for all $i \in I_\tau$. Since $\{a_i : i \in I_\tau\}$
+is linearly independent, $a_i \mapsto a_i|_W$ is injective on $\spn\{a_i : i \in I_\tau\}$,
+so $|I_\tau| \le \dim(V_{\bar{\tau}}|_W) \le r - |\tau| \le r - 4$.
+
+If $d_1 \ge 1$, choose $J \subseteq I_\tau$ of cardinality $d_1$ such that
+$\{a_i|_{W^c} : i \in J\}$ is linearly independent in $\F_2^{W^c}$, and choose a linear map
+$B \in \F_2^{d_1 \times |W^c|}$ sending $a_i|_{W^c} \mapsto e_i$ for each $i \in J$. Let
+$M_\tau \in \F_2^{|W^c| \times |\tau|}$ be the submatrix of $P$ with rows $W^c$ and columns
+$\supp(\tau)$. For every $i \in J$ and every $\alpha \in \{1, 2, 3, 4\}$, since
+$S_{i,\alpha} \subseteq W$,~\eqref{eq:rv-rec} implies $(t_{i,\alpha} \cdot u)|_{W^c} =
+a_i|_{W^c}$; hence the columns of $B M_\tau$ indexed by $T_{i,\alpha} \subseteq \supp(\tau)$
+sum to $B(a_i|_{W^c}) = e_i$. Because $T_{i,1}, \dots, T_{i,4}$ are pairwise disjoint,
+$B M_\tau$ is a binary $4$-server PIR generator matrix of dimension $d_1$ and length
+$|\tau|$. Thus $|\tau| \ge \Npir(d_1, 4) = d_1 + \rpir(d_1, 4)$, so $d_1 \le |\tau| -
+\rpir(d_1, 4)$. Because $a \mapsto (a|_{W^c}, a|_W)$ is injective on $\F_2^s$ and maps
+$\{a_i : i \in I_\tau\}$ into $\spn\{a_i|_{W^c} : i \in I_\tau\} \times (V_{\bar{\tau}}|_W)$,
+we obtain
+\begin{equation}
+  |I_\tau| \;\le\; d_1 + \dim(V_{\bar{\tau}}|_W)
+  \;\le\; \big(|\tau| - \rpir(d_1, 4)\big) + (r - |\tau|)
+  \;=\; r - \rpir(d_1, 4).
+\end{equation}
+By Rao--Vardy~\cite{RaoVardy17} and~\eqref{eq:even-ext}, $\rpir(d_1, 4) = \rpir(d_1, 3) + 1
+= \lceil \sqrt{2d_1 + 1/4} + 1/2 \rceil + 1 \ge 3$ for all $d_1 \ge 1$, giving~\eqref{eq:shared-tau}.
+\end{IEEEproof}
+
+\begin{remark}[Calibration and Obstruction to Raising $\sqrt{2}$]\label{rem:kernel-obstruction}
+In the lifted ternary-line code of Theorem~\ref{thm:lifted-ag} ($q = 3$, $d = 2$, $m = 1$,
+$s = 12$, $r = 10$), direct rank computation confirms that each $K_i^{(5)}$ has dimension~$5$
+and $\dim(\sum_{i=1}^{12} K_i^{(5)}) = 33 = \binom{10}{2} - 12 = \dim\ker\mathcal{E}$: the
+per-bit subspaces span the \emph{entire} kernel. In general, however, knowing only that
+$\dim K_i^{(5)} = 5$ and that $\tau_i$ takes $\Omega(s/r)$ distinct values does not yet force
+$\dim(\sum_i K_i^{(5)}) = \Omega(s)$, because $\Omega(s/r)$ distinct vectors $\tau_i$ can
+still lie inside a subspace $U \le \F_2^r$ of dimension $O(\log r)$, confining the
+$2$-dimensional sub-blocks $\tau_i \wedge U_i \subseteq K_i^{(5)}$ (where $U_i :=
+\spn\{t_{i,1}+t_{i,2},\, t_{i,1}+t_{i,3}\}$) to $U \wedge \F_2^r$, whose dimension is at most
+$r \dim U = O(r \log r) = o(s)$ when $r = O(\sqrt{s})$. Overcoming this
+barrier requires coupling the subspaces $K_i^{(5)}$ with the row structure
+of~$P$ under~$\mathcal{E}$.
+\end{remark}
+
+\section{Structural Barriers for Star-Retaining Graph Extensions}\label{sec:barriers}
+
+The most natural path toward closing $[\sqrt{2}, \sqrt{6}]$ from above at $k = 5$ is to
+start from the optimal $3$-server complete-graph code ($s = \binom{N}{2}$ information bits on
+the edges of $K_N$, with $N$ vertex-star parities $p_v = \sum_{e \ni v} x_e$) and attempt to
+add $h = o(N)$ extra parities supplying the fourth and fifth recoveries while retaining the
+singleton and both endpoint-star recoveries. We establish three structural results governing
+this architecture: a quadratic-rank bound ruling out bounded $h$, a cyclomatic barrier
+blocking single-blue-parity extensions below $(3/\sqrt{2})\sqrt{s}$, and a sharp analysis of
+the per-vertex Hadamard factorization relaxation Problem~(P).
+
+\begin{proposition}[Max-Degree Quadratic-Rank Obstruction]\label{prop:max-deg}
+Let $G = (V, E)$ be a simple graph of maximum degree $\Delta$ whose edges carry the $s = |E|$
+systematic bits of a binary $5$-server PIR code storing all $|V|$ vertex-star parities and
+$h$ additional arbitrary binary linear parities. If every edge $uv \in E$ retains its
+singleton recovery $\{x_{uv}\}$ and both endpoint-star recoveries among its five recoveries,
+then $\binom{h}{2} \ge \Delta$.
+\end{proposition}
+
+\begin{IEEEproof}
+Fix a vertex $u \in V$ of degree $\Delta$ with neighborhood $N(u)$. For each $w \in N(u)$,
+let $z_w \in \F_2^h$ be the coefficient vector of $x_{uw}$ in the $h$ extra parities. For
+each $v \in N(u)$, Recoveries $1$--$3$ of $x_{uv}$ consume $x_{uv}$, $p_u$, $p_v$, and all
+systematic edges incident to $u$ or~$v$. Thus Recoveries $4$ and $5$ of $x_{uv}$ use disjoint
+subsets $A_v, B_v \subseteq [h]$ of extra parities, yielding linear forms $L_v(z) :=
+\mathbf{1}_{A_v} \cdot z$ and $M_v(z) := \mathbf{1}_{B_v} \cdot z$ with disjoint supports.
+No remaining vertex star $p_w$ ($w \notin \{u, v\}$) contains $x_{uv}$, so $L_v(z_v) =
+M_v(z_v) = 1$. For any $w \in N(u) \setminus \{v\}$, the sole available coordinate containing
+$x_{uw}$ besides extra parities is $p_w$, which can appear in at most one of Recoveries $4$
+and $5$; hence $L_v(z_w) M_v(z_w) = 0$. As $v$ varies over $N(u)$, the $\Delta$ homogeneous
+squarefree quadratic polynomials $L_v(z) M_v(z)$ evaluate on $\{z_w : w \in N(u)\}$ to the
+$\Delta$ standard basis vectors of $\F_2^\Delta$, forcing $\binom{h}{2} \ge \Delta$.
+\end{IEEEproof}
+
+For $G = K_N$, Proposition~\ref{prop:max-deg} yields $h = \Omega(\sqrt{N})$, ruling out
+$h = O(1)$ but still permitting $h = o(N)$. A natural structured strategy to achieve
+$h = o(N)$ is to partition the edges into $r_{\mathrm{blue}}$ sparse ``blue'' parities (such
+as forests or $C_4$-free subgraphs) used one at a time in Recovery~$4$, and then supply
+Recovery~$5$ via a subspace of $r_{\mathrm{red}}$ ``red'' parities plus vertex stars. The
+following theorem proves a universal cut-space obstruction for all such extensions.
+
+\begin{theorem}[Cyclomatic Barrier for Single-Blue-Parity Graph Extensions]\label{thm:cyclomatic}
+Let $G = (V, E)$ be a simple graph on $N = |V|$ vertices with $s = |E| \ge 1$ edges, stored
+with all $N$ vertex-star parities, $r_{\mathrm{blue}} \ge 1$ blue parities with supports
+$B_1, \dots, B_{r_{\mathrm{blue}}} \subseteq E$, and $r_{\mathrm{red}} \ge 0$ red parities
+spanning a subspace $\mathcal{H} \subseteq \F_2^E$ of dimension at most $r_{\mathrm{red}}$,
+for total redundancy $r = N + r_{\mathrm{blue}} + r_{\mathrm{red}}$. Suppose every edge
+$e \in E$ admits a $4$th recovery using a single blue parity $B_{j(e)}$ ($e \in B_{j(e)}$)
+and a $5$th recovery using a red parity combination $H_e \in \mathcal{H}$ plus vertex stars
+$S_5(e) \subseteq V$ such that the net red-plus-star function $H_e + \delta(S_5(e)) \in
+\F_2^E$ (where $\delta(S)$ denotes the cut indicator of~$S$) equals~$1$ at~$e$ and vanishes
+on $B_{j(e)} \setminus \{e\}$. Then
+\begin{equation}\label{eq:cyclomatic-red}
+  r_{\mathrm{red}} \;\ge\; \left\lceil \frac{s}{r_{\mathrm{blue}}} \right\rceil - (N - 1),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:cyclomatic-total}
+  r \;\ge\; \min_{b \ge 1} \max\!\left\{\left\lceil \sqrt{2s + \tfrac{1}{4}} + \tfrac{1}{2}
+  \right\rceil + b,\;\; b + \left\lceil \frac{s}{b} \right\rceil + 1 \right\}
+  \;>\; \frac{3}{\sqrt{2}} \sqrt{s}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Partition $E = \bigsqcup_{j=1}^{r_{\mathrm{blue}}} E_j$, where $E_j := \{e \in E : j(e) = j\}
+\subseteq B_j$. By pigeonhole, some index $j^* \in [r_{\mathrm{blue}}]$ satisfies
+$|E_{j^*}| \ge \lceil s / r_{\mathrm{blue}} \rceil$. For each $e \in E_{j^*}$, since
+$E_{j^*} \subseteq B_{j^*}$, the restriction $(H_e + \delta(S_5(e)))|_{E_{j^*}}$ equals the
+unit vector $\mathbf{1}_e \in \F_2^{E_{j^*}}$. Because $\delta(S_5(e))|_{E_{j^*}}$ belongs
+to the cut space $\Cut(V, E_{j^*})$ of the graph $(V, E_{j^*})$, whose dimension is at most
+$N - 1$, we have $\F_2^{E_{j^*}} = \spn\{H_e|_{E_{j^*}} : e \in E_{j^*}\} + \Cut(V, E_{j^*})$.
+Hence
+\begin{equation}
+  r_{\mathrm{red}} \;\ge\; \dim \mathcal{H} \;\ge\; \dim \spn\{H_e|_{E_{j^*}} : e \in E_{j^*}\}
+  \;\ge\; |E_{j^*}| - (N - 1) \;\ge\; \left\lceil \frac{s}{r_{\mathrm{blue}}} \right\rceil - N + 1,
+\end{equation}
+proving~\eqref{eq:cyclomatic-red}. Adding $N + r_{\mathrm{blue}}$ gives $r \ge r_{\mathrm{blue}}
++ \lceil s / r_{\mathrm{blue}} \rceil + 1$. On the other hand, since $G$ is simple,
+$s \le \binom{N}{2}$ implies $N \ge \lceil \sqrt{2s + 1/4} + 1/2 \rceil > \sqrt{2s}$, and
+$r_{\mathrm{red}} \ge 0$ gives $r \ge N + r_{\mathrm{blue}}$. Setting $r_{\mathrm{blue}} =
+\alpha \sqrt{s}$ ($\alpha > 0$): if $\alpha \ge 1/\sqrt{2}$, then $r \ge N + \alpha\sqrt{s}
+> (\sqrt{2} + 1/\sqrt{2})\sqrt{s} = (3/\sqrt{2})\sqrt{s}$; if $0 < \alpha < 1/\sqrt{2}$,
+then since $\alpha + 1/\alpha$ is strictly decreasing on $(0, 1]$,
+$r \ge (\alpha + 1/\alpha)\sqrt{s} + 1 > (1/\sqrt{2} + \sqrt{2})\sqrt{s} =
+(3/\sqrt{2})\sqrt{s}$.
+\end{IEEEproof}
+
+Intuitively, Theorem~\ref{thm:cyclomatic} says that using sparse forests ($|E_{j^*}| \le N - 1$)
+forces $r_{\mathrm{blue}} \ge s/(N-1) \gtrsim \sqrt{s/2}$, while packing more than $N - 1$
+edges into a blue parity forces the red space to pay its entire cyclomatic excess
+$|E_{j^*}| - (N - 1)$; either way, the constant $3/\sqrt{2} \approx 2.1213$ cannot be beaten
+within this framework.
+
+Finally, dropping the single-blue-parity restriction and studying arbitrary star-retaining
+extensions of $K_m$ leads to a clean combinatorial factorization problem.
+
+\begin{definition}[Problem~(P)]\label{def:problem-p}
+For an integer $n \ge 2$, let $h_P(n)$ be the least integer $h \ge 1$ for which there exist
+edge points $x_e \in \F_2^h$ ($e \in E(K_n)$) and, for every vertex $y \in [n]$, two vectors
+$\lambda_y, \mu_y \in \F_2^h$ with $\supp(\lambda_y) \cap \supp(\mu_y) = \varnothing$ such
+that
+\begin{equation}\label{eq:problem-p}
+  (\lambda_y \cdot x_e)(\mu_y \cdot x_e) \;=\; \ind{y \in e}
+  \qquad \forall y \in [n],\; e \in E(K_n).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Star-Core Reduction and Bounds for Problem~(P)]\label{thm:problem-p}
+Let $m \ge 3$ and $n := m - 1$.
+\begin{enumerate}
+  \item \emph{(Reduction)} If the edges of $K_m$ admit a systematic $5$-server PIR code
+  storing the $m$ vertex-star parities plus $h$ arbitrary extra parities such that every edge
+  retains its singleton and two endpoint-star recoveries, then $h \ge h_P(n)$.
+  \item \emph{(Two-sided bounds)} For every $n \ge 2$,
+  \begin{equation}\label{eq:hp-bounds}
+    \max\!\left\{\left\lceil \frac{1 + \sqrt{8n - 7}}{2} \right\rceil,\;
+    \lceil \log_2(n - 1) \rceil + 2\right\}
+    \;\le\; h_P(n) \;\le\; 4\lceil \sqrt{n} \rceil.
+  \end{equation}
+  In particular, $h_P(n) = \Theta(\sqrt{n})$, and the exact small values are
+  $h_P(2) = 2$, $h_P(3) = 3$, $h_P(4) = 4$, $h_P(5) = 4$, and $h_P(6) = 5$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{1) Reduction:} Fix a vertex $u \in V(K_m)$ and set $V' := V(K_m) \setminus \{u\}$
+($|V'| = n$). Let $z_1, \dots, z_h : E(K_m) \to \F_2$ be the edge-coefficient functions of
+the $h$ extra parities. For each edge $ww' \in E(K_{V'})$, define the triangle-sum vector
+$x_{ww'} \in \F_2^h$ by $(x_{ww'})_j := z_j(uw) + z_j(ww') + z_j(uw')$. Fix any $v \in V'$.
+For target edge $uv$, Recoveries $4$ and $5$ use disjoint extra-parity subsets $A_v, B_v
+\subseteq [h]$, disjoint star subsets $P_4, P_5 \subseteq V' \setminus \{v\}$, and disjoint
+edge subsets $E_4, E_5 \subseteq E(K_{V' \setminus \{v\}})$. Let $\varphi_4 := \sum_{j \in
+A_v} z_j$. Equating coefficients in $\varphi_4 + \sum_{w \in P_4} p_w + \sum_{e \in E_4} x_e
+= x_{uv}$ yields: (i)~$\varphi_4(uv) = 1$; (ii)~$\varphi_4(uw) = \varphi_4(vw) =
+\ind{w \in P_4}$ for all $w \in V' \setminus \{v\}$; and (iii)~$\ind{ww' \in E_4} =
+\varphi_4(ww') + \varphi_4(uw) + \varphi_4(uw') = \mathbf{1}_{A_v} \cdot x_{ww'}$ for all
+$ww' \in E(K_{V' \setminus \{v\}})$. Setting $\lambda_v := \mathbf{1}_{A_v}$ and $\mu_v :=
+\mathbf{1}_{B_v}$ (disjoint supports), every incident edge $vw \in E(K_{V'})$ satisfies
+$\lambda_v \cdot x_{vw} = \varphi_4(uv) + \varphi_4(vw) + \varphi_4(uw) = 1 + 0 = 1$ (and
+identically $\mu_v \cdot x_{vw} = 1$), while every non-incident edge $ww' \in E(K_{V'})$
+satisfies $(\lambda_v \cdot x_{ww'})(\mu_v \cdot x_{ww'}) = \ind{ww' \in E_4}\ind{ww' \in
+E_5} = 0$. This solves Problem~(P) on $K_n$ in dimension~$h$.
+
+\emph{2) Lower bounds:} Let $(x_e, \lambda_y, \mu_y)$ solve Problem~(P) on $K_n$ ($n \ge 2$)
+in dimension~$h$.
+\begin{itemize}
+  \item \emph{Quadratic-rank bound:} Over $\F_2$, the $n$ vertex-incidence vectors
+  $v_y := (\ind{y \in e})_{e \in E(K_n)}$ satisfy the sole linear relation $\sum_{y=1}^n v_y
+  = 0$ (as any subset $S \subsetneq [n]$ with $S \neq \varnothing$ contains a vertex $a \in S$
+  and $b \notin S$, giving $|S \cap \{a, b\}| = 1$), so $\dim \spn\{v_1, \dots, v_n\} = n - 1$.
+  Since $\supp(\lambda_y) \cap \supp(\mu_y) = \varnothing$, each $v_y$ is the evaluation on
+  $\{x_e\}$ of a homogeneous squarefree quadratic polynomial $(\lambda_y \cdot x)(\mu_y \cdot
+  x)$ in $h$ variables; hence $\binom{h}{2} \ge n - 1$, giving $h \ge \lceil (1 +
+  \sqrt{8n - 7})/2 \rceil$.
+  \item \emph{Affine-subspace bound:} Distinct edges $e \neq e'$ of $K_n$ have distinct
+  incidence vectors $(\ind{y \in e})_{y \in [n]}$, hence distinct nonzero points $x_e \neq
+  x_{e'} \in \F_2^h$. Fix any vertex $y \in [n]$; since $n \ge 2$, $y$ has $n - 1 \ge 1$
+  incident edges, so $\lambda_y \neq 0$ and $\mu_y \neq 0$. Because $\supp(\lambda_y) \cap
+  \supp(\mu_y) = \varnothing$, the vectors $\lambda_y$ and $\mu_y$ are linearly independent,
+  so $\{x \in \F_2^h : \lambda_y \cdot x = 1,\; \mu_y \cdot x = 1\}$ is an affine subspace of
+  codimension~$2$ and cardinality $2^{h-2}$. Containing all $n - 1$ distinct points
+  $\{x_e : e \ni y\}$ forces $n - 1 \le 2^{h-2}$, i.e., $h \ge \lceil \log_2(n - 1) \rceil
+  + 2$.
+\end{itemize}
+
+\emph{3) Upper bound $h_P(n) \le 4\lceil \sqrt{n} \rceil$:}
+Set $\ell := \lceil \sqrt{n} \rceil$ and map the $n$ vertices injectively to cells
+$(r_y, c_y) \in [\ell] \times [\ell]$. Partition $4\ell$ coordinates into four blocks of
+length $\ell$: $(a_r)_{r=1}^\ell$, $(b_c)_{c=1}^\ell$, $(a'_r)_{r=1}^\ell$,
+$(b'_c)_{c=1}^\ell$. For each vertex $y = (r_y, c_y)$, define $\lambda_y$ as the indicator
+of $\{a_{r_y}, b_{c_y}\}$ and $\mu_y$ as the indicator of $\{a'_{r_y}, b'_{c_y}\}$ (disjoint
+supports). Writing $\rho(r) := (a_r, a'_r) \in \F_2^2$ and $\gamma(c) := (b_c + 1, b'_c + 1)
+\in \F_2^2$, we have $(\lambda_y \cdot x)(\mu_y \cdot x) = 1 \iff \rho(r_y) = \gamma(c_y)$.
+For any edge $e = \{u, v\}$ with cells $(r_1, c_1) \neq (r_2, c_2)$, assign colors
+$\rho(r) = 10$ to unused rows and $\gamma(c) = 11$ to unused columns, and set:
+(i)~$\rho(r_1) = \gamma(c_1) = 00$, $\rho(r_2) = \gamma(c_2) = 01$ when $r_1 \neq r_2$ and
+$c_1 \neq c_2$; (ii)~$\rho(r_1) = \gamma(c_1) = \gamma(c_2) = 00$ when $r_1 = r_2$; and
+(iii)~$\gamma(c_1) = \rho(r_1) = \rho(r_2) = 00$ when $c_1 = c_2$. In every case
+$\rho(r) = \gamma(c)$ holds precisely at $(r_1, c_1)$ and $(r_2, c_2)$, yielding
+$h_P(n) \le 4\ell$.
+
+\emph{4) Exact small values:} Evaluating the lower bound~\eqref{eq:hp-bounds} at $n = 2, 3,
+4, 5, 6$ gives $2, 3, 4, 4, 5$ respectively (with the affine-subspace bound strictly beating
+the quadratic-rank bound at $n \in \{4, 6, 7, 10, 11\}$). Matching explicit witnesses for
+$n \in \{2, 3, 4, 5, 6\}$ are given in Appendix~\ref{app:witnesses}.
+\end{IEEEproof}
+
+\begin{remark}[Local Feasibility vs.\ Global Coupling]\label{rem:problem-p-gap}
+Theorem~\ref{thm:problem-p} reveals a sharp distinction: at the per-vertex level,
+$h_P(n) = \Theta(\sqrt{n})$ is sublinear, so Problem~(P) alone does not preclude
+$h = o(N)$ extra parities on $K_N$. However, the grid construction assigns independent edge
+vectors $x_{ww'}$ for a fixed vertex~$u$ and does not simultaneously realize them as global
+triangle sums $z_j(uw) + z_j(ww') + z_j(uw')$ across all $u \in V(K_N)$ at once. Closing
+this local-to-global gap is the central open question for star-retaining graph extensions.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+We introduced a universal lifted affine-geometry family of binary $(q+2)$- and $(q+3)$-server
+PIR codes achieving $\limsup_{s \to \infty} \rpir(s, k)/\sqrt{s} \le \sqrt{q(q-1)}$ for every
+odd prime power $q \ge 3$, proved that this constant is sharp among systematic codes with at
+least $q$ single-parity recoveries per bit, and established structural results on the
+exterior-square kernel, shared parity sums, and star-retaining graph extensions. Three
+natural open problems stand out:
+\begin{enumerate}
+  \item \emph{Determining $\alpha_5$:} Does $\alpha_5 = \lim_{s \to \infty} \rpir(s, 5)/
+  \sqrt{s}$ exist, and what is its exact value inside $[\sqrt{2}, \sqrt{6}]$?
+  \item \emph{Breaking the single-parity barrier:} Can an explicit family of binary $5$-PIR
+  codes using genuine multi-parity recoveries achieve $\limsup \rpir(s, 5)/\sqrt{s} < \sqrt{6}$
+  (or beat $\sqrt{q(q-1)}$ for any prime power $q \ge 3$)?
+  \item \emph{Unconditional lower bounds above $\sqrt{2}$:} Can the $5$-dimensional kernel
+  subspaces $K_i^{(5)}$ of Theorem~\ref{thm:kernel-dim} and the induced $4$-PIR subcode
+  bound of Theorem~\ref{thm:shared-tau} be combined with the structure of the evaluation map
+  $\mathcal{E}$ to prove $\liminf_{s \to \infty} \rpir(s, 5)/\sqrt{s} > \sqrt{2}$?
+\end{enumerate}
+
+\appendices
+
+\section{Elementary Number-Theoretic Lemmas for Theorem~\ref{thm:lifted-ag}}\label{app:nt}
+
+\begin{lemma}[Primes $\equiv 1 \pmod{q-1}$ and CRT Lift]\label{lem:crt-omega}
+Let $q \ge 3$ be an integer.
+\begin{enumerate}
+  \item There exist infinitely many primes $p \equiv 1 \pmod{q - 1}$ (in particular, at least
+  two distinct primes $p_1, p_2 \equiv 1 \pmod{q - 1}$).
+  \item For every integer $m > 1$ all of whose prime factors satisfy $p \equiv 1 \pmod{q-1}$,
+  there exists $\omega \in (\Z/m\Z)^\times$ of exact order $q - 1$ such that $\omega^r - 1
+  \in (\Z/m\Z)^\times$ for every $1 \le r \le q - 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Set $N := q - 1 \ge 2$, and let $\Phi_N(X) \in \Z[X]$ be the $N$-th cyclotomic polynomial.
+For any integer $t \ge 1$, $|\Phi_N(t N)| = \prod_{\gcd(a, N)=1} |t N - e^{2\pi i a/N}| \ge
+(t N - 1)^{\varphi(N)} \ge 1$, and for $t N \ge 3$ we have $|\Phi_N(t N)| \ge 2$. Let $p$ be
+any prime dividing $\Phi_N(t N)$. Since $\Phi_N(X) \mid X^N - 1$, we have $(t N)^N \equiv 1
+\pmod{p}$, so $p \nmid t N$ (in particular, $p \nmid N$ and $p \nmid t$). Let $d$ be the
+multiplicative order of $t N$ modulo~$p$; then $d \mid N$. If $d < N$, then $\Phi_N(X)(X^d - 1) \mid (X^N - 1)$ in $\Z[X]$, so $t N$ is a repeated root
+of $X^N - 1$ modulo~$p$, contradicting that the derivative $N X^{N-1}$ is nonzero at $t N$
+modulo~$p$ (as $p \nmid N$ and $p \nmid t N$). Thus $d = N$, which forces $N \mid (p - 1)$ by Fermat's little theorem. Given any finite set
+of primes $p_1, \dots, p_k \equiv 1 \pmod{N}$ (possibly empty), setting $t := 2 \prod_{i=1}^k
+p_i$ satisfies $t N \ge 4 \ge 3$ and therefore yields a prime divisor $p \mid \Phi_N(t N)$
+with $p \equiv 1 \pmod{N}$ and $p \nmid t$, hence $p \notin \{p_1, \dots, p_k\}$. Consequently
+infinitely many primes $p \equiv 1 \pmod{q - 1}$ exist, and in particular at least two
+distinct such primes.
+
+2) Write the prime factorization $m = \prod_{i=1}^t p_i^{e_i}$ with $e_i \ge 1$ and
+$p_i \equiv 1 \pmod{q - 1}$. Since $q - 1 \ge 2$, we have $p_i \ge q \ge 3$, so every $p_i$
+is an odd prime. Hence $(\Z/p_i^{e_i}\Z)^\times$ is cyclic of order $p_i^{e_i - 1}(p_i - 1)$,
+which is divisible by $q - 1$; pick $\omega_i \in (\Z/p_i^{e_i}\Z)^\times$ of exact order
+$q - 1$. The reduction map $\pi_i : (\Z/p_i^{e_i}\Z)^\times \to \F_{p_i}^\times$ has kernel
+of order $p_i^{e_i - 1}$, which is coprime to $q - 1$ (since $p_i \equiv 1 \pmod{q - 1}$),
+so $\pi_i(\omega_i)$ also has exact order $q - 1$ in $\F_{p_i}^\times$. Thus $\omega_i^r - 1
+\not\equiv 0 \pmod{p_i}$ for all $1 \le r \le q - 2$. By the Chinese Remainder Theorem, there
+exists $\omega \in (\Z/m\Z)^\times$ with $\omega \equiv \omega_i \pmod{p_i^{e_i}}$ for every
+$i \in [t]$. Then $\omega^{q-1} \equiv 1 \pmod{m}$ and $\gcd(\omega^r - 1, m) = 1$ for every
+$1 \le r \le q - 2$.
+\end{IEEEproof}
+
+\begin{lemma}[Elementary Two-Prime Density]\label{lem:kronecker}
+Let $p_1, p_2$ be distinct primes and let $\eta > 0$. There exists $x_0 = x_0(p_1, p_2, \eta)
+> 0$ such that for every real $x \ge x_0$, there exist integers $a, b \ge 0$ satisfying
+\begin{equation}
+  x \;\le\; p_1^a p_2^b \;\le\; (1 + \eta) x.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Put $\theta := \log p_1 / \log p_2$; unique prime factorization implies $\theta \notin \Q$.
+Choose $\delta \in (0, 1)$ with $p_2^\delta \le 1 + \eta$, and set $K := \lceil 1/\delta
+\rceil$. Partition $[0, 1)$ into $K$ half-open intervals of length $1/K \le \delta$. By the
+pigeonhole principle, among the $K + 1$ fractional parts $\{k \theta\}$ ($0 \le k \le K$),
+two distinct indices $0 \le k_1 < k_2 \le K$ fall into the same subinterval. Setting
+$h := k_2 - k_1 \in [K]$ and $\gamma := (h \theta) \bmod 1 \in (0, 1)$, we have $\gamma \neq
+0$ (since $\theta \notin \Q$) and $\alpha := \min(\gamma, 1 - \gamma) \in (0, \delta)$. Put
+$L := \lceil 1/\alpha \rceil$. Since the points $\{j h \theta \bmod 1 : 0 \le j \le L\}$ step
+around the circle $\R/\Z$ by arc length $\alpha < \delta$ over a total span $L \alpha \ge 1$,
+every arc of length $\delta$ on $\R/\Z$ contains at least one such point. Setting $M := L h$
+and $x_0 := p_1^M$, let $x \ge x_0$ and put $y := \log_{p_2} x \ge M \theta$. There exists an
+integer $a \in \{0, \dots, M\}$ such that $r_a := (a \theta - y) \bmod 1 \in [0, \delta]$.
+Then $b := y + r_a - a \theta$ is an integer, and $b = (y - a\theta) + r_a \ge (M - a)\theta
+\ge 0$. Hence $m := p_1^a p_2^b = p_2^{a\theta + b} = p_2^{y + r_a} = x p_2^{r_a}$ satisfies
+$x \le m \le x p_2^\delta \le (1 + \eta) x$.
+\end{IEEEproof}
+
+\section{Explicit Small-Dimension Witnesses for Problem~(P)}\label{app:witnesses}
+
+We record explicit SAT-free witnesses matching the lower bound~\eqref{eq:hp-bounds} of
+Theorem~\ref{thm:problem-p} for $n \in \{2, 3, 4, 5, 6\}$ (vectors are written as binary
+strings over $\F_2^h$):
+\begin{itemize}
+  \item $n = 2, h = 2$: $\lambda = (10, 10)$, $\mu = (01, 01)$, $x_{12} = 11$.
+  \item $n = 3, h = 3$: $\lambda = (100, 010, 001)$, $\mu = (011, 101, 110)$, with
+  $x_{12} = 110$, $x_{13} = 101$, $x_{23} = 011$.
+  \item $n = 4, h = 4$: $\lambda_y = e_y$, $\mu_y = \mathbf{1} + e_y$, and $x_{uv} = e_u +
+  e_v$ for all $1 \le u < v \le 4$.
+  \item $n = 5, h = 4$:
+  \begin{align*}
+    (\lambda_1, \dots, \lambda_5) &= (0110,\, 0011,\, 0010,\, 0101,\, 0100), \\
+    (\mu_1, \dots, \mu_5) &= (0001,\, 1100,\, 1001,\, 1000,\, 1010),
+  \end{align*}
+  with the $10$ distinct edge points
+  $x_{12} = 0101$, $x_{13} = 0011$, $x_{14} = 1011$, $x_{15} = 1101$, $x_{23} = 1010$,
+  $x_{24} = 1001$, $x_{25} = 0110$, $x_{34} = 1110$, $x_{35} = 0111$, $x_{45} = 1100$.
+  \item $n = 6, h = 5$:
+  \begin{align*}
+    (\lambda_1, \dots, \lambda_6) &= (00110,\, 00011,\, 00010,\, 00101,\, 10100,\, 01010), \\
+    (\mu_1, \dots, \mu_6) &= (00001,\, 01100,\, 01001,\, 01000,\, 01010,\, 10000),
+  \end{align*}
+  with the $15$ distinct edge points
+  $x_{12} = 00101$, $x_{13} = 00011$, $x_{14} = 01011$, $x_{15} = 01101$, $x_{16} = 11101$,
+  $x_{23} = 01010$, $x_{24} = 01001$, $x_{25} = 00110$, $x_{26} = 10110$, $x_{34} = 01110$,
+  $x_{35} = 00111$, $x_{36} = 10111$, $x_{45} = 01100$, $x_{46} = 11100$, $x_{56} = 10010$.
+\end{itemize}
+Direct coordinatewise evaluation confirms $\supp(\lambda_y) \cap \supp(\mu_y) = \varnothing$
+and $(\lambda_y \cdot x_e)(\mu_y \cdot x_e) = \ind{y \in e}$ for every pair $(y, e)$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. Finite constructions, exact
+$\F_2$-rank identities, and small-dimension witnesses were verified computationally;
+machine-checked Lean~4 formalization of the main theorems is currently in progress, and no
+separate human review was performed. The research of G\"okhan Mergen was conducted in his
+personal capacity and outside the scope of his employment with Alphabet Inc. The views
+expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
