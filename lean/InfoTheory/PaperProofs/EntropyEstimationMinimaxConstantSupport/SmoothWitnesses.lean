@@ -1793,16 +1793,16 @@ private theorem planarWitnessSchwartzFourierInv_eval (S : 𝓢(ℂ,ℂ)) (z : �
   exact Real.fourierInv_eq_fourier_neg (S : ℂ → ℂ) z
 
 set_option maxHeartbeats 700000 in
-/-- A rotation-invariant smooth compact Fourier spectrum of a signed planar
-measure determines a real radial Schwartz density. -/
-theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
-    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
-    (hSmooth : ContDiff ℝ ∞ (planarWitnessFourier σ)) (hSupport : HasCompactSupport (planarWitnessFourier σ)) :
-    ∃ g : 𝓢(ℂ,ℝ), σ = (volume : Measure ℂ).withDensityᵥ g ∧
+/-- A real radial smooth compactly supported spectrum is the Fourier transform
+of a signed real radial Schwartz density. -/
+theorem exists_planarWitnessFourier_schwartz_density (F : ℂ → ℂ)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → F (u*ξ) = F ξ) (hReal : ∀ ξ, star (F ξ) = F ξ)
+    (hSmooth : ContDiff ℝ ∞ F) (hSupport : HasCompactSupport F) :
+    ∃ g : 𝓢(ℂ,ℝ), planarWitnessFourier ((volume : Measure ℂ).withDensityᵥ g) = F ∧
       ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z := by
   let c := 2*Real.pi
   have hc : 0 < c := by unfold c; positivity
-  let f (ξ : ℂ) := planarWitnessFourier σ (c • ξ)
+  let f (ξ : ℂ) := F (c • ξ)
   have hfs : HasCompactSupport f := hSupport.comp_homeomorph (Homeomorph.smulOfNeZero c hc.ne')
   have hfd : ContDiff ℝ ∞ f := hSmooth.comp (by fun_prop)
   let S := hfs.toSchwartzMap hfd
@@ -1811,12 +1811,7 @@ theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
     simp only [hS, f, ← mul_smul_comm, hR u _ hu]
   have hSE (ξ : ℂ) : S (-ξ) = S ξ := by
     simpa only [neg_one_mul] using hSR (-1) ξ (by norm_num)
-  have hSReal (ξ : ℂ) : star (S ξ) = S ξ := by
-    calc
-      star (S ξ) = S (-ξ) := by
-        change star (planarWitnessFourier σ (c • ξ)) = planarWitnessFourier σ (c • -ξ)
-        rw [smul_neg, planarWitnessFourier_neg]
-      _ = S ξ := hSE ξ
+  have hSReal (ξ : ℂ) : star (S ξ) = S ξ := hReal (c • ξ)
   let G : 𝓢(ℂ,ℂ) := 𝓕⁻ S
   have hG (z : ℂ) : G z = (𝓕 S : 𝓢(ℂ,ℂ)) (-z) :=
     planarWitnessSchwartzFourierInv_eval S z
@@ -1827,15 +1822,15 @@ theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
     · rw [Complex.ofReal_re, hg]
     · rw [Complex.ofReal_im, hG, planarWitnessSchwartzFourier_real S hSE hSReal]
   refine ⟨g, ?_, ?_⟩
-  · apply planarWitnessFourier_injective
-    funext ξ
+  · funext ξ
+    symm
     let w : ℂ := c⁻¹ • ξ
     have hw : c • w = ξ := by unfold w; rw [smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
     have hfour : (𝓕 G : 𝓢(ℂ,ℂ)) = S :=
       (FourierTransform.fourier_fourierInv_eq (E := 𝓢(ℂ,ℂ)) S)
-    have he : (𝓕 G : 𝓢(ℂ,ℂ)) w = planarWitnessFourier σ ξ := by
+    have he : (𝓕 G : 𝓢(ℂ,ℂ)) w = F ξ := by
       rw [hfour, hS]
-      change planarWitnessFourier σ (c • w) = _
+      change F (c • w) = _
       rw [hw]
     have hvol : (𝓕 G : 𝓢(ℂ,ℂ)) w = ∫ z, radialWitnessFourierPhase ξ z * G z := by
       rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
@@ -1850,6 +1845,20 @@ theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
       rw [Complex.real_smul, hGReal, mul_comm]
   · intro u z hu
     simp only [hg, hG, ← mul_neg, planarWitnessSchwartzFourier_rotate S hSR u (-z) hu]
+
+/-- A rotation-invariant smooth compact Fourier spectrum of a signed planar
+measure determines a real radial Schwartz density. -/
+theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+    (hSmooth : ContDiff ℝ ∞ (planarWitnessFourier σ)) (hSupport : HasCompactSupport (planarWitnessFourier σ)) :
+    ∃ g : 𝓢(ℂ,ℝ), σ = (volume : Measure ℂ).withDensityᵥ g ∧
+      ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z := by
+  have hReal (ξ : ℂ) : star (planarWitnessFourier σ ξ) = planarWitnessFourier σ ξ := by
+    rw [← planarWitnessFourier_neg]
+    simpa only [neg_one_mul] using hR (-1) ξ (by norm_num)
+  obtain ⟨g, hg, hRg⟩ :=
+    exists_planarWitnessFourier_schwartz_density (planarWitnessFourier σ) hR hReal hSmooth hSupport
+  exact ⟨g, planarWitnessFourier_injective hg.symm, hRg⟩
 
 /-- Lebesgue measure on the nonnegative entropy variable. -/
 noncomputable def smoothWitnessHalfLineVolume : Measure ℝ≥0 :=
@@ -2333,7 +2342,9 @@ private theorem radialWitnessLift_integrable_secondMoment (σ : SignedMeasure �
   change 4*(‖z‖^2/4) = ‖z‖^2
   ring
 
-private theorem planarWitnessRadialDensity_projection_moments (g : 𝓢(ℂ,ℝ)) (m : ℕ) :
+/-- The projection of a planar Schwartz density has every integer moment
+with respect to its Jordan variation. -/
+theorem planarWitnessRadialDensity_projection_moments (g : 𝓢(ℂ,ℝ)) (m : ℕ) :
     Integrable (fun y : ℝ≥0 => (y : ℝ)^m)
       (SignedMeasure.totalVariation (((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection)) := by
   let S : SignedMeasure ℂ := (volume : Measure ℂ).withDensityᵥ g
@@ -2654,7 +2665,8 @@ run_cmd do
       ``planarWitnessBandKernel, ``planarWitnessBandKernel_secondMoment, ``planarWitnessBandKernel_centered,
       ``planarWitnessBandKernel_fourier_zero,
       ``planarWitnessFourier_injective, ``planarWitnessScaleKernel_fourier,
-      ``planarWitnessBandKernel_scaled_fourier_zero, ``planarWitnessFourier_schwartz_density, ``smoothWitnessHalfLineVolume,
+      ``planarWitnessBandKernel_scaled_fourier_zero, ``planarWitnessFourier_schwartz_density, ``exists_planarWitnessFourier_schwartz_density,
+      ``planarWitnessRadialDensity_projection_moments, ``smoothWitnessHalfLineVolume,
       ``radialWitnessProjection_map_volume, ``planarWitness_radialDensity_project,
       ``planarWitnessFrequencyBump_taper_fourier_radial, ``planarWitnessBandKernel_fourier_radial,
       ``planarWitnessBandKernel_fourier_contDiff, ``planarWitness_radialDensity_project_fourier,

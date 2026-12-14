@@ -19,7 +19,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreDi
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
-import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SmoothWitnesses
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PositiveSpectrum
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1261,6 +1261,12 @@ theorem witness_poissonMixture_discrepancy (σ : SignedMeasure ℝ≥0)
           ordinaryLaguerre k (L*t) :=
   mixedPoissonMass_discrepancy σ common hL hb hbB hgap k
 
+private theorem witnessVariation_real_unit_iff (σ : SignedMeasure ℝ≥0) :
+    σ.totalVariation.real Set.univ ≤ 1 ↔ witnessVariation σ Set.univ ≤ 1 := by
+  rw [measureReal_def, ← ENNReal.toReal_one,
+    ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top]
+  rfl
+
 /-- The infinite-budget entropy dual is unchanged when restricted to the
 four smooth-witness conditions. -/
 theorem entropyUniformApproximationConstant_eq_smooth_signed_sup :
@@ -1276,10 +1282,7 @@ theorem entropyUniformApproximationConstant_eq_smooth_signed_sup :
     ext v
     apply exists_congr
     intro σ
-    have hTV : σ.totalVariation.real Set.univ ≤ 1 ↔ witnessVariation σ Set.univ ≤ 1 := by
-      rw [measureReal_def, ← ENNReal.toReal_one,
-        ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top]
-      rfl
+    have hTV := witnessVariation_real_unit_iff σ
     change (_ ∧ _ ∧ v = smoothWitnessPairing σ entropyTarget_c0) ↔
       IsSpectralWitnessAtBudget ⊤ σ ∧ v = smoothWitnessPairing σ entropyTarget_c0
     simp only [IsSpectralWitnessAtBudget, hTV, ne_eq, not_true_eq_false, false_implies, true_and]
@@ -1305,10 +1308,7 @@ theorem entropyApproximationConstant_eq_smooth_signed_sup {a : ℝ} (ha : 0 < a)
     ext v
     apply exists_congr
     intro σ
-    have hTV : σ.totalVariation.real Set.univ ≤ 1 ↔ witnessVariation σ Set.univ ≤ 1 := by
-      rw [measureReal_def, ← ENNReal.toReal_one,
-        ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top]
-      rfl
+    have hTV := witnessVariation_real_unit_iff σ
     have hfinite : ENNReal.ofReal a ≠ ⊤ := ENNReal.ofReal_ne_top
     constructor
     · rintro ⟨⟨htv, hi, hm⟩, hgap, rfl⟩
@@ -1324,6 +1324,74 @@ theorem entropyApproximationConstant_eq_smooth_signed_sup {a : ℝ} (ha : 0 < a)
     (fun y => by
       change ‖entropyTarget (y : ℝ)‖ ≤ 1
       exact entropyTarget_abs_le_one (y : ℝ))
+
+private theorem entropyApproximationConstant_one_pos :
+    0 < entropyApproximationConstant 1 := by
+  obtain ⟨σ, ⟨hTV, hmoment, hgap⟩, hpos⟩ := exists_positiveSpectralWitness_at_one
+  have hTV' := (witnessVariation_real_unit_iff σ).mp hTV
+  obtain ⟨hi, hm⟩ := hmoment ENNReal.one_ne_top
+  have hbudget : WitnessMomentBudget 1 σ := by
+    refine ⟨hTV', hi, ?_⟩
+    change (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) ≤ 1
+    simpa only [ENNReal.toReal_one] using hm
+  have hp : 0 < witnessIntegral σ entropyTarget_c0 := by
+    change 0 < witnessIntegral σ (fun y => entropyTarget y)
+    rw [witness_entropyTarget_spectral]
+    exact hpos
+  exact hp.trans_le (witnessEntropyTarget_le_approximationConstant zero_le_one σ hbudget hgap)
+
+/-- The finite-budget entropy approximation constant is strictly positive
+for every positive budget. -/
+theorem entropyApproximationConstant_pos {a : ℝ} (ha : 0 < a) :
+    0 < entropyApproximationConstant a := by
+  by_cases ha1 : a ≤ 1
+  · have hp : 0 < (a/1) * entropyApproximationConstant 1 :=
+      mul_pos (div_pos ha zero_lt_one) entropyApproximationConstant_one_pos
+    exact hp.trans_le (entropyApproximationConstant_budget_scale ha ha1)
+  · exact entropyApproximationConstant_one_pos.trans_le
+      (entropyApproximationConstant_mono zero_le_one (le_of_not_ge ha1))
+
+/-- The entropy approximation constant with no budget is strictly positive. -/
+theorem entropyUniformApproximationConstant_pos :
+    0 < entropyUniformApproximationConstant :=
+  entropyApproximationConstant_one_pos.trans_le (entropyApproximationConstant_le_uniform zero_le_one)
+
+/-- The finite-budget entropy approximation constants tend to the
+uniform approximation constant as the budget tends to infinity. -/
+theorem entropyApproximationConstant_tendsto_uniform :
+    Tendsto entropyApproximationConstant atTop (𝓝 entropyUniformApproximationConstant) := by
+  let S := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget ⊤ σ ∧
+    v = witnessIntegral σ entropyTarget_c0}
+  have hsup : entropyUniformApproximationConstant = sSup S :=
+    entropyUniformApproximationConstant_eq_smooth_signed_sup
+  have hS : S.Nonempty := by
+    obtain ⟨τ, ⟨hTV, -, hgap⟩, -⟩ := exists_positiveSpectralWitness_at_one
+    obtain ⟨σ, b, B, hb, hB, hTv, hm, hp, hs, hband, hden, -⟩ :=
+      exists_smoothSpectralWitness_near (a := ⊤) τ ENNReal.top_ne_zero hTV
+        (by simp) hgap entropyTarget_c0.continuous
+        (C := 1) (fun y => by
+          change ‖entropyTarget (y : ℝ)‖ ≤ 1
+          exact entropyTarget_abs_le_one y) zero_lt_one
+    exact ⟨_, σ, ⟨hTv, hm, hp, hs, ⟨b, B, hb, hB, hband⟩, hden⟩, rfl⟩
+  refine tendsto_order.2 ⟨?_, ?_⟩
+  · intro v hv
+    obtain ⟨_, ⟨σ, ⟨hTV, -, hI, -, ⟨b, B, hb, -, hs⟩, -⟩, rfl⟩, hvσ⟩ :=
+      exists_lt_of_lt_csSup hS (hsup ▸ hv)
+    have hTV' := (witnessVariation_real_unit_iff σ).mp hTV.le
+    have hI' : Integrable (fun y : ℝ≥0 => (y : ℝ)) (witnessVariation σ) := by
+      change Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation
+      simpa only [Real.rpow_one] using hI 1 le_rfl
+    have hgap (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : witnessBesselTransform σ t = 0 := by
+      by_contra hz
+      have ht' : t ∈ tsupport (poissonWitnessTransform σ) := subset_closure hz
+      exact (not_le_of_gt (ht.2.trans_lt hb)) (hs ht').1
+    let m := ∫ y : ℝ≥0, (y : ℝ) ∂witnessVariation σ
+    filter_upwards [eventually_ge_atTop (max 0 m)] with a ha
+    exact hvσ.trans_le (witnessEntropyTarget_le_approximationConstant
+      ((le_max_left _ _).trans ha) σ ⟨hTV', hI', (le_max_right _ _).trans ha⟩ hgap)
+  · intro v hv
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with a ha
+    exact (entropyApproximationConstant_le_uniform ha).trans_lt hv
 
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
@@ -1362,6 +1430,8 @@ run_cmd do
       ``radialWitnessProjection_map_volume, ``spectralWitness_sSup_eq_smooth,
       ``exists_smoothSpectralWitness_near, ``entropyApproximationConstant_eq_smooth_signed_sup,
       ``entropyUniformApproximationConstant_eq_smooth_signed_sup,
+      ``exists_positiveSpectralWitness_at_one, ``entropyApproximationConstant_pos,
+      ``entropyUniformApproximationConstant_pos, ``entropyApproximationConstant_tendsto_uniform,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
       ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp,
       ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
