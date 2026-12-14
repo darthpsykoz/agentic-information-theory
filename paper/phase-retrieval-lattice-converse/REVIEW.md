@@ -7,7 +7,7 @@ category: statistical-info-theory
 review_rounds: 2
 last_reviewed: 2026-12-13
 verdict_summary: "Pass 2 independent fresh-context adversarial referee audit complete: all five analytical results, finite-d digamma bounds, outward-rounded tables, and 14 primary sources verified and five subtle gaps/bugs fixed in place (Proposition 1 scaling guard and lambda_1 case split, Theorem 1 dyadic-rational denominator clearing, Theorem 4 inner-product conjugation, Lemma 2 maximal separated net); held at major-update strictly pending Lean 4 formalization under §1.6."
-next_steps: "Formalize all numbered results (Lemmas 1-5, Proposition 1, Theorems 1-4) in Lean 4 under lean/InfoTheory/PaperProofs/, pass lake build and leanchecker with standard axioms only, and run a final coordinator verification pass before promotion to t-it-ready."
+next_steps: "Complete the Gaussian probability arguments, real lattice precision theorem, complex lattice obstruction, and all remaining clauses in the Lean ledger, then rerun the scoped kernel checks before promotion."
 tags: [phase-retrieval, lattice-reduction, strong-converse, side-information, statistical-computational-gap, gaussian-integers]
 ---
 
@@ -36,18 +36,31 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could press 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Lean entry module is `InfoTheory.PaperProofs.PhaseRetrievalLatticeConverse`.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma 1 (`lem:beta-proj`, Explicit-Constant Beta Projection Tail) | Pending (`attempts/phase-retrieval-computational-gap/code/verify_phase_retrieval_audit.py` checks numerically) | `NONE` |
-| Theorem 1 (`thm:real-precision`, Real Finite-Precision Lattice Recovery) | Pending (`verify_phase_retrieval_audit.py` demos $d=8, m=9$ exact-rational LLL) | `NONE` |
-| Proposition 1 (`prop:minkowski-sharpness`, Intrinsic Minkowski Lower Bound) | Pending | `NONE` |
-| Theorem 2 (`thm:real-converse`, Real $m \le d$ Conditional Sign Entropy & Strong Converse) | Pending (`verify_phase_retrieval_audit.py` checks $d=40$ log-density ratio) | `NONE` |
-| Theorem 3 (`thm:complex-converse`, Complex $m \le d$ Strong Converse at Unbounded Rate) | Pending (`verify_phase_retrieval_audit.py` checks $d=40$ complex log-density ratio & phase inequality) | `NONE` |
-| Theorem 4 (`thm:complex-obstruction`, Complex Gaussian-Integer Lattice Obstruction) | Pending | `NONE` |
-| Lemma 2 (`lem:chi-op`, Chi-Square, Operator-Norm, and Small-Magnitude Tails) | Pending | `NONE` |
-| Lemma 3 (`lem:det-tails`, Gaussian Gram--Schmidt Determinant Tails) | Pending | `NONE` |
-| Lemma 4 (`lem:real-typical` / `lem:complex-typical`, Typicality Events $\mathcal{G}, \mathcal{G}_{\mathbb{C}}$) | Pending | `NONE` |
-| Lemma 5 (`lem:perturb`, Rational Projector Perturbation and Bit Complexity) | Pending | `NONE` |
+| Lemma 1, full conditional projection tail | The CDF calculation below is verified after the conditional law has been identified. | `WEAKER` |
+| Lemma 1 (`lem:beta-proj`), scalar Beta CDF inequalities after identification of the law | `PhaseRetrievalLatticeConverse.betaMeasure_lattice_projection_tail` proves both constants in (beta-tail) for Mathlib's Beta measure with the manuscript's dimensions | `MATCH` |
+| Lemma 1, conditional Gaussian projection law | Identifying the conditional squared length with that Beta measure still requires the Gaussian and Haar projection argument | `NONE` |
+| Theorem 1 (`thm:real-precision`, real finite-precision lattice recovery) | The finite-precision algorithm, SVP reduction, and success probability remain to be formalized. The existing exact-rational LLL demonstration at $d=8, m=9$ has illustrative scope | `NONE` |
+| Proposition 1 (`prop:minkowski-sharpness`, intrinsic Minkowski lower bound) | The rank and covolume argument giving the deterministic precision lower bound remains to be formalized | `NONE` |
+| Theorem 2, full sign entropy and strong converse | Only the deterministic converse clauses below are verified. | `WEAKER` |
+| Theorem 2 (`thm:real-converse`), conditional sign entropy | The law, conditional entropy, and divergence estimate remain to be formalized | `NONE` |
+| Theorem 2, deterministic sign and list bounds in the strong converse | `PhaseRetrievalLatticeConverse.real_square_sign_hamming`, `binary_hammingBall_card_le`, `realDecoderList_card_le` prove the square-case Hamming reduction up to global sign and the union-list bound $2M\exp(d h(\rho))$ | `MATCH` |
+| Theorem 2, strong converse probability and reduction from $m<d$ | The Gaussian likelihood and concentration bounds and the measurement-padding argument remain to be formalized | `NONE` |
+| Theorem 3, full complex strong converse | Only the deterministic phase comparison below is verified. | `WEAKER` |
+| Theorem 3 (`thm:complex-converse`), deterministic phase bounds | `PhaseRetrievalLatticeConverse.phase_chord_le` proves (phase-chord) including the tie at zero. `complex_phase_chord_energy` proves the resulting good-coordinate squared-chord bound for the square design and arbitrary common unit phase | `MATCH` |
+| Theorem 3, strong converse probability | The phase-volume estimate, Gaussian density comparison, concentration, and measurement-padding argument remain to be formalized | `NONE` |
+| Theorem 4, full Gaussian-integer lattice obstruction | Only the deterministic graph and complex Gram clauses below are verified. | `WEAKER` |
+| Theorem 4 (`thm:complex-obstruction`), Gaussian-integer graph and complex Gram identity in Step 1 | `PhaseRetrievalLatticeConverse.gaussianLatticeVector_eq`, `gaussianLatticeVector_injective`, and `complex_lattice_gram` give the injective lattice map and $M^*M=I_m+N^2DPD$ using the sensing matrix and its magnitude diagonal. `planted_phase_null_relation` proves $PDs=0$ | `MATCH` |
+| Theorem 4, real covolume, short-vector and phase obstruction bounds | The realification and covolume step, Minkowski estimate, and probabilistic packing arguments remain to be formalized | `NONE` |
+| Lemma 2 (`lem:chi-op`, chi-square, operator-norm, and small-magnitude tails) | The joint list of Gaussian concentration estimates remains to be formalized | `NONE` |
+| Lemma 3 (`lem:det-tails`, Gaussian Gram–Schmidt determinant tails) | The Gaussian decomposition and determinant tail estimates remain to be formalized | `NONE` |
+| Lemma 4 (`lem:real-typical` / `lem:complex-typical`, typicality events $\mathcal{G}, \mathcal{G}_{\mathbb C}$) | The probabilities of the joint typicality events remain to be formalized | `NONE` |
+| Lemma 5, full projector perturbation and bit complexity | Only the magnitude-diagonal inequality below is verified. | `WEAKER` |
+| Lemma 5 (`lem:perturb`), magnitude-diagonal inequality in (a) | `PhaseRetrievalLatticeConverse.dyadic_magnitude_operator_error` proves $\|\widetilde D-D\|_{\mathrm{op}}\le 2m^2\delta$ for the specified clamped dyadic floor | `MATCH` |
+| Lemma 5, the other two inequalities in (a) and parts (b)–(d) | Sensing-matrix and projector perturbation, least squares, and rational arithmetic bit complexity remain to be formalized | `NONE` |
 
 *(Note: External published theorems invoked in Theorem 1—Aggarwal et al. CRYPTO 2020 Thm. 1.1 / Sec. 4, Gama--Nguyen STOC 2008, Micciancio--Voulgaris SIAM J. Comput. 2013, and Lenstra--Lenstra--Lovász Math. Ann. 1982—are `CITED` primary results.)*
 
