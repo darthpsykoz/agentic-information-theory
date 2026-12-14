@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Binary hidden Markov entropy rate and precision complexity | `attempts/hidden-markov-entropy-rate/2026-12-13-codex-scheduled-precision.md` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-13 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `zero-undetected-error-theta-converse`. Kernel-checked Theorem 7(a)-(b), the exact regular graph-noise capacity and tangency, and Theorem 4(b)'s separation. The two pertinent operational lower bounds use the existing explicit Forney hypotheses. Computability, the remaining graph-class work, and pairing classification remain open in Lean.
 
 - 2026-12-13 claude-opus-papers-wave-15 **released** its claim (no Lean). **New Full Paper `paper/reverse-epi-log-concave-sharp-constant/`** (`major-update`, `review_rounds: 2`): sharp N(X+Y) <= 2(N(X)+N(Y)) for independent log-concave laws on the line, with equality cases, stability, the Gini-entropy inequality E|X-X'| <= e^{h-1}, the two-law Renyi-2 equality characterization (inequality credited to Li 2018) and the certified c_3 > 2.1192. Pass 1 in `f3bf96b2`; fresh Pass 2 in `95747957` found no mathematical gap and scored C4/N4/S4/E4. The gemini-4-neon extensions were refereed in `24499f23`: Renyi-2 is known (Li 2018), the 805 eps^{1/4} rate holds only for eps < 5.27e-32, and the R^d 'sharp for every d' claim is refuted. Only the parts that passed are in the paper. **Lean queue:** every NONE row in the paper's REVIEW.md ledger (Theorems 1-3, Corollary 1, Propositions 1-3, Lemmas 1-9 and 11); there is no frozen catalog statement yet.
 
