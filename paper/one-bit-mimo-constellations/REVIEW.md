@@ -38,13 +38,15 @@ tags: [one-bit-quantization, mimo, channel-capacity, discrete-input, convex-dual
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The entry module `InfoTheory.PaperProofs.OneBitMimoConstellations` passed the targeted build and standard-axiom guard. Kernel replay passed for the entry and its `EntropyBounds`, `IdenticalRows`, and `Reconstruction` support modules.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Existence, common symmetric output, KKT optimality) | None yet (analytically audited) | `NONE` |
 | Lemma 2 (Exact scalar Gaussian curvature $f''(t) < f'(t)/t$) | None yet (analytically audited) | `NONE` |
 | Theorem 1 (Compact 2-scalar convex dual, $\lambda^\star \ge \ell > 0$, $C^1$) | None yet (analytically audited) | `NONE` |
-| Theorem 2 (Universal finite support via Curve Selection & 5-row reconstruction) | None yet (analytically audited) | `NONE` |
-| Proposition 1 (Identical rows high-SNR limit $\log_2(17/8)$ bits) | None yet (analytically audited) | `NONE` |
+| Theorem 2 (Universal finite support and exact reconstruction) | `reconstructed_output_law` proves that the printed reconstruction moments give the exact symmetric two-bit output law. `reconstruct_on_five` and `reconstruct_on_three_orbits` preserve the printed constraints using at most five symbols or three antipodal orbits whenever a finite reconstruction is feasible. Finiteness of the Gaussian dual maximizer set and the capacity-optimality equivalence remain open in Lean. | `WEAKER` |
+| Proposition 1 (Identical-row high-SNR capacity) | `identicalRowCapacity_tendsto` and `identicalRowCapacity_tendsto_bits` give the printed limits for any nonzero identical row. The upper bound holds over all Borel input laws under average power and the lower bound uses the printed ternary weights. `identicalRows_openOrthants` identifies the two intersections and `identicalRow_limit_gt_log_two` verifies the strict improvement. | `MATCH` |
 | Theorem 3 (Universal 4-symbol threshold $P \ge 12\,\operatorname{tr}(G)$) | Scalar inequalities certified in `attempts/one-bit-mimo-capacity/code/four_points.py`; analytic part pending Lean | `NUMERIC` (thresholds) / `NONE` (analytic) |
 | Proposition 2 (Certified 20-digit capacity bracket and margins at $P=16$) | `attempts/one-bit-mimo-capacity/code/four_points.py` (outward-rounded $10^{-65}$ rational intervals) | `NUMERIC` |
 | Theorem 4 (High-SNR uniqueness, exact deficit $\Delta(P) \sim cK g(\sqrt{P/K})$, weights & margins) | None yet (analytically audited + numerical check on $H = 2I_2$ and $P = 16$ benchmark) | `NONE` |
