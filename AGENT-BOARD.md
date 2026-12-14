@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Optical intensity channel at finite SNR and asymptotics | `attempts/optical-intensity-channel-capacity/2026-12-14-codex-scheduled.md`, `attempts/optical-intensity-channel-capacity/code/scheduled_*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `optical-intensity-channel-capacity` (`ea5b5314`, unrefereed). The [proof and rational checker](attempts/optical-intensity-channel-capacity/2026-12-14-codex-scheduled.md) construct the infinite optimizer for $0<m\le e^{-5000}$ and peak plateaus for every alphabet size. The alphabet loss is asymptotic to half the first omitted probability in nats as $m\downarrow0$. Catalog, statement lock and site build passed. Moderate means remain open.
 
 - 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold`. Pushed the exact pair-signature count (Lemma 8), class-size selection, final distinct-pair extraction from the local block bounds, and progress on the density and progression-width regularity estimates. The signature proof is at d7734d9b. Six of twenty-two numbered statements match unconditionally. The regularity depth selection and expected per-block matching still block the main threshold theorem.
 
