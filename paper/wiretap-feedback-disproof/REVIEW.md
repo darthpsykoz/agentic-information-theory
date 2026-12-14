@@ -2,6 +2,8 @@
 paper: wiretap-feedback-disproof
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173256
+zenodo_concept_doi: 10.5281/zenodo.25173255
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

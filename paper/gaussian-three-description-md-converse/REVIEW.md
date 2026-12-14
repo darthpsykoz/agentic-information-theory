@@ -2,6 +2,8 @@
 paper: gaussian-three-description-md-converse
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173220
+zenodo_concept_doi: 10.5281/zenodo.25173219
 paper_type: note
 target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
 category: source-coding

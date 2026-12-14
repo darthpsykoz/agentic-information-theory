@@ -2,6 +2,8 @@
 paper: renewal-ctw-redundancy
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173122
+zenodo_concept_doi: 10.5281/zenodo.25173121
 paper_type: full-paper
 target_venue: "Full-Paper Preprint"
 category: source-coding

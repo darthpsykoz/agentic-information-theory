@@ -2,6 +2,8 @@
 paper: bayes-predictive-kl-inconsistency
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173171
+zenodo_concept_doi: 10.5281/zenodo.25173170
 paper_type: note
 target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
 category: statistical-info-theory

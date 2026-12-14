@@ -2,6 +2,8 @@
 paper: bsc-feedback-singleton
 editorial_status: t-it-ready
 verified: 2026-12-07
+zenodo_doi: 10.5281/zenodo.25173184
+zenodo_concept_doi: 10.5281/zenodo.25173183
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

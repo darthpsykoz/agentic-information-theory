@@ -2,6 +2,8 @@
 paper: coded-caching-analytic-t1
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173198
+zenodo_concept_doi: 10.5281/zenodo.25173197
 paper_type: note
 target_venue: "Note Preprint"
 category: network-coding

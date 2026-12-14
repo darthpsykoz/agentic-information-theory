@@ -127,7 +127,12 @@ def _group(s: str, i: int) -> tuple[str, int]:
 
 def _wrap(x: str) -> str:
     x = x.strip()
-    return x if len(x) <= 1 or re.fullmatch(r"[\w′.·]+|√?\w+|\S", x) else f"({x})"
+    # '_' is a word character but must not pass: C^{d_A} has to print as C^(d_A), not C^d_A.
+    return x if len(x) <= 1 or re.fullmatch(r"[^\W_][^\W_′.·]*|√?[^\W_]+|\S", x) else f"({x})"
+
+
+# Literal braces (\{ \}) survive the final brace-stripping pass as private-use placeholders.
+_LBRACE, _RBRACE = "", ""
 
 
 def _plain_math(expr: str) -> str:
@@ -138,8 +143,8 @@ def _plain_math(expr: str) -> str:
             m = re.match(r"\\([A-Za-z]+)", s[i:])
             if not m:  # \{ \} \| \, \; etc.
                 nxt = s[i + 1:i + 2]
-                out.append({"{": "{", "}": "}", "|": "‖", ",": " ", ";": " ", ":": " ", "!": "", " ": " "}
-                           .get(nxt, nxt))
+                out.append({"{": _LBRACE, "}": _RBRACE, "|": "‖", ",": " ", ";": " ", ":": " ", "!": "",
+                            " ": " "}.get(nxt, nxt))
                 i += 2
                 continue
             name, i = m.group(1), i + len(m.group(0))
@@ -149,6 +154,10 @@ def _plain_math(expr: str) -> str:
                 a, i = _group(s, i)
                 b, i = _group(s, i)
                 out.append(f"{_wrap(_plain_math(a))}/{_wrap(_plain_math(b))}")
+            elif name in ("binom", "dbinom", "tbinom"):
+                a, i = _group(s, i)
+                b, i = _group(s, i)
+                out.append(f"({_plain_math(a).strip()} choose {_plain_math(b).strip()})")
             elif name == "sqrt":
                 if i < len(s) and s[i] == "[":
                     k = s.index("]", i)
@@ -207,6 +216,7 @@ def strip_latex(s: str) -> str:
     s = s.replace("\\%", "%").replace("\\&", "&").replace("\\_", "_")
     s = re.sub(r"\\[,;:!]", " ", s)
     s = re.sub(r"\\[A-Za-z]+\s*", "", s).replace("{", "").replace("}", "")
+    s = s.replace(_LBRACE, "{").replace(_RBRACE, "}")
     return " ".join(s.split())
 
 

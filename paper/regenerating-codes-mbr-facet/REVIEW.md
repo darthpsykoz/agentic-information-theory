@@ -2,6 +2,8 @@
 paper: regenerating-codes-mbr-facet
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173108
+zenodo_concept_doi: 10.5281/zenodo.25173107
 paper_type: full-paper
 target_venue: "Full-Paper Preprint"
 category: network-coding
