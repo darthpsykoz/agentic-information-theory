@@ -765,6 +765,7 @@ PAPER_PROBLEMS = {
     "courtade-kumar-multibit-fourier": ["courtade-kumar-multibit-threshold"],
     "binary-markov-rate-distortion-dispersion": ["binary-markov-rate-distortion"],
     "binary-multiple-descriptions-excess-rate-converse": ["binary-multiple-descriptions-excess-rate"],
+    "awgn-fourth-order-cone-converse": ["fbl-fourth-order-term"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],

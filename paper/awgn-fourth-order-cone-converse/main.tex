@@ -1,0 +1,617 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Partial Sphere Coverings and a Constant-Order Improvement of Shannon's Cone Bound for the Gaussian Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Additive white Gaussian noise channel, finite blocklength, fourth-order term, cone-packing bound, converse bound, spherical caps, partial covering, Sidak inequality}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Sph}{\mathbb{S}^{n-1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Meq}{M^{*}_{\mathrm{eq}}}
+\newcommand{\Meqmax}{M^{*,\max}_{\mathrm{eq}}}
+\newcommand{\cs}{c_{\star}}
+\newcommand{\Ein}{\operatorname{Ein}}
+
+\title{Partial Sphere Coverings and a Constant-Order Improvement of Shannon's Cone Bound for the Gaussian Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the proofs were cross-checked by independent agents and the numerical constants were certified in interval and exact rational arithmetic. A Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/awgn-fourth-order-cone-converse.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Partial Sphere Coverings and Shannon's Cone Bound}{Partial Sphere Coverings and Shannon's Cone Bound}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+For the additive white Gaussian noise channel at a fixed signal-to-noise ratio and error probability, the logarithm of the largest code size at blocklength $n$ is known up to a bounded term: capacity, dispersion and a one-half logarithmic correction. For codes whose codewords all have the same power, the best converse bound on the remaining constant term has been Shannon's 1959 cone bound, which compares the optimal decoding regions with ideal congruent cones. We prove that the cone bound is loose at the constant order by a universal amount: under average or maximal error, the optimal log code size lies asymptotically at least $0.0529$ nats below it, at every signal-to-noise ratio and error probability. The proof has two ingredients. An exact identity writes the excess error over the cone bound as an integral of the area left uncovered by the spherical caps around the codewords. A new deterministic bound on partial sphere coverings shows that congruent caps of fixed limiting angle and total normalized area $t$ leave asymptotically at least a fraction $e^{-2t}$ of the sphere uncovered, for every arrangement, including exponentially many caps without any symmetry; it follows from a Gaussian perturbation of a uniform point and \v{S}id\'ak's inequality. With the random-coverage value $e^{-t}$ instead, the same functional equals Euler's constant, which is exactly the loss of random spherical codes. The remaining gap thus reduces to one partial-covering question. All statements are asymptotic in $n$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Additive white Gaussian noise channel, finite blocklength, fourth-order term, cone-packing bound, converse bound, spherical caps, partial covering, \v{S}id\'ak's inequality.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{C}{onsider} the real additive white Gaussian noise (AWGN) channel $Y=X+Z$, $Z\sim\mathcal N(0,I_n)$, with signal-to-noise ratio $P>0$. Logarithms are natural throughout. Let
+\[
+C=\tfrac12\ln(1+P),\qquad V=\frac{P(P+2)}{2(1+P)^2},\qquad z=\Phi^{-1}(\varepsilon)=-Q^{-1}(\varepsilon),
+\]
+where $\Phi$ is the standard normal distribution function and $Q=1-\Phi$. For codes of blocklength $n$ with error probability at most $\varepsilon\in(0,1)$, the largest number of messages $M^*(n,\varepsilon,P)$ satisfies
+\begin{equation}\label{eq:expansion}
+\ln M^*(n,\varepsilon,P)=nC+\sqrt{nV}\,z+\tfrac12\ln n+O(1).
+\end{equation}
+The first two terms are due to Polyanskiy, Poor and Verd\'u~\cite[Th.~54]{PPV10}. The converse half of the third term is in~\cite[Th.~65]{PPV10} for codes of equal and of maximal power, and Tan and Tomamichel~\cite[Th.~1]{TanTomamichel15} proved the matching achievability. The bounded remainder in~\eqref{eq:expansion} is the \emph{fourth-order} or constant term. It is the first term in which the best achievability and converse bounds still disagree, and at blocklengths of a few hundred it is a visible fraction of the message length.
+
+\subsection{Prior results}
+
+Yavas, Kostina and Effros~\cite[Th.~5]{YKE24} determined the coefficient of $z^2$ in the constant term (the \emph{channel skewness}) for codes of maximal power $\|x\|^2\le nP$ under average error. Their bounds read
+\begin{equation}\label{eq:YKE}
+S(P)z^2+\underline B(P)+o(1)\le \ln M^*-nC-\sqrt{nV}z-\tfrac12\ln n\le S(P)z^2+\overline B(P)+o(1),
+\end{equation}
+with
+\begin{align*}
+S(P)&=\frac{6+6P+4P^2+P^3}{6(1+P)^2(2+P)},\qquad
+\overline B(P)=\frac{P(3+P)}{3(1+P)(2+P)}+\frac12\ln\bigl(2\pi V\bigr),\\
+\underline B(P)&=\frac{P(5P+9)}{6(1+P)(2+P)}-1+\frac12\ln\frac{2\pi P}{(1+P)^2}.
+\end{align*}
+The upper bound evaluates Vazquez-Vilar's meta-converse~\cite{VazquezVilar21}. The lower bound evaluates Shannon's random-coding bound~\cite[eq.~(19)]{Shannon59}, whose codewords lie on the power sphere; it is therefore also an achievability bound for codes of \emph{equal} power, $\|x\|^2=nP$.
+
+For equal-power codes the strongest converse is Shannon's cone bound~\cite[eq.~(15)]{Shannon59}. It compares the Voronoi pyramids of a spherical code with right circular cones of the same solid angle, and it coincides with the meta-converse of~\cite[Th.~28]{PPV10} under the optimal auxiliary output distribution~\cite[Sec.~VI-F]{Polyanskiy13}. Vazquez-Vilar~\cite[Sec.~I]{VazquezVilar21} calls it ``still the tightest finite-length bound for the AWGN channel with an equal power constraint,'' and Yavas \emph{et al.}~\cite[Sec.~III-D]{YKE24} call it ``the tightest known converse bound under the equal-power constraint.'' Yavas \emph{et al.}~\cite[Sec.~VI-C]{YKE24} evaluated it in the central-limit regime (Appendix~\ref{app:cone} gives a self-contained proof): in the notation of Section~\ref{sec:prelim}, the cone bound equals $nC+\sqrt{nV}z+\tfrac12\ln n+U(P,\varepsilon)+o(1)$, where
+\begin{equation}\label{eq:U}
+U(P,\varepsilon)=S(P)z^2+\underline B(P)+1
+=S(P)z^2+\frac{P(5P+9)}{6(1+P)(2+P)}+\frac12\ln\frac{2\pi P}{(1+P)^2}.
+\end{equation}
+Thus the known equal-power constants, $U-1$ for achievability and $U$ for the converse, differ by exactly one nat. A direct computation gives $S(P)z^2+\overline B(P)-U(P,\varepsilon)=\tfrac12[\ln(1+P/2)-P/(P+2)]>0$, so the maximal-power converse constant lies above $U$. Moulin~\cite{Moulin17} obtained bounds of the same type for discrete memoryless channels, and Erseghe~\cite{Erseghe16} gave Laplace-integral approximations of Shannon's bounds. Zlatanov~\cite{Zlatanov26} analyzed random spherical codes at fixed blocklength as the signal-to-noise ratio tends to infinity. In that regime the separation in $\ln M$ between the exact random-coding ensemble and the cone bound tends to a limit that converges to Euler's constant $\gamma$ as $n\to\infty$~\cite[Th.~4]{Zlatanov26}. He does not improve the cone bound. Table~\ref{tab:compare} collects the constants.
+
+\begin{table}[t]
+\caption{Constant terms $c$ in $\ln M^*=nC+\sqrt{nV}z+\tfrac12\ln n+c+o(1)$ (nats, average error), with $U$ as in~\eqref{eq:U}}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Power constraint & Type & Constant $c$ & Source\\
+\midrule
+equal & converse (cone bound) & $U$ & \cite[eq.~(15)]{Shannon59}; \cite[Sec.~VI-C]{YKE24}, App.~\ref{app:cone}\\
+equal & converse & $U-\Delta$, $\Delta>0.0529$ & this paper, Corollary~\ref{cor:main}\\
+equal & achievability & $U-1$ & \cite[eq.~(19)]{Shannon59}, \cite[Th.~5]{YKE24}\\
+equal & achievability & $U-\gamma$, $\gamma=0.5772\ldots$ & this paper, Proposition~\ref{prop:ach}\\
+\midrule
+maximal & converse & $U+\tfrac12\bigl[\ln(1+\tfrac P2)-\tfrac P{P+2}\bigr]$ & \cite[Th.~5]{YKE24}\\
+maximal & achievability & $U-\gamma$ & this paper (equal-power codes)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The obstruction and the new ingredient}
+
+The cone bound is exactly the error probability of a hypothetical code whose decoding regions are $M$ congruent cones partitioning space. For $n\ge3$ and $M>2$ such a partition does not exist~\cite[Sec.~III]{Shannon59}, but this alone does not show that the bound is loose at the constant order: the defect could vanish as $n\to\infty$. To quantify it, we write the excess error of an equal-power code over the cone bound exactly (Lemma~\ref{lem:identity}). It is an integral, against an explicit positive measure, of the gap between the ideal coverage $\min(t,1)$ and the area actually covered by the union of the caps of normalized area $t/M$ around the codewords. On the relevant scale the caps have a fixed angular radius, so their number is exponential in $n$. Known asymptotic results on partial coverings of high-dimensional spheres do not cover this regime. Hoehner and Kur~\cite[Th.~1]{HoehnerKur26} determine the optimal coverage for antipodal configurations of $N$ caps with $\ln N=o(\sqrt n)$, and state that removing antipodality and reaching $N=e^{\Omega(\sqrt n)}$ are open.
+
+Our new ingredient is a deterministic partial-covering bound in exactly this regime (Theorem~\ref{thm:cover}). For an arbitrary arrangement of congruent caps of fixed limiting angle and total normalized area $t$, at least a fraction $e^{-2t}-o(1)$ of the sphere stays uncovered. The proof perturbs a uniform point on the sphere by a small Gaussian step in its tangent space. The step is calibrated so that the perturbed point is still uniform, while the events ``the perturbed point enters cap $i$'' become one-sided Gaussian slab events. \v{S}id\'ak's inequality then lower-bounds the probability that the point avoids every cap.
+
+\subsection{Contributions}
+
+\begin{itemize}
+\item Theorem~\ref{thm:cover}: every arrangement of congruent caps of fixed limiting angle $c\in(0,1)$ and total normalized area $t$ on $\Sph$ leaves asymptotically at least a fraction $e^{-2t}$ uncovered.
+\item Theorem~\ref{thm:main} and Corollary~\ref{cor:main}: for every $P>0$ and $\varepsilon\in(0,1)$, under average or maximal error, the optimal equal-power code size satisfies $\ln\Meq\le j_n-\Delta+o(1)$, where $j_n$ is the cone bound and
+\[
+\Delta=\int_0^\infty\frac{[e^{-2t}-(1-t)_+]_+}{t^2}\dd t=-\ln t_0-2E_1(2t_0)=0.0529022\ldots,
+\]
+with $t_0\in(0,1)$ the root of $e^{-2t}=1-t$ (Proposition~\ref{prop:delta}). Combined with~\eqref{eq:U}, the constant term is at most $U-\Delta$. The same improvement holds at every $(P,\varepsilon)$.
+\item Propositions~\ref{prop:calib} and~\ref{prop:ach}: the random-coverage profile $e^{-t}$ turns the same functional into Euler's constant $\gamma$, and at every fixed signal-to-noise ratio the ensemble of random spherical codes under maximum-likelihood decoding loses exactly $\gamma$ relative to the cone bound. This is the fixed-SNR counterpart of a high-SNR limit in~\cite{Zlatanov26}. Hence $-\gamma\le\liminf(\ln\Meq-j_n)\le\limsup(\ln\Meq-j_n)\le-\Delta$. Conjecture~\ref{conj:cover} states that random arrangements are asymptotically optimal partial coverings at fixed angle. Under it, the limit exists and equals $-\gamma$.
+\end{itemize}
+
+\emph{Sharpness and scope.} The improvement $\Delta\approx0.0529$ nats ($0.0763$ bits) is about $9.2\%$ of the remaining bracket of width $\gamma$. The factor $2$ in $e^{-2t}$ comes from \v{S}id\'ak's inequality, which needs symmetric slabs (Section~\ref{sec:disc}). All limits are taken as $n\to\infty$ at fixed $(P,\varepsilon)$. The convergence is pointwise in $(P,\varepsilon)$; its rate is not quantified, and the slowest step of the covering argument decays roughly like $n^{-1/4}$. No statement is made at any finite blocklength. The results concern equal-power codes; the maximal-power case is discussed only conditionally (Remark~\ref{rem:maxpower}).
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes notation and recalls the cone bound. Section~\ref{sec:results} states the results. Section~\ref{sec:cover} proves the covering theorem and Section~\ref{sec:converse} the converse. Section~\ref{sec:calib} treats the calibration and the random-coding bound. Section~\ref{sec:disc} discusses the factor $2$ and open problems. The appendices contain the cap asymptotics, the local limit of the cone statistic, the certified evaluation of $\Delta$, and a proof of the cone-bound expansion.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+\emph{Codes.} An equal-power code of blocklength $n$ and size $M$ is a list of codewords $x_m=\sqrt{nP}\,u_m$, $m=1,\dots,M$, with $u_m\in\Sph$ (repetitions allowed), together with a possibly randomized decoder. Messages are equiprobable. Let $\Meq(n,\varepsilon,P)$ be the largest $M$ for which some equal-power code has average error probability at most $\varepsilon$, and $\Meqmax(n,\varepsilon,P)\le\Meq(n,\varepsilon,P)$ the same quantity under maximal error. For any code the average success probability is at most
+\begin{equation}\label{eq:MLsuccess}
+\frac1M\int_{\R^n}\max_{m}\,p_m(y)\dd y,\qquad p_m(y)=(2\pi)^{-n/2}e^{-\|y-x_m\|^2/2},
+\end{equation}
+with equality for a maximum-likelihood (ML) decoder. We write $\varepsilon_{\rm ML}$ for the corresponding average error.
+
+\emph{Caps.} Let $U$ be uniform on $\Sph$. For a unit vector $x$, $\ip{x}{U}$ has density
+\[
+f_n(s)=k_n(1-s^2)^{(n-3)/2}\mathbf 1\{|s|<1\},\qquad k_n=\frac{\Gamma(n/2)}{\sqrt\pi\,\Gamma((n-1)/2)},
+\]
+and $v_n(s)=\int_s^1f_n$ is the normalized area of the cap $\{\theta:\ip{x}{\theta}\ge s\}$. The map $v_n$ is a decreasing $C^1$ bijection from $(-1,1)$ onto $(0,1)$. We set $\lambda(c)=c/(1-c^2)$ and, throughout, assume $n\ge4$, so that $f_n$ is log-concave.
+
+\emph{The cone statistic.} Fix a unit vector $u$, send $\sqrt{nP}\,u$, and let $S=\ip{u}{Y/\|Y\|}$ be the cosine between the received vector and the transmitted direction. Its law does not depend on $u$. Let
+\[
+J=-\ln v_n(S),\qquad F_n(x)=\Prob(J\le x),\qquad j_n=F_n^{-1}(\varepsilon).
+\]
+Since $S$ has a continuous positive density on $(-1,1)$ (Appendix~\ref{app:local}), $F_n$ is continuous and strictly increasing on $(0,\infty)$, so $j_n$ is well defined. Put $\cs=\sqrt{P/(1+P)}$, $\lambda_\star=\lambda(\cs)=\sqrt{P(1+P)}$ and
+\[
+\kappa=\frac{\phi(z)}{\sqrt V},\qquad L_n=nC+\sqrt{nV}\,z+\tfrac12\ln n,
+\]
+where $\phi=\Phi'$.
+
+\emph{Shannon's cone bound.} Every equal-power code of size $M$ satisfies $\varepsilon_{\rm ML}\ge F_n(\ln M)$~\cite[eq.~(15)]{Shannon59}; Lemma~\ref{lem:identity} below reproves this. Hence $\ln\Meq(n,\varepsilon,P)\le j_n$. We call $j_n$ the cone bound. Its expansion
+\begin{equation}\label{eq:jn}
+j_n=L_n+U(P,\varepsilon)+o(1),
+\end{equation}
+with $U$ as in~\eqref{eq:U}, was derived by Yavas, Kostina and Effros~\cite[Sec.~VI-C]{YKE24}, who outline the computation with remainder $O(n^{-1/2})$. To keep the paper self-contained, Appendix~\ref{app:cone} gives a complete proof of~\eqref{eq:jn}. We use~\eqref{eq:jn} only to translate our results into absolute constants. Theorem~\ref{thm:main} and Proposition~\ref{prop:ach} are stated relative to $j_n$ and do not depend on it.
+
+\emph{Uncovered fraction.} For unit vectors $x_1,\dots,x_m$ and a threshold $c\in(-1,1)$, the \emph{uncovered fraction} is
+\[
+h(x_1,\dots,x_m;c)=\Prob\Bigl(\max_{i}\ip{x_i}{U}<c\Bigr),
+\]
+the normalized area outside the union of the caps $\{\theta:\ip{x_i}{\theta}\ge c\}$. Their total normalized area, counted with multiplicity, is $m\,v_n(c)$.
+
+%=====================================================================
+\section{Main Results}\label{sec:results}
+
+\begin{theorem}[Partial coverings at fixed angle]\label{thm:cover}
+Let $c\in(0,1)$ and $t>0$. For each $n\ge4$ let $m_n\ge1$, let $x_{n,1},\dots,x_{n,m_n}\in\Sph$ be arbitrary (repetitions allowed), and let $c_n\in(0,1)$ satisfy $c_n\to c$ and $m_nv_n(c_n)\to t$. Then
+\[
+\liminf_{n\to\infty}h(x_{n,1},\dots,x_{n,m_n};c_n)\ge e^{-2t}.
+\]
+\end{theorem}
+
+Since $v_n(c_n)$ decays exponentially, $m_n$ grows exponentially in $n$. No symmetry of the arrangement is assumed. The bound is informative when $e^{-2t}>(1-t)_+$, that is, for $t>t_0\approx0.797$; for smaller $t$ the union bound $h\ge1-t$ is stronger. At $t=1$ it shows that the caps cover at most $1-e^{-2}<0.8647$ of the sphere asymptotically.
+
+\begin{definition}\label{def:profile}
+Let $c\in(0,1)$. A continuous function $\eta:(0,\infty)\to[0,1]$ is an \emph{uncovered-fraction profile at angle $c$} if, for every $t>0$ and all sequences as in Theorem~\ref{thm:cover} (with this $c$ and $t$), $\liminf_nh(x_{n,1},\dots,x_{n,m_n};c_n)\ge\eta(t)$. For such $\eta$ put
+\[
+\Delta[\eta]=\int_0^\infty\frac{[\eta(t)-(1-t)_+]_+}{t^2}\dd t.
+\]
+\end{definition}
+
+Theorem~\ref{thm:cover} says that $e^{-2t}$ is a profile at every angle $c\in(0,1)$, and we write $\Delta=\Delta[e^{-2t}]$.
+
+\begin{theorem}[Converse relative to the cone bound]\label{thm:main}
+Fix $P>0$ and $\varepsilon\in(0,1)$, and let $\eta$ be an uncovered-fraction profile at angle $\cs=\sqrt{P/(1+P)}$. Then
+\[
+\limsup_{n\to\infty}\bigl(\ln\Meq(n,\varepsilon,P)-j_n\bigr)\le-\Delta[\eta],
+\]
+and the same holds for $\Meqmax$.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+For every $P>0$ and $\varepsilon\in(0,1)$, under average or maximal error,
+\[
+\ln\Meq(n,\varepsilon,P)\le j_n-\Delta+o(1)=nC+\sqrt{nV}\,z+\tfrac12\ln n+U(P,\varepsilon)-\Delta+o(1),
+\]
+where the equality uses the cone-bound expansion~\eqref{eq:jn}.
+\end{corollary}
+
+\begin{proposition}[The constant $\Delta$]\label{prop:delta}
+The function $e^{-2t}-1+t$ has exactly one zero $t_0$ in $(0,1)$, and
+\[
+\Delta=-\ln t_0-2E_1(2t_0),\qquad E_1(x)=\int_x^\infty\frac{e^{-s}}{s}\dd s.
+\]
+Moreover $0.79681<t_0<0.79682$ and $0.05290<\Delta<0.05291$; in bits, $0.07632<\Delta/\ln2<0.07633$. The numerical enclosures are proved by certified interval arithmetic (Appendix~\ref{app:cert}).
+\end{proposition}
+
+\begin{proposition}[Calibration by random coverings]\label{prop:calib}
+(a) $\Delta[e^{-t}]=\gamma$, Euler's constant.
+(b) Every uncovered-fraction profile $\eta$ at any angle $c\in(0,1)$ satisfies $\eta(t)\le e^{-t}$ for all $t>0$, hence $\Delta[\eta]\le\gamma$.
+\end{proposition}
+
+Part (b) comes from independent uniform centers, whose expected uncovered fraction is $(1-t/m)^m\to e^{-t}$. So $\gamma$ is the most that Theorem~\ref{thm:main} could ever give. The next proposition shows that $\gamma$ would also be tight.
+
+\begin{proposition}[Exact random spherical coding]\label{prop:ach}
+Fix $P>0$, $\varepsilon\in(0,1)$ and $\ell\in\R$. Let $M_n=\lceil e^{j_n+\ell}\rceil$, and let $\bar e_n$ be the average error probability under ML decoding of $M_n$ independent codewords drawn uniformly from the power sphere, averaged over the ensemble. Then
+\[
+\sqrt n\,(\bar e_n-\varepsilon)\to\kappa\,(\ell+\gamma).
+\]
+Consequently, under average error, $\liminf_{n\to\infty}\bigl(\ln\Meq(n,\varepsilon,P)-j_n\bigr)\ge-\gamma$.
+\end{proposition}
+
+Shannon~\cite[eq.~(18)]{Shannon59} wrote the exact ensemble-average error of independent uniform spherical codes under ML decoding. Yavas \emph{et al.}~\cite[Sec.~VI-A]{YKE24} evaluate the relaxation~\cite[eq.~(19)]{Shannon59} of this formula, which bounds $1-(1-p)^{M-1}$ by $Mp$ below a threshold and by $1$ above it, and obtain the constant $U-1$. Proposition~\ref{prop:ach} evaluates the exact formula instead. The Gumbel limit behind $\gamma$ is the same mechanism that produces Euler's constant in the high-SNR analysis of~\cite[Th.~4]{Zlatanov26}, where the SNR tends to infinity before $n$ does.
+
+Combining Corollary~\ref{cor:main}, Proposition~\ref{prop:ach} and~\eqref{eq:jn}, under average error
+\begin{equation}\label{eq:bracket}
+U-\gamma\le\liminf_{n}\,(\ln\Meq-L_n)\le\limsup_n\,(\ln\Meq-L_n)\le U-\Delta .
+\end{equation}
+By Theorem~\ref{thm:main} and Proposition~\ref{prop:calib}(b), the whole bracket is governed by the best uncovered-fraction profile at the single angle $\cs$.
+
+\begin{conjecture}[Random partial coverings are optimal at fixed angle]\label{conj:cover}
+For every $c\in(0,1)$, $e^{-t}$ is an uncovered-fraction profile at angle $c$.
+\end{conjecture}
+
+\begin{corollary}[Conditional on Conjecture~\ref{conj:cover}]\label{cor:cond}
+If $e^{-t}$ is an uncovered-fraction profile at angle $\cs$, then $\lim_n(\ln\Meq(n,\varepsilon,P)-j_n)=-\gamma$ under average error, and hence $\lim_n(\ln\Meq-L_n)=U(P,\varepsilon)-\gamma$.
+\end{corollary}
+
+\begin{IEEEproof}
+Theorem~\ref{thm:main} with $\eta=e^{-t}$, Proposition~\ref{prop:calib}(a), Proposition~\ref{prop:ach} and~\eqref{eq:jn}.
+\end{IEEEproof}
+
+Conjecture~\ref{conj:cover} is a fixed-angle analogue of a conjecture of Hoehner and Kur~\cite[Conj.~4.2]{HoehnerKur21}, who ask whether random partial coverings by $\lceil\alpha N\rceil$ caps of area $1/N$ are asymptotically optimal when $N\to\infty$ first and the dimension tends to infinity afterwards. In their order of limits the caps become small and the geometry is locally Euclidean. At a fixed angle the caps stay large and the dimension grows with their number. For total area one, antipodal configurations and $\ln N=o(\sqrt n)$, Hoehner and Kur~\cite[Th.~1]{HoehnerKur26} proved the corresponding statement in a joint limit, again with the random value.
+
+\begin{remark}[Finite blocklength]\label{rem:finite}
+All results are limits as $n\to\infty$ at fixed $(P,\varepsilon)$. The error terms are not quantified. In the proof of Theorem~\ref{thm:cover} the norm-concentration step and the threshold correction decay roughly like $n^{-1/4}$, so the improvement over the cone bound may emerge only at large blocklengths. No inequality at a given finite $n$ is claimed.
+\end{remark}
+
+\begin{remark}[Maximal power, conditional]\label{rem:maxpower}
+For codes of maximal power $\|x\|^2\le nP$, Corollary~\ref{cor:main} transfers if the optimal log code sizes under the maximal-power and equal-power constraints differ by $o(1)$ at the same blocklength. We do not prove such a ball-to-sphere transfer here, and the following statement is conditional on it. Under that hypothesis the maximal-power constant would be at most $U-\Delta$, which is below the constant $S(P)z^2+\overline B(P)$ of~\eqref{eq:YKE} by $\Delta+\tfrac12[\ln(1+P/2)-P/(P+2)]$.
+\end{remark}
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:cover}}\label{sec:cover}
+
+We use two facts. The first collects the asymptotics of caps near a fixed angle and is proved in Appendix~\ref{app:caps}.
+
+\begin{lemma}[Cap asymptotics]\label{lem:caps}
+Let $c_n\to c\in(0,1)$ and $\lambda=\lambda(c)$. Extend $f_n$ by zero outside $(-1,1)$.
+\begin{enumerate}
+\item[(a)] For every $u\in\R$, $f_n(c_n+u/n)/f_n(c_n)\to e^{-\lambda u}$; and for all $u\in\R$, $f_n(c_n+u/n)/f_n(c_n)\le e^{-\lambda_nu}$, where $\lambda_n=(1-3/n)\lambda(c_n)\to\lambda$.
+\item[(b)] For every fixed $d\in\R$, $n\,v_n(c_n+d/n)/f_n(c_n)\to e^{-\lambda d}/\lambda$.
+\item[(c)] For every $s\in(0,1)$, $v_n(s)\le f_n(s)(1-s^2)/((n-3)s)$.
+\end{enumerate}
+\end{lemma}
+
+The second is \v{S}id\'ak's inequality~\cite{Sidak67,Khatri67}, in the slab form of~\cite[Lemma~1]{HoehnerKur26}: if $G$ is a standard Gaussian vector in $\R^n$, $a_1,\dots,a_m\in\R^n\setminus\{0\}$ and $\tau_1,\dots,\tau_m>0$, then
+\begin{equation}\label{eq:sidak}
+\Prob\bigl(|\ip{a_i}{G}|\le\tau_i\ \ \forall i\bigr)\ge\prod_{i=1}^m\Prob\bigl(|\ip{a_i}{G}|\le\tau_i\bigr).
+\end{equation}
+
+\emph{Idea of the proof.} A uniform point $U$ is moved by a tangent Gaussian step of length about $a/\sqrt n$ and renormalized. The result $U'$ is again uniform. Conditionally on $U$, the event $U'\in$ cap $i$ is, up to a negligible norm fluctuation, a one-sided Gaussian half-space event of probability $p_i(U)$. Averaging over $U$ gives $\E\sum_ip_i(U)\to t$ exactly, by the computation~\eqref{eq:twoexp} below. \v{S}id\'ak's inequality lower-bounds the probability of avoiding all caps by $\prod_i(1-2p_i(U))\approx e^{-2\sum_ip_i}$; the factor $2$ appears because the slabs are two-sided. Finally, $a\to\infty$.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:cover}]
+Write $x_i=x_{n,i}$, $m=m_n$, $t_n=mv_n(c_n)$ and $\lambda=\lambda(c)$. Fix $a>0$.
+
+\emph{The perturbation.} Let $\hat G\sim\mathcal N(0,I_n)$ be independent of $U$, let $\Pi_U$ be the orthogonal projection onto $U^\perp$, and put $G=\Pi_U\hat G$ and
+\[
+U'=\frac{U+(a/n)G}{\|U+(a/n)G\|}.
+\]
+The denominator is at least one, since $G\perp U$. For an orthogonal matrix $O$ we have $O\Pi_U\hat G=\Pi_{OU}O\hat G$ and $(OU,O\hat G)\overset{d}{=}(U,\hat G)$, so $OU'\overset d=U'$ and $U'$ is uniform on $\Sph$. Hence $h_n:=h(x_1,\dots,x_m;c_n)=\Prob(\max_i\ip{x_i}{U'}<c_n)$.
+
+\emph{Reduction to slab events.} Conditionally on $U$, $\|G\|^2\sim\chi^2_{n-1}$. Let $N_n=\{\|G\|^2\ge n-n^{3/4}\}$. By Chebyshev's inequality, $\Prob(N_n^c)\le2(n-1)/(n^{3/4}-1)^2\to0$. Put $b_n=c_n\sqrt{1+a^2(n-n^{3/4})/n^2}$. On $N_n$, $\|U+(a/n)G\|\ge b_n/c_n$, and since $c_n>0$,
+\[
+\ip{x_i}{U'}\ge c_n\ \Longrightarrow\ \ip{x_i}{U}+\tfrac an\ip{x_i}{G}\ge c_n\|U+\tfrac anG\|\ge b_n .
+\]
+Let $\tau_i(U)=n(b_n-\ip{x_i}{U})/a$. Then
+\begin{equation}\label{eq:reduction}
+h_n\ge\Prob\bigl(\ip{x_i}{G}<\tau_i(U)\ \forall i\bigr)-\Prob(N_n^c).
+\end{equation}
+Moreover $n(b_n-c_n)\to ca^2/2$, and $b_n\ge c_n$.
+
+\emph{The mean of the one-sided probabilities.} Conditionally on $U$, $\xi_i=\ip{x_i}{G}=\ip{\Pi_Ux_i}{\hat G}$ is centered Gaussian with variance $1-\ip{x_i}{U}^2$. Let $p_i(U)=\Prob(\xi_i\ge\tau_i(U)\mid U)$. The law of $X=\ip{x_i}{U}$ has density $f_n$ for every $i$. Substituting $X=c_n+u/n$,
+\[
+\frac{\E p_i(U)}{v_n(c_n)}=\frac{f_n(c_n)}{n\,v_n(c_n)}\int_\R\frac{f_n(c_n+u/n)}{f_n(c_n)}\,Q\!\left(\frac{n(b_n-c_n)-u}{a\sqrt{1-(c_n+u/n)^2}}\right)\dd u .
+\]
+The prefactor tends to $\lambda$ by Lemma~\ref{lem:caps}(b). The integrand converges pointwise to $e^{-\lambda u}Q\bigl((ca^2/2-u)/(a\sqrt{1-c^2})\bigr)$ by Lemma~\ref{lem:caps}(a). For domination, take $n$ so large that $\lambda/2\le\lambda_n\le2\lambda$. On $u\ge0$ the integrand is at most $e^{-\lambda u/2}$. On $u<0$, since $n(b_n-c_n)\ge0$ and the standard deviation is at most one, it is at most $e^{2\lambda|u|}Q(|u|/a)$, which is integrable. By dominated convergence and Tonelli's theorem, with $Z$ standard normal,
+\begin{equation}\label{eq:twoexp}
+\lambda\int_\R e^{-\lambda u}\,\Prob\bigl(u\ge\tfrac{ca^2}2-a\sqrt{1-c^2}\,Z\bigr)\dd u
+=\E\,e^{-\lambda(ca^2/2-a\sqrt{1-c^2}Z)}
+=e^{-\lambda ca^2/2+\lambda^2a^2(1-c^2)/2}=1,
+\end{equation}
+because $\lambda^2(1-c^2)=\lambda c$. Hence $\E p_i(U)=v_n(c_n)(1+o(1))$, uniformly in $i$, and
+\[
+\mu_n:=\E\sum_{i=1}^mp_i(U)=t_n(1+o(1))\to t .
+\]
+
+\emph{A good event for $U$.} Let $d=ca^2/4$ and $E_n=\{\max_i\ip{x_i}{U}\le c_n+d/n\}$. By the union bound and Lemma~\ref{lem:caps}(b) at $d$ and at $0$,
+\[
+\Prob(E_n)\ge1-m\,v_n(c_n+d/n)=1-t_n\frac{v_n(c_n+d/n)}{v_n(c_n)}\to1-te^{-\lambda d}=:\pi_a .
+\]
+On $E_n$, $\tau_i(U)\ge(n(b_n-c_n)-d)/a\to ca/4$; so for all large $n$, $\tau_i(U)\ge ca/8$ for every $i$ on $E_n$. Since the conditional standard deviation of $\xi_i$ is at most one, $p_i(U)\le Q(ca/8)=:q_a<1/2$ on $E_n$.
+
+\emph{\v{S}id\'ak's inequality.} On $E_n$ all $\tau_i(U)$ are positive. Coordinates with $\Pi_Ux_i=0$ satisfy $\xi_i\equiv0<\tau_i$ and can be dropped. For the others the boundaries $\{|\xi_i|=\tau_i\}$ are null, so~\eqref{eq:sidak} applied conditionally on $U$ gives, on $E_n$,
+\[
+\Prob\bigl(\xi_i<\tau_i\ \forall i\mid U\bigr)\ge\Prob\bigl(|\xi_i|\le\tau_i\ \forall i\mid U\bigr)\ge\prod_i\bigl(1-2p_i(U)\bigr).
+\]
+The map $p\mapsto-\ln(1-2p)$ is convex and vanishes at $0$, so $1-2p\ge e^{-k_ap}$ on $[0,q_a]$ with $k_a=-\ln(1-2q_a)/q_a$. Choose $a$ so large that $\pi_a>0$. For large $n$, $\Prob(E_n)>0$, and Jensen's inequality conditionally on $E_n$ gives
+\begin{align*}
+\Prob\bigl(\xi_i<\tau_i\ \forall i\bigr)&\ge\E\Bigl[\mathbf 1_{E_n}e^{-k_a\sum_ip_i(U)}\Bigr]
+\ge\Prob(E_n)\exp\Bigl(-k_a\frac{\E[\mathbf 1_{E_n}\sum_ip_i(U)]}{\Prob(E_n)}\Bigr)\\
+&\ge\Prob(E_n)\,e^{-k_a\mu_n/\Prob(E_n)} .
+\end{align*}
+
+\emph{Limits.} The function $\pi\mapsto\pi e^{-k\mu/\pi}$ is increasing on $(0,\infty)$ for $k,\mu\ge0$. Fix $\pi'\in(0,\pi_a)$. For large $n$, $\Prob(E_n)\ge\pi'$, and by~\eqref{eq:reduction},
+\[
+\liminf_nh_n\ge\liminf_n\pi'e^{-k_a\mu_n/\pi'}=\pi'e^{-k_at/\pi'} .
+\]
+Let $\pi'\uparrow\pi_a$, and then $a\to\infty$. Then $\pi_a\to1$, $q_a\to0$ and $k_a\to2$, which proves $\liminf_nh_n\ge e^{-2t}$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:converse}
+
+\subsection{An exact identity for the excess over the cone bound}
+
+For a unit vector $u$, the received direction $\Theta=Y/\|Y\|$ under input $\sqrt{nP}\,u$ has, relative to the uniform law on $\Sph$, the density $\psi_n(\ip{u}{\theta})$, where
+\[
+\psi_n(s)=\frac{2\pi^{n/2}}{\Gamma(n/2)}(2\pi)^{-n/2}\int_0^\infty r^{n-1}e^{-(r^2-2r\sqrt{nP}\,s+nP)/2}\dd r,\qquad s\in[-1,1].
+\]
+This follows by integrating the Gaussian density along rays. The function $\psi_n$ is continuous, positive and strictly increasing on $[-1,1]$.
+
+Fix an equal-power code with directions $u_1,\dots,u_M$. For $0\le t\le M$ let $c(t)=v_n^{-1}(t/M)$, with $c(0)=1$ and $c(M)=-1$. Let $A(t)$ be the normalized area of $\bigcup_m\{\theta:\ip{u_m}{\theta}\ge c(t)\}$, a union of $M$ caps of normalized area $t/M$ each. Put $g(t)=\psi_n(c(t))$ and $D(t)=\min(t,1)-A(t)$.
+
+\begin{lemma}[Excess-error identity]\label{lem:identity}
+The function $g$ is continuous and nonincreasing on $[0,M]$, the function $D$ is continuous with $0\le D(t)\le\min(t,1)$ and $D(0)=D(M)=0$, and
+\begin{equation}\label{eq:identity}
+\varepsilon_{\rm ML}-F_n(\ln M)=\frac1M\int_{[0,M]}D(t)\,\bigl(-\dd g(t)\bigr)\ \ge0 .
+\end{equation}
+Moreover $A$ and $\min(t,1)$ are nondecreasing with increments in $[0,t_2-t_1]$ on every interval $[t_1,t_2]$, so $D$ is $1$-Lipschitz. For $0<t<M$,
+\begin{equation}\label{eq:gF}
+\frac{g(t)}{M}=\frac{F_n'(\ln M-\ln t)}{t}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+In polar coordinates $y=r\theta$, each $p_m(r\theta)$ is an increasing function of $\ip{u_m}{\theta}$, the same function for every $m$. Hence $\max_mp_m(r\theta)$ is that function evaluated at $\max_m\ip{u_m}{\theta}$, and integrating over $r$ in~\eqref{eq:MLsuccess} gives
+\[
+1-\varepsilon_{\rm ML}=\frac1M\E\,\psi_n\Bigl(\max_m\ip{u_m}{U}\Bigr).
+\]
+Let $T_*=Mv_n(\max_m\ip{u_m}{U})$. Then $T_*\le t$ if and only if $\max_m\ip{u_m}{U}\ge c(t)$, so $\Prob(T_*\le t)=A(t)$ and $\psi_n(\max_m\ip{u_m}{U})=g(T_*)$. Therefore $1-\varepsilon_{\rm ML}=\frac1M\int_{[0,M]}g\dd A$.
+
+For a single direction $u$, $T=Mv_n(\ip{u}{U})$ is uniform on $(0,M)$ when $U$ is uniform. Under the channel, the law of $\Theta$ has density $\psi_n(\ip{u}{\cdot})$, so $T=Mv_n(S)=Me^{-J}$ has density $g(t)/M$ on $(0,M)$. Hence $F_n(x)=\Prob(T\ge Me^{-x})=\frac1M\int_{Me^{-x}}^Mg$, which gives~\eqref{eq:gF} by differentiation, and $1-F_n(\ln M)=\frac1M\int_0^1g=\frac1M\int_{[0,M]}g\dd\min(t,1)$.
+
+Subtracting, $\varepsilon_{\rm ML}-F_n(\ln M)=\frac1M\int g\dd D$. Here $g$ is continuous and monotone, and $D$ is continuous and of bounded variation with $D(0)=0$ (a finite set has area zero) and $D(M)=0$ (at $c=-1$ every cap is the whole sphere). Integration by parts for Riemann--Stieltjes integrals gives~\eqref{eq:identity}. The union bound gives $A(t)\le\min(t,1)$, so $D\ge0$. When $t$ increases from $t_1$ to $t_2$, the union grows by at most the sum of the areas added to the individual caps, which is $t_2-t_1$.
+\end{IEEEproof}
+
+The inequality $D\ge0$ in~\eqref{eq:identity} is Shannon's cone bound; the identity keeps the defect $D$.
+
+\subsection{Local limit of the cone statistic}
+
+Let $r_n(x)=v_n^{-1}(e^{-x})$ for $x>0$, an increasing $C^1$ function. Then $F_n(x)=\Prob(S\le r_n(x))$, and $q_n:=r_n(j_n)$ is the $\varepsilon$-quantile of $S$. Put $B=\sqrt{1+P/2}$ and $\tau=B(1+P)^{-3/2}$. The following lemma is proved in Appendix~\ref{app:local}.
+
+\begin{lemma}[Local limit]\label{lem:local}
+Fix $P>0$ and $\varepsilon\in(0,1)$.
+\begin{enumerate}
+\item[(a)] $\sqrt n\,(q_n-\cs)\to\tau z$; in particular $q_n\to\cs$.
+\item[(b)] For every sequence $\beta_n\ge0$ with $\beta_n=o(\sqrt n)$,
+\[
+\sup_{|b|\le\beta_n}\sqrt n\,\bigl|r_n(j_n+b)-q_n\bigr|\to0,\qquad
+\sup_{|b|\le\beta_n}\bigl|\sqrt n\,F_n'(j_n+b)-\kappa\bigr|\to0 .
+\]
+\end{enumerate}
+\end{lemma}
+
+\subsection{Proof of the theorem}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+Since $\Meqmax\le\Meq$, it suffices to treat average error. By Proposition~\ref{prop:calib}(b), $\eta(t)\le e^{-t}$, so $\Delta[\eta]\le\gamma<\infty$. Write $M_n=\Meq(n,\varepsilon,P)$ and $\ell_n=\ln M_n-j_n$. The cone bound gives $\ell_n\le0$. Suppose the claim fails. Then there is a subsequence along which $\ell_n\to\ell\in(-\Delta[\eta],0]$; we work along it. Since $j_n=-\ln v_n(q_n)$ and $q_n\to\cs>0$ by Lemma~\ref{lem:local}(a), $j_n\to\infty$, and hence $M_n\to\infty$.
+
+Take an optimal code of size $M_n$ and apply Lemma~\ref{lem:identity}, with $g_n,A_n,D_n$ the corresponding functions. Since the code has a decoder with average error at most $\varepsilon$ and ML is optimal, $\varepsilon_{\rm ML}\le\varepsilon=F_n(j_n)$.
+
+\emph{Thresholds.} For fixed $t>0$, the cap threshold is $c_n(t)=v_n^{-1}(t/M_n)=r_n(j_n+\ell_n-\ln t)$. By Lemma~\ref{lem:local} with bounded $\beta_n$, $c_n(t)\to\cs$. The $M_n$ caps have total area exactly $t$. Since $\eta$ is a profile at angle $\cs$, $\liminf_n(1-A_n(t))\ge\eta(t)$ along the subsequence. (Definition~\ref{def:profile} concerns full sequences. Complete the subsequence to a full sequence by using, at the other indices, $m_n=\lceil t/v_n(\cs)\rceil$ arbitrary centers and $c_n=v_n^{-1}(t/m_n)$, which tends to $\cs$ by Lemma~\ref{lem:caps}(b). The $\liminf$ along a subsequence is at least the $\liminf$ of the full sequence.) Hence, together with $D_n\ge0$,
+\[
+\liminf_nD_n(t)\ge\bigl[\eta(t)-(1-\min(t,1))\bigr]_+=\bigl[\eta(t)-(1-t)_+\bigr]_+=:D(t).
+\]
+The function $D$ is continuous and each $D_n$ is $1$-Lipschitz. Fix $0<\alpha<\beta<\infty$ and $\delta>0$, and take a finite grid of $[\alpha,\beta]$ with mesh at most $\delta$. For large $n$, $D_n\ge D-\delta$ at every grid point, and hence $D_n\ge D-2\delta-\omega_D(\delta)$ on $[\alpha,\beta]$, where $\omega_D$ is the modulus of continuity of $D$ on $[\alpha,\beta]$. Hence $D_n\ge D-o(1)$ uniformly on $[\alpha,\beta]$.
+
+\emph{The measure.} Let $\nu_n$ be the measure $\sqrt n\,(-\dd g_n)/M_n$ on $[\alpha,\beta]$; it is nonnegative because $g_n$ is nonincreasing. By~\eqref{eq:gF} and Lemma~\ref{lem:local}(b), for $\alpha\le t_1<t_2\le\beta$,
+\[
+\nu_n([t_1,t_2])=\sqrt n\Bigl[\frac{F_n'(j_n+\ell_n-\ln t_1)}{t_1}-\frac{F_n'(j_n+\ell_n-\ln t_2)}{t_2}\Bigr]\to\kappa\Bigl(\frac1{t_1}-\frac1{t_2}\Bigr)=\int_{t_1}^{t_2}\frac{\kappa}{t^2}\dd t .
+\]
+The limit measure has a continuous distribution function, so $\nu_n$ converges weakly on $[\alpha,\beta]$ to $\kappa t^{-2}\dd t$.
+
+\emph{Conclusion.} Since $D_n\ge0$ and $-\dd g_n\ge0$, Lemma~\ref{lem:identity} gives
+\[
+\sqrt n\bigl(\varepsilon_{\rm ML}-F_n(\ln M_n)\bigr)\ge\int_{[\alpha,\beta]}D_n\dd\nu_n\ge\int_{[\alpha,\beta]}D\dd\nu_n-o(1)\,\nu_n([\alpha,\beta])\to\kappa\int_\alpha^\beta\frac{D(t)}{t^2}\dd t .
+\]
+On the other hand, by Lemma~\ref{lem:local}(b),
+\[
+\sqrt n\bigl(\varepsilon_{\rm ML}-F_n(\ln M_n)\bigr)\le\sqrt n\bigl(F_n(j_n)-F_n(j_n+\ell_n)\bigr)=-\sqrt n\int_0^{\ell_n}F_n'(j_n+b)\dd b\to-\kappa\ell .
+\]
+Since $\kappa>0$, $\ell\le-\int_\alpha^\beta D(t)t^{-2}\dd t$ for all $0<\alpha<\beta$, so $\ell\le-\Delta[\eta]$. This contradicts the choice of $\ell$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:main}]
+Theorem~\ref{thm:main} with the profile $\eta(t)=e^{-2t}$ of Theorem~\ref{thm:cover} (at angle $\cs\in(0,1)$), followed by~\eqref{eq:jn}.
+\end{IEEEproof}
+
+%=====================================================================
+\section{The Constant, the Calibration and Random Coding}\label{sec:calib}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:delta}]
+Let $w(t)=e^{-2t}-1+t$. It is convex with $w(0)=0$, $w'(0)=-1$ and $w(1)=e^{-2}>0$. Hence it has exactly one zero $t_0\in(0,1)$, with $w<0$ on $(0,t_0)$ and $w>0$ on $(t_0,1]$. For $t\ge1$ the integrand of $\Delta$ is $e^{-2t}t^{-2}>0$. Therefore
+\[
+\Delta=\int_{t_0}^\infty\frac{e^{-2t}}{t^2}\dd t+\int_{t_0}^1\frac{t-1}{t^2}\dd t
+=\Bigl(\frac{e^{-2t_0}}{t_0}-2E_1(2t_0)\Bigr)+\Bigl(1-\ln t_0-\frac1{t_0}\Bigr),
+\]
+where the first integral was integrated by parts. Substituting $e^{-2t_0}=1-t_0$ gives $\Delta=-\ln t_0-2E_1(2t_0)$. The enclosures are certified in Appendix~\ref{app:cert}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:calib}]
+(a) Since $e^{-t}\ge1-t$, the positive part is inactive, and
+\[
+\Delta[e^{-t}]=\int_0^1\frac{e^{-t}-1+t}{t^2}\dd t+\int_1^\infty\frac{e^{-t}}{t^2}\dd t .
+\]
+Integrating the first term by parts gives $-e^{-1}+\Ein(1)$, where $\Ein(x)=\int_0^x(1-e^{-s})s^{-1}\dd s$. The second term is $E_2(1)=e^{-1}-E_1(1)$. Hence $\Delta[e^{-t}]=\Ein(1)-E_1(1)=\gamma$, by the classical identity $\Ein(x)=E_1(x)+\ln x+\gamma$.
+
+(b) Fix $c\in(0,1)$ and $t>0$. Let $c_n=c$ and $m_n=\lceil t/v_n(c)\rceil$, so that $m_nv_n(c)\to t$ because $v_n(c)\to0$. Draw $m_n$ independent uniform centers. The expected uncovered fraction is $(1-v_n(c))^{m_n}\to e^{-t}$, so some realization satisfies $h\le(1-v_n(c))^{m_n}$. These arrangements are admissible in Definition~\ref{def:profile}, hence $\eta(t)\le e^{-t}$. Monotonicity of $\eta\mapsto\Delta[\eta]$ and part (a) give $\Delta[\eta]\le\gamma$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:ach}]
+Write $M=M_n$ and $\ell_n=\ln M_n-j_n$; then $\ell_n\to\ell$ because $j_n\to\infty$. Decode by ML, which for equal-power codes selects the largest cosine $\ip{u_m}{Y/\|Y\|}$. Given that message $1$ is sent and given $Y$, the other directions are independent and uniform. Ties have probability zero, so the conditional error probability is $1-(1-v_n(S))^{M-1}$, as in Shannon's formula~\cite[eq.~(18)]{Shannon59}. Let $W$ be the minimum of $M-1$ independent uniform variables on $(0,1)$, independent of everything else. Then $(1-v)^{M-1}=\Prob(W>v)$, and the ensemble-average error is
+\[
+\bar e_n=\Prob\bigl(W\le e^{-J}\bigr)=\E\,F_n(\ln M+A),\qquad A=-\ln(MW).
+\]
+For $x\ge0$ and $M\ge2$, $\Prob(A>x)=1-(1-e^{-x}/M)^{M-1}\le e^{-x}$ and $\Prob(A<-x)=\bigl[(1-e^x/M)_+\bigr]^{M-1}\le\exp(-e^x/2)$. Moreover, for every $x\in\R$ and $M>e^{-x}$, $\Prob(A\le x)=(1-e^{-x}/M)^{M-1}\to\exp(-e^{-x})$, the standard Gumbel law, whose mean is $\gamma$. By the tail bounds, $A$ is uniformly integrable as $M\to\infty$, so $\E A\to\gamma$ and $\E[|A|\mathbf 1\{|A|>\ln n\}]\to0$.
+
+Let $\beta_n=\ln n+|\ell|+1$, so that $|\ell_n+A|\le\beta_n$ on $\{|A|\le\ln n\}$ for large $n$. By Lemma~\ref{lem:local}(b), $\rho_n:=\sup_{|b|\le\beta_n}|\sqrt n\,F_n'(j_n+b)-\kappa|\to0$, and hence, on $\{|A|\le\ln n\}$,
+\[
+\Bigl|\sqrt n\bigl(F_n(j_n+\ell_n+A)-F_n(j_n)\bigr)-\kappa(\ell_n+A)\Bigr|\le\rho_n|\ell_n+A| .
+\]
+On $\{|A|>\ln n\}$ the difference $F_n(j_n+\ell_n+A)-F_n(j_n)$ lies in $[-1,1]$, and $\sqrt n\,\Prob(|A|>\ln n)\le\sqrt n\,(1/n+e^{-n/2})\to0$. Since $F_n(j_n)=\varepsilon$,
+\[
+\sqrt n\,(\bar e_n-\varepsilon)=\kappa\,\E\bigl[(\ell_n+A)\mathbf 1\{|A|\le\ln n\}\bigr]+O\bigl(\rho_n\,\E|\ell_n+A|\bigr)+o(1)\to\kappa(\ell+\gamma).
+\]
+For $\ell<-\gamma$ the limit is negative, so $\bar e_n<\varepsilon$ for large $n$. Some code of the ensemble then has average error below $\varepsilon$, and $\ln\Meq\ge\ln M_n=j_n+\ell_n$. Hence $\liminf_n(\ln\Meq-j_n)\ge\ell$, and letting $\ell\uparrow-\gamma$ proves the last claim.
+\end{IEEEproof}
+
+Proposition~\ref{prop:ach} concerns average error. For maximal error, standard expurgation loses $\ln2$, and we do not pursue sharper arguments here. Since equal-power codes satisfy the maximal-power constraint, Proposition~\ref{prop:ach} also bounds the maximal-power optimum from below.
+
+%=====================================================================
+\section{Discussion}\label{sec:disc}
+
+\emph{Where the factor $2$ comes from.} In the proof of Theorem~\ref{thm:cover} the events to be avoided are one-sided: $\{\xi_i\ge\tau_i\}$, each of probability $p_i$. If the conditional probability of avoiding all of them were at least $\prod_i(1-p_i)$, the same argument would yield the profile $e^{-t}$, and Theorem~\ref{thm:main} together with Propositions~\ref{prop:calib} and~\ref{prop:ach} would give the exact constant. Such a product bound for the one-sided events $\{\xi_i<\tau_i\}$ holds for Gaussian vectors with nonnegative correlations (a consequence of Slepian's inequality), but here the correlations $\ip{\Pi_Ux_i}{\Pi_Ux_j}$ can have either sign. \v{S}id\'ak's inequality removes the sign condition at the price of symmetric slabs, which doubles each $p_i$. Two simple variants do not help. Splitting the caps between a \v{S}id\'ak part and a union-bound part leads to $\max_x\{e^{-2x}-(t-x)\}$ over $x\in[0,t]$; this function is convex in $x$, so the maximum is $\max(e^{-2t},1-t)$, which is no better. Interpolating Theorem~\ref{thm:cover} with the Lipschitz increments of the covered area also gives nothing, because $1-e^{-2t}$ is concave. Hoehner and Kur~\cite[Sec.~2]{HoehnerKur26} likewise rely on \v{S}id\'ak's inequality and suggest that their antipodality assumption is an artifact of it. For antipodal pairs of caps the event of entering either cap of a pair is itself a two-sided slab event, so no factor is lost there.
+
+\emph{Covering versus packing.} The most economical known complete coverings of high-dimensional spheres by balls have density of order $n\ln n$~\cite{Dumer07}, far above total area one. A code at the constant-order scale lives at total cap area of order one, where the relevant quantity is the profile of partial coverage. Theorem~\ref{thm:main} shows that every improvement in the fixed-angle partial-covering profile translates, through the explicit functional $\Delta[\cdot]$, into an improvement of the AWGN converse, and Proposition~\ref{prop:calib} shows that the random profile is the end point of this route.
+
+\emph{Open problems.} (i) Prove Conjecture~\ref{conj:cover}, or any profile between $e^{-2t}$ and $e^{-t}$. (ii) Quantify the rates in Theorems~\ref{thm:cover} and~\ref{thm:main}. (iii) Establish a ball-to-sphere transfer at the constant order, which would extend Corollary~\ref{cor:main} to maximal power (Remark~\ref{rem:maxpower}). (iv) Prove Proposition~\ref{prop:ach} under maximal error without the expurgation loss.
+
+\section{Conclusion}\label{sec:conclusion}
+Shannon's cone bound, the tightest known converse for equal-power Gaussian codes, is not asymptotically tight at the constant order: it can be lowered by the universal amount $\Delta=-\ln t_0-2E_1(2t_0)>0.0529$ nats. The proof reduces the constant term to the asymptotic partial-covering profile of spherical caps at one fixed angle and supplies the first deterministic profile, $e^{-2t}$, in that exponential regime. The random-coverage profile $e^{-t}$ would close the problem with the value $U-\gamma$, which random spherical codes attain.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:caps}}\label{app:caps}
+
+(a) For $c_n+u/n\in(-1,1)$,
+\[
+\ln\frac{f_n(c_n+u/n)}{f_n(c_n)}=\frac{n-3}2\ln\Bigl(1-\frac{2c_nu/n+u^2/n^2}{1-c_n^2}\Bigr)\to-\frac{cu}{1-c^2}=-\lambda u .
+\]
+The function $\ln f_n=\ln k_n+\frac{n-3}2\ln(1-s^2)$ is concave on $(-1,1)$ with derivative $-(n-3)s/(1-s^2)$. The tangent-line bound at $c_n$ gives $f_n(c_n+u/n)\le f_n(c_n)e^{-\lambda_nu}$, and the bound is trivial outside $(-1,1)$.
+
+(b) Substituting $s=c_n+u/n$, $n\,v_n(c_n+d/n)/f_n(c_n)=\int_d^\infty f_n(c_n+u/n)/f_n(c_n)\dd u$. For large $n$, $\lambda_n\ge\lambda/2$. By (a) the integrand is dominated by $e^{\lambda_n|d|}$ on $[d,0]$ (if $d<0$) and by $e^{-\lambda u/2}$ on $[0,\infty)$. Dominated convergence gives the limit $\int_d^\infty e^{-\lambda u}\dd u=e^{-\lambda d}/\lambda$.
+
+(c) By concavity of $\ln f_n$, $f_n(s+\rho)\le f_n(s)e^{-(n-3)s\rho/(1-s^2)}$ for $\rho\ge0$; integrate over $\rho\in[0,\infty)$.
+
+\section{Proof of Lemma~\ref{lem:local}}\label{app:local}
+
+Rotate so that $u=e_1$. Then $Y=(\sqrt{nP}+Z_1,Z_2,\dots,Z_n)$. Let $H=\sum_{j\ge2}Z_j^2\sim\chi^2_{n-1}$ and $W=(\sqrt{nP}+Z_1)/\sqrt H$, so that $S=\varphi(W)$ with $\varphi(w)=w/\sqrt{1+w^2}$. The function $\varphi$ is an increasing $C^\infty$ bijection from $\R$ onto $(-1,1)$, with inverse $\varphi^{-1}(s)=s/\sqrt{1-s^2}$ and $(\varphi^{-1})'(s)=(1-s^2)^{-3/2}$. Conditioning on $H$,
+\[
+\Prob(W\le w)=\E\,\Phi\bigl(w\sqrt H-\sqrt{nP}\bigr),\qquad f_W(w)=\E\bigl[\sqrt H\,\phi\bigl(w\sqrt H-\sqrt{nP}\bigr)\bigr],
+\]
+where differentiation under the expectation is justified by the integrable bound $\sqrt H/\sqrt{2\pi}$. The density $f_W$ is continuous and positive, and so is $f_S(s)=f_W(\varphi^{-1}(s))(1-s^2)^{-3/2}$ on $(-1,1)$.
+
+\emph{Step 1: limits for $W$.} Let $w=\sqrt P+u/\sqrt n$. Then
+\[
+w\sqrt H-\sqrt{nP}=\sqrt P\,(\sqrt H-\sqrt n)+u\sqrt{H/n}.
+\]
+By the central limit theorem, $(H-n)/\sqrt n\Rightarrow\mathcal N(0,2)$. Since $\sqrt H-\sqrt n=(H-n)/(\sqrt H+\sqrt n)$ and $\sqrt{H/n}\to1$ in probability, $(\sqrt H-\sqrt n,\sqrt{H/n})\Rightarrow(G/\sqrt2,1)$ with $G$ standard normal. Hence, by bounded convergence,
+\[
+\Prob\bigl(W\le\sqrt P+u/\sqrt n\bigr)\to\E\,\Phi\bigl(u+\sqrt{P/2}\,G\bigr)=\Phi(u/B)
+\]
+for every $u$. The convergence is uniform in $u\in\R$ because both sides are monotone in $u$ and the limit is continuous and bounded. For the density, $f_W(w)/\sqrt n=\E[\sqrt{H/n}\,\phi(\sqrt P(\sqrt H-\sqrt n)+u\sqrt{H/n})]$. The integrand converges in law and is dominated by $\sqrt{H/n}/\sqrt{2\pi}$, which is uniformly integrable since $\E[H/n]\le1$. Hence
+\[
+f_W(\sqrt P+u/\sqrt n)/\sqrt n\to\E\,\phi\bigl(u+\sqrt{P/2}\,G\bigr)=\phi(u/B)/B .
+\]
+The $u$-derivative of the left side is bounded in absolute value by $\sup|\phi'|\,\E[H/n]\le1$, so the convergence is uniform on compact sets of $u$.
+
+\emph{Step 2: part (a).} Let $w_n=\varphi^{-1}(q_n)$ be the $\varepsilon$-quantile of $W$. For $\delta>0$, Step~1 gives $\Prob(W\le\sqrt P+(Bz\pm\delta)/\sqrt n)\to\Phi(z\pm\delta/B)$, which is $>\varepsilon$ for $+$ and $<\varepsilon$ for $-$. Hence $\sqrt n(w_n-\sqrt P)\to Bz$. Since $\varphi(\sqrt P)=\cs$ and $\varphi'(\sqrt P)=(1+P)^{-3/2}$, the mean value theorem gives $\sqrt n(q_n-\cs)\to(1+P)^{-3/2}Bz=\tau z$.
+
+\emph{Step 3: thresholds.} We have $r_n'(x)=e^{-x}/f_n(r_n(x))=v_n(s)/f_n(s)$ at $s=r_n(x)$, and $v_n(s)/f_n(s)\le2/((n-3)\cs)$ whenever $s\ge\cs/2$, by Lemma~\ref{lem:caps}(c). For large $n$, $q_n\ge3\cs/4$ and $2\beta_n/((n-3)\cs)<\cs/4$. Since $r_n$ is increasing, the path $b\mapsto r_n(j_n+b)$, $|b|\le\beta_n$, stays in $[\cs/2,1)$: on $b\ge0$ it lies above $q_n$, and on $b<0$ it cannot reach $\cs/2$ before moving by more than $\cs/4$. (In particular $j_n-\beta_n>0$, so the path is defined: $r_n(x)\to-1$ as $x\downarrow0$, so the path would otherwise cross $\cs/2$.) Hence $\sup_{|b|\le\beta_n}|r_n(j_n+b)-q_n|\le2\beta_n/((n-3)\cs)=o(n^{-1/2})$. This is the first claim of (b).
+
+\emph{Step 4: densities.} By the chain rule, $F_n'(x)=f_S(s)\,v_n(s)/f_n(s)$ at $s=r_n(x)$, so
+\[
+\sqrt n\,F_n'(x)=\frac{f_S(s)}{\sqrt n}\cdot\frac{n\,v_n(s)}{f_n(s)}.
+\]
+Let $s=r_n(j_n+b)$ with $|b|\le\beta_n$. By (a) and Step~3, $\sqrt n(s-\cs)=\tau z+o(1)$ uniformly in $b$. By the mean value theorem, $\sqrt n(\varphi^{-1}(s)-\sqrt P)=(1+P)^{3/2}\tau z+o(1)=Bz+o(1)$ uniformly. Step~1 and $(1-s^2)^{-3/2}\to(1+P)^{3/2}$ then give $f_S(s)/\sqrt n\to(1+P)^{3/2}\phi(z)/B=\phi(z)/\tau$ uniformly. For the second factor, Lemma~\ref{lem:caps}(b) with $d=0$ gives $n\,v_n(c_n)/f_n(c_n)\to1/\lambda_\star$ along every sequence $c_n\to\cs$. Hence the convergence is uniform over $|s-\cs|\le\delta_n$ for every $\delta_n\to0$: otherwise a sequence of near-maximizers would contradict it. Therefore $\sqrt nF_n'(j_n+b)\to\phi(z)/(\tau\lambda_\star)$ uniformly in $|b|\le\beta_n$. Finally,
+\[
+\tau\lambda_\star=\frac{\sqrt{(P+2)/2}}{(1+P)^{3/2}}\sqrt{P(1+P)}=\frac{\sqrt{P(P+2)/2}}{1+P}=\sqrt V,
+\]
+so the limit is $\kappa$.
+
+\section{Certified Evaluation of \texorpdfstring{$\Delta$}{Delta}}\label{app:cert}
+
+The enclosures in Proposition~\ref{prop:delta} were computed in two independent ways.
+
+\emph{Ball arithmetic.} We use Arb ball arithmetic at 256-bit precision. The root $t_0$ of $w(t)=e^{-2t}-1+t$ is enclosed by 200 bisection steps; each step certifies the sign of $w$ at an exactly representable midpoint. This gives $t_0\in[0.796812130020020046161520937937580\pm10^{-35}]$. Evaluating the closed form $-\ln t_0-2E_1(2t_0)$ on this ball gives
+\[
+\Delta\in[0.0529022638891214690532130909249\pm5\times10^{-32}].
+\]
+Rigorous adaptive quadrature of the defining integral, with explicit bounds for the omitted pieces $[t_0,t_0+10^{-60}]$ and $[60,\infty)$, agrees to $10^{-27}$. The same computation confirms $\Delta[e^{-t}]=\gamma$, $0.07632<\Delta/\ln2<0.07633$, $0.0916<\Delta/\gamma<0.0917$, $0.5243<\gamma-\Delta<0.5244$ and $1-e^{-2}<0.8647$.
+
+\emph{Exact rational arithmetic.} On $[0,1/2]$ the integrand vanishes, because $w$ is convex with $w(0)=0$ and $w(1/2)<0$. On $[1/2,8]$ we use $4096$ panels per unit length. On each panel the numerator $[e^{-2t}-(1-t)_+]_+$ is bracketed by its values with the exponential and the linear term taken at opposite endpoints. The exponential is enclosed by $(e^{-t/8})^{16}$, using alternating Taylor bounds of degree $11$ and $12$. The panel bounds are divided by $b^2$ for the lower bound and by $a^2$ for the upper bound. The tail beyond $8$ is at most $e^{-16}/8$. Every panel is rounded outward to a multiple of $10^{-12}$. The result is $0.052840048461\le\Delta\le0.052964598999$. This route uses no floating point and independently confirms $0.0528<\Delta<0.0530$.
+
+All lower bounds are rounded down and all upper bounds up. The scripts are archived with the supplementary verification code.
+
+\section{Proof of the Cone-Bound Expansion}\label{app:cone}
+
+We prove $j_n=L_n+U(P,\varepsilon)+o(1)$. Write $\varsigma(w)=w/\sqrt{1+w^2}$ for the map with $S=\varsigma(W)$ of Appendix~\ref{app:local}, and $\zeta(s)=-\tfrac12\ln(1-s^2)$. Then $\zeta(\cs)=C$, $\zeta'(\cs)=\lambda_\star$ and $\zeta''(\cs)=(1+\cs^2)/(1-\cs^2)^2=(1+2P)(1+P)$.
+
+\emph{Step 1: from the quantile to $j_n$.} By Lemma~\ref{lem:local}(a), $q_n\to\cs$. Lemma~\ref{lem:caps}(b) with $d=0$ and $c_n=q_n$ gives $v_n(q_n)=f_n(q_n)(1+o(1))/(n\lambda_\star)$. Since $\Gamma(n/2)/\Gamma((n-1)/2)=\sqrt{n/2}\,(1+o(1))$, we have $k_n=\sqrt{n/(2\pi)}\,(1+o(1))$, and therefore
+\begin{equation}\label{eq:D1}
+j_n=-\ln v_n(q_n)=\tfrac12\ln n+\tfrac12\ln(2\pi)+\ln\lambda_\star+(n-3)\zeta(q_n)+o(1).
+\end{equation}
+
+\emph{Step 2: reduction to a second-order quantile.} We show below that
+\begin{equation}\label{eq:D2}
+n\Bigl(q_n-\cs-\frac{\tau z}{\sqrt n}\Bigr)\to e:=\frac{w_2}{(1+P)^{3/2}}-\frac{3\sqrt P\,(1+P/2)}{2(1+P)^{5/2}}\,z^2,
+\end{equation}
+where
+\[
+w_2=\frac{\sqrt P\,\bigl[(5P+12)z^2+10P+18\bigr]}{12(P+2)} .
+\]
+Given~\eqref{eq:D2}, Taylor's theorem for $\zeta$ at $\cs$, with $\zeta'''$ bounded near $\cs$, gives
+\[
+(n-3)\zeta(q_n)=nC+\sqrt n\,\lambda_\star\tau z+\lambda_\star e+\tfrac12\zeta''(\cs)\tau^2z^2-3C+o(1).
+\]
+Here $\lambda_\star\tau=\sqrt V$ (Appendix~\ref{app:local}), and $\tfrac12\ln(2\pi)+\ln\lambda_\star-3C=\tfrac12\ln\bigl(2\pi P/(1+P)^2\bigr)$. Direct substitution gives
+\[
+\lambda_\star e=\frac{P(5P+9)}{6(1+P)(2+P)}-\frac{P(4P^2+19P+24)}{12(1+P)^2(2+P)}\,z^2,\qquad
+\tfrac12\zeta''(\cs)\tau^2=\frac{(P+2)(2P+1)}{4(1+P)^2},
+\]
+and the two coefficients of $z^2$ add up to $\bigl[3(P+2)^2(2P+1)-P(4P^2+19P+24)\bigr]/\bigl(12(1+P)^2(P+2)\bigr)=S(P)$. With~\eqref{eq:D1} this gives $j_n-L_n\to U(P,\varepsilon)$.
+
+\emph{Step 3: an Edgeworth expansion for $W$.} Let $m=n-1$ and $X=(H-m)/\sqrt{2m}$, a normalized sum of the independent, non-lattice variables $Z_j^2-1$, which have variance $2$ and third moment $8$. By the Edgeworth expansion of~\cite[Sec.~XVI.4, Th.~1]{Feller71},
+\[
+\sup_{x\in\R}\bigl|\Prob(X\le x)-\Psi_n(x)\bigr|=o(n^{-1/2}),\qquad \Psi_n(x)=\Phi(x)+\frac{\sqrt2}{3\sqrt m}(1-x^2)\phi(x).
+\]
+Fix a compact set $K\subset\R$, let $u\in K$ and $n$ be large, and put $w=\sqrt P+u/\sqrt n>0$ and $h(x)=\Phi\bigl(w\sqrt{(m+\sqrt{2m}\,x)_+}-\sqrt{nP}\bigr)$. Then $G_n(u):=\Prob(W\le w)=\E\,h(X)$, and $h$ is continuous and nondecreasing with values in $[0,1]$. Integrating by parts against the difference of the two distribution functions gives $|\E h(X)-\int h\dd\Psi_n|=o(n^{-1/2})$, uniformly in $u\in K$. Since $\Psi_n'(x)=\phi(x)\bigl[1+\tfrac{\sqrt2}{3\sqrt m}(x^3-3x)\bigr]$, with $N$ standard normal,
+\[
+\textstyle\int h\dd\Psi_n=\E\,h(N)+\frac{\sqrt2}{3\sqrt m}\,\E\bigl[h(N)(N^3-3N)\bigr].
+\]
+Let $\sigma=\sqrt{P/2}$. A Taylor expansion of $\sqrt{1+\delta}$ with $\delta=(\sqrt{2m}\,x-1)/n$ shows that, for $|x|\le n^{1/8}$,
+\[
+w\sqrt{m+\sqrt{2m}\,x}-\sqrt{nP}=u+\sigma x+\frac{r(x)}{\sqrt n}+R_n(x),\qquad r(x)=-\frac{\sqrt P}2-\frac{\sqrt P}4x^2+\frac{ux}{\sqrt2},
+\]
+with $|R_n(x)|\le c_K(1+|x|)^3/n$. Since $|\Phi''|\le1$, $h(x)=\Phi(u+\sigma x)+\phi(u+\sigma x)r(x)/\sqrt n+O_K((1+|x|)^6/n)$ on $|x|\le n^{1/8}$, and the Gaussian mass of $|x|>n^{1/8}$ is $O(e^{-n^{1/4}/2})$. Hence, uniformly in $u\in K$,
+\begin{align*}
+\E h(N)&=\E\,\Phi(u+\sigma N)+\frac{\E[\phi(u+\sigma N)r(N)]}{\sqrt n}+O(n^{-1}),\\
+\E\bigl[h(N)(N^3-3N)\bigr]&\to\E\bigl[\Phi(u+\sigma N)(N^3-3N)\bigr].
+\end{align*}
+These Gaussian integrals are explicit. With $v=u/B$ and $\mu=-u\sigma/B^2$, completing the square gives
+\[
+\phi(u+\sigma x)\phi(x)=B^{-1}\phi(v)\cdot B\phi\bigl(B(x-\mu)\bigr),
+\]
+so that $\E[\phi(u+\sigma N)g(N)]=B^{-1}\phi(v)\,\E\,g(\mu+N/B)$ for every polynomial $g$. Gaussian integration by parts gives $\E[\Phi(u+\sigma N)(N^3-3N)]=\sigma^3\E\,\phi''(u+\sigma N)=\sigma^3B^{-3}(v^2-1)\phi(v)$. Also $\E\,\Phi(u+\sigma N)=\Phi(v)$. Therefore
+\[
+G_n(u)=\Phi(u/B)+\frac{p(u)}{\sqrt n}+o(n^{-1/2})\quad\text{uniformly in }u\in K,
+\]
+\[
+p(u)=\frac{\phi(v)}B\Bigl[-\frac{\sqrt P}2-\frac{\sqrt P}4\Bigl(\mu^2+\frac1{B^2}\Bigr)+\frac{u\mu}{\sqrt2}\Bigr]+\frac{\sqrt2\,\sigma^3}{3B^3}(v^2-1)\phi(v),
+\]
+where the difference between $1/\sqrt m$ and $1/\sqrt n$ was absorbed into the remainder. At $u=Bz$ this simplifies to $p(Bz)=-\phi(z)\sqrt{2P}\,\bigl[(5P+12)z^2+10P+18\bigr]/\bigl(12(P+2)^{3/2}\bigr)$.
+
+\emph{Step 4: proof of~\eqref{eq:D2}.} Let $w_n=\varsigma^{-1}(q_n)$ be the $\varepsilon$-quantile of $W$ and $u_n=\sqrt n(w_n-\sqrt P)$, so that $G_n(u_n)=\varepsilon$. By Step~2 of Appendix~\ref{app:local}, $u_n\to Bz$. Hence $u_n\in K=[Bz-1,Bz+1]$ for large $n$, and Step~3 gives $\Phi(u_n/B)-\Phi(z)=-p(u_n)/\sqrt n+o(n^{-1/2})$. The left side equals $(u_n-Bz)\phi(z)(1+o(1))/B$, and $p$ is continuous, so $\sqrt n(u_n-Bz)\to-Bp(Bz)/\phi(z)=w_2$. Thus $w_n=\sqrt P+Bz/\sqrt n+w_2/n+o(1/n)$. A second-order Taylor expansion of $\varsigma$ at $\sqrt P$, with $\varsigma'(\sqrt P)=(1+P)^{-3/2}$, $\varsigma''(\sqrt P)=-3\sqrt P(1+P)^{-5/2}$ and $(1+P)^{-3/2}B=\tau$, gives~\eqref{eq:D2}.
+
+The rational-function identities in Steps~2 and~3 were also checked symbolically. The numerical value of $j_n-L_n$, computed from the exact law of $S$ for $n$ up to $16000$ and extrapolated in $n^{-1/2}$, agrees with $U$ to within $3\times10^{-4}$ at three test points $(P,\varepsilon)$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and the numerical constants were certified in interval and exact rational arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
