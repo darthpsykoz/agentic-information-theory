@@ -1,6 +1,8 @@
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Truncations
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Nakagami
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.GaussianDegradation
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.LessNoisy
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLikelihood
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -120,7 +122,12 @@ run_cmd do
       ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
       ``gainQuantile, ``ordered_gain_quantile_coupling, ``ordered_gain_conditional_kernel,
       ``ordered_complex_gain_kernel, ``circularNoise, ``degradeObservation,
-      ``gaussian_garbling_fixed_gains, ``fadingReceiverLaw, ``fading_degraded_of_survival_order] do
+      ``gaussian_garbling_fixed_gains, ``fadingReceiverLaw, ``fading_degraded_of_survival_order,
+      ``fadingReceiverKernel_apply, ``jointInformation_parallelComp_le,
+      ``fading_lessNoisy_of_degraded, ``fading_lessNoisy_of_survival_order,
+      ``halfNormal_abs_mean, ``flash_logMixture_clipped, ``flash_rareLogRatio_clipped,
+      ``flashGaussian_rareLogRatio, ``halfNormal_shiftLikelihood_mean,
+      ``flashGaussian_commonLogRatio, ``flashGaussianLogIntegrals_bound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
