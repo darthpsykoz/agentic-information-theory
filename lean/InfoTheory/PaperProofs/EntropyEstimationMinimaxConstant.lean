@@ -19,6 +19,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreDi
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SmoothWitnesses
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1260,6 +1261,70 @@ theorem witness_poissonMixture_discrepancy (σ : SignedMeasure ℝ≥0)
           ordinaryLaguerre k (L*t) :=
   mixedPoissonMass_discrepancy σ common hL hb hbB hgap k
 
+/-- The infinite-budget entropy dual is unchanged when restricted to the
+four smooth-witness conditions. -/
+theorem entropyUniformApproximationConstant_eq_smooth_signed_sup :
+    entropyUniformApproximationConstant = sSup
+      {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget ⊤ σ ∧
+        v = witnessIntegral σ entropyTarget_c0} := by
+  rw [entropyUniformApproximationConstant_eq_signed_sup]
+  have hset : {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, witnessVariation σ Set.univ ≤ 1 ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
+      v = witnessIntegral σ entropyTarget_c0} =
+    {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSpectralWitnessAtBudget ⊤ σ ∧
+      v = smoothWitnessPairing σ entropyTarget_c0} := by
+    ext v
+    apply exists_congr
+    intro σ
+    have hTV : σ.totalVariation.real Set.univ ≤ 1 ↔ witnessVariation σ Set.univ ≤ 1 := by
+      rw [measureReal_def, ← ENNReal.toReal_one,
+        ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top]
+      rfl
+    change (_ ∧ _ ∧ v = smoothWitnessPairing σ entropyTarget_c0) ↔
+      IsSpectralWitnessAtBudget ⊤ σ ∧ v = smoothWitnessPairing σ entropyTarget_c0
+    simp only [IsSpectralWitnessAtBudget, hTV, ne_eq, not_true_eq_false, false_implies, true_and]
+    exact and_assoc.symm
+  rw [hset]
+  exact spectralWitness_sSup_eq_smooth ENNReal.top_ne_zero entropyTarget_c0.continuous
+    (fun y => by
+      change ‖entropyTarget (y : ℝ)‖ ≤ 1
+      exact entropyTarget_abs_le_one (y : ℝ))
+
+/-- The finite positive-budget entropy dual is unchanged when restricted to
+the four smooth-witness conditions. -/
+theorem entropyApproximationConstant_eq_smooth_signed_sup {a : ℝ} (ha : 0 < a) :
+    entropyApproximationConstant a = sSup
+      {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget (ENNReal.ofReal a) σ ∧
+        v = witnessIntegral σ entropyTarget_c0} := by
+  rw [entropyApproximationConstant_eq_signed_sup ha.le]
+  have hset : {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, WitnessMomentBudget a σ ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
+      v = witnessIntegral σ entropyTarget_c0} =
+    {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSpectralWitnessAtBudget (ENNReal.ofReal a) σ ∧
+      v = smoothWitnessPairing σ entropyTarget_c0} := by
+    ext v
+    apply exists_congr
+    intro σ
+    have hTV : σ.totalVariation.real Set.univ ≤ 1 ↔ witnessVariation σ Set.univ ≤ 1 := by
+      rw [measureReal_def, ← ENNReal.toReal_one,
+        ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top]
+      rfl
+    have hfinite : ENNReal.ofReal a ≠ ⊤ := ENNReal.ofReal_ne_top
+    constructor
+    · rintro ⟨⟨htv, hi, hm⟩, hgap, rfl⟩
+      refine ⟨⟨hTV.mpr htv, fun _ => ⟨hi, ?_⟩, hgap⟩, rfl⟩
+      rw [ENNReal.toReal_ofReal ha.le]
+      exact hm
+    · rintro ⟨⟨htv, hm, hgap⟩, rfl⟩
+      obtain ⟨hi, hl⟩ := hm hfinite
+      rw [ENNReal.toReal_ofReal ha.le] at hl
+      exact ⟨⟨hTV.mp htv, hi, hl⟩, hgap, rfl⟩
+  rw [hset]
+  exact spectralWitness_sSup_eq_smooth (ne_of_gt (ENNReal.ofReal_pos.mpr ha)) entropyTarget_c0.continuous
+    (fun y => by
+      change ‖entropyTarget (y : ℝ)‖ ≤ 1
+      exact entropyTarget_abs_le_one (y : ℝ))
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -1294,6 +1359,9 @@ run_cmd do
       ``witnessVariation_mass_le_one_of_tests, ``witnessMomentBudget_of_momentNorm_tests,
       ``exists_signedRiesz_zeroAtInfty, ``entropyApproximationConstant_eq_signed_sup,
       ``entropyUniformApproximationConstant_eq_signed_sup,
+      ``radialWitnessProjection_map_volume, ``spectralWitness_sSup_eq_smooth,
+      ``exists_smoothSpectralWitness_near, ``entropyApproximationConstant_eq_smooth_signed_sup,
+      ``entropyUniformApproximationConstant_eq_smooth_signed_sup,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
       ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp,
       ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
