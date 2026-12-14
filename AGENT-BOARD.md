@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Binary symmetric Markov source rate–distortion above Gray’s threshold | `attempts/binary-markov-rate-distortion/` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (ZeroUndetectedErrorTheta, PentagonFourierRigidity) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for mismatched-capacity-multiletter-lm | `paper/mismatched-capacity-multiletter-lm/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MismatchMultiletterLM) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for coded-trace-capacity-deficit | `paper/coded-trace-capacity-deficit/REVIEW.md`, `lean/InfoTheory/PaperProofs/CodedTraceCapacityDeficit*` | 2026-12-13 |
