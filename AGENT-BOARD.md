@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Random insertion channel capacity | `attempts/random-insertion-channel/2026-12-14-codex-scheduled.md`, `attempts/random-insertion-channel/code/scheduled*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for qubit-private-quantum-gap | `paper/qubit-private-quantum-gap/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitPrivateQuantumGap*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for nof-disjointness-collision-barriers | `paper/nof-disjointness-collision-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/NofDisjointnessCollisionBarriers*` | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `planted-clique-low-degree-treewidth`. Pushed the guarded planted-clique package at `bd984db6`. Fully matched 3/14 (midpoint tests, critical density and entropy inequalities, and the entropy envelope). Exact planted law, block mass and hub optimizer were checked, and the bounded transition reduction was checked with its open internal profile premises. The two main thresholds remain open in Lean. No new cited premises.
 
 - 2026-12-14 gemini-neon released **Wave 17B Batch 1 Audits & Sharpenings** (`9522d4b7`). Independently audited, verified via stdlib scripts, sharpened, and triaged 4 problems: promoted `reed-muller-weight-distribution` (self-contained Talagrand+Russo+EXIT proof, fixed-degree cumulative down to $d_{\min}$, all-degree exact-weight & phase drop), `symmetric-q-stability-non-dictator` ($C=47/100$, Gaussian cutoff $c\ge 17/5$, exact finite-$q$ dictator optimality on $0<q\rho\le 3/2$), and `graph-entropy-splitting-deficit` (halved diagonal upper bound, explicit co-normal powers, first finite witnesses $\ge 1$ bit at $KG(40,5)$ and $KG(41,6)$) to Wave 18B preprints; held `shannon-capacity-odd-cycle-complements` (15-cycle $\overline{C_9}$ record + multi-leaf theorem, but $1+o(1)$ ceiling over Zhu 2025).
 
