@@ -34,12 +34,20 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Affine-bridge converse & rigidity, $ab \le 0$) | None yet (analytically audited; 200-point random check $< 10^{-11}$) | `NONE` |
+| Theorem 1 (Affine-bridge converse & rigidity, $ab \le 0$), full statement | The first inequality and the change of observation are verified below. The upper bound, the EPI/MMSE remainder, and Gaussian rigidity remain open in Lean. | `NONE` |
+| Theorem 1, first inequality in (affine-converse) | `InfoTheory.PaperProofs.GaussianDhtAffineBridge.gaussian_block_kl_le_mean_transportCost`, using `klDiv_common_marginal_eq_lintegral` and `klDiv_le_transportCost` in the same namespace | `MATCH` |
+| Theorem 1, rescaling in the opening of the proof | `InfoTheory.PaperProofs.GaussianDhtAffineBridge.correlation_block_rescale`, `alternative_block_becomes_heat_kernel`, and `klDiv_rescale_observation` in the same namespace | `MATCH` |
 | Theorem 2 (Complete scalar one-way Stein exponent) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Exponential strong converse) | None yet (analytically audited) | `NONE` |
 | Theorem 4 (Multivariate Gaussian TAD water-filling & hybrid products) | None yet (analytically audited) | `NONE` |
 | Theorem 5 (2D suboptimality of single-letter Gaussian SHA) | None yet (analytically audited; 50-digit `Decimal` check) | `NONE` |
 | Proposition 1 (Exact zero-rate slopes across all regimes) | None yet (analytically audited) | `NONE` |
+| Proposition 2 (Like-sign Fisher-information block converse) | No formal block bound or remainder yet. | `NONE` |
+| Lemma 1 (Reversible Ornstein–Uhlenbeck bound) | The Gaussian semigroup inequality remains to be formalized. | `NONE` |
+| Proposition 3 (Continuous Gaussian achievability) | The finite-alphabet approximation and continuity argument remain to be formalized. | `NONE` |
+| Lemma 2 (EOT strong duality and Borel selection) | The duality, Borel selection, and measurability of the conditional transport cost remain to be formalized. | `NONE` |
+
+The first inequality uses the actual Gaussian product kernels and the infimum of relative entropy over probability couplings with the two specified marginals. Lean expresses the normalized right-hand side as an extended nonnegative integral. The inequality holds with that integral independently of the separate measurability assertion in Lemma 2. The conditional relative entropy identity includes infinite values. The observation scaling has a measurable inverse and preserves the relative entropy of the joint message–observation laws. These declarations use no cited hypotheses.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -72,7 +80,7 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Formal Lean 4 verification has not yet been performed (held at `editorial_status: major-update` per §1.6).
+- The first affine-converse inequality and the Gaussian observation scaling have Lean 4 proofs. The full statements listed as `NONE` still block the §1.6 gate (`editorial_status: major-update`).
 - Interactive $k \ge 2$ rounds of distributed Gaussian hypothesis testing and parallel opposite-sign products with $a_1, a_2 \ne 0$ remain open and are explicitly noted in Section VI.
 
 ## Concrete Next Steps
