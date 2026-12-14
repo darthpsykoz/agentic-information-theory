@@ -51,7 +51,8 @@ private theorem klNats_iid (P Q : ProbDist Z)
     _ = _ := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Finset.mul_sum]
 
-private theorem log_quadratic_remainder {t : ℝ} (ht : |t| ≤ 1/2) :
+/-- The cubic remainder of the single-letter log tilt in its Taylor range. -/
+theorem log_quadratic_remainder {t : ℝ} (ht : |t| ≤ 1/2) :
     |Real.log (1+t) - t + t^2/2| ≤ 2 * |t|^3 := by
   have h := Real.abs_log_sub_add_sum_range_le (x := -t)
     (by rw [abs_neg]; linarith) 2
@@ -66,7 +67,8 @@ private theorem log_quadratic_remainder {t : ℝ} (ht : |t| ≤ 1/2) :
     _ = |-t + t^2/2 + Real.log (1+t)| := by congr 1; ring
     _ ≤ _ := h.trans hh
 
-private theorem tilted_log_quadratic {t : ℝ} (ht : |t| ≤ 1/2) :
+/-- The cubic remainder for the same log tilt under the tilted law. -/
+theorem tilted_log_quadratic {t : ℝ} (ht : |t| ≤ 1/2) :
     |(1+t) * Real.log (1+t) - t - t^2/2| ≤ 4 * |t|^3 := by
   have h1 : 0 ≤ 1+t := by linarith [(abs_le.mp ht).1]
   have h2 : 1+t ≤ 3/2 := by linarith [(abs_le.mp ht).2]
@@ -85,7 +87,8 @@ noncomputable def referenceScore (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
     (n : ℕ) (m : I → ℕ) (z : Z) : ℝ :=
   (∑ i, (m i : ℝ) * ((Q i).pmf z / Q₀.pmf z - 1)) / n
 
-private theorem referenceScore_centered (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
+/-- The sparse single-letter density tilt has zero mean under the innocent law. -/
+theorem referenceScore_centered (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
     (hQ₀ : ∀ z, 0 < Q₀.pmf z) (n : ℕ) (m : I → ℕ) :
     ∑ z, Q₀.pmf z * referenceScore Q₀ Q n m z = 0 := by
   unfold referenceScore
@@ -165,7 +168,8 @@ noncomputable def referenceRadius (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
   Real.sqrt (∑ z, Q₀.pmf z *
     ((∑ i, (m i : ℝ) * ((Q i).pmf z / Q₀.pmf z - 1)) / Real.sqrt n) ^ 2)
 
-private theorem referenceRadius_sq (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
+/-- The squared reference radius is the blocklength times the single-letter tilt energy. -/
+theorem referenceRadius_sq (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
     {n : ℕ} (hn : 0 < n) (m : I → ℕ) :
     referenceRadius Q₀ Q n m ^ 2 =
       (n : ℝ) * ∑ z, Q₀.pmf z * referenceScore Q₀ Q n m z ^ 2 := by

@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceCDF
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceKL
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceTesting
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MarginalKL
@@ -173,7 +174,10 @@ run_cmd do
       ``codebookWardenLaw_uniform_eq_keyed, ``codebookWarden_marginal, ``averageActiveWeight_sq_le_kl,
       ``randomizedBeta_likelihoodThreshold, ``randomizedBeta_le_deterministic, ``logLikelihoodBeta_bracket,
       ``referenceLogLikelihood_eq, ``referenceBeta_bracket, ``normalCDF_increment_bounds,
-      ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error] do
+      ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error,
+      ``referenceIncrement_moments, ``finiteMean_iid_sum, ``finiteVariance_iid_sum,
+      ``referenceTilt_bound_by_radius, ``referenceLogLikelihood_moments, ``referenceRadius_binary,
+      ``referenceCDF_uniform, ``referenceTesting_uniform] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
