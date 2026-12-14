@@ -1,0 +1,134 @@
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
+import InfoTheory.Bridge.Mathlib
+
+/-! Projection geometry for finite warden channels with a positive innocent law. -/
+
+open scoped BigOperators InnerProductSpace
+open Set InfoTheory
+
+namespace InfoTheory.PaperProofs.CovertCommunicationSecondOrder
+
+variable {I Y Z : Type*} [Fintype I] [Fintype Y] [Fintype Z]
+
+/-- Multiplication by the square root of the innocent probability makes the
+weighted inner product Euclidean. -/
+noncomputable def weightedCoordinates (Q₀ : ProbDist Z) (f : Z → ℝ) : EuclideanSpace ℝ Z :=
+  WithLp.toLp 2 (fun z => Real.sqrt (Q₀.pmf z) * f z)
+
+theorem weightedCoordinates_inner (Q₀ : ProbDist Z) (f g : Z → ℝ) :
+    ⟪weightedCoordinates Q₀ f, weightedCoordinates Q₀ g⟫_ℝ =
+      ∑ z, Q₀.pmf z * f z * g z := by
+  rw [PiLp.inner_apply]
+  apply Finset.sum_congr rfl
+  intro z _
+  change (Real.sqrt (Q₀.pmf z) * g z) * (Real.sqrt (Q₀.pmf z) * f z) =
+    Q₀.pmf z * f z * g z
+  calc
+    _ = Real.sqrt (Q₀.pmf z) ^ 2 * f z * g z := by ring
+    _ = _ := by rw [Real.sq_sqrt (Q₀.nonneg z)]
+
+/-- The zero-mean subspace of the weighted Euclidean realization of `L²(Q₀)`. -/
+noncomputable def wardenSpace (Q₀ : ProbDist Z) : Submodule ℝ (EuclideanSpace ℝ Z) :=
+  (Submodule.span ℝ {weightedCoordinates Q₀ (fun _ => 1)})ᗮ
+
+theorem weightedCoordinates_centered (Q₀ : ProbDist Z) (f : Z → ℝ) :
+    weightedCoordinates Q₀ f ∈ wardenSpace Q₀ ↔ ∑ z, Q₀.pmf z * f z = 0 := by
+  rw [wardenSpace, Submodule.mem_orthogonal_singleton_iff_inner_right,
+    weightedCoordinates_inner]
+  simp
+
+/-- Every centered Euclidean coordinate vector comes from a centered weighted
+function when the innocent law has full support. -/
+theorem weightedCoordinates_centered_surjective (Q₀ : ProbDist Z)
+    (hQ₀ : ∀ z, 0 < Q₀.pmf z) (x : wardenSpace Q₀) :
+    ∃ f : Z → ℝ, (∑ z, Q₀.pmf z * f z = 0) ∧
+      weightedCoordinates Q₀ f = (x : EuclideanSpace ℝ Z) := by
+  let f : Z → ℝ := fun z => (x : EuclideanSpace ℝ Z) z / Real.sqrt (Q₀.pmf z)
+  have he : weightedCoordinates Q₀ f = (x : EuclideanSpace ℝ Z) := by
+    apply PiLp.ext
+    intro z
+    change Real.sqrt (Q₀.pmf z) * ((x : EuclideanSpace ℝ Z) z / Real.sqrt (Q₀.pmf z)) = _
+    field_simp [(Real.sqrt_pos.mpr (hQ₀ z)).ne']
+  exact ⟨f, (weightedCoordinates_centered Q₀ f).mp (he.symm ▸ x.property), he⟩
+
+/-- The paper's active direction `Q/Q₀ - 1` in the weighted Hilbert space. -/
+noncomputable def activeDirection (Q₀ Q : ProbDist Z) (hQ₀ : ∀ z, 0 < Q₀.pmf z) :
+    wardenSpace Q₀ :=
+  ⟨weightedCoordinates Q₀ (fun z => Q.pmf z / Q₀.pmf z - 1),
+    (weightedCoordinates_centered _ _).mpr (by
+      have he z : Q₀.pmf z * (Q.pmf z / Q₀.pmf z - 1) = Q.pmf z - Q₀.pmf z := by
+        field_simp [(hQ₀ z).ne']
+      simp [he, Finset.sum_sub_distrib, Q.sum_one, Q₀.sum_one])⟩
+
+private theorem activeDirection_apply (Q₀ Q : ProbDist Z) (hQ₀ : ∀ z, 0 < Q₀.pmf z) (z : Z) :
+    ((activeDirection Q₀ Q hQ₀ : wardenSpace Q₀) : EuclideanSpace ℝ Z) z =
+      (Q.pmf z - Q₀.pmf z) / Real.sqrt (Q₀.pmf z) := by
+  change Real.sqrt (Q₀.pmf z) * (Q.pmf z / Q₀.pmf z - 1) =
+    (Q.pmf z - Q₀.pmf z) / Real.sqrt (Q₀.pmf z)
+  have hs := Real.sqrt_pos.mpr (hQ₀ z)
+  field_simp [hs.ne', (hQ₀ z).ne']
+  rw [Real.sq_sqrt (Q₀.nonneg z)]
+
+private theorem activeDirection_nonredundant (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
+    (hQ₀ : ∀ z, 0 < Q₀.pmf z)
+    (hnon : Q₀.pmf ∉ convexHull ℝ (range fun i => (Q i).pmf)) :
+    0 ∉ convexHull ℝ (range fun i => activeDirection Q₀ (Q i) hQ₀) := by
+  intro hz
+  rw [convexHull_range_eq_exists_affineCombination] at hz
+  obtain ⟨s, w, hw, hsum, he⟩ := hz
+  apply hnon
+  rw [convexHull_range_eq_exists_affineCombination]
+  refine ⟨s, w, hw, hsum, ?_⟩
+  rw [Finset.affineCombination_eq_linear_combination _ _ _ hsum] at he ⊢
+  funext z
+  let eval : wardenSpace Q₀ →ₗ[ℝ] ℝ :=
+    (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Z => ℝ) z).comp (wardenSpace Q₀).subtype
+  have hc := congrArg eval he
+  simp only [map_sum, map_smul, map_zero, smul_eq_mul, eval, LinearMap.comp_apply, Submodule.subtype_apply,
+    PiLp.projₗ_apply, activeDirection_apply] at hc
+  have hs := Real.sqrt_pos.mpr (hQ₀ z)
+  have hrewrite i : w i * (((Q i).pmf z - Q₀.pmf z) / Real.sqrt (Q₀.pmf z)) =
+      (w i * (Q i).pmf z - w i * Q₀.pmf z) / Real.sqrt (Q₀.pmf z) := by ring
+  simp_rw [hrewrite] at hc
+  rw [← Finset.sum_div, div_eq_zero_iff, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum,
+    one_mul, sub_eq_zero] at hc
+  simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hc.resolve_right hs.ne'
+
+/-- KL divergence in the manuscript's natural-log units. -/
+noncomputable def klNats (P P₀ : ProbDist Y) : ℝ :=
+  Real.log 2 * InfoTheory.klDivergence P P₀
+
+theorem klNats_eq_sum (P P₀ : ProbDist Y) :
+    klNats P P₀ = ∑ y, if P.pmf y ≤ 0 then 0 else P.pmf y * Real.log (P.pmf y / P₀.pmf y) := by
+  unfold klNats InfoTheory.klDivergence
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro y _
+  split_ifs
+  · simp
+  · unfold InfoTheory.log2
+    field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+
+/-- Proposition 1, projection geometry and the optimal composition face for the
+actual finite channel rows, with KL divergences in nats. -/
+theorem channelProjectionGeometry (P₀ : ProbDist Y) (P : I → ProbDist Y)
+    (Q₀ : ProbDist Z) (Q : I → ProbDist Z)
+    (hP₀ : ∀ y, 0 < P₀.pmf y) (hQ₀ : ∀ z, 0 < Q₀.pmf z)
+    (hnon : Q₀.pmf ∉ convexHull ℝ (range fun i => (Q i).pmf))
+    (hd : ∃ i, 0 < klNats (P i) P₀) :
+    ProjectionGeometry (fun i => activeDirection Q₀ (Q i) hQ₀)
+      (fun i => klNats (P i) P₀) := by
+  apply projectionGeometry _ _ _ hd (activeDirection_nonredundant Q₀ Q hQ₀ hnon)
+  intro i
+  exact mul_nonneg (Real.log_nonneg (by norm_num))
+    (InfoTheory.Bridge.klDivergence_nonneg _ _ (fun y hy => ((hP₀ y).ne' hy).elim))
+
+run_cmd do
+  for result in #[``projectionGeometry, ``weightedCoordinates_inner, ``weightedCoordinates_centered,
+      ``weightedCoordinates_centered_surjective, ``klNats_eq_sum, ``channelProjectionGeometry] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
+
+end InfoTheory.PaperProofs.CovertCommunicationSecondOrder
