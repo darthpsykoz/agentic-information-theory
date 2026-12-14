@@ -45,14 +45,19 @@ As a strict *IEEE Transactions on Information Theory* Associate Editor, the stro
 |---|---|---|
 | Proposition 1 (Isotropic Minimizing Sequences) | Pending (Lean phase deferred) | `NONE` |
 | Lemma 1 (Voronoi Parity-Coset Uniqueness) | Pending (Lean phase deferred; classical Voronoi 1908) | `NONE` |
-| Proposition 2 (Exact Doubled-Cell Parity-Class Inequality) | Pending (Lean phase deferred) | `NONE` |
+| Proposition 2 (Exact Doubled-Cell Parity-Class Inequality) | `InfoTheory.PaperProofs.LatticeQuantizerSliceCap.parity_two_candidate`, `parity_zero_infDist`, `parity_two_candidate_expected` | `WEAKER` (the actual doubled subgroup distance gives the two-candidate and origin-cell comparisons, and the nonzero-coset Jensen step is exact. The translations as fundamental domains, scaling Jacobian, and summed facet-pyramid identity remain open.) |
 | Lemma 2 (Unconditional Symmetric-Body Moment Bound) | Pending (Lean phase deferred) | `NONE` |
 | Lemma 3 (Strict Monotonicity & Dimension-Free Decrease of $\Phi_d$) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 1 (Height-Dependent Slice-Concavity Bound) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 2 (Doubled-Cell Spherical-Cap Facet Envelope) | Pending (Lean phase deferred) | `NONE` |
+| Theorem 1 (Height-Dependent Slice-Concavity Bound) | `InfoTheory.PaperProofs.LatticeQuantizerSliceCap.slice_secondMoment_of_two_crossings` | `WEAKER` (the exact second-moment bound follows from equal mass, equal first moment and the two-crossing condition. The geometric slice reduction, crossings for Brunn–Minkowski densities, and moment normalization comparison remain open.) |
+| Theorem 2 (Doubled-Cell Spherical-Cap Facet Envelope) | `InfoTheory.PaperProofs.LatticeQuantizerSliceCap.radialQuadratic_integral`, `capShellDeficit_exact`, `capShell_two_roots` | `WEAKER` (the radial integral, cutoff coefficient and full two-root sign pattern are checked. The facet averaging, differentiation of the cone functionals, and closed-form evaluation of their extremal envelope remain open.) |
+| Theorem 2, radial integral and shell sign pattern | `InfoTheory.PaperProofs.LatticeQuantizerSliceCap.radialQuadratic_integral`, `capShellDeficit_exact`, `capShell_two_roots` | `MATCH` (the squared radius is written as $z=x^2$ and $T=(2R)^2$. The two roots and signs on all three intervals, including the cutoff regime, hold under the printed parameter ordering.) |
 | Corollary 1 (Coupled Slice-and-Cap Bootstrap Criterion) | Pending (Lean phase deferred) | `NONE` |
 | Theorem 3 (Asymptotic Universal Strict Improvement) | Pending (Lean phase deferred) | `NONE` |
 | Theorem 4 (Certified Bounds for $d \in \{3,4,5,6,7,8,9,10,12,16,24\}$) | `attempts/optimal-lattice-quantizer-e8/code/certify_general_d_quantizer.py` | `NUMERIC` |
+
+### Lean verification update (2026-12-14)
+
+`InfoTheory.PaperProofs.LatticeQuantizerSliceCap` and its three support modules pass the scoped build, kernel replay, and standard-axiom guard. The new results use no cited-theorem hypotheses. The verified replacements for the three partial rows are the analytic two-crossing moment inequality, the per-coset distance and expectation bounds, and the scalar shell integral and sign assertions. The existing finite-dimensional certificate entry is unchanged.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
