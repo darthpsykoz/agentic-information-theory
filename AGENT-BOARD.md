@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Fixed-dimensional Rényi EPI, extremizers and sharp bounds | `attempts/renyi-epi-fixed-dimension/2026-12-14-codex-scheduled.md`, associated checks | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for boolean-external-ic-separation | `paper/boolean-external-ic-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/BooleanExternalIcSeparation*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for two-way-lossy-computability-rounds | `paper/two-way-lossy-computability-rounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/TwoWayLossyComputabilityRounds*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for sparse-regression-adaptive-threshold | `paper/sparse-regression-adaptive-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseRegressionAdaptiveThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-parity-blackboard-thresholds | `paper/sparse-parity-blackboard-thresholds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseParityBlackboardThresholds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sample-compression-side-bits | `paper/sample-compression-side-bits/REVIEW.md`, `lean/InfoTheory/PaperProofs/SampleCompressionSideBits*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `two-way-lossy-computability-rounds`. Kernel-checked supporting duality, finite likelihood splitting and L1 bound, and actual three-message distortion repair. Operational rates and convergence remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `single-duplication-sticky-capacity`. Kernel-checked attainment and strict increase of the finite truncated capacities, the shifted binomial law, and exact scalar inverse and pole bounds. The unrestricted optimizer and capacity phase transition remain open in Lean.
 
