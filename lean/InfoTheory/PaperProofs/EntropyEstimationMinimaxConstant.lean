@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -252,12 +253,183 @@ noncomputable def entropyTarget_c0 : ZeroAtInftyContinuousMap ℝ≥0 ℝ where
     rw [cocompact_eq_atTop]
     exact entropyTarget_tendsto_zero.comp (NNReal.tendsto_coe_atTop.2 tendsto_id)
 
+/-- The renormalized integrand in the Bessel–entropy identity. -/
+noncomputable def entropyKernelIntegrand (t y : ℝ) : ℝ :=
+  (besselKernel t y - 1 + (if t ≤ 1 then t * y else 0)) / t ^ 2
+
+/-- The universal linear-term coefficient in the Bessel–entropy identity. -/
+noncomputable def entropyKernelConstant : ℝ := ∫ t in Set.Ioi (0 : ℝ), entropyKernelIntegrand t 1
+
+private noncomputable def scaledKernelIntegrand (cutoff t : ℝ) : ℝ :=
+  (besselKernel t 1 - 1 + (if t ≤ cutoff then t else 0)) / t ^ 2
+
+private theorem measurable_entropyKernelIntegrand (y : ℝ) :
+    Measurable (fun t => entropyKernelIntegrand t y) := by
+  have hJ : Measurable (fun t => besselKernel t y) :=
+    (besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).measurable
+  have hc : Measurable (fun t : ℝ => if t ≤ 1 then t * y else 0) :=
+    Measurable.ite measurableSet_Iic (by fun_prop) measurable_const
+  unfold entropyKernelIntegrand
+  fun_prop
+
+/-- The integral in Lemma 3 is absolutely convergent at every nonnegative argument. -/
+theorem entropyKernelIntegrand_integrable {y : ℝ} (hy : 0 ≤ y) :
+    IntegrableOn (fun t => entropyKernelIntegrand t y) (Set.Ioi 0) := by
+  rw [← Set.Ioc_union_Ioi_eq_Ioi (a := (0 : ℝ)) (b := 1) zero_le_one, integrableOn_union]
+  constructor
+  · refine (integrable_const (y ^ 2 / 4)).mono'
+      (measurable_entropyKernelIntegrand y).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    obtain ⟨h₀, h₁⟩ := besselKernel_taylor ht.1.le hy
+    have hsq : 0 < t ^ 2 := sq_pos_of_pos ht.1
+    rw [Real.norm_eq_abs, entropyKernelIntegrand, ite_eq_left ht.2, abs_of_nonneg (div_nonneg h₀ hsq.le),
+      div_le_iff₀ hsq]
+    convert h₁ using 1
+    ring
+  · have hI : IntegrableOn (fun t : ℝ => 2 * t ^ (-(2 : ℝ))) (Set.Ioi 1) :=
+      (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one).const_mul 2
+    refine hI.mono' (measurable_entropyKernelIntegrand y).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hpos : 0 < t := zero_lt_one.trans ht
+    have hbound : |besselKernel t y - 1| ≤ 2 := by
+      have h := abs_sub (besselKernel t y) 1
+      norm_num at h
+      linarith [besselKernel_abs_le_one t y]
+    rw [entropyKernelIntegrand, ite_eq_right (not_le.mpr ht), add_zero, Real.norm_eq_abs, abs_div,
+      abs_of_nonneg (sq_nonneg t), Real.rpow_neg hpos.le]
+    simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_right hbound (by positivity : 0 ≤ (t ^ 2)⁻¹)
+
+private theorem scaledKernel_at_one (t : ℝ) :
+    scaledKernelIntegrand 1 t = entropyKernelIntegrand t 1 := by
+  simp [scaledKernelIntegrand, entropyKernelIntegrand]
+
+private theorem scaledKernel_change {a b t : ℝ} (hab : a ≤ b) (ht : 0 < t) :
+    scaledKernelIntegrand b t =
+      scaledKernelIntegrand a t + (Set.Ioc a b).indicator (fun u : ℝ => u⁻¹) t := by
+  unfold scaledKernelIntegrand
+  by_cases hta : t ≤ a
+  · simp [hta, hta.trans hab, not_lt.mpr hta]
+  · by_cases htb : t ≤ b
+    · simp [hta, htb, lt_of_not_ge hta]
+      field_simp
+    · simp [hta, htb]
+
+private theorem integrable_inv_Ioc {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    IntegrableOn (fun u : ℝ => u⁻¹) (Set.Ioc a b) := by
+  rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
+  apply ContinuousOn.intervalIntegrable
+  rw [Set.uIcc_of_le hab]
+  exact continuousOn_id.inv₀ (fun _ hu => (ha.trans_le hu.1).ne')
+
+private theorem inv_indicator_integral {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (∫ t in Set.Ioi (0 : ℝ), (Set.Ioc a b).indicator (fun u : ℝ => u⁻¹) t) =
+      Real.log (b / a) := by
+  have hsub : Set.Ioc a b ⊆ Set.Ioi 0 := fun _ ht => ha.trans ht.1
+  rw [integral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
+    Set.inter_eq_left.mpr hsub, ← intervalIntegral.integral_of_le hab,
+    integral_inv_of_pos ha (ha.trans_le hab)]
+
+private theorem integral_scaledKernelIntegrand {y : ℝ} (hy : 0 < y) :
+    (∫ t in Set.Ioi (0 : ℝ), scaledKernelIntegrand y t) =
+      entropyKernelConstant + Real.log y := by
+  have hbase : IntegrableOn (scaledKernelIntegrand 1) (Set.Ioi (0 : ℝ)) := by
+    convert entropyKernelIntegrand_integrable (y := 1) zero_le_one using 1
+    exact funext scaledKernel_at_one
+  unfold entropyKernelConstant
+  rcases le_total 1 y with h | h
+  · let f := (Set.Ioc 1 y).indicator (fun u : ℝ => u⁻¹)
+    have hf : Integrable f := (integrable_indicator_iff measurableSet_Ioc).mpr (integrable_inv_Ioc zero_lt_one h)
+    have he : scaledKernelIntegrand y =ᵐ[volume.restrict (Set.Ioi 0)]
+        (fun t => scaledKernelIntegrand 1 t + f t) := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      exact scaledKernel_change h ht
+    rw [integral_congr_ae he, integral_add hbase hf.integrableOn,
+      inv_indicator_integral zero_lt_one h, div_one]
+    simp only [scaledKernel_at_one]
+  · let f := (Set.Ioc y 1).indicator (fun u : ℝ => u⁻¹)
+    have hf : Integrable f := (integrable_indicator_iff measurableSet_Ioc).mpr (integrable_inv_Ioc hy h)
+    have he : scaledKernelIntegrand y =ᵐ[volume.restrict (Set.Ioi 0)]
+        (fun t => scaledKernelIntegrand 1 t - f t) := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      exact eq_sub_of_add_eq (scaledKernel_change h ht).symm
+    rw [integral_congr_ae he, integral_sub hbase hf.integrableOn,
+      inv_indicator_integral hy h, one_div, Real.log_inv, sub_neg_eq_add]
+    simp only [scaledKernel_at_one]
+
+/-- The exact Bessel–entropy kernel identity, including the zero argument. -/
+theorem bessel_entropy_kernel_identity {y : ℝ} (hy : 0 ≤ y) :
+    (∫ t in Set.Ioi (0 : ℝ), entropyKernelIntegrand t y) =
+      y * Real.log y + entropyKernelConstant * y := by
+  rcases hy.eq_or_lt with h | hy
+  · subst y
+    simp [entropyKernelIntegrand, besselKernel, (show 2 * Real.pi ≠ 0 by positivity)]
+  · have he : (fun t => entropyKernelIntegrand t y) =ᵐ[volume.restrict (Set.Ioi 0)]
+        (fun t => y ^ 2 * scaledKernelIntegrand y (y * t)) := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      have hcut : y * t ≤ y ↔ t ≤ 1 := by
+        simpa only [mul_one] using (mul_le_mul_iff_right₀ hy : y * t ≤ y * 1 ↔ t ≤ 1)
+      have hJ : besselKernel t y = besselKernel (y * t) 1 := by
+        simp [besselKernel, mul_comm t y]
+      simp only [entropyKernelIntegrand, scaledKernelIntegrand, hcut, hJ, mul_comm t y]
+      have htp : 0 < t := ht
+      field_simp [htp.ne', hy.ne']
+    rw [integral_congr_ae he, integral_const_mul, integral_comp_mul_left_Ioi _ 0 hy, mul_zero,
+      smul_eq_mul, integral_scaledKernelIntegrand hy]
+    field_simp
+    ring
+
+private theorem entropyTarget_integrand_integrable (y : ℝ) :
+    IntegrableOn (fun t => besselKernel t y * t ^ (-(2 : ℝ))) (Set.Ioi 1) := by
+  have hI : IntegrableOn (fun t : ℝ => t ^ (-(2 : ℝ))) (Set.Ioi 1) :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one
+  have hm : AEStronglyMeasurable (fun t => besselKernel t y) (volume.restrict (Set.Ioi 1)) :=
+    (besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable
+  refine hI.mono' (hm.mul hI.aestronglyMeasurable) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  have hp : 0 ≤ t ^ (-(2 : ℝ)) := Real.rpow_nonneg (zero_lt_one.trans ht).le _
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hp]
+  exact mul_le_of_le_one_left hp (besselKernel_abs_le_one t y)
+
+/-- Splitting the renormalized Bessel kernel at the unit cutoff gives the
+low-frequency integral and exactly the high-frequency entropy target minus one. -/
+theorem bessel_entropy_kernel_split {y : ℝ} (hy : 0 ≤ y) :
+    y * Real.log y + entropyKernelConstant * y =
+      (∫ t in (0 : ℝ)..1, (besselKernel t y - 1 + t * y) / t ^ 2) + entropyTarget y - 1 := by
+  have hInt := entropyKernelIntegrand_integrable hy
+  have hlow : IntegrableOn (fun t => entropyKernelIntegrand t y) (Set.Ioc 0 1) :=
+    hInt.mono_set Set.Ioc_subset_Ioi_self
+  have hhigh : IntegrableOn (fun t => entropyKernelIntegrand t y) (Set.Ioi 1) :=
+    hInt.mono_set (Set.Ioi_subset_Ioi zero_le_one)
+  have hlo : (fun t => entropyKernelIntegrand t y) =ᵐ[volume.restrict (Set.Ioc 0 1)]
+      (fun t => (besselKernel t y - 1 + t * y) / t ^ 2) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    simp only [entropyKernelIntegrand, ht.2, ite_true]
+  have hhi : (fun t => entropyKernelIntegrand t y) =ᵐ[volume.restrict (Set.Ioi 1)]
+      (fun t => besselKernel t y * t ^ (-(2 : ℝ)) - t ^ (-(2 : ℝ))) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hp : 0 < t := zero_lt_one.trans ht
+    rw [entropyKernelIntegrand, ite_eq_right (not_le.mpr ht), add_zero, Real.rpow_neg hp.le]
+    change (besselKernel t y - 1) / t ^ 2 = besselKernel t y * (t ^ 2)⁻¹ - (t ^ 2)⁻¹
+    simp only [div_eq_mul_inv, sub_mul, one_mul, Real.rpow_ofNat]
+  rw [← bessel_entropy_kernel_identity hy,
+    ← Set.Ioc_union_Ioi_eq_Ioi (a := (0 : ℝ)) (b := 1) zero_le_one,
+    setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi hlow hhigh,
+    integral_congr_ae hlo, integral_congr_ae hhi,
+    integral_sub (entropyTarget_integrand_integrable y)
+      (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one),
+    ← intervalIntegral.integral_of_le zero_le_one, ← entropyTarget,
+    integral_Ioi_rpow_of_lt (by norm_num) zero_lt_one]
+  norm_num
+  ring
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
       ``angularCosIntegral_continuous, ``angularCosIntegral_tendsto_zero, ``besselKernel_continuous,
       ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero,
-      ``besselKernel_c0, ``entropyTarget_c0] do
+      ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
+      ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
+      ``bessel_entropy_kernel_split] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

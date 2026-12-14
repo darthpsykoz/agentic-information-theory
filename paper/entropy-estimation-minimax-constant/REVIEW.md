@@ -51,7 +51,8 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 1 (Global Taylor bound, uniform bounds, and $B(0)$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant`: `besselKernel_taylor`, `besselKernel_abs_le_one`, `entropyTarget_abs_le_one`, `entropyTarget_zero` | `MATCH` (the angular-integral definition of $J$ and $t^{-2}$ integral for $B$) |
 | Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.besselKernel_continuous`, `besselKernel_tendsto_zero`, `entropyTarget_continuous`, `entropyTarget_tendsto_zero`, `besselKernel_c0`, `entropyTarget_c0` | `MATCH` (continuous maps vanishing at infinity on the nonnegative real half-line) |
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
-| Lemma 3 (Bessel--entropy kernel identity & properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 3 (Bessel–entropy kernel identity and its split at one) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.entropyKernelIntegrand_integrable`, `bessel_entropy_kernel_identity`, `bessel_entropy_kernel_split` | `MATCH` (absolute convergence for all $y\ge0$, the exact $y\ln y+cy$ formula with the manuscript's defining integral for $c$, and the split into the low-frequency integral plus $B(y)-1$) |
+| Lemma 3 (Smooth-witness pairing and properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 (Laguerre--Bessel unbiasedness & Szegő bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 5 (Variance of Laguerre-projected estimator) | Pending Lean 4 formalization | `NONE` |
 | Lemma 6 (Hankel inversion & Laguerre--Poisson discrepancy) | Pending Lean 4 formalization | `NONE` |
@@ -59,6 +60,8 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 8 (One-dimensional cosine-gap identity via Fubini) | Pending Lean 4 formalization | `NONE` |
 
 The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The kernel decay proof uses integration by parts with the smooth angular cutoff $1-\cos^{2(n+1)}\theta$ and bounds the discarded terms by dominated convergence. A second dominated convergence argument proves continuity and decay of $B$. Lemma 1 is fully covered using the manuscript’s angular representation. No new `CITED` hypotheses were introduced. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
+
+The entry module also passes the package build, kernel replay, and standard-axiom guard with Lemma 3's pointwise kernel identity and cutoff formula. These results use no cited-theorem hypotheses.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
