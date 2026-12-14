@@ -49,13 +49,14 @@ tags: [quantum-information, strong-data-processing, contraction-coefficients, re
 | Theorem 4(1), operator identity and centered variance gap | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.dampAdjoint_squared_of_zero_entry`, `dampAdjoint_centered_variance_gap` | `MATCH` (both identities use the actual amplitude-damping Kraus realization and its adjoint) |
 | Theorem 4(2)–(3), scalar SLD and WY witness comparisons | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.sldCoherenceRatio_limit`, `sldBoundaryRatio_strict`, `sldBoundaryRatio_tendsto_one`, `sldCoherenceRatio_numeric`, `wy_twoCopy_boundary_strict` | `MATCH` (includes the left limit in $p$, its strict comparison with $1-\gamma$, its convergence to one with $n$, the stated SLD witness decimals, and the strict two-copy comparison of the WY boundary factors) |
 | Proposition 3 (Skewed-BKM obstruction & boundary algebraic protection) | None yet (analytically audited; $2{,}400+$ exact-eigenbasis BKM checks) | `NONE` |
-| Lemmas 2--4 (Appendices A--B auxiliary analytic lemmas) | None yet (analytically audited) | `NONE` |
+| Lemma 3(1), curvature derivative and odds identity | `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries.binaryCurvature_deriv`, `scalarRepetition_binaryCurvature` | `MATCH` (the exact derivative and composition identity on the printed parameter ranges) |
+| Lemmas 2, 3(2), and 4 (Appendices A--B auxiliary analytic lemmas) | Pending the local BKM Hessian, integrated curvature asymptotics, and diagonal-state contraction proof | `NONE` |
 
 ### Lean verification update (2026-12-14)
 
 `InfoTheory.PaperProofs.QuantumSdpiProductBoundaries` and its four support modules pass the scoped build, kernel replay, and standard-axiom guard. The proofs use no cited-theorem hypotheses. The Bell calculation uses the exact local trace-and-replace map with mixing weight one half on the first qubit. A Lean-backed version of Proposition 1 can state the Bell information ratio and its strict bound directly while identifying the depolarizing channel's global coefficient as a separate result.
 
-The proof of Lemma 3(2) has a transposition in the displayed rewrite of $r_s(u)$. The identity from the lemma's own definition is $r_s(u)=[u^2+(1-u^2)/s]^{-1}$. It gives the strict monotonicity for $0\le u<1$ used in the argument.
+The proof of Lemma 3(2) has a transposition in the displayed rewrite of $r_s(u)$. The identity from the lemma's own definition is $r_s(u)=[u^2+(1-u^2)/s]^{-1}$. It gives the strict monotonicity for $0\le u<1$ used in the argument. The `Odds` support module verifies both identities in Lemma 3(1) and passes the scoped build and kernel replay under the same entry guard.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
