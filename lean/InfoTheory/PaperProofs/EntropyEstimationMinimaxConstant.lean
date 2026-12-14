@@ -15,6 +15,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnve
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1137,13 +1138,6 @@ private theorem witnessEntropyTarget_le_uniformApproximationConstant
   rw [← hg]
   exact witnessIntegral_le_uniform_of_mass σ hσ _
 
-/-- Baggett, Functional Analysis, §I, Theorem 1.4, specialized to the nonnegative
-real half-line. Only existence of the representing finite signed Borel measure is used. -/
-def CitedBaggettSignedRiesz : Prop :=
-  ∀ L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ,
-    ∃ σ : SignedMeasure ℝ≥0,
-      ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, L g = witnessIntegral σ g
-
 private theorem witness_gap_of_representation
     {L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ}
     (hL : ∀ g ∈ subunitBesselSpan, L g = 0) (σ : SignedMeasure ℝ≥0)
@@ -1156,15 +1150,16 @@ private theorem witness_gap_of_representation
   change witnessIntegral σ k = 0
   rw [← hσ k, hL k hk]
 
-/-- The exact finite-budget dual in Proposition 2. Only signed Riesz representation is cited. -/
-theorem entropyApproximationConstant_eq_signed_sup (riesz : CitedBaggettSignedRiesz)
+/-- The exact finite-budget dual in Proposition 2. -/
+theorem entropyApproximationConstant_eq_signed_sup
     {a : ℝ} (ha : 0 ≤ a) :
     entropyApproximationConstant a = sSup
       {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, WitnessMomentBudget a σ ∧
         (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
         v = witnessIntegral σ entropyTarget_c0} := by
   obtain ⟨L, hvan, hnorm, htarget⟩ := exists_entropyApproximation_supportingFunctional ha
-  obtain ⟨σ, hσ⟩ := riesz L
+  obtain ⟨σ, hσ⟩ := exists_signedRiesz_zeroAtInfty L
+  change ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, L g = witnessIntegral σ g at hσ
   have hbudget := witnessMomentBudget_of_momentNorm_tests ha σ (fun g => by
     rw [← hσ]
     exact (le_abs_self _).trans (hnorm g))
@@ -1177,15 +1172,15 @@ theorem entropyApproximationConstant_eq_signed_sup (riesz : CitedBaggettSignedRi
   exact le_antisymm (le_csSup ⟨_, hupper⟩ ⟨σ, hbudget, hgap, htarget.symm.trans (hσ _)⟩)
     (csSup_le ⟨_, σ, hbudget, hgap, rfl⟩ hupper)
 
-/-- The exact infinite-budget dual in Proposition 2 with no moment constraint.
-Only signed Riesz representation is cited. -/
-theorem entropyUniformApproximationConstant_eq_signed_sup (riesz : CitedBaggettSignedRiesz) :
+/-- The exact infinite-budget dual in Proposition 2 with no moment constraint. -/
+theorem entropyUniformApproximationConstant_eq_signed_sup :
     entropyUniformApproximationConstant = sSup
       {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, witnessVariation σ Set.univ ≤ 1 ∧
         (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
         v = witnessIntegral σ entropyTarget_c0} := by
   obtain ⟨L, hvan, hnorm, htarget⟩ := exists_entropyUniformApproximation_supportingFunctional
-  obtain ⟨σ, hσ⟩ := riesz L
+  obtain ⟨σ, hσ⟩ := exists_signedRiesz_zeroAtInfty L
+  change ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, L g = witnessIntegral σ g at hσ
   have hmass := witnessVariation_mass_le_one_of_tests σ (fun g hg => by
     rw [← hσ]
     exact (le_abs_self _).trans ((hnorm g).trans ((BoundedContinuousFunction.norm_le zero_le_one).2 hg)))
@@ -1233,10 +1228,8 @@ theorem realCosineGapValues_one_eq_signed :
       rw [realSignedCosineTransform_radius]
       exact (witnessBesselTransform_cosine_gap_iff σ).mp hgap s hs
 
-/-- Lemma 8(3), with the signed radius correspondence and sharp scaling proved
-in Lean. The only external premise is the signed Riesz representation used
-by the entropy approximation duality. -/
-theorem entropyUniformApproximationConstant_cosine_gap_scaled (riesz : CitedBaggettSignedRiesz)
+/-- Lemma 8(3), including signed radius correspondence and exact scaling. -/
+theorem entropyUniformApproximationConstant_cosine_gap_scaled
     {D : ℝ} (hD : 0 < D) :
     entropyUniformApproximationConstant / D^2 = sSup (realCosineGapValues D) := by
   have hbdd : BddAbove (realCosineGapValues 1) := by
@@ -1245,7 +1238,7 @@ theorem entropyUniformApproximationConstant_cosine_gap_scaled (riesz : CitedBagg
     rintro _ ⟨σ,hnorm,hgap,rfl⟩
     exact witnessEntropyTarget_le_uniformApproximationConstant σ hnorm hgap
   rw [realCosineGapValues_sSup_scale hD hbdd, realCosineGapValues_one_eq_signed,
-    ← entropyUniformApproximationConstant_eq_signed_sup riesz]
+    ← entropyUniformApproximationConstant_eq_signed_sup]
 
 /-- The actual Poisson–Laguerre expectation equals the paper's Bessel kernel. -/
 theorem laguerrePoisson_unbiased {t y L : ℝ} (ht : 0 ≤ t) (hy : 0 ≤ y) (hL : 0 < L) :
@@ -1284,7 +1277,7 @@ run_cmd do
       ``witnessIntegral_le_momentNorm, ``exists_signed_witness_of_momentLaw,
       ``momentNorm_eq_signed_sup, ``witnessEntropyTarget_le_approximationConstant,
       ``witnessVariation_mass_le_one_of_tests, ``witnessMomentBudget_of_momentNorm_tests,
-      ``CitedBaggettSignedRiesz, ``entropyApproximationConstant_eq_signed_sup,
+      ``exists_signedRiesz_zeroAtInfty, ``entropyApproximationConstant_eq_signed_sup,
       ``entropyUniformApproximationConstant_eq_signed_sup,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
       ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp] do
