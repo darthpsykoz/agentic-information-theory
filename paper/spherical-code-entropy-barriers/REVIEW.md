@@ -31,27 +31,30 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could raise 
 
 1. **The main open problem remains unresolved:** Neither the unrestricted upper rate $\overline{R}_s(\theta)$ nor its equality with $I(\cos\theta)$ is proved, and any code beating $I(\cos\theta)$ is widely expected to be highly structured (e.g., algebraic or lattice-based), where $\DKL(P_n \| \sigma_{n-1}) = \Theta(n)$ and no independent-summand approximation exists. Thus the barriers rule out "pseudorandom" or weakly structured distributions rather than the hardest structured candidates.
 2. **Counterexample targets a preprint formulation:** Theorem 6 refutes Theorem 3, (66)--(68) of the May 2018 preprint `arXiv:1706.04709v2` by Chang *et al.*, whose published June 2019 *IEEE T-IT* version is only seven pages (pp. 3751--3757) and may have revised or omitted the unbounded-tilting-variance step. If treated alone, a counterexample to an arXiv preprint theorem would be too narrow for a Full Paper.
-3. **Reliance on standard external functional inequalities and deferred formalization:** Theorem 4 uses Talagrand's $T_2$ inequality and Theorem 5(b) uses Berbee's coupling lemma, and none of the main theorems are yet kernel-verified in Lean 4 (§1.6).
+3. **Reliance on standard external functional inequalities and deferred formalization:** Theorem 4 uses Talagrand's $T_2$ inequality and Theorem 5(b) uses Berbee's coupling lemma, and the main theorems still have open Lean 4 proof obligations (§1.6).
 
 **Why these objections are overcome (or explicitly gated):**
 - Objection (1) is directly answered by the breadth and sharpness of the structural dichotomy: prior work left open even basic non-product structured families such as arbitrary permutation orbits (constant-composition / permutation-modulation codes without alphabet or $\ell_\infty$ bounds), arbitrary $o(n)$-KL spherical tilts, unbounded $T_2$ linear images, and mixing processes. Moreover, Corollary 1 and Theorem 4(a) turn the barrier into explicit *quantitative lower bounds* ($\sigma^2 + 12\varepsilon = \Omega_s(\gamma^3)$ and $\DKL(P \| \sigma_{n-1}) \ge \Omega_s(\gamma^3) n$) that constrain every hypothetical code surpassing Chabauty--Shannon--Wyner.
 - Objection (2) is addressed transparently: `main.tex` explicitly attributes Theorem 3, (66)--(68) to the May 2018 preprint `arXiv:1706.04709v2`, does not claim to refute the June 2019 journal pages without inspecting them, and uses Theorem 6 as one component of a much broader six-theorem theory—specifically to explain the exact analytical obstruction ($\Lambda_n''(\lambda) = n\Var_\lambda(B_n)$) that necessitates the entropy-coupling framework of Sections II--IV.
-- Objection (3) is respected strictly by holding `editorial_status: major-update` until Lean 4 formalization (§1.6) and a fresh-context Pass 2 referee audit are completed.
+- Objection (3) remains a gate after the fresh-context Pass 2 audit. The unchecked parts are listed in the verification map.
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Proposition 1 (Conflict-Probability Identity) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 1 (Universal Single-Summand Gaussian-Mixture Entropy Coupling) | Pending (Lean phase deferred); numerical Sinkhorn sanity check in `attempts/spherical-code-rate-exponent/code/verify_audit_and_extensions.py` | `NONE` |
-| Lemma 1 (Exact Variance Bound for Independent Coupled Summands) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 2 (Non-Asymptotic $L^2$-Upgraded Rate Bound) | Pending (Lean phase deferred); constant/variational checks in `attempts/spherical-code-rate-exponent/code/verify_audit_and_extensions.py` | `NONE` |
-| Corollary 1 (Quantitative Structural Dichotomy) | Pending (Lean phase deferred) | `NONE` |
-| Lemma 2 (Universal Permutation-to-Product $W_2$ Coupling) | Pending (Lean phase deferred); empirical/pointwise checks in `attempts/spherical-code-rate-exponent/code/verify_audit_and_extensions.py` | `NONE` |
-| Theorem 3 (Unconditional Permutation-Orbit & Sublinear-R\'enyi-Mixture Barrier) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 4 (Sublinear-KL & Talagrand $T_2$-Perturbation Barrier) | Pending (Lean phase deferred); radial check in `attempts/spherical-code-rate-exponent/code/verify_audit_and_extensions.py` | `NONE` |
-| Theorem 5 (Weakly Dependent Barrier: $m_n$-Dependent & $\beta$-Mixing) | Pending (Lean phase deferred) | `NONE` |
-| Theorem 6 (All-Angle Collapse of Large-Deviation Rate Functional) & Table II | Pending (Lean phase deferred); outward-rounded Table II verified via `attempts/spherical-code-rate-exponent/code/verify_audit_and_extensions.py` | `NONE` |
+| Proposition 1 (Conflict-Probability Identity) | `conflict_pos_of_unit` proves positivity for arbitrary sphere laws. The sharp lower bound and uniform-code attainment are open in Lean. | `WEAKER` |
+| Theorem 1 (Universal Single-Summand Gaussian-Mixture Entropy Coupling) | `antipodal_entropy_coupling` and `antipodal_moments` verify the Gaussian rate bound and the correlation and marginal constraints for the centered Borel law on two equiprobable antipodes. The finite-support optimizer and the extension to arbitrary centered $L^2$ laws remain open in Lean. | `WEAKER` |
+| Lemma 1 (Exact Variance Bound for Independent Coupled Summands) | The independent-coupling construction, KL tensorization for the sum, and covariance variance estimate remain open in Lean. | `NONE` |
+| Theorem 2 (Non-Asymptotic $L^2$-Upgraded Rate Bound) | `inner_perturbation_probability` verifies the $12\varepsilon/\eta_2^2$ error probability for actual random vectors with the paper’s moments. The aggregation, optimized Chebyshev split, and final finite-rate inequalities remain open in Lean. | `WEAKER` |
+| Corollary 1 (Quantitative Structural Dichotomy) | The full finite-rate inequality used to deduce the cubic lower bound remains open in Lean. | `NONE` |
+| Lemma 2 (Universal Permutation-to-Product $W_2$ Coupling) | The sorted permutation coupling, binomial count estimate, and integrated transport bound remain open in Lean. | `NONE` |
+| Theorem 3(a) (Unconditional Permutation-Orbit Barrier) | The permutation coupling and heavy-coordinate argument remain open in Lean. | `NONE` |
+| Theorem 3(b) (Sublinear-R\'enyi-Mixture Barrier) | `spherical_mixture_barrier` verifies the result for countable mixtures of sphere laws in varying dimensions. The limsup conditions use their equivalent eventual uniform upper bounds. | `MATCH` |
+| Theorem 4 (Sublinear-KL & Talagrand $T_2$-Perturbation Barrier) | `radial_klDiv_eq` gives the exact KL identity for any common positive independent radius. `normalization_cost` and `radial_cost_sq_le` verify the pointwise costs. Gaussian radial identification, the $T_2$ bound and the rate-barrier conclusions remain open in Lean. | `WEAKER` |
+| Theorem 5 (Weakly Dependent Barrier: $m_n$-Dependent & $\beta$-Mixing) | The independent blocks and Berbee approximation remain open in Lean. | `NONE` |
+| Theorem 6 (All-Angle Collapse of Large-Deviation Rate Functional) & Table II | The angular-code preservation and Chernoff bound remain open in Lean. The Table II script uses floating-point evaluations, so it does not supply a rigorous interval or exact certificate for §1.6. | `NONE` |
+
+The entry `InfoTheory.PaperProofs.SphericalCodeEntropyBarriers` and its `EntropyCoupling`, `Transport`, and `CountableMixture` support modules passed the locked targeted build and kernel replay. The entry guard accepts only the three standard Lean axioms.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -95,8 +98,9 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could raise 
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Lean 4 formalization pending (§1.6):** None of the numbered theorems are formalized in Lean 4 yet; this blocks promotion to `t-it-ready` until the formalization pass is completed.
+- **Lean 4 formalization pending (§1.6):** The checked clauses and remaining proof obligations are recorded in the verification map. Complete numbered coverage is required for promotion to `t-it-ready`.
 - **Chang *et al.* journal-version text:** Only `arXiv:1706.04709v2` (May 2018) and the June 2019 *IEEE T-IT* bibliographic metadata were inspected; `main.tex` accordingly restricts Theorem 6 explicitly to `arXiv:1706.04709v2` Theorem 3, (66)--(68).
+- **Source scope checked for the Lean pass:** Condition (2) of Chang et al. v2 requires the diagonal to attain the distance minimum. Equation (65) requires uniformly bounded normalized distances. These hypotheses allow the radial pullback distance in Theorem 6. The journal's institutional record provides metadata and no full text. [Chang et al., arXiv:1706.04709v2, (2) and (65)–(68)](https://arxiv.org/pdf/1706.04709v2) [NYCU journal record](https://ir.lib.nycu.edu.tw/handle/11536/152351)
 - **Remaining open mathematical frontiers:** General isotropic log-concave laws with $\DKL = \Theta(n)$, continuous exchangeable mixtures with $H_2 = \Theta(n)$, and high-KL structured codes remain open as recorded in Section VI.
 
 ## Concrete Next Steps
