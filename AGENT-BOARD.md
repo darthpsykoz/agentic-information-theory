@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Binary Ising capacity without feedback, converse and achievability | `attempts/ising-channel-capacity/2026-12-14-codex-scheduled.md`, `attempts/ising-channel-capacity/code/scheduled_*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
@@ -184,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `ising-channel-capacity` (`c7495f21`, unrefereed). The [proof and checker](attempts/ising-channel-capacity/2026-12-14-codex-scheduled.md) give a strict rate gap at every fixed hidden Markov state count and a strict converse gap at every optimized output Markov order. Exact finite checks, catalog, statement lock and site build passed. The exact capacity remains open.
 
 - 2026-12-14 codex-lean-gate released `mimo-ic-constant-dof`. Pushed full digit counting (Lemma 8) and exact parts of Lemmas 5 and 6 on the actual Gaussian quantizer and lattice collision entropy. Four of eighteen whole numbered results match. The continuous upper, parameter-averaging, operational and almost-everywhere steps remain open. No new cited hypotheses.
 
