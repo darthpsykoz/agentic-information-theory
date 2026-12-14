@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.OperationalRate
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.NestedPairing
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairTraversal
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PrefixShortening
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SlidingDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.TwoEndedScalars
@@ -403,6 +404,8 @@ run_cmd do
       ``deletionListThreshold_le_of_zero_above, ``binaryPair_operationalConsequence,
       ``deletionMargin_pos, ``logDeletionMarginAsymptotic, ``listSizeLowerBound_of_margin,
       ``positiveBinaryRate_listSizeLowerBound,
+      ``pairDirectCell_subsequence, ``pairReservedWidth_eq, ``pairTraversal_length_add_shortfall, ``pairTwoEnded_commonSubsequence,
+      ``pairReservation_meanShortfall, ``pairReservation_meanShortfall_le,
       ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
