@@ -29,7 +29,7 @@ tags: [source-coding, rate-distortion, interactive-communication, two-way-source
 
 A strict *IEEE T-IT* Associate Editor could raise five serious objections against accepting this manuscript as a Full Paper:
 
-1. **Missing Lean 4 verification for the analytical core (blocking under §1.6):** Only Theorem 6 is machine-certified (`NUMERIC` via exact rational and outward-rounded IEEE-754 interval arithmetic in `certify_three_vs_two.py`). Propositions 1–2, Lemmas 1–2, Theorems 1–5, and Corollary 1 have no Lean 4 formalization yet. Indeed, the fact that Round 2 caught two subtle analytical gaps (non-monotonicity of $\mathcal{E}$ in $A_0$ and the large-$D_1$ dual-grid blow-up in Theorem 5) underscores why the §1.6 Lean gate is essential before promoting the manuscript to `t-it-ready`.
+1. **Missing Lean 4 verification for the analytical core (blocking under §1.6):** Theorem 6 is machine-certified (`NUMERIC` via exact rational and outward-rounded IEEE-754 interval arithmetic in `certify_three_vs_two.py`). The analytical results still lack complete Lean proofs. The ledger records the individual clauses already verified. Indeed, the fact that Round 2 caught two subtle analytical gaps (non-monotonicity of $\mathcal{E}$ in $A_0$ and the large-$D_1$ dual-grid blow-up in Theorem 5) underscores why the §1.6 Lean gate is essential before promoting the manuscript to `t-it-ready`.
 2. **Potentially loose, dimension-dependent convergence exponent in Theorem 3:** The upper bound $\tilde{O}(q^{-1/(k+\ell+1)})$ ($\tilde{O}(q^{-1/5})$ for binary sources, $\tilde{O}(q^{-1/13})$ on the zero face) degrades rapidly with alphabet sizes $k + \ell$ and carries large factorial/geometric constants $\kappa(k, \ell)$, whereas zero-error Boolean AND decays as $\Theta(1/q^2)$ independently of alphabet size. Without a matching lower bound, a referee could argue that $q^{-1/(k+\ell+1)}$ is an artifact of Euclidean $L^1$ mollification rather than the true information-theoretic rate.
 3. **No polynomial-time protocol extraction and restricted to sum-rate:** Theorem 5 computes only the scalar *value* $R_{\mathrm{sum}}^*(D)$ in polynomial time for fixed $(k, \ell)$, while extracting an explicit near-optimal protocol via Corollary 1 still takes time exponential in $Q(\varepsilon)$. Moreover, the entire likelihood-simplex telescoping framework covers only the symmetric sum-rate $R_1 + R_2$, not asymmetric weighted objectives $\mu_1 R_1 + \mu_2 R_2$ ($\mu_1 \neq \mu_2$) or the full rate region $(R_1, R_2)$.
 4. **Restricted distortion-alphabet model:** The manuscript assumes $\hat{\mathcal{X}} = \mathcal{X}$, $\hat{\mathcal{Y}} = \mathcal{Y}$ with zero diagonals $d_1(x, x) = d_2(y, y) = 0$ (guaranteeing two-round full reveal achieves $(C_P, 0, 0)$), which is a standard but slightly narrower setting than completely arbitrary reconstruction alphabets $\hat{\mathcal{X}}, \hat{\mathcal{Y}}$ with possibly positive minimum distortions.
@@ -39,13 +39,20 @@ A strict *IEEE T-IT* Associate Editor could raise five serious objections agains
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Lean entry module is `InfoTheory.PaperProofs.TwoWayLossyComputabilityRounds`.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Kaspi fixed-$q$ characterization & Eq. (3) | Kaspi (1985); El Gamal & Kim (2010, Sec. 21.3; 2011); Ma & Ishwar (2013) | `CITED` |
-| Proposition 1 (Exact convex duality) | — | `NONE` |
-| Eq. (9) (Envelope representation of $\Phi_i^{(q)}, \Phi^*$) | Ma & Ishwar (2013) + Sec. II-B likelihood-coordinate proof | `NONE` (partially `CITED`) |
-| Lemma 1 (Dimension-free continuity modulus $\omega_\lambda$) | — | `NONE` |
-| Proposition 2 (Three-round exact-zero repair) | — | `NONE` |
+| Proposition 1 (Exact convex duality) | The convex-geometric step is formalized. The operational identification and convexity of the stochastic protocol costs remain open in Lean. | `WEAKER` |
+| Proposition 1, closed upward region and nonnegative-penalty duality | `rateSection_eq_protocol_dual` proves the separation formula at all nonnegative thresholds, including zero distortion, on the closed upward region of convex protocol costs containing a full-reveal point. `penaltyValue_protocolRegion` identifies the infimum before and after closure. | `MATCH` |
+| Proposition 1, arbitrary time-sharing lower certificate | `timeSharing_rate_lower` proves the lower formula with the minimum of the two penalty infima, for the closed upward region of the convex hull of their union. | `MATCH` |
+| Eq. (9) (Envelope representation of $\Phi_i^{(q)}, \Phi^*$) | The paper cites Ma & Ishwar (2013) for the envelope framework. The single-message likelihood-coordinate steps below are formalized. The full tree recursion, residual-entropy and Bayes-loss identifications, and limit remain open in Lean. | `WEAKER` |
+| Eq. (9), likelihood-simplex split and joint-table update | `splitPosterior_barycenter`, `kernelOfSplit_weight`, `likelihoodTable_split` and `likelihoodTable_ofSplit` verify the stochastic kernel split and its converse for finite alphabets, including zero reference and true masses. | `MATCH` |
+| Lemma 1 (Dimension-free continuity modulus $\omega_\lambda$) | The likelihood-table estimate is formalized. The entropy bound via the dummy-symbol comparison and its passage to the envelopes remain open in Lean. | `WEAKER` |
+| Lemma 1, likelihood-table L¹ modulus | `likelihoodTable_l1_modulus` proves the bound $\min(1,2v)$ for the actual subprobability tables when each coordinate changes by at most $v$. | `MATCH` |
+| Proposition 2 (Three-round exact-zero repair) | The three messages give the stated distortion guarantees. The rare-event probability and information-rate bound $\Psi(\tau)$ remain open in Lean. | `WEAKER` |
+| Proposition 2, three appended messages and distortion guarantees | `threeRoundRepair_distortions` proves exact zero expected distortion on each selected hard coordinate, and no increase to either expected distortion, using the specified row and column deletion rules and the three sender-local deterministic messages. | `MATCH` |
 | Theorem 1 ($L^1$-defect stability of separately concave envelopes) | — | `NONE` |
 | Theorem 2 (Explicit convergence rate of Ma–Ishwar's iteration) | — | `NONE` |
 | Theorem 3 (Explicit operational finite-round convergence rates) | — | `NONE` |
@@ -94,10 +101,10 @@ A strict *IEEE T-IT* Associate Editor could raise five serious objections agains
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking (§1.6):** Propositions 1–2, Lemmas 1–2, Theorems 1–5, and Corollary 1 are not yet formalized in Lean 4.
+- **Blocking (§1.6):** The ledger records verified components of Propositions 1–2 and Lemma 1. Their remaining steps, Lemma 2, Theorems 1–5, and Corollary 1 still require kernel verification.
 - **Mathematical scope:** Convergence exponent gap ($q^{-1/(k+\ell+1)}$ upper bound vs.\ no matching lower bound), infinite-round strictness for lossy reproduction ($q \ge 4$), polynomial-time protocol extraction, and asymmetric rate pairs $(R_1, R_2)$ remain open and are transparently documented in Section VI.
 
 ## Concrete Next Steps
 
-1. Formalize the analytical core (Propositions 1–2, Lemmas 1–2, Theorems 1–5, Corollary 1) in Lean 4 under `lean/InfoTheory/PaperProofs/` (and optionally the computability statement in `Solutions/`), verifying `lake build`, `lake env leanchecker`, and standard axioms.
+1. Complete the analytical results listed in the verification ledger in Lean 4 under `lean/InfoTheory/PaperProofs/` (and optionally the computability statement in `Solutions/`), verifying `lake build`, `lake env leanchecker`, and standard axioms.
 2. Perform a Lean-to-paper definition unfolding and matching audit on all newly formalized statements, followed by coordinator replay, date stamping, catalog registration in `build.py`, and site rebuild.
