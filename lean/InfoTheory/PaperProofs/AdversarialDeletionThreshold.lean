@@ -1,0 +1,172 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.TwoEndedScalars
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+/-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
+
+namespace InfoTheory.PaperProofs.AdversarialDeletionThreshold
+
+/-- The dyadic middle fraction in the binary fixed-list theorem. -/
+noncomputable def middleFraction (j : ℕ) : ℝ := (2 ^ (j.log2 + 1) : ℝ)⁻¹
+
+/-- The positive gain supplied by the single-ended schedule at list size `j - 1`. -/
+noncomputable def listGain (j : ℕ) : ℝ :=
+  let m := middleFraction j
+  let t := 1/2 - m
+  m / ((j : ℝ) - 1) * (((1 - 1 / (j : ℝ)) * t / (j : ℝ)^2) ^ j)
+
+private theorem middle_bounds {j : ℕ} (hj : 3 ≤ j) :
+    (1 / (2 * (j : ℝ))) ≤ middleFraction j ∧ middleFraction j < 1 / (j : ℝ) := by
+  have hp := Nat.log2_self_le (by omega : j ≠ 0)
+  have hlt := (Nat.log2_lt (by omega : j ≠ 0)).mp (Nat.lt_succ_self j.log2)
+  have hpow : (2 : ℝ) ^ (j.log2 + 1) ≤ 2 * j := by
+    rw [pow_succ]
+    have h : (2 : ℝ) ^ j.log2 ≤ (j : ℝ) := by exact_mod_cast hp
+    linarith
+  have hjpos : 0 < (j : ℝ) := by positivity
+  have hlt' : (j : ℝ) < (2 : ℝ) ^ (j.log2 + 1) := by exact_mod_cast hlt
+  unfold middleFraction
+  rw [← one_div]
+  exact ⟨one_div_le_one_div_of_le (by positivity) hpow, one_div_lt_one_div_of_lt hjpos hlt'⟩
+
+/-- The parameters used in Theorem 3 satisfy the side constraints and the strict
+master inequality of Theorem 1, uniformly over all integers `j ≥ 3`. -/
+theorem listParameters {j : ℕ} (hj : 3 ≤ j) :
+    let J : ℝ := j
+    let m := middleFraction j
+    let t := 1/2 - m
+    let D := t / (J^2 * (J - 1))
+    let r := listGain j
+    let c := 1/J - (J - 1) * D / t
+    let k := ((J - 1) * D / t) / c
+    m ∈ Set.Ioo (0 : ℝ) 1 ∧ 0 < D ∧ 0 < t ∧ 0 < r ∧
+      t + m * D ≤ (1 - m) / 2 ∧ 0 < c ∧
+      0 < k ∧ k ≤ 1 ∧ D ≤ k * (1 - D) ∧
+      (m*k) ^ (1 - 1/J) * r ^ (1/J) <
+        m*D - (2*m + 2 + 1/c) * r := by
+  dsimp only
+  let J : ℝ := j
+  let m := middleFraction j
+  let t := 1/2 - m
+  let D := t / (J^2 * (J - 1))
+  let z := (1 - 1/J) * t / J^2
+  let A := m / (J - 1)
+  let r := listGain j
+  have hJ : 3 ≤ J := by dsimp [J]; exact_mod_cast hj
+  have hJp : 0 < J := by linarith
+  have hJ₁ : 0 < J - 1 := by linarith
+  have hm : 0 < m := lt_of_lt_of_le (by positivity) (middle_bounds hj).1
+  have hm₃ : m < 1/3 :=
+    (middle_bounds hj).2.trans_le (one_div_le_one_div_of_le (by norm_num) hJ)
+  have ht : 0 < t := by dsimp [t]; linarith
+  have ht₁ : t < 1/2 := by dsimp [t]; linarith
+  have hD : 0 < D := by positivity
+  have hDj : D < 1/J := by
+    dsimp [D]
+    rw [div_lt_div_iff₀ (by positivity) hJp]
+    nlinarith [mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ J - 1 by linarith)
+      (sq_nonneg J)]
+  have hz : 0 < z := div_pos (mul_pos (sub_pos.mpr (by
+    rw [div_lt_one hJp]; linarith)) ht) (sq_pos_of_pos hJp)
+  have hA : 0 < A := by positivity
+  have hr : r = A * z^j := rfl
+  have hlambda : (J - 1) * D / t = 1 / J^2 := by dsimp [D]; field_simp
+  have hc : 1/J - 1/J^2 = (J - 1) / J^2 := by field_simp
+  have hk : (1 / J^2) / ((J - 1) / J^2) = 1 / (J - 1) := by field_simp
+  change m ∈ Set.Ioo 0 1 ∧ 0 < D ∧ 0 < t ∧ 0 < r ∧
+      t + m * D ≤ (1 - m) / 2 ∧ 0 < 1/J - (J - 1) * D / t ∧
+      0 < ((J - 1) * D / t) / (1/J - (J - 1) * D / t) ∧ _
+  rw [hlambda, hc, hk]
+  refine ⟨⟨hm, by linarith⟩, hD, ht, (by rw [hr]; positivity),
+    ?_, by positivity, by positivity, (div_le_one hJ₁).mpr (by linarith), ?_, ?_⟩
+  · dsimp [t]
+    nlinarith [mul_lt_mul_of_pos_left (hDj.trans_le
+      (one_div_le_one_div_of_le (by norm_num) (show 2 ≤ J by linarith))) hm]
+  · change D ≤ 1/(J - 1) * (1 - D)
+    rw [show 1/(J - 1) * (1 - D) = (1 - D)/(J - 1) by ring, le_div_iff₀ hJ₁]
+    nlinarith [(lt_div_iff₀ hJp).mp hDj]
+  · have hAz : A * z = (1 - 1/J) * (m*D) := by
+      dsimp [A, z, D]
+      field_simp
+    have hmaster_rhs :
+        (m * (1 / (J - 1))) ^ (1 - 1/J) * r ^ (1/J) =
+          (1-1/J) * (m*D) := by
+      rw [show m * (1/(J-1)) = A by dsimp [A]; ring, hr, Real.mul_rpow hA.le
+        (pow_nonneg hz.le _), ← Real.rpow_natCast_mul hz.le]
+      change A ^ (1 - 1/J) * (A ^ (1/J) * z ^ (J * (1/J))) = _
+      rw [show J * (1/J) = 1 by field_simp, Real.rpow_one, ← mul_assoc,
+        ← Real.rpow_add hA, sub_add_cancel, Real.rpow_one, hAz]
+    rw [hmaster_rhs]
+    let b : ℝ := 1 / (2 * J^2)
+    have hb : 0 < b := by positivity
+    have hz_b : z ≤ b := by
+      dsimp [z, b]
+      rw [show 1 / (2 * J^2) = (1/2) / J^2 by ring]
+      apply div_le_div_of_nonneg_right _ (sq_nonneg J)
+      exact (mul_le_of_le_one_left ht.le (by linarith [one_div_pos.mpr hJp])).trans ht₁.le
+    have hb₁ : b ≤ 1 := (div_le_one (by positivity)).mpr (by nlinarith)
+    have hr_bound : r ≤ m * D * b^2 := by
+      have he : j = (j - 1) + 1 := by omega
+      have hpow : z^(j - 1) ≤ b^2 :=
+        (pow_le_pow_left₀ hz.le hz_b _).trans (pow_le_pow_of_le_one hb.le hb₁ (by omega))
+      have he' : z^j = z^(j - 1) * z := by conv_lhs => rw [he, pow_succ]
+      rw [hr, he', show A * (z^(j - 1) * z) = (A*z) * z^(j - 1) by ring, hAz]
+      exact (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (mul_nonneg hm.le hD.le)
+        (by linarith [one_div_pos.mpr hJp])) (pow_nonneg hz.le _)).trans
+          (mul_le_mul_of_nonneg_left hpow (mul_nonneg hm.le hD.le))
+    have hcoeff : 2*m + 2 + 1/((J-1)/J^2) ≤ 3*J := by
+      rw [show 1 / ((J-1)/J^2) = J + 1 + 1/(J-1) by field_simp; ring]
+      linarith [one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) (show 2 ≤ J - 1 by linarith)]
+    have hscale : 3*J*b^2 < 1/J := by
+      dsimp [b]
+      rw [div_pow, one_pow, ← mul_div_assoc,
+        div_lt_div_iff₀ (by positivity : 0 < (2 * J^2)^2) hJp]
+      norm_num
+      nlinarith [mul_nonneg (show 0 ≤ J^2-9 by nlinarith) (sq_nonneg J)]
+    have hstrict : (2*m + 2 + 1/((J-1)/J^2))*r < m*D / J := calc
+      _ ≤ (3*J)*r := mul_le_mul_of_nonneg_right hcoeff ((by rw [hr]; positivity))
+      _ ≤ (3*J)*(m*D*b^2) := mul_le_mul_of_nonneg_left hr_bound (by positivity)
+      _ = (m*D)*(3*J*b^2) := by ring
+      _ < (m*D)*(1/J) := mul_lt_mul_of_pos_left hscale (mul_pos hm hD)
+      _ = _ := by ring
+    linarith [show (1 - 1/J)*(m*D) = m*D - m*D/J by ring]
+
+/-- The maximum budget of the single-ended clock, including its per-length
+consequence on balanced words. -/
+theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
+    (_hD : 0 < D) (ht : 0 < t) (hbudget : t + m*D ≤ (1 - m)/2)
+    (hc : 0 < 1/2 - D/(2*t)) :
+    m*D < (3 - 2*Real.sqrt 2)/2 ∧ (3 - 2*Real.sqrt 2)/2 < 0.08579 ∧
+      ∀ n : ℝ, 0 < n → ∀ gain : ℝ, gain ≤ m*D*(n/2)/2 →
+        gain < ((3 - 2*Real.sqrt 2)/8)*n ∧
+        ((3 - 2*Real.sqrt 2)/8)*n < 0.02145*n ∧
+        gain < ((3/2 - Real.sqrt 2)*n)/4 := by
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have hsqrt : (1.41421 : ℝ) < Real.sqrt 2 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have hDt : D < t := by
+    have h := (div_lt_iff₀ (by positivity : 0 < 2*t)).mp (by linarith : D/(2*t) < 1/2)
+    linarith
+  have hbound : m*D < m*(1-m)/(2*(1+m)) := by
+    rw [lt_div_iff₀ (by linarith [hm.1] : 0 < 2*(1+m))]
+    have h : (1+m)*D < (1-m)/2 := by linarith
+    nlinarith [mul_lt_mul_of_pos_left h hm.1]
+  have hopt : m*(1-m)/(2*(1+m)) ≤ (3-2*Real.sqrt 2)/2 := by
+    rw [div_le_iff₀ (by linarith [hm.1] : 0 < 2*(1+m))]
+    nlinarith [sq_nonneg (1+m-Real.sqrt 2)]
+  have h := hbound.trans_le hopt
+  refine ⟨h, by linarith, fun n hn gain hg => ?_⟩
+  have hgn : gain < ((3 - 2*Real.sqrt 2)/8)*n := by
+    nlinarith [mul_lt_mul_of_pos_right h hn]
+  exact ⟨hgn, mul_lt_mul_of_pos_right (by linarith) hn,
+    hgn.trans_eq (by ring)⟩
+
+run_cmd do
+  for result in #[``listParameters, ``singleEndedCeiling, ``pairGain_exact, ``pairAlpha_exact,
+      ``pairScalarBounds, ``pairCutoffBounds, ``pairCost_at_gain,
+      ``pairCost_deriv_at_gain, ``pairCost_concave, ``pairCost_tangent] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
+
+end InfoTheory.PaperProofs.AdversarialDeletionThreshold

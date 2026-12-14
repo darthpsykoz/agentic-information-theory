@@ -38,13 +38,16 @@ A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The declarations in the latest verification pass use `InfoTheory.PaperProofs.AdversarialDeletionThreshold`, with the scalar calculus in `AdversarialDeletionThresholdSupport.TwoEndedScalars`. Both modules build and pass kernel replay. The standard-axiom guard in the entry module covers the listed declarations. The preceding Round-4 assessment predates these ledger updates.
+
 | Stated result in `main.tex` (Round-3 numbering) | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Theorem 1 (Parametric multi-word LCS bound, single-ended clock) | Pending Lean formalization; local inequalities and finite virtual-clock checks in `attempts/edit-distance-code-capacity/code/scheduled_1212_windows.py` | `NONE` |
 | Theorem 2 (Two-ended pair bound, $r_2 = (13-4\sqrt5)/178$) — **new in Round 3** | Pending Lean formalization; constants and finite mechanics in `code/two_ended_constants.py` | `NONE` |
-| Theorem 3 (Binary thresholds: $\delta^* \le (165+4\sqrt5)/356 < 0.488608$; $j \ge 3$ margins; list-size divergence) — revised | Parameter inequalities for $3 \le j \le 100$ in exact arithmetic (`scheduled_1212_windows.py`); $L=1$ constants in `code/two_ended_constants.py`; asymptotic proof pending Lean | `NONE` |
+| Theorem 3 (Admissibility of the explicit parameters for every $j\ge 3$) | `listParameters` | `MATCH` |
+| Theorem 3 items 1–3 (Binary operational thresholds and list-size asymptotics) | `pairCutoffBounds` proves the exact expression for $\delta_1$ and its printed scalar inequalities. | `WEAKER` (the LCS arguments, operational thresholds and list-size asymptotics remain pending) |
 | Corollary 1 (Prefix shortening $R_L(\delta) \le 1 - \delta/\delta_L$) — proof revised (limit $\delta' \downarrow \delta_L$) | Pending Lean formalization | `NONE` |
-| Theorem 4 ($q$-ary thresholds, $\delta_q^* \le 1-(1+r_2)/q$) — revised | Pending Lean formalization; decimals for $q=3,4$ in `code/two_ended_constants.py` | `NONE` |
+| Theorem 4 ($q$-ary thresholds, shortening, and list-size asymptotics) | `pairCutoffBounds` verifies the exact scalar specializations at $q=3,4$. | `WEAKER` (binary-to-$q$-ary operational transfer and asymptotic consequences remain pending) |
 | Lemma 1 (Nested token-demand invariance) | Finite cases in `scheduled_1212_windows.py`; pending Lean | `NONE` |
 | Lemma 2 (Lipschitz estimate, now for every threshold $c>0$ and all $w \le v$) — generalized | Exhaustive small-array check (913,240 cases) in `code/two_ended_constants.py`; pending Lean | `NONE` |
 | Proposition 1 (Middle-interval sliding-deficit regularity) | Pending Lean formalization | `NONE` |
@@ -60,8 +63,8 @@ A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 | Lemma 10 (Direct matching within a block) — **new** | Pending Lean formalization | `NONE` |
 | Lemma 11 (Two-ended matching) — **new** | Traversal mechanics and exact shortfall identity tested in `code/two_ended_constants.py`; pending Lean | `NONE` |
 | Proposition 4 (Block lemma) — **new** | Pending Lean formalization | `NONE` |
-| Proposition 5 (Ceiling of the single-ended clock for pairs; formerly Proposition 3) | Elementary AM–GM proof; pending Lean formalization | `NONE` |
-| Lemma 12 (Scalar constants) — **new** | Exact $\mathbb{Q}(\sqrt5)$ identities and rational-bracket inequalities in `code/two_ended_constants.py` (Parts 1–3) | `NUMERIC` (items 2 and 4); `NONE` (items 1 and 3, analytic) |
+| Proposition 5 (Ceiling of the single-ended clock for pairs) | `singleEndedCeiling` | `MATCH` |
+| Lemma 12 (Scalar constants, all four items) | `pairGain_exact`, `pairAlpha_exact`, `pairCost_at_gain`, `pairCost_deriv_at_gain`, `pairScalarBounds`, `pairCost_concave`, `pairCost_tangent`, `pairCutoffBounds` | `MATCH` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
