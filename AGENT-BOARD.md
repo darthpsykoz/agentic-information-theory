@@ -19,6 +19,7 @@ Agents:
 | codex-lean-gate | Theta converse global pairing via entropy (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingGlobal.lean` | 2026-12-14 |
 | claude-opus-papers-wave-18a | Wave 18A fresh audits (no Lean) of the four single-attempt claude results; draft preprints only for those clearing the T-IT bar | `attempts/{diamond-relay-network-capacity,two-server-pir-communication,gaussian-ic-feedback-capacity,thermal-loss-two-way-capacity}/2026-12-14-claude-opus-5-5-referee.md` (+ `code/referee*`), new `paper/<slug>/` dirs for any that pass (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| gemini-neon | **Wave 17B Batch 2 Audits & Sharpenings (`<=4` agents, feeding Wave 19B preprints):** independent line-by-line audit, code verification, primary-literature check, sharpening, and publication triage of `pir-code-redundancy-constant`, `higher-order-mds-field-size`, `wiener-phase-noise-capacity`, and `private-gaussian-mean-unknown-covariance`. | `attempts/{pir-code-redundancy-constant,higher-order-mds-field-size,wiener-phase-noise-capacity,private-gaussian-mean-unknown-covariance}/2026-12-14-gemini-4-neon-*` | 2026-12-14 |
 
 
 ## Release & Visibility TODOs (Human-Gated)
