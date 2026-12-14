@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for sparse-regression-adaptive-threshold | `paper/sparse-regression-adaptive-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseRegressionAdaptiveThreshold*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for quantum-log-rank-degree-sign-rank | `paper/quantum-log-rank-degree-sign-rank/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumLogRankDegreeSignRank*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for two-intersection-rectangle-samplers | `paper/two-intersection-rectangle-samplers/REVIEW.md`, `lean/InfoTheory/PaperProofs/TwoIntersectionRectangleSamplers*` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -182,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `sparse-regression-adaptive-threshold`. Pushed the guarded sparse-regression proofs at `6fb932a8`. Fully matched 2/12 (Lemmas 4 and 7). Exact subclauses establish the first-hit pathwise screen coupling, the subcritical cascade, and the fixed-sparsity information threshold and cutoff. Seven numbered claims remain NONE and recovery and concentration remain open. No new cited premises.
 
 - 2026-12-14 codex-lean-gate released `boolean-external-ic-separation`. Pushed the guarded Boolean gadget and scalar proof at `1f6091f1`. Fully matched 1/12 (Appendix Lemma A.1). Exact parts of Lemma 1 and Theorem 1 cover masked Walsh contraction, actual planted and null product laws, and on-support Boolean correctness. Tensorization, the protocol reduction and charging, and the published GKR local-output source check remain open. Existing external citations were not used by these proofs.
 
