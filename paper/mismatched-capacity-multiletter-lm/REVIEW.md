@@ -7,7 +7,7 @@ paper_type: full-paper
 category: channel-capacity
 review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Pass 2 fresh-context referee: no mathematical gap found in the converse (Theorems 1-2, Lemmas 1-4), the certificate constructions, the LP duality (incl. eta = 1), the padding lemma or the collapse results; the Appendix B certificate was re-run and its rounding directions confirmed. Two minor misstatements (the not-parallel remark after Prop. 3 and the Open Problem 12 claim) and several attributions were corrected. Scores C4/N4/S4/E4; Full Paper by depth. Held at major-update only by the Lean gate (14 own numbered results NONE) and residual primary-source checks."
+verdict_summary: "Pass 2 fresh-context referee: no mathematical gap found in the converse (Theorems 1-2, Lemmas 1-4), the certificate constructions, the LP duality (incl. eta = 1), the padding lemma or the collapse results; the Appendix B certificate was re-run and its rounding directions confirmed. Two minor misstatements (the not-parallel remark after Prop. 3 and the Open Problem 12 claim) and several attributions were corrected. Scores C4/N4/S4/E4; Full Paper by depth. Held at major-update only by the remaining Lean gate coverage and residual primary-source checks."
 next_steps: "1. Lean 4 formalization under PaperProofs of Theorems 1-2, Lemmas 1-4, Propositions 3-5, Corollaries 1-4 and Example 1 (priority: Lemma 2 second-moment bound, Lemma 3 drift identity, the Fano step, Prop. 3, Prop. 4 duality), or demotion of any unformalized item to a labelled remark. 2. Inspect still-unread primary sources: Somekh-Baruch 2015 journal (confirm the 2013 bounded-metric claim was dropped), Somekh-Baruch ISIT 2015 multi-letter converse paper (consider citing), SSMG15 journal numbering, Scarlett-Martinez-Guillen i Fabregas 2016, Somekh-Baruch 2015 achievability, Balakirsky 1995, Hui 1983, Csiszar-Korner 1981, Lapidoth 1996, Ganti-Lapidoth-Telatar 2000, Somekh-Baruch 2022. 3. Recommended for a T-IT audience: one paragraph explaining why the argument avoids the near-tie obstruction (cf. the 2013 preprint and SB18 Thm 3). 4. Coordinator: kernel re-checks, stamp check, check_papers, build.py registration (category channel-capacity is an existing label, used by 11 papers)."
 tags: [mismatched-decoding, mismatch-capacity, lm-rate, csiszar-narayan-conjecture, converse, product-space-improvement, threshold-decoding, change-of-measure]
 ---
@@ -24,7 +24,7 @@ tags: [mismatched-decoding, mismatch-capacity, lm-rate, csiszar-narayan-conjectu
 
   The proof core is about two pages, and a referee may argue for a Note (see Strongest Case for Rejection).
 - **4-axis self-scores (drafting agent; a fresh referee must rescore):**
-  - **Correctness & Rigor:** `4/5`. No gap found on independent re-derivation; see the round log. Not `5/5` because the rubric requires Lean or certified numerics for every numbered result, and all own results are currently `NONE`.
+  - **Correctness & Rigor:** `4/5`. No gap found on independent re-derivation; see the round log. Not `5/5` because the rubric requires Lean or certified numerics for every numbered result, and all own results were `NONE` at drafting.
   - **Originality & Technical Novelty:** `4/5`. Sources checked: CN95, the 2020 monograph, Somekh-Baruch 2018, Scarlett 2026, Molina-Guillen i Fabregas 2026 and Liu-van Handel-Verdu. None proves the maximum-metric conjecture for any class beyond erasures-only and dominated metrics, and none uses a drift-creating change of measure. The closest technique is the Liu-van Handel-Verdu "smoothing-out" method (semigroup with the true channel as stationary law, plus reverse hypercontractivity). That method is credited, and the difference is stated in Sec. I-C.
   - **Significance & Scope:** `4/5`. It resolves a long-standing conjecture for generic (full-support) channels and all binary-input channels. The sparse-support and zero-metric cases are untouched, and that is where the combinatorial difficulty of zero-error and Sperner capacities lives.
   - **Clarity, Conciseness & Exposition:** `4/5` (self). The paper gives a roadmap before the proof, a comparison table, and a five-step proof with every constant explicit and uniform in n. Routine padding and the certified numerics are in the appendices. The source attempt scored 2/5 here; this draft was rebuilt from scratch.
@@ -52,22 +52,24 @@ Project decision: draft first, Lean later. `CITED` = published input; `NUMERIC` 
 | Proposition 2 (domination case) | CN95 Thm. 3 + remark (2); three-line transport proof in text | `CITED` |
 | Definition 1 (drift certificate) | n/a (definition) | n/a |
 | Theorem 1 (C_q = lim C_LM^(k) under a drift certificate) | none yet | `NONE` |
-| Theorem 2 (finite-length converse, explicit constants) | none yet | `NONE` |
-| Lemma 1 (contiguity, chi-square) | none yet | `NONE` |
-| Lemma 2 (second-moment bound on largest advantage) | none yet | `NONE` |
-| Lemma 3 (drift) | none yet | `NONE` |
+| Theorem 2 (finite-length converse, explicit constants) | `InfoTheory.PaperProofs.MismatchMultiletterLM.finiteConverse_disagreement` proves the per-symbol class disagreement bound after expurgation and with the manuscript coupling hypotheses. The expurgation, coupling construction, and Fano steps to the LM rate bound remain open in Lean. | `WEAKER` |
+| Lemma 1 (contiguity, chi-square) | `InfoTheory.PaperProofs.MismatchMultiletterLM.contiguity` proves both printed inequalities for any event, including the pessimistic-tie error set. | `MATCH` |
+| Lemma 2 (second-moment bound on largest advantage) | `InfoTheory.PaperProofs.MismatchMultiletterLM.secondMomentAdvantage` proves the oscillation, variance and rare-event expectation argument with the printed bound, given the error-probability estimate from Lemma 1. | `MATCH` |
+| Lemma 3 (drift) | `InfoTheory.PaperProofs.MismatchMultiletterLM.driftBounds` proves both drift inequalities with product redraws, the same word marginals, and the manuscript's score-feasibility hypothesis. | `MATCH` |
 | Lemma 4 (limit / padding) | none yet | `NONE` |
-| Proposition 3 (certificates: common-support set / full support; binary iff b > l) | none yet | `NONE` |
+| Proposition 3 (certificates: common-support set / full support; binary iff b > l) | `InfoTheory.PaperProofs.MismatchMultiletterLM.commonSupport_certificate`, `fullSupport_certificate`, and `binaryCertificate_domination_iff` cover the common-support construction and both binary equivalences. | `MATCH` |
 | Corollary 1 (full-support DMCs) | none yet | `NONE` |
 | Corollary 2 (binary-input DMCs) | none yet (uses Prop. 2 `CITED`) | `NONE` |
 | Corollary 3 (CN95 Problems 5, 7; constant margin) | none yet (inputs CN95 Sec. V, SB18 Thm. 1 `CITED`) | `NONE` |
 | Corollary 4 (strict multi-letter gain on SSMG channel) | own deduction `NONE`; input SSMG15 (10) `CITED`; input SSMG15 (11) `CITED` and re-certified `NUMERIC` | `NONE` |
-| Proposition 4 (LP characterization) | none yet | `NONE` |
+| Proposition 4 (LP characterization) | `InfoTheory.PaperProofs.MismatchMultiletterLM.noDriftObstruction` proves that a drift certificate excludes every circulation satisfying the three obstruction conditions. The converse via linear-programming duality and the cycle characterization of domination remain open in Lean. | `WEAKER` |
 | Proposition 5 (tensorization; collapse of generalized certificates) | none yet | `NONE` |
-| Example 1 (ternary sparse channel outside the method) | exact integer arithmetic by hand; none yet in Lean | `NONE` |
+| Example 1 (ternary sparse channel outside the method) | `InfoTheory.PaperProofs.MismatchMultiletterLM.sparseExample_obstructions` proves distinct classes and failure of both original tests for arbitrary row laws on the specified supports. The conclusions about blocking and generalized certificates depend on Proposition 5. | `WEAKER` |
 | Appendix B enclosures (R1 >= 0.2403966, R0 >= 0.0356005, LM dual >= 0.136874) | `paper/mismatched-capacity-multiletter-lm/code/certify_superposition_bound.py` (Decimal interval arithmetic, 60 digits, outward rounding, exp/ln widened by 1e-55 relative; prints `ALL CERTIFIED`) | `NUMERIC` |
 
-Counts: `CITED` 2 numbered results (plus cited inputs SSMG15 (10), (11), CN95 Sec. V, SB18 Thm. 1); `NUMERIC` 1 (Appendix B certificate); `NONE` 14 (Theorems 1–2, Lemmas 1–4, Propositions 3–5, Corollaries 1–4, Example 1).
+`InfoTheory.PaperProofs.MismatchMultiletterLM` and its support modules passed the targeted builds, kernel replay and standard-axiom guard. The Lean proofs use real log scores, so the manuscript metric is recovered by exponentiation. Class equality in Lean means exactly that a pair of log scores has a constant difference on the output alphabet. In Lemmas 2–3 the error hypothesis is the bound supplied by Lemma 1, and Lemma 3 verifies the conditional redraw law and the cancellation from the common word marginal.
+
+Counts: `MATCH` 4, `WEAKER` 3, `NONE` 7, `CITED` 2 numbered results, and `NUMERIC` 1 appendix certificate. No new Lean declaration uses a cited result as a hypothesis.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
