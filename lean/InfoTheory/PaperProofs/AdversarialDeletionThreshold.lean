@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.OperationalRate
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.NestedPairing
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PrefixShortening
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SlidingDeficit
@@ -251,7 +252,15 @@ theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
     hgn.trans_eq (by ring)⟩
 
 run_cmd do
-  for result in #[``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
+  for result in #[``mem_wordsOfLength, ``wordsOfLength_card, ``exists_maxDeletionListSize_code,
+      ``card_le_maxDeletionListSize, ``maxDeletionListSize_le_alphabet_pow,
+      ``one_le_maxDeletionListSize, ``maxDeletionListSize_le_prefix_factor,
+      ``commonSubsequence_card_le_of_listDecodable, ``nat_sub_floor_le_of_common_length,
+      ``maxDeletionListSize_le_of_commonSubsequence, ``deletionListBlockRate_le_alphabet,
+      ``deletionListRate_le_prefix, ``deletionListRate_le_threshold_line,
+      ``zeroDeletionListRate_of_quasipolynomial, ``commonSubsequence_zeroRate_consequence,
+      ``deletionListThreshold_le_of_zero_above, ``binaryPair_operationalConsequence,
+      ``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
       ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
       ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
       ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``pairGain_exact,
