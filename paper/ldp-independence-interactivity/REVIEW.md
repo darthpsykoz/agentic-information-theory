@@ -32,7 +32,7 @@ A strict *IEEE T-IT* Associate Editor could press four substantive objections:
 1. **Public-coin restriction excludes private-coin separations and multi-round protocols:** Theorem~1 establishes NI--SI collapse specifically for *public-coin* protocols and *sequential* (one-pass) interactivity. In the absence of shared randomness, private-coin NI vs.\ SI separations already exist for simpler discrete testing tasks (Berrett--Butucea 2020), and fully interactive (multi-round) protocols (Joseph--Mao--Roth 2020) are not ruled out.
 2. **Unclosed $\sqrt{\log k}$ transition window in Theorem~2:** While Theorem~1 holds uniformly everywhere (including inside the window), the explicit asymptotic evaluation of $1/R(k,\alpha)$ in Theorem~2 leaves a multiplicative gap between $k$ and $k g$ on the narrow window $c k^{1/4} < g < C k^{1/4}\sqrt{\log k}$.
 3. **Asymptotic constants in Theorem~1 and Theorem~2:** Outside the exact results (Proposition~1, Theorem~3 for $k=2$, Theorem~4 and Corollary~1 for $d$-regular graphs), the collapse ratio $C_1/c_1$ in Theorem~1 and the thresholds $K_0, c, C$ in Theorem~2 are non-explicit or large universal constants.
-4. **No Lean 4 formalization yet:** Under §1.6, the manuscript cannot be validated as `t-it-ready` without kernel-verified Lean 4 proofs of all 14 numbered statements.
+4. **Incomplete Lean 4 formalization:** Theorem 3 and the binary feasibility clause of Proposition 1 have Lean proofs. The remaining scope in the verification map blocks promotion under §1.6.
 
 **Assessment:** Objections 1--3 are candidly acknowledged in Section~I and Section~VIII and do not undermine the core contribution: public-coin NI vs.\ SI is the canonical interactivity model for LDP testing (Joseph--Mao--Neel--Roth 2019; Acharya \emph{et al.}\ 2021, 2022), Theorem~1 resolves the NI--SI equivalence uniformly across *every* feasible $(k,\alpha,\varepsilon)$ (including inside the transition window), the four-swap matched-null martingale method is a genuinely new analytical tool for composite interactive LDP lower bounds, and Theorem~4 structurally explains the $k^{1/4}$ scale with explicit non-asymptotic constants. Objection~4 is **blocking** and holds the manuscript at `editorial_status: major-update` despite a clean Pass 2 mathematical audit.
 
@@ -40,7 +40,7 @@ A strict *IEEE T-IT* Associate Editor could press four substantive objections:
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Proposition 1 (Exact feasibility boundary $F\ge h(k)$ and envelope of $R$) | Pending Lean 4 formalization (numerically checked for $k\in\{2,\dots,16\}$ in `attempts/ldp-interactivity-separation/code/verify_ldp_audit_and_bounds.py`) | `NONE` |
+| Proposition 1 (Exact feasibility boundary $F\ge h(k)$ and envelope of $R$) | `InfoTheory.PaperProofs.LdpIndependenceInteractivity.binary_feasibility` proves the exact nonempty alternative region for $k=2$. The general alphabet boundary, diagonal witness, and variational envelope are open in Lean. | `WEAKER` |
 | Theorem 1 (Universal NI--SI collapse $n_{\mathrm{SI}}\asymp n_{\mathrm{NI}}\asymp (\varepsilon^2 R)^{-1}$) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (Five-regime asymptotic evaluation of $1/R(k,\alpha)$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 1 (Reverse-KL chain rule for SI $\varepsilon$-LDP protocols) | Pending Lean 4 formalization | `NONE` |
@@ -51,11 +51,19 @@ A strict *IEEE T-IT* Associate Editor could press four substantive objections:
 | Lemma 6 (Multivariate Leibniz martingale bound for 4 commuting swaps) | Pending Lean 4 formalization (exact 16-term 2-step adaptive check in `verify_ldp_audit_and_bounds.py`) | `NONE` |
 | Proposition 2 (SI converse on $F\le 100 s$, $g\le k^{1/3}$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Pseudorandom $d$-matching overlap bound) | Pending Lean 4 formalization | `NONE` |
-| Theorem 3 (Exact global $k=2$ variational curve $R(2,\alpha)=\alpha^2(1+\alpha/2)^2$) | Pending Lean 4 formalization (verified across $\alpha$ and 2000 random non-uniform $2\times 2$ laws in `verify_ldp_audit_and_bounds.py`) | `NONE` |
+| Theorem 3 (Exact global $k=2$ variational curve $R(2,\alpha)=\alpha^2(1+\alpha/2)^2$) | `InfoTheory.PaperProofs.LdpIndependenceInteractivity.binary_variational_curve`, with `optimalLaw_pmf` and `optimalCovariance_mem` for the displayed masses and covariance range | `MATCH` |
 | Theorem 4 (Non-asymptotic overlap barrier Bounds A, B, C for simple $d$-regular graphs) | Pending Lean 4 formalization (verified on $\mathrm{PG}(2,q)$ and $k\in\{144,225\}$ in `verify_ldp_audit_and_bounds.py`) | `NONE` |
 | Corollary 1 (Universal minimax barrier $L(P_G)\ge k^{1/2}+\frac{1}{4}k^{1/4}-2$ for $k\ge 121$) | Pending Lean 4 formalization (verified in `verify_ldp_audit_and_bounds.py`) | `NONE` |
 
 *(Note: Lemma numbering in `main.tex` is Lemma~1 = Reverse-KL chain rule, Lemma~2 = Subsquare permutation converse, Lemma~3 = Large-$F$ characterization, Lemma~4 = Marginal cap/moments, Lemma~5 = Layer-cake & greedy pairing, Lemma~6 = Four-swap martingale, Lemma~7 = $d$-matching overlap; exact order verified against `main.tex`.)*
+
+### Lean verification pass
+
+- Theorem 3 uses actual binary probability laws, total variation over every product law, and the squared Frobenius norm of the residual from the product of the marginals. The infimum is attained by the displayed symmetric law, and every optimizer is its column permutation. Flipping rows gives the same two representatives.
+- Proposition 1 is covered at $k=2$ for feasibility. The checked wording is “For $k=2$ and $\alpha>0$, an alternative exists if and only if $\alpha\le\sqrt{2}-1$.” The general proposition still needs the diagonal majorization argument and variational envelope.
+- The remaining operational and asymptotic rows need the transcript law and testing sample complexity, the adaptive KL and martingale arguments, and the finite graph and random matching bounds used to control the variational problem.
+- Lemma 6, Equation `eq:MA-L2`, uses $H=1+n\varepsilon^2$. Appendix B derives its score bound using $e^\varepsilon-1\le(e-1)\varepsilon$ on $0<\varepsilon\le1$. State this range in Lemma 6 itself. Theorem 1 and Proposition 2 already state the range.
+- For Lemma 7, the proof outline and the first display in the overlap charging step of Appendix C fix a product $a\otimes b$. For that product the left-hand side is $dk\,\mathrm{ov}(P_G,a\otimes b)$. The charging bound is uniform in $a,b$, so taking the supremum after the charging gives the bound on $d L(P_G)$.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -104,10 +112,10 @@ A strict *IEEE T-IT* Associate Editor could press four substantive objections:
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Machine-checked Lean 4 formalization is pending (blocking per §1.6).
+- The verification map records the remaining Lean 4 coverage required by §1.6.
 - Full journal PDFs of several historical references were checked via published bibliographic metadata and abstract/theorem summaries rather than line-by-line PDF inspection.
 
 ## Concrete Next Steps
 
-1. Formalize Propositions~1--2, Lemmas~1--7, Theorems~1--4, and Corollary~1 in Lean 4 under `lean/InfoTheory/PaperProofs/` and certify with `lake build`, `lake env leanchecker`, and standard-axiom checks.
+1. Formalize the remaining clauses of Proposition 1, Proposition 2, Lemmas 1–7, Theorems 1, 2, and 4, and Corollary 1 in Lean 4 under `lean/InfoTheory/PaperProofs/` and certify with `lake build`, `lake env leanchecker`, and standard-axiom checks.
 2. Update `main.tex` formal-verification note, `REVIEW.md` Paper-to-Lean map and status, and run coordinator validation and site build.
