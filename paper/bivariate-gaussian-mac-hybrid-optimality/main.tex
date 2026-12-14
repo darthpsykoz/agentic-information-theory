@@ -1,0 +1,500 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Minimum Distortion for Sending a Bivariate Gaussian over a Gaussian MAC at High SNR},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Joint source-channel coding, Gaussian multiple-access channel, correlated Gaussian sources, hybrid digital-analog coding, maximal correlation, uncoded transmission, distortion region}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\mathsf{Var}}
+\newcommand{\Cov}{\mathsf{Cov}}
+\newcommand{\ts}{t_\star}
+\newcommand{\pq}{p_{\mathrm{hy}}}
+\newcommand{\pu}{p_{\mathrm{un}}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\bY}{\mathbf{Y}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bL}{\mathbf{L}}
+
+\title{Exact Minimum Distortion for Sending a Bivariate Gaussian over a Gaussian MAC at High SNR}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the algebraic identities behind the main result are verified by exact symbolic computation, and all results were cross-checked by independent agents. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/bivariate-gaussian-mac-hybrid-optimality.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Exact Distortion for a Bivariate Gaussian over a Gaussian MAC}{Exact Distortion for a Bivariate Gaussian over a Gaussian MAC}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Two transmitters observe the two components of a memoryless bivariate Gaussian source with correlation coefficient $\rho\in(0,1)$ and send them over a two-user Gaussian multiple-access channel, one channel use per source symbol, each under the same average-power constraint. The receiver must reconstruct both components, and the figure of merit is the smallest distortion that is achievable on both components simultaneously. Lapidoth and Tinguely showed in 2010 that uncoded transmission is optimal below a signal-to-noise threshold, and gave hybrid digital--analog schemes and an outer bound that leave a gap above it. We determine the minimum distortion exactly whenever $(1+\rho)^2(1-\rho)(1+2P/N)\ge4$, that is, whenever the signal-to-noise ratio is at least $2/((1+\rho)^2(1-\rho))-1/2$. The converse refines the classical maximal-correlation argument: a common-information representation of the source shows that coherent received power and the power left after the source sum is revealed cannot both be large, and this yields a closed-form outer bound valid for all codes. It also extends the range of uncoded optimality. The matching scheme is an asymmetric hybrid code. Both users send the same analog multiple of their source plus quantization noise of unequal strengths, and they swap roles half of the time, which only equalizes power. Its feasibility reduces to rational identities that we verify by exact symbolic computation, including a quartic that is a perfect square. At $\rho=1/2$ and $P/N=5$ the minimum distortion is $1/\sqrt{22}+1/132$, and the best symmetric scheme is about $1.3\times10^{-5}$ worse. A band of intermediate signal-to-noise ratios remains open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Joint source-channel coding, Gaussian multiple-access channel, correlated Gaussian sources, hybrid digital-analog coding, maximal correlation, uncoded transmission.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{F}{or} a Gaussian source sent over an additive white Gaussian noise channel with matched bandwidth, scaling the source and transmitting it uncoded is optimal~\cite{Goblick1965}. In networks this simplicity disappears, and few exact joint source--channel coding results are known. A classical example is the problem of Lapidoth and Tinguely~\cite{LapidothTinguely2010MAC}: two transmitters observe the two components $S_1,S_2$ of a memoryless bivariate Gaussian source with correlation coefficient $\rho$, and send them over a Gaussian multiple-access channel (MAC) $Y=X_1+X_2+Z$, one channel use per source symbol, so that a single receiver can reconstruct both components in mean square. It is the quadratic Gaussian counterpart of the lossless problem of Cover, El Gamal and Salehi~\cite{CoverElGamalSalehi1980}. Source--channel separation is strictly suboptimal at all signal-to-noise ratios~\cite[Cor.~IV.5]{LapidothTinguely2010MAC}, because uncoded transmission preserves the source correlation at the channel input. The two signals then add coherently and produce received power $2P(1+\rho)$ rather than $2P$. Related problems include the Gaussian sensor network, where uncoded transmission is exactly optimal~\cite{Gastpar2008}, the same MAC with feedback~\cite{LapidothTinguely2010Feedback}, and the broadcast version~\cite{BrossLapidothTinguely2010,TianDiggaviShamai2011}. For the matched broadcast version a complete characterization is claimed in~\cite{TianDiggaviShamai2011}. Conditions under which uncoded schemes are optimal for multiuser Gaussian channels were studied systematically in~\cite{TianChenDiggaviShamai2017}, and source--channel coding of correlated sources over multiuser channels in~\cite{GunduzErkipGoldsmithPoor2009}. Hybrid digital--analog codes, which superimpose an analog copy of the source on a digital description~\cite{MittalPhamdo2002,KochmanZamir2009}, are the natural candidates above the uncoded threshold. For the MAC, however, the exact answer has remained open there.
+
+\subsection{Prior Results}
+
+Let $D^*(\sigma^2,\rho,P,N)$ be the smallest distortion $D$ such that $(D,D)$ is achievable when both transmitters have power $P$ and the noise variance is $N$ (the ``symmetric version'' of~\cite[Sec.~II-D]{LapidothTinguely2010MAC}; see Section~\ref{sec:prelim}). Write $p=P/N$. Lapidoth and Tinguely proved the following~\cite{LapidothTinguely2010MAC}.
+\begin{itemize}
+\item \emph{Outer bound}~\cite[Cor.~IV.1]{LapidothTinguely2010MAC}: $D^*\ge\sigma^2\sqrt{(1-\rho^2)/(2p(1+\rho)+1)}$ for $p>\rho/(1-\rho^2)$. It comes from a maximal-correlation argument that reduces the MAC to a point-to-point channel with input power $2P(1+\rho)$.
+\item \emph{Uncoded optimality}~\cite[Cor.~IV.3]{LapidothTinguely2010MAC}: $D^*=\sigma^2(p(1-\rho^2)+1)/(2p(1+\rho)+1)$ for $p\le\rho/(1-\rho^2)$.
+\item \emph{High-SNR asymptotics}~\cite[Cor.~IV.6]{LapidothTinguely2010MAC}: $\sqrt{p}\,D^*\to\sigma^2\sqrt{(1-\rho)/2}$, achieved by a vector-quantizer scheme.
+\item \emph{Superposition scheme}~\cite[Th.~IV.6, Cor.~IV.7]{LapidothTinguely2010MAC}: each transmitter sends a linear combination of its source and its vector-quantized version. In the symmetric case it is ``optimal or close to optimal at all SNRs''~\cite[Sec.~V]{LapidothTinguely2010MAC}.
+\end{itemize}
+Minero, Lim and Kim~\cite{MineroLimKim2015} later gave a general hybrid coding theorem for lossy transmission over a MAC that recovers the superposition scheme~\cite[Sec.~II-c]{MineroLimKim2015}. Further necessary conditions for correlated sources over a MAC, based on Wyner's common information, were derived in~\cite{LapidothWigger2016,GulerGunduzYener2018}. To our knowledge none of these works determines $D^*$ at any SNR above the uncoded threshold. At the parameters $\rho=1/2$, $p=5$ the best published outer bound gives $0.21650$ and the superposition scheme $0.22079$ (rounded down and up, respectively) (Table~\ref{tab:compare}).
+
+\subsection{Barrier and New Ingredients}
+
+The outer bound~\cite[Th.~IV.1]{LapidothTinguely2010MAC} lets the channel inputs be as correlated as the sources ($\rho$), which maximizes received power, and at the same time lets the receiver learn the source difference $S_1-S_2$ as if the full power were available for it. No code can do both. If the inputs are strongly correlated, the received signal is nearly a function of $S_1+S_2$ and carries little information about $S_1-S_2$. The first ingredient, in Section~\ref{sec:converse}, quantifies this tension. Write the sources through Wyner's common variable~\cite{Wyner1975Common}, $S_i=\sqrt\rho\,W+\sqrt{1-\rho}\,E_i$. The inputs are conditionally independent given $W$. Moreover, $W$ is only partially correlated with the sum mode, with squared maximal correlation $2\rho/(1+\rho)$. Together these facts bound the coherent received power $H$ and the power $J$ left after the sum mode is revealed by one linear inequality, $H+\rho J\le(1+\rho)(1+2p)$. Combining it with two entropy-power bounds gives a closed-form outer bound $F(\ts)$ (Theorem~\ref{thm:converse}). This bound already extends the range of uncoded optimality from $p\le\rho/(1-\rho^2)$ to an explicit larger threshold $\pu(\rho)$ (Corollary~\ref{cor:uncoded}).
+
+The second ingredient, in Section~\ref{sec:achievability}, is a code that meets $F(\ts)$. For linear Gaussian hybrid codes, the single-letter analogue of the power budget is tight only when both users use the same analog gain, and equality in the entropy bounds asks for uncorrelated posterior errors of the sum and difference modes. The symmetric superposition codes of~\cite{LapidothTinguely2010MAC,MineroLimKim2015} do not meet these targets exactly, and numerically their best value lies above $F(\ts)$ (Remark~\ref{rem:symmetric}). We use unequal quantization strengths and unequal digital powers instead. The equality conditions then reduce to a quartic equation that turns out to be a perfect square. This gives an explicit scheme, and the Minero--Lim--Kim conditions for it reduce to sign-definite rational identities (Lemma~\ref{lem:identities}).
+
+\subsection{Main Contributions}
+
+Let $a=1+\rho$ and $b=1-\rho$.
+\begin{enumerate}
+\item \emph{Outer bound} (Theorem~\ref{thm:converse}). For every $p>0$ and every code, including nonlinear codes with local randomness and unequal powers, $D^*\ge\sigma^2F(\ts)$, an explicit algebraic function of $(\rho,p)$. Uncoded transmission is optimal for all $p\le\pu(\rho)$, where $\pu(\rho)=\bigl(3\rho-1+\sqrt{(1+\rho)(1+5\rho-4\rho^2)}\bigr)/\bigl(4(1-\rho^2)\bigr)>\rho/(1-\rho^2)$ (Corollary~\ref{cor:uncoded}).
+\item \emph{Exact minimum distortion} (Theorem~\ref{thm:main}). If $a^2b(1+2p)\ge4$, that is, $p\ge\pq(\rho):=2/(a^2b)-1/2$, then
+\begin{equation}\label{eq:main}
+D^*(\sigma^2,\rho,P,N)=\sigma^2\left[\sqrt{\frac{(1-\rho)N}{N+2P}}+\frac{\rho(1-\rho)N}{2(1+\rho)(N+2P)}\right].
+\end{equation}
+For example, $D^*(1,\tfrac12,5,1)=1/\sqrt{22}+1/132=0.22077647\ldots$ (Corollary~\ref{cor:consequences}).
+\item \emph{Structure of the optimal code} (Proposition~\ref{prop:scheme}). An explicit asymmetric hybrid code attains~\eqref{eq:main}. Each user achieves the optimal distortion in each role, and time sharing between the two roles only balances the powers. The best symmetric code is strictly worse at the benchmark, by about $1.34\times10^{-5}$ (numerical, Remark~\ref{rem:symmetric}).
+\end{enumerate}
+The problem remains open for $\pu(\rho)<p<\pq(\rho)$, for example for $0.8122<p<1.2778$ at $\rho=1/2$ (Table~\ref{tab:thresholds}).
+
+\begin{table}[t]
+\caption{Bounds on $D^*(1,\tfrac12,5,1)$}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Value & Type \\
+\midrule
+Lapidoth--Tinguely~\cite[Cor.~IV.1]{LapidothTinguely2010MAC} & $0.2165063$ & outer bound \\
+Theorem~\ref{thm:converse} (this paper) & $0.2207764$ & outer bound \\
+\midrule
+Uncoded~\cite[Cor.~IV.3]{LapidothTinguely2010MAC} & $0.2968750$ & achievable \\
+Separation~\cite[Cor.~IV.2]{LapidothTinguely2010MAC} & $0.2650433$ & achievable \\
+Vector quantizer~\cite[Cor.~IV.4]{LapidothTinguely2010MAC} & $0.2276526$ & achievable \\
+Superposition~\cite[Cor.~IV.7]{LapidothTinguely2010MAC}, best symmetric hybrid code & $0.2207899$ & achievable \\
+Asymmetric hybrid code, Theorem~\ref{thm:main} & $0.2207765$ & achievable \\
+\midrule
+Exact value $1/\sqrt{22}+1/132$ & $0.22077647393\ldots$ & Theorem~\ref{thm:main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The entries of Table~\ref{tab:compare} for prior schemes are floating-point evaluations of the published formulas, with free parameters optimized numerically; they are not used in any proof. Lower bounds are rounded down and achievable values up in the last digit shown.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes the model and states the Gaussian hybrid coding lemma. Section~\ref{sec:converse} proves the outer bound. Section~\ref{sec:achievability} constructs the asymmetric code and proves the main theorem. Section~\ref{sec:discussion} discusses consequences and the open band. Appendix~\ref{app:discretization} proves the hybrid coding lemma by discretization, and Appendix~\ref{app:symbolic} describes the symbolic and numerical verification.
+
+\section{Problem Statement and Preliminaries}\label{sec:prelim}
+
+\subsection{Model}
+
+We follow~\cite[Sec.~II]{LapidothTinguely2010MAC}. The source $\{(S_{1,k},S_{2,k})\}_{k\ge1}$ is i.i.d.\ zero-mean Gaussian with variances $\sigma^2$ and correlation coefficient $\rho\in(0,1)$. A code of blocklength $n$ consists of encoders $\bX_i=f_i^{(n)}(\bS_i)\in\R^n$, $i=1,2$, with $\frac1n\sum_{k=1}^n\E[X_{i,k}^2]\le P$, and reconstructors $\hat{\bS}_i=\phi_i^{(n)}(\bY)$, where $\bY=\bX_1+\bX_2+\bZ$ and $\bZ$ is i.i.d.\ $\mathcal N(0,N)$ and independent of the source. The pair $(D_1,D_2)$ is achievable if some sequence of such codes satisfies
+\[
+\limsup_{n\to\infty}\frac1n\sum_{k=1}^n\E\bigl[(S_{i,k}-\hat S_{i,k})^2\bigr]\le D_i,\qquad i=1,2,
+\]
+and $D^*(\sigma^2,\rho,P,N)=\inf\{D:(D,D)\text{ achievable}\}$~\cite[Sec.~II-D]{LapidothTinguely2010MAC}. Since $(D_1,D_2)$ is achievable for $(\sigma^2,P,N)$ if and only if $(D_1/\sigma^2,D_2/\sigma^2)$ is achievable for $(1,P/N,1)$, we set $\sigma^2=N=1$ from now on and write $p=P$ and $D^*(p)=D^*(1,\rho,p,1)$. Our converse also allows encoders $\bX_i=f_i^{(n)}(\bS_i,\Theta_i)$ with local randomness $\Theta_1,\Theta_2$ independent of each other and of $(\bS_1,\bS_2,\bZ)$, unequal powers $P_1,P_2\le p$, and it bounds $\max_i\frac1n\sum_k\E[(S_{i,k}-\hat S_{i,k})^2]$ for every fixed $n$.
+
+\subsection{Notation}
+
+Throughout, $a=1+\rho$ and $b=1-\rho$, and
+\begin{equation}\label{eq:notation}
+\begin{gathered}
+T=1+2ap,\qquad C=a(1+2p)=T+\rho,\qquad u=\sqrt{aC/b},\\
+\ts=\max\Bigl\{1,\frac{C}{\rho+u}\Bigr\},\qquad F(t)=\frac12\Bigl(\frac{at}{C-\rho t}+\frac bt\Bigr).
+\end{gathered}
+\end{equation}
+For $n$-vectors, $\|\mathbf V\|^2:=\frac1n\E[\mathbf V^\top\mathbf V]$. The sum and difference modes $\bA=(\bS_1+\bS_2)/\sqrt2$ and $\bB=(\bS_1-\bS_2)/\sqrt2$ are independent, with i.i.d.\ components of variances $a$ and $b$. Logarithms are natural. The two thresholds of Section~I are
+\begin{equation}\label{eq:thresholds}
+\pu(\rho)=\frac{3\rho-1+\sqrt{(1+\rho)(1+5\rho-4\rho^2)}}{4(1-\rho^2)},\qquad \pq(\rho)=\frac{2}{(1+\rho)^2(1-\rho)}-\frac12 .
+\end{equation}
+We have $T^2\le aC/b$ if and only if $p\le\pu$: the difference $b(T^2-aC/b)$ is a convex quadratic in $p$ that is negative at $p=0$, and $\pu$ is its larger root. Also $bu=a\sqrt{b(1+2p)}$, so $bu\ge2$ if and only if $p\ge\pq$.
+
+\subsection{Two Facts About Gaussian Pairs}
+
+\emph{Common-information representation.} Let $\bW,\mathbf E_1,\mathbf E_2$ be independent i.i.d.\ $\mathcal N(0,1)$ vectors. Then $(\sqrt\rho\,\bW+\sqrt b\,\mathbf E_1,\sqrt\rho\,\bW+\sqrt b\,\mathbf E_2)$ has the law of $(\bS_1,\bS_2)$ (this is Wyner's common variable for Gaussian pairs~\cite{Wyner1975Common}), so we may and do assume $\bS_i=\sqrt\rho\,\bW+\sqrt b\,\mathbf E_i$. Then $\bA=\sqrt{2\rho}\,\bW+\sqrt{b/2}\,(\mathbf E_1+\mathbf E_2)$ and $\bB=\sqrt{b/2}\,(\mathbf E_1-\mathbf E_2)$. Since $\mathbf E_1+\mathbf E_2$ and $\mathbf E_1-\mathbf E_2$ are independent, $\bB$ is independent of $(\bA,\bW)$.
+
+\emph{Maximal correlation.} The pairs $(A_k,W_k)$ are i.i.d.\ and jointly Gaussian with correlation coefficient $\sqrt{2\rho/a}$. The maximal correlation of a Gaussian pair equals the absolute value of its correlation coefficient~\cite{Rozanov1967} (see also~\cite[Sec.~IV-A]{LapidothTinguely2010MAC}), and the maximal correlation of a sequence of independent pairs is the largest single-pair value~\cite{Witsenhausen1975}. Hence every measurable $g:\R^n\to\R$ with $\E g(\bA)=0$ and $\E g(\bA)^2<\infty$ satisfies
+\begin{equation}\label{eq:maxcorr}
+\E\bigl[\E[g(\bA)\mid\bW]^2\bigr]\le\frac{2\rho}{a}\,\E\bigl[g(\bA)^2\bigr].
+\end{equation}
+
+\subsection{Gaussian Hybrid Coding}
+
+We use the hybrid coding theorem of Minero, Lim and Kim~\cite[Th.~1]{MineroLimKim2015} in its Gaussian form. A \emph{linear Gaussian hybrid code} is specified by a finite time-sharing variable $Q$ independent of the source, and, for each value $q$ of $Q$, by numbers $q_i(q)>0$, $g_i(q)$, $d_i(q)$, $i=1,2$. It uses auxiliaries and channel inputs
+\begin{equation}\label{eq:hybrid}
+U_i=\sqrt{q_i(Q)}\,S_i+W_i,\qquad X_i=g_i(Q)\,S_i+d_i(Q)\,U_i,\qquad Y=X_1+X_2+Z,
+\end{equation}
+where $W_1,W_2,Z\sim\mathcal N(0,1)$ are independent of each other, of $Q$, and of the source. Thus $U_1-(Q,S_1)-(Q,S_2)-U_2$ is a Markov chain.
+
+\begin{lemma}[Gaussian hybrid coding]\label{lem:mlk}
+Consider a linear Gaussian hybrid code with $\E[X_i^2]<p$ for $i=1,2$ and
+\begin{align}
+I(U_1;S_1\mid U_2,Q)&<I(U_1;Y\mid U_2,Q),\label{eq:mlk1}\\
+I(U_2;S_2\mid U_1,Q)&<I(U_2;Y\mid U_1,Q),\label{eq:mlk2}\\
+I(U_1,U_2;S_1,S_2\mid Q)&<I(U_1,U_2;Y\mid Q).\label{eq:mlk3}
+\end{align}
+Let $D_i=\E[(S_i-\E[S_i\mid Q,U_1,U_2,Y])^2]$. Then for every $\varepsilon>0$ the pair $(D_1+\varepsilon,D_2+\varepsilon)$ is achievable with power $p$.
+\end{lemma}
+
+For finite alphabets and without power constraints this is~\cite[Th.~1]{MineroLimKim2015}. Its adaptation to Gaussian sources, the Gaussian MAC with power constraints, jointly Gaussian auxiliaries, linear encoding maps and MMSE reconstruction is stated in~\cite[Sec.~II-c]{MineroLimKim2015}, via the standard discretization method~\cite[Secs.~3.4 and 3.8]{ElGamalKim2011}. For completeness, Appendix~\ref{app:discretization} gives a proof that uses only~\cite[Th.~1]{MineroLimKim2015} and two facts from its proof.
+
+For a fixed value of $Q$, the three conditions have a simple covariance form. By the Markov chain, $h(U_1\mid S_1,U_2)=h(U_1\mid S_1)=h(W_1)$, so
+\[
+I(U_1;S_1\mid U_2)-I(U_1;Y\mid U_2)=h(U_1\mid U_2,Y)-h(W_1)=\tfrac12\log\Var(U_1\mid U_2,Y),
+\]
+and similarly $I(U;S)-I(U;Y)=\tfrac12\log\det\Cov(U\mid Y)$ with $U=(U_1,U_2)$. Hence, for each $q$,
+\begin{equation}\label{eq:mlk-gauss}
+\begin{aligned}
+&\text{\eqref{eq:mlk1}}_q\iff\Var(U_1\mid U_2,Y)<1,\qquad
+\text{\eqref{eq:mlk2}}_q\iff\Var(U_2\mid U_1,Y)<1,\\
+&\text{\eqref{eq:mlk3}}_q\iff\det\Cov(U\mid Y)<1,
+\end{aligned}
+\end{equation}
+where the subscript $q$ means the conditions for that value of $Q$ alone. Conditions~\eqref{eq:mlk1}--\eqref{eq:mlk3} average the corresponding per-$q$ quantities over $Q$.
+
+\section{The Outer Bound}\label{sec:converse}
+
+\begin{theorem}[Outer bound]\label{thm:converse}
+Let $\rho\in(0,1)$ and $p>0$. For every blocklength $n$ and every code with local randomness, powers $P_1,P_2\le p$ and arbitrary reconstructors,
+\[
+\max_{i=1,2}\frac1n\sum_{k=1}^n\E\bigl[(S_{i,k}-\hat S_{i,k})^2\bigr]\ \ge\ F(\ts)=
+\begin{cases}
+\dfrac{1+abp}{T}, & T^2\le aC/b,\\[2ex]
+\sqrt{\dfrac{ab}{C}}+\dfrac{\rho b}{2C}, & T^2>aC/b.
+\end{cases}
+\]
+Consequently $D^*(p)\ge F(\ts)$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 0: Reductions.} Replacing $\bX_i$ by $\bX_i-\E\bX_i$ lowers the powers and shifts $\bY$ by a known vector, so it does not change any MMSE. Replacing the reconstructors by $\E[S_{i,k}\mid\bY]$ can only lower the distortions. So assume zero-mean inputs and MMSE reconstruction. Let $D_i$ be the resulting distortions, and let $d_A=\frac1n\sum_k\E[(A_k-\E[A_k\mid\bY])^2]$, with $d_B$ defined likewise. The map $(S_1,S_2)\mapsto(A,B)$ is orthogonal and commutes with conditional expectation, so $D_1+D_2=d_A+d_B$ and
+\begin{equation}\label{eq:conv-avg}
+\max_iD_i\ge\tfrac12(d_A+d_B).
+\end{equation}
+
+\emph{Step 1: Correlation of the inputs.} Let $\bL=\bX_1+\bX_2$, $P_i'=\|\bX_i\|^2\le p$ and $c_{12}=\frac1n\E[\bX_1^\top\bX_2]$. Use the representation $\bS_i=\sqrt\rho\,\bW+\sqrt b\,\mathbf E_i$. Since $\bX_i$ is a function of $(\bS_i,\Theta_i)$, the inputs $\bX_1$ and $\bX_2$ are conditionally independent given $\bW$. With $\bm\mu_i=\E[\bX_i\mid\bW]$ we get $\frac1n\E[\bX_1^\top\bX_2]=\frac1n\E[\bm\mu_1^\top\bm\mu_2]$, hence
+\begin{equation}\label{eq:conv-c}
+4c_{12}=\|\bm\mu_1+\bm\mu_2\|^2-\|\bm\mu_1-\bm\mu_2\|^2\le\|\E[\bL\mid\bW]\|^2 .
+\end{equation}
+
+\emph{Step 2: Contraction to the sum mode.} The vector $\bL$ is a function of $(\bA,\bB,\Theta_1,\Theta_2)$, and $(\bB,\Theta_1,\Theta_2)$ is independent of $(\bA,\bW)$. Therefore $\E[\bL\mid\bA,\bW]=\E[\bL\mid\bA]$ and $\E[\bL\mid\bW]=\E\bigl[\E[\bL\mid\bA]\bigm|\bW\bigr]$. Apply~\eqref{eq:maxcorr} to each zero-mean coordinate $g=\E[L_k\mid\bA]$ and sum over $k$:
+\begin{equation}\label{eq:conv-contract}
+\|\E[\bL\mid\bW]\|^2\le\frac{2\rho}{a}\,\|\E[\bL\mid\bA]\|^2 .
+\end{equation}
+
+\emph{Step 3: Power budget.} Let $H=\|\bY\|^2$ and $J=\|\bY-\E[\bY\mid\bA]\|^2$. Since $\bZ$ is independent of $(\bA,\bL)$, we have $H=1+P_1'+P_2'+2c_{12}$ and $J=1+\|\bL\|^2-\|\E[\bL\mid\bA]\|^2$. By~\eqref{eq:conv-c} and~\eqref{eq:conv-contract}, $\|\E[\bL\mid\bA]\|^2\ge 2ac_{12}/\rho$ for either sign of $c_{12}$. Hence $J\le1+P_1'+P_2'+2c_{12}-2ac_{12}/\rho=1+P_1'+P_2'-2c_{12}/\rho$, and
+\begin{equation}\label{eq:budget}
+H+\rho J\le a(1+P_1'+P_2')\le C .
+\end{equation}
+
+\emph{Step 4: Entropy bounds.} Given $(\bA,\bB,\Theta_1,\Theta_2)$, the output is $\bZ$ plus a known vector. Hence $h(\bY\mid\bA,\bB)\ge h(\bZ)=\frac n2\log(2\pi e)$. By the Gaussian maximum-entropy bound and Jensen's inequality, $h(\bY)\le\frac n2\log(2\pi eH)$. On the other side, $h(\bA,\bB\mid\bY)\le h(\bA-\E[\bA\mid\bY])+h(\bB-\E[\bB\mid\bY])\le\frac n2\log(2\pi ed_A)+\frac n2\log(2\pi ed_B)$. Therefore
+\begin{equation}\label{eq:ent1}
+\frac n2\log\frac{ab}{d_Ad_B}\le I(\bA,\bB;\bY)\le\frac n2\log H .
+\end{equation}
+Since $\bA$ and $\bB$ are independent, $I(\bB;\bY)\le I(\bB;\bY,\bA)=I(\bB;\bY\mid\bA)$. Moreover, $h(\bY\mid\bA)=h(\bY-\E[\bY\mid\bA]\mid\bA)\le h(\bY-\E[\bY\mid\bA])\le\frac n2\log(2\pi eJ)$. With $h(\bY\mid\bA,\bB)\ge h(\bZ)$ again, this gives
+\begin{equation}\label{eq:ent2}
+\frac n2\log\frac b{d_B}\le I(\bB;\bY)\le I(\bB;\bY\mid\bA)\le\frac n2\log J .
+\end{equation}
+
+\emph{Step 5: Optimization.} Put $t=b/d_B$. Then $1\le t\le J$ by~\eqref{eq:ent2}, because an MMSE never exceeds the variance. By~\eqref{eq:budget}, $1\le H\le C-\rho J\le C-\rho t$. By~\eqref{eq:ent1}, $d_A\ge ab/(d_BH)=at/H\ge at/(C-\rho t)$. With~\eqref{eq:conv-avg} this gives $\max_iD_i\ge F(t)$ for some $t\in[1,C/\rho)$. On $[1,C/\rho)$, $2F'(t)=aC/(C-\rho t)^2-b/t^2$ is strictly increasing. Its unique zero on $(0,C/\rho)$ is $t=C/(\rho+u)$, from $t\sqrt{aC}=\sqrt b\,(C-\rho t)$. So $F$ is minimized over $[1,C/\rho)$ at $\ts$. If $\ts=1$, then $F(1)=(a+bT)/(2T)=(1+abp)/T$. Otherwise, $C-\rho\ts=uC/(\rho+u)$ and
+\[
+F(\ts)=\frac12\Bigl(\frac au+\frac{b(\rho+u)}{C}\Bigr)=\frac au+\frac{\rho b}{2C}=\sqrt{\frac{ab}{C}}+\frac{\rho b}{2C},
+\]
+because $a/u=bu/C=\sqrt{ab/C}$. Finally, $\ts>1$ if and only if $C-\rho>u$, that is, $T^2>aC/b$.
+\end{IEEEproof}
+
+\begin{corollary}[Uncoded optimality]\label{cor:uncoded}
+If $p\le\pu(\rho)$, then $D^*(p)=(1+abp)/T$, and this is attained by uncoded transmission $X_i=\sqrt p\,S_i$. Moreover, $\pu(\rho)>\rho/(1-\rho^2)$ for every $\rho\in(0,1)$.
+\end{corollary}
+
+\begin{IEEEproof}
+Uncoded transmission gives the distortion $(1+abp)/T$ on both components~\cite[Th.~IV.3, (22)--(23)]{LapidothTinguely2010MAC}, and Theorem~\ref{thm:converse} gives the matching lower bound when $T^2\le aC/b$, i.e., when $p\le\pu$. At $p=\rho/(ab)$ we have $T=a/b$ and $aC/b-T^2=a(ab+2\rho-a)/b^2=a\rho(1-\rho)/b^2>0$. So $p=\rho/(ab)$ lies strictly inside $[0,\pu)$.
+\end{IEEEproof}
+
+For example, $\pu(1/2)=(1+\sqrt{15})/6=0.81216\ldots$, whereas $\rho/(1-\rho^2)=2/3$. As $\rho\downarrow0$, $\pu(\rho)\sim3\rho/2$, against $\rho$ for the threshold of~\cite{LapidothTinguely2010MAC}. For every $p>\rho/(ab)$ the bound of Theorem~\ref{thm:converse} strictly improves on~\cite[Cor.~IV.1]{LapidothTinguely2010MAC}, which there equals $\sqrt{ab/T}$. Indeed, $F(1)>\sqrt{ab/T}$ by the inequality of arithmetic and geometric means applied to $a/T$ and $b$ (which differ there), while $F(t)>\tfrac12(at/T+b/t)\ge\sqrt{ab/T}$ for $t>1$ since $C-\rho t<T$.
+
+\section{Achievability Above the Threshold}\label{sec:achievability}
+
+Throughout this section $bu>2$, so $\ts=C/(\rho+u)>1$ (shown in Lemma~\ref{lem:identities}). Our goal is a hybrid code whose single-letter posterior error covariance of $(A,B)$ is $\mathrm{diag}(a/u,\,b/\ts)$, the equality point of the converse.
+
+\subsection{Equality Conditions and the Scheme}
+
+Consider one value of $Q$ in~\eqref{eq:hybrid}, with a common analog gain $c$, so that $X_i=cS_i+d_iW_i$ and $g_i=c-d_i\sqrt{q_i}$. Given $(U_1,U_2)$, the receiver can subtract $d_1U_1+d_2U_2$ from $Y$. Its observation is therefore equivalent to
+\begin{equation}\label{eq:equiv-obs}
+U_i/\sqrt{q_i}=S_i+W_i/\sqrt{q_i}\ (i=1,2),\qquad Y'=Y-d_1U_1-d_2U_2=g_1S_1+g_2S_2+Z,
+\end{equation}
+with independent Gaussian noises of variances $1/q_1$, $1/q_2$ and $1$. The posterior precision matrix of $(S_1,S_2)$ is $\Lambda=\Sigma_S^{-1}+\mathrm{diag}(q_1,q_2)+\mathbf g\mathbf g^\top$, where $\Sigma_S$ is the source covariance and $\mathbf g=(g_1,g_2)^\top$. In the coordinates $(A,B)$ its entries are
+\begin{equation}\label{eq:precision}
+\Lambda_{AA}=\tfrac1a+\bar K+g_1g_2,\qquad \Lambda_{BB}=\tfrac1b+\bar K-g_1g_2,\qquad \Lambda_{AB}=\tfrac12\bigl[(q_1+g_1^2)-(q_2+g_2^2)\bigr],
+\end{equation}
+where $\bar K=\frac12(q_1+g_1^2+q_2+g_2^2)$.
+
+\begin{lemma}[Posterior]\label{lem:posterior}
+Let $v=(\ts-1)/2$, and define
+\begin{equation}\label{eq:K0gamma}
+K_0=\frac12\Bigl(\frac{u-1}{a}+\frac{2v}{b}\Bigr),\qquad \gamma=\frac12\Bigl(\frac{u-1}{a}-\frac{2v}{b}\Bigr).
+\end{equation}
+If $q_i+g_i^2=K_0$ for $i=1,2$ and $g_1g_2=\gamma$, then the posterior covariance of $(A,B)$ given $(U_1,U_2,Y)$ is $\mathrm{diag}(a/u,\,b/\ts)$. Both users then have distortion $\frac12(a/u+b/\ts)=F(\ts)$, and $ab\det\Lambda=u\ts$.
+\end{lemma}
+
+\begin{IEEEproof}
+By~\eqref{eq:precision}, $\Lambda_{AB}=0$, $\Lambda_{AA}=1/a+K_0+\gamma=1/a+(u-1)/a=u/a$ and $\Lambda_{BB}=1/b+K_0-\gamma=(1+2v)/b=\ts/b$. The posterior covariance of $(S_1,S_2)$ is $R\,\mathrm{diag}(a/u,b/\ts)\,R$ with $R=\frac1{\sqrt2}\bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr)$. Both of its diagonal entries equal $\frac12(a/u+b/\ts)$, which equals $F(\ts)$ by the computation at the end of the proof of Theorem~\ref{thm:converse}.
+\end{IEEEproof}
+
+The remaining requirement is the power constraint. The received power is $H=\Var(Y)=1+2ac^2+d_1^2+d_2^2$. Equality in~\eqref{eq:budget} with $J=\ts$ requires $c^2=p-v$ and $d_1^2+d_2^2=2v$. Write $g_2=\gamma/g_1$ and $q_i=K_0-g_i^2$. The power equation $(c-g_1)^2/q_1+(c-g_2)^2/q_2=2v$ then becomes, after clearing denominators, a quartic equation in $g_1$. Remarkably, this quartic is a constant multiple of the square of the quadratic $s^2-\Sigma s+\gamma$ (Appendix~\ref{app:symbolic}). This yields the following scheme.
+
+\begin{definition}[Asymmetric hybrid code]\label{def:scheme}
+Assume $bu>2$. Let $v=(\ts-1)/2$, $c=\sqrt{p-v}$, define $K_0$ and $\gamma$ by~\eqref{eq:K0gamma}, and let
+\begin{equation}\label{eq:scheme}
+\Sigma=\frac{2ac(\rho+u)}{bu^2},\qquad g_{1,2}=\frac{\Sigma\pm\sqrt{\Sigma^2-4\gamma}}{2},\qquad q_i=K_0-g_i^2,\qquad d_i=\frac{c-g_i}{\sqrt{q_i}} .
+\end{equation}
+\emph{Role 1} is the code~\eqref{eq:hybrid} with parameters $(q_1,g_1,d_1)$ for user~1 and $(q_2,g_2,d_2)$ for user~2. Equivalently, $U_i=\sqrt{q_i}S_i+W_i$ and $X_i=cS_i+d_iW_i$. \emph{Role 2} swaps the two parameter triples between the users.
+\end{definition}
+
+The following identities carry the proof. Let $\Omega=bu^2-au-a\rho$, and let $n_i$ denote the slack of user $i$'s condition in~\eqref{eq:mlk-gauss}, multiplied by a positive factor:
+\[
+n_i=q_i^3q_j^4\bigl[\det\Cov(\bar U_j,Y)-q_i\det\Cov(\bar U_1,\bar U_2,Y)\bigr],\qquad \bar U_i=U_i/\sqrt{q_i},\ \{i,j\}=\{1,2\}.
+\]
+Since $\Var(\bar U_i\mid\bar U_j,Y)=\det\Cov(\bar U_1,\bar U_2,Y)/\det\Cov(\bar U_j,Y)$, user $i$'s condition $\Var(U_i\mid U_j,Y)<1$ holds if and only if $n_i>0$, provided $q_1,q_2>0$.
+
+\begin{lemma}[Algebraic identities; exact symbolic computation]\label{lem:identities}
+Let $\rho\in(0,1)$ and $bu>2$. Then $u>1$, $\Omega>0$, $2v=\Omega/(a(\rho+u))>0$ and $c^2=bu^2(u-1)/(2a^2(\rho+u))>0$. With the quantities of Definition~\ref{def:scheme}:
+\begin{enumerate}
+\item[(a)] $\displaystyle\Sigma^2-4\gamma=\frac{2(bu+\rho)\,\Omega}{ab\,u^2(\rho+u)}>0$;
+\item[(b)] $\displaystyle q_1+q_2=\frac{2(u-1)\,\Omega}{ab\,u^2}>0$ and $\displaystyle q_1q_2=\frac{(u-1)(bu-2)\,\Omega}{a^2b^2u^2}>0$;
+\item[(c)] $d_1^2+d_2^2=2v$;
+\item[(d)] $\displaystyle n_1+n_2=\frac{(u-1)^3(bu-2)^4\,\Omega^4}{a^8b^6u^5(\rho+u)}>0$ and $\displaystyle n_1n_2=\frac{(u-1)^5(bu-2)^9\,\Omega^7}{4a^{16}b^{12}u^8(\rho+u)^2}>0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+First, $u^2=a^2(1+2p)/b>1$. As a function of $u$, $\Omega$ is increasing for $u>a/(2b)$. At $u=2/b>a/(2b)$ it equals $(4-2a)/b-a\rho=2-\rho-\rho^2>0$, so $\Omega>0$ for $bu\ge2$. The formulas for $2v=\ts-1$ and $c^2=p-v$ follow from $C=bu^2/a$, $p=(bu^2/a^2-1)/2$ and $\ts=C/(\rho+u)$. Identities~(a)--(d) are identities between rational functions of $(\rho,u)$ and $c$, where $c^2$ is given above and $g_1,g_2$ satisfy $g_1+g_2=\Sigma$ and $g_1g_2=\gamma$. We verified them by exact symbolic computation, as described in Appendix~\ref{app:symbolic}. Two independent implementations were used. For~(c) we also display the reduced scalar identity there. The signs follow from $u>1$, $\Omega>0$ and $bu>2$. By~(b), $q_1,q_2>0$, so $d_1,d_2$ are real, and by~(d) both $n_1,n_2>0$.
+\end{IEEEproof}
+
+\begin{proposition}[Properties of the scheme]\label{prop:scheme}
+Let $\rho\in(0,1)$ and $bu>2$. In each role, the code of Definition~\ref{def:scheme}:
+\begin{enumerate}
+\item has user powers $c^2+d_1^2$ and $c^2+d_2^2$ with average exactly $p$;
+\item gives both users the single-letter distortion $F(\ts)=\sqrt{ab/C}+\rho b/(2C)$;
+\item satisfies the sum condition~\eqref{eq:mlk3} with equality, $\det\Cov(U\mid Y)=1$;
+\item satisfies both individual conditions~\eqref{eq:mlk1} and~\eqref{eq:mlk2} strictly.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Item~1 is $2c^2+d_1^2+d_2^2=2(p-v)+2v$, by Lemma~\ref{lem:identities}(c). By construction $q_i+g_i^2=K_0$, and $g_1g_2=\gamma$ by Vieta's formulas, so item~2 follows from Lemma~\ref{lem:posterior}. For item~3, we compute $I(S;U,Y)$ in two ways. Given $S$, the triple $(U_1,U_2,Y)$ is a triangular function of the independent noises $(W_1,W_2,Z)$, so $h(U,Y\mid S)=h(W_1)+h(W_2)+h(Z)$ and
+\[
+I(S;U,Y)=h(Y)-h(Z)+h(U\mid Y)-h(W_1,W_2)=\tfrac12\log H+\tfrac12\log\det\Cov(U\mid Y).
+\]
+On the other hand, $I(S;U,Y)=h(S)-h(S\mid U,Y)=\tfrac12\log(ab\det\Lambda)=\tfrac12\log(u\ts)$ by Lemma~\ref{lem:posterior}. By item~1, $H=1+2ac^2+2v=1+2ap-2\rho v=C-\rho\ts=u\ts$. Hence $\det\Cov(U\mid Y)=1$. Item~4 is Lemma~\ref{lem:identities}(d) together with~\eqref{eq:mlk-gauss}.
+\end{IEEEproof}
+
+Item~2 shows that each role is already optimal for \emph{both} users; the roles differ only in how the power is split. Equality in item~3 mirrors equality in~\eqref{eq:ent1}. Lemma~\ref{lem:mlk} needs strict inequalities, which the next proof restores by a vanishing amount of time sharing.
+
+\subsection{Main Theorem}
+
+\begin{theorem}[Exact minimum distortion]\label{thm:main}
+Let $\rho\in(0,1)$ and $p\ge\pq(\rho)$, i.e., $(1+\rho)^2(1-\rho)(1+2p)\ge4$. Then
+\[
+D^*(p)=\sqrt{\frac{1-\rho}{1+2p}}+\frac{\rho(1-\rho)}{2(1+\rho)(1+2p)} ,
+\]
+which is~\eqref{eq:main} in the original units.
+\end{theorem}
+
+\begin{IEEEproof}
+Since $ab/C=(1-\rho)/(1+2p)$ and $\rho b/(2C)=\rho(1-\rho)/(2(1+\rho)(1+2p))$, the right side equals $F(\ts)$, because $\ts>1$ (Lemma~\ref{lem:identities}). The bound $D^*\ge F(\ts)$ is Theorem~\ref{thm:converse}. For the reverse inequality, write $\Phi(p)$ for the right side; it is continuous in $p$.
+
+\emph{Case $p>\pq$.} Fix $p'\in(\pq,p)$, so $bu(p')>2$, and let $\lambda\in(0,1)$. Let $Q\in\{1,2,3\}$ with probabilities $\frac{1-\lambda}2,\frac{1-\lambda}2,\lambda$. For $Q=1$ and $Q=2$ use roles~1 and~2 of the code of Definition~\ref{def:scheme} designed for power $p'$. For $Q=3$ use a symmetric vector-quantizer code $U_i=\sqrt\eta\,S_i+W_i$, $X_i=\sqrt{p'/(1+\eta)}\,U_i$ with $\eta>0$ and $\eta(1+\eta)<p'$. For this component,
+\[
+I(U_1;S_1\mid U_2)\le I(U_1;S_1)=\tfrac12\log(1+\eta)<\tfrac12\log\Bigl(1+\frac{p'}{1+\eta}\Bigr)\le I(U_1;Y\mid U_2),
+\]
+where the last step uses $\Var(U_1\mid U_2)\ge1$. Similarly, $I(U;S)\le\log(1+\eta)<\tfrac12\log(1+2p')\le I(U;Y)$, where we used $(1+\eta)^2<1+2p'$ and $\Var(U_1+U_2)\ge2(1+\eta)$. So all three conditions hold strictly at $Q=3$.
+
+Average over $Q$. By Proposition~\ref{prop:scheme}, the individual conditions are strict at $Q=1,2$, and the sum condition holds with equality there and strictly at $Q=3$. Hence~\eqref{eq:mlk1}--\eqref{eq:mlk3} hold strictly. Each user's average power is $\frac{1-\lambda}2(c^2+d_1^2+c^2+d_2^2)+\lambda p'=p'<p$. Each user's distortion is at most $(1-\lambda)\Phi(p')+\lambda$, because MMSEs never exceed the unit variance. By Lemma~\ref{lem:mlk}, $D^*(p)\le(1-\lambda)\Phi(p')+\lambda+\varepsilon$ for all $\varepsilon>0$. Letting $\varepsilon,\lambda\downarrow0$ and then $p'\uparrow p$ gives $D^*(p)\le\Phi(p)$.
+
+\emph{Case $p=\pq$.} Time sharing between codes for two powers shows that $D^*$ is convex in $p$~\cite[Remark~II.1]{LapidothTinguely2010MAC}. Since $0\le D^*\le1$, it is finite and convex on $(0,\infty)$, hence continuous. Therefore $D^*(\pq)=\lim_{p\downarrow\pq}D^*(p)=\lim_{p\downarrow\pq}\Phi(p)=\Phi(\pq)$.
+\end{IEEEproof}
+
+\section{Consequences and Discussion}\label{sec:discussion}
+
+\begin{corollary}\label{cor:consequences}
+\begin{enumerate}
+\item At $\rho=1/2$ and $P/N=5$, with $\sigma^2=1$, $D^*=1/\sqrt{22}+1/132=0.2207764739313680\ldots$
+\item For fixed $\rho\in(0,1)$ and all $p\ge\pq(\rho)$,
+\[
+D^*(p)=\sqrt{\frac{1-\rho}{2p}}\Bigl(1+\frac1{2p}\Bigr)^{-1/2}+\frac{\rho(1-\rho)}{2(1+\rho)(1+2p)}
+=\sqrt{\frac{1-\rho}{2p}}+\frac{\rho(1-\rho)}{4(1+\rho)p}+O(p^{-3/2}).
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+At the benchmark, $a^2b(1+2p)=12.375\ge4$, $ab/C=1/22$ and $\rho b/(2C)=1/132$. Item~2 rewrites Theorem~\ref{thm:main}.
+\end{IEEEproof}
+
+Item~2 refines the first-order limit of~\cite[Cor.~IV.6]{LapidothTinguely2010MAC} to an exact formula. The second-order term $\rho(1-\rho)/(4(1+\rho)p)$ is the gain from exploiting the source correlation beyond the leading order.
+
+\begin{remark}[The code at the benchmark]\label{rem:numbers}
+At $\rho=1/2$, $p=5$ the parameters of Definition~\ref{def:scheme} are, to seven digits,
+\[
+\begin{gathered}
+c=2.0988569,\qquad (q_1,q_2)=(1.5903669,\,2.7818029),\\
+(g_1,g_2)=(1.2692941,\,0.6478205),\qquad (d_1,d_2)=(0.6578102,\,0.8699917).
+\end{gathered}
+\]
+The user powers are $(4.837914,\,5.162086)$, and the individual slacks in~\eqref{eq:mlk1}--\eqref{eq:mlk2} are $0.14997$ and $0.09115$ nats. Thus the two users send the same analog component $cS_i$ but quantize at different resolutions and spend different digital powers.
+\end{remark}
+
+\begin{remark}[Symmetric codes are strictly suboptimal; numerical]\label{rem:symmetric}
+We optimized the symmetric code $U_i=\sqrt qS_i+W_i$, $X_i=cS_i+dW_i$, $c^2+d^2\le p$, over $(q,c,d)$ at the benchmark, and evaluated the superposition scheme of~\cite[Cor.~IV.7]{LapidothTinguely2010MAC} from its published formulas. Both searches return $0.2207898745$, which exceeds $D^*$ by $1.34\times10^{-5}$. In floating point the symmetric optimizer has $d^2\approx0.593$ and $q\approx2.365$. These are numerical optimizations, not certified lower bounds on the symmetric family, and we do not state them as a theorem. A partial structural explanation: a symmetric code with common gain $c=\sqrt{p-v}$ has $\Lambda_{AB}=0$ by~\eqref{eq:precision}, and the two diagonal targets of Lemma~\ref{lem:posterior} then force $g^2=\gamma$ and $q+g^2=K_0$. The power equation would require a double root $g_1=g_2$ of $s^2-\Sigma s+\gamma$, that is, $\Sigma^2=4\gamma$, which Lemma~\ref{lem:identities}(a) excludes. So no symmetric code of this form meets the targets exactly; this does not by itself bound the symmetric optimum away from $F(\ts)$.
+\end{remark}
+
+\begin{remark}[Why equal analog gains]
+For any linear Gaussian code $X_i=c_iS_i+d_iW_i$ one finds $\E[L\mid A]=(c_1+c_2)A/\sqrt2$ and $H+\rho J=a(1+p_1+p_2)-\frac{a\rho}2(c_1-c_2)^2$, where $p_i=c_i^2+d_i^2$. So the single-letter budget~\eqref{eq:budget} is tight only when $c_1=c_2$. This motivated the common analog gain in Definition~\ref{def:scheme}. We do not claim that unequal analog gains are necessarily suboptimal, because the converse is a multi-letter bound and its equality conditions for hybrid codes would need a single-letter counterpart of~\eqref{eq:ent2}.
+\end{remark}
+
+\begin{table}[t]
+\caption{Thresholds on $p=P/N$}
+\label{tab:thresholds}
+\centering
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\rho$ & $\rho/(1-\rho^2)$~\cite{LapidothTinguely2010MAC} & $\pu(\rho)$, Cor.~\ref{cor:uncoded} & $\pq(\rho)$, Th.~\ref{thm:main} \\
+\midrule
+$0.10$ & $0.10101$ & $0.14325$ & $1.33655$ \\
+$0.25$ & $0.26667$ & $0.35497$ & $1.20667$ \\
+$0.50$ & $0.66667$ & $0.81216$ & $1.27778$ \\
+$0.75$ & $1.71429$ & $1.90951$ & $2.11224$ \\
+$0.90$ & $4.73684$ & $4.96342$ & $5.04017$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The open band.} Table~\ref{tab:thresholds} lists the thresholds; $D^*$ is now known for $p\le\pu$ and $p\ge\pq$. In between, the scheme of Definition~\ref{def:scheme} is not available, because $q_1q_2<0$ when $bu<2$ by Lemma~\ref{lem:identities}(b). Numerical searches over asymmetric linear Gaussian hybrid codes with role swapping found values above $F(\ts)$ inside the band. The smallest gaps found are $5.9\times10^{-6}$ at $(p,\rho)=(1,\tfrac12)$ and $3.0\times10^{-4}$ at $(0.5,0.1)$. As $\rho\downarrow0$ at $p=1/2$, the distortion reduction per unit of $\rho$ achieved by the best code found approaches about $0.094$, while the outer bound allows $D_0(1-D_0)/2\approx0.104$ with $D_0=(1+2p)^{-1/2}$. These searches are floating-point local optimizations and prove nothing. They suggest that inside the band either the outer bound is loose or non-Gaussian codes are needed. The exact end of uncoded optimality is also open. At $\rho=1/2$ a numerically optimized symmetric hybrid code already beats uncoded transmission at $p=0.815$ (by $1.8\times10^{-7}$), so the window in which this is undecided is about $[0.8122,0.815]$; this, too, is a floating-point observation.
+
+\emph{Unequal powers and other models.} For unequal power constraints $P_1\ne P_2$, Theorem~\ref{thm:converse} holds verbatim for $\max_iD_i$ with $C$ replaced by $a(1+P_1+P_2)$, by~\eqref{eq:budget}. Our achievability construction, however, relies on equal powers through the role swap. Unequal powers, unequal distortions, bandwidth mismatch and the feedback model of~\cite{LapidothTinguely2010Feedback} remain natural next targets.
+
+\emph{Verification.} The rational identities of Lemma~\ref{lem:identities} were verified by exact symbolic computation in two independently written programs, one using the quartic reduction and one working directly with the joint covariance. The whole scheme was also evaluated from the raw covariance matrices at 50- and 60-digit precision on more than 500 parameter points covering the region $bu>2$. The analytic arguments (Theorems~\ref{thm:converse} and~\ref{thm:main}, Lemmas~\ref{lem:posterior} and~\ref{lem:mlk}) have not been formalized in Lean~4. The supplementary code reproduces all computations.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For a bivariate Gaussian source over a two-user Gaussian MAC with matched bandwidth, the minimum common distortion is $\sigma^2[\sqrt{(1-\rho)N/(N+2P)}+\rho(1-\rho)N/(2(1+\rho)(N+2P))]$ whenever $(1+\rho)^2(1-\rho)(1+2P/N)\ge4$. The converse rests on one inequality, $H+\rho J\le(1+\rho)(1+2p)$, between coherent received power and the power left after the source sum is revealed. The achievability shows that the extremal code is asymmetric even though the problem is symmetric: both users share one analog component but quantize at different resolutions. Open questions are the exact distortion in the band $\pu(\rho)<P/N<\pq(\rho)$, including the exact range of uncoded optimality, and the full distortion region for unequal distortions or powers.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:mlk}}\label{app:discretization}
+
+We reduce to~\cite[Th.~1]{MineroLimKim2015} by discretization. Besides the statement of that theorem we use two facts from its proof~\cite[App.~A]{MineroLimKim2015}, both proved there with the covering lemma and the typical average lemma~\cite{ElGamalKim2011}. Let $\mathcal G$ be the event that each encoder finds a codeword $u_j^n$ jointly typical with its source sequence (and the time-sharing sequence) and that the decoded tuple is jointly typical with the sources and the output. Then:
+\begin{itemize}
+\item[(F1)] the probability of $\mathcal G^{c}$, averaged over the random codebook and the encoders' random tie-breaking, tends to zero under the three strict conditions;
+\item[(F2)] on $\mathcal G$, every per-letter function $\psi$ of the typical tuple satisfies $\frac1n\sum_k\psi_k\le(1+\epsilon)\E\psi$. This applies to the distortion $d_j(s_j,\hat s_j)$, and, on the first part of $\mathcal G$, to the input cost $x_j(q,u_j,s_j)^2$.
+\end{itemize}
+Coded time sharing~\cite[Sec.~4.5.3]{ElGamalKim2011} handles $Q$, as noted in~\cite[Sec.~II-A]{MineroLimKim2015}.
+
+\emph{Quantizers.} For $m\ge1$ let $\mathcal Q_m$ map $x\in\R$ to the left endpoint of its cell in the partition of $\R$ into $(-\infty,-m)$, the intervals $[k2^{-m},(k+1)2^{-m})$ with $-m2^m\le k<m2^m$, and $[m,\infty)$, the outer cells being mapped to $\mp m$. These partitions are nested and generate the Borel sets, $\mathcal Q_m(x)\to x$ for every $x$, and $|\mathcal Q_m(x)|\le|x|+1$.
+
+Fix a linear Gaussian hybrid code satisfying the hypotheses, and let $\delta>0$ be smaller than every slack in~\eqref{eq:mlk1}--\eqref{eq:mlk3} and in the power constraints. We pass to finite alphabets in three stages, in each of which all quantities change by less than $\delta/4$. For brevity we suppress $Q$, which takes finitely many values.
+
+\emph{Stage 1 (auxiliaries).} Let $U_j^{(m)}=\mathcal Q_m(U_j)$, $X_j^{(m)}=g_jS_j+d_jU_j^{(m)}$ and $Y^{(m)}=X_1^{(m)}+X_2^{(m)}+Z$. The Markov chain persists, so the source-side terms are
+\[
+\begin{aligned}
+I(U_1^{(m)};S_1\mid U_2^{(m)})&=I(U_1^{(m)};S_1)-I(U_1^{(m)};U_2^{(m)}),\\
+I(U^{(m)};S)&=\textstyle\sum_jI(U_j^{(m)};S_j)-I(U_1^{(m)};U_2^{(m)}).
+\end{aligned}
+\]
+Each term is a mutual information between variables generated by refining partitions of fixed random variables. By Dobrushin's theorem~\cite{Pinsker1964,Gray2011}, each term increases to its Gaussian value, which is finite. The channel-side terms satisfy, for example,
+\[
+I(U_1^{(m)};Y^{(m)}\mid U_2^{(m)})=I(U_1^{(m)};Y^{(m)},U_2^{(m)})-I(U_1^{(m)};U_2^{(m)}).
+\]
+As $m\to\infty$, $(U_1^{(m)},U_2^{(m)},Y^{(m)})\to(U_1,U_2,Y)$ almost surely. Mutual information is a relative entropy, and relative entropy is lower semicontinuous under weak convergence~\cite{Posner1975}. Hence $\liminf_m I(U_1^{(m)};Y^{(m)},U_2^{(m)})\ge I(U_1;Y,U_2)$, and the same holds for $I(U^{(m)};Y^{(m)})$. By dominated convergence, with dominating functions built from $|\mathcal Q_m(x)|\le|x|+1$, the powers $\E[(X_j^{(m)})^2]$ and the distortions of the fixed linear estimators $\ell_j(U^{(m)},Y^{(m)})$ converge to their Gaussian values. Here $\ell_j$ is the linear MMSE estimator of $S_j$ from $(U_1,U_2,Y)$. Fix $m$ so large that all of these changed by less than $\delta/4$.
+
+\emph{Stage 2 (output).} Let $\tilde Y_l=\mathcal Q_l(Y^{(m)})$. By Dobrushin's theorem,
+\[
+I(U_1^{(m)};\tilde Y_l,U_2^{(m)})\uparrow I(U_1^{(m)};Y^{(m)},U_2^{(m)})\qquad(l\to\infty),
+\]
+and similarly for the other channel terms. The distortions of $\ell_j(U^{(m)},\tilde Y_l)$ converge by dominated convergence. Fix such an $l$.
+
+\emph{Stage 3 (sources).} Let $\tilde S_j=\mathcal Q_k(S_j)$, $\tilde U_j=\mathcal Q_m(\sqrt{q_j}\tilde S_j+W_j)$, $\tilde X_j=g_j\tilde S_j+d_j\tilde U_j$ and $\tilde Y=\mathcal Q_l(\tilde X_1+\tilde X_2+Z)$. For fixed $m$ and $l$, all of $\tilde S_j,\tilde U_j,\tilde X_j,\tilde Y$ take finitely many values. As $k\to\infty$, $(\tilde U_1,\tilde U_2,\tilde Y)\to(U_1^{(m)},U_2^{(m)},\tilde Y_l)$ almost surely, because $\sqrt{q_j}S_j+W_j$ and $Y^{(m)}$ have densities and so a.s.\ avoid cell boundaries. So the joint probability mass functions converge, and so do all mutual informations among these finite-valued variables. For the remaining source terms,
+\[
+I(\tilde U_j;\tilde S_j)=H(\tilde U_j)-\E\,\varphi_j(\tilde S_j),\qquad \varphi_j(s)=H\bigl(\mathcal Q_m(\sqrt{q_j}s+W_j)\bigr).
+\]
+Here $\varphi_j$ is bounded and continuous, so $\E\varphi_j(\tilde S_j)\to\E\varphi_j(S_j)=H(U_j^{(m)}\mid S_j)$. Powers and the distortions $\E[(\tilde S_j-\ell_j(\tilde U,\tilde Y))^2]$ converge by dominated convergence, and $\E[(S_j-\tilde S_j)^2]\to0$. Fix $k$ so that all changes are below $\delta/4$.
+
+\emph{Coding.} The resulting finite problem has a 2-DMS $(\tilde S_1,\tilde S_2)$ and the DM-MAC $p(\tilde y\mid\tilde x_1,\tilde x_2)$ induced by $\tilde Y=\mathcal Q_l(\tilde x_1+\tilde x_2+Z)$. It satisfies the three conditions of~\cite[Th.~1]{MineroLimKim2015} strictly, with $\E\tilde X_j^2<p$. The reconstruction $\hat s_j=\ell_j(\tilde u_1,\tilde u_2,\tilde y)$ takes finitely many values, so the distortion $d_j(\tilde s,\hat s)=(\tilde s-\hat s)^2$ is bounded by some $d_{\max}$. Operate the codes of~\cite[App.~A]{MineroLimKim2015} on the true system: encoder $j$ quantizes $\bS_j$ to $\tilde{\bS}_j$, and the receiver quantizes $\bY$ to $\tilde{\bY}$, which reproduces the DM-MAC exactly. Add one modification: if the would-be input block of encoder $j$ has empirical power above $p$, the encoder sends the zero block instead. Then every realization meets the power constraint. On the first part of $\mathcal G$ the empirical power is at most $(1+\epsilon)\E\tilde X_j^2<p$ by~(F2), so the modification acts only on $\mathcal G^c$. Off $\mathcal G^c$ the modified and unmodified systems coincide. Since $\tilde S_j$ and $\hat S_j$ are bounded,~(F2) gives for every codebook $\mathcal C$
+\[
+\frac1n\sum_k\E\bigl[(S_{j,k}-\hat S_{j,k})^2\bigr]\le(1+\eta)\bigl[(1+\epsilon)\E d_j+d_{\max}\Pr_{\mathcal C}(\mathcal G^c)\bigr]+(1+\eta^{-1})\E[(S_j-\tilde S_j)^2]
+\]
+for every $\eta>0$. By~(F1), some sequence of deterministic codebooks, including a fixed tie-breaking rule, has $\Pr_{\mathcal C}(\mathcal G^c)\to0$. Choosing $\eta,\epsilon$ small and the quantization fine gives $(D_1+\varepsilon,D_2+\varepsilon)$. \hfill$\blacksquare$
+
+\section{Symbolic and Numerical Verification}\label{app:symbolic}
+
+All identities below are in the normalization $\sigma^2=N=1$, with $C=bu^2/a$, $p=(bu^2/a^2-1)/2$, $\ts=C/(\rho+u)$, $v=(\ts-1)/2$ and $c^2=p-v$.
+
+\emph{The quartic.} Clearing denominators in $(c-s)^2/(K_0-s^2)+(c-\gamma/s)^2/(K_0-\gamma^2/s^2)=2v$ gives
+\[
+\mathcal N(s)=(c-s)^2(K_0s^2-\gamma^2)+(cs-\gamma)^2(K_0-s^2)-2v(K_0-s^2)(K_0s^2-\gamma^2)=0 .
+\]
+Exact computation in $\mathbb Q(\rho,u)[c]/(c^2-c_0^2)$, with $c_0^2$ as in Lemma~\ref{lem:identities}, shows that
+\[
+\mathcal N(s)\equiv\kappa\,(s^2-\Sigma s+\gamma)^2,\qquad \kappa=\frac{u^2v}{a(\rho+u)} .
+\]
+Hence both roots of $s^2-\Sigma s+\gamma$ solve the power equation, which is Lemma~\ref{lem:identities}(c). Equivalently, by symmetric reduction in $g_1+g_2=\Sigma$ and $g_1g_2=\gamma$, item~(c) is the scalar identity
+\[
+K_0\bigl(2c^2-2c\Sigma+\Sigma^2-2\gamma\bigr)-c^2(\Sigma^2-2\gamma)+2c\gamma\Sigma-2\gamma^2-2v\bigl(K_0^2-K_0(\Sigma^2-2\gamma)+\gamma^2\bigr)=0,
+\]
+whose left side is a rational function of $(\rho,u)$ once $\Sigma=2ac(\rho+u)/(bu^2)$ and $c^2=c_0^2$ are substituted. It vanishes identically.
+
+\emph{Independent check.} A second program computes in the four-dimensional algebra
+\[
+\mathbb Q(\rho,u)[c,g]/(c^2-c_0^2,\ g^2-\Sigma g+\gamma),
+\]
+taking $g_1=g$ and $g_2=\Sigma-g$. Every identity proved there therefore holds for both labelings of the roots. It starts from the raw covariance of $(\bar U_1,\bar U_2,Y)$. After congruence scaling by $\mathrm{diag}(q_1,q_2,q_1q_2)$ the entries are polynomial. The program confirms the following exactly: $p_1+p_2=2p$; $H=C-\rho\ts$; $\det\Cov(U\mid Y)=1$; the trace of the posterior error covariance equals $2F(\ts)$, with each user's distortion equal to $F(\ts)$; and the closed forms of Lemma~\ref{lem:identities}(a), (b) and~(d). For~(d), $n_1+n_2$ and $n_1n_2$ are computed as elements of the algebra and found to lie in $\mathbb Q(\rho,u)$. After the substitution $\rho=s/(1+s)$, $bu=2+w$, which maps the region $\{0<\rho<1,\ bu>2\}$ onto $\{s,w>0\}$, every numerator and denominator factor of $\Sigma^2-4\gamma$, $q_1+q_2$, $q_1q_2$ and $n_1+n_2$ has coefficients of a single sign. A third route reduces the individual conditions to the sign of a cubic. It is also in the supplementary code and agrees.
+
+\emph{Numerics.} Independently of the reductions, the scheme was evaluated from the raw $5\times5$ covariance of $(S_1,S_2,W_1,W_2,Z)$ at 50 digits on 507 points and at 60 digits on 512 points with $\rho\in(0,1)$ and $bu/2\in(1+10^{-8},10^4)$. All six mutual informations of~\eqref{eq:mlk1}--\eqref{eq:mlk3} were computed from log-determinants. The largest relative deviation of the distortion from $F(\ts)$ was $2\times10^{-51}$, that of the average power from $p$ was $4\times10^{-61}$, and the smallest individual slack was $1.3\times10^{-17}>0$, attained at $bu/2=1+10^{-8}$. This is consistent with the fourth-order vanishing of $n_1+n_2$ at $bu=2$. At $bu=1.98$ one of $q_1,q_2$ is negative.
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The algebraic identities behind the main result were verified by exact symbolic computation in independently written programs, and all results were cross-checked by independent AI referee agents. The analytic arguments have not yet been formalized in Lean~4, and no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
