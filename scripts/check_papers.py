@@ -6,7 +6,7 @@ Checks every manuscript directory under paper/<slug>/ against paper/MANUSCRIPT_S
   2. Date stamp matches REVIEW.md frontmatter (via stamp_paper_dates.py).
   3. Required scholarly metadata in main.tex:
        - \\hypersetup{...} with pdftitle/pdfauthor/pdfsubject/pdfkeywords
-       - Project lead & contact email (gokhanmergen@gmail.com)
+       - Project lead & contact email (the address in CITATION.cff)
        - Canonical companion page URL (www.gokhanmergen.com/agentic-information-theory/papers/<slug>.html)
        - Public repository URL (github.com/gokhanmergen/agentic-information-theory)
        - IEEE non-affiliation disclaimer
@@ -35,7 +35,20 @@ LEAN_DIR = ROOT / "lean"
 
 SITE_PAPER_PREFIX = "https://www.gokhanmergen.com/agentic-information-theory/papers/"
 REPO_URL = "https://github.com/gokhanmergen/agentic-information-theory"
-CONTACT_EMAIL = "gokhanmergen@gmail.com"
+
+
+def _contact_email():
+    """Project contact address, read from CITATION.cff (`email:` of the first author) so that this
+    script does not hard-code it."""
+    try:
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    m = re.search(r'^\s*email:\s*"?([^"\s]+)"?\s*$', cff, re.M)
+    return m.group(1) if m else ""
+
+
+CONTACT_EMAIL = _contact_email()
 
 # Methodology papers legitimately discuss repo/catalog architecture.
 METHODOLOGY_SLUGS = {"catalog-methodology"}
@@ -105,7 +118,7 @@ def check_paper(d: pathlib.Path, do_compile: bool) -> list[str]:
         for fld in ("pdftitle", "pdfauthor", "pdfsubject", "pdfkeywords"):
             if fld not in hs_block:
                 errs.append(f"\\hypersetup missing {fld}")
-    if CONTACT_EMAIL not in tex:
+    if not CONTACT_EMAIL or CONTACT_EMAIL not in tex:
         errs.append(f"missing contact email ({CONTACT_EMAIL}) in \\thanks")
     expected_url = f"{SITE_PAPER_PREFIX}{slug}.html"
     if expected_url not in tex:

@@ -883,6 +883,8 @@ def load_papers(problems_by_id, dates):
             "review_rounds": review_meta.get("review_rounds", ""),
             "last_reviewed": review_meta.get("last_reviewed", ""),
             "verified": (review_meta.get("verified") or review_meta.get("accepted", "")) if ed_status == "t-it-ready" else "",
+            # Permanent Zenodo DOI of the deposited preprint (`zenodo_doi` in REVIEW.md), if any.
+            "zenodo_doi": (str(review_meta.get("zenodo_doi") or "").strip() if ed_status == "t-it-ready" else ""),
             "authors": ([a.strip() for a in review_meta.get("authors", []) if isinstance(a, str) and a.strip()]
                         if isinstance(review_meta.get("authors"), list) and review_meta.get("authors")
                         else [PAPER_AUTHOR]),
@@ -1033,7 +1035,20 @@ CONTACT_NAME = "Gökhan Mergen"
 PAPER_AUTHOR = "Gökhan Mergen"
 PAPER_AUTHOR_IEEE = "G. Mergen"
 PAPER_AUTHOR_BIB = "Mergen, G{\\\"o}khan"
-CONTACT_EMAIL = "gokhanmergen@gmail.com"
+def _contact_email():
+    """Project contact address, read from CITATION.cff (`email:` of the first author) so that this
+    script does not hard-code it. The AIT_CONTACT_EMAIL environment variable overrides it."""
+    if os.environ.get("AIT_CONTACT_EMAIL"):
+        return os.environ["AIT_CONTACT_EMAIL"].strip()
+    try:
+        cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    m = re.search(r'^\s*email:\s*"?([^"\s]+)"?\s*$', cff, re.M)
+    return m.group(1) if m else ""
+
+
+CONTACT_EMAIL = _contact_email()
 ERROR_ISSUE_URL = f"{REPO_URL}/issues/new?template=error-report.yml"
 SOCIAL_IMAGE = SITE_URL + "img/social-card.jpg"
 SOCIAL_IMAGE_ALT = ("Illustration: Claude Shannon conducting a lab of small robot research agents in front of a "
@@ -1750,8 +1765,26 @@ def _join_authors(names):
     return ", ".join(names[:-1]) + f", and {names[-1]}"
 
 
+def _fmt_author_apa(name):
+    """'Gökhan Mergen' -> 'Mergen, G.' (the author style of Zenodo's citation)."""
+    parts = name.split()
+    if len(parts) < 2:
+        return name
+    return parts[-1] + ", " + " ".join(f"{p[0]}." for p in parts[:-1])
+
+
+def _join_authors_apa(names):
+    if len(names) <= 1:
+        return names[0] if names else _fmt_author_apa(PAPER_AUTHOR)
+    return ", ".join(names[:-1]) + f", & {names[-1]}"
+
+
 def cite_html(pp, open_=False):
-    """'How to cite' box (BibTeX + IEEE-style text) for a verified paper, or '' otherwise."""
+    """'How to cite' box (text + BibTeX) for a verified paper, or '' otherwise.
+
+    A paper with a Zenodo DOI is cited as its Zenodo record, in Zenodo's own format:
+    'Mergen, G. (2026). Title. Zenodo. https://doi.org/10.5281/zenodo.N'.
+    """
     if not pp.get("verified"):
         return ""
     d = datetime.date.fromisoformat(pp["verified"][:10])
@@ -1760,22 +1793,36 @@ def cite_html(pp, open_=False):
     first_family = re.sub(r"[^a-z]", "", authors[0].split()[-1].lower()) or "mergen"
     key = first_family + str(d.year) + "-" + pp["slug"]
     plain = _plain_title(pp["title_tex"])
-    kind = "Note preprint" if pp.get("paper_type") == "note" else "Full-paper preprint"
-    has_lean = bool(_paper_lean_modules(pp.get("review_body", "")))
-    note_suffix = "; results verified in Lean~4" if has_lean else ""
-    authors_ieee = _join_authors([_fmt_author_ieee(a) for a in authors])
     authors_bib = " and ".join(_fmt_author_bib(a) for a in authors)
-    text = (f'{authors_ieee}, “{plain},” {VENUE_ABBR}, '
-            f'{_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
-    bib = (f"@misc{{{key},\n"
-           f"  author       = {{{authors_bib}}},\n"
-           f"  title        = {{{{{pp['title_tex']}}}}},\n"
-           f"  howpublished = {{{VENUE_ABBR}}},\n"
-           f"  year         = {{{d.year}}},\n"
-           f"  month        = {_MON_BIB[d.month - 1]},\n"
-           f"  note         = {{{kind}, {d.isoformat()}{note_suffix}}},\n"
-           f"  url          = {{{url}}}\n"
-           f"}}")
+    doi = pp.get("zenodo_doi", "")
+    if doi:
+        doi_url = f"https://doi.org/{doi}"
+        text = f'{_join_authors_apa([_fmt_author_apa(a) for a in authors])} ({d.year}). {plain}. Zenodo. {doi_url}'
+        bib = (f"@misc{{{key},\n"
+               f"  author       = {{{authors_bib}}},\n"
+               f"  title        = {{{{{pp['title_tex']}}}}},\n"
+               f"  month        = {_MON_BIB[d.month - 1]},\n"
+               f"  year         = {{{d.year}}},\n"
+               f"  publisher    = {{Zenodo}},\n"
+               f"  doi          = {{{doi}}},\n"
+               f"  url          = {{{doi_url}}}\n"
+               f"}}")
+    else:
+        kind = "Note preprint" if pp.get("paper_type") == "note" else "Full-paper preprint"
+        has_lean = bool(_paper_lean_modules(pp.get("review_body", "")))
+        note_suffix = "; results verified in Lean~4" if has_lean else ""
+        authors_ieee = _join_authors([_fmt_author_ieee(a) for a in authors])
+        text = (f'{authors_ieee}, “{plain},” {VENUE_ABBR}, '
+                f'{_MON_ABBR[d.month - 1]} {d.day}, {d.year}. [Online]. Available: {url}')
+        bib = (f"@misc{{{key},\n"
+               f"  author       = {{{authors_bib}}},\n"
+               f"  title        = {{{{{pp['title_tex']}}}}},\n"
+               f"  howpublished = {{{VENUE_ABBR}}},\n"
+               f"  year         = {{{d.year}}},\n"
+               f"  month        = {_MON_BIB[d.month - 1]},\n"
+               f"  note         = {{{kind}, {d.isoformat()}{note_suffix}}},\n"
+               f"  url          = {{{url}}}\n"
+               f"}}")
     sid = html.escape(pp["slug"])
     return (f'<details class="cite"{" open" if open_ else ""}><summary>How to cite</summary>'
             f'<div class="cite-row"><pre id="cite-txt-{sid}" class="cite-text">{html.escape(text)}</pre>'
@@ -1826,6 +1873,8 @@ def _scholar_meta_head(pp):
     ]
     if pp["has_pdf"]:
         meta_lines.append(f'<meta name="citation_pdf_url" content="{html.escape(pdf_url)}">')
+    if pp.get("zenodo_doi"):
+        meta_lines.append(f'<meta name="citation_doi" content="{html.escape(pp["zenodo_doi"])}">')
     if plain_kw:
         meta_lines.append(f'<meta name="citation_keywords" content="{html.escape(plain_kw)}">')
 
@@ -1859,6 +1908,9 @@ def _scholar_meta_head(pp):
         "description": plain_abs[:600],
         "keywords": kw_list,
     }
+    if pp.get("zenodo_doi"):
+        jsonld["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": pp["zenodo_doi"]}
+        jsonld["sameAs"] = f'https://doi.org/{pp["zenodo_doi"]}'
     if pp["has_pdf"]:
         jsonld["encoding"] = {
             "@type": "MediaObject",
@@ -1909,6 +1961,9 @@ def build_papers(papers, problems_by_id):
         meta_bits = [html.escape(cat_label)]
         if pp.get("verified"):
             meta_bits.append(f'Verified as {"a note" if pp["paper_type"] == "note" else "a full paper"} {fmt_date(pp["verified"])}')
+        if pp.get("zenodo_doi"):
+            _doi = html.escape(pp["zenodo_doi"])
+            meta_bits.append(f'DOI <a href="https://doi.org/{_doi}">{_doi}</a>')
         if pp["target_venue"]:
             meta_bits.append(html.escape(pp["target_venue"]))
         if pp["review_rounds"]:

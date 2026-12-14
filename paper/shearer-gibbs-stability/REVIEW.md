@@ -2,6 +2,8 @@
 paper: shearer-gibbs-stability
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25172885
+zenodo_concept_doi: 10.5281/zenodo.25172884
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

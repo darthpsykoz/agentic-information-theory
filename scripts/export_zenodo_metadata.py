@@ -10,21 +10,21 @@ Usage:
   python3 scripts/export_zenodo_metadata.py --out-dir /tmp/zenodo-deposits
 """
 import argparse
+import html
 import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPER_DIR = ROOT / "paper"
 SITE_URL = "https://www.gokhanmergen.com/agentic-information-theory/"
 REPO_URL = "https://github.com/gokhanmergen/agentic-information-theory"
 AUTHOR_NAME = "Mergen, Gökhan"
-EMPLOYER_DISCLAIMER = (
-    "The research of Gökhan Mergen was conducted in his personal capacity and outside the scope "
-    "of his employment with Alphabet Inc. The views expressed are his own and do not necessarily "
-    "reflect those of his employer."
-)
+# Zenodo refuses to register a DOI without a publisher; "Zenodo" is its standard value for self-deposits.
+PUBLISHER = "Zenodo"
+# The employer disclaimer lives in each paper's Acknowledgment; it is deliberately not repeated in Zenodo metadata.
 # Validated manuscripts whose results are neither Lean-verified nor numerically proved
 # (a synthesis of known results; a methodology paper). They are not deposited on Zenodo.
 NOT_VERIFIED_SLUGS = {"bs-zic-capacity", "catalog-methodology"}
@@ -62,40 +62,143 @@ def extract_field(tex: str, macro: str) -> str:
     return ""
 
 
-_MATH_SUBS = [
-    (r"\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2"),
-    (r"\\(?:mathbb|mathrm|mathsf|mathcal|mathbf|mathit|text|operatorname|emph|textbf)\{([^{}]+)\}", r"\1"),
-    (r"\\(?:left|right|bigl|bigr|Bigl|Bigr|big|Big)\b", ""),
-    (r"\\le(?:q)?\b", "≤"), (r"\\ge(?:q)?\b", "≥"), (r"\\ne(?:q)?\b", "≠"),
-    (r"\\sim\b", "~"), (r"\\approx\b", "≈"), (r"\\times\b", "×"), (r"\\cdot\b", "·"),
-    (r"\\to\b", "→"), (r"\\infty\b", "∞"), (r"\\ell\b", "ℓ"), (r"\\pm\b", "±"),
-    (r"\\alpha\b", "α"), (r"\\beta\b", "β"), (r"\\gamma\b", "γ"), (r"\\delta\b", "δ"),
-    (r"\\varepsilon\b", "ε"), (r"\\epsilon\b", "ε"), (r"\\eta\b", "η"), (r"\\theta\b", "θ"),
-    (r"\\kappa\b", "κ"), (r"\\lambda\b", "λ"), (r"\\mu\b", "μ"), (r"\\nu\b", "ν"),
-    (r"\\pi\b", "π"), (r"\\rho\b", "ρ"), (r"\\sigma\b", "σ"), (r"\\tau\b", "τ"),
-    (r"\\phi\b", "φ"), (r"\\varphi\b", "φ"), (r"\\chi\b", "χ"), (r"\\psi\b", "ψ"),
-    (r"\\omega\b", "ω"), (r"\\Delta\b", "Δ"), (r"\\Sigma\b", "Σ"), (r"\\Omega\b", "Ω"),
-    (r"\\Theta\b", "Θ"), (r"\\Lambda\b", "Λ"), (r"\\Phi\b", "Φ"), (r"\\Psi\b", "Ψ"),
-    (r"\\(log|ln|exp|min|max|sup|inf|lim|limsup|liminf|dim|det|tr|Pr)\b", r"\1"),
-]
+# LaTeX math -> readable Unicode. Control words are matched with (?![A-Za-z]) rather than \b, because
+# \b fails before digits and '_' (e.g. "\le1/3", "\log_2", "\sqrt2" were silently dropped before).
+_CW = r"(?![A-Za-z])"
+_SYMBOLS = {
+    "le": "≤", "leq": "≤", "leqslant": "≤", "ge": "≥", "geq": "≥", "geqslant": "≥", "ne": "≠", "neq": "≠",
+    "lt": "<", "gt": ">", "ll": "≪", "gg": "≫", "sim": "~", "approx": "≈", "simeq": "≃", "equiv": "≡",
+    "propto": "∝", "times": "×", "cdot": "·", "circ": "∘", "ast": "∗", "star": "⋆", "pm": "±", "mp": "∓",
+    "to": "→", "rightarrow": "→", "Rightarrow": "⇒", "leftarrow": "←", "Leftarrow": "⇐",
+    "leftrightarrow": "↔", "iff": "⇔", "mapsto": "↦", "infty": "∞", "ell": "ℓ", "partial": "∂",
+    "nabla": "∇", "in": "∈", "notin": "∉", "ni": "∋", "subseteq": "⊆", "subset": "⊂", "supseteq": "⊇",
+    "supset": "⊃", "cup": "∪", "cap": "∩", "setminus": "∖", "emptyset": "∅", "varnothing": "∅",
+    "forall": "∀", "exists": "∃", "neg": "¬", "wedge": "∧", "land": "∧", "vee": "∨", "lor": "∨",
+    "otimes": "⊗", "oplus": "⊕", "bigoplus": "⊕", "bigotimes": "⊗", "sum": "∑", "prod": "∏", "int": "∫",
+    "ldots": "…", "dots": "…", "cdots": "⋯", "prime": "′", "mid": "|", "vert": "|", "Vert": "‖",
+    "langle": "⟨", "rangle": "⟩", "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉",
+    "perp": "⊥", "top": "⊤", "dagger": "†", "hbar": "ħ", "Re": "Re", "Im": "Im",
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε",
+    "zeta": "ζ", "eta": "η", "theta": "θ", "vartheta": "ϑ", "iota": "ι", "kappa": "κ", "lambda": "λ",
+    "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "rho": "ρ", "varrho": "ϱ", "sigma": "σ", "tau": "τ",
+    "upsilon": "υ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ",
+    "Upsilon": "Υ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+    "boxtimes": "⊠", "boxplus": "⊞", "bigcup": "⋃", "bigcap": "⋂", "coloneqq": "≔", "triangleq": "≜",
+    "colon": ":", "lvert": "|", "rvert": "|", "lVert": "‖", "rVert": "‖", "aleph": "ℵ",
+    "quad": " ", "qquad": " ",
+}
+# Relations and set operators are printed with a space on each side, whatever the source spacing.
+_SPACED = {"le", "leq", "leqslant", "ge", "geq", "geqslant", "ne", "neq", "lt", "gt", "ll", "gg", "approx",
+           "simeq", "equiv", "propto", "to", "rightarrow", "Rightarrow", "leftarrow", "Leftarrow",
+           "leftrightarrow", "iff", "mapsto", "in", "notin", "ni", "subseteq", "subset", "supseteq", "supset",
+           "cup", "cap", "setminus", "coloneqq", "triangleq"}
+_NAMED_OPS = {"log", "ln", "exp", "min", "max", "sup", "inf", "lim", "limsup", "liminf", "dim", "det", "tr",
+              "Pr", "Tr", "rank", "deg", "gcd", "arg", "argmax", "argmin", "sin", "cos", "tanh", "sech", "mmse"}
+_DROP = {"left", "right", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "big", "Big", "bigg", "Bigg",
+         "displaystyle", "textstyle", "limits", "nolimits", "middle"}
+_SUP = str.maketrans("0123456789+-=()nijkmT*", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱʲᵏᵐᵀ*")
+_SUB = str.maketrans("0123456789+-=()ijkmnt", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢⱼₖₘₙₜ")
+_SUP_OK = set("0123456789+-=()nijkmT*")
+_SUB_OK = set("0123456789+-=()ijkmnt")
+_FONT = r"\\(?:mathbb|mathrm|mathsf|mathcal|mathbf|mathit|mathfrak|boldsymbol|bm|text|textrm|textit|textbf|operatorname|emph)"
+# Accents carry meaning (e.g. upper/lower dimensions D̅ vs D̲), so they become combining characters.
+_ACCENTS = {"overline": "̅", "bar": "̄", "underline": "̲", "hat": "̂", "widehat": "̂",
+            "tilde": "̃", "widetilde": "̃", "vec": "⃗", "dot": "̇", "ddot": "̈",
+            "check": "̌"}
+
+
+def _group(s: str, i: int) -> tuple[str, int]:
+    """Argument starting at s[i]: a balanced {...} group, a control word, or one character."""
+    if i >= len(s):
+        return "", i
+    if s[i] == "{":
+        depth = 0
+        for j in range(i, len(s)):
+            depth += (s[j] == "{") - (s[j] == "}")
+            if depth == 0:
+                return s[i + 1:j], j + 1
+        return s[i + 1:], len(s)
+    if s[i] == "\\":
+        m = re.match(r"\\([A-Za-z]+|.)", s[i:])
+        return m.group(0), i + len(m.group(0))
+    return s[i], i + 1
+
+
+def _wrap(x: str) -> str:
+    x = x.strip()
+    return x if len(x) <= 1 or re.fullmatch(r"[\w′.·]+|√?\w+|\S", x) else f"({x})"
 
 
 def _plain_math(expr: str) -> str:
-    s = expr
-    for pat, rep in _MATH_SUBS:
-        s = re.sub(pat, rep, s)
-    s = s.replace("\\{", "{").replace("\\}", "}").replace("\\|", "‖")
-    s = re.sub(r"\\[,;:!]", " ", s)
-    s = re.sub(r"\\[A-Za-z]+\s*", " ", s)
-    return re.sub(r"[{}]", "", s)
+    s, out, i = expr, [], 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\":
+            m = re.match(r"\\([A-Za-z]+)", s[i:])
+            if not m:  # \{ \} \| \, \; etc.
+                nxt = s[i + 1:i + 2]
+                out.append({"{": "{", "}": "}", "|": "‖", ",": " ", ";": " ", ":": " ", "!": "", " ": " "}
+                           .get(nxt, nxt))
+                i += 2
+                continue
+            name, i = m.group(1), i + len(m.group(0))
+            while i < len(s) and s[i] == " ":  # TeX ignores spaces after a control word
+                i += 1
+            if name in ("frac", "dfrac", "tfrac"):
+                a, i = _group(s, i)
+                b, i = _group(s, i)
+                out.append(f"{_wrap(_plain_math(a))}/{_wrap(_plain_math(b))}")
+            elif name == "sqrt":
+                if i < len(s) and s[i] == "[":
+                    k = s.index("]", i)
+                    i = k + 1
+                a, i = _group(s, i)
+                out.append("√" + _wrap(_plain_math(a)))
+            elif re.fullmatch(_FONT, "\\" + name):
+                a, i = _group(s, i)
+                out.append(_plain_math(a))
+            elif name in _ACCENTS:
+                a, i = _group(s, i)
+                a = _plain_math(a).strip()
+                out.append("".join(ch + _ACCENTS[name] for ch in a) if len(a) <= 3 else f"{name}({a})")
+            elif name in _DROP:
+                pass
+            elif name in _SYMBOLS:
+                out.append(f" {_SYMBOLS[name]} " if name in _SPACED else _SYMBOLS[name])
+            else:  # \log, \max, \Pr, custom macros such as \TV: keep the name, spaced like an operator
+                prev = "".join(out).rstrip(" ")
+                sep = " " if prev and (prev[-1].isalnum() or prev[-1] in ")]′⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ₀₁₂₃₄₅₆₇₈₉") else ""
+                out.append(sep + name + (" " if name in _NAMED_OPS and i < len(s) and s[i].isalnum() else ""))
+        elif c in "_^":
+            a, i = _group(s, i + 1)
+            a = _plain_math(a).strip()
+            ok, table = (_SUB_OK, _SUB) if c == "_" else (_SUP_OK, _SUP)
+            if a and set(a) <= ok:
+                out.append(a.translate(table))
+            else:
+                out.append(("_" if c == "_" else "^") + _wrap(a))
+        elif c in "{}":
+            i += 1
+        else:
+            out.append(c)
+            i += 1
+    return re.sub(r"[ \t]+", " ", "".join(out))
+
+
+_TEXT_LETTERS = {"i": "ı", "j": "ȷ", "o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "ss": "ß", "ae": "æ", "AE": "Æ",
+                 "oe": "œ", "OE": "Œ", "aa": "å", "AA": "Å"}
+_TEXT_ACCENTS = {"'": "\u0301", "`": "\u0300", "^": "\u0302", '"': "\u0308", "~": "\u0303", "=": "\u0304",
+                 ".": "\u0307", "u": "\u0306", "v": "\u030c", "H": "\u030b", "c": "\u0327", "k": "\u0328",
+                 "r": "\u030a"}
 
 
 def strip_latex(s: str) -> str:
-    s = re.sub(r"\\([`'^\"~=.])\{?([A-Za-z])\}?", lambda m: {
-        "'": {"e": "é", "u": "ú", "a": "á", "o": "ó", "i": "í", "E": "É", "U": "Ú"},
-        '"': {"o": "ö", "u": "ü", "a": "ä", "O": "Ö", "U": "Ü", "A": "Ä"},
-        "`": {"e": "è", "a": "à"},
-    }.get(m.group(1), {}).get(m.group(2), m.group(2)), s)
+    # Special letters first (\i in Ar\i{}kan, {\o}, \ss), then accents as combining marks, composed by NFC.
+    s = re.sub(r"\\(ss|ae|AE|oe|OE|aa|AA|[ijoOlL])(?![A-Za-z])(?:\{\}|[ \t]+)?", lambda m: _TEXT_LETTERS[m.group(1)], s)
+    s = re.sub(r"\{(ı|ȷ|ø|Ø|ł|Ł|ß|æ|Æ|œ|Œ|å|Å)\}", r"\1", s)
+    s = re.sub(r"\\([`'^\"~=.]|[uvHckr](?=[\s{]))\s*\{?([A-Za-zıȷ])\}?",
+               lambda m: unicodedata.normalize("NFC", m.group(2) + _TEXT_ACCENTS[m.group(1)]), s)
     s = s.replace("\\\\", " ").replace("\\-", "")
     s = re.sub(r"\\(?:emph|textit|textbf|textrm|text|mathrm|texttt)\{([^{}]*)\}", r"\1", s)
     s = s.replace("---", " — ").replace("--", "–").replace("~", " ").replace(r"\ ", " ")
@@ -162,37 +265,83 @@ def paper_zenodo_metadata(d: pathlib.Path) -> dict | None:
             dedup_kw.append(kw)
     if slug in NOT_VERIFIED_SLUGS:
         return None
+    if not lean_modules(rev.read_text(encoding="utf-8")):
+        return None  # only Lean-verified papers are deposited
     kind = "Note Preprint" if meta.get("paper_type") == "note" else "Full-Paper Preprint"
+    pub_date = meta.get("verified") or meta.get("accepted") or meta.get("last_reviewed") or "2026-12-05"
+    description = "<p>" + html.escape(abstract, quote=False) + "</p>"
+    notes = (
+        f"Verified {kind} in Agentic Information Theory — Preprints. "
+        "Prepared with the assistance of AI research agents under the author's direction; "
+        "the main results are validated by Lean 4 proofs or certified numerical computation "
+        "and cross-checked by independent agents. No separate human peer review was performed."
+    )
+    related = [
+        (f"{SITE_URL}papers/{slug}.html", "isIdenticalTo", "publication-preprint"),
+        (f"{REPO_URL}/tree/main/paper/{slug}", "isSupplementedBy", "software"),
+    ]
+    family, given = (x.strip() for x in AUTHOR_NAME.split(",", 1))
     return {
+        "slug": slug,
+        "zenodo_doi": meta.get("zenodo_doi", ""),
+        # Legacy deposition API (/api/deposit/depositions).
         "metadata": {
             "title": title,
             "upload_type": "publication",
             "publication_type": "preprint",
-            "publication_date": meta.get("verified") or meta.get("accepted") or meta.get("last_reviewed") or "2026-12-05",
-            "description": abstract,
+            "publication_date": pub_date,
+            "description": description,
             "creators": [{"name": AUTHOR_NAME}],
             "keywords": dedup_kw,
             "license": "cc-by-4.0",
             "access_right": "open",
-            "notes": (
-                f"Verified {kind} in Agentic Information Theory — Preprints. "
-                "Prepared with the assistance of AI research agents under the author's direction; "
-                "the main results are validated by Lean 4 proofs or certified numerical computation "
-                "and cross-checked by independent agents. No separate human peer review was performed. "
-                + EMPLOYER_DISCLAIMER
-            ),
-            "related_identifiers": [
-                {"identifier": f"{SITE_URL}papers/{slug}.html", "relation": "isIdenticalTo", "scheme": "url"},
-                {"identifier": f"{REPO_URL}/tree/main/paper/{slug}", "relation": "isSupplementedBy", "scheme": "url"},
-            ],
-        }
+            "publisher": PUBLISHER,
+            "notes": notes,
+            "related_identifiers": [{"identifier": u, "relation": r, "scheme": "url"} for u, r, _ in related],
+        },
+        # InvenioRDM records API (/api/records), which the Zenodo web uploader uses.
+        "rdm": {
+            "access": {"record": "public", "files": "public"},
+            "files": {"enabled": True},
+            "metadata": {
+                "resource_type": {"id": "publication-preprint"},
+                "title": title,
+                "publication_date": pub_date,
+                "publisher": PUBLISHER,
+                "creators": [{"person_or_org": {"type": "personal", "family_name": family, "given_name": given}}],
+                "description": description,
+                "rights": [{"id": "cc-by-4.0"}],
+                "subjects": [{"subject": k} for k in dedup_kw],
+                "languages": [{"id": "eng"}],
+                "additional_descriptions": [{"description": f"<p>{html.escape(notes, quote=False)}</p>",
+                                             "type": {"id": "notes"}}],
+                "related_identifiers": [
+                    {"identifier": u, "scheme": "url", "relation_type": {"id": r.lower()},
+                     "resource_type": {"id": t}} for u, r, t in related
+                ],
+            },
+        },
     }
+
+
+def lean_modules(review_text: str) -> list[str]:
+    """Lean modules under lean/InfoTheory/{PaperProofs,Solutions}/ cited in REVIEW.md that exist on disk."""
+    found = []
+    for kind, name in sorted(set(re.findall(r"(?:InfoTheory[./])?(PaperProofs|Solutions)[./]([A-Z][A-Za-z0-9_]*)",
+                                            review_text))):
+        base = ROOT / "lean" / "InfoTheory" / kind / name
+        if base.with_suffix(".lean").is_file() or base.is_dir():
+            found.append(f"InfoTheory.{kind}.{name}")
+    return found
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write-repo-zenodo", action="store_true", help="Write .zenodo.json at repository root")
     ap.add_argument("--out-dir", type=pathlib.Path, help="Export per-paper Zenodo deposit JSON files")
+    ap.add_argument("--only", nargs="+", metavar="SLUG", help="Export only these paper slugs")
+    ap.add_argument("--pending", action="store_true",
+                    help="Skip papers that already have zenodo_doi in REVIEW.md")
     args = ap.parse_args()
 
     if args.write_repo_zenodo:
@@ -204,13 +353,15 @@ def main() -> int:
         args.out_dir.mkdir(parents=True, exist_ok=True)
         count = 0
         for d in sorted(p for p in PAPER_DIR.iterdir() if p.is_dir()):
+            if args.only and d.name not in args.only:
+                continue
             payload = paper_zenodo_metadata(d)
-            if payload:
+            if payload and not (args.pending and payload["zenodo_doi"]):
                 (args.out_dir / f"{d.name}.zenodo.json").write_text(
-                    json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+                    json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
                 )
                 count += 1
-        print(f"Exported {count} verified-paper Zenodo metadata files to {args.out_dir}")
+        print(f"Exported {count} Lean-verified paper Zenodo metadata files to {args.out_dir}")
 
     if not args.write_repo_zenodo and not args.out_dir:
         ap.print_help()
