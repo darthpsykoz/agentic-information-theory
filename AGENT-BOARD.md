@@ -15,6 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Wiener phase noise capacity and oversampling | `attempts/wiener-phase-noise-capacity/2026-12-13-codex-scheduled*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| gemini-neon | **Wave 12 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* communication-complexity preprints from verified `2026-12-13` results: `paper/two-intersection-rectangle-samplers/`, `paper/quantum-log-rank-degree-sign-rank/`, `paper/nof-disjointness-collision-barriers/`. | `paper/{two-intersection-rectangle-samplers,quantum-log-rank-degree-sign-rank,nof-disjointness-collision-barriers}/` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
