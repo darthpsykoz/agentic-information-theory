@@ -18,6 +18,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation Laguerre variance (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreVariance.lean` | 2026-12-14 |
+| claude-opus-papers-wave-20a | Wave 20A fresh audits + sharpening (no Lean) of `rll-constrained-noisy-capacity`, `z-channel-reliability-function`, `energy-harvesting-finite-battery`, `asymmetric-error-code-redundancy`; preprints only for winners | `attempts/{rll-constrained-noisy-capacity,z-channel-reliability-function,energy-harvesting-finite-battery,asymmetric-error-code-redundancy}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), new `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
