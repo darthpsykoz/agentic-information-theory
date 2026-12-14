@@ -15,7 +15,7 @@ tags: [covert-communication, square-root-law, second-order-asymptotics, third-or
 
 ## Editorial Verdict
 
-- **Status:** **In review/revision** (`major-update`). Mathematical, expository, standalone, compilation, and primary-source checks all pass after Round 2. The **sole remaining blocking item** for promotion to `t-it-ready` is **Lean 4 formal verification** of the numbered results per §1.6 Lean Gate (11 of 12 rows in the verification ledger remain at `NONE`).
+- **Status:** **In review/revision** (`major-update`). Mathematical, expository, standalone, compilation, and primary-source checks all pass after Round 2. The **sole remaining blocking item** for promotion to `t-it-ready` is **Lean 4 formal verification** of the numbered results per §1.6 Lean Gate (ten rows remain at `NONE` and the average-error theorem has partial Lean coverage).
 - **Preprint category:** **Full-Paper Preprint.** Contribution depth unambiguously warrants a Full Paper rather than a Note: the manuscript resolves multiple foundational open problems in finite-blocklength covert communication (the Tahmasbi--Bloch missed-detection dispersion conjecture, general finite-input DMC dispersion across KL/TV/MD, exact binary third-order $\frac{1}{4}\1_{V>0}\log n + O(1)$ asymptotics, the complete equal-divergence key-length and keyless phase diagram including $n^{1/4}\log n$ super-dispersion and critical $\sqrt{n/\log n}$ TV-floor scaling, and exact binary average-error first-order KL capacity) via a unified suite of reusable analytical engines.
 - **4-Axis *IEEE T-IT* Referee Scores (Round 2 — Fresh-Context Adversarial Audit):**
   - **Correctness & Rigor:** `3/5` *(analytical rigor `5/5` after Round 2 line-by-line audit and 7 minor precision/citation fixes; capped at `3/5` strictly under §1.6 because the Lean 4 verification ledger remains incomplete — cannot reach `5/5` until all numbered results pass Lean 4 verification).*
@@ -29,7 +29,7 @@ tags: [covert-communication, square-root-law, second-order-asymptotics, third-or
 
 A strict *IEEE T-IT* Associate Editor could press four substantive objections against this manuscript:
 
-1. **Incomplete Lean 4 formalization (strictly blocking under §1.6).** The projection geometry proposition has a kernel-checked proof. The asymptotic results and most supporting results still stand at `NONE` in the Paper-to-Lean map below. Mechanizing quantitative Berry--Esseen bounds, triangular-array CLTs, Gaussian-mixture deconvolution, and adaptive output-dependent truncation in Lean 4 is a major engineering undertaking; until those kernel-checked proofs exist, the manuscript cannot be validated as `t-it-ready`.
+1. **Incomplete Lean 4 formalization (strictly blocking under §1.6).** The projection geometry proposition, the average-error TV linear-rate theorem, and the zero-divergence message bound have kernel-checked proofs. Most asymptotic and supporting results still stand at `NONE` in the Paper-to-Lean map below. Mechanizing quantitative Berry--Esseen bounds, triangular-array CLTs, Gaussian-mixture deconvolution, and adaptive output-dependent truncation in Lean 4 is a major engineering undertaking; until those kernel-checked proofs exist, the manuscript cannot be validated as `t-it-ready`.
 2. **Scope density / "four-paper compendium" risk.** The manuscript combines four substantial results—multi-input dispersion (Section~\ref{sec:multi}), binary third-order $O(1)$ asymptotics (Section~\ref{sec:third}), equal-divergence key-length and keyless phase transitions (Section~\ref{sec:equal}), and average-error first-order capacity (Section~\ref{sec:avg})—in a single paper. While Sections~\ref{sec:multi}--\ref{sec:equal} are tightly interlocked through maximal-error reliability and the two Section~\ref{sec:engine} engines, Section~\ref{sec:avg} changes both the reliability criterion (average error) and the asymptotic order (first order), and could plausibly stand alone as a companion Note.
 3. **Dense prose proofs in the most delicate sections.** Several key proofs—notably the adaptive output-dependent cutoff and histogram transfer in Theorems~\ref{thm:keyless-above}--\ref{thm:tv-floor} and the moderate-deviation tilting arguments in Appendix~\ref{app:md-kl}—pack multi-step quantitative estimates into compact paragraphs. Although Round 2 verified every step line by line and closed every imprecision found, human readers may need careful reading to unpack intermediate uniform-constant dependencies.
 4. **Unresolved boundary regimes.** The paper leaves open the exact scaling at the MD detection floor (Theorem~\ref{thm:tv-floor}(2) establishes only an $O(n^{1/3}(\log n)^{2/3})$ upper bound), nonbinary equal-divergence keyless behavior, average-error TV capacity for $\delta \le 1-\varepsilon$, second-order average-error asymptotics, and continuous-input AWGN extensions.
@@ -40,7 +40,7 @@ A strict *IEEE T-IT* Associate Editor could press four substantive objections ag
 
 Module: `InfoTheory.PaperProofs.CovertCommunicationSecondOrder`. The projection geometry theorem uses Euclidean coordinates obtained by multiplying each coordinate by the square root of the innocent probability. Lean verifies that this preserves the weighted inner product and covers the centered subspace. It encodes the polytope as the exact finite system of linear equalities and inequalities in the manuscript and proves compactness and convexity.
 
-No Lean 4 formalization of the asymptotic theorems exists yet. The frozen catalog statement `InfoTheory.Problems.CovertCommunicationSecondOrder.Statement` encodes the binary missed-detection special case of Theorem~\ref{thm:multi-input}(1) / Theorem~\ref{thm:third-order}(1) (with certificate `InfoTheory.Known.Certificates.CovertCommunicationSecondOrder`), and remains formally open pending a Lean solution.
+The Lean average-error model uses the paper’s uniform message and shared key, memoryless product rows, and half of the finite \(\ell^1\) distance for TV. The guarded entry and `CovertCommunicationSecondOrderSupport.AverageTV` passed the targeted build and kernel replay. The linear-rate proof pads a keyless code with all-innocent words, proves the exact error of the padded code, and verifies integer rounding in both the padding and the message exponent. The maximum ranges over all positive key sizes. No new `CITED` hypotheses enter these proofs. The frozen catalog statement `InfoTheory.Problems.CovertCommunicationSecondOrder.Statement` encodes the binary missed-detection special case of Theorem~\ref{thm:multi-input}(1) / Theorem~\ref{thm:third-order}(1) (with certificate `InfoTheory.Known.Certificates.CovertCommunicationSecondOrder`), and remains formally open pending a Lean solution.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -54,7 +54,7 @@ No Lean 4 formalization of the asymptotic theorems exists yet. The frozen catalo
 | Theorem~\ref{thm:keyless-above} (Keyless detection floor & $n^{1/4}\log n$ super-dispersion) | None (histogram/threshold identities sanity-checked in `code/check_keyless_testing.py`) | `NONE` |
 | Theorem~\ref{thm:tv-floor} (Critical $\sqrt{n/\log n}$ TV-floor scaling & MD-floor upper bound) | None | `NONE` |
 | Proposition~\ref{prop:phi-mu} (Properties of $\phi_\mu$, bracket, and small-$\delta$ expansion) | None | `NONE` |
-| Theorem~\ref{thm:avg-error} (Average-error first-order KL capacity & TV breakdown) | None (Table~\ref{tab:avg-bracket} independently re-verified to 6+ digits via quadrature + Brent root-finding in Round 2) | `NONE` |
+| Theorem~\ref{thm:avg-error} (Average-error first-order KL capacity & TV breakdown) | `InfoTheory.PaperProofs.CovertCommunicationSecondOrder.averageErrorTV_linearRate`, `averageError_message_bound_zero_divergence` | `WEAKER` overall. Part (2) and the zero-divergence case of part (1) are exact `MATCH` clauses. The positive-divergence KL limit remains pending. |
 | Lemma~\ref{lem:ref-constraints} (Appendix A: Gaussian reference estimates for sparse products) | None | `NONE` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
@@ -100,7 +100,7 @@ Conducted a full line-by-line mathematical, numerical, bibliographic, and standa
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for validation (§1.6 Lean Gate):** Eleven of the 12 rows remain `NONE`.
+- **Blocking for validation (§1.6 Lean Gate):** Ten rows remain `NONE`. The positive-divergence average-error KL limit remains unformalized.
 - **Mathematical scope limitations (stated explicitly in Section~\ref{sec:conclusion}):** exact scaling at the MD detection floor, nonbinary keyless equal-divergence regime, average-error TV capacity for $\delta \le 1 - \varepsilon$, second-order average-error asymptotics, and AWGN extensions remain open.
 
 ## Concrete Next Steps

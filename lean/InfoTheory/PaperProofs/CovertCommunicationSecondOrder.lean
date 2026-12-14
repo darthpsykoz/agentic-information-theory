@@ -1,7 +1,8 @@
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
 import InfoTheory.Bridge.Mathlib
 
-/-! Projection geometry for finite warden channels with a positive innocent law. -/
+/-! Projection geometry and average-error coding for finite warden channels. -/
 
 open scoped BigOperators InnerProductSpace
 open Set InfoTheory
@@ -123,9 +124,59 @@ theorem channelProjectionGeometry (P₀ : ProbDist Y) (P : I → ProbDist Y)
   exact mul_nonneg (Real.log_nonneg (by norm_num))
     (InfoTheory.Bridge.klDivergence_nonneg _ _ (fun y hy => ((hP₀ y).ne' hy).elim))
 
+
+/-- Theorem 6(2), the positive linear-rate result for average error with a
+total-variation budget strictly above one minus the error budget. -/
+theorem averageErrorTV_linearRate [DecidableEq Y] (W : WiretapChannel Bool Y Z)
+    (hD : 0 < klNats (Bridge.dmcRow (Bridge.wiretapBobChannel W) true)
+      (Bridge.dmcRow (Bridge.wiretapBobChannel W) false))
+    {ε δ : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) (hδ : 1-ε < δ) (hδ₁ : δ < 1) :
+    ∃ c > 0, ∃ N : ℕ, ∀ n ≥ N,
+      c * n ≤ Real.log
+        (averageCovertMax (Bridge.wiretapBobChannel W) (Bridge.wiretapEveChannel W) n ε
+          (fun Q => finiteTV Q (innocentWardenLaw (Bridge.wiretapEveChannel W) n) ≤ δ)) := by
+  let B := Bridge.wiretapBobChannel W
+  have hB : ∃ y, B.trans true y ≠ B.trans false y := by
+    by_contra! he
+    rw [klNats_eq_sum] at hD
+    have hzero (y : Y) :
+        (if (Bridge.dmcRow B true).pmf y ≤ 0 then 0 else
+          (Bridge.dmcRow B true).pmf y * Real.log
+            ((Bridge.dmcRow B true).pmf y / (Bridge.dmcRow B false).pmf y)) = 0 := by
+      change (if B.trans true y ≤ 0 then 0 else
+        B.trans true y * Real.log (B.trans true y / B.trans false y)) = 0
+      rw [he y]
+      split_ifs with h
+      · rfl
+      · simp [div_self (ne_of_gt (lt_of_not_ge h))]
+    simp_rw [show Bridge.wiretapBobChannel W = B from rfl, hzero, Finset.sum_const_zero] at hD
+    exact (lt_irrefl 0) hD
+  exact averageErrorTV_max_linearRate_of_distinct_rows B (Bridge.wiretapEveChannel W)
+    hB hε₀ hε₁ hδ hδ₁
+
+/-- The zero-divergence case of Theorem 6(1). The bound holds for arbitrary
+covertness criteria and any number of shared key values. -/
+theorem averageError_message_bound_zero_divergence [DecidableEq Y]
+    (W : WiretapChannel Bool Y Z)
+    (habs : AbsCont (Bridge.dmcRow (Bridge.wiretapBobChannel W) true)
+      (Bridge.dmcRow (Bridge.wiretapBobChannel W) false))
+    (hD : klNats (Bridge.dmcRow (Bridge.wiretapBobChannel W) true)
+      (Bridge.dmcRow (Bridge.wiretapBobChannel W) false) = 0)
+    (n : ℕ) {ε : ℝ} (hε : ε < 1) (Cover : ((Fin n → Z) → ℝ) → Prop) :
+    averageCovertMax (Bridge.wiretapBobChannel W) (Bridge.wiretapEveChannel W) n ε Cover ≤
+      (1-ε)⁻¹ := by
+  have hd := (mul_eq_zero.mp hD).resolve_left (Real.log_pos (by norm_num)).ne'
+  have he := (Bridge.klDivergence_eq_zero_iff _ _ habs).mp hd
+  exact averageCovertMax_of_equal_rows (Bridge.wiretapBobChannel W) (Bridge.wiretapEveChannel W)
+    (fun y => congrArg (fun P : ProbDist Y => P.pmf y) he) n hε Cover
+
 run_cmd do
   for result in #[``projectionGeometry, ``weightedCoordinates_inner, ``weightedCoordinates_centered,
-      ``weightedCoordinates_centered_surjective, ``klNats_eq_sum, ``channelProjectionGeometry] do
+      ``weightedCoordinates_centered_surjective, ``klNats_eq_sum, ``channelProjectionGeometry,
+      ``averageErrorTV_linearRate_of_distinct_rows, ``avgError_of_equal_rows,
+      ``message_bound_of_equal_rows, ``averageCovertSizes_bddAbove,
+      ``averageErrorTV_max_linearRate_of_distinct_rows, ``averageCovertMax_of_equal_rows,
+      ``averageErrorTV_linearRate, ``averageError_message_bound_zero_divergence] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
