@@ -10,6 +10,7 @@ import Mathlib.Tactic.FieldSimp
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
@@ -737,6 +738,31 @@ noncomputable def entropyApproximationConstant (a : ℝ) : ℝ :=
 noncomputable def entropyUniformApproximationConstant : ℝ :=
   sInf (Set.range fun h : subunitBesselSpan => ‖(entropyTarget_c0 - h.val).toBCF‖)
 
+/-- A continuous supporting functional, bounded by the actual moment-constrained seminorm,
+attains the finite-budget approximation constant and annihilates the subunit Bessel span. -/
+theorem exists_entropyApproximation_supportingFunctional {a : ℝ} (ha : 0 ≤ a) :
+    ∃ L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ,
+      (∀ h ∈ subunitBesselSpan, L h = 0) ∧
+      (∀ g, |L g| ≤ momentNorm a g) ∧ L entropyTarget_c0 = entropyApproximationConstant a := by
+  obtain ⟨L, hzero, hbound, hB⟩ :=
+    exists_supportingFunctional (momentSeminorm ha) subunitBesselSpan entropyTarget_c0
+  have hc (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) : ‖L g‖ ≤ 1 * ‖g‖ := by
+    rw [Real.norm_eq_abs, one_mul, ← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
+    exact (hbound g).trans (momentNorm_le_uniform ha g)
+  exact ⟨L.mkContinuous 1 hc, hzero, hbound, hB⟩
+
+/-- The uniform approximation constant has the analogous exact supporting functional. -/
+theorem exists_entropyUniformApproximation_supportingFunctional :
+    ∃ L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ,
+      (∀ h ∈ subunitBesselSpan, L h = 0) ∧
+      (∀ g, |L g| ≤ ‖g.toBCF‖) ∧ L entropyTarget_c0 = entropyUniformApproximationConstant := by
+  obtain ⟨L, hzero, hbound, hB⟩ :=
+    exists_supportingFunctional (normSeminorm ℝ (ZeroAtInftyContinuousMap ℝ≥0 ℝ))
+      subunitBesselSpan entropyTarget_c0
+  have hc (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) : ‖L g‖ ≤ 1 * ‖g‖ := by
+    simpa only [Real.norm_eq_abs, one_mul, coe_normSeminorm] using hbound g
+  exact ⟨L.mkContinuous 1 hc, hzero, hbound, hB⟩
+
 private theorem entropyApproximationValues_bdd {a : ℝ} (ha : 0 ≤ a) :
     BddBelow (Set.range fun h : subunitBesselSpan => momentNorm a (entropyTarget_c0 - h.val)) :=
   ⟨0, by rintro _ ⟨h,rfl⟩; exact momentNorm_nonneg ha _⟩
@@ -1013,6 +1039,9 @@ run_cmd do
       ``momentNorm_le_of_affine, ``momentNorm_mono, ``momentNorm_budget_scale,
       ``momentNorm_tendsto_zero_of_eval_zero,
       ``subunitBesselSpan, ``entropyApproximationConstant, ``entropyUniformApproximationConstant,
+      ``momentSeminorm, ``exists_supportingFunctional,
+      ``exists_entropyApproximation_supportingFunctional,
+      ``exists_entropyUniformApproximation_supportingFunctional,
       ``entropyApproximationConstant_nonneg, ``entropyApproximationConstant_le_one,
       ``entropyApproximationConstant_mono, ``entropyApproximationConstant_budget_scale,
       ``entropyApproximationConstant_le_uniform, ``entropyApproximationConstant_continuousOn,

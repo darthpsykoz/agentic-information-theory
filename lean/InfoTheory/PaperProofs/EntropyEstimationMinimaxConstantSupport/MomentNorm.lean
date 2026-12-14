@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
@@ -103,6 +104,50 @@ theorem momentNorm_le_of_integrals {a b : ℝ} (ha : 0 ≤ a) (g : ZeroAtInftyCo
   rintro _ ⟨P,rfl⟩
   exact h P
 
+theorem momentNorm_add_le {a : ℝ} (ha : 0 ≤ a)
+    (f g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    momentNorm a (f + g) ≤ momentNorm a f + momentNorm a g := by
+  apply momentNorm_le_of_integrals ha
+  intro P
+  letI := P.probability
+  calc
+    (∫ y, |(f + g) y| ∂P.law) ≤ ∫ y, |f y| + |g y| ∂P.law := by
+      apply integral_mono (integrable_abs_c0 _ _)
+        ((integrable_abs_c0 f _).add (integrable_abs_c0 g _))
+      intro y
+      change |f y + g y| ≤ |f y| + |g y|
+      exact abs_add_le _ _
+    _ = (∫ y, |f y| ∂P.law) + (∫ y, |g y| ∂P.law) :=
+      integral_add (integrable_abs_c0 f _) (integrable_abs_c0 g _)
+    _ ≤ _ := add_le_add (integral_abs_le_momentNorm P f) (integral_abs_le_momentNorm P g)
+
+theorem momentNorm_smul {a : ℝ} (ha : 0 ≤ a) (c : ℝ)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    momentNorm a (c • g) = |c| * momentNorm a g := by
+  have hintegral (P : MomentBudget a) :
+      (∫ y, |(c • g) y| ∂P.law) = |c| * (∫ y, |g y| ∂P.law) := by
+    change (∫ y, |c * g y| ∂P.law) = _
+    simp only [abs_mul, integral_const_mul]
+  apply le_antisymm
+  · apply momentNorm_le_of_integrals ha
+    intro P
+    rw [hintegral P]
+    exact mul_le_mul_of_nonneg_left (integral_abs_le_momentNorm P g) (abs_nonneg c)
+  · rcases eq_or_ne c 0 with rfl | hc
+    · simpa only [abs_zero, zero_mul] using momentNorm_nonneg ha (0 • g)
+    · rw [mul_comm, ← le_div_iff₀ (abs_pos.mpr hc)]
+      apply momentNorm_le_of_integrals ha
+      intro P
+      apply (le_div_iff₀ (abs_pos.mpr hc)).2
+      rw [mul_comm, ← hintegral P]
+      exact integral_abs_le_momentNorm P _
+
+/-- The budgeted expectation norm is a seminorm, including at zero budget. -/
+noncomputable def momentSeminorm {a : ℝ} (ha : 0 ≤ a) :
+    Seminorm ℝ (ZeroAtInftyContinuousMap ℝ≥0 ℝ) :=
+  Seminorm.of (momentNorm a) (momentNorm_add_le ha)
+    (fun c g => by simpa only [Real.norm_eq_abs] using momentNorm_smul ha c g)
+
 private theorem integrable_mixWithZero {f : ℝ≥0 → ℝ} (_hf : Measurable f) (μ : Measure ℝ≥0)
     (hμ : Integrable f μ) (u : ℝ) : Integrable f (mixWithZero μ u) := by
   exact (hμ.smul_measure ENNReal.ofReal_ne_top).add_measure
@@ -180,5 +225,16 @@ theorem momentNorm_tendsto_zero_of_eval_zero (g : ZeroAtInftyContinuousMap ℝ�
   filter_upwards [hnonneg, hupper] with a ha hsmallA
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (momentNorm_nonneg ha g)]
   exact (momentNorm_le_of_affine ha hm g hmajor).trans_lt hsmallA
+
+open Lean in
+run_cmd do
+  for result in #[``momentNorm, ``integral_abs_le_momentNorm, ``momentNorm_nonneg,
+      ``momentNorm_le_uniform, ``momentNorm_le_of_affine, ``momentNorm_mono,
+      ``momentNorm_le_of_integrals, ``momentNorm_add_le, ``momentNorm_smul, ``momentSeminorm,
+      ``momentNorm_budget_scale, ``momentNorm_tendsto_zero_of_eval_zero] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
