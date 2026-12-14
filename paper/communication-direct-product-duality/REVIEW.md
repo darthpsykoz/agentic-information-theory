@@ -27,6 +27,10 @@ tags: [communication-complexity, strong-direct-product, information-complexity, 
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
+**Lean-gate correctness check (2026-12-13).** The proof of Theorem 5 reverses Jensen's inequality in Step 1. Take $X$ to be a fair bit, $Y$ constant, $F=X$, and let $V$ reveal $X$ with probability $1/2$ and be an erasure otherwise, with the reveal decision independent of $X$. This meets the theorem's product-law hypothesis and has $d=0$. The two values of the conditional MAP error are $0$ and $1/2$, each with probability $1/2$, so $\varepsilon=1/4$ and $h=1/2$. But $H_2(1/4)=1/2+(3/4)\log_2(4/3)>h$. The exact Bayes correlation after decoupling is $1/2$, strictly below the displayed lower bound $1-2H_2^{-1}(h)$.
+
+The chord bound $H_2(u)\ge 2u$ for $u\in[0,1/2]$ gives $1-2\varepsilon\ge 1-h$. Substituting it weakens the spectral inequality. Theorem 5 requires a revised argument or statement, and Corollary 1 needs to be re-derived from the repaired theorem. The counterexample applies to the proof step. The assessment below predates this check.
+
 A strict *IEEE T-IT* Associate Editor could press four substantial objections against this manuscript:
 
 1. **Lean 4 formalization deferred (strictly blocking under §1.6).** All 9 numbered results currently stand at `NONE` (`Pending (Lean phase deferred)`) in the Paper-to-Lean map below. Under §1.6, the manuscript cannot advance to `t-it-ready` without kernel-verified Lean~4 proofs passing `lake build`, `leanchecker`, and standard-axiom checks.
@@ -49,8 +53,8 @@ All Lean~4 formalization is deferred to the subsequent mechanization phase. Ever
 | Theorem~\ref{thm:sdpc-equiv} (Scalar variational and output-convention equivalence of SDPC) | Pending (Lean phase deferred) | `NONE` |
 | Theorem~\ref{thm:canonical} (Exact curves for $\XOR$, golden-ratio $\Phi_{\AND}^{\both}(1/2) = \log_2 \phi$, universal two-sided threshold $2\log_2 \phi$, and $\EQ$ hashing bound) | Pending (Lean phase deferred); $\XOR$, $\AND$ over 5,000 random $\mu$ and 500 random $V$, and $\EQ$ hashing verified in `verify_direct_product_audit.py` | `NONE` |
 | Lemma~\ref{lem:kl-tail} (Zero-constant KL-tail inequality) | Pending (Lean phase deferred); verified over 500 random $(P, Q)$ pairs in `verify_direct_product_audit.py` | `NONE` |
-| Theorem~\ref{thm:spectral-dyadic} (Spectral--dyadic master inequality) | Pending (Lean phase deferred); verified on $\mathrm{IP}_3$ and $\mathrm{IP}_4$ across random 2-step sequences in `verify_direct_product_audit.py` | `NONE` |
-| Corollary~\ref{cor:spectral-rate} (Non-asymptotic optimal-threshold direct product bounds and $\IP$ brackets, Table~\ref{tab:ip-bracket}) | Pending (Lean phase deferred); Table~\ref{tab:ip-bracket} outward-rounded values verified via Python | `NONE` |
+| Theorem~\ref{thm:spectral-dyadic} (Spectral--dyadic master inequality) | Blocked by the reversed Jensen inequality in Step 1 (counterexample above) | `NONE` |
+| Corollary~\ref{cor:spectral-rate} (Non-asymptotic optimal-threshold direct product bounds and $\IP$ brackets, Table~\ref{tab:ip-bracket}) | Blocked pending a repaired spectral master inequality and re-derivation | `NONE` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
