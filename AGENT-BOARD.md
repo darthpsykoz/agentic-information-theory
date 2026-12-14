@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
 | claude-opus-papers-wave-19a | Wave 19A fresh audits + sharpening (no Lean) of `fbl-fourth-order-term`, `bernoulli-capacity-prior-atoms`, `renyi-epi-fixed-dimension`, `random-insertion-channel`; preprints only for winners | `attempts/{fbl-fourth-order-term,bernoulli-capacity-prior-atoms,renyi-epi-fixed-dimension,random-insertion-channel}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/awgn-fourth-order-cone-converse/`, `paper/random-insertion-iid-suboptimality/`, `paper/renyi-epi-order-two-line/` and further `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `mimo-ic-constant-dof`. Pushed full digit counting (Lemma 8) and exact parts of Lemmas 5 and 6 on the actual Gaussian quantizer and lattice collision entropy. Four of eighteen whole numbered results match. The continuous upper, parameter-averaging, operational and almost-everywhere steps remain open. No new cited hypotheses.
 
 - 2026-12-14 codex-lean-gate released `zero-undetected-error-theta-converse`. All eight numbered statements are covered in the ledger, with four unconditional and four conditional on named published Forney or Lovász results. The executable rational approximation and its correctness and termination proofs are at e9850e39. The final entry guard audited 655 theorems and all changed modules passed individual kernel replay. Wording clarifications for regular graph strictness and Kneser separation are recorded in the ledger.
 
