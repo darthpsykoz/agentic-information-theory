@@ -163,4 +163,36 @@ theorem spectralBound_half_remainder {q : ℝ} (hq : 2 ≤ q) :
   rw [div_mul_cancel₀ _ hL.ne'] at hmul
   linarith
 
+/-- The separation ratio attainable by the two-use affine code and the fixed
+trivial Gray–Wyner weights `(1,6,6)/13`. -/
+noncomputable def affineSeparationLower (q : ℝ) : ℝ :=
+  min (((3/2) * Real.log q) / ((12/13) * Real.log (planeOrder q)))
+    (((1/2) * Real.log q) / ((Real.log (planeOrder q) + 6 * Real.log (q+1)) / 13))
+
+private theorem normalizedLog_planeDegree :
+    Tendsto (fun q => Real.log (q+1) / Real.log q) atTop (𝓝 1) := by
+  apply normalizedLog_tendsto (K := 2) (by norm_num)
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with q hq
+  rw [Real.rpow_one]
+  constructor <;> linarith
+
+/-- The ratio of the actual affine construction approaches `13/16`. -/
+theorem tendsto_affineSeparationLower :
+    Tendsto affineSeparationLower atTop (𝓝 (13/16)) := by
+  have h₁ := tendsto_const_nhds (x := (3/2 : ℝ)) |>.div
+    (normalizedLog_planeOrder.const_mul (12/13)) (by norm_num)
+  have h₂ := tendsto_const_nhds (x := (1/2 : ℝ)) |>.div
+    ((normalizedLog_planeOrder.add (normalizedLog_planeDegree.const_mul 6)).div_const 13)
+    (by norm_num)
+  have h := h₁.min h₂
+  norm_num at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with q hq
+  have hl := (Real.log_pos hq).ne'
+  unfold affineSeparationLower
+  congr 1
+  · rw [← mul_div_assoc, div_div_eq_mul_div]
+  · rw [← mul_div_assoc, ← add_div]
+    field_simp
+
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation
