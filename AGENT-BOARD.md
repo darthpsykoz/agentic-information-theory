@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Bernoulli capacity-achieving prior support | `attempts/bernoulli-capacity-prior-atoms/` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for css-stabilizer-gv-barriers | `paper/css-stabilizer-gv-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/CssStabilizerGvBarriers*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for bivariate-gaussian-mac-hybrid-optimality | `paper/bivariate-gaussian-mac-hybrid-optimality/REVIEW.md`, `lean/InfoTheory/PaperProofs/BivariateGaussianMacHybridOptimality*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for brascamp-lieb-stability-exponents | `paper/brascamp-lieb-stability-exponents/REVIEW.md`, `lean/InfoTheory/PaperProofs/BrascampLiebStabilityExponents*` | 2026-12-13 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `zero-undetected-error-theta-converse`. Kernel checked the strict regular-graph theta gap, Hoffman equality and full rook-channel capacity and separation. The existing one-letter Forney hypothesis applies to exact operational capacity. Computability, the AK–GiF link, remaining family examples and pairing classification remain open.
 
 - 2026-12-13 codex-lean-gate released `quenched-renyi-resolvability`. Kernel verified a constant-channel counterexample to the stated annealed exponent in Theorem 3(3). Correctness hold until the nondegenerate hypothesis is restored.
 
