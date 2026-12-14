@@ -41,8 +41,12 @@ A strict *IEEE T-IT* Associate Editor could press four concrete objections:
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Proposition 1 (Global Level-$d$ Inequality) | Cited external theorem: Keller–Lifshitz–Marcus (arXiv:2307.01356v2 / *JEMS*, Theorem 1.4) | `CITED` |
-| Theorem 1 ($n$-Independent Distributional Search-to-Boolean Lift) | Pending Lean 4 formalization (modulo Proposition 1) | `NONE` |
-| Lemma 1 (Gadget Balance, Spectral Contraction, and Likelihood Expansion) | Pending Lean 4 formalization (finite exact checks in `attempts/interactive-info-complexity-compression/code/scheduled_boolean_lift.py`) | `NONE` |
+| Theorem 1 ($n$-Independent Distributional Search-to-Boolean Lift) | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.liftedBit_eq_planted` checks correctness of the least-valid-index Boolean function on the actual planted law. The distributional communication guarantee and protocol construction remain unchecked | `WEAKER` |
+| Theorem 1, planted function correctness | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.plantedTable_fixes_valid_bit`, `liftedBit_eq_planted` | `MATCH` |
+| Lemma 1 (Gadget Balance, Spectral Contraction, and Likelihood Expansion) | Subclauses below. The tensor operator norm and the Efron–Stein diagonal expansion and term bound remain unchecked | `WEAKER` |
+| Lemma 1(a), balance | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.gadgetKernel_rows`, `gadgetKernel_columns`, `gadget_fiber_half` | `MATCH` |
+| Lemma 1(b), exact one-coordinate operator norm | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.gadgetAverage_contraction`, `gadgetAverage_contraction_attained` give the squared (L^2) upper bound and a nonzero extremizer on the actual masked gadget | `MATCH` |
+| Lemma 1(c), pointwise density and subset expansion used before the Efron–Stein step | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.plantedTable_pmf_eq_null_mul`, `plantedLikelihood_expand` for the normalized product null law and the actual gadget-fiber conditionings | `MATCH` |
 | Lemma 2 (Greedy Global Slice Decomposition) | Pending Lean 4 formalization (finite exact checks in `scheduled_boolean_lift.py`) | `NONE` |
 | Lemma 3 (Free-Space Level-$d$ Mass Bound) | Pending Lean 4 formalization (modulo Proposition 1) | `NONE` |
 | Lemma 4 (Heavy-Coordinate Lists and Non-Hit Pseudorandomness) | Pending Lean 4 formalization | `NONE` |
@@ -51,9 +55,13 @@ A strict *IEEE T-IT* Associate Editor could press four concrete objections:
 | Lemma 6 (External Information Upper Bound) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (Exponential Separation for Total Boolean Functions) | Pending Lean 4 formalization (modulo Propositions 1–2) | `NONE` |
 | Corollary 1 (Failure of Subexponential External-Information Compression) | Pending Lean 4 formalization (modulo Propositions 1–2) | `NONE` |
-| Lemma A.1 (Appendix: Scalar Budgets for Theorems 1–2) | Pending Lean 4 formalization (verified for $16 \le k \le 512$ in `scheduled_boolean_lift.py`) | `NONE` |
+| Lemma A.1 (Appendix: Scalar Budgets for Theorems 1–2) | `InfoTheory.PaperProofs.BooleanExternalIcSeparation.scalar_small_error`, `scalar_hash_cost`, `scalar_success` for parts (a), (b), and (c) over the full integer ranges | `MATCH` |
+
+On December 14, 2026, the guarded Boolean external-information entry and its four support modules were built and replayed with `leanchecker`. The clauses checked here have no cited hypotheses. In Theorem 1 the valid leaf set is supplied for the given original input, so the on-support identity covers the planted-function construction only. The main lift still needs the protocol and its error and cost bounds. Lemmas 2–6, Theorem 2, and Corollary 1 remain `NONE`. Theorem 2 and Corollary 1 also retain the published-source blocker in the rejection assessment.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
+
+The December 14 check compared the finite-product globalness statement with [arXiv v2, Theorem 1.4](https://arxiv.org/html/2307.01356v2). The [SIAM publisher record](https://epubs.siam.org/doi/10.1137/16M1096293) was accessible but required institutional access or purchase to retrieve the article PDF. The earlier author report remains the basis for the existing local-output reading.
 
 | Reference | Version inspected (journal / arXiv vN / notes) | URL or local file | Equations / theorems checked |
 |---|---|---|---|
