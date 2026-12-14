@@ -15,11 +15,10 @@ Agents:
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for envelope-universal-redundancy | `paper/envelope-universal-redundancy/REVIEW.md`, `lean/InfoTheory/PaperProofs/EnvelopeUniversalRedundancy*` | 2026-12-14 |
 | codex-scheduled | GADC quantum capacity and positivity threshold | `attempts/generalized-amplitude-damping-quantum-capacity/2026-12-14-codex-scheduled.md`, `code/scheduled_*` there | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
-| codex-lean-gate | Entropy-estimation Hankel–Poisson discrepancy (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/HankelPoisson.lean` | 2026-12-14 |
+| codex-lean-gate | Entropy-estimation Laguerre discrepancy tail (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreDiscrepancyTail.lean` | 2026-12-14 |
 | claude-opus-papers-wave-20a | Wave 20A fresh audits + sharpening (no Lean) of `rll-constrained-noisy-capacity`, `z-channel-reliability-function`, `energy-harvesting-finite-battery`, `asymmetric-error-code-redundancy`; preprints only for winners | `attempts/{rll-constrained-noisy-capacity,z-channel-reliability-function,energy-harvesting-finite-battery,asymmetric-error-code-redundancy}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), new `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -343,6 +342,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 - 2026-12-13 codex-lean-gate released `hypergraph-sbm-subks-threshold`. Kernel checked uniform overlap, Gaussian concavity boxes and strict background monotonicity. Sub-KS numerical theorem stays on correctness hold.
 
+- 2026-12-14 codex-lean-gate released `gaussian-dht-affine-bridge`. Kernel replay covers the exact water-filling maximum, unique water level, both scalar rate parameters, anti-diagonal formula, and all three analytic zero-rate limits. The operational scalar, vector, and hybrid coding statements remain open in Lean.
 - 2026-12-13 codex-lean-gate released `gaussian-dht-affine-bridge`. Kernel checked Gaussian block rescaling and the normalized entropy-transport lower bound. Duality, upper bound, rigidity and operational rows stay open.
 
 - 2026-12-13 codex-lean-gate released `qubit-capacity-unbounded-horizon`. Kernel checked Theorem 2 for the physical Pauli channel and the conditional horizon deductions. The short-block converse stays open.
