@@ -14,8 +14,8 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for envelope-universal-redundancy | `paper/envelope-universal-redundancy/REVIEW.md`, `lean/InfoTheory/PaperProofs/EnvelopeUniversalRedundancy*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for non-grs-mds-schur-classification | `paper/non-grs-mds-schur-classification/REVIEW.md`, `lean/InfoTheory/PaperProofs/NonGrsMdsSchurClassification*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for bivariate-gaussian-mac-hybrid-optimality | `paper/bivariate-gaussian-mac-hybrid-optimality/REVIEW.md`, `lean/InfoTheory/PaperProofs/BivariateGaussianMacHybridOptimality*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for reverse-epi-log-concave-sharp-constant | `paper/reverse-epi-log-concave-sharp-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReverseEpiLogConcaveSharpConstant*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -180,6 +180,10 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `envelope-universal-redundancy`. Kernel checked the singleton-envelope redundancy and regret and the unique limiting saddle point. Main additive asymptotics remain open in Lean.
+
+- 2026-12-13 codex-lean-gate released `non-grs-mds-schur-classification`. Kernel checked Schur-square ranks, normalized point-set secant hull and unique-quadric subclauses. Scheme equality and finite-field classification remain open.
 
 - 2026-12-13 codex-lean-gate released `gaussian-erasure-fading-dispersion`. Kernel checked Gaussian erasure/coherent code equivalence, the finite-code likelihood converse, both density caps and the frequency bound. Asymptotic expansions and posterior-density bounds remain open.
 
