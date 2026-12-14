@@ -51,6 +51,8 @@ Equality holds whenever $X, Y, W$ are Gaussian with proportional covariance matr
 
 - **Large Gaussian outer summands with non-proportional covariances (2026-12-07, unverified):** For every $d$, all $A,B\succ0$ and every non-Gaussian $W$ with finite entropy and second moment, the inequality holds strictly for $(X,Y,W)=(\mathcal N(0,tA),\mathcal N(0,tB),W)$ for all sufficiently large $t$, with an explicit I–MMSE leading coefficient. This covers the large-scale end of the non-proportional Gaussian-outer subcase in $d\ge2$. Intermediate scales remain open. See `attempts/conditional-entropy-power-conjecture/2026-12-07-claude-opus-5-5-gaussian-outer-small-common.md`.
 
+- **Small non-Gaussian common summand (2026-12-13, unrefereed):** For every fixed independent triple of densities with finite entropies and second moments, the strong EPI holds with common summand $\epsilon W$ for all sufficiently small $\epsilon>0$. If $W$ is non-Gaussian, the gap divided by $\epsilon^2$ has lower limit at least $N(X+Y)((\det\operatorname{Cov}W)^{1/d}-N(W))>0$. A one-sided weak-signal estimate covers arbitrary outer densities, including infinite Fisher information. A smooth rare-tail example shows why a full quadratic expansion is unavailable under these assumptions. [Attempt](../attempts/conditional-entropy-power-conjecture/2026-12-13-codex-scheduled.md)
+
 ## Formal statement and certificate
 
 - **Lean statement** (`Problems/ConditionalEntropyPowerConjecture.lean`) uses the `Core` objects
