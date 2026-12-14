@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDec
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 
@@ -1067,6 +1068,135 @@ theorem witnessEntropyTarget_le_approximationConstant {a : ℝ} (ha : 0 ≤ a)
   rw [← he]
   exact witnessIntegral_le_momentNorm σ hσ (entropyTarget_c0 - h.val)
 
+/-- Continuous signed tests bounded by one identify the variation mass bound. -/
+theorem witnessVariation_mass_le_one_of_tests (σ : SignedMeasure ℝ≥0)
+    (h : ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, (∀ y, |g y| ≤ 1) →
+      witnessIntegral σ g ≤ 1) : witnessVariation σ Set.univ ≤ 1 := by
+  let J := σ.toJordanDecomposition
+  have hv := envelopeIntegral_le_of_signedTests J.posPart J.negPart J.mutuallySingular
+    (fun _ => 1) continuous_const (fun _ => zero_le_one) (fun _ => le_rfl) h
+  letI := witnessVariation_finite σ
+  change (∫ _ : ℝ≥0, (1 : ℝ) ∂witnessVariation σ) ≤ 1 at hv
+  rw [integral_const, smul_eq_mul, mul_one, Measure.real_def] at hv
+  exact (ENNReal.toReal_le_toReal (measure_ne_top _ _) ENNReal.one_ne_top).mp
+    (by simpa only [ENNReal.toReal_one] using hv)
+
+/-- Domination by the actual moment norm implies both signed witness budgets. -/
+theorem witnessMomentBudget_of_momentNorm_tests {a : ℝ} (ha : 0 ≤ a) (σ : SignedMeasure ℝ≥0)
+    (h : ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, witnessIntegral σ g ≤ momentNorm a g) :
+    WitnessMomentBudget a σ := by
+  have hmass := witnessVariation_mass_le_one_of_tests σ (fun g hg =>
+    (h g).trans ((momentNorm_le_uniform ha g).trans
+      ((BoundedContinuousFunction.norm_le zero_le_one).2 hg)))
+  refine ⟨hmass, ?_⟩
+  letI := witnessVariation_finite σ
+  apply firstMoment_le_of_truncations (witnessVariation σ) ha
+  intro n
+  let J := σ.toJordanDecomposition
+  let w (y : ℝ≥0) : ℝ := min (y : ℝ) (n : ℝ)
+  exact envelopeIntegral_le_of_signedTests J.posPart J.negPart J.mutuallySingular w
+    (NNReal.continuous_coe.min continuous_const)
+    (fun y => le_min y.property (Nat.cast_nonneg n)) (fun _ => min_le_right _ _)
+    (fun g hg => (h g).trans (by
+      simpa only [zero_add, one_mul] using
+        (momentNorm_le_of_affine ha (b := 0) zero_le_one g
+          (fun y => by simpa only [zero_add, one_mul] using (hg y).trans (min_le_left _ _)))))
+
+private theorem witnessIntegral_le_uniform_of_mass (σ : SignedMeasure ℝ≥0)
+    (hσ : witnessVariation σ Set.univ ≤ 1) (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ) :
+    witnessIntegral σ g ≤ ‖g.toBCF‖ := by
+  letI := witnessVariation_finite σ
+  have hμ : (witnessVariation σ).real Set.univ ≤ 1 := by
+    simpa only [Measure.real_def, ENNReal.toReal_one] using
+      ENNReal.toReal_mono ENNReal.one_ne_top hσ
+  calc
+    _ ≤ ∫ y, |g y| ∂witnessVariation σ := witnessIntegral_le_abs_variation σ g
+    _ ≤ ∫ _ : ℝ≥0, ‖g.toBCF‖ ∂witnessVariation σ := integral_mono
+      (c0_integrable_for_finite g _).abs (integrable_const _)
+      (BoundedContinuousFunction.norm_coe_le_norm g.toBCF)
+    _ ≤ _ := by
+      rw [integral_const, smul_eq_mul]
+      simpa only [one_mul] using (mul_le_mul_of_nonneg_right hμ (norm_nonneg g.toBCF))
+
+private theorem witnessEntropyTarget_le_uniformApproximationConstant
+    (σ : SignedMeasure ℝ≥0) (hσ : witnessVariation σ Set.univ ≤ 1)
+    (hgap : ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) :
+    witnessIntegral σ entropyTarget_c0 ≤ entropyUniformApproximationConstant := by
+  let L := witnessLinearOnC0 σ
+  have hspan : subunitBesselSpan ≤ L.ker := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨t, rfl⟩
+    change witnessBesselTransform σ t.val = 0
+    exact hgap t ⟨t.property.1.le, t.property.2.le⟩
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨g, rfl⟩
+  have hg : L (entropyTarget_c0 - g.val) = L entropyTarget_c0 := by
+    rw [map_sub, show L g.val = 0 from hspan g.property, sub_zero]
+  change L entropyTarget_c0 ≤ _
+  rw [← hg]
+  exact witnessIntegral_le_uniform_of_mass σ hσ _
+
+/-- Baggett, Functional Analysis, §I, Theorem 1.4, specialized to the nonnegative
+real half-line. Only existence of the representing finite signed Borel measure is used. -/
+def CitedBaggettSignedRiesz : Prop :=
+  ∀ L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ,
+    ∃ σ : SignedMeasure ℝ≥0,
+      ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, L g = witnessIntegral σ g
+
+private theorem witness_gap_of_representation
+    {L : ZeroAtInftyContinuousMap ℝ≥0 ℝ →L[ℝ] ℝ}
+    (hL : ∀ g ∈ subunitBesselSpan, L g = 0) (σ : SignedMeasure ℝ≥0)
+    (hσ : ∀ g : ZeroAtInftyContinuousMap ℝ≥0 ℝ, L g = witnessIntegral σ g) :
+    ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0 := by
+  apply (witness_gap_iff σ).mp
+  intro t ht
+  let k := besselKernel_c0 ht.1
+  have hk : k ∈ subunitBesselSpan := Submodule.subset_span ⟨⟨t, ht⟩, rfl⟩
+  change witnessIntegral σ k = 0
+  rw [← hσ k, hL k hk]
+
+/-- The exact finite-budget dual in Proposition 2. Only signed Riesz representation is cited. -/
+theorem entropyApproximationConstant_eq_signed_sup (riesz : CitedBaggettSignedRiesz)
+    {a : ℝ} (ha : 0 ≤ a) :
+    entropyApproximationConstant a = sSup
+      {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, WitnessMomentBudget a σ ∧
+        (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
+        v = witnessIntegral σ entropyTarget_c0} := by
+  obtain ⟨L, hvan, hnorm, htarget⟩ := exists_entropyApproximation_supportingFunctional ha
+  obtain ⟨σ, hσ⟩ := riesz L
+  have hbudget := witnessMomentBudget_of_momentNorm_tests ha σ (fun g => by
+    rw [← hσ]
+    exact (le_abs_self _).trans (hnorm g))
+  have hgap := witness_gap_of_representation hvan σ hσ
+  have hupper : ∀ v ∈ {v : ℝ | ∃ τ : SignedMeasure ℝ≥0, WitnessMomentBudget a τ ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform τ t = 0) ∧
+      v = witnessIntegral τ entropyTarget_c0}, v ≤ entropyApproximationConstant a := by
+    rintro _ ⟨τ, hτ, hτgap, rfl⟩
+    exact witnessEntropyTarget_le_approximationConstant ha τ hτ hτgap
+  exact le_antisymm (le_csSup ⟨_, hupper⟩ ⟨σ, hbudget, hgap, htarget.symm.trans (hσ _)⟩)
+    (csSup_le ⟨_, σ, hbudget, hgap, rfl⟩ hupper)
+
+/-- The exact infinite-budget dual in Proposition 2 with no moment constraint.
+Only signed Riesz representation is cited. -/
+theorem entropyUniformApproximationConstant_eq_signed_sup (riesz : CitedBaggettSignedRiesz) :
+    entropyUniformApproximationConstant = sSup
+      {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, witnessVariation σ Set.univ ≤ 1 ∧
+        (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
+        v = witnessIntegral σ entropyTarget_c0} := by
+  obtain ⟨L, hvan, hnorm, htarget⟩ := exists_entropyUniformApproximation_supportingFunctional
+  obtain ⟨σ, hσ⟩ := riesz L
+  have hmass := witnessVariation_mass_le_one_of_tests σ (fun g hg => by
+    rw [← hσ]
+    exact (le_abs_self _).trans ((hnorm g).trans ((BoundedContinuousFunction.norm_le zero_le_one).2 hg)))
+  have hgap := witness_gap_of_representation hvan σ hσ
+  have hupper : ∀ v ∈ {v : ℝ | ∃ τ : SignedMeasure ℝ≥0, witnessVariation τ Set.univ ≤ 1 ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform τ t = 0) ∧
+      v = witnessIntegral τ entropyTarget_c0}, v ≤ entropyUniformApproximationConstant := by
+    rintro _ ⟨τ, hτ, hτgap, rfl⟩
+    exact witnessEntropyTarget_le_uniformApproximationConstant τ hτ hτgap
+  exact le_antisymm (le_csSup ⟨_, hupper⟩ ⟨σ, hmass, hgap, htarget.symm.trans (hσ _)⟩)
+    (csSup_le ⟨_, σ, hmass, hgap, rfl⟩ hupper)
+
 /-- The actual Poisson–Laguerre expectation equals the paper's Bessel kernel. -/
 theorem laguerrePoisson_unbiased {t y L : ℝ} (ht : 0 ≤ t) (hy : 0 ≤ y) (hL : 0 < L) :
     (∫ k, ordinaryLaguerre k (L*t) ∂ProbabilityTheory.poissonMeasure ⟨y/L, div_nonneg hy hL.le⟩) =
@@ -1098,6 +1228,9 @@ run_cmd do
       ``entropyApproximationConstant_tendsto_zero, ``momentNorm_le_of_integrals,
       ``witnessIntegral_le_momentNorm, ``exists_signed_witness_of_momentLaw,
       ``momentNorm_eq_signed_sup, ``witnessEntropyTarget_le_approximationConstant,
+      ``witnessVariation_mass_le_one_of_tests, ``witnessMomentBudget_of_momentNorm_tests,
+      ``CitedBaggettSignedRiesz, ``entropyApproximationConstant_eq_signed_sup,
+      ``entropyUniformApproximationConstant_eq_signed_sup,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
       ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp] do
     let axioms ← Lean.collectAxioms result
