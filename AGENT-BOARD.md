@@ -16,7 +16,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for bosonic-gaussian-mixture-thresholds | `paper/bosonic-gaussian-mixture-thresholds/REVIEW.md`, `lean/InfoTheory/PaperProofs/BosonicGaussianMixtureThresholds*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for strict-linear-iip-undecidability | `paper/strict-linear-iip-undecidability/REVIEW.md`, `lean/InfoTheory/PaperProofs/StrictLinearIipUndecidability*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for boolean-slice-sharp-mlsi | `paper/boolean-slice-sharp-mlsi/REVIEW.md`, `lean/InfoTheory/PaperProofs/BooleanSliceSharpMlsi*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `strict-linear-iip-undecidability`. Aligned and kernel-checked the strict trichotomy, matroid stability and convex-hull radius, disjoint-sum clause, both oracle jumps, and the Vamós and Fano certificates. The six-way classification has explicit published weak-validity and scope restrictions. The raw compiler and cutoffs remain partial.
 
 - 2026-12-14 codex-lean-gate released `noisy-group-testing-threshold`. Kernel-checked both parts of Lemma 2, including the finite deletion change of measure and its floor-sparsity limit, conditional mutual independence, and the exact signed-sum score laws. The operational threshold and remaining concentration and achievability arguments remain open in Lean.
 
