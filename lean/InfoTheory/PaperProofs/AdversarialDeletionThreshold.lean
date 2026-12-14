@@ -10,6 +10,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.RegularityPotentials
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairExtraction
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SubintervalDeficit
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignatureCount
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PairSignaturePigeonhole
 
 /-! Scalar checks for the single-ended and two-ended adversarial deletion converses. -/
 
@@ -421,7 +423,12 @@ run_cmd do
       ``pairDistinct_of_signatureClass_mean, ``pairDistinct_of_paper_stage_mean,
       ``densityPotentialDrop_nonneg, ``densityPotentialDrop_ge_of_spread,
       ``densityLossConstant_pos, ``dyadic_densityPotentialDrop_ge,
-      ``slidingDeficit_subinterval_diff, ``slidingDeficit_progression_of_inner] do
+      ``slidingDeficit_subinterval_diff, ``slidingDeficit_progression_of_inner,
+      ``pairDeficitNumerator_eq, ``pairDeficitNumerator_le, ``pairDeficitSignatureDigit_eq_iff,
+      ``pairSignatureCode_card_le, ``pairSignatureDepthSlots_le, ``pairSignatureCode_eventually_le,
+      ``pairSignatureCount_eventually, ``pairSignatureDepthSlots_mono,
+      ``encodePairSignature_injOn, ``pairSignatureRecordsCount_eventually,
+      ``exists_pairSignatureClass_eventually] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
