@@ -45,6 +45,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Theorem 1 (Exact minimax asymptotic in bias-dominated regime) | Pending Lean 4 formalization | `NONE` |
 | Corollary 1 (Exact $\liminf$, $\limsup$, and scaling regimes) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (Bernstein sandwich $d^2 E_d \le C(\infty) \le (d+1)^2 E_d + \frac{1}{2d(d+2)}$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.tendsto_of_bernstein_sandwich` | `WEAKER` (the exact scalar sandwich implies the stated limit. The finite-degree bounds via Fejér weighting and spectral duality remain pending.) |
+| Theorem 2, coefficients in the two Fejér-weighted estimates | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.bernstein_hat_weight`, `bernstein_weight_tail` | `MATCH` (the exact weighted hat integral $d^2/[k(k^2-1)]$ for $k\ge d+1$, and the exact tail sum $1/[2d(d+1)]$ for $d\ge1$) |
 | Theorem 3 (Certified bracket $0.226884 < C(\infty) < 0.227329$) | `attempts/entropy-estimation-minimax-constant/code/entropy_constant.py` (exact Python `int`/`Fraction`, $d=1024$, $Q=10^{36}$, re-verified Round 2, exit 0) | `NUMERIC` |
 | Proposition 1 (Effective computability of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Proposition 2 (Hahn--Banach spectral duality) | Pending Lean 4 formalization | `NONE` |
@@ -62,6 +63,8 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The kernel decay proof uses integration by parts with the smooth angular cutoff $1-\cos^{2(n+1)}\theta$ and bounds the discarded terms by dominated convergence. A second dominated convergence argument proves continuity and decay of $B$. Lemma 1 is fully covered using the manuscript’s angular representation. No new `CITED` hypotheses were introduced. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
 
 The entry module also passes the package build, kernel replay, and standard-axiom guard with Lemma 3's pointwise kernel identity and cutoff formula. These results use no cited-theorem hypotheses.
+
+The `BernsteinWeights` support module and the entry module pass the package build, kernel replay, and standard-axiom guard with the exact hat weights and the telescoping high-frequency sum. Both declarations are unconditional. The proof roadmap's description of the smooth witness should place the support restriction $[b,B_0]$ on $H_\sigma$, as the lower-bound proof does.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 

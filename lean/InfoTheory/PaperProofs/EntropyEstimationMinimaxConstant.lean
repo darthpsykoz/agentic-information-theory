@@ -6,6 +6,7 @@ import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Tactic.FieldSimp
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -429,7 +430,7 @@ run_cmd do
       ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero,
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
-      ``bessel_entropy_kernel_split] do
+      ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
