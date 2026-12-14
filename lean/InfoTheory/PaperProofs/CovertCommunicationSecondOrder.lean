@@ -1,6 +1,7 @@
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceKL
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceTesting
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.MarginalKL
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.TestingBounds
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.WardenMarginal
@@ -169,7 +170,10 @@ run_cmd do
       ``referenceKL_finite, ``referenceKL_uniform, ``coordinateAverage_expectation,
       ``marginalShiftKL, ``marginalShiftKL_lower_bound,
       ``finiteTV_eq_null_shortfall, ``finiteTV_le_half_l2_density, ``randomizedTest_power_excess_le, ``klNats_ge_event_binary, ``likelihoodUnion_null_bound, ``likelihoodUnion_kl_cost,
-      ``codebookWardenLaw_uniform_eq_keyed, ``codebookWarden_marginal, ``averageActiveWeight_sq_le_kl] do
+      ``codebookWardenLaw_uniform_eq_keyed, ``codebookWarden_marginal, ``averageActiveWeight_sq_le_kl,
+      ``randomizedBeta_likelihoodThreshold, ``randomizedBeta_le_deterministic, ``logLikelihoodBeta_bracket,
+      ``referenceLogLikelihood_eq, ``referenceBeta_bracket, ``normalCDF_increment_bounds,
+      ``gaussQinv_cdf, ``referenceBeta_gaussian_error, ``referenceTV_gaussian_error] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
