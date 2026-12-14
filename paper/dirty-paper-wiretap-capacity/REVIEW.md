@@ -35,7 +35,7 @@ tags: [wiretap-channel, dirty-paper-coding, gaussian-channel, i-mmse, secrecy-ca
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-The scalar optimization module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` passes `lake build`, `lake env leanchecker`, and the standard-axiom guard.
+The entry module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` and its `DirtyPaperWiretapCapacitySupport.Comparison` module pass `lake build`, `lake env leanchecker`, and the entry module’s standard-axiom guard.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -47,7 +47,7 @@ The scalar optimization module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity
 | Lemma 1 (Second-Moment Feasibility) | `DirtyPaperWiretapCapacity.feasible_iff`, `minCorrelation_feasible` | `WEAKER` (exact scalar domain and minimum correlation; Gaussian normalization, independence, and derivation from block-code moments remain pending) |
 | Lemma 2 (I-MMSE Regularity and Baseline Bounds) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Properties of the Scalar Gaussian Comparison Law) | `DirtyPaperWiretapCapacity.denominator_pos`, `phi_branches_eq` | `WEAKER` (strict positivity of the penalty denominator and agreement of the two rate branches, including zero residual; Gaussian mutual information and conditional-variance claims remain pending) |
-| Lemma 4 (ODE Comparison in the Interior Regime $0 < w < A$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 4 (ODE Comparison in the Interior Regime $0 < w < A$) | `DirtyPaperWiretapCapacity.mmse_comparison`, `interior_endpoint_comparison` | `WEAKER` (conditional scalar MMSE comparison and endpoint inequality; the derivation of the hypotheses from I-MMSE and conditional estimation remains pending) |
 | Lemma 5 (Continuity and Monotonicity of $\Phi(v, k)$) | `DirtyPaperWiretapCapacity.continuousOn_phi`, `antitone_phi`, `exists_phi_maximizer` | `MATCH` |
 | Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Reliability and Strong Secrecy via Maximal Coupling) | Pending Lean 4 formalization | `NONE` |

@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Comparison
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Topology.Order.Compact
@@ -305,7 +306,7 @@ theorem exists_phi_maximizer (hP : 0 ≤ P) (hQ : 0 < Q) (hA : 0 < A) (hAB : A <
 run_cmd do
   for result in #[``feasible_iff, ``minCorrelation_feasible, ``residual_nonneg,
       ``denominator_pos, ``phi_branches_eq, ``continuousOn_phi, ``antitone_phi,
-      ``exists_phi_maximizer] do
+      ``exists_phi_maximizer, ``mmse_comparison, ``interior_endpoint_comparison] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
