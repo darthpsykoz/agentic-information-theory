@@ -161,7 +161,8 @@ theorem integrable_reliability_pow (a : BinaryObservation Y) (k : ℕ) :
   rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hy.1 _)]
   exact pow_le_one₀ hy.1 hy.2
 
-private theorem binEntropy_measurable : Measurable InfoTheory.binaryEntropy := by
+/-- The bit-entropy function is measurable. -/
+theorem measurable_binaryEntropy : Measurable InfoTheory.binaryEntropy := by
   have hn : Measurable InfoTheory.negPLogP := by
     unfold InfoTheory.negPLogP InfoTheory.log2
     exact Measurable.ite measurableSet_Iic measurable_const (by fun_prop)
@@ -169,7 +170,7 @@ private theorem binEntropy_measurable : Measurable InfoTheory.binaryEntropy := b
 
 theorem integrable_entropyKernel (a : BinaryObservation Y) :
     Integrable (fun y => InfoTheory.binaryEntropy ((1 - a.reliability y) / 2)) a.outputLaw := by
-  refine Integrable.of_bound (binEntropy_measurable.comp
+  refine Integrable.of_bound (measurable_binaryEntropy.comp
     ((measurable_const.sub a.measurable_reliability).div_const 2)).aestronglyMeasurable 1 ?_
   filter_upwards [a.reliability_unit] with y hy
   have hp₀ : 0 ≤ (1 - a.reliability y) / 2 := by linarith only [hy.2]

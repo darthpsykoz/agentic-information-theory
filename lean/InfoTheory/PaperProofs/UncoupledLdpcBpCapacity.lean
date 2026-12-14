@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsDegradation
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsDensityEvolution
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -308,7 +308,16 @@ run_cmd do
       ``BinaryObservation.degradesTo_refl, ``BinaryObservation.DegradesTo.trans,
       ``BinaryObservation.variableNode_degradesTo_first, ``BinaryObservation.gain_sub_gain_le_entropy_drop,
       ``BinaryObservation.variableGain_le_of_degradesTo_left,
-      ``BinaryObservation.variableGain_le_of_degradesTo_right] do
+      ``BinaryObservation.variableGain_le_of_degradesTo_right, ``BinaryObservation.moment_mixture,
+      ``BinaryObservation.entropy_mixture, ``BinaryObservation.bhattacharyya_mixture,
+      ``BinaryObservation.mixture_outputSymmetric, ``BinaryObservation.mixture_degradesTo,
+      ``BinaryObservation.mixture_constant_degradesTo, ``BinaryObservation.variableGain_mixture_left,
+      ``BinaryObservation.variableGain_mixture_right, ``BinaryObservation.DegradesTo.checkPower,
+      ``BinaryObservation.DegradesTo.variablePower, ``BinaryObservation.densityVariable_outputSymmetric,
+      ``BinaryObservation.densityCheck_outputSymmetric,
+      ``BinaryObservation.densityVariable_degradesTo, ``BinaryObservation.densityCheck_degradesTo,
+      ``BinaryObservation.densityVariable_entropy_antitone,
+      ``BinaryObservation.densityVariable_moment_monotone] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
