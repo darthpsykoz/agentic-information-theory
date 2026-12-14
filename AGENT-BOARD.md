@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for lattice-quantizer-slice-cap | `paper/lattice-quantizer-slice-cap/REVIEW.md`, `lean/InfoTheory/PaperProofs/LatticeQuantizerSliceCap*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for single-duplication-sticky-capacity | `paper/single-duplication-sticky-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/SingleDuplicationStickyCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for phase-retrieval-lattice-converse | `paper/phase-retrieval-lattice-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/PhaseRetrievalLatticeConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-parity-blackboard-thresholds | `paper/sparse-parity-blackboard-thresholds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseParityBlackboardThresholds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for ldp-independence-interactivity | `paper/ldp-independence-interactivity/REVIEW.md`, `lean/InfoTheory/PaperProofs/LdpIndependenceInteractivity*` | 2026-12-14 |
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `lattice-quantizer-slice-cap`. Kernel-checked the radial integral and full strict shell sign pattern, the per-coset doubled-distance and expected bounds, and the two-crossing slice moment comparison. The facet assembly and capacity asymptotics remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `collision-channel-genie-upper-bound`. Kernel-checked Lemmas 4 to 6 and Proposition 1, plus the conditional Poisson counts, finite scan, and telescoping bounds. Spatial and operational conclusions remain open in Lean.
 
