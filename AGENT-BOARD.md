@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Bernoulli capacity-achieving prior support | `attempts/bernoulli-capacity-prior-atoms/` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for css-stabilizer-gv-barriers | `paper/css-stabilizer-gv-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/CssStabilizerGvBarriers*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for bivariate-gaussian-mac-hybrid-optimality | `paper/bivariate-gaussian-mac-hybrid-optimality/REVIEW.md`, `lean/InfoTheory/PaperProofs/BivariateGaussianMacHybridOptimality*` | 2026-12-13 |
