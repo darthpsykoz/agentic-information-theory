@@ -12,6 +12,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinW
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -726,6 +727,52 @@ theorem witness_entropyTarget_spectral (σ : SignedMeasure ℝ≥0) :
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun t => (sub_mul _ _ _).symm
 
+/-- The actual signed-measure Bessel transform is the angular average of its
+cosine profile at the square-root spectral coordinate. -/
+theorem witnessBesselTransform_cosineAngular (σ : SignedMeasure ℝ≥0) {t : ℝ} (ht : 0 ≤ t) :
+    witnessBesselTransform σ t = cosineAngularAverage (signedCosineProfile σ) (Real.sqrt t) := by
+  have he (y : ℝ≥0) : besselKernel t y =
+      (∫ θ in (0 : ℝ)..(2*Real.pi),
+        Real.cos (2*Real.sqrt t*Real.sqrt (y : ℝ)*Real.cos θ)) / (2*Real.pi) := by
+    simp only [besselKernel, Real.sqrt_mul ht, ← mul_assoc]
+  simp only [witnessBesselTransform, witnessIntegral, he, signedCosineProfile_angular]
+
+/-- Lemma 8(1), for the paper's actual signed-measure Bessel and cosine transforms. -/
+theorem witnessBesselTransform_cosine_gap_iff (σ : SignedMeasure ℝ≥0) :
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ↔
+      ∀ s ∈ Set.Icc (-1 : ℝ) 1, signedCosineProfile σ s = 0 := by
+  have he :
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ↔
+        ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          cosineAngularAverage (signedCosineProfile σ) (Real.sqrt t) = 0 := by
+    constructor <;> intro h t ht <;> simpa only [← witnessBesselTransform_cosineAngular σ ht.1] using h t ht
+  exact he.trans (cosineAngularAverage_spectral_gap_iff
+    (signedCosineProfile_continuous σ) (signedCosineProfile_even σ))
+
+/-- Lemma 8(2), from the actual Bessel gap through the spectral Fubini identity
+to the cosine tail. A finite signed witness needs no moment premise. -/
+theorem witness_entropyTarget_cosine_tail (σ : SignedMeasure ℝ≥0)
+    (hgap : ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) :
+    witnessIntegral σ (fun y => entropyTarget y) =
+      ∫ s in Set.Ioi (1 : ℝ), signedCosineProfile σ s * s ^ (-(3 : ℝ)) := by
+  rw [witness_entropyTarget_spectral]
+  calc
+    _ = ∫ t in Set.Ioi (1 : ℝ), cosineAngularAverage (signedCosineProfile σ) (Real.sqrt t) *
+        t ^ (-(2 : ℝ)) := by
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro t ht
+      exact congrArg (fun z => z * t ^ (-(2 : ℝ)))
+        (witnessBesselTransform_cosineAngular σ (zero_lt_one.trans ht).le)
+    _ = ∫ s in Set.Ioi (1 : ℝ), signedCosineProfile σ s * (s^3)⁻¹ :=
+      cosineAngularAverage_spectral_tail (signedCosineProfile_continuous σ) (signedCosineProfile_even σ)
+        (signedCosineProfile_bound σ) (fun s hs => (witnessBesselTransform_cosine_gap_iff σ).mp hgap s
+          ⟨by linarith [hs.1],hs.2⟩)
+    _ = _ := by
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro s hs
+      dsimp only
+      rw [Real.rpow_neg (zero_lt_one.trans hs).le, Real.rpow_ofNat]
+
 /-- The actual span of Bessel kernels with frequencies strictly between zero and one. -/
 noncomputable def subunitBesselSpan : Submodule ℝ (ZeroAtInftyContinuousMap ℝ≥0 ℝ) :=
   Submodule.span ℝ (Set.range fun t : Set.Ioo (0 : ℝ) 1 => besselKernel_c0 t.property.1)
@@ -1035,6 +1082,9 @@ run_cmd do
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
       ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing,
       ``witnessBesselTransform_continuous, ``witness_gap_iff, ``witness_entropyTarget_spectral,
+      ``cosineAngularAverage_spectral_gap_iff, ``cosineAngularAverage_spectral_tail,
+      ``signedCosineProfile_angular, ``witnessBesselTransform_cosineAngular,
+      ``witnessBesselTransform_cosine_gap_iff, ``witness_entropyTarget_cosine_tail,
       ``integral_abs_le_momentNorm, ``momentNorm_nonneg, ``momentNorm_le_uniform,
       ``momentNorm_le_of_affine, ``momentNorm_mono, ``momentNorm_budget_scale,
       ``momentNorm_tendsto_zero_of_eval_zero,
