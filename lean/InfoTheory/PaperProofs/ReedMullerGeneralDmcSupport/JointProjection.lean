@@ -44,7 +44,8 @@ noncomputable def jointAtomMass {m r k : ℕ} (W : DMC Bool (Fin k)) (S : Set (P
   classical
   exact ∑ b, if jointAgree S a b then jointAtom W b else 0
 
-private theorem sum_jointAtom_agree {m r k : ℕ} (W : DMC Bool (Fin k))
+/-- A restriction probability sums the mass of all joint states realizing it. -/
+theorem sum_jointAtom_agree {m r k : ℕ} (W : DMC Bool (Fin k))
     (S : Set (Point m)) (f : Point m → ZMod 2) (y : Point m → Fin k) :
     (by classical exact ∑ b : JointState m r k,
       if (∀ x ∈ S, b.1.val x = f x ∧ b.2 x = y x) then jointAtom W b else 0) =
@@ -112,6 +113,19 @@ noncomputable def jointProjection {m r k : ℕ} (W : DMC Bool (Fin k))
     (S : Set (Point m)) (f : JointState m r k → ℝ) (a : JointState m r k) : ℝ := by
   classical
   exact (∑ b, if jointAgree S a b then jointAtom W b * f b else 0) / jointAtomMass W S a
+
+/-- Conditional averages take the same value on every state in a
+restriction fiber. -/
+theorem jointProjection_state_congr {m r k : ℕ} (W : DMC Bool (Fin k))
+    (S : Set (Point m)) (f : JointState m r k → ℝ) {a b : JointState m r k}
+    (hab : jointAgree S a b) : jointProjection W S f a = jointProjection W S f b := by
+  classical
+  unfold jointProjection
+  rw [jointAtomMass_congr W hab]
+  congr 1
+  apply sum_congr rfl
+  intro c _
+  rw [if_congr ⟨jointAgree_trans (jointAgree_symm hab), jointAgree_trans hab⟩ rfl rfl]
 
 private noncomputable def pairMass {m r k : ℕ} (W : DMC Bool (Fin k))
     (U V : Submodule (ZMod 2) (Point m)) (a b : JointState m r k) : ℝ := by
@@ -252,7 +266,7 @@ theorem jointProjection_comp {m r k : ℕ} (W : DMC Bool (Fin k))
     simp
 
 run_cmd do
-  for result in #[``jointAtom, ``jointAtomMass_eq_probability, ``jointProjection_comp] do
+  for result in #[``jointAtom, ``jointAtomMass_eq_probability, ``sum_jointAtom_agree, ``jointProjection_state_congr, ``jointProjection_comp] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

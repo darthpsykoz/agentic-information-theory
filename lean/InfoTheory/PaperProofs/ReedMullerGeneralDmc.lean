@@ -3,6 +3,7 @@ import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.LatticeDecomposition
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.BinomialRate
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductHypercontractivity
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.ProductMarginal
+import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.SmallEventHyperplane
 
 /-! Formal components of Reed–Muller achievability on binary-input DMCs. -/
 
@@ -17,7 +18,10 @@ run_cmd do
       ``choose_le_two_pow_div_sqrt, ``binomialRate_pascal_step,
       ``rmLatticeDecomposition, ``hyperplane_energy_eq, ``hyperplane_energy_formula, ``hyperplane_energy_le,
       ``one_site_fourth_moment, ``elementary_product_hypercontractivity_on_support,
-      ``reedMullerCode_eq_top_of_dimension_le, ``jointRestrictionProbability_eq_product] do
+      ``reedMullerCode_eq_top_of_dimension_le, ``jointRestrictionProbability_eq_product,
+      ``exists_jointRestriction_of_productConfig, ``jointExpectation_eq_configExpectation_of_usesSubspace,
+      ``lowLatticeSum_moment_eq_product, ``lowLatticeSum_hypercontractive,
+      ``hypercontractive_small_event_hyperplane_bound] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

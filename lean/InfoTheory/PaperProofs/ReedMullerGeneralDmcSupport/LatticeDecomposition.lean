@@ -261,6 +261,31 @@ noncomputable def supportInner {m r k : ℕ} (W : DMC Bool (Fin k))
     (f g : JointSupport (m := m) (r := r) W → ℝ) : ℝ :=
   jointInner W (extendFromSupport W f) (extendFromSupport W g)
 
+/-- On the positive support, the inner product is the sum against the
+unmodified joint-atom weights. -/
+theorem supportInner_eq_sum {m r k : ℕ} (W : DMC Bool (Fin k))
+    (f g : JointSupport (m := m) (r := r) W → ℝ) :
+    supportInner W f g = (by
+      classical
+      letI : Fintype (JointSupport (m := m) (r := r) W) := Fintype.ofFinite _
+      exact ∑ a, jointAtom W a.val * (f a * g a)) := by
+  classical
+  letI : Fintype (JointSupport (m := m) (r := r) W) := Fintype.ofFinite _
+  let w (a : JointState m r k) := jointAtom W a * (extendFromSupport W f a * extendFromSupport W g a)
+  let s : Finset (JointState m r k) := univ.filter fun a => 0 < jointAtom W a
+  calc
+    _ = ∑ a ∈ s, w a := by
+      unfold supportInner jointInner
+      rw [sum_filter]
+      apply sum_congr rfl
+      intro a _
+      by_cases h : 0 < jointAtom W a <;> simp [w, extendFromSupport, h, mul_assoc]
+    _ = ∑ a : JointSupport W, w a.val := sum_subtype s (fun a => by simp [s]) w
+    _ = _ := by
+      apply sum_congr rfl
+      intro a _
+      simp [w, extendFromSupport, a.property]
+
 private theorem jointInner_congr_support {m r k : ℕ} (W : DMC Bool (Fin k))
     {f₁ f₂ g₁ g₂ : JointState m r k → ℝ}
     (hf : ∀ a : JointSupport W, f₁ a.val = f₂ a.val)
@@ -324,6 +349,19 @@ private theorem rmProjection_component {m r k : ℕ} (W : DMC Bool (Fin k))
     supportProjection W ((i ⊓ j : Subspace m) : Set (Point m)) x
   rw [Submodule.coe_inf]
   exact supportProjection_comp W i j x
+
+/-- A lattice component is constant on each restriction fiber of its
+indexing subspace. -/
+theorem rmLatticeComponent_congr {m r k : ℕ} (W : DMC Bool (Fin k))
+    (f : JointSupport (m := m) (r := r) W → ℝ) (L : Subspace m)
+    (a b : JointSupport (m := m) (r := r) W) (h : jointAgree (↑L : Set _) a.val b.val) :
+    rmLatticeComponent W f L a = rmLatticeComponent W f L b := by
+  classical
+  have hFix : supportProjection W (↑L : Set _) (rmLatticeComponent W f L) =
+      rmLatticeComponent W f L := (rmProjection_component W f L L).trans (ite_eq_left le_rfl)
+  rw [← hFix]
+  change jointProjection W (↑L : Set _) _ a.val = jointProjection W (↑L : Set _) _ b.val
+  exact jointProjection_state_congr W _ _ h
 
 private theorem supportInner_zero_left {m r k : ℕ} (W : DMC Bool (Fin k))
     (f : JointSupport (m := m) (r := r) W → ℝ) :
@@ -674,17 +712,95 @@ theorem hyperplane_energy_le {m r k : ℕ} (W : DMC Bool (Fin k))
   exact sum_le_sum (fun L hL => mul_le_mul_of_nonneg_right (weight_le_half hM (mem_erase.mp hL).1)
     (supportInner_self_nonneg W (F L)))
 
+/-- The sum of all lattice components at or below a given dimension. -/
+noncomputable def lowLatticeObservable {m r k : ℕ} (W : DMC Bool (Fin k))
+    (f : JointSupport (m := m) (r := r) W → ℝ) (d : ℕ) : JointSupport (m := m) (r := r) W → ℝ := by
+  classical
+  exact ∑ L ∈ univ.filter (fun L : Subspace m => Module.finrank (ZMod 2) L ≤ d), rmLatticeComponent W f L
+
+/-- The low-dimensional component sum is the orthogonal projection of the
+original observable onto that part of the lattice. -/
+theorem supportInner_lowLatticeObservable {m r k : ℕ} (W : DMC Bool (Fin k))
+    (f : JointSupport (m := m) (r := r) W → ℝ) (d : ℕ) :
+    supportInner W f (lowLatticeObservable W f d) =
+      supportInner W (lowLatticeObservable W f d) (lowLatticeObservable W f d) := by
+  classical
+  let s : Finset (Subspace m) := univ.filter fun L => Module.finrank (ZMod 2) L ≤ d
+  let F := rmLatticeComponent W f
+  change supportInner W f (∑ L ∈ s, F L) = supportInner W (∑ L ∈ s, F L) (∑ L ∈ s, F L)
+  have hDiag : ∀ L ∈ s, supportInner W f (F L) = supportInner W (F L) (F L) := by
+    intro L _
+    conv_lhs => rw [← rmLatticeComponent_sum_all W f]
+    rw [supportInner_sum_left]
+    exact sum_eq_single L (fun J _ h => rmLatticeComponent_orthogonal W f h)
+      (fun h => (h (mem_univ L)).elim)
+  rw [supportInner_sum_right, supportInner_sum_self_of_orthogonal W s F
+    (fun _ _ h => rmLatticeComponent_orthogonal W f h)]
+  exact sum_congr rfl hDiag
+
+private theorem hyperplaneWeight_le_one {m : ℕ} (hm : 0 < m) (L : Subspace m) :
+    hyperplaneWeight L ≤ 1 := by
+  unfold hyperplaneWeight
+  have hpos : 0 < (2 : ℝ)^m - 1 := sub_pos.mpr (one_lt_pow₀ (by norm_num) hm.ne')
+  exact (div_le_one hpos).mpr (sub_le_sub_right (pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _)) _)
+
+private theorem hyperplaneWeight_le_inv_pow {m d : ℕ} (hm : 0 < m) (hd : d ≤ m)
+    (L : Subspace m) (hL : d ≤ Module.finrank (ZMod 2) L) : hyperplaneWeight L ≤ ((2 : ℝ)^d)⁻¹ := by
+  have hPos : 0 < (2 : ℝ)^m - 1 := sub_pos.mpr (one_lt_pow₀ (by norm_num) hm.ne')
+  have hD : (1 : ℝ) ≤ 2^d := one_le_pow₀ (by norm_num)
+  have hP : (2 : ℝ)^(m - Module.finrank (ZMod 2) L) ≤ (2 : ℝ)^(m - d) :=
+    pow_le_pow_right₀ (by norm_num) (by omega)
+  have hPow : (2 : ℝ)^(m - d) * (2 : ℝ)^d = (2 : ℝ)^m := by rw [← pow_add, Nat.sub_add_cancel hd]
+  have hProd := mul_le_mul_of_nonneg_right hP (show (0 : ℝ) ≤ 2^d by positivity)
+  unfold hyperplaneWeight
+  rw [← one_div, div_le_div_iff₀ hPos (by positivity)]
+  linarith only [hPow, hProd, hD]
+
+/-- In the hyperplane energy formula, weights up to dimension `d` are at
+most one and the higher-dimensional weights are bounded by `2⁻ᵈ`. -/
+theorem hyperplane_energy_le_lowLatticeObservable {m r k : ℕ} (W : DMC Bool (Fin k))
+    {f : JointSupport (m := m) (r := r) W → ℝ} (h : LinearInvariant W f) (H : Hyperplane m)
+    (d : ℕ) (hd : d ≤ m) :
+    supportInner W (supportProjection W (↑H.val : Set _) f) (supportProjection W (↑H.val : Set _) f) ≤
+      supportInner W (lowLatticeObservable W f d) (lowLatticeObservable W f d) +
+        ((2 : ℝ)^d)⁻¹ * supportInner W f f := by
+  classical
+  let F := rmLatticeComponent W f
+  let E (L : Subspace m) := supportInner W (F L) (F L)
+  let q (L : Subspace m) := Module.finrank (ZMod 2) L ≤ d
+  let t : Finset (Subspace m) := univ.filter fun L => ¬ q L
+  have hM : 0 < m := by have hh := H.property; omega
+  have hLow : supportInner W (lowLatticeObservable W f d) (lowLatticeObservable W f d) =
+      ∑ L ∈ univ.filter q, E L :=
+    supportInner_sum_self_of_orthogonal W _ _ (fun _ _ h => rmLatticeComponent_orthogonal W f h)
+  have hFull : supportInner W f f = ∑ L, E L := by
+    conv_lhs => rw [← rmLatticeComponent_sum_all W f]
+    exact supportInner_sum_self_of_orthogonal W _ _ (fun _ _ h => rmLatticeComponent_orthogonal W f h)
+  rw [hyperplane_energy_formula W h H, hLow, hFull, ← sum_filter_add_sum_filter_not univ q]
+  apply add_le_add
+  · exact sum_le_sum (fun L _ => by
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right (hyperplaneWeight_le_one hM L)
+        (supportInner_self_nonneg W (F L)))
+  · rw [mul_sum]
+    apply le_trans (sum_le_sum (s := t) (fun L hL => ?_))
+      (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun L _ _ =>
+        mul_nonneg (by positivity) (supportInner_self_nonneg W (F L))))
+    exact mul_le_mul_of_nonneg_right (hyperplaneWeight_le_inv_pow hM hd L
+      (le_of_lt (lt_of_not_ge (mem_filter.mp hL).2))) (supportInner_self_nonneg W (F L))
+
 end HyperplaneEnergy
 
 end ReedMullerLattice
 
 run_cmd do
   for result in #[``sum_projectionComponent, ``projection_projectionComponent, ``projectionComponent_unique,
-      ``supportProjection_comp, ``supportInner_projection, ``rmLatticeComponent_orthogonal,
+      ``supportProjection_comp, ``supportInner_eq_sum, ``supportInner_projection, ``rmLatticeComponent_congr,
+      ``rmLatticeComponent_orthogonal,
       ``rmLatticeComponent_sum, ``rmLatticeComponent_sum_all, ``rmLatticeComponent_unique, ``rmLatticeDecomposition,
       ``jointAtom_relabelState, ``supportInner_projection_map,
       ``supportInner_projection_eq_component_sum, ``hyperplane_energy_eq,
-      ``hyperplane_energy_formula, ``hyperplane_energy_le] do
+      ``hyperplane_energy_formula, ``hyperplane_energy_le, ``supportInner_lowLatticeObservable,
+      ``hyperplane_energy_le_lowLatticeObservable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
