@@ -239,7 +239,12 @@ def check_P():
     assert mn1 > 0 and mn2 > 0, "positivity fails"
     assert mx1 < c, "sup psi1 < c fails"
     assert B1q[-1] == 1 - CF['c'], "psi1(0) != 1-c"
-    print(f"[PASS] (P) psi1 in [{float(mn1):.6f}, {float(mx1):.6f}], psi2 >= {float(mn2):.6f}, "
+    # print the certified bounds rounded OUTWARD to 6 decimals (exact rational floor/ceil)
+    from math import floor, ceil
+    def _q(x): return Fr(int(x.mid().man_exp()[0]), 1) * Fr(2) ** int(x.mid().man_exp()[1])
+    def fl6(x): return floor(_q(x) * 10**6) / 10**6
+    def ce6(x): return ceil(_q(x) * 10**6) / 10**6
+    print(f"[PASS] (P) psi1 in [{fl6(mn1):.6f}, {ce6(mx1):.6f}], psi2 >= {fl6(mn2):.6f} (outward-rounded), "
           f"psi1(0)=1-c exactly, sup psi1 < c; psi1<=1-c everywhere: {bool(mx1 <= 1 - c)}")
     return mx1
 

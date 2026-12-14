@@ -13,6 +13,7 @@
   - `certify_float.py` — **second, independently written certifier** (numpy interval arithmetic with outward one-ulp widening; trusts numpy `exp`/`expm1`/`log` to 1e-13 relative). Output: `certify_float.out.txt`.
   - `consistency_test.py` — checks that a first-principles one-step drift lies inside the enclosures of `certify_float.py` at 4000 random points. Output: `consistency_test.out.txt`.
   - `genie_monte_carlo.py` — literal-Poisson-point simulation of the genie scan (feedback determination, drift means, random drift maxima). Output: `genie_monte_carlo.out.txt`.
+  - `slack_scan.py` — pointwise floating-point evaluation of the slack of (F), (G1), (G2) for Remark 2 (not part of the proof). Output: `slack_scan.out.txt`.
   - `drift_search.py` — hill-climbing search for the largest exact one-slot drift without the shadow function (Section VI). Output: `drift_search.main.out.txt`.
   - `design_lp.py` — sampled linear program used to design the certificate and the beta scan of Remark 5. Output: `design_lp.out.txt`.
   - `leak_lp.py` — nonparametric stage-graph linear program behind Table IV. Output: `leak_lp.out.txt`.
@@ -31,6 +32,7 @@ python3 certify_float.py               # ~11 s; ends "ALL CONDITIONS CERTIFIED .
 python3 consistency_test.py            # ~3 s;  "OK: first-principles drift lies inside the certifier enclosure ..."
 python3 genie_monte_carlo.py           # ~12 s; 0 feedback mismatches; max exact drift 0.551000 = c
 python3 drift_search.py 7 main 1500    # a few minutes; "max drift found 0.55044 vs c 0.551"
+python3 slack_scan.py                  # ~1 min; Remark 2 slack locations (F: x~0.109, G1: a~0.0275 b~6.1, G2: d->0 r~10.5)
 python3 design_lp.py                   # ~1 min; beta scan 0.550788 ... 0.551712 and the certificate coefficients
 python3 leak_lp.py                     # ~1 min; Table IV values
 ```

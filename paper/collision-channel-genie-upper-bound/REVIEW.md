@@ -4,10 +4,10 @@ editorial_status: major-update
 human_contributors: []
 target_venue: "Full-Paper Preprint"
 category: network-info-theory
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Full-Paper candidate held at major-update after drafting Pass 0/1: first improvement since 1987 of the Tsybakov-Likhanov converse for the Poisson random-access channel with ternary feedback (0.5683 -> 0.551, 21.5% of the gap), via a count-revealing stopping genie, a measure-dependent additive potential with a perspective shadow function, and a certificate verified by rigorous Arb ball arithmetic (plus an independent float-interval certifier). Every proof step was re-derived during drafting and both certifiers were re-run; the analytic reduction (Lemmas 1-6, Theorem 1, Proposition 1) has no Lean backing (verdict NONE), so Correctness cannot be 5/5 yet."
-next_steps: "(1) Lean 4 formalization of the reduction (Lemmas 1-6, Theorem 1; Proposition 1 is trivial) in a PaperProofs module, or an explicit editorial ruling on Lean coverage for this computer-assisted converse (blocking). (2) Fresh-context adversarial referee pass on the manuscript text (Round 2), in particular Lemma 3 (closure), the proof of Theorem 1, and the certificate appendix vs. certify_ball.py. (3) Optional source checks: full text of Tsybakov-Likhanov 1987 read by the drafting agent itself (MathNet full text is behind a user-agreement page; read in full by the earlier referee), Mosely-Humblet 1985 and Gallager 1978 for the exact achievability values, Zhang-Berger 1985 text. (4) Coordinator: stamp_paper_dates --check, check_papers --compile, register slug in build.py, rebuild site."
+verdict_summary: "Round 2 fresh-context referee (3/4/4/4, Full-Paper candidate, Lean-capped): no error found in the load-bearing chain (Lemmas 1-6, Theorem 1 re-derived line by line; both certifiers re-run and the ball certifier audited against Appendix B, including all unbounded-domain tails and the corner; independent drift search max 0.55045 < 0.551). Fixed: a non-outward-rounded bound on psi1/psi2 in Appendix B (the printed 0.454744 and 0.453992 were false), a wrong slack location in Remark 2, the Zhang-Berger value (0.5789, not 0.578), the Cruz-Hajek genie description, and missing credit to Molle for scanning and stopping at two packets and to Cruz-Hajek for the drift architecture."
+next_steps: "(1) BLOCKING: Lean 4 formalization of the reduction (Lemmas 1-6, Theorem 1) and of Proposition 1 (or demote Proposition 1 to a remark) in a PaperProofs module, or an explicit editorial ruling. (2) BLOCKING per 1.3: an agent must read the Tsybakov-Likhanov 1987 full text this cycle (MathNet ppi817 PDF is behind a user-agreement page; only the earlier attempt-level referee read it). Confirm 0.5683 and the Zhang-Berger remark, and compare their method with the potential used here. (3) Non-blocking: read Mosely-Humblet 1985 or Verdu 1986 and Gallager 1978 for 0.48776 and 0.4871. Resolve the Mikhailov-Tsybakov English page range (zbMATH 64-67 vs MathNet 63-67). (4) Optional: certify the pointwise slack values of Remark 2 or state them as floating-point evaluations (done in text). (5) Coordinator: Lean checks, stamp --compile, rebuild site."
 tags: [random-access, collision-channel, ternary-feedback, collision-resolution, maximum-stable-throughput, genie-aided-converse, potential-function, certified-computation, ball-arithmetic]
 ---
 
@@ -15,7 +15,7 @@ tags: [random-access, collision-channel, ternary-feedback, collision-resolution,
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`), after drafting Pass 0/1 only.
+- **Status:** `In review/revision` (`major-update`), after drafting Pass 0/1 and the Round 2 fresh-context referee (scores 3/4/4/4; see the Round 2 log below, which supersedes the self-scores here).
 - **Preprint category:** `Full-Paper Preprint`. Contribution depth, not length: the paper improves a classical converse that stood for 39 years (Tsybakov–Likhanov 1987, `0.5683`) to `0.551`, closing 21.5% of the gap to the best algorithm (`0.48776`). It introduces a reusable proof architecture: a stopping genie with count-only revelation that keeps product-form posteriors, plus an additive potential whose within-slot mixing is controlled by a perspective shadow function, so that arbitrary multi-component actions reduce to single-component inequalities on unbounded domains. It also gives a quantified analysis of the limits of the method (LP evidence near `0.548`, leak table, product-cell obstruction). This is more than a constant adjustment.
 - **4-axis self-scores by the drafting agent (not a referee verdict):**
   - **Correctness & Rigor:** `4/5`. Every step of the reduction was re-derived while drafting (log below). Both certifiers were re-run unchanged and pass; the negative controls fail. It cannot be `5/5` under §1.6 while Lemmas 1–6, Theorem 1 and Proposition 1 have no Lean backing (verdict `NONE`).
@@ -119,3 +119,165 @@ Novelty searches (earlier referee and author): zbMATH 1986–2026 title searches
 2. Fresh-context adversarial referee pass on `main.tex` (Round 2).
 3. Optional: drafting-agent reading of the Tsybakov–Likhanov full text and of Mosely–Humblet 1985.
 4. Coordinator: `stamp_paper_dates.py --check`, `check_papers.py --compile`, register slug, rebuild site.
+
+### Round 2 (2026-12-13): fresh-context referee
+
+Independent adversarial referee in a fresh context. I did not draft the paper. I audited `main.tex` line by line before reading the source attempts.
+
+**Scores.**
+
+| Axis | Score |
+|---|---|
+| Correctness and rigor | **3/5** |
+| Novelty | **4/5** (borderline) |
+| Significance | **4/5** |
+| Exposition | **4/5** |
+
+- **Disposition:** `major-update`, Full-Paper candidate. Fall back to a Note if a later referee puts Novelty at 3.
+- **Correctness ceiling:** the score is capped because Lemmas 1–6, Theorem 1 and Proposition 1 have no Lean backing.
+- **Errors in load-bearing results:** none found.
+- **Errors in printed constants:** several, all fixed in this round (listed below).
+
+#### Line-by-line audit (load-bearing chain)
+
+- **Lemma 1.**
+  - Correct. Uniform integrability follows from `0 <= Q_T <= N^a_T` and `E(N^a_T/T)^2 = λ² + λ/T`.
+  - The delay variant had an inconsistent normalisation: `λ D̄/M` against a hypothesis stated as `limsup T^{-1} E Σ D_k`. Fixed to `D̄/M`.
+  - "Stationary distribution ⇒ tight" is not automatic for a general backlog process. The sentence now says "if the backlog is tight, e.g. it converges to the stationary law of a positive recurrent chain (Molle's notion)".
+- **Lemma 2.** Correct. Every state factor has positive probability. Conditioning independent restrictions on a product event preserves independence.
+- **Lemma 3.**
+  - All eight event identities check.
+  - Every revealed value is a per-piece count event, and inspection order depends only on earlier outcomes.
+  - Feedback determination is correct in all branches, including `x = 0`.
+  - The invariant "delivered points lie only in `E(1)`-cells" is maintained by every success branch. `Q*` is always a `K`-cell inside `A`.
+- **Lemma 4.** Correct in all three regimes, `B >= βC`, `0 < B < βC` and `B = 0`. Monotonicity holds pointwise in `z`.
+- **Lemma 5.** I re-derived the identity `s(z+e^{-βz}-1) + e^{-βz}(1-e^{-βs})`. It needs `β <= 1`.
+- **Lemma 6 and Appendix A.**
+  - Recomputed `q0`, `q1`, `q2` for `G1` and `G2`, including that they sum to 1, and the ratios `θ = q1/(1-q0)`, `1-θ = p2/p1` and `q0/(1-q0) = θ p1(b)/a`.
+  - Recomputed `A1`, `B1`, `C1`, `A2`, `B2`, `C2`.
+  - Recomputed the perspective difference and `C/c = 1 + q̃1 β φ(βt)`.
+  - Checked the `P0 = 0` case, which needs `B >= 0` and is certified, and the `q0 = 0` case.
+  - All correct.
+- **Theorem 1.**
+  - The fresh step `T0`, `T1 = c - B_F` and the claim `P0 T0 + P1 T1 <= W̃` are correct. So are `Ξ_M <= Ξ_0 = c`, boundedness of `Ψ`, and `Ψ >= 0` (this needs `ψ_i >= 0`, which is certified).
+  - **Direction of the argument is correct.** A nonnegative potential whose one-slot drift plus reward is at most `c` for every state and every action gives `E J_T <= cT - E Ψ_T <= cT` for every policy. The CRA embeds because `F^{t-1}` is a function of `Γ^{t-1}` and the channel is unchanged.
+- **Independent numerical check of Theorem 1, without the shadow function.** I wrote my own exact one-slot drift evaluator (direct scan enumeration; scratch only).
+  - 500 random restarts with hill climbing over states of up to 4 `K`/`G1`/`G2` components plus a fresh slice, with measures in `[1e-3, 80]`.
+  - The largest drift found was **0.55045 < 0.551**, attained by a full `G1` cell of measure about 0.254. This agrees with the drafter's 0.55044.
+  - Without the `1e-3` floor, the maximum is exactly `c`, from trivial full-`K` or vanishing-`G1` actions.
+  - An early apparent violation of 0.616 was traced to catastrophic cancellation in my own `p2` at `x ≈ 1e-8`, not to the paper.
+- **Proposition 1.** Correct but elementary. The surrounding argument ("a product posterior ⇒ the transcript event is a rectangle ⇒ trichotomy") is sound for count laws with full support. As a numbered result it still needs Lean; consider demoting it to a remark.
+
+#### Certificate audit (Appendix B against `code/certify_ball.py`)
+
+- **Re-runs (python-flint 0.9.0, fresh venv).**
+  - `main0551`: PASS in 30 s, with identical box counts (1813 / 22 831 / 12 922 / 443 / 26 616 / 2 177 / 400).
+  - `deg5_0553`: PASS in 2 s.
+  - `neg_psi2`: FAIL at x = 80.
+  - `neg_c05505`: FAIL at x ≈ 11.01.
+  - `certify_float.py`: PASS in 10 s.
+  - `consistency_test.py`: OK.
+- **Negative controls are genuine.**
+  - For `neg_c05505`, (F) is violated pointwise at x ≈ 0.111 (+4.0e-4) and x ≈ 10.85 (+7.5e-5).
+  - (G1) is violated at (0.026, 6.1) (+8.3e-4) and (G2) at d → 0, r ≈ 0.014 (+9.5e-4).
+- **Formulas.** Every formula in the code matches the paper:
+  - `A`, `B`, `C` for (F), (G1) and (G2);
+  - `η = 1/(1 + dH(d)/p1(r))`;
+  - `κ2 = q E (1-Q(r))`;
+  - `t = f/((1-f)φ(b))` and `t = fφ(r)/((1-f)g(r))`;
+  - the corner identity `A1 - c = u M`, which uses `ψ1(0) = 1-c` (re-derived).
+- **Monotonicity.** All monotonicity directions used for endpoint evaluation are correct: `φ`, `θ`, `g` decrease; `p1`, `H`, `1-Q`, `dH(d)` increase; `x e^{-x}` is unimodal.
+- **Polynomial and divided-difference enclosures.**
+  - de Casteljau sub-interval extraction is correct.
+  - The centred-form bound for the divided difference holds because `|∂DD/∂x|, |∂DD/∂y| <= sup|P''|/2` on the hull.
+  - The bound `S <= A^hi - C^lo m(B^lo/(βC^lo))` uses only the monotonicity of `S_β`.
+- **Coverage of unbounded domains is complete.**
+  - (F): `(0, 2^-10] ∪ [2^-10, 80] ∪ [80, ∞)`.
+  - (G1): `{u <= 2}` in `(u,f)`, with the corner `u <= 2^-6, f >= 7/8` certified separately. Then `[0,20] × [0,60]` in `(a,b)`, skipping only boxes with `a1 + b1 < 2`; then `b >= 60`, and `a >= 20` for all `b`.
+  - (G2): the same decomposition.
+  - The grid endpoints of the 400-cell tails are float expressions shared by neighbouring cells, so there are no gaps.
+  - `B > 0` is certified wherever it is required (`S_upper` returns None otherwise).
+- **ERROR FOUND AND FIXED: outward rounding.**
+  - Appendix B stated `0.208046 <= ψ1 <= 0.454744` and `ψ2 >= 0.453992`. The certifier printed these with round-to-nearest.
+  - The certified enclosures are `ψ1 ∈ [0.2080459999…, 0.4547443780]` and `ψ2 >= 0.4539918229`.
+  - The true values `max ψ1 ≈ 0.45474438 > 0.454744` and `min ψ2 ≈ 0.45399183 < 0.453992` make two of the printed inequalities **false**.
+  - Theorem 2's own rounded statement (`0.2080`, `0.4548`, `0.4539`) was correct.
+  - `certify_ball.py` now prints exact rational floor/ceil, giving `[0.208045, 0.454745]` and `>= 0.453991`. The text was changed to match. All four `certify_ball.*.out.txt` files were regenerated and are otherwise unchanged.
+  - `certify_float.py` still prints round-to-nearest. This is informational only; it is the secondary verifier.
+- **ERROR FOUND AND FIXED: Remark 2 (slack).**
+  - The remark located the smallest slack at `x → ∞` of (F) (`-5.71e-4`), at G1 `a ≈ 0.028, b ≈ 50` (`-3.1e-4`) and at "small G2 cells sent almost in full" (`-5.2e-4`).
+  - Pointwise evaluation gives a smaller slack in each condition:
+    - (F): `-1.91e-4` at `x ≈ 0.109`;
+    - (G1): `-1.59e-4` at `a ≈ 0.0275, b ≈ 6.1`;
+    - (G2): `-1.9e-4` for slivers `d → 0` with `r ≈ 10.5`. Near-full small `G2` cells have slack of order `-5e-3`.
+  - The remark was rewritten and labelled as uncertified floating-point evaluation. The new script `code/slack_scan.py` and its output `code/slack_scan.out.txt` reproduce the values.
+  - The certificate's true margin is therefore about `1.6e-4`. This is still comfortably above the 160-bit enclosure widths.
+
+#### Primary sources (this round)
+
+| Source | Version read | What was checked |
+|---|---|---|
+| Cruz–Hajek 1982 | Published IEEE scan, author copy `hajek.ece.illinois.edu/Papers/CruzHajek82.pdf`, all 4 pages read as images | See below |
+| Molle 1982 | Published IEEE scan, `cs.ucr.edu/~mart/preprints/molle_ieee_trans_infth82.pdf`, text extracted | See below |
+| Zhang–Berger 1985 | zbMATH 0603.94004 review (API) | See below |
+| Mikhailov–Tsybakov 1981 | MathNet ppi1383 | See below |
+| Tsybakov–Likhanov 1987 | MathNet ppi817 record | See below |
+
+- **Cruz–Hajek 1982.**
+  - Theorem: `η < 0.6126`, with efficiency `E[W]/E[τ]` for a Poisson batch.
+  - The proof is a drift bound `E[X_k·V | F_{k-1}] < 0.6126` with constant weights `V = (0.3875, 0.5708, 1)`.
+  - Table I shows the genie revealing 1, 2, 3 or 4 packet locations. The manuscript's phrase "locations of up to two packets" was wrong and has been rewritten.
+  - The paper now credits Cruz–Hajek for the drift/potential architecture.
+- **Molle 1982.**
+  - The genie "examines the enabled points chronologically and publicly labels the first two busy points". **Molle's genie already scans and stops at two packets.** Section I, Contribution 1 and the remark after Lemma 3 now say so.
+  - Bound 0.6731 in the Poisson limit. Stability is defined as the existence of a stationary distribution.
+- **Zhang–Berger 1985.** The review states that Zhang–Berger improve Mikhailov–Tsybakov "from 0.5874 to 0.5789". **The manuscript's `0.578` was wrong**, because rounding an upper bound down is not allowed. Changed to `0.5789` in the text and Table I.
+- **Mikhailov–Tsybakov 1981.**
+  - Authors Mikhailov, Tsybakov; Russian 17(1):90–95; value 0.587.
+  - MathNet gives the English pages as 63–67, while zbMATH gives 64–67. The bib keeps 64–67. This is unresolved and non-blocking.
+- **Tsybakov–Likhanov 1987.**
+  - The abstract says "C ≤ 0,568" and improves Zhang–Berger.
+  - The full-text PDF is behind a user-agreement page, which I did not click through. This round therefore did **not** read the full text. The values `0.5683` and the Zhang–Berger-error remark rest on the earlier attempt-level referee's reading.
+- **Later work.** Web searches, standard and extended, for improvements below 0.568 found none. Surveys from 2018 onward (arXiv:1801.00074 and others) still give 0.568. The claim "first improvement since 1987" stands, subject to that search depth.
+
+#### Strongest case for rejection
+
+1. **The architecture is classical.** Cruz–Hajek (1982) already bound the genie-aided problem by a one-slot drift inequality with an additive potential. Molle (1982) already used a scan-and-stop-at-two genie. A hostile referee would call this paper "Cruz–Hajek with fitted measure-dependent weights, certified by computer".
+   - The improvement is 0.0173, about 21% of the gap.
+   - The paper's own LP evidence says the method saturates near 0.548, leaving about 75% of the gap and no insight into the true capacity.
+2. **The trust base is wide.** The bound rests on a hand-proved, unformalized reduction plus about 550 lines of Python, with a true slack of only about `1.6e-4`. This round found two false printed inequalities and a mis-described slack, all non-load-bearing, which shows that the numerical prose was not checked as carefully as the proofs.
+3. **Counter-argument.**
+   - The new ingredients are real and reusable. Count-only revelation with the `G1` type keeps product posteriors. Measure-dependent weights, and the perspective shadow that collapses arbitrary within-slot mixing to three one-dimensional inequalities, are what Cruz–Hajek's constant weights could not do.
+   - The benchmark had stood for 39 years.
+   - Neither objection is fatal for a Full Paper. Novelty is honestly 3.5–4.
+
+#### Fixes applied this round
+
+- **`main.tex`:**
+  - Lemma 1 prose and normalisation.
+  - Zhang–Berger value 0.5789 (in the text and Table I).
+  - Molle and Cruz–Hajek genie descriptions, and credit for the stop-at-two scan and the drift architecture (Section I, Barrier, Contribution 1, the remark after Lemma 3, the comment after Theorem 1).
+  - Remark 2 slack.
+  - Appendix B outward-rounded `ψ` bounds.
+  - Reproducibility sentence.
+- **`code/certify_ball.py`:** outward-rounded printing; outputs regenerated.
+- **New files:** `code/slack_scan.py` and `code/slack_scan.out.txt`.
+- **`README.md`:** file list and reproduction line.
+- **Build checks:**
+  - `check_papers.py --compile`: 0 errors, no warnings for this slug.
+  - `stamp_paper_dates.py --check`: exit 0.
+  - The PDF is now 22 pages.
+
+#### Remaining blockers
+
+1. Lean formalization of Lemmas 1–6, Theorem 1 and Proposition 1, or demotion of Proposition 1.
+2. An in-cycle reading of the full Tsybakov–Likhanov 1987 text, including a method comparison.
+3. Non-blocking: the Mosely–Humblet and Gallager values; the Mikhailov–Tsybakov page range.
+
+Sources consulted on the web:
+- [MathNet ppi817](https://www.mathnet.ru/eng/ppi817)
+- [MathNet ppi1383](https://mathnet.ru/eng/ppi1383)
+- [Cruz–Hajek scan](https://hajek.ece.illinois.edu/Papers/CruzHajek82.pdf)
+- [Molle scan](https://www.cs.ucr.edu/~mart/preprints/molle_ieee_trans_infth82.pdf)
+- [arXiv:1801.00074](https://arxiv.org/pdf/1801.00074)
+- zbMATH API records 0484.94004 and 0603.94004

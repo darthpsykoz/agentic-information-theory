@@ -67,7 +67,7 @@ Random multiple access, collision channel, ternary feedback, collision resolutio
 
 ALOHA~\cite{Abramson70} in its slotted form has throughput $1/e\approx0.368$~\cite{BertsekasGallager92}. Tree algorithms~\cite{Capetanakis79,TsybakovMikhailov78,Massey81} use the feedback to resolve collisions systematically and reach about $0.43$. Gallager's first-come first-served splitting algorithm~\cite{Gallager78} reaches $0.4871$. The refinement of Mosely and Humblet~\cite{MoselyHumblet85}, whose efficiency was recomputed by Verd\'u~\cite{Verdu86}, reaches about $0.48776$. This is the best known achievable rate.
 
-The converse side has a longer history (Table~\ref{tab:prior}). Pippenger~\cite{Pippenger81} proved $\CRA\le0.744$ by an information-theoretic counting argument. Hajek~\cite{Hajek82} and Humblet~\cite{Humblet80} sharpened it to $0.711$ and $0.704$, as reported in~\cite{CruzHajek82}. Molle~\cite{Molle82} introduced the \emph{genie} method: a fictitious helper reveals extra information to the algorithm, so that the genie-aided optimum is an upper bound on the unaided one. His genie labels two busy arrival points in every collision and gives $0.6731$. Cruz and Hajek~\cite{CruzHajek82} used a smaller amount of revealed information. Their genie reveals the locations of up to two packets, and the posterior state consists of known packets, a Poisson region, and Poisson regions conditioned to contain at least two packets. A linear potential with one constant weight per object type then gives $0.6126$. Mikhailov and Tsybakov~\cite{MikhailovTsybakov81} obtained $0.587$, and Zhang and Berger~\cite{ZhangBerger85} reported $0.578$. Tsybakov and Likhanov~\cite{TsybakovLikhanov87} proved
+The converse side has a longer history (Table~\ref{tab:prior}). Pippenger~\cite{Pippenger81} proved $\CRA\le0.744$ by an information-theoretic counting argument. Hajek~\cite{Hajek82} and Humblet~\cite{Humblet80} sharpened it to $0.711$ and $0.704$, as reported in~\cite{CruzHajek82}. Molle~\cite{Molle82} introduced the \emph{genie} method: a fictitious helper reveals extra information to the algorithm, so that the genie-aided optimum is an upper bound on the unaided one. His genie examines the transmitted arrival points in order and publicly labels the first two busy ones, so it already scans and stops at two packets; it reveals their \emph{locations} and gives $0.6731$. Cruz and Hajek~\cite{CruzHajek82} used a smaller amount of revealed information. Their genie reveals the locations of enough transmitted packets to account for a collision (two, together with companion packets that keep every unresolved region conditioned on at least two points), and the posterior state consists of known packets, a Poisson region, and Poisson regions conditioned to contain at least two packets. A linear potential with one constant weight per object type then gives $0.6126$. Mikhailov and Tsybakov~\cite{MikhailovTsybakov81} obtained $0.587$, and Zhang and Berger~\cite{ZhangBerger85} reported $0.5789$. Tsybakov and Likhanov~\cite{TsybakovLikhanov87} proved
 \begin{equation}\label{eq:TL}
 \CRA\le 0.5683,
 \end{equation}
@@ -90,7 +90,7 @@ Year & Source & Value & Type \\
 1982 & Molle~\cite{Molle82}, two-point genie & $0.6731$ & upper bound \\
 1982 & Cruz--Hajek~\cite{CruzHajek82}, location genie & $0.6126$ & upper bound \\
 1981 & Mikhailov--Tsybakov~\cite{MikhailovTsybakov81} & $0.587$ & upper bound \\
-1985 & Zhang--Berger~\cite{ZhangBerger85} & $0.578$ & upper bound (one step disputed in~\cite{TsybakovLikhanov87}) \\
+1985 & Zhang--Berger~\cite{ZhangBerger85} & $0.5789$ & upper bound (one step disputed in~\cite{TsybakovLikhanov87}) \\
 1987 & Tsybakov--Likhanov~\cite{TsybakovLikhanov87} & $0.5683$ & upper bound (best before this paper) \\
 \midrule
 2026 & This paper (Corollary~\ref{cor:main}) & $0.551$ & upper bound \\
@@ -100,13 +100,13 @@ Year & Source & Value & Type \\
 
 \subsection{The Barrier}
 
-A converse must hold for \emph{every} CRA, including algorithms that in a single slot transmit an arbitrary measurable union of pieces of many partially resolved regions together with fresh arrivals, using arrival times, private coins and common coins. The exact posterior law of the packet field after such slots is a high-dimensional, entangled object. Genie arguments make it tractable by revealing more, but the revealed information must not be so rich that the genie-aided system becomes much better than the real one. Molle's and Cruz--Hajek's genies reveal packet \emph{locations}, and their potentials use one constant weight per object type. The values they obtained, $0.6731$ and $0.6126$, are far from~\eqref{eq:TL}.
+A converse must hold for \emph{every} CRA, including algorithms that in a single slot transmit an arbitrary measurable union of pieces of many partially resolved regions together with fresh arrivals, using arrival times, private coins and common coins. The exact posterior law of the packet field after such slots is a high-dimensional, entangled object. Genie arguments make it tractable by revealing more, but the revealed information must not be so rich that the genie-aided system becomes much better than the real one. Molle's and Cruz--Hajek's genies reveal packet \emph{locations}. Molle solves the resulting genie-aided problem exactly, while Cruz and Hajek bound its one-slot drift with a linear potential that has one constant weight per object type. The values they obtained, $0.6731$ and $0.6126$, are far from~\eqref{eq:TL}.
 
 \subsection{Contributions}
 
 We prove $\CRA\le 0.551$ (Corollary~\ref{cor:main}). This improves~\eqref{eq:TL} by $0.0173$ and closes $21.5\%$ of the gap $[0.48776,0.5683]$. The proof has three ingredients.
 \begin{enumerate}
-\item \emph{A count-revealing genie with a stopping rule} (Section~\ref{sec:genie}). In each slot the genie scans the transmitted pieces of the independent components of the current state in a fixed order, with fresh arrivals last. It reveals only packet \emph{counts}, at the coarsest granularity that still determines the feedback, and it stops as soon as two packets have been found. The posterior stays a product over components of four types: a known single packet, a Poisson region conditioned on at least one point, a Poisson region conditioned on at least two points, and fresh Poisson space (Lemma~\ref{lem:closure}).
+\item \emph{A count-revealing genie with a stopping rule} (Section~\ref{sec:genie}). In each slot the genie scans the transmitted pieces of the independent components of the current state in a fixed order, with fresh arrivals last. Like Molle's genie~\cite{Molle82}, it stops as soon as two packets have been found, but it reveals only packet \emph{counts} per component, at the coarsest granularity that still determines the feedback, and never their locations. The posterior stays a product over components of four types: a known single packet, a Poisson region conditioned on at least one point, a Poisson region conditioned on at least two points, and fresh Poisson space (Lemma~\ref{lem:closure}).
 \item \emph{A potential argument that handles arbitrary mixing} (Section~\ref{sec:potential}). The potential is additive over components, with weights $\psi_1(u)$ and $\psi_2(w)$ that depend on the measure of each conditioned region. Within a slot we track the two probabilities that the scan is still running with count $0$ or $1$, and we charge the rest of the slot to a perspective function of these probabilities. Each scan step then becomes a separate one-dimensional inequality, and three single-component conditions imply that the expected number of successes plus the potential grows by at most $c$ per slot, for \emph{every} genie-aided policy (Theorem~\ref{thm:reduction}).
 \item \emph{An explicit certificate} (Section~\ref{sec:certificate}). With $c=0.551$, $\beta=0.465$ and $\psi_i$ given by degree-12 Bernstein polynomials in $e^{-0.35u}$, the three conditions hold on their full unbounded domains. We verify them by rigorous ball arithmetic (Theorem~\ref{thm:certificate}). An independent floating-point interval verifier, written separately, confirms the result.
 \end{enumerate}
@@ -137,7 +137,7 @@ Let $N^{\mathrm a}_T$ be the number of packets that arrived before time $T$, let
 A CRA is \emph{stable} at rate $\lambda$ if $Q_T/T\to0$ in probability as $T\to\infty$. The capacity $\CRA$ is the supremum of the rates $\lambda$ at which some CRA is stable.
 \end{definition}
 
-Definition~\ref{def:stable} is the weakest of the usual notions, so an upper bound on $\CRA$ under it applies to all of them. If the backlog process has a stationary distribution~\cite{Molle82}, then $Q_T$ is tight and $Q_T/T\to0$ in probability. If the mean packet delay is finite~\cite{TsybakovLikhanov87}, even only in the Ces\`aro sense $\limsup_T T^{-1}\E\sum_{k:\tau_k<T}D_k<\infty$, then $\E Q_T=o(T)$ by the argument in the proof of Lemma~\ref{lem:stability}, and the same conclusion holds.
+Definition~\ref{def:stable} is the weakest of the usual notions, so an upper bound on $\CRA$ under it applies to all of them. If the backlog is tight, for instance because it converges in distribution to the stationary law of a positive recurrent backlog chain, as in the stability notion of~\cite{Molle82}, then $Q_T/T\to0$ in probability. If the mean packet delay is finite~\cite{TsybakovLikhanov87}, even only in the Ces\`aro sense $\limsup_T T^{-1}\E\sum_{k:\tau_k<T}D_k<\infty$, then $\E Q_T=o(T)$ by the argument in the proof of Lemma~\ref{lem:stability}, and the same conclusion holds.
 
 \begin{lemma}\label{lem:stability}
 Suppose $c>0$ is such that $\E[J_T]\le cT$ for every CRA, every $\lambda$ and every $T\in\N$. Then $\CRA\le c$. The same holds if stability is defined by finite Ces\`aro mean delay.
@@ -146,7 +146,7 @@ Suppose $c>0$ is such that $\E[J_T]\le cT$ for every CRA, every $\lambda$ and ev
 \begin{IEEEproof}
 Let a CRA be stable at rate $\lambda$. Since $0\le Q_T\le N^{\mathrm a}_T$ and $\E[(N^{\mathrm a}_T/T)^2]=\lambda^2+\lambda/T$ is bounded, the family $\{Q_T/T\}$ is uniformly integrable. Convergence to $0$ in probability therefore implies $\E[Q_T]/T\to0$. Hence $\lambda T-cT\le \E[N^{\mathrm a}_T]-\E[J_T]=\E[Q_T]=o(T)$, which gives $\lambda\le c$.
 
-For the delay version, let $D_k$ be the delay of packet $k$ and fix $M>0$. A packet that arrived before $T-M$ and is still backlogged at time $T$ has $D_k>M$. Hence $Q_T\le M^{-1}\sum_{k:\tau_k<T}D_k+N^{\mathrm a}_T-N^{\mathrm a}_{T-M}$, and if the Ces\`aro mean delay is at most $\bar D$, then $\limsup_T\E[Q_T]/T\le\lambda\bar D/M$. Letting $M\to\infty$ gives $\E[Q_T]=o(T)$, and we conclude as before.
+For the delay version, let $D_k$ be the delay of packet $k$ and fix $M>0$. A packet that arrived before $T-M$ and is still backlogged at time $T$ has $D_k>M$. Hence $Q_T\le M^{-1}\sum_{k:\tau_k<T}D_k+N^{\mathrm a}_T-N^{\mathrm a}_{T-M}$, and if $\limsup_T T^{-1}\E\sum_{k:\tau_k<T}D_k\le\bar D$, then $\limsup_T\E[Q_T]/T\le\bar D/M$. Letting $M\to\infty$ gives $\E[Q_T]=o(T)$, and we conclude as before.
 \end{IEEEproof}
 
 \subsection{The Packet Field as a Marked Poisson Process}
@@ -242,7 +242,7 @@ The right-hand sides are exactly the factors that the update rules assign to $\m
 \end{IEEEproof}
 
 \begin{remark}
-The scan reveals the coarsest information that both determines the feedback and keeps the posterior a product. At count $1$, a $\Gone$-piece reveals only ``$0$ or $\ge1$'', because ``$\ge1$'' already implies a collision. The finer split ``$1$ or $\ge2$'' is kept for $\Gtwo$-pieces, because ``$1$'' at count $0$ leaves the remainder conditioned on at least one point. Without that information the posterior of the remainder would not be of one of the four types. The genie of~\cite{CruzHajek82} reveals \emph{locations} of packets. Ours never reveals a location beyond the cell structure, and it has the additional type $\Gone$.
+The scan reveals the coarsest information that both determines the feedback and keeps the posterior a product. At count $1$, a $\Gone$-piece reveals only ``$0$ or $\ge1$'', because ``$\ge1$'' already implies a collision. The finer split ``$1$ or $\ge2$'' is kept for $\Gtwo$-pieces, because ``$1$'' at count $0$ leaves the remainder conditioned on at least one point. Without that information the posterior of the remainder would not be of one of the four types. The genies of~\cite{Molle82} and~\cite{CruzHajek82} reveal \emph{locations} of packets. Ours never reveals a location beyond the cell structure, and it has the additional type $\Gone$.
 \end{remark}
 
 \section{The Potential Theorem}\label{sec:potential}
@@ -292,7 +292,7 @@ Then for every genie-aided policy and every $t\in\N$,
 where $\Psi_t$ is the potential of the state after slot $t$ and $\Psi_0=0$. Consequently $\E[J_T]\le cT-\E[\Psi_T]\le cT$ for every $T\in\N$, every CRA satisfies the same bound, and $\CRA\le c$.
 \end{theorem}
 
-The direction of the argument deserves a comment. The potential is not a Lyapunov function certifying the stability of one algorithm. It is a sub-solution of the average-reward optimality inequality of the genie-aided control problem. For \emph{every} state and \emph{every} action, the expected reward (successes) plus the change of a nonnegative potential is at most $c$. Summing over time then bounds the reward of every policy. This is the linear-programming dual of the genie-aided throughput maximization, and the work lies in verifying the inequality for arbitrary actions.
+The direction of the argument deserves a comment. The potential is not a Lyapunov function certifying the stability of one algorithm. It is a sub-solution of the average-reward optimality inequality of the genie-aided control problem. For \emph{every} state and \emph{every} action, the expected reward (successes) plus the change of a nonnegative potential is at most $c$. Summing over time then bounds the reward of every policy. This is the linear-programming dual of the genie-aided throughput maximization. The same drift architecture, with a linear potential, underlies the bound of~\cite{CruzHajek82}; here the work lies in verifying the inequality for arbitrary actions with measure-dependent weights.
 
 \subsection{Three Auxiliary Facts}
 
@@ -428,7 +428,7 @@ Combine Theorems~\ref{thm:reduction} and~\ref{thm:certificate}.
 \end{IEEEproof}
 
 \begin{remark}[Margins and robustness]\label{rem:margins}
-The certified box bounds stop as soon as a box is certified negative, so they do not measure the true slack. At points, the slack is smallest in three places. The first is the limit $x\to\infty$ of (F), where $\Sb=\psi_2(\infty)-c=-5.71\times10^{-4}$. The second is thin pieces of large $\Gone$-cells in (G1), around $a\approx0.028$, $b\approx50$, where $\Sb\approx-3.1\times10^{-4}$. The third is small $\Gtwo$-cells transmitted almost in full in (G2), where $\Sb\approx-5.2\times10^{-4}$. The certificate is therefore not an artefact of loose enclosures. Two perturbations make the verification fail at genuine violations of (F): raising $\pi_{2,0}$ by $1000$, which pushes $\psi_2(\infty)$ above $c$, and lowering $c$ to $0.5505$ while keeping $\psi_1(0)=1-c$. For the second perturbation the conditions are also violated at points of (G1) and (G2).
+The certified box bounds stop as soon as a box is certified negative, so they do not measure the true slack. Pointwise floating-point evaluation on fine grids shows that the slack is smallest in three places. The first is fresh slices of measure $x\approx0.11$ in (F), where $\Sb\approx-1.9\times10^{-4}$; in the limit $x\to\infty$ of (F), $\Sb=\psi_2(\infty)-c=-5.71\times10^{-4}$. The second is thin pieces of $\Gone$-cells in (G1), around $a\approx0.0275$ and $b\approx6.1$, where $\Sb\approx-1.6\times10^{-4}$. The third is thin slivers ($d\to0$) of $\Gtwo$-cells with remainder $r\approx10.5$ in (G2), where $\Sb\approx-1.9\times10^{-4}$. These values are not certified; they show that the certificate has small but genuine slack everywhere and is not an artefact of loose enclosures. Two perturbations make the verification fail at genuine violations of (F): raising $\pi_{2,0}$ by $1000$, which pushes $\psi_2(\infty)$ above $c$, and lowering $c$ to $0.5505$ while keeping $\psi_1(0)=1-c$. For the second perturbation the conditions are also violated at points of (G1) and (G2).
 \end{remark}
 
 \begin{remark}[A simpler certificate]\label{rem:simple}
@@ -533,7 +533,7 @@ All quantities are computed with the Arb midpoint-radius ball arithmetic of the 
 \item (G2): the same decomposition in $(w,f)$ and $(d,r)$, with 26\,616, 2\,177 and 400 boxes plus one enclosure for $d\ge20$. The singular-looking ratios are rewritten as $\eta=1/(1+dH(d)/p_1(r))$ and $p_2(r)/p_1(r)=1-\theta(r)$.
 \end{itemize}
 
-The program also checks $0.208046\le\psi_1\le0.454744$, $\psi_2\ge0.453992$ and $\psi_1(0)=1-c$ exactly. It runs in about 30 seconds on a laptop. Random self-tests confirm that the polynomial and difference-quotient enclosures contain exact rational evaluations.
+The program also checks $0.208045\le\psi_1\le0.454745$, $\psi_2\ge0.453991$ (certified bounds rounded outward) and $\psi_1(0)=1-c$ exactly. It runs in about 30 seconds on a laptop. Random self-tests confirm that the polynomial and difference-quotient enclosures contain exact rational evaluations.
 
 \subsection{Second Verifier: Floating-Point Intervals}
 
@@ -541,7 +541,7 @@ A second program was written independently and uses different coordinates and en
 
 \subsection{Reproducibility}
 
-The supplementary verification code contains both verifiers, the negative controls of Remark~\ref{rem:margins}, the simpler certificate of Remark~\ref{rem:simple}, the drift search and Monte Carlo test of Section~\ref{sec:limits}, the linear programs of Remark~\ref{rem:lp} and Table~\ref{tab:leak}, and the recorded outputs. The analytic reduction (Lemmas~\ref{lem:stability}--\ref{lem:G}, Theorem~\ref{thm:reduction} and Proposition~\ref{prop:cell}) is proved in the text and has not been formalized in a proof assistant.
+The supplementary verification code contains both verifiers, the negative controls and the pointwise slack evaluation of Remark~\ref{rem:margins}, the simpler certificate of Remark~\ref{rem:simple}, the drift search and Monte Carlo test of Section~\ref{sec:limits}, the linear programs of Remark~\ref{rem:lp} and Table~\ref{tab:leak}, and the recorded outputs. The analytic reduction (Lemmas~\ref{lem:stability}--\ref{lem:G}, Theorem~\ref{thm:reduction} and Proposition~\ref{prop:cell}) is proved in the text and has not been formalized in a proof assistant.
 
 \section*{Acknowledgment}
 
