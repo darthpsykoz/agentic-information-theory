@@ -30,7 +30,7 @@ tags: [mds-codes, reed-solomon, schur-product, elliptic-codes, finite-geometry, 
 A strict *IEEE Transactions on Information Theory* Associate Editor could argue for rejection or downgrade to a Note on three grounds:
 1. **Reliance on unrefereed 2026 preprints for the headline classification theorems:** While Lemmas~1--4 and Theorems~2, 6, and~7 are now completely unconditional, the $k = 4$ classification (Theorem~3) still depends on Hypothesis~(HR3), the Fan-free length-$(q+1)$ obstruction (Theorem~4) additionally depends on Li--Yuan's quadratic-hull preprint (Hypothesis~(LY)), and the full arbitrary-$k$ classification (Theorem~5) additionally depends on Fan's deep-hole preprint (Hypothesis~(Fan)) and Han--Ren's odd-order restricted sumset preprint (Hypothesis~(HR-Odd)). If any constant or edge case in those unrefereed preprints were later revised, the corresponding conditional thresholds would shift.
 2. **Remaining open gap in the intermediate regime and unrestricted $(q+1)$-arc problem:** The original Segre rigidity question for arbitrary $(q+1)$-arcs over non-prime odd fields remains open because Theorem~4(a) pushes putative counterexamples to $h(C) \ge 2d + 1$ rather than ruling them out completely, and Secant-Avoidance Projection loses one curve point per step so it does not yet eliminate Hypothesis~(Fan) in $(q+7)/2 \le n < (q+2k-1)/2$ when $k \gg \sqrt{q}$. Moreover, in Theorem~7(b), ruling out non-reflexive / strange integral hulls with $p \le \deg(X)$ remains open when the general hyperplane section fails linear general position.
-3. **Pending Lean 4 formalization:** Under the formal-verification gate (§1.6), no theorem is yet backed by a kernel-checked Lean 4 declaration.
+3. **Incomplete Lean 4 formalization:** The quadratic-evaluation clauses listed below have kernel-checked proofs. The full numbered statements still require formal verification under §1.6.
 
 **Why this objection is overcome mathematically (while properly blocking promotion until Lean 4):** Objection~(3) is strictly enforced by holding the manuscript at `editorial_status: major-update`. Mathematically, Objections~(1)--(2) do not diminish the manuscript's Full-Paper depth because (a) every external preprint dependency is now strictly isolated as an explicit named hypothesis in Definition~1 and tagged on every theorem statement (with Theorem~7 now 100% unconditional after moving Chen's genus-$2$ bound to Remark~3), (b) the paper delivers a substantial core of completely unconditional theorems (Secant-Avoidance Projection in arbitrary characteristic, Waterhouse trace correction across both parity branches, Exact-Size Monotone Coupling, uniform all-$k$ sharpness at $(q+5)/2$ with full catalecticant hull proof, and the $h(C) = 2k + 1$ surface/genus-$2$ dichotomy) plus genuinely reusable methods that completely remove the heaviest external dependency (Fan's deep-hole theorem) in three central regimes and lower thresholds by up to $40\times$--$4800\times$, and (c) the remaining gaps are stated candidly in Section~I and Section~VIII.
 
@@ -42,15 +42,15 @@ A strict *IEEE Transactions on Information Theory* Associate Editor could argue 
 | Theorem 1 (Fan-Free $R_{r-1}$ Extension Bound) | Pending Lean 4 (threshold $q \ge 205$, $R_3$ sharpness, and char-$3$ cusp $t_1+t_2+t_3=c$ checked in Python) | `NONE` |
 | Theorem 2 (Maximum Even Elliptic Order $2M(q)$) | Pending Lean 4 (Waterhouse witnesses, $M(q)$ codes over $10$ fields, and $\mathbb{F}_{25}, \mathbb{F}_{49}$ trace lists checked in Python) | `NONE` |
 | Lemma 2 (Exact-Size Monotone Coupling) | Pending Lean 4 (Kaas--Buhrman median inequality exact-rational checked for $1 \le m \le a \le 60$) | `NONE` |
-| Lemma 3 (Complete Intersection Hull at $k = 4$) | Pending Lean 4 | `NONE` |
+| Lemma 3 (Complete Intersection Hull at $k = 4$) | `InfoTheory.PaperProofs.NonGrsMdsSchurClassification.quadric_dimension_two` proves $\dim I_2(C)=2$ using `quadraticEvaluation_range_eq_schurSquare`. | `WEAKER` (dimension clause only, no common-factor or complete-intersection conclusions) |
 | Lemma 4 (Singular Genus-$1$ Normalization Lift) | Pending Lean 4 | `NONE` |
 | Theorem 3 (Fan-Free $k = 4$ Classification, $q \ge 205$) | Pending Lean 4 (inequalities checked in `verify_audit_and_extensions.py`) | `NONE` |
 | Proposition 1 (Small-Field Elliptic Maximum, $q \ge 289$) | Pending Lean 4 | `NONE` |
 | Theorem 4 (Fan-Free Length-$(q+1)$ & $M(q)$ Bound) | Pending Lean 4 (all $N$ in Hasse intervals $305 \le q \le 1001$ exhaustively checked in Pass 2) | `NONE` |
 | Proposition 2 (Smooth Elliptic Inverse-Sum, $q \ge 3415$) | Pending Lean 4 (all even $N$ in Hasse intervals $3415 \le q \le 6001$ exhaustively checked in Pass 2) | `NONE` |
 | Theorem 5 (General-$k$ Classification, $q \ge 24583$) | Pending Lean 4 (Fan threshold $q \ge 24583$ checked in `verify_audit_and_extensions.py`) | `NONE` |
-| Theorem 6 (Uniform Sharpness at Every $k \ge 4$) | Pending Lean 4 (exhaustive MDS & $h=2k$ checked for $k=4,5,6$ over primes and non-prime $\mathbb{F}_{25}, \mathbb{F}_{27}$ in Pass 2) | `NONE` |
-| Theorem 7 (Dichotomy at $h(C) = 2k + 1$) | Pending Lean 4 (Glynn $[10,5,6]_9$, shortened $[9,4,6]_9$, $Q^+(3,p)$ codes, and $q \ge 37$ Weil bound checked in Python) | `NONE` |
+| Theorem 6 (Uniform Sharpness at Every $k \ge 4$) | `InfoTheory.PaperProofs.NonGrsMdsSchurClassification.quadraticHull_sample_curve_and_chord` and `quadraticEvaluation_rank_sample_curve_and_chord` prove the point-set hull and $h=2k$ for the normalized curve-plus-chord sample, with $d=k-1$. `generatedCode_ne_of_schur_rank` proves the Schur-rank obstruction for rational-normal-curve evaluation codes. | `WEAKER` (sample algebra in the endpoint-chord coordinates, pending the finite-field construction, MDS proof, coordinate transport and scheme-theoretic hull) |
+| Theorem 7 (Dichotomy at $h(C) = 2k + 1$) | `InfoTheory.PaperProofs.NonGrsMdsSchurClassification.quadric_dimension_one` and `quadraticHull_single_quadric` prove the unique-quadric clause of part (a), on vector representatives. | `WEAKER` (the finite-field examples and parts (b)–(c) still await Lean proofs) |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -105,7 +105,7 @@ Conducted a full line-by-line mathematical, positive-characteristic, numerical, 
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking (Formal verification):** Lean 4 formalization of the unconditional theorems has not yet been performed (`Paper-to-Lean` map is `NONE`).
+- **Blocking (Formal verification):** The paper-to-Lean map records partial verification of Lemma 3 and Theorems 6–7. Full numbered statements still need kernel-checked proofs.
 - **Non-blocking (External preprint line-audit):** While abstracts, arXiv IDs, and theorem statements of the five 2026 preprints were verified against arXiv metadata (and verbatim for `arXiv:2605.29439`, `arXiv:2610.14496`, `arXiv:2610.39364`), a direct line-by-line check of the exact printed theorem/lemma numbers inside the full PDFs of `arXiv:2610.31460v4` and `arXiv:2612.14978` should be logged prior to any future validation.
 
 ## Concrete Next Steps
