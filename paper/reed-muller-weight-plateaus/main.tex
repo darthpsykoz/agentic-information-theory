@@ -1,0 +1,1443 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Weight Distribution Plateaus, Exact-vs.-Cumulative Phase Drops, and List-Size Exponents of Binary Reed-Muller Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Reed-Muller codes, weight distribution, list decoding, doubly transitive codes, nonclassical polynomials, sharp thresholds}
+}
+
+% IEEEtran native theorem environments (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\RM}{\operatorname{RM}}
+\newcommand{\BEC}{\operatorname{BEC}}
+\newcommand{\AGL}{\operatorname{AGL}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\qbinom}[2]{\begin{bmatrix}#1\\#2\end{bmatrix}_{2}}
+
+\title{Weight Distribution Plateaus, Exact-vs.-Cumulative Phase Drops, and List-Size Exponents of Binary Reed--Muller Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent agents, with
+exact rational and finite-code computational checks of the finite mechanisms; formal Lean~4
+verification is in progress.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/reed-muller-weight-plateaus.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Weight Plateaus and Exponents of Reed--Muller Codes}{Weight Plateaus and Exponents of Reed--Muller Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Determining the asymptotic weight distribution and list-decoding sizes of binary Reed--Muller
+codes $\mathrm{RM}(r,m)$ of block length $N=2^m$ is a central problem in coding theory and
+Boolean function analysis. We establish exact leading-order asymptotics across both the
+constant-rate and fixed-degree regimes. In the constant-rate regime $k(r_m,m)/N \to R \in (0,1)$,
+we derive a self-contained polynomial bit-erasure decay bound from Talagrand's variance inequality
+and the EXIT area theorem, proving that the maximum Hamming-ball list size of any doubly transitive
+binary linear code sequence has normalized exponent at most $b(R)=-\log_2(2^{1-R}-1)$ across all
+radii satisfying $\log_2(N_m/w_m)=o(\log_2 N_m)$. For Reed--Muller codes, MacWilliams positivity,
+prefix-subcube interpolation, and $2$-adic weight gadgets match this bound, proving that the
+piecewise-concave majorant $F_R(x)$ is exact for cumulative, list-size, and admissible individual
+weight exponents throughout $(0,1/2]$ and unifying the linear exponent $(b(R)+o(1))w_m$ down to
+$\log_2(N/w_m)=o(\sqrt{m})$. In the fixed-degree regime $r=d\ge 3$, we introduce a nonclassical
+regularity reduction with digit-cost carry isolation to finite weighted Boolean templates and
+their translation-stabilizer codimension. This determines the exact cumulative leading constant
+across the entire range $[2^{-d},1/2]$, yields the level-$(d-1)$ exact-weight formula
+$t_d(x)\binom{m}{d-1}+O_{d,x}(m^{d-2})$ via bias doubling, and constructs at every degree $d\ge 3$
+and every plateau height an explicit attainable weight where the exact count drops strictly below
+the cumulative plateau, starting on nine bits at $x_3=37/128$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Binary Reed--Muller codes, doubly transitive linear codes, EXIT area theorem, list decoding,
+nonclassical polynomials, sharp thresholds, weight distribution.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{B}{inary} Reed--Muller codes $\RM(r,m) \subseteq \F_2^N$ ($N=2^m$), introduced by
+Muller~\cite{Muller54} and Reed~\cite{Reed54}, are the evaluation codes of $m$-variate Boolean
+polynomials of total degree at most $r$~\cite{MacWilliamsSloane77}. Beyond their classical role in
+algebraic coding theory, their weight distribution governs maximum-likelihood and list-decoding
+performance, drives recent proofs that Reed--Muller codes achieve Shannon capacity on binary
+erasure and binary memoryless symmetric channels~\cite{KudekarEtAl17,SberloShpilka20,ReevesPfister24,AbbeSandon23},
+and encodes fundamental structural questions about low-degree Boolean functions in property testing
+and higher-order Fourier analysis~\cite{BKSSZ10,KLP12,BhowmickLovett18,ASSY23}.
+
+Despite seven decades of study, the exact weight enumerator $A_w(r,m)$ is known in closed form only
+for $r \le 2$ (via Dickson's classification of quadratic forms~\cite{SloaneBerlekamp70}) and for
+low weights $w < 2.5\,d_{\min}$~\cite{KasamiTokura70,KasamiTokuraAzumi76}. At higher degrees, two
+complementary asymptotic regimes govern the theory:
+\begin{enumerate}
+\item \emph{Constant rate} ($k(r_m,m)/N \to R \in (0,1)$, where $r_m = m/2 + O(\sqrt{m})$):
+Unlike typical random binary linear codes, whose normalized weight exponent is
+$\max\{h(x)+R-1,0\}$, Reed--Muller codes possess exponentially many low-weight codewords whenever
+$h(x) < 1-R$. A well-known construction of Kaufman, Lovett, and Porat~\cite{KLP12} (summarized in
+Abbe, Sberlo, Shpilka, and Ye~\cite{ASSY23}) yields a linear lower bound of slope $2R$ at
+dyadic fractions $x=2^{-\ell}$. On the upper-bound side, Samorodnitsky~\cite[Prop.~1.4]{Samorodnitsky20}
+(see also H\k{a}z\l{}a, Samorodnitsky, and Sberlo~\cite{HazlaSamorodnitskySberlo21},
+\cite{ASSY23}, and Abawonse, H\k{a}z\l{}a, and O'Donnell~\cite[Thm.~4]{AbawonseHazlaODonnell25})
+proved that doubly transitive binary linear codes of rate $R$ satisfy
+$N^{-1}\log_2 A_{\le \lfloor xN\rfloor} \le F_R(x) + o(1)$, where
+\begin{equation}\label{eq:F-def}
+  F_R(x) :=
+  \begin{cases}
+    b(R)\,x, & 0 \le x \le a(R),\\
+    h(x) + R - 1, & a(R) < x \le 1/2,
+  \end{cases}
+\end{equation}
+with $a(R) := 1 - 2^{R-1}$, $b(R) := -\log_2(2^{1-R}-1) > 2R$, and $F_R(1-x)=F_R(x)$. Whether
+$F_R(x)$ is asymptotically tight on $(0,a(R)]$, whether it governs individual weights and
+arbitrary Hamming-ball list sizes, and whether the linear branch $b(R)w_m$ persists when
+$w_m = o(N)$ remained open.
+\item \emph{Fixed degree} ($r = d \ge 3$ fixed, $m \to \infty$): Here $|\RM(d,m)| = 2^{\binom{m}{d} + O(m^{d-1})}$,
+and Kaufman, Lovett, and Porat~\cite{KLP12} proved the landmark asymptotic estimate
+\begin{equation}\label{eq:klp-order}
+  \log_2 A_{\le \lfloor xN\rfloor}(d,m)
+  = \Theta_d\!\left(m^{d-\ell}\log_2\frac{1}{1-2^\ell x}\right)
+\end{equation}
+for $x \in [2^{-\ell-1},2^{-\ell})$ ($1 \le \ell \le d-1$), matching up to multiplicative constants
+depending on $d$. However, neither the exact leading binomial coefficient as a function of $x$
+nor the behavior of \emph{individual} exact weights $A_{xN}(d,m)$ inside the medium-weight range
+$[2^{1-d},1/2)$ was determined.
+\end{enumerate}
+
+\subsection{Positioning Against Prior Art and Technical Barriers}
+Table~\ref{tab:prior-art} summarizes the strongest published results in both regimes alongside the
+theorems established in this paper. Four specific technical barriers prevented earlier methods from
+reaching these sharp characterizations:
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison of Prior Art and Present Results for Binary Reed--Muller Codes $\mathrm{RM}(r,m)$ ($N=2^m$)}
+\label{tab:prior-art}
+\footnotesize
+\begin{tabular}{@{}p{2.7cm}p{4.4cm}p{4.4cm}p{3.2cm}@{}}
+\toprule
+Regime / Quantity & Strongest Prior Result & Present Paper & Improvement / Sharpness \\
+\midrule
+Const.\ rate $R$, list size at $w_m = o(N)$ &
+$N^{-1}\log_2 A_j \le F_R(j/N)+o(1)$ for doubly transitive codes~\cite{Samorodnitsky20,ASSY23} (vacuous when $w_m=o(N)$) &
+Thm.~\ref{thm:dt-upper}: $\limsup w_m^{-1}\log_2 \max_y |C_m \cap B(y,w_m)| \le b(R)$ for all $\log_2(N_m/w_m)=o(\log_2 N_m)$ &
+Self-contained polynomial BEC decay ($P_b \le N^{-\delta}$); holds down to $w_m = N_m^{1-o(1)}$ \\
+\addlinespace[3pt]
+Const.\ rate $R$, exact RM exponent ($x \in (0,1/2]$ and shrinking $w_m$) &
+Upper bound $F_R(x)$~\cite{Samorodnitsky20,ASSY23}; lower bound slope $2R < b(R)$ at $x=2^{-\ell}$~\cite{KLP12,ASSY23} &
+Thm.~\ref{thm:rm-const-rate}: exact limit $F_R(x)$ on $(0,1/2]$ and $(b(R)+o(1))w_m$ for $w_m \le a(R)N$, $\log_2(N/w_m)=o(\sqrt{m})$; $[b(R_c),b(R)]$ at $c\sqrt{m}$ &
+Closes $2R$ vs.\ $b(R)$ gap completely; exact on Ax--McEliece lattice; unified down to $o(\sqrt{m})$ \\
+\addlinespace[3pt]
+Fixed degree $d \ge 3$, cumulative $\log_2 A_{\le \lfloor xN\rfloor}(d,m)$ &
+Order $\Theta_d(m^{d-\ell}\log_2\frac{1}{1-2^\ell x})$~\cite{KLP12}; exact classification for $x < 2.5\cdot 2^{-d}$~\cite{KasamiTokura70,KasamiTokuraAzumi76} &
+Thm.~\ref{thm:fixed-cum}: $e\binom{m}{d-\ell} + O_{d,x}(m^{d-\ell-1})$ on $[2^{1-d},1/2)$ (uniform on compact plateau subsets), $(d-2+2e)m + O_{d,e}(1)$ on $[2^{-d},2^{1-d})$ &
+Exact integer leading constant across entire range $[2^{-d},1/2]$; sharpens~\cite{KLP12} to $1+O(1/m)$ \\
+\addlinespace[3pt]
+Fixed degree $d \ge 3$, individual $\log_2 A_{xN}(d,m)$ &
+Known only for $d \le 2$~\cite{SloaneBerlekamp70}, $x < 2.5\cdot 2^{-d}$~\cite{KasamiTokura70,KasamiTokuraAzumi76}, or step endpoints &
+Thms.~\ref{thm:templates}--\ref{thm:phase-drop}: general template formula $e_*\binom{m}{s_*}+O(m^{s_*-1})$; level-$(d-1)$ bias doubling $t_d(x)\binom{m}{d-1}$; phase drops for all $d\ge 3$ &
+First exact leading-order characterization of individual weights; reveals full power-of-$m$ phase drop at all $d\ge 3$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{enumerate}
+\item \emph{Sublinear-weight breakdown of $o(N)$ erasure bounds:} In the constant-rate upper bound
+$\log_2 Z_0(2^\lambda-1) \le H(X \mid Y_{\BEC(\lambda)}) \le N P_b(\lambda)$, merely knowing
+$P_b(\lambda)=o(1)$ yields an additive $o(N)$ error that overwhelms $w_m$ whenever $w_m=o(N)$.
+Overcoming this requires a quantitative polynomial decay $P_b(\lambda) \le N^{-\delta}$ valid for
+arbitrary doubly transitive linear code sequences with converging rates $R_m \to R$.
+\item \emph{Flatness of the linear branch and $2$-adic parity obstructions:} On $(0,a(R)]$, the
+tilted partition function $t \mapsto F_R(t) + t\log_2 z_0$ is flat rather than strictly peaked, so
+MacWilliams positivity cannot directly localize codewords below $a(R)$. Moreover, naively placing
+independent codewords in prefix blocks forces weight divisibility by $4$ even when $2r_m \ge m$
+permits weights congruent to $2 \pmod 4$.
+\item \emph{Carries in nonclassical polynomial factors:} For fixed $d \ge 3$, higher-order Fourier
+regularity~\cite{BFHHL13,BhowmickLovett18} represents a degree-$\le d$ Boolean polynomial as a
+function of boundedly many nonclassical polynomials $P_i : \F_2^m \to \T$. Treating the binary
+digits of $P_i$ as ordinary Boolean polynomials fails because modular carries across bit positions
+can raise classical degree above $d$.
+\item \emph{Plateau masking of individual weights:} On each constant-exponent plateau
+$x \in [2^{-\ell}(1-2^{-e}), 2^{-\ell}(1-2^{-(e+1)}))$, the cumulative log count is flat at
+$e\binom{m}{d-\ell} + O(m^{d-\ell-1})$, so subtracting cumulative counts yields no information
+about individual weights $A_{xN}(d,m)$ inside the plateau.
+\end{enumerate}
+
+\subsection{Main Contributions}
+We overcome these four barriers via two complementary analytical frameworks:
+\begin{itemize}
+\item \emph{Doubly transitive sublinear list bounds and constant-rate tightness (Section~\ref{sec:const-rate}):}
+Combining Talagrand's variance inequality~\cite{Talagrand94}, Russo's formula~\cite{Russo81}, and
+the EXIT area theorem~\cite{MeassonMontanariUrbanke08,KudekarEtAl17}, we give a self-contained
+proof that every doubly transitive binary linear code sequence with rate $R_m \to R \in (0,1)$
+satisfies $P_b^{(m)}(\lambda) \le N_m^{-\delta}$ for every fixed $\lambda < 1-R$
+(Lemma~\ref{lem:poly-decay}). Coupled with the binary $q=2$ noisy-function inequality
+\cite{Samorodnitsky20,HazlaSamorodnitskySberlo21,ASSY23,AbawonseHazlaODonnell25}, this yields
+$\limsup w_m^{-1}\log_2 \max_y |C_m \cap B(y,w_m)| \le b(R)$ across the entire range
+$\log_2(N_m/w_m) = o(\log_2 N_m)$, as well as uniform spectrum bounds without assuming $\mathbf{1} \in C_m$
+(Theorem~\ref{thm:dt-upper}). For Reed--Muller codes, we prove matching lower bounds via
+MacWilliams positivity on $(a(R),1/2)$, prefix-subcube interpolation on $(0,a(R)]$, and disjoint
+$2$-adic valuation gadgets (including a two-cylinder bit-$1$ gadget) on the exact Ax--McEliece
+divisibility lattice, unifying the exact linear exponent $(b(R)+o(1))w_m$ across all
+$1 \le w_m \le a(R)N$ with $\log_2(N/w_m)=o(\sqrt{m})$ and bracketing the critical scale
+$\log_2(N/w_m) \sim c\sqrt{m}$ in $[b(R_c),b(R)]$ (Theorem~\ref{thm:rm-const-rate}).
+
+\item \emph{Weighted Boolean templates and exact fixed-degree cumulative constants (Section~\ref{sec:fixed-deg}):}
+We resolve the carry obstruction by separating two roles of nonclassical polynomial factors: a
+disjoint-variable carry-free lift together with degree preservation~\cite{BFHHL13,BhowmickLovett18}
+proves that the outside Boolean template $H$ obeys a strict weighted-degree bound, while an exact
+modular carry identity isolates all carries into strictly cheaper polynomial sums costing
+$O(m^{s-1})$ bits. Together with a translation-stabilizer substitution and a non-circular
+finiteness bootstrap, this yields an exact leading-order characterization
+$\log_2 A_{\mathcal{I}}(d,m) = e_*\binom{m}{s_*} + O_{d,x}(m^{s_*-1})$ for both cumulative
+($\mathcal{I}=[0,x]$) and exact-weight ($\mathcal{I}=\{x\}$) counts (Theorem~\ref{thm:templates}).
+Evaluating this extremal problem on $[2^{1-d},1/2)$ and closing $[2^{-d},2^{1-d})$ directly via
+the Kasami--Tokura~\cite{KasamiTokura70} and Sloane--Berlekamp~\cite{SloaneBerlekamp70}
+classifications (without regularity) determines the exact cumulative leading constant on the entire
+interval $[2^{-d},1/2]$, uniformly on compact subintervals of every plateau
+(Theorem~\ref{thm:fixed-cum}).
+
+\item \emph{All-degree exact-weight bias doubling and phase drops (Section~\ref{sec:phase-drop}):}
+Because $2(d-1) > d$ for \emph{every} $d \ge 3$, every cost-$(d-1)$ template is automatically
+affine-linear in its expensive variables with affine coefficients. This generalizes bias-doubling
+to all degrees $d \ge 3$: for every $d$-attainable $x \in (0,1/2)$ with signed bias $\beta=1-2x$,
+$\log_2 A_{xN}(d,m) = t_d(x)\binom{m}{d-1} + O_{d,x}(m^{d-2})$ where
+$t_d(x) = \max\{i \ge 0 : 2^i\beta \in B_d\}$, yielding an exact if-and-only-if matching criterion
+for all cubics via Kasami--Tokura (Theorem~\ref{thm:bias-doubling}). Finally, a modulo-$M^2$
+arithmetic obstruction ($M=2^{d-1}$) against the Kasami--Tokura window proves that at every degree
+$d \ge 3$ and every plateau height $r \ge 0$, there exist explicit attainable weights where the
+exact count drops strictly below the cumulative plateau---including a full power-of-$m$ collapse
+from $\binom{m}{d-1}$ to $O_d(m^{d-2})$ starting on nine bits at $x_3 = 37/128$
+(Theorem~\ref{thm:phase-drop}).
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation and records the published results used in our
+proofs. Section~\ref{sec:const-rate} develops the constant-rate and doubly transitive theory
+(Lemma~\ref{lem:poly-decay} and Theorems~\ref{thm:dt-upper}--\ref{thm:rm-const-rate}).
+Section~\ref{sec:fixed-deg} proves the weighted-template reduction (Theorem~\ref{thm:templates})
+and determines the complete fixed-degree cumulative leading constants (Theorem~\ref{thm:fixed-cum}).
+Section~\ref{sec:phase-drop} establishes the all-degree level-$(d-1)$ exact-weight formula and
+matching criterion (Theorem~\ref{thm:bias-doubling}) together with the all-degree phase-drop
+constructions (Theorem~\ref{thm:phase-drop}). Section~\ref{sec:conclusion} summarizes exact
+numerical sanity checks, tabulates representative constants and witnesses, and highlights open
+questions. Routine gadget accounting for Theorem~\ref{thm:rm-const-rate}(2) and Gaussian-binomial
+counting for Theorem~\ref{thm:fixed-cum}(2) are deferred to Appendices~\ref{app:exact-const-rate}
+and~\ref{app:kt-count}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+All logarithms are binary ($\log := \log_2$) unless written $\ln$ for the natural logarithm. For a
+vector $v \in \F_2^N$, $|v|$ denotes its Hamming weight, $\supp(v) := \{i : v_i = 1\}$ its support,
+and $B(y,w) := \{u \in \F_2^N : |u+y| \le w\}$ the Hamming ball of radius $w$ around $y$.
+
+\subsection{Binary Reed--Muller Codes and Partition Functions}
+For integers $0 \le r \le m$, let $N := 2^m$. The $r$-th order binary Reed--Muller code $\RM(r,m)$
+consists of the evaluation vectors $(f(x))_{x \in \F_2^m}$ of all $m$-variate multilinear
+polynomials $f \in \F_2[x_1,\dots,x_m]$ of total degree at most $r$. It is a binary linear code of
+dimension $k(r,m) = \sum_{i=0}^{r} \binom{m}{i}$ and minimum distance $d_{\min}(r,m) = 2^{m-r}$,
+whose dual is $\RM(r,m)^\perp = \RM(m-r-1,m)$ for $0 \le r \le m-1$~\cite{MacWilliamsSloane77}.
+Invertible affine maps on $\F_2^m$ preserve polynomial degree, so the permutation automorphism
+group of $\RM(r,m)$ contains $\AGL(m,2)$, which acts doubly transitively on $\F_2^m$.
+
+For any binary linear code $C \subseteq \F_2^N$, let $A_w(C) := |\{c \in C : |c| = w\}|$ and
+$A_{\le w}(C) := \sum_{j=0}^{w} A_j(C)$; for $C = \RM(r,m)$ we write $A_w(r,m)$ and
+$A_{\le w}(r,m)$. For $y \in \F_2^N$ and $z > 0$, define the translated partition function
+\begin{equation}\label{eq:Z-def}
+  Z_y(C; z) := \sum_{c \in C} z^{|c+y|}, \qquad Z_0(C; z) = \sum_{j=0}^{N} A_j(C)\, z^j.
+\end{equation}
+Character orthogonality on $\F_2^N$ yields the MacWilliams identity~\cite{MacWilliamsSloane77}:
+for every $y \in \F_2^N$ and $z \in \R$,
+\begin{equation}\label{eq:macwilliams}
+  Z_y(C; z) = 2^{\dim(C) - N} (1+z)^N \sum_{v \in C^\perp} (-1)^{v \cdot y}
+  \left(\frac{1-z}{1+z}\right)^{|v|}.
+\end{equation}
+In particular, whenever $0 < z \le 1$, every term in the dual sum at $y=0$ is nonnegative and
+$v=0$ contributes $1$, giving
+\begin{equation}\label{eq:macwilliams-pos}
+  Z_y(C; z) \le Z_0(C; z) \qquad \text{and} \qquad Z_0(C; z) \ge 2^{\dim(C)-N}(1+z)^N.
+\end{equation}
+When $z > 1$, setting $u := (z-1)/(z+1) \in (0,1)$ in \eqref{eq:macwilliams} at $y=0$ and taking
+absolute values in the dual sum gives
+\begin{equation}\label{eq:macwilliams-large-z}
+  Z_0(C; z) \le 2^{\dim(C) - N} (1+z)^N Z_0\!\left(C^\perp; \frac{z-1}{z+1}\right).
+\end{equation}
+For every $1 \le r \le m$, the Ax--McEliece divisibility theorem~\cite{Ax64,McEliece72} asserts
+that $D(r,m) := 2^{\lceil m/r \rceil - 1}$ divides $|c|$ for every $c \in \RM(r,m)$ (a four-line
+self-contained verification is included in Appendix~\ref{app:exact-const-rate}).
+
+Let $h(x) := -x\log x - (1-x)\log(1-x)$ ($x \in [0,1]$, with $0\log 0 := 0$) be the binary entropy
+function, and let $\Phi(t) := (2\pi)^{-1/2}\int_{-\infty}^{t} e^{-u^2/2}\,du$ be the standard
+normal cumulative distribution function. For $R \in (0,1)$, recall $a(R) = 1 - 2^{R-1} \in (0,1/2)$,
+$b(R) = -\log(2^{1-R}-1) > 0$, $z_0(R) := 2^{1-R}-1 \in (0,1)$, and $F_R(x)$ from \eqref{eq:F-def},
+extended symmetrically to $[0,1]$ by $F_R(1-x)=F_R(x)$. Direct differentiation verifies $C^1$
+tangency at $a(R)$:
+\[
+  h'(a(R)) = \log\frac{1-a(R)}{a(R)} = \log\frac{2^{R-1}}{1-2^{R-1}} = -\log(2^{1-R}-1) = b(R),
+\]
+and
+\begin{align*}
+  h(a(R)) + R - 1
+  &= -a(R)\log(1-2^{R-1}) + \bigl(1-2^{R-1}\bigr)(R-1) \\
+  &= a(R)\bigl(-\log(2^{1-R}-1)\bigr)
+  = a(R)\,b(R).
+\end{align*}
+Hence $F_R$ is continuous, concave, and $C^1$ on $(0,1)$, strictly increasing on $[0,1/2]$, and
+strictly larger than $\max\{h(x)+R-1,0\}$ precisely on $(0,a(R))$.
+
+\subsection{Boolean Biases and Nonclassical Polynomials}
+For a Boolean function $f : \F_2^n \to \F_2$, its relative Hamming weight is
+$\wt_{\mathrm{rel}}(f) := 2^{-n}|\{x \in \F_2^n : f(x)=1\}|$ and its signed bias is
+\begin{equation}\label{eq:bias-def}
+  \bias(f) := \Exp_{x \sim \mathrm{Unif}(\F_2^n)}\bigl[(-1)^{f(x)}\bigr] = 1 - 2\wt_{\mathrm{rel}}(f).
+\end{equation}
+We say a real number $x \in [0,1]$ is \emph{$d$-attainable} if there exist $m_0 \ge 1$ and
+$f \in \RM(d,m_0)$ with $\wt_{\mathrm{rel}}(f) = x$ (equivalently, $xN$ is attained in $\RM(d,m)$
+for all $m \ge m_0$ by ignoring unused coordinates). Let
+\[
+  B_d := \bigl\{\bias(G) : G \in \RM(d,n) \text{ for some } n \ge 0\bigr\} \subseteq [-1,1]
+\]
+denote the set of all signed biases of Boolean polynomials of degree at most $d$ on finitely many
+bits (with $n=0$ contributing $\pm 1$).
+
+Let $\T := \R/\Z$. For $P : \F_2^m \to \T$ and $h \in \F_2^m$, the additive directional derivative
+is $(\Delta_h P)(x) := P(x+h) - P(x) \in \T$. A function $P : \F_2^m \to \T$ is a
+\emph{nonclassical polynomial of degree at most $D$} if
+$\Delta_{h_1}\cdots \Delta_{h_{D+1}} P \equiv 0$ for all $h_1,\dots,h_{D+1} \in \F_2^m$~\cite{TaoZiegler12}.
+Every such $P$ takes values in $\alpha + 2^{-(k+1)}\Z/\Z$ for some shift $\alpha \in \T$ and
+minimal integer \emph{depth} $k \in \{0,\dots,D-1\}$ (with $k=0$ corresponding to classical
+polynomials $f/2 \bmod 1$); specifically, $P$ admits the normal form~\cite[Lemma~1.7]{TaoZiegler12}
+(see also~\cite{BhowmickLovett18}):
+\begin{equation}\label{eq:nonclassical-nf}
+  P(x) \equiv \alpha + \sum_{h=0}^{k} 2^{-(h+1)} S_h(x) \pmod{1},
+\end{equation}
+where each $S_h(x) = \sum_{1 \le |S| \le D-h} c_{h,S}\prod_{a \in S} x_a$ is an integer-valued sum
+of squarefree monomials with coefficients $c_{h,S} \in \{0,1\}$.
+
+\subsection{External Published Inputs}
+To keep dependencies completely transparent, we record the four published theorems invoked as
+black-box inputs in our proofs:
+\begin{enumerate}
+\item \emph{Binary $q=2$ noisy-function / erasure-entropy inequality}~\cite{Samorodnitsky20,HazlaSamorodnitskySberlo21,ASSY23,AbawonseHazlaODonnell25}:
+For every binary linear code $C \subseteq \F_2^N$ and every $\lambda \in [0,1]$,
+\begin{equation}\label{eq:q2-ineq}
+  \log Z_0(C; 2^\lambda - 1) \le H(X \mid Y),
+\end{equation}
+where $X$ is uniform on $C$ and $Y$ is the output of $\BEC(\lambda)$ with input $X$
+(see~\cite[Prop.~1.3]{Samorodnitsky20}, \cite{ASSY23}, and~\cite[Thm.~4]{AbawonseHazlaODonnell25}).
+\item \emph{Talagrand's variance inequality~\cite[Thm.~1.5]{Talagrand94}, Russo's formula~\cite{Russo81},
+and the EXIT area theorem~\cite{MeassonMontanariUrbanke08,KudekarEtAl17}:}
+There exists an absolute constant $K > 0$ such that for every $p \in (0,1)$ and every function
+$f : \{0,1\}^M \to \R$ under the $p$-biased product measure $\mu_p$, with
+$\Delta_j f(x) := f(x) - \Exp_{x_j}[f(x)]$,
+\begin{equation}\label{eq:talagrand}
+  \Var_{\mu_p}(f) \le K \ln\!\left(\frac{2}{p(1-p)}\right)
+  \sum_{j=1}^{M} \frac{\|\Delta_j f\|_2^2}{\ln\bigl(e\|\Delta_j f\|_2/\|\Delta_j f\|_1\bigr)},
+\end{equation}
+with the convention that summands with $\Delta_j f \equiv 0$ vanish. For a monotone Boolean
+function $f : \{0,1\}^M \to \{0,1\}$, Russo's formula states
+$\frac{d}{dp}\mu_p(f) = \sum_{j=1}^{M} I_p^{(j)}(f)$, where
+$I_p^{(j)}(f) := \mu_p\bigl(f(x^{(j\to 1)}) \ne f(x^{(j\to 0)})\bigr)$. For any binary linear code
+$C \subseteq \F_2^N$ of rate $R_C = \dim(C)/N$, the average extrinsic bit-MAP EXIT function
+$\bar{h}(p) := N^{-1}\sum_{i=1}^{N} H(X_i \mid Y_{\sim i})$ on $\BEC(p)$ satisfies the EXIT area
+theorem $\int_0^1 \bar{h}(p)\,dp = R_C$.
+\item \emph{Nonclassical polynomial regularity, atom equidistribution, and degree preservation}~\cite{BFHHL13,BhowmickLovett18}:
+For every integer $d \ge 1$, every nondecreasing growth function $r : \Z_{\ge 1} \to \Z_{\ge 1}$,
+and every tolerance function $\tau : \Z_{\ge 1} \to (0,1)$, there exists a bound
+$C_0 = C_0(d, r, \tau) \in \Z_{\ge 1}$ such that every nonclassical polynomial
+$P : \F_2^m \to \T$ of degree at most $d$ is measurable with respect to a polynomial factor
+$\mathcal{B} = (P_1,\dots,P_C)$ of complexity $C \le C_0$, degrees $1 \le D_i \le d$, depths
+$0 \le k_i < D_i$, and rank at least $r(C)$, enjoying two properties for sufficiently large $r$:
+\begin{itemize}
+\item \emph{Atom equidistribution:} Shifting each $P_i$ by a constant so that
+$P_i(\F_2^m) \subseteq 2^{-(k_i+1)}\Z/\Z$, every atom $\{x : (P_1(x),\dots,P_C(x)) = b\}$
+($b \in \prod_{i=1}^C 2^{-(k_i+1)}\Z/\Z$) has density in $[|\mathcal{B}|^{-1}-\tau(C), |\mathcal{B}|^{-1}+\tau(C)]$,
+where $|\mathcal{B}| = \prod_{i=1}^C 2^{k_i+1}$.
+\item \emph{Degree preservation:} Writing $P = \Gamma(P_1,\dots,P_C)$ (after the constant shifts
+above), for every tuple of nonclassical polynomials $(Q_1,\dots,Q_C)$ on $\F_2^m$ with
+$\deg(Q_i) \le D_i$, $\operatorname{depth}(Q_i) \le k_i$, and
+$Q_i(\F_2^m) \subseteq 2^{-(k_i+1)}\Z/\Z$, the composition $\Gamma(Q_1,\dots,Q_C)$ has
+nonclassical degree at most $d$ (see~\cite[Thm.~4.1]{BFHHL13} and~\cite{BhowmickLovett18}).
+\end{itemize}
+\item \emph{Low-weight classifications for Reed--Muller codes}~\cite{SloaneBerlekamp70,KasamiTokura70}:
+Every nonzero codeword $f \in \RM(d,m)$ ($d \ge 2$) of relative weight strictly less than
+$2^{1-d} = 2d_{\min}/N$ has relative weight $2^{1-d}(1-2^{-\mu})$ for some integer $\mu \ge 1$, and
+is affine-equivalent to either:
+\begin{itemize}
+\item \emph{Type~1} ($\mu \ge 1$, $2\mu \le m-d+2$): $f = \mathbf{1}_A \cdot q$, where
+$A \subseteq \F_2^m$ is an affine subspace of codimension $d-2$ and $q$ is a quadratic polynomial
+on $A$ of alternating-form rank $2\mu$ and relative weight $\frac{1}{2}(1-2^{-\mu})$ on $A$; or
+\item \emph{Type~2} ($2 \le \mu \le d$): $f = \mathbf{1}_B \cdot (L_1\cdots L_\mu + L_{\mu+1}\cdots L_{2\mu})$,
+where $B \subseteq \F_2^m$ is an affine subspace of codimension $d-\mu$ and $L_1,\dots,L_{2\mu}$
+are linearly independent affine forms on $B$.
+\end{itemize}
+\end{enumerate}
+
+\section{Doubly Transitive Sublinear List Bounds and Constant-Rate Reed--Muller Exponents}\label{sec:const-rate}
+
+We first prove a self-contained polynomial decay bound on the bit-MAP erasure probability of
+arbitrary doubly transitive binary linear codes below capacity, refining the sharp-threshold
+method of Friedgut--Kalai~\cite{FriedgutKalai96} and Kudekar et al.~\cite{KudekarEtAl17}.
+
+\begin{lemma}[Polynomial BEC Decay for Doubly Transitive Codes]\label{lem:poly-decay}
+Let $\{C_m\}_{m \ge 1}$ be a sequence of binary linear codes of block lengths $N_m \to \infty$ with
+doubly transitive permutation automorphism groups and rates $R_m := \dim(C_m)/N_m \to R \in (0,1)$.
+For every fixed $\lambda \in (0, 1-R)$, there exists $\delta = \delta(\lambda,R) > 0$ such that for
+all sufficiently large $m$, the average bit-MAP erasure probability $P_b^{(m)}(\lambda)$ of $C_m$
+on $\BEC(\lambda)$ satisfies
+\[
+  P_b^{(m)}(\lambda) \le N_m^{-\delta}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $\lambda \in (0,1-R)$ and set $p_1 := \frac{1}{2}(\lambda + 1 - R) \in (\lambda, 1-R)$ and
+$\varepsilon := 1 - R - p_1 > 0$. By transitivity of $\operatorname{Aut}(C_m)$, all coordinates
+share the same extrinsic bit-MAP EXIT function $h^{(m)}(p) := H(X_1 \mid Y_{\sim 1})$ on $\BEC(p)$,
+and by memorylessness of $\BEC(\lambda)$, bit~$1$ is erased by bit-MAP decoding given the full
+observation $Y$ if and only if coordinate~$1$ is erased by the channel (probability $\lambda$) and
+cannot be recovered from $Y_{\sim 1}$ (probability $h^{(m)}(\lambda)$). Hence
+$P_b^{(m)}(\lambda) = \lambda h^{(m)}(\lambda)$.
+
+By double transitivity, the stabilizer of coordinate~$1$ in $\operatorname{Aut}(C_m)$ acts
+transitively on the remaining $M := N_m - 1$ coordinates. Let $f_m : \{0,1\}^M \to \{0,1\}$ be the
+indicator that bit~$1$ cannot be recovered from the erasure pattern on $\{2,\dots,N_m\}$. Then
+$f_m$ is monotone nondecreasing, invariant under a transitive subgroup of $S_M$, and satisfies
+$\mu_p(f_m) = h^{(m)}(p)$.
+
+By the EXIT area theorem~\cite{MeassonMontanariUrbanke08,KudekarEtAl17} and monotonicity of
+$h^{(m)}$,
+\[
+  R_m = \int_0^1 h^{(m)}(p)\,dp \ge (1 - p_1)\, h^{(m)}(p_1) = (R + \varepsilon)\, h^{(m)}(p_1).
+\]
+Setting $\eta := \frac{\varepsilon}{2(R+\varepsilon)} \in (0,1/2)$, since $R_m \to R$ we have
+$h^{(m)}(p_1) \le 1 - \eta$ for all sufficiently large $m$.
+
+Because $h^{(m)}(p)$ is a polynomial in $p$ with nonnegative coefficients on the erasure patterns
+of $f_m^{-1}(1)$, if $h^{(m)}(\lambda) = 0$ then $P_b^{(m)}(\lambda) = 0$ and the desired bound
+holds trivially. Assume therefore that $h^{(m)}(\lambda) > 0$, so
+$0 < h^{(m)}(p) \le 1 - \eta < 1$ for every $p \in [\lambda, p_1]$. In particular, $f_m$ is
+nonconstant on $\{0,1\}^M$, and since every point has positive $\mu_p$-mass for $p \in (0,1)$, at
+least one coordinate has positive influence; by transitivity, all $M$ influences of $f_m$ are
+equal and positive: $I_p^{(j)}(f_m) = I_p / M$, where $I_p := \frac{d}{dp} h^{(m)}(p) > 0$ by
+Russo's formula~\cite{Russo81}. Since $f_m$ is monotone
+Boolean, $\Delta_j f_m(x) = (x_j - p) D_j f_m(x)$ with $D_j f_m \in \{0,1\}$ independent of $x_j$
+and $\mu_p(D_j f_m) = I_p/M$, giving
+\begin{align*}
+  \|\Delta_j f_m\|_2^2 &= p(1-p)\frac{I_p}{M}, \qquad
+  \|\Delta_j f_m\|_1 = 2p(1-p)\frac{I_p}{M}, \\
+  \frac{e\|\Delta_j f_m\|_2}{\|\Delta_j f_m\|_1}
+  &= e\sqrt{\frac{M}{4p(1-p)I_p}} \ge e\sqrt{\frac{M}{I_p}},
+\end{align*}
+where we used $4p(1-p) \le 1$. Note also that $I_p \le M$ since $I_p^{(j)}(f_m) \le 1$, so the
+denominator in \eqref{eq:talagrand} is at least $1 + \frac{1}{2}\ln(M/I_p) \ge 1$. Moreover, on
+$u = p(1-p) \in (0,1/4]$ the map $u \mapsto u\ln(2/u)$ is strictly increasing (as
+$\ln(2/u)-1 > 0$), so $p(1-p)\ln\frac{2}{p(1-p)} \le \frac{1}{4}\ln 8 = \frac{3\ln 2}{4}$.
+Substituting into Talagrand's inequality \eqref{eq:talagrand} yields, for every $p \in [\lambda,p_1]$,
+\[
+  h^{(m)}(p)\bigl(1-h^{(m)}(p)\bigr)
+  \le \frac{3K\ln 2}{4} \cdot \frac{I_p}{1 + \frac{1}{2}\ln(M/I_p)}.
+\]
+If $I_p \ge M^{1/2}$, then $I_p / \bigl(h^{(m)}(p)(1-h^{(m)}(p))\bigr) \ge 4M^{1/2}$; if
+$0 < I_p < M^{1/2}$, then $1 + \frac{1}{2}\ln(M/I_p) > \frac{1}{4}\ln M$, giving
+$I_p / \bigl(h^{(m)}(p)(1-h^{(m)}(p))\bigr) \ge c_1 \ln M$ with the universal constant
+$c_1 := (3K\ln 2)^{-1} > 0$. For all sufficiently large $M$ (so that $4M^{1/2} \ge c_1 \ln M$),
+both cases give
+\[
+  \frac{d}{dp}\ln\!\left(\frac{h^{(m)}(p)}{1-h^{(m)}(p)}\right)
+  = \frac{I_p}{h^{(m)}(p)\bigl(1-h^{(m)}(p)\bigr)} \ge c_1 \ln M
+  \qquad \forall p \in [\lambda, p_1].
+\]
+Integrating over $[\lambda, p_1]$ yields
+\[
+  h^{(m)}(\lambda)
+  \le \frac{h^{(m)}(\lambda)}{1-h^{(m)}(\lambda)}
+  \le \frac{h^{(m)}(p_1)}{1-h^{(m)}(p_1)}\, M^{-c_1(p_1-\lambda)}
+  \le \frac{1-\eta}{\eta}\, (N_m-1)^{-c_1(p_1-\lambda)}.
+\]
+Choosing $\delta := \frac{1}{2}c_1(p_1-\lambda) > 0$, we obtain
+$P_b^{(m)}(\lambda) = \lambda h^{(m)}(\lambda) \le N_m^{-\delta}$ for all sufficiently large $m$.
+\end{IEEEproof}
+
+\begin{theorem}[Doubly Transitive List-Size and Spectrum Upper Bounds]\label{thm:dt-upper}
+Let $\{C_m\}_{m \ge 1}$ be a sequence of binary linear codes of block lengths $N_m \to \infty$ with
+doubly transitive permutation automorphism groups and rates $R_m = \dim(C_m)/N_m \to R \in (0,1)$.
+\begin{enumerate}
+\item \emph{(Sublinear-to-linear radii):} For every sequence of positive integers $w_m \le N_m$
+satisfying $\log(N_m/w_m) = o(\log N_m)$,
+\begin{equation}\label{eq:dt-sublinear}
+  \limsup_{m\to\infty} \frac{1}{w_m} \log \max_{y \in \F_2^{N_m}} |C_m \cap B(y, w_m)| \le b(R).
+\end{equation}
+\item \emph{(Full-range partition function and uniform spectrum):} For every $z \in (0,1]$,
+\begin{equation}\label{eq:Z-limit}
+  \lim_{m\to\infty} \frac{1}{N_m} \log Z_0(C_m; z) = \max\bigl\{0,\, R - 1 + \log(1+z)\bigr\}.
+\end{equation}
+Furthermore, there exists a sequence $\varepsilon_m \to 0$ (independent of $j$ and $x$) such that
+for all $0 \le j \le N_m$ and all $x \in (0,1/2]$,
+\begin{equation}\label{eq:dt-uniform}
+  A_j(C_m) \le 2^{N_m (F_R(j/N_m) + \varepsilon_m)}, \qquad
+  \max_{y \in \F_2^{N_m}} |C_m \cap B(y, \lfloor x N_m \rfloor)| \le 2^{N_m (F_R(x) + \varepsilon_m)}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~1:} Fix $\lambda \in (0,1-R)$ and put $z := 2^\lambda - 1 \in (0,1)$. Under uniform
+codeword input $X \in C_m$ to $\BEC(\lambda)$, conditioned on the erasure set $E$ and unerased
+symbols $Y_{\bar{E}}$, the posterior on $X$ is uniform over a coset of
+$\{c \in C_m : \supp(c) \subseteq E\}$. Hence each marginal posterior $X_i \mid Y$ is either
+deterministic ($H=0$) or $\mathrm{Bernoulli}(1/2)$ ($H=1$), so $H(X_i \mid Y)$ equals the bit-MAP
+erasure probability of coordinate~$i$. By subadditivity of conditional entropy, the $q=2$
+inequality \eqref{eq:q2-ineq}, and Lemma~\ref{lem:poly-decay}, there exists $\delta > 0$ such that
+for all sufficiently large $m$,
+\begin{equation}\label{eq:Z-poly}
+  \log Z_0(C_m; 2^\lambda - 1) \le H(X \mid Y) \le \sum_{i=1}^{N_m} H(X_i \mid Y)
+  = N_m P_b^{(m)}(\lambda) \le N_m^{1-\delta}.
+\end{equation}
+For any center $y \in \F_2^{N_m}$, since $z \in (0,1)$ and $Z_y(C_m;z) \le Z_0(C_m;z)$ by
+\eqref{eq:macwilliams-pos}, Chernoff's bound gives
+\[
+  |C_m \cap B(y, w_m)| \le z^{-w_m} Z_y(C_m; z) \le z^{-w_m} Z_0(C_m; z).
+\]
+Taking logarithms, applying \eqref{eq:Z-poly}, and dividing by $w_m$ yields
+\[
+  \frac{1}{w_m}\log \max_y |C_m \cap B(y, w_m)|
+  \le -\log(2^\lambda - 1) + \frac{N_m^{1-\delta}}{w_m}
+  = -\log(2^\lambda - 1) + 2^{\log(N_m/w_m) - \delta \log N_m}.
+\]
+Because $\log(N_m/w_m) = o(\log N_m)$, the second term vanishes as $m \to \infty$. Letting
+$\lambda \uparrow 1-R$ proves \eqref{eq:dt-sublinear}.
+
+\emph{Part~2:} Put $\Phi_R(z) := \max\{0, R-1+\log(1+z)\}$ and $z_0 := 2^{1-R}-1$. For
+$z \in (0, z_0)$, \eqref{eq:Z-poly} (with $\lambda = \log(1+z) < 1-R$) gives
+$0 \le N_m^{-1}\log Z_0(C_m; z) \le N_m^{-\delta} \to 0$. Because permutation matrices are
+orthogonal over $\F_2$, $\operatorname{Aut}(C_m^\perp) = \operatorname{Aut}(C_m)$, so
+$\{C_m^\perp\}$ is also doubly transitive with rates $1-R_m \to 1-R \in (0,1)$. For
+$z \in (z_0, 1)$, the dual parameter $w := (1-z)/(1+z)$ lies in $(0, (1-z_0)/(1+z_0)) = (0, 2^R-1)$,
+so applying \eqref{eq:Z-poly} to $C_m^\perp$ gives $N_m^{-1}\log Z_0(C_m^\perp; w) \to 0$. At
+$z=1$, $Z_0(C_m^\perp; 0) = 1$. By \eqref{eq:macwilliams}, $N_m^{-1}\log Z_0(C_m; z) \to R - 1 + \log(1+z)$
+for all $z \in (z_0, 1]$. At $z = z_0$, monotonicity of $z \mapsto Z_0(C_m;z)$ gives
+$0 \le \limsup N_m^{-1}\log Z_0(C_m; z_0) \le R - 1 + \log(1+z_0+\eta)$ for every $\eta > 0$;
+letting $\eta \downarrow 0$ yields \eqref{eq:Z-limit}.
+
+Furthermore, for $z \in (1, z_0^{-1})$, setting $u := (z-1)/(z+1) \in (0, 2^R-1)$ in
+\eqref{eq:macwilliams-large-z} and applying \eqref{eq:Z-poly} to $C_m^\perp$ yields
+$\limsup N_m^{-1}\log Z_0(C_m; z) \le \Phi_R(z)$ without assuming $\mathbf{1} \in C_m$. Direct
+evaluation shows that for every $x \in [0,1]$,
+\[
+  F_R(x) = \inf_{z \in (0, z_0^{-1})} \bigl(\Phi_R(z) - x\log z\bigr)
+\]
+(approaching $z_0$ on $[0,a(R)]$, attaining at $z = x/(1-x)$ on $(a(R),1-a(R))$, and approaching
+$z_0^{-1}$ on $[1-a(R),1]$). For any $\varepsilon > 0$, compactness of $[0,1]$ gives a finite set
+$\mathcal{Z}_\varepsilon \subset (0, z_0^{-1})$ such that
+$\min_{z \in \mathcal{Z}_\varepsilon}(\Phi_R(z) - x\log z) \le F_R(x) + \varepsilon/2$ for all
+$x \in [0,1]$. For all sufficiently large $m$, $N_m^{-1}\log Z_0(C_m;z) \le \Phi_R(z)+\varepsilon/2$
+simultaneously for all $z \in \mathcal{Z}_\varepsilon$, whence
+\[
+  A_j(C_m) \le \min_{z \in \mathcal{Z}_\varepsilon} z^{-j} Z_0(C_m; z)
+  \le 2^{N_m(F_R(j/N_m) + \varepsilon)}
+  \qquad \forall\, 0 \le j \le N_m.
+\]
+The uniform list-size bound in \eqref{eq:dt-uniform} follows identically by taking a finite subset
+of $(0,1]$ (where $Z_y(C_m;z) \le Z_0(C_m;z)$ and $z^{-\lfloor xN_m\rfloor} \le z^{-xN_m}$) and
+noting that $\inf_{z \in (0,1]}(\Phi_R(z) - x\log z) = F_R(x)$ for all $x \in (0,1/2]$.
+\end{IEEEproof}
+
+We now specialize to Reed--Muller codes and prove that Theorem~\ref{thm:dt-upper} is asymptotically
+exact across all constant-rate weights and across the unified linear regime $\log(N/w_m)=o(\sqrt{m})$.
+
+\begin{theorem}[Exact Constant-Rate and Shrinking-Weight Exponents for $\RM(r_m,m)$]\label{thm:rm-const-rate}
+Let $N = 2^m$ and let $\{r_m\}_{m \ge 1}$ satisfy $k(r_m,m)/N \to R \in (0,1)$. Set
+$D_m := 2^{\lceil m/r_m \rceil - 1}$.
+\begin{enumerate}
+\item \emph{(Full-range cumulative and list-size exponents):} For every $x \in (0,1/2]$,
+\begin{equation}\label{eq:rm-cum-list}
+  \lim_{m\to\infty} \frac{1}{N} \log A_{\le \lfloor xN \rfloor}(r_m,m)
+  = \lim_{m\to\infty} \frac{1}{N} \log \max_{y \in \F_2^N} |\RM(r_m,m) \cap B(y, \lfloor xN \rfloor)|
+  = F_R(x).
+\end{equation}
+\item \emph{(Exact individual weights on the divisibility lattice):} Every codeword of $\RM(r_m,m)$
+has weight divisible by $D_m$. Conversely, if $w_m / N \to x \in (0,1)$ and $D_m \mid w_m$ for all
+sufficiently large $m$, then
+\begin{equation}\label{eq:rm-exact}
+  \lim_{m\to\infty} \frac{1}{N} \log A_{w_m}(r_m,m) = F_R(x).
+\end{equation}
+\item \emph{(Unified linear regime):} For every sequence of positive integers $w_m \le a(R)N$
+satisfying $\log(N/w_m) = o(\sqrt{m})$,
+\begin{equation}\label{eq:rm-linear-unified}
+  \lim_{m\to\infty} \frac{1}{w_m}\log A_{\le w_m}(r_m,m)
+  = \lim_{m\to\infty} \frac{1}{w_m}\log \max_{y \in \F_2^N} |\RM(r_m,m) \cap B(y, w_m)|
+  = b(R),
+\end{equation}
+and $\lim_{m\to\infty} w_m^{-1}\log A_{w_m}(r_m,m) = b(R)$ whenever $D_m \mid w_m$ eventually.
+\item \emph{(Critical $\sqrt{m}$ scaling):} If $w_m \ge 1$ satisfies
+$\log(N/w_m)/\sqrt{m} \to c \in (0,\infty)$, set $R_c := \Phi(\Phi^{-1}(R) - c) \in (0,R)$.
+Then every limit point of $w_m^{-1}\log A_{\le w_m}(r_m,m)$ and of the normalized list-size
+exponent $w_m^{-1}\log \max_y |\RM(r_m,m) \cap B(y,w_m)|$ lies in $[b(R_c), b(R)]$, and the same
+holds for $w_m^{-1}\log A_{w_m}(r_m,m)$ whenever $D_m \mid w_m$ eventually.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Since $k(r_m,m)/N = \Prob(\mathrm{Bin}(m,1/2) \le r_m) \to R \in (0,1)$ and $\Phi$ is continuous
+and strictly increasing, the De Moivre--Laplace central limit theorem gives
+\begin{equation}\label{eq:clt-rm}
+  \frac{2r_m - m}{\sqrt{m}} \to \Phi^{-1}(R), \qquad \text{so } \frac{r_m}{m} \to \frac{1}{2}.
+\end{equation}
+Moreover, for any fixed integers $t, u \ge 0$, the subcode $\RM(r_m - u, m - t)$ has rate
+$\Prob(\mathrm{Bin}(m-t,1/2) \le r_m - u) \to R$, because adding $t$ fair bits shifts the binomial
+cumulative distribution function by at most $(t+u+1)2^{-(m-t)}\binom{m-t}{\lfloor (m-t)/2\rfloor} = O(m^{-1/2})$.
+
+\emph{Part~1:} The upper bound follows from Theorem~\ref{thm:dt-upper}(2). Since
+$A_{\le \lfloor xN \rfloor}(r_m,m)$ is bounded above by
+$\max_y |\RM(r_m,m) \cap B(y,\lfloor xN \rfloor)|$, it
+suffices to prove the matching lower bound on $A_{\le \lfloor xN \rfloor}(r_m,m)$.
+
+First fix $p \in (a(R), 1/2)$ and put $z := p/(1-p) \in (z_0(R), 1)$. For each $m$, choose an index
+$j_m \in \{0,\dots,N\}$ maximizing $A_j(r_m,m) z^j$. By \eqref{eq:macwilliams-pos},
+\[
+  A_{j_m}(r_m,m) z^{j_m} \ge \frac{Z_0(\RM(r_m,m); z)}{N+1}
+  \ge \frac{2^{k(r_m,m)-N}(1+z)^N}{N+1},
+\]
+whence $\frac{1}{N}\log A_{j_m}(r_m,m) + \frac{j_m}{N}\log z \ge R - 1 + \log(1+z) - o(1)$.
+Combining this with the uniform upper bound \eqref{eq:dt-uniform} yields
+$g(j_m/N) \ge R - 1 + \log(1+z) - o(1)$, where $g(t) := F_R(t) + t\log z$ on $[0,1]$. Computing
+$g'(t)$ gives $b(R)+\log z = h'(a(R))-h'(p) > 0$ on $(0,a(R))$, $h'(t)-h'(p)$ on
+$(a(R), 1-a(R))$ (strictly positive on $(a(R),p)$ and strictly negative on $(p,1-a(R))$), and
+$-b(R)+\log z < 0$ on $(1-a(R),1)$. Thus $g$ attains its unique global maximum on $[0,1]$ at
+$t = p$, with value $g(p) = h(p)+R-1+p\log\frac{p}{1-p} = R-1+\log(1+z)$. By continuity and
+uniqueness, $j_m/N \to p$ and $N^{-1}\log A_{j_m}(r_m,m) \to F_R(p)$. Consequently, for any
+$x \in (a(R),1/2]$ and any $p \in (a(R),x)$, we have $j_m \le \lfloor xN\rfloor$ eventually, so
+$\liminf N^{-1}\log A_{\le \lfloor xN\rfloor}(r_m,m) \ge F_R(p)$; letting $p \uparrow x$ yields
+$F_R(x)$.
+
+Next fix $x \in (0,a(R)]$, any $p \in (a(R),1/2)$, and any dyadic rational $\lambda = L/2^t$ with
+$0 < \lambda < x/p$. Choose $L$ distinct prefixes $\alpha \in \F_2^t$ and assign to each an
+independent codeword $q_\alpha \in \RM(r_m-t, m-t)$ of weight at most $\lfloor p 2^{m-t}\rfloor$.
+Define
+\[
+  f(x_1,\dots,x_m) := \sum_{\alpha} \mathbf{1}_{\{(x_1,\dots,x_t)=\alpha\}}\, q_\alpha(x_{t+1},\dots,x_m).
+\]
+Each indicator has degree $t$, so $f \in \RM(r_m,m)$; restricting $f$ to prefix $\alpha$ recovers
+$q_\alpha$, so the map $(q_\alpha) \mapsto f$ is injective; and
+$|f| \le L \lfloor p 2^{m-t} \rfloor \le \lambda p N \le \lfloor xN \rfloor$ for all large $m$
+since $\lambda p < x$. Because $\RM(r_m-t,m-t)$ still has limiting rate $R$, the central result
+applied in dimension $m-t$ gives
+\[
+  \liminf_{m\to\infty} \frac{1}{N}\log A_{\le \lfloor xN\rfloor}(r_m,m)
+  \ge \frac{L}{2^t} F_R(p) = \lambda F_R(p).
+\]
+Letting $\lambda \uparrow x/p$ and then $p \downarrow a(R)$ yields
+$(x/a(R)) F_R(a(R)) = b(R)x = F_R(x)$, proving Part~1.
+
+\emph{Part~2:} Deferred to Appendix~\ref{app:exact-const-rate}, where we give the self-contained
+Ax--McEliece necessity check together with the block-reserve and $2$-adic valuation gadget
+construction. Notice that Appendix~\ref{app:exact-const-rate} uses only $k(r_m,m)/2^m \to R$ along
+dimensions tending to infinity, so \eqref{eq:rm-exact} holds equally along any subsequence of
+dimensions $m' \to \infty$.
+
+\emph{Part~4 (and the $w_m/N \to 0$ case of Part~3):} Suppose $w_m \ge 1$ satisfies $w_m = o(N)$
+and $\log(N/w_m)/\sqrt{m} \to c \in [0,\infty)$. Because $\log(N/w_m) = O(\sqrt{m}) = o(m)$,
+Theorem~\ref{thm:dt-upper}(1) immediately yields the upper bound
+$\limsup w_m^{-1}\log \max_y |\RM(r_m,m) \cap B(y,w_m)| \le b(R)$.
+
+For the matching lower bound, set $R_c := \Phi(\Phi^{-1}(R)-c) \in (0,R]$, $a_c := a(R_c) \in (0,1/2)$,
+and $u_m := \lfloor \log(a_c N / w_m) \rfloor$. Since $w_m/N \to 0$, we have $u_m \to \infty$ (hence
+$u_m \ge 2$ eventually), $u_m/\sqrt{m} \to c$, and $w_m / 2^{m-u_m} \in (a_c/2, a_c]$. Consider the
+inner code $\RM(r_m - u_m, m - u_m)$ on the all-zero prefix subcube $\{x_1 = \dots = x_{u_m} = 0\}$,
+extended to $\F_2^m$ by multiplying by $\prod_{i=1}^{u_m}(1+x_i)$ (an injection preserving weight
+and degree). By \eqref{eq:clt-rm}, the standardized binomial cutoff for $\RM(r_m-u_m, m-u_m)$ is
+\[
+  \frac{(r_m - u_m) - (m-u_m)/2}{\sqrt{m-u_m}/2}
+  = \frac{2r_m - m - u_m}{\sqrt{m-u_m}} \to \Phi^{-1}(R) - c,
+\]
+so $k(r_m-u_m, m-u_m)/2^{m-u_m} \to R_c$ and $(r_m-u_m)/(m-u_m) \to 1/2$.
+
+In the cumulative case, set $w_m' := 4\lfloor w_m/4 \rfloor \le w_m$. In the exact-weight case
+($D_m \mid w_m$ eventually), if $4 \mid w_m$ set $w_m' := w_m$ and $g_m := 0$; if
+$w_m \equiv 2 \pmod 4$, then necessarily $D_m = 2$, so $2r_m \ge m$ (equivalently
+$r_m \ge \lceil m/2\rceil$). Partition $\{1,\dots,m\} = S_1 \sqcup S_2$ with
+$|S_1|=\lfloor m/2\rfloor$, $|S_2|=\lceil m/2\rceil$, $1 \in S_1$, and $2 \in S_2$, and set
+\[
+  g_m(x) := \prod_{i \in S_1} x_i \oplus \prod_{j \in S_2} x_j \in \RM(r_m,m).
+\]
+Because $u_m \ge 2$, $g_m$ vanishes identically on $\{x_1 = \dots = x_{u_m} = 0\}$, and its weight
+$|g_m| = 2^{\lfloor m/2\rfloor} + 2^{\lceil m/2\rceil} - 2$ satisfies $|g_m| \equiv 2 \pmod 4$
+(for $m \ge 4$) and $|g_m| = O(2^{m/2}) = o(w_m)$ (since $w_m = 2^{m - (c+o(1))\sqrt{m}}$). Setting
+$w_m' := w_m - |g_m|$ gives a positive multiple of $4$ (hence divisible by
+$D(r_m-u_m, m-u_m) \in \{2,4\}$ eventually) with $w_m' = w_m(1-o(1))$, and adding $g_m$ outside the
+prefix subcube injects $\RM(r_m-u_m, m-u_m)$ words of weight $w_m'$ into $\RM(r_m,m)$ words of
+weight $w_m$.
+
+In all cases, pass from any subsequence of $m$ to a sub-subsequence where
+$w_m'/2^{m-u_m} \to q$ for some $q \in [a_c/2, a_c] \subset (0, a_c]$. Applying Part~2 along the
+subsequence of inner dimensions $m' := m - u_m \to \infty$ gives
+\begin{align*}
+  \liminf \frac{1}{w_m}\log A_{w_m'}(r_m-u_m, m')
+  &= \liminf \frac{w_m'}{w_m} \cdot \frac{2^{m'}}{w_m'} \cdot \frac{1}{2^{m'}}\log A_{w_m'}(r_m-u_m, m') \\
+  &= \frac{F_{R_c}(q)}{q} = b(R_c).
+\end{align*}
+This proves Part~4 and establishes \eqref{eq:rm-linear-unified} whenever $w_m/N \to 0$ with
+$\log(N/w_m)=o(\sqrt{m})$ (where $c=0$ and $R_0 = R$).
+
+\emph{Part~3:} Let $1 \le w_m \le a(R)N$ satisfy $\log(N/w_m)=o(\sqrt{m})$. Every subsequence of $m$
+admits a further subsequence along which $w_m/N \to x \in [0,a(R)]$. If $x = 0$, the $c=0$ case of
+Part~4 gives limit $b(R)$. If $x \in (0,a(R)]$, then Part~1 (by monotonicity of
+$A_{\le w}$ and continuity of $F_R$) and Part~2 give normalized log counts tending to
+$F_R(x)/x = b(R)$. Since every subsequence has a sub-subsequence converging to $b(R)$, the full
+sequence converges to $b(R)$.
+\end{IEEEproof}
+
+\section{Weighted Boolean Templates and Fixed-Degree Cumulative Constants}\label{sec:fixed-deg}
+
+We now turn to fixed-degree Reed--Muller codes $\RM(d,m)$ with $d \ge 3$ fixed and $m \to \infty$.
+To capture both cumulative counts $A_{\le \lfloor xN\rfloor}(d,m)$ and individual counts
+$A_{xN}(d,m)$ within one unified framework, we introduce finite weighted Boolean templates.
+
+\begin{definition}[Weighted Boolean Template and Translation-Stabilizer Codimension]\label{def:template}
+Fix integers $d \ge 2$ and $1 \le j \le d$. A \emph{cost-$j$ degree-$d$ template} is a multilinear
+Boolean polynomial $H(y,z) \in \F_2[y_1,\dots,y_{n_y}, z_1,\dots,z_{n_z}]$ ($n_y, n_z \ge 0$) in
+which every monomial $\prod_{a \in A} y_a \prod_{b \in B} z_b$ appearing in $H$ has weighted cost
+$|A| + j|B| \le d$. Its \emph{$z$-translation stabilizer} is the linear subspace
+\[
+  K(H) := \bigl\{v \in \F_2^{n_z} : H(y, z+v) = H(y, z) \text{ for all } y \in \F_2^{n_y},\, z \in \F_2^{n_z}\bigr\},
+\]
+and its \emph{effective codimension} is $E(H) := \codim_{\F_2^{n_z}}(K(H)) = n_z - \dim_{\F_2} K(H)$.
+\end{definition}
+
+Intuitively, substituting arbitrary degree-$\le j$ polynomials for the $z$-coordinates modulo
+$K(H)$ yields $2^{E(H)\binom{m}{j} + O(m^{j-1})}$ distinct degree-$\le d$ codewords of the exact
+same relative weight as $H$. Our next theorem shows that, remarkably, this finite template
+optimization captures the \emph{exact} leading asymptotic of both cumulative and exact-weight
+counts.
+
+\begin{theorem}[Weighted-Template Characterization for Fixed Degree]\label{thm:templates}
+Fix an integer $d \ge 3$ and $x \in (0,1/2]$. Let $\mathcal{I}$ be either the closed interval
+$[0,x]$ (requiring $x \ge 2^{-d}$, cumulative count $A_{\mathcal{I}}(d,m) := A_{\le \lfloor xN\rfloor}(d,m)$)
+or the singleton $\{x\}$ (assuming $x$ is $d$-attainable, exact count $A_{\mathcal{I}}(d,m) := A_{xN}(d,m)$).
+Let $\mathcal{T}_d(\mathcal{I})$ be the class of all finite cost-$j$ degree-$d$ templates $H(y,z)$
+($1 \le j \le d$) satisfying $\wt_{\mathrm{rel}}(H) \in \mathcal{I}$ and $E(H) > 0$. Then:
+\begin{enumerate}
+\item The lexicographic maximum $(s_*, e_*) := \max_{\mathrm{lex}}\{(j, E(H)) : H \in \mathcal{T}_d(\mathcal{I})\}$
+exists and is attained on a bounded number of variables $n_y + n_z \le d C_0(d,x)$.
+\item As $m \to \infty$,
+\begin{equation}\label{eq:template-asymp}
+  \log A_{\mathcal{I}}(d,m) = e_* \binom{m}{s_*} + O_{d,x}(m^{s_* - 1}).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+First observe that $\mathcal{T}_d(\mathcal{I})$ is nonempty: in both cases there exists a
+nonconstant $f \in \RM(d,n)$ with $\wt_{\mathrm{rel}}(f) \in \mathcal{I}$ (for $\mathcal{I}=[0,x]$
+with $x \ge 2^{-d}$, take $x_1\cdots x_d$; for $\mathcal{I}=\{x\}$ with $0 < x \le 1/2$, any
+witness has weight $x \in (0,1/2]$ and is nonconstant). Viewing all $n$ variables as cost-$1$
+$z$-variables gives $K(f) \subsetneq \F_2^n$, hence $E(f) \ge 1$. Because $j \in \{1,\dots,d\}$ is
+finite, the maximum cost
+\[
+  s_* := \max\bigl\{j \in \{1,\dots,d\} : \exists\, H \in \mathcal{T}_d(\mathcal{I}) \text{ of cost } j\bigr\}
+\]
+is well-defined prior to any variable bound.
+
+\emph{Step~1 (Nonclassical regularity and grid snap):} For each integer $B \ge 1$, define the
+positive grid gap
+\[
+  \eta(B) := \min\bigl\{|x - u| : u \in 2^{-B}\Z \cap [0,1],\; u \ne x\bigr\} > 0.
+\]
+Choose the tolerance function $\tau(C) := 2^{-dC-1}\eta(dC)$ and a nondecreasing rank function
+$r(C)$ majorizing both the atom-equidistribution threshold for $\tau(C)$ and the degree-$d$
+preservation threshold of~\cite{BFHHL13,BhowmickLovett18}. Let $C_0 = C_0(d,x)$ be the resulting
+complexity bound.
+
+Consider any nonconstant codeword $f \in \RM(d,m)$ counted in $A_{\mathcal{I}}(d,m)$ (constant
+codewords contribute at most $2$ to $A_{\mathcal{I}}(d,m)$ and are encoded separately). Viewing
+$f/2 \bmod 1$ as a nonclassical polynomial of degree at most $d$, the regularity lemma produces a
+factor $\mathcal{B} = (P_1,\dots,P_C)$ with $C \le C_0$, degrees $1 \le D_i \le d$, depths
+$0 \le k_i < D_i$, and rank at least $r(C)$ such that $f/2 \equiv \Gamma(P_1,\dots,P_C) \pmod 1$.
+By \eqref{eq:nonclassical-nf}, absorbing each constant shift $\alpha_i$ into $\Gamma$ (which
+preserves degree, depth, rank, and atoms) lets us assume
+\begin{equation}\label{eq:Pi-nf}
+  P_i(x) \equiv \sum_{h=0}^{k_i} 2^{-(h+1)} S_{ih}(x) \pmod{1},
+\end{equation}
+where $S_{ih}$ is an integer sum of squarefree monomials of degrees $1 \le \deg \le D_i - h$ with
+$\{0,1\}$-coefficients. Thus $P_i(x) \in 2^{-(k_i+1)}\Z/\Z$ is uniquely encoded by its binary digits
+$b_{ij}(x) \in \{0,1\}$ ($0 \le j \le k_i$), where
+$P_i(x) \equiv \sum_{j=0}^{k_i} 2^{-(j+1)} b_{ij}(x) \pmod{1}$. The total number of digits is
+$B := \sum_{i=1}^{C} (k_i + 1) \le dC$. Because $\tau(C) = 2^{-dC-1}\eta(dC) \le 2^{-B-1} < 2^{-B}$,
+every atom of $\mathcal{B}$ is nonempty, so $\Gamma$ takes values exclusively in $\{0,1/2\} \subset \T$
+on $\prod_{i=1}^C 2^{-(k_i+1)}\Z/\Z$. Writing $H(b) := 2\Gamma(\dots) \in \{0,1\}$ as a Boolean
+function of $b = (b_{ij})$, atom equidistribution gives
+\begin{align*}
+  \bigl|\wt_{\mathrm{rel}}(f) - \wt_{\mathrm{rel}}(H)\bigr|
+  &\le \sum_{b : H(b) = 1} \bigl|\Prob_x[b(x)=b] - 2^{-B}\bigr| \\
+  &\le 2^B \tau(C) \le 2^{dC} \cdot 2^{-dC-1}\eta(dC)
+  = \frac{1}{2}\eta(dC) < \eta(dC).
+\end{align*}
+Since $\wt_{\mathrm{rel}}(H) \in 2^{-B}\Z \subseteq 2^{-dC}\Z$, the definition of $\eta(dC)$ forces
+$\wt_{\mathrm{rel}}(H) = x$ whenever $\wt_{\mathrm{rel}}(f) = x$, and $\wt_{\mathrm{rel}}(H) \le x$
+whenever $\wt_{\mathrm{rel}}(f) \le \lfloor xN \rfloor/N \le x$. In both cases,
+$\wt_{\mathrm{rel}}(H) \in \mathcal{I}$.
+
+\emph{Step~2 (Disjoint-variable lift and digit costs):} Assign each digit $b_{ij}$ the integer cost
+$c_{ij} := D_i - j \in \{1,\dots,d\}$. We claim every monomial of $H$ has total cost at most $d$.
+For all $m \ge C_0 d(d+1)/2$, choose pairwise disjoint variable sets
+$\{X_{i,j,a} : 1 \le i \le C,\, 0 \le j \le k_i,\, 1 \le a \le D_i - j\}$ among $\{x_1,\dots,x_m\}$,
+and define
+\[
+  Q_i(X) := \sum_{j=0}^{k_i} 2^{-(j+1)} \prod_{a=1}^{D_i-j} X_{i,j,a} \pmod{1}.
+\]
+By \eqref{eq:nonclassical-nf}, each $Q_i$ is a nonclassical polynomial of degree at most $D_i$ and
+depth at most $k_i$. Since each product takes values in $\{0,1\}$, there are no carries between
+binary positions, so the $(i,j)$-th digit of $Q_i(X)$ is identically $\prod_{a=1}^{D_i-j} X_{i,j,a}$.
+By degree preservation~\cite{BFHHL13,BhowmickLovett18}, $\Gamma(Q_1,\dots,Q_C) = \frac{1}{2}H(b(X)) \bmod 1$
+has nonclassical degree at most $d$. Because $-1/2 \equiv +1/2 \pmod 1$, additive derivatives in
+$\T$ of a $\{0,1/2\}$-valued function coincide with $\F_2$-derivatives of $H(b(X))$, so $H(b(X))$
+has ordinary Boolean degree at most $d$. Since the variable sets of the products
+$\prod_{a=1}^{D_i-j} X_{i,j,a}$ are pairwise disjoint, distinct multilinear monomials of $H$ expand
+to distinct squarefree monomials in $X$ without cancellation, and a monomial $\prod_{(i,j)\in S} b_{ij}$
+expands to ordinary degree $\sum_{(i,j)\in S}(D_i-j)$. Hence every monomial of $H$ has cost at most $d$.
+
+\emph{Step~3 (Carry isolation and encoding upper bound):} We claim $H$ cannot depend on any digit
+$b_{i_0 j_0}$ of cost $c_{i_0 j_0} > s_*$: otherwise, designating $b_{i_0 j_0}$ as the sole
+$z$-variable (cost $c_{i_0 j_0} > s_*$) and lowering the cost of every other digit to $1$ (which
+only decreases monomial costs) would yield a cost-$c_{i_0 j_0}$ template in $\mathcal{T}_d(\mathcal{I})$
+with $E=1$, contradicting the maximality of $s_*$.
+
+Dropping all unused digits of cost $> s_*$, let $z$ collect the digits of cost $s_*$ and $y$
+collect the digits of cost $< s_*$ (lowering their costs to $1$). This views $H(y,z)$ as a valid
+cost-$s_*$ degree-$d$ template on $n_y + n_z \le dC \le dC_0$ bits with
+$\wt_{\mathrm{rel}}(H) \in \mathcal{I}$. Let $e' := E(H) \ge 0$, and fix a binary matrix
+$M \in \F_2^{e' \times n_z}$ with $\ker M = K(H)$, so $H(y,z)$ depends on $z$ solely through $Mz$.
+
+We now isolate the carries in \eqref{eq:Pi-nf}. Multiplying \eqref{eq:Pi-nf} by $2^{j+1}$ gives
+\[
+  2^{j+1} P_i(x) \equiv \sum_{h=0}^{j-1} 2^{j-h} S_{ih}(x) + S_{ij}(x)
+  + \sum_{h=j+1}^{k_i} 2^{j-h} S_{ih}(x) \pmod{2^{j+1}}.
+\]
+Because every term with $h < j$ is an even integer and $2^{j+1}$ is even, taking the floor modulo
+$2$ yields the exact digit-carry identity
+\begin{equation}\label{eq:carry-id}
+  b_{ij}(x) = \left(S_{ij}(x) + \left\lfloor \sum_{h=j+1}^{k_i} 2^{j-h} S_{ih}(x) \right\rfloor\right) \bmod 2.
+\end{equation}
+Crucially, every index $h > j$ has strictly smaller cost $D_i - h < D_i - j$. Therefore:
+\begin{itemize}
+\item Every cheaper digit in $y$ (cost $< s_*$) is completely determined by the collection of
+lower-cost sums $\mathcal{S}_{<s_*} := \{S_{ih} : D_i - h < s_*\}$.
+\item Every cost-$s_*$ digit $b_{ij}$ in $z$ splits as $b_{ij}(x) = v_{ij}(x) \oplus c_{ij}(x)$,
+where $v_{ij} := S_{ij} \bmod 2 \in \RM(s_*, m)$ and the carry $c_{ij}$ is determined by
+$\mathcal{S}_{<s_*}$.
+\end{itemize}
+Consequently, $Mz(x) = Mv(x) \oplus Mc(x)$, so $f(x) = H(y(x), z(x))$ is uniquely reconstructed
+from: (i) the discrete metadata $(C, (D_i,k_i), H, M)$, costing $O_{d,x}(1)$ bits; (ii) the
+polynomials in $\mathcal{S}_{<s_*}$ (at most $dC_0$ sums of squarefree monomials of degrees
+$1 \le \deg \le s_*-1$, costing at most $dC_0 \sum_{t=1}^{s_*-1}\binom{m}{t} = O_{d,x}(m^{s_*-1})$
+bits, and $0$ bits when $s_* = 1$); and (iii) the $e'$ Boolean polynomials in
+$Mv \in \RM(s_*,m)^{e'}$, costing $e'\sum_{t=0}^{s_*}\binom{m}{t} = e'\binom{m}{s_*} + O_{d,x}(m^{s_*-1})$
+bits. Setting
+\[
+  e_{\max}^{\le dC_0} := \max\bigl(\{0\} \cup \{E(H) : H \in \mathcal{T}_d(\mathcal{I}) \text{ of cost } s_*,\; n_y+n_z \le dC_0\}\bigr),
+\]
+counting encodings yields the upper bound
+\begin{equation}\label{eq:template-upper}
+  \log A_{\mathcal{I}}(d,m) \le e_{\max}^{\le dC_0} \binom{m}{s_*} + O_{d,x}(m^{s_*-1}).
+\end{equation}
+
+\emph{Step~4 (Matching lower bound and finiteness bootstrap):} Now let $H(y,z) \in \mathcal{T}_d(\mathcal{I})$
+be \emph{any} finite cost-$s_*$ template with $e' := E(H) > 0$ (no variable bound assumed). Fix a
+linear injection $T : \F_2^{e'} \to \F_2^{n_z}$ whose image is a direct complement to $K(H)$ in
+$\F_2^{n_z}$. For $m \ge n_y + n_z$, partition the $m$ coordinates into $(y,z,u)$ with
+$|u| = m - n_y - n_z$, and for every $Q = (Q_1,\dots,Q_{e'}) \in \RM(s_*, m-n_y-n_z)^{e'}$, set
+\begin{equation}\label{eq:template-subst}
+  f_Q(y,z,u) := H\bigl(y,\, z + T Q(u)\bigr).
+\end{equation}
+Each coordinate of $z + T Q(u)$ has degree at most $s_*$, so substituting into a cost-$s_*$
+degree-$d$ template produces $f_Q \in \RM(d,m)$. For each fixed $u$, the shift
+$z \mapsto z + T Q(u)$ is a bijection on $\F_2^{n_z}$, so $\wt_{\mathrm{rel}}(f_Q) = \wt_{\mathrm{rel}}(H) \in \mathcal{I}$.
+Moreover, $Q \mapsto f_Q$ is injective: if $Q \ne Q'$, pick $u_0$ with $Q(u_0) \ne Q'(u_0)$; then
+$v := T(Q(u_0)-Q'(u_0)) \notin K(H)$, so there exist $(y_0,z_0)$ with
+$H(y_0, z_0+v) \ne H(y_0, z_0)$, giving $f_Q(y_0, z_0 + TQ'(u_0), u_0) \ne f_{Q'}(y_0, z_0 + TQ'(u_0), u_0)$.
+Therefore
+\begin{equation}\label{eq:template-lower}
+  \log A_{\mathcal{I}}(d,m) \ge e' \sum_{t=0}^{s_*} \binom{m - n_y - n_z}{t}
+  = e' \binom{m}{s_*} + O_H(m^{s_*-1}).
+\end{equation}
+Comparing \eqref{eq:template-lower} against \eqref{eq:template-upper} as $m \to \infty$ forces
+$E(H) \le e_{\max}^{\le dC_0}$ for every finite cost-$s_*$ template $H \in \mathcal{T}_d(\mathcal{I})$.
+Since at least one such template has $E(H) \ge 1$, we conclude that
+$e_* := \max\{E(H) : H \in \mathcal{T}_d(\mathcal{I}) \text{ of cost } s_*\}$ equals
+$e_{\max}^{\le dC_0}$, is attained on at most $dC_0$ bits, and satisfies \eqref{eq:template-asymp}.
+\end{IEEEproof}
+
+Applying Theorem~\ref{thm:templates} to the interval $\mathcal{I}=[0,x]$ on $[2^{1-d},1/2)$ and
+combining it with a regularity-free enumeration on $[2^{-d},2^{1-d})$ via Kasami--Tokura~\cite{KasamiTokura70}
+and Sloane--Berlekamp~\cite{SloaneBerlekamp70} resolves the exact cumulative leading constant
+across the entire range $[2^{-d},1/2]$.
+
+\begin{theorem}[Complete Fixed-Degree Cumulative Leading Constants]\label{thm:fixed-cum}
+Fix an integer $d \ge 2$ and real $x \in [2^{-d}, 1/2]$.
+\begin{enumerate}
+\item \emph{(Medium-weight regime $2^{1-d} \le x < 1/2$, $d \ge 3$):} Write
+$2^{-\ell-1} \le x < 2^{-\ell}$ with integer $1 \le \ell \le d-2$, and set
+\begin{equation}\label{eq:cum-se}
+  s := d - \ell \ge 2, \qquad e := \left\lfloor \log \frac{1}{1 - 2^\ell x} \right\rfloor \ge 1.
+\end{equation}
+Then
+\begin{equation}\label{eq:cum-medium}
+  \log A_{\le \lfloor xN \rfloor}(d,m) = e \binom{m}{s} + O_{d,x}(m^{s-1}).
+\end{equation}
+Moreover, for every fixed $\delta > 0$ satisfying
+$2^{-\ell}(1-2^{-e}) \le 2^{-\ell}(1-2^{-(e+1)}) - \delta$, the error term
+$O_{d,\ell,e,\delta}(m^{s-1})$ holds uniformly over all
+$x \in [2^{-\ell}(1-2^{-e}),\, 2^{-\ell}(1-2^{-(e+1)}) - \delta]$. At each step endpoint
+$x = 2^{-\ell}(1-2^{-e})$, \eqref{eq:cum-medium} also holds for the exact count
+$\log A_{xN}(d,m)$.
+\item \emph{(Low-weight regime $2^{-d} \le x < 2^{1-d}$, $d \ge 2$):} Set
+$e := \lfloor \log \frac{1}{1 - 2^{d-1}x} \rfloor \ge 1$. Then (without regularity)
+\begin{equation}\label{eq:cum-low}
+  \log A_{\le \lfloor xN \rfloor}(d,m) = (d - 2 + 2e)\, m + O_{d,e}(1),
+\end{equation}
+and at every attainable weight $x = 2^{1-d}(1-2^{-e}) \in [2^{-d}, 2^{1-d})$, the same formula
+holds for $\log A_{xN}(d,m)$.
+\item \emph{(Half-weight endpoint $x = 1/2$, $d \ge 2$):} Both $\log A_{N/2}(d,m)$ and
+$\log A_{\le N/2}(d,m)$ equal $\binom{m}{d} + O_d(m^{d-1})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~1:} Let $2^{-\ell-1} \le x < 2^{-\ell}$ ($1 \le \ell \le d-2$), so $s = d-\ell \ge 2$
+and $2^{-\ell}(1-2^{-e}) \le x < 2^{-\ell}(1-2^{-(e+1)})$. Recall that any nonzero Boolean
+polynomial of ordinary degree at most $h$ has relative weight at least $2^{-h}$ (the minimum
+distance of $\RM(h,\cdot)$), and that for any direction $v$,
+$\wt_{\mathrm{rel}}(\Delta_v H) \le 2\wt_{\mathrm{rel}}(H)$.
+
+Suppose $H(y,z)$ is a cost-$j$ degree-$d$ template with $\wt_{\mathrm{rel}}(H) \le x$ and $E(H) > 0$.
+Pick a variable $z_r$ on which $H$ depends; then $\Delta_{e_r} H$ is nonzero and has ordinary degree
+at most $d-j$, whence
+\[
+  2^{-(d-j)} \le \wt_{\mathrm{rel}}(\Delta_{e_r} H) \le 2\wt_{\mathrm{rel}}(H) \le 2x < 2^{1-\ell}.
+\]
+Thus $d-j \ge \ell$, i.e., $j \le d-\ell = s$.
+
+Now set $j = s \ge 2$. Suppose $H$ contains a monomial divisible by two distinct $z$-variables
+$z_a, z_b$. Then $2s \le d$, and the mixed derivative $\Delta_{e_a}\Delta_{e_b} H$ is nonzero of
+ordinary degree at most $d - 2s$, yet is the XOR of four translates of $H$, giving
+\[
+  2^{-(d-2s)} \le \wt_{\mathrm{rel}}(\Delta_{e_a}\Delta_{e_b} H) \le 4\wt_{\mathrm{rel}}(H) \le 4x < 2^{2-\ell}.
+\]
+This forces $d-2s > \ell - 2$, i.e., $s = d-\ell < 2$, contradicting $s \ge 2$. Consequently, every
+cost-$s$ template with $\wt_{\mathrm{rel}}(H) \le x$ is affine-linear in $z$:
+\begin{equation}\label{eq:affine-z}
+  H(y,z) = G(y) \oplus \sum_{i=1}^{n_z} z_i P_i(y), \qquad \deg(P_i) \le d - s = \ell.
+\end{equation}
+Its $z$-translation stabilizer is $K(H) = \{v \in \F_2^{n_z} : \sum_i v_i P_i \equiv 0\}$, so
+$h := E(H) = \dim_{\F_2} V$ where $V := \operatorname{span}_{\F_2}\{P_1,\dots,P_{n_z}\}$. Whenever
+$P(y) := (P_1(y),\dots,P_{n_z}(y)) \ne 0$, averaging over $z$ gives $\Prob_z[H(y,z)=1] = 1/2$, and
+similarly $\Prob_{Q \sim \mathrm{Unif}(V)}[Q(y)=1] = 1/2$ (whereas $Q(y)=0$ for all $Q \in V$ if
+$P(y)=0$). Therefore
+\begin{equation}\label{eq:avg-bound}
+  x \ge \wt_{\mathrm{rel}}(H) \ge \frac{1}{2}\Prob_y[P(y) \ne 0]
+  = \frac{1}{2^h} \sum_{Q \in V \setminus \{0\}} \wt_{\mathrm{rel}}(Q)
+  \ge \frac{2^h - 1}{2^h} \cdot 2^{-\ell} = 2^{-\ell}(1 - 2^{-h}),
+\end{equation}
+since every nonzero $Q \in V$ has degree at most $\ell$. Because $x < 2^{-\ell}(1-2^{-(e+1)})$, this
+forces $h \le e$.
+
+Conversely, the Kaufman--Lovett--Porat template~\cite{KLP12}
+\begin{equation}\label{eq:klp-template}
+  H_{\ell,e}(y,z) := \left(\prod_{i=1}^{\ell-1} y_i\right) \sum_{j=1}^{e} y_{\ell-1+j} z_j
+\end{equation}
+(with empty product $1$ when $\ell=1$) has cost $\ell + s = d$, effective codimension
+$E(H_{\ell,e}) = e$, and exact relative weight $2^{-(\ell-1)}\cdot \frac{1}{2}(1-2^{-e}) = 2^{-\ell}(1-2^{-e}) \le x$.
+Thus $(s_*, e_*) = (s,e)$ in Theorem~\ref{thm:templates}, proving \eqref{eq:cum-medium}. At the
+step endpoint $x_0 := 2^{-\ell}(1-2^{-e})$, the template $H_{\ell,e}$ has exact weight $x_0$, so
+the lower bound \eqref{eq:template-lower} for $A_{x_0 N}(d,m)$ matches the cumulative upper bound.
+For plateau uniformity on $[x_0, x_1]$ with $x_1 := 2^{-\ell}(1-2^{-(e+1)}) - \delta \ge x_0$,
+monotonicity gives
+$A_{\le \lfloor x_0 N\rfloor}(d,m) \le A_{\le \lfloor xN\rfloor}(d,m) \le A_{\le \lfloor x_1 N\rfloor}(d,m)$,
+and applying the lower bound at $x_0$ and \eqref{eq:cum-medium} at the single point $x_1$ yields a
+uniform $O_{d,\ell,e,\delta}(m^{s-1})$ error bound.
+
+\emph{Part~2:} Proved directly from the Kasami--Tokura and Sloane--Berlekamp classifications in
+Appendix~\ref{app:kt-count}.
+
+\emph{Part~3:} Trivially $A_{N/2}(d,m) \le A_{\le N/2}(d,m) \le |\RM(d,m)| = 2^{\binom{m}{d}+O_d(m^{d-1})}$.
+Conversely, every codeword $f(x_1,\dots,x_m) = x_1 \oplus g(x_2,\dots,x_m)$ with
+$g \in \RM(d,m-1)$ has exact weight $N/2$ (by toggling $x_1$), yielding
+$A_{N/2}(d,m) \ge |\RM(d,m-1)| = 2^{\sum_{i=0}^{d}\binom{m-1}{i}} = 2^{\binom{m}{d}+O_d(m^{d-1})}$.
+\end{IEEEproof}
+
+\section{All-Degree Exact-Weight Bias Doubling and Phase Drops}\label{sec:phase-drop}
+
+For $x \in (1/4, 1/2)$ and $d \ge 3$, Theorem~\ref{thm:fixed-cum}(1) ($\ell=1$, $s=d-1$) shows that
+the cumulative log count lies on flat plateaus of level $e(x)\binom{m}{d-1} + O_{d,x}(m^{d-2})$,
+where $e(x) = \lfloor \log(1/(1-2x)) \rfloor \ge 1$. Remarkably, because $2(d-1) > d$ holds for
+\emph{every} $d \ge 3$, Theorem~\ref{thm:templates} pins down the level-$(d-1)$ coefficient of the
+\emph{individual} weight count $A_{xN}(d,m)$ explicitly in terms of the bias set $B_d$.
+
+\begin{theorem}[All-Degree Level-$(d-1)$ Exact-Weight Formula and Matching Criterion]\label{thm:bias-doubling}
+Fix an integer $d \ge 3$ and a $d$-attainable relative weight $x \in (0,1/2)$, and let
+$\beta := 1 - 2x \in (0,1)$.
+\begin{enumerate}
+\item \emph{(All-degree bias-doubling formula):} Define
+\begin{equation}\label{eq:td-def}
+  t_d(x) := \max\bigl\{i \in \Z_{\ge 0} : 2^i \beta \in B_d\bigr\}.
+\end{equation}
+Then
+\begin{equation}\label{eq:exact-level-d-1}
+  \log A_{xN}(d,m) = t_d(x)\binom{m}{d-1} + O_{d,x}(m^{d-2}).
+\end{equation}
+\item \emph{(Kasami--Tokura matching criterion):} Suppose $x \in (1/4,1/2)$, with level-$(d-1)$
+cumulative coefficient $e(x) := \lfloor \log(1/\beta) \rfloor \ge 1$. Then $t_d(x) \le e(x)$,
+with equality if and only if $2^{e(x)}\beta \in B_d$. Whenever $2^{e(x)}\beta$ lies in
+$(1 - 2^{2-d}, 1]$,
+\begin{equation}\label{eq:kt-match}
+  \begin{aligned}
+  \log A_{xN}(d,m) &= \log A_{\le xN}(d,m) + O_{d,x}(m^{d-2}) \\
+  &\iff t_d(x) = e(x) \\
+  &\iff 2^{e(x)}\beta \in \{1\} \cup \bigl\{1 - 2^{2-d} + 2^{2-d-\mu} : \mu \in \Z_{\ge 1}\bigr\}.
+  \end{aligned}
+\end{equation}
+In particular, for cubics ($d=3$), $1-2^{2-3} = 1/2$, so for \emph{every} $3$-attainable
+$x \in (1/4,1/2)$,
+\begin{equation}\label{eq:cubic-iff}
+  t_3(x) = e(x) \iff 2^{e(x)}\beta \in \{1\} \cup \bigl\{\tfrac{1}{2} + 2^{-\mu-1} : \mu \in \Z_{\ge 1}\bigr\}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~1:} Since $x$ is $d$-attainable, $\beta = 2^0\beta \in B_d$, and since
+$B_d \subseteq [-1,1]$, $2^i\beta \le 1$ forces $i \le \lfloor \log(1/\beta)\rfloor$, so $t_d(x)$
+is a well-defined nonnegative integer. Apply Theorem~\ref{thm:templates} with $\mathcal{I}=\{x\}$.
+
+First, no cost-$d$ template $H(y,z)$ with $E(H) > 0$ can have weight $x < 1/2$: at cost $j=d$, any
+monomial containing a $z$-bit can contain no other variable, so $H(y,z) = G(y) \oplus \sum_{i \in S} z_i$
+with $S \ne \emptyset$, which has relative weight $1/2$. Hence $s_* \le d-1$.
+
+Next, consider any cost-$(d-1)$ degree-$d$ template $H(y,z)$ with $\wt_{\mathrm{rel}}(H) = x$.
+Because $d \ge 3$, we have $2(d-1) = 2d - 2 > d$, so no monomial of $H$ can contain two $z$-bits,
+and any monomial containing one $z$-bit contains at most $d-(d-1)=1$ $y$-bit. Therefore
+\[
+  H(y,z) = G(y) \oplus \sum_{i=1}^{n_z} z_i P_i(y), \qquad \deg(G) \le d, \quad \deg(P_i) \le 1.
+\]
+Averaging $(-1)^{H(y,z)}$ over $z \in \F_2^{n_z}$ annihilates every $y$ with $P(y) \ne 0$, leaving
+\[
+  \beta = \Exp_{y,z}\bigl[(-1)^{H(y,z)}\bigr] = \Exp_y\bigl[\mathbf{1}_{\{P(y)=0\}}\, (-1)^{G(y)}\bigr].
+\]
+Because $\beta > 0$, the affine common zero set $W := \{y \in \F_2^{n_y} : P_1(y)=\dots=P_{n_z}(y)=0\}$
+is nonempty. Fix $y_0 \in W$ and translate $y \mapsto y + y_0$, setting $\tilde{G}(y) := G(y+y_0)$
+($\deg \tilde{G} \le d$) and $\tilde{P}_i(y) := P_i(y+y_0)$. Each $\tilde{P}_i$ is homogeneous
+linear ($\tilde{P}_i(0)=0$), and translation preserves all linear relations among $\{P_i\}$, so
+\[
+  h := E(H) = \dim_{\F_2}\operatorname{span}\{P_1,\dots,P_{n_z}\}
+  = \dim_{\F_2}\operatorname{span}\{\tilde{P}_1,\dots,\tilde{P}_{n_z}\}
+  = \codim_{\F_2^{n_y}}(\ker \tilde{P}).
+\]
+Hence $\Prob_y[P(y)=0] = 2^{-h}$ and
+\[
+  2^h \beta = \Exp_{y \in \ker \tilde{P}}\bigl[(-1)^{\tilde{G}(y)}\bigr] \in B_d,
+\]
+since $\tilde{G}|_{\ker\tilde{P}}$ is a degree-$\le d$ polynomial on $\ker\tilde{P} \cong \F_2^{n_y-h}$
+(if $n_y = h$, then $\ker\tilde{P}=\{0\}$ and positivity of $2^h\beta = (-1)^{\tilde{G}(0)}$ forces
+$2^h\beta = 1 = \bias(0) \in B_d$). Thus $E(H) \le t_d(x)$ for every cost-$(d-1)$ template of weight $x$.
+
+Conversely, if $i \ge 1$ satisfies $2^i\beta \in B_d$, let $G(y) \in \RM(d, n_y)$ witness
+$\bias(G) = 2^i\beta$. On fresh variables $y' \in \F_2^i$ (cost~$1$) and $z \in \F_2^i$
+(cost~$d-1$), define
+\[
+  H(y, y', z) := G(y) \oplus \sum_{j=1}^{i} y'_j z_j.
+\]
+Every monomial has cost at most $\max(d, 1+(d-1))=d$, $E(H)=i$, and
+$\bias(H) = \bias(G) \cdot 2^{-i} = \beta$, so $\wt_{\mathrm{rel}}(H)=x$. Thus if $t_d(x) \ge 1$,
+Theorem~\ref{thm:templates} gives $(s_*, e_*) = (d-1, t_d(x))$, yielding \eqref{eq:exact-level-d-1};
+if $t_d(x)=0$, no cost-$(d-1)$ template has $E(H) > 0$, so $s_* \le d-2$ and Theorem~\ref{thm:templates}
+gives $\log A_{xN}(d,m) = O_{d,x}(m^{d-2})$, matching \eqref{eq:exact-level-d-1}.
+
+\emph{Part~2:} For $x \in (1/4,1/2)$, $e(x)=\lfloor \log(1/\beta)\rfloor \ge 1$ satisfies
+$2^{e(x)}\beta \in (1/2, 1]$ and $2^{e(x)+1}\beta > 1$, so $t_d(x) \le e(x)$, with equality if and
+only if $2^{e(x)}\beta \in B_d$. By the Kasami--Tokura theorem~\cite{KasamiTokura70}, a degree-$\le d$
+Boolean polynomial has relative weight $p < 2^{1-d}$ (equivalently signed bias
+$\gamma = 1-2p \in (1-2^{2-d}, 1]$) if and only if $p=0$ ($\gamma=1$) or
+$p = 2^{1-d}(1-2^{-\mu})$ ($\gamma = 1-2^{2-d}+2^{2-d-\mu}$) for some integer $\mu \ge 1$, every
+such value being attained by the Type~1 polynomial
+$x_1\cdots x_{d-2}(x_{d-1}x_d \oplus \dots \oplus x_{d-3+2\mu}x_{d-2+2\mu})$. Hence
+\begin{equation}\label{eq:kt-bias-set}
+  B_d \cap (1-2^{2-d}, 1] = \{1\} \cup \bigl\{1 - 2^{2-d} + 2^{2-d-\mu} : \mu \in \Z_{\ge 1}\bigr\},
+\end{equation}
+which yields \eqref{eq:kt-match} and \eqref{eq:cubic-iff}.
+\end{IEEEproof}
+
+Combining Theorem~\ref{thm:bias-doubling} with a simple modulo-$M^2$ arithmetic obstruction proves
+that exact counts drop strictly below cumulative plateaus at \emph{every} degree $d \ge 3$ and
+\emph{every} plateau height $r \ge 0$.
+
+\begin{theorem}[All-Degree Exact-vs.-Cumulative Phase Drop]\label{thm:phase-drop}
+For every integer $d \ge 3$, set $M := 2^{d-1} \ge 4$ and define
+\begin{equation}\label{eq:kd-def}
+  k_d := \min\left\{k \in \Z_{\ge 1} : \left(1 - \frac{1}{M}\right)^k < \frac{1}{2}\right\}.
+\end{equation}
+Put $\beta_d := (1 - 1/M)^{k_d}$ and $x_d := (1 - \beta_d)/2$. Then $3 \le k_d \le M - 1$,
+$x_d \in (1/4,\, 1/4 + 2^{-d-1}]$ is $d$-attainable (witnessed by the XOR $G_{d,k_d}$ of $k_d$
+disjoint degree-$d$ monomials on $d k_d$ bits), and:
+\begin{enumerate}
+\item \emph{(Full power-of-$m$ phase drop at every degree $d \ge 3$):}
+\begin{equation}\label{eq:full-drop}
+  \log A_{\le x_d N}(d,m) = \binom{m}{d-1} + O_d(m^{d-2}), \qquad
+  \log A_{x_d N}(d,m) = O_d(m^{d-2}).
+\end{equation}
+In particular, for $d=3$, $k_3=3$ yields the nine-bit cubic witness $x_3 = 37/128$
+($\beta_3 = 27/64$), where $\log A_{\le (37/128)N}(3,m) = \binom{m}{2} + O(m)$ while
+$\log A_{(37/128)N}(3,m) = \Theta(m)$ with linear coefficient $e_* \ge 9$.
+\item \emph{(Strict drop on every plateau height $r \ge 0$):} For every integer $r \ge 0$, the
+relative weight $x_{d,r} := (1 - 2^{-r}\beta_d)/2 \in (1/4, 1/2)$ is $d$-attainable (witnessed by
+$G_{d,k_d} \oplus \sum_{j=1}^{r} y_j z_j$ on $d k_d + 2r$ bits) and satisfies
+\begin{equation}\label{eq:multi-drop}
+  \begin{aligned}
+  \log A_{\le x_{d,r} N}(d,m) &= (r+1)\binom{m}{d-1} + O_{d,r}(m^{d-2}), \\
+  \log A_{x_{d,r} N}(d,m) &= r\binom{m}{d-1} + O_{d,r}(m^{d-2}).
+  \end{aligned}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step~1 (Bounds on $k_d$ and window placement):} Since $M \ge 4$,
+$(1-1/M)^2 \ge (3/4)^2 = 9/16 > 1/2$, so $k_d \ge 3$. Conversely, by the arithmetic--geometric
+mean inequality, $n \mapsto (1+1/n)^n$ is strictly increasing on $n \ge 1$, so
+$(1-1/M)^{M-1} = (1 + (M-1)^{-1})^{-(M-1)}$ is strictly decreasing in $M \ge 4$; hence
+\[
+  \left(1 - \frac{1}{M}\right)^{M-1} \le \left(\frac{3}{4}\right)^3 = \frac{27}{64} < \frac{1}{2},
+\]
+proving $k_d \le M - 1$. By minimality of $k_d$, $(1-1/M)^{k_d-1} \ge 1/2$, whence
+\[
+  \frac{1 - 1/M}{2} \le \beta_d < \frac{1}{2}.
+\]
+It follows that $x_d = (1-\beta_d)/2 \in (1/4,\, 1/4 + (4M)^{-1}] = (1/4,\, 1/4 + 2^{-d-1}]$,
+$e(x_d) = \lfloor \log(1/\beta_d) \rfloor = 1$, $4\beta_d \ge 2(1-1/M) \ge 3/2 > 1$, and
+\[
+  1 - 2^{2-d} = 1 - \frac{2}{M} < 1 - \frac{1}{M} \le 2\beta_d < 1.
+\]
+Thus $2\beta_d$ lies strictly inside the Kasami--Tokura window $(1-2^{2-d}, 1)$, while
+$2^i\beta_d > 1$ for all $i \ge 2$.
+
+\emph{Step~2 (Modulo-$M^2$ exclusion of $2\beta_d \in B_d$):} Suppose for contradiction that
+$2\beta_d \in B_d$. By \eqref{eq:kt-bias-set}, there exists an integer $\mu \ge 1$ such that
+\[
+  \frac{(M-1)^{k_d}}{M^{k_d}/2} = 2\beta_d = 1 - \frac{2}{M} + \frac{2}{M \cdot 2^\mu}
+  = \frac{(M/2 - 1)\, 2^\mu + 1}{M \cdot 2^{\mu - 1}}.
+\]
+Because $M = 2^{d-1} \ge 4$ is a power of $2$ and $\mu \ge 1$, both numerators $(M-1)^{k_d}$ and
+$(M/2 - 1)2^\mu + 1$ are odd while both denominators are powers of $2$, so both fractions are in
+lowest terms. Equating denominators yields $2^\mu = M^{k_d - 1}$, and equating numerators gives
+\[
+  (M - 1)^{k_d} = \left(\frac{M}{2} - 1\right) M^{k_d - 1} + 1.
+\]
+Since $k_d \ge 3$, $M^2$ divides $M^{k_d - 1}$ and $M/2 - 1 \in \Z$. Reducing modulo $M^2$ via the
+binomial theorem gives
+\[
+  (-1)^{k_d} + (-1)^{k_d - 1} k_d M \equiv (M - 1)^{k_d} \equiv 1 \pmod{M^2}.
+\]
+If $k_d$ is odd, reducing modulo $M$ yields $-1 \equiv 1 \pmod{M}$, impossible for $M \ge 4$. If
+$k_d$ is even, we obtain $1 - k_d M \equiv 1 \pmod{M^2}$, so $M \mid k_d$, contradicting
+$1 \le k_d \le M - 1$. Therefore $2\beta_d \notin B_d$, and consequently $t_d(x_d) = 0$.
+
+\emph{Step~3 (Completion of Parts~1 and~2):} The XOR of $k_d$ disjoint degree-$d$ monomials
+$G_{d,k_d} := \bigoplus_{a=1}^{k_d} \prod_{b=1}^{d} u_{a,b}$ (on $d k_d$ bits) has signed bias
+$\prod_{a=1}^{k_d}(1 - 2^{1-d}) = (1-1/M)^{k_d} = \beta_d$, so $x_d$ is $d$-attainable. Applying
+Theorem~\ref{thm:fixed-cum}(1) (with $\ell=1$, $e=1$) and Theorem~\ref{thm:bias-doubling}(1)
+(with $t_d(x_d)=0$) proves \eqref{eq:full-drop}.
+
+For $d=3$, $M=4$, $k_3=3$, $\beta_3 = (3/4)^3 = 27/64$, and $x_3 = 37/128$ on $9$ bits. For any
+nonzero shift $v = (v^{(1)},v^{(2)},v^{(3)}) \in (\F_2^3)^3 \setminus \{0\}$, pick a triple
+$t_0 \in \{1,2,3\}$ with $v^{(t_0)} \ne (0,0,0)$ and set $u^{(t_0)} := (1,1,1)$ (so triple $t_0$
+flips from $1$ to $0$). For each $t \ne t_0$, since $|\F_2^3| = 8 > 2$, choose
+$u^{(t)} \in \F_2^3 \setminus \{(1,1,1),\, (1,1,1)+v^{(t)}\}$, so both $u^{(t)}$ and
+$u^{(t)}+v^{(t)}$ evaluate to $0$ on triple $t$. Then $G_{3,3}(u+v) \oplus G_{3,3}(u) = 1$,
+proving $K(G_{3,3}) = \{0\}$ and $E(G_{3,3}) = 9$ at cost~$1$. Since $t_3(37/128)=0$,
+Theorem~\ref{thm:templates} forces $s_* = 1$ and $e_* \ge 9$, hence
+$\log A_{(37/128)N}(3,m) = \Theta(m)$.
+
+Finally, for any $r \ge 0$, the polynomial $H_{d,r} := G_{d,k_d} \oplus \sum_{j=1}^{r} y_j z_j$ on
+disjoint variables has bias $2^{-r}\beta_d$, witnessing $d$-attainability of $x_{d,r}$. Since
+$e(x_{d,r}) = \lfloor \log(2^r/\beta_d) \rfloor = r + 1$, $2^r(2^{-r}\beta_d) = \beta_d \in B_d$,
+$2^{r+1}(2^{-r}\beta_d) = 2\beta_d \notin B_d$, and $2^i\beta_d > 1$ for $i \ge 2$, we obtain
+$t_d(x_{d,r}) = r$, and Theorems~\ref{thm:fixed-cum}(1) and~\ref{thm:bias-doubling}(1) yield
+\eqref{eq:multi-drop}.
+\end{IEEEproof}
+
+\begin{remark}[Elementary Cubic Obstruction Without Kasami--Tokura]\label{rem:175-512}
+At $d=3$, an alternative $12$-bit witness $G_{3,4}$ ($\beta = (3/4)^4 = 81/256$, $x = 175/512$)
+exhibits $t_3(175/512) = 0$ without invoking Kasami--Tokura~\cite{KasamiTokura70}: doubling the bias
+would require a cubic of relative weight $p = 47/256$, whose first differences are quadratics of
+relative weight at most $2p = 47/128 < 3/8$. Because the squared bias of a quadratic $q$ equals the average bias of its affine first differences
+(since $\bias(\Delta_h q)$ vanishes outside the radical of the alternating polar form of $q$ and
+takes values $\pm 1$ inside it, forcing $\bias(q)^2 \in \{0\} \cup \{2^{-2\mu} : \mu \ge 0\}$),
+every quadratic of weight $< 3/8$ has weight at most $1/4$. Yet the average weight of all first differences of a Boolean function of weight $p$ is
+$2p(1-p) = 9823/32768 > 1/4$, a contradiction. The Kasami--Tokura modular proof of
+Theorem~\ref{thm:phase-drop} shortens this witness to nine bits ($x_3 = 37/128$) and extends it
+simultaneously to every degree $d \ge 3$.
+\end{remark}
+
+\section{Numerical Verification and Open Problems}\label{sec:conclusion}
+
+Table~\ref{tab:numerics} compiles representative numerical values for the constant-rate exponent
+$b(R)$ versus the prior slope $2R$~\cite{KLP12,ASSY23} and the first all-degree phase-drop
+witnesses from Theorem~\ref{thm:phase-drop}.
+
+\begin{table*}[t]
+\centering
+\caption{Representative Constant-Rate Slopes ($a(R)$, $b(R)$ vs.\ $2R$) and All-Degree Phase-Drop Witnesses ($d=3,\dots,7$, Decimals Rounded to Four Places)}
+\label{tab:numerics}
+\footnotesize
+\begin{tabular}{@{}cccc@{\hspace{1.4em}}|@{\hspace{1.4em}}ccccc@{}}
+\toprule
+$R$ & $a(R)$ & $b(R)$ & $2R$ & $d$ & $k_d$ & Bits $dk_d$ & Exact $x_d$ & Decimal $x_d$ \\
+\midrule
+$0.10$ & $0.4641$ & $0.2075$ & $0.2000$ & $3$ & $3$  & $9$  & $37/128$ & $0.2891$ \\
+$0.25$ & $0.4054$ & $0.5526$ & $0.5000$ & $4$ & $6$  & $24$ & $144\,495/524\,288$ & $0.2756$ \\
+$0.50$ & $0.2929$ & $1.2716$ & $1.0000$ & $5$ & $11$ & $55$ & $8\,942\,430\,185\,041 / 35\,184\,372\,088\,832$ & $0.2542$ \\
+$0.75$ & $0.1591$ & $2.4020$ & $1.5000$ & $6$ & $22$ & $132$ & $(1-(31/32)^{22})/2$ & $0.2513$ \\
+$0.90$ & $0.0670$ & $3.8004$ & $1.8000$ & $7$ & $45$ & $315$ & $(1-(63/64)^{45})/2$ & $0.2539$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{remark}[Supplementary Computational Checks]\label{rem:comp}
+All finite mechanisms underlying our proofs were independently checked in reproducible Python
+scripts archived with the supplementary verification material: (i) the finite $q=2$ inequality
+\eqref{eq:q2-ineq} was evaluated exhaustively over all $2^n$ erasure patterns on $268$ random
+binary linear codes ($n \le 12$), $\RM(1,3)$, $\RM(1,4)$, $\RM(2,4)$, and subcube equality cases;
+(ii) the bit-$1$ gadget disjointness, degree, and weight modulo~$4$ were verified by full truth
+table for $m=4,\dots,13$, and the valuation-$j$ gadget closed form was verified for
+$u_i \in [3,11]$, $j \in [2,11]$; (iii) the disjoint-variable nonclassical lift and $44\,790$ exact
+rational instances of the carry identity \eqref{eq:carry-id} were verified across depths
+$0,\dots,4$; (iv) exhaustive weighted-template sweeps (including $8\,388\,608$ degree-$4$ templates
+and nontrivial-stabilizer substitution $H(y,z+TQ(u))$ with $K=\{000,111\}$ in $\RM(3,7)$) confirmed
+the averaging bound \eqref{eq:avg-bound} and exact weight preservation; and (v) the $9$-bit cubic
+witness $G_{3,3}$ (exact weight $37/128$, trivial stabilizer $E=9$), exact rational phase-drop
+conditions for $d=3,\dots,16$, and modulo-$M^2$ obstructions through $d=100$ were certified in
+exact integer and rational arithmetic. These finite computations serve solely as sanity checks; the
+asymptotic theorems rest on the proofs in Sections~\ref{sec:const-rate}--\ref{sec:phase-drop}.
+\end{remark}
+
+We conclude with four natural open problems left by our results:
+\begin{enumerate}
+\item \emph{Critical constant-rate scaling:} Determine the exact limit of
+$w_m^{-1}\log A_{\le w_m}(r_m,m)$ when $\log(N/w_m)/\sqrt{m} \to c \in (0,\infty)$, closing the
+bracket $[b(R_c), b(R)]$ of Theorem~\ref{thm:rm-const-rate}(4).
+\item \emph{Effective bounds and moving weights at fixed degree:} Unlike the elementary order bound
+of Kaufman, Lovett, and Porat~\cite{KLP12}, Theorems~\ref{thm:templates}--\ref{thm:bias-doubling}
+inherit non-elementary tower-type constants in $O_{d,x}(m^{s-1})$ from the nonclassical regularity
+lemma. Obtaining effective error bounds---and handling moving fixed-degree relative weights
+$x_m \to 0$---remains open.
+\item \emph{Depth of exact-vs.-cumulative drops:} Theorem~\ref{thm:phase-drop} establishes a drop
+$e(x) - t_d(x) \ge 1$ on every plateau height and a full power-of-$m$ drop from $\binom{m}{d-1}$ to
+$O_d(m^{d-2})$ at $x_d$. Determining whether $e(x) - t_d(x)$ can be arbitrarily large (for example
+by analyzing $B_3 \cap (0,1/2)$ using the Kasami--Tokura--Azumi classification below
+$2.5\,d_{\min}$~\cite{KasamiTokuraAzumi76}) and whether $s_* = 1$ holds at $x_d$ for $d \ge 4$ are
+open questions.
+\item \emph{Algorithmic evaluation of $(s_*,e_*)$:} While Theorem~\ref{thm:templates} shows that
+$(s_*,e_*)$ is determined by a finite search over bounded-size templates, computing $(s_*,e_*)$
+explicitly for general $d$-attainable $x \in (2^{1-d}, 1/2)$ beyond level $d-1$ remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Exact-Weight Lattice Construction in the Constant-Rate Regime}\label{app:exact-const-rate}
+
+We prove Theorem~\ref{thm:rm-const-rate}(2) in full.
+
+\emph{Necessity (Ax--McEliece divisibility~\cite{Ax64,McEliece72}):} Let
+$f = \bigoplus_{a=1}^{M} m_a \in \RM(r,m)$ ($r \ge 1$) be an XOR of distinct squarefree monomials
+of degree at most $r$. Over $\Z$,
+\[
+  f = \sum_{\emptyset \ne S \subseteq [M]} (-2)^{|S|-1} \prod_{a \in S} m_a.
+\]
+For any subset $S$ of size $\ell = |S| \ge 1$, the product $\prod_{a \in S} m_a$ is a squarefree
+monomial in at most $\min(m, \ell r)$ variables, so its sum over $\F_2^m$ is divisible by
+$2^{\max(0, m-\ell r)}$. Multiplying by $(-2)^{\ell-1}$ yields a $2$-adic valuation of at least
+$v(\ell) := \ell - 1 + \max(0, m - \ell r)$. If $\ell \ge \lceil m/r \rceil$, then
+$v(\ell) \ge \ell - 1 \ge \lceil m/r \rceil - 1$. If $1 \le \ell \le \lceil m/r \rceil - 1$, then
+$m - \ell r \ge 1$ and $v(\ell) = m - 1 - \ell(r-1)$ is nonincreasing in $\ell$; its minimum is
+attained at $\ell_0 = \lceil m/r \rceil - 1$, where $v(\ell_0) \ge \ell_0 - 1 + 1 = \lceil m/r \rceil - 1$.
+Thus $D(r,m) = 2^{\lceil m/r \rceil - 1}$ divides $|f|$.
+
+\emph{Sufficiency:} Since $\mathbf{1} \in \RM(r_m,m)$ and $D_m \mid N$, complementation
+$c \mapsto \mathbf{1} \oplus c$ preserves divisibility by $D_m$ and allows us to assume
+$x \in (0,1/2]$. The upper bound follows from Theorem~\ref{thm:dt-upper}(2). Note that since
+$r_m/m \to 1/2$, we eventually have $D_m = 2$ if $2r_m \ge m$ (i.e., $r_m \ge \lceil m/2\rceil$) and
+$D_m = 4$ if $2r_m < m$.
+
+Fix an integer $s \ge 4$ with $\varepsilon := 2^{-s} < x/2$ (so $\varepsilon \le 1/16$). Partition $\F_2^m$ into
+$2^{2s}$ prefix blocks indexed by $(x_1,\dots,x_s; x_{s+1},\dots,x_{2s})$, each of size
+$2^{m-2s}$, and reserve three pairwise disjoint regions of whole blocks:
+\begin{itemize}
+\item the two-cylinder union $U := \{x_1=\dots=x_s=1\} \cup \{x_{s+1}=\dots=x_{2s}=1\}$, comprising
+$2\cdot 2^s - 1$ blocks (fraction $2\varepsilon - \varepsilon^2$);
+\item a small-correction reserve $V$ of $2^s$ blocks outside $U$ (fraction $\varepsilon$);
+\item a fill reserve $W$ of $8 \cdot 2^s$ blocks outside $U \cup V$ (fraction $8\varepsilon$).
+\end{itemize}
+Since $s \ge 4$, $(2^s - 1)^2 - 9\cdot 2^s = 2^{2s} - 11\cdot 2^s + 1 \ge 81 > 0$, so these
+reserves fit comfortably, leaving a family $\mathcal{M}$ of remaining \emph{main blocks} of total
+fraction $B := 1 - 11\varepsilon + \varepsilon^2 \in (0,1)$.
+
+On each main block $\alpha \in \mathcal{M}$, choose independently a codeword
+$q_\alpha \in \RM(r_m - 2s, m - 2s)$ with relative weight in $(x-\varepsilon, x]$, and extend it by
+zero outside block $\alpha$ via its degree-$2s$ prefix indicator. Because $F_R$ is strictly
+increasing on $[0,1/2]$, $F_R(x-\varepsilon) < F_R(x)$, so Theorem~\ref{thm:rm-const-rate}(1) gives
+\[
+  A_{\le \lfloor x 2^{m-2s}\rfloor}(r_m-2s, m-2s) - A_{\le \lfloor (x-\varepsilon) 2^{m-2s}\rfloor}(r_m-2s, m-2s)
+  = 2^{2^{m-2s}(F_R(x) - o(1))}
+\]
+choices per block, and $2^{BN(F_R(x)-o(1))}$ choices across all $|\mathcal{M}| = B \cdot 2^{2s}$
+main blocks. For every such choice, the remaining weight deficit
+$\Delta := w_m - \sum_{\alpha \in \mathcal{M}} |q_\alpha|$ is divisible by $D_m$ (as each extended
+block word lies in $\RM(r_m,m)$) and satisfies
+\[
+  10\varepsilon x - o(1) \le (1-B)x - o(1) \le \frac{\Delta}{N}
+  \le (1-B)x + B\varepsilon + o(1) \le 6.5\varepsilon + o(1) < 8\varepsilon
+\]
+for all sufficiently large $m$ (using $x \le 1/2$).
+
+Set $d_m := m - r_m$, so $d_m/m \to 1/2$. We construct pairwise disjoint correction gadgets in
+$U \cup V$, all vanishing on $\mathcal{M} \cup W$:
+\begin{enumerate}
+\item \emph{Bit-$1$ gadget (used when $2r_m \ge m$):} Partition $\{1,\dots,m\} = S_1 \sqcup S_2$
+with $|S_1| = \lfloor m/2 \rfloor$, $|S_2| = \lceil m/2 \rceil$, $\{1,\dots,s\} \subseteq S_1$, and
+$\{s+1,\dots,2s\} \subseteq S_2$ (valid for $m \ge 2s$). Then
+$g_1(x) := \prod_{i \in S_1} x_i \oplus \prod_{j \in S_2} x_j$ has degree $\lceil m/2\rceil \le r_m$,
+$\supp(g_1) \subseteq U$, and weight
+$w^{(1)} = 2^{\lfloor m/2\rfloor} + 2^{\lceil m/2\rceil} - 2 \equiv 2 \pmod 4$ (for $m \ge 4$),
+with $w^{(1)} = O(2^{m/2}) = o(N)$.
+\item \emph{Valuation-$j$ gadgets ($2 \le j \le d_m - 1$):} Fix one block of $V$ and subdivide it
+into $2^{\lceil \log m\rceil} \ge m > d_m - 2$ disjoint subblocks by specifying
+$L := 2s + \lceil \log m\rceil$ initial coordinates. Assign a distinct subblock to each
+$j \in \{2,\dots,d_m - 1\}$. Inside its subblock, leave $j-2$ free coordinates unused and partition
+the remaining $m - L - j + 2$ free coordinates into three groups of sizes $u_1, u_2, u_3$ differing
+by at most $1$. Since $m - L - j + 2 \ge r_m - L + 3 = (\frac{1}{2}-o(1))m$, for all sufficiently
+large $m$ we have $m/7 \le u_i \le m/3 + 1$, so $u_i \ge 3$ and $L + \max_i u_i \le r_m$. Define
+$g_j \in \RM(r_m,m)$ as the product of the degree-$L$ subblock indicator with the XOR of the three
+group monomials. By inclusion--exclusion, its weight is
+\[
+  w^{(j)} = 2^{j-2}\left(2^{u_1+u_2} + 2^{u_2+u_3} + 2^{u_3+u_1}
+  - 2\bigl(2^{u_1}+2^{u_2}+2^{u_3}\bigr) + 4\right).
+\]
+Because $u_i \ge 3$, the parenthesis is congruent to $4 \pmod 8$, so $v_2(w^{(j)}) = j$. Moreover,
+$w^{(j)} \le 3 \cdot 2^{m-L-\min_i u_i} \le 3N \cdot 2^{-m/7}$, so
+$\sum_{j=2}^{d_m-1} w^{(j)} \le 3m N 2^{-m/7} = o(N)$.
+\end{enumerate}
+
+Starting with $\Delta_{\mathrm{cur}} := \Delta$, iterate $j = \log D_m, \dots, d_m - 1$ in
+increasing order: whenever bit $j$ of $\Delta_{\mathrm{cur}}$ is $1$, add $g_j$ and replace
+$\Delta_{\mathrm{cur}}$ by $\Delta_{\mathrm{cur}} - w^{(j)}$. Because all gadgets together weigh
+$o(N)$ while $\Delta \ge 10\varepsilon x N - o(N)$ and $\Delta < 8\varepsilon N$, the final
+remainder $\Delta_{\mathrm{rem}}$ satisfies $2^{d_m} \mid \Delta_{\mathrm{rem}}$ and
+$0 < \Delta_{\mathrm{rem}} < 8\varepsilon N$ for all large $m$. Finally, each of the $8 \cdot 2^s$
+blocks of $W$ partitions into $2^{r_m - 2s}$ disjoint codimension-$r_m$ prefix subcubes, each with
+a degree-$r_m$ indicator of weight $2^{d_m}$, supplying $8\varepsilon N / 2^{d_m}$ disjoint atoms
+inside $W$. Adding $\Delta_{\mathrm{rem}}/2^{d_m}$ of these atoms yields a codeword of $\RM(r_m,m)$
+of exact weight $w_m$ whose restriction to the main blocks $\mathcal{M}$ recovers $(q_\alpha)$
+uniquely. Hence $\liminf N^{-1}\log A_{w_m}(r_m,m) \ge B F_R(x)$; letting $s \to \infty$
+($B \to 1$) completes the proof.
+
+\section{Low-Weight Kasami--Tokura Enumeration}\label{app:kt-count}
+
+We prove Theorem~\ref{thm:fixed-cum}(2). Fix $d \ge 2$ and $x \in [2^{-d}, 2^{1-d})$, and put
+$e := \lfloor \log\frac{1}{1-2^{d-1}x}\rfloor \ge 1$, so
+$2^{1-d}(1-2^{-e}) \le x < 2^{1-d}(1-2^{-(e+1)})$. Recall the Gaussian $2$-binomial coefficient
+\[
+  \qbinom{m}{k} = \prod_{i=0}^{k-1} \frac{2^{m-i}-1}{2^{i+1}-1} = \Theta_k\!\left(2^{km}\right)
+  \qquad (k \text{ fixed},\; m \to \infty).
+\]
+By the Kasami--Tokura theorem~\cite{KasamiTokura70}, every nonzero codeword counted in
+$A_{\le \lfloor xN\rfloor}(d,m)$ has relative weight $2^{1-d}(1-2^{-\mu})$ for some
+$1 \le \mu \le e$ and is of Type~1 or Type~2. We count both types for each fixed $1 \le \mu \le e$
+as $m \to \infty$ (assuming $m \ge d - 2 + 2e$).
+
+\emph{Type~1 count:} For $\mu = 1$, a Type~1 codeword is the indicator $\mathbf{1}_{A'}$ of a
+codimension-$d$ affine subspace $A' \subseteq \F_2^m$, whose exact count is
+$2^d \qbinom{m}{d} = \Theta_d(2^{dm})$, matching $d-2+2\mu$ at $\mu=1$.
+
+For $\mu \ge 2$, a Type~1 codeword has the form $f = \mathbf{1}_A \cdot q$, where
+$A \subseteq \F_2^m$ has codimension $d-2$ (dimension $m' := m-d+2$) and $q$ is a quadratic
+polynomial on $A$ of alternating-form rank $2\mu$ and weight $\frac{1}{2}(1-2^{-\mu})|A|$. We claim
+that $(A,q)$ is uniquely determined by $f$ via $A = \aff(\supp(f))$ and $q = f|_A$. Indeed, suppose
+$\supp(q)$ were contained in a proper affine subspace $H \subsetneq A$. Extending $H$ to an affine
+hyperplane $\{\ell = 1\} \subsetneq A$ (where $\ell$ is a nonconstant affine form on $A$), $q$
+vanishes on $\{\ell=0\}$ and hence factors as $q = \ell \cdot \ell'$ for some affine form $\ell'$
+on $A$. Since $\wt_{\mathrm{rel}}(q) = \frac{1}{2}(1-2^{-\mu}) \in [3/8, 1/2)$, $\ell'$ cannot be
+$0$, $1$, $\ell$, or $\ell \oplus 1$ (which give relative weights $0$ or $1/2$), so the linear
+parts of $\ell$ and $\ell'$ are linearly independent, forcing $\wt_{\mathrm{rel}}(q) = 1/4 < 3/8$,
+a contradiction. Thus
+$\aff(\supp(f)) = A$ is unique.
+
+There are $2^{d-2}\qbinom{m}{d-2} = \Theta_d(2^{(d-2)m})$ choices for $A$. By Sloane and
+Berlekamp~\cite{SloaneBerlekamp70}, on $A \cong \F_2^{m'}$ a rank-$2\mu$ quadratic of weight
+$\frac{1}{2}(1-2^{-\mu})2^{m'}$ is uniquely specified by its codimension-$2\mu$ radical
+$R \subseteq \F_2^{m'}$ (giving $\qbinom{m'}{2\mu} = \Theta_\mu(2^{2\mu m'})$ choices), a
+nondegenerate alternating bilinear form on $\F_2^{m'}/R \cong \F_2^{2\mu}$ (giving
+$|\GL(2\mu,2)|/|\Sp(2\mu,2)| = \Theta_\mu(1)$ choices), a linear functional vanishing on $R$
+($2^{2\mu}$ choices), and the unique constant term giving weight $< 2^{m'-1}$. Multiplying gives
+\[
+  N_{\mathrm{Type\,1}}(d,m,\mu) = \Theta_{d,\mu}\!\left(2^{(d-2+2\mu)m}\right)
+  \qquad \forall\, 1 \le \mu \le e.
+\]
+
+\emph{Type~2 count:} For $2 \le \mu \le \min(d,e)$, specifying the codimension-$(d-\mu)$ affine
+subspace $B \subseteq \F_2^m$ takes $2^{d-\mu}\qbinom{m}{d-\mu} = \Theta_{d,\mu}(2^{(d-\mu)m})$
+choices, and specifying the two codimension-$\mu$ affine subspaces $\{L_1=\dots=L_\mu=1\}$ and
+$\{L_{\mu+1}=\dots=L_{2\mu}=1\}$ inside $B$ takes at most
+$\bigl(2^\mu \qbinom{m-d+\mu}{\mu}\bigr)^2 = O_{d,\mu}(2^{2\mu m})$ choices. Thus
+$N_{\mathrm{Type\,2}}(d,m,\mu) = O_{d,\mu}(2^{(d+\mu)m})$.
+
+Because $d - 2 + 2\mu \ge d + \mu$ for all $\mu \ge 2$ and $d - 2 + 2\mu$ is strictly increasing in
+$\mu$, the $\mu = e$ Type~1 term dominates the sum over $1 \le \mu \le e$ (plus the zero codeword),
+yielding
+\[
+  A_{\le \lfloor xN\rfloor}(d,m) = \Theta_{d,e}\!\left(2^{(d-2+2e)m}\right), \qquad
+  A_{2^{1-d}(1-2^{-e})N}(d,m) = \Theta_{d,e}\!\left(2^{(d-2+2e)m}\right),
+\]
+which proves \eqref{eq:cum-low} and the exact-weight assertion.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical proofs were
+cross-checked by independent AI referee agents and supported by exact rational and finite-code
+numerical checks; no separate human review was performed, and full Lean~4 formalization is pending.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

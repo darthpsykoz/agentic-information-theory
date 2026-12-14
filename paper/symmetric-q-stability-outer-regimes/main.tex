@@ -1,0 +1,1106 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Symmetric q-Stability of Balanced Boolean Functions in Both Outer High-Noise Regimes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Symmetric q-stability, non-interactive correlation distillation, Boolean functions, high-noise regime, Rademacher sums, hypercontractivity}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Maj}{\mathrm{Maj}}
+\newcommand{\Dict}{\mathrm{Dict}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\atanh}{\operatorname{atanh}}
+\newcommand{\sech}{\operatorname{sech}}
+
+\title{Symmetric $q$-Stability of Balanced Boolean Functions in Both Outer High-Noise Regimes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the finite rational inequalities are certified in
+exact rational arithmetic and the analytic proofs are cross-checked by independent agents (machine-checked
+Lean~4 formalization is in progress).
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/symmetric-q-stability-outer-regimes.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Symmetric $q$-Stability in Outer High-Noise Regimes}{Symmetric $q$-Stability in Outer High-Noise Regimes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the symmetric $q$-stability $S_q(g,\rho) = \E[(T_\rho g(X))^q + (1 - T_\rho g(X))^q]$ of
+balanced Boolean indicators $g : \{-1,1\}^n \to \{0,1\}$ in the critical high-noise scaling
+$\rho = c/q$ as $q \to \infty$, beyond the recently settled dictator window $q \in [1/2, 9]$.
+First, we establish a dimension-uniform $O(q^{-2})$ expansion of the normalized objective
+$2^{q-1}S_q(g, c/q)$ and determine the complete limiting phase diagram among odd majorities, which
+transitions sharply through widths $1 \to 3 \to 5 \to \infty$ at the golden-ratio threshold
+$2\operatorname{arcosh}((1+\sqrt{5})/2) \approx 2.1226$, $c_{3,5} \approx 2.1734$, and
+$c_{5,\infty} \approx 2.1765$. We also derive a variational characterization of the unrestricted
+limit $V(c)$ with finite-dimensional Lindeberg approximation and exclude single-macroscopic-weight
+counterexamples. Second, we prove a sharpened adaptive and global fourth-power Gaussian comparison
+$\E|\sum_i b_i X_i| \le \sqrt{2/\pi} + (47/100)\sum_i b_i^4$ for unit Rademacher vectors, paired
+with an exact convex-Jensen binary entropy bound. For every $c \ge 17/5$, these establish the
+Gaussian-phase limit $V(c) = c^2/\pi$, $O_c(q^{-2})$ optimality of wide odd majorities, and
+$\Omega_{c,A}(q^2)$ Fourier-support rigidity for near-optimal protocols. Third, in the complementary
+band $0 < q\rho \le 3/2$, we prove exact finite-$q$, dimension-uniform dictator optimality for all
+sufficiently large real $q \ge q_0$, settling both outer high-noise regimes and leaving only the
+transition window $q\rho \in (3/2, 17/5)$ open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Boolean functions, Fourier analysis, high-noise asymptotics, hypercontractivity, non-interactive
+correlation distillation, Rademacher sums, symmetric $q$-stability.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{I}{n} the correlation distillation problem of Mossel and
+O'Donnell~\cite{MosselODonnell05} and Yang~\cite{Yang07}, $k$ non-communicating parties observe
+independent $\rho$-correlated noisy copies of a uniformly random string $X \in \{-1, 1\}^n$ and
+each applies a balanced Boolean indicator $g : \{-1, 1\}^n \to \{0, 1\}$ to maximize the common
+agreement probability
+\begin{equation}
+  S_q(g, \rho) \;:=\; \E\bigl[(T_\rho g(X))^q + (1 - T_\rho g(X))^q\bigr],
+  \label{eq:sq-intro}
+\end{equation}
+evaluated at $q = k \in \mathbb{N}$ (where $T_\rho$ is the Bonami--Beckner noise operator). Extended
+to all real $q > 0$, the functional $S_q(g, \rho)$ is the \emph{symmetric $q$-stability} of $g$
+studied in~\cite{Yu23,Yu25,JavanmardMirrokniWoodruff26}. It sits at the intersection of noise
+stability~\cite{Borell85,MosselODonnellOleszkiewicz10}, R\'enyi resolvability~\cite{Yu25}, and
+the Courtade--Kumar most-informative-Boolean-function problem~\cite{CourtadeKumar14}: differentiating
+$S_q(g, \rho)$ at $q = 1$ recovers the mutual information $I(g(X); Y)$ for balanced $g$, linking
+\eqref{eq:sq-intro} directly to the extensive literature on high-noise and $L^q$-moment bounds
+for noisy Boolean functions~\cite{Samorodnitsky16,OrdentlichShayevitzWeinstein16,
+PichlerPiantanidaMatz18,BarnesOzgur20,LiMedard21}.
+
+Dictator functions $g(x) = \mathbf{1}\{x_j = 1\}$ (and anti-dictators) play a distinguished role in
+\eqref{eq:sq-intro}. Mossel and O'Donnell~\cite{MosselODonnell05} proved that dictators maximize
+$S_k(g, \rho)$ for $k \in \{2, 3\}$ and all $\rho \in (0, 1)$ (as well as for fixed $n$ and $k$ as
+$\rho \to 0^+$), while observing that at $k = 10$ the $3$-bit majority $\Maj_3$ strictly beats
+dictators for intermediate $\rho$. Yu~\cite{Yu23} extended dictator optimality to $k \in \{4, 5\}$,
+and Javanmard, Mirrokni, and Woodruff~\cite{JavanmardMirrokniWoodruff26} recently resolved the
+complete dictator window, proving that dictators optimize $S_q(g, \rho)$ for all
+$q \in [1/2, 1) \cup (1, 9]$ and all $\rho \in [-1, 1]$ (uniquely for $0 < |\rho| < 1$).
+
+Beyond $q = 9$, the global extremal structure of $S_q(g, \rho)$ over all balanced Boolean functions
+remains open. At fixed positive correlation $\rho \in (0, 1)$, Mossel, O'Donnell, Regev, Steif, and
+Sudakov~\cite{MORSS06} determined the exponential decay rate of $\sup_g S_k(g, \rho)$ as
+$k \to \infty$ up to subpolynomial factors via reverse hypercontractivity, showing that unbounded-width
+majorities match the Gaussian exponent; however, exact optimality and finite-width comparisons remain
+unsettled.
+
+In this note, we investigate the critical \emph{high-noise many-party scaling} $\rho = c/q$ as
+$q \to \infty$ for fixed $c > 0$. This is the unique correlation scale on which the normalized
+objective $Z_q(f, c) := 2^{q-1} S_q(g, c/q)$ (with $f = 2g - 1$) remains of order $\Theta(1)$ while
+dictators, finite-width odd majorities, and Gaussian-limit (diverging-width) majorities genuinely
+compete: for a dictator, $Z_q(\Dict, c) \to \cosh c$, whereas for wide odd majorities,
+$Z_q(\Maj_m, c) \to e^{c^2/\pi}$ as $q \to \infty$ and $m \to \infty$.
+
+\subsection{Main Contributions and Quantitative Positioning}
+\label{subsec:contributions}
+
+Table~\ref{tab:prior-art} positions our results against the strongest existing theorems on symmetric
+$q$-stability and NICD. Three specific technical barriers previously blocked analysis of unrestricted
+balanced functions in the $\rho = c/q$ regime: (i) fixed-$n$ or fixed-$q$ Taylor expansions~\cite{MosselODonnell05}
+break down when dimension $n$ is unbounded and $q \to \infty$; (ii) standard Gaussian invariance
+bounds~\cite{MosselODonnellOleszkiewicz10} lose the sign of the optimality deficit once Fourier
+weights disperse across arbitrarily many coordinates; and (iii) upgrading an asymptotic leading-order
+dictator gap to \emph{exact} finite-$q$ optimality uniformly over $n \ge 1$ and $c \in (0, 3/2]$
+requires simultaneously controlling arbitrarily small perturbations of dictators, the $c \to 0^+$
+limit, and macroscopic $c \le 3/2$.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Results on Symmetric $q$-Stability $S_q(g, \rho)$ for Balanced Boolean Functions}
+\label{tab:prior-art}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Reference & Order $q$ & Correlation $\rho$ & Main Result / Scope \\
+\midrule
+Mossel--O'Donnell~\cite{MosselODonnell05} & $k \in \{2,3\}$; or fixed $k, n$ & All $\rho \in (0,1)$; or $\rho \to 0^+$ & Dictators optimal for $k=2,3$ and fixed-$(n,k)$ high noise; $\Maj_3$ beats $\Dict$ at $k=10$ \\
+MORSS~\cite{MORSS06} & $k \to \infty$ & Fixed $\rho \in (0,1)$ & Large-$k$ Gaussian decay exponent up to subpolynomial factors \\
+Yu~\cite{Yu23} & $k \in \{4,5\}$ & All $\rho \in (0,1)$ & Dictators optimal via sharpened FKN and $\Phi$-stability bounds \\
+Javanmard--Mirrokni--Woodruff~\cite{JavanmardMirrokniWoodruff26} & $q \in [1/2, 1) \cup (1, 9]$ & All $\rho \in [-1,1]$ & Exact dictator optimality across the full sharp dictator window \\
+\midrule
+\textbf{This work (Theorems~\ref{thm:expansion}--\ref{thm:dictator-finite-q})} & \textbf{Real $q \ge q_0$ / $q \to \infty$} & \textbf{Scaling $\rho = c/q$, all $n \ge 1$} & \textbf{Exact $1 \to 3 \to 5 \to \infty$ majority phases; Gaussian optimality + $\Omega(q^2)$ rigidity for $c \ge 17/5$; exact finite-$q$ dictator optimality for $0 < q\rho \le 3/2$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We overcome these barriers by combining dimension-uniform hypercontractive moment control, a
+sharpened fourth-power Fourier bound for Rademacher sums, an exact convex-Jensen binary entropy
+inequality, and a three-regime local stability proof:
+\begin{enumerate}
+  \item \textbf{Dimension-uniform expansion, majority phase diagram, and variational reduction
+    (Theorems~\ref{thm:expansion}--\ref{thm:majority-phases}, Propositions~\ref{prop:variational}--\ref{prop:single-weight}):}
+    Uniformly over all dimensions $n \ge 1$, all balanced Boolean functions, and bounded $c > 0$,
+    $Z_q(f, c) = \E[\cosh L] - \frac{1}{2q}\E[L^2 \cosh L] + O(q^{-2})$, where $L = c \sum_i \widehat{f}(\{i\}) X_i$
+    (the Walsh level-$2$ term cancels identically by antipodal symmetry). Among odd majorities, the
+    limiting log-objective $\sup_{m\text{ odd}} m \log\cosh(c b_m)$ equals
+    $\max(h_1(c), h_3(c), h_5(c), c^2/\pi)$: every odd width $m \ge 7$ is strictly suboptimal for
+    all $c > 0$, and the exact transitions occur at $c_{1,3} = 2\arcosh((1+\sqrt{5})/2) \in (2.1225, 2.1226)$,
+    $c_{3,5} \in (2.1733, 2.1734)$, and $c_{5,\infty} \in (2.1764, 2.1765)$. For unrestricted
+    balanced functions, $V(c) := \lim_{q\to\infty} \log U_q(c)$ admits a dual weighted-sign
+    representation attained by balanced odd linear threshold functions (LTFs), is approximated within
+    $3 c^2 / (K+1)^{1/4}$ by a compact $K$-coordinate Gaussian-tail problem $V_K(c)$, and cannot
+    exceed $\max(\log\cosh c, c^2/\pi)$ along any sequence with at most one macroscopic degree-$1$
+    Fourier coefficient.
+  \item \textbf{Sharpened fourth-power Rademacher bound and Gaussian-phase resolution for
+    $c \ge 17/5$ (Theorems~\ref{thm:rademacher}--\ref{thm:gaussian-phase}, Lemma~\ref{lem:jensen-entropy}):}
+    For every unit vector $b \in \R^n$ with $b_* = \max_i |b_i| \le b_0 < 1$, we prove an explicit
+    adaptive Fourier comparison $\E|\sum_i b_i X_i| \le \mu + C_{\mathrm{F}}(b_0)\sum_i b_i^4$
+    with $\lim_{b_0 \to 0^+} C_{\mathrm{F}}(b_0) = \frac{5}{12}\mu$ ($\mu = \sqrt{2/\pi}$), yielding
+    the global bound $\E|\sum_i b_i X_i| \le \mu + \frac{47}{100}\sum_i b_i^4$. Paired with the
+    exact Jensen entropy inequality $\sum_i I(s_i) \ge (r^2/\theta) I(\sqrt{\theta})$ (tight on
+    every equal-magnitude vector), this proves for all real $c \ge 17/5 = 3.4$ that $V(c) = c^2/\pi$
+    (strictly above every finite-dimensional balanced function), that wide odd majorities match the
+    unrestricted optimum through order $1/q$ ($0 \le U_q(c) - B_q(c) = O_c(q^{-2})$), and that any
+    protocol within $A/q^2$ of $U_q(c)$ must have $\Omega_{c,A}(q^2)$ nonzero level-$1$ Fourier
+    coefficients.
+  \item \textbf{Exact finite-$q$, dimension-uniform dictator optimality on $0 < q\rho \le 3/2$
+    (Lemma~\ref{lem:dictator-leading}, Theorem~\ref{thm:dictator-finite-q}):}
+    Using the same adaptive fourth-power bound, we establish leading-order dictator optimality with
+    a uniform quantitative stability gap across $c \in (0, 3/2]$. Upgrading this via a local Taylor
+    expansion around $c X_1$ (controlled by Bonami--Beckner hypercontractivity on level~$2$ of the
+    disagreement indicator) and an elementary FKN-type Fourier bound from Theorem~\ref{thm:rademacher}
+    yields an absolute threshold $q_0 \ge 4$ (independent of $n$ and $c$) such that for all real
+    $q \ge q_0$, all $\rho \in (0, 3/(2q)]$, all $n \ge 1$, and all balanced $g$,
+    $S_q(g, \rho) \le (\frac{1+\rho}{2})^q + (\frac{1-\rho}{2})^q$, with equality if and only if
+    $g$ is a dictator or anti-dictator.
+\end{enumerate}
+
+Together, Theorems~\ref{thm:gaussian-phase} and~\ref{thm:dictator-finite-q} settle both outer
+high-noise regimes $q\rho \in (0, 3/2]$ and $q\rho \in [17/5, \infty)$, isolating the open
+high-noise problem entirely inside the compact transition window $q\rho \in (3/2, 17/5)$ (which
+contains all three odd-majority transitions $c_{1,3}, c_{3,5}, c_{5,\infty}$). In
+Section~\ref{sec:discussion}, we also identify the exact analytic obstruction at
+$c = \sqrt{5\pi/2} \approx 2.8025$ imposed by unsigned AM--GM estimates on post-zero Fourier peaks.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes notation, sign conventions, and Fourier preliminaries.
+Section~\ref{sec:expansion} proves the dimension-uniform expansion, odd-majority phase diagram, and
+variational reduction. Section~\ref{sec:gaussian} establishes the fourth-power Rademacher comparison,
+the Jensen entropy bound, and the Gaussian-phase optimality and rigidity theorem for $c \ge 17/5$.
+Section~\ref{sec:dictator} proves exact finite-$q$ dictator optimality for $0 < q\rho \le 3/2$.
+Section~\ref{sec:discussion} discusses sharp obstructions and open problems. Appendix~\ref{app:rational}
+documents the exact rational certificates for all finite numerical comparisons.
+
+\section{Preliminaries and Notation}
+\label{sec:prelim}
+
+Throughout, logarithms are natural ($\log = \ln$), $X = (X_1, \dots, X_n)$ is uniformly distributed
+on the discrete cube $\{-1, 1\}^n$, and $Z \sim \mathcal{N}(0, 1)$ denotes a standard Gaussian
+random variable with density $\phi(z) = (2\pi)^{-1/2} e^{-z^2/2}$, cumulative distribution function
+$\Phi(z) = \Prob(Z \le z)$, and first absolute moment $\mu := \E|Z| = \sqrt{2/\pi}$.
+
+For $\rho \in [-1, 1]$, the Bonami--Beckner noise operator $T_\rho$ acts on functions
+$h : \{-1, 1\}^n \to \R$ by $(T_\rho h)(x) = \E[h(Y) \mid X = x]$, where the coordinates $Y_i$ are
+independent given $X = x$ with $\Prob(Y_i = x_i \mid X = x) = (1+\rho)/2$. In the Fourier--Walsh
+expansion $h(x) = \sum_{S \subseteq [n]} \widehat{h}(S) \chi_S(x)$ with $\chi_S(x) = \prod_{i \in S} x_i$,
+we write $h_k := \sum_{|S| = k} \widehat{h}(S)\chi_S$ for the degree-$k$ homogeneous part,
+$h_{\ge 2} := \sum_{|S| \ge 2} \widehat{h}(S)\chi_S$, and $W_k[h] := \|h_k\|_2^2 = \sum_{|S|=k} \widehat{h}(S)^2$,
+where $\|h\|_p := (\E[|h(X)|^p])^{1/p}$. Then $T_\rho h = \sum_{k=0}^n \rho^k h_k$, and the
+Bonami--Beckner hypercontractive inequality~\cite{Bonami70,Beckner75,ODonnell14} states that
+$\|T_\tau h\|_q \le \|h\|_p$ whenever $1 \le p \le q < \infty$ and $|\tau| \le \sqrt{(p-1)/(q-1)}$.
+
+\textbf{Sign convention and normalization.}
+A Boolean indicator $g : \{-1, 1\}^n \to \{0, 1\}$ is \emph{balanced} if $\E[g(X)] = 1/2$. We pair
+each balanced indicator $g$ with its balanced sign function $f := 2g - 1 : \{-1, 1\}^n \to \{-1, 1\}$,
+which satisfies $\E[f(X)] = \widehat{f}(\emptyset) = 0$ and $\|f\|_2 = 1$. Since
+$T_\rho g = (1 + T_\rho f)/2$ and $1 - T_\rho g = (1 - T_\rho f)/2$, the symmetric $q$-stability
+\eqref{eq:sq-intro} satisfies the exact identity
+\begin{equation}
+  S_q(g, \rho) \;=\; 2^{1-q}\,\E\!\left[\frac{(1 + T_\rho f(X))^q + (1 - T_\rho f(X))^q}{2}\right].
+  \label{eq:sq-sign-identity}
+\end{equation}
+Because $X \stackrel{d}{=} -X$, $S_q(g, -\rho) = S_q(g, \rho)$, so we restrict to $\rho > 0$.
+In the high-noise scaling $\rho = c/q$ (with $c > 0$ and real $q \ge c$), we define the normalized
+functional
+\begin{align}
+  Z_q(f, c) &\;:=\; 2^{q-1} S_q(g, c/q) \;=\; \E\bigl[\Phi_q(q T_{c/q} f(X))\bigr], \nonumber \\
+  \Phi_q(u) &\;:=\; \frac{(1 + u/q)^q + (1 - u/q)^q}{2} \qquad (|u| \le q).
+  \label{eq:zq-def}
+\end{align}
+Let $a_i := \widehat{f}(\{i\}) = \E[f(X) X_i]$ denote the degree-$1$ Fourier coefficients of $f$,
+and set $L := c f_1 = c \sum_{i=1}^n a_i X_i$. For a dictator ($f(x) = \pm x_j$),
+$S_q(\Dict, \rho) = (\frac{1+\rho}{2})^q + (\frac{1-\rho}{2})^q$ and $Z_q(\Dict, c) = \Phi_q(c)$.
+For odd $m \ge 1$, the $m$-bit majority $\Maj_m(x) := \sgn(x_1 + \dots + x_m)$ is balanced with
+degree-$1$ Fourier coefficients $b_m := 2^{-(m-1)}\binom{m-1}{(m-1)/2}$ on its $m$ active coordinates
+and $0$ elsewhere. We write
+\begin{equation}
+  U_q(c) \;:=\; \sup_{n \ge 1}\ \sup_{\substack{f : \{-1,1\}^n \to \{-1,1\} \\ \E[f] = 0}} Z_q(f, c),
+  \qquad
+  B_q(c) \;:=\; \sup_{m \ge 1\text{ odd}} Z_q(\Maj_m, c).
+  \label{eq:uq-bq-def}
+\end{equation}
+
+\begin{remark}[Distinction from signed $L^q$-norms and one-sided stability]
+\label{rem:conventions}
+The symmetric $q$-stability $S_q(g, \rho)$ in \eqref{eq:sq-sign-identity} is a symmetrized moment
+of the $\{0, 1\}$-valued indicator $g$, and must not be confused with either the signed $L^q$-norm
+$\E[|T_\rho f|^q]$ (which equals $\rho^q$ for a dictator and decays as $(c/q)^q$ at $\rho = c/q$)
+or the one-sided stability $\E[(T_\rho g)^q]$~\cite{LiMedard21}. Only for $q = 2$ does $S_2(g, \rho)
+= \frac{1}{2}(1 + \E[(T_\rho f)^2])$ reduce to the signed $L^2$-moment.
+\end{remark}
+
+Finally, define the binary symmetric relative entropy $I : [-1, 1] \to [0, \log 2]$ by
+\begin{equation}
+  I(s) \;:=\; \frac{1+s}{2}\log(1+s) + \frac{1-s}{2}\log(1-s),
+  \label{eq:I-def}
+\end{equation}
+with $0 \log 0 := 0$. Its derivatives satisfy $I'(s) = \atanh(s)$ and $I''(s) = (1 - s^2)^{-1} =
+\sum_{k=0}^\infty s^{2k}$ for $|s| < 1$, so $I$ is the convex conjugate of $u \mapsto \log\cosh u$:
+\begin{equation}
+  \log\cosh u \;=\; \max_{s \in [-1, 1]}\bigl(s u - I(s)\bigr),
+  \label{eq:legendre}
+\end{equation}
+uniquely attained at $s = \tanh u$. We also set $v := \mu^2 c^2 = 2 c^2 / \pi$ and
+$H_0 := v/2 = c^2 / \pi$.
+
+\section{Dimension-Uniform Expansion, Majority Phases, and Variational Reduction}
+\label{sec:expansion}
+
+We begin by deriving a dimension-uniform second-order expansion of $Z_q(f, c)$, which turns the
+many-party high-noise optimization into a tractable degree-$1$ Fourier problem.
+
+\begin{theorem}[Dimension-uniform $O(q^{-2})$ expansion]
+\label{thm:expansion}
+Fix $c_{\max} > 0$. Uniformly over all dimensions $n \ge 1$, all balanced sign functions
+$f : \{-1, 1\}^n \to \{-1, 1\}$, all $c \in (0, c_{\max}]$, and all real $q \ge \max(2, 2 c_{\max})$,
+\begin{equation}
+  Z_q(f, c) \;=\; \E[\cosh L] - \frac{1}{2q}\,\E[L^2 \cosh L] + O_{c_{\max}}(q^{-2}),
+  \label{eq:uniform-expansion}
+\end{equation}
+where $L = c \sum_{i=1}^n a_i X_i$ and $\E[\cosh L] = \prod_{i=1}^n \cosh(c a_i)$.
+\end{theorem}
+
+\begin{IEEEproof}
+Set $U := q T_{c/q} f$. For any $p \ge 2$, if $(p-1)(c/q)^2 \le 1$, Bonami--Beckner
+hypercontractivity and Parseval (using $\widehat{f}(\emptyset) = 0$ and $\|f\|_2 = 1$) give
+$\|U\|_p \le q\|T_{\sqrt{p-1}\,c/q} f\|_2 \le q(\sqrt{p-1}\,c/q)\|f\|_2 = c\sqrt{p-1}$. In the
+complementary range $(p-1)(c/q)^2 > 1$, the trivial bound $|T_{c/q} f| \le 1$ gives
+$\|U\|_p \le q < c\sqrt{p-1}$. Thus $\|U\|_p \le c\sqrt{p-1}$ for every $p \ge 2$, and the same
+estimate $\|L\|_p \le c\sqrt{p-1}$ holds for $L = c f_1$ by degree-$1$ hypercontractivity. Hence
+for any fixed $B > 0$,
+\begin{equation}
+  \E[e^{B|U|}] \;\le\; 1 + B c + \sum_{k=2}^\infty \frac{(B c \sqrt{k-1})^k}{k!},
+  \label{eq:exp-moment}
+\end{equation}
+which converges uniformly for $c \in (0, c_{\max}]$ by $k! \ge (k/e)^k$; the same uniform bound
+holds for $\E[e^{B|L|}]$. Furthermore, since $U - L = q T_{c/q} f_{\ge 2}$ has minimum Fourier
+degree~$2$ and $\sqrt{3}\,c/q \le \sqrt{3}/2 < 1$ for $q \ge 2 c_{\max}$, hypercontractivity and
+Parseval yield
+\begin{equation}
+  \|U - L\|_2 \;\le\; \frac{c^2}{q}, \qquad
+  \|U - L\|_4 \;\le\; \frac{3 c^2}{q}, \qquad
+  \left\|U - L - \frac{c^2}{q} f_2\right\|_2 \;\le\; \frac{c^3}{q^2}.
+  \label{eq:ul-bounds}
+\end{equation}
+
+Next, we compare $\Phi_q(u)$ with $\cosh u - \frac{u^2}{2q}\cosh u$ for $|u| \le q$ and $q \ge 2$.
+For $|u| \le q/2$, write $z := q\log(1 + u/q) - u \le 0$. Expanding $\log(1+t)$ for $|t| \le 1/2$
+gives $z = -\frac{u^2}{2q} + R_q(u)$ with $|R_q(u)| \le \frac{2|u|^3}{3 q^2}$ and $|z| \le u^2/q$.
+Since $0 \le e^z - 1 - z \le z^2/2$ for all $z \le 0$,
+\[
+  \left|(1 + u/q)^q - e^u\!\left(1 - \frac{u^2}{2q}\right)\right|
+  \;=\; e^u \bigl|e^z - 1 - z + R_q(u)\bigr|
+  \;\le\; e^{|u|}\left(\frac{u^4}{2 q^2} + \frac{2|u|^3}{3 q^2}\right).
+\]
+For $q/2 < |u| \le q$ and $q \ge 2$, we have $0 \le (1 + u/q)^q \le e^u$, so the left-hand side is
+bounded by $e^{|u|}(1 + u^2/(2q)) \le 5 e^{|u|} u^4/q^2$ (as $2|u|/q > 1$ and $q \ge 2$). Averaging
+$u$ and $-u$ yields, for all $|u| \le q$ and $q \ge 2$,
+\[
+  \left|\Phi_q(u) - \left(\cosh u - \frac{u^2}{2q}\cosh u\right)\right|
+  \;\le\; \frac{e^{|u|}}{q^2}\left(\frac{2}{3}|u|^3 + 5 u^4\right)
+  \;\le\; \frac{124\, e^{2|u|}}{q^2},
+\]
+using $t^3 \le 6 e^t$ and $t^4 \le 24 e^t$ for $t \ge 0$. Taking expectations and applying
+\eqref{eq:exp-moment} yields $Z_q(f, c) = \E[\cosh U] - \frac{1}{2q}\E[U^2 \cosh U] + O_{c_{\max}}(q^{-2})$.
+
+To replace $U$ by $L$ in $\E[\cosh U]$, expand $\cosh$ around $L$:
+\[
+  \E[\cosh U - \cosh L]
+  \;=\; \E[(U - L)\sinh L] + \E\!\left[(U - L)^2 \int_0^1 (1 - t)\cosh(L + t(U - L))\,dt\right].
+\]
+Crucially, $f_2(-x) = f_2(x)$ is even whereas $\sinh L(-x) = -\sinh L(x)$ is odd; since
+$X \stackrel{d}{=} -X$, the level-$2$ contribution $\frac{c^2}{q}\E[f_2 \sinh L]$ vanishes
+identically (without assuming $f$ is odd). The remaining linear term is bounded by
+$\|U - L - \frac{c^2}{q}f_2\|_2 \|\sinh L\|_2 \le (c^3/q^2)\|e^{|L|}\|_2 = O_{c_{\max}}(q^{-2})$
+by \eqref{eq:ul-bounds}, and the quadratic remainder is bounded by
+$\frac{1}{2}\|U - L\|_4^2(\|e^{|U|}\|_2 + \|e^{|L|}\|_2) = O_{c_{\max}}(q^{-2})$. Finally, the
+derivative of $\eta(x) := x^2 \cosh x$ satisfies $|\eta'(x)| \le (2|x| + x^2)e^{|x|} \le 4 e^{2|x|}$,
+so
+\[
+  \frac{1}{2q}\bigl|\E[U^2 \cosh U - L^2 \cosh L]\bigr|
+  \;\le\; \frac{2}{q}\,\|U - L\|_2\bigl(\|e^{2|U|}\|_2 + \|e^{2|L|}\|_2\bigr)
+  \;=\; O_{c_{\max}}(q^{-2}).
+\]
+Combining these estimates proves \eqref{eq:uniform-expansion}.
+\end{IEEEproof}
+
+Applying Theorem~\ref{thm:expansion} to odd majorities $\Maj_m$ gives the limiting log-objective
+$h_m(c) := \log\E[\cosh(c b_m \sum_{i=1}^m X_i)] = m\log\cosh(c b_m)$, with Stirling limit
+$h_\infty(c) := \lim_{m\to\infty} h_m(c) = c^2/\pi$ (since $m b_m^2 \to 2/\pi$). Remarkably,
+only widths $1$, $3$, $5$, and $\infty$ ever appear on the upper envelope.
+
+\begin{theorem}[Exact odd-majority phase diagram]
+\label{thm:majority-phases}
+For every $c > 0$,
+\begin{equation}
+  \sup_{m \ge 1\text{ odd}} h_m(c) \;=\; \max\bigl\{h_1(c),\, h_3(c),\, h_5(c),\, h_\infty(c)\bigr\},
+  \label{eq:maj-envelope}
+\end{equation}
+with $h_m(c) < \max\{h_5(c), h_\infty(c)\}$ strictly for every odd $m \ge 7$ and every $c > 0$.
+The three phase transitions on the upper envelope are the unique positive roots
+$c_{1,3} < c_{3,5} < c_{5,\infty}$ of $h_1 = h_3$, $h_3 = h_5$, and $h_5 = h_\infty$, which satisfy
+(by exact rational certification)
+\begin{align}
+  c_{1,3} &= 2\arcosh\!\left(\frac{1+\sqrt{5}}{2}\right) \in (2.1225, 2.1226), \nonumber \\
+  c_{3,5} &\in (2.1733, 2.1734), \qquad
+  c_{5,\infty} \in (2.1764, 2.1765).
+  \label{eq:maj-crossings}
+\end{align}
+For any fixed $c$ in $(0, c_{1,3})$, $(c_{1,3}, c_{3,5})$, or $(c_{3,5}, c_{5,\infty})$, the
+corresponding width $m \in \{1, 3, 5\}$ uniquely maximizes $S_q(\Maj_m, c/q)$ over all odd $m \ge 1$
+for all sufficiently large real $q$. For fixed $c > c_{5,\infty}$, a sequence of odd widths $m_q$
+achieves $\lim_{q\to\infty} \log Z_q(\Maj_{m_q}, c) = c^2/\pi$ if and only if $m_q \to \infty$.
+\end{theorem}
+
+\begin{IEEEproof}
+First, for any odd $m < j$ we have $b_m > b_j > 0$, and $c \mapsto h_m(c)/h_j(c)$ is strictly
+decreasing on $(0, \infty)$. Indeed, $h'_m(c)/h'_j(c) = \frac{m b_m}{j b_j}\frac{\tanh(b_m c)}{\tanh(b_j c)}$,
+whose logarithmic derivative is $2 b_m / \sinh(2 b_m c) - 2 b_j / \sinh(2 b_j c) < 0$ because
+$u \mapsto u/\sinh u$ is strictly decreasing on $(0, \infty)$; since $h_m(0) = h_j(0) = 0$ and
+$h'_j > 0$, the ratio $h_m(c)/h_j(c)$ is a weighted average of $h'_m/h'_j$ over $[0, c]$ and is
+therefore strictly decreasing. The same argument shows that $h_m(c)/h_\infty(c)$ is strictly
+decreasing on $(0, \infty)$ because $\tanh(b_m c)/c$ strictly decreases.
+
+For $h_1(c) = h_3(c)$, the identity $\cosh c = \cosh^3(c/2)$ with $u = \cosh(c/2) > 1$ reduces to
+$2 u^2 - 1 = u^3$, i.e., $(u - 1)(u^2 - u - 1) = 0$, giving $u = (1+\sqrt{5})/2$ and
+$c_{1,3} = 2\arcosh((1+\sqrt{5})/2)$. Exact rational certification (Appendix~\ref{app:rational},
+Table~\ref{tab:rational-certs}) brackets the three roots in \eqref{eq:maj-crossings} and verifies
+$h_5(c_0) > h_\infty(c_0)$ at the single cutoff $c_0 := 2.1764$.
+
+To exclude all odd $m \ge 7$ simultaneously for all $c > 0$, it suffices to show
+$h_m(c_0) < h_\infty(c_0)$ for every odd $m \ge 7$: indeed, monotonicity then gives
+$h_m(c)/h_5(c) \le h_m(c_0)/h_5(c_0) < 1$ for $c \le c_0$ and
+$h_m(c)/h_\infty(c) \le h_m(c_0)/h_\infty(c_0) < 1$ for $c \ge c_0$. Exact rational evaluation
+checks $7 \le m \le 23$ directly (Appendix~\ref{app:rational}). For $m \ge 25$, set
+$W_m := (\pi/2) m b_m^2$, which satisfies $W_m \to 1$ and the recurrence
+$W_{m+2} = r_m W_m$ with $r_m := m(m+2)/(m+1)^2$. Defining $A_m := 1 + \frac{1}{2m}$ and
+$B_m := A_m + \frac{1}{8 m^2}$, direct algebra yields
+\[
+  A_{m+2} - r_m A_m = \frac{1}{2(m+2)(m+1)^2} > 0,
+  \qquad
+  r_m B_m - B_{m+2} = \frac{3m + 8}{8 m (m+1)^2 (m+2)^2} > 0,
+\]
+so $A_m/W_m$ increases and $B_m/W_m$ decreases to~$1$; hence $A_m \le W_m \le B_m$ for all odd
+$m \ge 1$. Moreover, for all $x \ge 0$, $\log\cosh x \le x^2/2 - x^4/12 + x^6/45$: indeed,
+$\tanh x \le x$ implies $\tanh x = \int_0^x (1 - \tanh^2 t)\,dt \ge x - x^3/3$, whence
+$\frac{d}{dx}(x - \frac{x^3}{3} + \frac{2x^5}{15} - \tanh x) = \tanh^2 x - x^2 + \frac{2}{3}x^4 \ge 0$
+(trivially for $x^2 \ge 3/2$, and by squaring $\tanh x \ge x - x^3/3 \ge 0$ for $x^2 \le 3/2$),
+and integrating from $0$ to $x$ gives the polynomial bound. Setting $t := 1/m \le 1/25$ and
+$\kappa := 2 c_0^2/\pi \in (3.015, 3.016)$ (Appendix~\ref{app:rational}), we obtain
+$c_0^2 b_m^2 = \kappa t W_m$, $W_m^2 \ge A_m^2 \ge 1 + t$, and $W_m \le B_{25}$, hence
+\begin{align*}
+  \frac{h_m(c_0)}{h_\infty(c_0)}
+  &\;\le\; W_m - \frac{\kappa}{6}\, t W_m^2 + \frac{2\kappa^2}{45}\, t^2 W_m^3 \\
+  &\;\le\; 1 + \left(\frac{1}{2} - \frac{3.015}{6}\right) t
+    + \left(\frac{1}{8} - \frac{3.015}{6} + \frac{2(3.016)^2 B_{25}^3}{45}\right) t^2 \;<\; 1,
+\end{align*}
+where the quadratic coefficient is positive and strictly smaller than $25(3.015/6 - 1/2)$, as
+certified rationally in Appendix~\ref{app:rational}. This proves \eqref{eq:maj-envelope}. Since
+$h_m(c) \to h_\infty(c)$ as $m \to \infty$, for any fixed $c$ in $(0, c_{1,3})$, $(c_{1,3}, c_{3,5})$,
+or $(c_{3,5}, c_{5,\infty})$ the unique optimal width $m^*$ is strictly separated from
+$\sup_{m \ne m^*} h_m(c)$ (and for $c > c_{5,\infty}$ every bounded sequence of odd widths stays
+bounded away from $h_\infty(c)$); the finite-$q$ assertions then follow immediately from the
+uniform $O_c(q^{-1})$ convergence in Theorem~\ref{thm:expansion}.
+\end{IEEEproof}
+
+We now turn to unrestricted balanced Boolean functions and establish the dual variational
+representation of the limiting log-objective.
+
+\begin{proposition}[Variational reduction and finite-dimensional approximation]
+\label{prop:variational}
+For every $c > 0$, the limit $V(c) := \lim_{q \to \infty} \log U_q(c)$ exists and equals
+\begin{equation}
+  V(c) \;=\; \sup_{n, f} \sum_{i=1}^n \log\cosh(c a_i)
+       \;=\; \sup_{n \ge 1,\ s \in [-1, 1]^n}
+             \left\{ c\,\E\!\left|\sum_{i=1}^n s_i X_i\right| - \sum_{i=1}^n I(s_i) \right\}.
+  \label{eq:variational}
+\end{equation}
+Balanced odd linear threshold functions achieve the same supremum $V(c)$. Moreover, for every
+$K \ge 1$, defining
+\begin{equation}
+  V_K(c) \;:=\; \max_{\substack{s \in [0, 1]^K,\ \sigma \ge 0 \\ \|s\|_2^2 + \sigma^2 \le 4 c^2}}
+    \left\{ c\,\E\!\left|\sum_{i=1}^K s_i X_i + \sigma Z\right| - \sum_{i=1}^K I(s_i) - \frac{\sigma^2}{2} \right\},
+  \label{eq:vk-def}
+\end{equation}
+we have $0 \le V(c) - V_K(c) \le 3 c^2 / (K + 1)^{1/4}$.
+\end{proposition}
+
+\begin{IEEEproof}
+Since $\E[\cosh L] \ge 1$, Theorem~\ref{thm:expansion} yields
+$\lim_{q\to\infty} \log U_q(c) = \sup_{n, f} \sum_i \log\cosh(c a_i)$. Substituting the convex
+conjugate identity \eqref{eq:legendre} into each summand and interchanging suprema gives
+\[
+  V(c) \;=\; \sup_{n \ge 1,\ s \in [-1, 1]^n}
+    \left\{ c \sup_{\substack{f : \{-1,1\}^n \to \{-1,1\} \\ \E[f] = 0}}
+      \E\!\left[f(X)\sum_{i=1}^n s_i X_i\right] - \sum_{i=1}^n I(s_i) \right\}.
+\]
+For fixed $s$, the inner expectation is at most $\E|\sum_i s_i X_i|$, attained with equality by the
+balanced odd LTF that equals $\sgn(\sum_i s_i X_i)$ where nonzero and assigns opposite signs on
+antipodal pairs of the zero set (equivalently, taking a vanishingly small generic perturbation of
+$s$). This proves \eqref{eq:variational}.
+
+Write $D(s) := c\,\E|\sum_i s_i X_i| - \sum_i I(s_i)$. Because $I(s) \ge s^2/2$ and
+$\E|\sum_i s_i X_i| \le \|s\|_2$, we have $D(s) \le c\|s\|_2 - \frac{1}{2}\|s\|_2^2 < 0 = D(0)$
+whenever $\|s\|_2 > 2c$, so \eqref{eq:variational} may be restricted to $\|s\|_2 \le R := 2c$.
+By symmetry of $X$, we may assume $1 \ge s_1 \ge \dots \ge s_n \ge 0$. Any feasible $(s, \sigma)$ in
+\eqref{eq:vk-def} is approximated in \eqref{eq:variational} by appending $N$ weights equal to
+$\sigma/\sqrt{N}$ and letting $N \to \infty$ (via the central limit theorem and $I(u) = u^2/2 + O(u^4)$),
+so $V_K(c) \le V(c)$; the maximum defining $V_K(c)$ is attained by continuity on a compact domain.
+
+Conversely, given $s$ with $\|s\|_2 \le R$ (padded with zeros if $n < K$), set
+$\sigma^2 := \sum_{i > K} s_i^2$. Then $\sum_{i > K} I(s_i) \ge \sigma^2/2$, and monotonicity of
+$s_i$ gives $(K + 1)s_{K+1}^2 \le R^2$, hence $\sum_{i > K} s_i^4 \le s_{K+1}^2 \sigma^2 \le R^4/(K+1)$.
+Let $\phi_\delta(x) := \sqrt{x^2 + \delta^2}$ for $\delta > 0$. Since $|x| \le \phi_\delta(x) \le |x| + \delta$,
+we have $\E|A| - \E|B| \le \delta + \E[\phi_\delta(A) - \phi_\delta(B)]$ for any $A, B$. Direct
+differentiation gives $\phi_\delta^{(4)}(x) = 3\delta^{-3}(4u - 1)(1+u)^{-7/2}$ with $u = x^2/\delta^2$;
+for $u \le 1/4$ we have $|4u - 1| \le 1 \le (1+u)^{7/2}$, and for $u > 1/4$ we have
+$(1+u)^{7/2} \ge (1+u)^3 = (4u - 1) + (2 - u + 3u^2 + u^3) > 4u - 1$, so
+$\|\phi_\delta^{(4)}\|_\infty = 3\delta^{-3}$. Replacing the independent summands $s_i X_i$
+($i > K$) one by one with independent centered Gaussians $s_i Z_i \sim \mathcal{N}(0, s_i^2)$
+matches moments through order~$3$, so Taylor's theorem yields a total Lindeberg swap error of at
+most $\frac{3\delta^{-3}}{24}\sum_{i > K} s_i^4 (\E[X_i^4] + \E[Z_i^4]) = \frac{1}{2}\delta^{-3}\sum_{i > K} s_i^4
+\le \frac{1}{2}\delta^{-3} R^4/(K+1)$. Multiplying by $c$ and choosing $\delta := R/(K+1)^{1/4}$
+yields $V(c) - V_K(c) \le c(\delta + \frac{1}{2}\delta) = \frac{3}{2} c R/(K+1)^{1/4} = 3 c^2/(K+1)^{1/4}$.
+\end{IEEEproof}
+
+Before attacking arbitrary weight vectors, we show that a single macroscopic Fourier weight mixed
+with an arbitrary low-influence tail cannot beat the dictator--Gaussian envelope.
+
+\begin{proposition}[Single-macroscopic-weight exclusion]
+\label{prop:single-weight}
+Let $c > 0$, and let $(f^{(k)})_{k \ge 1}$ be a sequence of balanced sign functions whose
+second-largest degree-$1$ Fourier coefficient magnitude tends to~$0$. Then
+\begin{equation}
+  \limsup_{k \to \infty} \sum_i \log\cosh\bigl(c a_i^{(k)}\bigr)
+  \;\le\; \max\bigl\{\log\cosh c,\; c^2/\pi\bigr\}.
+  \label{eq:single-weight}
+\end{equation}
+Moreover, if $\lim_{k \to \infty} \max_i |a_i^{(k)}| \in (0, 1)$, then the inequality
+\eqref{eq:single-weight} is strict.
+\end{proposition}
+
+\begin{IEEEproof}
+Passing to a subsequence and relabeling/flipping coordinates, assume $a_1^{(k)} \to a \in [0, 1]$
+and $b_k := (\sum_{i \ge 2} (a_i^{(k)})^2)^{1/2} \to b \in [0, 1]$. Since $\log\cosh u = u^2/2 + O_c(u^4)$
+on $[-c, c]$ and $\sum_{i \ge 2} (a_i^{(k)})^4 \le (\max_{i \ge 2} |a_i^{(k)}|)^2 b_k^2 \to 0$,
+the sum in \eqref{eq:single-weight} converges to $\log\cosh(ca) + c^2 b^2/2$. If $b > 0$, the
+normalized tail $T^{(k)} := b_k^{-1}\sum_{i \ge 2} a_i^{(k)} X_i$ satisfies Lindeberg's condition
+and converges in distribution to $Z \sim \mathcal{N}(0, 1)$, independent of $X_1$, with uniform
+second moments. For any $w \ge 0$,
+\begin{align*}
+  w a_1^{(k)} + b_k
+  &\;=\; \E\bigl[f^{(k)}(X)(w X_1 + T^{(k)})\bigr]
+   \;\le\; \E\bigl|w X_1 + T^{(k)}\bigr| \\
+  &\;\longrightarrow\; \E|w X_1 + Z| \;=\; w(2\Phi(w) - 1) + 2\phi(w).
+\end{align*}
+Thus $w a + b \le w(2\Phi(w) - 1) + 2\phi(w)$ for all $w \ge 0$ (which also holds trivially if $b = 0$).
+If $a = 1$, letting $w \to \infty$ forces $b = 0$, yielding $\log\cosh c$. If $a \in [0, 1)$, define
+$w \ge 0$ uniquely by $a(w) := 2\Phi(w) - 1 = a$; then $b \le 2\phi(w)$, so the limit is at most
+\[
+  H(w) \;:=\; \log\cosh(c a(w)) + 2 c^2 \phi(w)^2 \;=\; \log\cosh(c a(w)) + \frac{c^2}{\pi} e^{-w^2}.
+\]
+Setting $v(w) := 2 w \phi(w)$ and $D(w) := c^{-1}\tanh(c a(w)) - v(w)$, we have
+$H'(w) = 2 c^2 \phi(w) D(w)$; since $a'(w) = 2\phi(w)$ and $v'(w) = 2(1 - w^2)\phi(w)$,
+\[
+  \frac{dD}{da} \;=\; \sech^2(c a) - (1 - w^2) \;=\; w^2 - \tanh^2(c a).
+\]
+For $w \ge 1$, $dD/da > 0$. For $w \in (0, 1)$, $dD/da$ has the sign of $\atanh(w)/a(w) - c$.
+Because $\atanh(w)/w = \sum_{j=0}^\infty \frac{w^{2j}}{2j+1}$ strictly increases on $(0, 1)$ while
+$a(w)/w = \frac{1}{w}\int_0^w 2\phi(t)\,dt$ strictly decreases on $(0, \infty)$, the ratio
+$\atanh(w)/a(w)$ is strictly increasing on $(0, 1)$. Consequently $D$, which satisfies $D(0) = 0$
+and $\lim_{w \to \infty} D(w) = c^{-1}\tanh c > 0$, either stays strictly positive on $(0, \infty)$
+or changes sign once from negative to positive. In both cases $H$ attains no interior local maximum,
+so $H(w) < \max\{H(0), \lim_{w\to\infty} H(w)\} = \max\{c^2/\pi, \log\cosh c\}$ for every
+$w \in (0, \infty)$.
+\end{IEEEproof}
+
+\section{Fourth-Power Rademacher Comparison and the Gaussian Phase (\texorpdfstring{$c \ge 17/5$}{c >= 17/5})}
+\label{sec:gaussian}
+
+Proposition~\ref{prop:variational} shows that resolving $V(c) = c^2/\pi$ requires comparing the
+first absolute moment $\E|\sum_i s_i X_i|$ of an arbitrary Rademacher sum against its Gaussian
+counterpart $\mu \|s\|_2$ with a quantitative error controlled by $\sum_i s_i^4$, so that the
+quartic term in the binary entropy penalty $I(s_i)$ can absorb the discrepancy. We now prove a
+sharp adaptive and global fourth-power comparison.
+
+\begin{theorem}[Adaptive and global fourth-power Rademacher bound]
+\label{thm:rademacher}
+Let $b = (b_1, \dots, b_n) \in \R^n$ satisfy $\sum_{i=1}^n b_i^2 = 1$, and set
+$b_* := \max_{1 \le i \le n} |b_i|$ and $Q_b := \sum_{i=1}^n b_i^4$.
+\begin{enumerate}
+  \item \emph{(Adaptive bound)} For every $b_0 \in (0, 1)$, whenever $b_* \le b_0$,
+    \begin{equation}
+      \E\!\left|\sum_{i=1}^n b_i X_i\right| \;\le\; \mu + C_{\mathrm{F}}(b_0)\, Q_b,
+      \label{eq:adaptive-rad}
+    \end{equation}
+    where $t_0 := \pi/(2 b_0)$, $K_\pi := 3(\pi^2 - 8)/\pi^4$, and
+    \begin{equation}
+      C_{\mathrm{F}}(b_0) \;:=\; \frac{\mu}{12(1 - b_0^2)^{3/2}}
+        + 2\left(\frac{2}{\pi}\right)^5 t_0 e^{-t_0^2/2}
+        + 2\mu\left(\frac{1}{6} + K_\pi b_0^2\right).
+      \label{eq:cf-def}
+    \end{equation}
+    The function $C_{\mathrm{F}}$ is strictly increasing on $(0, 1)$ with
+    $\lim_{b_0 \to 0^+} C_{\mathrm{F}}(b_0) = \frac{5}{12}\mu < 0.33246$.
+  \item \emph{(Global bound)} For every unit vector $b \in \R^n$ (by exact rational certification
+    of the $b_0 = 5/8$ split),
+    \begin{equation}
+      \E\!\left|\sum_{i=1}^n b_i X_i\right| \;\le\; \mu + \frac{47}{100}\sum_{i=1}^n b_i^4.
+      \label{eq:global-rad}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Discard zero entries and replace each $b_i$ by $|b_i| > 0$.
+
+\emph{Part~1.} Suppose $b_* \le b_0 < 1$, and set $t_* := \pi/(2 b_*) \ge t_0 = \pi/(2 b_0) > \pi/2 > 1$.
+For every real $x$, integration by parts gives $|x| = \frac{2}{\pi}\int_0^\infty (1 - \cos(tx)) t^{-2}\,dt$.
+Applying Tonelli's theorem to $S := \sum_i b_i X_i$ and to $Z \sim \mathcal{N}(0, 1)$ separately and
+subtracting yields
+\begin{equation}
+  \E|S| - \mu \;=\; \frac{2}{\pi}\int_0^\infty \frac{e^{-t^2/2} - \prod_{i=1}^n \cos(b_i t)}{t^2}\,dt.
+  \label{eq:fourier-l1}
+\end{equation}
+We split \eqref{eq:fourier-l1} into three contributions:
+\begin{itemize}
+  \item \emph{Region $[0, t_*]$:} For $u \in [0, \pi/2]$, integrating $\tan u \ge u$ yields
+    $0 \le \cos u \le e^{-u^2/2}$. Moreover, alternating Taylor bounds give
+    $e^{-u^2/2} \le 1 - \frac{u^2}{2} + \frac{u^4}{8} - \frac{u^6}{48} + \frac{u^8}{384}$ and
+    $\cos u \ge 1 - \frac{u^2}{2} + \frac{u^4}{24} - \frac{u^6}{720}$, so
+    \[
+      0 \;\le\; e^{-u^2/2} - \cos u \;\le\; \frac{u^4}{12} - u^6\left(\frac{7}{360} - \frac{u^2}{384}\right)
+      \;\le\; \frac{u^4}{12},
+    \]
+    since $u^2 \le (\pi/2)^2 < 112/15$. Telescoping $e^{-t^2/2} - \prod_i \cos(b_i t)$ on $[0, t_*]$
+    gives
+    \[
+      0 \;\le\; e^{-t^2/2} - \prod_{i=1}^n \cos(b_i t)
+      \;\le\; \frac{t^4}{12}\sum_{i=1}^n b_i^4 e^{-(1 - b_i^2)t^2/2}.
+    \]
+    Integrating $\frac{2}{\pi} t^{-2}\,dt$ over $[0, t_*] \subset [0, \infty)$ using
+    $\frac{2}{\pi}\int_0^\infty t^2 e^{-a t^2/2}\,dt = \mu a^{-3/2}$ bounds this part by
+    $\frac{\mu}{12(1 - b_0^2)^{3/2}} Q_b$.
+
+  \item \emph{Pre-zero tail on $[t_*, \infty)$:} Weighted AM--GM with weights $b_i^2$ yields
+    \[
+      \left|\prod_{i=1}^n \cos(b_i t)\right| \;\le\; \sum_{i=1}^n b_i^2 |\cos(b_i t)|^{1/b_i^2}.
+    \]
+    For each $i$, we have $|\cos(b_i t)|^{1/b_i^2} \le e^{-t^2/2}$ on $[t_*, \pi/(2 b_i)]$.
+    Combining $e^{-t^2/2}$ with these pre-zero integrals (whose weights sum to~$1$) and using
+    $t^{-2} \le t/t_*^3$ gives at most $\frac{4}{\pi} t_*^{-3} e^{-t_*^2/2}$. Since
+    $Q_b \ge b_*^4 = (\pi/(2 t_*))^4$ and $t \mapsto t e^{-t^2/2}$ decreases on $[1, \infty)$,
+    this contribution is bounded by
+    \[
+      2\left(\frac{2}{\pi}\right)^5 t_* e^{-t_*^2/2} Q_b
+      \;\le\; 2\left(\frac{2}{\pi}\right)^5 t_0 e^{-t_0^2/2} Q_b.
+    \]
+
+  \item \emph{Post-zero peaks on $[\pi/(2 b_i), \infty)$:} Substitute $u = b_i t$ and partition
+    $[\pi/2, \infty) = \bigcup_{j=1}^\infty [j\pi - \pi/2, j\pi + \pi/2]$. Writing $u = j\pi + w$
+    ($|w| \le \pi/2$), we have $|\cos u|^{1/b_i^2} = (\cos w)^{1/b_i^2} \le e^{-w^2/(2 b_i^2)}$.
+    Pairing $w$ and $-w$ with $a := j\pi \ge \pi$ gives the exact identity
+    \[
+      \frac{1}{2}\left[\frac{1}{(a+w)^2} + \frac{1}{(a-w)^2}\right]
+      \;=\; \frac{1}{a^2} + \frac{w^2(3a^2 - w^2)}{a^2(a^2 - w^2)^2}
+      \;\le\; \frac{1}{a^2} + \frac{3 w^2}{(a^2 - \pi^2/4)^2}.
+    \]
+    Summing over $j \ge 1$ uses $\sum_{j=1}^\infty (j\pi)^{-2} = 1/6$ and the partial-fraction
+    identity
+    \begin{align*}
+      \sum_{j=1}^\infty \frac{3}{(j^2 \pi^2 - \pi^2/4)^2}
+      &= \frac{48}{\pi^4}\sum_{j=1}^\infty \frac{1}{(2j-1)^2 (2j+1)^2} \\
+      &= \frac{12}{\pi^4}\sum_{j=1}^\infty
+         \left(\frac{1}{(2j-1)^2} + \frac{1}{(2j+1)^2} - \frac{1}{2j-1} + \frac{1}{2j+1}\right) \\
+      &= \frac{3(\pi^2 - 8)}{\pi^4} = K_\pi,
+    \end{align*}
+    via telescoping and $\sum_{j=1}^\infty (2j-1)^{-2} = \pi^2/8$. Integrating against
+    $e^{-w^2/(2 b_i^2)}$ over $[-\pi/2, \pi/2]$ (extended to $\R$) yields at most
+    $\sqrt{2\pi}\, b_i(1/6 + K_\pi b_i^2)$. Including the Jacobian $b_i$, weight $b_i^2$,
+    and prefactor $2/\pi$ gives
+    \[
+      2\mu\sum_{i=1}^n b_i^4\left(\frac{1}{6} + K_\pi b_i^2\right)
+      \;\le\; 2\mu\left(\frac{1}{6} + K_\pi b_0^2\right) Q_b.
+    \]
+\end{itemize}
+Summing the three bounds proves \eqref{eq:adaptive-rad}. Each term in $C_{\mathrm{F}}(b_0)$ is
+strictly increasing on $(0, 1)$, and as $b_0 \to 0^+$ it tends to $\frac{\mu}{12} + \frac{\mu}{3}
+= \frac{5}{12}\mu$.
+
+\emph{Part~2.} Take $b_0 = 5/8$. For $b_* \le 5/8$, exact rational certification
+(Appendix~\ref{app:rational}) verifies $C_{\mathrm{F}}(5/8) < 0.463968 < 47/100$. For
+$b_* \in [5/8, 1]$, let $b_{i_*} = b_*$ and $Y := \sum_{i \ne i_*} b_i X_i$, so
+$\E[Y^2] = 1 - b_*^2$. Conditioning on $Y$ gives $\E|b_* X_{i_*} + Y| = b_* + \E[(|Y| - b_*)_+]$.
+Because $y^2 - 4 b_*(y - b_*) = (y - 2 b_*)^2 \ge 0$, we have $(|Y| - b_*)_+ \le Y^2/(4 b_*)$, and
+hence
+\begin{equation}
+  \E|S| \;\le\; h(b_*) \;:=\; \frac{3}{4} b_* + \frac{1}{4 b_*}.
+  \label{eq:large-bstar}
+\end{equation}
+For $g(u) := h(u) - \frac{47}{100} u^4$, the second derivative $g''(u) = \frac{1}{2 u^3} - \frac{141}{25} u^2$
+is strictly decreasing on $(0, \infty)$ and negative at $u = 5/8$, so $g$ is strictly concave on
+$[5/8, 1]$. Moreover $g'(5/8) < 0$ and $g(5/8) < \mu$ (Appendix~\ref{app:rational}), so
+$h(b_*) \le \mu + \frac{47}{100} b_*^4 \le \mu + \frac{47}{100} Q_b$ on $[5/8, 1]$.
+\end{IEEEproof}
+
+To leverage Theorem~\ref{thm:rademacher} on intermediate Euclidean radii without losing higher-order
+terms of $I(s_i)$, we pair it with the following tight convex-Jensen lower bound.
+
+\begin{lemma}[Exact Jensen entropy bound]
+\label{lem:jensen-entropy}
+For every nonzero vector $s \in [-1, 1]^n$ with $r^2 := \sum_{i=1}^n s_i^2 > 0$ and
+$\theta := (\sum_{i=1}^n s_i^4)/r^2 \in (0, 1]$,
+\begin{equation}
+  \sum_{i=1}^n I(s_i) \;\ge\; \frac{r^2}{\theta}\, I(\sqrt{\theta})
+  \;=\; r^2\left(\frac{1}{2} + \psi(\theta)\right),
+  \qquad
+  \psi(\theta) \;:=\; \sum_{k=2}^\infty \frac{\theta^{k-1}}{2k(2k-1)},
+  \label{eq:jensen-entropy}
+\end{equation}
+with equality whenever all nonzero coordinates of $s$ have equal magnitude.
+\end{lemma}
+
+\begin{IEEEproof}
+From $I''(t) = \sum_{k=0}^\infty t^{2k}$ on $(-1, 1)$, integrating twice gives
+$I(t) = \sum_{k=1}^\infty \frac{t^{2k}}{2k(2k-1)}$, which extends continuously to $t = \pm 1$
+since $\sum_{k=1}^\infty \frac{1}{2k(2k-1)} = \log 2 = I(1)$. Setting
+$\Phi_I(u) := \frac{1}{2} + \psi(u)$ on $[0, 1]$, we have $I(\sqrt{u}) = u \Phi_I(u)$, and every
+Taylor coefficient of $\psi$ is strictly positive, so $\Phi_I$ is strictly convex on $[0, 1]$.
+Applying Jensen's inequality with probability weights $p_i := s_i^2 / r^2$ gives
+$\sum_i I(s_i) = r^2 \sum_i p_i \Phi_I(s_i^2) \ge r^2 \Phi_I(\sum_i p_i s_i^2) = r^2 \Phi_I(\theta)$.
+\end{IEEEproof}
+
+Combining Theorem~\ref{thm:rademacher} and Lemma~\ref{lem:jensen-entropy} settles the entire
+Gaussian phase $c \ge 17/5$, sharpening the natural global-bound cutoff ($c \ge 5$) by $32\%$.
+
+\begin{theorem}[Gaussian-phase optimality and $\Omega(q^2)$ Fourier rigidity for $c \ge 17/5$]
+\label{thm:gaussian-phase}
+Fix any real $c \ge 17/5$, and recall $v = 2c^2/\pi$ and $H_0 = c^2/\pi$.
+\begin{enumerate}
+  \item \emph{(Leading order)} $V(c) = c^2/\pi$. Every finite-dimensional balanced sign function $f$
+    satisfies $\sum_i \log\cosh(c a_i) < c^2/\pi$, while odd majorities approach $c^2/\pi$ as
+    $m \to \infty$.
+  \item \emph{(Second-order asymptotics)} As real $q \to \infty$,
+    \begin{equation}
+      U_q(c) \;=\; e^{v/2}\left(1 - \frac{v(1+v)}{2q}\right) + O_c(q^{-2}),
+      \qquad
+      0 \;\le\; U_q(c) - B_q(c) \;=\; O_c(q^{-2}).
+      \label{eq:gaussian-asymp}
+    \end{equation}
+  \item \emph{(Fourier-support rigidity)} If a family $(f_q)$ of balanced sign functions satisfies
+    $U_q(c) - Z_q(f_q, c) \le A/q^2$ for a fixed constant $A \ge 0$, then its degree-$1$ Fourier
+    coefficients satisfy
+    \begin{equation}
+      \left|\sum_i a_i^2 - \frac{2}{\pi}\right| \;=\; O_{c,A}(q^{-1}),
+      \qquad
+      \sum_i a_i^4 \;=\; O_{c,A}(q^{-2}),
+      \label{eq:rigidity}
+    \end{equation}
+    and consequently $\max_i |a_i| = O_{c,A}(q^{-1/2})$ and
+    $|\{i : a_i \ne 0\}| = \Omega_{c,A}(q^2)$ for all sufficiently large $q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Set $c_* := 17/5$. For any balanced sign function $f$, write $H := \sum_i \log\cosh(c a_i)$ and
+$s_i := \tanh(c a_i) \in (-1, 1)$. By \eqref{eq:legendre}, $H = c\,\E[f\sum_i s_i X_i] - \sum_i I(s_i)
+\le D(s) := c\,\E|\sum_i s_i X_i| - \sum_i I(s_i)$. Put $r := \|s\|_2$, $x := r/c$,
+$Q := \sum_i s_i^4$, and (for $r > 0$) $\theta := Q/r^2 \in (0, 1]$ and $b_* := \max_i |s_i|/r$.
+Crucially, $|s_i| < 1$ enforces $b_* \le 1/r = 1/(c x)$. We partition $x \ge 0$ into three regimes
+(with all finite scalar inequalities certified rationally in Appendix~\ref{app:rational}):
+\begin{itemize}
+  \item \emph{Regime~1 ($0 \le x \le 39/100$):} Cauchy--Schwarz and $I(s_i) \ge s_i^2/2$ give
+    $D(s) \le c^2(x - x^2/2) \le c^2(\frac{39}{100} - \frac{1521}{20000}) < H_0 - 4.35\times 10^{-3} c^2$.
+  \item \emph{Regime~2 ($x \ge \alpha := 76/100$):} Here $b_* \le 1/(c x) \le 1/(\alpha c_*) = 125/323 < 5/8$.
+    Applying Theorem~\ref{thm:rademacher}(1) with $b_0 = 1/(\alpha c_*)$ and $I(s_i) \ge s_i^2/2 + s_i^4/12$
+    yields
+    \begin{align}
+      H \;\le\; D(s) &\;\le\; H_0 - \frac{(r - \mu c)^2}{2} - \kappa_c Q, \nonumber \\
+      \kappa_c &\;:=\; \frac{1}{12} - \frac{C_{\mathrm{F}}(1/(\alpha c_*))}{\alpha^3 c^2}
+        \;\ge\; \kappa_{c_*} \;>\; 0.011453 \;>\; 0.
+      \label{eq:regime2-deficit}
+    \end{align}
+  \item \emph{Regime~3 ($39/100 \le x \le 76/100$):} Combining Theorem~\ref{thm:rademacher} and
+    Lemma~\ref{lem:jensen-entropy} gives
+    \begin{equation}
+      \frac{H_0 - D(s)}{c^2}
+      \;\ge\; \frac{(\mu - x)^2}{2}
+        - \sup_{\theta \in [0, 1]} \left(\frac{C(x)}{c^2 x}\,\theta - x^2 \psi(\theta)\right),
+      \label{eq:regime3-bound}
+    \end{equation}
+    where $C(x) := \min\{47/100,\, C_{\mathrm{F}}(1/(c_* x))\}$ if $1/(c_* x) < 5/8$ and
+    $C(x) := 47/100$ otherwise (valid for all $c \ge c_*$ since $C_{\mathrm{F}}$ is increasing).
+    The right-hand side of \eqref{eq:regime3-bound} is nondecreasing in $c \ge c_*$. Covering
+    $[39/100, 76/100]$ by $37$ subintervals $[x_j, x_{j+1}]$ of width $1/100$ and $[0, 1]$ by
+    $21$ subintervals $[\theta_m, \theta_{m+1}]$, convexity of $\psi$ gives
+    $\psi(\theta) \ge \underline{p}_m + \underline{d}_m(\theta - \theta_m) \ge 0$ on
+    $[\theta_m, \theta_{m+1}]$, where $\underline{p}_m, \underline{d}_m$ are $50$-term partial sums
+    of $\psi(\theta_m)$ and $\psi'(\theta_m)$. On $[x_j, x_{j+1}] \times [\theta_m, \theta_{m+1}]$,
+    the parenthesized expression in \eqref{eq:regime3-bound} is bounded above by the affine function
+    $\frac{C(x_j)}{c_*^2 x_j}\theta - x_j^2(\underline{p}_m + \underline{d}_m(\theta - \theta_m))$,
+    whose maximum occurs at an endpoint. Exact rational verification across all $37$ subintervals
+    (Appendix~\ref{app:rational}) certifies $H_0 - D(s) > 7.17 \times 10^{-4} c^2 > 0$.
+\end{itemize}
+In particular, $H_0 - H > 0$ for every finite-dimensional balanced $f$ (in Regime~2, $r > 0$ forces
+$Q > 0$), while $h_m(c) \to H_0$ as $m \to \infty$, proving Part~1.
+
+For Parts~2 and~3, write $P(t) := \E[e^{t L}] = \prod_i \cosh(t c a_i)$ and $v_f := \sum_i (c a_i)^2 \le c^2$
+(by Parseval). By symmetry of $L$, $J := \E[L^2 \cosh L] = P''(1) = e^{g(1)}(g''(1) + g'(1)^2)$
+where $g(t) := \log P(t)$. Because $0 \le \frac{u^2}{2} - \log\cosh u \le \frac{u^4}{12}$,
+$0 \le u^2 - u\tanh u \le \frac{u^4}{3}$, and $0 \le u^2(1 - \sech^2 u) \le u^4$, we have
+$J = e^{v_f/2} v_f(1 + v_f) + O_c(\sum_i a_i^4)$. Since $|c a_i| \le c$, the ratio $u/\tanh u$ is
+bounded by $c/\tanh c$, giving $\sum_i a_i^4 \le (\tanh c)^{-4} Q = O_c(Q)$ and
+$0 \le v_f - r^2 \le \frac{2}{3} c^4 \sum_i a_i^4 = O_c(Q)$. Moreover $r^2 \le v_f \le c^2$, so the
+mean-value theorem yields $|J - J_0| \le C_J(|r - \mu c| + Q)$ with $J_0 := e^{v/2} v(1 + v)$.
+
+In Regime~2 ($r \ge \alpha c$), $H \ge 0$ implies $e^{H_0} - e^H \ge H_0 - H \ge \frac{1}{2}(r - \mu c)^2 + \kappa_c Q$.
+Combining with Theorem~\ref{thm:expansion}, completing the square via
+$\frac{C_J}{2q}|r - \mu c| \le \frac{1}{4}(r - \mu c)^2 + \frac{C_J^2}{4 q^2}$, and absorbing
+$\frac{C_J}{2q} Q \le \frac{\kappa_c}{2} Q$ for $q \ge C_J/\kappa_c$ yields
+\begin{equation}
+  Z_q(f, c) \;\le\; e^{H_0} - \frac{J_0}{2q} - \frac{(r - \mu c)^2}{4} - \frac{\kappa_c}{2} Q + O_c(q^{-2}).
+  \label{eq:gaussian-master}
+\end{equation}
+In Regimes~1 and~3 ($r < \alpha c$), the uniform gap $H_0 - H \ge \delta_c > 0$ and boundedness of
+$J$ give $Z_q(f, c) \le e^{H_0} - \frac{1}{2}\delta_c$ for all sufficiently large $q$. On the other
+hand, applying Theorem~\ref{thm:expansion} to $\Maj_m$ and letting $m \to \infty$ at fixed $q$ (using
+uniformity of the $O_c(q^{-2})$ remainder) gives $B_q(c) \ge e^{H_0} - \frac{J_0}{2q} - O_c(q^{-2})$.
+Together with \eqref{eq:gaussian-master}, this proves \eqref{eq:gaussian-asymp}.
+
+Finally, if $U_q(c) - Z_q(f_q, c) \le A/q^2$, then $f_q$ must eventually lie in Regime~2, and
+\eqref{eq:gaussian-master} forces $|r - \mu c| = O_{c,A}(q^{-1})$ and $Q = O_{c,A}(q^{-2})$.
+Transferring via $v_f = r^2 + O_c(Q)$ and $\sum_i a_i^4 = O_c(Q)$ yields \eqref{eq:rigidity}.
+Hence $\max_i |a_i| \le (\sum_i a_i^4)^{1/4} = O_{c,A}(q^{-1/2})$, and Cauchy--Schwarz
+$(\sum_i a_i^2)^2 \le N \sum_i a_i^4$ on $N := |\{i : a_i \ne 0\}|$ gives
+$N = \Omega_{c,A}(q^2)$ as $\sum_i a_i^2 \to 2/\pi > 0$.
+\end{IEEEproof}
+
+\section{Exact Finite-\texorpdfstring{$q$}{q} Dictator Optimality on \texorpdfstring{$0 < q\rho \le 3/2$}{0 < q rho <= 3/2}}
+\label{sec:dictator}
+
+We now turn to the complementary small-$c$ outer regime. For a balanced sign function
+$f : \{-1, 1\}^n \to \{-1, 1\}$, define its Hamming distance to the set of dictators and
+anti-dictators by
+\begin{equation}
+  \delta(f) \;:=\; \min_{1 \le i \le n,\ \varepsilon \in \{-1, 1\}} \Prob(f(X) \ne \varepsilon X_i)
+  \;=\; \frac{1 - \max_{1 \le i \le n} |a_i|}{2} \;\in\; [0, 1/2].
+  \label{eq:delta-def}
+\end{equation}
+We first establish leading-order dictator optimality with a uniform quantitative stability deficit
+for all $c \in (0, 3/2]$.
+
+\begin{lemma}[Leading-order dictator stability on $0 < c \le 3/2$]
+\label{lem:dictator-leading}
+For every $c \in (0, 3/2]$, every $n \ge 1$, and every balanced sign function
+$f : \{-1, 1\}^n \to \{-1, 1\}$,
+\begin{equation}
+  \log\cosh c - \sum_{i=1}^n \log\cosh(c a_i)
+  \;\ge\; \min\bigl\{2\,\delta(f)^2 \sech^4(3/2),\; 6 \times 10^{-4}\bigr\}\, c^2,
+  \label{eq:dictator-leading-gap}
+\end{equation}
+where the finite scalar comparisons are certified in exact rational arithmetic. In particular,
+$V(c) = \log\cosh c$ for all $c \in (0, 3/2]$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $\delta := \delta(f)$ and $s_i := \tanh(c|a_i|)$, relabeled so $s_1 \ge s_2 \ge \dots \ge s_n \ge 0$.
+By \eqref{eq:legendre}, $\sum_i \log\cosh(c a_i) \le D(s) = c\,\E|\sum_i s_i X_i| - \sum_i I(s_i)$.
+Note that $c \mapsto (\log\cosh c)/c^2$ is strictly decreasing on $(0, \infty)$: its numerator
+derivative $c\tanh c - 2\log\cosh c$ vanishes at $0$ and has derivative $c\sech^2 c - \tanh c =
+\sech^2 c(c - \frac{1}{2}\sinh(2c)) < 0$. If $s_1 = 0$, then $D(0) = 0$ and
+$\log\cosh c \ge \frac{\log\cosh(3/2)}{(3/2)^2} c^2 > 6 \times 10^{-4} c^2$. Otherwise put
+$y^2 := \sum_{i \ge 2} s_i^2$, $r := \sqrt{s_1^2 + y^2} > 0$, and $b_* := s_1 / r \in (0, 1]$.
+
+\emph{Case~A ($s_1 \ge c/2$):} Conditioning on $Y := \sum_{i \ge 2} s_i X_i$ as in
+\eqref{eq:large-bstar} gives $\E|s_1 X_1 + Y| \le s_1 + y^2/(4 s_1)$, and $\sum_{i \ge 2} I(s_i) \ge y^2/2$
+yields $D(s) \le c s_1 - I(s_1) + y^2(\frac{c}{4 s_1} - \frac{1}{2}) \le c s_1 - I(s_1)$. Since
+$g_c(s) := c s - I(s)$ satisfies $g_c(\tanh c) = \log\cosh c$, $g'_c(\tanh c) = 0$, and
+$g''_c(s) = -(1 - s^2)^{-1} \le -1$, we obtain
+$\log\cosh c - D(s) \ge \frac{1}{2}(\tanh c - s_1)^2$. Because $s_1 = \tanh(c(1 - 2\delta))$,
+$\tanh c - s_1 = \int_{c(1 - 2\delta)}^c \sech^2 u\,du \ge 2 c \delta \sech^2 c \ge 2 c \delta \sech^2(3/2)$,
+yielding $\log\cosh c - D(s) \ge 2 \delta^2 \sech^4(3/2)\, c^2$.
+
+\emph{Case~B ($s_1 < c/2$):} We split $(0, 3/2]$ into two subranges (all rational checks are in
+Appendix~\ref{app:rational}):
+\begin{itemize}
+  \item \emph{Subrange $0 < c \le 27/20$ (cutoff $b_1 := 47/100$):} If $b_* \le b_1$, then
+    Theorem~\ref{thm:rademacher}(1) and $Q_b \le b_*^2 \le b_1^2$ give
+    $\E|\sum_i s_i X_i| \le \alpha_1 r$ with $\alpha_1 := \mu + C_{\mathrm{F}}(b_1) b_1^2$, so
+    $D(s) \le c \alpha_1 r - r^2/2 \le \frac{1}{2}\alpha_1^2 c^2$. If $b_* > b_1$, then
+    $y^2 \le k_1 s_1^2$ with $k_1 := b_1^{-2} - 1$; since $\frac{c}{4 s_1} - \frac{1}{2} > 0$,
+    $D(s) \le c s_1(1 + k_1/4) - \frac{1 + k_1}{2} s_1^2 \le \frac{1}{2} h(b_1)^2 c^2$, where
+    $h(b_1) = \frac{1 + k_1/4}{\sqrt{1 + k_1}} = \frac{3}{4} b_1 + \frac{1}{4 b_1}$. Rational
+    certification shows $\max\{\alpha_1^2, h(b_1)^2\}/2 < \frac{\log\cosh(27/20)}{(27/20)^2} - 5 \times 10^{-3}
+    \le \frac{\log\cosh c}{c^2} - 5 \times 10^{-3}$.
+  \item \emph{Subrange $27/20 \le c \le 3/2$ (cutoff $b_2 := 1/2$):} Partition $[27/20, 3/2]$ into
+    three subintervals $[c_a, c_b]$ of width $1/20$. If $b_* \le 1/2$, Theorem~\ref{thm:rademacher}(1),
+    $I(s_i) \ge s_i^2/2 + s_i^4/12$, and $Q_b \le 1/4$ give, with $t := r/c \ge 0$,
+    \[
+      \frac{D(s)}{c^2} \;\le\; \left(\mu t - \frac{t^2}{2}\right)
+        + \frac{1}{4}\max\!\left\{0,\; C_{\mathrm{F}}(1/2) t - \frac{c_a^2 t^4}{12}\right\}.
+    \]
+    The first branch is at most $\mu^2/2 = 1/\pi < (\log\cosh c_b)/c_b^2 - 6 \times 10^{-2}$, while the second branch
+    is strictly concave in $t \ge 0$ and bounded above by a tangent bracket around its unique
+    maximizer strictly below $(\log\cosh c_b)/c_b^2 - 6 \times 10^{-4}$. If $b_* > 1/2$, then
+    $y^2 \le 3 s_1^2$, so using $I(s_1) \ge s_1^2/2 + s_1^4/12$ and $u := s_1/c \in [0, 1/2]$ yields
+    $D(s)/c^2 \le \frac{7}{4} u - 2 u^2 - \frac{c_a^2}{12} u^4$, again strictly concave and certified
+    strictly below $(\log\cosh c_b)/c_b^2 - 3 \times 10^{-3}$.
+\end{itemize}
+Combining Cases~A and~B establishes \eqref{eq:dictator-leading-gap}.
+\end{IEEEproof}
+
+We can now upgrade Lemma~\ref{lem:dictator-leading} to exact finite-$q$, dimension-uniform dictator
+optimality across the entire band $0 < q\rho \le 3/2$.
+
+\begin{theorem}[Exact finite-$q$ dictator optimality on $0 < q\rho \le 3/2$]
+\label{thm:dictator-finite-q}
+There exists an absolute constant $q_0 \ge 4$ (independent of dimension $n$ and $c = q\rho$) such
+that for every real $q \ge q_0$, every $\rho \in (0, 3/(2q)]$, every $n \ge 1$, and every balanced
+Boolean indicator $g : \{-1, 1\}^n \to \{0, 1\}$,
+\begin{equation}
+  S_q(g, \rho) \;\le\; \left(\frac{1+\rho}{2}\right)^q + \left(\frac{1-\rho}{2}\right)^q,
+  \label{eq:exact-dictator}
+\end{equation}
+with equality if and only if $g$ is a dictator or anti-dictator.
+\end{theorem}
+
+\begin{IEEEproof}
+Equivalently, we show $Z_q(f, c) < Z_q(\Dict, c) = \Phi_q(c)$ for all balanced sign functions $f$
+with $\delta := \delta(f) > 0$, all $c := q\rho \in (0, 3/2]$, and all real $q \ge q_0$. Set
+$U := q T_\rho f$. By \eqref{eq:exp-moment} with $c_{\max} = 3/2$, there exists an absolute constant
+$M_0 > 0$ such that $\|e^c + e^{|U|}\|_2 \le M_0$ uniformly over all $n \ge 1$, balanced $f$,
+$c \in (0, 3/2]$, and $q \ge 4$. Moreover, differentiating $\Phi_q$ in \eqref{eq:zq-def} for
+$q \ge 4$ and $|u| \le q$ yields:
+\begin{itemize}
+  \item $\Phi'_q(c) = \frac{q-1}{2q}\int_0^c [(1 + t/q)^{q-2} + (1 - t/q)^{q-2}]\,dt \ge \frac{q-1}{q} c \ge \frac{3}{4} c$,
+    by convexity of $x \mapsto x^{q-2}$ on $[0, \infty)$;
+  \item $0 \le \Phi''_q(u) = \frac{q-1}{2q}[(1+u/q)^{q-2} + (1-u/q)^{q-2}] \le e^{|u|}$ and
+    $0 \le \Phi_q^{(4)}(u) \le e^{|u|}$, using $1 + x \le e^x$ for $x \ge -1$.
+\end{itemize}
+We consider three exhaustive regimes for $(\delta, c)$.
+
+\emph{Case~1: Close to a dictator ($0 < \delta \le \delta_0$).}
+Without loss of generality $\delta = \Prob(f \ne X_1)$, so $f = X_1(1 - 2 w)$ with
+$w := \mathbf{1}\{f \ne X_1\}$ and $\E[w] = \delta$. Balance $\E[f] = 0$ gives $\E[X_1 w] = 0$.
+Write $U = c X_1 + \tilde{\Delta}$ where $\tilde{\Delta} := -2 q T_\rho(X_1 w)$. Since $\Phi_q$ is
+even and $\Phi'_q$ is odd, Taylor's theorem at $c X_1$ gives
+\[
+  Z_q(f, c) - Z_q(\Dict, c)
+  \;=\; \Phi'_q(c)\,\E[X_1 \tilde{\Delta}]
+    + \frac{1}{2}\E\!\left[\tilde{\Delta}^2 \int_0^1 2(1-t)\Phi''_q(c X_1 + t\tilde{\Delta})\,dt\right].
+\]
+By self-adjointness of $T_\rho$, $\E[X_1 \tilde{\Delta}] = -2 q \rho\,\E[X_1^2 w] = -2 c \delta$,
+so the linear term is $-2 c \Phi'_q(c)\delta \le -\frac{3}{2} c^2 \delta$. For the quadratic
+remainder, $|c X_1 + t\tilde{\Delta}| \le \max(c, |U|)$ implies
+$\Phi''_q(c X_1 + t\tilde{\Delta}) \le e^c + e^{|U|}$, so Cauchy--Schwarz bounds it by
+$\frac{1}{2} M_0 \|\tilde{\Delta}\|_4^2$. Set $g_w := X_1 w = (g_w)_1 + (g_w)_{\ge 2}$ (as
+$\E[g_w] = 0$), so $\|\tilde{\Delta}\|_4^2 \le 2\|\tilde{\Delta}_1\|_4^2 + 2\|\tilde{\Delta}_{\ge 2}\|_4^2$:
+\begin{itemize}
+  \item \emph{Level~$1$:} $\widehat{g_w}(\{1\}) = \E[w] = \delta$ and
+    $\widehat{g_w}(\{i\}) = \widehat{w}(\{1, i\})$ for $i \ge 2$, whence
+    $\|(g_w)_1\|_2^2 \le \delta^2 + \|w_2\|_2^2$. For $\delta \in (0, e^{-1})$, choose
+    $t := (\log(1/\delta))^{-1/2} \in (0, 1)$; Bonami--Beckner ($L^{1+t^2} \to L^2$) gives
+    \[
+      \|w_2\|_2^2 \;\le\; t^{-4}\|T_t w\|_2^2 \;\le\; t^{-4}\|w\|_{1+t^2}^2
+      \;=\; t^{-4}\,\delta^{\frac{2}{1+t^2}} \;\le\; t^{-4}\,\delta^{2 - 2 t^2}
+      \;=\; e^2 \delta^2 \log^2(1/\delta).
+    \]
+    By degree-$1$ hypercontractivity ($\|\ell\|_4 \le \sqrt{3}\|\ell\|_2$),
+    $\|\tilde{\Delta}_1\|_4^2 \le 12 c^2 \delta^2(1 + e^2 \log^2(1/\delta))$.
+  \item \emph{Level~$\ge 2$:} Since $\sqrt{3}\,c/q \le 3\sqrt{3}/8 < 1$ for $q \ge 4$,
+    Bonami--Beckner ($L^2 \to L^4$) and $\|(g_w)_{\ge 2}\|_2 \le \|X_1 w\|_2 = \sqrt{\delta}$ give
+    $\|\tilde{\Delta}_{\ge 2}\|_4 \le 2 q(\sqrt{3}\,c/q)^2\sqrt{\delta} = (6 c^2/q)\sqrt{\delta}$,
+    so $\|\tilde{\Delta}_{\ge 2}\|_4^2 \le 36 c^4 \delta / q^2 \le 81 c^2 \delta / q^2$.
+\end{itemize}
+Substituting both estimates yields
+\[
+  Z_q(f, c) - Z_q(\Dict, c)
+  \;\le\; c^2 \delta\left[-\frac{3}{2} + M_0\left(12\delta(1 + e^2 \log^2(1/\delta)) + \frac{81}{q^2}\right)\right].
+\]
+Choose an absolute constant $\delta_0 \in (0, e^{-1})$ such that
+$\sup_{0 < \delta \le \delta_0} 12 M_0 \delta(1 + e^2 \log^2(1/\delta)) \le 1/2$, and set
+$q_1 := \max(4, \lceil\sqrt{162 M_0}\rceil)$. Then $Z_q(f, c) < Z_q(\Dict, c)$ whenever
+$0 < \delta \le \delta_0$, $c \in (0, 3/2]$, and $q \ge q_1$.
+
+\emph{Case~2a: Away from dictators ($\delta > \delta_0$) and tiny $c$ ($0 < c \le c_0$).}
+We first deduce an elementary FKN-type bound~\cite{FriedgutKalaiNaor02} directly from
+Theorem~\ref{thm:rademacher}(2). Put $r_a := \sqrt{W_1[f]} = (\sum_i a_i^2)^{1/2}$. If
+$r_a \le 1 - \delta_0$, then $1 - W_1[f] \ge 1 - r_a \ge \delta_0$. Otherwise $r_a > 1 - \delta_0$;
+setting $b_i := |a_i|/r_a$ gives $b_* = (1 - 2\delta)/r_a < (1 - 2\delta_0)/(1 - \delta_0) < 1 - \delta_0$
+and $r_a^2 = \E[f\sum_i a_i X_i] \le r_a\,\E|\sum_i b_i X_i|$. If $b_* \le 5/8$,
+Theorem~\ref{thm:rademacher}(2) gives $r_a \le \mu + \frac{47}{100}(5/8)^2 < 982/1000$
+(Appendix~\ref{app:rational}), so $1 - r_a > 9/500$. If $b_* > 5/8$, \eqref{eq:large-bstar} gives
+$1 - r_a \ge 1 - h(b_*) = (1 - b_*)(3 b_* - 1)/(4 b_*) > \frac{7}{20}\delta_0$. Hence in all cases,
+$1 - W_1[f] \ge \eta(\delta_0) := \min\{9/500,\, \frac{7}{20}\delta_0\} > 0$.
+
+Now expand $\Phi_q$ to fourth order around~$0$ for $q \ge 4$. Since $\Phi_q(0) = 1$,
+$\Phi'_q(0) = \Phi'''_q(0) = 0$, $\Phi''_q(0) = (q-1)/q$, and $0 \le \Phi_q^{(4)}(u) \le e^{|u|}$,
+we have $\Phi_q(c) \ge 1 + \frac{q-1}{2q} c^2$ and
+\[
+  Z_q(f, c) \;\le\; 1 + \frac{q-1}{2q}\,\E[U^2] + \frac{1}{24}\,\|e^{|U|}\|_2 \|U\|_8^4
+  \;\le\; 1 + \frac{q-1}{2q}\left(c^2 W_1[f] + \frac{c^4}{q^2}\right) + \frac{49 M_0}{24}\, c^4,
+\]
+using $\E[U^2] \le c^2 W_1[f] + c^4/q^2$ and $\|U\|_8 \le c\sqrt{7}$ (from the proof of
+Theorem~\ref{thm:expansion}). Therefore, for $q \ge 4$,
+\[
+  Z_q(f, c) - Z_q(\Dict, c)
+  \;\le\; c^2\left[-\frac{3}{8}\eta(\delta_0) + \left(\frac{1}{32} + \frac{49 M_0}{24}\right) c^2\right] \;<\; 0
+\]
+for all $0 < c \le c_0$, where $c_0 \in (0, 3/2]$ is chosen universally from $\delta_0$ and $M_0$.
+
+\emph{Case~2b: Away from dictators ($\delta > \delta_0$) and $c_0 \le c \le 3/2$.}
+Set $H(f) := \sum_{i=1}^n \log\cosh(c a_i)$. By Lemma~\ref{lem:dictator-leading},
+$\log\cosh c - H(f) \ge \eta_1 := \min\{2\delta_0^2 \sech^4(3/2),\, 6 \times 10^{-4}\} c_0^2 > 0$.
+Since $H(f) \ge 0$, convexity of $\exp$ yields $\cosh c - e^{H(f)} \ge \log\cosh c - H(f) \ge \eta_1$.
+By Theorem~\ref{thm:expansion} (uniform over $c \in [c_0, 3/2]$ and $q \ge 4$, absorbing the
+uniformly bounded $O(q^{-1})$ term), there is an absolute constant $C_1$ such that
+$|(Z_q(f, c) - Z_q(\Dict, c)) - (e^{H(f)} - \cosh c)| \le C_1/q$. Taking
+$q_2 := \max(4, \lceil C_1/\eta_1 \rceil + 1)$ gives $Z_q(f, c) < Z_q(\Dict, c)$ for all $q \ge q_2$.
+
+Setting $q_0 := \max(q_1, q_2)$ completes the proof.
+\end{IEEEproof}
+
+\section{Discussion and Open Questions}
+\label{sec:discussion}
+
+Theorems~\ref{thm:gaussian-phase} and~\ref{thm:dictator-finite-q} resolve both outer high-noise
+regimes of symmetric $q$-stability, leaving three natural open questions:
+
+\begin{enumerate}
+  \item \emph{The intermediate transition window $c \in (3/2, 17/5)$:} All three odd-majority
+    transitions ($c_{1,3} \approx 2.1226$, $c_{3,5} \approx 2.1734$, $c_{5,\infty} \approx 2.1765$)
+    sit inside $(3/2, 17/5)$. Our proof of Theorem~\ref{thm:rademacher} exposes a sharp structural
+    obstruction to pushing the Gaussian-phase bound below $c = \sqrt{5\pi/2} \approx 2.8025$ using
+    unsigned AM--GM on post-zero Fourier peaks: for flat odd weights $b_i = 1/\sqrt{m}$, the true
+    post-zero contribution alternates in sign, giving
+    $\frac{2\mu}{m}\sum_{j \ge 1} \frac{(-1)^{j-1}}{j^2 \pi^2} = \frac{\mu}{6m}$ (total fourth-power
+    constant $\frac{1}{4}\mu$, corresponding to the true Gaussian-phase instability threshold
+    $\sqrt{3\pi/2} \approx 2.1708$), whereas taking absolute values destroys cancellation and forces
+    $\frac{2\mu}{m}\sum_{j \ge 1}\frac{1}{j^2\pi^2} = \frac{\mu}{3m}$ (total constant $\frac{5}{12}\mu$,
+    corresponding to $\sqrt{5\pi/2} \approx 2.8025$). Resolving the entire interval $(3/2, 17/5)$
+    requires either a sign-sensitive Fourier bound or direct control of $2$-to-$5$ coordinate weight
+    configurations.
+  \item \emph{Finite-$q$ optimality at order $O(q^{-2})$ in the Gaussian phase:} For $c \ge 17/5$,
+    Theorem~\ref{thm:gaussian-phase} establishes $0 \le U_q(c) - B_q(c) = O_c(q^{-2})$. At order
+    $q^{-2}$, both $c^3 \E[f_3 \sinh L]$ (nonvanishing even for odd functions) and
+    $\frac{c^4}{2}\E[f_2^2 \cosh L] \ge 0$ enter the $q^{-2}$ coefficient of $Z_q(f, c)$, so whether any
+    balanced protocol strictly beats all odd majorities at order $q^{-2}$ remains open.
+  \item \emph{Fixed correlation $\rho \in (0, 1)$:} Determining whether odd majorities achieve
+    $\sup_g S_q(g, \rho)$ for fixed $\rho \in (0, 1)$ and $q > 9$ remains open in full generality.
+\end{enumerate}
+
+\begin{remark}[Numerical evidence on the intermediate window and sharp constant]
+\label{rem:numerics}
+Unconstrained numerical optimization of the compact reduced problem $V_K(c)$ in
+Proposition~\ref{prop:variational} for $K \le 7$ across $c \in [2.12, 2.30]$ matches the
+odd-majority envelope $\max(h_1, h_3, h_5, h_\infty)$ to machine precision ($\le 1.4 \times 10^{-15}$),
+supporting the conjecture that $V(c) = \max(h_1(c), h_3(c), h_5(c), h_\infty(c))$ for all $c > 0$.
+Likewise, numerical search over unit vectors $b$ suggests that the sharp global constant in
+\eqref{eq:global-rad} is attained by the equal-$3$-coordinate vector $b = (1, 1, 1)/\sqrt{3}$ at
+$3(\sqrt{3}/2 - \sqrt{2/\pi}) \approx 0.20442$. (These numerical observations are heuristic and
+not formally certified.)
+\end{remark}
+
+\begin{remark}[Verification scope]
+\label{rem:verification}
+Every finite inequality cited in Theorems~\ref{thm:majority-phases}, \ref{thm:rademacher},
+\ref{thm:gaussian-phase}, and~\ref{thm:dictator-finite-q} and Lemma~\ref{lem:dictator-leading} is certified by exact rational
+arithmetic (zero floating-point operations in any assertion) using the reproducible verification
+scripts archived at \url{https://github.com/gokhanmergen/agentic-information-theory}; full
+machine-checked formalization of the analytic arguments in Lean~4 is ongoing.
+\end{remark}
+
+\appendices
+
+\section{Exact Rational Certification of Finite Inequalities}
+\label{app:rational}
+
+All finite numerical inequalities in Theorems~\ref{thm:majority-phases}, \ref{thm:rademacher},
+\ref{thm:gaussian-phase}, and~\ref{thm:dictator-finite-q} and Lemma~\ref{lem:dictator-leading} are certified via exact rational
+arithmetic with strict outward rounding:
+\begin{itemize}
+  \item \emph{Constants $\pi$ and $\mu = \sqrt{2/\pi}$:} Machin's identity
+    $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ with alternating Gregory series ($16$ and $8$ terms)
+    produces exact rational bounds $[\pi_{\mathrm{lo}}, \pi_{\mathrm{hi}}]$, certifying
+    $\mu_{\mathrm{lo}} := 0.7978845 < \mu < 0.7978846 =: \mu_{\mathrm{hi}}$ via
+    $\mu_{\mathrm{lo}}^2 \pi_{\mathrm{hi}} < 2 < \mu_{\mathrm{hi}}^2 \pi_{\mathrm{lo}}$.
+  \item \emph{Transcendental enclosures:} For rational $x \ge 0$, $\exp(x)$ and $\cosh(x)$ are
+    enclosed by $30$- and $20$-term Taylor partial sums with exact geometric remainder upper bounds
+    (and $\sinh(x)$ below by $15$ positive terms); for $y \ge 1$, $\log y$ is bounded below by the
+    $40$-term positive series $2\sum_{k=0}^{39} \frac{1}{2k+1}(\frac{y-1}{y+1})^{2k+1}$; square roots
+    $\sqrt{x}$ are bounded below by exact integer square roots scaled by $10^7$.
+  \item \emph{Adaptive constant $C_{\mathrm{F}}(b_0)$:} Substituting $\mu_{\mathrm{hi}}$,
+    $\pi_{\mathrm{lo}}$, $\pi_{\mathrm{hi}}$, the rational lower bound on $\sqrt{1 - b_0^2}$, and
+    the Taylor lower bound on $\exp(t_{0,\mathrm{lo}}^2/2)$ (with $t_{0,\mathrm{lo}} = \pi_{\mathrm{lo}}/(2 b_0) > 1$)
+    into \eqref{eq:cf-def} yields an exact rational upper bound $C_{\mathrm{F}}^{\mathrm{hi}}(b_0) > C_{\mathrm{F}}(b_0)$.
+\end{itemize}
+Table~\ref{tab:rational-certs} summarizes the certified inequalities and outward-rounded bounds.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Exact Rational Certificates (All Inequalities Certified Outwardly)}
+\label{tab:rational-certs}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+Result & Exact Checks & Certified Statement / Outward-Rounded Margin \\
+\midrule
+Theorem~\ref{thm:majority-phases} (majority phases) & $23$ checks & Golden-ratio bracket $c_{1,3} \in (2.1225, 2.1226)$; crossings $c_{3,5} \in (2.1733, 2.1734)$, $c_{5,\infty} \in (2.1764, 2.1765)$; $h_m(2.1764) < h_\infty(2.1764)$ for odd $7 \le m \le 23$; $\kappa = 2(2.1764)^2/\pi \in (3.015, 3.016)$ and $m \ge 25$ tail coefficient $< 25(3.015/6 - 1/2)$ \\
+Theorem~\ref{thm:rademacher} ($C = 47/100$) & $6$ checks & $(\pi_{\mathrm{hi}}/2)^2 < 112/15$; $C_{\mathrm{F}}^{\mathrm{hi}}(5/8) < 0.463968 < 47/100$; $g''(5/8) < 0$, $g'(5/8) < 0$, $g(5/8) < \mu_{\mathrm{lo}}$; FKN bound $\mu_{\mathrm{hi}} + \frac{47}{100}(5/8)^2 < 982/1000$ (used in Theorem~\ref{thm:dictator-finite-q}) \\
+Theorem~\ref{thm:gaussian-phase} ($c \ge 17/5$) & $39$ checks & Regime~1: $1/\pi_{\mathrm{hi}} - (\frac{39}{100} - \frac{1521}{20000}) > 4.35 \times 10^{-3}$; Regime~2: $C_{\mathrm{F}}^{\mathrm{hi}}(125/323) < 0.364759$ and $\kappa_{17/5} > 0.011453 > 0$; Regime~3: $37$ subintervals of $[39/100, 76/100]$ with $21$ tangent pieces on $[0, 1]$ ($50$-term $\psi, \psi'$ sums), minimum gap $> 7.17 \times 10^{-4} c^2$ \\
+Lemma~\ref{lem:dictator-leading} ($0 < c \le 3/2$) & $18$ checks & Subrange $(0, 27/20]$: $\max(\alpha_1^2, h(47/100)^2)/2 < \frac{\log\cosh(27/20)}{(27/20)^2} - 5 \times 10^{-3}$; Subrange $[27/20, 3/2]$ ($3$ subintervals of width $1/20$, grid step $1/200$): $1/\pi_{\mathrm{lo}} < \frac{\log\cosh(3/2)}{(3/2)^2} - 6 \times 10^{-2}$ and minimum Case-B gap $> 6.02 \times 10^{-4} c^2 > 6 \times 10^{-4} c^2$; $\tanh(3/2) > 3/4$ (non-emptiness of Case~A) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The finite rational inequalities were
+validated by exact rational arithmetic and the analytic proofs were cross-checked by independent AI
+referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -813,6 +813,9 @@ PAPER_PROBLEMS = {
     "qubit-holevo-stability": ["holevo-additivity-qubit-channels"],
     "conditional-epi-weak-signal-threshold": ["conditional-entropy-power-conjecture"],
     "sum-difference-entropy-extremals": ["sum-difference-entropy-ratio"],
+    "reed-muller-weight-plateaus": ["reed-muller-weight-distribution"],
+    "symmetric-q-stability-outer-regimes": ["symmetric-q-stability-non-dictator"],
+    "kneser-graph-splitting-deficit": ["graph-entropy-splitting-deficit"],
 }
 
 _TEX_ACCENTS = {
