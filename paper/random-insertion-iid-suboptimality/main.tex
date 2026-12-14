@@ -1,0 +1,407 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Fair Independent Inputs Are Strictly Suboptimal for the Binary Random Insertion Channel},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Insertion channel, synchronization errors, channel capacity, i.i.d. input, analyticity, mutual information rate}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\hb}{\bar h}
+\newcommand{\Iu}{I_{\mathrm U}}
+\newcommand{\Cins}{C}
+\newcommand{\dTV}{d_{\mathrm{TV}}}
+
+\title{Fair Independent Inputs Are Strictly Suboptimal for the Binary Random Insertion Channel}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were cross-checked by independent AI referee agents, and every printed bound was certified in exact and ball arithmetic; a Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/random-insertion-iid-suboptimality.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Fair Inputs Are Suboptimal for Random Insertions}{Fair Inputs Are Suboptimal for Random Insertions}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+In the binary random insertion channel every transmitted bit is delivered, and with probability $p$ it is followed by an independent uniformly random bit, so the receiver does not know which output bits are genuine. Its capacity is unknown for every insertion probability strictly between zero and one. The natural benchmark is the information rate of independent fair input bits, which matches capacity to first order as $p$ tends to zero. We prove two structural facts about this benchmark. First, the fair-input rate is a real-analytic function of $p$ on the open unit interval. We write it as one minus the binary entropy of $p$ plus the entropy rate of the insertion pattern given the output, and we show that local approximations of the latter converge exponentially fast with explicit constants, using a coupling of two posterior alignments and a counting argument that remains effective at $p=1/2$. Second, fair independent input is strictly suboptimal at every insertion probability: mixing very rare constant blocks into fair input raises the conditional entropy of the insertion pattern by more than the input divergence it costs. The certified gap is explicit but astronomically small, about two to the power minus ten million at $p=1/2$, so this result is qualitative. Certified enumeration also brackets the fair-input rate at $p=1/2$ between 0.3361 and 0.3505 bits per input bit. Finally, we conjecture, with numerical support, that the gap is of fourth order as $p$ tends to one.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Insertion channel, synchronization errors, channel capacity, i.i.d.\ input, analyticity, mutual information rate.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{C}{hannels} with synchronization errors, in which symbols are deleted or spurious symbols are inserted at unknown positions, are among the oldest unsolved problems of Shannon theory. Dobrushin~\cite{Dobrushin67} proved that their capacity is the limit of normalized maximal multi-letter mutual informations, but not a single closed-form capacity value is known for a nontrivial binary channel of this kind; see the surveys~\cite{Mitzenmacher09,CheraghchiRibeiro21}. Insertion channels model timing errors in which the receiver samples spurious symbols, and they arise in bit-patterned magnetic recording~\cite{IyengarSiegelWolf11} and in coding for channels with insertions, deletions and substitutions~\cite{DaveyMacKay01}.
+
+This paper studies the \emph{binary random insertion channel} with insertion probability $p\in(0,1)$. The input is $x=(x_1,\dots,x_n)\in\{0,1\}^n$. Independently for each $i$, the channel emits $x_i$ alone with probability $q=1-p$, and with probability $p$ it emits the pair $(x_i,Z_i)$, where $Z_i$ is a fair bit independent of everything else. An insertion opportunity follows every input bit, including the last. The output $Y$ is the concatenation of the emissions, with no indication of which bits were inserted. Thus every transmitted bit survives, in order, and $n\le |Y|\le 2n$. This is the ``simple insertion channel'' of Tegin and Duman~\cite{TeginDuman26}, and the insertion-only case of the model of Venkataramanan, Tatikonda and Ramchandran~\cite{VTR13} with duplication fraction $1/2$. It differs from Gallager's insertion model~\cite{Gallager61,RahmatiDuman13}, in which a transmitted bit is \emph{replaced} by two random bits, and from the sticky channel, in which the inserted bit duplicates the transmitted one~\cite{Mitzenmacher09}.
+
+Let $\Cins(p)$ denote the capacity and $\Iu(p)$ the information rate of independent fair input bits (both in bits per input bit; definitions in Section~\ref{sec:prelim}). Fair input is the canonical benchmark. It is optimal at $p=0$, and for small $p$ Tegin and Duman~\cite[Thm.~3]{TeginDuman26} proved that $\Cins(p)=1+p\log p+G_1p+O(p^{3/2-\epsilon})$ with an explicit constant $G_1$, the expansion being achieved by fair input. To our knowledge, whether fair input is ever exactly optimal at an interior $p$ has not been settled, and almost nothing is known rigorously about $\Iu(p)$ itself beyond lower bounds.
+
+\subsection{Prior Results}
+
+For the deletion channel, the closest relative, Kalai, Mitzenmacher and Sudan~\cite{KalaiMitzenmacherSudan10} determined the leading $d\log d$ term of the capacity as the deletion probability $d\to0$, and Kanoria and Montanari~\cite{KanoriaMontanari13} proved $C_{\mathrm{del}}(d)=1+d\log d-A_1d+A_2d^2+O(d^{3-\epsilon})$. They also showed that i.i.d.\ Bernoulli$(1/2)$ input achieves capacity up to the linear term, while every first-order Markov input, i.i.d.\ Bernoulli$(1/2)$ included, falls short of capacity by order $d^2$ for small $d$. At the other end, Drmota, Szpankowski and Viswanathan~\cite[Thm.~3]{DSV12} proved that every i.i.d.\ input has rate $O((1-d)^{4/3}\log\frac{1}{1-d})$ as $d\to1$, whereas the capacity is of order $1-d$. Thus i.i.d.\ input is known to be suboptimal for the deletion channel near both endpoints. Numerical lower bounds with Markov or run-length inputs~\cite{MitzenmacherDrinea06,DrineaMitzenmacher07,KirschDrinea10} exceed rigorous \emph{lower bounds} on i.i.d.\ rates, but this does not show that the exact i.i.d.\ rate is smaller, because that rate is not computed exactly. For insertion channels, achievable rates come from i.i.d.\ and Markov inputs~\cite{VTR13,RahmatiDuman13,FertonaniDumanErden11}, and upper bounds from genie arguments, fragmentation, and convex programming~\cite{RahmatiDuman15,Cheraghchi19}. Analyticity of entropy rates is known for hidden Markov chains under positivity conditions~\cite{HanMarcus06}, but a synchronization channel with i.i.d.\ input is not a finite-state hidden Markov model, since the alignment between input and output is unbounded. Table~\ref{tab:prior} summarizes the situation.
+
+\begin{table}[t]
+\caption{What is known about the optimality of i.i.d.\ input for binary synchronization channels}
+\label{tab:prior}
+\centering
+\begin{tabular}{@{}p{0.2\textwidth}p{0.16\textwidth}p{0.56\textwidth}@{}}
+\toprule
+Channel & Regime & Status of i.i.d.\ input\\
+\midrule
+Deletion & $d\to0$ & optimal to first order; loses $\Omega(d^2)$~\cite{KanoriaMontanari13}\\
+Deletion & $d\to1$ & rate $O((1-d)^{4/3}\log\frac1{1-d})$ versus capacity $\Theta(1-d)$~\cite{DSV12}\\
+Random insertion & $p\to0$ & optimal through the terms $p\log p$ and $p$~\cite{TeginDuman26}\\
+Random insertion & fixed $p\in(0,1)$ & only lower bounds on the i.i.d.\ rate; Markov lower bounds on capacity~\cite{VTR13}\\
+\midrule
+Random insertion & every $p\in(0,1)$ & \textbf{this paper:} $\Iu$ is real analytic; $\Cins(p)>\Iu(p)$ strictly (Theorems~\ref{thm:analytic} and~\ref{thm:strict}); $0.3361\le\Iu(1/2)\le0.3505$ (Proposition~\ref{prop:enclosure})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}
+
+\emph{The barrier.} Fair input maximizes the output entropy, and the information rate splits as $1-h(p)$ plus the entropy rate of the insertion pattern given the output (Lemma~\ref{lem:identity}). A better input must increase that conditional entropy by more than it decreases the output entropy. To compare inputs one needs control of the conditional entropy of the insertion pattern for long blocks, and this conditional entropy is a nonlocal function of the input: an output bit far in the future can in principle change the posterior of the alignment at the present position. A direct union bound over competing alignments gives no decay at $p=1/2$: there, the expected number of competing alignments that pass the necessary bit-equality tests is of order one, not small.
+
+\emph{The ingredients.} (i) A coupling of two independent posterior alignments that swaps their tails at the first common boundary (Lemma~\ref{lem:coupling}), combined with a counting argument in which local ``flips'' of an alignment that never meets the true one multiply the number of compatible alignments exponentially (Lemma~\ref{lem:nomeet}). This yields exponential convergence of the local conditional entropies at every interior $p$, with explicit constants. Together with a sign structure of the increments in the Bernstein basis, it yields real analyticity of $\Iu$ (Theorem~\ref{thm:analytic}). (ii) A hybrid argument showing that a constant input word has conditional insertion-pattern entropy larger than a typical fair word by an amount linear in its length (Lemma~\ref{lem:constant}), driven by a three-site pattern pair. Mixing very rare constant blocks into fair input then yields a strict gain (Theorem~\ref{thm:strict}).
+
+\emph{Sharpness and limitations.} Theorem~\ref{thm:strict} is qualitative. The certified gap is $2^{-10{,}611{,}047}$ at $p=1/2$ (Table~\ref{tab:constants}), because the rare blocks must be long enough to pay for the cost of separating them from their neighbors, which we control only through the summed convergence error of Theorem~\ref{thm:analytic}. We do not determine the order of the gap at any interior $p$. Near $p=1$ we conjecture that the gap is of exact order $(1-p)^4$ with a coefficient given by a convergent covariance series, and we give numerical evidence (Conjecture~\ref{conj:high}).
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation and proves the entropy identities. Section~\ref{sec:analytic} proves exponential convergence and analyticity of the fair-input rate. Section~\ref{sec:strict} proves strict suboptimality. Section~\ref{sec:discussion} discusses the high-insertion regime and open problems. Appendix~\ref{app:elementary} collects elementary inequalities.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Logarithms are to base two, and $\ln$ is the natural logarithm. The binary entropy function is $h(t)=-t\log t-(1-t)\log(1-t)$, and we write $\hb(t)=h(\min\{t,1/2\})$ for $t\ge0$; $\hb$ is concave and nondecreasing on $[0,\infty)$ (Appendix~\ref{app:elementary}). We fix $p\in(0,1)$ and write $q=1-p$ and $\rho=pq/2$. For a word $x$ we write $x_{i:j}=(x_i,\dots,x_j)$, and $U_n$ is the uniform law on $\{0,1\}^n$.
+
+\emph{Histories.} For an input of length $n$, let $A_i=1$ if the insertion after bit $i$ is missing (probability $q$) and $A_i=0$ otherwise. The emission length of site $i$ is $\ell_i=2-A_i$. The \emph{history} $H=(A,Z)$ consists of the mask $A=(A_1,\dots,A_n)$ and the inserted bits $Z_i$, $i\in\{i:A_i=0\}$. Its probability is a product of site factors: $q$ for a site with $A_i=1$, and $p/2$ for a site with $A_i=0$ and a given value of $Z_i$. Write $L_j=\ell_1+\dots+\ell_j$ ($L_0=0$) and $S=L_n=|Y|$. The \emph{genuine position} of input bit $i$ is $P_A(i)=L_{i-1}+1$, and $Y_{P_A(i)}=x_i$. Given $x$, the output is a deterministic function of $H$, and $H$ is recovered from $(A,Y)$. The output length $S=2n-\sum_iA_i$ does not depend on the input.
+
+\emph{Capacity and the fair-input rate.} By Dobrushin's theorem~\cite{Dobrushin67} the capacity is
+\begin{equation}\label{eq:capacity}
+\Cins(p)=\lim_{n\to\infty}\frac1n\max_{P_{X^n}}I(X^n;Y),
+\end{equation}
+where $Y$ is the output for input $X^n$. In particular $\Cins(p)\ge\limsup_{n}\frac1nI(X^n;Y)$ for every sequence of input laws. The fair-input rate is $\Iu(p)=\lim_{n}\frac1n I^{(n)}_{\mathrm U}$, where $I^{(n)}_{\mathrm U}=I(X^n;Y)$ for $X^n\sim U_n$; the limit exists by Lemma~\ref{lem:local}.
+
+\emph{Conditional mask entropies.} For $x\in\{0,1\}^n$ let $H_n(x)=H(A\mid Y,X=x)$. For an $m$-bit word $x$ let
+\[
+g_m(x)=H(A_1\mid Y,X=x),\qquad f_m(x)=H(A_1\mid Y_{1:m},X=x),
+\]
+where $Y$ is the complete output of $x$ (so that $S$ is revealed) and $Y_{1:m}$ its first $m$ bits (note $S\ge m$). Put $a_m=\E_{U}g_m(X_{1:m})$ and $b_m=\E_Uf_m(X_{1:m})$, where $\E_U$ denotes expectation over fair input.
+
+\begin{lemma}[Information identity]\label{lem:identity}
+For every input law $P_X$ on $\{0,1\}^n$,
+\[
+I(X;Y)=n(1-h(p))+H(S)+\E\,H_n(X)-D_Y,\qquad D_Y=\sum_sP_S(s)\,D\bigl(P_{Y\mid S=s}\,\big\Vert\,U_s\bigr),
+\]
+and $0\le D_Y\le D(P_X\Vert U_n)$. For fair input $D_Y=0$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $x$. The history has entropy $H(A,Z)=nh(p)+np$, since given $A$ there are $n-\sum_iA_i$ fair inserted bits. As $Y$ is a function of $(x,H)$ and $Z$ is a function of $(A,Y)$,
+$H(Y\mid X=x)=H(A,Z)-H(A,Z\mid Y,X=x)=nh(p)+np-H_n(x)$. Also $H(Y)=H(S)+H(Y\mid S)=H(S)+\E S-D_Y$ with $\E S=n(1+p)$. Subtracting gives the identity. Under fair input and a fixed mask, the output bits are independent and fair (genuine positions carry fair input bits, the others carry inserted bits). Hence the channel maps $U_n$ to the law $Q_Y(y)=P_S(|y|)2^{-|y|}$, and $D_Y=0$ for fair input. Since $S$ has the same law under every input, $D(P_Y\Vert Q_Y)=D_Y$, and the data-processing inequality gives $D_Y\le D(P_X\Vert U_n)$.
+\end{IEEEproof}
+
+\begin{lemma}[Local entropies]\label{lem:local}
+\begin{enumerate}
+\item[(i)] For $x\in\{0,1\}^n$, $H_n(x)=\sum_{m=1}^ng_m(x_{n-m+1:n})$.
+\item[(ii)] For words $x\in\{0,1\}^u$ and $z\in\{0,1\}^v$, $H_{u+v}(xz)\ge H_u(x)+H_v(z)$.
+\item[(iii)] For $x\in\{0,1\}^m$ and every $z\in\{0,1\}^r$, $g_m(x)\le g_{m+r}(xz)\le f_m(x)$.
+\item[(iv)] $(a_m)$ is nondecreasing, $a=\lim_ma_m$ exists, and $a_m\le a\le b_m$ for all $m$. Moreover $\E_UH_n=\sum_{m=1}^na_m$, $\Iu(p)=1-h(p)+a(p)$, and
+\[
+\Bigl|\frac1nI^{(n)}_{\mathrm U}-\Iu(p)\Bigr|\le\frac{\max\{\log(n+1),\,K(p)\}}{n},\qquad K(p)=\sum_{m\ge1}(a-a_m),
+\]
+whenever $K(p)<\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(i) By the chain rule, $H(A\mid Y,X=x)=\sum_iH(A_i\mid Y,A_{1:i-1},X=x)$. Given $A_{1:i-1}=\alpha$, the length $L_{i-1}$ is known, $Y_{1:L_{i-1}}$ is a function of $(x,\alpha,Z_{1:i-1})$, and the remainder $Y'=Y_{L_{i-1}+1:S}$ is the output of $x_{i:n}$ under the independent history of sites $i,\dots,n$. Hence $H(A_i\mid Y,A_{1:i-1}=\alpha,X=x)=H(A_i\mid Y',X=x)=g_{n-i+1}(x_{i:n})$.
+
+(ii) Let $T$ be the output length of the first $u$ sites. Then $H(A\mid Y)\ge H(A\mid Y,T)$, and given $T$ the output splits into the independent outputs of $x$ and of $z$.
+
+(iii) The first inequality follows as in (ii), by revealing the output length of the first $m$ sites. For the second, the first $m$ output bits of $xz$ are produced by the first $m$ sites (each emission has length at least one) and coincide with the first $m$ output bits of $x$; since $Y_{1:m}$ is a function of $Y$, $g_{m+r}(xz)\le H(A_1\mid Y_{1:m},X=xz)=f_m(x)$.
+
+(iv) Averaging (iii) over fair $xz$ gives $a_m\le a_{m+r}\le b_m$ for all $r$, so $a_m\uparrow a\le b_m$. Averaging (i) gives $\E_UH_n=\sum_{m\le n}a_m$. Lemma~\ref{lem:identity} with $D_Y=0$ gives $\frac1nI^{(n)}_{\mathrm U}=1-h(p)+\frac1nH(S)+\frac1n\sum_{m\le n}a_m$, and the Ces\`aro means of $a_m$ converge to $a$, so $\Iu(p)=1-h(p)+a$. Here $0\le H(S)\le\log(n+1)$ and $0\le\sum_{m\le n}(a-a_m)\le K(p)$, so the two error terms have opposite signs and each is at most the maximum displayed.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Exponential Localization and Analyticity of the Fair-Input Rate}\label{sec:analytic}
+
+\begin{theorem}\label{thm:analytic}
+Let $p\in(0,1)$, $q=1-p$, $\rho=pq/2$, and for $m\ge1$ put $d=\lfloor m/4\rfloor$ and
+\[
+u_m=2e^{-d\rho/8}+2^{1-d\rho/2}.
+\]
+\begin{enumerate}
+\item[(a)] For every $m\ge1$, $0\le a-a_m\le b_m-a_m\le\hb(u_m)$, and $a\le h(p)$. Consequently $K(p)=\sum_{m\ge1}(a-a_m)\le\bar K(p)$, where
+$\bar K(p)=\sum_{m\ge1}\min\{h(p),\hb(u_m)\}<\infty$, and $a-a_m\le\hb(5e^{-mpq/64})$.
+\item[(b)] The functions $p\mapsto a(p)$ and $p\mapsto\Iu(p)=1-h(p)+a(p)$ are real analytic on $(0,1)$. More precisely, every $a_m$ is a polynomial in $p$, and every point of $(0,1)$ is the center of a closed complex disk on which the polynomials $a_m$ converge uniformly; the limit is holomorphic inside the disk and agrees with $a$ on its real points.
+\end{enumerate}
+\end{theorem}
+
+The proof of~(a) occupies Lemmas~\ref{lem:coupling} and~\ref{lem:nomeet}. Write $T=(S,Y_{m+1:S})$ for the \emph{tail} of the output of an $m$-bit word, so that $f_m(x)-g_m(x)=\E[I(A_1;T\mid Y_{1:m},X=x)]$, where the expectation is over the prefix $Y_{1:m}$.
+
+\begin{lemma}[Tail-swap coupling]\label{lem:coupling}
+Let $m\ge2$, $k=\lfloor m/2\rfloor$, $x\in\{0,1\}^m$, and let $\pi$ be a possible value of $Y_{1:m}$. Let $H,H'$ be independent draws from the posterior law of the history given $X=x$ and $Y_{1:m}=\pi$, with cumulative lengths $L_j,L'_j$, and let
+$\nu(x,\pi)=\Prob(L_j\ne L'_j\text{ for all }1\le j\le k)$. Then
+\[
+I(A_1;T\mid Y_{1:m}=\pi,X=x)\le\hb(\nu(x,\pi)).
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\tau$ be the least $j\in\{1,\dots,k\}$ with $L_j=L'_j$ (if any), and on this \emph{meeting event} $M$ define $(\tilde H,\tilde H')$ by exchanging the components of $H$ and $H'$ at sites $\tau+1,\dots,m$. We claim that this map is a measure-preserving involution of the event $M$ under the product posterior. First, $\tilde H$ is consistent with $\pi$: since $L_\tau\le2\tau\le m$, its output consists of the first $L_\tau$ output bits of $H$, which equal $\pi_{1:L_\tau}$, followed by the output of $H'$ from position $L'_\tau+1=L_\tau+1$ onward, whose first $m-L_\tau$ bits equal $\pi_{L_\tau+1:m}$. The same holds for $\tilde H'$. Second, the posterior is the prior restricted to consistent histories and normalized; the prior is a product of site factors, and the pair $(\tilde H,\tilde H')$ uses the same multiset of site components as $(H,H')$, so the product weight is preserved. Third, the cumulative lengths of $\tilde H,\tilde H'$ agree with those of $H,H'$ up to $\tau$, so the meeting time of the new pair is again $\tau$ and the map is an involution.
+
+On $M$, $A_1(\tilde H)=A_1(H)$ because $\tau\ge1$, and the tail of $\tilde H$ equals the tail of $H'$: output positions beyond $m\ge L_\tau$ come from sites after $\tau$, and the length is $L_\tau+(S'-L'_\tau)=S'$. Hence for every set $B$,
+$\Prob((A_1(H),T(H))\in B,\,M)=\Prob((A_1(\tilde H),T(\tilde H))\in B,\,M)=\Prob((A_1(H),T(H'))\in B,\,M)$. The pair $(A_1(H),T(H))$ has the joint conditional law of $(A_1,T)$, while $(A_1(H),T(H'))$ has the product of its marginals. These two laws agree on $M$, so their total variation distance $\dTV$ is at most $\Prob(M^c)=\nu(x,\pi)$.
+
+Finally, let $\kappa_1=\Prob(A_1=1\mid Y_{1:m}=\pi,X=x)$ and $\kappa_t=\Prob(A_1=1\mid Y_{1:m}=\pi,X=x,T=t)$. Then $\sum_tP(t)|\kappa_t-\kappa_1|=\dTV$ (Appendix~\ref{app:elementary}, item~\ref{it:tv}), where $P(t)$ is the conditional law of $T$. By items~\ref{it:cont} and~\ref{it:hbar} of Appendix~\ref{app:elementary} and Jensen's inequality,
+\[
+I(A_1;T\mid\pi)=\sum_tP(t)\bigl(h(\kappa_1)-h(\kappa_t)\bigr)\le\sum_tP(t)\,\hb(|\kappa_t-\kappa_1|)\le\hb(\dTV)\le\hb(\nu(x,\pi)).
+\]
+\end{IEEEproof}
+
+The next lemma bounds the average of $\nu$. Under fair input the two histories rarely fail to meet, because a history that never meets the true one comes with exponentially many equally likely variants, while the expected number of compatible non-meeting alignments is at most two.
+
+\begin{lemma}[Meeting is likely]\label{lem:nomeet}
+Let $m\ge2$, $k=\lfloor m/2\rfloor$ and $d=\lfloor k/2\rfloor=\lfloor m/4\rfloor$. Draw $X\sim U_m$, a history $H$ from the prior, let $\pi=Y_{1:m}$, and draw $H'$ from the posterior given $(X,\pi)$. Then
+\[
+\E_U\,\nu(X,\pi)=\Prob(L_j\ne L'_j\ \forall j\le k)\le2e^{-d\rho/8}+2^{1-d\rho/2}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Call $N$ the event of no meeting. \emph{Step 1 (the second history is a prior draw).} Since $H'$ is drawn from the conditional law of $H$ given $(X,\pi)$, the triple $(X,\pi,H')$ has the same law as $(X,\pi,H)$. In particular $X$ and $H'$ are independent, $X$ is fair and $H'$ has the prior law.
+
+\emph{Step 2 (direction).} The increments $\ell_j-\ell'_j$ lie in $\{-1,0,1\}$ and $L_0=L'_0$. On $N$ the difference $L'_j-L_j$ never vanishes for $1\le j\le k$, so it has a constant sign: either $H'$ is \emph{ahead} ($L'_j>L_j$ for all $j\le k$) or \emph{behind}.
+
+\emph{Step 3 (counts).} For $i\le d$ consider the disjoint site pairs $(2i-1,2i)$, which lie in $\{1,\dots,k\}$. Let $C_{12}$ be the number of pairs on which $H'$ has emission lengths $(1,2)$ and an inserted bit equal to $X_{2i}$, and $C_{21}$ the number with lengths $(2,1)$ and inserted bit equal to $X_{2i}$. In both cases the pair emits $X_{2i-1}X_{2i}X_{2i}$. By Step~1, each of $C_{12}$ and $C_{21}$ has the binomial law $\mathrm{Bin}(d,\rho)$, since each pattern has probability $qp\cdot\frac12$. By the Chernoff bound (Appendix~\ref{app:elementary}, item~\ref{it:chernoff}), $\Prob(\min\{C_{12},C_{21}\}<d\rho/2)\le2e^{-d\rho/8}$.
+
+\emph{Step 4 (flips).} For a mask $\alpha$ on sites $1,\dots,k$ and the corresponding cumulative lengths $L^\alpha$, let $\mathcal N(X,\pi,A)$ be the number of masks $\alpha$ such that $L^\alpha_j\ne L_j$ for all $j\le k$ and
+\begin{equation}\label{eq:test}
+\pi_{1+L^\alpha_{i-1}}=X_i\qquad(2\le i\le k).
+\end{equation}
+Every history consistent with $(X,\pi)$ satisfies~\eqref{eq:test} for its own mask, because $1+L^\alpha_{i-1}\le2k-1\le m$ is the genuine position of bit $i$. Suppose $N$ occurs with $H'$ ahead and $C_{12}\ge d\rho/2$. Changing any subset of the $C_{12}$ eligible pairs of $H'$ from lengths $(1,2)$ to $(2,1)$, keeping the inserted bit equal to $X_{2i}$, does not change the emitted word, raises $L'_{2i-1}$ by one and leaves every other cumulative length unchanged. The resulting histories are therefore consistent with $(X,\pi)$, still ahead of $H$, and have pairwise distinct masks on sites $1,\dots,k$. Hence $\mathcal N\ge2^{C_{12}}\ge2^{d\rho/2}$. If $H'$ is behind, flipping eligible $(2,1)$ pairs to $(1,2)$ lowers $L'_{2i-1}$ by one and gives $\mathcal N\ge2^{C_{21}}\ge2^{d\rho/2}$ in the same way. Note that $\mathcal N$ depends only on $(X,\pi,A)$.
+
+\emph{Step 5 (expected count).} Condition on the mask $A$ of $H$. Under fair input, the output given the mask consists of independent fair bits, so $\pi$ is uniform on $\{0,1\}^m$, and $X_i=\pi_{P_A(i)}$. Fix a mask $\alpha$ that never meets $A$ up to $k$. Then~\eqref{eq:test} is the system of equalities $\pi_{P_A(i)}=\pi_{P_\alpha(i)}$, $2\le i\le k$, between distinct positions (they differ since $L_{i-1}\ne L^\alpha_{i-1}$). Orient each equality as an edge from $P_A(i)$ to $P_\alpha(i)$. Every position is the tail of at most one edge and the head of at most one edge, since $P_A$ and $P_\alpha$ are injective. Every edge points to a larger position if $\alpha$ is ahead and to a smaller one if behind. An undirected cycle in a graph whose vertices have in-degree and out-degree at most one would be a directed cycle, which is impossible when all edges increase (or all decrease). So the $k-1$ edges form a forest, and the system holds with probability exactly $2^{-(k-1)}$. Summing over the at most $2^k$ masks gives $\E\,\mathcal N\le2^k\cdot2^{-(k-1)}=2$.
+
+\emph{Step 6.} By Steps~3 and~4 and Markov's inequality,
+$\Prob(N)\le\Prob(\min\{C_{12},C_{21}\}<d\rho/2)+\Prob(\mathcal N\ge2^{d\rho/2})\le2e^{-d\rho/8}+2\cdot2^{-d\rho/2}$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:analytic}(a)]
+By Lemma~\ref{lem:local}(iv), $0\le a-a_m\le b_m-a_m=\E_U(f_m-g_m)$. For $m\ge2$, Lemma~\ref{lem:coupling}, Jensen's inequality for the concave function $\hb$, Lemma~\ref{lem:nomeet}, and monotonicity of $\hb$ give
+$\E_U(f_m-g_m)\le\E_U\hb(\nu(X,\pi))\le\hb(\E_U\nu)\le\hb(u_m)$. For $m=1$, $u_1=4$ and $\hb(u_1)=1\ge a$. Also $a\le b_1=h(p)$, since $Y_1=x_1$ carries no information about $A_1$. For the explicit rate, $d\ge(m-3)/4$ gives $d\rho/8\ge mpq/64-3/256$, and $2^{1-d\rho/2}=2e^{-(\ln2)d\rho/2}\le2e^{-d\rho/8}$, so $u_m\le4e^{3/256}e^{-mpq/64}<5e^{-mpq/64}$. Finally $\hb(u)\le u\log(e/u)$ for $u\le1/2$ (Appendix~\ref{app:elementary}, item~\ref{it:hlog}), so the series $\bar K(p)$ converges.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:analytic}(b)]
+\emph{Polynomial structure.} Fix an $m$-bit word $x$. The output length determines the number $K=2m-S$ of missing insertions, and every history with $K=k$ has prior probability $q^kp^{m-k}2^{-(m-k)}$. Hence, given $K=k$, the posterior of the mask given $Y$ is uniform over the compatible masks, and the conditional law of $(A,Y)$ given $K=k$ does not depend on $p$. Therefore $g_m(x)=\sum_{k=0}^m\binom mkq^kp^{m-k}\beta_{m,k}(x)$ with $\beta_{m,k}(x)=H(A_1\mid Y,X=x,K=k)$ independent of $p$, and $a_m$ is a polynomial in $p$.
+
+\emph{Positive Bernstein coefficients.} Let $x$ have $m$ bits and $z$ one bit. Revealing $A_{m+1}$ strips the last emission, which is independent of the first $m$ sites, so $H(A_1\mid Y,A_{m+1},X=xz)=g_m(x)$ and
+$g_{m+1}(xz)-g_m(x)=I(A_1;A_{m+1}\mid Y,X=xz)$. Since $Y$ determines $K$, conditioning on $K=k$ as above shows
+\begin{align*}
+a_{m+1}(p)-a_m(p)&=\sum_{k=0}^{m+1}c_{m,k}\,q^kp^{m+1-k},\\
+c_{m,k}&=\binom{m+1}{k}\E_U\bigl[I(A_1;A_{m+1}\mid Y,X,K=k)\bigr]\ge0,
+\end{align*}
+with $c_{m,k}$ independent of $p$.
+
+\emph{Analytic continuation.} Fix $p_0\in(0,1)$, $q_0=1-p_0$, $\mu_0=\min\{p_0,q_0\}$, and $r>0$ with $\ln(1+r/\mu_0)\le p_0q_0/128$. For complex $z$ with $|z-p_0|\le r$ we have $|z|\le p_0(1+r/\mu_0)$ and $|1-z|\le q_0(1+r/\mu_0)$. Since $c_{m,k}\ge0$,
+\[
+\Bigl|\sum_kc_{m,k}(1-z)^kz^{m+1-k}\Bigr|\le(1+r/\mu_0)^{m+1}\bigl(a_{m+1}(p_0)-a_m(p_0)\bigr)\le(1+r/\mu_0)^{m+1}\hb\bigl(5e^{-mp_0q_0/64}\bigr),
+\]
+using part~(a) at $p_0$. With $\hb(u)\le u\log(e/u)$, the right-hand side is at most a constant times $(m+1)e^{-mp_0q_0/128}$, which is summable. Hence the polynomials $a_m(z)=a_1(z)+\sum_{j<m}(a_{j+1}(z)-a_j(z))$ converge uniformly on the disk $|z-p_0|\le r$, and the limit is holomorphic in its interior. Since $r<\mu_0(e^{1/512}-1)<\mu_0$, the real points of the disk lie in $(0,1)$, and there the limit equals $a(p)$ by part~(a). Thus $a$ is real analytic at $p_0$. Finally $h$ is real analytic on $(0,1)$.
+\end{IEEEproof}
+
+\begin{remark}
+The rate $e^{-mpq/64}$ deteriorates at both endpoints, so the neighborhoods in Theorem~\ref{thm:analytic}(b) shrink as $p\to0$ or $p\to1$. Analyticity is only claimed on the open interval.
+\end{remark}
+
+Because $a_m\le a\le b_m$, finite enumeration brackets the fair-input rate rigorously.
+
+\begin{proposition}[Certified enclosure; numerically proved]\label{prop:enclosure}
+At $p=1/2$, $\Iu(1/2)=a(1/2)$ and
+\[
+0.3361\le a_{12}(1/2)\le\Iu(1/2)\le b_{12}(1/2)\le0.3505.
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+Since $h(1/2)=1$, Lemma~\ref{lem:local}(iv) gives $\Iu(1/2)=a(1/2)\in[a_{12},b_{12}]$. The numbers $a_{12}$ and $b_{12}$ are finite sums over the $2^{12}$ input words and their histories. They were computed with exact integer posterior counts and logarithms evaluated in ball arithmetic, and the printed endpoints are rounded outward ($a_{12}\ge0.336178$, $b_{12}\le0.350413$). The supplementary code also lists $a_m,b_m$ for $m\le11$, and with $m=13$ it gives the slightly narrower certified bracket $0.3363\le\Iu(1/2)\le0.3480$ ($a_{13}\ge0.336395$, $b_{13}\le0.347987$).
+\end{IEEEproof}
+
+%=====================================================================
+\section{Strict Suboptimality of Fair Input}\label{sec:strict}
+
+\begin{theorem}\label{thm:strict}
+Let $p\in(0,1)$, $q=1-p$, let $K(p)=\sum_{m\ge1}(a-a_m)$, which is finite by Theorem~\ref{thm:analytic}, and let
+\[
+\delta(p)=\frac{p^2q^4}{144\ln2}.
+\]
+For every positive multiple $N$ of three with $N\delta(p)\ge2K(p)+1$,
+\[
+\Cins(p)-\Iu(p)\ge\frac{\ln2}{4N(2^N-1)}>0.
+\]
+In particular fair independent input is strictly suboptimal at every $p\in(0,1)$, and the gap is bounded below by a positive constant on every compact subinterval of $(0,1)$.
+\end{theorem}
+
+The proof compares the conditional mask entropy of a constant word with that of a typical fair word. For an $N$-bit word $x$ with $N$ divisible by three, let $G(x)$ be the number of groups $g\in\{0,\dots,N/3-1\}$ with $x_{3g+2}\ne x_{3g+3}$.
+
+\begin{lemma}[Constant words are hard to align]\label{lem:constant}
+For every $N$ divisible by three and every $x\in\{0,1\}^N$,
+\[
+H_N(0^N)-H_N(x)\ge\frac{\bigl(G(x)\,pq^2/2\bigr)^2}{N\ln2}.
+\]
+Consequently $H_N(0^N)\ge\E_UH_N(X)+N\delta(p)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $x$ and a history $H$, and for $0\le j\le2N$ let $Y^{(j)}$ be the output of $x$ under $H$ with every genuine bit at a position $\le j$ replaced by $0$. Then $Y^{(0)}=Y$, and $Y^{(2N)}$ has the law of the output for input $0^N$. Given $(A,Y^{(j)})$ the inserted bits are recovered, so $H(A\mid Y^{(j)})=H(A,Z)-H(Y^{(j)})$, and
+\begin{equation}\label{eq:telescope}
+H_N(0^N)-H_N(x)=\sum_{j=1}^{2N}\bigl(H(Y^{(j-1)})-H(Y^{(j)})\bigr).
+\end{equation}
+
+\emph{One step.} Fix $j$ and let $W=(S,(Y^{(j-1)}_t)_{t\ne j})$, which coincides with $(S,(Y^{(j)}_t)_{t\ne j})$. If $j>S$ the two outputs agree. Otherwise, given $W=w$, let $\alpha(w)$ and $\beta(w)$ be the posterior probabilities that position $j$ is genuine and carries $0$, respectively $1$, in $Y^{(j-1)}$, and $\gamma(w)=1-\alpha(w)-\beta(w)$ the probability that it is inserted (on $j>S$ put $\alpha=\beta=0$, $\gamma=1$). On the event that position $j$ holds the inserted bit $Z_i$ of site $i$, the vector $W$ is a function of $A$ and the other inserted bits, which are independent of $Z_i$; hence $Z_i$ is fair given $W$ and that event. Therefore $\Prob(Y^{(j-1)}_j=1\mid w)=\beta+\gamma/2$ and $\Prob(Y^{(j)}_j=1\mid w)=\gamma/2$. By item~\ref{it:strong} of Appendix~\ref{app:elementary},
+\begin{align*}
+H(Y^{(j-1)})-H(Y^{(j)})&=\E\bigl[h(\beta+\gamma/2)-h(\gamma/2)\bigr]\ge\frac{2}{\ln2}\E\bigl[\alpha(W)\beta(W)\bigr]\\
+&\ge\frac{2}{\ln2}\Bigl(\E\min\{\alpha(W),\beta(W)\}\Bigr)^2.
+\end{align*}
+
+\emph{Pairing.} Fix a group $g$ with $(x_{3g+1},x_{3g+2},x_{3g+3})=(a,b,c)$ and $b\ne c$, and fix the history $\eta$ of all sites outside the group; let $s_0$ be the output length of the sites before the group under $\eta$, and $j=s_0+3$. Consider the two group patterns
+\[
+\text{(P1) lengths }(2,1,1),\ \text{emitting }a\,U\,b\,c;\qquad\text{(P2) lengths }(1,1,2),\ \text{emitting }a\,b\,c\,U'.
+\]
+Both occupy output positions $s_0+1,\dots,s_0+4$, so the outputs outside the group and the total length coincide. In $Y^{(j-1)}$ the genuine bits at positions $<j$ are zero: (P1) reads $(0,U,b,c)$ and (P2) reads $(0,0,c,U')$. With $U=0$ and $U'=c$ the two histories agree off position $j$, so they have the same $W$, and position $j$ is genuine in both, carrying $b$ and $c\ne b$. Their prior probabilities are both $\Prob(\eta)\cdot pq^2/2$. A history can be used by at most one group at a given $j$, because $j$ lies inside the output block of exactly one group, and different $\eta$ give different histories. For each $w$, the pairs with $W=w$ contribute their common mass to both $\alpha(w)\Prob(W=w)$ and $\beta(w)\Prob(W=w)$, so $\E\min\{\alpha_j(W),\beta_j(W)\}$ is at least the total mass of the pairs at step $j$. Summing over $j$ and $\eta$,
+\[
+\sum_{j=1}^{2N}\E\min\{\alpha_j,\beta_j\}\ge G(x)\,\frac{pq^2}2.
+\]
+
+\emph{Conclusion.} By~\eqref{eq:telescope}, the one-step bound and the Cauchy--Schwarz inequality over the $2N$ steps,
+\[
+H_N(0^N)-H_N(x)\ge\frac{2}{\ln2}\cdot\frac{1}{2N}\Bigl(\sum_j\E\min\{\alpha_j,\beta_j\}\Bigr)^2\ge\frac{(G(x)pq^2/2)^2}{N\ln2}.
+\]
+Under fair input $G(X)\sim\mathrm{Bin}(N/3,1/2)$, so $\E_U G^2\ge(\E_UG)^2=(N/6)^2$, and averaging gives $H_N(0^N)-\E_UH_N\ge(N/6)^2p^2q^4/(4N\ln2)=N\delta(p)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:strict}]
+Fix $N$ as in the statement and $\theta\in(0,1)$. Let the input $X$ of length $n=BN$ consist of $B$ independent blocks, each equal to a fair word $X'\sim U_N$ with probability $1-\theta$ and to $0^N$ with probability $\theta$. Let $J$ be the random set of constant blocks.
+
+\emph{Mask entropy.} Condition on $J$ with $|J|=b$. Cutting the input at both ends of every constant block leaves the $b$ constant blocks and at most $b+1$ maximal fair stretches, each uniform given $J$. By Lemma~\ref{lem:local}(ii) and (iv), a fair stretch of length $\ell$ contributes at least $\E_UH_\ell=\sum_{m\le\ell}a_m\ge\ell a-K$, and by Lemma~\ref{lem:constant} a constant block contributes $H_N(0^N)\ge Na-K+N\delta$. Hence
+\[
+\E[H_n(X)\mid J]\ge(n-bN)a-(b+1)K+b(Na-K+N\delta)=na+b(N\delta-2K)-K,
+\]
+and since $\E|J|=B\theta$, $\E H_n(X)\ge BNa+B\theta(N\delta-2K)-K$. Only constant blocks are cut, so no penalty is paid for blocks that are not selected.
+
+\emph{Divergence.} The block law $P=(1-\theta)U_N+\theta\delta_{0^N}$ satisfies $D(P\Vert U_N)\le\chi^2(P\Vert U_N)/\ln2=\theta^2(2^N-1)/\ln2$ (Appendix~\ref{app:elementary}, item~\ref{it:chi}), so $D(P_X\Vert U_n)\le B\theta^2(2^N-1)/\ln2$.
+
+\emph{Rate.} By Lemma~\ref{lem:identity}, $H(S)\ge0$ and $D_Y\le D(P_X\Vert U_n)$,
+\[
+\frac1nI(X;Y)\ge1-h(p)+a+\frac{\theta(N\delta-2K)}{N}-\frac{K}{BN}-\frac{\theta^2(2^N-1)}{N\ln2}.
+\]
+Letting $B\to\infty$ and using~\eqref{eq:capacity}, $N\delta-2K\ge1$ and Lemma~\ref{lem:local}(iv),
+$\Cins(p)-\Iu(p)\ge\frac1N\bigl(\theta-\theta^2(2^N-1)/\ln2\bigr)$. The choice $\theta=\ln2/(2(2^N-1))$ gives the bound. For a compact interval $[p_1,p_2]\subset(0,1)$, let $c>0$ be the minimum of $pq$ on the interval. Since $u_m$ decreases as $pq$ increases, $K(p)\le\sum_m\hb(u_m)$ is bounded on the interval by the same series evaluated with $pq=c$, which converges, and $\delta(p)$ is bounded below there. A single $N$ therefore works on the whole interval.
+\end{IEEEproof}
+
+The decoder is not told the mixture choices or the block boundaries; Theorem~\ref{thm:strict} compares information rates of two input processes, both of which are achievable rates by~\eqref{eq:capacity}.
+
+\begin{table}[t]
+\caption{Certified constants for Theorem~\ref{thm:strict} (upper bounds rounded up, lower bounds rounded down)}
+\label{tab:constants}
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$p$ & $\bar K(p)\le$ & $\delta(p)\ge$ & admissible $N$ & $\log(\Cins-\Iu)\ge$\\
+\midrule
+$1/10$ & $1438.83$ & $6.573\times10^{-5}$ & $43{,}793{,}196$ & $-43{,}793{,}224$\\
+$1/4$ & $987.03$ & $1.981\times10^{-4}$ & $9{,}968{,}781$ & $-9{,}968{,}807$\\
+$1/2$ & $830.04$ & $1.565\times10^{-4}$ & $10{,}611{,}021$ & $-10{,}611{,}047$\\
+$3/4$ & $987.03$ & $2.201\times10^{-5}$ & $89{,}719{,}005$ & $-89{,}719{,}034$\\
+$9/10$ & $1438.83$ & $8.115\times10^{-7}$ & $3{,}547{,}248{,}717$ & $-3{,}547{,}248{,}752$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Explicit gaps; numerically proved]\label{cor:explicit}
+For each $p$ in Table~\ref{tab:constants}, the listed $N$ is a multiple of three with $N\delta(p)\ge2\bar K(p)+1\ge2K(p)+1$, and $\Cins(p)-\Iu(p)$ is at least $2$ raised to the listed exponent. In particular $\Cins(1/2)-\Iu(1/2)\ge2^{-10{,}611{,}047}$.
+\end{corollary}
+
+\begin{IEEEproof}
+The quantities $\bar K(p)$ are evaluated in ball arithmetic: the terms of the series with $\lfloor m/4\rfloor\le D$ are summed directly ($D$ between $15{,}460$ and $42{,}766$), and the remainder is bounded by the geometric estimate of Appendix~\ref{app:elementary}, item~\ref{it:tail}, which is below $10^{-98}$. The inequality $N\delta\ge2\bar K+1$ is certified in ball arithmetic, and $\log(\ln2/(4N(2^N-1)))>\log(\ln2/(4N))-N$ is rounded down.
+\end{IEEEproof}
+
+\begin{remark}[How small the gap is]
+The gap in Theorem~\ref{thm:strict} is astronomically small, and the theorem is a qualitative statement about the non-optimality of one input law. It gives no useful numerical improvement on capacity lower bounds. The block length $N$ must exceed $(2K+1)/\delta$, because each rare constant block must pay twice the splitting constant $K$, and the mixing weight $\theta\approx2^{-N}$ is forced by the divergence cost of a block with $2^N$ outcomes. The constant-word inequality of Lemma~\ref{lem:constant} is itself loose: exhaustive certified computation for $N\in\{3,6\}$ and four values of $p$, and for $N=9$ at $p=1/2$, shows that the true difference exceeds the bound by a factor of at least $24$. The three-site pattern pair improves on the natural four-site pair with lengths $(2,2,1,1)$ and $(1,1,2,2)$, for which the same argument gives the per-bit constant $p^4q^4/(256\ln2)$, by the factor $16/(9p^2)$, but does not change the qualitative picture.
+\end{remark}
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\emph{The high-insertion regime.} As $p\to1$ the channel tends to the noiseless channel that always appends a fair bit, and both $\Cins$ and $\Iu$ tend to one. Write $q=1-p$ and $\Delta(q)=\Cins(1-q)-\Iu(1-q)$. By the polynomial structure in the proof of Theorem~\ref{thm:analytic}(b), $g_m(x)=\sum_k\binom mkq^k(1-q)^{m-k}\beta_{m,k}(x)$ with $\beta_{m,0}=0$. Moreover $\beta_{m,1}(x)$ does not depend on $x$. Indeed, with exactly one missing insertion, an output position $t$ can be genuine only for input index $(t+1)/2$ if $t$ is odd and $t/2+1$ if $t$ is even, whatever the location of the missing insertion. Complementing the output bits at the positions associated with the indices where two words differ is therefore a bijection of outputs that preserves the output probabilities given each mask and the set of compatible masks, so the posterior of $A_1$ has the same distribution for all words. Thus the first input-dependent coefficient of $g_m$ is
+\[
+\lambda_m(x)=[q^2]\,g_m(x)=\tbinom m2\beta_{m,2}(x)-m(m-1)\beta_{m,1}.
+\]
+Let $V_m=\sum_{j\in\mathbb Z}\mathrm{Cov}_U\bigl(\lambda_m(X_{1:m}),\lambda_m(X_{1+j:m+j})\bigr)$ be the asymptotic variance per site of the sliding sum of $\lambda_m$ under fair input. Tilting fair input in the direction of this score changes the mask entropy at order $q^2$ times the tilt, and the input divergence at order the square of the tilt, which suggests a gain of order $q^4$.
+
+\begin{conjecture}\label{conj:high}
+The limit $V=\lim_{m\to\infty}V_m$ exists and is positive, and $\Delta(q)=(\ln2)\,Vq^4+o(q^4)$ as $q\to0$.
+\end{conjecture}
+
+We have not proved this conjecture. The numerical evidence is as follows. Floating-point evaluation of $V_m$ by exhaustive enumeration (not certified) gives $V_{9}\approx1.9496$, $V_{10}\approx2.0848$, $V_{11}\approx2.1724$, $V_{12}\approx2.2275$ and $V_{13}\approx2.2614$. The increments decrease with ratios $0.673$, $0.648$, $0.629$, $0.615$, and the same computation confirms that $\beta_{m,1}$ is independent of $x$ for $m\le13$. Geometric extrapolation of the increments suggests $V\approx2.31$--$2.32$ and hence $(\ln2)V\approx1.6$; we stress that this is an estimate, not a bound. The factor $\ln2$ rather than $(\ln2)/2$ reflects the heuristic that a perturbation of the input is only half visible in the output: shifting one missing insertion moves every later genuine position by one, so the output deficit is half the input deficit at leading order.
+
+\emph{Open problems.} (i) Prove a gap of polynomial size at an interior $p$, for instance by showing that the asymptotic variance of the sliding sum of $g_m$ under fair input is positive with an explicit lower bound. (ii) Prove Conjecture~\ref{conj:high}. (iii) Determine whether $\Cins$ itself is analytic on $(0,1)$. (iv) Transfer the coupling-and-flip argument of Lemma~\ref{lem:nomeet} to the deletion channel, where the corresponding statement about i.i.d.\ input at every interior deletion probability also appears to be open.
+
+\emph{Verification.} Proposition~\ref{prop:enclosure}, Corollary~\ref{cor:explicit} and Table~\ref{tab:constants} were computed with exact integer arithmetic and ball arithmetic with outward rounding. Independent of the proofs, the information identity, the monotonicity and coupling inequalities of Lemmas~\ref{lem:local} and~\ref{lem:coupling}, the forest and flip properties used in Lemma~\ref{lem:nomeet}, the Bernstein positivity in Theorem~\ref{thm:analytic}(b), and the inequality of Lemma~\ref{lem:constant} were checked exhaustively on small instances in certified arithmetic. Proposition~\ref{prop:enclosure}, Table~\ref{tab:constants}, the inequality of Lemma~\ref{lem:constant} and the pairing bound in its proof were reproduced by a second, independently written implementation. The code is available at the repository listed on the first page. The analytic arguments have not been formalized in a proof assistant.
+
+%=====================================================================
+\appendices
+\section{Elementary Inequalities}\label{app:elementary}
+
+\begin{enumerate}
+\item\label{it:hbar} \emph{Properties of $\hb$.} The function $\hb$ is concave and nondecreasing on $[0,\infty)$. Indeed, $h$ is concave and nondecreasing on $[0,1/2]$ with $h'(1/2)=0$, and $\hb$ equals $1$ on $[1/2,\infty)$, so both one-sided derivatives of $\hb$ at $1/2$ vanish.
+\item\label{it:cont} \emph{Continuity of $h$.} For $x,y\in[0,1]$, $|h(x)-h(y)|\le\hb(|x-y|)$. If $|x-y|\ge1/2$, the right side equals $1$. Otherwise assume $x\le y$ and put $t=y-x$, so $0\le t<1/2$. Since $h'$ is decreasing, the difference $h(x+t)-h(x)$, which equals the integral of $h'$ over $[x,x+t]$, is a decreasing function of $x\in[0,1-t]$. It therefore lies between its value $h(t)$ at $x=0$ and its value $-h(t)$ at $x=1-t$.
+\item\label{it:tv} \emph{Total variation for a binary variable.} If $A\in\{0,1\}$ and $T$ are random, $\pi_1=\Prob(A=1)$ and $\pi_t=\Prob(A=1\mid T=t)$, then the total variation distance between $P_{AT}$ and $P_A\otimes P_T$ equals $\frac12\sum_{a,t}|P_{AT}(a,t)-P_A(a)P_T(t)|=\sum_tP_T(t)|\pi_t-\pi_1|$, because the terms with $a=0$ and $a=1$ are equal.
+\item\label{it:strong} \emph{Strong concavity.} Let $\alpha,\beta,\gamma\ge0$ with $\alpha+\beta+\gamma=1$, and set $t_0=\gamma/2$, $t_1=\gamma/2+\beta$, $t_2=1-\gamma/2=t_1+\alpha$. Since $h''(t)=-1/(t(1-t)\ln2)\le-4/\ln2$, the function $h(t)+\frac{2}{\ln2}t^2$ is concave, which gives $h(t_1)\ge\frac{\alpha h(t_0)+\beta h(t_2)}{\alpha+\beta}+\frac{2}{\ln2}\alpha\beta$ when $\alpha+\beta>0$. As $h(t_0)=h(t_2)$, $h(t_1)-h(t_0)\ge2\alpha\beta/\ln2$; the case $\alpha+\beta=0$ is trivial.
+\item\label{it:chernoff} \emph{Chernoff bound.} If $C\sim\mathrm{Bin}(d,\rho)$ and $\mu=d\rho$, then $\Prob(C\le\mu/2)\le e^{-\mu/8}$; this is the lower-tail bound $\Prob(C\le(1-\epsilon)\mu)\le e^{-\epsilon^2\mu/2}$ with $\epsilon=1/2$~\cite[Ch.~4]{MitzenmacherUpfal05}.
+\item\label{it:chi} \emph{Divergence and $\chi^2$.} By $\ln u\le u-1$, $D(P\Vert Q)\le\chi^2(P\Vert Q)/\ln2$ with $\chi^2(P\Vert Q)=\sum_x(P(x)-Q(x))^2/Q(x)$. For $P=(1-\theta)U_N+\theta\delta_{0^N}$ and $Q=U_N$, $P-Q=\theta(\delta_{0^N}-U_N)$, and $\chi^2=\theta^2\bigl[(1-2^{-N})^22^N+(2^N-1)2^{-N}\bigr]=\theta^2(2^N-1)$.
+\item\label{it:hlog} \emph{Entropy near zero.} For $u\in(0,1]$, $h(u)\le u\log(e/u)$, since $-(1-u)\ln(1-u)\le u$.
+\item\label{it:tail} \emph{Tail of $\bar K$.} Put $r=e^{-pq/16}$. For $d=\lfloor m/4\rfloor\ge1$, $u_m\le4r^d$ (as $2^{1-d\rho/2}\le2e^{-d\rho/8}$). If $4r^{D+1}\le1/2$, then by items~\ref{it:hbar} and~\ref{it:hlog} the terms with $\lfloor m/4\rfloor>D$ contribute at most
+\[
+4\sum_{d>D}4r^d\Bigl(\log\frac e4+\frac{dpq}{16}\log e\Bigr)=16\Bigl(\frac{r^{D+1}}{1-r}\log\frac e4+\frac{pq\log e}{16}\cdot\frac{r^{D+1}\bigl((D+1)-Dr\bigr)}{(1-r)^2}\Bigr),
+\]
+since each value of $d$ corresponds to four values of $m$.
+\end{enumerate}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and the numerical constants and finite checks were certified in exact and ball arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
