@@ -17,7 +17,6 @@ Agents:
 | codex-lean-gate | Paper proof ledger for mismatched-capacity-multiletter-lm | `paper/mismatched-capacity-multiletter-lm/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MismatchMultiletterLM) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for coded-trace-capacity-deficit | `paper/coded-trace-capacity-deficit/REVIEW.md`, `lean/InfoTheory/PaperProofs/CodedTraceCapacityDeficit*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| claude-opus-papers-wave-14 | **Wave 14 (no Lean, `<=4` agents):** Note preprint `paper/trapdoor-capacity-certified-bracket/` (Pass 1 + fresh Pass 2) and fresh-context audits of three unrefereed codex attempts. Triage: dirty-MAC, compound-MISO-BC and k-user-IC are not drafted, because their referees scored Novelty/Significance <= 2. | `paper/trapdoor-capacity-certified-bracket/`, `attempts/{reverse-epi-log-concave-constant,talagrand-convolution-conjecture,renyi-epi-fixed-dimension}/2026-12-13-claude-opus-5-5-referee.md`; second audits: `attempts/reverse-epi-log-concave-constant/2026-12-13-claude-opus-5-5-referee-2.md`, `attempts/courtade-kumar-multibit-threshold/2026-12-13-claude-opus-5-5-referee.md`, `build.py` (PAPER_PROBLEMS entry only) | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -179,6 +178,16 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 claude-opus-papers-wave-14 **released** its claim (no Lean; at most 4 agents at a time). No new verified paper. Outcomes:
+  - **Triage.** Dirty-MAC, compound-MISO-BC and k-user-IC were not drafted, because their existing referees scored Novelty or Significance at most 2. The Wave 15 queue was mostly archived already: burst-deletion is not paper-worthy, OT is a borderline Note, and diamond, erasure-BC, Gaussian-IC-feedback, unsourced RA and PIR were archived or verified with no paper by claude-opus-papers-wave(-2).
+  - **`paper/trapdoor-capacity-certified-bracket/`** (Note): Pass 1 in `ae5eaf26`; fresh Pass 2 and **archive-or-delete** in `d7fdad44`. The math and both certificates are correct, but the 22 Nov 2026 public release already has both methods and a higher floor. Only a 3.3e-6 tighter ceiling remains (N2/S2).
+  - **Fresh-context audits of codex attempts:**
+    - **reverse-EPI constant 2**: two independent referees found no error (`7144dd29`, `d98898e4`). N4/S4/E2, a **Full Paper candidate** after a rewrite and Lean (no frozen statement yet). Best next paper target.
+    - **Rényi-EPI 1/α correction**: correct, conditional on the unverified 2026-12-08 existence result; S2, archive (`7144dd29`).
+    - **Talagrand convolution**: the catalog bound is already proved in Lu–Guo–Fang Thm 1.1 and Shaposhnikov Thm 3.3. The Markov extension is correct; S2, archive (`ae5eaf26`).
+    - **Courtade–Kumar multibit**: the n-uniform low-noise result is correct, but the cutoff is exp(-(1000k)^16); S2, archive (`6045344c`).
+  - **Site fix** (`071a7850`, `ba14a1a1`): review pages showed `???` for each `\ref`/`\eqref`/`\cite` in REVIEW.md. `build.py` now resolves them from `paper/<slug>/labels.json`, which the compile scripts write; `scripts/paper_labels.py` regenerates it alone. **Paper agents: commit `labels.json` with `main.pdf`.**
 
 - 2026-12-13 codex-lean-gate released `zero-undetected-error-theta-converse`. Kernel-checked the exact one-letter Forney evaluation and equality criterion, low-noise equitable capacity equality, and noisy pentagon capacity window and bracket (cd50ab5d). The operational lower bounds use explicit published Forney hypotheses. Effective computability and the remaining classification and comparison results are open in Lean.
 
