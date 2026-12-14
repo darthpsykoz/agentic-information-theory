@@ -1,0 +1,518 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={A Density-Free Level-One Inequality and High-Noise Optimality of Coordinate Projections for Two- and Three-Bit Quantizers},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Courtade-Kumar problem, Boolean quantization, binary symmetric channel, mutual information, level-one Fourier weight, average distance, hypercube}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+\newcommand{\cube}{\{-1,1\}^n}
+\newcommand{\atanh}{\operatorname{atanh}}
+
+\title{A Density-Free Level-One Inequality and High-Noise Optimality of Coordinate Projections for Two- and Three-Bit Quantizers}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were cross-checked by independent AI referee agents, and the finite computations were certified in rigorous interval and exact rational arithmetic; a Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/courtade-kumar-multibit-fourier.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Level-One Inequality and Three-Bit Quantizers}{Level-One Inequality and Three-Bit Quantizers}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A uniform binary string is observed through a binary symmetric channel, and a $k$-bit function of the string should retain as much information as possible about the observation. Reporting $k$ coordinates is optimal for one bit, fails from seven bits onward, and the threshold in between is open. We prove that coordinate projections are optimal for every two-bit and every three-bit quantizer in a high-noise interval independent of the input dimension: two bits for correlations up to $1/64$ and three bits for correlations up to $1/4096$, with no balance assumption. Equality holds exactly for partitions of the cube into codimension-two, respectively codimension-three, subcubes. The key ingredient is a new density-free level-one Fourier inequality: every subset of the Boolean cube of measure $a$ has level-one weight at most $a^2 + a/4$, with equality exactly for subcubes of codimension two and three. This extends the density-one-eighth theorem of Fang and Huang to all densities and gives a lower bound on the average pairwise Hamming distance of binary codes, sharp at two code sizes, that continues bounds of Alth\"ofer and Sillke and of Fu, Wei and Yeung. The proof combines a stop-loss estimate with a threshold that moves with the centroid norm, a rescaled two-cosine majorant, and Fourier rounding near codimension-two subcubes. A local entropy comparison yields the information statement. We also show that this linear envelope cannot extend beyond four bits, and that Gaussian partitions with at most sixteen cells have high-noise coefficient below four.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Courtade--Kumar problem, Boolean quantization, binary symmetric channel, mutual information, level-one Fourier weight, average distance, hypercube.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{L}{et} $X$ be uniform on $\cube$ and let $Y$ be the output of a memoryless binary symmetric channel with crossover probability $p\in(0,\tfrac12)$, so that $\E[X_iY_i]=\rho:=1-2p$. A $k$-bit quantizer is a map $f:\cube\to\{-1,1\}^k$, and reporting $k$ coordinates retains
+\begin{equation}\label{eq:benchmark}
+I\big((X_1,\dots,X_k);Y\big)=k\,(1-h_2(p))
+\end{equation}
+bits, where $h_2$ is the binary entropy function. Courtade and Kumar~\cite{CourtadeKumar14} conjectured that no Boolean function ($k=1$) does better. After partial results in the high-noise regime~\cite{Samorodnitsky16,OrdentlichShayevitzWeinstein16,JavanmardWoodruff26} and for two functions~\cite{PichlerPiantanidaMatz18}, the conjecture was proved in September--November 2026 in several independent preprints~\cite{ChenEtAl26,MahdavifarBeirami26,KyTran26,KramerSaglam26}.
+
+For $k\ge2$ the picture is different. Chandar and Tchamkerten~\cite{ChandarTchamkerten14} gave Hamming- and Golay-code quantizers with $k\ge11$ that beat~\eqref{eq:benchmark}. Mahdavifar and Beirami~\cite{MahdavifarBeirami26} brought this down to $k\ge8$ with shortened Hamming codes and conjectured that coordinates remain optimal for $2\le k\le7$ (their Conjecture~13). Dasari~\cite{Dasari26} then refuted the case $k=7$ with quantizers built from the Nordstrom--Robinson code, including an exactly balanced one. Huleihel and Ordentlich~\cite{HuleihelOrdentlich17} proved coordinate optimality at the other extreme $k=n-1$. So the smallest $k$ at which coordinates fail lies in $\{2,\dots,7\}$, and even $k=2$ is open.
+
+All known counterexamples live near $p=\tfrac12$. There the information of a fixed quantizer has the expansion~\cite[eq.~(28)]{MahdavifarBeirami26}
+\begin{equation}\label{eq:expansion}
+I(f(X);Y)-k(1-h_2(p))=\frac{\rho^2}{2\ln2}\big(B(f)-k\big)+O_f(\rho^4),\qquad
+B(f):=\sum_{i=1}^n\E\big[\E[X_i\mid f(X)]^2\big],
+\end{equation}
+so a quantizer beats coordinates near $p=\tfrac12$ as soon as $B(f)>k$. Mahdavifar and Beirami single out the sharp bound $B(f)\le k$ as ``a first target'' (stated there for $k=7$, where it fails~\cite{Dasari26}). Writing $A_u=f^{-1}(u)$ and $a_u=|A_u|2^{-n}$,
+\begin{equation}\label{eq:B-cells}
+B(f)=\sum_{u:\,a_u>0}\frac{W(A_u)}{a_u},\qquad W(A):=\sum_{i=1}^n\widehat{\ind A}(\{i\})^2,
+\end{equation}
+where $W(A)$ is the level-one Fourier weight of the indicator of $A$. The high-noise question is therefore a question about the level-one weight of sets of \emph{arbitrary} density. This is a classical problem: maximizing $W(A)$ at a fixed size is equivalent to the Ahlswede--Katona problem of minimizing the average pairwise Hamming distance~\cite{AhlswedeKatona77,Yu25}. Subcubes are known to be optimal at densities $\tfrac12$ and $\tfrac14$~\cite{AlthoferSillke92,FuWeiYeung01}, and Fang and Huang~\cite{FangHuang26} very recently settled density $\tfrac18$, answering a question of Yu~\cite[Problem~2]{Yu25}.
+
+\subsection{Contributions}
+\begin{enumerate}
+\item \emph{A density-free level-one inequality} (Theorem~\ref{thm:levelone}). Every nonempty $A\subseteq\cube$ of measure $a$ satisfies $W(A)\le a^2+a/4$, with equality exactly for subcubes of codimension two and three. Equivalently $W(A)/a\le a+\tfrac14$, and the right side is the line through the two subcube points $(\tfrac14,\tfrac12)$ and $(\tfrac18,\tfrac38)$ in the $(a,W/a)$ plane. At $a=\tfrac18$ this is the Fang--Huang theorem. Equivalently (Corollary~\ref{cor:distance}), every binary code of length $n$ and size $M$ has average distance at least $\tfrac{n-1}{2}-2^{n-3}/M$. This continues the bounds $\tfrac{n+1}2-2^{n-1}/M$ of Alth\"ofer and Sillke~\cite{AlthoferSillke92} and $\tfrac n2-2^{n-2}/M$ of Fu, Wei and Yeung~\cite{FuWeiYeung01}.
+\item \emph{The sharp high-noise coefficient for three bits} (Corollary~\ref{cor:B}). Every quantizer with at most $M$ labels has $B(f)\le1+M/4$. Hence $B(f)\le3$ for every three-bit quantizer, with equality exactly for tilings by eight codimension-three subcubes. For two bits the analogous statement $B(f)\le2$ follows from the bound $W(A)\le a/2$, which is equivalent to the average-distance bound of~\cite{FuWeiYeung01}.
+\item \emph{Dimension-free high-noise optimality} (Theorems~\ref{thm:two} and~\ref{thm:three}). For $0<\rho\le1/64$, every two-bit quantizer on any number of inputs satisfies $I(f(X);Y)\le2(1-h_2(p))$, with an explicit stability term. For $0<\rho\le1/4096$, i.e.\ $p\in[\tfrac{4095}{8192},\tfrac12)$, every three-bit quantizer satisfies $I(f(X);Y)\le3(1-h_2(p))$. In both cases equality holds exactly for the subcube tilings. No balance or symmetry assumption is made.
+\item \emph{Limits of the method} (Section~\ref{sec:discussion}). The per-cell inequality behind Theorem~\ref{thm:three} fails at $\rho=1$, so cell-by-cell arguments are intrinsically high-noise. The linear envelope can at best extend to four bits: for five bits Hamming balls violate it. Every Gaussian partition with at most sixteen cells has high-noise coefficient below $3.8721<4$ (Proposition~\ref{prop:gauss}).
+\end{enumerate}
+
+Tables~\ref{tab:multibit} and~\ref{tab:levelone} compare these statements with prior work.
+
+\begin{table}[t]
+\centering
+\caption{Coordinate optimality for $k$-bit quantizers of $n$ inputs over $\mathrm{BSC}(p)$, $\rho=1-2p$.}\label{tab:multibit}
+\begin{tabular}{@{}lp{0.27\linewidth}p{0.25\linewidth}p{0.3\linewidth}@{}}
+\toprule
+$k$ & Prior result & Regime and function class & This paper \\
+\midrule
+$1$ & Optimal~\cite{ChenEtAl26,MahdavifarBeirami26,KyTran26,KramerSaglam26} & all $p$, all $f$ & --- \\
+$2$ & $B(f)\le2$~\cite{FuWeiYeung01,Colle26} & $p$ in an $f$-dependent neighborhood of $\tfrac12$~\cite{Colle26} & optimal for $\rho\le\tfrac1{64}$, all $n$, all $f$ \\
+$3$ & $B(f)\le3$ for balanced $f$ (from~\cite{FangHuang26}) & $p\to\tfrac12$, balanced $f$ only & $B(f)\le3$ for all $f$; optimal for $\rho\le\tfrac1{4096}$, all $n$, all $f$ \\
+$4$--$6$ & open & --- & Gaussian partitions: $B<3.8721$ for $k=4$ \\
+$7$ & fails, $B=7.0199\ldots$~\cite{Dasari26} & $\rho\le0.13$, $n=14$ & independent exact check (Remark~\ref{rem:seven}) \\
+$\ge8$ & fails~\cite{MahdavifarBeirami26} & $p$ near $\tfrac12$ & --- \\
+$n-1$ & optimal~\cite{HuleihelOrdentlich17} & all $p$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Upper bounds on the level-one weight $W(A)$ of a set of measure $a$.}\label{tab:levelone}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Bound & Sharp at \\
+\midrule
+Chang~\cite{Chang02}, see also~\cite{ImpagliazzoMooreRussell14} & $2a^2\ln(1/a)$ & $a\to0$ (asymptotically) \\
+Alth\"ofer--Sillke~\cite{AlthoferSillke92} & $a-a^2$ & $a=\tfrac12$ \\
+Fu--Wei--Yeung~\cite{FuWeiYeung01} & $a/2$ & $a\in\{\tfrac14,\tfrac12\}$ \\
+Yu~\cite[Thm.~6]{Yu25} & $\chi(a)$; $\chi(\tfrac18)=0.05050\ldots$ & --- \\
+Fang--Huang~\cite{FangHuang26} & $3/64$ at $a=\tfrac18$ only & $a=\tfrac18$ \\
+This paper & $a^2+a/4$ for all $a$ & $a\in\{\tfrac18,\tfrac14\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The bound $a^2+a/4$ is smaller than both $2a^2\ln(1/a)$ and $a/2$ for $0.0502\le a<\tfrac14$. A numerical evaluation of Yu's explicit function $\chi$ shows that it is also smaller than $\chi(a)$ for $0.0893\le a<\tfrac14$. For small densities the Hamming-ball value is asymptotically optimal~\cite{Yu25} and Chang's bound is better.
+
+\subsection{The barrier and the new ingredient}
+Fang and Huang bound $W(A)$ at $a=\tfrac18$ through the stop-loss quantity $\E[(|S|-2)_+]$ of the Rademacher sum $S=\sum_i m_iX_i$ with $\|m\|_2^2=3$. They majorize $(|u|-2)_+$ by a quadratic plus two cosines, so that the expectation factorizes. The threshold $2$ is tied to the target $\|m\|^2=3$ and hence to the density $\tfrac18$. For an unbalanced three-bit quantizer the cells have arbitrary masses, and a bound at one density says nothing about the sum~\eqref{eq:B-cells}. Two earlier routes fail here. Chang's inequality and its refinements are not sharp at $a=\tfrac18$. H\"older's inequality combined with the Gaussian comparison of moments, $\E|S|^q\le\E|Z|^q\,\|m\|_2^q$, gives after optimizing over $q$ (at $q\approx3.37$) only $B\le3.4176$ for three bits, because it cannot tell a Rademacher sum from a Gaussian.
+
+Our first observation is that the correct object is the affine function $a\mapsto a+\tfrac14$, which bounds $W(A)/a$ and touches the extremal profile at two densities. Choosing the stop-loss threshold $(v+1)/2$, where $v$ is the squared centroid norm, turns the target into a density-free inequality for Rademacher sums. Rescaling the Fang--Huang majorant to this threshold produces an exact quadratic bonus $(v-3)^2/(32(v+1))$, which vanishes only at $v=3$. Near $v=2$ the majorant is too weak, because the codimension-two subcube is a second extremizer, and there we use a different argument: Fourier rounding of the odd part of $\ind A$ locates a nearby codimension-two subcube, and a local comparison of level-one weights finishes the proof. Turning the level-one inequality into a uniform statement about mutual information requires a fourth-moment expansion of the noisy entropy and a local entropy comparison with the nearest subcube, both with constants independent of $n$.
+
+\subsection{Sharpness and limitations}
+The constants $1/64$ and $1/4096$ are far from optimal and serve only to make every step explicit. The inequality $W(A)\le a^2+a/4$ is sharp at both of its equality densities. It is weaker than the known bound $a/2$ for $a>\tfrac14$ and weaker than Chang's bound for $a<0.0501$, so it is not the true profile $a\mapsto\max W$. The cell inequality used for three bits fails at $\rho=1$ (Remark~\ref{rem:noiseless}), so the intermediate-noise regime needs a genuinely different idea. The threshold question itself, even $k=2$ at intermediate noise, remains open.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes notation. Section~\ref{sec:levelone} proves the level-one inequality and its corollaries. Section~\ref{sec:uniform} proves the uniform high-noise theorems. Section~\ref{sec:discussion} discusses Gaussian partitions, the seven-bit example and open problems. Appendix~\ref{app:regionIII} contains the case analysis behind the rescaled majorant and the certified computation. Appendix~\ref{app:entropy} collects the entropy estimates.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Expectations over $\cube$ use the uniform measure. For $S\subseteq[n]$ let $\chi_S(x)=\prod_{i\in S}x_i$ and $\widehat g(S)=\E[g\chi_S]$, so that $g=\sum_S\widehat g(S)\chi_S$. Write $\widehat g(i)$ for $\widehat g(\{i\})$ and $g^{=d}=\sum_{|S|=d}\widehat g(S)\chi_S$. The noise operator $T_\rho g(y)=\E[g(X)\mid Y=y]$ acts by $\widehat{T_\rho g}(S)=\rho^{|S|}\widehat g(S)$ and is self-adjoint. Logarithms are natural unless written $\log_2$, and $0\ln0=0$.
+
+For $A\subseteq\cube$ put $F=\ind A$, $a=\E F$, $s_i=\widehat F(i)$, $W(A)=\sum_is_i^2$. For $a>0$ the centroid is $c(A)=\E[X\mid X\in A]=(s_i/a)_i\in[-1,1]^n$, and we write $v(A)=\|c(A)\|_2^2=W(A)/a^2$. The inequality of Theorem~\ref{thm:levelone} reads $a\,v\le a+\tfrac14$ in this notation. A \emph{subcube of codimension $j$} is a set $\{x:x_i=\sigma_i,\ i\in I\}$ with $|I|=j$. It has $a=2^{-j}$ and $v=j$.
+
+\emph{Information quantities.} Let
+\[
+C(\rho)=\tfrac{1+\rho}2\ln(1+\rho)+\tfrac{1-\rho}2\ln(1-\rho)=\sum_{m\ge1}\frac{\rho^{2m}}{2m(2m-1)}=(\ln2)\big(1-h_2(p)\big),
+\]
+the capacity of the channel in nats. The series gives $C(\rho)\ge\rho^2/2$. For $A$ with $a>0$ define the \emph{score}
+\[
+J_\rho(A)=\E\Big[T_\rho F\,\ln\frac{T_\rho F}{a}\Big],\qquad J_\rho(\emptyset)=0.
+\]
+Since $T_\rho F/a$ is the density, relative to the uniform law, of the output when the input is uniform on $A$, we have $J_\rho(A)=a\,D(P_{Y\mid X\in A}\,\|\,\mathrm{Unif})$.
+
+\begin{lemma}[Cell decomposition]\label{lem:cells}
+For every quantizer $f$ with cells $A_u$, we have
+\[
+I(f(X);Y)=\frac1{\ln2}\sum_uJ_\rho(A_u).
+\]
+A subcube $B$ of codimension $j$ has $J_\rho(B)=2^{-j}j\,C(\rho)$. Consequently every tiling of $\cube$ by $2^k$ subcubes of codimension $k$ attains~\eqref{eq:benchmark} for every $p$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because the channel is symmetric and $X$ is uniform, $\Pr(f(X)=u\mid Y=y)=T_\rho\ind{A_u}(y)$, and $I(f(X);Y)=\E_Y\big[D(P_{f(X)\mid Y}\,\|\,P_{f(X)})\big]$ expands into the stated sum. For $B=\{x_1=\dots=x_j=1\}$ we have $T_\rho\ind B/b=\prod_{i\le j}(1+\rho x_i)$, a product of independent factors, and $\E[(1+\rho x_i)\ln(1+\rho x_i)]=C(\rho)$.
+\end{IEEEproof}
+
+For a quantizer $f$ the quantity $B(f)$ of~\eqref{eq:expansion} equals $\sum_ua_u\,v(A_u)$, which is~\eqref{eq:B-cells}. A tiling by codimension-$k$ subcubes has $B=k$.
+
+We use the two-cosine majorant of Fang and Huang.
+
+\begin{lemma}[{\cite[Lemma~2.3]{FangHuang26}}]\label{lem:FH}
+For every $u\in\R$,
+\[
+(|u|-2)_+\le\frac{u^2-1}{8}-\frac{1+\cos(\pi u)-12\cos(\pi u/2)}{24\pi},
+\]
+with equality exactly when $|u|\in\{1,3,5\}$.
+\end{lemma}
+
+Finally, for a Rademacher sum $S=\sum_iw_iX_i$, independence gives $\E[\cos(\theta S)]=\prod_i\cos(\theta w_i)$.
+
+%=====================================================================
+\section{The Density-Free Level-One Inequality}\label{sec:levelone}
+
+\begin{theorem}\label{thm:levelone}
+Every nonempty $A\subseteq\cube$ of measure $a$ satisfies
+\[
+W(A)\le a^2+\frac a4,\qquad\text{equivalently}\qquad a\,\|c(A)\|_2^2\le a+\frac14 .
+\]
+Equality holds if and only if $A$ is a subcube of codimension two or three.
+\end{theorem}
+
+\begin{corollary}[Average distance]\label{cor:distance}
+Let $\mathcal C\subseteq\{0,1\}^n$ be a nonempty code with $M$ words, and let $\bar d(\mathcal C)$ be the average Hamming distance between two independent uniform words of $\mathcal C$. Then
+\[
+\bar d(\mathcal C)\ge\frac{n-1}2-\frac{2^{n-3}}M,
+\]
+with equality exactly when $\mathcal C$ is a subcube of codimension two or three.
+\end{corollary}
+
+\begin{IEEEproof}
+Map $\{0,1\}\to\{1,-1\}$ and let $A$ be the image. Then $\bar d=\sum_i\Pr(X_i\ne X_i')=\sum_i(1-c_i^2)/2=(n-v)/2$, and Theorem~\ref{thm:levelone} gives $v\le1+2^n/(4M)$.
+\end{IEEEproof}
+
+\begin{corollary}[High-noise coefficient]\label{cor:B}
+Every quantizer $f$ whose image has at most $M$ points satisfies $B(f)\le1+M/4$. In particular $B(f)\le3$ for every three-bit quantizer, with equality if and only if the cells are eight subcubes of codimension three. For every two-bit quantizer $B(f)\le2$, with equality if and only if the cells are four subcubes of codimension two.
+\end{corollary}
+
+\begin{IEEEproof}
+Sum $a_uv(A_u)\le a_u+\frac14$ over the nonempty cells. For $M=8$ equality forces eight nonempty cells, each a subcube of codimension two or three. Each then has mass at least $\tfrac18$, and since the masses sum to one, all eight have mass exactly $\tfrac18$. For two bits use Lemma~\ref{lem:half} below in the same way.
+\end{IEEEproof}
+
+Combined with~\eqref{eq:expansion}, Corollary~\ref{cor:B} shows that for each fixed three-bit quantizer which is not a subcube tiling there is $p_0(f)<\tfrac12$ with $I(f(X);Y)<3(1-h_2(p))$ on $(p_0(f),\tfrac12)$. Theorem~\ref{thm:three} makes the interval independent of $f$ and $n$.
+
+\subsection{Three elementary facts}
+
+\begin{lemma}\label{lem:half}
+Every nonempty $A$ satisfies $a\,v\le\tfrac12$, with equality if and only if $A$ is a subcube of codimension one or two.
+\end{lemma}
+
+The inequality is equivalent to the average-distance bound of Fu, Wei and Yeung~\cite{FuWeiYeung01}, and the equality case is also stated in~\cite{Colle26}. We include a short proof for completeness.
+
+\begin{IEEEproof}
+If $c=c(A)=0$ there is nothing to prove. Otherwise let $L=\langle c,X\rangle/\|c\|$. Since $L$ is symmetric, $\E[L_+^2]=\tfrac12\E[L^2]=\tfrac12$, and by Cauchy--Schwarz
+$a\|c\|=\E[L\ind A]\le\E[L_+\ind A]\le(\E[L_+^2]\,a)^{1/2}=(a/2)^{1/2}$.
+In the equality case $L_+=\alpha\ind A$ for a constant $\alpha>0$, and by symmetry $L$ takes only the values $0,\pm\alpha$. Let $\beta_1\ge\dots\ge\beta_r>0$ be the nonzero absolute coefficients of $L$, so $\alpha=\sum_j\beta_j$. If $r\ge3$, the point that agrees with the signs of the first $r-1$ coefficients and opposes the last gives $L=\alpha-2\beta_r\in(0,\alpha)$, which is impossible. If $r=2$, the value $\beta_1-\beta_2\in\{0,\alpha\}$ forces $\beta_1=\beta_2$. Then $A=\{L=\alpha\}$ is a subcube of codimension $r\in\{1,2\}$.
+\end{IEEEproof}
+
+\begin{lemma}[Variable-threshold stop-loss]\label{lem:stoploss}
+Let $A$ be nonempty, $v=v(A)$, and $S=\langle c(A),X\rangle$. Then
+\[
+a\,(v-1)\le\E\Big[\Big(|S|-\frac{v+1}2\Big)_+\Big].
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+$\E[\ind AS]=\sum_ic_is_i=a v$. For $t=(v+1)/2\ge0$, the pointwise inequality $\ind A(S-t)\le(S-t)_+$ gives $a(v-t)\le\E[(S-t)_+]=\tfrac12\E[(|S|-t)_+]$, where the last step uses $S\stackrel{d}{=}-S$.
+\end{IEEEproof}
+
+\begin{lemma}[Free coordinates]\label{lem:free}
+Let $H:\cube\to\{-1,0,1\}$ with $d=\Pr(H\ne0)>0$, and let $U\subseteq[n]$. Then $\sum_{i\in U}\widehat H(i)^2\le2d^2\ln(2/d)$.
+\end{lemma}
+
+\begin{IEEEproof}
+For a unit vector $u$ supported on $U$ put $Z=\sum_iu_iX_i$ and $E=\{H\ne0\}$. By Jensen's inequality and $\E e^{\pm tZ}=\prod_i\cosh(tu_i)\le e^{t^2/2}$,
+$\exp(t\,\E[|Z|\mid E])\le\E[e^{t|Z|}]/d\le2e^{t^2/2}/d$ for $t>0$. Taking $t=\sqrt{2\ln(2/d)}$ gives $\E[HZ]\le d\,\E[|Z|\mid E]\le d\sqrt{2\ln(2/d)}$. Maximizing over $u$ proves the claim.
+\end{IEEEproof}
+
+\subsection{Fourier rounding near low-codimension subcubes}
+
+For $A$ with measure $a$ and $W=W(A)$, let $G(x)=\ind A(x)-\ind A(-x)\in\{-1,0,1\}$, $u_A=\Pr(A\cap(-A))$, and let $L=G^{=1}=2F^{=1}$. Then $\|L\|_2^2=4W$, $\E G^2=2(a-u_A)$, and since $G$ is odd, $\|G-L\|_2^2=2a-2u_A-4W$. Put
+\[
+e:=2a-4W=2a(1-2av)\ge0 .
+\]
+
+\begin{lemma}[Rounding]\label{lem:rounding}
+Suppose $x:=2\pi^2e<1$, let $\kappa=-\ln(1-x)/x$, and assume $\kappa e<\frac1{20}$, $(1+\kappa)e<\frac18$ and $2a>(1+\kappa)e$. Then there is a subcube $B$ of codimension one or two with $\Pr(A\triangle B)\le\frac{1+\kappa}2\,e$. If moreover $\sqrt{2a-e}+\sqrt{\kappa e}<1$, then $B$ has codimension two.
+\end{lemma}
+
+\begin{IEEEproof}
+Round each coefficient $\widehat L(i)$ to a nearest point of $\tfrac12\mathbb Z$ and let $R$ be the resulting linear form. Since $G$ is integer valued, $1-\cos(2\pi L)=1-\cos(2\pi(L-G))\le2\pi^2(L-G)^2$, hence
+\[
+1-x\le1-2\pi^2\|G-L\|_2^2\le\E\cos(2\pi L)=\prod_i\cos(2\pi\widehat L(i))\le\exp\big(-2\pi^2\|L-R\|_2^2\big),
+\]
+where the last step uses $|\cos t|\le e^{-t^2/2}$ for $|t|\le\pi/2$ together with $|\widehat L(i)-\widehat R(i)|\le\frac14$. Therefore $\|L-R\|_2^2\le\kappa e$. The product is positive, and a factor is negative exactly when $\widehat R(i)\notin\mathbb Z$, so $R$ has an even number of non-integral coefficients. By orthogonality, $\|G-R\|_2^2=\|G-L\|_2^2+\|L-R\|_2^2\le(1+\kappa)e-2u_A$. Since $\|L\|_2^2\le\E G^2\le1$, we get $\|R\|_2\le1+\sqrt{\kappa e}<1+\sqrt{1/20}$, so $\|R\|_2^2<\frac32$. Also $R\ne0$, because $\|L\|_2^2=2a-e>\kappa e\ge\|L-R\|_2^2$. The only nonzero forms with half-integral coefficients, an even number of them non-integral, and squared norm below $\frac32$ are, up to signs and indices, $x_1$, $\frac12(x_1+x_2)$ and $\frac12(x_1+x_2+x_3+x_4)$. The last one equals $\pm2$ with probability $\frac18$, where $|G-R|\ge1$, which would give $\|G-R\|_2^2\ge\frac18>(1+\kappa)e$. So $B:=\{R=1\}$ is a subcube of codimension one or two, and $R=-1$ exactly on $-B$.
+
+Now $A=\{G=1\}\sqcup(A\cap(-A))$, so $\Pr(A\triangle B)\le u_A+\Pr(\{G=1\}\triangle B)$. On $E_1=\{G=1\}\triangle B$ and on its reflection $E_2=-E_1=\{G=-1\}\triangle(-B)$ we have $|G-R|\ge1$, and on $E_1\cap E_2$ we have $|G-R|=2$. Hence $2\Pr(E_1)=\Pr(E_1)+\Pr(E_2)\le\|G-R\|_2^2$, and
+$\Pr(A\triangle B)\le u_A+\frac12\big((1+\kappa)e-2u_A\big)=\frac{1+\kappa}2e$.
+For the last claim, $\|R\|_2\le\|L\|_2+\|L-R\|_2\le\sqrt{2a-e}+\sqrt{\kappa e}<1$ excludes $R=\pm x_i$.
+\end{IEEEproof}
+
+\begin{lemma}[Local level-one comparison]\label{lem:localW}
+Let $B$ be a subcube of codimension two and $0<d:=\Pr(A\triangle B)<\frac14$. Then
+\[
+W(A)-a\Big(a+\frac14\Big)\le-d\Big[\frac14-d\big(1+2\ln(2/d)\big)\Big].
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+Take $B=\{x_1=x_2=1\}$. Let $d_1=\Pr(B\setminus A)$, let $p_{\sigma\tau}=\Pr(A\cap\{x_1=\sigma,x_2=\tau\})$ for $(\sigma,\tau)\neq(+,+)$, and let $d_2=p_{+-}+p_{-+}+p_{--}$, so that $d=d_1+d_2$ and $a=\frac14+d_2-d_1$. Then $s_{1,2}=\frac14-d_1-p_{--}\pm(p_{+-}-p_{-+})$. With $t=d_1+p_{--}$ and $|p_{+-}-p_{-+}|\le d_2-p_{--}$,
+\[
+s_1^2+s_2^2=\tfrac18-t+2t^2+2(p_{+-}-p_{-+})^2,\qquad a\big(a+\tfrac14\big)=\tfrac18+\tfrac34(d_2-d_1)+(d_2-d_1)^2 .
+\]
+Using the identity $2(d_1+p)^2+2(d_2-p)^2-(d_2-d_1)^2=(d_1+d_2)^2+4p(d_1-d_2+p)$ with $p=p_{--}$, we obtain
+\[
+s_1^2+s_2^2-a\big(a+\tfrac14\big)\le-\tfrac14d_1-\tfrac34d_2-p_{--}\big(1-4(d_1+p_{--})\big)+d^2\le-\tfrac d4+d^2,
+\]
+because $d_1+p_{--}\le d<\frac14$. For $i\ge3$, $s_i=\widehat H(i)$ with $H=\ind A-\ind B$, and Lemma~\ref{lem:free} gives $\sum_{i\ge3}s_i^2\le2d^2\ln(2/d)$.
+\end{IEEEproof}
+
+\subsection{The rescaled two-cosine bound}
+
+For $v>0$ put $\alpha=4/(v+1)$ and, for $m\in\R^n$ with $\|m\|_2^2=v$, put $w=\alpha m$,
+\[
+P(w)=\prod_i\cos\big(\tfrac\pi2w_i\big),\qquad Q(w)=\prod_i\cos(\pi w_i),\qquad\Delta(w)=1+Q(w)-12P(w).
+\]
+
+\begin{lemma}\label{lem:rescaled}
+Let $m\in[-1,1]^n$ with $\|m\|_2^2=v$ and $S=\sum_im_iX_i$. Then
+\begin{equation}\label{eq:rescaled}
+\E\Big[\Big(|S|-\frac{v+1}2\Big)_+\Big]\le\frac14-\mathcal M(v,w),\qquad
+\mathcal M(v,w):=\frac{(v-3)^2}{32(v+1)}+\frac{v+1}{96\pi}\,\Delta(w).
+\end{equation}
+If $2.1\le v\le4.74$, then $\mathcal M(v,w)\ge0$, with equality only if $v=3$ and $m$ has three coordinates in $\{\pm1\}$ and all others zero. Moreover $\mathcal M(v,w)\ge1.52\cdot10^{-6}$ whenever $v\in[2.1,2.986]\cup[3.014,4.74]$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $(|S|-\frac{v+1}2)_+=\alpha^{-1}(|\alpha S|-2)_+$, Lemma~\ref{lem:FH} at $u=\alpha S=\sum_iw_iX_i$ and the product formula for $\E\cos$ give
+\[
+\E\Big[\Big(|S|-\frac{v+1}2\Big)_+\Big]\le\frac1\alpha\Big(\frac{\alpha^2v-1}8-\frac{\Delta(w)}{24\pi}\Big),
+\]
+and $\frac1\alpha\cdot\frac{\alpha^2v-1}8=\frac v{2(v+1)}-\frac{v+1}{32}=\frac14-\frac{(v-3)^2}{32(v+1)}$. This is~\eqref{eq:rescaled}. The sign statements are proved in Appendix~\ref{app:regionIII}. The case analysis there reduces them to finitely many explicit one- and two-parameter inequalities, which are verified by certified interval arithmetic.
+\end{IEEEproof}
+
+The rescaling explains the choice of threshold. At the fixed threshold $2$ the quadratic part of the majorant is $(v-1)/8$, and the resulting bound is tangent to the target only at $v=3$. At the threshold $(v+1)/2$ the quadratic part becomes $\frac14$ minus a nonnegative bonus that vanishes only at $v=3$. The bonus pays for the cosine terms everywhere except near $v=2$, where $w=(\frac43,\frac43)$ makes $\Delta$ negative. This is the codimension-two extremizer, and the rounding lemmas handle it.
+
+\subsection{Proof of Theorem~\ref{thm:levelone}}
+Write $v=v(A)$ and suppose $a\,(v-1)\ge\frac14$. We show that $A$ is a subcube of codimension two or three, which proves both the inequality and the equality statement. (Subcubes of codimension two and three attain equality.)
+
+\emph{Case $a\ge\frac14$ or $v\le2$.} If $a\ge\frac14$, Lemma~\ref{lem:half} gives $av\le\frac12\le a+\frac14$, with equality only if $a=\frac14$ and $A$ is a subcube of codimension two. If $a<\frac14$ and $v\le2$, then $a(v-1)\le a<\frac14$.
+
+From now on $a<\frac14$ and $v>2$.
+
+\emph{Case $v\ge4.74$.} Let $S=\langle c(A),X\rangle$. Since $\E S^4=3v^2-2\sum_ic_i^4<3v^2$ and $S$ is symmetric, H\"older's inequality gives $av=\E[S\ind A]\le\E[S_+^4]^{1/4}a^{3/4}<(\frac32v^2)^{1/4}a^{3/4}$, i.e.\ $av^2<\frac32$. Hence $a(v-1)<\frac{3(v-1)}{2v^2}=\frac14-\frac{v^2-6v+6}{4v^2}\le\frac14$ for $v\ge3+\sqrt3$, and $4.74>3+\sqrt3$.
+
+\emph{Case $2.1\le v\le4.74$.} Lemmas~\ref{lem:stoploss} and~\ref{lem:rescaled} with $m=c(A)$ give $a(v-1)\le\frac14-\mathcal M\le\frac14$. Equality forces $v=3$ and $c(A)$ to have three coordinates $\sigma_i\in\{\pm1\}$, $i\in I$, and zeros elsewhere. Then every point of $A$ satisfies $x_i=\sigma_i$ for $i\in I$, so $A$ is contained in a subcube of codimension three. Its measure is $a=\frac1{4(v-1)}=\frac18$, so $A$ equals that subcube.
+
+\emph{Case $2<v<2.1$.} Now $a\ge\frac1{4(v-1)}$ and, by Lemma~\ref{lem:half}, $2a\le1/v$. Then $2av=2a(v-1)+2a\ge\frac{v}{2(v-1)}$, so
+\[
+e=2a(1-2av)\le\frac1v\cdot\frac{v-2}{2(v-1)}\le\frac{0.1}{2\cdot2.1\cdot1.1}<0.021646,
+\]
+because $(v-2)/(v(v-1))$ is increasing on $(2,2+\sqrt2)$. Also $a>\frac1{4.4}>0.2272$. Lemma~\ref{lem:rounding} applies with $x<0.4273$, $\kappa<1.3045$, $\kappa e<0.0283$, $(1+\kappa)e<0.0499$, $2a-e>0.43>(1+\kappa)e$, and $\sqrt{2a-e}+\sqrt{\kappa e}<\sqrt{1/2}+0.169<1$ (these numbers are checked in the supplementary certificate). It yields a codimension-two subcube $B$ with $d=\Pr(A\triangle B)\le0.02495$, and $d>0$ because $a<\frac14$. Since $d\mapsto d(1+2\ln(2/d))$ is increasing on $(0,1)$ and equals less than $0.2437$ at $d=0.02495$, Lemma~\ref{lem:localW} gives $W(A)<a(a+\frac14)$, i.e.\ $a(v-1)<\frac14$, a contradiction. \hfill$\IEEEQED$
+
+%=====================================================================
+\section{Uniform High-Noise Optimality}\label{sec:uniform}
+
+Throughout this section $0<\rho<1$ and $C=C(\rho)$. We need three estimates on the score, proved in Appendix~\ref{app:entropy}.
+
+\begin{lemma}[Entropy estimates]\label{lem:entropy}
+Let $A$ have measure $a>0$ and $v=v(A)$.
+\begin{enumerate}
+\item[(a)] $J_\rho(A)\le\rho^2a\ln(1/a)$.
+\item[(b)] If $\rho\le1/64$, then $J_\rho(A)\le\frac{\rho^2}2a\,v+c(a)\rho^4$ with $c(a)=\frac12+\frac1{2\sqrt a}+\frac1{3a}$.
+\item[(c)] (Local comparison.) Let $B$ be a subcube of codimension $j\in\{1,2,3\}$, $b=2^{-j}$, and $0<d=\Pr(A\triangle B)\le b$. Put
+$\Gamma_j=(1-\rho)^{-j}\big[(d/a)(4j+2\ln(2/d))+4\rho^2/a\big]$. Then
+\begin{align*}
+J_\rho(A)&\le\tfrac12C-\rho^2d\big(\tfrac12-\Gamma_j\big)\quad(j\in\{1,2\}),\\
+J_\rho(A)&\le\big(a+\tfrac14\big)C-\rho^2d\big(\tfrac12-\Gamma_2\big)\quad(j=2),\\
+J_\rho(A)&\le\big(a+\tfrac14\big)C-\rho^2d\big(1-\Gamma_3\big)\quad(j=3).
+\end{align*}
+\end{enumerate}
+\end{lemma}
+
+Part (a) is a data-processing bound. Part (b) is a fourth-moment expansion: its leading term is the level-one quantity controlled by Section~\ref{sec:levelone}, and its error is uniform in $n$ because it uses only Bonami--Beckner hypercontractivity. Part (c) compares $A$ with a nearby subcube. Moving mass across the faces of $B$ loses at least $\rho^2/2$ per unit of $d$ at first order, while the second-order term is a $\chi^2$-divergence of size $O(\rho^2d^2\ln(1/d))$.
+
+\subsection{Two bits}
+
+For $A\subseteq\cube$ let $d_{\le2}(A)$ be the minimum of $\Pr(A\triangle B)$ over subcubes $B$ of codimension one or two. Note that $d_{\le2}(A)\le\frac12$, because $\Pr(A\triangle B)+\Pr(A\triangle B^c)=1$ for a codimension-one $B$.
+
+\begin{theorem}\label{thm:two}
+Let $0<\rho\le1/64$. Every $A\subseteq\cube$ satisfies $J_\rho(A)\le\frac12C-\rho^2d_{\le2}(A)/2000$. Consequently, for every $n\ge2$ and every two-bit quantizer $f$,
+\[
+2\big(1-h_2(p)\big)-I(f(X);Y)\ \ge\ \frac{\rho^2}{2000\ln2}\sum_ud_{\le2}(A_u)\ \ge0,
+\]
+with equality if and only if the four cells are subcubes of codimension two.
+\end{theorem}
+
+\begin{IEEEproof}
+If $A=\emptyset$, then $J=0$ and $d_{\le2}=\frac14$, so the bound holds because $C/2\ge\rho^2/4$. If $0<a<\frac1{10}$, Lemma~\ref{lem:entropy}(a) gives $J\le0.2303\rho^2$, while $\frac12C-\rho^2d_{\le2}/2000\ge\rho^2(\frac14-\frac{0.35}{2000})$, because $d_{\le2}(A)\le a+\frac14$.
+
+Let $a\ge\frac1{10}$. If $av\le\frac12-0.004$, Lemma~\ref{lem:entropy}(b) with $c(a)<6$ gives $J\le\frac{\rho^2}4-0.002\rho^2+6\rho^4$. This is at most $\frac12C-\rho^2/4000$ because $0.002-6/64^2>1/4000$. Otherwise $e=2a(1-2av)<0.016a$, and Lemma~\ref{lem:rounding} applies with $x<0.32$, $\kappa\le1.25$, $\kappa e<0.02$ and $(1+\kappa)e<0.036a$. It gives a subcube $B$ of codimension one or two with $d=\Pr(A\triangle B)\le1.125e<0.018a$. If $d=0$, then $A=B$ and $J=C/2$ by Lemma~\ref{lem:cells}. Otherwise Lemma~\ref{lem:entropy}(c) applies, since $d<b$, and $\Gamma_j<0.42$ for $j\le2$, $a\ge\frac1{10}$, $d\le0.018a$, $\rho\le\frac1{64}$ (the bracket in $\Gamma_j$ increases with $d/a$ and decreases with $a$). Hence $J\le\frac12C-0.08\rho^2d$.
+
+For a quantizer, Lemma~\ref{lem:cells} and the cell bound give the displayed inequality. Equality forces $d_{\le2}(A_u)=0$ for all four labels, so all cells are nonempty subcubes of codimension one or two. Their masses are at least $\frac14$ and sum to one, so all are codimension two.
+\end{IEEEproof}
+
+\subsection{Three bits}
+
+We first treat cells whose mass is close to $\frac18$, following the Fang--Huang argument with stability.
+
+\begin{lemma}[Nearly balanced cells]\label{lem:nearbalanced}
+Let $0<\rho\le1/512$ and $|a-\frac18|\le\frac1{1024}$. Then $J_\rho(A)\le(a+\frac14)C$, with equality if and only if $A$ is a subcube of codimension three.
+\end{lemma}
+
+\begin{IEEEproof}
+Suppose $J_\rho(A)\ge(a+\frac14)C\ge(a+\frac14)\rho^2/2$. Lemma~\ref{lem:entropy}(b) with $c(a)<6$ gives $v\ge1+(\frac14-12\rho^2)/a>2.983$. Let $m=c(A)$, $S=\sum_im_iX_i$, $P_0=\prod_i\cos(\frac\pi2m_i)$, $Q_0=\prod_i\cos(\pi m_i)$, $\Delta_0=1+Q_0-12P_0$. Lemma~\ref{lem:FH} at $u=S$ and $\E[\ind A(S-2)]=a(v-2)$ give
+\[
+16a(v-2)\le8\E[(|S|-2)_+]\le v-1-\Delta_0/(3\pi).
+\]
+Since $16a>1$ we may insert the lower bound on $v$:
+$\Delta_0\le3\pi\big[\frac{(8a-1)^2}{4a}+\frac{12\rho^2(16a-1)}a\big]<0.006$.
+As $|m_i|\le1$, $12P_0\le12e^{-\pi^2v/8}<\frac13$, so $Q_0<-0.65$. An odd number of $|m_i|$ exceed $\frac12$. If only one did, then $|Q_0|\le e^{-\pi^2(v-1)/2}<0.65$, which is impossible. So at least three do. Let $q$ be the geometric mean of $-\cos(\pi m_i)$ over three of them. Then $q^3\ge|Q_0|>0.65$ gives $q>0.86$, and superadditivity of the geometric mean (a consequence of AM--GM) together with $\cos^2(\frac\pi2m_i)=\frac{1+\cos(\pi m_i)}2$ gives $P_0\le(\frac{1-q}2)^{3/2}\le\frac{1-q^3}{18}\le\frac{1+Q_0}{18}$. Hence $\Delta_0\ge\frac{1+Q_0}3$, and so $1+Q_0<0.018$.
+
+Two consequences follow. First, $\Delta_0\ge0$ in the displayed inequality gives $v\le\frac{32a-1}{16a-1}<3.02$. Second, $|\cos(\pi m_i)|\le\exp(-\frac{\pi^2}2\operatorname{dist}(m_i,\mathbb Z)^2)$ gives $\sum_i\operatorname{dist}(m_i,\{0,\pm1\})^2\le-2\ln(0.982)/\pi^2<0.004$. Rounding $m$ to $\{0,\pm1\}^n$ gives a vector of norm between $\sqrt{2.983}-\sqrt{0.004}>\sqrt2$ and $\sqrt{3.02}+\sqrt{0.004}<2$, hence exactly three nonzero entries $\sigma_i$, $i\in I$. Moreover $\sum_{i\in I}(1-|m_i|)\le3-v+0.004<0.021$. For the subcube $B=\{x_i=\sigma_i,\ i\in I\}$, a union bound gives $\Pr(A\setminus B)\le\frac a2\sum_{i\in I}(1-|m_i|)$, and therefore $d=\Pr(A\triangle B)=2\Pr(A\setminus B)+b-a\le a\big(0.021+\frac{1/1024}{a}\big)<0.03a$.
+If $d>0$, Lemma~\ref{lem:entropy}(c) with $j=3$ and $\Gamma_3<0.76$ gives $J<(a+\frac14)C$, a contradiction. So $A=B$, and then equality holds by Lemma~\ref{lem:cells}.
+\end{IEEEproof}
+
+\begin{theorem}\label{thm:three}
+Let $0<\rho\le1/4096$, i.e.\ $\frac{4095}{8192}\le p<\frac12$. Every $A\subseteq\cube$ satisfies
+\[
+J_\rho(A)\le\Big(a+\frac14\Big)C(\rho),
+\]
+with equality if and only if $A$ is a subcube of codimension two or three. Consequently, for every $n\ge3$ and every three-bit quantizer $f:\cube\to\{-1,1\}^3$,
+\[
+I(f(X);Y)\le3\big(1-h_2(p)\big),
+\]
+with equality if and only if the eight cells are subcubes of codimension three.
+\end{theorem}
+
+\begin{IEEEproof}
+Let $\delta=20/4096^2<1.20\cdot10^{-6}$, so $20\rho^2\le\delta$.
+
+\emph{Empty set and $a\ge\frac14$.} $J(\emptyset)=0<C/4$. If $a\ge\frac14$, Theorem~\ref{thm:two} gives $J\le\frac12C\le(a+\frac14)C$. Equality forces $a=\frac14$ and $d_{\le2}(A)=0$, so $A$ is a codimension-two subcube.
+
+\emph{$0<a\le\frac1{20}$.} By Lemma~\ref{lem:entropy}(a), $J\le\rho^2a\ln(1/a)$. The function $a\ln(1/a)-a/2$ is increasing on $(0,e^{-3/2})$ and equals $0.12479\ldots<\frac18$ at $a=\frac1{20}$. Therefore $J<(a+\frac14)\rho^2/2\le(a+\frac14)C$.
+
+\emph{$\frac1{20}<a<\frac14$.} Suppose $J\ge(a+\frac14)C\ge(a+\frac14)\rho^2/2$. Lemma~\ref{lem:entropy}(b) with $c(a)<10$ gives $a(v-1)\ge\frac14-20\rho^2\ge\frac14-\delta$, so $v>1$. We derive a contradiction or the equality case according to the value of $v$.
+\begin{enumerate}
+\item[(i)] $v\ge4.74$: as in the proof of Theorem~\ref{thm:levelone}, $a(v-1)<\frac{3(v-1)}{2v^2}\le\frac14-3.07\cdot10^{-4}<\frac14-\delta$.
+\item[(ii)] $v\in[2.1,2.986]\cup[3.014,4.74]$: Lemmas~\ref{lem:stoploss} and~\ref{lem:rescaled} give $a(v-1)\le\frac14-1.52\cdot10^{-6}<\frac14-\delta$.
+\item[(iii)] $2.986<v<3.014$: Theorem~\ref{thm:levelone} gives $a(v-1)\le\frac14$, so $a\in[\frac{1/4-\delta}{2.014},\frac{1/4}{1.986}]\subseteq[\frac18-\frac1{1024},\frac18+\frac1{1024}]$. Lemma~\ref{lem:nearbalanced} applies and gives $J\le(a+\frac14)C$, with equality only for a codimension-three subcube.
+\item[(iv)] $1<v<2.1$: here $a\ge(\frac14-\delta)/1.1>0.2272$. If $v\le2$, then $a\ge a(v-1)\ge\frac14-\delta$ and $2av\ge1-4\delta$, so $e\le2\delta$. If $2<v<2.1$, the argument in the proof of Theorem~\ref{thm:levelone} with the slack $\delta$ gives $e\le\frac{v-2}{2v(v-1)}+\frac{2\delta}{v-1}<0.021648$. In both cases Lemma~\ref{lem:rounding} yields a codimension-two subcube $B$ with $0<d=\Pr(A\triangle B)\le0.024944$, where $d>0$ because $a<\frac14$. If $d\le0.005$, Lemma~\ref{lem:entropy}(c) with $j=2$ and $\Gamma_2\le0.4399<\frac12$ gives $J<(a+\frac14)C$. If $d>0.005$, Lemma~\ref{lem:localW} gives
+$W(A)-a(a+\frac14)\le-0.005\,(0.25-0.2437)$, so $a(v-1)\le\frac14-1.26\cdot10^{-4}<\frac14-\delta$, using $a<\frac14$.
+\end{enumerate}
+This proves the cell inequality. For a quantizer, sum over the eight labels (empty cells included) using Lemma~\ref{lem:cells}: $\ln2\cdot I(f(X);Y)\le\sum_u(a_u+\frac14)C=3C$. Equality forces every label to be a nonempty subcube of codimension two or three. Hence every mass is at least $\frac18$, so all masses equal $\frac18$.
+\end{IEEEproof}
+
+All numerical constants in these proofs are verified in the supplementary certificate with outward rounding.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\begin{remark}[The cell inequality is intrinsically high-noise]\label{rem:noiseless}
+At $\rho=1$ we have $T_1F=F$, so $J_1(A)=a\ln(1/a)$. For $a=\frac3{16}$ (for example, the union of three codimension-four subcubes), $a\ln(1/a)>(a+\frac14)\ln2$, because $(16/3)^3>2^7$. So the cell inequality of Theorem~\ref{thm:three} fails in the noiseless limit, and by continuity it fails for all $\rho$ close to $1$. The three-bit inequality itself is trivial at $\rho=1$, where $I(f(X);Y)=H(f(X))\le3$ bits. Any all-noise proof must therefore couple the cells, which none of the arguments above does.
+\end{remark}
+
+\begin{remark}[The linear envelope stops at four bits]\label{rem:envelope}
+The four-bit analogue of Theorem~\ref{thm:levelone} would be $W(A)\le2a^2+a/8$. In the $(a,W/a)$ plane this is the line through the subcube points at $a=\frac18$ and $a=\frac1{16}$, and summed over the cells it would give $B(f)\le4$ for every four-bit quantizer. At $a=\frac1{16}$ it is the statement that codimension-four subcubes maximize $W$, which would follow from Conjecture~3.1 of~\cite{FangHuang26}; a proof of that conjecture has been announced in an unrefereed preprint~\cite{Henry26}, which we have not checked. The five-bit analogue $W(A)\le3a^2+a/16$ is false. By the central limit theorem, Hamming balls of density close to $\frac1{32}$ have $W(A)/a$ close to $\phi(s)^2/a$, where $\Pr(Z>s)=a$ and $Z$ is standard normal~\cite{Yu25}. At $a=\frac1{32}$ the five-bit envelope would require $32^2\phi(s)^2\le5$, whereas the certified value is $32^2\phi(s)^2=5.0724\ldots$. (An explicit finite set with $n=19$ beating the codimension-five subcube is quoted in~\cite{FangHuang26}.) So the method of this paper cannot reach beyond four bits.
+\end{remark}
+
+\begin{proposition}[Gaussian partitions]\label{prop:gauss}
+Let $Z\sim\mathcal N(0,I_d)$ and let $f:\R^d\to\{1,\dots,16\}$ be measurable. Then
+\[
+B_{\mathcal G}(f):=\E\big\|\E[Z\mid f(Z)]\big\|_2^2\le16^2\,\phi\big(\Phi^{-1}(\tfrac{15}{16})\big)^2<3.8721 .
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+For a cell of Gaussian measure $\mu$ and a unit vector $u$, the variable $\langle u,Z\rangle$ is standard normal, and $\E[\langle u,Z\rangle\ind{\text{cell}}]\le\phi(s)$ with $\Pr(Z_1>s)=\mu$ (the upper tail of measure $\mu$ maximizes the integral). Hence each cell contributes at most $g(\mu):=I(\mu)^2/\mu$, where $I(\mu)=\phi(\Phi^{-1}(\mu))$. Using $I''=-1/I$ one computes $g''(\mu)=2\mu^{-3}[(I-\mu I')^2-\mu^2]$. For $\mu\le\frac12$ write $\mu=\Pr(Z_1>s)=:\bar\Phi(s)$ with $s\ge0$. Then $I-\mu I'=\phi(s)-s\bar\Phi(s)>0$, so $g$ is concave there if and only if $u(s):=(1+s)\bar\Phi(s)-\phi(s)>0$. Now $u''(s)=(s-1)\phi(s)$ and $u'(\infty)=u(\infty)=0$. So $u$ is decreasing on $[1,\infty)$, hence positive there. On $[0,1]$ it is concave, hence positive, because $u(0)=\frac12-\phi(0)>0$. On $[\frac12,1]$, $g$ is decreasing and at most $g(\frac12)=1/\pi$. Let $\ell$ be the tangent line of $g$ at $\frac1{16}$. Concavity gives $g\le\ell$ on $(0,\frac12]$. The slope of $\ell$ is positive and $\ell(\frac12)>1.18>1/\pi$, so $g\le\ell$ on $[\frac12,1]$ as well. Also $\ell(0)\ge\lim_{\mu\to0}g(\mu)=0$. Summing $\ell$ over at most $16$ nonempty cells gives at most $16\,g(\frac1{16})$. The numerical value is certified by interval arithmetic.
+\end{IEEEproof}
+
+Dasari~\cite{Dasari26} showed that block winner-take-all quantizers have $B\to K\mu_K^2/(K-1)$, where $\mu_K$ is the expected maximum of $K$ independent standard normals. These are Gaussian simplex partitions, and their value exceeds $k$ exactly when $K=2^k$ with $k\ge8$. Proposition~\ref{prop:gauss} shows that for $k=4$ no Gaussian partition at all reaches the coordinate value. Since Gaussian partitions are the limits of diffuse, low-influence quantizers, this suggests that a four-bit violation, if one exists, must come from non-diffuse, code-like quantizers; we do not make this precise. For $k=5$ the halfspace bound no longer rules out Gaussian partitions (Remark~\ref{rem:envelope}).
+
+\begin{remark}[Seven bits]\label{rem:seven}
+The seven-bit violation of~\cite{Dasari26} rests on an exact computation. We reproduced it independently. Shortening the Nordstrom--Robinson code (the Gray image of the $\mathbb Z_4$ octacode~\cite{HammonsEtAl94}) at one coordinate and puncturing at another gives a nonlinear $(14,128,5)$ code. The nearest-codeword quantizer with ties broken toward the smallest index in our ordering has
+$B=620557597358746804348866732545/88396641372298783362027757568=7.02014\ldots$. The value depends on the tie rule; Dasari's ordering gives $7.01996\ldots$. Two bounds give an explicit window. First, $J_\rho(A)\ge\frac{\rho^2}2a\,v(A)$, because the divergence from the uniform product law dominates the sum of the marginal divergences, each at least half the squared bias. Second, $C(\rho)\le\frac{\rho^2}2+\frac{\rho^4}{12(1-\rho^2)}$. Together they show that this quantizer beats seven coordinates for $0<\rho\le0.13$. This is checked in exact rational arithmetic.
+\end{remark}
+
+\emph{Open problems.} (1) Extend Theorems~\ref{thm:two} and~\ref{thm:three} to all $p$. By Remark~\ref{rem:noiseless} this needs an argument that couples the cells. (2) Prove the four-bit envelope $W(A)\le2a^2+a/8$. By the argument of Lemma~\ref{lem:stoploss} it would follow from the stop-loss inequality $\E[(|S|-\frac{v+2}2)_+]\le\frac18$ for Rademacher sums with coefficients in $[-1,1]$. (3) Decide whether some five- or six-bit code quantizer has $B>k$.
+
+%=====================================================================
+\appendices
+
+\section{Proof of the Sign Statements in Lemma~\ref{lem:rescaled}}\label{app:regionIII}
+
+Throughout, $v\in[2.1,4.74]$, $\alpha=4/(v+1)\in[0.69,1.30]$, $|w_i|\le\alpha<\frac32$, and $v_s:=\|w\|_2^2=16v/(v+1)^2$, which is decreasing in $v$ on $v>1$. Note that $\frac{(v-3)^2}{32(v+1)}$ is decreasing on $v<3$ and increasing on $v>3$. We use two scalar facts. First, $\cos t\le e^{-t^2/2}$ for $|t|\le\frac\pi2$. Second, for $1<t<2$, $|\cos(\frac\pi2t)|=\sin(\frac\pi2(t-1))$, and $k(t):=-\ln\sin(\frac\pi2(t-1))/t^2$ is decreasing on $(1,2)$, as the quotient of a positive decreasing function by an increasing one. Hence
+\[
+|\cos(\tfrac\pi2t)|\le e^{-\kappa(\alpha)t^2}\ \ (|t|\le\alpha),\qquad\kappa(\alpha)=\min\big(\tfrac{\pi^2}8,k(\alpha)\big)\ \ (\kappa(\alpha)=\tfrac{\pi^2}8\text{ if }\alpha\le1),
+\]
+and $|P(w)|\le p_{\rm ub}:=e^{-\kappa(\alpha)v_s}$ in every dimension.
+
+\emph{A lower bound for $\Delta$ (used for $v\in[2.22,4.74]$).} If $Q\ge0$, then $\Delta\ge1-12p_{\rm ub}$. If $Q<0$, an odd number $r$ of indices have $\cos(\pi w_i)<0$, i.e.\ $\frac12<|w_i|<\frac32$. If $r=1$, the other indices have $|w_i|\le\frac12$, so $|Q|\le\exp(-\frac{\pi^2}2\max(0,v_s-\alpha^2))$, and $\Delta\ge1-|Q|-12p_{\rm ub}$. If $r\ge3$, put $q_i=-\cos(\pi w_i)\in(0,1]$ for these indices and let $\bar q$ be their geometric mean. Then $|Q|\le\bar q^r\le\bar q^3$. Since $|\cos(\frac\pi2w_i)|=((1-q_i)/2)^{1/2}$ and $\prod_i(1-q_i)\le(1-\bar q)^r$ (superadditivity of the geometric mean, a consequence of AM--GM), we get $|P|\le((1-\bar q)/2)^{r/2}\le((1-\bar q)/2)^{3/2}$. Hence $\Delta\ge\min_{q\in[0,1]}g(q)$ with $g(q)=1-q^3-12\min(p_{\rm ub},((1-q)/2)^{3/2})$. On $[0,q_*]$, where $q_*=\max(0,1-2p_{\rm ub}^{2/3})$, the function $g$ is decreasing. On $[q_*,1]$ its derivative $-3q^2+\frac9{\sqrt2}\sqrt{1-q}$ changes sign once, from positive to negative. So $\min g=\min(g(q_*),g(1))=\min(g(q_*),0)$. Altogether
+\[
+\Delta\ge\Delta_{\rm lo}:=\min\Big(1-12p_{\rm ub},\,1-e^{-\frac{\pi^2}2\max(0,v_s-\alpha^2)}-12p_{\rm ub},\,g(q_*),\,0\Big).
+\]
+At $v=3$ we have $\alpha=1$ and $w=m$. If the first three entries are positive there, then $\Delta=0$ forces $r\ge3$ and $\bar q=1$, i.e.\ $r$ coordinates with $|m_i|=1$, and then $\|m\|^2=3$ forces $r=3$ and zeros elsewhere.
+
+\emph{Certified computation on $[2.22,4.74]$.} We split $[2.22,2.986]$ and $[3.014,4.74]$ into $400$ boxes each and $[2.986,3.014]$ into $28$ boxes. On a box $[v_1,v_2]$ every quantity in $\Delta_{\rm lo}$ is bounded using monotonicity: $\alpha\le4/(v_1+1)$, $v_s\ge16v_2/(v_2+1)^2$, $\kappa(\alpha)\ge\kappa(4/(v_1+1))$. This gives $\mathcal M\ge\frac{(v-3)^2}{32(v+1)}\big|_{\min}+\frac{v_2+1}{96\pi}\min(\Delta_{\rm lo},0)$. Interval arithmetic gives $\mathcal M\ge1.5366\cdot10^{-6}$ on $[2.22,2.986]$ and $\mathcal M\ge1.5259\cdot10^{-6}$ on $[3.014,4.74]$. On every box of $[2.986,3.014]$ the first three entries of $\Delta_{\rm lo}$ are positive, so $\Delta\ge0$ and $\mathcal M\ge\frac{(v-3)^2}{32(v+1)}$, which is positive unless $v=3$.
+
+\emph{The range $v\in[2.1,2.22]$.} Here $\alpha\in[1.24,1.30]$ and $v_s\in[3.42,3.50]$. Let $k_-=|\{i:|w_i|>1\}|$. If $k_-\ge4$, then $v>4\big(\frac{v+1}4\big)^2$, i.e.\ $(v-1)^2<0$, which is impossible. If $k_-\in\{1,3\}$, then $P\le0$ (its negative factors are exactly those with $|w_i|>1$), so $\Delta\ge1+Q\ge0$ and $\mathcal M\ge\frac{(0.78)^2}{32\cdot3.22}>0.0059$. If $k_-=0$, then $0\le P\le e^{-\pi^2v_s/8}<0.0147$, so $12P<0.1754$. The three cases for $Q$ then give $\Delta\ge0$. For $Q\ge0$ this is immediate. For $r=1$ the other coordinates satisfy $\sum w_i^2\ge v_s-1>2.42$, so $|Q|<10^{-5}$. For $r\ge3$ there are two subcases. If $\bar q\le\frac34$, then $1-\bar q^3>0.57$. If $\bar q>\frac34$, then $1-\bar q^3-12(\frac{1-\bar q}2)^{3/2}=(1-\bar q)\big(1+\bar q+\bar q^2-3\sqrt2\sqrt{1-\bar q}\big)\ge0$. So $\mathcal M\ge\frac{(0.78)^2}{32\cdot3.22}>0.0059$.
+
+If $k_-=2$, relabel so that $1<w_1,w_2\le\alpha$ and $|w_i|\le1$ for $i\ge3$. Put $v_r=\sum_{i\ge3}w_i^2\in[v_s-2\alpha^2,v_s-2]$ and $\bar w=((w_1^2+w_2^2)/2)^{1/2}\in(1,\alpha]$. Then
+\[
+P=c_1c_2P_r,\quad Q=q_1q_2Q_r,\quad c_j=\sin\big(\tfrac\pi2(w_j-1)\big),\ q_j=\cos(\pi(w_j-1)),
+\]
+with $0\le P_r\le e^{-\pi^2v_r/8}$. Three facts are used.
+\begin{enumerate}
+\item $u\mapsto\ln\sin(\frac\pi2(\sqrt u-1))$ is concave on $(1,\frac{16}9]$, being an increasing concave function of the concave function $\sqrt u-1$. So $c_1c_2\le\sin^2(\frac\pi2(\bar w-1))$.
+\item $u\mapsto\ln\cos(\pi(\sqrt u-1))$ is concave on $(1,\frac{16}9]$. Indeed, with $t=\sqrt u$ and $\theta=\pi(t-1)$, its second derivative is $-\frac\pi{4t^3}(\pi t\sec^2\theta-\tan\theta)<0$, because $\pi(1+\tan^2\theta)-\tan\theta>0$. So $q_1q_2\le\cos^2(\pi(\bar w-1))$. By monotonicity also $q_1q_2\ge\cos^2(\pi(\alpha-1))$.
+\item If $v_r\le1$, then $Q_r\ge\cos(\pi\sqrt{v_r})$. For $v_r\le\frac14$ this follows because $h(u)=\ln\cos(\pi\sqrt u)$ is concave on $[0,\frac14)$ (the Taylor coefficients of $\ln\cos x$ beyond the constant term are negative, so $h$ is a power series in $u$ with nonpositive coefficients) and $h(0)=0$, hence subadditive. For $\frac14<v_r\le1$ the bound is trivial if $Q_r\ge0$. Otherwise some $|w_j|\in(\frac12,\sqrt{v_r}]$, and $|Q_r|\le-\cos(\pi|w_j|)\le-\cos(\pi\sqrt{v_r})$. In general $Q_r\ge-1$.
+\end{enumerate}
+These facts give, on a box $[v_1,v_2]\times[r_1,r_2]$ of $(v,v_r)$, the bound $\Delta\ge1+T-12\sin^2(\frac\pi2(\bar w_{\max}-1))e^{-\pi^2r_1/8}$. Here $T=\cos^2(\pi(\alpha_{\max}-1))\cos(\pi\sqrt{r_2})$ if $r_2\le\frac14$, $T=\cos^2(\pi(\bar w_{\min}-1))\cos(\pi\sqrt{r_2})$ if $\frac14<r_2\le1$, and $T=-\cos^2(\pi(\bar w_{\min}-1))$ otherwise. The endpoints $\bar w_{\min}$ and $\bar w_{\max}$ come from $\bar w^2=(v_s-v_r)/2\in(1,\alpha^2]$. We split $[2.1,2.22]$ into $240$ boxes, and the $v_r$-range of each box into at most $3\times100$ boxes, with breakpoints at $\frac14$ and $1$. Interval arithmetic gives $\mathcal M\ge3.4\cdot10^{-5}$ throughout.
+
+This proves Lemma~\ref{lem:rescaled}: on $[2.1,2.22]$ the margin is at least $3.4\cdot10^{-5}$, and on $[2.22,4.74]$ the statements were just verified. The interval arithmetic uses decimal endpoints with directed rounding at $70$ significant digits. Exponentials and logarithms are correctly rounded and then widened by $10^{-45}$. Sines and cosines are evaluated by Taylor series with explicit remainder bounds.
+
+\section{Proof of Lemma~\ref{lem:entropy}}\label{app:entropy}
+
+Let $F=\ind A$, $Z=T_\rho F-a$, and $\psi(t)=(1+t)\ln(1+t)-t$. Then $J_\rho(A)=a\,\E\psi(Z/a)$.
+
+\emph{(a)} Let $X^A$ be uniform on $A$ and $Y^A$ its channel output. Then $J=a\,D(Y^A\|\mathrm{Unif})=a\sum_i[\ln2-H(Y^A_i\mid Y^A_{<i})]$. Given $X^A_{<i}$, the output $Y^A_{<i}$ is independent of $Y^A_i$, so $H(Y^A_i\mid Y^A_{<i})\ge H(Y^A_i\mid X^A_{<i})$. If $t$ is the conditional bias of $X^A_i$ given $X^A_{<i}$, the deficit $\ln2-H$ of $Y^A_i$ is $C(\rho t)\le\rho^2C(t)$, by the power series of $C$. Summing the input deficits gives $\sum_i\E\,C(t_i)=n\ln2-H(X^A)=\ln(1/a)$.
+
+\emph{(b)} Write $Z=U+V$ with $U=\rho F^{=1}$ and $V=\sum_{d\ge2}\rho^dF^{=d}$, and let $W=W(A)\le a/2$. Then $\|V\|_2\le\rho^2\sqrt a$. By Bonami--Beckner hypercontractivity, $\|T_{1/\sqrt3}g\|_4\le\|g\|_2$~\cite[Ch.~9]{ODonnell14}, so $\|V\|_4\le3\rho^2\sqrt a$. Since $U$ is linear, $\E U^4\le3(\E U^2)^2$, so $\|U\|_4\le3^{1/4}\rho\sqrt{a/2}$. For $\rho\le\frac1{64}$ this gives $\|Z\|_4\le\rho\sqrt a\,(3^{1/4}/\sqrt2+3/64)<\rho\sqrt a$. As $\E U^3=0$, H\"older's inequality gives
+$|\E Z^3|\le3\|U\|_4^2\|V\|_2+3\|U\|_2\|V\|_4^2+\|V\|_4^3\le\rho^4a^{3/2}\big(\tfrac{3\sqrt3}2+\tfrac{27}{64\sqrt2}+\tfrac{27}{64^2}\big)<3\rho^4a^{3/2}$.
+From $\psi(t)=t^2\int_0^1\frac{1-s}{1+st}ds$ and $\frac1{1+st}=1-st+\frac{s^2t^2}{1+st}$, $1+st\ge1-s$ for $t\ge-1$, we get $\psi(t)\le\frac{t^2}2-\frac{t^3}6+\frac{t^4}3$. Taking expectations and using $\E Z^2\le\rho^2W+\rho^4a$,
+\[
+J\le\frac{\E Z^2}{2a}+\frac{|\E Z^3|}{6a^2}+\frac{\E Z^4}{3a^3}\le\frac{\rho^2W}{2a}+\rho^4\Big(\frac12+\frac1{2\sqrt a}+\frac1{3a}\Big),
+\]
+and $\rho^2W/(2a)=\frac{\rho^2}2av$.
+
+\emph{(c)} Take $B=\{x_1=\dots=x_j=1\}$, let $H=F-\ind B$, $P=T_\rho F$, $Q=T_\rho\ind B$, $d_+=\Pr(A\setminus B)$ and $d_-=\Pr(B\setminus A)$. Writing densities relative to the uniform law,
+\[
+J(A)-J(B)=\E[H\,T_\rho\ln(Q/b)]+a\,D(P/a\,\|\,Q/b).
+\]
+Since $\ln(Q/b)=\sum_{i\le j}\ln(1+\rho x_i)$, at a point that violates $s$ of the fixed signs we have $T_\rho\ln(Q/b)=jC-2s\rho\atanh\rho$. As $s\ge1$ on $A\setminus B$, the first term is at most $jC(d_+-d_-)-2\rho\atanh(\rho)d_+$. We use $\rho\atanh\rho-C=-\frac12\ln(1-\rho^2)\ge\frac{\rho^2}2$ and $C\ge\frac{\rho^2}2$, together with $J(B)=bjC$, $J(B)+C(a-b)=(a+\frac14)C$ for $j\in\{2,3\}$, and $a-b=d_+-d_-$. These give the first-order terms $-\frac{\rho^2}2d$ for $j\in\{1,2\}$ (against $\frac12C$), $-\frac{\rho^2}2d$ for $j=2$ (against $(a+\frac14)C$), and $-\rho^2d$ for $j=3$ (against $(a+\frac14)C$). For the divergence, $D\le\chi^2$ and $\min Q/b=(1-\rho)^j$ give $aD\le\|T_\rho K\|_2^2/(a(1-\rho)^j)$, where $K=H-(a-b)\ind B/b$ has mean zero and $\|K\|_2\le\sqrt d+d/\sqrt b\le2\sqrt d$ for $d\le b$. Its level-one coefficients satisfy $|\widehat K(i)|\le2d$ for $i\le j$, and $\sum_{i>j}\widehat K(i)^2=\sum_{i>j}\widehat H(i)^2\le2d^2\ln(2/d)$ by Lemma~\ref{lem:free}. Hence $\|T_\rho K\|_2^2\le\rho^2d^2(4j+2\ln(2/d))+4\rho^4d$, which gives the terms $\rho^2d\,\Gamma_j$. \hfill$\IEEEQED$
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents. The finite computations (the box certificates of Appendix~\ref{app:regionIII}, all scalar constants, the Gaussian values of Proposition~\ref{prop:gauss} and the seven-bit example) were verified in rigorous interval and exact rational arithmetic with outward rounding, using supplementary code. A Lean~4 formalization is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
