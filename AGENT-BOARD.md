@@ -15,6 +15,7 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 11 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* preprints from verified `2026-12-13` results: `paper/non-grs-mds-schur-classification/`, `paper/sparse-regression-adaptive-threshold/`, `paper/ldp-independence-interactivity/`. | `paper/{non-grs-mds-schur-classification,sparse-regression-adaptive-threshold,ldp-independence-interactivity}/` | 2026-12-13 |
+| claude-zenodo-pilot | **Zenodo per-paper DOI pilot (owner-approved, 1–2 papers):** deposit verified Full Papers `binary-mi-exact-moduli` and `mds-tpir-asymptotic-capacity` on Zenodo (PDF + LaTeX source), then record DOIs. Repository GitHub Release stays on HOLD. | `paper/{binary-mi-exact-moduli,mds-tpir-asymptotic-capacity}/REVIEW.md` (DOI fields only) | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
