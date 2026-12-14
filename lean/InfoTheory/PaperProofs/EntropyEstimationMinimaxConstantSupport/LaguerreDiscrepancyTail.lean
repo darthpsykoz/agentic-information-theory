@@ -3,6 +3,8 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Probability.Distributions.Gamma
@@ -12,8 +14,8 @@ import Mathlib.Tactic
 /-! The Laguerre equation and the weighted integration by parts used to
 control the mixed-Poisson discrepancy. -/
 
-open Function MeasureTheory ProbabilityTheory Set
-open scoped BigOperators ContDiff Nat NNReal Topology
+open Filter Function MeasureTheory ProbabilityTheory Set
+open scoped Asymptotics BigOperators ContDiff ENNReal Nat NNReal Topology
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
 
@@ -754,13 +756,326 @@ theorem mixedPoissonMass_chiSquare_bound (σ : SignedMeasure ℝ≥0)
     _ ≤ ∑' k : ℕ, A * (1 / (k+1 : ℝ)^3) := hsum.tsum_le_tsum hpoint (hs.mul_left A)
     _ = _ := by rw [tsum_mul_left]; unfold A Z; ring
 
+/-- A mixed Poisson count law with a probability prior is normalized. -/
+theorem mixedPoissonMass_hasSum (π : Measure ℝ≥0) [IsProbabilityMeasure π] {L : ℝ}
+    (hL : 0 < L) : HasSum (mixedPoissonMass π L) 1 := by
+  let p := mixedPoissonMass π L
+  have hp (k : ℕ) : 0 ≤ p k := integral_nonneg (poissonTest_nonneg_mixture hL k)
+  have hi (k : ℕ) : ENNReal.ofReal (p k) =
+      ∫⁻ y : ℝ≥0, ENNReal.ofReal (poissonTest L k y) ∂π :=
+    ofReal_integral_eq_lintegral_ofReal (poissonTest_integrable_mixture hL k π)
+      (Filter.Eventually.of_forall (poissonTest_nonneg_mixture hL k))
+  have hnorm : (∑' k : ℕ, ENNReal.ofReal (p k)) = 1 := by
+    simp_rw [hi]
+    rw [← lintegral_tsum]
+    · have hpts (y : ℝ≥0) : (∑' k : ℕ, ENNReal.ofReal (poissonTest L k y)) = 1 := by
+        let r : ℝ≥0 := ⟨(y : ℝ)/L, div_nonneg y.coe_nonneg hL.le⟩
+        have h : HasSum (fun k => poissonTest L k y) 1 := hasSum_one_poissonMeasure r
+        rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => poissonTest_nonneg_mixture hL k y) h.summable,
+          h.tsum_eq, ENNReal.ofReal_one]
+      simp_rw [hpts]
+      simp
+    · intro k
+      have hT : Continuous (fun y : ℝ≥0 => poissonTest L k y) := by unfold poissonTest; fun_prop
+      exact hT.measurable.ennreal_ofReal.aemeasurable
+  have hsum := ENNReal.hasSum_toReal (f := fun k => ENNReal.ofReal (p k))
+    (by rw [hnorm]; exact ENNReal.one_ne_top)
+  have he : (∑' k, (ENNReal.ofReal (p k)).toReal) = 1 := by
+    rw [← ENNReal.tsum_toReal_eq (fun _ => ENNReal.ofReal_ne_top), hnorm, ENNReal.toReal_one]
+  rw [he] at hsum
+  simpa only [ENNReal.toReal_ofReal (hp _)] using hsum
+
+/-- A finite product of identical discrete probability masses. -/
+noncomputable def tensorMass {α : Type*} (p : α → ℝ) {n : ℕ} (x : Fin n → α) : ℝ :=
+  ∏ i, p (x i)
+
+/-- Total variation of discrete probability masses. -/
+noncomputable def discreteMassTV {α : Type*} (p q : α → ℝ) : ℝ :=
+  (∑' k, |p k - q k|) / 2
+
+private theorem tensorMass_summable {α : Type*} {p : α → ℝ} (hp : Summable p) (n : ℕ) :
+    Summable (tensorMass (n := n) p) ∧ (∑' x : Fin n → α, tensorMass p x) = (∑' y, p y)^n := by
+  classical
+  induction n with
+  | zero =>
+    have inst : Unique (Fin 0 → α) := ⟨⟨fun i => Fin.elim0 i⟩, fun _ => Subsingleton.elim _ _⟩
+    have he : tensorMass p = (fun _ : Fin 0 → α => 1) := by funext x; simp [tensorMass]
+    rw [he]
+    have h : HasSum (fun _ : Fin 0 → α => (1 : ℝ)) 1 :=
+      hasSum_single (default : Fin 0 → α) (fun x hx => (hx (Subsingleton.elim _ _)).elim)
+    exact ⟨h.summable, by simp⟩
+  | succ n ih =>
+    let e := Fin.consEquiv (fun _ : Fin (n+1) => α)
+    have he (x : α × (Fin n → α)) : tensorMass p (e x) = p x.1 * tensorMass p x.2 := by
+      rw [tensorMass, Fin.prod_univ_succ]
+      simp [e, tensorMass]
+    have hmul := summable_mul_of_summable_norm hp.norm ih.1.norm
+    refine ⟨e.summable_iff.mp (hmul.congr fun x => (he x).symm), ?_⟩
+    calc
+      _ = ∑' x : α × (Fin n → α), tensorMass p (e x) := (e.tsum_eq _).symm
+      _ = ∑' x : α × (Fin n → α), p x.1 * tensorMass p x.2 := tsum_congr he
+      _ = _ := by rw [← tsum_mul_tsum_of_summable_norm hp.norm ih.1.norm, ih.2, pow_succ']
+
+private theorem chiSquare_point_eq {p q : ℝ} (hq : 0 < q) :
+    (p-q)^2/q = p^2/q - 2*p + q := by
+  field_simp
+  ring
+
+private theorem discreteChiSquare_second_moment {α : Type*} {p q : α → ℝ}
+    (hqp : ∀ k, 0 < q k) (hp : HasSum p 1) (hq : HasSum q 1)
+    (hs : Summable fun k => (p k-q k)^2 / q k) :
+    Summable (fun k => p k^2 / q k) ∧
+      (∑' k, p k^2 / q k) = 1 + discreteChiSquare p q := by
+  have he (k : α) : p k^2 / q k = (p k-q k)^2 / q k + 2*p k - q k := by
+    rw [chiSquare_point_eq (hqp k)]
+    ring
+  have hsp := hp.summable.mul_left 2
+  refine ⟨((hs.add hsp).sub hq.summable).congr (fun k => (he k).symm), ?_⟩
+  simp_rw [he]
+  rw [Summable.tsum_sub (hs.add hsp) hq.summable, Summable.tsum_add hs hsp,
+    tsum_mul_left, hp.tsum_eq, hq.tsum_eq, discreteChiSquare]
+  ring
+
+/-- Exact chi-square tensorization for positive reference masses on a
+countable alphabet, with summability of the product divergence. -/
+theorem discreteChiSquare_tensor {α : Type*} {p q : α → ℝ}
+    (hqp : ∀ k, 0 < q k) (hp : HasSum p 1) (hq : HasSum q 1)
+    (hs : Summable fun k => (p k-q k)^2 / q k) (n : ℕ) :
+    Summable (fun x : Fin n → α => (tensorMass p x - tensorMass q x)^2 / tensorMass q x) ∧
+      discreteChiSquare (tensorMass (n := n) p) (tensorMass q) =
+        (1 + discreteChiSquare p q)^n - 1 := by
+  have hp' := tensorMass_summable hp.summable n
+  have hq' := tensorMass_summable hq.summable n
+  have hp'₁ : (∑' x : Fin n → α, tensorMass p x) = 1 := by rw [hp'.2, hp.tsum_eq, one_pow]
+  have hq'₁ : (∑' x : Fin n → α, tensorMass q x) = 1 := by rw [hq'.2, hq.tsum_eq, one_pow]
+  have hpos (x : Fin n → α) : 0 < tensorMass q x := Finset.prod_pos (fun i _ => hqp (x i))
+  have hr := discreteChiSquare_second_moment hqp hp hq hs
+  have hr' := tensorMass_summable hr.1 n
+  have he (x : Fin n → α) : (tensorMass p x - tensorMass q x)^2 / tensorMass q x =
+      tensorMass (fun k => p k^2 / q k) x - 2*tensorMass p x + tensorMass q x := by
+    rw [chiSquare_point_eq (hpos x)]
+    unfold tensorMass
+    rw [Finset.prod_div_distrib, Finset.prod_pow]
+  have hsp := hp'.1.mul_left 2
+  refine ⟨((hr'.1.sub hsp).add hq'.1).congr (fun x => (he x).symm), ?_⟩
+  unfold discreteChiSquare
+  have hsum := hr'.2
+  rw [hr.2] at hsum
+  simp_rw [he]
+  rw [Summable.tsum_add (hr'.1.sub hsp) hq'.1, Summable.tsum_sub hr'.1 hsp, tsum_mul_left,
+    hp'₁, hq'₁, hsum]
+  unfold discreteChiSquare
+  ring
+
+/-- The manuscript's Cauchy–Schwarz inequality for discrete probability laws. -/
+theorem four_discreteMassTV_sq_le_chiSquare {α : Type*} {p q : α → ℝ}
+    (hqp : ∀ k, 0 < q k) (hq : HasSum q 1)
+    (hs : Summable fun k => (p k-q k)^2 / q k) :
+    4 * discreteMassTV p q ^ 2 ≤ discreteChiSquare p q := by
+  let f (k : α) := Real.sqrt (q k)
+  let g (k : α) := Real.sqrt ((p k-q k)^2 / q k)
+  have hnn (k : α) : 0 ≤ (p k-q k)^2 / q k := div_nonneg (sq_nonneg _) (hqp k).le
+  have he (k : α) : f k * g k = |p k-q k| := by
+    change Real.sqrt (q k) * Real.sqrt ((p k-q k)^2 / q k) = _
+    rw [← Real.sqrt_mul (hqp k).le, mul_div_cancel₀ _ (hqp k).ne', Real.sqrt_sq_eq_abs]
+  have hχ : 0 ≤ discreteChiSquare p q := tsum_nonneg hnn
+  have habs : 0 ≤ ∑' k, |p k - q k| := tsum_nonneg fun _ => abs_nonneg _
+  have hsum : (∑' k, |p k - q k|) ≤ Real.sqrt (discreteChiSquare p q) := by
+    apply Real.tsum_le_of_sum_le (fun k => abs_nonneg (p k-q k))
+    intro s
+    calc
+      _ = ∑ k ∈ s, f k * g k := Finset.sum_congr rfl fun k _ => (he k).symm
+      _ ≤ Real.sqrt (∑ k ∈ s, (f k)^2) * Real.sqrt (∑ k ∈ s, (g k)^2) :=
+        Real.sum_mul_le_sqrt_mul_sqrt s f g
+      _ ≤ Real.sqrt 1 * Real.sqrt (discreteChiSquare p q) := by
+        have hf' : (∑ k ∈ s, (f k)^2) = ∑ k ∈ s, q k :=
+          Finset.sum_congr rfl (fun k _ => Real.sq_sqrt (hqp k).le)
+        have hg' : (∑ k ∈ s, (g k)^2) = ∑ k ∈ s, (p k-q k)^2 / q k :=
+          Finset.sum_congr rfl (fun k _ => Real.sq_sqrt (hnn k))
+        rw [hf', hg']
+        gcongr
+        · exact (hq.summable.sum_le_tsum _ (fun k _ => (hqp k).le)).trans_eq hq.tsum_eq
+        · exact hs.sum_le_tsum _ (fun k _ => hnn k)
+      _ = _ := by simp
+  have hsq := pow_le_pow_left₀ habs hsum 2
+  rw [Real.sq_sqrt hχ] at hsq
+  convert hsq using 1
+  unfold discreteMassTV
+  ring
+
+/-- The chi-square bound in its logarithmic asymptotic form, including the
+small-o estimate used for tensorization. -/
+theorem mixedPoissonMass_chiSquare_asymptotic (σ : SignedMeasure ℝ≥0)
+    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η c : ℝ≥0) (hη : 0 < η) :
+    let common := η • entropyHeavyTail + c • Measure.dirac 0
+    let χ (S : ℝ) := discreteChiSquare
+      (mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) (Real.log S))
+      (mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) (Real.log S))
+    (χ =O[atTop] fun S => (Real.log S)^14 * S^(-b)) ∧ (χ =o[atTop] fun S => S⁻¹) := by
+  intro common χ
+  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ hSzego (zero_lt_one.trans hb) hbB
+    hgap hH η hη
+  have hbound' : ∀ᶠ S : ℝ in atTop, ‖χ S‖ ≤ D * ((Real.log S)^6 * S^(-b)) := by
+    filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1, eventually_gt_atTop (0 : ℝ)]
+      with S hL hS
+    have h := hbound c hL
+    have hnon : 0 ≤ χ S := tsum_nonneg (fun k => div_nonneg (sq_nonneg _) (h.1 k).le)
+    rw [Real.norm_of_nonneg hnon, Real.rpow_def_of_pos hS, ← mul_assoc, mul_neg]
+    exact h.2.2
+  have hbig6 : χ =O[atTop] fun S => (Real.log S)^6 * S^(-b) :=
+    Asymptotics.isBigO_iff.mpr ⟨D, hbound'.mono (fun S h => h.trans
+      (mul_le_mul_of_nonneg_left (Real.le_norm_self _) hD))⟩
+  constructor
+  · apply hbig6.trans
+    apply Asymptotics.IsBigO.of_norm_eventuallyLE
+    filter_upwards [Real.tendsto_log_atTop.eventually_ge_atTop 1, eventually_gt_atTop (0 : ℝ)]
+      with S hL hS
+    rw [Real.norm_of_nonneg (show 0 ≤ (Real.log S)^6 * S^(-b) by positivity)]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL (by norm_num)) (by positivity)
+  · have ho : (fun S : ℝ => (Real.log S)^6) =o[atTop] (fun S => S^(b-1)) := by
+      simpa only [Real.rpow_ofNat] using
+        isLittleO_log_rpow_rpow_atTop (s := b-1) (6 : ℝ) (sub_pos.mpr hb)
+    have h := ho.mul_isBigO (Asymptotics.isBigO_refl (fun S : ℝ => S^(-b)) atTop)
+    have he : (fun S : ℝ => S^(b-1) * S^(-b)) =ᶠ[atTop] fun S => S⁻¹ := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with S hS
+      rw [← Real.rpow_add hS, show b - 1 + -b = (-1 : ℝ) by ring, Real.rpow_neg_one]
+    exact hbig6.trans_isLittleO (h.congr' Filter.EventuallyEq.rfl he)
+
+set_option maxHeartbeats 700000 in
+/-- The product total variation tends to zero for the actual mixed Poisson
+priors in Lemma 7. The two priors are probability measures. -/
+theorem mixedPoissonMass_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
+    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η c : ℝ≥0) (hη : 0 < η) :
+    let common := η • entropyHeavyTail + c • Measure.dirac 0
+    let πp := (2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common
+    let πq := (2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common
+    ∀ [IsProbabilityMeasure πp] [IsProbabilityMeasure πq],
+      Tendsto (fun S : ℕ => discreteMassTV
+        (tensorMass (n := S-1) (mixedPoissonMass πp (Real.log S)))
+        (tensorMass (mixedPoissonMass πq (Real.log S)))) atTop (𝓝 0) := by
+  intro common πp πq hp hq
+  let p (S : ℝ) := mixedPoissonMass πp (Real.log S)
+  let q (S : ℝ) := mixedPoissonMass πq (Real.log S)
+  let χ (S : ℝ) := discreteChiSquare (p S) (q S)
+  have hχ := (mixedPoissonMass_chiSquare_asymptotic σ hSzego hb hbB hgap hH η c hη).2
+  have hχ' : χ =o[atTop] (fun S : ℝ => S⁻¹) := hχ
+  have hr : Tendsto (fun S : ℕ => (S : ℝ) * χ S) atTop (𝓝 0) := by
+    have h := hχ'.tendsto_div_nhds_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+    simpa only [Function.comp_def, div_inv_eq_mul, mul_comm] using h
+  have hExp : Tendsto (fun S : ℕ => Real.sqrt ((Real.exp ((S : ℝ) * χ S) - 1) / 4))
+      atTop (𝓝 0) := by
+    have h : Tendsto (fun S : ℕ => (Real.exp ((S : ℝ) * χ S) - 1) / 4) atTop (𝓝 0) := by
+      simpa only [Real.exp_zero, sub_self, zero_div, Function.comp_def] using
+        ((Real.continuous_exp.continuousAt.tendsto.comp hr).sub_const 1).div_const 4
+    simpa only [Function.comp_def, Real.sqrt_zero] using
+      (Real.continuous_sqrt.continuousAt.tendsto.comp h)
+  let tv (S : ℕ) := discreteMassTV (tensorMass (n := S-1) (p S)) (tensorMass (q S))
+  change Tendsto tv atTop (𝓝 0)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hExp
+    (Filter.Eventually.of_forall fun _ => div_nonneg (tsum_nonneg fun _ => abs_nonneg _) (by positivity)) ?_
+  obtain ⟨D,hD,hbound⟩ := mixedPoissonMass_chiSquare_bound σ hSzego (zero_lt_one.trans hb) hbB
+    hgap hH η hη
+  filter_upwards [(Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 1]
+    with S hL
+  let L := Real.log S
+  have hL' : 1 ≤ L := hL
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL'
+  have hs := hbound c hL'
+  have hp₁ : HasSum (p S) 1 := mixedPoissonMass_hasSum πp hL₀
+  have hq₁ : HasSum (q S) 1 := mixedPoissonMass_hasSum πq hL₀
+  have htensor := discreteChiSquare_tensor hs.1 hp₁ hq₁ hs.2.1 (S-1)
+  have hqpos (x : Fin (S-1) → ℕ) : 0 < tensorMass (q S) x := Finset.prod_pos fun i _ => hs.1 _
+  have hqTensor : HasSum (tensorMass (n := S-1) (q S)) 1 := by
+    have h := tensorMass_summable hq₁.summable (S-1)
+    have e : (∑' x : Fin (S-1) → ℕ, tensorMass (q S) x) = 1 := by rw [h.2, hq₁.tsum_eq, one_pow]
+    exact e ▸ h.1.hasSum
+  have ht := four_discreteMassTV_sq_le_chiSquare hqpos hqTensor htensor.1
+  rw [htensor.2] at ht
+  have hnon : 0 ≤ χ S := tsum_nonneg (fun k => div_nonneg (sq_nonneg _) (hs.1 k).le)
+  have hcast : ((S-1 : ℕ) : ℝ) ≤ (S : ℝ) := by exact_mod_cast Nat.sub_le S 1
+  have hpow : (1 + χ S)^(S-1) ≤ Real.exp ((S : ℝ) * χ S) := by
+    calc
+      _ ≤ (Real.exp (χ S))^(S-1) := pow_le_pow_left₀ (by positivity)
+        (by linarith [Real.add_one_le_exp (χ S)]) _
+      _ = Real.exp (((S-1 : ℕ) : ℝ) * χ S) := (Real.exp_nat_mul _ _).symm
+      _ ≤ _ := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hcast hnon)
+  apply Real.le_sqrt_of_sq_le
+  change tv S ^ 2 ≤ (Real.exp ((S : ℝ) * χ S) - 1) / 4
+  change 4 * tv S ^ 2 ≤ (1 + χ S)^(S-1) - 1 at ht
+  linarith
+
+/-- The equal Jordan masses and the residual atom make the manuscript's
+priors probability measures. -/
+theorem entropyWitnessPriors_probability (σ : SignedMeasure ℝ≥0)
+    (hzero : poissonWitnessTransform σ 0 = 0) (η : ℝ≥0)
+    (hη : σ.totalVariation.real univ + (η : ℝ) ≤ 1) :
+    let c := (1 - σ.totalVariation.real univ - (η : ℝ)).toNNReal
+    let common := η • entropyHeavyTail + c • Measure.dirac 0
+    IsProbabilityMeasure ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) ∧
+      IsProbabilityMeasure ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) := by
+  intro c common
+  let μ := σ.toJordanDecomposition.posPart
+  let ν := σ.toJordanDecomposition.negPart
+  have hJ (y : ℝ) : poissonBesselKernel 0 y = 1 := by
+    simp [poissonBesselKernel, Real.pi_ne_zero]
+  have hmass : μ.real univ = ν.real univ := by
+    apply sub_eq_zero.mp
+    simpa only [poissonWitnessTransform, hJ, integral_const, smul_eq_mul, mul_one, μ, ν]
+      using hzero
+  have hm : σ.totalVariation.real univ = μ.real univ + ν.real univ := by
+    rw [SignedMeasure.totalVariation, measureReal_add_apply]
+  have hsmul (a : ℝ≥0) (ξ : Measure ℝ≥0) :
+      (a • ξ).real univ = (a : ℝ) * ξ.real univ := by
+    change ((((a : ℝ≥0∞) • ξ) univ).toReal) = _
+    rw [smul_apply, smul_eq_mul, ENNReal.toReal_mul]
+    rfl
+  have hc : (c : ℝ) = 1 - σ.totalVariation.real univ - (η : ℝ) :=
+    Real.coe_toNNReal _ (by linarith)
+  have hcommon : common.real univ = (η : ℝ) + (c : ℝ) := by
+    change (η • entropyHeavyTail + c • Measure.dirac 0).real univ = _
+    rw [measureReal_add_apply, hsmul, hsmul, probReal_univ, probReal_univ, mul_one, mul_one]
+  have hprob (ξ : Measure ℝ≥0) [IsFiniteMeasure ξ]
+      (hξ : 2*ξ.real univ = σ.totalVariation.real univ) :
+      IsProbabilityMeasure ((2 : ℝ≥0) • ξ + common) := by
+    apply isProbabilityMeasure_iff_real.mpr
+    rw [measureReal_add_apply, hsmul, hcommon, hc]
+    push_cast
+    linarith
+  exact ⟨hprob μ (by linarith), hprob ν (by linarith)⟩
+
+/-- The product-TV conclusion of Lemma 7 with the precise residual atom
+and with both probability-prior instances inferred from the witness budget. -/
+theorem entropyWitnessPriors_product_tv_tendsto (σ : SignedMeasure ℝ≥0)
+    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 1 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η : ℝ≥0) (hη : 0 < η)
+    (hbudget : σ.totalVariation.real univ + (η : ℝ) ≤ 1) :
+    let c := (1 - σ.totalVariation.real univ - (η : ℝ)).toNNReal
+    let common := η • entropyHeavyTail + c • Measure.dirac 0
+    let πp := (2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common
+    let πq := (2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common
+    Tendsto (fun S : ℕ => discreteMassTV
+      (tensorMass (n := S-1) (mixedPoissonMass πp (Real.log S)))
+      (tensorMass (mixedPoissonMass πq (Real.log S)))) atTop (𝓝 0) := by
+  have hzero : poissonWitnessTransform σ 0 = 0 :=
+    hgap 0 (fun h => lt_irrefl _ ((zero_lt_one.trans hb).trans_le (mem_Icc.mp h).1))
+  have hprob := entropyWitnessPriors_probability σ hzero η hbudget
+  exact @mixedPoissonMass_product_tv_tendsto σ hSzego b B hb hbB hgap hH η _ hη hprob.1 hprob.2
+
 run_cmd do
   for declaration in #[``ordinaryLaguerre_ode, ``laguerreWeightedOperator,
       ``laguerreWeightedOperator_eigenfunction, ``laguerrePairing, ``laguerreWeightedOperator_adjoint,
       ``laguerrePairing_iterate_eigenfunction, ``mixedPoissonMass_discrepancy_tail,
       ``mixedPoissonMass_discrepancy_tail_log, ``poissonTest_gamma_jensen, ``entropyHeavyTail,
       ``mixedPoissonMass_denominator, ``mixedPoissonMass_negPrior_denominator, ``discreteChiSquare,
-      ``mixedPoissonMass_chiSquare_bound] do
+      ``mixedPoissonMass_chiSquare_bound, ``mixedPoissonMass_hasSum, ``tensorMass,
+      ``discreteMassTV, ``discreteChiSquare_tensor, ``four_discreteMassTV_sq_le_chiSquare,
+      ``mixedPoissonMass_chiSquare_asymptotic, ``mixedPoissonMass_product_tv_tendsto,
+      ``entropyWitnessPriors_probability, ``entropyWitnessPriors_product_tv_tendsto] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
