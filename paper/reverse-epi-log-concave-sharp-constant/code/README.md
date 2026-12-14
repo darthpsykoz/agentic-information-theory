@@ -13,7 +13,7 @@ These scripts reproduce the exact-arithmetic computations behind the paper. Run 
 
 Lemma numbers refer to the compiled PDF (`labels.json` gives the exact mapping). Part (d) of `referee3_three_summand.py` concerns a higher-dimensional question not treated in the paper. Ignore it.
 
-## Commands and recorded outputs (2026-12-13, Python 3.14.3; sympy 1.14.0, mpmath 1.3.0 in a scratch venv)
+## Commands and recorded outputs (2026-12-13, Python 3.14.3; sympy 1.14.0, mpmath 1.3.0 in a scratch venv; re-run in the Pass-2 referee audit with identical results, except that `three_summand_bound.py` now prints outward-rounded endpoints)
 
 ```
 $ python3 -I reverse_epi_certificate.py
@@ -40,6 +40,9 @@ y in[1/2,3/4], x in[0,k]     deg=(4, 7) min Bernstein coeff = 0.0459549
 y in[3/4,1], x in[0,k]       deg=(4, 7) min Bernstein coeff = 0.102139
 y in[1,5/4], x in[0,k]       deg=(4, 7) min Bernstein coeff = 0.165311
 ALL BERNSTEIN COEFFICIENTS POSITIVE: True
+min over grid of gap(3)/(y^2+x^2): 0.006590919186685069      (float diagnostic, not part of the certificate)
+min over grid of P/(y^2+x^2): 0.1146669643455085             (float diagnostic)
+max RHS slope in log s (L^2-1)/(4L) = 145/816 0.17769607843137256
 
 $ python3 -I scalar_constants_check.py
 e in [ 2.7182815255731922 , 2.718287037037037 ],  1-2/e < 0.2647058823529412
@@ -52,9 +55,9 @@ near-equality constants: ok (max <= 13.77 sqrt(eps), eta_X < 25 eps, b^2 - 1 < 5
 ALL SCALAR CHECKS PASSED
 
 $ python3 -I three_summand_bound.py
-E1(1/2) in [0.559773594776161, 0.559773594776161]
+E1(1/2) in [0.559773594776160, 0.559773594776161]
 sqrt(e) E1(1/2) in [0.922910632483730, 0.922910632483731]
-c3 in [2.119257520345, 2.119257520345]
+c3 in [2.119257520344, 2.119257520345]  (outward-rounded)
 CERTIFIED: 2.1192 < c3 < 2.1193
 
 $ <venv>/bin/python -I referee3_three_summand.py   (excerpt)
@@ -63,5 +66,7 @@ $ <venv>/bin/python -I referee3_three_summand.py   (excerpt)
     ratio quadrature = 2.1192575203448210635  closed = 2.1192575203448210635
     best on 0.01-grid: a = 0.84, ratio = 2.13116461797
 ```
+
+The exact enclosure endpoints of `three_summand_bound.py` are 2.11925752034482085... and 2.11925752034482120...; the printed interval is rounded outward (lower endpoint down, upper endpoint up).
 
 The certificates only establish the finite polynomial and scalar steps. The analytic arguments are proved in the paper and are not machine-checked.

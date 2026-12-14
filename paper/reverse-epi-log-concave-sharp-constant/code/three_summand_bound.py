@@ -48,9 +48,16 @@ ez_lo, _ = exp_enclosure(z_lo)
 _, ez_hi = exp_enclosure(z_hi)
 c3_lo, c3_hi = F(16, 3) / ez_hi, F(16, 3) / ez_lo
 
-print("E1(1/2) in [%.15f, %.15f]" % (e1_lo, e1_hi))
-print("sqrt(e) E1(1/2) in [%.15f, %.15f]" % (z_lo, z_hi))
-print("c3 in [%.12f, %.12f]" % (c3_lo, c3_hi))
+def outward(lo, hi, digits):
+    """Decimal strings rounded outward: lower endpoint down, upper endpoint up."""
+    from math import floor, ceil
+    s = 10**digits
+    return "%.*f" % (digits, F(floor(lo * s), s)), "%.*f" % (digits, F(ceil(hi * s), s))
+
+
+print("E1(1/2) in [%s, %s]" % outward(e1_lo, e1_hi, 15))
+print("sqrt(e) E1(1/2) in [%s, %s]" % outward(z_lo, z_hi, 15))
+print("c3 in [%s, %s]  (outward-rounded)" % outward(c3_lo, c3_hi, 12))
 assert c3_lo > F(21192, 10000)
 assert c3_hi < F(21193, 10000)
 print("CERTIFIED: 2.1192 < c3 < 2.1193")
