@@ -9,7 +9,7 @@ import Mathlib.Tactic.Linarith
 
 /-! Entropy, convolution, and scalar steps for uncoupled LDPC density evolution. -/
 
-open Filter Finset
+open Filter Finset MeasureTheory
 open scoped BigOperators Topology
 
 namespace InfoTheory.PaperProofs.UncoupledLdpcBpCapacity
@@ -279,6 +279,105 @@ theorem BinaryObservation.harmonicEntropy_geometricTruncation {Y : Type*}
   exact a.entropy_le_harmonic_moment hr₀ hr₁
 
 
+namespace BinaryObservation
+
+universe v
+variable {Y : Type v} [MeasurableSpace Y]
+
+/-- The extrinsic check moment of independent parity observations is the
+corresponding power of the incoming moment. -/
+theorem moment_checkPower (a : BinaryObservation Y) (n k : ℕ) :
+    (a.checkPower n).moment k = (a.moment k) ^ (n + 1) := by
+  induction n with
+  | zero => change a.moment k = a.moment k ^ 1; exact (pow_one _).symm
+  | succ n ih =>
+      change (a.check (a.checkPower n)).moment k = a.moment k ^ (n + 1 + 1)
+      rw [moment_check, ih, pow_succ' _ (n + 1)]
+
+private theorem normalizedCheckWeight_nonneg {R : ℝ} (hR : 0 < R)
+    (j₀ m i : ℕ) : 0 ≤ checkWeight R j₀ i / checkNormalizer R j₀ m := by
+  have hz : 0 ≤ checkNormalizer R j₀ m :=
+    (Nat.cast_nonneg m).trans (checkNormalizer_ge hR j₀ m)
+  exact div_nonneg (by unfold checkWeight; positivity) hz
+
+private theorem sum_lifted_fin {m : ℕ} (f : ℕ → ℝ) :
+    (∑ i : ULift.{v} (Fin m), f i.down.val) = ∑ i ∈ range m, f i :=
+  (Equiv.sum_comp (Equiv.ulift : ULift.{v} (Fin m) ≃ Fin m) (fun i : Fin m => f i.val)).trans
+    (Fin.sum_univ_eq_sum_range f m)
+
+/-- The normalized check degree law of the manuscript, with `m = M - j₀ + 1`
+nonzero branches and exponents from `j₀` to `M`. -/
+noncomputable def checkDegreeLaw {R : ℝ} (hR : 0 < R) {j₀ m : ℕ}
+    (hm : 0 < m) : DegreeLaw (ULift.{v} (Fin m)) where
+  shift i := j₀ + (i.down : ℕ) - 1
+  weight i := ENNReal.ofReal (checkWeight R j₀ i.down / checkNormalizer R j₀ m)
+  total := by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun i (_ : i ∈ univ) =>
+      normalizedCheckWeight_nonneg hR j₀ m (i.down : Fin m)), ← sum_div]
+    rw [sum_lifted_fin (checkWeight R j₀)]
+    change ENNReal.ofReal (checkNormalizer R j₀ m / checkNormalizer R j₀ m) = 1
+    have hz := (Nat.cast_pos.mpr hm).trans_le (checkNormalizer_ge hR j₀ m)
+    rw [div_self hz.ne', ENNReal.ofReal_one]
+
+/-- The polynomial evaluates the moment of the actual check update. -/
+theorem moment_checkDegreeUpdate {R : ℝ} (hR : 0 < R) {j₀ m : ℕ}
+    (hj₀ : 1 ≤ j₀) (hm : 0 < m) (a : BinaryObservation Y) (k : ℕ) :
+    (checkUpdate (checkDegreeLaw (j₀ := j₀) hR hm) a).moment k =
+      checkPolynomial R j₀ m (a.moment k) := by
+  rw [checkUpdate, moment_mixture]
+  calc
+    _ = ∑ i : ULift.{v} (Fin m), (checkWeight R j₀ i.down * (a.moment k) ^ (j₀ + i.down)) /
+          checkNormalizer R j₀ m := by
+      apply sum_congr rfl
+      intro i _
+      rw [moment_checkPower]
+      change (ENNReal.ofReal (checkWeight R j₀ i.down / checkNormalizer R j₀ m)).toReal *
+        (a.moment k) ^ (j₀ + (i.down : ℕ) - 1 + 1) = _
+      rw [ENNReal.toReal_ofReal (normalizedCheckWeight_nonneg hR j₀ m i.down),
+        show j₀ + (i.down : ℕ) - 1 + 1 = j₀ + i.down by omega, div_mul_eq_mul_div]
+    _ = _ := by
+      rw [← sum_div, sum_lifted_fin (fun i => checkWeight R j₀ i * (a.moment k) ^ (j₀ + i)),
+        checkPolynomial]
+
+/-- The entropy bound and the gain lower bound in manuscript Lemma 5 for its
+actual BMS check update. -/
+theorem variableGain_checkDegreeUpdate_lower {R : ℝ} (hR : 0 < R) {j₀ m : ℕ}
+    (hj₀ : 1 ≤ j₀) (hm : 0 < m) (a : BinaryObservation Y) (ha : a.IsOutputSymmetric)
+    (hH : a.entropy ≤ 1 - R) :
+    1 - a.moment 1 ^ m ≤
+      checkNormalizer R j₀ m * a.variableGain (checkUpdate (checkDegreeLaw (j₀ := j₀) hR hm) a) := by
+  let y := checkUpdate (checkDegreeLaw (j₀ := j₀) hR hm) a
+  have hy : y.IsOutputSymmetric := checkUpdate_outputSymmetric _ a ha
+  have hgain : a.variableGain y = checkMomentGain R j₀ m entropyCoefficient (fun n => a.moment (n + 1)) := by
+    rw [← (a.hasSum_variableGain y hy).tsum_eq, checkMomentGain]
+    congr 1
+    funext n
+    rw [show y.moment (n + 1) = _ from moment_checkDegreeUpdate hR hj₀ hm a (n + 1)]
+  have hm1 : (1 - a.entropy) ≤ a.moment 1 := by
+    have hSum := (hasSum_entropyCoefficient.mul_right (a.moment 1)).summable
+    calc
+      _ = ∑' n, entropyCoefficient n * a.moment (n + 1) := a.hasSum_entropy_moment.tsum_eq.symm
+      _ ≤ ∑' n, entropyCoefficient n * a.moment 1 := a.hasSum_entropy_moment.summable.tsum_le_tsum
+        (fun n => mul_le_mul_of_nonneg_left (a.moment_le_moment_one (by omega))
+          (entropyCoefficient_nonneg n)) hSum
+      _ = _ := by simpa only [one_mul] using (hasSum_entropyCoefficient.mul_right (a.moment 1)).tsum_eq
+  have hRr : R ≤ a.moment 1 := (by linarith only [hH] : R ≤ 1 - a.entropy).trans hm1
+  change 1 - a.moment 1 ^ m ≤ checkNormalizer R j₀ m * a.variableGain y
+  rw [hgain]
+  refine checkMomentGain_lower_from_harmonic hR hj₀ hm hasSum_entropyCoefficient
+    entropyCoefficient_nonneg entropyCoefficient_zero hRr (a.moment_le_one 1)
+    (fun n => ⟨a.moment_nonneg _, a.moment_le_moment_one (by omega)⟩) fun hr => ?_
+  have hES := hasSum_entropyCoefficient.sub a.hasSum_entropy_moment
+  have hent : HasSum (fun n => entropyCoefficient n * (1 - a.moment (n + 1))) a.entropy := by
+    convert hES using 1
+    · ext n
+      ring
+    · ring
+  rw [hent.tsum_eq]
+  exact (a.harmonicEntropy_geometricTruncation (hR.trans_le hRr) hr).1
+
+end BinaryObservation
+
 run_cmd do
   for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation,
       ``eventually_exactRateMatch, ``integral_flatPolynomial, ``integral_checkPolynomial,
@@ -317,7 +416,8 @@ run_cmd do
       ``BinaryObservation.densityCheck_outputSymmetric,
       ``BinaryObservation.densityVariable_degradesTo, ``BinaryObservation.densityCheck_degradesTo,
       ``BinaryObservation.densityVariable_entropy_antitone,
-      ``BinaryObservation.densityVariable_moment_monotone] do
+      ``BinaryObservation.densityVariable_moment_monotone, ``BinaryObservation.moment_checkPower,
+      ``BinaryObservation.moment_checkDegreeUpdate, ``BinaryObservation.variableGain_checkDegreeUpdate_lower] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
