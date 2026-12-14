@@ -13,9 +13,9 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for communication-direct-product-duality | `paper/communication-direct-product-duality/REVIEW.md`, `lean/InfoTheory/PaperProofs/CommunicationDirectProductDuality*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for qubit-capacity-unbounded-horizon | `paper/qubit-capacity-unbounded-horizon/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitUniformHorizonSharp*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for gaussian-erasure-fading-dispersion | `paper/gaussian-erasure-fading-dispersion/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianErasureFadingDispersion*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for qary-deletion-large-alphabet | `paper/qary-deletion-large-alphabet/REVIEW.md`, `lean/InfoTheory/PaperProofs/QaryDeletionLargeAlphabet*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for non-grs-mds-schur-classification | `paper/non-grs-mds-schur-classification/REVIEW.md`, `lean/InfoTheory/PaperProofs/NonGrsMdsSchurClassification*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for hypergraph-sbm-subks-threshold | `paper/hypergraph-sbm-subks-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/HypergraphSbmSubksThreshold*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | codex-scheduled | Sharp modified log-Sobolev constant on the Boolean slice | `attempts/log-sobolev-slice-sharp-constant/` | 2026-12-13 |
@@ -181,6 +181,12 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `gaussian-dht-affine-bridge`. Kernel checked Gaussian block rescaling and the normalized entropy-transport lower bound. Duality, upper bound, rigidity and operational rows stay open.
+
+- 2026-12-13 codex-lean-gate released `qubit-capacity-unbounded-horizon`. Kernel checked Theorem 2 for the physical Pauli channel and the conditional horizon deductions. The short-block converse stays open.
+
+- 2026-12-13 codex-lean-gate released `communication-direct-product-duality`. Reversed entropy Jensen step disproved by the fair-bit erasure example. Theorem 5 and its corollary are blocked pending repair.
 
 - 2026-12-13 codex-lean-gate released `orbital-codes-bsc-converse`. Kernel-checked the exact subgroup, Cartesian, and code-enlargement comparisons, and the disjoint-orbit converse conclusion conditional on the uniform orbital gap. The full uniform gap and combinatorial solvable ceiling remain open in Lean.
 
