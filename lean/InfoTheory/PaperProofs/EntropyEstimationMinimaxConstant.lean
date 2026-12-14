@@ -14,6 +14,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDu
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1197,6 +1198,55 @@ theorem entropyUniformApproximationConstant_eq_signed_sup (riesz : CitedBaggettS
   exact le_antisymm (le_csSup ⟨_, hupper⟩ ⟨σ, hmass, hgap, htarget.symm.trans (hσ _)⟩)
     (csSup_le ⟨_, σ, hmass, hgap, rfl⟩ hupper)
 
+/-- At cutoff one, the real-line cosine objectives are exactly the objectives
+of the signed Bessel dual on the entropy scale. -/
+theorem realCosineGapValues_one_eq_signed :
+    realCosineGapValues 1 =
+      {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, witnessVariation σ Set.univ ≤ 1 ∧
+        (∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) ∧
+        v = witnessIntegral σ entropyTarget_c0} := by
+  have hobj (σ : SignedMeasure ℝ≥0)
+      (hgap : ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) :
+      realCosineTail (signedRadiusMeasure σ) 1 = witnessIntegral σ entropyTarget_c0 := by
+    unfold realCosineTail
+    simp only [realSignedCosineTransform_radius]
+    exact (witness_entropyTarget_cosine_tail σ hgap).symm
+  ext v
+  constructor
+  · rintro ⟨ν,heven,hnorm,hgap,hv⟩
+    let σ : SignedMeasure ℝ≥0 := ν.map entropyRadiusSquared
+    have hν : signedRadiusMeasure σ = ν := signedRadiusMeasure_map_inverse ν heven
+    have hn : witnessVariation σ Set.univ ≤ 1 := by
+      change σ.totalVariation Set.univ ≤ 1
+      rw [← signedRadiusMeasure_totalVariation σ, hν]
+      exact hnorm
+    have hσgap := (witnessBesselTransform_cosine_gap_iff σ).mpr (fun s hs => by
+      rw [← realSignedCosineTransform_radius, hν]
+      exact hgap s hs)
+    exact ⟨σ,hn,hσgap,hv.symm.trans ((congrArg (fun ν => realCosineTail ν 1) hν.symm).trans
+      (hobj σ hσgap))⟩
+  · rintro ⟨σ,hnorm,hgap,hv⟩
+    refine ⟨signedRadiusMeasure σ, signedRadiusMeasure_even σ, ?_, ?_, (hobj σ hgap).trans hv.symm⟩
+    · rw [signedRadiusMeasure_totalVariation]
+      exact hnorm
+    · intro s hs
+      rw [realSignedCosineTransform_radius]
+      exact (witnessBesselTransform_cosine_gap_iff σ).mp hgap s hs
+
+/-- Lemma 8(3), with the signed radius correspondence and sharp scaling proved
+in Lean. The only external premise is the signed Riesz representation used
+by the entropy approximation duality. -/
+theorem entropyUniformApproximationConstant_cosine_gap_scaled (riesz : CitedBaggettSignedRiesz)
+    {D : ℝ} (hD : 0 < D) :
+    entropyUniformApproximationConstant / D^2 = sSup (realCosineGapValues D) := by
+  have hbdd : BddAbove (realCosineGapValues 1) := by
+    rw [realCosineGapValues_one_eq_signed]
+    refine ⟨entropyUniformApproximationConstant, ?_⟩
+    rintro _ ⟨σ,hnorm,hgap,rfl⟩
+    exact witnessEntropyTarget_le_uniformApproximationConstant σ hnorm hgap
+  rw [realCosineGapValues_sSup_scale hD hbdd, realCosineGapValues_one_eq_signed,
+    ← entropyUniformApproximationConstant_eq_signed_sup riesz]
+
 /-- The actual Poisson–Laguerre expectation equals the paper's Bessel kernel. -/
 theorem laguerrePoisson_unbiased {t y L : ℝ} (ht : 0 ≤ t) (hy : 0 ≤ y) (hL : 0 < L) :
     (∫ k, ordinaryLaguerre k (L*t) ∂ProbabilityTheory.poissonMeasure ⟨y/L, div_nonneg hy hL.le⟩) =
@@ -1215,6 +1265,11 @@ run_cmd do
       ``cosineAngularAverage_spectral_gap_iff, ``cosineAngularAverage_spectral_tail,
       ``signedCosineProfile_angular, ``witnessBesselTransform_cosineAngular,
       ``witnessBesselTransform_cosine_gap_iff, ``witness_entropyTarget_cosine_tail,
+      ``signedRadiusMeasure_map_squared, ``signedRadiusMeasure_even,
+      ``signedRadiusMeasure_totalVariation, ``signedRadiusMeasure_map_inverse,
+      ``realSignedCosineTransform_radius, ``realCosineTail_dilate, ``realCosineGapValues_scale,
+      ``realCosineGapValues_sSup_scale, ``realCosineGapValues_one_eq_signed,
+      ``entropyUniformApproximationConstant_cosine_gap_scaled,
       ``integral_abs_le_momentNorm, ``momentNorm_nonneg, ``momentNorm_le_uniform,
       ``momentNorm_le_of_affine, ``momentNorm_mono, ``momentNorm_budget_scale,
       ``momentNorm_tendsto_zero_of_eval_zero,
