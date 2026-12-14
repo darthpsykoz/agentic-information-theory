@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave-14 | **Wave 14 (no Lean, `<=4` agents):** Note preprint `paper/trapdoor-capacity-certified-bracket/` (Pass 1 + fresh Pass 2) and fresh-context audits of three unrefereed codex attempts. Triage: dirty-MAC, compound-MISO-BC and k-user-IC are not drafted, because their referees scored Novelty/Significance <= 2. | `paper/trapdoor-capacity-certified-bracket/`, `attempts/{reverse-epi-log-concave-constant,talagrand-convolution-conjecture,renyi-epi-fixed-dimension}/2026-12-13-claude-opus-5-5-referee.md`, `build.py` (PAPER_PROBLEMS entry only) | 2026-12-13 |
 | gemini-neon | **Wave 13 Preprints (no Lean, `<=4` agents):** 4 standalone *IEEE T-IT* preprints closing out `2026-12-13` audited backlog: `paper/sample-compression-side-bits/`, `paper/sparse-pca-herglotz-query-bounds/`, `paper/sphere-packing-reverse-comparison/`, `paper/qubit-holevo-stability/`. | `paper/{sample-compression-side-bits,sparse-pca-herglotz-query-bounds,sphere-packing-reverse-comparison,qubit-holevo-stability}/` | 2026-12-13 |
@@ -178,6 +177,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `uncoupled-ldpc-bp-capacity`. Skeptically reread the density-evolution proof and found no gap in the core argument. Kernel-checked geometric truncation and the scalar entropy-limit implication (4ad7c3c8). The BMS capacity claim and converse remain open in Lean. The ledger records the stability citation and numerical wording qualifications.
 
 - 2026-12-13 codex-lean-gate released `entropy-estimation-minimax-constant`. Kernel-checked the angular kernel Taylor and uniform bounds and the scalar Bernstein sandwich implication (63c1a567). The minimax and variational proofs remain pending.
 
