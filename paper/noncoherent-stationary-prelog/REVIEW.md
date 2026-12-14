@@ -44,7 +44,7 @@ If Novelty or Significance is rescored to 3, the paper should be reclassified as
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-No Lean formalization exists yet (project decision: draft first). `NONE` marks the paper's own results, and `CITED` marks published inputs used in proofs. No result relies on numerics: `code/prelog_checks.py` contains sanity checks only, so there are no `NUMERIC` rows.
+The entry module `InfoTheory.PaperProofs.NoncoherentStationaryPrelog` passed the scoped Lake build, kernel replay, and standard-axiom guard. The spectral bounds use real frequency lifts and an explicit proof that the complex tones are invariant under integer shifts. The proofs use Mathlib and introduce no `CITED` hypotheses. The numerical sanity checks in `code/prelog_checks.py` carry no `NUMERIC` verdict.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict |
 |---|---|---|
@@ -56,12 +56,13 @@ No Lean formalization exists yet (project decision: draft first). `NONE` marks t
 | Corollary 2 (stationary SIMO) | — | `NONE` |
 | Corollary 3 (one receive antenna, average = peak) | — (lower bound is CITED, see below) | `NONE` |
 | Proposition 1 (Salim–Slock eq. (4), (26)) | — | `NONE` |
-| Lemma 3 (key log-det inequality) | — | `NONE` |
+| Lemma 3 (key log-det inequality) | `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.logdetWeightBound` proves the eigenvalue Jensen and summation step from the row and column identities for the Bessel weights. The Gram operator and its spectral decomposition remain pending. | `WEAKER` |
 | Lemma 4 (tone approximation) | — | `NONE` |
 | Lemma 5 (conditional entropy) | — | `NONE` |
 | Lemma 6 (quantitative Jacobian–entropy bound) | — | `NONE` |
-| Lemma 7 (ideal witness, constant σ₀(C)) | — | `NONE` |
-| Lemma 8 (spectral-average representation) | — | `NONE` |
+| Lemma 7 (ideal witness, constant σ₀(C)) | `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.witnessBlock_shift` verifies the shifted square minor index rule. `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.witnessBound` derives the exact σ₀(C) estimate from the two norm bounds. The Fourier grouping and operator estimates supplying those bounds remain pending. | `WEAKER` |
+| Lemma 8 (spectral-average representation), positive semidefinite comparison and entrywise bound | `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.spectralAverage_covariance_le`, `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.averagedTone_sub_le_sup` | `MATCH` |
+| Lemma 8, Gaussian realization | `InfoTheory.PaperProofs.NoncoherentStationaryPrelog.spectralAverage_residual_factor` proves the exact matrix identity using the positive square root of the residual. The joint distribution of the independent standard complex Gaussians and the asserted law of the link remain pending. | `WEAKER` |
 | Lemma 9 (good carrier) | — | `NONE` |
 | Remarks 2–5, Conjecture 1 | labelled as not part of the main results | n/a |
 | Input: SISO peak-power pre-log 1−μ | Lapidoth (2005), via Koch–Lapidoth ISIT'05 eq. (10) and Koch thesis eq. (4.14) | `CITED` |
@@ -73,7 +74,7 @@ No Lean formalization exists yet (project decision: draft first). `NONE` marks t
 | Tool: area formula; Sard; Jensen's formula | Evans–Gariepy Sec. 3.3; Milnor 1965; Rudin Ch. 15 | `CITED` |
 | Tool: Gaussian mixing ⇔ covariance → 0; ergodicity ⇔ continuous spectrum; products/powers of mixing maps | Cornfeld–Fomin–Sinai Ch. 14; Walters Ch. 1 | `CITED` |
 
-Counts: 17 own numbered results, all `NONE`; 8 cited-input rows, all `CITED`; 0 `NUMERIC`.
+The 15 own numbered results contain one exact subrow and three partial rows. Twelve numbered results remain `NONE`. The eight published-input rows retain `CITED` in the manuscript ledger.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
