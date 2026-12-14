@@ -53,7 +53,8 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.besselKernel_continuous`, `besselKernel_tendsto_zero`, `entropyTarget_continuous`, `entropyTarget_tendsto_zero`, `besselKernel_c0`, `entropyTarget_c0` | `MATCH` (continuous maps vanishing at infinity on the nonnegative real half-line) |
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Bessel–entropy kernel identity and its split at one) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.entropyKernelIntegrand_integrable`, `bessel_entropy_kernel_identity`, `bessel_entropy_kernel_split` | `MATCH` (absolute convergence for all $y\ge0$, the exact $y\ln y+cy$ formula with the manuscript's defining integral for $c$, and the split into the low-frequency integral plus $B(y)-1$) |
-| Lemma 3 (Smooth-witness pairing and properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 3 (Smooth-witness mass and first-moment cancellation and entropy pairing) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.bessel_gap_entropy_pairing` | `MATCH` (actual finite signed measures via their Jordan parts, with the stated spectral gap and finite second moment supplied by the smooth-witness hypotheses) |
+| Lemma 3 (Properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 (Laguerre--Bessel unbiasedness & Szegő bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 5 (Variance of Laguerre-projected estimator) | Pending Lean 4 formalization | `NONE` |
 | Lemma 6 (Hankel inversion & Laguerre--Poisson discrepancy) | Pending Lean 4 formalization | `NONE` |

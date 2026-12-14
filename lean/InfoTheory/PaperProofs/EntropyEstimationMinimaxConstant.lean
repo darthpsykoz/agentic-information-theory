@@ -1,3 +1,5 @@
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -423,6 +425,215 @@ theorem bessel_entropy_kernel_split {y : ℝ} (hy : 0 ≤ y) :
   norm_num
   ring
 
+/-- The integral against a finite signed measure, computed from its Jordan parts. -/
+noncomputable def witnessIntegral (σ : SignedMeasure ℝ≥0) (f : ℝ≥0 → ℝ) : ℝ :=
+  (∫ y, f y ∂σ.toJordanDecomposition.posPart) -
+    ∫ y, f y ∂σ.toJordanDecomposition.negPart
+
+/-- Bessel transform of a finite signed measure on the nonnegative half-line. -/
+noncomputable def witnessBesselTransform (σ : SignedMeasure ℝ≥0) (t : ℝ) : ℝ :=
+  witnessIntegral σ (fun y => besselKernel t y)
+
+private noncomputable def lowKernel (t : ℝ) (y : ℝ≥0) : ℝ :=
+  (besselKernel t y - 1 + t * (y : ℝ)) / t ^ 2
+
+private theorem lowKernel_bounds {t : ℝ} (ht : 0 < t) (y : ℝ≥0) :
+    0 ≤ lowKernel t y ∧ lowKernel t y ≤ (y : ℝ)^2 / 4 := by
+  obtain ⟨h₀, h₁⟩ := besselKernel_taylor ht.le y.coe_nonneg
+  have hsq : 0 < t ^ 2 := by positivity
+  refine ⟨div_nonneg h₀ hsq.le, (div_le_iff₀ hsq).mpr ?_⟩
+  nlinarith
+
+private theorem measure_integrable_first_moment (μ : Measure ℝ≥0) [IsFiniteMeasure μ]
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ) :
+    Integrable (fun y : ℝ≥0 => (y : ℝ)) μ := by
+  apply (h₂.add (integrable_const (1 : ℝ))).mono' NNReal.continuous_coe.aestronglyMeasurable
+  refine Filter.Eventually.of_forall fun y => ?_
+  rw [Real.norm_of_nonneg y.coe_nonneg, Pi.add_apply]
+  nlinarith [sq_nonneg ((y : ℝ) - 1)]
+
+private theorem measure_integrable_bessel (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (t : ℝ) :
+    Integrable (fun y : ℝ≥0 => besselKernel t y) μ := by
+  apply (integrable_const (1 : ℝ)).mono'
+    ((besselKernel_continuous.comp (continuous_const.prodMk NNReal.continuous_coe)).aestronglyMeasurable)
+  exact Filter.Eventually.of_forall fun y => besselKernel_abs_le_one t y
+
+private theorem measure_integrable_target (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
+    Integrable (fun y : ℝ≥0 => entropyTarget y) μ := by
+  apply (integrable_const (1 : ℝ)).mono'
+    (entropyTarget_continuous.comp NNReal.continuous_coe).aestronglyMeasurable
+  exact Filter.Eventually.of_forall fun y => entropyTarget_abs_le_one y
+
+private theorem measure_lowKernel_product (μ : Measure ℝ≥0) [IsFiniteMeasure μ]
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ) :
+    Integrable (fun p : ℝ × ℝ≥0 => lowKernel p.1 p.2)
+      ((volume.restrict (Set.Ioc (0 : ℝ) 1)).prod μ) := by
+  let κ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1)
+  let : IsFiniteMeasure κ := isFiniteMeasure_restrict.mpr (by simp : volume (Set.Ioc (0 : ℝ) 1) ≠ ⊤)
+  have hm : Measurable (fun p : ℝ × ℝ≥0 => besselKernel p.1 p.2) :=
+    (besselKernel_continuous.comp (continuous_fst.prodMk
+      (NNReal.continuous_coe.comp continuous_snd))).measurable
+  have hy : Measurable (fun p : ℝ × ℝ≥0 => (p.2 : ℝ)) :=
+    NNReal.continuous_coe.measurable.comp measurable_snd
+  have hf : Measurable (fun p : ℝ × ℝ≥0 => lowKernel p.1 p.2) := by
+    unfold lowKernel
+    exact ((hm.sub measurable_const).add (measurable_fst.mul hy)).div (measurable_fst.pow_const 2)
+  refine ((h₂.div_const (4 : ℝ)).comp_snd κ).mono' hf.aestronglyMeasurable ?_
+  have ht : ∀ᵐ p : ℝ × ℝ≥0 ∂κ.prod μ, p.1 ∈ Set.Ioc (0 : ℝ) 1 :=
+    (Measure.ae_prod_iff_ae_ae (measurableSet_Ioc.preimage measurable_fst)).2 <| by
+      filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with t ht
+      exact Filter.Eventually.of_forall fun _ => ht
+  filter_upwards [ht] with p hp
+  obtain ⟨h₀, h₁⟩ := lowKernel_bounds hp.1 p.2
+  rw [Real.norm_of_nonneg h₀]
+  exact h₁
+
+private theorem measure_lowKernel_slice (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (t : ℝ)
+    (h₁ : Integrable (fun y : ℝ≥0 => (y : ℝ)) μ) :
+    (∫ y, lowKernel t y ∂μ) =
+      ((∫ y, besselKernel t y ∂μ) - μ.real Set.univ +
+        t * (∫ y : ℝ≥0, (y : ℝ) ∂μ)) / t ^ 2 := by
+  have hs : Integrable (fun y : ℝ≥0 => besselKernel t y - 1) μ :=
+    (measure_integrable_bessel μ t).sub (integrable_const _)
+  have hm : Integrable (fun y : ℝ≥0 => t * (y : ℝ)) μ := h₁.const_mul _
+  simp only [lowKernel, integral_div]
+  rw [integral_add hs hm, integral_sub (measure_integrable_bessel μ t) (integrable_const _),
+    integral_const, integral_const_mul, smul_eq_mul, mul_one]
+
+private theorem measure_lowKernel_integral_bound (μ : Measure ℝ≥0) [IsFiniteMeasure μ]
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ) {t : ℝ} (ht : 0 < t) :
+    0 ≤ (∫ y, lowKernel t y ∂μ) ∧
+      (∫ y, lowKernel t y ∂μ) ≤ ∫ y : ℝ≥0, (y : ℝ)^2 / 4 ∂μ := by
+  constructor
+  · exact integral_nonneg fun y => (lowKernel_bounds ht y).1
+  · have h₁ := measure_integrable_first_moment μ h₂
+    have hf : Integrable (fun y => lowKernel t y) μ :=
+      (((measure_integrable_bessel μ t).sub (integrable_const _)).add (h₁.const_mul _)).div_const _
+    exact integral_mono hf (h₂.div_const _) fun y => (lowKernel_bounds ht y).2
+
+private theorem signed_lowKernel_slice (σ : SignedMeasure ℝ≥0) (t : ℝ)
+    (hp : Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.toJordanDecomposition.posPart)
+    (hn : Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.toJordanDecomposition.negPart) :
+    witnessIntegral σ (lowKernel t) =
+      (witnessBesselTransform σ t - σ Set.univ +
+        t * witnessIntegral σ (fun y : ℝ≥0 => (y : ℝ))) / t ^ 2 := by
+  unfold witnessBesselTransform witnessIntegral
+  rw [measure_lowKernel_slice _ _ hp, measure_lowKernel_slice _ _ hn,
+    σ.apply_eq_posPart_real_sub_negPart_real MeasurableSet.univ]
+  ring
+
+private noncomputable def lowFrequencyMeasure : Measure ℝ := volume.restrict (Set.Ioc 0 1)
+
+private theorem lowKernel_commute (μ : Measure ℝ≥0) [IsFiniteMeasure μ]
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ) :
+    (∫ y, (∫ t, lowKernel t y ∂lowFrequencyMeasure) ∂μ) =
+      ∫ t, (∫ y, lowKernel t y ∂μ) ∂lowFrequencyMeasure := by
+  have hp := measure_lowKernel_product μ h₂
+  exact (integral_prod_symm _ hp).symm.trans (integral_prod _ hp)
+
+private theorem measure_entropy_pairing_decomposition (μ : Measure ℝ≥0) [IsFiniteMeasure μ]
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ)
+    (h₁ : Integrable (fun y : ℝ≥0 => (y : ℝ)) μ) :
+    (∫ y : ℝ≥0, (y : ℝ) * Real.log (y : ℝ) ∂μ) =
+        (∫ y, (∫ t, lowKernel t y ∂lowFrequencyMeasure) ∂μ) + (∫ y, entropyTarget y ∂μ) -
+        μ.real Set.univ - entropyKernelConstant * (∫ y : ℝ≥0, (y : ℝ) ∂μ) := by
+  have hsplit (y : ℝ≥0) :
+      (y : ℝ) * Real.log (y : ℝ) =
+        (∫ t, lowKernel t y ∂lowFrequencyMeasure) + entropyTarget y - 1 -
+          entropyKernelConstant * (y : ℝ) := by
+    have h := bessel_entropy_kernel_split y.coe_nonneg
+    rw [intervalIntegral.integral_of_le zero_le_one] at h
+    exact eq_sub_of_add_eq h
+  have hlo : Integrable (fun y => ∫ t, lowKernel t y ∂lowFrequencyMeasure) μ :=
+    (measure_lowKernel_product μ h₂).integral_prod_right
+  have hB := measure_integrable_target μ
+  have hsum : Integrable (fun y : ℝ≥0 =>
+      (∫ t, lowKernel t y ∂lowFrequencyMeasure) + entropyTarget y) μ := hlo.add hB
+  have hsub : Integrable (fun y : ℝ≥0 =>
+      (∫ t, lowKernel t y ∂lowFrequencyMeasure) + entropyTarget y - 1) μ :=
+    hsum.sub (integrable_const _)
+  have hmul : Integrable (fun y : ℝ≥0 => entropyKernelConstant * (y : ℝ)) μ := h₁.const_mul _
+  simp_rw [hsplit]
+  rw [integral_sub hsub hmul, integral_sub hsum (integrable_const _), integral_add hlo hB,
+    integral_const, integral_const_mul, smul_eq_mul, mul_one]
+
+/-- The moment cancellation and entropy pairing of Lemma 3. The proof needs only
+the spectral gap and a finite second absolute moment, both satisfied by its smooth witnesses. -/
+theorem bessel_gap_entropy_pairing (σ : SignedMeasure ℝ≥0)
+    (h₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) σ.totalVariation)
+    (hgap : ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0) :
+    σ Set.univ = 0 ∧ witnessIntegral σ (fun y : ℝ≥0 => (y : ℝ)) = 0 ∧
+      witnessIntegral σ (fun y : ℝ≥0 => (y : ℝ) * Real.log (y : ℝ)) =
+        witnessIntegral σ (fun y => entropyTarget y) := by
+  let μ := σ.toJordanDecomposition.posPart
+  let ν := σ.toJordanDecomposition.negPart
+  have hp₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) μ := h₂.mono_measure (Measure.le_add_right le_rfl)
+  have hn₂ : Integrable (fun y : ℝ≥0 => (y : ℝ)^2) ν := h₂.mono_measure (Measure.le_add_left le_rfl)
+  have hp := measure_integrable_first_moment μ hp₂
+  have hn := measure_integrable_first_moment ν hn₂
+  have hmass : σ Set.univ = 0 := by
+    have hz := hgap 0 ⟨le_rfl, zero_le_one⟩
+    rw [witnessBesselTransform, witnessIntegral] at hz
+    have hzero (y : ℝ≥0) : besselKernel 0 y = 1 := by
+      simp [besselKernel, (show 2 * Real.pi ≠ 0 by positivity)]
+    simp_rw [hzero, integral_const, smul_eq_mul, mul_one] at hz
+    simpa [σ.apply_eq_posPart_real_sub_negPart_real MeasurableSet.univ] using hz
+  let m := witnessIntegral σ (fun y : ℝ≥0 => (y : ℝ))
+  let C := (∫ y : ℝ≥0, (y : ℝ)^2 / 4 ∂μ) + ∫ y : ℝ≥0, (y : ℝ)^2 / 4 ∂ν
+  have hC : 0 ≤ C := add_nonneg (integral_nonneg (fun _ => by positivity))
+    (integral_nonneg (fun _ => by positivity))
+  have hmoment : m = 0 := by
+    by_contra hnzero
+    have hmpos : 0 < |m| := abs_pos.mpr hnzero
+    let t : ℝ := min 1 (|m| / (C + 1))
+    have ht₀ : 0 < t := lt_min zero_lt_one (div_pos hmpos (by positivity))
+    have ht₁ : t ≤ 1 := min_le_left _ _
+    have htl : t ≤ |m| / (C + 1) := min_le_right _ _
+    have hB : |witnessIntegral σ (lowKernel t)| ≤ C := by
+      obtain ⟨hμ₀, hμ₁⟩ := measure_lowKernel_integral_bound μ hp₂ ht₀
+      obtain ⟨hν₀, hν₁⟩ := measure_lowKernel_integral_bound ν hn₂ ht₀
+      rw [abs_le]
+      change -( _ + _) ≤ (∫ y, lowKernel t y ∂μ) - ∫ y, lowKernel t y ∂ν ∧
+        (∫ y, lowKernel t y ∂μ) - ∫ y, lowKernel t y ∂ν ≤ _ + _
+      have hμ := integral_nonneg (μ := μ) (fun y : ℝ≥0 => show 0 ≤ (y : ℝ)^2 / 4 by positivity)
+      have hν := integral_nonneg (μ := ν) (fun y : ℝ≥0 => show 0 ≤ (y : ℝ)^2 / 4 by positivity)
+      constructor <;> linarith
+    rw [signed_lowKernel_slice σ t hp hn, hgap t ⟨ht₀.le, ht₁⟩, hmass, sub_zero, zero_add,
+      abs_div, abs_mul, abs_of_pos ht₀, abs_of_nonneg (sq_nonneg t)] at hB
+    change t * |m| / t ^ 2 ≤ C at hB
+    have hcancel : t * |m| / t ^ 2 = |m| / t := by field_simp
+    rw [hcancel] at hB
+    have hBC : |m| ≤ C * t := (div_le_iff₀ ht₀).mp hB
+    have hLt : t * (C + 1) ≤ |m| := by
+      have := (le_div_iff₀ (by positivity : 0 < C + 1)).mp htl
+      linarith
+    nlinarith
+  refine ⟨hmass, hmoment, ?_⟩
+  have hzero :
+      (∫ y, (∫ t, lowKernel t y ∂lowFrequencyMeasure) ∂μ) -
+        (∫ y, (∫ t, lowKernel t y ∂lowFrequencyMeasure) ∂ν) = 0 := by
+    rw [lowKernel_commute μ hp₂, lowKernel_commute ν hn₂]
+    have hμ : Integrable (fun t => ∫ y, lowKernel t y ∂μ) lowFrequencyMeasure :=
+      (measure_lowKernel_product μ hp₂).integral_prod_left
+    have hν : Integrable (fun t => ∫ y, lowKernel t y ∂ν) lowFrequencyMeasure :=
+      (measure_lowKernel_product ν hn₂).integral_prod_left
+    rw [← integral_sub' hμ hν]
+    apply integral_eq_zero_of_ae
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc] with t ht
+    change witnessIntegral σ (lowKernel t) = 0
+    have hm0 : witnessIntegral σ (fun y : ℝ≥0 => (y : ℝ)) = 0 := hmoment
+    rw [signed_lowKernel_slice σ t hp hn, hgap t ⟨ht.1.le, ht.2⟩, hmass, hm0]
+    simp
+  have hm' : (∫ y : ℝ≥0, (y : ℝ) ∂μ) - (∫ y : ℝ≥0, (y : ℝ) ∂ν) = 0 := hmoment
+  have hmass' : μ.real Set.univ - ν.real Set.univ = 0 :=
+    (σ.apply_eq_posPart_real_sub_negPart_real MeasurableSet.univ).symm.trans hmass
+  change (∫ y : ℝ≥0, (y : ℝ) * Real.log (y : ℝ) ∂μ) -
+      (∫ y : ℝ≥0, (y : ℝ) * Real.log (y : ℝ) ∂ν) =
+    (∫ y, entropyTarget y ∂μ) - (∫ y, entropyTarget y ∂ν)
+  rw [measure_entropy_pairing_decomposition μ hp₂ hp, measure_entropy_pairing_decomposition ν hn₂ hn]
+  linear_combination hzero - hmass' - entropyKernelConstant * hm'
+
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -430,7 +641,8 @@ run_cmd do
       ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero,
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
-      ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail] do
+      ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
+      ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
