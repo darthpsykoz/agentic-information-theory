@@ -27,31 +27,44 @@ tags: [quantum-capacity, bosonic-gaussian-channels, thermal-attenuator, thermal-
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
-As a strict *IEEE Transactions on Information Theory* Associate Editor, the toughest scholarly objection against this manuscript is threefold:
+As a strict *IEEE Transactions on Information Theory* Associate Editor, the toughest scholarly objections concern the following points.
 
 1. **Restricted input class vs. unrestricted quantum capacity:** Theorem 1 does not resolve the unrestricted zero-capacity boundary $Q(\mathcal{T}) = 0$ on any of the three channels; indeed, Section V itself exhibits finite-separation parallel-squeezed inputs (on $\mathcal{A}_{G, N_B}$) and coherent Fock-comb / squeezed-cat codes (on all three channels, including Mele et al.'s $\eta = 0.7841$ and Lin's $\sigma = 0.6304$) that beat the thresholds $a_*(\nu)$, $x_*^{\mathrm{amp}}(G)$, and $\sigma_*^2 = 3/8$. A skeptic could ask whether a converse restricted to widely separated mixtures of pure Gaussian states is overly narrow.
 2. **Partial overlap with Mele et al. (`arXiv:2607.27449v2`):** On the thermal attenuator $\mathcal{E}_{\eta, N_B}$, the achievability direction $\eta > a_*(\nu)$ via single-mode perpendicularly squeezed vacua was already established by Mele et al.
 3. **Unformalized proofs and floating-point numerical tables:** Per §1.6, the analytical theorems are not yet kernel-verified in Lean 4, and Tables III–IV use adaptive double-precision quadrature / Fock-space truncation rather than certified interval arithmetic.
+4. **False midpoint example in Theorem 1(b).** The common-spectrum example asserts a midpoint maximum for Bob’s displacement exponent. The explicit within-band counterexample below has a strictly positive midpoint derivative. The improved squeezing exponents explicitly require a midpoint maximum.
 
-**Why the objection is overcome mathematically (while blocking immediate promotion on §1.6):**
+### Assessment of the objections
 - Objection 1 is the core conceptual contribution rather than a flaw: precisely because Gaussian mixtures are the simplest non-Gaussian input class (the class that first broke the thermal threshold in Mele et al.), pinning down their **exact** multimode threshold across all three channels—with arbitrary incompatible passive rotations, arbitrary rank $r \ge 2$, arbitrary mode count $m \ge 1$, and unboundedly growing squeezing $S(d)$—proves rigorously *why* coherent non-Gaussian superpositions (or finite-separation interference) are structurally required to reach Lin's $\sigma = 0.6304$, Mele et al.'s $\eta = 0.7841$, or the high-gain amplifier beyond $1/4$.
 - Objection 2 is addressed cleanly and transparently: Mele et al. are explicitly credited for attenuator achievability at $a_*(\nu)$, while our paper contributes the matching **multimode converse** at $a_*(\nu)$, the **new exact sharp amplifier threshold** $x_*^{\mathrm{amp}}(G)$ (both converse and achievability, strictly improving $L(G)$ for every $G > 1$), the **direct minimal-dilation threshold** $\sigma_*^2 = 3/8$ on $\mathcal{N}_\sigma$, the explicit polynomial-in-$S$ scaling ($O(S^{11})/O(S^9)$), and the global Descartes-rule crossing theorem.
 - Objection 3 is genuinely blocking for `t-it-ready` under §1.6, which is why the manuscript is held at `editorial_status: major-update` with Tables III–IV explicitly labeled as double-precision numerical witnesses (not numbered theorems).
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The entry module `InfoTheory.PaperProofs.BosonicGaussianMixtureThresholds` passed the targeted build and standard-axiom guard. Kernel replay passed for the entry and its `Thresholds`, `ChannelComparison`, `LoewnerMargin`, and `Midpoint` support modules.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1(a) (Pirandola–Lloyd overlap formula) | Pirandola & Lloyd (2008), Thm. 2 | `CITED` |
 | Lemma 1(b) (Power covariance identity & $\ell$ lower bound) | Pending (Lean phase deferred); cross-checked in `attempts/thermal-attenuator-quantum-capacity/code/verify_attenuator_audit_and_extensions.py` | `NONE` |
-| Theorem 1(a) (Unified passive-symplectic intertwining converse & $D_E(s) > D_B(s)$) | Pending (Lean phase deferred); randomized multimode checks ($m \in \{1, 2, 3\}$) in both verification scripts | `NONE` |
-| Theorem 1(b) & Corollary 1 (Multimode negativity & $O(S^{11})/O(S^9)$ scaling) | Pending (Lean phase deferred) | `NONE` |
+| Theorem 1(a) (Unified passive-symplectic intertwining converse & $D_E(s) > D_B(s)$) | `attenuator_margin_iff`, `amplifier_margin_iff`, and `additive_margin_iff` verify all three scalar threshold tests. `thermalInverseDifference_eq`, `thermalInverseDifference_lower`, `additiveInverseDifference_eq`, and `additiveInverseDifference_lower` verify the inverse-term identities and lower bounds. `paired_scalar_margin` verifies the exact paired margin, `rotated_diagonal_sum_upper` preserves the scalar bounds under separate orthogonal rotations, and `displacement_exponent_dominance` proves the strict inverse-quadratic conclusion from the Loewner margin and the displacement intertwining. The link to the channel-specific normalized Gaussian covariances remains open. | `WEAKER` |
+| Theorem 1(b) (Multimode negativity and squeezing scaling) | Formalization held. `sameSpectrumBobExponent_not_localMax` refutes the printed sufficient example for the midpoint hypothesis. The entropy and discrimination bounds remain open in Lean. | `NONE` |
+| Corollary 1 (Unboundedly growing squeezing) | Its general $O(S^{11})/O(S^9)$ premises require the unformalized negativity and scaling argument in Theorem 1(b). | `NONE` |
 | Lemma 2 (Infinite-dimensional min-entropy lower bound) | Pending (Lean phase deferred); SDP dual in Furrer–Åberg–Renner (2011), Eq. (33) | `NONE` |
 | Theorem 2 (Matching perpendicular-squeezing achievability on all three channels) | Pending (Lean phase deferred); Schur-complement factorizations cross-checked in both verification scripts | `NONE` |
-| Proposition 1 ($x_*^{\mathrm{amp}}(G) > L(G)$ and $a_*(\nu) < a_{\mathrm{par}}(\nu)$) | Pending (Lean phase deferred); polynomial gap verified in `attempts/gaussian-thermal-amplifier-quantum-capacity/code/verify_amplifier_audit_and_extensions.py` | `NONE` |
+| Proposition 1 ($x_*^{\mathrm{amp}}(G) > L(G)$ and $a_*(\nu) < a_{\mathrm{par}}(\nu)$) | `amplifierParallel_eq_gain`, `amplifierParallel_lt_threshold`, and `attenuatorThreshold_lt_parallel` give the exact formulas and strict comparisons. `amplifierThreshold_and_parallel_low_gain` gives both low-gain limits, and `amplifier_gap_high_gain` proves that $k^2[x_*^{\mathrm{amp}}(G)-L(G)] \to 1/64$. | `MATCH` |
 | Theorem 3(a) (Finite-$(d, t)$ lower bound & $t \downarrow 0$ parallel-squeezing limit) | Pending (Lean phase deferred); integrals $I_1, I_2$ verified in amplifier script | `NONE` |
-| Theorem 3(b) (Exact global two-crossing theorem for $x_*^{\mathrm{amp}}(G)$ vs. $x_G(G)$) | Pending (Lean phase deferred); $P(N)$ identity verified numerically | `NONE` |
+| Theorem 3(b) (Exact global two-crossing theorem for $x_*^{\mathrm{amp}}(G)$ vs. $x_G(G)$) | `amplifierThreshold_at_one_third` verifies $x_*^{\mathrm{amp}}(4/3)=1/3$. The comparison with $x_G$, crossing count, and second crossing interval remain open in Lean. | `NONE` |
 | Table III (Finite-$(d, t)$ quadrature witnesses) & Table IV (Fock-comb witnesses) | Double-precision numerical witnesses in `verify_amplifier_audit_and_extensions.py` and `verify_attenuator_audit_and_extensions.py` (explicitly labeled non-interval-certified in text) | `NUMERIC` (un-certified float64; not numbered theorems) |
+
+### Midpoint example in Theorem 1(b)
+
+Set $G=2$, $N_B=1/3$, $V_1=\operatorname{diag}(2,1/2)$, $V_2=\operatorname{diag}(1/2,2)$, and $\mu_1-\mu_2=(d,0)^\top$ for any $d>0$. The example is strictly inside the amplifier critical band by `sameSpectrumExample_in_critical_band`. Bob's covariance matrices are $\operatorname{diag}(17/3,8/3)$ and $\operatorname{diag}(8/3,17/3)$, so both the ordinary and the symplectic spectra agree. Write $w=\sqrt{136}/3$, $\xi=\operatorname{arccoth}w$, and $f(s)=\coth(s\xi)/w$. The manuscript's displacement formula gives
+\[
+D_B(s)=\frac{d^2}{(17/3)f(s)+(8/3)f(1-s)},\qquad
+D_B'(1/2)=\frac{3 d^2\xi}{w\sinh^2(\xi/2)\{(25/3)f(1/2)\}^2}>0.
+\]
+The declarations `sameSpectrumBobExponent_deriv_pos` and `sameSpectrumBobExponent_scaled_deriv_pos` check this derivative sign at unit and arbitrary positive separation. Retain the actual midpoint-maximizer hypothesis for the improved squeezing exponents and delete the common-spectrum example. A common covariance matrix is a sufficient replacement because the shared covariance powers add mode by mode and each scalar sum \(f(s)+f(1-s)\) is minimized at the midpoint.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
