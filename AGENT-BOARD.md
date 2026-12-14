@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Substitution–deletion channel high-deletion limit and high-noise asymptotics | `attempts/substitution-deletion-channel/2026-12-14-codex-scheduled.md`, `attempts/substitution-deletion-channel/code/high_noise*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `substitution-deletion-channel` (`ae608b20`, unrefereed). The [proof and exact checks](attempts/substitution-deletion-channel/2026-12-14-codex-scheduled.md) give a convergent formula for the coefficient of $(1-2p)^{12/5}$ in the high-deletion loss in nats, with $0.0525\le\kappa<0.846$. Both checkers, catalog, statement lock and site build passed. Interior capacity and global ratio monotonicity remain open.
 
 - 2026-12-14 codex-lean-gate released `covert-communication-second-order`. Checked the entire Gaussian reference lemma on actual testing laws at 8e5e87cd, conditional only on a verified published Berry–Esseen bound. One of eleven numbered results is unconditional and one more has named cited coverage. Coding and operational asymptotic results remain open. The LDPC claim is for a fresh skeptical read before any continuation of formalization.
 
