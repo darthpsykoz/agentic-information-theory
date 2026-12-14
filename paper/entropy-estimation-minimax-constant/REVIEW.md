@@ -31,7 +31,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
-1. **Blocking Lean 4 formalization gate (§1.6) for deep real/Fourier/special-function analysis:** Under Manuscript Standards §1.6, promotion to `t-it-ready` (`Verified Full-Paper Preprint`) requires every numbered theorem, proposition, lemma, and corollary to match a kernel-verified Lean 4 declaration (or be an explicitly certified finite computation). Currently, only Theorem 3 clears the gate (`NUMERIC` via `attempts/entropy-estimation-minimax-constant/code/entropy_constant.py`), while Theorems 1--2, Corollary 1, Propositions 1--2, and Lemmas 1--8 remain `NONE`. Formalizing Bessel/Laguerre special functions, Bargmann--Fock isometries, 2D radial Fourier mollification, Hahn--Banach duality on $(C_0([0,\infty)), \|\cdot\|_a)$, and Poissonization/multinomial shuffling in Lean 4/Mathlib is a substantial engineering effort.
+1. **Blocking Lean 4 formalization gate (§1.6) for deep real/Fourier/special-function analysis:** Under Manuscript Standards §1.6, promotion to `t-it-ready` (`Verified Full-Paper Preprint`) requires every numbered theorem, proposition, lemma, and corollary to match a kernel-verified Lean 4 declaration (or be an explicitly certified finite computation). Theorem 3 has a `NUMERIC` certificate, Lemma 1 now has full Lean coverage, and Theorem 2 has a verified scalar implication. The remaining analytic results are tracked in the map below. Formalizing Bessel/Laguerre special functions, Bargmann--Fock isometries, 2D radial Fourier mollification, Hahn--Banach duality on $(C_0([0,\infty)), \|\cdot\|_a)$, and Poissonization/multinomial shuffling in Lean 4/Mathlib is a substantial engineering effort.
    - *Disposition of objection:* **Binding for validation (hence retained at `editorial_status: major-update`), not a flaw in the mathematics.** Remark 1, `\thanks`, and the Acknowledgment disclose the exact verification scope honestly with zero overclaiming.
 2. **Unresolved boundary scaling $n \asymp S^2 / (\ln S)^4$ and non-closed-form finite-budget $C(a)$:** A demanding *IEEE T-IT* referee could object that (i) the critical bias--variance balance regime $n (\ln S)^4 / S^2 \to \gamma \in (0,\infty)$ is left open, (ii) $C(a)$ for finite $a \in (0,\infty)$ is characterized variationally and shown effectively computable (Proposition 1) without explicit numerical values or structural characterization of extremizers, and (iii) the result applies to Shannon entropy under quadratic loss rather than general additive functionals or Rényi entropies.
    - *Why not fatal:* The core open problem since Valiant--Valiant (2011), Jiao et al. (2015), and Wu--Yang (2016) asks specifically for the sharp leading minimax constant in the bias-dominated regime $n \gtrsim S/\ln S$, $n (\ln S)^4 / S^2 \to 0$, which Theorem 1 and Corollary 1 resolve completely and unconditionally (including the sub-threshold extension $a_S \to 0$ and the exact $\ln n / \ln S$ phase factor). Moreover, proving $C(\infty) = \lim_{d\to\infty} d^2 E_d(x\ln x, [0,1])$ explains structurally why no elementary closed form is expected (just as for Bernstein's classical constant $\beta \approx 0.280169\dots$ for $|x|$), making variational characterization plus certified bounds the strongest exact answer possible.
@@ -49,7 +49,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Proposition 1 (Effective computability of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Proposition 2 (Hahn--Banach spectral duality) | Pending Lean 4 formalization | `NONE` |
 | Lemma 1 (Global Taylor bound, uniform bounds, and $B(0)$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant`: `besselKernel_taylor`, `besselKernel_abs_le_one`, `entropyTarget_abs_le_one`, `entropyTarget_zero` | `MATCH` (the angular-integral definition of $J$ and $t^{-2}$ integral for $B$) |
-| Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | Pending continuity and decay proofs | `NONE` |
+| Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.besselKernel_continuous`, `besselKernel_tendsto_zero`, `entropyTarget_continuous`, `entropyTarget_tendsto_zero`, `besselKernel_c0`, `entropyTarget_c0` | `MATCH` (continuous maps vanishing at infinity on the nonnegative real half-line) |
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Bessel--entropy kernel identity & properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 (Laguerre--Bessel unbiasedness & Szegő bound) | Pending Lean 4 formalization | `NONE` |
@@ -58,7 +58,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 7 (Laguerre ODE tail bound & $\chi^2$-indistinguishability) | Pending Lean 4 formalization | `NONE` |
 | Lemma 8 (One-dimensional cosine-gap identity via Fubini) | Pending Lean 4 formalization | `NONE` |
 
-The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
+The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The kernel decay proof uses integration by parts with the smooth angular cutoff $1-\cos^{2(n+1)}\theta$ and bounds the discarded terms by dominated convergence. A second dominated convergence argument proves continuity and decay of $B$. Lemma 1 is fully covered using the manuscript’s angular representation. No new `CITED` hypotheses were introduced. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -101,7 +101,7 @@ The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for `t-it-ready`:** Analytic theorems (Theorems 1--2, Corollary 1, Propositions 1--2, Lemmas 1--8) are not yet formalized in Lean 4 (§1.6 Lean gate). All mathematical, numerical, expository, and literature checks have now cleared Round 2.
+- **Blocking for `t-it-ready`:** The outstanding analytic results in the verification map keep the §1.6 Lean gate open. All mathematical, numerical, expository, and literature checks have now cleared Round 2.
 
 ## Concrete Next Steps
 

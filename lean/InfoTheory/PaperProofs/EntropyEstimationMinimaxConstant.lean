@@ -1,12 +1,15 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Topology.ContinuousMap.ZeroAtInfty
+import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Tactic.FieldSimp
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
 open Filter MeasureTheory
-open scoped Topology
+open scoped Topology NNReal
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
 
@@ -183,9 +186,78 @@ theorem entropyTarget_abs_le_one (y : ℝ) : |entropyTarget y| ≤ 1 := by
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.rpow_nonneg hp.le _)]
   exact mul_le_of_le_one_left (Real.rpow_nonneg hp.le _) (besselKernel_abs_le_one t y)
 
+
+/-- Joint continuity for the manuscript's angular-integral kernel. -/
+theorem besselKernel_continuous : Continuous (fun p : ℝ × ℝ => besselKernel p.1 p.2) := by
+  change Continuous (fun p : ℝ × ℝ => angularCosIntegral (2 * Real.sqrt (p.1 * p.2)) / (2 * Real.pi))
+  exact (angularCosIntegral_continuous.comp
+    ((Real.continuous_sqrt.comp (continuous_fst.mul continuous_snd)).const_mul 2)).div_const _
+
+/-- Every positive frequency gives a kernel which vanishes as the argument grows. -/
+theorem besselKernel_tendsto_zero {t : ℝ} (ht : 0 < t) :
+    Tendsto (besselKernel t) atTop (𝓝 0) := by
+  have h₁ : Tendsto (fun y : ℝ => t * y) atTop atTop := (tendsto_const_mul_atTop_of_pos ht).2 tendsto_id
+  have h₂ : Tendsto (fun y : ℝ => 2 * Real.sqrt (t * y)) atTop atTop :=
+    (tendsto_const_mul_atTop_of_pos (by norm_num : (0 : ℝ) < 2)).2 (Real.tendsto_sqrt_atTop.comp h₁)
+  change Tendsto (fun y => angularCosIntegral (2 * Real.sqrt (t * y)) / (2 * Real.pi)) atTop (𝓝 0)
+  simpa only [zero_div, Function.comp_apply] using
+    (angularCosIntegral_tendsto_zero.comp h₂).div_const (2 * Real.pi)
+
+private theorem tendsto_entropyTarget_of_kernel {l : Filter ℝ} [l.IsCountablyGenerated]
+    (g : ℝ → ℝ) (h : ∀ t > 1, Tendsto (besselKernel t) l (𝓝 (g t))) :
+    Tendsto entropyTarget l (𝓝 (∫ t in Set.Ioi (1 : ℝ), g t * t ^ (-(2 : ℝ)))) := by
+  let μ := (volume : Measure ℝ).restrict (Set.Ioi 1)
+  have hI : Integrable (fun t : ℝ => t ^ (-(2 : ℝ))) μ :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one
+  have hs (y : ℝ) : AEStronglyMeasurable (fun t => besselKernel t y * t ^ (-(2 : ℝ))) μ :=
+    ((besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable).mul
+      hI.aestronglyMeasurable
+  unfold entropyTarget
+  refine tendsto_integral_filter_of_dominated_convergence (μ := μ) (fun t => t ^ (-(2 : ℝ)))
+    (Eventually.of_forall hs) (Eventually.of_forall fun y => ?_) hI ?_
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hnonneg : 0 ≤ t ^ (-(2 : ℝ)) := Real.rpow_nonneg (zero_lt_one.trans ht).le _
+    rw [norm_mul, Real.norm_of_nonneg hnonneg, Real.norm_eq_abs]
+    exact mul_le_of_le_one_left hnonneg (besselKernel_abs_le_one t y)
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact (h t ht).mul_const _
+
+/-- Continuity of the high-frequency entropy target in Lemma 1. -/
+theorem entropyTarget_continuous : Continuous entropyTarget := by
+  rw [continuous_iff_continuousAt]
+  intro y
+  exact tendsto_entropyTarget_of_kernel (fun t => besselKernel t y) fun t _ =>
+    (besselKernel_continuous.comp (continuous_const.prodMk continuous_id)).continuousAt
+
+/-- The high-frequency entropy target vanishes at infinity. -/
+theorem entropyTarget_tendsto_zero : Tendsto entropyTarget atTop (𝓝 0) := by
+  simpa only [zero_mul, integral_zero] using
+    tendsto_entropyTarget_of_kernel (fun _ => (0 : ℝ)) (fun t ht =>
+      besselKernel_tendsto_zero (zero_lt_one.trans ht))
+
+/-- The positive-frequency kernel as the element of `C₀([0,∞))` in Lemma 1. -/
+noncomputable def besselKernel_c0 {t : ℝ} (ht : 0 < t) : ZeroAtInftyContinuousMap ℝ≥0 ℝ where
+  toFun y := besselKernel t y
+  continuous_toFun := (besselKernel_continuous.comp (continuous_const.prodMk continuous_id)).comp
+    NNReal.continuous_coe
+  zero_at_infty' := by
+    rw [cocompact_eq_atTop]
+    exact besselKernel_tendsto_zero ht |>.comp (NNReal.tendsto_coe_atTop.2 tendsto_id)
+
+/-- The entropy target as the element of `C₀([0,∞))` in Lemma 1. -/
+noncomputable def entropyTarget_c0 : ZeroAtInftyContinuousMap ℝ≥0 ℝ where
+  toFun y := entropyTarget y
+  continuous_toFun := entropyTarget_continuous.comp NNReal.continuous_coe
+  zero_at_infty' := by
+    rw [cocompact_eq_atTop]
+    exact entropyTarget_tendsto_zero.comp (NNReal.tendsto_coe_atTop.2 tendsto_id)
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
-      ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one] do
+      ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
+      ``angularCosIntegral_continuous, ``angularCosIntegral_tendsto_zero, ``besselKernel_continuous,
+      ``besselKernel_tendsto_zero, ``entropyTarget_continuous, ``entropyTarget_tendsto_zero,
+      ``besselKernel_c0, ``entropyTarget_c0] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
