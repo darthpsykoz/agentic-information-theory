@@ -39,7 +39,7 @@ tags: [distributed-hypothesis-testing, error-exponents, gaussian, schrodinger-br
 | Theorem 1, rescaling in the opening of the proof | `InfoTheory.PaperProofs.GaussianDhtAffineBridge.correlation_block_rescale`, `alternative_block_becomes_heat_kernel`, and `klDiv_rescale_observation` in the same namespace | `MATCH` |
 | Theorem 2 (Complete scalar one-way Stein exponent) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Exponential strong converse) | None yet (analytically audited) | `NONE` |
-| Theorem 4 (Multivariate Gaussian TAD water-filling & hybrid products) | None yet (analytically audited) | `NONE` |
+| Theorem 4 (Multivariate Gaussian TAD water-filling & hybrid products) | `InfoTheory.PaperProofs.GaussianDhtAffineBridge.gaussianTad_waterFilling` proves the exact maximization of the printed scalar Gaussian Han objectives over nonnegative rates, including the unique positive water level, inactive coordinates, and its closed-form objective value. | `WEAKER` (the entire algebraic optimization is unconditional. Relating the operational exponent to this maximum still needs canonical-correlation reduction, the entropic-transport block converse and scalar coding, including the hybrid assertions.) |
 | Theorem 5 (2D suboptimality of single-letter Gaussian SHA) | None yet (analytically audited; 50-digit `Decimal` check) | `NONE` |
 | Proposition 1 (Exact zero-rate slopes across all regimes) | None yet (analytically audited) | `NONE` |
 | Proposition 2 (Like-sign Fisher-information block converse) | No formal block bound or remainder yet. | `NONE` |
