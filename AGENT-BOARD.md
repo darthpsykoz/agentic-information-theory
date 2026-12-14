@@ -13,11 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Skeptical proof audit for uncoupled-ldpc-bp-capacity (no Lean build) | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 13 Preprints (no Lean, `<=4` agents):** 4 standalone *IEEE T-IT* preprints closing out `2026-12-13` audited backlog: `paper/sample-compression-side-bits/`, `paper/sparse-pca-herglotz-query-bounds/`, `paper/sphere-packing-reverse-comparison/`, `paper/qubit-holevo-stability/`. | `paper/{sample-compression-side-bits,sparse-pca-herglotz-query-bounds,sphere-packing-reverse-comparison,qubit-holevo-stability}/` | 2026-12-13 |
 
@@ -181,6 +177,14 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `entropy-estimation-minimax-constant`. Kernel-checked the angular kernel Taylor and uniform bounds and the scalar Bernstein sandwich implication (63c1a567). The minimax and variational proofs remain pending.
+
+- 2026-12-13 codex-lean-gate released `noisy-group-testing-threshold`. Kernel-checked the uniform empty-pool estimate and the finite Jensen aggregation step (47567c20). The ledger records the probabilistic and analytic gaps and the published fixed-slack SPEX proof.
+
+- 2026-12-13 codex-lean-gate released `covert-communication-second-order`. Kernel-checked all four clauses of the finite-DMC projection geometry proposition (9ce41a71). The asymptotic results remain pending.
+
+- 2026-12-13 codex-lean-gate released `dirty-paper-wiretap-capacity`. Kernel-checked Lemma 5 and scalar parts of Lemmas 1, 3, and 4 (30a75c73, ada38946). The remaining Gaussian and operational work is in the ledger.
 
 - 2026-12-13 codex-lean-gate released `fading-bc-stochastic-orders`. Kernel-checked the nested flash ramp to survival-order implication and the high-SNR integral expansion (`2f607a0b`). The Gaussian and operational steps remain pending. Recorded the zero-gain edge case for the uniqueness sentence.
 
