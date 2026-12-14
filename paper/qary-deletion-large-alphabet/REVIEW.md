@@ -37,8 +37,17 @@ A strict *IEEE T-IT* referee could raise two objections:
 | Theorem 2 (Random-landmark order-entropy inequality) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Consecutive-distinct-run finite-$q$ converse) | None yet (analytically audited) | `NONE` |
 | Lemma 1 (Collision-flag repetition lower bound) | None yet (analytically audited) | `NONE` |
-| Theorem 4 (Exact large-$q$ high-deletion expansion, $B \ge 1024$) | None yet (analytically audited; constants & expansion cross-checked) | `NONE` |
-| Proposition 1 (50-digit interval-certified Table I & uniform $q \ge 16$ bound) | 50-digit directed-rounding arithmetic cross-checked (formal Lean proof of Theorem 3 pending) | `NONE` |
+| Theorem 4 (Exact large-$q$ high-deletion expansion, $B \ge 1024$), full statement | The stationary point is verified below. The capacity sandwich and its asymptotic expansion remain open in Lean. | `NONE` |
+| Theorem 4, existence and uniqueness for the stationary equation on $[2/B,3/B]$ | `InfoTheory.PaperProofs.QaryDeletionLargeAlphabet.existsUnique_alphabet_stationary` | `MATCH` |
+| Proposition 1 (50-digit interval-certified Table I & uniform $q \ge 16$ bound) | The interval code linked below fails to enclose even $e^1$ as written. The table and uniform bound need a sound reproducible certificate, together with the converse and achievability results they evaluate. | `NONE` |
+
+The Lean declaration uses the derivative of $r(x)=1-(1-e^{-x})/x$, the original threshold $\ln q\ge 1024$, and the original root interval. The entry passed its targeted build, standard-axiom guard, and kernel replay. It uses no cited hypotheses.
+
+### Numerical certificate check
+
+The [interval verifier in the audit attempt](../../attempts/qary-deletion-channel/2026-12-13-gemini-4-neon-audit.md#L386) uses `Decimal(1) - PAD` and `Decimal(1) + PAD` in `IV.exp`. These operations use the default 28-digit context and both evaluate to `1.000000000000000000000000000` for `PAD = Decimal('1e-40')`. Executing `IV(1).exp()` from the unmodified snippet returns the same endpoint twice, `2.7182818284590452353602874713526624977572470937000`. The exact value $e$ is irrational, so the singleton cannot enclose it. The verifier therefore does not establish directed containment as written. A floating-point spot check of the displayed formula agreed with the reported bounds and does not resolve the certificate defect. The uniform $q\ge16$ evaluation is also absent from the linked verifier.
+
+The prose describes the error $O((\ln q)q^{-1/40})$ as super-polynomial. The stated estimate gives decay faster than every inverse power of $\ln q$, and the prose can specify that variable.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
