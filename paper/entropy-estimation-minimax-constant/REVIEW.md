@@ -44,11 +44,12 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 |---|---|---|
 | Theorem 1 (Exact minimax asymptotic in bias-dominated regime) | Pending Lean 4 formalization | `NONE` |
 | Corollary 1 (Exact $\liminf$, $\limsup$, and scaling regimes) | Pending Lean 4 formalization | `NONE` |
-| Theorem 2 (Bernstein sandwich $d^2 E_d \le C(\infty) \le (d+1)^2 E_d + \frac{1}{2d(d+2)}$) | Pending Lean 4 formalization | `NONE` |
+| Theorem 2 (Bernstein sandwich $d^2 E_d \le C(\infty) \le (d+1)^2 E_d + \frac{1}{2d(d+2)}$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.tendsto_of_bernstein_sandwich` | `WEAKER` (the exact scalar sandwich implies the stated limit. The finite-degree bounds via Fejér weighting and spectral duality remain pending.) |
 | Theorem 3 (Certified bracket $0.226884 < C(\infty) < 0.227329$) | `attempts/entropy-estimation-minimax-constant/code/entropy_constant.py` (exact Python `int`/`Fraction`, $d=1024$, $Q=10^{36}$, re-verified Round 2, exit 0) | `NUMERIC` |
 | Proposition 1 (Effective computability of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Proposition 2 (Hahn--Banach spectral duality) | Pending Lean 4 formalization | `NONE` |
-| Lemma 1 (Regularity and global Taylor bound for $J, B$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 1 (Global Taylor bound, uniform bounds, and $B(0)$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant`: `besselKernel_taylor`, `besselKernel_abs_le_one`, `entropyTarget_abs_le_one`, `entropyTarget_zero` | `MATCH` (the angular-integral definition of $J$ and $t^{-2}$ integral for $B$) |
+| Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | Pending continuity and decay proofs | `NONE` |
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Bessel--entropy kernel identity & properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 (Laguerre--Bessel unbiasedness & Szegő bound) | Pending Lean 4 formalization | `NONE` |
@@ -56,6 +57,8 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 6 (Hankel inversion & Laguerre--Poisson discrepancy) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Laguerre ODE tail bound & $\chi^2$-indistinguishability) | Pending Lean 4 formalization | `NONE` |
 | Lemma 8 (One-dimensional cosine-gap identity via Fubini) | Pending Lean 4 formalization | `NONE` |
+
+The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
