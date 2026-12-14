@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for optical-intensity-peak-plateau | `paper/optical-intensity-peak-plateau/REVIEW.md`, `lean/InfoTheory/PaperProofs/OpticalIntensityPeakPlateau*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for one-bit-mimo-constellations | `paper/one-bit-mimo-constellations/REVIEW.md`, `lean/InfoTheory/PaperProofs/OneBitMimoConstellations*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for boolean-slice-sharp-mlsi | `paper/boolean-slice-sharp-mlsi/REVIEW.md`, `lean/InfoTheory/PaperProofs/BooleanSliceSharpMlsi*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `fix-free-kraft-extensions`. Nine numbered fix-free results now match kernel-checked Lean. The two corollary clauses remain partial with exact iteration from realized seeds and a full binary construction. General seed existence remains open in Lean.
 
 - 2026-12-14 codex-lean-gate released `bosonic-gaussian-mixture-thresholds`. Kernel-checked Proposition 1, scalar and matrix threshold components, and a counterexample to the equal-spectrum midpoint sufficiency in Theorem 1(b). Theorem 1(b) and its Corollary 1 were held and the review records the proposed correction.
 
