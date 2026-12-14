@@ -25,7 +25,8 @@ noncomputable def edgeSource (G : Finset (U × V)) (hG : G.Nonempty) : ProbDist 
     simp only [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
     exact mul_div_cancel₀ 1 (by exact_mod_cast hG.card_ne_zero)
 
-private theorem graphChannel_power (G : Finset (U × V)) {n : ℕ}
+/-- A graph channel transmits its edge word deterministically. -/
+theorem graphChannel_power (G : Finset (U × V)) {n : ℕ}
     (x : Fin n → ↥G) (y : Fin n → U × V) :
     ((graphChannel G).power n).trans x y = if (fun i => (x i).val) = y then 1 else 0 := by
   change (∏ i, if (x i).val = y i then (1 : ℝ) else 0) = _
