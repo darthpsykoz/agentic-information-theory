@@ -4,6 +4,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.GaussianDegradatio
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.LessNoisy
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLikelihood
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashCircular
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -135,7 +136,9 @@ run_cmd do
       ``flashGaussianLogIntegrals_uniform, ``circularNoise_map_parts,
       ``binaryCircularKernel_map_parts, ``flashGaussian_circularInformation_eq_real,
       ``flashCircularJoint_fst, ``flashCircularJoint_eq_map,
-      ``flashCircularInformation_ne_top, ``flashCircularInformation_bound] do
+      ``flashCircularInformation_ne_top, ``flashCircularInformation_bound,
+      ``normalizedFlash_tendsto, ``integral_normalizedFlash_tendsto,
+      ``flashCircularJoint_input_power, ``flashInputPower_tendsto] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
