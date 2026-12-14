@@ -18,6 +18,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for sparse-regression-adaptive-threshold | `paper/sparse-regression-adaptive-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseRegressionAdaptiveThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for two-intersection-rectangle-samplers | `paper/two-intersection-rectangle-samplers/REVIEW.md`, `lean/InfoTheory/PaperProofs/TwoIntersectionRectangleSamplers*` | 2026-12-14 |
+| claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
