@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.Geometry
 import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.AverageTV
+import InfoTheory.PaperProofs.CovertCommunicationSecondOrderSupport.ReferenceKL
 import InfoTheory.Bridge.Mathlib
 
 /-! Projection geometry and average-error coding for finite warden channels. -/
@@ -95,21 +96,6 @@ private theorem activeDirection_nonredundant (Q₀ : ProbDist Z) (Q : I → Prob
     one_mul, sub_eq_zero] at hc
   simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hc.resolve_right hs.ne'
 
-/-- KL divergence in the manuscript's natural-log units. -/
-noncomputable def klNats (P P₀ : ProbDist Y) : ℝ :=
-  Real.log 2 * InfoTheory.klDivergence P P₀
-
-theorem klNats_eq_sum (P P₀ : ProbDist Y) :
-    klNats P P₀ = ∑ y, if P.pmf y ≤ 0 then 0 else P.pmf y * Real.log (P.pmf y / P₀.pmf y) := by
-  unfold klNats InfoTheory.klDivergence
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro y _
-  split_ifs
-  · simp
-  · unfold InfoTheory.log2
-    field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
-
 /-- Proposition 1, projection geometry and the optimal composition face for the
 actual finite channel rows, with KL divergences in nats. -/
 theorem channelProjectionGeometry (P₀ : ProbDist Y) (P : I → ProbDist Y)
@@ -176,7 +162,8 @@ run_cmd do
       ``averageErrorTV_linearRate_of_distinct_rows, ``avgError_of_equal_rows,
       ``message_bound_of_equal_rows, ``averageCovertSizes_bddAbove,
       ``averageErrorTV_max_linearRate_of_distinct_rows, ``averageCovertMax_of_equal_rows,
-      ``averageErrorTV_linearRate, ``averageError_message_bound_zero_divergence] do
+      ``averageErrorTV_linearRate, ``averageError_message_bound_zero_divergence,
+      ``referenceKL_finite, ``referenceKL_uniform] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
