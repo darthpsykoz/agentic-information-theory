@@ -1,4 +1,6 @@
+import InfoTheory.Solutions.GaussianErasureChannelDispersionSupport.GaussianMoments
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Probability.Moments.Variance
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Distributions.Bernoulli
@@ -176,18 +178,22 @@ noncomputable def gecNoiseLogDensity (P : ℝ≥0) (x : ℝ) (u : Bool × ℝ) :
   let h : ℝ := if u.1 then 1 else 0
   fadingLogDensity P x h (h*x+u.2)
 
+private theorem measurable_eval_bool_poly (q : Bool → ℝ[X]) :
+    Measurable (fun u : Bool × ℝ => (q u.1).eval u.2) := by
+  have h : (fun u : Bool × ℝ => (q u.1).eval u.2) =
+      fun u => if u.1 = true then (q true).eval u.2 else (q false).eval u.2 := by
+    funext u
+    cases hu : u.1 <;> simp [hu]
+  rw [h]
+  exact Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
+    ((q true).continuous.measurable.comp measurable_snd)
+    ((q false).continuous.measurable.comp measurable_snd)
+
+
 private theorem integral_bernoulli_gauss_poly (p : unitInterval) (q : Bool → ℝ[X]) :
     (∫ u, (q u.1).eval u.2 ∂gecStateNoise p) =
       (p : ℝ) * normalPolyIntegral (q true) + (1-p : ℝ) * normalPolyIntegral (q false) := by
-  have hm : Measurable (fun u : Bool × ℝ => (q u.1).eval u.2) := by
-    have h : (fun u : Bool × ℝ => (q u.1).eval u.2) =
-        fun u => if u.1 = true then (q true).eval u.2 else (q false).eval u.2 := by
-      funext u
-      cases hu : u.1 <;> simp [hu]
-    rw [h]
-    exact Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
-      ((q true).continuous.measurable.comp measurable_snd)
-      ((q false).continuous.measurable.comp measurable_snd)
+  have hm := measurable_eval_bool_poly q
   have hi : Integrable (fun u : Bool × ℝ => (q u.1).eval u.2) (gecStateNoise p) :=
     (integrable_prod_iff (μ := bernoulliMeasure true false p)
       (ν := gaussianReal 0 1) hm.aestronglyMeasurable).mpr
@@ -218,6 +224,41 @@ private theorem normalPolyIntegral_quadraticCube (a b m : ℝ) :
   simp only [map_add, map_smul, normalPolyIntegral_C, hB₁, hB₂, hB₃, smul_eq_mul,
     mul_zero, add_zero]
 
+private noncomputable def gecNoisePolynomial (P : ℝ≥0) (x : ℝ) (active : Bool) : ℝ[X] :=
+  let m := fadingConditionalMean P x 1
+  let s := (fadingVariance P 1 : ℝ)
+  let a := x/s
+  let b := -(P : ℝ)/(2*s)
+  let B := centeredQuadratic a b
+  if active then C m + B else 0
+
+private theorem gecNoiseLogDensity_eq_polynomial (P : ℝ≥0) (x : ℝ) :
+    gecNoiseLogDensity P x = fun u => (gecNoisePolynomial P x u.1).eval u.2 := by
+  let m := fadingConditionalMean P x 1
+  let s := (fadingVariance P 1 : ℝ)
+  let a := x/s
+  let b := -(P : ℝ)/(2*s)
+  let B := centeredQuadratic a b
+  let L := gecNoiseLogDensity P x
+  have hon (z : ℝ) : L (true,z) = m + B.eval z := by
+    change fadingLogDensity P x 1 (1*x+z) = _
+    rw [fadingLogDensity_noise_decomposition]
+    simp only [m, B, centeredQuadratic, eval_add, eval_smul, eval_sub, eval_pow, eval_X, eval_one]
+    unfold fadingNoiseResidual a b s
+    simp only [one_mul, one_pow, mul_one, smul_eq_mul]
+    ring
+  have hoff (z : ℝ) : L (false,z) = 0 := by
+    change fadingLogDensity P x 0 (0*x+z) = _
+    simp [fadingLogDensity, fadingVariance]
+  let q (active : Bool) : ℝ[X] := if active then C m+B else 0
+  have hL : L = fun u => (q u.1).eval u.2 := by
+    funext u
+    rcases u with ⟨u, z⟩
+    cases u
+    · simp [q, hoff]
+    · simp [q, hon]
+  exact hL
+
 /-- Exact third central moment of the actual Gaussian-erasure likelihood.
 The standard normal residual moments are evaluated explicitly. -/
 theorem gec_actual_thirdCentralMoment (P : ℝ≥0) (p : unitInterval) (x : ℝ) :
@@ -239,23 +280,8 @@ theorem gec_actual_thirdCentralMoment (P : ℝ≥0) (p : unitInterval) (x : ℝ)
   let B := centeredQuadratic a b
   let L := gecNoiseLogDensity P x
   let μ := gecStateNoise p
-  have hon (z : ℝ) : L (true,z) = m + B.eval z := by
-    change fadingLogDensity P x 1 (1*x+z) = _
-    rw [fadingLogDensity_noise_decomposition]
-    simp only [m, B, centeredQuadratic, eval_add, eval_smul, eval_sub, eval_pow, eval_X, eval_one]
-    unfold fadingNoiseResidual a b s
-    simp only [one_mul, one_pow, mul_one, smul_eq_mul]
-    ring
-  have hoff (z : ℝ) : L (false,z) = 0 := by
-    change fadingLogDensity P x 0 (0*x+z) = _
-    simp [fadingLogDensity, fadingVariance]
   let q (active : Bool) : ℝ[X] := if active then C m+B else 0
-  have hL : L = fun u => (q u.1).eval u.2 := by
-    funext u
-    rcases u with ⟨u, z⟩
-    cases u
-    · simp [q, hoff]
-    · simp [q, hon]
+  have hL : L = fun u => (q u.1).eval u.2 := gecNoiseLogDensity_eq_polynomial P x
   have hm : (∫ u, L u ∂μ) = (p : ℝ)*m := by
     rw [hL, integral_bernoulli_gauss_poly]
     have h1 := (standardGaussian_centeredQuadratic_moments a b).1
@@ -352,13 +378,178 @@ theorem gecCumulantPolynomial_degree (P : ℝ≥0) {p : ℝ} (hp₀ : 0 < p) (hp
       show k ≠ 0 by omega, show 2 ≠ k by omega, show 4 ≠ k by omega, show 6 ≠ k by omega,
       ite_false, add_zero]
 
+/-- Dispersion integrand for the general activity probability, evaluated at a
+deterministic transmitted scalar. -/
+noncomputable def gecSingleUseVariance (P : ℝ≥0) (p x : ℝ) : ℝ :=
+  let s : ℝ := 1+P
+  p*(1-p)*(fadingConditionalMean P x 1)^2 + p*(x^2/s^2+P^2/(2*s^2))
+
+theorem gec_actual_variance (P : ℝ≥0) (p : unitInterval) (x : ℝ) :
+    variance (gecNoiseLogDensity P x) (gecStateNoise p) = gecSingleUseVariance P p x := by
+  let μ := gecStateNoise p
+  let L := gecNoiseLogDensity P x
+  let m := fadingConditionalMean P x 1
+  let s := (fadingVariance P 1 : ℝ)
+  let a := x/s
+  let b := -(P : ℝ)/(2*s)
+  let B := centeredQuadratic a b
+  let q := gecNoisePolynomial P x
+  have hL : L = fun u => (q u.1).eval u.2 := gecNoiseLogDensity_eq_polynomial P x
+  have hmeas : Measurable L := hL ▸ measurable_eval_bool_poly q
+  change variance L μ = _
+  rw [variance_eq_integral hmeas.aemeasurable, (gec_actual_thirdCentralMoment P p x).1]
+  have hc : (fun u => (L u - (p : ℝ)*m)^2) =
+      fun u => ((q u.1 - C ((p : ℝ)*m))^2).eval u.2 := by
+    simp only [hL, eval_pow, eval_sub, eval_C]
+  rw [hc, integral_bernoulli_gauss_poly p (fun active => (q active - C ((p : ℝ)*m))^2)]
+  have hqT : q true = C m+B := rfl
+  have hqF : q false = 0 := rfl
+  rw [hqT, hqF, zero_sub]
+  have hB (n : ℕ) :
+      normalPolyIntegral (B^n) = ∫ z, (a*z+b*(z^2-1))^n ∂gaussianReal 0 1 := by
+    simp [B, centeredQuadratic, normalPolyIntegral]
+  obtain ⟨h1, h2, _⟩ := standardGaussian_centeredQuadratic_moments a b
+  have hB₁ : normalPolyIntegral B = 0 := by simpa using (hB 1).trans (by simpa using h1)
+  have hB₂ := (hB 2).trans h2
+  let d : ℝ := (1-p)*m
+  have hactive : C m+B-C ((p : ℝ)*m) = C d+B := by simp only [d, map_sub, map_mul, map_one]; ring
+  rw [hactive, show (C d+B)^2 = C (d^2)+(2*d) • B+B^2 by
+    simp only [smul_eq_C_mul, map_mul, map_pow, map_ofNat]
+    ring]
+  rw [← map_neg, ← map_pow]
+  simp only [map_add, map_smul, normalPolyIntegral_C, hB₁, hB₂, smul_eq_mul, mul_zero, add_zero]
+  unfold gecSingleUseVariance a b d s m
+  rw [fadingVariance_one]
+  have hP : (0 : ℝ) ≤ P := P.property
+  field_simp
+  ring
+
+/-- Exact Gaussian-input average and shell value of the single-use variance,
+including the strict gap at all positive powers and interior activity
+probabilities. -/
+theorem gec_variance_average_and_gap (P : ℝ≥0) (p : unitInterval)
+    (hP : 0 < P) (hp₀ : (0 : ℝ) < p) (hp₁ : (p : ℝ) < 1) :
+    let s : ℝ := 1+P
+    let v := gecSingleUseVariance P p
+    let A := ∫ x, v x ∂gaussianReal 0 P
+    A = (p : ℝ)*(1-p)/4*(Real.log s)^2 + p*P/s - (p : ℝ)^2*P^2/(2*s^2) ∧
+    v (Real.sqrt P) = (p : ℝ)*(1-p)/4*(Real.log s)^2 + p*P*(P+2)/(2*s^2) ∧
+    A = v (Real.sqrt P) + (p : ℝ)*(1-p)*P^2/(2*s^2) ∧ v (Real.sqrt P) < A := by
+  dsimp only
+  let s : ℝ := 1+P
+  let c := Real.log s / 2
+  let k := (2*s)⁻¹
+  let m := c - k*P
+  let a := (p : ℝ)*(1-p)
+  let b := (p : ℝ)/(s^2)
+  let d := (p : ℝ)*P^2/(2*s^2)
+  have hP' : (0 : ℝ) < P := by exact_mod_cast hP
+  have hs : 0 < s := by dsimp [s]; positivity
+  have hmean (x : ℝ) : fadingConditionalMean P x 1 = m+k*x^2 := by
+    simp only [fadingConditionalMean, fadingVariance_one, one_pow, one_mul]
+    dsimp only [s, m, c, k]
+    ring
+  have hvar (x : ℝ) : gecSingleUseVariance P p x =
+      (a*m^2+d) + (2*a*m*k+b)*x^2 + (a*k^2)*x^4 := by
+    rw [gecSingleUseVariance, hmean]
+    dsimp only [s, a, b, d]
+    ring
+  have hI₂ : Integrable (fun x : ℝ => x^2) (gaussianReal 0 P) :=
+    integrable_pow_of_mem_interior_integrableExpSet (by simp) 2
+  have hI₄ : Integrable (fun x : ℝ => x^4) (gaussianReal 0 P) :=
+    integrable_pow_of_mem_interior_integrableExpSet (by simp) 4
+  have hA : (∫ x, gecSingleUseVariance P p x ∂gaussianReal 0 P) =
+      (a*m^2+d)+(2*a*m*k+b)*P+(a*k^2)*(3*P^2) := by
+    simp_rw [hvar]
+    calc
+      _ = (∫ x, (a*m^2+d)+(2*a*m*k+b)*x^2 ∂gaussianReal 0 P) +
+          ∫ x, (a*k^2)*x^4 ∂gaussianReal 0 P :=
+        integral_add ((integrable_const _).add (hI₂.const_mul _)) (hI₄.const_mul _)
+      _ = (∫ _ : ℝ, (a*m^2+d) ∂gaussianReal 0 P) +
+          (∫ x, (2*a*m*k+b)*x^2 ∂gaussianReal 0 P) +
+          ∫ x, (a*k^2)*x^4 ∂gaussianReal 0 P := by
+        rw [show (∫ x, (a*m^2+d)+(2*a*m*k+b)*x^2 ∂gaussianReal 0 P) =
+            (∫ _ : ℝ, (a*m^2+d) ∂gaussianReal 0 P) +
+            ∫ x, (2*a*m*k+b)*x^2 ∂gaussianReal 0 P from
+          integral_add (integrable_const _) (hI₂.const_mul _)]
+      _ = _ := by
+        simp [integral_const_mul,
+          InfoTheory.Solutions.GaussianErasureChannelDispersion.centeredGaussian_secondMoment,
+          InfoTheory.Solutions.GaussianErasureChannelDispersion.centeredGaussian_fourthMoment]
+  have hshell : gecSingleUseVariance P p (Real.sqrt P) = a*c^2+b*P+d := by
+    rw [gecSingleUseVariance, hmean, Real.sq_sqrt hP'.le]
+    dsimp only [a, c, b, d, m, k, s]
+    ring
+  rw [hA, hshell]
+  have hgap : 0 < (p : ℝ)*(1-p)*P^2/(2*s^2) :=
+    div_pos (mul_pos (mul_pos hp₀ (sub_pos.mpr hp₁)) (sq_pos_of_pos hP')) (by positivity)
+  have hgapEq : (a*m^2+d)+(2*a*m*k+b)*P+(a*k^2)*(3*P^2) =
+      a*c^2+b*P+d+(p : ℝ)*(1-p)*P^2/(2*s^2) := by
+    dsimp only [a, b, c, d, m, k, s]
+    field_simp
+    ring
+  refine ⟨?_, ?_, hgapEq, hgapEq ▸ lt_add_of_pos_right _ hgap⟩
+  · rw [hgapEq]
+    dsimp only [a, b, c, d, s]
+    field_simp
+    ring
+  · dsimp only [a, b, c, d, s]
+    field_simp
+    ring
+
+/-- Conditional mean and variance of the actual coherent likelihood at an
+arbitrary scalar gain. These are the conditional terms used in Proposition 1. -/
+theorem fading_conditional_gaussian_moments (P : ℝ≥0) (x h : ℝ) :
+    let s := (fadingVariance P h : ℝ)
+    let L := fun z => fadingLogDensity P x h (h*x+z)
+    (∫ z, L z ∂gaussianReal 0 1) = fadingConditionalMean P x h ∧
+      variance L (gaussianReal 0 1) =
+        h^2*x^2/s^2 + 2*(P*h^2/(2*s))^2 := by
+  dsimp only
+  let s := (fadingVariance P h : ℝ)
+  let m := fadingConditionalMean P x h
+  let a := h*x/s
+  let b := -(P : ℝ)*h^2/(2*s)
+  let B := centeredQuadratic a b
+  let L := fun z => fadingLogDensity P x h (h*x+z)
+  have heq (z : ℝ) : L z = m + (a*z+b*(z^2-1)) := by
+    rw [show L z = fadingLogDensity P x h (h*x+z) from rfl, fadingLogDensity_noise_decomposition]
+    unfold fadingNoiseResidual a b s
+    ring
+  have hP : (fun z => L z) = fun z => (C m+B).eval z := by
+    funext z
+    simp only [heq, B, centeredQuadratic, eval_add, eval_C, eval_smul, eval_sub, eval_pow, eval_X,
+      eval_one, smul_eq_mul]
+  obtain ⟨h1, h2, _⟩ := standardGaussian_centeredQuadratic_moments a b
+  have hmean : ∫ z, L z ∂gaussianReal 0 1 = m := by
+    rw [show L = fun z => (C m+B).eval z from hP]
+    change normalPolyIntegral (C m+B) = m
+    rw [map_add, normalPolyIntegral_C]
+    have hB : normalPolyIntegral B = 0 := by
+      simpa [B, centeredQuadratic, normalPolyIntegral] using h1
+    simp [hB]
+  refine ⟨hmean, ?_⟩
+  have hmeas : Measurable L := by
+    rw [show L = fun z => (C m+B).eval z from hP]
+    exact (C m+B).continuous.measurable
+  rw [variance_eq_integral hmeas.aemeasurable, hmean]
+  have hcenter : (fun z => (L z-m)^2) = fun z => (a*z+b*(z^2-1))^2 := by
+    funext z
+    rw [heq]
+    ring
+  rw [hcenter, h2]
+  unfold a b s
+  ring
+
 open Lean in
 run_cmd do
   for result in #[``standardGaussian_moment_recurrence, ``standardGaussian_first_six,
       ``standardGaussian_centeredQuadratic_moments, ``fadingLogDensity_noise_decomposition,
       ``gec_actual_thirdCentralMoment, ``gecCumulantPolynomial, ``gec_actual_cumulant_eq_polynomial,
       ``gecCumulantPolynomial_even, ``gecCumulantPolynomial_coeff_six,
-      ``gecCumulantPolynomial_coeff_four_fair, ``gecCumulantPolynomial_degree] do
+      ``gecCumulantPolynomial_coeff_four_fair, ``gecCumulantPolynomial_degree,
+      ``gecSingleUseVariance, ``gec_actual_variance, ``gec_variance_average_and_gap,
+      ``fading_conditional_gaussian_moments] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

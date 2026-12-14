@@ -54,7 +54,8 @@ run_cmd do
       ``quinticProfile_eq_piecewise, ``quinticMinorant_bounds, ``quinticTail,
       ``fadingLogDensity_noise_decomposition, ``gec_actual_thirdCentralMoment,
       ``gec_actual_cumulant_eq_polynomial, ``gecCumulantPolynomial_even,
-      ``gecCumulantPolynomial_coeff_six, ``gecCumulantPolynomial_degree] do
+      ``gecCumulantPolynomial_coeff_six, ``gecCumulantPolynomial_degree,
+      ``gec_actual_variance, ``gec_variance_average_and_gap, ``fading_conditional_gaussian_moments] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun a => !#[``propext, ``Classical.choice, ``Quot.sound].contains a
     unless extra.isEmpty do
