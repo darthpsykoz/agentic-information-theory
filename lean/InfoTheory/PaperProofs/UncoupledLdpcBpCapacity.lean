@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsConverseReplacement
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsThreshold
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -486,6 +486,117 @@ theorem exists_exactRateUniversalDecodingSequence {R : ℝ} (hR : 0 < R) (hR₁ 
     (hcH.trans (le_max_right _ _)) hj₀ hm hK hN hKpow hKprod ⟨hθ.1, hθ.2.le⟩ ?_
   simpa only [hM, Nat.cast_add] using hStrict
 
+/-- The smallest node degree with positive mass in an edge-degree law. -/
+def DegreeLaw.HasMinimumDegree {I : Type v} [Fintype I] (law : DegreeLaw I) (d : ℕ) : Prop :=
+  (∀ i, law.weight i ≠ 0 → d ≤ law.shift i + 2) ∧
+    ∃ i, law.weight i ≠ 0 ∧ law.shift i + 2 = d
+
+/-- The check block starts at the prescribed positive-mass degree. -/
+theorem checkDegreeLaw_hasMinimumDegree {R : ℝ} (hR : 0 < R) {j₀ m : ℕ}
+    (hj₀ : 1 ≤ j₀) (hm : 0 < m) :
+    (checkDegreeLaw.{v} (j₀ := j₀) hR hm).HasMinimumDegree (j₀ + 1) := by
+  constructor
+  · intro i _
+    change j₀ + 1 ≤ j₀ + i.down.val - 1 + 2
+    omega
+  · refine ⟨ULift.up ⟨0, hm⟩, ?_, ?_⟩
+    · apply (ENNReal.ofReal_pos.mpr (div_pos ?_ ((Nat.cast_pos.mpr hm).trans_le
+        (checkNormalizer_ge hR j₀ m)))).ne'
+      unfold checkWeight
+      positivity
+    · change j₀ + 0 - 1 + 2 = j₀ + 1
+      omega
+
+/-- The mixed variable block starts at the prescribed positive-mass degree. -/
+theorem mixedVariableDegreeLaw_hasMinimumDegree {K N : ℕ} (hK : 1 ≤ K) (hN : 0 < N)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
+    (mixedVariableDegreeLaw.{v} K hN hθ).HasMinimumDegree (K + 1) := by
+  constructor
+  · intro i _
+    change K + 1 ≤ K + i.down.val - 1 + 2
+    omega
+  · refine ⟨ULift.up ⟨0, by omega⟩, ?_, ?_⟩
+    · change ENNReal.ofReal (mixedVariableWeight N θ 0) ≠ 0
+      apply (ENNReal.ofReal_pos.mpr ?_).ne'
+      unfold mixedVariableWeight
+      rw [ite_eq_left hN]
+      rcases hθ.2.eq_or_lt with h | h
+      · rw [h]
+        positivity
+      · exact add_pos_of_pos_of_nonneg
+          (div_pos (sub_pos.mpr h) (Nat.cast_pos.mpr hN)) (div_nonneg hθ.1 (by positivity))
+    · change K + 0 - 1 + 2 = K + 1
+      omega
+
+/-- The exact-rate universal sequence and threshold limit of Theorem 1(2).
+The index `m` is the number of check terms, so `M = j₀ + m - 1`. -/
+theorem exists_exactRateUniversalThresholdLimit {R : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    {j₀ K : ℕ} (hj₀ : 1 ≤ j₀) (hK : 2 ≤ K)
+    (hKpow : (2 : ℝ) ^ (1 - (K : ℝ) / 2) ≤ (1 - R) / 2)
+    (hKprod : 1 ≤ (K : ℝ) * firstEntropyCoefficient * ((1 - R) / 4)^2) :
+    ∃ (N : ℕ → ℕ) (θ : ℕ → ℝ) (L : ℕ → ℝ),
+      (∀ᶠ m in atTop, ∃ (hm : 0 < m) (hN : 0 < N m) (hθ : θ m ∈ Set.Icc (0 : ℝ) 1),
+        (∃! p : ℕ × ℝ, 1 ≤ p.1 ∧ p.2 ∈ Set.Ico (0 : ℝ) 1 ∧
+          mixedDesignRate R j₀ m K p.1 p.2 = R) ∧
+        θ m ∈ Set.Ico (0 : ℝ) 1 ∧
+        (mixedVariableDegreeLaw.{v} K hN hθ).HasMinimumDegree (K + 1) ∧
+        (checkDegreeLaw.{v} (j₀ := j₀) hR hm).HasMinimumDegree (j₀ + 1) ∧
+        1 - (checkDegreeLaw.{v} (j₀ := j₀) hR hm).polynomialIntegral /
+          (mixedVariableDegreeLaw.{v} K hN hθ).polynomialIntegral = R ∧
+        L m = universalEntropyThreshold (mixedVariableDegreeLaw.{v} K hN hθ)
+          (checkDegreeLaw.{v} (j₀ := j₀) hR hm)) ∧
+      Tendsto L atTop (𝓝 (1 - R)) := by
+  classical
+  obtain ⟨N, θ, hRate, hLower⟩ :=
+    exists_exactRateUniversalDecodingSequence.{v} hR hR₁ hj₀ hK hKpow hKprod
+  let L (m : ℕ) := if h : 0 < m ∧ 0 < N m ∧ θ m ∈ Set.Icc (0 : ℝ) 1 then
+      universalEntropyThreshold (mixedVariableDegreeLaw.{v} K h.2.1 h.2.2)
+        (checkDegreeLaw.{v} (j₀ := j₀) hR h.1)
+    else 0
+  have hL (m : ℕ) (hm : 0 < m) (hN : 0 < N m) (hθ : θ m ∈ Set.Icc (0 : ℝ) 1) :
+      L m = universalEntropyThreshold (mixedVariableDegreeLaw.{v} K hN hθ)
+        (checkDegreeLaw.{v} (j₀ := j₀) hR hm) := by
+    exact dif_pos ⟨hm, hN, hθ⟩
+  have hExact : ∀ᶠ m in atTop, ∃ (hm : 0 < m) (hN : 0 < N m)
+      (hθ : θ m ∈ Set.Icc (0 : ℝ) 1),
+      (∃! p : ℕ × ℝ, 1 ≤ p.1 ∧ p.2 ∈ Set.Ico (0 : ℝ) 1 ∧ mixedDesignRate R j₀ m K p.1 p.2 = R) ∧
+      θ m ∈ Set.Ico (0 : ℝ) 1 ∧
+      (mixedVariableDegreeLaw.{v} K hN hθ).HasMinimumDegree (K + 1) ∧
+      (checkDegreeLaw.{v} (j₀ := j₀) hR hm).HasMinimumDegree (j₀ + 1) ∧
+      1 - (checkDegreeLaw.{v} (j₀ := j₀) hR hm).polynomialIntegral /
+        (mixedVariableDegreeLaw.{v} K hN hθ).polynomialIntegral = R ∧
+      L m = universalEntropyThreshold (mixedVariableDegreeLaw.{v} K hN hθ)
+        (checkDegreeLaw.{v} (j₀ := j₀) hR hm) := by
+    filter_upwards [hRate, eventually_gt_atTop (0 : ℕ), eventually_exactRateMatch hR hR₁ hj₀ K]
+      with m hRatem hm hUnique
+    obtain ⟨hN, hθ, hRateM⟩ := hRatem
+    have hθ' : θ m ∈ Set.Icc (0 : ℝ) 1 := ⟨hθ.1, hθ.2.le⟩
+    refine ⟨hm, hN, hθ', hUnique, hθ, mixedVariableDegreeLaw_hasMinimumDegree (by omega) hN hθ',
+      checkDegreeLaw_hasMinimumDegree hR hj₀ hm, ?_, hL m hm hN hθ'⟩
+    rw [checkDegreeLaw_polynomialIntegral hR hj₀ hm,
+      mixedVariableDegreeLaw_polynomialIntegral (by omega) hN hθ']
+    exact hRateM
+  refine ⟨N, θ, L, hExact, tendsto_order.2 ⟨?_, ?_⟩⟩
+  · intro l hl
+    let s := (max 0 l + (1 - R)) / 2
+    have hmax : max 0 l < 1 - R := max_lt (sub_pos.mpr hR₁) hl
+    have hs : s < 1 - R := by dsimp [s]; linarith
+    have hsI : s ∈ Set.Icc (0 : ℝ) 1 := by
+      have hnon : 0 ≤ max (0 : ℝ) l := le_max_left _ _
+      exact ⟨by dsimp [s]; linarith, by linarith⟩
+    have hls : l < s := (le_max_right 0 l).trans_lt (by dsimp [s]; linarith)
+    filter_upwards [hLower s hs] with m hm
+    obtain ⟨hm, hN, hθ, hAll⟩ := hm
+    rw [hL m hm hN hθ]
+    exact hls.trans_le (le_universalEntropyThreshold hsI hAll)
+  · intro u hu
+    filter_upwards [hExact] with m hm
+    obtain ⟨hm, hN, hθ, _, _, _, _, hRateM, hLm⟩ := hm
+    rw [hLm]
+    have hcap := universalEntropyThreshold_le_capacity (mixedVariableDegreeLaw.{v} K hN hθ)
+      (checkDegreeLaw.{v} (j₀ := j₀) hR hm)
+    exact (hcap.trans_eq (by linarith only [hRateM])).trans_lt hu
+
 end BinaryObservation
 
 run_cmd do
@@ -542,7 +653,13 @@ run_cmd do
       ``BinaryObservation.tendsto_nodePerspectiveEntropy_of_decodes,
       ``BinaryObservation.nodePerspectiveEntropy_drop_le,
       ``BinaryObservation.entropy_mul_variableIntegral_le_checkIntegral_of_decodes,
-      ``BinaryObservation.entropy_le_capacity_of_decodes] do
+      ``BinaryObservation.entropy_le_capacity_of_decodes,
+      ``BinaryObservation.entropy_binarySymmetric, ``BinaryObservation.binarySymmetric_outputSymmetric,
+      ``BinaryObservation.universalEntropyThreshold_le_capacity,
+      ``BinaryObservation.checkDegreeLaw_hasMinimumDegree, ``BinaryObservation.mixedVariableDegreeLaw_hasMinimumDegree,
+      ``BinaryObservation.exists_exactRateUniversalThresholdLimit,
+      ``BinaryObservation.binarySymmetricThreshold_le_inverse,
+      ``BinaryObservation.le_binarySymmetricThreshold] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
