@@ -76,6 +76,16 @@ theorem jointRestrictionProbability_eq_mass {m r k : ℕ} (W : DMC Bool (Fin k))
   rw [← sum_mul, hcard]
   ring
 
+/-- The restricted law as a fiber cardinality times a finite product. -/
+theorem jointRestrictionProbability_eq_fiber_product {m r k : ℕ} (W : DMC Bool (Fin k))
+    (S : Set (Point m)) (f : Point m → ZMod 2) (y : Point m → Fin k) :
+    jointRestrictionProbability (r := r) W S f y =
+      (by classical exact
+        (Nat.card {c : reedMullerCode m r | ∀ x ∈ S, c.val x = f x} : ℝ) /
+          (Nat.card (reedMullerCode m r) : ℝ) *
+          ∏ x ∈ univ.filter (· ∈ S), W.trans (decide (f x = 1)) (y x)) :=
+  jointRestrictionProbability_eq_mass W S f y
+
 /-- The compatible joint atoms satisfy the conditional factorization
 in Lemma 1(3) on every intersection atom of positive probability. -/
 theorem jointRestriction_conditional_factorization {m r k : ℕ} (W : DMC Bool (Fin k))
@@ -93,7 +103,7 @@ theorem jointRestriction_conditional_factorization {m r k : ℕ} (W : DMC Bool (
 
 run_cmd do
   for result in #[``jointRestrictionProbability, ``jointRestrictionProbability_eq_mass,
-      ``jointRestriction_conditional_factorization] do
+      ``jointRestriction_conditional_factorization, ``jointRestrictionProbability_eq_fiber_product] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

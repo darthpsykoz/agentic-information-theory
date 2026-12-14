@@ -38,6 +38,8 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Two of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Section II basic sanity ($0 \le P_B \le 1$, nesting, $\dim \RM \le 2^m$, $1 \in \RM(m,0)$) | `InfoTheory.Known.Certificates.ReedMullerCapacityGeneralDmc` (`rmBlockError_nonneg`, `rmBlockError_le_one`, `reedMullerCode_mono`, `finrank_le`, `one_mem_rm_zero`, `finrank_rm_zero`) | `MATCH` |
@@ -45,7 +47,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 | Lemma 1(1) & eq. (10) of Lemma 1(2) (gluing involution, fiber cardinality, cross-multiplied joint-mass factorization $M_U M_V = M_{U\cup V} M_{U\cap V}$) | `InfoTheory.Solutions.ReedMullerCapacityGeneralDmcSupport.RestrictionGluing` (`reedMullerCode_glue`, `restrictionFiber_card_mul`, `jointRestrictionMass_mul`) | `MATCH` |
 | Lemma 1(2), marginalization to an arbitrary subset $S$ | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_mass` | `MATCH` |
 | Lemma 1(3), conditional factorization for compatible restriction atoms given a positive intersection atom | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestriction_conditional_factorization` | `MATCH` |
-| Lemma 1(3), full statement | The identification with the lower-dimensional Reed–Muller joint law and the conditional expectation projection identity $P_U P_V = P_{U\cap V}$ remain to be formalized. | `NONE` |
+| Lemma 1 (restriction gluing and commuting projections) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_lowerDimension` proves the exact lower-dimensional law for any linear coordinates on the subspace. `jointProjection_comp` proves $P_U P_V=P_{U\cap V}$ pointwise on positive joint atoms for every real observable. The preceding entries verify the gluing consequences, marginalization, and conditional factorization. | `MATCH` |
 | Lemma 2 (orthogonal subspace-lattice decomposition & hyperplane energy bound (14)) | Analytic (self-contained proof in Section III-B) | `NONE` |
 | Lemma 3 (elementary inductive product hypercontractivity $\|F\|_4^2 \le C^k \|F\|_2^2$) | Analytic (self-contained proof in Section III-C) | `NONE` |
 | Theorem 2 (hypercontractive small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$) | Analytic (self-contained proof in Section III-C) | `NONE` |
@@ -59,7 +61,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 | Corollary 1 (universal achievability of every $R < I_{\mathrm{unif}}(W)$) | Target formal statement in `lean/InfoTheory/Problems/ReedMullerCapacityGeneralDmc.lean` (analytic proof matches every quantifier & base-2 bit unit; Lean solution pending) | `NONE` |
 | Lemma 9 (Appendix A central binomial & Pascal rate-step bound) | Analytic (self-contained proof in Appendix A) | `NONE` |
 
-The restriction proofs sum the original uniform-codeword and memoryless-channel law over all ambient words and outputs before applying the existing gluing factorization. Commutativity of multiplication identifies the repository's binary-channel Bhattacharyya coefficient with $B(W)$. The bound includes likelihood ties and zero transition probabilities, and allows blocks of length zero or words at distance zero. These declarations use no cited hypotheses.
+The restriction proofs sum the original uniform-codeword and memoryless-channel law over all ambient words and outputs before applying the existing gluing factorization. Commutativity of multiplication identifies the repository's binary-channel Bhattacharyya coefficient with $B(W)$. The bound includes likelihood ties and zero transition probabilities, and allows blocks of length zero or words at distance zero. The cross-dimensional restriction map is surjective by linear extension, and its finite fibers all have the cardinality of its kernel. The joint conditional projection is the exact weighted average over its matching word-and-observation atoms. Its composition proof cancels positive denominators only after discarding incompatible and zero-mass summands. These declarations use no cited hypotheses.
 
 *Existing Lean modules independently unfolded and audited (read-only on 2026-12-12, Pass 2):*
 - `lean/InfoTheory/Solutions/ReedMullerCapacityGeneralDmcSupport/RestrictionGluing.lean`: verified line-by-line correspondence between `reedMullerCode_comp_linear`, `reedMullerCode_glue`, `restrictionFiber`, `restrictionFiber_card_mul`, `jointRestrictionMass`, and `jointRestrictionMass_mul` and Lemma 1(1) + eq. (10) of Lemma 1(2); confirmed the `run_cmd` guard checks only `[propext, Classical.choice, Quot.sound]`. Clarified in the table above that the marginalization clause $\Prob(Z|_S = (f|_S, y|_S)) = M_S(f, y)$ of Lemma 1(2) and all of Lemma 1(3) are not yet in `RestrictionGluing.lean`.
