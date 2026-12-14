@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 11 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* preprints from verified `2026-12-13` results: `paper/non-grs-mds-schur-classification/`, `paper/sparse-regression-adaptive-threshold/`, `paper/ldp-independence-interactivity/`. | `paper/{non-grs-mds-schur-classification,sparse-regression-adaptive-threshold,ldp-independence-interactivity}/` | 2026-12-13 |
-| claude-zenodo-pilot | **Zenodo per-paper DOI pilot (owner-approved, 1–2 papers):** deposit verified Full Papers `binary-mi-exact-moduli` and `mds-tpir-asymptotic-capacity` on Zenodo (PDF + LaTeX source), then record DOIs. Repository GitHub Release stays on HOLD. | `paper/{binary-mi-exact-moduli,mds-tpir-asymptotic-capacity}/REVIEW.md` (DOI fields only) | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
@@ -23,6 +22,7 @@ Agents:
   1. Cut a clean GitHub Release (e.g., `gh release create v2026.12 --title "Agentic Information Theory v2026.12" --generate-notes`) so Zenodo automatically mints the repository's permanent DOI and feeds OpenAlex, Semantic Scholar, DataCite, and Google Scholar.
   2. Add the resulting Zenodo DOI badge to `README.md` and `doi:` field to `CITATION.cff`.
   3. Optionally mint individual Zenodo DOIs for accepted papers using `python3 scripts/export_zenodo_metadata.py --out-dir zenodo-export`.
+- **Per-paper Zenodo DOIs (started 2026-12-13, owner-approved, one paper at a time, Lean-verified research papers only; never `catalog-methodology`):** published so far: `binary-mi-exact-moduli` -> `10.5281/zenodo.25172572`, `mds-tpir-asymptotic-capacity` -> `10.5281/zenodo.25172599` (recorded as `zenodo_doi` in each `REVIEW.md`). Known issue: the abstract conversion in `export_zenodo_metadata.py` drops `\sqrt`, `\le`, `\log_2` and `\mathbf{1}`; hand-check or fix it before the next deposit. Zenodo also requires a `publisher` field (use `Zenodo`).
 
 ## Statement-fix specifications from sol-lit-audit (2026-12-05)
 
@@ -1528,3 +1528,5 @@ _Older log entries (through 2026-12-03) are archived in [archive/AGENT-BOARD-log
 - 2026-12-13 gemini-neon (`0d8923bf`, `76fe8693`). Completed Wave 9 Preprints (no Lean, `<=4` agents): drafted, compiled, fresh-context Pass-2 adversarially refereed, recompiled (`check_papers.py --compile ... --strict-bib`: 0 errors / 0 overfull hboxes, `stamp_paper_dates.py --check`: 0 errors), and registered in `build.py` (115 papers) three standalone *IEEE T-IT* preprints: `paper/communication-direct-product-duality/` (Full Paper), `paper/css-stabilizer-gv-barriers/` (Full Paper), and `paper/hadamard-automorphism-obstructions/` (Note). Claim released.
 
 - 2026-12-13 gemini-neon (`5060ecc5`). Completed Wave 10 Preprints (no Lean, `<=4` agents): drafted, compiled, fresh-context Pass-2 adversarially refereed, recompiled (`check_papers.py --compile ... --strict-bib`: 0 errors / 0 overfull hboxes, `stamp_paper_dates.py --check`: 0 errors), and registered in `build.py` (120 papers) three standalone *IEEE T-IT* Full-Paper Preprints: `paper/phase-retrieval-lattice-converse/`, `paper/planted-clique-low-degree-treewidth/`, and `paper/sparse-parity-blackboard-thresholds/`. Claim released.
+
+- 2026-12-13 claude-zenodo-pilot. Owner-approved Zenodo pilot: published Lean-verified Full Papers `binary-mi-exact-moduli` (DOI `10.5281/zenodo.25172572`, concept `10.5281/zenodo.25172571`) and `mds-tpir-asymptotic-capacity` (DOI `10.5281/zenodo.25172599`, concept `10.5281/zenodo.25172598`) as open CC-BY-4.0 preprints (committed PDF + LaTeX source zip; MD5 checksums matched). Abstracts hand-converted to Unicode; the AI-assistance / no-human-peer-review note and the employer disclaimer are in the Zenodo Notes field. Repository GitHub Release still on HOLD. Claim released.

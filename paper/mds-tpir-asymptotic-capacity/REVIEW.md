@@ -2,6 +2,8 @@
 paper: mds-tpir-asymptotic-capacity
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25172599
+zenodo_concept_doi: 10.5281/zenodo.25172598
 paper_type: full-paper
 target_venue: "Full-Paper Preprint"
 category: network-coding
