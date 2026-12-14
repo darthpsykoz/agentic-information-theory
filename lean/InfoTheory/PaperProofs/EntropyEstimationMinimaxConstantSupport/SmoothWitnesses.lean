@@ -1,5 +1,8 @@
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
@@ -11,7 +14,7 @@ import Mathlib.Tactic
 /-! Mass scaling and radial shrinking of half-line Bessel witnesses. -/
 
 open Filter MeasureTheory Set
-open scoped ENNReal NNReal Topology
+open scoped ContDiff ENNReal FourierTransform InnerProductSpace NNReal SchwartzMap Topology
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
 
@@ -1155,6 +1158,261 @@ theorem planarWitnessCosineTaper_fourier_gap (σ : SignedMeasure ℂ) (κ : Meas
   have h₂ := (norm_sub_le ξ (ε • η)).trans (add_le_add hξ hshift)
   rw [hgap _ (by linarith), hgap _ (by linarith), zero_add, zero_div]
 
+private noncomputable def planarWitnessRawBump (z : ℂ) : ℝ :=
+  expNegInvGlue (1 - ‖z‖^2)
+
+private theorem planarWitnessRawBump_contDiff : ContDiff ℝ ∞ planarWitnessRawBump := by
+  unfold planarWitnessRawBump
+  apply expNegInvGlue.contDiff.comp
+  simp_rw [Complex.sq_norm, Complex.normSq_apply]
+  have hre : ContDiff ℝ ∞ (fun z : ℂ => z.re) := Complex.reCLM.contDiff
+  have him : ContDiff ℝ ∞ (fun z : ℂ => z.im) := Complex.imCLM.contDiff
+  fun_prop
+
+private theorem planarWitnessRawBump_zero {z : ℂ} (hz : 1 ≤ ‖z‖) : planarWitnessRawBump z = 0 :=
+  expNegInvGlue.zero_of_nonpos (by nlinarith [sq_nonneg (‖z‖-1)])
+
+private theorem planarWitnessRawBump_hasCompactSupport : HasCompactSupport planarWitnessRawBump := by
+  apply isCompact_closedBall (0 : ℂ) 1 |>.of_isClosed_subset isClosed_closure
+  apply closure_minimal _ Metric.isClosed_closedBall
+  intro z hz
+  rw [Metric.mem_closedBall, dist_zero_right]
+  exact le_of_not_gt fun h => hz (planarWitnessRawBump_zero h.le)
+
+private theorem planarWitnessRawBump_integral_pos :
+    0 < ∫ z : ℂ, planarWitnessRawBump z := by
+  apply integral_pos_of_integrable_nonneg_ne_zero (x := (0 : ℂ))
+    planarWitnessRawBump_contDiff.continuous
+    (planarWitnessRawBump_contDiff.continuous.integrable_of_hasCompactSupport
+      planarWitnessRawBump_hasCompactSupport)
+    (fun _ => expNegInvGlue.nonneg _) _
+  exact (show 0 < planarWitnessRawBump 0 from by
+    simpa only [planarWitnessRawBump, norm_zero, zero_pow (by norm_num : 2 ≠ 0), sub_zero] using
+      expNegInvGlue.pos_of_pos (show (0 : ℝ) < 1 from zero_lt_one)).ne'
+
+/-- The normalized nonnegative smooth radial frequency bump on the unit disk. -/
+noncomputable def planarWitnessFrequencyBump (z : ℂ) : ℝ :=
+  planarWitnessRawBump z / ∫ w : ℂ, planarWitnessRawBump w
+
+theorem planarWitnessFrequencyBump_nonneg (z : ℂ) : 0 ≤ planarWitnessFrequencyBump z :=
+  div_nonneg (expNegInvGlue.nonneg _) planarWitnessRawBump_integral_pos.le
+
+theorem planarWitnessFrequencyBump_contDiff : ContDiff ℝ ∞ planarWitnessFrequencyBump :=
+  planarWitnessRawBump_contDiff.div_const _
+
+theorem planarWitnessFrequencyBump_hasCompactSupport : HasCompactSupport planarWitnessFrequencyBump := by
+  change HasCompactSupport ((fun x : ℝ => x / ∫ z : ℂ, planarWitnessRawBump z) ∘ planarWitnessRawBump)
+  exact planarWitnessRawBump_hasCompactSupport.comp_left (zero_div _)
+
+theorem planarWitnessFrequencyBump_integral : (∫ z : ℂ, planarWitnessFrequencyBump z) = 1 := by
+  simp only [planarWitnessFrequencyBump, integral_div, div_self planarWitnessRawBump_integral_pos.ne']
+
+/-- The radial frequency probability measure used to taper the witness. -/
+noncomputable def planarWitnessFrequencyMeasure : Measure ℂ :=
+  volume.withDensity (fun z => ENNReal.ofReal (planarWitnessFrequencyBump z))
+
+instance : IsProbabilityMeasure planarWitnessFrequencyMeasure where
+  measure_univ := by
+    have hf : Integrable planarWitnessFrequencyBump (volume : Measure ℂ) :=
+      planarWitnessFrequencyBump_contDiff.continuous.integrable_of_hasCompactSupport
+        planarWitnessFrequencyBump_hasCompactSupport
+    rw [planarWitnessFrequencyMeasure, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+      ← ofReal_integral_eq_lintegral_ofReal hf (Filter.Eventually.of_forall planarWitnessFrequencyBump_nonneg),
+      planarWitnessFrequencyBump_integral, ENNReal.ofReal_one]
+
+/-- The frequency measure of the smooth bump is supported by the closed
+unit disk. -/
+theorem planarWitnessFrequencyMeasure_ae_unit :
+    ∀ᵐ z ∂planarWitnessFrequencyMeasure, ‖z‖ ≤ 1 := by
+  have hm : Measurable (fun z => ENNReal.ofReal (planarWitnessFrequencyBump z)) :=
+    planarWitnessFrequencyBump_contDiff.continuous.measurable.ennreal_ofReal
+  rw [planarWitnessFrequencyMeasure, ae_withDensity_iff hm]
+  exact Filter.Eventually.of_forall fun z hz => le_of_not_gt fun h => hz (by
+    rw [planarWitnessFrequencyBump, planarWitnessRawBump_zero h.le, zero_div, ENNReal.ofReal_zero])
+
+set_option maxHeartbeats 900000 in
+private theorem planarWitnessCosineTaper_rapidDecay (χ : ℂ → ℝ)
+    (hχ : ContDiff ℝ ∞ χ) (hs : HasCompactSupport χ) (hn : ∀ η, 0 ≤ χ η)
+    {ε : ℝ} (hε : 0 < ε) (m : ℕ) :
+    ∃ C : ℝ, ∀ z, ‖planarWitnessCosineTaper (volume.withDensity
+        (fun η => ENNReal.ofReal (χ η))) ε z‖ * ‖z‖^m ≤ C := by
+  have hgC : HasCompactSupport (fun η : ℂ => (χ η : ℂ)) := hs.comp_left Complex.ofReal_zero
+  have hgS : ContDiff ℝ ∞ (fun η : ℂ => (χ η : ℂ)) := Complex.ofRealCLM.contDiff.comp hχ
+  let g : 𝓢(ℂ,ℂ) := hgC.toSchwartzMap hgS
+  let s := ε / (2*Real.pi)
+  have hs₀ : 0 < s := div_pos hε (by positivity)
+  let C := (SchwartzMap.seminorm ℝ m 0) (𝓕 g)
+  have he (z : ℂ) : planarWitnessCosineTaper (volume.withDensity
+      (fun η => ENNReal.ofReal (χ η))) ε z = (𝓕 g (s • z)).re := by
+    unfold planarWitnessCosineTaper
+    rw [integral_withDensity_eq_integral_toReal_smul hχ.continuous.measurable.ennreal_ofReal
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    have hP (η : ℂ) : (Complex.exp ((↑(-2*Real.pi*⟪η,s • z⟫_ℝ))*Complex.I)) =
+        Complex.exp ((↑(-(ε*(star η*z).re)))*Complex.I) := by
+      have hInner : ⟪η,z⟫_ℝ = (star η*z).re := by
+        exact congrArg Complex.re (RCLike.inner_apply' η z)
+      have hscale : 2*Real.pi*s = ε := by unfold s; field_simp
+      apply congrArg (fun a : ℝ => Complex.exp ((a : ℂ)*Complex.I))
+      rw [real_inner_smul_right, hInner]
+      calc
+        _ = -(2*Real.pi*s) * (star η*z).re := by ring
+        _ = _ := by rw [hscale]; ring
+    change (∫ η, (ENNReal.ofReal (χ η)).toReal • Real.cos (ε*(star η*z).re)) =
+      ((𝓕 (g : ℂ → ℂ)) (s • z)).re
+    rw [Real.fourier_eq' (g : ℂ → ℂ) (s • z)]
+    simp_rw [hP]
+    let F (η : ℂ) := Complex.exp ((↑(-(ε*(star η*z).re)))*Complex.I) * g η
+    have hF : Integrable F volume := by
+      have hm : Continuous (fun η : ℂ => Complex.exp ((↑(-(ε*(star η*z).re)))*Complex.I)) := by fun_prop
+      have hg : Integrable (fun η : ℂ => g η) (volume : Measure ℂ) := g.integrable
+      refine hg.bdd_mul hm.aestronglyMeasurable (c := 1) ?_
+      exact Filter.Eventually.of_forall fun η => (Complex.norm_exp_ofReal_mul_I _).le
+    change (∫ η, (ENNReal.ofReal (χ η)).toReal • Real.cos (ε*(star η*z).re)) = RCLike.re (∫ η, F η)
+    rw [← integral_re hF]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun η => by
+      change (ENNReal.ofReal (χ η)).toReal * Real.cos (ε*(star η*z).re) = (F η).re
+      rw [ENNReal.toReal_ofReal (hn η)]
+      change χ η * Real.cos (ε*(star η*z).re) =
+        (Complex.exp ((↑(-(ε*(star η*z).re)))*Complex.I) * (χ η : ℂ)).re
+      rw [Complex.re_mul_ofReal, Complex.exp_ofReal_mul_I_re, Real.cos_neg, mul_comm]
+  refine ⟨C/s^m, fun z => ?_⟩
+  rw [he]
+  have H := SchwartzMap.norm_pow_mul_le_seminorm ℝ (𝓕 g) m (s • z)
+  rw [norm_smul, Real.norm_of_nonneg hs₀.le, mul_pow] at H
+  change s^m * ‖z‖^m * ‖(𝓕 g) (s • z)‖ ≤ C at H
+  apply (le_div_iff₀ (pow_pos hs₀ _)).mpr
+  calc
+    _ ≤ ‖(𝓕 g) (s • z)‖ * ‖z‖^m * s^m :=
+      mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (Complex.abs_re_le_norm _) (by positivity)) (by positivity)
+    _ = s^m * ‖z‖^m * ‖(𝓕 g) (s • z)‖ := by ring
+    _ ≤ _ := H
+
+/-- The explicit smooth frequency bump gives all moments for the tapered
+spatial witness at every positive scale. -/
+theorem planarWitnessFrequencyBump_taper_allMoments (σ : SignedMeasure ℂ)
+    {ε : ℝ} (hε : 0 < ε) (m : ℕ) :
+    Integrable (fun z => ‖z‖^m)
+      (planarWitnessTaper σ (planarWitnessCosineTaper planarWitnessFrequencyMeasure ε)).totalVariation :=
+  planarWitnessTaper_allMoments σ (planarWitnessCosineTaper_continuous planarWitnessFrequencyMeasure ε).measurable
+    (planarWitnessCosineTaper_norm planarWitnessFrequencyMeasure ε) (planarWitnessCosineTaper_rapidDecay _
+      planarWitnessFrequencyBump_contDiff planarWitnessFrequencyBump_hasCompactSupport
+      planarWitnessFrequencyBump_nonneg hε) m
+
+private theorem planarWitnessFourier_continuous (σ : SignedMeasure ℂ) :
+    Continuous (planarWitnessFourier σ) := by
+  let inst : IsFiniteMeasure σ.variation := by
+    rw [← SignedMeasure.totalVariation_eq_variation σ]
+    infer_instance
+  unfold planarWitnessFourier
+  apply VectorMeasure.continuous_of_dominated (bound := fun _ => 1)
+  · exact fun ξ => (radialWitnessFourierPhase_continuous ξ).aestronglyMeasurable
+  · exact fun _ => Filter.Eventually.of_forall fun _ => (radialWitnessFourierPhase_norm _ _).le
+  · exact integrable_const _
+  · exact Filter.Eventually.of_forall fun _ => by unfold radialWitnessFourierPhase; fun_prop
+
+private theorem planarWitnessFourier_shift_contDiff (σ : SignedMeasure ℂ)
+    {d : ℝ} (hd : d ≠ 0) :
+    ContDiff ℝ ∞ (fun ξ => ∫ η, planarWitnessFourier σ (ξ - d • η) ∂planarWitnessFrequencyMeasure) := by
+  let D := |(d ^ Module.finrank ℝ ℂ)⁻¹|
+  let g (η : ℂ) := D * planarWitnessFrequencyBump (d⁻¹ • η)
+  let F := planarWitnessFourier σ
+  let L := ContinuousLinearMap.lsmul ℝ ℝ (E := ℂ)
+  have hg : ContDiff ℝ ∞ g := contDiff_const.mul
+    (planarWitnessFrequencyBump_contDiff.comp (by fun_prop))
+  have hgs : HasCompactSupport g := by
+    have h := planarWitnessFrequencyBump_hasCompactSupport.comp_homeomorph
+      (Homeomorph.smulOfNeZero d⁻¹ (inv_ne_zero hd))
+    exact h.comp_left (g := fun x => D*x) (mul_zero _)
+  have hFloc : LocallyIntegrable F volume := (planarWitnessFourier_continuous σ).locallyIntegrable
+  have hsmooth := hgs.contDiff_convolution_left L hg hFloc
+  have he : (fun ξ => ∫ η, F (ξ-d • η) ∂planarWitnessFrequencyMeasure) =
+      MeasureTheory.convolution g F L volume := by
+    funext ξ
+    have hχ := planarWitnessFrequencyBump_contDiff.continuous.measurable
+    rw [planarWitnessFrequencyMeasure, integral_withDensity_eq_integral_toReal_smul hχ.ennreal_ofReal
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    simp only [ENNReal.toReal_ofReal (planarWitnessFrequencyBump_nonneg _)]
+    let G (η : ℂ) := planarWitnessFrequencyBump (d⁻¹ • η) • F (ξ-η)
+    have h := Measure.integral_comp_smul volume G d
+    have hv : (fun η => G (d • η)) = fun η => planarWitnessFrequencyBump η • F (ξ - d • η) := by
+      funext η
+      simp only [G, smul_smul, inv_mul_cancel₀ hd, one_smul]
+    rw [hv] at h
+    change (∫ η, planarWitnessFrequencyBump η • F (ξ - d • η)) = ∫ η, g η • F (ξ-η)
+    rw [h, ← integral_smul]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun η => by
+      change D • (planarWitnessFrequencyBump (d⁻¹ • η) • F (ξ-η)) = g η • F (ξ-η)
+      rw [smul_smul]
+  rw [he]
+  exact hsmooth
+
+/-- With the explicit smooth frequency bump, the tapered witness has a
+smooth planar Fourier transform. -/
+theorem planarWitnessFrequencyBump_taper_fourier_contDiff (σ : SignedMeasure ℂ)
+    {ε : ℝ} (hε : ε ≠ 0) :
+    ContDiff ℝ ∞ (planarWitnessFourier
+      (planarWitnessTaper σ (planarWitnessCosineTaper planarWitnessFrequencyMeasure ε))) := by
+  let F := planarWitnessFourier σ
+  let κ := planarWitnessFrequencyMeasure
+  have h₁ := planarWitnessFourier_shift_contDiff σ (neg_ne_zero.mpr hε)
+  have h₂ := planarWitnessFourier_shift_contDiff σ hε
+  have he : planarWitnessFourier
+      (planarWitnessTaper σ (planarWitnessCosineTaper κ ε)) =
+      fun ξ => ((∫ η, F (ξ-(-ε) • η) ∂κ) + ∫ η, F (ξ-ε • η) ∂κ) / 2 := by
+    funext ξ
+    rw [planarWitnessCosineTaper_fourier, integral_div]
+    simp only [neg_smul, sub_neg_eq_add]
+    have hF : Continuous F := planarWitnessFourier_continuous σ
+    have hb (x) : ‖F x‖ ≤ σ.totalVariation.real univ := by
+      have h (μ : Measure ℂ) : ‖∫ z, radialWitnessFourierPhase x z ∂μ‖ ≤ μ.real univ := by
+        refine (norm_integral_le_integral_norm _).trans_eq ?_
+        simp_rw [radialWitnessFourierPhase_norm]
+        simp
+      change ‖planarWitnessFourier σ x‖ ≤ _
+      rw [planarWitnessFourier_eq_jordan, SignedMeasure.totalVariation, measureReal_add_apply]
+      exact (norm_sub_le _ _).trans (add_le_add (h _) (h _))
+    have hi (s : ℝ) : Integrable (fun η : ℂ => F (ξ+s • η)) κ :=
+      (integrable_const (σ.totalVariation.real univ)).mono'
+        (hF.comp (by fun_prop)).aestronglyMeasurable (Filter.Eventually.of_forall fun _ => hb _)
+    have hminus : Integrable (fun η : ℂ => F (ξ-ε • η)) κ := by
+      simpa only [sub_eq_add_neg, neg_smul] using hi (-ε)
+    rw [integral_add (hi ε) hminus]
+  rw [he]
+  exact (h₁.add h₂).div_const 2
+
+/-- Scaling the taper to zero preserves each bounded continuous signed
+pairing in the limit. -/
+theorem planarWitnessCosineTaper_pairing_tendsto (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsProbabilityMeasure κ] {ε : ℕ → ℝ} (hε : Tendsto ε atTop (𝓝 0))
+    {f : ℂ → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ z, ‖f z‖ ≤ C) :
+    Tendsto (fun n => ∫ᵛ z, f z ∂<•planarWitnessTaper σ (planarWitnessCosineTaper κ (ε n)))
+      atTop (𝓝 (∫ᵛ z, f z ∂<•σ)) := by
+  let inst : IsFiniteMeasure σ.variation := by
+    rw [← SignedMeasure.totalVariation_eq_variation σ]
+    infer_instance
+  simp_rw [planarWitnessTaper_integral σ (planarWitnessCosineTaper_continuous κ _).measurable
+    (planarWitnessCosineTaper_norm κ _) hf.measurable hC]
+  apply VectorMeasure.tendsto_integral_of_dominated_convergence (fun _ => C)
+  · intro n
+    exact ((planarWitnessCosineTaper_continuous κ (ε n)).mul hf).aestronglyMeasurable
+  · exact integrable_const _
+  · exact fun n => Filter.Eventually.of_forall fun z => by
+      rw [norm_smul]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (planarWitnessCosineTaper_norm κ _ _)).trans (hC z)
+  · exact Filter.Eventually.of_forall fun z => by
+      have hc : Continuous (fun e : ℝ => planarWitnessCosineTaper κ e z) := by
+        apply continuous_of_dominated (bound := fun _ => 1)
+        · intro e
+          exact (show Continuous (fun η : ℂ => Real.cos (e*(star η*z).re)) by fun_prop).aestronglyMeasurable
+        · exact fun _ => Filter.Eventually.of_forall fun _ => Real.abs_cos_le_one _
+        · exact integrable_const _
+        · exact Filter.Eventually.of_forall fun _ => by fun_prop
+      simpa only [Function.comp_def, planarWitnessCosineTaper_atZero, one_smul] using
+        ((hc.tendsto 0).comp hε).smul (tendsto_const_nhds (x := f z))
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -1173,7 +1431,12 @@ run_cmd do
       ``planarWitnessConvolution_scaled_secondMoment_le, ``planarWitnessConvolution_scaled_pairing_tendsto,
       ``planarWitnessTaper, ``planarWitnessTaper_variation, ``planarWitnessTaper_variation_le,
       ``planarWitnessTaper_allMoments, ``planarWitnessTaper_integral,
-      ``planarWitnessCosineTaper, ``planarWitnessCosineTaper_fourier, ``planarWitnessCosineTaper_fourier_gap] do
+      ``planarWitnessCosineTaper, ``planarWitnessCosineTaper_fourier, ``planarWitnessCosineTaper_fourier_gap,
+      ``planarWitnessFrequencyBump, ``planarWitnessFrequencyBump_nonneg, ``planarWitnessFrequencyBump_contDiff,
+      ``planarWitnessFrequencyBump_hasCompactSupport, ``planarWitnessFrequencyBump_integral,
+      ``planarWitnessFrequencyMeasure, ``planarWitnessFrequencyMeasure_ae_unit,
+      ``planarWitnessFrequencyBump_taper_allMoments,
+      ``planarWitnessFrequencyBump_taper_fourier_contDiff, ``planarWitnessCosineTaper_pairing_tendsto] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
