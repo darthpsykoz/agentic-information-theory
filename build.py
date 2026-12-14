@@ -760,6 +760,7 @@ PAPER_PROBLEMS = {
     "mutual-f-information-subadditivity": ["mutual-f-information-subadditivity"],
     "ising-channel-capacity-bracket": ["ising-channel-capacity"],
     "trapdoor-capacity-certified-bracket": ["trapdoor-channel-capacity"],
+    "reverse-epi-log-concave-sharp-constant": ["reverse-epi-log-concave-constant"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],

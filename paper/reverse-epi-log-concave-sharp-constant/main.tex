@@ -1,0 +1,716 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Sharp Reverse Entropy Power Inequality for Log-Concave Random Variables on the Line},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Entropy power inequality, reverse entropy power inequality, log-concave distributions, differential entropy, Gini mean difference, collision entropy, Laplace distribution, sharp constants}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Ex}{\mathcal{E}}
+
+\title{The Sharp Reverse Entropy Power Inequality for Log-Concave Random Variables on the Line}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were checked by independent AI referee agents, and the polynomial step was certified in exact rational arithmetic; a Lean~4 formalization of the analytic arguments is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/reverse-epi-log-concave-sharp-constant.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Sharp Reverse Entropy Power Inequality on the Line}{Sharp Reverse Entropy Power Inequality on the Line}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The entropy power inequality bounds the entropy power of a sum of independent random variables from below by the sum of their entropy powers. For log-concave random variables a reverse inequality holds up to a multiplicative constant, but the optimal constant has remained unknown even on the real line, where the best available bound was $2\pi/e \approx 2.311$. We prove that for independent real random variables with arbitrary, possibly different, log-concave densities the entropy power of the sum is at most twice the sum of the entropy powers. The constant two is sharp, and equality holds exactly when the two variables are one-sided exponential variables of equal scale pointing in opposite directions, so that their sum is Laplace. Hence the entropy of the sum exceeds the larger entropy by at most $\log 2$. The proof has three ingredients: a new inequality bounding the Gini mean difference of a log-concave variable by its entropy scale, with equality only for one-sided exponentials and a quadratic stability term governed by the collision probability; an entropy bound tangent at the Laplace law; and identities expressing the Gini mean difference and collision probability of the sum through the survival functions of the symmetrized inputs, whose nondecreasing hazard rates couple them. A final polynomial inequality in two variables is certified in exact rational arithmetic. We also show that near-extremal pairs are close to the extremal pair, characterize equality in the known collision-entropy analogue, and show that the constant two fails for three or more summands.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Entropy power inequality, reverse entropy power inequality, log-concave distributions, differential entropy, Gini mean difference, collision entropy, Laplace distribution, sharp constants.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{F}{or} a real random variable $X$ with density $f$, let $h(X)=-\int f\log f$ denote its differential entropy (natural logarithms throughout) and
+\[
+N(X)=\frac{1}{2\pi e}\,e^{2h(X)}
+\]
+its entropy power. Shannon's entropy power inequality~\cite{Shannon48,Stam59} states that $N(X+Y)\ge N(X)+N(Y)$ for independent $X$ and $Y$, with equality exactly for Gaussian variables with proportional variances; see~\cite[Ch.~17]{CoverThomas06}. It is one of the basic tools of network information theory and of the information-theoretic approach to the central limit theorem.
+
+No reverse inequality holds in general: without structural assumptions on the summands, $N(X+Y)$ cannot be bounded by any multiple of $N(X)+N(Y)$~\cite{BobkovMadiman12,MadimanMelbourneXu17}. Log-concavity is the natural structural assumption. A density is \emph{log-concave} if it has the form $e^{-V}$ with $V$ convex. Bobkov and Madiman~\cite{BobkovMadiman12} proved that for log-concave random vectors in $\R^n$ there are volume-preserving linear maps $T_1,T_2$ such that $N(T_1X+T_2Y)\le C\,(N(X)+N(Y))$, where $N$ is now normalized per dimension and $C$ is a universal constant. This is the entropic form of Milman's reverse Brunn--Minkowski inequality. The constant obtained in this way is not explicit. In dimension one no alignment is possible, and the question becomes the determination of the single constant
+\begin{equation}\label{eq:C1}
+C_1^*=\sup\frac{N(X+Y)}{N(X)+N(Y)},
+\end{equation}
+where the supremum is over independent real random variables $X,Y$ with log-concave densities.
+
+\subsection{Prior results}
+
+The pair $X\sim\mathrm{Exp}(1)$, $Y\sim-\mathrm{Exp}(1)$ has a Laplace sum and gives $C_1^*\ge 2$. The best upper bound available so far follows from a theorem of Melbourne, Nayar and Roberto~\cite{MelbourneNayarRoberto25}: among log-concave variables of a given variance the exponential law has minimal entropy. Combined with the Gaussian maximum-entropy bound $N(X+Y)\le\operatorname{Var}(X+Y)$, this gives $N(X+Y)\le(2\pi/e)(N(X)+N(Y))$ for all uncorrelated log-concave $X,Y$~\cite[Cor.~2.3]{MelbourneNayarRoberto25}. Hence $2\le C_1^*\le 2\pi/e\approx 2.3115$. An earlier lower bound on entropy in terms of variance by Marsiglietti and Kostina~\cite{MarsigliettiKostina18} gave the constant $\pi e/2\approx4.27$ by the same route.
+
+For identically distributed log-concave summands, Cover and Zhang~\cite{CoverZhang94} showed that $h(X+Y)\le h(2X)$ under arbitrary dependence, so $N(X+Y)\le 4N(X)=2(N(X)+N(Y))$. This constant is attained by the dependent choice $Y=X$. For \emph{independent} identically distributed summands the sharp constant is still open; Fu and Li~\cite{FuLi25} conjecture that the exponential law is extremal, which would give $e^{2\gamma}/2\approx1.586$, where $\gamma$ is Euler's constant. Han, Zhan, Zhou and Zhu~\cite{HanZhanZhouZhu26} proved sharp Rogers--Shephard-type inequalities $h_p(aX-bX')\le h_p(X)+\log(a+b)$ for independent copies $X,X'$ of one log-concave law and Rényi orders $p\ge1$. For $p=1$ this gives the constant $2$ for pairs of the form $(aX,-bX')$, that is, for oppositely oriented dilates of a common law. For the collision entropy $h_2$, Li~\cite{Li18} showed that $v\mapsto e^{h_2(\langle v,X\rangle)}$ is a norm for every log-concave random vector $X$, which contains the additive inequality $e^{h_2(X+Y)}\le e^{h_2(X)}+e^{h_2(Y)}$; see also Melbourne and Tkocz~\cite{MelbourneTkocz21}. For Shannon entropy and two different laws the problem~\eqref{eq:C1} remained open. Table~\ref{tab:compare} summarizes these constants.
+
+\begin{table}[t]
+\caption{Best constants $C$ in $N(X+Y)\le C\,(N(X)+N(Y))$ for real log-concave $X,Y$}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class of pairs $(X,Y)$ & Constant & Sharp? & Source \\
+\midrule
+identically distributed, any dependence & $2$ & yes (at $Y=X$) & \cite{CoverZhang94} \\
+independent, identically distributed & $2$ (lower bound $1.586$) & open & \cite{CoverZhang94,FuLi25} \\
+$(aX,-bX')$, $X'$ an independent copy of $X$ & $2$ & yes & \cite{HanZhanZhouZhu26} (preprint) \\
+uncorrelated, arbitrary laws & $\pi e/2\approx 4.27$ & open & \cite{MarsigliettiKostina18} \\
+uncorrelated, arbitrary laws & $2\pi/e\approx 2.3115$ & open & \cite{MelbourneNayarRoberto25} \\
+independent, arbitrary laws (before this work) & $2\pi/e\approx 2.3115$ & open & \cite{MelbourneNayarRoberto25} \\
+independent, arbitrary laws (this work) & $2$ & yes, equality characterized & Theorem~\ref{thm:main} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main result}
+
+Throughout, $\Ex,\Ex'$ denote independent standard exponential random variables.
+
+\begin{theorem}[Sharp reverse entropy power inequality]\label{thm:main}
+Let $X$ and $Y$ be independent real random variables with log-concave densities. Then
+\begin{equation}\label{eq:main}
+N(X+Y)\le 2\,\bigl(N(X)+N(Y)\bigr).
+\end{equation}
+Equality holds if and only if there are $a\neq0$ and $b,c\in\R$ such that $(X,Y)$ has the same law as $(b+a\Ex,\ c-a\Ex')$. In particular $C_1^*=2$.
+\end{theorem}
+
+Thus the extremal pairs are exactly the pairs of one-sided exponentials with equal scales and opposite orientations, whose sum is a translated Laplace variable. Theorem~\ref{thm:main} yields the following two-law entropic Rogers--Shephard inequality on the line.
+
+\begin{corollary}\label{cor:max}
+For independent real log-concave $X$ and $Y$, $h(X+Y)\le\max\{h(X),h(Y)\}+\log 2$, with equality exactly in the cases of equality of Theorem~\ref{thm:main}.
+\end{corollary}
+
+\begin{IEEEproof}
+By~\eqref{eq:main}, $e^{2h(X+Y)}\le 2(e^{2h(X)}+e^{2h(Y)})\le 4e^{2\max\{h(X),h(Y)\}}$. Equality forces equality in~\eqref{eq:main} together with $h(X)=h(Y)$, and the extremal pairs of Theorem~\ref{thm:main} satisfy $h(X)=h(Y)$.
+\end{IEEEproof}
+
+For identically distributed summands Corollary~\ref{cor:max} is contained in the result of Cover and Zhang~\cite{CoverZhang94}. For $Y=-X'$, an independent reflected copy of $X$, it gives $h(X-X')\le h(X)+\log2$, the one-dimensional case of a conjecture of Madiman and Kontoyiannis recorded in~\cite{MadimanMelbourneXu17,MelbourneTkocz21}; this case is also covered by the recent multidimensional result of~\cite{HanZhanZhouZhu26}. For two different laws the stronger additive form $e^{h(X+Y)}\le e^{h(X)}+e^{h(Y)}$ asked for in~\cite{HanZhanZhouZhu26} remains open.
+
+\subsection{The obstruction and the new ingredients}
+
+The variance route of~\cite{MelbourneNayarRoberto25} cannot reach the constant $2$, because it compares the sum with a Gaussian law, while the extremal sum is a Laplace law. For the extremal pair, $\operatorname{Var}(X+Y)=2$ but $N(X+Y)=2e/\pi\approx1.73$, so the Gaussian maximum-entropy step alone loses a factor of about $1.16$. Any proof of the sharp constant must use functionals for which the Laplace law is extremal, and it must exploit independence, since the variance argument applies to all uncorrelated pairs.
+
+We use two such functionals: the Gini mean difference $G_X=\E|X-X'|$ and the collision functional $T_X=2\int f_X^2$, where $X'$ is an independent copy of $X$. Our approach rests on three ingredients.
+\begin{enumerate}
+\item \emph{A Gini--entropy inequality} (Theorem~\ref{thm:gini}). Every log-concave $X$ satisfies $G_X\le e^{h(X)-1}$, with equality exactly for one-sided exponentials. The inequality carries a quadratic stability term in the deficit $1-e^{h(X)-1}T_X$ of the collision functional. This is what converts entropy powers of the inputs into Gini means.
+\item \emph{A Laplace-tangent entropy bound} (Lemma~\ref{lem:entropy-bounds}). For every log-concave $Z$ and every admissible scale $L$, $h(Z)$ is bounded by an affine function of $G_Z$ and $T_Z$ that is exact for the Laplace law of scale $L$. The plain bound $h\le 2+\log(G/2)$, which is exact for the logistic law, is not sufficient.
+\item \emph{Survival-function identities for the sum} (Lemma~\ref{lem:sum-identities}). If $U$ and $V$ are the survival functions of $|X-X'|$ and $|Y-Y'|$, then $G_{X+Y}=G_X+G_Y-\int_0^\infty UV$ and $T_{X+Y}=\int_0^\infty U'V'$. Both functions are log-concave, so their hazard rates are nondecreasing, and the association inequality couples the two identities (Lemma~\ref{lem:hazard}).
+\end{enumerate}
+After these steps the problem reduces to an explicit inequality between two real parameters, the ratio of the two Gini means and the collision deficit of the larger input. We certify it with a Bernstein expansion in exact rational arithmetic.
+
+\subsection{Contributions}
+
+\begin{itemize}
+\item Theorem~\ref{thm:main}: the sharp constant $C_1^*=2$ for independent real log-concave summands with arbitrary different laws, together with the full characterization of equality. Previously the best constant was $2\pi/e$.
+\item Theorem~\ref{thm:gini}: the inequality $\E|X-X'|\le e^{h(X)-1}$ for log-concave $X$, with its equality case and a quadratic stability term. We are not aware of this inequality in the literature.
+\item Stability of the extremal pair: a qualitative $L^1$ stability theorem (Theorem~\ref{thm:stability}) and explicit rates for the Gini scale ratio and the Gini--entropy deficits of near-extremal pairs (Proposition~\ref{prop:quant}).
+\item Related inequalities (Section~\ref{sec:related}): the equality cases of the collision-entropy inequality of Li for two independent laws (Proposition~\ref{prop:renyi2}), and the failure of the constant $2$ for three or more summands (Proposition~\ref{prop:ksum}).
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} collects notation and basic facts about log-concave densities on the line. Section~\ref{sec:results} states the remaining main results and outlines the proof. Section~\ref{sec:gini} proves the Gini--entropy inequality, and Section~\ref{sec:proof-main} proves Theorem~\ref{thm:main}. Section~\ref{sec:stability} treats near-extremal pairs, and Section~\ref{sec:related} discusses collision entropy and sums of more than two variables. Section~\ref{sec:conclusion} lists open problems. The polynomial certificate, routine facts about log-concave densities, and the compactness argument are in the appendices.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+All random variables are real-valued. For a random variable $Z$ with log-concave density $f=f_Z$ we write
+\[
+s_Z=e^{h(Z)-1},\qquad G_Z=\E|Z-Z'|,\qquad T_Z=2\int_\R f^2,\qquad M_Z=\sup f,
+\]
+where $Z'$ is an independent copy of $Z$ and the supremum is over the interior of the support. We call $s_Z$ the \emph{entropy scale} of $Z$: a one-sided exponential variable of scale $a$ has $s=a$. The functional $T_Z$ is twice the density of $Z-Z'$ at the origin, and $T_Z=2e^{-h_2(Z)}$, where $h_2(Z)=-\log\int f^2$ is the collision (Rényi order-two) entropy. All four quantities are invariant under translation and reflection, and $s,G$ scale linearly while $T,M$ scale inversely. Since $N(Z)=e\,s_Z^2/(2\pi)$, the ratio in~\eqref{eq:C1} is
+\begin{equation}\label{eq:ratio}
+\rho(X,Y)=\frac{N(X+Y)}{N(X)+N(Y)}=\frac{s_{X+Y}^2}{s_X^2+s_Y^2},
+\end{equation}
+which is invariant under translating either variable, under a common dilation, and under a common reflection of both. Table~\ref{tab:values} lists the four functionals for some standard laws. For the exponential and Laplace laws we use the densities $a^{-1}e^{-x/a}\mathbf 1_{x\ge0}$ and $(2a)^{-1}e^{-|x|/a}$.
+
+\begin{table}[t]
+\caption{Entropy scale, Gini mean difference and collision functional of some log-concave laws}
+\label{tab:values}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Law & $s$ & $G$ & $T$ & $M$ & $G/s$ \\
+\midrule
+one-sided exponential, scale $a$ & $a$ & $a$ & $1/a$ & $1/a$ & $1$ \\
+Laplace, scale $a$ & $2a$ & $3a/2$ & $1/(2a)$ & $1/(2a)$ & $3/4$ \\
+uniform on $[0,1]$ & $1/e$ & $1/3$ & $2$ & $1$ & $e/3\approx0.906$ \\
+standard Gaussian & $\sqrt{2\pi/e}$ & $2/\sqrt\pi$ & $1/\sqrt\pi$ & $1/\sqrt{2\pi}$ & $\sqrt{2e}/\pi\approx0.742$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Quantile representation.} Let $F$ be the distribution function of $Z$, $Q=F^{-1}\colon(0,1)\to\R$ its quantile function, and
+\[
+p(u)=f(Q(u)),\qquad 0<u<1,
+\]
+the density-quantile function. The following facts are standard; for completeness we prove them in Appendix~\ref{app:basic}.
+
+\begin{lemma}\label{lem:basic}
+Let $Z$ have a log-concave density $f$.
+\begin{enumerate}
+\item[(i)] The support of $f$ is an interval, and $f$ is bounded and continuous on its interior. Moreover, $f$ has exponentially decaying tails: there is $\kappa>0$ with $\int e^{\kappa|x|}f(x)\dd x<\infty$. In particular $h(Z)$, $G_Z$ and all moments are finite.
+\item[(ii)] If $g$ is another log-concave density, then $f*g$ is log-concave (Prékopa~\cite{Prekopa73}). The tail functions $t\mapsto\int_t^\infty f$ and $t\mapsto\int_{-\infty}^t f$ are log-concave.
+\item[(iii)] $p$ is concave on $(0,1)$ and extends continuously to $[0,1]$, $\sup p=M_Z$, and
+\begin{equation}\label{eq:quantile}
+h(Z)=-\int_0^1\log p(u)\dd u,\qquad G_Z=2\int_0^1\frac{u(1-u)}{p(u)}\dd u,\qquad T_Z=2\int_0^1p(u)\dd u.
+\end{equation}
+\item[(iv)] $-\log M_Z\le h(Z)\le 1-\log M_Z$; equivalently $e^{-1}\le s_ZM_Z\le1$.
+\item[(v)] $s_ZT_Z\ge 2/e$.
+\end{enumerate}
+\end{lemma}
+
+We use repeatedly Chebyshev's association inequality (see~\cite{HardyLittlewoodPolya52}): if $\mu$ is a probability measure on an interval and $\phi,\psi$ are monotone in the same direction with $\phi,\psi,\phi\psi\in L^1(\mu)$, then $\int\phi\psi\dd\mu\ge\int\phi\dd\mu\int\psi\dd\mu$; if they are monotone in opposite directions the inequality reverses. (It follows by integrating $(\phi(t)-\phi(t'))(\psi(t)-\psi(t'))$ against $\mu\otimes\mu$.)
+
+%=====================================================================
+\section{Main Results and Proof Outline}\label{sec:results}
+
+\subsection{The Gini--entropy inequality}
+
+\begin{theorem}[Gini--entropy inequality]\label{thm:gini}
+Let $Z$ have a log-concave density and put $x_Z=(1-s_ZT_Z)_+$. Then $0\le x_Z\le 1-2/e$ and
+\begin{equation}\label{eq:gini}
+G_Z\le s_Z\Bigl(1-\frac{x_Z^2}{9}\Bigr).
+\end{equation}
+In particular $\E|Z-Z'|\le e^{h(Z)-1}$, with equality if and only if $Z=b+a\Ex$ for some $a\neq0$ and $b\in\R$.
+\end{theorem}
+
+The bound $x_Z\le 1-2/e$ is Lemma~\ref{lem:basic}(v). The first part of~\eqref{eq:gini} says that a log-concave variable cannot have a Gini mean difference larger than an exponential variable of the same entropy. The stability term says that if the collision functional of $Z$ is markedly smaller than that of the exponential of the same entropy ($T=1/s$), then the Gini mean difference is markedly smaller too. The constant $1/9$ is far from optimal (Remark~\ref{rem:gini-constant}); it suffices for Theorem~\ref{thm:main}.
+
+\begin{remark}\label{rem:gini-constant}
+Melbourne, Nayar and Roberto~\cite{MelbourneNayarRoberto25} proved the variance analogue $\sqrt{\operatorname{Var}(Z)}\le e^{h(Z)-1}$ for log-concave $Z$, also with the exponential law as extremizer. Neither inequality implies the other in an obvious way. In numerical experiments on many log-concave laws, the smallest value of $(1-G_Z/s_Z)/x_Z^2$ we found was about $1.34$, attained by the uniform law, compared with the constant $1/9$ in~\eqref{eq:gini}. This is a numerical observation only.
+\end{remark}
+
+\subsection{Near-extremal pairs}
+
+For a pair $(X,Y)$ write $\rho=\rho(X,Y)$ as in~\eqref{eq:ratio}.
+
+\begin{proposition}[Quantitative near-equality]\label{prop:quant}
+Let $X,Y$ be independent with log-concave densities, labeled so that $G_X\ge G_Y$, and suppose $\rho(X,Y)=2(1-\varepsilon)$ with $0\le\varepsilon\le10^{-4}$. Then
+\[
+\frac{G_X}{G_Y}-1\le 14\sqrt\varepsilon,\qquad 1-\frac{G_X}{s_X}\le 25\,\varepsilon,\qquad 1-\frac{G_Y}{s_Y}\le 3\,\varepsilon.
+\]
+\end{proposition}
+
+Thus a near-extremal pair has nearly equal Gini scales, and each input nearly attains equality in Theorem~\ref{thm:gini}. Remark~\ref{rem:rates} shows that the order $\sqrt\varepsilon$ of the first bound cannot be improved. Combined with the equality case of Theorem~\ref{thm:gini}, these parameter estimates lead to $L^1$ stability. We prove this in qualitative form by compactness.
+
+\begin{theorem}[Stability]\label{thm:stability}
+Let $(X_n,Y_n)$ be independent pairs with log-concave densities such that $\rho(X_n,Y_n)\to2$. Let $m_n,m_n'$ be medians of $X_n,Y_n$, let $g_n=\min\{G_{X_n},G_{Y_n}\}$, and set $\tilde X_n=(X_n-m_n)/g_n$ and $\tilde Y_n=(Y_n-m_n')/g_n$. Then
+\[
+\min_{\sigma\in\{-1,1\}}\Bigl(\bigl\|f_{\tilde X_n}-f_{\sigma(\Ex-\log2)}\bigr\|_1+\bigl\|f_{\tilde Y_n}-f_{-\sigma(\Ex-\log2)}\bigr\|_1\Bigr)\longrightarrow0.
+\]
+\end{theorem}
+
+Here $\Ex-\log2$ is the median-centered standard exponential variable.
+
+\subsection{Outline of the proof of Theorem~\ref{thm:main}}\label{sec:outline}
+
+By~\eqref{eq:ratio}, inequality~\eqref{eq:main} is equivalent to
+\begin{equation}\label{eq:target}
+h(X+Y)\le 1+\tfrac12\log\bigl(2(s_X^2+s_Y^2)\bigr).
+\end{equation}
+We normalize so that $G_X=r\ge1=G_Y$. Theorem~\ref{thm:gini} lets us replace the entropy scales on the right by the Gini means, $s_X\ge r$ and $s_Y\ge1$, and it keeps track of the gain $s_X>r$ when $X$ is far from exponential in the collision sense. It remains to bound $h(X+Y)$ from above.
+
+For the extremal pair the sum $S=X+Y$ is Laplace. The simplest bound $h(S)\le 2+\log(G_S/2)$ (Jensen's inequality applied to~\eqref{eq:quantile}) is exact only for the logistic law. Combined with the identity for $G_S$ and the crude estimate $\int UV\ge r/(1+r)$, it gives~\eqref{eq:main} with constant $2$ only when $r\ge 9/4$; at $r=1$ it gives the constant $9e^2/32\approx2.08$. For $r<9/4$ we use instead the Laplace-tangent bound
+\[
+h(S)\le\log(2L)+\tfrac12+\frac{G_S-L^2T_S}{2L},
+\]
+which is exact for the Laplace law of scale $L$. It requires controlling $G_S$ and $T_S$ jointly. Both are integrals of the survival functions $U,V$ of $|X-X'|$ and $|Y-Y'|$. Their hazard rates are nondecreasing, and their initial values are $T_X$ and $T_Y$. Averaging the hazard rates against $UV$ and using the association inequality bounds $\int UV+L^2T_S$ from below in terms of $T_X$ alone. If $T_X$ is close to $1/s_X$, this lower bound is close to its value for the extremal pair. If $T_X$ is much smaller, the collision deficit $x_X$ is large, and the stability term of Theorem~\ref{thm:gini} makes $s_X$ larger than $r$, which enlarges the right side of~\eqref{eq:target}. Balancing the two effects with $L=(r+2)/3$ leaves an inequality in the two parameters $r$ and $x_X$, which we certify. Every step is strict away from the extremal configuration, and this yields the characterization of equality.
+
+%=====================================================================
+\section{Proof of the Gini--Entropy Inequality}\label{sec:gini}
+
+\subsection{Reduction to nonincreasing densities}
+
+For a log-concave density $f$ with $M=\sup f$ and $0<v<M$, the superlevel set $I(v)=\{f>v\}$ is an interval of finite positive length $\lambda(v)$. The intervals are nested and $\int_0^M\lambda(v)\dd v=1$. The \emph{decreasing rearrangement} of $f$ is
+\[
+f^*(x)=\bigl|\{v\in(0,M):\lambda(v)>x\}\bigr|\quad(x\ge0),\qquad f^*(x)=0\quad(x<0),
+\]
+the nonincreasing function on $[0,\infty)$ whose superlevel set at height $v$ is $[0,\lambda(v))$.
+
+\begin{lemma}[Rearrangement]\label{lem:rearr}
+Let $f$ be a log-concave density and let $Z,Z^*$ have densities $f,f^*$.
+\begin{enumerate}
+\item[(a)] $f^*$ is a log-concave density, and $h(Z^*)=h(Z)$, $T_{Z^*}=T_Z$, $M_{Z^*}=M_Z$.
+\item[(b)] $G_{Z^*}\ge G_Z$.
+\item[(c)] If $G_{Z^*}=G_Z$ and $\lambda$ is strictly decreasing on $(0,M)$, then $f(x)=f^*(x-x_0)$ for almost every $x$, or $f(x)=f^*(x_0-x)$ for almost every $x$, for some $x_0\in\R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) By construction $f$ and $f^*$ have the same superlevel lengths, so they are equimeasurable, and the layer-cake formula gives $\int\Phi(f)=\int\Phi(f^*)$ for $\Phi(v)=-v\log v$ and $\Phi(v)=v^2$. For log-concavity, put $\varphi(\tau)=\lambda(Me^{-\tau})$ for $\tau>0$. If $f(y_0)>Me^{-\tau_0}$ and $f(y_1)>Me^{-\tau_1}$, then log-concavity gives $f((1-\theta)y_0+\theta y_1)>Me^{-(1-\theta)\tau_0-\theta\tau_1}$. Hence the Minkowski combination $(1-\theta)I(Me^{-\tau_0})+\theta I(Me^{-\tau_1})$ lies in $I(Me^{-(1-\theta)\tau_0-\theta\tau_1})$. Lengths of intervals add under Minkowski sums, so $\varphi$ is concave and nondecreasing. Therefore the set $C=\{(x,\tau):\tau>0,\ x<\varphi(\tau)\}$ is convex, and $f^*(x)=Me^{-\psi(x)}$ with $\psi(x)=\inf\{\tau:(x,\tau)\in C\}$, a convex function. Thus $f^*$ is log-concave.
+
+(b) The layer-cake formula $f=\int_0^M\mathbf 1_{I(v)}\dd v$ describes $Z$ as a mixture: choose a level $V$ with density $\lambda$ on $(0,M)$, then a point uniformly in $I(V)$. Hence $G_Z$ is the average, against $\lambda(v)\lambda(w)\dd v\dd w$, of the mean distance between independent uniform points of $I(v)$ and $I(w)$. For nested intervals of lengths $a\ge b$ whose centers are at distance $\delta\le(a-b)/2$, this mean distance is
+\begin{equation}\label{eq:nested}
+\frac a4+\frac{b^2/12+\delta^2}{a},
+\end{equation}
+because a point at distance $c\le a/2$ from the center of the longer interval has mean distance $a/4+c^2/a$ to a uniform point of it, and averaging $c^2$ over the shorter interval gives $\delta^2+b^2/12$. Expression~\eqref{eq:nested} is largest when $\delta=(a-b)/2$, that is, when the intervals share an endpoint. In the rearrangement all superlevel intervals share the left endpoint $0$, which proves (b).
+
+(c) Equality in (b) forces, for almost every pair $(v,w)$, the intervals $I(v)$ and $I(w)$ to share an endpoint. By Fubini's theorem there is a level $v_0$ such that $I(v)$ shares an endpoint with $I(v_0)$ for almost every $v$. Let $S_\ell$ and $S_r$ be the sets of $v\ne v_0$ for which $I(v)$ shares the left or the right endpoint of $I(v_0)$, respectively. Since $\lambda$ is strictly decreasing, no $I(v)$ with $v\ne v_0$ shares both endpoints with $I(v_0)$. If $v\in S_\ell$ and $w\in S_r$, then $I(v)$ and $I(w)$ share no endpoint: their left endpoints differ because $I(w)$ has the right endpoint of $I(v_0)$ but a different length, and similarly for the right endpoints. Hence one of $S_\ell,S_r$ is null. If $S_r$ is null, almost every $I(v)$ has the left endpoint $x_0$ of $I(v_0)$, and the layer-cake formula gives $f(x)=f^*(x-x_0)$ almost everywhere. If $S_\ell$ is null, the reflected statement holds.
+\end{IEEEproof}
+
+Since $h$ and $T$ are rearrangement invariant and $G$ can only increase, it suffices to prove~\eqref{eq:gini} for nonincreasing log-concave densities on $[0,\infty)$. By scaling we may also assume $s_Z=1$, that is, $h(Z)=1$. Then $x_Z=(1-T_Z)_+$.
+
+\subsection{The profile of a nonincreasing density}
+
+Let $Z$ have a nonincreasing log-concave density on $[0,\infty)$ with $h(Z)=1$, and let $p$ be its density-quantile function. Then $p$ is concave and nonincreasing. Define
+\[
+\ell(u)=\log\frac{1-u}{p(u)},\qquad 0<u<1,
+\]
+so that $\ell\equiv0$ exactly for the standard exponential law, whose density-quantile function is $1-u$.
+
+\begin{lemma}\label{lem:profile}
+The function $\ell$ is continuous and nonincreasing on $(0,1)$, and
+\begin{equation}\label{eq:ell-increments}
+\log\frac{1-u_2}{1-u_1}\le\ell(u_2)-\ell(u_1)\le0\qquad(0<u_1<u_2<1).
+\end{equation}
+Moreover $\int_0^1\ell=0$, $\ell(0+)\le1$, and
+\begin{equation}\label{eq:G-T-ell}
+G_Z=\int_0^1 2u\,e^{\ell(u)}\dd u,\qquad T_Z=\int_0^12(1-u)e^{-\ell(u)}\dd u.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Formula~\eqref{eq:G-T-ell} is~\eqref{eq:quantile} rewritten, and $\int\ell=\int_0^1\log(1-u)\dd u+h(Z)=-1+1=0$. The upper bound in~\eqref{eq:ell-increments} says that $p(u)/(1-u)$ is nondecreasing. This follows from concavity of $p$ on $[u_1,1]$ and $p(1)\ge0$:
+\[
+p(u_2)\ge\frac{1-u_2}{1-u_1}\,p(u_1)+\frac{u_2-u_1}{1-u_1}\,p(1)\ge\frac{1-u_2}{1-u_1}\,p(u_1).
+\]
+The lower bound in~\eqref{eq:ell-increments} is $p(u_2)\le p(u_1)$. Finally,~\eqref{eq:ell-increments} gives $\ell(u)\ge\ell(0+)+\log(1-u)$, and integrating over $(0,1)$ gives $0\ge\ell(0+)-1$.
+\end{IEEEproof}
+
+Assume from now on that $\ell\not\equiv0$. Since $\ell$ is continuous, nonincreasing and has mean zero, there is $q\in(0,1)$ with $\ell\ge0$ on $(0,q]$ and $\ell\le0$ on $[q,1)$. Write $\ell_\pm=\max\{\pm\ell,0\}$ and define
+\[
+A=\int_0^1\ell_+=\int_0^1\ell_-,\quad P=\int_0^12u\,\ell_+(u)\dd u,\quad J=qA-P,\quad D=-\int_0^12u\,\ell(u)\dd u.
+\]
+Then $A>0$.
+
+\begin{lemma}\label{lem:bookkeeping}
+We have $J\ge0$, $A\le\min\{q,1-q\}$, $x_Z\le D$, and
+\[
+0\le D\le\min\Bigl\{\tfrac12,\ (2-q)A+J\Bigr\}.
+\]
+\end{lemma}
+
+\begin{IEEEproof}
+$J=\int_0^q(q-2u)\ell(u)\dd u\ge0$ by the association inequality on $(0,q)$, since $q-2u$ and $\ell$ are both nonincreasing and $q-2u$ has mean zero there. Next, $\ell_+\le\ell(0+)\le1$ gives $A\le q$. For $u>q$, \eqref{eq:ell-increments} with $\ell(q)=0$ gives $\ell_-(u)\le\log\frac{1-q}{1-u}$, whose integral over $(q,1)$ equals $1-q$.
+
+Since $\int\ell=0$, $D=\int_0^1(1-2u)\ell(u)\dd u$, which is nonnegative by the association inequality. Using $e^{-\ell}\ge1-\ell$ in~\eqref{eq:G-T-ell},
+\[
+T_Z\ge\int_0^12(1-u)(1-\ell(u))\dd u=1+\int_0^12u\,\ell(u)\dd u=1-D,
+\]
+so $x_Z=(1-T_Z)_+\le D$. For $D\le\frac12$, write $D=\int_0^1(1-2u)(\ell(u)-\ell(\tfrac12))\dd u$. By~\eqref{eq:ell-increments}, $\ell(u)-\ell(\frac12)\le\log(2(1-u))$ for $u<\frac12$ and $\ell(u)-\ell(\frac12)\ge\log(2(1-u))$ for $u>\frac12$. In both cases $(1-2u)(\ell(u)-\ell(\frac12))\le(1-2u)\log(2(1-u))$, hence
+\[
+D\le\int_0^1(1-2u)\log(2(1-u))\dd u=\int_0^1(2w-1)\log w\dd w=\tfrac12.
+\]
+Finally $D=\int2u\ell_--P\le2A-P=(2-q)A+J$.
+\end{IEEEproof}
+
+\subsection{Gain and loss}
+
+By~\eqref{eq:G-T-ell} and $\int_0^12u\dd u=1$,
+\[
+1-G_Z=\underbrace{\int_0^12u\bigl(1-e^{-\ell_-(u)}\bigr)\dd u}_{\text{loss}}-\underbrace{\int_0^12u\bigl(e^{\ell_+(u)}-1\bigr)\dd u}_{\text{gain}}.
+\]
+The gain comes from ranks $u<q$, where $Z$ is spread more than the exponential, and the loss from ranks $u>q$. The two estimates below quantify that the loss dominates.
+
+\begin{lemma}\label{lem:gain-loss}
+$\mathrm{gain}\le qA+\frac{A^2}2-\frac J2$ and $\mathrm{loss}\ge\frac A2$. If $q\ge\frac14$, then also $\mathrm{loss}\ge A-\frac{A^2}{3}$.
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Gain.} For $t>0$ let $z(t)=|\{\ell>t\}|$; since $\ell$ is nonincreasing, $\{\ell>t\}=(0,z(t))$. By the layer-cake formula,
+\[
+\mathrm{gain}=\int_0^\infty e^t\int_{\{\ell>t\}}2u\dd u\dd t=\int_0^\infty e^tz(t)^2\dd t,
+\]
+and similarly $\int_0^\infty z=A$ and $\int_0^\infty z^2=P$. Put $K(t)=\int_0^tz$, so that $\int_0^\infty Kz=A^2/2$. Fix $t$ with $z=z(t)>0$. Then $z\le q$ and $\ell(z)=t$ by continuity, and~\eqref{eq:ell-increments} between $z$ and $q$ gives $(1-q)e^t\le1-z$, that is,
+\[
+(1-q)(e^t-1)\le q-z.
+\]
+Since $z$ is nonincreasing, $tz(t)\le K(t)\le A\le1-q$. Integrating the chord bound $e^v-1\le\frac vt(e^t-1)$ over $v\in[0,t]$ gives $e^t-1-t\le\frac t2(e^t-1)$. Therefore
+\[
+z(e^t-1-t)\le\tfrac12\,tz\,(e^t-1)\le\tfrac12(1-q)(e^t-1)\le\tfrac12(q-z),
+\]
+and so $e^tz\le z+tz+\frac12(q-z)\le\frac{q+z}2+K$. Multiplying by $z$ and integrating gives $\mathrm{gain}\le\frac{qA+P}2+\frac{A^2}2=qA+\frac{A^2}2-\frac J2$.
+
+\emph{Loss.} For $t\ge0$ let $w(t)=|\{\ell<-t\}|$, so that $\{\ell<-t\}=(1-w(t),1)$ and, by the layer-cake formula,
+\[
+\mathrm{loss}=\int_0^\infty e^{-t}\bigl(2w(t)-w(t)^2\bigr)\dd t.
+\]
+If $w(t+v)>0$ with $v>0$, then~\eqref{eq:ell-increments} between $1-w(t)$ and $1-w(t+v)$ gives $w(t+v)\le e^{-v}w(t)$. Hence $B(t)=\int_t^\infty w$ satisfies $B\le w$, $B(0)=A$, and $B'=-w$ almost everywhere. Since $w\le1$ and $B\le w$, we have $2w-w^2\ge w\ge\frac{B+w}2$, and
+\[
+\mathrm{loss}\ge\frac12\int_0^\infty e^{-t}\bigl(B(t)-B'(t)\bigr)\dd t=\frac12\Bigl[-e^{-t}B(t)\Bigr]_0^\infty=\frac A2.
+\]
+If $q\ge\frac14$, then $w\le1-q\le\frac34$. With $\Theta(b)=b-b^2/3$ one checks the identity
+\[
+2w-w^2-\Theta(B)-w\,\Theta'(B)=(w-B)\Bigl(1-w-\frac B3\Bigr)\ge0,
+\]
+where nonnegativity uses $B\le w\le\frac34$. Since $\Theta(B)+w\Theta'(B)=\Theta(B)-\frac{\dd}{\dd t}\Theta(B(t))$, integrating against $e^{-t}$ gives $\mathrm{loss}\ge\Theta(A)=A-A^2/3$.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:gini}}
+
+By Lemma~\ref{lem:rearr} and scaling we may assume that $Z$ has a nonincreasing density on $[0,\infty)$ and $h(Z)=1$. If $\ell\equiv0$, then $Z$ is standard exponential and $G_Z=1=s_Z$, $x_Z=0$. Otherwise $A>0$, and we show $9(1-G_Z)\ge x_Z^2$ and $G_Z<1$, distinguishing two cases.
+
+\emph{Case $q<\frac14$.} By Lemma~\ref{lem:gain-loss} and $J\ge0$, $1-G_Z\ge\frac A2-qA-\frac{A^2}2\ge A(\frac12-q-\frac A2)>\frac A8$, using $A\le q<\frac14$. Since $A<\frac9{32}$, we have $\frac A8>\frac{4A^2}9$. By Lemma~\ref{lem:bookkeeping}, $x_Z\le D\le\int2u\ell_-\le2A$. Hence $1-G_Z>\frac{4A^2}{9}\ge\frac{x_Z^2}9$.
+
+\emph{Case $q\ge\frac14$.} Put $R=(1-q-A)A+J\ge0$. Lemma~\ref{lem:gain-loss} gives
+\[
+1-G_Z\ge(1-q)A-\tfrac56A^2+\tfrac12J=\tfrac16A^2+\tfrac12R+\tfrac12A(1-q-A)\ge\tfrac16A^2+\tfrac12R,
+\]
+and Lemma~\ref{lem:bookkeeping} gives $D\le(2-q)A+J=(1+A)A+R$. If $A\ge\frac29$, then $9(1-G_Z)\ge\frac32A^2\ge\frac2{27}>(\frac{27}{100})^2>x_Z^2$, because $x_Z\le1-2/e<\frac{27}{100}$. If $A<\frac29$, let $D_0=(1+A)A$, so that $D_0^2<\frac{121}{81}A^2<\frac32A^2$. If $D\le D_0$, then $D^2<\frac32A^2$. If $D>D_0$, then $D^2-D_0^2=(D-D_0)(D+D_0)\le R\cdot2D\le R$ because $D\le\frac12$. In both cases
+\[
+x_Z^2\le D^2\le\tfrac32A^2+R\le 9\bigl(\tfrac16A^2+\tfrac12R\bigr)\le9(1-G_Z).
+\]
+In both cases $G_Z<1$ because $A>0$. This proves~\eqref{eq:gini}, and shows that $G_Z=s_Z$ for a nonincreasing density only for the exponential law. The bound $x_Z\le 1-2/e$ is Lemma~\ref{lem:basic}(v).
+
+\emph{Equality.} A one-sided exponential of scale $a$ has $G=a=s$. Conversely, let $G_Z=s_Z$. Then $s_Z=G_Z\le G_{Z^*}\le s_{Z^*}=s_Z$, so $Z^*$ is exponential and $G_{Z^*}=G_Z$. The superlevel lengths of an exponential density are strictly decreasing, so Lemma~\ref{lem:rearr}(c) shows that $Z$ is a translated or reflected one-sided exponential. \hfill$\blacksquare$
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof-main}
+
+\subsection{Two entropy bounds}
+
+\begin{lemma}\label{lem:entropy-bounds}
+Let $Z$ have a log-concave density.
+\begin{enumerate}
+\item[(a)] $h(Z)\le 2+\log(G_Z/2)$.
+\item[(b)] If $L>0$ and $LM_Z\le\frac12$, then
+\begin{equation}\label{eq:laplace-tangent}
+h(Z)\le\log(2L)+\frac12+\frac{G_Z-L^2T_Z}{2L},
+\end{equation}
+with equality if and only if $Z$ is a translated Laplace variable of scale $L$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) By~\eqref{eq:quantile} and $\int_0^1\log(u(1-u))\dd u=-2$, Jensen's inequality gives $h(Z)-2=\int_0^1\log\frac{u(1-u)}{p(u)}\dd u\le\log\int_0^1\frac{u(1-u)}{p(u)}\dd u=\log\frac{G_Z}2$.
+
+(b) Fix $u\in(0,1)$ and let $m=\min\{u,1-u\}\le\frac12$. On $0<v\le\frac12$ the function $\phi_u(v)=-\log v-u(1-u)/v+v$ has derivative $(v-u)(v-1+u)/v^2$. This is positive for $v<m$ and negative for $m<v\le\frac12$, so $\phi_u(v)\le\phi_u(m)=-\log m-1+2m$. Apply this with $v=Lp(u)\le LM_Z\le\frac12$ and integrate over $u$. By~\eqref{eq:quantile} the left side integrates to $h(Z)-\log L-\frac{G_Z}{2L}+\frac{LT_Z}{2}$, and the right side to $\int_0^1(-\log m-1+2m)\dd u=(1+\log2)-1+\frac12=\log2+\frac12$. This is~\eqref{eq:laplace-tangent}. Equality forces $Lp(u)=\min\{u,1-u\}$ for almost every $u$, which is the density-quantile function of the Laplace law of scale $L$; conversely that law gives equality.
+\end{IEEEproof}
+
+\subsection{The sum through symmetrized survival functions}
+
+Let $X,Y$ be independent with log-concave densities and $S=X+Y$. Let $X',Y'$ be independent copies, and let
+\[
+U(t)=\Prob(|X-X'|>t),\qquad V(t)=\Prob(|Y-Y'|>t),\qquad t\ge0.
+\]
+The density $f_X*f_X(-\,\cdot)$ of $X-X'$ is even, log-concave by Lemma~\ref{lem:basic}(ii), and continuous because $f_X\in L^2$. Hence $U$ is log-concave and continuously differentiable on $[0,\infty)$, with $U(0)=1$, $\int_0^\infty U=G_X$ and $-U'(0)=2f_{X-X'}(0)=T_X$. The same holds for $V$. Let $\beta_0=\sup\{t:U(t)V(t)>0\}\in(0,\infty]$, and put
+\[
+H=\int_0^\infty U(t)V(t)\dd t=\E\min\{|X-X'|,|Y-Y'|\}.
+\]
+
+\begin{lemma}\label{lem:sum-identities}
+$G_S=G_X+G_Y-H$ and $T_S=\int_0^\infty U'(t)V'(t)\dd t$.
+\end{lemma}
+
+\begin{IEEEproof}
+Put $\Delta_X=X-X'$ and $\Delta_Y=Y-Y'$, which are independent and symmetric, and note that $S-S'=\Delta_X+\Delta_Y$. Since $|a+b|+|a-b|=2\max\{|a|,|b|\}$ and $\Delta_Y$ is symmetric, $G_S=\E|\Delta_X+\Delta_Y|=\E\max\{|\Delta_X|,|\Delta_Y|\}=G_X+G_Y-\E\min\{|\Delta_X|,|\Delta_Y|\}$. For the second identity, $T_S=2f_{S-S'}(0)=2\int f_{\Delta_X}(z)f_{\Delta_Y}(-z)\dd z=4\int_0^\infty f_{\Delta_X}f_{\Delta_Y}=\int_0^\infty U'V'$, using evenness and $-U'=2f_{\Delta_X}$ on $(0,\infty)$.
+\end{IEEEproof}
+
+\begin{lemma}[Single crossing]\label{lem:crossing}
+Let $W$ be a log-concave survival function on $[0,\infty)$ with $W(0)=1$ and $\int_0^\infty W=a$, and let $\omega\ge0$ be bounded and nonincreasing. Then $\int_0^\infty W\omega\ge\int_0^\infty e^{-t/a}\omega(t)\dd t$. Consequently $H\ge G_XG_Y/(G_X+G_Y)$.
+\end{lemma}
+
+\begin{IEEEproof}
+The function $\log W(t)+t/a$ is concave and vanishes at $0$, so $W-e^{-t/a}$ is nonnegative on an interval $[0,t^*]$ and nonpositive after it. Since $W-e^{-t/a}$ has integral zero, $\int(W-e^{-t/a})\omega=\int(W-e^{-t/a})(\omega-\omega(t^*))\ge0$, the integrand being nonnegative. For the consequence, apply the first part to $U$ with $\omega=V$, and then to $V$ with $\omega(t)=e^{-t/G_X}$. This gives $H\ge\int_0^\infty e^{-t/G_X-t/G_Y}\dd t$.
+\end{IEEEproof}
+
+On $[0,\beta_0)$ define the hazard rates $\alpha=-U'/U$ and $\beta=-V'/V$. They are continuous and, since $\log U$ and $\log V$ are concave, nondecreasing, with $\alpha(0)=T_X$ and $\beta(0)=T_Y$. Let $\nu$ be the probability measure $UV\dd t/H$ on $[0,\beta_0)$, and let $a_1=\int\alpha\dd\nu$ and $a_2=\int\beta\dd\nu$.
+
+\begin{lemma}[Hazard bounds]\label{lem:hazard}
+$a_1+a_2=1/H$, $T_X\le a_1\le1/G_X$, $T_Y\le a_2\le1/G_Y$, and $T_S\ge Ha_1a_2$.
+\end{lemma}
+
+\begin{IEEEproof}
+We have $H(a_1+a_2)=\int_0^{\beta_0}-(UV)'=1$, because $UV$ is continuous and vanishes at $\beta_0$ (at infinity if $\beta_0=\infty$). The lower bounds hold because the hazard rates are nondecreasing. For the upper bound on $a_1$, let $\mu$ be the probability measure $U\dd t/G_X$, under which $\int\alpha\dd\mu=G_X^{-1}\int_0^\infty(-U')=1/G_X$. Then $a_1=\int\alpha V\dd\mu/\int V\dd\mu\le1/G_X$ by the association inequality, since $\alpha$ is nondecreasing and $V$ is nonincreasing. The bound on $a_2$ is symmetric. Finally, $U'V'=\alpha\beta UV$ on $[0,\beta_0)$ and $U'V'=0$ almost everywhere beyond $\beta_0$. By Lemma~\ref{lem:sum-identities} and the association inequality for the nondecreasing $\alpha,\beta$, $T_S=H\int\alpha\beta\dd\nu\ge Ha_1a_2$. All integrals are finite because $f_{\Delta_X}$ and $f_{\Delta_Y}$ are bounded and integrable.
+\end{IEEEproof}
+
+\subsection{The scalar inequality}
+
+For $r\ge1$ and $0\le x\le\frac{27}{100}$ define
+\[
+L=\frac{r+2}3,\quad d=1-\frac{x^2}9,\quad c=(1-x)d,\quad A_0=r^2+d^2,\quad B_0=2L^2d^2,
+\]
+and the polynomial
+\begin{equation}\label{eq:P}
+P(r-1,x)=(3A_0-B_0)\,L\,(r+c)-(A_0+B_0)\bigl(r(r+c)+(1-L^2)c\bigr).
+\end{equation}
+
+\begin{lemma}[Certified polynomial inequality]\label{lem:poly}
+$P(y,x)>0$ for all $(y,x)\in[0,\frac54]\times[0,\frac{27}{100}]$ other than $(0,0)$, and $P(0,0)=0$. More precisely, with $k=\frac{27}{100}$,
+\[
+P(y,x)>\frac1{100}\ \text{ if } y\ge k,\qquad P(y,x)\ge\frac{1}{100}\Bigl(\frac{\max\{y,x\}}{k}\Bigr)^2\ \text{ if } y\le k.
+\]
+\end{lemma}
+
+The proof is a finite computation in exact rational arithmetic, described in Appendix~\ref{app:cert}. Near the origin, $P(y,x)=\frac89y^2-\frac43xy+\frac89x^2+O(|y|^3+|x|^3)$, a positive definite quadratic form. This explains why the zero at the extremal point is isolated and of second order.
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+By symmetry and~\eqref{eq:ratio} we may assume $G_X\ge G_Y$ and, after a common dilation, $G_Y=1$. Write
+\[
+r=G_X\ge1,\quad s=s_X,\quad b=s_Y,\quad x=x_X,\quad d=1-\frac{x^2}9,\quad \rho=\rho(X,Y).
+\]
+Theorem~\ref{thm:gini} gives $s\ge r/d\ge r$ and $b\ge1$. The ratio equals $\rho=e^{2h(S)-2}/(s^2+b^2)$.
+
+\emph{Step 1: $r\ge\frac94$.} Lemma~\ref{lem:entropy-bounds}(a), Lemma~\ref{lem:sum-identities} and Lemma~\ref{lem:crossing} give $h(S)\le2+\log\frac{G_S}2$ and $G_S\le r+1-\frac r{1+r}=\frac{r^2+r+1}{r+1}$. Using $s^2+b^2\ge r^2+1$ and the identity $(r^2+r+1)^2=(r+1)^2(r^2+1)+r^2$,
+\[
+\rho\le\frac{e^2}4\cdot\frac{(r^2+r+1)^2}{(r+1)^2(r^2+1)}=\frac{e^2}4\Bigl(1+\frac{r^2}{(r+1)^2(r^2+1)}\Bigr).
+\]
+The logarithmic derivative of $r^2/((r+1)^2(r^2+1))$ is $2(1-r^3)/(r(r+1)(r^2+1))\le0$, so for $r\ge\frac94$ the bracket is at most its value $\frac{17689}{16393}$ at $r=\frac94$. With $e<\frac{68}{25}$ this gives $\rho<1.996<2$.
+
+\emph{Step 2: $r<\frac94$ and $LM_S>\frac12$, where $L=(r+2)/3$.} Lemma~\ref{lem:basic}(iv) gives $h(S)\le1-\log M_S<1+\log(2L)$, so $\rho<4L^2/(s^2+b^2)$. Since $L\le\frac{r+1}2$ for $r\ge1$, we get $2L^2\le\frac{(r+1)^2}2\le r^2+1\le s^2+b^2$, and hence $\rho<2$.
+
+\emph{Step 3: $r<\frac94$ and $LM_S\le\frac12$.} Note $1\le L\le\min\{r,\frac{17}{12}\}$. By Lemma~\ref{lem:hazard}, $H+L^2T_S\ge F(a_1,a_2)$, where $F(a_1,a_2)=(1+L^2a_1a_2)/(a_1+a_2)$. We have
+\[
+\frac{\partial F}{\partial a_2}=\frac{L^2a_1^2-1}{(a_1+a_2)^2}\le0
+\]
+because $La_1\le L/r\le1$, so $F(a_1,a_2)\ge F(a_1,1)$ as $a_2\le1$. Moreover, $a_1\mapsto F(a_1,1)$ has derivative $(L^2-1)/(1+a_1)^2\ge0$. Put $t=(1-x)/s$. Then $t\le T_X$: if $x>0$ then $t=T_X$, and if $x=0$ then $sT_X\ge1$. Since $t\le T_X\le a_1$,
+\[
+H+L^2T_S\ge F(t,1)=\frac{1+L^2t}{1+t}.
+\]
+Inserting this and $G_S=r+1-H$ into Lemma~\ref{lem:entropy-bounds}(b) gives
+\begin{equation}\label{eq:hS-bound}
+h(S)\le\log(2L)+\frac12+\frac1{2L}\Bigl(r+\frac{(1-L^2)\,t}{1+t}\Bigr).
+\end{equation}
+For $\sigma\ge1$ define, with $r$ and $x$ fixed,
+\[
+\Psi(\sigma)=1+\log\frac{\sigma^2+1}{2L^2}-\frac1L\Bigl(r+\frac{(1-L^2)\tau}{1+\tau}\Bigr),\qquad \tau=\frac{1-x}{\sigma}.
+\]
+A direct rearrangement of~\eqref{eq:hS-bound} with $\rho=e^{2h(S)-2}/(s^2+b^2)$ shows
+\begin{equation}\label{eq:deficit}
+-\log\frac\rho2\ \ge\ \log\frac{s^2+b^2}{s^2+1}+\Psi(s).
+\end{equation}
+The function $\Psi$ is strictly increasing on $[1,\infty)$:
+\[
+\frac{\dd\Psi}{\dd\log\sigma}=\frac{2\sigma^2}{\sigma^2+1}-\frac{(L^2-1)\,\tau}{L(1+\tau)^2}\ge1-\frac{L^2-1}{4L}\ge1-\frac{145}{816}=\frac{671}{816},
+\]
+using $\tau/(1+\tau)^2\le\frac14$ and $L\le\frac{17}{12}$. Since $s\ge r/d\ge1$,
+\begin{equation}\label{eq:psi-mono}
+\Psi(s)\ge\Psi(r/d)+\frac{671}{816}\log\frac{sd}{r}.
+\end{equation}
+At $\sigma=r/d$ we have $\tau=c/r$ and $(\sigma^2+1)/(2L^2)=A_0/B_0$. Moreover $A_0\ge B_0$, because $2L^2-1\le r^2$ by the identity $9(r^2-2L^2+1)=(7r-1)(r-1)$, and $d\le1$. The inequality $\log z\ge2(z-1)/(z+1)$ for $z\ge1$ then gives, after clearing the positive denominator,
+\begin{equation}\label{eq:psi-P}
+\Psi(r/d)\ge\frac{P(r-1,x)}{(A_0+B_0)\,L\,(r+c)}.
+\end{equation}
+Since $0\le r-1\le\frac54$ and $0\le x\le1-2/e<\frac{27}{100}$, Lemma~\ref{lem:poly} gives $P(r-1,x)\ge0$. By~\eqref{eq:deficit}--\eqref{eq:psi-P}, $-\log(\rho/2)\ge0$, that is, $\rho\le2$. This proves~\eqref{eq:main}.
+
+\emph{Step 4: equality.} Suppose $\rho=2$. Steps 1 and 2 give $\rho<2$, so we are in Step 3, and the left side of~\eqref{eq:deficit} vanishes. Hence each of the three nonnegative terms in~\eqref{eq:deficit}--\eqref{eq:psi-P} vanishes. Thus $b=1$; $s=r/d$, by the strict monotonicity of $\Psi$; and $P(r-1,x)=0$, so $r=1$ and $x=0$ by Lemma~\ref{lem:poly}. Then $d=1$, $s_X=G_X=1$ and $s_Y=G_Y=1$. By the equality case of Theorem~\ref{thm:gini}, $X$ and $Y$ are translated or reflected standard exponential variables. If they have the same orientation, $S$ is a translated or reflected $\mathrm{Gamma}(2,1)$ variable, with $h(S)=1+\gamma$, and $\rho=e^{2\gamma}/2<2$. Hence the orientations are opposite, which is the stated form after undoing the normalization. Conversely, for $(X,Y)=(b+a\Ex,c-a\Ex')$ the sum is a translated Laplace variable of scale $|a|$, so $h(S)=1+\log(2|a|)$, $s_X=s_Y=|a|$, $s_S=2|a|$, and $\rho=4a^2/(2a^2)=2$. \hfill$\blacksquare$
+
+\begin{remark}
+Only Lemma~\ref{lem:sum-identities} uses independence. The bound $2\pi/e$ of~\cite{MelbourneNayarRoberto25} holds for all uncorrelated log-concave pairs, and we do not know whether the constant $2$ holds in that generality.
+\end{remark}
+
+%=====================================================================
+\section{Near-Extremal Pairs}\label{sec:stability}
+
+The proof of Theorem~\ref{thm:main} is quantitative. Inequality~\eqref{eq:deficit} together with~\eqref{eq:psi-mono}--\eqref{eq:psi-P} reads
+\begin{equation}\label{eq:deficit-full}
+-\log\frac\rho2\ \ge\ \log\frac{s^2+b^2}{s^2+1}+\frac{671}{816}\log\frac{sd}{r}+\frac{P(r-1,x)}{(A_0+B_0)\,L\,(r+c)}
+\end{equation}
+whenever $r<\frac94$ and $LM_S\le\frac12$, and the other two cases have explicit margins. Tracking each term gives Proposition~\ref{prop:quant}, whose proof is in Appendix~\ref{app:quant}.
+
+\begin{remark}[Sharpness of the rates]\label{rem:rates}
+For $X=\Ex$ and $Y=-\lambda\Ex'$ with $0<\lambda<1$, the sum is an asymmetric Laplace variable with $h(S)=1+\log(1+\lambda)$, so $\rho=(1+\lambda)^2/(1+\lambda^2)$ and $\varepsilon=1-\rho/2=(1-\lambda)^2/(2(1+\lambda^2))$. Here $G_X/G_Y-1=(1-\lambda)/\lambda=2\sqrt\varepsilon\,(1+o(1))$ as $\lambda\to1$. Hence the order $\sqrt\varepsilon$ in Proposition~\ref{prop:quant} is optimal, while both inputs attain equality in Theorem~\ref{thm:gini}.
+\end{remark}
+
+\begin{remark}[Unbalanced entropy powers]
+Proposition~\ref{prop:quant} also shows that the constant $2$ can only be approached by pairs with nearly equal entropy powers. With the normalization $G_Y=1$ it gives $1\le s_X,s_Y\le(1+14\sqrt\varepsilon)/(1-25\varepsilon)\le1+15\sqrt\varepsilon$ when $\varepsilon\le10^{-4}$. Hence, if $s_Y/s_X=\lambda\in(0,1)$, then $\rho(X,Y)\le2-2\min\{10^{-4},(1-\lambda)^2/(225\lambda^2)\}$. The example of Remark~\ref{rem:rates} gives the lower bound $(1+\lambda)^2/(1+\lambda^2)$ for the supremum at fixed $\lambda$.
+\end{remark}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:stability}]
+The ratio $\rho$ and the distance in the statement are unchanged if both variables are reflected and if the roles of $X_n$ and $Y_n$ are exchanged (the target set is symmetric). By Step~1 of the proof of Theorem~\ref{thm:main}, $\rho_n\to2$ forces $\max\{G_{X_n},G_{Y_n}\}<\frac94g_n$ for large $n$. Hence the normalized variables satisfy $1\le G_{\tilde X_n},G_{\tilde Y_n}\le\frac94$. By Lemma~\ref{lem:basic}(iv) and Theorem~\ref{thm:gini} their densities are bounded by $1/s\le1/G\le1$. Lemma~\ref{lem:compact} in Appendix~\ref{app:compact} shows that every subsequence has a further subsequence along which $f_{\tilde X_n}\to f$ and $f_{\tilde Y_n}\to g$ in $L^1$, where $f,g$ are log-concave densities with median $0$ and $\min\{G_f,G_g\}=1$, and along which the entropies of $\tilde X_n$, $\tilde Y_n$ and $\tilde X_n+\tilde Y_n$ converge to those of the limits. Hence the limit pair $(X,Y)$, taken independent, satisfies $\rho(X,Y)=\lim\rho_n=2$. By Theorem~\ref{thm:main}, $(X,Y)=(b+a\Ex,c-a\Ex')$. The median conditions and $\min\{G_X,G_Y\}=|a|=1$ give $(X,Y)=(\sigma(\Ex-\log2),-\sigma(\Ex'-\log2))$ with $\sigma=\operatorname{sign}a$. Thus the distance in the statement tends to zero along the sub-subsequence, and hence along the whole sequence.
+\end{IEEEproof}
+
+\begin{remark}[An explicit $L^1$ rate]
+One can make Theorem~\ref{thm:stability} quantitative by combining Proposition~\ref{prop:quant} with a quantitative form of the equality case of Theorem~\ref{thm:gini}. The argument we know gives a bound of the form $805\,\varepsilon^{1/4}$ for the distance in Theorem~\ref{thm:stability}, but only for $\varepsilon<5.27\times10^{-32}$, because the step that excludes two exponentials of the same orientation loses a square root. We do not include this argument. Remark~\ref{rem:rates} suggests that the correct order is $\sqrt\varepsilon$.
+\end{remark}
+
+%=====================================================================
+\section{Related Inequalities}\label{sec:related}
+
+\subsection{Collision entropy}
+
+The hazard-rate argument also gives a short proof of the additive collision-entropy inequality, a special case of the norm property established by Li~\cite[Thm.~3.3]{Li18}, and it identifies the equality cases.
+
+\begin{proposition}\label{prop:renyi2}
+Let $X,Y$ be independent with log-concave densities. Then
+\begin{equation}\label{eq:renyi2}
+e^{h_2(X+Y)}\le e^{h_2(X)}+e^{h_2(Y)},\quad\text{equivalently}\quad \frac1{T_{X+Y}}\le\frac1{T_X}+\frac1{T_Y}.
+\end{equation}
+Equality holds if and only if each of $X$ and $Y$ is a translated or reflected one-sided exponential variable, with arbitrary scales and orientations.
+\end{proposition}
+
+\begin{IEEEproof}
+The inequality~\eqref{eq:renyi2} is due to Li~\cite{Li18}; here is a direct proof. By Lemma~\ref{lem:hazard}, $T_S\ge Ha_1a_2=(a_1^{-1}+a_2^{-1})^{-1}\ge(T_X^{-1}+T_Y^{-1})^{-1}$. If equality holds, then $a_1=T_X=\alpha(0)$. Since $\alpha$ is continuous and nondecreasing and $\nu$ has a positive density on $[0,\beta_0)$, this forces $\alpha\equiv T_X$, that is, $U(t)=e^{-T_Xt}$ on $[0,\beta_0)$; likewise $V(t)=e^{-T_Yt}$. If $\beta_0$ were finite, $UV$ would not vanish at $\beta_0$. Hence $\beta_0=\infty$ and $G_X=\int_0^\infty U=1/T_X$. For log-concave $X$ on the line, $h(X)\le h_2(X)+1-\log2$, which is $s_XT_X\le1$; this follows from the log-concavity of $\alpha\mapsto\alpha\int f^\alpha$ proved by Fradelizi, Madiman and Wang~\cite[Thm.~2.9]{FradeliziMadimanWang16}, and is stated explicitly in~\cite{MelbourneTkocz21}. Hence $s_X\le1/T_X=G_X\le s_X$ by Theorem~\ref{thm:gini}. The equality case of Theorem~\ref{thm:gini} shows that $X$ is a one-sided exponential, and the same holds for $Y$. Conversely, if $X$ and $Y$ are one-sided exponentials of scales $c_1,c_2$ with any orientations, then $U=e^{-t/c_1}$ and $V=e^{-t/c_2}$, so $T_S=\int_0^\infty U'V'=1/(c_1+c_2)=(T_X^{-1}+T_Y^{-1})^{-1}$.
+\end{IEEEproof}
+
+Unlike the Shannon case, equality in~\eqref{eq:renyi2} does not force opposite orientations or equal scales. For Shannon entropy the orientation enters through the Laplace-tangent bound, which is exact only when the sum is a Laplace law.
+
+\subsection{More than two summands}
+
+For $k\ge2$ let $C_{1,k}^*$ be the supremum of $N(X_1+\dots+X_k)/\sum_iN(X_i)$ over independent real log-concave $X_1,\dots,X_k$, so that $C_{1,2}^*=2$.
+
+\begin{proposition}\label{prop:ksum}
+The sequence $C_{1,k}^*$ is nondecreasing, bounded by $2\pi/e$, and converges to $2\pi/e$. Moreover, for i.i.d.\ standard exponentials,
+\begin{gather*}
+h(\Ex_1-\Ex_2+\Ex_3)=1+\log4-\frac{\sqrt e}2\,E_1\bigl(\tfrac12\bigr),\\
+\frac{N(\Ex_1-\Ex_2+\Ex_3)}{3N(\Ex_1)}=\frac{16}3\exp\Bigl(-\sqrt e\,E_1\bigl(\tfrac12\bigr)\Bigr)\in(2.1192,\,2.1193),
+\end{gather*}
+where $E_1(z)=\int_z^\infty e^{-w}w^{-1}\dd w$. In particular $C_{1,k}^*>2.1192$ for every $k\ge3$.
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Monotonicity.} Given $X_1,\dots,X_k$ with sum $S$, add an independent $\eta W$ with $W$ standard Gaussian and $\eta>0$. Since $h(S+\eta W)\ge h(S)$, the $(k+1)$-term ratio is at least $N(S)/(\sum_iN(X_i)+\eta^2N(W))$, which tends to the $k$-term ratio as $\eta\to0$.
+
+\emph{Upper bound and limit.} The bound $C_{1,k}^*\le2\pi/e$ follows as in~\cite[Cor.~2.3]{MelbourneNayarRoberto25}: $N(S)\le\operatorname{Var}(S)=\sum_i\operatorname{Var}(X_i)\le\frac{2\pi}{e}\sum_iN(X_i)$, by the Gaussian maximum-entropy bound and the inequality $\operatorname{Var}(X_i)\le e^{2h(X_i)-2}$ of~\cite{MelbourneNayarRoberto25}. For i.i.d.\ standard exponentials the sum is $\mathrm{Gamma}(k,1)$, with $h=k+\log\Gamma(k)+(1-k)\psi(k)$, where $\psi$ is the digamma function. Stirling's expansions $\log\Gamma(k)=(k-\frac12)\log k-k+\frac12\log(2\pi)+O(1/k)$ and $\psi(k)=\log k-\frac1{2k}+O(1/k^2)$ give $h=\frac12\log(2\pi ek)+O(1/k)$. Hence $N(\mathrm{Gamma}(k,1))/(kN(\Ex))\to2\pi/e$.
+
+\emph{Three summands.} The density of $S_3=\Ex_1+\Ex_3-\Ex_2$ is $\frac14e^z$ for $z\le0$ and $\frac14(2z+1)e^{-z}$ for $z\ge0$. Integrating $-f\log f$ piecewise gives $h(S_3)=\frac32+\log4-\frac14I$ with $I=\int_0^\infty(2z+1)e^{-z}\log(2z+1)\dd z$. The substitution $w=2z+1$ and an integration by parts give $I=2+2\sqrt e\,E_1(\frac12)$, hence the closed form. Since $N(\Ex)=e/(2\pi)$, the ratio is $e^{2h(S_3)-2}/3$. The enclosure $(2.1192,2.1193)$ is obtained in exact rational arithmetic from the alternating series of $E_1$, the Taylor series of the exponential with explicit remainders, and the decimal expansion of $\gamma$ (Appendix~\ref{app:cert}).
+\end{IEEEproof}
+
+\begin{remark}
+The alternating configuration is not optimal for $k=3$. High-precision numerical quadrature (not certified) gives $N(\Ex_1-a(\Ex_2+\Ex_3))/\sum_iN(X_i)\approx2.13116$ at $a=0.84$. The value of $C_{1,3}^*$ is unknown.
+\end{remark}
+
+%=====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+We determined the sharp constant in the reverse entropy power inequality for two independent log-concave random variables on the line, characterized the extremal pairs, and showed that near-extremal pairs are close to them. The main new tool is the Gini--entropy inequality $\E|X-X'|\le e^{h(X)-1}$ with a stability term. It is combined with a Laplace-tangent entropy bound and with survival-function identities that encode independence. Several questions remain open.
+\begin{enumerate}
+\item The additive form $e^{h(X+Y)}\le e^{h(X)}+e^{h(Y)}$ for independent real log-concave $X,Y$~\cite{HanZhanZhouZhu26}. It would imply Theorem~\ref{thm:main} by the Cauchy--Schwarz inequality, and it holds for the collision entropy (Proposition~\ref{prop:renyi2}).
+\item The sharp constant for independent identically distributed summands, conjectured in~\cite{FuLi25} to be attained by the exponential law, and the sharp constant for symmetric summands.
+\item The value of $C_{1,3}^*$ and the optimal stability exponents in Proposition~\ref{prop:quant} and Theorem~\ref{thm:stability}.
+\item The optimal constants of~\cite{BobkovMadiman12} in higher dimensions, where even the correct order of the gap between lower and upper bounds is unclear.
+\end{enumerate}
+
+\emph{Verification.} The polynomial inequality of Lemma~\ref{lem:poly} was certified twice in exact rational arithmetic, with two different decompositions of the domain. The scalar constants used in the proofs and the enclosure in Proposition~\ref{prop:ksum} were also checked in exact arithmetic. The scripts are available with the supplementary verification code at the repository listed on the first page. The analytic arguments have not yet been formalized in a proof assistant.
+
+%=====================================================================
+\appendices
+
+\section{The Polynomial Certificate}\label{app:cert}
+
+\emph{Bernstein bounds.} Let $R(u,v)=\sum_{i\le n,\,j\le m}p_{ij}u^iv^j$ be a polynomial of bidegree $(n,m)$. Its tensor Bernstein coefficients on $[0,1]^2$ are
+\[
+b_{\alpha\beta}=\sum_{i\le\alpha,\ j\le\beta}p_{ij}\,\frac{\binom\alpha i\binom\beta j}{\binom ni\binom mj},\qquad 0\le\alpha\le n,\ 0\le\beta\le m,
+\]
+and $R(u,v)=\sum_{\alpha,\beta}b_{\alpha\beta}\binom n\alpha u^\alpha(1-u)^{n-\alpha}\binom m\beta v^\beta(1-v)^{m-\beta}$. Since the Bernstein basis polynomials are nonnegative and sum to one, $R(u,v)\ge\min_{\alpha,\beta}b_{\alpha\beta}$ on $[0,1]^2$. (The formula for $b_{\alpha\beta}$ follows by comparing factorial moments: if $\alpha\sim\mathrm{Bin}(n,u)$, then $\E\binom\alpha i=\binom ni u^i$.)
+
+\emph{Proof of Lemma~\ref{lem:poly}.} Expanding~\eqref{eq:P} in $y=r-1$ and $x$ gives a polynomial of bidegree $(4,7)$ with zero constant and linear terms. With $k=\frac{27}{100}$ we cover $[0,\frac54]\times[0,k]$ by the three substitutions in Table~\ref{tab:cert}, with $(u,v)\in[0,1]^2$. In the first two rows the substituted polynomial is divisible by $u^2$, and we divide before computing Bernstein coefficients. Every Bernstein coefficient, computed exactly with rational arithmetic, exceeds $\frac1{100}$. In the first row $u=y/k=\max\{y,x\}/k$, and in the second row $u=x/k=\max\{y,x\}/k$. This proves the two bounds of Lemma~\ref{lem:poly}, and positivity away from the origin follows.
+
+\begin{table}[t]
+\caption{Bernstein certificate for $P$ on $[0,5/4]\times[0,27/100]$ ($k=27/100$)}
+\label{tab:cert}
+\centering
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Region & Substitution $(y,x)$ & Divided by & Bidegree in $(u,v)$ & Smallest coefficient \\
+\midrule
+$0\le x\le y\le k$ & $(ku,\,kuv)$ & $u^2$ & $(9,7)$ & $0.016575\ldots$ \\
+$0\le y\le x\le k$ & $(kuv,\,ku)$ & $u^2$ & $(9,4)$ & $0.0243$ \\
+$k\le y\le\frac54,\ 0\le x\le k$ & $(k+(\frac54-k)u,\,kv)$ & $1$ & $(4,7)$ & $0.016575\ldots$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Independent check.} A second implementation recomputes the power coefficients of $P$ by exact interpolation rather than symbolic expansion. It covers the domain by the triangle $y+x\le k$ (parametrized as $(ku(1-v),kuv)$ and divided by $u^2$) and $13$ adaptive boxes. All Bernstein coefficients are again positive, with minima $0.00144\ldots$ on the triangle and $0.00250\ldots$ on the boxes. It also confirms that the quadratic part of $P$ at the origin is $\frac89y^2-\frac43xy+\frac89x^2$.
+
+\emph{Other exact computations.} A third script checks in exact arithmetic every numerical constant used in Sections~\ref{sec:gini}--\ref{sec:stability} and Appendix~\ref{app:quant}: the bound $e<\frac{68}{25}$ (from the series of $e$ with remainder $\frac1{6!}/(1-\frac17)$); the value $\frac{17689}{16393}$ and the bound $\rho<1.996$ of Step~1; the two polynomial identities used in Section~\ref{sec:proof-main}; $\frac{145}{816}$; and the constants of Appendix~\ref{app:quant}. A fourth script encloses $\frac{16}3\exp(-\sqrt e\,E_1(\frac12))$ in $[2.119257520345,\,2.119257520346]$, using exact rational arithmetic with explicit remainder bounds and the bounds $0.5772156649015328<\gamma<0.5772156649015329$.
+
+\section{Basic Facts on Log-Concave Densities}\label{app:basic}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:basic}]
+Write $f=e^{-V}$ with $V$ convex, and let $(\alpha_0,\beta_0)$ be the interior of the support, which is an interval because $\{V<\infty\}$ is convex.
+
+(i) A concave function lies below each of its supporting lines, so $\log f$ is bounded above on bounded subintervals and continuous on $(\alpha_0,\beta_0)$. If $\beta_0=\infty$, then $\log f$ cannot be nondecreasing on a half-line, because $f$ is integrable. Hence there are $y_0<y_1$ with $f(y_1)<f(y_0)$, and concavity gives $\log f(y)\le\log f(y_1)-\kappa(y-y_1)$ for $y\ge y_1$, with $\kappa=\log(f(y_0)/f(y_1))/(y_1-y_0)>0$. The left tail is treated symmetrically. These exponential bounds and boundedness on compact sets give boundedness of $f$ and finiteness of exponential moments, hence of all moments, of $G_Z$, and of $h(Z)$ (using $|v\log v|\le C\sqrt v$ for $0\le v\le\sup f$).
+
+(ii) The function $(y,z)\mapsto f(y)g(z-y)$ is log-concave on $\R^2$, so its marginal $f*g$ is log-concave by Prékopa's theorem~\cite{Prekopa73}. The same theorem applied to $(y,t)\mapsto f(y)\mathbf 1_{\{y\ge t\}}$ shows that $t\mapsto\int_t^\infty f$ is log-concave, and similarly for the left tail.
+
+(iii) On $(\alpha_0,\beta_0)$, $F$ is continuously differentiable with $F'=f>0$, so $Q$ is continuously differentiable with $Q'=1/p$. The right derivative of $p=e^{-V\circ Q}$ is $-V'_+(Q(u))\,p(u)\,Q'(u)=-V'_+(Q(u))$, which is nonincreasing in $u$. Hence $p$ is concave. A bounded concave function on $(0,1)$ has limits at both ends, and $\sup p=\sup_{(\alpha_0,\beta_0)}f=M_Z$. The formulas~\eqref{eq:quantile} follow from the substitution $y=Q(u)$ in $h=-\int f\log f$, $T=2\int f\cdot f$ and $G=2\int F(1-F)$.
+
+(iv) $p\le M_Z$ gives the lower bound. For the upper bound let $u_0\in[0,1]$ be a point where the continuous extension of $p$ attains $M_Z$. By concavity, $p(u)\ge M_Z\,\vartheta(u)$, where $\vartheta$ is the tent function equal to $u/u_0$ on $[0,u_0]$ and $(1-u)/(1-u_0)$ on $[u_0,1]$ (one of the pieces is absent if $u_0\in\{0,1\}$). Since $\int_0^1-\log\vartheta=1$, we get $h(Z)\le1-\log M_Z$.
+
+(v) By Jensen's inequality, $T_Z=2\int_0^1p\ge2\exp\int_0^1\log p=2e^{-h(Z)}$, so $s_ZT_Z\ge2/e$.
+\end{IEEEproof}
+
+\section{Proof of Proposition~\ref{prop:quant}}\label{app:quant}
+
+Normalize as in the proof of Theorem~\ref{thm:main}: $G_Y=1$, $G_X=r\ge1$, $s=s_X$, $b=s_Y$, $x=x_X$, $d=1-x^2/9$. We must show $r-1\le14\sqrt\varepsilon$, $1-r/s\le25\varepsilon$ and $1-1/b\le3\varepsilon$. Note that $-\log(\rho/2)=-\log(1-\varepsilon)\le2\varepsilon$ for $\varepsilon\le\frac12$.
+
+\emph{Case $r\ge\frac94$.} Step~1 gives $\rho<1.996$, that is, $\varepsilon>0.002$, which is excluded.
+
+\emph{Case $r<\frac94$ and $LM_S>\frac12$.} As in Step~2, $2(1-\varepsilon)(s^2+b^2)<4L^2$, so
+\[
+(s^2-r^2)+(b^2-1)+(r^2+1-2L^2)<\frac{2L^2\varepsilon}{1-\varepsilon}<4.1\,\varepsilon,
+\]
+using $L\le\frac{17}{12}$. All three terms are nonnegative, $r^2+1-2L^2=\frac19(7r-1)(r-1)\ge\frac23(r-1)$, $s^2-r^2\ge2(s-r)$ and $b^2-1\ge2(b-1)$. Hence $r-1<6.15\,\varepsilon\le14\sqrt\varepsilon$, $1-r/s\le s-r<2.05\,\varepsilon$ and $1-1/b\le b-1<2.05\,\varepsilon$.
+
+\emph{Case $r<\frac94$ and $LM_S\le\frac12$.} All three terms on the right of~\eqref{eq:deficit-full} are nonnegative and therefore each is at most $2\varepsilon$.
+
+On $[0,\frac54]\times[0,k]$ we have $A_0\le r^2+1$, $B_0\le2L^2$, $c\le1$, and these bounds increase with $r$. Evaluating at $r=\frac94$ gives $(A_0+B_0)L(r+c)<47$. Hence $P(r-1,x)<94\varepsilon\le0.0094<\frac1{100}$, and Lemma~\ref{lem:poly} gives $r-1<k$. On $[0,k]^2$ the same evaluation at $r=1+k$ gives $(A_0+B_0)L(r+c)<13$, so $P(r-1,x)<26\varepsilon$. By Lemma~\ref{lem:poly},
+\[
+\max\{r-1,x\}^2\le\frac{729}{100}\,P(r-1,x)<\frac{729\cdot26}{100}\,\varepsilon,\quad\text{so}\quad \max\{r-1,x\}<13.77\sqrt\varepsilon.
+\]
+Next, $\log\frac{sd}r\le\frac{816}{671}\cdot2\varepsilon<2.44\,\varepsilon$. Since $r/s=d\,e^{-\log(sd/r)}\ge d(1-\log\frac{sd}r)$,
+\[
+1-\frac rs\le(1-d)+\log\frac{sd}r\le\frac{x^2}9+2.44\,\varepsilon\le\Bigl(\frac{196}9+2.44\Bigr)\varepsilon<25\,\varepsilon.
+\]
+Finally $s=r/(r/s)\le(1+0.14)/(1-25\cdot10^{-4})$, so $s^2+1<2.31$, and $\log\frac{s^2+b^2}{s^2+1}\le2\varepsilon$ gives $b^2-1\le(s^2+1)(e^{2\varepsilon}-1)<2.31\cdot2\varepsilon(1+4\varepsilon)<5\varepsilon$. Hence $1-1/b\le b-1\le\frac12(b^2-1)<3\varepsilon$. \hfill$\blacksquare$
+
+\section{Compactness}\label{app:compact}
+
+\begin{lemma}\label{lem:compact}
+Let $f_n$ and $g_n$ be log-concave densities with median $0$, Gini mean differences in $[1,\frac94]$, $\min\{G_{f_n},G_{g_n}\}=1$, and $\sup f_n,\sup g_n\le1$. Then there are a subsequence and log-concave densities $f,g$ with median $0$ and $\min\{G_f,G_g\}=1$ such that, along the subsequence, $f_n\to f$ and $g_n\to g$ in $L^1$, and $h(f_n)\to h(f)$, $h(g_n)\to h(g)$, and $h(f_n*g_n)\to h(f*g)$.
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{A common envelope.} Let $Z$ have density $f_n$. Since $0$ is a median, $\E|Z|\le\E|Z-Z'|\le\frac94$, by conditioning on $Z'$. By Markov's inequality, $\Prob(|Z|\le5)\ge\frac{11}{20}$, so some $y_-\in[-5,5]$ has $f_n(y_-)\ge\frac1{20}$. Also $\int_6^{56}f_n\le\Prob(|Z|\ge6)\le\frac38$, so some $y_+\in[6,56]$ has $f_n(y_+)\le\frac{3}{400}<\frac1{40}$. If $f_n(y_+)=0$, then $f_n=0$ on $[y_+,\infty)$. Otherwise concavity of $\log f_n$ gives, for $y\ge y_+$,
+\[
+\log f_n(y)\le\log f_n(y_+)-(y-y_+)\frac{\log(f_n(y_-)/f_n(y_+))}{y_+-y_-}\le-\frac{\log2}{61}(y-56).
+\]
+Treating the left tail in the same way, and using $f_n\le1$, we obtain $f_n\le\Lambda$ with $\Lambda(y)=\min\{1,2^{-(|y|-56)/61}\}$. The same envelope holds for $g_n$. Moreover the mode of $f_n$ lies in $[-56,56]$: otherwise $f_n$ would be monotone on $[-56,56]$, and either $f_n(y_+)\ge f_n(y_-)$ or the symmetric statement on the left would contradict $f_n(y_+)<\frac1{40}<\frac1{20}\le f_n(y_-)$.
+
+\emph{Pointwise convergence.} Pass to a subsequence along which the modes converge to some $\mu$ and, by a diagonal argument, $f_n(y)$ converges at every rational $y$. On $(-\infty,\mu)$ the functions $f_n$ are eventually nondecreasing on every compact subinterval, so the limits at rational points form a nondecreasing function. At each of its continuity points $y<\mu$, $f_n(y)$ converges, by squeezing between rational points. Monotone functions have at most countably many discontinuities. Arguing in the same way on $(\mu,\infty)$, we obtain $f_n\to f$ almost everywhere. By dominated convergence with the envelope $\Lambda$, $f_n\to f$ in $L^1$ and $\int f=1$. The same holds for $g_n$ along a further subsequence.
+
+\emph{Log-concavity of the limit.} Let $C$ be the convex hull of the points $y$ at which $f_n(y)$ converges to a positive limit; it is an interval with nonempty interior because $\int f=1$. Let $[\alpha,\beta]$ lie in the interior of $C$, and choose such points $y_0<\alpha$ and $y_1>\beta$. Eventually $f_n(y_0),f_n(y_1)\ge c>0$, so by concavity $\log c\le\log f_n\le0$ on $[y_0,y_1]$. Concave functions with these bounds are Lipschitz on $[\alpha,\beta]$ with constant $|\log c|/\min\{\alpha-y_0,y_1-\beta\}$. By the Arzelà--Ascoli theorem, $\log f_n$ converges uniformly on $[\alpha,\beta]$, and the limit is concave. Outside $C$ the limit vanishes almost everywhere. Hence $f$ agrees almost everywhere with a log-concave density, and likewise $g$.
+
+\emph{Convergence of the functionals.} Since $|v\log v|\le\frac2e\sqrt v$ for $0\le v\le1$ and $\sqrt\Lambda$ is integrable, dominated convergence gives $h(f_n)\to h(f)$. Next, $\|f_n*g_n-f*g\|_\infty\le\|f_n-f\|_1\|g_n\|_\infty+\|f\|_\infty\|g_n-g\|_1\to0$, the convolutions are bounded by $1$, and $f_n*g_n\le\Lambda*\Lambda\le C'e^{-\kappa|y|/2}$ with $\kappa=\frac{\log2}{61}$, because $|y'|+|y-y'|\ge|y|$. Dominated convergence again gives $h(f_n*g_n)\to h(f*g)$. The Gini mean differences converge by dominated convergence with the integrable majorant $|y-y'|\Lambda(y)\Lambda(y')$, so $\min\{G_f,G_g\}=1$. Finally $\int_{-\infty}^0f_n=\frac12$ passes to the limit. The limit is log-concave, so its distribution function is strictly increasing on its support. Hence $0$ is the median of $f$, and likewise of $g$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and the polynomial certificate and the scalar constants were verified in exact rational arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
