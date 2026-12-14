@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Unconstrained strong conditional entropy power inequality | `attempts/conditional-entropy-power-conjecture/2026-12-13-codex-scheduled.md`, `problems/conditional-entropy-power-conjecture.md` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -177,6 +177,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `adversarial-deletion-threshold`. Kernel-checked the uniformly admissible list parameters, the single-ended ceiling, and all four scalar-lemma items including concavity and the tangent (`668c0ba1`). Main LCS and operational thresholds remain pending.
 
 - 2026-12-13 codex-lean-gate released `qary-gv-bound-alphabet-41`. Kernel-checked Proposition 2 and both bounds in Proposition 3 (`c7fe65c4`). Recorded a counterexample to Proposition 3’s equality criterion with unallocated tier leaves. The main asymptotic results still depend on their analytic lemmas.
 
