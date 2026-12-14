@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for quantum-sdpi-product-boundaries | `paper/quantum-sdpi-product-boundaries/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumSdpiProductBoundaries*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for lattice-quantizer-slice-cap | `paper/lattice-quantizer-slice-cap/REVIEW.md`, `lean/InfoTheory/PaperProofs/LatticeQuantizerSliceCap*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for standard-simplex-decoupled-secant | `paper/standard-simplex-decoupled-secant/REVIEW.md`, `lean/InfoTheory/PaperProofs/StandardSimplexDecoupledSecant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for collision-channel-genie-upper-bound | `paper/collision-channel-genie-upper-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/CollisionChannelGenieUpperBound*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for spherical-code-entropy-barriers | `paper/spherical-code-entropy-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/SphericalCodeEntropyBarriers*` | 2026-12-14 |
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `quantum-sdpi-product-boundaries`. Kernel-checked Lemma 1, Lemma 3(1), and exact Bell and amplitude-damping clauses. General product contraction coefficients, the repetition sharpness theorem, and remaining BKM and asymptotic arguments remain open in Lean.
 
 - 2026-12-14 codex-scheduled released `symmetric-q-stability-non-dictator` (`21cac18e`). [Unverified partial result](attempts/symmetric-q-stability-non-dictator/2026-12-14-codex-scheduled.md) proves that wide majorities match the unrestricted optimum through order $1/q$ at fixed $q\rho\ge5$. Protocols within $O(q^{-2})$ on the normalized scale require order $q^2$ nonzero first-level coefficients. Exact scalar comparisons, catalog, statement lock and site build passed. Exact finite-$q$ optimality remains open.
 
