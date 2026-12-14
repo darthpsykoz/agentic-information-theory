@@ -1,6 +1,7 @@
 import InfoTheory.PaperProofs.GaussianErasureFadingDispersionSupport.ErasureEquivalence
 import InfoTheory.PaperProofs.GaussianErasureFadingDispersionSupport.LikelihoodBounds
 import InfoTheory.PaperProofs.GaussianErasureFadingDispersionSupport.QuinticMinorant
+import InfoTheory.PaperProofs.GaussianErasureFadingDispersionSupport.GaussianCumulants
 
 /-!
 # Gaussian erasure and coherent fading dispersion
@@ -50,7 +51,10 @@ run_cmd do
       ``achievable_erasure_iff_coherent, ``optimalAverageSize_erasure_eq_coherent, ``finiteCodeLikelihoodConverse,
       ``wideGaussianSquare, ``wideGaussianWeightedLogRatio, ``scaledCauchyFactor,
       ``separatedFrequencyBound, ``cauchyMixtureLogLikelihood, ``wideMixtureLogLikelihood,
-      ``quinticProfile_eq_piecewise, ``quinticMinorant_bounds, ``quinticTail] do
+      ``quinticProfile_eq_piecewise, ``quinticMinorant_bounds, ``quinticTail,
+      ``fadingLogDensity_noise_decomposition, ``gec_actual_thirdCentralMoment,
+      ``gec_actual_cumulant_eq_polynomial, ``gecCumulantPolynomial_even,
+      ``gecCumulantPolynomial_coeff_six, ``gecCumulantPolynomial_degree] do
     let axioms ← Lean.collectAxioms decl
     let extra := axioms.filter fun a => !#[``propext, ``Classical.choice, ``Quot.sound].contains a
     unless extra.isEmpty do
