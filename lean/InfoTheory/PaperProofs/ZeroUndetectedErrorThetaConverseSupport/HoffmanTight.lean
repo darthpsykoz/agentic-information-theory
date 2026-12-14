@@ -44,6 +44,31 @@ theorem spectralShift_posSemidef_of_eigenvalues (G : SimpleGraph V) (τ : ℝ)
   rw [heq, Unitary.conjStarAlgAut_apply, ← Unitary.coe_star]
   exact hD.mul_mul_conjTranspose_same (U : Matrix V V ℝ)
 
+/-- A positive semidefinite shift bounds every real adjacency eigenvalue. -/
+theorem eigenvalue_ge_of_spectralShift_posSemidef (G : SimpleGraph V) (τ μ : ℝ)
+    (hpsd : (spectralShift G τ).PosSemidef) {v : V → ℝ} (hv : v ≠ 0)
+    (hEigen : (G.adjMatrix ℝ) *ᵥ v = μ • v) : τ ≤ μ := by
+  have hShifted : spectralShift G τ = G.adjMatrix ℝ - Matrix.diagonal (fun _ => τ) := by
+    ext i j
+    by_cases hij : i = j <;> simp [spectralShift, hij]
+  have hDiag : Matrix.diagonal (fun _ : V => τ) *ᵥ v = τ • v := by
+    funext i
+    exact Matrix.mulVec_diagonal _ _ _
+  have hVector : (spectralShift G τ) *ᵥ v = (μ-τ) • v := by
+    rw [hShifted, Matrix.sub_mulVec, hEigen, hDiag, sub_smul]
+  have hQ := hpsd.dotProduct_mulVec_nonneg v
+  rw [hVector, dotProduct_smul] at hQ
+  have hw : ∃ i, v i ≠ 0 := by
+    by_contra! h
+    exact hv (funext h)
+  obtain ⟨i,hi⟩ := hw
+  have hNorm : 0 < star v ⬝ᵥ v := by
+    change 0 < ∑ j, star (v j) * v j
+    simp only [star_trivial]
+    exact Finset.sum_pos' (fun j _ => mul_self_nonneg (v j))
+      ⟨i,Finset.mem_univ i,mul_self_pos.mpr hi⟩
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_left hQ hNorm)
+
 private theorem spectralShift_row_sum (G : SimpleGraph V) (τ : ℝ) (d : ℕ)
     (hreg : ∀ x, (Finset.univ.filter (G.Adj x)).card = d) (x : V) :
     ∑ y, spectralShift G τ x y = d - τ := by

@@ -21,6 +21,8 @@ import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.StrongConv
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.FlagSeparation
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PentagonForney
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Petersen
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PairingSlope
 
 /-!
 # A theta-body converse for zero-undetected-error capacity

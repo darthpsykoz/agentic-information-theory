@@ -1,4 +1,4 @@
-import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.CapacityGap
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.HoffmanTight
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ScalarRank
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RankFlags
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
@@ -336,5 +336,167 @@ theorem noisySchlafli_scalarRank_gap :
   refine ⟨schlafli_scalarRank_converse (by norm_num) (by norm_num),
     schlafli_log2_seven_lt, schlafli_theta_expression_gt, ?_⟩
   linarith [schlafli_log2_seven_lt, schlafli_theta_expression_gt, noisySchlafli_theta_ge]
+
+open InfoTheory.Known InfoTheory.Problems.ZeroUndetectedErrorCapacity
+
+/-! ### The Schläfli graph itself and its exact noisy capacity -/
+
+/-- The usual Schläfli graph in the same 27-line realization. -/
+def schlafliGraph : SimpleGraph (Fin 27) := schlafliComplementᶜ
+
+private def schlafliGraphEdge (i j : Fin 27) : Prop := i ≠ j ∧ schlafliAdj i j = false
+private instance : DecidableRel schlafliGraphEdge := fun i j => by unfold schlafliGraphEdge; infer_instance
+
+private theorem schlafliGraph_adj (i j : Fin 27) : schlafliGraph.Adj i j ↔ schlafliGraphEdge i j := by
+  simp [schlafliGraph, schlafliComplement, schlafliGraphEdge, SimpleGraph.compl_adj]
+
+theorem schlafliGraph_regular (i : Fin 27) :
+    (Finset.univ.filter (schlafliGraph.Adj i)).card = 16 := by
+  have hc : ∀ j : Fin 27, (Finset.univ.filter (schlafliGraphEdge j)).card = 16 := by decide
+  convert hc i using 2
+  ext j
+  simp [schlafliGraph_adj]
+
+/-- The shifted Schläfli adjacency matrix is a Gram matrix of the already
+certified integer projector together with its constant component. -/
+theorem schlafliGraph_spectralShift_posSemidef : (spectralShift schlafliGraph (-2)).PosSemidef := by
+  let w (i : Fin 27) (j : Option (Fin 27)) : ℝ :=
+    match j with
+    | none => Real.sqrt (2/3)
+    | some j => schlafliProjector i j / Real.sqrt 54
+  have hgram : spectralShift schlafliGraph (-2) = fun i j => ∑ k, w i k * w j k := by
+    ext i j
+    rw [Fintype.sum_option]
+    have hs (k : Fin 27) : schlafliProjector j k = schlafliProjector k j := by
+      unfold schlafliProjector schlafliInt
+      rw [schlafliAdj_symm j k]
+      by_cases h : j=k
+      · subst k; rfl
+      · simp [h,Ne.symm h]
+    have hproj := congrArg (Int.cast : ℤ → ℝ) (schlafliProjector_mul i j)
+    push_cast at hproj
+    simp only [w]
+    simp_rw [hs, div_mul_div_comm, ← Finset.sum_div]
+    rw [← pow_two, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2/3)]
+    rw [← pow_two, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 54), hproj]
+    by_cases hij : i = j
+    · subst i
+      norm_num [spectralShift, schlafliGraph_adj, schlafliGraphEdge, schlafliProjector,
+        schlafliInt, schlafliAdj_loop, Matrix.one_apply]
+    · cases ha : schlafliAdj i j <;>
+        norm_num [spectralShift, schlafliGraph_adj, schlafliGraphEdge, schlafliProjector,
+          schlafliInt, hij, ha, Matrix.one_apply]
+  rw [hgram]
+  exact posSemidef_gram w
+
+private def schlafliMinusTwoVector (i : Fin 27) : ℤ :=
+  (if i = 0 then 54 else 0) - 3*schlafliProjector i 0 - 2
+
+set_option maxRecDepth 8000 in
+private theorem schlafliMinusTwoIdentity : ∀ i : Fin 27,
+    (∑ j : Fin 27, (if schlafliGraphEdge i j then (1:ℤ) else 0) * schlafliMinusTwoVector j) =
+      (-2) * schlafliMinusTwoVector i := by decide
+
+/-- Minus two is the least real adjacency eigenvalue of the Schläfli graph. -/
+theorem schlafliGraph_least_eigenvalue :
+    (∃ v : Fin 27 → ℝ, v ≠ 0 ∧ (schlafliGraph.adjMatrix ℝ) *ᵥ v = (-2:ℝ) • v) ∧
+      ∀ μ : ℝ, ∀ v : Fin 27 → ℝ, v ≠ 0 → (schlafliGraph.adjMatrix ℝ) *ᵥ v = μ • v → (-2:ℝ) ≤ μ := by
+  refine ⟨?_,fun μ v hv h => eigenvalue_ge_of_spectralShift_posSemidef schlafliGraph (-2) μ
+      schlafliGraph_spectralShift_posSemidef hv h⟩
+  refine ⟨fun i => schlafliMinusTwoVector i, ?_, ?_⟩
+  · intro h
+    have he := congrFun h (0:Fin 27)
+    have hv0 : schlafliMinusTwoVector 0 = 40 := by decide
+    norm_num [hv0] at he
+  · funext i
+    have he := congrArg (Int.cast : ℤ → ℝ) (schlafliMinusTwoIdentity i)
+    push_cast at he
+    simpa [Matrix.mulVec, dotProduct, schlafliGraph_adj] using he
+
+private def schlafliTriple : Finset (Fin 27) := {0,7,12}
+
+private theorem schlafliTriple_card : schlafliTriple.card = 3 := by decide
+private theorem schlafliTriple_indep : InfoTheory.IsIndepSet schlafliGraph schlafliTriple := by
+  have hc : ∀ x ∈ schlafliTriple, ∀ y ∈ schlafliTriple, ¬ schlafliGraphEdge x y := by decide
+  intro x hx y hy
+  exact fun h => hc x hx y hy ((schlafliGraph_adj x y).1 h)
+
+private theorem schlafliTriple_neighbors (y : Fin 27) (hy : y ∉ schlafliTriple) :
+    outsideNeighborCount schlafliGraph schlafliTriple y = 2 := by
+  have hc : ∀ a : Fin 27, a ∉ schlafliTriple → (schlafliTriple.filter (schlafliGraphEdge a)).card = 2 := by decide
+  unfold outsideNeighborCount
+  convert hc y hy using 2
+  ext j
+  simp [schlafliGraph_adj]
+
+private theorem schlafliGraph_closed_neighborhoods (x y : Fin 27) :
+    x = y ∨ schlafliGraph.Adj x y ∨ ∃ z, schlafliGraph.Adj x z ∧ schlafliGraph.Adj y z := by
+  have hc : ∀ i j : Fin 27, i = j ∨ schlafliGraphEdge i j ∨
+      ∃ z, schlafliGraphEdge i z ∧ schlafliGraphEdge j z := by decide
+  simpa only [schlafliGraph_adj] using hc x y
+
+theorem schlafliGraph_indepNumber_and_theta :
+    indepNumber schlafliGraph = 3 ∧ lovaszTheta schlafliGraph = 3 ∧ shannonCapacity schlafliGraph = 3 := by
+  have hu := lovaszTheta_le_hoffmanRatio schlafliGraph 16 (-2) schlafliGraph_regular
+    (by norm_num) schlafliGraph_spectralShift_posSemidef
+  have hu' : lovaszTheta schlafliGraph ≤ 3 := by norm_num at hu; exact hu
+  have lo : 3 ≤ indepNumber schlafliGraph := schlafliTriple_card ▸ card_le_indepNumber schlafliTriple_indep
+  have hi : indepNumber schlafliGraph ≤ 3 := by
+    exact_mod_cast (indepNumber_le_lovaszTheta schlafliGraph).trans hu'
+  have he := hi.antisymm lo
+  have htheta := hu'.antisymm (by simpa [he] using indepNumber_le_lovaszTheta schlafliGraph)
+  have hcapacity := ((shannonCapacity_le_lovaszTheta schlafliGraph).trans_eq htheta).antisymm
+    (by simpa [he] using le_shannonCapacity schlafliGraph)
+  exact ⟨he,htheta,hcapacity⟩
+
+theorem noisySchlafliGraph_exact (hForney : ForneyOneLetterLowerBound)
+    (ε : ℝ) (hε : 0 < ε) (hε₁ : ε < 1) (hsmall : ε ≤ 8/9) :
+    let W := graphNoise schlafliGraph 16 schlafliGraph_regular (by decide) ε hε hε₁
+    zeroUndetectedErrorCapacity W = log2 3 - ε ∧ thetaCirc W = log2 3 - ε ∧
+      (ε < 8/9 → (0 < zeroUndetectedErrorCapacity W ∧ zeroUndetectedErrorCapacity W < W.capacity)) ∧
+      (∀ n M, (∃ (enc : Fin M → Fin n → Fin 27)
+        (dec : (Fin n → Fin 27) → Option (Fin M)),
+        ∀ k y, 0 < (W.power n).trans (enc k) y → dec y = some k) ↔ M ≤ 1) := by
+  have hθ := schlafliGraph_indepNumber_and_theta.2.1
+  have hcall : ε ≤ 1 - lovaszTheta schlafliGraph / (Fintype.card (Fin 27) : ℝ) := by
+    rw [hθ]
+    norm_num
+    linarith
+  have hstar : (schlafliTriple.card : ℝ) = lovaszTheta schlafliGraph := by simp [hθ,schlafliTriple_card]
+  have hne (y : Fin 27) (hy : y ∉ schlafliTriple) :
+      (outsideNeighborCount schlafliGraph schlafliTriple y : ℝ) =
+        (16:ℝ)*(schlafliTriple.card : ℝ) / ((Fintype.card (Fin 27) : ℝ) - schlafliTriple.card) := by
+    rw [schlafliTriple_neighbors y hy,schlafliTriple_card]
+    norm_num
+  have hresult := graphNoise_equitableCapacity hForney schlafliGraph 16 schlafliGraph_regular
+    (by decide) ε hε hε₁ hcall schlafliTriple (by decide) schlafliTriple_indep hstar hne
+  have hbranch : (1-ε)*log2 schlafliTriple.card + ε*log2
+      (((Fintype.card (Fin 27) : ℝ) - schlafliTriple.card) / 16) = log2 3 - ε := by
+    have hcast : ((Fintype.card (Fin 27) : ℝ) - schlafliTriple.card) / 16 = 3/2 := by
+      norm_num [schlafliTriple_card]
+    have hlog : log2 (3/2) = log2 3 - 1 := by
+      unfold log2
+      rw [Real.log_div (by norm_num) (by norm_num)]
+      field_simp [(Real.log_pos one_lt_two).ne']
+    rw [hcast,hlog,schlafliTriple_card]
+    push_cast
+    ring
+  have hnotComplete : schlafliGraph ≠ ⊤ := by
+    intro hc
+    have h := (SimpleGraph.top_adj (V := Fin 27) 0 7).2 (by decide : (0:Fin 27) ≠ 7)
+    rw [← hc] at h
+    exact (by decide : ¬ schlafliGraphEdge 0 7) ((schlafliGraph_adj 0 7).1 h)
+  dsimp only
+  refine ⟨hresult.1.trans hbranch,hresult.2.trans hbranch,?_,
+    graphNoise_zeroError_codeSize schlafliGraph 16 schlafliGraph_regular (by decide) hε hε₁
+      schlafliGraph_closed_neighborhoods⟩
+  intro hl
+  have hs : ε < 1 - lovaszTheta schlafliGraph / (Fintype.card (Fin 27) : ℝ) := by
+    rw [hθ]
+    norm_num
+    linarith
+  exact graphNoise_equitableCapacity_separation hForney schlafliGraph 16 schlafliGraph_regular
+    (by decide) ε hε hε₁ hs schlafliTriple (schlafliTriple_card.trans schlafliGraph_indepNumber_and_theta.1.symm)
+    hnotComplete schlafliTriple_indep hstar hne
 
 end InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverse
