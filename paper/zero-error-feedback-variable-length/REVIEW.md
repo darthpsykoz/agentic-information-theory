@@ -2,6 +2,8 @@
 paper: zero-error-feedback-variable-length
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173688
+zenodo_concept_doi: 10.5281/zenodo.25173687
 paper_type: note
 authors: ["Leonard MacEachern", "Gökhan Mergen"]
 human_contributors: ["Leonard MacEachern | maceacla | mathematical proof and Lean 4 formalization"]

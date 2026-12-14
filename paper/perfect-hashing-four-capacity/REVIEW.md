@@ -2,6 +2,8 @@
 paper: perfect-hashing-four-capacity
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173653
+zenodo_concept_doi: 10.5281/zenodo.25173651
 paper_type: full-paper
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: zero-error

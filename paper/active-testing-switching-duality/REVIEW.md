@@ -2,6 +2,8 @@
 paper: active-testing-switching-duality
 editorial_status: t-it-ready
 verified: 2026-12-05
+zenodo_doi: 10.5281/zenodo.25173510
+zenodo_concept_doi: 10.5281/zenodo.25173509
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

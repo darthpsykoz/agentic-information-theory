@@ -84,6 +84,7 @@ _SYMBOLS = {
     "upsilon": "υ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
     "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ",
     "Upsilon": "Υ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+    "odot": "⊙", "bigodot": "⊙", "ominus": "⊖", "oslash": "⊘", "bullet": "•", "diamond": "⋄",
     "boxtimes": "⊠", "boxplus": "⊞", "bigcup": "⋃", "bigcap": "⋂", "coloneqq": "≔", "triangleq": "≜",
     "colon": ":", "lvert": "|", "rvert": "|", "lVert": "‖", "rVert": "‖", "aleph": "ℵ",
     "quad": " ", "qquad": " ",
@@ -92,7 +93,7 @@ _SYMBOLS = {
 _SPACED = {"le", "leq", "leqslant", "ge", "geq", "geqslant", "ne", "neq", "lt", "gt", "ll", "gg", "approx",
            "simeq", "equiv", "propto", "to", "rightarrow", "Rightarrow", "leftarrow", "Leftarrow",
            "leftrightarrow", "iff", "mapsto", "in", "notin", "ni", "subseteq", "subset", "supseteq", "supset",
-           "cup", "cap", "setminus", "coloneqq", "triangleq"}
+           "cup", "cap", "setminus", "coloneqq", "triangleq", "mid"}
 _NAMED_OPS = {"log", "ln", "exp", "min", "max", "sup", "inf", "lim", "limsup", "liminf", "dim", "det", "tr",
               "Pr", "Tr", "rank", "deg", "gcd", "arg", "argmax", "argmin", "sin", "cos", "tanh", "sech", "mmse"}
 _DROP = {"left", "right", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "big", "Big", "bigg", "Bigg",
@@ -127,6 +128,8 @@ def _group(s: str, i: int) -> tuple[str, int]:
 
 def _wrap(x: str) -> str:
     x = x.strip()
+    if re.fullmatch(r"\([^()]*\)", x):  # already parenthesized, e.g. Σ^{(X)}
+        return x
     # '_' is a word character but must not pass: C^{d_A} has to print as C^(d_A), not C^d_A.
     return x if len(x) <= 1 or re.fullmatch(r"[^\W_][^\W_′.·]*|√?[^\W_]+|\S", x) else f"({x})"
 
@@ -153,7 +156,10 @@ def _plain_math(expr: str) -> str:
             if name in ("frac", "dfrac", "tfrac"):
                 a, i = _group(s, i)
                 b, i = _group(s, i)
-                out.append(f"{_wrap(_plain_math(a))}/{_wrap(_plain_math(b))}")
+                den = _plain_math(b).strip()
+                # a product in the denominator needs parentheses: \frac{D}{8d} is D/(8d), not D/8d
+                den = den if re.fullmatch(r"\d+|\S|\([^()]*\)", den) else f"({den})"
+                out.append(f"{_wrap(_plain_math(a))}/{den}")
             elif name in ("binom", "dbinom", "tbinom"):
                 a, i = _group(s, i)
                 b, i = _group(s, i)
@@ -178,7 +184,8 @@ def _plain_math(expr: str) -> str:
             else:  # \log, \max, \Pr, custom macros such as \TV: keep the name, spaced like an operator
                 prev = "".join(out).rstrip(" ")
                 sep = " " if prev and (prev[-1].isalnum() or prev[-1] in ")]′⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ₀₁₂₃₄₅₆₇₈₉") else ""
-                out.append(sep + name + (" " if name in _NAMED_OPS and i < len(s) and s[i].isalnum() else ""))
+                nxt_word = i < len(s) and (s[i].isalnum() or (name in _NAMED_OPS and re.match(r"\\[A-Za-z]", s[i:])))
+                out.append(sep + name + (" " if nxt_word else ""))
         elif c in "_^":
             a, i = _group(s, i + 1)
             a = _plain_math(a).strip()
@@ -290,7 +297,7 @@ def paper_zenodo_metadata(d: pathlib.Path) -> dict | None:
         (f"{SITE_URL}papers/{slug}.html", "isIdenticalTo", "publication-preprint"),
         (f"{REPO_URL}/tree/main/paper/{slug}", "isSupplementedBy", "software"),
     ]
-    family, given = (x.strip() for x in AUTHOR_NAME.split(",", 1))
+    creators_legacy, creators_rdm = paper_creators(meta)
     return {
         "slug": slug,
         "zenodo_doi": meta.get("zenodo_doi", ""),
@@ -301,7 +308,7 @@ def paper_zenodo_metadata(d: pathlib.Path) -> dict | None:
             "publication_type": "preprint",
             "publication_date": pub_date,
             "description": description,
-            "creators": [{"name": AUTHOR_NAME}],
+            "creators": creators_legacy,
             "keywords": dedup_kw,
             "license": "cc-by-4.0",
             "access_right": "open",
@@ -318,7 +325,7 @@ def paper_zenodo_metadata(d: pathlib.Path) -> dict | None:
                 "title": title,
                 "publication_date": pub_date,
                 "publisher": PUBLISHER,
-                "creators": [{"person_or_org": {"type": "personal", "family_name": family, "given_name": given}}],
+                "creators": creators_rdm,
                 "description": description,
                 "rights": [{"id": "cc-by-4.0"}],
                 "subjects": [{"subject": k} for k in dedup_kw],
@@ -332,6 +339,51 @@ def paper_zenodo_metadata(d: pathlib.Path) -> dict | None:
             },
         },
     }
+
+
+def human_contributors() -> dict:
+    """name -> {affiliation, orcid} from contributors/humans.yml (a flat, hand-maintained YAML list)."""
+    path = ROOT / "contributors" / "humans.yml"
+    people, cur = {}, None
+    if not path.is_file():
+        return people
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        m = re.match(r"\s*-?\s*(name|affiliation|orcid):\s*\"?([^\"]*)\"?\s*$", line)
+        if line.lstrip().startswith("- "):
+            cur = {}
+        if m and cur is not None:
+            cur[m.group(1)] = m.group(2).strip()
+            if "name" in cur:
+                people[cur["name"]] = cur
+    return people
+
+
+def paper_creators(meta: dict) -> tuple[list, list]:
+    """Creators in paper order from REVIEW.md `authors: ["A B", ...]` (default: the project author),
+    with affiliation and ORCID for opted-in human contributors."""
+    raw = meta.get("authors", "")
+    names = re.findall(r'"([^"]+)"', raw) if raw.startswith("[") else []
+    family0, given0 = (x.strip() for x in AUTHOR_NAME.split(",", 1))
+    names = names or [f"{given0} {family0}"]
+    people = human_contributors()
+    legacy, rdm = [], []
+    for n in names:
+        given, family = n.rsplit(" ", 1)
+        info = people.get(n, {})
+        c_legacy = {"name": f"{family}, {given}"}
+        person = {"type": "personal", "family_name": family, "given_name": given}
+        c_rdm = {"person_or_org": person}
+        if info.get("orcid"):
+            c_legacy["orcid"] = info["orcid"]
+            person["identifiers"] = [{"scheme": "orcid", "identifier": info["orcid"]}]
+        if info.get("affiliation"):
+            c_legacy["affiliation"] = info["affiliation"]
+            c_rdm["affiliations"] = [{"name": info["affiliation"]}]
+        legacy.append(c_legacy)
+        rdm.append(c_rdm)
+    return legacy, rdm
 
 
 def lean_modules(review_text: str) -> list[str]:

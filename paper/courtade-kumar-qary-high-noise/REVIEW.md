@@ -2,6 +2,8 @@
 paper: courtade-kumar-qary-high-noise
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173593
+zenodo_concept_doi: 10.5281/zenodo.25173592
 paper_type: note
 target_venue: "Note Preprint"
 category: entropy-inequalities

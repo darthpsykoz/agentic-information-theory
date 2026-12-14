@@ -2,6 +2,8 @@
 paper: primitive-bsc-relay-disproof
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173659
+zenodo_concept_doi: 10.5281/zenodo.25173658
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

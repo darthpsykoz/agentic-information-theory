@@ -2,6 +2,8 @@
 paper: trifferent-fourier-support-rank
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25173676
+zenodo_concept_doi: 10.5281/zenodo.25173675
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

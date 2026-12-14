@@ -2,6 +2,8 @@
 paper: finite-state-channel-capacity
 editorial_status: t-it-ready
 verified: 2026-12-06
+zenodo_doi: 10.5281/zenodo.25172384
+zenodo_concept_doi: 10.5281/zenodo.25172383
 paper_type: note
 authors: ["Leonard MacEachern", "Gökhan Mergen"]
 human_contributors: ["Leonard MacEachern | maceacla | channel construction, mathematical proof, and Lean 4 formalization"]

@@ -2,6 +2,8 @@
 paper: chong-motani-relay-suboptimality
 editorial_status: t-it-ready
 verified: 2026-12-02
+zenodo_doi: 10.5281/zenodo.24907627
+zenodo_concept_doi: 10.5281/zenodo.24907626
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

@@ -2,6 +2,8 @@
 paper: mrs-gerber-cyclic-groups-disproof
 editorial_status: t-it-ready
 verified: 2026-12-02
+zenodo_doi: 10.5281/zenodo.25173636
+zenodo_concept_doi: 10.5281/zenodo.25173635
 paper_type: full-paper
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: entropy-inequalities

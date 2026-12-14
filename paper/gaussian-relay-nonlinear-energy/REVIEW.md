@@ -3,6 +3,8 @@ paper: gaussian-relay-nonlinear-energy
 editorial_status: t-it-ready
 paper_type: full-paper
 verified: 2026-12-05
+zenodo_doi: 10.5281/zenodo.25173624
+zenodo_concept_doi: 10.5281/zenodo.25173623
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: network-info-theory
 review_rounds: 2

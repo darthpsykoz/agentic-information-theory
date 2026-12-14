@@ -2,6 +2,8 @@
 paper: cascade-rate-distortion
 editorial_status: t-it-ready
 verified: 2026-12-05
+zenodo_doi: 10.5281/zenodo.25173573
+zenodo_concept_doi: 10.5281/zenodo.25173572
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

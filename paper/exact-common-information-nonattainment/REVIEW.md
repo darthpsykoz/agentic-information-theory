@@ -2,6 +2,8 @@
 paper: exact-common-information-nonattainment
 editorial_status: t-it-ready
 verified: 2026-12-10
+zenodo_doi: 10.5281/zenodo.25173609
+zenodo_concept_doi: 10.5281/zenodo.25173608
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

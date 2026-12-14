@@ -2,6 +2,8 @@
 paper: witsenhausen-forest-subadditivity
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173680
+zenodo_concept_doi: 10.5281/zenodo.25173679
 paper_type: full-paper
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: zero-error

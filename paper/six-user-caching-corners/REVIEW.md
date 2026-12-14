@@ -2,6 +2,8 @@
 paper: six-user-caching-corners
 editorial_status: t-it-ready
 verified: 2026-12-12
+zenodo_doi: 10.5281/zenodo.25173672
+zenodo_concept_doi: 10.5281/zenodo.25173671
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

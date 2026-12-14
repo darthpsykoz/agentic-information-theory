@@ -2,6 +2,8 @@
 paper: qsc-two-valued-hypercontractivity
 editorial_status: t-it-ready
 verified: 2026-12-02
+zenodo_doi: 10.5281/zenodo.25173661
+zenodo_concept_doi: 10.5281/zenodo.25173660
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"

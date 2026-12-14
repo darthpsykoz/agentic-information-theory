@@ -2,6 +2,8 @@
 paper: zero-error-broadcast-c5
 editorial_status: t-it-ready
 verified: 2026-12-05
+zenodo_doi: 10.5281/zenodo.25173686
+zenodo_concept_doi: 10.5281/zenodo.25173685
 paper_type: note
 target_venue: "AI (Agentic) Trans. Inf. Theory (Note)"
 category: zero-error

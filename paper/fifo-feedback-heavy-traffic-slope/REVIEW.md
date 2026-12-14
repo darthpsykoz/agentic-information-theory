@@ -2,6 +2,8 @@
 paper: fifo-feedback-heavy-traffic-slope
 editorial_status: t-it-ready
 verified: 2026-12-11
+zenodo_doi: 10.5281/zenodo.25173616
+zenodo_concept_doi: 10.5281/zenodo.25173615
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"

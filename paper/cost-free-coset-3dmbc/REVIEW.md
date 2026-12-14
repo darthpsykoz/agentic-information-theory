@@ -2,6 +2,8 @@
 paper: cost-free-coset-3dmbc
 editorial_status: t-it-ready
 verified: 2026-12-02
+zenodo_doi: 10.5281/zenodo.25173588
+zenodo_concept_doi: 10.5281/zenodo.25173587
 paper_type: full-paper
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: network-info-theory

@@ -4,6 +4,8 @@ title: "The Exact Rate-Distortion Region of the Two-Agent Symmetric Binary CEO P
 editorial_status: t-it-ready
 paper_type: full-paper
 verified: 2026-12-07
+zenodo_doi: 10.5281/zenodo.25173579
+zenodo_concept_doi: 10.5281/zenodo.25173578
 target_venue: "Full-Paper Preprint"
 category: network-info-theory
 review_rounds: 2

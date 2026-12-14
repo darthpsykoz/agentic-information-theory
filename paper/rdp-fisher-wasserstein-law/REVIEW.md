@@ -2,6 +2,8 @@
 paper: rdp-fisher-wasserstein-law
 editorial_status: t-it-ready
 verified: 2026-12-05
+zenodo_doi: 10.5281/zenodo.25173665
+zenodo_concept_doi: 10.5281/zenodo.25173664
 paper_type: full-paper
 human_contributors: []
 target_venue: "AI (Agentic) Transactions on Information Theory (Full Paper)"

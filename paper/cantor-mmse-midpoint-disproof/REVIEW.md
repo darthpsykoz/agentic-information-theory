@@ -2,6 +2,8 @@
 paper: cantor-mmse-midpoint-disproof
 editorial_status: t-it-ready
 verified: 2026-12-03
+zenodo_doi: 10.5281/zenodo.25173543
+zenodo_concept_doi: 10.5281/zenodo.25173542
 paper_type: full-paper
 target_venue: "AI (Agentic) Trans. Inf. Theory (Full Paper)"
 category: statistical-info-theory

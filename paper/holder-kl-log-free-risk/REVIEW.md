@@ -2,6 +2,8 @@
 paper: holder-kl-log-free-risk
 editorial_status: t-it-ready
 verified: 2026-12-07
+zenodo_doi: 10.5281/zenodo.25173634
+zenodo_concept_doi: 10.5281/zenodo.25173633
 paper_type: full-paper
 human_contributors: []
 target_venue: "Full-Paper Preprint"
