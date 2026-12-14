@@ -6,8 +6,8 @@ target_venue: "Full-Paper Preprint"
 category: channel-capacity
 review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Strong flagship Full-Paper Preprint unifying four rigorously proved finite-SNR results for the optical intensity channel (universal binary optimality, peak-inactive binary plateau, sharp exponential peak-penalty law, and zero-slack piecewise Gaussian–exponential duality bound). Pass-2 fresh-context adversarial audit fixed three minor boundary/exponent edge cases, verified Li (2025) primary-source metadata, and tightened the abstract; held at major-update solely pending §1.6 Lean 4 gate."
-next_steps: "Recompile main.pdf after Pass-2 fixes and formalize core analytic theorems in Lean 4 once continuous-alphabet Bridge/Known infrastructure is ready."
+verdict_summary: "Theorem 2(2) needs a second-order correction to the optimizer-location asymptotic. Lean verifies the Gaussian–exponential dual objective, its derivative and endpoint limit, and its exact scalar supremum from Theorem 4(1)."
+next_steps: "Correct the location and width asymptotics, then connect the verified scalar supremum to continuous-alphabet capacity duality and formalize the remaining claims."
 tags: [optical-intensity-channel, channel-capacity, discrete-input, peak-power, duality-bounds, kkt-conditions]
 ---
 
@@ -15,10 +15,10 @@ tags: [optical-intensity-channel, channel-capacity, discrete-input, peak-power, 
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`, gated solely by §1.6 Lean 4 formal-verification requirement; Pass-2 adversarial refereeing completed)
+- **Status:** `In review/revision` (`major-update`, pending the asymptotic correction and the remaining Lean proofs)
 - **Preprint category:** `Full-Paper Preprint`
 - **4-Axis *IEEE T-IT* Assessment (Updated Pass 2):**
-  - **Correctness & Rigor:** `4/5` — Every numbered theorem, lemma, and proposition (Theorems 1–4, Lemma 1, Propositions 1–2) has been independently audited line by line and cross-checked numerically (`g'(x)` cancellation, `U_1` Table II values and low-SNR inequality, `A_conv = 2.92167`, `delta_0 = 0.83992368`, Prop. 1 Hermite norm bound); held below `5/5` strictly by the §1.6 Lean 4 gate.
+  - **Correctness & Rigor:** `4/5` in the Round 2 assessment. The subsequent audit found the incorrect location remainder documented below.
   - **Originality & Technical Novelty:** `4.5/5` — Four genuinely new results: (i) the peak-inactive binary plateau theorem ($A \notin \supp(P^*)$ on $(x_1^*, x_2)$ of diverging width $\sim \sqrt{2\ln(1/\mathcal{E})}$ and non-concavity of $C_B^{\mathrm{abs}}(A, \mathcal{E})$ in $A$), (ii) the sharp two-sided exponential peak-penalty law $C_A(m) - F_R(m) = \Theta_m(e^{-C_A'(m)R})$ with bounded support gaps, (iii) the exact derivative cancellation $g'(x) = \Phi(\delta-x)(x-\lambda) - K\varphi(\delta-x)$ yielding a zero-slack single-parameter bound $U_1(\mathcal{E}; \delta)$ simultaneously sharp at high, low, and moderate SNR, and (iv) the universal $\sech^2$-curvature binary threshold $A_{\mathrm{conv}} > \sqrt{2\pi}$ valid across all duty cycles $\alpha \in (0, 1]$.
   - **Significance & Scope:** `4.5/5` — Shrinks the moderate-SNR closed-form gap from $0.56$–$0.82$ bits to $0.0037$–$0.0051$ bits, discovers an unexpected failure of peak-boundary occupancy and peak-concavity in asymmetric optical channels, and quantifies the exact exponential cost of peak clipping.
   - **Clarity, Conciseness & Exposition:** `4.5/5` — Clean standalone IEEEtran structure; technical low-$\mathcal{E}$ asymptotics placed in Appendix A; clear separation of proved theorems from numerical benchmarks; zero repository leakage and 13/13 cited BibTeX entries.
@@ -64,7 +64,9 @@ The positive $s^{-2}$ term exceeds the printed remainder order. A minimal repair
 | Theorem 2(2) (Attainment, stationarity, and low-$\mathcal{E}$ asymptotics) | The printed location expansion has a missing positive term of order $1/\ln(1/\mathcal E)$, as detailed above | `NONE` (correctness hold on `eq:x1-asymp`) |
 | Proposition 1 (Effective peak cutoff & finite-grid computability) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Sharp peak-penalty law $C_A(m) - F_R(m) = \Theta_m(e^{-\lambda R})$ & support bounds) | None yet (analytically audited) | `NONE` |
-| Theorem 4 (Zero-slack piecewise Gaussian–exponential duality bound $U_1(\mathcal{E}; \delta)$) | None yet (analytically audited; $\delta_0$, Table II, and low-SNR bound cross-checked) | `NONE` |
+| Theorem 4(1), dual density, derivative cancellation, normalized-derivative monotonicity, endpoint limit, and scalar supremum equality | `integral_gaussianExponentialDensity`, `dualObjective_eq_closed`, `hasDerivAt_dualObjective`, `strictMono_normalized_dual_derivative`, `dualObjective_tendsto_atTop`, `dualObjective_iSup` in `InfoTheory.PaperProofs.OpticalIntensityPeakPlateau` | `MATCH` |
+| Theorem 4(1), capacity inequality in `eq:zero-slack-sup` | The package evaluates the dual objective; bridging the supremum to capacity requires continuous-alphabet duality for the feasible input laws | `NONE` |
+| Theorem 4(2)–(3), tuned single-parameter bound and high-/low-intensity estimates | None yet | `NONE` |
 | Proposition 2 (Shifted-exponential dual tail lemma & quadratic grid supremum) | None yet (analytically audited) | `NONE` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
