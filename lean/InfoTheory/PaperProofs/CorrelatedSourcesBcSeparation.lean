@@ -11,6 +11,7 @@ import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.ProjectivePla
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.RateMatching
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.RegionBounds
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.SpectralLimits
+import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.StabilityConverse
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.VirtualExtraction
 
 /-!
