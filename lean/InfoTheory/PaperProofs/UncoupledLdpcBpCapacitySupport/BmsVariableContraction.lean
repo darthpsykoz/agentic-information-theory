@@ -117,7 +117,8 @@ theorem repeatedEntropy_contraction (c : BinaryObservation Y) (b : BinaryObserva
 noncomputable def mixedVariableWeight (N : ℕ) (θ : ℝ) (i : ℕ) : ℝ :=
   (if i < N then (1 - θ) / (N : ℝ) else 0) + θ / ((N : ℝ) + 1)
 
-private theorem mixedVariableWeight_nonneg {N : ℕ} {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
+/-- Every coefficient is nonnegative for a mixing parameter in the unit interval. -/
+theorem mixedVariableWeight_nonneg {N : ℕ} {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
     (i : ℕ) : 0 ≤ mixedVariableWeight N θ i := by
   unfold mixedVariableWeight
   apply add_nonneg _ (div_nonneg hθ.1 (by positivity))
@@ -125,7 +126,8 @@ private theorem mixedVariableWeight_nonneg {N : ℕ} {θ : ℝ} (hθ : θ ∈ Se
   · exact div_nonneg (sub_nonneg.mpr hθ.2) (Nat.cast_nonneg _)
   · exact le_rfl
 
-private theorem sum_mixedVariableWeight_mul (N : ℕ) (θ : ℝ) (f : ℕ → ℝ) :
+/-- Integrating any function of the exponent against the two mixed blocks. -/
+theorem sum_mixedVariableWeight_mul (N : ℕ) (θ : ℝ) (f : ℕ → ℝ) :
     (∑ i ∈ range (N + 1), mixedVariableWeight N θ i * f i) =
       (1 - θ) * ((∑ i ∈ range N, f i) / (N : ℝ)) +
         θ * ((∑ i ∈ range (N + 1), f i) / ((N : ℝ) + 1)) := by

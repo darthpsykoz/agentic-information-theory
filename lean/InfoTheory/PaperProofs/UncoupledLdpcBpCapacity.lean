@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsVariableContraction
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsConverseEndpoint
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -284,16 +284,6 @@ namespace BinaryObservation
 universe v
 variable {Y : Type v} [MeasurableSpace Y]
 
-/-- The extrinsic check moment of independent parity observations is the
-corresponding power of the incoming moment. -/
-theorem moment_checkPower (a : BinaryObservation Y) (n k : ℕ) :
-    (a.checkPower n).moment k = (a.moment k) ^ (n + 1) := by
-  induction n with
-  | zero => change a.moment k = a.moment k ^ 1; exact (pow_one _).symm
-  | succ n ih =>
-      change (a.check (a.checkPower n)).moment k = a.moment k ^ (n + 1 + 1)
-      rw [moment_check, ih, pow_succ' _ (n + 1)]
-
 private theorem normalizedCheckWeight_nonneg {R : ℝ} (hR : 0 < R)
     (j₀ m i : ℕ) : 0 ≤ checkWeight R j₀ i / checkNormalizer R j₀ m := by
   have hz : 0 ≤ checkNormalizer R j₀ m :=
@@ -430,6 +420,72 @@ theorem universalDecoding_finite (c : BinaryObservation Y) (hc : c.IsOutputSymme
       hR hR₁ hs hs₁ hcH hj₀ hm hK hN hKpow hKprod hθ)
     (fun t => gain_sub_gain_le_entropy_drop (densityVariable_degradesTo lam ρ c t) (y t).channel)).2
 
+/-- The check-degree law has the manuscript's exact integrated polynomial. -/
+theorem checkDegreeLaw_polynomialIntegral {R : ℝ} (hR : 0 < R) {j₀ m : ℕ}
+    (hj₀ : 1 ≤ j₀) (hm : 0 < m) :
+    (checkDegreeLaw.{v} (j₀ := j₀) hR hm).polynomialIntegral = checkIntegral R j₀ m := by
+  unfold DegreeLaw.polynomialIntegral checkIntegral
+  calc
+    _ = ∑ j : ULift.{v} (Fin m), (checkWeight R j₀ j.down.val /
+          ((j₀ : ℝ) + j.down.val + 1)) / checkNormalizer R j₀ m := by
+      apply sum_congr rfl
+      intro j _
+      change (ENNReal.ofReal (checkWeight R j₀ j.down.val / checkNormalizer R j₀ m)).toReal /
+        ((j₀ + j.down.val - 1 + 2 : ℕ) : ℝ) = _
+      rw [ENNReal.toReal_ofReal (normalizedCheckWeight_nonneg hR j₀ m j.down.val),
+        show j₀ + j.down.val - 1 + 2 = j₀ + j.down.val + 1 by omega]
+      push_cast
+      rw [div_right_comm]
+    _ = _ := by
+      rw [← sum_div, sum_lifted_fin (fun j => checkWeight R j₀ j / ((j₀ : ℝ) + j + 1))]
+
+/-- The mixed variable degree law has the manuscript's exact integrated polynomial. -/
+theorem mixedVariableDegreeLaw_polynomialIntegral {K N : ℕ} (hK : 1 ≤ K) (hN : 0 < N)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
+    (mixedVariableDegreeLaw.{v} K hN hθ).polynomialIntegral = mixedIntegral K N θ := by
+  unfold DegreeLaw.polynomialIntegral mixedIntegral
+  let f (i : ℕ) := 1 / ((K : ℝ) + i + 1)
+  calc
+    _ = ∑ i : ULift.{v} (Fin (N + 1)), mixedVariableWeight N θ i.down.val * f i.down.val := by
+      apply sum_congr rfl
+      intro i _
+      change (ENNReal.ofReal (mixedVariableWeight N θ i.down.val)).toReal /
+        ((K + i.down.val - 1 + 2 : ℕ) : ℝ) = _
+      rw [ENNReal.toReal_ofReal (mixedVariableWeight_nonneg hθ i.down.val),
+        show K + i.down.val - 1 + 2 = K + i.down.val + 1 by omega]
+      simp [f, div_eq_mul_inv]
+    _ = ∑ i ∈ range (N + 1), mixedVariableWeight N θ i * f i := sum_lifted_fin (fun i => mixedVariableWeight N θ i * f i)
+    _ = _ := by
+      rw [sum_mixedVariableWeight_mul, flatIntegral, flatIntegral, Nat.cast_add, Nat.cast_one]
+
+/-- The exact-rate sequence eventually decodes all BMS channels under every
+strictly sub-capacity entropy bound, the lower threshold claim in Theorem 1(2). -/
+theorem exists_exactRateUniversalDecodingSequence {R : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    {j₀ K : ℕ} (hj₀ : 1 ≤ j₀) (hK : 2 ≤ K)
+    (hKpow : (2 : ℝ) ^ (1 - (K : ℝ) / 2) ≤ (1 - R) / 2)
+    (hKprod : 1 ≤ (K : ℝ) * firstEntropyCoefficient * ((1 - R) / 4)^2) :
+    ∃ (N : ℕ → ℕ) (θ : ℕ → ℝ),
+      (∀ᶠ m in atTop, 1 ≤ N m ∧ θ m ∈ Set.Ico (0 : ℝ) 1 ∧
+        mixedDesignRate R j₀ m K (N m) (θ m) = R) ∧
+      ∀ s < 1 - R, ∀ᶠ m in atTop,
+        ∃ (hm : 0 < m) (hN : 0 < N m) (hθ : θ m ∈ Set.Icc (0 : ℝ) 1),
+          ∀ (A : Type v) [MeasurableSpace A] (c : BinaryObservation A), c.IsOutputSymmetric →
+            c.entropy ≤ s → Tendsto (fun t =>
+              (densityVariable (mixedVariableDegreeLaw K hN hθ)
+                (checkDegreeLaw (j₀ := j₀) hR hm) c t).channel.entropy) atTop (𝓝 0) := by
+  obtain ⟨N, θ, hRate, hEventually⟩ := exists_exactRateSequence_eventually_descent hR hR₁ hj₀ K
+  refine ⟨N, θ, hRate, fun s hs => ?_⟩
+  let s' := max ((1 - R) / 2) s
+  have hs' : s' < 1 - R := max_lt (by linarith only [hR₁]) hs
+  filter_upwards [hRate, eventually_gt_atTop (0 : ℕ), hEventually s' hs'] with m hRateM hm hStrict
+  obtain ⟨hN, hθ, _⟩ := hRateM
+  refine ⟨hm, hN, ⟨hθ.1, hθ.2.le⟩, ?_⟩
+  intro A _ c hc hcH
+  have hM : j₀ + m - 1 = (j₀ - 1) + m := by omega
+  refine universalDecoding_finite c hc hR hR₁ (le_max_left _ _) hs'
+    (hcH.trans (le_max_right _ _)) hj₀ hm hK hN hKpow hKprod ⟨hθ.1, hθ.2.le⟩ ?_
+  simpa only [hM, Nat.cast_add] using hStrict
+
 end BinaryObservation
 
 run_cmd do
@@ -474,7 +530,16 @@ run_cmd do
       ``BinaryObservation.moment_checkDegreeUpdate, ``BinaryObservation.variableGain_checkDegreeUpdate_lower,
       ``BinaryObservation.repeatedEntropy_drop, ``BinaryObservation.repeatedEntropy_contraction,
       ``BinaryObservation.variableGain_mixedVariableUpdate, ``BinaryObservation.variableGain_mixedVariableUpdate_upper,
-      ``BinaryObservation.variableGain_mixedCheckUpdate_upper, ``BinaryObservation.universalDecoding_finite] do
+      ``BinaryObservation.variableGain_mixedCheckUpdate_upper, ``BinaryObservation.universalDecoding_finite,
+      ``BinaryObservation.DegreeLaw.integral_polynomial, ``BinaryObservation.DegreeLaw.rightEndpoint_sum_le,
+      ``BinaryObservation.moment_checkUpdate, ``BinaryObservation.densityCheck_rightEndpoint_sum_le,
+      ``BinaryObservation.exists_exactRateUniversalDecodingSequence,
+      ``BinaryObservation.checkDegreeLaw_polynomialIntegral,
+      ``BinaryObservation.mixedVariableDegreeLaw_polynomialIntegral,
+      ``BinaryObservation.hasSum_entropy_drop_of_replaced_observation,
+      ``BinaryObservation.entropy_drop_of_replaced_observation_le,
+      ``BinaryObservation.nodePerspectiveEntropy_le_variableUpdate,
+      ``BinaryObservation.tendsto_nodePerspectiveEntropy_of_decodes] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
