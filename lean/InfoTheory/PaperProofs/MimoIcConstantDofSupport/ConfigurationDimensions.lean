@@ -61,7 +61,8 @@ private theorem otherUsers_finrank {K M : ℕ} (j : Fin K) :
     Fintype.card_fin]
   simp
 
-private theorem exists_larger_subspace {E : Type*} [AddCommGroup E] [Module ℂ E]
+/-- Enlarge a subspace to any prescribed dimension between its rank and the ambient rank. -/
+theorem exists_larger_subspace {E : Type*} [AddCommGroup E] [Module ℂ E]
     [Module.Finite ℂ E] {q : ℕ} (V : Submodule ℂ E)
     (hV : finrank ℂ V ≤ q) (hq : q ≤ finrank ℂ E) :
     ∃ W : Submodule ℂ E, V ≤ W ∧ finrank ℂ W = q := by

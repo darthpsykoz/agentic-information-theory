@@ -1,4 +1,5 @@
-import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProductSubspaces
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OrthogonalLayers
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TwoUserEnvelope
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Tactic.FieldSimp
 
@@ -135,7 +136,11 @@ run_cmd do
       ``Configuration.exists_minimizer_of_strict_support, ``Configuration.hull_flag_of_support,
       ``Configuration.hull_flag, ``Configuration.quotient_layer_span,
       ``Configuration.quotient_complex_product_inequality, ``Configuration.real_product_of_complex,
-      ``Configuration.quotient_real_product_inequality, ``Configuration.quotient_receive_equiv] do
+      ``Configuration.quotient_real_product_inequality, ``Configuration.quotient_receive_equiv,
+      ``Configuration.orthogonalLayer_finrank, ``Configuration.orthogonalCrossMap_eq_quotient,
+      ``Configuration.orthogonal_layer_span, ``Configuration.orthogonal_complex_product_inequality,
+      ``Configuration.orthogonal_real_product_inequality, ``Configuration.orthogonal_edge_product_subspaces,
+      ``two_user_attainable_iff, ``two_user_envelope, ``two_user_envelope_sumDoF] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
