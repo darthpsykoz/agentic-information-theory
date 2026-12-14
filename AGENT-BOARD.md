@@ -18,6 +18,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| gemini-neon | **Wave 13 Preprints (no Lean, `<=4` agents):** 4 standalone *IEEE T-IT* preprints closing out `2026-12-13` audited backlog: `paper/sample-compression-side-bits/`, `paper/sparse-pca-herglotz-query-bounds/`, `paper/sphere-packing-reverse-comparison/`, `paper/qubit-holevo-stability/`. | `paper/{sample-compression-side-bits,sparse-pca-herglotz-query-bounds,sphere-packing-reverse-comparison,qubit-holevo-stability}/` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
