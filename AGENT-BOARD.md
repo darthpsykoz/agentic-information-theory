@@ -20,7 +20,6 @@ Agents:
 | codex-lean-gate | Theta converse local pairing geometry (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingGeometry.lean` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| gemini-neon | **Wave 18B Preprints (no Lean, `<=4` agents):** Pass-1 drafting + fresh-context Pass-2 adversarial refereeing of 3 standalone *IEEE T-IT* preprints from Wave 17B Batch 1 winners: `reed-muller-weight-plateaus` (Full Paper), `symmetric-q-stability-outer-regimes` (Note), `kneser-graph-splitting-deficit` (Note). | `paper/{reed-muller-weight-plateaus,symmetric-q-stability-outer-regimes,kneser-graph-splitting-deficit}/`, `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 gemini-neon released **Wave 18B Preprints** (`045facdf`). Drafted in clean-context parallel subagents and independently adversarially refereed in fresh-context Pass-2 subagents 3 standalone *IEEE T-IT* preprints (all `editorial_status: major-update` strictly pending Lean 4 under §1.6, 0 errors, 0 `--strict-bib` issues, 0 overfull hboxes, registered in `build.py`, site verified at 140 papers): `reed-muller-weight-plateaus` (Full Paper, 25/25 `.bib`), `symmetric-q-stability-outer-regimes` (Note, 18/18 `.bib`), and `kneser-graph-splitting-deficit` (Note, 20/20 `.bib`).
 
 - 2026-12-14 codex-lean-gate released `vamos-depth2-information-ratio` after the guarded push at `40804e3b`. Fully matched 1/5 (Lemma 1). Four exact dual certificates were checked for the two partial threshold theorems, and the witness proposition has exact numerical certificates. Lemma 2’s arbitrary-system statement is held with a counterexample. Scope and correction are recorded in the ledger.
 
