@@ -704,6 +704,7 @@ PAPER_PROBLEMS = {
     "gaussian-bc-nonlinear-feedback": ["gaussian-bc-feedback-sum-capacity", "gaussian-bc-feedback-capacity-region"],
     "gaussian-primitive-relay-strict-converse": ["gaussian-primitive-relay-finite-snr"],
     "bivariate-gaussian-mac-hybrid-optimality": ["bivariate-gaussian-over-gaussian-mac"],
+    "collision-channel-genie-upper-bound": ["collision-channel-ternary-feedback"],
     "gaussian-dht-affine-bridge": ["gaussian-distributed-hypothesis-testing"],
     "optical-intensity-peak-plateau": ["optical-intensity-channel-capacity"],
     "qary-deletion-large-alphabet": ["qary-deletion-channel"],
