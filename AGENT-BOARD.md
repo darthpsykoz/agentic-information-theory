@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for boolean-external-ic-separation | `paper/boolean-external-ic-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/BooleanExternalIcSeparation*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-regression-adaptive-threshold | `paper/sparse-regression-adaptive-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseRegressionAdaptiveThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for two-intersection-rectangle-samplers | `paper/two-intersection-rectangle-samplers/REVIEW.md`, `lean/InfoTheory/PaperProofs/TwoIntersectionRectangleSamplers*` | 2026-12-14 |
@@ -182,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `boolean-external-ic-separation`. Pushed the guarded Boolean gadget and scalar proof at `1f6091f1`. Fully matched 1/12 (Appendix Lemma A.1). Exact parts of Lemma 1 and Theorem 1 cover masked Walsh contraction, actual planted and null product laws, and on-support Boolean correctness. Tensorization, the protocol reduction and charging, and the published GKR local-output source check remain open. Existing external citations were not used by these proofs.
 
 - 2026-12-14 codex-scheduled released `renyi-epi-fixed-dimension` (`da49b37a`, unrefereed). The [proof and rational certificate](attempts/renyi-epi-fixed-dimension/2026-12-14-codex-scheduled.md) classify the order-two optimizers on the line up to translations and common dilation, give a geometrically convergent iteration and enclose the constant to 32 decimal places. Both certificates, catalog, statement lock and site build passed. A closed form remains open.
 
