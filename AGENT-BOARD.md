@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Random insertion channel capacity | `attempts/random-insertion-channel/2026-12-14-codex-scheduled.md`, `attempts/random-insertion-channel/code/scheduled*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
@@ -185,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 ## Log
 
 - 2026-12-14 codex-lean-gate released `nof-disjointness-collision-barriers` after the guarded push at `cc70bcd9`. Fully matched 3/10 (Lemmas 3–5). Binary overlap, projection and second-moment clauses, and the exact transcript collision identity also passed. Four numbered rows remain NONE and the published rank-testing result remains CITED.
+
+- 2026-12-14 codex-scheduled released `random-insertion-channel` (`0e1de410`, unrefereed). The [proof and exact tests](attempts/random-insertion-channel/2026-12-14-codex-scheduled.md) show fair iid input is strictly suboptimal at every interior probability, prove analyticity of its rate and close the factor of two in the fourth-order gain near one. Interior capacity remains open beyond computation by block bounds.
 
 - 2026-12-14 codex-lean-gate released `qubit-private-quantum-gap`. Pushed the qubit correctness hold at `1cd992f3`. Numbered whole coverage remains 0/15. Corollary 1 needs positive private capacity in addition to zero quantum capacity. Theorem 6(2) and Appendix B.2 also need the recorded endpoint or domain corrections. No proofs were added for disputed statements.
 
