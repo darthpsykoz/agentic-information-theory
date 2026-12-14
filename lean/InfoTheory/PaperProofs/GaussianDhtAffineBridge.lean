@@ -2,6 +2,7 @@ import InfoTheory.PaperProofs.GaussianDhtAffineBridgeSupport.GaussianScaling
 import InfoTheory.PaperProofs.GaussianDhtAffineBridgeSupport.Transport
 import InfoTheory.PaperProofs.GaussianDhtAffineBridgeSupport.WaterFilling
 import InfoTheory.PaperProofs.GaussianDhtAffineBridgeSupport.ZeroRate
+import InfoTheory.PaperProofs.GaussianDhtAffineBridgeSupport.ScalarGeometry
 
 /-! Formal components of the Gaussian distributed testing affine bridge. -/
 
@@ -30,7 +31,9 @@ run_cmd do
       ``klDiv_common_marginal_eq_lintegral, ``transportCost,
       ``klDiv_le_transportCost, ``klDiv_le_mean_transportCost, ``gaussian_block_kl_le_mean_transportCost,
       ``gaussianHanValue, ``hasDerivAt_gaussianHanValue_tad, ``tadWaterRate_optimal,
-      ``existsUnique_tadWaterLevel, ``gaussianTad_waterFilling, ``bridge_zeroRate_ratios] do
+      ``existsUnique_tadWaterLevel, ``gaussianTad_waterFilling, ``bridge_zeroRate_ratios,
+      ``bridgeCovariance_stationary, ``gaussianHanValue_antidiagonal,
+      ``hasDerivAt_gaussianHanValue, ``gaussian_scalar_rate_parameter] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
