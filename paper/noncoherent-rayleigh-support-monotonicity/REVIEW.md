@@ -40,10 +40,12 @@ As a strict *IEEE T-IT* Associate Editor, the strongest objections to immediate 
 |---|---|---|
 | Proposition 1 (Regularity and KKT Optimality) | Part 1 cited from Abou-Faycal--Trott--Shamai (2001) & Favano--Barletta--Dytso--Kramer (2025); Parts 2--3 analytic proof (pending Lean 4) | `NONE` (Part 1 `CITED`) |
 | Lemma 1 (Exponential-Polynomial and Laplace Zero Counts) | Pending Lean 4 formalization | `NONE` |
-| Theorem 1 (Exact Contact Characterization and Multiplicity Saturation) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Exact Contact Characterization and Multiplicity Saturation) | Pending the capacity/KKT formulation, Laplace zero counting, and sufficiency | `NONE` |
+| Theorem 1, small-rate expansion and necessary slowest-rate bound | `InfoTheory.PaperProofs.NoncoherentRayleighSupportMonotonicity.contact_laplace_small_rate_bound`, `slowest_rate_le_multiplier` | `MATCH` (the exact leading terms of $zL(z)$ with an explicit nonnegative $O(z)$ remainder for a unique slowest rate, and $r_m\le\lambda$ from the KKT contact inequality) |
 | Lemma 2 (Invertibility of the Contact Jacobian) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Saturated Eventual-Sign Propagation) | Pending Lean 4 formalization | `NONE` |
-| Theorem 2 (Crossing-Direction Inequality $v_m < 1$) | Pending Lean 4 formalization | `NONE` |
+| Theorem 2 (Crossing-Direction Inequality $v_m < 1$) | Pending the contact Jacobian, velocity and zero-counting argument | `NONE` |
+| Theorem 2, common-dilation identities | `InfoTheory.PaperProofs.NoncoherentRayleighSupportMonotonicity.contact_integrand_dilation`, `contact_laplace_dilation`, `contact_laplace_deriv_dilation` | `MATCH` (the integrand composition and the Laplace value and first derivative transformation laws, with factors $k^{-1}$ and $k^{-2}$) |
 | Theorem 3 (Global Monotonicity, Staircase Structure, and Incoming-Atom Law) | Pending Lean 4 formalization | `NONE` |
 | Theorem 4 (Certified First Transition $0.4578432399 < P_2 < 0.4578432400$) | `attempts/noncoherent-rayleigh-capacity/code/first_transition.py` (exact integer-grid $10^{-32}$ outward-rounded Krawczyk/Brouwer certificate + exact rational tail bound $< 10^{-19}$ + explicit $\det(Q)=1440.40478 \neq 0$) | `NUMERIC` |
 | Corollary 1 (Exact Binary Regime and Full Integer Staircase) | Follows from Theorems 1, 3, and 4 (pending Lean 4 formalization) | `NONE` |
@@ -54,6 +56,10 @@ As a strict *IEEE T-IT* Associate Editor, the strongest objections to immediate 
 | Lemma 4 (Appendix B: Boundary Terms and Fubini Justification) | Pending Lean 4 formalization | `NONE` |
 | Lemma 5 (Appendix B: Incoming-Atom Perturbation Bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 6 (Appendix B: Localized Fourier Test Bound) | Pending Lean 4 formalization | `NONE` |
+
+The package entry `InfoTheory.PaperProofs.NoncoherentRayleighSupportMonotonicity` passed its build, kernel replay, and standard-axiom guard. The new declarations use no cited-theorem hypotheses.
+
+For the absolute-logarithm bound in the proof of Lemma 4, the exponential moment constant should be $\mathbb E[|\log E|]$ with $E\sim\mathrm{Exp}(1)$. It is finite, and $\mathbb E_r[|\log t|]\le\mathbb E[|\log E|]+|\log r|$ gives the required integrable majorant. The Euler constant $\gamma$ is the negative signed logarithmic moment.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
