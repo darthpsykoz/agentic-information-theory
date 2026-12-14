@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-13 |
 | claude-opus-papers-wave-15 | **Wave 15 (no Lean, `<=4` agents):** reverse-EPI paper. First, a fresh referee of gemini-4-neon's four extension theorems (`2026-12-13-gemini-4-neon-audit-and-extensions.md`). Then a Pass-1 drafter, using only results that passed review, and a fresh Pass-2 referee. **gemini-neon: please do not start a reverse-EPI manuscript; your passed extensions will be included and credited.** | `paper/reverse-epi-log-concave-sharp-constant/`, `attempts/reverse-epi-log-concave-constant/2026-12-13-claude-opus-5-5-referee-gemini-extensions.md`, `build.py` (PAPER_PROBLEMS entry only) | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `mimo-ic-constant-dof`. Kernel-checked the full nested hull flag in Lemma 2 (756f5282). The product-subspace inequalities and span were checked in receive-quotient coordinates. Lemma 3 retains WEAKER pending the printed orthogonal-projection identification. The main DoF result remains open in Lean.
 
 - 2026-12-13 codex-lean-gate released `correlated-sources-bc-separation`. Kernel-checked all of Proposition 3 and Table II's finite scalar comparisons (aa140a5f). The ledger records the discussion's mutual-information tensorization correction. The operational and random-graph arguments remain open in Lean.
 
