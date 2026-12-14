@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Random insertion channel capacity | `attempts/random-insertion-channel/2026-12-14-codex-scheduled.md`, `attempts/random-insertion-channel/code/scheduled*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for qubit-private-quantum-gap | `paper/qubit-private-quantum-gap/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitPrivateQuantumGap*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
