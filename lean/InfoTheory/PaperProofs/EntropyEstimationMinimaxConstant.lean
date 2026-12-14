@@ -634,6 +634,95 @@ theorem bessel_gap_entropy_pairing (σ : SignedMeasure ℝ≥0)
   linear_combination hzero - hmass' - entropyKernelConstant * hm'
 
 
+private theorem measure_bessel_transform_continuous (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
+    Continuous (fun t : ℝ => ∫ y : ℝ≥0, besselKernel t y ∂μ) := by
+  rw [continuous_iff_continuousAt]
+  intro t
+  apply tendsto_integral_filter_of_dominated_convergence (bound := fun _ => (1 : ℝ))
+  · exact Filter.Eventually.of_forall fun s => (measure_integrable_bessel μ s).aestronglyMeasurable
+  · exact Filter.Eventually.of_forall fun s =>
+      Filter.Eventually.of_forall fun y => besselKernel_abs_le_one s y
+  · exact integrable_const _
+  · exact Filter.Eventually.of_forall fun y =>
+      (besselKernel_continuous.comp (continuous_id.prodMk continuous_const)).continuousAt
+
+/-- Finite signed measures have continuous Bessel transforms, so the endpoints in
+the spectral annihilator condition follow from the open frequency interval. -/
+theorem witnessBesselTransform_continuous (σ : SignedMeasure ℝ≥0) :
+    Continuous (witnessBesselTransform σ) :=
+  (measure_bessel_transform_continuous _).sub (measure_bessel_transform_continuous _)
+
+theorem witness_gap_iff (σ : SignedMeasure ℝ≥0) :
+    (∀ t ∈ Set.Ioo (0 : ℝ) 1, witnessBesselTransform σ t = 0) ↔
+      ∀ t ∈ Set.Icc (0 : ℝ) 1, witnessBesselTransform σ t = 0 := by
+  constructor
+  · intro h t ht
+    have hc : IsClosed {u | witnessBesselTransform σ u = 0} :=
+      isClosed_eq (witnessBesselTransform_continuous _) continuous_const
+    have hsub : Set.Ioo (0 : ℝ) 1 ⊆ {u | witnessBesselTransform σ u = 0} := fun x hx => h x hx
+    exact closure_minimal hsub hc (by rwa [closure_Ioo zero_ne_one])
+  · exact fun h t ht => h t ⟨ht.1.le, ht.2.le⟩
+
+set_option maxHeartbeats 500000 in
+private theorem measure_entropyTarget_spectral (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
+    (∫ y : ℝ≥0, entropyTarget y ∂μ) =
+      ∫ t in Set.Ioi (1 : ℝ), (∫ y : ℝ≥0, besselKernel t y ∂μ) * t ^ (-(2 : ℝ)) := by
+  let κ := (volume : Measure ℝ).restrict (Set.Ioi 1)
+  let f (p : ℝ × ℝ≥0) := besselKernel p.1 p.2 * p.1 ^ (-(2 : ℝ))
+  have hi : Integrable (fun t : ℝ => t ^ (-(2 : ℝ))) κ :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one
+  have hF : Integrable f (κ.prod μ) := by
+    have hEmb : Continuous (fun p : ℝ × ℝ≥0 => (p.1, (p.2 : ℝ))) :=
+      continuous_fst.prodMk (NNReal.continuous_coe.comp continuous_snd)
+    have hJ : Measurable (fun p : ℝ × ℝ≥0 => besselKernel p.1 p.2) :=
+      (besselKernel_continuous.comp hEmb).measurable
+    have hb : Integrable (fun p : ℝ × ℝ≥0 => p.1 ^ (-(2 : ℝ))) (κ.prod μ) := hi.comp_fst μ
+    refine hb.mono' (hJ.aestronglyMeasurable.mul hb.aestronglyMeasurable) ?_
+    have ht : ∀ᵐ p : ℝ × ℝ≥0 ∂κ.prod μ, p.1 ∈ Set.Ioi (1 : ℝ) :=
+      (Measure.ae_prod_iff_ae_ae (measurableSet_Ioi.preimage measurable_fst)).2 <| by
+        filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+        exact Filter.Eventually.of_forall fun _ => ht
+    filter_upwards [ht] with p hp
+    have hnonneg : 0 ≤ p.1 ^ (-(2 : ℝ)) := Real.rpow_nonneg (zero_lt_one.trans hp).le _
+    change ‖besselKernel p.1 p.2 * p.1 ^ (-(2 : ℝ))‖ ≤ p.1 ^ (-(2 : ℝ))
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg hnonneg]
+    exact mul_le_of_le_one_left hnonneg (besselKernel_abs_le_one p.1 p.2)
+  have hr := (integral_prod_symm f hF).symm.trans (integral_prod f hF)
+  change (∫ y : ℝ≥0, (∫ t, f (t, y) ∂κ) ∂μ) =
+    ∫ t, (∫ y : ℝ≥0, besselKernel t y ∂μ) * t ^ (-(2 : ℝ)) ∂κ
+  rw [hr]
+  apply integral_congr_ae
+  refine Filter.Eventually.of_forall fun t => ?_
+  change (∫ y : ℝ≥0, besselKernel t y * t ^ (-(2 : ℝ)) ∂μ) =
+    (∫ y : ℝ≥0, besselKernel t y ∂μ) * t ^ (-(2 : ℝ))
+  exact integral_mul_const _ _
+
+/-- The first equality in Lemma 8(2) holds for every finite signed measure, with
+no moment or gap premise. -/
+theorem witness_entropyTarget_spectral (σ : SignedMeasure ℝ≥0) :
+    witnessIntegral σ (fun y => entropyTarget y) =
+      ∫ t in Set.Ioi (1 : ℝ), witnessBesselTransform σ t * t ^ (-(2 : ℝ)) := by
+  let μ := σ.toJordanDecomposition.posPart
+  let ν := σ.toJordanDecomposition.negPart
+  let κ := (volume : Measure ℝ).restrict (Set.Ioi 1)
+  unfold witnessBesselTransform witnessIntegral
+  rw [measure_entropyTarget_spectral μ, measure_entropyTarget_spectral ν]
+  have hi : Integrable (fun t : ℝ => t ^ (-(2 : ℝ))) κ :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one
+  have hin (m : Measure ℝ≥0) [IsFiniteMeasure m] :
+      Integrable (fun t => (∫ y : ℝ≥0, besselKernel t y ∂m) * t ^ (-(2 : ℝ))) κ := by
+    apply (hi.const_mul (m.real Set.univ)).mono'
+      ((measure_bessel_transform_continuous m).aestronglyMeasurable.mul hi.aestronglyMeasurable)
+    filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+    have hnonneg : 0 ≤ t ^ (-(2 : ℝ)) := Real.rpow_nonneg (zero_lt_one.trans ht).le _
+    rw [Pi.mul_apply, norm_mul, Real.norm_of_nonneg hnonneg]
+    apply mul_le_mul_of_nonneg_right _ hnonneg
+    simpa using norm_integral_le_of_norm_le_const (μ := m) (C := (1 : ℝ))
+      (Filter.Eventually.of_forall fun y : ℝ≥0 => show ‖besselKernel t y‖ ≤ 1 from besselKernel_abs_le_one t y)
+  rw [← integral_sub (hin μ) (hin ν)]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun t => (sub_mul _ _ _).symm
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -642,7 +731,8 @@ run_cmd do
       ``besselKernel_c0, ``entropyTarget_c0, ``entropyKernelIntegrand,
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
-      ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing] do
+      ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing,
+      ``witnessBesselTransform_continuous, ``witness_gap_iff, ``witness_entropyTarget_spectral] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

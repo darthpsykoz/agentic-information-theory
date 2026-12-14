@@ -49,6 +49,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Theorem 3 (Certified bracket $0.226884 < C(\infty) < 0.227329$) | `attempts/entropy-estimation-minimax-constant/code/entropy_constant.py` (exact Python `int`/`Fraction`, $d=1024$, $Q=10^{36}$, re-verified Round 2, exit 0) | `NUMERIC` |
 | Proposition 1 (Effective computability of $C(a)$) | Pending Lean 4 formalization | `NONE` |
 | Proposition 2 (Hahn--Banach spectral duality) | Pending Lean 4 formalization | `NONE` |
+| Proposition 2 (Spectral gap extends to the closed unit interval) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.witnessBesselTransform_continuous`, `witness_gap_iff` | `MATCH` |
 | Lemma 1 (Global Taylor bound, uniform bounds, and $B(0)$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant`: `besselKernel_taylor`, `besselKernel_abs_le_one`, `entropyTarget_abs_le_one`, `entropyTarget_zero` | `MATCH` (the angular-integral definition of $J$ and $t^{-2}$ integral for $B$) |
 | Lemma 1 (Regularity of $J(t,\cdot)$ and $B$ in $C_0$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.besselKernel_continuous`, `besselKernel_tendsto_zero`, `entropyTarget_continuous`, `entropyTarget_tendsto_zero`, `besselKernel_c0`, `entropyTarget_c0` | `MATCH` (continuous maps vanishing at infinity on the nonnegative real half-line) |
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
@@ -60,6 +61,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 6 (Hankel inversion & Laguerre--Poisson discrepancy) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Laguerre ODE tail bound & $\chi^2$-indistinguishability) | Pending Lean 4 formalization | `NONE` |
 | Lemma 8 (One-dimensional cosine-gap identity via Fubini) | Pending Lean 4 formalization | `NONE` |
+| Lemma 8(2) (First equality, swapping the target and spectral integrals) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.witness_entropyTarget_spectral` | `MATCH` (every finite signed measure, without a moment or gap premise) |
 
 The package `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant` passed its build, kernel replay and standard-axiom guard. The Taylor estimate is global on nonnegative $(t,y)$. The kernel decay proof uses integration by parts with the smooth angular cutoff $1-\cos^{2(n+1)}\theta$ and bounds the discarded terms by dominated convergence. A second dominated convergence argument proves continuity and decay of $B$. Lemma 1 is fully covered using the manuscript’s angular representation. No new `CITED` hypotheses were introduced. The Bernstein limit declaration uses the finite-degree sandwich as a premise and leaves its spectral derivation pending.
 
