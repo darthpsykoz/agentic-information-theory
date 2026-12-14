@@ -762,6 +762,22 @@ theorem laguerreEntropyEstimator_poisson_variance {J : Type*} (terms : Finset J)
     (mul_le_mul_of_nonneg_left (add_le_add (add_le_add vD vU) vA.le) (by norm_num))
 
 open ProbabilityTheory in
+/-- The actual Laguerre entropy estimator has a square-integrable Poisson
+output under the cutoff hypotheses of the variance estimate. -/
+theorem laguerreEntropyEstimator_memLp_poisson {J : Type*} (terms : Finset J) (b t : J → ℝ)
+    {L q c : ℝ} (hL : 0 < L) (hcut : L⁻¹ ≤ q)
+    (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q) (r : ℝ≥0) :
+    MemLp (laguerreEntropyEstimator terms L q c b t) 2 (poissonMeasure r) := by
+  obtain ⟨hD, -⟩ := laguerreLowEstimator_poisson hL.le r
+  obtain ⟨hU, -⟩ := laguerreHighEstimator_poisson terms b t hL hcut hfreq r
+  obtain ⟨hA, -⟩ := laguerreAffineEstimator_poisson L c r
+  have he : laguerreEntropyEstimator terms L q c b t = fun k =>
+      laguerreLowEstimator L k + laguerreHighEstimator terms L q b t k +
+        laguerreAffineEstimator L c k := funext (laguerreEntropyEstimator_split terms b t hL hcut)
+  rw [he]
+  exact (hD.add hU).add hA
+
+open ProbabilityTheory in
 /-- The bound of Lemma 5 with an explicit uniform constant and the actual
 Poisson count law. The vector of weights represents the printed simplex
 using nonnegative coordinates summing to one. -/

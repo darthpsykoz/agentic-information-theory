@@ -22,6 +22,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadi
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PositiveSpectrum
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonBias
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.PoissonRisk
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -1527,6 +1528,56 @@ theorem laguerreEntropyEstimator_normalized_poisson_bias_bound {J : Type*} (term
       field_simp [hpos.ne']
     _ ≤ _ := add_le_add (entropyEmpirical_abs_average_le_momentNorm hS y G) le_rfl
 
+/-- The finite Poissonized normalized mean squared error of the actual
+Laguerre estimator is bounded by the stated variance and squared bias. -/
+theorem laguerreEntropyEstimator_normalized_poisson_mse_bound {J : Type*} (terms : Finset J)
+    {S : ℕ} {m : ℝ≥0} {q : ℝ} (b t : J → ℝ)
+    (hq0 : 0 < q) (hq1 : q < 1) (hS : Real.exp (1/q) ≤ (S : ℝ))
+    (hm : (m : ℝ) ≤ (S : ℝ)^2) (P : Fin S → ℝ≥0) (hP : ∑ i, P i = 1)
+    (hfreq : ∀ j ∈ terms, 0 ≤ t j ∧ t j ≤ q)
+    (g : ZeroAtInftyContinuousMap ℝ≥0 ℝ)
+    (hg : ∀ u : ℝ≥0, g u = ∑ j ∈ terms, b j * besselKernel (t j) u) :
+    let L := Real.log (S : ℝ)
+    let y (i : Fin S) := Real.toNNReal L * (m*P i)
+    let C := 3 * (3168 + (1+∑ j ∈ terms, |b j|)^2 + (1+|entropyKernelConstant|)^2)
+    (∫ n : Fin S → ℕ, ((∑ i, ((y i : ℝ)*Real.log (y i) -
+      laguerreEntropyEstimator terms L q entropyKernelConstant b t (n i)))/(S : ℝ))^2
+      ∂Measure.pi (fun i => ProbabilityTheory.poissonMeasure (m*P i))) ≤
+      C * (L^2 * (S : ℝ)^(q-1) + (m : ℝ)*L^4/(S : ℝ)^2) +
+      (momentNorm ((m : ℝ)*L/(S : ℝ)) (entropyTarget_c0-g) + (1/q-1))^2 := by
+  intro L y C
+  have hSr : 0 < (S : ℝ) := (Real.exp_pos _).trans_le hS
+  have hSp : 0 < S := by exact_mod_cast hSr
+  have hLq : 1/q ≤ L := (Real.le_log_iff_exp_le hSr).mpr hS
+  have hL : 0 < L := (one_div_pos.mpr hq0).trans_le hLq
+  have hcut : L⁻¹ ≤ q := by
+    simpa only [div_eq_mul_inv, one_mul, inv_inv] using
+      (inv_le_inv₀ hL (one_div_pos.mpr hq0)).2 hLq
+  let F (i : Fin S) := (y i : ℝ)*Real.log (y i)
+  let T := laguerreEntropyEstimator terms L q entropyKernelConstant b t
+  have hT (i : Fin S) : MemLp T 2 (ProbabilityTheory.poissonMeasure (m*P i)) :=
+    laguerreEntropyEstimator_memLp_poisson terms b t hL hcut hfreq _
+  change (∫ n : Fin S → ℕ, ((∑ i, (F i - T (n i)))/(S : ℝ))^2
+    ∂Measure.pi (fun i => ProbabilityTheory.poissonMeasure (m*P i))) ≤ _
+  rw [poissonProduct_normalized_meanSquare_eq _ _ _ hT]
+  refine add_le_add (laguerreEntropyEstimator_normalized_variance terms b t hq0 hq1 hS hm P hP hfreq) ?_
+  have hcoeff (i : Fin S) : (y i : ℝ) = L * ((m*P i : ℝ≥0) : ℝ) := by
+    change ((Real.toNNReal L * (m*P i) : ℝ≥0) : ℝ) = _
+    rw [NNReal.coe_mul, Real.coe_toNNReal _ hL.le]
+  have hbudget : (∑ i : Fin S, (y i : ℝ))/(S : ℝ) = (m : ℝ)*L/(S : ℝ) := by
+    simp_rw [hcoeff, NNReal.coe_mul, ← mul_assoc, ← Finset.mul_sum, ← NNReal.coe_sum, hP,
+      NNReal.coe_one, mul_one, mul_comm L (m : ℝ)]
+  have hr (i : Fin S) : (⟨(y i : ℝ)/L, div_nonneg (y i).coe_nonneg hL.le⟩ : ℝ≥0) = m*P i := by
+    apply Subtype.ext
+    change (y i : ℝ)/L = ((m*P i : ℝ≥0) : ℝ)
+    rw [hcoeff]
+    field_simp [hL.ne']
+  have hb := laguerreEntropyEstimator_normalized_poisson_bias_bound terms hSp y b t hL hq0 hq1.le
+    (fun j hj => (hfreq j hj).1) g hg
+  simp_rw [hr, hbudget] at hb
+  have habs := pow_le_pow_left₀ (abs_nonneg _) hb 2
+  simpa only [sq_abs] using habs
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -1572,6 +1623,7 @@ run_cmd do
       ``laguerreEntropyEstimator_normalized_variance, ``witness_poissonMixture_discrepancy,
       ``laguerreEntropyEstimator_poisson_expectation, ``laguerreEntropyEstimator_poisson_bias,
       ``entropyEmpirical_abs_average_le_momentNorm, ``laguerreEntropyEstimator_normalized_poisson_bias_bound,
+      ``poissonProduct_normalized_meanSquare_eq, ``laguerreEntropyEstimator_normalized_poisson_mse_bound,
       ``mixedPoissonMass_discrepancy_tail_log, ``mixedPoissonMass_negPrior_denominator,
       ``mixedPoissonMass_chiSquare_asymptotic, ``entropyWitnessPriors_product_tv_tendsto] do
     let axioms ← Lean.collectAxioms result
