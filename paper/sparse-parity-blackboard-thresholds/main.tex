@@ -1,0 +1,906 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Exact Communication--Sample Thresholds for Learning Sparse Parities with Noise on a Blackboard},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Blackboard communication model, Bonami--Beckner hypercontractivity, distributed statistical learning, Gibbs tilting, Krawtchouk polynomials, learning parity with noise, sparse parities}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Unif}{Unif}
+
+\title{Exact Communication--Sample Thresholds for Learning Sparse Parities with Noise on a Blackboard}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the proofs, analytical inequalities, closed forms,
+and numerical tables have been cross-checked by independent AI referee agents and reproducible computation, while machine-checked
+Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sparse-parity-blackboard-thresholds.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Blackboard Thresholds for Learning Sparse Parities with Noise}{Blackboard Thresholds for Learning Sparse Parities with Noise}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the fundamental communication--sample thresholds for learning an unknown $k$-sparse parity over $\{-1,+1\}^n$ from random examples corrupted by binary symmetric noise $\eta \in [0, 1/2)$ in the multi-party blackboard model, where each of $m$ parties observes an independent example and broadcasts at most $b \ge 1$ bits across arbitrary interactive rounds. We show that sample complexity is governed by a single-party level-$k$ Fourier energy functional $F_b(n, k)$ measuring the maximum total squared conditional bias of $k$-sparse parities given a $b$-bit summary. For simultaneous protocols, we establish a two-sided characterization matching up to an asymptotic factor of $12$ uniformly over all $(n, k, b, \eta)$ including $\eta = 0$, via a one-line forward Kullback--Leibler (KL) bound and a public-coin random-sign-and-permutation Hellinger-affinity protocol. For adaptive interactive protocols at $\eta \in (0, 1/2)$, a product-null reverse-KL analysis with an exact decreasing-quotient integral identity and binary-KL joint convexity yields a lower bound with small-noise scaling $\Omega(N/(F_b\ln(1/(2\eta))))$ and exact high-noise curvature $\Omega((1-2\eta)^{-2}N/F_b)$. We evaluate $\ln F_b(n, k)$ asymptotically across all bandwidth regimes: for $b, k \to \infty$ with $b, k = o(n)$, we obtain the exact closed-form Bonami--Beckner envelope $G(b\ln 2, k)$ matched by a Krawtchouk Hamming-sphere code; for $b/n \to \delta \in (0, 1)$ with $1 \ll k = o(n)$, Gibbs tilting and chain-rule entropy splitting establish $F_b(n,k)/N = \mu^{2k}\exp(o(k))$ with $\mu = 1 - 2H_2^{-1}(1-\delta)$. Finally, both lower bounds extend to $r$-example batches per party, preserving $n^{\Omega(k)}$ hardness up to $r = c\,k\ln n$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Blackboard communication model, Bonami--Beckner hypercontractivity, distributed statistical learning, Gibbs tilting, Krawtchouk polynomials, learning parity with noise, sparse parities.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{L}{earning} sparse parities with noise (LSPN) is a canonical problem at the intersection of information theory, coding theory, and statistical learning. An unknown subset $S \subseteq [n]$ of cardinality $|S| = k$ is observed through independent examples $(X_j, Y_j)$, where $X_j \sim \Unif(\{-1, +1\}^n)$ and $Y_j = \chi_S(X_j) Z_j$ with $\chi_S(x) = \prod_{i \in S} x_i$ and independent Rademacher noise $Z_j \in \{-1, +1\}$ taking value $-1$ with probability $\eta \in [0, 1/2)$. Writing $N := \binom{n}{k}$ and $\rho := 1 - 2\eta \in (0, 1]$, maximum-likelihood decoding recovers $S$ from $m = \Theta\bigl(\rho^{-2} k \ln(n/k)\bigr)$ examples, yet every known general-purpose algorithm requires time $n^{\Omega(k)}$ at constant noise~\cite{BlumKalaiWasserman03,Lyubashevsky05,GrigorescuReyzinVempala11,Valiant15,ChenShuZhou25}.
+
+Because unconditional circuit lower bounds remain out of reach, a substantial literature has characterized the hardness of learning parities under explicit information constraints—including statistical queries~\cite{BlumKalaiWasserman03}, bounded-memory streaming~\cite{Raz19,KolRazTal17,GargRazTal18}, and distributed communication constraints~\cite{Shamir14,SteinhardtValiantWager16,BravermanEtAl16,DaganShamir18,AcharyaCanonneTyagi20,BarnesHanOzgur20}. In the \emph{blackboard model} introduced for statistical learning by Steinhardt, Valiant, and Wager~\cite{SteinhardtValiantWager16} (and studied extensively for distributed inference in~\cite{BravermanEtAl16,DaganShamir18,BarnesHanOzgur20}), each of $m$ parties holds an independent example $(X_j, Y_j)$ and writes at most $b \ge 1$ bits in total onto a shared public blackboard over any number of adaptive rounds, with unlimited public randomness, unlimited computation, and unlimited transcript storage. This model is strictly stronger than $b$-bit memory streaming (each party may post its entire $b$-bit state while retaining unrestricted access to all prior states) and captures distributed sensor networks in which bandwidth per node is constrained.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To situate our contribution precisely within the literature, we address four benchmark questions and summarize the quantitative comparison in Table~\ref{tab:prior-art}.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison with Prior Art on Parity Learning and Communication-Bounded Distributed Inference.}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.9cm}p{2.5cm}p{2.3cm}p{4.0cm}p{3.6cm}@{}}
+\toprule
+Work & Model / Constraint & Problem & Sample / Complexity Threshold & Sharpness / Limitations \\
+\midrule
+Blum--Kalai--Wasserman~\cite{BlumKalaiWasserman03} & Unrestricted time / SQ & Dense \& sparse LPN & Time $2^{O(n/\log n)}$; SQ $\Omega(N^{1/2})$ & No communication model \\
+Valiant~\cite{Valiant15}; Chen \emph{et al.}~\cite{ChenShuZhou25} & Unrestricted RAM & $k$-sparse LPN & Time $O(n^{0.80k})$; low-$\eta$: $O(\eta n/k)^k$ & Upper bounds only \\
+Kol--Raz--Tal~\cite{KolRazTal17} & Streaming memory $s$ & $k$-sparse parity ($\eta = 0$) & $s = \tilde{O}(n) \Rightarrow m = n^{\Omega(k)}$ (small $k$) & One-pass memory; no blackboard \\
+Raz~\cite{Raz19}; Garg--Raz--Tal~\cite{GargRazTal18} & Streaming memory $s$ & Dense parity ($\eta = 0$) & $s < c n^2 \Rightarrow m = 2^{\Omega(n)}$ & Dense $k$; memory-bounded only \\
+Steinhardt--Valiant--Wager~\cite{SteinhardtValiantWager16} & Blackboard ($b$ bits/party) & Parity / sparse parity & $m \ge \Omega(|\mathcal{P}|^{1/3} 2^{-b})$ via SQ reduction & Vacuous once $b \gtrsim \frac{1}{3}\log_2 N$ \\
+Dagan--Shamir~\cite{DaganShamir18} & Blackboard ($b$ bits/party) & Correlation detection & Tight bounds for pairwise / Gaussian tasks & Not $k$-sparse Fourier parity \\
+Acharya \emph{et al.}~\cite{AcharyaCanonneTyagi20}; Barnes \emph{et al.}~\cite{BarnesHanOzgur20} & Simultaneous / blackboard & Discrete / parametric dist. & $\chi^2$-contraction / Fisher info.\ bounds & Continuous / dense scores; not LSPN \\
+\textbf{This paper (Thms.~\ref{thm:sim}--\ref{thm:batch})} & \textbf{Simult.\ \& interactive blackboard ($r$-batch)} & \textbf{$k$-sparse LPN ($\eta \in [0, 1/2)$), all $1 \le k < n$, $b \ge 1$} & \textbf{Sim.: $\Theta(\rho^{-2} (N/F_b)\ln N)$ ($\le 12\times$); Int.: $\Omega\bigl(\frac{N/F_b}{\ln(1/(2\eta))-(1-2\eta)}\bigr)$; $n^{(1-\beta+o(1))k}$} & \textbf{Exact exp.\ in all $b/n$ regimes; interactive $\ln N$ gap remains open} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{1) Strongest existing results:} For blackboard learning of parities, Steinhardt, Valiant, and Wager~\cite{SteinhardtValiantWager16} proved via a reduction to statistical queries (Proposition~3 and Corollaries~4--5) that learning a class $\mathcal{P}$ of parities requires $m = \Omega(|\mathcal{P}|^{1/3} 2^{-b})$ parties, which for dense parities ($|\mathcal{P}| = 2^n$) yields $m = 2^{\Omega(n)}$ whenever $b \le n/4$, and extends to $k$-example batches with $b, k \le n/4$. However, for $k$-sparse parities ($N = \binom{n}{k} \approx (en/k)^k$), the factor $N^{1/3} 2^{-b}$ becomes trivial as soon as $b \ge \frac{1}{3}\log_2 N \approx \frac{1}{3} k \log_2(n/k)$, leaving the entire polynomial-bandwidth regime $b = n^\beta$ ($0 < \beta < 1$) and the linear-rate regime $b = \delta n$ completely open. For streaming memory, Kol, Raz, and Tal~\cite{KolRazTal17} established time--space lower bounds for noiseless sparse parities, while Raz~\cite{Raz19} and Garg, Raz, and Tal~\cite{GargRazTal18} resolved dense parity streaming, but streaming bounds do not apply when the learner retains all past messages on an unbounded blackboard. Distributed inference frameworks based on $\chi^2$-contraction~\cite{AcharyaCanonneTyagi20} and quantized Fisher information~\cite{BarnesHanOzgur20} yield sharp bounds for continuous and discrete distribution families, but do not evaluate the level-$k$ Boolean Fourier energy of $b$-bit partitions across all sparsity and bandwidth regimes. On the Fourier-analytic side, Kirshner and Samorodnitsky~\cite{KirshnerSamorodnitsky21} established near-extremality of Hamming spheres for high-level Fourier weights via moment ratio bounds for polynomials.
+
+\emph{2) Technical barriers:} Four distinct obstacles stood in the way of a sharp characterization. First, reductions to statistical queries lose both the exponent $1/3$ and an exponential $2^{-b}$ factor because they ignore the level-$k$ Fourier geometry of $b$-bit partitions of $\{-1,+1\}^n$. Second, in the adaptive interactive blackboard model, the standard forward Kullback--Leibler (KL) Fano bound $I(S; \Pi) \le \frac{1}{N}\sum_S D(P_S \| Q)$ breaks down directly: under the planted law $P_S$, other parties' inputs depend on $S$, making each party's induced $b$-bit decision tree $S$-dependent. Third, when one switches to reverse KL $D(Q \| P_S)$ under the product null $Q$, naive quadratic Taylor bounding of $-\ln(1 + t) + t$ on $[-\rho, \rho]$ incurs the worst-case curvature $(2\eta)^{-2}/2$, degrading the small-noise lower bound to $\Omega(\eta^2 N/F_b)$ instead of scaling logarithmically in $1/\eta$. Fourth, Bonami--Beckner hypercontractivity~\cite{Bonami70,Beckner75,ODonnell14} captures the exact exponent when $b = o(n)$ but fails to identify the exact base $\mu^{2k}$ in the linear-rate regime $b/n \to \delta \in (0, 1)$.
+
+\emph{3) New conceptual and analytical ingredients:} We introduce the single-party level-$k$ Fourier energy functional
+\begin{equation}\label{eq:Fb-intro}
+F_b(n, k) := \max_{M : \{-1,+1\}^n \times \{-1,+1\} \to [2^b]} \sum_{S \in \binom{[n]}{k}} \mathbb{E}_Q\Bigl[\mathbb{E}_Q\bigl[Y \chi_S(X) \mid M(X, Y)\bigr]^2\Bigr],
+\end{equation}
+and separate the problem cleanly into (i) protocol-to-$F_b$ reductions and (ii) exact Fourier evaluation of $F_b(n, k)$:
+\begin{itemize}
+\item For simultaneous protocols, the one-line inequality $(1+t)\ln(1+t) - t \le t^2$ on $[-1, 1]$ gives a forward-KL Fano lower bound valid down to $\eta = 0$, while an explicit public-coin protocol combining independent random signs, uniform coordinate permutations, and maximum-likelihood decoding achieves a matching upper bound via Hellinger affinity (Theorem~\ref{thm:sim}).
+\item For fully adaptive interactive protocols, conditioning on all other inputs under the product null $Q$ makes each party's induced $b$-bit decision tree independent of $S$; replacing quadratic Taylor by the exact decreasing-quotient integral identity $-\ln(1+t) + t = t^2 \int_0^1 \frac{s}{1+st}\,ds$ and Pinsker's inequality by binary-KL joint convexity yields an explicit bound improving small-noise scaling exponentially from $\eta^2$ to $1/\ln(1/(2\eta))$ (Theorem~\ref{thm:int}).
+\item For sublinear bandwidth $b, k = o(n)$, we evaluate the Bonami--Beckner hypercontractive envelope $G(B, k) = \min_{z \in (0, 1]} \{2Bz/(1+z) - k\ln z\}$ ($B = b\ln 2$) in exact closed form (exhibiting a sharp saturation transition at $k = B/2$), prove $\ln F_b(n, k) \le G(B, k)$ universally, and construct an asymptotically matching Hamming-sphere code analyzed through a three-term Krawtchouk recurrence and the exact envelope-integral identity $G(2A, k) = \int_0^{\min(k, A)} 2\arcosh\sqrt{A/x}\,dx$ (Theorem~\ref{thm:sublinear}).
+\item For linear bandwidth $b/n \to \delta \in (0, 1)$ with $1 \ll k = o(n)$, we introduce a Gibbs tilting of the product measure $P^2$ on each partition cell and combine chain-rule entropy splitting across past coordinates with the convexity underlying Mrs.~Gerber's Lemma~\cite{WynerZiv73} and Pinsker's inequality to match the Krawtchouk sphere-code exponent $\mu^{2k}$ (Theorem~\ref{thm:linear}).
+\item For $r$-example batches per party, expanding the batch likelihood ratio over nonempty subsets of rows and completing each coordinatewise product example reduces the variance to $((1+\rho)^r - 1)^2 F_b(n, k)$, yielding unified interactive and simultaneous batch lower bounds (Theorem~\ref{thm:batch}).
+\end{itemize}
+
+\emph{4) Sharpness and remaining gaps:} In the simultaneous model, Theorem~\ref{thm:sim} pins down $m_b^{\mathrm{sim}}$ up to an absolute universal constant ($\le 12 + o(1)$ as $N \to \infty$) uniformly over all $(n, k, b, \eta)$ including $\eta = 0$. In the interactive model, Theorems~\ref{thm:sim} and~\ref{thm:int} match up to a factor of $O_\eta(\ln N)$, which is absorbed into the exact sample exponent $m_b = n^{(1-\beta+o(1))k}$ whenever $b = n^{\beta+o(1)}$ ($0 < \beta < 1$) and $k = n^{o(1)}$ (Corollary~\ref{cor:poly-bw}), and into $\frac{1}{k}\ln m_b \to 2\ln(1/\mu)$ in the linear-rate regime whenever $\ln\ln n = o(k)$ and $k = o(n)$ (Corollary~\ref{cor:linear-rate}). Two natural questions remain open: closing the $\ln N$ gap between interactive and simultaneous protocols (including at $\eta = 0$), and determining the unrestricted computational exponent of LSPN.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the blackboard models, notation, and basic properties of $F_b(n, k)$. Section~\ref{sec:blackboard} establishes the simultaneous two-sided characterization (Theorem~\ref{thm:sim}) and the adaptive interactive lower bound (Theorem~\ref{thm:int}). Section~\ref{sec:sublinear} derives the closed-form hypercontractive envelope $G(B, k)$ and matches it with the Krawtchouk sphere-code construction (Theorem~\ref{thm:sublinear}). Section~\ref{sec:linear} proves the exact linear-rate polarization exponent via Gibbs tilting (Theorem~\ref{thm:linear}). Section~\ref{sec:batch} proves the $r$-example batch lower bounds (Theorem~\ref{thm:batch}). Section~\ref{sec:discussion} discusses implications, limitations, and open problems. Routine calculus, discretization, and entropy-splitting verifications are deferred to Appendices~\ref{app:G} and~\ref{app:gibbs}.
+
+\section{Preliminaries and the Fourier Energy Functional}\label{sec:prelim}
+
+Throughout the paper, all logarithms $\ln$ are natural unless the base is stated explicitly. For $p \in [0, 1]$, we write $H_2(p) := -p\log_2 p - (1-p)\log_2(1-p)$ for the binary entropy in bits and $h_e(p) := (\ln 2) H_2(p)$ for the binary entropy in nats, with $0\ln 0 := 0$. For probability measures $P, Q$ on a finite set $\Omega$, $D(P \| Q) := \sum_{\omega} P(\omega)\ln(P(\omega)/Q(\omega))$ denotes the Kullback--Leibler (KL) divergence in nats (with $D(P \| Q) = +\infty$ if $P \not\ll Q$), and for $q, p \in [0, 1]$,
+\begin{equation*}
+d_{\mathrm{KL}}(q \| p) := q\ln\frac{q}{p} + (1 - q)\ln\frac{1 - q}{1 - p}
+\end{equation*}
+denotes the binary KL divergence in nats. Entropy $H(\cdot)$ and mutual information $I(\cdot; \cdot)$ are likewise measured in nats. For a positive integer $m$, $[m] := \{1, \dots, m\}$.
+
+\subsection{Observation Model}
+Fix an ambient dimension $n \ge 2$, a sparsity $1 \le k < n$, and a noise rate $\eta \in [0, 1/2)$. Let $N := \binom{n}{k} \ge 2$ denote the number of $k$-sparse parities, and define the correlation parameter
+\begin{equation*}
+\rho := 1 - 2\eta \in (0, 1].
+\end{equation*}
+(When $k = 0$ or $k = n$, $N = 1$ and no observations are needed.) For $S \subseteq [n]$ and $x \in \{-1, +1\}^n$, the Walsh--Fourier character is $\chi_S(x) := \prod_{i \in S} x_i$, and for $(x, y) \in \{-1, +1\}^n \times \{-1, +1\}$ we set
+\begin{equation*}
+h_S(x, y) := y \chi_S(x) \in \{-1, +1\}.
+\end{equation*}
+Under the \emph{product null distribution} $Q$, $(X, Y)$ is uniform on $\{-1, +1\}^n \times \{-1, +1\}$, i.e., $X \sim \Unif(\{-1, +1\}^n)$ and $Y \sim \Unif(\{-1, +1\})$ independently. Under hypothesis $S \in \binom{[n]}{k}$, the single-example law $P_S$ generates $X \sim \Unif(\{-1, +1\}^n)$ and $Y = \chi_S(X) Z$, where $Z \in \{-1, +1\}$ is independent of $X$ with $\Pr(Z = -1) = \eta$. A direct calculation yields the exact likelihood ratio
+\begin{equation}\label{eq:lr-single}
+\frac{P_S(x, y)}{Q(x, y)} = 1 + \rho h_S(x, y) \qquad \forall (x, y) \in \{-1, +1\}^{n+1},
+\end{equation}
+which holds for all $\eta \in [0, 1/2)$, including the noiseless case $\eta = 0$ ($\rho = 1$). Notice that $\{h_S\}_{S \subseteq [n]}$ is an orthonormal system in $L^2(Q)$ with $\mathbb{E}_Q[h_S] = 0$ for every $S$.
+
+\subsection{Blackboard Communication Models}
+Fix a per-party communication budget $b \ge 1$ (an integer number of bits), and set $B := b\ln 2$. Let $m \ge 1$ be the number of parties and $r \ge 1$ be the number of examples per party (we omit the superscript $r$ when $r = 1$). Party $j \in [m]$ holds a local dataset $D_j = ((X_{j,1}, Y_{j,1}), \dots, (X_{j,r}, Y_{j,r}))$ drawn independently across $j$ from $P_S^{\otimes r}$. All parties share an unlimited public random string $R$ independent of $(D_1, \dots, D_m)$, and each party may also possess independent private randomness. Because private randomness independent of the inputs can be absorbed into $R$ without weakening the protocol, any lower bound proved for protocols with public randomness automatically holds with both public and private randomness.
+
+\begin{definition}[Interactive and Simultaneous Blackboard Protocols]
+An \emph{interactive $b$-bit blackboard protocol} for $m$ parties proceeds in discrete rounds $t = 1, 2, \dots$: given $R$ and the public transcript $\Pi_{<t} \in \{0, 1\}^{t-1}$, a deterministic scheduler selects either $\mathsf{halt}$ or a party $j_t \in [m]$ that has spoken strictly fewer than $b$ bits in $\Pi_{<t}$. Party $j_t$ appends a bit $W_t \in \{0, 1\}$, computed as a function of $(D_{j_t}, R, \Pi_{<t})$, to the public blackboard. Since each of the $m$ parties writes at most $b$ bits, the protocol terminates in at most $mb$ rounds with a final transcript $\Pi$. A central estimator then outputs $\hat{S} = \hat{S}(\Pi, R) \in \binom{[n]}{k}$.
+
+A \emph{simultaneous (non-adaptive) $b$-bit blackboard protocol} is the special case in which, given $R$, each party $j \in [m]$ independently computes a single $b$-bit message $M_j = M_j(D_j, R) \in [2^b]$ without observing any other party's message, and the estimator outputs $\hat{S}(M_1, \dots, M_m, R) \in \binom{[n]}{k}$.
+
+Let $m_b^{(r)}(n, k, \eta)$ (respectively, $m_b^{\mathrm{sim},(r)}(n, k, \eta)$) denote the smallest integer $m \ge 1$ for which there exists an interactive (respectively, simultaneous) $b$-bit blackboard protocol achieving worst-case recovery probability
+\begin{equation*}
+\min_{S \in \binom{[n]}{k}} \Pr_{P_S^{\otimes (mr)}}\bigl(\hat{S} = S\bigr) \ge \frac{2}{3}.
+\end{equation*}
+For single-example parties ($r = 1$), we write $m_b(n, k, \eta)$ and $m_b^{\mathrm{sim}}(n, k, \eta)$. Clearly $m_b^{(r)} \le m_b^{\mathrm{sim},(r)}$.
+\end{definition}
+
+Note that computation, public randomness, and transcript memory are completely unrestricted: only the per-party communication budget $b$ is constrained.
+
+\subsection{The Single-Party Fourier Energy Functional}
+For $1 \le k < n$ and $b \ge 1$, the functional $F_b(n, k)$ defined in~\eqref{eq:Fb-intro} quantifies the maximum total level-$k$ parity energy extractable from a single example through a $b$-bit bottleneck. Its basic structural properties are collected below.
+
+\begin{proposition}[Basic Properties of $F_b(n, k)$]\label{prop:Fb-basic}
+For all $n \ge 2$, $1 \le k < n$, and $b \ge 1$:
+\begin{enumerate}
+\item \emph{Deterministic attainment:} For any randomized channel $M : \{-1, +1\}^{n+1} \to [2^b]$ (using private randomness $U$ independent of $(X, Y)$),
+\begin{equation*}
+\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q, U}\Bigl[\mathbb{E}_{Q, U}\bigl[h_S(X, Y) \mid M\bigr]^2\Bigr] \le F_b(n, k),
+\end{equation*}
+and the maximum in~\eqref{eq:Fb-intro} is attained by a deterministic map $M^*$.
+\item \emph{Boundary values and monotonicity:} $F_b(n, k)$ is nondecreasing in $b$, with $F_1(n, k) = 1$, $F_b(n, k) = N$ for all $b \ge n + 1$, and $1 \le F_b(n, k) \le N$ for all $b \ge 1$.
+\item \emph{Coordinate-revelation lower bound:} Whenever $b - 1 \ge k$, $F_b(n, k) \ge \binom{\min(b - 1, n)}{k}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+1) By conditional Jensen's inequality (conditioning on $U$ in addition to $M$ only increases squared conditional expectations),
+\begin{align*}
+\sum_{|S|=k} \mathbb{E}_{Q, U}\bigl[\mathbb{E}[h_S \mid M]^2\bigr]
+&\le \mathbb{E}_U\left[\sum_{|S|=k} \mathbb{E}_Q\bigl[\mathbb{E}_Q[h_S \mid M, U]^2\bigr]\right]
+\le F_b(n, k),
+\end{align*}
+because for every realization $u$ of $U$, $M(\cdot, \cdot, u)$ is a deterministic $b$-bit map whose sum of squared conditional biases is at most $F_b(n, k)$.
+Since the domain $\{-1, +1\}^{n+1}$ and codomain $[2^b]$ are finite, the maximum over deterministic maps is attained.
+
+2) Monotonicity in $b$ is immediate since $[2^b] \subseteq [2^{b+1}]$. For any $M$, $\mathbb{E}_Q[\mathbb{E}_Q[h_S \mid M]^2] \le \mathbb{E}_Q[h_S^2] = 1$, so $F_b(n, k) \le N$, with equality when $b \ge n + 1$ by sending $(X, Y)$ losslessly. Sending $M(x, y) = h_{S_0}(x, y) \in \{-1, +1\}$ for any fixed $S_0 \in \binom{[n]}{k}$ yields $\mathbb{E}_Q[h_{S_0} \mid M]^2 = 1$, so $F_1(n, k) \ge 1$. Conversely, any nonconstant $1$-bit map partitions $\{-1, +1\}^{n+1}$ into $(A, A^c)$ with null mass $p = Q(A) \in (0, 1)$. Letting $\mu_S := \mathbb{E}_Q[h_S \mid A] = \langle \mathbf{1}_A - p, h_S \rangle_{L^2(Q)} / p$, we have $\mathbb{E}_Q[h_S \mid A^c] = -\frac{p}{1-p}\mu_S$, so
+\begin{align*}
+\sum_{|S|=k} \mathbb{E}_Q\bigl[\mathbb{E}_Q[h_S \mid M]^2\bigr]
+&= \sum_{|S|=k} \left(p \mu_S^2 + (1 - p)\frac{p^2}{(1-p)^2}\mu_S^2\right) \\
+&= \frac{1}{p(1-p)} \sum_{|S|=k} \langle \mathbf{1}_A - p, h_S \rangle_{L^2(Q)}^2
+\le \frac{\|\mathbf{1}_A - p\|_{L^2(Q)}^2}{p(1-p)} = 1
+\end{align*}
+by Bessel's inequality for the orthonormal family $\{h_S\}_{|S|=k}$. Hence $F_1(n, k) = 1$.
+
+3) For $b - 1 \ge k$, let $M(X, Y)$ reveal the first $\min(b - 1, n)$ coordinates of $X$ together with the label $Y$ (using at most $b$ bits). For every $S \subseteq \{1, \dots, \min(b - 1, n)\}$ of size $k$, $h_S(X, Y)$ is determined by $M(X, Y)$, so $\mathbb{E}_Q[h_S \mid M]^2 = 1$. Summing over these $\binom{\min(b - 1, n)}{k}$ subsets gives the claim.
+\end{IEEEproof}
+
+\section{Blackboard Sample Complexity in Terms of \texorpdfstring{$F_b(n, k)$}{Fb(n, k)}}\label{sec:blackboard}
+
+We now show that $F_b(n, k)$ controls both simultaneous and adaptive interactive blackboard complexity. We begin with the simultaneous model, where forward KL divergence and Hellinger affinity yield a tight two-sided characterization uniformly over all parameters, including $\eta = 0$.
+
+\begin{theorem}[Exact Two-Sided Simultaneous Blackboard Characterization]\label{thm:sim}
+For every $n \ge 2$, $1 \le k < n$ ($N = \binom{n}{k} \ge 2$), $b \ge 1$, and $\eta \in [0, 1/2)$ ($\rho = 1 - 2\eta \in (0, 1]$),
+\begin{equation}\label{eq:sim-two-sided}
+\frac{d_{\mathrm{KL}}(2/3 \,\|\, 1/N)}{\rho^2} \cdot \frac{N}{F_b(n, k)}
+\;\le\; m_b^{\mathrm{sim}}(n, k, \eta)
+\;\le\; \left\lceil \frac{8\ln(3(N - 1))}{\rho^2} \cdot \frac{N}{F_b(n, k)} \right\rceil.
+\end{equation}
+Moreover, for every $N \ge 2$,
+\begin{equation}\label{eq:dkl-fano-identity}
+d_{\mathrm{KL}}\!\left(\frac{2}{3} \,\Big\|\, \frac{1}{N}\right) = \ln N - h_e\!\left(\frac{1}{3}\right) - \frac{1}{3}\ln(N - 1) > \frac{2}{3}\ln N - \ln 2,
+\end{equation}
+with $d_{\mathrm{KL}}(2/3 \,\|\, 1/2) = \frac{5}{3}\ln 2 - \ln 3 > 0.0566$. In particular, the lower and upper bounds in~\eqref{eq:sim-two-sided} agree up to an absolute universal constant factor (at most $12 + o(1)$ as $N \to \infty$) uniformly over all $(n, k, b, \eta)$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Identity~\eqref{eq:dkl-fano-identity}:} Directly from the definition of binary KL divergence,
+\begin{align*}
+d_{\mathrm{KL}}\!\left(\frac{2}{3} \,\Big\|\, \frac{1}{N}\right)
+&= \frac{2}{3}\ln\frac{2/3}{1/N} + \frac{1}{3}\ln\frac{1/3}{1 - 1/N}
+= -h_e\!\left(\frac{1}{3}\right) + \frac{2}{3}\ln N - \frac{1}{3}\ln\frac{N - 1}{N} \\
+&= \ln N - h_e\!\left(\frac{1}{3}\right) - \frac{1}{3}\ln(N - 1).
+\end{align*}
+Since $h_e(1/3) = \ln 3 - \frac{2}{3}\ln 2 < \ln 2$ and $\ln(N - 1) < \ln N$, this strictly exceeds $\frac{2}{3}\ln N - \ln 2$ for every $N \ge 2$, and at $N = 2$ evaluates to $\ln 2 - h_e(1/3) = \frac{5}{3}\ln 2 - \ln 3 > 0.05663 > 0.0566$.
+
+\emph{Lower bound:} Consider any simultaneous $b$-bit protocol with $m$ parties, public randomness $R$, messages $M^m = (M_1, \dots, M_m)$, and estimator $\hat{S}(M^m, R)$ achieving $\Pr_{P_S^{\otimes m}}(\hat{S} = S) \ge 2/3$ for every $S \in \binom{[n]}{k}$. Let $P_S^{(m)}$ and $Q^{(m)}$ denote the joint laws of $(R, M^m)$ under $P_S^{\otimes m}$ and $Q^{\otimes m}$, respectively. Conditional on $R = r$, the messages $M_1, \dots, M_m$ are mutually independent under both $P_S^{\otimes m}$ and $Q^{\otimes m}$, and each $M_j = M_j(X_j, Y_j, r)$ takes values in $[2^b]$. By~\eqref{eq:lr-single}, for any $a \in [2^b]$ with $Q(M_j = a \mid R = r) > 0$,
+\begin{align*}
+\frac{P_S(M_j = a \mid R = r)}{Q(M_j = a \mid R = r)} &= 1 + \rho u_{S, j}(a, r), \\
+u_{S, j}(a, r) &:= \mathbb{E}_Q\bigl[h_S(X_j, Y_j) \mid M_j = a, R = r\bigr] \in [-1, 1],
+\end{align*}
+with $\mathbb{E}_Q[u_{S, j}(M_j, r) \mid R = r] = \mathbb{E}_Q[h_S(X_j, Y_j)] = 0$. By additivity of KL divergence for product measures given $R$,
+\begin{equation}\label{eq:fwd-kl-sum}
+D\bigl(P_S^{(m)} \,\|\, Q^{(m)}\bigr) = \sum_{j=1}^m \mathbb{E}_R\,\mathbb{E}_{Q_j}\Bigl[(1 + \rho u_{S, j})\ln(1 + \rho u_{S, j}) - \rho u_{S, j}\Bigr].
+\end{equation}
+We claim that
+\begin{equation}\label{eq:one-line-fwd}
+(1 + t)\ln(1 + t) - t \le t^2 \qquad \forall t \in [-1, \infty).
+\end{equation}
+Indeed, at $t = -1$ both sides equal $1$ (under $0\ln 0 = 0$), and for every $t > -1$ we have $1 + t > 0$ and $\ln(1 + t) \le t$, so multiplying by $1 + t$ yields $(1 + t)\ln(1 + t) - t \le (1 + t)t - t = t^2$. Applying~\eqref{eq:one-line-fwd} with $t = \rho u_{S, j} \in [-1, 1]$ inside~\eqref{eq:fwd-kl-sum} and averaging over uniform $S \in \binom{[n]}{k}$ gives
+\begin{equation*}
+\frac{1}{N}\sum_{S \in \binom{[n]}{k}} D\bigl(P_S^{(m)} \,\|\, Q^{(m)}\bigr)
+\le \frac{\rho^2}{N} \sum_{j=1}^m \mathbb{E}_R\left[\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q_j}\bigl[u_{S, j}(M_j, R)^2 \mid R\bigr]\right]
+\le \frac{\rho^2 m F_b(n, k)}{N},
+\end{equation*}
+where the last step uses~\eqref{eq:Fb-intro} for each fixed $(j, r)$.
+
+On the other hand, let $p_S := \Pr_{P_S^{(m)}}(\hat{S} = S) \ge 2/3$ and $q_S := \Pr_{Q^{(m)}}(\hat{S} = S)$, noting that $\frac{1}{N}\sum_S q_S = 1/N$ because $\hat{S} \in \binom{[n]}{k}$, and $\bar{p} := \frac{1}{N}\sum_S p_S \ge 2/3$. By the data processing inequality for KL divergence applied to the indicator $\mathbf{1}[\hat{S} = S]$ and joint convexity of $(p, q) \mapsto d_{\mathrm{KL}}(p \| q)$~\cite{CoverThomas06},
+\begin{equation*}
+\frac{1}{N}\sum_{S} D\bigl(P_S^{(m)} \,\|\, Q^{(m)}\bigr)
+\ge \frac{1}{N}\sum_{S} d_{\mathrm{KL}}(p_S \,\|\, q_S)
+\ge d_{\mathrm{KL}}\!\left(\bar{p} \,\Big\|\, \frac{1}{N}\right)
+\ge d_{\mathrm{KL}}\!\left(\frac{2}{3} \,\Big\|\, \frac{1}{N}\right),
+\end{equation*}
+where the last inequality holds because $p \mapsto d_{\mathrm{KL}}(p \| 1/N)$ is strictly increasing on $[1/N, 1]$ and $\bar{p} \ge 2/3 > 1/2 \ge 1/N$. Combining the two displays yields the lower bound in~\eqref{eq:sim-two-sided}. (Equivalently, $\frac{1}{N}\sum_S D(P_S^{(m)} \| Q^{(m)}) \ge I(S; M^m, R)$, and Fano's inequality yields the identical expression~\eqref{eq:dkl-fano-identity}.)
+
+\emph{Upper bound:} Let $M^* : \{-1, +1\}^{n+1} \to [2^b]$ be a deterministic map attaining $F_b(n, k)$ (Proposition~\ref{prop:Fb-basic}), and define $u_T(a) := \mathbb{E}_Q[h_T(X, Y) \mid M^*(X, Y) = a]$ for $T \in \binom{[n]}{k}$. For each party $j \in [m]$ independently, let the public randomness draw a uniform sign vector $D^{(j)} = (D_1^{(j)}, \dots, D_n^{(j)}) \sim \Unif(\{-1, +1\}^n)$ and an independent uniform permutation $\pi^{(j)} \sim \Unif(\mathfrak{S}_n)$, and set $R_j := (D^{(j)}, \pi^{(j)})$. Party $j$ forms the transformed feature vector $\widetilde{X}_j \in \{-1, +1\}^n$ with coordinates
+\begin{equation*}
+(\widetilde{X}_j)_{\pi^{(j)}(i)} := D_i^{(j)} (X_j)_i \qquad (i \in [n]),
+\end{equation*}
+and broadcasts $M_j := M^*(\widetilde{X}_j, Y_j) \in [2^b]$. For every $S \in \binom{[n]}{k}$, writing $D_S^{(j)} := \prod_{i \in S} D_i^{(j)}$, we have
+\begin{equation*}
+\chi_{\pi^{(j)}(S)}(\widetilde{X}_j) = \prod_{i \in S} (\widetilde{X}_j)_{\pi^{(j)}(i)} = D_S^{(j)} \chi_S(X_j),
+\qquad\text{hence}\qquad
+h_S(X_j, Y_j) = D_S^{(j)} h_{\pi^{(j)}(S)}(\widetilde{X}_j, Y_j).
+\end{equation*}
+Conditional on $R_j = (d, \pi)$, the map $(X_j, Y_j) \mapsto (\widetilde{X}_j, Y_j)$ is a bijection on $\{-1, +1\}^{n+1}$, so under $Q$ we have $(\widetilde{X}_j, Y_j) \sim Q$ independently of $R_j$. Let $\nu_0$ be the null law of $(R_j, M_j)$ under $Q$. Then under $P_S$, the density of $(R_j, M_j)$ relative to $\nu_0$ is
+\begin{align*}
+p_S(d, \pi, a)
+&:= \mathbb{E}_Q\bigl[1 + \rho D_S^{(j)} h_{\pi(S)}(\widetilde{X}_j, Y_j) \mid R_j = (d, \pi),\, M^*(\widetilde{X}_j, Y_j) = a\bigr] \\
+&= 1 + \rho d_S u_{\pi(S)}(a) \in [0, 2].
+\end{align*}
+Now fix any two distinct secrets $S \neq S'$ in $\binom{[n]}{k}$. Since the symmetric difference $S \triangle S'$ is nonempty, $\mathbb{E}[D_S D_{S'}] = \mathbb{E}\bigl[\prod_{i \in S \triangle S'} D_i\bigr] = 0$, while $D_S^2 = D_{S'}^2 = 1$. Moreover, $\pi(S)$ and $\pi(S')$ are each marginally uniform on $\binom{[n]}{k}$, so $\mathbb{E}_{\nu_0}[u_{\pi(S)}(M)^2] = \frac{1}{N}\sum_{|T|=k} \mathbb{E}_Q[u_T(M^*)^2] = F_b(n, k)/N$. Hence the squared $L^2(\nu_0)$ distance is
+\begin{equation*}
+\mathbb{E}_{\nu_0}\bigl[(p_S - p_{S'})^2\bigr]
+= \rho^2 \mathbb{E}_{\nu_0}\bigl[u_{\pi(S)}(M)^2 + u_{\pi(S')}(M)^2\bigr]
+= \frac{2\rho^2 F_b(n, k)}{N}.
+\end{equation*}
+Because $0 \le p_S, p_{S'} \le 2$, we have $\sqrt{p_S} + \sqrt{p_{S'}} \le 2\sqrt{2}$ pointwise, so $(p_S - p_{S'})^2 = (\sqrt{p_S} - \sqrt{p_{S'}})^2(\sqrt{p_S} + \sqrt{p_{S'}})^2 \le 8(\sqrt{p_S} - \sqrt{p_{S'}})^2$ everywhere. Taking expectations under $\nu_0$ and using $\mathbb{E}_{\nu_0}[p_S] = \mathbb{E}_{\nu_0}[p_{S'}] = 1$ bounds the single-party Hellinger affinity:
+\begin{align*}
+\mathbb{E}_{\nu_0}\bigl[\sqrt{p_S p_{S'}}\bigr]
+&= 1 - \frac{1}{2}\mathbb{E}_{\nu_0}\bigl[(\sqrt{p_S} - \sqrt{p_{S'}})^2\bigr]
+\le 1 - \frac{1}{16}\mathbb{E}_{\nu_0}\bigl[(p_S - p_{S'})^2\bigr] \\
+&= 1 - \frac{\rho^2 F_b(n, k)}{8N}
+\le \exp\!\left(-\frac{\rho^2 F_b(n, k)}{8N}\right).
+\end{align*}
+Finally, let the central estimator output a maximum-likelihood estimate $\hat{S} \in \arg\max_{T \in \binom{[n]}{k}} L_T$, where $L_T := \prod_{j=1}^m p_T(R_j, M_j)$ (breaking ties arbitrarily). Under $P_S^{\otimes m}$, $L_S > 0$ almost surely, and $\{\hat{S} \neq S\} \subseteq \bigcup_{S' \neq S} \{L_{S'} \ge L_S\}$. By Markov's inequality applied to $\sqrt{L_{S'}/L_S}$ and independence across parties,
+\begin{align*}
+\Pr_{P_S^{\otimes m}}\bigl(L_{S'} \ge L_S\bigr)
+&\le \mathbb{E}_{P_S^{\otimes m}}\!\left[\sqrt{\frac{L_{S'}}{L_S}}\right]
+= \mathbb{E}_{\nu_0^{\otimes m}}\bigl[\sqrt{L_S L_{S'}}\bigr] \\
+&= \bigl(\mathbb{E}_{\nu_0}[\sqrt{p_S p_{S'}}]\bigr)^m
+\le \exp\!\left(-m \frac{\rho^2 F_b(n, k)}{8N}\right).
+\end{align*}
+A union bound over the $N - 1$ rivals $S' \neq S$ gives
+\begin{equation*}
+\Pr_{P_S^{\otimes m}}(\hat{S} \neq S) \le (N - 1)\exp\!\left(-m\frac{\rho^2 F_b(n, k)}{8N}\right),
+\end{equation*}
+which is at most $1/3$ for $m = \bigl\lceil \frac{8\ln(3(N - 1))}{\rho^2}\frac{N}{F_b(n, k)} \bigr\rceil$.
+\end{IEEEproof}
+
+We now turn to fully adaptive interactive protocols. Before stating Theorem~\ref{thm:int}, we record an elementary integral identity that governs reverse-KL quadratic domination uniformly over $(-1, \infty)$.
+
+\begin{lemma}[Decreasing-Quotient Reverse-KL Identity]\label{lem:dec-quotient}
+Define $g : (-1, \infty) \to (0, \infty)$ by
+\begin{equation}\label{eq:g-def}
+g(t) := \int_0^1 \frac{s}{1 + st}\,ds.
+\end{equation}
+Then $g$ is strictly decreasing on $(-1, \infty)$, satisfies $g(0) = 1/2$, and obeys
+\begin{equation}\label{eq:rev-kl-identity}
+-\ln(1 + t) + t = t^2 g(t) \qquad \forall t \in (-1, \infty).
+\end{equation}
+Consequently, for every $a \in (0, 1)$ and every $t \ge -a$,
+\begin{equation}\label{eq:rev-kl-bound}
+-\ln(1 + t) + t \le g(-a)\, t^2 = \frac{-\ln(1 - a) - a}{a^2}\, t^2.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $t \in (-1, \infty)$ and define $\phi(s) := -\ln(1 + st) + st$ for $s \in [0, 1]$. Then $\phi(0) = 0$, $\phi(1) = -\ln(1 + t) + t$, and $\phi'(s) = t - \frac{t}{1 + st} = \frac{st^2}{1 + st}$. Integrating $\phi'$ from $0$ to $1$ establishes~\eqref{eq:rev-kl-identity}, and evaluating~\eqref{eq:g-def} at $t = 0$ gives $g(0) = \int_0^1 s\,ds = 1/2$. For every $s \in (0, 1]$, the integrand $t \mapsto \frac{s}{1 + st}$ is strictly decreasing on $(-1, \infty)$, so $g$ is strictly decreasing on $(-1, \infty)$. Thus $g(t) \le g(-a)$ for all $t \ge -a$, and substituting $t = -a$ into~\eqref{eq:rev-kl-identity} gives $g(-a) = (-\ln(1 - a) - a)/a^2$, proving~\eqref{eq:rev-kl-bound}.
+\end{IEEEproof}
+
+\begin{theorem}[Adaptive Interactive Blackboard Lower Bound]\label{thm:int}
+For every $n \ge 2$, $1 \le k < n$ ($N = \binom{n}{k} \ge 2$), $b \ge 1$, and $\eta \in (0, 1/2)$ ($\rho = 1 - 2\eta \in (0, 1)$),
+\begin{equation}\label{eq:int-lb}
+m_b(n, k, \eta) \;\ge\; \frac{d_{\mathrm{KL}}(1/N \,\|\, 2/3)}{-\ln(2\eta) - (1 - 2\eta)} \cdot \frac{N}{F_b(n, k)}.
+\end{equation}
+Here the denominator $\psi(\eta) := -\ln(2\eta) - (1 - 2\eta)$ is strictly positive on $(0, 1/2)$, satisfies $\psi(\eta) = \frac{1}{2}\rho^2 + O(\rho^3)$ as $\eta \uparrow 1/2$ and $\psi(\eta) = \ln(1/(2\eta)) - 1 + 2\eta$ as $\eta \downarrow 0$, and the numerator satisfies $d_{\mathrm{KL}}(1/N \,\|\, 2/3) = \ln 3 - \frac{\ln(2N) + 1}{N} + O(N^{-2}) \ge d_{\mathrm{KL}}(1/2 \,\|\, 2/3) = \ln 3 - \frac{3}{2}\ln 2 > 0.0588$ for all $N \ge 2$.
+\end{theorem}
+
+\begin{IEEEproof}
+Consider any interactive $b$-bit blackboard protocol with $m$ parties, public randomness $R$, terminal transcript $\Pi$, and estimator $\hat{S}(\Pi, R)$ achieving $p_S := \Pr_{P_S^{\otimes m}}(\hat{S} = S) \ge 2/3$ for every $S \in \binom{[n]}{k}$. Let $P_S^{(m)}$ and $Q^{(m)}$ denote the joint laws of $(R, \Pi)$ under $P_S^{\otimes m}$ and $Q^{\otimes m}$.
+
+Fix any realization $r$ of $R$. The protocol given $R = r$ is a deterministic binary decision tree of depth at most $mb$. Each terminal transcript $\pi$ defines a combinatorial rectangle
+\begin{equation*}
+\mathcal{R}(\pi, r) = \prod_{j=1}^m A_j(\pi, r) \subseteq \bigl(\{-1, +1\}^{n+1}\bigr)^m,
+\end{equation*}
+where $A_j(\pi, r) \subseteq \{-1, +1\}^{n+1}$ is the set of local inputs $(x_j, y_j)$ consistent with every bit spoken by party $j$ along $\pi$. Because $P_S^{\otimes m}$ and $Q^{\otimes m}$ are product measures across parties, $Q^{(m)}(\pi \mid r) = \prod_{j=1}^m Q(A_j(\pi, r))$ and $P_S^{(m)}(\pi \mid r) = \prod_{j=1}^m P_S(A_j(\pi, r))$. Whenever $Q^{(m)}(\pi \mid r) > 0$, every factor satisfies $Q(A_j(\pi, r)) > 0$, and since $\eta > 0$ implies $1 + \rho h_S \ge 2\eta > 0$ everywhere, we also have $P_S(A_j(\pi, r)) > 0$ with
+\begin{align*}
+\frac{P_S(A_j(\pi, r))}{Q(A_j(\pi, r))} &= 1 + \rho u_{S, j}(\pi, r), \\
+u_{S, j}(\pi, r) &:= \mathbb{E}_Q\bigl[h_S(X_j, Y_j) \mid (X_j, Y_j) \in A_j(\pi, r)\bigr] \in [-1, 1].
+\end{align*}
+Hence the reverse KL divergence decomposes additively across parties:
+\begin{equation}\label{eq:rev-kl-decomp}
+D\bigl(Q^{(m)} \,\|\, P_S^{(m)}\bigr) = \sum_{j=1}^m \mathbb{E}_{Q^{(m)}}\Bigl[-\ln\bigl(1 + \rho u_{S, j}(\Pi, R)\bigr)\Bigr].
+\end{equation}
+
+Now fix a party $j \in [m]$ and condition on $R = r$ together with all other parties' inputs $Z_{-j} := ((X_{j'}, Y_{j'}))_{j' \neq j} = z_{-j}$. Once $(r, z_{-j})$ is fixed, every bit spoken by any party $j' \neq j$ is a deterministic function of the prior transcript. Consequently, as a function of party $j$'s own input $(X_j, Y_j)$, the protocol collapses to a deterministic binary decision tree in which party $j$ speaks at most $b$ bits along every root-to-leaf path, so the tree has at most $2^b$ leaves, and each leaf is precisely the set $A_j(\pi, r)$ of the unique terminal transcript $\pi$ induced by $(z_{-j}, (X_j, Y_j))$. Let $M_{j, r, z_{-j}} : \{-1, +1\}^{n+1} \to [2^b]$ map $(X_j, Y_j)$ to its leaf. Crucially, under the product null $Q^{\otimes m}$, $(X_j, Y_j) \sim Q$ is independent of $(R, Z_{-j})$, and $M_{j, r, z_{-j}}$ is independent of $S$. Therefore, conditional on $(R, Z_{-j}) = (r, z_{-j})$,
+\begin{equation*}
+u_{S, j}(\Pi, R) = \mathbb{E}_Q\bigl[h_S(X_j, Y_j) \mid M_{j, r, z_{-j}}(X_j, Y_j)\bigr],
+\end{equation*}
+which implies both $\mathbb{E}_{Q^{(m)}}[u_{S, j}(\Pi, R) \mid R = r, Z_{-j} = z_{-j}] = \mathbb{E}_Q[h_S] = 0$ and
+\begin{equation*}
+\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q^{(m)}}\bigl[u_{S, j}(\Pi, R)^2 \mid R = r, Z_{-j} = z_{-j}\bigr] \le F_b(n, k).
+\end{equation*}
+
+Applying Lemma~\ref{lem:dec-quotient} with $a = \rho = 1 - 2\eta \in (0, 1)$ and $t = \rho u_{S, j} \in [-\rho, \rho]$ gives
+\begin{equation*}
+-\ln(1 + \rho u_{S, j}) + \rho u_{S, j}
+\le g(-\rho)\,\rho^2 u_{S, j}^2
+= \bigl(-\ln(2\eta) - (1 - 2\eta)\bigr)\, u_{S, j}^2
+= \psi(\eta)\, u_{S, j}^2.
+\end{equation*}
+Substituting this into~\eqref{eq:rev-kl-decomp}, using $\mathbb{E}_{Q^{(m)}}[\rho u_{S, j}] = 0$, and averaging over $S \in \binom{[n]}{k}$ yields
+\begin{equation}\label{eq:rev-kl-ub}
+\frac{1}{N}\sum_{S \in \binom{[n]}{k}} D\bigl(Q^{(m)} \,\|\, P_S^{(m)}\bigr)
+\le \psi(\eta) \sum_{j=1}^m \frac{1}{N}\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q^{(m)}}\bigl[u_{S, j}(\Pi, R)^2\bigr]
+\le \psi(\eta)\,\frac{m F_b(n, k)}{N}.
+\end{equation}
+
+For the lower bound on the average reverse KL divergence, set $q_S := \Pr_{Q^{(m)}}(\hat{S} = S)$ so that $\frac{1}{N}\sum_S q_S = 1/N$, while $\bar{p} := \frac{1}{N}\sum_S p_S \ge 2/3$. By the data processing inequality under $\mathbf{1}[\hat{S} = S]$ and joint convexity of binary KL divergence on $[0, 1]^2$,
+\begin{equation}\label{eq:rev-kl-lb}
+\frac{1}{N}\sum_{S \in \binom{[n]}{k}} D\bigl(Q^{(m)} \,\|\, P_S^{(m)}\bigr)
+\ge \frac{1}{N}\sum_{S \in \binom{[n]}{k}} d_{\mathrm{KL}}(q_S \,\|\, p_S)
+\ge d_{\mathrm{KL}}\!\left(\frac{1}{N} \,\Big\|\, \bar{p}\right)
+\ge d_{\mathrm{KL}}\!\left(\frac{1}{N} \,\Big\|\, \frac{2}{3}\right),
+\end{equation}
+because $\frac{\partial}{\partial p} d_{\mathrm{KL}}(1/N \| p) = \frac{p - 1/N}{p(1 - p)} > 0$ on $(1/N, 1)$ and $\bar{p} \ge 2/3 > 1/2 \ge 1/N$. Comparing~\eqref{eq:rev-kl-ub} and~\eqref{eq:rev-kl-lb} and dividing by $\psi(\eta) > 0$ proves~\eqref{eq:int-lb}. Finally, $N \mapsto d_{\mathrm{KL}}(1/N \| 2/3)$ is increasing on $[2, \infty)$ (since $\frac{\partial}{\partial q} d_{\mathrm{KL}}(q \| 2/3) = \ln\frac{q/2}{(1-q)} < 0$ for $q \le 1/2$), so its minimum over $N \ge 2$ is $d_{\mathrm{KL}}(1/2 \| 2/3) = \ln 3 - \frac{3}{2}\ln 2 > 0.05889 > 0.0588$, while as $N \to \infty$ it approaches $\ln 3$.
+\end{IEEEproof}
+
+\begin{remark}[Why Adaptivity Forces Reverse KL and Excludes $\eta = 0$]\label{rem:fwd-vs-rev}
+In the simultaneous model, party $j$'s map $M_j(\cdot, \cdot, R)$ is fixed independently of the other parties' inputs, so forward KL $D(P_S^{(m)} \| Q^{(m)})$ averages to at most $\rho^2 m F_b / N$ while being bounded below by $d_{\mathrm{KL}}(2/3 \| 1/N) = \Omega(\ln N)$. In an adaptive interactive protocol, conditioning on $Z_{-j}$ under $P_S^{\otimes m}$ introduces dependence on $S$ through the law of $Z_{-j}$: different secrets $S$ induce different distributions over party $j$'s decision tree $M_{j, r, Z_{-j}}$, preventing the sum over $S$ from being bounded by $F_b(n, k)$ for a single partition. Evaluating reverse KL $D(Q^{(m)} \| P_S^{(m)})$ under the product null $Q^{\otimes m}$ decouples $(R, Z_{-j})$ from $S$, at two structural costs: the lower bound saturates at $d_{\mathrm{KL}}(1/N \| 2/3) \to \ln 3$ rather than $\Omega(\ln N)$, and $\eta > 0$ is required because at $\eta = 0$ a single transcript with $P_S(\Pi) = 0 < Q(\Pi)$ makes $D(Q^{(m)} \| P_S^{(m)}) = +\infty$.
+\end{remark}
+
+Table~\ref{tab:noise-prefactors} quantifies the gain of Theorem~\ref{thm:int} over a standard quadratic Taylor bound $-\ln(1+t)+t \le \frac{t^2}{2(1-\rho)^2} = \frac{t^2}{8\eta^2}$ paired with Pinsker's inequality $d_{\mathrm{KL}}(1/N \| 2/3) \ge 2(2/3 - 1/N)^2 \to 8/9$ as $N \to \infty$, which yields the $N \to \infty$ baseline prefactor $\frac{64\eta^2}{9\rho^2}$ (using the $N$-independent floor $2(2/3 - 1/N)^2 \ge 1/18$ instead degrades the baseline by an additional factor of $16$ to $\frac{4\eta^2}{9\rho^2}$). All upper-bound denominators in Table~\ref{tab:noise-prefactors} are strictly rounded upward, and all lower-bound prefactors and gain factors are strictly rounded downward.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Noise Prefactors in Interactive Blackboard Lower Bounds ($N \to \infty$; Denominators Rounded Up, Prefactors and Gains Rounded Down).}
+\label{tab:noise-prefactors}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\eta$ & $\rho = 1 - 2\eta$ & $\psi(\eta)$ (rounded up) & Thm.~\ref{thm:int}: $\dfrac{\ln 3}{\psi(\eta)}$ & Baseline: $\dfrac{64\eta^2}{9\rho^2}$ & Gain factor \\
+\midrule
+$0.450$ & $0.100$ & $0.00537$ & $204.94$ & $144.00$ & $1.42\times$ \\
+$0.400$ & $0.200$ & $0.02315$ & $47.46$ & $28.44$ & $1.66\times$ \\
+$0.250$ & $0.500$ & $0.19315$ & $5.687$ & $1.777$ & $3.19\times$ \\
+$0.100$ & $0.800$ & $0.80944$ & $1.357$ & $0.1111$ & $12.2\times$ \\
+$0.050$ & $0.900$ & $1.40259$ & $0.783$ & $0.0219$ & $35.6\times$ \\
+$0.010$ & $0.980$ & $2.93203$ & $0.374$ & $7.40\times 10^{-4}$ & $506\times$ \\
+$0.001$ & $0.998$ & $5.21661$ & $0.210$ & $7.13\times 10^{-6}$ & $2.94\times 10^4\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hypercontractive Envelope and Matching Krawtchouk Sphere Code}\label{sec:sublinear}
+
+Theorems~\ref{thm:sim} and~\ref{thm:int} reduce blackboard complexity to the evaluation of $F_b(n, k)$. We now determine $\ln F_b(n, k)$ explicitly in the sublinear regime $b, k = o(n)$ by pairing a universal Bonami--Beckner hypercontractive upper bound with a matching Krawtchouk sphere-code lower bound.
+
+\subsection{Exact Closed Form and Integral Representation of \texorpdfstring{$G(B, k)$}{G(B, k)}}
+For real parameters $B > 0$ and $k > 0$, define the hypercontractive envelope
+\begin{equation}\label{eq:G-def}
+G(B, k) := \min_{z \in (0, 1]} \left\{\frac{2Bz}{1 + z} - k\ln z\right\}.
+\end{equation}
+
+\begin{lemma}[Exact Closed Form and Integral Identity for $G(B, k)$]\label{lem:G-closed}
+For all $B > 0$ and $k > 0$:
+\begin{enumerate}
+\item \emph{Closed form:}
+\begin{equation}\label{eq:G-closed}
+G(B, k) =
+\begin{cases}
+B, & k \ge B/2, \\[4pt]
+B - \sqrt{B(B - 2k)} + k\ln\!\left(\dfrac{B - k + \sqrt{B(B - 2k)}}{k}\right), & 0 < k < B/2.
+\end{cases}
+\end{equation}
+\item \emph{Derivative and asymptotics:} $B \mapsto G(B, k)$ is continuously differentiable and nondecreasing on $(0, \infty)$ with
+\begin{equation}\label{eq:G-deriv-B}
+0 \le \frac{\partial G}{\partial B}(B, k) \le \min\!\left(1, \frac{2k}{B}\right).
+\end{equation}
+As $k/B \to 0$,
+\begin{equation}\label{eq:G-asymp}
+G(B, k) = k\ln\!\left(\frac{2eB}{k}\right) - \frac{k^2}{2B} + O\!\left(\frac{k^3}{B^2}\right).
+\end{equation}
+\item \emph{Integral identity:} For all $A > 0$ and $k > 0$,
+\begin{equation}\label{eq:G-integral}
+G(2A, k) = \int_0^{\min(k, A)} 2\arcosh\!\sqrt{\frac{A}{x}}\,dx.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+The proof of Lemma~\ref{lem:G-closed} is a straightforward algebraic minimization and envelope differentiation, deferred to Appendix~\ref{app:G}. Table~\ref{tab:G-values} illustrates the exact closed form~\eqref{eq:G-closed}, the saturation transition at $k = B/2$, and the small-$k/B$ expansion~\eqref{eq:G-asymp}.
+
+\begin{table}[t]
+\centering
+\caption{Exact Hypercontractive Envelope $G(B, k)$ ($B = b\ln 2$) Versus the Two-Term Small-$k/B$ Expansion $k\ln(2eB/k) - k^2/(2B)$ (Illustrative Values Rounded to Four Decimal Places; $k/B$ to Three).}
+\label{tab:G-values}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$b$ & $B = b\ln 2$ & $k$ & $k/B$ & Exact $G(B, k)$ & Two-term exp. \\
+\midrule
+$10$ & $6.9315$ & $2$ & $0.289$ & $5.5272$ & $5.5836$ \\
+$10$ & $6.9315$ & $5$ & $0.721$ & $6.9315$ (saturated) & --- \\
+$100$ & $69.3147$ & $5$ & $0.072$ & $21.4246$ & $21.4315$ \\
+$100$ & $69.3147$ & $20$ & $0.289$ & $55.2721$ & $55.8361$ \\
+$100$ & $69.3147$ & $40$ & $0.577$ & $69.3147$ (saturated) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Universal Upper Bound and Matching Krawtchouk Sphere-Code Lower Bound}
+
+\begin{theorem}[Hypercontractive Envelope and Asymptotic Tightness]\label{thm:sublinear}
+Let $B := b\ln 2$.
+\begin{enumerate}
+\item \emph{Universal upper bound:} For every $n \ge 2$, $1 \le k < n$, and $b \ge 1$,
+\begin{equation}\label{eq:Fb-ub}
+\ln F_b(n, k) \le G(B, k).
+\end{equation}
+\item \emph{Non-asymptotic Krawtchouk sphere-code lower bound:} Suppose $b \ge 2$, $1 \le d \le n$, and $0 \le t < d/2$ is an integer satisfying $2^{-d}\binom{d}{t} \ge 2^{-b}$. Let $L := d - 2t > 0$, $A := L^2/(4d)$, and $\ell := \min(k, \lfloor A \rfloor)$. Whenever $k - \ell \le n - d$,
+\begin{equation}\label{eq:Fb-sphere-lb}
+\ln F_b(n, k) \ge G(2A, k) - \ln\max(\ell, 1) - 6.
+\end{equation}
+\item \emph{Asymptotic tightness:} Whenever $b, k \to \infty$ with $b = o(n)$ and $k = o(n)$,
+\begin{equation}\label{eq:Fb-sublinear-asymp}
+\ln F_b(n, k) = G(B, k) + o\bigl(\min(b, k)\bigr).
+\end{equation}
+In particular, $\ln F_b(n, k) = B + o(b)$ when $k \ge B/2$, and $\ln F_b(n, k) = k\ln(2eB/k) + o(k)$ when $k = o(b)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 (Universal upper bound):} Let $M : \{-1, +1\}^{n+1} \to [2^b]$ be any deterministic map. Revealing $Y$ in addition to $M$ can only increase squared conditional expectations by Jensen's inequality:
+\begin{align*}
+\sum_{|S|=k} \mathbb{E}_Q\bigl[\mathbb{E}_Q[Y\chi_S(X) \mid M]^2\bigr]
+&\le \sum_{|S|=k} \mathbb{E}_Q\bigl[\mathbb{E}_Q[Y\chi_S(X) \mid M, Y]^2\bigr] \\
+&= \sum_{|S|=k} \mathbb{E}_Q\bigl[\mathbb{E}_Q[\chi_S(X) \mid M, Y]^2\bigr].
+\end{align*}
+Fix $y \in \{-1, +1\}$, and let $A_1, \dots, A_L$ ($L \le 2^b$) be the nonempty level sets of $x \mapsto M(x, y)$ with uniform masses $p_i := 2^{-n}|A_i| > 0$, $\sum_{i=1}^L p_i = 1$. Fix any $z \in (0, 1]$ and any cell $A$ of mass $p > 0$. Let $T_{\sqrt{z}}$ denote the Bonami--Beckner noise operator on $\{-1, +1\}^n$ acting on Fourier coefficients by $\widehat{T_{\sqrt{z}} f}(S) = z^{|S|/2}\widehat{f}(S)$~\cite{Bonami70,Beckner75,ODonnell14}. Because $1 + z \in (1, 2]$ and $\sqrt{z} = \sqrt{(1 + z) - 1}$, hypercontractivity gives $\|T_{\sqrt{z}}\mathbf{1}_A\|_2^2 \le \|\mathbf{1}_A\|_{1+z}^2 = p^{2/(1+z)}$. On the other hand, Parseval's identity and $\widehat{\mathbf{1}_A}(S) = p\,\mathbb{E}[\chi_S(X) \mid X \in A]$ yield
+\begin{equation*}
+\|T_{\sqrt{z}}\mathbf{1}_A\|_2^2
+= \sum_{S \subseteq [n]} z^{|S|} \widehat{\mathbf{1}_A}(S)^2
+\ge z^k p^2 \sum_{|S|=k} \mathbb{E}\bigl[\chi_S(X) \mid X \in A\bigr]^2.
+\end{equation*}
+Dividing by $z^k p^2$ gives $\sum_{|S|=k} \mathbb{E}[\chi_S(X) \mid X \in A]^2 \le z^{-k} p^{-2z/(1+z)}$. Averaging over the partition $A_1, \dots, A_L$ yields
+\begin{equation*}
+\sum_{i=1}^L p_i \sum_{|S|=k} \mathbb{E}\bigl[\chi_S(X) \mid X \in A_i\bigr]^2
+\le z^{-k} \sum_{i=1}^L p_i^{\frac{1 - z}{1 + z}}.
+\end{equation*}
+Since $\alpha := \frac{1 - z}{1 + z} \in [0, 1)$, the map $p \mapsto p^\alpha$ is concave on $[0, \infty)$ (with $p^0 := 1$ at $z = 1$). By Jensen's inequality and $L \le 2^b$,
+\begin{equation*}
+\sum_{i=1}^L p_i^\alpha
+= L \cdot \frac{1}{L}\sum_{i=1}^L p_i^\alpha
+\le L \left(\frac{1}{L}\sum_{i=1}^L p_i\right)^\alpha
+= L^{1 - \alpha}
+= L^{\frac{2z}{1 + z}}
+\le 2^{\frac{2bz}{1 + z}}
+= \exp\!\left(\frac{2Bz}{1 + z}\right).
+\end{equation*}
+Multiplying by $z^{-k} = e^{-k\ln z}$, averaging over $y \in \{-1, +1\}$, and minimizing over $z \in (0, 1]$ establishes~\eqref{eq:Fb-ub}. Note that the same bound holds for compressions of $X$ alone.
+
+\emph{Part 2 (Krawtchouk sphere-code lower bound):} We present the construction and three-term ratio induction here, deferring the Riemann-sum discretization to Appendix~\ref{app:G}. If $A < 1$, then $G(2A, k) \le 2A < 2$, whereas $\ln F_b(n, k) \ge 0$ by Proposition~\ref{prop:Fb-basic}, so~\eqref{eq:Fb-sphere-lb} holds immediately. Assume now that $A \ge 1$, so $\ell = \min(k, \lfloor A \rfloor) \ge 1$.
+
+Choose a coordinate block $D \subseteq [n]$ of size $d$ and a disjoint fixed set $J \subseteq [n] \setminus D$ of size $k - \ell$ (possible since $k - \ell \le n - d$). Let $K := 2^{b-1} - 1 \ge 1$ (since $b \ge 2$), and draw $K$ independent uniform public centers $C_1, \dots, C_K \sim \Unif(\{-1, +1\}^d)$. Given $(X, Y)$, let $X_D \in \{-1, +1\}^d$ be the restriction of $X$ to $D$. Define the $b$-bit message $M := (I, W) \in \{0, 1, \dots, K\} \times \{-1, +1\}$ (which has $(K + 1)\cdot 2 = 2^b$ values) by letting $I \in [K]$ be the smallest index with Hamming distance $d_H(X_D, C_I) = t$ (or $I = 0$ if none exists) and setting $W := Y\chi_J(X)$.
+
+Let $p := 2^{-d}\binom{d}{t} \ge 2^{-b}$ be the null probability that a uniform center lies at distance $t$ from a fixed $x_D$. Since $C_1, \dots, C_K$ are independent,
+\begin{equation*}
+\Pr(I \neq 0) = 1 - (1 - p)^K \ge 1 - e^{-pK} \ge 1 - \exp\!\bigl(-2^{-b}(2^{b-1} - 1)\bigr) \ge 1 - e^{-1/4}
+\end{equation*}
+for all $b \ge 2$. Moreover, conditional on $(I = r, C_r = c, W = w)$ for any $r \in [K]$, $c \in \{-1, +1\}^d$, $w \in \{-1, +1\}$, the error vector $E := X_D \odot c$ (coordinatewise product) is uniform on the radius-$t$ Hamming sphere $\mathbb{S}_{d, t} := \{e \in \{-1, +1\}^d : |\{i : e_i = -1\}| = t\}$. Indeed, under $Q$, $W = Y\chi_J(X)$ is independent of $(X_D, C_1, \dots, C_K)$ (because $Y$ is an independent uniform sign), and for every $x_D$ with $d_H(x_D, c) = t$,
+\begin{equation*}
+\Pr(X_D = x_D, I = r, C_r = c, W = w) = 2^{-d} \cdot (1 - p)^{r - 1} \cdot 2^{-d} \cdot \frac{1}{2},
+\end{equation*}
+which is independent of $x_D \in \{x : d_H(x, c) = t\}$.
+
+For every $T \subseteq D$ with $|T| = \ell$, put $S := J \cup T \in \binom{[n]}{k}$. Then $h_S(X, Y) = Y\chi_J(X)\chi_T(X_D) = W\chi_T(C_I)\chi_T(E)$. Thus, on $\{I = r, C_r = c, W = w\}$,
+\begin{equation*}
+\mathbb{E}_Q\bigl[h_S(X, Y) \mid I = r, C_r = c, W = w\bigr] = w\chi_T(c)\, q_\ell,
+\qquad q_j := \mathbb{E}_{E \sim \Unif(\mathbb{S}_{d, t})}\bigl[\chi_{[j]}(E)\bigr],
+\end{equation*}
+where by coordinate symmetry the sphere average depends only on $j = |T|$. Setting $C_0 := 0$, the triple $(I, C_I, W)$ is a deterministic function of $(M, C_1, \dots, C_K)$, so by conditional Jensen's inequality and $w^2\chi_T(c)^2 = 1$,
+\begin{equation*}
+\mathbb{E}_{Q, C}\bigl[\mathbb{E}_Q[h_S \mid M, C]^2\bigr]
+\ge \mathbb{E}_{Q, C}\bigl[\mathbf{1}_{I \neq 0}\,\mathbb{E}_{Q, C}[h_S \mid I, C_I, W]^2\bigr]
+= \Pr(I \neq 0)\,q_\ell^2,
+\end{equation*}
+where $C := (C_1, \dots, C_K)$. Summing over all $\binom{d}{\ell}$ subsets $T \subseteq D$ of size $\ell$ and selecting a deterministic realization of $C$ achieving at least the mean yields
+\begin{equation}\label{eq:Fb-v-lb}
+F_b(n, k) \ge \Pr(I \neq 0)\binom{d}{\ell} q_\ell^2 \ge \bigl(1 - e^{-1/4}\bigr) v_\ell^2,
+\qquad v_j := \sqrt{\binom{d}{j}}\, q_j.
+\end{equation}
+
+We now lower-bound $v_j$ via the Krawtchouk three-term recurrence. Every $E \in \mathbb{S}_{d, t}$ satisfies $\sum_{i=1}^d E_i = d - 2t = L$. For any $1 \le j \le d$ and any $(j - 1)$-subset $U \subseteq [d]$, multiplying $\chi_U(E)$ by $\sum_{i=1}^d E_i = L$ yields $L\chi_U(E) = \sum_{i \notin U}\chi_{U \cup \{i\}}(E) + \sum_{i \in U}\chi_{U \setminus \{i\}}(E)$. Taking expectations over $E \sim \Unif(\mathbb{S}_{d, t})$ gives $L q_{j-1} = (d - j + 1) q_j + (j - 1) q_{j-2}$ (with $q_{-1} := 0$). Multiplying by $\sqrt{\binom{d}{j-1}}$ produces the symmetric recurrence
+\begin{equation}\label{eq:krawtchouk-rec}
+L v_{j-1} = a_j v_j + a_{j-1} v_{j-2}, \qquad a_j := \sqrt{j(d - j + 1)}, \quad v_0 = 1, \quad a_0 = 0.
+\end{equation}
+For $1 \le j \le A$, define $R_j := \exp(\arcosh\sqrt{A/j}) = \sqrt{A/j} + \sqrt{A/j - 1} \ge 1$. Observe three facts: (i) $R_j + R_j^{-1} = 2\sqrt{A/j} = L/\sqrt{jd}$; (ii) $R_j$ is strictly decreasing in $j \in [1, A]$; and (iii) $0 < a_j = \sqrt{j(d - j + 1)} \le \sqrt{jd}$ for all $1 \le j \le d$, and $0 \le a_{j-1} = \sqrt{(j - 1)(d - j + 2)} \le \sqrt{jd}$ (trivially at $j = 1$, and for $j \ge 2$ since $j - 1 < j$ and $d - j + 2 \le d$). We prove by induction that $v_j > 0$ and $v_j / v_{j-1} \ge R_j$ for every integer $1 \le j \le \lfloor A \rfloor$:
+\begin{itemize}
+\item \emph{Base case $j = 1$:} From~\eqref{eq:krawtchouk-rec}, $v_1 = L/\sqrt{d} = 2\sqrt{A} = R_1 + R_1^{-1} > R_1 \ge 1$.
+\item \emph{Inductive step ($2 \le j \le \lfloor A \rfloor$):} Assuming $v_{j-1}, v_{j-2} > 0$ and $v_{j-1}/v_{j-2} \ge R_{j-1} > R_j$, we have $v_{j-2}/v_{j-1} < R_j^{-1}$, so
+\begin{equation*}
+L - a_{j-1}\frac{v_{j-2}}{v_{j-1}} \ge L - \sqrt{jd}\, R_j^{-1} = \sqrt{jd}\, R_j > 0.
+\end{equation*}
+Dividing by $0 < a_j \le \sqrt{jd}$ gives $v_j / v_{j-1} = \bigl(L - a_{j-1}(v_{j-2}/v_{j-1})\bigr)/a_j \ge R_j$, hence $v_j \ge R_j v_{j-1} > 0$.
+\end{itemize}
+Multiplying these ratios over $1 \le j \le \ell$ inside~\eqref{eq:Fb-v-lb} yields
+\begin{equation}\label{eq:Fb-sum-arcosh}
+\ln F_b(n, k) \ge \ln\bigl(1 - e^{-1/4}\bigr) + 2\sum_{j=1}^\ell \arcosh\!\sqrt{\frac{A}{j}}.
+\end{equation}
+Comparing the sum in~\eqref{eq:Fb-sum-arcosh} with the integral $G(2A, k) = \int_0^{\min(k, A)} 2\arcosh\sqrt{A/x}\,dx$ (Appendix~\ref{app:G}) proves~\eqref{eq:Fb-sphere-lb}.
+
+\emph{Part 3 (Asymptotic tightness):} Given $b, k \to \infty$ with $b, k = o(n)$, choose $d := \min(n - k, b^2)$. Then $d \le n - k$ (so $k - \ell \le k \le n - d$ holds automatically), $b = o(d)$, and $\ln d \le 2\ln b = o(b)$. Let $t$ be the smallest integer in $\{0, \dots, \lfloor d/2 \rfloor\}$ such that $2^{-d}\binom{d}{t} \ge 2^{-b}$. As shown in Appendix~\ref{app:G}, for sufficiently large $b, k$ such a $t$ satisfies $1 \le t < d/2$ and $2A = B + O(\ln d + B^2/d) = (1 + o(1))B$. By the derivative bound~\eqref{eq:G-deriv-B} of Lemma~\ref{lem:G-closed},
+\begin{equation*}
+\bigl|G(2A, k) - G(B, k)\bigr| \le |2A - B|\cdot O\!\left(\min\!\left(1, \frac{k}{B}\right)\right) = o\bigl(\min(b, k)\bigr),
+\end{equation*}
+while $\ln\max(\ell, 1) \le \ln\min(k, A) = O(\ln\min(b, k)) = o(\min(b, k))$. Combining~\eqref{eq:Fb-ub} and~\eqref{eq:Fb-sphere-lb} yields~\eqref{eq:Fb-sublinear-asymp}.
+\end{IEEEproof}
+
+Combining Theorems~\ref{thm:sim}, \ref{thm:int}, and~\ref{thm:sublinear} immediately yields the sharp polynomial-bandwidth threshold across both simultaneous and interactive protocols.
+
+\begin{corollary}[Exact Polynomial-Bandwidth Exponent]\label{cor:poly-bw}
+Fix $\beta \in (0, 1)$ and $\eta \in (0, 1/2)$. If $b = n^{\beta + o(1)}$ and $1 \le k = n^{o(1)}$ as $n \to \infty$, then both the interactive and simultaneous blackboard complexities satisfy
+\begin{equation*}
+m_b(n, k, \eta) = m_b^{\mathrm{sim}}(n, k, \eta) = n^{(1 - \beta + o(1))k}.
+\end{equation*}
+\end{corollary}
+
+\begin{IEEEproof}
+We have $\ln N = \ln\binom{n}{k} = k\ln(n/k) + O(k) = (1 - o(1))k\ln n$, and $\ln\ln(3N) = O(\ln(k\ln n)) = o(k\ln n)$. For the upper bound on $F_b$,~\eqref{eq:Fb-ub} and~\eqref{eq:G-asymp} give $\ln F_b(n, k) \le G(B, k) = k\ln(2eB/k) + o(k) = (\beta + o(1))k\ln n$ (whether $k$ is bounded or growing, since $k/B \to 0$). For the lower bound on $F_b$, since $b = n^{\beta + o(1)}$ and $1 \le k = n^{o(1)}$, for sufficiently large $n$ we have $k \le b - 1 \le n$, so Proposition~\ref{prop:Fb-basic}(3) yields uniformly over all $1 \le k = n^{o(1)}$ (without needing a case split on whether $k$ diverges or oscillates)
+\begin{equation*}
+F_b(n, k) \ge \binom{b - 1}{k} \ge \left(\frac{b - 1}{k}\right)^k = n^{(\beta - o(1))k}
+\end{equation*}
+(with Theorem~\ref{thm:sublinear}(3) additionally pinning down the sharper constant factor $(2\ln 2)^k = n^{o(k)}$ whenever $k \to \infty$). Thus $N/F_b(n, k) = n^{(1 - \beta + o(1))k}$ in all cases. Applying Theorem~\ref{thm:int} (lower bound) and Theorem~\ref{thm:sim} (upper bound) completes the proof.
+\end{IEEEproof}
+
+\section{Exact Polarization Exponent in the Linear-Rate Regime}\label{sec:linear}
+
+When $b$ is a linear fraction of $n$, say $b/n \to \delta \in (0, 1)$, the hypercontractive envelope $G(B, k)$ saturates at $k\ln(2eB/k) \approx k\ln(2e\delta(\ln 2)n/k)$, which gives $e^{G(B, k)}/N \approx (2\delta\ln 2)^k$. This misses the true Hamming-sphere geometry because Bonami--Beckner hypercontractivity does not capture the exact binary-entropy curvature away from $p = 1/2$. We now determine the exact exponent in the linear-rate regime via a Gibbs-tilting argument combined with chain-rule entropy splitting and the convexity underlying Mrs.~Gerber's Lemma~\cite{WynerZiv73}.
+
+\begin{theorem}[Linear-Rate Fourier Energy Characterization]\label{thm:linear}
+Fix $\delta \in (0, 1)$ and let $\mu := 1 - 2H_2^{-1}(1 - \delta) \in (0, 1)$ be the unique solution in $(0, 1)$ to $1 - H_2\bigl((1 - \mu)/2\bigr) = \delta$. Whenever $b/n \to \delta$, $k \to \infty$, and $k = o(n)$ as $n \to \infty$,
+\begin{equation}\label{eq:linear-Fb}
+\frac{F_b(n, k)}{N} = \mu^{2k}\exp\bigl(o(k)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Linear-Rate Blackboard Threshold]\label{cor:linear-rate}
+Under the hypotheses of Theorem~\ref{thm:linear}, for any fixed $\eta \in (0, 1/2)$:
+\begin{enumerate}
+\item For simultaneous protocols, $m_b^{\mathrm{sim}}(n, k, \eta) = \Theta_\eta(\ln N)\cdot \mu^{-2k}\exp(o(k))$ (and this holds also at $\eta = 0$).
+\item For interactive protocols, $\Omega_\eta(1)\cdot \mu^{-2k}\exp(o(k)) \le m_b(n, k, \eta) \le O_\eta(\ln N)\cdot \mu^{-2k}\exp(o(k))$; in particular, whenever $\ln\ln n = o(k)$ and $k = o(n)$,
+\begin{equation*}
+\lim_{n \to \infty} \frac{1}{k}\ln m_b(n, k, \eta) = 2\ln\!\left(\frac{1}{\mu}\right).
+\end{equation*}
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:linear-rate}]
+Immediate from Theorems~\ref{thm:sim}, \ref{thm:int}, and~\ref{thm:linear}, noting that $\ln\ln(3N) = O(\ln(k\ln(n/k))) = o(k)$ whenever $\ln\ln n = o(k)$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:linear}]
+\emph{Lower bound:} Apply the Krawtchouk sphere-code bound~\eqref{eq:Fb-v-lb}--\eqref{eq:Fb-sum-arcosh} with $d = n$, $\ell = k$ ($J = \emptyset$), and $t \in \{0, \dots, \lfloor n/2 \rfloor\}$ minimal such that $2^{-n}\binom{n}{t} \ge 2^{-b}$. Since $b/n \to \delta \in (0, 1)$, for large $n$ we have $b \ge 2$ and $1 \le t < n/2$. Adjacent binomial terms differ by at most a factor $n$, so the binomial entropy estimate~\cite[Lemma~17.5.1]{CoverThomas06} gives $1 - H_2(t/n) = b/n + O((\ln n)/n) \to \delta$. By continuity of $H_2^{-1}$, $L/n = 1 - 2t/n \to \mu \in (0, 1)$, and hence $A = L^2/(4n) = (\mu^2/4 + o(1))n$. Since $k = o(n)$, for large $n$ we have $k \le \lfloor A \rfloor$, and uniformly over $1 \le j \le k$,
+\begin{equation*}
+R_j = \sqrt{\frac{A}{j}} + \sqrt{\frac{A}{j} - 1} = \frac{L}{\sqrt{nj}}\bigl(1 - o(1)\bigr) = \bigl(\mu + o(1)\bigr)\sqrt{\frac{n}{j}}.
+\end{equation*}
+Therefore~\eqref{eq:Fb-v-lb} and the ratio induction yield
+\begin{equation*}
+F_b(n, k) \ge \bigl(1 - e^{-1/4}\bigr)\prod_{j=1}^k R_j^2 = \bigl(1 - e^{-1/4}\bigr)\bigl(\mu + o(1)\bigr)^{2k} \frac{n^k}{k!} \ge N\mu^{2k}\exp\bigl(o(k)\bigr),
+\end{equation*}
+since $N = \binom{n}{k} \le n^k/k!$.
+
+\emph{Upper bound:} Revealing $Y$ for free as in Theorem~\ref{thm:sublinear}(1), it suffices to show that for every partition of $\{-1, +1\}^n$ into $L \le 2^b$ nonempty cells $A_1, \dots, A_L$ with masses $p_\ell := 2^{-n}|A_\ell|$,
+\begin{equation*}
+\sum_{\ell=1}^L p_\ell \sum_{|S|=k} \mathbb{E}\bigl[\chi_S(X) \mid X \in A_\ell\bigr]^2 \le N\mu^{2k}\exp\bigl(o(k)\bigr).
+\end{equation*}
+Partition the cell indices into \emph{heavy} cells $\mathcal{L}_+ := \{\ell : \ln(1/p_\ell) \le B + \sqrt{nk}\}$ and \emph{tiny} cells $\mathcal{L}_- := [L] \setminus \mathcal{L}_+$. Since $|\mathcal{L}_-| \le 2^b = e^B$ and $\sum_{|S|=k}\mathbb{E}[\chi_S \mid A_\ell]^2 \le N$, the total contribution of tiny cells is at most
+\begin{equation}\label{eq:tiny-cells}
+N \sum_{\ell \in \mathcal{L}_-} p_\ell \le N \cdot e^B \cdot e^{-B - \sqrt{nk}} = N e^{-\sqrt{nk}}.
+\end{equation}
+Because $k = o(n)$ implies $\sqrt{nk}/k = \sqrt{n/k} \to \infty$, we have $e^{-\sqrt{nk}} = o(\mu^{2k})$.
+
+Now fix any heavy cell $A$ of mass $p$ satisfying $\ln(1/p) \le B + \sqrt{nk}$, let $P := \Unif(A)$, and choose $z := \frac{k}{n\mu^2}$ (which lies in $(0, 1)$ for sufficiently large $n$ since $k = o(n)$). For independent $X, X' \sim P$ (joint law $P^2$), define the partition function
+\begin{equation}\label{eq:gibbs-Z}
+Z := \mathbb{E}_{P^2}\!\left[\prod_{i=1}^n (1 + z X_i X'_i)\right] = \sum_{S \subseteq [n]} z^{|S|}\,\mathbb{E}_P\bigl[\chi_S(X)\bigr]^2.
+\end{equation}
+Clearly $Z \ge 1$ (from $S = \emptyset$) and $Z \ge z^k \sum_{|S|=k} \mathbb{E}_P[\chi_S(X)]^2$. Introduce the Gibbs-tilted joint distribution $V$ on $A \times A$:
+\begin{equation}\label{eq:gibbs-V}
+V(x, x') := \frac{1}{Z}\, P^2(x, x') \prod_{i=1}^n (1 + z x_i x'_i).
+\end{equation}
+Because $\ln(1 + u) \le u$ for all $u > -1$, taking the expectation of $\ln(V/P^2)$ under $V$ yields
+\begin{equation}\label{eq:gibbs-master}
+0 \le D(V \,\|\, P^2) = -\ln Z + \sum_{i=1}^n \mathbb{E}_V\bigl[\ln(1 + z X_i X'_i)\bigr] \le -\ln Z + z\sum_{i=1}^n \mathbb{E}_V[X_i X'_i].
+\end{equation}
+From~\eqref{eq:gibbs-master} we immediately read off two bounds:
+\begin{equation}\label{eq:gibbs-two}
+\ln Z \le z\sum_{i=1}^n \mathbb{E}_V[X_i X'_i]
+\qquad\text{and}\qquad
+D(V \,\|\, P^2) \le z\sum_{i=1}^n \mathbb{E}_V[X_i X'_i] \le nz,
+\end{equation}
+using $D(V \| P^2) \ge 0$ for the first and $\ln Z \ge 0$, $X_i X'_i \le 1$ for the second.
+
+Define $f(u) := \ln 2 - h_e\bigl((1 - \sqrt{u})/2\bigr)$ on $[0, 1]$, which is strictly increasing and strictly convex from $[0, 1]$ onto $[0, \ln 2]$ (Lemma~\ref{lem:gibbs-split} in Appendix~\ref{app:gibbs}) and satisfies $f(\mu^2) = \delta\ln 2$. As proved in Lemma~\ref{lem:gibbs-split} via chain-rule entropy splitting across past coordinates $(X_{<i}, X'_{<i})$ and Pinsker's inequality, the bound $D(V \| P^2) \le nz$ implies
+\begin{equation}\label{eq:gibbs-corr}
+\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[X_i X'_i]
+\le f^{-1}\!\left(\min\!\left(\ln 2,\; \frac{\ln(1/p)}{n} + z\right)\right) + \sqrt{2z}.
+\end{equation}
+For every heavy cell, $\frac{\ln(1/p)}{n} + z \le \frac{B}{n} + \sqrt{\frac{k}{n}} + \frac{k}{n\mu^2} = \delta\ln 2 + o(1) < \ln 2$ for large $n$. By continuity of $f^{-1}$ at $\delta\ln 2$ and $\sqrt{2z} = o(1)$, the right-hand side of~\eqref{eq:gibbs-corr} is at most $\mu^2 + o(1)$ uniformly across all heavy cells. Substituting into the first inequality of~\eqref{eq:gibbs-two} gives
+\begin{equation*}
+\ln Z \le n \cdot \frac{k}{n\mu^2}\bigl(\mu^2 + o(1)\bigr) = k + o(k).
+\end{equation*}
+Consequently, for every heavy cell $A_\ell$,
+\begin{equation*}
+\sum_{|S|=k} \mathbb{E}\bigl[\chi_S(X) \mid X \in A_\ell\bigr]^2
+\le z^{-k} Z
+\le \left(\frac{n\mu^2}{k}\right)^k e^{k + o(k)}
+= \mu^{2k}\left(\frac{en}{k}\right)^k e^{o(k)}.
+\end{equation*}
+Because $k \to \infty$ and $k = o(n)$, Stirling's estimate gives $\ln N = \ln\binom{n}{k} = k\ln(en/k) + o(k)$, so $(en/k)^k = N e^{o(k)}$. Averaging over all heavy cells (total mass $\le 1$) and adding the tiny-cell bound~\eqref{eq:tiny-cells} establishes $F_b(n, k)/N \le \mu^{2k}\exp(o(k))$.
+\end{IEEEproof}
+
+\begin{remark}[Relation to Extremal Properties of Hamming Spheres]
+Kirshner and Samorodnitsky~\cite{KirshnerSamorodnitsky21} showed via moment ratio bounds for Krawtchouk polynomials that Hamming spheres are nearly extremal for level-$k$ Fourier weights of subsets of $\{-1, +1\}^n$ across broad regimes. The Gibbs-tilt and Krawtchouk-recurrence proofs of Theorems~\ref{thm:sublinear} and~\ref{thm:linear} are completely self-contained and yield explicit error control even when $k$ grows arbitrarily slowly with $n$.
+\end{remark}
+
+\section{Multi-Example Batch Blackboard Lower Bounds}\label{sec:batch}
+
+We next consider the batch setting in which each of the $m$ parties observes $r \ge 1$ i.i.d.\ examples $D_j \sim P_S^{\otimes r}$ while remaining constrained to broadcast at most $b \ge 1$ bits in total. This directly models distributed learning with local mini-batches of size $r$ and connects to the $k$-ary query extension in~\cite{SteinhardtValiantWager16}.
+
+\begin{theorem}[Batch Interactive and Simultaneous Blackboard Lower Bounds]\label{thm:batch}
+For every $n \ge 2$, $1 \le k < n$ ($N = \binom{n}{k} \ge 2$), $b \ge 1$, and batch size $r \ge 1$:
+\begin{enumerate}
+\item \emph{Interactive protocols ($\eta \in (0, 1/2)$, $\rho = 1 - 2\eta$):}
+\begin{equation}\label{eq:batch-int}
+m_b^{(r)}(n, k, \eta)
+\;\ge\; \frac{d_{\mathrm{KL}}(1/N \,\|\, 2/3)}{C_{\mathrm{int}}(r, \eta)} \cdot \frac{N}{F_b(n, k)}
+\;\ge\; \frac{d_{\mathrm{KL}}(1/N \,\|\, 2/3)}{C_{\mathrm{int}}(r, \eta)} \cdot N e^{-G(B, k)},
+\end{equation}
+where
+\begin{equation}\label{eq:C-int-def}
+C_{\mathrm{int}}(r, \eta)
+:= \frac{r\ln\!\left(\frac{1}{2\eta}\right) - \bigl(1 - (2\eta)^r\bigr)}{\bigl(1 - (2\eta)^r\bigr)^2}\, \bigl((1 + \rho)^r - 1\bigr)^2.
+\end{equation}
+At $r = 1$, $C_{\mathrm{int}}(1, \eta) = -\ln(2\eta) - (1 - 2\eta)$, recovering Theorem~\ref{thm:int} identically; for general $r \ge 1$, $C_{\mathrm{int}}(r, \eta) = O_\eta\bigl(r(1 + \rho)^{2r}\bigr)$.
+\item \emph{Simultaneous protocols ($\eta \in [0, 1/2)$, $\rho = 1 - 2\eta$):}
+\begin{equation}\label{eq:batch-sim}
+m_b^{\mathrm{sim},(r)}(n, k, \eta)
+\;\ge\; \frac{d_{\mathrm{KL}}(2/3 \,\|\, 1/N)}{\bigl((1 + \rho)^r - 1\bigr)^2} \cdot \frac{N}{F_b(n, k)}
+\;\ge\; \frac{d_{\mathrm{KL}}(2/3 \,\|\, 1/N)}{\bigl((1 + \rho)^r - 1\bigr)^2} \cdot N e^{-G(B, k)}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $D = ((X_1, Y_1), \dots, (X_r, Y_r))$ denote a single party's batch of $r$ examples, and let $M : (\{-1, +1\}^{n+1})^r \to [2^b]$ be any deterministic $b$-bit map. By~\eqref{eq:lr-single}, the batch likelihood ratio expands over nonempty subsets $T \subseteq [r]$ as
+\begin{equation}\label{eq:batch-lr}
+\frac{P_S^{\otimes r}(D)}{Q^{\otimes r}(D)}
+= \prod_{t=1}^r \bigl(1 + \rho h_S(X_t, Y_t)\bigr)
+= 1 + \sum_{\emptyset \neq T \subseteq [r]} \rho^{|T|} \prod_{t \in T} h_S(X_t, Y_t).
+\end{equation}
+For each nonempty $T \subseteq [r]$, define the coordinatewise product example
+\begin{equation*}
+\bigl(X^{(T)}, Y^{(T)}\bigr) := \left(\bigodot_{t \in T} X_t,\; \prod_{t \in T} Y_t\right) \in \{-1, +1\}^n \times \{-1, +1\},
+\end{equation*}
+so that $\prod_{t \in T} h_S(X_t, Y_t) = h_S(X^{(T)}, Y^{(T)})$. Let $t_0 := \min T$, and denote by $D_{-t_0}$ the collection of the remaining $r - 1$ examples $\{(X_t, Y_t) : t \in [r] \setminus \{t_0\}\}$. The map
+\begin{equation*}
+D \longmapsto \Bigl(\bigl(X^{(T)}, Y^{(T)}\bigr),\, D_{-t_0}\Bigr)
+\end{equation*}
+is a bijection on $(\{-1, +1\}^{n+1})^r$, so under $Q^{\otimes r}$ the product example $(X^{(T)}, Y^{(T)}) \sim Q$ is independent of $D_{-t_0}$.
+
+Define the conditional likelihood ratio $W_S(M) := \mathbb{E}_{Q^{\otimes r}}[P_S^{\otimes r}(D)/Q^{\otimes r}(D) \mid M]$, so that
+\begin{equation*}
+W_S(M) - 1 = \sum_{\emptyset \neq T \subseteq [r]} \rho^{|T|} \xi_{S, T}(M),
+\qquad \xi_{S, T}(M) := \mathbb{E}_{Q^{\otimes r}}\bigl[h_S(X^{(T)}, Y^{(T)}) \mid M\bigr].
+\end{equation*}
+For each nonempty $T \subseteq [r]$, conditioning additionally on $D_{-t_0}$ can only increase squared conditional expectations by Jensen's inequality. Moreover, once $D_{-t_0}$ is fixed, $D$ is a deterministic function of $(X^{(T)}, Y^{(T)})$, so $M(D)$ induces a deterministic $b$-bit map on $(X^{(T)}, Y^{(T)}) \sim Q$. Applying~\eqref{eq:Fb-intro} therefore yields
+\begin{equation*}
+\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q^{\otimes r}}\bigl[\xi_{S, T}(M)^2\bigr]
+\le \mathbb{E}_{D_{-t_0}}\!\left[\sum_{S \in \binom{[n]}{k}} \mathbb{E}_Q\bigl[\mathbb{E}_Q[h_S(X^{(T)}, Y^{(T)}) \mid M, D_{-t_0}]^2\bigr]\right]
+\le F_b(n, k).
+\end{equation*}
+By Minkowski's triangle inequality in $L^2\bigl(\binom{[n]}{k} \times \Omega,\, \mathrm{counting} \otimes Q^{\otimes r}\bigr)$,
+\begin{equation}\label{eq:batch-L2}
+\left(\sum_{S \in \binom{[n]}{k}} \mathbb{E}_{Q^{\otimes r}}\bigl[(W_S(M) - 1)^2\bigr]\right)^{1/2}
+\le \sum_{\emptyset \neq T \subseteq [r]} \rho^{|T|} \sqrt{F_b(n, k)}
+= \bigl((1 + \rho)^r - 1\bigr)\sqrt{F_b(n, k)}.
+\end{equation}
+
+\emph{Part 1 (Interactive):} Fix $\eta \in (0, 1/2)$ and set $a_r := 1 - (2\eta)^r \in (0, 1)$. Because $1 + \rho h_S(X_t, Y_t) \ge 2\eta$ for every $t \in [r]$, we have $W_S(M) \ge (2\eta)^r$, i.e., $W_S(M) - 1 \ge -a_r$ everywhere. Applying Lemma~\ref{lem:dec-quotient} with $a = a_r$ and $t = W_S(M) - 1 \ge -a_r$ gives
+\begin{equation*}
+-\ln W_S(M) + \bigl(W_S(M) - 1\bigr)
+\le g(-a_r)\,\bigl(W_S(M) - 1\bigr)^2
+= \frac{r\ln\!\left(\frac{1}{2\eta}\right) - \bigl(1 - (2\eta)^r\bigr)}{\bigl(1 - (2\eta)^r\bigr)^2}\,\bigl(W_S(M) - 1\bigr)^2.
+\end{equation*}
+In an interactive $b$-bit protocol with $m$ parties, let $P_S^{(m, r)}$ and $Q^{(m, r)}$ denote the joint laws of $(R, \Pi)$ under $P_S^{\otimes (mr)}$ and $Q^{\otimes (mr)}$, respectively. Conditioning on $R$ and all other parties' batches $D_{-j}$ under the product null $Q^{\otimes (mr)}$ yields a deterministic $b$-bit decision tree $M_{j, R, D_{-j}}$ independent of $S$, with $\mathbb{E}_{Q^{\otimes r}}[W_{S, j} - 1 \mid R, D_{-j}] = 0$. Repeating the reverse-KL decomposition~\eqref{eq:rev-kl-decomp} and substituting~\eqref{eq:batch-L2} yields
+\begin{equation*}
+d_{\mathrm{KL}}\!\left(\frac{1}{N} \,\Big\|\, \frac{2}{3}\right)
+\le \frac{1}{N}\sum_{S} D\bigl(Q^{(m, r)} \,\|\, P_S^{(m, r)}\bigr)
+\le C_{\mathrm{int}}(r, \eta)\,\frac{m F_b(n, k)}{N}.
+\end{equation*}
+Rearranging and applying Theorem~\ref{thm:sublinear}(1) ($F_b(n, k) \le e^{G(B, k)}$) proves~\eqref{eq:batch-int}.
+
+\emph{Part 2 (Simultaneous):} Letting $P_S^{(m, r)}$ and $Q^{(m, r)}$ denote the joint laws of $(R, M^m)$ under $P_S^{\otimes (mr)}$ and $Q^{\otimes (mr)}$, since~\eqref{eq:one-line-fwd} holds for all $t \in [-1, \infty)$ and $W_S(M) - 1 \ge -1$ even when $\eta = 0$, the forward-KL calculation of Theorem~\ref{thm:sim} combined with~\eqref{eq:batch-L2} yields
+\begin{equation*}
+d_{\mathrm{KL}}\!\left(\frac{2}{3} \,\Big\|\, \frac{1}{N}\right)
+\le \frac{1}{N}\sum_{S} D\bigl(P_S^{(m, r)} \,\|\, Q^{(m, r)}\bigr)
+\le \bigl((1 + \rho)^r - 1\bigr)^2\,\frac{m F_b(n, k)}{N},
+\end{equation*}
+proving~\eqref{eq:batch-sim}.
+\end{IEEEproof}
+
+\begin{corollary}[Persistence of $n^{\Omega(k)}$ Hardness Under Logarithmic Batches]\label{cor:batch-log}
+Fix $\beta \in (0, 1)$, $\eta \in (0, 1/2)$, and $\varepsilon \in (0, 1 - \beta)$. If $b = n^{\beta + o(1)}$, $1 \le k = n^{o(1)}$, and the per-party batch size satisfies
+\begin{equation*}
+1 \le r \le \frac{1 - \beta - \varepsilon}{2\ln(1 + \rho)}\, k\ln n,
+\end{equation*}
+then every adaptive interactive $b$-bit blackboard protocol requires $m_b^{(r)}(n, k, \eta) \ge n^{(\varepsilon - o(1))k}$ parties.
+\end{corollary}
+
+\begin{IEEEproof}
+From the proof of Corollary~\ref{cor:poly-bw}, $N e^{-G(B, k)} \ge n^{(1 - \beta - o(1))k}$. Under the hypothesis on $r$, we have $(1 + \rho)^{2r} \le n^{(1 - \beta - \varepsilon)k}$ and $r = O(k\ln n) = n^{o(1)}$, so $C_{\mathrm{int}}(r, \eta) = O_\eta(r(1 + \rho)^{2r}) = n^{(1 - \beta - \varepsilon + o(1))k}$. Substituting into~\eqref{eq:batch-int} yields $m_b^{(r)}(n, k, \eta) \ge n^{(\varepsilon - o(1))k}$.
+\end{IEEEproof}
+
+\section{Discussion, Limitations, and Open Problems}\label{sec:discussion}
+
+\subsection{Connections to Linear Sketches, Streaming, and Statistical Queries}
+Our blackboard model strictly generalizes $b$-bit streaming algorithms (each step posts the updated $b$-bit state) and simulates inverse-polynomial-tolerance statistical queries with polynomial overhead per query. It is instructive to contrast general nonlinear $b$-bit summaries with linear sketches: if a party compresses a uniform row $X \in \mathbb{F}_2^n$ via a rank-$b$ linear map $A \in \mathbb{F}_2^{b \times n}$ chosen from past messages, then unless the secret $s \in \mathbb{F}_2^n$ lies in the row span of $A$, the noisy label $Y$ is independent of $AX$ by translation along $\ker(A)$. Because a $b$-dimensional subspace contains at most $\sum_{i=0}^{\min(b, k)} \binom{b}{i}$ vectors of Hamming weight $k$ (by injective projection onto $b$ pivot coordinates), adaptive linear sketching fails with high probability unless $m = \Omega(N / \sum_{i=0}^{\min(b, k)}\binom{b}{i})$. Our Theorems~\ref{thm:sim}--\ref{thm:linear} show that even \emph{arbitrary nonlinear} $b$-bit compressions with unbounded adaptivity cannot improve the sample exponent beyond the Hamming-sphere geometry captured by $F_b(n, k)$—indeed, when $b = n^\beta$ and $k = n^{o(1)}$, the optimal nonlinear threshold $n^{(1-\beta+o(1))k}$ matches the linear-sketch exponent!
+
+At the same time, our results clarify the boundary between communication-bounded hardness and unrestricted computational complexity: once a learner may store raw examples losslessly ($b = n + 1$), $F_{n+1}(n, k) = N$ and the communication obstruction vanishes, while our matching simultaneous protocol (Theorem~\ref{thm:sim}) uses brute-force maximum-likelihood decoding over all $N$ hypotheses.
+
+\subsection{Open Problems}
+Three concrete questions remain open:
+\begin{enumerate}
+\item \emph{Closing the $\ln N$ gap for adaptive interactive protocols:} Does full adaptivity permit $m_b = o(m_b^{\mathrm{sim}})$ by up to a $\Theta(\ln N)$ factor, or does $m_b = \Theta_\eta((N/F_b)\ln N)$ hold even interactively? Closing this gap requires an information-theoretic method avoiding both the $S$-dependent-tree obstacle of forward KL and the $\ln 3$ ceiling of reverse KL.
+\item \emph{Noiseless ($\eta = 0$) interactive blackboard lower bounds:} Theorem~\ref{thm:sim} holds down to $\eta = 0$, whereas Theorem~\ref{thm:int} diverges as $\eta \downarrow 0$ because reverse KL becomes infinite when transcripts have zero likelihood under $P_S$. Establishing a sharp interactive lower bound at $\eta = 0$ (e.g., via Hellinger or $\chi^2$ contraction along the protocol tree) remains open.
+\item \emph{Unrestricted computational exponent of LSPN:} Determining whether $k$-sparse parity with constant noise $\eta \in (0, 1/2)$ admits an $n^{o(k)}$-time algorithm in the unrestricted RAM model~\cite{BlumKalaiWasserman03} remains a central open problem.
+\end{enumerate}
+
+\subsection{Verification Note}
+The analytical inequalities in Lemmas~\ref{lem:dec-quotient} and~\ref{lem:G-closed}, the Krawtchouk recurrence and ratio induction of Theorem~\ref{thm:sublinear}, the Gibbs-tilt inequality of Theorem~\ref{thm:linear}, the batch decreasing-quotient bound of Theorem~\ref{thm:batch}, and all entries of Tables~\ref{tab:noise-prefactors} and~\ref{tab:G-values} were cross-checked via reproducible Python verification code archived alongside this preprint. Complete machine-checked formalization of Theorems~\ref{thm:sim}--\ref{thm:batch} in Lean~4 is pending.
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:G-closed} and Discretization Details for Theorem~\ref{thm:sublinear}}\label{app:G}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:G-closed}]
+Fix $B, k > 0$ and define $\varphi(z) := \frac{2Bz}{1 + z} - k\ln z$ on $(0, 1]$. Since $\lim_{z \downarrow 0}\varphi(z) = +\infty$ and $\varphi$ is continuous on $(0, 1]$, the minimum is attained. Differentiating gives
+\begin{equation*}
+\varphi'(z) = \frac{2B}{(1 + z)^2} - \frac{k}{z} = \frac{-kz^2 + 2(B - k)z - k}{z(1 + z)^2}.
+\end{equation*}
+Because $\max_{z \in (0, 1]} \frac{z}{(1 + z)^2} = \frac{1}{4}$ (attained uniquely at $z = 1$), if $k \ge B/2$ then $\varphi'(z) \le 0$ on $(0, 1]$ with strict inequality on $(0, 1)$, so the unique minimizer is $z_* = 1$ and $G(B, k) = \varphi(1) = B$.
+
+If $0 < k < B/2$, the quadratic $-kz^2 + 2(B - k)z - k = 0$ has positive discriminant $4B(B - 2k)$ and root product $1$, so it has a unique root $z_* \in (0, 1)$, given with $R := \sqrt{B(B - 2k)}$ by
+\begin{equation*}
+z_* = \frac{B - k - R}{k}, \qquad \frac{1}{z_*} = \frac{B - k + R}{k}.
+\end{equation*}
+Since $\varphi'(z) < 0$ on $(0, z_*)$ and $\varphi'(z) > 0$ on $(z_*, 1]$, $z_*$ is the unique global minimizer. Using $1 + z_* = (B - R)/k$ and $B^2 - R^2 = 2Bk$,
+\begin{align*}
+\frac{2Bz_*}{1 + z_*}
+&= \frac{2B(B - k - R)(B + R)}{B^2 - R^2} \\
+&= \frac{2B\bigl((B^2 - R^2) - k(B + R)\bigr)}{2Bk}
+= B - R = B - \sqrt{B(B - 2k)},
+\end{align*}
+which proves~\eqref{eq:G-closed}.
+
+For~\eqref{eq:G-deriv-B}, by the envelope theorem (verified directly from~\eqref{eq:G-closed}), $\partial_B G(B, k) = \frac{2z_*}{1 + z_*}$ for $k < B/2$ and $\partial_B G(B, k) = 1$ for $k > B/2$ (and both limits equal $1$ at $k = B/2$, so $G$ is $C^1$ in $B$). Clearly $0 \le \frac{2z_*}{1 + z_*} \le 1$, and when $k < B/2$ the stationarity relation $k = \frac{2Bz_*}{(1 + z_*)^2}$ gives $\frac{2z_*}{1 + z_*} = \frac{k(1 + z_*)}{B} < \frac{2k}{B}$, proving~\eqref{eq:G-deriv-B}. For~\eqref{eq:G-asymp}, set $u := k/B \in (0, 1/2)$ and expand $\sqrt{1 - 2u} = 1 - u - \frac{1}{2}u^2 + O(u^3)$:
+\begin{align*}
+G(B, k)
+&= B\bigl(u + \tfrac{1}{2}u^2 + O(u^3)\bigr) + k\ln\!\left(\frac{2}{u}\bigl(1 - u - O(u^2)\bigr)\right) \\
+&= k + \frac{k^2}{2B} + k\ln\frac{2B}{k} - \frac{k^2}{B} + O\!\left(\frac{k^3}{B^2}\right)
+= k\ln\!\left(\frac{2eB}{k}\right) - \frac{k^2}{2B} + O\!\left(\frac{k^3}{B^2}\right).
+\end{align*}
+
+Finally, for~\eqref{eq:G-integral}, fix $A > 0$ and put $B = 2A$. For $0 < x < A$, the minimizer $z_*(x) \in (0, 1)$ satisfies $\frac{4Az_*}{(1 + z_*)^2} = x$, i.e., $\frac{1}{2}(z_*^{-1/2} + z_*^{1/2}) = \sqrt{A/x}$, so $\cosh(-\frac{1}{2}\ln z_*(x)) = \sqrt{A/x}$ and hence $-\ln z_*(x) = 2\arcosh\sqrt{A/x}$. By the envelope theorem, $\frac{\partial}{\partial x} G(2A, x) = -\ln z_*(x) = 2\arcosh\sqrt{A/x}$ for $0 < x < A$, and $\frac{\partial}{\partial x} G(2A, x) = 0$ for $x > A$. Since $\lim_{x \downarrow 0} G(2A, x) = 0$ by~\eqref{eq:G-asymp} and $G(2A, \cdot)$ is continuous on $[0, \infty)$, integrating from $0$ to $k$ yields~\eqref{eq:G-integral}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Discretization and Parameter-Matching Details for Theorem~\ref{thm:sublinear}]
+\emph{Riemann-sum comparison for~\eqref{eq:Fb-sphere-lb}:} Assume $A \ge 1$ and $\ell = \min(k, \lfloor A \rfloor) \ge 1$. Write $f(x) := 2\arcosh\sqrt{A/x} = \ln(A/x) + 2\ln(1 + \sqrt{1 - x/A})$ on $(0, A]$, which is nonnegative and strictly decreasing. By~\eqref{eq:G-integral},
+\begin{equation*}
+G(2A, k) - \sum_{j=1}^\ell f(j) = \sum_{j=1}^\ell \int_{j-1}^j \bigl(f(x) - f(j)\bigr)\,dx + \int_\ell^{\min(k, A)} f(x)\,dx.
+\end{equation*}
+On $(j - 1, j]$ ($1 \le j \le \ell$),
+\begin{equation*}
+f(x) - f(j) = \ln\frac{j}{x} + 2\ln\!\left(\frac{1 + \sqrt{1 - x/A}}{1 + \sqrt{1 - j/A}}\right).
+\end{equation*}
+For the first term, $\int_0^1 \ln(1/x)\,dx = 1$, while for $j \ge 2$ we have $\ln(j/x) \le \ln(j/(j - 1))$ on $[j - 1, j]$, so summing over $j = 1, \dots, \ell$ telescopes to at most $1 + \ln\ell$. For the second term, $1 + \sqrt{1 - x/A} \le 1 + \sqrt{1 - (j - 1)/A}$ on $[j - 1, j]$, so the sum over $j = 1, \dots, \ell$ telescopes to at most $2\ln\bigl(2/(1 + \sqrt{1 - \ell/A})\bigr) \le 2\ln 2$. For the fractional tail, if $k \le \lfloor A \rfloor$ then $\ell = \min(k, A)$ and the tail vanishes; if $k > \lfloor A \rfloor$ then $\ell = \lfloor A \rfloor \ge 1$, so $\min(k, A) - \ell \le 1$ and $A/\ell < (\ell + 1)/\ell \le 2$, whence $\int_\ell^{\min(k, A)} f(x)\,dx \le f(\ell) \le 2\arcosh\sqrt{2} = 2\ln(1 + \sqrt{2})$. Combining these three bounds with~\eqref{eq:Fb-sum-arcosh} gives
+\begin{equation*}
+\ln F_b(n, k) \ge G(2A, k) - \ln\ell - \Bigl(1 + 2\ln 2 + 2\ln(1 + \sqrt{2}) - \ln(1 - e^{-1/4})\Bigr).
+\end{equation*}
+Since $1 + 2\ln 2 + 2\ln(1 + \sqrt{2}) - \ln(1 - e^{-1/4}) < 5.66 < 6$, this proves~\eqref{eq:Fb-sphere-lb}.
+
+\emph{Binomial-entropy parameter matching for Part~3:} With $d = \min(n - k, b^2)$ and $b, k \to \infty$ ($b, k = o(n)$), we have $b = o(d)$ and $\ln d \le 2\ln b = o(b)$. For large $b$, $2^{-d}\binom{d}{\lfloor d/2 \rfloor} \ge \frac{1}{d + 1} \ge 2^{-b}$ and $2^{-d}\binom{d}{0} = 2^{-d} < 2^{-b}$, so the minimal $t \in \{0, \dots, \lfloor d/2 \rfloor\}$ with $2^{-d}\binom{d}{t} \ge 2^{-b}$ satisfies $t \ge 1$ and $2^{-d}\binom{d}{t - 1} < 2^{-b} \le 2^{-d}\binom{d}{t}$. Because $\binom{d}{t}/\binom{d}{t - 1} = (d - t + 1)/t \le d$, we have $2^{-b} \le 2^{-d}\binom{d}{t} < d\cdot 2^{-b}$. Applying $\frac{1}{d + 1} 2^{dH_2(t/d)} \le \binom{d}{t} \le 2^{dH_2(t/d)}$~\cite[Lemma~17.5.1]{CoverThomas06} gives $d(\ln 2)(1 - H_2(t/d)) = B + O(\ln d)$. Writing $\delta_t := (d - 2t)/d = L/d \in [0, 1]$, we have $1 - H_2(t/d) = \frac{B + O(\ln d)}{d\ln 2} \to 0$, so $\delta_t \to 0$. Using the power series
+\begin{equation}\label{eq:bin-ent-series}
+(\ln 2)\!\left(1 - H_2\!\left(\frac{1 - \delta_t}{2}\right)\right) = \sum_{m=1}^\infty \frac{\delta_t^{2m}}{2m(2m - 1)} = \frac{\delta_t^2}{2}\bigl(1 + O(\delta_t^2)\bigr)
+\end{equation}
+together with $2A = \frac{L^2}{2d} = \frac{d\delta_t^2}{2}$ yields $2A(1 + O(\delta_t^2)) = B + O(\ln d)$ with $\delta_t^2 = O(B/d)$. Thus $|2A - B| = O(\ln d + B^2/d) = o(B)$, and in particular $2A \to \infty$ implies $t < d/2$ for large $b$.
+\end{IEEEproof}
+
+\section{Entropy-Splitting and Gibbs-Tilt Lemmas for Theorem~\ref{thm:linear}}\label{app:gibbs}
+
+\begin{lemma}[Convexity and Chain-Rule Correlation Bound]\label{lem:gibbs-split}
+Let $f(u) := \ln 2 - h_e\bigl((1 - \sqrt{u})/2\bigr)$ for $u \in [0, 1]$.
+\begin{enumerate}
+\item $f$ is strictly increasing and strictly convex on $[0, 1]$, mapping $[0, 1]$ bijectively onto $[0, \ln 2]$.
+\item Let $A \subseteq \{-1, +1\}^n$ have uniform mass $p = 2^{-n}|A| > 0$, let $P := \Unif(A)$, and let $V$ be any symmetric probability distribution on $A \times A$ satisfying $D(V \| P^2) \le nz$ for some $z > 0$. Then for $(X, X') \sim V$,
+\begin{equation}\label{eq:gibbs-corr-app}
+\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[X_i X'_i]
+\le f^{-1}\!\left(\min\!\left(\ln 2,\; \frac{\ln(1/p)}{n} + z\right)\right) + \sqrt{2z}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+1) Substituting $\delta_t = \sqrt{u}$ in~\eqref{eq:bin-ent-series} gives $f(u) = \sum_{m=1}^\infty \frac{u^m}{2m(2m - 1)}$ for $u \in [0, 1]$. Since every coefficient is strictly positive, $f$ is strictly increasing and strictly convex on $[0, 1]$, with $f(0) = 0$ and $f(1) = \ln 2$.
+
+2) Since $P^2$ is uniform on $A \times A$ of size $(2^n p)^2$,
+\begin{equation*}
+H_V(X, X') = 2\ln(2^n p) - D(V \,\|\, P^2) \ge 2\ln(2^n p) - nz.
+\end{equation*}
+Each marginal $V_X, V_{X'}$ is supported on $A$, so $H_V(X) \le \ln(2^n p)$ and $H_V(X') \le \ln(2^n p)$. Consequently,
+\begin{align*}
+I_V(X; X') &= H_V(X) + H_V(X') - H_V(X, X') \le nz, \\
+H_V(X \mid X') &= H_V(X, X') - H_V(X') \ge \ln(2^n p) - nz.
+\end{align*}
+Let $W_{<i} := (X_{<i}, X'_{<i})$ denote both past prefixes prior to coordinate $i$. Because conditioning reduces entropy, $H_V(X_i \mid W_{<i}) \ge H_V(X_i \mid X_{<i}, X')$ for every $i \in [n]$, so the chain rule yields
+\begin{equation}\label{eq:ent-chain-lb}
+\sum_{i=1}^n H_V(X_i \mid W_{<i}) \ge \sum_{i=1}^n H_V(X_i \mid X_{<i}, X') = H_V(X \mid X') \ge n\ln 2 - \ln(1/p) - nz.
+\end{equation}
+Similarly, $H_V(X_i \mid W_{<i}) \le H_V(X_i \mid X_{<i})$ and $H_V(X'_i \mid W_{<i}) \le H_V(X'_i \mid X'_{<i})$, while $\sum_{i=1}^n H_V(X_i, X'_i \mid W_{<i}) = H_V(X, X')$, so
+\begin{equation}\label{eq:mi-chain-ub}
+\sum_{i=1}^n I_V(X_i; X'_i \mid W_{<i})
+\le H_V(X) + H_V(X') - H_V(X, X')
+= I_V(X; X') \le nz.
+\end{equation}
+
+Define the conditional means $c_i := \mathbb{E}_V[X_i \mid W_{<i}]$ and $c'_i := \mathbb{E}_V[X'_i \mid W_{<i}]$. Then
+\begin{equation*}
+\mathbb{E}_V[X_i X'_i \mid W_{<i}] = c_i c'_i + \Cov_V(X_i, X'_i \mid W_{<i}).
+\end{equation*}
+For the product-of-means term, Cauchy--Schwarz and the symmetry of $V$ ($\mathbb{E}_V[c_i^2] = \mathbb{E}_V[(c'_i)^2]$) give $\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[c_i c'_i] \le \frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[c_i^2]$. For each $(i, w)$, $\Pr_V(X_i = +1 \mid W_{<i} = w) = (1 + c_i(w))/2$, so $\ln 2 - H_V(X_i \mid W_{<i} = w) = f(c_i(w)^2)$. By Jensen's inequality for the convex function $f$ and~\eqref{eq:ent-chain-lb},
+\begin{equation*}
+f\!\left(\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[c_i^2]\right)
+\le \frac{1}{n}\sum_{i=1}^n \mathbb{E}_V\bigl[f(c_i^2)\bigr]
+= \ln 2 - \frac{1}{n}\sum_{i=1}^n H_V(X_i \mid W_{<i})
+\le \frac{\ln(1/p)}{n} + z.
+\end{equation*}
+Since $f$ is strictly increasing onto $[0, \ln 2]$, it follows that
+\begin{equation*}
+\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[c_i c'_i] \le \frac{1}{n}\sum_{i=1}^n \mathbb{E}_V[c_i^2] \le f^{-1}\!\left(\min\!\left(\ln 2,\; \frac{\ln(1/p)}{n} + z\right)\right).
+\end{equation*}
+
+For the covariance term, for any $\{-1, +1\}$-valued pair $(U, U')$ with joint law $\pi$ and product of marginals $\pi_1 \otimes \pi_2$, $|\Cov(U, U')| \le \|\pi - \pi_1 \otimes \pi_2\|_1 = 2\,d_{\mathrm{TV}}(\pi, \pi_1 \otimes \pi_2) \le \sqrt{2\,I(U; U')}$ by Pinsker's inequality~\cite{CoverThomas06}. Applying this conditional on $W_{<i}$, averaging over $W_{<i}$ and $i \in [n]$ via Jensen's inequality for $u \mapsto \sqrt{u}$, and invoking~\eqref{eq:mi-chain-ub} yields
+\begin{equation*}
+\frac{1}{n}\sum_{i=1}^n \mathbb{E}_V\bigl[|\Cov_V(X_i, X'_i \mid W_{<i})|\bigr]
+\le \sqrt{\frac{2}{n}\sum_{i=1}^n I_V(X_i; X'_i \mid W_{<i})}
+\le \sqrt{2z}.
+\end{equation*}
+Adding the two bounds establishes~\eqref{eq:gibbs-corr-app}.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs, analytical inequalities, closed-form identities, and numerical tables were cross-checked by independent AI referee agents and reproducible numerical verification scripts, while machine-checked Lean~4 formalization is pending; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

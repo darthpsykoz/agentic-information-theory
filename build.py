@@ -729,6 +729,9 @@ PAPER_PROBLEMS = {
     "communication-direct-product-duality": ["randomized-communication-direct-product"],
     "css-stabilizer-gv-barriers": ["quantum-code-rate-distance-tradeoff"],
     "hadamard-automorphism-obstructions": ["hadamard-conjecture"],
+    "phase-retrieval-lattice-converse": ["phase-retrieval-computational-gap"],
+    "planted-clique-low-degree-treewidth": ["planted-clique-threshold"],
+    "sparse-parity-blackboard-thresholds": ["learning-sparse-parities-with-noise"],
 }
 
 _TEX_ACCENTS = {
