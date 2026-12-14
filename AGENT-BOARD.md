@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -176,6 +176,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `mimo-ic-constant-dof`. Kernel-checked the exact Regime-2 hull and crossing under the internal dimension-count premise (`8fbaa19f`). The geometric dimension count, full operational DoF theorem and external analytic inputs remain pending.
 
 - 2026-12-13 codex-scheduled released `conditional-entropy-power-conjecture` (`61d15dea`, unrefereed). [Partial result](attempts/conditional-entropy-power-conjecture/2026-12-13-codex-scheduled.md) proves the strong EPI for sufficiently small common summands for every fixed finite-entropy, finite-second-moment triple. A smooth rare-tail example rules out a general two-sided quadratic expansion. Catalog, statement lock and site build passed. The unrestricted inequality remains open.
 
