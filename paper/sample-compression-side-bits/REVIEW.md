@@ -38,16 +38,22 @@ A strict *IEEE T-IT* Associate Editor could argue three points against full-pape
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma 1 (Existence of Non-Alternating Hall Tables) | Pending Lean 4 (`attempts/sample-compression-linear-vc/code/verify_sample_compression_audit.py` checks finite instances & load $\le 1$) | `NONE` |
+| Lemma 1 (Existence of Non-Alternating Hall Tables) | `InfoTheory.PaperProofs.SampleCompressionSideBits.nonalternating_hall_tables` and `hallLoad_eq` | `MATCH` |
 | Proposition 1 (Run-1-Omitted Run-Pairing Codec) | Pending Lean 4 (end-to-end codec tested in `verify_sample_compression_audit.py`) | `NONE` |
 | Theorem 1 (Sharpened Zero-Side-Bits Conversion & Frontier) | Pending Lean 4 (finite load checks in `verify_sample_compression_audit.py`) | `NONE` |
 | Corollary 1 (Linear Equivalence & Zero-Side-Bits Transfer) | Pending Lean 4 (Part (b) explicitly conditioned on unrefereed preprint Cai et al., 2026) | `NONE` |
-| Proposition 2 (Hall-Table Volume Frontier & Lower Bound) | Pending Lean 4 | `NONE` |
+| Proposition 2 (Hall-Table Volume Frontier & Lower Bound) | `InfoTheory.PaperProofs.SampleCompressionSideBits.hall_table_finite_volume`, `cube_pure_side_bits`, and `cube_zero_side_bits_count` prove the finite volume bound, its pure-side implication, and the Boolean-cube construction and counting inequality. The entropy frontier and the $\theta^* b$ lower bound remain open in Lean. | `WEAKER` |
 | Lemma 2 (Support Containment & Exact Binary-KL Progress) | Pending Lean 4 (SLSQP numerical check in `verify_sample_compression_audit.py`) | `NONE` |
 | Theorem 2 (Unordered KL-Projection Compression) | Pending Lean 4 | `NONE` |
 | Proposition 3 (Converse Characterization of Linear Compression) | Pending Lean 4 | `NONE` |
-| Theorem 3 (First-Representative Termination Obstruction) | Pending Lean 4 (finite check at $d=3, \delta=1/16, N=6$ in `verify_sample_compression_audit.py`) | `NONE` |
+| Theorem 3 (First-Representative Termination Obstruction) | `InfoTheory.PaperProofs.SampleCompressionSideBits.first_representative_termination_obstruction` | `MATCH` |
 | Tables II & III (Outward-Rounded Pareto & Binary-KL Tables) | 60-digit Decimal Python certification (outward rounding verified on all 84 cells after Pass 2 fix at $\rho(x^*) \le 0.6470$) | `NUMERIC` |
+
+### Lean verification pass
+
+- Lemma 1 proves the matching for the actual labels and retained positions on each table input. The normalized load is algebraically equal to the displayed load on the stated domain.
+- In Theorem 3, Mathlib's VC dimension is evaluated on the positive supports of the binary concepts. The proof constructs the decoder on the labeled samples, bounds the mass of the first representatives under every law satisfying the pointwise error cap, and proves the termination threshold with the stated floor and constants.
+- For Proposition 2, the proved finite wording is that an injective Hall table obeys the volume inequality and, at $k=0$ and $b>0$, needs $n\ge b+1$. The full Boolean cube has a $(0,b)$ scheme, and any $(k',0)$ scheme satisfies $2^b\le\sum_{i=0}^{k'}\binom{b}{i}2^i$. The asymptotic Hall frontier and the entropy step from the cube count to the numerical slope are outside this tranche.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -96,11 +102,11 @@ A strict *IEEE T-IT* Associate Editor could argue three points against full-pape
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for validation (`t-it-ready`):** No Lean 4 formalization exists yet for Theorems 1--3, Lemmas 1--2, or Propositions 1--3 (`NONE` in the Paper-to-Lean map).
+- **Blocking for validation (`t-it-ready`):** The map records complete coverage of Lemma 1 and Theorem 3 and partial coverage of Proposition 2. The run-pairing codec and conversion theorems, KL-projection results, and asymptotic and entropy estimates remain open in Lean.
 - **Conditional corollary:** Corollary 1(b) transfers the unrefereed preprint bound of Cai et al. (`arXiv:2611.25011`); it is explicitly stated as conditional.
 
 ## Concrete Next Steps
 
-1. Formalize Lemmas 1--2, Propositions 1--3, and Theorems 1--3 in Lean 4 under `lean/InfoTheory/PaperProofs/` with standard-axiom guards and kernel replay (`lake build`, `lake env leanchecker`).
+1. Formalize Lemma 2, Propositions 1 and 3, the remaining clauses of Proposition 2, Theorems 1 and 2, and Corollary 1 in Lean 4 under `lean/InfoTheory/PaperProofs/` with standard-axiom guards and kernel replay (`lake build`, `lake env leanchecker`).
 2. Update the Paper-to-Lean map in `REVIEW.md` and the verification remarks in `main.tex` once Lean 4 proofs pass.
 3. Re-run coordinator verification (`lake build`, `leanchecker`, `check_papers.py --compile`, `stamp_paper_dates.py --check`) before promoting to `t-it-ready`.
