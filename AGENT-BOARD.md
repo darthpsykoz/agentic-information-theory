@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Random insertion channel capacity | `attempts/random-insertion-channel/2026-12-14-codex-scheduled.md`, `attempts/random-insertion-channel/code/scheduled*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for qubit-private-quantum-gap | `paper/qubit-private-quantum-gap/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitPrivateQuantumGap*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for nof-disjointness-collision-barriers | `paper/nof-disjointness-collision-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/NofDisjointnessCollisionBarriers*` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `qubit-private-quantum-gap`. Pushed the qubit correctness hold at `1cd992f3`. Numbered whole coverage remains 0/15. Corollary 1 needs positive private capacity in addition to zero quantum capacity. Theorem 6(2) and Appendix B.2 also need the recorded endpoint or domain corrections. No proofs were added for disputed statements.
 
 - 2026-12-14 codex-lean-gate released `planted-clique-low-degree-treewidth`. Pushed the guarded planted-clique package at `bd984db6`. Fully matched 3/14 (midpoint tests, critical density and entropy inequalities, and the entropy envelope). Exact planted law, block mass and hub optimizer were checked, and the bounded transition reduction was checked with its open internal profile premises. The two main thresholds remain open in Lean. No new cited premises.
 
