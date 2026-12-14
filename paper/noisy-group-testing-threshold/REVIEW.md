@@ -38,7 +38,7 @@ A strict *IEEE T-IT* Associate Editor could press four serious objections agains
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-The declarations below passed `lake build`, `leanchecker`, and the standard-axiom guard in `InfoTheory.PaperProofs.NoisyGroupTestingThreshold`.
+The declarations below passed `lake build`, `leanchecker`, and the standard-axiom guard in `InfoTheory.PaperProofs.NoisyGroupTestingThreshold`. The Lemma 2 proofs are in `NoisyGroupTestingThresholdSupport.DeletionComparison` and `NoisyGroupTestingThresholdSupport.DeletionIndependence`, both independently kernel-replayed.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -46,7 +46,7 @@ The declarations below passed `lake build`, `leanchecker`, and the standard-axio
 | Proposition 1 (Three-regime phase diagram and noiseless / small-$\theta$ limits) | None (all 10 rows of Table II and $\theta_0(p), \theta_1(p), x_F$ independently verified via Python in Pass 2) | `NONE` |
 | Lemma 1 (Row-size trimming and high-degree column revelation) | None | `NONE` |
 | Proposition 2 (Global information-spectrum bound $\sum I(x_j) \ge (\tau - o(1))kL$) | None | `NONE` |
-| Lemma 2 ($(k-1)$-support deletion comparison and conditional independence) | None | `NONE` |
+| Lemma 2 ($(k-1)$-support deletion comparison and conditional independence) | `NoisyGroupTestingThreshold.modifiedObservation_weakDeletion_probability_le` gives the printed finite binomial-ratio bound under the exact modified Bernoulli observation law and arbitrary randomized decoding. `deletionFactor_eventually_power_bound` and `deletionFactor_tendsto_zero` give the $O(n^{-\eta})$ and $o(1)$ conclusions for the printed floor sparsity and threshold. `deletionLogLikelihood_eq_uniqueSum` identifies the signed steps, and `deletionLogLikelihood_independent` gives mutual independence and the exact independent signed-sum law conditional on each defective set. `modifiedObservationMass_eq_real_probability` identifies the product-measure observation with the same masses used in the finite bound. | `MATCH` |
 | Lemma 3(1) (Running-maximum convex minorant) | `InfoTheory.PaperProofs.NoisyGroupTestingThreshold.runningMaximumMinorant_properties` proves monotonicity, discrete convexity, and both bounds for the running-maximum survival probabilities. | `MATCH` |
 | Lemma 3(2) (Harris/FKG decoupling) | Pending positive association and the hybrid replacement of overlapping row indicators | `NONE` |
 | Lemma 4 (Uniform exponentially tilted tail bound via Kolmogorov's maximal inequality) | None | `NONE` |
