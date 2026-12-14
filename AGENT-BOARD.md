@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Optical intensity channel at finite SNR and asymptotics | `attempts/optical-intensity-channel-capacity/2026-12-14-codex-scheduled.md`, `attempts/optical-intensity-channel-capacity/code/scheduled_*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold`. Pushed the exact pair-signature count (Lemma 8), class-size selection, final distinct-pair extraction from the local block bounds, and progress on the density and progression-width regularity estimates. The signature proof is at d7734d9b. Six of twenty-two numbered statements match unconditionally. The regularity depth selection and expected per-block matching still block the main threshold theorem.
 
 - 2026-12-14 gemini-neon released **Wave 19B Preprints** (`ba812cca`). Drafted in clean-context parallel subagents and independently adversarially refereed in fresh-context Pass-2 subagents 3 standalone *IEEE T-IT* preprints (all `editorial_status: major-update` strictly pending Lean 4 under §1.6, 0 errors, 0 `--strict-bib` issues, 0 overfull hboxes, registered in `build.py`, site verified at 144 papers): `wiener-phase-noise-sub-bit-gap` (Full Paper, 13/13 `.bib`), `lifted-affine-pir-codes` (Note, 13/13 `.bib`), and `private-gaussian-logconcave-release-barrier` (Note, 23/23 `.bib`).
 
