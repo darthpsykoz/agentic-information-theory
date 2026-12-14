@@ -3,6 +3,7 @@ import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TiltedMaximal
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Probability.Moments.Variance
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Probability.Distributions.Bernoulli
 
 /-! The independent three-valued deletion walk and its tilted product law. -/
 
@@ -105,6 +106,34 @@ theorem deletionTiltLaw_real_singleton {d : ℕ} (p : ℝ) (hp : p ∈ Ioo (0 : 
     (deletionTiltLaw p hp q s).real {z} = ∏ j, deletionTiltRowMass p (q j) s (z j) := by
   rw [measureReal_def, deletionTiltLaw, Measure.pi_singleton, ENNReal.toReal_prod]
   exact Finset.prod_congr rfl fun j _ => deletionTiltRowLaw_real_singleton hp (q j).property (z j)
+
+/-- With every row active and zero tilt, the two signed outcomes have the
+Bernoulli noise law of the actual receiver. -/
+theorem deletionTiltLaw_all_active {d : ℕ} (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) (1/2)) :
+    let b := bernoulliMeasure true false ⟨1-p, by linarith [hp.2], by linarith [hp.1]⟩
+    deletionTiltLaw p hp (fun _ : Fin d => ⟨1, by norm_num⟩) 0 =
+      Measure.map (fun (z : Fin d → Bool) j => if z j then (1 : Fin 3) else 2)
+        (Measure.pi (fun _ : Fin d => b)) := by
+  classical
+  intro b
+  let encode (z : Bool) : Fin 3 := if z then 1 else 2
+  have hmap := Measure.pi_map_pi (μ := fun _ : Fin d => b) (f := fun _ => encode)
+    (fun _ => (measurable_of_countable encode).aemeasurable)
+  unfold deletionTiltLaw
+  change _ = (Measure.pi (fun _ : Fin d => b)).map (fun z j => encode (z j))
+  rw [hmap]
+  congr 1
+  funext j
+  apply Measure.ext_of_singleton
+  intro z
+  apply (measureReal_eq_measureReal_iff (measure_ne_top _ _) (measure_ne_top _ _)).mp
+  rw [deletionTiltRowLaw_real_singleton, measureReal_def,
+    Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _)]
+  change deletionTiltRowMass p 1 0 z = b.real _
+  rw [bernoulliMeasure_real_apply _ (Set.to_countable _).measurableSet]
+  have hn : tiltNormalizer p 1 0 = 1 := by simp [tiltNormalizer, tiltGain]
+  fin_cases z <;> norm_num [deletionTiltRowMass, hn, upMass, downMass, unitInterval.symm,
+    encode, Set.mem_preimage]
 
 /-- Under the tilted product law the row increments are still independent. -/
 theorem deletionTiltLaw_independent {d : ℕ} (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) (1/2))
@@ -337,7 +366,7 @@ theorem deletionTiltBudget_bounds {d : ℕ} {θ p : ℝ} (hθ : 0 < θ) (hθ' : 
 open Lean in
 run_cmd do
   for decl in #[``deletionWalkStep, ``deletionTiltRowMass, ``deletionTiltLaw,
-      ``deletionTiltLaw_real_singleton, ``deletionTiltLaw_independent,
+      ``deletionTiltLaw_real_singleton, ``deletionTiltLaw_all_active, ``deletionTiltLaw_independent,
       ``deletionTiltLaw_mean, ``deletionTiltLaw_mean_nonneg, ``deletionTiltLaw_untilt,
       ``deletionTiltLaw_variance_bound, ``deletionTiltLaw_variance_budget,
       ``tiltGain_half_pos, ``deletionTiltLaw_exists_driftMatch, ``deletionTiltBudget_bounds] do
