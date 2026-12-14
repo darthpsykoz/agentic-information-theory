@@ -45,10 +45,10 @@ A strict *IEEE T-IT* Associate Editor could argue three weaknesses: (1) the unre
 | Theorem 3 (Explicit binary adjacent-layer $L = k+1$) | `adjacentWindow`, `binary_adjacent_extension` | `MATCH` |
 | Theorem 4 ($q$-ary fixed-gap dichotomy) | (a) `extendsBy_fixedGap_offCritical`, `extendsBy_fixedGap_of_odd_card`; (b) `extendsBy_fixedGap_of_half_kraft` | `MATCH` |
 | Theorem 5 (32-word gap-three obstruction for all $k \ge 12$) | `binary_gapThree_obstruction`, `gapThreeCode_kraft` | `MATCH` |
-| Corollary 1(a) (Binary iterated chains) | `extendsBy_pairPlan` | `WEAKER` — iteration from a realized seed, updating the length bound to the second length of each pair. The arbitrary three-length seed existence result of Congero–Zeger (2023) remains outside the package |
-| Corollary 1(b) ($q$-ary four-length and iterated chains) | `extendsBy_sharedPairPlan`, `fourLength_realizable` | `WEAKER` — the shared-block iteration works from a realized seed over any alphabet, updating the length bound to the second length of each pair. The concrete four-length family is verified from scratch for binary alphabets. The general result needs the two-length seed theorem of Harada–Kobayashi (1999) |
+| Corollary 1(a) (Binary iterated chains) | `binaryChain_realizable` proves the full iteration from the named hypothesis `CongeroZegerThreeLengthSeed`. `binaryChain_twoLength_realizable` proves the specialization to at most two seed lengths directly. | `MATCH (conditional on CITED Congero–Zeger 2023, Theorem 4.2.1 in the author reprint)` |
+| Corollary 1(b) ($q$-ary four-length and iterated chains) | `finQaryChain_realizable`, `finQaryFourLength_realizable`. The two-length seed is proved directly by `twoLength_seed` and `twoLengthProfile_realizable`. A coordinatewise lower set of the prescribed cardinality has prefix–suffix overlap at least the square of its density by the four-functions theorem. | `MATCH` |
 
-Lean declarations are in `InfoTheory.PaperProofs.FixFreeKraftExtensions` and its support modules.
+Lean declarations are in `InfoTheory.PaperProofs.FixFreeKraftExtensions` and its support modules. `ProfileChains` checks spacing against the maximum occupied length in the current profile. For example, starting with length $2$, the pair $(4,6)$ with counts $(1,0)$ leaves maximum $4$ and permits the next pair $(8,12)$. The empty profile uses the least positive length bound in the binary extension rules and starts directly with the two-length seed in the $q$-ary rules. The cited hypothesis of part (a) is the only remaining external premise for the whole corollary. The entry module, `ProfileChains`, and `TwoLengthSeed` passed locked build and kernel replay.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -90,7 +90,7 @@ Lean declarations are in `InfoTheory.PaperProofs.FixFreeKraftExtensions` and its
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for promotion (sole remaining gate):** Corollary 1 needs the seed-existence and spacing scope documented in the verification map.
+- The coordinator still needs to replay the Corollary 1 modules and check the scope of the Congero–Zeger premise for part (a).
 
 ## Concrete Next Steps
 

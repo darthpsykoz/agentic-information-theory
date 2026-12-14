@@ -1,5 +1,5 @@
 import InfoTheory.Known.Certificates.FixFreeCodesThreeQuarters
-import InfoTheory.PaperProofs.FixFreeKraftExtensionsSupport.Iteration
+import InfoTheory.PaperProofs.FixFreeKraftExtensionsSupport.ProfileChains
 import InfoTheory.PaperProofs.FixFreeKraftExtensionsSupport.Obstruction
 import InfoTheory.PaperProofs.FixFreeKraftExtensionsSupport.AdjacentExtension
 import InfoTheory.PaperProofs.FixFreeKraftExtensionsSupport.FixedGapCyclic
@@ -91,42 +91,91 @@ theorem fourLengthProfile_realizable {h a b c d : ℕ} (hh : 1 ≤ h)
   exact ⟨A ++ B ++ P ++ Q, hPQ,
     by simp [fourLengthProfile, List.map_append, hA, hB, hP, hQ]⟩
 
+private theorem fourLengthProfile_perm {h : ℕ} (hh : 1 ≤ h) {ls : List ℕ}
+    (hls : ∀ l ∈ ls, l = h ∨ l = h + 1 ∨ l = 2 * h + 2 ∨ l = 3 * h + 3) :
+    ls.Perm (fourLengthProfile h (ls.count h) (ls.count (h + 1)) (ls.count (2 * h + 2))
+      (ls.count (3 * h + 3))) := by
+  apply List.perm_iff_count.mpr
+  intro i
+  simp only [fourLengthProfile, List.count_append, List.count_replicate, beq_iff_eq]
+  by_cases e₁ : i = h
+  · subst i
+    split_ifs <;> omega
+  by_cases e₂ : i = h + 1
+  · subst i
+    split_ifs <;> omega
+  by_cases e₃ : i = 2 * h + 2
+  · subst i
+    split_ifs <;> omega
+  by_cases e₄ : i = 3 * h + 3
+  · subst i
+    split_ifs <;> omega
+  have hin : i ∉ ls := fun hi => (hls i hi).elim e₁ (fun hi =>
+    hi.elim e₂ (fun hi => hi.elim e₃ e₄))
+  simp [List.count_eq_zero_of_not_mem hin, Ne.symm e₁, Ne.symm e₂, Ne.symm e₃, Ne.symm e₄]
+
 /-- Every binary profile on (h, h+1, 2h+2, 3h+3) is realizable at the stated
 Kraft threshold, in the original order of the profile. -/
 theorem fourLength_realizable {h : ℕ} (hh : 1 ≤ h) {ls : List ℕ}
     (hls : ∀ l ∈ ls, l = h ∨ l = h + 1 ∨ l = 2 * h + 2 ∨ l = 3 * h + 3)
     (hK : kraftSum ls ≤ 3 / 4) :
     ∃ C : List (List Bool), IsFixFree C ∧ C.map List.length = ls := by
-  let a := ls.count h
-  let b := ls.count (h + 1)
-  let c := ls.count (2 * h + 2)
-  let d := ls.count (3 * h + 3)
-  have hp : ls.Perm (fourLengthProfile h a b c d) := by
-    apply List.perm_iff_count.mpr
-    intro i
-    simp only [fourLengthProfile, List.count_append, List.count_replicate, beq_iff_eq]
-    by_cases e₁ : i = h
-    · subst i
-      dsimp [a, b, c, d]
-      split_ifs <;> omega
-    by_cases e₂ : i = h + 1
-    · subst i
-      dsimp [a, b, c, d]
-      split_ifs <;> omega
-    by_cases e₃ : i = 2 * h + 2
-    · subst i
-      dsimp [a, b, c, d]
-      split_ifs <;> omega
-    by_cases e₄ : i = 3 * h + 3
-    · subst i
-      dsimp [a, b, c, d]
-      split_ifs <;> omega
-    have hin : i ∉ ls := fun hi => (hls i hi).elim e₁ (fun hi =>
-      hi.elim e₂ (fun hi => hi.elim e₃ e₄))
-    simp [List.count_eq_zero_of_not_mem hin, Ne.symm e₁, Ne.symm e₂, Ne.symm e₃, Ne.symm e₄]
+  have hp := fourLengthProfile_perm hh hls
   apply InfoTheory.Known.Certificates.FixFreeCodesThreeQuarters.realizable_of_perm hp.symm
   apply fourLengthProfile_realizable hh
   rwa [← InfoTheory.Known.Certificates.FixFreeCodesThreeQuarters.kraftSum_perm hp]
+
+/-- The four lengths in Corollary 1(b), over every finite alphabet, with
+arbitrary nonnegative counts and an arbitrary order of the length profile. -/
+theorem qaryFourLength_realizable {α : Type*} [Fintype α] [LinearOrder α] [Nonempty α]
+    (hq : 2 ≤ Fintype.card α) {h : ℕ} (hh : 1 ≤ h) {ls : List ℕ}
+    (hls : ∀ l ∈ ls, l = h ∨ l = h + 1 ∨ l = 2 * h + 2 ∨ l = 3 * h + 3)
+    (hK : profileKraft (Fintype.card α) ls ≤ 3 / 4) :
+    ∃ C : List (List α), IsBifix C ∧ C.map List.length = ls := by
+  let seedProfile := List.replicate (ls.count h) h ++ List.replicate (ls.count (h + 1)) (h + 1)
+  let p : PairLayer :=
+    ⟨2 * h + 2, 3 * h + 3, ls.count (2 * h + 2), ls.count (3 * h + 3)⟩
+  have hperm : ls.Perm (seedProfile ++ [p].flatMap PairLayer.profile) := by
+    simpa [fourLengthProfile, seedProfile, p, PairLayer.profile, List.append_assoc] using
+      fourLengthProfile_perm hh hls
+  have hm (n : ℕ) (hn : n ∈ seedProfile) : n = h ∨ n = h + 1 := by
+    simp only [seedProfile, List.mem_append, List.mem_replicate] at hn
+    exact hn.imp And.right And.right
+  have htwo : seedProfile.toFinset.card ≤ 2 := by
+    refine (Finset.card_le_card (t := {h, h + 1}) ?_).trans Finset.card_le_two
+    intro n hn
+    exact Finset.mem_insert.mpr ((hm n (List.mem_toFinset.mp hn)).imp id Finset.mem_singleton.mpr)
+  have hmax : seedProfile.max?.getD 0 ≤ h + 1 := by
+    cases ha : seedProfile.max? with
+    | none => simp
+    | some m =>
+      have hmem := List.max?_mem ha
+      rcases hm m hmem with rfl | rfl <;> simp
+  have hplan : OccupiedPairPlan QaryChainSpacing seedProfile [p] := by
+    simp only [OccupiedPairPlan, and_true, QaryChainSpacing, p]
+    omega
+  have heq : profileKraft (Fintype.card α) ls =
+      profileKraft (Fintype.card α) (seedProfile ++ [p].flatMap PairLayer.profile) :=
+    (hperm.map _).sum_eq
+  exact profile_realizable_of_perm hperm.symm
+    (qaryChain_realizable hq htwo hplan (heq ▸ hK))
+
+/-- Corollary 1(b) on the paper's alphabet of q symbols. -/
+theorem finQaryChain_realizable {q : ℕ} (hq : 2 ≤ q)
+    {ls : List ℕ} {ps : List PairLayer} (hs : ls.toFinset.card ≤ 2)
+    (hp : OccupiedPairPlan QaryChainSpacing ls ps)
+    (hK : profileKraft q (ls ++ ps.flatMap PairLayer.profile) ≤ 3 / 4) :
+    ∃ C : List (List (Fin q)), IsBifix C ∧ C.map List.length = ls ++ ps.flatMap PairLayer.profile := by
+  letI : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  exact qaryChain_realizable (α := Fin q) (by simpa using hq) hs hp (by simpa using hK)
+
+/-- The four-length family of Corollary 1(b) on the paper's alphabet of q symbols. -/
+theorem finQaryFourLength_realizable {q : ℕ} (hq : 2 ≤ q) {h : ℕ} (hh : 1 ≤ h) {ls : List ℕ}
+    (hls : ∀ l ∈ ls, l = h ∨ l = h + 1 ∨ l = 2 * h + 2 ∨ l = 3 * h + 3)
+    (hK : profileKraft q ls ≤ 3 / 4) :
+    ∃ C : List (List (Fin q)), IsBifix C ∧ C.map List.length = ls := by
+  letI : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
+  exact qaryFourLength_realizable (α := Fin q) (by simpa using hq) hh hls (by simpa using hK)
 
 open Lean Elab Command in
 run_cmd do
