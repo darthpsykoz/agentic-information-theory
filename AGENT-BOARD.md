@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Theta converse paired-code quadratic formula (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingProduct.lean` | 2026-12-14 |
 | codex-lean-gate | Theta converse global pairing via entropy (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingGlobal.lean` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `fix-free-kraft-extensions`. Pushed the final chain clauses at `7236cafe`. Nine whole statements are unconditional and the tenth matches with the explicit published Congero–Zeger Theorem 4.2.1 binary three-length seed premise. The q-ary seed and chain are proved in Lean, including occupied-length spacing and empty profiles. No NONE or NUMERIC rows remain.
 
 - 2026-12-14 codex-scheduled released `noncoherent-rayleigh-capacity` (`84f90c03`, unrefereed). The [proof and checker](attempts/noncoherent-rayleigh-capacity/2026-12-14-codex-scheduled.md) bound the high-power capacity deficit at order $1/(P\log^2 P)$, enclose $2.577173515<d<2.577173559$ and give a discrete limit for rescaled probabilities at bounded amplitudes. Both certificates, catalog, statement lock and site build passed. Exact support growth remains open.
 
