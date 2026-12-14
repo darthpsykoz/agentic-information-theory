@@ -30,13 +30,38 @@ A tough *IEEE T-IT* referee could raise three objections:
 2. **Double-precision numerical illustrations:** The numerical tricritical point $\mathcal{E}_c \approx 0.09161$ and the $10^{-5}$-bit dual brackets in Section VI use float64 quadrature rather than certified interval arithmetic. While the paper labels Section VI cleanly as numerical illustrations rather than theorems, upgrading $A_{\mathrm{conv}} > 2.92$ and Table II to outward-rounded interval arithmetic would further strengthen the manuscript.
 3. **Analytic low-SNR range vs. full tricritical proof:** Theorem 2 proves plateau existence for all sufficiently small $\mathcal{E} > 0$, while the exact tricritical value $\mathcal{E}_c \approx 0.09161$ and uniqueness of the tricritical transition remain numerical observations (candidly noted as an open problem in Section VII).
 
+### Correctness hold on the location expansion in Theorem 2(2)
+
+The first expansion `eq:x1-asymp` omits a nonzero term. Set $x=x_1^*(\mathcal E)$, $s=\sqrt{2\ln(1/\mathcal E)}$, $p=\mathcal E/x$, $d=x-c$, and $a=\varphi(0)$. Appendix A's stationarity equation gives $x(\Phi(d)-1/2)=\varphi(d)+d\Phi(d)+O(x^{-1})$. Its printed lower bound for $d\ge 1$ does not follow from $c>x/2$. To exclude $d\ge 1$, split at $d=x/4$. For $1\le d\le x/4$, the left-minus-right difference $c\Phi(d)-x/2-\varphi(d)$ is at least $x(3\Phi(1)/4-1/2)-a$, which diverges. For $d\ge x/4$, multiplying that difference by $x$ gives a lower bound
+
+\[
+\ln((1-p)/p)-x^2\bar\Phi(x/4)-x\varphi(x/4)\longrightarrow +\infty.
+\]
+
+Both bounds contradict the initial $O(x^{-1})$ residual. The argument on $d\le 0$ then gives $0<d<1$, followed by $d=O(x^{-1})$ as in the appendix.
+
+At that scale, evenness and bounded second derivative of the Gaussian density give $|\varphi(v-d)-\varphi(v+d)|\le 2\|\varphi''\|_\infty |d|v$ for $v\ge 0$. Indeed, integrate the derivative in $d$ from zero and use oddness of $\varphi'$ to bound the integrand by $2\|\varphi''\|_\infty v$. Consequently the logistic smoothing error in $i'(x)$ is $O(|d|/x)=O(x^{-2})$. The appendix already bounds the softplus error in $\lambda$ by $O(x^{-2})$ and $|\ln(1-p)+i(0)|/x$ is also $O(x^{-2})$. Thus the stationarity residual improves to $O(x^{-2})$, and Taylor expansion gives
+
+\[
+xa d=a+d/2+O(x^{-2}),\qquad xd=1+\frac{1}{2ax}+O(x^{-2}).
+\]
+
+Using $xd=x^2/2-\ln(x/\mathcal E)-\ln(1-p)$ and $p=\mathcal E/x$, this yields the corrected expansion
+
+\[
+x=s+\frac{\ln s+1}{s}+\frac{\sqrt{2\pi}}{2s^2}+O\!\left(\frac{(\ln s)^2}{s^3}\right).
+\]
+
+The positive $s^{-2}$ term exceeds the printed remainder order. A minimal repair adds this term or relaxes the remainder to $O(s^{-2})$. The exact plateau criterion in Theorem 2(1) and attainment and stationarity in Theorem 2(2) are independent of the bad expansion. The curvature and endpoint estimates use only $d=O(x^{-1})$ and $xd=1+O(x^{-1})$, which the corrected argument supplies. The introduction's sharper width estimate should also retain $(\ln s)/s$ or use $O((\ln s)/s)$ in place of $O(s^{-1})$. The abstract's $o(1)$ width remainder is compatible with these corrections. At $\alpha=1/2$ the symmetric optimizer has mean exactly $A/2$, so Lemma 1 should distinguish the redundant average constraint for optimal value from strict slack, which holds for $\alpha>1/2$.
+
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma 1 (Atom at zero & active-average binary structure) | None yet (analytically audited) | `NONE` |
 | Theorem 1 (Curvature unimodality, universal binary region $A_{\mathrm{conv}} > \sqrt{2\pi}$, scalar criterion) | None yet (analytically audited; $A_{\mathrm{conv}} \approx 2.92167$ cross-checked) | `NONE` |
-| Theorem 2 (Peak-inactive binary plateau & low-$\mathcal{E}$ asymptotics) | None yet (analytically audited) | `NONE` |
+| Theorem 2(1) (Exact peak-inactive binary plateau) | None yet | `NONE` |
+| Theorem 2(2) (Attainment, stationarity, and low-$\mathcal{E}$ asymptotics) | The printed location expansion has a missing positive term of order $1/\ln(1/\mathcal E)$, as detailed above | `NONE` (correctness hold on `eq:x1-asymp`) |
 | Proposition 1 (Effective peak cutoff & finite-grid computability) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Sharp peak-penalty law $C_A(m) - F_R(m) = \Theta_m(e^{-\lambda R})$ & support bounds) | None yet (analytically audited) | `NONE` |
 | Theorem 4 (Zero-slack piecewise Gaussian–exponential duality bound $U_1(\mathcal{E}; \delta)$) | None yet (analytically audited; $\delta_0$, Table II, and low-SNR bound cross-checked) | `NONE` |
