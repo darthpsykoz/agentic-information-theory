@@ -44,10 +44,12 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 | Lemma 1 (Concavity of $f_X(s)$ in squared gain) | None yet (analytically audited) | `NONE` |
 | Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | None yet (analytically audited; checked across 36 triples) | `NONE` |
 | Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes gives $\Pr(S_2>a)\le\Pr(S_1>a)$ for all nonnegative thresholds $a$, with no moment assumptions. The Gaussian nested flash construction and the degradedness kernel remain pending.) |
-| Theorem 2 (Exact characterization of more capable) | None yet (analytically audited) | `NONE` |
+| Eq. (icv-def), used in Theorems 2 and 4 (truncation/survival equality and its mean consequence) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.integral_min_eq_integral_survival`, `integral_min_tendsto_mean`, `mean_order_of_truncation_order` | `MATCH` (layer-cake equality for nonnegative gains and convergence to the mean under integrability) |
+| Theorem 2 (Exact characterization of more capable) | Pending the channel-order equivalences, including the Gaussian flash construction | `NONE` |
 | Theorem 3 (Maximal more-capable capacity region) | None yet (analytically audited) | `NONE` |
 | Proposition 1 (Effective finite Hausdorff approximation) | None yet (analytically audited) | `NONE` |
-| Theorem 4 (Nakagami-$m$ and Rician-$K$ phase diagrams) | None yet (analytically audited; Stein identity checked to $2.7\times 10^{-11}$) | `NONE` |
+| Theorem 4(1)(i), proof component (Nakagami-$m$ gain survival-order threshold) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.nakagami_survival_iff`, `gammaGainMean` | `MATCH` ($S_1 \ge_{\mathrm{st}} S_2$ iff $\bar{s}_1 \ge (m_1/m_2)\bar{s}_2$, with the first moment verified for the shape–rate gamma law) |
+| Theorem 4 (Remaining Nakagami-$m$ and Rician-$K$ phase diagrams) | Pending the gain-to-channel equivalences, the Nakagami increasing-concave and reverse-Laplace comparisons, and the Rician cases | `NONE` |
 | Theorem 5 (Universal Gaussian collapse & tail-spike criterion) | None yet (analytically audited) | `NONE` |
 | Theorem 6 (Gaussian receiver capacity expression at high SNR) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.highSnrCapacityOffset` | `MATCH` (the asymptotic expansion of the stated integral $C_2(P)$) |
 | Theorem 6 (Unbounded $\ln P - O(1)$ sum-face separation) | Pending Gaussian auxiliary and operational capacity-region formalization | `NONE` (operational bound) |
@@ -56,6 +58,8 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 ### Lean verification update (2026-12-13)
 
 `InfoTheory.PaperProofs.FadingBcStochasticOrders` passed the package build, kernel replay and standard-axiom guard. The receiver expression uses natural logarithms and assumes positive gain almost surely, finite mean and an integrable negative log gain. The manuscript's earlier unnumbered uniqueness sentence about the Gaussian maximizing input should also assume a positive probability of nonzero gain. If the gain vanishes almost surely, all admissible input laws achieve zero point-to-point capacity.
+
+`InfoTheory.PaperProofs.FadingBcStochasticOrders` also passes the package build and axiom guard with the new proofs. The entry and both support modules, `FadingBcStochasticOrdersSupport.Truncations` and `FadingBcStochasticOrdersSupport.Nakagami`, pass kernel replay. The new rows use no cited-theorem hypotheses.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
