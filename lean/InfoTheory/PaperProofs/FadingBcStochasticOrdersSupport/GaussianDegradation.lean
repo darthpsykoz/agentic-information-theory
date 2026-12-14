@@ -37,6 +37,14 @@ private theorem charFun_map_complex_mul (μ : Measure ℂ) (a t : ℂ) :
     exact congrArg Complex.re (by ring)
   rw [hi]
 
+/-- Multiplication by a unit-modulus phase preserves circular Gaussian noise. -/
+theorem circularNoise_map_unit (u : ℂ) (hu : ‖u‖ = 1) :
+    circularNoise.map (u * ·) = circularNoise := by
+  apply Measure.ext_of_charFun
+  funext t
+  simp only [charFun_map_complex_mul, charFun_circularNoise, norm_mul, Complex.norm_conj,
+    hu, one_mul]
+
 private theorem combine_circularNoise (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
     (circularNoise.prod circularNoise).map (fun z => a * z.1 + b * z.2) = circularNoise := by
   have ha : Measurable (a * ·) := by fun_prop
@@ -188,7 +196,7 @@ theorem fading_degraded_of_survival_order (μ₁ μ₂ : Measure ℂ)
   exact he
 
 run_cmd do
-  for result in #[``circularNoise, ``degradeObservation, ``gaussian_garbling_fixed_gains,
+  for result in #[``circularNoise, ``circularNoise_map_unit, ``degradeObservation, ``gaussian_garbling_fixed_gains,
       ``fadingReceiverLaw, ``fading_degraded_of_survival_order] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax

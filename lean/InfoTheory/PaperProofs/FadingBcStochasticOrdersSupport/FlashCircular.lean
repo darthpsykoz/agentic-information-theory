@@ -80,7 +80,7 @@ private theorem flashOutput_circular_map_parts (m ε : ℝ) :
     Measure.add_prod, Measure.prod_smul_left, Measure.prod_smul_left]
   rfl
 
-private theorem klDiv_map_equiv' {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
+theorem flash_klDiv_map_equiv {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
     (μ ν : Measure A) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (e : A ≃ᵐ B) :
     klDiv (μ.map e) (ν.map e) = klDiv μ ν := by
   refine le_antisymm (klDiv_map_le μ ν e.measurable) ?_
@@ -97,7 +97,7 @@ private theorem circularGaussian_row_kl_eq (m ε : ℝ) (hε0 : 0 ≤ ε) (hε1 
   have hq : IsProbabilityMeasure (binaryGaussianOutput m ε) := by
     constructor
     simp [binaryGaussianOutput, add_apply, smul_apply, ← ENNReal.ofReal_add (sub_nonneg.mpr hε1) hε0]
-  rw [← klDiv_map_equiv' _ _ E, binaryCircularKernel_map_parts, flashOutput_circular_map_parts,
+  rw [← flash_klDiv_map_equiv _ _ E, binaryCircularKernel_map_parts, flashOutput_circular_map_parts,
     ← Measure.compProd_const, ← Measure.compProd_const, klDiv_compProd_left]
 
 /-- The imaginary coordinate contributes no mutual information because the
@@ -203,7 +203,7 @@ theorem flashCircularJoint_eq_map (a Δ s : ℝ) :
   obtain ⟨b, z⟩ := p
   cases b <;> simp [f, m, flashSymbol]
 
-private theorem flashCircularInformation_eq_real (a Δ s : ℝ) (hΔ : 0 < Δ)
+theorem flashCircularInformation_eq_real (a Δ s : ℝ) (hΔ : 0 < Δ)
     (hε : Real.exp (-a * Δ^2) ≤ 1) :
     jointInformation (flashCircularJoint a Δ s) =
       jointInformation (flashBinaryLaw (Real.exp (-a * Δ^2)) ⊗ₘ

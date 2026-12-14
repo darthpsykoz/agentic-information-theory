@@ -13,7 +13,7 @@ namespace InfoTheory.PaperProofs.FadingBcStochasticOrders
 noncomputable def normalizedFlash (a Δ s : ℝ) : ℝ :=
   flashGaussianLogIntegrals a Δ s / (Δ^2 * Real.exp (-a * Δ^2))
 
-private lemma measurable_normalizedFlash (a Δ : ℝ) : Measurable (normalizedFlash a Δ) := by
+theorem measurable_normalizedFlash (a Δ : ℝ) : Measurable (normalizedFlash a Δ) := by
   let ε := Real.exp (-a * Δ^2)
   let f : ℝ × ℝ → ℝ := fun p =>
     p.1 * Δ^2 + 2 * Real.sqrt p.1 * Δ * p.2 -
@@ -31,7 +31,7 @@ private lemma measurable_normalizedFlash (a Δ : ℝ) : Measurable (normalizedFl
   have hj := hg.stronglyMeasurable.integral_prod_right' (ν := halfNormal)
   exact ((hi.measurable.const_mul ε).add (hj.measurable.const_mul (1 - ε))).div_const _
 
-private lemma flash_eventually (a : ℝ) (ha : 0 < a) :
+theorem flash_eventually (a : ℝ) (ha : 0 < a) :
     ∀ᶠ Δ : ℝ in atTop, 1 ≤ Δ ∧ Real.exp (-a * Δ^2) ≤ 1 / 2 := by
   have h : Tendsto (fun Δ : ℝ => Real.exp (-a * Δ^2)) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp

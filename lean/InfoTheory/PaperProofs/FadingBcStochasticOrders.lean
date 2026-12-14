@@ -5,6 +5,7 @@ import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.LessNoisy
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLikelihood
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashCircular
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.FlashLimits
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.CoherentInformation
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -138,7 +139,11 @@ run_cmd do
       ``flashCircularJoint_fst, ``flashCircularJoint_eq_map,
       ``flashCircularInformation_ne_top, ``flashCircularInformation_bound,
       ``normalizedFlash_tendsto, ``integral_normalizedFlash_tendsto,
-      ``flashCircularJoint_input_power, ``flashInputPower_tendsto] do
+      ``flashCircularJoint_input_power, ``flashInputPower_tendsto,
+      ``circularNoise_map_unit, ``flash_klDiv_map_equiv, ``flashCircularInformation_eq_real,
+      ``fixedGainJointKernel_apply, ``fadingAuxiliaryInformation_eq_lintegral,
+      ``flashInputJoint_probability, ``fixedGain_flash_jointInformation,
+      ``fadingFlash_normalized_eq_integral, ``truncation_order_of_fading_moreCapable] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
