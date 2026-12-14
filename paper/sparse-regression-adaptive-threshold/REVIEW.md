@@ -29,7 +29,7 @@ tags: [sparse-regression, computational-statistical-gap, adaptive-screening, lam
 
 A strict *IEEE T-IT* Associate Editor could press four substantial objections against this manuscript:
 
-1. **Lean 4 formalization pending (strictly blocking under §1.6).** All 12 numbered results carry status `NONE` in the Paper-to-Lean map below. Although Pass-2 adversarial review verified every mathematical step analytically and caught/fixed 10 subtle flaws, under §1.6 the preprint must remain at `major-update` until kernel-verified Lean~4 proofs exist for every numbered result.
+1. **Lean 4 formalization pending (strictly blocking under §1.6).** The Paper-to-Lean map below records the verified scalar and finite-model clauses. The operational recovery and oracle-screening probability statements remain unverified in Lean. Although Pass-2 adversarial review verified every mathematical step analytically and caught/fixed 10 subtle flaws, under §1.6 the preprint must remain at `major-update` until kernel-verified Lean~4 proofs exist for every numbered result.
 2. **Subpolynomial growing sparsity $k = p^{o(1)}$ remains open below $(1 - \varepsilon) 2k\ln p$.** Although Corollary~\ref{cor:poly-sparsity} saves a fixed fraction $\theta$ below $2k\ln p$ for polynomial sparsity $k = p^{\theta + o(1)}$, that saving comes from the leading factor $2k\ln(p/k) = (1 - \theta)2k\ln p$ rather than breaking $2k\ln(p/k)$ by a constant factor; for subpolynomial $k = p^{o(1)}$, Theorem~\ref{thm:achievability}'s improvement below $2k\ln p$ is a vanishing $O(\sqrt{(\ln\ln p)/\ln p})$ relative term. Furthermore, the lower bound in Theorem~\ref{thm:converse} applies specifically to monotone residual screening at threshold $t = b + 6\ell/b$ under the false-selection budget $|F| \le k L^{-3}$, rather than unrestricted polynomial-time algorithms, lower-threshold screening with pruning, or AMP with discrete denoisers.
 3. **High polynomial degree in Theorem~\ref{thm:small-support}(a) and unresolved critical point $c = c_*$.** The small-support enumeration algorithm in Theorem~\ref{thm:small-support}(a) runs in $O(np^{14})$ time (theoretically polynomial, not practically implementable), and the transition at $c_* = 2 - \ln(4\pi)$ leaves the exact critical equality $c = c_*$ open.
 4. **Asymptotic vs.\ finite-dimension threshold gap.** In Section~\ref{sec:numerics}, the empirical verification at $p = 4000, k = 25$ ($L \approx 5.08$) replaces the asymptotic threshold $t = b + 6\ell/b$ (which adds $\approx 3.06$ at $L \approx 5.08$) by a calibrated finite-$p$ threshold $t_{\mathrm{cal}} = b + 0.35$.
@@ -38,22 +38,25 @@ A strict *IEEE T-IT* Associate Editor could press four substantial objections ag
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-All Lean~4 formalization is deferred to a subsequent mechanization phase. Every numbered result in `main.tex` (12 in total: Theorems~1--3, Proposition~1, Corollary~1, Lemmas~1--7) is marked `NONE` pending kernel-verified Lean~4 proofs.
+Lean entry module is `InfoTheory.PaperProofs.SparseRegressionAdaptiveThreshold`. The ledger distinguishes complete numbered lemmas from verified clauses of longer arguments.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Lemma~\ref{lem:gram} (Uniform Gram concentration $\|G_{JJ} - I\|_{\op} \le \delta_s(D)$ with $C = 100$, $\delta_0(D)=0$, and noise bounds) | Pending (Lean phase deferred) | `NONE` |
 | Proposition~\ref{prop:cond-scores} (Exact conditional Gaussian score factorization $M M^\top = I_k - \mathbf{1}\mathbf{1}^\top / K$ and uniform Mills-ratio tail count $N(x)$) | Pending (Lean phase deferred); algebraic identity $M M^\top = I_k - \mathbf{1}\mathbf{1}^\top/K$ checked in `attempts/sparse-regression-computational-gap/code/verify_sparse_regression_audit.py` | `NONE` |
-| Lemma~\ref{lem:null-budget} (Null false-selection budget $\EE[|F|] < k\lceil\ell\rceil L^{-6}$ via leave-one-column-out independence) | Pending (Lean phase deferred) | `NONE` |
+| Lemma 2 (Null false-selection budget) | The pathwise leave-one-out coupling below is verified. Gaussian independence, summation of first-hit probabilities, and the Markov bound remain to be formalized. | `WEAKER` |
+| Lemma 2, first-hit leave-one-out event containment | `screeningActive_leave_one_out` and `screening_firstHit_leave_one_out` use the actual Gaussian-model design matrix as a deterministic input, the Euclidean residual, and the manuscript's screening test. | `MATCH` |
 | Lemma~\ref{lem:shrink-drift} (Uniform residual-norm shrinkage $t\|r\|_2/\sqrt{nk} = b - x/\sqrt{\ell} + o_P(1/\sqrt{\ell})$ and score-drift control) | Pending (Lean phase deferred) | `NONE` |
-| Lemma~\ref{lem:cascade} (Exact Lambert-$W$ cascade dynamics: $\Delta(H')$ escape bound for $H' > 1/e$ and stalling fixed point $x_{\mathrm{stall}} = -W_0(-H') < 1$ for $H' < 1/e$) | Pending (Lean phase deferred); verified to 60 digits (Pass 1 & Pass 2) and numerically in `verify_sparse_regression_audit.py` | `NONE` |
+| Lemma~\ref{lem:cascade} (Exact Lambert-$W$ cascade dynamics: $\Delta(H')$ escape bound for $H' > 1/e$ and stalling fixed point $x_{\mathrm{stall}} = -W_0(-H') < 1$ for $H' < 1/e$) | `cascadeIncrement_min`, `cascadeIncrement_pos`, and `cascade_escape` prove the exact piecewise minimum and the stated ceiling bound with a weak threshold crossing, as used in the proof. `cascade_unique_fixedPoint`, `cascade_stalls`, and `principalLambertOnNegative_fixedPoint` prove the unique smaller fixed point, its principal Lambert form, and strict monotone convergence. | `MATCH` |
 | Lemma~\ref{lem:cleanup} (Error-halving binary-rounding cleanup on the same $(X, y)$) | Pending (Lean phase deferred) | `NONE` |
 | Theorem~\ref{thm:achievability} (Polynomial-time exact recovery at $n = \lceil k(\sqrt{2L} - \sqrt{\ell + c})^2 \rceil$ for $c < c_* = 2 - \ln(4\pi)$ with round bound $\lceil 2\ln\ell/\Delta(H') \rceil + 2$) | Pending (Lean phase deferred); finite-$p$ trials ($p=4000, k=25, n=290$, $10/10$ exact) reproduced in `verify_sparse_regression_audit.py` | `NONE` |
 | Corollary~\ref{cor:poly-sparsity} (Fixed fractional saving $\theta$ below $2k\ln p$ for polynomial sparsity $k = p^{\theta + o(1)}$) | Pending (Lean phase deferred) | `NONE` |
 | Lemma~\ref{lem:dyadic} (Dyadic lower-triangular block operator-norm bound with $S_{\mathrm{dyad}} \in [5.861978, 5.861979]$) | Pending (Lean phase deferred); $S_{\mathrm{dyad}}$ and tail bound $< 7.84 \times 10^{-59} < 10^{-58}$ independently verified to 60+ digits (Pass 1 & Pass 2) | `NONE` |
-| Theorem~\ref{thm:converse} (Matching oracle-batch screening converse for $c > c_*$: stalling below $q = \lceil ka \rceil$ under $|F| \le k L^{-3}$) | Pending (Lean phase deferred) | `NONE` |
-| Lemma~\ref{lem:small-ball} (Elementary Gaussian small-ball bound $\PP(\|g\|_2 \le r) \le (r\sqrt{e}/\sqrt{n})^n$) | Pending (Lean phase deferred) | `NONE` |
-| Theorem~\ref{thm:small-support} (Small-support enumeration at $n = \lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$ for $k \le L/\ell$ in $O(np^{14})$ time and exact fixed-$k$ integer threshold $n_{\min}(k, \alpha) = \lfloor k/\alpha \rfloor + 1$) | Pending (Lean phase deferred); $n_{\mathrm{IT}} \to k/\alpha$ and integer threshold checked in `verify_sparse_regression_audit.py` | `NONE` |
+| Theorem 2 (Matching oracle-batch screening converse) | Part (a) is verified. Part (b) requires the random tail count and dyadic bound for arbitrary oracle batches. | `WEAKER` |
+| Theorem 2(a), subcritical ideal cascade | `critical_cascade_stalls_at_lambert` proves strict monotone convergence to the principal Lambert fixed point in $(0,1)$ for the manuscript's exact critical constant and $H(c)$. | `MATCH` |
+| Lemma 7 (Elementary Gaussian small-ball bound) | `gaussian_smallBall` proves the bound with the exact constant for the Mathlib standard Gaussian law in Euclidean dimension $n$. The proof uses comparison with a normalized Gaussian of variance $r^2/n$. | `MATCH` |
+| Theorem~\ref{thm:small-support} (Small-support enumeration at $n = \lceil k(\sqrt{2L} - \sqrt{L/k})^2 \rceil$ for $k \le L/\ell$ in $O(np^{14})$ time and exact fixed-$k$ integer threshold $n_{\min}(k, \alpha) = \lfloor k/\alpha \rfloor + 1$) | The limit and integer cutoff below are verified. The decoding probability and runtime claims in (a) and (b), and the fixed-sparsity converse probability in (b), remain to be formalized. | `WEAKER` |
+| Theorem 3(b), fixed-sparsity information threshold limit and integer comparison | `fixedSupportInfoThreshold_limit` proves the limit along integer ambient dimensions and `fixedSupportIntegerCutoff` characterizes the floor-plus-one cutoff by the strict product inequality. | `MATCH` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -105,7 +108,7 @@ All 15 references in `references.bib` were independently re-verified in Pass 2 a
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- Formal Lean~4 mechanization of all 12 numbered results is pending (strictly blocking `t-it-ready` under §1.6).
+- Complete Lean~4 mechanization remains pending (see the ledger for verified results and the outstanding operational statements).
 - Subpolynomial growing sparsity $k = p^{o(1)}$ at $(1 - \varepsilon) 2k\ln p$, the exact critical constant $c = c_*$, and non-monotone / unrestricted computational lower bounds remain open.
 
 ## Concrete Next Steps
