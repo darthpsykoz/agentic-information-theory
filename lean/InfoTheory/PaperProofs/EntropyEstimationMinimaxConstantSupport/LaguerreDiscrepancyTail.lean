@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-! The Laguerre equation and the weighted integration by parts used to
 control the mixed-Poisson discrepancy. -/
 
-open MeasureTheory Set
+open Function MeasureTheory Set
 open scoped BigOperators ContDiff Nat NNReal Topology
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
@@ -136,9 +136,328 @@ theorem laguerreWeightedOperator_eigenfunction {L : ℝ} (hL : L ≠ 0) (k : ℕ
   field_simp
   linear_combination -h
 
+private theorem laguerreWeightedOperator_contDiff {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (r : ℝ) :
+    ContDiff ℝ ∞ (laguerreWeightedOperator r f) := by
+  have hf' : ContDiff ℝ ∞ (deriv f) := hf.iterate_deriv 1
+  have hf'' : ContDiff ℝ ∞ (deriv (deriv f)) := hf'.iterate_deriv 1
+  unfold laguerreWeightedOperator
+  fun_prop
+
+private theorem laguerreWeightedOperator_tsupport_subset (r : ℝ) (f : ℝ → ℝ) :
+    tsupport (laguerreWeightedOperator r f) ⊆ tsupport f := by
+  apply closure_minimal _ isClosed_closure
+  intro x hx
+  by_contra h
+  have h' : x ∉ tsupport (deriv f) := fun hh => h (tsupport_deriv_subset hh)
+  have h₀ : f x = 0 := notMem_support.mp (fun hh => h (subset_closure hh))
+  have he : laguerreWeightedOperator r f x = 0 := by
+    simp [laguerreWeightedOperator, h₀, deriv_of_notMem_tsupport h, deriv_of_notMem_tsupport h']
+  exact (notMem_support.mpr he) hx
+
+private theorem zero_at_interval_endpoints {f : ℝ → ℝ} (hf : Continuous f) {a b : ℝ}
+    (hs : tsupport f ⊆ Icc a b) : f a = 0 ∧ f b = 0 := by
+  have hz : IsClosed {x | f x = 0} := isClosed_eq hf continuous_const
+  have hIio : Iio a ⊆ {x | f x = 0} := by
+    intro x hx
+    exact notMem_support.mp fun h => (not_le.mpr hx) (hs (subset_closure h)).1
+  have hIoi : Ioi b ⊆ {x | f x = 0} := by
+    intro x hx
+    exact notMem_support.mp fun h => (not_le.mpr hx) (hs (subset_closure h)).2
+  exact ⟨closure_minimal hIio hz (by rw [closure_Iio]; exact mem_Iic.mpr (le_refl a)),
+    closure_minimal hIoi hz (by rw [closure_Ioi]; exact mem_Ici.mpr (le_refl b))⟩
+
+private noncomputable def laguerreWeight (L : ℝ) (t : ℝ) : ℝ :=
+  Real.exp (-(L*t))
+
+private noncomputable def laguerreFlux (L : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+  t * laguerreWeight L t * deriv f t
+
+private theorem laguerreFlux_contDiff {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (L : ℝ) :
+    ContDiff ℝ ∞ (laguerreFlux L f) := by
+  have hf' : ContDiff ℝ ∞ (deriv f) := hf.iterate_deriv 1
+  unfold laguerreFlux laguerreWeight
+  fun_prop
+
+private theorem laguerreWeightedOperator_divergence {L : ℝ} (hL : L ≠ 0)
+    {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (t : ℝ) :
+    laguerreWeight L t * laguerreWeightedOperator L⁻¹ f t =
+      laguerreWeight L t * f t - L⁻¹ * deriv (laguerreFlux L f) t := by
+  have h := ((hasDerivAt_id t).const_mul L).neg.exp
+  have hD : HasDerivAt (deriv f) (deriv (deriv f) t) t :=
+    ((hf.iterate_deriv 1).differentiable (by norm_num) t).hasDerivAt
+  have he : deriv (laguerreFlux L f) t =
+      (laguerreWeight L t + t * (laguerreWeight L t * -L)) * deriv f t +
+        t * laguerreWeight L t * deriv (deriv f) t := by
+    have hF := ((hasDerivAt_id t).mul h).mul hD
+    have hd : deriv (laguerreFlux L f) t =
+        (1 * laguerreWeight L t + t * (laguerreWeight L t * -(L * 1))) * deriv f t +
+          t * laguerreWeight L t * deriv (deriv f) t := hF.deriv
+    simpa only [one_mul, mul_one] using hd
+  rw [he, laguerreWeightedOperator]
+  field_simp
+  ring
+
+private theorem integral_mul_deriv_of_smooth {f g : ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
+    (hg : ContDiff ℝ ∞ g) (a b : ℝ) :
+    (∫ t in a..b, f t * deriv g t) =
+      f b * g b - f a * g a - ∫ t in a..b, deriv f t * g t := by
+  apply intervalIntegral.integral_mul_deriv_eq_deriv_mul
+  · exact fun t _ => (hf.differentiable (by norm_num) t).hasDerivAt
+  · exact fun t _ => (hg.differentiable (by norm_num) t).hasDerivAt
+  · exact (hf.iterate_deriv 1).continuous.intervalIntegrable a b
+  · exact (hg.iterate_deriv 1).continuous.intervalIntegrable a b
+
+/-- The interval pairing with the scaled Laguerre weight. -/
+noncomputable def laguerrePairing (L a b : ℝ) (f g : ℝ → ℝ) : ℝ :=
+  ∫ t in a..b, laguerreWeight L t * f t * g t
+
+/-- Compact support of the first function supplies both vanished boundary terms
+for the Laguerre adjoint transfer. -/
+theorem laguerreWeightedOperator_adjoint {L a b : ℝ} (hL : L ≠ 0)
+    {f g : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
+    (hs : tsupport f ⊆ Icc a b) :
+    laguerrePairing L a b f (laguerreWeightedOperator L⁻¹ g) =
+      laguerrePairing L a b (laguerreWeightedOperator L⁻¹ f) g := by
+  let w := laguerreWeight L
+  have hw : ContDiff ℝ ∞ w := by unfold w laguerreWeight; fun_prop
+  let F := laguerreFlux L f
+  let G := laguerreFlux L g
+  have hF := laguerreFlux_contDiff hf L
+  have hG := laguerreFlux_contDiff hg L
+  have hends := zero_at_interval_endpoints hf.continuous hs
+  have hDends : deriv f a = 0 ∧ deriv f b = 0 :=
+    zero_at_interval_endpoints (hf.iterate_deriv 1).continuous (tsupport_deriv_subset.trans hs)
+  have hFend₁ : laguerreFlux L f a = 0 := by simp only [laguerreFlux, hDends.1, mul_zero]
+  have hFend₂ : laguerreFlux L f b = 0 := by simp only [laguerreFlux, hDends.2, mul_zero]
+  have hcomm : (∫ t in a..b, f t * deriv G t) = ∫ t in a..b, g t * deriv F t := by
+    rw [integral_mul_deriv_of_smooth hf hG, integral_mul_deriv_of_smooth hg hF]
+    simp only [hends.1, hends.2, hFend₁, hFend₂, zero_mul, mul_zero, sub_zero, zero_sub]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro t _
+    change deriv f t * laguerreFlux L g t = deriv g t * laguerreFlux L f t
+    unfold laguerreFlux
+    ring
+  have hi : IntervalIntegrable (fun t => w t * f t * g t) volume a b :=
+    ((hw.continuous.mul hf.continuous).mul hg.continuous).intervalIntegrable _ _
+  have hi₁ : IntervalIntegrable (fun t => L⁻¹ * (f t * deriv G t)) volume a b := by
+    apply Continuous.intervalIntegrable
+    exact continuous_const.mul (hf.continuous.mul (hG.iterate_deriv 1).continuous)
+  have hi₂ : IntervalIntegrable (fun t => L⁻¹ * (g t * deriv F t)) volume a b := by
+    apply Continuous.intervalIntegrable
+    exact continuous_const.mul (hg.continuous.mul (hF.iterate_deriv 1).continuous)
+  unfold laguerrePairing
+  calc
+    _ = ∫ t in a..b, w t * f t * g t - L⁻¹ * (f t * deriv G t) := by
+      apply intervalIntegral.integral_congr
+      intro t _
+      have he := laguerreWeightedOperator_divergence hL hg t
+      change w t * laguerreWeightedOperator L⁻¹ g t = w t * g t - L⁻¹ * deriv G t at he
+      linear_combination f t * he
+    _ = (∫ t in a..b, w t * f t * g t) - L⁻¹ * ∫ t in a..b, f t * deriv G t := by
+      rw [intervalIntegral.integral_sub hi hi₁, intervalIntegral.integral_const_mul]
+    _ = ∫ t in a..b, w t * f t * g t - L⁻¹ * (g t * deriv F t) := by
+      rw [hcomm, intervalIntegral.integral_sub hi hi₂, intervalIntegral.integral_const_mul]
+    _ = _ := by
+      apply intervalIntegral.integral_congr
+      intro t _
+      have he := laguerreWeightedOperator_divergence hL hf t
+      change w t * laguerreWeightedOperator L⁻¹ f t = w t * f t - L⁻¹ * deriv F t at he
+      linear_combination -g t * he
+
+/-- Transferring the operator repeatedly moves the full eigenvalue power onto
+the weighted integral of a smooth witness. -/
+theorem laguerrePairing_iterate_eigenfunction {L a b : ℝ} (hL : L ≠ 0) {f : ℝ → ℝ}
+    (hf : ContDiff ℝ ∞ f) (hs : tsupport f ⊆ Icc a b) (k n : ℕ) :
+    laguerrePairing L a b ((laguerreWeightedOperator L⁻¹)^[n] f)
+        (fun t => ordinaryLaguerre k (L*t)) =
+      (k+1 : ℝ)^n * laguerrePairing L a b f (fun t => ordinaryLaguerre k (L*t)) := by
+  let P (t : ℝ) := ordinaryLaguerre k (L*t)
+  have hP : ContDiff ℝ ∞ P := (ordinaryLaguerre_contDiff k).comp (by fun_prop)
+  induction n generalizing f with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, ih (laguerreWeightedOperator_contDiff hf L⁻¹)
+      ((laguerreWeightedOperator_tsupport_subset _ _).trans hs),
+      ← laguerreWeightedOperator_adjoint hL hf hP hs, pow_succ, mul_assoc]
+    congr 1
+    change laguerrePairing L a b f (laguerreWeightedOperator L⁻¹ P) =
+      (k+1 : ℝ) * laguerrePairing L a b f P
+    unfold laguerrePairing
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t _
+    have he : laguerreWeightedOperator L⁻¹ P t = (k+1 : ℝ) * P t :=
+      laguerreWeightedOperator_eigenfunction hL k t
+    change laguerreWeight L t * f t * laguerreWeightedOperator L⁻¹ P t =
+      (k+1 : ℝ) * (laguerreWeight L t * f t * P t)
+    rw [he]
+    ring
+
+private noncomputable def laguerrePartialT (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+  fderiv ℝ F p (0,1)
+
+private theorem laguerrePartialT_contDiff {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) :
+    ContDiff ℝ ∞ (laguerrePartialT F) :=
+  (hF.fderiv_right (by simp)).clm_apply contDiff_const
+
+private theorem laguerrePartialT_eq_deriv {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (r t : ℝ) :
+    laguerrePartialT F (r,t) = deriv (fun x => F (r,x)) t := by
+  have hd : HasDerivAt (fun x : ℝ => (r,x)) (0,1) t :=
+    (hasDerivAt_const t r).prodMk (hasDerivAt_id t)
+  have hF' := (hF.differentiable (by norm_num) (r,t)).hasFDerivAt
+  exact (HasFDerivAt.comp_hasDerivAt t hF' hd).deriv.symm
+
+private noncomputable def laguerreJointOperator (F : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+  F p + (p.2-p.1) * laguerrePartialT F p - p.1*p.2 * laguerrePartialT (laguerrePartialT F) p
+
+private theorem laguerreJointOperator_contDiff {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) :
+    ContDiff ℝ ∞ (laguerreJointOperator F) := by
+  have h₁ := laguerrePartialT_contDiff hF
+  have h₂ := laguerrePartialT_contDiff h₁
+  unfold laguerreJointOperator
+  fun_prop
+
+private theorem laguerreJointOperator_apply {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ ∞ F) (r t : ℝ) :
+    laguerreJointOperator F (r,t) = laguerreWeightedOperator r (fun x => F (r,x)) t := by
+  unfold laguerreJointOperator laguerreWeightedOperator
+  rw [laguerrePartialT_eq_deriv hF, laguerrePartialT_eq_deriv (laguerrePartialT_contDiff hF)]
+  have h : (fun x => laguerrePartialT F (r,x)) = deriv (fun x => F (r,x)) :=
+    funext (laguerrePartialT_eq_deriv hF r)
+  rw [h]
+
+private theorem laguerreJointOperator_iterate {H : ℝ → ℝ} (hH : ContDiff ℝ ∞ H) (n : ℕ) :
+    ContDiff ℝ ∞ ((laguerreJointOperator)^[n] (H ∘ Prod.snd)) ∧
+      ∀ r t : ℝ, laguerreJointOperator^[n] (H ∘ Prod.snd) (r,t) =
+        (laguerreWeightedOperator r)^[n] H t := by
+  induction n with
+  | zero => exact ⟨hH.comp contDiff_snd, fun _ _ => rfl⟩
+  | succ n ih =>
+    simp only [Function.iterate_succ_apply']
+    exact ⟨laguerreJointOperator_contDiff ih.1, fun r t => by
+      rw [laguerreJointOperator_apply ih.1]
+      congr 1
+      exact funext (ih.2 r)⟩
+
+private theorem laguerreWeightedOperator_iterate_uniform {H : ℝ → ℝ} (hH : ContDiff ℝ ∞ H)
+    (a b : ℝ) (n : ℕ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ r ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc a b,
+      |(laguerreWeightedOperator r)^[n] H t| ≤ M := by
+  let F := (laguerreJointOperator)^[n] (H ∘ Prod.snd)
+  have hF := laguerreJointOperator_iterate hH n
+  obtain ⟨M,hM⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).prod
+    (isCompact_Icc (a := a) (b := b)) |>.bddAbove_image (f := fun p => |F p|)
+      hF.1.continuous.abs.continuousOn
+  refine ⟨max M 0, le_max_right _ _, fun r hr t ht => ?_⟩
+  rw [← hF.2 r t]
+  exact (hM ⟨(r,t), ⟨hr,ht⟩, rfl⟩).trans (le_max_left _ _)
+
+private theorem laguerreWeight_laguerre_abs_le {L t : ℝ} (hSzego : SzegoLaguerreBound)
+    (hL : 0 ≤ L) (ht : 0 ≤ t) (k : ℕ) :
+    |laguerreWeight L t * ordinaryLaguerre k (L*t)| ≤ Real.exp (-(L*t)/2) := by
+  have hw : 0 < laguerreWeight L t := Real.exp_pos _
+  rw [abs_mul, abs_of_pos hw]
+  calc
+    _ ≤ laguerreWeight L t * Real.exp ((L*t)/2) :=
+      mul_le_mul_of_nonneg_left (ordinaryLaguerre_abs_le_exp hSzego k (mul_nonneg hL ht))
+        (Real.exp_pos _).le
+    _ = _ := by rw [laguerreWeight, ← Real.exp_add]; congr 1; ring
+
+/-- The uniform count-discrepancy bound for the two mixed-Poisson priors.
+This gives the stronger scale factor L in the prefactor before conversion
+to the printed fifth-power bound. -/
+theorem mixedPoissonMass_discrepancy_tail (σ : SignedMeasure ℝ≥0) (hSzego : SzegoLaguerreBound)
+    {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (common : Measure ℝ≥0) [IsFiniteMeasure common] {L : ℝ}, 1 ≤ L →
+      ∀ k : ℕ,
+        |mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) L k -
+          mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) L k| ≤
+            C * L * Real.exp (-(L*b)/2) / (k+1 : ℝ)^4 := by
+  let H := poissonWitnessTransform σ
+  have hs : tsupport H ⊆ Icc b B := by
+    apply closure_minimal _ isClosed_Icc
+    intro t ht
+    by_contra ht'
+    exact (notMem_support.mpr (hgap t ht')) ht
+  obtain ⟨M,hM,hMbound⟩ := laguerreWeightedOperator_iterate_uniform hH b B 4
+  refine ⟨2*M*(B-b), by positivity, ?_⟩
+  intro common inst L hL k
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have hr : L⁻¹ ∈ Icc (0 : ℝ) 1 := ⟨(inv_pos.mpr hL₀).le, inv_le_one_of_one_le₀ hL⟩
+  let P (t : ℝ) := ordinaryLaguerre k (L*t)
+  let q := laguerrePairing L b B H P
+  let q₄ := laguerrePairing L b B ((laguerreWeightedOperator L⁻¹)^[4] H) P
+  have he : q₄ = (k+1 : ℝ)^4 * q :=
+    laguerrePairing_iterate_eigenfunction hL₀.ne' hH hs k 4
+  have hq₄ : |q₄| ≤ (M * Real.exp (-(L*b)/2)) * (B-b) := by
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := b) (b := B) (C := M * Real.exp (-(L*b)/2))
+      (f := fun t => laguerreWeight L t * ((laguerreWeightedOperator L⁻¹)^[4] H) t * P t)
+      ?_
+    · simpa only [q₄, laguerrePairing, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hbB)]
+        using h
+    intro t ht
+    rw [uIoc_of_le hbB] at ht
+    rw [Real.norm_eq_abs, mul_right_comm, abs_mul]
+    have hp := laguerreWeight_laguerre_abs_le hSzego hL₀.le (hb.trans ht.1).le k
+    have hu : Real.exp (-(L*t)/2) ≤ Real.exp (-(L*b)/2) := by
+      apply Real.exp_le_exp.mpr
+      have := mul_le_mul_of_nonneg_left ht.1.le hL₀.le
+      linarith
+    exact mul_le_mul (hp.trans hu) (hMbound L⁻¹ hr t ⟨ht.1.le,ht.2⟩) (abs_nonneg _)
+      (Real.exp_pos _).le |>.trans_eq (mul_comm _ _)
+  have hd := mixedPoissonMass_discrepancy σ common hL₀ hb hbB hgap k
+  have hspectral : (∫ t in b..B, H t * Real.exp (-(L*t)) * ordinaryLaguerre k (L*t)) = q := by
+    apply intervalIntegral.integral_congr
+    intro t _
+    change H t * Real.exp (-(L*t)) * ordinaryLaguerre k (L*t) =
+      laguerreWeight L t * H t * P t
+    rw [laguerreWeight, mul_comm (H t)]
+  rw [hd, hspectral, abs_mul, abs_of_pos (show 0 < 2*L by positivity)]
+  have hkn : 0 < (k+1 : ℝ)^4 := by positivity
+  have hq : |q| = |q₄| / (k+1 : ℝ)^4 := by
+    rw [he, abs_mul, abs_of_pos hkn]
+    field_simp
+  rw [hq]
+  calc
+    _ ≤ 2*L * ((M * Real.exp (-(L*b)/2)) * (B-b) / (k+1 : ℝ)^4) :=
+      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hq₄ hkn.le) (by positivity)
+    _ = _ := by ring
+
+/-- The countwise inequality in Lemma 7 at the manuscript's scale L = log S. -/
+theorem mixedPoissonMass_discrepancy_tail_log (σ : SignedMeasure ℝ≥0) (hSzego : SzegoLaguerreBound)
+    {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (common : Measure ℝ≥0) [IsFiniteMeasure common] {S : ℝ}, 0 < S →
+      1 ≤ Real.log S → ∀ k : ℕ,
+        |mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) (Real.log S) k -
+          mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) (Real.log S) k| ≤
+            C * (1+Real.log S)^5 * S^(-b/2) / (k+1 : ℝ)^4 := by
+  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hSzego hb hbB hgap hH
+  refine ⟨C,hC,?_⟩
+  intro common inst S hS hL k
+  have haux : Real.log S ≤ (1+Real.log S)^5 := by
+    calc
+      _ ≤ (1+Real.log S)^1 := by simp
+      _ ≤ _ := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hpow : Real.exp (-(Real.log S*b)/2) = S^(-b/2) := by
+    rw [Real.rpow_def_of_pos hS]
+    congr 1
+    ring
+  have h := hCbound common hL k
+  rw [hpow] at h
+  exact h.trans (div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left haux hC) (by positivity))
+    (by positivity))
+
 run_cmd do
   for declaration in #[``ordinaryLaguerre_ode, ``laguerreWeightedOperator,
-      ``laguerreWeightedOperator_eigenfunction] do
+      ``laguerreWeightedOperator_eigenfunction, ``laguerrePairing, ``laguerreWeightedOperator_adjoint,
+      ``laguerrePairing_iterate_eigenfunction, ``mixedPoissonMass_discrepancy_tail,
+      ``mixedPoissonMass_discrepancy_tail_log] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
