@@ -1,0 +1,503 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Hasse-Minkowski, Sub-Hadamard, and Fixed-Row Obstructions to Prime-Order Automorphisms of Hadamard Matrices},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Automorphism groups, Goethals-Seidel arrays, Hadamard matrices, Hasse-Minkowski invariant, orbit matrices, quadratic reciprocity}
+}
+
+% IEEEtran's native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rowspan}{\operatorname{rowspan}}
+\newcommand{\PAF}{\operatorname{PAF}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title{Hasse--Minkowski, Sub-Hadamard, and Fixed-Row Obstructions to Prime-Order Automorphisms of Hadamard Matrices}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the results in this draft are supported by
+complete analytical proofs and exact integer computational verification, and remain awaiting formal
+Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/hadamard-automorphism-obstructions.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Obstructions to Prime-Order Automorphisms of Hadamard Matrices}{Obstructions to Prime-Order Automorphisms of Hadamard Matrices}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Prescribed prime-order symmetries and multiplier groups are primary search-reduction tools for constructing Hadamard matrices at unresolved orders, yet systematic obstructions governing single prime-order automorphisms and their odd-order normalizers remain incomplete. We establish two general algebraic and combinatorial obstructions for signed automorphism groups of order-$n$ Hadamard matrices ($n \equiv 0 \pmod 4$). First, we evaluate the rational Hasse--Witt invariant $s_v(M^\top M)$ of the compressed orbit matrix $M^\top M = n I_k - p B^\top B$ for any odd prime-order automorphism $p$ fixing $f < p$ rows and columns ($n = pk + f$). We prove an exact dichotomy: $s_v(M^\top M) = +1$ at every place $v$ when $f \neq 1$, whereas for $f = 1$ (valid for all odd primes $p \mid (n - 1)$) the invariant reduces to $s_\ell(M^\top M) = (\ell/p)^{v_\ell(n)}$ for every prime $\ell$ including $\ell = 2$, forcing $(\ell/p) = +1$ whenever $v_\ell(n)$ is odd. Second, for a Sylow $p$-subgroup $P$ ($p > \sqrt{n}$) and a centralizing element of odd prime order $q \neq p$ fixing $i$ moving $p$-orbits and $j$ fixed points of $P$, we prove coupled sub-Hadamard constraints on $H_{\mathrm{ff}}$ and a two-level fixed-row pigeonhole bound forcing $j \le \min((k - i)/q, i)$ when $1 \le i < q$. Across $22$ frontier orders in $2396 \le n \le 3956$, these criteria eliminate four large primes $p > \sqrt{n}$ and $83$ normalizer primes $q$, tighten order $2676$, and accompany a three-generator obstruction to order-$37$ multipliers on $\mathbb{Z}_3 \times \mathbb{F}_{223}$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Automorphism groups, Goethals--Seidel arrays, Hadamard matrices, Hasse--Minkowski invariant, orbit matrices, quadratic reciprocity.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{Hadamard} matrix of order $n$ is a matrix $H \in \{\pm 1\}^{n \times n}$ satisfying $H H^\top = n I_n$. Introduced by Hadamard~\cite{Hadamard1893} as the extremal case of his determinant inequality, these matrices form a cornerstone of coding theory and combinatorial design theory: the rows of $H$ and $-H$ yield a binary code of length $n$, size $2n$, and minimum Hamming distance $n/2$ attaining the Plotkin bound, and they underpin Reed--Muller and simplex codes, orthogonal designs, Walsh--Hadamard transforms, and symmetric $2$-$(n-1, n/2 - 1, n/4 - 1)$ Hadamard designs~\cite{CraigenKharaghani07,Horadam07}. A Hadamard matrix of order $n > 2$ can exist only if $n \equiv 0 \pmod 4$, and Paley~\cite{Paley33} conjectured that this condition is also sufficient.
+
+Despite infinite families from Sylvester, Paley, Williamson, Turyn, and cocyclic constructions~\cite{Horadam07,CraigenKharaghani07} and Craigen's asymptotic theorem establishing existence at order $2^t m$ with $t = O(\log m)$ for every odd $m$~\cite{Craigen95}, the Hadamard conjecture remains open. For two decades after Kharaghani and Tayfeh-Rezaie constructed a Hadamard matrix of order $428$~\cite{KharaghaniTayfehRezaie05} and Djokovi\'c resolved order $764$ and updated small-order tables~\cite{Dokovic08,Dokovic11}, order $668$ stood as the smallest open case. Recent constructions have resolved all twelve previously open orders below $2000$ (including $668$, $716$, and $892$); Egan, Kotsireas, London, and \'O~Cath\'ain~\cite{EganKotsireasLondonOCathain26} verified these matrices, constructed sixteen additional previously open orders, and compiled an updated census of $95$ open orders below $10{,}000$, of which $22$ lie in $2396 \le n \le 3956$. Because modern searches at these frontier orders rely heavily on imposing prime-order automorphisms, orbit matrices, and finite-field multiplier symmetries in Goethals--Seidel arrays~\cite{CrnkovicEganSvob18,EganKotsireasLondonOCathain26}, sharp necessary conditions ruling out impossible symmetry groups directly prune intractable search spaces.
+
+\subsection{Prior Art and Quantitative Positioning}\label{sec:prior-art}
+
+Research on automorphism groups and orbit matrices of Hadamard matrices spans several classical and modern lines, summarized in Table~\ref{tab:prior-art}:
+\begin{enumerate}
+\item \emph{Symmetric-design quadratic forms and cyclotomic norms:} Chowla and Ryser~\cite{ChowlaRyser50} established the Bruck--Ryser--Chowla (BRC) obstruction for symmetric designs, and Hughes~\cite{Hughes57} extended matrix congruence methods to collineation groups via generalized incidence matrices. Independently, Turyn~\cite{Turyn65} and Mann~\cite{Mann65} developed the self-conjugacy criterion in cyclotomic rings $\Z[\zeta_q]$, constraining prime-order group actions and difference sets.
+\item \emph{Automorphism groups and prime-order classifications:} Leon~\cite{Leon79} introduced backtrack algorithms for computing $\Aut(H)$, while Ito~\cite{Ito80Pless,Ito80Double} characterized Pless-type and doubly transitive Hadamard automorphism groups. Tonchev~\cite{Tonchev83,Tonchev88} classified small-order Hadamard matrices admitting large prime-order automorphisms (such as order $28$ with $p = 13$) via orbit matrices and self-dual codes. Horadam~\cite{Horadam07} and de~Launey and Stafford~\cite{deLauneyStafford08} analyzed cocyclic and Paley automorphism structures, while Crnkovi\'c, Egan, and \v{S}vob~\cite{CrnkovicEganSvob18} formalized Hadamard orbit matrices and associated linear codes.
+\item \emph{Frontier array constructions:} Kharaghani and Tayfeh-Rezaie~\cite{KharaghaniTayfehRezaie05}, Djokovi\'c~\cite{Dokovic08,Dokovic11}, and Egan \emph{et al.}~\cite{EganKotsireasLondonOCathain26} demonstrated that high-order constructions hinge on structured sequence arrays (Goethals--Seidel, Turyn, and base sequences) compressed by cyclic or affine multiplier symmetries.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Positioning Against Prior Automorphism, Orbit-Matrix, and Multiplier Frameworks for Hadamard Matrices}
+\label{tab:prior-art}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75in}>{\raggedright\arraybackslash}p{2.00in}>{\raggedright\arraybackslash}p{2.35in}@{}}
+\toprule
+Reference & Core Mechanism & Scope / Limitation Addressed Here \\
+\midrule
+Chowla--Ryser~\cite{ChowlaRyser50}, Hughes~\cite{Hughes57} & Symmetric-design BRC and group-ring congruence & No closed-form Hadamard $f < p$ Hasse--Witt dichotomy \\
+Turyn~\cite{Turyn65}, Mann~\cite{Mann65} & Self-conjugate primes in $\Z[\zeta_q]$ & Single-prime cycle parity; ignores normalizer coupling \\
+Leon~\cite{Leon79}, Ito~\cite{Ito80Pless,Ito80Double} & Monomial $\Aut(H)$ algorithms; 2-transitive actions & Targets specific transitive/Pless families, not frontier orders \\
+Tonchev~\cite{Tonchev83,Tonchev88} & Prime-order orbit matrices ($n = 28, 36$) & Small-order classifications; no general $N(P)$ pruning criteria \\
+Horadam~\cite{Horadam07}, de~Launey--Stafford~\cite{deLauneyStafford08} & Cocyclic and Paley automorphism groups & Restricted to known structured families \\
+Kharaghani--Tayfeh-Rezaie~\cite{KharaghaniTayfehRezaie05}, Djokovi\'c~\cite{Dokovic08,Dokovic11} & Turyn / base sequences ($n = 428, 764$) & Constructive searches without normalizer obstructions \\
+Crnkovi\'c--Egan--\v{S}vob~\cite{CrnkovicEganSvob18}, Egan \emph{et al.}~\cite{EganKotsireasLondonOCathain26} & Orbit matrices, orbit codes, frontier arrays & Frontier $2396 \le n \le 3956$ lacks systematic $\Aut(H)$ pruning \\
+\textbf{This note (Theorems~\ref{thm:hasse}--\ref{thm:gs37})} & $f < p$ Hasse--Witt dichotomy; $H_{\mathrm{ff}}$ and fixed-row pigeonhole on $C_{\Aut(H)}(P)$; GS fibre separation & Eliminates $4$ large primes $p > \sqrt{n}$ and $83$ normalizer primes $q$ across $22$ frontier orders; sharpens $n = 2676$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Positioning our contribution quantitatively clarifies four points:
+\begin{itemize}
+\item \emph{Strongest existing baseline:} Standard orbit-matrix screening for a prime $p > \sqrt{n}$ ($n = pk + f$) checks only $f \le k$ (with $2 \mid k$ for $f \ge 2$ and $4 \mid k$ for $f \ge 3$), and screens odd normalizer primes $q \ne p$ via $q F \le n$, self-conjugate cyclotomic parity on $(n-F)/q$, and affine block-sum Diophantine equations for $q > k$.
+\item \emph{Technical barriers:} First, it was not explicitly resolved which fixed-point counts $f < p$ yield nontrivial rational quadratic-form obstructions from $M^\top M = n I_k - p B^\top B$, nor was the $f = 1$ obstruction reduced to an explicit Legendre/Kronecker test covering $\ell = 2$. Second, single-prime tests on $h \in C_{\Aut(H)}(P)$ treat the $n \times n$ matrix monolithically, ignoring both the induced action on the $f \times f$ sub-Hadamard block $H_{\mathrm{ff}}$ and the simultaneous orthogonality of doubly fixed rows of $B$ across $q$-cycles and fixed $p$-orbits.
+\item \emph{New analytical ingredients:} (i) We compute $s_v(n I_k - p B^\top B)$ over $\Q$ for all $f < p$, proving exact triviality for $f \neq 1$ and the closed-form criterion $(\ell/p) = +1$ (for every prime $\ell$, including $\ell = 2$, with $v_\ell(n)$ odd) when $f = 1$ (Theorem~\ref{thm:hasse}); (ii) we prove equal row/column orbit invariants $(i, j)$ for centralizing pairs via $\tr(P_{gh}) = \tr(Q_{gh})$ (Lemma~\ref{lem:lift}) and couple sub-Hadamard constraints on $H_{\mathrm{ff}}$ with a two-level fixed-row orthogonal pigeonhole bound on $B_{\mathrm{fix}}$ (Theorem~\ref{thm:normalizer}); and (iii) we derive compressed fibre-sum and cross-sum obstructions excluding near-invariance under order-$37$ affine multipliers in Goethals--Seidel quadruples on $\Z_3 \times \F_{223}$ (Theorem~\ref{thm:gs37}).
+\item \emph{Sharpness and remaining gaps:} Across the $22$ frontier orders $2396 \le n \le 3956$ from~\cite[Table~5]{EganKotsireasLondonOCathain26}, Theorem~\ref{thm:hasse} eliminates $4$ of $110$ admissible large primes $p > \sqrt{n}$ outright, and Theorem~\ref{thm:normalizer} eliminates $83$ of $340$ baseline normalizer primes $q$ (a $24.4\%$ reduction), including $6$ synergistic eliminations achieved only by intersecting both halves of Theorem~\ref{thm:normalizer}. All conditions remain necessary rather than sufficient; unrestricted existence at $n = 2676$ and other open orders remains unresolved.
+\end{itemize}
+
+\subsection{Organization}\label{sec:org}
+
+Section~\ref{sec:prelim} establishes unsigned lifting for odd-order subgroups, equal row/column orbit invariants, prime-order orbit-matrix identities, and the self-conjugate cyclotomic parity test. Section~\ref{sec:hasse} proves the complete rational Hasse--Witt dichotomy for $f < p$ and the exact $f = 1$ quadratic-reciprocity obstruction (Theorem~\ref{thm:hasse} and Corollary~\ref{cor:hm-apps}). Section~\ref{sec:normalizer} proves the normalizer trichotomy, affine Diophantine test, sub-Hadamard elimination, and two-level fixed-row pigeonhole theorem (Proposition~\ref{prop:norm-base} and Theorem~\ref{thm:normalizer}). Section~\ref{sec:frontier} presents the certified $22$-order frontier census (Proposition~\ref{prop:census}), the tightened normalizer analysis at $n = 2676$, and the order-$37$ Goethals--Seidel fibre-separation theorem (Theorem~\ref{thm:gs37}). Section~\ref{sec:discussion} discusses remaining obstructions and open questions. Appendix~\ref{app:census} tabulates the complete $22$-order census and synergistic eliminations.
+
+\section{Preliminaries and Orbit-Matrix Structure}\label{sec:prelim}
+
+Let $H \in \{\pm 1\}^{n \times n}$ be a Hadamard matrix of order $n \in \{1, 2\} \cup 4\Z_{>0}$, so $H H^\top = H^\top H = n I_n$. A \emph{signed automorphism} (or monomial automorphism) of $H$ is a pair $(U, V)$ of signed permutation matrices such that $U H = H V$. The set of all signed automorphisms forms the group $\Aut(H)$ under $(U_1, V_1)(U_2, V_2) = (U_1 U_2, V_1 V_2)$. Two Hadamard matrices $H, H'$ are \emph{Hadamard equivalent} if $H' = P_1 D_1 H D_2 P_2$ for permutation matrices $P_1, P_2$ and diagonal sign matrices $D_1, D_2 \in \{\pm 1\}^{n \times n}$; equivalence conjugates $\Aut(H)$ to $\Aut(H')$.
+
+\begin{lemma}[Unsigned Lifting and Equal Orbit Invariants]\label{lem:lift}
+Let $G \le \Aut(H)$ be a subgroup of odd order.
+\begin{enumerate}
+\item There exist diagonal sign matrices $D_1, D_2$ such that $H' := D_1^{-1} H D_2$ admits the conjugate action $(D_1^{-1} U_g D_1, D_2^{-1} V_g D_2) = (P_g, Q_g)$ by \emph{unsigned} permutation matrices for every $g = (U_g, V_g) \in G$.
+\item Both projections $g \mapsto P_g$ and $g \mapsto Q_g$ are faithful, and every $g \in G$ has identical cycle structure (and in particular equal fixed-point count $F(g) := \tr(P_g) = \tr(Q_g)$) on rows and on columns.
+\item If $g, h \in G$ commute and have distinct odd prime orders $p \neq q$, then the number $i$ of moving $p$-orbits of $g$ fixed setwise (equivalently, pointwise) by $h$, and the number $j$ of points fixed simultaneously by both $g$ and $h$, are identical on rows and on columns, with $F(h) = p i + j$ and $F(gh) = j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(1) For each $g \in G$, write $U_g e_r = \varepsilon_g(r) e_{\sigma_g(r)}$ on the standard basis $\{e_1, \dots, e_n\}$ of $\R^n$, with $\sigma_g \in S_n$ and $\varepsilon_g(r) \in \{\pm 1\}$. On each row orbit $\mathcal{O}$ of $G$, pick a basepoint $r_0 \in \mathcal{O}$ and let $G_{r_0} := \{g \in G : \sigma_g(r_0) = r_0\}$ be its stabilizer. Then $g \mapsto \varepsilon_g(r_0)$ is a homomorphism $G_{r_0} \to \{\pm 1\}$ from a group of odd order (as $|G_{r_0}|$ divides $|G|$), hence $\varepsilon_g(r_0) = +1$ for all $g \in G_{r_0}$. For every $r \in \mathcal{O}$, choose $g_r \in G$ with $\sigma_{g_r}(r_0) = r$ and set $d_r := \varepsilon_{g_r}(r_0)$; if $\sigma_{g_r'}(r_0) = r$, then $g_r^{-1} g_r' \in G_{r_0}$ gives $U_{g_r'} e_{r_0} = U_{g_r} U_{g_r^{-1} g_r'} e_{r_0} = U_{g_r} e_{r_0}$, so $d_r$ is well-defined. With $D_1 := \operatorname{diag}(d_1, \dots, d_n)$, any $g \in G$ satisfies
+\[
+U_g D_1 e_r = U_g U_{g_r} e_{r_0} = U_{g g_r} e_{r_0} = d_{\sigma_g(r)} e_{\sigma_g(r)} = D_1 e_{\sigma_g(r)},
+\]
+so $P_g := D_1^{-1} U_g D_1$ is an unsigned permutation matrix for all $g \in G$. Applying the same construction to the column action $g \mapsto V_g$ gives $D_2$ with $Q_g := D_2^{-1} V_g D_2$ unsigned, and $P_g H' = H' Q_g$ for $H' = D_1^{-1} H D_2$.
+
+(2) Since $H'$ is invertible, $Q_g = (H')^{-1} P_g H'$ and $P_g = H' Q_g (H')^{-1}$, so both projections are faithful and $\tr(P_g^m) = \tr(Q_g^m)$ for every $m \ge 1$, forcing identical cycle types and $F(g) = \tr(P_g) = \tr(Q_g)$.
+
+(3) Since $h$ commutes with $g$, $h$ preserves the set of $g$-fixed rows and permutes the moving $p$-orbits of $g$. Let $j_{\mathrm{row}}$ be the number of $g$-fixed rows also fixed by $h$, and let $i_{\mathrm{row}}$ be the number of moving row $p$-orbits of $g$ fixed setwise by $h$. On any such preserved $p$-orbit $\mathcal{O}$, $h|_{\mathcal{O}}$ commutes with the $p$-cycle $g|_{\mathcal{O}}$; because the centralizer of a $p$-cycle in $S_p$ is $\langle g|_{\mathcal{O}} \rangle$ of order $p$ and $\ord(h) = q \neq p$, $h$ acts trivially on $\mathcal{O}$, fixing all $p$ points of $\mathcal{O}$. Any moving $p$-orbit not fixed setwise by $h$ has no $h$-fixed points and no $(gh)$-fixed points, while on each $h$-preserved moving $p$-orbit, $gh$ acts as the $p$-cycle $g|_{\mathcal{O}}$ and thus fixes no points. Consequently, $\tr(P_h) = p i_{\mathrm{row}} + j_{\mathrm{row}}$ and $\tr(P_{gh}) = j_{\mathrm{row}}$. By identical reasoning on columns, $\tr(Q_h) = p i_{\mathrm{col}} + j_{\mathrm{col}}$ and $\tr(Q_{gh}) = j_{\mathrm{col}}$. Applying part~(2) to $gh$ and $h$ yields $j_{\mathrm{row}} = j_{\mathrm{col}} =: j$ and hence $i_{\mathrm{row}} = i_{\mathrm{col}} =: i$.
+\end{IEEEproof}
+
+We now record the basic fixed-point bound, Sylow structure for $p > \sqrt{n}$, and orbit-matrix block equations for a prime-order automorphism.
+
+\begin{proposition}[Prime-Order Orbit Structure and Sylow Order]\label{prop:orbit}
+Let $H$ be a Hadamard matrix of order $n \equiv 0 \pmod 4$.
+\begin{enumerate}
+\item If $g \in \Aut(H)$ has odd prime order $r$ with $F$ fixed rows (and columns), then $r F \le n$.
+\item If $p > \sqrt{n}$ is a prime dividing $|\Aut(H)|$, then every element of order $p$ fixes exactly $f := n \bmod p$ rows and columns with $k := \lfloor n/p \rfloor$ moving $p$-orbits, and every Sylow $p$-subgroup $P \le \Aut(H)$ has order $|P| = p$.
+\item For any unsigned automorphism $g$ of odd prime order $p$ with $f$ fixed rows/columns and $k = (n-f)/p$ moving $p$-orbits, ordering fixed indices before moving $p$-orbits puts $H$ in block form
+\begin{equation}\label{eq:block-H}
+H = \begin{pmatrix} A & B \otimes \1_p^\top \\ C \otimes \1_p & W \end{pmatrix},
+\end{equation}
+where $A = H_{\mathrm{ff}} \in \{\pm 1\}^{f \times f}$, $B \in \{\pm 1\}^{f \times k}$, $C \in \{\pm 1\}^{k \times f}$, and $W$ is partitioned into $k \times k$ circulant $p \times p$ blocks $W_{ab} \in \{\pm 1\}^{p \times p}$. Defining the compressed orbit matrix $M \in \Z^{k \times k}$ by letting $M_{ab} \in 2\Z + 1$ be the row (and column) sum of $W_{ab}$, we have
+\begin{align}
+A A^\top + p B B^\top &= n I_f, & A C^\top + B M^\top &= 0, \label{eq:block-AB}\\
+M^\top M &= n I_k - p B^\top B, & M M^\top &= n I_k - p C C^\top. \label{eq:orbit-eq}
+\end{align}
+Whenever $f < p$ (automatic if $p > \sqrt{n}$), \eqref{eq:block-AB} decouples into
+\begin{equation}\label{eq:subhad}
+A A^\top = A^\top A = f I_f, \qquad B B^\top = C^\top C = k I_f.
+\end{equation}
+In particular, when $f \ge 1$, $A = H_{\mathrm{ff}}$ is a Hadamard matrix of order $f$; moreover $f \le k$, $2 \mid k$ if $f \ge 2$, and $4 \mid k$ (whence $4 \mid f$) if $f \ge 3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+(1) Lift $\langle g \rangle$ to unsigned permutations by Lemma~\ref{lem:lift}. Let $C_1$ be any moving column $r$-cycle and set $u := r^{-1/2} \1_{C_1} \in \R^n$ (unit norm). On each of the $F$ fixed rows $x$ of $g$, the entries of $H$ across $C_1$ are constant in $\{\pm 1\}$, so $(H u)_x = \pm \sqrt{r}$. Hence $r F = \sum_{x \text{ fixed}} (H u)_x^2 \le \|H u\|_2^2 = n \|u\|_2^2 = n$.
+
+(2) When $p > \sqrt{n}$, part~(1) forces $F \le n/p < p$; since $F \equiv n \pmod p$, we must have $F = n \bmod p$ and $k = \lfloor n/p \rfloor$. Lift a Sylow $p$-subgroup $P \le \Aut(H)$ to unsigned permutations by Lemma~\ref{lem:lift}. Since $n < p^2$, every $P$-orbit on rows has size $1$ or $p$. Pick a moving $P$-orbit $\mathcal{O}$ of size $p$ and consider the induced action $\phi : P \to \operatorname{Sym}(\mathcal{O}) \cong S_p$. Because $p$ is the highest power of $p$ dividing $p!$, the $p$-group $\phi(P)$ has order $p$. If $|P| > p$, then $\ker(\phi)$ is a nontrivial $p$-group and hence contains an element $g_0$ of order $p$ fixing all $p$ rows of $\mathcal{O}$, giving $F(g_0) \ge p$, contradicting $p F(g_0) \le n < p^2$. Thus $|P| = p$.
+
+(3) On each moving $p$-orbit, $g$ acts as a $p$-cycle; indexing each orbit cyclically by $\Z_p$ forces every fixed-moving block to be constant along orbits (giving $B \otimes \1_p^\top$ and $C \otimes \1_p$) and every moving-moving $p \times p$ block $W_{ab}$ to be circulant, with constant row and column sum $M_{ab} \equiv p \equiv 1 \pmod 2$. Direct inner products between pairs of fixed rows give $A A^\top + p B B^\top = n I_f$; dotting a fixed row with the sum of all $p$ rows in a moving row orbit $R_a$ gives $p(A C^\top)_{r,a} + p(B M^\top)_{r,a} = 0$, hence $A C^\top + B M^\top = 0$. Applying $H$ to the indicator vector $\1_{C_b}$ of column orbit $C_b$ yields $p B_{r,b}$ on fixed row $r$ and $M_{a,b}$ on every row of $R_a$; therefore
+\[
+p n \delta_{b, b'} = n \langle \1_{C_b}, \1_{C_{b'}} \rangle = \langle H \1_{C_b}, H \1_{C_{b'}} \rangle = p^2 (B^\top B)_{b, b'} + p (M^\top M)_{b, b'},
+\]
+and dividing by $p$ gives $M^\top M = n I_k - p B^\top B$ (and symmetrically $M M^\top = n I_k - p C C^\top$ via $H^\top \1_{R_a}$).
+
+When $f < p$, for any two distinct fixed rows $r \neq s$ we have $|(A A^\top)_{r,s}| \le f < p$ while $p(B B^\top)_{r,s} \in p\Z$, so \eqref{eq:block-AB} forces $(A A^\top)_{r,s} = (B B^\top)_{r,s} = 0$. Diagonal entries are $(A A^\top)_{r,r} = f$ and $(B B^\top)_{r,r} = k$, giving $A A^\top = f I_f$ and $B B^\top = k I_f$ (and symmetrically on columns). Hence $A$ is a Hadamard matrix of order $f$, and $B \in \{\pm 1\}^{f \times k}$ has $f$ pairwise orthogonal rows in $\{\pm 1\}^k$: linear independence gives $f \le k$; for $f \ge 2$, $\langle b_1, b_2 \rangle \equiv k \pmod 2$ forces $2 \mid k$; for $f \ge 3$, normalizing $b_1 = \1_k$ splits coordinates into $k/2$ entries with $b_{2,c} = +1$ and $k/2$ with $b_{2,c} = -1$, on each of which $b_3$ must sum to zero, forcing $4 \mid k$ and hence $4 \mid (n - pk) = f$.
+\end{IEEEproof}
+
+We also use the cyclotomic self-conjugacy parity criterion of Turyn~\cite{Turyn65} and Mann~\cite{Mann65}. For completeness, we include a concise prime-ideal proof covering all primes $\ell$, including $\ell = 2$.
+
+\begin{lemma}[Self-Conjugate Cyclotomic Parity Test]\label{lem:cyc}
+Let $H$ be a Hadamard matrix of order $n$ admitting a signed automorphism $h$ of odd prime order $q$ with $F$ fixed rows/columns and $t := (n - F)/q$ moving $q$-cycles. If there exists a prime $\ell$ (possibly $\ell = 2$) such that $v_\ell(n)$ is odd and $\ell^e \equiv -1 \pmod q$ for some integer $e \ge 1$, then $t$ is even.
+\end{lemma}
+
+\begin{IEEEproof}
+Lift $\langle h \rangle$ to unsigned permutations $(P_h, Q_h)$ by Lemma~\ref{lem:lift}, and let $\zeta := e^{2\pi i / q}$. On each column $q$-cycle $C_b = (c_{b,0}, \dots, c_{b,q-1})$ (ordered so $h(c_{b,r}) = c_{b, r+1 \bmod q}$) and each row $q$-cycle $R_a = (r_{a,0}, \dots, r_{a,q-1})$, define orthonormal Fourier eigenvectors
+\[
+u_b := \frac{1}{\sqrt{q}} \sum_{r=0}^{q-1} \zeta^{-r} e_{c_{b,r}}, \qquad v_a := \frac{1}{\sqrt{q}} \sum_{s=0}^{q-1} \zeta^{-s} e_{r_{a,s}} \qquad (1 \le a, b \le t).
+\]
+Then $Q_h u_b = \zeta u_b$ and $P_h v_a = \zeta v_a$. Because $P_h H = H Q_h$, $H$ maps $\operatorname{span}_\C\{u_b\}$ into $\operatorname{span}_\C\{v_a\}$ with matrix entries $T_{ab} := \langle v_a, H u_b \rangle = q^{-1} \sum_{s,r=0}^{q-1} \zeta^{s-r} (W_{ab})_{s,r}$. Because each $q \times q$ moving block $W_{ab}$ is circulant, $(W_{ab})_{s,r} = w_{ab}((r - s) \bmod q)$ depends only on $d := (r - s) \bmod q$, cancelling the factor $1/q$ and giving $T_{ab} = \sum_{d=0}^{q-1} w_{ab}(d) \zeta^{-d} \in \Z[\zeta]$. Since $H/\sqrt{n}$ is unitary, $T^* T = n I_t$, so $D := \det(T) \in \Z[\zeta]$ obeys $D \overline{D} = n^t$.
+
+The hypothesis $\ell^e \equiv -1 \pmod q$ forces $\ell \neq q$, so $\ell$ is unramified in the cyclotomic ring of integers $\Z[\zeta]$. For any prime ideal $\mathfrak{p}$ of $\Z[\zeta]$ lying over $\ell$, the Frobenius automorphism $\sigma_\ell : \zeta \mapsto \zeta^\ell$ satisfies $\sigma_\ell(\mathfrak{p}) = \mathfrak{p}$, and hence complex conjugation $\tau = \sigma_\ell^e : \zeta \mapsto \zeta^{-1}$ also fixes $\mathfrak{p}$ ($\overline{\mathfrak{p}} = \mathfrak{p}$). Taking $\mathfrak{p}$-adic valuations of $D \overline{D} = n^t$ yields $2 v_{\mathfrak{p}}(D) = v_{\mathfrak{p}}(D) + v_{\overline{\mathfrak{p}}}(D) = v_{\mathfrak{p}}(n^t) = t \cdot v_\ell(n)$ because $v_{\mathfrak{p}}(\ell) = 1$. Since $v_\ell(n)$ is odd, $t$ must be even.
+\end{IEEEproof}
+
+\section{Rational Hasse--Witt Dichotomy and the \texorpdfstring{$f = 1$}{f = 1} Reciprocity Obstruction}\label{sec:hasse}
+
+For any nonsingular diagonal quadratic form $U \cong \langle a_1, \dots, a_d \rangle$ over $\Q$ and any place $v \in \{\infty, 2, 3, 5, \dots\}$ of $\Q$, let $(a, b)_v \in \{\pm 1\}$ denote the Hilbert norm-residue symbol and let
+\[
+s_v(U) := \prod_{1 \le r < s \le d} (a_r, a_s)_v
+\]
+denote the Hasse--Witt invariant of $U$ at $v$~\cite{Lam05}. We recall two standard identities for nonsingular forms $U_1, U_2$ and $c \in \Q^\times$~\cite[Ch.~V]{Lam05}:
+\begin{align}
+s_v(U_1 \oplus U_2) &= s_v(U_1)\, s_v(U_2)\, (\det U_1, \det U_2)_v, \label{eq:hw-sum}\\
+s_v(c U) &= s_v(U)\, (c, \det U)_v^{\dim U - 1}\, (c, -1)_v^{\binom{\dim U}{2}}, \label{eq:hw-scale}
+\end{align}
+where $(a, a)_v = (a, -1)_v$ and $(2, -1)_v = +1$ at every place $v$ (since $2 x^2 - y^2 = z^2$ is solved by $(1, 1, 1)$).
+
+\begin{theorem}[Hasse--Minkowski Dichotomy for Prime-Order Orbit Matrices]\label{thm:hasse}
+Let $H$ be a Hadamard matrix of order $n \equiv 0 \pmod 4$ admitting an unsigned automorphism $g$ of odd prime order $p$ with $f < p$ fixed rows/columns ($n = pk + f$), and let $Q := M^\top M = n I_k - p B^\top B$ be the Gram matrix of the compressed orbit matrix $M \in \Z^{k \times k}$.
+\begin{enumerate}
+\item \emph{(Triviality for $f \neq 1$)} If $f = 0$, $f = 2$, or $4 \mid f$, then $Q$ is congruent to $I_k$ over $\Q$, and $s_v(Q) = +1$ at every place $v$ of $\Q$.
+\item \emph{(Exact quadratic-reciprocity obstruction for $f = 1$)} If $f = 1$ (valid for every odd prime $p \mid (n - 1)$ with $F(g) = 1$, without assuming $p > \sqrt{n}$), then at every prime $\ell$ (including $\ell = 2$),
+\begin{equation}\label{eq:hw-legendre}
+s_\ell(Q) = \leg{\ell}{p}^{v_\ell(n)},
+\end{equation}
+where $\leg{2}{p} := (-1)^{(p^2 - 1)/8}$. Consequently, a necessary condition for $H$ to admit a signed automorphism of odd prime order $p$ with $F = 1$ fixed point is that
+\begin{equation}\label{eq:legendre-cond}
+\leg{\ell}{p} = +1 \qquad \text{for every prime } \ell \text{ (including } \ell = 2\text{) with } v_\ell(n) \text{ odd.}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+If $f = 0$, then $Q = n I_k$ with $4 \mid k$ (since $4 \mid n = pk$ and $p$ is odd). Thus $\det(Q) = n^k \in (\Q^\times)^2$ and $s_v(Q) = (n, -1)_v^{\binom{k}{2}} = +1$ at every place $v$ because $\binom{k}{2} = k(k-1)/2$ is even; since $Q$ is positive definite, $Q \cong I_k$ over $\Q$ by the Hasse--Minkowski theorem~\cite{Lam05}.
+
+Assume henceforth that $1 \le f < p$. By Proposition~\ref{prop:orbit}(3), $f \in \{1, 2\}$ or $4 \mid f$, and $B \in \{\pm 1\}^{f \times k}$ satisfies $B B^\top = k I_f$. Set $V_1 := \rowspan_\Q(B) \subset \Q^k$ (dimension $f$) and $V_2 := V_1^\perp \subset \Q^k$ (dimension $m := k - f$). The $f$ rows of $B$ form an orthogonal basis of $V_1$ of squared norm $k$, and on every row $b_r$ of $B$ we have $B^\top B b_r = k b_r$, hence $Q b_r = (n - pk) b_r = f b_r$, while $Q|_{V_2} = n I_k|_{V_2}$. Writing $U := I_k|_{V_2}$, we obtain the orthogonal decompositions over $\Q$:
+\begin{equation}\label{eq:decomp}
+I_k \cong k I_f \oplus U, \qquad Q = M^\top M \cong f k I_f \oplus n U.
+\end{equation}
+In particular, $\det(U) \equiv k^f \pmod{(\Q^\times)^2}$ and $\det(Q) \equiv f^f k^{2f} n^m \equiv f^f n^m \pmod{(\Q^\times)^2}$.
+
+\emph{Proof of (1):}
+\begin{itemize}
+\item \emph{Case $f = 2$:} Since $4 \mid n = pk + 2$ and $p$ is odd, $k \equiv 2 \pmod 4$, so $m = k - 2 \equiv 0 \pmod 4$. Here $\det(k I_2) = k^2 \equiv 1$, $\det(2k I_2) = 4k^2 \equiv 1$, and $\det(U) \equiv 1$ modulo $(\Q^\times)^2$. Applying~\eqref{eq:hw-sum} to $I_k \cong k I_2 \oplus U$ gives $1 = s_v(I_k) = (k, k)_v s_v(U) = (k, -1)_v s_v(U)$, so $s_v(U) = (k, -1)_v$. Since $4 \mid m$, $\binom{m}{2}$ is even, so~\eqref{eq:hw-scale} yields $s_v(n U) = s_v(U) = (k, -1)_v$. Moreover $s_v(2k I_2) = (2k, -1)_v = (2, -1)_v (k, -1)_v = (k, -1)_v$. By~\eqref{eq:hw-sum}, $s_v(Q) = (k, -1)_v^2 = +1$ for every place $v$.
+\item \emph{Case $4 \mid f$:} By Proposition~\ref{prop:orbit}(3), $4 \mid k$ and hence $4 \mid m = k - f$. Both $\binom{f}{2}$ and $\binom{m}{2}$ are even, and $\det(k I_f)$, $\det(fk I_f)$, and $\det(U)$ are all rational squares. Thus $s_v(k I_f) = s_v(fk I_f) = +1$, $s_v(U) = s_v(I_k) = +1$, and $s_v(n U) = s_v(U) = +1$, giving $s_v(Q) = +1$ for every place $v$.
+\end{itemize}
+In both cases $Q$ is positive definite of square determinant with $s_v(Q) = +1$ everywhere, so $Q \cong I_k$ over $\Q$.
+
+\emph{Proof of (2):} When $f = 1$, $n = pk + 1$ with $4 \mid n$ forces $k$ to be odd and $m = k - 1$ to be even, with $\binom{m}{2} = (k-1)(k-2)/2 \equiv (k-1)/2 \pmod 2$ and $\det(U) \equiv k \pmod{(\Q^\times)^2}$. From $1 = s_v(I_k) = s_v(\langle k \rangle \oplus U) = s_v(U)(k, k)_v$ we get $s_v(U) = (k, -1)_v$. By~\eqref{eq:hw-scale} (since $m - 1$ is odd),
+\[
+s_v(n U) = (k, -1)_v\, (n, k)_v\, (n, -1)_v^{(k-1)/2}.
+\]
+Combining with $\langle k \rangle$ in $Q \cong \langle k \rangle \oplus n U$ via~\eqref{eq:hw-sum} multiplies by $(\det\langle k \rangle, \det(n U))_v = (k, n^{k-1} k)_v = (k, k)_v = (k, -1)_v$, which cancels $(k, -1)_v$ identically and yields, for every place $v$,
+\begin{equation}\label{eq:sv-f1}
+s_v(Q) = (n, k)_v\, (n, -1)_v^{(k-1)/2} = \big(n,\; (-1)^{(k-1)/2} k\big)_v.
+\end{equation}
+Set $u := (-1)^{(k-1)/2} k$. We evaluate $s_\ell(Q) = (n, u)_\ell$ at every prime $\ell$:
+\begin{itemize}
+\item \emph{Odd prime $\ell \nmid n$:} If $\ell \nmid k$, then both $n$ and $u$ are $\ell$-adic units, so $(n, u)_\ell = +1$. If $\ell \mid k$, then $n = pk + 1 \equiv 1 \pmod \ell$ is an $\ell$-adic square by Hensel's lemma, so $(n, u)_\ell = +1$. Thus $s_\ell(Q) = +1 = \leg{\ell}{p}^{0}$.
+\item \emph{Odd prime $\ell \mid n$:} Since $n = pk + 1$, $\ell \nmid p$ and $\ell \nmid k$, so $u$ is an $\ell$-adic unit and $(n, u)_\ell = \leg{u}{\ell}^{v_\ell(n)}$. Because $4 \mid n$, $pk = n - 1 \equiv -1 \pmod 4$, so $(k-1)/2 + (p-1)/2 \equiv 1 \pmod 2$ and hence $(-1)^{(k-1)/2} = -(-1)^{(p-1)/2}$. Furthermore $pk \equiv -1 \pmod \ell$ gives $k \equiv -p^{-1} \pmod \ell$, so
+\[
+u = (-1)^{(k-1)/2} k \equiv (-1)^{(p-1)/2} p^{-1} \pmod \ell.
+\]
+By quadratic reciprocity,
+\[
+\leg{u}{\ell} = \leg{-1}{\ell}^{(p-1)/2} \leg{p^{-1}}{\ell} = (-1)^{\frac{\ell - 1}{2}\cdot\frac{p - 1}{2}} \leg{p}{\ell} = \leg{\ell}{p},
+\]
+yielding $s_\ell(Q) = \leg{\ell}{p}^{v_\ell(n)}$.
+\item \emph{Prime $\ell = 2$:} Write $n = 2^e m_0$ with $e = v_2(n) \ge 2$ and $m_0$ odd. Observe that $u = (-1)^{(k-1)/2} k \equiv 1 \pmod 4$ for every odd $k$. By the $2$-adic Hilbert symbol formula~\cite[Ch.~V]{Lam05}, $(m_0, u)_2 = (-1)^{\frac{m_0 - 1}{2}\cdot\frac{u - 1}{2}} = +1$ and $(2, u)_2 = (-1)^{(u^2 - 1)/8} = (-1)^{(k^2 - 1)/8}$, so $s_2(Q) = (2, u)_2^e$. If $e$ is even, then $s_2(Q) = +1 = \leg{2}{p}^e$. If $e$ is odd, then $e \ge 3$ (as $4 \mid n$), so $pk = n - 1 \equiv -1 \pmod 8$, whence $k \equiv -p \pmod 8$ and $k^2 \equiv p^2 \pmod{16}$, giving $(2, u)_2 = (-1)^{(p^2 - 1)/8} = \leg{2}{p}$ and $s_2(Q) = \leg{2}{p}^e$. (This agrees with Hilbert's product formula $\prod_v s_v(Q) = +1$, since $s_\infty(Q) = +1$ and $\leg{n}{p} = \leg{1}{p} = +1$.)
+\end{itemize}
+Finally, $Q = M^\top M$ with $M \in \Z^{k \times k}$ nonsingular forces $Q \cong I_k$ over $\Q$, hence $s_\ell(Q) = s_\ell(I_k) = +1$ for every prime $\ell$, proving~\eqref{eq:legendre-cond}.
+\end{IEEEproof}
+
+\begin{remark}[Equivalence to the Hughes--BRC Symmetric-Design Condition]\label{rem:hughes}
+When $f = 1$, normalizing the unique fixed row and column of $H$ to $+1$ identifies the $(n-1) \times (n-1)$ core with the $\pm 1$ incidence matrix of a symmetric $2$-$(n-1, n/2 - 1, n/4 - 1)$ Hadamard design $\mathcal{D}$ of order $m_D = n/4$ admitting a fixed-point-free automorphism of prime order $p \mid (n - 1)$. Its $k \times k$ zero-one orbit matrix $C$ satisfies $C^\top C = m_D I_k + p(m_D - 1) J_k$, which acts as $(n/2 - 1)^2$ on $\Q\1_k$ and as $(n/4) I_k$ on $\1_k^\perp$---rationally congruent to $Q = n I_k - p J_k$. Theorem~\ref{thm:hasse}(2) is therefore the exact closed-form resolution (including $\ell = 2$) of the Chowla--Ryser and Hughes local-global ternary condition $x^2 = m_D y^2 + (-1)^{(k-1)/2} p(m_D - 1) z^2$~\cite{ChowlaRyser50,Hughes57} specialized to Hadamard matrices, while Theorem~\ref{thm:hasse}(1) shows that no analogous quadratic-form obstruction arises from $M^\top M$ for any other $f < p$.
+\end{remark}
+
+\begin{corollary}[Immediate Exclusions at Frontier and Small-Prime Orders]\label{cor:hm-apps}
+By Theorem~\ref{thm:hasse}(2):
+\begin{enumerate}
+\item No Hadamard matrix of order $2788 = 4 \cdot 17 \cdot 41$ admits a signed automorphism of order $p = 929$ ($k = 3, f = 1$), since $\leg{17}{929} = \leg{41}{929} = -1$.
+\item No Hadamard matrix of order $3156 = 4 \cdot 3 \cdot 263$ admits a signed automorphism of order $p = 631$ ($k = 5, f = 1$), since $\leg{3}{631} = \leg{263}{631} = -1$.
+\item No Hadamard matrix of order $3556 = 4 \cdot 7 \cdot 127$ admits a signed automorphism of order $p = 79$ ($k = 45, f = 1$), since $\leg{7}{79} = \leg{127}{79} = -1$.
+\item No Hadamard matrix of order $3956 = 4 \cdot 23 \cdot 43$ admits a signed automorphism of order $p = 113$ ($k = 35, f = 1$), since $\leg{23}{113} = \leg{43}{113} = -1$.
+\item No Hadamard matrix of order $2676 = 4 \cdot 3 \cdot 223$ admits an order-$5$ signed automorphism with $F = 1$ fixed point ($k = 535$), since $\leg{3}{5} = -1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+In items~(1)--(4), $p > \sqrt{n}$ and $n \equiv 1 \pmod p$ force $F = 1$ by Proposition~\ref{prop:orbit}(2), and in item~(5), $F = 1$ is assumed directly. In each case the listed prime $\ell$ divides $n$ with $v_\ell(n) = 1$, and direct quadratic-reciprocity evaluation confirms $\leg{\ell}{p} = -1$: e.g., $\leg{17}{929} = \leg{929}{17} = \leg{11}{17} = -1$, $\leg{3}{631} = -\leg{631}{3} = -\leg{1}{3} = -1$, $\leg{7}{79} = -\leg{79}{7} = -\leg{2}{7} = -1$, $\leg{23}{113} = \leg{113}{23} = \leg{21}{23} = \leg{-2}{23} = -1$, and $\leg{3}{5} = -1$. Theorem~\ref{thm:hasse}(2) rules out all five cases.
+\end{IEEEproof}
+
+\section{Normalizer Structure, Sub-Hadamard Elimination, and Fixed-Row Pigeonhole Obstructions}\label{sec:normalizer}
+
+We next analyze odd prime divisors $q \neq p$ of the normalizer $N_{\Aut(H)}(P)$ of a Sylow $p$-subgroup $P = \langle g \rangle$ when $p > \sqrt{n}$. First, we summarize the baseline normalizer trichotomy and the affine block-sum Diophantine test.
+
+\begin{proposition}[Normalizer Trichotomy and Affine Diophantine Test]\label{prop:norm-base}
+Let $H$ be a Hadamard matrix of order $n \equiv 0 \pmod 4$, let $P = \langle g \rangle \le \Aut(H)$ have prime order $p > \sqrt{n}$ ($n = pk + f$), and let $q \neq p$ be an odd prime dividing $|N_{\Aut(H)}(P)|$. Let $h \in N_{\Aut(H)}(P)$ have order $q$ (by Cauchy's theorem), and lift the odd-order subgroup $\langle g, h \rangle$ to unsigned permutations by Lemma~\ref{lem:lift}. Then:
+\begin{enumerate}
+\item Necessarily $3 \le q < p$.
+\item If $q > k$, then $h$ does not centralize $P$ (so $q \mid (p - 1)$), $h$ preserves every moving $p$-orbit of $P$ and fixes every $P$-fixed point, and $n - p f$ must be expressible as a sum of $k$ squares of odd integers $s \in [1, p]$ satisfying $s \equiv \pm 1 \pmod{2q}$:
+\begin{equation}\label{eq:affine-sos}
+\sum_{a=1}^k s_a^2 = n - p f, \qquad s_a \in \{1, 3, \dots, p\},\quad s_a \equiv \pm 1 \pmod{2q}.
+\end{equation}
+\item If $q \nmid (p - 1)$, then $h$ centralizes $P$ ($h \in C_{\Aut(H)}(P)$), with fixed-point count $F(h) = p i + j$ where $0 \le i \le k$, $i \equiv k \pmod q$, $0 \le j \le f$, $j \equiv f \pmod q$, $q F(h) \le n$, and $t = (n - F(h))/q$ subject to Lemma~\ref{lem:cyc}.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+(1) Since $p > \sqrt{n}$, we have $k = \lfloor n/p \rfloor < p$ and $f \le k < p$ by Proposition~\ref{prop:orbit}(3). If $q > p$, then $q \nmid (p - 1)$ so $h$ centralizes $P$. Because $q > k \ge f$, $h$ fixes every moving $p$-orbit setwise and every $P$-fixed point; by the proof of Lemma~\ref{lem:lift}(3), a commuting element of order $q \neq p$ acts trivially on every preserved $p$-orbit, forcing $h = 1$, a contradiction. Thus $3 \le q < p$.
+
+(2) Suppose $q > k$. Since $f \le k < q$, the same argument shows $h$ cannot centralize $P$, so $h g h^{-1} = g^a$ with $a \in \F_p^\times$ of order $q \mid (p - 1)$. Moreover $h$ preserves each of the $k$ moving $p$-orbits and fixes each of the $f$ fixed points of $P$. On each moving row or column $p$-orbit (identified with $\F_p$ so $g(x) = x + 1$), $h$ acts as an affine map $x \mapsto a x + c$ with unique fixed point $c(1 - a)^{-1}$; shifting each orbit's origin to its unique $h$-fixed point gives $h(x) = a x$ on every moving $p$-orbit. Every moving $p \times p$ block $W_{ab}$ is circulant ($(W_{ab})_{x,y} = w_{ab}(y - x)$) and $h$-invariant ($w_{ab}(a t) = w_{ab}(t)$ for all $t \in \F_p$). Since $\F_p \setminus \{0\}$ splits into $(p - 1)/q$ orbits of size $q$ under multiplication by $a$ and $(p - 1)/q$ is even (both $p, q$ are odd), the block sum $M_{ab} = w_{ab}(0) + q \sum_{\text{orbits}} (\pm 1)$ obeys $M_{ab} \equiv \pm 1 \pmod{2q}$. Taking any diagonal entry of $M^\top M = n I_k - p B^\top B$ in~\eqref{eq:orbit-eq} gives $\sum_{a=1}^k M_{ab}^2 = n - p \sum_{r=1}^f B_{rb}^2 = n - pf$, proving~\eqref{eq:affine-sos} with $s_a = |M_{ab}|$.
+
+(3) Since $\Aut(P) \cong \Z_{p-1}$, $q \nmid (p - 1)$ forces $h \in C_{\Aut(H)}(P)$. By Lemma~\ref{lem:lift}(3), $F(h) = p i + j$ where $h$ partitions the $k - i$ moved $p$-orbits and $f - j$ moved $P$-fixed points into $q$-cycles, so $i \equiv k \pmod q$ and $j \equiv f \pmod q$. The bounds $q F(h) \le n$ and cyclotomic parity follow from Proposition~\ref{prop:orbit}(1) and Lemma~\ref{lem:cyc}.
+\end{IEEEproof}
+
+Our second main theorem extracts two stronger obstructions for centralizing normalizer primes $q$ by analyzing the induced action of $h$ on the fixed-fixed sub-Hadamard block $H_{\mathrm{ff}}$ and on the doubly fixed rows of $B$.
+
+\begin{theorem}[Sub-Hadamard Elimination and Two-Level Fixed-Row Pigeonhole]\label{thm:normalizer}
+Let $H$ be a Hadamard matrix of order $n \equiv 0 \pmod 4$, let $P = \langle g \rangle \le \Aut(H)$ have prime order $p > \sqrt{n}$ ($n = pk + f$), and let $h \in C_{\Aut(H)}(P)$ have odd prime order $q \neq p$. Lift $\langle g, h \rangle$ to unsigned permutations by Lemma~\ref{lem:lift}, let $i$ be the number of $h$-fixed moving $p$-orbits, let $m_q := (k - i)/q$ be the number of $q$-cycles of moving $p$-orbits, and let $j$ be the number of points fixed by both $g$ and $h$. Then:
+\begin{enumerate}
+\item \emph{(Sub-Hadamard constraints on $H_{\mathrm{ff}}$)} If $f \ge 1$, the restriction $h|_{H_{\mathrm{ff}}}$ is an unsigned automorphism of the order-$f$ Hadamard matrix $H_{\mathrm{ff}} = A$ with $j$ fixed rows and columns. Whenever $j < f$, necessarily $4 \mid f$ ($f \ge 4$) and $h|_{H_{\mathrm{ff}}}$ has order $q$, and therefore:
+\begin{enumerate}
+\item $q j \le f$;
+\item $(f - j)/q$ is even whenever there exists a prime $\ell_f$ (including $\ell_f = 2$) with $v_{\ell_f}(f)$ odd and $\ell_f^e \equiv -1 \pmod q$ for some $e \ge 1$;
+\item if $j = 1$ and $f \ge 4$, then $\leg{\ell_f}{q} = +1$ for every prime $\ell_f$ (including $\ell_f = 2$) with $v_{\ell_f}(f)$ odd.
+\end{enumerate}
+\item \emph{(Two-level fixed-row pigeonhole on $B$)} Suppose $j \ge 2$.
+\begin{enumerate}
+\item If $i = 0$, then $j \le m_q$, with $2 \mid m_q$, and $4 \mid m_q$ if $j \ge 3$.
+\item If $1 \le i < q$, then $j \le \min(m_q, i)$, with $2 \mid \gcd(m_q, i)$, and $4 \mid \gcd(m_q, i)$ if $j \ge 3$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+(1) Since $h$ commutes with $g$, $h$ preserves the $f$ fixed rows and $f$ fixed columns of $g$. For $f \ge 1$, $h$ therefore restricts to an unsigned automorphism of the $f \times f$ Hadamard matrix $A = H_{\mathrm{ff}}$ (Proposition~\ref{prop:orbit}(3)) fixing exactly $j$ rows and $j$ columns (Lemma~\ref{lem:lift}(3)). Since $h^q = 1$, $h|_{H_{\mathrm{ff}}}$ has order $1$ (iff $j = f$) or prime order $q$ (iff $j < f$). When $j < f$, $h|_{H_{\mathrm{ff}}}$ moves at least one $q$-cycle, so $f \ge q \ge 3$ and hence $4 \mid f$ ($f \ge 4$) by Proposition~\ref{prop:orbit}(3); conditions (a), (b), and (c) then follow immediately by applying Proposition~\ref{prop:orbit}(1), Lemma~\ref{lem:cyc}, and Theorem~\ref{thm:hasse}(2) directly to the order-$f$ Hadamard matrix $H_{\mathrm{ff}}$ and its order-$q$ automorphism $h|_{H_{\mathrm{ff}}}$.
+
+(2) Consider the $j \times k$ submatrix $B_{\mathrm{fix}}$ of $B \in \{\pm 1\}^{f \times k}$ consisting of the $j$ rows fixed by both $g$ and $h$. By Proposition~\ref{prop:orbit}(3), $B B^\top = k I_f$, so the $j$ rows of $B_{\mathrm{fix}}$ are pairwise orthogonal in $\{\pm 1\}^k$. Ordering the $k$ column $p$-orbits into the $m_q$ $q$-cycles of $h$ followed by the $i$ fixed $p$-orbits, the invariance of each row $r \in \{1, \dots, j\}$ of $B_{\mathrm{fix}}$ under $h$ forces row $r$ to be constant on each $q$-cycle of column $p$-orbits. Thus row $r$ takes the form
+\[
+b_r = (a_r \otimes \1_q,\; c_r), \qquad a_r \in \{\pm 1\}^{m_q},\quad c_r \in \{\pm 1\}^i.
+\]
+For every pair $1 \le r < s \le j$, orthogonality $\langle b_r, b_s \rangle = 0$ reads
+\begin{equation}\label{eq:two-level}
+q \langle a_r, a_s \rangle + \langle c_r, c_s \rangle = 0.
+\end{equation}
+Note that $m_q \ge 1$ in both cases: $m_q = i = 0$ is impossible because $k \ge 1$, while $m_q = 0$ with $1 \le i < q$ would give $k = i < q$, contradicting $h \in C_{\Aut(H)}(P)$ by Proposition~\ref{prop:norm-base}(2). If $i = 0$, the second term is absent, so $\langle a_r, a_s \rangle = 0$ for all $r \neq s$; the $j$ nonzero vectors $\{a_r\} \subset \{\pm 1\}^{m_q}$ are pairwise orthogonal, forcing $j \le m_q$, $2 \mid m_q$ (for $j \ge 2$), and $4 \mid m_q$ (for $j \ge 3$) by the standard sign-orthogonality divisibility argument used in Proposition~\ref{prop:orbit}(3). If $1 \le i < q$, then $|\langle c_r, c_s \rangle| \le i < q$ while $q \langle a_r, a_s \rangle \in q\Z$, so~\eqref{eq:two-level} forces \emph{both} $\langle a_r, a_s \rangle = 0$ and $\langle c_r, c_s \rangle = 0$ simultaneously for all $r \neq s$. Hence $\{a_r\}_{r=1}^j \subset \{\pm 1\}^{m_q}$ and $\{c_r\}_{r=1}^j \subset \{\pm 1\}^i$ are each sets of $j$ pairwise orthogonal nonzero $\{\pm 1\}$-vectors, giving $j \le \min(m_q, i)$, $2 \mid \gcd(m_q, i)$, and $4 \mid \gcd(m_q, i)$ whenever $j \ge 3$.
+\end{IEEEproof}
+
+\section{Frontier Census and Case Study at Order \texorpdfstring{$2676$}{2676}}\label{sec:frontier}
+
+We apply Theorems~\ref{thm:hasse} and~\ref{thm:normalizer} across the $22$ frontier Hadamard orders in $2396 \le n \le 3956$ listed in~\cite[Table~5]{EganKotsireasLondonOCathain26} (namely $2396$, $2572$, $2676$, $2788$, $2868$, $2908$, $2948$, $3028$, $3156$, $3268$, $3316$, $3348$, $3428$, $3436$, $3556$, $3628$, $3668$, $3708$, $3796$, $3868$, $3908$, and $3956$; while orders $2396$ and $2572$ have been addressed in subsequent releases, we retain all $22$ orders for direct comparability with~\cite{EganKotsireasLondonOCathain26}).
+
+\subsection{Certified 22-Order Frontier Census}\label{sec:census}
+
+\begin{proposition}[22-Order Frontier Automorphism Census, Exact Integer Arithmetic]\label{prop:census}
+Across the $22$ frontier orders $n \in [2396, 3956]$ listed in Appendix~\ref{app:census}, exact integer enumeration of all pairs $(n, p)$ with prime $p > \sqrt{n}$ satisfying Proposition~\ref{prop:orbit}(3) and all odd primes $q \in [3, p-1]$ yields:
+\begin{enumerate}
+\item Exactly $110$ prime-order pairs $(n, p)$ pass Proposition~\ref{prop:orbit}(3). Theorem~\ref{thm:hasse}(2) eliminates $4$ of these outright: $(2788, 929)$, $(3156, 631)$, $(3556, 79)$, and $(3956, 113)$.
+\item Across the $106$ surviving pairs $(n, p)$, Proposition~\ref{prop:norm-base} leaves $340$ admissible pairs $(p, q)$ of normalizer primes $q \neq p$. Applying Theorem~\ref{thm:normalizer} reduces this to $257$ pairs, eliminating $83$ normalizer primes $q$ ($24.4\%$): specifically, $55$ are eliminated by Theorem~\ref{thm:normalizer}(2) alone, $22$ independently by both parts of Theorem~\ref{thm:normalizer}, and $6$ solely by the \emph{simultaneous intersection} of parts~(1) and~(2) of Theorem~\ref{thm:normalizer} (where distinct $(i, j)$ candidates survive each part individually, but no single pair $(i, j)$ satisfies both).
+\end{enumerate}
+\end{proposition}
+
+The six synergistic eliminations highlight the coupling between the sub-Hadamard and fixed-row constraints. For example, at $n = 3316$, $p = 59$, $k = 56$, $f = 12$, and $q = 7$, Proposition~\ref{prop:norm-base}(3) leaves $(i, j) \in \{(0, 12), (7, 5)\}$. Here $(0, 12)$ acts trivially on $H_{12}$ ($j = f$) and passes Theorem~\ref{thm:normalizer}(1) but fails part~(2) since $j = 12 > m_7 = 8$; conversely, $(7, 5)$ has $i = 7 = q$ and passes part~(2) but fails part~(1)(a) since $7 \cdot 5 = 35 > 12$. Thus neither part alone excludes $q = 7$, yet together they eliminate it completely. Moreover, at $(n, p, q) = (3956, 89, 3)$, Theorem~\ref{thm:normalizer}(1)(c) fires recursively on $H_{40}$ (alongside part~(1)(b)), ruling out $(i, j) = (5, 1)$ and $(11, 1)$ because $40 = 2^3 \cdot 5$ and $\leg{2}{3} = \leg{5}{3} = -1$. Complete per-order counts and all six synergistic eliminations appear in Appendix~\ref{app:census}.
+
+\subsection{Tightened Normalizer Table and Compressed Orbits at Order \texorpdfstring{$2676$}{2676}}\label{sec:n2676}
+
+At $n = 2676 = 12 \cdot 223$, exactly five primes $p > \sqrt{2676} \approx 51.73$ pass Proposition~\ref{prop:orbit}(3): $p \in \{83, 107, 167, 191, 223\}$. Table~\ref{tab:n2676} records the baseline Proposition~\ref{prop:norm-base} normalizer primes alongside the sharpened constraints from Theorem~\ref{thm:normalizer}. Notably:
+\begin{itemize}
+\item For $p = 83$ ($k = 32, f = 20$), every $q \mid 82$ with $q > 32$ ($q = 41$) fails~\eqref{eq:affine-sos} (target $n - pf = 1016$, while $1^2$ and $81^2 = 6561 > 1016$ cannot sum to $1016$ in $32$ terms). For $q = 7 \nmid 82$ (centralizing, $3^3 \equiv -1 \pmod 7$ forcing even $(2676 - F)/7$), Proposition~\ref{prop:norm-base}(3) leaves two candidates $(i, j) \in \{(4, 6), (4, 20)\}$ ($m_7 = 4$): $(4, 6)$ violates both Theorem~\ref{thm:normalizer}(1)(a) ($7 \cdot 6 > 20$) and Theorem~\ref{thm:normalizer}(2)(b) ($6 > \min(4, 4)$), while $(4, 20)$ acts trivially on $H_{20}$ ($j = f$) but violates Theorem~\ref{thm:normalizer}(2)(b) ($20 > 4$). Thus $q = 7$ is eliminated. For $q = 5$, baseline candidates $(2, 0), (2, 10), (2, 20)$ ($m_5 = 6$) collapse to the unique signature $(i, j) = (2, 0)$, as $j \le \min(6, 2) = 2$ rules out $j \in \{10, 20\}$.
+\item For $p = 167$ ($k = 16, f = 4$), $q = 83$ fails~\eqref{eq:affine-sos} (target $2008$). For $q = 7 \nmid 166$, the sole baseline candidate $(i, j) = (2, 4)$ ($m_7 = 2$) is trivial on $H_4$ but eliminated by Theorem~\ref{thm:normalizer}(2)(b) ($j = 4 > \min(2, 2)$), leaving $q = 3$ as the sole possible odd normalizer prime.
+\item For $p = 191$ ($k = 14, f = 2$), $q = 19$ fails~\eqref{eq:affine-sos} (target $2294$: allowed odd magnitudes $\equiv \pm 1 \pmod{38}$ are $1, 37, 39, 75, \dots$, and $2 \cdot 37^2 = 2738 > 2294$ while $39^2 + 13 \cdot 1^2 = 1534 < 2294$ and $75^2 = 5625 > 2294$). Centralizer signatures are forced uniquely to $(i, j) = (2, 2)$ for $q = 3$ and $(0, 2)$ for $q = 7$.
+\item For $p = 223$ ($k = 12, f = 0$), $q = 37$ fails~\eqref{eq:affine-sos} (target $2676$: allowed odd magnitudes $\equiv \pm 1 \pmod{74}$ have $73^2 = 5329 > 2676$, leaving only $12 \cdot 1^2 = 12$). For $q = 11 \nmid 222$, the unique signature $(i, j) = (1, 0)$ forces the $12 \times 12$ odd-integer orbit matrix $M$ ($M^\top M = M M^\top = 2676 I_{12}$) to take the bordered circulant form
+\[
+M = \begin{pmatrix} a & b \1_{11}^\top \\ c \1_{11} & C_{11} \end{pmatrix}, \qquad a, b, c \in 2\Z + 1,
+\]
+where $C_{11}$ is an $11 \times 11$ odd-integer circulant; hence $a^2 + 11 c^2 = a^2 + 11 b^2 = 2676$, whose unique odd positive solution is $(|a|, |b|) = (|a|, |c|) = (49, 5)$.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Admissible Odd Primes $p > \sqrt{2676}$ and Odd Normalizer Primes $q \neq p$ Dividing $|N_{\Aut(H)}(P)|$ at Order $n = 2676$}
+\label{tab:n2676}
+\begin{tabular}{@{}rrrccl@{}}
+\toprule
+$p$ & $k$ & $f$ & Baseline $q$ & Tightened $q$ & Admissible centralizer $(i, j)$ ($q \nmid (p - 1)$) \\
+    &     &     & (Prop.~\ref{prop:norm-base}) & (Thm.~\ref{thm:normalizer}) & \\
+\midrule
+$83$  & $32$ & $20$ & $3, 5, 7$  & $\mathbf{3, 5}$   & $q=3$: $(2,2),(5,2),(5,20),(8,2),(8,20)$ \\
+      &      &      &            &                   & $q=5$: unique $(2,0)$ \\
+$107$ & $25$ & $1$  & $3$        & $3$               & $q=3$: $(1,1),(4,1),(7,1)$ \\
+$167$ & $16$ & $4$  & $3, 7$     & $\mathbf{3}$      & $q=3$: $(1,1),(4,1),(4,4)$ \\
+$191$ & $14$ & $2$  & $3, 5, 7$  & $3, 5, 7$         & $q=3$: unique $(2,2)$; $q=7$: unique $(0,2)$ ($q=5 \mid 190$) \\
+$223$ & $12$ & $0$  & $3, 5, 11$ & $3, 5, 11$        & $q=5$: unique $(2,0)$; $q=11$: unique $(1,0)$, \\
+      &      &      &            &                   & $(|a|,|b|)=(49,5)$ ($q=3 \mid 222$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Order-37 Affine Multiplier Obstruction for Goethals--Seidel Quadruples at Order \texorpdfstring{$2676$}{2676}}\label{sec:gs37}
+
+Because $n = 2676 = 4 \cdot 669$ with $669 = 3 \cdot 223$, the natural Goethals--Seidel construction~\cite{CraigenKharaghani07,EganKotsireasLondonOCathain26} seeks four $\pm 1$ sequences $A_1, A_2, A_3, A_4 : G \to \{\pm 1\}$ on $G := \Z_3 \times \F_{223}$ satisfying the periodic complementary autocorrelation identity
+\begin{equation}\label{eq:paf}
+\sum_{r=1}^4 \PAF_{A_r}(g) := \sum_{r=1}^4 \sum_{x \in G} A_r(x)\, A_r(x + g) = 2676\, \delta_{g, (0,0)} \qquad \forall\, g \in G.
+\end{equation}
+The large divisor $37 \mid (223 - 1)$ makes the unique order-$37$ subgroup $H_{37} \le \F_{223}^\times$ a prime candidate for multiplier compression. While Proposition~\ref{prop:norm-base}(2) already rules out an order-$37$ automorphism normalizing an order-$223$ automorphism of the assembled matrix, the next theorem rules out even \emph{partial} order-$37$ affine invariance inside the four generators themselves.
+
+\begin{theorem}[Order-37 Multiplier Separation on $\Z_3 \times \F_{223}$]\label{thm:gs37}
+Let $A_1, A_2, A_3, A_4 : \Z_3 \times \F_{223} \to \{\pm 1\}$ be any periodic complementary quadruple satisfying~\eqref{eq:paf}, and decompose each $A_r$ into its three length-$223$ fibres $A_{r,t}(x) := A_r(t, x)$ for $t \in \Z_3$ and $x \in \F_{223}$. Then at least three of the twelve fibres fail to be invariant under every affine map $x \mapsto a x + b$ ($a \in \F_{223}^\times$ of order $37$, $b \in \F_{223}$), even allowing independent centers $b$ on distinct fibres. Moreover, if exactly three fibres fail, they must belong to three distinct generators among $A_1, A_2, A_3, A_4$.
+\end{theorem}
+
+\begin{IEEEproof}
+Write $u_r, v_r, w_r \in 2\Z + 1$ for the sums $\sum_{x \in \F_{223}} A_{r,t}(x)$ ($t = 0, 1, 2$) of the three fibres of generator $r \in \{1, 2, 3, 4\}$. Summing~\eqref{eq:paf} over all shifts $g = (0, y)$ ($y \in \F_{223}$) and separately over all shifts $g = (1, y)$ ($y \in \F_{223}$) yields the compressed fibre-sum and cross-sum identities
+\begin{equation}\label{eq:gs-comp}
+\sum_{r=1}^4 (u_r^2 + v_r^2 + w_r^2) = 2676, \qquad \sum_{r=1}^4 (u_r v_r + v_r w_r + w_r u_r) = 0.
+\end{equation}
+Suppose a fibre $f : \F_{223} \to \{\pm 1\}$ is invariant under $x \mapsto a x + b$ with $\ord(a) = 37$. This affine map fixes the unique point $x_0 = b(1 - a)^{-1} \in \F_{223}$ and partitions $\F_{223} \setminus \{x_0\}$ into six orbits of size $37$ (shifted cosets of $H_{37}$). Because six is even, the fibre sum satisfies $s = f(x_0) + 37 \sum_{c=1}^6 (\pm 1) \equiv \pm 1 \pmod{74}$. Since $73^2 = 5329 > 2676$, the first equation of~\eqref{eq:gs-comp} forces $|s| = 1$ for every order-$37$ affine-invariant fibre.
+
+Suppose at most three of the twelve fibres fail order-$37$ affine invariance. Place all failing fibres in three designated slots (padding with invariant fibres of $|s| = 1$ if fewer than three fail) and let $a \ge b \ge c \ge 1$ be the sorted absolute fibre sums of those three slots. The remaining nine fibres are invariant and contribute $9 \cdot 1^2 = 9$ to the first equation of~\eqref{eq:gs-comp}, giving
+\[
+a^2 + b^2 + c^2 = 2676 - 9 = 2667, \qquad a \ge b \ge c \ge 1 \text{ odd.}
+\]
+Exhaustive enumeration over odd integers $1 \le c \le b \le a \le 51$ yields exactly four solutions:
+\begin{equation}\label{eq:triples}
+(a, b, c) \in \bigl\{(41, 31, 5),\; (47, 17, 13),\; (43, 23, 17),\; (41, 25, 19)\bigr\}.
+\end{equation}
+Since $c \ge 5 > 1$ in all four solutions, no slot can be an invariant fibre; hence at least three fibres fail.
+
+Now assume exactly three fibres fail, with absolute sums $(a, b, c)$ from~\eqref{eq:triples}, and every other fibre has $|s| = 1$. Any generator containing three invariant fibres $(\pm 1, \pm 1, \pm 1)$ contributes $3$ or $-1$ (magnitude at most $3$) to the cross-sum in~\eqref{eq:gs-comp}. We exclude the two non-separated placements:
+\begin{itemize}
+\item \emph{Case 1 (two failing fibres share a generator, the third lies in another):} One generator has fibre sums $(\pm x, \pm y, \pm 1)$ with $\{x, y\} \subset \{a, b, c\}$, contributing magnitude at least $xy - x - y = (x - 1)(y - 1) - 1 \ge (b - 1)(c - 1) - 1 = bc - b - c$. Across the four triples~\eqref{eq:triples}, $bc - b - c \in \{119, 191, 351, 431\}$, hence at least $119$. The generator with the third failing fibre $(\pm z, \pm 1, \pm 1)$ ($z \le a \le 47$) contributes magnitude at most $2z + 1 \le 2a + 1$, and the remaining two invariant generators contribute at most $3 + 3 = 6$, for a combined magnitude at most $2a + 7 \le 101 < 119$, contradicting $\sum_{r=1}^4 (u_r v_r + v_r w_r + w_r u_r) = 0$.
+\item \emph{Case 2 (all three failing fibres share one generator):} Writing that generator's fibre sums as $(\epsilon_1 a, \epsilon_2 b, \epsilon_3 c)$ ($\epsilon_i \in \{\pm 1\}$), the signs $\sigma_1 = \epsilon_1 \epsilon_2$, $\sigma_2 = \epsilon_1 \epsilon_3$, $\sigma_3 = \epsilon_2 \epsilon_3$ satisfy $\sigma_1 \sigma_2 \sigma_3 = +1$, so its cross-sum is one of $ab + ac + bc$, $ab - ac - bc$, $-ab + ac - bc$, or $-ab - ac + bc$. Because $ab \ge ac \ge bc > 0$, we have $ab + ac + bc > |ab - ac - bc|$, $|-ab + ac - bc| = ab - ac + bc \ge |ab - ac - bc|$ (as $2ab \ge 2ac$), and $|-ab - ac + bc| = ab + ac - bc \ge |ab - ac - bc|$ (as $2ab \ge 2bc$). Thus the failing generator has cross-sum magnitude at least $|ab - ac - bc|$, which takes the values $911, 33, 133, 229$ across~\eqref{eq:triples}---each exceeding the maximum combined budget $3 + 3 + 3 = 9$ of the three invariant generators, again contradicting~\eqref{eq:gs-comp}.
+\end{itemize}
+Therefore, if exactly three fibres fail, they must lie in three distinct generators.
+\end{IEEEproof}
+
+\begin{remark}[Gauss-Period Power Spectra on $\F_{223}$ and Reproducible Verification]\label{rem:verify}
+For each fixed center $x_0 \in \F_{223}$, the $2 \binom{6}{3} = 40$ sum-$(\pm 1)$ sequences invariant under $H_{37}$ fall into exactly three $223$-point DFT power-spectrum classes on the six nonzero cosets of $H_{37}$: the flat Paley spectrum $(224, 224, 224)$ ($16$ sequences, exact since $|\pm 1 + i\sqrt{223}|^2 = 224$), and (rounded to four decimal places) $(168.7618, 215.8482, 287.3900)$ ($12$ sequences) and $(113.5237, 207.6964, 350.7800)$ ($12$ sequences), each value occurring with multiplicity $2$ and summing to $6 \cdot 224 = 1344$ by Parseval's identity. All finite computations in Corollary~\ref{cor:hm-apps}, Proposition~\ref{prop:census}, Table~\ref{tab:n2676}, Theorem~\ref{thm:gs37}, this spectral classification, and an independent $279$-triple exact check of~\eqref{eq:hw-legendre} for $12 \le n < 600$ are implemented in standalone exact-integer Python verification code archived at the repository URL on page~1 (running in under one second). Formal Lean~4 mechanization of the theorems remains future work.
+\end{remark}
+
+\section{Discussion and Open Questions}\label{sec:discussion}
+
+Theorems~\ref{thm:hasse} and~\ref{thm:normalizer} sharpen the symmetry landscape of frontier Hadamard orders by combining local-global quadratic-form theory with two-level fixed-point orthogonality on the fixed-fixed and fixed-moving blocks. Several concrete limitations and open problems stand out:
+\begin{enumerate}
+\item \emph{Local-to-global barrier at $(n = 2676, p = 223, q = 11)$:} Although the $12 \times 12$ compressed orbit matrix $M$ is tightly forced to $(|a|, |b|) = (49, 5)$ with an $11 \times 11$ odd circulant $C_{11}$ of row sum $\pm 49$ and DFT norm $|\alpha_m|^2 = 2676 = 2^2 \cdot 3 \cdot 223$ in $\Z[\zeta_{11}]$, both $3$ and $223 \equiv 3 \pmod{11}$ have multiplicative order $5$ modulo $11$ and split into conjugate prime-ideal pairs in $\Z[\zeta_{11}]$. Consequently, cyclotomic norm obstructions cannot rule out $C_{11}$; resolving this case requires an explicit integer circulant search.
+\item \emph{Non-centralizing normalizer primes with $q \le k$:} When $q \mid (p - 1)$ and $q \le k$ (such as $(p = 191, q = 5)$ and $(p = 223, q = 3)$ at $n = 2676$), an element $h \in N(P) \setminus C(P)$ may permute $q$-cycles of moving $p$-orbits rather than preserving each $p$-orbit, so~\eqref{eq:affine-sos} need not apply to every block. Developing coupled orbit-matrix obstructions for this non-centralizing regime remains open.
+\item \emph{Lifting compressed solutions at order $2676$:} Theorem~\ref{thm:gs37} rules out full or nearly full order-$37$ multiplier symmetry on $\Z_3 \times \F_{223}$, while the compressed equations~\eqref{eq:gs-comp} still admit separated sign triples such as $(41, 1, -1)$, $(31, 1, -1)$, $(5, 1, -1)$, and $(1, 1, 1)$. Determining whether such separated profiles lift to a full Hadamard matrix of order $2676$---or whether spectral obstructions rule them out---is an immediate target for computational search.
+\end{enumerate}
+
+\appendices
+\section{Complete 22-Order Frontier Automorphism Census}\label{app:census}
+
+Table~\ref{tab:frontier} reports the complete per-order census across the $22$ frontier orders $n \in [2396, 3956]$ from~\cite[Table~5]{EganKotsireasLondonOCathain26} (all satisfy $n \equiv 4 \pmod 8$, so $v_2(n) = 2$ is even). The columns list $n$, the factorization of $m = n/4$, the number $|P_0|$ of primes $p > \sqrt{n}$ passing Proposition~\ref{prop:orbit}(3), the primes eliminated by Theorem~\ref{thm:hasse}(2) (with obstructing odd-exponent primes $\ell$), and---summed over the prime orders $p$ surviving Theorem~\ref{thm:hasse}(2)---the total counts of admissible odd normalizer primes $q$ before ($|Q_{\mathrm{base}}|$, Proposition~\ref{prop:norm-base}) and after ($|Q_{\mathrm{new}}|$, Theorem~\ref{thm:normalizer}), together with the eliminated count $\Delta Q := |Q_{\mathrm{base}}| - |Q_{\mathrm{new}}|$.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Automorphism and Normalizer Pruning Census Across the $22$ Frontier Orders $2396 \le n \le 3956$}
+\label{tab:frontier}
+\begin{tabular}{@{}rllrrrrl@{}}
+\toprule
+$n$ & $m = n/4$ & $|P_0|$ & HM kills & $|Q_{\mathrm{base}}|$ & $|Q_{\mathrm{new}}|$ & $\Delta Q$ & Killed $p$ (obstructing $\ell$) \\
+\midrule
+$2396$ & $599$            & $5$ & $0$ & $11$ & $7$  & $4$ & --- \\
+$2572$ & $643$            & $6$ & $0$ & $16$ & $12$ & $4$ & --- \\
+$2676$ & $3 \cdot 223$    & $5$ & $0$ & $12$ & $10$ & $2$ & --- \\
+$2788$ & $17 \cdot 41$    & $4$ & $1$ & $10$ & $7$  & $3$ & $p = 929$ ($\ell \in \{17, 41\}$) \\
+$2868$ & $3 \cdot 239$    & $8$ & $0$ & $30$ & $23$ & $7$ & --- \\
+$2908$ & $727$            & $4$ & $0$ & $11$ & $8$  & $3$ & --- \\
+$2948$ & $11 \cdot 67$    & $5$ & $0$ & $19$ & $15$ & $4$ & --- \\
+$3028$ & $757$            & $4$ & $0$ & $11$ & $10$ & $1$ & --- \\
+$3156$ & $3 \cdot 263$    & $7$ & $1$ & $18$ & $14$ & $4$ & $p = 631$ ($\ell \in \{3, 263\}$) \\
+$3268$ & $19 \cdot 43$    & $2$ & $0$ & $8$  & $6$  & $2$ & --- \\
+$3316$ & $829$            & $4$ & $0$ & $13$ & $10$ & $3$ & --- \\
+$3348$ & $3^3 \cdot 31$   & $6$ & $0$ & $21$ & $15$ & $6$ & --- \\
+$3428$ & $857$            & $6$ & $0$ & $18$ & $14$ & $4$ & --- \\
+$3436$ & $859$            & $6$ & $0$ & $22$ & $15$ & $7$ & --- \\
+$3556$ & $7 \cdot 127$    & $3$ & $1$ & $5$  & $5$  & $0$ & $p = 79$ ($\ell \in \{7, 127\}$) \\
+$3628$ & $907$            & $4$ & $0$ & $10$ & $8$  & $2$ & --- \\
+$3668$ & $7 \cdot 131$    & $6$ & $0$ & $22$ & $15$ & $7$ & --- \\
+$3708$ & $3^2 \cdot 103$  & $6$ & $0$ & $24$ & $19$ & $5$ & --- \\
+$3796$ & $13 \cdot 73$    & $4$ & $0$ & $17$ & $14$ & $3$ & --- \\
+$3868$ & $967$            & $6$ & $0$ & $17$ & $12$ & $5$ & --- \\
+$3908$ & $977$            & $4$ & $0$ & $12$ & $9$  & $3$ & --- \\
+$3956$ & $23 \cdot 43$    & $5$ & $1$ & $13$ & $9$  & $4$ & $p = 113$ ($\ell \in \{23, 43\}$) \\
+\midrule
+Total  & $22$ orders      & $110$ & $4$ & $340$ & $257$ & $83$ & $4$ large primes ($f = 1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $6$ synergistic interaction eliminations in Proposition~\ref{prop:census}(2)---where neither part~(1) nor part~(2) of Theorem~\ref{thm:normalizer} eliminates $q$ individually, yet no single signature $(i, j)$ satisfies both simultaneously---are the tuples $(n, p, k, f, q)$ given by:
+$(2948, 73, 40, 28, 5)$,
+$(3316, 59, 56, 12, 7)$,
+$(3348, 83, 40, 28, 5)$,
+$(3428, 61, 56, 12, 7)$,
+$(3436, 61, 56, 20, 7)$, and
+$(3908, 97, 40, 28, 5)$.
+In all six cases, the unique baseline candidate passing Theorem~\ref{thm:normalizer}(1) is the trivial sub-Hadamard action $(i, j) = (0, f)$, which fails Theorem~\ref{thm:normalizer}(2)(a) because $f \in \{12, 20, 28\} > m_q = 8$. Conversely, every remaining baseline candidate has $j < f$ and fails Theorem~\ref{thm:normalizer}(1)---by part~(1)(a) ($q j > f$), except $(i, j) = (5, 3)$ when $f = 28$ and $q = 5$, which fails part~(1)(b) since $v_7(28) = 1$, $7^2 \equiv -1 \pmod 5$, and $(28 - 3)/5 = 5$ is odd---while at least one such $j < f$ candidate satisfies Theorem~\ref{thm:normalizer}(2) (specifically $(0, 8)$ and $(5, 3)$ for $f = 28$, $q = 5$; $(7, 5)$ for $f = 12$, $q = 7$; and $(0, 6)$ and $(7, 13)$ for $f = 20$, $q = 7$).
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main results are supported by
+complete analytical proofs and exact integer computational verification and were cross-checked by
+independent AI referee agents; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his
+employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those
+of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

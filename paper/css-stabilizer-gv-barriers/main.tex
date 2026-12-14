@@ -1,0 +1,823 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Coset-Leader Generating Functions and Gilbert-Varshamov Barriers for Concatenated Stabilizer and CSS Quantum Codes},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Quantum error-correcting codes, stabilizer codes, CSS codes, Gilbert-Varshamov bound, coset-leader generating function, MacWilliams identity, concatenated quantum codes, degeneracy}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\RQGV}{R_{\mathrm{QGV}}}
+\newcommand{\RCSS}{R_{\mathrm{CSS\text{-}GV}}}
+\newcommand{\FCSS}{F_{\mathrm{CSS}}}
+\newcommand{\hCSS}{h_{\mathrm{CSS}}}
+\newcommand{\ACSS}{A_{\mathrm{CSS}}}
+\newcommand{\tbin}{t_{\mathrm{bin}}}
+\newcommand{\bbin}{b_{\mathrm{bin}}}
+\newcommand{\zcut}{z_{\mathrm{cut}}}
+\newcommand{\1}{\mathbf{1}}
+
+\title{Coset-Leader Generating Functions and Gilbert--Varshamov Barriers for Concatenated Stabilizer and CSS Quantum Codes}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the results in this draft are supported by
+complete analytical proofs, exact rational verification, and independent AI referee cross-checks,
+and remain awaiting formal Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/css-stabilizer-gv-barriers.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Coset-Leader Bounds and Quantum GV Barriers}{Coset-Leader Bounds and Quantum GV Barriers}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A central open problem in quantum coding theory is whether error degeneracy allows binary stabilizer or Calderbank--Shor--Steane (CSS) codes to surpass the quantum Gilbert--Varshamov (QGV) rate $R_{\mathrm{QGV}}(\delta) = 1 - H_2(\delta) - \delta\log_2 3$ or the CSS Gilbert--Varshamov (CSS-GV) rate $R_{\mathrm{CSS\text{-}GV}}(\delta) = 1 - 2H_2(\delta)$. We develop a coset-leader generating-function framework that bounds the minimum-weight logical Pauli cosets of arbitrary binary stabilizer and CSS codes directly, circumventing the failure of sphere packing under degeneracy. For any binary $[[n, k]]$ stabilizer code, we establish four finite-length lower bounds on its coset-leader generating function $L(z)$: a Pauli Cauchy--Schwarz ratio bound, a full pivot-Fourier bound retaining the exact stabilizer weight enumerator $W_S(t)$, an isotropic MacWilliams perfect-square bound on $W_S(b)$, and finite-length random-isotropic-subspace bounds implied by the Quantum Singleton and Rains shadow converses. Combining the ratio and pivot-Fourier bounds with exact rational certificates yields $k - \log_2 L(z) + n\delta\log_2 z \le n R_{\mathrm{QGV}}(\delta)$ for all $z \in (0, 1]$ and $0 < \delta \le 16/125 = 0.128$. Paired with an exact $\mathrm{Sp}(2m, \mathbb{F}_2)$ second-moment analysis, this proves that concatenating arbitrary sublinear-length inner stabilizer blocks with a uniformly random outer stabilizer beats $R_{\mathrm{QGV}}(\delta)$ with probability $2^{-\Omega(N)}$. For CSS codes, cross-paired Cauchy--Schwarz and full binary pivot-Fourier bounds prove an analogous barrier against $R_{\mathrm{CSS\text{-}GV}}(\delta)$ throughout $0 < \delta \le 1/13$, and exact $\mathrm{GL}(m, \mathbb{F}_2)$ negative correlation yields an exponential concatenation converse for all $X/Z$-symmetric sublinear inner CSS blocks and arbitrary outer splits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Quantum error-correcting codes, stabilizer codes, CSS codes, Gilbert--Varshamov bound, coset-leader generating function, MacWilliams identity, concatenated quantum codes, degeneracy.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{D}{etermining} the optimal asymptotic tradeoff between rate and relative minimum distance for binary qubit quantum error-correcting codes is one of the central unresolved questions in quantum information theory~\cite{KnillLaflamme97,CalderbankRainsShorSloane98}. A quantum code of length $n$ is a subspace $\mathcal{Q} \subseteq (\mathbb{C}^2)^{\otimes n}$ of dimension $K_Q$ with orthogonal projector $\Pi$; by the Knill--Laflamme conditions~\cite{KnillLaflamme97}, $\mathcal{Q}$ has minimum distance $d$ if $\Pi E \Pi = c(E)\Pi$ for every $n$-qubit Pauli operator $E$ of weight strictly less than $d$. Writing $K_Q(n, d)$ for the maximum dimension of an $n$-qubit code of minimum distance at least $d$, the optimal asymptotic rate at relative distance $\delta \in (0, 1/2)$ is
+\begin{equation}\label{eq:rq-def}
+R_Q(\delta) := \limsup_{n \to \infty} \frac{1}{n}\log_2 K_Q\bigl(n, \lfloor \delta n \rfloor\bigr),
+\end{equation}
+with $R_Q^{\mathrm{stab}}(\delta)$ and $R_Q^{\mathrm{CSS}}(\delta)$ denoting the restrictions to binary stabilizer (additive) codes and Calderbank--Shor--Steane (CSS) codes, respectively~\cite{CalderbankShor96,Steane96,CalderbankRainsShorSloane98}.
+
+On the achievability side, random stabilizer codes establish the asymptotic quantum Gilbert--Varshamov (QGV) lower bound~\cite{CalderbankRainsShorSloane98,FengMa04,JinXing11}
+\begin{equation}\label{eq:qgv-def}
+\RQGV(\delta) := 1 - H_2(\delta) - \delta\log_2 3,
+\end{equation}
+where $H_2(x) := -x\log_2 x - (1 - x)\log_2(1 - x)$ is the binary entropy function, which remains strictly positive up to the zero-rate threshold $\delta_{\mathrm{QGV}} \approx 0.18929$. Within the CSS subclass, random nested binary linear codes achieve the CSS Gilbert--Varshamov (CSS-GV) rate~\cite{CalderbankShor96,Steane96}
+\begin{equation}\label{eq:css-gv-def}
+\RCSS(\delta) := 1 - 2 H_2(\delta),
+\end{equation}
+positive up to $\delta_{\mathrm{CSS\text{-}GV}} \approx 0.11003$. Over sufficiently large prime-power local alphabets ($q \ge 7$), algebraic-geometry quantum codes strictly surpass the $q$-ary QGV curve~\cite{AshikhminLitsynTsfasman01,JinXing12}. Over binary qubits ($q = 2$), however, no construction—stabilizer, CSS, concatenated, or non-additive—is known to exceed $\RQGV(\delta)$ at any relative distance $\delta > 0$, nor is any binary CSS family known to exceed $\RCSS(\delta)$.
+
+A distinctive feature of quantum coding theory—absent from classical coding theory—is \emph{error degeneracy}: in a stabilizer code with isotropic Pauli subspace $S \subseteq \F_2^{2n}$ and symplectic dual $D = S^\perp$, distinct Pauli errors belonging to the same coset of $S$ act identically on the code space. Consequently, a quantum code can tolerate far more low-weight errors than predicted by the naive quantum Hamming (sphere-packing) bound~\cite{EkertMacchiavello96,Gottesman96}, which applies strictly to non-degenerate codes. This phenomenon motivates a natural strategy for attempting to beat $\RQGV(\delta)$ (or $\RCSS(\delta)$): pack many low-weight stabilizers into highly degenerate inner blocks so that numerous low-weight Pauli errors merge into identical cosets in $D/S$, and then concatenate with an outer stabilizer or CSS code to suppress the remaining logical errors. Indeed, Ouyang~\cite{Ouyang14} showed that concatenated quantum codes with randomized inner encodings and structured outer codes can \emph{attain} $\RQGV(\delta)$, leaving open whether arbitrarily degenerate inner stabilizer blocks can push concatenated ensembles strictly \emph{above} $\RQGV(\delta)$ or $\RCSS(\delta)$.
+
+\subsection{Prior Art and Quantitative Positioning}\label{sec:prior-art}
+
+General upper bounds on binary quantum codes rely on the Shor--Laflamme MacWilliams identities~\cite{ShorLaflamme97} and Rains's shadow enumerators~\cite{Rains99Shadow} rather than sphere packing:
+\begin{itemize}
+\item The \emph{Quantum Singleton bound}~\cite{KnillLaflamme97,Rains99Nonbinary} states that $\log_2 K_Q \le n - 2d + 2$ for every quantum code of dimension $K_Q > 1$ (in particular, $k \le n - 2d + 2$ for any $[[n, k, d]]$ stabilizer code with $k \ge 1$), giving $R_Q(\delta) \le 1 - 2\delta$ with zero rate at $\delta = 1/2$.
+\item The \emph{Quantum Hamming bound}~\cite{EkertMacchiavello96,Gottesman96} gives $R(\delta) \le 1 - H_2(\delta/2) - (\delta/2)\log_2 3$ (zero-rate at $2\delta_{\mathrm{QGV}} \approx 0.37858$), valid only for non-degenerate codes.
+\item Using quantum shadow enumerators, Rains~\cite{Rains99Shadow} proved that every binary quantum code of length $n$ and dimension $K_Q > 1$ corrects at most $\lfloor (n+1)/6 \rfloor$ errors, so $d \le 2\lfloor(n+1)/6\rfloor + 2$ and the zero-rate threshold $\delta_Q^* := \sup\{\delta : R_Q(\delta) > 0\}$ satisfies $\delta_Q^* \le 1/3$.
+\item Ashikhmin and Litsyn~\cite{AshikhminLitsyn99} and Ashikhmin, Barg, Knill, and Litsyn~\cite{AshikhminBargKnillLitsyn00} developed the linear programming (LP) framework for quantum codes from the Shor--Laflamme identities; extending Mallows--Odlyzko--Sloane shadow LP methods, Rains~\cite{Rains03} (Theorem~5.6, Eq.~(5.45)) established the strongest known general asymptotic zero-rate bound for arbitrary (possibly non-additive and degenerate) binary quantum codes:
+\begin{equation}\label{eq:rains-asymptotic}
+\delta_Q^* \le \frac{3 - \sqrt{3}}{4} \approx 0.31699 < \frac{1}{3}.
+\end{equation}
+\end{itemize}
+Table~\ref{tab:prior-art} positions our results quantitatively alongside these classical benchmarks.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Rate--Distance Bounds and Concatenation Barriers for Binary Qubit Quantum Codes}
+\label{tab:prior-art}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result / Family & Scope & Rate / Distance Statement & Regime \\
+\midrule
+Quantum Singleton~\cite{KnillLaflamme97,Rains99Nonbinary} & All codes & $R \le 1 - 2\delta$ & $\delta \in [0, 1/2]$ \\
+Quantum Hamming~\cite{EkertMacchiavello96,Gottesman96} & Non-degenerate & $R \le 1 - H_2(\delta/2) - (\delta/2)\log_2 3$ & $\delta \le 0.3786$ \\
+Shadow bound~\cite{Rains99Shadow} & All codes & $d \le 2\lfloor(n+1)/6\rfloor + 2$, $\delta_Q^* \le 1/3$ & $\delta \le 1/3$ \\
+Quantum LP / shadow LP~\cite{AshikhminLitsyn99,Rains03} & All codes & $\delta_Q^* \le (3-\sqrt{3})/4 \approx 0.3170$ & $\delta \le 0.3170$ \\
+Random stabilizer QGV~\cite{CalderbankRainsShorSloane98,FengMa04,JinXing11} & Achievability & $R_Q^{\mathrm{stab}}(\delta) \ge \RQGV(\delta)$ & $\delta < \delta_{\mathrm{QGV}}$ \\
+Random CSS-GV~\cite{CalderbankShor96,Steane96} & Achievability & $R_Q^{\mathrm{CSS}}(\delta) \ge \RCSS(\delta)$ & $\delta < \delta_{\mathrm{CSS\text{-}GV}}$ \\
+Concatenated QGV~\cite{Ouyang14} & Achievability & Randomized inner + structured outer & Matches $\RQGV$ \\
+\midrule
+\textbf{Stabilizer barrier} (Thms.~\ref{thm:stab-gf}--\ref{thm:stab-concat-barrier}) & Arb.\ inner + rand.\ outer & $R \le \RQGV(\delta)$ w.p.\ $1 - 2^{-\Omega(N)}$ & $\bm{\delta \le 16/125}$ \\
+\textbf{CSS-GV barrier} (Thms.~\ref{thm:css-gf}--\ref{thm:css-concat-barrier}) & Sym.\ inner + rand.\ outer & $R \le \RCSS(\delta)$ w.p.\ $1 - 2^{-\Omega(N)}$ & $\bm{\delta \le 1/13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four features distinguish our contribution from prior work:
+\begin{enumerate}
+\item \emph{Strongest prior results:} Existing general converses~\cite{AshikhminLitsyn99,Rains99Shadow,AshikhminBargKnillLitsyn00,Rains03} leave a wide gap above $\RQGV(\delta)$ across the entire curve (with $\delta_Q^* \le 0.3170$ vs.\ $\delta_{\mathrm{QGV}} \approx 0.1893$), while concatenation results~\cite{Ouyang14} addressed achievability up to $\RQGV(\delta)$ rather than converses ruling out degeneracy-driven gains above $\RQGV(\delta)$ or $\RCSS(\delta)$.
+\item \emph{Technical barrier:} Under degeneracy, the Pauli weight enumerator $W_D(z)$ of the dual space $D = S^\perp$ overcounts equivalent errors within each coset of $S$. What actually governs the logical distance of an inner stabilizer code $S$—and of any concatenation built on top of it—is the \emph{coset-leader generating function} $L(z) := \sum_{C \in D/S} z^{w(C)}$, where $w(C) := \min_{x \in C} |x|$. Because taking coset minima breaks linearity, the MacWilliams identity does not apply directly to $L(z)$.
+\item \emph{New analytical ingredients:} We bridge the gap between $W_D(z)$ and $L(z)$ through four coupled tools: (i) a Pauli Cauchy--Schwarz / Fourier cancellation inequality yielding $L(z) \ge 2^{k-n}(1+3z)^n W_S(t)/W_S(b)$ (and an exact cross-paired binary analogue for $L_X(z) L_Z(z)$ in CSS codes); (ii) a \emph{full pivot-Fourier bound} eliminating $n-k$ independent pivot bits of $S$ while retaining all $2^{n-k}$ characters of $S$ as the exact factor $W_S(t)$ (plus a double-pivot bonus factor); (iii) an isotropic MacWilliams perfect-square identity on $W_S(b)$ together with a finite-$n$ random-isotropic-subspace lower bound converting any stabilizer rate--distance converse into a lower bound on $L(z)$; and (iv) exact finite rational certifications coupled with $\Sp(2m, \F_2)$ and $\GL(m, \F_2)$ second-moment analyses (featuring strict pairwise negative correlation $q < p^2$ on $\GL(m, \F_2)$ for arbitrary outer CSS splits).
+\item \emph{Sharpness and remaining gaps:} Our exact rational threshold $\delta \le 16/125 = 0.128$ captures over $99.4\%$ of the exact two-bound envelope crossing $\delta_{\mathrm{stab}}^{\mathrm{env}} \approx 0.12865$, and our CSS rational threshold $\delta \le 1/13 \approx 0.07692$ captures over $98.7\%$ of the CSS envelope crossing $\delta_{\mathrm{CSS}}^{\mathrm{env}} \approx 0.07787$. The full CSS pivot-Fourier bound achieves exact equality on trivial single-qubit CSS codes for all $z \in (0, 1]$. We explain candidly in Section~\ref{sec:discussion} why the two-bound envelope plateaus on $(1/9, 0.158)$ (resp.\ $(3 - 2\sqrt{2}, 0.228)$) and delineate the regimes left open (larger $\delta$, asymmetric inner CSS blocks, macroscopic inner blocks, structured outer codes, and non-additive codes).
+\end{enumerate}
+
+\subsection{Summary of Contributions and Organization}\label{sec:contributions}
+
+The remainder of the paper is organized as follows.
+\begin{itemize}
+\item \textbf{Section~\ref{sec:prelim}} sets up the binary symplectic formalism for stabilizer and CSS codes, defines the coset-leader generating functions $L(z)$, $L_X(z)$, and $L_Z(z)$, proves their multiplicativity and exact distance lifting under concatenation, and records the variational forms of $\RQGV(\delta)$ and $\RCSS(\delta)$.
+\item \textbf{Section~\ref{sec:stab-bounds}} proves Theorem~\ref{thm:stab-gf} (all four finite-length stabilizer generating-function bounds) and Corollary~\ref{cor:singleton-rains} (finite-$n$ lower bounds on $L(z)$ from Quantum Singleton and Rains's shadow bound), and benchmarks them on canonical small stabilizer codes (Table~\ref{tab:finite-stab}).
+\item \textbf{Section~\ref{sec:stab-barrier}} proves the sharpened general-stabilizer QGV generating-function barrier for $0 < \delta \le 16/125$ (Theorem~\ref{thm:stab-gf-barrier}), establishes the exact $\Sp(2m, \F_2)$ second-moment bounds (Lemma~\ref{lem:sp-second-moment}), and proves the random outer stabilizer concatenation converse (Theorem~\ref{thm:stab-concat-barrier}).
+\item \textbf{Section~\ref{sec:css-barrier}} establishes the CSS cross-pairing and full binary pivot-Fourier bounds (Theorem~\ref{thm:css-gf} and Table~\ref{tab:finite-css}), proves the CSS-GV generating-function barrier for $0 < \delta \le 1/13$ (Theorem~\ref{thm:css-gf-barrier}), proves exact $\GL(m, \F_2)$ pairwise negative correlation (Lemma~\ref{lem:gl-neg-corr}), and establishes the CSS-GV concatenation barrier for $X/Z$-symmetric sublinear inner CSS blocks with arbitrary outer stabilizer splits (Theorem~\ref{thm:css-concat-barrier}).
+\item \textbf{Section~\ref{sec:discussion}} diagnoses the structural obstructions to pushing past the two-bound envelope, discusses scope boundaries and open problems, and summarizes exact rational verification. Appendices~\ref{app:rat-stab} and~\ref{app:rat-css} contain the complete exact rational arithmetic proofs for Theorems~\ref{thm:stab-gf-barrier} and~\ref{thm:css-gf-barrier}.
+\end{itemize}
+
+\section{Preliminaries and Coset-Leader Generating Functions}\label{sec:prelim}
+
+Throughout this paper, all logarithms are base~$2$ ($\log_2$). For $x \in [0, 1]$, $H_2(x) := -x\log_2 x - (1-x)\log_2(1-x)$ (with $0\log_2 0 := 0$).
+
+\subsection{Binary Stabilizer Codes and Coset-Leader Generating Functions}\label{sec:stab-def}
+
+Identify the $n$-qubit Pauli group modulo phases with the $2n$-dimensional binary vector space $\F_2^{2n} = (\F_2^2)^n$, writing each vector as $x = (x_1, \dots, x_n)$ with local components $x_j = (x_{j,X}, x_{j,Z}) \in \F_2^2$. Equip $\F_2^{2n}$ with the standard nondegenerate symplectic form
+\begin{equation}\label{eq:symp-form}
+[x, y] := \sum_{j=1}^n [x_j, y_j] \pmod 2, \qquad [x_j, y_j] := x_{j,X} y_{j,Z} + x_{j,Z} y_{j,X} \pmod 2,
+\end{equation}
+and the \emph{Pauli weight} $|x| := |\{j \in \{1, \dots, n\} : x_j \ne (0, 0)\}|$, which decomposes additively as $|x| = \sum_{j=1}^n |x_j|$ with $|x_j| \in \{0, 1\}$.
+
+A binary $[[n, k]]$ \emph{stabilizer code} ($n \ge 1$, $0 \le k \le n$) is specified by an $(n - k)$-dimensional isotropic subspace $S \subseteq \F_2^{2n}$, meaning $S \subseteq S^\perp := \{x \in \F_2^{2n} : [x, s] = 0 \text{ for all } s \in S\}$~\cite{CalderbankRainsShorSloane98}. Write $D := S^\perp$ for the symplectic dual ($\dim D = n + k$). For $k \ge 1$, the minimum distance of the stabilizer code is $d(S) := \min_{x \in D \setminus S} |x|$.
+
+Because $S$ is the radical of the restriction of $[\cdot, \cdot]$ to $D$, the quotient space $D/S$ inherits a nondegenerate symplectic form $[\pi(x), \pi(y)]_{D/S} := [x, y]$ (where $\pi : D \to D/S$ is the canonical projection), making $D/S$ symplectically isomorphic to $\F_2^{2k}$ of cardinality $4^k$.
+
+\begin{definition}[Coset-Leader Weight and Generating Function]\label{def:L-stab}
+For any binary $[[n, k]]$ stabilizer code $S \subseteq \F_2^{2n}$ with dual $D = S^\perp$, the \emph{coset-leader weight} of a logical Pauli class $C \in D/S$ is
+\begin{equation}\label{eq:coset-wt}
+w(C) := \min_{x \in C} |x|.
+\end{equation}
+The \emph{coset-leader generating function} of $S$ is the polynomial
+\begin{equation}\label{eq:L-def}
+L(z) := \sum_{C \in D/S} z^{w(C)}, \qquad z \in (0, 1].
+\end{equation}
+For any subset $U \subseteq \F_2^{2n}$, we write $W_U(z) := \sum_{u \in U} z^{|u|}$ for its Pauli weight enumerator (using the standard convention $0^0 := 1$ when evaluating weight enumerators at $0$).
+\end{definition}
+
+Note that $w(C) = 0$ if and only if $C = S$ (the zero coset), so $L(z) \ge 1$ for all $z > 0$, $L(1) = 4^k$, and $z \mapsto L(z)$ is nondecreasing on $(0, 1]$. For $k \ge 1$, the minimum distance is simply $d(S) = \min_{C \in (D/S) \setminus \{0\}} w(C)$. Moreover, expanding $\1_D(x) = |S|^{-1} \sum_{u \in S} (-1)^{[u, x]}$ yields the classical Pauli MacWilliams identity~\cite{ShorLaflamme97,CalderbankRainsShorSloane98}:
+\begin{equation}\label{eq:macwilliams-pauli}
+W_D(z) = 2^{k-n}(1 + 3z)^n W_S(t), \qquad t := \frac{1 - z}{1 + 3z}.
+\end{equation}
+
+\subsection{Binary CSS Codes and \texorpdfstring{$X/Z$}{X/Z} Coset-Leader Generating Functions}\label{sec:css-def}
+
+A binary $[[n, k]]$ \emph{CSS code}~\cite{CalderbankShor96,Steane96} is a stabilizer code of the product form $S = S_X \times S_Z \subseteq \F_2^n \times \F_2^n$ (grouping $X$-coordinates and $Z$-coordinates separately), where $S_X, S_Z \subseteq \F_2^n$ are binary linear subspaces satisfying Euclidean orthogonality $S_X \subseteq S_Z^\perp$ (equivalently $S_Z \subseteq S_X^\perp$), with $\dim S_X = r_X$, $\dim S_Z = r_Z$, and $k = n - r_X - r_Z$. Here $U^\perp := \{x \in \F_2^n : x \cdot u = 0 \pmod 2 \text{ for all } u \in U\}$ denotes the Euclidean dual in $\F_2^n$, and $|x|_H := |\{j : x_j = 1\}|$ denotes Hamming weight.
+
+The symplectic dual of $S = S_X \times S_Z$ is $D = S_Z^\perp \times S_X^\perp$, so the logical quotient factors as $D/S \cong (S_Z^\perp / S_X) \times (S_X^\perp / S_Z)$, with $|S_Z^\perp / S_X| = |S_X^\perp / S_Z| = 2^k$. Define the $X$- and $Z$-coset-leader Hamming weights
+\[
+w_H(C_X) := \min_{x \in C_X} |x|_H \quad (C_X \in S_Z^\perp / S_X), \qquad w_H(C_Z) := \min_{z \in C_Z} |z|_H \quad (C_Z \in S_X^\perp / S_Z),
+\]
+and the corresponding CSS coset-leader generating functions
+\begin{equation}\label{eq:L-css-def}
+L_X(z) := \sum_{C_X \in S_Z^\perp / S_X} z^{w_H(C_X)}, \qquad L_Z(z) := \sum_{C_Z \in S_X^\perp / S_Z} z^{w_H(C_Z)}, \qquad z \in (0, 1].
+\end{equation}
+For $k \ge 1$, the $X$- and $Z$-distances are $d_X := \min_{C_X \ne 0} w_H(C_X)$ and $d_Z := \min_{C_Z \ne 0} w_H(C_Z)$, and the Pauli minimum distance of $S = S_X \times S_Z$ satisfies $d(S) = \min(d_X, d_Z)$ (since every $(x, z) \in D \setminus S$ has either $x \notin S_X$, giving $|(x, z)| \ge |x|_H \ge d_X$, or $z \notin S_Z$, giving $|(x, z)| \ge |z|_H \ge d_Z$, while pure $X$ and pure $Z$ coset leaders attain $d_X$ and $d_Z$). For any binary subspace $U \subseteq \F_2^n$, its Hamming weight enumerator $W_U(z) := \sum_{u \in U} z^{|u|_H}$ satisfies the binary MacWilliams identity
+\begin{equation}\label{eq:macwilliams-bin}
+W_{U^\perp}(z) = 2^{-\dim U}(1 + z)^n W_U(\tbin), \qquad \tbin := \frac{1 - z}{1 + z}.
+\end{equation}
+
+\subsection{Concatenation, Multiplicativity, and Variational GV Forms}\label{sec:concat-prelim}
+
+Let $S_1, \dots, S_M$ be binary stabilizer codes with parameters $[[n_i, m_i]]$, total length $N := \sum_{i=1}^M n_i$, and total logical qubits $m := \sum_{i=1}^M m_i$. Their direct sum $S := \bigoplus_{i=1}^M S_i \subseteq \F_2^{2N}$ is an $[[N, m]]$ stabilizer code with $D = \bigoplus_{i=1}^M D_i$ and $D/S \cong \bigoplus_{i=1}^M (D_i / S_i) \cong \F_2^{2m}$. Because Pauli weight decomposes additively across blocks, every coset $C = (C_1, \dots, C_M) \in D/S$ satisfies $w(C) = \sum_{i=1}^M w(C_i)$, and hence the coset-leader generating function factors:
+\begin{equation}\label{eq:L-factor}
+L(z) = \prod_{i=1}^M L_i(z).
+\end{equation}
+Given any outer isotropic subspace $T \subseteq D/S$ of dimension $m - K$ ($1 \le K \le m$), its preimage $\widetilde{S} := \pi^{-1}(T) \subseteq D$ is an isotropic subspace of $\F_2^{2N}$ of dimension $(N - m) + (m - K) = N - K$ with dual $\widetilde{S}^\perp = \pi^{-1}(T^\perp)$. Thus $\widetilde{S}$ is an $[[N, K]]$ concatenated stabilizer code whose minimum distance is
+\begin{equation}\label{eq:dist-lift-stab}
+d(\widetilde{S}) = \min_{C \in T^\perp \setminus T} w(C).
+\end{equation}
+
+Similarly, for a direct sum of inner CSS codes $(S_{X,i}, S_{Z,i})$ of lengths $n_i$ encoding $m_i$ qubits ($N = \sum_i n_i$, $m = \sum_i m_i$), the inner CSS code $(S_X, S_Z) = (\bigoplus_i S_{X,i}, \bigoplus_i S_{Z,i})$ satisfies $L_X(z) = \prod_{i=1}^M L_{X,i}(z)$ and $L_Z(z) = \prod_{i=1}^M L_{Z,i}(z)$. The Euclidean bilinear pairing $\langle x + S_X, z + S_Z \rangle := x \cdot z \pmod 2$ on $(S_Z^\perp / S_X) \times (S_X^\perp / S_Z)$ is well-defined and nondegenerate; fixing any pair of dual bases identifies both quotients with $\F_2^m$ under the standard Euclidean pairing. For any outer CSS pair $(T_X, T_Z)$ in $\F_2^m$ with $\dim T_X = m_X$, $\dim T_Z = m_Z$, $m_X + m_Z = m - K$, and $T_X \subseteq T_Z^\perp$, the lifted subspaces $\widetilde{S}_X := \pi_X^{-1}(T_X)$ and $\widetilde{S}_Z := \pi_Z^{-1}(T_Z)$ define an $[[N, K]]$ concatenated CSS code with
+\begin{equation}\label{eq:dist-lift-css}
+d_X(\widetilde{S}_X, \widetilde{S}_Z) = \min_{C_X \in T_Z^\perp \setminus T_X} w_H(C_X), \qquad
+d_Z(\widetilde{S}_X, \widetilde{S}_Z) = \min_{C_Z \in T_X^\perp \setminus T_Z} w_H(C_Z).
+\end{equation}
+
+Finally, we record the exact Legendre--Chernoff identities connecting generating-function exponents to the QGV and CSS-GV curves: for every $\delta \in (0, 3/4)$ (resp.\ $\delta \in (0, 1/2)$) and every $z \in (0, 1]$,
+\begin{align}
+1 - \log_2(1 + 3z) + \delta\log_2 z &\le 1 - H_2(\delta) - \delta\log_2 3 = \RQGV(\delta), \label{eq:var-qgv} \\
+1 - 2\log_2(1 + z) + 2\delta\log_2 z &\le 1 - 2H_2(\delta) = \RCSS(\delta), \label{eq:var-css}
+\end{align}
+with equality attained uniquely at $z = \frac{\delta}{3(1 - \delta)}$ in~\eqref{eq:var-qgv} and at $z = \frac{\delta}{1 - \delta}$ in~\eqref{eq:var-css}. Both follow immediately from nonnegativity of the binary Kullback--Leibler divergence $D_{\mathrm{KL}}(\mathrm{Bern}(\delta) \| \mathrm{Bern}(q)) \ge 0$ with $q = \frac{3z}{1+3z}$ and $q = \frac{z}{1+z}$, respectively.
+
+\section{Finite-Length Coset-Leader Generating-Function Bounds for Stabilizer Codes}\label{sec:stab-bounds}
+
+We begin by establishing four universal finite-length inequalities governing $L(z)$ and $W_S(b)$ for an arbitrary binary $[[n, k]]$ stabilizer code $S \subseteq \F_2^{2n}$.
+
+\begin{theorem}[Finite-Length Coset-Leader Bounds for Stabilizer Codes]\label{thm:stab-gf}
+Let $S \subseteq \F_2^{2n}$ be any binary $[[n, k]]$ stabilizer code ($n \ge 1$, $0 \le k \le n$) with dual $D = S^\perp$. For every $z \in (0, 1]$, define
+\begin{equation}\label{eq:t-b-s1}
+t := \frac{1 - z}{1 + 3z}, \qquad b := \frac{2\sqrt{z} + 2z}{1 + 3z}, \qquad s_1 := \left(\frac{1 - \sqrt{z}}{1 + 3\sqrt{z}}\right)^2.
+\end{equation}
+Then:
+\begin{enumerate}
+\item \emph{(Pauli Cauchy--Schwarz ratio bound.)}
+\begin{equation}\label{eq:stab-ratio}
+L(z) \ge 2^{k-n}(1 + 3z)^n \frac{W_S(t)}{W_S(b)},
+\end{equation}
+with $t \ge b$ if and only if $0 < z \le 1/9$, and exact equality when $S = \{0\}$ ($k = n$).
+\item \emph{(Full Pivot-Fourier bound.)} For any reduced row-echelon pivot set $P \subseteq \{1, \dots, 2n\}$ of $S$ having $a \ge 0$ double-pivot qubits (qubits on which both coordinates lie in $P$),
+\begin{equation}\label{eq:stab-full-pivot}
+L(z) \ge 2^{k-n}(1 + z)^{n-k}(1 + 3z)^k \left(\frac{1 + 3z}{(1 + z)^2}\right)^a W_S(t) \ge 2^{k-n}(1 + z)^{n-k}(1 + 3z)^k W_S(t).
+\end{equation}
+\item \emph{(Isotropic MacWilliams perfect-square bound.)}
+\begin{equation}\label{eq:stab-perfect-sq}
+W_S(b) \le 2^{k-n}\left(\frac{(1 + 3\sqrt{z})^2}{1 + 3z}\right)^n W_S(s_1),
+\end{equation}
+where $s_1 = \frac{1 - b}{1 + 3b} < t$ for every $z \in (0, 1)$.
+\item \emph{(Random-isotropic-subspace converse bound.)} Assume $k \ge 1$. For every integer $1 \le k' \le k$ and every integer $d \ge 0$ such that no binary $[[n, k']]$ stabilizer code of minimum distance at least $d + 1$ exists, the number $N_{\le d} := |\{C \in (D/S) \setminus \{0\} : w(C) \le d\}|$ satisfies
+\begin{equation}\label{eq:stab-subcode-lb}
+N_{\le d} \ge \frac{4^k - 1}{2^{k+k'} - 2^{k-k'}} \ge 2^{k - k'}, \qquad L(z) \ge 1 + \frac{4^k - 1}{2^{k+k'} - 2^{k-k'}}\, z^d.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~1:} Set $a_x := z^{|x|}$ for $x \in \F_2^{2n}$. For every coset $C \in D/S$ and every $x \in C$, $w(C) \le |x|$ and $0 < z \le 1$ imply $a_x \le z^{w(C)}$, so $a_x \le \sqrt{z^{w(C)} a_x}$. Summing over $x \in D = \bigsqcup_{C \in D/S} C$ and applying the Cauchy--Schwarz inequality across cosets gives
+\begin{equation}\label{eq:cs-step}
+W_D(z)^2 \le \left(\sum_{C \in D/S} z^{w(C)}\right)\sum_{C \in D/S}\left(\sum_{x \in C}\sqrt{a_x}\right)^2
+= L(z)\sum_{s \in S}\sum_{x \in D} \sqrt{a_x a_{x+s}}.
+\end{equation}
+Expanding $\1_D(x) = |S|^{-1}\sum_{u \in S} (-1)^{[u, x]}$ yields
+\begin{equation}\label{eq:shift-fourier}
+\sum_{x \in D} \sqrt{a_x a_{x+s}} = \frac{1}{|S|}\sum_{u \in S}\prod_{j=1}^n \psi(s_j, u_j),
+\qquad \psi(\sigma, \omega) := \sum_{\xi \in \F_2^2} (-1)^{[\omega, \xi]} z^{(|\xi| + |\xi + \sigma|)/2}.
+\end{equation}
+We evaluate $\psi(\sigma, \omega)/(1 + 3z)$ for all pairs $(\sigma, \omega) \in \F_2^2 \times \F_2^2$ in Table~\ref{tab:pauli-fourier}:
+\begin{itemize}
+\item If $\sigma = 0$ and $\omega = 0$, the sum is $1 + 3z$. If $\sigma = 0$ and $\omega \ne 0$, $[\omega, \xi] = 0$ on $\{0, \omega\}$ and $1$ on the other two nonzero elements, giving $1 + z - 2z = 1 - z = (1 + 3z)t$.
+\item If $\sigma \ne 0$ and $\omega = 0$, the terms $\xi \in \{0, \sigma\}$ contribute $z^{1/2}$ each and the two elements $\xi \notin \{0, \sigma\}$ contribute $z$ each, giving $2\sqrt{z} + 2z = (1 + 3z)b$.
+\item If $\sigma \ne 0$ and $\omega = \sigma$, $[\sigma, \xi] = 0$ on $\{0, \sigma\}$ and $1$ on $\F_2^2 \setminus \{0, \sigma\}$, giving $2\sqrt{z} - 2z \ge 0$. Moreover,
+\[
+\frac{2\sqrt{z} - 2z}{1 + 3z} \le b t = \frac{(2\sqrt{z} + 2z)(1 - z)}{(1 + 3z)^2}
+\iff (1 - \sqrt{z})(1 + 3z) \le (1 + \sqrt{z})(1 - z),
+\]
+which holds on $(0, 1]$ since $(1 + \sqrt{z})^2 - (1 + 3z) = 2\sqrt{z}(1 - \sqrt{z}) \ge 0$.
+\item If $\sigma \ne 0$ and $\omega \notin \{0, \sigma\}$, then $[\omega, 0] = 0$ cancels $[\omega, \sigma] = 1$ (eliminating the $\sqrt{z}$ terms), and on $\F_2^2 \setminus \{0, \sigma\} = \{\omega, \omega + \sigma\}$ we have $[\omega, \omega] = 0$ and $[\omega, \omega + \sigma] = 1$ (eliminating the $z$ terms), giving $\psi(\sigma, \omega) = 0$.
+\end{itemize}
+Because $0 \le \psi(\sigma, \omega) \le (1 + 3z) b^{|\sigma|} t^{|\omega|}$ for every $(\sigma, \omega) \in \F_2^2 \times \F_2^2$, multiplying over $j = 1, \dots, n$ in~\eqref{eq:shift-fourier} and recalling~\eqref{eq:macwilliams-pauli} gives
+\[
+\sum_{x \in D} \sqrt{a_x a_{x+s}} \le 2^{k-n}(1 + 3z)^n b^{|s|} W_S(t) = b^{|s|} W_D(z).
+\]
+Summing over $s \in S$ yields $\sum_{s \in S}\sum_{x \in D}\sqrt{a_x a_{x+s}} \le W_S(b) W_D(z)$. Dividing~\eqref{eq:cs-step} by $W_D(z) \ge 1$ and substituting~\eqref{eq:macwilliams-pauli} establishes~\eqref{eq:stab-ratio}. Finally, $t \ge b \iff 1 - z \ge 2\sqrt{z} + 2z \iff (1 - 3\sqrt{z})(1 + \sqrt{z}) \ge 0 \iff z \le 1/9$, and for $S = \{0\}$ both sides of~\eqref{eq:stab-ratio} equal $(1 + 3z)^n$.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Normalized Single-Qubit Shifted Pauli-Fourier Kernel $\psi(\sigma, \omega)/(1 + 3z)$}
+\label{tab:pauli-fourier}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Local shift $\sigma \in \F_2^2$ & Local character $\omega \in \F_2^2$ & $\psi(\sigma, \omega)/(1 + 3z)$ \\
+\midrule
+$\sigma = 0$ & $\omega = 0$ & $1$ \\
+$\sigma = 0$ & $\omega \ne 0$ & $t = (1 - z)/(1 + 3z)$ \\
+$\sigma \ne 0$ & $\omega = 0$ & $b = (2\sqrt{z} + 2z)/(1 + 3z)$ \\
+$\sigma \ne 0$ & $\omega = \sigma$ & $(2\sqrt{z} - 2z)/(1 + 3z) \in [0, b t]$ \\
+$\sigma \ne 0$ & $\omega \notin \{0, \sigma\}$ & $0 \in [0, b t]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Part~2:} Let $G_S \in \F_2^{(n-k) \times 2n}$ be a generator matrix of $S$ in reduced row-echelon form, with pivot column set $P \subseteq \{1, \dots, 2n\}$ of size $|P| = n - k$. Define the coordinate subspace $V := \{x \in \F_2^{2n} : x_c = 0 \text{ for all } c \in P\}$, of dimension $n + k$. Because the projection $S \to \F_2^P$ is a bijection and $S \subseteq D$, every coset $C \in D/S$ contains a unique representative $x_C \in C \cap V$. Since $w(C) \le |x_C|$ and $z \in (0, 1]$, we have $L(z) \ge W_{D \cap V}(z)$.
+
+Write $V = \prod_{j=1}^n V_j$ with $V_j \subseteq \F_2^2$. Expanding $\1_D(x) = 2^{k-n}\sum_{u \in S} (-1)^{[u, x]}$ gives
+\begin{equation}\label{eq:pivot-fourier-sum}
+W_{D \cap V}(z) = 2^{k-n}\sum_{u \in S}\prod_{j=1}^n \phi_j(u_j), \qquad \phi_j(u_j) := \sum_{x_j \in V_j} (-1)^{[u_j, x_j]} z^{|x_j|}.
+\end{equation}
+Let $p_j := 2 - \dim V_j \in \{0, 1, 2\}$ be the number of pivot bits at qubit~$j$. If $a$ qubits have $p_j = 2$, then $\sum_{j=1}^n p_j = n - k$ implies that $n - k - 2a$ qubits have $p_j = 1$ and $k + a$ qubits have $p_j = 0$. Checking each case:
+\begin{itemize}
+\item If $p_j = 2$ ($V_j = \{0\}$), then $\phi_j(u_j) = 1 \ge t^{|u_j|}$ since $t \in [0, 1]$.
+\item If $p_j = 1$ ($V_j = \{0, f_j\}$ with $f_j \ne 0$), then $\phi_j(0) = 1 + z = (1+z)t^0$, while for $u_j \ne 0$, $\phi_j(u_j) = 1 + (-1)^{[u_j, f_j]} z \ge 1 - z = (1 + z)\frac{1-z}{1+z} \ge (1 + z)t = (1 + z)t^{|u_j|}$ (with the convention $0^0 = 1$ at $z = 1$).
+\item If $p_j = 0$ ($V_j = \F_2^2$), then $\phi_j(u_j) = (1 + 3z)t^{|u_j|}$ identically.
+\end{itemize}
+Multiplying over $j = 1, \dots, n$ yields
+\[
+\prod_{j=1}^n \phi_j(u_j) \ge (1 + z)^{n - k - 2a}(1 + 3z)^{k + a} t^{|u|}
+= (1 + z)^{n-k}(1 + 3z)^k \left(\frac{1 + 3z}{(1 + z)^2}\right)^a t^{|u|}.
+\]
+Summing over $u \in S$ and noting $(1 + 3z) - (1 + z)^2 = z(1 - z) \ge 0$ for all $z \in (0, 1]$ proves~\eqref{eq:stab-full-pivot}.
+
+\emph{Part~3:} Because $S$ is isotropic ($S \subseteq D$), monotonicity in the subset and~\eqref{eq:macwilliams-pauli} evaluated at $b \in (0, 1]$ give
+\[
+W_S(b) \le W_D(b) = 2^{k-n}(1 + 3b)^n W_S\!\left(\frac{1 - b}{1 + 3b}\right).
+\]
+Direct algebra from $b = (2\sqrt{z} + 2z)/(1 + 3z)$ yields
+\[
+1 - b = \frac{1 - 2\sqrt{z} + z}{1 + 3z} = \frac{(1 - \sqrt{z})^2}{1 + 3z}, \qquad
+1 + 3b = \frac{1 + 6\sqrt{z} + 9z}{1 + 3z} = \frac{(1 + 3\sqrt{z})^2}{1 + 3z},
+\]
+so $(1 - b)/(1 + 3b) = s_1$. Moreover, for $z \in (0, 1)$, setting $y := \sqrt{z} \in (0, 1)$ gives
+\[
+t - s_1 = \frac{(1 - y)\bigl[(1 + y)(1 + 3y)^2 - (1 - y)(1 + 3y^2)\bigr]}{(1 + 3y^2)(1 + 3y)^2}
+= \frac{4 y(1 - y)(2 + 3y + 3y^2)}{(1 + 3y^2)(1 + 3y)^2} > 0.
+\]
+
+\emph{Part~4:} Let $W_{\le d} := \{C \in (D/S) \setminus \{0\} : w(C) \le d\}$ and $N_{\le d} := |W_{\le d}|$. Let $T \subseteq D/S$ be a uniformly random $(k - k')$-dimensional isotropic subspace ($1 \le k' \le k$). Its lifted stabilizer $\widetilde{S} = \pi^{-1}(T)$ is an $[[n, k']]$ stabilizer code of distance $\min_{C \in T^\perp \setminus T} w(C)$. Since $\Sp(2k, \F_2)$ acts transitively on $(D/S) \setminus \{0\}$ (of size $4^k - 1$) and $|T^\perp \setminus T| = 2^{k+k'} - 2^{k-k'}$, every fixed $C \in (D/S) \setminus \{0\}$ lies in $T^\perp \setminus T$ with probability
+\[
+p = \frac{2^{k+k'} - 2^{k-k'}}{4^k - 1}.
+\]
+Note that $2^{k'-k}(4^k - 1) - (2^{k+k'} - 2^{k-k'}) = 2^{k-k'} - 2^{k'-k} \ge 0$ because $k' \le k$, so $p \le 2^{k'-k}$. If no binary $[[n, k']]$ stabilizer code of minimum distance at least $d + 1$ exists, then $|W_{\le d} \cap (T^\perp \setminus T)| \ge 1$ for every realization of $T$. Taking expectations gives $1 \le \E[|W_{\le d} \cap (T^\perp \setminus T)|] = p\, N_{\le d}$, whence $N_{\le d} \ge 1/p \ge 2^{k - k'}$. Finally, since $w(0) = 0$ and every $C \in W_{\le d}$ satisfies $z^{w(C)} \ge z^d$, we have $L(z) \ge 1 + N_{\le d}\, z^d$.
+\end{IEEEproof}
+
+\begin{corollary}[Finite-$n$ Quantum Singleton and Rains Shadow Lower Bounds on $L(z)$]\label{cor:singleton-rains}
+Let $S \subseteq \F_2^{2n}$ be any binary $[[n, k]]$ stabilizer code with $k \ge 1$ and $z \in (0, 1]$.
+\begin{enumerate}
+\item \emph{(Quantum Singleton.)} For every integer $d \ge 1$ satisfying $1 \le n - 2d + 1 \le k$,
+\begin{equation}\label{eq:L-singleton}
+L(z) \ge 1 + 2^{k - n + 2d - 1} z^d.
+\end{equation}
+\item \emph{(Rains shadow bound.)} Setting $d_{\mathrm{R}}(n) := 2\lfloor(n + 1)/6\rfloor + 2$,
+\begin{equation}\label{eq:L-rains}
+L(z) \ge 1 + \frac{4^k - 1}{3 \cdot 2^{k-1}}\, z^{d_{\mathrm{R}}(n)} \ge 1 + 2^{k-1} z^{d_{\mathrm{R}}(n)},
+\end{equation}
+with strict inequality in the final step whenever $k \ge 2$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+For Part~1, by the Quantum Singleton bound~\cite{KnillLaflamme97,Rains99Nonbinary}, every $[[n, k']]$ stabilizer code with $k' \ge 1$ and minimum distance $d' \ge d + 1$ satisfies $k' \le n - 2d' + 2 \le n - 2d$; thus no $[[n, n - 2d + 1]]$ stabilizer code of distance at least $d + 1$ exists, and Theorem~\ref{thm:stab-gf}(4) with $k' = n - 2d + 1$ gives~\eqref{eq:L-singleton}. For Part~2, by Rains's shadow bound~\cite{Rains99Shadow}, every binary quantum code of length $n$ and dimension $K_Q > 1$ corrects at most $\lfloor(n+1)/6\rfloor$ errors, so no $[[n, 1]]$ stabilizer code of distance at least $d_{\mathrm{R}}(n) + 1$ exists (since distance at least $2\lfloor(n+1)/6\rfloor + 3$ would correct at least $\lfloor(n+1)/6\rfloor + 1$ errors); applying Theorem~\ref{thm:stab-gf}(4) with $k' = 1$ gives~\eqref{eq:L-rains}, where $\frac{4^k - 1}{3\cdot 2^{k-1}} - 2^{k-1} = \frac{4^{k-1} - 1}{3\cdot 2^{k-1}} \ge 0$ with equality if and only if $k = 1$.
+\end{IEEEproof}
+
+Table~\ref{tab:finite-stab} illustrates the finite-length bounds of Theorem~\ref{thm:stab-gf} at $z = 0.2$ on four canonical stabilizer codes: the trivial $Z$-stabilizer $[[4, 2, 1]]$ ($S = \langle Z_1, Z_2 \rangle$), the error-detecting $[[4, 2, 2]]$ and $[[6, 4, 2]]$ codes, and the perfect $[[5, 1, 3]]$ code (evaluating the $a$-independent right-hand form of~\eqref{eq:stab-full-pivot}). Dropping nontrivial characters in~\eqref{eq:pivot-fourier-sum} yields the baseline $2^{k-n}(1+z)^{n-k}(1+3z)^k$; retaining all $2^{n-k}$ characters multiplies this bound by the exact stabilizer enumerator $W_S(t)$, delivering a $1.938\times$ gain on $[[5, 1, 3]]$ and a $2.250\times$ gain on $[[4, 2, 1]]$.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Finite-Length Evaluation of Stabilizer Coset-Leader Bounds at $z = 0.2$ ($t = 0.5$, Rounded to Four Decimal Places)}
+\label{tab:finite-stab}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Code & Coset Weights $\{w : c_w\}$ & Exact $L(0.2)$ & Ratio~\eqref{eq:stab-ratio} & Pivot ($W_S \to 1$) & Full Pivot~\eqref{eq:stab-full-pivot} & Gain $W_S(t)$ \\
+\midrule
+$Z$-triv.\ $[[4, 2, 1]]$ & $\{0:1,\, 1:6,\, 2:9\}$ & $2.5600$ & $1.1265$ & $0.9216$ & $2.0736$ & $2.250\times$ \\
+$[[4, 2, 2]]$ & $\{0:1,\, 2:9,\, 3:6\}$ & $1.4080$ & $0.8514$ & $0.9216$ & $1.0944$ & $1.188\times$ \\
+$[[5, 1, 3]]$ & $\{0:1,\, 3:3\}$ & $1.0240$ & $0.1710$ & $0.2074$ & $0.4018$ & $1.938\times$ \\
+$[[6, 4, 2]]$ & $\{0:1,\, 2:45,\, 3:120,\, 4:90\}$ & $3.9040$ & $2.3849$ & $2.3593$ & $2.4699$ & $1.047\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Sharpened General-Stabilizer QGV Barrier (\texorpdfstring{$\delta \le 16/125$}{delta <= 16/125})}\label{sec:stab-barrier}
+
+We now combine the ratio bound~\eqref{eq:stab-ratio} and the pivot-Fourier bound~\eqref{eq:stab-full-pivot} to prove a universal generating-function barrier against $\RQGV(\delta)$, and then lift it via an exact $\Sp(2m, \F_2)$ second-moment analysis to concatenated stabilizer codes.
+
+\subsection{Generating-Function Barrier Through \texorpdfstring{$\delta \le 16/125$}{delta <= 16/125}}\label{sec:stab-gf-barrier}
+
+For any binary $[[n, k]]$ stabilizer code $S \subseteq \F_2^{2n}$, define its normalized generating-function rate
+\begin{equation}\label{eq:F-def}
+F(z) := \frac{k - \log_2 L(z)}{n}, \qquad z \in (0, 1].
+\end{equation}
+Define also the rate-independent pivot envelope
+\begin{equation}\label{eq:h-def}
+h(z) := \frac{c(z)}{1 + B(z)}, \qquad c(z) := 1 - \log_2(1 + z), \quad B(z) := \log_2\!\left(\frac{1 + 3z}{1 + z}\right).
+\end{equation}
+The roadmap of the next theorem is simple: on $(0, 1/9]$ we have $t \ge b$, so~\eqref{eq:stab-ratio} immediately beats degeneracy ($W_S(t)/W_S(b) \ge 1$) and gives $F(z) \le 1 - \log_2(1 + 3z)$; on $[1/9, 1]$ we merge the monotonicity cap $F(z) \le F(1/9) \le \log_2(3/2)$ with the pivot envelope $F(z) \le h(z)$ derived from~\eqref{eq:stab-full-pivot}, and certify the resulting peak by exact finite rational arithmetic.
+
+\begin{theorem}[General-Stabilizer QGV Generating-Function Barrier]\label{thm:stab-gf-barrier}
+For every binary $[[n, k]]$ stabilizer code $S \subseteq \F_2^{2n}$ ($n \ge 1$, $0 \le k \le n$), every relative distance $0 < \delta \le 16/125 = 0.128$, and every $z \in (0, 1]$,
+\begin{equation}\label{eq:stab-gf-barrier}
+k - \log_2 L(z) + n\delta\log_2 z \le n \RQGV(\delta) = n\bigl(1 - H_2(\delta) - \delta\log_2 3\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Dividing~\eqref{eq:stab-gf-barrier} by $n$, we must show $F(z) + \delta\log_2 z \le \RQGV(\delta)$ for all $z \in (0, 1]$ and $0 < \delta \le 16/125$.
+
+\emph{Regime~1 ($0 < z \le 1/9$):} By Theorem~\ref{thm:stab-gf}(1), $t \ge b$ on $(0, 1/9]$, so $W_S(t) \ge W_S(b)$ (as every coefficient of $W_S$ is nonnegative) and $L(z) \ge 2^{k-n}(1 + 3z)^n$. Taking base-$2$ logarithms yields
+\begin{equation}\label{eq:F-small-z}
+F(z) \le 1 - \log_2(1 + 3z) \qquad \text{for all } z \in (0, 1/9].
+\end{equation}
+Adding $\delta\log_2 z$ and applying the variational identity~\eqref{eq:var-qgv} gives $F(z) + \delta\log_2 z \le \RQGV(\delta)$.
+
+\emph{Regime~2 ($1/9 \le z \le 1$):} Because $L(z)$ is nondecreasing on $(0, 1]$, $F(z)$ is nonincreasing; evaluating~\eqref{eq:F-small-z} at $z = 1/9$ gives the flat cap
+\begin{equation}\label{eq:F-flat-cap}
+F(z) \le F(1/9) \le 1 - \log_2(4/3) = \log_2(3/2) =: A \qquad \text{for all } z \in [1/9, 1].
+\end{equation}
+For a second upper bound, write $r := k/n \in [0, 1]$. Since $L(z) \ge 1$, we have $F(z) \le r$. On the other hand, Theorem~\ref{thm:stab-gf}(2) and $W_S(t) \ge 1$ imply
+\[
+\frac{\log_2 L(z)}{n} \ge r - 1 + (1 - r)\log_2(1 + z) + r\log_2(1 + 3z),
+\]
+so
+\[
+F(z) = r - \frac{\log_2 L(z)}{n} \le 1 - \log_2(1 + z) - r\log_2\!\left(\frac{1 + 3z}{1 + z}\right) = c(z) - r B(z).
+\]
+Since $B(z) > 0$ on $(0, 1]$, maximizing $\min(r, c(z) - r B(z))$ over $r \in [0, 1]$ occurs at $r = c(z)/(1 + B(z)) = h(z)$, giving $F(z) \le h(z)$ for every $z \in (0, 1]$ regardless of the code rate $r$.
+
+Now set $z_0 := 791/5000 = 0.1582 \in (1/9, 1/3)$ and $\delta_1 := 16/125 = 0.128$. Differentiating $h(z)$ with respect to $u := \log_2 z$ (so $dz/du = (\ln 2)z$) cancels $\ln 2$ completely and yields
+\begin{equation}\label{eq:dh-stab}
+-\frac{dh}{d(\log_2 z)} = \frac{\frac{z}{1 + z} + h(z)\,\frac{2z}{(1 + z)(1 + 3z)}}{1 + B(z)}.
+\end{equation}
+In Appendix~\ref{app:rat-stab}, we verify by exact finite rational arithmetic that:
+\begin{enumerate}
+\item $h(z_0) < 31/53 < A$;
+\item $-\frac{dh}{d(\log_2 z)} > \delta_1$ everywhere on $[z_0, 1]$ (checked on the three subintervals $[z_0, 1/3]$, $[1/3, 1/2]$, and $[1/2, 1]$);
+\item $A + \delta_1\log_2 z_0 < \RQGV(\delta_1)$ and $\frac{\delta_1}{3(1 - \delta_1)} < z_0$.
+\end{enumerate}
+For any $0 < \delta \le \delta_1$: on $[1/9, z_0]$,~\eqref{eq:F-flat-cap} and monotonicity of $\log_2 z$ give $F(z) + \delta\log_2 z \le A + \delta\log_2 z_0$; on $[z_0, 1]$, property~(2) implies $\frac{d}{d(\log_2 z)}[h(z) + \delta\log_2 z] = \frac{dh}{d(\log_2 z)} + \delta < -\delta_1 + \delta \le 0$, so $F(z) + \delta\log_2 z \le h(z) + \delta\log_2 z \le h(z_0) + \delta\log_2 z_0 < A + \delta\log_2 z_0$ by property~(1). Finally, $\Delta(\delta) := \RQGV(\delta) - (A + \delta\log_2 z_0)$ has derivative
+\[
+\Delta'(\delta) = \log_2\!\left(\frac{\delta}{3(1 - \delta)}\right) - \log_2 z_0 < 0 \qquad \text{for all } \delta \in (0, \delta_1]
+\]
+by property~(3), so $\Delta(\delta) \ge \Delta(\delta_1) > 0$ throughout $(0, \delta_1]$.
+\end{IEEEproof}
+
+\begin{remark}[Proximity to the Exact Envelope Limit]\label{rem:stab-env}
+The unique intersection of $h(z)$ with the flat cap $A = \log_2(3/2) \approx 0.58496$ lies at $z^* \approx 0.15790$, and the exact crossing $A + \delta\log_2 z^* = \RQGV(\delta)$ occurs at $\delta_{\mathrm{stab}}^{\mathrm{env}} \approx 0.12865$. Thus our exact rational threshold $\delta_1 = 16/125 = 0.128$ (using $z_0 = 791/5000 = 0.1582$) captures more than $99.4\%$ of the full range accessible to the envelope $\min(A, h(z))$ (sharpening the simpler benchmark $\delta \le 1/8 = 0.125$ obtained at $z_0 = 4/25$).
+\end{remark}
+
+\subsection{Exact \texorpdfstring{$\Sp(2m, \F_2)$}{Sp(2m, F2)} Second Moment and Random Outer Stabilizer Converse}\label{sec:stab-concat}
+
+To convert Theorem~\ref{thm:stab-gf-barrier} into an exponential-probability converse for concatenated stabilizer codes with a uniformly random outer stabilizer, we first compute the exact pairwise hitting probabilities of a uniformly random isotropic subspace in $\F_2^{2m}$.
+
+\begin{lemma}[Exact $\Sp(2m, \F_2)$ Hitting Moments]\label{lem:sp-second-moment}
+Fix integers $1 \le K < m$, and let $T \subseteq \F_2^{2m}$ be a uniformly random $(m - K)$-dimensional isotropic subspace. For any distinct nonzero vectors $x, y \in \F_2^{2m} \setminus \{0\}$, the single-hit probability $p := \Prob(x \in T^\perp \setminus T)$ and conditional second-hit probabilities $q_\sigma := \Prob(y \in T^\perp \setminus T \mid x \in T^\perp \setminus T)$ for $[x, y] = \sigma \in \{0, 1\}$ are given exactly by
+\begin{equation}\label{eq:sp-moments}
+p = \frac{2^{m+K} - 2^{m-K}}{2^{2m} - 1}, \qquad
+q_1 = 2^{K - m}, \qquad
+q_0 = \frac{2^{m+K-1} - 2^{m-K} - 1}{2^{2m-1} - 2}.
+\end{equation}
+Moreover, $q_0 < q_1$, and
+\begin{equation}\label{eq:sp-corr-bound}
+\frac{\max(q_0, q_1) - p}{p} = \frac{q_1 - p}{p} = \frac{1 - 2^{2(K - m)}}{2^{2K} - 1} < \frac{1}{2^{2K} - 1}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Because $\Sp(2m, \F_2)$ preserves the distribution of $T$ and acts transitively on $\F_2^{2m} \setminus \{0\}$, $p = |T^\perp \setminus T|/(2^{2m} - 1) = (2^{m+K} - 2^{m-K})/(2^{2m} - 1)$.
+
+For any distinct $x, y \in \F_2^{2m} \setminus \{0\}$, the vectors $x$ and $y$ are linearly independent over $\F_2$. By Witt's symplectic basis-extension theorem, $\Sp(2m, \F_2)$ acts transitively on ordered pairs of distinct nonzero vectors $(x, y)$ with $[x, y] = 1$, and also transitively on ordered pairs with $[x, y] = 0$. Hence, conditional on $x \in T^\perp \setminus T$, $q_\sigma$ equals the ratio of the number of $y \in (T^\perp \setminus T) \setminus \{x\}$ satisfying $[x, y] = \sigma$ to the number of $y \in \F_2^{2m} \setminus \{0, x\}$ satisfying $[x, y] = \sigma$.
+
+Fix $x \in T^\perp \setminus T$ and consider the linear functional $\ell_x : T^\perp \to \F_2$, $\ell_x(y) := [x, y]$. Because $T = (T^\perp)^\perp$ is the radical of $[\cdot, \cdot]$ on $T^\perp$ and $x \notin T$, the functional $\ell_x$ is nonzero on $T^\perp$, so $|\ker(\ell_x)| = |T^\perp \setminus \ker(\ell_x)| = 2^{m+K-1}$. Since $T \subseteq \ker(\ell_x)$ and $x \in \ker(\ell_x) \setminus T$:
+\begin{itemize}
+\item There are $2^{m+K-1}$ vectors $y \in T^\perp \setminus T$ with $[x, y] = 1$, out of $2^{2m-1}$ vectors in $\F_2^{2m}$ with $[x, y] = 1$, giving $q_1 = 2^{m+K-1}/2^{2m-1} = 2^{K - m}$.
+\item There are $2^{m+K-1} - 2^{m-K} - 1$ vectors $y \in (T^\perp \setminus T) \setminus \{x\}$ with $[x, y] = 0$, out of $2^{2m-1} - 2$ vectors in $\F_2^{2m} \setminus \{0, x\}$ with $[x, y] = 0$, giving $q_0$.
+\end{itemize}
+Because $K \le m - 1$ implies $2^{K-m+1} \le 1 < 2^{m-K} + 1$, we have
+\[
+2^{m+K-1} - 2^{m-K} - 1 < 2^{m+K-1} - 2^{K-m+1} = 2^{K-m}(2^{2m-1} - 2),
+\]
+so $q_0 < q_1$. Finally, direct simplification gives
+\[
+\frac{q_1 - p}{p} = \frac{2^{K-m}(2^{2m} - 1) - (2^{m+K} - 2^{m-K})}{2^{m+K} - 2^{m-K}}
+= \frac{2^{m-K} - 2^{K-m}}{2^{m+K} - 2^{m-K}} = \frac{1 - 2^{2(K-m)}}{2^{2K} - 1} < \frac{1}{2^{2K} - 1}.
+\]
+\end{IEEEproof}
+
+\begin{theorem}[General-Stabilizer Random Outer Concatenation Barrier]\label{thm:stab-concat-barrier}
+Fix $0 < \delta \le 16/125$ and $\epsilon > 0$. Consider any sequence (indexed by total blocklength $N \to \infty$) of direct sums $S = \bigoplus_{i=1}^M S_i$ of arbitrary binary inner stabilizer codes $S_i$ of parameters $[[n_i, m_i]]$, with total length $N = \sum_{i=1}^M n_i$, total logical qubits $m = \sum_{i=1}^M m_i$, and sublinear maximum blocklength $n_{\max} := \max_{1 \le i \le M} n_i = o(N)$. Concatenate $S$ with a uniformly random outer $(m - K)$-dimensional isotropic subspace $T \subseteq D/S$ encoding $K$ logical qubits overall. If $K/N \ge \RQGV(\delta) + \epsilon$, then the probability that the concatenated $[[N, K]]$ stabilizer code $\widetilde{S} = \pi^{-1}(T)$ achieves minimum distance $d(\widetilde{S}) \ge \lfloor \delta N \rfloor$ is $2^{-\Omega(N)}$.
+\end{theorem}
+
+\begin{IEEEproof}
+Because $\delta \le 16/125$, $\RQGV(\delta) \ge \RQGV(16/125) > 0.245 > 0$, so $m \ge K \ge (\RQGV(\delta) + \epsilon)N \to \infty$. By continuity of $\RQGV$, choose a fixed $\alpha \in (0, \delta)$ such that $\RQGV(\alpha) < \RQGV(\delta) + \epsilon/3$. Note that $\alpha < \delta \le 16/125$.
+
+By~\eqref{eq:L-factor}, $L(z) = \prod_{i=1}^M L_i(z)$ for the direct sum $S$. For $z \in (0, 1]$, define the tilted product probability measure $\mu_z(C) := z^{w(C)} / L(z)$ on $D/S = \prod_{i=1}^M (D_i / S_i)$, under which the block coset-leader weights $W_i := w(C_i) \in [0, n_i]$ are independent and $W := w(C) = \sum_{i=1}^M W_i$. The mean $g(z) := \E_{\mu_z}[W] = z L'(z)/L(z)$ is continuous and nondecreasing on $(0, 1]$ with $\lim_{z \downarrow 0} g(z) = 0$ (as $w(C) = 0$ solely at $C = 0$). We select $z \in (0, 1]$ as follows:
+\begin{itemize}
+\item If $g(1) \ge \alpha N$, choose $z \in (0, 1]$ such that $\E_{\mu_z}[W] = \alpha N$. Because the Shannon entropy of $\mu_z$ on $D/S$ (of size $4^m$) satisfies
+\[
+2m \ge H(\mu_z) = \log_2 L(z) - \E_{\mu_z}[W]\log_2 z = \log_2 L(z) - \alpha N\log_2 z
+\]
+and $\log_2 L(z) \ge 0$ while $m \le N$, we obtain $0 \le -\log_2 z \le \frac{2m}{\alpha N} \le \frac{2}{\alpha}$.
+\item If $g(1) < \alpha N$, set $z = 1$, so $-\log_2 z = 0 \le 2/\alpha$ and $\E_{\mu_1}[W] < \alpha N$.
+\end{itemize}
+
+By independence of $W_1, \dots, W_M$ and Popoviciu's bound $\Var(W_i) \le n_i^2 / 4$,
+\[
+\Var_{\mu_z}(W) \le \frac{1}{4}\sum_{i=1}^M n_i^2 \le \frac{1}{4}\, n_{\max} N.
+\]
+Set $\eta_N := N (n_{\max}/N)^{1/4} = o(N)$ and define the typical set $\mathcal{T} := \{C \in D/S : |w(C) - \E_{\mu_z}[W]| \le \eta_N\}$. By Chebyshev's inequality,
+\[
+\mu_z(\mathcal{T}) \ge 1 - \frac{\Var_{\mu_z}(W)}{\eta_N^2} \ge 1 - \frac{1}{4}\left(\frac{n_{\max}}{N}\right)^{1/2} \ge \frac{1}{2}
+\]
+for all sufficiently large $N$. Since $\E_{\mu_z}[W] \le \alpha N$ and $\alpha < \delta$, every $C \in \mathcal{T}$ satisfies $w(C) \le \alpha N + \eta_N < \lfloor \delta N \rfloor$ for all sufficiently large $N$. Moreover, every $C \in \mathcal{T}$ has probability
+\[
+\mu_z(C) = \frac{z^{w(C)}}{L(z)} \le 2^{-\log_2 L(z) + \alpha N \log_2 z + (2/\alpha)\eta_N}
+\]
+(immediate at $z = 1$ since $\log_2 z = 0$ and $\eta_N \ge 0$, and using $w(C) \ge \alpha N - \eta_N$ with $0 \le -\log_2 z \le 2/\alpha$ when $g(1) \ge \alpha N$). Therefore, applying Theorem~\ref{thm:stab-gf-barrier} to $S$ at relative distance $\alpha \le 16/125$ gives
+\[
+|\mathcal{T}| \ge \frac{\mu_z(\mathcal{T})}{\max_{C \in \mathcal{T}} \mu_z(C)}
+\ge \frac{1}{2}\, 2^{\log_2 L(z) - \alpha N \log_2 z - (2/\alpha)\eta_N}
+\ge \frac{1}{2}\, 2^{m - N\RQGV(\alpha) - (2/\alpha)\eta_N}.
+\]
+Setting $E := \mathcal{T} \setminus \{0\}$ and using $N\RQGV(\alpha) < N\RQGV(\delta) + \frac{\epsilon}{3}N \le K - \frac{2\epsilon}{3}N$ together with $(2/\alpha)\eta_N = o(N)$, we obtain $|E| \ge 2^{m - K + \epsilon N / 2}$ for all sufficiently large $N$.
+
+Let $X := |E \cap (T^\perp \setminus T)|$. By~\eqref{eq:dist-lift-stab}, $d(\widetilde{S}) \ge \lfloor \delta N \rfloor$ implies $X = 0$. If $K = m$, then $T = \{0\}$, $T^\perp = D/S$, and $X = |E| \ge 1$ deterministically, so $\Prob(X = 0) = 0$. For $1 \le K < m$, Lemma~\ref{lem:sp-second-moment} gives $\E[X] = p|E|$ with $p = 2^{K-m}\frac{1 - 2^{-2K}}{1 - 2^{-2m}} \ge \frac{3}{4}\,2^{K-m}$ and
+\begin{align*}
+\Var(X) &= |E|p(1 - p) + \sum_{x \ne y \in E} p\bigl(\Prob(y \in T^\perp \setminus T \mid x \in T^\perp \setminus T) - p\bigr) \\
+&\le \E[X] + |E|^2 p^2 \frac{q_1 - p}{p} \le \E[X] + \frac{(\E[X])^2}{2^{2K} - 1}.
+\end{align*}
+By Chebyshev's inequality,
+\begin{align*}
+\Prob\bigl(d(\widetilde{S}) \ge \lfloor \delta N \rfloor\bigr)
+&\le \Prob(X = 0) \le \frac{\Var(X)}{(\E[X])^2} \\
+&\le \frac{1}{p|E|} + \frac{1}{2^{2K} - 1} \le \frac{4}{3}\,2^{-\epsilon N/2} + \frac{1}{2^{2\epsilon N} - 1} = 2^{-\Omega(N)}.
+\end{align*}
+\end{IEEEproof}
+
+\section{Exact CSS Coset-Leader Bounds and the CSS-GV Concatenation Barrier (\texorpdfstring{$\delta \le 1/13$}{delta <= 1/13})}\label{sec:css-barrier}
+
+We now specialize our framework to binary CSS codes. Working directly with the $X$- and $Z$-coset-leader generating functions $L_X(z)$ and $L_Z(z)$ reveals an exact \emph{cross-pairing} cancellation in the Cauchy--Schwarz ratio bound, a sharper full binary pivot-Fourier bound achieving exact equality on trivial CSS codes, and strict pairwise negative correlation on $\GL(m, \F_2)$ for uniformly random outer CSS codes with arbitrary stabilizer splits.
+
+\subsection{CSS Cross-Pairing and Full Binary Pivot-Fourier Bounds}\label{sec:css-gf}
+
+\begin{theorem}[Finite-Length Coset-Leader Bounds for CSS Codes]\label{thm:css-gf}
+Let $S = S_X \times S_Z$ be any binary $[[n, k]]$ CSS code ($S_X \subseteq S_Z^\perp \subseteq \F_2^n$, $\dim S_X = r_X$, $\dim S_Z = r_Z$, $r_X + r_Z = n - k$). For every $z \in (0, 1]$, define
+\begin{equation}\label{eq:tbin-bbin}
+\tbin := \frac{1 - z}{1 + z}, \qquad \bbin := \frac{2\sqrt{z}}{1 + z}, \qquad \zcut := 3 - 2\sqrt{2} \approx 0.17157.
+\end{equation}
+Then:
+\begin{enumerate}
+\item \emph{(Cross-paired binary Cauchy--Schwarz bounds.)}
+\begin{align}
+L_X(z) &\ge 2^{-r_Z}(1 + z)^n \frac{W_{S_Z}(\tbin)}{W_{S_X}(\bbin)}, \qquad
+L_Z(z) \ge 2^{-r_X}(1 + z)^n \frac{W_{S_X}(\tbin)}{W_{S_Z}(\bbin)}, \label{eq:css-indiv-ratio} \\
+L_X(z) L_Z(z) &\ge 2^{k-n}(1 + z)^{2n} \frac{W_{S_X}(\tbin) W_{S_Z}(\tbin)}{W_{S_X}(\bbin) W_{S_Z}(\bbin)}, \label{eq:css-cross-ratio}
+\end{align}
+where $\tbin \ge \bbin$ if and only if $0 < z \le \zcut$.
+\item \emph{(Full CSS Pivot-Fourier bounds.)}
+\begin{align}
+L_X(z) &\ge 2^{-r_Z}(1 + z)^{n - r_X} W_{S_Z}(\tbin), \qquad
+L_Z(z) \ge 2^{-r_X}(1 + z)^{n - r_Z} W_{S_X}(\tbin), \label{eq:css-indiv-pivot} \\
+L_X(z) L_Z(z) &\ge 2^{k-n}(1 + z)^{n + k} W_{S_X}(\tbin) W_{S_Z}(\tbin), \label{eq:css-full-pivot}
+\end{align}
+with exact equality in~\eqref{eq:css-indiv-pivot}--\eqref{eq:css-full-pivot} for all $z \in (0, 1]$ on disjoint single-qubit CSS stabilizers $S_X = \langle e_1, \dots, e_{r_X} \rangle$, $S_Z = \langle e_{r_X+1}, \dots, e_{r_X+r_Z} \rangle$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~1:} Set $a_x := z^{|x|_H}$ for $x \in \F_2^n$. Applying Cauchy--Schwarz across the cosets of $S_Z^\perp / S_X$ identically to~\eqref{eq:cs-step} yields
+\begin{equation}\label{eq:css-cs}
+W_{S_Z^\perp}(z)^2 \le L_X(z) \sum_{s \in S_X}\sum_{x \in S_Z^\perp} z^{(|x|_H + |x + s|_H)/2}.
+\end{equation}
+Expanding $\1_{S_Z^\perp}(x) = 2^{-r_Z}\sum_{u \in S_Z} (-1)^{u \cdot x}$, the inner sum factors over coordinates $j = 1, \dots, n$ with single-bit kernel
+\[
+\psi_{\mathrm{bin}}(s_j, u_j) := \sum_{x_j \in \{0, 1\}} (-1)^{u_j x_j} z^{(x_j + (x_j \oplus s_j))/2}
+= (1 + z)\cdot \begin{cases}
+1, & (s_j, u_j) = (0, 0), \\
+\tbin, & (s_j, u_j) = (0, 1), \\
+\bbin, & (s_j, u_j) = (1, 0), \\
+0, & (s_j, u_j) = (1, 1).
+\end{cases}
+\]
+Because $0 \le \psi_{\mathrm{bin}}(s_j, u_j) \le (1 + z)\bbin^{s_j}\tbin^{u_j}$ for all $(s_j, u_j) \in \F_2^2$, multiplying across $j = 1, \dots, n$ and invoking~\eqref{eq:macwilliams-bin} gives
+\[
+\sum_{x \in S_Z^\perp} z^{(|x|_H + |x + s|_H)/2} \le 2^{-r_Z}(1 + z)^n \bbin^{|s|_H} W_{S_Z}(\tbin) = \bbin^{|s|_H} W_{S_Z^\perp}(z).
+\]
+Summing over $s \in S_X$, dividing~\eqref{eq:css-cs} by $W_{S_Z^\perp}(z) \ge 1$, and substituting~\eqref{eq:macwilliams-bin} proves the first inequality in~\eqref{eq:css-indiv-ratio}; exchanging $S_X$ and $S_Z$ proves the second. Multiplying them (using $r_X + r_Z = n - k$) cross-pairs $W_{S_X}$ with $W_{S_X}$ and $W_{S_Z}$ with $W_{S_Z}$, giving~\eqref{eq:css-cross-ratio}. Finally, $\tbin \ge \bbin \iff 1 - z \ge 2\sqrt{z} \iff (\sqrt{z} + 1)^2 \le 2 \iff \sqrt{z} \le \sqrt{2} - 1 \iff z \le 3 - 2\sqrt{2} = \zcut$.
+
+\emph{Part~2:} Choose $r_X$ independent pivot coordinates of $S_X$ and set them to $0$, defining a coordinate subspace $V_X \subseteq \F_2^n$ of dimension $n - r_X$. Because $S_X \subseteq S_Z^\perp$, every coset in $S_Z^\perp / S_X$ meets $V_X$ in a unique point, so $L_X(z) \ge W_{S_Z^\perp \cap V_X}(z)$. Expanding $\1_{S_Z^\perp}(x) = 2^{-r_Z}\sum_{u \in S_Z} (-1)^{u \cdot x}$ yields
+\[
+W_{S_Z^\perp \cap V_X}(z) = 2^{-r_Z}\sum_{u \in S_Z}\prod_{j=1}^n \phi_{X, j}(u_j),
+\]
+where $\phi_{X, j}(u_j) = 1 \ge \tbin^{u_j}$ on each of the $r_X$ pivot coordinates of $S_X$, and $\phi_{X, j}(u_j) = 1 + (-1)^{u_j} z = (1 + z)\tbin^{u_j}$ on each of the $n - r_X$ free coordinates. Hence $L_X(z) \ge 2^{-r_Z}(1 + z)^{n - r_X} W_{S_Z}(\tbin)$, and symmetrically $L_Z(z) \ge 2^{-r_X}(1 + z)^{n - r_Z} W_{S_X}(\tbin)$. Multiplying gives~\eqref{eq:css-full-pivot} since $(n - r_X) + (n - r_Z) = n + k$.
+
+On $S_X = \langle e_1, \dots, e_{r_X} \rangle$, $S_Z = \langle e_{r_X+1}, \dots, e_{r_X+r_Z} \rangle$, we have $L_X(z) = (1 + z)^k$ and $W_{S_Z}(\tbin) = (1 + \tbin)^{r_Z} = (2/(1 + z))^{r_Z}$, so the right-hand side of~\eqref{eq:css-indiv-pivot} equals $2^{-r_Z}(1 + z)^{n - r_X}(2/(1+z))^{r_Z} = (1 + z)^k = L_X(z)$ identically for all $z \in (0, 1]$.
+\end{IEEEproof}
+
+Table~\ref{tab:finite-css} benchmarks Theorem~\ref{thm:css-gf} at $z = 0.2$ on four CSS codes—the disjoint single-qubit $[[4, 2, 1]]$ code ($S_X = \langle e_1 \rangle$, $S_Z = \langle e_2 \rangle$), the self-dual $[[4, 2, 2]]$ and $[[6, 4, 2]]$ codes, and the $[[7, 1, 3]]$ Steane code—demonstrating exact tightness on the trivial $[[4, 2, 1]]$ CSS code and a $5.677\times$ improvement from the stabilizer weight enumerator factor $W_{S_X}(\tbin) W_{S_Z}(\tbin)$ on the Steane code.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Finite-Length Evaluation of CSS Coset-Leader Bounds at $z = 0.2$ ($\tbin = 2/3$, Rounded to Four Decimal Places)}
+\label{tab:finite-css}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+CSS Code & $X$-Coset Weights & Exact $L_X L_Z$ & Cross~\eqref{eq:css-cross-ratio} & Pivot ($W \to 1$) & Full Pivot~\eqref{eq:css-full-pivot} & Gain $W_{S_X} W_{S_Z}$ \\
+\midrule
+Triv.\ $[[4, 2, 1]]$ & $\{0:1,\, 1:2,\, 2:1\}$ & $2.0736$ & $0.9802$ & $0.7465$ & $\bm{2.0736}$ & $2.778\times$ \\
+$[[4, 2, 2]]$ CSS & $\{0:1,\, 2:3\}$ & $1.2544$ & $0.9002$ & $0.7465$ & $1.0705$ & $1.434\times$ \\
+$[[6, 4, 2]]$ CSS & $\{0:1,\, 2:15\}$ & $2.5600$ & $1.9220$ & $1.5479$ & $1.8317$ & $1.183\times$ \\
+$[[7, 1, 3]]$ Steane & $\{0:1,\, 3:1\}$ & $1.0161$ & $0.1140$ & $0.0672$ & $0.3814$ & $5.677\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{CSS-GV Generating-Function Barrier Through \texorpdfstring{$\delta \le 1/13$}{delta <= 1/13}}\label{sec:css-gf-barrier}
+
+For any binary $[[n, k]]$ CSS code (with arbitrary $r_X, r_Z$ and no $X/Z$-symmetry required), define
+\begin{equation}\label{eq:Fcss-hcss}
+\FCSS(z) := \frac{k - \log_2\bigl(L_X(z) L_Z(z)\bigr)}{n}, \qquad \hCSS(z) := \frac{1 - \log_2(1 + z)}{1 + \log_2(1 + z)}.
+\end{equation}
+
+\begin{theorem}[CSS-GV Generating-Function Barrier]\label{thm:css-gf-barrier}
+For every binary $[[n, k]]$ CSS code $S = S_X \times S_Z$ ($n \ge 1$, $0 \le k \le n$), every relative distance $0 < \delta \le 1/13 \approx 0.07692$, and every $z \in (0, 1]$,
+\begin{equation}\label{eq:css-gf-barrier}
+k - \log_2\bigl(L_X(z) L_Z(z)\bigr) + 2n\delta\log_2 z \le n \RCSS(\delta) = n\bigl(1 - 2 H_2(\delta)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Dividing~\eqref{eq:css-gf-barrier} by $n$, we must prove $\FCSS(z) + 2\delta\log_2 z \le \RCSS(\delta)$ for all $z \in (0, 1]$ and $0 < \delta \le 1/13$.
+
+\emph{Regime~1 ($0 < z \le \zcut = 3 - 2\sqrt{2}$):} By Theorem~\ref{thm:css-gf}(1), $\tbin \ge \bbin$ on $(0, \zcut]$, so both ratios $W_{S_X}(\tbin)/W_{S_X}(\bbin)$ and $W_{S_Z}(\tbin)/W_{S_Z}(\bbin)$ are at least~$1$, giving $L_X(z) L_Z(z) \ge 2^{k-n}(1 + z)^{2n}$ and hence
+\begin{equation}\label{eq:Fcss-small-z}
+\FCSS(z) \le 1 - 2\log_2(1 + z) \qquad \text{for all } z \in (0, \zcut].
+\end{equation}
+Adding $2\delta\log_2 z$ and invoking~\eqref{eq:var-css} gives $\FCSS(z) + 2\delta\log_2 z \le \RCSS(\delta)$.
+
+\emph{Regime~2 ($\zcut \le z \le 1$):} Monotonicity of $L_X L_Z$ and~\eqref{eq:Fcss-small-z} at $z = \zcut$ give the flat cap
+\begin{equation}\label{eq:Fcss-flat-cap}
+\FCSS(z) \le \FCSS(\zcut) \le 1 - 2\log_2(4 - 2\sqrt{2}) =: \ACSS \qquad \text{for all } z \in [\zcut, 1].
+\end{equation}
+On the other hand, writing $r := k/n \in [0, 1]$, $L_X L_Z \ge 1$ gives $\FCSS(z) \le r$, while Theorem~\ref{thm:css-gf}(2) with $W_{S_X}(\tbin), W_{S_Z}(\tbin) \ge 1$ gives
+\[
+\FCSS(z) \le 1 - (1 + r)\log_2(1 + z).
+\]
+Maximizing $\min(r, 1 - (1 + r)\log_2(1 + z))$ over $r \in [0, 1]$ occurs at $r = \hCSS(z)$, so $\FCSS(z) \le \hCSS(z)$ for all $z \in (0, 1]$. Differentiating with respect to $\log_2 z$ yields
+\begin{equation}\label{eq:dh-css}
+-\frac{d\hCSS}{d(\log_2 z)} = \frac{2z}{(1 + z)\bigl(1 + \log_2(1 + z)\bigr)^2}.
+\end{equation}
+Set $z_0 := 57/250 = 0.228 \in (\zcut, 1/3)$ and $\delta_1 := 1/13$. Appendix~\ref{app:rat-css} verifies by exact finite rational arithmetic that:
+\begin{enumerate}
+\item $\hCSS(z_0) < 19/35 < \ACSS$;
+\item $-\frac{d\hCSS}{d(\log_2 z)} > 2\delta_1 = 2/13$ everywhere on $[z_0, 1]$ (split over $[z_0, 1/3]$, $[1/3, 1/2]$, and $[1/2, 1]$);
+\item $\ACSS + 2\delta_1\log_2 z_0 < \RCSS(\delta_1)$ and $\frac{\delta_1}{1 - \delta_1} = \frac{1}{12} < z_0$.
+\end{enumerate}
+Exactly as in Theorem~\ref{thm:stab-gf-barrier}, properties~(1)--(2) imply $\FCSS(z) + 2\delta\log_2 z \le \ACSS + 2\delta\log_2 z_0$ for all $z \in [\zcut, 1]$ and $0 < \delta \le \delta_1$, and property~(3) implies that $\Delta_{\mathrm{CSS}}(\delta) := \RCSS(\delta) - (\ACSS + 2\delta\log_2 z_0)$ has $\Delta'_{\mathrm{CSS}}(\delta) = 2\log_2\bigl(\frac{\delta}{1 - \delta}\bigr) - 2\log_2 z_0 < 0$ on $(0, \delta_1]$, so $\Delta_{\mathrm{CSS}}(\delta) \ge \Delta_{\mathrm{CSS}}(\delta_1) > 0$.
+\end{IEEEproof}
+
+\begin{remark}[CSS Envelope Limit]\label{rem:css-env}
+The exact intersection $\hCSS(z^*_{\mathrm{CSS}}) = \ACSS \approx 0.54311$ occurs at $z^*_{\mathrm{CSS}} \approx 0.22781$, and $\ACSS + 2\delta\log_2 z^*_{\mathrm{CSS}} = \RCSS(\delta)$ crosses at $\delta_{\mathrm{CSS}}^{\mathrm{env}} \approx 0.07787$. Hence our certified rational threshold $\delta_1 = 1/13 \approx 0.07692$ captures over $98.7\%$ of the full CSS two-bound envelope.
+\end{remark}
+
+\subsection{Exact \texorpdfstring{$\GL(m, \F_2)$}{GL(m, F2)} Negative Correlation and Random Outer CSS Converse}\label{sec:css-concat}
+
+Unlike general outer stabilizers—where $\Sp(2m, \F_2)$ introduces a small positive pairwise correlation of order $O(2^{-2K})$ (Lemma~\ref{lem:sp-second-moment})—uniformly random outer CSS codes enjoy \emph{strict pairwise negative correlation} for every stabilizer split $m_X + m_Z = m - K$.
+
+\begin{lemma}[Exact $\GL(m, \F_2)$ Negative Correlation for Outer CSS Codes]\label{lem:gl-neg-corr}
+Fix integers $m \ge 2$, $1 \le K \le m$, and $m_X, m_Z \ge 0$ with $m_X + m_Z = m - K$. Let $(T_X, T_Z)$ be chosen uniformly at random from all pairs of binary linear subspaces of $\F_2^m$ satisfying $\dim T_X = m_X$, $\dim T_Z = m_Z$, and $T_X \subseteq T_Z^\perp$. Set $A_X := T_Z^\perp \setminus T_X$ and $M_X := |A_X| = 2^{m - m_Z}(1 - 2^{-K})$. Then for any distinct nonzero vectors $x, y \in \F_2^m \setminus \{0\}$,
+\begin{equation}\label{eq:gl-moments}
+p_X := \Prob(x \in A_X) = \frac{M_X}{2^m - 1}, \qquad
+q_X := \Prob(x, y \in A_X) = \frac{M_X(M_X - 1)}{(2^m - 1)(2^m - 2)} \le p_X^2,
+\end{equation}
+with strict inequality $q_X < p_X^2$ whenever $K < m$. The identical formulas hold for $A_Z := T_X^\perp \setminus T_Z$ with $M_Z := 2^{m - m_X}(1 - 2^{-K})$.
+\end{lemma}
+
+\begin{IEEEproof}
+For every $g \in \GL(m, \F_2)$, the map $(T_X, T_Z) \mapsto \bigl(g T_X, (g^\top)^{-1} T_Z\bigr)$ preserves dimensions and Euclidean orthogonality (since $(g u)^\top (g^\top)^{-1} v = u^\top v = 0$), and therefore defines a bijection on the set of valid outer CSS pairs. Under this bijection, $A_X = T_Z^\perp \setminus T_X$ maps to $((g^\top)^{-1} T_Z)^\perp \setminus g T_X = g A_X$. Hence the random subset $A_X \subseteq \F_2^m \setminus \{0\}$ has fixed size $M_X = 2^{m - m_Z} - 2^{m_X} = 2^{m - m_Z}(1 - 2^{-K})$ and a $\GL(m, \F_2)$-invariant law.
+
+Over $\F_2$, every pair of distinct nonzero vectors $(x, y)$ in $\F_2^m \setminus \{0\}$ is linearly independent, so $\GL(m, \F_2)$ acts transitively both on $\F_2^m \setminus \{0\}$ (size $2^m - 1$) and on ordered pairs of distinct nonzero vectors (size $(2^m - 1)(2^m - 2)$). Averaging over the group action gives $p_X = M_X/(2^m - 1)$ and $q_X = M_X(M_X - 1)/((2^m - 1)(2^m - 2))$. Finally, $q_X \le p_X^2 \iff (M_X - 1)(2^m - 1) \le M_X(2^m - 2) \iff M_X \le 2^m - 1$, which holds for all $1 \le K \le m$ and is strict whenever $K < m$ (as $m_X + m_Z \ge 1$ forces $M_X < 2^m - 1$).
+\end{IEEEproof}
+
+\begin{theorem}[CSS-GV Random Outer Concatenation Barrier]\label{thm:css-concat-barrier}
+Fix $0 < \delta \le 1/13$ and $\epsilon > 0$. Consider any sequence (indexed by $N \to \infty$) of direct sums $(S_X, S_Z) = \bigl(\bigoplus_{i=1}^M S_{X,i}, \bigoplus_{i=1}^M S_{Z,i}\bigr)$ of binary inner CSS codes of blocklengths $n_i$ encoding $m_i$ qubits, with total length $N = \sum_{i=1}^M n_i$, total logical qubits $m = \sum_{i=1}^M m_i$, sublinear maximum blocklength $n_{\max} := \max_i n_i = o(N)$, and global $X/Z$-symmetry $L_X(z) = L_Z(z)$ for all $z \in (0, 1]$ (in particular, any direct sum of self-dual CSS blocks $S_{X,i} = S_{Z,i}$). Concatenate with a uniformly random outer CSS code $(T_X, T_Z)$ on $\F_2^m$ of arbitrary stabilizer split $m_X + m_Z = m - K$ encoding $K$ logical qubits overall. If $K/N \ge \RCSS(\delta) + \epsilon$, then the probability that the concatenated $[[N, K]]$ CSS code achieves distance $\min(d_X, d_Z) \ge \lfloor \delta N \rfloor$ is $2^{-\Omega(N)}$.
+\end{theorem}
+
+\begin{IEEEproof}
+Since $\delta \le 1/13$, we have $\RCSS(\delta) \ge \RCSS(1/13) > 0.217$, which implies $m \ge K \ge (\RCSS(\delta) + \epsilon)N \to \infty$ (in particular, $m \ge 2$ for all sufficiently large $N$). By continuity of $\RCSS$, fix $\alpha \in (0, \delta)$ with $\RCSS(\alpha) < \RCSS(\delta) + \epsilon/3$.
+
+Because $m_X + m_Z = m - K$, we have $\min(m_X, m_Z) \le (m - K)/2$. Assume without loss of generality that $m_Z \le m_X$, so $m_Z \le (m - K)/2$ (otherwise apply the identical argument to the $Z$-cosets $S_X^\perp / S_Z$ and $A_Z = T_X^\perp \setminus T_Z$, using $L_Z \equiv L_X$).
+
+For $z \in (0, 1]$, define the tilted product measure $\mu_{X, z}(C_X) := z^{w_H(C_X)}/L_X(z)$ on $S_Z^\perp / S_X = \prod_{i=1}^M (S_{Z,i}^\perp / S_{X,i})$ (of size $2^m$). As in Theorem~\ref{thm:stab-concat-barrier}, choose $z \in (0, 1]$ so that $\E_{\mu_{X,z}}[w_H(C_X)] = \alpha N$ if $\E_{\mu_{X,1}}[w_H(C_X)] \ge \alpha N$, and $z = 1$ otherwise. The Shannon entropy bound $m \ge H(\mu_{X,z}) = \log_2 L_X(z) - \alpha N\log_2 z$ gives $0 \le -\log_2 z \le \frac{m}{\alpha N} \le \frac{1}{\alpha}$. With $\eta_N := N(n_{\max}/N)^{1/4} = o(N)$, Popoviciu's variance bound $\Var_{\mu_{X,z}}(w_H(C_X)) \le n_{\max} N/4$ and Chebyshev's inequality imply that the typical set $\mathcal{T}_X := \{C_X \in S_Z^\perp/S_X : |w_H(C_X) - \E_{\mu_{X,z}}[w_H]| \le \eta_N\}$ satisfies $\mu_{X,z}(\mathcal{T}_X) \ge 1/2$ and $\max_{C_X \in \mathcal{T}_X} w_H(C_X) < \lfloor \delta N \rfloor$ for all sufficiently large $N$, while
+\[
+|\mathcal{T}_X| \ge \frac{1}{2}\, 2^{\log_2 L_X(z) - \alpha N\log_2 z - (1/\alpha)\eta_N}.
+\]
+By $L_X(z) = L_Z(z)$ and Theorem~\ref{thm:css-gf-barrier} applied at $\alpha < \delta \le 1/13$,
+\[
+m - 2\log_2 L_X(z) + 2\alpha N\log_2 z \le N \RCSS(\alpha),
+\]
+whence
+\[
+\log_2 L_X(z) - \alpha N\log_2 z \ge \frac{m - N\RCSS(\alpha)}{2}.
+\]
+Removing the zero coset, the subset $E_X := \mathcal{T}_X \setminus \{0\} \subseteq \F_2^m \setminus \{0\}$ satisfies
+\[
+|E_X| \ge 2^{(m - N\RCSS(\alpha))/2 - o(N)} \ge 2^{(m - K)/2 + \epsilon N / 4}
+\]
+for all sufficiently large $N$.
+
+Let $Y := |E_X \cap A_X|$, where $A_X = T_Z^\perp \setminus T_X$. By~\eqref{eq:dist-lift-css}, $\min(d_X, d_Z) \ge \lfloor \delta N \rfloor$ implies $Y = 0$. By Lemma~\ref{lem:gl-neg-corr}, $q_X \le p_X^2$ and $m_Z \le (m - K)/2$ give
+\[
+p_X = \frac{2^{m - m_Z}(1 - 2^{-K})}{2^m - 1} > 2^{-m_Z}(1 - 2^{-K}) \ge 2^{-(m - K)/2}(1 - 2^{-K}) \ge \frac{1}{2}\,2^{-(m - K)/2},
+\]
+and
+\[
+\Var(Y) = |E_X|p_X(1 - p_X) + |E_X|(|E_X| - 1)(q_X - p_X^2) \le \E[Y].
+\]
+Therefore, Chebyshev's inequality yields
+\begin{align*}
+\Prob\bigl(\min(d_X, d_Z) \ge \lfloor \delta N \rfloor\bigr)
+&\le \Prob(Y = 0) \le \frac{\Var(Y)}{(\E[Y])^2} \\
+&\le \frac{1}{p_X |E_X|} \le 2^{-\epsilon N/4 + 1} = 2^{-\Omega(N)}.
+\end{align*}
+\end{IEEEproof}
+
+\section{Structural Obstructions, Scope Boundaries, and Open Problems}\label{sec:discussion}
+
+Theorems~\ref{thm:stab-concat-barrier} and~\ref{thm:css-concat-barrier} show that, throughout the low-to-moderate distance regimes $\delta \le 16/125$ (for general stabilizers) and $\delta \le 1/13$ (for $X/Z$-symmetric CSS codes), arbitrary sublinear-length inner degeneracy cannot overcome the quantum or CSS Gilbert--Varshamov curves under uniformly random outer concatenation. At the same time, our analysis exposes the exact analytical mechanism limiting the method to $\delta_{\mathrm{stab}}^{\mathrm{env}} \approx 0.12865$ and $\delta_{\mathrm{CSS}}^{\mathrm{env}} \approx 0.07787$, as well as the structural regimes that remain open.
+
+\subsection{Why the Two-Bound Envelope Plateaus Above \texorpdfstring{$z = 1/9$}{z = 1/9}}\label{sec:obstructions}
+
+In Theorem~\ref{thm:stab-gf-barrier}, the bound $F(z) \le 1 - \log_2(1 + 3z)$ holds cleanly up to $z = 1/9$ because $t \ge b$ forces $W_S(t)/W_S(b) \ge 1$. Above $z = 1/9$, $t < b$, so the ratio $W_S(t)/W_S(b)$ can drop exponentially below~$1$, and we fall back to the envelope $\min(A, h(z))$ which plateaus at $A = \log_2(3/2)$ on $[1/9, z^* \approx 0.15790]$ (and identically at $\ACSS \approx 0.54311$ on $[\zcut, z^*_{\mathrm{CSS}} \approx 0.22781]$ in the CSS case). Three natural attempts to tighten $F(z)$ inside this narrow transition window encounter concrete obstructions:
+\begin{enumerate}
+\item \emph{Higher-order H\"older inequalities:} Replacing Cauchy--Schwarz ($m = 2$) in~\eqref{eq:cs-step} by $m$-th power H\"older ($m \ge 3$) replaces the single-site shift factor $2\sqrt{z}$ by $z^{1/m} + z^{1 - 1/m}$, which is strictly larger than $2\sqrt{z}$ by the AM--GM inequality and therefore shrinks the crossover below $z = 1/9$.
+\item \emph{Free two-parameter Cauchy--Schwarz tilting:} Bounding $W_D(y)$ instead of $W_D(z)$ via $y^{|x|} \le z^{w(C)/2} u^{|x|}$ with $u := y/\sqrt{z}$ yields the stabilizer ratio $W_S(t(y))^2 / \bigl(W_S(t(u^2)) W_S(b(u^2))\bigr)$. Universal cancellation requires $t(y) \ge \max\bigl(t(u^2), b(u^2)\bigr)$, which forces $y \le u^2 = y^2/z$ (so $y \ge z$ and $u \ge \sqrt{z}$); for any $z > 1/9$, this implies $u > 1/3$ and hence $t(y) \le t(z) < 2/3 < (2u + 2u^2)/(1 + 3u^2) = b(u^2)$.
+\item \emph{Substituting rate--distance converses into Theorem~\ref{thm:stab-gf}(4):} Asymptotically, Theorem~\ref{thm:stab-gf}(4) converts any rate upper bound $R_{\mathrm{ub}}(\alpha)$ into $F(z) \le R_{\mathrm{ub}}(\alpha) - \alpha\log_2 z$. For Quantum Singleton ($R_{\mathrm{ub}}(\alpha) = 1 - 2\alpha$), $-\log_2 z \ge -\log_2(0.158) \approx 2.66 > 2$ throughout $z \in [1/9, 0.158]$, so the minimum over $\alpha \ge 0$ is pinned at $\alpha = 0$ (giving $1 > A$). Even at the zero-rate endpoint of Rains's shadow LP bound~\cite{Rains03} (or the Ashikhmin--Litsyn LP framework~\cite{AshikhminLitsyn99}), taking $\alpha = (3 - \sqrt{3})/4 \approx 0.3170$ still yields $-\alpha\log_2 z > 0.843 > A \approx 0.585$ on $[1/9, 0.158]$.
+\end{enumerate}
+Closing the remaining gap $(16/125, \delta_{\mathrm{QGV}} \approx 0.18929)$ for general stabilizers—or $(1/13, \delta_{\mathrm{CSS\text{-}GV}} \approx 0.11003)$ for CSS codes—therefore requires a genuinely new upper bound on $F(z)$ specifically on the window $z \in (1/9, 0.18)$ (resp.\ $z \in (3 - 2\sqrt{2}, 0.25)$), for instance by exploiting the full $W_S(t)$ factor retained in~\eqref{eq:stab-full-pivot} and~\eqref{eq:css-full-pivot} together with the isotropic perfect-square constraint~\eqref{eq:stab-perfect-sq}.
+
+\subsection{Open Problems and Scope Boundaries}\label{sec:open-problems}
+
+Four concrete directions remain open beyond the scope of Theorems~\ref{thm:stab-concat-barrier} and~\ref{thm:css-concat-barrier}:
+\begin{itemize}
+\item \textbf{Extending the generating-function barriers to $\delta_{\mathrm{QGV}}$ and $\delta_{\mathrm{CSS\text{-}GV}}$:} Does~\eqref{eq:stab-gf-barrier} hold for all $0 < \delta < \delta_{\mathrm{QGV}}$ (and~\eqref{eq:css-gf-barrier} for all $0 < \delta < \delta_{\mathrm{CSS\text{-}GV}}$), or does there exist a finite binary stabilizer block $S$ violating $k - \log_2 L(z) + n\delta\log_2 z \le n\RQGV(\delta)$ for some $\delta \in (0.12865, \delta_{\mathrm{QGV}})$? Notably, a single finite stabilizer block violating~\eqref{eq:stab-gf-barrier} at some $\delta$ with $\RQGV(\delta) > 0$ would immediately yield a concatenated family beating $\RQGV(\delta)$ via $j$-fold repetition and a first-moment union bound $p L(z)^j z^{-jn\delta}$ over a random outer stabilizer.
+\item \textbf{Asymmetric inner CSS blocks ($L_X \not\equiv L_Z$):} While Theorem~\ref{thm:css-gf-barrier} holds for every CSS code regardless of $X/Z$ asymmetry, Theorem~\ref{thm:css-concat-barrier} assumes $L_X \equiv L_Z$ so that a single tilt $z$ aligns both $X$- and $Z$-means to $\alpha N$. Ruling out asymmetric inner CSS codes would require decoupled tilts $(z_X, z_Z)$, where the cross-ratios $W_{S_Z}(\tbin(z_X))/W_{S_Z}(\bbin(z_Z))$ no longer cancel automatically.
+\item \textbf{Macroscopic inner blocks, structured outer codes, and non-additive codes:} Our concatenation converses leave unrestricted inner blocks of linear length $n_{\max} = \Theta(N)$, carefully matched or structured outer codes (such as algebraic-geometry outer codes), and non-additive quantum codes.
+\item \textbf{Tightness of $\RQGV(\delta)$ and the general zero-rate threshold $\delta_Q^*$:} Determining whether $R_Q(\delta) = \RQGV(\delta)$ on $(0, \delta_{\mathrm{QGV}})$, or narrowing the wide gap between $\delta_{\mathrm{QGV}} \approx 0.18929$ and Rains's shadow LP bound $(3 - \sqrt{3})/4 \approx 0.31699$~\cite{Rains03}, remains open.
+\end{itemize}
+
+\begin{remark}[Reproducible Exact Verification Scope]\label{rem:verification}
+All finite-length code benchmarks (Tables~\ref{tab:finite-stab} and~\ref{tab:finite-css}), exact rational arithmetic inequalities in Appendices~\ref{app:rat-stab} and~\ref{app:rat-css} (computed via Python's exact \texttt{fractions.Fraction} arithmetic with zero floating-point rounding), and exact $\GL(m, \F_2)$ negative-correlation checks are reproduced by a self-contained verification script archived in the companion repository listed on the first page. Formal mechanization of Theorems~\ref{thm:stab-gf}--\ref{thm:css-concat-barrier} and Lemmas~\ref{lem:sp-second-moment}--\ref{lem:gl-neg-corr} in Lean~4 remains an open engineering step.
+\end{remark}
+
+\appendices
+
+\section{Exact Rational Certification for Theorem~\ref{thm:stab-gf-barrier} (\texorpdfstring{$\delta \le 16/125$}{delta <= 16/125})}\label{app:rat-stab}
+
+Set $A := \log_2(3/2)$, $z_0 := 791/5000 = 0.1582$, and $\delta_1 := 16/125 = 0.128$. Every inequality below reduces to an exact comparison of positive integers or rational numbers (verified directly in exact integer arithmetic).
+
+\emph{Step~1 (Certifying $h(z_0) < 31/53 < A$):} First, $(3/2)^{53} > 2^{31}$ certifies $A = \log_2(3/2) > 31/53$. Second,
+\[
+h(z_0) = \frac{1 - \log_2(1 + z_0)}{1 + \log_2(1 + 3z_0) - \log_2(1 + z_0)} < \frac{31}{53}
+\iff 22 < 31\log_2(1 + 3z_0) + 22\log_2(1 + z_0),
+\]
+which is equivalent to the exact rational inequality
+\[
+(1 + 3z_0)^{31} (1 + z_0)^{22} = \left(\frac{7373}{5000}\right)^{31}\left(\frac{5791}{5000}\right)^{22} > 2^{22}.
+\]
+Hence $h(z_0) < 31/53 < A$.
+
+\emph{Step~2 (Certifying $-\frac{dh}{d(\log_2 z)} > 16/125$ on $[z_0, 1]$):} Recall~\eqref{eq:dh-stab}. Both $z/(1 + z)$ and $1 + B(z) = 1 + \log_2((1 + 3z)/(1 + z))$ are strictly increasing on $(0, 1]$, while $h(z)$ is strictly decreasing on $(0, 1]$ (since $c(z) \ge 0$, $c' < 0$, and $B' > 0$). We split $[z_0, 1]$ into three subintervals:
+\begin{itemize}
+\item On $[1/2, 1]$: $z/(1 + z) \ge 1/3$ and $1 + B(z) \le 1 + B(1) = 2$, so the first term of~\eqref{eq:dh-stab} alone gives $-\frac{dh}{d(\log_2 z)} \ge (1/3)/2 = 1/6 > 16/125$.
+\item On $[1/3, 1/2]$: $z/(1 + z) \ge 1/4$ and $1 + B(z) \le 1 + B(1/2) = 1 + \log_2(5/3) < 1 + 3/4 = 7/4$ (since $(5/3)^4 = 625/81 < 8 = 2^3$), so the first term alone gives $-\frac{dh}{d(\log_2 z)} \ge (1/4)/(7/4) = 1/7 > 16/125$.
+\item On $[z_0, 1/3]$: First, $(3/2)^{41} < 2^{24}$ implies $1 + B(z) \le 1 + B(1/3) = 1 + A < 1 + 24/41 = 65/41$. Second, $h(z) \ge h(1/3) = \frac{1 - \log_2(4/3)}{1 + \log_2(3/2)} = \frac{A}{1 + A} > \frac{31/53}{1 + 31/53} = \frac{31}{84}$. Third, $\frac{d}{dz}\bigl(\frac{2z}{(1+z)(1+3z)}\bigr) = \frac{2(1 - 3z^2)}{(1+z)^2(1+3z)^2} > 0$ on $(0, 1/\sqrt{3}) \supset [z_0, 1/3]$, so $\frac{2z}{(1+z)(1+3z)} \ge \frac{2z_0}{(1+z_0)(1+3z_0)}$. Substituting into~\eqref{eq:dh-stab} yields
+\[
+-\frac{dh}{d(\log_2 z)} > \frac{\frac{z_0}{1 + z_0} + \frac{31}{84}\cdot\frac{2z_0}{(1 + z_0)(1 + 3z_0)}}{65/41}
+= \frac{1{,}076{,}398{,}789}{8{,}325{,}923{,}385} > 0.12928 > \frac{16}{125}.
+\]
+\end{itemize}
+
+\emph{Step~3 (Endpoint and slope check at $\delta_1 = 16/125$):} The endpoint inequality $A + \delta_1\log_2 z_0 < \RQGV(\delta_1) = 1 + \delta_1\log_2\delta_1 + (1 - \delta_1)\log_2(1 - \delta_1) - \delta_1\log_2 3$ is equivalent (multiplying by $125$ and exponentiating base~$2$) to
+\[
+\left(\frac{3}{2}\right)^{125} (3 z_0)^{16} < 2^{125} \left(\frac{16}{125}\right)^{16} \left(\frac{109}{125}\right)^{109},
+\]
+which holds strictly in exact rational arithmetic. Finally, $\frac{\delta_1}{3(1 - \delta_1)} = \frac{16}{327} < \frac{791}{5000} = z_0$ (as $16 \cdot 5000 = 80{,}000 < 258{,}657 = 327 \cdot 791$).
+
+\section{Exact Rational Certification for Theorem~\ref{thm:css-gf-barrier} (\texorpdfstring{$\delta \le 1/13$}{delta <= 1/13})}\label{app:rat-css}
+
+Set $\ACSS := 1 - 2\log_2(4 - 2\sqrt{2})$, $z_0 := 57/250 = 0.228$, and $\delta_1 := 1/13$.
+
+\emph{Step~1 (Certifying $\hCSS(z_0) < 19/35 < \ACSS$):} First,
+\[
+\hCSS(z_0) = \frac{1 - \log_2(1 + z_0)}{1 + \log_2(1 + z_0)} < \frac{19}{35}
+\iff 16 < 54\log_2(1 + z_0) \iff 2^8 < \left(\frac{307}{250}\right)^{27},
+\]
+which holds strictly. Second, $14142^2 = 199{,}996{,}164 < 2 \cdot 10^8$ certifies $\sqrt{2} > 14142/10000$, so $4 - 2\sqrt{2} < 2929/2500$; the exact inequality $(2929/2500)^{70} < 2^{16}$ then yields $2\log_2(4 - 2\sqrt{2}) < 2\log_2(2929/2500) < 16/35$, i.e., $\ACSS > 19/35 > \hCSS(z_0)$.
+
+\emph{Step~2 (Certifying $-\frac{d\hCSS}{d(\log_2 z)} > 2/13$ on $[z_0, 1]$):} Recall~\eqref{eq:dh-css}. Because $2z/(1 + z)$ and $1 + \log_2(1 + z)$ are both strictly increasing on $(0, 1]$, we partition $[z_0, 1]$ into three subintervals:
+\begin{itemize}
+\item On $[1/2, 1]$: $\frac{2z}{1+z} \ge \frac{2}{3}$ and $1 + \log_2(1 + z) \le 2$, so $-\frac{d\hCSS}{d(\log_2 z)} \ge \frac{2/3}{4} = \frac{1}{6} > \frac{2}{13}$.
+\item On $[1/3, 1/2]$: $\frac{2z}{1+z} \ge \frac{1}{2}$ and $1 + \log_2(1 + z) \le 1 + \log_2(3/2) < 65/41$ (by $(3/2)^{41} < 2^{24}$), so $-\frac{d\hCSS}{d(\log_2 z)} > \frac{1/2}{(65/41)^2} = \frac{1681}{8450} > \frac{2}{13}$ (since $1681 \cdot 13 = 21{,}853 > 16{,}900 = 2 \cdot 8450$).
+\item On $[z_0, 1/3]$: $\frac{2z}{1+z} \ge \frac{2z_0}{1 + z_0} = \frac{114}{307}$ and $1 + \log_2(1 + z) \le 1 + \log_2(4/3) < 1 + 5/12 = 17/12$ (by $(4/3)^{12} < 2^5$), so
+\[
+-\frac{d\hCSS}{d(\log_2 z)} > \frac{114/307}{(17/12)^2} = \frac{16{,}416}{88{,}723} > 0.18502 > \frac{2}{13}.
+\]
+\end{itemize}
+
+\emph{Step~3 (Endpoint and slope check at $\delta_1 = 1/13$):} From $14143^2 = 200{,}024{,}449 > 2 \cdot 10^8$, we have $\sqrt{2} < 14143/10000$, hence $4 - 2\sqrt{2} > 5857/5000$ and $\ACSS < 1 - 2\log_2(5857/5000)$. Consequently, $\ACSS + \frac{2}{13}\log_2 z_0 < 1 - 2H_2(1/13)$ follows from
+\[
+\frac{1}{13}\log_2 z_0 - \log_2\!\left(\frac{5857}{5000}\right) < \frac{1}{13}\log_2\!\left(\frac{1}{13}\right) + \frac{12}{13}\log_2\!\left(\frac{12}{13}\right),
+\]
+which is equivalent to the exact rational inequality
+\[
+\frac{z_0}{(5857/5000)^{13}} < \frac{1}{13}\left(\frac{12}{13}\right)^{12}.
+\]
+Finally, the slope condition $\frac{\delta_1}{1 - \delta_1} = \frac{1}{12} < \frac{57}{250} = z_0$ holds since $250 < 684$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main analytical results are supported by complete proofs, exact rational verification, and cross-checks by independent AI referee agents; they have not yet undergone formal Lean~4 mechanization or separate human peer review.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

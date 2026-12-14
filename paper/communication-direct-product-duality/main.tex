@@ -1,0 +1,834 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Variational Duality, Single-Letter Collapse, and Spectral-Dyadic Bounds for the Strong Direct Product Exponent in Randomized Communication},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Communication complexity, strong direct product, information complexity, Fenchel--Legendre duality, error exponent, spectral norm, interactive computation}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calY}{\mathcal{Y}}
+\newcommand{\calZ}{\mathcal{Z}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\XOR}{\mathrm{XOR}_2}
+\newcommand{\AND}{\mathrm{AND}_2}
+\newcommand{\EQ}{\mathrm{EQ}_n}
+\newcommand{\IP}{\mathrm{IP}_n}
+\newcommand{\DISJ}{\mathrm{DISJ}_n}
+\newcommand{\Bob}{\mathrm{Bob}}
+\newcommand{\both}{\mathrm{both}}
+\newcommand{\ann}{\mathrm{ann}}
+\newcommand{\orig}{\mathrm{orig}}
+\newcommand{\prodstr}{\mathrm{prod}}
+\newcommand{\outstr}{\mathrm{out}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+
+\title{Variational Duality, Single-Letter Collapse, and Spectral--Dyadic Bounds for the Strong Direct Product Exponent in Randomized Communication}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents and cross-checked by independent AI referee agents;
+the results in this draft are supported by complete analytical proofs and reproducible numerical
+verification, and remain awaiting formal Lean~4 mechanization.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/communication-direct-product-duality.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Direct-Product Exponent Duality in Randomized Communication}{Direct-Product Exponent Duality in Randomized Communication}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine the exact worst-case strong direct product exponent curve $E_f(r)$ for public-coin interactive randomized communication complexity of any finite total Boolean function $f$ at every per-instance communication rate $r \ge 0$, under both one-sided and two-sided local output conventions. Specifically, we prove a non-asymptotic finite-blocklength converse via per-input seed conditioning, active-slot transcript scheduling, and separator entropy submodularity, together with a matching asymptotic achievability proof via random-ordering color hashing and simplex-compactness rounding, yielding a single-copy variational formula $E_f(r) = \sup_\mu \inf_V \max\{L, U - r\}$ over arbitrary finite sequences of auxiliary random variables. Exploiting slot-split convexity and Sion's minimax theorem, we establish the exact Fenchel--Legendre dual $E_f(r) = \sup_{\lambda \in [0, 1]} (\Phi_f(\lambda) - \lambda r)$, prove that the Strong Direct Product Conjecture is equivalent across all standard output conventions to the unconstrained scalar inequality $\Phi_f(\min(1, \gamma / R_{1/3}(f))) \ge \eta$, and derive exact information-conservation and correlation-creation laws. At $\lambda = 1/2$, the dual functional collapses to a single non-interactive auxiliary variable and evaluates in closed form for every total function under two-sided output, yielding $E_{\mathrm{XOR}_2}^{\mathrm{both}}(r) = (1 - r/2)_+$, the golden-ratio identity $\Phi_{\mathrm{AND}_2}^{\mathrm{both}}(1/2) = \log_2 \phi$, a universal two-sided threshold $r_0^{\mathrm{both}}(f) \ge 2\log_2 \phi$ whenever $f$ depends on both inputs, and an explicit hashing upper bound $\log_2(1 + 2^{-r})$ for Equality. Finally, a zero-constant Kullback--Leibler tail lemma and dyadic level-set spectral decomposition yield an explicit non-asymptotic direct-product theorem reaching the optimal communication threshold $2\log_2(1/\sigma_\mu(f))$, matching the exact threshold $n$ for Inner Product.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Communication complexity, strong direct product, information complexity, Fenchel--Legendre duality, error exponent, spectral norm, interactive function computation.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{H}{ow} rapidly must the worst-case success probability decay when two parties simultaneously evaluate $k$ independent instances $f^k((x_1, \dots, x_k), (y_1, \dots, y_k)) = (f(x_1, y_1), \dots, f(x_k, y_k))$ of a finite total Boolean function $f : \calX \times \calY \to \{0, 1\}$ using an interactive public-coin randomized protocol of total communication $C = \lfloor k r \rfloor$ bits? This question lies at the intersection of Shannon-theoretic interactive function computation~\cite{MaIshwar11,Watanabe25} and communication complexity~\cite{RaoYehudayoff20}. Letting $p_k(C) \in [2^{-k}, 1]$ denote the optimal worst-case success probability over all public-coin interactive protocols communicating at most $C$ bits, and $R_{1/3}(f) := \min\{C \in \Z_{\ge 0} : p_1(C) \ge 2/3\}$ the single-copy bounded-error randomized communication complexity, the \emph{Strong Direct Product Conjecture (SDPC)} for total Boolean functions asserts that there exist absolute constants $c, c' > 0$ such that for every total Boolean function $f$ and every $k \ge 1$,
+\begin{equation}\label{eq:sdpc-intro}
+R_{1 - 2^{-ck}}(f^k) \ge c' k\, R_{1/3}(f),
+\end{equation}
+where $R_{1 - \delta}(f^k) := \min\{C \in \Z_{\ge 0} : p_k(C) \ge \delta\}$. Equivalently, at communication rate $r < c' R_{1/3}(f)$ bits per instance, the optimal worst-case success probability decays exponentially as $p_k(\lfloor kr \rfloor) \le 2^{-\Omega(k)}$.
+
+Beyond the qualitative threshold question~\eqref{eq:sdpc-intro}, an information-theoretic perspective asks for the \emph{exact exponential rate of decay} (with all logarithms base~$2$ throughout the paper)—the worst-case strong direct product exponent curve
+\begin{equation}\label{eq:Ef-limit-intro}
+E_f(r) := \lim_{k \to \infty} -\frac{1}{k}\log p_k(\lfloor kr \rfloor), \qquad r \ge 0,
+\end{equation}
+together with its convex-dual structure, exact evaluations on canonical functions, and explicit non-asymptotic lower bounds valid at every finite blocklength $k \ge 1$.
+
+\subsection{Prior Art and Quantitative Positioning}\label{sec:prior-art}
+
+Research on direct product theorems in communication complexity has progressed along three complementary axes: algebraic/discrepancy methods, interactive information complexity and compression, and Shannon-theoretic strong-converse exponents.
+
+Shaltiel~\cite{Shaltiel03} initiated the systematic study of strong direct products, constructing counterexamples in unrestricted average-case query settings while proving strong direct product bounds for fair algorithms and a $k/3$-exponent product bound for uniform-distribution discrepancy. Klauck, \v{S}palek, and de Wolf~\cite{KlauckSpalekDeWolf07} established classical and quantum strong direct product theorems for specific problems including Disjointness via polynomial and discrepancy methods. Lee, Shraibman, and \v{S}palek~\cite{LeeShraibmanSpalek08} resolved Shaltiel's discrepancy question using semidefinite-programming duality for the factorization norm $\gamma_2$, proving $\mathrm{disc}(f^{\oplus k}) = \Theta(\mathrm{disc}(f)^k)$, while Sherstov~\cite{Sherstov12} extended strong direct product theorems broadly via the generalized discrepancy method for quantum communication and query complexity.
+
+A second major thread uses interactive information complexity~\cite{BarakBravermanChenRao13,Braverman15,MaIshwar11}. Jain, Pereszl\'enyi, and Yao~\cite{JainPereszlenyiYao12,JainPereszlenyiYao16} proved a strong direct product theorem for $t$-message public-coin protocols with communication $\Omega((k/t)(R_{1/3}^{(t)}(f) - O(t^2)))$ and exponent $\Omega(k/t^2)$, while Jain and Yao~\cite{JainYao12} proved a strong direct product theorem in terms of the smooth rectangle bound. Kerenidis, Laplante, Lerays, Roland, and Xiao~\cite{KerenidisEtAl15} introduced zero-communication protocols with aborts and the relaxed partition bound to lower-bound information complexity uniformly across norm and rectangle methods, and Braverman and Weinstein~\cite{BravermanWeinstein16} established a discrepancy lower bound for information complexity. For general interactive protocols, Braverman, Rao, Weinstein, and Yehudayoff~\cite{BravermanRaoWeinsteinYehudayoff13} proved a near-optimal linear strong direct product theorem under product distributions and a general $\tilde{\Omega}(\sqrt{k}\, R_{1/3}(f))$ bound (as well as $\tilde{\Omega}(k\,\mathrm{IC}(f))$ bounds in terms of information complexity); however, Ganor, Kol, and Raz~\cite{GanorKolRaz16} proved an exponential separation between information complexity and randomized communication complexity for partial functions and relations, refuting the direct product conjecture beyond total functions (see also the textbook synthesis of Rao and Yehudayoff~\cite{RaoYehudayoff20}). For the two-bit $\AND$ function, Braverman, Garg, Pankratov, and Weinstein~\cite{BravermanGargPankratovWeinstein13} determined the exact zero-error internal information complexity $C_\wedge \approx 1.4923$ bits.
+
+Most recently, on the Shannon-theoretic side, Watanabe~\cite{Watanabe25} obtained tight exponential strong converse exponents for one-way Wyner--Ziv lossy source coding and one-way distributed function computation under i.i.d.\ sources via soft-Markov changes of measure and Poisson matching. Suruga~\cite{Suruga26} identified the exact communication threshold $r_0(g, \mu) = \mathrm{IC}_\mu(g, 0)$ below which parallel repetition of a fixed two-player relation under a fixed distribution $\mu$ exhibits exponential decay, using mixed-prefix information costs and neighboring-message cancellation; however, his exponent is qualitative (depending on the problem and incurring an input-length continuity penalty in its single-copy reduction) rather than identifying the exact exponent curve $E_f(r)$ at every rate $r \ge 0$.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Quantitative Comparison with Prior Strong Direct Product and Exponent Results in Communication Complexity}
+\label{tab:prior-art}
+\begin{tabular}{@{}p{2.9cm}p{2.5cm}p{3.6cm}p{3.3cm}p{2.9cm}@{}}
+\toprule
+Reference & Model / Scope & Communication Threshold & Success Exponent / Curve & Key Method \\
+\midrule
+Shaltiel~\cite{Shaltiel03} & Uniform-dist.\ discrepancy & $\Omega(k \log(1/\mathrm{disc}_U))$ & $\mathrm{disc}_U^{\Omega(k/3)}$ & Fair conditioning, discrepancy \\
+Klauck--{\v{S}}palek--de Wolf~\cite{KlauckSpalekDeWolf07} & Classical/quantum $\DISJ$, query $\mathrm{OR}$ & $\Omega(k\, R)$ (specific $f$) & $2^{-\Omega(k)}$ & Polynomials, corruption \\
+Lee--Shraibman--{\v{S}}palek~\cite{LeeShraibmanSpalek08} & Discrepancy-bounded $f$ & $\Omega(k \log(1/\mathrm{disc}))$ & $\Theta(\mathrm{disc}(f)^k)$ & Factorization-norm SDP duality \\
+Jain--Pereszl\'enyi--Yao~\cite{JainPereszlenyiYao12,JainPereszlenyiYao16} & $t$-round public-coin, all relations & $\Omega\bigl(\frac{k}{t}(R^{(t)} - O(t^2))\bigr)$ & $2^{-\Omega(k/t^2)}$ & Message compression, correlated sampling \\
+Jain--Yao~\cite{JainYao12} & Unrestricted public-coin & $\Omega(k\,\mathrm{srec}(f))$ & $2^{-\Omega(k)}$ & Smooth rectangle bound, sampling \\
+Sherstov~\cite{Sherstov12} & Quantum comm.\ \& query & $\Omega(k\,\mathrm{gdisc}(f))$ & $2^{-\Omega(k)}$ & Generalized discrepancy \\
+Kerenidis et al.~\cite{KerenidisEtAl15} & Interactive info.\ complexity & $\mathrm{IC}(f) \ge \Omega(\overline{\mathrm{prt}}(f))$ & Single-copy / zero-comm.\ abort & Relaxed partition bound \\
+Braverman--Rao--Weinstein--Yehudayoff~\cite{BravermanRaoWeinsteinYehudayoff13} & General interactive (prod.\ / general $\mu$) & $\tilde{\Omega}(k\, R^\mu)$ (prod.), $\tilde{\Omega}(\sqrt{k}\, R)$ (general) & $2^{-\Omega(k)}$ & Information odometers, compression \\
+Watanabe~\cite{Watanabe25} & One-way i.i.d.\ distributed computation & Tight strong-converse curve & Exact one-way exponent & Soft Markov, Poisson matching \\
+Suruga~\cite{Suruga26} & Fixed relation $g$, fixed $\mu$ & Exact threshold $\mathrm{IC}_\mu(g, 0)$ & Qualitative $2^{-\Omega_{g,\mu}(k)}$ & Mixed-prefix cancellation \\
+\textbf{This paper} & \textbf{Unrestricted worst-case total Boolean $f$} & \textbf{Exact curve $E_f(r)$ $\forall r \ge 0$; optimal $2\log(1/\sigma_\mu(f))$ for product $\mu$ ($= n$ for $\IP$)} & \textbf{Exact $E_f(r) = \sup_{\lambda \in [0,1]}(\Phi_f(\lambda) - \lambda r)$; explicit finite-$k$ converse} & \textbf{Seed conditioning, Fenchel duality, $\lambda = 1/2$ collapse, dyadic spectral decomposition} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Positioning our contributions quantitatively against Table~\ref{tab:prior-art} clarifies four essential points:
+\begin{enumerate}
+\item \emph{Strongest existing results:} Prior to this work, exact strong-converse exponents were known only for one-way i.i.d.\ distributed computation~\cite{Watanabe25}, exact interactive communication thresholds were known qualitatively for fixed distributions without an explicit exponent formula~\cite{Suruga26}, and general interactive direct-product bounds for arbitrary total Boolean functions either lost a $\sqrt{k}$ factor in communication~\cite{BravermanRaoWeinsteinYehudayoff13} or depended on specialized lower-bound surrogates such as bounded rounds~\cite{JainPereszlenyiYao16}, smooth rectangle~\cite{JainYao12}, or discrepancy~\cite{LeeShraibmanSpalek08} (which yields a threshold of $\log(1/\mathrm{disc}) = n/2$ rather than the optimal $n$ for $\IP$ when applied naively).
+\item \emph{Specific technical barriers:} Three obstacles blocked an exact worst-case exponent theory: (i) conditioning a protocol on success under a global average event distorts the i.i.d.\ input distribution $\mu^{\otimes k}$ and breaks coordinate independence; (ii) turning an arbitrary interactive auxiliary-variable law into a worst-case protocol without losing exponential factors requires handling non-local auxiliary correlations across unknown input types; and (iii) bounding multi-step interactive sequences by spectral norms naively loses a factor of $2$ in the threshold rate because likelihood-ratio truncation scales linearly rather than as a square root in the tail cutoff.
+\item \emph{New analytical ingredients:} We overcome these barriers through four tightly integrated mechanisms: (i) \emph{per-input} public-seed resampling combined with active-slot scheduled-bit pairing and separator entropy submodularity, yielding a finite-$k$ converse holding at every blocklength $k \ge 1$; (ii) random-ordering color hashing over conditional type classes combined with simplex-compactness uniform rounding, achieving the matching worst-case exponent at every rate $r \ge 0$; (iii) slot-split convexification and Sion minimax dualization into the single-parameter functional $\Phi_f(\lambda)$, which reduces the SDPC to a single unconstrained scalar inequality, collapses at $\lambda = 1/2$ to an exact closed-form single-letter formula under two-sided output, and obeys exact conservation and correlation-creation laws; and (iv) a zero-constant Kullback--Leibler (KL) tail bound paired with dyadic level-set spectral decomposition of $\alpha_v(x)\beta_v(y)$, recovering the exact factor-of-$2$ threshold $2\log(1/\sigma_\mu(f))$.
+\item \emph{Sharpness and remaining gaps:} Our variational formula $E_f(r)$ and its Fenchel--Legendre dual are exact at every $r \ge 0$ for every finite total Boolean function $f$. We obtain exact closed-form curves for $\XOR$ ($E_{\XOR}^{\both}(r) = (1 - r/2)_+$) and $\AND$ under one-sided output, the exact golden-ratio dual evaluation $\Phi_{\AND}^{\both}(1/2) = \log \phi$ (strictly separating two-sided from one-sided output at $r = 1$), and an explicit non-asymptotic bracket for $\IP$ reaching the optimal threshold $\alpha \uparrow 1$ ($r = (1 - \varepsilon)n$). Conversely, we identify candidly in Section~\ref{sec:discussion} why the full SDPC remains open: our spectral--dyadic bound relies essentially on $I(X; Y) = 0$ (product $\mu$), leaving non-product hard distributions such as Set Disjointness $\DISJ$ as the exact remaining obstruction.
+\end{enumerate}
+
+\subsection{Summary of Contributions and Organization}\label{sec:contributions}
+
+The remainder of the paper is organized as follows:
+\begin{itemize}
+\item \textbf{Section~\ref{sec:prelim}} defines the worst-case public-coin interactive protocol model under one-sided (\texttt{Bob-only}), two-sided (\texttt{Both-local}), and transcript-announced (\texttt{Announced}) output conventions, together with the auxiliary-sequence information costs $(L, U)$, the variational exponent curve $E_f(r)$, and the dual functional $\Phi_f(\lambda)$.
+\item \textbf{Section~\ref{sec:variational}} proves the separator entropy submodularity identity (Lemma~\ref{lem:separator}), the random-ordering color-hashing bound (Lemma~\ref{lem:color-hash}), and the exact worst-case direct-product exponent characterization with its non-asymptotic finite-$k$ converse (Theorem~\ref{thm:exponent}), deferring the simplex-compactness uniform rounding mechanics to Appendix~\ref{app:rounding}.
+\item \textbf{Section~\ref{sec:duality}} proves slot-split convexity, the dual $E_f(r) = \sup_{\lambda \in [0,1]}(\Phi_f(\lambda) - \lambda r)$, single-letter collapse at $\lambda = 1/2$, and exact conservation and correlation-creation laws (Theorem~\ref{thm:duality}), then shows that the SDPC across all three output conventions is equivalent to constrained and unconstrained scalar criteria (Theorem~\ref{thm:sdpc-equiv}, with convention transfers in Appendix~\ref{app:conventions}).
+\item \textbf{Section~\ref{sec:canonical}} derives exact closed-form evaluations for $\XOR$ and $\AND$ via the golden-ratio value $\Phi_{\AND}^{\both}(1/2) = \log \phi$, establishes the universal bound $\Phi_f^{\both}(1/2) \ge \log \phi$ whenever $f$ depends on both inputs, and proves the balanced hashing upper bound $E_{\EQ}^{\Bob}(r) \le \log(1 + 2^{-r})$ for Equality (Theorem~\ref{thm:canonical}).
+\item \textbf{Section~\ref{sec:spectral}} proves the zero-constant KL-tail inequality (Lemma~\ref{lem:kl-tail}), the general spectral--dyadic master inequality (Theorem~\ref{thm:spectral-dyadic}), and the resulting explicit non-asymptotic strong direct product brackets reaching the optimal threshold $2\log(1/\sigma_\mu(f))$—in particular $\alpha \uparrow 1$ for Inner Product $\IP$ (Corollary~\ref{cor:spectral-rate} and Table~\ref{tab:ip-bracket}).
+\item \textbf{Section~\ref{sec:discussion}} analyzes structural obstructions—including why $\sup_\mu$ and $\inf_V$ do not commute, why product-distribution spectral bounds cannot resolve non-product hard functions such as $\DISJ$, and why naive protocol rounding loses input-length continuity—and formulates concrete open problems.
+\end{itemize}
+
+\section{Communication Models, Output Conventions, and Information-Cost Functionals}\label{sec:prelim}
+
+Throughout this paper, all logarithms $\log \equiv \log_2$ are base~$2$, while $\ln$ denotes the natural logarithm. Entropies $H(\cdot)$, mutual informations $I(\cdot; \cdot)$, and Kullback--Leibler divergences $D(\cdot \| \cdot)$ are measured in bits, with $0 \log 0 := 0$. For $u \in [0, 1]$, $H_2(u) := -u\log u - (1 - u)\log(1 - u)$ denotes the binary entropy function, and $H_2^{-1} : [0, 1] \to [0, 1/2]$ denotes its inverse on $[0, 1/2]$. We write $(x)_+ := \max\{x, 0\}$, $[k] := \{1, \dots, k\}$, and $\Delta(\Omega)$ for the probability simplex on a finite nonempty set $\Omega$. For two distributions $P, Q \in \Delta(\Omega)$, the total variation distance is $\|P - Q\|_{\TV} := \frac{1}{2}\sum_{\omega \in \Omega} |P(\omega) - Q(\omega)|$.
+
+\subsection{Interactive Randomized Protocols and Output Conventions}\label{sec:protocols}
+
+Let $\calX$ and $\calY$ be finite nonempty alphabets and let $f : \calX \times \calY \to \{0, 1\}$ be a total Boolean function. For a blocklength $k \ge 1$, the $k$-fold direct product $f^k : \calX^k \times \calY^k \to \{0, 1\}^k$ is defined by
+\[
+f^k(x^k, y^k) := \bigl(f(x_1, y_1), \dots, f(x_k, y_k)\bigr),
+\]
+where $x^k = (x_1, \dots, x_k) \in \calX^k$ and $y^k = (y_1, \dots, y_k) \in \calY^k$.
+
+A \emph{deterministic two-party interactive protocol} of worst-case communication at most $C \in \Z_{\ge 0}$ bits is a binary tree of depth at most $C$ whose internal nodes are labeled by either Alice (with each node specifying a bit-valued function of $x^k$) or Bob (specifying a bit-valued function of $y^k$), and whose leaves terminate the interaction and produce outputs according to one of three standard conventions:
+\begin{enumerate}
+\item \textbf{One-sided (\texttt{Bob-only}):} At each leaf $\tau$, Bob produces a local output $\hat{z}_B(y^k, \tau) \in \{0, 1\}^k$; the protocol succeeds on $(x^k, y^k)$ if $\hat{z}_B(y^k, \tau) = f^k(x^k, y^k)$.
+\item \textbf{Two-sided (\texttt{Both-local}):} At each leaf $\tau$, Alice produces $\hat{z}_A(x^k, \tau) \in \{0, 1\}^k$ and Bob produces $\hat{z}_B(y^k, \tau) \in \{0, 1\}^k$; the protocol succeeds on $(x^k, y^k)$ if $\hat{z}_A(x^k, \tau) = \hat{z}_B(y^k, \tau) = f^k(x^k, y^k)$.
+\item \textbf{Transcript-announced (\texttt{Announced}):} Each leaf $\tau$ is labeled by a public output $\hat{z}(\tau) \in \{0, 1\}^k$; the protocol succeeds on $(x^k, y^k)$ if $\hat{z}(\tau) = f^k(x^k, y^k)$.
+\end{enumerate}
+
+A \emph{public-coin randomized protocol} $\Pi$ of worst-case communication at most $C$ bits is a probability distribution over deterministic protocol trees of depth at most $C$. (Private randomness can be absorbed into public randomness by sampling independent private tapes publicly without altering the worst-case success probability or communication bound.) Because $\calX^k \times \calY^k$ is finite and depth is at most $C$, there are only finitely many functionally distinct deterministic protocol trees; merging identical trees allows us to represent any public-coin protocol without loss of generality by a finite public seed $S \in \calS$ with distribution $P_S^{\orig}$.
+
+For $\star \in \{\Bob, \both, \ann\}$, $k \ge 1$, and $C \in \Z_{\ge 0}$, define the optimal worst-case success probability
+\begin{equation}\label{eq:pk-def}
+p_k^\star(C) := \sup_{\Pi :\, \mathrm{comm}(\Pi) \le C} \min_{(x^k, y^k) \in \calX^k \times \calY^k} \Prob\bigl[\Pi \text{ succeeds on } (x^k, y^k)\bigr],
+\end{equation}
+and for $\delta \in (0, 1]$, define $R_{1 - \delta}^\star(f^k) := \min\{C \in \Z_{\ge 0} : p_k^\star(C) \ge \delta\}$. Note that uniformly guessing outputs with $C = 0$ achieves $p_k^\star(0) \ge 2^{-k} > 0$ under all three conventions (using public randomness to select a uniform string in $\{0, 1\}^k$ ensures agreement under \texttt{Both-local} and \texttt{Announced}). We write $R_{1/3}^\star(f) := R_{1/3}^\star(f^1) = \min\{C \in \Z_{\ge 0} : p_1^\star(C) \ge 2/3\}$, and omit the superscript $\star$ when a statement holds identically for both \texttt{Bob-only} and \texttt{Both-local}.
+
+\subsection{Auxiliary-Sequence Information Costs and Variational Functionals}\label{sec:functionals}
+
+Fix a distribution $\mu \in \Delta(\calX \times \calY)$ and draw $(X, Y) \sim \mu$, setting $F := f(X, Y)$. Let $V = (V_1, \dots, V_m)$ be \emph{any} finite sequence ($m \in \Z_{\ge 0}$, including the empty sequence $m = 0$) of finite-alphabet random variables jointly distributed with $(X, Y)$—importantly, $V$ is \emph{not} restricted to satisfy interactive protocol Markov chains. For each step $t \in \{1, \dots, m\}$, define the two conditional information costs
+\begin{equation}\label{eq:at-bt}
+a_t := I(X; V_t \mid Y, V_{<t}), \qquad b_t := I(Y; V_t \mid X, V_{<t}),
+\end{equation}
+where $V_{<t} := (V_1, \dots, V_{t-1})$. Define the terminal conditional output entropy
+\begin{equation}\label{eq:h-def}
+h :=
+\begin{cases}
+H(F \mid Y, V), & \text{for \texttt{Bob-only}}, \\
+\max\bigl\{H(F \mid Y, V),\, H(F \mid X, V)\bigr\}, & \text{for \texttt{Both-local}},
+\end{cases}
+\end{equation}
+and the lower and upper cumulative information-cost functionals
+\begin{equation}\label{eq:L-U-def}
+L(\mu, V) := h + \sum_{t=1}^m \min(a_t, b_t), \qquad U(\mu, V) := h + \sum_{t=1}^m \max(a_t, b_t).
+\end{equation}
+Clearly $0 \le L(\mu, V) \le U(\mu, V)$ always, and $U(\mu, V) - L(\mu, V) = \sum_{t=1}^m |a_t - b_t|$.
+
+For every rate $r \ge 0$ and every dual weight $\lambda \in [0, 1]$, define the primal variational exponent function $E_f(r)$ and the dual functional $\Phi_f(\lambda)$ by
+\begin{align}
+E_f(r) &:= \sup_{\mu \in \Delta(\calX \times \calY)} \inf_{V \mid X, Y} \max\bigl\{L(\mu, V),\, U(\mu, V) - r\bigr\}, \label{eq:Ef-def} \\
+\Phi_{f, \mu}(\lambda) &:= \inf_{V \mid X, Y} \bigl\{(1 - \lambda) L(\mu, V) + \lambda U(\mu, V)\bigr\}, \label{eq:Phi-mu-def} \\
+\Phi_f(\lambda) &:= \sup_{\mu \in \Delta(\calX \times \calY)} \Phi_{f, \mu}(\lambda), \label{eq:Phi-def}
+\end{align}
+where each infimum ranges over all finite-length sequences $V = (V_1, \dots, V_m)$ of finite-alphabet random variables jointly distributed with $(X, Y) \sim \mu$. Notice that
+\[
+(1 - \lambda) L(\mu, V) + \lambda U(\mu, V) = h + \sum_{t=1}^m \bigl((1 - \lambda)\min(a_t, b_t) + \lambda\max(a_t, b_t)\bigr).
+\]
+
+\section{Exact Worst-Case Direct-Product Exponent Curve}\label{sec:variational}
+
+Our first main theorem shows that $E_f(r)$ in~\eqref{eq:Ef-def} is identically equal to the asymptotic worst-case strong direct product exponent at every rate $r \ge 0$, and moreover serves as a non-asymptotic lower bound at every finite blocklength $k \ge 1$. Before proving Theorem~\ref{thm:exponent}, we isolate the two core structural lemmas—one for the converse and one for achievability.
+
+\subsection{Two Structural Lemmas}\label{sec:lemmas}
+
+For $k \ge 1$ and independent pairs $(X_1, Y_1), \dots, (X_k, Y_k)$, define the mixed-prefix separators $D_i := (X_{\le i}, Y_{>i})$ for $0 \le i \le k$ (with $D_0 = Y^k$ and $D_k = X^k$) and blocks $B_i := (X_{\le i}, Y_{\ge i})$ for $1 \le i \le k$. Note that $D_{i-1} = (X_{<i}, Y_{\ge i})$ and $B_i = (X_i, Y_i, X_{<i}, Y_{>i})$.
+
+\begin{lemma}[Separator Entropy Identity and Conditional Submodularity]\label{lem:separator}
+Let $(X_1, Y_1), \allowbreak \dots, \allowbreak (X_k, Y_k)$ be $k \ge 1$ independent pairs of finite-alphabet random variables, and let $W$ be any finite-alphabet random variable jointly distributed with $(X^k, Y^k)$. Then
+\begin{equation}\label{eq:sep-id}
+\sum_{i=1}^k H(B_i) - \sum_{i=1}^{k-1} H(D_i) = H(X^k, Y^k),
+\end{equation}
+and
+\begin{equation}\label{eq:sep-submod}
+\sum_{i=1}^{k-1} H(W \mid D_i) - \sum_{i=1}^k H(W \mid B_i) \le -H(W \mid X^k, Y^k).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Because the pairs $(X_1, Y_1), \dots, (X_k, Y_k)$ are mutually independent,
+\[
+H(B_i) = \sum_{j=1}^{i-1} H(X_j) + H(X_i, Y_i) + \sum_{j=i+1}^k H(Y_j), \qquad
+H(D_i) = \sum_{j=1}^i H(X_j) + \sum_{j=i+1}^k H(Y_j).
+\]
+In $\sum_{i=1}^k H(B_i) - \sum_{i=1}^{k-1} H(D_i)$, for each $j \in [k]$ the term $H(X_j)$ appears in $B_i$ for $i \in \{j+1, \dots, k\}$ ($k - j$ times) and in $D_i$ for $i \in \{j, \dots, k-1\}$ ($k - j$ times), while $H(Y_j)$ appears in $B_i$ for $i \in \{1, \dots, j-1\}$ ($j - 1$ times) and in $D_i$ for $i \in \{1, \dots, j-1\}$ ($j - 1$ times). All single-coordinate entropies cancel identically, leaving $\sum_{i=1}^k H(X_i, Y_i) = H(X^k, Y^k)$, which proves~\eqref{eq:sep-id}.
+
+For~\eqref{eq:sep-submod}, when $k = 1$ both sides equal $-H(W \mid X_1, Y_1)$. For $k \ge 2$, view the coordinates of $(X^k, Y^k)$ as a ground set of $2k$ variables and define $U_r := \bigcup_{i=1}^r B_i = (X_{\le r}, Y_{\ge 1})$ for $1 \le r \le k$, so $U_1 = B_1$ and $U_k = (X^k, Y^k)$. For each $1 \le r \le k - 1$, we have $U_r \cup B_{r+1} = U_{r+1}$ and $U_r \cap B_{r+1} = (X_{\le r}, Y_{\ge r+1}) = D_r$. By submodularity of Shannon entropy applied to $(W, U_r)$ and $(W, B_{r+1})$,
+\[
+H(W, U_r) + H(W, B_{r+1}) \ge H(W, U_{r+1}) + H(W, D_r).
+\]
+Summing over $r = 1, \dots, k - 1$ telescopes the $U_r$ terms to yield
+\[
+\sum_{i=1}^k H(W, B_i) - \sum_{i=1}^{k-1} H(W, D_i) \ge H(W, X^k, Y^k).
+\]
+Subtracting~\eqref{eq:sep-id} and using $H(W, Z) - H(Z) = H(W \mid Z)$ yields~\eqref{eq:sep-submod}.
+\end{IEEEproof}
+
+Our second lemma analyzes one interactive step of the achievability protocol, allowing two parties with distinct candidate sets $A$ and $B$ to agree on a common element of $G \subseteq A \cap B$ using $\ell$ bits of color-hashed communication and a shared random ordering.
+
+\begin{lemma}[Random-Ordering Color-Hashing Bound]\label{lem:color-hash}
+Let $\Omega$ be a finite nonempty set, let $A, B \subseteq \Omega$ with nonempty $G \subseteq A \cap B$, and let $\ell \in \Z_{\ge 0}$. Let $\pi$ be a uniform random total ordering of $\Omega$, and let $c : \Omega \to \{0, 1\}^\ell$ be an independent uniform coloring (with $\{0, 1\}^0 = \{\varepsilon\}$ when $\ell = 0$). If Alice sends $c(w_A)$, where $w_A$ is the $\pi$-first element of $A$, and Bob picks the $\pi$-first element $w_B \in B$ with $c(w_B) = c(w_A)$, then
+\begin{equation}\label{eq:color-hash}
+\Prob\bigl[w_A = w_B \in G\bigr] \ge \frac{|G|}{|A| + 2^{-\ell} |B \setminus A|} \ge \frac{|G|}{|A| + 2^{-\ell} |B|}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+For each $g \in G$, define the event
+\[
+E_g := \bigl\{g \text{ is } \pi\text{-first in } A \cup \{w \in B : c(w) = c(g)\}\bigr\}.
+\]
+On $E_g$, since $g \in G \subseteq A$, we have $w_A = g$, so Alice transmits $c(g)$; since $g \in B$ and $g$ is also $\pi$-first in $\{w \in B : c(w) = c(g)\}$, Bob selects $w_B = g \in G$. Furthermore, the events $\{E_g : g \in G\}$ are pairwise disjoint because $E_g$ implies $w_A = g$.
+
+Conditional on the coloring $c$, symmetry of the uniform permutation $\pi$ gives
+\[
+\Prob(E_g \mid c) = \frac{1}{|A \cup \{w \in B : c(w) = c(g)\}|} = \frac{1}{|A| + |\{w \in B \setminus A : c(w) = c(g)\}|}.
+\]
+For every $w \in B \setminus A$, we have $w \ne g$ (as $g \in A$), so $c(w)$ is independent of $c(g)$ and $\Prob(c(w) = c(g)) = 2^{-\ell}$ (including at $\ell = 0$). By Jensen's inequality applied to the convex function $u \mapsto 1/u$ on $(0, \infty)$,
+\[
+\Prob(E_g) = \E_c\bigl[\Prob(E_g \mid c)\bigr] \ge \frac{1}{|A| + \E_c\bigl[|\{w \in B \setminus A : c(w) = c(g)\}|\bigr]} = \frac{1}{|A| + 2^{-\ell}|B \setminus A|}.
+\]
+Summing over the $|G|$ disjoint events $E_g$ gives~\eqref{eq:color-hash}.
+\end{IEEEproof}
+
+\subsection{Exact Variational Characterization}\label{sec:thm-exponent}
+
+\begin{theorem}[Exact Worst-Case Direct-Product Exponent Curve]\label{thm:exponent}
+Let $f : \calX \times \calY \to \{0, 1\}$ be a total Boolean function on finite nonempty alphabets, under either the \texttt{Bob-only} or \texttt{Both-local} output convention.
+\begin{enumerate}
+\item \emph{(Non-asymptotic finite-$k$ converse.)} For every blocklength $k \ge 1$ and every communication budget $C \in \Z_{\ge 0}$,
+\begin{equation}\label{eq:finite-k-converse}
+-\frac{1}{k}\log p_k(C) \ge E_f\!\left(\frac{C}{k}\right).
+\end{equation}
+In particular, $-\frac{1}{k}\log p_k(\lfloor kr \rfloor) \ge E_f(r)$ for every $k \ge 1$ and every $r \ge 0$.
+\item \emph{(Matching asymptotic achievability.)} For every rate $r \ge 0$,
+\begin{equation}\label{eq:exact-exponent}
+\lim_{k \to \infty} -\frac{1}{k}\log p_k(\lfloor kr \rfloor) = E_f(r) = \sup_{\mu \in \Delta(\calX \times \calY)} \inf_{V \mid X, Y} \max\bigl\{L(\mu, V),\, U(\mu, V) - r\bigr\}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 (Converse):} Fix $k \ge 1$, $C \in \Z_{\ge 0}$, and any public-coin protocol $\Pi$ of worst-case communication at most $C$ bits with worst-case success probability $p > 0$ (protocols with $p = 0$ contribute nothing to~\eqref{eq:pk-def} since $p_k(C) \ge 2^{-k} > 0$), where $p(x^k, y^k) \ge p$ denotes the success probability of $\Pi$ on $(x^k, y^k)$. Representing $\Pi$ by a finite public seed $S \in \calS$ with original law $P_S^{\orig}$, fix an arbitrary input distribution $\mu \in \Delta(\calX \times \calY)$ and define a modified joint law $P$ as follows: draw $(X^k, Y^k) \sim \mu^{\otimes k}$, and conditional on $(X^k, Y^k) = (x^k, y^k)$, draw $S$ from $P_S^{\orig}$ conditioned on the event that tree $S$ succeeds on $(x^k, y^k)$. Because every $(x^k, y^k)$ has $p(x^k, y^k) \ge p > 0$, this conditioning is well-defined everywhere, preserves the exact i.i.d.\ input marginal $(X^k, Y^k) \sim \mu^{\otimes k}$, and ensures deterministic correctness on the entire support of $P$. Moreover,
+\begin{align}
+I(S; X^k, Y^k)
+  &= \E_{X^k, Y^k}\!\left[D\!\left(P_{S \mid X^k, Y^k} \,\|\, P_S^{\orig}\right)\right] - D\!\left(P_S \,\|\, P_S^{\orig}\right) \nonumber \\
+  &\le \E_{X^k, Y^k}\!\left[\log\frac{1}{p(X^k, Y^k)}\right] \le \log\frac{1}{p}. \label{eq:seed-mi}
+\end{align}
+
+Next, encode the transcript of depth at most $C$ into $2C$ scheduled binary random variables $M_1, \dots, M_{2C}$ by splitting each protocol step $t \in [C]$ into an Alice slot $M_{2t-1}$ and a Bob slot $M_{2t}$: if the protocol has not terminated before step $t$ and Alice speaks ($A_t = 1, B_t = 0$), set $M_{2t-1}$ to Alice's $t$-th bit and $M_{2t} := 0$; if Bob speaks ($A_t = 0, B_t = 1$), set $M_{2t-1} := 0$ and $M_{2t}$ to Bob's $t$-th bit; if the protocol has already terminated ($A_t = B_t = 0$), set $M_{2t-1} = M_{2t} := 0$. The active-speaker indicators $(A_t, B_t)$ are deterministic functions of $(S, M_{<2t-1})$ and satisfy $A_t + B_t \le 1$, while $(S, M_1, \dots, M_{2C})$ uniquely determines the leaf of the protocol tree. Crucially,
+\begin{equation}\label{eq:slot-det}
+H(M_{2t-1} \mid X^k, S, M_{<2t-1}) = 0, \qquad H(M_{2t} \mid Y^k, S, M_{<2t}) = 0 \qquad \forall t \in [C].
+\end{equation}
+
+Draw an index $J \sim \Unif([k])$ independent of $(X^k, Y^k, S, M_1, \dots, M_{2C})$. Then $(X_J, Y_J) \sim \mu$. Define the finite single-copy auxiliary sequence $V := (V_1, V_2, V_3, \dots, V_{2+2C})$ by
+\[
+V_1 := (J, X_{<J}, Y_{>J}), \qquad V_2 := S, \qquad V_{2+u} := M_u \quad (u = 1, \dots, 2C).
+\]
+Because $(X^k, Y^k) \sim \mu^{\otimes k}$ and $J$ is independent, $(X_J, Y_J)$ is independent of $V_1$, so $a_1 = b_1 = 0$.
+
+For accounting only (not included in $V$), append $O := F^k = f^k(X^k, Y^k)$ and set $W := (S, M_1, \dots, M_{2C}, O)$. Under \texttt{Bob-only} (and Bob's side of \texttt{Both-local}), correctness on $\supp(P)$ makes $O$ a function of $(Y^k, S, M^{2C})$, so $H(O \mid Y^k, S, M^{2C}) = 0$. Now consider any component $M$ of $W$ with prefix $P_{\mathrm{prev}}$ in $W$. Conditioning on $J = i \in [k]$ gives $(Y_J, V_1) = (i, D_{i-1})$, $(X_J, V_1) = (i, D_i)$, and $(X_J, Y_J, V_1) = (i, B_i)$, so the single-copy costs
+\[
+a_M := I(X_J; M \mid Y_J, V_1, P_{\mathrm{prev}}), \qquad b_M := I(Y_J; M \mid X_J, V_1, P_{\mathrm{prev}})
+\]
+satisfy
+\begin{align}
+k a_M &= \sum_{i=1}^k \bigl(H(M \mid D_{i-1}, P_{\mathrm{prev}}) - H(M \mid B_i, P_{\mathrm{prev}})\bigr), \label{eq:ka-M} \\
+k b_M &= \sum_{i=1}^k \bigl(H(M \mid D_i, P_{\mathrm{prev}}) - H(M \mid B_i, P_{\mathrm{prev}})\bigr). \label{eq:kb-M}
+\end{align}
+Subtracting~\eqref{eq:kb-M} from~\eqref{eq:ka-M} telescopes the interior terms $D_1, \dots, D_{k-1}$ to yield
+\begin{equation}\label{eq:ka-minus-kb}
+k(a_M - b_M) = H(M \mid D_0, P_{\mathrm{prev}}) - H(M \mid D_k, P_{\mathrm{prev}}) = H(M \mid Y^k, P_{\mathrm{prev}}) - H(M \mid X^k, P_{\mathrm{prev}}).
+\end{equation}
+Applying~\eqref{eq:slot-det} in~\eqref{eq:ka-minus-kb}: for each Alice slot $M_{2t-1}$, $a_{2+2t-1} \ge b_{2+2t-1}$ and $k|a_{2+2t-1} - b_{2+2t-1}| = H(M_{2t-1} \mid Y^k, S, M_{<2t-1}) \le H(M_{2t-1} \mid A_t) \le \Prob(A_t = 1)$; for each Bob slot $M_{2t}$, $b_{2+2t} \ge a_{2+2t}$ and $k|a_{2+2t} - b_{2+2t}| = H(M_{2t} \mid X^k, S, M_{<2t}) \le H(M_{2t} \mid B_t) \le \Prob(B_t = 1)$. Since $A_t + B_t \le 1$, summing over $t \in [C]$ gives the exact budget bound
+\begin{equation}\label{eq:scheduled-budget}
+\sum_{u=1}^{2C} k |a_{2+u} - b_{2+u}| \le \sum_{t=1}^C \bigl(\Prob(A_t = 1) + \Prob(B_t = 1)\bigr) \le C.
+\end{equation}
+
+We now sum the complementary charges across $W = (S, M_1, \dots, M_{2C}, O)$:
+\begin{itemize}
+\item For the seed $S = V_2$, charge $\max(a_2, b_2)$: by~\eqref{eq:ka-M}--\eqref{eq:kb-M},
+\begin{align*}
+k\max(a_2, b_2)
+  &= \max\{H(S \mid Y^k), H(S \mid X^k)\} + \sum_{i=1}^{k-1} H(S \mid D_i) - \sum_{i=1}^k H(S \mid B_i) \\
+  &\le H(S) + \sum_{i=1}^{k-1} H(S \mid D_i) - \sum_{i=1}^k H(S \mid B_i).
+\end{align*}
+\item For each Alice slot $M_{2t-1}$, charge $b_{2+2t-1} = \min(a_{2+2t-1}, b_{2+2t-1})$: the boundary term $H(M_{2t-1} \mid D_k, S, M_{<2t-1}) = 0$ vanishes by~\eqref{eq:slot-det}.
+\item For each Bob slot $M_{2t}$, charge $a_{2+2t} = \min(a_{2+2t}, b_{2+2t})$: the boundary term $H(M_{2t} \mid D_0, S, M_{<2t}) = 0$ vanishes by~\eqref{eq:slot-det}.
+\item For the appended output $O$, charge $a_O = I(X_J; O \mid Y_J, V)$: the boundary term $H(O \mid D_0, S, M^{2C}) = 0$ vanishes by Bob's correctness. Moreover, because $J$ is part of $V_1$ and $F_J = O_J = f(X_J, Y_J)$,
+\begin{align*}
+a_O &= I(X_J; O \mid Y_J, V) \ge I(X_J; F_J \mid Y_J, V) \\
+    &= H(F_J \mid Y_J, V) - H(F_J \mid X_J, Y_J, V) = H(F_J \mid Y_J, V).
+\end{align*}
+\end{itemize}
+Adding these charges via the chain rule for $W = (S, M_1, \dots, M_{2C}, O)$ and applying Lemma~\ref{lem:separator} yields
+\begin{align}
+&k\!\left(H(F_J \mid Y_J, V) + \max(a_2, b_2) + \sum_{u=1}^{2C} \min(a_{2+u}, b_{2+u})\right) \nonumber \\
+&\qquad \le H(S) + \sum_{i=1}^{k-1} H(W \mid D_i) - \sum_{i=1}^k H(W \mid B_i) \nonumber \\
+&\qquad \le H(S) - H(W \mid X^k, Y^k) = I(S; X^k, Y^k) \le \log\frac{1}{p}, \label{eq:master-charge}
+\end{align}
+where the equality $H(W \mid X^k, Y^k) = H(S \mid X^k, Y^k)$ holds because $(M_1, \dots, M_{2C}, O)$ is a deterministic function of $(X^k, Y^k, S)$, and the final inequality is~\eqref{eq:seed-mi}.
+
+In the \texttt{Both-local} convention, repeating the identical accounting with $b_O = I(Y_J; O \mid X_J, V) \ge H(F_J \mid X_J, V)$ (using Alice's correctness $H(O \mid D_k, S, M^{2C}) = 0$) leaves $V$, $a_t$, and $b_t$ completely unchanged and yields the same upper bound with $H(F_J \mid X_J, V)$ in place of $H(F_J \mid Y_J, V)$. Therefore, under both conventions,
+\[
+h + \max(a_2, b_2) + \sum_{u=1}^{2C} \min(a_{2+u}, b_{2+u}) \le \frac{1}{k}\log\frac{1}{p}.
+\]
+Because $a_1 = b_1 = 0$ and $\min(a_2, b_2) \le \max(a_2, b_2)$, this immediately gives $L(\mu, V) \le \frac{1}{k}\log\frac{1}{p}$. Furthermore, because the seed $S$ already carries $\max(a_2, b_2)$ on the left-hand side, adding $\frac{1}{k}\sum_{u=1}^{2C} k|a_{2+u} - b_{2+u}| \le C/k$ from~\eqref{eq:scheduled-budget} gives
+\[
+U(\mu, V) = h + \max(a_2, b_2) + \sum_{u=1}^{2C} \max(a_{2+u}, b_{2+u}) \le \frac{1}{k}\log\frac{1}{p} + \frac{C}{k}.
+\]
+Hence $\max\{L(\mu, V), U(\mu, V) - C/k\} \le \frac{1}{k}\log\frac{1}{p}$. Taking the infimum over $V$, the supremum over $\mu$, and then the supremum over protocols $\Pi$ proves~\eqref{eq:finite-k-converse}. Since $r \mapsto E_f(r)$ is clearly nonincreasing and $\lfloor kr \rfloor / k \le r$, it follows that $-\frac{1}{k}\log p_k(\lfloor kr \rfloor) \ge E_f(r)$ for every $k \ge 1$.
+
+\emph{Part 2 (Achievability):} Fix $r \ge 0$ and $\eta > 0$. We first analyze a fixed joint $k$-type $T_{XYV} \in \calP_k(\calX \times \calY \times \calV_1 \times \dots \times \calV_m)$ extending the true empirical type $\hat{P}_{x^k, y^k} = T_{XY}$ of $(x^k, y^k)$, with all information quantities $(a_t, b_t, h, L, U)$ evaluated under $T_{XYV}$. Let $\Delta_t := |a_t - b_t|$ and $\Delta := \sum_{t=1}^m \Delta_t = U - L$. Choose deterministic real rates $0 \le r_t \le \Delta_t$ summing to $\min(r, \Delta)$ (e.g., $r_t = 0$ if $\Delta = 0$, else $r_t = \frac{\min(r, \Delta)}{\Delta}\Delta_t$) and set integer bit budgets $\ell_t := \lfloor k r_t \rfloor \in \Z_{\ge 0}$, so $\sum_{t=1}^m \ell_t \le \lfloor k r \rfloor$ deterministically. At step $t \in [m]$, assign Alice to speak if $a_t \ge b_t$ and Bob if $b_t > a_t$.
+
+Inductively suppose that prior to step $t$, both parties agree on $z = v_{<t}^k \in \calV_{<t}^k$ such that $(x^k, y^k, z)$ has joint type $T_{XYV_{<t}}$. When Alice speaks ($a_t \ge b_t$), she forms $A := \calT_k(V_t \mid X, V_{<t}; x^k, z)$, Bob forms $B := \calT_k(V_t \mid Y, V_{<t}; y^k, z)$, and $G := \calT_k(V_t \mid X, Y, V_{<t}; x^k, y^k, z) \subseteq A \cap B$ is nonempty. Running the random-ordering color-hashing step of Lemma~\ref{lem:color-hash} with $\ell_t$ bits (using fresh public coins and arbitrary defaults if a set is empty) achieves agreement in $G$ with conditional probability at least $|G|/(|A| + 2^{-\ell_t}|B|)$. By standard conditional type-class bounds~\cite[Lemma~2.5]{CsiszarKorner11}, writing $C_{\mathrm{alph}} := |\calX||\calY|\prod_{s=1}^m |\calV_s|$,
+\[
+|G| \ge (k + 1)^{-C_{\mathrm{alph}}} 2^{k H(V_t \mid X, Y, V_{<t})}, \qquad |A| \le 2^{k H(V_t \mid X, V_{<t})}, \qquad |B| \le 2^{k H(V_t \mid Y, V_{<t})}.
+\]
+Using $2^{-\ell_t} \le 2 \cdot 2^{-k r_t}$, $H(V_t \mid X, V_{<t}) - H(V_t \mid X, Y, V_{<t}) = b_t$, $H(V_t \mid Y, V_{<t}) - H(V_t \mid X, Y, V_{<t}) = a_t$, and $a_t - r_t \ge b_t$ (since $r_t \le a_t - b_t$), we obtain
+\[
+\frac{|G|}{|A| + 2^{-\ell_t}|B|} \ge \frac{(k + 1)^{-C_{\mathrm{alph}}}}{2^{k b_t} + 2 \cdot 2^{k(a_t - r_t)}} \ge \frac{1}{3}(k + 1)^{-C_{\mathrm{alph}}}\, 2^{-k(\max(a_t, b_t) - r_t)}.
+\]
+The case where Bob speaks ($b_t > a_t$) is completely symmetric and yields the identical lower bound.
+
+After all $m$ steps succeed, $(x^k, y^k, v^k)$ has joint type $T_{XYV}$ and the true output $f^* := f^k(x^k, y^k)$ lies in $A_{\outstr} := \calT_k(F \mid X, V; x^k, v^k)$ and $B_{\outstr} := \calT_k(F \mid Y, V; y^k, v^k)$, with $|A_{\outstr}| \le 2^{k H(F \mid X, V)}$ and $|B_{\outstr}| \le 2^{k H(F \mid Y, V)}$. Under \texttt{Bob-only}, Bob guesses uniformly from $B_{\outstr}$, succeeding with probability at least $2^{-k h}$. Under \texttt{Both-local}, both players sample a fresh public uniform total ordering of $\{0, 1\}^k$ and output the first string in their respective sets $A_{\outstr}$ and $B_{\outstr}$; they both output $f^*$ whenever $f^*$ comes first in $A_{\outstr} \cup B_{\outstr}$, which has probability at least $(|A_{\outstr}| + |B_{\outstr}|)^{-1} \ge \frac{1}{2} 2^{-k h}$. Multiplying all $m + 1$ conditional success probabilities yields a per-type exponent at most
+\begin{align*}
+h &+ \sum_{t=1}^m \bigl(\max(a_t, b_t) - r_t\bigr) + \frac{m C_{\mathrm{alph}}\log(k + 1) + m\log 3 + 1}{k} \\
+  &= \max\bigl\{L(T_{XYV}),\, U(T_{XYV}) - r\bigr\} + o(1).
+\end{align*}
+
+To make this guarantee uniform over all $(x^k, y^k) \in \calX^k \times \calY^k$ without knowing $\hat{P}_{x^k, y^k}$ in advance, Appendix~\ref{app:rounding} uses compactness of $\Delta(\calX \times \calY)$ to construct a finite cover of conditional kernels $\{K_1, \dots, K_M\}$ with bounded lengths and alphabets, has the players guess $T_{XY} \in \calP_k(\calX \times \calY)$ uniformly by public coins (costing at most $|\calX||\calY|\log(k + 1)/k \to 0$ in exponent), and rounds $T_{XY} \otimes K_j$ cell-wise to an exact-marginal $k$-type $T_{XYV}$ with uniform total-variation error $O(1/k)$. This gives $\limsup_{k \to \infty} -k^{-1}\log p_k(\lfloor kr \rfloor) \le E_f(r) + 2\eta$; sending $\eta \downarrow 0$ completes the proof.
+\end{IEEEproof}
+
+\begin{remark}[General Output Alphabets]\label{rem:general-alphabet}
+Every step in Lemmas~\ref{lem:separator}--\ref{lem:color-hash} and Theorem~\ref{thm:exponent}---as well as the Fenchel--Legendre duality, single-letter collapse, and conservation laws of Theorem~\ref{thm:duality} below---extends verbatim to arbitrary finite nonempty output alphabets $\calZ$, replacing $E_f(0) = 1$ by $\max_y \log|f(\calX, y)|$ under \texttt{Bob-only} or the larger of $\max_y \log|f(\calX, y)|$ and $\max_x \log|f(x, \calY)|$ under \texttt{Both-local}. We specialize to Boolean $f : \calX \times \calY \to \{0, 1\}$ to focus on the Strong Direct Product Conjecture and spectral bounds.
+\end{remark}
+
+\section{Fenchel--Legendre Duality, Scalar SDPC Equivalence, and Conservation Laws}\label{sec:duality}
+
+We now uncover the convex-analytic geometry of the variational exponent curve $E_f(r)$ and its dual functional $\Phi_f(\lambda)$.
+
+\begin{theorem}[Fenchel--Legendre Duality, Single-Letter Collapse, and Conservation Laws]\label{thm:duality}
+Let $f : \calX \times \calY \to \{0, 1\}$ be a total Boolean function under either \texttt{Bob-only} or \texttt{Both-local}.
+\begin{enumerate}
+\item \emph{(Slot-split convexity and Fenchel--Legendre dual.)} For every $\mu \in \Delta(\calX \times \calY)$, the upper-closed achievable cost region
+\[
+\calR_\mu := \bigl\{(L(\mu, V),\, U(\mu, V)) : V \text{ finite sequence}\bigr\} + \R_{\ge 0}^2
+\]
+is convex. Consequently, for every $r \ge 0$,
+\begin{equation}\label{eq:fenchel-dual}
+E_f(r) = \sup_{\lambda \in [0, 1]} \bigl(\Phi_f(\lambda) - \lambda r\bigr),
+\end{equation}
+where $\Phi_f : [0, 1] \to [0, 1]$ is nondecreasing with $\Phi_f(0) = 0$. Moreover, $r \mapsto E_f(r)$ is convex, nonincreasing, and $1$-Lipschitz on $[0, \infty)$; $E_f(0) = \Phi_f(1) = 1$ whenever $f$ is nonconstant (under \texttt{Both-local}) or depends on $x$ (under \texttt{Bob-only}), and $0$ otherwise; and the exact zero-exponent communication threshold $r_0(f) := \inf\{r \ge 0 : E_f(r) = 0\}$ satisfies
+\begin{equation}\label{eq:r0-formula}
+r_0(f) = \sup_{\lambda \in (0, 1]} \frac{\Phi_f(\lambda)}{\lambda} \le \log|\calX| + \log|\calY|
+\end{equation}
+(with upper bound $\log|\calX|$ under \texttt{Bob-only}).
+\item \emph{(Single-letter collapse at $\lambda = 1/2$.)} At $\lambda = 1/2$, $\Phi_f(1/2)$ collapses to an optimization over a single finite-alphabet random variable $V$:
+\begin{equation}\label{eq:half-collapse}
+\Phi_f(1/2) = \sup_{\mu \in \Delta(\calX \times \calY)} \inf_{V \mid X, Y\text{ (single RV)}} \left\{h + \frac{1}{2}\bigl(I(X; V \mid Y) + I(Y; V \mid X)\bigr)\right\}.
+\end{equation}
+Under \texttt{Both-local}, the inner infimum is attained identically at $V = F = f(X, Y)$ for every $\mu$, yielding the exact closed-form identity
+\begin{equation}\label{eq:half-both-exact}
+\Phi_f^{\both}(1/2) = \max_{\mu \in \Delta(\calX \times \calY)} \frac{1}{2}\bigl(H_\mu(F \mid Y) + H_\mu(F \mid X)\bigr).
+\end{equation}
+\item \emph{(Exact conservation and correlation-creation laws.)} For every $\mu \in \Delta(\calX \times \calY)$ and every finite sequence $V = (V_1, \dots, V_m)$,
+\begin{align}
+I(X, Y; V) + I(X; Y \mid V) - I(X; Y) &= (L - h) + (U - h), \label{eq:conservation} \\
+I(X; Y \mid V) - I(X; Y) &\le \sum_{t=1}^m \min(a_t, b_t) = L - h. \label{eq:corr-creation}
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1:} Fix $\mu \in \Delta(\calX \times \calY)$, two finite sequences $V^{(1)} = (V_1^{(1)}, \dots, V_{m_1}^{(1)})$ and $V^{(2)} = (V_1^{(2)}, \dots, V_{m_2}^{(2)})$ achieving $(L_1, U_1)$ and $(L_2, U_2)$, and $\theta \in [0, 1]$. Construct a combined sequence $V = (V_0, V_1, \dots, V_{m_1 + m_2})$ via \emph{slot-splitting}: let $V_0 = Q \sim \Bern(\theta)$ be independent of $(X, Y)$ (so $a_0 = b_0 = 0$); for $1 \le t \le m_1$, set $V_t := V_t^{(1)}$ if $Q = 1$ and $V_t := \bot$ (a deterministic symbol) if $Q = 0$; for $1 \le s \le m_2$, set $V_{m_1 + s} := V_s^{(2)}$ if $Q = 0$ and $V_{m_1 + s} := \bot$ if $Q = 1$. Conditioning on $Q$ yields $a_t = \theta a_t^{(1)}$ and $b_t = \theta b_t^{(1)}$ for $1 \le t \le m_1$, and $a_{m_1+s} = (1 - \theta) a_s^{(2)}$ and $b_{m_1+s} = (1 - \theta) b_s^{(2)}$ for $1 \le s \le m_2$. Likewise, $H(F \mid Y, V) = \theta H(F \mid Y, V^{(1)}) + (1 - \theta) H(F \mid Y, V^{(2)})$ and analogously given $X$, so $h \le \theta h_1 + (1 - \theta) h_2$ (with equality for \texttt{Bob-only} and by convexity of $\max$ for \texttt{Both-local}). By positive homogeneity of $\min$ and $\max$, we obtain $L(\mu, V) \le \theta L_1 + (1 - \theta) L_2$ and $U(\mu, V) \le \theta U_1 + (1 - \theta) U_2$. Adding $\R_{\ge 0}^2$ shows immediately that $\calR_\mu$ is convex.
+
+For fixed $\mu$ and $r \ge 0$, consider the bilinear function $\psi(\lambda, (x, y)) := (1 - \lambda) x + \lambda(y - r)$ on the compact convex set $[0, 1]$ and the convex set $\calR_\mu$. Since $1 - \lambda, \lambda \ge 0$, extending from $\{(L(\mu, V), U(\mu, V))\}$ to $\calR_\mu$ changes neither $\inf_{(x,y)} \max\{x, y - r\}$ nor $\inf_{(x,y)} \psi(\lambda, (x, y))$. By Sion's minimax theorem~\cite[Cor.~3.3]{Sion58},
+\begin{align*}
+\inf_{(x, y) \in \calR_\mu} \max\{x, y - r\}
+  &= \inf_{(x, y) \in \calR_\mu} \max_{\lambda \in [0, 1]} \psi(\lambda, (x, y)) \\
+  &= \max_{\lambda \in [0, 1]} \inf_{(x, y) \in \calR_\mu} \psi(\lambda, (x, y)) = \max_{\lambda \in [0, 1]} \bigl(\Phi_{f, \mu}(\lambda) - \lambda r\bigr).
+\end{align*}
+Taking $\sup_\mu$ on both sides and commuting $\sup_\mu$ with $\sup_{\lambda \in [0, 1]}$ yields~\eqref{eq:fenchel-dual}.
+
+Because $U(\mu, V) \ge L(\mu, V)$, $\lambda \mapsto (1 - \lambda) L + \lambda U$ is nondecreasing, so $\Phi_f$ is nondecreasing on $[0, 1]$. Taking the two-step sequence $V = (X, Y)$ gives $a_1 = H(X \mid Y)$, $b_1 = 0$, $a_2 = 0$, $b_2 = H(Y \mid X)$, and $h = 0$, hence $L(\mu, (X, Y)) = 0$ and $U(\mu, (X, Y)) = H(X \mid Y) + H(Y \mid X) \le \log|\calX| + \log|\calY|$ (and under \texttt{Bob-only}, $V = X$ alone gives $L = 0$ and $U = H(X \mid Y) \le \log|\calX|$). Thus $\Phi_f(0) = 0$ and $E_f(r) = 0$ for all $r \ge \log|\calX| + \log|\calY|$ (or $\log|\calX|$ for \texttt{Bob-only}). As a pointwise supremum of affine functions $r \mapsto \Phi_f(\lambda) - \lambda r$ with slopes $-\lambda \in [-1, 0]$, $E_f$ is convex, nonincreasing, and $1$-Lipschitz on $[0, \infty)$.
+
+At $r = 0$, $E_f(0) = \Phi_f(1) = \sup_\mu \inf_V U(\mu, V)$. Choosing $V = \emptyset$ gives $U(\mu, \emptyset) = h \le 1$, so $E_f(0) \le 1$. If $f$ depends on $x$, choose $x_0, x_1 \in \calX$ and $y_0 \in \calY$ with $f(x_0, y_0) \ne f(x_1, y_0)$ and set $\mu = \frac{1}{2}\delta_{(x_0, y_0)} + \frac{1}{2}\delta_{(x_1, y_0)}$; since $Y = y_0$ is deterministic, every $V$ satisfies
+\[
+U(\mu, V) \ge H(F \mid Y, V) + \sum_{t=1}^m a_t = H(F \mid V) + I(X; V) \ge H(F \mid V) + I(F; V) = H(F) = 1.
+\]
+Under \texttt{Both-local}, if $f$ is nonconstant then either some column is nonconstant (covered above) or some row is nonconstant (symmetric via $H(F \mid X, V) + \sum_t b_t \ge 1$), so $E_f(0) = 1$; if $f$ is constant (or independent of $x$ under \texttt{Bob-only}), $V = \emptyset$ gives $U = 0$ for all $\mu$, so $E_f(0) = 0$. Finally, since $\Phi_f(0) = 0$, $E_f(r) = 0$ holds if and only if $\Phi_f(\lambda) \le \lambda r$ for all $\lambda \in (0, 1]$, yielding~\eqref{eq:r0-formula}.
+
+\emph{Part 2:} At $\lambda = 1/2$, $(1 - \lambda)\min(a_t, b_t) + \lambda\max(a_t, b_t) = \frac{1}{2}(a_t + b_t)$. By the chain rule for mutual information,
+\[
+\sum_{t=1}^m \frac{1}{2}(a_t + b_t) = \frac{1}{2}\sum_{t=1}^m \bigl(I(X; V_t \mid Y, V_{<t}) + I(Y; V_t \mid X, V_{<t})\bigr) = \frac{1}{2}\bigl(I(X; V \mid Y) + I(Y; V \mid X)\bigr),
+\]
+which depends on $V = (V_1, \dots, V_m)$ solely as a single finite-alphabet random variable, proving~\eqref{eq:half-collapse}.
+
+Under \texttt{Both-local}, for every $\mu \in \Delta(\calX \times \calY)$ and every single random variable $V$, because $F = f(X, Y)$ is a deterministic function of $(X, Y)$, the chain rule gives
+\begin{align*}
+I(X; V \mid Y) &= I(X, F; V \mid Y) \ge I(F; V \mid Y) = H(F \mid Y) - H(F \mid Y, V), \\
+I(Y; V \mid X) &= I(Y, F; V \mid X) \ge I(F; V \mid X) = H(F \mid X) - H(F \mid X, V).
+\end{align*}
+Averaging these two inequalities and using $h = \max\{H(F \mid Y, V), H(F \mid X, V)\} \ge \frac{1}{2}(H(F \mid Y, V) + H(F \mid X, V))$ yields
+\[
+h + \frac{1}{2}\bigl(I(X; V \mid Y) + I(Y; V \mid X)\bigr) \ge \frac{1}{2}\bigl(H_\mu(F \mid Y) + H_\mu(F \mid X)\bigr).
+\]
+Conversely, setting $V = F$ achieves $h = 0$, $I(X; F \mid Y) = H_\mu(F \mid Y)$, and $I(Y; F \mid X) = H_\mu(F \mid X)$, attaining equality for every $\mu$. Because $\mu \mapsto \frac{1}{2}(H_\mu(F \mid Y) + H_\mu(F \mid X))$ is continuous on the compact simplex $\Delta(\calX \times \calY)$, its supremum is a maximum, proving~\eqref{eq:half-both-exact}.
+
+\emph{Part 3:} For each $t \in [m]$, expanding $I(X; Y, V_t \mid V_{<t})$ in both orders gives
+\[
+I(X; Y \mid V_{\le t}) - I(X; Y \mid V_{<t}) = I(X; V_t \mid Y, V_{<t}) - I(X; V_t \mid V_{<t}) \le a_t,
+\]
+and by symmetry in $(X, Y)$, $I(X; Y \mid V_{\le t}) - I(X; Y \mid V_{<t}) \le b_t$. Thus $I(X; Y \mid V_{\le t}) - I(X; Y \mid V_{<t}) \le \min(a_t, b_t)$. Summing over $t = 1, \dots, m$ telescopes the left-hand side to $I(X; Y \mid V) - I(X; Y)$, proving~\eqref{eq:corr-creation}.
+
+For~\eqref{eq:conservation}, expanding each mutual information in terms of Shannon entropies gives
+\begin{align*}
+&I(X, Y; V) + I(X; Y \mid V) - I(X; Y) \\
+&\quad = \bigl(H(X, Y) - H(X, Y \mid V)\bigr) + \bigl(H(X \mid V) + H(Y \mid V) - H(X, Y \mid V)\bigr) \\
+&\qquad - \bigl(H(X) + H(Y) - H(X, Y)\bigr) \\
+&\quad = H(X \mid Y) + H(Y \mid X) - H(X \mid Y, V) - H(Y \mid X, V) \\
+&\quad = I(X; V \mid Y) + I(Y; V \mid X) = \sum_{t=1}^m (a_t + b_t) = (L - h) + (U - h),
+\end{align*}
+completing the proof.
+\end{IEEEproof}
+
+Combining Theorems~\ref{thm:exponent} and~\ref{thm:duality} collapses the multi-copy Strong Direct Product Conjecture into a single-copy, unconstrained scalar inequality on $\Phi_f$, and shows complete equivalence across all three output conventions.
+
+\begin{theorem}[Scalar Variational and Output-Convention Equivalence of SDPC]\label{thm:sdpc-equiv}
+The following five statements are equivalent:
+\begin{enumerate}
+\item The Strong Direct Product Conjecture~\eqref{eq:sdpc-intro} holds for all total Boolean functions under \texttt{Bob-only} output.
+\item The Strong Direct Product Conjecture~\eqref{eq:sdpc-intro} holds for all total Boolean functions under \texttt{Both-local} output.
+\item The Strong Direct Product Conjecture~\eqref{eq:sdpc-intro} holds for all total Boolean functions under \texttt{Announced} output.
+\item (Constrained single-copy criterion, under either \texttt{Bob-only} or \texttt{Both-local}.) There exist absolute constants $\delta, \alpha > 0$ such that for every total Boolean function $f$ with $R := R_{1/3}(f) \ge 1$,
+\begin{equation}\label{eq:sdpc-constrained}
+\sup_{\mu \in \Delta(\calX \times \calY)} \inf_{V \mid X, Y :\, L(\mu, V) \le \delta} U(\mu, V) \ge \alpha R.
+\end{equation}
+\item (Unconstrained scalar criterion, under either \texttt{Bob-only} or \texttt{Both-local}.) There exist absolute constants $\gamma, \eta > 0$ such that for every total Boolean function $f$ with $R := R_{1/3}(f) \ge 1$,
+\begin{equation}\label{eq:sdpc-scalar}
+\Phi_f\!\left(\min\!\left(1,\, \frac{\gamma}{R}\right)\right) \ge \eta.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Fix either the \texttt{Bob-only} or \texttt{Both-local} convention, and let $R := R_{1/3}(f)$.
+
+\emph{(1)/(2) $\implies$ (4):} Suppose~\eqref{eq:sdpc-intro} holds with constants $c, c' > 0$. For any total Boolean $f$ with $R \ge 1$, set $r := c' R / 2$. For every $k \ge 1$, $\lfloor k r \rfloor < c' k R$, so $p_k(\lfloor k r \rfloor) < 2^{-c k}$ and hence $E_f(r) = \lim_{k \to \infty} -k^{-1}\log p_k(\lfloor k r \rfloor) \ge c$ by Theorem~\ref{thm:exponent}. By~\eqref{eq:Ef-def}, there exists $\mu$ such that $\inf_V \max\{L(\mu, V), U(\mu, V) - r\} > c/2$. Every $V$ with $L(\mu, V) \le c/2$ therefore satisfies $U(\mu, V) > r + c/2 > (c'/2) R$, proving~\eqref{eq:sdpc-constrained} with $\delta = c/2$ and $\alpha = c'/2$.
+
+\emph{(4) $\implies$ (1)/(2):} Suppose~\eqref{eq:sdpc-constrained} holds with $\delta, \alpha > 0$. For any $f$ with $R \ge 1$, pick $\mu$ such that $\inf_{V : L \le \delta} U > \frac{3}{4}\alpha R$. At $r := \frac{1}{2}\alpha R$, every $V$ satisfies either $L > \delta$ or ($L \le \delta$ and $U - r > \frac{1}{4}\alpha R \ge \frac{1}{4}\alpha$ since $R \ge 1$). Thus $E_f(\frac{1}{2}\alpha R) \ge \min(\delta, \alpha/4) =: c_0 > 0$. Setting $c := c_0 / 2$ and $c' := \alpha / 2$, for every $k \ge 1$ and every $C < c' k R$ we have $C/k < c' R$, so Theorem~\ref{thm:exponent}(1) gives $-\frac{1}{k}\log p_k(C) \ge E_f(C/k) \ge E_f(c' R) \ge c_0 > c$, whence $p_k(C) < 2^{-ck}$ and $R_{1 - 2^{-ck}}(f^k) \ge c' k R$. (When $R = 0$,~\eqref{eq:sdpc-intro} is $R_{1 - 2^{-ck}}(f^k) \ge 0$, which is trivial.)
+
+\emph{(1)/(2) $\implies$ (5):} As shown above,~\eqref{eq:sdpc-intro} yields $E_f(c' R / 2) \ge c$ whenever $R \ge 1$. By Theorem~\ref{thm:duality}(1), there exists $\lambda \in [0, 1]$ with $\Phi_f(\lambda) - \lambda(c' R / 2) \ge c/2$. Since $\Phi_f(\lambda) \le \Phi_f(1) \le 1$, we obtain $\lambda (c' R / 2) \le 1 - c/2 < 1$, so $\lambda \le \min(1, 2/(c' R))$. Because $\Phi_f$ is nondecreasing, setting $\gamma := 2/c'$ and $\eta := c/2$ gives $\Phi_f(\min(1, \gamma/R)) \ge \Phi_f(\lambda) \ge \eta$.
+
+\emph{(5) $\implies$ (1)/(2):} Suppose~\eqref{eq:sdpc-scalar} holds with $\gamma, \eta > 0$, and let $f$ satisfy $R \ge 1$ (which forces $E_f(0) = \Phi_f(1) = 1$). Set $c' := \min(\frac{\eta}{2\gamma}, \frac{1}{2\gamma})$ and $r := c' R$. If $R \ge \gamma$, choosing $\lambda = \gamma/R \in (0, 1]$ in~\eqref{eq:fenchel-dual} yields
+\[
+E_f(r) \ge \Phi_f(\gamma/R) - \frac{\gamma}{R}\, c' R \ge \eta - \frac{\eta}{2} = \frac{\eta}{2}.
+\]
+If $1 \le R < \gamma$, choosing $\lambda = 1$ yields $E_f(r) \ge \Phi_f(1) - c' R \ge 1 - \frac{1}{2\gamma}\gamma = \frac{1}{2}$. In either case $E_f(c' R) \ge \min(\eta/2, 1/2) =: c_0 > 0$, and Theorem~\ref{thm:exponent}(1) gives~\eqref{eq:sdpc-intro} with $c := c_0 / 2$.
+
+Finally, the equivalence of~(1), (2), and~(3) across output conventions is established in Appendix~\ref{app:conventions}.
+\end{IEEEproof}
+
+\section{Exact Closed-Form Evaluations on Canonical Functions}\label{sec:canonical}
+
+The single-letter collapse~\eqref{eq:half-both-exact} at $\lambda = 1/2$ turns the evaluation of $\Phi_f^{\both}(1/2)$ into an explicit finite-dimensional optimization over $\Delta(\calX \times \calY)$. We now apply Theorems~\ref{thm:exponent} and~\ref{thm:duality} to the canonical functions $\XOR(x, y) := x \oplus y$, $\AND(x, y) := x \wedge y$ on $\{0, 1\}^2$, and Equality $\EQ(x, y) := \1[x = y]$ on $\{0, 1\}^n$.
+
+\begin{theorem}[Canonical Exact Curves, Golden-Ratio Collapse, and Hashing Bound]\label{thm:canonical}
+Let $\phi := (1 + \sqrt{5})/2$ denote the golden ratio.
+\begin{enumerate}
+\item \emph{(Two-bit XOR.)} For every $r \ge 0$,
+\begin{equation}\label{eq:xor-curves}
+E_{\XOR}^{\Bob}(r) = (1 - r)_+, \qquad \Phi_{\XOR}^{\both}(1/2) = 1, \qquad E_{\XOR}^{\both}(r) = \left(1 - \frac{r}{2}\right)_+.
+\end{equation}
+\item \emph{(Two-bit AND and golden-ratio optimizer.)} For every $r \ge 0$, $E_{\AND}^{\Bob}(r) = (1 - r)_+$. Under \texttt{Both-local},
+\begin{equation}\label{eq:and-phi}
+\Phi_{\AND}^{\both}(1/2) = \log \phi \approx 0.6942419,
+\end{equation}
+attained uniquely by the distribution $\mu^*(0, 0) = 0$, $\mu^*(0, 1) = \mu^*(1, 0) = \frac{5 - \sqrt{5}}{10}$, and $\mu^*(1, 1) = \frac{1}{\sqrt{5}}$. Consequently, for all $r \ge 0$,
+\begin{equation}\label{eq:and-bracket}
+\max\!\left\{1 - r,\, \log \phi - \frac{r}{2},\, 0\right\} \le E_{\AND}^{\both}(r) \le \left(1 - \frac{r}{2}\right)_+.
+\end{equation}
+In particular, $E_{\AND}^{\both}(1) \ge \log \phi - \frac{1}{2} > 0.19424 > 0 = E_{\AND}^{\Bob}(1)$ and $r_0^{\both}(\AND) \ge 2\log \phi > 1.38848$.
+\item \emph{(Universal two-sided threshold.)} Every total Boolean function $f : \calX \times \calY \to \{0, 1\}$ that depends on both $x$ and $y$ satisfies
+\begin{equation}\label{eq:universal-phi}
+\Phi_f^{\both}(1/2) \ge \log \phi \qquad \text{and} \qquad r_0^{\both}(f) \ge 2\log \phi > 1.38848.
+\end{equation}
+\item \emph{(Equality function hashing bound.)} For every $n \ge 1$ and every integer $r \ge 0$,
+\begin{equation}\label{eq:eq-hash}
+E_{\EQ}^{\Bob}(r) \le \log(1 + 2^{-r}) \qquad \text{and} \qquad E_{\EQ}^{\both}(r + 1) \le \log(1 + 2^{-r}),
+\end{equation}
+and for non-integer $r \ge 0$, $E_{\EQ}^{\Bob}(r)$ is upper-bounded by the piecewise-linear interpolation of $m \mapsto \log(1 + 2^{-m})$ across integers $m \in \Z_{\ge 0}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 ($\XOR$):} Under \texttt{Bob-only}, $E_{\XOR}^{\Bob}(0) = 1$ and the $1$-Lipschitz property in Theorem~\ref{thm:duality}(1) give $E_{\XOR}^{\Bob}(r) \ge (1 - r)_+$. Conversely, Alice sending $X$ ($1$ bit) computes $\XOR$ with zero error, so $E_{\XOR}^{\Bob}(1) = 0$; convexity and nonnegativity force $E_{\XOR}^{\Bob}(r) = (1 - r)_+$.
+
+Under \texttt{Both-local}, taking $\mu = \Unif(\{0, 1\}^2)$ in~\eqref{eq:half-both-exact} yields $H_\mu(F \mid Y) = H_\mu(F \mid X) = 1$, so $\Phi_{\XOR}^{\both}(1/2) \ge 1$; since $\Phi_f(1/2) \le \Phi_f(1) = 1$, we get $\Phi_{\XOR}^{\both}(1/2) = 1$. By~\eqref{eq:fenchel-dual} at $\lambda = 1/2$, $E_{\XOR}^{\both}(r) \ge (1 - r/2)_+$. Conversely, Alice sending $X$ and Bob sending $Y$ ($2$ bits) achieves zero error, so $E_{\XOR}^{\both}(2) = 0$. Convexity between $(0, 1)$ and $(2, 0)$ yields $E_{\XOR}^{\both}(r) = (1 - r/2)_+$ identically.
+
+\emph{Part 2 ($\AND$):} Under \texttt{Bob-only}, Alice sending $X$ gives $E_{\AND}^{\Bob}(1) = 0$, so $E_{\AND}^{\Bob}(r) = (1 - r)_+$ exactly as above. Under \texttt{Both-local}, write $a := \mu(0, 1)$, $b := \mu(1, 0)$, $c := \mu(1, 1)$, and $d := \mu(0, 0)$ with $a + b + c + d = 1$. By~\eqref{eq:half-both-exact},
+\[
+\Phi_{\AND}^{\both}(1/2) = \max_{a + b + c + d = 1} \frac{1}{2}\!\left[(a + c) H_2\!\left(\frac{a}{a + c}\right) + (b + c) H_2\!\left(\frac{b}{b + c}\right)\right]
+\]
+(with $0 H_2(0/0) := 0$). Because the objective is positively homogeneous of degree~$1$ in $(a, b, c)$, any positive maximum must satisfy $d = 0$, and clearly $c \in (0, 1)$ (as $c \in \{0, 1\}$ gives value~$0$). For fixed $c \in (0, 1)$, the function $\psi_c(u) := (u + c) H_2(u/(u + c)) = -u\log u - c\log c + (u + c)\log(u + c)$ has second derivative $\psi_c''(u) = -\frac{c}{u(u + c)\ln 2} < 0$ on $(0, 1 - c)$, so it is strictly concave. Hence $\frac{1}{2}(\psi_c(a) + \psi_c(b)) \le \psi_c\bigl(\frac{a + b}{2}\bigr) = \psi_c\bigl(\frac{1 - c}{2}\bigr)$, with equality if and only if $a = b = p := (1 - c)/2 \in (0, 1/2)$.
+
+Substituting $q := \frac{p}{1 - p} \in (0, 1)$ (so $p = \frac{q}{1 + q}$ and $1 - p = \frac{1}{1 + q}$) transforms the objective into
+\[
+g(q) := \frac{H_2(q)}{1 + q}, \qquad q \in (0, 1).
+\]
+Differentiating yields
+\[
+g'(q) = \frac{(1 + q)\log\!\left(\frac{1 - q}{q}\right) - H_2(q)}{(1 + q)^2} = \frac{2\log(1 - q) - \log q}{(1 + q)^2} = \frac{1}{(1 + q)^2}\log\!\left(\frac{(1 - q)^2}{q}\right).
+\]
+Since $(1 - q)^2 / q$ decreases strictly from $+\infty$ to $0$ on $(0, 1)$, $g$ has a unique maximizer at $(1 - q^*)^2 = q^*$, i.e., $q^* = \frac{3 - \sqrt{5}}{2} = \phi^{-2}$. Using $1 - \phi^{-2} = \phi^{-1}$, we obtain
+\[
+g(\phi^{-2}) = \frac{-\phi^{-2}\log(\phi^{-2}) - \phi^{-1}\log(\phi^{-1})}{1 + \phi^{-2}} = \frac{(2\phi^{-2} + \phi^{-1})\log\phi}{1 + \phi^{-2}} = \frac{(1 + \phi^{-2})\log\phi}{1 + \phi^{-2}} = \log\phi.
+\]
+Back-substituting gives the unique maximizer $p^* = \frac{\phi^{-2}}{1 + \phi^{-2}} = \frac{5 - \sqrt{5}}{10}$, $c^* = 1 - 2p^* = \frac{1}{\sqrt{5}}$, and $d^* = 0$. Evaluating~\eqref{eq:fenchel-dual} at $\lambda = 1$ ($\Phi(1) = 1$), $\lambda = 1/2$ ($\Phi(1/2) = \log\phi$), and $\lambda = 0$ ($\Phi(0) = 0$) gives the lower bound in~\eqref{eq:and-bracket}, while $E_{\AND}^{\both}(2) = 0$ and convexity give the upper bound. Finally,~\eqref{eq:r0-formula} yields $r_0^{\both}(\AND) \ge \Phi_{\AND}^{\both}(1/2)/(1/2) = 2\log\phi > 1.38848$.
+
+\emph{Part 3 (Universal lower bound):} Suppose $f : \calX \times \calY \to \{0, 1\}$ depends on both $x$ and $y$. Then there exist $x_0, x_1 \in \calX$ and $y_0 \in \calY$ with $f(x_0, y_0) = \alpha \ne 1 - \alpha = f(x_1, y_0)$. If row $x_0$ is nonconstant, pick $y_1$ with $f(x_0, y_1) = 1 - \alpha$; on $\{x_0, x_1\} \times \{y_0, y_1\}$, $f$ agrees (up to input/output relabeling) with $\XOR$ if $f(x_1, y_1) = \alpha$, or with $\AND$ if $f(x_1, y_1) = 1 - \alpha$. The case where row $x_1$ is nonconstant is symmetric. Otherwise both rows $x_0$ and $x_1$ are constant ($f(x_0, \cdot) \equiv \alpha$, $f(x_1, \cdot) \equiv 1 - \alpha$); since $f$ depends on $y$, there exist $x_2, y_1, y_2$ with $f(x_2, y_1) = \alpha$ and $f(x_2, y_2) = 1 - \alpha$, so on $\{x_0, x_2\} \times \{y_1, y_2\}$, $f$ agrees with $\AND$ up to relabeling. Restricting $\mu$ in~\eqref{eq:half-both-exact} to the resulting $2 \times 2$ submatrix yields $\Phi_f^{\both}(1/2) \ge \min\{1, \log\phi\} = \log\phi$, and~\eqref{eq:r0-formula} gives $r_0^{\both}(f) \ge 2\log\phi$.
+
+\emph{Part 4 ($\EQ$):} Fix an integer $r \ge 0$. On a single instance of $\EQ$, Alice and Bob use public coins to draw $r$ independent uniform vectors $u_1, \dots, u_r \in \{0, 1\}^n$, and Alice sends the $r$-bit inner-product hash $h(x) := (\langle u_1, x \rangle, \dots, \langle u_r, x \rangle) \in \{0, 1\}^r$ (modulo~$2$, empty when $r = 0$). If $h(x) \ne h(y)$, Bob outputs~$0$; if $h(x) = h(y)$, Bob outputs~$1$ with probability $q := (1 + 2^{-r})^{-1}$ and~$0$ with probability $1 - q$. When $x = y$, $h(x) = h(y)$ always, so Bob succeeds with probability~$q$. When $x \ne y$, $h(x) = h(y)$ occurs with probability $2^{-r}$, so Bob succeeds with probability $(1 - 2^{-r}) + 2^{-r}(1 - q) = 1 - 2^{-r} q = q$. Repeating this independently across $k$ copies uses $kr$ bits and achieves worst-case success probability $q^k = (1 + 2^{-r})^{-k}$, proving $E_{\EQ}^{\Bob}(r) \le \log(1 + 2^{-r})$. Having Bob send his $1$-bit output to Alice gives $E_{\EQ}^{\both}(r + 1) \le \log(1 + 2^{-r})$, and convexity of $E_{\EQ}^{\Bob}$ (Theorem~\ref{thm:duality}(1)) yields the piecewise-linear interpolation bound for non-integer $r$.
+\end{IEEEproof}
+
+\begin{remark}[Comparison with Zero-Error Information Complexity of $\AND$]\label{rem:and-ic}
+Braverman, Garg, Pankratov, and Weinstein~\cite{BravermanGargPankratovWeinstein13} determined the exact zero-error internal information complexity of $\AND$ to be $C_\wedge \approx 1.4923$ bits, which by Suruga~\cite{Suruga26} coincides with the zero-exponent threshold $r_0^{\both}(\AND)$ when maximizing over input distributions. Our single-letter golden-ratio bound $r_0^{\both}(\AND) \ge 2\log\phi \approx 1.3885$ already captures $93\%$ of $C_\wedge$ using a completely elementary single-variable optimization at $\lambda = 1/2$, while proving a strictly positive exponent $E_{\AND}^{\both}(1) \ge \log\phi - \frac{1}{2} > 0.19424$ at $r = 1$ (where one-sided communication already achieves zero exponent).
+\end{remark}
+
+\section{Spectral--Dyadic Strong Direct Product Theorem}\label{sec:spectral}
+
+We now show how the variational framework of Theorems~\ref{thm:exponent} and~\ref{thm:duality} yields an explicit, non-asymptotic strong direct product theorem for every total Boolean function admitting a small weighted spectral norm under a product distribution $\mu = \mu_X \times \mu_Y$. Crucially, a dyadic level-set decomposition of the likelihood-ratio product $\alpha_v(x)\beta_v(y)$ combined with our exact conservation law~\eqref{eq:conservation} achieves the \emph{exact optimal communication threshold} $2\log(1/\sigma_\mu(f))$—improving by a factor of~$2$ over naive $\log(1/\mathrm{disc})$ bounds and reaching the tight threshold $n$ for the Inner Product function $\IP$.
+
+We first establish an elementary, constant-free tail bound on the log-likelihood ratio in terms of KL divergence.
+
+\begin{lemma}[Zero-Constant KL-Tail Inequality]\label{lem:kl-tail}
+Let $P, Q \in \Delta(\Omega)$ be probability distributions on a finite set $\Omega$ with $P \ll Q$, and let $t > 1/\ln 2$. Then
+\begin{equation}\label{eq:kl-tail}
+\Prob_{\omega \sim P}\!\left[\log\frac{P(\omega)}{Q(\omega)} > t\right] \le \frac{D(P \| Q)}{t - 1/\ln 2}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $E := \{\omega \in \supp(P) : \log(P(\omega)/Q(\omega)) > t\}$, and put $p := P(E)$ and $q := Q(E)$. If $p = 0$,~\eqref{eq:kl-tail} holds trivially. If $p > 0$, then $Q(\omega) < 2^{-t} P(\omega)$ for all $\omega \in E$, so $0 < q < 2^{-t} p < 1$. By the data-processing inequality for KL divergence applied to the binary indicator $\1_E$,
+\[
+D(P \| Q) \ge p \log\frac{p}{q} + (1 - p)\log\frac{1 - p}{1 - q} \ge t p + (1 - p)\log(1 - p),
+\]
+using $p/q > 2^t$ and $1 - q < 1$. On $[0, 1)$, the function $g(u) := (1 - u)\ln(1 - u) + u$ satisfies $g(0) = 0$ and $g'(u) = -\ln(1 - u) \ge 0$, so $g(u) \ge 0$ for all $u \in [0, 1]$ (with $g(1) = 1$). Dividing by $\ln 2$ gives $(1 - p)\log(1 - p) \ge -p/\ln 2$, whence $D(P \| Q) \ge (t - 1/\ln 2) p$, proving~\eqref{eq:kl-tail}.
+\end{IEEEproof}
+
+For a total Boolean function $f : \calX \times \calY \to \{0, 1\}$ and a product distribution $\mu = \mu_X \times \mu_Y$, define its \emph{weighted spectral norm}
+\begin{equation}\label{eq:sigma-def}
+\sigma_\mu(f) := \sup_{\|u\|_{L^2(\mu_X)} \le 1,\; \|w\|_{L^2(\mu_Y)} \le 1} \left|\E_{\mu_X \times \mu_Y}\!\left[u(X)\, (-1)^{f(X, Y)}\, w(Y)\right]\right|,
+\end{equation}
+where $\|u\|_{L^2(\mu_X)}^2 := \sum_{x \in \supp(\mu_X)} \mu_X(x) u(x)^2$ and analogously for $L^2(\mu_Y)$.
+
+\begin{theorem}[Spectral--Dyadic Master Inequality]\label{thm:spectral-dyadic}
+Let $f : \calX \times \calY \to \{0, 1\}$ be a total Boolean function and let $\mu = \mu_X \times \mu_Y$ be any product distribution with weighted spectral norm $\sigma := \sigma_\mu(f)$. Let $V = (V_1, \dots, V_m)$ be any finite auxiliary sequence jointly distributed with $(X, Y) \sim \mu_X \times \mu_Y$, with $h := H(F \mid Y, V)$, $d := I(X; Y \mid V) \in [0, L - h]$, $L := L(\mu, V)$, and $U := U(\mu, V)$. Then for every integer $T \ge 3$,
+\begin{equation}\label{eq:spectral-dyadic}
+1 - 2 H_2^{-1}(h) - \sqrt{2 \ln 2 \cdot d} \le (2 + \sqrt{2})\, \sigma\, 2^{T/2} + \frac{U + L - 2h - 2d}{T - 1 - 1/\ln 2}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Note first that $d = I(X; Y \mid V) \le L - h$ by Theorem~\ref{thm:duality}(3) since $I(X; Y) = 0$, and $T - 1 - 1/\ln 2 > 0$ for every integer $T \ge 3$ (as $1 + 1/\ln 2 < 2.45$).
+
+\emph{Step 1 (Bayes prediction and Pinsker decoupling):} Let $\hat{f}(y, v) \in \{0, 1\}$ be the Bayes-optimal predictor of $F = f(X, Y)$ from $(Y, V)$ under $P_{XYV}$, and let $p_{y, v} := \Prob(F \ne \hat{f}(y, v) \mid Y = y, V = v) \in [0, 1/2]$ and $\varepsilon := \E_{Y, V}[p_{Y, V}] = \Prob(F \ne \hat{f}(Y, V)) \in [0, 1/2]$. By concavity of $H_2$, $H_2(\varepsilon) \le \E_{Y, V}[H_2(p_{Y, V})] = H(F \mid Y, V) = h$, so $\varepsilon \le H_2^{-1}(h)$ and
+\[
+\E_V\!\left[\left|\E_{P_{XY \mid V}}\!\left[(-1)^{f(X, Y) \oplus \hat{f}(Y, V)}\right]\right|\right] \ge \E_{X, Y, V}\!\left[(-1)^{f(X, Y) \oplus \hat{f}(Y, V)}\right] = 1 - 2\varepsilon \ge 1 - 2 H_2^{-1}(h).
+\]
+By Pinsker's inequality (in bits, $2\|P - Q\|_{\TV} \le \sqrt{2\ln 2 \cdot D(P \| Q)}$) and concavity of $\sqrt{\cdot}$,
+\[
+\E_V\!\left[2\,\|P_{XY \mid V} - P_{X \mid V} \times P_{Y \mid V}\|_{\TV}\right] \le \E_V\!\left[\sqrt{2\ln 2 \cdot D(P_{XY \mid V} \| P_{X \mid V} \times P_{Y \mid V})}\right] \le \sqrt{2\ln 2 \cdot d}.
+\]
+Because $(-1)^{f(x, y) \oplus \hat{f}(y, v)} \in \{-1, +1\}$, replacing $P_{XY \mid V}$ by $P_{X \mid V} \times P_{Y \mid V}$ via the triangle inequality gives
+\begin{equation}\label{eq:decoupled-lb}
+\E_V\!\left[\left|\E_{P_{X \mid V} \times P_{Y \mid V}}\!\left[(-1)^{f(X, Y) \oplus \hat{f}(Y, V)}\right]\right|\right] \ge 1 - 2 H_2^{-1}(h) - \sqrt{2\ln 2 \cdot d}.
+\end{equation}
+
+\emph{Step 2 (Dyadic level-set spectral decomposition):} Fix any $v \in \supp(P_V)$. Then $P_{X \mid v} \ll \mu_X$ and $P_{Y \mid v} \ll \mu_Y$. Define the likelihood ratios $\alpha_v(x) := P_{X \mid v}(x)/\mu_X(x)$ on $\supp(\mu_X)$ and $\beta_v(y) := P_{Y \mid v}(y)/\mu_Y(y)$ on $\supp(\mu_Y)$. Partition $\supp(P_{X \mid v})$ into dyadic shells $A_j := \{x \in \supp(P_{X \mid v}) : 2^{j-1} < \alpha_v(x) \le 2^j\}$ ($j \in \Z$) with masses $p_j := P_{X \mid v}(A_j)$, and partition $\supp(P_{Y \mid v})$ into $B_\ell := \{y \in \supp(P_{Y \mid v}) : 2^{\ell-1} < \beta_v(y) \le 2^\ell\}$ ($\ell \in \Z$) with masses $q_\ell := P_{Y \mid v}(B_\ell)$. Because $\calX$ and $\calY$ are finite, only finitely many shells are nonempty, and $\sum_j p_j = \sum_\ell q_\ell = 1$.
+
+Setting $u_j(x) := \alpha_v(x)\1_{x \in A_j}$ and $w_\ell(y) := \beta_v(y)(-1)^{\hat{f}(y, v)}\1_{y \in B_\ell}$, we have
+\[
+\|u_j\|_{L^2(\mu_X)}^2 = \sum_{x \in A_j} P_{X \mid v}(x)\alpha_v(x) \le 2^j p_j, \qquad \|w_\ell\|_{L^2(\mu_Y)}^2 = \sum_{y \in B_\ell} P_{Y \mid v}(y)\beta_v(y) \le 2^\ell q_\ell.
+\]
+By~\eqref{eq:sigma-def}, each block $(j, \ell)$ satisfies
+\begin{align*}
+\left|\sum_{x \in A_j,\, y \in B_\ell} P_{X \mid v}(x) P_{Y \mid v}(y) (-1)^{f(x, y) \oplus \hat{f}(y, v)}\right|
+  &= \left|\E_{\mu_X \times \mu_Y}\!\left[u_j(X)\,(-1)^{f(X, Y)}\, w_\ell(Y)\right]\right| \\
+  &\le \sigma\, 2^{(j + \ell)/2}\sqrt{p_j q_\ell}.
+\end{align*}
+Splitting all pairs $(j, \ell) \in \Z^2$ into $j + \ell \le T$ and $j + \ell \ge T + 1$:
+\begin{itemize}
+\item For $j + \ell \le T$, grouping by $s := j + \ell$ and applying Cauchy--Schwarz ($\sum_j \sqrt{p_j q_{s - j}} \le \sqrt{\sum_j p_j}\sqrt{\sum_j q_{s - j}} = 1$) yields
+\[
+\sum_{j + \ell \le T} \sigma\, 2^{(j + \ell)/2}\sqrt{p_j q_\ell} \le \sigma \sum_{s = -\infty}^T 2^{s/2} = \frac{\sigma\, 2^{T/2}}{1 - 2^{-1/2}} = (2 + \sqrt{2})\, \sigma\, 2^{T/2}.
+\]
+\item For $j + \ell \ge T + 1$, every $(x, y) \in A_j \times B_\ell$ satisfies $\alpha_v(x)\beta_v(y) > 2^{j-1} 2^{\ell-1} = 2^{j + \ell - 2} \ge 2^{T - 1}$, so the triangle inequality bounds this tail sum by
+\[
+\sum_{j + \ell \ge T + 1} p_j q_\ell \le \Prob_{P_{X \mid v} \times P_{Y \mid v}}\!\left[\log\bigl(\alpha_v(X)\beta_v(Y)\bigr) > T - 1\right].
+\]
+\end{itemize}
+Combining both parts gives
+\begin{equation}\label{eq:per-v-ub}
+\left|\E_{P_{X \mid v} \times P_{Y \mid v}}\!\left[(-1)^{f(X, Y) \oplus \hat{f}(Y, v)}\right]\right| \le (2 + \sqrt{2})\, \sigma\, 2^{T/2} + \Prob_{P_{X \mid v} \times P_{Y \mid v}}\!\left[\log\bigl(\alpha_v(X)\beta_v(Y)\bigr) > T - 1\right].
+\end{equation}
+
+\emph{Step 3 (KL-tail averaging and exact conservation):} Define the two joint laws
+\[
+P_{\prodstr}(x, y, v) := P_V(v) P_{X \mid v}(x) P_{Y \mid v}(y), \qquad Q_{\prodstr}(x, y, v) := P_V(v)\mu_X(x)\mu_Y(y).
+\]
+Then $P_{\prodstr} \ll Q_{\prodstr}$, $P_{\prodstr}/Q_{\prodstr} = \alpha_v(x)\beta_v(y)$ on $\supp(P_{\prodstr})$, and
+\[
+D(P_{\prodstr} \| Q_{\prodstr}) = \E_V\!\left[D(P_{X \mid V} \| \mu_X) + D(P_{Y \mid V} \| \mu_Y)\right] = I(X; V) + I(Y; V).
+\]
+Applying Lemma~\ref{lem:kl-tail} with $t = T - 1 > 1/\ln 2$ gives
+\[
+\E_V\!\left[\Prob_{P_{X \mid V} \times P_{Y \mid V}}\!\left[\log\bigl(\alpha_V(X)\beta_V(Y)\bigr) > T - 1\right]\right] \le \frac{I(X; V) + I(Y; V)}{T - 1 - 1/\ln 2}.
+\]
+Because $I(X; Y) = 0$, we have $I(X; V \mid Y) - I(X; V) = I(X; Y \mid V) = d$ and $I(Y; V \mid X) - I(Y; V) = d$, so by~\eqref{eq:conservation},
+\[
+I(X; V) + I(Y; V) = I(X; V \mid Y) + I(Y; V \mid X) - 2d = (U - h) + (L - h) - 2d.
+\]
+Taking expectation over $V$ in~\eqref{eq:per-v-ub} and combining with~\eqref{eq:decoupled-lb} proves~\eqref{eq:spectral-dyadic}.
+\end{IEEEproof}
+
+\begin{corollary}[Optimal-Threshold Direct Product Bounds and Inner Product $\IP$]\label{cor:spectral-rate}
+Let $f : \calX \times \calY \to \{0, 1\}$ be any total Boolean function and $\mu = \mu_X \times \mu_Y$ a product distribution with $\sigma := \sigma_\mu(f) > 0$.
+\begin{enumerate}
+\item For every $r \ge 0$ and every integer $T \ge 3$, $e := E_f^{\Bob}(r) \in [0, 1]$ satisfies the implicit bound
+\begin{equation}\label{eq:spectral-implicit}
+1 - 2 H_2^{-1}(e) - \sqrt{2\ln 2 \cdot e} \le (2 + \sqrt{2})\, \sigma\, 2^{T/2} + \frac{r + 2e}{T - 1 - 1/\ln 2}.
+\end{equation}
+\item Suppose $n_{\mathrm{eff}} := \lfloor 2\log(1/\sigma) \rfloor \ge 15$, and set $\Delta(m) := 2\lceil\log((2 + \sqrt{2})m)\rceil + 1 + 1/\ln 2$ and $\eta(m) := \frac{\Delta(m) + 2}{m - \Delta(m)} + \frac{1}{m}$ for $m \ge 15$. Then for every $\alpha \in [0, 1)$ and every finite blocklength $k \ge 1$,
+\begin{equation}\label{eq:spectral-nonasymp}
+-\frac{1}{k}\log p_k^{\Bob}\!\bigl(\lfloor k \alpha n_{\mathrm{eff}} \rfloor\bigr) \ge E_f^{\Bob}(\alpha n_{\mathrm{eff}}) \ge \left(\frac{\sqrt{2\ln 2 + 4(1 - \alpha)} - \sqrt{2\ln 2}}{2}\right)^{\!2} - \eta(n_{\mathrm{eff}}),
+\end{equation}
+where $\eta(m) = \frac{2\log m + O(1)}{m}$.
+\item For Inner Product $\IP(x, y) := \bigoplus_{i=1}^n x_i y_i$ on $\{0, 1\}^n \times \{0, 1\}^n$ under $\mu = U_n \times U_n$, we have $\sigma_{U_n \times U_n}(\IP) = 2^{-n/2}$ and $n_{\mathrm{eff}} = n$. Hence for every $n \ge 15$, every $k \ge 1$, and every $\alpha \in [0, 1)$,
+\begin{equation}\label{eq:ip-bracket}
+\left(\frac{\sqrt{2\ln 2 + 4(1 - \alpha)} - \sqrt{2\ln 2}}{2}\right)^{\!2} - \eta(n) \le E_{\IP}^{\Bob}(\alpha n) \le 1 - \alpha,
+\end{equation}
+with $-\frac{1}{k}\log p_k^{\Bob}(\lfloor k\alpha n \rfloor) \ge E_{\IP}^{\Bob}(\alpha n)$ at every finite $k \ge 1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+\emph{Part 1:} Fix $r \ge 0$ and $\delta > 0$. By~\eqref{eq:Ef-def}, under $\mu$ there exists a finite sequence $V$ with $L \le e + \delta$ and $U \le r + e + \delta$. Then $h \le \min(1, e + \delta)$, $d \le L - h \le e + \delta$, and $U + L - 2h - 2d \le U + L \le r + 2(e + \delta)$. Substituting these bounds into~\eqref{eq:spectral-dyadic} and sending $\delta \downarrow 0$ (using continuity of $H_2^{-1}$ on $[0, 1]$) yields~\eqref{eq:spectral-implicit}.
+
+\emph{Part 2:} Write $m := n_{\mathrm{eff}} \ge 15$ and choose the integer $T := m - 2\lceil\log((2 + \sqrt{2})m)\rceil$. For $m \in \{15, 16, 17, 18\}$, $(2 + \sqrt{2})m < 64 = 2^6$, so $T = m - 12 \ge 3$; for $m \ge 19$, since $2 + \sqrt{2} < 4$ and $\lceil x \rceil < x + 1$, $T > m - 2\log(4m) - 2 = m - 2\log m - 6$, which increases for $m \ge 3$ and exceeds $3$ at $m = 19$ ($19 - 2\log 19 - 6 > 4.5$). Thus $T \ge 3$ and $T - 1 - 1/\ln 2 = m - \Delta(m) > 0$ for all $m \ge 15$.
+
+Because $T \le 2\log(1/\sigma) - 2\lceil\log((2 + \sqrt{2})m)\rceil$, we have $\sigma 2^{T/2} \le 2^{-\lceil\log((2 + \sqrt{2})m)\rceil}$ and hence $(2 + \sqrt{2})\sigma 2^{T/2} \le 1/m$. Moreover, since $H_2(u) \ge 2u$ on $[0, 1/2]$ by concavity, $2 H_2^{-1}(e) \le e$ for all $e \in [0, 1]$. Substituting $r = \alpha m$ and $e \le 1$ into~\eqref{eq:spectral-implicit} gives
+\[
+1 - e - \sqrt{2\ln 2 \cdot e} \le \frac{1}{m} + \frac{\alpha m + 2}{m - \Delta(m)} = \alpha + \frac{\alpha \Delta(m) + 2}{m - \Delta(m)} + \frac{1}{m} \le \alpha + \eta(m).
+\]
+Rearranging gives $e + \sqrt{2\ln 2}\sqrt{e} \ge 1 - \alpha - \eta(m)$. Define $\psi(u) := \bigl(\frac{\sqrt{2\ln 2 + 4u} - \sqrt{2\ln 2}}{2}\bigr)^2$ for $u \ge 0$; solving the quadratic in $\sqrt{e}$ shows $e \ge \psi((1 - \alpha - \eta(m))_+)$. Differentiating gives $\psi'(u) = 1 - \frac{\sqrt{2\ln 2}}{\sqrt{2\ln 2 + 4u}} \in [0, 1)$ for all $u \ge 0$, so $\psi$ is $1$-Lipschitz with $\psi(0) = 0$, whence $\psi((1 - \alpha - \eta(m))_+) \ge \psi(1 - \alpha) - \eta(m)$. Combining with Theorem~\ref{thm:exponent}(1) proves~\eqref{eq:spectral-nonasymp}.
+
+\emph{Part 3 ($\IP$):} Let $M \in \{-1, +1\}^{2^n \times 2^n}$ have entries $M_{x, y} = (-1)^{\langle x, y \rangle}$. Then $M^\top M = 2^n I_{2^n}$, so $\|M\|_{2 \to 2} = 2^{n/2}$ and
+\begin{align*}
+\left|\E_{U_n \times U_n}\!\left[u(X)(-1)^{\IP(X, Y)} w(Y)\right]\right|
+  &= 2^{-2n}|u^\top M w| \le 2^{-2n} \cdot 2^{n/2}\|u\|_2 \|w\|_2 \\
+  &= 2^{-n/2}\|u\|_{L^2(U_n)}\|w\|_{L^2(U_n)},
+\end{align*}
+with equality on any pair satisfying $M w = 2^{n/2} u$. Hence $\sigma_{U_n \times U_n}(\IP) = 2^{-n/2}$ and $n_{\mathrm{eff}} = n$. The lower bound in~\eqref{eq:ip-bracket} follows from Part~2. For the upper bound, Alice sending $X$ ($n$ bits) gives $E_{\IP}^{\Bob}(n) = 0$; convexity between $E_{\IP}^{\Bob}(0) = 1$ and $E_{\IP}^{\Bob}(n) = 0$ yields $E_{\IP}^{\Bob}(\alpha n) \le 1 - \alpha$ for all $\alpha \in [0, 1]$.
+\end{IEEEproof}
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Asymptotic Two-Sided Brackets on $E_{\IP}^{\Bob}(\alpha n)$ as $n \to \infty$ (Outward-Rounded to Five Decimal Places)}
+\label{tab:ip-bracket}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Rate fraction $\alpha$ & Closed-form lower bound~\eqref{eq:ip-bracket} & Sharper $H_2^{-1}$ lower bound~\eqref{eq:spectral-implicit} & Upper bound $1 - \alpha$ \\
+\midrule
+$0.00$ & $0.32685$ & $0.46474$ & $1.00000$ \\
+$0.25$ & $0.21019$ & $0.29911$ & $0.75000$ \\
+$0.50$ & $0.10981$ & $0.15048$ & $0.50000$ \\
+$0.75$ & $0.03373$ & $0.04186$ & $0.25000$ \\
+$0.90$ & $0.00632$ & $0.00704$ & $0.10000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ip-bracket} displays the resulting asymptotic ($n \to \infty$) lower and upper brackets on $E_{\IP}^{\Bob}(\alpha n)$, comparing the closed-form quadratic lower bound~\eqref{eq:ip-bracket} with the sharper implicit root $e_*(\alpha)$ solving $1 - 2 H_2^{-1}(e) - \sqrt{2\ln 2 \cdot e} = \alpha$ from~\eqref{eq:spectral-implicit} (every printed lower bound is rounded strictly downward). Notably, the lower bound remains strictly positive all the way up to the exact optimal threshold $\alpha \uparrow 1$ ($r = (1 - \varepsilon)n$), whereas a naive discrepancy or un-dyadic likelihood bound stalls at $\alpha = 1/2$.
+
+\begin{remark}[Reproducible Numerical Verification]\label{rem:verification}
+All structural identities and inequalities—including the separator identity and conditional submodularity of Lemma~\ref{lem:separator} (and an explicit $k = 2$, $C = 1$ converse check on $\XOR$), exhaustive enumeration of Lemma~\ref{lem:color-hash} across $\ell \in \{0, 1, 2\}$, random multi-step tests of~\eqref{eq:conservation}--\eqref{eq:corr-creation}, random simplex and kernel checks of $\Phi_{\XOR}^{\both}(1/2) = 1$, $\Phi_{\AND}^{\both}(1/2) = \log\phi$, and~\eqref{eq:eq-hash}, plus random-law verification of Lemma~\ref{lem:kl-tail} and Theorem~\ref{thm:spectral-dyadic} on $\mathrm{IP}_3$ and $\mathrm{IP}_4$—are cross-checked by a self-contained Python verification script archived at the companion repository listed on the first page. Formal mechanization of the analytical theorems in Lean~4 remains an open engineering step.
+\end{remark}
+
+\section{Discussion, Structural Obstructions, and Open Problems}\label{sec:discussion}
+
+Our results unify the worst-case strong direct product exponent, its convex Fenchel--Legendre dual, exact single-letter evaluations, and optimal-threshold spectral bounds into a single variational architecture. Equally importantly, the framework exposes three sharp structural obstructions that pinpoint exactly what remains to resolve the Strong Direct Product Conjecture~\eqref{eq:sdpc-intro} for all total Boolean functions:
+
+\begin{enumerate}
+\item \emph{Non-commutativity of $\sup_\mu$ and $\inf_V$:} Although the achievable $(L, U)$ region $\calR_\mu$ is convex in $V$ for each fixed $\mu$ (enabling Sion's minimax theorem to swap $\inf_V$ and $\max_{\lambda \in [0, 1]}$ in Theorem~\ref{thm:duality}(1)), for a fixed kernel $K(v \mid x, y)$ the objective $\max\{L(\mu, K), U(\mu, K) - r\}$ is neither concave nor quasiconcave in $\mu \in \Delta(\calX \times \calY)$. Consequently, minimax duality cannot directly swap $\sup_\mu$ and $\inf_V$ inside $E_f(r)$ or $\Phi_f(\lambda)$.
+\item \emph{The non-product distribution barrier (Set Disjointness):} Theorem~\ref{thm:spectral-dyadic} relies essentially on the product-distribution assumption $I(X; Y) = 0$ in two places: (i) the correlation-creation bound~\eqref{eq:corr-creation} gives $I(X; Y \mid V) \le L - h$ only when $I(X; Y) = 0$ (for general $\mu$, the bound $I(X; Y \mid V) \le I(X; Y) + L - h$ need not vanish as $L \to 0$); and (ii) the KL divergence $D(P_{\prodstr} \| Q_{\prodstr})$ splits cleanly into $I(X; V) + I(Y; V)$ only when $\mu = \mu_X \times \mu_Y$. For total Boolean functions whose hard distributions are intrinsically non-product—most prominently Set Disjointness $\DISJ$, where product distributions yield only $O(\sqrt{n})$ complexity while non-product distributions achieve $\Omega(n)$—product-distribution spectral bounds cannot match $R_{1/3}(f)$. Resolving~\eqref{eq:sdpc-scalar} therefore requires controlling $\Phi_f(\gamma/R)$ directly on correlated distributions $\mu$.
+\item \emph{Failure of naive single-copy protocol rounding:} One might attempt to prove~\eqref{eq:sdpc-constrained} by rounding an arbitrary low-$L$ auxiliary sequence $V$ directly into an interactive protocol whose step-$t$ messages follow the more informative party's local conditional distribution. By the chain rule, this incurs forward KL divergence exactly $\sum_t \min(a_t, b_t) = L - h$, which bounds total variation error via Pinsker's inequality; however, transferring the internal information cost $U$ across a total-variation perturbation via Fannes--Audenaert entropy continuity introduces an additive penalty proportional to the input bit-length $\log|\calX| + \log|\calY|$ (for instance, a constant function protocol that reveals a uniform $n$-bit input with probability $\varepsilon$ lies within $\varepsilon$ in total variation of a zero-information protocol yet has information cost $\varepsilon n$). Overcoming this continuity barrier—as in the single-copy compression problem~\cite{BarakBravermanChenRao13,Braverman15}—lies at the heart of~\eqref{eq:sdpc-scalar}.
+\end{enumerate}
+
+Four concrete open questions arise naturally from this work:
+\begin{itemize}
+\item \textbf{Scalar SDPC criterion on non-product distributions:} Establish $\Phi_f(\min(1, \gamma/R_{1/3}(f))) \ge \eta$ for explicit families of total Boolean functions with non-product hard distributions (such as $\DISJ$ or composed functions) directly within the variational framework of Theorem~\ref{thm:sdpc-equiv}, without passing through bounded-round or rectangle surrogates.
+\item \textbf{Exact exponent curve $E_{\AND}^{\both}(r)$:} Theorem~\ref{thm:canonical}(2) evaluates $\Phi_{\AND}^{\both}(1/2) = \log\phi$ and brackets $E_{\AND}^{\both}(r)$ on $[0, 2]$. Determining $\Phi_{\AND}^{\both}(\lambda)$ for all $\lambda \in (0, 1)$—and thereby the exact curve $E_{\AND}^{\both}(r)$ between $r = 0$ and the zero-error internal information complexity $C_\wedge \approx 1.4923$~\cite{BravermanGargPankratovWeinstein13}—remains open.
+\item \textbf{Exact large-$n$ exponent of Equality $\EQ$:} Does the balanced inner-product hashing upper bound $E_{\EQ}^{\Bob}(r) \le \log(1 + 2^{-r})$ of Theorem~\ref{thm:canonical}(4) become tight at every integer $r \ge 0$ in the limit $n \to \infty$?
+\item \textbf{Sharpening the $\IP$ exponent bracket:} In Corollary~\ref{cor:spectral-rate} and Table~\ref{tab:ip-bracket}, our lower bound approaches $0$ as $(1 - \alpha)^2 / (2\ln 2)$ near $\alpha \uparrow 1$ and stays below $0.465$ at $\alpha = 0$, whereas $E_{\IP}^{\Bob}(0) = 1$ and the upper bound is $1 - \alpha$. Determining the exact asymptotic limit $\lim_{n \to \infty} E_{\IP}^{\Bob}(\alpha n)$ for $\alpha \in (0, 1)$—in particular whether it equals $1 - \alpha$ identically—is an inviting open problem.
+\end{itemize}
+
+\appendices
+
+\section{Simplex-Compactness Covering and Uniform Type Rounding for Theorem~\ref{thm:exponent}}\label{app:rounding}
+
+We complete the uniform achievability proof of Theorem~\ref{thm:exponent}(2). Fix $r \ge 0$ and $\eta > 0$.
+
+For every $\mu \in \Delta(\calX \times \calY)$, by~\eqref{eq:Ef-def} there exists a finite auxiliary sequence $V = (V_1, \dots, V_{m_\mu})$ over finite alphabets $\calV_{\mu, 1}, \dots, \calV_{\mu, m_\mu}$, specified by a conditional distribution (Markov kernel) $K_\mu(v_1, \dots, v_{m_\mu} \mid x, y)$—extended arbitrarily (e.g., to a fixed point mass) on pairs $(x, y)$ with $\mu(x, y) = 0$—such that
+\[
+\max\bigl\{L(\mu, K_\mu),\, U(\mu, K_\mu) - r\bigr\} \le E_f(r) + \eta.
+\]
+For any fixed finite-alphabet kernel $K$, the joint distribution $\nu \otimes K$ depends continuously on $\nu \in \Delta(\calX \times \calY)$, and all conditional entropies over a fixed finite alphabet are continuous on the simplex. Thus $\nu \mapsto \max\{L(\nu, K_\mu), U(\nu, K_\mu) - r\}$ is continuous on $\Delta(\calX \times \calY)$, so there is an open neighborhood $\calN_\mu \subseteq \Delta(\calX \times \calY)$ of $\mu$ on which
+\[
+\max\bigl\{L(\nu, K_\mu),\, U(\nu, K_\mu) - r\bigr\} \le E_f(r) + 2\eta \qquad \forall \nu \in \calN_\mu.
+\]
+Because $\Delta(\calX \times \calY)$ is compact, finitely many neighborhoods $\calN_{\mu_1}, \dots, \calN_{\mu_M}$ cover $\Delta(\calX \times \calY)$. Set $K_j := K_{\mu_j}$, $m_j := m_{\mu_j}$, $m_{\max} := \max_{1 \le j \le M} m_j$, and $C_{\max} := \max_{1 \le j \le M} |\calX||\calY|\prod_{t=1}^{m_j} |\calV_{\mu_j, t}|$.
+
+Now fix blocklength $k \ge 1$ and an arbitrary input $(x^k, y^k) \in \calX^k \times \calY^k$:
+\begin{enumerate}
+\item Using public randomness, the players draw a uniform joint type $T_{XY} \in \calP_k(\calX \times \calY)$. Because $|\calP_k(\calX \times \calY)| \le (k + 1)^{|\calX||\calY|}$~\cite[Lemma~2.2]{CsiszarKorner11}, the event $T_{XY} = \hat{P}_{x^k, y^k}$ occurs with probability at least $(k + 1)^{-|\calX||\calY|}$.
+\item Deterministically select the smallest index $j \in \{1, \dots, M\}$ with $T_{XY} \in \calN_{\mu_j}$, and construct an exact-marginal $k$-type $T_{XYV} \in \calP_k(\calX \times \calY \times \calV_{\mu_j, 1} \times \dots \times \calV_{\mu_j, m_j})$ by rounding counts within each input cell: for each $(x, y)$ with count $n_{x, y} := k T_{XY}(x, y) > 0$, initially assign $\lfloor n_{x, y} K_j(v \mid x, y) \rfloor$ to each $v \in \prod_{t=1}^{m_j} \calV_{\mu_j, t}$, and increment the count by~$1$ on $n_{x, y} - \sum_v \lfloor n_{x, y} K_j(v \mid x, y) \rfloor$ distinct values of $v$ so that $\sum_v n_{x, y, v} = n_{x, y}$ exactly (and set $n_{x, y, v} = 0$ if $n_{x, y} = 0$). Then for every $(x, y, v)$, $|T_{XYV}(x, y, v) - T_{XY}(x, y) K_j(v \mid x, y)| \le 1/k$, so
+\[
+\|T_{XYV} - T_{XY} \otimes K_j\|_1 \le \frac{C_{\max}}{k}.
+\]
+\item Because each of the finitely many fixed-alphabet functionals $\max\{L, U - r\}$ is uniformly continuous on its compact probability simplex, there exists a sequence $\delta_k \to 0$ (depending only on $f$, $r$, and the finite cover $\{K_1, \dots, K_M\}$) such that uniformly over all $T_{XY} \in \calP_k(\calX \times \calY)$,
+\begin{align*}
+\max\bigl\{L(T_{XYV}),\, U(T_{XYV}) - r\bigr\}
+  &\le \max\bigl\{L(T_{XY}, K_j),\, U(T_{XY}, K_j) - r\bigr\} + \delta_k \\
+  &\le E_f(r) + 2\eta + \delta_k.
+\end{align*}
+\item Execute the fixed-type random-ordering color-hashing protocol of Section~\ref{sec:thm-exponent} for $T_{XYV}$ using $\sum_{t=1}^{m_j} \ell_t \le \lfloor k r \rfloor$ bits (deterministically for every guessed $T_{XY}$). Conditional on the type guess $T_{XY} = \hat{P}_{x^k, y^k}$, every step and the output phase succeed with total conditional probability at least
+\[
+\frac{1}{2} \cdot 3^{-m_{\max}} (k + 1)^{-m_{\max} C_{\max}}\, 2^{-k(E_f(r) + 2\eta + \delta_k)}.
+\]
+\end{enumerate}
+Multiplying by the type-guess success probability $(k + 1)^{-|\calX||\calY|}$ shows that for every $(x^k, y^k)$,
+\[
+-\frac{1}{k}\log p_k(\lfloor k r \rfloor) \le E_f(r) + 2\eta + \delta_k + \frac{(|\calX||\calY| + m_{\max} C_{\max})\log(k + 1) + m_{\max}\log 3 + 1}{k}.
+\]
+Taking $k \to \infty$ yields $\limsup_{k \to \infty} -k^{-1}\log p_k(\lfloor k r \rfloor) \le E_f(r) + 2\eta$, and letting $\eta \downarrow 0$ concludes the proof of Theorem~\ref{thm:exponent}(2).
+
+\section{Output-Convention Equivalences for Theorem~\ref{thm:sdpc-equiv}}\label{app:conventions}
+
+We prove the equivalence of items~(1), (2), and~(3) in Theorem~\ref{thm:sdpc-equiv}. For every total Boolean function $f : \calX \times \calY \to \{0, 1\}$, every $k \ge 1$, and every $C \in \Z_{\ge 0}$, every \texttt{Announced} protocol is both a \texttt{Both-local} and a \texttt{Bob-only} protocol, while any \texttt{Both-local} (respectively \texttt{Bob-only}) protocol for $f^k$ becomes an \texttt{Announced} protocol by having Alice (respectively Bob) append her (his) $k$-bit output to the transcript. Thus
+\begin{align}
+p_k^{\ann}(C) &\le p_k^{\both}(C) \le p_k^{\ann}(C + k), \qquad R_{1/3}^{\both}(f) \le R_{1/3}^{\ann}(f) \le R_{1/3}^{\both}(f) + 1, \label{eq:conv-both} \\
+p_k^{\ann}(C) &\le p_k^{\Bob}(C) \le p_k^{\ann}(C + k), \qquad R_{1/3}^{\Bob}(f) \le R_{1/3}^{\ann}(f) \le R_{1/3}^{\Bob}(f) + 1. \label{eq:conv-bob}
+\end{align}
+
+First observe that if $f$ is nonconstant, then $R_{1/3}^{\both}(f) \ge 1$ (since either some column is nonconstant, forcing any $0$-bit Bob output to have worst-case success at most $1/2 < 2/3$, or some row is nonconstant, forcing the same for Alice). Likewise, if $f$ depends on $x$, then $R_{1/3}^{\Bob}(f) \ge 1$. Moreover, whenever $R_{1/3}^\star(f) \ge 1$ ($\star \in \{\Bob, \both\}$), Theorem~\ref{thm:exponent}(1) and Theorem~\ref{thm:duality}(1) ($E_f^\star(0) = 1$ and $1$-Lipschitzness) yield the elementary finite-$k$ bound
+\begin{equation}\label{eq:bounded-R-bound}
+-\frac{1}{k}\log p_k^\star(C) \ge E_f^\star(C/k) \ge \left(1 - \frac{C}{k}\right)_+ \implies p_k^\star(C) \le 2^{C - k} \qquad \forall k \ge 1,\; C \ge 0,
+\end{equation}
+and the same bound $p_k^{\ann}(C) \le p_k^{\both}(C) \le 2^{C - k}$ holds under \texttt{Announced} for every nonconstant $f$.
+
+\emph{(2) $\implies$ (3):} Suppose \texttt{Both-local} SDPC holds with constants $(c, c')$. For any nonconstant $f$, $R_{1/3}^{\both}(f) \ge 1$, so~\eqref{eq:conv-both} gives $R_{1/3}^{\ann}(f) \le 2 R_{1/3}^{\both}(f)$ and $p_k^{\ann}(C) \le p_k^{\both}(C)$. Thus for $C < (c'/2) k R_{1/3}^{\ann}(f) \le c' k R_{1/3}^{\both}(f)$, we have $p_k^{\ann}(C) \le p_k^{\both}(C) < 2^{-ck}$, proving~(3) with $(c, c'/2)$.
+
+\emph{(3) $\implies$ (2):} Suppose \texttt{Announced} SDPC holds with constants $(c, c')$. Set $c'' := c'/4$ and $c_{\mathrm{new}} := \min(c, 1/2)$, and let $f$ be nonconstant (so $R_{1/3}^{\both}(f) \ge 1$).
+\begin{itemize}
+\item If $R_{1/3}^{\both}(f) \ge 2/c'$, then $k \le \frac{c'}{2} k R_{1/3}^{\both}(f) \le \frac{c'}{2} k R_{1/3}^{\ann}(f)$. Hence every $C < c'' k R_{1/3}^{\both}(f)$ satisfies $C + k < \frac{3}{4} c' k R_{1/3}^{\ann}(f) < c' k R_{1/3}^{\ann}(f)$, and~\eqref{eq:conv-both} yields
+\[
+p_k^{\both}(C) \le p_k^{\ann}(C + k) < 2^{-ck} \le 2^{-c_{\mathrm{new}} k}.
+\]
+\item If $1 \le R_{1/3}^{\both}(f) < 2/c'$, then every $C < c'' k R_{1/3}^{\both}(f)$ satisfies $C < \frac{c'}{4} \cdot \frac{2}{c'} k = k/2$, so~\eqref{eq:bounded-R-bound} yields $p_k^{\both}(C) \le 2^{C - k} < 2^{-k/2} \le 2^{-c_{\mathrm{new}} k}$.
+\end{itemize}
+This proves~(2).
+
+\emph{(1) $\iff$ (3):} If $f$ depends on $x$, then $R_{1/3}^{\Bob}(f) \ge 1$, so~\eqref{eq:conv-bob} gives $R_{1/3}^{\Bob}(f) \le R_{1/3}^{\ann}(f) \le 2 R_{1/3}^{\Bob}(f)$, and the identical two-case argument using~\eqref{eq:conv-bob} and~\eqref{eq:bounded-R-bound} transfers SDPC from~(3) to~(1) (with constant-in-$x$ functions vacuous in~(1) since $R_{1/3}^{\Bob}(f) = 0$) and from~(1) to~(3) for all $x$-dependent $f$ with constants $(c, c'/2)$. For any nonconstant $f$ that does not depend on $x$, we have $R_{1/3}^{\ann}(f) = 1$ (Bob sends $f(y)$ in $1$ bit) and~\eqref{eq:bounded-R-bound} yields $p_k^{\ann}(C) \le 2^{C - k} < 2^{-k/2}$ for all $C < \frac{1}{2} k = \frac{1}{2} k R_{1/3}^{\ann}(f)$; taking $(c_{\mathrm{new}}, c'') := (\min(c, 1/2), \min(c'/2, 1/2))$ therefore establishes~(3) uniformly for all total Boolean functions.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The main analytical results are supported by complete proofs, reproducible numerical verification, and cross-checking by independent AI referee agents; they have not yet undergone formal Lean~4 mechanization or separate human peer review.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,10 @@
+# Hasse--Minkowski, Sub-Hadamard, and Fixed-Row Obstructions to Prime-Order Automorphisms of Hadamard Matrices
+
+**Plain-language summary:** Hadamard matrices are square tables of $+1$ and $-1$ whose rows are mutually orthogonal, yielding optimal binary error-correcting codes that meet the Plotkin bound. The 1933 Hadamard conjecture predicts that such matrices exist for every order divisible by $4$; after recent breakthroughs closed all orders below $2000$ (including $668$), computational searches now target frontier orders between $2396$ and $3956$ by imposing prime-order symmetries and multiplier groups. This note establishes two general algebraic and combinatorial obstructions that rule out impossible symmetries before searches begin. First, we compute the exact rational Hasse--Witt invariant of the compressed orbit matrix for any prime-order automorphism with $f < p$ fixed rows and columns ($n = pk + f$): we show it vanishes identically for all $f \neq 1$, whereas for $f = 1$ (valid for every odd prime $p \mid (n-1)$) it reduces via quadratic reciprocity to the closed-form Legendre criterion $(\ell/p) = +1$ for every prime $\ell$ (including $\ell = 2$) dividing $n$ to an odd power. Second, for odd normalizer primes $q \neq p$ centralizing a large Sylow $p$-subgroup ($p > \sqrt{n}$), we combine induced constraints on the $f \times f$ fixed-fixed sub-Hadamard block with a two-level fixed-row orthogonal pigeonhole bound. Across $22$ frontier orders in $2396 \le n \le 3956$, these criteria eliminate $4$ large prime orders $p > \sqrt{n}$ and $83$ normalizer primes $q$ (a $24.4\%$ reduction), tighten the normalizer structure at order $2676$, and accompany a three-generator obstruction against order-$37$ affine multipliers in Goethals--Seidel arrays on $\mathbb{Z}_3 \times \mathbb{F}_{223}$.
+
+## Files
+
+- `main.tex` — Standalone IEEEtran Note manuscript source.
+- `references.bib` — Complete BibTeX bibliography.
+- `main.pdf` — Compiled PDF (built via `tectonic -X compile main.tex`).
+- `REVIEW.md` — Peer-review ledger, primary-source log, and Paper-to-Lean verification map.
