@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
 | codex-lean-gate | Theta converse midpoint slope (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingSlope.lean` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -182,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold`. Pushed two-ended deletion traversal at `68a9f739`. Fully matched coverage remains 5/22. Lemmas 10–11 gained exact common-subsequence constructions, reservation and shortfall identities, and the finite skip-average factor. The probabilistic pair threshold remains open. No new cited premises.
 
 - 2026-12-14 codex-lean-gate released `nof-disjointness-collision-barriers` after the guarded push at `cc70bcd9`. Fully matched 3/10 (Lemmas 3–5). Binary overlap, projection and second-moment clauses, and the exact transcript collision identity also passed. Four numbered rows remain NONE and the published rank-testing result remains CITED.
 
