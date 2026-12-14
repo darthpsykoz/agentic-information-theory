@@ -1,0 +1,705 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Order-Two R\'enyi Entropy Power Inequality on the Line: Extremizers and the Sharp Constant},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Entropy power inequality, Renyi entropy, collision entropy, sharp constants, extremizers, autoconvolution, rearrangement inequalities, computer-assisted proof}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cst}{c^{*}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{The Order-Two R\'enyi Entropy Power Inequality on the Line: Extremizers and the Sharp Constant}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were checked by independent AI referee agents, and all finite computations were certified in exact rational and interval arithmetic; a Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/renyi-epi-order-two-line.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{The Order-Two R\'enyi EPI on the Line}{The Order-Two R\'enyi EPI on the Line}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+For R\'enyi orders other than one, the entropy power inequality holds only with a multiplicative constant smaller than one, and the best constant valid in all dimensions is known. In a fixed dimension, however, neither the optimal constant nor its extremal distributions had been identified for any finite order. We settle the flagship case of order two on the real line, where the R\'enyi entropy power of a density is the inverse square of its collision probability. We prove that the optimal constant is attained, and that the optimal pairs of independent summands are exactly the pairs of identically shaped laws with a common scale and arbitrary locations, all built from a single compactly supported profile. This profile is the unique symmetric unimodal maximizer of the squared norm of the self-convolution at fixed mass and squared norm, and it is not a generalized Gaussian. Consequently the optimal constant equals one half divided by the square of this maximal autoconvolution energy. The proof combines a Fourier localization near an explicit polynomial trial density, a trace estimate giving local strict concavity, a dilation test that detects unequal scales, and Burchard's characterization of equality in the Riesz rearrangement inequality. All finite inputs are certified in exact rational and interval arithmetic. They also yield the value of the constant to 92 certified decimal places, 0.954174469321769\ldots, and a thresholded triple-convolution iteration that converges to the extremal profile at a geometric rate. Whether the constant has a closed form remains open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Entropy power inequality, R\'enyi entropy, collision entropy, sharp constants, extremizers, autoconvolution, rearrangement inequalities, computer-assisted proof.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{F}{or} a real random variable $X$ with density $f$ and an order $\alpha\in(0,\infty)\setminus\{1\}$, the R\'enyi entropy and R\'enyi entropy power are
+\[
+h_\alpha(X)=\frac{1}{1-\alpha}\log\int_\R f^\alpha,\qquad N_\alpha(X)=e^{2h_\alpha(X)} .
+\]
+Shannon's entropy power inequality $N(X+Y)\ge N(X)+N(Y)$ for independent $X,Y$ holds with equality exactly for Gaussian summands with proportional variances~\cite{CoverThomas06}. For $\alpha\neq1$ Gaussians lose their special role, and the inequality survives only in the relaxed form
+\begin{equation}\label{eq:repi}
+N_\alpha(X+Y)\ \ge\ c\,\bigl(N_\alpha(X)+N_\alpha(Y)\bigr)
+\end{equation}
+with a constant $c<1$, or with exponents on the entropy powers~\cite{BobkovMarsiglietti17,Li18}. This paper concerns the best constant in~\eqref{eq:repi} at order $\alpha=2$ on the line,
+\begin{equation}\label{eq:cstar}
+\cst=\cst(2,1)=\inf\frac{N_2(X+Y)}{N_2(X)+N_2(Y)},
+\end{equation}
+the infimum over independent real $X,Y$ with densities $f,g$ such that $\int f^2,\int g^2<\infty$. At order two, $N_2(X)=(\int f^2)^{-2}$, and $\int f^2$ is the collision probability density of $X$, so~\eqref{eq:cstar} asks how much the collision entropy can fail to grow under independent addition.
+
+\subsection{Prior work}
+
+Bobkov and Chistyakov~\cite{BobkovChistyakov15} proved~\eqref{eq:repi} in every dimension for any number of summands, with $c=e^{-1}\alpha^{1/(\alpha-1)}$; at $\alpha=2$ this is $2/e\approx0.7358$. Their proof rests on Young's inequality with sharp constants~\cite{Beckner75,BrascampLieb76}. Ram and Sason~\cite[Thm.~1]{RamSason16} tightened the argument to $c=\alpha^{1/(\alpha-1)}(1-\frac1{n\alpha'})^{n\alpha'-1}$ for $n$ summands, $\alpha'=\alpha/(\alpha-1)$, which for two summands at $\alpha=2$ gives $27/32=0.84375$, and gave further numerical improvements. These constants hold uniformly in the dimension. Related work includes the concavity of R\'enyi entropy power~\cite{SavareToscani14}, transport proofs~\cite{Rioul18}, the survey of Madiman, Melbourne and Xu~\cite{MadimanMelbourneXu17}, and orders below one~\cite{MarsigliettiMelbourne19}. Li~\cite{Li18} also studied reverse R\'enyi entropy power inequalities for log-concave random vectors.
+
+In a fixed dimension the sharp constant is a different object, and much less is known. Gaussian pairs give $\cst\le1$. The natural candidate extremizers, the generalized Gaussians, are parabolic densities at $\alpha=2$, $d=1$, and an i.i.d.\ pair of them gives $\cst\le 53361/55778\approx0.95667$. Jaye, Livshyts, Paouris and Pivovarov~\cite{JayeLivshytsPaourisPivovarov20} studied the i.i.d.\ version of the problem, namely the maximization of $\int(f*\cdots*f)^p$ over densities $f$ with prescribed $\int f^p$. For two summands and $p=2$ in dimension one, this is the maximization of the quantity $j$ defined in~\eqref{eq:j} below. They proved that a radially decreasing maximizer exists~\cite[Prop.~2.2]{JayeLivshytsPaourisPivovarov20}, derived its Euler--Lagrange equation~\cite[Prop.~3.1]{JayeLivshytsPaourisPivovarov20}, which for $\alpha=2$, $d=1$ reads $f*f*f=af+b$ on the support, showed that radially decreasing solutions are compactly supported~\cite[Prop.~5.1]{JayeLivshytsPaourisPivovarov20}, and showed that generalized Gaussians are \emph{not} extremal~\cite[Prop.~4.1]{JayeLivshytsPaourisPivovarov20}. They also computed a numerical solution by iteration and wrote in~\cite[Sec.~6]{JayeLivshytsPaourisPivovarov20}: ``We do not know if the solution of $C_3(f)=af+b$ is unique (modulo natural invariants in the problem).'' Their work does not address pairs with different laws, and it gives no value of the maximum. A recent unrefereed posting by Eriksson~\cite{Eriksson26} reports $0.855\le\cst<0.954175$ for general independent pairs. Its upper bound comes from an i.i.d.\ pair with an explicit degree-six polynomial density, whose ratio is $0.95417447874\ldots$, within $10^{-8}$ of the true value. It leaves the extremizers open. Table~\ref{tab:compare} collects these bounds.
+
+\begin{table}[t]
+\caption{Bounds on the sharp constant $\cst=\cst(2,1)$ in $N_2(X+Y)\ge c\,(N_2(X)+N_2(Y))$}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Bound & Extremizers \\
+\midrule
+Bobkov--Chistyakov~\cite{BobkovChistyakov15} & $\cst\ge 2/e>0.7357$ & --- \\
+Ram--Sason~\cite{RamSason16} & $\cst\ge 27/32=0.84375$ & --- \\
+Eriksson~\cite{Eriksson26} (unrefereed) & $0.855\le\cst\le0.9541744788$ & open \\
+Gaussian pairs & $\cst\le1$ & not extremal \\
+i.i.d.\ parabolic (generalized Gaussian) pairs & $\cst\le 0.95667$ & not extremal~\cite{JayeLivshytsPaourisPivovarov20} \\
+Jaye et al.~\cite{JayeLivshytsPaourisPivovarov20} (i.i.d.\ pairs only) & --- & existence, Euler--Lagrange \\
+\midrule
+This paper (Theorems~\ref{thm:main} and~\ref{thm:digits}) & $\cst=0.95417446932176931336\ldots$ (92 places) & classified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The obstruction and the new ingredients}
+
+The dimension-free constants come from sharp Young inequalities, whose extremizers are Gaussian. On the line the optimal pairs are compactly supported, so any bound built from Young's inequality and interpolation leaves a gap. The fixed-dimension problem is a non-convex variational problem in two unknown densities. Rearrangement reduces it to symmetric unimodal densities, but two difficulties remain. First, the optimal i.i.d.\ profile solves a cubic convolution equation with no evident closed form, so uniqueness cannot be read off from an explicit solution. Second, nothing a priori forces the two optimal summands to have the same scale. Cauchy--Schwarz, $\|f*g\|_2^2\le\|f*f\|_2\|g*g\|_2$, gives the i.i.d.\ value only up to a loss that is quadratic in the scale difference, and that loss runs in the wrong direction.
+
+We overcome these difficulties with four ingredients.
+\begin{enumerate}
+\item A Fourier localization. The Euler--Lagrange equations bound the support lengths, which allows periodization without changing any norm. A truncated-cosine cap on the first Fourier coefficient then forces every optimal profile into an $L^2$ ball of radius $0.09$ around an explicit polynomial trial density.
+\item A trace estimate. A Hilbert--Schmidt computation shows that convolution with the trial density contracts the directions orthogonal to the two directions fixed by the constraints. This makes the autoconvolution energy strictly concave, with an explicit modulus, on the whole ball. It yields uniqueness and a $10^{-46}$-accurate location of the optimal profile.
+\item A dilation test. Pairing $f*f-g*g$ against a polynomial approximation of the dilation derivative of the optimal autoconvolution detects a difference of scales at first order. At the same time the pairing is insensitive, up to second order, to shape perturbations that preserve mass and norm.
+\item Burchard's theorem~\cite{Burchard96} on equality in the Riesz rearrangement inequality, which removes the symmetry assumption.
+\end{enumerate}
+The finitely many numerical inputs are certified in exact rational and interval arithmetic.
+
+\subsection{Contributions}
+
+\begin{itemize}
+\item \emph{Extremizers} (Theorem~\ref{thm:main}). The infimum~\eqref{eq:cstar} is attained. Its optimizers are exactly the pairs $(s\,u(s(\cdot-a)),\,s\,u(s(\cdot-b)))$, $s>0$, $a,b\in\R$, for one even, compactly supported, continuous profile $u$. Consequently $\cst=1/(2j^2)$, where $j$ is the largest value of $\|f*f\|_2^2/\|f\|_2^2$ over probability densities $f$. Thus the extremal summands are i.i.d.\ up to translation. The maximizers of $j$ are exactly the translates and dilates of $u$, which answers the uniqueness question of~\cite{JayeLivshytsPaourisPivovarov20} for the maximization problem. The existence of a symmetric decreasing maximizer and its Euler--Lagrange equation are due to~\cite{JayeLivshytsPaourisPivovarov20}; what is new is uniqueness and the reduction of the two-summand problem, in which the laws of $X$ and $Y$ may differ, to the i.i.d.\ one.
+\item \emph{The value} (Theorem~\ref{thm:digits}). The constant is certified to 92 decimal places. Previously, it was known to lie in $[0.855,\,0.9541744788]$~\cite{Eriksson26}.
+\item \emph{An algorithm} (Theorem~\ref{thm:iter}). A thresholded triple-convolution iteration converges to $u$ in $L^2$ with contraction factor below $1/5$ per step. No other even, unit-norm solution of the Euler--Lagrange equation supported in a fixed interval lies within $L^2$ distance $10^{-3}$ of $u$.
+\end{itemize}
+The results concern the single case $(\alpha,d)=(2,1)$. We obtain no closed form for $u$ or $\cst$, and we prove uniqueness of solutions of the Euler--Lagrange equation only locally (Remark~\ref{rem:local}).
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} collects notation, attainment, the Euler--Lagrange equations and auxiliary facts. Section~\ref{sec:results} states the main results and the proof roadmap. Section~\ref{sec:trial} introduces the trial density and the localization. Section~\ref{sec:iid} treats the i.i.d.\ problem, and Section~\ref{sec:scales} proves equality of scales. Section~\ref{sec:proofs} completes the proofs, and Section~\ref{sec:conclusion} discusses open questions. Appendix~\ref{app:imbalance} proves a preliminary bound on the ratio of the scales, and Appendix~\ref{app:cert} describes the certified computations and lists the trial density.
+
+%=====================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Notation and invariances}
+
+Throughout, a \emph{density} is a nonnegative $f\in L^1(\R)$ with $\int f=1$; $\nrm{\cdot}$ is the $L^2(\R)$ norm and $\ip{\cdot}{\cdot}$ the $L^2$ inner product. For densities $f,g$ with $\nrm f,\nrm g<\infty$ write
+\[
+U=\nrm f^2,\quad V=\nrm g^2,\quad M=\nrm{f*g}^2,\quad
+\Phi(f,g)=\frac{N_2(f*g)}{N_2(f)+N_2(g)}=\frac{1}{M^2(U^{-2}+V^{-2})}.
+\]
+Here $M\le\min(U,V)$ by Young's inequality $\nrm{f*g}\le\nrm{f}_1\nrm g$. This gives the a priori bound
+\begin{equation}\label{eq:young}
+\Phi(f,g)\ \ge\ \frac{\max(U,V)^2}{U^2+V^2}\ \ge\ \frac12 .
+\end{equation}
+Let $J(f)=\nrm{f*f}^2$, $T_f=f*f*f$, and $S_sf(x)=s f(sx)$ for $s>0$. Then $\nrm{S_sf}^2=s\nrm f^2$, $S_sf*S_sg=S_s(f*g)$ and $J(S_sf)=sJ(f)$. Hence $\Phi$ is invariant under a common dilation $(f,g)\mapsto(S_sf,S_sg)$, under separate translations, and under reflection. Moreover $\Phi(f,f)=1/(2(J(f)/\nrm f^2)^2)$. We set
+\begin{equation}\label{eq:j}
+j=\sup\Bigl\{\frac{J(f)}{\nrm f^2}:\ f \text{ a density},\ 0<\nrm f<\infty\Bigr\},
+\qquad\text{so that}\qquad \cst\le\frac1{2j^2}.
+\end{equation}
+In information-theoretic terms, $J(f)/\nrm f^2=\exp(h_2(X)-h_2(X+X'))$ for an independent copy $X'$ of $X$. So $-\log j$ is the least possible increase of collision entropy when an i.i.d.\ copy is added. Young's inequality gives $j\le1$.
+
+A function is \emph{symmetric decreasing} if it is even and nonincreasing on $[0,\infty)$; $f^\star$ denotes the symmetric decreasing rearrangement of $f$. For a symmetric decreasing density $q$, the set $\{q>0\}$ is an interval centred at $0$ up to its endpoints, and we call its half-length the \emph{radius} of $q$. Convolutions of symmetric decreasing integrable functions are symmetric decreasing. The fixed interval
+\[
+I=[-\tfrac34,\tfrac34],\qquad L=|I|=\tfrac32,
+\]
+will contain the supports of all normalized optimal profiles.
+
+\subsection{Rearrangement and attainment}
+
+\begin{lemma}[Rearrangement and attainment]\label{lem:attain}
+\begin{enumerate}
+\item[(a)] For densities $f,g$ of finite norm, $\Phi(f^\star,g^\star)\le\Phi(f,g)$ and $J(f^\star)\ge J(f)$.
+\item[(b)] The infimum $\cst$ is attained by a pair of symmetric decreasing densities.
+\item[(c)] The supremum $j$ is attained by a symmetric decreasing density $u$ with $\nrm u=1$.
+\end{enumerate}
+\end{lemma}
+
+Part~(c) is~\cite[Prop.~2.2]{JayeLivshytsPaourisPivovarov20} in our setting. We include the short proof, because part~(b), which allows two different laws, uses the same argument.
+
+\begin{IEEEproof}
+(a) With $H=f*g\ge0$, the Riesz rearrangement inequality~\cite[Thm.~3.7]{LiebLoss01} and Cauchy--Schwarz give
+\[
+\nrm{f*g}^2=\iint H(x)f(y)g(x-y)\dd x\dd y\le\iint H^\star(x)f^\star(y)g^\star(x-y)\dd x\dd y\le\nrm{H}\,\nrm{f^\star*g^\star}.
+\]
+Hence $\nrm{f*g}\le\nrm{f^\star*g^\star}$. Since rearrangement preserves $U$ and $V$, both claims follow.
+
+(b) Let $(f_n,g_n)$ be a minimizing sequence. By (a) we may take $f_n,g_n$ symmetric decreasing, and by a common dilation $U_n+V_n=2$. Since $\cst\le\Phi(f,f)$ for the parabolic density $f$ of Table~\ref{tab:compare}, $\cst<0.96$. By~\eqref{eq:young}, $\max(U_n,V_n)^2/(U_n^2+V_n^2)\le\Phi(f_n,g_n)$, so $\min(U_n,V_n)$ is bounded below by a positive constant for large $n$. Then $M_n$ is bounded below as well, because $\Phi(f_n,g_n)$ is bounded and $M_n^2=1/(\Phi(f_n,g_n)(U_n^{-2}+V_n^{-2}))$.
+
+A symmetric decreasing density $q$ with $\nrm q^2\le2$ satisfies $2|x|q(x)\le\int_{-|x|}^{|x|}q\le1$ and $2|x|q(x)^2\le2$. Hence $q\le\varphi(x)=\min\{(2|x|)^{-1},|x|^{-1/2}\}$, and $\varphi\in L^{4/3}(\R)$. By Helly's selection theorem on each $[1/k,\infty)$ and a diagonal argument, a subsequence satisfies $f_n\to f$, $g_n\to g$ pointwise on $\R\setminus\{0\}$, and also $U_n\to U$, $V_n\to V$. By dominated convergence, $f_n\to f$ and $g_n\to g$ in $L^{4/3}$. By Young's inequality $\nrm{a*b}\le\nrm a_{4/3}\nrm b_{4/3}$, $f_n*g_n\to f*g$ in $L^2$, so $M=\nrm{f*g}^2=\lim M_n>0$. By Fatou, $m_f=\int f\le1$, $m_g=\int g\le1$, $\nrm f^2\le U$ and $\nrm g^2\le V$, and $m_f,m_g>0$ since $M>0$. For the densities $\hat f=f/m_f$ and $\hat g=g/m_g$,
+\[
+\begin{aligned}
+\Phi(\hat f,\hat g)&=\frac{1}{(M/m_f^2m_g^2)^2\bigl(m_f^4\nrm f^{-4}+m_g^4\nrm g^{-4}\bigr)}\\
+&\le\frac{1}{M^2\bigl(m_g^{-4}U^{-2}+m_f^{-4}V^{-2}\bigr)}\le\frac{1}{M^2(U^{-2}+V^{-2})}=\cst .
+\end{aligned}
+\]
+So $(\hat f,\hat g)$ is a symmetric decreasing minimizing pair.
+
+(c) The same argument applies with $f_n=g_n$, $\nrm{f_n}=1$ and $J(f_n)\to j$. The limit $f$ has $J(f)=j>0$, $m=\int f\le1$ and $\nrm f\le1$. Hence $J(f/m)/\nrm{f/m}^2=J(f)/(m^2\nrm f^2)\ge j$. Rescaling $f/m$ by a dilation to unit norm gives $u$.
+\end{IEEEproof}
+
+\subsection{Euler--Lagrange equations}
+
+\begin{lemma}[Euler--Lagrange equations]\label{lem:EL}
+\begin{enumerate}
+\item[(a)] Let $(f,g)$ be a minimizing pair of even densities, and put $\omega=V^2/(U^2+V^2)$. Then, almost everywhere,
+\begin{equation}\label{eq:EL}
+\begin{aligned}
+f&=\frac{U}{\omega}\Bigl(\frac{f*g*g}{M}-(1-\omega)\Bigr)_+,\\
+g&=\frac{V}{1-\omega}\Bigl(\frac{g*f*f}{M}-\omega\Bigr)_+ .
+\end{aligned}
+\end{equation}
+\item[(b)] Let $u$ be an even density with $\nrm u=1$ and $J(u)=j$. Then
+\begin{equation}\label{eq:ELiid}
+T_u\le \tfrac j2(1+u)\ \text{ everywhere, with equality on }\{u>0\};\ \text{ equivalently, } u=\bigl(2T_u/j-1\bigr)_+ .
+\end{equation}
+\end{enumerate}
+In both cases the right-hand sides are continuous and tend to $0$ at infinity. So $f,g,u$ have continuous, compactly supported versions, which we use from now on.
+\end{lemma}
+
+Part~(b) is a special case of~\cite[Prop.~3.1]{JayeLivshytsPaourisPivovarov20}, and compact support of symmetric decreasing solutions is also shown in~\cite[Prop.~5.1]{JayeLivshytsPaourisPivovarov20}.
+
+\begin{IEEEproof}
+(a) Let $\phi$ be bounded with compact support and $f+t\phi\ge0$ for $0\le t\le t_0$, and put $f_t=(f+t\phi)/(1+t\int\phi)$. The quantities $U(t)=\nrm{f_t}^2$ and $M(t)=\nrm{f_t*g}^2$ are smooth in $t$. Since $\log\Phi=-2\log M-\log(U^{-2}+V^{-2})$ and $U^{-2}/(U^{-2}+V^{-2})=\omega$, differentiating at $t=0$ gives
+\[
+\frac{\dd}{\dd t}\log\Phi(f_t,g)\Big|_{t=0}=4\Bigl\langle \phi,\ (1-\omega)+\frac{\omega f}{U}-\frac{f*g*g}{M}\Bigr\rangle .
+\]
+At a minimum this is $\ge0$. Taking $\phi\ge0$ arbitrary shows $f*g*g/M\le(1-\omega)+\omega f/U$ a.e. Taking $\phi=-1_E$ with $E\subset\{f>\epsilon\}$ bounded and letting $\epsilon\downarrow0$ gives equality a.e.\ on $\{f>0\}$. This is the first identity in~\eqref{eq:EL}, and the second follows by symmetry. (b) is the same computation for $\log(J(f)/\nrm f^2)$, whose derivative is $4\ip{\phi}{T_f/J(f)-\frac12-f/(2\nrm f^2)}$. Finally, $f*g*g$ is the convolution of $f\in L^2$ with $g*g\in L^2$, hence continuous and vanishing at infinity; since $1-\omega>0$, the positive part in~\eqref{eq:EL} has compact support.
+\end{IEEEproof}
+
+\subsection{Strict monotonicity of convolutions}
+
+\begin{lemma}\label{lem:strict}
+Let $q$ be a symmetric decreasing density with $\nrm q<\infty$ and radius $\rho\in(0,\infty)$. Then $q*q$ is continuous and strictly decreasing on $[0,2\rho)$, and $T_q$ is strictly decreasing on $[0,3\rho)$.
+\end{lemma}
+
+\begin{IEEEproof}
+For $\alpha,\beta>0$ and $x\ge0$, let $o(\alpha,\beta,x)=|(-\alpha,\alpha)\cap(x-\beta,x+\beta)|$. This equals $2\min(\alpha,\beta)$ for $x\le|\alpha-\beta|$, then $\alpha+\beta-x$ until $x=\alpha+\beta$, and $0$ afterwards. Hence for $0\le x<y$ we have $o(\alpha,\beta,x)\ge o(\alpha,\beta,y)$, with strict inequality when $|\alpha-\beta|<y$ and $x<\alpha+\beta$. Write $r(\lambda)$ for the radius of $\{q>\lambda\}$; then $r(\lambda)\uparrow\rho$ as $\lambda\downarrow0$. By the layer-cake representation,
+\[
+(q*q)(x)=\int_0^\infty\!\!\int_0^\infty o\bigl(r(\lambda),r(\mu),x\bigr)\dd\lambda\dd\mu .
+\]
+For $0\le x<y<2\rho$, every pair $(\lambda,\mu)$ in a small square $(0,\lambda_0)^2$ has $|r(\lambda)-r(\mu)|<y$ and $r(\lambda)+r(\mu)>x$. So $(q*q)(x)>(q*q)(y)$. Continuity holds because $q\in L^2$.
+
+For $T_q=q*(q*q)$, let $\kappa(\gamma)$ be the radius of $\{q*q>\gamma\}$. By the first part, $\kappa$ is continuous and strictly decreasing from $2\rho$ to $0$. Given $0\le x<y<3\rho$, the interval $(\max(x-\rho,\rho-y,0),\min(2\rho,\rho+y))$ is nonempty, so a set of $\gamma$ of positive measure has $\kappa(\gamma)$ in it. For such $\gamma$, and for all sufficiently small $\lambda$, we have $|r(\lambda)-\kappa(\gamma)|<y$ and $r(\lambda)+\kappa(\gamma)>x$. The same layer-cake argument gives $T_q(x)>T_q(y)$.
+\end{IEEEproof}
+
+\subsection{Equality in the Riesz rearrangement inequality}
+
+For measurable $A,B,C\subset\R$ of finite measure let
+\[
+\mathcal I(A,B,C)=\iint 1_A(y)1_B(x-y)1_C(x)\dd y\dd x .
+\]
+Riesz's inequality states $\mathcal I(A,B,C)\le\mathcal I(A^\star,B^\star,C^\star)$~\cite[Thm.~3.7]{LiebLoss01}. We use Burchard's equality theorem~\cite[Thm.~1]{Burchard96} in dimension one.
+
+\begin{lemma}[Burchard~\cite{Burchard96}]\label{lem:burchard}
+Let $A,B,C\subset\R$ have finite positive measure, and let their half-lengths $\alpha,\beta,\gamma$ satisfy $|\alpha-\beta|<\gamma<\alpha+\beta$. If $\mathcal I(A,B,C)=\mathcal I(A^\star,B^\star,C^\star)$, then up to null sets $A=a+A^\star$, $B=b+B^\star$ and $C=c+C^\star$ with $c=a+b$.
+\end{lemma}
+
+\subsection{Fourier coefficients and majorization}
+
+For $\Lambda>0$ and an even density $f$ vanishing outside $(-\Lambda/2,\Lambda/2)$, put
+\[
+f_k=\int f(x)\cos(2\pi kx/\Lambda)\dd x,\qquad k\ge0.
+\]
+
+\begin{lemma}\label{lem:fourier}
+Let $f,g$ be symmetric decreasing densities vanishing outside $(-\Lambda/2,\Lambda/2)$. Then:
+\begin{enumerate}
+\item[(a)] $f_0=1$ and $\sum_{k\ge1}f_k^2=(\Lambda\nrm f^2-1)/2$;
+\item[(b)] $0\le|f_k|\le f_1$ for all $k\ge1$;
+\item[(c)] $(\Lambda\nrm{f*g}^2-1)/2\le\sum_{k\ge1}f_k^2g_k^2$;
+\item[(d)] $(f*g*g)(x)\le\Lambda^{-1}\bigl(1+2\sum_{k\ge1}f_kg_k^2\cos(2\pi kx/\Lambda)\bigr)$ for every $x$, and the series converges absolutely.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) is Parseval's identity on one period. (b) By the layer-cake representation, $f_k$ is an average with nonnegative weights of the coefficients of indicators of centred intervals $(-a,a)$, $a\le\Lambda/2$. These coefficients equal $\frac{\Lambda}{\pi k}\sin(k\theta)$ with $\theta=2\pi a/\Lambda\in[0,\pi]$, and $|\sin k\theta|\le k\sin\theta$. (c) The $\Lambda$-periodization $\sum_n(f*g)(\cdot+n\Lambda)$ has Fourier coefficients $f_kg_k$. Its square integral over a period is at least $\nrm{f*g}^2$, because the cross terms are nonnegative. (d) The periodization of $f*g*g$ dominates $f*g*g$ pointwise. It is a finite sum of continuous functions with coefficients $f_kg_k^2$, and $\sum|f_k|g_k^2\le f_1\sum g_k^2<\infty$, so it equals its Fourier series pointwise.
+\end{IEEEproof}
+
+\begin{lemma}[Majorization]\label{lem:major}
+Let $(a_k)_{k\ge1},(b_k)_{k\ge1}$ be nonnegative and summable, with decreasing rearrangements $a^\downarrow,b^\downarrow$. Let $(A_k),(B_k)$ be nonnegative, nonincreasing and finitely supported, with $\sum_{i\le k}a^\downarrow_i\le\sum_{i\le k}A_i$ and $\sum_{i\le k}b^\downarrow_i\le\sum_{i\le k}B_i$ for all $k$. Then $\sum_ka_kb_k\le\sum_kA_kB_k$.
+\end{lemma}
+
+\begin{IEEEproof}
+By the rearrangement inequality applied to truncations, $\sum a_kb_k\le\sum a_k^\downarrow b_k^\downarrow$. By Abel summation, $\sum_k a_k^\downarrow b_k^\downarrow=\sum_k(b^\downarrow_k-b^\downarrow_{k+1})\sum_{i\le k}a_i^\downarrow\le\sum_kA_kb_k^\downarrow$. Summing by parts once more, now in $A$, bounds this by $\sum_kA_kB_k$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Main Results}\label{sec:results}
+
+\begin{theorem}[Extremizers]\label{thm:main}
+There is a unique symmetric decreasing density $u$ with $\nrm u=1$ and $J(u)=j$. It has the following properties.
+\begin{enumerate}
+\item[(i)] $\cst(2,1)=1/(2j^2)$.
+\item[(ii)] Independent $X,Y$ with densities $f,g$ satisfy $N_2(X+Y)=\cst\,(N_2(X)+N_2(Y))$ if and only if there are $s>0$ and $a,b\in\R$ with $f(x)=s\,u(s(x-a))$ and $g(x)=s\,u(s(x-b))$.
+\item[(iii)] A density $f$ attains the supremum~\eqref{eq:j} if and only if $f(x)=s\,u(s(x-a))$ for some $s>0$, $a\in\R$.
+\item[(iv)] $u$ is continuous, has radius $\rho\le0.73$, is strictly decreasing on $[0,\rho]$, satisfies~\eqref{eq:ELiid}, and lies within $L^2$ distance $1.4\cdot10^{-46}$ of the explicit polynomial density $v$ of Section~\ref{sec:trial}.
+\end{enumerate}
+\end{theorem}
+
+Part~(iv) shows that $u$ is not a generalized Gaussian. The parabolic density gives $J(f)/\nrm f^2=0.7229\ldots<j$ (Table~\ref{tab:compare}).
+
+\begin{theorem}[Value, numerically proved]\label{thm:digits}
+The constant $j$ satisfies $0\le j-J(v)\le1.9\cdot10^{-93}$ with
+\[
+J(v)=0.72388\,75480\,03572\,17322\,16735\,09898\,20032\,42877\ldots,
+\]
+and $\cst(2,1)=1/(2j^2)$ satisfies $\ell_-\le\cst(2,1)\le\ell_+$, where the outward-rounded endpoints are
+\[
+\begin{aligned}
+\ell_\mp=0.\,&95417\,44693\,21769\,31336\,63888\,46153\,98602\,20575\,41432\,58301\\
+&78124\,33322\,84997\,93687\,85387\,59931\,43095\,04125\,09\,\square\square,
+\end{aligned}
+\]
+with final digits $\square\square=23$ for $\ell_-$ and $\square\square=74$ for $\ell_+$.
+In particular, the first 92 decimal places of $\cst(2,1)$ are $0.95417\,44693\,21769\ldots\,43095\,04125\,09$.
+\end{theorem}
+
+To state the algorithm, let $q$ be a symmetric decreasing density supported in $I$ with $\nrm q=1$. Define $\Psi(q)$ as the density on $I$ proportional to $(T_q-t)_+$ restricted to $I$, with the threshold $t\in\R$ chosen so that $\nrm{\Psi(q)}=1$.
+
+\begin{theorem}[Iteration]\label{thm:iter}
+\begin{enumerate}
+\item[(a)] For $q$ as above, a threshold exists. Moreover, $\Psi(q)$ is the unique maximizer of $\ip{T_q}{z}$ among densities $z$ supported in $I$ with $\nrm z=1$, so it does not depend on the choice of threshold. It is again symmetric decreasing, and $\Psi(u)=u$.
+\item[(b)] If $\nrm{q_0-u}\le10^{-3}$, then $q_n=\Psi^n(q_0)$ satisfies $\nrm{q_{n}-u}\le5^{-n}\nrm{q_0-u}$. For $q_0=v$ this gives $\nrm{q_n-u}\le1.4\cdot10^{-46}\cdot5^{-n}$, and $\cst=\lim_n1/(2J(q_n)^2)$.
+\item[(c)] Let $q$ be an even density supported in $I$ with $\nrm q=1$ and $\nrm{q-u}\le10^{-3}$. If $q=(T_q-t)_+/\int_I(T_q-t)_+$ on $I$ for some $t\in\R$, then $q=u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Local versus global uniqueness]\label{rem:local}
+Theorem~\ref{thm:main} gives global uniqueness of \emph{maximizers}. The question in~\cite[Sec.~6]{JayeLivshytsPaourisPivovarov20} concerns \emph{solutions} of the Euler--Lagrange equation $f*f*f=af+b$. Theorem~\ref{thm:iter}(c) answers it only in an $L^2$ neighbourhood of $u$. Whether other, non-maximizing, even solutions exist further away is not decided here. Global uniqueness remains open.
+\end{remark}
+
+\subsection{Roadmap of the proof}
+
+Take a symmetric decreasing minimizing pair, swap the inputs if necessary so that $U\ge V$, and apply a common dilation so that $U=1+e$, $V=1-e$ with $e\ge0$.
+\begin{enumerate}
+\item A preliminary Fourier argument (Lemma~\ref{lem:imbalance}) shows $U/V<1.05$, so $e<1/40$.
+\item For such pairs and for i.i.d.\ maximizers, the Euler--Lagrange equations and a Fourier cap place the normalized profiles in the ball $\nrm{\cdot-v}<0.09$ around the trial density $v$ (Lemma~\ref{lem:local}).
+\item On this ball, the energy $J$ is strictly concave around its maximizer (Lemmas~\ref{lem:spectral} and~\ref{lem:quad}). This identifies the i.i.d.\ maximizer and locates it to within $1.4\cdot10^{-46}$ (Proposition~\ref{prop:iid}).
+\item The identity $\nrm{f*g}^2=\frac12(J(f)+J(g)-\nrm{f*f-g*g}^2)$ and the dilation test of Lemma~\ref{lem:dilation} show that $e=0$ and that both profiles equal $u$ (Proposition~\ref{prop:scales}).
+\item Burchard's theorem removes the rearrangement.
+\end{enumerate}
+
+%=====================================================================
+\section{The Trial Density and Localization}\label{sec:trial}
+
+\subsection{The trial density}
+
+Let $p(t)=\sum_{i=0}^{21}c_it^{2i}$ with the rational coefficients $c_i$ listed in Appendix~\ref{app:cert} ($c_0=1$), and let $m=\int_{-1}^1p$, $r=\int_{-1}^1p^2/m^2$. The \emph{trial density} is
+\[
+v(x)=\frac{1}{mr}\,p\Bigl(\frac xr\Bigr)\quad(|x|\le r),\qquad v(x)=0\quad(|x|>r).
+\]
+By construction $\int v=\int v^2=1$. The following finitely many facts about $v$ are certified in exact rational arithmetic, with interval arithmetic for $\pi$ and trigonometric values.
+
+Fix the period $\Lambda=2.06$ and the cap parameter $z=1.914$. Define $\psi(x)=(\cos(2\pi x/\Lambda)-\cos z)_+$ for $|x|\le\Lambda/2$ and $\psi=0$ otherwise. Put $B=\Lambda^{-1}\int\psi=(\sin z-z\cos z)/\pi$, $Q=\Lambda^{-1}\int\psi^2=(z/2-\frac32\sin z\cos z+z\cos^2z)/\pi$ and $W=\psi/(\Lambda B)$. For $e\in[0,1/40]$ let
+\[
+X_e=0.703358+0.519904\,e,\quad Y_e=0.703358-0.519903\,e,\quad
+S_e=\tfrac{\Lambda(1+e)-1}2,\quad R_e=\tfrac{\Lambda(1-e)-1}2,
+\]
+$H_e=X_e^2Y_e^2+(S_e-X_e^2)(R_e-Y_e^2)$ and $M_e=0.72388(1-1.5e^2)$. Let $D$ be the even polynomial
+\[
+\begin{aligned}
+D(x)=10^{-6}\bigl(&975883-7732474x^2+13615983x^4\\&-10062217x^6+3407775x^8-437435x^{10}\bigr)\qquad\text{for } |x|\le1.55,
+\end{aligned}
+\]
+set $D=0$ elsewhere, and write $D_s(x)=D(x/s)$, $m_q(s)=\ip{D_s}{q*q}$,
+\[
+\lambda_s=0.984-0.4/s,\qquad \mu_s=-0.062-0.16/s .
+\]
+
+\begin{lemma}[Certificate for the trial density; numerically proved]\label{lem:cert}
+\begin{enumerate}
+\item[(a)] $p(1)=0$ and $p$ is nonnegative and nonincreasing on $[0,1]$, so $v$ is a continuous, Lipschitz, symmetric decreasing density. Moreover $0.629<r<0.630$ and $\nrm{v+xv'}<1.11$.
+\item[(b)] $0.72388<J(v)<0.72389$.
+\item[(c)] $\sup_{|x|\le r}\bigl|T_v(x)-\tfrac12J(v)(1+v(x))\bigr|\le\varepsilon:=1.15\cdot10^{-47}$.
+\item[(d)] With $A=v*v$, $B_v=\int(L-|x|)_+A(x)\dd x$ and $C_v=\int_IT_v$,
+\[
+\frac L2+\frac14-\frac{B_v}{L}-\frac{J(v)-2C_v/L+B_v/L^2}{1-1/L}<0.01 .
+\]
+\item[(e)] $\cos z+\frac12(\Lambda B+Q/B)<0.703358$, $0.519903<\Lambda B/2<0.519904$, $\nrm{W-v}<0.004$ and $\cos(2\pi\cdot0.73/\Lambda)<-0.60$.
+\item[(f)] For all $e\in[0,1/40]$: $S_e>X_e^2$, $R_e>Y_e^2$, $H_e<(\Lambda M_e-1)/2+0.00086$, and, with $\omega_e=(1-e)^2/((1+e)^2+(1-e)^2)$,
+\[
+\frac{1/M_e-\omega_e/(1+e)}{1-\omega_e}<2.06,\qquad\frac{1/M_e-(1-\omega_e)/(1-e)}{\omega_e}<2.06 .
+\]
+\item[(g)] $\nrm D^2<0.591$. For all $s\in[0.975,1.025]$: $m_v'(s)\ge0.589+0.3(1/s-1)$ and $\nrm{D_s*v-\lambda_sv-\mu_s}_{L^2(I)}\le0.026$. Moreover $|yD'(y/s)|/s^2<2400$ for $|y|\le1.5$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+These are finite computations with polynomials and a few transcendental constants. Appendix~\ref{app:cert} describes them. Parts (a)--(e) are exact evaluations of integrals of piecewise polynomials, together with a rigorous bound on the supremum of a polynomial via Bernstein coefficients. Parts (f)--(g) are sign conditions on univariate polynomials, decided by Sturm sequences.
+\end{IEEEproof}
+
+As a first consequence, $\cst\le\Phi(v,v)=1/(2J(v)^2)<0.954175$.
+
+\subsection{Bounded imbalance}
+
+\begin{lemma}[Imbalance; numerically proved]\label{lem:imbalance}
+Every symmetric decreasing minimizing pair satisfies $\max(U,V)/\min(U,V)<1.05$.
+\end{lemma}
+
+The proof (Appendix~\ref{app:imbalance}) is a coarser version of the next argument. It covers the ratio range $[1.05,4.6]$ with $1134$ certified boxes, and larger ratios are excluded by~\eqref{eq:young}.
+
+\subsection{Localization}
+
+\begin{lemma}[Localization]\label{lem:local}
+Consider either
+\begin{enumerate}
+\item[(i)] a symmetric decreasing minimizing pair $(f,g)$, normalized so that $U=1+e$, $V=1-e$ with $e\ge0$; or
+\item[(ii)] $f=g$ a symmetric decreasing density with $\nrm f=1$ and $J(f)=j$, with $e=0$.
+\end{enumerate}
+Then $e<1/40$. Moreover $f$ and $g$ vanish outside $[-0.73,0.73]$, the functions $F=S_{1/U}f$ and $G=S_{1/V}g$ are supported in $I$, and $\nrm{F-v},\nrm{G-v}<0.09$.
+\end{lemma}
+
+\begin{IEEEproof}
+In case (i), Lemma~\ref{lem:imbalance} gives $(1+e)/(1-e)<1.05$, hence $e<1/41$. Comparison with the pair $(v,v)$ gives $\Phi(f,g)\le1/(2J(v)^2)$. Since $U^{-2}+V^{-2}=2(1+e^2)/(1-e^2)^2$, this yields
+\[
+M\ \ge\ J(v)\frac{1-e^2}{\sqrt{1+e^2}}\ \ge\ J(v)(1-1.5e^2)\ \ge\ M_e .
+\]
+In case (ii), $M=J(f)=j\ge J(v)\ge M_0$. In both cases Lemma~\ref{lem:EL} applies, with $\omega=V^2/(U^2+V^2)\in[0.475,0.5]$ and $\omega=\frac12$ in case (ii). Indeed, in case (ii)~\eqref{eq:ELiid} is~\eqref{eq:EL} with $U=V=1$, $\omega=\frac12$ and $M=j$.
+
+\emph{Support length.} Integrate~\eqref{eq:EL} over the positive interval of $f$, of length $\ell_f$, and use $\int f*g*g=1$. This gives $1\le(U/\omega)(1/M-(1-\omega)\ell_f)$, that is, $\ell_f\le(1/M-\omega/U)/(1-\omega)$. Similarly $\ell_g\le(1/M-(1-\omega)/V)/\omega$. Since $M\ge M_e$, Lemma~\ref{lem:cert}(f) gives $\ell_f,\ell_g<2.06=\Lambda$, so Lemma~\ref{lem:fourier} applies with period $\Lambda$.
+
+\emph{First coefficients.} Since $\cos(2\pi x/\Lambda)-\cos z\le\psi$, $\ip{W}{W}=Q/(\Lambda B^2)$ and $\int f=1$,
+\begin{equation}\label{eq:cap}
+f_1\le\cos z+\int f\psi=\cos z+\frac{\Lambda BU+Q/B}2-\frac{\Lambda B}2\nrm{f-W}^2\le X_e-\frac{\Lambda B}2\nrm{f-W}^2 ,
+\end{equation}
+by Lemma~\ref{lem:cert}(e) and $U=1+e$. Likewise $g_1\le Y_e-\frac{\Lambda B}2\nrm{g-W}^2$. By Lemma~\ref{lem:fourier}(a), $\sum_{k\ge1}f_k^2=S_e$ and $\sum_{k\ge1}g_k^2=R_e$; note $R_e\le S_e<0.556$.
+
+Let $x=\max(f_1,X_e-0.002)$ and $y=\max(g_1,Y_e-0.002)$. Then $0.688\le x\le X_e$ and $0.688\le y\le Y_e$. By Lemma~\ref{lem:cert}(f), $S_e/2<x^2\le S_e$ and $R_e/2<y^2\le R_e$. Since $f_1$ is the largest $|f_k|$ (Lemma~\ref{lem:fourier}(b)), the sequences $(x^2,S_e-x^2)$ and $(y^2,R_e-y^2)$ satisfy the hypotheses of Lemma~\ref{lem:major} for $(f_k^2)$ and $(g_k^2)$. Together with Lemma~\ref{lem:fourier}(c) this gives
+\[
+\frac{\Lambda M-1}2\le\sum_{k\ge1}f_k^2g_k^2\le\mathcal H(x,y),\qquad \mathcal H(\xi,\eta)=\xi^2\eta^2+(S_e-\xi^2)(R_e-\eta^2).
+\]
+On $[0.688,\infty)^2$ we have $\partial_\xi\mathcal H=2\xi(2\eta^2-R_e)\ge2(0.688)(2(0.688)^2-0.556)>0.53$, and likewise $\partial_\eta\mathcal H>0.53$. Hence $\mathcal H(x,y)\le H_e-0.53\,[(X_e-x)+(Y_e-y)]$. Combined with Lemma~\ref{lem:cert}(f) and $M\ge M_e$,
+\[
+(X_e-x)+(Y_e-y)<0.00086/0.53<0.00163<0.002 .
+\]
+So $x=f_1$ and $y=g_1$, that is, $X_e-f_1<0.00163$ and $Y_e-g_1<0.00163$. By~\eqref{eq:cap} and $\Lambda B/2>0.519903$, $\nrm{f-W},\nrm{g-W}<0.0565$.
+
+\emph{Radius.} Now $f_1,g_1\ge0.688$, and both $\sum_{k\ge2}f_k^2$ and $\sum_{k\ge2}g_k^2$ are at most $0.556-0.688^2<0.084$. By Lemma~\ref{lem:fourier}(d), Lemma~\ref{lem:cert}(e) and $\max_{k\ge2}|f_k|\le0.084^{1/2}$,
+\[
+(f*g*g)(0.73)\le\Lambda^{-1}\bigl(1-2(0.60)(0.688)^3+2(0.084)^{3/2}\bigr)<0.33 ,
+\]
+and the same bound holds for $(g*f*f)(0.73)$. The thresholds in~\eqref{eq:EL} satisfy $M\min(\omega,1-\omega)\ge0.475\,M_{1/40}>0.34$. Since $f*g*g$ and $g*f*f$ are symmetric decreasing, $f$ and $g$ vanish outside $[-0.73,0.73]$. As $U,V\le1.025$, the supports of $F,G$ lie in $[-0.7483,0.7483]\subset I$.
+
+\emph{Distance.} The map $s\mapsto S_sv$ has derivative of norm $\nrm{v+xv'}/\sqrt s$, so Lemma~\ref{lem:cert}(a) gives $\nrm{S_Uv-v}\le1.11|U-1|/\sqrt{0.975}<0.0282$. Using $\nrm{S_{1/U}h}=U^{-1/2}\nrm h$,
+\[
+\nrm{F-v}=U^{-1/2}\nrm{f-S_Uv}\le\frac{0.0565+0.004+0.0282}{\sqrt{0.975}}<0.09 ,
+\]
+and similarly for $G$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{The I.I.D.\ Problem}\label{sec:iid}
+
+\subsection{A trace estimate}
+
+\begin{lemma}[Spectral bound]\label{lem:spectral}
+For every even $h\in L^2(I)$ with $\int_Ih=0$ and $\int_Ihv=0$, $\nrm{v*h}\le0.1\nrm h$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\mathcal K$ be the operator $h\mapsto v*h$ from the even subspace of $L^2(I)$ to $L^2(\R)$. On even $h$ it has the kernel $k(y,x)=\frac12(v(y-x)+v(y+x))$, $x\in I$. Its Hilbert--Schmidt norm is therefore
+\[
+\int_I\int_\R k(y,x)^2\dd y\dd x=\int_I\frac{1+A(2x)}2\dd x=\frac L2+\frac14 ,
+\]
+because $\int_IA(2x)\dd x=\frac12\int A=\frac12$ (the support of $A$ is $[-2r,2r]\subset[-1.5,1.5]$). The functions $e_1=L^{-1/2}1_I$ and $e_2=(v-1/L)/\sqrt{1-1/L}$ are orthonormal and even. We have $\nrm{\mathcal Ke_1}^2=L^{-1}\ip{1_I*1_I}{A}=B_v/L$. Also
+\[
+\nrm{\mathcal Ke_2}^2=\frac{\nrm{A-L^{-1}v*1_I}^2}{1-1/L}=\frac{J(v)-2C_v/L+B_v/L^2}{1-1/L} ,
+\]
+since $\ip{A}{v*1_I}=\int_IT_v$. For a unit vector $h$ orthogonal to $e_1,e_2$, complete $\{e_1,e_2,h\}$ to an orthonormal basis. Then $\nrm{\mathcal Kh}^2$ is at most the Hilbert--Schmidt norm minus $\nrm{\mathcal Ke_1}^2+\nrm{\mathcal Ke_2}^2$, which is below $0.01$ by Lemma~\ref{lem:cert}(d).
+\end{IEEEproof}
+
+\subsection{A local quadratic bound}
+
+\begin{lemma}[Quadratic bound]\label{lem:quad}
+Let $q$ be an even density supported in $I$ with $\nrm q=1$, and let $w\in\{v,u\}$, where $u$ is any symmetric decreasing density supported in $I$ with $\nrm u=1$, $J(u)=j$ and $\delta=\nrm{u-v}\le10^{-40}$. Let $h=q-w$ and $a=\nrm h\le0.095$. Then
+\begin{equation}\label{eq:wh}
+\nrm{w*h}\le(0.1+0.867a+3\delta')a\le0.183a,
+\end{equation}
+with $\delta'=0$ for $w=v$ and $\delta'=\delta$ for $w=u$, and
+\begin{equation}\label{eq:quad}
+J(q)\le J(v)+4\varepsilon\sqrt L\,a-0.42a^2\quad(w=v),\qquad J(q)\le j-0.42a^2\quad(w=u).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Since $\nrm q=\nrm w=1$, we have $\int h=0$ and $\ip wh=-a^2/2$.
+
+\emph{Bound~\eqref{eq:wh} for $w=v$.} Decompose $h=h_\perp+\ip h{e_2}e_2$ with $h_\perp\perp e_1,e_2$. Here $|\ip h{e_2}|=\frac{a^2}2(1-1/L)^{-1/2}=\frac{\sqrt3}2a^2$. Lemma~\ref{lem:spectral} and $\nrm{v*e_2}\le\nrm{e_2}=1$ give $\nrm{v*h}\le0.1a+0.867a^2$.
+
+\emph{Bound~\eqref{eq:wh} for $w=u$.} Now $|\ip vh|\le a^2/2+\delta a$, so the same decomposition gives $\nrm{v*h}\le0.1a+\sqrt3(a^2/2+\delta a)$. Also $\nrm{(u-v)*h}\le\nrm{u-v}_1\nrm h\le\sqrt L\delta a$, and $\sqrt3+\sqrt L<3$.
+
+\emph{Expansion.} Expanding $J(w+h)$ and using $\ip{w*w}{h*h}=\nrm{w*h}^2$ (all functions are even),
+\[
+J(q)=J(w)+4\ip{T_w}h+6\nrm{w*h}^2+4\ip{w*h}{h*h}+\nrm{h*h}^2 .
+\]
+Young's and the Cauchy--Schwarz inequalities give $\nrm{h*h}\le\nrm h_1\nrm h\le\sqrt La^2\le0.117a$.
+
+\emph{Linear term for $w=v$.} Outside $[-r,r]$ we have $h=q\ge0$, and $T_v\le T_v(r)\le\frac12J(v)+\varepsilon$ because $T_v$ is symmetric decreasing. With Lemma~\ref{lem:cert}(c), $T_vh\le\frac12J(v)(1+v)h+\varepsilon|h|$ on $I$. Hence
+\[
+4\ip{T_v}h\le2J(v)\bigl(\textstyle\int h+\ip vh\bigr)+4\varepsilon\nrm h_1\le-J(v)a^2+4\varepsilon\sqrt La .
+\]
+
+\emph{Linear term for $w=u$.} By~\eqref{eq:ELiid}, $T_uh\le\frac j2(1+u)h$ on $I$: on $\{u>0\}$ this is an equality, and elsewhere $h\ge0$. So $4\ip{T_u}h\le-ja^2$.
+
+\emph{Conclusion.} In both cases $J(w)\ge J(v)>0.72388$, and
+\[
+J(w)-6(0.183)^2-4(0.183)(0.117)-(0.117)^2>0.42 .
+\]
+\end{IEEEproof}
+
+\begin{proposition}[The i.i.d.\ maximizer]\label{prop:iid}
+There is exactly one symmetric decreasing density $u$ with $\nrm u=1$ and $J(u)=j$. It is supported in $I$ and satisfies
+\begin{equation}\label{eq:uv}
+\nrm{u-v}<1.4\cdot10^{-46},\qquad J(v)\le j\le J(v)+\frac{4L\varepsilon^2}{0.42}<J(v)+1.9\cdot10^{-93}.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Such a $u$ exists by Lemma~\ref{lem:attain}(c). By Lemma~\ref{lem:local}(ii), $u$ is supported in $I$ and $a=\nrm{u-v}<0.09$. By~\eqref{eq:quad} with $w=v$ and $q=u$,
+\[
+J(v)\le j\le J(v)+4\varepsilon\sqrt La-0.42a^2 .
+\]
+Hence $a\le4\varepsilon\sqrt L/0.42<1.4\cdot10^{-46}$, and $j-J(v)\le\max_{a}(4\varepsilon\sqrt La-0.42a^2)=4L\varepsilon^2/0.42$. If $\tilde u$ is another such density, the same argument gives $\nrm{\tilde u-v}<0.09$, so $\nrm{\tilde u-u}<0.095$. Then~\eqref{eq:quad} with $w=u$ gives $j=J(\tilde u)\le j-0.42\nrm{\tilde u-u}^2$, hence $\tilde u=u$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Equality of Scales}\label{sec:scales}
+
+\begin{lemma}[Dilation test]\label{lem:dilation}
+For all $s\in[0.975,1.025]$:
+\begin{enumerate}
+\item[(a)] $m_u'(s)\ge0.588+0.3(1/s-1)$;
+\item[(b)] $\nrm{D_s*u-\lambda_su-\mu_s}_{L^2(I)}\le0.027$;
+\item[(c)] every even density $q$ supported in $I$ with $\nrm q=1$ and $a=\nrm{q-u}\le0.095$ satisfies $|m_q(s)-m_u(s)|\le0.054a+1.6a^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For densities supported in $I$, $q*q$ is supported in $[-1.5,1.5]$, where $D_s$ is the polynomial $D(\cdot/s)$ because $1.5<1.55\times0.975$. Also $m_q'(s)=-\int yD'(y/s)s^{-2}(q*q)(y)\dd y$.
+
+(a) By Lemma~\ref{lem:cert}(g), $|m_u'(s)-m_v'(s)|\le2400\nrm{u*u-v*v}_1\le4800\sqrt L\nrm{u-v}$, which is below $10^{-3}$ by~\eqref{eq:uv}.
+
+(b) Since $\nrm{D_s}\le\sqrt{1.025}\nrm D$, Young's inequality and~\eqref{eq:uv} bound $\nrm{D_s*(u-v)}+|\lambda_s|\nrm{u-v}$ by $(\sqrt{1.025\cdot0.591}\sqrt L+0.6)\nrm{u-v}<10^{-3}$. Combine this with Lemma~\ref{lem:cert}(g).
+
+(c) Let $h=q-u$. Then $q*q-u*u=2u*h+h*h$ and, as $D_s$ and $u$ are even, $\ip{D_s}{u*h}=\ip{D_s*u}h$. Since $\int h=0$ and $\ip uh=-a^2/2$,
+\[
+2\ip{D_s*u}h=2\ip{D_s*u-\lambda_su-\mu_s}h_{L^2(I)}-\lambda_sa^2 ,
+\]
+which is at most $0.054a+0.6a^2$ in absolute value, since $|\lambda_s|<0.6$. Moreover $|\ip{D_s}{h*h}|\le\sqrt{1.025\cdot0.591}\,\nrm{h*h}\le\sqrt{1.025\cdot0.591\cdot L}\,a^2<a^2$.
+\end{IEEEproof}
+
+\begin{proposition}[Equal scales]\label{prop:scales}
+Every symmetric decreasing minimizing pair is of the form $(S_su,S_su)$ for some $s>0$. Consequently $\cst=1/(2j^2)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Normalize as in Lemma~\ref{lem:local}(i): $U=1+e$, $V=1-e$, $0\le e<1/40$. Let $F=S_{1/U}f$, $G=S_{1/V}g$, $a=\nrm{F-u}$ and $b=\nrm{G-u}$. By Lemma~\ref{lem:local} and~\eqref{eq:uv}, $a,b<0.09+1.4\cdot10^{-46}<0.095$. Since $f,g$ are even,
+\begin{equation}\label{eq:polar}
+M=\tfrac12\bigl(J(f)+J(g)-\nrm Z^2\bigr),\qquad Z=f*f-g*g .
+\end{equation}
+By~\eqref{eq:quad}, $J(f)=UJ(F)\le U(j-0.42a^2)$ and $J(g)\le V(j-0.42b^2)$, so $J(f)+J(g)\le2j-0.4095(a^2+b^2)$. For any $t\in\R$, $\nrm Z^2\ge2t\ip DZ-t^2\nrm D^2$; take $t=2e$. Since $f*f=S_U(F*F)$, we have $\ip D{f*f}=m_F(U)$ and $\ip D{g*g}=m_G(V)$. By Lemma~\ref{lem:dilation},
+\[
+\ip DZ\ge m_u(U)-m_u(V)-0.054(a+b)-1.6(a^2+b^2) .
+\]
+Also $m_u(U)-m_u(V)\ge\int_{1-e}^{1+e}\bigl(0.588+0.3(1/s-1)\bigr)\dd s\ge1.176e$, because $\log\frac{1+e}{1-e}\ge2e$. Inserting these bounds into~\eqref{eq:polar} with $\nrm D^2<0.591$ gives
+\[
+\begin{aligned}
+M&\le j-1.170e^2+0.108e(a+b)-(0.20475-3.2e)(a^2+b^2)\\
+&\le j(1-1.5e^2)-\bigl[0.08e^2-0.108e(a+b)+0.12(a^2+b^2)\bigr],
+\end{aligned}
+\]
+using $j<0.724$ and $e<1/40$. The bracket is at least $0.08e^2-0.108e\sigma+0.06\sigma^2$ with $\sigma=a+b$. Since $0.108^2<4(0.08)(0.06)$, this quadratic form is positive definite, so the bracket is positive unless $e=a=b=0$. On the other hand, comparison with $(u,u)$, as in the proof of Lemma~\ref{lem:local}, gives $M\ge j(1-1.5e^2)$. Hence $e=0$ and $F=G=u$, that is, $f=g=u$ in this normalization. Finally, $\cst=\Phi(u,u)=1/(2j^2)$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Proofs of the Main Theorems}\label{sec:proofs}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:iid} gives existence and uniqueness of $u$, and Proposition~\ref{prop:scales} gives (i). For (iv): $u$ is continuous by Lemma~\ref{lem:EL}, and $\rho\le0.73$ by Lemma~\ref{lem:local}(ii). On $[0,\rho]$, $u=2T_u/j-1$ is strictly decreasing by Lemma~\ref{lem:strict}, and $\nrm{u-v}<1.4\cdot10^{-46}$ by~\eqref{eq:uv}.
+
+(ii) The pairs listed are optimal by invariance. Conversely, let $(f,g)$ be optimal. Then $(f^\star,g^\star)$ is optimal by Lemma~\ref{lem:attain}(a), so Proposition~\ref{prop:scales} gives $(f^\star,g^\star)=(S_su,S_su)$ for some $s>0$. After the common dilation $S_{1/s}$ we may assume $f^\star=g^\star=u$, so $U=V=1$ and $M=j$. With $H=f*g$, Riesz's inequality and Cauchy--Schwarz give
+\[
+\begin{aligned}
+j=M&=\iint H(x)f(y)g(x-y)\dd x\dd y\le\iint H^\star(x)u(y)u(x-y)\dd x\dd y\\
+&\le\nrm{H}\,\nrm{u*u}=\sqrt M\sqrt j=j .
+\end{aligned}
+\]
+So equality holds throughout, and $H^\star=u*u$. Write $\mathcal A_\alpha=\{f>\alpha\}$, $\mathcal B_\beta=\{g>\beta\}$ and $\mathcal C_\gamma=\{H>\gamma\}$. By the layer-cake representation, the first inequality is the integral over $(\alpha,\beta,\gamma)$ of $\mathcal I(\mathcal A_\alpha,\mathcal B_\beta,\mathcal C_\gamma)\le\mathcal I(\mathcal A_\alpha^\star,\mathcal B_\beta^\star,\mathcal C_\gamma^\star)$. Hence equality holds for almost every triple.
+
+The lengths $|\mathcal B_\beta|$ tend to $2\rho$ as $\beta\downarrow0$. By Lemma~\ref{lem:strict}, the lengths $|\mathcal C_\gamma|=|\{u*u>\gamma\}|$ vary continuously and strictly monotonically over $(0,4\rho)$. Fix $\delta\in(0,\rho)$. Choose $(\beta,\gamma)$ with $|\mathcal B_\beta|,|\mathcal C_\gamma|\in(2\rho-\delta,2\rho]$ such that equality holds for almost every $\alpha$; this is possible because these $(\beta,\gamma)$ form a set of positive measure. Every $\alpha$ with $|\mathcal A_\alpha|>2\delta$ then satisfies the strict triangle inequality, because $|\mathcal A_\alpha|\le2\rho$. By Lemma~\ref{lem:burchard}, for almost every such $\alpha$, $\mathcal A_\alpha$ is an interval centred at $c_\gamma-b_\beta$, where $b_\beta$ and $c_\gamma$ are the centres of $\mathcal B_\beta$ and $\mathcal C_\gamma$. For $\delta'<\delta$ the corresponding families of levels overlap in a set of positive measure, so all these centres coincide; call the common centre $a$. Letting $\delta\downarrow0$, almost every level set of $f$ is $a+\mathcal A_\alpha^\star$, so $f=u(\cdot-a)$ a.e. The functional is symmetric in $f$ and $g$, so the same argument gives $g=u(\cdot-b)$.
+
+(iii) If $f$ attains~\eqref{eq:j}, then $\Phi(f,f)=1/(2j^2)=\cst$, and (ii) applies. The converse holds by invariance.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:digits}]
+By Theorem~\ref{thm:main}(i) and~\eqref{eq:uv}, $\cst$ lies between the rationals $1/(2(J(v)+4L\varepsilon^2/0.42)^2)$ and $1/(2J(v)^2)$. Here $J(v)$ is an explicit rational number (Appendix~\ref{app:cert}). The printed endpoints are these rationals rounded down and up, respectively, at the 94th decimal place, and the decisions are made in exact integer arithmetic.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:iter}]
+(a) The radius $\rho$ of $q$ satisfies $1=(\int q)^2\le2\rho\nrm q^2=2\rho$, so $3\rho\ge\frac32>\frac34$. By Lemma~\ref{lem:strict}, $T_q$ is therefore continuous and strictly decreasing in $|x|$ on $I$. For $t<T_q(0)$ let $\phi(t)=\nrm{(T_q-t)_+}_{L^2(I)}/\int_I(T_q-t)_+$. This is continuous; it tends to $L^{-1/2}<1$ as $t\to-\infty$, and it tends to $\infty$ as $t\uparrow T_q(0)$, because the support of $(T_q-t)_+$ shrinks to $\{0\}$ and $\phi(t)$ is at least its length to the power $-1/2$. Hence some $t$ has $\phi(t)=1$. For any density $z$ on $I$ with $\nrm z=1$, Cauchy--Schwarz gives
+\[
+\ip{T_q}z\le t+\ip{(T_q-t)_+}z\le t+\nrm{(T_q-t)_+} ,
+\]
+with equality only for $z=(T_q-t)_+/\nrm{(T_q-t)_+}$, which is $\Psi(q)$ because $\phi(t)=1$. So $\Psi(q)$ is the unique maximizer, and it is symmetric decreasing. By~\eqref{eq:ELiid}, $(T_u-j/2)_+=\frac j2u$ on $I$, so $\Psi(u)=u$.
+
+(b), (c) Let $q$ be an even density on $I$ with $\nrm q=1$, $h=q-u$ and $a=\nrm h\le10^{-3}$. Let $q'$ maximize $\ip{T_q}{\cdot}$ as in (a), and put $k=q'-u$, $b'=\nrm k$. Optimality gives $\ip{T_q}k\ge0$. By~\eqref{eq:ELiid} and $q'\ge0$, $\ip{T_u}k\le\frac j2(\int k+\ip uk)=-jb'^2/4$. Expanding $T_q-T_u=3u*u*h+3u*h*h+h*h*h$, and using $\ip{u*u*h}k=\ip{u*h}{u*k}$ together with Young's inequality,
+\[
+\frac j4b'^2\le\ip{T_q-T_u}k\le3\nrm{u*h}\nrm{u*k}+(3\sqrt La^2+La^3)b' .
+\]
+By~\eqref{eq:wh}, $\nrm{u*h}\le0.101a$. With $\nrm{u*k}\le b'$ and $j>0.72388$ this gives $b'\le2a\le0.002$. Then~\eqref{eq:wh} applies to $k$ and gives $\nrm{u*k}\le0.102b'$. Therefore
+\[
+b'\le\frac4j\bigl(3(0.101)(0.102)+3\sqrt L\cdot10^{-3}+L\cdot10^{-6}\bigr)a<0.192a<a/5 .
+\]
+This proves (b), using~\eqref{eq:uv} for $q_0=v$. Convergence of $J(q_n)$ to $j$ follows from $|J(q)-J(u)|\le4\nrm{q-u}$. Under the hypothesis of (c), $q$ is its own maximizer by the argument of (a), so $q'=q$ and $a\le a/5$, whence $q=u$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Discussion}\label{sec:conclusion}
+
+The extremal problem for the order-two R\'enyi entropy power inequality on the line has a clean answer: the optimal summands are identically shaped and have equal scales. Their common profile is the unique maximizer of the autoconvolution energy, and it differs from every generalized Gaussian. The method is perturbative around a certified approximation. The Fourier cap, the trace estimate and the dilation test all have margins that close only because the trial density is accurate and the optimal profiles are short relative to the period. For example, the gap in Lemma~\ref{lem:local} uses $0.00085350<0.00086$ and the slope in Lemma~\ref{lem:dilation} uses a margin of about $1.07\cdot10^{-4}$, both decided exactly.
+
+\begin{remark}[Heuristic, not proved]
+Newton collocation in the space of even polynomials gives Euler--Lagrange residuals that decay roughly geometrically in the degree: about $10^{-25}$, $10^{-36}$ and $10^{-47}$ at degrees $26$, $34$ and $42$. This suggests that $u$ is analytic on its support and extends past it, and that further digits of $\cst$ are cheap. We have not proved this.
+\end{remark}
+
+Several questions remain open: a closed form, or any structural characterization, of $u$ and $\cst$; global uniqueness of even solutions of $u*u*u=au+b$ (Remark~\ref{rem:local}); and the corresponding results for other orders $\alpha>1$ and for dimensions $d\ge2$, where the same strategy would need new trial densities and new localization arguments.
+
+\emph{Verification.} All finite computations (Lemmas~\ref{lem:cert} and~\ref{lem:imbalance}, the constants in the proofs, and Theorem~\ref{thm:digits}) were carried out in exact rational arithmetic, with rigorous interval arithmetic for transcendental constants. The scripts, which reproduce every decision, are available at the repository listed on the first page. Every finite input was also re-certified by a second, independently written implementation that uses different decision procedures: exact Taylor-shift bounds on subintervals in place of Bernstein coefficients and Sturm sequences, rigorous ball arithmetic for the transcendental constants, and an independently generated adaptive partition of $[1.05,4.6]$ into $1051$ boxes for Lemma~\ref{lem:imbalance}. The analytic arguments have not been formalized in a proof assistant.
+
+%=====================================================================
+\appendices
+
+\section{Proof of the Imbalance Lemma}\label{app:imbalance}
+
+Let $(f,g)$ be a symmetric decreasing minimizing pair. After exchanging the inputs we may assume $t=V/U\ge1$. Suppose $t\ge1.05$. Write $C_0=0.954187$; Lemma~\ref{lem:cert}(b) gives $\cst<C_0$.
+
+\emph{Step 1: $t\le4.6$.} By~\eqref{eq:young}, $\Phi\ge t^2/(1+t^2)$, which exceeds $C_0$ for $t>4.6$.
+
+\emph{Step 2: supports.} Since $\Phi=\cst<1$, we have $M^2>1/(U^{-2}+V^{-2})$, that is, $U/M<\sqrt{1+t^{-2}}$. Integrating~\eqref{eq:EL} as in Lemma~\ref{lem:local}, with $\sigma=t^{-2}$ and $\omega=1/(1+\sigma)$, gives
+\[
+U\ell_f<\frac{(1+\sigma)^{3/2}-1}{\sigma},\qquad U\ell_g<(1+\sigma)^{3/2}-\sigma^{3/2} .
+\]
+Both right-hand sides are at most $1.83$ for $\sigma\in(0,1]$. For the first, use the chord bound $(1+\sigma)^{3/2}\le1+(2^{3/2}-1)\sigma$. For the second, note that $1+1.83\tau^2-\tau^3$ is increasing on $[0,1]$. A common dilation does not change $t$, so we may fix any value $U\ge1.9$. Then $\ell_f,\ell_g<1$, and Lemma~\ref{lem:fourier} applies with $\Lambda=1$. With $f_k,g_k$ the unit-period coefficients, $\sum_{k\ge1}f_k^2=S:=(U-1)/2$, $\sum_{k\ge1}g_k^2=(V-1)/2$, and $M\le1+2\sum_{k\ge1}f_k^2g_k^2$.
+
+\emph{Step 3: caps.} For $0<\zeta<\pi$ let $\psi_\zeta=(\cos2\pi x-\cos\zeta)_+$ on $[-\frac12,\frac12]$, $B_\zeta=\int\psi_\zeta=(\sin\zeta-\zeta\cos\zeta)/\pi$ and $Q_\zeta=\int\psi_\zeta^2=(\zeta/2-\frac32\sin\zeta\cos\zeta+\zeta\cos^2\zeta)/\pi$. Let $P=\psi_\zeta/B_\zeta$. As in~\eqref{eq:cap}, every even density $F$ supported in $(-\frac12,\frac12)$ with $\nrm F^2\le\mathsf W$ satisfies
+\begin{equation}\label{eq:capunit}
+F_1\le\cos\zeta+\tfrac12(B_\zeta\mathsf W+Q_\zeta/B_\zeta)-\tfrac{B_\zeta}2\nrm{F-P}^2 .
+\end{equation}
+The coefficients of $P$ are $P_1=\cos\zeta+Q_\zeta/B_\zeta$ and $P_2=\sin^3\zeta/(3\pi B_\zeta)$, and $\sum_{k\ge1}P_k^2=(Q_\zeta/B_\zeta^2-1)/2$. Let $\mathsf x$ be a rational upper bound for the first two terms on the right of~\eqref{eq:capunit}, and $\mathsf b\le B_\zeta$ a rational lower bound.
+
+\emph{Step 4: deletion bound.} Let $0<\mathsf D\le\min\{P_2^2,\sum_{k\ge1}P_k^2-P_1^2-P_2^2\}$. If index $1$ and any one further index $k_0\ge2$ are deleted, the remaining positive-frequency energy of $P$ is at least $\mathsf D$. By~\eqref{eq:capunit}, $\sum_{k\ge1}(F_k-P_k)^2\le\theta/\mathsf b$, where $\theta=\mathsf x-F_1$. The triangle inequality in $\ell^2$ then gives
+\begin{equation}\label{eq:deletion}
+\sum_{k\notin\{1,k_0\}}F_k^2\ \ge\ \bigl(\sqrt{\mathsf D}-\sqrt{\theta/\mathsf b}\bigr)_+^2 .
+\end{equation}
+
+\emph{Step 5: the two-term bound.} Fix a box $t\in[l,l']$. Apply Step~3 to $f$ with $\mathsf W=U$, giving $(\mathsf x,\mathsf b,\mathsf D)$. Apply it to $g$ with $\mathsf W=Ul'\ge V$, giving $(\mathsf y,\mathsf c,\mathsf E)$. Put $R=(Ul'-1)/2\ge\sum_k g_k^2$, $X=\mathsf x^2$, $Y=\mathsf y^2$, $p=S-X$ and $q=R-Y$. If $0<p<X$ and $q>0$, then Lemma~\ref{lem:major}, applied with the majorants $(X,p)$ and $(Y,\dots,Y,R-kY)$, with $k=\lfloor R/Y\rfloor$ copies of $Y$, gives
+\[
+\sum_{k\ge1}f_k^2g_k^2\le\mathcal H:=XY+p\min(q,Y).
+\]
+
+\emph{Step 6: a refinement.} Let $\tau=0.003$. Suppose that $\mathsf x,\mathsf y>\tau$, $2\mathsf D<p$, $2\mathsf E<q$, and that
+\[
+\mathsf a:=(2\mathsf x-\tau)(2(\mathsf y-\tau)^2-R)>0,\qquad \mathsf d:=(2\mathsf y-\tau)(2(\mathsf x-\tau)^2-S)>0 .
+\]
+Then $Y>R/2$, so $\mathcal H=XY+pq$. Lower the caps to $\mathsf x'=\mathsf x-\min(\tau,\theta)$ and $\mathsf y'=\mathsf y-\min(\tau,\theta')$, where $\theta=\mathsf x-f_1$ and $\theta'=\mathsf y-g_1$. Integrating the partial derivatives as in Lemma~\ref{lem:local}, the two-term bound decreases by at least $\mathsf a\min(\tau,\theta)+\mathsf d\min(\tau,\theta')$. If $\theta\ge\tau$ or $\theta'\ge\tau$, this is at least $\min(\tau\mathsf a,\tau\mathsf d)$. Otherwise $\mathsf x'=f_1$ and $\mathsf y'=g_1$. By~\eqref{eq:deletion}, the energies of $f,g$ beyond their two largest indices are at least $\mathfrak u=(\sqrt{\mathsf D}-\sqrt{\theta/\mathsf b})_+^2\le\mathsf D$ and $\mathfrak v=(\sqrt{\mathsf E}-\sqrt{\theta'/\mathsf c})_+^2\le\mathsf E$. The three-term majorants $(\mathsf x'^2,S-\mathsf x'^2-\mathfrak u,\mathfrak u)$ and $(\mathsf y'^2,R-\mathsf y'^2-\mathfrak v,\mathfrak v)$ are nonincreasing and valid. They save a further $(R-\mathsf y'^2)\mathfrak u+(S-\mathsf x'^2)\mathfrak v-2\mathfrak u\mathfrak v\ge(q-\mathsf E)\mathfrak u+(p-\mathsf D)\mathfrak v$. Minimizing $\mathsf a\theta+(q-\mathsf E)\mathfrak u$ over $\theta\ge0$ by completing the square in $\sqrt\theta$, and likewise for $g$, the total saving is at least
+\[
+\Delta=\min\Bigl\{\tau\mathsf a,\ \tau\mathsf d,\ \frac{\mathsf D\mathsf m\mathsf a\mathsf b}{\mathsf a\mathsf b+\mathsf m}+\frac{\mathsf E\mathsf n\mathsf d\mathsf c}{\mathsf d\mathsf c+\mathsf n}\Bigr\},\qquad \mathsf m=q-\mathsf E,\ \mathsf n=p-\mathsf D ,
+\]
+and we replace $\mathcal H$ by $\mathcal H-\Delta$.
+
+\emph{Step 7: the test.} Since $t^2/(1+t^2)$ is increasing,
+\[
+\Phi=\frac{U^2t^2}{M^2(1+t^2)}\ge\frac{U^2l^2}{(1+2\mathcal H)^2(1+l^2)} .
+\]
+So the box contains no minimizer if $C_0(1+2\mathcal H)^2(1+l^2)<(Ul)^2$. A certified computation (Appendix~\ref{app:cert}) verifies this test on $946$ boxes covering $[1.05,1.17]$, using Step~6 with $U\ge1.9$ equal to $2.22/\sqrt{l'}$ rounded to four decimals. It verifies the test on $188$ boxes covering $[1.17,4.6]$, using Step~5 with $U=1.9$. Step~6 is valid on every box where its hypotheses hold; the restriction to $[1.05,1.17]$ is only a choice made in this computation. In each box, $\zeta$ is taken from the grid $\frac1{2000}\mathbb Z$. The bounds for $B_\zeta$, $Q_\zeta$, $\cos\zeta$, $P_1$, $P_2$ and $\mathsf D$ come from interval arithmetic, and every decision is an exact rational inequality.\hfill$\blacksquare$
+
+\section{Certified Computations}\label{app:cert}
+
+\emph{The trial density.} The coefficients of $p$ are $c_i=n_i/10^{60}$ with $n_0=10^{60}$ and the integers $n_1,\dots,n_{21}$ below. The coefficient $n_{21}$ is fixed by $p(1)=0$. They were produced by a floating-point Newton collocation on the Euler--Lagrange residual; that search plays no role in the proofs.
+{\small
+\begin{align*}
+n_1&=-1413466268442299152040848008379202019657717038146860786055258\\
+n_2&=504474341208190400753127464154470102247360566977222329917847\\
+n_3&=-102272195835815282044492296055026988579495192143956574844465\\
+n_4&=12200581704897906665158213140220852325281619284469267410247\\
+n_5&=-991583432664012864307293504307785831934021972225441136185\\
+n_6&=57561167336429453817072595498886140405627311141351594639\\
+n_7&=-2520012789509456149500788299675866353057300381591178125\\
+n_8&=85941079556764059590416675450380719058909283781993624\\
+n_9&=-2349586388864953761153955394982253792118715294925477\\
+n_{10}&=52617692712870437161456703605651912781889852708299\\
+n_{11}&=-982982736027818402410998963292457475429705558118\\
+n_{12}&=15550185588889989662867101164811837117442424974\\
+n_{13}&=-210984695214100840342619247683532947881503949\\
+n_{14}&=2482184285962770439924008510530202932076324\\
+n_{15}&=-25562558474350239391990645299517238716295\\
+n_{16}&=232361951634675687539416433015506044257\\
+n_{17}&=-1878010190956586769227332073026433220\\
+n_{18}&=13584123884639661637100458642381085\\
+n_{19}&=-88447106532296756624524240648376\\
+n_{20}&=520279343428847467311958282450\\
+n_{21}&=-2632383872136685481283834278
+\end{align*}
+}
+
+\emph{Exact convolutions.} In the variable $t=x/r$, $(v*v)(rt)=P_2(t)/(m^2r)$ and $(v*v*v)(rt)=P_3(t)/(m^3r)$, where $P_2=p*p$ and $P_3=p*p*p$ (truncated to $[-1,1]$). Both are piecewise polynomials with rational coefficients, obtained by exact symbolic integration with variable limits. The certificate checks the identities $2\int_0^2P_2=m^2$ and $\int pP_3=m^4rJ(v)$. Then $J(v)=\int P_2^2/(m^2\int p^2)$, $B_v$, $C_v$, $\nrm{v+xv'}^2$ and the moments of $v$ are exact rationals. The residual in Lemma~\ref{lem:cert}(c) is a polynomial in $t$ on $[0,1]$. Its supremum is bounded by the largest absolute Bernstein coefficient over a dyadic subdivision of depth three, which gives $1.1470\cdot10^{-47}$; a fine floating-point scan gives $1.134\cdot10^{-47}$.
+
+\emph{Fourier constants.} The constants $B$, $Q$, $\cos z$ and $\cos(2\pi\cdot0.73/\Lambda)$ are enclosed in interval arithmetic at $40$ digits. For $\nrm{W-v}^2=Q/(\Lambda B^2)+1-2\ip Wv$, we use $\ip Wv\ge(\int v\cos(2\pi x/\Lambda)-\cos z)/(\Lambda B)$. The cosine moment is computed from the exact moments of $v$ by a Taylor series of order $60$ with a Lagrange remainder.
+
+\emph{Polynomial sign conditions.} The inequalities in Lemma~\ref{lem:cert}(f)--(g) are polynomial inequalities in $e$ or in $1/s$ on closed intervals. For instance, $m_v(s)=\sum_id_is^{-2i}\,\mathbb E(X+X')^{2i}$ for i.i.d.\ $X,X'$ with density $v$, where the $d_i$ are the coefficients of $D$. Each inequality is decided by counting real roots with Sturm sequences and evaluating at one point. The extreme values are $\max_eH_e-(\Lambda M_e-1)/2=0.00085350$, $\min_s\bigl[m_v'(s)-0.589-0.3(1/s-1)\bigr]=1.07\cdot10^{-4}$, $\max_s\nrm{D_s*v-\lambda_sv-\mu_s}_{L^2(I)}=0.025180$ and $\nrm D^2=0.58996$. The cap constant $\cos z+\frac12(\Lambda B+Q/B)$ is $0.70335779$, about $2\cdot10^{-7}$ below its bound.
+
+\emph{Scalar constants.} The remaining constants in Sections~\ref{sec:trial}--\ref{sec:proofs} are checked in exact rational arithmetic. These include $0.42$ in Lemma~\ref{lem:quad}, the bounds $0.0565$, $0.33$, $0.34$ and $0.09$ in Lemma~\ref{lem:local}, the transfer bounds in Lemma~\ref{lem:dilation}, and the contraction factor $0.19110$ in Theorem~\ref{thm:iter}.
+
+\emph{Runtime.} The three certification programs take about $10$\,s, $25$\,s and $1$\,s on a laptop. They use Python with exact rationals, together with the \texttt{sympy} and \texttt{mpmath} libraries.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and all finite computations were certified in exact rational and interval arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

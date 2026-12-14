@@ -767,6 +767,7 @@ PAPER_PROBLEMS = {
     "binary-multiple-descriptions-excess-rate-converse": ["binary-multiple-descriptions-excess-rate"],
     "awgn-fourth-order-cone-converse": ["fbl-fourth-order-term"],
     "random-insertion-iid-suboptimality": ["random-insertion-channel"],
+    "renyi-epi-order-two-line": ["renyi-epi-fixed-dimension"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
