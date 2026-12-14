@@ -1,0 +1,381 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Certified Bounds on the Capacity of the Trapdoor Channel Without Feedback},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Trapdoor channel, chemical channel, finite-state channels, channel capacity, dual capacity bound, Markov test distributions, Birch bounds, certified computation}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Ctd}{C_{\mathrm{TD}}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\E}{\mathbb{E}}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Certified Bounds on the Capacity of the Trapdoor Channel Without Feedback}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}). Prepared with the assistance of AI research agents; the numerical results are validated by certified numerical computation (exact integer and rational arithmetic, and outward-rounded floating-point arithmetic with rigorous logarithm enclosures) and cross-checked by independent agents; a Lean~4 formalization of the analytic lemmas is pending. Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/trapdoor-capacity-certified-bracket.html}; source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Certified Bounds on the Trapdoor Channel Capacity}{Certified Bounds on the Trapdoor Channel Capacity}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Blackwell's trapdoor channel is a binary channel with one bit of memory: the sender drops a ball into a box that already holds one, and one of the two balls, chosen at random, falls out. Its feedback capacity is the logarithm of the golden ratio, but its capacity without feedback has been open since 1961. The best published bounds place it between 0.572 and the base-two logarithm of 3/2, about 0.58496 bits per use. We show that it lies between 0.5748757951 and 0.5749650010 bits per use, an interval of width below 0.00009 that narrows the published gap by a factor of about 145. Two elementary observations drive the upper bound. First, given the inputs, the probability that the box holds a one follows a deterministic halving recursion, which yields the conditional output entropy in closed form. Second, if the dual capacity bound with a Markov test distribution on windows of sixteen outputs is relaxed by letting the ball that enters each window be arbitrary, it becomes a dynamic program with finitely many states. Any potential function on those states then certifies a bound, and the bound is checked in exact integer arithmetic. The lower bound is a Birch-type bound for an explicit order-seven Markov input with dyadic transition probabilities, evaluated with outward-rounded arithmetic and rigorous logarithm enclosures. The upper bound is also below the ceiling of a concurrent unreviewed computation, whose floor is higher than ours. The exact capacity remains open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Trapdoor channel, chemical channel, finite-state channels, channel capacity, dual capacity bound, Markov test distributions, Birch bounds, certified computation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{T}{he} trapdoor channel was introduced by Blackwell in 1961~\cite{Blackwell1961} as a simple two-state channel with memory. A box holds one ball, labelled $0$ or $1$. At each use the sender drops a labelled ball into the box; one of the two balls in the box, chosen uniformly at random, falls out and is the output, and the other stays in the box as the new state. It is also called the chemical channel~\cite{PermuterEtAl2008}. Permuter, Cuff, Van Roy, and Weissman~\cite{PermuterEtAl2008} showed that its capacity with noiseless feedback is $\log_2 \phi \approx 0.69424$ bits per use, where $\phi = (1+\sqrt5)/2$ is the golden ratio. Its capacity without feedback, denoted $\Ctd$ below, is still unknown.
+
+\subsection{Prior Bounds}
+
+Its zero-error capacity is $1/2$ bit per use~\cite{AhlswedeKaspi1987}, as recalled in~\cite{HuleihelEtAl2021}, so $\Ctd \ge 1/2$. The best published lower bound is $\Ctd \ge 0.572$, due to Kobayashi, Morita, and Hoshi~\cite{KobayashiMoritaHoshi2003} and quoted in this form in~\cite[eq.~(18)]{HuleihelEtAl2021}. Lutz~\cite{Lutz2014} proved $\Ctd \le \frac12 \log_2 \frac52 \approx 0.6610$, which showed that feedback increases the capacity. Huleihel, Sabag, Permuter, Kashyap, and Shamai~\cite{HuleihelEtAl2021} applied the dual capacity bound, attributed to Topsøe~\cite{Topsoe1967} (see also~\cite{CsiszarKorner1981}), with test distributions on ``$Q$-graphs''. With a first-order Markov test distribution on the outputs they solved the resulting Bellman equation in closed form and obtained $\Ctd \le \log_2 \frac32 \approx 0.58496$~\cite[Thm.~7]{HuleihelEtAl2021}. Huleihel, Sabag, Permuter, and Kostina~\cite[Thm.~8]{HuleihelEtAl2024} later showed that $\log_2\frac32$ is exactly the capacity with feedback delayed by two uses. They also reported numerical evaluations of upper bounds on the capacities with feedback delayed by three and four uses, $0.5782$ and $0.5765$~\cite[eq.~(17)]{HuleihelEtAl2024}, which they describe as simulations suggesting $\Ctd \le 0.5765$. These values are not presented as certified bounds. Tsur, Aharoni, Goldfeld, and Permuter~\cite{TsurEtAl2024} estimated $\Ctd \approx 0.57246$ with a neural estimator; this is an estimate, not a bound. Simulation-based methods~\cite{ArnoldEtAl2006} likewise estimate the information rate of a given input process, but do not give certified capacity bounds. Before this note, the published state of the art was therefore $0.572 \le \Ctd \le \log_2\frac32$.
+
+An unrefereed computation by Moki and Julio~\cite{MokiJulio2026}, released in November 2026 and described by its authors as AI-assisted and not peer reviewed, reports $0.5749319 \le \Ctd \le 0.5749683$. It uses a run-length input with $1920$ hidden states and a dual bound with an order-$15$ output model. We have not checked its certificates; we discuss its relation to our results in Section~\ref{sec:conclusion}.
+
+\begin{table}[t]
+\caption{Bounds on the trapdoor channel capacity $\Ctd$ without feedback (bits per channel use)}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Bound or value & Status \\
+\midrule
+Permuter \emph{et al.}~\cite{PermuterEtAl2008} (feedback capacity) & $\Ctd \le \log_2\phi \approx 0.69424$ & proved \\
+Lutz~\cite{Lutz2014} & $\Ctd \le \frac12\log_2\frac52 \approx 0.6610$ & proved \\
+Huleihel \emph{et al.}~\cite[Thm.~7]{HuleihelEtAl2021} & $\Ctd \le \log_2\frac32 \approx 0.58496$ & proved \\
+Huleihel \emph{et al.}~\cite[eq.~(17)]{HuleihelEtAl2024} & $\Ctd \le 0.5765$ & numerical, not certified \\
+Ahlswede--Kaspi~\cite{AhlswedeKaspi1987} (zero-error capacity) & $\Ctd \ge 0.5$ & proved \\
+Kobayashi--Morita--Hoshi~\cite{KobayashiMoritaHoshi2003}, as quoted in~\cite{HuleihelEtAl2021} & $\Ctd \ge 0.572$ & published \\
+Tsur \emph{et al.}~\cite{TsurEtAl2024} & $\Ctd \approx 0.57246$ & estimate \\
+Moki--Julio~\cite{MokiJulio2026} & $0.5749319 \le \Ctd \le 0.5749683$ & unrefereed \\
+This note (Theorems~\ref{thm:upper} and~\ref{thm:lower}) & $0.5748757951 \le \Ctd \le 0.5749650010$ & certified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}
+
+Table~\ref{tab:compare} summarizes the bounds. We prove
+\[
+0.5748757951 \le \Ctd \le 0.5749650010 .
+\]
+The interval has width $8.92 \times 10^{-5}$, about $145$ times narrower than the gap between the published bounds $0.572$ and $0.58496$. Its ingredients are the following.
+
+\begin{enumerate}
+\item \emph{A belief identity} (Lemma~\ref{lem:belief}). Given the input sequence, the probability $\beta_t$ that the box holds a one obeys $\beta_t = (\beta_{t-1} + x_t)/2$, independently of the outputs. Consequently the conditional output entropy is $H(Y^n \mid X^n = x^n) = \sum_t |x_t - \beta_{t-1}|$. The identity is elementary, and we make no priority claim for it.
+\item \emph{A finite-state dual bound} (Lemma~\ref{lem:window}). We bound the output entropy by a code length $\ell$ on windows of $k$ outputs, which amounts to a Markov test distribution of order $k-1$, and we let the ball that enters each window be arbitrary. Together with the belief identity, this turns the dual bound into a Bellman \emph{inequality} on $2^k$ states. A potential function satisfying it certifies the bound, and the certificate can be checked exactly. The resulting bound is a maximum of functions affine in $(\ell, h)$, so its optimization is a convex program.
+\item \emph{The upper bound} (Theorem~\ref{thm:upper}). An explicit certificate with $k = 16$ gives $\Ctd \le 0.574965001$, verified in exact integer and rational arithmetic. With $k = 2$ and the test distribution of~\cite[App.~D]{HuleihelEtAl2021}, the same bound reproduces $\log_2\frac32$ (Remark~\ref{rem:structure}).
+\item \emph{The lower bound} (Lemma~\ref{lem:birch} and Theorem~\ref{thm:lower}). A Birch-type bound, conditioned on the joint state of the input context and the ball, gives $\Ctd \ge 0.5748757951$ for an explicit order-$7$ Markov input with dyadic transition probabilities. Even the order-$3$ input of the same family gives $0.5727041615$, which exceeds $0.572$ (Table~\ref{tab:lower}).
+\end{enumerate}
+
+\emph{Barrier and new ingredient.} With a Markov test distribution, the dynamic program of~\cite{HuleihelEtAl2021} has a continuous state: the posterior law of the test-graph node and the channel state given past inputs. Its Bellman equation was solved in closed form for a first-order test distribution. For higher orders, numerical dynamic programming gives estimates rather than certified bounds, and~\cite{HuleihelEtAl2024} presents its higher-delay values as simulations. Here the belief identity shows that the only state the bound must track is the unknown ball. Releasing it at the start of each window leaves a finite dynamic program, whose optimal value can be approached by convex optimization and certified by a single potential. On the lower-bound side, the obstacle was the entropy rate of a hidden Markov output process. Here it is bounded from below by a finite-length conditional entropy that is evaluated exhaustively with directed rounding.
+
+\emph{Sharpness.} The bracket is not tight. The window bounds still decrease by about $5 \times 10^{-6}$ per unit increase of $k$ near $k = 16$ (Remark~\ref{rem:decay}). The lower bounds still increase with the input order and the block length (Table~\ref{tab:lower}). We make no claim about the exact value of $\Ctd$, about the convergence of the window bounds to $\Ctd$, or about whether a finite-order Markov input achieves $\Ctd$.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes the model and proves the belief identity. Section~\ref{sec:upper} proves the window dual bound and the certified upper bound, and Section~\ref{sec:lower} the lower bound. Section~\ref{sec:conclusion} discusses the results. Appendices~\ref{app:upper} and~\ref{app:lower} describe the two certificates, and Appendix~\ref{app:kernel} lists the order-$7$ input.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Logarithms are to base $2$, and entropies are in bits. We write $x_i^j = (x_i, \dots, x_j)$ and $x^n = x_1^n$, and $\bar b = 1 - b$ for a bit $b$.
+
+\emph{Channel model.} The state $S_{t-1} \in \{0,1\}$ is the ball in the box before use $t$, and $S_0 = s_0$ is fixed. At use $t$ the input $X_t \in \{0,1\}$ enters the box, and an independent fair coin selects which of the two balls $S_{t-1}, X_t$ is the output $Y_t$; the other ball is $S_t$. Thus $S_t = S_{t-1} \oplus X_t \oplus Y_t$. If $S_{t-1} = X_t$ then $Y_t = S_t = X_t$. If $S_{t-1} \ne X_t$ then $Y_t$ is uniform on $\{0,1\}$ and $S_t = \bar Y_t$. The coins are independent of each other and of the inputs. Since the channel is used without feedback, an input law is any law $P_{X^n}$ on $\{0,1\}^n$, and given $X^n = x^n$ the outputs are produced by the channel with fresh coins.
+
+\emph{Capacity.} For $s_0 \in \{0,1\}$ and $n \ge 1$ let $C_n(s_0) = \frac1n \max_{P_{X^n}} I(X^n; Y^n)$, with the mutual information computed for initial ball $s_0$. The capacity is $\Ctd = \lim_{n\to\infty} C_n(s_0)$. Our upper bound holds for $\limsup_n C_n(s_0)$ and our lower bound for $\liminf_n C_n(s_0)$, for both values of $s_0$, so we never use the existence of the limit or its independence of $s_0$.
+
+\emph{Symmetry.} Complementing all inputs, outputs, and states maps the channel with initial ball $s_0$ to the channel with initial ball $\bar s_0$. Hence $C_n(0) = C_n(1)$ for every $n$.
+
+\begin{lemma}[Belief identity]\label{lem:belief}
+Fix $s_0$ and an input sequence $x^n$, and let $\beta_0 = s_0$ and $\beta_t = (\beta_{t-1} + x_t)/2$ for $t \ge 1$. Then, for the channel driven by $x^n$, $\Pr(S_t = 1) = \beta_t$ for $0 \le t \le n$, and
+\begin{equation}\label{eq:condent}
+H(Y^n \mid X^n = x^n) = \sum_{t=1}^n \Pr(S_{t-1} \ne x_t) = \sum_{t=1}^n |x_t - \beta_{t-1}| .
+\end{equation}
+Consequently, for every input law, $H(Y^n \mid X^n) = \sum_{t=1}^n \Pr(S_{t-1} \ne X_t)$.
+\end{lemma}
+
+\begin{IEEEproof}
+After use $t$ the box keeps $S_{t-1}$ or $x_t$, each with probability $1/2$, by a coin that is independent of $S_{t-1}$ (if the two balls are equal, either choice leaves the same ball). Hence $\Pr(S_t = 1) = \frac12 \Pr(S_{t-1} = 1) + \frac12 x_t$, and induction gives $\Pr(S_t = 1) = \beta_t$. For the entropy, use the chain rule $H(Y^n \mid X^n = x^n) = \sum_t H(Y_t \mid Y^{t-1}, X^n = x^n)$. Given $x^n$ and $y^{t-1}$, the state $s_{t-1}$ is determined by the recursion $s_u = s_{u-1} \oplus x_u \oplus y_u$. Given $s_{t-1}$, the output $Y_t$ is deterministic if $s_{t-1} = x_t$ and uniform otherwise. Therefore $H(Y_t \mid Y^{t-1}, X^n = x^n) = \Pr(S_{t-1} \ne x_t)$, which equals $1 - \beta_{t-1}$ if $x_t = 1$ and $\beta_{t-1}$ if $x_t = 0$, that is, $|x_t - \beta_{t-1}|$. The last claim follows by averaging over $x^n$, because the coins are independent of the inputs.
+\end{IEEEproof}
+
+In particular, $\beta_{t}$ depends on $x^t$ and $s_0$ only, and the influence of $s_0$ on it decays like $2^{-t}$. The inputs determine the conditional output entropy exactly; only the output entropy $H(Y^n)$ is hard.
+
+\section{The Upper Bound}\label{sec:upper}
+
+\subsection{A Finite-State Dual Bound}
+
+Fix a window length $k \ge 2$. For a ball $b \in \{0,1\}$ and window inputs $x^k \in \{0,1\}^k$, let $W_k(y^k \mid b, x^k)$ be the law of the outputs $Y^k$ when the channel starts with ball $b$ and is driven by $x^k$. A \emph{code length} is a function $\ell: \{0,1\}^k \to [0,\infty)$ such that
+\begin{equation}\label{eq:kraft}
+2^{-\ell(y^{k-1}0)} + 2^{-\ell(y^{k-1}1)} \le 1 \qquad \text{for every } y^{k-1} \in \{0,1\}^{k-1}.
+\end{equation}
+Equivalently, $\ell(y^k) = -\log q(y_k \mid y^{k-1})$ for a sub-stochastic order-$(k-1)$ Markov test kernel $q$. Write $g_\ell(b, x^k) = \sum_{y^k} W_k(y^k \mid b, x^k)\, \ell(y^k)$ for the expected code length. A \emph{potential} is any function $h: \{0,1\}^k \to \mathbb{R}$ of a \emph{window state} $\sigma = (b, x_1, \dots, x_{k-1})$. For $(b, x^k)$ define the expected next potential
+\[
+(Th)(b, x^k) = \begin{cases} h(b, x_2^k), & b = x_1, \\ \frac12 h(0, x_2^k) + \frac12 h(1, x_2^k), & b \ne x_1, \end{cases}
+\]
+which is the mean of $h(S_1, x_2^k)$ when the channel starts with ball $b$ and receives $x_1$. Finally let
+\begin{equation}\label{eq:rho}
+\rho(\ell, h) = \max_{b \in \{0,1\},\, x^k \in \{0,1\}^k} \Bigl[ g_\ell(b, x^k) - \one[b \ne x_1] + (Th)(b, x^k) - h(b, x_1^{k-1}) \Bigr].
+\end{equation}
+
+\begin{lemma}[Window dual bound]\label{lem:window}
+Let $k \ge 2$, let $\ell$ be a code length, and let $h$ be a potential. Then for every $s_0$, every $n \ge k$, and every input law,
+\[
+\frac1n I(X^n; Y^n) \le \rho(\ell, h) + \frac{k - 1 + \max h - \min h}{n}.
+\]
+In particular, $\limsup_{n\to\infty} C_n(s_0) \le \rho(\ell, h)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $s_0$, $n \ge k$, and an input law. \emph{Output entropy.} By the chain rule and because conditioning reduces entropy,
+\[
+H(Y^n) \le H(Y^{k-1}) + \sum_{t=k}^{n} H(Y_t \mid Y_{t-k+1}^{t-1}) \le (k-1) + \sum_{u=1}^{n-k+1} \E\, \ell(Y_u^{u+k-1}).
+\]
+The second step bounds $H(Y^{k-1})$ by $k-1$ and uses Gibbs' inequality against the sub-probability $2^{-\ell(y_u^{u+k-2}\,\cdot)}$ for each context; here $u = t - k + 1$.
+
+\emph{Conditional entropy.} By Lemma~\ref{lem:belief},
+\[
+H(Y^n \mid X^n) = \sum_{u=1}^n \Pr(S_{u-1} \ne X_u) \ge \sum_{u=1}^{n-k+1} \Pr(S_{u-1} \ne X_u).
+\]
+Hence
+\begin{equation}\label{eq:Ibound}
+I(X^n; Y^n) \le (k-1) + \sum_{u=1}^{n-k+1} \E\bigl[ \ell(Y_u^{u+k-1}) - \one[S_{u-1} \ne X_u] \bigr].
+\end{equation}
+
+\emph{Windows.} Condition on $X^n = x^n$, and let $\sigma_u = (S_{u-1}, x_u^{u+k-2})$ for $1 \le u \le n-k+2$. The ball $S_{u-1}$ is a function of $s_0$, $x^{u-1}$, and the coins before use $u$. The outputs $Y_u^{u+k-1}$ are produced from $S_{u-1}$ and $x_u^{u+k-1}$ by the coins of uses $u, \dots, u+k-1$, which are independent of $S_{u-1}$. Therefore
+\[
+\E\bigl[\ell(Y_u^{u+k-1}) \mid X^n = x^n, S_{u-1} = b\bigr] = g_\ell(b, x_u^{u+k-1}),
+\]
+and, by the same argument for one use, $\E[h(\sigma_{u+1}) \mid X^n = x^n, S_{u-1} = b] = (Th)(b, x_u^{u+k-1})$. Adding the telescoping sum $\sum_{u=1}^{n-k+1} (h(\sigma_{u+1}) - h(\sigma_u)) = h(\sigma_{n-k+2}) - h(\sigma_1)$ inside the expectation gives
+\begin{multline*}
+\sum_{u=1}^{n-k+1} \E\bigl[ \ell(Y_u^{u+k-1}) - \one[S_{u-1} \ne x_u] \bigm| x^n \bigr] \\
+= \sum_{u=1}^{n-k+1} \E\bigl[ \Psi(S_{u-1}, x_u^{u+k-1}) \bigm| x^n \bigr] + \E\bigl[h(\sigma_1) - h(\sigma_{n-k+2}) \bigm| x^n\bigr],
+\end{multline*}
+where $\Psi(b, x^k)$ is the bracket in~\eqref{eq:rho}. Each $\Psi$ term is at most $\rho(\ell, h)$, and the last term is at most $\max h - \min h$. Averaging over $x^n$ and using~\eqref{eq:Ibound}, we get $I(X^n; Y^n) \le (k-1) + (n-k+1)\rho(\ell, h) + \max h - \min h$. Finally, $\rho(\ell, h) \ge 0$: for $b = 0$ and $x^k = 0^k$ the output is $0^k$ with probability one, the mismatch term vanishes, and $(Th)(0, 0^k) = h(0, 0^{k-1})$, so $\Psi(0, 0^k) = \ell(0^k) \ge 0$. Hence $(n-k+1)\rho \le n\rho$, and dividing by $n$ proves the claim.
+\end{IEEEproof}
+
+The maximum in~\eqref{eq:rho} runs over both values of the entering ball. The bound therefore holds for every initial ball and every input law, stationary or not. Apart from the choice of the test distribution and the $k-1$ terms dropped in~\eqref{eq:Ibound}, the proof loses only one thing: each bracket is bounded by its maximum over the entering ball $b$, instead of being averaged over the actual law of $S_{u-1}$, which by Lemma~\ref{lem:belief} is $\Pr(S_{u-1} = 1 \mid x^n) = \beta_{u-1}$. We call this step the \emph{ball relaxation}.
+
+\begin{remark}[Structure of the bound]\label{rem:structure}
+(i) \emph{Convexity.} For each $(b, x^k)$ the bracket in~\eqref{eq:rho} is affine in $(\ell, h)$, and constraint~\eqref{eq:kraft} is convex in $\ell$. Minimizing $\rho(\ell, h)$ over code lengths and potentials is therefore a convex program. For fixed $\ell$, the minimum over $h$ is the optimal gain of an average-reward Markov decision process on the $2^k$ window states, with action $x_k$, by linear-programming duality.
+(ii) \emph{A floor from constant words.} The proof of Lemma~\ref{lem:window} shows $\rho(\ell, h) \ge \ell(0^k)$, and by symmetry $\rho(\ell, h) \ge \ell(1^k)$, for every potential $h$. A test distribution certifies a bound $\rho$ only if it predicts a continuing run with probability $q(0 \mid 0^{k-1}) \ge 2^{-\rho}$.
+(iii) \emph{Relation to~\cite{HuleihelEtAl2021}.} Let $\ell = -\log q$ for a strictly positive order-$(k-1)$ Markov kernel $q$, and let $Q^n$ be the induced test law on $\{0,1\}^n$. Up to boundary terms, $\sum_u \E[\ell(Y_u^{u+k-1}) \mid x^n] - H(Y^n \mid x^n)$ is the divergence $D(P_{Y^n \mid x^n} \,\|\, Q^n)$ that the dual bound maximizes over $x^n$. This is the bound of~\cite[Thm.~3]{HuleihelEtAl2021} for the order-$(k-1)$ Markov $Q$-graph. The dynamic program there tracks the posterior law of the graph node and the channel state. Lemma~\ref{lem:window} replaces that continuous state by the finite window state $\sigma$. For $k = 2$ and the test distribution $q(0 \mid 0) = q(1 \mid 1) = 2/3$ used in~\cite[App.~D]{HuleihelEtAl2021}, item (ii) gives $\rho \ge \log_2\frac32$, and a certificate with this $q$ (rounded as in Appendix~\ref{app:upper}) and a potential computed by relative value iteration gives $\rho \le 584962509/10^9$. So the window-$2$ bound recovers~\cite[Thm.~7]{HuleihelEtAl2021} up to the rounding slack of the certificate.
+(iv) \emph{Monotonicity (not used below).} Let $\rho_k^* = \inf_{\ell, h} \rho(\ell, h)$ at window length $k$. A window-$(k-1)$ certificate $(\ell, h)$ lifts to window length $k$ via $\ell'(y^k) = \ell(y_2^k)$ and $h'(b, p, x^{k-2}) = \beta h(1, x^{k-2}) + (1-\beta) h(0, x^{k-2}) - \one[b \ne p]$ with $\beta = (b + p)/2$. A direct calculation using Lemma~\ref{lem:belief} shows that each bracket of the lifted certificate is the $\beta$-mixture of two window-$(k-1)$ brackets. Hence $\rho_k^* \le \rho_{k-1}^*$. We have not formalized this calculation and do not rely on it.
+\end{remark}
+
+\subsection{The Certified Value}
+
+\begin{theorem}[Upper bound; proved by certified exact integer and rational arithmetic]\label{thm:upper}
+Let $k = 16$ and $D = 10^9$. There are a code length $\ell_{16}$ with values in $D^{-1}\mathbb{Z}$ and a potential $h_{16}$ with values in $(2^{16} D)^{-1}\mathbb{Z}$, both obtained by deterministic rounding of the supplementary data, such that
+\[
+\rho(\ell_{16}, h_{16}) = \frac{574965001}{10^9}.
+\]
+Consequently, $\Ctd \le 0.574965001$.
+\end{theorem}
+
+\begin{IEEEproof}
+This is a finite computation, described in Appendix~\ref{app:upper}. The verifier (i) rounds the stored floating-point proposal to integer code lengths $L = D\ell_{16}$ and integer potentials $H = 2^{16} D h_{16}$; (ii) checks~\eqref{eq:kraft} for all $2^{15}$ contexts with a rigorous integer upper bound on $2^{-L/D}$; (iii) computes $2^{16} D\, g_{\ell_{16}}(b, x^{16})$ exactly for all $2^{17}$ pairs $(b, x^{16})$ by a backward recursion over the channel; and (iv) evaluates the maximum~\eqref{eq:rho} exactly as a rational number. The result is $574965001/10^9$. Lemma~\ref{lem:window} then gives the bound.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Certified window dual bounds (Theorem~\ref{thm:upper} and Remark~\ref{rem:structure}); values in bits per channel use, rounded up}
+\label{tab:upper}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+$k$ & code length & potential & certified $\rho(\ell, h)$ \\
+\midrule
+2  & $q(0\mid0) = q(1\mid1) = 2/3$, $D = 10^9$ & relative value iteration & $0.5849625090$ \\
+16 & $\ell_{16}$, $D = 10^9$, slack $8$ & stored $h_{16}$ & $0.5749650010$ (exact $574965001/10^9$) \\
+16 & $\ell_{16}$, $D = 10^9$, slack $8$ & relative value iteration & $0.5749650011$ \\
+16 & $\ell_{16}$, $D = 10^{12}$, slack $2$ & stored $h_{16}$ & $0.5749649927$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:upper} lists the certified values. A second potential, computed independently by relative value iteration from the exact rewards, certifies $0.5749650011$. Rounding the same proposal more finely certifies $0.5749649927$; we state the slightly weaker value in Theorem~\ref{thm:upper}. A second verifier, written independently with a different indexing convention, a correctly rounded decimal Kraft check, and fixed-width integer arithmetic with explicit overflow guards, reproduces $574965001/10^9$ exactly. For the stored potential, the maximum in~\eqref{eq:rho} is attained at $b = 0$, $x^{16} = 0^{16}$, so by Remark~\ref{rem:structure}(ii) the certified value is exactly $\ell_{16}(0^{16})$. The optimizer has driven every other bracket down to the floor set by the constant words.
+
+The proposal $(\ell_{16}, h_{16})$ was found by minimizing a smoothed version of $\rho$ (a log-sum-exp in place of the maximum, with $\ell$ parametrized through a per-context softmax) by quasi-Newton iterations, warm-started from $k = 15$. Its validity does not depend on how it was found.
+
+\begin{remark}[Decay in $k$; not used]\label{rem:decay}
+The same search and certification procedure gave the bounds $0.5749897$, $0.5749777$, $0.5749700$, and $0.5749650$ for $k = 13, 14, 15, 16$. We report the first three for orientation only and do not rely on them. Their successive differences, about $1.20$, $0.78$, and $0.49 \times 10^{-5}$, shrink by a ratio of about $0.64$ per step. If the decay stayed geometric, the window bounds would approach about $0.57496$. Whether $\rho_k^* \to \Ctd$ is open. A proof would need both the ball relaxation and the truncation of the output memory to become negligible as $k \to \infty$.
+\end{remark}
+
+\section{The Lower Bound}\label{sec:lower}
+
+Fix an order $m \ge 1$ and a kernel $K: \{0,1\}^m \to [0,1]$, where $K(c)$ is the probability that the next input is $1$ given the last $m$ inputs $c$. Let $C_t = X_{t-m+1}^t$ be the input context and $Z_t = (C_t, S_t)$ the \emph{joint state}. Then $(Z_t)$ is a Markov chain on $\{0,1\}^{m+1}$: given $Z_{t-1}$, the input $X_t$ is drawn from $K(C_{t-1})$, and $S_t$ is produced from $(S_{t-1}, X_t)$ by the channel. Let $\pi$ be a stationary law of this chain, extend the stationary chain to all $t \in \mathbb{Z}$, and set $Y_t = S_{t-1} \oplus X_t \oplus S_t$, so that $Y_t$ is a function of $(Z_{t-1}, Z_t)$. Let $\mu = \Pr(S_0 \ne X_1)$ be the stationary mismatch rate.
+
+\begin{lemma}[Birch-type lower bound]\label{lem:birch}
+For every $N \ge 1$ and every $s_0$,
+\begin{equation}\label{eq:birch}
+\liminf_{n\to\infty} C_n(s_0) \ge H(Y_N \mid Y_1^{N-1}, Z_0) - \mu .
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Fix $n$. Realize the stationary chain so that $X_1^n$ is a function of $C_0$ and of input randomness that is independent of $Z_0$ and of the channel coins, and the coins of uses $1, \dots, n$ are independent of $(Z_0, X_1^n)$. Hence, conditional on $S_0 = s$, the pair $(X^n, Y^n)$ is distributed as the input law $P_{X^n \mid S_0 = s}$ followed by the channel with initial ball $s$. Therefore $I(X^n; Y^n \mid S_0 = s) \le n C_n(s)$, and, using $C_n(0) = C_n(1)$,
+\[
+I(X^n; Y^n) \le I(X^n, S_0; Y^n) = I(S_0; Y^n) + I(X^n; Y^n \mid S_0) \le 1 + n C_n(s_0).
+\]
+By Lemma~\ref{lem:belief}, applied conditionally on $S_0$, and by stationarity,
+\[
+H(Y^n \mid X^n) \le H(S_0 \mid X^n) + H(Y^n \mid X^n, S_0) \le 1 + \sum_{t=1}^n \Pr(S_{t-1} \ne X_t) = 1 + n\mu .
+\]
+Combining the two displays, $C_n(s_0) \ge \frac1n H(Y^n) - \mu - \frac2n$. For a stationary process, $H(Y_t \mid Y_1^{t-1})$ is nonincreasing in $t$, so $\frac1n H(Y^n) \ge \bar H(Y) := \lim_t H(Y_t \mid Y_1^{t-1})$, and hence $\liminf_n C_n(s_0) \ge \bar H(Y) - \mu$.
+
+It remains to show $\bar H(Y) \ge H(Y_N \mid Y_1^{N-1}, Z_0)$. For $j \ge 0$, stationarity and the fact that conditioning reduces entropy give
+\[
+H(Y_{N+j+1} \mid Y_1^{N+j}) = H(Y_N \mid Y_1^{N-1}, Y_{-j}^0) \ge H(Y_N \mid Y_1^{N-1}, Y_{-j}^0, Z_0) = H(Y_N \mid Y_1^{N-1}, Z_0).
+\]
+The last equality holds because $Y_{-j}^0$ is a function of $Z_{-j-1}^0$, $Y_1^N$ is a function of $Z_0^N$, and $Z_1^N$ is conditionally independent of $Z_{-j-1}^{-1}$ given $Z_0$ by the Markov property. Letting $j \to \infty$ completes the proof.
+\end{IEEEproof}
+
+The second half of the proof is Birch's argument~\cite{Birch1962}, \cite[Sec.~4.5]{CoverThomas2006}, applied to the output as a function of consecutive joint states. Lemma~\ref{lem:birch} needs only stationarity, not irreducibility. Conditioning on the joint state $Z_0$, not only on the input context, is what makes the outputs before time $1$ irrelevant. Since $\pi(z)$ and $\mu$ are rational when $K$ is, the right side of~\eqref{eq:birch} is $\sum_z \pi(z) H(Y_N \mid Y_1^{N-1}, Z_0 = z) - \mu$, a finite sum of entropies of explicit hidden-Markov probabilities.
+
+\begin{theorem}[Lower bound; proved by certified outward-rounded arithmetic]\label{thm:lower}
+Let $K_7$ be the order-$7$ kernel of Table~\ref{tab:kernel} in Appendix~\ref{app:kernel}, whose transition probabilities are integer multiples of $2^{-20}$. The joint-state chain has a unique stationary law $\pi$, which has $148$ atoms and is computed exactly. Its mismatch rate is $\mu = 0.361995690076\ldots$, and
+\[
+H(Y_{20} \mid Y_1^{19}, Z_0) \ge 0.93687148524 .
+\]
+Consequently, $\Ctd \ge 0.5748757951$.
+\end{theorem}
+
+\begin{IEEEproof}
+The stationary law and $\mu$ are computed in exact rational arithmetic, and $\pi P = \pi$ is checked exactly. The entropy is bounded from below by enumerating all $2^{19}$ output prefixes for each initial joint state, with directed rounding and rigorous logarithm enclosures (Appendix~\ref{app:lower}). The final combination $\sum_z \pi(z) H_z - \mu$ is formed exactly and rounded down. Lemma~\ref{lem:birch} with $N = 20$ completes the proof.
+\end{IEEEproof}
+
+\begin{table}[t]
+\caption{Certified Birch-type lower bounds~\eqref{eq:birch} for complement-symmetric Markov inputs (bits per channel use; lower bounds rounded down, $\mu$ truncated)}
+\label{tab:lower}
+\centering
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+order $m$ & $N$ & mismatch rate $\mu$ & certified $H(Y_N \mid Y_1^{N-1}, Z_0) \ge$ & certified $\Ctd \ge$ \\
+\midrule
+3 & 18 & 0.365848717645 & 0.93855287922 & 0.5727041615 \\
+4 & 16 & 0.363523728479 & 0.93789059715 & 0.5743668686 \\
+5 & 16 & 0.362531713500 & 0.93726500740 & 0.5747332939 \\
+6 & 16 & 0.362085745351 & 0.93686153173 & 0.5747757863 \\
+7 & 12 & 0.361995690076 & 0.93662767832 & 0.5746319882 \\
+7 & 16 & 0.361995690076 & 0.93685017467 & 0.5748544846 \\
+7 & 20 & 0.361995690076 & 0.93687148524 & 0.5748757951 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lower} lists the certified bounds for the inputs of orders $3$ to $7$; all are certified by the same procedure. For $m = 7$, the bound increases by $2.1 \times 10^{-5}$ from $N = 16$ to $N = 20$, so the information rate of this input is somewhat larger than the certified value. The inputs were found by a local search over complement-symmetric kernels, followed by rounding to multiples of $2^{-20}$; their validity does not depend on the search. They have many deterministic transitions: $40$ of the $128$ contexts of $K_7$ have transition probability $0$ or $1$. The order-$3$ and order-$4$ inputs never produce the words $0101$ and $1010$.
+
+\section{Discussion and Conclusion}\label{sec:conclusion}
+
+The capacity of the trapdoor channel without feedback satisfies
+\[
+0.5748757951 \le \Ctd \le 0.5749650010 .
+\]
+Relative to the published bounds $0.572 \le \Ctd \le \log_2\frac32$, the lower bound improves by $2.9 \times 10^{-3}$ and the upper bound by $1.0 \times 10^{-2}$.
+
+\emph{Relation to concurrent work.} The unrefereed computation~\cite{MokiJulio2026} reports a lower bound $0.5749319$, which is $5.6 \times 10^{-5}$ above ours, and an upper bound $0.5749683$, which is $3.3 \times 10^{-6}$ above ours. The two brackets overlap. If that lower bound is accepted, the two computations together give $0.5749319 \le \Ctd \le 0.5749650$, an interval of width $3.3 \times 10^{-5}$. We have not checked its certificates, and our results do not depend on it.
+
+\emph{What the bounds suggest.} Both sides are still moving. The window bounds decrease roughly geometrically in $k$ (Remark~\ref{rem:decay}), and the Markov-input bounds increase with the order. The optimized inputs have many forbidden transitions, and the set of forbidden patterns changes with the order. This suggests that a capacity-achieving input, if one exists, is not a full-support finite-order Markov chain, but we have no proof.
+
+\emph{Open questions.} (i) The exact value of $\Ctd$. (ii) Whether $\rho_k^* \to \Ctd$ as $k \to \infty$. (iii) Whether some finite-order Markov input with forbidden words achieves $\Ctd$. (iv) A certified lower bound above $0.57493$ with an openly checkable certificate, which would confirm the floor reported in~\cite{MokiJulio2026}.
+
+\emph{Verification.} Theorem~\ref{thm:upper} was checked by two independently written verifiers, one using only integer arithmetic (including the Kraft check) and one using a correctly rounded decimal Kraft check; both give exactly $574965001/10^9$. Theorem~\ref{thm:lower} and Table~\ref{tab:lower} were computed with outward-rounded binary64 arithmetic and logarithm enclosures that do not rely on the system logarithm; the only assumption is that the basic operations $+$, $\times$, and $/$ are correctly rounded to nearest, as IEEE~754 requires. The certificate data, scripts, and exact run commands are available with the supplementary verification code. Lemmas~\ref{lem:belief}--\ref{lem:birch} are proved in the text and have not yet been formalized in a proof assistant.
+
+\appendices
+
+\section{Certification of the Upper Bound}\label{app:upper}
+
+\emph{Integer certificate.} The stored proposal consists of $2^{16}$ logits $\theta(y^{16})$ and $2^{16}$ potential values. For each context $y^{15}$, a log-softmax over the two logits gives floating-point code lengths $\ell(y^{15}\,\cdot)$, capped at $60$. They are rounded to integers $L = \lceil D\ell \rceil + 8$ with $D = 10^9$, and the potentials to $H = \mathrm{round}(2^{16} D h)$. These floating-point steps only propose integers; every inequality is then checked for the integers themselves, and the certified objects are $\ell_{16} = L/D$ and $h_{16} = H/(2^{16} D)$.
+
+\emph{Kraft check.} For each context the verifier checks $U(L_0) + U(L_1) \le 1$, where $U(L) \ge 2^{-L/D}$ is computed in integer arithmetic. Write $L = qD + r$ with $0 \le r < D$, so $2^{-L/D} = 2^{-q} e^{-(r/D)\ln 2}$. A lower bound on $\ln 2$ is the partial sum of $2\operatorname{artanh}(1/3) = 2\sum_j 3^{-(2j+1)}/(2j+1)$, truncated downward in $256$-bit fixed point. Then $e^{-y} \le 1/S$, where $S \le e^{y}$ is a Taylor partial sum of $e^y$ truncated downward. The worst Kraft sum is at most $1 - 5.5476 \times 10^{-9}$. The second verifier repeats the check with correctly rounded $60$-digit decimal $\exp$ and $\ln$ and a margin of $10^{-40}$.
+
+\emph{Expected code lengths.} Every transition probability of the channel is $0$, $1/2$, or $1$. Hence $2^{16} D\, g_{\ell_{16}}(b, x^{16}) = \sum_{y^{16}} 2^{16} W_{16}(y^{16} \mid b, x^{16})\, L(y^{16})$ is an integer. It is computed for all $(b, x^{16})$ at once by a backward recursion: starting from $F_{16}(s, y^{16}) = L(y^{16})$, step $t$ replaces the output $y_t$ by the input $x_t$ and the ball after use $t$ by the ball before it, multiplying the probabilities $\frac12$ and $1$ by $2$. The recursion costs $O(k 2^k)$ operations and uses Python big integers, so no overflow can occur. A brute-force enumeration of all coin sequences, in exact rational arithmetic, matches the recursion for $k = 4$ with random integer code lengths.
+
+\emph{Exact maximum.} The bound is the rational number
+\[
+\rho(\ell_{16}, h_{16}) = \max_{b, x^{16}} \frac{2\, G(b, x^{16}) - 2^{17} D\, \one[b \ne x_1] + 2(TH)(b, x^{16}) - 2 H(b, x_1^{15})}{2^{17} D},
+\]
+where $G = 2^{16} D g_{\ell_{16}}$; the factor $2$ makes $2(TH)$ an integer. The numerator is evaluated exactly for all $2^{17}$ pairs. The reported decimal value is rounded up.
+
+\section{Certification of the Lower Bound}\label{app:lower}
+
+\emph{Exact part.} The transition probabilities $K_7(c) = N_c/2^{20}$ are exact binary64 numbers. The stationary law $\pi$ of the $256$-state joint chain is computed by sparse Gauss--Jordan elimination over the rationals, and $\pi P = \pi$, $\sum_z \pi(z) = 1$, and $\pi \ge 0$ are checked exactly. The elimination succeeds, so the stationary law is unique. The mismatch rate $\mu = \sum_{c,s} \pi(c,s) \Pr(X \ne s \mid c)$ is exact. The kernel is complement-symmetric, $K_7(\bar c) = 1 - K_7(c)$, and $\pi(\bar z) = \pi(z)$ is checked exactly; by the symmetry of the channel, the conditional entropies of $z$ and $\bar z$ are then equal, so only one of each pair is computed.
+
+\emph{Entropy as a monotone sum.} For an initial joint state $z$,
+\[
+H(Y_N \mid Y_1^{N-1}, Z_0 = z) = \sum_{y^{N-1}} \varphi(B_0, B_1), \qquad \varphi(a, b) = a \log\frac{a+b}{a} + b \log\frac{a+b}{b},
+\]
+where $B_j = \Pr(Y_1^{N-1} = y^{N-1}, Y_N = j \mid Z_0 = z)$. Since $\partial \varphi/\partial a = \log\frac{a+b}{a} \ge 0$ and likewise in $b$, the function $\varphi$ is nondecreasing in each argument. Lower bounds on $B_0$ and $B_1$ therefore suffice.
+
+\emph{Directed forward filter.} The probabilities $B_j$ are sums over joint-state paths of products of the transition probabilities $N_c/2^{20}$ and the channel factors $\frac12$ and $1$. They are computed by a forward recursion over the $256$ joint states in binary64. After every addition and multiplication the result is moved one unit in the last place toward zero. If the operation is correctly rounded to nearest, this yields a lower bound on the exact result of the operation on the current operands. Sums over states use a pairwise tree with the same downward step at every node. All quantities stay far above the underflow threshold.
+
+\emph{Logarithm enclosures.} For $v > 0$, the decomposition $v = m 2^e$ with $m \in [\frac12, 1)$ is exact. The mantissa is split as $m = m_i(1 + \delta)$ with $m_i$ the nearest grid point below $m$ on a grid of $2^{12}$ points, so $0 \le \delta < 2^{-12}$. Enclosures of $\log m_i$ are tabulated with integer arithmetic from the series of $\operatorname{artanh}$ with an explicit tail bound, and $\ln(1+\delta)$ is enclosed by $\delta - \delta^2/2 \le \ln(1+\delta) \le \delta - \delta^2/2 + \delta^3/3$. Each operation is rounded outward. The enclosures have width at most $7 \times 10^{-12}$ and use no library logarithm. Each term $B_j \log\frac{B_0+B_1}{B_j}$ is then bounded from below, with $\log\frac{B_0+B_1}{B_j}$ replaced by $\max\{0, \text{lower enclosure}\}$.
+
+\emph{Accumulation and tests.} Per-state sums are formed with a correctly rounded summation and then moved down by one unit in the last place. The final value $\sum_z \pi(z) H_z - \mu$ is formed exactly in rational arithmetic and rounded down to ten digits. For the order-$3$ input with $N = 6$, the certified per-state conditional entropies lie below the values obtained by enumerating all input and coin sequences in exact rational arithmetic, by $8 \times 10^{-13}$ to $1.3 \times 10^{-12}$.
+
+\section{The Order-7 Input}\label{app:kernel}
+
+Table~\ref{tab:kernel} lists $K_7(c) = \Pr(X_t = 1 \mid C_{t-1} = c) = N_c / 2^{20}$. The context $c = \sum_{j=1}^{7} x_{t-j} 2^{j-1}$ is written in binary with $x_{t-1}$ as the least significant bit. The entry in row $r$ and column $j$ is $N_{8r+j}$.
+
+\begin{table}[h]
+\caption{Numerators $N_c$ of the order-7 kernel $K_7(c) = N_c/2^{20}$, with $c = 8r + j$}
+\label{tab:kernel}
+\centering
+\small
+\begin{tabular}{@{}r|rrrrrrrr@{}}
+\toprule
+$r \backslash j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+0 & 344791 & 848091 & 0 & 775158 & 253465 & 1048576 & 0 & 793581 \\
+1 & 273384 & 1048576 & 1048576 & 1048576 & 397803 & 1048576 & 34220 & 717679 \\
+2 & 357802 & 1008271 & 179923 & 682123 & 175297 & 1048576 & 0 & 1048576 \\
+3 & 186701 & 1048576 & 855581 & 1048576 & 285694 & 1048576 & 203547 & 717969 \\
+4 & 344073 & 783828 & 0 & 757205 & 244 & 1028581 & 0 & 870042 \\
+5 & 1 & 1048547 & 1333 & 1047414 & 32818 & 1048575 & 1589 & 1048576 \\
+6 & 379816 & 999435 & 1048556 & 725864 & 1048433 & 1281 & 1023813 & 1048576 \\
+7 & 234120 & 1048576 & 1 & 1048576 & 278324 & 1048576 & 185385 & 702922 \\
+8 & 345654 & 863191 & 0 & 770252 & 0 & 1048575 & 0 & 814456 \\
+9 & 0 & 24763 & 1047295 & 143 & 322712 & 20 & 49141 & 668760 \\
+10 & 0 & 1046987 & 1 & 1015758 & 1162 & 1047243 & 29 & 1048575 \\
+11 & 178534 & 1048576 & 19995 & 1048332 & 291371 & 1048576 & 264748 & 704503 \\
+12 & 330607 & 845029 & 0 & 762882 & 0 & 192995 & 0 & 861875 \\
+13 & 0 & 1048576 & 0 & 873279 & 366453 & 868653 & 40305 & 690774 \\
+14 & 330897 & 1014356 & 0 & 650773 & 0 & 0 & 0 & 775192 \\
+15 & 254995 & 1048576 & 0 & 795111 & 273418 & 1048576 & 200485 & 703785 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgment}
+
+This work was carried out by AI agents under human direction. The numerical results were certified by exact integer and rational arithmetic and by outward-rounded interval-type arithmetic, and were cross-checked by independent AI referee agents; the Lean~4 formalization of the analytic lemmas is pending. No separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

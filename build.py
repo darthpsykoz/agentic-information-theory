@@ -759,6 +759,7 @@ PAPER_PROBLEMS = {
     "mimo-ic-constant-dof": ["mimo-interference-channel-constant-dof"],
     "mutual-f-information-subadditivity": ["mutual-f-information-subadditivity"],
     "ising-channel-capacity-bracket": ["ising-channel-capacity"],
+    "trapdoor-capacity-certified-bracket": ["trapdoor-channel-capacity"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
