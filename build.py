@@ -257,6 +257,70 @@ def parse_frontmatter(path):
     return meta, body.strip()
 
 
+# ---------------------------------------------------------------- LaTeX cross-references in REVIEW.md
+
+_REF_CMD = r"\\(?:eq|auto|c|C)?ref\{[^}]*\}"
+_CITE_CMD = r"\\cite[tp]?\*?(?:\[[^\]]*\])?\{[^}]*\}"
+
+
+def load_paper_labels(paper_dir):
+    """Label/citation numbers of a compiled paper (paper/<slug>/labels.json, see scripts/paper_labels.py)."""
+    p = paper_dir / "labels.json"
+    if not p.is_file():
+        return {"labels": {}, "cites": {}}
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        fail(f"{p}: invalid JSON")
+    return {"labels": data.get("labels", {}), "cites": data.get("cites", {})}
+
+
+def resolve_latex_refs(body, labels, where=""):
+    """Replace \\ref/\\eqref/\\cite in Markdown with the paper's printed numbers.
+
+    MathJax would otherwise render each one as "???". Code spans are left alone. A key missing
+    from labels.json is shown as its bare label, never as "???", and reported on stderr.
+    """
+    labs, cites = labels.get("labels", {}), labels.get("cites", {})
+    missing = set()
+
+    def num(key):
+        if key in labs:
+            return labs[key]
+        missing.add(key)
+        return key
+
+    def ref(m):
+        cmd, key = re.match(r"\\(\w+)\{([^}]*)\}", m.group(0)).groups()
+        return f"({num(key)})" if cmd == "eqref" else num(key)
+
+    def cite(m):
+        note = re.search(r"\[([^\]]*)\]", m.group(0))
+        keys = [k.strip() for k in re.search(r"\{([^}]*)\}$", m.group(0)).group(1).split(",") if k.strip()]
+        nums = []
+        for k in keys:
+            if k not in cites:
+                missing.add(k)
+            nums.append(cites.get(k, k))
+        if note and note.group(1).strip():
+            return f"[{', '.join(nums)}, {note.group(1).replace('~', ' ')}]"
+        return ", ".join(f"[{n}]" for n in nums)
+
+    def resolve(text):
+        any_ref = rf"(?:{_REF_CMD}|{_CITE_CMD})"
+        text = re.sub(rf"~(?={any_ref})", "\u00a0", text)                 # Lemma~\ref -> no-break space
+        text = re.sub(rf"({_REF_CMD})--(?={_REF_CMD})", r"\1–", text)     # \ref{a}--\ref{b} -> en dash
+        text = re.sub(_CITE_CMD, cite, text)
+        return re.sub(_REF_CMD, ref, text)
+
+    parts = re.split(r"(```.*?```|`[^`\n]+`)", body, flags=re.S)         # keep code spans verbatim
+    out = "".join(p if i % 2 else resolve(p) for i, p in enumerate(parts))
+    if missing:
+        print(f"warning: {where}: unresolved LaTeX label(s) {sorted(missing)}; "
+              "run `python3 scripts/paper_labels.py` to refresh labels.json", file=sys.stderr)
+    return out
+
+
 # ---------------------------------------------------------------- markdown
 
 def _protect(body, store):
@@ -2110,7 +2174,7 @@ def build_papers(papers, problems_by_id):
                 + f'<a class="btn" href="{err_href}">Report an error</a>'
                 + '</div>',
                 cite_html(pp, open_=True),
-                f'<article class="prose">{md_to_html(pp["review_body"], repo_dir="paper/" + pp["slug"])}</article>',
+                f'<article class="prose">{md_to_html(resolve_latex_refs(pp["review_body"], load_paper_labels(PAPER_DIR / pp["slug"]), "paper/" + pp["slug"] + "/REVIEW.md"), repo_dir="paper/" + pp["slug"])}</article>',
             ]
             (SITE / "papers" / f'{pp["slug"]}-review.html').write_text(
                 page(

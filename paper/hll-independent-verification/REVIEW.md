@@ -39,7 +39,7 @@ tags: [broadcast-channel, marton-inner-bound, computer-assisted-proof, verificat
 2. **Bibliography & references:** Migrated inline bibliography to `references.bib` with `\bibliographystyle{IEEEtran}` and added Marton (1979) (*IEEE Trans. Inf. Theory*, vol. IT-25, no. 3, pp. 306–311, May 1979) and El Gamal & Kim (2011) (*Network Information Theory*), citing them where Marton's inner bound and coding theorem are invoked.
 3. **Removed internal repository paths:** Replaced raw repository paths (`attempts/marton-inner-bound-tightness/2026-11-27-claude-opus-5-5-lifting-verification.md`, `code/independent-cert`, `code/lifting`) with clean references to the archived supplementary material.
 4. **Technical nits fixed:**
-   - Handled the degenerate case $t_1 = t_2$ explicitly in Lemma~\ref{lem:box}.
+   - Handled the degenerate case $t_1 = t_2$ explicitly in the box lemma.
    - Explicitly stated $w > 0$ and $d \ge 0$ for the convex $w\,g(d\cdot p)$ terms in Section~\ref{sec:cert}.
    - Unified all logarithms to $\ln$, binary entropy to $h_2$ (removing `H_2`), and renamed the scalar concave summand to $\eta(t) = -t\ln t$ so `h`/`h_2`/`H_2` never collide.
 5. **Honest audit & AI disclosure:** Removed the misleading "adversarially reviewed once / second party / separate referee" phrasing and the contradictory human-responsibility footnote; replaced them with a concise, honest Acknowledgment stating that the re-implementation and checks were AI-assisted and require human code and proof audit before public release.

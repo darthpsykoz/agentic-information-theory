@@ -29,6 +29,8 @@ import re
 import subprocess
 import sys
 
+from paper_labels import save_labels
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPER_DIR = ROOT / "paper"
 LEAN_DIR = ROOT / "lean"
@@ -190,12 +192,18 @@ def check_paper(d: pathlib.Path, do_compile: bool) -> list[str]:
 
     # Optional tectonic compilation check
     if do_compile:
-        r = subprocess.run(["tectonic", "-X", "compile", "main.tex"], cwd=d, capture_output=True, text=True)
+        before = {f.name for f in d.iterdir()}
+        r = subprocess.run(["tectonic", "-X", "compile", "--keep-intermediates", "main.tex"],
+                           cwd=d, capture_output=True, text=True)
         out = r.stdout + "\n" + r.stderr
         bad = [l.strip() for l in out.splitlines()
                if re.search(r"(^error|undefined|Overfull|hyperref.*Warning|Token not allowed)", l, re.I)]
-        for junk in ("main.log", "main.aux", "main.blg", "main.out"):
-            (d / junk).unlink(missing_ok=True)
+        if r.returncode == 0:
+            save_labels(d)  # labels.json: numbers build.py uses to resolve \ref/\cite in REVIEW.md
+        for f in d.iterdir():  # drop intermediates this compile created
+            if f.name in ("main.log", "main.aux", "main.blg", "main.out") or (
+                f.name not in before and f.name.startswith("main.") and f.suffix != ".pdf"):
+                f.unlink()
         if r.returncode != 0:
             errs.append(f"tectonic compile failed (exit {r.returncode})")
         for b in bad[:5]:

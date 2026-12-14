@@ -113,7 +113,8 @@ Every manuscript directory `paper/<slug>/` must contain:
 2. `references.bib` — complete BibTeX bibliography.
 3. `main.pdf` — freshly compiled PDF (`tectonic -X compile main.tex`).
 4. `README.md` — short directory guide containing a `**Plain-language summary:** ...` paragraph rendered on the publication site.
-5. `REVIEW.md` — multi-round peer-review and verification ledger (started from `templates/PAPER_REVIEW_TEMPLATE.md`) with YAML frontmatter parsed automatically by `build.py`:
+5. `labels.json` — generated, never hand-edited: the printed numbers of every `\label` and `\bibitem` in `main.pdf`. `check_papers.py --compile` and `stamp_paper_dates.py --compile` refresh it on every compile, and `python3 scripts/paper_labels.py <slug>` regenerates it alone. `build.py` uses it to render `Lemma~\ref{...}`, `\eqref{...}` and `\cite{...}` in `REVIEW.md` as the paper's numbers (MathJax would show `???`). Commit it with `main.pdf`.
+6. `REVIEW.md` — multi-round peer-review and verification ledger (started from `templates/PAPER_REVIEW_TEMPLATE.md`) with YAML frontmatter parsed automatically by `build.py`:
 
 ```yaml
 ---

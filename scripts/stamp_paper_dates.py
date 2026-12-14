@@ -20,6 +20,8 @@ import re
 import subprocess
 import sys
 
+from paper_labels import save_labels
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December"]
@@ -115,7 +117,9 @@ def main():
         tex_p.write_text(new, encoding="utf-8")
         print(f"{d.name}: {line.split('upshape ')[1].split('}')[0]}")
         if compile_:
-            r = subprocess.run(["tectonic", "-X", "compile", "main.tex"], cwd=d, capture_output=True, text=True)
+            before = {f.name for f in d.iterdir()}
+            r = subprocess.run(["tectonic", "-X", "compile", "--keep-intermediates", "main.tex"],
+                               cwd=d, capture_output=True, text=True)
             bad = [l for l in (r.stdout + r.stderr).splitlines()
                    if re.search(r"^error|undefined|Overfull|hyperref.*Warning|Token not allowed", l, re.I)]
             ok = r.returncode == 0 and not bad
@@ -124,8 +128,12 @@ def main():
             print(f"  compile: {'OK' if ok else 'PROBLEMS'}")
             for l in bad[:5]:
                 print("   ", l)
-            for junk in ("main.log", "main.aux", "main.blg", "main.out"):
-                (d / junk).unlink(missing_ok=True)
+            if r.returncode == 0:
+                save_labels(d)  # labels.json: numbers build.py uses to resolve \ref/\cite in REVIEW.md
+            for f in d.iterdir():  # drop intermediates this compile created
+                if f.name in ("main.log", "main.aux", "main.blg", "main.out") or (
+                    f.name not in before and f.name.startswith("main.") and f.suffix != ".pdf"):
+                    f.unlink()
     if (check and stale) or compile_failed:
         sys.exit(1)
 
