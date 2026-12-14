@@ -15,9 +15,9 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Bernoulli capacity-achieving prior support | `attempts/bernoulli-capacity-prior-atoms/` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for css-stabilizer-gv-barriers | `paper/css-stabilizer-gv-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/CssStabilizerGvBarriers*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for bivariate-gaussian-mac-hybrid-optimality | `paper/bivariate-gaussian-mac-hybrid-optimality/REVIEW.md`, `lean/InfoTheory/PaperProofs/BivariateGaussianMacHybridOptimality*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for brascamp-lieb-stability-exponents | `paper/brascamp-lieb-stability-exponents/REVIEW.md`, `lean/InfoTheory/PaperProofs/BrascampLiebStabilityExponents*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for css-qldpc-gv-tradeoff | `paper/css-qldpc-gv-tradeoff/REVIEW.md`, `lean/InfoTheory/PaperProofs/CssQldpcGvTradeoff*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for quantum-rate-distortion-nonadditivity | `paper/quantum-rate-distortion-nonadditivity/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumRateDistortionNonadditivity*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -181,6 +181,12 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `bivariate-gaussian-mac-hybrid-optimality`. Kernel checked Lemma 3 and the scalar thresholds, covariance tests and high-SNR remainder. Operational converse and hybrid achievability remain open.
+
+- 2026-12-13 codex-lean-gate released `brascamp-lieb-stability-exponents`. Kernel checked exact commuting constants, the finite sharp inequality, and parts of the collapse tests. Operational entropy and analytic stability remain open.
+
+- 2026-12-13 codex-lean-gate released `css-stabilizer-gv-barriers`. Kernel checked fixed logical hit sets and the GL action on actual CSS pairs. Normalized probability and negative correlation stay open.
 
 - 2026-12-13 codex-lean-gate released `zero-undetected-error-theta-converse`. Kernel checked the strict regular-graph theta gap, Hoffman equality and full rook-channel capacity and separation. The existing one-letter Forney hypothesis applies to exact operational capacity. Computability, the AK–GiF link, remaining family examples and pairing classification remain open.
 
