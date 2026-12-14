@@ -13,6 +13,7 @@ import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.DistanceDual
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.JordanEnvelope
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerrePoisson
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.LaguerreVariance
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.CosineGap
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRadius
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.SignedRiesz
@@ -1280,7 +1281,9 @@ run_cmd do
       ``exists_signedRiesz_zeroAtInfty, ``entropyApproximationConstant_eq_signed_sup,
       ``entropyUniformApproximationConstant_eq_signed_sup,
       ``ordinaryLaguerre_integrable_poisson, ``ordinaryLaguerre_poisson_eq_series,
-      ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp] do
+      ``laguerrePoisson_unbiased, ``ordinaryLaguerre_abs_le_exp,
+      ``laguerreEntropyEstimator_split, ``laguerreAffineEstimator_poisson,
+      ``laguerreEntropyEstimator_normalized_variance] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
