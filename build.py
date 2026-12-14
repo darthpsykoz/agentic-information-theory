@@ -808,6 +808,8 @@ PAPER_PROBLEMS = {
     "sparse-pca-herglotz-query-bounds": ["sparse-pca-computational-gap"],
     "sphere-packing-reverse-comparison": ["sphere-packing-density-exponent"],
     "qubit-holevo-stability": ["holevo-additivity-qubit-channels"],
+    "conditional-epi-weak-signal-threshold": ["conditional-entropy-power-conjecture"],
+    "sum-difference-entropy-extremals": ["sum-difference-entropy-ratio"],
 }
 
 _TEX_ACCENTS = {

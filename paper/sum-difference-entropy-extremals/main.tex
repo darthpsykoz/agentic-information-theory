@@ -1,0 +1,630 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Affine-Slice Equivalences, Certified Extremals, and Concentrated-Atom Phase Diagrams for Sum--Difference Entropy Ratios},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Additive combinatorics, entropy inequalities, Jensen--Shannon divergence, Pinsker's inequality, quasi-Sidon sets, Ruzsa triangle inequality, sumset theory}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title{Affine-Slice Equivalences, Certified Extremals, and Concentrated-Atom Phase Diagrams for Sum--Difference Entropy Ratios}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; numerical witness bounds and rational endpoint
+inequalities are certified by exact integer and rational interval arithmetic, while formal Lean~4
+verification of the analytic proofs is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sum-difference-entropy-extremals.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Affine-Slice Equivalences and Concentrated-Atom Phase Diagrams}{Affine-Slice Equivalences and Concentrated-Atom Phase Diagrams}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+For independent and identically distributed discrete random variables $X,Y$ taking values in an abelian group, the ratio $\rho(P)=(H(X+Y)-H(X))/(H(X-Y)-H(X))$ of sum and difference entropy increments lies universally in $[1/2,2]$, while its sharp integer extrema $c_{\max}$ and $c_{\min}$ remain unknown. We establish four structural and quantitative results on this problem. First, using random affine hyperplanes on exact type classes, we prove an exact combinatorial equivalence equating $1+c_{\min}$ and $1+c_{\max}^{-1}$ to the optimal typical opposite-sumset exponents of quasi-Sidon integer sets, together with a coupling-maximum formula for full opposite sumsets. Pairing this equivalence with 50-bit outward-rounded integer certificates yields $c_{\max}>1.053568631$, $c_{\min}<0.711652111$, and $N$-element integer sets having $(1-o(1))N^2$ distinct differences and at most $N^{1.712196}$ sums, tightening the best prior sumset exponent $1.7354+\epsilon$. Second, we prove an exact mixture-increment identity demonstrating why the sharp cardinality constructions achieving exponents $2$ and $1/2$ fail to transfer to Shannon entropy. Third, for the concentrated-atom class of laws with largest atom $1-q$ on arbitrary discrete abelian groups, we determine the exact upper envelope $(1-qK)^{-1}$ (where $K=1-1/c_{\max}$) over the entire interval $0<q\le 0.087$ via a symmetrized convolution identity, a sharp conditional Pinsker inequality, and a single-endpoint exact rational certificate. Fourth, we derive a uniform all-orders expansion in $1/\log(1/q)$ with $O(q)$ error and establish the exact third-order lower envelope, proving that two-point laws are strictly suboptimal for all small $q>0$ and are beaten at leading order by a Poisson-matched three-point law.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Additive combinatorics, entropy inequalities, Jensen--Shannon divergence, Pinsker's inequality, quasi-Sidon sets, Ruzsa triangle inequality, sumset theory.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} additive combinatorics, the classical sum--difference inequalities of Ruzsa~\cite{Ruzsa92} relate the doubling constant $\sigma(A)=|A+A|/|A|$ and the difference constant $\delta(A)=|A-A|/|A|$ of any finite nonempty subset $A$ of an abelian group via
+\begin{equation}\label{eq:ruzsa-set}
+\sigma(A)^{1/2} \le \delta(A) \le \sigma(A)^2.
+\end{equation}
+Building on Ruzsa's entropic dictionary~\cite{Ruzsa09} and Tao's sumset theory for Shannon entropy~\cite{Tao10}, Lapidoth and Pete~\cite{LapidothPete08} showed that for independent and identically distributed (i.i.d.) integer-valued random variables $X,Y$, the additive gap $H(X+Y)-H(X-Y)$ can be arbitrarily large in either sign, mirroring more-sum-than-difference (MSTD) sets. By contrast, Madiman and Kontoyiannis~\cite{MadimanKontoyiannis10,MadimanKontoyiannis18} proved via the entropic Ruzsa triangle inequality that the entropy increments
+\[
+\Delta_+(P) := H(X+Y)-H(X), \qquad \Delta_-(P) := H(X-Y)-H(X)
+\]
+are multiplicatively comparable on every discrete abelian group $G$: whenever $\Delta_-(P)>0$, the sum--difference entropy-increment ratio $\rho(P):=\Delta_+(P)/\Delta_-(P)$ satisfies
+\begin{equation}\label{eq:mk-bounds}
+\frac{1}{2} \le \rho(P) \le 2.
+\end{equation}
+Makkuva and Wu~\cite[Prop.~1]{MakkuvaWu18} proved that the unrestricted extrema
+\[
+c_{\max} := \sup_{P}\rho(P), \qquad c_{\min} := \inf_{P}\rho(P)
+\]
+over nonconstant finite-entropy integer laws $P$ coincide with the corresponding Shannon-entropy extrema on $\Z^d$ and the differential-entropy extrema on $\R^d$ for every dimension $d\ge 1$, and noted that whether $c_{\max}=2$ or $c_{\min}=1/2$ remains open. Subsequent studies investigated sum--difference entropy inequalities on cyclic groups~\cite{AbbeLiMadiman17} (showing $\rho(P)\le 1$ universally on $\Z/3\Z$, with violations on larger cyclic groups) and entropic additive energy and large doubling~\cite{LiGavalakisKontoyiannis26}.
+
+On the combinatorial side, both exponents in~\eqref{eq:ruzsa-set} are now known to be sharp. Hennecart, Robert, and Yudin~\cite{HennecartRobertYudin99} proved that the upper exponent $2$ in $\delta(A)\le\sigma(A)^2$ is sharp via a simplex construction, and Cutler, Pebody, and Sarkar~\cite[Thm.~6, Cor.~7]{CutlerPebodySarkar24} recently used fractional dilate sizes to construct sets with $|A-A|\ge |A|^{2-\epsilon}$ and $|A+A|\le |A|^{1.7354+\epsilon}$. In the reverse direction, Lin and Li~\cite{LinLi26} settled the decades-old question on the lower exponent by constructing integer sets with $\log\sigma(A)/\log\delta(A)\to 2$, and Bloom~\cite{Bloom26} unified both sharpness proofs via product-union sets of the form $A=(G\times\{0\})\cup(B\times S)$.
+
+\subsection{Positioning and Main Contributions}
+
+The gap between the newly settled set-theoretic exponents~\cite{HennecartRobertYudin99,LinLi26,Bloom26} and the still-open entropic constants $c_{\min},c_{\max}$ motivates four concrete questions: (i)~what combinatorial object is \emph{actually} equivalent to $c_{\max}$ and $c_{\min}$; (ii)~why do the sharp set constructions of~\cite{LinLi26,Bloom26} fail to push $\rho(P)$ toward $2$ or $1/2$; (iii)~how sharp can explicit integer witnesses and their induced quasi-Sidon sumsets be made; and (iv)~what is the exact behavior of $\rho(P)$ in the concentrated-atom regime $\cP_q=\{P:\max_x P(x)=1-q\}$? Table~\ref{tab:prior-art} summarizes how our results advance the strongest prior benchmarks.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison With Prior Art on Sum--Difference Ratios and Quasi-Sidon Sumsets}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}%
+  >{\raggedright\arraybackslash}p{0.19\linewidth}%
+  >{\raggedright\arraybackslash}p{0.24\linewidth}%
+  >{\raggedright\arraybackslash}p{0.22\linewidth}%
+  >{\raggedright\arraybackslash}p{0.29\linewidth}@{}}
+\toprule
+Regime / Object & Strongest prior result & Technical barrier overcome & New result in this note \\
+\midrule
+Entropic ratio $\rho(P)$ on $\Z^d,\R^d$ & $\frac{1}{2}\le c_{\min}\le c_{\max}\le 2$~\cite{MadimanKontoyiannis18,MakkuvaWu18} (no sharp combinatorial dual) & Exact combinatorial equivalence lacked pair-recovery thinning & Affine-slice identity (Thm.~\ref{thm:affine-slice}); certified $c_{\max}>1.053568631$, $c_{\min}<0.711652111$ (Cor.~\ref{cor:certified-extremals}) \\
+\addlinespace[3pt]
+Quasi-Sidon $|A+A|$ vs.\ $|A-A|$ & $|A-A|\ge N^{2-\epsilon}$, $|A+A|\le N^{1.7354+\epsilon}$ (Cutler--Pebody--Sarkar~\cite{CutlerPebodySarkar24}) & Fractional thinning did not couple input and sum thinning & $|A-A|=(1-o(1))N^2$, $|A+A|\le N^{1.712196}$, $A\subset[0,N^{2+o(1)}]$ (Thm.~\ref{thm:affine-slice}, Cor.~\ref{cor:certified-extremals}) \\
+\addlinespace[3pt]
+Set-to-entropy transfer & Sharp set exponents $2,\frac{1}{2}$~\cite{LinLi26,Bloom26} via $A=(G\times\{0\})\cup(B\times S)$ & Cardinality acts as max; entropy acts as average & Exact mixture identity: $\rho(X)$ trapped in mediant of $1,\rho(V),\rho(T)$ (Prop.~\ref{prop:linli-obstruction}) \\
+\addlinespace[3pt]
+Concentrated-atom upper envelope ($\max P=1-q$) & Universal $\rho(P)\le 2$~\cite{MadimanKontoyiannis18} (no $q$-dependent envelope) & Naive $h(q^2)=O(q^2\log\frac{1}{q})$ swamps order-$q$ gap & Exact $\sup_{\cP_q}\rho=(1-qK)^{-1}$ on $0<q\le 0.087$, strict for every $P\in\cP_q$ (Thm.~\ref{thm:upper-envelope}) \\
+\addlinespace[3pt]
+Concentrated-atom lower envelope ($q\downarrow 0$, $L=\log\frac{1}{q}$) & Universal $\rho(P)\ge 1/2$~\cite{MadimanKontoyiannis18} (no small-$q$ asymptotic) & Subleading $O(1/L^2)$ vs.\ $O(q)$ $N{=}1$/$N{=}2$ collision trade-off & All-orders $1/L$ formula to $O(q)$ and exact $\inf_{\cP_q}\rho=\rho(P_2)-\frac{\log 2+o(1)}{L}q$ (Thm.~\ref{thm:lower-envelope}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our four main contributions are as follows:
+\begin{enumerate}
+\item \emph{Affine-slice equivalence and record quasi-Sidon sumsets (Theorem~\ref{thm:affine-slice} and Corollary~\ref{cor:certified-extremals}):} By slicing exact type classes with a single random affine hyperplane over $\F_q$---exploiting spherical affine independence to eliminate competing representations while simultaneously thinning opposite labels---we show that $1+c_{\min}$ and $1+c_{\max}^{-1}$ equal the exact optimal typical opposite-sumset exponents of quasi-Sidon integer sets, while the optimal full opposite-sumset exponent is governed by the maximum over all self-couplings $\Pi(P,P)$. Combining this equivalence with 50-bit exact-integer outward-rounded certificates yields $c_{\max}>1.053568631$, $c_{\min}<0.711652111$, and $N$-element integer sets in $[0,N^{2+o(1)}]$ with uniform almost-unique differences ($|A-A|=(1-o(1))N^2$) and full sumset $|A+A|\le N^{1.712196}$, strictly beating the $1.7354+\epsilon$ benchmark of Cutler, Pebody, and Sarkar~\cite[Thm.~6, Cor.~7]{CutlerPebodySarkar24}.
+\item \emph{Structural obstruction to transferring set-theoretic sharpness (Proposition~\ref{prop:linli-obstruction}):} For the natural entropic analogue of the Lin--Li / Bloom construction~\cite{LinLi26,Bloom26}, we prove an exact increment identity showing that cross-component terms enter $\Delta_+$ and $\Delta_-$ identically, trapping $\rho(X)$ (up to $O(h(\lambda))$) inside the mediant range of $1$ and the base-block ratios ($\approx 1.0451$ and $\approx 0.8691$). Thus cardinality sharpness cannot transfer via unbalanced component mixtures.
+\item \emph{Exact concentrated-atom upper envelope on $0<q\le 0.087$ (Theorem~\ref{thm:upper-envelope}):} Naive tail-count conditioning leaves a mixing error $h(q^2)=O(q^2\log(1/q))$ that survives division by $\Delta_-(P)\sim q\log(1/q)$ at the very order-$q$ scale of the upper envelope. Using the exact convolution identity $\bar{S}_P-D_P=\frac{1}{2}(P-P^-)^{*2}$, a sharp conditional Pinsker bound $J(S_P)\ge \frac{2(1-2q)^2}{q(2-q)}t^2$, exact opposite monotonicity, and a single-endpoint rational certificate at $q_0=87/1000$, we prove $\sup_{P\in\cP_q(\Z^d)}\rho(P)=(1-qK)^{-1}$ (strict for every individual law) for all $0<q\le 0.087$, where $K=1-1/c_{\max}$, along with the matching lower bound for all $q\in(0,1)$ and a general criterion on arbitrary discrete abelian groups.
+\item \emph{All-orders $1/L$ expansion and exact third-order lower envelope (Theorem~\ref{thm:lower-envelope}):} Uniformly over $q\in(0,1/4]$ and arbitrary discrete abelian groups, we expand $1-\rho(P)$ to all powers of $1/L$ (where $L=\log(1/q)$) up to an exponentially small $O(q)$ error. Resolving the third-order competition between $N{=}1$/$N{=}2$ sum collisions and tail entropy on $\Z$, we prove $\inf_{P\in\cP_q}\rho(P)=\rho(P_2)-\frac{\log 2+o(1)}{L}q$: two-point laws $P_2=(1-q)\delta_0+q\delta_1$ are strictly suboptimal for all sufficiently small $q>0$, and the Poisson-matched three-point law $P_3=(1-q)\delta_0+q(1-q/2)\delta_1+\frac{q^2}{2}\delta_2$ attains the exact leading improvement.
+\end{enumerate}
+
+The unrestricted constants $c_{\max}\in(1.053568631,2]$ and $c_{\min}\in[1/2,0.711652111)$ remain open, as does the critical mass threshold $q_{\mathrm{crit}}\in[0.087,1)$ at which the upper envelope $(1-qK)^{-1}$ breaks down.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} sets up notation and proves the exact tail-count decomposition (Lemma~\ref{lem:tail-decomp}). Section~\ref{sec:affine} establishes the affine-slice equivalence (Theorem~\ref{thm:affine-slice}) and certified quasi-Sidon bounds (Corollary~\ref{cor:certified-extremals}). Section~\ref{sec:linli} proves the Lin--Li mixture-transfer obstruction (Proposition~\ref{prop:linli-obstruction}). Section~\ref{sec:concentrated} develops the concentrated-atom phase diagram (Theorems~\ref{thm:upper-envelope} and~\ref{thm:lower-envelope}). Section~\ref{sec:numeric} summarizes the certified arithmetic checks and open questions, and Appendix~\ref{app:certificates} records the exact witness weights and interval arithmetic formulas.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout this paper, $G$ denotes a discrete abelian group (with primary focus on $G=\Z$), and $\log$ denotes the natural logarithm; binary logarithms $\log_2$ are written explicitly when reporting bit-valued interval certificates. For a probability mass function $P$ on $G$ with finite Shannon entropy $H(P):=-\sum_{x\in G} P(x)\log P(x)<\infty$, let $X,Y\sim P$ be independent. Define the reflection $P^-(x):=P(-x)$, the symmetrization $\bar{P}:=\frac{1}{2}(P+P^-)$, the convolutions $S_P:=P*P$ (the law of $X+Y$) and $D_P:=P*P^-$ (the law of $X-Y$), and the binary entropy $h(u):=-u\log u-(1-u)\log(1-u)$ for $u\in[0,1]$ (with $0\log 0:=0$). Write
+\[
+J(P) := H(\bar{P}) - H(P) = \frac{1}{2}D(P\|\bar{P}) + \frac{1}{2}D(P^-\|\bar{P}) \in [0,\log 2]
+\]
+for the Jensen--Shannon divergence between $P$ and $P^-$, where $D(\cdot\|\cdot)$ is the Kullback--Leibler divergence in nats, and $\TV(U,V):=\frac{1}{2}\sum_{x\in G}|U(x)-V(x)|$ for the total variation distance.
+
+The sum and difference entropy increments $\Delta_+(P):=H(S_P)-H(P)$ and $\Delta_-(P):=H(D_P)-H(P)$ are always finite and nonnegative, with $0\le\Delta_\pm(P)\le H(P)$~\cite{CoverThomas06}. By strict concavity of Shannon entropy, $\Delta_+(P)=0$ (equivalently, $\Delta_-(P)=0$) holds if and only if all translates $P(\cdot-y)$ for $y\in\supp(P)$ coincide, which occurs if and only if $P$ is uniform on a coset of a finite subgroup of $G$. On torsion-free groups such as $\Z^d$, every nonconstant finite-entropy law satisfies $\Delta_\pm(P)>0$. On any discrete abelian group $G$, define the ratio $\rho(P):=\Delta_+(P)/\Delta_-(P)$ whenever $\Delta_-(P)>0$, and let
+\[
+c_{\max}(G):=\sup_{P}\rho(P), \qquad c_{\min}(G):=\inf_{P}\rho(P), \qquad K(G):=1-\frac{1}{c_{\max}(G)},
+\]
+taking the extrema over all finite-entropy laws $P$ on $G$ with $\Delta_-(P)>0$. We abbreviate $c_{\max}:=c_{\max}(\Z)$, $c_{\min}:=c_{\min}(\Z)$, and $K:=K(\Z)$. On every nontrivial discrete abelian group $G$, there exists a symmetric law $P=P^-$ with $\Delta_-(P)>0$ (for instance, $P=(1-q)\delta_0+\frac{q}{2}(\delta_g+\delta_{-g})$ for $g\neq 0$ and $q\in(0,1/2)$), which satisfies $\rho(P)=1$; combining with~\eqref{eq:mk-bounds} yields
+\[
+\frac{1}{2} \le c_{\min}(G) \le 1 \le c_{\max}(G) \le 2, \qquad 0 \le K(G) \le \frac{1}{2}.
+\]
+
+For $q\in(0,1)$, let $\cP_q(G)$ denote the class of finite-entropy laws $P$ on $G$ whose maximum atom mass $\max_{x\in G} P(x)$ equals $1-q$, and write $\cP_q:=\cP_q(\Z)$. When $q\in(0,1/2)$, every $P\in\cP_q(G)$ has a unique mode of mass $1-q>1/2$ (hence is never uniform on a coset of a finite subgroup, so $\Delta_\pm(P)>0$ automatically). Because $\Delta_\pm$ are translation invariant, translating the mode to $0$ gives the canonical representation $P=(1-q)\delta_0+qR$ with $0\notin\supp(R)$ and $H(R)<\infty$. The following exact identity is our foundation for Section~\ref{sec:concentrated}.
+
+\begin{lemma}[Exact Tail-Count Decomposition]\label{lem:tail-decomp}
+Let $G$ be a discrete abelian group, let $q\in(0,1)$, and let $P=(1-q)\delta_0+qR$ where $R$ is a finite-entropy law on $G\setminus\{0\}$. For independent $X,Y\sim P$, let $N:=\ind_{\{X\neq 0\}}+\ind_{\{Y\neq 0\}}\in\{0,1,2\}$ and $E:=\ind_{\{N=2\}}$. Define
+\begin{equation}\label{eq:Fq-def}
+F(q) := (1-q^2)\,h\!\left(\frac{2q}{1+q}\right) - h(q).
+\end{equation}
+Then
+\begin{align}
+\Delta_-(P) &= q(1-q)H(R) + q^2\Delta_-(R) + 2q(1-q)J(R) + F(q) + e_-, \label{eq:decomp-D} \\
+H(D_P) - H(S_P) &= 2q(1-q)J(R) + q^2\big(\Delta_-(R)-\Delta_+(R)\big) + e_- - e_+, \label{eq:decomp-diff}
+\end{align}
+where $e_+:=I(E;X+Y)$ and $e_-:=I(E;X-Y)$ satisfy $0\le e_\pm\le h(q^2)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $0\notin\supp(R)$, we have $H(P)=h(q)+qH(R)$. The variable $N$ takes values $0,1,2$ with probabilities $a=(1-q)^2$, $b=2q(1-q)$, and $c=q^2$. Conditioned on $N=0$, both $X+Y$ and $X-Y$ equal $0$; conditioned on $N=1$, $X+Y\sim R$ whereas $X-Y\sim\bar{R}$ (each sign occurring with conditional probability $1/2$); conditioned on $N=2$, $X+Y\sim R*R$ and $X-Y\sim R*R^-$. Thus
+\begin{align*}
+H(X+Y\mid N) &= bH(R) + c\big(H(R)+\Delta_+(R)\big), \\
+H(X-Y\mid N) &= b\big(H(R)+J(R)\big) + c\big(H(R)+\Delta_-(R)\big).
+\end{align*}
+By the chain rule, $I(N;X\pm Y)=I(E;X\pm Y)+I(N;X\pm Y\mid E)$. Given $E=1$, $N=2$ is deterministic, so $I(N;X\pm Y\mid E=1)=0$. Given $E=0$, $N\in\{0,1\}$ and $0\notin\supp(R)$ imply $X\pm Y=0\iff N=0$; hence $N$ is a deterministic function of $X\pm Y$ given $E=0$, giving
+\[
+I(N;X\pm Y\mid E) = (1-c)H(N\mid E=0) = (1-q^2)\,h\!\left(\frac{b}{1-c}\right) = (1-q^2)\,h\!\left(\frac{2q}{1+q}\right).
+\]
+Writing $e_\pm:=I(E;X\pm Y)\in[0,H(E)]=[0,h(q^2)]$, substituting $H(X\pm Y)=H(X\pm Y\mid N)+I(N;X\pm Y)$, and noting $b+c-q=q(1-q)$ yield~\eqref{eq:decomp-D} and~\eqref{eq:decomp-diff}.
+\end{IEEEproof}
+
+\section{Affine-Slice Combinatorial Equivalence and Quasi-Sidon Sumsets}\label{sec:affine}
+
+To relate the entropic constants $c_{\max}$ and $c_{\min}$ to finite integer sets, we consider sequences of sets whose pairs are almost always recoverable from one signed combination. Fix a sign $s\in\{+1,-1\}$. Call a sequence $(A_k)_{k\ge 1}$ of finite subsets of $\Z$ with $N_k:=|A_k|\to\infty$ \emph{$s$-quasi-Sidon} if there exists a sequence $\varepsilon_k\to 0$ such that for every $x\in A_k$, at least $(1-\varepsilon_k)N_k$ elements $y\in A_k$ satisfy the uniqueness condition that $(x,y)$ is the only ordered pair in $A_k^2$ with sum/difference $x+sy$ (up to swapping $(x,y)\leftrightarrow(y,x)$ when $s=+1$). For any finite nonconstant integer distribution $P$, define the maximal self-coupled opposite increment
+\[
+f_{-s}(P) := \max_{\pi\in\Pi(P,P)} H_\pi(X-sY) - H(P),
+\]
+where $\Pi(P,P)$ is the set of all couplings of $P$ with itself.
+
+\begin{theorem}[Affine-Slice Combinatorial Equivalence]\label{thm:affine-slice}
+Fix $s\in\{+1,-1\}$.
+\begin{enumerate}
+\item[(a)] Taking the infimum over all $s$-quasi-Sidon sequences $(A_k)$ and subsets $B_k\subseteq A_k-sA_k$ such that for every $x\in A_k$, all but $o(N_k)$ elements $y\in A_k$ (uniformly in $x$) satisfy $x-sy\in B_k$,
+\begin{equation}\label{eq:slice-typical}
+\inf_{(A_k,B_k)} \liminf_{k\to\infty} \frac{\log|B_k|}{\log|A_k|}
+= 1 + \inf_P \frac{\Delta_{-s}(P)}{\Delta_s(P)}
+= \begin{cases}
+1 + c_{\min}, & s=-1, \\
+1 + c_{\max}^{-1}, & s=+1.
+\end{cases}
+\end{equation}
+\item[(b)] Taking the infimum over all $s$-quasi-Sidon sequences $(A_k)$,
+\begin{equation}\label{eq:slice-full}
+\inf_{(A_k)} \liminf_{k\to\infty} \frac{\log|A_k-sA_k|}{\log|A_k|}
+= 1 + \inf_P \frac{f_{-s}(P)}{\Delta_s(P)},
+\end{equation}
+where the infimum on the right ranges over all finite nonconstant integer laws $P$.
+\end{enumerate}
+Moreover, both infima in~\eqref{eq:slice-typical} and~\eqref{eq:slice-full} are unchanged if one additionally requires $A_k\subset[0,N_k^{2+o(1)}]$ and that all exceptional partner fractions are $o(1/\log N_k)$.
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Lower bounds, sets to laws):} Let $(A_k,B_k)$ be admissible in~(a) with $|A_k|=N_k\to\infty$, let $\varepsilon_k\to 0$ be the larger of the uniform exceptional partner fractions for uniqueness and for membership in $B_k$ (taking $k$ large enough that $\varepsilon_k\le 1/2$), and let $P_k:=\Unif(A_k)$ with $X,Y\sim P_k$ independent, so $H(P_k)=\log N_k$. Let $E_k$ be the indicator that $(X,Y)$ gives a unique label $X+sY$ (up to swapping for $s=+1$), so $\Prob(E_k=1)\ge 1-\varepsilon_k$. Since $E_k$ is determined by $X+sY$, conditioning on $E_k$ gives $H(X,Y\mid X+sY,E_k=1)\le\log 2$, while $H(X,Y\mid X+sY,E_k=0)\le\log N_k$ because $X$ determines $Y$ given $X+sY$. Hence
+\[
+H(X,Y\mid X+sY) \le \log 2 + \varepsilon_k\log N_k = o(\log N_k),
+\]
+so $\Delta_s(P_k)=\log N_k - H(X,Y\mid X+sY)=(1-o(1))\log N_k$. Let $W_k:=\ind_{\{X-sY\in B_k\}}$, which satisfies $\Prob(W_k=1)\ge 1-\varepsilon_k$ and $H(W_k)\le h(\varepsilon_k)$. Since $|A_k-sA_k|\le N_k^2$, conditioning on $W_k$ gives
+\[
+H(X-sY) \le h(\varepsilon_k) + \log|B_k| + \varepsilon_k\log(N_k^2) = \log|B_k| + o(\log N_k).
+\]
+Dividing by $\Delta_s(P_k)=(1-o(1))\log N_k$ yields $\log|B_k|/\log N_k \ge 1 + \Delta_{-s}(P_k)/\Delta_s(P_k) - o(1)$, proving the lower bound in~\eqref{eq:slice-typical}. For~(b), every coupling $\pi\in\Pi(P_k,P_k)$ supports $X-sY$ inside $A_k-sA_k$, so $H(P_k)+f_{-s}(P_k)\le\log|A_k-sA_k|$, yielding the lower bound in~\eqref{eq:slice-full}.
+
+\emph{Step 2 (Density of finite rational laws):} For any nonconstant finite-entropy integer law $P$ and integer $M\ge 1$, let $P^{(M)}$ be $P$ conditioned on $[-M,M]$, with $p_M:=P([-M,M])\to 1$. Splitting $(X,Y)$ on the event $E_M:=\{X,Y\in[-M,M]\}$ (of probability $p_M^2$) gives
+\[
+H(X+sY) = p_M^2 H(X+sY\mid E_M) + (1-p_M^2)H(X+sY\mid E_M^c) + I(\ind_{E_M};X+sY).
+\]
+Since $(1-p_M^2)H(X+sY\mid E_M^c)\le (1-p_M^2)H(X,Y\mid E_M^c)=2H(P)-2p_M^2 H(P^{(M)})-h(p_M^2)\to 0$ and $I(\ind_{E_M};X+sY)\le h(p_M^2)\to 0$, we have $\Delta_\pm(P^{(M)})\to\Delta_\pm(P)$. Thus finite laws are dense in~\eqref{eq:slice-typical}. On a fixed finite support, $\Delta_\pm(P)$ are continuous in $P$, and $f_{-s}(P)$ is upper semicontinuous: along any convergent sequence $P_j\to P$, passing to a subsequence achieving $\limsup f_{-s}(P_j)$ and then a further subsequence along which maximizing coupling matrices $\pi_j\in\Pi(P_j,P_j)$ converge to a limit $\pi\in\Pi(P,P)$ gives $\limsup f_{-s}(P_j)\le H_\pi(X-sY)-H(P)\le f_{-s}(P)$. Hence finite rational laws are dense in both infima.
+
+\emph{Step 3 (Upper bounds, random affine slice of a type class):} Fix a finite nonconstant rational law $P$ supported on $\cX\subset\Z$ of diameter $D_{\cX}:=\max\cX-\min\cX\ge 1$. By translation invariance of $\Delta_\pm$ and $f_{-s}$, assume without loss of generality that $\min\cX=0$, so $\cX\subseteq[0,D_{\cX}]$. Write $h:=H(P)$, $d:=\Delta_s(P)$, $e:=\Delta_{-s}(P)$, $f:=f_{-s}(P)$, and $u:=h+d$. Because $P$ is nonconstant, $d>0$; moreover $d<h$, since $h-d=H(X,Y\mid X+sY)>0$ (off-diagonal pairs $(x,y)$ and $(y,x)$ collide when $s=+1$, while distinct diagonal pairs $(x,x)$ collide at $0$ when $s=-1$). Fix any tolerance $0<\eta<d/3$, and put $r:=h-d+2\eta\in(0,h)$.
+
+For blocklengths $n$ divisible by the common denominator of $P$, let $T\subset\cX^n$ be the exact type class of $P$, of size $M:=|T|=\exp(nh+O(\log n))$~\cite{CoverThomas06}. Let $X^n,Y^n\sim P^{\otimes n}$ be independent i.i.d.\ sequences. By Hoeffding's inequality applied to the bounded empirical log-probabilities of $X^n+sY^n$ and $X^n-sY^n$, with probability $1-e^{-\Omega(n)}$ we have both $P_{X+sY}^{\otimes n}(X^n+sY^n)\le\exp(-n(u-\eta/2))$ and $P_{X-sY}^{\otimes n}(X^n-sY^n)\ge\exp(-n(h+e+\eta/2))$. Conditioning on the polynomial-probability event $\{X^n\in T,\;Y^n\in T\}$ induces the uniform distribution on $T^2$ while inflating atypical probabilities by only a polynomial factor. Therefore, for all sufficiently large $n$, there exist a good pair set $G_n\subset T^2$ with $|T^2\setminus G_n|\le M^2 e^{-\Omega(n)}$ and a typical opposite-label set $D\subset(\cX-s\cX)^n$ of size $|D|\le\exp(n(h+e+\eta))$ such that for every $(x,y)\in G_n$:
+\begin{enumerate}
+\item[(i)] the vector $x+sy$ has at most $M^2\exp(-n(u-\eta))$ ordered representations in all of $T^2$; and
+\item[(ii)] $x-sy\in D$.
+\end{enumerate}
+Furthermore, the full opposite sumset $F:=T-sT$ has size $|F|\le\exp(n(h+f)+O(\log n))$: there are at most $(n+1)^{|\cX|^2}$ joint types on $\cX^2$ whose marginals both equal $P$, and each joint type $\pi\in\Pi(P,P)$ induces an opposite-label type of size at most $\exp(n H_\pi(X-sY))\le\exp(n(h+f))$.
+
+By Bertrand's postulate, choose a prime $q\in[\exp(nr),2\exp(nr)]$; for large $n$ we have $q>\max(2,2D_{\cX}^2)$. Draw $(a,b)\in\F_q^n\times\F_q$ uniformly at random, and form the affine slice
+\[
+S := \{x\in T : a\cdot x \equiv b \pmod q\}.
+\]
+Every $x\in T$ survives with probability $1/q$. Any two distinct $x,y\in T$ differ in at least one coordinate by a nonzero integer in $[-D_{\cX},D_{\cX}]$, so $x\not\equiv y\pmod q$ and the survival events $\{x\in S\},\{y\in S\}$ are independent. Thus $\E[|S|]=M/q$ and $\mathrm{Var}(|S|)\le M/q$. Since $M/q=\exp(n(d-2\eta)+O(\log n))\to\infty$, Chebyshev's inequality gives $|S|=(1+o(1))M/q$ with probability $1-o(1)$.
+
+Next, consider any distinct pair $(x,y)\in G_n$ and any nontrivial competitor $(z,w)\in T^2$ with $z+sw=x+sy$ (meaning $(z,w)\neq(x,y)$, and also $(z,w)\neq(y,x)$ if $s=+1$). Checking cases shows that at least one element $v\in\{z,w\}$ lies outside $\{x,y\}$: if $s=-1$ and $z=y$, then $w=2y-x\notin\{x,y\}$, and similarly if $w=x$. Now every word in $T$ shares the identical squared Euclidean norm $n\E_P[X^2]$, so $T$ lies on a Euclidean sphere in $\R^n$. Because a real line meets a sphere in at most two points, the distinct points $x,y,v\in T$ are affinely independent over $\R$; hence the $n\times 2$ integer matrix $[y-x,\;v-x]$ has a nonzero $2\times 2$ minor of magnitude at most $2D_{\cX}^2<q$. Consequently the $3\times(n+1)$ linear system
+\[
+a\cdot x \equiv b, \qquad a\cdot y \equiv b, \qquad a\cdot v \equiv b \pmod q
+\]
+has rank $3$ over $\F_q$, so $\Prob(z,w\in S\mid x,y\in S)\le\Prob(v\in S\mid x,y\in S)=1/q$. By~(i) and a union bound, the conditional probability that $(x,y)\in G_n$ has any nontrivial competitor in $S^2$ is at most
+\[
+\frac{M^2\exp(-n(u-\eta))}{q} \le \exp\big(n(2h-u+\eta-r)+O(\log n)\big) = \exp(-n\eta+O(\log n)).
+\]
+Let $B_{\mathrm{bad}}$ be the number of ordered pairs $(x,y)\in S^2$ that are diagonal ($x=y$), atypical ($(x,y)\notin G_n$), or typical with a nontrivial competitor in $S^2$. Summing expectations across these three categories gives $\E[B_{\mathrm{bad}}]\le (M/q)^2 e^{-c_0 n}$ for a constant $c_0>0$.
+
+For opposite labels, every vector $t=x-sy$ with $x,y\in S$ satisfies $a\cdot t\equiv(1-s)b\pmod q$. Since $\cX\subseteq[0,D_{\cX}]$, every coordinate of $t\in(\cX-s\cX)^n$ lies in $[-D_{\cX},2D_{\cX}]$; hence for any nonzero $t\in(\cX-s\cX)^n$, we have $t\not\equiv 0\pmod q$ (as $q>2D_{\cX}^2\ge 2D_{\cX}$), so $\Prob(a\cdot t\equiv(1-s)b\pmod q)=1/q$; for $t=0$, the probability is $1/q$ when $s=-1$ (as $2b\equiv 0\pmod q\iff b=0$) and $1$ when $s=+1$. Hence for both $E=D$ and $E=F$, the expected number $N_E$ of vectors $t\in E$ satisfying $a\cdot t\equiv(1-s)b\pmod q$ is at most $1+|E|/q$. By Markov's inequality and Chebyshev's inequality, for all large $n$ there exists a realization $(a,b)$ satisfying simultaneously $m:=|S|=(1+o(1))M/q$, $B_{\mathrm{bad}}\le n(M/q)^2 e^{-c_0 n}$, $N_D\le n(1+|D|/q)$, and $N_F\le n(1+|F|/q)$.
+
+\emph{Step 4 (Short integer interval projection and vertex deletion):} Choose a prime $p\in[m^2 n^5, 2m^2 n^5]$ by Bertrand's postulate, draw $v\in\F_p^n$ uniformly, and map $x\in S$ to the least nonnegative residue $\phi(x):=(v\cdot x)\bmod p\in[0,p-1]$. Since $p>2D_{\cX}$ for large $n$: (1)~each distinct pair in $S$ collides under $\phi$ with probability $1/p$, so $\phi$ fails to be injective on $S$ with probability at most $\binom{m}{2}/p\le\frac{1}{2}n^{-5}$; and (2)~each pair of distinct signed vector labels $x+sy\neq z+sw$ collides modulo $p$ with probability $1/p$, so the expected number of newly bad ordered pairs is at most $m^4/p\le m^2 n^{-5}$. By Markov's inequality, there exists $v$ for which $\phi$ is injective on $S$ and the total number of bad ordered pairs (old plus new) in $\phi(S)^2$ is at most $2m^2 n^{-3}$. Uniqueness modulo $p$ implies integer uniqueness, and each opposite vector label $t=x-sy$ yields at most two integer values $\phi(x)-s\phi(y)$ (corresponding to the two possible carries $\{0,\pm p\}$).
+
+Finally, delete from $\phi(S)$ every vertex incident (as first coordinate) to more than $m n^{-5/4}$ bad ordered pairs. At most $2m n^{-7/4}=o(m)$ vertices are removed, leaving a set $A\subset[0,p-1]$ of size $N=(1-o(1))m$ in which uniqueness persists, every $x\in A$ has at most $m n^{-5/4}=o(N/\log N)$ bad partners (since $\log N=\Theta(n)$), and $p\le 2m^2 n^5=N^{2+o(1)}$. Letting $B\subseteq A-sA$ be the set of opposite labels of the remaining good pairs, we have $|B|\le 2N_D$ and $|A-sA|\le 2N_F$. Since $\log N=n(d-2\eta)+O(\log n)$ while
+\[
+\log(2N_D)\le n(d+e-\eta)+O(\log n), \qquad \log(2N_F)\le n(d+f-2\eta)+O(\log n),
+\]
+we obtain $\limsup\log_N|B|\le 1+(e+\eta)/(d-2\eta)$ and $\limsup\log_N|A-sA|\le 1+f/(d-2\eta)$. Letting $\eta\downarrow 0$ and invoking Step~2 completes the proof.
+\end{IEEEproof}
+
+Applying Theorem~\ref{thm:affine-slice} to explicit finite integer witnesses certified by 50-bit exact-integer outward-rounded interval arithmetic (Section~\ref{sec:numeric} and Appendix~\ref{app:certificates}) gives both our best explicit bounds on $c_{\max},c_{\min}$ and a record quasi-Sidon sumset exponent.
+
+\begin{corollary}[Certified Entropic Bounds and Quasi-Sidon Sumset Record]\label{cor:certified-extremals}
+Proved by 50-bit exact-integer interval arithmetic combined with Theorem~\ref{thm:affine-slice}:
+\begin{enumerate}
+\item[(a)] The unrestricted integer sum--difference entropy-increment constants satisfy
+\[
+c_{\max} > 1.053568631, \qquad c_{\min} < 0.711652111.
+\]
+\item[(b)] For all sufficiently large $N$, there exist $N$-element integer sets $A\subset[0,N^{2+o(1)}]$ that are $(-1)$-quasi-Sidon with uniform exceptional partner fraction $o(1/\log N)$ (in particular, $|A-A|=(1-o(1))N^2$) and satisfy
+\[
+|A+A| \le N^{1.712196},
+\]
+together with a typical-sum subset $B\subseteq A+A$ (containing $x+y$ for all but $o(N/\log N)$ partners of each $x\in A$) of size $|B|\le N^{1.712087}$. Separately, there exist $(-1)$-quasi-Sidon sets with $|B|\le N^{1.711653}$, and $(+1)$-quasi-Sidon sets with typical-difference subset $|B|\le N^{1.949156}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Part~(a) follows from the 50-bit sound integer enclosures of the witnesses $P_{\mathrm{sum}}$ (167-point distribution in $\{1,\dots,569\}$) and $P_{\mathrm{diff}}$ (8-point distribution on $\{0,\dots,7\}$) certified in Section~\ref{sec:numeric} and Appendix~\ref{app:certificates}, yielding $\rho(P_{\mathrm{sum}})\in[1.053568631,1.053568632]$ and $\rho(P_{\mathrm{diff}})\in[0.711652110,0.711652111]$. For Part~(b), take $s=-1$ and the 11-point nonnegative witness $P_{\mathrm{full}}$ on $\{0,\dots,10\}$ in Appendix~\ref{app:certificates}. For \emph{every} coupling $\pi\in\Pi(P_{\mathrm{full}},P_{\mathrm{full}})$, the sum $X+Y$ is a nonnegative integer random variable of fixed mean $\mu:=2\E[X]$. By nonnegativity of Kullback--Leibler divergence against the geometric distribution of mean $\mu$~\cite{CoverThomas06}, its bit entropy satisfies $H_{2,\pi}(X+Y)\le G_2(\mu):=(1+\mu)\log_2(1+\mu)-\mu\log_2\mu$, and therefore
+\[
+\frac{f_{+1}(P_{\mathrm{full}})}{\Delta_-(P_{\mathrm{full}})} \le \frac{G_2(\mu)-H_2(P_{\mathrm{full}})}{\Delta_-^{(2)}(P_{\mathrm{full}})}.
+\]
+The 50-bit sound integer certificate encloses this upper bound in $[0.712195506,0.712195507]$ and encloses $\Delta_+(P_{\mathrm{full}})/\Delta_-(P_{\mathrm{full}})$ in $[0.712086631,0.712086632]$. Fix a sufficiently small tolerance $\eta>0$ in Step~3 of Theorem~\ref{thm:affine-slice} so that $1+f_{+1}(P_{\mathrm{full}})/(d-2\eta)<1.712196$ and $1+(e+\eta)/(d-2\eta)<1.712087$. Along compatible blocklengths $n_k=k D_0$ (where $D_0$ is the common denominator of the rational witness $P$), the exact multinomial ratio satisfies $M_{n_{k+1}}/M_{n_k}=(1+O(1/k))e^{D_0 h}$ and $q_{n_{k+1}}/q_{n_k}\in[\frac{1}{2}e^{D_0 r},2e^{D_0 r}]$, so the constructed set sizes $N_k=|A_k|$ obey $N_{k+1}/N_k=O_{P,\eta}(1)$. Given any sufficiently large integer $N$, choose $k$ with $N_k<N\le N_{k+1}$ and pass to any $N$-element subset $A'\subseteq A_{k+1}$ (with $B':=B_{k+1}\cap(A'+A')$); uniqueness persists under passing to a subset, $N_{k+1}=\Theta_{P,\eta}(N)$ preserves the $o(N/\log N)$ uniform exceptional partner fraction and $[0,N^{2+o(1)}]$ diameter, and $|A'+A'|\le |A_{k+1}+A_{k+1}|\le N^{1.712196}$ together with $|B'|\le |B_{k+1}|\le N^{1.712087}$ hold simultaneously for all sufficiently large $N$. Applying the same fixed-$\eta$ construction and bounded-ratio subset interpolation to $P_{\mathrm{diff}}$ and $P_{\mathrm{sum}}$ (noting $1+1/1.053568631<1.949155063<1.949156$) yields the remaining typical-label bounds.
+\end{IEEEproof}
+
+\begin{remark}[Comparison With Cutler--Pebody--Sarkar~\cite{CutlerPebodySarkar24}]
+Cutler, Pebody, and Sarkar~\cite[Thm.~6, Cor.~7]{CutlerPebodySarkar24} showed that for every $\epsilon>0$ there exist finite integer sets $A$ with $|A-A|\ge |A|^{2-\epsilon}$ and $|A+A|\le |A|^{1.7354+\epsilon}$. Corollary~\ref{cor:certified-extremals}(b) lowers the sumset exponent from $1.7354+\epsilon$ to $1.712196$ while simultaneously upgrading $|A-A|\ge |A|^{2-\epsilon}$ to $|A-A|=(1-o(1))N^2$ with uniform almost-unique difference recovery and polynomial diameter $N^{2+o(1)}$.
+\end{remark}
+
+\section{Obstruction to Transferring Set-Theoretic Sharpness}\label{sec:linli}
+
+Lin and Li~\cite{LinLi26} and Bloom~\cite{Bloom26} established that both cardinality exponents $2$ and $1/2$ in~\eqref{eq:ruzsa-set} are sharp using product-union sets of the form $A=(G\times\{0\})\cup(B\times S)\subset G\times H$, where $G$ is a finite abelian group, $B\subset G$ is an asymmetric building block (a tensor power $B'^d$), and $S\subset H$ is a large Sidon set. In the cardinality setting, $|A\pm A|$ is controlled by the \emph{maximum} among component sizes: the cross term $G\times(\pm S)$ dominates one signed set while $(B\pm B)\times(S\pm S)$ dominates the other. The following proposition shows why the natural entropic analogue is structurally inert for every mixing weight $\lambda\in(0,1)$ and every choice of $V,T$.
+
+\begin{proposition}[Mixture-Transfer Obstruction]\label{prop:linli-obstruction}
+Let $G,H$ be discrete abelian groups with $G$ finite and $L_G:=\log|G|$. Let $U\sim\Unif(G)$, let $V$ be any law on $G$, let $T$ be any finite-entropy law on $H$, and let $I\sim\Bern(\lambda)$ ($\lambda\in(0,1)$), all mutually independent. Define $X\in G\times H$ by $X=(U,0)$ if $I=0$ and $X=(V,T)$ if $I=1$, and let $Y$ be an independent copy of $X$. Then for both signs $s\in\{+1,-1\}$,
+\begin{equation}\label{eq:linli-identity}
+\Delta_s(X) = \lambda(1-\lambda)\,C + \lambda^2\big(\Delta_s(V)+\Delta_s(T)\big) + e_s,
+\end{equation}
+where $C:=L_G-H(V)+H(T)\ge 0$ and $-h(\lambda)\le e_s\le 2h(\lambda)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Let $I'$ be the mixture indicator of $Y$. Conditioning on $(I,I')$:
+\begin{itemize}
+\item On $(I,I')=(0,0)$ (probability $(1-\lambda)^2$), $X+sY=(U+sU',0)$ has entropy $L_G$.
+\item On $(I,I')=(0,1)$ or $(1,0)$ (total probability $2\lambda(1-\lambda)$), for each realization of $(V',T')$ the first coordinate $U+sV'$ is uniform on $G$ independently of $sT'$, so the conditional entropy is $L_G+H(T)$ for both signs $s=\pm 1$.
+\item On $(I,I')=(1,1)$ (probability $\lambda^2$), $X+sY=(V+sV',T+sT')$ has independent coordinates and conditional entropy $H(V)+H(T)+\Delta_s(V)+\Delta_s(T)$.
+\end{itemize}
+Therefore,
+\[
+H(X+sY\mid I,I') = (1-\lambda)^2 L_G + 2\lambda(1-\lambda)(L_G+H(T)) + \lambda^2\big(H(V)+H(T)+\Delta_s(V)+\Delta_s(T)\big).
+\]
+Subtracting $H(X\mid I)=(1-\lambda)L_G+\lambda(H(V)+H(T))$ and collecting coefficients of $L_G$, $H(T)$, and $H(V)$ gives
+\[
+H(X+sY\mid I,I') - H(X\mid I) = \lambda(1-\lambda)\big(L_G-H(V)+H(T)\big) + \lambda^2\big(\Delta_s(V)+\Delta_s(T)\big).
+\]
+Hence~\eqref{eq:linli-identity} holds with $e_s:=I(X+sY;I,I')-I(X;I)$. Since $0\le I(X+sY;I,I')\le H(I,I')=2h(\lambda)$ and $0\le I(X;I)\le H(I)=h(\lambda)$, we obtain $-h(\lambda)\le e_s\le 2h(\lambda)$. Finally, $C\ge 0$ because $H(V)\le\log|G|=L_G$ and $H(T)\ge 0$.
+\end{IEEEproof}
+
+\emph{Consequence for Lin--Li / Bloom blocks:} Neglecting the bounded $O(h(\lambda))$ error $e_\pm$,~\eqref{eq:linli-identity} exhibits $\rho(X)$ as a mediant of $1$ (from the sign-symmetric cross term $\lambda(1-\lambda)C$), $\rho(V)$, and $\rho(T)$ (when $\Delta_-(V),\Delta_-(T)>0$), so $\rho(X)$ is asymptotically trapped in $[\min(1,\rho(V),\rho(T))-o(1),\,\max(1,\rho(V),\rho(T))+o(1)]$ whenever $\Delta_\pm(X)\to\infty$. When $T$ is uniform on a $k$-element Sidon set, $T+T'$ has $k$ atoms of mass $1/k^2$ and $\binom{k}{2}$ atoms of mass $2/k^2$, while $T-T'$ has one atom of mass $1/k$ and $k(k-1)$ atoms of mass $1/k^2$; hence
+\[
+\Delta_+(T) = \log k - \left(1-\frac{1}{k}\right)\log 2, \qquad \Delta_-(T) = \left(1-\frac{1}{k}\right)\log k,
+\]
+giving $\rho(T)\to 1$ as $k\to\infty$. Taking $V=\Unif(B'^d)$ leaves $\rho(V)=\rho(\Unif(B'))$ invariant in $d$. Direct evaluation gives $\rho(\Unif(B'))\approx 1.045144$ for Lin--Li's block $B'=\{0,1,2,4,5,9\}\subset\Z/12\Z$~\cite{LinLi26} and $\rho(\Unif(B'))\approx 0.869070$ for Bloom's block $B'=\{0,1,3\}\subset\Z/7\Z$~\cite{Bloom26}. Thus, unlike cardinality where the maximum over components amplifies asymmetry, Shannon entropy averages over components and forces the dominant cross terms to be sign-symmetric; any construction approaching $c_{\max}$ or $c_{\min}$ must make \emph{typical} pairs asymmetric rather than relying on low-probability high-support blocks.
+
+\section{Exact Concentrated-Atom Phase Diagram}\label{sec:concentrated}
+
+We now turn to the concentrated-atom class $\cP_q(G)$ of finite-entropy laws with largest atom mass $1-q$. Despite the fact that $c_{\max}$ and $c_{\min}$ remain unknown, the upper and lower envelopes of $\rho(P)$ on $\cP_q$ exhibit a sharp dichotomy: as $q\downarrow 0$, the upper envelope departs from $1$ linearly at order $q$ with exact slope $K=1-1/c_{\max}$, whereas the lower envelope departs logarithmically at order $1/\log(1/q)$.
+
+\subsection{Exact Upper Envelope on \texorpdfstring{$0<q\le 0.087$}{0 < q <= 0.087}}
+
+\begin{theorem}[Concentrated-Atom Upper Envelope]\label{thm:upper-envelope}
+Let $G$ be a discrete abelian group, and for $q\in(0,1/2)$ define $F(q)$ by~\eqref{eq:Fq-def} and
+\[
+A(q) := \frac{2(1-2q)^2}{q(2-q)}.
+\]
+\begin{enumerate}
+\item[(a)] For every $q\in(0,1/2)$ satisfying
+\begin{equation}\label{eq:q-criterion}
+\frac{2e^{-A(q)}}{q^2} < K(G)\,\frac{F(q)-q^2\log 2}{q}
+\end{equation}
+and every $P\in\cP_q(G)$, one has the strict inequality
+\begin{equation}\label{eq:upper-env-ineq}
+\rho(P) < \frac{1}{1-qK(G)}.
+\end{equation}
+In particular, whenever $c_{\max}(G)\ge 1.053568631$ (which holds for every group $G$ containing an isomorphic copy of $\Z$),~\eqref{eq:upper-env-ineq} holds for all $q\in(0,0.087]$ (using the certified rational check at $q_0=87/1000$).
+\item[(b)] Whenever $G$ contains an isomorphic copy of $\Z$, one has $\sup_{P\in\cP_q(G)}\rho(P)\ge (1-qK)^{-1}$ for \emph{every} $q\in(0,1)$.
+\item[(c)] For every dimension $d\ge 1$ and every $q\in(0,0.087]$,
+\begin{equation}\label{eq:upper-env-exact}
+\sup_{P\in\cP_q(\Z^d)}\rho(P) = \frac{1}{1-qK},
+\end{equation}
+with strict inequality for every individual law $P\in\cP_q(\Z^d)$. Extending the supremum by $1$ at $q=0$, its right derivative at $q=0$ is $K=1-1/c_{\max}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of~(a):} Because $K(G)\ge 0$ and the left-hand side of~\eqref{eq:q-criterion} is strictly positive,~\eqref{eq:q-criterion} forces both $K(G)>0$ (so $C:=c_{\max}(G)>1$) and $F(q)-q^2\log 2>0$. Fix $P\in\cP_q(G)$ and translate its unique mode to $0$, writing $P=(1-q)\delta_0+qR$ with $0\notin\supp(R)$. Set $\delta:=\TV(R,R^-)\in[0,1]$. If $\delta=0$, then $P=P^-$, so $\rho(P)=1<(1-qK(G))^{-1}$. Assume henceforth $\delta>0$, and decompose
+\[
+R = (1-\delta)B + \delta A, \qquad A := \frac{(R-R^-)_+}{\delta},
+\]
+where $B:=\min(R,R^-)/(1-\delta)$ is symmetric when $\delta<1$ and $B:=\delta_0$ when $\delta=1$. Note that any order-$2$ element $g=-g\in G$ satisfies $R(g)=R(-g)$ and hence $A(g)=0$, so $A$ and $A^-$ have disjoint supports in every abelian group $G$. By concavity of $u\mapsto -u\log u$ summed termwise over $G$, $H(R)\ge (1-\delta)H(B)+\delta H(A)$, so $x:=H(A)<\infty$ (and $H(B)<\infty$).
+
+Set $t:=q\delta\in(0,q]$ and $B_0:=((1-q)\delta_0+q(1-\delta)B)/(1-t)$, which is symmetric, so $P=(1-t)B_0+tA$ and $P-P^-=q(R-R^-)=t(A-A^-)$. For any discrete measure $U$, the convolution identity $(U-U^-)^{*2}=U*U+U^-*U^--2(U*U^-)=2(\bar{S}_U-D_U)$ gives immediately
+\begin{equation}\label{eq:conv-id}
+\bar{S}_P - D_P = \frac{1}{2}(P-P^-)^{*2} = \frac{t^2}{2}(A-A^-)^{*2} = t^2\big(\overline{A*A} - A*A^-\big).
+\end{equation}
+Equivalently, $\bar{S}_P=(1-t^2)M+t^2\overline{A*A}$ and $D_P=(1-t^2)M+t^2(A*A^-)$ share the identical probability mixture component $M:=((1-t)^2 B_0*B_0+2t(1-t)B_0*\bar{A})/(1-t^2)$ (with $H(M)<\infty$ since $1-t^2>0$ and $H(D_P)\le 2H(P)<\infty$). Applying the mixture entropy bounds
+\[
+H(\bar{S}_P) \le (1-t^2)H(M)+t^2 H(\overline{A*A})+h(t^2), \qquad H(D_P) \ge (1-t^2)H(M)+t^2 H(A*A^-),
+\]
+together with $H(S_P)=H(\bar{S}_P)-J(S_P)$ and $H(\overline{A*A})=H(A*A)+J(A*A)\le H(A*A)+\log 2$, we obtain
+\begin{equation}\label{eq:diff-upper}
+H(S_P) - H(D_P) \le t^2 G_A + t^2\log 2 + h(t^2) - J(S_P),
+\end{equation}
+where $y:=\Delta_-(A)$ and $G_A:=\Delta_+(A)-\Delta_-(A)$.
+
+We next lower-bound $J(S_P)$ via a sharp conditional Pinsker inequality. Expanding $S_P-S_P^-=2q(1-q)(R-R^-)+q^2(R*R-R^-*R^-)$ and noting that $\|R*R-R^-*R^-\|_1\le \|(R-R^-)*R\|_1+\|R^-*(R-R^-)\|_1\le 2\|R-R^-\|_1=4\delta$, the reverse triangle inequality gives
+\[
+\TV(S_P,S_P^-) \ge 2q(1-q)\delta - 2q^2\delta = 2q(1-2q)\delta.
+\]
+Let $w:=1-S_P(0)=1-S_P^-(0)$. Since $\delta>0$, we have $\TV(S_P,S_P^-)>0$, so $0<w\le 1-(1-q)^2=q(2-q)$. Because the zero atom has equal mass in $S_P$, $S_P^-$, and $\bar{S}_P$, conditioning on $\{X+Y\neq 0\}$ (law $\tilde{S}(x):=S_P(x)/w$ for $x\neq 0$) yields $J(S_P)=wJ(\tilde{S})$ and $\TV(\tilde{S},\tilde{S}^-)=\TV(S_P,S_P^-)/w$. Applying Pinsker's inequality $D(U\|V)\ge 2\TV(U,V)^2$ (valid on countable alphabets) to $D(\tilde{S}\|\bar{\tilde{S}})$ and $D(\tilde{S}^-\|\bar{\tilde{S}})$ with $\TV(\tilde{S},\bar{\tilde{S}})=\frac{1}{2}\TV(\tilde{S},\tilde{S}^-)$ gives $J(\tilde{S})\ge\frac{1}{2}\TV(\tilde{S},\tilde{S}^-)^2$, and hence
+\begin{equation}\label{eq:cond-pinsker}
+J(S_P) \ge \frac{\TV(S_P,S_P^-)^2}{2w} \ge \frac{4q^2(1-2q)^2\delta^2}{2q(2-q)} = A(q)\,t^2.
+\end{equation}
+Writing $z:=t^2>0$ and using $h(z)\le z(\log(1/z)+1)$ (as $-(1-z)\log(1-z)\le z$) together with $\max_{z>0} z(M_0-\log z)=e^{M_0-1}$ for $M_0=1+\log 2-A(q)$,~\eqref{eq:diff-upper} and~\eqref{eq:cond-pinsker} yield
+\begin{equation}\label{eq:num-final}
+H(S_P) - H(D_P) \le t^2 G_A + 2e^{-A(q)}.
+\end{equation}
+
+For the denominator $\Delta_-(P)$, concavity gives $H(R)\ge\delta x$, and we claim $\Delta_-(R)\ge\delta^2 y-h(\delta)$. This is immediate if $\delta=1$. If $\delta<1$, let $I,I'\sim\Bern(\delta)$ be the mixture indicators of independent $U,U'\sim R$; conditioning on $(I,I')$ and using $H(B*B^-)\ge H(B)$, $H(A*B^-)\ge\frac{1}{2}(H(A)+H(B))$, and $H(A*A^-)=H(A)+y$ gives
+\begin{align*}
+H(U-U') &\ge (1-\delta)^2 H(B) + \delta(1-\delta)\big(H(A)+H(B)\big) + \delta^2\big(H(A)+y\big) \\
+&= (1-\delta)H(B)+\delta H(A)+\delta^2 y,
+\end{align*}
+and subtracting $H(R)\le (1-\delta)H(B)+\delta H(A)+h(\delta)$ proves the claim. Substituting into~\eqref{eq:decomp-D} and dropping $2q(1-q)J(R)+e_-\ge 0$ yields
+\begin{equation}\label{eq:den-final}
+\Delta_-(P) \ge q(1-q)\delta x + t^2 y + F(q) - q^2\log 2.
+\end{equation}
+
+We now show $t^2 G_A\le \beta[q(1-q)\delta x+t^2 y]$, where $\beta:=qK(G)/(1-qK(G))$. If $y=0$, then $A$ is uniform on a coset of a finite subgroup, so $\Delta_+(A)=0$ and $G_A=0$, making the inequality trivial. If $y>0$, then $0<y\le x$ and $G_A\le\min((C-1)y,x-y)$ by the definition of $C=c_{\max}(G)$ and $\Delta_+(A)\le H(A)=x$. On $y\in[0,x]$, the ratio $t^2(C-1)y/(q(1-q)\delta x+t^2 y)$ increases while $t^2(x-y)/(q(1-q)\delta x+t^2 y)$ decreases, so their minimum peaks at $y=x/C$, where its value is
+\[
+\frac{q\delta K(G)}{1-q+q\delta/C} \le \frac{qK(G)}{1-q+q/C} = \frac{qK(G)}{1-qK(G)} = \beta
+\]
+because $\delta\le 1$ and $1-q>0$. Finally, since $\beta>qK(G)$, condition~\eqref{eq:q-criterion} implies $2e^{-A(q)}<\beta(F(q)-q^2\log 2)$. Combining with~\eqref{eq:num-final} and~\eqref{eq:den-final} gives $H(S_P)-H(D_P)<\beta\Delta_-(P)$, i.e., $\rho(P)<1+\beta=(1-qK(G))^{-1}$.
+
+To extend~\eqref{eq:q-criterion} uniformly to $q\in(0,0.087]$ whenever $c_{\max}(G)\ge 1.053568631$, we show that both sides of~\eqref{eq:q-criterion} are strictly monotone in opposite directions on $(0,0.1]$:
+\begin{enumerate}
+\item Differentiating $A(q)=2(1-2q)^2/(q(2-q))$ gives $A'(q)=-4(1-2q)(1+q)/(q^2(2-q)^2)$, so
+\[
+\frac{d}{dq}\log\!\left(\frac{2e^{-A(q)}}{q^2}\right) = \frac{4(1-2q)(1+q)-2q(2-q)^2}{q^2(2-q)^2} > 0
+\]
+for all $q\in(0,0.1]$ (as $4(1-2q)(1+q)\ge 3.2>0.8\ge 2q(2-q)^2$). Thus the left-hand side of~\eqref{eq:q-criterion} is strictly increasing on $(0,0.1]$.
+\item Expanding~\eqref{eq:Fq-def} directly yields the exact identity
+\begin{equation}\label{eq:Fq-exact}
+\frac{F(q)}{q} = (1-2q)\log\frac{1}{q} - 2(1-q)\log 2 + \frac{1-q^2}{q}\log(1+q) + (1-q)\log(1-q).
+\end{equation}
+Differentiating term by term, all rational terms cancel, leaving
+\[
+\left(\frac{F(q)}{q}\right)' = -2\log\!\left(\frac{1}{2q}\right) - \frac{\log(1+q)}{q^2} - \log(1-q^2).
+\]
+For every $q\in(0,1/2)$, $-2\log(1/(2q))<0$, $\log(1+q)/q^2\ge 1/q-1/2>3/2$, and $-\log(1-q^2)<\log(4/3)<0.3$, so $(F(q)/q)'<0$. Hence $(F(q)-q^2\log 2)/q$ is strictly decreasing on $(0,1/2)$.
+\end{enumerate}
+Therefore~\eqref{eq:q-criterion} holds for all $q\in(0,q_0]$ ($q_0\le 0.1$) as soon as it holds at $q=q_0$. For $q_0=87/1000$ and $K_{\mathrm{lb}}:=1-1/1.053568631>0.050844937$, exact rational interval arithmetic (Section~\ref{sec:numeric} and Appendix~\ref{app:certificates}) certifies
+\[
+\frac{2e^{-A(87/1000)}}{(87/1000)^2} < 0.0726528 < 0.0792919 < K_{\mathrm{lb}}\,\frac{F(87/1000)-(87/1000)^2\log 2}{87/1000},
+\]
+proving Part~(a).
+
+\emph{Proof of~(b) and~(c):} Fix any $q\in(0,1)$. By Theorem~\ref{thm:affine-slice}(a) with $s=+1$ and a diagonal sequence as the tolerance tends to zero, there exist finite integer sets $A_k\subset\Z$ with $M_k:=|A_k|\to\infty$ whose uniform laws $T_k:=\Unif(A_k)$ satisfy $\Delta_+(T_k)/H(T_k)\to 1$ and $\Delta_-(T_k)/H(T_k)\to 1/c_{\max}$. Embed $\Z\hookrightarrow G$, translate each $A_k$ so $0\notin A_k$, and take $M_k\ge q/(1-q)$ so that $q/M_k\le 1-q$. Then $P_k:=(1-q)\delta_0+qT_k$ has largest atom mass $1-q$, so $P_k\in\cP_q(G)$. By Lemma~\ref{lem:tail-decomp} (and the analogous sum formula $\Delta_+(P_k)=q(1-q)H(T_k)+q^2\Delta_+(T_k)+F(q)+e_+$),
+\[
+\Delta_\pm(P_k) = q(1-q)H(T_k) + q^2\Delta_\pm(T_k) + O_q(1).
+\]
+Dividing by $H(T_k)=\log M_k\to\infty$ yields
+\[
+\lim_{k\to\infty}\rho(P_k) = \frac{q(1-q)+q^2}{q(1-q)+q^2/c_{\max}} = \frac{1}{1-qK},
+\]
+proving~(b). Finally, by Makkuva and Wu~\cite[Prop.~1]{MakkuvaWu18}, $c_{\max}(\Z^d)=c_{\max}$ for every $d\ge 1$, so $K(\Z^d)=K$ and Parts~(a) and~(b) combine to establish~(c).
+\end{IEEEproof}
+
+\begin{remark}[Large-$q$ Phase Boundary and Pinsker Barrier]\label{rem:large-q}
+The exact envelope $(1-qK)^{-1}$ cannot persist uniformly up to $q\to 1$ if $c_{\max}$ is attained by a law with positive maximum atom $1-q^*>0$: any such maximizer satisfies $\rho(P^*)=c_{\max}>(1-q^*K)^{-1}$. Even quantitatively, the certified witness $P_{\mathrm{sum}}$ of Corollary~\ref{cor:certified-extremals} has maximum atom $17978/100000$, placing it in $\cP_{q_w}$ with $q_w=0.82022$; if~\eqref{eq:upper-env-exact} persisted up to $q_w$, then $(1-q_w K)^{-1}\ge 1.053568631$ would force $c_{\max}>1.066086$. On the technical side, replacing~\eqref{eq:cond-pinsker} with the sharp binary Jensen--Shannon bound and retaining $2q(1-q)J(R)$ in~\eqref{eq:den-final} pushes the threshold only marginally from $0.087$ to $\approx 0.091$: at intermediate $\delta\approx 0.25$, $h(q^2\delta^2)\sim q^2\delta^2\log(1/(q^2\delta^2))$ carries a $\log(1/\delta)$ factor whereas any global $\TV$-based lower bound on $J(S_P)$ scales quadratically as $O(q\delta^2)$. Reaching substantially larger $q$ requires coupling $J(S_P)$ directly to the mixture overlap inside $I(E_{\bar{S}}; \bar{S})$.
+\end{remark}
+
+\subsection{All-Orders \texorpdfstring{$1/L$}{1/L} Expansion and Third-Order Lower Envelope}
+
+Write $L:=\log(1/q)$. While Theorem~\ref{thm:upper-envelope} shows $\sup_{\cP_q}\rho(P)-1=\Theta(q)$, the lower envelope deviates from $1$ at the much larger scale $\Theta(1/L)$. Our final theorem captures all polynomial powers of $1/L$ uniformly up to an $O(q)=O(e^{-L})$ error and resolves the exact third-order lower envelope, showing that two-point laws are strictly suboptimal.
+
+\begin{theorem}[Lower Envelope: All-Orders $1/L$ Expansion and Third-Order Optimality]\label{thm:lower-envelope}
+Let $L:=\log(1/q)$.
+\begin{enumerate}
+\item[(a)] Let $G$ be any discrete abelian group. Uniformly over all $q\in(0,1/4]$ and all $P=(1-q)\delta_0+qR\in\cP_q(G)$ (with $0\notin\supp(R)$),
+\begin{equation}\label{eq:all-orders}
+\left|\big(1-\rho(P)\big) - \frac{2J(R)}{L+H(R)+1-2\log 2+2J(R)}\right| \le 108\,q.
+\end{equation}
+Consequently, whenever $G$ contains an element of order at least $3$,
+\begin{equation}\label{eq:lower-all-L}
+\inf_{P\in\cP_q(G)}\rho(P) = 1 - \frac{2\log 2}{L+1} + O(q).
+\end{equation}
+\item[(b)] On $G=\Z$, let $P_2:=(1-q)\delta_0+q\delta_1$ and let $P_3:=(1-q)\delta_0+q(1-q/2)\delta_1+\frac{q^2}{2}\delta_2$ (matching $\mathrm{Poisson}(q)$ through $O(q^2)$). As $q\downarrow 0$,
+\begin{align}
+\rho(P_2) &= 1 - \frac{2\log 2}{L+1} + 2q - \frac{2\log 2+1}{L}q + O\!\left(\frac{q}{L^2}\right), \label{eq:P2-exp} \\
+\rho(P_2) - \rho(P_3) &= \frac{\log 2 + O(L^{-1})}{L}\,q, \label{eq:P2-P3}
+\end{align}
+and uniformly over every $P\in\cP_q$,
+\begin{equation}\label{eq:third-order-opt}
+\inf_{P\in\cP_q}\rho(P) = \rho(P_2) - \frac{\log 2 + o(1)}{L}\,q = 1 - \frac{2\log 2}{L+1} + 2q - \frac{3\log 2+1+o(1)}{L}\,q.
+\end{equation}
+In particular, two-point laws are strictly suboptimal on $\cP_q$ for all sufficiently small $q>0$, and $P_3$ achieves the exact leading improvement over two-point laws.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Proof of~(a):} Fix $q\in(0,1/4]$ (so $L\ge\log 4=2\log 2>1.386$) and $P=(1-q)\delta_0+qR\in\cP_q(G)$, and set $m:=H(R)\ge 0$ and $J:=J(R)\in[0,\log 2]$. From~\eqref{eq:Fq-exact}, write $F(q)=q(L+1-2\log 2)+r_F(q)$, where
+\[
+\frac{r_F(q)}{q} = -2qL + 2q\log 2 + \left(\frac{1-q^2}{q}\log(1+q)-1\right) + (1-q)\log(1-q).
+\]
+On $q\in(0,1/4]$, $q-q^2/2\le\log(1+q)\le q$ gives $-\frac{3}{4}q\le\frac{1-q^2}{q}\log(1+q)-1\le 0$, and $0\le -(1-q)\log(1-q)\le q$. Since $-2qL+2q\log 2=-2q(L-\log 2)<0$ and the remaining two terms are nonpositive, $r_F(q)$ is strictly negative and satisfies $|r_F(q)|\le q^2(2L+\frac{7}{4}-2\log 2)<q^2(2L+\frac{7}{4})<4q^2 L$.
+
+By Lemma~\ref{lem:tail-decomp}, $H(D_P)-H(S_P)=qA+\eta_1$ and $\Delta_-(P)=qB+\eta_2$, where $A:=2J$, $B:=L+m+1-2\log 2+2J$, and
+\begin{align*}
+\eta_1 &= -2q^2 J + q^2\big(\Delta_-(R)-\Delta_+(R)\big) + e_- - e_+, \\
+\eta_2 &= q^2\big(\Delta_-(R)-m\big) - 2q^2 J + r_F(q) + e_-.
+\end{align*}
+Using $0\le J\le\log 2\le L/2$, $0\le\Delta_\pm(R)\le m$, and $0\le e_\pm\le h(q^2)\le q^2(2L+1)<3q^2 L$, we obtain $|\eta_1|\le 4q^2(L+m)$ and $|\eta_2|\le 8q^2(L+m)$. For the denominator lower bound, on $q\in(0,1/10]$ we have $F(q)\ge q(L+1-2\log 2)-q^2(2L+\frac{7}{4})\ge\frac{1}{2}qL$; on $q\in[1/10,1/4]$, monotonicity of $F(q)/q$ gives $F(q)/q\ge 4F(1/4)>0.274$ while $L\le\log 10<2.31$, so $F(q)>\frac{1}{9}qL$. Thus $\Delta_-(P)\ge q(1-q)m+F(q)\ge\frac{1}{9}q(L+m)$ uniformly on $(0,1/4]$. Since $0\le A/B\le 2\log 2/(\log 4+1)<1$,
+\[
+\left|(1-\rho(P))-\frac{A}{B}\right| = \left|\frac{qA+\eta_1}{qB+\eta_2}-\frac{A}{B}\right| \le \frac{|\eta_1|+(A/B)|\eta_2|}{\Delta_-(P)} \le \frac{12q^2(L+m)}{\frac{1}{9}q(L+m)} = 108\,q,
+\]
+proving~\eqref{eq:all-orders}. Because $L+1-2\log 2\ge 1>0$, $A/B$ is strictly increasing in $J\in[0,\log 2]$ and strictly decreasing in $m\ge 0$, peaking at $2\log 2/(L+1)$ when $(J,m)=(\log 2,0)$ (attained by $R=\delta_g$ for any $g\in G$ with $g\neq -g$), which gives~\eqref{eq:lower-all-L}.
+
+\emph{Proof of~(b):} For $P_2=(1-q)\delta_0+q\delta_1$, expanding $H(P_2)$, $H(S_{P_2})$, and $H(D_{P_2})$ directly (using $\log(1-2q+2q^2)=-2q+O(q^3)$) gives
+\begin{align*}
+\Delta_+(P_2) &= qL + q(1-2\log 2) + q^2(2\log 2-\tfrac{1}{2}) + O(q^3), \\
+\Delta_-(P_2) &= q(L+1) - 2q^2 L - \tfrac{3}{2}q^2 + O(q^3),
+\end{align*}
+whose quotient yields~\eqref{eq:P2-exp}. In terms of Lemma~\ref{lem:tail-decomp}, $N_2:=H(D_{P_2})-H(S_{P_2})=2q(1-q)\log 2-h(q^2)+e_-(P_2)$ and $D_2:=\Delta_-(P_2)=F(q)+2q(1-q)\log 2+e_-(P_2)$, with $e_+(P_2)=h(q^2)$ (since $2\notin\{0,1\}$) and $e_-(P_2)=h(q^2)-p_{0,2}h(q^2/p_{0,2})=2q^3+O(q^4)$ where $p_{0,2}=(1-q)^2+q^2$.
+
+For $P_3=(1-q)\delta_0+qR_3$ with $R_3=(1-q/2)\delta_1+(q/2)\delta_2$, we have $J(R_3)=\log 2$, $H(R_3)=h(q/2)=\frac{1}{2}qL+O(q)$, and $0\le\Delta_\pm(R_3)\le H(R_3)=O(qL)$. In $S_{P_3}$, the sole atom where $E=1$ ($N=2$) collides with $E=0$ ($N\in\{0,1\}$) is $k=2$, where $N=1$ puts mass $2(1-q)\frac{q^2}{2}=q^2(1-q)$ and $N=2$ puts mass $q^2(1-q/2)^2=q^2(1-q)+O(q^4)$; thus
+\[
+h(q^2)-e_+(P_3) = H(E\mid X_3+Y_3) = \big(2q^2+O(q^3)\big)\,h\!\left(\tfrac{1}{2}+O(q)\right) = (2\log 2)q^2+O(q^3).
+\]
+In $D_{P_3}$, $(R_3*R_3^-)(0)\ge (1-q/2)^2=1-q+O(q^2)$, giving $e_-(P_3)=O(q^3 L)$ (by the general bound in Case~2 below). Hence $N_3-N_2=(2\log 2)q^2+O(q^3 L)$ and $D_3-D_2=q(1-q)h(q/2)+O(q^3 L)=\frac{1}{2}q^2 L+O(q^2)$, yielding
+\begin{align*}
+\rho(P_2)-\rho(P_3)
+&= \frac{(N_3-N_2)-\frac{N_2}{D_2}(D_3-D_2)}{D_3} \\
+&= \frac{(2\log 2)q^2-\frac{2\log 2}{L}\cdot\frac{1}{2}q^2 L+O(q^2/L)}{qL(1+O(L^{-1}))}
+= \frac{\log 2+O(L^{-1})}{L}\,q,
+\end{align*}
+which proves~\eqref{eq:P2-P3}.
+
+It remains to prove $\rho(P_2)-\rho(P)\le\frac{\log 2+o(1)}{L}q$ uniformly over all $P=(1-q)\delta_0+qR\in\cP_q$ as $q\downarrow 0$. Write $m:=H(R)$, $N_P:=H(D_P)-H(S_P)$, and $D_P:=\Delta_-(P)$.
+
+\emph{Case 1 ($m\ge 8qL^2$):} Set $J:=J(R)\in[0,\log 2]$. If $m\ge L$, then~\eqref{eq:all-orders} gives
+\[
+1-\rho(P) \le \frac{2J}{L+m+1-2\log 2+2J} + 108q \le \frac{2\log 2}{2L+1} + 108q < 1-\rho(P_2)
+\]
+for all sufficiently small $q$. If $8qL^2\le m<L$, retaining $2q(1-q)J$ in both~\eqref{eq:decomp-D} and~\eqref{eq:decomp-diff} gives $N_P\le 2qJ+q^2(m+2L+O(1))\le 2qJ+3q^2L+O(q^2)$ and $D_P\ge q(L+m+1-2\log 2+2J-3qL-O(q))$. For small $q$, the ratio $(2J+3qL+O(q))/(L+m+1-2\log 2+2J-3qL-O(q))$ is increasing in $J\in[0,\log 2]$ and therefore attains its maximum at $J=\log 2$, where $-2\log 2+2J$ cancels. Using $L+m+1<2(L+1)$ yields
+\begin{align*}
+1-\rho(P) &\le \frac{2\log 2+3qL+O(q)}{L+m+1-3qL-O(q)}
+\le \frac{2\log 2}{L+1} - \frac{(\log 2)m}{(L+1)^2} + 3q + O\!\left(\frac{q}{L}\right) \\
+&\le \frac{2\log 2}{L+1} - (8\log 2-3)q + O\!\left(\frac{q}{L}\right) < 1-\rho(P_2)
+\end{align*}
+for all sufficiently small $q$, since $8\log 2-3>2.54>2$. Thus $\rho(P)>\rho(P_2)$ whenever $m\ge 8qL^2$.
+
+\emph{Case 2 ($m<8qL^2$):} For small $q$, $m<\log 2$, so $R$ has a unique mode $r_0\neq 0$ with $R(r_0)=1-\varepsilon>1/2$. Grouping gives $m=H(R)\ge h(\varepsilon)\ge\varepsilon\log(1/\varepsilon)$, forcing $\varepsilon\le 16qL$ for all small $q$. Set $\alpha:=\varepsilon/q\in[0,16L]$, $\eta_0:=R(-r_0)\in[0,\varepsilon]$, and $\delta_J:=2q(1-q)(\log 2-J(R))$. We bound the three remainder terms:
+\begin{enumerate}
+\item \emph{Bounding $e_-(P)$:} Put $\gamma:=(R*R^-)(0)=\sum_k R(k)^2\ge (1-\varepsilon)^2\ge 1-2\varepsilon$ and $p_0:=(1-q)^2+q^2\gamma=1-2q+O(q^2)$. Dropping the nonnegative conditional entropy of $E$ on $\{X-Y\neq 0\}$ gives
+\begin{align*}
+e_-(P) &\le h(q^2)-p_0 h\!\left(\frac{q^2\gamma}{p_0}\right) = 2q^2(1-\gamma)L + O\big(q^2(1-\gamma)+q^3\big) \\
+&\le 4\varepsilon q^2(L+1) + O(q^3) = o(q^2).
+\end{align*}
+\item \emph{Bounding $q^2(\Delta_-(R)-\Delta_+(R))$:} Its magnitude is at most $q^2 m\le 8q^3 L^2=o(q^2)$.
+\item \emph{Bounding $H(E\mid X+Y)=h(q^2)-e_+(P)$:} For $k\neq 0$, write $a_k:=2q(1-q)R(k)$ and $b_k:=q^2(R*R)(k)$, and split the sum over $k\in\Z$ into three regions:
+\begin{itemize}
+\item \emph{$k=0$:} Set $r_0':=(R*R)(0)=2(1-\varepsilon)\eta_0+\sum_{j\neq\pm r_0}R(j)R(-j)\le 2\eta_0+\varepsilon^2$, and $S_P(0)=(1-q)^2+q^2 r_0'\le 1$. Because $u\mapsto u(2L+1+\log(1/u))$ is increasing on $(0,1]$ and $u\mapsto u\log(1/u)$ is subadditive on $[0,\infty)$,
+\[
+S_P(0)\,h\!\left(\frac{q^2 r_0'}{S_P(0)}\right) \le q^2 r_0'\!\left(2L+1+\log\frac{1}{r_0'}\right) \le 2q^2\eta_0\!\left(2L+1+\log\frac{1}{2\eta_0}\right) + O(q^4 L^3).
+\]
+Meanwhile, rewriting $J(R)=\log 2-\frac{1}{2}\sum_k (R(k)+R(-k))h\big(\frac{R(k)}{R(k)+R(-k)}\big)$ and keeping only $k=\pm r_0$ (distinct since $r_0\neq 0$ in $\Z$) gives
+\[
+\log 2 - J(R) \ge (1-\varepsilon+\eta_0)\,h\!\left(\frac{\eta_0}{1-\varepsilon+\eta_0}\right) \ge \eta_0\log\frac{1-\varepsilon}{\eta_0}.
+\]
+Because $\eta_0\le 16qL$, we have $\log\frac{1-\varepsilon}{\eta_0}\ge (1-o(1))L$ and $\log\frac{1}{2\eta_0}\le\log\frac{1-\varepsilon}{\eta_0}$ for small $q$, so $2q^2\eta_0(2L+1+\log\frac{1}{2\eta_0})\le 8q^2(\log 2-J(R))\le \rho(P_2)\delta_J$ for all small $q$.
+\item \emph{$k=r_0$:} Since $0\notin\supp(R)$, every pair $(j,r_0-j)\in\supp(R)^2$ satisfies $j\neq r_0$ and $r_0-j\neq r_0$, so $(R*R)(r_0)\le\varepsilon^2$. Thus $b_{r_0}\le q^2\varepsilon^2$ and $a_{r_0}\le 2q$, giving
+\[
+(a_{r_0}+b_{r_0})\,h\!\left(\frac{b_{r_0}}{a_{r_0}+b_{r_0}}\right) \le b_{r_0}\!\left(\log\!\left(1+\frac{a_{r_0}}{b_{r_0}}\right)+1\right) = O(q^4 L^3) = o(q^2).
+\]
+\item \emph{$k\notin\{0,r_0\}$:} Define $f(x):=(1+x)\log(1+x)-x\log x$ on $[0,\infty)$, so $(a+b)h(\frac{b}{a+b})=b f(a/b)$ for $b>0$. Since $f'(x)=\log(1+1/x)>0$, $f''(x)=-1/(x(1+x))<0$, and $\frac{\partial}{\partial b}[bf(a/b)]=\log(1+a/b)>0$, applying Jensen's inequality over $\{k\notin\{0,r_0\}:b_k>0\}$ using $\sum_{k\notin\{0,r_0\}} b_k\le q^2$ and $\sum_{k\notin\{0,r_0\}} a_k\le 2q\varepsilon$ yields
+\[
+\sum_{k\notin\{0,r_0\}} (a_k+b_k)\,h\!\left(\frac{b_k}{a_k+b_k}\right) \le q^2 f\!\left(\frac{2\varepsilon}{q}\right) = q^2 f(2\alpha).
+\]
+\end{itemize}
+\end{enumerate}
+
+Substituting these estimates into Lemma~\ref{lem:tail-decomp} gives $N_P-N_2=-\delta_J+H(E\mid X+Y)+o(q^2)$ and $D_P-D_2\ge -\delta_J+q(1-q)H(R)-O(q^3)$. Using $1-N_2/D_2=\rho(P_2)$, the $\delta_J$ term absorbs the $k=0$ collision bound. Since $\alpha\le 16L$, we have $H(R)\ge h(\alpha q)\ge \alpha q(L-\log\alpha)\ge \alpha q(L-\log(16L))$, while $(N_2/D_2)(1-q)=(1-O(L^{-1}))(2\log 2)/L$. Thus there exists $\delta_L=o(1)$ depending only on $q$ such that
+\[
+(N_P-N_2) - \frac{N_2}{D_2}(D_P-D_2) \le q^2\big[f(2\alpha)-2(1-\delta_L)\alpha\log 2\big] + o(q^2).
+\]
+Putting $x:=2\alpha\ge 0$, the concave function $x\mapsto f(x)-(1-\delta_L)(\log 2)x$ is maximized where $f'(x)=\log(1+1/x)=(1-\delta_L)\log 2$, i.e., $1+x^*=2^{1-\delta_L}/(2^{1-\delta_L}-1)=2+O(\delta_L)$. Because $f(x)-xf'(x)=\log(1+x)$ identically, its maximum value is $\log(1+x^*)=\log 2+O(\delta_L)$. Dividing by $D_P\ge F(q)=qL(1-O(L^{-1}))$ gives $\rho(P_2)-\rho(P)\le\frac{\log 2+o(1)}{L}q$. Combining with~\eqref{eq:P2-P3} establishes~\eqref{eq:third-order-opt}.
+\end{IEEEproof}
+
+\begin{remark}[Extension of Theorem~\ref{thm:lower-envelope}(b) to General Abelian Groups]
+The exact third-order lower envelope~\eqref{eq:third-order-opt} extends verbatim to any discrete abelian group $G$ containing an element $g$ of order at least $5$ (taking $P_2=(1-q)\delta_0+q\delta_g$ and $P_3=(1-q)\delta_0+q(1-q/2)\delta_g+\frac{q^2}{2}\delta_{2g}$): in Case~2 of the proof, any law whose tail mode $r_0$ has order $2$ ($r_0=-r_0$) satisfies $J(R)\le\varepsilon\log 2=o(1)$, so~\eqref{eq:all-orders} immediately forces $\rho(P)>\rho(P_2)$.
+\end{remark}
+
+\section{Certified Numerical Verification and Discussion}\label{sec:numeric}
+
+All quantitative bounds in Corollary~\ref{cor:certified-extremals} and Theorem~\ref{thm:upper-envelope}(a) are certified by exact integer and exact rational outward-rounded arithmetic, without floating-point rounding assumptions.
+
+\emph{Sound monotonicity for ratio intervals:} Suppose $[h,H]$, $[s,S]$, and $[d,D]$ are sound bit-entropy enclosures for $H_2(X)$, $H_2(X+Y)$ (or $G_2(2\E X)$), and $H_2(X-Y)$, respectively, with $\min(s,d)>H$. Because $x\mapsto (S-x)/(d-x)$ has derivative $(S-d)/(d-x)^2$, it is increasing on $[h,H]$ when $S\ge d$ (sum-dominant) but \emph{decreasing} when $S<d$ (difference-dominant). Evaluating only $(S-H)/(d-H)$ would round inward whenever $S<d$; the sound outward-rounded enclosure is therefore
+\[
+\left[\min\!\left(\frac{s-h}{D-h},\,\frac{s-H}{D-H}\right),\;\max\!\left(\frac{S-h}{d-h},\,\frac{S-H}{d-H}\right)\right].
+\]
+Using 50-bit exact integer squaring to bound $\lfloor 2^{50}\log_2 x\rfloor$ (Appendix~\ref{app:certificates}) and exact rational $\operatorname{atanh}$-series and Taylor-series enclosures at $q_0=87/1000$, we obtain the outward-rounded certificates in Table~\ref{tab:certified}. In addition, 80-digit decimal evaluations across six diverse tail families on $q\in[10^{-6},1/4]$ observe a maximum normalized error $|(1-\rho(P))-A/B|/q\le 1.8421$ (well within the analytic bound $108$ of Theorem~\ref{thm:lower-envelope}(a)), and at $q=10^{-4},10^{-8},10^{-16},10^{-32}$ the normalized improvement $(\rho(P_2)-\rho(P_3))L/q$ converges as $0.583575\to 0.633991\to 0.662469\to 0.677519\to\log 2\approx 0.693147$, matching $\mathrm{Poisson}(-\log(1-q))$ to six digits by $q=10^{-8}$.
+
+\begin{table}[!t]
+\centering
+\caption{Outward-Rounded Exact Integer and Rational Certificates (50-Bit / Exact Rational Arithmetic)}
+\label{tab:certified}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Witness / Point & Lower bound & Upper bound \\
+\midrule
+$\rho(P_{\mathrm{sum}})$ (lower bound on $c_{\max}$) & 167-pt $P_{\mathrm{sum}}$ in $\{1,\dots,569\}$ & $1.053568631$ & $1.053568632$ \\
+$\rho(P_{\mathrm{diff}})$ (upper bound on $c_{\min}$) & 8-pt $P_{\mathrm{diff}}$ on $\{0,\dots,7\}$ & $0.711652110$ & $0.711652111$ \\
+$\Delta_+(P_{\mathrm{full}})/\Delta_-(P_{\mathrm{full}})$ (typical sums) & 11-pt $P_{\mathrm{full}}$ on $\{0,\dots,10\}$ & $0.712086631$ & $0.712086632$ \\
+$(G_2(2\E X)-H_2(X))/\Delta_-^{(2)}(X)$ (full sumset) & 11-pt $P_{\mathrm{full}}$ on $\{0,\dots,10\}$ & $0.712195506$ & $0.712195507$ \\
+LHS of~\eqref{eq:q-criterion}: $2e^{-A(q_0)}/q_0^2$ & $q_0=87/1000$ ($A=\frac{1364552}{166431}$) & --- & $0.0726528$ \\
+RHS of~\eqref{eq:q-criterion}: $K_{\mathrm{lb}}(F(q_0)-q_0^2\log 2)/q_0$ & $q_0=87/1000$ ($K_{\mathrm{lb}}>0.050844937$) & $0.0792919$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Verification Scope]\label{rem:verification}
+All numerical inequalities in Corollary~\ref{cor:certified-extremals}, Theorem~\ref{thm:upper-envelope}(a) at $q_0=87/1000$, and Table~\ref{tab:certified} are certified by reproducible exact-integer and exact-rational Python scripts archived in the supplementary verification repository. The analytic theorems (Lemma~\ref{lem:tail-decomp}, Theorems~\ref{thm:affine-slice}, \ref{thm:upper-envelope}, and~\ref{thm:lower-envelope}, and Proposition~\ref{prop:linli-obstruction}) are proved in full above and have been audited by independent agents, while their machine-checked formalization in Lean~4 remains pending.
+\end{remark}
+
+\emph{Open questions:} Three natural questions remain open. First, determine the unrestricted constants $c_{\max}\in(1.053568631,2]$ and $c_{\min}\in[1/2,0.711652111)$---in particular, decide whether either factor-of-$2$ bound in~\eqref{eq:mk-bounds} is sharp. Second, determine whether the typical opposite-sumset infimum and the full opposite-sumset infimum in Theorem~\ref{thm:affine-slice} coincide. Third, identify the critical atom-mass threshold $q_{\mathrm{crit}}\in[0.087,1)$ at which the exact upper envelope $\sup_{P\in\cP_q}\rho(P)=(1-qK)^{-1}$ breaks down.
+
+\appendices
+\section{Exact Witness Weights and Interval Arithmetic Details}\label{app:certificates}
+
+\emph{Exact witness weights:} The three integer-weighted witnesses underlying Corollary~\ref{cor:certified-extremals} and Table~\ref{tab:certified} are:
+\begin{itemize}
+\item \emph{Difference-dominant witness $P_{\mathrm{diff}}$} (8 points on $\{0,\dots,7\}$, total weight $10^7$):
+\[
+(8816231,\;1015451,\;148573,\;17739,\;1824,\;167,\;14,\;1).
+\]
+\item \emph{Full-sumset witness $P_{\mathrm{full}}$} (11 points on $\{0,\dots,10\}$, total weight $99999999$):
+\[
+(87875219,\;10044905,\;1713611,\;301614,\;53236,\;9399,\;1659,\;293,\;52,\;9,\;2).
+\]
+\item \emph{Sum-dominant witness $P_{\mathrm{sum}}$} (167 points in $\{1,\dots,569\}$, total weight $10^5$): supported on three residue classes modulo $4$, consisting of a single large atom of weight $17978$ at $268\equiv 0\pmod 4$, a smooth unimodal envelope of $143$ weights on $\{1,5,\dots,569\}\equiv 1\pmod 4$ (peaking at weight $852$ at index $269$), and a nearly symmetric sparse set of $23$ weights on $2\pmod 4$ spanning $\{6,14,\dots,558\}$ (peaking at $3461$ at indices $266$ and $270$). The complete 167-entry integer table is included in the archived verification script.
+\end{itemize}
+
+\emph{Exact 50-bit integer logarithm and entropy enclosures:} With $L_{\mathrm{bit}}:=2^{50}$, for any integer $x\ge 1$ let $k:=\lfloor\log_2 x\rfloor$ and enclose the normalized mantissa $x/2^k\in[1,2)$ in exact scaled integer endpoints $[l_0,u_0]$ with $160$ guard bits. At each of $50$ iterations, square the interval outward ($l_{j+1}:=\lfloor l_j^2/\mathrm{unit}\rfloor$, $u_{j+1}:=\lceil u_j^2/\mathrm{unit}\rceil$); if $l_{j+1}\ge 2\cdot\mathrm{unit}$, emit bit $1$ and halve $[l_{j+1},u_{j+1}]$ outward, while if $u_{j+1}<2\cdot\mathrm{unit}$, emit bit $0$ (aborting on any ambiguous straddle). This certifies $\ell(x):=\lfloor L_{\mathrm{bit}}\log_2 x\rfloor$ exactly. For positive integer weights $\{w_i\}$ summing to $n$, since $\ell(x)\le L_{\mathrm{bit}}\log_2 x<\ell(x)+1$,
+\[
+\ell(n) - 1 - \left\lceil\frac{\sum_i w_i\ell(w_i)}{n}\right\rceil \le L_{\mathrm{bit}} H_2(w) \le \ell(n) + 1 - \left\lfloor\frac{\sum_i w_i\ell(w_i)}{n}\right\rfloor,
+\]
+and analogously for the geometric bound $G_2(m/n)=\frac{1}{n}((m+n)\log_2(m+n)-m\log_2 m-n\log_2 n)$.
+
+\emph{Exact rational endpoint certificate at $q_0=87/1000$:} Here $A(q_0)=1364552/166431$ is an exact rational. Truncating the positive Taylor series $e^{A(q_0)}>\sum_{k=0}^{40} A(q_0)^k/k!$ gives an exact rational upper bound $2/(q_0^2 e^{A(q_0)})<0.0726527708$. For $\log(p/q)$ on the right-hand side of~\eqref{eq:q-criterion}, factor $p/q=2^k r$ with $r\in[3/4,3/2]$ so $|y|=|(r-1)/(r+1)|\le 1/5$, and evaluate $2\sum_{m=0}^{39} z^{2m+1}/(2m+1)$ with exact remainder bound $2|z|^{81}/(81(1-z^2))$ for $z=1/3$ (giving $\log 2$) and $z=y$ (giving $\log r$). Combining with $K_{\mathrm{lb}}=1-1/c_{\mathrm{lb}}$ from the 50-bit sound lower bound on $\rho(P_{\mathrm{sum}})$ yields the outward-rounded lower bound $K_{\mathrm{lb}}(F(q_0)-q_0^2\log 2)/q_0>0.0792919620$, certifying~\eqref{eq:q-criterion} with a positive margin exceeding $6.6\times 10^{-3}$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The numerical witness bounds and rational endpoint certificate were validated by exact integer and rational interval arithmetic, and the analytic proofs were cross-checked by independent AI agents; machine-checked Lean~4 formalization is pending, and no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

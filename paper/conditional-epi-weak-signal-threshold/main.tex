@@ -1,0 +1,607 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Weak-Signal Mutual Information Thresholds, a Matrix Reverse Entropy Power Inequality, and the Small-Common-Summand Strong Entropy Power Inequality},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Entropy power inequality, Fisher information, mutual information, weak-signal asymptotics, log-concave distributions, Donsker-Varadhan variational formula}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Sph}{\mathbb{S}}
+
+\title{Weak-Signal Mutual Information Thresholds, a Matrix Reverse Entropy Power Inequality, and the Small-Common-Summand Strong Entropy Power Inequality}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytic proofs are corroborated by
+reproducible exact-rational and numerical diagnostics and cross-checked by independent agents
+(machine-checked Lean~4 formalization is pending).
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/conditional-epi-weak-signal-threshold.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Weak-Signal Mutual Information Thresholds and Small-Common Strong EPI}{Weak-Signal Mutual Information Thresholds and Small-Common Strong EPI}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We resolve the weak-signal (small common summand) regime of Courtade's strong entropy power inequality (EPI) in arbitrary dimension $d \ge 1$ for unconstrained non-Gaussian distributions, and establish a sharp tail-exponent threshold governing weak-signal mutual information expansions. First, via a finite-truncation Donsker--Varadhan variational bound, we prove an explicit non-asymptotic lower bound on $2I(W; U + \epsilon W)/\epsilon^2$ for an arbitrary random vector $U$ (without density, finite-entropy, or moment assumptions) and an independent finite-second-moment perturbation $W$ with possibly singular covariance $C \succeq 0$. This yields the universal lower limit $\mathcal{J}_C(U)$, uniformity over uniformly integrable families, and an explicit $O(\epsilon^{p-2})$ rate when $W$ has a finite $p$-th moment ($p \in (2,3]$). Second, we prove an exact phase transition at tail exponent $\alpha = 2$ for the matching two-sided expansion: every positive $C^2$ density $p_U = e^{-V}$ with $\nabla^2 V \preceq \Lambda$ (covering Cauchy, Student-$t_\nu$, logistic, Gaussian mixtures, and $p_\alpha(x) \propto e^{-(1+x^2)^{\alpha/2}}$ for $\alpha \in (0,2]$) satisfies $2I(W; U+\epsilon W)/\epsilon^2 \to \Tr(C J(U))$ without moment or entropy assumptions on $U$, whereas a single real-analytic Gaussian mixture $W$ with finite variance and Fisher information at most $1$ drives the upper limit to $+\infty$ for every strongly log-concave $p_\alpha$ with $\alpha > 2$. Third, we prove the matrix reverse EPI $N(X)N(Y)\det(J(X)+J(Y))^{1/d} \ge N(X+Y)$, decompose the small-$\epsilon$ strong-EPI slope into three nonnegative deficits, derive a constructive cutoff $\epsilon_0 > 0$ under $\Lambda$-smoothness, and extend strict validity to the full operator-norm ball $\|T\|_{\op} \le \delta(X,Y,W)$ in $GL_d(\R)$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Entropy power inequality, Fisher information, mutual information, weak-signal asymptotics, log-concave distributions, Donsker--Varadhan variational formula.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{S}{hannon}'s entropy power inequality (EPI)~\cite{Shannon48}, rigorously proved by Stam~\cite{Stam59} and Blachman~\cite{Blachman65} and extended along Gaussian diffusions and linear projections by Costa~\cite{Costa85}, Dembo, Cover, and Thomas~\cite{DemboCoverThomas91}, Zamir and Feder~\cite{ZamirFeder93}, and Rioul~\cite{Rioul11}, asserts that $N(X+Y) \ge N(X) + N(Y)$ for independent continuous random vectors $X, Y$ in $\R^d$. For three independent summands $X, Y, W$, Madiman~\cite{Madiman08} and Kontoyiannis and Madiman~\cite{KontoyiannisMadiman14} established the submodularity of differential entropy, $N(X+W)N(Y+W) \ge N(X+Y+W)N(W)$. Courtade~\cite{Courtade18} proved a striking \emph{strong EPI} that simultaneously tightens Shannon's EPI and Madiman's submodularity whenever the common summand $W$ is Gaussian:
+\begin{equation}\label{eq:strong-epi}
+N(X+W)\,N(Y+W) \;\ge\; N(X+Y+W)\,N(W) + N(X)\,N(Y).
+\end{equation}
+Whether \eqref{eq:strong-epi} continues to hold for an arbitrary \emph{non-Gaussian} independent summand $W$ remains open in general.
+
+This note resolves \eqref{eq:strong-epi} completely in the weak-signal regime where the common summand is scaled by a small scalar $\epsilon > 0$ or an arbitrary small invertible matrix $T \in GL_d(\R)$, and reveals an unexpected phase transition in the classical weak-signal expansion of $I(W; U + \epsilon W)$. To position our results quantitatively against prior art, we address four benchmark questions and summarize the comparison in Table~\ref{tab:prior-art}.
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison with Prior Art in Weak-Signal Mutual Information and Strong/Reverse EPIs.}
+\label{tab:prior-art}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Reference & Problem / Regime & Standing Hypotheses & Result / Limitation \\
+\midrule
+Courtade~\cite{Courtade18} (Thms.~3--4) & Strong EPI \& isotropic reverse EPI & $W$ Gaussian in Thm.~3; smooth finite-$J$ $(X,Y)$ in Thm.~4 & Proves \eqref{eq:strong-epi} for Gaussian $W$, and $N(X)N(Y)(\Tr J(X)+\Tr J(Y)) \ge d N(X+Y)$; non-Gaussian $W$ open. \\
+Courtade--Fathi--Pananjady~\cite{CourtadeFathiPananjady18} & Quantitative EPI stability & Uniformly log-concave (or Gaussian) summands & $W_2$ stability of Shannon's EPI; shows instability for Gaussian mixtures; does not treat three-summand \eqref{eq:strong-epi}. \\
+Guo--Shamai--Verd\'u~\cite{GuoShamaiVerdu05}; Prelov--Verd\'u~\cite{PrelovVerdu04}; Wu--Verd\'u~\cite{WuVerdu11,WuVerdu12} & I--MMSE, low-SNR second-order, \& MMSE functionals & Additive \emph{Gaussian} noise $U \sim \mathcal{N}(0,\Sigma)$ (and fading/near-Gaussian models) & Exact $\frac{d}{d\mathrm{snr}}I = \frac{1}{2}\mathrm{mmse}$, $2I/\epsilon^2 \to \Tr(C\Sigma^{-1})$, and $O(\epsilon^4)$ low-SNR terms; restricted to Gaussian (or near-Gaussian) noise. \\
+Prelov--van der Meulen~\cite{PrelovVanDerMeulen93,PrelovVanDerMeulen03} & Non-Gaussian weak-signal $I(W; U+\epsilon W)$ & Smoothness, integrable score derivatives, and strong input/noise tail bounds & Two-sided $2I/\epsilon^2 = \Tr(CJ(U)) + o(1)$; leaves open minimal tail regularity and non-asymptotic rates under finite variance alone. \\
+Costa~\cite{Costa85}; Dembo--Cover--Thomas~\cite{DemboCoverThomas91}; Zamir--Feder~\cite{ZamirFeder93}; Rioul~\cite{Rioul11} & Concavity of $N(X+\sqrt{t}Z)$ and EPI proofs & Gaussian perturbation / linear transforms & Establishes de~Bruijn, Blachman--Stam, and EPI; does not yield three-summand non-Gaussian strong EPI. \\
+\textbf{This Note} & Weak-signal $I$, matrix reverse EPI, \& small-common \eqref{eq:strong-epi} & Thm.~1: arbitrary $U$, $C \succeq 0$; Thm.~2: $\nabla^2 V \preceq \Lambda$ vs.\ $\alpha > 2$; Thm.~3/Cor.~1: finite $h$, $\E\|\cdot\|^2 < \infty$ & Explicit $O(\epsilon^{p-2})$ lower bound; exact $\alpha=2$ phase transition; matrix reverse EPI; three-term gap; full $GL_d(\R)$ ball $\|T\|_{\op} \le \delta$. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{1) Strongest existing results:} For \eqref{eq:strong-epi}, Courtade's Theorem~3~\cite{Courtade18} handles arbitrary $(X,Y)$ only when $W$ is Gaussian, while Courtade's Theorem~4~\cite{Courtade18} gives the isotropic reverse EPI $N(X)N(Y)(\Tr J(X) + \Tr J(Y)) \ge d N(X+Y)$. In weak-signal estimation under additive Gaussian noise $U \sim \mathcal{N}(0,\Sigma)$, the I--MMSE identity~\cite{GuoShamaiVerdu05}, second-order low-SNR expansions~\cite{PrelovVerdu04}, and functional MMSE analyses~\cite{WuVerdu11,WuVerdu12} give exact quadratic behavior $2I(W; U + \epsilon W)/\epsilon^2 \to \Tr(C\Sigma^{-1})$ for arbitrary finite-second-moment $W$. For non-Gaussian noise $U$, Prelov and van der Meulen~\cite{PrelovVanDerMeulen93,PrelovVanDerMeulen03} proved the Fisher-matrix expansion $2I(W; U + \epsilon W)/\epsilon^2 \to \Tr(C J(U))$ under smoothness, integrability, and strong input/noise tail conditions (such as bounded support or stretched-exponential tail decay on the input).
+
+\emph{2) Technical barriers:} Attempting to prove \eqref{eq:strong-epi} for small non-Gaussian $\epsilon W$ by a two-sided Taylor expansion of $h(X+\epsilon W)$ and $h(Y+\epsilon W)$ stalls immediately: as we show in Theorem~\ref{thm:phase-transition}(b) and Proposition~\ref{prop:bump}, even when $U$ and $W$ are smooth with finite entropies, finite second moments, and finite Fisher informations---indeed, even when $U$ is strictly positive, real-analytic, and strongly log-concave---the two-sided limit $\lim_{\epsilon\downarrow 0} 2I(W; U+\epsilon W)/\epsilon^2$ can fail catastrophically with $\limsup = +\infty$. A second barrier appears in high dimensions $d \ge 2$: Courtade's isotropic reverse EPI leaves both an AM--GM trace slack and an anisotropic gap, and extending small-scale validity from isotropic rays $\epsilon W$ to arbitrary small matrices $T W$ encounters singular limits $\det(T/\|T\|_{\op}) \to 0$ where standard nondegenerate Fisher arguments collapse.
+
+\emph{3) New conceptual and analytical ingredients:} We overcome these barriers via four mechanisms:
+\begin{itemize}
+\item Retaining exact finite-truncation covariance identities $C_R \preceq C$ and $\E[\tilde{W}\psi_R(\tilde{W})^\T] = C - \E[T_R T_R^\T]$ inside the Donsker--Varadhan variational formula~\cite{DonskerVaradhan75} produces a \emph{non-asymptotic, one-sided} lower bound (Theorem~\ref{thm:weak-signal}) requiring \emph{no} density, entropy, or moment hypothesis on $U$ and allowing singular $C \succeq 0$.
+\item Pairing a symmetric-difference Kullback--Leibler (KL) upper bound with Theorem~\ref{thm:weak-signal} applied to rank-$1$ Rademacher perturbations proves $J(U) \preceq \Lambda$, $\E[\nabla V(U)] = 0$, $\E[\nabla^2 V(U)] = J(U)$, and the exact limit $2I/\epsilon^2 \to \Tr(C J(U))$ for every $\Lambda$-smooth potential $V = -\log p_U$ with zero moment hypotheses on $U$ (Theorem~\ref{thm:phase-transition}(a)). Conversely, a single real-analytic Gaussian mixture $W = V + G_1$ tested via data processing $V \to W \to U_\alpha + \epsilon W$ shows that the tail exponent $\alpha = 2$ is an exact threshold (Theorem~\ref{thm:phase-transition}(b)).
+\item Optimizing the whitened Courtade reverse EPI over $C \succ 0$ eliminates the AM--GM slack to yield the \emph{matrix reverse EPI} $N(X)N(Y)\det(J(X)+J(Y))^{1/d} \ge N(X+Y)$, together with an exact three-term nonnegative decomposition of the strong-EPI slope and a constructive finite cutoff $\epsilon_0 > 0$ via data processing (Theorem~\ref{thm:strong-epi}).
+\item Combining the singular-$C$ lower bound of Theorem~\ref{thm:weak-signal} with a variational Cram\'er--Rao inequality (Lemma~\ref{lem:var-cr}) and compactness on the operator-norm unit sphere lifts small-scale validity to the full $d^2$-dimensional ball $\|T\|_{\op} \le \delta(X,Y,W)$ in $GL_d(\R)$ with unrestricted condition number (Corollary~\ref{cor:gl-ball}).
+\end{itemize}
+
+\emph{4) Sharpness and remaining limitations:} The $\alpha = 2$ phase transition in Theorem~\ref{thm:phase-transition} is completely sharp within the real-analytic family $p_\alpha(x) \propto e^{-(1+x^2)^{\alpha/2}}$, the matrix reverse EPI is attained for every pair of (not necessarily proportional) Gaussians and is strictly positive whenever one summand is Gaussian and the other is non-Gaussian, and the small-common-summand slope lower bound $N(X+Y)((\det C)^{1/d} - N(W))$ is tight for Gaussian $(X,Y)$ with matched covariance $C \propto (A^{-1}+B^{-1})^{-1}$. Two natural questions remain open: extending \eqref{eq:strong-epi} to finite intermediate scales of arbitrary non-Gaussian triples (where non-Gaussian laws fail to form a convolution semigroup), and characterizing equality in the matrix reverse EPI when neither $X$ nor $Y$ is assumed Gaussian.
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} sets notation and proves two technical lemmas (entropy $L^2$-continuity and variational Cram\'er--Rao). Section~\ref{sec:weak-signal} proves Theorem~\ref{thm:weak-signal} (universal finite-$\epsilon$ weak-signal lower bound and $O(\epsilon^{p-2})$ rate). Section~\ref{sec:phase} proves Theorem~\ref{thm:phase-transition} (exact $\alpha = 2$ phase transition) and Proposition~\ref{prop:bump} (compactly supported bump witness). Section~\ref{sec:strong-epi} proves Theorem~\ref{thm:strong-epi} (matrix reverse EPI, three-term decomposition, small-$\epsilon$ strong EPI, and constructive cutoff) and Corollary~\ref{cor:gl-ball} (full $GL_d(\R)$ neighborhood). Section~\ref{sec:numerics} reports reproducible exact-rational and numerical diagnostics, and Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Preliminaries and Technical Lemmas}\label{sec:prelim}
+
+All logarithms are natural ($\log = \ln$), and all entropies, relative entropies, and mutual informations are measured in nats. For a random vector $X$ on $\R^d$ with Lebesgue density $p_X$, its differential entropy and entropy power are
+\[
+h(X) := -\int_{\R^d} p_X(x)\log p_X(x)\,dx, \qquad
+N(X) := \frac{1}{2\pi e}\exp\!\left(\frac{2}{d} h(X)\right),
+\]
+whenever the integral exists. We denote by $\|\cdot\|$ the Euclidean norm on $\R^d$, by $\|A\|_{\op} := \sup_{\|v\|=1}\|Av\|$ the operator norm of a matrix $A \in \R^{d\times d}$, by $\Sph_+^d$ (resp.\ $\Sph_{++}^d$) the cone of symmetric positive semidefinite (resp.\ positive definite) $d\times d$ matrices, and by $\preceq$ the Loewner order. For $\phi \in C_c^\infty(\R^d; \R^d)$, we write $D\phi(u) \in \R^{d\times d}$ for its Jacobian matrix $(D\phi(u))_{ij} = \partial \phi_i(u)/\partial u_j$ and define the uniform norms
+\[
+\begin{aligned}
+\|\phi\|_\infty &:= \sup_{u\in\R^d}\|\phi(u)\|, \qquad
+\|D\phi\|_{\op,\infty} := \sup_{u\in\R^d}\|D\phi(u)\|_{\op}, \\
+\|D^2\phi\|_\infty &:= \sup_{u\in\R^d}\sup_{\|v\|=1}\|D^2\phi(u)[v,v]\|,
+\end{aligned}
+\]
+where $D^2\phi(u)[v,v] := \left.\frac{d^2}{dt^2}\phi(u+tv)\right|_{t=0}$. With this convention, Taylor's formula gives
+\begin{equation}\label{eq:taylor-phi}
+\bigl\|\phi(u+v) - \phi(u) - D\phi(u)v\bigr\| \;\le\; \frac{1}{2}\|D^2\phi\|_\infty \|v\|^2 \qquad (\forall u, v \in \R^d).
+\end{equation}
+
+For any random vector $U$ on $\R^d$, any $C \in \Sph_+^d$, and any $\phi \in C_c^\infty(\R^d;\R^d)$, define the variational functional and extended directional Fisher information
+\begin{equation}\label{eq:var-fisher}
+\begin{aligned}
+\mathcal{F}_C(U;\phi) &:= \E\!\left[2\Tr\bigl(C D\phi(U)\bigr) - \phi(U)^\T C \phi(U)\right], \\
+\mathcal{J}_C(U) &:= \sup_{\phi \in C_c^\infty(\R^d;\R^d)} \mathcal{F}_C(U;\phi) \in [0,\infty].
+\end{aligned}
+\end{equation}
+Testing $\phi \equiv 0$ shows $\mathcal{J}_C(U) \ge 0$. Note that $\mathcal{J}_C(U)$ is translation-invariant and satisfies the convolution data-processing property $\mathcal{J}_C(U + V) \le \mathcal{J}_C(U)$ for any independent $V$, because $\mathcal{F}_C(U+V;\phi) = \E_V[\mathcal{F}_C(U;\phi(\cdot+V))] \le \mathcal{J}_C(U)$.
+
+When $U$ has a density $p_U$ and $C \in \Sph_{++}^d$, finiteness $\mathcal{J}_C(U) < \infty$ is equivalent to the existence of a weak score $b \in L^2(P_U; \R^d)$ satisfying $\nabla p_U = -p_U b$ in the sense of distributions: optimizing $\mathcal{F}_C(U; t\phi)$ over $t \in \R$ shows that $\phi \mapsto \E[\Tr(C D\phi(U))]$ is a bounded linear functional on the Hilbert space $L^2(P_U; (\R^d, \langle\cdot, C\cdot\rangle))$ of squared norm $\mathcal{J}_C(U)$, so Riesz representation produces $b \in L^2(P_U;\R^d)$ with $\int \Tr(C D\phi) p_U = \int \phi^\T C b\, p_U$ for all $\phi \in C_c^\infty$ (testing $\phi = \psi C^{-1} e_k$ gives $\partial_k p_U = -p_U b_k$). Conversely, whenever $U$ has a density $p_U$ with weak score $b \in L^2(P_U;\R^d)$, integration by parts gives $\mathcal{F}_C(U;\phi) = \E[b(U)^\T C b(U)] - \E[(\phi(U)-b(U))^\T C (\phi(U)-b(U))]$ for \emph{every} $C \in \Sph_+^d$ (including singular $C$), and density of $C_c^\infty(\R^d;\R^d)$ in $L^2(P_U;\R^d)$ (with $\E[(\phi-b)^\T C(\phi-b)] \le \|C\|_{\op}\E\|\phi-b\|^2$) yields
+\begin{equation}\label{eq:weak-score-id}
+\mathcal{J}_C(U) = \Tr\bigl(C J(U)\bigr), \qquad J(U) := \E\!\left[b(U) b(U)^\T\right] \in \Sph_+^d.
+\end{equation}
+When $p_U \in C^1(\R^d)$ is strictly positive with $\nabla\log p_U \in L^2(P_U)$, we have $b = -\nabla\log p_U$ and $J(U)$ is the standard Fisher information matrix (whereas Courtade's scalar Fisher information~\cite{Courtade18} equals $\Tr(J(U))$). Throughout, $G_\Gamma \sim \mathcal{N}(0,\Gamma)$ denotes an independent centered Gaussian vector of covariance $\Gamma \in \Sph_{++}^d$, and $h_2(q) := -q\log q - (1-q)\log(1-q)$ denotes binary entropy in nats.
+
+We record two short lemmas used throughout Sections~\ref{sec:weak-signal}--\ref{sec:strong-epi}.
+
+\begin{lemma}[Entropy Finiteness and $L^2$-Continuity]\label{lem:entropy-cont}
+Let $U$ on $\R^d$ have a density with finite differential entropy $h(U) \in \R$ and finite second moment $\E\|U\|^2 < \infty$. If $W$ is independent of $U$ with $\E\|W\|^2 < \infty$, then for every $\epsilon \in \R$, $U + \epsilon W$ has finite differential entropy satisfying
+\begin{equation}\label{eq:h-mi-id}
+h(U + \epsilon W) = h(U) + I(W; U + \epsilon W) \;\ge\; h(U).
+\end{equation}
+Moreover, if $\{Z_n\}_{n\ge 1}$ is any sequence of random vectors independent of $U$ with $\E\|Z_n\|^2 \to 0$, then $\lim_{n\to\infty} h(U + Z_n) = h(U)$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\gamma = \mathcal{N}(0, I_d)$. For every fixed $w \in \R^d$, $P_{U+\epsilon w} \ll \gamma$ with
+\[
+\DKL(P_{U+\epsilon w}\|\gamma) = -h(U) + \frac{d}{2}\log(2\pi) + \frac{1}{2}\E\|U+\epsilon w\|^2 < \infty.
+\]
+Integrating over $W$ yields $\E_W[\DKL(P_{U+\epsilon W\mid W}\|\gamma)] < \infty$. By convexity of relative entropy, $\DKL(P_{U+\epsilon W}\|\gamma) \le \E_W[\DKL(P_{U+\epsilon W\mid W}\|\gamma)] < \infty$. Because $\int (\log\frac{dP}{dQ})_-\,dP \le e^{-1}$ for any $P \ll Q$, the log-densities with respect to $\gamma$ are integrable, giving $h(U+\epsilon W) \in \R$ and the chain rule
+\[
+\E_W[\DKL(P_{U+\epsilon W\mid W}\|\gamma)] = \DKL(P_{U+\epsilon W}\|\gamma) + I(W; U+\epsilon W),
+\]
+which rearranges to \eqref{eq:h-mi-id} since $\E\|U+\epsilon W\|^2$ cancels on both sides. For a sequence $Z_n \to 0$ in $L^2$ independent of $U$, \eqref{eq:h-mi-id} gives $h(U+Z_n) \ge h(U)$. Conversely, $U + Z_n \Rightarrow U$ weakly, so weak lower semicontinuity of $\DKL(\cdot\|\gamma)$ gives $\liminf_{n\to\infty}\DKL(P_{U+Z_n}\|\gamma) \ge \DKL(P_U\|\gamma)$; since $\E\|U+Z_n\|^2 \to \E\|U\|^2$, it follows that $\limsup_{n\to\infty} h(U+Z_n) \le h(U)$.
+\end{IEEEproof}
+
+\begin{lemma}[Variational Cram\'er--Rao Lower Bound]\label{lem:var-cr}
+Let $U$ be any random vector on $\R^d$ with $\E\|U\|^2 < \infty$, and let $S \in \Sph_+^d$. For every unit vector $v \in \R^d$ with $\Var(v^\T U) > 0$,
+\begin{equation}\label{eq:var-cr}
+\mathcal{J}_S(U) \;\ge\; \frac{v^\T S v}{\Var(v^\T U)}.
+\end{equation}
+In particular, if $U$ has a density with finite second moment and finite weak-score Fisher matrix $J(U)$, then $J(U) \succeq \Cov(U)^{-1} \succ 0$.
+\end{lemma}
+
+\begin{IEEEproof}
+By translation invariance of $\mathcal{J}_S$, assume $\E[U] = 0$. Fix a smooth cutoff $\chi \in C_c^\infty(\R)$ with $0 \le \chi \le 1$, $\chi \equiv 1$ on $[0,1]$, $\chi \equiv 0$ on $[2,\infty)$, and $|\chi'| \le 2$. For $t \in \R$ and $R > 0$, set $\phi_R(u) := t\,\chi(\|u\|/R)(v^\T u)v \in C_c^\infty(\R^d;\R^d)$. Differentiating yields
+\[
+\Tr\bigl(S D\phi_R(u)\bigr) = t(v^\T S v)\chi(\|u\|/R) + t\,\frac{\chi'(\|u\|/R)}{R}(v^\T u)\frac{u^\T S v}{\|u\|}.
+\]
+Since $\chi'(\|u\|/R) = 0$ outside $R \le \|u\| \le 2R$, where $|v^\T u|/R \le 2$ and $|u^\T S v|/\|u\| \le \|Sv\|$, the magnitude of the second term is at most $4|t|\|Sv\|\Ind_{\{\|u\|\ge R\}}$. By dominated convergence as $R \to \infty$, we obtain $\E[\Tr(S D\phi_R(U))] \to t(v^\T S v)$ and $\E[\phi_R(U)^\T S \phi_R(U)] \to t^2(v^\T S v)\Var(v^\T U)$. Hence $\mathcal{J}_S(U) \ge (v^\T S v)(2t - t^2\Var(v^\T U))$ for all $t \in \R$; choosing $t = 1/\Var(v^\T U)$ proves \eqref{eq:var-cr}.
+
+If $U$ has a density with finite second moment (so $\Sigma_U := \Cov(U) \in \Sph_{++}^d$) and finite weak score $b \in L^2(P_U;\R^d)$, then for each $i, j \in \{1,\dots,d\}$ test $\phi_{R,i,j}(u) := \chi(\|u\|/R)\,u_j e_i \in C_c^\infty(\R^d;\R^d)$ (with $\E[U] = 0$) in $\E[\Tr(D\phi_{R,i,j}(U))] = \E[\phi_{R,i,j}(U)^\T b(U)]$. Since $\Tr(D\phi_{R,i,j}(u)) = \chi(\|u\|/R)\delta_{ij} + \frac{\chi'(\|u\|/R)}{R}\frac{u_i u_j}{\|u\|}$ with the second term bounded in magnitude by $4\Ind_{\{\|u\|\ge R\}}$, and $U_j b_i(U) \in L^1(P_U)$, dominated convergence as $R \to \infty$ gives $\E[b_i(U)U_j] = \delta_{ij}$ for all $i,j$, i.e., $\E[b(U)U^\T] = I_d$. Hence $\E[(b(U)-\Sigma_U^{-1}U)(b(U)-\Sigma_U^{-1}U)^\T] = J(U) - \Sigma_U^{-1} \succeq 0$.
+\end{IEEEproof}
+
+\section{Universal Weak-Signal Lower Bound and \texorpdfstring{$O(\epsilon^{p-2})$}{O(eps\^{}(p-2))} Rate}\label{sec:weak-signal}
+
+Our first main theorem establishes an unconditional finite-$(\epsilon, R)$ Donsker--Varadhan lower bound on $2I(W; U+\epsilon W)/\epsilon^2$ requiring no regularity on $U$ and permitting singular covariances $C \in \Sph_+^d$.
+
+\begin{theorem}[Universal Non-Asymptotic Weak-Signal Lower Bound]\label{thm:weak-signal}
+Let $U$ be an arbitrary random vector in $\R^d$ (no density, finite-entropy, or moment hypothesis), and let $W$ be independent of $U$ with $\E\|W\|^2 < \infty$, $\tilde{W} := W - \E[W]$, and $C := \Cov(W) \in \Sph_+^d$. For $R > 0$, define the tail second moment $\eta_W(R) := \E[\|\tilde{W}\|^2 \Ind_{\{\|\tilde{W}\|>R\}}]$.
+\begin{enumerate}
+\item[(a)] \emph{Finite-$(\epsilon,R)$ bound and universal lower limit:} For every $\phi \in C_c^\infty(\R^d;\R^d)$, $\epsilon > 0$, and $R > 0$,
+\begin{equation}\label{eq:dv-finite}
+\begin{aligned}
+\frac{2I(W; U + \epsilon W)}{\epsilon^2}
+&\;\ge\; \mathcal{F}_C(U;\phi) - 2\|D\phi\|_{\op,\infty}\eta_W(R) \\
+&\quad - \epsilon\Bigl(2R\|D^2\phi\|_\infty \Tr(C)
+  + 2\|\phi\|_\infty\|D\phi\|_{\op,\infty}\|C\|_{\op}(\Tr C)^{1/2}\Bigr) \\
+&\quad - \frac{2e^{2\epsilon R\|\phi\|_\infty}}{3}\,\epsilon R\|\phi\|_\infty^3\|C\|_{\op}.
+\end{aligned}
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:dv-liminf}
+\liminf_{\epsilon\downarrow 0}\frac{2I(W; U + \epsilon W)}{\epsilon^2} \;\ge\; \mathcal{J}_C(U),
+\end{equation}
+and the lower limit \eqref{eq:dv-liminf} holds uniformly over any family of laws $W$ with fixed covariance $C$ whose centered squared norms $\{\|\tilde{W}\|^2\}$ are uniformly integrable.
+\item[(b)] \emph{Explicit $O(\epsilon^{p-2})$ rate:} If $M_p := \E[\|\tilde{W}\|^p] < \infty$ for some $p \in (2, 3]$, then for every $\phi \in C_c^\infty(\R^d;\R^d)$ with $\|\phi\|_\infty > 0$ and every $\epsilon > 0$,
+\begin{equation}\label{eq:dv-rate}
+\frac{2I(W; U + \epsilon W)}{\epsilon^2}
+\;\ge\; \mathcal{F}_C(U;\phi) - K_p(\phi) M_p\,\epsilon^{p-2}
+  - 2\|\phi\|_\infty\|D\phi\|_{\op,\infty}\|C\|_{\op}(\Tr C)^{1/2}\,\epsilon,
+\end{equation}
+where
+\[
+K_p(\phi) := 2\|D\phi\|_{\op,\infty}(2\|\phi\|_\infty)^{p-2}
+  + 4(2\|D\phi\|_{\op,\infty})^{3-p}\!\left(\tfrac{1}{2}\|D^2\phi\|_\infty\right)^{p-2}
+  + \frac{2^p e}{3}\|\phi\|_\infty^p.
+\]
+In particular, when $\E\|\tilde{W}\|^3 < \infty$, the approximation error is $O(\epsilon)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Since $I(W; U + \epsilon W) = I(\tilde{W}; U + \epsilon\tilde{W})$ by bijective shifts, we work with $\tilde{W}$. For $R > 0$, decompose $\tilde{W} = W_R + T_R$, where $W_R := \tilde{W}\Ind_{\{\|\tilde{W}\|\le R\}}$ and $T_R := \tilde{W}\Ind_{\{\|\tilde{W}\|>R\}}$, and put $\mu_R := \E[W_R] = -\E[T_R]$ and $\psi_R(\tilde{W}) := W_R - \mu_R$. Then $\E[\psi_R(\tilde{W})] = 0$, $\|\psi_R(\tilde{W})\| \le \|W_R\| + \|\mu_R\| \le 2R$, and because $T_R W_R^\T = 0$ and $\E[\tilde{W}] = 0$, we have the exact finite-$R$ identities
+\begin{equation}\label{eq:finite-R-ids}
+\begin{aligned}
+\E[\tilde{W}\psi_R(\tilde{W})^\T] &= \E[W_R W_R^\T] = C - \E[T_R T_R^\T], \\
+C_R &:= \E[\psi_R(\tilde{W})\psi_R(\tilde{W})^\T] = \E[W_R W_R^\T] - \mu_R\mu_R^\T \preceq C.
+\end{aligned}
+\end{equation}
+
+Set $Z_\epsilon := U + \epsilon\tilde{W}$, $P := P_{\tilde{W}, Z_\epsilon}$, $Q := P_{\tilde{W}} \otimes P_{Z_\epsilon}$, and $F_\epsilon(w,z) := \epsilon\,\psi_R(w)^\T\phi(z)$. Then $|F_\epsilon| \le 2\epsilon R\|\phi\|_\infty =: a$. For arbitrary probability measures $P, Q$ and bounded measurable $F_\epsilon$, the Donsker--Varadhan variational formula~\cite{DonskerVaradhan75} and $\log(1+u) \le u$ yield
+\begin{equation}\label{eq:dv-base}
+I(W; U + \epsilon W) = \DKL(P\|Q) \;\ge\; \E_P[F_\epsilon] - \log\E_Q[e^{F_\epsilon}] \;\ge\; \E_P[F_\epsilon] - \bigl(\E_Q[e^{F_\epsilon}] - 1\bigr).
+\end{equation}
+
+\emph{Joint term $\E_P[F_\epsilon]$.} Write $r(u,v) := \phi(u+v) - \phi(u) - D\phi(u)v$. Using $\E[\psi_R(\tilde{W})] = 0$, $U \perp \tilde{W}$, and \eqref{eq:finite-R-ids},
+\[
+\E_P[F_\epsilon]
+= \epsilon^2\E\bigl[\Tr(C D\phi(U))\bigr] - \epsilon^2\E\bigl[T_R^\T D\phi(U) T_R\bigr]
+  + \epsilon\,\E\bigl[\psi_R(\tilde{W})^\T r(U, \epsilon\tilde{W})\bigr].
+\]
+The truncation error satisfies $|\E[T_R^\T D\phi(U) T_R]| \le \|D\phi\|_{\op,\infty}\eta_W(R)$. For the remainder:
+\begin{itemize}
+\item In part~(a), \eqref{eq:taylor-phi} and $\|\psi_R(\tilde{W})\| \le 2R$ give
+\[
+\bigl|\epsilon\,\E[\psi_R(\tilde{W})^\T r(U,\epsilon\tilde{W})]\bigr|
+\;\le\; \epsilon^3 R\|D^2\phi\|_\infty \E\|\tilde{W}\|^2
+= \epsilon^3 R\|D^2\phi\|_\infty\Tr(C).
+\]
+\item In part~(b), combining the mean-value bound $\|r(u,v)\| \le 2\|D\phi\|_{\op,\infty}\|v\|$ with \eqref{eq:taylor-phi} by geometric interpolation (weights $3-p \in [0,1)$ and $p-2 \in (0,1]$) gives
+\[
+\|r(u,\epsilon\tilde{W})\| \;\le\; (2\|D\phi\|_{\op,\infty})^{3-p}\!\left(\tfrac{1}{2}\|D^2\phi\|_\infty\right)^{p-2} \epsilon^{p-1}\|\tilde{W}\|^{p-1}.
+\]
+By H\"older's inequality (exponents $p$ and $\frac{p}{p-1}$) and Minkowski's inequality $\|\psi_R(\tilde{W})\|_{L^p} \le \|W_R\|_{L^p} + \|\mu_R\| \le 2\|\tilde{W}\|_{L^p}$, we obtain $\E[\|\psi_R(\tilde{W})\|\|\tilde{W}\|^{p-1}] \le 2M_p$. Moreover, Markov's inequality gives $\eta_W(R) \le R^{-(p-2)} M_p$.
+\end{itemize}
+
+\emph{Product term $\E_Q[e^{F_\epsilon}] - 1$.} For $|x| \le a$, the power-series inequality $(m+3)! \ge 6\,m!$ gives $e^x \le 1 + x + \frac{1}{2}x^2 + \frac{e^a}{6}|x|^3$. Since $\E_Q[F_\epsilon] = 0$,
+\[
+\E_Q[e^{F_\epsilon}] - 1 \;\le\; \frac{\epsilon^2}{2}\E\bigl[\phi(Z_\epsilon)^\T C_R \phi(Z_\epsilon)\bigr] + \frac{e^a}{6}\E_Q[|F_\epsilon|^3].
+\]
+From $0 \preceq C_R \preceq C$ in \eqref{eq:finite-R-ids}, we have $\phi(U)^\T C_R \phi(U) \le \phi(U)^\T C \phi(U)$ and $\|C_R\|_{\op} \le \|C\|_{\op}$, while
+\[
+\begin{aligned}
+\bigl|\phi(Z_\epsilon)^\T C_R \phi(Z_\epsilon) - \phi(U)^\T C_R \phi(U)\bigr|
+&= \bigl|(\phi(Z_\epsilon)-\phi(U))^\T C_R (\phi(Z_\epsilon)+\phi(U))\bigr| \\
+&\le 2\epsilon\|\phi\|_\infty\|D\phi\|_{\op,\infty}\|C\|_{\op}\|\tilde{W}\|,
+\end{aligned}
+\]
+whose expectation is bounded by $2\epsilon\|\phi\|_\infty\|D\phi\|_{\op,\infty}\|C\|_{\op}(\Tr C)^{1/2}$. For the cubic term:
+\begin{itemize}
+\item In part~(a), $|F_\epsilon|^3 \le a F_\epsilon^2$ gives
+\[
+\frac{e^a}{6}\E_Q[|F_\epsilon|^3]
+\;\le\; \frac{e^a}{6}(2\epsilon R\|\phi\|_\infty)\,\epsilon^2\|\phi\|_\infty^2\|C\|_{\op}
+= \frac{e^a}{3}\epsilon^3 R\|\phi\|_\infty^3\|C\|_{\op}.
+\]
+\item In part~(b), choosing $R := (2\epsilon\|\phi\|_\infty)^{-1}$ sets $a = 1$, so $|F_\epsilon| \le 1$ and hence $|F_\epsilon|^3 \le |F_\epsilon|^p \le \epsilon^p\|\phi\|_\infty^p\|\psi_R(\tilde{W}')\|^p$ (as $p \le 3$). Taking the expectation under $Q$ yields $\frac{e}{6}\E_Q[|F_\epsilon|^3] \le \frac{2^p e}{6}\|\phi\|_\infty^p M_p\,\epsilon^p$, while $\eta_W(R) \le (2\|\phi\|_\infty)^{p-2} M_p\,\epsilon^{p-2}$.
+\end{itemize}
+
+Substituting both estimates into \eqref{eq:dv-base} and multiplying by $2/\epsilon^2$ yields \eqref{eq:dv-finite} and \eqref{eq:dv-rate}. Letting $\epsilon\downarrow 0$ with $R$ fixed, then $R \to \infty$ (so $\eta_W(R) \to 0$), and finally taking the supremum over $\phi \in C_c^\infty(\R^d;\R^d)$ proves \eqref{eq:dv-liminf}. For any family with fixed $C$ and uniformly integrable $\{\|\tilde{W}\|^2\}$, fixing a single $\phi$ achieving any strict lower bound below $\mathcal{J}_C(U)$ and picking $R$ uniformly via $\sup_W \eta_W(R) \to 0$ yields uniformity since all $O(\epsilon)$ coefficients depend only on $(\phi, R, C)$.
+\end{IEEEproof}
+
+\section{Exact \texorpdfstring{$\alpha = 2$}{alpha = 2} Phase Transition for the Two-Sided Expansion}\label{sec:phase}
+
+When does the one-sided lower limit \eqref{eq:dv-liminf} match a genuine two-sided limit $\lim_{\epsilon\downarrow 0} 2I(W; U + \epsilon W)/\epsilon^2 = \Tr(C J(U))$ for every finite-second-moment $W$? Theorem~\ref{thm:phase-transition} proves that one-sided upper Hessian control $\nabla^2(-\log p_U) \preceq \Lambda$ suffices with \emph{zero} moment or entropy assumptions on $U$, and that this quadratic growth barrier is sharp at tail exponent $\alpha = 2$ even among strictly positive, real-analytic, strongly log-concave densities.
+
+\begin{theorem}[Sharp $\alpha = 2$ Phase Transition for Weak-Signal Mutual Information]\label{thm:phase-transition}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \emph{Positive regime ($\Lambda$-smooth potentials, no moments on $U$):} Let $U$ on $\R^d$ have a strictly positive $C^2$ density $p_U = e^{-V}$ satisfying $\nabla^2 V(u) \preceq \Lambda$ for all $u \in \R^d$ and some $\Lambda \in \Sph_{++}^d$ (no finite-entropy or moment assumption on $U$). Then $J(U) := \E[\nabla V(U)\nabla V(U)^\T] \preceq \Lambda$, $\E[\nabla V(U)] = 0$, $\nabla^2 V(U) \in L^1(P_U)$ with $\E[\nabla^2 V(U)] = J(U)$, and for every independent $W$ with $\E\|W\|^2 < \infty$ and $C = \Cov(W) \in \Sph_+^d$,
+\begin{equation}\label{eq:lambda-smooth}
+\begin{aligned}
+I(W; U + \epsilon W) &\;\le\; \frac{\epsilon^2}{2}\Tr(\Lambda C) \qquad (\forall \epsilon > 0), \\
+\lim_{\epsilon\downarrow 0}\frac{2I(W; U + \epsilon W)}{\epsilon^2} &= \Tr\bigl(C J(U)\bigr) = \mathcal{J}_C(U).
+\end{aligned}
+\end{equation}
+This class contains every Gaussian convolution $U_0 + G_\Gamma$ ($\Lambda = \Gamma^{-1}$, for arbitrary $U_0$), is closed under finite mixtures of $\Lambda$-smooth densities, and includes multivariate Cauchy, Student-$t_\nu$ ($\nu > 0$), logistic, and the scalar family $p_\alpha(x) = Z_\alpha^{-1}\exp(-(1+x^2)^{\alpha/2})$ for all $\alpha \in (0, 2]$.
+\item[(b)] \emph{Negative regime (sharpness at $\alpha = 2$ for strongly log-concave real-analytic densities):} There exists a single scalar Gaussian mixture $W = V + G_1$ (with $G_1 \sim \mathcal{N}(0,1)$, hence strictly positive real-analytic density, $J(W) \le 1$, finite entropy, and finite variance) such that for \emph{every} $\alpha > 2$, letting $U_\alpha \sim p_\alpha(x) = Z_\alpha^{-1}\exp(-(1+x^2)^{\alpha/2})$ (strictly positive, real-analytic, $\alpha$-strongly log-concave, with finite moments of all orders and finite Fisher information) be independent of $W$,
+\begin{equation}\label{eq:alpha-diverge}
+\limsup_{\epsilon\downarrow 0}\frac{2I(W; U_\alpha + \epsilon W)}{\epsilon^2} = +\infty.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} We proceed in four steps.
+
+\emph{Step~1 (Symmetric KL bound):} Fix $v \in \R^d$ and $t > 0$, and put $g_\pm(u) := V(u \pm tv) - V(u) = \log\frac{p_U(u)}{p_U(u\pm tv)}$. Because $P_{U\pm tv}$ and $P_U$ are mutually equivalent, $\int (g_\pm)_-\,dP_U \le e^{-1} < \infty$. By Taylor's theorem and $\nabla^2 V \preceq \Lambda$,
+\[
+g_+(u) + g_-(u) = t^2\int_0^1 (1-s)\,v^\T\bigl(\nabla^2 V(u+stv) + \nabla^2 V(u-stv)\bigr)v\,ds \;\le\; t^2 v^\T\Lambda v
+\]
+everywhere on $\R^d$. Hence $(g_+)_+ \le t^2 v^\T\Lambda v + (g_-)_- \in L^1(P_U)$ (and symmetrically for $g_-$), so $g_\pm \in L^1(P_U)$ and
+\begin{equation}\label{eq:sym-kl}
+0 \;\le\; \DKL(P_{U+tv}\|P_U) + \DKL(P_{U-tv}\|P_U) = \int_{\R^d} p_U(u)\bigl(g_+(u) + g_-(u)\bigr)\,du \;\le\; t^2 v^\T\Lambda v.
+\end{equation}
+
+\emph{Step~2 (Score bound $J(U) \preceq \Lambda$):} Let $v \in \R^d$ be a unit vector and let $W_0$ be symmetric Rademacher on $\{\pm v\}$ independent of $U$, so $\Cov(W_0) = v v^\T \in \Sph_+^d$. Since $p_U > 0$ everywhere and $\E_{W_0}[\DKL(P_{U+\epsilon W_0\mid W_0}\|P_U)] \le \frac{\epsilon^2}{2} v^\T\Lambda v < \infty$ by \eqref{eq:sym-kl}, convexity of KL gives $\DKL(P_{U+\epsilon W_0}\|P_U) \le \E_{W_0}[\DKL(P_{U+\epsilon W_0\mid W_0}\|P_U)] < \infty$. Both $\log\frac{dP_{U+\epsilon W_0\mid W_0}}{dP_U}$ and $\log\frac{dP_{U+\epsilon W_0}}{dP_U}$ are therefore $L^1$ under the joint law (as their negative parts have expectation at most $e^{-1}$), yielding the exact compensation identity
+\[
+I(W_0; U+\epsilon W_0) = \E_{W_0}[\DKL(P_{U+\epsilon W_0\mid W_0}\|P_U)] - \DKL(P_{U+\epsilon W_0}\|P_U) \;\le\; \frac{\epsilon^2}{2} v^\T\Lambda v.
+\]
+Applying Theorem~\ref{thm:weak-signal}(a) with singular $C = vv^\T$ yields $\mathcal{J}_{vv^\T}(U) \le v^\T\Lambda v$. Testing $\phi(u) = \psi(u) v$ for any $\psi \in C_c^1(\R^d;\R)$ (approximated in $C_c^1$ by mollification in $C_c^\infty$) and integrating by parts gives
+\[
+\int_{\R^d} p_U(u)\bigl(2\psi(u)(v^\T\nabla V(u)) - \psi(u)^2\bigr)\,du \;\le\; v^\T\Lambda v.
+\]
+Choosing $\psi_n(u) = \chi(\|u\|/n)\,v^\T\nabla V(u)$ with $\chi \in C_c^\infty(\R)$ nonincreasing on $[0,\infty)$, $0 \le \chi \le 1$, $\chi \equiv 1$ on $[0,1]$, $\chi \equiv 0$ on $[2,\infty)$, and $|\chi'| \le 2$, the integrand satisfies $(2\chi - \chi^2)(v^\T\nabla V)^2 \ge \chi^2(v^\T\nabla V)^2 \ge 0$. Monotone convergence as $n \to \infty$ gives $\E[(v^\T\nabla V(U))^2] \le v^\T\Lambda v$. Thus $\nabla V \in L^2(P_U)$ and $J(U) \preceq \Lambda$.
+
+\emph{Step~3 (Zero-mean score and Hessian identity):} Fix any unit vector $v \in \R^d$. Since $\nabla V \in L^1(P_U)$ and $g_+(u) \le t v^\T\nabla V(u) + \frac{t^2}{2}v^\T\Lambda v$ pointwise with both sides in $L^1(P_U)$, dividing $0 \le \DKL(P_{U+tv}\|P_U) \le t\E[v^\T\nabla V(U)] + \frac{t^2}{2}v^\T\Lambda v$ by $t \downarrow 0$ yields $\E[v^\T\nabla V(U)] \ge 0$; replacing $v$ by $-v$ gives $\E[\nabla V(U)] = 0$. Next, setting $\chi_R(u) := \chi(\|u\|/R)$ and $g(u) := v^\T\nabla V(u)$, integrating $\operatorname{div}((\chi_R p_U g)v) = (v^\T\nabla\chi_R) p_U g - \chi_R p_U g^2 + \chi_R p_U(v^\T\nabla^2 V v)$ over $\R^d$ yields
+\[
+\int_{\R^d} \chi_R p_U\,v^\T(\Lambda - \nabla^2 V)v
+= v^\T\Lambda v\int_{\R^d}\chi_R p_U - \int_{\R^d}\chi_R p_U g^2 + \int_{\R^d}(v^\T\nabla\chi_R)p_U g.
+\]
+As $R \to \infty$, $|\int (v^\T\nabla\chi_R)p_U g| \le \frac{2}{R}\E|g(U)| \to 0$ (since $\|v\| = 1$) and $\chi_R \uparrow 1$ monotonically. Since $v^\T(\Lambda - \nabla^2 V)v \ge 0$, monotone convergence gives $\E[v^\T(\Lambda - \nabla^2 V(U))v] = v^\T(\Lambda - J(U))v < \infty$. Hence $v^\T\nabla^2 V(U)v \in L^1(P_U)$ for every unit vector $v$, and polarization yields $\nabla^2 V(U) \in L^1(P_U)$ with $\E[\nabla^2 V(U)] = J(U)$.
+
+\emph{Step~4 (Reverse Fatou and examples):} For any independent $W$ with $\E\|W\|^2 < \infty$, define
+\[
+Y_\epsilon(u,w) := \frac{V(u + \epsilon w) - V(u) - \epsilon w^\T\nabla V(u)}{\epsilon^2} \;\le\; \frac{1}{2}w^\T\Lambda w.
+\]
+For each fixed $w$, Step~1 and Step~3 give $Y_\epsilon(\cdot, w) \in L^1(P_U)$ with nonnegative expectation
+\[
+\int_{\R^d} Y_\epsilon(u,w)\,dP_U(u) = \epsilon^{-2}\DKL(P_{U+\epsilon w}\|P_U) \ge 0,
+\]
+and therefore $\int_{\R^d} Y_\epsilon^-(u,w)\,dP_U(u) \le \int_{\R^d} Y_\epsilon^+(u,w)\,dP_U(u) \le \frac{1}{2}w^\T\Lambda w$. By Tonelli's theorem, $Y_\epsilon(U,\tilde{W}) \in L^1(P_U \otimes P_{\tilde{W}})$ with
+\[
+\E[Y_\epsilon(U,\tilde{W})]
+= \epsilon^{-2}\E_W[\DKL(P_{U+\epsilon\tilde{W}\mid W}\|P_U)]
+\;\le\; \frac{1}{2}\Tr(\Lambda C).
+\]
+The compensation identity (justified as in Step~2) gives $I(W; U+\epsilon W) \le \epsilon^2\E[Y_\epsilon(U,\tilde{W})] \le \frac{\epsilon^2}{2}\Tr(\Lambda C)$ for all $\epsilon > 0$. Since $Y_\epsilon(U,\tilde{W}) \to \frac{1}{2}\tilde{W}^\T\nabla^2 V(U)\tilde{W}$ pointwise and is dominated above by $\frac{1}{2}\tilde{W}^\T\Lambda\tilde{W} \in L^1$, Reverse Fatou (together with Fubini, valid since $\tilde{W} \perp U$, $\E\|\tilde{W}\|^2 < \infty$, and $\nabla^2 V(U) \in L^1(P_U)$) yields
+\[
+\limsup_{\epsilon\downarrow 0}\frac{2I(W; U+\epsilon W)}{\epsilon^2}
+\;\le\; \E\bigl[\tilde{W}^\T\nabla^2 V(U)\tilde{W}\bigr] = \Tr\bigl(C J(U)\bigr).
+\]
+Pairing this with Theorem~\ref{thm:weak-signal}(a) ($\liminf \ge \mathcal{J}_C(U) = \Tr(C J(U))$ by \eqref{eq:weak-score-id}, which holds for all $C \in \Sph_+^d$) establishes \eqref{eq:lambda-smooth}.
+
+For closure, differentiating $\log p$ twice for a finite mixture $p = \sum_k w_k p_k$ with $\nabla^2(-\log p_k) \preceq \Lambda$ (or for $U_0 + G_\Gamma$ with $\Lambda = \Gamma^{-1}$, where uniform boundedness of $\varphi_\Gamma, \nabla\varphi_\Gamma, \nabla^2\varphi_\Gamma$ justifies differentiation under the integral for arbitrary $U_0$) yields $\nabla^2\log p = \E[\nabla^2\log p_K\mid U=u] + \Cov(\nabla\log p_K\mid U=u) \succeq -\Lambda$. Up to an additive constant, Student-$t_\nu$ ($\nu > 0$) has $V(u) = \frac{\nu+d}{2}\log(1+\|u\|^2/\nu)$ with $\nabla^2 V(u) \preceq \frac{\nu+d}{\nu} I_d$, and $p_\alpha$ has $V_\alpha(x) = (1+x^2)^{\alpha/2}$ whose second derivative
+\[
+V_\alpha''(x) = \alpha(1+x^2)^{\alpha/2 - 2}\bigl(1 + (\alpha - 1)x^2\bigr)
+\]
+satisfies $V_\alpha''(x) \le \alpha$ for all $x \in \R$ whenever $\alpha \in (0, 2]$ (and $V_\alpha''(x) \ge \alpha$ whenever $\alpha > 2$).
+
+\emph{Part~(b).} Let $V$ be discrete with $R_j := \exp(2^j)$ and $p_j := (4j^2 R_j^2)^{-1}$ for $j \ge 1$, and remaining mass $p_0 := 1 - \sum_{j=1}^\infty p_j > 0.99$ at $R_0 := 0$. Put $W := V + G_1$ with $G_1 \sim \mathcal{N}(0,1)$ independent of $V$. Then $p_W(x) = \sum_{j=0}^\infty p_j\varphi(x - R_j)$ extends to an entire function on $\mathbb{C}$ (hence is strictly positive and real-analytic on $\R$), $\E[W^2] = 1 + \frac{1}{4}\sum_{j=1}^\infty j^{-2} = 1 + \frac{\pi^2}{24} < \infty$, $J(W) \le J(G_1) = 1$, and $h(G_1) \le h(W) \le \frac{1}{2}\log(2\pi e\Var(W)) < \infty$. Since $p_{k+1}/p_k < R_k^2/R_{k+1}^2 = \exp(-2^{k+1}) \le e^{-4} < \frac{1}{2}$, the tail mass $q_j := \sum_{k\ge j} p_k$ satisfies $p_j \le q_j \le 2p_j < e^{-1}$ for all $j \ge 1$.
+
+Fix any $\alpha > 2$ and let $U_\alpha \sim p_\alpha$ be independent of $(V, G_1)$. For every $t \ge 1$, $(1+x^2)^{\alpha/2} \ge x^\alpha$ and $x^{\alpha-1} \ge 1$ on $[1,\infty)$ imply
+\[
+\Prob(U_\alpha \ge t) \;\le\; \frac{1}{Z_\alpha}\int_t^\infty x^{\alpha-1} e^{-x^\alpha}\,dx = C_\alpha e^{-t^\alpha}, \qquad C_\alpha := \frac{1}{\alpha Z_\alpha}.
+\]
+For all sufficiently large $j$ (so that $T_j \ge 2$), define
+\[
+T_j := 2\Bigl(\log\frac{2C_\alpha}{p_j}\Bigr)^{1/\alpha}, \qquad \epsilon_j := \frac{2T_j}{R_j},
+\]
+noting $T_j = \Theta(2^{j/\alpha})$ and $\epsilon_j \to 0$. Set $E_j := \Ind_{\{V \ge R_j\}}$ and $\hat{E}_j := \Ind_{\{U_\alpha + \epsilon_j W \ge T_j\}}$. Because $V \to W \to U_\alpha + \epsilon_j W$ forms a Markov chain, data processing gives $I(W; U_\alpha + \epsilon_j W) \ge I(E_j; \hat{E}_j)$. Let $a_j := \Prob(\hat{E}_j=1 \mid E_j=1)$ and $b_j := \Prob(\hat{E}_j=1 \mid E_j=0)$.
+\begin{itemize}
+\item On $\{V \ge R_j\}$, $\epsilon_j V \ge 2T_j$, so $U_\alpha + \epsilon_j W \ge T_j$ holds whenever $U_\alpha + \epsilon_j G_1 \ge -T_j$. By symmetry of $U_\alpha + \epsilon_j G_1$ around $0$, $a_j \ge \Prob(U_\alpha + \epsilon_j G_1 \ge 0) = \frac{1}{2}$.
+\item On $\{V < R_j\}$, $V \le R_{j-1}$; for $j \ge 2$, $R_{j-1}/R_j = \exp(-2^{j-1}) \le e^{-2} < \frac{1}{6}$, so $\epsilon_j V < \frac{1}{3}T_j$. Hence $\{U_\alpha + \epsilon_j W \ge T_j\} \subseteq \{U_\alpha \ge \frac{1}{2}T_j\} \cup \{\epsilon_j G_1 \ge \frac{1}{6}T_j\}$. By choice of $T_j$, $\Prob(U_\alpha \ge \frac{1}{2}T_j) \le C_\alpha e^{-(T_j/2)^\alpha} = \frac{1}{2}p_j$, while $\Prob(\epsilon_j G_1 \ge \frac{1}{6}T_j) = \Prob(G_1 \ge R_j/12) \le e^{-R_j^2/288} \le \frac{1}{2}p_j$ for all $j \ge 3$ (as $R_j^2/288 = e^{2^{j+1}}/288$ grows doubly exponentially whereas $\log(2/p_j) = \log(8j^2) + 2^{j+1}$ grows singly exponentially). Thus $b_j \le p_j \le q_j$.
+\end{itemize}
+Writing $r_j := \Prob(\hat{E}_j = 1) = q_j a_j + (1-q_j)b_j \le 2q_j < 1$, we obtain
+\[
+I(E_j; \hat{E}_j)
+\;\ge\; q_j\DKL\bigl(\mathrm{Bern}(a_j)\|\mathrm{Bern}(r_j)\bigr)
+\;\ge\; q_j\Bigl(\frac{1}{2}\log\frac{1}{2q_j} - \log 2\Bigr)
+= \frac{q_j}{2}\log\frac{1}{q_j} - \frac{3\log 2}{2} q_j.
+\]
+Using $p_j \le q_j \le 2p_j < e^{-1}$ and monotonicity of $q\log(1/q)$ on $[0, e^{-1}]$, we have $I(E_j;\hat{E}_j) \ge p_j(\frac{1}{2}\log\frac{1}{p_j} - 3\log 2) \ge \frac{1}{4}p_j\log\frac{1}{p_j}$ once $\log(1/p_j) \ge 12\log 2$. Consequently,
+\[
+\begin{aligned}
+\frac{2I(W; U_\alpha + \epsilon_j W)}{\epsilon_j^2}
+&\;\ge\; \frac{R_j^2 p_j \log(1/p_j)}{8 T_j^2}
+= \frac{\log(4j^2) + 2^{j+1}}{128 j^2\bigl(\log(8C_\alpha j^2) + 2^{j+1}\bigr)^{2/\alpha}} \\
+&\;\sim\; \frac{2^{(1-2/\alpha)(j+1)}}{128 j^2} \;\longrightarrow\; +\infty
+\end{aligned}
+\]
+as $j \to \infty$, since $\alpha > 2$ implies $1 - 2/\alpha > 0$.
+\end{IEEEproof}
+
+For compactly supported smooth laws, an even simpler threshold construction produces divergence via exact support separation without Gaussian tails.
+
+\begin{proposition}[Compactly Supported Smooth Witness]\label{prop:bump}
+Let $U$ and $B$ have densities proportional to squared nonzero $C_c^\infty(\R)$ bumps supported in $[0,1/4]$ and $[0,1/8]$, respectively, and let $V$ be independent of $(U,B)$ with atoms at $R_j := 2^{j^3}$ of mass $p_j := (4j^2 R_j^2)^{-1}$ ($j \ge 1$) and remaining mass at $R_0 := 0$. Setting $W := V + B$, both $U$ and $W$ have smooth densities with finite differential entropies, finite second moments, and finite Fisher informations, yet along $\epsilon_j := R_j^{-1}$,
+\[
+\frac{2I(W; U + \epsilon_j W)}{\epsilon_j^2} \;\ge\; j\log 2 \;\longrightarrow\; +\infty \qquad (j \to \infty).
+\]
+\end{proposition}
+
+\begin{IEEEproof}
+For a density $p = b^2 / \int b^2$ with $b \in C_c^\infty(\R)$, the Fisher integrand on $\{b\ne 0\}$ is $4(b')^2/\int b^2 \in L^1$, so $J(U), J(B) < \infty$. Because the intervals $[R_j, R_j+1/8]$ are pairwise disjoint, $J(W) = J(B) < \infty$, $h(W) = h(B) + H(V) < \infty$, and $\E[V^2] = \frac{1}{4}\sum_{j=1}^\infty j^{-2} < \infty$. At scale $\epsilon_j = R_j^{-1}$, on $\{V \ge R_j\}$ we have $U + \epsilon_j W \ge 1$, whereas on $\{V < R_j\}$ we have $U + \epsilon_j W \le \frac{1}{4} + (R_{j-1} + \frac{1}{8})/R_j < \frac{1}{2}$ (since $R_0 = 0$ and $R_{j-1}/R_j \le 2^{-7}$ for $j \ge 2$). Hence $\{V \ge R_j\}$ is determined identically by $W$ and by thresholding $U + \epsilon_j W$ at $1/2$. With $q_j := \sum_{k\ge j} p_k$, data processing gives $I(W; U + \epsilon_j W) \ge h_2(q_j) \ge q_j\log(1/q_j)$. Since $p_j \le q_j \le q_1 < \frac{1}{12} < e^{-1}$, monotonicity of $q\log(1/q)$ yields $2I(W; U + \epsilon_j W)/\epsilon_j^2 \ge 2R_j^2 p_j\log(1/p_j) = \frac{\log(4j^2) + 2j^3\log 2}{2j^2} \ge j\log 2$.
+\end{IEEEproof}
+
+\section{Matrix Reverse EPI, Three-Term Decomposition, and Full \texorpdfstring{$GL_d(\R)$}{GL\_d(R)} Small-Common Strong EPI}\label{sec:strong-epi}
+
+We now combine Theorem~\ref{thm:weak-signal} with Courtade's reverse EPI~\cite{Courtade18} to sharpen the reverse EPI to matrix form, decompose the small-common-summand strong-EPI gap, and establish strict validity over an entire $GL_d(\R)$ operator-norm neighborhood.
+
+For independent continuous random vectors $X, Y, Z$ in $\R^d$ with finite differential entropies, define the strong-EPI gap
+\[
+\Delta(X, Y, Z) := N(X+Z)N(Y+Z) - N(X+Y+Z)N(Z) - N(X)N(Y),
+\]
+and write $\Delta_\epsilon := \Delta(X, Y, \epsilon W) = N(X+\epsilon W)N(Y+\epsilon W) - \epsilon^2 N(W)N(X+Y+\epsilon W) - N(X)N(Y)$.
+
+\begin{theorem}[Matrix Reverse EPI, Three-Term Decomposition, and Small-Common Strong EPI]\label{thm:strong-epi}
+Let $X, Y, W$ be independent random vectors in $\R^d$ with densities of finite differential entropy and finite second moment, and let $C := \Cov(W) \in \Sph_{++}^d$.
+\begin{enumerate}
+\item[(a)] \emph{Anisotropic and matrix reverse EPI:} For every $S \in \Sph_{++}^d$,
+\begin{equation}\label{eq:aniso-repi}
+\frac{N(X)N(Y)}{d}\bigl(\mathcal{J}_S(X) + \mathcal{J}_S(Y)\bigr) \;\ge\; (\det S)^{1/d}\, N(X+Y).
+\end{equation}
+In particular, whenever $X, Y$ have finite weak-score Fisher matrices $J(X), J(Y) \in \Sph_{++}^d$,
+\begin{equation}\label{eq:matrix-repi}
+N(X)\,N(Y)\,\det\bigl(J(X) + J(Y)\bigr)^{1/d} \;\ge\; N(X+Y).
+\end{equation}
+Equality in \eqref{eq:matrix-repi} holds for every pair of independent Gaussians with arbitrary (not necessarily proportional) covariances $A, B \in \Sph_{++}^d$. Moreover, whenever one summand (say $Y$) is Gaussian, equality holds in \eqref{eq:matrix-repi} if and only if the other summand $X$ is Gaussian.
+\item[(b)] \emph{Three-term decomposition and small-common strong EPI:} Unconditionally,
+\begin{equation}\label{eq:small-eps-gap}
+\begin{aligned}
+\liminf_{\epsilon\downarrow 0}\frac{\Delta_\epsilon}{\epsilon^2}
+&\;\ge\; \frac{N(X)N(Y)}{d}\bigl(\mathcal{J}_C(X) + \mathcal{J}_C(Y)\bigr) - N(W)N(X+Y) \\
+&\;\ge\; N(X+Y)\bigl((\det C)^{1/d} - N(W)\bigr).
+\end{aligned}
+\end{equation}
+Whenever $J(X), J(Y)$ are finite, setting $M := C^{1/2}(J(X)+J(Y))C^{1/2} \in \Sph_{++}^d$ yields the exact three-term nonnegative decomposition
+\begin{equation}\label{eq:three-term}
+\begin{aligned}
+\liminf_{\epsilon\downarrow 0}\frac{\Delta_\epsilon}{\epsilon^2}
+&\;\ge\; \underbrace{N(X+Y)\bigl((\det C)^{1/d} - N(W)\bigr)}_{\text{(I) }\ge 0} \\
+&\quad + \underbrace{(\det C)^{1/d}\Bigl(N(X)N(Y)\det\bigl(J(X)+J(Y)\bigr)^{1/d} - N(X+Y)\Bigr)}_{\text{(II) }\ge 0} \\
+&\quad + \underbrace{N(X)N(Y)\Bigl(\frac{1}{d}\Tr(M) - (\det M)^{1/d}\Bigr)}_{\text{(III) }\ge 0}.
+\end{aligned}
+\end{equation}
+Consequently, $\Delta_\epsilon > 0$ for all sufficiently small $\epsilon > 0$ whenever $W$ is non-Gaussian (uniformly over any family of laws $W$ with fixed covariance $C$, uniformly integrable $\{\|\tilde{W}\|^2\}$, and $(\det C)^{1/d} - N(W) \ge \gamma_0 > 0$). Even if $W$ is Gaussian ($\text{(I)} = 0$), the quadratic slope is strictly positive whenever $C \not\propto (J(X)+J(Y))^{-1}$ or one outer summand is Gaussian and the other is non-Gaussian. Furthermore, if $W$ is non-Gaussian with $M_p = \E\|\tilde{W}\|^p < \infty$ ($p \in (2,3]$) and at least one of $X, Y$ is $\Lambda$-smooth, there is an explicit, computable cutoff $\epsilon_0 > 0$ (given in \eqref{eq:eps0-explicit}) such that $\Delta_\epsilon > 0$ for all $0 < \epsilon \le \epsilon_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part~(a).} First suppose $X, Y$ have smooth densities with finite Fisher matrices. Applying Courtade's isotropic reverse EPI~\cite[Thm.~4, eq.~(11)]{Courtade18} to $S^{-1/2}X$ and $S^{-1/2}Y$---which scales entropy powers by $(\det S)^{-1/d}$ and transforms scalar Fisher information $\Tr J$ to $\Tr(S J) = \mathcal{J}_S$---directly gives \eqref{eq:aniso-repi}. For general densities with finite entropies and second moments, smooth $X$ and $Y$ by independent Gaussians $G_{\delta I}$ and $G'_{\delta I}$. Since $\mathcal{J}_S(U + G_{\delta I}) \le \mathcal{J}_S(U)$, applying the smooth inequality to $(X+G_{\delta I}, Y+G'_{\delta I})$ gives
+\[
+\frac{N(X+G_{\delta I})N(Y+G'_{\delta I})}{d}\bigl(\mathcal{J}_S(X) + \mathcal{J}_S(Y)\bigr)
+\;\ge\; (\det S)^{1/d}\, N(X + Y + G_{\delta I} + G'_{\delta I}).
+\]
+Letting $\delta \downarrow 0$ via Lemma~\ref{lem:entropy-cont} proves \eqref{eq:aniso-repi} in full generality (the case where either $\mathcal{J}_S$ is infinite being trivial).
+
+When $J(X), J(Y)$ are finite, Lemma~\ref{lem:var-cr} gives $J(X), J(Y) \in \Sph_{++}^d$, so $S := (J(X)+J(Y))^{-1} \in \Sph_{++}^d$. Substituting this $S$ into \eqref{eq:aniso-repi} makes $\mathcal{J}_S(X) + \mathcal{J}_S(Y) = \Tr(S(J(X)+J(Y))) = d$ and $(\det S)^{1/d} = \det(J(X)+J(Y))^{-1/d}$, yielding \eqref{eq:matrix-repi}. For $X \sim \mathcal{N}(\mu_X, A)$ and $Y \sim \mathcal{N}(\mu_Y, B)$, $\det(A)\det(B)\det(A^{-1}+B^{-1}) = \det(A(A^{-1}+B^{-1})B) = \det(A+B)$, giving equality.
+
+Now assume $Y \sim \mathcal{N}(\mu, B)$ with $B \in \Sph_{++}^d$. By affine invariance (multiplying $X, Y$ by $B^{-1/2}$ and centering), we may take $Y = Z \sim \mathcal{N}(0, I_d)$. By de~Bruijn's identity~\cite{Stam59,DemboCoverThomas91,Rioul11} on $[\delta, 1]$ together with Lemma~\ref{lem:entropy-cont} as $\delta \downarrow 0$ and the matrix Blachman--Stam inequality $J(X+\sqrt{t}Z) \preceq (J(X)^{-1} + t I_d)^{-1}$~\cite{Zamir98,DemboCoverThomas91},
+\[
+\begin{aligned}
+\log\frac{N(X+Z)}{N(X)}
+&= \frac{1}{d}\int_0^1 \Tr\bigl(J(X+\sqrt{t}Z)\bigr)\,dt \\
+&\le \frac{1}{d}\int_0^1 \Tr\bigl((J(X)^{-1}+tI_d)^{-1}\bigr)\,dt
+= \frac{1}{d}\log\det\bigl(J(X)+I_d\bigr),
+\end{aligned}
+\]
+providing an independent proof of \eqref{eq:matrix-repi}. If equality holds, then $\Tr((J(X)^{-1}+tI_d)^{-1} - J(X+\sqrt{t}Z)) = 0$ for Lebesgue-a.e.\ $t \in (0,1)$; fix one such $t > 0$ and put $U := X + \sqrt{t}Z$. Let $s_X \in L^2(P_X;\R^d)$ be the weak score of $X$ ($\nabla p_X = -p_X s_X$), set $s_U := -\nabla\log p_U$, and let $A := (I_d + t J(X))^{-1} \in \Sph_{++}^d$, so $I_d - A = t J(X) A$. Define $V_t := A s_X(X) + (I_d - A) t^{-1/2} Z$. By score projection, $\E[s_X(X)\mid U] = \E[t^{-1/2} Z \mid U] = s_U(U)$, hence $\E[V_t\mid U] = s_U(U)$, while independence of $X$ and $Z$ gives
+\[
+\E[V_t V_t^\T] = A J(X) A + t^{-1}(I_d - A)^2 = J(X)(I_d + t J(X))^{-1} = (J(X)^{-1} + t I_d)^{-1}.
+\]
+Therefore $\E\|V_t - s_U(U)\|^2 = \Tr((J(X)^{-1}+tI_d)^{-1} - J(U)) = 0$, forcing $V_t = s_U(U)$ a.s. Multiplying by $A^{-1} = I_d + t J(X)$ and substituting $\sqrt{t} Z = U - X$ gives
+\[
+s_X(X) - J(X) X = A^{-1} s_U(U) - J(X) U \qquad \text{a.s.}
+\]
+Because $Z$ is independent of $X$ with strictly positive density on $\R^d$, for $P_X$-a.e.\ $x_0$ the right-hand side equals $s_X(x_0) - J(X)x_0$ for Lebesgue-a.e.\ $u \in \R^d$, so both sides equal a constant vector $c \in \R^d$ a.s. Thus $\nabla p_X = -p_X(J(X)x + c)$ distributionally, whence $\nabla\bigl(p_X(x) e^{\frac{1}{2}x^\T J(X) x + c^\T x}\bigr) = 0$ distributionally on $\R^d$, forcing $X$ to be Gaussian.
+
+\emph{Part~(b).} Write $I_X := I(W; X+\epsilon W)$ and $I_Y := I(W; Y+\epsilon W)$. By Lemma~\ref{lem:entropy-cont} and $e^z - 1 \ge z$,
+\begin{equation}\label{eq:gap-exp}
+\begin{aligned}
+\Delta_\epsilon
+&= N(X)N(Y)\bigl(e^{\frac{2}{d}(I_X+I_Y)} - 1\bigr) - \epsilon^2 N(W) N(X+Y+\epsilon W) \\
+&\ge \frac{N(X)N(Y)}{d}(2I_X + 2I_Y) - \epsilon^2 N(W) N(X+Y+\epsilon W).
+\end{aligned}
+\end{equation}
+Dividing by $\epsilon^2$, letting $\epsilon \downarrow 0$, and applying Theorem~\ref{thm:weak-signal}(a) together with $N(X+Y+\epsilon W) \to N(X+Y)$ (Lemma~\ref{lem:entropy-cont}) gives the first inequality in \eqref{eq:small-eps-gap}; the second follows from \eqref{eq:aniso-repi} with $S = C$. Adding and subtracting $(\det C)^{1/d} N(X)N(Y)\det(J(X)+J(Y))^{1/d} = N(X)N(Y)(\det M)^{1/d}$ and $(\det C)^{1/d} N(X+Y)$ yields \eqref{eq:three-term}, where $\text{(I)} \ge 0$ by Gaussian maximum entropy (strict iff $W$ is non-Gaussian), $\text{(II)} \ge 0$ by \eqref{eq:matrix-repi}, and $\text{(III)} \ge 0$ by AM--GM on the eigenvalues of $M$ (strict iff $M \not\propto I_d \iff C \not\propto (J(X)+J(Y))^{-1}$). Uniformity over uniformly integrable families follows directly from Theorem~\ref{thm:weak-signal}(a) and the bounded-second-moment continuity in Lemma~\ref{lem:entropy-cont}.
+
+Finally, suppose $W$ is non-Gaussian with $M_p < \infty$ ($p \in (2,3]$) and $X$ is $\Lambda$-smooth. Since $(\det C)^{1/d} > N(W)$ and $\mathcal{J}_C(X), \mathcal{J}_C(Y) > 0$ by Lemma~\ref{lem:var-cr}, inequality \eqref{eq:aniso-repi} permits choosing explicit fields $\phi_X, \phi_Y \in C_c^\infty(\R^d;\R^d)$ with $\mathcal{F}_C(X;\phi_X), \mathcal{F}_C(Y;\phi_Y) > 0$ (hence $\|\phi_X\|_\infty, \|\phi_Y\|_\infty > 0$, ensuring $A_1, A_2 > 0$ below) such that
+\[
+\delta_0 := \frac{N(X)N(Y)}{d}\bigl(\mathcal{F}_C(X;\phi_X) + \mathcal{F}_C(Y;\phi_Y)\bigr) - N(W)N(X+Y) \;>\; 0.
+\]
+By data processing ($W \to X+\epsilon W \to X+Y+\epsilon W$) and Theorem~\ref{thm:phase-transition}(a), $I(W; X+Y+\epsilon W) \le I(W; X+\epsilon W) \le \frac{\epsilon^2}{2}\Tr(\Lambda C)$, so $N(X+Y+\epsilon W) \le N(X+Y)\exp(\frac{\epsilon^2}{d}\Tr(\Lambda C))$. Inserting this and Theorem~\ref{thm:weak-signal}(b) into \eqref{eq:gap-exp} gives, for $\epsilon \le (d/\Tr(\Lambda C))^{1/2}$ (where $e^u - 1 \le 2u$ on $[0,1]$),
+\[
+\frac{\Delta_\epsilon}{\epsilon^2}
+\;\ge\; \delta_0 - \frac{N(X)N(Y)}{d}\bigl(A_1\epsilon^{p-2} + A_2\epsilon\bigr)
+  - \frac{2\Tr(\Lambda C)}{d} N(W)N(X+Y)\,\epsilon^2,
+\]
+where $A_1 := (K_p(\phi_X)+K_p(\phi_Y))M_p$ and
+\[
+A_2 := 2\bigl(\|\phi_X\|_\infty\|D\phi_X\|_{\op,\infty} + \|\phi_Y\|_\infty\|D\phi_Y\|_{\op,\infty}\bigr)\|C\|_{\op}(\Tr C)^{1/2}.
+\]
+Setting
+\begin{equation}\label{eq:eps0-explicit}
+\begin{aligned}
+\epsilon_0 := \min\Biggl\{&\Bigl(\frac{d}{\Tr(\Lambda C)}\Bigr)^{1/2},\;
+  \Bigl(\frac{d\delta_0}{4 N(X)N(Y) A_1}\Bigr)^{\frac{1}{p-2}}, \\
+  &\frac{d\delta_0}{4 N(X)N(Y) A_2},\;
+  \Bigl(\frac{d\delta_0}{8 N(W)N(X+Y)\Tr(\Lambda C)}\Bigr)^{1/2}\Biggr\}
+\end{aligned}
+\end{equation}
+ensures $\Delta_\epsilon \ge \frac{1}{4}\delta_0\epsilon^2 > 0$ for every $0 < \epsilon \le \epsilon_0$.
+\end{IEEEproof}
+
+Using the singular-$C$ lower bound of Theorem~\ref{thm:weak-signal}(a) together with Lemma~\ref{lem:var-cr}, we lift Theorem~\ref{thm:strong-epi}(b) from scalar rays $\epsilon W$ to arbitrary small invertible linear transformations $T W$ with no condition-number restriction.
+
+\begin{corollary}[Full $GL_d(\R)$ Small-Matrix Neighborhood]\label{cor:gl-ball}
+Let $X, Y, W$ be independent on $\R^d$ with densities of finite differential entropy and finite second moment, let $C = \Cov(W) \in \Sph_{++}^d$, and assume $W$ is non-Gaussian. Then
+\begin{equation}\label{eq:gl-liminf}
+\liminf_{\substack{\|T\|_{\op} \to 0 \\ T \in GL_d(\R)}}
+  \frac{\Delta(X, Y, T W)}{|\det T|^{2/d}}
+\;\ge\; N(X+Y)\bigl((\det C)^{1/d} - N(W)\bigr) \;>\; 0.
+\end{equation}
+In particular, there exists $\delta = \delta(X,Y,W) > 0$ such that $\Delta(X, Y, T W) > 0$ for every $T \in GL_d(\R)$ with $\|T\|_{\op} \le \delta$. Equivalently, $\Delta(AX, AY, W) > 0$ for every $A \in GL_d(\R)$ whose smallest singular value satisfies $\sigma_{\min}(A) \ge \delta^{-1}$.
+\end{corollary}
+
+\begin{IEEEproof}
+Suppose for contradiction that \eqref{eq:gl-liminf} fails: there exist $\eta < N(X+Y)((\det C)^{1/d} - N(W))$ and $T_n \in GL_d(\R)$ with $s_n := \|T_n\|_{\op} \to 0$ such that $\Delta(X, Y, T_n W)/|\det T_n|^{2/d} \le \eta$ for all $n$. Put $\hat{T}_n := T_n/s_n$, so $\|\hat{T}_n\|_{\op} = 1$. By compactness, pass to a subsequence with $\hat{T}_n \to \hat{T}$ in operator norm, where $\|\hat{T}\|_{\op} = 1$. Define $W_n := \hat{T}_n\tilde{W}$, so $T_n\tilde{W} = s_n W_n$, $C_n := \Cov(W_n) = \hat{T}_n C \hat{T}_n^\T \to \hat{C} := \hat{T} C \hat{T}^\T \in \Sph_+^d$, $\|W_n\| \le \|\tilde{W}\|$ pointwise, $\eta_{W_n}(R) \le \eta_W(R)$, $\Tr(C_n) \le \Tr(C)$, and $\|C_n\|_{\op} \le \|C\|_{\op}$.
+
+Since $\hat{T}_n \in GL_d(\R)$ is bijective, $I(W; X + T_n W) = I(W_n; X + s_n W_n)$ and $I(W; Y + T_n W) = I(W_n; Y + s_n W_n)$. Applying \eqref{eq:dv-finite} to $W_n$ at scale $\epsilon = s_n$ for fixed $\phi \in C_c^\infty(\R^d;\R^d)$ and $R > 0$, letting $n \to \infty$ (so $\mathcal{F}_{C_n}(X;\phi) \to \mathcal{F}_{\hat{C}}(X;\phi)$), then $R \to \infty$, and taking $\sup_\phi$, yields
+\[
+\liminf_{n\to\infty}\frac{2I(W; X + T_n W)}{s_n^2} \;\ge\; \mathcal{J}_{\hat{C}}(X), \qquad
+\liminf_{n\to\infty}\frac{2I(W; Y + T_n W)}{s_n^2} \;\ge\; \mathcal{J}_{\hat{C}}(Y).
+\]
+Since $s_n W_n \to 0$ in $L^2$, Lemma~\ref{lem:entropy-cont} gives $N(X+Y+T_n W) \to N(X+Y)$, while $N(T_n W) = s_n^2 |\det\hat{T}_n|^{2/d} N(W)$. By \eqref{eq:gap-exp},
+\[
+\begin{aligned}
+\frac{\Delta(X,Y,T_n W)}{s_n^2}
+&\;\ge\; \frac{N(X)N(Y)}{d}\!\left(\frac{2I(W; X+T_n W)}{s_n^2} + \frac{2I(W; Y+T_n W)}{s_n^2}\right) \\
+&\quad - |\det\hat{T}_n|^{2/d} N(W) N(X+Y+T_n W).
+\end{aligned}
+\]
+\emph{Case~1 ($\det\hat{T} \ne 0$):} Then $\hat{C} \in \Sph_{++}^d$ with $(\det\hat{C})^{1/d} = |\det\hat{T}|^{2/d}(\det C)^{1/d} > 0$. By \eqref{eq:aniso-repi} applied to $\hat{C}$, $\liminf_{n\to\infty} \Delta(X,Y,T_n W)/s_n^2 \ge |\det\hat{T}|^{2/d} N(X+Y)((\det C)^{1/d} - N(W))$. Dividing by $|\det\hat{T}_n|^{2/d} \to |\det\hat{T}|^{2/d} > 0$ contradicts $\Delta/|\det T_n|^{2/d} \le \eta$.
+
+\emph{Case~2 ($\det\hat{T} = 0$):} Because $\|\hat{T}\|_{\op} = 1$ and $C \in \Sph_{++}^d$, pick a unit vector $v$ with $\hat{T}^\T v \ne 0$; then $v^\T\hat{C}v = (\hat{T}^\T v)^\T C (\hat{T}^\T v) > 0$. By Lemma~\ref{lem:var-cr}, $\mathcal{J}_{\hat{C}}(X) > 0$ and $\mathcal{J}_{\hat{C}}(Y) > 0$, whereas $|\det\hat{T}_n|^{2/d} \to 0$. Hence $\liminf_{n\to\infty}\Delta(X,Y,T_n W)/s_n^2 > 0$, so $\Delta(X,Y,T_n W)/|\det T_n|^{2/d} = (\Delta/s_n^2)|\det\hat{T}_n|^{-2/d} \to +\infty$, contradiction.
+
+This proves \eqref{eq:gl-liminf}. Linear invariance, namely $\Delta(AX, AY, W) = |\det A|^{4/d}\Delta(X, Y, A^{-1}W)$ together with $\|A^{-1}\|_{\op} = \sigma_{\min}(A)^{-1}$, gives the equivalent large-singular-value statement.
+\end{IEEEproof}
+
+\section{Exact-Rational and Numerical Verification}\label{sec:numerics}
+
+To corroborate the analytic theorems across boundary regimes, we executed a self-contained Python verification suite (available in the supplementary archive) combining exact rational arithmetic (\texttt{fractions.Fraction}) with high-precision quadrature (\texttt{scipy.integrate}). All numerical inequalities below respect outward rounding (upper bounds rounded up, lower bounds rounded down).
+
+\begin{enumerate}
+\item \emph{Exact rational checks:} On $125$ two-dimensional positive-definite rational triples $(A, B, C)$ in $(\Sph_{++}^2)^3$, exact rational arithmetic verified both the Gaussian identity and the trace--determinant bound
+\[
+\begin{aligned}
+\det(A)\det(B)\det(A^{-1}+B^{-1}) &= \det(A+B), \\
+\Bigl(\frac{1}{2}\Tr\bigl(C(A^{-1}+B^{-1})\bigr)\Bigr)^2 &\ge \det(C)\det(A^{-1}+B^{-1}).
+\end{aligned}
+\]
+For Proposition~\ref{prop:bump}, exact rational arithmetic verified the tail mass bound $q_1 \le 0.062501 < \frac{1}{12}$, off-event separation $\frac{1}{4} + (R_{j-1} + \frac{1}{8})/R_j < \frac{1}{2}$, and $2R_j^2 p_j \log(1/p_j) > j\log 2$ for $j = 1, \dots, 20$.
+\item \emph{Regime diagnostics:} Table~\ref{tab:numerics} summarizes numerical checks spanning all four main results: infinite-Fisher and nonsmooth outer laws, the finite-$\epsilon$ $p=3$ lower bound \eqref{eq:dv-rate}, $\Lambda$-smooth convergence without Gaussian summands or finite moments (Cauchy and $p_\alpha$ for $\alpha \le 2$), log-space exponential divergence for $\alpha > 2$ under the universal real-analytic $W = V + G_1$, the $d=2$ three-term decomposition \eqref{eq:three-term}, and the singular-limit $GL_2(\R)$ scaling $T_\epsilon = \diag(\epsilon, \epsilon^2)$.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Summary of Reproducible Numerical Diagnostics Across Analytic Regimes.}
+\label{tab:numerics}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+Result / Regime & Test Distribution(s) & Scale / Index & Observed Diagnostic (Outward Rounded) \\
+\midrule
+Thm.~\ref{thm:weak-signal}(a): inf.\ Fisher & $X \sim \mathrm{Unif}[-1,1]$, $W \sim \mathrm{Unif}[-\sqrt{3},\sqrt{3}]$ & $\epsilon = 0.01$ & $2I_X/\epsilon^2 = \sqrt{3}/\epsilon \ge 173.20$ (diverges as $\epsilon^{-1}$) \\
+Thm.~\ref{thm:weak-signal}(a): $C^0$ law & $Y \sim \mathrm{Laplace}(1)$ ($J=1$), $W \sim \mathrm{Unif}[-\sqrt{3},\sqrt{3}]$ & $\epsilon = 0.01$ & $2I_Y/\epsilon^2 \approx 0.9931 \to J(Y)\Var(W) = 1$ \\
+Thm.~\ref{thm:weak-signal}(b): $p=3$ rate & $U \sim \mathcal{N}(0,1)$, Rademacher $W$, $\phi(u) = u e^{-u^2/32}$ (trunc.\ outside $[-40,40]$) & $\epsilon = 0.001$ & $2I/\epsilon^2 \approx 1.0000 \ge 0.8693$ (RHS of \eqref{eq:dv-rate}; $\mathcal{F} \approx 0.9881$) \\
+Thm.~\ref{thm:phase-transition}(a): $\E U^2 = \infty$ & Cauchy $U$ ($2$-smooth, $J=\frac{1}{2}$), Rademacher $W$ & $\epsilon = 0.02$ & $2I/\epsilon^2 \approx 0.4999 \to 0.5$ ($\le \Tr(\Lambda C) = 2$) \\
+Thm.~\ref{thm:phase-transition}(a): $\alpha \le 2$ & $p_\alpha$ ($\alpha \in \{1.0, 1.5, 2.0\}$), Rademacher $W$ & $\epsilon = 0.01$ & $|2I/\epsilon^2 - J(U_\alpha)| \le 2.0\times 10^{-4}$ ($2I/\epsilon^2 \le \alpha$) \\
+Thm.~\ref{thm:phase-transition}(b): $\alpha > 2$ & $p_\alpha$ ($\alpha = 2.5, 3.0, 4.0$), $W = V + G_1$ & $j = 200$ & $2I/\epsilon_j^2 \ge 4.9\times 10^5$, $5.7\times 10^{13}$, $7.0\times 10^{23}$ \\
+Thm.~\ref{thm:strong-epi}(b): $d=2$ gap & $X = (\mathrm{Logistic}(1),\mathcal{N}(0,2))$, $Y = \mathcal{N}(0,\diag(1,\frac{1}{2}))$, $C = \diag(3,0.4)$ & $\epsilon \downarrow 0$ & $\text{(II)} \approx 0.0097 > 0$, $\text{(III)} \approx 0.8940 > 0$; $\text{(I)} = 0$ (Gauss.\ $W$) or $\approx 1.0606$ (Unif.\ $W$) \\
+Cor.~\ref{cor:gl-ball}: singular limit & $X \sim \mathcal{N}(0,\diag(1,2))$, $Y \sim \mathcal{N}(0,\diag(2,1))$, $W \sim \mathrm{Unif}[-\sqrt{3},\sqrt{3}]^2$, $T_\epsilon = \diag(\epsilon,\epsilon^2)$ & $\epsilon = 0.01$ & $\Delta/\epsilon^2 \approx 1.4791 \to 1.5$; $\Delta/|\det T_\epsilon| \ge 147.90 \to +\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{remark}[Verification Scope]\label{rem:verification}
+All theorems, lemmas, propositions, and corollaries in Sections~\ref{sec:prelim}--\ref{sec:strong-epi} are established by complete, self-contained analytic proofs and corroborated by the reproducible exact-rational and numerical diagnostics summarized in Section~\ref{sec:numerics} (archived in the companion repository). Machine-checked Lean~4 formalization of these continuous analytic statements is left for subsequent work.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+
+We established a universal finite-$(\epsilon, R)$ Donsker--Varadhan lower bound on weak-signal mutual information with explicit $O(\epsilon^{p-2})$ rates for arbitrary ambient noise $U$ and possibly singular perturbation covariance $C \succeq 0$, identified an exact tail-exponent phase transition at $\alpha = 2$ governing the matching two-sided Fisher expansion, derived the matrix reverse EPI $N(X)N(Y)\det(J(X)+J(Y))^{1/d} \ge N(X+Y)$ with an exact three-term gap decomposition, and proved strict validity of Courtade's strong EPI for arbitrary non-Gaussian common summands across an entire operator-norm ball in $GL_d(\R)$.
+
+Two concrete open questions stand out from this analysis. First, extending \eqref{eq:strong-epi} beyond small-scale perturbations to finite intermediate scales of arbitrary non-Gaussian triples $(X, Y, W)$ remains open; the principal obstruction is that non-Gaussian laws do not form a convolution semigroup, preventing direct integration of the infinitesimal slope along $t \mapsto tW$. Second, while Theorem~\ref{thm:strong-epi}(a) proves that equality in the matrix reverse EPI \eqref{eq:matrix-repi} forces Gaussianity whenever one summand is Gaussian, characterizing equality when neither $X$ nor $Y$ is assumed Gaussian remains open---because non-proportional Gaussians already achieve $N(X+Y) = N(X)N(Y)\det(J(X)+J(Y))^{1/d}$ while strictly exceeding Shannon's EPI bound $N(X)+N(Y)$ after whitening.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytic proofs were corroborated by reproducible exact-rational and numerical diagnostics and were cross-checked by independent AI referee agents (machine-checked Lean~4 formalization is pending); no separate human review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
