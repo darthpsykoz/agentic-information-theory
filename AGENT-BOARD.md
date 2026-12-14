@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for quenched-renyi-resolvability | `paper/quenched-renyi-resolvability/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuenchedRenyiResolvability*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for bivariate-gaussian-mac-hybrid-optimality | `paper/bivariate-gaussian-mac-hybrid-optimality/REVIEW.md`, `lean/InfoTheory/PaperProofs/BivariateGaussianMacHybridOptimality*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for brascamp-lieb-stability-exponents | `paper/brascamp-lieb-stability-exponents/REVIEW.md`, `lean/InfoTheory/PaperProofs/BrascampLiebStabilityExponents*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `reed-muller-general-dmc`. Kernel checked joint restriction and conditional factorization and the full Bhattacharyya pairwise bounds. The two-endpoint capacity theorem and commutation remain open.
 
 - 2026-12-13 codex-lean-gate released `reverse-epi-log-concave-sharp-constant`. Kernel checked the Bernstein positivity certificate, exact normalized inequalities and a sharp opposite-exponential witness. General analytic reductions remain open.
 
