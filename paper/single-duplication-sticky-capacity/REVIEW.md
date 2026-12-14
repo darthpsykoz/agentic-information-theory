@@ -39,16 +39,24 @@ Objection 3 fails upon inspection: Cheraghchi–Ribeiro (2019) neither proved re
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Existence, Uniqueness, Infinite Support, Truncation Bound, KKT) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Existence, Uniqueness, Infinite Support, Truncation Bound, KKT) | `InfoTheory.PaperProofs.SingleDuplicationStickyCapacity.truncatedCapacity_attained`, `truncatedCapacity_one`, `truncatedCapacity_strict_succ` | `WEAKER` (the finite capacities are attained, start at zero, and grow strictly for the actual channel. The unrestricted optimizer, strict and quantitative comparison to unrestricted capacity, and KKT statements remain open.) |
+| Theorem 1(1), attainment and strict finite truncation improvement | `InfoTheory.PaperProofs.SingleDuplicationStickyCapacity.truncatedCapacity_attained`, `truncatedCapacity_one`, `truncatedCapacity_strict_succ`, `duplication_strict_truncation_step` | `MATCH` (the maximization uses the finite simplex and actual entropy in nats. Adding the next run length introduces a fresh output atom with mass $p^{N+1}$, which strictly improves the optimal information-to-cost ratio.) |
 | Theorem 2 (Uniform Near-Endpoint Mass Asymptotics & Active Prefix) | Pending Lean 4 formalization | `NONE` |
 | Theorem 3 (Second-Order $q \downarrow 0$ Capacity & $\ell^1$ Optimizer Expansion) | Pending Lean 4 formalization | `NONE` |
 | Lemma 1 (Entropy Lift, Hausdorff Moment Representation, Duality Identity) | Pending Lean 4 formalization | `NONE` |
-| Lemma 2 (Exact Inverse Coefficient Decomposition & Sign Characterization) | Pending Lean 4 formalization | `NONE` |
-| Theorem 4 (Sharp Capacity Phase Transition at $p_*$ & Full Support on $(0, p_*]$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 2 (Exact Inverse Coefficient Decomposition & Sign Characterization) | `InfoTheory.PaperProofs.SingleDuplicationStickyCapacity.inverse_rationalization`, `inverseD_scale`, `inverseJ_bounds`, `inversePole_integrand_bounds` | `WEAKER` (the complex rationalization and pointwise pole-term bounds are exact. Coefficient extraction, the expected correction factors, and their sign and tail consequences remain open.) |
+| Theorem 4 (Sharp Capacity Phase Transition at $p_*$ & Full Support on $(0, p_*]$) | `InfoTheory.PaperProofs.SingleDuplicationStickyCapacity.poleRadius_le_branch_iff`, `criticalRoot_lt_one`, `threshold_log_strict` | `WEAKER` (the ordering of the pole and branch radii, the exact scalar cutoff for $\rho_0<1$, and the strict logarithm comparison hold. The infinite-series normalization, unique crossing, and capacity-phase conclusions remain open.) |
+| Lemma 1(2), run-length generating function and inverse component | `InfoTheory.PaperProofs.SingleDuplicationStickyCapacity.duplicationRow_atom`, `duplicationRow_pgf`, `duplicationRow_mean`, `duplicationPGF_principalInverse` | `MATCH` (uses the actual shifted binomial measure, with the printed row probabilities and generating function, and proves the real inverse identity on its domain) |
 | Proposition 1 (Certified Brackets $0.116921059105 < p_* < 0.116921059106$ and $0.740562685327 < \Cdup(1/10) < 0.740562685328$) | `attempts/single-duplication-sticky-channel/code/elementary_threshold.py` (exact integer interval arithmetic on $2^{-576}$ grid) | `NUMERIC` |
 | Lemma 3 (Purely Analytical Cassini-Oval Connectivity $w_p(\xi(p)) > A(p)$ on $(p_*, 1/3]$) | Pending Lean 4 formalization | `NONE` |
 | Theorem 5 (Infinitely Many Support Omissions on $(p_*, 1/3]$) | Pending Lean 4 formalization | `NONE` |
 | Theorem 6 (Super-Exponential Gap Onset & $\Theta(M)$ First-Omission Scaling) | Pending Lean 4 formalization | `NONE` |
+
+### Lean verification update (2026-12-14)
+
+The guarded entry and five support modules pass the scoped build and kernel replay. The new clauses use no cited-theorem hypotheses. The finite truncation argument uses a fresh output at $2(N+1)$, so the entropy gain includes $-u p^{N+1}\ln u$ and exceeds the linear increase in mean cost at sufficiently small positive $u$. The scalar pole argument and the inverse rationalization are done independently of the still-open sign and capacity results.
+
+In the proof of Theorem 4, the displayed chain justifying the strict logarithm comparison contains a spurious summand. The valid chain is $\ln(q/p)\le q/p-1<1/(pq)-1$, since $q^2<1$. Lean checks the resulting strict inequality in `threshold_log_strict`.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
