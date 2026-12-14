@@ -32,27 +32,29 @@ A strict *IEEE T-IT* Associate Editor could press four concrete objections:
 1. **Asymptotic rather than exact finite-size resolution, with a large explicit constant ($1492/\sqrt{k_*}$):** Theorem 1 does not determine the exact value of $\rho_0(n, k)$ for every finite $(n, k)$—indeed Proposition 2 proves $R(n, k) < c(k/n)$ strictly at $(4, 2)$, $(5, 2)$, and $(6, 3)$—and the explicit dense-regime remainder $1492/\sqrt{k_*}$ only beats Erbar–Maas–Tetali ($1 + 2/n$) once $k_* > 1492^2 \approx 2.2 \times 10^6$ at half filling. Moreover, the uniform rate $O((\log\log n)/(\log n)^2)$ is likely suboptimal compared to $O(1/(\log n)^2)$ or $O(1/k_*)$.
 2. **Scope restricted to the binary Boolean slice rather than general multislices or $S_n$:** The paper treats only two-color slices $\binom{[n]}{k}$, whereas recent standard-LSI work (Salez 2021; Filmus–O'Donnell–Wu 2022) handles general multislices, and the sharp MLSI constant for random transpositions on $S_n$ remains open.
 3. **Finite-size numerical witnesses rely on 50-digit decimal evaluations rather than fully symbolic/interval-certified proofs:** Proposition 2 evaluates explicit linear combinations of logarithms of small rationals; while straightforward to certify rigorously via rational/interval arithmetic (and verified to 60 digits in Round 2), a standalone symbolic or Lean-verified certificate is not yet attached.
-4. **Formal-verification gate (§1.6) not yet cleared:** No Lean 4 formalization exists yet, so under the project's binding formal-verification standard (§1.6), the manuscript cannot be promoted to `t-it-ready`.
+4. **Formal-verification gate (§1.6) not yet cleared:** Lean 4 coverage is partial, so under the project's binding formal-verification standard (§1.6), the manuscript cannot be promoted to `t-it-ready`.
 
-**Assessment:** Objections (1) and (2) do **not** warrant rejection or downgrade to a Note. Determining the sharp uniform leading constant $c(k/n)$ across all $1 \le k \le n - 1$—closing the longstanding factor-of-$2$ gap at half filling ($1 \to 2$) and establishing the exact $1/\log(n/k_*)$ sparse-regime correction—solves a flagship open problem in discrete functional inequalities. Having an explicit, fully audited universal constant ($1492/\sqrt{k_*}$) is a strength over an ineffective $o(1)$ bound, and Proposition 2's strict finite-size separation explains *why* uniform asymptotics is the right sharp characterization. The clipped log-odds Fenchel comparison and exact constant-$1$ telescoping covariance recursion form a genuinely new, self-contained proof architecture worthy of a Full Paper. Objection (3) is cleanly addressed by tightening the displayed outward-rounded intermediate bounds for $(4, 2)$ in Round 2 so the displayed numbers directly certify the inequalities, and will be fully closed alongside Objection (4) upon Lean 4 formalization. Objection (4) remains **blocking** under §1.6 and keeps the manuscript at `editorial_status: major-update`.
+**Assessment:** Objections (1) and (2) do **not** warrant rejection or downgrade to a Note. Determining the sharp uniform leading constant $c(k/n)$ across all $1 \le k \le n - 1$—closing the longstanding factor-of-$2$ gap at half filling ($1 \to 2$) and establishing the exact $1/\log(n/k_*)$ sparse-regime correction—solves a flagship open problem in discrete functional inequalities. Having an explicit, fully audited universal constant ($1492/\sqrt{k_*}$) is a strength over an ineffective $o(1)$ bound, and Proposition 2's strict finite-size separation explains *why* uniform asymptotics is the right sharp characterization. The clipped log-odds Fenchel comparison and exact constant-$1$ telescoping covariance recursion form a genuinely new, self-contained proof architecture worthy of a Full Paper. Round 2 tightened the displayed numerical bounds for $(4, 2)$. The finite-size separation awaits its reproducible rigorous certificate and theorem-level formal verification. Objection (4) remains **blocking** under §1.6 and keeps the manuscript at `editorial_status: major-update`.
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Non-Asymptotic Bounds and Sharp Uniform Asymptotics) | Pending Lean 4 formalization | `NONE` |
-| Proposition 1 (Elementary Finite Approximant $\varphi_{\mathrm{grid}}$) | Pending Lean 4 formalization | `NONE` |
-| Proposition 2 (Strict Finite-Size Non-Dictator Separation at $(4,2),(5,2),(6,3)$) | Pending Lean 4 formalization (60-digit outward-rounded verification in Round 2) | `NONE` |
-| Proposition 3 (Local Clipped-Potential Slice Inequality) | Pending Lean 4 formalization | `NONE` |
-| Lemma 1 (Single-Coordinate Upper Bound) | Pending Lean 4 formalization | `NONE` |
-| Lemma 2 (Analytic Properties of $c(p)$) | Pending Lean 4 formalization | `NONE` |
-| Lemma 3 (Two-Site Projection and Crude Bound $A \le 2 I_m$) | Pending Lean 4 formalization | `NONE` |
-| Lemma 4 (Explicit Clipping Bounds) | Pending Lean 4 formalization | `NONE` |
-| Lemma 5 (Exact Random-Order Revelation Identities) | Pending Lean 4 formalization | `NONE` |
-| Lemma 6 (Uniform-Matroid Contraction and Last-Draw Identity) | Pending Lean 4 formalization | `NONE` |
-| Lemma 7 (Appendix Lemma A.1: Global Bound on $(c(q)-1)\log(1/q)$ and Upper Clip Threshold) | Pending Lean 4 formalization | `NONE` |
-| Lemma 8 (Appendix Lemma A.2: Binary KL Quadratic Lower Bounds) | Pending Lean 4 formalization | `NONE` |
-| Lemma 9 (Appendix Lemma A.3: Scalar Reverse-to-Forward KL Inequality) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Non-Asymptotic Bounds and Sharp Uniform Asymptotics) | `rescaledMlsi_sparse_singleton` verifies the precise lower bound in part (b) on the $k=1$ slice, using `sparse_bound_singleton` for arbitrary positive laws and `klNats_uniform_le_reverse` for the uniform-reference KL comparison. The general sparse reduction, dense-regime bound, and uniform asymptotics remain open in Lean. | `WEAKER` |
+| Proposition 1 (Elementary Finite Approximant $\varphi_{\mathrm{grid}}$) | The logistic-coordinate grid bounds and limiting comparison remain open in Lean. | `NONE` |
+| Proposition 2 (Strict Finite-Size Non-Dictator Separation at $(4,2),(5,2),(6,3)$) | The 60-digit Round 2 comparisons need a reproducible rigorous computation and the separation proof needs a Lean declaration | `NONE` |
+| Proposition 3 (Local Clipped-Potential Slice Inequality) | The clipped-potential estimate and the covariance remainder bound remain open in Lean. | `NONE` |
+| Lemma 1 (Single-Coordinate Upper Bound) | The conditional uniform tilt on each one-coordinate fiber and its energy evaluation remain open in Lean. | `NONE` |
+| Lemma 2 (Analytic Properties of $c(p)$) | `binaryKL_symmetrized` verifies the numerator identity, and `dictatorConstant_lower` proves the nonasymptotic bound in part (d) for the exact infimum over nonconstant one-coordinate tilts. The integral representation, symmetry and half-filling evaluation, multiplicative comparison, global bound, and sparse expansion remain open in Lean. | `WEAKER` |
+| Lemma 3 (Two-Site Projection and Crude Bound $A \le 2 I_m$) | `twoSite_projection_sum` and `marginalKL_le_two_swapEnergy` verify both inequalities on the actual fixed-cardinality slice and positive mass functions with unit total mass. `swapEnergy_eq_unordered` verifies the normalization by unordered site pairs. | `MATCH` |
+| Lemma 4 (Explicit Clipping Bounds) | The secant comparison and clipped-odds bounds remain open in Lean. | `NONE` |
+| Lemma 5 (Exact Random-Order Revelation Identities) | The random-order conditional laws, hypergeometric reweighting, and covariance telescoping remain open in Lean. | `NONE` |
+| Lemma 6 (Uniform-Matroid Contraction and Last-Draw Identity) | The ordered occupied-site process, monotonic increments, and last-draw energy identity remain open in Lean. | `NONE` |
+| Lemma 7 (Appendix Lemma A.1: Global Bound on $(c(q)-1)\log(1/q)$ and Upper Clip Threshold) | The global log bound and the upper clip threshold remain open in Lean. | `NONE` |
+| Lemma 8 (Appendix Lemma A.2: Binary KL Quadratic Lower Bounds) | `binaryKL_quadratic_lower` gives both inequalities with the printed constants and natural-log KL, for all interior Bernoulli parameters. | `MATCH` |
+| Lemma 9 (Appendix Lemma A.3: Scalar Reverse-to-Forward KL Inequality) | `scalar_reverse_to_forward_KL` gives the inequality for all real $M \ge 1$ and $0 < t \le M$. | `MATCH` |
+
+The entry module is `InfoTheory.PaperProofs.BooleanSliceSharpMlsi`. It and its `Scalar`, `Slice`, and `Singleton` support modules passed the locked targeted build and individual kernel replays. The entry guard admits only the three standard Lean axioms.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -96,7 +98,7 @@ A strict *IEEE T-IT* Associate Editor could press four concrete objections:
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- No mathematical, expository, or formatting flaws remain. The **sole blocking requirement** before promotion to `t-it-ready` is kernel-verified Lean 4 formalization of all numbered results in `main.tex` (with exact theorem-to-Lean correspondence in the Paper-to-Lean Verification Map per §1.6).
+- No mathematical, expository, or formatting flaws remain. Promotion to `t-it-ready` remains blocked on complete coverage of the numbered results in the verification map per §1.6, including a rigorous finite-size separation certificate.
 
 ## Concrete Next Steps
 
