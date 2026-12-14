@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.FiniteGap
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -252,7 +253,7 @@ run_cmd do
       ``tendsto_exactRateLength_div_terms, ``tendsto_exactRateRatio,
       ``exists_exactRateSequence_eventually_descent, ``tendsto_exactRateRatio_firstCorrection,
       ``exactRateLoss_pos, ``exactRateRatio_log_expansion, ``exactRateSequence_log_expansion,
-      ``exactRate_averageDegreeIdentity,
+      ``exactRate_averageDegreeIdentity, ``integral_mixedPolynomial, ``exactRate_finiteGap,
       ``checkNormalizer_ge, ``variableEntropyContraction, ``power_antitone,
       ``checkPolynomial_ge_lastPower, ``geomGap_le_scaled, ``mixedVariableGainUpper,
       ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds] do
