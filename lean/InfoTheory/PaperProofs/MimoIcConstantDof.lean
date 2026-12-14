@@ -1,8 +1,8 @@
-import InfoTheory.PaperProofs.MimoIcConstantDofSupport.HullFlag
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ProductSubspaces
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Tactic.FieldSimp
 
-/-! The alignment envelope and hull flag for the constant symmetric MIMO interference channel. -/
+/-! The alignment envelope, hull flag, and quotient inequalities for the constant MIMO interference channel. -/
 
 open scoped BigOperators
 open Module
@@ -133,7 +133,9 @@ run_cmd do
       ``Configuration.exists_largest_minimizer, ``Configuration.universalTuples_of_not_mem_exceptional,
       ``Configuration.largest_minimizer_uniform, ``Configuration.uniform_minimizes_of_support,
       ``Configuration.exists_minimizer_of_strict_support, ``Configuration.hull_flag_of_support,
-      ``Configuration.hull_flag] do
+      ``Configuration.hull_flag, ``Configuration.quotient_layer_span,
+      ``Configuration.quotient_complex_product_inequality, ``Configuration.real_product_of_complex,
+      ``Configuration.quotient_real_product_inequality, ``Configuration.quotient_receive_equiv] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
