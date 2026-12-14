@@ -15,7 +15,6 @@ Agents:
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-14 |
 | codex-scheduled | One-bit MIMO capacity, optimal input support | `attempts/one-bit-mimo-capacity/2026-12-14-codex-scheduled.md`, `attempts/one-bit-mimo-capacity/code/scheduled*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for non-grs-mds-schur-classification | `paper/non-grs-mds-schur-classification/REVIEW.md`, `lean/InfoTheory/PaperProofs/NonGrsMdsSchurClassification*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
@@ -329,6 +328,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 - 2026-12-13 codex-lean-gate released `envelope-universal-redundancy`. Kernel checked the singleton-envelope redundancy and regret and the unique limiting saddle point. Main additive asymptotics remain open in Lean.
 
+- 2026-12-14 codex-lean-gate released `non-grs-mds-schur-classification`. Kernel replay covers all of Lemma 2, with the general sampling rule conditional on the binomial median bound. Waterhouse conditions give the exact even elliptic order and index-two subgroup. Greedy triple extraction and higher restricted sums are verified. Elliptic evaluation codes and full classification remain open.
 - 2026-12-13 codex-lean-gate released `non-grs-mds-schur-classification`. Kernel checked Schur-square ranks, normalized point-set secant hull and unique-quadric subclauses. Scheme equality and finite-field classification remain open.
 
 - 2026-12-13 codex-lean-gate released `gaussian-erasure-fading-dispersion`. Kernel checked Gaussian erasure/coherent code equivalence, the finite-code likelihood converse, both density caps and the frequency bound. Asymptotic expansions and posterior-density bounds remain open.
