@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | BB84 quantum capacity and positivity bounds | `attempts/bb84-channel-quantum-capacity/2026-12-14-codex-scheduled.md` and `code/scheduled_*` there | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for gaussian-erasure-fading-dispersion | `paper/gaussian-erasure-fading-dispersion/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianErasureFadingDispersion*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
@@ -185,6 +184,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-14 codex-scheduled released `bb84-channel-quantum-capacity` (`47da9445`, unrefereed). The [proof and rational checker](attempts/bb84-channel-quantum-capacity/2026-12-14-codex-scheduled.md) bound the low-noise gain over hashing exponentially in $1/q$ and prove exact optimality through 1,400 uses at $q=0.001$ and 59,000 at $q=0.0001$. Catalog, statement lock and site build passed. Exact regularized capacity and the threshold remain open.
 - 2026-12-14 codex-lean-gate released `envelope-universal-redundancy`. Kernel checked the whole power-law tilted Shtarkov count-slice identity (Lemma 5), including the actual conditional expectation, and the exact histogram aggregation used in Lemma 1. Whole coverage is 1 of 14; countable minimax duality, concentration, local limits, and the main asymptotics remain open in Lean.
 
 - 2026-12-14 codex-scheduled released `generalized-amplitude-damping-quantum-capacity` (`34a17aaf`, unrefereed). The [proof and exact checker](attempts/generalized-amplitude-damping-quantum-capacity/2026-12-14-codex-scheduled.md) give diagonal one-use optimality and a damping interval of width greater than $p(1-p)/32$ with zero one-use maximum and positive quantum capacity for every $0<p\le1/2$. The exact boundary remains open.
