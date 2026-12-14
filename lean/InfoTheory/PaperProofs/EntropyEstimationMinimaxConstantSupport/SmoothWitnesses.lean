@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
+import Mathlib.MeasureTheory.VectorMeasure.Integral
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Tactic
 
@@ -485,6 +486,199 @@ theorem radialWitnessLift_fourier (σ : SignedMeasure ℝ≥0) (ξ : ℂ) :
   rw [hμ, hν, radialWitnessLiftMeasure_fourier, radialWitnessLiftMeasure_fourier,
     poissonWitnessTransform, Complex.ofReal_sub]
 
+/-- The convolution of two planar positive measures. -/
+noncomputable def planarWitnessConvolutionMeasure (μ κ : Measure ℂ) : Measure ℂ :=
+  (μ.prod κ).map (fun p : ℂ × ℂ => p.1+p.2)
+
+instance (μ κ : Measure ℂ) [IsFiniteMeasure μ] [IsFiniteMeasure κ] :
+    IsFiniteMeasure (planarWitnessConvolutionMeasure μ κ) := by
+  unfold planarWitnessConvolutionMeasure
+  infer_instance
+
+/-- Convolving a signed planar witness with a finite positive measure. -/
+noncomputable def planarWitnessConvolution (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsFiniteMeasure κ] : SignedMeasure ℂ :=
+  (planarWitnessConvolutionMeasure σ.toJordanDecomposition.posPart κ).toSignedMeasure -
+    (planarWitnessConvolutionMeasure σ.toJordanDecomposition.negPart κ).toSignedMeasure
+
+/-- Variation contracts against the positive convolution of the original
+variation measure. -/
+theorem planarWitnessConvolution_variation_le (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsFiniteMeasure κ] :
+    (planarWitnessConvolution σ κ).totalVariation ≤
+      planarWitnessConvolutionMeasure σ.totalVariation κ := by
+  rw [SignedMeasure.totalVariation_eq_variation, planarWitnessConvolution]
+  have h := VectorMeasure.variation_sub_le
+    (μ := (planarWitnessConvolutionMeasure σ.toJordanDecomposition.posPart κ).toSignedMeasure)
+    (ν := (planarWitnessConvolutionMeasure σ.toJordanDecomposition.negPart κ).toSignedMeasure)
+  rw [Measure.variation_toSignedMeasure, Measure.variation_toSignedMeasure] at h
+  refine h.trans_eq ?_
+  unfold planarWitnessConvolutionMeasure SignedMeasure.totalVariation
+  rw [Measure.add_prod, Measure.map_add]
+  fun_prop
+
+/-- Convolution with a probability kernel preserves the variation mass bound. -/
+theorem planarWitnessConvolution_mass_le (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsProbabilityMeasure κ] :
+    (planarWitnessConvolution σ κ).totalVariation univ ≤ σ.totalVariation univ := by
+  have h := planarWitnessConvolution_variation_le σ κ univ
+  rw [planarWitnessConvolutionMeasure, Measure.map_apply (by fun_prop :
+    Measurable (fun p : ℂ × ℂ => p.1+p.2)) MeasurableSet.univ, preimage_univ,
+    ← univ_prod_univ, Measure.prod_prod, (measure_univ (μ := κ)), mul_one] at h
+  exact h
+
+private theorem planarWitnessConvolutionMeasure_secondMoment (μ κ : Measure ℂ)
+    [IsFiniteMeasure μ] [IsProbabilityMeasure κ]
+    (hμ : Integrable (fun x : ℂ => ‖x‖^2) μ) (hκ : Integrable (fun z : ℂ => ‖z‖^2) κ)
+    (hk : ∫ z, z ∂κ = 0) :
+    Integrable (fun z : ℂ => ‖z‖^2) (planarWitnessConvolutionMeasure μ κ) ∧
+      (∫ z, ‖z‖^2 ∂planarWitnessConvolutionMeasure μ κ) =
+        (∫ x, ‖x‖^2 ∂μ) + μ.real univ * ∫ z, ‖z‖^2 ∂κ := by
+  let addMap (p : ℂ × ℂ) := p.1+p.2
+  let G (p : ℂ × ℂ) := ‖addMap p‖^2
+  have ha : Measurable addMap := by unfold addMap; fun_prop
+  have hF : Integrable G (μ.prod κ) := by
+    have hC : Continuous G := by unfold G addMap; fun_prop
+    apply ((hμ.comp_fst κ).add (hκ.comp_snd μ)).const_mul 2 |>.mono' hC.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun p => by
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      change ‖p.1+p.2‖^2 ≤ 2*(‖p.1‖^2+‖p.2‖^2)
+      exact (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le _ _) _).trans (by nlinarith [sq_nonneg (‖p.1‖-‖p.2‖)])
+  have hir : AEStronglyMeasurable (fun z : ℂ => ‖z‖^2) (planarWitnessConvolutionMeasure μ κ) :=
+    (continuous_norm.pow 2).aestronglyMeasurable
+  refine ⟨(integrable_map_measure hir ha.aemeasurable).mpr hF,?_⟩
+  have hk' : Integrable (fun z : ℂ => z) κ := by
+    apply ((integrable_const (1 : ℝ)).add hκ).mono' continuous_id.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun z => by
+      change ‖z‖ ≤ 1+‖z‖^2
+      nlinarith [sq_nonneg (‖z‖-1)]
+  have hinner (x : ℂ) : (∫ z, ‖x+z‖^2 ∂κ) = ‖x‖^2 + ∫ z, ‖z‖^2 ∂κ := by
+    let f (z : ℂ) := (star x * z).re
+    have hf : Integrable f κ := (hk'.const_mul (star x)).re
+    have hf0 : (∫ z, f z ∂κ) = 0 := by
+      change (∫ z, RCLike.re (star x * z) ∂κ) = 0
+      rw [integral_re (hk'.const_mul (star x)), integral_const_mul, hk, mul_zero]
+      rfl
+    have he (z : ℂ) : ‖x+z‖^2 = ‖x‖^2 + ‖z‖^2 + 2*f z := by
+      change ‖x+z‖^2 = ‖x‖^2 + ‖z‖^2 + 2*((starRingEnd ℂ x) * z).re
+      simp only [Complex.sq_norm, Complex.normSq_apply, Complex.add_re, Complex.add_im,
+        Complex.mul_re, Complex.conj_re, Complex.conj_im]
+      ring
+    simp_rw [he]
+    have hc : Integrable (fun _ : ℂ => ‖x‖^2) κ := integrable_const _
+    have hA : Integrable (fun z : ℂ => ‖x‖^2 + ‖z‖^2) κ := hc.add hκ
+    have h₂ : Integrable (fun z : ℂ => 2*f z) κ := hf.const_mul 2
+    rw [integral_add hA h₂, integral_add hc hκ, integral_const_mul, hf0, mul_zero, add_zero,
+      integral_const]
+    simp
+  rw [planarWitnessConvolutionMeasure, integral_map ha.aemeasurable hir]
+  change (∫ p, G p ∂μ.prod κ) = _
+  rw [integral_prod G hF]
+  change (∫ x, (∫ z, ‖x+z‖^2 ∂κ) ∂μ) = _
+  simp_rw [hinner]
+  rw [integral_add hμ (integrable_const _), integral_const, smul_eq_mul]
+
+/-- A centered probability convolution adds at most its second moment times
+the original variation mass to the weighted variation of the witness. -/
+theorem planarWitnessConvolution_secondMoment_le (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsProbabilityMeasure κ] (hσ : Integrable (fun x : ℂ => ‖x‖^2) σ.totalVariation)
+    (hκ : Integrable (fun z : ℂ => ‖z‖^2) κ) (hk : ∫ z, z ∂κ = 0) :
+    Integrable (fun z : ℂ => ‖z‖^2) (planarWitnessConvolution σ κ).totalVariation ∧
+    (∫ z, ‖z‖^2 ∂(planarWitnessConvolution σ κ).totalVariation) ≤
+      (∫ x, ‖x‖^2 ∂σ.totalVariation) + σ.totalVariation.real univ * ∫ z, ‖z‖^2 ∂κ := by
+  have h := planarWitnessConvolutionMeasure_secondMoment σ.totalVariation κ hσ hκ hk
+  have hv := planarWitnessConvolution_variation_le σ κ
+  exact ⟨h.1.mono_measure hv, (integral_mono_measure hv
+    (Filter.Eventually.of_forall fun z => sq_nonneg ‖z‖) h.1).trans_eq h.2⟩
+
+private theorem radialWitnessFourierPhase_add (ξ x z : ℂ) :
+    radialWitnessFourierPhase ξ (x+z) =
+      radialWitnessFourierPhase ξ x * radialWitnessFourierPhase ξ z := by
+  unfold radialWitnessFourierPhase
+  rw [← Complex.exp_add, mul_add, Complex.add_re, neg_add, Complex.ofReal_add, add_mul]
+
+private theorem radialWitnessFourierPhase_integrable (μ : Measure ℂ) [IsFiniteMeasure μ] (ξ : ℂ) :
+    Integrable (radialWitnessFourierPhase ξ) μ :=
+  (integrable_const (1 : ℝ)).mono' (radialWitnessFourierPhase_continuous ξ).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun _ => (radialWitnessFourierPhase_norm _ _).le)
+
+/-- The Fourier transform of a signed planar measure, with no 2π in its
+phase. -/
+noncomputable def planarWitnessFourier (σ : SignedMeasure ℂ) (ξ : ℂ) : ℂ :=
+  ∫ᵛ z, radialWitnessFourierPhase ξ z ∂<•σ
+
+private theorem planarWitnessFourier_eq_jordan (σ : SignedMeasure ℂ) (ξ : ℂ) :
+    planarWitnessFourier σ ξ =
+      (∫ z, radialWitnessFourierPhase ξ z ∂σ.toJordanDecomposition.posPart) -
+        ∫ z, radialWitnessFourierPhase ξ z ∂σ.toJordanDecomposition.negPart := by
+  let J := σ.toJordanDecomposition
+  have hμ : J.posPart.toSignedMeasure.Integrable (radialWitnessFourierPhase ξ) := by
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact radialWitnessFourierPhase_integrable _ _
+  have hν : J.negPart.toSignedMeasure.Integrable (radialWitnessFourierPhase ξ) := by
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact radialWitnessFourierPhase_integrable _ _
+  unfold planarWitnessFourier
+  conv_lhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition σ]
+  change (∫ᵛ z, radialWitnessFourierPhase ξ z ∂<•(J.posPart.toSignedMeasure - J.negPart.toSignedMeasure)) = _
+  rw [VectorMeasure.integral_sub_vectorMeasure hμ hν, VectorMeasure.integral_toSignedMeasure,
+    VectorMeasure.integral_toSignedMeasure]
+
+/-- In the signed Fourier representation, the radial lift transforms a
+half-line Bessel spectrum into a radial spectrum in the plane. -/
+theorem planarWitnessFourier_radialWitnessLift (σ : SignedMeasure ℝ≥0) (ξ : ℂ) :
+    planarWitnessFourier (radialWitnessLift σ) ξ = (poissonWitnessTransform σ (‖ξ‖^2) : ℂ) := by
+  rw [planarWitnessFourier_eq_jordan, radialWitnessLift_fourier]
+
+private theorem planarWitnessConvolutionMeasure_fourier (μ κ : Measure ℂ)
+    [IsFiniteMeasure μ] [IsFiniteMeasure κ] (ξ : ℂ) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessConvolutionMeasure μ κ) =
+      (∫ z, radialWitnessFourierPhase ξ z ∂μ) * ∫ z, radialWitnessFourierPhase ξ z ∂κ := by
+  have ha : Measurable (fun p : ℂ × ℂ => p.1+p.2) := by fun_prop
+  rw [planarWitnessConvolutionMeasure, integral_map ha.aemeasurable
+    (radialWitnessFourierPhase_continuous ξ).aestronglyMeasurable]
+  simp_rw [radialWitnessFourierPhase_add]
+  exact integral_prod_mul _ _
+
+/-- Convolving the witness multiplies its Fourier transform by the positive
+kernel's transform. -/
+theorem planarWitnessConvolution_fourier (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsFiniteMeasure κ] (ξ : ℂ) :
+    planarWitnessFourier (planarWitnessConvolution σ κ) ξ =
+      planarWitnessFourier σ ξ * ∫ z, radialWitnessFourierPhase ξ z ∂κ := by
+  let μ := planarWitnessConvolutionMeasure σ.toJordanDecomposition.posPart κ
+  let ν := planarWitnessConvolutionMeasure σ.toJordanDecomposition.negPart κ
+  have hμ : μ.toSignedMeasure.Integrable (radialWitnessFourierPhase ξ) := by
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact radialWitnessFourierPhase_integrable _ _
+  have hν : ν.toSignedMeasure.Integrable (radialWitnessFourierPhase ξ) := by
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact radialWitnessFourierPhase_integrable _ _
+  conv_rhs => rw [planarWitnessFourier_eq_jordan]
+  change (∫ᵛ z, radialWitnessFourierPhase ξ z ∂<•(μ.toSignedMeasure - ν.toSignedMeasure)) = _
+  rw [VectorMeasure.integral_sub_vectorMeasure hμ hν, VectorMeasure.integral_toSignedMeasure,
+    VectorMeasure.integral_toSignedMeasure]
+  dsimp only [μ,ν]
+  rw [planarWitnessConvolutionMeasure_fourier, planarWitnessConvolutionMeasure_fourier, sub_mul]
+
+/-- Band-limited smoothing preserves a disk gap and confines the remaining
+Fourier support to the corresponding closed annulus. -/
+theorem planarWitnessConvolution_fourier_support (σ : SignedMeasure ℂ) (κ : Measure ℂ)
+    [IsFiniteMeasure κ] {b B : ℝ}
+    (hgap : ∀ ξ : ℂ, ‖ξ‖ ≤ b → planarWitnessFourier σ ξ = 0)
+    (hband : ∀ ξ : ℂ, B < ‖ξ‖ → (∫ z, radialWitnessFourierPhase ξ z ∂κ) = 0) :
+    tsupport (planarWitnessFourier (planarWitnessConvolution σ κ)) ⊆ {ξ : ℂ | ‖ξ‖ ∈ Icc b B} := by
+  apply closure_minimal _ (isClosed_Icc.preimage continuous_norm)
+  intro ξ hξ
+  rw [Function.mem_support] at hξ
+  have hb : b ≤ ‖ξ‖ := by
+    by_contra! h
+    exact hξ (by rw [planarWitnessConvolution_fourier, hgap ξ h.le, zero_mul])
+  have hB : ‖ξ‖ ≤ B := by
+    by_contra! h
+    exact hξ (by rw [planarWitnessConvolution_fourier, hband ξ h, mul_zero])
+  exact ⟨hb,hB⟩
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -494,7 +688,11 @@ run_cmd do
       ``radialWitnessAngle, ``radialWitnessLiftMeasure, ``radialWitnessLiftMeasure_projection,
       ``radialWitnessLift, ``radialWitnessLift_projection, ``radialWitnessLift_variation_projection,
       ``radialWitnessLift_totalVariation, ``radialWitnessLift_secondMoment, ``radialWitnessLift_pairing,
-      ``radialWitnessFourierPhase, ``radialWitnessLift_fourier] do
+      ``radialWitnessFourierPhase, ``radialWitnessLift_fourier,
+      ``planarWitnessConvolutionMeasure, ``planarWitnessConvolution, ``planarWitnessConvolution_variation_le,
+      ``planarWitnessConvolution_mass_le, ``planarWitnessConvolution_secondMoment_le,
+      ``planarWitnessFourier, ``planarWitnessFourier_radialWitnessLift,
+      ``planarWitnessConvolution_fourier, ``planarWitnessConvolution_fourier_support] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
