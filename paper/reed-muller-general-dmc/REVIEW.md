@@ -38,7 +38,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Two of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+Three of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -59,7 +59,7 @@ Two of thirteen whole numbered results match. No external theorem enters as a `C
 | Lemma 8 (symmetric pairwise Bhattacharyya bound) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.bhattacharyya_lt_one_iff_uniformMI_pos` and `pairwise_likelihood_error_le` | `MATCH` |
 | Theorem 1(2) (optimal block-MAP decay $5 \cdot 2^{-(c_0/2)\sqrt{m}\log_2 m}$) | Analytic (self-contained proof in Section V-B) | `NONE` |
 | Corollary 1 (universal achievability of every $R < I_{\mathrm{unif}}(W)$) | Target formal statement in `lean/InfoTheory/Problems/ReedMullerCapacityGeneralDmc.lean` (analytic proof matches every quantifier & base-2 bit unit; Lean solution pending) | `NONE` |
-| Lemma 9 (Appendix A central binomial & Pascal rate-step bound) | Analytic (self-contained proof in Appendix A) | `NONE` |
+| Lemma 9 (Appendix A central binomial & Pascal rate-step bound) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.choose_le_two_pow_div_sqrt` proves the exact constant $2^N/\sqrt{N+1}$. `binomialRate_pascal_step` proves the identity, nonnegativity and bound for the normalized binomial rate, with Lean index $n$ corresponding to the manuscript’s $n-1$. | `MATCH` |
 
 The restriction proofs sum the original uniform-codeword and memoryless-channel law over all ambient words and outputs before applying the existing gluing factorization. Commutativity of multiplication identifies the repository's binary-channel Bhattacharyya coefficient with $B(W)$. The bound includes likelihood ties and zero transition probabilities, and allows blocks of length zero or words at distance zero. The cross-dimensional restriction map is surjective by linear extension, and its finite fibers all have the cardinality of its kernel. The joint conditional projection is the exact weighted average over its matching word-and-observation atoms. Its composition proof cancels positive denominators only after discarding incompatible and zero-mass summands. These declarations use no cited hypotheses.
 

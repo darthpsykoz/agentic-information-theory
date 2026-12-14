@@ -1,6 +1,6 @@
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.Bhattacharyya
 import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.JointProjection
-import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.RestrictionDimension
+import InfoTheory.PaperProofs.ReedMullerGeneralDmcSupport.BinomialRate
 
 /-! Formal components of Reed–Muller achievability on binary-input DMCs. -/
 
@@ -11,7 +11,8 @@ run_cmd do
       ``jointRestrictionProbability, ``jointRestrictionProbability_eq_mass,
       ``jointRestriction_conditional_factorization, ``jointAtomMass_eq_probability,
       ``jointProjection_comp, ``reedMullerCode_comp_linear_dimensions,
-      ``restrictCodeword_surjective, ``jointRestrictionProbability_eq_lowerDimension] do
+      ``restrictCodeword_surjective, ``jointRestrictionProbability_eq_lowerDimension,
+      ``choose_le_two_pow_div_sqrt, ``binomialRate_pascal_step] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
