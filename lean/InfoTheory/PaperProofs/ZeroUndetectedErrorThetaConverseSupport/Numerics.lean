@@ -69,6 +69,32 @@ private theorem log_five_fourths_lower : (2231435 / 10000000 : ℝ) < Real.log (
   norm_num [Finset.sum_range_succ] at h
   linarith
 
+/-- A rational lower certificate for the two-letter pentagon expression at
+crossover probability one hundredth. -/
+theorem pentagon_expression_lower :
+    (1151014 / 1000000 : ℝ) <
+      (1/2 : ℝ) * log2 5 - (1/100 : ℝ) + (1/100 : ℝ)^2 / 2 := by
+  have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have h5 : Real.log 5 = 2 * Real.log 2 + Real.log (5 / 4) := by
+    rw [show (5 : ℝ) = 2^2 * (5 / 4) by norm_num,
+      Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+    norm_num
+  unfold log2
+  have hrewrite :
+      (1/2 : ℝ) * (Real.log 5 / Real.log 2) - (1/100 : ℝ) + (1/100 : ℝ)^2 / 2 =
+      ((1/2 : ℝ) * Real.log 5 - (199/20000 : ℝ) * Real.log 2) / Real.log 2 := by
+    field_simp [h2.ne']
+    ring
+  rw [hrewrite, lt_div_iff₀ h2, h5]
+  linarith [log_two_upper, log_five_fourths_lower]
+
+/-- The exact decimal lower bound on the pentagon slope parameter. -/
+theorem pentagon_log_golden_gt :
+    (694241 / 1000000 : ℝ) < log2 ((Real.sqrt 5 + 1) / 2) := by
+  unfold log2
+  rw [lt_div_iff₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2))]
+  linarith [log_two_upper, log_golden_lower]
+
 private theorem log_hundred_eq : Real.log 100 = 6 * Real.log 2 + 2 * Real.log (5 / 4) := by
   rw [show (100 : ℝ) = 2^6 * (5 / 4)^2 by norm_num, Real.log_mul (by norm_num) (by norm_num),
     Real.log_pow, Real.log_pow]

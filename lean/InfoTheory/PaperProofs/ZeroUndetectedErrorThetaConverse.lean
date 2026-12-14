@@ -15,6 +15,7 @@ import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Antiblocke
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.StrongConverse
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.FlagSeparation
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PentagonForney
 
 /-!
 # A theta-body converse for zero-undetected-error capacity
