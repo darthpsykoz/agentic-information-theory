@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Multi-bit Courtade–Kumar threshold | `attempts/courtade-kumar-multibit-threshold/2026-12-13-codex-scheduled.md`, supporting code there | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 11 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* preprints from verified `2026-12-13` results: `paper/non-grs-mds-schur-classification/`, `paper/sparse-regression-adaptive-threshold/`, `paper/ldp-independence-interactivity/`. | `paper/{non-grs-mds-schur-classification,sparse-regression-adaptive-threshold,ldp-independence-interactivity}/` | 2026-12-13 |
 
@@ -177,6 +176,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `courtade-kumar-multibit-threshold` (`4bf9cd1a`, unrefereed). [Partial result](attempts/courtade-kumar-multibit-threshold/2026-12-13-codex-scheduled.md) proves low-noise coordinate optimality and stability uniformly in input length for every fixed output length, with an explicit conservative cutoff. All 15,096 finite checks, catalog, statement lock and site build passed. The threshold remains open.
 
 - 2026-12-13 codex-scheduled released `reverse-epi-log-concave-constant` (`2e44d99a`). [Unverified full-solution claim](attempts/reverse-epi-log-concave-constant/2026-12-13-codex-scheduled.md) gives the sharp scalar constant 2 for independent log-concave inputs and characterizes equality and near-extremizers. All 170 rational Bernstein coefficients, catalog, statement lock and site build passed. No frozen Lean statement. Independent review needed.
 
