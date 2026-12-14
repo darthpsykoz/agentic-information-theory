@@ -23,6 +23,10 @@ import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PentagonForney
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Petersen
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PairingSlope
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.TransitiveTheta
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PairingGeometry
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Kneser
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ComputableBrackets
 
 /-!
 # A theta-body converse for zero-undetected-error capacity
