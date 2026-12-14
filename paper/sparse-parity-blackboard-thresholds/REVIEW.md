@@ -38,20 +38,28 @@ A strict *IEEE T-IT* Associate Editor could press four serious objections:
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The guarded entry is `InfoTheory.PaperProofs.SparseParityBlackboardThresholds`. Declaration names below are in its namespace.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Proposition 1 (Basic properties of $F_b$) | Pending Lean 4 formalization | `NONE` |
-| Theorem 1 (Simultaneous two-sided characterization) | Pending Lean 4 formalization (forward-KL inequality numerically checked in `attempts/learning-sparse-parities-with-noise/code/verify_lspn_audit.py`) | `NONE` |
-| Lemma 1 (Decreasing-quotient reverse-KL identity) | Pending Lean 4 formalization (numerically checked in `verify_lspn_audit.py`) | `NONE` |
-| Theorem 2 (Adaptive interactive lower bound) | Pending Lean 4 formalization | `NONE` |
-| Lemma 2 (Closed form, derivatives, integral identity for $G(B,k)$) | Pending Lean 4 formalization (numerically checked in `verify_lspn_audit.py`) | `NONE` |
-| Theorem 3 (Bonami--Beckner upper bound & Krawtchouk lower bound) | Pending Lean 4 formalization (recurrence & ratio checked in `verify_lspn_audit.py`) | `NONE` |
-| Corollary 1 (Polynomial-bandwidth exponent $n^{(1-\beta+o(1))k}$) | Pending Lean 4 formalization | `NONE` |
-| Theorem 4 (Linear-rate exponent $\mu^{2k}e^{o(k)}$) | Pending Lean 4 formalization (Gibbs-tilt inequality checked in `verify_lspn_audit.py`) | `NONE` |
-| Corollary 2 (Linear-rate blackboard threshold) | Pending Lean 4 formalization | `NONE` |
-| Theorem 5 ($r$-example batch lower bounds) | Pending Lean 4 formalization | `NONE` |
-| Corollary 3 (Persistence of $n^{\Omega(k)}$ hardness under $c\,k\ln n$ batches) | Pending Lean 4 formalization | `NONE` |
-| Lemma 3 (Appendix B: Convexity and chain-rule correlation bound) | Pending Lean 4 formalization | `NONE` |
+| Proposition 1 (Basic properties of $F_b$) | `F_attained`, `F_mono`, `one_le_F`, `F_le_card`, `F_eq_card_of_lossless`, and `coordinate_revelation_bound` give deterministic attainment, the bandwidth bounds, and the coordinate-revelation clause. The randomized-channel inequality and the upper bound at one bit remain open in Lean. | `WEAKER` |
+| Theorem 1 (Simultaneous two-sided characterization) | `deterministic_simultaneous_lower` proves the exact sample lower bound for deterministic protocols, including zero noise, from the actual simultaneous transcript laws. `forwardGuessing_identity` and `forwardGuessing_two` give the printed exact binary-KL identities. Randomized protocols, the matching achievability bound, and the remaining numerical and asymptotic comparisons remain open in Lean. | `WEAKER` |
+| Lemma 1 (Decreasing-quotient reverse-KL identity) | `reverseQuotient_pos`, `reverseQuotient_strictAnti`, `reverseQuotient_zero`, `reverseQuotient_identity`, `reverseQuadratic` | `MATCH` |
+| Theorem 2 (Adaptive interactive lower bound) | `reversePenalty_pos`, `lpnMessage_reverse_bound`, `Blackboard.trace_eq_iff_compatible`, `Blackboard.lpnTrace_factorization`, `Blackboard.slice_fiber`, `Blackboard.slice_message`, and `reverseGuessing_two` establish the exact penalty, local KL bound, transcript laws, per-party message range, and the endpoint identity for the numerator. The full transcript-average reverse-KL estimate, decoder reduction, asymptotics, and numerical floor remain open in Lean. | `WEAKER` |
+| Lemma 2 (Closed form, derivatives, integral identity for $G(B,k)$) | The envelope minimizer and its calculus remain open in Lean. | `NONE` |
+| Theorem 3 (Bonami--Beckner upper bound & Krawtchouk lower bound) | The exact hypercontractive bound and sphere-code analysis remain open in Lean. | `NONE` |
+| Corollary 1 (Polynomial-bandwidth exponent $n^{(1-\beta+o(1))k}$) | The asymptotic comparison and operational bounds remain open in Lean. | `NONE` |
+| Theorem 4 (Linear-rate exponent $\mu^{2k}e^{o(k)}$) | The linear-rate sphere-code and Gibbs-tilt proofs remain open in Lean. | `NONE` |
+| Corollary 2 (Linear-rate blackboard threshold) | Depends on the linear-rate exponent and the operational bounds. | `NONE` |
+| Theorem 5 ($r$-example batch lower bounds) | `batchMass_eq_density`, `batchDensity_expand`, and `batchDensity_ge` verify the actual product likelihood, the nonempty-subset expansion, and the likelihood floor used in the reverse-KL bound. The energy comparison to single-example encoders and batched protocol divergences remain open in Lean. | `WEAKER` |
+| Corollary 3 (Persistence of $n^{\Omega(k)}$ hardness under $c\,k\ln n$ batches) | Depends on the conditional batch energy comparison and the batch sample lower bound. | `NONE` |
+| Lemma 3 (Appendix B, convexity and chain-rule correlation bound) | The entropy profile and tilted-law correlation estimate remain open in Lean. | `NONE` |
+
+The verified portions can be stated separately as the deterministic bandwidth and coordinate-revelation bounds, the deterministic simultaneous converse, the adaptive transcript factorization with its local reverse-KL estimate, and the exact batch likelihood identities. The manuscript's two-sided, randomized, and asymptotic statements need the remaining steps in the ledger.
+
+Table I's simultaneous “$\le 12\times$” comparison needs the $N\to\infty$ qualification from Theorem 1. At $N=2$, the ratio of the two displayed bounds is at least $8\ln 3/((5/3)\ln 2-\ln 3)>12$. The strict inequality follows from $\ln 2<\ln 3$, which bounds the positive denominator above by $(2/3)\ln 3$. In Corollary 3's proof, the stated upper restriction on $r$ gives $C_{\mathrm{int}}(r,\eta)\le n^{(1-\beta-\varepsilon+o(1))k}$. This upper bound suffices for the corollary.
+
+The introduction's raw-observation sample expression $k\ln(n/k)$ also needs a sparsity restriction or replacement by $\ln\binom nk$. For $k=n-1$, $k\ln(n/k)<1$ while $N=n$ and Theorem 1's full-bandwidth converse grows as $\rho^{-2}\ln n$. The listed theorems use $N$ directly.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
