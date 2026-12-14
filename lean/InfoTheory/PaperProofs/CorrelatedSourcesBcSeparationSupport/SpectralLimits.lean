@@ -53,10 +53,10 @@ private theorem normalizedLog_planeEdges :
         mul_le_mul hsqu (by linarith) (by positivity) (by positivity)
       _ = _ := by ring
 
-private theorem normalizedLog_spectralTerm (c : ℝ) (hc : 2 / 3 ≤ c) :
-    Tendsto (fun q => Real.log (spectralTerm q c) / Real.log q) atTop (𝓝 (1 - c)) := by
-  apply normalizedLog_tendsto (K := 3) (by norm_num)
-  filter_upwards [eventually_ge_atTop (1 : ℝ)] with q hq
+/-- Bounds on the term in the projective-plane entropy estimate for the
+coefficients used in the asymptotic theorem. -/
+theorem spectralTerm_bounds {q c : ℝ} (hq : 1 ≤ q) (hc : 2 / 3 ≤ c) :
+    q ^ (1 - c) ≤ spectralTerm q c ∧ spectralTerm q c ≤ 3 * q ^ (1 - c) := by
   have hq₀ : 0 < q := by linarith
   have hM : q ^ (2 : ℕ) ≤ planeOrder q := by unfold planeOrder; linarith
   have hneg : 1 - 2 * c ≤ 0 := by linarith
@@ -81,6 +81,12 @@ private theorem normalizedLog_spectralTerm (c : ℝ) (hc : 2 / 3 ≤ c) :
   · exact le_add_of_nonneg_left (mul_nonneg (by linarith) (Real.rpow_nonneg hM₀.le _))
   · linarith
 
+private theorem normalizedLog_spectralTerm (c : ℝ) (hc : 2 / 3 ≤ c) :
+    Tendsto (fun q => Real.log (spectralTerm q c) / Real.log q) atTop (𝓝 (1 - c)) := by
+  apply normalizedLog_tendsto (K := 3) (by norm_num)
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with q hq
+  exact spectralTerm_bounds hq hc
+
 /-- The closed-form spectral expression at `λ = 1/2` tends to `13/16`. -/
 theorem tendsto_spectralBound_half :
     Tendsto (fun q => spectralBound q (1 / 2)) atTop (𝓝 (13 / 16)) := by
@@ -101,5 +107,60 @@ theorem tendsto_spectralBound_half :
   rw [h₂, h₃]
   simp only [Pi.div_apply, ← mul_div_assoc, ← add_div, ← sub_div]
   rw [div_div_div_cancel_right₀ hl]
+
+/-- A positive denominator and an explicit logarithmic remainder in the
+scalar projective-plane upper bound at `λ = 1/2`. -/
+theorem spectralBound_half_remainder {q : ℝ} (hq : 2 ≤ q) :
+    0 < spectralDenominator q (1/2) ∧
+      spectralBound q (1/2) ≤ 13/16 + ((119/32) * Real.log 3) / Real.log q := by
+  have hq₀ : 0 < q := by linarith
+  have hq₁ : 1 ≤ q := by linarith
+  let L := Real.log q
+  let A := Real.log 3
+  have hL : 0 < L := Real.log_pos (by linarith)
+  have hA : 0 ≤ A := Real.log_nonneg (by norm_num)
+  have hqM : q^2 ≤ planeOrder q := by unfold planeOrder; linarith
+  have hM : 0 < planeOrder q := (sq_pos_of_pos hq₀).trans_le hqM
+  have hA_L : A ≤ 2 * L := by
+    have h := Real.log_le_log (show (0 : ℝ) < 3 by norm_num) (show 3 ≤ q^2 by
+      nlinarith [mul_nonneg hq₀.le (sub_nonneg.mpr hq)])
+    rwa [Real.log_pow, Nat.cast_ofNat] at h
+  have hMupper : Real.log (planeOrder q) ≤ 2*L + A := by
+    have h := Real.log_le_log hM (show planeOrder q ≤ 3*q^2 by
+      unfold planeOrder
+      nlinarith [mul_nonneg hq₀.le (sub_nonneg.mpr hq₁)])
+    rw [Real.log_mul (by norm_num) (pow_ne_zero _ hq₀.ne'), Real.log_pow, Nat.cast_ofNat] at h
+    change _ ≤ A + 2 * L at h
+    linarith
+  have heLower : 3*L ≤ Real.log (planeOrder q * (q+1)) := by
+    have h := Real.log_le_log (pow_pos hq₀ 3) (show q^3 ≤ planeOrder q * (q+1) by
+      calc q^3 = q^2*q := by ring
+           _ ≤ _ := mul_le_mul hqM (by linarith) hq₀.le hM.le)
+    rwa [Real.log_pow, Nat.cast_ofNat] at h
+  have hterm (c : ℝ) (hc : 2/3 ≤ c) : Real.log (spectralTerm q c) ≤ (1-c)*L + A := by
+    have hp := (Real.rpow_pos_of_pos hq₀ (1-c)).trans_le (spectralTerm_bounds hq₁ hc).1
+    have h := Real.log_le_log hp (spectralTerm_bounds hq₁ hc).2
+    rw [Real.log_mul (by norm_num) (Real.rpow_pos_of_pos hq₀ _).ne', Real.log_rpow hq₀] at h
+    change _ ≤ A + (1-c)*L at h
+    linarith
+  let D := spectralDenominator q (1/2)
+  let N := (1 + 1/2) * Real.log (planeOrder q) +
+    Real.log (spectralTerm q ((1 + 1/2) / 2))
+  have hD : 4*L - (3/2)*A ≤ D := by
+    dsimp only [D, spectralDenominator]
+    norm_num
+    linarith [hterm (2/3) le_rfl]
+  have hN : N ≤ (13/4)*L + (5/2)*A := by
+    dsimp only [N]
+    norm_num
+    linarith [hterm (3/4) (by norm_num)]
+  have hLD : L ≤ D := by linarith
+  have hDpos : 0 < D := hL.trans_le hLD
+  have hrem : 0 ≤ ((119/32)*A) / L := by positivity
+  refine ⟨hDpos, (div_le_iff₀ hDpos).mpr ?_⟩
+  change N ≤ (13/16 + ((119/32)*A) / L) * D
+  have hmul := mul_le_mul_of_nonneg_left hLD hrem
+  rw [div_mul_cancel₀ _ hL.ne'] at hmul
+  linarith
 
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation
