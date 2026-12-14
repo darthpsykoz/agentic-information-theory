@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for qary-gv-bound-alphabet-41 | `paper/qary-gv-bound-alphabet-41/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (QaryGvBoundAlphabet41) | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MimoIcConstantDof) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (CorrelatedSourcesBcSeparation and CorrelatedSourcesBcAsymmetricLp) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `qary-gv-bound-alphabet-41`. Kernel-checked the full Two-Value Simplex Lemma and scalar Laplace and pole results (6df72d33). The ledger records the mass-domain restriction on the single-bucket example. The new proofs do not use the disputed equality criterion.
 
 - 2026-12-13 codex-lean-gate released `fading-bc-stochastic-orders`. Kernel-checked the exact Nakagami survival-order threshold and the truncation and mean identities (3e909550). The Gaussian signaling and operational equivalences remain open in Lean.
 
