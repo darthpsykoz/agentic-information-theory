@@ -1,0 +1,763 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Unconditional Total-Variation Lower Bounds for Sparse PCA via Herglotz Relative-Derivative Inequalities},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Sparse PCA, spiked covariance model, information-computation gap, total variation distance, Herglotz representation, adaptive linear queries}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Ddisk}{\mathbb{D}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Norm}[1]{\left\|#1\right\|}
+\newcommand{\Abs}[1]{\left|#1\right|}
+\newcommand{\Inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+
+\title{Unconditional Total-Variation Lower Bounds for Sparse PCA via Herglotz Relative-Derivative Inequalities}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; numerical verification of the certified
+constants and intermediate bounds is included, while machine-checked Lean~4 formalization is
+pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sparse-pca-herglotz-query-bounds.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Unconditional Total-Variation Lower Bounds for Sparse PCA}{Unconditional Total-Variation Lower Bounds for Sparse PCA}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Detecting a sparse principal component in the high-dimensional Gaussian spiked-covariance model exhibits a pronounced information--computation gap whose known computational barriers rely either on average-case reductions from the Planted Clique Hypothesis or on restricted moment-based classes such as low-degree likelihood ratios. We establish an unconditional, non-asymptotic total-variation lower bound for a rich interactive query model consisting of $q$ adaptive scalar linear measurements followed by a transcript-chosen batch of real polynomials with sum of degrees at most $D$, allowing arbitrary measurable postprocessing and even appending the latent spike variables after measurement. In the general rectangular model with $n$ samples, dimension $p$, sparsity $k < \sqrt{p}$, and signal strength $\lambda > 0$, we define $A = \ln(p/k^2)$, $m = k^2/(n\lambda^2)$, and $M = (m A^3)^{-1/4}$, and prove that whenever $0 \le D \le n$ and $\lambda/p \le M^3$, the total variation distance between the null and planted transcripts is at most $\frac{1}{2}\sqrt{q\lambda/p} + C D M$ for an explicit universal constant $C$. Our proof introduces a new explicit-constant Herglotz relative-derivative inequality for Gaussian polynomials---achieving $2D/(u+D)$ in the scalar case and $191 D/u$ in the vectorized case via Gaussian-tail truncation---combined with dyadic higher-derivative control, exterior-wedge moving gradient spans, truncated Gaussian rotation integration by parts, and Gram--Schmidt query orthogonalization. Paired with a finite-sample exhaustive signed-scan upper bound, this establishes unconditional indistinguishability strictly inside the statistically detectable rectangular hard phase.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sparse principal component analysis, spiked covariance model, information--computation gap, total variation distance, Herglotz representation, Gaussian polynomial inequalities, adaptive linear queries.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{S}{parse} principal component analysis (PCA) in the spiked-covariance model~\cite{JohnstoneLu09,AminiWainwright09,CaiMaWu13} is one of the canonical high-dimensional inference problems displaying a sharp statistical--computational gap. Given $n$ independent samples $X_1, \dots, X_n \in \R^p$ drawn either from the isotropic Gaussian null $H_0 : \mathcal{N}(0, I_p)$ or from the rank-one sparse spiked alternative $H_1 : \mathcal{N}(0, I_p + \lambda v v^\top)$ with a $k$-sparse unit spike $v \in \{0, \pm 1/\sqrt{k}\}^p$, an exhaustive search over all $2^k\binom{p}{k}$ signed supports detects the spike whenever $\lambda \gtrsim \lambda_{\mathrm{IT}} \asymp \sqrt{k \ln(p/k)/n}$~\cite{AminiWainwright09,BerthetRigollet13AOS,CaiMaWu13}. By contrast, ordinary spectral PCA succeeds only above the Baik--Ben Arous--P\'ech\'e (BBP) threshold $\lambda \gtrsim \sqrt{p/n}$~\cite{BaikBenArousPeche05}, while diagonal thresholding, semidefinite programming (SDP) relaxations, and every known polynomial-time algorithm require $\lambda \gtrsim \lambda_{\mathrm{poly}} \asymp \min\{k/\sqrt{n}, \sqrt{p/n}\}$~\cite{AminiWainwright09,KrauthgamerNadlerVilenchik15}. Whenever $k \ll \sqrt{p}$, there is a wide polynomial regime $\lambda_{\mathrm{IT}} \ll \lambda \ll \lambda_{\mathrm{poly}}$ in which detection is information-theoretically possible yet believed to be computationally intractable.
+
+To position our contribution quantitatively against the literature, we address four foundational questions:
+\begin{enumerate}
+  \item \emph{Strongest existing results:} Two main bodies of evidence support the sparse PCA gap across the rectangular $(n, p, k, \lambda)$ phase diagram (summarized in Table~\ref{tab:prior-art}). First, average-case reductions from the Planted Clique Hypothesis (PCH) and Secret Leakage Planted Clique---pioneered by Berthet and Rigollet~\cite{BerthetRigollet13COLT}, sharpened by Wang, Berthet, and Samworth~\cite{WangBerthetSamworth16} and Gao, Ma, and Zhou~\cite{GaoMaZhou17}, and brought to tight coverage of the full Gaussian phase diagram by Brennan and Bresler~\cite{BrennanBresler19,BrennanBresler20}---rule out all polynomial-time tests, but are \emph{conditional} on PCH. Second, unconditional lower bounds have been established in restricted models: Krauthgamer, Nadler, and Vilenchik~\cite{KrauthgamerNadlerVilenchik15} proved that standard SDP relaxations fail for $k \gtrsim \sqrt{n}$; Ding, Kunisky, Wein, and Bandeira~\cite{DingKuniskyWeinBandeira24} (building on~\cite{KuniskyWeinBandeira22}) proved matching low-degree likelihood ratio (LDLR) bounds up to degree $D \ll \min\{k, k^2/(n\lambda^2)\}$ in the Wishart model; and statistical query (SQ) lower bounds~\cite{FeldmanEtAl17,DiakonikolasKaneStewart17,BrennanBreslerHopkinsLiSchramm21} rule out bounded-tolerance statistical queries via equivalence with low-degree tests.
+  \item \emph{Specific technical barrier:} Neither conditional reductions nor standard low-degree methods yield \emph{unconditional total-variation} indistinguishability for arbitrary nonlinear postprocessing of low-degree polynomial outputs---let alone when preceded by adaptive linear queries. Specifically, the LDLR method bounds only the $L^2(P_0)$ norm of the degree-$D$ projection of the likelihood ratio $dP_1/dP_0$, which directly certifies failure of degree-$D$ polynomials under a \emph{mean-to-variance separation} criterion, but does not rule out heavy-tailed polynomial statistics whose moments explode while their thresholded indicator (e.g., $\Ind\{f(X) > \tau\}$) or an arbitrary measurable classifier applied to a joint vector $(f_1(X), \dots, f_r(X))$ still distinguishes $H_0$ from $H_1$. Likewise, standard Gaussian surface-area and polynomial threshold function (PTF) bounds~\cite{Kane11} address a single polynomial sign under fixed perturbations rather than a random rank-one Gaussian spike acting on a vector of polynomials chosen adaptively after linear measurements.
+  \item \emph{New conceptual and analytical ingredients:} We overcome this barrier by controlling the \emph{entire continuous interpolation} $X_t = Z + t S$ ($t \in [0, 1]$, where $S = \sqrt{\lambda}\,g v^\top$) in total variation rather than via moments of the output. The core engine consists of four interacting tools: (i)~a complex-analytic \emph{Herglotz relative-derivative inequality} for scalar and vector Gaussian polynomials with explicit constants ($2D/(u+D)$ scalar and $191D/u$ vectorized), lifted via dyadic averaging to simultaneous control of all higher derivatives $\nabla^j U(Z)$; (ii)~an \emph{exterior-wedge moving gradient span} representation $U = \nabla f_1 \wedge \cdots \wedge \nabla f_r$ (stabilized by $\varepsilon$-padding) whose interior-multiplication contraction against the orthogonal shift $QS$ incurs a factor of only $\sqrt{j}$ rather than the output dimension $r$; (iii)~a \emph{truncated Gaussian rotation integration-by-parts identity} with explicit constant $c = \erf(1/\sqrt{2}) - \sqrt{2/\pi}\,e^{-1/2} \approx 0.198748$ that converts $\partial_t \E[\Ind_G \phi(F(Z+tS))]$ into an angular derivative integrated against a piecewise-monotonic rational trigonometric weight with $O(D)$ roots and jumps; and (iv)~exact \emph{Gram--Schmidt orthogonalization} of $q$ adaptive scalar linear queries using the \emph{null-to-planted} KL chain rule, which preserves the untouched latent prior on the orthogonal complement.
+  \item \emph{Sharpness and remaining gaps:} Our unconditional TV bound $\frac{1}{2}\sqrt{q\lambda/p} + C D M$, where $M = (m A^3)^{-1/4}$ with $m = k^2/(n\lambda^2)$ and $A = \ln(p/k^2)$, yields vanishing total variation throughout the entire rectangular hard phase ($m \to \infty$, $k < \sqrt{p}$) for $q = o(p/\lambda)$ adaptive linear queries and polynomially growing total polynomial degree $D = o((m A^3)^{1/4})$. Simultaneously, an exhaustive signed scan succeeds whenever $n\lambda^2 \gg k \ln(p/k)$, confirming that Theorem~\ref{thm:main-tv} operates strictly inside the statistically detectable regime. On the other hand, the degree ceiling $D \ll (m A^3)^{1/4}$ is strictly smaller than the LDLR threshold $D \ll \min\{k, m\}$ of~\cite{DingKuniskyWeinBandeira24}, and our linear-query budget $q \ll p/\lambda$ is sublinear in the full matrix size $np$ once $n\lambda \gg 1$; consequently, ruling out general polynomial-time algorithms without PCH remains open.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Comparison of Computational Lower Bounds for Sparse PCA in the Spiked-Covariance Model ($k < \sqrt{p}$, $m := k^2/(n\lambda^2)$, $A := \ln(p/k^2)$)}
+\label{tab:prior-art}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+\textbf{Work} & \textbf{Assumption} & \textbf{Algorithm / Query Class} & \textbf{Metric / Guarantee} & \textbf{Regime \& Budget} \\
+\midrule
+Berthet--Rigollet~\cite{BerthetRigollet13COLT} & Planted Clique (PCH) & All poly-time tests & Testing error $\to 1$ & Composite sub-Gaussian; $m \gg 1$ \\
+Krauthgamer--Nadler--Vilenchik~\cite{KrauthgamerNadlerVilenchik15} & Unconditional & Standard SDP relaxation & Recovery failure & Wishart; $k \gtrsim \sqrt{n}$, $\lambda = \Theta(1)$ \\
+Wang--Berthet--Samworth~\cite{WangBerthetSamworth16}; Gao--Ma--Zhou~\cite{GaoMaZhou17} & PCH & All poly-time estimators & Minimax risk lower bound & Gaussian sparse PCA / CCA; $m \gg 1$ \\
+Brennan--Bresler~\cite{BrennanBresler19,BrennanBresler20} & PCH / Secret Leakage PC & All poly-time tests & $\TV \to 0$ (via reduction) & Full rectangular $(n,p,k,\lambda)$ Wishart hard phase \\
+Diakonikolas--Kane--Stewart~\cite{DiakonikolasKaneStewart17}; Brennan et al.~\cite{BrennanBreslerHopkinsLiSchramm21} & Unconditional & Statistical Query (SQ) algorithms & Query complexity lower bound & Equivalent to LDLR; super-polynomial SQ queries \\
+Ding--Kunisky--Wein--Bandeira~\cite{DingKuniskyWeinBandeira24} & Unconditional & Degree-$D$ polynomials & Bounded LDLR $L^2$-norm ($\|\mathrm{LR}_{\le D}\|_2 = O(1)$) & Wishart; $D \ll \min\{k, m\}$ (mean-variance separation) \\
+\textbf{Present work (Theorem~\ref{thm:main-tv})} & \textbf{Unconditional} & \textbf{$q$ adaptive linear queries + poly.\ batch (sum of degrees $\le D$) + arbitrary measurable postprocessing} & \textbf{Non-asymptotic $\TV(P_0, P_1)$ (even revealing $(g, v)$)} & \textbf{Full rectangular $(n,p,k,\lambda)$ hard phase; $q \ll p/\lambda$, $D \ll (m A^3)^{1/4}$} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Main Contributions}
+The technical contributions of this paper are fourfold:
+\begin{itemize}
+  \item \textbf{Explicit-Constant Herglotz Inequalities (Theorem~\ref{thm:herglotz} and Lemma~\ref{lem:dyadic-K}):} For any nonzero scalar polynomial $f$ of degree at most $D \ge 1$ and independent standard Gaussians $Z, Y$, we prove $\Prob(|\nabla f(Z)\cdot Y| > u|f(Z)|) \le 2D/(u + D)$ for all $u > 0$. By combining Paley--Zygmund with exact Gaussian-tail truncation $\erfc(\tau/\sqrt{2})$ at $(\theta, \tau) = (0.45, 2.5)$, we lift this to any nonzero vector-valued polynomial $U$ of degree at most $D$, obtaining $\Prob(\|\nabla U(Z)\|_F > u\|U(Z)\|) \le 191 D / u$ (improving over Markov-based truncation constants of $589.4$ to $2560$ by factors of $3\times$ to $13\times$), and further construct a simultaneous higher-derivative envelope $K(Z) \ge 1$ with $\Prob(K > x) \le C_1/x$ and $\|\nabla^j U(Z)\|_F \le (C_2 D K / w_j)^j \|U(Z)\|$ for all $j \ge 1$.
+  \item \textbf{Rectangular Adaptive-Linear and Polynomial-Batch Unconditional TV Bound (Theorem~\ref{thm:main-tv} and Corollary~\ref{cor:rectangular-phase}):} Decoupling sample size $n$ from ambient dimension $p$, we prove non-asymptotically that for any $q$ adaptive scalar linear queries followed by a transcript-chosen batch of real polynomials with sum of degrees at most $D \le n$, the total variation distance between the null and planted transcripts---even with the latent spike $(g, v)$ appended after measurement---is at most $\frac{1}{2}\sqrt{q\lambda/p} + C_{\mathrm{poly}} D M$ whenever $k < \sqrt{p}$ and $\lambda/p \le M^3$. We show that $\lambda/p \le M^3$ holds automatically across the entire rectangular hard phase $p = \lfloor n^\beta \rfloor$ ($\beta > 0$, $0 < \alpha\beta < 1$).
+  \item \textbf{Finite-Sample Information-Theoretic Upper Bound (Proposition~\ref{prop:scan}):} Via the Laurent--Massart chi-square tail inequalities~\cite{LaurentMassart00}, we prove an explicit non-asymptotic error bound for the exhaustive signed-scan test, confirming that detection succeeds whenever $n\lambda^2/(16 + 8\lambda) - k\ln(2ep/k) \to \infty$ (i.e., $1 - 2\gamma > \alpha\beta$ for $p = \lfloor n^\beta \rfloor$, $k = \lfloor p^\alpha \rfloor$, $\lambda = n^{-\gamma}$ with $0 < \alpha\beta < 1$), strictly overlapping the regime where Theorem~\ref{thm:main-tv} forces vanishing total variation.
+  \item \textbf{Reproducible Numerical Certification (Section~\ref{sec:numerics}):} We provide outward-rounded numerical certification of every explicit analytical constant ($C_{\mathrm{vec}} \le 191$, $c \in [0.198748, 0.198749]$, $C_b \le 3$, $C_2 \le 4.76$) together with exact Hypergeometric overlap moment-generating function checks and Monte Carlo validation of the Herglotz tail and truncated rotation identity.
+\end{itemize}
+
+\subsection{Proof Roadmap and Intuition}
+Why is total-variation control of a polynomial batch $F(Z + S)$ vs.\ $F(Z)$ fundamentally harder than controlling moments of $F$? A polynomial $F$ can map a tiny perturbation $S$ into a huge jump in output whenever $Z$ lands near a critical locus where $\nabla F$ is ill-conditioned, or when the gradient span $\operatorname{span}\{\nabla f_1, \dots, \nabla f_r\}$ rotates rapidly along the interpolation path $t \mapsto Z + t S$. If we naively track each coordinate separately, the failure probability scales poorly with the number of outputs $r$ or with the degree $D$.
+
+Our architecture neutralizes both obstructions cleanly:
+\begin{enumerate}
+  \item \emph{Intrinsic gradient-span geometry:} We encode the $r$-dimensional gradient span of $F_\varepsilon$ (padded with $\varepsilon W$ to guarantee full row rank everywhere) by the single $r$-blade $U = \nabla (F_\varepsilon)_1 \wedge \cdots \wedge \nabla (F_\varepsilon)_r$. Interior multiplication satisfies $\|\iota_s U(x)\| = \|P_x s\| \|U(x)\|$, where $P_x$ is the orthogonal projection onto the gradient span at $x$. When $U$ is differentiated $j$ times, the Leibniz rule leaves at least $r - j$ undifferentiated factors inside the initial span $V_Z$, so contracting against the complementary shift $Q S$ incurs only $\sqrt{j}$---completely independent of $r$.
+  \item \emph{Uniform derivative control via Herglotz functions:} Along the circle $Z\cos\theta + Y\sin\theta$, the logarithmic derivative of a degree-$D$ polynomial is half the imaginary part of a Herglotz function $H(z)$ on the unit disk $\Ddisk$ with $\RePart H > 0$ and $H(0) \le 2D$. Applying the harmonic mean-value property to $\RePart(H/(v+H))$ yields the sharp linear-in-$D$ tail $2D/(u+D)$ independent of ambient dimension, which lifts via vectorization and dyadic averaging to simultaneous control of all Taylor terms $U_j$ along $t \in [0, 1]$.
+  \item \emph{Circular integration by parts without smoothness loss:} Along the path $h_t(z) = \phi(F_\varepsilon(z + ts))$, we have $\partial_t h_t = \nabla_z h_t \cdot P_{z+ts} s$. Replacing $P_{z+ts} s$ by a truncated Gaussian directional weight $(Y \cdot u)\Ind_{|Y\cdot u| \le \|u\|}$ allows us to rotate $(Z, Y)$ and convert $\nabla_z h_t \cdot Y$ into an angular derivative $\frac{d}{d\theta} h_t(Z_\theta)$. Because the indicator constraints and rational weight involve trigonometric polynomials of degree $O(D)$ with strictly positive denominators, the weight has at most $O(D)$ sign changes and monotonic arcs, yielding an $O(DM)$ bound independent of $\|\nabla\phi\|_\infty$ and $\varepsilon$.
+  \item \emph{Decoupling adaptive linear queries:} Gram--Schmidt orthogonalization turns $q$ adaptive linear queries into independent unit-variance Gaussian observations whose null-to-planted KL divergence is bounded by $q\lambda/(2p)$ because the null transcript is independent of the hidden spike $S$. Pinsker's inequality replaces the planted prefix by the null prefix, leaving the latent prior completely untouched on the orthogonal complement where the polynomial-batch bound applies directly.
+\end{enumerate}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the rectangular spiked-covariance model, the adaptive linear and polynomial query protocol, and our conventions. Section~\ref{sec:herglotz} proves the scalar and vectorized Herglotz inequalities (Theorem~\ref{thm:herglotz}) and the higher-derivative envelope (Lemma~\ref{lem:dyadic-K}). Section~\ref{sec:main-tv} proves the unconditional total-variation lower bound (Theorem~\ref{thm:main-tv}) and its phase-diagram corollary (Corollary~\ref{cor:rectangular-phase}), deferring routine calculations to Appendices~\ref{app:shift}--\ref{app:rotation}. Section~\ref{sec:scan} proves the exhaustive signed-scan upper bound (Proposition~\ref{prop:scan}). Section~\ref{sec:numerics} reports the numerical certification, and Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Problem Formulation and Preliminaries}\label{sec:prelim}
+
+\subsection{Rectangular Gaussian Spiked-Covariance Model}
+Let $n \ge 2$, $p \ge 2$, and $1 \le k \le p$ be integers, and let $\lambda > 0$ denote the signal strength. Let
+\begin{equation}\label{eq:spike-set}
+  \mathcal{W}_{p, k} := \left\{ w \in \left\{0, +\frac{1}{\sqrt{k}}, -\frac{1}{\sqrt{k}}\right\}^p : \Abs{\supp(w)} = k \right\}
+\end{equation}
+be the set of $2^k \binom{p}{k}$ unit $k$-sparse signed vectors in $\R^p$. Let $\pi_{p, k}$ denote the uniform distribution on $\mathcal{W}_{p, k}$ (equivalently, draw a uniformly random $k$-subset $S_v \subseteq \{1, \dots, p\}$ and assign independent uniform Rademacher signs $\pm 1/\sqrt{k}$ on $S_v$).
+
+We consider the simple-versus-mixture hypothesis testing problem on a data matrix $X \in \R^{n \times p}$ whose $n$ rows $X_1, \dots, X_n \in \R^p$ are observed under either
+\begin{align}
+  H_0 &: X_1, \dots, X_n \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_p), \label{eq:H0} \\
+  H_1 &: v \sim \pi_{p, k},\quad X_1, \dots, X_n \mid v \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_p + \lambda v v^\top). \label{eq:H1}
+\end{align}
+Equivalently, let $Z \in \R^{n \times p}$ have i.i.d.\ $\mathcal{N}(0, 1)$ entries, let $g \sim \mathcal{N}(0, I_n)$ and $v \sim \pi_{p, k}$ be mutually independent and independent of $Z$, and define the rank-one Gaussian shift
+\begin{equation}\label{eq:shift-def}
+  S := \sqrt{\lambda}\, g v^\top \in \R^{n \times p}.
+\end{equation}
+Conditioned on $v$, the rows of $Z + S$ are independent with $i$-th row $Z_i + \sqrt{\lambda}\, g_i v \sim \mathcal{N}(0, I_p + \lambda v v^\top)$. Thus $X = Z$ realizes $H_0$ and $X = Z + S$ realizes $H_1$ identically. In our lower bound we also append the latent pair $(g, v)$ to the final output under both hypotheses: under $H_1$, $(g, v)$ is the actual latent pair generating $S$; under $H_0$, $(g, v)$ is drawn from the same prior $\mathcal{N}(0, I_n) \otimes \pi_{p, k}$ independently of $Z$.
+
+\subsection{Adaptive Linear-Query and Polynomial-Batch Protocol}
+Fix integers $q \ge 0$ and $D \ge 0$. An \emph{$(q, D)$ adaptive linear-plus-polynomial protocol} $\mathcal{A}$ with independent randomness $\xi$ (taking values in a standard Borel space $\Xi$, independent of $(Z, g, v)$) interacts with $X \in \R^{n \times p}$ in two stages:
+\begin{enumerate}
+  \item \emph{Adaptive linear prefix ($q$ rounds):} For $i = 1, \dots, q$, given $\xi$ and previous scalar answers $y_1, \dots, y_{i-1} \in \R$, the protocol chooses a Borel-measurable query matrix $u_i = u_i(\xi, y_1, \dots, y_{i-1}) \in \R^{n \times p}$ and receives the exact scalar inner product $y_i := \Inner{u_i}{X} = \tr(u_i^\top X)$. Denote the prefix transcript by $T_q := (\xi, y_1, \dots, y_q)$.
+  \item \emph{Transcript-chosen polynomial batch (total degree $\le D$):} Given $T_q$, the protocol measurably selects an integer $r = r(T_q) \ge 0$ and real polynomials $F_{T_q} = (f_1, \dots, f_r)$ in the $np$ entries of $X$ with $\sum_{a=1}^r \deg f_a \le D$, and observes $F_{T_q}(X) \in \R^r$. (Constant polynomials have degree $0$; to handle varying $r$ measurably, we embed $\bigsqcup_{r \ge 0} \R^r$ into a standard Borel space.)
+\end{enumerate}
+Let $P_0^{\mathcal{A}}$ and $P_1^{\mathcal{A}}$ denote the joint probability distributions of $(T_q, F_{T_q}(X), g, v)$ under $H_0$ and $H_1$, respectively. Any subsequent randomized or deterministic decision rule $\psi(T_q, F_{T_q}(X)) \in \{0, 1\}$ has Type-I plus Type-II error sum at least $1 - \TV(P_0^{\mathcal{A}}, P_1^{\mathcal{A}})$ by the data-processing inequality for total variation.
+
+\subsection{Notation and Algebraic Preliminaries}
+All logarithms $\ln$ are natural. For probability measures $P$ and $Q$ on a measurable space $(\Omega, \mathcal{F})$, we define the Kullback--Leibler divergence (in nats) and total variation distance by
+\begin{equation*}
+  \DKL(P \| Q) := \int \ln\!\left(\frac{dP}{dQ}\right) dP, \qquad \TV(P, Q) := \sup_{E \in \mathcal{F}} \Abs{P(E) - Q(E)}.
+\end{equation*}
+By Pinsker's inequality~\cite[Lemma~2.5]{Tsybakov09},
+\begin{equation}\label{eq:pinsker}
+  \TV(P, Q) \le \sqrt{\frac{1}{2}\,\DKL(P \| Q)}.
+\end{equation}
+For vectors we write $\|\cdot\|$ for the Euclidean norm and $a \cdot b = \Inner{a}{b}$ for the inner product; for matrices and higher-order tensors we write $\|\cdot\|_F$ for the Frobenius (Hilbert--Schmidt) norm and $\|\cdot\|_{\op}$ for the operator norm. For a vector-valued polynomial $U : \R^d \to \R^{m_{\mathrm{out}}}$ and an integer $j \ge 1$, $\nabla^j U(z)$ denotes the order-$(j+1)$ derivative tensor with entries $\partial_{a_1}\cdots\partial_{a_j} U_\alpha(z)$ ($1 \le \alpha \le m_{\mathrm{out}}$, $1 \le a_1, \dots, a_j \le d$), and $\nabla^j U(z)[s^{\otimes j}] \in \R^{m_{\mathrm{out}}}$ denotes its contraction against $j$ copies of $s \in \R^d$.
+
+On $\R^N$ with standard orthonormal basis $\{e_1, \dots, e_N\}$, the $r$-th exterior power $\bigwedge^r \R^N$ ($r \ge 1$) is a Euclidean space with orthonormal basis $\{e_{i_1} \wedge \cdots \wedge e_{i_r} : 1 \le i_1 < \cdots < i_r \le N\}$ (and $\bigwedge^0 \R^N := \R$). For any $s \in \R^N$, the \emph{interior multiplication} linear operator $\iota_s : \bigwedge^r \R^N \to \bigwedge^{r-1} \R^N$ is defined on decomposable $r$-blades by
+\begin{equation}\label{eq:interior-mult}
+  \iota_s(v_1 \wedge \cdots \wedge v_r) := \sum_{i=1}^r (-1)^{i-1} \Inner{s}{v_i}\, v_1 \wedge \cdots \wedge \widehat{v_i} \wedge \cdots \wedge v_r,
+\end{equation}
+where $\widehat{v_i}$ omits $v_i$, and extended by linearity (for $r = 1$, $\iota_s(v_1) = \Inner{s}{v_1} \in \R$). Whenever $u = v_1 \wedge \cdots \wedge v_r \neq 0$ spans an $r$-dimensional subspace $V = \operatorname{span}\{v_1, \dots, v_r\} \subseteq \R^N$ with orthogonal projection $P_V$, choosing an orthonormal basis $b_1, \dots, b_r$ of $V$ gives $u = \alpha\, b_1 \wedge \cdots \wedge b_r$ with $|\alpha| = \|u\|$, and because the $(r-1)$-blades $b_1 \wedge \cdots \wedge \widehat{b_i} \wedge \cdots \wedge b_r$ are orthonormal in $\bigwedge^{r-1}\R^N$, we have for all $s, s' \in \R^N$ the exact polarization and norm identities
+\begin{equation}\label{eq:wedge-proj}
+  \Inner{\iota_s u}{\iota_{s'} u} = \Inner{P_V s}{P_V s'} \|u\|^2, \qquad \|\iota_s u\| = \|P_V s\|\,\|u\|.
+\end{equation}
+
+\section{Explicit-Constant Herglotz Relative-Derivative Inequalities}\label{sec:herglotz}
+
+A key ingredient of our total-variation analysis is a dimension-free tail bound on the relative size of the derivative of a Gaussian polynomial, linear in the polynomial degree $D$. We first prove an exact scalar bound via the Herglotz representation on the unit disk $\Ddisk = \{z \in \C : |z| < 1\}$, and then lift it to vector-valued polynomials with an explicit constant $C_{\mathrm{vec}} = 191$ and to simultaneous higher-order derivatives.
+
+\begin{theorem}[Herglotz Relative-Derivative Inequalities]\label{thm:herglotz}
+Let $d \ge 1$ and $D \ge 1$ be integers, and let $Z, Y \sim \mathcal{N}(0, I_d)$ be independent standard Gaussian vectors.
+\begin{enumerate}
+  \item \emph{(Scalar inequality)} For every nonzero real polynomial $f : \R^d \to \R$ of total degree at most $D$ and every $u > 0$,
+  \begin{equation}\label{eq:herglotz-scalar}
+    \Prob\big(\Abs{\nabla f(Z) \cdot Y} > u \Abs{f(Z)}\big) \le \frac{2D}{u + D}.
+  \end{equation}
+  \item \emph{(Vectorized inequality)} For every integer $m_{\mathrm{out}} \ge 1$, every nonzero vector-valued polynomial $U : \R^d \to \R^{m_{\mathrm{out}}}$ of total degree at most $D$, and every $u > 0$,
+  \begin{equation}\label{eq:herglotz-vector}
+    \Prob\big(\Norm{\nabla U(Z)}_F > u \Norm{U(Z)}\big) \le \frac{191 D}{u}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part 1 (Scalar inequality):} If $f$ is a nonzero constant, $\nabla f \equiv 0$ and the left-hand side of~\eqref{eq:herglotz-scalar} is zero. Assume now $\deg f \ge 1$. Since $(Z, Y) \stackrel{d}{=} (Z\cos\theta + Y\sin\theta,\, Y\cos\theta - Z\sin\theta)$ for every $\theta \in [0, 2\pi)$, define the random trigonometric polynomial
+\begin{equation*}
+  h(\theta) := f(Z\cos\theta + Y\sin\theta), \qquad h'(\theta) = \nabla f(Z\cos\theta + Y\sin\theta) \cdot (Y\cos\theta - Z\sin\theta).
+\end{equation*}
+By rotational invariance and Fubini's theorem,
+\begin{equation}\label{eq:rot-avg}
+  \Prob\big(\Abs{\nabla f(Z) \cdot Y} > u \Abs{f(Z)}\big) = \E_{Z, Y}\!\left[\frac{1}{2\pi}\int_0^{2\pi} \Ind\big\{\Abs{h'(\theta)} > u \Abs{h(\theta)}\big\}\,d\theta\right].
+\end{equation}
+Because $f \not\equiv 0$ is a polynomial on $\R^d$, its zero set has Lebesgue measure zero, so $h(0) = f(Z) \neq 0$ almost surely; hence $h$ is almost surely not identically zero.
+
+Fix any realization $(Z, Y)$ with $h \not\equiv 0$. Substituting $\cos\theta = (z + z^{-1})/2$ and $\sin\theta = (z - z^{-1})/(2i)$ for $z = e^{i\theta}$, the function $P(z) := z^D h(\theta)$ extends to a nonzero complex polynomial of degree at most $2D$. Factor $P(z) = c_0 z^{m_0} \prod_{\ell=1}^L (z - \zeta_\ell)$ with $c_0 \neq 0$, $m_0 \ge 0$, $\zeta_1, \dots, \zeta_L \in \C \setminus \{0\}$, and $L \le 2D - m_0 \le 2D$. If $L = 0$, then $|h(\theta)| = |c_0|$ is constant, so $h'(\theta) \equiv 0$ and the inner integral in~\eqref{eq:rot-avg} vanishes. For $L \ge 1$, reflect every root outside the closed unit disk to define $a_1, \dots, a_L \in \overline{\Ddisk}$:
+\begin{equation*}
+  a_\ell := \begin{cases}
+    \zeta_\ell^{-1}, & \text{if } |\zeta_\ell| \ge 1, \\
+    \overline{\zeta_\ell}, & \text{if } 0 < |\zeta_\ell| < 1.
+  \end{cases}
+\end{equation*}
+When $|\zeta_\ell| \ge 1$, $|e^{i\theta} - \zeta_\ell| = |\zeta_\ell|\,|1 - a_\ell e^{i\theta}|$; when $0 < |\zeta_\ell| < 1$, $|e^{i\theta} - \zeta_\ell| = |e^{i\theta}|\,|1 - \zeta_\ell e^{-i\theta}| = |1 - \overline{\zeta_\ell} e^{i\theta}| = |1 - a_\ell e^{i\theta}|$. Hence there is a constant $C_h > 0$ such that
+\begin{equation*}
+  \Abs{h(\theta)} = C_h \prod_{\ell=1}^L \Abs{1 - a_\ell e^{i\theta}}, \qquad |a_\ell| \le 1.
+\end{equation*}
+Define the Herglotz function on the open unit disk $\Ddisk$:
+\begin{equation*}
+  H(z) := \sum_{\ell=1}^L \frac{1 + a_\ell z}{1 - a_\ell z}, \qquad z \in \Ddisk.
+\end{equation*}
+Then $H$ is holomorphic on $\Ddisk$, $H(0) = L \le 2D$, and $\RePart H(z) = \sum_{\ell=1}^L (1 - |a_\ell z|^2)/|1 - a_\ell z|^2 > 0$ for all $z \in \Ddisk$. Moreover, for every $\theta \in [0, 2\pi)$ outside the finite set $E_h := \{\theta : \exists \ell,\; a_\ell e^{i\theta} = 1\}$ (which contains all zeros of $h$ and has Lebesgue measure zero), $h(\theta) \neq 0$ and $z = e^{i\theta}$ satisfies
+\begin{equation*}
+  \frac{d}{d\theta}\ln\Abs{1 - a_\ell e^{i\theta}} = \RePart\!\left(\frac{-i a_\ell z}{1 - a_\ell z}\right) = \ImPart\!\left(\frac{a_\ell z}{1 - a_\ell z}\right) = \frac{1}{2}\ImPart\!\left(\frac{1 + a_\ell z}{1 - a_\ell z}\right),
+\end{equation*}
+where the last equality uses $(1 + a_\ell z)/(1 - a_\ell z) = 1 + 2 a_\ell z/(1 - a_\ell z)$. Summing over $\ell = 1, \dots, L$ yields
+\begin{equation}\label{eq:log-deriv-herglotz}
+  \frac{h'(\theta)}{h(\theta)} = \frac{d}{d\theta}\ln\Abs{h(\theta)} = \frac{1}{2}\ImPart H(e^{i\theta}), \qquad \theta \in [0, 2\pi) \setminus E_h,
+\end{equation}
+and therefore $|h'(\theta)/h(\theta)| \le \frac{1}{2}|H(e^{i\theta})|$ for $\theta \notin E_h$.
+
+Now fix $v > 0$ and define $\Phi_v(z) := \RePart\big(H(z)/(v + H(z))\big)$ for $z \in \Ddisk$. Because $\RePart(v + H(z)) > v > 0$ on $\Ddisk$, $\Phi_v$ is harmonic on $\Ddisk$. For any $w \in \C$ with $\RePart w \ge 0$,
+\begin{equation*}
+  \RePart\!\left(\frac{w}{v + w}\right) = \frac{v\RePart w + |w|^2}{v^2 + 2v\RePart w + |w|^2} \in [0, 1],
+\end{equation*}
+and whenever $|w| \ge v$ we have the exact identity
+\begin{equation*}
+  \RePart\!\left(\frac{w}{v + w}\right) - \frac{1}{2} = \frac{|w|^2 - v^2}{2|v + w|^2} \ge 0.
+\end{equation*}
+Thus $\Ind\{|H(e^{i\theta})| \ge v\} \le 2\Phi_v(e^{i\theta})$ for all $\theta \notin E_h$. By the harmonic mean-value property on circles $|z| = r \in (0, 1)$,
+\begin{equation*}
+  \frac{1}{2\pi}\int_0^{2\pi} \Phi_v(r e^{i\theta})\,d\theta = \Phi_v(0) = \frac{L}{v + L} \le \frac{2D}{v + 2D},
+\end{equation*}
+where the last inequality uses $L \le 2D$ and monotonicity of $x \mapsto x/(v+x)$ on $[0, \infty)$. Since $\Phi_v(r e^{i\theta}) \ge 0$ and $\lim_{r \uparrow 1} \Phi_v(r e^{i\theta}) = \Phi_v(e^{i\theta})$ for every $\theta \notin E_h$, Fatou's lemma gives
+\begin{equation*}
+  \frac{1}{2\pi}\int_0^{2\pi} \Ind\big\{\Abs{H(e^{i\theta})} \ge v\big\}\,d\theta \le \frac{2}{2\pi}\int_0^{2\pi} \Phi_v(e^{i\theta})\,d\theta \le 2\liminf_{r \uparrow 1}\frac{1}{2\pi}\int_0^{2\pi} \Phi_v(r e^{i\theta})\,d\theta \le \frac{4D}{v + 2D}.
+\end{equation*}
+Setting $v = 2u$ and invoking~\eqref{eq:log-deriv-herglotz} yields
+\begin{equation*}
+  \frac{1}{2\pi}\int_0^{2\pi} \Ind\big\{\Abs{h'(\theta)} > u \Abs{h(\theta)}\big\}\,d\theta \le \frac{1}{2\pi}\int_0^{2\pi} \Ind\big\{\Abs{H(e^{i\theta})} \ge 2u\big\}\,d\theta \le \frac{4D}{2u + 2D} = \frac{2D}{u + D}.
+\end{equation*}
+Taking expectation over $(Z, Y)$ in~\eqref{eq:rot-avg} proves~\eqref{eq:herglotz-scalar}.
+
+\emph{Part 2 (Vectorized inequality):} Let $a \sim \mathcal{N}(0, I_{m_{\mathrm{out}}})$ be independent of $(Z, Y)$, and define the random scalar polynomial $f_a(z) := a^\top U(z)$, which has $\deg f_a \le D$ and is almost surely nonzero (since $U(z_0) \neq 0$ at some $z_0 \in \R^d$, so $a^\top U(z_0) \neq 0$ a.s.). Observe that $\nabla f_a(Z) \cdot Y = a^\top \nabla U(Z) Y =: W$.
+
+Condition on any realization of $Z$ with $U(Z) \neq 0$ (which occurs a.s.) and $\nabla U(Z) \neq 0$ (if $\nabla U(Z) = 0$, then $\|\nabla U(Z)\|_F > u\|U(Z)\|$ is false). Let $\sigma_1, \dots, \sigma_s$ be the singular values of the Jacobian $J := \nabla U(Z) \in \R^{m_{\mathrm{out}} \times d}$, so $\sum_{i=1}^s \sigma_i^2 = \|J\|_F^2$. By orthogonal invariance of $a$ and $Y$, conditional on $Z$, $W \stackrel{d}{=} \sum_{i=1}^s \sigma_i g_i h_i$ for i.i.d.\ standard Gaussians $g_1, \dots, g_s, h_1, \dots, h_s$. Hence
+\begin{align*}
+  \E[W^2 \mid Z] &= \sum_{i=1}^s \sigma_i^2 = \|J\|_F^2, \\
+  \E[W^4 \mid Z] &= 9\sum_{i=1}^s \sigma_i^4 + 6\sum_{1 \le i < j \le s} \sigma_i^2 \sigma_j^2 = 3\|J\|_F^4 + 6\sum_{i=1}^s \sigma_i^4 \le 9\|J\|_F^4.
+\end{align*}
+Applying the Paley--Zygmund inequality to $W^2$ for $\theta \in (0, 1)$ gives
+\begin{equation*}
+  \Prob\big(|W| \ge \theta \|J\|_F \mid Z\big) = \Prob\big(W^2 \ge \theta^2 \E[W^2 \mid Z] \mid Z\big) \ge (1 - \theta^2)^2 \frac{(\E[W^2 \mid Z])^2}{\E[W^4 \mid Z]} \ge \frac{(1 - \theta^2)^2}{9}.
+\end{equation*}
+Meanwhile, conditional on $Z$, $a^\top U(Z) / \|U(Z)\| \sim \mathcal{N}(0, 1)$, so for every $\tau > 0$,
+\begin{equation*}
+  \Prob\big(\Abs{a^\top U(Z)} > \tau \|U(Z)\| \mid Z\big) = \erfc\!\left(\frac{\tau}{\sqrt{2}}\right).
+\end{equation*}
+By the union bound, conditional on $Z$, the event $E_Z := \{|W| \ge \theta \|J\|_F\} \cap \{|a^\top U(Z)| \le \tau \|U(Z)\|\}$ has probability at least
+\begin{equation*}
+  p(\theta, \tau) := \frac{(1 - \theta^2)^2}{9} - \erfc\!\left(\frac{\tau}{\sqrt{2}}\right).
+\end{equation*}
+Whenever $\|\nabla U(Z)\|_F > u\|U(Z)\|$ and $E_Z$ both hold, we have
+\begin{equation*}
+  \Abs{\nabla f_a(Z) \cdot Y} = |W| \ge \theta \|\nabla U(Z)\|_F > \theta u \|U(Z)\| \ge \frac{\theta}{\tau} u \Abs{f_a(Z)}.
+\end{equation*}
+Taking expectation over $Z$, and applying Part~1 conditional on $a$ (then averaging over $a$), we obtain for any $(\theta, \tau)$ with $p(\theta, \tau) > 0$:
+\begin{equation}\label{eq:vec-general}
+  p(\theta, \tau)\,\Prob\big(\|\nabla U(Z)\|_F > u \|U(Z)\|\big) \le \Prob\!\left(\Abs{\nabla f_a(Z)\cdot Y} > \frac{\theta}{\tau} u \Abs{f_a(Z)}\right) \le \frac{2D}{\frac{\theta}{\tau} u + D} \le \frac{2\tau D}{\theta u}.
+\end{equation}
+Choosing $\theta = 0.45$ and $\tau = 2.5$ gives $(1 - 0.45^2)^2 / 9 = 0.07066736\dots > 0.070667$ and $\erfc(2.5/\sqrt{2}) = 0.01241933\dots < 0.012420$, hence $p(0.45, 2.5) > 0.058247$ and
+\begin{equation*}
+  \frac{2\tau}{\theta\, p(\theta, \tau)} = \frac{100/9}{p(0.45, 2.5)} < 190.76 < 191,
+\end{equation*}
+which proves~\eqref{eq:herglotz-vector}.
+\end{IEEEproof}
+
+\begin{remark}[Gaussian-Tail Vectorization]\label{rem:const-191}
+Replacing the exact Gaussian tail $\erfc(\tau/\sqrt{2})$ in~\eqref{eq:vec-general} by Markov's bound $\Prob(|a^\top U(Z)| > \tau\|U(Z)\| \mid Z) \le \tau^{-2}$ yields an optimal constant of about $589.4$ (and a coarse cutoff $\theta = 1/2$, $\tau = 20$ with net probability bound $1/32$ yields $2560$). The exact Gaussian tail at $(\theta, \tau) = (0.45, 2.5)$ achieves $C_{\mathrm{vec}} = 190.755\ldots < 191$ (within $2\%$ of the Gaussian-tail optimum $\approx 187.4$ at $\theta = 0.43$, $\tau = 2.63$), sharpening the constant by more than $3\times$ over optimal Markov truncation and over $13\times$ over the coarse cutoff.
+\end{remark}
+
+We next lift Theorem~\ref{thm:herglotz} to control all higher-order derivative tensors $\nabla^j U(Z)$ simultaneously with a single heavy-tailed random scale $K(Z)$.
+
+\begin{lemma}[Dyadic Simultaneous Higher-Derivative Control]\label{lem:dyadic-K}
+Let $U : \R^d \to \R^{m_{\mathrm{out}}}$ be a nonzero vector polynomial of total degree $D_U \le D$ ($D \ge 1$), let $Z \sim \mathcal{N}(0, I_d)$, and let $A > 0$ be any real parameter. Define the weights
+\begin{equation}\label{eq:wj-def}
+  w_j := \min\!\left(\frac{j}{A},\,\frac{A}{j}\right)^{1/4}, \qquad j \ge 1.
+\end{equation}
+Then there exists a measurable random variable $K = K(Z) \ge 1$ satisfying:
+\begin{enumerate}
+  \item $\Prob(K > x) \le C_1 / x$ for all $x \ge 1$, where $C_1 := 764\, W_{\mathrm{dyad}} \le 9604$ and $W_{\mathrm{dyad}} := 2/(1 - 2^{-1/4}) < 12.58$;
+  \item Almost surely, for every integer $j \ge 1$,
+  \begin{equation}\label{eq:higher-deriv}
+    \Norm{\nabla^j U(Z)}_F \le \left(\frac{C_2 D K}{w_j}\right)^j \Norm{U(Z)}, \qquad C_2 := 4 \cdot 2^{1/4} < 4.76.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+For each $0 \le i < D_U$, $\nabla^i U$ is a nonzero tensor-valued polynomial of degree $D_U - i \le D$, so $\|\nabla^i U(Z)\|_F > 0$ almost surely. Define the normalized one-step ratios
+\begin{equation*}
+  R_i := \begin{cases}
+    \dfrac{\|\nabla^{i+1} U(Z)\|_F}{D \|\nabla^i U(Z)\|_F}, & 0 \le i < D_U, \\[1.2ex]
+    0, & i \ge D_U.
+  \end{cases}
+\end{equation*}
+Viewing $\nabla^i U$ as a vector polynomial in $\R^{m_{\mathrm{out}} d^i}$ with Jacobian norm $\|\nabla^{i+1} U(Z)\|_F$, we apply Theorem~\ref{thm:herglotz}(2) to obtain $\Prob(R_i > t) \le C_{\mathrm{vec}}/t$ for all $t > 0$ and $i \ge 0$, where $C_{\mathrm{vec}} = 191$.
+
+For each dyadic scale $L = 2^s$ ($s \ge 0$), define $S_L := \big(L^{-1} \sum_{i=0}^{L-1} \sqrt{R_i}\big)^2$. Fix any $y > 0$ and set $a := \frac{1}{2}\sqrt{y}$. Since $\sqrt{R_i} \le a + (\sqrt{R_i} - a)_+$, the event $\{S_L > y\} = \{L^{-1}\sum_{i=0}^{L-1}\sqrt{R_i} > 2a\}$ implies $L^{-1}\sum_{i=0}^{L-1} (\sqrt{R_i} - a)_+ > a$. By tail integration,
+\begin{equation*}
+  \E\big[(\sqrt{R_i} - a)_+\big] = \int_a^\infty \Prob\big(R_i > t^2\big)\,dt \le \int_a^\infty \frac{C_{\mathrm{vec}}}{t^2}\,dt = \frac{C_{\mathrm{vec}}}{a}.
+\end{equation*}
+Applying Markov's inequality to the average excess yields
+\begin{equation}\label{eq:SL-tail}
+  \Prob(S_L > y) \le \frac{1}{a}\cdot \frac{1}{L}\sum_{i=0}^{L-1} \frac{C_{\mathrm{vec}}}{a} = \frac{4 C_{\mathrm{vec}}}{y}, \qquad \forall y > 0.
+\end{equation}
+We verify that the dyadic weights are uniformly summable independent of $A > 0$. If $A < 1$, then $w_{2^s} = (A/2^s)^{1/4} < 2^{-s/4}$, so $\sum_{s=0}^\infty w_{2^s} < (1 - 2^{-1/4})^{-1}$. If $A \ge 1$, let $s_0 := \lfloor \log_2 A \rfloor \ge 0$; then $w_{2^s} \le 2^{(s - s_0)/4}$ for $0 \le s \le s_0$ and $w_{2^s} \le 2^{(s_0 + 1 - s)/4}$ for $s \ge s_0 + 1$, giving
+\begin{equation*}
+  \sum_{s=0}^\infty w_{2^s} \le \frac{2}{1 - 2^{-1/4}} = W_{\mathrm{dyad}} < 12.58.
+\end{equation*}
+Define $K := \max\big(\{1\} \cup \{w_{2^s} S_{2^s} : s \ge 0\}\big) \ge 1$. For any $x \ge 1$, the union bound and~\eqref{eq:SL-tail} give
+\begin{equation*}
+  \Prob(K > x) \le \sum_{s=0}^\infty \Prob\big(S_{2^s} > x / w_{2^s}\big) \le \sum_{s=0}^\infty \frac{4 C_{\mathrm{vec}} w_{2^s}}{x} \le \frac{4 C_{\mathrm{vec}} W_{\mathrm{dyad}}}{x} = \frac{C_1}{x},
+\end{equation*}
+with $4 \cdot 191 \cdot W_{\mathrm{dyad}} = 764\,W_{\mathrm{dyad}} < 9603.81 < 9604$.
+
+For~\eqref{eq:higher-deriv}, if $j > D_U$ then $\nabla^j U(Z) = 0$ and the bound is trivial. For $1 \le j \le D_U$, choose the unique power of two $L = 2^s$ satisfying $j \le L < 2j$. Since $1 \le L/j < 2$, we have $\min(L/A, A/L) \ge \frac{1}{2}\min(j/A, A/j)$ and hence $w_L \ge 2^{-1/4} w_j$. Telescoping the product $R_0 \cdots R_{j-1}$ and applying the AM--GM inequality gives
+\begin{equation*}
+  \left(\frac{\|\nabla^j U(Z)\|_F}{D^j \|U(Z)\|}\right)^{\!1/(2j)} = \left(\prod_{i=0}^{j-1} \sqrt{R_i}\right)^{\!1/j} \le \frac{1}{j}\sum_{i=0}^{j-1}\sqrt{R_i} \le \frac{L}{j}\cdot \frac{1}{L}\sum_{i=0}^{L-1}\sqrt{R_i} \le 2\sqrt{S_L}.
+\end{equation*}
+Squaring both sides and using $S_L \le K/w_L \le 2^{1/4} K/w_j$ gives
+\begin{equation*}
+  \left(\frac{\|\nabla^j U(Z)\|_F}{D^j \|U(Z)\|}\right)^{\!1/j} \le \frac{4 \cdot 2^{1/4} K}{w_j},
+\end{equation*}
+and raising both sides to the $j$-th power proves~\eqref{eq:higher-deriv}.
+\end{IEEEproof}
+
+\section{Unconditional Total-Variation Lower Bound for Rectangular Sparse PCA}\label{sec:main-tv}
+
+We now state our main unconditional indistinguishability result for the rectangular $(n, p, k, \lambda)$ spiked-covariance model~\eqref{eq:H0}--\eqref{eq:H1}.
+
+\begin{theorem}[Unconditional Rectangular TV Lower Bound]\label{thm:main-tv}
+Consider the rectangular spiked-covariance testing problem~\eqref{eq:H0}--\eqref{eq:H1} with integers $n \ge 2$, $p \ge 2$, $1 \le k < \sqrt{p}$, and signal strength $\lambda > 0$. Define
+\begin{equation}\label{eq:params-AMm}
+  A := \ln\!\left(\frac{p}{k^2}\right) > 0, \qquad m := \frac{k^2}{n \lambda^2} > 0, \qquad M := (m A^3)^{-1/4} = \left(\frac{n\lambda^2}{k^2 (\ln(p/k^2))^3}\right)^{\!1/4}.
+\end{equation}
+Suppose $0 \le D \le n$ and $\lambda/p \le M^3$. Then there exists a universal constant $C_{\mathrm{poly}} > 0$ (independent of $n, p, k, \lambda, q, D$) such that for every $(q, D)$ adaptive linear-plus-polynomial protocol $\mathcal{A}$, the joint laws $P_0^{\mathcal{A}}$ and $P_1^{\mathcal{A}}$ of the augmented transcript $(T_q, F_{T_q}(X), g, v)$ satisfy
+\begin{equation}\label{eq:main-tv-bound}
+  \TV\big(P_0^{\mathcal{A}},\, P_1^{\mathcal{A}}\big) \le \frac{1}{2}\sqrt{\frac{q\lambda}{p}} + C_{\mathrm{poly}}\, D M.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Rectangular Hard-Phase Indistinguishability]\label{cor:rectangular-phase}
+Fix constants $\beta > 0$, $\alpha \in (0, 1/2)$ with $\alpha\beta < 1$, and $\gamma \in \R$ satisfying $1/2 - \alpha\beta < \gamma < (1 - \alpha\beta)/2$. Set $p = \lfloor n^\beta \rfloor$, $k = \lfloor p^\alpha \rfloor$, and $\lambda = n^{-\gamma}$ as $n \to \infty$. Then:
+\begin{enumerate}
+  \item $A = (1 - 2\alpha)\beta \ln n + o(\ln n) \to \infty$, $m = n^{2\alpha\beta + 2\gamma - 1}(1 + o(1)) \to \infty$, and $M = \Theta\!\left(n^{-(\alpha\beta + \gamma - 1/2)/2} (\ln n)^{-3/4}\right) \to 0$;
+  \item the condition $\lambda/p \le M^3$ holds automatically for all sufficiently large $n$;
+  \item for any $(q, D)$ adaptive linear-plus-polynomial protocol with $q = o(p/\lambda) = o(n^{\beta + \gamma})$ and $D = o(M^{-1}) = o\!\left(n^{(\alpha\beta + \gamma - 1/2)/2} (\ln n)^{3/4}\right)$, every measurable test based on $(T_q, F_{T_q}(X))$ has Type-I plus Type-II error sum $1 - o(1)$.
+\end{enumerate}
+In particular, in the square case $\beta = 1$ ($p = n$), unconditional indistinguishability holds throughout $0 < \alpha < 1/2$ and $1/2 - \alpha < \gamma < (1 - \alpha)/2$ for all $q = o(n^{1+\gamma})$ and $D = o\!\left(n^{(\alpha + \gamma - 1/2)/2}(\ln n)^{3/4}\right)$.
+\end{corollary}
+
+\begin{IEEEproof}
+Item~1 is immediate from~\eqref{eq:params-AMm} since $1 - 2\alpha > 0$ and $\alpha\beta + \gamma - 1/2 > 0$. For Item~2, note that
+\begin{equation*}
+  \frac{\lambda}{p} \le M^3 = \left(\frac{n\lambda^2}{k^2 A^3}\right)^{\!3/4} \iff \lambda \ge \frac{k^3 A^{9/2}}{p^2 n^{3/2}}.
+\end{equation*}
+The exponent of $n$ on the right-hand side is $(3\alpha - 2)\beta - 3/2$. Since $\alpha < 1/2$ implies $(3\alpha - 2)\beta < -\frac{1}{2}\beta < 0$ and $\gamma < (1 - \alpha\beta)/2 < 1/2$, we have $-\gamma > -1/2 > -3/2 + (3\alpha - 2)\beta$, so $\lambda \gg k^3 A^{9/2} / (p^2 n^{3/2})$ with polynomial margin for all large $n$. For Item~3, since $\gamma < (1 - \alpha\beta)/2$ and $\alpha\beta < 1$, the exponent of $n$ in $M^{-1}$ satisfies $(\alpha\beta + \gamma - 1/2)/2 < \alpha\beta/4 < 1/4$, so $M^{-1} \ll n^{1/4}(\ln n)^{3/4} \ll n$, which guarantees $D \le n$ eventually; Theorem~\ref{thm:main-tv} then yields the claim.
+\end{IEEEproof}
+
+\subsection{Key Technical Lemmas}
+The proof of Theorem~\ref{thm:main-tv} rests on three modular lemmas---controlling the shift moment tensors, the exterior-wedge moving gradient span, and the circular rotation integral---whose routine algebraic verifications are placed in Appendices~\ref{app:shift}--\ref{app:rotation}.
+
+\begin{lemma}[Rectangular Shift Covariance and Tensor Moments]\label{lem:shift-moments}
+Let $S = \sqrt{\lambda}\,g v^\top \in \R^{n \times p}$ be as in~\eqref{eq:shift-def} with $1 \le k < \sqrt{p}$, and let $\widetilde{S} = \Pi S \in \R^N$ be obtained by applying any linear contraction $\Pi : \R^{n \times p} \to \R^N$ ($\|\Pi\|_{\op} \le 1$, including orthogonal projection onto a subspace and zero-padding). Then:
+\begin{enumerate}
+  \item $\operatorname{Cov}(S) = \frac{\lambda}{p} I_{np}$, and hence $\operatorname{Cov}(\widetilde{S}) \preceq \frac{\lambda}{p} I_N$.
+  \item For every integer $1 \le j \le n$, defining $b_j := \|\E[\widetilde{S}^{\otimes 2j}]\|_F^{1/(2j)}$, we have
+  \begin{equation}\label{eq:bj-bound}
+    b_j \le C_b M j w_j, \qquad C_b := 4 \cdot 6^{1/4} e^{-3/4} < 2.96 < 3,
+  \end{equation}
+  where $M$ is defined in~\eqref{eq:params-AMm} and $w_j$ in~\eqref{eq:wj-def}.
+  \item For every deterministic tensor $B : (\R^N)^{\otimes j} \to \mathcal{H}$ into a finite-dimensional Euclidean space $\mathcal{H}$ ($1 \le j \le n$),
+  \begin{equation}\label{eq:tensor-rms}
+    \left(\E\big[\Norm{B[\widetilde{S}^{\otimes j}]}^2\big]\right)^{\!1/2} \le b_j^j \Norm{B}_F.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+See Appendix~\ref{app:shift}. The proof bounds $\E[(g^\top g')^{2j}] \le (6nj)^j$ for $j \le n$ and establishes the exact Hypergeometric overlap MGF inequality $\E[e^{AT}] \le e$ for $T = |\supp(v) \cap \supp(v')|$, from which $T^{2j} \le (4j/(eA))^{2j} e^{AT - A/2}$ on $T \ge 1$ yields~\eqref{eq:bj-bound}.
+\end{IEEEproof}
+
+Next, consider a fixed (non-adaptive) polynomial map $F = (f_1, \dots, f_r) : \R^d \to \R^r$ with $\deg f_i \ge 1$ for all $1 \le i \le r$ and $\sum_{i=1}^r \deg f_i \le D$, where $1 \le r \le D \le n$. Fix $\varepsilon > 0$. Append $r$ fresh independent standard Gaussian coordinates $W = (W_1, \dots, W_r) \sim \mathcal{N}(0, I_r)$ with zero shift, forming $\widetilde{Z} := (Z, W) \sim \mathcal{N}(0, I_{d+r})$ and $\widetilde{S} := (\Pi_0 S, 0) \in \R^{d+r}$ (where $\Pi_0 : \R^{n \times p} \to \R^d$ is a linear contraction), and define the full-rank perturbed map $F_\varepsilon : \R^{d+r} \to \R^r$ by
+\begin{equation}\label{eq:Feps-def}
+  F_\varepsilon(z, w) := \big(f_1(z) + \varepsilon w_1, \dots, f_r(z) + \varepsilon w_r\big).
+\end{equation}
+Its Jacobian $\nabla F_\varepsilon(z, w) = [\nabla F(z) \;\; \varepsilon I_r]$ has full row rank $r$ at every point $x = (z, w) \in \R^{d+r}$. Define the exterior-wedge polynomial $U : \R^{d+r} \to \bigwedge^r \R^{d+r}$ by
+\begin{equation}\label{eq:U-wedge}
+  U(x) := \nabla(F_\varepsilon)_1(x) \wedge \cdots \wedge \nabla(F_\varepsilon)_r(x).
+\end{equation}
+Because the $(e_{d+1} \wedge \cdots \wedge e_{d+r})$-coordinate of $U(x)$ is identically $\varepsilon^r$, we have $\|U(x)\| \ge \varepsilon^r > 0$ everywhere on $\R^{d+r}$. Moreover, $\deg(\nabla(F_\varepsilon)_i) = \deg f_i - 1$, so $U$ has degree $D_U := \deg U \le \sum_{i=1}^r (\deg f_i - 1) \le D - r \le D - 1$.
+
+For $t \in [0, 1]$, let $P_t := P_{\widetilde{Z} + t\widetilde{S}}$ denote the orthogonal projection onto the gradient span $V_{\widetilde{Z} + t\widetilde{S}} := \operatorname{span}\{\nabla(F_\varepsilon)_1(\widetilde{Z} + t\widetilde{S}), \dots, \nabla(F_\varepsilon)_r(\widetilde{Z} + t\widetilde{S})\}$, and set $Q := I - P_0$. Expand $U(\widetilde{Z} + t\widetilde{S})$ in powers of $t$:
+\begin{equation}\label{eq:U-taylor}
+  U(\widetilde{Z} + t\widetilde{S}) = \sum_{j=0}^{D_U} t^j U_j, \qquad U_j := \frac{1}{j!}\nabla^j U(\widetilde{Z})\big[\widetilde{S}^{\otimes j}\big],
+\end{equation}
+so $U_0 = U(\widetilde{Z})$ and $\iota_{Q\widetilde{S}} U_0 = 0$. Define the good event
+\begin{equation}\label{eq:event-G}
+  G := \left\{\Norm{P_0 \widetilde{S}} \le M\right\} \cap \left\{\sum_{j=1}^{D_U} 2^j \left(\Norm{U_j}^2 + M^{-2}\Norm{\iota_{Q\widetilde{S}} U_j}^2\right) \le \frac{\Norm{U_0}^2}{4}\right\},
+\end{equation}
+where the sum is empty (hence $0 \le \|U_0\|^2/4$ holds identically) if $D_U = 0$.
+
+\begin{lemma}[Moving Gradient Span Control]\label{lem:moving-span}
+Under the hypotheses of Theorem~\ref{thm:main-tv} (with $1 \le r \le D \le n$ and $\lambda/p \le M^3$), the event $G$ in~\eqref{eq:event-G} satisfies:
+\begin{enumerate}
+  \item \emph{(Conditional RMS contraction bounds)} For every $1 \le j \le D_U$,
+  \begin{align}
+    \left(\E\big[\Norm{U_j}^2 \mid \widetilde{Z}\big]\right)^{\!1/2} &\le \frac{\Norm{\nabla^j U(\widetilde{Z})}_F}{j!}\, b_j^j, \label{eq:rms-Uj} \\
+    \left(\E\big[\Norm{\iota_{Q\widetilde{S}} U_j}^2 \mid \widetilde{Z}\big]\right)^{\!1/2} &\le \frac{\sqrt{j}\,\Norm{\nabla^j U(\widetilde{Z})}_F}{j!}\, b_{j+1}^{j+1}. \label{eq:rms-iota}
+  \end{align}
+  \item \emph{(Uniform path control on $G$)} On the event $G$, for every $t \in [0, 1]$,
+  \begin{equation}\label{eq:Pt-bound}
+    \Norm{U(\widetilde{Z} + t\widetilde{S})} \ge \frac{1}{2}\Norm{U_0} \qquad \text{and} \qquad \Norm{P_t \widetilde{S}} \le 2M.
+  \end{equation}
+  \item \emph{(Failure probability)} There is a universal constant $C_G > 0$ (independent of $n$, $p$, $k$, $\lambda$, $d$, $r$, $D$, and $\varepsilon$) such that $\Prob(G^c) \le C_G D M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+We present the core exterior-algebra argument for~\eqref{eq:rms-Uj}--\eqref{eq:Pt-bound} here, and relegate the geometric-series and tail-integration calculation for $\Prob(G^c) \le C_G D M$ to Appendix~\ref{app:span}.
+
+For~\eqref{eq:rms-Uj}--\eqref{eq:rms-iota}, the first bound follows immediately from~\eqref{eq:tensor-rms} applied conditional on $\widetilde{Z}$ with $B = \frac{1}{j!}\nabla^j U(\widetilde{Z})$. For the second bound, define the $(j+1)$-linear tensor $B_j : (\R^{d+r})^{\otimes (j+1)} \to \bigwedge^{r-1}\R^{d+r}$ by $B_j[s_1, \dots, s_j, s_{j+1}] := \frac{1}{j!}\iota_{Q s_{j+1}}\big(\nabla^j U(\widetilde{Z})[s_1, \dots, s_j]\big)$. Because $j + 1 \le D_U + 1 \le D \le n$, Lemma~\ref{lem:shift-moments}(3) yields $(\E[\|\iota_{Q\widetilde{S}} U_j\|^2 \mid \widetilde{Z}])^{1/2} \le \|B_j\|_F b_{j+1}^{j+1}$. To bound $\|B_j\|_F$, choose an orthonormal basis $\{e_1, \dots, e_r, f_1, \dots, f_d\}$ of $\R^{d+r}$ adapted to $V_{\widetilde{Z}}$ so that $\{e_1, \dots, e_r\}$ spans $V_{\widetilde{Z}}$ and $\{f_1, \dots, f_d\}$ spans $V_{\widetilde{Z}}^\perp$. Fix any multi-index $(a_1, \dots, a_j)$ and set $W := \partial_{a_1}\cdots\partial_{a_j} U(\widetilde{Z})$. By the Leibniz rule applied to~\eqref{eq:U-wedge}, $W$ is a sum of $r$-blades in each of which at most $j$ factors have been differentiated, leaving at least $r - j$ factors in $V_{\widetilde{Z}} = \operatorname{span}\{e_1, \dots, e_r\}$. Expanding $W = \sum_{I, J} c_{I, J}\, e_I \wedge f_J$ in the adapted orthonormal basis of $\bigwedge^r \R^{d+r}$ (where $|I| + |J| = r$), every nonzero coefficient satisfies $|J| \le j$. For each $\beta \in \{1, \dots, d\}$, $\iota_{f_\beta}(e_I \wedge f_J)$ equals $\pm e_I \wedge f_{J \setminus \{\beta\}}$ if $\beta \in J$ and $0$ otherwise; since these $(r-1)$-blades are orthonormal, $\|\iota_{f_\beta}(W)\|^2 = \sum_{I, J : \beta \in J} |c_{I, J}|^2$. Summing over $\beta = 1, \dots, d$ counts each $|c_{I, J}|^2$ exactly $|J| \le j$ times:
+\begin{equation*}
+  \sum_{\beta=1}^d \Norm{\iota_{f_\beta}(W)}^2 = \sum_{I, J} |J|\, |c_{I, J}|^2 \le j \sum_{I, J} |c_{I, J}|^2 = j \Norm{W}^2.
+\end{equation*}
+Summing over all $(a_1, \dots, a_j)$ gives $(j!)^2 \|B_j\|_F^2 \le j \|\nabla^j U(\widetilde{Z})\|_F^2$, establishing~\eqref{eq:rms-iota}.
+
+For~\eqref{eq:Pt-bound}, if $D_U = 0$ then $U(\widetilde{Z} + t\widetilde{S}) \equiv U_0$ and $P_t \equiv P_0$, so $\|P_t \widetilde{S}\| = \|P_0 \widetilde{S}\| \le M \le 2M$ on $G$. If $D_U \ge 1$, then on $G$ Cauchy--Schwarz with $\sum_{j=1}^{D_U} 2^{-j} < 1$ gives, for every $t \in [0, 1]$,
+\begin{equation*}
+  \Norm{\sum_{j=1}^{D_U} t^j U_j} \le \left(\sum_{j=1}^{D_U} 2^{-j}\right)^{\!1/2}\left(\sum_{j=1}^{D_U} 2^j \Norm{U_j}^2\right)^{\!1/2} \le \frac{\Norm{U_0}}{2},
+\end{equation*}
+so $\|U(\widetilde{Z} + t\widetilde{S})\| \ge \|U_0\| - \|U_0\|/2 = \|U_0\|/2$. Likewise, since $\iota_{Q\widetilde{S}} U_0 = 0$,
+\begin{equation*}
+  \Norm{\iota_{Q\widetilde{S}} U(\widetilde{Z} + t\widetilde{S})} = \Norm{\sum_{j=1}^{D_U} t^j \iota_{Q\widetilde{S}} U_j} \le \left(\sum_{j=1}^{D_U} 2^{-j}\right)^{\!1/2}\left(\sum_{j=1}^{D_U} 2^j \Norm{\iota_{Q\widetilde{S}} U_j}^2\right)^{\!1/2} \le \frac{M \Norm{U_0}}{2}.
+\end{equation*}
+Applying~\eqref{eq:wedge-proj} gives $\|P_t(Q\widetilde{S})\| = \|\iota_{Q\widetilde{S}} U(\widetilde{Z} + t\widetilde{S})\| / \|U(\widetilde{Z} + t\widetilde{S})\| \le M$. Since $\widetilde{S} = P_0 \widetilde{S} + Q\widetilde{S}$ and $\|P_t\|_{\op} \le 1$, we conclude that $\|P_t \widetilde{S}\| \le \|P_0 \widetilde{S}\| + \|P_t(Q\widetilde{S})\| \le 2M$ for all $t \in [0, 1]$. The probability bound $\Prob(G^c) \le C_G D M$ is completed in Appendix~\ref{app:span}.
+\end{IEEEproof}
+
+Our third lemma converts the time derivative along the interpolation $t \mapsto \widetilde{Z} + t s$ into a circular integration-by-parts bound with an explicit constant.
+
+\begin{lemma}[Truncated Gaussian Rotation and Variation Bound]\label{lem:rotation}
+Let $c := \E[N^2 \Ind_{|N| \le 1}]$ for a standard normal random variable $N \sim \mathcal{N}(0, 1)$, so that
+\begin{equation}\label{eq:c-exact}
+  c = \erf\!\left(\frac{1}{\sqrt{2}}\right) - \sqrt{\frac{2}{\pi}}\, e^{-1/2} \in [0.198748,\, 0.198749].
+\end{equation}
+In the setting of Lemma~\ref{lem:moving-span} (with $1 \le r \le D$), fix any deterministic shift $s \in \R^{d+r}$, any $t \in [0, 1]$, and any smooth compactly supported test function $\phi \in C_c^\infty(\R^r)$ with $\|\phi\|_\infty \le 1$. Put $h_t(z) := \phi(F_\varepsilon(z + t s))$, $u(z) := P_{z + ts} s$, and let $G(z)$ denote the $z$-section of the event $G$ in~\eqref{eq:event-G} at fixed $\widetilde{S} = s$. Then with $\widetilde{Z}, Y \sim \mathcal{N}(0, I_{d+r})$ independent:
+\begin{enumerate}
+  \item \emph{(Truncated Gaussian rotation identity)}
+  \begin{equation}\label{eq:trunc-rot-id}
+    c\,\E_{\widetilde{Z}}\big[\Ind_{G(\widetilde{Z})}\,\partial_t h_t(\widetilde{Z})\big] = \E_{\widetilde{Z}, Y}\Big[\big(\nabla_z h_t(\widetilde{Z}) \cdot Y\big)\,\Ind_{G(\widetilde{Z})}\,\big(Y \cdot u(\widetilde{Z})\big)\,\Ind_{|Y \cdot u(\widetilde{Z})| \le \|u(\widetilde{Z})\|}\Big].
+  \end{equation}
+  \item \emph{(Uniform circular variation bound)}
+  \begin{equation}\label{eq:dt-bound}
+    \Abs{\E_{\widetilde{Z}}\big[\Ind_{G(\widetilde{Z})}\,\partial_t h_t(\widetilde{Z})\big]} \le \frac{156}{\pi c}\, D M < 250\, D M.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+First, integration by parts gives
+\begin{align*}
+  c &= \frac{1}{\sqrt{2\pi}}\int_{-1}^1 x \cdot \big(x e^{-x^2/2}\big)\,dx \\
+    &= \frac{1}{\sqrt{2\pi}}\left(\big[-x e^{-x^2/2}\big]_{-1}^1 + \int_{-1}^1 e^{-x^2/2}\,dx\right) = \erf\!\left(\frac{1}{\sqrt{2}}\right) - \sqrt{\frac{2}{\pi}}\, e^{-1/2}.
+\end{align*}
+Because $\nabla_z h_t(z) = \nabla F_\varepsilon(z + ts)^\top \nabla\phi(F_\varepsilon(z + ts))$ lies in the gradient span $V_{z + ts} = \operatorname{range}(P_{z + ts})$, we have $\partial_t h_t(z) = \nabla_z h_t(z) \cdot s = \nabla_z h_t(z) \cdot u(z)$. For any deterministic vectors $v_1, u \in \R^{d+r}$, we claim that $\E_Y[(v_1 \cdot Y)(u \cdot Y)\Ind_{|u\cdot Y| \le \|u\|}] = c\,(v_1 \cdot u)$. This is trivial if $u = 0$. If $u \neq 0$, write $\hat{u} := u/\|u\|$ and decompose $Y = N\hat{u} + Y_\perp$, where $N := \hat{u} \cdot Y \sim \mathcal{N}(0, 1)$ is independent of the centered Gaussian vector $Y_\perp := (I - \hat{u}\hat{u}^\top) Y$. Then $u \cdot Y = \|u\| N$, the cutoff $\Ind_{|u\cdot Y| \le \|u\|} = \Ind_{|N| \le 1}$ depends only on $N$, and averaging over $Y_\perp$ first kills $v_1 \cdot Y_\perp$, leaving $(v_1 \cdot \hat{u})\|u\|\E[N^2 \Ind_{|N| \le 1}] = c\,(v_1 \cdot u)$. Applying this conditional on $\widetilde{Z}$ with $v_1 = \nabla_z h_t(\widetilde{Z})$ and $u = u(\widetilde{Z})$ proves~\eqref{eq:trunc-rot-id}.
+
+For~\eqref{eq:dt-bound}, rotate $(\widetilde{Z}, Y) \mapsto (Z_\theta, Y_\theta) := (\widetilde{Z}\cos\theta + Y\sin\theta,\, Y\cos\theta - \widetilde{Z}\sin\theta)$ and average over $\theta \in [0, 2\pi)$ so that $\nabla_z h_t(Z_\theta) \cdot Y_\theta = \frac{d}{d\theta} h_t(Z_\theta)$. As proved in Appendix~\ref{app:rotation}, clearing the strictly positive denominators $\|U(Z_\theta)\|^2 \ge \varepsilon^{2r}$ and $\|U(Z_\theta + ts)\|^2 \ge \varepsilon^{2r}$ reduces the indicator constraints and monotonicity critical points of the weight $\Ind_{G(Z_\theta)} (Y_\theta \cdot u(Z_\theta)) \Ind_{|Y_\theta \cdot u(Z_\theta)| \le \|u(Z_\theta)\|}$ to zeros of four trigonometric polynomials of degrees at most $2D, 6D, 4D+2, 4D+1$, yielding at most $39D$ monotonic arcs on each of which the weight has magnitude at most $2M$ by~\eqref{eq:Pt-bound}. Integrating by parts on each arc yields $|\frac{1}{2\pi}\int_0^{2\pi} (\frac{d}{d\theta} h_t(Z_\theta)) w(\theta)\,d\theta| \le \frac{39D \cdot 8M}{2\pi} = \frac{156}{\pi} DM$, and dividing by $c$ gives~\eqref{eq:dt-bound}.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:main-tv}}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main-tv}]
+We divide the proof into two steps: first establishing the non-adaptive polynomial-batch bound for an arbitrarily projected shift, and then incorporating the $q$-round adaptive linear prefix.
+
+\emph{Step 1 (Non-adaptive polynomial batch):} Let $\Pi_0 : \R^{n \times p} \to \R^d$ be any linear contraction ($\|\Pi_0\|_{\op} \le 1$), let $Z_0 \sim \mathcal{N}(0, I_d)$ be independent of $(g, v)$, and let $F = (f_1, \dots, f_{r_0}) : \R^d \to \R^{r_0}$ be any deterministic polynomial map with $\sum_{a=1}^{r_0} \deg f_a \le D \le n$. Dropping constant coordinates does not alter the total variation distance between the laws of $(F(Z_0), g, v)$ and $(F(Z_0 + \Pi_0 S), g, v)$, since deterministic coordinates are a measurable bijection on the support. If no nonconstant coordinates remain (in particular if $D = 0$), the total variation distance is $0$. Assume therefore that $1 \le r \le D$ nonconstant polynomials remain, and denote this map again by $F : \R^d \to \R^r$.
+
+Fix $\varepsilon > 0$ and construct the padded map $F_\varepsilon(\widetilde{Z})$ and $F_\varepsilon(\widetilde{Z} + \widetilde{S})$ as in~\eqref{eq:Feps-def} with $\widetilde{Z} = (Z_0, W)$ and $\widetilde{S} = (\Pi_0 S, 0)$. Condition on a fixed realization of $(g, v)$, hence a fixed shift $s = \widetilde{S}$. For any smooth compactly supported $\phi \in C_c^\infty(\R^r)$ with $0 \le \phi \le 1$ (so $\|\phi\|_\infty \le 1$), put $h_t(z) := \phi(F_\varepsilon(z + t s))$. Since $\nabla\phi$ is bounded and $\nabla F_\varepsilon$ has polynomial growth, $\sup_{t \in [0, 1]} |\partial_t h_t(\widetilde{Z})|$ is integrable against $\mathcal{N}(0, I_{d+r})$. Applying the Fundamental Theorem of Calculus inside $\E_{\widetilde{Z}}[\Ind_{G(\widetilde{Z})}(h_1 - h_0)]$ (using the same $t$-independent event $G$ at both endpoints) and invoking Lemma~\ref{lem:rotation} gives
+\begin{align*}
+  \Abs{\E_{\widetilde{Z}}[h_1(\widetilde{Z})] - \E_{\widetilde{Z}}[h_0(\widetilde{Z})]}
+  &\le \Abs{\E_{\widetilde{Z}}\big[\Ind_{G(\widetilde{Z})}(h_1(\widetilde{Z}) - h_0(\widetilde{Z}))\big]} + 2\Prob(G^c \mid g, v) \\
+  &\le \int_0^1 \Abs{\E_{\widetilde{Z}}\big[\Ind_{G(\widetilde{Z})}\,\partial_t h_t(\widetilde{Z})\big]}\,dt + 2\Prob(G^c \mid g, v) \\
+  &\le \frac{156}{\pi c}\, D M + 2\Prob(G^c \mid g, v).
+\end{align*}
+By Borel regularity and mollification on $\R^r$, the indicator $\Ind_B$ of any Borel set $B \subseteq \R^r$ can be approximated in $L^1(\mu_0 + \mu_1)$ by functions $\phi \in C_c^\infty(\R^r)$ with $0 \le \phi \le 1$, so taking the supremum over such $\phi$ bounds $\TV\big(\mathcal{L}(F_\varepsilon(\widetilde{Z})),\; \mathcal{L}(F_\varepsilon(\widetilde{Z} + \widetilde{S}) \mid g, v)\big)$. Since $(g, v)$ has the same marginal distribution under both hypotheses, averaging over $(g, v)$ and applying Lemma~\ref{lem:moving-span}(3) yields
+\begin{equation}\label{eq:eps-tv}
+  \TV\Big(\mathcal{L}\big(F_\varepsilon(\widetilde{Z}), g, v\big),\; \mathcal{L}\big(F_\varepsilon(\widetilde{Z} + \widetilde{S}), g, v\big)\Big)
+  \le \frac{156}{\pi c}\, D M + 2\Prob(G^c) \le C_{\mathrm{poly}}\, D M,
+\end{equation}
+where $C_{\mathrm{poly}} := \frac{156}{\pi c} + 2 C_G$ is a universal constant independent of $\varepsilon$.
+
+Finally, send $\varepsilon \downarrow 0$. Because $(F_\varepsilon(\widetilde{Z}), g, v) = (F(Z_0) + \varepsilon W, g, v) \to (F(Z_0), g, v)$ almost surely (and likewise for the shifted vector), the respective joint laws converge weakly. For any Borel probability measures $\nu_0, \nu_1$ on Euclidean space, Urysohn's lemma and Borel regularity give $\TV(\nu_0, \nu_1) = \sup_{\psi \in C_b,\, 0 \le \psi \le 1} |\int \psi\,d\nu_1 - \int \psi\,d\nu_0|$, showing that $\TV$ is lower semicontinuous under weak convergence. Taking $\liminf_{\varepsilon \downarrow 0}$ in~\eqref{eq:eps-tv} yields
+\begin{equation}\label{eq:nonadapt-tv}
+  \TV\Big(\mathcal{L}\big(F(Z_0), g, v\big),\; \mathcal{L}\big(F(Z_0 + \Pi_0 S), g, v\big)\Big) \le C_{\mathrm{poly}}\, D M.
+\end{equation}
+
+\emph{Step 2 (Adaptive linear prefix and orthogonalization):} Let $P_0^{\mathrm{pre}}$ and $P_1^{\mathrm{pre}}$ denote the joint laws of $(T_q, g, v)$ under $H_0$ and $H_1$, where $T_q = (\xi, y_1, \dots, y_q)$. Inductively orthogonalize the query sequence $u_1, \dots, u_q \in \R^{n \times p}$ via Gram--Schmidt: at round $i$, given $T_{i-1} = (\xi, y_1, \dots, y_{i-1})$ (which fixes $\mathcal{U}_{i-1} := \operatorname{span}\{u_1, \dots, u_{i-1}\}$ and $u_i$), decompose $u_i = u_i^\parallel + u_i^\perp$ with $u_i^\parallel \in \mathcal{U}_{i-1}$ and $u_i^\perp \perp \mathcal{U}_{i-1}$. If $u_i^\perp = 0$, set $a_i := 0$ and $\tilde{y}_i := 0$; otherwise set $a_i := u_i^\perp / \|u_i^\perp\|_F$ (a unit vector in $\mathcal{U}_{i-1}^\perp$) and $\tilde{y}_i := \Inner{a_i}{X} = (y_i - \Inner{u_i^\parallel}{X}) / \|u_i^\perp\|_F$. Since $(y_1, \dots, y_q)$ and $(\tilde{y}_1, \dots, \tilde{y}_q)$ are in measurable bijection given $\xi$, they generate the exact same $\sigma$-fields and KL divergence.
+
+We verify by induction on $i = 0, 1, \dots, q$ that conditional on $(T_i, g, v)$, the orthogonal projection $\Pi_{\mathcal{U}_i^\perp} Z$ of the Gaussian noise $Z$ onto $\mathcal{U}_i^\perp$ is a standard Gaussian vector on $\mathcal{U}_i^\perp$ under both $H_0$ and $H_1$. The base $i = 0$ holds because $Z$ is independent of $(\xi, g, v)$. For the induction step, conditioned on $(T_{i-1}, g, v)$, the vector $a_i \in \mathcal{U}_{i-1}^\perp$ is deterministic. If $a_i = 0$, then $\mathcal{U}_i = \mathcal{U}_{i-1}$ and $\tilde{y}_i = 0$, preserving the invariant. If $\|a_i\|_F = 1$, orthogonal decomposition of the standard Gaussian $\Pi_{\mathcal{U}_{i-1}^\perp} Z$ gives $\Inner{a_i}{Z} \sim \mathcal{N}(0, 1)$ independent of $\Pi_{\mathcal{U}_i^\perp} Z$ (standard Gaussian on $\mathcal{U}_i^\perp$). Since $\tilde{y}_i = \Inner{a_i}{Z}$ under $H_0$ and $\tilde{y}_i = \Inner{a_i}{Z} + \Inner{a_i}{S}$ under $H_1$ (with $\Inner{a_i}{S}$ deterministic given $(T_{i-1}, g, v)$), conditioning further on $\tilde{y}_i$ leaves $\Pi_{\mathcal{U}_i^\perp} Z$ standard Gaussian on $\mathcal{U}_i^\perp$.
+
+We bound the \emph{null-to-planted} divergence $\DKL(P_0^{\mathrm{pre}} \| P_1^{\mathrm{pre}})$ via the chain rule. Because $(\xi, g, v)$ has identical law under $H_0$ and $H_1$, its KL contribution is zero. At round $i$, conditional on $(T_{i-1}, g, v)$, the variable $\tilde{y}_i$ is either identically $0$ (when $a_i = 0$) or $\mathcal{N}(0, 1)$ under $H_0$ against $\mathcal{N}(\Inner{a_i}{S}, 1)$ under $H_1$, giving conditional KL divergence $\frac{1}{2}\Inner{a_i}{S}^2$. Crucially, under $P_0^{\mathrm{pre}}$, the transcript $T_{i-1}$ depends only on $(\xi, Z)$, which is independent of $(g, v)$ and hence of $S$. Using Lemma~\ref{lem:shift-moments}(1),
+\begin{equation*}
+  \E_{P_0^{\mathrm{pre}}}\!\left[\frac{1}{2}\Inner{a_i}{S}^2\right] = \frac{1}{2}\E_{P_0^{\mathrm{pre}}}\!\left[\Inner{a_i}{\operatorname{Cov}(S)\, a_i}\right] = \frac{\lambda}{2p}\E_{P_0^{\mathrm{pre}}}\big[\|a_i\|_F^2\big] \le \frac{\lambda}{2p}.
+\end{equation*}
+Summing over $i = 1, \dots, q$ yields $\DKL(P_0^{\mathrm{pre}} \| P_1^{\mathrm{pre}}) \le q\lambda / (2p)$, and Pinsker's inequality~\eqref{eq:pinsker} gives
+\begin{equation}\label{eq:prefix-tv}
+  \TV\big(P_0^{\mathrm{pre}},\, P_1^{\mathrm{pre}}\big) \le \sqrt{\frac{1}{2}\DKL\big(P_0^{\mathrm{pre}} \,\|\, P_1^{\mathrm{pre}}\big)} \le \frac{1}{2}\sqrt{\frac{q\lambda}{p}}.
+\end{equation}
+
+Finally, let $K_0(\cdot \mid T_q, g, v)$ and $K_1(\cdot \mid T_q, g, v)$ denote the conditional Markov kernels of the polynomial output $F_{T_q}(X)$ given $(T_q, g, v)$ under $H_0$ and $H_1$, so that $P_0^{\mathcal{A}} = P_0^{\mathrm{pre}} \otimes K_0$ and $P_1^{\mathcal{A}} = P_1^{\mathrm{pre}} \otimes K_1$. By the triangle inequality and data processing,
+\begin{align}
+  \TV\big(P_0^{\mathcal{A}},\, P_1^{\mathcal{A}}\big)
+  &\le \TV\big(P_0^{\mathrm{pre}} \otimes K_0,\; P_0^{\mathrm{pre}} \otimes K_1\big) + \TV\big(P_0^{\mathrm{pre}} \otimes K_1,\; P_1^{\mathrm{pre}} \otimes K_1\big) \nonumber \\
+  &= \E_{(T_q, g, v) \sim P_0^{\mathrm{pre}}}\Big[\TV\big(K_0(\cdot \mid T_q, g, v),\; K_1(\cdot \mid T_q, g, v)\big)\Big] + \TV\big(P_0^{\mathrm{pre}},\, P_1^{\mathrm{pre}}\big). \label{eq:tv-decomp}
+\end{align}
+Fix any prefix transcript $T_q$, which deterministically fixes the subspace $\mathcal{U}_q$, the observed component $x_\parallel := \Pi_{\mathcal{U}_q} X$, and the polynomial batch $F_{T_q}$. If $\mathcal{U}_q = \R^{n \times p}$, then $X = x_\parallel$ is fixed by $T_q$, so $K_0(\cdot \mid T_q, g, v) = K_1(\cdot \mid T_q, g, v)$ and the residual total variation is $0$. Otherwise $d := \dim(\mathcal{U}_q^\perp) \ge 1$; define the residual polynomial map $\widetilde{F}_{T_q}(z_\perp) := F_{T_q}(x_\parallel + z_\perp)$ on $\mathcal{U}_q^\perp$. Substituting fixed constants does not increase any polynomial degree, so the sum of degrees of $\widetilde{F}_{T_q}$ remains at most $D$. By the inductive invariant, under $K_0(\cdot \mid T_q, g, v)$ the output is distributed as $\widetilde{F}_{T_q}(Z_\perp)$ with $Z_\perp \sim \mathcal{N}(0, I_{\mathcal{U}_q^\perp})$, while under $K_1(\cdot \mid T_q, g, v)$ it is distributed as $\widetilde{F}_{T_q}(Z_\perp + \Pi_{\mathcal{U}_q^\perp} S)$. Moreover, under $P_0^{\mathrm{pre}}$, $(g, v)$ is independent of $T_q$ and retains its untouched prior $\mathcal{N}(0, I_n) \otimes \pi_{p, k}$. Identifying $\mathcal{U}_q^\perp \cong \R^d$ isometrically and applying~\eqref{eq:nonadapt-tv} conditional on $T_q$ gives
+\begin{equation*}
+  \E_{g, v}\Big[\TV\big(K_0(\cdot \mid T_q, g, v),\; K_1(\cdot \mid T_q, g, v)\big)\Big] \le C_{\mathrm{poly}}\, D M.
+\end{equation*}
+Averaging over $T_q$ and substituting this bound together with~\eqref{eq:prefix-tv} into~\eqref{eq:tv-decomp} proves~\eqref{eq:main-tv-bound}.
+\end{IEEEproof}
+
+\section{Information-Theoretic Upper Bound via Exhaustive Signed Scan}\label{sec:scan}
+
+To confirm that the unconditional lower bound of Theorem~\ref{thm:main-tv} operates strictly inside the statistically detectable regime across the rectangular phase diagram, we record a self-contained finite-sample analysis of the exhaustive signed-scan test.
+
+\begin{proposition}[Exhaustive Signed Scan]\label{prop:scan}
+In the rectangular spiked-covariance model~\eqref{eq:H0}--\eqref{eq:H1}, consider the test $\psi_{\mathrm{scan}}(X)$ that rejects $H_0$ if and only if
+\begin{equation}\label{eq:scan-stat}
+  \max_{w \in \mathcal{W}_{p, k}} \frac{\Norm{X w}^2}{n} > 1 + \frac{\lambda}{2}.
+\end{equation}
+Then the Type-I and Type-II error probabilities satisfy the non-asymptotic bounds
+\begin{align}
+  \Prob_{H_0}\big(\psi_{\mathrm{scan}}(X) = 1\big) &\le \exp\!\left(k \ln\!\left(\frac{2 e p}{k}\right) - \frac{n \lambda^2}{16 + 8\lambda}\right), \label{eq:scan-type1} \\
+  \Prob_{H_1}\big(\psi_{\mathrm{scan}}(X) = 0\big) &\le \exp\!\left(-\frac{n \lambda^2}{16(1 + \lambda)^2}\right). \label{eq:scan-type2}
+\end{align}
+In particular, in the asymptotic parameterization of Corollary~\ref{cor:rectangular-phase} ($p = \lfloor n^\beta \rfloor$, $k = \lfloor p^\alpha \rfloor$, $\lambda = n^{-\gamma}$ with $\beta > 0$, $0 < \alpha < 1/2$, $0 < \alpha\beta < 1$), $\psi_{\mathrm{scan}}$ succeeds (error sum $\to 0$) whenever $1 - 2\gamma > \alpha\beta$ (equivalently, $\gamma < (1 - \alpha\beta)/2$), and in the square case $\beta = 1$ whenever $1 - 2\gamma > \alpha$.
+\end{proposition}
+
+\begin{IEEEproof}
+Recall the Laurent--Massart chi-square tail inequalities~\cite[Lemma~1]{LaurentMassart00}: for $U \sim \chi_n^2$ and every $t > 0$,
+\begin{equation}\label{eq:lm-tails}
+  \Prob\big(U - n \ge 2\sqrt{nt} + 2t\big) \le e^{-t}, \qquad \Prob\big(n - U \ge 2\sqrt{nt}\big) \le e^{-t}.
+\end{equation}
+Under $H_0$, for each fixed unit vector $w \in \mathcal{W}_{p, k}$ we have $\|X w\|^2 \sim \chi_n^2$. Setting $s := \frac{-1 + \sqrt{1 + \lambda}}{2} = \frac{\lambda}{2(1 + \sqrt{1+\lambda})} > 0$ and $t := n s^2$, we have $2\sqrt{nt} + 2t = n(2s + 2s^2) = n\lambda/2$. By $(a + b)^2 \le 2(a^2 + b^2)$, $(1 + \sqrt{1 + \lambda})^2 \le 2(2 + \lambda) = 4 + 2\lambda$, so $t \ge n\lambda^2 / (16 + 8\lambda)$. Combining the first inequality in~\eqref{eq:lm-tails} with the union bound over $|\mathcal{W}_{p, k}| = 2^k \binom{p}{k} \le (2ep/k)^k$ yields~\eqref{eq:scan-type1}.
+
+Under $H_1$, conditional on the planted spike $v \in \mathcal{W}_{p, k}$, we have $\|X v\|^2 \sim (1 + \lambda)\chi_n^2$. Since $\max_{w \in \mathcal{W}_{p, k}} \|X w\|^2 \ge \|X v\|^2$, the test fails to reject only if $U := \|X v\|^2 / (1 + \lambda) \sim \chi_n^2$ satisfies
+\begin{equation*}
+  n - U \ge n\left(1 - \frac{1 + \lambda/2}{1 + \lambda}\right) = \frac{n\lambda}{2(1 + \lambda)}.
+\end{equation*}
+Applying the second inequality in~\eqref{eq:lm-tails} with $2\sqrt{nt} = \frac{n\lambda}{2(1+\lambda)}$, i.e., $t = \frac{n\lambda^2}{16(1 + \lambda)^2}$, yields~\eqref{eq:scan-type2} (which holds uniformly over $v$, hence unconditionally under $H_1$).
+
+In the parameterization $p = \lfloor n^\beta \rfloor$, $k = \lfloor p^\alpha \rfloor$, $\lambda = n^{-\gamma}$ with $1 - 2\gamma > \alpha\beta > 0$: if $\gamma \ge 0$, then $\lambda \le 1$, so $n\lambda^2/(16 + 8\lambda) \asymp n^{1 - 2\gamma} \gg n^{\alpha\beta}\ln n \asymp k\ln(2ep/k)$ and $n\lambda^2/(1+\lambda)^2 \asymp n^{1 - 2\gamma} \to \infty$; if $\gamma < 0$, then $\lambda = n^{|\gamma|} \to \infty$, so $n\lambda^2/(16 + 8\lambda) \asymp n^{1 + |\gamma|} \gg n^{\alpha\beta}\ln n$ and $n\lambda^2/(1+\lambda)^2 \asymp n \to \infty$. Thus both error probabilities vanish as $n \to \infty$.
+\end{IEEEproof}
+
+\section{Numerical Verification of Certified Constants and Intermediate Inequalities}\label{sec:numerics}
+
+To validate our explicit analytical constants and check the intermediate inequalities numerically, we evaluated the analytical expressions and conducted exact finite-distribution and Monte Carlo checks using a reproducible Python verification script (archived in the companion repository). Table~\ref{tab:constants} lists the exact values and outward-rounded certified bounds for every explicit constant appearing in Theorems~\ref{thm:herglotz}--\ref{thm:main-tv} and Lemmas~\ref{lem:dyadic-K}--\ref{lem:rotation}: every upper bound is rounded upward and every lower bound is rounded downward. Table~\ref{tab:empirical} summarizes the empirical tail probabilities for Theorem~\ref{thm:herglotz}(1) on random degree-$D$ polynomials in $\R^4$ ($40{,}000$ independent Gaussian draws, seed \texttt{20261213}) alongside the exact Hypergeometric overlap MGF $\E[e^{AT}] \le e$ for three rectangular $(p, k)$ configurations. In addition, the truncated Gaussian rotation identity~\eqref{eq:trunc-rot-id} was cross-checked by numerical quadrature ($\int_{-1}^1 x^2 \varphi(x)\,dx$ matching~\eqref{eq:c-exact} to $< 10^{-12}$) and $200{,}000$-sample Monte Carlo estimation in $\R^5$ (giving LHS $= 0.0735$ vs.\ RHS $= 0.0726$, within standard Monte Carlo error).
+
+\begin{table}[t]
+\centering
+\caption{Outward-Rounded Certified Analytical Constants}
+\label{tab:constants}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Quantity} & \textbf{Analytical Formula} & \textbf{Computed Value} & \textbf{Certified Bound} \\
+\midrule
+$C_{\mathrm{vec}}$ (Thm.~\ref{thm:herglotz}) & $\frac{2\tau}{\theta((1-\theta^2)^2/9 - \erfc(\tau/\sqrt{2}))}$, $(0.45, 2.5)$ & $190.755138\ldots$ & $\le 191$ \\
+$W_{\mathrm{dyad}}$ (Lem.~\ref{lem:dyadic-K}) & $2 / (1 - 2^{-1/4})$ & $12.570427\ldots$ & $\le 12.58$ \\
+$C_2$ (Lem.~\ref{lem:dyadic-K}) & $4 \cdot 2^{1/4}$ & $4.756828\ldots$ & $\le 4.76$ \\
+$C_1$ (Lem.~\ref{lem:dyadic-K}) & $4 \cdot 191 \cdot W_{\mathrm{dyad}}$ & $9603.8062\ldots$ & $\le 9604$ \\
+$C_b$ (Lem.~\ref{lem:shift-moments}) & $4 \cdot 6^{1/4} e^{-3/4}$ & $2.957174\ldots$ & $\le 3$ \\
+$c$ (Lem.~\ref{lem:rotation}) & $\erf(1/\sqrt{2}) - \sqrt{2/\pi}\, e^{-1/2}$ & $0.19874804\ldots$ & $\in [0.198748,\, 0.198749]$ \\
+$156/(\pi c)$ (Lem.~\ref{lem:rotation}) & Circular IBP prefactor & $249.84569\ldots$ & $\le 250$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Monte Carlo Verification of Theorem~\ref{thm:herglotz}(1) ($d=4$, $N_{\mathrm{MC}} = 40{,}000$; Upper Bounds Rounded Upward) and Exact Hypergeometric Overlap MGF $\E[e^{AT}] \le e$}
+\label{tab:empirical}
+\small
+\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
+\toprule
+\multicolumn{4}{c}{\textbf{Scalar Herglotz Tail ($2D/(u+D)$)}} & \multicolumn{4}{c}{\textbf{Exact Hypergeometric MGF}} \\
+\cmidrule(r){1-4} \cmidrule(l){5-8}
+$D$ & $u$ & Empirical Tail & Bound ($\uparrow$) & $(p, k)$ & $A = \ln(p/k^2)$ & $\E[e^{AT}]$ & Bound $e$ ($\uparrow$) \\
+\midrule
+$2$ & $5$ & $0.12375$ & $4/7 \le 0.5715$ & $(40, 4)$ & $0.9163$ & $1.709367$ & $2.718282$ \\
+$2$ & $10$ & $0.05025$ & $1/3 \le 0.3334$ & $(100, 5)$ & $1.3863$ & $1.949035$ & $2.718282$ \\
+$2$ & $25$ & $0.01920$ & $4/27 \le 0.1482$ & $(200, 7)$ & $1.4065$ & $1.994501$ & $2.718282$ \\
+$3$ & $5$ & $0.21685$ & $3/4 = 0.7500$ & \multicolumn{4}{c}{\textit{Pointwise bound $T^{2j} \le (4j/(eA))^{2j} e^{AT-A/2}$}} \\
+$3$ & $10$ & $0.10065$ & $6/13 \le 0.4616$ & \multicolumn{4}{c}{\textit{verified for all $j \in \{1, 2, 4, 8\}$ and $1 \le T \le k$.}} \\
+$3$ & $25$ & $0.03648$ & $3/14 \le 0.2143$ & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Verification Status]\label{rem:verification-status}
+All proofs in Sections~\ref{sec:herglotz}--\ref{sec:scan} and Appendices~\ref{app:shift}--\ref{app:rotation} are complete analytical arguments, and the explicit constants in Table~\ref{tab:constants} together with the intermediate inequalities in Table~\ref{tab:empirical} have been cross-checked via reproducible supplementary Python code archived at the repository linked on page~1. Machine-checked Lean~4 formalization of Theorems~\ref{thm:herglotz}--\ref{thm:main-tv} and Proposition~\ref{prop:scan} has not yet been completed and is planned as follow-up work.
+\end{remark}
+
+\section{Discussion and Open Problems}\label{sec:conclusion}
+
+We have proved an unconditional, non-asymptotic total-variation lower bound for sparse PCA under an interactive protocol combining $q$ adaptive scalar linear queries with a transcript-chosen batch of real polynomials with sum of degrees at most $D$, permitting arbitrary measurable postprocessing and revealing the latent spike afterward. Our proof introduces an explicit-constant Herglotz relative-derivative inequality for Gaussian polynomials (Theorem~\ref{thm:herglotz}) together with an exterior-wedge moving gradient-span interpolation and truncated Gaussian rotation integration-by-parts framework (Lemmas~\ref{lem:dyadic-K}--\ref{lem:rotation}).
+
+Several compelling open problems emerge from our analysis:
+\begin{enumerate}
+  \item \emph{Closing the degree gap to $D \asymp m$:} The LDLR framework~\cite{DingKuniskyWeinBandeira24} predicts hardness up to degree $D \ll \min\{k, m\}$, whereas our moving-gradient-span bound requires $D M \ll 1$, i.e., $D \ll (m A^3)^{1/4}$. The $1/4$ exponent stems from balancing $b_j^j \sim (m^{-1/4} j^{3/4})^j$ against $j! \sim (j/e)^j$ in the $L^2$ Frobenius contraction bound~\eqref{eq:tensor-rms}. Improving the contraction norm from Frobenius to an injective or spectral tensor norm could sharpen the degree dependence toward $m^{1/2}$ or $m$.
+  \item \emph{Multi-round adaptive polynomial queries:} Theorem~\ref{thm:main-tv} permits $q$ adaptive linear queries followed by one adaptive polynomial batch. Extending total-variation control to multiple adaptive rounds of nonlinear polynomial queries---without losing the Gaussian residual structure---remains open.
+  \item \emph{Worst-case or assumption-free general hardness:} Because a polynomial-time algorithm can read all $np$ entries of $X$ (exceeding the linear budget $q \ll p/\lambda$), resolving the general sparse PCA computational--statistical gap without the Planted Clique Hypothesis---either unconditionally or from a standard worst-case complexity assumption---remains a major open challenge.
+  \item \emph{Multi-spike and Wigner models:} The exterior-wedge and Herglotz machinery depends on the planted signal only through its covariance and $2j$-th tensor moments $b_j$. Extending our framework to multi-spike sparse PCA ($r \ge 2$ spikes) and to symmetric sparse Wigner matrices is a natural direction for future work.
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:shift-moments} (Rectangular Shift Moments)}\label{app:shift}
+
+\begin{IEEEproof}
+\emph{Part 1 (Covariance):} For any $(i, a), (i', a') \in \{1, \dots, n\} \times \{1, \dots, p\}$, independence of $g$ and $v$ gives $\E[S_{ia} S_{i'a'}] = \lambda\,\E[g_i g_{i'}]\,\E[v_a v_{a'}]$. Here $\E[g_i g_{i'}] = \delta_{ii'}$. For $a \neq a'$, conditioning on $\supp(v)$ leaves independent Rademacher signs, so $\E[v_a v_{a'}] = 0$; for $a = a'$, $\E[v_a^2] = k^{-1}\Prob(a \in \supp(v)) = k^{-1}(k/p) = 1/p$. Thus $\operatorname{Cov}(S) = (\lambda/p) I_{np}$. For any linear contraction $\Pi$ ($\|\Pi\|_{\op} \le 1$), $\operatorname{Cov}(\Pi S) = \Pi\operatorname{Cov}(S)\Pi^\top = (\lambda/p)\Pi\Pi^\top \preceq (\lambda/p) I_N$.
+
+\emph{Part 2 (Tensor moment norm $b_j$):} Since $\|\Pi\|_{\op} \le 1$, the tensor power $\Pi^{\otimes 2j}$ is a contraction in Frobenius norm, so $\|\E[\widetilde{S}^{\otimes 2j}]\|_F = \|\Pi^{\otimes 2j}\E[S^{\otimes 2j}]\|_F \le \|\E[S^{\otimes 2j}]\|_F$. Let $S' = \sqrt{\lambda}\,g' (v')^\top$ be an independent copy of $S$. Then
+\begin{equation}\label{eq:bj-indep-copy}
+  \Norm{\E[S^{\otimes 2j}]}_F^2 = \Inner{\E[S^{\otimes 2j}]}{\E[(S')^{\otimes 2j}]} = \E\big[\Inner{S}{S'}^{2j}\big] = \lambda^{2j}\,\E\big[(g^\top g')^{2j}\big]\,\E\big[(v^\top v')^{2j}\big].
+\end{equation}
+Conditioned on $g$, $g^\top g' \sim \mathcal{N}(0, \|g\|^2)$, so $\E[(g^\top g')^{2j} \mid g] = (2j-1)!!\,\|g\|^{2j}$. Since $\|g\|^2 \sim \chi_n^2$, $\E[\|g\|^{2j}] = \prod_{i=0}^{j-1}(n + 2i)$. For $1 \le j \le n$, every factor satisfies $n + 2i \le n + 2(n-1) < 3n$, while $(2j-1)!! \le (2j)^j$, yielding
+\begin{equation}\label{eq:gg-moment}
+  \E\big[(g^\top g')^{2j}\big] \le (2j)^j (3n)^j = (6nj)^j.
+\end{equation}
+For the sparse factor, define the support overlap $T := |\supp(v) \cap \supp(v')|$. Then $T$ follows the Hypergeometric$(p, k, k)$ law on $\{0, 1, \dots, k\}$ and satisfies $|v^\top v'| \le T/k$. For every integer $0 \le \ell \le k$,
+\begin{equation*}
+  \E\!\left[\binom{T}{\ell}\right] = \binom{p}{\ell}\left(\frac{\binom{p-\ell}{k-\ell}}{\binom{p}{k}}\right)^{\!2} = \frac{\binom{k}{\ell}^2}{\binom{p}{\ell}} = \frac{1}{\ell!}\prod_{r=0}^{\ell-1}\frac{(k - r)^2}{p - r}.
+\end{equation*}
+For each $0 \le r \le k - 1$, since $k^2 < p$ and $2k - r \ge k + 1 \ge 2$, we have
+\begin{equation*}
+  p(k-r)^2 - k^2(p-r) = r\big(k^2 - p(2k - r)\big) \le r(p - 2p) \le 0,
+\end{equation*}
+whence $(k-r)^2/(p-r) \le k^2/p = e^{-A}$ and $\E[\binom{T}{\ell}] \le e^{-A\ell}/\ell!$. Expanding $e^{AT} = \sum_{\ell=0}^T \binom{T}{\ell}(e^A - 1)^\ell$ yields the exact Hypergeometric MGF bound
+\begin{equation}\label{eq:hypergeom-mgf}
+  \E\big[e^{AT}\big] = \sum_{\ell=0}^k (e^A - 1)^\ell\,\E\!\left[\binom{T}{\ell}\right] \le \sum_{\ell=0}^k \frac{(1 - e^{-A})^\ell}{\ell!} \le e^{1 - e^{-A}} \le e.
+\end{equation}
+For any real $t \ge 1$, maximizing $t^{2j} e^{-At/2}$ over $t > 0$ gives the peak $(4j/(eA))^{2j}$ at $t = 4j/A$; since $At/2 \le At - A/2$ for $t \ge 1$, we obtain $t^{2j} \le (4j/(eA))^{2j} e^{At - A/2}$. Thus
+\begin{equation*}
+  \E\big[(v^\top v')^{2j}\big] \le k^{-2j}\E\big[T^{2j}\Ind_{T \ge 1}\big] \le k^{-2j}\left(\frac{4j}{eA}\right)^{\!2j} e^{-A/2}\,\E\big[e^{AT}\big] \le e\, k^{-2j}\left(\frac{4j}{eA}\right)^{\!2j} e^{-A/2}.
+\end{equation*}
+Substituting this and~\eqref{eq:gg-moment} into~\eqref{eq:bj-indep-copy}, taking the $1/(4j)$-th power, and noting $e^{1/(4j)} \le e^{1/4}$ and $\lambda^{1/2} n^{1/4} k^{-1/2} = m^{-1/4} = M A^{3/4}$ yields
+\begin{equation*}
+  b_j \le \left(2\cdot 6^{1/4} e^{-1/4}\right) M j\, \left(\frac{A}{j}\right)^{\!1/4} e^{-A/(8j)}.
+\end{equation*}
+Setting $u := A/j > 0$, we have $\frac{u^{1/4} e^{-u/8}}{\min(u^{-1}, u)^{1/4}} = e^{-u/8} \le 1$ for $0 < u < 1$, and $u^{1/2} e^{-u/8} \le 2 e^{-1/2}$ (attained at $u = 4$) for $u \ge 1$. Multiplying constants gives $b_j \le \big(4 \cdot 6^{1/4} e^{-3/4}\big) M j w_j = C_b M j w_j$ with $C_b = 2.95717\ldots < 3$.
+
+\emph{Part 3 (Tensor contraction RMS):} Flatten $B$ as a linear operator $B : (\R^N)^{\otimes j} \to \mathcal{H}$ and identify $M_{2j} := \E[\widetilde{S}^{\otimes 2j}]$ with the positive semidefinite matrix $\E[(\widetilde{S}^{\otimes j})(\widetilde{S}^{\otimes j})^\top]$, which has identical Frobenius norm $b_j^{2j}$. Then
+\begin{equation*}
+  \E\big[\Norm{B[\widetilde{S}^{\otimes j}]}^2\big] = \tr\big(B M_{2j} B^*\big) = \Inner{M_{2j}}{B^* B}_F \le \Norm{M_{2j}}_F \Norm{B^* B}_F \le b_j^{2j} \Norm{B}_F^2,
+\end{equation*}
+where $\|B^* B\|_F^2 = \sum_i \sigma_i(B)^4 \le (\sum_i \sigma_i(B)^2)^2 = \|B\|_F^4$. Taking square roots gives~\eqref{eq:tensor-rms}.
+\end{IEEEproof}
+
+\section{Completion of Proof of Lemma~\ref{lem:moving-span} (Probability of \texorpdfstring{$G^c$}{G complement})}\label{app:span}
+
+\begin{IEEEproof}
+Write $G = G_1 \cap G_2$, where $G_1 := \{\|P_0 \widetilde{S}\| \le M\}$ and $G_2$ is the series event in~\eqref{eq:event-G}. Since $P_0$ is an orthogonal projection of rank $r \le D$ independent of $\widetilde{S}$, Lemma~\ref{lem:shift-moments}(1) gives
+\begin{equation*}
+  \E\big[\Norm{P_0 \widetilde{S}}^2 \mid \widetilde{Z}\big] = \tr\big(P_0 \operatorname{Cov}(\widetilde{S})\big) \le \frac{r\lambda}{p} \le \frac{D\lambda}{p}.
+\end{equation*}
+By Markov's inequality and the hypothesis $\lambda/p \le M^3$,
+\begin{equation}\label{eq:G1-fail}
+  \Prob(G_1^c) \le \frac{D\lambda}{p M^2} \le D M.
+\end{equation}
+
+For $G_2$, if $D_U = 0$ then $\Prob(G_2^c) = 0$. Assume $D_U \ge 1$, and let $K = K(\widetilde{Z}) \ge 1$ be the simultaneous derivative envelope from Lemma~\ref{lem:dyadic-K} applied to $U$ (of degree $D_U \le D$). Combining~\eqref{eq:higher-deriv}, \eqref{eq:bj-bound}, \eqref{eq:rms-Uj}, and $j! \ge (j/e)^j$ yields, for every $1 \le j \le D_U$:
+\begin{equation*}
+  \frac{\Norm{\nabla^j U(\widetilde{Z})}_F}{j!}\, b_j^j \le \Norm{U_0}\left(\frac{e C_2 C_b D K M j w_j}{j w_j}\right)^{\!j} = \Norm{U_0} \big(C_3 D K M\big)^j, \qquad C_3 := e C_2 C_b.
+\end{equation*}
+For the contraction term, observe that $j < j + 1 \le 2j$ implies $w_{j+1} \le 2^{1/4} w_j$, while $w_{j+1} \le 1$, $(1 + 1/j)^j \le e$, and $e\sqrt{j}(j+1) \le 6^j$ for all $j \ge 1$ (at $j = 1$, $2e < 5.44 < 6$; for $j \ge 1$, the ratio $\sqrt{(j+1)/j}\,(j+2)/(j+1) \le \frac{3\sqrt{2}}{2} < 2.13 < 6$). Hence
+\begin{align*}
+  M^{-1}\frac{\sqrt{j}\,\Norm{\nabla^j U(\widetilde{Z})}_F}{j!}\, b_{j+1}^{j+1}
+  &\le \Norm{U_0}\cdot C_b w_{j+1} \cdot \sqrt{j}(j+1)\left(1 + \frac{1}{j}\right)^{\!j} \left(e C_2 C_b \frac{w_{j+1}}{w_j} D K M\right)^{\!j} \\
+  &\le \Norm{U_0}\cdot C_b \cdot 6^j \left(2^{1/4} e C_2 C_b D K M\right)^j \le \Norm{U_0} \big(C_4 D K M\big)^j,
+\end{align*}
+where $C_4 := 6 \cdot 2^{1/4} e C_2 C_b^2 > C_3$ (absorbing $C_b \le C_b^j$ for $j \ge 1$).
+
+Therefore, conditional on $\widetilde{Z}$, whenever $C_4 D K M \le 1/2$ we have $2(C_4 D K M)^2 \le 1/2$, so
+\begin{align*}
+  \E\!\left[\sum_{j=1}^{D_U} 2^j \left(\Norm{U_j}^2 + M^{-2}\Norm{\iota_{Q\widetilde{S}} U_j}^2\right) \;\middle|\; \widetilde{Z}\right]
+  &\le 2\Norm{U_0}^2 \sum_{j=1}^{D_U} \big(2(C_4 D K M)^2\big)^j \\
+  &\le 2\Norm{U_0}^2 \frac{2(C_4 D K M)^2}{1 - 1/2} = 8\Norm{U_0}^2 (C_4 D K M)^2.
+\end{align*}
+By Markov's inequality, $\Prob(G_2^c \mid \widetilde{Z}) \le 32(C_4 D K M)^2$ when $C_4 D K M \le 1/2$; when $C_4 D K M > 1/2$, we have $32(C_4 D K M)^2 > 8 > 1$, so unconditionally
+\begin{equation*}
+  \Prob(G_2^c \mid \widetilde{Z}) \le \min\big(1,\, \alpha^2 K^2\big), \qquad \alpha := \sqrt{32}\, C_4 D M.
+\end{equation*}
+If $\alpha \ge 1$, then $\E[\min(1, \alpha^2 K^2)] \le 1 \le \alpha$. If $0 < \alpha < 1$, Lemma~\ref{lem:dyadic-K}(1) gives
+\begin{align*}
+  \E\big[\min(1, \alpha^2 K^2)\big]
+  &= \int_0^1 \Prob\!\left(K > \frac{\sqrt{u}}{\alpha}\right)du \\
+  &\le \int_0^{\alpha^2} 1\,du + \int_{\alpha^2}^1 \frac{C_1 \alpha}{\sqrt{u}}\,du = \alpha^2 + 2 C_1 \alpha(1 - \alpha) \le (1 + 2 C_1)\alpha.
+\end{align*}
+Combining this with~\eqref{eq:G1-fail} yields $\Prob(G^c) \le \big(1 + (1 + 2 C_1)\sqrt{32}\,C_4\big) D M = C_G D M$.
+\end{IEEEproof}
+
+\section{Completion of Proof of Lemma~\ref{lem:rotation} (Circular Variation and Jump Counting)}\label{app:rotation}
+
+\begin{IEEEproof}
+Put $\psi(z, y) := \Ind_{G(z)} (y \cdot u(z)) \Ind_{|y \cdot u(z)| \le \|u(z)\|}$. By rotational invariance of $(\widetilde{Z}, Y)$ and Fubini's theorem (justified because $\nabla_z h_t$ has polynomial growth while $|\psi| \le 2M$ everywhere by~\eqref{eq:Pt-bound}),~\eqref{eq:trunc-rot-id} yields
+\begin{equation}\label{eq:circle-ibp}
+  c\,\E_{\widetilde{Z}}\big[\Ind_{G(\widetilde{Z})}\,\partial_t h_t(\widetilde{Z})\big] = \E_{\widetilde{Z}, Y}\!\left[\frac{1}{2\pi}\int_0^{2\pi} \tilde{h}'(\theta)\, w(\theta)\,d\theta\right],
+\end{equation}
+where $\tilde{h}(\theta) := h_t(Z_\theta)$ is $C^\infty$, $2\pi$-periodic, and $|\tilde{h}(\theta)| \le 1$, and $w(\theta) := \psi(Z_\theta, Y_\theta)$.
+
+Fix a realization of $(\widetilde{Z}, Y)$. We express $w(\theta)$ via trigonometric polynomials in $\theta$ by clearing strictly positive denominators. Recall $\|U(x)\| \ge \varepsilon^r > 0$ everywhere and $\deg U = D_U \le D - 1 < D$.
+\begin{enumerate}
+  \item By~\eqref{eq:wedge-proj}, $\|P_{Z_\theta} s\| \le M \iff A_1(\theta) \le 0$, where $A_1(\theta) := \|\iota_s U(Z_\theta)\|^2 - M^2\|U(Z_\theta)\|^2$ is a trigonometric polynomial of degree $\le 2 D_U \le 2D$.
+  \item By~\eqref{eq:wedge-proj}, $\|U(Z_\theta)\|^2 Q(Z_\theta) s = \|U(Z_\theta)\|^2 s - \sum_{a=1}^{d+r} \Inner{\iota_{e_a} U(Z_\theta)}{\iota_s U(Z_\theta)} e_a$, which is a vector trigonometric polynomial of degree $\le 2 D_U$. Multiplying the series inequality in~\eqref{eq:event-G} by $\|U(Z_\theta)\|^4 > 0$ expresses it as $A_2(\theta) \le 0$, where
+  \begin{equation*}
+    A_2(\theta) := \sum_{j=1}^{D_U} 2^j \left(\Norm{U(Z_\theta)}^4 \Norm{U_j(Z_\theta)}^2 + M^{-2}\Norm{\iota_{\|U(Z_\theta)\|^2 Q(Z_\theta) s} U_j(Z_\theta)}^2\right) - \frac{1}{4}\Norm{U(Z_\theta)}^6
+  \end{equation*}
+  is a trigonometric polynomial of degree $\le 6 D_U \le 6D$.
+  \item By~\eqref{eq:wedge-proj}, $R(\theta) := Y_\theta \cdot u(Z_\theta) = N_R(\theta) / D_R(\theta)$, where $D_R(\theta) := \|U(Z_\theta + ts)\|^2 \ge \varepsilon^{2r} > 0$ has degree $\le 2 D_U \le 2D$ and $N_R(\theta) := \Inner{\iota_{Y_\theta} U(Z_\theta + ts)}{\iota_s U(Z_\theta + ts)}$ has degree $\le 2 D_U + 1 \le 2D + 1$.
+  \item Squaring $|R(\theta)| \le \|u(Z_\theta)\| = \|\iota_s U(Z_\theta + ts)\| / \sqrt{D_R(\theta)}$ and clearing $D_R(\theta)^2 > 0$ expresses the truncation cutoff as $A_3(\theta) \le 0$, where $A_3(\theta) := N_R(\theta)^2 - D_R(\theta)\|\iota_s U(Z_\theta + ts)\|^2$ has degree $\le 4 D_U + 2 \le 4D + 2$.
+  \item The derivative numerator $A_4(\theta) := N_R'(\theta) D_R(\theta) - N_R(\theta) D_R'(\theta)$ of $R'(\theta) = A_4(\theta)/D_R(\theta)^2$ is a trigonometric polynomial of degree $\le (2 D_U + 1) + 2 D_U \le 4D + 1$.
+\end{enumerate}
+
+A nonzero real trigonometric polynomial of degree $L$ has at most $2L$ zeros in $[0, 2\pi)$. If any $A_i \equiv 0$ ($i \in \{1, 2, 3\}$), the corresponding indicator $\Ind_{A_i \le 0} \equiv 1$ has no jumps; if $A_4 \equiv 0$, $R$ is constant. Hence the union $\mathcal{Z} \subset [0, 2\pi)$ of all zeros of the non-identically-zero polynomials among $\{A_1, A_2, A_3, A_4\}$ has cardinality at most
+\begin{equation*}
+  |\mathcal{Z}| \le 2(2D) + 2(6D) + 2(4D + 2) + 2(4D + 1) = 32D + 6 \le 38D
+\end{equation*}
+(using $D \ge 1$). Partitioning $[0, 2\pi) \setminus \mathcal{Z}$ yields $N_{\mathrm{arc}} \le |\mathcal{Z}| + 1 \le 39D$ open intervals $I_k = (\alpha_k, \beta_k)$. On each $I_k$, every indicator $\Ind_{A_i \le 0}$ is constant, so either $w \equiv 0$ on $I_k$, or $w(\theta) = R(\theta)$ is smooth, monotonic ($R'$ does not change sign), and satisfies $|R(\theta)| \le 2M$ on $I_k$ by~\eqref{eq:Pt-bound}. Integrating by parts on each active interval $I_k$ and using $\|\tilde{h}\|_\infty \le 1$ and monotonicity of $R$ yields
+\begin{align*}
+  \Abs{\int_{\alpha_k}^{\beta_k} \tilde{h}'(\theta)\, R(\theta)\,d\theta}
+  &= \Abs{\big[\tilde{h}(\theta) R(\theta)\big]_{\alpha_k^+}^{\beta_k^-} - \int_{\alpha_k}^{\beta_k} \tilde{h}(\theta) R'(\theta)\,d\theta} \\
+  &\le \Abs{R(\beta_k^-)} + \Abs{R(\alpha_k^+)} + \Abs{R(\beta_k^-) - R(\alpha_k^+)} \le 8M.
+\end{align*}
+Summing over all $N_{\mathrm{arc}} \le 39D$ intervals gives $|\frac{1}{2\pi}\int_0^{2\pi} \tilde{h}'(\theta) w(\theta)\,d\theta| \le \frac{39D \cdot 8M}{2\pi} = \frac{156}{\pi} DM$ for every $(\widetilde{Z}, Y)$. Taking expectation in~\eqref{eq:circle-ibp} and dividing by $c$ proves~\eqref{eq:dt-bound}.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The explicit constants and intermediate inequalities were numerically validated by reproducible supplementary scripts, and the manuscript has been cross-checked by independent AI referee agents; machine-checked Lean~4 formalization is pending and no separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,840 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Uniform Reverse Comparison Between Euclidean Sphere Packings and Spherical Codes: Finite-Dimension Bounds, Exact Small-Angle Equivalence, and Two-End Transfer},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Sphere packing, spherical codes, packing density exponent, Kabatiansky-Levenshtein bound, Minkowski-Hlawka bound, torus eviction, spherical cap volume}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\1}{\mathbf{1}}
+\emergencystretch=1.5em
+
+\title{Uniform Reverse Comparison Between Euclidean Sphere Packings and Spherical Codes: Finite-Dimension Bounds, Exact Small-Angle Equivalence, and Two-End Transfer}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; all analytical proofs were independently
+audited and accompanied by reproducible Python numerical verification, while formal Lean~4
+verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sphere-packing-reverse-comparison.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Reverse Comparison Between Sphere Packings and Spherical Codes}{Reverse Comparison Between Sphere Packings and Spherical Codes}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $\Delta_n$ denote the supremum density of sphere packings in $\R^n$, and let $M(n+1, \theta)$ denote the maximum cardinality of a spherical code on $S^n \subset \R^{n+1}$ with minimum angular separation $\theta \in (0, \pi)$ and half-chord $s = \sin(\theta/2)$. While the classical forward lift $D_n := \Delta_n^{1/n} \le s M(n+1, \theta)^{1/n} =: B_n(s)$ transfers spherical-code upper bounds to Euclidean packings, no dimension-uniform reverse inequality free of $1/s$ blowup has been established. We combine a dual-regime latitude-band projection—optimizing periodic latitude bands against a single equatorial band via exact Wallis-type normalization bounds—with flat-torus eviction and exact spherical-cap outer-volume estimates to prove a sharpened non-asymptotic reverse comparison valid for all $n \ge 2$ and $s \in (0, 1)$. Asymptotically, this yields separate upper- and lower-exponent bounds $D_\pm \le B_\pm(s) \le F(D_\pm, s)$, where $F(d, s) = d\sqrt{1 + 4s^2 + 4s\sqrt{1 - (2d)^{-2}}}$, and proves exact equivalence $B_n(s_n)/D_n \to 1$ along every shrinking sequence $s_n \downarrow 0$ regardless of decay rate. We further prove that $F(d, s)$ is invariant under optimizing the absorption weight and exact-lune geometry, establishing it as the exact asymptotic limit of single-sphere eviction-cap methods. Finally, we prove a two-end transfer theorem showing that the resulting Minkowski-beating spherical-code threshold is vacuous for all $\theta \ge 51.0746^\circ$, whereas any Euclidean upper bound strictly below the Kabatiansky--Levenshtein exponent automatically beats the Kabatiansky--Levenshtein spherical-code bound across an explicit small-angle window.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sphere packing, spherical codes, packing density exponent, Kabatiansky--Levenshtein bound, Minkowski--Hlawka bound, torus eviction, spherical cap volume.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{D}{etermining} the exponential decay rate of the densest sphere packing in high-dimensional Euclidean space $\R^n$ is among the most enduring open problems in information theory and discrete geometry~\cite{Shannon1959,ConwaySloane1999,CohnElkies2003}. For each dimension $n \ge 1$, let $\Delta_n$ denote the supremum upper density of packings of congruent open balls in $\R^n$, and define the $n$-th root density scale and asymptotic binary density exponents by
+\begin{equation}\label{eq:density-exponents}
+D_n := \Delta_n^{1/n},
+\qquad
+c_+ := \limsup_{n \to \infty} \frac{1}{n}\log_2 \Delta_n,
+\qquad
+c_- := \liminf_{n \to \infty} \frac{1}{n}\log_2 \Delta_n,
+\end{equation}
+with $D_+ := 2^{c_+} = \limsup_{n \to \infty} D_n$ and $D_- := 2^{c_-} = \liminf_{n \to \infty} D_n$. In coding theory, $c_+$ and $c_-$ govern the ultimate asymptotic coding gain of unconstrained Euclidean signal constellations over the additive white Gaussian noise channel at high signal-to-noise ratio~\cite{Shannon1959,ConwaySloane1999}. Exact optimal packing densities are known only in dimensions $n \in \{1, 2, 3, 8, 24\}$, where dimension $3$ is the Kepler conjecture~\cite{Hales2005} and dimensions $8$ and $24$ are realized by the $E_8$ and Leech lattices~\cite{Viazovska2017,CohnKumarMillerRadchenkoViazovska2017}.
+
+In high dimensions, neither the common value nor even the equality $c_+ = c_-$ is known. On the lower-bound side, the Minkowski--Hlawka theorem~\cite{Minkowski1905,Hlawka1943} yields $\Delta_n \ge \Delta_n^{\mathrm{lat}} \ge 2\zeta(n) 2^{-n}$ for all $n \ge 2$, establishing $c_- \ge -1$ ($D_- \ge 1/2$). Over nearly eight decades, remarkable improvements to the pre-exponential factor have been achieved—linearly in $n$ by Rogers~\cite{Rogers1947} and Ball~\cite{Ball1992}, by $n \log\log n$ along sparse dimensions by Venkatesh~\cite{Venkatesh2013}, by $\Omega(n \log n)$ for non-lattice packings by Campos, Jenssen, Michelen, and Sahasrabudhe~\cite{CamposJenssenMichelenSahasrabudhe2023}, and by $\Omega(n^2)$ for lattice packings by Klartag~\cite{Klartag2026}—yet every known lower bound leaves the exponential rate at $c_- \ge -1$. On the upper-bound side, the landmark linear programming bound of Kabatiansky and Levenshtein~\cite{KabatianskyLevenshtein1978} yields
+\begin{equation}\label{eq:kl-packing-exp}
+c_+ \le c_{\mathrm{KL}} := \min_{\theta \in (0, \pi/2)} \Bigl(\log_2\sin(\theta/2) + R_{\mathrm{KL}}(\theta)\Bigr) = -0.59905576\ldots,
+\end{equation}
+giving $D_+ \le d_{\mathrm{KL}} := 2^{c_{\mathrm{KL}}} = 0.66018590\ldots$, where $R_{\mathrm{KL}}(\theta)$ is the Kabatiansky--Levenshtein spherical-code rate upper bound. Cohn and Elkies~\cite{CohnElkies2003} introduced a direct Euclidean Fourier-analytic linear programming framework whose asymptotic behavior closely interfaces with~\eqref{eq:kl-packing-exp}, and Cohn and Zhao~\cite{CohnZhao2014} sharpened the geometric bridge between spherical codes and Euclidean packings by a constant factor.
+
+Closely paired with $\Delta_n$ is the maximum cardinality $M(n+1, \theta)$ of a spherical code on the unit sphere $S^n \subset \R^{n+1}$ with minimum angular separation $\theta \in (0, \pi)$, equivalently minimum Euclidean chord distance $2s$ where $s := \sin(\theta/2) \in (0, 1)$. Introduce the normalized spherical-code scale
+\begin{equation}\label{eq:Bns-def}
+B_n(s) := s\, M(n+1, \theta)^{1/n},
+\qquad
+B_+(s) := \limsup_{n \to \infty} B_n(s),
+\qquad
+B_-(s) := \liminf_{n \to \infty} B_n(s),
+\end{equation}
+together with the upper and lower binary spherical-code rate exponents
+\begin{equation}\label{eq:sph-rates}
+R_{\mathrm{sph}}^+(\theta) := \limsup_{n \to \infty} \frac{1}{n}\log_2 M(n, \theta),
+\qquad
+R_{\mathrm{sph}}^-(\theta) := \liminf_{n \to \infty} \frac{1}{n}\log_2 M(n, \theta).
+\end{equation}
+For every fixed $\theta \in (0, \pi/2)$, the classical Chabauty--Shannon--Wyner bound~\cite{Chabauty1953,Shannon1959,Wyner1965} (improved pre-exponentially by $\Omega(n)$ in~\cite{JenssenJoosPerkins2018}) yields $R_{\mathrm{sph}}^-(\theta) \ge -\log_2\sin\theta$, while Kabatiansky and Levenshtein~\cite{KabatianskyLevenshtein1978} established $R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL}}(\theta)$ and the strengthened small-angle bound $R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL2}}(\theta) := -\log_2\sin(\theta/2) + c_{\mathrm{KL}}$ for $\theta \le \theta^* \approx 62.9974^\circ$. The two problems are linked in one direction by the classical forward lift
+\begin{equation}\label{eq:forward-lift-intro}
+D_n \le B_n(s) \qquad \forall n \ge 1,\; s \in (0, 1),
+\end{equation}
+which transfers upper bounds on spherical codes to upper bounds on Euclidean sphere packings~\cite{KabatianskyLevenshtein1978,CohnZhao2014}. This paper develops the missing \emph{reverse} direction—bounding $B_n(s)$ in terms of $D_n$ uniformly in both dimension $n$ and angle $s$—and characterizes its exact geometric limits and operational consequences at both ends of the density gap.
+
+\subsection{Prior Art and Quantitative Positioning}
+
+To position our contributions precisely against existing literature, we address four concrete questions, summarized quantitatively in Table~\ref{tab:prior-art}.
+
+\begin{enumerate}
+  \item \emph{Strongest existing results:} For Euclidean packing density, the strongest unconditional lower bounds give $\Delta_n \ge \Omega(n \log n) 2^{-n}$ for general packings~\cite{CamposJenssenMichelenSahasrabudhe2023} and $\Delta_n^{\mathrm{lat}} \ge \Omega(n^2) 2^{-n}$ for lattices~\cite{Klartag2026}, keeping $c_- \ge -1$, while the strongest classical unconditional upper bound is $c_+ \le c_{\mathrm{KL}} \approx -0.599056$~\cite{KabatianskyLevenshtein1978,CohnZhao2014}. Relating spherical codes to Euclidean packings, Kabatiansky and Levenshtein~\cite{KabatianskyLevenshtein1978} and Cohn and Zhao~\cite[Sec.~2]{CohnZhao2014} established the forward lift~\eqref{eq:forward-lift-intro} (and $\Delta_n \le s^n M(n, \theta)$ for $\pi/3 \le \theta \le \pi$ in~\cite[Prop.~2.1]{CohnZhao2014}). In the reverse direction, Manin and Marcolli~\cite[Sec.~3.1.3]{ManinMarcolli2019} studied small-angle spherical codes in \emph{fixed} dimension $n$ as $\theta \downarrow 0$ (recovering $\Delta_n$ in the fixed-$n$ limit), but no dimension-uniform non-asymptotic reverse comparison bounding $B_n(s)$ by $D_n$—especially uniformly as $s_n \downarrow 0$ with $n \to \infty$—was established.
+
+  \item \emph{Specific technical barriers:} Two geometric obstructions blocked a dimension-uniform reverse comparison:
+  \begin{itemize}
+    \item \emph{Small-angle projection loss:} Projecting a single spherical cap or equatorial band of height $O(s/\sqrt{n})$ onto $\R^n$ preserves pairwise chord distances up to $q = \sqrt{1 - 1/n}$, but retains only a fraction $O(s)$ of the codewords, incurring a factor $s^{-1/n}$ that diverges whenever $s_n$ shrinks exponentially in $n$.
+    \item \emph{Boundary leakage in Euclidean embedding:} Converting a finite $2a$-separated cluster $C \subset \overline{B}_1^n$ into a packing density bound via a naive outer ball $U \subset B_{1+2a}^n$ yields $|U| \le v_n (1 + 2a)^n$, losing a linear $O(s)$ term even at the Minkowski density $D_n = 1/2$ and leaving substantial finite-$n$ slack when $D_n > 1/2$.
+  \end{itemize}
+
+  \item \emph{New analytical ingredients:} We overcome both barriers through three complementary mechanisms:
+  \begin{itemize}
+    \item \emph{Dual-regime latitude-band projection (Theorem~\ref{thm:finite-n}):} Pairing an optimized \emph{periodic} latitude-band sieve (using the exact Wallis-product normalization bound $Z_n > \sqrt{2\pi/n}$ of Lemma~\ref{lem:norm-cap}) with a single equatorial band yields retention probability $p_n(s) = \max\bigl(\frac{1}{4(1 + 4qn/\sqrt{2\pi})},\; \frac{2s}{Z_n\sqrt{n}}(1 - s^2/n)^{(n-2)/2}\bigr)$. This completely eliminates any $1/s$ penalty as $s_n \downarrow 0$ (even doubly exponentially fast) while simultaneously removing the $(\log n)/n$ prefactor penalty at every fixed $s \in (0, 1)$.
+    \item \emph{Flat-torus eviction with exact spherical-cap absorption (Theorem~\ref{thm:finite-n}):} Evicting centers from a \emph{maximum-size} packing on a flat cubic torus $\T_L = (\R/L\Z)^n$ ($L > 2 + 4a$) yields the cluster inequality $m v_n a^n \le \Delta_n^{\mathrm{per}} |U|$ directly in terms of periodic packing density $\Delta_n^{\mathrm{per}} = \Delta_n$. Bounding each outer piece $B(x_i, 2a) \setminus \overline{B}_R^n$ by the exact spherical cap $K(u, t)$ (and its upper half-ball of volume $\frac{1}{2} v_n (1 - t^2)^{n/2}$) eliminates the $2^{1/n}$ shift inside $F$ and strictly sharpens the finite-$n$ comparison across all $n \ge 2$ and $s \in (0, 1)$.
+    \item \emph{Exact-lune geometric tightness and two-end transfer (Theorems~\ref{thm:optimality} and~\ref{thm:two-end}):} An elementary cylindrical-shell lower bound (plus exact dominated-convergence asymptotics in Appendix~\ref{app:lune}) proves that the exact outer lune $E(u, a, R)$ shares the identical exponential rate $(1 - t^2)^{n/2}$ with the half-ball, locking the asymptotic limit of all single-sphere eviction-cap arguments at $F(d, s)$. Combining $F(d, s)$ with a self-contained proof of cap-slicing monotonicity yields exact closed-form two-end transfer formulas unifying the Minkowski vacuity angle $\theta_{\mathrm{vac}}$ and the KL-beating reverse-transfer window $\theta_{\mathrm{crit}}(d_0)$.
+  \end{itemize}
+
+  \item \emph{Quantitative sharpness and remaining gaps:} At $s_n \downarrow 0$, the two-sided comparison is asymptotically exact ($B_n(s_n)/D_n \to 1$ for \emph{every} decay rate of $s_n$). At fixed $s > 0$, Theorem~\ref{thm:optimality} proves that $F(d, s)$ is the exact asymptotic optimum of every single-sphere eviction-cap argument. However, at fixed $s \in (0, 1/\sqrt{2})$ and $d = 1/2$, the reverse threshold $\tau(\theta) = \frac{1}{2}\log_2(1 + \frac{1}{4s^2})$ still exceeds the Chabauty--Shannon--Wyner lower bound $-\log_2\sin\theta$ by $\frac{1}{2}\log_2((1 + 4s^2)(1 - s^2)) \sim \frac{3s^2}{2\ln 2} > 0$, and Theorem~\ref{thm:two-end}(a) proves that $\tau(\theta)$ is unattainable for all $\theta \ge 51.0746^\circ$. Moreover, torus eviction applies to periodic/general packings ($\Delta_n^{\mathrm{per}} = \Delta_n$) rather than directly to lattice packings $\Delta_n^{\mathrm{lat}}$, and the existence and value of $c_+ = c_-$ remain open.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison With Prior Sphere-Packing and Spherical-Code Results}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}%
+>{\raggedright\arraybackslash}p{2.9cm}%
+>{\raggedright\arraybackslash}p{3.9cm}%
+>{\raggedright\arraybackslash}p{4.3cm}%
+>{\raggedright\arraybackslash}p{4.1cm}@{}}
+\toprule
+\textbf{Reference} & \textbf{Setting / Direction} & \textbf{Quantitative Result} & \textbf{Relation / Gap Addressed Here} \\
+\midrule
+Minkowski~\cite{Minkowski1905}, Hlawka~\cite{Hlawka1943} & Lattice packings $\Delta_n^{\mathrm{lat}}$ & $\Delta_n^{\mathrm{lat}} \ge 2\zeta(n) 2^{-n}$ ($c_- \ge -1$) & Supplies $2^n \Delta_n > 2$ needed in Thm.~\ref{thm:optimality}; baseline for Thm.~\ref{thm:two-end}(a) \\
+\addlinespace[2pt]
+Rogers~\cite{Rogers1947}, Ball~\cite{Ball1992}, Venkatesh~\cite{Venkatesh2013} & Lattice packings $\Delta_n^{\mathrm{lat}}$ & $\Omega(n) 2^{-n}$ and $\Omega(n\log\log n) 2^{-n}$ (sparse $n$) & Pre-exponential gains only; $c_- \ge -1$ unchanged \\
+\addlinespace[2pt]
+Campos \emph{et al.}~\cite{CamposJenssenMichelenSahasrabudhe2023}, Klartag~\cite{Klartag2026} & General $\Delta_n$ and lattice $\Delta_n^{\mathrm{lat}}$ & $\Omega(n\log n) 2^{-n}$ (general), $\Omega(n^2) 2^{-n}$ (lattice) & Strongest density lower bounds; still $c_- \ge -1$ \\
+\addlinespace[2pt]
+Chabauty~\cite{Chabauty1953}, Shannon~\cite{Shannon1959}, Wyner~\cite{Wyner1965}, Jenssen \emph{et al.}~\cite{JenssenJoosPerkins2018} & Spherical codes $M(n, \theta)$ & $R_{\mathrm{sph}}^-(\theta) \ge -\log_2\sin\theta$ ($\Omega(n)$ prefactor in~\cite{JenssenJoosPerkins2018}) & Falls short of Thm.~\ref{thm:asymptotic}(c) threshold $\tau(\theta)$ by $\frac{1}{2}\log_2((1+4s^2)(1-s^2))$ \\
+\addlinespace[2pt]
+Kabatiansky--Levenshtein~\cite{KabatianskyLevenshtein1978} & Spherical codes $\to$ packings (forward) & $R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL}}(\theta)$, $R_{\mathrm{KL2}}(\theta)$; $c_+ \le c_{\mathrm{KL}} \approx -0.599056$ & Forward direction only; gives $\theta_{\mathrm{vac}}$ and KL2 target in Thm.~\ref{thm:two-end} \\
+\addlinespace[2pt]
+Cohn--Elkies~\cite{CohnElkies2003}, Cohn--Zhao~\cite{CohnZhao2014} & Euclidean LP; forward lift $\Delta_n \le s^n M(n, \theta)$ & Exact $n \in \{8,24\}$~\cite{Viazovska2017,CohnKumarMillerRadchenkoViazovska2017}; forward lift ($\theta \ge \pi/3$) & Forward direction only; motivates reverse transfer in Thm.~\ref{thm:two-end}(b) \\
+\addlinespace[2pt]
+Manin--Marcolli~\cite{ManinMarcolli2019} & Fixed-$n$, $s \downarrow 0$ limit & Recovers $\Delta_n$ in fixed dimension $n$ as $\theta \downarrow 0$ & Not uniform in $n$; does not compare $D_\pm$ and $B_\pm(s)$ \\
+\addlinespace[2pt]
+\textbf{This paper} & \textbf{Uniform reverse} ($\Delta_n \leftrightarrow M(n+1,\theta)$) & Finite-$n$ Thm.~\ref{thm:finite-n}; $B_n(s_n)/D_n \to 1$ $\forall s_n \downarrow 0$ (Thm.~\ref{thm:asymptotic}); exact-lune limit $F(d,s)$ (Thm.~\ref{thm:optimality}); two-end transfer (Thm.~\ref{thm:two-end}) & First dimension- and angle-uniform reverse comparison; exact single-sphere limit; sharp two-end windows \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Contributions}
+
+The main technical contributions of this paper are organized around four theorems:
+\begin{itemize}
+  \item \emph{Sharpened finite-$n$ two-sided comparison (Theorem~\ref{thm:finite-n}):} Establishes $D_n \le B_n(s)$ for all $n \ge 1, s \in (0, 1)$, and proves a sharpened reverse bound for all $n \ge 2, s \in (0, 1)$ combining the dual-regime retention probability $p_n(s)$, flat-torus eviction with $\Delta_n^{\mathrm{per}} = \Delta_n$, and exact spherical-cap / elementary-cap / half-ball absorption. This removes both the $(\log n)/n$ penalty at fixed $s$ and the $2^{1/n}$ shift inside $F$, while remaining completely uniform as $s \downarrow 0$.
+  \item \emph{Asymptotic equivalence and fixed-angle criteria (Theorem~\ref{thm:asymptotic}):} Proves $D_\pm \le B_\pm(s) \le F(D_\pm, s)$ for each sign separately, establishes exact equivalence $B_n(s_n)/D_n \to 1$ for \emph{every} sequence $s_n \downarrow 0$, proves that existence of the packing exponent $c_+ = c_-$ is equivalent to convergence of $B_n(s_n)$ along even one shrinking sequence, and characterizes $D_\pm > d$ via fixed-angle spherical-code thresholds.
+  \item \emph{Single-sphere eviction-cap optimality (Theorem~\ref{thm:optimality}):} Proves that optimizing the absorption weight $\alpha \in (0, 1)$, the exact spherical cap $\kappa_n(t)$, or the exact outer lune $\lambda_n(a, R)$ leaves the exponential decay rate $(1 - t^2)^{n/2}$ and the asymptotic function $F(d, s)$ strictly invariant whenever $\liminf_{n\to\infty} (2d_n)^n > 1$ (automatic for $d_n = D_n$).
+  \item \emph{Two-end quantitative transfer and periodic vs.\ lattice scope (Theorem~\ref{thm:two-end}):} Proves via a self-contained cap-slicing lemma (Lemma~\ref{lem:slice-mono}) that the Minkowski-beating threshold $\tau(\theta)$ is unconditionally vacuous for all $\theta \in [51.0746^\circ, 90^\circ)$ (including the kissing angle $\theta = 60^\circ$), and proves that any Euclidean upper bound $D_+ \le d_0 < d_{\mathrm{KL}}$ transfers in closed form to beat the Kabatiansky--Levenshtein spherical-code bound on $(0, \theta_{\mathrm{crit}}(d_0))$ with $s_{\mathrm{crit}}(d_0) = (\sqrt{d_{\mathrm{KL}}^2 - 1/4} - \sqrt{d_0^2 - 1/4})/(2d_0)$. We also clarify why torus eviction yields $\Delta_n^{\mathrm{per}} = \Delta_n$ but not directly $\Delta_n^{\mathrm{lat}}$.
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes notation, proves $\Delta_n^{\mathrm{per}} = \Delta_n$ (Proposition~\ref{prop:per-eq}), and states the normalization and cap-volume bounds (Lemma~\ref{lem:norm-cap}). Section~\ref{sec:finite-n} states and proves the sharpened finite-$n$ comparison (Theorem~\ref{thm:finite-n}). Section~\ref{sec:asymp} establishes the asymptotic comparison, uniform small-angle equivalence, fixed-angle thresholds (Theorem~\ref{thm:asymptotic}), and exact-lune optimality of $F(d, s)$ (Theorem~\ref{thm:optimality}). Section~\ref{sec:two-end} proves the cap-slicing monotonicity lemma (Lemma~\ref{lem:slice-mono}), the two-end transfer theorem (Theorem~\ref{thm:two-end}), and discusses periodic versus lattice scope. Section~\ref{sec:numerics} presents outward-rounded numerical tables certifying finite-$n$ sharpenings and crossover angles, and Section~\ref{sec:conclusion} concludes with open problems. Routine proofs of Lemma~\ref{lem:norm-cap} and exact-lune polynomial asymptotics are relegated to Appendices~\ref{app:norm-cap} and~\ref{app:lune}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Throughout, $|\cdot|$ denotes the Euclidean norm on $\R^n$ (or $\R^{n+1}$), $x \cdot y$ denotes the standard inner product, and $|A| = \vol_n(A)$ denotes the $n$-dimensional Lebesgue measure of a measurable set $A \subset \R^n$. For $x \in \R^n$ and $r > 0$, let $B(x, r) := \{y \in \R^n : |y - x| < r\}$ and $\overline{B}(x, r) := \{y \in \R^n : |y - x| \le r\}$ denote the open and closed Euclidean balls, abbreviated $B_r^n := B(0, r)$ and $\overline{B}_r^n := \overline{B}(0, r)$, with unit-ball volume
+\begin{equation}\label{eq:vn-def}
+v_n := |B_1^n| = \frac{\pi^{n/2}}{\Gamma(n/2 + 1)}.
+\end{equation}
+Let $S^n := \{p \in \R^{n+1} : |p| = 1\}$ be the unit $n$-sphere endowed with its unique rotation-invariant Borel probability measure $\sigma_n$. Under $p = (x, h) \sim \sigma_n$ with $x \in \R^n$ and $h \in [-1, 1]$, the last coordinate $h$ has probability density $(1 - h^2)^{(n-2)/2}/Z_n$ on $[-1, 1]$, where
+\begin{equation}\label{eq:Zn-def}
+Z_n := \int_{-1}^{1} (1 - h^2)^{(n-2)/2}\,dh = \frac{\sqrt{\pi}\,\Gamma(n/2)}{\Gamma((n+1)/2)} \qquad (n \ge 1).
+\end{equation}
+
+\subsection{Euclidean Sphere Packings: General, Periodic, and Lattice}
+
+A \emph{sphere packing} $\mathcal{P}$ in $\R^n$ of radius $r > 0$ is a union $\mathcal{P} = \bigcup_{c \in C} B(c, r)$ of pairwise disjoint open balls whose centers $C \subset \R^n$ satisfy $|c - c'| \ge 2r$ for all distinct $c, c' \in C$. Its upper density is
+\begin{equation}\label{eq:upper-density}
+\overline{\delta}(\mathcal{P}) := \limsup_{L \to \infty} \frac{|\mathcal{P} \cap B_L^n|}{|B_L^n|}.
+\end{equation}
+A packing is \emph{lattice} if $C$ is a full-rank discrete subgroup $\Lambda \subset \R^n$, and \emph{periodic} if $C = \bigcup_{j=1}^N (y_j + \Lambda)$ is a finite union of translates of a full-rank lattice $\Lambda \subset \R^n$ (for example, an $L\Z^n$-periodic packing with $\Lambda = L\Z^n$). Let $\Delta_n$, $\Delta_n^{\mathrm{per}}$, and $\Delta_n^{\mathrm{lat}}$ denote the suprema of $\overline{\delta}(\mathcal{P})$ over all general, periodic, and lattice packings in $\R^n$, respectively, and write $D_n := \Delta_n^{1/n}$, $D_n^{\mathrm{per}} := (\Delta_n^{\mathrm{per}})^{1/n}$, and $D_n^{\mathrm{lat}} := (\Delta_n^{\mathrm{lat}})^{1/n}$. Clearly $\Delta_n^{\mathrm{lat}} \le \Delta_n^{\mathrm{per}} \le \Delta_n$. The following standard proposition verifies $\Delta_n^{\mathrm{per}} = \Delta_n$ directly by cube-averaging periodization.
+
+\begin{proposition}\label{prop:per-eq}
+For every $n \ge 1$, $\Delta_n^{\mathrm{per}} = \Delta_n$, and hence $D_n^{\mathrm{per}} = D_n$.
+\end{proposition}
+
+\begin{IEEEproof}
+Clearly $\Delta_n^{\mathrm{per}} \le \Delta_n$. Conversely, let $\mathcal{P} = \bigcup_{c \in C} B(c, 1)$ be any unit-radius packing with upper density $\delta = \overline{\delta}(\mathcal{P}) > 0$, and fix any side length $L > 2$. For any $r > 0$, every ball $B(c, 1)$ intersecting $B_r^n$ has $|c| < r + 1$, so $|C \cap B_{r+1}^n| \ge \frac{|\mathcal{P} \cap B_r^n|}{v_n}$. Let $Q_L := [1, L - 1]^n$ (of volume $(L - 2)^n$) and set $R_r := r + 1 + \sqrt{n} L$. For every $c \in C \cap B_{r+1}^n$ and every $y \in c - Q_L$, we have $|y| \le |c| + \sqrt{n}L < R_r$, so $c - Q_L \subset B_{R_r}^n$. Averaging over $y \sim \Unif(B_{R_r}^n)$ gives
+\[
+\E\bigl[|C \cap (y + Q_L)|\bigr]
+\ge \sum_{c \in C \cap B_{r+1}^n} \frac{|c - Q_L|}{|B_{R_r}^n|}
+\ge \frac{|\mathcal{P} \cap B_r^n|}{|B_r^n|} \cdot \frac{(L - 2)^n}{v_n} \cdot \left(\frac{r}{R_r}\right)^n.
+\]
+Choose $y \in B_{R_r}^n$ achieving at least this expectation, and let $C_0 := C \cap (y + Q_L)$. Because every $c \in C_0$ lies at distance at least $1$ from the boundary of $y + [0, L]^n$, the $L\Z^n$-periodic set $\widetilde{C} := C_0 + L\Z^n$ has minimum pairwise distance at least $2$, yielding an $L\Z^n$-periodic unit-radius packing of exact density $|C_0| v_n / L^n$. Taking $\limsup_{r \to \infty}$ along radii realizing $\delta$ gives $\Delta_n^{\mathrm{per}} \ge \delta (1 - 2/L)^n$. Letting $L \to \infty$ and taking the supremum over $\mathcal{P}$ yields $\Delta_n^{\mathrm{per}} \ge \Delta_n$.
+\end{IEEEproof}
+
+\subsection{Spherical Codes, Comparison Functional, and Spherical Caps}
+
+For $n \ge 1$ and $\theta \in (0, \pi)$, let $s := \sin(\theta/2) \in (0, 1)$. A \emph{spherical code} on $S^n \subset \R^{n+1}$ of minimum angular separation $\theta$ is a finite subset $\mathcal{C} \subset S^n$ such that $|p - p'| \ge 2s$ (equivalently $p \cdot p' \le \cos\theta$) for all distinct $p, p' \in \mathcal{C}$. Its maximum cardinality is denoted $M(n+1, \theta)$, and $B_n(s) = s M(n+1, \theta)^{1/n}$. Since open balls of radius $s$ around points of $\mathcal{C}$ are pairwise disjoint and contained in $B_{1+s}^{n+1}$, volume comparison gives the elementary bound
+\begin{equation}\label{eq:M-trivial-ub}
+1 \le M(n+1, \theta) \le \left(\frac{1 + s}{s}\right)^{n+1},
+\qquad \text{so} \qquad
+s \le B_n(s) \le (1 + s)\left(\frac{1 + s}{s}\right)^{1/n}.
+\end{equation}
+In particular, for every fixed $\theta \in (0, \pi)$, $\frac{1}{n}\log_2 M(n+1, \theta)$ is bounded as $n \to \infty$, so replacing $n+1$ by $n$ in the denominator of~\eqref{eq:sph-rates} changes neither the $\limsup$ nor the $\liminf$:
+\begin{equation}\label{eq:rate-B-identity}
+R_{\mathrm{sph}}^+(\theta) = \log_2\!\left(\frac{B_+(s)}{s}\right),
+\qquad
+R_{\mathrm{sph}}^-(\theta) = \log_2\!\left(\frac{B_-(s)}{s}\right).
+\end{equation}
+
+Define the asymptotic reverse comparison function $F : [1/2, \infty) \times (0, \infty) \to (0, \infty)$ by
+\begin{equation}\label{eq:F-def}
+F(d, s) := d \sqrt{1 + 4s^2 + 4s\sqrt{1 - (2d)^{-2}}}.
+\end{equation}
+Note that $F$ is continuous on $[1/2, \infty) \times (0, \infty)$, strictly increasing in $d$ for every fixed $s > 0$, strictly increasing in $s$ for every fixed $d \ge 1/2$, satisfies $\lim_{s \downarrow 0} F(d, s) = d$ uniformly on compact subsets of $[1/2, \infty)$, and specializes at the Minkowski boundary $d = 1/2$ to $F(1/2, s) = \frac{1}{2}\sqrt{1 + 4s^2}$.
+
+Finally, for $n \ge 2$, a unit vector $u \in S^{n-1}$, and $t \in [0, 1)$, let
+\begin{equation}\label{eq:cap-def}
+K(u, t) := \{z \in B_1^n : u \cdot z > t\},
+\qquad
+\kappa_n(t) := \frac{|K(u, t)|}{v_n} = \frac{v_{n-1}}{v_n} \int_t^1 (1 - y^2)^{(n-1)/2}\,dy
+\end{equation}
+be the Euclidean ball cap of height $1 - t$ and its normalized volume fraction (equivalently $\kappa_n(t) = \frac{1}{2} I_{1-t^2}\bigl(\frac{n+1}{2}, \frac{1}{2}\bigr)$ in terms of the regularized incomplete beta function). Define also the elementary closed-form upper bound $\tilde{\kappa}_n : [0, 1) \to (0, 1/2]$ by $\tilde{\kappa}_n(0) := 1/2$ and
+\begin{equation}\label{eq:cap-elem-def}
+\tilde{\kappa}_n(t) := \min\!\left(\frac{1}{2},\; \frac{v_{n-1}}{v_n}\frac{\sqrt{1 - t^2}}{(n + 1) t}\right) (1 - t^2)^{n/2} \qquad (t \in (0, 1)).
+\end{equation}
+The following lemma collects the sharp normalization and cap-volume inequalities needed throughout; its concise self-contained proof (using the Wallis-type identity $Z_n Z_{n+1} = 2\pi/n$, matching classical Gamma-ratio inequalities of Wendel~\cite{Wendel1948} and Gautschi~\cite{Gautschi1959}) is placed in Appendix~\ref{app:norm-cap}.
+
+\begin{lemma}\label{lem:norm-cap}
+For every integer $n \ge 2$:
+\begin{enumerate}
+  \item[(a)] The surface-measure normalization constant $Z_n$ satisfies the strict two-sided bound
+  \begin{equation}\label{eq:Zn-bounds}
+  \sqrt{\frac{2\pi}{n}} < Z_n < \sqrt{\frac{2\pi}{n - 1}},
+  \qquad \text{and} \qquad
+  \frac{v_{n-1}}{v_n} = \frac{n Z_n}{2\pi}.
+  \end{equation}
+  \item[(b)] For every $t \in [0, 1)$, the normalized cap volume satisfies
+  \begin{equation}\label{eq:cap-chain}
+  \kappa_n(t) \le \tilde{\kappa}_n(t) \le \frac{1}{2}(1 - t^2)^{n/2},
+  \end{equation}
+  with equality at $t = 0$ and strict inequality in $\kappa_n(t) < \frac{1}{2}(1 - t^2)^{n/2}$ for all $t \in (0, 1)$.
+\end{enumerate}
+\end{lemma}
+
+\section{Forward Lift and Sharpened Finite-Dimension Reverse Comparison}\label{sec:finite-n}
+
+Before stating Theorem~\ref{thm:finite-n}, we outline the three-stage geometric roadmap of the reverse comparison. Given an optimal spherical code $\mathcal{C} \subset S^n$ of size $M(n+1, \theta)$ with chord separation $2s$, we first extract a well-separated subset whose orthogonal projection onto $\R^n$ lies in $\overline{B}_1^n$ with pairwise separation at least $2a := 2qs$ ($q = \sqrt{1 - 1/n}$). To avoid both the $1/s$ blowup of a single equatorial slice at tiny angles and the $(\log n)/n$ prefactor of periodic bands at moderate angles, we take the better of two projections: (i) randomly rotated \emph{periodic} latitude bands above height $h_0 = \sqrt{2\pi}/(4\sqrt{n})$ whose gap-to-width ratio is $O(n)$ uniformly in $s$, and (ii) a single equatorial band $|h| \le s/\sqrt{n}$ of retention probability $\Omega(s)$. Second, we embed this $m$-point cluster into a large flat cubic torus $\T_L = (\R/L\Z)^n$ ($L > 2 + 4a$) carrying a \emph{maximum-size} radius-$a$ packing; replacing evicted centers inside any translate of the cluster's $2a$-neighborhood $U$ cannot increase the packing size, so averaging over translations yields $m v_n a^n \le \Delta_n^{\mathrm{per}} |U|$. Third, splitting $U$ into an inner ball $\overline{B}_R^n$ ($R = \sqrt{1 + 4a^2 + 4at}$) and $m$ outer caps $B(x_i, 2a) \setminus \overline{B}_R^n$ of normalized volume at most $\kappa_n(t) \le \tilde{\kappa}_n(t) \le \frac{1}{2}(1 - t^2)^{n/2}$ lets the outer contribution be absorbed directly into the left-hand side without introducing a $2^{1/n}$ shift inside $F$.
+
+\begin{theorem}\label{thm:finite-n}
+For every integer $n \ge 1$ and every $s = \sin(\theta/2) \in (0, 1)$,
+\begin{equation}\label{eq:forward-lift}
+D_n \le B_n(s).
+\end{equation}
+Moreover, for every integer $n \ge 2$ and every $s = \sin(\theta/2) \in (0, 1)$, set $q := \sqrt{1 - 1/n}$, $a := qs$, and define the dual-regime retention probability
+\begin{equation}\label{eq:pns-def}
+p_n(s) := \max\!\left(\frac{1}{4\bigl(1 + \frac{4qn}{\sqrt{2\pi}}\bigr)},\; \frac{2s}{Z_n\sqrt{n}}\left(1 - \frac{s^2}{n}\right)^{(n-2)/2}\right).
+\end{equation}
+Then $D_n = D_n^{\mathrm{per}} \ge 1/2$, and
+\begin{equation}\label{eq:reverse-chain}
+B_n(s)
+\le \frac{p_n(s)^{-1/n}}{q}
+\inf_{\substack{t \in [0, 1) \\ 2^n \Delta_n^{\mathrm{per}} \kappa_n(t) < 1}}
+\frac{D_n^{\mathrm{per}} \sqrt{1 + 4a^2 + 4at}}{\bigl(1 - 2^n \Delta_n^{\mathrm{per}} \kappa_n(t)\bigr)^{1/n}}
+\le \frac{p_n(s)^{-1/n}}{q}\, 2^{1/n} F(D_n^{\mathrm{per}}, qs).
+\end{equation}
+The exact same chain holds with $\tilde{\kappa}_n(t)$ in place of $\kappa_n(t)$, and every upper bound in~\eqref{eq:reverse-chain} is strictly smaller than the basic periodic-band full-ball bound $[4(1 + 4n)]^{1/n} q^{-1} F(2^{1/n} D_n, s)$. Furthermore, $p_n(s)^{-1/n} \le [4(1 + 4n/\sqrt{2\pi})]^{1/n}$ uniformly over all $s \in (0, 1)$, while for every fixed $s \in (0, 1)$,
+\begin{equation}\label{eq:pns-fixed-s}
+p_n(s)^{-1/n} \le \left[\sqrt{\frac{\pi}{2}}\,\frac{e^{s^2/2}}{s \sqrt{1 - 1/n}}\right]^{1/n} = 1 + O_s\!\left(\frac{1}{n}\right).
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Step 1 (Forward lift~\eqref{eq:forward-lift}):} Let $n \ge 1$, $s \in (0, 1)$, and let $\mathcal{P} = \bigcup_{c \in C} B(c, s)$ be any radius-$s$ packing in $\R^n$ with upper density $\delta = \overline{\delta}(\mathcal{P})$. For any radius $L > 0$, every ball $B(c, s)$ intersecting $B_L^n$ satisfies $|c| < L + s$, whence $|C \cap B_{L+s}^n| \ge \frac{|\mathcal{P} \cap B_L^n|}{v_n s^n}$. For every $c \in C \cap B_{L+s}^n$, the unit ball $B(c, 1)$ is contained in $B_{L+s+1}^n$. Taking $y \sim \Unif(B_{L+s+1}^n)$ gives
+\[
+\E\bigl[|C \cap B(y, 1)|\bigr]
+= \sum_{c \in C} \frac{|B(c, 1) \cap B_{L+s+1}^n|}{|B_{L+s+1}^n|}
+\ge \frac{|C \cap B_{L+s}^n|}{(L + s + 1)^n}
+\ge \frac{|\mathcal{P} \cap B_L^n|}{|B_L^n|} \cdot s^{-n} \left(\frac{L}{L + s + 1}\right)^n.
+\]
+Hence there exists $y \in B_{L+s+1}^n$ whose translated subset $\{x_i\} = (C - y) \cap B_1^n$ has cardinality at least the right-hand side and satisfies $|x_i| < 1$ and $|x_i - x_j| \ge 2s$ ($i \neq j$). Lifting each $x_i$ to $\hat{x}_i := (x_i, \sqrt{1 - |x_i|^2}) \in S^n$ cannot decrease Euclidean distances:
+\[
+|\hat{x}_i - \hat{x}_j|^2 = |x_i - x_j|^2 + \bigl(\sqrt{1 - |x_i|^2} - \sqrt{1 - |x_j|^2}\bigr)^2 \ge |x_i - x_j|^2 \ge 4s^2.
+\]
+Thus $M(n+1, \theta) \ge \frac{|\mathcal{P} \cap B_L^n|}{|B_L^n|} s^{-n} (L/(L + s + 1))^n$. Taking $\limsup_{L \to \infty}$ yields $s^n M(n+1, \theta) \ge \delta$, and taking the supremum over $\mathcal{P}$ yields $\Delta_n \le s^n M(n+1, \theta)$, i.e., $D_n \le B_n(s)$. (This reproduces~\cite[Sec.~2]{CohnZhao2014} directly from upper density.)
+
+\emph{Step 2 (Dual-regime latitude-band projection):} Fix $n \ge 2$ and $s \in (0, 1)$, and let $\mathcal{C} \subset S^n$ be an optimal spherical code of size $M := M(n+1, \theta)$ with $|p - p'| \ge 2s$ for distinct $p, p' \in \mathcal{C}$. Draw a uniformly random orthogonal transformation $Q \sim \mathrm{Haar}(O(n+1))$, and write each rotated codeword as $Qp = (x(p), h(p)) \in \R^n \times [-1, 1]$. For each $p \in \mathcal{C}$, $h(p)$ has density $(1 - h^2)^{(n-2)/2}/Z_n$ on $[-1, 1]$, which is symmetric and nonincreasing in $|h|$ because $(n-2)/2 \ge 0$. We construct a subset $C \subset \overline{B}_1^n$ of pairwise distance at least $2a = 2qs$ via two candidate sieves and retain whichever gives the larger count.
+
+\emph{Sieve A (Optimized periodic latitude bands):} Set $c_0 := \sqrt{2\pi}/4$ and $h_0 := c_0/\sqrt{n}$. Since $n \ge 2$, $h_0 \le \sqrt{\pi}/4 < 0.45 < 1$. Because $(1 - h^2)^{(n-2)/2} \le 1$ and $Z_n > \sqrt{2\pi/n}$ by Lemma~\ref{lem:norm-cap}(a),
+\begin{equation}\label{eq:tail-prob}
+\Prob\bigl(h(p) \ge h_0\bigr)
+= \frac{1}{2} - \frac{1}{Z_n}\int_0^{h_0} (1 - h^2)^{(n-2)/2}\,dh
+\ge \frac{1}{2} - \frac{h_0}{Z_n}
+> \frac{1}{2} - \frac{c_0}{\sqrt{2\pi}} = \frac{1}{4}.
+\end{equation}
+Define width $w := 2s/\sqrt{n}$, gap $g := 2qs\sqrt{n}/c_0 = 2a/h_0$, and period $P := w + g = \frac{2s}{\sqrt{n}}(1 + qn/c_0)$. Draw a phase $\phi \sim \Unif([0, P))$ independently of $Q$, and form the $P$-periodic union of disjoint half-open intervals $I_\phi := \bigcup_{k \in \Z} [\phi + kP, \phi + kP + w)$. For every fixed $h \in \R$, $h \in I_\phi$ if and only if $(h - \phi) \bmod P \in [0, w)$, which holds with exact probability $w/P = (1 + qn/c_0)^{-1}$ regardless of whether $P > 1$. Combining independence of $\phi$ and $Q$ with~\eqref{eq:tail-prob} gives
+\[
+\E_{Q,\phi}\bigl[\bigl|\{p \in \mathcal{C} : h(p) \in [h_0, 1] \cap I_\phi\}\bigr|\bigr]
+\ge \frac{M}{4\bigl(1 + \frac{4qn}{\sqrt{2\pi}}\bigr)}.
+\]
+Choosing $(Q, \phi)$ achieving at least this expectation yields a retained subset $\mathcal{C}_A \subset \mathcal{C}$ whose orthogonal projections $x(p) \in \overline{B}_1^n$ satisfy $|x(p_1) - x(p_2)| \ge 2a$ for all distinct $p_1, p_2 \in \mathcal{C}_A$:
+\begin{itemize}
+  \item If $h_1 = h(p_1)$ and $h_2 = h(p_2)$ lie in the \emph{same} component interval of $I_\phi$, then $|h_1 - h_2| < w = 2s/\sqrt{n}$, so
+  \[
+  |x(p_1) - x(p_2)|^2 = |Qp_1 - Qp_2|^2 - (h_1 - h_2)^2 > 4s^2 - \frac{4s^2}{n} = 4q^2 s^2 = 4a^2.
+  \]
+  \item If $h_1, h_2 \in [h_0, 1]$ lie in \emph{distinct} intervals of $I_\phi$, say $h_0 \le h_1 < h_2 \le 1$, then $h_2 - h_1 > g = 2a/h_0$. The function $\rho(h) := \sqrt{1 - h^2}$ is continuous on $[h_1, h_2]$ and differentiable on $(h_1, h_2)$ (including when $h_2 = 1$) with $|\rho'(\xi)| = \xi/\sqrt{1 - \xi^2} > \xi > h_0$ for all $\xi \in (h_1, h_2)$. By the Mean Value Theorem,
+  \[
+  |x(p_1) - x(p_2)| \ge \bigl||x(p_1)| - |x(p_2)|\bigr| = \rho(h_1) - \rho(h_2) > h_0(h_2 - h_1) > h_0 \cdot \frac{2a}{h_0} = 2a.
+  \]
+\end{itemize}
+
+\emph{Sieve B (Single equatorial band):} Alternatively, retain all $p \in \mathcal{C}$ with $|h(p)| \le s/\sqrt{n}$ (note $s/\sqrt{n} < 1/\sqrt{2} < 1$ for all $n \ge 2$ and $s \in (0, 1)$). Any two retained codewords satisfy $|h_1 - h_2| \le 2s/\sqrt{n}$, so their projections satisfy $|x(p_1) - x(p_2)|^2 \ge 4s^2(1 - 1/n) = 4a^2$. Because $(1 - h^2)^{(n-2)/2}$ is nonincreasing on $[0, s/\sqrt{n}]$,
+\[
+\Prob\bigl(|h(p)| \le s/\sqrt{n}\bigr)
+= \frac{2}{Z_n}\int_0^{s/\sqrt{n}} (1 - h^2)^{(n-2)/2}\,dh
+\ge \frac{2s}{Z_n\sqrt{n}}\left(1 - \frac{s^2}{n}\right)^{(n-2)/2}.
+\]
+Choosing $Q$ achieving at least the expectation yields a subset $\mathcal{C}_B$ of size at least this probability times $M$.
+
+Taking the larger of Sieve~A and Sieve~B produces $m$ centers $C = \{x_1, \dots, x_m\} \subset \overline{B}_1^n$ with $|x_i - x_j| \ge 2a$ ($i \neq j$) and
+\begin{equation}\label{eq:m-lower}
+m \ge p_n(s) M(n+1, \theta).
+\end{equation}
+
+\emph{Step 3 (Flat-torus eviction):} Let $U := \bigcup_{i=1}^m B(x_i, 2a) \subset B_{1+2a}^n$, and choose any torus side length $L > 2 + 4a$. Let $\pi : \R^n \to \T_L := (\R/L\Z)^n$ be the canonical quotient map with flat metric $d_{\T_L}(\pi(u), \pi(v)) = \min_{k \in \Z^n} |u - v + Lk|$. Because every $u_1, u_2 \in U$ satisfies $|u_1 - u_2| < 2 + 4a < L$, any $k \in \Z^n \setminus \{0\}$ gives $|u_1 - u_2 + Lk| \ge L|k| - |u_1 - u_2| > 0$; hence $\pi$ is injective (and therefore measure-preserving) on every translate $y + U$, so $\vol_{\T_L}(\pi(y + U)) = |U|$. Likewise, since $L > 2a$, open balls of radius $a$ in $\T_L$ embed isometrically and are pairwise disjoint if and only if their centers have torus distance at least $2a$.
+
+Any $2a$-separated subset $P \subset \T_L$ satisfies $|P| v_n a^n \le L^n$, so the integer cardinalities of such packings are bounded above and attain a maximum $N_{\max} \ge 1$ at some \emph{maximum-size} packing $P_{\mathrm{old}} \subset \T_L$. Its $L\Z^n$-periodic lift $\widetilde{P} = \pi^{-1}(P_{\mathrm{old}})$ has pairwise distances at least $\min(L, 2a) = 2a$, giving an $L\Z^n$-periodic radius-$a$ packing in $\R^n$ of exact density $N_{\max} v_n a^n / L^n$; thus
+\begin{equation}\label{eq:torus-density}
+\frac{N_{\max} v_n a^n}{L^n} \le \Delta_n^{\mathrm{per}} = \Delta_n.
+\end{equation}
+Moreover, maximality of $P_{\mathrm{old}}$ implies $\T_L = \bigcup_{p \in P_{\mathrm{old}}} B_{\T_L}(p, 2a)$ (otherwise an uncovered point could be added), so $L^n \le N_{\max} v_n (2a)^n$, yielding $\Delta_n^{\mathrm{per}} \ge 2^{-n}$ and $D_n^{\mathrm{per}} \ge 1/2$.
+
+Now let $y \in \R^n$ be arbitrary and form $P_y := \bigl(P_{\mathrm{old}} \setminus \pi(y + U)\bigr) \cup \pi(y + C)$. We verify that $P_y$ is a valid $2a$-separated packing in $\T_L$:
+\begin{itemize}
+  \item Within $\pi(y + C)$: for $i \neq j$ and $k = 0$, $|x_i - x_j| \ge 2a$; for $k \in \Z^n \setminus \{0\}$, $|x_i - x_j + Lk| \ge L - 2 > 4a > 2a$. Thus $d_{\T_L}(\pi(y + x_i), \pi(y + x_j)) \ge 2a$ (in particular $|\pi(y + C)| = m$).
+  \item Between $p \in P_{\mathrm{old}} \setminus \pi(y + U)$ and $\pi(y + x_i)$: if $d_{\T_L}(p, \pi(y + x_i)) < 2a$, then some lift $w \in \pi^{-1}(p)$ would satisfy $|w - (y + x_i)| < 2a$, forcing $w \in y + B(x_i, 2a) \subset y + U$ and hence $p = \pi(w) \in \pi(y + U)$, a contradiction.
+\end{itemize}
+Because $P_{\mathrm{old}}$ has maximum cardinality $N_{\max}$, we must have $|P_y| \le N_{\max}$, which forces $|P_{\mathrm{old}} \cap \pi(y + U)| \ge m$ for every $y \in \R^n$. Averaging over $y \in [0, L)^n$ via Tonelli's theorem and $\vol_{\T_L}(\pi(U)) = |U|$ yields
+\[
+m
+\le \frac{1}{L^n} \int_{[0, L)^n} \sum_{p \in P_{\mathrm{old}}} \1_{p \in \pi(y + U)}\,dy
+= \frac{1}{L^n} \sum_{p \in P_{\mathrm{old}}} \vol_{\T_L}\bigl(p - \pi(U)\bigr)
+= \frac{N_{\max} |U|}{L^n}.
+\]
+Multiplying by $v_n a^n$ and substituting~\eqref{eq:torus-density} gives the fundamental cluster-eviction inequality
+\begin{equation}\label{eq:eviction-core}
+m v_n a^n \le \Delta_n^{\mathrm{per}} |U|.
+\end{equation}
+
+\emph{Step 4 (Exact spherical-cap and half-ball outer-volume absorption):} Fix any $t \in [0, 1)$ and set $R := \sqrt{1 + 4a^2 + 4at}$. Decompose $U = (U \cap \overline{B}_R^n) \cup \bigcup_{i=1}^m (B(x_i, 2a) \setminus \overline{B}_R^n)$. For any center $x_i \in \overline{B}_1^n$, parameterize $B(x_i, 2a) = \{x_i + 2az : z \in B_1^n\}$. If $|x_i + 2az| > R$, then expanding squares and using $|x_i| \le 1$, $|z| < 1$ yields
+\[
+1 + 4a^2 + 4at = R^2 < |x_i|^2 + 4a(x_i \cdot z) + 4a^2 |z|^2 < 1 + 4a(x_i \cdot z) + 4a^2,
+\]
+so $x_i \cdot z > t \ge 0$. In particular, $x_i = 0$ is impossible (so $B(0, 2a) \setminus \overline{B}_R^n = \emptyset$). For $x_i \neq 0$, let $u_i := x_i/|x_i| \in S^{n-1}$; since $|x_i| \in (0, 1]$ and $x_i \cdot z > t \ge 0$, we obtain $u_i \cdot z = (x_i \cdot z)/|x_i| \ge x_i \cdot z > t$, so $z \in K(u_i, t)$. Scaling by $2a$ gives $|B(x_i, 2a) \setminus \overline{B}_R^n| \le (2a)^n |K(u_i, t)| = (2a)^n v_n \kappa_n(t)$ for every $i = 1, \dots, m$, and hence
+\begin{equation}\label{eq:U-cap-bound}
+|U| \le v_n R^n + m (2a)^n v_n \kappa_n(t).
+\end{equation}
+Substituting~\eqref{eq:U-cap-bound} into~\eqref{eq:eviction-core}, dividing by $v_n$, and rearranging yields
+\[
+\bigl(1 - 2^n \Delta_n^{\mathrm{per}} \kappa_n(t)\bigr)\, m a^n \le \Delta_n^{\mathrm{per}} (1 + 4a^2 + 4at)^{n/2}.
+\]
+Whenever $2^n \Delta_n^{\mathrm{per}} \kappa_n(t) < 1$, dividing by $1 - 2^n \Delta_n^{\mathrm{per}} \kappa_n(t)$, taking $n$-th roots, and substituting $m^{1/n} a = q s m^{1/n} \ge q p_n(s)^{1/n} B_n(s)$ from~\eqref{eq:m-lower} establishes the first inequality in~\eqref{eq:reverse-chain}. Since $\kappa_n(t) \le \tilde{\kappa}_n(t) \le \frac{1}{2}(1 - t^2)^{n/2}$ by Lemma~\ref{lem:norm-cap}(b), the same inequality holds with $\tilde{\kappa}_n(t)$ in place of $\kappa_n(t)$.
+
+To obtain the right-hand closed form in~\eqref{eq:reverse-chain}, evaluate the infimum at $t_0 := \sqrt{1 - (2 D_n^{\mathrm{per}})^{-2}} \in [0, 1)$ (well-defined since $D_n^{\mathrm{per}} \ge 1/2$, with $t_0 = 0$ if $D_n^{\mathrm{per}} = 1/2$). By Lemma~\ref{lem:norm-cap}(b),
+\[
+2^n \Delta_n^{\mathrm{per}} \kappa_n(t_0) \le 2^n \Delta_n^{\mathrm{per}} \tilde{\kappa}_n(t_0) \le \frac{1}{2}(2 D_n^{\mathrm{per}})^n (1 - t_0^2)^{n/2} = \frac{1}{2} < 1,
+\]
+giving
+\[
+\frac{D_n^{\mathrm{per}} \sqrt{1 + 4a^2 + 4a t_0}}{\bigl(1 - 2^n \Delta_n^{\mathrm{per}} \kappa_n(t_0)\bigr)^{1/n}}
+\le 2^{1/n} D_n^{\mathrm{per}} \sqrt{1 + 4a^2 + 4a\sqrt{1 - (2 D_n^{\mathrm{per}})^{-2}}}
+= 2^{1/n} F(D_n^{\mathrm{per}}, qs).
+\]
+
+\emph{Step 5 (Strict sharpening and prefactor asymptotics):} Since $0 < q < 1$ and $\sqrt{2\pi} > 2.5 > 1$, we have $p_n(s)^{-1} \le 4(1 + 4qn/\sqrt{2\pi}) < 4(1 + 4n)$. Because $F(d, s)$ is strictly increasing in $s > 0$ and $qs < s$, we have $2^{1/n} F(D_n, qs) < 2^{1/n} F(D_n, s)$. Comparing $2^{1/n} F(D_n, s)$ with $F(2^{1/n} D_n, s)$, both share the prefactor $2^{1/n} D_n$, while $1 - (2 \cdot 2^{1/n} D_n)^{-2} > 1 - (2 D_n)^{-2} \ge 0$, so $2^{1/n} F(D_n, qs) < F(2^{1/n} D_n, s)$ strictly for every $n \ge 2$ and $s \in (0, 1)$.
+
+Finally, the uniform bound $p_n(s)^{-1/n} \le [4(1 + 4n/\sqrt{2\pi})]^{1/n}$ is immediate from the first argument of~\eqref{eq:pns-def} and $q < 1$. For fixed $s \in (0, 1)$, setting $x := s^2/n \in (0, 1/2)$ and using $-\ln(1 - x) = \sum_{k=1}^\infty \frac{x^k}{k} \le \frac{x}{1 - x}$ gives
+\[
+\left(1 - \frac{s^2}{n}\right)^{-(n-2)/2}
+\le \exp\!\left(\frac{n - 2}{2}\cdot\frac{s^2/n}{1 - s^2/n}\right)
+= \exp\!\left(\frac{s^2(n - 2)}{2(n - s^2)}\right)
+\le e^{s^2/2},
+\]
+because $n - 2 < n - s^2$ for all $s \in (0, 1)$. Substituting this together with $Z_n \sqrt{n} < \sqrt{2\pi}/\sqrt{1 - 1/n}$ (Lemma~\ref{lem:norm-cap}(a)) into the second argument of~\eqref{eq:pns-def} gives
+\[
+p_n(s)^{-1} \le \frac{Z_n\sqrt{n}}{2s}\left(1 - \frac{s^2}{n}\right)^{-(n-2)/2}
+\le \sqrt{\frac{\pi}{2}}\,\frac{e^{s^2/2}}{s\sqrt{1 - 1/n}},
+\]
+taking $n$-th roots yields~\eqref{eq:pns-fixed-s}.
+\end{IEEEproof}
+
+\begin{remark}[Optimality of the latitude band-width scale]\label{rem:band-width}
+In Sieve~A, replacing the interval width $w = 2s/\sqrt{n}$ by $w = 2s\delta/\sqrt{n}$ for a parameter $\delta \in (0, \sqrt{n})$ changes the projected separation factor to $q(\delta) = \sqrt{1 - \delta^2/n}$ and the periodic retention fraction to $\Theta(\delta/n)$. The resulting prefactor $(n/\delta)^{1/n}/\sqrt{1 - \delta^2/n} = \exp\bigl(\frac{\ln n - \ln\delta + \delta^2/2}{n} + O(n^{-2})\bigr)$ is minimized at $\delta = 1$, confirming that $q = \sqrt{1 - 1/n}$ is asymptotically optimal.
+\end{remark}
+
+\section{Asymptotic Reverse Comparison, Small-Angle Equivalence, and Eviction-Cap Optimality}\label{sec:asymp}
+
+Passing to the high-dimensional limit in Theorem~\ref{thm:finite-n} yields separate comparisons for the upper and lower exponents, exact asymptotic equivalence along arbitrary shrinking angle sequences, and a fixed-angle characterization of density-exponent improvements.
+
+\begin{theorem}\label{thm:asymptotic}
+With $D_\pm$, $B_\pm(s)$, and $F(d, s)$ defined in~\eqref{eq:density-exponents}, \eqref{eq:Bns-def}, and~\eqref{eq:F-def}:
+\begin{enumerate}
+  \item[(a)] \emph{Fixed-angle reverse comparison:} For every fixed $s \in (0, 1)$,
+  \begin{equation}\label{eq:asymp-fixed-s}
+  D_- \le B_-(s) \le F(D_-, s),
+  \qquad
+  D_+ \le B_+(s) \le F(D_+, s).
+  \end{equation}
+  \item[(b)] \emph{Uniform small-angle equivalence:} For every sequence $(s_n)_{n \ge 2}$ in $(0, 1)$ with $\lim_{n \to \infty} s_n = 0$ (regardless of decay rate, with $\theta_n := 2\arcsin s_n$),
+  \begin{equation}\label{eq:small-angle-equiv}
+  \begin{aligned}
+  \lim_{n \to \infty} \frac{B_n(s_n)}{D_n} &= 1, \\
+  \lim_{n \to \infty}\left(\frac{1}{n}\log_2 M(n+1, \theta_n) + \log_2\sin(\theta_n/2) - \frac{1}{n}\log_2 \Delta_n\right) &= 0.
+  \end{aligned}
+  \end{equation}
+  In particular, $\lim_{s \downarrow 0} B_-(s) = D_-$, $\lim_{s \downarrow 0} B_+(s) = D_+$, and the Euclidean sphere-packing exponent exists ($c_- = c_+$) if and only if $\lim_{n \to \infty} B_n(s_n)$ exists for at least one sequence $s_n \downarrow 0$ (in which case all such sequences converge to $D_+ = D_-$).
+  \item[(c)] \emph{Fixed-angle improvement criteria:} For every $d \in [1/2, 1]$ and either sign $\sigma \in \{-, +\}$,
+  \begin{equation}\label{eq:fixed-angle-iff}
+  D_\sigma > d \iff \exists s \in (0, 1/\sqrt{2}) \text{ such that } B_\sigma(s) > F(d, s).
+  \end{equation}
+  In particular, $c_- > -1$ if and only if there exists a fixed acute angle $\theta \in (0, \pi/2)$ such that
+  \begin{equation}\label{eq:minkowski-criterion}
+  R_{\mathrm{sph}}^-(\theta) > \tau(\theta) := \frac{1}{2}\log_2\!\left(1 + \frac{1}{4\sin^2(\theta/2)}\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} By Theorem~\ref{thm:finite-n} and $F(D_n, qs) \le F(D_n, s)$, every $n \ge 2$ satisfies
+\begin{equation}\label{eq:pf-thm2-chain}
+D_n \le B_n(s) \le \eta_n(s) F(D_n, s),
+\qquad
+\eta_n(s) := \frac{p_n(s)^{-1/n}}{\sqrt{1 - 1/n}}\,2^{1/n} \xrightarrow[n \to \infty]{} 1.
+\end{equation}
+Taking $\liminf$ and $\limsup$ immediately gives $D_- \le B_-(s)$ and $D_+ \le B_+(s)$. Since $D_n \in [1/2, 1]$ and $d \mapsto F(d, s)$ is continuous and strictly increasing on $[1/2, 1]$, choosing a subsequence $n_k$ with $D_{n_k} \to D_-$ yields $B_-(s) \le \liminf_{k \to \infty} B_{n_k}(s) \le \lim_{k \to \infty} \eta_{n_k}(s) F(D_{n_k}, s) = F(D_-, s)$. Likewise, choosing $m_k$ with $B_{m_k}(s) \to B_+(s)$ and passing to a further subsequence along which $D_{m_k} \to d' \le D_+$ gives $B_+(s) \le F(d', s) \le F(D_+, s)$.
+
+\emph{Part (b):} For any sequence $s_n \in (0, 1)$ with $s_n \to 0$, Theorem~\ref{thm:finite-n} gives $p_n(s_n)^{-1/n} \le [4(1 + 4n/\sqrt{2\pi})]^{1/n}$ independently of $s_n$. Moreover, since $D_n \in [1/2, 1]$ implies $\sqrt{1 - (2D_n)^{-2}} \in [0, 1]$ and $q_n := \sqrt{1 - 1/n} < 1$, we have uniformly in $D_n$:
+\[
+1 \le \frac{F(D_n, q_n s_n)}{D_n} = \sqrt{1 + 4(q_n s_n)^2 + 4 q_n s_n \sqrt{1 - (2 D_n)^{-2}}} \le \sqrt{1 + 4 s_n^2 + 4 s_n} = 1 + 2 s_n.
+\]
+Combining with~\eqref{eq:forward-lift} and~\eqref{eq:reverse-chain} yields
+\[
+1 \le \frac{B_n(s_n)}{D_n} \le \frac{2^{1/n}}{q_n}\left[4\left(1 + \frac{4n}{\sqrt{2\pi}}\right)\right]^{1/n} (1 + 2 s_n) \xrightarrow[n \to \infty]{} 1,
+\]
+proving~\eqref{eq:small-angle-equiv}. Taking logarithms gives the additive form. Letting $s \downarrow 0$ in~\eqref{eq:asymp-fixed-s} gives $\lim_{s \downarrow 0} B_\pm(s) = D_\pm$, and since $D_n = (1 + o(1)) B_n(s_n)$ along any $s_n \downarrow 0$, convergence of $(D_n)$ is equivalent to convergence of $(B_n(s_n))$.
+
+\emph{Part (c):} If $B_\sigma(s) > F(d, s)$ for some $s \in (0, 1/\sqrt{2})$, then Part~(a) gives $F(D_\sigma, s) \ge B_\sigma(s) > F(d, s)$, which forces $D_\sigma > d$ by strict monotonicity of $F(\cdot, s)$ on $[1/2, 1]$. Conversely, if $D_\sigma > d$, then $\lim_{s \downarrow 0} F(d, s) = d < D_\sigma$ implies $F(d, s) < D_\sigma \le B_\sigma(s)$ for all sufficiently small $s \in (0, 1/\sqrt{2})$. Specializing~\eqref{eq:fixed-angle-iff} to $\sigma = -$ and $d = 1/2$ (where $F(1/2, s) = \frac{1}{2}\sqrt{1 + 4s^2}$), dividing by $s$, taking binary logarithms, and applying~\eqref{eq:rate-B-identity} yields~\eqref{eq:minkowski-criterion}.
+\end{IEEEproof}
+
+\begin{remark}[Gap to the Chabauty--Shannon--Wyner bound]\label{rem:csw-gap}
+For every acute angle $\theta \in (0, \pi/2)$ ($s = \sin(\theta/2) \in (0, 1/\sqrt{2})$), using $\sin\theta = 2s\sqrt{1 - s^2}$, the threshold~\eqref{eq:minkowski-criterion} exceeds the Chabauty--Shannon--Wyner lower bound $-\log_2\sin\theta$ by
+\[
+\tau(\theta) - \bigl(-\log_2\sin\theta\bigr)
+= \frac{1}{2}\log_2\!\bigl((1 + 4s^2)(1 - s^2)\bigr)
+= \frac{1}{2}\log_2\!\bigl(1 + s^2(3 - 4s^2)\bigr) > 0,
+\]
+which behaves quadratically as $\frac{3s^2}{2\ln 2} + O(s^4)$ as $s \downarrow 0$. Notice that naive embedding $U \subset B_{1+2a}^n$ without cap absorption would instead incur a linear $O(s)$ gap even at $d = 1/2$.
+\end{remark}
+
+A natural question is whether the asymptotic comparison function $F(d, s)$ in Theorem~\ref{thm:asymptotic} can be sharpened by optimizing the absorption fraction $\alpha \in (0, 1)$ in the half-ball step, by replacing the half-ball with the exact spherical cap $K(u, t)$, or by using the \emph{exact} outer lune
+\begin{equation}\label{eq:lune-def}
+E(u, a, R) := \{z \in B_1^n : |u + 2az| > R\},
+\qquad
+\lambda_n(a, R) := \frac{|E(u, a, R)|}{v_n} = \frac{|B(u, 2a) \setminus \overline{B}_R^n|}{(2a)^n v_n}
+\end{equation}
+for boundary centers $|x_i| = 1$ ($u \in S^{n-1}$). Applying~\eqref{eq:eviction-core} with $|U| \le v_n R^n + m \sup_{|x| \le 1} |B(x, 2a) \setminus \overline{B}_R^n|$ and noting $\sup_{|x| \le 1} |B(x, 2a) \setminus \overline{B}_R^n| \ge (2a)^n v_n \lambda_n(a, R)$, the sharpest $n$-th-root upper bound on $m^{1/n} a$ derivable from any single-sphere eviction-cap inequality at density scale $d_n \in [1/2, 1]$ is
+\begin{equation}\label{eq:Phi-def}
+\Phi_n(d_n, a) := \inf_{\substack{R > 0 \\ (2d_n)^n \lambda_n(a, R) < 1}} \frac{d_n R}{\bigl(1 - (2d_n)^n \lambda_n(a, R)\bigr)^{1/n}}.
+\end{equation}
+The next theorem proves that $F(d, a)$ is the \emph{exact} asymptotic limit of $\Phi_n(d_n, a)$—and hence invariant under all single-sphere outer-volume and absorption-weight refinements.
+
+\begin{theorem}\label{thm:optimality}
+Fix $a \in (0, 1)$, and let $(d_n)_{n \ge 2}$ be any sequence in $[1/2, 1]$ converging to $d \in [1/2, 1]$ such that $\liminf_{n \to \infty} (2 d_n)^n > 1$ (this holds automatically for $d_n = D_n$ since $2^n \Delta_n \ge 2\zeta(n) > 2$ for all $n \ge 2$~\cite{Minkowski1905,Hlawka1943}, and whenever $d > 1/2$). Then:
+\begin{enumerate}
+  \item[(a)] For every fixed $t \in (0, 1)$, the exact lune volume shares the exponential decay rate of the spherical cap and half-ball:
+  \begin{equation}\label{eq:lune-exp-rate}
+  \lim_{n \to \infty} \lambda_n\!\bigl(a, \sqrt{1 + 4a^2 + 4at}\bigr)^{1/n} = \sqrt{1 - t^2}.
+  \end{equation}
+  More precisely, $\lambda_n(a, \sqrt{1 + 4a^2 + 4at}) = (1 + o(1)) \frac{\sqrt{1 - t^2}}{\sqrt{2\pi n}\, t (1 + 2at)} (1 - t^2)^{n/2}$ (Appendix~\ref{app:lune}).
+  \item[(b)] The single-sphere eviction-cap optimum satisfies
+  \begin{equation}\label{eq:Phi-limit}
+  \lim_{n \to \infty} \Phi_n(d_n, a) = F(d, a).
+  \end{equation}
+  Consequently, the exact-lune infimum $\Phi_n(d_n, a)$, the exact-cap infimum in~\eqref{eq:reverse-chain}, the elementary-cap infimum using $\tilde{\kappa}_n$, and the half-ball bound optimized over the absorption weight $\alpha \in (0, 1)$ all converge to the identical asymptotic limit $F(d, a)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Let $t^* := \sqrt{1 - (2d)^{-2}} \in [0, 1)$ and $R^* := \sqrt{1 + 4a^2 + 4a t^*}$, so $F(d, a) = d R^*$.
+
+\emph{Upper bound in (b):} Because $E(u, a, \sqrt{1 + 4a^2 + 4at}) \subset K(u, t)$ for every $t \in [0, 1)$ (as verified in Step~4 of Theorem~\ref{thm:finite-n}), we have $\lambda_n(a, \sqrt{1 + 4a^2 + 4at}) \le \kappa_n(t) \le \tilde{\kappa}_n(t) \le \frac{1}{2}(1 - t^2)^{n/2}$. Hence, writing $\Psi_n^{\mathrm{cap}}, \Psi_n^{\mathrm{elem}}, \Psi_n^{\mathrm{hb}}$ for the corresponding infima using $\kappa_n$, $\tilde{\kappa}_n$, and $\frac{1}{2}(1 - t^2)^{n/2}$ (which equivalently optimizes over all feasible absorption fractions $\alpha = (2d_n)^n \cdot \frac{1}{2}(1 - t^2)^{n/2} \in (0, 1)$), we have the sandwich
+\begin{equation}\label{eq:optimality-sandwich}
+\Phi_n(d_n, a) \le \Psi_n^{\mathrm{cap}}(d_n, a) \le \Psi_n^{\mathrm{elem}}(d_n, a) \le \Psi_n^{\mathrm{hb}}(d_n, a) \le 2^{1/n} F(d_n, a).
+\end{equation}
+Taking $\limsup_{n \to \infty}$ gives $\limsup_{n \to \infty} \Phi_n(d_n, a) \le F(d, a)$.
+
+\emph{Lower bound in (a) and (b):} We first prove~\eqref{eq:lune-exp-rate} (and a cylindrical-shell lower bound valid for every $t \in [0, 1)$). For fixed $t \in [0, 1)$, the upper bound $\limsup_{n \to \infty} \lambda_n(a, \sqrt{1 + 4a^2 + 4at})^{1/n} \le \sqrt{1 - t^2}$ follows from $\lambda_n \le \kappa_n(t) \le \frac{1}{2}(1 - t^2)^{n/2}$. For the lower bound, pick any $t_1, t_2$ with $t < t_1 < t_2 < 1$, and set $\delta := \min\bigl(\frac{t_1 - t}{2a},\, \frac{1 - t_2^2}{2}\bigr) > 0$. Consider the cylindrical shell
+\[
+S := \bigl\{z \in B_1^n : t_1 < u \cdot z < t_2,\; 1 - \delta < |z|^2 < 1\bigr\}.
+\]
+For every $z \in S$, writing $R_t^2 := 1 + 4a^2 + 4at$,
+\begin{align*}
+|u + 2az|^2
+&= 1 + 4a(u \cdot z) + 4a^2 |z|^2
+> 1 + 4a t_1 + 4a^2(1 - \delta) \\
+&= R_t^2 + 4a(t_1 - t - a\delta)
+\ge R_t^2 + 2a(t_1 - t) > R_t^2,
+\end{align*}
+so $S \subset E(u, a, R_t)$. Slicing $S$ along $y = u \cdot z \in (t_1, t_2)$, each cross-section is an $(n-1)$-dimensional spherical shell with outer squared radius $1 - y^2$ and inner squared radius $1 - y^2 - \delta$, which is strictly positive (since $1 - y^2 > 1 - t_2^2 \ge 2\delta$) and satisfies $1 - y^2 - \delta = (1 - y^2)(1 - \delta) - \delta y^2 \le (1 - y^2)(1 - \delta)$. Integrating over $y \in (t_1, t_2)$ yields
+\begin{equation}\label{eq:shell-lb}
+\lambda_n(a, R_t) \ge \frac{|S|}{v_n} \ge \frac{v_{n-1}}{v_n}(t_2 - t_1)\Bigl(1 - (1 - \delta)^{(n-1)/2}\Bigr)(1 - t_2^2)^{(n-1)/2}.
+\end{equation}
+Since $v_{n-1}/v_n = n Z_n/(2\pi) > \sqrt{n/(2\pi)}$ by Lemma~\ref{lem:norm-cap}(a), taking $n$-th roots and letting $n \to \infty$ gives $\liminf_{n \to \infty} \lambda_n(a, R_t)^{1/n} \ge \sqrt{1 - t_2^2}$. Sending $t_2 \downarrow t$ proves~\eqref{eq:lune-exp-rate}.
+
+Now we prove $\liminf_{n \to \infty} \Phi_n(d_n, a) \ge F(d, a) = d R^*$. Because $(1 - (2d_n)^n \lambda_n(a, R))^{-1/n} \ge 1$ for every feasible $R > 0$, it suffices to show that for every fixed $R_0 \in (0, R^*)$,
+\begin{equation}\label{eq:infeasible-R0}
+\liminf_{n \to \infty} (2d_n)^n \lambda_n(a, R_0) > 1,
+\end{equation}
+since monotonicity of $\lambda_n(a, R)$ in $R$ then forces every feasible $R$ to satisfy $R > R_0$ for all sufficiently large $n$, giving $\liminf_{n \to \infty} \Phi_n(d_n, a) \ge d R_0$ and hence $\ge d R^*$ as $R_0 \uparrow R^*$. We verify~\eqref{eq:infeasible-R0} in two subcases:
+\begin{itemize}
+  \item \emph{Subcase 1 ($0 < R_0 < \sqrt{1 + 4a^2}$):} Set $t_0 := \frac{R_0^2 - 1 - 4a^2}{4a} < 0$, $\delta := \min\bigl(\frac{1}{2}, \frac{|t_0|}{2a}\bigr) \in (0, 1/2]$, and $\eta := \min\bigl(\frac{1}{2}, \frac{|t_0|}{2}\bigr) \in (0, 1/2]$. Any $z \in B_1^n$ satisfying both $|z|^2 > 1 - \delta$ and $u \cdot z > -\eta$ (whence $u \cdot z > -|t_0|/2$) obeys
+  \[
+  |u + 2az|^2 > 1 - 2a|t_0| + 4a^2(1 - \delta) \ge 1 + 4a^2 - 4a|t_0| = R_0^2,
+  \]
+  so $z \in E(u, a, R_0)$. By a union bound on the complement, symmetry $\Prob(u \cdot z \le -\eta) = \kappa_n(\eta)$, and Lemma~\ref{lem:norm-cap}(b) (applicable since $\eta \in (0, 1/2] \subset (0, 1)$),
+  \[
+  1 - \lambda_n(a, R_0) \le (1 - \delta)^{n/2} + \kappa_n(\eta) \le (1 - \delta)^{n/2} + \frac{1}{2}(1 - \eta^2)^{n/2} \xrightarrow[n \to \infty]{} 0.
+  \]
+  Hence $\lambda_n(a, R_0) \to 1$, and our hypothesis $\liminf_{n \to \infty} (2 d_n)^n > 1$ immediately implies~\eqref{eq:infeasible-R0}.
+
+  \item \emph{Subcase 2 ($\sqrt{1 + 4a^2} \le R_0 < R^*$):} This occurs only when $d > 1/2$ ($t^* > 0$). Set $t_0 := \frac{R_0^2 - 1 - 4a^2}{4a} \in [0, t^*)$. Because $2d\sqrt{1 - t_0^2} > 2d\sqrt{1 - (t^*)^2} = 1$, we can pick $t_1, t_2$ with $t_0 < t_1 < t_2 < t^*$ such that $2d\sqrt{1 - t_2^2} > 1$. Applying the cylindrical-shell bound~\eqref{eq:shell-lb} with $t = t_0$ gives
+  \[
+  \liminf_{n \to \infty} \bigl[(2d_n)^n \lambda_n(a, R_0)\bigr]^{1/n} \ge 2d\sqrt{1 - t_2^2} > 1,
+  \]
+  so $(2d_n)^n \lambda_n(a, R_0) \to +\infty$, establishing~\eqref{eq:infeasible-R0}.
+\end{itemize}
+Combining the upper and lower bounds with~\eqref{eq:optimality-sandwich} proves~\eqref{eq:Phi-limit} and the invariance of all four single-sphere eviction-cap bounds.
+\end{IEEEproof}
+
+\begin{remark}[Necessity of $\liminf (2d_n)^n > 1$ and the multi-ball overlap barrier]\label{rem:lune-barrier}
+The hypothesis $\liminf_{n\to\infty} (2d_n)^n > 1$ in Theorem~\ref{thm:optimality} is genuinely necessary at $d = 1/2$: if one artificially set $2^n d_n^n \equiv 1$, then for $a < 1/2$ the choice $R = \sqrt{1 - 4a^2}$ would remain feasible with complement lens $B_1^n \cap B(-u/(2a), R/(2a))$ of normalized volume $(1 - 4a^2)^{n/2 + o(n)} = R^{n + o(n)}$, collapsing $\Phi_n(1/2, a)$ to $1/2 < \frac{1}{2}\sqrt{1 + 4a^2}$. For actual Euclidean sphere packings, however, Minkowski--Hlawka gives $2^n \Delta_n \ge 2\zeta(n) > 2$, ruling out this degenerate regime completely. Consequently, improving $F(d, s)$ asymptotically (for instance, narrowing the $\frac{3s^2}{2\ln 2}$ gap to Chabauty--Shannon--Wyner in Remark~\ref{rem:csw-gap}) cannot be achieved by sharper single-sphere outer-volume estimates; it requires accounting for \emph{multi-ball overlaps} among $\bigcup_{i=1}^m (B(x_i, 2a) \setminus \overline{B}_R^n)$.
+\end{remark}
+
+\section{Two-End Quantitative Transfer and Periodic vs.\ Lattice Scope}\label{sec:two-end}
+
+We now connect our reverse comparison to the classical Kabatiansky--Levenshtein upper bound at both ends of the density gap. Recall the Kabatiansky--Levenshtein first spherical-code bound~\cite{KabatianskyLevenshtein1978}: for every $\theta \in (0, \pi/2)$,
+\begin{equation}\label{eq:R-KL-def}
+R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL}}(\theta)
+:= \frac{1 + \sin\theta}{2\sin\theta}\log_2\!\left(\frac{1 + \sin\theta}{2\sin\theta}\right)
+- \frac{1 - \sin\theta}{2\sin\theta}\log_2\!\left(\frac{1 - \sin\theta}{2\sin\theta}\right).
+\end{equation}
+Differentiating with respect to $x = \sin\theta \in (0, 1)$ gives
+\begin{equation}\label{eq:R-KL-deriv}
+\frac{d}{d\theta} R_{\mathrm{KL}}(\theta) = -\frac{\cos\theta}{2\sin^2\theta}\log_2\!\left(\frac{1 + \sin\theta}{1 - \sin\theta}\right) < 0 \qquad \forall \theta \in (0, \pi/2),
+\end{equation}
+so $R_{\mathrm{KL}}(\theta)$ is strictly decreasing on $(0, \pi/2)$ with $\lim_{\theta \uparrow \pi/2} R_{\mathrm{KL}}(\theta) = 0$. The function $\theta \mapsto \log_2\sin(\theta/2) + R_{\mathrm{KL}}(\theta)$ attains its unique minimum on $(0, \pi/2)$ at $\theta^* = 62.997420\ldots^\circ$ ($s^* := \sin(\theta^*/2) = 0.522479\ldots$), with value $c_{\mathrm{KL}} = -0.599055766\ldots$ and $d_{\mathrm{KL}} = 2^{c_{\mathrm{KL}}} = 0.660185900\ldots$~\cite{KabatianskyLevenshtein1978}.
+
+To keep the two-end analysis self-contained, we first record the classical cap-slicing monotonicity property of $B_\pm(s)$~\cite{KabatianskyLevenshtein1978} with a concise six-line proof.
+
+\begin{lemma}[Cap-slicing monotonicity]\label{lem:slice-mono}
+For all $n \ge 2$ and $0 < s < s' < 1$ (with $\theta = 2\arcsin s$, $\phi = 2\arcsin s'$),
+\begin{equation}\label{eq:slice-finite}
+s^n M(n+1, \theta) \le n Z_n (s')^n M(n+2, \phi).
+\end{equation}
+Consequently, both $s \mapsto B_+(s)$ and $s \mapsto B_-(s)$ are nondecreasing on $(0, 1)$. In particular, combining~\eqref{eq:R-KL-def} with $s' = s^* = \sin(\theta^*/2)$ yields the Kabatiansky--Levenshtein second bound
+\begin{equation}\label{eq:R-KL2}
+B_+(s) \le d_{\mathrm{KL}},
+\qquad \text{i.e.,} \qquad
+R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL2}}(\theta) := -\log_2\sin(\theta/2) + c_{\mathrm{KL}}
+\qquad \forall \theta \in (0, \theta^*].
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\alpha := \arcsin(s/s') \in (0, \pi/2)$, and let $\mathcal{C} \subset S^n$ be an optimal $\theta$-code of size $M(n+1, \theta)$. For a uniformly random $u \sim \sigma_n$, the spherical cap $C_\alpha(u) := \{p \in S^n : u \cdot p \ge \cos\alpha\}$ has normalized surface measure
+\begin{align*}
+\sigma_n(C_\alpha)
+&= \frac{1}{Z_n}\int_{\cos\alpha}^{1} (1 - h^2)^{(n-2)/2}\,dh
+= \frac{1}{Z_n}\int_0^{\alpha} \sin^{n-1}\psi\,d\psi \\
+&\ge \frac{1}{Z_n}\int_0^{\alpha} \sin^{n-1}\psi \cos\psi\,d\psi
+= \frac{\sin^n\alpha}{n Z_n}
+= \frac{(s/s')^n}{n Z_n},
+\end{align*}
+using $0 \le \cos\psi \le 1$ on $[0, \alpha]$. Hence there exists $u \in S^n$ with $|\mathcal{C} \cap C_\alpha(u)| \ge M(n+1, \theta) (s/s')^n / (n Z_n)$. For each $p \in \mathcal{C} \cap C_\alpha(u)$, define $p' := (p - u\cos\alpha)/\sin\alpha \in \R^{n+1}$. Then
+\[
+|p'|^2 = \frac{1 - 2\cos\alpha\,(u \cdot p) + \cos^2\alpha}{\sin^2\alpha} \le \frac{1 - \cos^2\alpha}{\sin^2\alpha} = 1,
+\]
+and for distinct $p_1, p_2 \in \mathcal{C} \cap C_\alpha(u)$, $|p_1' - p_2'| = |p_1 - p_2|/\sin\alpha \ge 2s/(s/s') = 2s'$. Lifting each $p'$ to $\hat{p} := (p', \sqrt{1 - |p'|^2}) \in S^{n+1} \subset \R^{n+2}$ cannot decrease Euclidean distances, producing a $\phi$-code on $S^{n+1}$ of size $|\mathcal{C} \cap C_\alpha(u)| \le M(n+2, \phi)$ and proving~\eqref{eq:slice-finite}. Taking $n$-th roots gives
+\[
+B_n(s) \le (n Z_n)^{1/n} (s')^{-1/n} B_{n+1}(s')^{(n+1)/n}.
+\]
+Because $Z_n < \sqrt{2\pi/(n-1)}$ (Lemma~\ref{lem:norm-cap}(a)) and $B_{n+1}(s')$ is bounded for fixed $s' > 0$ by~\eqref{eq:M-trivial-ub}, taking $\limsup$ and $\liminf$ as $n \to \infty$ gives $B_+(s) \le B_+(s')$ and $B_-(s) \le B_-(s')$. Evaluating at $s' = s^*$ yields $B_+(s) \le B_+(s^*) \le s^* 2^{R_{\mathrm{KL}}(\theta^*)} = d_{\mathrm{KL}}$ for all $s \in (0, s^*]$, which is~\eqref{eq:R-KL2}.
+\end{IEEEproof}
+
+We now establish the two-end quantitative transfer theorem, which unifies the Minkowski-end vacuity angle and the upper-bound reverse-transfer window into a single closed-form algebraic expression.
+
+\begin{theorem}\label{thm:two-end}
+Let $c_{\mathrm{KL}} = -0.59905576\ldots$ and $d_{\mathrm{KL}} = 2^{c_{\mathrm{KL}}} = 0.66018590\ldots$ denote the Kabatiansky--Levenshtein sphere-packing constants.
+\begin{enumerate}
+  \item[(a)] \emph{Vacuity window at the Minkowski end:} Define
+  \begin{equation}\label{eq:s-vac-def}
+  s_{\mathrm{vac}} := \sqrt{d_{\mathrm{KL}}^2 - \frac{1}{4}} = 0.43109792\ldots,
+  \qquad
+  \theta_{\mathrm{vac}} := 2\arcsin s_{\mathrm{vac}} = 51.074515\ldots^\circ.
+  \end{equation}
+  Then $R_{\mathrm{sph}}^+(\theta) \le \tau(\theta) = \frac{1}{2}\log_2\bigl(1 + \frac{1}{4\sin^2(\theta/2)}\bigr)$ for every $\theta \in [\theta_{\mathrm{vac}}, \pi/2)$. In particular, the fixed-angle Minkowski-beating criterion~\eqref{eq:minkowski-criterion} of Theorem~\ref{thm:asymptotic}(c) is unconditionally unattainable for all $\theta \in [51.0746^\circ, 90^\circ)$—including the kissing angle $\theta = 60^\circ$, where $\tau(60^\circ) = 0.5$ whereas $R_{\mathrm{sph}}^+(60^\circ) \le R_{\mathrm{KL}}(60^\circ) < 0.40142$.
+  \item[(b)] \emph{Reverse transfer at the upper-bound end:} Let $d_0 \in [1/2, d_{\mathrm{KL}})$ and suppose a Euclidean sphere-packing upper bound satisfies $D_+ \le d_0$ (i.e., $c_+ \le c_0 := \log_2 d_0 < c_{\mathrm{KL}}$). Define
+  \begin{equation}\label{eq:s-crit-def}
+  s_{\mathrm{crit}}(d_0) := \frac{\sqrt{d_{\mathrm{KL}}^2 - 1/4} - \sqrt{d_0^2 - 1/4}}{2 d_0} \in (0, s_{\mathrm{vac}}],
+  \qquad
+  \theta_{\mathrm{crit}}(d_0) := 2\arcsin\!\bigl(s_{\mathrm{crit}}(d_0)\bigr).
+  \end{equation}
+  Then for every $\theta \in (0, \theta_{\mathrm{crit}}(d_0))$, the reverse comparison yields a strict improvement over both Kabatiansky--Levenshtein spherical-code bounds:
+  \begin{equation}\label{eq:reverse-kl-beat}
+  R_{\mathrm{sph}}^+(\theta)
+  \le \log_2\!\left(\frac{F(d_0, \sin(\theta/2))}{\sin(\theta/2)}\right)
+  < R_{\mathrm{KL2}}(\theta)
+  \le R_{\mathrm{KL}}(\theta).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} For $\theta \in [\theta_{\mathrm{vac}}, \theta^*]$, we have $s = \sin(\theta/2) \in [s_{\mathrm{vac}}, s^*]$, so $4s^2 + 1 \ge 4 d_{\mathrm{KL}}^2$ and therefore
+\[
+\tau(\theta)
+= -\log_2 s + \frac{1}{2}\log_2(1 + 4s^2) - 1
+\ge -\log_2 s + \log_2 d_{\mathrm{KL}}
+= R_{\mathrm{KL2}}(\theta)
+\ge R_{\mathrm{sph}}^+(\theta)
+\]
+by~\eqref{eq:R-KL2}. For $\theta \in (\theta^*, \pi/2)$, both $R_{\mathrm{KL}}(\theta)$ (by~\eqref{eq:R-KL-deriv}) and $\tau(\theta)$ are strictly decreasing. Splitting $(\theta^*, \pi/2)$ at $\theta_1 := 70^\circ$:
+\begin{itemize}
+  \item On $(\theta^*, 70^\circ]$: $R_{\mathrm{KL}}(\theta) < R_{\mathrm{KL}}(\theta^*) < 0.33751 < 0.40774 < \tau(70^\circ) \le \tau(\theta)$.
+  \item On $(70^\circ, \pi/2)$: $R_{\mathrm{KL}}(\theta) < R_{\mathrm{KL}}(70^\circ) < 0.20625 < 0.29248 < \frac{1}{2}\log_2(3/2) = \tau(\pi/2) < \tau(\theta)$.
+\end{itemize}
+Thus $R_{\mathrm{sph}}^+(\theta) \le R_{\mathrm{KL}}(\theta) < \tau(\theta)$ throughout $(\theta^*, \pi/2)$ as well. Since $\theta_{\mathrm{vac}} = 51.074515\ldots^\circ < 51.0746^\circ$, criterion~\eqref{eq:minkowski-criterion} cannot hold on $[51.0746^\circ, 90^\circ)$. At $\theta = 60^\circ$ ($s = 1/2$), $\tau(60^\circ) = \frac{1}{2}\log_2(2) = 0.5$ while $R_{\mathrm{KL}}(60^\circ) = 0.401413\ldots < 0.40142$.
+
+\emph{Part (b):} Set $t_0 := \sqrt{1 - (2d_0)^{-2}} \ge 0$, so $d_0^2(1 - t_0^2) = 1/4$ and $d_0 t_0 = \sqrt{d_0^2 - 1/4}$. For any $s > 0$, completing the square in $F(d_0, s)^2$ gives the exact algebraic identity
+\begin{equation}\label{eq:F-square-id}
+F(d_0, s)^2 = d_0^2(1 + 4s^2 + 4 t_0 s) = (2 d_0 s + d_0 t_0)^2 + d_0^2(1 - t_0^2) = \left(2 d_0 s + \sqrt{d_0^2 - \frac{1}{4}}\right)^2 + \frac{1}{4}.
+\end{equation}
+Consequently, $F(d_0, s) < d_{\mathrm{KL}}$ holds if and only if
+\[
+2 d_0 s + \sqrt{d_0^2 - \frac{1}{4}} < \sqrt{d_{\mathrm{KL}}^2 - \frac{1}{4}},
+\]
+which rearranges identically to $s < s_{\mathrm{crit}}(d_0)$ in~\eqref{eq:s-crit-def}. Note that $0 < s_{\mathrm{crit}}(d_0) \le s_{\mathrm{vac}} < s^*$ because $1/2 \le d_0 < d_{\mathrm{KL}}$, so every $\theta \in (0, \theta_{\mathrm{crit}}(d_0))$ lies inside $(0, \theta^*)$, where $R_{\mathrm{KL2}}(\theta) \le R_{\mathrm{KL}}(\theta)$ by definition of $c_{\mathrm{KL}}$. By Theorem~\ref{thm:asymptotic}(a) and monotonicity of $F(\cdot, s)$, $D_+ \le d_0$ implies $B_+(s) \le F(D_+, s) \le F(d_0, s) < d_{\mathrm{KL}}$, and taking binary logarithms via~\eqref{eq:rate-B-identity} yields~\eqref{eq:reverse-kl-beat}.
+\end{IEEEproof}
+
+\begin{remark}[Periodic vs.\ lattice scope]\label{rem:lattice-scope}
+Observe that Step~3 of Theorem~\ref{thm:finite-n} bounds $B_n(s)$ directly in terms of the periodic packing density $D_n^{\mathrm{per}} = (\Delta_n^{\mathrm{per}})^{1/n}$, which equals $D_n$ by Proposition~\ref{prop:per-eq}. Thus our two-sided comparison reads
+\[
+D_n^{\mathrm{lat}} \le D_n^{\mathrm{per}} = D_n \le B_n(s) \le \bigl(1 + o(1)\bigr) F(D_n^{\mathrm{per}}, s).
+\]
+However, the torus-eviction proof does \emph{not} directly yield a reverse inequality with $D_n^{\mathrm{lat}}$ in place of $D_n^{\mathrm{per}}$: starting from an optimal lattice packing on $\T_L$ and replacing $P_{\mathrm{old}} \cap \pi(y + U)$ by the projected spherical-code cluster $\pi(y + C)$ destroys additive subgroup closure, so the perturbed packing is periodic rather than lattice. Indeed, establishing $B_n(s_n) \le (1 + o(1)) D_n^{\mathrm{lat}}$ along any sequence $s_n \downarrow 0$ would immediately resolve the longstanding open problem of whether lattice packings attain the same high-dimensional density exponent as general sphere packings ($c_\pm^{\mathrm{lat}} = c_\pm$).
+\end{remark}
+
+\section{Numerical Verification and Quantitative Comparisons}\label{sec:numerics}
+
+To quantify both the finite-dimension sharpening of Theorem~\ref{thm:finite-n} and the two-end transfer windows of Theorem~\ref{thm:two-end}, we evaluated all bounds using exact Gamma and regularized incomplete-beta evaluations in reproducible Python scripts. Throughout Tables~\ref{tab:finite-n} and~\ref{tab:two-end}, every finite-dimension upper bound is \emph{strictly rounded upward} and every guaranteed improvement threshold $s_{\mathrm{crit}}(d_0)$ and $\theta_{\mathrm{crit}}(d_0)$ is \emph{strictly rounded downward} (outward rounding).
+
+\begin{table}[!t]
+\centering
+\caption{Outward-Rounded Finite-Dimension Reverse Upper Bounds on $B_n(s)$ (Finite-Dimension Upper Bounds Strictly Rounded Upward; $D_n$ and $F(D_n, s)$ Rounded to Nearest)}
+\label{tab:finite-n}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Dimension / Case} & $s$ & $D_n$ & \textbf{Band} & \textbf{Basic} & \textbf{Thm.~\ref{thm:finite-n}} & \textbf{Thm.~\ref{thm:finite-n}} & \textbf{Thm.~\ref{thm:finite-n}} & \textbf{Asymp.} \\
+ & & & \textbf{Sieve} & \textbf{Full-Ball} & \textbf{Half-Ball} & \textbf{Opt.\ $\tilde{\kappa}_n$} & \textbf{Opt.\ $\kappa_n$} & $F(D_n, s)$ \\
+\midrule
+$n=2$ (hexagonal, exact) & $0.25$ & $0.9523$ & Eq. & $16.86719$ & $5.95277$ & $4.33180$ & $4.33176$ & $1.38039$ \\
+$n=3$ (Kepler~\cite{Hales2005}, exact) & $0.25$ & $0.9047$ & Eq. & $7.63798$ & $3.34892$ & $2.73421$ & $2.73368$ & $1.30584$ \\
+$n=8$ ($E_8$~\cite{Viazovska2017}, exact) & $0.25$ & $0.8424$ & Eq. & $2.61331$ & $1.69845$ & $1.57672$ & $1.57603$ & $1.20759$ \\
+$n=8$ ($E_8$~\cite{Viazovska2017}, exact) & $0.50$ & $0.8424$ & Eq. & $3.46758$ & $2.05783$ & $1.91082$ & $1.90972$ & $1.60054$ \\
+$n=24$ (Leech~\cite{CohnKumarMillerRadchenkoViazovska2017}, exact) & $0.25$ & $0.7707$ & Eq. & $1.47879$ & $1.22290$ & $1.19066$ & $1.19047$ & $1.09295$ \\
+$n=24$ (Leech~\cite{CohnKumarMillerRadchenkoViazovska2017}, exact) & $0.50$ & $0.7707$ & Eq. & $1.95808$ & $1.57175$ & $1.52949$ & $1.52920$ & $1.44640$ \\
+$n=100$ (benchmark $D_{100}=0.66$) & $0.10$ & $0.6600$ & Eq. & $0.82101$ & $0.78095$ & $0.77555$ & $0.77553$ & $0.75283$ \\
+$n=100$ (benchmark $D_{100}=0.50$) & $0.10$ & $0.5000$ & Eq. & $0.56796$ & $0.52919$ & $0.52919$ & $0.52919$ & $0.50990$ \\
+$n=100$ (small angle, $D_{100}=0.66$) & $10^{-4}$ & $0.6600$ & Per. & $0.71920$ & $0.71261$ & $0.70769$ & $0.70769$ & $0.66009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:finite-n} compares four finite-$n$ reverse upper bounds on $B_n(s)$ against the asymptotic limit $F(D_n, s)$ across the exact optimal densities in dimensions $n \in \{2, 3, 8, 24\}$ ($\Delta_2 = \pi/\sqrt{12}$, $\Delta_3 = \pi/\sqrt{18}$, $\Delta_8 = \pi^4/384$, $\Delta_{24} = \pi^{12}/12!$) and high-dimensional benchmark inputs at $n = 100$. Three quantitative features stand out:
+\begin{enumerate}
+  \item \emph{Substantial finite-$n$ sharpening:} Replacing the basic periodic-band full-ball bound $[4(1+4n)]^{1/n} q^{-1} F(2^{1/n} D_n, s)$ with the sharpened bounds of Theorem~\ref{thm:finite-n} cuts the bound by nearly a factor of $4$ at $n = 2$, by roughly $40$--$45\%$ at $n = 8$, and by roughly $20\%$ at $n = 24$.
+  \item \emph{Near-exactness of the elementary cap bound $\tilde{\kappa}_n$:} Across every row of Table~\ref{tab:finite-n}, the one-line elementary cap bound $\tilde{\kappa}_n(t)$ agrees with the exact incomplete-beta cap $\kappa_n(t)$ to within $0.0011$ (and to within $2 \times 10^{-5}$ at $n = 100$).
+  \item \emph{Dual-regime band crossover:} At moderate $s \in \{0.10, 0.25, 0.50\}$, the single equatorial band (``Eq.'') dominates and removes the $(\log n)/n$ prefactor penalty; at $s = 10^{-4}$ ($n = 100$), the optimized periodic latitude bands (``Per.'') take over automatically, preserving uniformity down to arbitrarily small angles.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Two-End Reverse Transfer Windows $\theta_{\mathrm{crit}}(d_0)$ From Theorem~\ref{thm:two-end}(b) (Guaranteed Thresholds Strictly Rounded Downward)}
+\label{tab:two-end}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Hypothetical Euclidean Bound $D_+ \le d_0$} & $d_0$ & $c_0 = \log_2 d_0$ & $s_{\mathrm{crit}}(d_0)$ (floored) & $\theta_{\mathrm{crit}}(d_0)$ (floored) \\
+\midrule
+Benchmark $d_0 = \sqrt{e/(2\pi)}$ & $0.657745$ & $-0.604401$ & $0.002849$ & $0.3264^\circ$ \\
+Benchmark $d_0 = 0.65$ & $0.650000$ & $-0.621488$ & $0.012128$ & $1.3898^\circ$ \\
+Benchmark $d_0 = 0.60$ & $0.600000$ & $-0.736966$ & $0.082862$ & $9.5062^\circ$ \\
+Benchmark $d_0 = 0.55$ & $0.550000$ & $-0.862496$ & $0.183608$ & $21.1600^\circ$ \\
+Minkowski boundary $d_0 = 0.50$ ($s_{\mathrm{vac}}, \theta_{\mathrm{vac}}$) & $0.500000$ & $-1.000000$ & $0.431097$ & $51.0745^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:two-end} evaluates the exact closed-form reverse-transfer window~\eqref{eq:s-crit-def} across a range of hypothetical Euclidean upper bounds $D_+ \le d_0 < d_{\mathrm{KL}}$. For instance, if a Euclidean upper bound (such as an asymptotic refinement within the Cohn--Elkies linear programming framework~\cite{CohnElkies2003}) establishes $D_+ \le \sqrt{e/(2\pi)} \approx 0.657745$ ($c_+ \le -\frac{1}{2}\log_2(2\pi/e) \approx -0.604401$), then Theorem~\ref{thm:two-end}(b) immediately implies that $R_{\mathrm{sph}}^+(\theta)$ strictly beats the Kabatiansky--Levenshtein bound $R_{\mathrm{KL2}}(\theta)$ on the entire angular interval $0 < \theta < 0.3264^\circ$. Stronger hypothetical improvements $d_0 = 0.65, 0.60, 0.55$ widen the guaranteed KL-beating window to $1.3898^\circ$, $9.5062^\circ$, and $21.1600^\circ$, respectively, reaching $\theta_{\mathrm{vac}} = 51.0745\ldots^\circ$ at the Minkowski endpoint $d_0 = 1/2$. (Notice also that $F(d_{\mathrm{KL}}, s)$ itself beats the \emph{raw} first bound $R_{\mathrm{KL}}(\theta)$ on $0 < \theta < 2.5218^\circ$, though $R_{\mathrm{KL2}}(\theta)$ already achieves $d_{\mathrm{KL}}$ across $(0, \theta^*]$.)
+
+\begin{remark}[Scope of verification]\label{rem:verification}
+Every numerical constant, cap/lune volume ordering, finite-$n$ bound in Table~\ref{tab:finite-n}, and transfer threshold in Table~\ref{tab:two-end} has been validated by reproducible Python verification code using exact Gamma/incomplete-beta evaluations and strict outward rounding, archived with the supplementary verification artifacts. Formal machine-checked Lean~4 verification of Propositions~\ref{prop:per-eq} and~\ref{prop:lune-asymp}, Lemmas~\ref{lem:norm-cap}--\ref{lem:slice-mono}, and Theorems~\ref{thm:finite-n}--\ref{thm:two-end} has not yet been carried out and remains future work.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established a dimension- and angle-uniform reverse comparison between Euclidean sphere packings and spherical codes, pairing dual-regime latitude-band projection with flat-torus eviction and exact spherical-cap outer-volume absorption. Asymptotically, the comparison proves that the normalized spherical-code scale $B_n(s_n) = s_n M(n+1, \theta_n)^{1/n}$ is asymptotically equivalent to $D_n = \Delta_n^{1/n}$ along \emph{every} shrinking angle sequence $s_n \downarrow 0$, while locking the exact asymptotic limit of single-sphere eviction-cap bounds at $F(d, s)$ and producing explicit two-end transfer windows at both the Minkowski and Kabatiansky--Levenshtein boundaries.
+
+Three natural open problems emerge directly from this analysis:
+\begin{enumerate}
+  \item \emph{Multi-ball overlap accounting beyond $F(d, s)$:} Theorem~\ref{thm:optimality} shows that no single-sphere refinement of $|B(x_i, 2a) \setminus \overline{B}_R^n|$ can improve $F(d, s)$. Because the projected centers $x_i$ are $2a$-separated while the eviction balls have radius $2a$, neighboring outer lunes overlap substantially. Exploiting multi-ball overlaps in $\bigl|\bigcup_{i=1}^m (B(x_i, 2a) \setminus \overline{B}_R^n)\bigr|$ to beat $F(d, s)$—particularly near $d = 1/2$, where closing the $\frac{3s^2}{2\ln 2}$ gap to Chabauty--Shannon--Wyner would have major consequences—remains wide open.
+  \item \emph{Lattice-preserving reverse comparison:} As noted in Remark~\ref{rem:lattice-scope}, torus eviction yields $\Delta_n^{\mathrm{per}} = \Delta_n$ but breaks lattice additivity. Determining whether an analogous reverse comparison holds in terms of $\Delta_n^{\mathrm{lat}}$ is directly linked to the open question of whether $c_\pm^{\mathrm{lat}} = c_\pm$.
+  \item \emph{Existence of the small-angle limit:} By Theorem~\ref{thm:asymptotic}(b), proving that $\lim_{n\to\infty} B_n(s_n)$ exists for even a \emph{single} shrinking sequence $s_n \downarrow 0$ would prove that the Euclidean sphere-packing density exponent $\lim_{n\to\infty} \frac{1}{n}\log_2 \Delta_n$ exists.
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:norm-cap}}\label{app:norm-cap}
+
+\begin{IEEEproof}
+\emph{Part (a):} For every integer $n \ge 1$, the Beta-function identity~\eqref{eq:Zn-def} and the recurrence $\Gamma(x + 1) = x\Gamma(x)$ yield the exact Wallis-type product
+\begin{equation}\label{eq:wallis-Zn}
+Z_n Z_{n+1}
+= \frac{\pi\,\Gamma(n/2)\Gamma((n+1)/2)}{\Gamma((n+1)/2)\Gamma(n/2 + 1)}
+= \frac{\pi\,\Gamma(n/2)}{(n/2)\Gamma(n/2)}
+= \frac{2\pi}{n}.
+\end{equation}
+(Note that $Z_1 = \int_{-1}^1 (1 - h^2)^{-1/2}\,dh = \pi$ converges and satisfies $Z_1 Z_2 = \pi \cdot 2 = 2\pi$.) Because $0 < 1 - h^2 < 1$ on $(-1, 1) \setminus \{0\}$, the integrand $(1 - h^2)^{(n-2)/2}$ is strictly decreasing in $n$ almost everywhere on $(-1, 1)$, so $Z_{n+1} < Z_n$ for every $n \ge 1$. Combining monotonicity with~\eqref{eq:wallis-Zn} yields, for every $n \ge 2$,
+\[
+Z_n^2 > Z_n Z_{n+1} = \frac{2\pi}{n}
+\qquad \text{and} \qquad
+Z_n^2 < Z_{n-1} Z_n = \frac{2\pi}{n - 1},
+\]
+which gives $\sqrt{2\pi/n} < Z_n < \sqrt{2\pi/(n - 1)}$ immediately (matching the general Gamma-ratio inequalities of Wendel~\cite{Wendel1948} and Gautschi~\cite{Gautschi1959} at half-integer arguments). Finally, from~\eqref{eq:vn-def} and~\eqref{eq:Zn-def},
+\[
+\frac{v_{n-1}}{v_n}
+= \frac{\Gamma(n/2 + 1)}{\sqrt{\pi}\,\Gamma((n+1)/2)}
+= \frac{(n/2)\Gamma(n/2)}{\sqrt{\pi}\,\Gamma((n+1)/2)}
+= \frac{n}{2\pi}\cdot\frac{\sqrt{\pi}\,\Gamma(n/2)}{\Gamma((n+1)/2)}
+= \frac{n Z_n}{2\pi}.
+\]
+
+\emph{Part (b):} For $t = 0$, $K(u, 0)$ is an open half-ball of $B_1^n$, so $\kappa_n(0) = \tilde{\kappa}_n(0) = \frac{1}{2}$. Now fix $t \in (0, 1)$. Every $z \in K(u, t)$ satisfies $|z| < 1$ and $u \cdot z > t$, hence
+\[
+|z - tu|^2 = |z|^2 - 2t(u \cdot z) + t^2 < 1 - 2t^2 + t^2 = 1 - t^2
+\qquad \text{and} \qquad
+(z - tu) \cdot u = u \cdot z - t > 0.
+\]
+Thus $K(u, t)$ is contained in the open upper half-ball $H(u, t) := \{z \in B(tu, \sqrt{1 - t^2}) : (z - tu) \cdot u > 0\}$ of volume $\frac{1}{2} v_n (1 - t^2)^{n/2}$. Strict inclusion holds for every $t \in (0, 1)$ because, choosing any unit vector $w \perp u$ and $0 < \varepsilon < \frac{1}{2}\min(t, \sqrt{1 - t^2})$, the point $z_\varepsilon := (t + \varepsilon) u + \sqrt{1 - t^2 - 2\varepsilon^2}\, w$ satisfies $(z_\varepsilon - tu) \cdot u = \varepsilon > 0$ and $|z_\varepsilon - tu|^2 = 1 - t^2 - \varepsilon^2 < 1 - t^2$, so $z_\varepsilon \in H(u, t)$, whereas $|z_\varepsilon|^2 = 1 + \varepsilon(2t - \varepsilon) > 1$, so a nonempty open neighborhood of $z_\varepsilon$ lies in $H(u, t) \setminus B_1^n$. Hence $\kappa_n(t) < \frac{1}{2}(1 - t^2)^{n/2}$. For the elementary bound, since $1 \le y/t$ on $[t, 1]$,
+\[
+\kappa_n(t)
+= \frac{v_{n-1}}{v_n}\int_t^1 (1 - y^2)^{(n-1)/2}\,dy
+\le \frac{v_{n-1}}{v_n\, t}\int_t^1 y(1 - y^2)^{(n-1)/2}\,dy
+= \frac{v_{n-1}}{v_n}\frac{(1 - t^2)^{(n+1)/2}}{(n + 1) t}.
+\]
+Taking the minimum with $\frac{1}{2}(1 - t^2)^{n/2}$ gives $\kappa_n(t) \le \tilde{\kappa}_n(t) \le \frac{1}{2}(1 - t^2)^{n/2}$.
+\end{IEEEproof}
+
+\section{Exact Integral and Polynomial Asymptotics of the Outer Lune}\label{app:lune}
+
+We record the exact slice integral and precise polynomial prefactor of the outer lune $\lambda_n(a, R_t)$ at $R_t = \sqrt{1 + 4a^2 + 4at}$ for fixed $a > 0$ and $t \in (0, 1)$, refining~\eqref{eq:lune-exp-rate} in Theorem~\ref{thm:optimality}(a).
+
+\begin{proposition}\label{prop:lune-asymp}
+For every $n \ge 2$, $a > 0$, and $t \in [0, 1)$, with $R_t = \sqrt{1 + 4a^2 + 4at}$,
+\begin{equation}\label{eq:lune-integral}
+\lambda_n(a, R_t) = \frac{v_{n-1}}{v_n}\int_t^1 \!\left[(1 - y^2)^{(n-1)/2} - \max\!\left(0,\; 1 - y^2 - \frac{y - t}{a}\right)^{(n-1)/2}\right]dy.
+\end{equation}
+Moreover, for every fixed $a > 0$ and $t \in (0, 1)$, as $n \to \infty$,
+\begin{equation}\label{eq:lune-exact-asymp}
+\lambda_n(a, R_t) = \bigl(1 + o(1)\bigr)\frac{\sqrt{1 - t^2}}{\sqrt{2\pi n}\, t (1 + 2at)}\,(1 - t^2)^{n/2},
+\qquad
+\kappa_n(t) = \bigl(1 + o(1)\bigr)\frac{\sqrt{1 - t^2}}{\sqrt{2\pi n}\, t}\,(1 - t^2)^{n/2},
+\end{equation}
+and consequently $\lim_{n \to \infty} \lambda_n(a, R_t)/\kappa_n(t) = (1 + 2at)^{-1} \in (0, 1)$.
+\end{proposition}
+
+\begin{IEEEproof}
+Decompose $z \in B_1^n$ as $z = y u + z_\perp$ with $y = u \cdot z \in (-1, 1)$ and $z_\perp \perp u$, $|z_\perp|^2 < 1 - y^2$. Expanding $|u + 2az|^2 > R_t^2 = 1 + 4a^2 + 4at$ gives
+\[
+4a y + 4a^2(y^2 + |z_\perp|^2) > 4a^2 + 4at \iff |z_\perp|^2 > 1 - y^2 - \frac{y - t}{a}.
+\]
+Because $|z_\perp|^2 < 1 - y^2$, this condition can hold only for $y > t$, where $|z_\perp|^2$ ranges over the interval $\bigl(\max(0, 1 - y^2 - (y - t)/a),\, 1 - y^2\bigr)$. Integrating the $(n-1)$-dimensional shell cross-section volume over $y \in (t, 1)$ yields~\eqref{eq:lune-integral}.
+
+Now fix $a > 0$ and $t \in (0, 1)$, and substitute $y = t + \tau/n$ ($\tau \in [0, n(1 - t)]$, $dy = d\tau/n$) into~\eqref{eq:lune-integral}:
+\[
+\lambda_n(a, R_t) = \frac{v_{n-1}}{n v_n}(1 - t^2)^{(n-1)/2} \int_0^\infty f_n(\tau)\,d\tau,
+\]
+where
+\[
+f_n(\tau) := \1_{\tau \le n(1 - t)} \left[\left(\frac{1 - y^2}{1 - t^2}\right)^{(n-1)/2} - \left(\max\!\left(0,\; \frac{1 - y^2 - (y - t)/a}{1 - t^2}\right)\right)^{(n-1)/2}\right].
+\]
+For every $\tau \in [0, n(1 - t)]$ and $n \ge 2$, using $y^2 - t^2 = \frac{2t\tau}{n} + \frac{\tau^2}{n^2} \ge \frac{2t\tau}{n}$, noting $1 - \frac{2t\tau}{n(1 - t^2)} \ge 1 - \frac{2t}{1 + t} = \frac{1 - t}{1 + t} > 0$, and applying $1 - x \le e^{-x}$,
+\[
+0 \le f_n(\tau)
+\le \left(1 - \frac{2t\tau}{n(1 - t^2)}\right)^{(n-1)/2}
+\le \exp\!\left(-\frac{n - 1}{n}\,\frac{t\tau}{1 - t^2}\right)
+\le \exp\!\left(-\frac{t\tau}{2(1 - t^2)}\right) =: g(\tau).
+\]
+Since $g \in L^1([0, \infty))$ and for every fixed $\tau \ge 0$,
+\[
+\lim_{n \to \infty} f_n(\tau) = \exp\!\left(-\frac{t\tau}{1 - t^2}\right) - \exp\!\left(-\frac{(t + 1/(2a))\tau}{1 - t^2}\right),
+\]
+the Dominated Convergence Theorem yields
+\[
+\lim_{n \to \infty} \int_0^\infty f_n(\tau)\,d\tau
+= (1 - t^2)\left(\frac{1}{t} - \frac{1}{t + 1/(2a)}\right)
+= \frac{1 - t^2}{t(1 + 2at)}.
+\]
+By Lemma~\ref{lem:norm-cap}(a), $\frac{v_{n-1}}{n v_n} = \frac{Z_n}{2\pi} = (1 + o(1))/\sqrt{2\pi n}$. Multiplying by $(1 - t^2)^{(n-1)/2} = (1 - t^2)^{-1/2}(1 - t^2)^{n/2}$ gives the first formula in~\eqref{eq:lune-exact-asymp}. Repeating the identical calculation without the subtracted term yields the second formula for $\kappa_n(t)$, and taking their ratio gives $(1 + 2at)^{-1}$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. All analytical proofs were independently audited and accompanied by reproducible Python numerical verification scripts, while formal Lean~4 verification is pending; no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

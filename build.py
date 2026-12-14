@@ -803,6 +803,10 @@ PAPER_PROBLEMS = {
     "two-intersection-rectangle-samplers": ["log-rank-conjecture"],
     "quantum-log-rank-degree-sign-rank": ["quantum-log-rank-conjecture"],
     "nof-disjointness-collision-barriers": ["nof-set-disjointness"],
+    "sample-compression-side-bits": ["sample-compression-linear-vc"],
+    "sparse-pca-herglotz-query-bounds": ["sparse-pca-computational-gap"],
+    "sphere-packing-reverse-comparison": ["sphere-packing-density-exponent"],
+    "qubit-holevo-stability": ["holevo-additivity-qubit-channels"],
 }
 
 _TEX_ACCENTS = {

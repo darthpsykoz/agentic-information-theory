@@ -1,0 +1,527 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Quantitative Product-State Stability for the Holevo Capacity of Qubit Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Additivity of Holevo capacity, qubit quantum channels, product-state stability, resolvent inequality, Bloch-ball strong concavity, dephasing channels}
+}
+
+% IEEEtran's native theorem styling (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\calV}{\mathcal{V}}
+
+\title{Quantitative Product-State Stability for the Holevo Capacity of Qubit Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; numerical checks are verified by reproducible
+computation and cross-checked by independent agents, while formalization in Lean~4 is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/qubit-holevo-stability.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Quantitative Product-State Stability for Qubit Channels}{Quantitative Product-State Stability for Qubit Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Additivity of the Holevo capacity guarantees that product ensembles attain the classical capacity of tensor-power quantum channels, but it neither rules out entangled optimal ensembles nor quantifies the capacity penalty of entangled signals. We establish quantitative product-state stability bounds for single-qubit channels, separating unconditional analytic results from conditional consequences of recent block-entropy methods. First, we prove three unconditional tools: an elementary binary-quartic and Schur-complement proof of the rank-one off-diagonal normal form for arbitrary qubit channels with a depolarizing reserve; a two-sided Pauli-dephasing resolvent inequality bounding bipartite output mutual information uniformly in the partner dimension by $3(1-\lambda)/\lambda$ times the partner constrained Holevo function, where $\lambda > 0$ is the smallest eigenvalue of the unnormalized Choi matrix; and $\frac{1}{\ln 2}$-strong concavity of qubit Bloch-ball entropy. Second, explicitly conditional on the unrefereed Schur-weighted block entropy inequality of Wu, we derive the sharpened stability constant $k_*(\lambda) = 2\lambda^2/(3 - 4\lambda + 2\lambda^2)$ (up to $7/3$ times sharper than the one-sided baseline) and prove a Holevo deficit at least $\frac{2k_*(\lambda)s^2}{\ln 2}\sum_x p_x \max_j \det(\rho_{x,j})$, forcing every positive-weight signal in any optimal ensemble of a nonconstant interior-Choi channel to be a pure product. An unconditional classical counterexample proves that $\max_j \det(\rho_{x,j})$ cannot be upgraded to $\sum_j \det(\rho_{x,j})$. Finally, on the singular-Choi boundary ($\lambda = 0$), we prove unconditionally that every non-unitary qubit dephasing channel with parameter $p \in (0,1/2]$ obeys the deficit bound $\frac{8p(1-p)}{\ln 2}\sum_x p_x \max_j \det(\rho_{x,j})$, uniquely forcing pure rotated computational-basis product optimizers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Additivity of Holevo capacity, Bloch-ball strong concavity, depolarizing reserve, Pauli-dephasing resolvent bound, product-state stability, qubit quantum channels.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{B}{y} the Holevo--Schumacher--Westmoreland (HSW) coding theorem~\cite{SchumacherWestmoreland97,Holevo98}, the classical capacity $C(\calN)$ of a finite-dimensional quantum channel $\calN$ equals the regularized Holevo capacity $\lim_{n\to\infty} \frac{1}{n}\chi(\calN^{\otimes n})$. Following Shor's global equivalence of additivity conjectures~\cite{Shor04}, Fukuda and Wolf's direct-sum reductions~\cite{FukudaWolf07}, and Hastings's high-dimensional counterexample~\cite{Hastings09}, attention has focused on low-dimensional physical channels---above all single-qubit channels, whose 12-real-parameter affine Bloch geometry was classified by Ruskai, Szarek, and Werner~\cite{RuskaiSzarekWerner02}. Strong additivity $\chi(\calN \otimes \calM) = \chi(\calN) + \chi(\calM)$ for every finite-dimensional partner $\calM$ was established early for entanglement-breaking channels~\cite{Shor02}, unital qubit channels~\cite{KingRuskai01,King02}, and depolarizing channels~\cite{King03}, while channels with small environments were analyzed for quantum capacity in~\cite{WolfPerezGarcia07}. More recently, two unrefereed preprints have advanced non-unital qubit additivity: Fang~\cite{Fang26} established strong additivity and the exact strong-converse exponent for all generalized amplitude-damping channels (GADCs), and Wu~\cite{Wu26} introduced a Schur-weighted block entropy inequality (Theorem~3.1 of~\cite{Wu26}) to obtain strong additivity for all qubit channels.
+
+Even when strong additivity $\chi(\calN^{\otimes n}) = n\chi(\calN)$ holds, a finer structural and quantitative question remains largely open: \emph{must every optimal ensemble for $\calN^{\otimes n}$ consist exclusively of pure product states, and how large is the Holevo deficit $n\chi(\calN) - \chi(\calN^{\otimes n};\calE)$ when an ensemble $\calE = \{p_x,\rho_x\}$ uses entangled or mixed signals?} As Shirokov~\cite{Shirokov06} observed in studying optimal sets of tensor-product channels, additivity implies hereditary properties of optimal average states but does not rule out entangled signals attaining equality---indeed, the noiseless qubit identity channel admits optimal entangled orthonormal bases such as Bell states, so universal strictness is false.
+
+\subsection{Positioning Relative to Prior Art}
+To situate our contribution quantitatively, Table~\ref{tab:prior-art} summarizes the strongest existing results alongside the present work. Four points define the gap we address:
+\begin{enumerate}
+\item \emph{Strongest existing results:} King~\cite{King02} and Shor~\cite{Shor02} proved strong additivity for unital and entanglement-breaking qubit channels; Shirokov~\cite{Shirokov06} characterized hereditary properties of optimal sets assuming additivity without quantitative penalties; Fang~\cite{Fang26} treated GADCs; and Wu~\cite{Wu26} derived strong additivity for all qubit channels from a Schur-weighted block entropy inequality. None of these works establishes a partner-dimension-independent quantitative lower bound on $n\chi(\calN) - \chi(\calN^{\otimes n};\calE)$ in terms of single-site entanglement or mixedness $\det(\rho_{x,j})$.
+\item \emph{Technical barrier:} Standard additivity proofs yield the nonnegativity of the bipartite convex-roof surplus $g_{\calN,\calM}(\rho) = S((\calN\otimes\calM)(\rho)) - F_\calN(a) - F_\calM(b) \ge 0$, which vanishes on all product states and does not distinguish entangled inputs from product inputs. Controlling the qubit marginal $a$ independently of an arbitrary partner channel $\calM$ of unbounded dimension $d_B$ requires a dimension-free transfer inequality from the partner output back to the qubit. Separately, singular-Choi channels ($\lambda_{\min}(J_\calN) = 0$) admit no completely depolarizing subtraction, causing any Choi-interiority bound to collapse.
+\item \emph{New analytical ingredients:} We combine four ingredients: (i) a depolarizing reserve inside the rank-one off-diagonal normal form yielding a strictly positive partner surplus $g \ge (\lambda_0 + \lambda_1)h_\calM(b) \ge 2\lambda h_\calM(b)$; (ii) a two-sided Pauli-dephasing resolvent sandwich $\lambda T \le Z_t$ and $P_j Z_t \le (1-\lambda)T$ that bounds bipartite mutual information by $\frac{3(1-\lambda)}{\lambda}h_\calM(b)$ uniformly in $d_B$; (iii) $\frac{1}{\ln 2}$-strong concavity of qubit Bloch-ball entropy via power-of-a-point chord variance, converting $h_\calN(a)$ into $\frac{2s^2}{\ln 2}\det(a)$; and (iv) an unconditional linear-entropy Hamming-weight damping bound for singular-Choi dephasing channels that requires neither Choi interiority nor Wu's block entropy inequality.
+\item \emph{Sharpness and remaining gaps:} The $\max_{1\le j\le n}\det(\rho_{x,j})$ scaling in $n$ is tight: by Proposition~\ref{prop:nosum}, replacing the maximum by a sum over sites fails on classical binary symmetric channels (and on dephasing channels) for any positive channel-dependent constant independent of $n$. The two-sided constant $k_*(\lambda) = 2\lambda^2/(3-4\lambda+2\lambda^2)$ strictly improves the one-sided baseline $2\lambda^2/(3+2\lambda^2)$ on $(0,1/2]$ by up to a factor of $7/3 \approx 2.333$. On Bell states at $p=1/2$, Theorem~\ref{thm:dephasing} recovers the exact $1$-bit deficit within a factor of $2\ln 2 \approx 1.386$. Two clear gaps remain: Theorem~\ref{thm:interior} relies explicitly on Wu's unrefereed Theorem~3.1~\cite{Wu26}, while non-dephasing singular-Choi qubit channels (such as amplitude damping) remain open.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Positioning Relative to Prior Art on Qubit Holevo Additivity and Stability}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Work & Channel class & Statement type & Status / dependence \\
+\midrule
+King~\cite{King02} & Unital qubit ($\lambda \ge 0$) & Strong additivity of $\chi, S_{\min}$ & Unconditional (published) \\
+Shor~\cite{Shor02} & Entanglement-breaking & Strong additivity of $\chi, S_{\min}$ & Unconditional (published) \\
+Shirokov~\cite{Shirokov06} & General (given additivity) & Hereditary optimal-set structure & Qualitative (no deficit bound) \\
+Hastings~\cite{Hastings09} & High-dimensional ($d \gg 2$) & Counterexample to additivity & Unconditional (published) \\
+Fang~\cite{Fang26} & Qubit GADCs & Strong additivity, strong converse & Unrefereed preprint \\
+Wu~\cite{Wu26} & All qubit channels & Strong additivity of $\chi, S_{\min}$ & Unrefereed preprint (Thm.~3.1) \\
+\midrule
+Lem.~\ref{lem:decomp}--\ref{lem:concavity}, Prop.~\ref{prop:nosum} & All / interior-Choi / BSC & Normal form, resolvent, no-sum & \textbf{Unconditional (Wu-free)} \\
+Thm.~\ref{thm:interior} & Interior-Choi ($\lambda > 0$) & Deficit $\ge \frac{2k_*(\lambda)s^2}{\ln 2}\sum_x p_x \max_j\det\rho_{x,j}$ & \textbf{Conditional (Assump.~\ref{assump:wu})} \\
+Thm.~\ref{thm:dephasing} & Dephasing ($\lambda = 0$, $p\in(0,\tfrac{1}{2}]$) & Deficit $\ge \frac{8p(1-p)}{\ln 2}\sum_x p_x \max_j\det\rho_{x,j}$ & \textbf{Unconditional (Wu-free)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Contributions and Separation of Conditional Scope}
+Because Wu's Schur-weighted block entropy inequality~\cite[Thm.~3.1]{Wu26} currently resides in an unrefereed preprint, we isolate its use as an explicit hypothesis (Assumption~\ref{assump:wu}) and strictly separate unconditional results from conditional ones throughout the paper:
+\begin{itemize}
+\item \textbf{Unconditional (Wu-free) results:} Lemma~\ref{lem:decomp} (self-contained binary-quartic and Schur complement proof of the rank-one off-diagonal normal form with reserve $E_i \ge \lambda I_2$), Lemma~\ref{lem:resolvent} (two-sided Pauli-dephasing resolvent bound yielding $I(A:B')_\omega \le \frac{3(1-\lambda)}{\lambda}h_\calM(b)$ uniformly in $d_B$), Lemma~\ref{lem:concavity} ($\frac{1}{\ln 2}$-strong concavity of qubit Bloch-ball entropy giving $h_\calN(a) \ge \frac{2s^2}{\ln 2}\det(a)$), Proposition~\ref{prop:nosum} (classical BSC and dephasing GHZ counterexample ruling out $\sum_j\det(\rho_{x,j})$), and Theorem~\ref{thm:dephasing} (quantitative pure-product stability and optimizer classification for all non-unitary singular-Choi qubit dephasing channels).
+\item \textbf{Conditional result (explicitly assuming Assumption~\ref{assump:wu}):} Theorem~\ref{thm:interior} establishes the asymmetric diagonal reserve $(\lambda_0 + \lambda_1)h_\calM(b) \ge 2\lambda h_\calM(b)$ on $g_{\calN,\calM}(\rho)$, the sharpened partner-independent bound $g_{\calN,\calM}(\rho) \ge k_*(\lambda)h_\calN(a)$ with $k_*(\lambda) = 2\lambda^2/(3-4\lambda+2\lambda^2)$, the $n$-copy quantitative stability inequality, and pure-product uniqueness for every nonconstant interior-Choi qubit channel ($\lambda s > 0$).
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes notation, convex-roof identities, and Choi and Bloch parameters. Section~\ref{sec:unconditional} proves the three unconditional analytic tools (Lemmas~\ref{lem:decomp}--\ref{lem:concavity}). Section~\ref{sec:interior} states Assumption~\ref{assump:wu}, proves the conditional stability result for interior-Choi channels (Theorem~\ref{thm:interior}), exhibits a singular-Choi channel with positive asymmetric diagonal reserve (Remark~\ref{rem:asymmetric}), and proves the unconditional no-sum obstruction (Proposition~\ref{prop:nosum}). Section~\ref{sec:dephasing} proves unconditional pure-product stability for singular-Choi dephasing channels (Theorem~\ref{thm:dephasing}). Section~\ref{sec:numerics} reports reproducible numerical checks and outward-rounded comparisons of stability constants. Section~\ref{sec:conclusion} concludes with open problems.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+Let $\calH_A = \mathbb{C}^2$ be a single-qubit Hilbert space, and let $\calH_B$ and $\calH_{B'}$ be arbitrary finite-dimensional Hilbert spaces. Write $\calB(\calH)$ for the linear operators on $\calH$, $I_\calH$ (or $I_d$ on $\mathbb{C}^d$) for the identity, and $\calD(\calH) := \{\rho \in \calB(\calH) : \rho \ge 0,\; \Tr(\rho) = 1\}$ for the density operators. A quantum channel $\calL : \calB(\calH_{\mathrm{in}}) \to \calB(\calH_{\mathrm{out}})$ is a completely positive trace-preserving (CPTP) linear map whose Hilbert--Schmidt adjoint $\calL^*$ satisfies $\Tr(Y\calL(X)) = \Tr(\calL^*(Y)X)$.
+
+All logarithms and entropies are measured in bits ($\log_2$). The von Neumann entropy is $S(\rho) := -\Tr(\rho\log_2\rho)$ (with $0\log_2 0 := 0$), and the binary entropy is $H_2(p) := -p\log_2 p - (1-p)\log_2(1-p)$ for $p \in [0,1]$. When $\rho,\sigma \in \calD(\calH)$ satisfy $\supp(\rho) \subseteq \supp(\sigma)$, their quantum relative entropy is $D(\rho\|\sigma) := \Tr[\rho(\log_2\rho - \log_2\sigma)]$. For a bipartite state $\omega \in \calD(\calH_A\otimes\calH_{B'})$ with marginals $\omega_A = \Tr_{B'}(\omega)$ and $\omega_{B'} = \Tr_A(\omega)$, the quantum mutual information is
+\begin{equation}\label{eq:mi-def}
+I(A:B')_\omega := S(\omega_A) + S(\omega_{B'}) - S(\omega) = D(\omega \,\|\, \omega_A \otimes \omega_{B'}).
+\end{equation}
+
+For a finite input ensemble $\calE = \{p_x, \rho_x\}$ ($p_x \ge 0$, $\sum_x p_x = 1$, $\rho_x \in \calD(\calH_{\mathrm{in}})$) with average state $\bar{\rho} = \sum_x p_x \rho_x$, the Holevo information and one-shot Holevo capacity of $\calL$ are
+\begin{equation}\label{eq:holevo-def}
+\chi(\calL; \calE) := S(\calL(\bar{\rho})) - \sum_x p_x S(\calL(\rho_x)), \qquad \chi(\calL) := \max_{\calE} \chi(\calL; \calE).
+\end{equation}
+Following Holevo and Shirokov~\cite{HolevoShirokov04}, define the convex roof of the output entropy $F_\calL : \calD(\calH_{\mathrm{in}}) \to [0,\infty)$ and the constrained Holevo function $h_\calL : \calD(\calH_{\mathrm{in}}) \to [0,\infty)$ by
+\begin{align}
+F_\calL(a) &:= \inf\left\{\sum_k q_k S(\calL(\phi_k)) : a = \sum_k q_k \phi_k,\; q_k \ge 0,\; \sum_k q_k = 1,\; \phi_k \in \calD(\calH_{\mathrm{in}})\right\}, \nonumber\\
+h_\calL(a) &:= S(\calL(a)) - F_\calL(a).\label{eq:roof-def}
+\end{align}
+By Carath\'eodory's theorem, compactness of the pure-state set, and concavity of $S \circ \calL$, the infimum in~\eqref{eq:roof-def} is attained by a finite decomposition into pure states (allowing mixed components does not lower the infimum), $F_\calL$ is convex and continuous, and $\chi(\calL) = \max_{a \in \calD(\calH_{\mathrm{in}})} h_\calL(a)$. For a bipartite input $\rho \in \calD(\mathbb{C}^2 \otimes \calH_B)$ with marginals $a = \Tr_B(\rho)$ and $b = \Tr_A(\rho)$ and output $\omega = (\calN\otimes\calM)(\rho)$, we define the \emph{additivity surplus}
+\begin{equation}\label{eq:surplus-def}
+g_{\calN,\calM}(\rho) := S(\omega) - F_\calN(a) - F_\calM(b).
+\end{equation}
+Adding~\eqref{eq:mi-def} and~\eqref{eq:surplus-def} yields the exact conservation identity
+\begin{equation}\label{eq:conservation}
+g_{\calN,\calM}(\rho) + I(A:B')_\omega = h_\calN(a) + h_\calM(b).
+\end{equation}
+
+For a qubit channel $\calN : \calB(\mathbb{C}^2) \to \calB(\mathbb{C}^2)$, its unnormalized Choi matrix (of trace $2$) is
+\begin{equation}\label{eq:choi-def}
+J_\calN := \sum_{i,j=0}^1 |i\rangle\langle j| \otimes \calN(|i\rangle\langle j|) \in \calB(\mathbb{C}^2 \otimes \mathbb{C}^2), \qquad \lambda := \lambda_{\min}(J_\calN) \in \bigl[0, \tfrac{1}{2}\bigr].
+\end{equation}
+The upper bound $\lambda \le 1/2$ follows from $\Tr(J_\calN) = 2$ and $\dim(\mathbb{C}^2\otimes\mathbb{C}^2) = 4$, with $\lambda = 1/2$ if and only if $\calN(X) = \frac{1}{2}I_2\Tr(X)$ is the completely depolarizing channel. Moreover, because the unnormalized Choi matrix of $X \mapsto \lambda I_2\Tr(X)$ is $\lambda I_4$, complete positivity of the residual map $\calN_\lambda(X) := \calN(X) - \lambda I_2\Tr(X)$ is equivalent to $J_\calN \ge \lambda I_4$.
+
+In Bloch coordinates, every qubit state $a \in \calD(\mathbb{C}^2)$ has the unique representation $a = \frac{1}{2}(I_2 + v_a \cdot \bm{\sigma})$ with $v_a \in B_1(0) := \{v \in \mathbb{R}^3 : \|v\|_2 \le 1\}$ and $\bm{\sigma} = (\sigma_1, \sigma_2, \sigma_3)$ the Pauli matrices. The eigenvalues of $a$ are $(1 \pm \|v_a\|_2)/2$, so
+\begin{equation}\label{eq:det-bloch}
+\det(a) = \frac{1 - \|v_a\|_2^2}{4}, \qquad S(a) = H_2\!\left(\frac{1 + \|v_a\|_2}{2}\right).
+\end{equation}
+Every qubit channel acts affinely on Bloch vectors as $v_{\calN(a)} = T_\calN v_a + t_\calN$ ($T_\calN \in \mathbb{R}^{3\times 3}$, $t_\calN \in \mathbb{R}^3$)~\cite{RuskaiSzarekWerner02}. We denote its top linear singular value by $s := \|T_\calN\|_{\mathrm{op}} = \sigma_{\max}(T_\calN) \in [0,1]$; note that $s = 0$ if and only if $\calN$ is a constant (replacer) channel. For an $n$-qubit state $\rho \in \calD((\mathbb{C}^2)^{\otimes n})$, we write $\rho_j \in \calD(\mathbb{C}^2)$ for its $j$-th single-qubit marginal ($1 \le j \le n$).
+
+\section{Unconditional Structural and Analytic Tools}\label{sec:unconditional}
+Every result in this section is completely unconditional and self-contained.
+
+\subsection{Rank-One Off-Diagonal Normal Form with Depolarizing Reserve}
+The structural decomposition below was introduced by Wu~\cite[Lemma~5.1]{Wu26} as the starting point for qubit additivity. We give an elementary, self-contained proof via a binary quartic and Schur-complement factorization, together with a depolarizing-reserve refinement that enforces $E_i \ge \lambda I_2$.
+
+\begin{lemma}[Rank-One Off-Diagonal Decomposition with Reserve; Unconditional]\label{lem:decomp}
+For every qubit CPTP channel $\calN : \calB(\mathbb{C}^2) \to \calB(\mathbb{C}^2)$ with $\lambda = \lambda_{\min}(J_\calN) \in [0, 1/2]$, there exist an orthonormal output basis $\{|\psi_0\rangle, |\psi_1\rangle\}$ of $\mathbb{C}^2$, a linear operator $K \in \calB(\mathbb{C}^2)$, and positive semidefinite operators $E_0, E_1 \in \calB(\mathbb{C}^2)$ satisfying $E_0 \ge \lambda I_2$, $E_1 \ge \lambda I_2$, and $K^* K + E_0 + E_1 = I_2$ such that
+\begin{equation}\label{eq:normal-form}
+\calN(X) = K X K^* + \sum_{i=0}^1 |\psi_i\rangle\langle\psi_i|\,\Tr(E_i X) \qquad \forall X \in \calB(\mathbb{C}^2).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+We first establish~\eqref{eq:normal-form} with $E_0, E_1 \ge 0$ for an arbitrary qubit CPTP channel $\calN$. For any nonzero pair $(z, w) \in \mathbb{C}^2 \setminus \{(0,0)\}$, define the orthonormal basis
+\begin{equation*}
+|\psi_0(z,w)\rangle := \frac{1}{\sqrt{|z|^2 + |w|^2}}\begin{pmatrix} z \\ w \end{pmatrix}, \qquad
+|\psi_1(z,w)\rangle := \frac{1}{\sqrt{|z|^2 + |w|^2}}\begin{pmatrix} -\bar{w} \\ \bar{z} \end{pmatrix}.
+\end{equation*}
+A direct multiplication gives
+\begin{equation*}
+|\psi_0(z,w)\rangle\langle\psi_1(z,w)| = \frac{1}{|z|^2 + |w|^2} M(z,w), \qquad M(z,w) := \begin{pmatrix} -zw & z^2 \\ -w^2 & zw \end{pmatrix}.
+\end{equation*}
+Crucially, every entry of $M(z,w)$ is a homogeneous polynomial of degree~$2$ in $(z,w)$ alone (without complex conjugates). By linearity of the adjoint $\calN^*$, the entries of $\calN^*(M(z,w))$ are homogeneous polynomials of degree~$2$ in $(z,w)$, so $P(z,w) := \det(\calN^*(M(z,w)))$ is a homogeneous polynomial of degree~$4$ in $(z,w)$ (possibly identically zero). Over $\mathbb{C}$, $P$ always admits a nontrivial zero $(z_0, w_0) \ne (0,0)$: if $P(1,0) = 0$ take $(1,0)$; otherwise $P(z,1)$ is a univariate complex polynomial of exact degree~$4$ and hence has a root $z_0 \in \mathbb{C}$, giving $(z_0, 1)$.
+
+Fix $\{|\psi_0\rangle, |\psi_1\rangle\} := \{|\psi_0(z_0,w_0)\rangle, |\psi_1(z_0,w_0)\rangle\}$ and set $E_{ij} := |\psi_i\rangle\langle\psi_j|$. Consider the $4\times 4$ block matrix
+\begin{equation*}
+\begin{pmatrix} A & B \\ B^* & C \end{pmatrix} := \begin{pmatrix} \calN^*(E_{00}) & \calN^*(E_{01}) \\ \calN^*(E_{10}) & \calN^*(E_{11}) \end{pmatrix} = (\id_2 \otimes \calN^*)(|\Phi_\psi\rangle\langle\Phi_\psi|),
+\end{equation*}
+where $|\Phi_\psi\rangle := |0\rangle|\psi_0\rangle + |1\rangle|\psi_1\rangle$. Since $\calN^*$ is completely positive, this block matrix is positive semidefinite (in particular $A, C \ge 0$), and by choice of $(z_0, w_0)$ we have $\det(B) = (|z_0|^2 + |w_0|^2)^{-2} P(z_0, w_0) = 0$, so $\rank(B) \le 1$.
+
+If $B = 0$, set $K = 0$, $E_0 = A \ge 0$, and $E_1 = C \ge 0$. If $\rank(B) = 1$, positive semidefiniteness of $\begin{pmatrix} A & B \\ B^* & C \end{pmatrix}$ implies by the generalized Schur complement that $\ran(B) \subseteq \ran(A)$ and $B^* A^+ B \le C$, where $A^+$ is the Moore--Penrose pseudoinverse of $A$. The operator $M := (A^+)^{1/2} B$ has rank~$1$ and satisfies $\ran(M) \subseteq \ran(A)$, so we may factor $M = |u\rangle\langle v|$ with $\|u\|_2 = 1$, $u \in \ran(A)$, and $v \in \mathbb{C}^2$. Setting $|u_0\rangle := A^{1/2}|u\rangle$ and $|u_1\rangle := |v\rangle$ yields:
+\begin{align*}
+|u_0\rangle\langle u_1| &= A^{1/2}|u\rangle\langle v| = A^{1/2}(A^+)^{1/2} B = B, \\
+|u_0\rangle\langle u_0| &= A^{1/2}|u\rangle\langle u|A^{1/2} \le A^{1/2} I_2 A^{1/2} = A, \\
+|u_1\rangle\langle u_1| &= |v\rangle\langle v| = M^* M = B^* A^+ B \le C,
+\end{align*}
+where the first line uses that $A^{1/2}(A^+)^{1/2}$ is the orthogonal projector onto $\ran(A) \supseteq \ran(B)$.
+Define $K := |\psi_0\rangle\langle u_0| + |\psi_1\rangle\langle u_1|$, $E_0 := A - |u_0\rangle\langle u_0| \ge 0$, and $E_1 := C - |u_1\rangle\langle u_1| \ge 0$. Let $\widetilde{\calN}(X) := K X K^* + \sum_{i=0}^1 |\psi_i\rangle\langle\psi_i|\Tr(E_i X)$. Its adjoint satisfies $\widetilde{\calN}^*(Y) = K^* Y K + \sum_{i=0}^1 \langle\psi_i|Y|\psi_i\rangle E_i$, which evaluates on the matrix-unit basis $\{E_{ij}\}$ to $\widetilde{\calN}^*(E_{00}) = |u_0\rangle\langle u_0| + E_0 = A$, $\widetilde{\calN}^*(E_{11}) = |u_1\rangle\langle u_1| + E_1 = C$, $\widetilde{\calN}^*(E_{01}) = |u_0\rangle\langle u_1| = B$, and $\widetilde{\calN}^*(E_{10}) = B^*$. Thus $\widetilde{\calN}^* = \calN^*$ and hence $\widetilde{\calN} = \calN$, with $K^* K + E_0 + E_1 = \calN^*(I_2) = I_2$.
+
+Finally, to enforce $E_i \ge \lambda I_2$: if $\lambda = 1/2$, then $\calN(X) = \frac{1}{2}I_2\Tr(X)$ and taking $K = 0$, $E_0 = E_1 = \frac{1}{2}I_2$ suffices in any orthonormal basis. If $0 \le \lambda < 1/2$, the rescaled remainder $\calN'(X) := (1-2\lambda)^{-1}(\calN(X) - \lambda I_2\Tr(X))$ is a qubit CPTP channel (since $J_{\calN'} = (1-2\lambda)^{-1}(J_\calN - \lambda I_4) \ge 0$ and $\Tr(\calN'(X)) = \Tr(X)$). Applying the decomposition above to $\calN'$ gives $\{|\psi_0\rangle,|\psi_1\rangle\}$, $K'$, and $E_0', E_1' \ge 0$; setting $K := \sqrt{1-2\lambda}\,K'$ and $E_i := (1-2\lambda)E_i' + \lambda I_2 \ge \lambda I_2$ recovers~\eqref{eq:normal-form} because $\sum_{i=0}^1 |\psi_i\rangle\langle\psi_i| = I_2$.
+\end{IEEEproof}
+
+\subsection{Two-Sided Pauli-Dephasing Resolvent Comparison}
+To transfer entropy surplus from an arbitrary partner channel $\calM$ of unbounded dimension back to the qubit, we control bipartite mutual information via the three Pauli dephasings $P_j(W) := \frac{1}{2}\bigl(W + (\sigma_j \otimes I_{B'}) W (\sigma_j \otimes I_{B'})\bigr)$ ($j \in \{1,2,3\}$). Crucially, the lower bound $Z_t \ge \lambda T$ automatically forces a complementary upper bound $P_j Z_t \le (1-\lambda)T$ on each dephased path, sharpening the coefficient from $1/\lambda$ to $(1-\lambda)/\lambda$.
+
+\begin{lemma}[Two-Sided Pauli-Dephasing Resolvent Bound; Unconditional]\label{lem:resolvent}
+Let $\calN : \calB(\mathbb{C}^2) \to \calB(\mathbb{C}^2)$ be a qubit channel with $\lambda = \lambda_{\min}(J_\calN) \in (0, 1/2]$, and let $\calM : \calB(\calH_B) \to \calB(\calH_{B'})$ be a finite-dimensional quantum channel. For any bipartite input state $\rho \in \calD(\mathbb{C}^2 \otimes \calH_B)$ with marginals $a = \Tr_B(\rho)$ and $b = \Tr_A(\rho)$, let $\omega := (\calN \otimes \calM)(\rho)$ and $\sigma := \calN(a) \otimes \calM(b)$. Then
+\begin{equation}\label{eq:resolvent-bound}
+I(A:B')_\omega = D(\omega \| \sigma) \le \frac{1 - \lambda}{\lambda} \sum_{j=1}^3 D(P_j\omega \| P_j\sigma) \le \frac{3(1 - \lambda)}{\lambda}\, h_\calM(b).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\tau := \calM(b)$ and restrict $\calH_{B'}$ to $\mathcal{S} := \supp(\tau)$, on which $\tau > 0$. Because $\Tr_A(\omega) = \Tr_A(\sigma) = \tau$, both $\omega$ and $\sigma$ are supported inside $\mathcal{K} := \mathbb{C}^2 \otimes \mathcal{S}$. Set $T := I_2 \otimes \tau > 0$ on $\mathcal{K}$, $X := \omega - \sigma$, and $Z_t := (1-t)\sigma + t\omega = \sigma + tX$ for $t \in [0,1]$.
+
+Since $\calN_\lambda(W) = \calN(W) - \lambda I_2\Tr(W)$ is completely positive, $(\calN_\lambda \otimes \calM)(\rho) \ge 0$, which says $\omega \ge \lambda(I_2 \otimes \tau) = \lambda T$; likewise $\sigma = \calN(a)\otimes\tau \ge \lambda T$. By convexity, $Z_t \ge \lambda T > 0$ for all $t \in [0,1]$. Now fix $j \in \{1,2,3\}$ and let $\{|+_j\rangle, |-_j\rangle\}$ be an orthonormal eigenbasis of $\sigma_j$. Dephasing eliminates off-diagonal blocks in this basis, so
+\begin{equation*}
+P_j Z_t = |+_j\rangle\langle +_j| \otimes A_+ + |-_j\rangle\langle -_j| \otimes A_-, \qquad A_\pm := \langle\pm_j|Z_t|\pm_j\rangle \in \calB(\mathcal{S}),
+\end{equation*}
+where $A_+ + A_- = \Tr_A(Z_t) = \tau$. Because $P_j$ is positive and satisfies $P_j(T) = T$, the lower bound $Z_t \ge \lambda T$ yields $P_j Z_t \ge \lambda T$, i.e., $A_+ \ge \lambda\tau$ and $A_- \ge \lambda\tau$. Consequently,
+\begin{equation*}
+A_+ = \tau - A_- \le (1-\lambda)\tau, \qquad A_- = \tau - A_+ \le (1-\lambda)\tau,
+\end{equation*}
+which is equivalent to the two-sided sandwich
+\begin{equation}\label{eq:sandwich}
+\lambda T \le Z_t \quad \text{and} \quad P_j Z_t \le (1-\lambda) T \qquad \forall t \in [0,1],\; j \in \{1,2,3\}.
+\end{equation}
+
+For any positive definite $Z > 0$ on $\mathcal{K}$ and any Hermitian $Y \in \calB(\mathcal{K})$, define the convergent integral quadratic form
+\begin{equation*}
+Q_Z(Y) := \int_0^\infty \Tr\!\left[Y (Z + uI)^{-1} Y (Z + uI)^{-1}\right] du.
+\end{equation*}
+We use three elementary properties of $Q_Z$:
+\begin{enumerate}
+\item \emph{Integral Taylor formula:} From $\ln Z = \int_0^\infty ((1+u)^{-1}I - (Z+uI)^{-1})\,du$, differentiating $\varphi(t) := \Tr(Z_t\ln Z_t)$ along $Z_t = \sigma + tX$ (using $\int_0^\infty Z_t(Z_t+uI)^{-2}\,du = I$ and $\Tr(X) = 0$) gives $\varphi'(t) = \Tr(X\ln Z_t)$ and $\varphi''(t) = Q_{Z_t}(X)$. Taylor's theorem with integral remainder on $t \mapsto \varphi(t) - \varphi(0) - t\varphi'(0)$ yields
+\begin{equation}\label{eq:taylor}
+(\ln 2) D(\omega \| \sigma) = \int_0^1 (1-t)\, Q_{Z_t}(X)\, dt, \qquad (\ln 2) D(P_j\omega \| P_j\sigma) = \int_0^1 (1-t)\, Q_{P_j Z_t}(P_j X)\, dt.
+\end{equation}
+\item \emph{Homogeneity and operator antitonicity:} Substituting $u = cv$ gives $Q_{cZ}(Y) = c^{-1} Q_Z(Y)$ for every $c > 0$. If $0 < A \le B$, then $R_B := (B + uI)^{-1} \le (A + uI)^{-1} =: R_A$ for all $u \ge 0$; conjugating $R_B \le R_A$ first by $Y R_B^{1/2}$ and then by $Y R_A^{1/2}$ and cycling the trace gives
+\begin{align*}
+\Tr(Y R_B Y R_B) &= \Tr\!\bigl((R_B^{1/2} Y) R_B (Y R_B^{1/2})\bigr) \le \Tr\!\bigl((R_B^{1/2} Y) R_A (Y R_B^{1/2})\bigr) \\
+&= \Tr\!\bigl((R_A^{1/2} Y) R_B (Y R_A^{1/2})\bigr) \le \Tr\!\bigl((R_A^{1/2} Y) R_A (Y R_A^{1/2})\bigr) = \Tr(Y R_A Y R_A).
+\end{align*}
+Integrating over $u \in [0,\infty)$ yields $Q_B(Y) \le Q_A(Y)$.
+\item \emph{Pauli orthogonality under $Q_T$:} Since $\Tr_A(X) = \tau - \tau = 0$, expanding $X$ in the Pauli basis $\{I_2,\sigma_1,\sigma_2,\sigma_3\}$ has zero $I_2$-component: $X = \sum_{j=1}^3 \sigma_j \otimes X_j$ with Hermitian $X_j \in \calB(\mathcal{S})$. Because $P_j(\sigma_k \otimes X_k) = \delta_{jk}(\sigma_j \otimes X_j)$, we have $P_j X = \sigma_j \otimes X_j$ and $X = \sum_{j=1}^3 P_j X$. Since $(T + uI)^{-1} = I_2 \otimes (\tau + uI)^{-1}$ acts trivially on $\mathbb{C}^2$ and $\Tr(\sigma_j\sigma_k) = 2\delta_{jk}$, all cross terms vanish and $Q_T(X) = \sum_{j=1}^3 Q_T(P_j X)$.
+\end{enumerate}
+
+Combining~\eqref{eq:sandwich} with homogeneity, operator antitonicity, and Pauli orthogonality gives, for every $t \in [0,1]$,
+\begin{align*}
+Q_{Z_t}(X) &\le Q_{\lambda T}(X) = \frac{1}{\lambda} Q_T(X) = \frac{1}{\lambda}\sum_{j=1}^3 Q_T(P_j X) \\
+&= \frac{1-\lambda}{\lambda}\sum_{j=1}^3 Q_{(1-\lambda)T}(P_j X) \le \frac{1-\lambda}{\lambda}\sum_{j=1}^3 Q_{P_j Z_t}(P_j X).
+\end{align*}
+Integrating $\frac{1}{\ln 2}\int_0^1 (1-t)(\cdot)\,dt$ and applying~\eqref{eq:taylor} proves the first inequality in~\eqref{eq:resolvent-bound}.
+
+For the second inequality, fix $j \in \{1,2,3\}$ and pull the Pauli eigenprojectors back through $\calN^*$: set $M_\pm := \calN^*(|\pm_j\rangle\langle\pm_j|) \ge 0$ (so $M_+ + M_- = I_2$), $b_\pm := \Tr_A[(M_\pm \otimes I_B)\rho] \ge 0$, and $q_\pm := \Tr(b_\pm) = \langle\pm_j|\calN(a)|\pm_j\rangle \ge \lambda > 0$. Then $\langle\pm_j|\omega|\pm_j\rangle = \calM(b_\pm)$, and the normalized partner states $\hat{b}_\pm := b_\pm/q_\pm \in \calD(\calH_B)$ satisfy $q_+ \hat{b}_+ + q_- \hat{b}_- = b$. Therefore
+\begin{equation*}
+P_j\omega = \sum_{\epsilon \in \{+,-\}} q_\epsilon\, |\epsilon_j\rangle\langle \epsilon_j| \otimes \calM(\hat{b}_\epsilon), \qquad P_j\sigma = \sum_{\epsilon \in \{+,-\}} q_\epsilon\, |\epsilon_j\rangle\langle \epsilon_j| \otimes \calM(b),
+\end{equation*}
+so by block-diagonality of relative entropy,
+\begin{align*}
+D(P_j\omega \| P_j\sigma) &= \sum_{\epsilon \in \{+,-\}} q_\epsilon D(\calM(\hat{b}_\epsilon) \| \calM(b)) \\
+&= S(\calM(b)) - \sum_{\epsilon \in \{+,-\}} q_\epsilon S(\calM(\hat{b}_\epsilon)) = \chi\bigl(\calM; \{q_\epsilon, \hat{b}_\epsilon\}\bigr) \le h_\calM(b).
+\end{align*}
+Summing over $j = 1, 2, 3$ completes the proof.
+\end{IEEEproof}
+
+\subsection{\texorpdfstring{$\frac{1}{\ln 2}$}{1/ln 2}-Strong Concavity of Qubit Bloch-Ball Entropy}
+The third unconditional tool converts a lower bound on the constrained Holevo function $h_\calN(a)$ into an explicit determinant penalty proportional to $\det(a)$.
+
+\begin{lemma}[Bloch-Ball Strong Concavity and Determinant Bound; Unconditional]\label{lem:concavity}
+The qubit Bloch-ball entropy $f(w) := H_2\bigl((1 + \|w\|_2)/2\bigr)$ is $\frac{1}{\ln 2}$-strongly concave on the closed unit ball $B_1(0) \subset \mathbb{R}^3$: for all $w_0, w_1 \in B_1(0)$ and $p \in [0,1]$,
+\begin{equation}\label{eq:strong-concavity}
+f\bigl((1-p)w_0 + p w_1\bigr) - (1-p)f(w_0) - p f(w_1) \ge \frac{p(1-p)}{2\ln 2}\|w_1 - w_0\|_2^2.
+\end{equation}
+Consequently, for every qubit channel $\calN$ with Bloch linear singular value $s = \|T_\calN\|_{\mathrm{op}}$ and every qubit state $a \in \calD(\mathbb{C}^2)$,
+\begin{equation}\label{eq:hN-det}
+h_\calN(a) \ge \frac{2 s^2}{\ln 2}\det(a).
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+Write $g(r) := H_2((1+r)/2)$ for $r \in [0,1)$. Differentiating gives $g'(r) = -\frac{\artanh(r)}{\ln 2}$ and $g''(r) = -\frac{1}{(1-r^2)\ln 2}$. On the punctured open ball $0 < \|w\|_2 < 1$ (with $r = \|w\|_2$ and $\hat{w} = w/r$), the Hessian of $f(w) = g(\|w\|_2)$ is
+\begin{equation*}
+\nabla^2 f(w) = g''(r)\,\hat{w}\hat{w}^\top + \frac{g'(r)}{r}\bigl(I_3 - \hat{w}\hat{w}^\top\bigr).
+\end{equation*}
+Its radial eigenvalue satisfies $g''(r) = -\frac{1}{(1-r^2)\ln 2} \le -\frac{1}{\ln 2}$, and its two tangential eigenvalues satisfy $\frac{g'(r)}{r} = -\frac{\artanh(r)}{r\ln 2} = -\frac{1}{\ln 2}\sum_{m=0}^\infty \frac{r^{2m}}{2m+1} \le -\frac{1}{\ln 2}$. At $w = 0$, the convergent power series $f(w) = 1 - \frac{1}{\ln 2}\sum_{m=1}^\infty \frac{\|w\|_2^{2m}}{2m(2m-1)}$ gives $\nabla^2 f(0) = -\frac{1}{\ln 2} I_3$. Thus $\nabla^2\bigl(f(w) + \frac{1}{2\ln 2}\|w\|_2^2\bigr) \preceq 0$ on the open unit ball, so $w \mapsto f(w) + \frac{1}{2\ln 2}\|w\|_2^2$ is concave on the open unit ball and, by continuity, on all of $B_1(0)$. Applying concavity at $(1-p)w_0 + p w_1$ and simplifying $(1-p)\|w_0\|_2^2 + p\|w_1\|_2^2 - \|(1-p)w_0 + p w_1\|_2^2 = p(1-p)\|w_1 - w_0\|_2^2$ yields~\eqref{eq:strong-concavity}.
+
+For~\eqref{eq:hN-det}, the bound is trivial if $s = 0$ or $\det(a) = 0$. Assume $s > 0$ and $\det(a) > 0$ (so $\|v_a\|_2 < 1$), and let $e \in \mathbb{R}^3$ be a unit right singular vector of $T_\calN$ with $\|T_\calN e\|_2 = s$. The line $v_a + t e$ intersects the unit sphere $\|v\|_2 = 1$ at two parameters $t_+ > 0$ and $-t_- < 0$ ($t_\pm > 0$) solving $t^2 + 2\langle v_a, e\rangle t + (\|v_a\|_2^2 - 1) = 0$. By Vieta's formula (power of a point) and~\eqref{eq:det-bloch}, $t_+ t_- = 1 - \|v_a\|_2^2 = 4\det(a)$. Let $a_0, a_1$ be the pure states with Bloch vectors $v_0 = v_a - t_- e$ and $v_1 = v_a + t_+ e$, and set $p := t_-/(t_+ + t_-) \in (0,1)$, so $(1-p)a_0 + p a_1 = a$. Since $\|v_{\calN(a_1)} - v_{\calN(a_0)}\|_2 = \|T_\calN(v_1 - v_0)\|_2 = (t_+ + t_-) s$, the definition~\eqref{eq:roof-def} and~\eqref{eq:strong-concavity} yield
+\begin{align*}
+h_\calN(a) &\ge S(\calN(a)) - (1-p)S(\calN(a_0)) - p S(\calN(a_1)) \\
+&\ge \frac{p(1-p)}{2\ln 2}(t_+ + t_-)^2 s^2 = \frac{t_+ t_- s^2}{2\ln 2} = \frac{2 s^2}{\ln 2}\det(a).
+\end{align*}
+\end{IEEEproof}
+
+\section{Quantitative Product-State Stability for Interior-Choi Channels (Conditional)}\label{sec:interior}
+The main interior-Choi stability theorem below relies on a single external ingredient from Wu's recent unrefereed preprint~\cite{Wu26}, which we state explicitly as an assumption.
+
+\begin{assumption}[Schur-Weighted Block Entropy Inequality, Unit-Weight $2\times 2$ Case of Wu~{\cite[Thm.~3.1, eq.~(3.4)]{Wu26}}]\label{assump:wu}
+For every finite-dimensional Hilbert space $\calH_{B'}$ and every density operator $\omega \in \calD(\mathbb{C}^2 \otimes \calH_{B'})$ decomposed in some orthonormal basis $\{|\psi_0\rangle, |\psi_1\rangle\}$ of $\mathbb{C}^2$ as
+\begin{equation*}
+\omega = H + |\psi_0\rangle\langle\psi_0|\otimes W_0 + |\psi_1\rangle\langle\psi_1|\otimes W_1,
+\end{equation*}
+where $H = \sum_{i,j=0}^1 |\psi_i\rangle\langle\psi_j| \otimes H_{ij} \ge 0$ and $W_0, W_1 \ge 0$ on $\calH_{B'}$, let $r_i := \Tr(H_{ii})$ and $y_i := \Tr(W_i)$ ($i \in \{0,1\}$). Then, with the convention $0 \cdot S(\cdot/0) := 0$,
+\begin{equation}\label{eq:wu-block}
+S(\omega) \ge S\!\begin{pmatrix} r_0 + y_0 & \sqrt{r_0 r_1} \\ \sqrt{r_0 r_1} & r_1 + y_1 \end{pmatrix} + \sum_{i=0}^1 r_i S\!\left(\frac{H_{ii}}{r_i}\right) + \sum_{i=0}^1 y_i S\!\left(\frac{W_i}{y_i}\right).
+\end{equation}
+\end{assumption}
+
+\begin{theorem}[Quantitative Stability for Interior-Choi Qubit Channels; Conditional on Assumption~\ref{assump:wu}]\label{thm:interior}
+Assume Assumption~\ref{assump:wu}. Let $\calN : \calB(\mathbb{C}^2) \to \calB(\mathbb{C}^2)$ be a qubit channel with $\lambda = \lambda_{\min}(J_\calN) \in [0, 1/2]$ and Bloch linear singular value $s = \|T_\calN\|_{\mathrm{op}}$.
+\begin{enumerate}
+\item[(a)] \emph{Bipartite surplus and partner-independent reserve:} In any Lemma~\ref{lem:decomp} decomposition~\eqref{eq:normal-form} of $\calN$, let $\lambda_i := \lambda_{\min}(E_i) \ge 0$ ($i \in \{0,1\}$). For every finite-dimensional partner channel $\calM$ and every bipartite state $\rho \in \calD(\mathbb{C}^2\otimes\calH_B)$ with marginals $a, b$,
+\begin{equation}\label{eq:asymmetric-reserve}
+g_{\calN,\calM}(\rho) \ge (\lambda_0 + \lambda_1)\, h_\calM(b) \ge 2\lambda\, h_\calM(b).
+\end{equation}
+Moreover, if $\lambda \in (0, 1/2]$, then
+\begin{equation}\label{eq:kstar-surplus}
+g_{\calN,\calM}(\rho) \ge k_*(\lambda)\, h_\calN(a), \qquad k_*(\lambda) := \frac{2\lambda^2}{3 - 4\lambda + 2\lambda^2}.
+\end{equation}
+\item[(b)] \emph{Tensor-power quantitative stability:} If $\lambda \in (0, 1/2]$, then for every $n \ge 1$ and every finite $n$-qubit ensemble $\calE = \{p_x, \rho_x\}$ with single-site marginals $\rho_{x,j}$,
+\begin{equation}\label{eq:interior-stability}
+n\chi(\calN) - \chi(\calN^{\otimes n}; \calE) \ge \frac{2 k_*(\lambda) s^2}{\ln 2} \sum_x p_x \max_{1 \le j \le n} \det(\rho_{x,j}).
+\end{equation}
+\item[(c)] \emph{Pure-product uniqueness:} If $\lambda > 0$ and $s > 0$ (i.e., $\calN$ is any nonconstant interior-Choi qubit channel), then every signal $\rho_x$ carrying positive weight $p_x > 0$ in any optimal ensemble achieving $\chi(\calN^{\otimes n}; \calE) = n\chi(\calN)$ is a pure product state $\rho_x = \bigotimes_{j=1}^n |\phi_{x,j}\rangle\langle\phi_{x,j}|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a).} Take a Lemma~\ref{lem:decomp} decomposition $\calN(X) = K X K^* + \sum_{i=0}^1 |\psi_i\rangle\langle\psi_i|\Tr(E_i X)$ with $E_i \ge \lambda I_2$. Defining $|u_i\rangle := K^*|\psi_i\rangle$ gives $K = |\psi_0\rangle\langle u_0| + |\psi_1\rangle\langle u_1|$ (including when $K = 0$) and $K^* K = R_0 + R_1$ for $R_i := |u_i\rangle\langle u_i|$. For any operator $D \ge 0$ on $\mathbb{C}^2$, define the subnormalized partner state $b_D := \Tr_A[(D\otimes I_B)\rho] \ge 0$ with trace $t_D := \Tr(b_D) = \Tr(Da)$, and abbreviate $r_i := t_{R_i}$ and $y_i := t_{E_i}$. Applying $\calN \otimes \calM$ to $\rho$ gives
+\begin{equation*}
+\omega = (\calN \otimes \calM)(\rho) = H + \sum_{i=0}^1 |\psi_i\rangle\langle\psi_i| \otimes W_i,
+\end{equation*}
+where $H = (K\otimes I_{B'})(\id_2 \otimes \calM)(\rho)(K^*\otimes I_{B'}) \ge 0$ has diagonal blocks $H_{ii} = \langle\psi_i|H|\psi_i\rangle = \calM(b_{R_i})$ of trace $r_i$, and $W_i = \calM(b_{E_i}) \ge 0$ has trace $y_i$. By Assumption~\ref{assump:wu},
+\begin{align}
+S(\omega) &\ge S(G) + \Sigma_B, \qquad G := \begin{pmatrix} r_0 + y_0 & \sqrt{r_0 r_1} \\ \sqrt{r_0 r_1} & r_1 + y_1 \end{pmatrix}, \nonumber\\
+\Sigma_B &:= \sum_{i=0}^1 r_i S\!\left(\frac{\calM(b_{R_i})}{r_i}\right) + \sum_{i=0}^1 y_i S\!\left(\frac{\calM(b_{E_i})}{y_i}\right).\label{eq:wu-applied}
+\end{align}
+
+We bound $S(G) \ge F_\calN(a)$ by a two-expectation Bloch-chord decomposition (following~\cite{Wu26}). If $a = |\phi\rangle\langle\phi|$ is pure, then in the $\{|\psi_0\rangle,|\psi_1\rangle\}$ basis $\calN(a)$ has diagonal entries $r_i + y_i$ and off-diagonal entry $\langle u_0|\phi\rangle\langle\phi|u_1\rangle$ of modulus $\sqrt{r_0 r_1}$, so $\calN(a)$ is unitarily conjugate to $G$ by a diagonal phase unitary and $S(G) = S(\calN(a)) \ge F_\calN(a)$. If $a$ is mixed ($\|v_a\|_2 < 1$), the two real linear constraints $x \mapsto \Tr(R_0 x)$ and $x \mapsto \Tr(R_1 x)$ leave at least one nonzero direction $d \in \mathbb{R}^3 \setminus \{0\}$ along which both expectations are constant. Intersecting the line $v_a + td$ with the Bloch sphere $\|v\|_2 = 1$ yields two pure states $a_\pm$ and $q \in (0,1)$ with $a = q a_+ + (1-q) a_-$ and $\Tr(R_i a_\pm) = r_i$ ($i = 0,1$). Setting $y_i^\pm := \Tr(E_i a_\pm)$ gives $q y_i^+ + (1-q) y_i^- = y_i$. On each pure endpoint $a_\pm$, the output $\calN(a_\pm)$ has off-diagonal modulus $\sqrt{r_0 r_1}$; aligning its phase via a diagonal unitary $D_\pm$ produces $\widetilde{\calN}_\pm := D_\pm \calN(a_\pm) D_\pm^*$ with $S(\widetilde{\calN}_\pm) = S(\calN(a_\pm))$ and $q\widetilde{\calN}_+ + (1-q)\widetilde{\calN}_- = G$. Concavity of $S$ and~\eqref{eq:roof-def} give
+\begin{equation}\label{eq:SG-bound}
+S(G) \ge q S(\widetilde{\calN}_+) + (1-q) S(\widetilde{\calN}_-) = q S(\calN(a_+)) + (1-q) S(\calN(a_-)) \ge F_\calN(a).
+\end{equation}
+
+Next, split each $E_i = \lambda_i I_2 + \widetilde{E}_i$ with $\widetilde{E}_i := E_i - \lambda_i I_2 \ge 0$, so $b_{E_i} = \lambda_i b + b_{\widetilde{E}_i}$ and $\tilde{y}_i := \Tr(b_{\widetilde{E}_i}) = y_i - \lambda_i \ge 0$. By concavity of $S$ (trivially if $y_i = 0$, which forces $\lambda_i = \tilde{y}_i = 0$),
+\begin{equation*}
+y_i S\!\left(\frac{\calM(b_{E_i})}{y_i}\right) \ge \lambda_i S(\calM(b)) + \tilde{y}_i S\!\left(\frac{\calM(b_{\widetilde{E}_i})}{\tilde{y}_i}\right).
+\end{equation*}
+Because $R_0 + R_1 + E_0 + E_1 = K^* K + E_0 + E_1 = I_2$, the remaining four subnormalized partner states sum to
+\begin{equation*}
+b_{R_0} + b_{R_1} + b_{\widetilde{E}_0} + b_{\widetilde{E}_1} = \bigl(1 - \lambda_0 - \lambda_1\bigr) b,
+\end{equation*}
+with $1 - \lambda_0 - \lambda_1 = r_0 + r_1 + \tilde{y}_0 + \tilde{y}_1 \ge 0$. Hence by~\eqref{eq:roof-def} (handling $\lambda_0 + \lambda_1 = 1$ directly),
+\begin{equation*}
+\Sigma_B \ge (\lambda_0 + \lambda_1) S(\calM(b)) + (1 - \lambda_0 - \lambda_1) F_\calM(b) = F_\calM(b) + (\lambda_0 + \lambda_1) h_\calM(b).
+\end{equation*}
+Combining this with~\eqref{eq:wu-applied} and~\eqref{eq:SG-bound} proves $g_{\calN,\calM}(\rho) \ge (\lambda_0 + \lambda_1)h_\calM(b)$. Since Lemma~\ref{lem:decomp} yields $\lambda_i \ge \lambda$, we obtain~\eqref{eq:asymmetric-reserve}.
+
+Now suppose $\lambda \in (0, 1/2]$. Substituting Lemma~\ref{lem:resolvent} ($I(A:B')_\omega \le \frac{3(1-\lambda)}{\lambda} h_\calM(b)$) into the conservation identity~\eqref{eq:conservation}, and noting that $\frac{3(1-\lambda)}{\lambda} - 1 = \frac{3 - 4\lambda}{\lambda} > 0$ for $\lambda \le 1/2$, we eliminate $h_\calM(b)$ using $h_\calM(b) \le \frac{1}{2\lambda} g_{\calN,\calM}(\rho)$:
+\begin{align*}
+h_\calN(a) &= g_{\calN,\calM}(\rho) + I(A:B')_\omega - h_\calM(b) \\
+&\le g_{\calN,\calM}(\rho) + \frac{3 - 4\lambda}{\lambda} h_\calM(b) \le \left(1 + \frac{3 - 4\lambda}{2\lambda^2}\right) g_{\calN,\calM}(\rho) = \frac{3 - 4\lambda + 2\lambda^2}{2\lambda^2}\, g_{\calN,\calM}(\rho).
+\end{align*}
+Inverting the positive prefactor gives~\eqref{eq:kstar-surplus}.
+
+\emph{Part (b).} For $n = 1$, convexity of $F_\calN$ gives $\sum_x p_x F_\calN(\rho_x) \ge F_\calN(\bar{\rho})$, so
+\begin{align*}
+\chi(\calN; \calE) &= S(\calN(\bar{\rho})) - \sum_x p_x\bigl(F_\calN(\rho_x) + h_\calN(\rho_x)\bigr) \\
+&\le h_\calN(\bar{\rho}) - \sum_x p_x h_\calN(\rho_x) \le \chi(\calN) - \sum_x p_x h_\calN(\rho_x).
+\end{align*}
+Since $k_*(\lambda)^{-1} = 1 + (3 - 4\lambda)/(2\lambda^2)$ is strictly decreasing on $(0,1/2]$, we have $k_*(\lambda) \le k_*(1/2) = 1/3 < 1$, so Lemma~\ref{lem:concavity} directly yields~\eqref{eq:interior-stability} for $n = 1$.
+
+For $n \ge 2$, we first verify by induction on $m \ge 1$ that $F_{\calN^{\otimes m}}(b) \ge \sum_{r=1}^m F_\calN(b_r)$ for every $m$-qubit state $b$. The base case $m = 1$ is tautological. Given the claim for $m$, let $b = \sum_k q_k \phi_k$ be a finite optimal pure decomposition attaining $F_{\calN^{\otimes(m+1)}}(b) = \sum_k q_k S(\calN^{\otimes(m+1)}(\phi_k))$. Applying $g_{\calN,\calN^{\otimes m}}(\phi_k) \ge 0$ (from~\eqref{eq:asymmetric-reserve}) to site~$1$ versus the remaining $m$ sites, invoking the induction hypothesis on the $m$-site marginal $\phi_{k, >1}$, averaging over $k$, and applying convexity of $F_\calN$ yields
+\begin{equation*}
+F_{\calN^{\otimes(m+1)}}(b) \ge \sum_k q_k \Bigl(F_\calN(\phi_{k,1}) + \sum_{r=2}^{m+1} F_\calN(\phi_{k,r})\Bigr) \ge \sum_{r=1}^{m+1} F_\calN(b_r).
+\end{equation*}
+Now let $\rho$ be any $n$-qubit state and pick any site $j \in \{1,\dots,n\}$. Isolating site~$j$ as system~$A$ and the remaining $n-1$ sites as system~$B$ (with partner channel $\calM = \calN^{\otimes(n-1)}$), combining~\eqref{eq:kstar-surplus}, superadditivity of $F_{\calN^{\otimes(n-1)}}$, and Lemma~\ref{lem:concavity} gives
+\begin{equation*}
+S(\calN^{\otimes n}(\rho)) \ge F_\calN(\rho_j) + F_{\calN^{\otimes(n-1)}}(\rho_{-j}) + k_*(\lambda) h_\calN(\rho_j) \ge \sum_{r=1}^n F_\calN(\rho_r) + \frac{2 k_*(\lambda) s^2}{\ln 2}\det(\rho_j).
+\end{equation*}
+Maximizing over $j \in \{1,\dots,n\}$ yields
+\begin{equation*}
+S(\calN^{\otimes n}(\rho_x)) \ge \sum_{r=1}^n F_\calN(\rho_{x,r}) + \frac{2 k_*(\lambda) s^2}{\ln 2}\max_{1\le j\le n}\det(\rho_{x,j})
+\end{equation*}
+for every signal $\rho_x$. Finally, applying subadditivity of von Neumann entropy to $\calN^{\otimes n}(\bar{\rho})$ and convexity of $F_\calN$ to $\bar{\rho}_r = \sum_x p_x \rho_{x,r}$, we obtain
+\begin{align*}
+\chi(\calN^{\otimes n}; \calE)
+&\le \sum_{r=1}^n S(\calN(\bar{\rho}_r)) - \sum_{r=1}^n \sum_x p_x F_\calN(\rho_{x,r}) - \frac{2 k_*(\lambda) s^2}{\ln 2}\sum_x p_x \max_{1\le j\le n}\det(\rho_{x,j}) \\
+&\le \sum_{r=1}^n h_\calN(\bar{\rho}_r) - \frac{2 k_*(\lambda) s^2}{\ln 2}\sum_x p_x \max_{1\le j\le n}\det(\rho_{x,j}) \\
+&\le n\chi(\calN) - \frac{2 k_*(\lambda) s^2}{\ln 2}\sum_x p_x \max_{1\le j\le n}\det(\rho_{x,j}).
+\end{align*}
+
+\emph{Part (c).} If $\lambda > 0$, $s > 0$, and $\chi(\calN^{\otimes n}; \calE) = n\chi(\calN)$, then~\eqref{eq:interior-stability} forces $\det(\rho_{x,j}) = 0$ for every $x$ with $p_x > 0$ and every $j \in \{1,\dots,n\}$. Thus each single-site marginal $\rho_{x,j} = |\phi_{x,j}\rangle\langle\phi_{x,j}|$ is pure. Setting $P_j^\perp := I_2 - |\phi_{x,j}\rangle\langle\phi_{x,j}|$, we have $\Tr[\rho_x (P_j^\perp \otimes I_{-j})] = \Tr(\rho_{x,j} P_j^\perp) = 0$, so $\ran(\rho_x) \subseteq (\mathbb{C}^2)^{\otimes(j-1)} \otimes \operatorname{span}\{|\phi_{x,j}\rangle\} \otimes (\mathbb{C}^2)^{\otimes(n-j)}$ for every $j$. Intersecting over $j = 1,\dots,n$ forces $\ran(\rho_x) \subseteq \operatorname{span}\{|\phi_{x,1}\rangle\otimes\cdots\otimes|\phi_{x,n}\rangle\}$, hence $\rho_x = \bigotimes_{j=1}^n |\phi_{x,j}\rangle\langle\phi_{x,j}|$.
+\end{IEEEproof}
+
+\begin{remark}[Positive Asymmetric Diagonal Reserve on Singular-Choi Channels]\label{rem:asymmetric}
+The first inequality in~\eqref{eq:asymmetric-reserve}, $g_{\calN,\calM}(\rho) \ge (\lambda_0 + \lambda_1) h_\calM(b)$, can remain strictly positive even on singular-Choi channels where $\lambda = 0$. For instance, fix $c \in (0, 1/2)$ and define $\calN_c(X) := K X K^* + |0\rangle\langle 0|\Tr(E_0 X)$ with $K = \diag(\sqrt{1-2c},\,\sqrt{1-c})$, $E_0 = \diag(2c,\,c)$, and $E_1 = 0$. Then $K^* K + E_0 + E_1 = I_2$, so $\calN_c$ is a nonconstant qubit CPTP channel mapping $|0\rangle\langle 0| \mapsto |0\rangle\langle 0|$ (hence $\langle 0,1|J_{\calN_c}|0,1\rangle = 0$ and $\lambda = \lambda_{\min}(J_{\calN_c}) = 0$), yet $\lambda_0 + \lambda_1 = \lambda_{\min}(E_0) + 0 = c > 0$. Notice that obtaining a partner-independent lower bound in terms of $h_\calN(a)$ in this regime still requires controlling $I(A:B')_\omega$ without a two-sided $Z_t \ge \lambda T$ floor.
+\end{remark}
+
+\subsection{Unconditional No-Sum Obstruction}
+A natural question is whether $\max_{1\le j\le n}\det(\rho_{x,j})$ in~\eqref{eq:interior-stability} (or in Theorem~\ref{thm:dephasing} below) can be strengthened to the sum $\sum_{j=1}^n \det(\rho_{x,j})$ with a channel-dependent constant independent of $n$. The following unconditional counterexample shows that this is impossible, because global correlations can spread maximal single-site mixedness across all $n$ sites at the cost of a single bit of Holevo deficit.
+
+\begin{proposition}[No-Sum Obstruction; Unconditional]\label{prop:nosum}
+For any $q \in (0, 1/2)$, consider the classical measure-and-prepare binary symmetric channel
+\begin{equation*}
+\calN_q(X) := \sum_{a \in \{0,1\}} \langle a|X|a\rangle\bigl((1-q)|a\rangle\langle a| + q|\bar{a}\rangle\langle\bar{a}|\bigr), \qquad \bar{a} := 1 - a,
+\end{equation*}
+which satisfies $\lambda_{\min}(J_{\calN_q}) = q > 0$, $s = 1 - 2q > 0$, and $\chi(\calN_q) = 1 - H_2(q)$. For every $n \ge 2$, there exists an ensemble $\calE_n = \{p_x, \rho_x\}$ of pure $n$-qubit states such that every single-site marginal obeys $\det(\rho_{x,j}) = 1/4$ (so $\sum_{j=1}^n \det(\rho_{x,j}) = n/4$), whereas
+\begin{equation}\label{eq:nosum-deficit}
+n\chi(\calN_q) - \chi(\calN_q^{\otimes n}; \calE_n) < 1 \text{ bit}.
+\end{equation}
+Hence no lower bound of the form $c(\calN)\sum_x p_x \sum_{j=1}^n \det(\rho_{x,j})$ with $c(\calN) > 0$ independent of $n$ can hold.
+\end{proposition}
+
+\begin{IEEEproof}
+In the computational basis, $J_{\calN_q} = \diag(1-q,\,q,\,q,\,1-q)$ has least eigenvalue $q$, the Bloch linear map is $T_{\calN_q} = \diag(0,\,0,\,1-2q)$ with $s = 1-2q$, and $\calN_q$ is entanglement-breaking with classical binary symmetric capacity $\chi(\calN_q) = 1 - H_2(q)$~\cite{Shor02}.
+
+Fix $n \ge 2$ and partition $\{0,1\}^n$ into $2^{n-1}$ complementary pairs $\{z, \bar{z}\}$ ($\bar{z}_j = 1 - z_j$), choosing one representative $z$ per pair (e.g., $z_1 = 0$). Let $\calE_n$ be the uniform ensemble ($p_{z,\epsilon} = 2^{-n}$) over the $2^n$ orthonormal GHZ-type pure states
+\begin{equation*}
+|\psi_{z,\epsilon}\rangle := \frac{1}{\sqrt{2}}\bigl(|z\rangle + \epsilon|\bar{z}\rangle\bigr), \qquad \rho_{z,\epsilon} := |\psi_{z,\epsilon}\rangle\langle\psi_{z,\epsilon}| \qquad (\epsilon \in \{+,-\}).
+\end{equation*}
+Because $\{|\psi_{z,\epsilon}\rangle\}$ is an orthonormal basis of $(\mathbb{C}^2)^{\otimes n}$, the average input is $\bar{\rho} = 2^{-n} I_{2^n}$, and unitality of $\calN_q$ gives $S(\calN_q^{\otimes n}(\bar{\rho})) = n$. Since $n \ge 2$, tracing out the $n-1 \ge 1$ sites other than $j$ annihilates the cross terms $|z\rangle\langle\bar{z}|$ and $|\bar{z}\rangle\langle z|$, leaving $\rho_{(z,\epsilon),j} = \frac{1}{2}I_2$ and hence $\det(\rho_{(z,\epsilon),j}) = 1/4$ for all $j \in \{1,\dots,n\}$.
+
+On the other hand, $\calN_q^{\otimes n}$ measures in the computational basis and applies independent bit flips of probability $q$, so each output is an equal mixture of two product distributions:
+\begin{equation*}
+\calN_q^{\otimes n}(\rho_{z,\epsilon}) = \frac{1}{2}\calN_q^{\otimes n}(|z\rangle\langle z|) + \frac{1}{2}\calN_q^{\otimes n}(|\bar{z}\rangle\langle\bar{z}|).
+\end{equation*}
+Each component has entropy $n H_2(q)$ and full support on $\{0,1\}^n$ (since $0 < q < 1/2$, the two components have overlapping supports rather than orthogonal supports), so the binary-mixture entropy bound is strict: $S(\calN_q^{\otimes n}(\rho_{z,\epsilon})) < n H_2(q) + H_2(1/2) = n H_2(q) + 1$. Substituting into~\eqref{eq:holevo-def} gives
+\begin{equation*}
+n\chi(\calN_q) - \chi(\calN_q^{\otimes n}; \calE_n) = n(1 - H_2(q)) - \Bigl(n - 2^{-n}\sum_{z,\epsilon} S(\calN_q^{\otimes n}(\rho_{z,\epsilon}))\Bigr) < 1.
+\end{equation*}
+\end{IEEEproof}
+
+Notice that the exact same GHZ ensemble $\calE_n$ applies to the singular-Choi dephasing channel $\calD_p$ ($0 < p \le 1/2$) in Section~\ref{sec:dephasing}: under $\calD_p^{\otimes n}$, each output $\calD_p^{\otimes n}(\rho_{z,\epsilon})$ has eigenvalues $\frac{1 \pm (1-2p)^n}{2}$, giving an exact Holevo deficit of $H_2\bigl((1 + (1-2p)^n)/2\bigr) \le 1$ bit while $\sum_{j=1}^n \det(\rho_{(z,\epsilon),j}) = n/4$. Thus the $\max_j \det(\rho_{x,j})$ scaling is optimal in $n$ for both Theorems~\ref{thm:interior} and~\ref{thm:dephasing}.
+
+\section{Unconditional Pure-Product Stability for Singular-Choi Dephasing Channels}\label{sec:dephasing}
+When $\lambda_{\min}(J_\calN) = 0$, Theorem~\ref{thm:interior} gives a vacuous constant $k_*(0) = 0$. On the physically important singular-Choi boundary of non-unitary qubit dephasing channels, we establish a completely unconditional (Wu-free) quantitative stability theorem that also classifies all optimal ensembles.
+
+For $p \in (0, 1/2]$, let $\calD_p(X) := (1-p)X + p Z X Z$ be the standard qubit dephasing channel, where $Z = \sigma_3 = \diag(1,-1)$. Its Kraus rank is~$2$, so $\rank(J_{\calD_p}) = 2 < 4$ and $\lambda_{\min}(J_{\calD_p}) = 0$.
+
+\begin{theorem}[Unconditional Stability for Singular-Choi Dephasing Channels; Wu-Free]\label{thm:dephasing}
+Let $\calN = \calU \circ \calD_p \circ \calV$ be any unitarily equivalent non-unitary qubit dephasing channel, where $p \in (0, 1/2]$, $\calU(X) = U X U^*$, and $\calV(X) = V X V^*$ for unitaries $U, V \in \mathrm{U}(2)$. Then unconditionally, for every $n \ge 1$ and every finite $n$-qubit ensemble $\calE = \{p_x, \rho_x\}$ (with arbitrary pure or mixed signals $\rho_x$) and single-site marginals $\rho_{x,j}$,
+\begin{equation}\label{eq:dephasing-stability}
+n\chi(\calN) - \chi(\calN^{\otimes n}; \calE) \ge \frac{8 p(1-p)}{\ln 2}\sum_x p_x \max_{1 \le j \le n} \det(\rho_{x,j}).
+\end{equation}
+Moreover, $\chi(\calN^{\otimes n}; \calE) = n\chi(\calN)$ holds if and only if $\calN^{\otimes n}(\bar{\rho}) = 2^{-n} I_{2^n}$ and every signal $\rho_x$ with $p_x > 0$ is a pure rotated computational-basis product state $\bigotimes_{j=1}^n (V^*|a_j\rangle\langle a_j|V)$ for some $a = (a_1,\dots,a_n) \in \{0,1\}^n$.
+\end{theorem}
+
+\begin{IEEEproof}
+Replacing each signal $\rho_x$ by $V^{\otimes n}\rho_x(V^*)^{\otimes n}$ preserves both $\chi(\calN^{\otimes n}; \calE)$ (by unitary invariance of von Neumann entropy under $\calU^{\otimes n}$) and every single-site determinant $\det(V\rho_{x,j}V^*) = \det(\rho_{x,j})$. Without loss of generality we therefore assume $U = V = I_2$ and $\calN = \calD_p$.
+
+Clearly $\chi(\calD_p) = 1$ bit: $S(\calD_p(\rho)) \in [0,1]$ for all $\rho \in \calD(\mathbb{C}^2)$, and equality is achieved by $\{\frac{1}{2}|0\rangle\langle 0|, \frac{1}{2}|1\rangle\langle 1|\}$. Since $S(\calD_p^{\otimes n}(\bar{\rho})) \le n$ with equality if and only if $\calD_p^{\otimes n}(\bar{\rho}) = 2^{-n}I_{2^n}$, we have
+\begin{equation}\label{eq:dephasing-gap}
+n\chi(\calD_p) - \chi(\calD_p^{\otimes n}; \calE) = \bigl(n - S(\calD_p^{\otimes n}(\bar{\rho}))\bigr) + \sum_x p_x S(\calD_p^{\otimes n}(\rho_x)) \ge \sum_x p_x S(\calD_p^{\otimes n}(\rho_x)).
+\end{equation}
+Fix any (possibly mixed) $n$-qubit state $\rho \in \calD((\mathbb{C}^2)^{\otimes n})$ with computational-basis entries $c_{a,b} := \langle a|\rho|b\rangle$ ($a,b \in \{0,1\}^n$). Under $\calD_p^{\otimes n}$, each off-diagonal entry is damped according to the Hamming distance $d_H(a,b)$:
+\begin{equation*}
+\langle a|\calD_p^{\otimes n}(\rho)|b\rangle = (1 - 2p)^{d_H(a,b)} c_{a,b} \qquad (\text{with } 0^0 := 1).
+\end{equation*}
+Because $-\mu\ln\mu \ge \mu(1-\mu)$ for all $\mu \in [0,1]$, summing over the eigenvalues of any density operator $\omega$ gives the linear-entropy lower bound $S(\omega) \ge \frac{1}{\ln 2}\bigl(1 - \Tr(\omega^2)\bigr)$. For every $a \ne b$ we have $d_H(a,b) \ge 1$ and $0 \le 1 - 2p < 1$, so $(1 - 2p)^{2 d_H(a,b)} \le (1 - 2p)^2 = 1 - 4p(1-p)$. Using $\Tr(\rho^2) = \sum_a c_{a,a}^2 + \sum_{a \ne b} |c_{a,b}|^2 \le 1$ and $4p(1-p) \in (0,1]$, we compute
+\begin{align}
+1 - \Tr\!\bigl(\calD_p^{\otimes n}(\rho)^2\bigr)
+&= 1 - \sum_a c_{a,a}^2 - \sum_{a \ne b} (1-2p)^{2 d_H(a,b)} |c_{a,b}|^2 \nonumber\\
+&\ge 1 - \sum_a c_{a,a}^2 - \bigl(1 - 4p(1-p)\bigr)\Bigl(\Tr(\rho^2) - \sum_a c_{a,a}^2\Bigr) \nonumber\\
+&= \bigl(1 - \Tr(\rho^2)\bigr) + 4p(1-p)\Bigl(\Tr(\rho^2) - \sum_a c_{a,a}^2\Bigr) \nonumber\\
+&\ge 4p(1-p)\Bigl(1 - \sum_a c_{a,a}^2\Bigr).\label{eq:diag-bound}
+\end{align}
+
+Now fix any site $j \in \{1,\dots,n\}$, and let $q_0 := \sum_{a : a_j = 0} c_{a,a} = (\rho_j)_{00}$ and $q_1 := \sum_{a : a_j = 1} c_{a,a} = (\rho_j)_{11}$, so $q_0, q_1 \ge 0$ and $q_0 + q_1 = 1$. Since $c_{a,a} \ge 0$, we have $\sum_{a : a_j = 0} c_{a,a}^2 \le q_0^2$ and $\sum_{a : a_j = 1} c_{a,a}^2 \le q_1^2$, whence
+\begin{equation}\label{eq:site-det}
+1 - \sum_a c_{a,a}^2 \ge 1 - q_0^2 - q_1^2 = 2 q_0 q_1 \ge 2\bigl(q_0 q_1 - |(\rho_j)_{01}|^2\bigr) = 2\det(\rho_j).
+\end{equation}
+Combining $S(\calD_p^{\otimes n}(\rho)) \ge \frac{1}{\ln 2}(1 - \Tr(\calD_p^{\otimes n}(\rho)^2))$, \eqref{eq:diag-bound}, and~\eqref{eq:site-det}, and maximizing over $j \in \{1,\dots,n\}$, gives
+\begin{equation}\label{eq:dephasing-pointwise}
+S(\calD_p^{\otimes n}(\rho)) \ge \frac{4p(1-p)}{\ln 2}\Bigl(1 - \sum_a c_{a,a}^2\Bigr) \ge \frac{8p(1-p)}{\ln 2}\max_{1\le j\le n}\det(\rho_j).
+\end{equation}
+Averaging~\eqref{eq:dephasing-pointwise} over $\calE$ and substituting into~\eqref{eq:dephasing-gap} proves~\eqref{eq:dephasing-stability}.
+
+For the equality characterization, if $\chi(\calD_p^{\otimes n}; \calE) = n$, then both nonnegative terms in~\eqref{eq:dephasing-gap} must vanish: $S(\calD_p^{\otimes n}(\bar{\rho})) = n$ (so $\calD_p^{\otimes n}(\bar{\rho}) = 2^{-n} I_{2^n}$) and $S(\calD_p^{\otimes n}(\rho_x)) = 0$ whenever $p_x > 0$. Since $4p(1-p) > 0$, the first inequality in~\eqref{eq:dephasing-pointwise} forces $\sum_a c_{a,a}^2 = 1$, which for nonnegative $c_{a,a}$ summing to~$1$ holds if and only if $c_{a^*,a^*} = 1$ for a unique $a^* \in \{0,1\}^n$ and $c_{a,a} = 0$ for all $a \ne a^*$. Positivity of $\rho_x$ forces all off-diagonal entries to vanish ($|c_{a,b}|^2 \le c_{a,a} c_{b,b} = 0$), so $\rho_x = |a^*\rangle\langle a^*|$. Conversely, any ensemble of computational-basis states with $\calD_p^{\otimes n}(\bar{\rho}) = 2^{-n} I_{2^n}$ has $S(\calD_p^{\otimes n}(\rho_x)) = 0$ for all $x$ and achieves $\chi(\calD_p^{\otimes n}; \calE) = n$. Transforming back by $(V^*)^{\otimes n}$ finishes the proof.
+\end{IEEEproof}
+
+\begin{remark}[Sharpness and Open Singular-Choi Boundary]\label{rem:dephasing-sharp}
+On the two-qubit Bell state $|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$ ($\max_j\det(\rho_j) = 1/4$), $\calD_p^{\otimes 2}(|\Phi^+\rangle\langle\Phi^+|)$ has exact entropy $H_2(2p(1-p))$. At $p = 1/2$, this equals $1$~bit while~\eqref{eq:dephasing-pointwise} (and~\eqref{eq:dephasing-stability} for the uniform Bell-basis ensemble) yields $\frac{1}{2\ln 2} \approx 0.7213$~bits (within a factor of $2\ln 2 \approx 1.386$). As $p \to 0^+$, $H_2(2p(1-p)) = \frac{2p}{\ln 2}\ln(1/(2p)) + O(p)$, whereas~\eqref{eq:dephasing-pointwise} gives $\frac{2p(1-p)}{\ln 2}$, matching the linear dependence on $p$ up to the logarithmic factor inherent in linear-entropy lower bounds.
+
+By contrast, for non-unital rank-2 singular-Choi channels such as amplitude damping $\calA_\gamma$ ($\gamma \in (0,1)$), $\lambda_{\min}(J_{\calA_\gamma}) = 0$, both diagonal reserves vanish in every Lemma~\ref{lem:decomp} decomposition ($\lambda_0 = \lambda_1 = 0$, since any $\lambda_0 > 0$ would force $|\psi_0\rangle\langle\psi_0| = \calA_\gamma(|0\rangle\langle 0|) = |0\rangle\langle 0|$ and make the $(1,4)$ principal minor of $J_{\calA_\gamma} - \lambda_0(I_2 \otimes |0\rangle\langle 0|)$ equal to $-\lambda_0(1-\gamma) < 0$), and minimum output entropy $0$ is attained only at a single pure input ($|0\rangle\langle 0|$) rather than an orthonormal basis. Consequently, neither Theorem~\ref{thm:interior} nor Theorem~\ref{thm:dephasing} resolves quantitative pure-product stability for $\calA_\gamma^{\otimes n}$.
+\end{remark}
+
+\section{Numerical Verification and Constant Comparison}\label{sec:numerics}
+Table~\ref{tab:constants} compares our sharpened two-sided stability constant $k_*(\lambda) = \frac{2\lambda^2}{3-4\lambda+2\lambda^2}$ from Theorem~\ref{thm:interior} against the one-sided baseline $k_{\mathrm{one}}(\lambda) := \frac{2\lambda^2}{3+2\lambda^2}$ (which arises if one uses only the trivial upper bound $P_j Z_t \le T$ in Lemma~\ref{lem:resolvent} and drops the $-h_\calM(b)$ subtraction in the elimination step). Exact rational values are listed alongside lower-bound decimal approximations rounded strictly downward.
+
+\begin{table}[!t]
+\centering
+\caption{Exact Rational Comparison of Two-Sided Constant $k_*(\lambda)$ Versus One-Sided Baseline $k_{\mathrm{one}}(\lambda)$ (Decimal Lower Bounds Rounded Down)}
+\label{tab:constants}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$\lambda$ & $k_{\mathrm{one}}(\lambda)$ (exact) & $k_{\mathrm{one}}(\lambda)$ ($\ge$) & $k_*(\lambda)$ (exact) & $k_*(\lambda)$ ($\ge$) & Gain $k_*/k_{\mathrm{one}}$ (exact) & Gain ($\ge$) \\
+\midrule
+$1/20$ & $1/601$ & $0.001663$ & $1/561$ & $0.001782$ & $601/561$ & $1.071\times$ \\
+$1/10$ & $1/151$ & $0.006622$ & $1/131$ & $0.007633$ & $151/131$ & $1.152\times$ \\
+$1/5$  & $2/77$  & $0.025974$ & $2/57$  & $0.035087$ & $77/57$   & $1.350\times$ \\
+$1/4$  & $1/25$  & $0.040000$ & $1/17$  & $0.058823$ & $25/17$   & $1.470\times$ \\
+$1/3$  & $2/29$  & $0.068965$ & $2/17$  & $0.117647$ & $29/17$   & $1.705\times$ \\
+$2/5$  & $8/83$  & $0.096385$ & $8/43$  & $0.186046$ & $83/43$   & $1.930\times$ \\
+$1/2$  & $1/7$   & $0.142857$ & $1/3$   & $0.333333$ & $7/3$     & $2.333\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All analytical bounds and constructions were independently checked using a reproducible Python numerical verification script (archived in the companion repository):
+\begin{enumerate}
+\item \emph{Lemma~\ref{lem:decomp} (Rank-1 off-diagonal decomposition):} Across $40$ random 12-parameter non-unital qubit CPTP channels generated via random Stinespring isometries of Kraus rank~$4$, solving the binary quartic $P(z,1) = 0$ and forming the Schur-complement factorization reconstructed $\calN(X)$ on random states with maximum Frobenius error $\le 4.77 \times 10^{-16}$ and positive semidefinite residuals $E_0, E_1$.
+\item \emph{Lemma~\ref{lem:resolvent} (Two-sided resolvent comparison):} Across $50$ random strictly positive-Choi qubit channels ($\lambda > 0$) paired with random partner channels ($d_B \in \{2,3\}$) and random pure entangled inputs, the matrix inequalities $\lambda T \le Z_t$ and $P_j Z_t \le (1-\lambda)T$ held at $t \in \{0, 0.5, 1\}$ with tolerance $10^{-11}$, and the ratio of $I(A:B')_\omega$ to $\frac{1-\lambda}{\lambda}\sum_{j=1}^3 D(P_j\omega\|P_j\sigma)$ reached a maximum of $0.7485 \le 1$ (versus $0.4283$ for the looser $1/\lambda$ prefactor).
+\item \emph{Theorem~\ref{thm:dephasing} (Singular-Choi dephasing stability):} Across $100$ random pure entangled two-qubit states ($25$ per value $p \in \{0.05, 0.15, 0.30, 0.50\}$), every trial satisfied $S(\calD_p^{\otimes 2}(\rho)) \ge \frac{8p(1-p)}{\ln 2}\max_j\det(\rho_j)$ with strictly positive observed margin (minimum margin $+0.2289$ bits at $p = 0.05$).
+\item \emph{Proposition~\ref{prop:nosum} (Classical BSC no-sum counterexample):} Exact binomial evaluation at $q = 0.2$ gave Holevo deficits of approximately $0.4605$, $0.6908$, and $0.8184$ bits ($< 1$ bit) for $n = 2, 4, 6$, respectively, while $\sum_{j=1}^n \det(\rho_{x,j}) = n/4$ grew linearly through $0.50, 1.00, 1.50$.
+\end{enumerate}
+
+\begin{remark}[Verification Scope]
+All theorems, lemmas, and propositions in this preprint are established by self-contained analytical proofs (with Theorem~\ref{thm:interior} explicitly conditional on Assumption~\ref{assump:wu}) and corroborated by the floating-point and exact-arithmetic checks summarized above. Machine-checked formalization of these statements in Lean~4 has not yet been completed and is left for future work.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+We have established quantitative product-state stability bounds for the Holevo capacity of qubit channels while maintaining a strict boundary between unconditional analytic tools and results conditional on Wu's Schur-weighted block entropy inequality~\cite{Wu26}. Unconditionally, we proved a self-contained binary-quartic normal form with depolarizing reserve (Lemma~\ref{lem:decomp}), a two-sided Pauli-dephasing resolvent inequality uniform in the partner dimension (Lemma~\ref{lem:resolvent}), $\frac{1}{\ln 2}$-strong concavity of qubit Bloch-ball entropy (Lemma~\ref{lem:concavity}), the no-sum obstruction ruling out $\sum_j\det(\rho_{x,j})$ (Proposition~\ref{prop:nosum}), and quantitative pure-product stability with full optimizer classification for all non-unitary singular-Choi dephasing channels (Theorem~\ref{thm:dephasing}). Conditionally on Assumption~\ref{assump:wu}, these tools yield a sharpened partner-independent stability constant $k_*(\lambda) = \frac{2\lambda^2}{3-4\lambda+2\lambda^2}$ and pure-product uniqueness for every nonconstant interior-Choi qubit channel (Theorem~\ref{thm:interior}).
+
+Three open problems stand out: (i) establishing an independent, refereed (or machine-checked) proof of Assumption~\ref{assump:wu} so that Theorem~\ref{thm:interior} becomes unconditional; (ii) determining whether quantitative pure-product stability holds for non-dephasing singular-Choi qubit channels, especially amplitude-damping channels $\calA_\gamma$ ($\gamma \in (0,1)$); and (iii) determining whether the small-$\lambda$ scaling $k_*(\lambda) = \Theta(\lambda^2)$ in Theorem~\ref{thm:interior} can be improved to $\Theta(\lambda)$, or whether a quadratic dependence on $\lambda$ is unavoidable uniformly over all partner channels $\calM$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The mathematical arguments were audited and corroborated by reproducible numerical checks and independent AI review, while machine-checked formalization in Lean~4 is pending; no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

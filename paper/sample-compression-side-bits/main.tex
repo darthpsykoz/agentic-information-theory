@@ -1,0 +1,684 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Eliminating Side Information in Sample Compression via Non-Alternating Hall Codes and Unordered KL-Projection Boosting},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Sample compression, Vapnik--Chervonenkis dimension, side information, Hall's marriage theorem, Kullback--Leibler divergence, Csiszar I-projection}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{example}{Example}
+
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\Hpool}{\mathcal{H}}
+\newcommand{\Rpool}{\mathcal{R}}
+\newcommand{\VC}{\mathrm{VC}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\dKL}{d_{\mathrm{KL}}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+
+\title{Eliminating Side Information in Sample Compression via Non-Alternating Hall Codes and Unordered KL-Projection Boosting}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; the analytical proofs in this draft are supported by reproducible numerical and algorithmic verification, while machine-checked Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/sample-compression-side-bits.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Eliminating Side Information in Sample Compression}{Eliminating Side Information in Sample Compression}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The Littlestone--Warmuth sample compression conjecture asks whether every binary concept class of Vapnik--Chervonenkis (VC) dimension $d$ admits a sample compression scheme of size $O(d)$. Modern constructions frequently rely on auxiliary side-information bits and ordered witness sequences, raising the question of whether side information can be eliminated at constant multiplicative cost without losing generality. This paper establishes three results. First, we prove a black-box elimination theorem: any binary labeled scheme using an unordered subset of size at most $k$ and at most $2^b$ messages ($k+b \ge 1$) converts into a pure zero-side-bits scheme of size $k(\mathcal{C}) \le 2b$ when $k=0$, $k(\mathcal{C}) \le 2\lceil 4.51 k + 1.36 b \rceil$ when $k \ge 1$, and more generally $k(\mathcal{C}) \le 2\lceil \alpha(x) k + \beta(x) b \rceil$ across Chernoff tilts $x \in (0, 7/16]$, matching the exact run-pairing factor $2$ on side bits as $b/k \to \infty$ via non-alternating Hall codes and run-1 omission. We pair this with the exact Hall-table volume frontier and an architecture-independent $\theta^* b \approx 0.227 b$ lower bound. Second, we introduce an unordered Csisz\'ar Kullback--Leibler (KL) projection boosting scheme achieving exact binary-KL step progress $d_{\mathrm{KL}}(1/2-\gamma \| 1/2) > 2\gamma^2$ and subset-index coding $b_W$, yielding $k(\mathcal{C}) \le 2\lceil 4.51 K + 1.36 b_W \rceil \le 11.74 K + 2$ and characterizing $k(\mathcal{C})=O(d)$ via KL-bounded pools. Third, we construct an explicit VC-$d$, $d$-compressible family proving an $\Omega(d/\delta)$ obstruction against small-error first-representative termination rules.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Sample compression, Vapnik--Chervonenkis dimension, side information, Hall's marriage theorem, Kullback--Leibler divergence, Csisz\'ar projection, statistical learning theory.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{S}{ample} compression schemes, introduced by Littlestone and Warmuth~\cite{LittlestoneWarmuth86} and developed systematically by Floyd and Warmuth~\cite{FloydWarmuth95}, offer an information-theoretic account of statistical learnability: if every realizable sample of arbitrary length $m$ can be summarized by at most $k$ of its own examples from which a consistent hypothesis is reconstructed, then the learner generalizes with sample complexity governed by $k$ rather than by uniform convergence over the ambient class. The converse question---the \emph{sample compression conjecture} of Littlestone and Warmuth~\cite{LittlestoneWarmuth86} and Floyd and Warmuth~\cite{FloydWarmuth95} (sharpened to $k(d)=d$ in~\cite{Warmuth03})---asks whether every binary concept class $\C \subseteq \{0,1\}^{\X}$ of Vapnik--Chervonenkis (VC) dimension $d < \infty$ admits a sample compression scheme of size $O(d)$.
+
+For nearly thirty years, general VC classes were known only to admit sample-dependent compression of size $O(d \log m)$ via boosting~\cite{FloydWarmuth95}, alongside linear bounds for structured families such as maximum, ample, and extremal classes~\cite{FloydWarmuth95,KuzminWarmuth07,MoranWarmuth16,ChalopinEtAl22}. A landmark result of Moran and Yehudayoff~\cite{MoranYehudayoff16} established the first sample-size-independent bound $k(d) = 2^{O(d)}$ using approximate minimax theorems and $\varepsilon$-nets, showing that finite VC dimension is qualitatively equivalent to finite-size sample compression. Connections between low-information learning, dual Helly numbers, and compression have also been studied extensively~\cite{BassilyEtAl18,BousquetEtAl20}, while P\'alv\"olgyi and Tardos~\cite{PalvolgyiTardos20} showed that unlabeled compression can strictly exceed the VC dimension. Very recently, Cai \emph{et al.}~\cite{CaiEtAl26} (in an unrefereed preprint) constructed a labeled sample compression scheme for every VC-$d$ class retaining $O(d^2 \log^2 d)$ examples together with $O(d \log^2 d)$ auxiliary side-information bits, resolving the polynomial form of the conjecture with side information.
+
+\subsection{Positioning Against Prior Art}
+To situate our contributions sharply relative to existing literature, we address four concrete questions:
+
+\begin{enumerate}
+\item \emph{Strongest existing results.} Prior published bounds independent of sample size $m$ stand at $2^{O(d)}$~\cite{MoranYehudayoff16}, while the unrefereed preprint~\cite{CaiEtAl26} achieves $k = O(d^2 \log^2 d)$ retained examples and $b = O(d \log^2 d)$ side bits. On the other hand, classical formulations of the sample compression conjecture~\cite{LittlestoneWarmuth86,FloydWarmuth95} ask for \emph{zero} (or $O(1)$) side bits, and no general black-box conversion eliminating $b$ arbitrary side bits at $O(k+b)$ total unordered sample size with sharp constants was previously established.
+
+\item \emph{Specific technical barriers.} Three obstructions separate existing constructions from clean zero-side-bits linear schemes:
+\begin{itemize}
+\item \emph{Position--label coupling in side-bit elimination:} Embedding $b$ side bits into the labels of auxiliary examples drawn from a sorted sample fails naively because retained points $T$ from the base compressor can fall inside or between the auxiliary pairs, altering index positions in the merged sorted set before the codeword is selected.
+\item \emph{Ordering overhead in sequential boosting:} Iterative multiplicative-weights updates replay an \emph{ordered} sequence of $O(d)$ witnesses; encoding the update order via indices costs $\Omega(d \log d)$ side bits even when only $O(d)$ points are stored.
+\item \emph{Small-error representative-pool termination:} Iterative schemes that terminate when a small-error mixture places constant mass on a fixed-order first-representative pool can be stalled by adversarial concept orderings.
+\end{itemize}
+
+\item \emph{New conceptual and analytical ingredients.} We resolve each barrier through a distinct mechanism:
+\begin{itemize}
+\item \emph{Non-alternating Hall codes and run-1-omitted run pairing (Section~\ref{sec:hall}):} By discarding every consecutive pair of maximal constant-label runs that intersects the retained subset $T$, the remaining free run-pairs occupy $T$-free intervals, decoupling the sorted position set $I$ and label tuple $a$ of $T$ from the choice of auxiliary labels. Hall's marriage theorem~\cite{Hall35} yields an injective non-alternating code disjoint from the strictly alternating run-boundary fallback, and omitting run~$1$ in the fallback saves an additional example. Optimizing a continuous Chernoff tilt $x \in (0, 7/16]$ sweeps the entire Pareto frontier between $k$- and $b$-coefficients.
+\item \emph{Unordered Csisz\'ar KL-projection boosting with exact binary-KL progress (Section~\ref{sec:klboost}):} Replacing sequential multiplicative-weights replay with an unordered convex Kullback--Leibler (KL) projection~\cite{Csiszar75} over violated constraints eliminates update-order bits completely. Data processing of KL divergence gives the exact binary-KL step progress $\dKL(1/2-\gamma \| 1/2) > 2\gamma^2$ (strictly improving Pinsker's bound for all $\gamma \in (0,1/2]$), and subset-index encoding identifies the seed set $W \subseteq U$ in $b_W = \lceil \log_2 \sum_{i=0}^s \binom{K}{i} \rceil \le K$ bits.
+\item \emph{Combinatorial $d$-subset obstruction (Section~\ref{sec:obstruction}):} The class $\binom{[N]}{d} \cup \{\emptyset\}$ ordered with $\emptyset$ last separates small-error ($\delta \ll 1$) first-representative termination from constant-margin KL-bounded mixtures.
+\end{itemize}
+
+\item \emph{Sharpness and remaining gaps.} Within any non-alternating Hall-table and run-pairing architecture, volume counting forces $n \ge b+1$ at $k=0$ (proving that our $k(\C) \le 2b$ bound is exact) and $\eta + H_2(\theta) + \theta \le 1$ asymptotically (proving that $\beta(x) \downarrow 1$ achieves the optimal run-pairing side-bit slope $2$ as $b/k \to \infty$, while identifying $2/\theta^* \approx 8.807$ as the exact Hall-table barrier on the $k$-coefficient at $b=0$). Independently of architecture, the shattered cube $\{0,1\}^b$ shows that eliminating $b$ side bits must cost at least $\theta^* b \approx 0.227 b$ examples. The overarching linear conjecture $k(d) = O(d)$ remains open; our results reduce it equivalently to constructing $(s, B, \gamma) = (O(d), O(d), \Omega(1))$ KL-bounded hypothesis pools.
+\end{enumerate}
+
+Table~\ref{tab:prior-art} summarizes how these results compare quantitatively with prior art.
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison With Prior Sample Compression Results for Binary VC-$d$ Classes}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Work & Model / Regime & Size / Bound & Core Technique \\
+\midrule
+Floyd \& Warmuth~\cite{FloydWarmuth95} & General VC-$d$ ($m$ samples) & $k = O(d\log m)$, $b=0$ & Boosting / $\varepsilon$-nets \\
+Prior work~\cite{FloydWarmuth95,KuzminWarmuth07,MoranWarmuth16,ChalopinEtAl22} & Maximum / extremal & $k = d$, $b = 0$ & Repr.\ / cubical maps \\
+Moran \& Yehudayoff~\cite{MoranYehudayoff16} & General VC-$d$ & $2^{O(d)}$ (total size) & Minimax / $\varepsilon$-nets \\
+Cai \emph{et al.}~\cite{CaiEtAl26} (preprint) & General VC-$d$ & $k = O(d^2 \log^2 d)$, $b = O(d\log^2 d)$ & MWU / rep.\ pools \\
+\textbf{Theorem~\ref{thm:hall} (this paper)} & Any $(k,b)$ $\to$ $b=0$ & $2b$ ($k=0$); $2\lceil 4.51k+1.36b\rceil$ & Non-alternating Hall code \\
+\textbf{Theorem~\ref{thm:klboost} (this paper)} & $(s,B,\gamma)$ KL pool & $2\lceil 4.51K+1.36 b_W\rceil \le 11.74K+2$ & Unordered KL projection \\
+\textbf{Theorem~\ref{thm:obstruction} (this paper)} & First-rep.\ error $\le \delta$ & $|W| > d/(16\delta)$ obstruction & $\binom{[N]}{d}\cup\{\emptyset\}$ lower bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary of Main Contributions}
+Our three main theorems are summarized as follows:
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:hall} (Sharpened Zero-Side-Bits Elimination):} Any $(k,b)$ unordered binary labeled compression scheme ($k+b \ge 1$) converts into a zero-side-bits unordered scheme of size $k(\C) \le 2b$ for $k=0, b \ge 1$; $k(\C) \le 2\lceil 4.51 k + 1.36 b \rceil \le 9.02 k + 2.72 b + 2$ for $k \ge 1, b \ge 0$; and $k(\C) \le 2\lceil \alpha(x) k + \beta(x) b \rceil$ for every $x \in (0, 7/16]$, yielding $k(\C) \le 2(1+\varepsilon)b + O_\varepsilon(k)$ as $x \downarrow 0$. As immediate consequences (Corollary~\ref{cor:transfer}), the linear conjecture with $O(d)$ side bits is equivalent to its zero-side-bits version, and the $(O(d^2\log^2 d), O(d\log^2 d))$ preprint scheme of~\cite{CaiEtAl26} transfers directly to $k(d) = O(d^2\log^2 d)$ with zero side bits. Proposition~\ref{prop:converse} establishes matching Hall-table volume converses and an architecture-independent $\theta^* b$ lower bound.
+\item \textbf{Theorem~\ref{thm:klboost} (Unordered Csisz\'ar KL-Projection Boosting):} Given seed sets $W$ of size $\le s$, priors $p_W$, and distributions $q$ with $D(q \| p_W) \le B$ nats and pointwise error $\le 1/2 - \gamma$ ($0 < \gamma \le 1/2$), unordered KL projection terminates in at most $m = \lfloor B / \dKL(1/2-\gamma \| 1/2) \rfloor$ additions. Setting $K = s+m$ and $b_W = \lceil \log_2 \sum_{i=0}^s \binom{K}{i}\rceil \le K$ yields $k(\C) \le 2\lceil 4.51 K + 1.36 b_W\rceil \le 11.74 K + 2$ (e.g., $\le 23.48 s + 2$ at $\gamma=1/2$, $B=s\ln 2$, saving $27.9\%$ in the iteration budget and $16.2\%$ in total size relative to the Pinsker-based bound $\approx 28.02 s + 2$). Proposition~\ref{prop:klconverse} proves the converse: $(s, B, \gamma) = (O(d), O(d), \Omega(1))$ KL-bounded pools characterize $k(\C) = O(d)$.
+\item \textbf{Theorem~\ref{thm:obstruction} (First-Representative Termination Obstruction):} For every $d \ge 1$ and $0 < \delta \le 1/16$, there exists a concept class $\C$ with $\VC(\C) = d$ and $k(\C) \le d$ such that, under a natural concept ordering, any first-representative stopping rule with pointwise error $\le \delta$ and target representative mass $> 1/8$ requires $|W| > d/(16\delta) = \Omega(d/\delta)$ points.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} establishes definitions and information-theoretic conventions. Section~\ref{sec:hall} proves Lemma~\ref{lem:hall}, Proposition~\ref{prop:codec}, Theorem~\ref{thm:hall}, Corollary~\ref{cor:transfer}, and the converse bounds in Proposition~\ref{prop:converse}. Section~\ref{sec:klboost} develops the unordered Csisz\'ar KL-projection scheme (Lemma~\ref{lem:klstep}, Theorem~\ref{thm:klboost}, and Proposition~\ref{prop:klconverse}). Section~\ref{sec:obstruction} proves the first-representative obstruction (Theorem~\ref{thm:obstruction}) and contrasts it with constant-margin mixtures. Section~\ref{sec:numerics} reports outward-rounded quantitative tables and algorithmic verification experiments. Section~\ref{sec:conclusion} concludes with open problems, and Appendix~\ref{app:exact} supplies self-contained algebraic verifications of the explicit constants, binary-KL strictness, and Legendre duality.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+Let $\X$ be a nonempty set (the domain) equipped with a fixed total order $\prec$ (whose existence on any set is guaranteed by the well-ordering principle, and which is explicit on finite, countable, or Euclidean domains). A \emph{binary concept class} is a family $\C \subseteq \{0,1\}^{\X}$. For a finite subset $A \subseteq \X$, the restriction (set of traces) of $\C$ to $A$ is $\C|_A := \{c|_A : c \in \C\} \subseteq \{0,1\}^A$; the set $A$ is \emph{shattered} by $\C$ if $|\C|_A| = 2^{|A|}$. The \emph{Vapnik--Chervonenkis (VC) dimension} $\VC(\C)$ is the supremum of $|A|$ over all finite shattered subsets $A \subseteq \X$.
+
+A finite labeled sample $S = ((x_1, y_1), \dots, (x_m, y_m)) \in (\X \times \{0,1\})^m$ ($m \ge 0$) is \emph{realizable} by $\C$ if there exists $c \in \C$ such that $c(x_i) = y_i$ for all $i \in \{1,\dots,m\}$. Whenever $S$ is realizable, identical domain points must carry identical labels; therefore deduplicating $S$ and sorting by $\prec$ produces a uniquely determined strictly increasing sequence $\widetilde{S} = ((x'_1, y'_1), \dots, (x'_{m'}, y'_{m'}))$ with $x'_1 \prec x'_2 \prec \dots \prec x'_{m'}$, consistent with the exact same concepts in $\C$. For any finite set $U \subseteq \X \times \{0,1\}$ with distinct domain points, we write $\dom(U) := \{x \in \X : \exists y \in \{0,1\},\; (x,y) \in U\}$. For a positive integer $n$, we write $[n] := \{1, \dots, n\}$, and for $M \in \mathbb{Z}_{\ge 1}$, we write $\mathbb{Z}_M := \{0, 1, \dots, M-1\}$.
+
+\begin{definition}[$(k,b)$ Sample Compression Scheme]\label{def:scs}
+Let $k, b \in \mathbb{Z}_{\ge 0}$. A \emph{$(k,b)$ unordered labeled sample compression scheme} for $\C$ is a pair $(\kappa, \rho)$ such that:
+\begin{enumerate}
+\item For every realizable finite sample $S$, the compressor $\kappa$ outputs a pair $(T, j)$ where $T \subseteq \widetilde{S}$ is an unordered subset of the deduplicated sample of size $|T| \le k$, and $j \in \mathbb{Z}_{2^b}$ is a $b$-bit side-information message.
+\item The reconstructor $\rho$ maps any unordered set $T \subseteq \X \times \{0,1\}$ (with distinct domain points and $|T| \le k$) and message $j \in \mathbb{Z}_{2^b}$ to a hypothesis $h = \rho(T, j) \in \{0,1\}^{\X}$ (improper reconstruction, i.e., $h$ need not lie in $\C$) satisfying $h(x) = y$ for every $(x, y) \in S$.
+\end{enumerate}
+A \emph{zero-side-bits} scheme is a $(k,0)$ scheme (omitting the trivial message $j=0$). We denote by $k(\C)$ the least $k \in \mathbb{Z}_{\ge 0}$ such that $\C$ admits a $(k,0)$ unordered labeled sample compression scheme, and let $k(d) := \sup\{k(\C) : \VC(\C) = d\}$.
+\end{definition}
+
+\begin{remark}[Side-Information Conventions and Sub-Multisets]\label{rem:conventions}
+If a scheme uses at most $M \ge 1$ distinct messages, it is a $(k, \lceil \log_2 M \rceil)$ scheme; if it uses variable-length binary strings of length at most $b$, there are $\sum_{\ell=0}^b 2^\ell = 2^{b+1}-1 < 2^{b+1}$ such strings, so it embeds directly into a $(k, b+1)$ scheme. Moreover, every unordered subset $U \subseteq \widetilde{S}$ of distinct elements is in particular a sub-multiset of $S$, so upper bounds on $k(\C)$ in Definition~\ref{def:scs} immediately bound sub-multiset sample compression size as well.
+\end{remark}
+
+We denote the natural logarithm by $\ln$ and the binary logarithm by $\log_2$. For $u \in [0,1]$, the binary entropy is $H_2(u) := -u\log_2 u - (1-u)\log_2(1-u)$ in bits and $h_e(u) := -u\ln u - (1-u)\ln(1-u) = (\ln 2) H_2(u)$ in nats, with the convention $0\ln 0 = 0\log_2 0 = 0$. For a finite set $\Hpool$, $\Delta(\Hpool)$ denotes the probability simplex on $\Hpool$, and $\supp(r) := \{h \in \Hpool : r(h) > 0\}$. For $q, p \in \Delta(\Hpool)$, the Kullback--Leibler (KL) divergence (relative entropy) in nats~\cite{CoverThomas06} is
+\begin{equation}\label{eq:kl-def}
+D(q \| p) := \sum_{h \in \supp(q)} q(h) \ln \frac{q(h)}{p(h)}
+\end{equation}
+if $\supp(q) \subseteq \supp(p)$, and $+\infty$ otherwise. For $u \in [0,1]$ and $v \in (0,1)$, the binary KL divergence in nats is
+\begin{equation}\label{eq:dkl-bin}
+\dKL(u \| v) := u \ln\frac{u}{v} + (1-u)\ln\frac{1-u}{1-v},
+\end{equation}
+with $\dKL(0 \| v) = \ln(1/(1-v))$ and $\dKL(1 \| v) = \ln(1/v)$. In particular, for $0 < \gamma \le 1/2$,
+\begin{equation}\label{eq:dkl-half}
+\dKL\!\left(\tfrac{1}{2}-\gamma \,\Big\|\, \tfrac{1}{2}\right) = \ln 2 - h_e\!\left(\tfrac{1}{2}-\gamma\right),
+\end{equation}
+which equals $\frac{1}{2}\ln(1-4\gamma^2) + \gamma\ln\frac{1+2\gamma}{1-2\gamma}$ for $\gamma \in (0,1/2)$ and has the continuous limit $\dKL(0 \| 1/2) = \ln 2$ at $\gamma = 1/2$.
+
+\section{Zero-Side-Bits Elimination via Non-Alternating Hall Codes}\label{sec:hall}
+
+\subsection{Proof Architecture and Intuition}
+Suppose $\C$ admits a $(k,b)$ scheme $(\kappa_0, \rho_0)$. To eliminate the $b$-bit message $j \in \mathbb{Z}_{2^b}$ without adding any side channel, the encoder must convey both the retained subset $T$ ($|T| \le k$) and the message $j$ solely through an unordered subset $U \subseteq \widetilde{S}$. When sorted by the fixed total order $\prec$, $U$ reveals a binary label vector $w \in \{0,1\}^{|U|}$.
+
+Two obstacles immediately arise. First, a realizable sample $\widetilde{S}$ might have constant or nearly constant labels (e.g., all zeros), leaving no label diversity in which to encode $j$. Second, if $U$ merges $T$ with $n - |T|$ auxiliary points chosen from $\widetilde{S}$ to realize a desired codeword $w \in \{0,1\}^n$, changing which auxiliary point is picked could move an auxiliary point across an element of $T$, altering the index set $I \subseteq [n]$ of $T$ inside $U$!
+
+We resolve both obstacles simultaneously by partitioning $\widetilde{S}$ into maximal contiguous constant-label \emph{runs} $R_1, \dots, R_r$:
+\begin{itemize}
+\item If $r < 2n$, the sample has low label complexity and is compressed directly by storing run boundaries---omitting run~$1$ whenever $r \ge 2$---to yield a \emph{strictly alternating} label sequence of length at most $2n - 2$.
+\item If $r \ge 2n$, we pair the first $2n$ runs consecutively into $n$ disjoint contiguous intervals $P_m = R_{2m-1} \cup R_{2m}$ ($m \in [n]$), each containing both a $0$-labeled point and a $1$-labeled point. Discarding every run-pair $P_m$ that meets $T$ leaves at least $n - |T|$ \emph{free} run-pairs. Because every free run-pair is a contiguous interval of $\widetilde{S}$ disjoint from $T$, every element of $T$ lies strictly before or strictly after the entire run-pair. Hence the sorted positions $I \subseteq [n]$ of $T$ and their labels $a = y|_I$ in the merged $n$-element set are \emph{completely fixed before any bit is chosen from any free run-pair}. Selecting those bits according to an injective table $\tau(I,a,j) = w \in \{0,1\}^n$ whose image consists solely of \emph{non-alternating} words keeps this branch disjoint from the run-boundary branch and allows exact recovery of $(T,j)$.
+\end{itemize}
+
+\subsection{Non-Alternating Hall Tables and Run-Pairing Codec}
+A binary word $w = (w_1, \dots, w_\ell) \in \{0,1\}^\ell$ is \emph{strictly alternating} if $w_t \neq w_{t+1}$ for all $t \in [\ell - 1]$ (in particular, all words of length $\ell \in \{0,1\}$ are vacuously strictly alternating). For $n \ge 2$, let
+\begin{equation}\label{eq:W-def}
+\mathcal{W}_n := \left\{ w \in \{0,1\}^n : w \text{ is not strictly alternating} \right\},
+\end{equation}
+so $|\mathcal{W}_n| = 2^n - 2$. Given integers $k, b \ge 0$ and $n \ge 2$, let
+\begin{equation}\label{eq:A-def}
+\mathcal{A}_{k,b,n} := \left\{ (I, a, j) : I \subseteq [n],\; |I| \le k,\; a \in \{0,1\}^I,\; j \in \mathbb{Z}_{2^b} \right\}.
+\end{equation}
+
+\begin{lemma}[Existence of Non-Alternating Hall Tables]\label{lem:hall}
+Let $k, b \in \mathbb{Z}_{\ge 0}$ and $n \in \mathbb{Z}_{\ge 2}$ satisfy $k \le n - 2$ and
+\begin{equation}\label{eq:hall-load}
+L_{\max}(k, b, n) := \frac{2^{b - n}}{1 - 2^{1 + k - n}} \sum_{i=0}^{k} \binom{n}{i} 2^i \le 1.
+\end{equation}
+Then there exists an injective map $\tau : \mathcal{A}_{k,b,n} \to \mathcal{W}_n$ such that $\tau(I, a, j)|_I = a$ for every $(I, a, j) \in \mathcal{A}_{k,b,n}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Consider the finite bipartite graph $G = (\mathcal{A}_{k,b,n}, \mathcal{W}_n, E)$ in which an edge connects $u = (I, a, j) \in \mathcal{A}_{k,b,n}$ to $w \in \mathcal{W}_n$ if and only if $w|_I = a$. An injective map $\tau$ with the stated property is precisely a matching in $G$ covering $\mathcal{A}_{k,b,n}$.
+
+Fix any $u = (I, a, j) \in \mathcal{A}_{k,b,n}$ with $|I| = i \le k$. There are $2^{n-i}$ words in $\{0,1\}^n$ extending $a$ on $I$, and at most two of them are strictly alternating (since $\{0,1\}^n$ contains only two strictly alternating words in total). Writing $f := 1 - 2^{1+k-n} > 0$ (as $k \le n - 2$), the degree of $u$ in $G$ satisfies
+\begin{equation*}
+\deg_G(u) \ge 2^{n-i} - 2 = 2^{n-i}\bigl(1 - 2^{1+i-n}\bigr) \ge 2^{n-i} f.
+\end{equation*}
+Assign each vertex $u \in \mathcal{A}_{k,b,n}$ unit mass and distribute it uniformly across its neighborhood $N_G(u) \subseteq \mathcal{W}_n$, placing weight $\mu(u, w) := 1/\deg_G(u) \le 2^{i-n}/f$ on each incident edge $(u, w) \in E$.
+
+Now fix any $w \in \mathcal{W}_n$. For each subset $I \subseteq [n]$ with $|I| \le k$ and each $j \in \mathbb{Z}_{2^b}$, there is a \emph{unique} assignment $a \in \{0,1\}^I$ satisfying $w|_I = a$, namely $a = w|_I$. Summing incoming weights at $w$ gives
+\begin{align*}
+\sum_{u \in N_G(w)} \mu(u, w)
+&\le \sum_{j \in \mathbb{Z}_{2^b}} \sum_{i=0}^{k} \sum_{\substack{I \subseteq [n] \\ |I| = i}} \frac{2^{i-n}}{f} \\
+&= \frac{2^{b-n}}{f} \sum_{i=0}^{k} \binom{n}{i} 2^i = L_{\max}(k, b, n) \le 1.
+\end{align*}
+Consequently, for every subset $\mathcal{S} \subseteq \mathcal{A}_{k,b,n}$, double-counting mass over edges between $\mathcal{S}$ and $N_G(\mathcal{S})$ yields
+\begin{equation*}
+|\mathcal{S}| = \sum_{u \in \mathcal{S}} \sum_{w \in N_G(u)} \mu(u, w)
+= \sum_{w \in N_G(\mathcal{S})} \sum_{u \in \mathcal{S} \cap N_G(w)} \mu(u, w)
+\le \sum_{w \in N_G(\mathcal{S})} 1 = |N_G(\mathcal{S})|.
+\end{equation*}
+By Hall's marriage theorem~\cite{Hall35}, $G$ admits a matching covering $\mathcal{A}_{k,b,n}$, producing the desired injection $\tau$.
+\end{IEEEproof}
+
+\begin{proposition}[Run-1-Omitted Run-Pairing Codec]\label{prop:codec}
+Let $\C \subseteq \{0,1\}^{\X}$ admit a $(k,b)$ unordered labeled sample compression scheme $(\kappa_0, \rho_0)$. If an integer $n \ge 2$ admits an injective table $\tau : \mathcal{A}_{k,b,n} \to \mathcal{W}_n$ with $\tau(I,a,j)|_I = a$ (in particular, whenever~\eqref{eq:hall-load} holds with $k \le n - 2$), then
+\begin{equation}\label{eq:codec-size}
+k(\C) \le 2n - 2.
+\end{equation}
+\end{proposition}
+
+\begin{IEEEproof}
+Fix a total order $\prec$ on $\X$ and an injective table $\tau : \mathcal{A}_{k,b,n} \to \mathcal{W}_n$ with $\tau(I,a,j)|_I = a$. Note first that the existence of such an injection automatically forces $k \le n - 2$: otherwise $k \ge n - 1$, so $|\mathcal{A}_{k,b,n}| \ge \sum_{i=0}^{n-1} \binom{n}{i} 2^i = 3^n - 2^n > 2^n - 2 = |\mathcal{W}_n|$ for every $n \ge 2$, a contradiction. We define a zero-side-bits scheme $(\kappa, \rho)$ of size at most $\max(n, 2n-2) = 2n - 2$ (as $n \ge 2$).
+
+\emph{Encoder $\kappa$:} Given a realizable finite sample $S$, deduplicate and sort it by $\prec$ into $\widetilde{S} = ((x_1, y_1), \dots, (x_m, y_m))$ with $x_1 \prec \dots \prec x_m$. Partition $\widetilde{S}$ into maximal contiguous constant-label runs $R_1, \dots, R_r$ ($r \ge 0$), where adjacent runs carry opposite labels.
+\begin{itemize}
+\item \emph{Case $r = 0$ ($S = \emptyset$):} Output $\kappa(S) := \emptyset$.
+\item \emph{Case $r = 1$:} Output $\kappa(S) := \{(x_1, y_1)\}$ (size $1 \le 2n - 2$).
+\item \emph{Case $2 \le r \le 2n - 1$:} For each $t \in \{2, \dots, r\}$, let $p_t = (x_{i_t}, y_{i_t})$ be the first (smallest under $\prec$) element of run $R_t$. Output $\kappa(S) := \{p_2, p_3, \dots, p_r\}$. This unordered subset has size $r - 1 \in \{1, \dots, 2n - 2\}$, and its sorted label vector $(y_{i_2}, \dots, y_{i_r})$ is strictly alternating.
+\item \emph{Case $r \ge 2n$:} Run the base compressor on $\widetilde{S}$ to obtain $(T, j) = \kappa_0(\widetilde{S})$ with $T \subseteq \widetilde{S}$, $|T| \le k$, and $j \in \mathbb{Z}_{2^b}$. Group the first $2n$ runs consecutively into $n$ pairwise disjoint contiguous intervals $P_m := R_{2m-1} \cup R_{2m}$ for $m \in [n]$. Each element of $T$ lies in at most one interval $P_m$ (points of $T$ in runs $R_t$ with $t > 2n$ meet none of them, and multiple points of $T$ in the same $P_m$ disqualify $P_m$ only once). Hence at least $n - |T|$ of the intervals $P_1, \dots, P_n$ are disjoint from $T$. Select the first $n - |T|$ such \emph{free} run-pairs $P_{m_1}, \dots, P_{m_{n-|T|}}$.
+
+Consider the $n$ disjoint blocks consisting of the $|T|$ singletons $\{z\}$ ($z \in T$) together with the $n - |T|$ free run-pairs $P_{m_1}, \dots, P_{m_{n-|T|}}$. Because each $P_{m_\ell}$ is a contiguous interval of $\widetilde{S}$ disjoint from $T$ and from every other $P_{m_{\ell'}}$, these $n$ blocks are linearly ordered by $\prec$: for any two distinct blocks $B, B'$, either every point of $B$ strictly precedes every point of $B'$ or vice versa. Therefore, irrespective of which single point we select from each free run-pair $P_{m_\ell}$, merging those $n - |T|$ selected points with $T$ produces an $n$-element subset $U \subseteq \widetilde{S}$ in which $T$ occupies the \emph{exact same} sorted index set $I \subseteq [n]$ ($|I| = |T| \le k$) and label tuple $a \in \{0,1\}^I$.
+
+Let $w = (w_1, \dots, w_n) := \tau(I, a, j) \in \mathcal{W}_n$. Since $w|_I = a$, the labels of $T$ already match $w$ at every index in $I$. For each $t \in [n] \setminus I$, let $P_{m_\ell} = R_{2m_\ell - 1} \cup R_{2m_\ell}$ be the unique free run-pair occupying rank $t$. Since $R_{2m_\ell - 1}$ and $R_{2m_\ell}$ have opposite labels, exactly one of them carries label $w_t$; select its first element $q_t$. Output $\kappa(S) := T \cup \{q_t : t \in [n] \setminus I\}$, which has size $n \le 2n - 2$ and sorted label vector $w \in \mathcal{W}_n$.
+\end{itemize}
+
+\emph{Decoder $\rho$:} Given an unordered set $U \subseteq \X \times \{0,1\}$ with distinct domain points, sort $U$ by $\prec$ into $((u_1, v_1), \dots, (u_\ell, v_\ell))$.
+\begin{itemize}
+\item If $\ell = 0$, return the constant-$0$ hypothesis.
+\item If $\ell \ge 1$ and $(v_1, \dots, v_\ell)$ is strictly alternating (including $\ell = 1$), return the step hypothesis
+\begin{equation}\label{eq:run-decoder}
+\rho(U)(x) := \begin{cases}
+1 - v_1, & \text{if } x \prec u_1, \\
+v_s, & \text{if } u_s \preceq x \text{ and } (s = \ell \text{ or } x \prec u_{s+1}).
+\end{cases}
+\end{equation}
+\item Otherwise ($\ell \ge 2$ and $(v_1, \dots, v_\ell)$ is not strictly alternating), if $\ell = n$ and $w := (v_1, \dots, v_n)$ lies in $\mathrm{im}(\tau)$, let $(I, a, j) := \tau^{-1}(w)$, recover $T := \{(u_s, v_s) : s \in I\}$, and return $\rho_0(T, j)$. (On any unreachable input, return the constant-$0$ hypothesis.)
+\end{itemize}
+
+\emph{Correctness:} We check all four encoder branches. If $r = 0$, $S = \emptyset$ is vacuously consistent. If $r = 1$, $U = \{(x_1, y_1)\}$ has length $\ell = 1$ (strictly alternating), and every $(x, y) \in \widetilde{S}$ satisfies $x_1 \preceq x$ and $y = y_1$; thus the branch $x \prec u_1$ in~\eqref{eq:run-decoder} never triggers on $\widetilde{S}$, and $\rho(U)(x) = y_1 = y$ for all $(x,y) \in \widetilde{S}$. If $2 \le r \le 2n - 1$, $U = \{p_2, \dots, p_r\}$ has strictly alternating labels (notice that when $r = 2$, $U = \{p_2\}$ has length $1$, yet the unified rule~\eqref{eq:run-decoder} handles both $r = 1$ and $r = 2$ without ambiguity!): for every $(x,y) \in R_1$, $x \prec x_{i_2} = u_1$ so $\rho(U)(x) = 1 - y_{i_2} = y$; for every $(x,y) \in R_t$ ($2 \le t \le r$), $u_{t-1} = x_{i_t} \preceq x$ and (when $t < r$) $x \prec x_{i_{t+1}} = u_t$, so $\rho(U)(x) = y_{i_t} = y$. Finally, if $r \ge 2n$, the sorted label vector of $U$ is $w = \tau(I,a,j) \in \mathcal{W}_n$, which is \emph{not} strictly alternating, so $\rho$ enters the third branch, inverts the injection $\tau$ uniquely to $(I,a,j)$, recovers $T$, and outputs $\rho_0(T,j)$, which is consistent with $\widetilde{S}$ and hence with $S$.
+\end{IEEEproof}
+
+\subsection{Chernoff-Tilt Optimization and Main Elimination Theorem}
+We now optimize the block length $n$ in Lemma~\ref{lem:hall} using a continuous Chernoff tilt $x \in (0, 7/16]$. Define, for $x \in (0, 1/2)$,
+\begin{equation}\label{eq:alpha-beta}
+\rho(x) := \frac{1 + 2x}{2}, \qquad
+\alpha(x) := \frac{\log_2(1/x)}{1 - \log_2(1 + 2x)}, \qquad
+\beta(x) := \frac{1}{1 - \log_2(1 + 2x)}.
+\end{equation}
+Notice that $1 - \log_2(1 + 2x) = \log_2(1/\rho(x)) > 0$ for all $x \in (0, 1/2)$, and $\lim_{x \downarrow 0} \beta(x) = 1$.
+
+\begin{theorem}[Sharpened Zero-Side-Bits Conversion and Asymptotic Side-Bit Optimality]\label{thm:hall}
+Suppose $\C \subseteq \{0,1\}^{\X}$ admits a $(k,b)$ unordered labeled sample compression scheme with $k, b \in \mathbb{Z}_{\ge 0}$. Then:
+\begin{enumerate}
+\item[(a)] \emph{Trivial and pure side-information regimes:} If $k = b = 0$, then $k(\C) = 0$. If $k = 0$ and $b \ge 1$, then
+\begin{equation}\label{eq:thm1-k0}
+k(\C) \le 2b.
+\end{equation}
+\item[(b)] \emph{Explicit general bound:} For all $k \ge 1$ and $b \ge 0$,
+\begin{equation}\label{eq:thm1-explicit}
+k(\C) \le 2\lceil 4.51\, k + 1.36\, b \rceil \le 9.02\, k + 2.72\, b + 2.
+\end{equation}
+\item[(c)] \emph{Chernoff-tilt Pareto frontier and asymptotic side-bit optimality:} For every $x \in (0, 7/16]$, $k \ge 1$, and $b \ge 0$,
+\begin{equation}\label{eq:thm1-frontier}
+k(\C) \le 2\lceil \alpha(x)\, k + \beta(x)\, b \rceil.
+\end{equation}
+In particular, for every $\varepsilon > 0$, choosing $x \in (0, 7/16]$ with $\beta(x) \le 1 + \varepsilon$ yields
+\begin{equation}\label{eq:thm1-asymp}
+k(\C) \le 2(1 + \varepsilon)\, b + O_\varepsilon(k).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{Part (a):} If $k = b = 0$, then $\rho_0(\emptyset, 0)$ is a single fixed hypothesis consistent with every realizable sample, so $k(\C) = 0$. If $k = 0$ and $b \ge 1$, set $n := b + 1 \ge 2$. Then $k = 0 \le n - 2$ and
+\begin{equation*}
+L_{\max}(0, b, b+1) = \frac{2^{b - (b+1)}}{1 - 2^{1 - (b+1)}} \binom{b+1}{0} 2^0 = \frac{1/2}{1 - 2^{-b}} \le \frac{1/2}{1/2} = 1.
+\end{equation*}
+Lemma~\ref{lem:hall} and Proposition~\ref{prop:codec} immediately give $k(\C) \le 2(b+1) - 2 = 2b$.
+
+\emph{Part (c):} Fix $x \in (0, 7/16]$, $k \ge 1$, and $b \ge 0$, and set $n := \lceil \alpha(x) k + \beta(x) b \rceil + 1$. We first prove that $\alpha(x) > 4$ for every $x \in (0, 1/2)$ via an elementary four-term AM--GM inequality:
+\begin{equation*}
+(1 + 2x)^4 = \left(\frac{1}{3} + \frac{1}{3} + \frac{1}{3} + 2x\right)^4
+\ge 4^4 \left(\frac{1}{3}\right)^3 (2x) = \frac{512}{27}\, x > 16x.
+\end{equation*}
+Taking $\log_2$ of both sides yields $4\log_2(1 + 2x) > 4 + \log_2 x$, i.e., $\log_2(1/x) > 4(1 - \log_2(1+2x))$, so $\alpha(x) > 4$. Because $k \ge 1$ and $\beta(x) b \ge 0$, it follows that
+\begin{equation*}
+n - k - 1 = \lceil \alpha(x) k + \beta(x) b \rceil - k \ge \lceil (\alpha(x) - 1) k \rceil > 3k \ge 3,
+\end{equation*}
+and since $n - k - 1$ is an integer, $n - k - 1 \ge 4$. In particular, $n \ge k + 5 \ge 6 \ge 2$, $k \le n - 5 \le n - 2$, and
+\begin{equation*}
+f := 1 - 2^{1 + k - n} \ge 1 - 2^{-4} = \frac{15}{16}.
+\end{equation*}
+On the other hand, since $x \le 7/16$, we have $\rho(x) = (1 + 2x)/2 \le 15/16 \le f$. Now apply the Chernoff-tilt inequality $x^{i - k} \ge 1$ (valid for $0 \le i \le k$ since $x \in (0,1)$) to bound the numerator of~\eqref{eq:hall-load}:
+\begin{align*}
+2^{b - n} \sum_{i=0}^{k} \binom{n}{i} 2^i
+&\le 2^{b - n} x^{-k} \sum_{i=0}^{n} \binom{n}{i} (2x)^i \\
+&= 2^b x^{-k} \left(\frac{1 + 2x}{2}\right)^n
+= 2^b x^{-k} \rho(x)^{n-1} \cdot \rho(x).
+\end{align*}
+By definition of $n$, we have $n - 1 \ge \alpha(x) k + \beta(x) b = (k \log_2(1/x) + b)/\log_2(1/\rho(x))$, which rearranges to $2^b x^{-k} \rho(x)^{n-1} \le 1$. Therefore
+\begin{equation*}
+L_{\max}(k, b, n) \le \frac{\rho(x)}{f} \le \frac{15/16}{15/16} = 1.
+\end{equation*}
+Applying Lemma~\ref{lem:hall} and Proposition~\ref{prop:codec} gives $k(\C) \le 2n - 2 = 2\lceil \alpha(x) k + \beta(x) b \rceil$. Since $\lim_{x \downarrow 0} \beta(x) = 1$, for any $\varepsilon > 0$ we may pick $x \in (0, 7/16]$ with $\beta(x) \le 1 + \varepsilon$, yielding $k(\C) \le 2\alpha(x) k + 2(1+\varepsilon) b + 2 = 2(1+\varepsilon) b + O_\varepsilon(k)$.
+
+\emph{Part (b):} Specialize part~(c) to $x = 1/10 \in (0, 7/16]$, for which $\rho(1/10) = 3/5$. As verified via exact integer powers in Appendix~\ref{app:exact}, $\alpha(1/10) = \frac{\log_2 10}{\log_2(5/3)} < 4.51$ and $\beta(1/10) = \frac{1}{\log_2(5/3)} < 1.36$. Substituting into~\eqref{eq:thm1-frontier} gives $k(\C) \le 2\lceil 4.51 k + 1.36 b \rceil \le 9.02 k + 2.72 b + 2$.
+\end{IEEEproof}
+
+\begin{corollary}[Linear Equivalence and Zero-Side-Bits Transfer]\label{cor:transfer}
+\begin{enumerate}
+\item[(a)] The linear sample compression conjecture $k(d) = O(d)$ with zero side bits is equivalent to the existence of a $(O(d), O(d))$ unordered labeled sample compression scheme for every VC-$d$ concept class.
+\item[(b)] Conditioned on the $(O(d^2 \log^2 d), O(d \log^2 d))$ labeled scheme constructed in the unrefereed preprint of Cai \emph{et al.}~\cite{CaiEtAl26}, Theorem~\ref{thm:hall} implies $k(d) = O(d^2 \log^2 d)$ in the strict zero-side-bits model.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Part~(a) is immediate from~\eqref{eq:thm1-explicit} (forward direction) and padding with zero side bits (converse). For part~(b), applying Theorem~\ref{thm:hall}(b) (using Remark~\ref{rem:conventions} if variable-length messages are employed) preserves the $O(d^2 \log^2 d)$ order of growth.
+\end{IEEEproof}
+
+\subsection{Matching Converse Bounds and the Hall-Table Barrier}
+How tight is Theorem~\ref{thm:hall}? We establish both an exact converse within the Hall-table / run-pairing framework and an architecture-independent combinatorial lower bound showing that $\Theta(b)$ examples are unavoidable when eliminating $b$ side bits.
+
+Let $\theta^* \in (0, 1/2)$ be the unique root of
+\begin{equation}\label{eq:theta-star}
+H_2(\theta^*) + \theta^* = 1,
+\end{equation}
+and set $x^* := \frac{\theta^*}{2(1 - \theta^*)}$. Numerically, $\theta^* \in [0.227092, 0.227093]$, $x^* \in [0.146907, 0.146908] \subset (0, 7/16]$, $1/\theta^* \in [4.403497, 4.403498]$, and $2/\theta^* \in [8.806995, 8.806996]$.
+
+\begin{proposition}[Hall-Table Volume Frontier and Architecture-Independent Lower Bound]\label{prop:converse}
+\begin{enumerate}
+\item[(a)] \emph{Hall-table necessity:} If an injective table $\tau : \mathcal{A}_{k,b,n} \to \mathcal{W}_n$ exists ($n \ge 2$), then
+\begin{equation}\label{eq:vol-bound}
+2^b \sum_{i=0}^{k} \binom{n}{i} 2^i \le 2^n - 2.
+\end{equation}
+In particular:
+\begin{itemize}
+\item When $k = 0$ and $b \ge 1$,~\eqref{eq:vol-bound} forces $n \ge b + 1$, so the run-pairing size $2n - 2 \ge 2b$ of Theorem~\ref{thm:hall}(a) is \emph{exact}.
+\item Along any sequence with $n \to \infty$, $k/n \to \theta \in [0, 2/3)$, and $b/n \to \eta \ge 0$,~\eqref{eq:vol-bound} forces $\eta + H_2(\theta) + \theta \le 1$. Thus $\eta \le 1$ as $\theta \to 0$ (proving asymptotic optimality of $\beta(x) \downarrow 1$ and the run-pairing side-bit slope $2$ as $b/k \to \infty$), while at $b = 0$ ($\eta = 0$) one necessarily has $\theta \le \theta^*$, i.e., $\liminf n/k \ge 1/\theta^* = \alpha(x^*) > 4.4034$, so $2n - 2 \ge (2/\theta^* - o(1)) k$ (with $2/\theta^* > 8.8069$).
+\end{itemize}
+\item[(b)] \emph{Architecture-independent lower bound:} For every integer $b \ge 1$, the shattered Boolean cube $\C_b := \{0,1\}^{[b]}$ on $\X = [b]$ admits a $(0, b)$ compression scheme, yet every zero-side-bits unordered subset compression scheme for $\C_b$ satisfies
+\begin{equation}\label{eq:arch-indep-lb}
+k(\C_b) \ge \theta^* b > 0.227\, b.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{Part (a):} Because $\tau : \mathcal{A}_{k,b,n} \to \mathcal{W}_n$ is injective, $|\mathcal{A}_{k,b,n}| \le |\mathcal{W}_n|$, which is precisely~\eqref{eq:vol-bound}. At $k=0$, $2^b \le 2^n - 2 < 2^n$ implies $n \ge b + 1$. For $k/n \to \theta \in [0, 2/3)$ and $b/n \to \eta$, using the standard binomial bound $\binom{n}{k} \ge \frac{1}{n+1} 2^{n H_2(k/n)}$~\cite{CoverThomas06} on the single term $i = k$ in~\eqref{eq:vol-bound} gives
+\begin{equation*}
+\frac{1}{n+1} 2^{b + n H_2(k/n) + k} \le 2^b \binom{n}{k} 2^k < 2^n,
+\end{equation*}
+and taking $\frac{1}{n}\log_2(\cdot)$ as $n \to \infty$ yields $\eta + H_2(\theta) + \theta \le 1$. As proved in Appendix~\ref{app:exact}, $\min_{x \in (0,1/2)} \alpha(x) = \alpha(x^*) = 1/\theta^*$ by Legendre duality, so the Chernoff-tilt frontier~\eqref{eq:thm1-frontier} meets the Hall-table volume barrier at both endpoints $\theta \to 0$ and $\eta = 0$.
+
+\emph{Part (b):} Since $|\C_b| = 2^b$, indexing concepts by $\mathbb{Z}_{2^b}$ gives a $(0, b)$ scheme. Now let $(\kappa, \rho)$ be any $(k', 0)$ unordered subset compression scheme for $\C_b$. If $k' > b$, then $k' > \theta^* b$ holds trivially; assume $0 \le k' \le b$. Consider the $2^b$ full-domain samples $S_y := ((1, y_1), \dots, (b, y_b))$ for $y \in \{0,1\}^b$. Because $\rho(\kappa(S_y))$ must agree with $y$ on all of $[b]$, the map $y \mapsto \kappa(S_y)$ is injective from $\{0,1\}^b$ into the collection of all labeled subsets of $[b]$ of size at most $k'$. Counting gives
+\begin{equation*}
+2^b \le \sum_{i=0}^{k'} \binom{b}{i} 2^i.
+\end{equation*}
+For any $x \in (0, 1]$, the Chernoff inequality $x^{i - k'} \ge 1$ ($0 \le i \le k'$) gives $\sum_{i=0}^{k'} \binom{b}{i} 2^i \le x^{-k'} \sum_{i=0}^{b} \binom{b}{i} (2x)^i = x^{-k'} (1+2x)^b$. Evaluating at $x = x^* \in (0, 1)$ (which satisfies $(x^*)^{-\theta^*} (1 + 2x^*) = 2$ by Appendix~\ref{app:exact}) gives
+\begin{equation*}
+2^b \le (x^*)^{-k'} (1 + 2x^*)^b = (x^*)^{\theta^* b - k'} \cdot 2^b.
+\end{equation*}
+Since $x^* \in (0, 1)$, it follows that $\theta^* b - k' \le 0$, i.e., $k' \ge \theta^* b > 0.227\, b$.
+\end{IEEEproof}
+
+\begin{remark}[Sharpness of the Constant $x = 1/10$]\label{rem:x-choice}
+At $b = 0$, choosing $x = 1/7 \in (0, 7/16]$ yields $k(\C) \le 2\lceil 4.4042\, k \rceil \le 8.8084\, k + 2$, within $0.02\%$ of the Hall-table barrier $2/\theta^* \approx 8.8070$. For balanced regimes ($b \approx k$, as in Section~\ref{sec:klboost}), minimizing $\alpha(x) + \beta(x)$ numerically occurs near $x \approx 0.1028$ ($2(\alpha+\beta) \approx 11.7278$), while our clean rational tilt $x = 1/10$ achieves $2(\alpha(1/10) + \beta(1/10)) \le 11.7290$---within $0.01\%$ of optimal.
+\end{remark}
+
+\section{Unordered Csisz\'ar KL-Projection Boosting}\label{sec:klboost}
+
+In iterative sample compression schemes based on boosting or multiplicative weights (such as~\cite{FloydWarmuth95,CaiEtAl26}), the reconstructor replays a sequence of weight updates driven by an ordered list of witness examples. Storing the chronological order of $m$ witnesses inside a set of size $K$ incurs $\Theta(m \log K)$ bits of ordering side information, which already exceeds $O(d)$ whenever $m = \Omega(d)$.
+
+We eliminate update-order side information entirely by replacing sequential replay with an \emph{unordered} convex KL projection (Csisz\'ar's $I$-projection~\cite{Csiszar75}). Given a seed set $W$ specifying a finite hypothesis pool $\Hpool_W$ and prior $p_W$, the compressor iteratively adds violated sample points to an unordered constraint set $U \supseteq W$ and recomputes the unique minimum-KL distribution $r_U$ satisfying margin $\gamma$ on $U$. Because $r_U$ depends only on the unordered set $U$ and the seed $W \subseteq \dom(U)$, the decoder needs only $U$ and an index locating $W$ inside $U$.
+
+\begin{lemma}[Support Containment and Exact Binary-KL Progress]\label{lem:klstep}
+Let $\Hpool_W \subseteq \{0,1\}^{\X}$ be a finite hypothesis pool, $p_W \in \Delta(\Hpool_W)$ a prior with $\Hpool_0 := \supp(p_W) \neq \emptyset$, and $\gamma \in (0, 1/2]$. Let $U \subseteq \X \times \{0,1\}$ be a finite labeled set, and define the polytope
+\begin{equation}\label{eq:FU}
+\mathcal{F}_U := \left\{ r \in \Delta(\Hpool_0) : \forall (x,y) \in U,\; \sum_{h \in \Hpool_0} r(h)\,\ind{h(x) \neq y} \le \frac{1}{2} - \gamma \right\}.
+\end{equation}
+Suppose $U' = U \cup \{z\}$ for some $z = (x^*, y^*) \in \X \times \{0,1\}$ such that $\mathcal{F}_{U'} \neq \emptyset$. Then:
+\begin{enumerate}
+\item[(a)] There exist unique minimizers $r := \arg\min_{\tilde{r} \in \mathcal{F}_U} D(\tilde{r} \| p_W)$ and $v := \arg\min_{\tilde{r} \in \mathcal{F}_{U'}} D(\tilde{r} \| p_W)$, satisfying $\supp(v) \subseteq \supp(r)$ and Csisz\'ar's Pythagorean inequality
+\begin{equation}\label{eq:pythag}
+D(v \| p_W) - D(r \| p_W) \ge D(v \| r).
+\end{equation}
+\item[(b)] If moreover $\alpha := \Pr_{h \sim r}[h(x^*) \neq y^*] \ge 1/2$, then $\alpha < 1$ and
+\begin{equation}\label{eq:kl-gain}
+D(v \| p_W) - D(r \| p_W) \ge D(v \| r) \ge \dKL\!\left(\tfrac{1}{2} - \gamma \,\Big\|\, \tfrac{1}{2}\right) > 2\gamma^2.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Part (a):} Because $\mathcal{F}_{U'} \subseteq \mathcal{F}_U$ are nonempty closed convex subsets of the compact finite-dimensional simplex $\Delta(\Hpool_0)$, and $r \mapsto D(r \| p_W) = \sum_{h \in \Hpool_0} r(h) \ln(r(h)/p_W(h))$ is continuous and strictly convex on $\Delta(\Hpool_0)$ (since $p_W(h) > 0$ on $\Hpool_0$), the minimizers $r$ and $v$ exist and are unique.
+
+For $t \in [0,1]$, set $r_t := (1-t) r + t v \in \mathcal{F}_U$ and $\phi(t) := D(r_t \| p_W) = \sum_{h \in \Hpool_0} f_h(t)$, where $f_h(t) := r_t(h)\ln(r_t(h)/p_W(h))$. For $t \in (0,1)$,
+\begin{equation*}
+f_h'(t) = \begin{cases}
+0, & \text{if } r(h) = v(h) = 0, \\
+(v(h) - r(h))\!\left(1 + \ln\dfrac{r_t(h)}{p_W(h)}\right), & \text{otherwise.}
+\end{cases}
+\end{equation*}
+If $r(h) > 0$, then $\lim_{t \downarrow 0} f_h'(t) = (v(h) - r(h))(1 + \ln(r(h)/p_W(h)))$ is finite. If instead $r(h) = 0$ and $v(h) > 0$, then $r_t(h) = t v(h)$ and $\lim_{t \downarrow 0} f_h'(t) = \lim_{t \downarrow 0} v(h)(1 + \ln(t v(h)/p_W(h))) = -\infty$. Hence, if $\supp(v) \not\subseteq \supp(r)$, then $\lim_{t \downarrow 0} \phi'(t) = -\infty$, implying $\phi(t) < \phi(0) = D(r \| p_W)$ for small $t > 0$ and contradicting the optimality of $r$ on $\mathcal{F}_U$. Thus $\supp(v) \subseteq \supp(r)$.
+
+Since $\phi(t) \ge \phi(0)$ on $[0,1]$ and $\sum_{h \in \supp(r)} (v(h) - r(h)) = 1 - 1 = 0$, the right derivative at $t = 0$ satisfies
+\begin{equation*}
+0 \le \phi'(0^+) = \sum_{h \in \supp(r)} (v(h) - r(h)) \ln\frac{r(h)}{p_W(h)}.
+\end{equation*}
+Expanding $D(v \| p_W) - D(r \| p_W)$ over $\supp(r)$ (which contains $\supp(v)$) yields
+\begin{align*}
+D(v \| p_W) - D(r \| p_W)
+&= \sum_{h \in \supp(r)} v(h) \ln\frac{v(h)}{r(h)} + \sum_{h \in \supp(r)} (v(h) - r(h)) \ln\frac{r(h)}{p_W(h)} \\
+&= D(v \| r) + \phi'(0^+) \ge D(v \| r),
+\end{align*}
+establishing~\eqref{eq:pythag} (Csisz\'ar's Pythagorean theorem~\cite{Csiszar75}).
+
+\emph{Part (b):} Let $E := \{h \in \Hpool_0 : h(x^*) \neq y^*\}$, so $\alpha = r(E) \ge 1/2$ and $\beta := v(E) \le 1/2 - \gamma < 1/2$. If $\alpha = 1$, then $r(\Hpool_0 \setminus E) = 0$; by $\supp(v) \subseteq \supp(r)$ we would have $v(\Hpool_0 \setminus E) = 0$ and $\beta = 1$, contradicting $\beta < 1/2$. Thus $\alpha \in [1/2, 1)$ strictly. By the log-sum inequality (data processing of KL divergence~\cite{CoverThomas06}) applied to the binary partition $\{E, \Hpool_0 \setminus E\}$,
+\begin{equation*}
+D(v \| r) \ge \dKL(\beta \| \alpha).
+\end{equation*}
+Since $0 \le \beta \le 1/2 - \gamma < 1/2 \le \alpha < 1$, monotonicity of $\dKL(\cdot \| \cdot)$ (proved in Appendix~\ref{app:exact}, including the boundary $\beta = 0$ at $\gamma = 1/2$) gives
+\begin{equation*}
+\dKL(\beta \| \alpha) \ge \dKL\!\left(\tfrac{1}{2} - \gamma \,\Big\|\, \alpha\right) \ge \dKL\!\left(\tfrac{1}{2} - \gamma \,\Big\|\, \tfrac{1}{2}\right) > 2\gamma^2.
+\end{equation*}
+Combining this with~\eqref{eq:pythag} completes the proof.
+\end{IEEEproof}
+
+\begin{theorem}[Unordered KL-Projection Compression With Subset-Index Coding]\label{thm:klboost}
+Let $\C \subseteq \{0,1\}^{\X}$ be a concept class, and let $s \in \mathbb{Z}_{\ge 0}$, $B \ge 0$, and $\gamma \in (0, 1/2]$. Suppose that for every subset $W \subseteq \X$ of size $|W| \le s$ there is a finite hypothesis pool $\Hpool_W \subseteq \{0,1\}^{\X}$ and a prior $p_W \in \Delta(\Hpool_W)$ such that, for every realizable finite sample $S$, there exist $W \subseteq \dom(\widetilde{S})$ with $|W| \le s$ and $q \in \Delta(\Hpool_W)$ satisfying
+\begin{equation}\label{eq:klboost-hyp}
+D(q \| p_W) \le B \quad\text{and}\quad \Pr_{h \sim q}[h(x) \neq y] \le \frac{1}{2} - \gamma \quad \forall (x,y) \in \widetilde{S}.
+\end{equation}
+Define
+\begin{equation}\label{eq:klboost-params}
+m := \left\lfloor \frac{B}{\dKL\!\left(\tfrac{1}{2}-\gamma \,\big\|\, \tfrac{1}{2}\right)} \right\rfloor, \qquad
+K := s + m, \qquad
+b_W := \left\lceil \log_2 \sum_{i=0}^{s} \binom{K}{i} \right\rceil \le K.
+\end{equation}
+Then $\C$ admits a $(K, b_W)$ unordered labeled sample compression scheme, and consequently
+\begin{equation}\label{eq:klboost-bound}
+k(\C) \le 2\lceil 4.51\, K + 1.36\, b_W \rceil \le 11.74\, K + 2.
+\end{equation}
+In particular, when $\gamma = 1/2$ and $B = s \ln 2$, we have $m = s$, $K = 2s$, and $k(\C) \le 23.48\, s + 2$.
+\end{theorem}
+
+\begin{IEEEproof}
+Given a realizable sample $S$, deduplicate and sort it by $\prec$ into $\widetilde{S}$. Fix a canonical bijection between the $M(K,s) := \sum_{i=0}^s \binom{K}{i}$ subsets of $[K]$ of size at most $s$ and $\mathbb{Z}_{M(K,s)} \subseteq \mathbb{Z}_{2^{b_W}}$ (well-defined since $s \le K$, and clearly $M(K,s) \le 2^K$ so $b_W \le K$), and let $j_\emptyset \in \mathbb{Z}_{M(K,s)}$ be the index of $\emptyset$. If $\widetilde{S} = \emptyset$, output $(U, j) := (\emptyset, j_\emptyset)$. Otherwise, let $W \subseteq \dom(\widetilde{S})$ ($|W| \le s$) and $q \in \Delta(\Hpool_W)$ witness~\eqref{eq:klboost-hyp}. Since $D(q \| p_W) \le B < \infty$, we have $\supp(q) \subseteq \Hpool_0 := \supp(p_W) \neq \emptyset$ and $q \in \mathcal{F}_U$ for every subset $U \subseteq \widetilde{S}$.
+
+Initialize $U_0 := \{(x,y) \in \widetilde{S} : x \in W\}$ (so $|U_0| = |W| \le s$). At iteration $t = 0, 1, \dots$, let $r_t := \arg\min_{r \in \mathcal{F}_{U_t}} D(r \| p_W)$. If $\Pr_{h \sim r_t}[h(x) \neq y] < 1/2$ for all $(x,y) \in \widetilde{S}$, stop and output $U := U_t$. Otherwise, choose any violated point $z_t = (x_t^*, y_t^*) \in \widetilde{S}$ with $\Pr_{h \sim r_t}[h(x_t^*) \neq y_t^*] \ge 1/2$ and set $U_{t+1} := U_t \cup \{z_t\}$. Notice that $z_t \notin U_t$ because every point in $U_t$ has error at most $1/2 - \gamma < 1/2$ under $r_t$.
+
+By Lemma~\ref{lem:klstep}(b), each addition increases the objective by at least $\dKL(1/2-\gamma \| 1/2)$:
+\begin{equation*}
+D(r_{t+1} \| p_W) - D(r_t \| p_W) \ge \dKL\!\left(\tfrac{1}{2}-\gamma \,\Big\|\, \tfrac{1}{2}\right).
+\end{equation*}
+Since $D(r_0 \| p_W) \ge 0$ and $D(r_t \| p_W) \le D(q \| p_W) \le B$ at every step (as $q \in \mathcal{F}_{U_t}$), the loop must terminate after $T \le m$ additions with a set $U = U_T \subseteq \widetilde{S}$ of size $\ell := |U| = |W| + T \le s + m = K$.
+
+We now encode $W \subseteq \dom(U)$ using $b_W$ side bits. Sort $U$ by $\prec$ into $((u_1, y_1), \dots, (u_\ell, y_\ell))$, let $J_W := \{i \in [\ell] : u_i \in W\} \subseteq [\ell] \subseteq [K]$ (which has size $|W| \le s$), and let $j \in \mathbb{Z}_{M(K,s)} \subseteq \mathbb{Z}_{2^{b_W}}$ be the canonical index of $J_W$. The encoder outputs $(U, j)$.
+
+Given any valid $(U, j)$, if $j \ge M(K,s)$ the decoder returns the constant-$0$ hypothesis. Otherwise it sorts $U$ by $\prec$ into $((u_1, y_1), \dots, (u_\ell, y_\ell))$, decodes $j$ to $J_W \subseteq [K]$, recovers $W = \{u_i : i \in J_W \cap [\ell]\}$ (which equals $\{u_i : i \in J_W\}$ on every encoder output since $J_W \subseteq [\ell]$, and satisfies $|W| \le s$), retrieves $(\Hpool_W, p_W)$, checks whether $\mathcal{F}_U \neq \emptyset$ (returning the constant-$0$ hypothesis if $\mathcal{F}_U = \emptyset$), computes the unique KL projection $r_U = \arg\min_{r \in \mathcal{F}_U} D(r \| p_W)$, and outputs the strict-majority vote
+\begin{equation*}
+\widehat{h}_U(x) := \ind{\Pr_{h \sim r_U}[h(x) = 1] > \frac{1}{2}}.
+\end{equation*}
+If $\widetilde{S} = \emptyset$, the decoder receives $(\emptyset, j_\emptyset)$, recovers $W = \emptyset$ (for which $|\emptyset| = 0 \le s$ and $\mathcal{F}_\emptyset = \Delta(\supp(p_\emptyset)) \neq \emptyset$), and returns $\widehat{h}_\emptyset$, which is vacuously consistent with $S = \emptyset$ without colliding with nonempty samples that terminate at $U = \emptyset$. For any nonempty $\widetilde{S}$, at termination $\Pr_{h \sim r_U}[h(x) \neq y] < 1/2$ for every $(x,y) \in \widetilde{S}$: if $y = 1$ then $\Pr_{h \sim r_U}[h(x) = 1] > 1/2$, while if $y = 0$ then $\Pr_{h \sim r_U}[h(x) = 1] < 1/2$. Thus $\widehat{h}_U(x) = y$ for all $(x,y) \in S$, proving that $\C$ admits a $(K, b_W)$ scheme.
+
+Finally, to obtain~\eqref{eq:klboost-bound}: if $K = 0$, then $s = m = 0$ and $b_W = 0$, so Theorem~\ref{thm:hall}(a) gives $k(\C) = 0 = 2\lceil 4.51 K + 1.36 b_W \rceil$. If $K \ge 1$, Theorem~\ref{thm:hall}(b) gives
+\begin{equation*}
+k(\C) \le 2\lceil 4.51 K + 1.36 b_W \rceil \le 2\lceil 5.87 K \rceil \le 11.74 K + 2.
+\end{equation*}
+When $\gamma = 1/2$ and $B = s \ln 2$, we have $\dKL(0 \| 1/2) = \ln 2$, so $m = s$, $K = 2s$, and $k(\C) \le 23.48 s + 2$.
+\end{IEEEproof}
+
+\begin{remark}[Subset-Index Savings When $s \ll m$]\label{rem:subset-index}
+When the margin $\gamma$ is small so that $m \gg s$ (and hence $s/K \ll 1/2$), the standard binary-entropy bound gives $b_W = \lceil \log_2 \sum_{i=0}^s \binom{K}{i} \rceil \le \lceil K H_2(s/K) \rceil \ll K$. Thus Theorem~\ref{thm:klboost} saves substantially over encoding $W \subseteq U$ by a naive $K$-bit indicator vector: as $s/K \to 0$, $k(\C)/K$ drops from $11.74$ toward $9.02$ (or $8.81$ using the tilt $x = 1/7$ in Theorem~\ref{thm:hall}(c)).
+\end{remark}
+
+The KL-bounded hypothesis-pool condition of Theorem~\ref{thm:klboost} is not merely sufficient for linear sample compression---it is also \emph{necessary}:
+
+\begin{proposition}[Converse Characterization of Linear Sample Compression]\label{prop:klconverse}
+If a nonempty concept class $\C \subseteq \{0,1\}^{\X}$ admits a zero-side-bits unordered labeled sample compression scheme $(\kappa_0, \rho_0)$ of size $s \ge 0$, then $\C$ satisfies the hypotheses~\eqref{eq:klboost-hyp} of Theorem~\ref{thm:klboost} with seed size $s$, divergence budget $B = s \ln 2$, and margin $\gamma = 1/2$. Consequently, $k(\C) = O(d)$ holds if and only if $\C$ admits KL-bounded pools with $(s, B, \gamma) = (O(d), O(d), \Omega(1))$.
+\end{proposition}
+
+\begin{IEEEproof}
+For each finite subset $W \subseteq \X$ with $|W| \le s$, let
+\begin{equation*}
+\Hpool_W := \left\{ \rho_0\bigl(\{(x, y(x)) : x \in W\}\bigr) : y \in \C|_W \right\}
+\end{equation*}
+and let $p_W$ be the uniform distribution on $\Hpool_W$ (which is nonempty since $\C \neq \emptyset$, and has cardinality $|\Hpool_W| \le |\C|_W| \le 2^{|W|} \le 2^s$). Given any realizable finite sample $S$, let $T = \kappa_0(\widetilde{S}) \subseteq \widetilde{S}$, set $W := \dom(T)$ ($|W| \le s$), and let $q := \delta_{\rho_0(T)} \in \Delta(\Hpool_W)$ be the point mass on $h^* = \rho_0(T) \in \Hpool_W$. Then $\Pr_{h \sim q}[h(x) \neq y] = 0 = 1/2 - 1/2$ for all $(x,y) \in \widetilde{S}$, and
+\begin{equation*}
+D(q \| p_W) = \ln |\Hpool_W| \le s \ln 2.
+\end{equation*}
+The equivalence follows by combining this converse with Theorem~\ref{thm:klboost}.
+\end{IEEEproof}
+
+\begin{remark}[Proper vs.\ Improper Pools]\label{rem:improper-pools}
+In Proposition~\ref{prop:klconverse}, the pool $\Hpool_W$ consists of outputs of $\rho_0$, which may be improper ($h \notin \C$). A natural proper candidate---selecting one representative $c \in \C$ per trace on $W$---gives $|\Hpool_W| \le |\C|_W| \le 2^s$, so $B \le s \ln 2$ automatically under the uniform prior $p_W$; Theorem~\ref{thm:klboost} shows that achieving any \emph{constant} margin $\gamma > 0$ from such pools with $s = O(d)$ would resolve the linear sample compression conjecture.
+\end{remark}
+
+\section{Obstruction to Small-Error First-Representative Termination}\label{sec:obstruction}
+
+In iterative compression schemes built on representative pools~\cite{CaiEtAl26}, a fixed ordering of the concept class $\C$ defines, for each subset $W \subseteq \X$, the \emph{first-representative pool} $\Rpool(W) \subseteq \C$: for every realizable trace $t \in \C|_W$, $\Rpool(W)$ contains the first concept $c \in \C$ (in the fixed ordering) whose restriction $c|_W$ equals $t$. A natural termination rule stops enlarging $W$ once a low-error distribution $q \in \Delta(\C)$ (having pointwise error at most $\delta$ on the sample) places constant probability mass---say, $q(\Rpool(W)) \ge 1/4$---on $\Rpool(W)$.
+
+We show that, even for an elementary VC-$d$ class compressible to $d$ examples, an adversarial ordering of $\C$ obstructs any such small-error first-representative termination rule until $|W| = \Omega(d/\delta)$.
+
+\begin{theorem}[First-Representative Termination Obstruction]\label{thm:obstruction}
+Let $d \ge 1$ be an integer, let $0 < \delta \le 1/16$, and set $N := \lfloor d / (8\delta) \rfloor \ge 2d$. On domain $\X = [N]$, define the concept class
+\begin{equation}\label{eq:obs-class}
+\C := \left\{ \mathbf{1}_A : A \subseteq [N],\; |A| = d \right\} \cup \{\mathbf{0}\},
+\end{equation}
+where $\mathbf{0}$ is the all-zero concept, and fix any total ordering of $\C$ in which $\mathbf{0}$ appears last. Then:
+\begin{enumerate}
+\item[(a)] $\VC(\C) = d$ and $k(\C) \le d$.
+\item[(b)] Consider the realizable all-zero sample $S_0 := ((1,0), \dots, (N,0))$. For every subset $W \subseteq [N]$ of size $|W| \le N - d$ and every distribution $q \in \Delta(\C)$ satisfying $\Pr_{c \sim q}[c(x) = 1] \le \delta$ for all $x \in [N]$, the first-representative pool $\Rpool(W)$ satisfies
+\begin{equation}\label{eq:obs-mass}
+q\bigl(\Rpool(W)\bigr) \le \frac{1}{8}.
+\end{equation}
+\item[(c)] Consequently, any first-representative termination rule requiring $q(\Rpool(W)) > 1/8$ on $S_0$ forces
+\begin{equation}\label{eq:obs-size}
+|W| \ge N - d + 1 > \frac{d}{16\delta} = \Omega\!\left(\frac{d}{\delta}\right).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+First verify $N \ge 2d$: since $\delta \le 1/16$, we have $d/(8\delta) \ge 2d$, and since $2d$ is an integer, $N = \lfloor d/(8\delta) \rfloor \ge 2d$.
+
+\emph{Part (a):} Let $A_0 := \{1, \dots, d\} \subseteq [N]$. For any subset $B \subseteq A_0$, we have $|[N] \setminus A_0| = N - d \ge d \ge d - |B|$, so we may choose a $(d - |B|)$-element subset $B' \subseteq [N] \setminus A_0$. Then $A := B \cup B'$ has $|A| = d$, so $\mathbf{1}_A \in \C$ satisfies $\mathbf{1}_A|_{A_0} = \mathbf{1}_B$. Hence $A_0$ is shattered and $\VC(\C) \ge d$. Conversely, every concept in $\C$ takes the value $1$ on at most $d$ points, so no $(d+1)$-element subset can realize the all-$1$ trace; thus $\VC(\C) = d$.
+
+For zero-side-bits compression of size $d$, given any realizable sample $S$, output the set $P := \{(x,1) \in \widetilde{S}\}$ of positive examples ($|P| \le d$); the decoder reconstructs $\mathbf{1}_{\dom(P)}$, which equals $1$ on $P$ and $0$ on all other points of $[N]$ (including every negative example in $S$). Thus $k(\C) \le d$.
+
+\emph{Part (b):} Fix any $W \subseteq [N]$ with $|W| \le N - d$. Then $|[N] \setminus W| \ge d$, so there exists a $d$-element subset $A \subseteq [N] \setminus W$. The concept $\mathbf{1}_A \in \C$ restricts to the all-zero trace on $W$ and precedes $\mathbf{0}$ in the ordering of $\C$. Meanwhile, $\mathbf{0}$ does not realize any nonzero trace on $W$. Therefore $\mathbf{0} \notin \Rpool(W)$, i.e., $\Rpool(W) \subseteq \C \setminus \{\mathbf{0}\}$.
+
+Now let $q \in \Delta(\C)$ have pointwise error $\Pr_{c \sim q}[c(x) = 1] \le \delta$ for all $x \in [N]$. Summing over all $x \in [N]$ and using $\sum_{x \in [N]} c(x) = d$ for every $c \in \C \setminus \{\mathbf{0}\}$ gives
+\begin{equation*}
+d \cdot q\bigl(\C \setminus \{\mathbf{0}\}\bigr) = \sum_{c \in \C} q(c) \sum_{x \in [N]} c(x) = \sum_{x \in [N]} \Pr_{c \sim q}[c(x) = 1] \le N\delta.
+\end{equation*}
+Since $N = \lfloor d/(8\delta) \rfloor \le d/(8\delta)$, we obtain
+\begin{equation*}
+q\bigl(\Rpool(W)\bigr) \le q\bigl(\C \setminus \{\mathbf{0}\}\bigr) \le \frac{N\delta}{d} \le \frac{1}{8}.
+\end{equation*}
+
+\emph{Part (c):} By part~(b), $q(\Rpool(W)) > 1/8$ requires $|W| \ge N - d + 1$. Since $N > d/(8\delta) - 1$ and $\delta \le 1/16$ implies $d \le d/(16\delta)$,
+\begin{equation*}
+|W| \ge N - d + 1 > \frac{d}{8\delta} - d \ge \frac{d}{8\delta} - \frac{d}{16\delta} = \frac{d}{16\delta}.
+\end{equation*}
+At $|W| = N - d + 1$, no $d$-subset avoids $W$, so $\mathbf{0}$ finally enters $\Rpool(W)$.
+\end{IEEEproof}
+
+\begin{remark}[Contrast With Constant-Margin Mixtures]\label{rem:const-margin}
+Theorem~\ref{thm:obstruction} specifically obstructs \emph{small-error} ($\delta \ll 1$) first-representative termination, not constant-margin KL-bounded mixtures as in Theorem~\ref{thm:klboost}. Indeed, whenever $N \ge 4d$ (i.e., $\delta \le 1/32$), choosing $W = A_1 \cup A_2 \cup A_3 \cup A_4$ to be a union of four pairwise disjoint $d$-subsets ($|W| = 4d$) ensures that each $\mathbf{1}_{A_\ell}$ is the \emph{unique} concept in $\C$ realizing trace $\mathbf{1}_{A_\ell}$ on $W$ (since any concept in $\C$ containing $A_\ell$ has at least $d$ ones and hence equals $\mathbf{1}_{A_\ell}$). Thus $\{\mathbf{1}_{A_1}, \dots, \mathbf{1}_{A_4}\} \subseteq \Rpool(W)$ regardless of the concept ordering, and their uniform mixture $q'$ achieves pointwise error at most $1/4$ (constant margin $\gamma = 1/4$) on $S_0$ with $D(q' \| p_W) \le \ln|\Rpool(W)| \le 4d \ln 2$.
+\end{remark}
+
+\section{Numerical Comparison and Algorithmic Verification}\label{sec:numerics}
+
+To illustrate the quantitative trade-offs in Theorems~\ref{thm:hall} and~\ref{thm:klboost}, we tabulate outward-rounded evaluations of the Chernoff-tilt Pareto frontier and the exact binary-KL step-size improvement over Pinsker's inequality. All upper bounds in Table~\ref{tab:pareto} are rounded \emph{up} and all lower bounds in Table~\ref{tab:klsteps} are rounded \emph{down} from high-precision computations.
+
+\begin{table}[!t]
+\centering
+\caption{Outward-Rounded Chernoff-Tilt Pareto Frontier in Theorem~\ref{thm:hall}(c) ($x \in (0, 7/16]$; All Upper Bounds Rounded Up)}
+\label{tab:pareto}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Tilt $x$ & $\rho(x) \le$ & $\alpha(x) \le$ & $\beta(x) \le$ & $2\alpha(x) \le$ & $2\beta(x) \le$ & $2(\alpha(x)+\beta(x)) \le$ \\
+\midrule
+$1/100$ & $0.5100$ & $6.8393$ & $1.0295$ & $13.6785$ & $2.0589$ & $15.7374$ \\
+$1/40$  & $0.5250$ & $5.7249$ & $1.0758$ & $11.4498$ & $2.1515$ & $13.6013$ \\
+$1/20$  & $0.5500$ & $5.0110$ & $1.1595$ & $10.0220$ & $2.3189$ & $12.3408$ \\
+$1/10$  & $0.6000$ & $4.5076$ & $1.3570$ & $9.0152$  & $2.7139$ & $11.7290$ \\
+$1/7$   & $0.6429$ & $4.4042$ & $1.5688$ & $8.8084$  & $3.1376$ & $11.9460$ \\
+$x^* \approx 0.1469$ & $0.6470$ & $4.4035$ & $1.5915$ & $8.8070$ & $3.1829$ & $11.9899$ \\
+$1/5$   & $0.7000$ & $4.5124$ & $1.9434$ & $9.0247$  & $3.8868$ & $12.9114$ \\
+$1/4$   & $0.7500$ & $4.8189$ & $2.4095$ & $9.6377$  & $4.8189$ & $14.4566$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:pareto} highlights the two natural operating points: $x = 1/10$ nearly minimizes the balanced sum $2(\alpha(x)+\beta(x)) \le 11.7290$ (with clean rounded constants $4.51$ and $1.36$ used in Theorems~\ref{thm:hall}(b) and~\ref{thm:klboost}), $x = 1/7$ approaches the Hall-table $k$-barrier $2/\theta^* \approx 8.8070$, and $x \downarrow 0$ drives the side-bit slope $2\beta(x)$ down to the exact run-pairing asymptote $2$.
+
+\begin{table}[!t]
+\centering
+\caption{Exact Binary-KL Step Progress vs.\ Pinsker's Bound in Theorem~\ref{thm:klboost} (All Lower Bounds Rounded Down)}
+\label{tab:klsteps}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Margin $\gamma$ & Pinsker $2\gamma^2$ & Exact $\dKL(\tfrac{1}{2}-\gamma \| \tfrac{1}{2}) \ge$ & Step Gain $\dKL/(2\gamma^2) \ge$ & Iteration Reduction $\ge$ \\
+\midrule
+$0.10$ & $0.0200$ & $0.0201$ & $1.006\times$ & $0.6\%$ \\
+$0.15$ & $0.0450$ & $0.0457$ & $1.015\times$ & $1.5\%$ \\
+$0.20$ & $0.0800$ & $0.0822$ & $1.028\times$ & $2.7\%$ \\
+$0.25$ & $0.1250$ & $0.1308$ & $1.046\times$ & $4.4\%$ \\
+$0.30$ & $0.1800$ & $0.1927$ & $1.070\times$ & $6.6\%$ \\
+$0.35$ & $0.2450$ & $0.2704$ & $1.103\times$ & $9.4\%$ \\
+$0.40$ & $0.3200$ & $0.3680$ & $1.150\times$ & $13.0\%$ \\
+$0.45$ & $0.4050$ & $0.4946$ & $1.221\times$ & $18.1\%$ \\
+$0.50$ & $0.5000$ & $0.6931$ & $1.386\times$ & $27.8\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:klsteps} quantifies the gain from exact binary-KL data processing over Pinsker's quadratic lower bound $2\gamma^2$: at $\gamma = 1/2$, per-step divergence progress increases by $2\ln 2 \approx 1.386\times$ ($+38.6\%$), reducing the iteration budget $m$ by $1 - 1/(2\ln 2) \approx 27.9\%$. At $\gamma = 1/2$ and $B = s\ln 2$, this shrinks $K$ from $K_{\mathrm{Pinsker}} = s + \lfloor 2s\ln 2\rfloor \approx 2.386 s$ to $K = 2s$, lowering the zero-side-bits bound in~\eqref{eq:klboost-bound} from $11.74 K_{\mathrm{Pinsker}} + 2 \approx 28.02 s + 2$ to $23.48 s + 2$ (a $16.2\%$ overall reduction).
+
+\begin{remark}[Algorithmic and Verification Scope]\label{rem:verification}
+All analytical claims in this draft have been cross-checked by reproducible Python verification code archived alongside the manuscript: (i) exact evaluation of $L_{\max}(k,b,n) \le 1$ across all $0 \le k, b < 25$ ($k+b \ge 1$) for Theorem~\ref{thm:hall}(a)--(b) and across representative tilts in Theorem~\ref{thm:hall}(c); (ii) explicit construction of maximum bipartite matchings (non-alternating Hall tables) and full end-to-end encode/decode tests of the run-pairing codec for $(k=0, b=3, n=4)$ and $(k=1, b=1, n=7)$; (iii) convex-optimization (SLSQP) simulation of the unordered Csisz\'ar KL-projection loop on random hypothesis pools with $\gamma = 0.25$, confirming $D(r_{t+1}\|p_W) - D(r_t\|p_W) \ge \dKL(1/2-\gamma \| 1/2) > 2\gamma^2$ at every step; and (iv) exhaustive finite verification of Theorem~\ref{thm:obstruction} at $(d=3, \delta=1/16, N=6)$. Machine-checked Lean~4 formalization of Theorems~\ref{thm:hall}--\ref{thm:obstruction} has not yet been completed and is planned for a subsequent revision.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+We established three results on side information, update ordering, and representative-pool termination in sample compression:
+\begin{enumerate}
+\item Non-alternating Hall codes paired with a run-1-omitted run-pairing codec eliminate $b$ arbitrary side bits from any $(k,b)$ unordered binary labeled scheme at linear cost: $k(\C) \le 2b$ for $k=0$, $k(\C) \le 2\lceil 4.51 k + 1.36 b\rceil$ for $k \ge 1$, and $2(1+\varepsilon)b + O_\varepsilon(k)$ asymptotically, matching the exact Hall-table volume frontier while transferring side-bit-assisted polynomial bounds directly into the strict zero-side-bits model.
+\item Unordered Csisz\'ar KL-projection boosting with exact binary-KL step progress $\dKL(1/2-\gamma \| 1/2)$ and subset-index coding removes update-order side bits completely and characterizes $k(\C) = O(d)$ in terms of $(s, B, \gamma) = (O(d), O(d), \Omega(1))$ KL-bounded hypothesis pools.
+\item An explicit VC-$d$, $d$-compressible family demonstrates an $\Omega(d/\delta)$ sample-size obstruction against small-error first-representative stopping rules, while remaining amenable to constant-margin mixtures.
+\end{enumerate}
+
+Three natural open questions emerge from this work:
+\begin{itemize}
+\item \emph{Tightening side-bit elimination:} Can one break the Hall-table $2/\theta^* \approx 8.81 k$ barrier or narrow the gap between the architecture-independent lower bound $\theta^* b \approx 0.227 b$ and our upper bound $2b$ at $k=0$ by exploiting non-independent position/label codings?
+\item \emph{Multiclass and unlabeled extensions:} How do non-alternating Hall codes generalize to $q$-ary label alphabets (where run diversity grows with $q$) or to unlabeled sample compression?
+\item \emph{Constructing linear KL-bounded pools:} By Theorem~\ref{thm:klboost} and Proposition~\ref{prop:klconverse}, proving the Littlestone--Warmuth linear conjecture $k(d) = O(d)$ is equivalent to constructing KL-bounded (possibly improper) hypothesis pools with seed size $s = O(d)$, divergence budget $B = O(d)$, and constant margin $\gamma = \Omega(1)$ for every VC-$d$ class.
+\end{itemize}
+
+\appendix[Exact Algebraic Verifications]\label{app:exact}
+
+\subsection{Exact Integer Verification of \texorpdfstring{$\alpha(1/10) < 4.51$ and $\beta(1/10) < 1.36$}{alpha(1/10) < 4.51 and beta(1/10) < 1.36}}
+At $x = 1/10$, we have $1 - \log_2(1 + 2x) = \log_2(5/3) > 0$, so
+\begin{equation*}
+\alpha\!\left(\tfrac{1}{10}\right) = \frac{\log_2 10}{\log_2(5/3)}, \qquad
+\beta\!\left(\tfrac{1}{10}\right) = \frac{1}{\log_2(5/3)}.
+\end{equation*}
+Clearing denominators and exponentiating gives exact integer equivalences:
+\begin{align*}
+\alpha\!\left(\tfrac{1}{10}\right) < \frac{451}{100}
+&\iff 10^{100} < \left(\frac{5}{3}\right)^{451}
+\iff 2^{100} \cdot 3^{451} < 5^{351}, \\
+\beta\!\left(\tfrac{1}{10}\right) < \frac{136}{100} = \frac{34}{25}
+&\iff 2^{25} < \left(\frac{5}{3}\right)^{34}
+\iff 2^{25} \cdot 3^{34} < 5^{34}.
+\end{align*}
+Direct exact integer arithmetic confirms $5^{351} / (2^{100} \cdot 3^{451}) > 1.1318 > 1$ and $5^{34} / (2^{25} \cdot 3^{34}) > 1.0401 > 1$ (indeed $2^{25} = 33{,}554{,}432$ while $(5/3)^{34} > 34{,}902{,}576$). Hence $\alpha(1/10) < 4.51$ and $\beta(1/10) < 1.36$ hold strictly.
+
+\subsection{Monotonicity and Strict Pinsker Improvement for \texorpdfstring{$\dKL$}{Binary KL Divergence}}
+Fix $0 \le \beta \le 1/2 - \gamma < 1/2 \le \alpha < 1$, where $\gamma \in (0, 1/2]$.
+\begin{itemize}
+\item Holding $\alpha \in [1/2, 1)$ fixed, the function $u \mapsto \dKL(u \| \alpha)$ is continuous on $[0, \alpha]$ and satisfies
+\begin{equation*}
+\frac{\partial}{\partial u} \dKL(u \| \alpha) = \ln\frac{u(1-\alpha)}{(1-u)\alpha} < 0 \qquad \forall u \in (0, \alpha),
+\end{equation*}
+since $u < \alpha \implies u(1-\alpha) < (1-u)\alpha$. Thus $\dKL(\beta \| \alpha) \ge \dKL(1/2-\gamma \| \alpha)$ (including the endpoint $\beta = 0$).
+\item Holding $u := 1/2 - \gamma \in [0, 1/2)$ fixed, on $\alpha \in [1/2, 1)$ we have
+\begin{equation*}
+\frac{\partial}{\partial \alpha} \dKL(u \| \alpha) = -\frac{u}{\alpha} + \frac{1-u}{1-\alpha} = \frac{\alpha - u}{\alpha(1-\alpha)} > 0,
+\end{equation*}
+so $\dKL(u \| \alpha) \ge \dKL(u \| 1/2) = \ln 2 - h_e(1/2-\gamma)$.
+\end{itemize}
+Finally, set $g(\gamma) := \dKL(1/2-\gamma \| 1/2) - 2\gamma^2$ on $[0, 1/2]$. For $\gamma \in (0, 1/2)$,
+\begin{equation*}
+g'(\gamma) = \ln\frac{1+2\gamma}{1-2\gamma} - 4\gamma, \qquad
+g''(\gamma) = \frac{4}{1 - 4\gamma^2} - 4 = \frac{16\gamma^2}{1 - 4\gamma^2} > 0.
+\end{equation*}
+Since $g(0) = g'(0) = 0$ and $g'' > 0$ on $(0, 1/2)$, we have $g(\gamma) > 0$ for all $\gamma \in (0, 1/2)$, and by continuity $g(1/2) = \ln 2 - 1/2 > 0.193 > 0$.
+
+\subsection{Legendre Duality Between \texorpdfstring{$\alpha(x)$ and $H_2(\theta) + \theta = 1$}{alpha(x) and H2(theta) + theta = 1}}
+For any $\theta \in (0, 1)$, minimizing $\psi_\theta(x) := -\theta \log_2 x + \log_2(1 + 2x)$ over $x > 0$ yields the unique stationary point $\psi_\theta'(x) = 0 \iff 2x = \theta(1+2x) \iff x(\theta) = \frac{\theta}{2(1-\theta)}$, with minimum value
+\begin{equation*}
+\psi_\theta\bigl(x(\theta)\bigr) = \theta\log_2\frac{2(1-\theta)}{\theta} + \log_2\frac{1}{1-\theta} = H_2(\theta) + \theta.
+\end{equation*}
+Therefore, for every $x \in (0, 1/2)$, setting $\theta_x := 1/\alpha(x) = \frac{1 - \log_2(1+2x)}{\log_2(1/x)} \in (0, 1/4)$ gives $\psi_{\theta_x}(x) = 1$, hence $H_2(\theta_x) + \theta_x = \min_{y > 0} \psi_{\theta_x}(y) \le 1$, with equality if and only if $x = x(\theta_x)$, i.e., $\theta_x = \theta^*$ and $x = x^* = \frac{\theta^*}{2(1-\theta^*)}$. Since $H_2(\theta) + \theta$ is strictly increasing on $[0, 2/3]$, it follows that $\theta_x \le \theta^*$, equivalently $\alpha(x) \ge \alpha(x^*) = 1/\theta^*$, with equality uniquely at $x = x^*$.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The analytical proofs in this draft were cross-checked by independent AI agents and supported by reproducible numerical verification; machine-checked Lean~4 formalization is pending, and no separate human peer review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
