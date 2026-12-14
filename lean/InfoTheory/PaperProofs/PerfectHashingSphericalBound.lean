@@ -1,8 +1,8 @@
-import InfoTheory.PaperProofs.PerfectHashingSphericalBoundSupport.CodeGeometry
+import InfoTheory.PaperProofs.PerfectHashingSphericalBoundSupport.SchurRecurrence
 import Lean.Util.CollectAxioms
 
-/-! Puncturing, local kernels, and the weighted Hansel geometry for the
-spherical bound on perfect hashing. -/
+/-! Puncturing, weighted Hansel geometry, and the Schur recurrence for
+perfect four-hash codes. -/
 
 namespace InfoTheory.PaperProofs.PerfectHashingSphericalBound
 
@@ -11,7 +11,9 @@ run_cmd do
       ``kernel_distance, ``kernel_mean_diagonal, ``marginalVariance_bound, ``localGap_posSemidef,
       ``kernel_uniform_square, ``localGap_singular_row_three, ``localGap_singular_row_four,
       ``balanced_puncturing, ``symbolFrequency_sum, ``admissible_of_balanced, ``weighted_hansel_four,
-      ``totalKernel_hansel, ``totalKernel_mean_diagonal, ``diagonalSelection_card] do
+      ``totalKernel_hansel, ``totalKernel_mean_diagonal, ``diagonalSelection_card,
+      ``kernelTotal_eq_level_one, ``kernelLevel_posSemidef, ``kernelLevel_diag_pos,
+      ``kernelLevel_rank, ``kernelLevel_recurrence, ``schur_recurrence_for_code] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
