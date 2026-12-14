@@ -35,22 +35,26 @@ tags: [random-access, collision-channel, ternary-feedback, collision-resolution,
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Lean declarations are in the namespace `InfoTheory.PaperProofs.CollisionChannelGenieUpperBound`. The guarded entry module imports the five supporting modules `Shadow`, `PoissonCells`, `Scan`, `CellReduction`, and `Composition`.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict |
 |---|---|---|
-| Lemma 1 (stability ⇒ throughput; Cesàro delay variant) | — (paper proof) | `NONE` |
-| Lemma 2 (product structure of state events under PPP) | — (paper proof; standard PPP independence) | `NONE` |
-| Lemma 3 (feedback determination, posterior closure, finite transcript σ-algebra) | — (paper proof) | `NONE` |
-| Theorem 1 (reduction: (F),(G1),(G2) ⇒ `E[J_T] <= cT`, `C_RA <= c`) | — (paper proof) | `NONE` |
-| Lemma 4 (closed form and monotonicity of `S_beta`) | — (paper proof) | `NONE` |
-| Lemma 5 (`K`-cell contraction of the perspective, `beta <= 1`) | — (paper proof) | `NONE` |
-| Lemma 6 (one scan step through a `G1`/`G2` piece) | — (paper proof; algebra in Appendix A) | `NONE` |
+| Lemma 1 (stability ⇒ throughput; Cesàro delay variant) | The stochastic backlog identity and the limits under the two delay conditions remain open in Lean. | `NONE` |
+| Lemma 2 (product structure of state events under PPP) | `conditional_product_rectangle` proves the product of two finite laws remains a product under rectangular conditioning. `poissonCellConditioned_eq_cond`, `poissonCell_G1_probabilities`, `poissonCell_G2_probabilities`, and `poissonCell_singleton_probability` prove the count-level consequences for independent Poisson splits. The spatial PPP restriction law, fresh-region independence, and conditional point locations remain open in Lean. | `WEAKER` |
+| Lemma 3 (feedback determination, posterior closure, finite transcript σ-algebra) | `feedbackScan_eq_min_sum` proves the count reconstruction. `count_event_rectangles` proves the eight count-event rectangle identities. The adaptive transcript and full state-event induction remain open in Lean. | `WEAKER` |
+| Theorem 1 (reduction: (F),(G1),(G2) ⇒ `E[J_T] <= cT`, `C_RA <= c`) | `fresh_drift_le` and `finite_scan_drift_le` bound the finite scan with the printed transition and gain recursion. `expected_throughput_with_terminal_potential` gives the telescoping bound for expected successes and potential from the one-slot drift. The derivation of the recursion for each adaptive transcript and the reduction from arbitrary stable CRA policies remain open in Lean. | `WEAKER` |
+| Lemma 4 (closed form and monotonicity of `S_beta`) | `shadowSup_eq`, `shadowSup_le_of_box` | `MATCH` |
+| Lemma 5 (`K`-cell contraction of the perspective, `beta <= 1`) | `perspective_singleton_le` | `MATCH` |
+| Lemma 6 (one scan step through a `G1`/`G2` piece) | `gOneStep_drift`, `gTwoStep_drift`, with `gOneLaw_is_conditional`, `gTwoLaw_is_conditional`, `gOneCertificate_eq_scan`, and `gTwoCertificate_eq_scan` | `MATCH` |
 | Theorem 2 (certificate `c = 551/1000` satisfies (P),(F),(G1),(G2)) | `code/certify_ball.py main0551` (Arb ball arithmetic, primary); `code/certify_float.py` (independent float intervals) | `NUMERIC` |
-| Corollary 1 (`C_RA <= 0.551`) | Theorem 1 (`NONE`) + Theorem 2 (`NUMERIC`) | `NONE` (reduction) / `NUMERIC` (certificate) |
+| Corollary 1 (`C_RA <= 0.551`) | Theorem 1's operational reduction is still open in Lean. Theorem 2 supplies the numeric certificate. | `NONE` (reduction) / `NUMERIC` (certificate) |
 | Remark 4 (degree-5 certificate gives `0.553`) | `code/certify_ball.py deg5_0553` | `NUMERIC` (stated as a remark) |
-| Proposition 1 (product-cell trichotomy) | — (three-line paper proof) | `NONE` |
+| Proposition 1 (product-cell trichotomy) | `product_cell_trichotomy` | `MATCH` |
 | Remark 5, Table IV, Section VI drift/MC statements | `design_lp.py`, `leak_lp.py`, `drift_search.py`, `genie_monte_carlo.py` | heuristic (labelled "numerical evidence; not a proof") |
 
-The formal-verification statement in `main.tex` (Appendix B.3 and the Acknowledgment) says exactly this: the inequalities are certified by ball arithmetic and an independent interval computation, and the analytic reduction is proved in the text and not formalized.
+The manuscript's verification remark describes the ball and interval certificates and the text's analytic reduction. The ledger now identifies the kernel-checked analytic steps. The proof of `shadowSup_le_of_box` verifies the upper enclosure direction: upper bounds on `A` and lower bounds on `B,C` give an upper bound on `S_beta`. The interval certificate retains its separate numeric status.
+
+If the manuscript states the verified parts separately, Lemma 2 can state product conditioning and the split-count laws, Lemma 3 can state count reconstruction and its count-event rectangles, and Theorem 1 can state the finite scan bound from the given recursion and the finite-horizon bound from the expected drift inequality. The operational result requires the corresponding spatial and adaptive-policy steps.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
