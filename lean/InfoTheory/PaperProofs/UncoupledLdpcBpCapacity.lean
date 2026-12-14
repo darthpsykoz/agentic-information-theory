@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsDensityEvolution
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsVariableContraction
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -376,6 +376,60 @@ theorem variableGain_checkDegreeUpdate_lower {R : ℝ} (hR : 0 < R) {j₀ m : �
   rw [hent.tsum_eq]
   exact (a.harmonicEntropy_geometricTruncation (hR.trans_le hRr) hr).1
 
+/-- Lemma 6 for the actual check and variable updates in the manuscript. -/
+theorem variableGain_mixedCheckUpdate_upper {Z : Type v} [MeasurableSpace Z]
+    (c : BinaryObservation Y) (x : BinaryObservation Z) (hx : x.IsOutputSymmetric)
+    {R s : ℝ} (hR : 0 < R) (hR₁ : R < 1) (hs : (1 - R) / 2 ≤ s) (hs₁ : s < 1 - R)
+    (hc : c.entropy ≤ s) {j₀ m K N : ℕ} (hj₀ : 1 ≤ j₀) (hm : 0 < m)
+    (hK : 2 ≤ K) (hN : 0 < N)
+    (hKpow : (2 : ℝ) ^ (1 - (K : ℝ) / 2) ≤ (1 - R) / 2)
+    (hKprod : 1 ≤ (K : ℝ) * firstEntropyCoefficient * ((1 - R) / 4)^2)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
+    let y := checkUpdate (checkDegreeLaw (j₀ := j₀) hR hm) x
+    (variableUpdate (mixedVariableDegreeLaw K hN hθ) c y).variableGain y ≤
+      s * ((j₀ + m - 1 : ℕ) : ℝ) / ((N : ℝ) * m) * (1 - x.moment 1 ^ m) := by
+  intro y
+  have hr : x.moment 1 ∈ Set.Icc (0 : ℝ) 1 := ⟨x.moment_nonneg 1, x.moment_le_one 1⟩
+  refine variableGain_mixedVariableUpdate_upper c y (checkUpdate_outputSymmetric _ x hx)
+    (sub_pos.mpr hR₁) hs (by linarith only [hR, hs₁]) hc hr hK hN (by omega) (by omega)
+    hKpow hKprod hθ ?_
+  rw [show y.moment 1 = _ from moment_checkDegreeUpdate hR hj₀ hm x 1]
+  exact checkPolynomial_ge_lastPower hR hr j₀ hm
+
+/-- The finite universal decoding criterion, Theorem 1(1), on the actual
+BMS density-evolution recursion. -/
+theorem universalDecoding_finite (c : BinaryObservation Y) (hc : c.IsOutputSymmetric)
+    {R s : ℝ} (hR : 0 < R) (hR₁ : R < 1) (hs : (1 - R) / 2 ≤ s) (hs₁ : s < 1 - R)
+    (hcH : c.entropy ≤ s) {j₀ m K N : ℕ} (hj₀ : 1 ≤ j₀) (hm : 0 < m)
+    (hK : 2 ≤ K) (hN : 0 < N)
+    (hKpow : (2 : ℝ) ^ (1 - (K : ℝ) / 2) ≤ (1 - R) / 2)
+    (hKprod : 1 ≤ (K : ℝ) * firstEntropyCoefficient * ((1 - R) / 4)^2)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
+    (hstrict : s * checkNormalizer R j₀ m * ((j₀ + m - 1 : ℕ) : ℝ) / (m : ℝ) < N) :
+    Tendsto (fun t => (densityVariable (mixedVariableDegreeLaw K hN hθ)
+      (checkDegreeLaw (j₀ := j₀) hR hm) c t).channel.entropy) atTop (𝓝 0) := by
+  let lam := mixedVariableDegreeLaw.{v} K hN hθ
+  let ρ := checkDegreeLaw.{v} (j₀ := j₀) hR hm
+  let x (t : ℕ) := densityVariable lam ρ c t
+  let y (t : ℕ) := densityCheck lam ρ c t
+  have hZ := (Nat.cast_pos.mpr hm).trans_le (checkNormalizer_ge hR j₀ m)
+  have hx (t : ℕ) : (x t).channel.IsOutputSymmetric := densityVariable_outputSymmetric _ _ c hc t
+  have hE (t : ℕ) : (x t).channel.entropy ≤ 1 - R :=
+    ((densityVariable_entropy_antitone lam ρ c (Nat.zero_le t)).trans hcH).trans hs₁.le
+  exact (entropyConvergesOfGainBounds (fun t => (x t).channel.entropy) (fun t => (x t).channel.moment 1)
+    (fun t => (x t).channel.variableGain (y t).channel)
+    (fun t => (x (t + 1)).channel.variableGain (y t).channel)
+    hZ (show 1 ≤ m by omega) hN hstrict
+    (fun t => ⟨(x t).channel.moment_nonneg 1, (x t).channel.moment_le_one 1⟩)
+    (fun t => ⟨(x t).channel.entropy_nonneg,
+      (x t).channel.entropy_le_bhattacharyya.trans (x t).channel.bhattacharyya_le_sqrt_one_sub_moment⟩)
+    (fun t => (div_le_iff₀ hZ).mpr (by
+      rw [mul_comm]
+      exact variableGain_checkDegreeUpdate_lower hR hj₀ hm (x t).channel (hx t) (hE t)))
+    (fun t => variableGain_mixedCheckUpdate_upper c (x t).channel (hx t)
+      hR hR₁ hs hs₁ hcH hj₀ hm hK hN hKpow hKprod hθ)
+    (fun t => gain_sub_gain_le_entropy_drop (densityVariable_degradesTo lam ρ c t) (y t).channel)).2
+
 end BinaryObservation
 
 run_cmd do
@@ -417,7 +471,10 @@ run_cmd do
       ``BinaryObservation.densityVariable_degradesTo, ``BinaryObservation.densityCheck_degradesTo,
       ``BinaryObservation.densityVariable_entropy_antitone,
       ``BinaryObservation.densityVariable_moment_monotone, ``BinaryObservation.moment_checkPower,
-      ``BinaryObservation.moment_checkDegreeUpdate, ``BinaryObservation.variableGain_checkDegreeUpdate_lower] do
+      ``BinaryObservation.moment_checkDegreeUpdate, ``BinaryObservation.variableGain_checkDegreeUpdate_lower,
+      ``BinaryObservation.repeatedEntropy_drop, ``BinaryObservation.repeatedEntropy_contraction,
+      ``BinaryObservation.variableGain_mixedVariableUpdate, ``BinaryObservation.variableGain_mixedVariableUpdate_upper,
+      ``BinaryObservation.variableGain_mixedCheckUpdate_upper, ``BinaryObservation.universalDecoding_finite] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
