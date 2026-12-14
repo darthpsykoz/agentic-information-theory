@@ -597,6 +597,186 @@ theorem exists_exactRateUniversalThresholdLimit {R : ℝ} (hR : 0 < R) (hR₁ : 
       (checkDegreeLaw.{v} (j₀ := j₀) hR hm)
     exact (hcap.trans_eq (by linarith only [hRateM])).trans_lt hu
 
+/-- A sufficiently large fixed variable shift meets both of the paper's
+conditions, while permitting any prescribed minimum degree. -/
+theorem exists_variableShift {q : ℝ} (hq : 0 < q) (d : ℕ) :
+    ∃ K : ℕ, max 2 d ≤ K ∧ (2 : ℝ) ^ (1 - (K : ℝ) / 2) ≤ q / 2 ∧
+      1 ≤ (K : ℝ) * firstEntropyCoefficient * (q / 4)^2 := by
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hc : 0 < firstEntropyCoefficient * (q / 4)^2 := by
+    unfold firstEntropyCoefficient
+    positivity
+  obtain ⟨n, hn⟩ := exists_nat_gt (max (2 * (1 - Real.log (q / 2) / Real.log 2))
+    (1 / (firstEntropyCoefficient * (q / 4)^2)))
+  let K := max n (max 2 d)
+  have hkn : (n : ℝ) ≤ K := by exact_mod_cast (le_max_left n (max 2 d))
+  have hpow : 2 * (1 - Real.log (q / 2) / Real.log 2) < K :=
+    ((le_max_left _ _).trans_lt hn).trans_le hkn
+  have hprod : 1 / (firstEntropyCoefficient * (q / 4)^2) < K :=
+    ((le_max_right _ _).trans_lt hn).trans_le hkn
+  refine ⟨K, le_max_right _ _, ?_, ?_⟩
+  · rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), ← Real.exp_log (by positivity : 0 < q / 2)]
+    apply Real.exp_le_exp.mpr
+    have h := (mul_le_mul_of_nonneg_right hpow.le hlog.le)
+    have he : Real.log (q / 2) / Real.log 2 * Real.log 2 = Real.log (q / 2) :=
+      div_mul_cancel₀ _ hlog.ne'
+    nlinarith only [h, he]
+  · have h := (div_lt_iff₀ hc).mp hprod
+    simpa only [mul_assoc] using h.le
+
+/-- For any rate and minimum degrees, an exact-rate degree pair decodes
+every BMS channel below any fixed strictly sub-capacity entropy. -/
+theorem exists_exactRateDegreePair_decodesBelow {R s : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    (hs : s < 1 - R) (dv dc : ℕ) :
+    ∃ (j₀ K m N : ℕ) (θ : ℝ) (hm : 0 < m) (hN : 0 < N) (hθ : θ ∈ Set.Icc (0 : ℝ) 1),
+      dv ≤ K + 1 ∧ dc ≤ j₀ + 1 ∧
+      (mixedVariableDegreeLaw.{v} K hN hθ).HasMinimumDegree (K + 1) ∧
+      (checkDegreeLaw.{v} (j₀ := j₀) hR hm).HasMinimumDegree (j₀ + 1) ∧
+      (checkDegreeLaw.{v} (j₀ := j₀) hR hm).polynomialIntegral /
+        (mixedVariableDegreeLaw.{v} K hN hθ).polynomialIntegral = 1 - R ∧
+      UniversallyDecodes (mixedVariableDegreeLaw.{v} K hN hθ)
+        (checkDegreeLaw.{v} (j₀ := j₀) hR hm) s := by
+  let j₀ := max 1 (dc - 1)
+  have hj₀ : 1 ≤ j₀ := le_max_left _ _
+  have hdc : dc ≤ j₀ + 1 := by have := le_max_right 1 (dc - 1); omega
+  obtain ⟨K, hK, hPow, hProd⟩ := exists_variableShift (sub_pos.mpr hR₁) (dv - 1)
+  have hK₀ : 2 ≤ K := (le_max_left _ _).trans hK
+  have hkv : dv ≤ K + 1 := by have := (le_max_right 2 (dv - 1)).trans hK; omega
+  obtain ⟨N, θ, hRate, hGood⟩ :=
+    exists_exactRateUniversalDecodingSequence.{v} hR hR₁ hj₀ hK₀ hPow hProd
+  obtain ⟨m, hRateM, hGoodM⟩ := (hRate.and (hGood s hs)).exists
+  obtain ⟨hm, hN, hθ, hAll⟩ := hGoodM
+  refine ⟨j₀, K, m, N m, θ m, hm, hN, hθ, hkv, hdc,
+    mixedVariableDegreeLaw_hasMinimumDegree (by omega) hN hθ,
+    checkDegreeLaw_hasMinimumDegree hR hj₀ hm, ?_, hAll⟩
+  rw [checkDegreeLaw_polynomialIntegral hR hj₀ hm,
+    mixedVariableDegreeLaw_polynomialIntegral (by omega) hN hθ]
+  have he := hRateM.2.2
+  unfold mixedDesignRate at he
+  linarith only [he]
+
+/-- Threshold values at a fixed design rate, with optional restrictions on
+the degrees having nonzero edge mass. Bounds of two allow all finite pairs. -/
+def thresholdValuesAtRate (R : ℝ) (dv dc : ℕ)
+    (threshold : ∀ {I J : Type v} [Fintype I] [Fintype J], DegreeLaw I → DegreeLaw J → ℝ) : Set ℝ :=
+  {z | ∃ (I J : Type v) (iI : Fintype I) (iJ : Fintype J),
+    letI : Fintype I := iI
+    letI : Fintype J := iJ
+    ∃ (lam : DegreeLaw I) (ρ : DegreeLaw J),
+      ρ.polynomialIntegral / lam.polynomialIntegral = 1 - R ∧
+      (∀ i, lam.weight i ≠ 0 → dv ≤ lam.shift i + 2) ∧
+      (∀ j, ρ.weight j ≠ 0 → dc ≤ ρ.shift j + 2) ∧
+      z = threshold lam ρ}
+
+private theorem csSup_eq_of_threshold_approx {S : Set ℝ} {q : ℝ}
+    (hUpper : ∀ s ∈ S, s ≤ q) (hLower : ∀ l < q, ∃ s ∈ S, l < s) :
+    sSup S = q := by
+  obtain ⟨s, hs, _⟩ := hLower (q - 1) (by linarith)
+  have hB : BddAbove S := ⟨q, hUpper⟩
+  apply le_antisymm (csSup_le ⟨s, hs⟩ hUpper)
+  by_contra! h
+  obtain ⟨t, ht, hlt⟩ := hLower (sSup S) h
+  exact (not_lt_of_ge (le_csSup hB ht)) hlt
+
+/-- The exact BSC threshold supremum for every design rate, including any
+prescribed lower bounds on the variable and check degrees. -/
+theorem binarySymmetricThreshold_supremum {R : ℝ} (hR : 0 < R) (hR₁ : R < 1) (dv dc : ℕ) :
+    sSup (thresholdValuesAtRate.{v} R dv dc (fun lam ρ => binarySymmetricThreshold lam ρ)) =
+      InfoTheory.invBinaryEntropy (1 - R) := by
+  have hq : 1 - R ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  let p₀ := InfoTheory.invBinaryEntropy (1 - R)
+  have hp₀ := InfoTheory.Bridge.invBinaryEntropy_mem_Icc hq.1 hq.2
+  have hh₀ := InfoTheory.Bridge.binaryEntropy_invBinaryEntropy hq.1 hq.2
+  have hp₀pos : 0 < p₀ := by
+    by_contra! h
+    have hz : p₀ = 0 := le_antisymm h hp₀.1
+    change InfoTheory.binaryEntropy p₀ = 1 - R at hh₀
+    rw [hz] at hh₀
+    simp [InfoTheory.binaryEntropy, InfoTheory.negPLogP, InfoTheory.log2] at hh₀
+    linarith
+  apply csSup_eq_of_threshold_approx
+  · intro z hz
+    obtain ⟨I, J, iI, iJ, lam, ρ, hRate, _, _, hZ⟩ := hz
+    subst z
+    exact binarySymmetricThreshold_le_inverse lam ρ hq hRate
+  · intro l hl
+    let p : ℝ := (max 0 l + p₀) / 2
+    have hl' : max 0 l < p₀ := max_lt hp₀pos hl
+    have hp_lt : p < p₀ := by dsimp [p]; linarith
+    have hp_ge : 0 ≤ p := by dsimp [p]; linarith only [le_max_left (0 : ℝ) l, hp₀pos]
+    have hp_le : p ≤ 1 / 2 := hp_lt.le.trans hp₀.2
+    have hpl : l < p := (le_max_right 0 l).trans_lt (by dsimp [p]; linarith)
+    have hEntropy := InfoTheory.Bridge.binaryEntropy_strictMonoOn ⟨hp_ge, hp_le⟩ hp₀ hp_lt
+    rw [hh₀] at hEntropy
+    obtain ⟨j₀, K, m, N, θ, hm, hN, hθ, hv, hc, hvMin, hcMin, hRate, hAll⟩ :=
+      exists_exactRateDegreePair_decodesBelow.{v} hR hR₁ hEntropy dv dc
+    let lam := mixedVariableDegreeLaw.{v} K hN hθ
+    let ρ := checkDegreeLaw.{v} (j₀ := j₀) hR hm
+    have hp : p ∈ Set.Icc (0 : ℝ) 1 := ⟨hp_ge, hp_le.trans (by norm_num)⟩
+    let c := binarySymmetric.{v} p hp
+    have hDecode : Decodes lam ρ c :=
+      hAll _ c (binarySymmetric_outputSymmetric p hp) (entropy_binarySymmetric p hp).le
+    refine ⟨binarySymmetricThreshold lam ρ, ?_,
+      hpl.trans_le (le_binarySymmetricThreshold hp hp_le hDecode)⟩
+    exact ⟨_, _, inferInstance, inferInstance, lam, ρ, hRate,
+      fun i hi => hv.trans (hvMin.1 i hi), fun i hi => hc.trans (hcMin.1 i hi), rfl⟩
+
+/-- The supremum with prescribed degree bounds equals the unrestricted
+supremum and the inverse binary entropy of the design redundancy. -/
+theorem binarySymmetricThreshold_supremum_eq_unrestricted {R : ℝ}
+    (hR : 0 < R) (hR₁ : R < 1) (dv dc : ℕ) :
+    sSup (thresholdValuesAtRate.{v} R 2 2 (fun lam ρ => binarySymmetricThreshold lam ρ)) =
+      sSup (thresholdValuesAtRate.{v} R dv dc (fun lam ρ => binarySymmetricThreshold lam ρ)) :=
+  (binarySymmetricThreshold_supremum hR hR₁ 2 2).trans
+    (binarySymmetricThreshold_supremum hR hR₁ dv dc).symm
+
+/-- The entropy threshold of a specified family of BMS output laws. -/
+noncomputable def familyEntropyThreshold {I J : Type v} [Fintype I] [Fintype J]
+    {E : Type*} (c : E → PackedObservation.{v}) (lam : DegreeLaw I) (ρ : DegreeLaw J) : ℝ :=
+  sSup {s : ℝ | s ∈ Set.Ioo (0 : ℝ) 1 ∧
+    ∀ e, (c e).channel.entropy ≤ s → Decodes lam ρ (c e).channel}
+
+/-- The exact entropy threshold supremum over finite degree pairs for any BMS
+family spanning the open unit entropy interval. -/
+theorem familyEntropyThreshold_supremum {R : ℝ} (hR : 0 < R) (hR₁ : R < 1)
+    {E : Type*} (c : E → PackedObservation.{v})
+    (hc : ∀ e, (c e).channel.IsOutputSymmetric)
+    (hSpan : ∀ s ∈ Set.Ioo (0 : ℝ) 1, ∃ e, (c e).channel.entropy = s) :
+    sSup (thresholdValuesAtRate.{v} R 2 2 (fun lam ρ => familyEntropyThreshold c lam ρ)) = 1 - R := by
+  apply csSup_eq_of_threshold_approx
+  · intro z hz
+    obtain ⟨I, J, iI, iJ, lam, ρ, hRate, _, _, hZ⟩ := hz
+    subst z
+    let S : Set ℝ := {s : ℝ | s ∈ Set.Ioo (0 : ℝ) 1 ∧
+      ∀ e, (c e).channel.entropy ≤ s → Decodes lam ρ (c e).channel}
+    change sSup S ≤ 1 - R
+    rcases Set.eq_empty_or_nonempty S with hS | hS
+    · rw [hS, Real.sSup_empty]
+      linarith
+    · apply csSup_le hS
+      intro s hs
+      obtain ⟨e, he⟩ := hSpan s hs.1
+      rw [← hRate, ← he]
+      exact entropy_le_capacity_of_decodes lam ρ (c e).channel (hc e) (hs.2 e he.le)
+  · intro l hl
+    let s : ℝ := (max 0 l + (1 - R)) / 2
+    have hmax : max 0 l < 1 - R := max_lt (sub_pos.mpr hR₁) hl
+    have hs : s < 1 - R := by dsimp [s]; linarith
+    have hls : l < s := (le_max_right 0 l).trans_lt (by dsimp [s]; linarith)
+    have hsI : s ∈ Set.Ioo (0 : ℝ) 1 := ⟨by dsimp [s]; linarith only [le_max_left (0 : ℝ) l, hR₁],
+      by linarith⟩
+    obtain ⟨j₀, K, m, N, θ, hm, hN, hθ, hv, hcc, hvMin, hcMin, hRate, hAll⟩ :=
+      exists_exactRateDegreePair_decodesBelow.{v} hR hR₁ hs 2 2
+    let lam := mixedVariableDegreeLaw.{v} K hN hθ
+    let ρ := checkDegreeLaw.{v} (j₀ := j₀) hR hm
+    refine ⟨familyEntropyThreshold c lam ρ, ?_, hls.trans_le ?_⟩
+    · exact ⟨_, _, inferInstance, inferInstance, lam, ρ, hRate,
+        fun i hi => hv.trans (hvMin.1 i hi), fun i hi => hcc.trans (hcMin.1 i hi), rfl⟩
+    · let S : Set ℝ := {s : ℝ | s ∈ Set.Ioo (0 : ℝ) 1 ∧
+        ∀ e, (c e).channel.entropy ≤ s → Decodes lam ρ (c e).channel}
+      have hB : BddAbove S := ⟨1, fun _ hs => hs.1.2.le⟩
+      exact le_csSup hB ⟨hsI, fun e he => hAll _ (c e).channel (hc e) he⟩
+
 end BinaryObservation
 
 run_cmd do
@@ -659,7 +839,11 @@ run_cmd do
       ``BinaryObservation.checkDegreeLaw_hasMinimumDegree, ``BinaryObservation.mixedVariableDegreeLaw_hasMinimumDegree,
       ``BinaryObservation.exists_exactRateUniversalThresholdLimit,
       ``BinaryObservation.binarySymmetricThreshold_le_inverse,
-      ``BinaryObservation.le_binarySymmetricThreshold] do
+      ``BinaryObservation.le_binarySymmetricThreshold, ``BinaryObservation.exists_variableShift,
+      ``BinaryObservation.exists_exactRateDegreePair_decodesBelow,
+      ``BinaryObservation.binarySymmetricThreshold_supremum,
+      ``BinaryObservation.binarySymmetricThreshold_supremum_eq_unrestricted,
+      ``BinaryObservation.familyEntropyThreshold_supremum] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
