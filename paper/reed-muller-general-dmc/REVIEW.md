@@ -40,7 +40,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Six of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+Seven of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -55,7 +55,7 @@ Six of thirteen whole numbered results match. No external theorem enters as a `C
 | Theorem 2 (hypercontractive small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.hypercontractive_small_event_hyperplane_bound` proves the printed bound for the actual joint law, every hyperplane, every linearly invariant indicator, and $4d \le r \le n$. The hyperplane type enforces $n \ge 1$ and the constant uses the minimum positive one-site mass. `hyperplane_energy_le_lowLatticeObservable` verifies the low-dimensional energy split and the $2^{-d}p$ tail. | `MATCH` |
 | Theorem 2 (exact product marginal for subspaces of dimension at most $r$, including null atoms) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_product` identifies every joint restriction atom with its independent uniform-input and memoryless-output product. `reedMullerCode_eq_top_of_dimension_le` checks that the smaller code is all words. | `MATCH` |
 | Theorem 2 (positive-support extension and exact second/fourth moments of the low-dimensional lattice sum) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.exists_jointRestriction_of_productConfig` realizes every positive product restriction. `extendedLatticeComponent_on_joint` and `extendedLatticeComponent_congr` give the fiberwise extension. `lowLatticeSum_moment_eq_product` matches each moment via the span of its indexing subspaces, and `lowLatticeSum_hypercontractive` applies the exact product bound on the original joint law. | `MATCH` |
-| Lemma 4 (symmetry-free extrinsic origin projection $P_{\{0\}} T_n = a_n S$) | Analytic (self-contained proof in Section IV-A) | `NONE` |
+| Lemma 4 (symmetry-free extrinsic origin projection $P_{\{0\}} T_n = a_n S$) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.extrinsic_origin_projection` proves the exact identity on the actual positive joint support for $0 \le r \le n$. `jointOrigin_fiber_expectation` factors out the origin channel mass, `uniform_origin_bit` proves fairness by the all-ones involution, and `extrinsicPosterior_tower` verifies the posterior moment identity including null observations. | `MATCH` |
 | Lemma 5 (two- and three-hyperplane error recursions) | Analytic (self-contained proof in Section IV-B) | `NONE` |
 | Lemma 6 (entropy initialization chain) | Analytic (self-contained proof in Section IV-C) | `NONE` |
 | Theorem 1(1) (extrinsic bit-MAP error decay $2^{-c_0\sqrt{m}\log_2 m}$) | Analytic (self-contained proof in Section IV-C) | `NONE` |

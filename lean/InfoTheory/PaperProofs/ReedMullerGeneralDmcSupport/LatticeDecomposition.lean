@@ -183,6 +183,22 @@ noncomputable def supportProjection {m r k : ℕ} (W : DMC Bool (Fin k)) (S : Se
     exact congrFun (congrArg (jointProjection W S) h) a.val |>.trans
       (jointProjection_smul W S u (extendFromSupport W f) a.val)
 
+/-- A conditional expectation on the positive joint support agrees with
+integration of its ambient representative against the same finite law. -/
+theorem supportProjection_ambient {m r k : ℕ} (W : DMC Bool (Fin k)) (S : Set (Point m))
+    (f : JointState m r k → ℝ) (a : JointSupport (m := m) (r := r) W) :
+    supportProjection W S (fun b => f b.val) a = jointProjection W S f a.val := by
+  classical
+  change jointProjection W S (extendFromSupport W (fun b => f b.val)) a.val = _
+  unfold jointProjection
+  congr 1
+  apply sum_congr rfl
+  intro b _
+  by_cases hb : 0 < jointAtom W b
+  · simp [extendFromSupport, hb]
+  · have hz := le_antisymm (le_of_not_gt hb) (jointAtom_nonneg W b)
+    simp [hz]
+
 /-- On the actual support, these linear projections compose by intersection. -/
 theorem supportProjection_comp {m r k : ℕ} (W : DMC Bool (Fin k))
     (U V : Submodule (ZMod 2) (Point m)) (f : JointSupport (r := r) W → ℝ) :
@@ -794,7 +810,7 @@ end ReedMullerLattice
 
 run_cmd do
   for result in #[``sum_projectionComponent, ``projection_projectionComponent, ``projectionComponent_unique,
-      ``supportProjection_comp, ``supportInner_eq_sum, ``supportInner_projection, ``rmLatticeComponent_congr,
+      ``supportProjection_comp, ``supportProjection_ambient, ``supportInner_eq_sum, ``supportInner_projection, ``rmLatticeComponent_congr,
       ``rmLatticeComponent_orthogonal,
       ``rmLatticeComponent_sum, ``rmLatticeComponent_sum_all, ``rmLatticeComponent_unique, ``rmLatticeDecomposition,
       ``jointAtom_relabelState, ``supportInner_projection_map,
