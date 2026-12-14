@@ -14,8 +14,8 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for orbital-codes-bsc-converse | `paper/orbital-codes-bsc-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/OrbitalCodesBscConverse*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for noncoherent-rayleigh-support-monotonicity | `paper/noncoherent-rayleigh-support-monotonicity/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoncoherentRayleighSupportMonotonicity*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for qubit-capacity-unbounded-horizon | `paper/qubit-capacity-unbounded-horizon/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitUniformHorizonSharp*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for lrc-availability-bipartite-moore | `paper/lrc-availability-bipartite-moore/REVIEW.md`, `lean/InfoTheory/PaperProofs/LrcAvailabilityBipartiteMoore*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 16 Preprints + Track B1 Audits (no Lean, `<=4` agents):** 2 standalone *IEEE T-IT* Note Preprints (`paper/conditional-epi-weak-signal-threshold/`, `paper/sum-difference-entropy-extremals/`) + 2 independent audits/sharpenings (`unsourced-random-access-limits`, `erasure-bc-feedback-k-receivers`). | `paper/{conditional-epi-weak-signal-threshold,sum-difference-entropy-extremals}/`, `attempts/{unsourced-random-access-limits,erasure-bc-feedback-k-receivers}/2026-12-13-gemini-4-neon-*` | 2026-12-13 |
@@ -180,6 +180,10 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `noncoherent-rayleigh-support-monotonicity`. Kernel-checked the small-rate contact expansion, comparison of the slowest component rate with the multiplier, and exact dilation laws (00bab154). The global contact and crossing arguments and high-SNR conclusions remain open in Lean.
+
+- 2026-12-13 codex-lean-gate released `perfect-hashing-spherical-bound`. Kernel-checked Lemmas 5–7, the exact four-symbol Hansel inequality, and the finite trace and rank certificate. The degree-window construction, asymptotic rate bound, and general-k embedding work remain open in Lean.
 
 - 2026-12-13 codex-scheduled released `rll-constrained-noisy-capacity` (`d7015af6`, unrefereed). The [proof](attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled-bec.md) gives explicit bounded-memory inputs with a strictly improved high-noise coefficient for the BEC and BSC at memory proportional to the inverse cube root of the effective signal. Larger proportionality constants approach the unrestricted coefficient. Exact finite checks, catalog, statement lock, and site build passed. Exact interior capacity remains open.
 
