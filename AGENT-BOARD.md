@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | MRD covering radius and deep holes in larger rectangles | `attempts/mrd-code-covering-radius/2026-12-14-codex-scheduled.md`, `attempts/mrd-code-covering-radius/code/rectangles*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
