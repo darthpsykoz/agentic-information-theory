@@ -1,0 +1,122 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+import Mathlib.Tactic.Linarith
+
+/-! Limit arguments used in the fading broadcast channel stochastic-order proofs. -/
+
+open Filter MeasureTheory
+open scoped Topology
+
+namespace InfoTheory.PaperProofs.FadingBcStochasticOrders
+
+/-- The normalized difference of the two truncation probes in the nested flash proof. -/
+noncomputable def nestedFlashRamp (a width s : ℝ) : ℝ :=
+  (min s (a+width) - min s a) / width
+
+private theorem ramp_bound {a width s : ℝ} (hw : 0 < width) :
+    nestedFlashRamp a width s ∈ Set.Icc 0 1 := by
+  unfold nestedFlashRamp
+  constructor
+  · exact div_nonneg (sub_nonneg.mpr (min_le_min_left _ (by linarith))) hw.le
+  · rw [div_le_one hw]
+    rcases le_total s a with h | h
+    · rw [min_eq_left h, min_eq_left (by linarith)]
+      linarith
+    · rw [min_eq_right h]
+      linarith [min_le_right s (a+width)]
+
+/-- The stochastic implication in Theorem 1(c) → (d): comparison of all
+positive-threshold nested flash limit probes forces comparison of strict
+survival probabilities, including the atom-sensitive threshold zero. -/
+theorem survival_order_of_nestedFlashRamps (μ₁ μ₂ : Measure ℝ)
+    [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
+    (hcmp : ∀ a > 0, ∀ width > 0,
+      (∫ s, nestedFlashRamp a width s ∂μ₂) ≤ ∫ s, nestedFlashRamp a width s ∂μ₁)
+    {a : ℝ} (ha : 0 ≤ a) : μ₂ (Set.Ioi a) ≤ μ₁ (Set.Ioi a) := by
+  let δ (n : ℕ) := 1 / ((n : ℝ)+1)
+  have hδ (n : ℕ) : 0 < δ n := by positivity
+  have hlim : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  let F (n : ℕ) (s : ℝ) := nestedFlashRamp (a+δ n) (δ n) s
+  let G := (Set.Ioi a).indicator (fun _ : ℝ => (1 : ℝ))
+  have hpoint (s : ℝ) : Tendsto (fun n => F n s) atTop (𝓝 (G s)) := by
+    apply tendsto_const_nhds.congr'
+    by_cases h : a < s
+    · have hsmall : ∀ᶠ n in atTop, δ n < (s-a)/2 :=
+        hlim.eventually_lt_const (by linarith)
+      filter_upwards [hsmall] with n hn
+      have he : a+δ n+δ n ≤ s := by linarith
+      have hs : a+δ n ≤ s := by linarith [hδ n]
+      simp [F, nestedFlashRamp, G, Set.indicator_apply, h, min_eq_right he, min_eq_right hs,
+        hδ n |>.ne']
+    · apply Eventually.of_forall
+      intro n
+      have hs : s ≤ a+δ n := by linarith [le_of_not_gt h, hδ n]
+      have he : s ≤ a+δ n+δ n := by linarith [hδ n]
+      simp [F, nestedFlashRamp, G, Set.indicator_apply, h, le_of_not_gt h, min_eq_left he, min_eq_left hs]
+  have hint (μ : Measure ℝ) [IsProbabilityMeasure μ] :
+      Tendsto (fun n => ∫ s, F n s ∂μ) atTop (𝓝 (μ (Set.Ioi a)).toReal) := by
+    have hG : (∫ s, G s ∂μ) = (μ (Set.Ioi a)).toReal := by
+      simp [G, integral_indicator measurableSet_Ioi, Measure.real, smul_eq_mul]
+    rw [← hG]
+    refine tendsto_integral_of_dominated_convergence (fun _ => 1)
+      (fun n => ?_) (integrable_const _) (fun n => ae_of_all _ (fun s => ?_))
+      (ae_of_all _ hpoint)
+    · exact (show Continuous (F n) by unfold F nestedFlashRamp; fun_prop).aestronglyMeasurable
+    · have hb := ramp_bound (a := a+δ n) (s := s) (hδ n)
+      simpa [F, Real.norm_eq_abs, abs_of_nonneg hb.1] using hb.2
+  have hreal := le_of_tendsto_of_tendsto' (hint μ₂) (hint μ₁)
+    (fun n => hcmp _ (by linarith [hδ n]) _ (hδ n))
+  exact (ENNReal.toReal_le_toReal (measure_ne_top μ₂ _) (measure_ne_top μ₁ _)).mp hreal
+
+/-- The receiver-capacity term in Theorem 6 has the stated high-SNR expansion
+for positive gains with integrable first moment and negative logarithm. -/
+theorem highSnrCapacityOffset (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hpos : ∀ᵐ s ∂μ, 0 < s) (hfirst : Integrable id μ)
+    (hlog : Integrable (fun s : ℝ => max (Real.log (1/s)) 0) μ) :
+    Tendsto (fun P : ℝ => (∫ s, Real.log (1+s*P) ∂μ) - Real.log P) atTop
+      (𝓝 (∫ s, Real.log s ∂μ)) := by
+  have hbound (P : ℝ) (hP : 1 ≤ P) :
+      ∀ᵐ s ∂μ, ‖Real.log (s+1/P)‖ ≤ s + max (Real.log (1/s)) 0 := by
+    filter_upwards [hpos] with s hs
+    have hP₀ : 0 < P := by linarith
+    have ht : 0 < s + 1/P := by positivity
+    rw [Real.norm_eq_abs, abs_le, one_div, Real.log_inv]
+    constructor
+    · have hm := Real.log_le_log hs (le_add_of_nonneg_right (by positivity : 0 ≤ 1/P))
+      linarith [le_max_left (-Real.log s) 0]
+    · have h := Real.log_le_sub_one_of_pos ht
+      linarith [(div_le_one hP₀).mpr hP, le_max_right (-Real.log s) 0]
+  have hmeas (P : ℝ) : AEStronglyMeasurable (fun s : ℝ => Real.log (s+1/P)) μ :=
+    (Real.measurable_log.comp (measurable_id.add_const _)).aestronglyMeasurable
+  have hboundI : Integrable (fun s : ℝ => s + max (Real.log (1/s)) 0) μ :=
+    hfirst.add hlog
+  have hDCT : Tendsto (fun P : ℝ => ∫ s, Real.log (s+1/P) ∂μ) atTop
+      (𝓝 (∫ s, Real.log s ∂μ)) := by
+    refine tendsto_integral_filter_of_dominated_convergence _ (.of_forall hmeas)
+      ((eventually_ge_atTop 1).mono hbound) hboundI ?_
+    filter_upwards [hpos] with s hs
+    have hl : Tendsto (fun P : ℝ => s+1/P) atTop (𝓝 s) := by
+      simpa [one_div] using tendsto_inv_atTop_zero.const_add s
+    exact (Real.continuousAt_log hs.ne').tendsto.comp hl
+  apply hDCT.congr'
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with P hP
+  have hP₀ : 0 < P := by linarith
+  have hf : Integrable (fun s : ℝ => Real.log (s+1/P)) μ :=
+    hboundI.mono' (hmeas P) (hbound P hP)
+  have he : (fun s : ℝ => Real.log (1+s*P)) =ᵐ[μ]
+      (fun s => Real.log (s+1/P) + Real.log P) := by
+    filter_upwards [hpos] with s hs
+    have hh : 1+s*P = (s+1/P)*P := by field_simp <;> ring
+    rw [hh, Real.log_mul (by positivity) hP₀.ne']
+  rw [integral_congr_ae he, integral_add hf (integrable_const _)]
+  simp
+
+run_cmd do
+  for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset] do
+    let axioms ← Lean.collectAxioms result
+    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
+    unless extra.isEmpty do
+      throwError "{result} depends on disallowed axioms: {extra}"
+
+end InfoTheory.PaperProofs.FadingBcStochasticOrders

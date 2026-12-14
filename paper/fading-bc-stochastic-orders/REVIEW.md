@@ -43,14 +43,19 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 |---|---|---|
 | Lemma 1 (Concavity of $f_X(s)$ in squared gain) | None yet (analytically audited) | `NONE` |
 | Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | None yet (analytically audited; checked across 36 triples) | `NONE` |
-| Theorem 1 (Collapse of less noisy to stochastic degradedness) | None yet (analytically audited; 4-pt separation verified) | `NONE` |
+| Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes implies strict survival-probability ordering for all nonnegative thresholds, with no moment assumptions. The Gaussian nested flash construction and the degradedness kernel remain pending.) |
 | Theorem 2 (Exact characterization of more capable) | None yet (analytically audited) | `NONE` |
 | Theorem 3 (Maximal more-capable capacity region) | None yet (analytically audited) | `NONE` |
 | Proposition 1 (Effective finite Hausdorff approximation) | None yet (analytically audited) | `NONE` |
 | Theorem 4 (Nakagami-$m$ and Rician-$K$ phase diagrams) | None yet (analytically audited; Stein identity checked to $2.7\times 10^{-11}$) | `NONE` |
 | Theorem 5 (Universal Gaussian collapse & tail-spike criterion) | None yet (analytically audited) | `NONE` |
-| Theorem 6 (Unbounded $\ln P - O(1)$ sum-face separation) | None yet (analytically audited) | `NONE` |
+| Theorem 6 (Gaussian receiver capacity expression at high SNR) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.highSnrCapacityOffset` | `MATCH` (the asymptotic expansion of the stated integral $C_2(P)$) |
+| Theorem 6 (Unbounded $\ln P - O(1)$ sum-face separation) | Pending Gaussian auxiliary and operational capacity-region formalization | `NONE` (operational bound) |
 | Theorem 7 (Exact 2D wrapped-Gaussian auxiliary & high-SNR limit) | None yet (analytically audited) | `NONE` |
+
+### Lean verification update (2026-12-13)
+
+`InfoTheory.PaperProofs.FadingBcStochasticOrders` passed the package build, kernel replay and standard-axiom guard. The receiver expression uses natural logarithms and assumes positive gain almost surely, finite mean and an integrable negative log gain. The manuscript's earlier unnumbered uniqueness sentence about the Gaussian maximizing input should also assume a positive probability of nonzero gain. If the gain vanishes almost surely, all admissible input laws achieve zero point-to-point capacity.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
