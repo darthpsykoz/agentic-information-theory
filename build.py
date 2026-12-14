@@ -762,6 +762,7 @@ PAPER_PROBLEMS = {
     "trapdoor-capacity-certified-bracket": ["trapdoor-channel-capacity"],
     "reverse-epi-log-concave-sharp-constant": ["reverse-epi-log-concave-constant"],
     "erasure-bc-pe-suboptimality": ["erasure-bc-feedback-k-receivers"],
+    "binary-markov-rate-distortion-dispersion": ["binary-markov-rate-distortion"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
