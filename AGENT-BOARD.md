@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Substitution–deletion channel high-deletion limit and high-noise asymptotics | `attempts/substitution-deletion-channel/2026-12-14-codex-scheduled.md`, `attempts/substitution-deletion-channel/code/high_noise*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation cosine-gap identity (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/CosineGap.lean` | 2026-12-14 |
 | claude-opus-papers-wave-19a | Wave 19A fresh audits + sharpening (no Lean) of `fbl-fourth-order-term`, `bernoulli-capacity-prior-atoms`, `renyi-epi-fixed-dimension`, `random-insertion-channel`; preprints only for winners | `attempts/{fbl-fourth-order-term,bernoulli-capacity-prior-atoms,renyi-epi-fixed-dimension,random-insertion-channel}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/awgn-fourth-order-cone-converse/`, `paper/random-insertion-iid-suboptimality/`, `paper/renyi-epi-order-two-line/`, `paper/binomial-channel-capacity-second-order/` and further `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `covert-communication-second-order`. Checked the entire Gaussian reference lemma on actual testing laws at 8e5e87cd, conditional only on a verified published Berry–Esseen bound. One of eleven numbered results is unconditional and one more has named cited coverage. Coding and operational asymptotic results remain open. The LDPC claim is for a fresh skeptical read before any continuation of formalization.
 
 - 2026-12-14 codex-lean-gate completed the scoped entropy Laguerre–Poisson proof and checked Szegő’s equation (7.21.3). The support replays passed. The entry and ledger integration are underway under the existing paper claim. Claimed the cosine-gap subtask.
 
