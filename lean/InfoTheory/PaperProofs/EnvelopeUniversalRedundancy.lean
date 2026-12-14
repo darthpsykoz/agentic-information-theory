@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.EnvelopeUniversalRedundancySupport.Poissonization
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -7,9 +8,9 @@ import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-! Exact normalization at the boundary of the envelope class and the regret saddle point. -/
 
-open Filter MeasureTheory InformationTheory Set
+open Filter MeasureTheory InformationTheory ProbabilityTheory Set
 open scoped Topology
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace InfoTheory.PaperProofs.EnvelopeUniversalRedundancy
 
@@ -35,6 +36,62 @@ theorem wordLaw_apply (n : ℕ) (P : PMF ℕ) (x : Fin n → ℕ) :
     wordLaw n P x = ∏ i, P (x i) := by
   simp only [wordLaw, Measure.toPMF_apply, wordMeasure, Measure.pi_singleton]
   simp [PMF.toMeasure_apply_singleton P _ (measurableSet_singleton _)]
+
+/-- The actual distribution of the count vector of an iid word. -/
+noncomputable def envelopeHistogramMeasure (n : ℕ) (P : PMF ℕ) : Measure (ℕ → ℕ) :=
+  (wordMeasure n P).map envelopeWordCounts
+
+theorem wordLaw_eq_of_envelopeWordCounts_eq {n : ℕ} (P : PMF ℕ)
+    {x y : Fin n → ℕ} (h : envelopeWordCounts x = envelopeWordCounts y) :
+    wordLaw n P x = wordLaw n P y := by
+  simp only [wordLaw_apply]
+  exact wordProd_eq_of_envelopeWordCounts_eq h P
+
+/-- The actual fixed-length histogram mass is the multinomial probability. -/
+theorem envelopeHistogramMeasure_real_singleton (n : ℕ) (P : PMF ℕ)
+    (A : Finset ℕ) (y : ℕ → ℕ) (hA : ∀ j ∉ A, y j = 0) (hy : ∑ j ∈ A, y j = n) :
+    (envelopeHistogramMeasure n P).real {y} =
+      (Nat.multinomial A y : ℝ) * ∏ j ∈ A, (P j).toReal ^ y j := by
+  classical
+  let F := {x : Fin n → ℕ // envelopeWordCounts x = y}
+  have hcard : Nat.card F = Nat.multinomial A y := envelopeCountFiber_card A y hA hy
+  letI : Finite F := Nat.finite_of_card_ne_zero (hcard ▸ (Nat.multinomial_pos A y).ne')
+  letI : Fintype F := Fintype.ofFinite F
+  have hunion : (fun x : Fin n → ℕ => envelopeWordCounts x) ⁻¹' {y} =
+      ⋃ z : F, ({z.val} : Set (Fin n → ℕ)) := by
+    ext z
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion]
+    exact ⟨fun h => ⟨⟨z, h⟩, rfl⟩, by rintro ⟨⟨_, h⟩, rfl⟩; exact h⟩
+  have hdisj : Pairwise fun x z : F => Disjoint ({x.val} : Set (Fin n → ℕ)) {z.val} := by
+    intro x z hxz
+    simpa using (show x.val ≠ z.val from fun h => hxz (Subtype.ext h))
+  unfold envelopeHistogramMeasure
+  rw [measureReal_def, Measure.map_apply Measurable.of_discrete (measurableSet_singleton _),
+    hunion, ← measureReal_def, measureReal_iUnion_fintype hdisj (fun _ => measurableSet_singleton _)]
+  have hw (x : F) : (wordMeasure n P).real {x.val} = ∏ j ∈ A, (P j).toReal ^ y j := by
+    have hi (i : Fin n) : x.val i ∈ A := by
+      by_contra h
+      apply envelopeWordCounts_ne_zero x.val i
+      rw [x.property, hA _ h]
+    rw [measureReal_def, wordMeasure, Measure.pi_singleton, ENNReal.toReal_prod]
+    simp only [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+    rw [← envelopeWordCounts_prod x.val A hi (fun j => (P j).toReal), x.property]
+  simp only [hw, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  congr 1
+  exact_mod_cast ((Nat.card_eq_fintype_card (α := F)).symm.trans hcard)
+
+/-- For the actual iid count law, multiplying by the scalar Poisson clock mass
+is exactly the corresponding point mass in the product of Poisson counts. -/
+theorem poissonCountMass_eq_clock_mul_histogram (n : ℕ) (P : PMF ℕ) (t : ℝ≥0)
+    (A : Finset ℕ) (y : ℕ → ℕ) (hA : ∀ j ∉ A, y j = 0) (hy : ∑ j ∈ A, y j = n) :
+    (∏' j, (poissonMeasure (t * (P j).toNNReal)).real {y j}) =
+      (poissonMeasure t).real {n} * (envelopeHistogramMeasure n P).real {y} := by
+  rw [envelopeHistogramMeasure_real_singleton n P A y hA hy]
+  have hs : HasSum (fun j => ((P j).toNNReal : ℝ)) 1 := by
+    have h := ENNReal.hasSum_toReal P.tsum_coe_ne_top
+    rw [← ENNReal.tsum_toReal_eq P.apply_ne_top, P.tsum_coe, ENNReal.toReal_one] at h
+    exact h
+  exact poissonCountMass_eq_clock_mul_multinomial (fun j => (P j).toNNReal) hs t A y hA hy
 
 /-- Expected minimax redundancy with the actual KL divergence in nats. -/
 noncomputable def expectedRedundancy (f : ℕ → ℝ≥0∞) (n : ℕ) : ℝ≥0∞ :=
@@ -155,6 +212,8 @@ theorem regret_saddle_ratio_tendsto {β A : ℝ} (hβ : β ∈ Ioo 0 1) (hA : 0 
 
 run_cmd do
   for result in #[``envelopeClass, ``wordMeasure, ``wordLaw, ``wordLaw_apply,
+      ``envelopeHistogramMeasure, ``wordLaw_eq_of_envelopeWordCounts_eq,
+      ``envelopeHistogramMeasure_real_singleton, ``poissonCountMass_eq_clock_mul_histogram,
       ``expectedRedundancy, ``shtarkovSum, ``shtarkovRegret, ``unit_mass_envelope,
       ``powerLaw, ``critical_powerLaw, ``existsUnique_regret_saddle,
       ``regret_saddle_ratio_tendsto] do
