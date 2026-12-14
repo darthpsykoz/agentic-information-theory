@@ -95,6 +95,13 @@ theorem pentagon_log_golden_gt :
   rw [lt_div_iff₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2))]
   linarith [log_two_upper, log_golden_lower]
 
+/-- Exact rational comparison used for both pentagon upper bounds. -/
+theorem pentagon_log_five_halves_gt : (1.321928 : ℝ) < log2 (5/2) := by
+  unfold log2
+  rw [lt_div_iff₀ (Real.log_pos (by norm_num : (1 : ℝ) < 2)),
+    show (5/2 : ℝ) = 2*(5/4) by norm_num, Real.log_mul (by norm_num) (by norm_num)]
+  linarith [log_two_upper, log_five_fourths_lower]
+
 private theorem log_hundred_eq : Real.log 100 = 6 * Real.log 2 + 2 * Real.log (5 / 4) := by
   rw [show (100 : ℝ) = 2^6 * (5 / 4)^2 by norm_num, Real.log_mul (by norm_num) (by norm_num),
     Real.log_pow, Real.log_pow]
@@ -150,48 +157,62 @@ private theorem log_eight_sevenths_lower : (0.1335313 : ℝ) < Real.log (8 / 7) 
   norm_num [Finset.sum_range_succ] at h
   linarith
 
+private theorem schlafli_log_two : 0 < Real.log 2 :=
+  Real.log_pos (by norm_num)
+
+private theorem schlafli_log2_three_lower : (1.58495 : ℝ) < log2 3 := by
+  unfold log2
+  rw [lt_div_iff₀ schlafli_log_two]
+  linarith [log_three_bounds.1, log_two_upper]
+
+private theorem schlafli_log2_three_upper : log2 3 < (1.58497 : ℝ) := by
+  unfold log2
+  rw [div_lt_iff₀ schlafli_log_two]
+  linarith [log_three_bounds.2, log_two_lower]
+
+theorem schlafli_log2_seven_lt : log2 7 < (2.808 : ℝ) := by
+  have he : Real.log 7 = 3 * Real.log 2 - Real.log (8/7) := by
+    rw [show (7 : ℝ) = 2^3 / (8/7) by norm_num,
+      Real.log_div (by norm_num) (by norm_num), Real.log_pow]
+    norm_num
+  unfold log2
+  rw [div_lt_iff₀ schlafli_log_two, he]
+  linarith [log_eight_sevenths_lower, log_two_upper]
+
+private theorem schlafli_entropy_upper : binaryEntropy (1/200) < (0.0455 : ℝ) := by
+  have h := binaryEntropy_small_upper (1/200) (by norm_num) (by norm_num)
+  have he : Real.log 200 = 7 * Real.log 2 + 2 * Real.log (5 / 4) := by
+    rw [show (200 : ℝ) = 2 * 100 by norm_num, Real.log_mul (by norm_num) (by norm_num), log_hundred_eq]
+    ring
+  norm_num only [one_div_div] at h
+  rw [he] at h
+  apply (lt_of_mul_lt_mul_right _ schlafli_log_two.le)
+  linarith [log_two_upper, log_two_lower, log_five_fourths_upper]
+
+private theorem schlafli_log2_nine : log2 9 = 2 * log2 3 := by
+  unfold log2
+  rw [show (9 : ℝ) = 3^2 by norm_num, Real.log_pow]
+  norm_num
+  ring
+
+/-- The scalar-rank comparison uses the manuscript's strict decimal endpoints. -/
+theorem schlafli_theta_expression_gt :
+    (3.108 : ℝ) < (199/200 : ℝ) * log2 9 - binaryEntropy (1/200) := by
+  rw [schlafli_log2_nine]
+  linarith [schlafli_log2_three_lower, schlafli_entropy_upper]
+
 /-- The analytic lower theta expression for the Schläfli complement exceeds
 the rank-flag upper expression by more than 0.29 bits. -/
 theorem schlafli_expressions_separated :
     (199/200 : ℝ) * log2 7 + (1/200 : ℝ) * log2 27 + 29/100 <
       (199/200 : ℝ) * log2 9 - binaryEntropy (1/200) := by
-  have h₂ := Real.log_pos (by norm_num : (1 : ℝ) < 2)
-  have h₃lo : (1.58495 : ℝ) < log2 3 := by
-    unfold log2
-    rw [lt_div_iff₀ h₂]
-    linarith [log_three_bounds.1, log_two_upper]
-  have h₃hi : log2 3 < (1.58497 : ℝ) := by
-    unfold log2
-    rw [div_lt_iff₀ h₂]
-    linarith [log_three_bounds.2, log_two_lower]
-  have h₇ : log2 7 < (2.808 : ℝ) := by
-    have he : Real.log 7 = 3 * Real.log 2 - Real.log (8/7) := by
-      rw [show (7 : ℝ) = 2^3 / (8/7) by norm_num,
-        Real.log_div (by norm_num) (by norm_num), Real.log_pow]
-      norm_num
-    unfold log2
-    rw [div_lt_iff₀ h₂, he]
-    linarith [log_eight_sevenths_lower, log_two_upper]
-  have hh : binaryEntropy (1/200) < (0.0455 : ℝ) := by
-    have h := binaryEntropy_small_upper (1/200) (by norm_num) (by norm_num)
-    have he : Real.log 200 = 7 * Real.log 2 + 2 * Real.log (5 / 4) := by
-      rw [show (200 : ℝ) = 2 * 100 by norm_num, Real.log_mul (by norm_num) (by norm_num), log_hundred_eq]
-      ring
-    norm_num only [one_div_div] at h
-    rw [he] at h
-    apply (lt_of_mul_lt_mul_right _ h₂.le)
-    linarith [log_two_upper, log_two_lower, log_five_fourths_upper]
-  have h₉ : log2 9 = 2 * log2 3 := by
-    unfold log2
-    rw [show (9 : ℝ) = 3^2 by norm_num, Real.log_pow]
-    norm_num
-    ring
   have h₂₇ : log2 27 = 3 * log2 3 := by
     unfold log2
     rw [show (27 : ℝ) = 3^3 by norm_num, Real.log_pow]
     norm_num
     ring
-  rw [h₉, h₂₇]
-  linarith
+  rw [schlafli_log2_nine, h₂₇]
+  linarith [schlafli_log2_three_lower, schlafli_log2_three_upper,
+    schlafli_log2_seven_lt, schlafli_entropy_upper]
 
 end InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverse

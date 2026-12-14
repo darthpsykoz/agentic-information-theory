@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ScalarRank
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RankFlags
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Numerics
 
@@ -128,6 +129,57 @@ private theorem schlafli_theta_body : InThetaBody schlafliComplement (fun _ => 1
 /-- The rational Schläfli-complement channel of noise probability `1/200`. -/
 noncomputable def noisySchlafli : DMC (Fin 27) (Fin 27) :=
   graphNoise schlafliComplement 10 schlafli_regular (by decide) (1/200) (by norm_num) (by norm_num)
+
+private theorem schlafli_scalarFits {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+    ScalarFits (graphNoise schlafliComplement 10 schlafli_regular (by decide) ε hε hε₁)
+      (Matrix.of schlafliFitting) := by
+  intro x y
+  rw [positive_graphNoise_iff]
+  change schlafliFitting x y ≠ 0 ↔ x = y ∨ schlafliAdj x y = true
+  by_cases hxy : x = y
+  · subst y
+    norm_num [schlafliFitting, schlafliInt, schlafliAdj_loop]
+  · cases h : schlafliAdj x y <;> norm_num [schlafliFitting, schlafliInt, hxy, h]
+
+/-- The rank-seven fitting matrix covers all positive Schläfli noise levels. -/
+theorem schlafli_scalarRank_converse {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+    Problems.ZeroUndetectedErrorCapacity.zeroUndetectedErrorCapacity
+      (graphNoise schlafliComplement 10 schlafli_regular (by decide) ε hε hε₁) ≤ log2 7 :=
+  zeroUndetectedErrorCapacity_le_log_scalarRank _ (schlafli_scalarFits hε hε₁)
+    (by decide : 1 ≤ 7) schlafli_fitting_rank
+
+set_option maxHeartbeats 0 in
+private theorem schlafli_closed_neighborhoods_intersect :
+    ∀ i j : Fin 27, ∃ k : Fin 27,
+      (i = k ∨ schlafliAdj i k = true) ∧ (j = k ∨ schlafliAdj j k = true) := by
+  decide
+
+/-- The ordinary zero-error block code size is at most one, and one is
+attainable at each blocklength. This is the zero ordinary zero-error capacity
+claim for the noisy Schläfli complement. -/
+theorem noisySchlafli_zeroError_codeSize (n M : ℕ) :
+    (∃ (enc : Fin M → Fin n → Fin 27) (dec : (Fin n → Fin 27) → Option (Fin M)),
+      ∀ m y, 0 < (noisySchlafli.power n).trans (enc m) y → dec y = some m) ↔ M ≤ 1 := by
+  classical
+  constructor
+  · rintro ⟨enc, dec, hc⟩
+    by_contra! hM
+    let a : Fin M := ⟨0, by omega⟩
+    let b : Fin M := ⟨1, by omega⟩
+    obtain ⟨y, hy⟩ := Classical.axiomOfChoice (fun i : Fin n =>
+      schlafli_closed_neighborhoods_intersect (enc a i) (enc b i))
+    have hs (x z : Fin 27) :
+        0 < noisySchlafli.trans x z ↔ x = z ∨ schlafliAdj x z = true :=
+      positive_graphNoise_iff schlafliComplement 10 schlafli_regular (by decide) (1/200)
+        (by norm_num) (by norm_num) x z
+    have ha := hc a y ((power_trans_pos_iff _ _ _).mpr fun i => (hs _ _).mpr (hy i).1)
+    have hb := hc b y ((power_trans_pos_iff _ _ _).mpr fun i => (hs _ _).mpr (hy i).2)
+    exact (by decide : (0 : ℕ) ≠ 1) (congrArg Fin.val (Option.some.inj (ha.symm.trans hb)))
+  · intro hM
+    haveI : Subsingleton (Fin M) := ⟨fun a b => Fin.ext (by omega)⟩
+    refine ⟨fun _ _ => 0, fun _ => if h : Nonempty (Fin M) then some (Classical.choice h) else none,
+      fun m y _ => ?_⟩
+    rw [dif_pos ⟨m⟩, Subsingleton.elim (Classical.choice ⟨m⟩) m]
 
 /-- An exact dual lower bound for the noisy Schläfli complement. -/
 theorem noisySchlafli_theta_ge :
@@ -277,5 +329,16 @@ theorem noisySchlafli_rankFlag_gap :
     norm_num [noisySchlafli,Fintype.card_fin] at h ⊢
     exact h
   exact (add_le_add_left h' _).trans_lt (schlafli_expressions_separated.trans_le noisySchlafli_theta_ge)
+
+/-- The scalar converse and theta certificate have a gap exceeding 0.30 bits
+on the rational Schläfli-complement channel. -/
+theorem noisySchlafli_scalarRank_gap :
+    Problems.ZeroUndetectedErrorCapacity.zeroUndetectedErrorCapacity noisySchlafli ≤ log2 7 ∧
+    log2 7 < (2.808 : ℝ) ∧
+    (3.108 : ℝ) < (199/200 : ℝ) * log2 9 - binaryEntropy (1/200) ∧
+    log2 7 + 30/100 < thetaCirc noisySchlafli := by
+  refine ⟨schlafli_scalarRank_converse (by norm_num) (by norm_num),
+    schlafli_log2_seven_lt, schlafli_theta_expression_gt, ?_⟩
+  linarith [schlafli_log2_seven_lt, schlafli_theta_expression_gt, noisySchlafli_theta_ge]
 
 end InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverse

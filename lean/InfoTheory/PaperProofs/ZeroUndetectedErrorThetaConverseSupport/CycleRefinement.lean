@@ -1,3 +1,5 @@
+import InfoTheory.PaperProofs.HaemersQuantumFunctionalBarrierSupport.CycleLower
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Pentagon
 import InfoTheory.PaperProofs.HaemersQuantumFunctionalBarrierSupport.CycleTheta
 import InfoTheory.Solutions.CommonInformationExactVsWyner
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.GraphEquality
@@ -449,6 +451,197 @@ theorem cycleGraphNoise_U {q : ℕ} [NeZero q] (hq : 5 ≤ q)
       log2 ((q : ℝ)/2) - ε :=
   le_antisymm (cycleGraphNoise_U_le hq hε hε₂) (cycleGraphNoise_le_U hq hε (by linarith))
 
+/-- Above noise one half, a decoder of the refined output cannot increase
+the conditional entropy of the uniform cycle input beyond the unrefined value. -/
+theorem cycleGraphNoise_U_high {q : ℕ} [NeZero q] (hq : 5 ≤ q)
+    {ε : ℝ} (hε₂ : 1/2 ≤ ε) (hε₁ : ε < 1) :
+    let W := graphNoise (cycleGraph q) 2 (cycleGraph_regular hq) (by decide)
+      ε (by linarith) hε₁
+    U W = log2 (q : ℝ) - binaryEntropy ε - ε ∧
+      W.capacity = log2 (q : ℝ) - binaryEntropy ε - ε := by
+  classical
+  have hε : 0 < ε := by linarith
+  have hε' : 0 < 1-ε := sub_pos.mpr hε₁
+  let W := graphNoise (cycleGraph q) 2 (cycleGraph_regular hq) (by decide) ε hε hε₁
+  let N : ℝ := q
+  have hN : 0 < N := Nat.cast_pos.mpr (by omega)
+  have hlog₂ : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  have hrow (x : ZMod q) :
+      (∑ y, negPLogP (W.trans x y)) = binaryEntropy ε + ε := by
+    dsimp only [W, graphNoise]
+    simp only [apply_ite negPLogP, show negPLogP 0 = 0 by simp [negPLogP]]
+    rw [cycle_triple_sum x hq]
+    simp only [binaryEntropy, negPLogP, if_neg hε.not_ge, if_neg hε'.not_ge,
+      if_neg (by linarith : ¬ ε / 2 ≤ 0), log2]
+    rw [Real.log_div hε.ne' (by norm_num)]
+    field_simp [hlog₂]
+    ring_nf
+    simp only [if_neg hε.not_ge]
+    field_simp [hlog₂]
+    ring
+  have hupper : W.capacity ≤ log2 N - binaryEntropy ε - ε := by
+    apply csSup_le (Known.capacity_set_nonempty W)
+    rintro _ ⟨P,rfl⟩
+    rw [Known.mutualInfo_eq_entropy_output_sub]
+    simp_rw [hrow, ← Finset.sum_mul, P.sum_one, one_mul]
+    have h := Bridge.shannonEntropy_le_log2_card ((W.joint P).snd)
+    rw [ZMod.card] at h
+    change _ ≤ log2 (q : ℝ) at h
+    linarith
+  have hlower : log2 N - binaryEntropy ε - ε ≤ U W := by
+    have hposT (x y : ZMod q) : 0 < W.trans x y ↔ x ∈ cycleClosed y := by
+      rw [show 0 < W.trans x y ↔ x = y ∨ (cycleGraph q).Adj x y from
+        positive_graphNoise_iff _ _ _ _ _ _ _ _ _]
+      simp [cycleClosed]
+    apply le_csInf (outputRefinement_nonempty W)
+    rintro _ ⟨R,rfl⟩
+    let V := R.refined
+    let M := R.route.mass
+    let J := V.joint (ProbDist.uniform : ProbDist (ZMod q))
+    have hJ (x : ZMod q) (A : Finset (ZMod q)) : J.pmf (x,A) = V.trans x A / N := by
+      simp [J,DMC.joint,ProbDist.uniform,ZMod.card,N,div_eq_mul_inv,mul_comm]
+    let active (A : Finset (ZMod q)) := ∃ x y, 0 < M x A y
+    let center (A : Finset (ZMod q)) : ZMod q :=
+      if h : active A then h.choose_spec.choose else 0
+    have hsub (A : Finset (ZMod q)) (hA : active A) : A ⊆ cycleClosed (center A) := by
+      intro x hx
+      unfold center
+      rw [dif_pos hA]
+      exact (hposT _ _).mp (R.subset _ _ _ hA.choose_spec.choose_spec x hx)
+    let w (A : Finset (ZMod q)) (x : ZMod q) : ℝ := if x ∈ A then
+      (if A.card = 3 then W.trans x (center A) else 1/2) else 0
+    have hwnd (x y : ZMod q) : W.trans x y ≤ 1/2 := by
+      dsimp only [W, graphNoise]
+      split_ifs <;> linarith
+    have hw (A : Finset (ZMod q)) (hA : active A) : (∑ x, w A x) ≤ 1 := by
+      have hcard := Finset.card_mono (hsub A hA)
+      rw [cycleClosed_card hq] at hcard
+      unfold w
+      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
+      by_cases h : A.card = 3
+      · have hsum : (∑ x, W.trans x (center A)) = 1 := by
+          have hsymm (x : ZMod q) : W.trans x (center A) = W.trans (center A) x := by
+            dsimp only [W, graphNoise]
+            rw [eq_comm (a := x), (cycleGraph q).adj_comm x (center A)]
+          simp_rw [hsymm]
+          exact W.sum_one _
+        simp only [if_pos h]
+        rw [← hsum]
+        exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+          (fun x _ _ => W.nonneg _ _)
+      · simp only [if_neg h, Finset.sum_const, nsmul_eq_mul]
+        have hle : (A.card : ℝ) ≤ 2 := by exact_mod_cast (show A.card ≤ 2 by omega)
+        linarith
+    have hroute (x : ZMod q) (A : Finset (ZMod q)) (y : ZMod q) (hm : 0 < M x A y) :
+        0 < W.trans x y ∧ W.trans x y ≤ w A x := by
+      have ht : M x A y ≤ W.trans x y := by
+        rw [← R.route.right]
+        exact Finset.single_le_sum (fun a _ => R.route.nonneg x a y) (Finset.mem_univ A)
+      have hv : M x A y ≤ V.trans x A := by
+        rw [← R.route.left]
+        exact Finset.single_le_sum (fun z _ => R.route.nonneg x A z) (Finset.mem_univ y)
+      refine ⟨hm.trans_le ht, ?_⟩
+      change W.trans x y ≤ if x ∈ A then (if A.card = 3 then W.trans x (center A) else 1/2)
+        else 0
+      rw [if_pos (R.label x A (hm.trans_le hv))]
+      by_cases hc : A.card = 3
+      · have hsub' : A ⊆ cycleClosed y := fun z hz => (hposT _ _).mp (R.subset _ _ _ hm z hz)
+        have hfull t (ht' : A ⊆ cycleClosed t) : A = cycleClosed t :=
+          Finset.eq_of_subset_of_card_le ht' (by rw [cycleClosed_card hq, hc])
+        have he := cycleClosed_injective hq
+          ((hfull y hsub').symm.trans (hfull _ (hsub A ⟨x,y,hm⟩)))
+        rw [if_pos hc, he]
+      · rw [if_neg hc]
+        exact hwnd _ _
+    have hfind (x : ZMod q) (A : Finset (ZMod q)) (hp : 0 < J.pmf (x,A)) :
+        ∃ y, 0 < M x A y := by
+      rw [hJ, ← R.route.left] at hp
+      by_contra! hn
+      exact ((div_pos_iff_of_pos_right hN).mp hp).not_ge
+        (Finset.sum_nonpos fun y _ => hn y)
+    have hCE : condEntropy J ≤ ∑ A, ∑ x, J.pmf (x,A) * (-log2 (w A x)) := by
+      rw [InfoTheory.Solutions.CommonInformationExactVsWyner.condEntropy_eq_sum_condDist]
+      apply Finset.sum_le_sum
+      intro A _
+      by_cases hA : 0 < J.snd.pmf A
+      · rw [dif_pos hA]
+        let P := InfoTheory.Solutions.CommonInformationExactVsWyner.condDist J A hA
+        have hJA : ∃ x, 0 < J.pmf (x,A) := by
+          change 0 < ∑ x, J.pmf (x,A) at hA
+          by_contra! hn
+          exact hA.not_ge (Finset.sum_nonpos fun x _ => hn x)
+        obtain ⟨x,hx⟩ := hJA
+        obtain ⟨y,hy⟩ := hfind x A hx
+        have h := mul_le_mul_of_nonneg_left
+          (entropy_le_crossWeight P (w A)
+            (fun t => by unfold w; split_ifs <;> first | exact W.nonneg _ _ | norm_num)
+            (hw A ⟨x,y,hy⟩) (fun t ht => by
+              obtain ⟨z,hz⟩ := hfind t A ((div_pos_iff_of_pos_right hA).mp ht)
+              exact (hroute t A z hz).1.trans_le (hroute t A z hz).2)) hA.le
+        refine h.trans (le_of_eq ?_)
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro t _
+        change J.snd.pmf A * (J.pmf (t,A) / J.snd.pmf A * _) = _
+        field_simp [hA.ne']
+      · rw [dif_neg hA]
+        have hz (x : ZMod q) : J.pmf (x,A) = 0 := by
+          refine le_antisymm ?_ (J.nonneg _)
+          exact (Finset.single_le_sum (fun t _ => J.nonneg (t,A)) (Finset.mem_univ x)).trans
+            (le_of_not_gt hA)
+        simp [hz]
+    have hweighted : (∑ A, ∑ x, J.pmf (x,A) * (-log2 (w A x))) ≤
+        ∑ x, ∑ y, negPLogP (W.trans x y) / N := by
+      have hJM (x : ZMod q) (A : Finset (ZMod q)) :
+          J.pmf (x,A) = (∑ y, M x A y) / N := by
+        rw [hJ]
+        exact congrArg (· / N) (R.route.left x A).symm
+      simp_rw [hJM, Finset.sum_div, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_le_sum fun x _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_le_sum fun y _ => ?_
+      have he : negPLogP (W.trans x y) = W.trans x y * (-log2 (W.trans x y)) := by
+        unfold negPLogP
+        by_cases ht : W.trans x y ≤ 0
+        · rw [if_pos ht, le_antisymm ht (W.nonneg _ _), zero_mul]
+        · rw [if_neg ht]
+          ring
+      rw [he, ← div_mul_eq_mul_div, ← R.route.right, Finset.sum_div, Finset.sum_mul]
+      apply Finset.sum_le_sum
+      intro A _
+      by_cases hm : 0 < M x A y
+      · have hcomp := hroute x A y hm
+        have hlog : log2 (W.trans x y) ≤ log2 (w A x) :=
+          div_le_div_of_nonneg_right (Real.log_le_log hcomp.1 hcomp.2)
+            (Real.log_nonneg (by norm_num))
+        rw [← R.route.right x y] at hlog
+        exact mul_le_mul_of_nonneg_left (neg_le_neg hlog) (div_nonneg hm.le hN.le)
+      · have hz := le_antisymm (le_of_not_gt hm) (R.route.nonneg x A y)
+        change M x A y / N * _ ≤ M x A y / N * _
+        simp [hz]
+    have hE : condEntropy J ≤ binaryEntropy ε + ε := by
+      refine hCE.trans (hweighted.trans (le_of_eq ?_))
+      simp_rw [← Finset.sum_div, hrow]
+      simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
+      change (N * (binaryEntropy ε + ε)) / N = _
+      exact mul_div_cancel_left₀ _ hN.ne'
+    have hMI : V.mutualInfo ProbDist.uniform = log2 N - condEntropy J := by
+      change mutualInfo J = _
+      have hH := Known.shannonEntropy_joint_fst V (ProbDist.uniform : ProbDist (ZMod q))
+      rw [Known.shannonEntropy_uniform,ZMod.card] at hH
+      unfold mutualInfo condEntropy
+      change shannonEntropy J.fst + _ - _ = _
+      rw [hH]
+      change log2 N + _ - _ = _
+      ring
+    refine le_trans ?_ (Known.mutualInfo_le_capacity V ProbDist.uniform)
+    rw [hMI]
+    linarith
+  change U W = _ ∧ W.capacity = _
+  have hchain := U_le_capacity W
+  exact ⟨le_antisymm (hchain.trans hupper) hlower, le_antisymm hupper (hlower.trans hchain)⟩
+
 /-- The two-branch expression for odd cycles with the explicit cosine formula
 for the frozen Lovász theta number substituted. -/
 theorem oddCycleGraphNoise_thetaCirc (m : ℕ) (hm : 2 ≤ m) [NeZero (2*m+1)]
@@ -503,5 +696,132 @@ theorem oddCycleGraphNoise_thetaCirc_lt_U (m : ℕ) (hm : 2 ≤ m) [NeZero (2*m+
   change (1-ε)*log2 T + ε*log2 ((N-T)/2) < log2 (N/2)-ε
   nlinarith [mul_nonneg (show 0 ≤ 1-2*ε by linarith) (sub_nonneg.mpr hl₀.le),
     mul_pos hε (sub_pos.mpr hl₁)]
+
+private theorem cycle_linear_lt_entropy {N T ε : ℝ}
+    (hN : 0 < N) (hT : 0 < T) (hTN : T < N) (hε : 0 < ε)
+    (hsmall : ε < 1-T/N) :
+    (1-ε)*log2 T + ε*log2 ((N-T)/2) < log2 N - binaryEntropy ε - ε := by
+  have hq : 0 < 1-T/N := sub_pos.mpr ((div_lt_one hN).mpr hTN)
+  have hq' : 0 < T/N := div_pos hT hN
+  have hε' : 0 < 1-ε := by linarith
+  let P : ProbDist Bool := ⟨fun x => if x then ε else 1-ε,
+    fun x => by cases x; exact hε'.le; exact hε.le, by simp⟩
+  let Q : ProbDist Bool := ⟨fun x => if x then 1-T/N else T/N,
+    fun x => by cases x; exact hq'.le; exact hq.le, by simp⟩
+  have hac : AbsCont P Q := by
+    intro x hx
+    cases x
+    · exact (hq'.ne' hx).elim
+    · exact (hq.ne' hx).elim
+  have hpos : 0 < klDivergence P Q := by
+    by_contra! h
+    have he := (Bridge.klDivergence_eq_zero_iff P Q hac).mp
+      (le_antisymm h (Bridge.klDivergence_nonneg P Q hac))
+    exact hsmall.ne (congrArg (fun D : ProbDist Bool => D.pmf true) he)
+  have hdiff : klDivergence P Q =
+      (log2 N - binaryEntropy ε - ε) - ((1-ε)*log2 T + ε*log2 ((N-T)/2)) := by
+    unfold klDivergence
+    simp only [P,Q,Fintype.sum_bool,ite_true,Bool.false_eq_true,ite_false,
+      if_neg hε.not_ge,if_neg hε'.not_ge, binaryEntropy,negPLogP,log2]
+    rw [show 1-T/N = (N-T)/N by field_simp [hN.ne'],
+      Real.log_div hε.ne' (div_pos (sub_pos.mpr hTN) hN).ne',
+      Real.log_div hε'.ne' hq'.ne', Real.log_div (sub_pos.mpr hTN).ne' hN.ne',
+      Real.log_div hT.ne' hN.ne',
+      Real.log_div (sub_pos.mpr hTN).ne' (by norm_num : (2 : ℝ) ≠ 0)]
+    field_simp [(Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+    ring
+  rw [hdiff] at hpos
+  exact sub_pos.mp hpos
+
+/-- The theta bound strictly improves on the output-set refinement bound
+throughout the low branch, including noise levels above one half. -/
+theorem oddCycleGraphNoise_thetaCirc_lt_U_full (m : ℕ) (hm : 2 ≤ m) [NeZero (2*m+1)]
+    {ε : ℝ} (hε : 0 < ε) (hsmall : ε < 1 -
+      lovaszTheta (cycleGraph (2*m+1)) / (Fintype.card (ZMod (2*m+1)) : ℝ)) :
+    let W := graphNoise (cycleGraph (2*m+1)) 2 (cycleGraph_regular (by omega)) (by decide)
+      ε hε (by
+        have hN : (0 : ℝ) < Fintype.card (ZMod (2*m+1)) := by positivity
+        obtain ⟨t,ht,_,he,_⟩ := lovaszTheta_constant (cycleGraph (2*m+1))
+        have hp : 0 < lovaszTheta (cycleGraph (2*m+1)) := by rw [he]; exact inv_pos.mpr ht
+        linarith [div_pos hp hN])
+    thetaCirc W < U W := by
+  have hn : 5 ≤ 2*m+1 := by omega
+  let N : ℝ := (2*m+1 : ℕ)
+  let T := lovaszTheta (cycleGraph (2*m+1))
+  have hN : 0 < N := Nat.cast_pos.mpr (by omega)
+  have hT : 0 < T := by
+    obtain ⟨t,ht,_,he,_⟩ := lovaszTheta_constant (cycleGraph (2*m+1))
+    change 0 < lovaszTheta _
+    rw [he]
+    exact inv_pos.mpr ht
+  have hTN : T < N := by
+    linarith [HaemersQuantumFunctionalBarrier.lovaszTheta_oddCycle_lt_half m hm]
+  have hs : ε < 1-T/N := by simpa [ZMod.card, T, N] using hsmall
+  have hε₁ : ε < 1 := by linarith [div_pos hT hN]
+  by_cases hhalf : ε ≤ 1/2
+  · exact oddCycleGraphNoise_thetaCirc_lt_U m hm hε hhalf
+  · have hh : 1/2 ≤ ε := (lt_of_not_ge hhalf).le
+    dsimp only
+    rw [(cycleGraphNoise_U_high hn hh hε₁).1,
+      cycleGraphNoise_thetaCirc hn hε hε₁, if_pos hs.le]
+    exact cycle_linear_lt_entropy hN hT hTN hε hs
+
+private def pentagonEdge (p : ZMod 5 × Fin 2) : ZMod 5 := p.1 - p.2.val
+
+private theorem pentagonEdge_diagonal :
+    ∀ v : ZMod 5, ∀ i j : Fin 2, pentagonEdge (v,i) = pentagonEdge (v,j) ↔ i = j := by
+  decide
+
+private theorem pentagonEdge_separated :
+    ∀ v w : ZMod 5, v ≠ w → ¬ (cycleGraph 5).Adj v w →
+      ∀ i j : Fin 2, pentagonEdge (v,i) ≠ pentagonEdge (w,j) := by
+  change ∀ v w : ZMod 5, v ≠ w → ¬ (v ≠ w ∧ (v-w = 1 ∨ w-v = 1)) →
+    ∀ i j : Fin 2, pentagonEdge (v,i) ≠ pentagonEdge (w,j)
+  decide
+
+/-- The two incident edges at each vertex give a rank-five, block-size-two
+representation of the pentagon. The odd-cycle fractional lower bound is sharp. -/
+theorem pentagon_fractionalMinrank (F : Type*) [Field F] :
+    HaemersQuantumFunctionalBarrier.fractionalMinrank F (cycleGraph 5) = 5/2 := by
+  classical
+  refine le_antisymm ?_ (by
+    simpa using (HaemersQuantumFunctionalBarrier.fractionalMinrank_oddCycle_ge (F := F) 2 (by decide)))
+  let L : Matrix (ZMod 5 × Fin 2) (ZMod 5) F :=
+    Matrix.of fun a k => if k = pentagonEdge a then 1 else 0
+  have hentry (a b : ZMod 5 × Fin 2) :
+      (L * L.transpose) a b = if pentagonEdge a = pentagonEdge b then 1 else 0 := by
+    rw [Matrix.mul_apply]
+    simp only [L, Matrix.of_apply, Matrix.transpose_apply, ite_mul, one_mul, zero_mul]
+    simp
+  have hfit : HaemersQuantumFunctionalBarrier.FractionalFits (cycleGraph 5) (L * L.transpose) := by
+    constructor
+    · intro v
+      ext i j
+      change (L * L.transpose) (v,i) (v,j) = _
+      rw [hentry]
+      simp [pentagonEdge_diagonal, Matrix.one_apply]
+    · intro v w hne hn
+      ext i j
+      change (L * L.transpose) (v,i) (w,j) = _
+      rw [hentry]
+      simp [pentagonEdge_separated v w hne hn i j]
+  have hrank : (L * L.transpose).rank ≤ 5 :=
+    (Matrix.rank_mul_le_left _ _).trans (by simpa only [ZMod.card] using L.rank_le_card_width)
+  exact (HaemersQuantumFunctionalBarrier.fractionalMinrank_le (by decide : 0 < 2) hfit).trans
+    (div_le_div_of_nonneg_right (by exact_mod_cast hrank) (by positivity))
+
+/-- The exact refinement and both printed comparisons on the rational pentagon. -/
+theorem noisyPentagon_refinement_and_fractional (F : Type*) [Field F] :
+    U noisyPentagon = log2 (5/2) - 1/100 ∧ (1.311928 : ℝ) < U noisyPentagon ∧
+    (1.321928 : ℝ) < log2 (HaemersQuantumFunctionalBarrier.fractionalMinrank F (cycleGraph 5)) ∧
+    thetaCirc noisyPentagon < U noisyPentagon ∧
+    thetaCirc noisyPentagon < log2 (HaemersQuantumFunctionalBarrier.fractionalMinrank F (cycleGraph 5)) := by
+  have hU := cycleGraphNoise_U (q := 5) (by decide) (ε := 1/100) (by norm_num) (by norm_num)
+  have hU' : U noisyPentagon = log2 (5/2) - 1/100 := by
+    simpa only [noisyPentagon, Nat.cast_ofNat] using hU
+  rw [hU', pentagon_fractionalMinrank F]
+  exact ⟨rfl, by linarith [pentagon_log_five_halves_gt], pentagon_log_five_halves_gt,
+    by linarith [noisyPentagon_thetaCirc_lt, pentagon_log_five_halves_gt],
+    by linarith [noisyPentagon_thetaCirc_lt, pentagon_log_five_halves_gt]⟩
 
 end InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverse

@@ -1,3 +1,5 @@
+import InfoTheory.Bridge.MrsGerber
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ScalarRank
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.RankFlags
 
 /-! A cyclic typewriter on which the rank-flag bound is strictly smaller. -/
@@ -169,6 +171,58 @@ private theorem typewriterMatrix_rank (F : Type*) [Field F] (hq : 3 ≤ q) :
       A.mulVecLin.finrank_range_add_finrank_ker
   change A.rank ≤ q-1
   omega
+
+/-- The ordinary fitting matrix yields the logarithmic scalar-rank converse. -/
+theorem cyclicTypewriter_scalarRank_converse (hq : 3 ≤ q) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+    Problems.ZeroUndetectedErrorCapacity.zeroUndetectedErrorCapacity
+      (cyclicTypewriter hq ε hε hε₁) ≤ log2 ((q : ℝ) - 1) := by
+  have hfit : ScalarFits (cyclicTypewriter hq ε hε hε₁) (typewriterMatrix (q := q) ℝ) := by
+    intro x y
+    rw [typewriter_support hq hε hε₁]
+    by_cases hxy : y = x <;> by_cases hshift : y = x+1 <;>
+      simp [typewriterMatrix, hxy, hshift, typewriter_one_ne_zero hq]
+  rw [← Nat.cast_one (R := ℝ), ← Nat.cast_sub (by omega : 1 ≤ q)]
+  exact zeroUndetectedErrorCapacity_le_log_scalarRank _ hfit (by omega) (typewriterMatrix_rank ℝ hq)
+
+/-- The manuscript's entropy threshold gives strict separation from scalar rank. -/
+theorem cyclicTypewriter_scalarRank_lt_theta (hq : 3 ≤ q) {ε : ℝ}
+    (hε : 0 < ε) (hε₁ : ε < 1) (hh : binaryEntropy ε < log2 ((q : ℝ) / ((q : ℝ) - 1))) :
+    log2 ((q : ℝ) - 1) < thetaCirc (cyclicTypewriter hq ε hε hε₁) := by
+  have hq' : (3 : ℝ) ≤ q := by exact_mod_cast hq
+  have hqpos : (0 : ℝ) < q := by linarith
+  have hsub : (0 : ℝ) < (q : ℝ) - 1 := by linarith
+  rw [(cyclicTypewriter_thetaCirc hq hε hε₁).1]
+  rw [show log2 ((q : ℝ) / ((q : ℝ) - 1)) = log2 (q : ℝ) - log2 ((q : ℝ) - 1) by
+    unfold log2
+    rw [Real.log_div hqpos.ne' hsub.ne', sub_div]] at hh
+  linarith
+
+omit [NeZero q] in
+private theorem typewriter_entropy_tenth : binaryEntropy (1/10) < log2 (3/2) := by
+  have h := Real.log_lt_log
+    (show 0 < (10 : ℝ)^10 / 9^9 by positivity)
+    (show (10 : ℝ)^10 / 9^9 < (3/2)^10 by norm_num)
+  rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow,
+    Real.log_pow] at h
+  have h₂ := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  simp only [binaryEntropy, negPLogP, log2, show (1 : ℝ) - 1/10 = 9/10 by norm_num,
+    if_neg (by norm_num : ¬ (1 / 10 : ℝ) ≤ 0), if_neg (by norm_num : ¬ (9 / 10 : ℝ) ≤ 0)]
+  rw [Real.log_div (by norm_num) (by norm_num), Real.log_div (by norm_num) (by norm_num),
+    Real.log_one]
+  field_simp [h₂.ne']
+  linarith
+
+/-- On three inputs, all positive shift probabilities through one tenth satisfy
+the strict scalar-rank separation. -/
+theorem cyclicTypewriter_three_scalarRank_lt_theta {ε : ℝ} (hε : 0 < ε) (hε₁₀ : ε ≤ 1/10) :
+    log2 2 < thetaCirc (cyclicTypewriter (q := 3) (by decide) ε hε (by linarith)) := by
+  have hh := Bridge.binaryEntropy_strictMonoOn.monotoneOn
+    (show ε ∈ Set.Icc (0 : ℝ) (1/2) from ⟨hε.le, by linarith⟩)
+    (show (1/10 : ℝ) ∈ Set.Icc (0 : ℝ) (1/2) from ⟨by norm_num, by norm_num⟩) hε₁₀
+  have h := cyclicTypewriter_scalarRank_lt_theta (q := 3) (by decide) hε (by linarith)
+    (by norm_num; exact hh.trans_lt typewriter_entropy_tenth)
+  norm_num at h ⊢
+  exact h
 
 /-- A full-support flag and output flags give a rank cost below the typewriter
 theta bound at low shift probability. -/
