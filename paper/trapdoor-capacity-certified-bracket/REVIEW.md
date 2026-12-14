@@ -1,18 +1,22 @@
 ---
 paper: trapdoor-capacity-certified-bracket
-editorial_status: major-update
+editorial_status: archive-or-delete
 paper_type: note
 human_contributors: []
 target_venue: "Note Preprint"
 category: channel-capacity
-review_rounds: 1
+review_rounds: 2
 last_reviewed: 2026-12-13
-verdict_summary: "Note track, held at major-update after drafting Pass 1: certified bracket 0.5748757951 <= C_trapdoor <= 0.5749650010 (both certificates re-run by the drafter and earlier re-derived by an independent referee); method is the known dual bound with a new finite-state relaxation, so novelty and significance are Note-level; blockers are the Lean gate for Lemmas 1-3 and a fresh-context Pass-2 referee."
-next_steps: "(1) Fresh-context adversarial referee pass on main.tex (Pass 2). (2) Formalize Lemma 1 (belief identity), Lemma 2 (window dual bound) and Lemma 3 (Birch-type bound) under lean/InfoTheory/PaperProofs/, or obtain an explicit editorial ruling. (3) Optional: read Kobayashi-Morita-Hoshi 2003 and Ahlswede-Kaspi 1987 if a legitimate copy appears. (4) Coordinator: register slug in build.py, stamp_paper_dates --check, check_papers --compile, rebuild site."
+verdict_summary: "Pass 2 (fresh-context adversarial referee): the mathematics is correct (Lemmas 1-3 and Remark 1(iv) re-derived, both certificates re-run and their code audited) and the bracket 0.5748757951 <= C_trapdoor <= 0.5749650010 stands; but the concurrent Zenodo release (22 Nov 2026) already contains both methodological ingredients (an equivalent finite-state reduction of the dual program and the joint-state Birch bound) together with a better floor, so relative to all public work the note contributes only an independent, exactly checked ceiling 3.3e-6 lower. Referee scores C4 N2 S2 E4; referee recommends archive-or-delete (or folding into a broader certified-FSC note); held at major-update pending coordinator decision and the Lean gate."
+next_steps: "Archived by coordinator decision (2026-12-13) on the Pass-2 recommendation: Novelty 2 and Significance 2 under Sec. 2 after the concurrent-release overlap. No further drafting. Reopen only if a new ingredient appears, e.g. a floor above 0.5749320 with a certificate, a proof that the window bound converges to C, or a structural theorem on the optimal input; or fold the method into a broader note on certified bounds for unifilar finite-state channels."
 tags: [trapdoor-channel, chemical-channel, finite-state-channels, channel-capacity, dual-capacity-bound, markov-test-distributions, birch-bounds, certified-computation]
 ---
 
 # Peer Review & Editorial Ledger: `trapdoor-capacity-certified-bracket`
+
+## Coordinator Decision (2026-12-13)
+
+**Archived (`archive-or-delete`).** The coordinator accepts the Pass-2 recommendation. The mathematics and both certificates are correct. But the concurrent public release of 22 Nov 2026 already contains both methods (the window-state dual reduction and the state-conditioned Birch bound) and a higher floor (0.5749320). Only a 3.3e-6 improvement of the ceiling remains, which is incremental under Sec. 1.5(2) (Novelty 2, Significance 2). The manuscript is kept as a record, with all Pass-2 corrections applied.
 
 ## Editorial Verdict
 
@@ -49,7 +53,7 @@ tags: [trapdoor-channel, chemical-channel, finite-state-channels, channel-capaci
 | Table II (other certified window rows: $k=2$ HSPKS law; RVI potential; $D=10^{12}$) | `code/referee_verify_upper.py` with `--own-h` / `--D 1000000000000 --slack 2`; $k=2$ via the command in `code/README.md` | `NUMERIC` |
 | Table III (orders 3–7 lower bounds) | `code/referee_certify_lower.py inputs.json m N` | `NUMERIC` |
 | Prior-art values in Table I (log φ, ½log2(5/2), log2(3/2), 0.5765, 0.5, 0.572, 0.57246, unrefereed bracket) | cited | `CITED` |
-| Remark 1 (convexity; constant-word floor; relation to HSPKS; monotonicity) | Remark only. Item (ii) is a one-line consequence of the proof of Lemma 2. Item (iii) is numerically checked ($k=2$ row of Table II). Item (iv) is explicitly "not formalized, not relied on". | — |
+| Remark 1 (convexity; constant-word floor; relation to HSPKS; monotonicity) | Remark only. Item (ii) is a one-line consequence of the proof of Lemma 2. Item (iii) is numerically checked ($k=2$ row of Table II). Item (iv) is explicitly "not formalized, not relied on" (calculation re-derived by the Pass-2 referee). | — |
 | Remark 2 (decay in $k$; values for $k=13,14,15$) | Remark only. The values come from the original search-and-certify runs; those certificates were not archived and were **not** re-run. The text says they are reported for orientation only. | — |
 
 ### Reproduction commands and runtimes (run by the drafting agent on 2026-12-13; Apple M4, 10 cores, Python 3.14.3, NumPy 2.4.4)
@@ -143,12 +147,89 @@ No refereed or arXiv bound inside $[0.572, 0.5765]$ was found other than the unr
 - **Compile.** `tectonic -X compile main.tex` gives 0 errors, 0 overfull hboxes, 0 undefined refs/cites, and no bookmark warnings. `\emergencystretch=1.5em` was added to clear three paragraph-level overfull lines. The PDF has 16 pages.
 - **`python3 scripts/check_papers.py --compile trapdoor-capacity-certified-bracket --strict-bib`.** See the final report entry below.
 
+### Round 2 (2026-12-13) — Pass 2: Fresh-Context Adversarial Referee
+
+Independent referee, fresh context. I did not write the draft. I re-derived every proof, audited the verifier code line by line, re-ran every certificate, re-checked the primary sources, and edited `main.tex`, `references.bib` and `README.md`.
+
+**Per-result verdicts.**
+
+| Result | Verdict | Notes |
+|---|---|---|
+| Model and capacity definition | CORRECT, now tied to the source | The dynamics match HSPKS Sec. V-A ($s_t=x_t\oplus y_t\oplus s_{t-1}$; output $=s_{t-1}$ or $x_t$ w.p. 1/2). The draft defined $C=\lim C_n(s_0)$ without saying why this is the capacity. **Fix:** added that the channel is indecomposable ($\lvert\beta_t(s_0{=}1)-\beta_t(s_0{=}0)\rvert=2^{-t}$), citing Gallager Sec. 4.6 and HSPKS Def. 1, so $C=\lim_n C_n(s_0)$ for either $s_0$ by HSPKS Thm. 1 (checked in the published version). New bib entry `Gallager1968`. |
+| Lemma 1 (belief identity) | CORRECT | Re-derived. The coin is independent of $S_{t-1}$. Given $(x^n,y^{t-1},s_0)$ the state is determined (unifilar), and $H(Y_t\mid\cdot)=\mathbf 1[s_{t-1}\ne x_t]$. |
+| Lemma 2 (window dual bound) | CORRECT | Re-derived. Gibbs holds against a sub-probability; the index range $u\le n-k+1$ keeps every window inside $[1,n]$; $(Th)$ uses $x_{u+1}^{u+k-1}$; the telescoping sign is right; $\Psi(0,0^k)=\ell(0^k)\ge0$ gives $\rho\ge0$; the result holds for every $s_0$ and every input law. |
+| Remark 1(i)–(iii) | CORRECT | (i) For fixed $\ell$, the min over $h$ equals the max over stationary state–action frequencies by finite-LP strong duality. (iii) HSPKS App. D uses $R(0\mid0)=R(1\mid1)=2/3$ (checked in the published PDF). |
+| Remark 1(iv) (monotonicity) | CORRECT (my own calculation) | With $\beta=(b+x_1)/2$: $g_{\ell'}=\beta g(1,x_2^k)+(1-\beta)g(0,x_2^k)$, $(Th')=\E h(S_2,x_3^k)-\Pr(S_1\ne x_2)$, and the $\mathbf 1[b\ne x_1]$ terms cancel. So bracket$'$ $=\E_{S_1}\Psi(S_1,x_2^k)$. Kraft is inherited. The remark stays a remark, not formalized. |
+| Theorem 1 | CORRECT, NUMERIC | Audited `referee_verify_upper.py`. $\ln2$ lower bound from the artanh series; Taylor lower sum gives $U\ge2^{-L/D}$; the Kraft pairs $(2i,2i+1)$ differ in $y_k$, consistent with the bit reversal used in the recursion; recursion branches correct; bracket orientation correct; ceiling rounding. Also audited `certify_dual.py` (decimal Kraft check with a $10^{-40}$ margin; int64 guards adequate: $\max L\cdot2^{16}\cdot4\approx1.6\times10^{16}<2^{62}$). |
+| Lemma 3 (Birch-type) | CORRECT | Re-derived. $I\le I(S_0;Y^n)+I(X^n;Y^n\mid S_0)\le1+nC_n(s_0)$ uses $C_n(0)=C_n(1)$. $H(Y^n\mid X^n)\le1+n\mu$ by Lemma 1 conditionally on $S_0$. The Markov step holds because, given $Z_0$, $Y_{-j}^0$ is a function of $Z_{-j-1}^{-1}$ only. |
+| Theorem 2 | CORRECT, NUMERIC | Audited `referee_certify_lower.py`. Transition model; exact Gauss–Jordan with normalization row (nonsingular implies a unique stationary law); downward `nextafter` after each RN op, valid also at binade edges and under underflow; table enclosure $\ln m_i=-2\operatorname{artanh}((2^{13}-j)/(2^{13}+j))$; the two Taylor bounds on $\ln(1+d)$; outward division by $\ln2$; clipping at 0; complement-symmetry reuse. |
+
+**Defects found and fixed.**
+1. **Rounding (lower bound printed up).** Table III, order 4: $H$ was printed as `0.93789059715`, but the exact certified value is $0.937890597149\ldots$ (wrapper below). **Fixed** to `0.93789059714`. All other $H$, $\mu$ and $C$ entries were checked against exact floors and are correct.
+2. **Rounding (upper bound printed down).** Sec. V's combined bracket printed "$\le0.5749650$", below the certified $0.574965001$. **Fixed** to $0.574965001$. Remark 2 likewise printed the $k=16$ value as $0.5749650$; **fixed** to $0.574965001$.
+3. **Rounding (Kraft margin).** App. A said "at most $1-5.5476\times10^{-9}$". The exact margin is $5.547568\times10^{-9}<5.5476\times10^{-9}$, so the statement was false in the last digit. **Fixed** to $1-5.547\times10^{-9}$.
+4. **Overstated test.** App. B said the brute-force comparison used "exact rational arithmetic". The probabilities are exact, but the entropies are evaluated in double precision with `math.log2`, and the gap range is $7.9\times10^{-13}$ to $1.26\times10^{-12}$. **Fixed** wording and range.
+5. **Prior-art framing (HSPK 2024).** The draft said the $0.5765$ values are "not presented as certified bounds" and called $[0.572,\log_2\frac32]$ "the published state of the art". However, HSPK's introduction (arXiv v2 and published PDF) explicitly claims "a new upper bound on its feedforward capacity, which is approximately equal to 0.5765". It comes from numerically evaluating the convex bound of their Thm. 11; the discussion of (17) calls the values "simulations". **Fixed.** The text now states both, qualifies "best published bounds other than uncertified numerical evaluations", gives the narrowing factor against $0.5765$ (about 50, beside 145), and notes that the ceiling is $1.5\times10^{-3}$ below $0.5765$. The abstract is qualified accordingly.
+6. **Material omission: concurrent-release method overlap (most serious).** The draft described the Moki–Julio release only by its numbers and input size. I read its `PAPER.md`, `proofs/PROOF-COLLAPSE.md` and `proofs/PROOF-LB1.md` (GitHub v1.0, Zenodo 22 Nov 2026).
+   - Its ceiling uses "the shortcut": with an order-$k$ output model, the expected reward depends only on the ball $k+1$ steps back and the last $k+1$ inputs, giving a DP on $2^{k+1}$ states (its Lemma C1). This is in substance our window state and Lemma 2.
+   - Its floor uses $C\ge H(Y_N\mid Y^{N-1},H_0)-\Pr(X\ne S)$ with $H_0=$ (hidden input state, ball), plus the $\le1$-bit unknown-start argument. This is Lemma 3, essentially verbatim.
+   - The release predates this draft by three weeks and has a DOI.
+   - **Fixed:** Sec. I now says both ingredients appear in that earlier release; contribution item 2 notes the equivalent reduction; the "barrier" paragraph is restricted to the refereed literature; Sec. V states exactly what this note adds relative to it; the abstract and README summary say "closely related reductions/ideas". I did not claim independent derivation in the paper, only that our proofs and certificates do not rely on it.
+   - Cross-check: the release's order-13 model (window 14) value $0.574977689$ agrees with our Remark 2 window-14 value $0.5749777$. It is now cited in Remark 2 as an outside data point.
+7. **Remark 2 provenance.** The text now says the $k\le15$ certificates were not archived and the values are rounded to seven digits.
+
+**Re-run outputs (this referee, 2026-12-13, same machine class).**
+- `referee_verify_upper.py cert_k16.npz` → `574965001/1000000000 <= 5749650010e-10`, argmax $(0,0^{16})$.
+- `--own-h` → `<= 5749650011e-10` (RVI 156 iterations).
+- `--D 1000000000000 --slack 2` → `<= 5749649927e-10`.
+- `certify_dual.py` → `574965001/1000000000`.
+- Upper brute force → `ok`.
+- k=2 HSPKS law with `--own-h` → `584962509/10^9`.
+- Lower bound, through a wrapper that imports `referee_certify_lower.py` and prints exact floors (`m,N`: $\mu$ floor12 / $H$ floor11 / $C$ floor10):
+  - 3,18: 0.365848717645 / 0.93855287922 / 0.5727041615
+  - 4,16: 0.363523728479 / **0.93789059714** / 0.5743668686
+  - 5,16: 0.362531713500 / 0.93726500740 / 0.5747332939
+  - 6,16: 0.362085745351 / 0.93686153173 / 0.5747757863
+  - 7,12: 0.361995690076 / 0.93662767832 / 0.5746319882
+  - 7,16: 0.361995690076 / 0.93685017467 / 0.5748544846
+  - **7,20: 0.361995690076 / 0.93687148524 / 0.5748757951 (321 s)**
+  - All runs report 148 atoms for $m=7$.
+- Lower brute force: certified $\le$ exact in all 4 states, gaps $7.9\times10^{-13}$–$1.26\times10^{-12}$.
+
+**Rounding audit result.** After fixes 1–3, every printed upper bound is $\ge$ the certified rational, and every printed lower bound ($C$, $H$) is $\le$ it, in the abstract, Sec. I, Table I, Table II, Theorem 1, Theorem 2, Table III, Remark 2, Sec. V and App. A. $\mu$ is printed truncated, which is informational only.
+
+**Primary sources checked by this referee.**
+- HSPKS 2021: **published** T-IT version (author-hosted PDF with Xplore stamp). Checked Def. 1, Thm. 1 (capacity of an indecomposable FSC $=\lim\max\frac1nI(X^n;Y^n\mid s_0)$ for any $s_0$), Thm. 3 (unifilar dual bound, DP state $z_{t-1}(q,s)$), Sec. V-A, eq. (18), Thm. 7, App. D ($R(0\mid0)=R(1\mid1)=2/3$).
+- HSPK 2024: arXiv:2303.18008v2. Checked the intro claim of "a new upper bound … approximately 0.5765", Thm. 8, eqs. (16)–(17) and "simulations", and the 0.572 attribution to [27] and [37].
+- Lutz arXiv:1401.4575v1: abstract.
+- PCVW arXiv cs/0610047v1: footnote 1 "chemical channel", value 0.6942.
+- Tsur et al. arXiv:2301.00621v1: Sec. 5.0.3 ($\approx0.57246$). It cites K. Kobayashi, "Capacity problem of trapdoor channel", LNCS 4123 (GTIT-C), pp. 1084–1087, 2006, DOI 10.1007/11889342_76, as the source of the lower bound. That chapter is closed access (OpenAlex) and was not read. Non-blocking, but a future pass should check that it contains no bound above 0.572.
+- Crossref metadata for all 8 DOIs matches `references.bib` (volumes, issues, pages, months).
+- Moki–Julio: Zenodo API record 24443962 (title, creators "Moki & Julio", 2026-11-22, v1.0, concept DOI 10.5281/zenodo.24443961) and GitHub `PAPER.md`, `PROOF-COLLAPSE.md`, `PROOF-LB1.md` (v1.0). Its certificates were not re-run.
+- Web search "trapdoor channel capacity without feedback bounds 2026" found nothing new beyond Chen–Sakai arXiv:2611.24700, already logged.
+
+**Referee 4-axis scores.**
+- **Correctness 4/5.** All proofs check out and both certificates reproduce exactly. It cannot be 5 under §1.6 while Lemmas 1–3 are `NONE`.
+- **Novelty 2/5.** Against refereed work it would be 3. But both methodological ingredients appear in a public, DOI'd release three weeks earlier. What remains new is the closed-form belief identity (elementary; the release also uses the closed-form mismatch entropy), the constant-word floor observation, the monotonicity remark, and a different certificate.
+- **Significance 2/5.** The public bracket was already $[0.5749319,0.5749683]$ (unrefereed). This note's floor is dominated by $5.6\times10^{-5}$, and its only strict improvement is $3.3\times10^{-6}$ on the ceiling. Independent exact-arithmetic confirmation of a sub-$0.575$ ceiling has some value, but as a contribution, not as a paper.
+- **Exposition 4/5.** Section I is clear, with a quantitative table, a roadmap, and mechanics in the appendices. It is now honest about the overlap.
+
+**Strongest Case for Rejection.** The paper's headline bracket is narrower than the refereed literature, but not new to the public record. Its ceiling method (finite window-state DP for the HSPKS dual bound) and its floor method (Birch bound conditioned on input state and ball) both appear in the Moki–Julio release of 22 Nov 2026. That release also certifies a higher floor (0.5749319 vs 0.5748757). Once this is disclosed, as it now is, the residual contribution is a $3.3\times10^{-6}$ ceiling improvement plus an exact-integer re-verification. Under §1.5(2), that is an incremental constant adjustment without new technique. Whether an unrefereed AI-assisted Zenodo release counts as prior art is debatable, but it is public, dated and archived. Priority aside, the note adds little that a reader of that release would not already have. Nothing in the note proves convergence of $\rho_k^*$, gives a structural result on optimal inputs, or delivers a floor beating the release, any of which would change this verdict.
+
+**Recommendation.** Novelty and Significance are both $\le2$, so the referee recommends **`archive-or-delete`**, or folding the ceiling certificate and Remark 1 into a broader note on certified dual bounds for unifilar FSCs with input-determined state beliefs. `editorial_status` is left at `major-update` for the coordinator to decide; the Lean gate (Lemmas 1–3) also remains open.
+
+**Build.**
+- `tectonic -X compile main.tex`: 0 errors, 0 overfull hboxes, 0 undefined refs/cites, no bookmark warnings, 16 pages. The only font-shape warnings are the standard newtxtext/TU ones.
+- `python3 scripts/check_papers.py --compile trapdoor-capacity-certified-bracket --strict-bib`: 0 errors, 0 warnings; `labels.json` refreshed.
+- `python3 scripts/stamp_paper_dates.py --check`: exit 0.
+- Abstract: 245 words.
+
 ## Known Limitations / Fatal Weaknesses
 
 - Lemmas 1–3 are not Lean-formalized (§1.6 gate); the paper is held at `major-update` for this reason.
 - Kobayashi–Morita–Hoshi 2003, Ahlswede–Kaspi 1987, and Blackwell 1961 were not accessed. Each is cited only for a fact restated in the verified HSPKS 2021 published version.
 - The k = 13–15 values in Remark 2 are not reproducible from archived data.
-- Our floor is dominated by an unrefereed concurrent claim (by 5.6e-5). The ceiling improvement over that claim is only 3.3e-6.
+- Our floor is dominated by an unrefereed concurrent claim (by 5.6e-5). The ceiling improvement over that claim is only 3.3e-6, and that release already uses an equivalent finite-state reduction and the same joint-state Birch bound (Pass 2 finding; disclosed in Sec. I and V).
 - There is no claim about the exact value, about convergence of $\rho_k^*$, or about the optimality of finite-order inputs.
 
 ## Concrete Next Steps
