@@ -1,7 +1,9 @@
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -814,7 +816,7 @@ theorem planarWitnessTaper_variation (σ : SignedMeasure ℂ) {ψ : ℂ → ℝ}
   simp only [SignedMeasure.totalVariation_eq_variation, planarWitnessTaper]
   rw [VectorMeasure.variation_withDensity hψ, VectorMeasure.variation_transpose_lsmul_flip]
   intro x y
-  simp [ContinuousLinearMap.lsmul_apply, nnnorm_mul, mul_comm]
+  simp [mul_comm]
 
 /-- A profile bounded by one only reduces the variation as a measure. -/
 theorem planarWitnessTaper_variation_le (σ : SignedMeasure ℂ) {ψ : ℂ → ℝ}
@@ -1849,6 +1851,780 @@ theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
   · intro u z hu
     simp only [hg, hG, ← mul_neg, planarWitnessSchwartzFourier_rotate S hSR u (-z) hu]
 
+/-- Lebesgue measure on the nonnegative entropy variable. -/
+noncomputable def smoothWitnessHalfLineVolume : Measure ℝ≥0 :=
+  ((volume : Measure ℝ).restrict (Ioi (0 : ℝ))).map Real.toNNReal
+
+private theorem radialWitness_lintegral_quadratic (f : ℝ → ℝ≥0∞) :
+    (∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal r * f (r^2/4)) =
+      2 * ∫⁻ y in Ioi (0 : ℝ), f y := by
+  let q (r : ℝ) := r^2/4
+  have hDer (r : ℝ) (hr : r ∈ Ioi (0 : ℝ)) :
+      HasDerivWithinAt q (r/2) (Ioi 0) r := by
+    have h := ((hasDerivAt_id r).pow 2).div_const 4
+    convert h.hasDerivWithinAt using 1 <;> norm_num [id] <;> ring
+  have hInj : InjOn q (Ioi 0) := by
+    intro x hx y hy h
+    have hx' : 0 < x := hx
+    have hy' : 0 < y := hy
+    change x^2/4 = y^2/4 at h
+    nlinarith
+  have hImage : q '' Ioi 0 = Ioi 0 := by
+    ext y
+    constructor
+    · rintro ⟨r, hr, rfl⟩
+      have hr' : 0 < r := hr
+      change 0 < r^2/4
+      positivity
+    · intro hy
+      have hy' : 0 < y := hy
+      refine ⟨2*Real.sqrt y, ?_, ?_⟩
+      · change 0 < 2*Real.sqrt y
+        positivity
+      · change (2*Real.sqrt y)^2/4 = y
+        nlinarith [Real.sq_sqrt hy'.le]
+  have h := lintegral_image_eq_lintegral_abs_deriv_mul measurableSet_Ioi hDer hInj f
+  rw [hImage] at h
+  rw [h, ← lintegral_const_mul' _ _ (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)]
+  apply setLIntegral_congr_fun measurableSet_Ioi
+  intro r hr
+  have hr' : 0 < r := hr
+  change ENNReal.ofReal r * f (r^2/4) = 2 * (ENNReal.ofReal |r/2| * f (r^2/4))
+  rw [← mul_assoc, abs_of_pos (by positivity : 0 < r/2),
+    ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  ring_nf
+
+/-- Polar Lebesgue measure projects to four pi times half-line Lebesgue measure
+under the paper's squared-radius coordinate. -/
+theorem radialWitnessProjection_map_volume :
+    (volume : Measure ℂ).map radialWitnessProjection =
+      ENNReal.ofReal (4*Real.pi) • smoothWitnessHalfLineVolume := by
+  have hF (f : ℝ≥0 → ℝ≥0∞) (hf : Measurable f) :
+      (∫⁻ z : ℂ, f (radialWitnessProjection z)) =
+        ENNReal.ofReal (4*Real.pi) * ∫⁻ y, f y ∂smoothWitnessHalfLineVolume := by
+    change (∫⁻ z : ℂ, (f ∘ radialWitnessProjection) z) = _
+    rw [← Complex.lintegral_comp_polarCoord_symm (f ∘ radialWitnessProjection)]
+    change (∫⁻ p in Complex.polarCoord.target, ENNReal.ofReal p.1 *
+      f (radialWitnessProjection (Complex.polarCoord.symm p))) = _
+    have hQ (p : ℝ × ℝ) : radialWitnessProjection (Complex.polarCoord.symm p) =
+        Real.toNNReal (p.1^2/4) := by
+      apply Subtype.ext
+      change ‖Complex.polarCoord.symm p‖^2/4 = (Real.toNNReal (p.1^2/4) : ℝ)
+      rw [Complex.norm_polarCoord_symm, sq_abs, Real.coe_toNNReal _ (by positivity)]
+    simp_rw [hQ]
+    rw [Complex.polarCoord_target, Measure.volume_eq_prod, ← Measure.prod_restrict]
+    rw [lintegral_prod _ (by fun_prop)]
+    simp only [lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioo]
+    rw [show Real.pi - -Real.pi = 2*Real.pi by ring]
+    calc
+      (∫⁻ r in Ioi (0 : ℝ), (ENNReal.ofReal r * f (Real.toNNReal (r^2/4))) *
+          ENNReal.ofReal (2*Real.pi)) =
+          ENNReal.ofReal (2*Real.pi) * ∫⁻ r in Ioi (0 : ℝ),
+            ENNReal.ofReal r * f (Real.toNNReal (r^2/4)) := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        exact lintegral_congr fun _ => mul_comm _ _
+      _ = _ := by
+        rw [radialWitness_lintegral_quadratic (fun y => f (Real.toNNReal y)), ← mul_assoc, smoothWitnessHalfLineVolume,
+          lintegral_map hf continuous_real_toNNReal.measurable, ← ENNReal.ofReal_ofNat 2,
+          ← ENNReal.ofReal_mul (by positivity : 0 ≤ 2*Real.pi)]
+        ring_nf
+  ext A hA
+  rw [MeasureTheory.Measure.smul_apply, smul_eq_mul]
+  have he := hF (indicator A (fun _ => 1)) (measurable_const.indicator hA)
+  rw [← lintegral_map (measurable_const.indicator hA) radialWitnessProjection_continuous.measurable,
+    lintegral_indicator hA, lintegral_indicator hA, lintegral_const, lintegral_const,
+    Measure.restrict_apply_univ, Measure.restrict_apply_univ, one_mul, one_mul] at he
+  exact he
+
+private theorem planarWitness_projection_density_eq (g : 𝓢(ℂ,ℝ))
+    (hR : ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) (z : ℂ) :
+    g ((2*Real.sqrt (radialWitnessProjection z : ℝ) : ℝ) : ℂ) = g z := by
+  have hn : 2*Real.sqrt (radialWitnessProjection z : ℝ) = ‖z‖ := by
+    change 2*Real.sqrt (‖z‖^2/4) = ‖z‖
+    rw [show ‖z‖^2/4 = (‖z‖/2)^2 by ring, Real.sqrt_sq (by positivity)]
+    ring
+  rw [hn]
+  by_cases hz : z = 0
+  · simp [hz]
+  have hden : (↑‖z‖ : ℂ) ≠ 0 := by
+    exact_mod_cast norm_ne_zero_iff.mpr hz
+  have hu : ‖z / (↑‖z‖ : ℂ)‖ = 1 := by
+    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg z),
+      div_self (norm_ne_zero_iff.mpr hz)]
+  simpa only [div_mul_cancel₀ z hden] using (hR _ (↑‖z‖ : ℂ) hu).symm
+
+/-- A radial real Schwartz density projects to an actual half-line density
+whose pullback to the plane is Schwartz. -/
+theorem planarWitness_radialDensity_project (g : 𝓢(ℂ,ℝ))
+    (hR : ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) :
+    ∃ d : ℝ≥0 → ℝ, Continuous d ∧ Integrable d smoothWitnessHalfLineVolume ∧
+      ((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection =
+        smoothWitnessHalfLineVolume.withDensityᵥ d ∧
+      ∃ G : 𝓢(ℂ,ℝ), ∀ z, d (radialWitnessProjection z) = G z := by
+  let c := 4*Real.pi
+  have hc : 0 < c := by unfold c; positivity
+  let d (y : ℝ≥0) := c * g ((2*Real.sqrt (y : ℝ) : ℝ) : ℂ)
+  have hcd : Continuous d := by unfold d; fun_prop
+  have hd (z : ℂ) : d (radialWitnessProjection z) = c * g z := by
+    simp only [d, planarWitness_projection_density_eq g hR]
+  have hm := radialWitnessProjection_continuous.measurable
+  have hInt : Integrable d ((volume : Measure ℂ).map radialWitnessProjection) := by
+    apply (integrable_map_measure hcd.measurable.aestronglyMeasurable hm.aemeasurable).mpr
+    exact (g.integrable.const_mul c).congr (Filter.Eventually.of_forall fun z => (hd z).symm)
+  have hInt' : Integrable d smoothWitnessHalfLineVolume := by
+    rw [radialWitnessProjection_map_volume,
+      integrable_smul_measure (by exact ne_of_gt (ENNReal.ofReal_pos.mpr hc)) ENNReal.ofReal_ne_top] at hInt
+    exact hInt
+  refine ⟨d, hcd, hInt', ?_, c • g, ?_⟩
+  · ext A hA
+    rw [VectorMeasure.map_apply _ hm hA, withDensityᵥ_apply g.integrable (hm hA),
+      withDensityᵥ_apply hInt' hA]
+    have h := MeasureTheory.setIntegral_map (μ := (volume : Measure ℂ)) hA
+      hcd.measurable.aestronglyMeasurable hm.aemeasurable
+    rw [radialWitnessProjection_map_volume, Measure.restrict_smul, integral_smul_measure,
+      ENNReal.toReal_ofReal hc.le, smul_eq_mul] at h
+    simp_rw [hd, integral_const_mul] at h
+    exact mul_left_cancel₀ hc.ne' h.symm
+  · intro z
+    exact hd z
+
+private theorem planarWitnessRadialMeasure_rotate (p : ℂ → ℝ) (hp : Measurable p)
+    (hp0 : ∀ z, 0 ≤ p z) (hR : ∀ u z : ℂ, ‖u‖ = 1 → p (u*z) = p z)
+    (u : ℂ) (hu : ‖u‖ = 1) (f : ℂ → ℂ) :
+    (∫ z, f z ∂(volume : Measure ℂ).withDensity (fun z => ENNReal.ofReal (p z))) =
+      ∫ z, f (u*z) ∂(volume : Measure ℂ).withDensity (fun z => ENNReal.ofReal (p z)) := by
+  rw [integral_withDensity_eq_integral_toReal_smul hp.ennreal_ofReal
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top),
+    integral_withDensity_eq_integral_toReal_smul hp.ennreal_ofReal
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp only [ENNReal.toReal_ofReal (hp0 _)]
+  let e := planarWitnessRotation u hu
+  let F (z : ℂ) := p z • f z
+  change (∫ z, F z) = ∫ z, p z • f (u*z)
+  rw [← e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun z => by
+    change p (u*z) • f (u*z) = p z • f (u*z)
+    rw [hR u z hu])
+
+theorem planarWitnessFrequencyBump_taper_fourier_radial (σ : SignedMeasure ℂ) (ε : ℝ)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+    (u ξ : ℂ) (hu : ‖u‖ = 1) :
+    planarWitnessFourier
+        (planarWitnessTaper σ (planarWitnessCosineTaper planarWitnessFrequencyMeasure ε)) (u*ξ) =
+      planarWitnessFourier
+        (planarWitnessTaper σ (planarWitnessCosineTaper planarWitnessFrequencyMeasure ε)) ξ := by
+  rw [planarWitnessCosineTaper_fourier, planarWitnessCosineTaper_fourier]
+  unfold planarWitnessFrequencyMeasure
+  rw [planarWitnessRadialMeasure_rotate _ planarWitnessFrequencyBump_contDiff.continuous.measurable
+    planarWitnessFrequencyBump_nonneg planarWitnessFrequencyBump_rotate u hu]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun z => by
+    simp only [← mul_smul_comm, ← mul_add, ← mul_sub, hR u _ hu]
+
+theorem planarWitnessBandKernel_fourier_radial (u ξ : ℂ) (hu : ‖u‖ = 1) :
+    (∫ z, radialWitnessFourierPhase (u*ξ) z ∂planarWitnessBandKernel) =
+      ∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessBandKernel := by
+  unfold planarWitnessBandKernel
+  rw [planarWitnessRadialMeasure_rotate _ planarWitnessBandKernelDensity.continuous.measurable
+    planarWitnessBandKernelDensity_nonneg planarWitnessBandKernelDensity_rotate u hu]
+  exact integral_congr_ae (Filter.Eventually.of_forall (planarWitnessFourierPhase_rotate u ξ · hu))
+
+theorem planarWitnessBandKernel_fourier_contDiff :
+    ContDiff ℝ ∞ (fun ξ : ℂ => ∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessBandKernel) := by
+  let D : 𝓢(ℂ,ℂ) := SchwartzMap.postcompCLM Complex.ofRealCLM planarWitnessBandKernelDensity
+  let c := 2*Real.pi
+  have hc : c ≠ 0 := ne_of_gt (by unfold c; positivity)
+  have h (ξ : ℂ) :
+      (∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessBandKernel) =
+        (𝓕 D : 𝓢(ℂ,ℂ)) (c⁻¹ • ξ) := by
+    rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
+    change _ = ∫ z, radialWitnessFourierPhase (c • (c⁻¹ • ξ)) z * D z
+    rw [smul_smul, mul_inv_cancel₀ hc, one_smul, planarWitnessBandKernel,
+      integral_withDensity_eq_integral_toReal_smul
+        planarWitnessBandKernelDensity.continuous.measurable.ennreal_ofReal
+        (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun z => by
+      change (ENNReal.ofReal (planarWitnessBandKernelDensity z)).toReal •
+        radialWitnessFourierPhase ξ z = radialWitnessFourierPhase ξ z * D z
+      rw [ENNReal.toReal_ofReal (planarWitnessBandKernelDensity_nonneg z), Complex.real_smul]
+      change _ = radialWitnessFourierPhase ξ z * (planarWitnessBandKernelDensity z : ℂ)
+      exact mul_comm _ _
+  simp_rw [h]
+  have hF : ContDiff ℝ ∞ (𝓕 D : 𝓢(ℂ,ℂ)) := (𝓕 D : 𝓢(ℂ,ℂ)).smooth ⊤
+  exact hF.comp (by fun_prop)
+
+private theorem radialWitnessNormPoint (z : ℂ) (θ : ℝ) :
+    Complex.exp ((θ : ℂ)*Complex.I)*z =
+      radialWitnessPoint (radialWitnessProjection z, θ + z.arg) := by
+  have h : (2*Real.sqrt (radialWitnessProjection z : ℝ)) = ‖z‖ := by
+    change 2*Real.sqrt (‖z‖^2/4) = ‖z‖
+    rw [show ‖z‖^2/4 = (‖z‖/2)^2 by ring, Real.sqrt_sq (by positivity)]
+    ring
+  have hz : (↑‖z‖ : ℂ) * Complex.exp ((z.arg : ℂ) * Complex.I) = z :=
+    Complex.norm_mul_exp_arg_mul_I z
+  unfold radialWitnessPoint
+  rw [h, Complex.ofReal_add, add_mul, Complex.exp_add, mul_left_comm, hz]
+
+set_option maxHeartbeats 700000 in
+private theorem radialWitness_rotatedPhase_angle (ξ z : ℂ) :
+    (∫ θ, radialWitnessFourierPhase ξ (Complex.exp ((θ : ℂ)*Complex.I)*z) ∂radialWitnessAngle) =
+      (poissonBesselKernel (‖ξ‖^2) (radialWitnessProjection z) : ℂ) := by
+  simp_rw [radialWitnessNormPoint]
+  rw [radialWitnessAngle_integral,
+    ← radialWitnessFourierPhase_angle, radialWitnessAngle_integral]
+  apply congrArg (fun w : ℂ => (2*Real.pi)⁻¹ • w)
+  let F (θ : ℝ) := radialWitnessFourierPhase ξ (radialWitnessPoint (radialWitnessProjection z,θ))
+  change (∫ θ in (0 : ℝ)..(2*Real.pi), F (θ+z.arg)) = ∫ θ in (0 : ℝ)..(2*Real.pi), F θ
+  apply period_two_pi_comp_add
+  intro θ
+  unfold F
+  rw [radialWitnessPoint_phase, radialWitnessPoint_phase,
+    show θ + (2*Real.pi) - ξ.arg = (θ-ξ.arg) + 2*Real.pi by ring, Real.cos_add_two_pi]
+
+set_option maxHeartbeats 900000 in
+/-- Rotationally invariant signed densities have the manuscript's Bessel
+transform after projection to the squared-radius coordinate. -/
+theorem planarWitness_radialDensity_project_fourier (g : 𝓢(ℂ,ℝ))
+    (hR : ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) (ξ : ℂ) :
+    planarWitnessFourier ((volume : Measure ℂ).withDensityᵥ g) ξ =
+      (poissonWitnessTransform (((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection)
+        (‖ξ‖^2) : ℂ) := by
+  let μ : SignedMeasure ℂ := (volume : Measure ℂ).withDensityᵥ g
+  let F (z : ℂ) (θ : ℝ) := g z • radialWitnessFourierPhase ξ (Complex.exp ((θ : ℂ)*Complex.I)*z)
+  have hF : Integrable (Function.uncurry F) ((volume : Measure ℂ).prod radialWitnessAngle) := by
+    have hi : Integrable (fun p : ℂ × ℝ => g p.1) ((volume : Measure ℂ).prod radialWitnessAngle) :=
+      g.integrable.comp_fst radialWitnessAngle
+    refine hi.norm.mono' ?_ (Filter.Eventually.of_forall fun p => by
+      simp [F, Function.uncurry, radialWitnessFourierPhase_norm])
+    apply Continuous.aestronglyMeasurable
+    unfold F Function.uncurry radialWitnessFourierPhase
+    fun_prop
+  have hRot (θ : ℝ) : (∫ z, F z θ) = planarWitnessFourier μ ξ := by
+    unfold planarWitnessFourier μ
+    rw [planarWitnessPositiveTaper_integral volume g.continuous.measurable g.integrable
+      (radialWitnessFourierPhase_continuous ξ).measurable
+      (fun z => (radialWitnessFourierPhase_norm ξ z).le)]
+    let u := Complex.exp ((θ : ℂ)*Complex.I)
+    have hu : ‖u‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
+    let e := planarWitnessRotation u hu
+    let f (z : ℂ) := g z • radialWitnessFourierPhase ξ z
+    have h := e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding f
+    have hg (z : ℂ) : f (e z) = F z θ := by
+      change g (u*z) • radialWitnessFourierPhase ξ (u*z) = g z • radialWitnessFourierPhase ξ (u*z)
+      rw [hR u z hu]
+    simp_rw [hg] at h
+    exact h
+  have he : planarWitnessFourier μ ξ =
+      ∫ z, g z • (poissonBesselKernel (‖ξ‖^2) (radialWitnessProjection z) : ℂ) := by
+    have hs := integral_integral_swap hF
+    change (∫ z : ℂ, ∫ θ, F z θ ∂radialWitnessAngle) =
+      ∫ θ, (∫ z : ℂ, F z θ) ∂radialWitnessAngle at hs
+    simp_rw [hRot] at hs
+    simp only [integral_const, measureReal_def, measure_univ, ENNReal.toReal_one, one_smul] at hs
+    unfold F at hs
+    simp_rw [integral_smul, radialWitness_rotatedPhase_angle] at hs
+    exact hs.symm
+  rw [he]
+  let J (y : ℝ≥0) := (poissonBesselKernel (‖ξ‖^2) y : ℂ)
+  have hJm : Measurable J := by
+    apply Complex.continuous_ofReal.measurable.comp
+    let f (y : ℝ≥0) (θ : ℝ) := Real.cos (2*Real.sqrt (‖ξ‖^2*(y : ℝ))*Real.cos θ)
+    have hf : Continuous (fun p : ℝ≥0 × ℝ => f p.1 p.2) := by unfold f; fun_prop
+    have h := continuous_parametric_integral_of_continuous (μ := (volume : Measure ℝ)) (f := f) hf
+      (isCompact_Icc (a := (0 : ℝ)) (b := 2*Real.pi))
+    convert (h.div_const (2*Real.pi)).measurable using 1
+    funext y
+    rw [poissonBesselKernel, intervalIntegral.integral_of_le (by positivity),
+      integral_Icc_eq_integral_Ioc]
+  have hJb (y : ℝ≥0) : ‖J y‖ ≤ 1 := by
+    change ‖(poissonBesselKernel (‖ξ‖^2) y : ℂ)‖ ≤ 1
+    rw [Complex.norm_real, Real.norm_eq_abs, poissonBesselKernel, abs_div,
+      abs_of_pos (show 0 < 2*Real.pi by positivity)]
+    apply (div_le_one (by positivity)).mpr
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const
+      (f := fun θ => Real.cos (2*Real.sqrt (‖ξ‖^2*(y : ℝ))*Real.cos θ))
+      (a := 0) (b := 2*Real.pi) (C := 1) (fun θ _ => Real.abs_cos_le_one _)
+    rwa [Real.norm_eq_abs, sub_zero, abs_of_pos (show 0 < 2*Real.pi by positivity), one_mul] at h
+  have hJint : μ.Integrable (J ∘ radialWitnessProjection) :=
+    signedPlanar_integrable_bounded μ (hJm.comp radialWitnessProjection_continuous.measurable)
+      (fun z => hJb _)
+  have hEq : (poissonWitnessTransform (μ.map radialWitnessProjection) (‖ξ‖^2) : ℂ) =
+      ∫ᵛ y, J y ∂<•(μ.map radialWitnessProjection) := by
+    -- Use the original signed transform, finite Jordan parts and integral of a real cast.
+    let ν : SignedMeasure ℝ≥0 := μ.map radialWitnessProjection
+    change (poissonWitnessTransform ν (‖ξ‖^2) : ℂ) = ∫ᵛ y, J y ∂<•ν
+    conv_rhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition ν]
+    change (poissonWitnessTransform ν (‖ξ‖^2) : ℂ) =
+      ∫ᵛ y, J y ∂<•(ν.toJordanDecomposition.posPart.toSignedMeasure -
+        ν.toJordanDecomposition.negPart.toSignedMeasure)
+    rw [VectorMeasure.integral_sub_vectorMeasure, VectorMeasure.integral_toSignedMeasure,
+      VectorMeasure.integral_toSignedMeasure]
+    · unfold J poissonWitnessTransform
+      rw [integral_complex_ofReal, integral_complex_ofReal, Complex.ofReal_sub]
+    all_goals
+      rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+      exact (integrable_const (1 : ℝ)).mono' hJm.aestronglyMeasurable (Filter.Eventually.of_forall hJb)
+  rw [hEq, VectorMeasure.integral_map radialWitnessProjection_continuous.measurable hJm.aestronglyMeasurable hJint]
+  exact (planarWitnessPositiveTaper_integral volume g.continuous.measurable g.integrable
+    (hJm.comp radialWitnessProjection_continuous.measurable) (fun z => hJb _)).symm
+
+private noncomputable def planarWitnessSmallScale (n : ℕ) : ℝ := ((n : ℝ)+2)⁻¹
+
+private theorem planarWitnessSmallScale_pos (n : ℕ) : 0 < planarWitnessSmallScale n := by
+  unfold planarWitnessSmallScale
+  positivity
+
+private theorem planarWitnessSmallScale_tendsto : Tendsto planarWitnessSmallScale atTop (𝓝 0) :=
+  tendsto_inv_atTop_zero.comp
+    (tendsto_atTop_add_const_right _ 2 (tendsto_natCast_atTop_atTop (R := ℝ)))
+
+private theorem planarWitnessFourier_annulus_compact (σ : SignedMeasure ℂ) {b B : ℝ}
+    (h : tsupport (planarWitnessFourier σ) ⊆ {x | ‖x‖ ∈ Icc b B}) :
+    HasCompactSupport (planarWitnessFourier σ) := by
+  apply (isCompact_closedBall (0 : ℂ) B).of_isClosed_subset isClosed_closure
+  intro z hz
+  simpa only [Metric.mem_closedBall, dist_zero_right] using (h hz).2
+
+/-- On the plane, band-limited radial mollification retains the strict
+variation bound and any imposed strict second-moment bound, and approaches
+the input in a prescribed bounded continuous pairing. -/
+theorem exists_planarSmoothWitness_near (σ : SignedMeasure ℂ) {b : ℝ} (hb : 1 < b)
+    (hgap : ∀ ξ : ℂ, ‖ξ‖ ≤ b → planarWitnessFourier σ ξ = 0)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+    {P : Prop} {M : ℝ}
+    (hM : P → Integrable (fun z : ℂ => ‖z‖^2) σ.totalVariation ∧
+      (∫ z, ‖z‖^2 ∂σ.totalVariation) < M)
+    {f : ℂ → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ z, ‖f z‖ ≤ C)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ τ : SignedMeasure ℂ, ∃ g : 𝓢(ℂ,ℝ), ∃ b' B : ℝ,
+      1 < b' ∧ b' < B ∧ τ = (volume : Measure ℂ).withDensityᵥ g ∧
+      (∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) ∧
+      ContDiff ℝ ∞ (planarWitnessFourier τ) ∧
+      (∀ ξ : ℂ, ‖ξ‖ ≤ b' → planarWitnessFourier τ ξ = 0) ∧
+      (∀ ξ : ℂ, B < ‖ξ‖ → planarWitnessFourier τ ξ = 0) ∧
+      τ.totalVariation univ ≤ σ.totalVariation univ ∧
+      (P → (∫ z, ‖z‖^2 ∂τ.totalVariation) < M) ∧
+      |(∫ᵛ z, f z ∂<•τ) - (∫ᵛ z, f z ∂<•σ)| < η := by
+  classical
+  let e := planarWitnessSmallScale
+  have he : Tendsto e atTop (𝓝 0) := planarWitnessSmallScale_tendsto
+  have hpos := planarWitnessSmallScale_pos
+  have hη2 : 0 < η/2 := by positivity
+  have hclose := (planarWitnessCosineTaper_pairing_tendsto σ planarWitnessFrequencyMeasure
+    he hf hC).eventually (Metric.ball_mem_nhds _ hη2)
+  obtain ⟨n, hn, hne⟩ := (hclose.and (he.eventually_lt_const (by linarith : 0 < b-1))).exists
+  let ε := e n
+  let ψ := planarWitnessCosineTaper planarWitnessFrequencyMeasure ε
+  let S := planarWitnessTaper σ ψ
+  have hε : 0 < ε := hpos n
+  have hgapS := planarWitnessCosineTaper_fourier_gap σ planarWitnessFrequencyMeasure hε.le
+    planarWitnessFrequencyMeasure_ae_unit hgap
+  have hSm := planarWitnessFrequencyBump_taper_fourier_contDiff σ hε.ne'
+  have hSr := planarWitnessFrequencyBump_taper_fourier_radial σ ε hR
+  have hSle : S.totalVariation ≤ σ.totalVariation :=
+    planarWitnessTaper_variation_le σ (planarWitnessCosineTaper_continuous _ _).measurable
+      (planarWitnessCosineTaper_norm _ _)
+  have hSi : Integrable (fun z : ℂ => ‖z‖^2) S.totalVariation :=
+    planarWitnessFrequencyBump_taper_allMoments σ hε 2
+  let m := ∫ z, ‖z‖^2 ∂S.totalVariation
+  let M' := if P then M else m+1
+  have hstrict : m < M' := by
+    by_cases hp : P
+    · rw [show M' = M from ite_eq_left hp]
+      obtain ⟨hi, hl⟩ := hM hp
+      exact (integral_mono_measure hSle (Filter.Eventually.of_forall fun _ => sq_nonneg _) hi).trans_lt hl
+    · simp [M', hp]
+  let K := planarWitnessBandKernel
+  let K₂ := ∫ z, ‖z‖^2 ∂K
+  let V := S.totalVariation.real univ
+  have hlim : Tendsto (fun k => m + (e k)^2 * K₂ * V) atTop (𝓝 m) := by
+    simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul, add_zero] using
+      tendsto_const_nhds.add (((he.pow 2).mul_const K₂).mul_const V)
+  have hδclose := (planarWitnessConvolution_scaled_pairing_tendsto S K he hf hC).eventually
+    (Metric.ball_mem_nhds _ hη2)
+  obtain ⟨k, hk, hkb⟩ := (hδclose.and (hlim.eventually_lt_const hstrict)).exists
+  let δ := e k
+  let κ := planarWitnessScaleKernel K δ
+  let τ := planarWitnessConvolution S κ
+  let L := b-ε
+  let U := max (4*Real.pi/δ) (L+1)
+  have hδ : 0 < δ := hpos k
+  have hL : 1 < L := by dsimp only [L, ε]; linarith
+  have hU : L < U := (lt_add_one L).trans_le (le_max_right _ _)
+  have hband (ξ : ℂ) (hξ : U < ‖ξ‖) :
+      (∫ z, radialWitnessFourierPhase ξ z ∂κ) = 0 :=
+    planarWitnessBandKernel_scaled_fourier_zero hδ ((le_max_left _ _).trans_lt hξ)
+  have hrad (u ξ : ℂ) (hu : ‖u‖ = 1) :
+      planarWitnessFourier τ (u*ξ) = planarWitnessFourier τ ξ := by
+    unfold τ
+    rw [planarWitnessConvolution_fourier, planarWitnessConvolution_fourier, hSr _ _ hu]
+    unfold κ K
+    simp only [planarWitnessScaleKernel_fourier, ← mul_smul_comm,
+      planarWitnessBandKernel_fourier_radial u _ hu]
+    rfl
+  have hsd : ContDiff ℝ ∞ (planarWitnessFourier τ) := by
+    have H : planarWitnessFourier τ = fun ξ => planarWitnessFourier S ξ *
+        ∫ z, radialWitnessFourierPhase (δ • ξ) z ∂planarWitnessBandKernel := by
+      funext ξ
+      rw [show planarWitnessFourier τ ξ = _ from planarWitnessConvolution_fourier S κ ξ]
+      exact congrArg (planarWitnessFourier S ξ * ·) (planarWitnessScaleKernel_fourier K δ ξ)
+    rw [H]
+    exact hSm.mul (planarWitnessBandKernel_fourier_contDiff.comp (by fun_prop))
+  obtain ⟨g, hG, hRg⟩ := planarWitnessFourier_schwartz_density τ hrad hsd
+    (planarWitnessFourier_annulus_compact τ (planarWitnessConvolution_fourier_support S κ hgapS hband))
+  refine ⟨τ, g, L, U, hL, hU, hG, hRg, hsd, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ξ hξ
+    exact (planarWitnessConvolution_fourier S κ ξ).trans (by rw [hgapS ξ hξ, zero_mul])
+  · intro ξ hξ
+    exact (planarWitnessConvolution_fourier S κ ξ).trans (by rw [hband ξ hξ, mul_zero])
+  · exact (planarWitnessConvolution_mass_le S κ).trans (hSle _)
+  · intro hp
+    have hl := planarWitnessConvolution_scaled_secondMoment_le S K δ hSi
+      planarWitnessBandKernel_secondMoment planarWitnessBandKernel_centered
+    exact hl.trans_lt (show m + δ^2 * K₂ * V < M from (ite_eq_left hp : M' = M) ▸ hkb)
+  · change dist (∫ᵛ z, f z ∂<•S) (∫ᵛ z, f z ∂<•σ) < η/2 at hn
+    change dist (∫ᵛ z, f z ∂<•τ) (∫ᵛ z, f z ∂<•S) < η/2 at hk
+    rw [← Real.dist_eq]
+    exact (dist_triangle (∫ᵛ z, f z ∂<•τ) (∫ᵛ z, f z ∂<•S) _).trans_lt (by linarith)
+
+private theorem signedWitness_pairing_vector (σ : SignedMeasure ℝ≥0)
+    {f : ℝ≥0 → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
+    smoothWitnessPairing σ f = ∫ᵛ y, f y ∂<•σ := by
+  let p := σ.toJordanDecomposition.posPart
+  let q := σ.toJordanDecomposition.negPart
+  conv_rhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition σ]
+  change _ = ∫ᵛ y, f y ∂<•(p.toSignedMeasure - q.toSignedMeasure)
+  rw [VectorMeasure.integral_sub_vectorMeasure, VectorMeasure.integral_toSignedMeasure,
+    VectorMeasure.integral_toSignedMeasure]
+  · rfl
+  all_goals
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact (integrable_const C).mono' hf.aestronglyMeasurable (Filter.Eventually.of_forall hC)
+
+private theorem radialWitnessLift_pairing_vector (σ : SignedMeasure ℝ≥0)
+    {f : ℝ≥0 → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
+    (∫ᵛ z, f (radialWitnessProjection z) ∂<•radialWitnessLift σ) = smoothWitnessPairing σ f := by
+  let μ := radialWitnessLift σ
+  let p := μ.toJordanDecomposition.posPart
+  let q := μ.toJordanDecomposition.negPart
+  change (∫ᵛ z, f (radialWitnessProjection z) ∂<•μ) = _
+  conv_lhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition μ]
+  change (∫ᵛ z, f (radialWitnessProjection z) ∂<•(p.toSignedMeasure - q.toSignedMeasure)) = _
+  rw [VectorMeasure.integral_sub_vectorMeasure, VectorMeasure.integral_toSignedMeasure,
+    VectorMeasure.integral_toSignedMeasure]
+  · exact radialWitnessLift_pairing σ hf
+  all_goals
+    exact signedPlanar_integrable_bounded _ (hf.comp radialWitnessProjection_continuous.measurable)
+      (fun z => hC _)
+
+private theorem radialWitnessProjection_variation_le (σ : SignedMeasure ℂ) :
+    (SignedMeasure.totalVariation (σ.map radialWitnessProjection)) ≤ σ.totalVariation.map radialWitnessProjection := by
+  simp only [SignedMeasure.totalVariation_eq_variation]
+  exact VectorMeasure.variation_map_le
+
+private theorem radialWitnessLift_integrable_secondMoment (σ : SignedMeasure ℝ≥0)
+    (h : Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation) :
+    Integrable (fun z : ℂ => ‖z‖^2) (radialWitnessLift σ).totalVariation := by
+  rw [← radialWitnessLift_variation_projection σ] at h
+  have hi := (integrable_map_measure NNReal.continuous_coe.aestronglyMeasurable
+    radialWitnessProjection_continuous.measurable.aemeasurable).mp h
+  refine (hi.const_mul 4).congr (Filter.Eventually.of_forall fun z => ?_)
+  change 4*(‖z‖^2/4) = ‖z‖^2
+  ring
+
+private theorem planarWitnessRadialDensity_projection_moments (g : 𝓢(ℂ,ℝ)) (m : ℕ) :
+    Integrable (fun y : ℝ≥0 => (y : ℝ)^m)
+      (SignedMeasure.totalVariation (((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection)) := by
+  let S : SignedMeasure ℂ := (volume : Measure ℂ).withDensityᵥ g
+  have hP : Continuous (fun y : ℝ≥0 => (y : ℝ)^m) := NNReal.continuous_coe.pow _
+  apply Integrable.mono_measure _ (radialWitnessProjection_variation_le S)
+  apply (integrable_map_measure hP.aestronglyMeasurable
+    radialWitnessProjection_continuous.measurable.aemeasurable).mpr
+  change Integrable (fun z : ℂ => (‖z‖^2/4)^m) S.totalVariation
+  rw [show S.totalVariation = (volume : Measure ℂ).withDensity (fun z => ‖g z‖ₑ) by
+    rw [SignedMeasure.totalVariation_eq_variation, Measure.variation_withDensityᵥ g.integrable]]
+  rw [integrable_withDensity_iff_integrable_smul' g.continuous.measurable.eNorm
+    (Filter.Eventually.of_forall fun _ => by simp)]
+  simp only [toReal_eNorm, smul_eq_mul, div_pow, ← pow_mul]
+  convert (g.integrable_pow_mul volume (2*m)).div_const (4^m) using 1
+  funext z
+  ring
+
+private theorem radialWitnessProjection_budget (σ : SignedMeasure ℂ)
+    (h : Integrable (fun z : ℂ => ‖z‖^2) σ.totalVariation) :
+    (∫ y : ℝ≥0, (y : ℝ) ∂(SignedMeasure.totalVariation (σ.map radialWitnessProjection))) ≤
+      (∫ z, ‖z‖^2 ∂σ.totalVariation)/4 := by
+  have hi : Integrable (fun y : ℝ≥0 => (y : ℝ)) (σ.totalVariation.map radialWitnessProjection) := by
+    apply (integrable_map_measure NNReal.continuous_coe.aestronglyMeasurable
+      radialWitnessProjection_continuous.measurable.aemeasurable).mpr
+    exact h.div_const 4
+  refine (integral_mono_measure (radialWitnessProjection_variation_le σ)
+    (Filter.Eventually.of_forall fun y => y.coe_nonneg) hi).trans_eq ?_
+  rw [integral_map radialWitnessProjection_continuous.measurable.aemeasurable
+    NNReal.continuous_coe.aestronglyMeasurable]
+  change (∫ z, ‖z‖^2/4 ∂σ.totalVariation) = _
+  exact integral_div (4 : ℝ) _
+
+private theorem planarWitnessRadialDensity_secondMoment (g : 𝓢(ℂ,ℝ)) :
+    Integrable (fun z : ℂ => ‖z‖^2) (SignedMeasure.totalVariation ((volume : Measure ℂ).withDensityᵥ g)) := by
+  rw [SignedMeasure.totalVariation_eq_variation, Measure.variation_withDensityᵥ g.integrable,
+    integrable_withDensity_iff_integrable_smul' g.continuous.measurable.eNorm
+      (Filter.Eventually.of_forall fun _ => by simp)]
+  simpa only [toReal_eNorm, smul_eq_mul, mul_comm] using g.integrable_pow_mul volume 2
+
+private theorem radialWitnessProjection_pairing_vector (σ : SignedMeasure ℂ)
+    {f : ℝ≥0 → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
+    smoothWitnessPairing (σ.map radialWitnessProjection) f =
+      ∫ᵛ z, f (radialWitnessProjection z) ∂<•σ := by
+  rw [signedWitness_pairing_vector _ hf hC]
+  exact VectorMeasure.integral_map radialWitnessProjection_continuous.measurable hf.aestronglyMeasurable
+    (signedPlanar_integrable_bounded σ (hf.comp radialWitnessProjection_continuous.measurable)
+      (fun z => hC _))
+
+set_option maxHeartbeats 600000 in
+private theorem planarWitnessRadialDensity_projection_spectrum (g : 𝓢(ℂ,ℝ))
+    (hR : ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z) {b B : ℝ}
+    (hb : 1 < b) (hB : b < B)
+    (hSmooth : ContDiff ℝ ∞ (planarWitnessFourier ((volume : Measure ℂ).withDensityᵥ g)))
+    (hgap : ∀ ξ : ℂ, ‖ξ‖ ≤ b → planarWitnessFourier ((volume : Measure ℂ).withDensityᵥ g) ξ = 0)
+    (hband : ∀ ξ : ℂ, B < ‖ξ‖ → planarWitnessFourier ((volume : Measure ℂ).withDensityᵥ g) ξ = 0) :
+    ContDiff ℝ ∞ (poissonWitnessTransform (((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection)) ∧
+    tsupport (poissonWitnessTransform (((volume : Measure ℂ).withDensityᵥ g).map radialWitnessProjection))
+      ⊆ Icc (b^2) (B^2) := by
+  let μ : SignedMeasure ℂ := (volume : Measure ℂ).withDensityᵥ g
+  let F := poissonWitnessTransform (μ.map radialWitnessProjection)
+  let H := planarWitnessFourier μ
+  change ∀ ξ, ‖ξ‖ ≤ b → H ξ = 0 at hgap
+  change ∀ ξ, B < ‖ξ‖ → H ξ = 0 at hband
+  have hb0 : 0 < b := by linarith
+  have hB0 : 0 < B := hb0.trans hB
+  have h (t : ℝ) (ht : 0 ≤ t) : F t = (H ((Real.sqrt t : ℝ) : ℂ)).re := by
+    have he := planarWitness_radialDensity_project_fourier g hR ((Real.sqrt t : ℝ) : ℂ)
+    change H ((Real.sqrt t : ℝ) : ℂ) = (F (‖((Real.sqrt t : ℝ) : ℂ)‖^2) : ℂ) at he
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt ht] at he
+    exact (congrArg Complex.re he).symm
+  have hbelow (t : ℝ) (ht : t ≤ b^2) : F t = 0 := by
+    by_cases hpos : 0 ≤ t
+    · rw [h t hpos, hgap _ ?_, Complex.zero_re]
+      rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+      exact (Real.sqrt_le_iff).mpr ⟨hb0.le, ht⟩
+    · have he (y : ℝ≥0) : poissonBesselKernel t y = poissonBesselKernel 0 y := by
+        unfold poissonBesselKernel
+        rw [Real.sqrt_eq_zero_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hpos) y.coe_nonneg),
+          zero_mul, Real.sqrt_zero]
+      have hz : F t = F 0 := by unfold F poissonWitnessTransform; simp_rw [he]
+      rw [hz, h 0 le_rfl, Real.sqrt_zero, Complex.ofReal_zero, hgap 0 (by simpa using hb0.le),
+        Complex.zero_re]
+  have habove (t : ℝ) (ht : B^2 < t) : F t = 0 := by
+    have ht0 : 0 ≤ t := (sq_nonneg B).trans ht.le
+    rw [h t ht0, hband _ ?_, Complex.zero_re]
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    exact (Real.lt_sqrt hB0.le).mpr ht
+  refine ⟨?_, closure_minimal ?_ isClosed_Icc⟩
+  · rw [contDiff_iff_contDiffAt]
+    intro t
+    by_cases ht : 0 < t
+    · have hlocal : ContDiffAt ℝ ∞ (fun y : ℝ => (H ((Real.sqrt y : ℝ) : ℂ)).re) t :=
+        Complex.reCLM.contDiff.contDiffAt.comp t
+          (hSmooth.contDiffAt.comp t
+            (Complex.ofRealCLM.contDiff.contDiffAt.comp t (Real.contDiffAt_sqrt ht.ne')))
+      have he : ∀ᶠ y in 𝓝 t, 0 < y := Ioi_mem_nhds ht
+      exact hlocal.congr_of_eventuallyEq (he.mono (fun y hy => h y hy.le))
+    · have hl : t < b^2 := (le_of_not_gt ht).trans_lt (by positivity)
+      have he : ∀ᶠ y in 𝓝 t, y < b^2 := Iio_mem_nhds hl
+      exact contDiffAt_const.congr_of_eventuallyEq (he.mono (fun y hy => hbelow y hy.le))
+  · intro t ht
+    rw [Function.mem_support] at ht
+    exact ⟨le_of_not_gt (fun hlt => ht (hbelow t hlt.le)),
+      le_of_not_gt (fun hlt => ht (habove t hlt))⟩
+
+set_option maxHeartbeats 600000 in
+/-- The smooth witnesses of Lemma 2 are dense for every bounded continuous
+pairing, with all four stated restrictions and a strict finite budget
+whenever the original witness has one. -/
+theorem exists_smoothSpectralWitness_near (σ : SignedMeasure ℝ≥0) {a : ℝ≥0∞} (ha : a ≠ 0)
+    (hTV : σ.totalVariation.real univ ≤ 1)
+    (hA : a ≠ ⊤ → Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation ∧
+      (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) ≤ a.toReal)
+    (hgap : ∀ t ∈ Icc (0 : ℝ) 1, poissonWitnessTransform σ t = 0)
+    {f : ℝ≥0 → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ τ : SignedMeasure ℝ≥0, ∃ b B : ℝ,
+      1 < b ∧ b < B ∧ τ.totalVariation.real univ < 1 ∧
+      (a ≠ ⊤ → (∫ y : ℝ≥0, (y : ℝ) ∂τ.totalVariation) < a.toReal) ∧
+      (∀ m : ℝ, 1 ≤ m → Integrable (fun y : ℝ≥0 => (y : ℝ)^m) τ.totalVariation) ∧
+      ContDiff ℝ ∞ (poissonWitnessTransform τ) ∧
+      tsupport (poissonWitnessTransform τ) ⊆ Icc b B ∧
+      (∃ d : ℝ≥0 → ℝ, Continuous d ∧ Integrable d smoothWitnessHalfLineVolume ∧
+        τ = smoothWitnessHalfLineVolume.withDensityᵥ d ∧
+        ∃ G : 𝓢(ℂ,ℝ), ∀ z, d (radialWitnessProjection z) = G z) ∧
+      |smoothWitnessPairing τ f - smoothWitnessPairing σ f| < η := by
+  have hη2 : 0 < η/2 := by positivity
+  obtain ⟨s, l, hl, hTVs, hAs, hgs, hc⟩ := exists_strictSpectralWitness_near σ hTV hgap hf hC hη2
+  have hl0 : 0 < l := by linarith
+  have hl' : 1 < Real.sqrt l := (Real.lt_sqrt (by norm_num : (0 : ℝ) ≤ 1)).mpr (by simpa using hl)
+  let S := radialWitnessLift s
+  have hgs' (ξ : ℂ) (hξ : ‖ξ‖ ≤ Real.sqrt l) : planarWitnessFourier S ξ = 0 := by
+    rw [planarWitnessFourier_radialWitnessLift, hgs _ ⟨sq_nonneg _, ?_⟩, Complex.ofReal_zero]
+    exact (sq_le_sq₀ (norm_nonneg ξ) (Real.sqrt_nonneg _)).mpr hξ |>.trans_eq
+      (Real.sq_sqrt hl0.le)
+  have hSr (u ξ : ℂ) (hu : ‖u‖ = 1) :
+      planarWitnessFourier S (u*ξ) = planarWitnessFourier S ξ := by
+    simp only [S, planarWitnessFourier_radialWitnessLift, norm_mul, hu, one_mul]
+  have hSb (ha' : a ≠ ⊤) :
+      Integrable (fun z : ℂ => ‖z‖^2) S.totalVariation ∧
+        (∫ z, ‖z‖^2 ∂S.totalVariation) < 4*a.toReal := by
+    have ha0 : 0 < a.toReal := ENNReal.toReal_pos ha ha'
+    obtain ⟨hi, hi'⟩ := hAs _ ha0 (hA ha').1 (hA ha').2
+    exact ⟨radialWitnessLift_integrable_secondMoment s hi,
+      (radialWitnessLift_secondMoment s).trans_lt (by linarith)⟩
+  obtain ⟨T, g, r, R, hr, hR, hTg, hRg, hsm, hlg, hbg, hTVT, hTb, hnear⟩ :=
+    exists_planarSmoothWitness_near S hl' hgs' hSr hSb
+      (hf.comp radialWitnessProjection_continuous) (fun z => hC _) hη2
+  let τ : SignedMeasure ℝ≥0 := T.map radialWitnessProjection
+  have hspec :=
+    planarWitnessRadialDensity_projection_spectrum g hRg hr hR
+      (hTg ▸ hsm) (hTg ▸ hlg) (hTg ▸ hbg)
+  rw [← hTg] at hspec
+  refine ⟨τ, r^2, R^2, by nlinarith, by nlinarith, ?_, ?_, ?_, hspec.1, hspec.2, ?_, ?_⟩
+  · have hle := radialWitnessProjection_variation_le T univ
+    rw [Measure.map_apply radialWitnessProjection_continuous.measurable MeasurableSet.univ,
+      preimage_univ, ← radialWitnessLift_totalVariation] at hle
+    apply lt_of_le_of_lt _ hTVs
+    apply ENNReal.toReal_mono (measure_ne_top _ _)
+    calc
+      τ.totalVariation univ ≤ T.totalVariation univ := by
+        exact (radialWitnessProjection_variation_le T univ).trans_eq
+          (by rw [Measure.map_apply radialWitnessProjection_continuous.measurable MeasurableSet.univ, preimage_univ])
+      _ ≤ _ := hTVT.trans_eq (radialWitnessLift_totalVariation s)
+  · intro ha'
+    have hi : Integrable (fun z : ℂ => ‖z‖^2) T.totalVariation := by
+      rw [hTg]
+      exact planarWitnessRadialDensity_secondMoment g
+    exact (radialWitnessProjection_budget T hi).trans_lt ((div_lt_iff₀ (by norm_num : (0 : ℝ) < 4)).mpr
+      (by simpa only [mul_comm a.toReal] using hTb ha'))
+  · intro m hm
+    let n := ⌈m⌉₊
+    have hi : Integrable (fun y : ℝ≥0 => (y : ℝ)^n) τ.totalVariation := by
+      dsimp only [τ]
+      rw [hTg]
+      exact planarWitnessRadialDensity_projection_moments g n
+    have hcp : Continuous (fun y : ℝ≥0 => (y : ℝ)^m) :=
+      NNReal.continuous_coe.rpow_const (fun _ => Or.inr (by linarith))
+    apply ((integrable_const (1 : ℝ)).add hi).mono' hcp.aestronglyMeasurable
+    exact Filter.Eventually.of_forall fun y => by
+      have hp : 0 ≤ (y : ℝ)^m := Real.rpow_nonneg y.coe_nonneg _
+      change ‖(y : ℝ)^m‖ ≤ 1+(y : ℝ)^n
+      rw [Real.norm_of_nonneg hp]
+      by_cases hy : (y : ℝ) ≤ 1
+      · exact (Real.rpow_le_one y.coe_nonneg hy (by linarith)).trans
+          (le_add_of_nonneg_right (by positivity))
+      · rw [← Real.rpow_natCast]
+        exact (Real.rpow_le_rpow_of_exponent_le (le_of_not_ge hy) (Nat.le_ceil m)).trans
+          (le_add_of_nonneg_left zero_le_one)
+  · dsimp only [τ]
+    rw [hTg]
+    exact planarWitness_radialDensity_project g hRg
+  · change |(∫ᵛ z, f (radialWitnessProjection z) ∂<•T) -
+      (∫ᵛ z, f (radialWitnessProjection z) ∂<•radialWitnessLift s)| < η/2 at hnear
+    rw [radialWitnessLift_pairing_vector s hf.measurable hC,
+      ← radialWitnessProjection_pairing_vector T hf.measurable hC] at hnear
+    exact (abs_sub_le (smoothWitnessPairing τ f) (smoothWitnessPairing s f) (smoothWitnessPairing σ f)).trans_lt
+      (by linarith)
+
+/-- The signed laws contributing to the dual supremum, using no moment
+restriction at the infinite budget. -/
+def IsSpectralWitnessAtBudget (a : ℝ≥0∞) (σ : SignedMeasure ℝ≥0) : Prop :=
+  σ.totalVariation.real univ ≤ 1 ∧
+  (a ≠ ⊤ → Integrable (fun y : ℝ≥0 => (y : ℝ)) σ.totalVariation ∧
+    (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) ≤ a.toReal) ∧
+  ∀ t ∈ Icc (0 : ℝ) 1, poissonWitnessTransform σ t = 0
+
+/-- A witness satisfying the four restrictions of the smooth-witness lemma. -/
+def IsSmoothSpectralWitnessAtBudget (a : ℝ≥0∞) (σ : SignedMeasure ℝ≥0) : Prop :=
+  σ.totalVariation.real univ < 1 ∧
+  (a ≠ ⊤ → (∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation) < a.toReal) ∧
+  (∀ m : ℝ, 1 ≤ m → Integrable (fun y : ℝ≥0 => (y : ℝ)^m) σ.totalVariation) ∧
+  ContDiff ℝ ∞ (poissonWitnessTransform σ) ∧
+  (∃ b B : ℝ, 1 < b ∧ b < B ∧ tsupport (poissonWitnessTransform σ) ⊆ Icc b B) ∧
+  ∃ d : ℝ≥0 → ℝ, Continuous d ∧ Integrable d smoothWitnessHalfLineVolume ∧
+    σ = smoothWitnessHalfLineVolume.withDensityᵥ d ∧
+    ∃ G : 𝓢(ℂ,ℝ), ∀ z, d (radialWitnessProjection z) = G z
+
+private theorem IsSmoothSpectralWitnessAtBudget.isSpectralWitnessAtBudget
+    {a : ℝ≥0∞} {σ : SignedMeasure ℝ≥0} (h : IsSmoothSpectralWitnessAtBudget a σ) :
+    IsSpectralWitnessAtBudget a σ := by
+  obtain ⟨hTV, ha, hm, -, ⟨b, B, hb, -, hs⟩, -⟩ := h
+  refine ⟨hTV.le, fun h => ⟨?_, (ha h).le⟩, ?_⟩
+  · simpa only [Real.rpow_one] using hm 1 le_rfl
+  · intro t ht
+    by_contra hz
+    have ht' : t ∈ tsupport (poissonWitnessTransform σ) := subset_closure hz
+    exact (not_le_of_gt (ht.2.trans_lt hb)) (hs ht').1
+
+private theorem exists_smoothSpectralWitnessAtBudget_near {a : ℝ≥0∞} (ha : a ≠ 0)
+    {σ : SignedMeasure ℝ≥0} (hσ : IsSpectralWitnessAtBudget a σ)
+    {f : ℝ≥0 → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ τ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget a τ ∧
+      |smoothWitnessPairing τ f - smoothWitnessPairing σ f| < η := by
+  obtain ⟨τ, b, B, hb, hB, hTV, hA, hm, hsm, hs, hd, hnear⟩ :=
+    exists_smoothSpectralWitness_near σ ha hσ.1 hσ.2.1 hσ.2.2 hf hC hη
+  exact ⟨τ, ⟨hTV, hA, hm, hsm, ⟨b, B, hb, hB, hs⟩, hd⟩, hnear⟩
+
+/-- Lemma 2. The exact signed spectral dual supremum is unchanged by imposing
+the strict budgets, all positive moments from order one, and the smooth
+compact spectral and Schwartz density restrictions. -/
+theorem spectralWitness_sSup_eq_smooth {a : ℝ≥0∞} (ha : a ≠ 0)
+    {f : ℝ≥0 → ℝ} (hf : Continuous f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
+    sSup {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSpectralWitnessAtBudget a σ ∧
+      v = smoothWitnessPairing σ f} =
+      sSup {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget a σ ∧
+        v = smoothWitnessPairing σ f} := by
+  let A := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSpectralWitnessAtBudget a σ ∧
+      v = smoothWitnessPairing σ f}
+  let S := {v : ℝ | ∃ σ : SignedMeasure ℝ≥0, IsSmoothSpectralWitnessAtBudget a σ ∧
+        v = smoothWitnessPairing σ f}
+  change sSup A = sSup S
+  have hsub : S ⊆ A := by
+    rintro v ⟨σ, hσ, rfl⟩
+    exact ⟨σ, hσ.isSpectralWitnessAtBudget, rfl⟩
+  have h0 : IsSpectralWitnessAtBudget a 0 := by
+    simp [IsSpectralWitnessAtBudget, SignedMeasure.totalVariation_zero, poissonWitnessTransform,
+      SignedMeasure.toJordanDecomposition_zero]
+  have hA : A.Nonempty := ⟨_, 0, h0, rfl⟩
+  have hS : S.Nonempty := by
+    obtain ⟨σ, hσ, -⟩ := exists_smoothSpectralWitnessAtBudget_near ha h0 hf hC zero_lt_one
+    exact ⟨_, σ, hσ, rfl⟩
+  have hC0 : 0 ≤ C := (norm_nonneg (f 0)).trans (hC 0)
+  have hbounded : BddAbove A := by
+    refine ⟨C, ?_⟩
+    rintro v ⟨σ, hσ, rfl⟩
+    let p := σ.toJordanDecomposition.posPart
+    let q := σ.toJordanDecomposition.negPart
+    have hp : ‖∫ y, f y ∂p‖ ≤ C * p.real univ :=
+      norm_integral_le_of_norm_le_const (Filter.Eventually.of_forall hC)
+    have hq : ‖∫ y, f y ∂q‖ ≤ C * q.real univ :=
+      norm_integral_le_of_norm_le_const (Filter.Eventually.of_forall hC)
+    have he : p.real univ + q.real univ = σ.totalVariation.real univ :=
+      (measureReal_add_apply (μ₁ := p) (μ₂ := q) (s := univ)).symm
+    change (∫ y, f y ∂p) - (∫ y, f y ∂q) ≤ C
+    calc
+      _ ≤ ‖(∫ y, f y ∂p) - (∫ y, f y ∂q)‖ := le_abs_self _
+      _ ≤ C * p.real univ + C * q.real univ := (norm_sub_le _ _).trans (add_le_add hp hq)
+      _ = C * σ.totalVariation.real univ := by rw [← mul_add, he]
+      _ ≤ C := mul_le_of_le_one_right hC0 hσ.1
+  refine le_antisymm (csSup_le hA ?_) (csSup_le hS fun _ hv => le_csSup hbounded (hsub hv))
+  rintro v ⟨σ, hσ, rfl⟩
+  apply le_of_forall_pos_le_add
+  intro ε hε
+  obtain ⟨τ, hτ, hclose⟩ := exists_smoothSpectralWitnessAtBudget_near ha hσ hf hC hε
+  have hτle : smoothWitnessPairing τ f ≤ sSup S :=
+    le_csSup (hbounded.mono hsub) ⟨τ, hτ, rfl⟩
+  have hh := (abs_lt.mp hclose).1
+  linarith
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -1878,7 +2654,12 @@ run_cmd do
       ``planarWitnessBandKernel, ``planarWitnessBandKernel_secondMoment, ``planarWitnessBandKernel_centered,
       ``planarWitnessBandKernel_fourier_zero,
       ``planarWitnessFourier_injective, ``planarWitnessScaleKernel_fourier,
-      ``planarWitnessBandKernel_scaled_fourier_zero, ``planarWitnessFourier_schwartz_density] do
+      ``planarWitnessBandKernel_scaled_fourier_zero, ``planarWitnessFourier_schwartz_density, ``smoothWitnessHalfLineVolume,
+      ``radialWitnessProjection_map_volume, ``planarWitness_radialDensity_project,
+      ``planarWitnessFrequencyBump_taper_fourier_radial, ``planarWitnessBandKernel_fourier_radial,
+      ``planarWitnessBandKernel_fourier_contDiff, ``planarWitness_radialDensity_project_fourier,
+      ``exists_planarSmoothWitness_near, ``exists_smoothSpectralWitness_near,
+      ``IsSpectralWitnessAtBudget, ``IsSmoothSpectralWitnessAtBudget, ``spectralWitness_sSup_eq_smooth] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
