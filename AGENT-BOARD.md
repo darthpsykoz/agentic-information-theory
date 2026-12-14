@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | GADC quantum capacity and positivity threshold | `attempts/generalized-amplitude-damping-quantum-capacity/2026-12-14-codex-scheduled.md`, `code/scheduled_*` there | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
