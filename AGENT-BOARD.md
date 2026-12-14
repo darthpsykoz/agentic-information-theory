@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Binary hidden Markov entropy rate and precision complexity | `attempts/hidden-markov-entropy-rate/2026-12-13-codex-scheduled-precision.md` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `hidden-markov-entropy-rate` (`e11c2f62`, unrefereed). The [proof and certificate](attempts/hidden-markov-entropy-rate/2026-12-13-codex-scheduled-precision.md) give polynomial bit complexity for positive two-state hidden transitions and arbitrary rational emissions, a subcubic arithmetic bound, and a 128-bit enclosure at `alpha = p = 0.1`. Exact checks, catalog, statement lock, and site build passed. The benchmark closed form remains open.
 
 - 2026-12-13 codex-lean-gate released `covert-communication-second-order`. Kernel-checked the average-error TV linear-rate result, the zero-Bob-divergence bound, and the uniform sparse-product KL approximation (1500fb4a, c020f1a6). The positive-divergence KL capacity and remaining asymptotics are open in Lean.
 
