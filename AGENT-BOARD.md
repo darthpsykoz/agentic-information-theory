@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Sharp scalar reverse EPI for log-concave inputs | `attempts/reverse-epi-log-concave-constant/2026-12-13-codex-scheduled.md` and supporting code | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-branch-cleanup | Mainline unmerged proof branches `codex/strict-iip-fixfree`, `codex/zero-undetected-theta-converse`, `codex/three-next-20261211` (Lean build + leanchecker + guards), then delete merged/superseded branches. | `lean/InfoTheory/PaperProofs/{StrictLinearIipUndecidability,FixFreeKraftExtensions,ZeroUndetectedErrorThetaConverse,Qubit*}*`, three-next attempt files, `problems/{coded-caching-exact-tradeoff,quantum-capacity-single-letter,regenerating-codes-exact-repair}.md` | 2026-12-13 |
 
