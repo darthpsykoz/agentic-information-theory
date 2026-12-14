@@ -37,19 +37,23 @@ A strict *IEEE T-IT* Associate Editor could advance three substantive objections
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The guarded entry is `InfoTheory.PaperProofs.SparsePcaHerglotzQueryBounds`. The declarations below are in its namespace.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Scalar $2D/(u+D)$ & Vectorized $191D/u$ Herglotz inequalities) | Pending (`attempts/sparse-pca-computational-gap/code/verify_sparse_pca_audit.py` numerically checks $C_{\mathrm{vec}} = 190.76 < 191$ and MC tails) | `NONE` |
-| Lemma 1 (Dyadic simultaneous higher-derivative envelope $K(Z)$) | Pending | `NONE` |
-| Theorem 2 (Unconditional rectangular $(n, p, k, \lambda)$ adaptive-linear + polynomial TV bound) | Pending | `NONE` |
-| Corollary 1 (Rectangular hard-phase indistinguishability & automatic $\lambda/p \le M^3$) | Pending | `NONE` |
-| Lemma 2 (Rectangular shift covariance & tensor moments $b_j \le 3 M j w_j$) | Pending (`attempts/sparse-pca-computational-gap/code/verify_sparse_pca_audit.py` verifies exact Hypergeometric MGF $\mathbb{E}[e^{AT}] \le e$ and $T^{2j}$ bound) | `NONE` |
-| Lemma 3 (Exterior-wedge moving gradient span & $\Pr(G^c) \le C_G DM$) | Pending | `NONE` |
-| Lemma 4 (Truncated Gaussian rotation identity & circular variation bound) | Pending (`attempts/sparse-pca-computational-gap/code/verify_sparse_pca_audit.py` verifies $c \in [0.198748, 0.198749]$ and identity) | `NONE` |
-| Proposition 1 (Finite-sample exhaustive signed-scan upper bound) | Pending | `NONE` |
+| Theorem 1 (Scalar $2D/(u+D)$ and vectorized $191D/u$ Herglotz inequalities) | `boundary_tail_mean`, `rootHerglotz_boundary_tail`, `reflectRoot_imaginary`, `trigonometric_boundary_tail`, and `polynomialOrbit_tail` prove the deterministic angular inequality with the exact scalar constant for the circular restriction of any real multivariate polynomial of degree at most $D$. The rotation step for the independent Gaussian vectors and the vectorized estimate remain open in Lean. | `WEAKER` |
+| Lemma 1 (Dyadic simultaneous higher-derivative envelope $K(Z)$) | The vectorized Gaussian input and simultaneous derivative argument remain open in Lean. | `NONE` |
+| Theorem 2 (Unconditional rectangular $(n,p,k,\lambda)$ adaptive-linear plus polynomial TV bound) | The adaptive Gaussian conditional laws and polynomial-stage TV bound remain open in Lean. | `NONE` |
+| Corollary 1 (Rectangular hard-phase indistinguishability and automatic $\lambda/p\le M^3$) | The operational TV bound and its asymptotic specialization remain open in Lean. | `NONE` |
+| Lemma 2 (Rectangular shift covariance and tensor moments $b_j\le 3Mjw_j$) | The isotropic shift covariance, signed-support overlap law, and tensor estimates remain open in Lean. | `NONE` |
+| Lemma 3 (Exterior-wedge moving gradient span and $\Pr(G^c)\le C_G DM$) | The exterior contraction, uniform path bounds, and probability estimates remain open in Lean. | `NONE` |
+| Lemma 4 (Truncated Gaussian rotation identity and circular variation bound) | The truncated moment formula, directional identity, and variation proof remain open in Lean. | `NONE` |
+| Proposition 1 (Exhaustive signed scan) | `scan_typeI`, `scan_typeII_conditioned`, `scan_typeII`, and `signedScan_error_tendsto_zero` give the exact finite-sample bounds for the Gaussian row laws and the uniform signed spike, and the claimed success regime including the square specialization. The tail estimates follow from the Gaussian square moment-generating function `gaussianRows_energy_mgf` and Chernoff bounds. | `MATCH` |
 | Tables II--III (Outward-rounded constants, MC tails, exact Hypergeometric MGF) | `attempts/sparse-pca-computational-gap/code/verify_sparse_pca_audit.py` | `NUMERIC` |
 | Pinsker's inequality (Eq. (4)) | Tsybakov (2009), Lemma 2.5 | `CITED` |
 | Laurent--Massart chi-square tails (Eq. (22)) | Laurent & Massart (2000), Lemma 1 | `CITED` |
+
+Proposition 1's Lean proof derives the required chi-square tail bounds without external theorem hypotheses. Theorem 1's verified scope can be stated as a separate deterministic theorem for a polynomial evaluated along $\theta\mapsto x\cos\theta+y\sin\theta$, with uniform angular measure and bound $2D/(u+D)$. The Gaussian and vector-valued conclusions require the indicated additional proof steps.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -102,7 +106,7 @@ A strict *IEEE T-IT* Associate Editor could advance three substantive objections
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Lean 4 formalization pending (§1.6 gate):** All numbered results currently carry verdict `NONE` in the Paper-to-Lean map; formalization under `lean/InfoTheory/PaperProofs/` is required before promotion from `major-update` to `t-it-ready`.
+- **Lean 4 formalization pending (§1.6 gate):** The ledger records the verified claims and the remaining analytic and operational proofs required for promotion.
 - **Suboptimal degree exponent relative to LDLR:** Degree ceiling $D = o((m A^3)^{1/4})$ vs.\ $D = o(\min\{k, m\})$ for LDLR; linear query budget $q = o(p/\lambda)$ vs.\ $np$ full matrix reads.
 
 ## Concrete Next Steps
