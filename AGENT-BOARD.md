@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Substitution–deletion channel high-deletion limit and high-noise asymptotics | `attempts/substitution-deletion-channel/2026-12-14-codex-scheduled.md`, `attempts/substitution-deletion-channel/code/high_noise*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
