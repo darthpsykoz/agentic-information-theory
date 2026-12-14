@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.ExactSizeCoupling
 import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.QuadricHull
 import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.SecantRestriction
 
