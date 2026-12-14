@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -5,7 +6,7 @@ import Mathlib.Tactic.Linarith
 
 /-! Scalar steps in the uncoupled LDPC density-evolution argument. -/
 
-open Filter
+open Filter Finset
 open scoped BigOperators Topology
 
 namespace InfoTheory.PaperProofs.UncoupledLdpcBpCapacity
@@ -72,11 +73,186 @@ theorem harmonicGeometricTruncation {r : ℝ} (hr : 0 < r) (hr1 : r < 1) (M : �
   rw [sub_mul, sub_le_iff_le_add]
   linarith
 
+/-- The entropy-gain series after applying the check distribution polynomial
+to the moments. The coefficients and moments are indexed starting at zero. -/
+noncomputable def checkMomentGain (R : ℝ) (j₀ m : ℕ) (c r : ℕ → ℝ) : ℝ :=
+  ∑' n, c n * (1 - r n) * checkPolynomial R j₀ m (r n)
+
+private theorem summable_weightedGain {c r : ℕ → ℝ} (hc : Summable c)
+    (hc₀ : ∀ n, 0 ≤ c n) (hr : ∀ n, r n ∈ Set.Icc (0 : ℝ) 1)
+    (j₀ m : ℕ) (w : ℕ → ℝ) (hw : ∀ j, 0 ≤ w j) :
+    Summable (fun n => c n * (1 - r n) * ∑ j ∈ range m, w j * r n ^ (j₀ + j)) := by
+  apply (hc.mul_right (∑ j ∈ range m, w j)).of_nonneg_of_le
+  · intro n
+    exact mul_nonneg (mul_nonneg (hc₀ n) (sub_nonneg.mpr (hr n).2))
+      (sum_nonneg fun j _ => mul_nonneg (hw j) (pow_nonneg (hr n).1 _))
+  · intro n
+    apply mul_le_mul
+    · exact mul_le_of_le_one_right (hc₀ n) (sub_le_self _ (hr n).1)
+    · exact sum_le_sum fun j _ => mul_le_of_le_one_right (hw j) (pow_le_one₀ (hr n).1 (hr n).2)
+    · exact sum_nonneg fun j _ => mul_nonneg (hw j) (pow_nonneg (hr n).1 _)
+    · exact hc₀ n
+
+/-- The check-side inequality of Lemma 5 for the exact gain series and the
+harmonic entropy estimate of Lemma 4. The BMS moment representation and
+its entropy estimate enter explicitly. -/
+theorem checkMomentGain_lower_from_harmonic {R : ℝ} (hR : 0 < R)
+    {j₀ m : ℕ} (hj₀ : 1 ≤ j₀) (hm : 0 < m)
+    {c r : ℕ → ℝ} (hc : HasSum c 1) (hc₀ : ∀ n, 0 ≤ c n)
+    (hc₁ : c 0 = firstEntropyCoefficient)
+    (hr₀ : R ≤ r 0) (hr₁ : r 0 ≤ 1)
+    (hr : ∀ n, 0 ≤ r n ∧ r n ≤ r 0)
+    (hHarm : r 0 < 1 → (∑' n, c n * (1 - r n)) ≤
+      2 * firstEntropyCoefficient * (1 - r 0) * ∑' n : ℕ, r 0 ^ n / (n + 1)) :
+    1 - r 0 ^ m ≤ checkNormalizer R j₀ m * checkMomentGain R j₀ m c r := by
+  let C := 2 * (j₀ : ℝ)^2 / R^j₀
+  let w (j : ℕ) := C / ((j₀ : ℝ) + j)
+  let f (n : ℕ) := c n * (1 - r n) * ∑ j ∈ range m, r n ^ (j₀ + j)
+  let g (n : ℕ) := c n * (1 - r n) * ∑ j ∈ range m, w j * r n ^ (j₀ + j)
+  let H := ∑' n, c n * (1 - r n)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  have hw (j : ℕ) : 0 ≤ w j := div_nonneg hC (by positivity)
+  have hrI (n : ℕ) : r n ∈ Set.Icc (0 : ℝ) 1 := ⟨(hr n).1, (hr n).2.trans hr₁⟩
+  have hrpos := hR.trans_le hr₀
+  have hf : Summable f := by
+    simpa [f] using summable_weightedGain hc.summable hc₀ hrI j₀ m (fun _ => 1) (fun _ => zero_le_one)
+  have hg : Summable g := summable_weightedGain hc.summable hc₀ hrI j₀ m w hw
+  have hgn (n : ℕ) : 0 ≤ g n := by
+    exact mul_nonneg (mul_nonneg (hc₀ n) (sub_nonneg.mpr (hrI n).2))
+      (sum_nonneg fun j _ => mul_nonneg (hw j) (pow_nonneg (hr n).1 _))
+  have hZ : 0 < checkNormalizer R j₀ m :=
+    (Nat.cast_pos.mpr hm).trans_le (checkNormalizer_ge hR j₀ m)
+  have heq : checkNormalizer R j₀ m * checkMomentGain R j₀ m c r = (∑' n, f n) + ∑' n, g n := by
+    unfold checkMomentGain
+    rw [← tsum_mul_left, ← hf.tsum_add hg]
+    congr 1
+    funext n
+    unfold checkPolynomial
+    have he : (∑ j ∈ range m, checkWeight R j₀ j * r n ^ (j₀ + j)) =
+        (∑ j ∈ range m, r n ^ (j₀ + j)) + ∑ j ∈ range m, w j * r n ^ (j₀ + j) := by
+      rw [← sum_add_distrib]
+      apply sum_congr rfl
+      intro j _
+      dsimp [checkWeight, w, C]
+      ring
+    rw [he]
+    dsimp [f, g]
+    field_simp [hZ.ne']
+  rw [heq]
+  rcases hr₁.eq_or_lt with hr' | hr'
+  · have hfn : ∀ n, 0 ≤ f n := fun n =>
+      mul_nonneg (mul_nonneg (hc₀ n) (sub_nonneg.mpr (hrI n).2))
+        (sum_nonneg fun _ _ => pow_nonneg (hr n).1 _)
+    rw [hr', one_pow, sub_self]
+    exact add_nonneg (tsum_nonneg hfn) (tsum_nonneg hgn)
+  have hgap : 0 ≤ 1 - r 0 ^ m := sub_nonneg.mpr (pow_le_one₀ hrpos.le hr₁)
+  have hHs : Summable (fun n => c n * (1 - r n)) := hc.summable.of_nonneg_of_le
+    (fun n => mul_nonneg (hc₀ n) (sub_nonneg.mpr (hrI n).2))
+    (fun n => mul_le_of_le_one_right (hc₀ n) (sub_le_self _ (hr n).1))
+  have hH₀ : 0 ≤ H := tsum_nonneg fun n => mul_nonneg (hc₀ n) (sub_nonneg.mpr (hrI n).2)
+  have hflat : (1 - r 0 ^ m) * (1 - (j₀ : ℝ) * H) ≤ ∑' n, f n := by
+    have hseries := (hc.summable.sub (hHs.mul_left (j₀ : ℝ))).mul_left (1 - r 0 ^ m)
+    have he : (∑' n, (1 - r 0 ^ m) * (c n - (j₀ : ℝ) * (c n * (1 - r n)))) =
+        (1 - r 0 ^ m) * (1 - (j₀ : ℝ) * H) := by
+      rw [tsum_mul_left, hc.summable.tsum_sub (hHs.mul_left _), hc.tsum_eq, tsum_mul_left]
+    rw [← he]
+    refine hseries.tsum_le_tsum ?_ hf
+    intro n
+    have hn := hrI n
+    have hpow : 1 - (j₀ : ℝ) * (1 - r n) ≤ r n ^ j₀ := by
+      have h := (show ∑ j ∈ range j₀, r n ^ j ≤ (j₀ : ℝ) by
+        simpa using sum_le_sum (fun j (_ : j ∈ range j₀) => pow_le_one₀ hn.1 hn.2))
+      have hb := mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hn.2)
+      rw [geom_sum_mul_neg] at hb
+      linarith
+    have htel : f n = c n * (r n ^ j₀ * (1 - r n ^ m)) := by
+      dsimp [f]
+      simp_rw [pow_add]
+      rw [← mul_sum, ← geom_sum_mul_neg]
+      ring
+    rw [htel]
+    calc
+      _ = (c n * (1 - (j₀ : ℝ) * (1 - r n))) * (1 - r 0 ^ m) := by ring
+      _ ≤ (c n * r n ^ j₀) * (1 - r 0 ^ m) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow (hc₀ n)) hgap
+      _ ≤ _ := by
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_left (sub_le_sub_left (pow_le_pow_left₀ hn.1 (hr n).2 _) _)
+          (mul_nonneg (hc₀ n) (pow_nonneg hn.1 _))
+  have hharm : ((j₀ : ℝ) * H) * (1 - r 0 ^ m) ≤ ∑' n, g n := by
+    have hj : (0 : ℝ) < j₀ := Nat.cast_pos.mpr hj₀
+    have ht : (2 * (j₀ : ℝ)) ≤ C * r 0 ^ j₀ / (j₀ : ℝ) := by
+      apply (le_div_iff₀ hj).mpr
+      have h := pow_le_pow_left₀ hR.le hr₀ j₀
+      have hcoef := mul_le_mul_of_nonneg_left h hC
+      have he : C * R^j₀ = 2 * (j₀ : ℝ)^2 := by
+        unfold C
+        exact div_mul_cancel₀ _ (pow_ne_zero _ hR.ne')
+      rw [he] at hcoef
+      nlinarith
+    have hs : (2 * (j₀ : ℝ)) * (∑ j ∈ range m, r 0 ^ j / (j + 1)) ≤
+        ∑ j ∈ range m, w j * r 0 ^ (j₀ + j) := by
+      rw [mul_sum]
+      apply sum_le_sum
+      intro j _
+      have he : ((j₀ : ℝ) + j) ≤ (j₀ : ℝ) * (j + 1) := by
+        have hl := mul_nonneg (sub_nonneg.mpr (show (1 : ℝ) ≤ j₀ by exact_mod_cast hj₀))
+          (Nat.cast_nonneg (α := ℝ) j)
+        nlinarith
+      calc
+        _ ≤ (C * r 0 ^ j₀ / (j₀ : ℝ)) * (r 0 ^ j / (j + 1)) :=
+          mul_le_mul_of_nonneg_right ht (by positivity)
+        _ = C / ((j₀ : ℝ) * (j + 1)) * r 0 ^ (j₀ + j) := by
+          rw [pow_add]
+          field_simp [hj.ne', show (j : ℝ) + 1 ≠ 0 by positivity]
+        _ ≤ _ := mul_le_mul_of_nonneg_right
+          (div_le_div_of_nonneg_left hC (by positivity) he) (pow_nonneg hrpos.le _)
+    have hcg : 0 ≤ c 0 * (1 - r 0) := mul_nonneg (hc₀ 0) (sub_nonneg.mpr hr₁)
+    calc
+      _ ≤ (j₀ : ℝ) * (2 * firstEntropyCoefficient * (1 - r 0) *
+          (∑' n : ℕ, r 0 ^ n / (n + 1))) * (1 - r 0 ^ m) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hHarm hr') hj.le) hgap
+      _ = (c 0 * (1 - r 0)) * ((2 * (j₀ : ℝ)) *
+          ((1 - r 0 ^ m) * ∑' n : ℕ, r 0 ^ n / (n + 1))) := by rw [hc₁]; ring
+      _ ≤ g 0 := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left
+        (harmonicGeometricTruncation hrpos hr' m) (by positivity)).trans hs) hcg
+      _ ≤ _ := hg.le_tsum 0 (fun n _ => hgn n)
+  linarith only [hflat, hharm]
+
+/-- The scalar comparison that yields the one-step entropy descent and hence
+convergence. Its hypotheses expose the two gain bounds and the degradation
+comparison with the same check channel. -/
+theorem entropyConvergesOfGainBounds (H r checkGain variableGain : ℕ → ℝ)
+    {Z s : ℝ} {m M N : ℕ} (hZ : 0 < Z) (hm : 1 ≤ m) (hN : 0 < N)
+    (hstrict : s * Z * (M : ℝ) / (m : ℝ) < N)
+    (hr : ∀ n, r n ∈ Set.Icc (0 : ℝ) 1)
+    (hH : ∀ n, 0 ≤ H n ∧ H n ≤ Real.sqrt (1 - r n))
+    (hcheck : ∀ n, (1 - r n ^ m) / Z ≤ checkGain n)
+    (hvar : ∀ n, variableGain n ≤ s * (M : ℝ) / ((N : ℝ) * m) * (1 - r n ^ m))
+    (hcomparison : ∀ n, checkGain n - variableGain n ≤ H n - H (n + 1)) :
+    Tendsto r atTop (𝓝 1) ∧ Tendsto H atTop (𝓝 0) := by
+  have hm₀ : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have hN₀ : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hd : 0 < 1 / Z - s * (M : ℝ) / ((N : ℝ) * m) := by
+    apply sub_pos.mpr
+    apply (div_lt_div_iff₀ (by positivity) hZ).mpr
+    have h := (div_lt_iff₀ hm₀).mp hstrict
+    simpa [mul_comm, mul_left_comm, mul_assoc] using h
+  refine entropyConvergesOfDescent H r hd hm hr hH fun n => ?_
+  calc
+    _ = (1 - r n ^ m) / Z - s * (M : ℝ) / ((N : ℝ) * m) * (1 - r n ^ m) := by ring
+    _ ≤ checkGain n - variableGain n := sub_le_sub (hcheck n) (hvar n)
+    _ ≤ _ := hcomparison n
+
 run_cmd do
-  for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation] do
+  for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation,
+      ``eventually_exactRateMatch, ``integral_flatPolynomial, ``integral_checkPolynomial,
+      ``checkNormalizer_ge, ``variableEntropyContraction, ``power_antitone,
+      ``checkPolynomial_ge_lastPower, ``geomGap_le_scaled, ``mixedVariableGainUpper,
+      ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
-      throwError "{result} depends on disallowed axioms: {extra}"
+      throwError m!"{result} depends on disallowed axioms: {extra}"
 
 end InfoTheory.PaperProofs.UncoupledLdpcBpCapacity

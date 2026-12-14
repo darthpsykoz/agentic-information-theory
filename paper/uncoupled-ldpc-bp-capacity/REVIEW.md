@@ -47,15 +47,16 @@ The module `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity` passed the targeted 
 | Lemma 1 (Sufficiency, Mixtures, and Physical Degradation) | Pending Lean 4 formalization | `NONE` |
 | Lemma 2 (Entropy Series and Bhattacharyya Inequalities) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Entropy-Gain Duality, Expansion, and DE Monotonicity) | Pending Lean 4 formalization | `NONE` |
-| Theorem 1 (Universal BMS Capacity Without Spatial Coupling or Degree-Two Nodes) | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.entropyConvergesOfDescent` proves the limits $r_t \to 1$ and $H(x_t) \to 0$ given the scalar descent and entropy bound. Establishing those premises for BMS density evolution and proving Part 2 remain open in Lean. | `WEAKER` |
+| Theorem 1 (Universal BMS Capacity Without Spatial Coupling or Degree-Two Nodes) | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.entropyConvergesOfGainBounds` combines the two scalar gain bounds and the comparison with the same check channel to prove descent and convergence, reusing `entropyConvergesOfDescent`. The full BMS density-evolution interpretation and the threshold limit remain pending. | `WEAKER` |
 | Theorem 2 (Elementary BMS Density-Evolution Converse) | Pending Lean 4 formalization | `NONE` |
 | Corollary 1 (Exact BSC and BMS BP Threshold Supremum) | Pending Lean 4 formalization | `NONE` |
 | Proposition 1 (Exact Asymptotic Degree Scaling) | Pending Lean 4 formalization | `NONE` |
 | Lemma 4 (Harmonic Tail and Geometric Truncation), geometric truncation | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.harmonicGeometricTruncation` proves the exact inequality with $n=m-1$ and $M=M'$. | `MATCH` |
 | Lemma 4, harmonic entropy bound | Pending the BMS moment expansion and harmonic tail summation in Lean | `NONE` |
-| Lemma 5 (Check-Side Telescoping Lower Bound) | Pending Lean 4 formalization | `NONE` |
-| Lemma 6 (Variable-Side Contraction and Telescoping Upper Bound) | Pending Lean 4 formalization | `NONE` |
-| Lemma 7 (Exact Rate Matching and Ratio Asymptotic) | Pending Lean 4 formalization | `NONE` |
+| Lemma 5 (Check-Side Telescoping Lower Bound) | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.checkMomentGain_lower_from_harmonic` proves the bound for the gain series with the exact weights. It uses the moment, coefficient and harmonic entropy hypotheses explicitly. The BMS derivation of those inputs remains pending. | `WEAKER` |
+| Lemma 6 (Variable-Side Contraction and Telescoping Upper Bound) | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.{variableEntropyContraction,mixedVariableGainUpper,geomGap_le_scaled,checkPolynomial_ge_lastPower}` prove the contraction, telescoping mixture inequality, and geometric comparison. The contraction takes entropy monotonicity, the Bhattacharyya bound, and the first-moment entropy gain as scalar inputs. | `WEAKER` |
+| Lemma 7 (Exact Rate Matching and Ratio Asymptotic), existence and uniqueness | `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity.{eventually_exactRateMatch,integral_checkPolynomial,integral_flatPolynomial}` verify the exact integrals and the unique block length and mixture weight in $[0,1)$ for every sufficiently large check truncation. | `MATCH` |
+| Lemma 7, ratio asymptotic | The $qA/\ln M$ correction and its remainder are pending. | `NONE` |
 | Table II (Numerical corroboration, non-theorem) | Reproducible Python script in `attempts/uncoupled-ldpc-bp-capacity/2026-12-12-gemini-4-neon-audit-bp-claim.md` (independently re-verified in Round 2) | `NUMERIC` (corroboration only) |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
@@ -108,9 +109,15 @@ The module `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity` passed the targeted 
 - In the stability discussion, state the fixed-pair instability criterion as $B(c)\lambda'(0)\rho'(1)>1$. For sequence-level non-universality, cite Liu–Urbanke with the additional uniform control required by their theorem. The author version treats the right-regular example informally. These references provide context for the construction, whose proof uses the entropy descent directly.
 - Describe Table II's BEC values as numerical evaluations of the exact scalar recursion. The 64-node Gauss–Laguerre tail quadrature is an approximation and the stated values have no accompanying interval error bound.
 
+### Further skeptical reread and scalar formalization
+
+This reread found no substantive gap in the density-evolution proof. It checked that the LLR retains the posterior after the mixture branch is forgotten, that the shifted harmonic bound uses only the first moment while allowing the flat component's lower bound to be negative, and that the low-$u$ contradiction keeps all $K$ entropy drops above the required floor. The descent subtracts gains with the same $y_t$. In the rate step the integer bracket assigns its shared endpoint to mixture weight zero at the next block length, and the limit keeps $j_0$ and $K$ fixed before taking $M\to\infty$. The existing caveats on stability context and numerical quadrature still apply.
+
+The targeted entry build, standard-axiom guard, and kernel replay passed for `InfoTheory.PaperProofs.UncoupledLdpcBpCapacity` and the new `UncoupledLdpcBpCapacitySupport.RateMatching` and `UncoupledLdpcBpCapacitySupport.VariableDescent` modules. The new declarations use no cited-theorem hypotheses.
+
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Lean 4 formalization pending:** Geometric truncation and the scalar convergence implication are kernel-checked. The universal capacity theorem, converse, and BMS layer remain unresolved in Lean. This blocks promotion to `t-it-ready` under §1.6.
+- **Lean 4 formalization pending:** The ledger records the checked scalar convergence, telescoping bounds, and finite rate matching. The universal capacity theorem, converse, and BMS layer remain unresolved in Lean. This blocks promotion to `t-it-ready` under §1.6.
 - **Non-optimal degree scaling:** Average degrees grow as $\Theta(\varepsilon e^{qA/\varepsilon})$ rather than Sason–Urbanke's $\Omega(\log(1/\varepsilon))$ lower bound (stated transparently as an open problem).
 - **Primary-source full-text note:** Several classical papers (e.g., Richardson & Urbanke 2008 Ch. 4, Sason & Urbanke 2003) were verified via open scholarly indices, arXiv metadata, and repository summaries rather than full-text PDFs; citations in `main.tex` deliberately avoid citing specific internal equation/theorem numbers not directly verified.
 
