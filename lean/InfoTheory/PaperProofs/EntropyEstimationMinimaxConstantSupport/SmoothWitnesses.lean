@@ -3,6 +3,9 @@ import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.Analysis.Fourier.Convolution
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
@@ -1413,6 +1416,341 @@ theorem planarWitnessCosineTaper_pairing_tendsto (σ : SignedMeasure ℂ) (κ : 
       simpa only [Function.comp_def, planarWitnessCosineTaper_atZero, one_smul] using
         ((hc.tendsto 0).comp hε).smul (tendsto_const_nhds (x := f z))
 
+private noncomputable def planarWitnessBumpSchwartz : 𝓢(ℂ,ℂ) :=
+  (planarWitnessFrequencyBump_hasCompactSupport.comp_left Complex.ofReal_zero).toSchwartzMap
+    (Complex.ofRealCLM.contDiff.comp planarWitnessFrequencyBump_contDiff)
+
+private theorem planarWitnessBumpSchwartz_apply (z : ℂ) :
+    planarWitnessBumpSchwartz z = (planarWitnessFrequencyBump z : ℂ) := rfl
+
+private theorem fourier_eq_planarWitnessPhase (f : ℂ → ℂ) (ξ : ℂ) :
+    𝓕 f ξ = ∫ z, radialWitnessFourierPhase ((2*Real.pi) • ξ) z * f z := by
+  rw [Real.fourier_eq']
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun z => by
+    change Complex.exp ((↑(-2*Real.pi*⟪z,ξ⟫_ℝ))*Complex.I) * f z =
+      radialWitnessFourierPhase ((2*Real.pi) • ξ) z * f z
+    have hi : ⟪z,ξ⟫_ℝ = (star ξ*z).re :=
+      (real_inner_comm ξ z).trans (congrArg Complex.re (RCLike.inner_apply' ξ z))
+    have hr : (star ((2*Real.pi) • ξ) * z).re = (2*Real.pi)*(star ξ*z).re := by
+      rw [star_smul, star_trivial, smul_mul_assoc, Complex.smul_re, smul_eq_mul]
+    rw [radialWitnessFourierPhase, hi, hr, neg_mul]
+    rw [neg_mul]
+
+private noncomputable def planarWitnessRotation (u : ℂ) (hu : ‖u‖ = 1) : ℂ ≃ₗᵢ[ℝ] ℂ where
+  toLinearEquiv :=
+    { Equiv.mulLeft₀ u (by intro h; simp [h] at hu) with
+      map_add' := fun x y => mul_add u x y
+      map_smul' := fun r z => mul_smul_comm r u z }
+  norm_map' z := by
+    change ‖u*z‖ = ‖z‖
+    rw [norm_mul, hu, one_mul]
+
+private theorem planarWitnessFourierPhase_rotate (u ξ z : ℂ) (hu : ‖u‖ = 1) :
+    radialWitnessFourierPhase (u*ξ) (u*z) = radialWitnessFourierPhase ξ z := by
+  have huu : star u*u = 1 := by
+    change (starRingEnd ℂ u)*u = 1
+    rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hu, one_pow, Complex.ofReal_one]
+  unfold radialWitnessFourierPhase
+  have he : star (u*ξ) * (u*z) = star ξ * z := by
+    rw [star_mul, show star ξ * star u * (u*z) = (star u*u) * (star ξ*z) by ring, huu, one_mul]
+  rw [he]
+
+private theorem planarWitnessFrequencyBump_rotate (u z : ℂ) (hu : ‖u‖ = 1) :
+    planarWitnessFrequencyBump (u*z) = planarWitnessFrequencyBump z := by
+  simp only [planarWitnessFrequencyBump, planarWitnessRawBump, norm_mul, hu, one_mul]
+
+private theorem planarWitnessBumpFourier_rotate (u z : ℂ) (hu : ‖u‖ = 1) :
+    (𝓕 planarWitnessBumpSchwartz) (u*z) = (𝓕 planarWitnessBumpSchwartz) z := by
+  simp only [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
+  let e := planarWitnessRotation u hu
+  let f (η : ℂ) := radialWitnessFourierPhase ((2*Real.pi) • (u*z)) η * planarWitnessBumpSchwartz η
+  change (∫ η, f η) = _
+  rw [← e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun η => by
+    change radialWitnessFourierPhase ((2*Real.pi) • (u*z)) (u*η) * planarWitnessBumpSchwartz (u*η) =
+      radialWitnessFourierPhase ((2*Real.pi) • z) η * planarWitnessBumpSchwartz η
+    rw [← mul_smul_comm, planarWitnessFourierPhase_rotate _ _ _ hu,
+      planarWitnessBumpSchwartz_apply, planarWitnessBumpSchwartz_apply, planarWitnessFrequencyBump_rotate _ _ hu]
+
+private theorem planarWitnessBumpFourier_even (z : ℂ) :
+    (𝓕 planarWitnessBumpSchwartz) (-z) = (𝓕 planarWitnessBumpSchwartz) z := by
+  simpa only [neg_one_mul] using planarWitnessBumpFourier_rotate (-1) z (by norm_num)
+
+private theorem radialWitnessFourierPhase_star (ξ z : ℂ) :
+    star (radialWitnessFourierPhase ξ z) = radialWitnessFourierPhase (-ξ) z := by
+  unfold radialWitnessFourierPhase
+  rw [star_neg, neg_mul, Complex.neg_re, neg_neg]
+  change starRingEnd ℂ (Complex.exp ((↑(-((star ξ*z).re)))*Complex.I)) = _
+  rw [← Complex.exp_conj]
+  simp
+  congr 1
+  ring
+
+private theorem planarWitnessBumpFourier_im (z : ℂ) :
+    ((𝓕 planarWitnessBumpSchwartz) z).im = 0 := by
+  let F (η : ℂ) := radialWitnessFourierPhase ((2*Real.pi) • z) η * planarWitnessBumpSchwartz η
+  have he := planarWitnessBumpFourier_even z
+  simp only [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase, smul_neg] at he
+  have hF : ∫ η, star (F η) = ∫ η, F η := by
+    calc
+      _ = ∫ η, radialWitnessFourierPhase (-((2*Real.pi) • z)) η * planarWitnessBumpSchwartz η := by
+        apply integral_congr_ae
+        exact Filter.Eventually.of_forall fun η => by
+          change star (F η) = _
+          rw [show F η = radialWitnessFourierPhase ((2*Real.pi) • z) η * planarWitnessBumpSchwartz η from rfl,
+            star_mul, radialWitnessFourierPhase_star, planarWitnessBumpSchwartz_apply]
+          change (starRingEnd ℂ) (planarWitnessFrequencyBump η : ℂ) *
+            radialWitnessFourierPhase (-((2*Real.pi) • z)) η = _
+          rw [Complex.conj_ofReal]
+          change (planarWitnessFrequencyBump η : ℂ) * radialWitnessFourierPhase (-((2*Real.pi) • z)) η =
+            radialWitnessFourierPhase (-((2*Real.pi) • z)) η * planarWitnessBumpSchwartz η
+          rw [planarWitnessBumpSchwartz_apply η, mul_comm]
+      _ = _ := he
+  have hstar : (∫ η, star (F η)) = star (∫ η, F η) := integral_conj
+  rw [hstar] at hF
+  rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
+  have h := congrArg Complex.im hF
+  change -(∫ η, F η).im = (∫ η, F η).im at h
+  change (∫ η, F η).im = 0
+  linarith
+
+private noncomputable def planarWitnessBumpSelfConvolution : 𝓢(ℂ,ℂ) :=
+  SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) planarWitnessBumpSchwartz planarWitnessBumpSchwartz
+
+private theorem planarWitnessBumpSelfConvolution_zero {ξ : ℂ} (hξ : 2 < ‖ξ‖) :
+    planarWitnessBumpSelfConvolution ξ = 0 := by
+  rw [planarWitnessBumpSelfConvolution, SchwartzMap.convolution_apply]
+  rw [MeasureTheory.convolution]
+  rw [← integral_zero ℂ]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun η => by
+    change planarWitnessBumpSchwartz η * planarWitnessBumpSchwartz (ξ-η) = 0
+    simp only [planarWitnessBumpSchwartz_apply]
+    have hb (w : ℂ) (hw : 1 < ‖w‖) : planarWitnessFrequencyBump w = 0 := by
+      rw [planarWitnessFrequencyBump, planarWitnessRawBump_zero hw.le, zero_div]
+    by_cases h : 1 < ‖η‖
+    · rw [hb _ h, Complex.ofReal_zero, zero_mul]
+    · have h' : 1 < ‖ξ-η‖ := by
+        have ht := norm_add_le η (ξ-η)
+        rw [show η+(ξ-η)=ξ by ring] at ht
+        linarith
+      rw [hb _ h', Complex.ofReal_zero, mul_zero]
+
+private noncomputable def planarWitnessKernelRawSchwartz : 𝓢(ℂ,ℝ) :=
+  SchwartzMap.postcompCLM Complex.reCLM (𝓕 planarWitnessBumpSelfConvolution)
+
+private theorem planarWitnessKernelComplex_eq (z : ℂ) :
+    (𝓕 planarWitnessBumpSelfConvolution) z = (𝓕 planarWitnessBumpSchwartz) z ^ 2 := by
+  rw [planarWitnessBumpSelfConvolution, SchwartzMap.fourier_convolution]
+  change (𝓕 planarWitnessBumpSchwartz) z * (𝓕 planarWitnessBumpSchwartz) z = _
+  rw [sq]
+
+private theorem planarWitnessKernelRawSchwartz_apply (z : ℂ) :
+    planarWitnessKernelRawSchwartz z = ((𝓕 planarWitnessBumpSchwartz) z).re^2 := by
+  rw [planarWitnessKernelRawSchwartz, SchwartzMap.postcompCLM_apply, planarWitnessKernelComplex_eq]
+  change (((𝓕 planarWitnessBumpSchwartz) z)^2).re = _
+  simp only [sq, Complex.mul_re, planarWitnessBumpFourier_im, zero_mul, sub_zero]
+
+private theorem planarWitnessKernelRawSchwartz_coe (z : ℂ) :
+    (planarWitnessKernelRawSchwartz z : ℂ) = (𝓕 planarWitnessBumpSelfConvolution) z := by
+  rw [planarWitnessKernelRawSchwartz_apply, planarWitnessKernelComplex_eq]
+  apply Complex.ext
+  · simp only [Complex.ofReal_re, sq, Complex.mul_re, planarWitnessBumpFourier_im, zero_mul, sub_zero]
+  · simp [sq, Complex.mul_im, planarWitnessBumpFourier_im]
+
+private theorem planarWitnessKernelRawSchwartz_integral_pos :
+    0 < ∫ z, planarWitnessKernelRawSchwartz z := by
+  apply integral_pos_of_integrable_nonneg_ne_zero (x := (0 : ℂ))
+    planarWitnessKernelRawSchwartz.continuous planarWitnessKernelRawSchwartz.integrable
+    (fun z => by rw [planarWitnessKernelRawSchwartz_apply]; positivity)
+  have hz : (𝓕 planarWitnessBumpSchwartz) 0 = (1 : ℂ) := by
+    rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase, smul_zero]
+    simp only [radialWitnessFourierPhase, star_zero, zero_mul, Complex.zero_re, neg_zero,
+      Complex.ofReal_zero, Complex.exp_zero, one_mul, planarWitnessBumpSchwartz_apply, integral_complex_ofReal,
+      planarWitnessFrequencyBump_integral, Complex.ofReal_one]
+  simp [planarWitnessKernelRawSchwartz_apply, hz]
+
+/-- The radial nonnegative Schwartz probability density used to truncate the
+support of the witness's Fourier transform. -/
+noncomputable def planarWitnessBandKernelDensity : 𝓢(ℂ,ℝ) :=
+  (∫ z, planarWitnessKernelRawSchwartz z)⁻¹ • planarWitnessKernelRawSchwartz
+
+theorem planarWitnessBandKernelDensity_nonneg (z : ℂ) : 0 ≤ planarWitnessBandKernelDensity z := by
+  change 0 ≤ (∫ z, planarWitnessKernelRawSchwartz z)⁻¹ * planarWitnessKernelRawSchwartz z
+  rw [planarWitnessKernelRawSchwartz_apply z]
+  exact mul_nonneg (inv_nonneg.mpr planarWitnessKernelRawSchwartz_integral_pos.le) (sq_nonneg _)
+
+theorem planarWitnessBandKernelDensity_rotate (u z : ℂ) (hu : ‖u‖ = 1) :
+    planarWitnessBandKernelDensity (u*z) = planarWitnessBandKernelDensity z := by
+  simp only [planarWitnessBandKernelDensity, smul_apply,
+    planarWitnessKernelRawSchwartz_apply, planarWitnessBumpFourier_rotate u z hu]
+
+theorem planarWitnessBandKernelDensity_integral : (∫ z, planarWitnessBandKernelDensity z) = 1 := by
+  simp only [planarWitnessBandKernelDensity, smul_apply, smul_eq_mul, integral_const_mul,
+    inv_mul_cancel₀ planarWitnessKernelRawSchwartz_integral_pos.ne']
+
+/-- A centered radial probability kernel with Schwartz density and bounded
+Fourier support. -/
+noncomputable def planarWitnessBandKernel : Measure ℂ :=
+  volume.withDensity (fun z => ENNReal.ofReal (planarWitnessBandKernelDensity z))
+
+instance : IsProbabilityMeasure planarWitnessBandKernel where
+  measure_univ := by
+    have hi : Integrable (fun z => planarWitnessBandKernelDensity z) (volume : Measure ℂ) :=
+      planarWitnessBandKernelDensity.integrable
+    rw [planarWitnessBandKernel, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+      ← ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall planarWitnessBandKernelDensity_nonneg),
+      planarWitnessBandKernelDensity_integral, ENNReal.ofReal_one]
+
+theorem planarWitnessBandKernel_secondMoment :
+    Integrable (fun z : ℂ => ‖z‖^2) planarWitnessBandKernel := by
+  have hm := planarWitnessBandKernelDensity.continuous.measurable.ennreal_ofReal
+  rw [planarWitnessBandKernel, integrable_withDensity_iff_integrable_smul' hm
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp only [ENNReal.toReal_ofReal (planarWitnessBandKernelDensity_nonneg _), smul_eq_mul]
+  simpa only [smul_eq_mul, mul_comm, Real.norm_of_nonneg (planarWitnessBandKernelDensity_nonneg _)] using
+    planarWitnessBandKernelDensity.integrable_pow_mul volume 2
+
+theorem planarWitnessBandKernel_centered : (∫ z, z ∂planarWitnessBandKernel) = 0 := by
+  let f (z : ℂ) := planarWitnessBandKernelDensity z • z
+  have he (z : ℂ) : f (-z) = -f z := by
+    have h := planarWitnessBandKernelDensity_rotate (-1) z (by norm_num)
+    dsimp only [f]
+    rw [show planarWitnessBandKernelDensity (-z) = planarWitnessBandKernelDensity z by
+      simpa only [neg_one_mul] using h, smul_neg]
+  have h := (Measure.measurePreserving_neg (volume : Measure ℂ)).integral_comp
+    (Homeomorph.neg ℂ).measurableEmbedding f
+  simp_rw [he, integral_neg] at h
+  rw [planarWitnessBandKernel, integral_withDensity_eq_integral_toReal_smul
+    planarWitnessBandKernelDensity.continuous.measurable.ennreal_ofReal
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp only [ENNReal.toReal_ofReal (planarWitnessBandKernelDensity_nonneg _)]
+  change (∫ z, f z) = 0
+  exact neg_eq_self.mp h
+
+/-- The exact Fourier cutoff of the radial Schwartz smoothing kernel. -/
+theorem planarWitnessBandKernel_fourier_zero {ξ : ℂ} (hξ : 4*Real.pi < ‖ξ‖) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessBandKernel) = 0 := by
+  let w : ℂ := (2*Real.pi)⁻¹ • ξ
+  have hp : 0 < 2*Real.pi := by positivity
+  have hw : (2*Real.pi) • w = ξ := by
+    unfold w
+    rw [smul_smul, mul_inv_cancel₀ hp.ne', one_smul]
+  have hw' : 2 < ‖w‖ := by
+    unfold w
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hp.le), ← div_eq_inv_mul]
+    apply (lt_div_iff₀ hp).mpr
+    linarith
+  have hη : (𝓕 (𝓕 planarWitnessBumpSelfConvolution)) w = planarWitnessBumpSelfConvolution (-w) := by
+    have hh : (𝓕⁻ (𝓕 planarWitnessBumpSelfConvolution : 𝓢(ℂ,ℂ)) : 𝓢(ℂ,ℂ)) =
+        planarWitnessBumpSelfConvolution := FourierTransform.fourierInv_fourier_eq _
+    have h := congrArg (fun f : 𝓢(ℂ,ℂ) => f (-w)) hh
+    simpa only [SchwartzMap.fourierInv_coe, Real.fourierInv_eq_fourier_neg, neg_neg, SchwartzMap.fourier_coe] using h
+  rw [planarWitnessBandKernel, integral_withDensity_eq_integral_toReal_smul
+    planarWitnessBandKernelDensity.continuous.measurable.ennreal_ofReal
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp_rw [ENNReal.toReal_ofReal (planarWitnessBandKernelDensity_nonneg _)]
+  have hc (z : ℂ) : planarWitnessBandKernelDensity z • radialWitnessFourierPhase ξ z =
+      (∫ x, planarWitnessKernelRawSchwartz x)⁻¹ •
+        (planarWitnessKernelRawSchwartz z • radialWitnessFourierPhase ξ z) := by
+    change ((∫ x, planarWitnessKernelRawSchwartz x)⁻¹ • planarWitnessKernelRawSchwartz z) •
+      radialWitnessFourierPhase ξ z = _
+    exact smul_assoc _ _ _
+  simp_rw [hc]
+  rw [integral_smul]
+  have he : (∫ z, planarWitnessKernelRawSchwartz z • radialWitnessFourierPhase ξ z) =
+      (𝓕 (𝓕 planarWitnessBumpSelfConvolution)) w := by
+    have hfour : (𝓕 (𝓕 planarWitnessBumpSelfConvolution)) w =
+        ∫ z, radialWitnessFourierPhase ((2*Real.pi) • w) z *
+          (𝓕 planarWitnessBumpSelfConvolution) z :=
+      fourier_eq_planarWitnessPhase ((𝓕 planarWitnessBumpSelfConvolution : 𝓢(ℂ,ℂ)) : ℂ → ℂ) w
+    rw [hfour,hw]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun z => by
+      change planarWitnessKernelRawSchwartz z • radialWitnessFourierPhase ξ z =
+        radialWitnessFourierPhase ξ z * (𝓕 planarWitnessBumpSelfConvolution) z
+      rw [Complex.real_smul, planarWitnessKernelRawSchwartz_coe, mul_comm]
+  rw [he, hη, planarWitnessBumpSelfConvolution_zero (by simpa only [norm_neg] using hw'), smul_zero]
+
+private theorem planarWitnessMeasure_charFun (μ : Measure ℂ) (ξ : ℂ) :
+    charFun μ (-ξ) = ∫ z, radialWitnessFourierPhase ξ z ∂μ := by
+  rw [charFun_apply]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun z => by
+    have hi : ⟪z,ξ⟫_ℝ = (star ξ*z).re :=
+      (real_inner_comm ξ z).trans (congrArg Complex.re (RCLike.inner_apply' ξ z))
+    change Complex.exp ((⟪z,-ξ⟫_ℝ : ℂ)*Complex.I) = radialWitnessFourierPhase ξ z
+    rw [radialWitnessFourierPhase, inner_neg_right, hi]
+
+/-- The planar Fourier characteristic transform determines the signed
+measure. -/
+theorem planarWitnessFourier_injective : Function.Injective planarWitnessFourier := by
+  intro σ τ h
+  let p := σ.toJordanDecomposition.posPart
+  let q := σ.toJordanDecomposition.negPart
+  let r := τ.toJordanDecomposition.posPart
+  let s := τ.toJordanDecomposition.negPart
+  have he : p+s = r+q := by
+    apply Measure.ext_of_charFun
+    funext ξ
+    rw [← neg_neg ξ, planarWitnessMeasure_charFun, planarWitnessMeasure_charFun]
+    rw [integral_add_measure (radialWitnessFourierPhase_integrable p _) (radialWitnessFourierPhase_integrable s _),
+      integral_add_measure (radialWitnessFourierPhase_integrable r _) (radialWitnessFourierPhase_integrable q _)]
+    have h' := congrFun h (-ξ)
+    rw [planarWitnessFourier_eq_jordan, planarWitnessFourier_eq_jordan] at h'
+    change (∫ x, radialWitnessFourierPhase (-ξ) x ∂p) -
+        (∫ x, radialWitnessFourierPhase (-ξ) x ∂q) =
+      (∫ x, radialWitnessFourierPhase (-ξ) x ∂r) -
+        (∫ x, radialWitnessFourierPhase (-ξ) x ∂s) at h'
+    exact sub_eq_sub_iff_add_eq_add.mp h'
+  have he' : p.toSignedMeasure + s.toSignedMeasure = r.toSignedMeasure + q.toSignedMeasure := by
+    rw [← Measure.toSignedMeasure_add, ← Measure.toSignedMeasure_add]
+    ext1 U hU
+    rw [Measure.toSignedMeasure_apply_measurable hU, Measure.toSignedMeasure_apply_measurable hU, he]
+  have hs : σ = p.toSignedMeasure - q.toSignedMeasure :=
+    (SignedMeasure.toSignedMeasure_toJordanDecomposition σ).symm
+  have ht : τ = r.toSignedMeasure - s.toSignedMeasure :=
+    (SignedMeasure.toSignedMeasure_toJordanDecomposition τ).symm
+  rw [hs, ht]
+  exact sub_eq_sub_iff_add_eq_add.mpr he'
+
+private theorem planarWitnessFourier_neg (σ : SignedMeasure ℂ) (ξ : ℂ) :
+    planarWitnessFourier σ (-ξ) = star (planarWitnessFourier σ ξ) := by
+  rw [planarWitnessFourier_eq_jordan, planarWitnessFourier_eq_jordan, star_sub]
+  change _ = starRingEnd ℂ (∫ z, radialWitnessFourierPhase ξ z ∂σ.toJordanDecomposition.posPart) -
+    starRingEnd ℂ (∫ z, radialWitnessFourierPhase ξ z ∂σ.toJordanDecomposition.negPart)
+  rw [← integral_conj, ← integral_conj]
+  simp_rw [show ∀ z, (starRingEnd ℂ) (radialWitnessFourierPhase ξ z) = radialWitnessFourierPhase (-ξ) z
+    from radialWitnessFourierPhase_star ξ]
+
+private theorem radialWitnessFourierPhase_scale (δ : ℝ) (ξ z : ℂ) :
+    radialWitnessFourierPhase ξ (δ • z) = radialWitnessFourierPhase (δ • ξ) z := by
+  unfold radialWitnessFourierPhase
+  have h : star ξ * (δ • z) = star (δ • ξ) * z := by
+    rw [star_smul, star_trivial δ, smul_mul_assoc, mul_smul_comm δ]
+  rw [h]
+
+/-- Spatial scaling of a kernel scales the argument of its Fourier transform. -/
+theorem planarWitnessScaleKernel_fourier (κ : Measure ℂ) (δ : ℝ) (ξ : ℂ) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessScaleKernel κ δ) =
+      ∫ z, radialWitnessFourierPhase (δ • ξ) z ∂κ := by
+  have hm : Measurable (fun z : ℂ => δ • z) := by fun_prop
+  rw [planarWitnessScaleKernel, integral_map hm.aemeasurable
+    (radialWitnessFourierPhase_continuous ξ).aestronglyMeasurable]
+  simp only [radialWitnessFourierPhase_scale]
+
+/-- A positive shrinkage of the smoothing kernel keeps a finite Fourier
+cutoff at the reciprocally dilated radius. -/
+theorem planarWitnessBandKernel_scaled_fourier_zero {δ : ℝ} (hδ : 0 < δ) {ξ : ℂ}
+    (hξ : (4*Real.pi)/δ < ‖ξ‖) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂planarWitnessScaleKernel planarWitnessBandKernel δ) = 0 := by
+  rw [planarWitnessScaleKernel_fourier]
+  apply planarWitnessBandKernel_fourier_zero
+  rw [norm_smul, Real.norm_of_nonneg hδ.le]
+  simpa only [mul_comm δ] using (div_lt_iff₀ hδ).mp hξ
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -1436,7 +1774,13 @@ run_cmd do
       ``planarWitnessFrequencyBump_hasCompactSupport, ``planarWitnessFrequencyBump_integral,
       ``planarWitnessFrequencyMeasure, ``planarWitnessFrequencyMeasure_ae_unit,
       ``planarWitnessFrequencyBump_taper_allMoments,
-      ``planarWitnessFrequencyBump_taper_fourier_contDiff, ``planarWitnessCosineTaper_pairing_tendsto] do
+      ``planarWitnessFrequencyBump_taper_fourier_contDiff, ``planarWitnessCosineTaper_pairing_tendsto,
+      ``planarWitnessBandKernelDensity, ``planarWitnessBandKernelDensity_nonneg,
+      ``planarWitnessBandKernelDensity_rotate, ``planarWitnessBandKernelDensity_integral,
+      ``planarWitnessBandKernel, ``planarWitnessBandKernel_secondMoment, ``planarWitnessBandKernel_centered,
+      ``planarWitnessBandKernel_fourier_zero,
+      ``planarWitnessFourier_injective, ``planarWitnessScaleKernel_fourier,
+      ``planarWitnessBandKernel_scaled_fourier_zero] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
