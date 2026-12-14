@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for gaussian-erasure-fading-dispersion | `paper/gaussian-erasure-fading-dispersion/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianErasureFadingDispersion*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for envelope-universal-redundancy | `paper/envelope-universal-redundancy/REVIEW.md`, `lean/InfoTheory/PaperProofs/EnvelopeUniversalRedundancy*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for non-grs-mds-schur-classification | `paper/non-grs-mds-schur-classification/REVIEW.md`, `lean/InfoTheory/PaperProofs/NonGrsMdsSchurClassification*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for reverse-epi-log-concave-sharp-constant | `paper/reverse-epi-log-concave-sharp-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReverseEpiLogConcaveSharpConstant*` | 2026-12-13 |
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `gaussian-erasure-fading-dispersion`. Kernel checked Gaussian erasure/coherent code equivalence, the finite-code likelihood converse, both density caps and the frequency bound. Asymptotic expansions and posterior-density bounds remain open.
 
 - 2026-12-13 codex-lean-gate released `qary-deletion-large-alphabet`. Exact repetition-deficit root checked. The finite-q certificate remains open after the verifier failed to enclose exp(1).
 
