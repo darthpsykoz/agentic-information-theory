@@ -1,13 +1,18 @@
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.Mul
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Probability.Distributions.Gamma
+import Mathlib.Probability.Distributions.Pareto
 import Mathlib.Tactic
 
 /-! The Laguerre equation and the weighted integration by parts used to
 control the mixed-Poisson discrepancy. -/
 
-open Function MeasureTheory Set
+open Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ContDiff Nat NNReal Topology
 
 namespace InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant
@@ -453,11 +458,309 @@ theorem mixedPoissonMass_discrepancy_tail_log (σ : SignedMeasure ℝ≥0) (hSze
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left haux hC) (by positivity))
     (by positivity))
 
+private theorem gammaPDF_measurable (a r : ℝ) : Measurable (gammaPDF a r) :=
+  (measurable_gammaPDFReal a r).ennreal_ofReal
+
+private theorem paretoPDF_measurable (a r : ℝ) : Measurable (paretoPDF a r) :=
+  (measurable_paretoPDFReal a r).ennreal_ofReal
+
+private theorem gammaPDF_natShape_toReal (k : ℕ) (x : ℝ) (hx : 0 ≤ x) :
+    (gammaPDF ((k : ℝ)+1) 1 x).toReal = poissonTest 1 k x := by
+  rw [gammaPDF_of_nonneg hx, ENNReal.toReal_ofReal (by positivity)]
+  simp only [Real.one_rpow, Real.Gamma_nat_eq_factorial, add_sub_cancel_right, Real.rpow_natCast,
+    one_mul, poissonTest, div_one]
+  ring
+
+private theorem gamma_natShape_integral (k : ℕ) (f : ℝ → ℝ) :
+    (∫ x, f x ∂gammaMeasure ((k : ℝ)+1) 1) =
+      ∫ x in Ioi (0 : ℝ), poissonTest 1 k x * f x := by
+  rw [gammaMeasure, integral_withDensity_eq_integral_toReal_smul (gammaPDF_measurable _ _)
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top), ← setIntegral_univ]
+  calc
+    _ = ∫ x in Ici (0 : ℝ), (gammaPDF ((k : ℝ)+1) 1 x).toReal * f x := by
+      change (∫ x in univ, (gammaPDF ((k : ℝ)+1) 1 x).toReal * f x) = _
+      apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero MeasurableSet.univ (subset_univ _)
+      intro x hx
+      rw [gammaPDF_of_neg (lt_of_not_ge hx.2), ENNReal.toReal_zero, zero_mul]
+    _ = _ := by
+      rw [integral_Ici_eq_integral_Ioi]
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro x hx
+      change (gammaPDF ((k : ℝ)+1) 1 x).toReal * f x = poissonTest 1 k x * f x
+      rw [gammaPDF_natShape_toReal k x hx.le]
+
+private theorem gamma_moment_integrand (k : ℕ) (x : ℝ) :
+    poissonTest 1 k x * x = Real.exp (-x) * x^(k+1) / (k ! : ℝ) := by
+  rw [poissonTest, div_one, pow_succ]
+  ring
+
+private theorem gamma_natShape_integrable_linear (k : ℕ) :
+    Integrable (fun x : ℝ => x) (gammaMeasure ((k : ℝ)+1) 1) := by
+  rw [gammaMeasure, integrable_withDensity_iff_integrable_smul' (gammaPDF_measurable _ _)
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  rw [← integrableOn_univ]
+  have h : IntegrableOn (fun x : ℝ => (gammaPDF ((k : ℝ)+1) 1 x).toReal * x) (Ioi 0) := by
+    have hI : IntegrableOn (fun x : ℝ => Real.exp (-x) * x^(k+1) / (k ! : ℝ)) (Ioi 0) := by
+      have hG := Real.GammaIntegral_convergent (s := ((k+1 : ℕ) : ℝ)+1) (by positivity)
+      have hI' : IntegrableOn (fun x : ℝ => Real.exp (-x) * x^(k+1)) (Ioi 0) := by
+        simpa only [add_sub_cancel_right, Real.rpow_natCast] using hG
+      exact hI'.div_const _
+    apply hI.congr_fun _ measurableSet_Ioi
+    intro x hx
+    change _ = (gammaPDF ((k : ℝ)+1) 1 x).toReal * x
+    rw [gammaPDF_natShape_toReal k x hx.le, gamma_moment_integrand]
+  have hClosed := (integrableOn_Ici_iff_integrableOn_Ioi (b := (0 : ℝ))).mpr h
+  exact hClosed.of_ae_sdiff_eq_zero MeasurableSet.univ.nullMeasurableSet
+    (Filter.Eventually.of_forall fun x hx => by
+      change (gammaPDF ((k : ℝ)+1) 1 x).toReal * x = 0
+      rw [gammaPDF_of_neg (lt_of_not_ge hx.2), ENNReal.toReal_zero, zero_mul])
+
+private theorem gamma_natShape_mean (k : ℕ) :
+    (∫ x : ℝ, x ∂gammaMeasure ((k : ℝ)+1) 1) = (k : ℝ)+1 := by
+  rw [gamma_natShape_integral]
+  simp_rw [gamma_moment_integrand]
+  rw [integral_div]
+  have he := Real.Gamma_eq_integral (s := ((k+1 : ℕ) : ℝ)+1) (by positivity)
+  rw [Real.Gamma_nat_eq_factorial] at he
+  simp only [add_sub_cancel_right, Real.rpow_natCast] at he
+  rw [← he, Nat.factorial_succ, Nat.cast_mul]
+  field_simp
+  push_cast
+  ring
+
+set_option maxHeartbeats 500000 in
+/-- Jensen's exact lower bound for the polynomial denominator under the
+Gamma likelihood of a count. -/
+theorem poissonTest_gamma_jensen {L : ℝ} (hL : 0 < L) (k : ℕ) :
+    (1 + L*(k+1))^(-5 : ℤ) ≤
+      ∫ x in Ioi (0 : ℝ), poissonTest 1 k x * (1+L*x)^(-5 : ℤ) := by
+  let μ := gammaMeasure ((k : ℝ)+1) 1
+  let inst : IsProbabilityMeasure μ := isProbabilityMeasure_gammaMeasure (by positivity) zero_lt_one
+  let f (x : ℝ) := 1+L*x
+  let g (x : ℝ) := x^(-5 : ℤ)
+  have hμ : ∀ᵐ x ∂μ, 0 ≤ x := by
+    rw [show μ = volume.withDensity (gammaPDF ((k : ℝ)+1) 1) by rfl,
+      ae_withDensity_iff (gammaPDF_measurable _ _)]
+    exact Filter.Eventually.of_forall fun x hx => le_of_not_gt fun h =>
+      hx (gammaPDF_of_neg h)
+  have hconv : ConvexOn ℝ (Ici 1) g :=
+    (convexOn_zpow (𝕜 := ℝ) (-5)).subset
+      (fun _ hx => mem_Ioi.mpr (zero_lt_one.trans_le (mem_Ici.mp hx))) (convex_Ici 1)
+  have hgc : ContinuousOn g (Ici 1) := continuousOn_id.zpow₀ (-5)
+    (fun _ hx => Or.inl (zero_lt_one.trans_le (mem_Ici.mp hx)).ne')
+  have hfi : Integrable f μ := (integrable_const 1).add ((gamma_natShape_integrable_linear k).const_mul L)
+  have hfs : ∀ᵐ x ∂μ, f x ∈ Ici 1 := hμ.mono fun x hx => by
+    change 1 ≤ 1+L*x
+    linarith [mul_nonneg hL.le hx]
+  have hgi : Integrable (g ∘ f) μ := by
+    apply (integrable_const (μ := μ) (1 : ℝ)).mono'
+    · have hg : Measurable g := by
+        have he : g = (fun x : ℝ => (x^5)⁻¹) := by
+          funext x
+          exact zpow_neg x 5
+        rw [he]
+        fun_prop
+      exact (hg.comp (by unfold f; fun_prop)).aestronglyMeasurable
+    · filter_upwards [hfs] with x hx
+      change 1 ≤ f x at hx
+      change ‖(f x)^(-5 : ℤ)‖ ≤ 1
+      rw [Real.norm_of_nonneg (zpow_nonneg (zero_le_one.trans hx) _), zpow_neg]
+      exact inv_le_one_of_one_le₀ (one_le_pow₀ hx)
+  have hmean : ∫ x, f x ∂μ = 1+L*((k : ℝ)+1) := by
+    unfold f
+    rw [integral_add (integrable_const _) ((gamma_natShape_integrable_linear k).const_mul L),
+      integral_const_mul, gamma_natShape_mean, integral_const]
+    simp
+  have h := hconv.map_integral_le hgc isClosed_Ici hfs hfi hgi
+  rw [hmean] at h
+  exact h.trans_eq (gamma_natShape_integral k (fun x => (1+L*x)^(-5 : ℤ)))
+
+/-- The manuscript's heavy-tailed law with density 4(1+y)^(-5) for y ≥ 0,
+realized as the Pareto law of shape 4 and scale 1 shifted by 1. -/
+noncomputable def entropyHeavyTail : Measure ℝ≥0 :=
+  (paretoMeasure 1 4).map (fun x : ℝ => (x-1).toNNReal)
+
+instance : IsProbabilityMeasure entropyHeavyTail := by
+  let inst := isProbabilityMeasure_paretoMeasure (t := 1) (r := 4) (by norm_num) (by norm_num)
+  unfold entropyHeavyTail
+  infer_instance
+
+private theorem entropyHeavyTail_mixedPoissonMass_integral {L : ℝ} (hL : 0 < L) (k : ℕ) :
+    mixedPoissonMass entropyHeavyTail L k =
+      4*L * ∫ x in Ioi (0 : ℝ), poissonTest 1 k x * (1+L*x)^(-5 : ℤ) := by
+  let F (x : ℝ) := (4 : ℝ)*x^(-5 : ℤ) * poissonTest L k (x-1)
+  let G (x : ℝ) := poissonTest 1 k x * (1+L*x)^(-5 : ℤ)
+  have hf : Measurable (fun x : ℝ => (x - 1).toNNReal) := by fun_prop
+  have hT : Continuous (fun y : ℝ≥0 => poissonTest L k y) := by unfold poissonTest; fun_prop
+  unfold mixedPoissonMass entropyHeavyTail
+  rw [integral_map hf.aemeasurable hT.aestronglyMeasurable]
+  rw [paretoMeasure, integral_withDensity_eq_integral_toReal_smul (paretoPDF_measurable _ _)
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top), ← setIntegral_univ]
+  calc
+    _ = ∫ x in Ici (1 : ℝ), (paretoPDF 1 4 x).toReal * poissonTest L k (x-1).toNNReal := by
+      change (∫ x in univ, (paretoPDF 1 4 x).toReal * poissonTest L k (x-1).toNNReal) = _
+      apply setIntegral_eq_of_subset_of_forall_sdiff_eq_zero MeasurableSet.univ (subset_univ _)
+      intro x hx
+      rw [paretoPDF_of_lt (lt_of_not_ge hx.2), ENNReal.toReal_zero, zero_mul]
+    _ = ∫ x in Ioi (1 : ℝ), F x := by
+      rw [integral_Ici_eq_integral_Ioi]
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro x hx
+      change (paretoPDF 1 4 x).toReal * poissonTest L k (x-1).toNNReal = F x
+      have hx' : 1 ≤ x := hx.le
+      have hx₀ : 0 < x := zero_lt_one.trans_le hx'
+      rw [paretoPDF_of_le hx', ENNReal.toReal_ofReal (by positivity), Real.coe_toNNReal _ (sub_nonneg.mpr hx')]
+      simp only [F, Real.one_rpow, mul_one, show -(4+1 : ℝ) = ((-5 : ℤ) : ℝ) by norm_num,
+        Real.rpow_intCast]
+    _ = ∫ y in Ioi (0 : ℝ), 4 * G (y*L⁻¹) := by
+      have hm := (measurePreserving_add_right (volume : Measure ℝ) (1 : ℝ)).setIntegral_preimage_emb
+        ((MeasurableEquiv.addRight (1 : ℝ)).measurableEmbedding) F (Ioi 1)
+      have he : (fun x : ℝ => x+1) ⁻¹' Ioi 1 = Ioi 0 := by
+        ext x
+        change 1 < x+1 ↔ 0 < x
+        constructor <;> intro h <;> linarith
+      rw [← hm, he]
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro y _
+      change F (y+1) = 4 * G (y*L⁻¹)
+      have hy : L*(y*L⁻¹) = y := by field_simp
+      have htest : poissonTest L k y = poissonTest 1 k (y*L⁻¹) := by
+        simp only [poissonTest, div_one, div_eq_mul_inv y L]
+      unfold F G
+      rw [add_sub_cancel_right, hy, htest, add_comm y 1]
+      ring
+    _ = _ := by
+      rw [integral_const_mul, integral_comp_mul_right_Ioi G 0 (inv_pos.mpr hL), inv_inv, zero_mul,
+        smul_eq_mul, mul_assoc]
+
+private theorem poissonTest_nonneg_mixture {L : ℝ} (hL : 0 < L) (k : ℕ) (y : ℝ≥0) :
+    0 ≤ poissonTest L k y := by
+  unfold poissonTest
+  positivity
+
+private theorem poissonTest_integrable_mixture {L : ℝ} (hL : 0 < L) (k : ℕ)
+    (π : Measure ℝ≥0) [IsFiniteMeasure π] : Integrable (fun y : ℝ≥0 => poissonTest L k y) π := by
+  apply (integrable_const (μ := π) (1 : ℝ)).mono'
+  · apply Continuous.aestronglyMeasurable
+    unfold poissonTest
+    fun_prop
+  · exact Filter.Eventually.of_forall fun y => by
+      let r : ℝ≥0 := ⟨(y : ℝ)/L, div_nonneg y.coe_nonneg hL.le⟩
+      have h : (poissonMeasure r).real {k} ≤ 1 := measureReal_le_one
+      rw [poissonMeasure_real_singleton] at h
+      change ‖poissonTest L k y‖ ≤ 1
+      rw [Real.norm_of_nonneg (poissonTest_nonneg_mixture hL k y)]
+      exact h
+
+/-- The exact denominator bound for any prior containing the common
+heavy-tailed component of mass η. -/
+theorem mixedPoissonMass_denominator {π : Measure ℝ≥0} [IsFiniteMeasure π] {η : ℝ≥0}
+    (hπ : η • entropyHeavyTail ≤ π) {L : ℝ} (hL : 0 < L) (k : ℕ) :
+    4*(η : ℝ)*L * (1+L*(k+1))^(-5 : ℤ) ≤ mixedPoissonMass π L k := by
+  have hm : mixedPoissonMass (η • entropyHeavyTail) L k ≤ mixedPoissonMass π L k :=
+    integral_mono_measure hπ (Filter.Eventually.of_forall (poissonTest_nonneg_mixture hL k))
+      (poissonTest_integrable_mixture hL k π)
+  have hint : mixedPoissonMass (η • entropyHeavyTail) L k =
+      (η : ℝ) * mixedPoissonMass entropyHeavyTail L k :=
+    integral_smul_nnreal_measure _ _
+  rw [hint, entropyHeavyTail_mixedPoissonMass_integral hL k] at hm
+  calc
+    _ = (η : ℝ) * (4*L * (1+L*(k+1))^(-5 : ℤ)) := by ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (poissonTest_gamma_jensen hL k) (by positivity)) η.coe_nonneg).trans hm
+
+/-- The same denominator bound for the negative witness prior with a
+nonnegative residual atom at zero. -/
+theorem mixedPoissonMass_negPrior_denominator (σ : SignedMeasure ℝ≥0) (η c : ℝ≥0)
+    {L : ℝ} (hL : 0 < L) (k : ℕ) :
+    4*(η : ℝ)*L * (1+L*(k+1))^(-5 : ℤ) ≤
+      mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart +
+        (η • entropyHeavyTail + c • Measure.dirac 0)) L k :=
+  mixedPoissonMass_denominator (Measure.le_add_left (Measure.le_add_right le_rfl)) hL k
+
+/-- Pearson chi-square divergence of discrete probability masses. -/
+noncomputable def discreteChiSquare {α : Type*} (p q : α → ℝ) : ℝ :=
+  ∑' k, (p k - q k)^2 / q k
+
+private theorem mixedPoissonMass_negPrior_denominator_pow (σ : SignedMeasure ℝ≥0)
+    (η c : ℝ≥0) (hη : 0 < η) {L : ℝ} (hL : 1 ≤ L) (k : ℕ) :
+    (η : ℝ) / (8 * L^4 * (k+1 : ℝ)^5) ≤
+      mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart +
+        (η • entropyHeavyTail + c • Measure.dirac 0)) L k := by
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have hη₀ : 0 < (η : ℝ) := hη
+  have hkn : 0 < (k+1 : ℝ) := by positivity
+  have hpoly : 1+L*(k+1 : ℝ) ≤ 2*L*(k+1 : ℝ) := by
+    have h := mul_le_mul hL (show 1 ≤ (k+1 : ℝ) by simp) zero_le_one hL₀.le
+    linarith
+  calc
+    _ = 4*(η : ℝ)*L / (2*L*(k+1 : ℝ))^5 := by field_simp; ring
+    _ ≤ 4*(η : ℝ)*L / (1+L*(k+1 : ℝ))^5 :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (pow_le_pow_left₀ (by positivity) hpoly 5)
+    _ = 4*(η : ℝ)*L * (1+L*(k+1 : ℝ))^(-5 : ℤ) := by
+      rw [div_eq_mul_inv, zpow_neg]
+      rfl
+    _ ≤ _ := mixedPoissonMass_negPrior_denominator σ η c hL₀ k
+
+/-- The manuscript's chi-square estimate, with the stronger log power 6
+from the weighted Laguerre proof. -/
+theorem mixedPoissonMass_chiSquare_bound (σ : SignedMeasure ℝ≥0)
+    (hSzego : SzegoLaguerreBound) {b B : ℝ} (hb : 0 < b) (hbB : b ≤ B)
+    (hgap : ∀ t ∉ Icc b B, poissonWitnessTransform σ t = 0)
+    (hH : ContDiff ℝ ∞ (poissonWitnessTransform σ)) (η : ℝ≥0) (hη : 0 < η) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ (c : ℝ≥0) {L : ℝ}, 1 ≤ L →
+      let common := η • entropyHeavyTail + c • Measure.dirac 0
+      let p := mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.posPart + common) L
+      let q := mixedPoissonMass ((2 : ℝ≥0) • σ.toJordanDecomposition.negPart + common) L
+      (∀ k, 0 < q k) ∧ Summable (fun k => (p k - q k)^2 / q k) ∧
+        discreteChiSquare p q ≤ D * L^6 * Real.exp (-(L*b)) := by
+  have hη₀ : 0 < (η : ℝ) := hη
+  let Z := ∑' k : ℕ, 1 / (k+1 : ℝ)^3
+  have hs : Summable (fun k : ℕ => 1 / (k+1 : ℝ)^3) := by
+    have h := (Real.summable_one_div_nat_pow (p := 3)).mpr (by norm_num)
+    simpa only [Nat.cast_add, Nat.cast_one] using (summable_nat_add_iff 1).mpr h
+  obtain ⟨C,hC,hCbound⟩ := mixedPoissonMass_discrepancy_tail σ hSzego hb hbB hgap hH
+  have hZ : 0 ≤ Z := tsum_nonneg (fun _ => by positivity)
+  refine ⟨(8*C^2/(η : ℝ))*Z, mul_nonneg (by positivity) hZ, ?_⟩
+  intro c L hL common p q
+  have hL₀ : 0 < L := zero_lt_one.trans_le hL
+  have hq (k : ℕ) : 0 < q k :=
+    (by positivity : 0 < (η : ℝ)/(8*L^4*(k+1 : ℝ)^5)).trans_le
+      (mixedPoissonMass_negPrior_denominator_pow σ η c hη hL k)
+  let A := (8*C^2/(η : ℝ)) * L^6 * Real.exp (-(L*b))
+  have hpoint (k : ℕ) : (p k - q k)^2 / q k ≤ A * (1 / (k+1 : ℝ)^3) := by
+    have hkn : 0 < (k+1 : ℝ) := by positivity
+    have hd : |p k - q k| ≤ C*L*Real.exp (-(L*b)/2) / (k+1 : ℝ)^4 := hCbound common hL k
+    calc
+      _ ≤ (C*L*Real.exp (-(L*b)/2) / (k+1 : ℝ)^4)^2 /
+          ((η : ℝ)/(8*L^4*(k+1 : ℝ)^5)) := by
+        apply div_le_div₀ (sq_nonneg _) _ (by positivity)
+          (mixedPoissonMass_negPrior_denominator_pow σ η c hη hL k)
+        rw [← sq_abs (p k - q k)]
+        exact pow_le_pow_left₀ (abs_nonneg _) hd 2
+      _ = _ := by
+        have he : Real.exp (-(L*b)/2)^2 = Real.exp (-(L*b)) := by
+          rw [sq, ← Real.exp_add]
+          congr 1
+          ring
+        unfold A
+        simp only [div_pow, mul_pow, he]
+        field_simp
+  have hsum : Summable (fun k => (p k - q k)^2 / q k) :=
+    (hs.mul_left A).of_nonneg_of_le (fun k => div_nonneg (sq_nonneg _) (hq k).le) hpoint
+  refine ⟨hq,hsum,?_⟩
+  calc
+    _ ≤ ∑' k : ℕ, A * (1 / (k+1 : ℝ)^3) := hsum.tsum_le_tsum hpoint (hs.mul_left A)
+    _ = _ := by rw [tsum_mul_left]; unfold A Z; ring
+
 run_cmd do
   for declaration in #[``ordinaryLaguerre_ode, ``laguerreWeightedOperator,
       ``laguerreWeightedOperator_eigenfunction, ``laguerrePairing, ``laguerreWeightedOperator_adjoint,
       ``laguerrePairing_iterate_eigenfunction, ``mixedPoissonMass_discrepancy_tail,
-      ``mixedPoissonMass_discrepancy_tail_log] do
+      ``mixedPoissonMass_discrepancy_tail_log, ``poissonTest_gamma_jensen, ``entropyHeavyTail,
+      ``mixedPoissonMass_denominator, ``mixedPoissonMass_negPrior_denominator, ``discreteChiSquare,
+      ``mixedPoissonMass_chiSquare_bound] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
