@@ -104,7 +104,8 @@ private theorem tendsto_flatIntegral_rescaled (K : ℕ) :
   field_simp [hm₀.ne', hl]
   ring
 
-private theorem tendsto_checkIntegral_rescaled (R : ℝ) {j₀ : ℕ} (hj₀ : 1 ≤ j₀) :
+/-- The check polynomial integral is asymptotic to the logarithm of the number of terms divided by that number. -/
+theorem tendsto_checkIntegral_rescaled (R : ℝ) {j₀ : ℕ} (hj₀ : 1 ≤ j₀) :
     Tendsto (fun m : ℕ => (m : ℝ) * checkIntegral R j₀ m / Real.log m) atTop (𝓝 1) := by
   let C := 2 * (j₀ : ℝ)^2 / R^j₀
   have hlog : Tendsto (fun m : ℕ => Real.log m) atTop atTop :=
