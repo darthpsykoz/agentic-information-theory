@@ -27,6 +27,7 @@ import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Transitive
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PairingGeometry
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.Kneser
 import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.ComputableBrackets
+import InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverseSupport.PairingClassification
 
 /-!
 # A theta-body converse for zero-undetected-error capacity
