@@ -1,5 +1,7 @@
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.HankelPoisson
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Tactic
@@ -240,12 +242,259 @@ theorem exists_strictSpectralWitness_near (σ : SignedMeasure ℝ≥0)
       _ < _ := mul_lt_of_lt_one_left ha hqlt
   · simpa only [τ, Metric.mem_ball, Real.dist_eq] using hn
 
+/-- Radius squared divided by four, in the entropy variable. -/
+noncomputable def radialWitnessProjection (z : ℂ) : ℝ≥0 := ⟨‖z‖^2/4, by positivity⟩
+
+private theorem radialWitnessProjection_continuous : Continuous radialWitnessProjection :=
+  (continuous_norm.pow 2 |>.div_const 4).subtype_mk _
+
+/-- A planar point of squared radius four times the first coordinate. -/
+noncomputable def radialWitnessPoint (p : ℝ≥0 × ℝ) : ℂ :=
+  (2*Real.sqrt (p.1 : ℝ) : ℝ) * Complex.exp ((p.2 : ℂ)*Complex.I)
+
+private theorem radialWitnessPoint_continuous : Continuous radialWitnessPoint := by
+  unfold radialWitnessPoint
+  fun_prop
+
+private theorem radialWitnessProjection_point (p : ℝ≥0 × ℝ) :
+    radialWitnessProjection (radialWitnessPoint p) = p.1 := by
+  apply Subtype.ext
+  change ‖radialWitnessPoint p‖^2/4 = (p.1 : ℝ)
+  have h : 0 ≤ 2*Real.sqrt (p.1 : ℝ) := by positivity
+  rw [radialWitnessPoint, norm_mul, Complex.norm_real, Real.norm_of_nonneg h,
+    Complex.norm_exp_ofReal_mul_I, mul_one, mul_pow, Real.sq_sqrt p.1.coe_nonneg]
+  ring
+
+/-- The normalized angular law for the radial lift. -/
+noncomputable def radialWitnessAngle : Measure ℝ :=
+  (ENNReal.ofReal (2*Real.pi))⁻¹ • volume.restrict (Ioc (0 : ℝ) (2*Real.pi))
+
+instance : IsProbabilityMeasure radialWitnessAngle where
+  measure_univ := by
+    have hp : 0 < 2*Real.pi := by positivity
+    rw [radialWitnessAngle, smul_apply, smul_eq_mul, Measure.restrict_apply_univ, Real.volume_Ioc, sub_zero]
+    exact ENNReal.inv_mul_cancel ((ENNReal.ofReal_pos.mpr hp).ne') ENNReal.ofReal_ne_top
+
+/-- Radially lift a positive half-line measure by an independent uniform angle. -/
+noncomputable def radialWitnessLiftMeasure (μ : Measure ℝ≥0) : Measure ℂ :=
+  (μ.prod radialWitnessAngle).map radialWitnessPoint
+
+instance (μ : Measure ℝ≥0) [IsFiniteMeasure μ] : IsFiniteMeasure (radialWitnessLiftMeasure μ) := by
+  unfold radialWitnessLiftMeasure
+  infer_instance
+
+/-- Projecting a radial lift recovers the original positive measure. -/
+theorem radialWitnessLiftMeasure_projection (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
+    (radialWitnessLiftMeasure μ).map radialWitnessProjection = μ := by
+  rw [radialWitnessLiftMeasure, Measure.map_map radialWitnessProjection_continuous.measurable
+    radialWitnessPoint_continuous.measurable]
+  have he : radialWitnessProjection ∘ radialWitnessPoint = Prod.fst :=
+    funext radialWitnessProjection_point
+  rw [he, Measure.map_fst_prod, measure_univ, one_smul]
+
+/-- The signed planar lift uses the independent uniform angle on each Jordan
+part. -/
+noncomputable def radialWitnessLift (σ : SignedMeasure ℝ≥0) : SignedMeasure ℂ :=
+  (radialWitnessLiftMeasure σ.toJordanDecomposition.posPart).toSignedMeasure -
+    (radialWitnessLiftMeasure σ.toJordanDecomposition.negPart).toSignedMeasure
+
+private theorem radialWitnessLift_jordan (σ : SignedMeasure ℝ≥0) :
+    (radialWitnessLift σ).toJordanDecomposition.posPart =
+        radialWitnessLiftMeasure σ.toJordanDecomposition.posPart ∧
+      (radialWitnessLift σ).toJordanDecomposition.negPart =
+        radialWitnessLiftMeasure σ.toJordanDecomposition.negPart := by
+  let J := σ.toJordanDecomposition
+  let μ := radialWitnessLiftMeasure J.posPart
+  let ν := radialWitnessLiftMeasure J.negPart
+  have hsing : μ ⟂ₘ ν := by
+    obtain ⟨s, hs, hp, hn⟩ := J.mutuallySingular
+    have hf := radialWitnessProjection_continuous.measurable
+    refine ⟨radialWitnessProjection ⁻¹' s, hf hs, ?_, ?_⟩
+    · rwa [← Measure.map_apply hf hs, radialWitnessLiftMeasure_projection]
+    · rwa [← preimage_compl, ← Measure.map_apply hf hs.compl, radialWitnessLiftMeasure_projection]
+  let J' : JordanDecomposition ℂ := ⟨μ,ν,hsing⟩
+  have he : radialWitnessLift σ = J'.toSignedMeasure := rfl
+  rw [he, JordanDecomposition.toJordanDecomposition_toSignedMeasure]
+  exact ⟨rfl,rfl⟩
+
+/-- The planar signed lift projects back to the half-line witness. -/
+theorem radialWitnessLift_projection (σ : SignedMeasure ℝ≥0) :
+    (radialWitnessLift σ).map radialWitnessProjection = σ := by
+  have hf := radialWitnessProjection_continuous.measurable
+  conv_rhs => rw [← SignedMeasure.toSignedMeasure_toJordanDecomposition σ]
+  ext s hs
+  simp only [VectorMeasure.map_apply _ hf hs, radialWitnessLift, JordanDecomposition.toSignedMeasure]
+  rw [Measure.toSignedMeasure_sub_apply (hf hs), Measure.toSignedMeasure_sub_apply hs]
+  simp_rw [measureReal_def, ← Measure.map_apply hf hs, radialWitnessLiftMeasure_projection]
+
+/-- Projecting the variation of the radial lift recovers the original
+variation as a measure, so the construction preserves total variation. -/
+theorem radialWitnessLift_variation_projection (σ : SignedMeasure ℝ≥0) :
+    (radialWitnessLift σ).totalVariation.map radialWitnessProjection = σ.totalVariation := by
+  obtain ⟨hμ,hν⟩ := radialWitnessLift_jordan σ
+  rw [SignedMeasure.totalVariation, hμ, hν, Measure.map_add _ _ radialWitnessProjection_continuous.measurable,
+    radialWitnessLiftMeasure_projection, radialWitnessLiftMeasure_projection]
+  rfl
+
+/-- The radial lift preserves the total variation mass. -/
+theorem radialWitnessLift_totalVariation (σ : SignedMeasure ℝ≥0) :
+    (radialWitnessLift σ).totalVariation univ = σ.totalVariation univ := by
+  rw [← radialWitnessLift_variation_projection σ,
+    Measure.map_apply radialWitnessProjection_continuous.measurable MeasurableSet.univ, preimage_univ]
+
+/-- Exact second moment of the planar lift with respect to its variation. -/
+theorem radialWitnessLift_secondMoment (σ : SignedMeasure ℝ≥0) :
+    (∫ z, ‖z‖^2 ∂(radialWitnessLift σ).totalVariation) =
+      4 * ∫ y : ℝ≥0, (y : ℝ) ∂σ.totalVariation := by
+  rw [← radialWitnessLift_variation_projection σ, integral_map
+    radialWitnessProjection_continuous.measurable.aemeasurable
+    NNReal.continuous_coe.aestronglyMeasurable, ← integral_const_mul]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun z => by
+    change ‖z‖^2 = 4 * (radialWitnessProjection z : ℝ)
+    change ‖z‖^2 = 4 * (‖z‖^2/4)
+    ring
+
+/-- The entropy pairing agrees with the planar pairing of the pullback
+of the same measurable test. -/
+theorem radialWitnessLift_pairing (σ : SignedMeasure ℝ≥0) {f : ℝ≥0 → ℝ} (hf : Measurable f) :
+    (∫ z, f (radialWitnessProjection z) ∂(radialWitnessLift σ).toJordanDecomposition.posPart) -
+        (∫ z, f (radialWitnessProjection z) ∂(radialWitnessLift σ).toJordanDecomposition.negPart) =
+      smoothWitnessPairing σ f := by
+  obtain ⟨hμ,hν⟩ := radialWitnessLift_jordan σ
+  rw [hμ,hν,smoothWitnessPairing]
+  simp_rw [← integral_map radialWitnessProjection_continuous.measurable.aemeasurable
+    hf.aestronglyMeasurable, radialWitnessLiftMeasure_projection]
+
+private theorem radialWitnessAngle_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℝ → E) :
+    (∫ θ, f θ ∂radialWitnessAngle) =
+      (2*Real.pi)⁻¹ • ∫ θ in (0 : ℝ)..(2*Real.pi), f θ := by
+  have hp : 0 < 2*Real.pi := by positivity
+  rw [radialWitnessAngle, integral_smul_measure, ENNReal.toReal_inv, ENNReal.toReal_ofReal hp.le,
+    intervalIntegral.integral_of_le hp.le]
+
+private theorem period_two_pi_comp_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : Function.Periodic f (2*Real.pi)) (a : ℝ) :
+    (∫ θ in (0 : ℝ)..(2*Real.pi), f (θ+a)) = ∫ θ in (0 : ℝ)..(2*Real.pi), f θ := by
+  rw [intervalIntegral.integral_comp_add_right]
+  simpa only [zero_add, add_comm a] using hf.intervalIntegral_add_eq a 0
+
+private theorem radialWitness_sin_average (r : ℝ) :
+    (∫ θ in (0 : ℝ)..(2*Real.pi), Real.sin (r*Real.cos θ)) = 0 := by
+  let f (θ : ℝ) := Real.sin (r*Real.cos θ)
+  have hf : Function.Periodic f (2*Real.pi) := by intro θ; simp [f, Real.cos_add_two_pi]
+  have h := period_two_pi_comp_add hf Real.pi
+  have he : (fun θ => f (θ+Real.pi)) = fun θ => -f θ := by
+    funext θ
+    simp [f, Real.cos_add_pi, mul_neg]
+  rw [he, intervalIntegral.integral_neg] at h
+  linarith
+
+private theorem radialWitness_exp_average (r a : ℝ) :
+    (∫ θ in (0 : ℝ)..(2*Real.pi), Complex.exp ((-(r*Real.cos (θ-a)) : ℝ)*Complex.I)) =
+      (↑(∫ θ in (0 : ℝ)..(2*Real.pi), Real.cos (r*Real.cos θ)) : ℂ) := by
+  let f (θ : ℝ) := Complex.exp ((-(r*Real.cos θ) : ℝ)*Complex.I)
+  have hf : Function.Periodic f (2*Real.pi) := by
+    intro θ
+    unfold f
+    rw [Real.cos_add_two_pi]
+  have hi : IntervalIntegrable f volume 0 (2*Real.pi) := by
+    apply Continuous.intervalIntegrable
+    unfold f
+    fun_prop
+  change (∫ θ in (0 : ℝ)..(2*Real.pi), f (θ-a)) = _
+  simp only [sub_eq_add_neg]
+  rw [period_two_pi_comp_add hf (-a)]
+  apply Complex.ext
+  · change RCLike.re (∫ θ in (0 : ℝ)..(2*Real.pi), f θ) = _
+    rw [← intervalIntegral.intervalIntegral_re hi, Complex.ofReal_re]
+    apply intervalIntegral.integral_congr
+    intro θ _
+    change (Complex.exp ((-(r*Real.cos θ) : ℝ)*Complex.I)).re = _
+    rw [Complex.exp_ofReal_mul_I_re, Real.cos_neg]
+  · change RCLike.im (∫ θ in (0 : ℝ)..(2*Real.pi), f θ) = _
+    rw [← intervalIntegral.intervalIntegral_im hi, Complex.ofReal_im]
+    trans ∫ θ in (0 : ℝ)..(2*Real.pi), -Real.sin (r*Real.cos θ)
+    · apply intervalIntegral.integral_congr
+      intro θ _
+      change (Complex.exp ((-(r*Real.cos θ) : ℝ)*Complex.I)).im = _
+      rw [Complex.exp_ofReal_mul_I_im, Real.sin_neg]
+    · rw [intervalIntegral.integral_neg, radialWitness_sin_average, neg_zero]
+
+/-- The Fourier phase on the plane with the manuscript's convention. -/
+noncomputable def radialWitnessFourierPhase (ξ z : ℂ) : ℂ :=
+  Complex.exp ((-(star ξ * z).re : ℝ)*Complex.I)
+
+private theorem radialWitnessFourierPhase_continuous (ξ : ℂ) :
+    Continuous (radialWitnessFourierPhase ξ) := by
+  unfold radialWitnessFourierPhase
+  fun_prop
+
+private theorem radialWitnessFourierPhase_norm (ξ z : ℂ) :
+    ‖radialWitnessFourierPhase ξ z‖ = 1 :=
+  Complex.norm_exp_ofReal_mul_I _
+
+private theorem radialWitnessPoint_phase (ξ : ℂ) (y : ℝ≥0) (θ : ℝ) :
+    radialWitnessFourierPhase ξ (radialWitnessPoint (y,θ)) =
+      Complex.exp ((-(2*Real.sqrt (y : ℝ)*‖ξ‖*Real.cos (θ-ξ.arg)) : ℝ)*Complex.I) := by
+  unfold radialWitnessFourierPhase
+  have he : (star ξ * radialWitnessPoint (y,θ)).re =
+      2*Real.sqrt (y : ℝ)*‖ξ‖*Real.cos (θ-ξ.arg) := by
+    change ((starRingEnd ℂ ξ) * ((2*Real.sqrt (y : ℝ) : ℝ) *
+      Complex.exp ((θ : ℂ)*Complex.I))).re = _
+    rw [Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.re_ofReal_mul,
+      Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im,
+      ← Complex.norm_mul_cos_arg ξ, ← Complex.norm_mul_sin_arg ξ, Real.cos_sub]
+    ring
+  rw [he]
+
+private theorem radialWitnessFourierPhase_angle (ξ : ℂ) (y : ℝ≥0) :
+    (∫ θ, radialWitnessFourierPhase ξ (radialWitnessPoint (y,θ)) ∂radialWitnessAngle) =
+      (poissonBesselKernel (‖ξ‖^2) y : ℂ) := by
+  have hprod : 2*Real.sqrt ((‖ξ‖^2)*(y : ℝ)) = 2*Real.sqrt (y : ℝ)*‖ξ‖ := by
+    rw [Real.sqrt_mul (sq_nonneg ‖ξ‖), Real.sqrt_sq (norm_nonneg ξ)]
+    ring
+  rw [radialWitnessAngle_integral]
+  simp_rw [radialWitnessPoint_phase]
+  rw [radialWitness_exp_average, poissonBesselKernel, hprod]
+  simp only [Complex.real_smul, div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv]
+  ring
+
+private theorem radialWitnessLiftMeasure_fourier (μ : Measure ℝ≥0) [IsFiniteMeasure μ] (ξ : ℂ) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂radialWitnessLiftMeasure μ) =
+      (↑(∫ y : ℝ≥0, poissonBesselKernel (‖ξ‖^2) y ∂μ) : ℂ) := by
+  let F (p : ℝ≥0 × ℝ) := radialWitnessFourierPhase ξ (radialWitnessPoint p)
+  have hφ := radialWitnessFourierPhase_continuous ξ
+  have hF : Integrable F (μ.prod radialWitnessAngle) := by
+    refine (integrable_const (1 : ℝ)).mono' (hφ.comp radialWitnessPoint_continuous).aestronglyMeasurable ?_
+    exact Filter.Eventually.of_forall fun p => (radialWitnessFourierPhase_norm ξ _).le
+  rw [radialWitnessLiftMeasure, integral_map radialWitnessPoint_continuous.measurable.aemeasurable
+    hφ.aestronglyMeasurable]
+  change (∫ p, F p ∂μ.prod radialWitnessAngle) = _
+  rw [integral_prod F hF, ← integral_complex_ofReal]
+  exact integral_congr_ae (Filter.Eventually.of_forall (radialWitnessFourierPhase_angle ξ))
+
+/-- The actual two-dimensional Fourier transform of the signed radial lift
+is the Bessel transform evaluated at the squared frequency norm. -/
+theorem radialWitnessLift_fourier (σ : SignedMeasure ℝ≥0) (ξ : ℂ) :
+    (∫ z, radialWitnessFourierPhase ξ z ∂(radialWitnessLift σ).toJordanDecomposition.posPart) -
+        (∫ z, radialWitnessFourierPhase ξ z ∂(radialWitnessLift σ).toJordanDecomposition.negPart) =
+      (poissonWitnessTransform σ (‖ξ‖^2) : ℂ) := by
+  obtain ⟨hμ,hν⟩ := radialWitnessLift_jordan σ
+  rw [hμ, hν, radialWitnessLiftMeasure_fourier, radialWitnessLiftMeasure_fourier,
+    poissonWitnessTransform, Complex.ofReal_sub]
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
       ``spectralWitnessDilation_moment, ``spectralWitnessDilation_mass, ``spectralWitnessDilation_firstMoment,
       ``spectralWitnessDilation_integrable_firstMoment, ``spectralWitnessDilation_pairing_tendsto,
-      ``exists_strictSpectralWitness_near] do
+      ``exists_strictSpectralWitness_near, ``radialWitnessProjection, ``radialWitnessPoint,
+      ``radialWitnessAngle, ``radialWitnessLiftMeasure, ``radialWitnessLiftMeasure_projection,
+      ``radialWitnessLift, ``radialWitnessLift_projection, ``radialWitnessLift_variation_projection,
+      ``radialWitnessLift_totalVariation, ``radialWitnessLift_secondMoment, ``radialWitnessLift_pairing,
+      ``radialWitnessFourierPhase, ``radialWitnessLift_fourier] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
