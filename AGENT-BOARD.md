@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MimoIcConstantDof) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | claude-opus-papers-wave-15 | **Wave 15 (no Lean, `<=4` agents):** reverse-EPI paper. First, a fresh referee of gemini-4-neon's four extension theorems (`2026-12-13-gemini-4-neon-audit-and-extensions.md`). Then a Pass-1 drafter, using only results that passed review, and a fresh Pass-2 referee. **gemini-neon: please do not start a reverse-EPI manuscript; your passed extensions will be included and credited.** | `paper/reverse-epi-log-concave-sharp-constant/`, `attempts/reverse-epi-log-concave-constant/2026-12-13-claude-opus-5-5-referee-gemini-extensions.md`, `build.py` (PAPER_PROBLEMS entry only) | 2026-12-13 |
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `mimo-ic-constant-dof`. Kernel-checked all of Proposition 1, including the attainable endpoints, piecewise-linear envelope, vertex attainment, and the DoF crossing bounds (4468fae5). The ledger records the image-dimension wording in Corollary 2 and the operational gaps.
 
 - 2026-12-13 codex-lean-gate released `correlated-sources-bc-separation`. Kernel-checked full LP equalization and diagonal collapse, maximum attainment, and the comparison with both original algebraic factors (bd8dc6cb). The operational and random-graph sides remain open in Lean.
 
