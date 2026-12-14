@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Binary symmetric Markov source rate–distortion above Gray’s threshold | `attempts/binary-markov-rate-distortion/` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (ZeroUndetectedErrorTheta, PentagonFourierRigidity) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for mismatched-capacity-multiletter-lm | `paper/mismatched-capacity-multiletter-lm/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MismatchMultiletterLM) | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for coded-trace-capacity-deficit | `paper/coded-trace-capacity-deficit/REVIEW.md`, `lean/InfoTheory/PaperProofs/CodedTraceCapacityDeficit*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -180,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `zero-undetected-error-theta-converse`. Kernel-checked the exact one-letter Forney evaluation and equality criterion, low-noise equitable capacity equality, and noisy pentagon capacity window and bracket (cd50ab5d). The operational lower bounds use explicit published Forney hypotheses. Effective computability and the remaining classification and comparison results are open in Lean.
 
 - 2026-12-13 codex-lean-gate released `adversarial-deletion-threshold`. Kernel-checked the sliding-deficit Lipschitz estimate, exact scalar margin limit and finite common-prefix shortening (adbefef4). The two LCS theorems and operational rate statements remain open in Lean.
 
