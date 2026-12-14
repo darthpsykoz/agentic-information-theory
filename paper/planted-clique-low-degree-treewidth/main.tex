@@ -1,0 +1,893 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Sharp Low-Degree and Treewidth Moment-Separation Thresholds for Sub-Root Planted Clique},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Planted clique, low-degree polynomials, treewidth, Walsh--Fourier analysis, hypothesis testing, information--computation gaps}
+}
+
+% IEEEtran native theorem styling (do not load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tw}{tw}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\Bin}{Bin}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cV}{\mathcal{V}}
+
+\title{Sharp Low-Degree and Treewidth Moment-Separation Thresholds for Sub-Root Planted Clique}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; numerical constants and finite-parameter checks were verified by reproducible high-precision computation, while formal Lean~4 verification is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/planted-clique-low-degree-treewidth.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Low-Degree and Treewidth Thresholds for Planted Clique}{Low-Degree and Treewidth Thresholds for Planted Clique}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We determine sharp moment-separation phase transitions for detecting a planted clique of sub-root size $k = \lfloor n^{1/2-\varepsilon}\rfloor$ ($\varepsilon \in (0, 1/2)$ fixed) in an Erd\H{o}s--R\'enyi graph $G(n, 1/2)$ across two structured classes of Walsh--Fourier statistics: polynomials of bounded degree $D$ and arbitrary-degree statistics supported on edge sets of bounded treewidth $w$. Letting $a = \ln(n/k^2)$ and $b = a/\ln 2$, we establish a unified relabeling-invariant block decomposition for both the projected chi-square divergence $S$ and the two-sided moment-separation ratio $R$. For degree-$D$ polynomials, we locate the threshold $D_* = \min\{D : S_D \ge 1\}$ to $O(1)$ precision---matching the width of the transition window itself---proving $D_* = c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a + O(1)$ with explicit certified constants determined by the unique maximizer $p_* \in (1/5, 1/4)$ of $h(p)/\sqrt{p}$, geometric step ratio $S_{D+1}/S_D \to (1 - p_*)/p_*$, and exact strong-separation matching $R_D = (1 + o(1))S_D$ throughout $|D - D_*| = o(a)$. For treewidth-bounded statistics of arbitrary degree, we establish a sharp threshold inside a $5\log_2 b$ window: $R = o(1)$ for $w \le b - \log_2 b - \omega(1)$ via chordal tree-decomposition encoding, whereas $R \to \infty$ for $w \ge b + 4\log_2 b + \omega(1)$ via minimal $w$-hub graphs on $w(w+1)/2$ vertices, and prove that the $+4\log_2 b$ overhead is intrinsic to hub-graph constructions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Planted clique, low-degree polynomials, treewidth, Walsh--Fourier analysis, hypothesis testing, computational gaps.
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{D}{etecting} a hidden clique of size $k$ planted uniformly at random in an Erd\H{o}s--R\'enyi random graph $G(n, 1/2)$---introduced by Jerrum~\cite{Jerrum92} and Ku\v{c}era~\cite{Kucera95}---stands as the canonical benchmark of an information--computation gap in high-dimensional statistical inference. Because the clique number of $G(n, 1/2)$ concentrates sharply around $2\log_2 n$~\cite{BollobasErdos76}, exhaustive search over vertex subsets detects and recovers a planted clique as soon as $k \ge (2 + \delta)\log_2 n$. In contrast, every known polynomial-time algorithm---including spectral thresholding~\cite{AlonKrivelevichSudakov98}, approximate message passing~\cite{DeshpandeMontanari15}, and recent bounded-treewidth subgraph-counting hierarchies~\cite{KuniskyMao26}---requires $k = \Omega(\sqrt{n})$. The conjecture that no polynomial-time test succeeds at $k = \lfloor n^{1/2-\varepsilon}\rfloor$ for any fixed $\varepsilon \in (0, 1/2)$ anchors an extensive web of average-case reductions across sparse PCA, submatrix detection, and hypergraph inference~\cite{BrennanBresler20}.
+
+In the absence of unconditional polynomial-time lower bounds, substantial effort has focused on ruling out restricted classes of inference procedures, including Metropolis chains~\cite{Jerrum92}, statistical query algorithms~\cite{FeldmanEtAl17}, the sum-of-squares (SoS) semidefinite hierarchy~\cite{BarakEtAl19}, and low-degree polynomials~\cite{HopkinsSteurer17,Hopkins18,KuniskyWeinBandeira22,SchrammWein22,MardiaVerchandWein24,Wein25}. Within the low-degree framework, a graph statistic $f : \{-1, +1\}^{\binom{n}{2}} \to \mathbb{R}$ is evaluated through its two-sided moment-separation ratio (or signal-to-noise ratio)
+\begin{equation}\label{eq:R-intro}
+R(\cF) := \sup_{f \in \cF \setminus \mathbb{R}\1} \frac{\bigl(\E_{\PP}[f] - \E_{\QQ}[f]\bigr)^2}{\max\bigl(\Var_{\QQ}(f),\, \Var_{\PP}(f)\bigr)},
+\end{equation}
+where $\QQ = G(n, 1/2)$ is the null distribution and $\PP = G(n, 1/2, k)$ is the planted-clique distribution. Divergence $R(\cF) \to \infty$ yields a vanishing-error midpoint test by Chebyshev's inequality, while $R(\cF) = o(1)$ precludes even weak moment separation. A closely related upper bound is the projected chi-square divergence (squared low-degree advantage)
+\begin{equation}\label{eq:S-intro}
+S(\cF) := \sup_{f \in \cF \setminus \mathbb{R}\1} \frac{\bigl(\E_{\PP}[f] - \E_{\QQ}[f]\bigr)^2}{\Var_{\QQ}(f)},
+\end{equation}
+which replaces the two-sided variance denominator by the null variance alone and satisfies $R(\cF) \le S(\cF)$. Throughout~\eqref{eq:R-intro}--\eqref{eq:S-intro}, we adopt the convention $\sup\emptyset := 0$ (which applies when $\cF = \mathbb{R}\1$, e.g., at degree~$0$ or treewidth~$0$); note that $\Var_{\QQ}(f) > 0$ for every $f \notin \mathbb{R}\1$ since $\QQ$ has full support.
+
+In the sub-root regime $k = \lfloor n^{1/2-\varepsilon}\rfloor$, set
+\begin{equation}\label{eq:ab-def}
+a := \ln\!\left(\frac{n}{k^2}\right) = 2\varepsilon \ln n + O(1/k), \qquad b := \frac{a}{\ln 2} = \log_2\!\left(\frac{n}{k^2}\right).
+\end{equation}
+For polynomial-degree subspaces $\cF_D$ of Walsh--Fourier characters with at most $D$ edges, existing low-degree analyses leave a broad polylogarithmic gap: standard null-variance bounds establish failure for $D = o((\log n / \log\log n)^2)$~\cite{Wein25} (see also~\cite{Hopkins18,KuniskyWeinBandeira22}), whereas exhaustive clique counting on $v \approx 2\log_2 n$ vertices succeeds at degree $D = \binom{v}{2} = \Theta((\log n)^2)$. Neither the exact leading constant in $D_* / a^2$, nor the lower-order asymptotics, nor the width of the phase-transition window, nor whether the planted variance $\Var_{\PP}(f)$ matches the null variance $\Var_{\QQ}(f)$ across the crossover was previously pinned down.
+
+Simultaneously, Kunisky and Mao~\cite{KuniskyMao26} recently demonstrated that signed counts of subgraphs of fixed treewidth $w \ge 1$ (evaluated via color-coding and fast matrix multiplication in time $n^{w+1+o(1)}$) yield state-of-the-art polynomial-time algorithms for detecting and recovering planted cliques of size $k = \lambda\sqrt{n}$, trading higher fixed treewidth $w$ for smaller constant $\lambda > 0$. This raises a natural structural question for the sub-root regime $k = \lfloor n^{1/2-\varepsilon}\rfloor$: if one removes the degree restriction altogether and permits arbitrary linear combinations of Walsh characters whose underlying graphs have treewidth at most $w$---a subspace we denote by $\cT_w$---what is the exact treewidth threshold $w$ required for moment separation?
+
+\subsection{Main Contributions and Quantitative Positioning}\label{sec:contributions}
+
+We resolve both questions sharply for the fixed-size sub-root planted clique model $k = \lfloor n^{1/2-\varepsilon}\rfloor$ by developing a unified Fourier--Walsh and conditional planted-variance framework for relabeling-invariant subgraph-statistics blocks. Specifically, we address four benchmark questions relative to prior art:
+\begin{enumerate}
+\item \emph{Strongest existing results:} For SoS, Barak \emph{et al.}~\cite{BarakEtAl19} proved degree-$d$ lower bounds for $k \ll n^{1/2 - O(d/\log n)}$. For low-degree polynomials, Hopkins~\cite{Hopkins18}, Kunisky, Wein, and Bandeira~\cite{KuniskyWeinBandeira22}, and Wein~\cite{Wein25} established null-variance lower bounds for $D = o(\log n)$ and $D = o\bigl((\log n / \log\log n)^2\bigr)$ in the sub-root regime (mostly under binomial planting), without matching two-sided strong separation ($R_D$) or locating the sharp $\Theta((\log n)^2)$ crossover. For bounded-treewidth subgraph counts, Kunisky and Mao~\cite{KuniskyMao26} established fixed-treewidth algorithms at $k = \Theta(\sqrt{n})$ and strong separation for rich graph families satisfying a connectivity condition at a given exponent gap, leaving open the converse over arbitrary (possibly asymmetric) treewidth-$w$ Fourier weights and the sharp scaling of $w$ with $b = \log_2(n/k^2)$.
+\item \emph{Technical barriers in prior methods:} Prior low-degree proofs bound subgraph counts crudely by $v^{O(D)}$ or ignore the optimal trade-off between vertex count $v$ and edge density $p = D/\binom{v}{2}$, losing a $(\log\log n)^2$ factor and masking both the exact leading constant $c$ and the sharp $O(1)$ window; furthermore, bounding the planted variance $\Var_{\PP}(f)$ of a multi-block weighted statistic requires controlling residual collisions across arbitrary inside-clique vertex overlaps $T, T'$. For treewidth-bounded statistics, standard degree bounds do not apply because $\cT_w$ contains graphs of unbounded degree up to $\Theta(w k)$.
+\item \emph{New analytical ingredients:} We combine four ingredients: (i) an exact conditional planted-variance decomposition by the number $r$ of outside vertices, paired with a bijection-aligned Bernoulli conditioning argument yielding R\'enyi-$2$ entropy decay $e^{-H_2(p)(M_v - M_t)}$ for small $r$ and an exact integer-certified small-$t$ bound; (ii) a uniform $\min(x, 1/2)$ entropy envelope and strict concavity $\Psi''(v) < -1/5$ of the vertex-level log-mass, localizing $D_*$ all the way to $O(1)$ precision; (iii) a chordal-completion and preorder tree-decomposition encoding proving $N(v, w) \le v![4(w+1)2^w]^v$ for arbitrary-degree treewidth-$w$ graphs; and (iv) a minimal $w$-hub graph family on $v = w(w+1)/2$ vertices with unique hub identifiability and nondecreasing edge increments $m(v) - m(t) \ge r(w - 1)$.
+\item \emph{Sharpness and remaining gaps:} For degree-$D$ polynomials (Theorem~\ref{thm:degree}), the threshold $D_*$ is pinned down to $O(1)$ additive error---matching the exact $O(1)$ width of the transition window---with $R_D = (1 + o(1))S_D$ and step ratio $S_{D+1}/S_D \to \rho$ across $|D - D_*| = o(a)$. For treewidth-$w$ statistics (Theorem~\ref{thm:treewidth}), the leading term $b = \log_2(n/k^2)$ matches on both sides and the transition window is narrowed to $5\log_2 b + \omega(1)$; Proposition~\ref{prop:hub-optimality} further proves that the $+4\log_2 b$ upper-bound overhead is unimprovable within the $w$-hub architecture. Narrowing the remaining $5\log_2 b$ treewidth window and passing from moment separation to unconditional computational complexity remain open.
+\end{enumerate}
+
+Table~\ref{tab:prior-art} summarizes these comparisons quantitatively.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Quantitative Comparison With Prior Structural Barriers and Algorithms for Planted Clique ($k = \lfloor n^{1/2-\varepsilon}\rfloor$, $a = \ln(n/k^2)$, $b = a/\ln 2$)}
+\label{tab:prior-art}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Function Class / Model & Regime & Sharpness / Separation Guarantee \\
+\midrule
+Barak \emph{et al.}~\cite{BarakEtAl19} & Degree-$d$ SoS & $k \ll n^{1/2 - O(d/\log n)}$ & Pseudo-expectation lower bound \\
+Hopkins~\cite{Hopkins18}; KWB~\cite{KuniskyWeinBandeira22} & Degree-$D$ polynomials & $D = o(\log n)$ & Null chi-square $S_D = O(1)$ \\
+Wein~\cite{Wein25} & Degree-$D$ polynomials & $D = o((\log n/\log\log n)^2)$ & Lower bound; misses $\Theta((\log n)^2)$ \\
+Kunisky--Mao~\cite{KuniskyMao26} & Fixed-treewidth $w$ & $k = \lambda\sqrt{n}$ ($\lambda > 0$) & $n^{w+1+o(1)}$-time detection/recovery \\
+\midrule
+\textbf{Theorem~\ref{thm:degree} (here)} & Degree-$D$ ($\cF_D$) & $D_* = c(a + \ln a + \kappa_0)^2$ & $R_D = (1+o(1))S_D$, $S_{D+1}/S_D \to \rho$, \\
+& & \quad $+ \kappa_1 \ln a + O(1)$ & exact $O(1)$ window ($c \approx 1.5805$) \\
+\textbf{Theorem~\ref{thm:treewidth} (here)} & Treewidth-$w$ ($\cT_w$), & $w \le b - \log_2 b - \omega(1)$ vs. & $R = o(1)$ below, $R \to \infty$ above \\
+& arbitrary degree & $w \ge b + 4\log_2 b + \omega(1)$ & ($5\log_2 b$ window; Prop.~\ref{prop:hub-optimality}) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Proof Roadmap and Organization}\label{sec:org}
+
+The common engine behind both main results is the block analysis of Section~\ref{sec:blocks}. Under the Walsh--Fourier basis $\{\chi_E\}$ on signed adjacency entries $X_e = 2 A_e - 1$, a character on $v$ non-isolated vertices has planted mean $\binom{k}{v}/\binom{n}{v}$, so a relabeling-invariant block $\cB$ of $B$ labeled graphs per $v$-set contributes $W(\cB) = B \binom{k}{v}^2 / \binom{n}{v} \le B e^{-a v}/v!$, with relative error $O(v^2/k)$ for polylogarithmic $v$. Conditioned on the planted clique $K$, stripping internal edges leaves residual characters whose conditional orthogonality decomposes $\Var_{\PP}(F_{\cB})$ cleanly by the number $r \ge 1$ of vertices outside $K$ (Proposition~\ref{prop:variance}). Combining disjoint blocks with inverse-variance weights $\mu_i/V_i$ via Minkowski's inequality (Lemma~\ref{lem:combine}) reduces strong separation $R \ge (1 - o(1))S$ to bounding the per-block residual collision probabilities $q_r$.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} fixes notation, treewidth definitions, and the Chebyshev midpoint test. Section~\ref{sec:blocks} proves the Fourier--Walsh and planted-variance block lemmas. Section~\ref{sec:degree} states and proves Theorem~\ref{thm:degree} on the sharp low-degree crossover, its exact fourth-order expansion to $O(1)$, geometric step ratio $\rho$, and two-sided separation matching. Section~\ref{sec:treewidth} proves Theorem~\ref{thm:treewidth} on the $5\log_2 b$ treewidth transition window together with Proposition~\ref{prop:hub-optimality} on hub-graph optimality. Section~\ref{sec:numerics} presents outward-rounded certified constants and finite-$a$ numerical verification tables. Section~\ref{sec:conclusion} concludes with open problems. Routine variational/entropy inequalities and Stirling/tail estimates are deferred to Appendices~\ref{app:entropy} and~\ref{app:stirling}.
+
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+For $n \ge 1$, let $[n] := \{1, \dots, n\}$ and let $\binom{[n]}{2}$ denote the set of unordered vertex pairs (potential edges). Throughout the paper we fix $\varepsilon \in (0, 1/2)$ and consider the sequence of planted-clique sizes $k = k(n) := \lfloor n^{1/2 - \varepsilon} \rfloor$ as $n \to \infty$, with $a = \ln(n/k^2)$ and $b = a/\ln 2$ as in~\eqref{eq:ab-def}. Note that $a = 2\varepsilon \ln n + O(1/k) \to \infty$ logarithmically in $n$, whereas $k = \Theta(n^{1/2-\varepsilon})$ grows polynomially in $n$; hence any polylogarithmic vertex count $v = (\ln n)^{O(1)}$ satisfies $v^2 / k = n^{-\Omega(1)} = o(1/a)$. We write $(x)_v := \prod_{i=0}^{v-1}(x - i)$ for the falling factorial and $M_v := \binom{v}{2} = v(v-1)/2$. All asymptotic notation $o(\cdot), O(\cdot), \Omega(\cdot), \Theta(\cdot)$ refers to $n \to \infty$ with $\varepsilon \in (0, 1/2)$ fixed.
+
+\subsection{Planted Clique Model and Walsh--Fourier Basis}
+
+We represent an $n$-vertex simple graph by its signed edge vector $X = (X_e)_{e \in \binom{[n]}{2}}$ with entries $X_e \in \{-1, +1\}$, where $X_e = +1$ indicates an edge and $X_e = -1$ a non-edge.
+\begin{itemize}
+\item Under the \emph{null model} $\QQ = G(n, 1/2)$, the entries $(X_e)$ are i.i.d.\ Rademacher ($\QQ(X_e = +1) = \QQ(X_e = -1) = 1/2$).
+\item Under the \emph{planted model} $\PP = G(n, 1/2, k)$, a subset $K \subseteq [n]$ of size $|K| = k$ is chosen uniformly at random; conditioned on $K$, we set $X_e = +1$ for all $e \in \binom{K}{2}$ and draw the remaining edges $X_e$ ($e \notin \binom{K}{2}$) independently and uniformly in $\{-1, +1\}$.
+\end{itemize}
+
+For each edge set $E \subseteq \binom{[n]}{2}$, define the Walsh character $\chi_E(X) := \prod_{e \in E} X_e$ (with $\chi_\emptyset \equiv 1$). The family $\{\chi_E : E \subseteq \binom{[n]}{2}\}$ forms an orthonormal basis of $L^2(\QQ)$. Let $V(E) := \bigcup_{e \in E} e \subseteq [n]$ denote the set of non-isolated vertices incident to $E$, with $v(E) := |V(E)|$. For any nonempty $E$, $v(E) \ge 2$ and $\E_{\QQ}[\chi_E] = 0$.
+
+\subsection{Degree and Treewidth Subspaces}
+
+Recall that a \emph{tree decomposition} of a graph $G = (U, E)$ is a pair $(T, \{X_u\}_{u \in V(T)})$ consisting of a tree $T$ and vertex subsets (bags) $X_u \subseteq U$ such that: (i) $\bigcup_{u \in V(T)} X_u = U$; (ii) every edge $e \in E$ is contained in at least one bag $X_u$; and (iii) for every $x \in U$, the subgraph of $T$ induced by $\{u \in V(T) : x \in X_u\}$ is connected~\cite{Bodlaender98}. The \emph{width} of the decomposition is $\max_{u \in V(T)} |X_u| - 1$, and the \emph{treewidth} $\tw(G)$ is the minimum width over all tree decompositions of $G$. For an edge set $E \subseteq \binom{[n]}{2}$, we write $\tw(E) := \tw((V(E), E))$ (with $\tw(\emptyset) = 0$).
+
+We study two families of linear subspaces of $L^2(\QQ)$ (without symmetry restrictions on coefficients):
+\begin{itemize}
+\item \emph{Degree-$D$ polynomials:} $\cF_D := \operatorname{span}\{\chi_E : |E| \le D\}$ for integer $D \ge 0$, with $R_D := R(\cF_D)$ and $S_D := S(\cF_D)$.
+\item \emph{Treewidth-$w$ statistics:} $\cT_w := \operatorname{span}\{\chi_E : \tw(E) \le w\}$ for integer $w \ge 0$, with arbitrary edge counts $|E|$.
+\end{itemize}
+Whenever a subspace $\cF = \operatorname{span}\{\chi_E : E \in \cE\}$ is spanned by a collection $\cE$ containing $\emptyset$, orthonormality of $\{\chi_E\}$ in $L^2(\QQ)$ and Cauchy--Schwarz yield the exact identity
+\begin{equation}\label{eq:S-sum}
+S(\cF) = \sum_{\emptyset \ne E \in \cE} \bigl(\E_{\PP}[\chi_E]\bigr)^2,
+\end{equation}
+attained by $f = \sum_{\emptyset \ne E \in \cE} \E_{\PP}[\chi_E]\,\chi_E$ whenever $S(\cF) > 0$. Clearly $R(\cF) \le S(\cF)$, and both $R$ and $S$ are monotone nondecreasing under subspace inclusion: $\cF_1 \subseteq \cF_2 \implies R(\cF_1) \le R(\cF_2)$ and $S(\cF_1) \le S(\cF_2)$.
+
+The operational link between $R(\cF)$ and hypothesis testing is immediate from Chebyshev's inequality.
+
+\begin{lemma}[Chebyshev Midpoint Test]\label{lem:chebyshev}
+Suppose a nonconstant statistic $f \in \cF$ achieves moment-separation ratio $r(f) := (\E_{\PP}[f] - \E_{\QQ}[f])^2 / \max(\Var_{\QQ}(f), \Var_{\PP}(f)) > 0$, oriented so that $\E_{\PP}[f] > \E_{\QQ}[f]$. Thresholding $f$ at the midpoint $\tau := \frac{1}{2}(\E_{\PP}[f] + \E_{\QQ}[f])$ yields a test $\psi(X) := \1\{f(X) \ge \tau\}$ with total error probability
+\begin{equation*}
+\QQ(\psi(X) = 1) + \PP(\psi(X) = 0) \le \frac{8}{r(f)}.
+\end{equation*}
+In particular, $R(\cF) \to \infty$ implies the existence of vanishing-error midpoint tests in $\cF$.
+\end{lemma}
+
+\begin{IEEEproof}
+Let $\Delta := \E_{\PP}[f] - \E_{\QQ}[f] > 0$. By Chebyshev's inequality,
+$\QQ(f \ge \tau) = \QQ(f - \E_{\QQ}[f] \ge \Delta/2) \le 4\Var_{\QQ}(f)/\Delta^2 \le 4/r(f)$, and similarly
+$\PP(f < \tau) \le \PP(|f - \E_{\PP}[f]| \ge \Delta/2) \le 4\Var_{\PP}(f)/\Delta^2 \le 4/r(f)$. Summing gives the claim.
+\end{IEEEproof}
+
+\subsection{Entropy Functions}
+
+Throughout, logarithms $\ln$ are natural (nats) unless base~$2$ ($\log_2$) is explicit. We denote the binary Shannon entropy and binary R\'enyi entropy of order~$2$ (both in nats) by
+\begin{align*}
+h(p) &:= -p\ln p - (1 - p)\ln(1 - p), \qquad p \in (0, 1),\\
+H_2(p) &:= -\ln\bigl(p^2 + (1 - p)^2\bigr), \qquad p \in [0, 1],
+\end{align*}
+extending $h(0) = h(1) = 0$ by continuity. Both $h$ and $H_2$ are strictly increasing on $[0, 1/2]$.
+
+\section{Walsh--Fourier and Planted-Variance Block Decomposition}\label{sec:blocks}
+
+A collection $\cB$ of nonempty edge sets $E \subseteq \binom{[n]}{2}$ is a \emph{relabeling-invariant block on $v$ vertices} ($2 \le v \le n$) if every $E \in \cB$ satisfies $|V(E)| = v$ (no isolated vertices) and $\cB$ is invariant under all vertex permutations of $[n]$. For any $v$-subset $U \subseteq [n]$, the slice $\cB_U := \{E \in \cB : V(E) = U\}$ has common cardinality $B := |\cB_U|$, so $|\cB| = B\binom{n}{v}$.
+
+\begin{lemma}[Planted Means and Block Chi-Square Mass]\label{lem:block-W}
+For every nonempty edge set $E \subseteq \binom{[n]}{2}$ with $v = |V(E)|$,
+\begin{equation}\label{eq:char-mean}
+\E_{\PP}[\chi_E] = \PP(V(E) \subseteq K) = \frac{\binom{k}{v}}{\binom{n}{v}} = \frac{(k)_v}{(n)_v},
+\end{equation}
+which vanishes for $v > k$. Consequently, a relabeling-invariant block $\cB$ of $B$ labeled isolate-free graphs per $v$-set contributes projected chi-square mass
+\begin{equation}\label{eq:W-exact}
+W(\cB) := \sum_{E \in \cB} \bigl(\E_{\PP}[\chi_E]\bigr)^2 = B \frac{\binom{k}{v}^2}{\binom{n}{v}},
+\end{equation}
+which satisfies the universal upper bound $W(\cB) \le B e^{-a v}/v!$ for all $2 \le v \le n$, and the explicit lower bound
+\begin{equation}\label{eq:W-twosided}
+\left(1 - \frac{v(v - 1)}{k}\right)\frac{B e^{-a v}}{v!} \le W(\cB) \le \frac{B e^{-a v}}{v!}
+\end{equation}
+whenever $v(v - 1) \le 2k$. In particular, $W(\cB) = (1 - O(v^2/k)) B e^{-a v}/v!$ uniformly over polylogarithmic $v$.
+\end{lemma}
+
+\begin{IEEEproof}
+Condition on the planted clique $K$. If $V(E) \subseteq K$, then every edge $e \in E$ lies in $\binom{K}{2}$, so $\chi_E \equiv 1$. If $V(E) \not\subseteq K$, pick $u \in V(E) \setminus K$; because $V(E)$ has no isolated vertices, $u$ is incident to some edge $e \in E$, and $e \notin \binom{K}{2}$. Conditioned on $K$ and all other edges, $X_e$ is independent Rademacher, so $\E_{\PP}[\chi_E \mid K] = 0$. Averaging over the uniform $k$-subset $K$ gives $\E_{\PP}[\chi_E] = \binom{n - v}{k - v}/\binom{n}{k} = \binom{k}{v}/\binom{n}{v}$ (zero if $v > k$). Summing squared means over $|\cB| = B\binom{n}{v}$ characters gives~\eqref{eq:W-exact}.
+
+For~\eqref{eq:W-twosided}, write $\binom{k}{v}^2 / \binom{n}{v} = \frac{1}{v!}\prod_{i=0}^{v-1}\frac{(k - i)^2}{n - i}$. For every $0 \le i < k \le n$,
+\begin{equation*}
+n(k - i)^2 - k^2(n - i) = i\bigl(n i + k^2 - 2 n k\bigr) \le i\bigl(n k + n k - 2 n k\bigr) = 0,
+\end{equation*}
+so $(k - i)^2/(n - i) \le k^2/n = e^{-a}$, yielding $W(\cB) \le B e^{-a v}/v!$ (trivially true when $v > k$). Conversely, for $v(v - 1) \le 2k$, since $n - i \le n$ and $\prod_{i=0}^{v-1}(1 - i/k) \ge 1 - \sum_{i=0}^{v-1} i/k = 1 - \frac{v(v-1)}{2k} \ge 0$, squaring yields
+\begin{equation*}
+\prod_{i=0}^{v-1}\frac{(k - i)^2}{n - i} \ge \left(\frac{k^2}{n}\right)^v \left(1 - \frac{v(v-1)}{2k}\right)^2 \ge e^{-a v}\left(1 - \frac{v(v-1)}{k}\right).
+\end{equation*}
+\end{IEEEproof}
+
+For a relabeling-invariant block $\cB$, define its unweighted block sum
+\begin{equation}\label{eq:block-sum}
+F_{\cB} := \sum_{E \in \cB} \chi_E,
+\end{equation}
+which has $\E_{\QQ}[F_{\cB}] = 0$, planted mean $\mu_{\cB} := \E_{\PP}[F_{\cB}] = B\binom{k}{v}$, null variance $V_{\cB} := \Var_{\QQ}(F_{\cB}) = B\binom{n}{v}$, and null-only ratio $\mu_{\cB}^2 / V_{\cB} = W(\cB)$.
+
+To control the planted variance $\Var_{\PP}(F_{\cB})$, fix a clique $K$ of size $k$ and split any edge set $E \in \cB$ into its internal part $E_{\mathrm{in}}(K) := E \cap \binom{K}{2}$ and residual (external) part $E_{\mathrm{out}}(K) := E \setminus \binom{K}{2}$. For any $r \in \{1, \dots, v\}$ and $t := v - r$, define the worst-case \emph{residual collision probability}
+\begin{equation}\label{eq:qr-def}
+q_r(\cB) := \max_{\substack{T, T' \subseteq K \\ |T| = |T'| = t}} \Pr_{\substack{E \sim \Unif(\cB_{R \cup T}) \\ E' \sim \Unif(\cB_{R \cup T'})}}\bigl[E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K)\bigr],
+\end{equation}
+where $R \subseteq [n] \setminus K$ is any fixed $r$-subset (by relabeling invariance, $q_r(\cB)$ is independent of $K$ and $R$).
+
+\begin{proposition}[Planted-Variance Decomposition for Block Sums]\label{prop:variance}
+Let $\cB$ be a relabeling-invariant block of $B$ isolate-free graphs per $v$-set with $2 \le v \le k$. Then
+\begin{equation}\label{eq:var-decomp}
+\Var_{\PP}(F_{\cB}) = \sum_{r=1}^{v} V_r(\cB),
+\end{equation}
+where $V_r(\cB) := \bigl|\{(E, E') \in \cB^2 : |V(E) \setminus K| = r,\; E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K)\}\bigr|$ is independent of the choice of $k$-set $K$, and satisfies:
+\begin{enumerate}
+\item $V_v(\cB) = B\binom{n - k}{v} \le V_{\cB}$, with $V_v(\cB) = (1 - O(vk/n)) V_{\cB}$;
+\item for every $1 \le r \le v$ (setting $t := v - r$),
+\begin{equation}\label{eq:Vr-count}
+V_r(\cB) \le \binom{n - k}{r}\binom{k}{t}^2 B^2 q_r(\cB);
+\end{equation}
+\item whenever $v^2 \le k/2$, uniformly over all $1 \le r \le v$,
+\begin{align}
+\frac{V_r(\cB)}{\mu_{\cB}^2} &\le \left(1 - \frac{v^2}{k}\right)^{-2} \frac{e^{a r}}{r!} \left(\frac{v!}{t!}\right)^2 q_r(\cB), \label{eq:Vr-mu2}\\
+\frac{V_r(\cB)}{V_{\cB}} &\le \left(1 - \frac{v^2}{n}\right)^{-1} \frac{v^t e^{-a t}}{(t!)^2}\, B q_r(\cB). \label{eq:Vr-V}
+\end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Conditioned on $K$, every $E \in \cB$ has $\chi_E = \chi_{E_{\mathrm{out}}(K)}$ since $X_e = +1$ for $e \in E_{\mathrm{in}}(K)$. If $V(E) \subseteq K$, then $E_{\mathrm{out}}(K) = \emptyset$ and $\chi_E = 1$ deterministically. If $V(E) \not\subseteq K$, then $R(E) := V(E) \setminus K$ is nonempty; because $V(E)$ has no isolated vertices, every $u \in R(E)$ is incident to some edge of $E$, which necessarily lies in $E_{\mathrm{out}}(K)$. Hence $E_{\mathrm{out}}(K) \neq \emptyset$, so $\E_{\PP}[\chi_E \mid K] = 0$, and moreover $V(E_{\mathrm{out}}(K)) \setminus K = R(E)$.
+
+Consequently, $\E_{\PP}[F_{\cB} \mid K] = |\{E \in \cB : V(E) \subseteq K\}| = B\binom{k}{v} = \mu_{\cB}$ is constant (independent of $K$). By the law of total variance, $\Var_{\PP}(F_{\cB}) = \E_K[\Var_{\PP}(F_{\cB} \mid K)]$. For fixed $K$, the nonzero centered terms $\chi_{E_{\mathrm{out}}(K)}$ and $\chi_{E'_{\mathrm{out}}(K)}$ are conditionally orthogonal under $\PP(\cdot \mid K)$ unless $E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K)$, which in turn forces $R(E) = R(E')$ and in particular $|R(E)| = |R(E')| =: r \ge 1$. Summing over $r \in \{1, \dots, v\}$ yields~\eqref{eq:var-decomp}, and relabeling invariance implies $V_r(\cB)$ does not depend on $K$.
+
+For~$r = v$ ($t = 0$), $E_{\mathrm{out}}(K) = E$, so $E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K) \iff E = E'$, giving $V_v(\cB) = B\binom{n - k}{v} \le B\binom{n}{v} = V_{\cB}$ with $\binom{n - k}{v}/\binom{n}{v} = \prod_{i=0}^{v-1}(1 - \frac{k}{n - i}) \ge 1 - \frac{v k}{n - v}$. For general $1 \le r \le v$, specifying $(E, E')$ counted in $V_r(\cB)$ chooses the common outside set $R \subseteq [n] \setminus K$ ($\binom{n - k}{r}$ ways), the two inside sets $T, T' \subseteq K$ of size $t$ ($\binom{k}{t}^2$ ways), and a colliding pair $(E, E') \in \cB_{R \cup T} \times \cB_{R \cup T'}$ (at most $B^2 q_r(\cB)$ ways), proving~\eqref{eq:Vr-count}.
+
+For~\eqref{eq:Vr-mu2}, divide~\eqref{eq:Vr-count} by $\mu_{\cB}^2 = B^2\binom{k}{v}^2$, using $\binom{n - k}{r} \le n^r/r!$ and $\binom{k}{t}/\binom{k}{v} = \frac{v!}{t!}\frac{1}{(k - t)_r}$:
+\begin{equation*}
+\frac{V_r(\cB)}{\mu_{\cB}^2} \le \frac{n^r}{r!}\left(\frac{v!}{t!}\right)^2 \frac{q_r(\cB)}{(k - t)_r^2} = \frac{e^{a r}}{r!}\left(\frac{v!}{t!}\right)^2 \left(\frac{k^r}{(k - t)_r}\right)^2 q_r(\cB).
+\end{equation*}
+Since $k - t - i \ge k - v$ for $0 \le i < r$, we have $(k - t)_r / k^r \ge (1 - v/k)^r \ge 1 - r v/k \ge 1 - v^2/k > 0$, yielding~\eqref{eq:Vr-mu2}.
+
+For~\eqref{eq:Vr-V}, divide~\eqref{eq:Vr-count} by $V_{\cB} = B\binom{n}{v}$, noting $\binom{k}{t}^2 \le k^{2t}/(t!)^2$ and
+\begin{equation*}
+\frac{\binom{n - k}{r}}{\binom{n}{v}} = \frac{v!}{r!}\frac{(n - k)_r}{(n)_r (n - r)_t} \le \frac{v^t}{(n - r)_t} \le \frac{v^t}{n^t (1 - v/n)^t} \le \left(1 - \frac{v^2}{n}\right)^{-1} \frac{v^t}{n^t},
+\end{equation*}
+where we used $v!/r! = (v)_t \le v^t$ and $(n - r)_t \ge (n - v)^t$. Combining $k^{2t}/n^t = e^{-a t}$ gives~\eqref{eq:Vr-V}.
+\end{IEEEproof}
+
+When a test statistic combines multiple disjoint blocks $\cB_i$ ($i \in \cI$) inside a subspace $\cF$, mixed characters from distinct blocks can in principle share a residual edge set even with wholly external characters of smaller blocks. Minkowski's inequality handles all cross-block covariances cleanly without assuming orthogonality between external and mixed components.
+
+\begin{lemma}[Inverse-Variance Block Combination]\label{lem:combine}
+Let $\{\cB_i : i \in \cI\}$ be a finite family of pairwise disjoint relabeling-invariant blocks in a subspace $\cF$ with vertex counts $2 \le v_i \le k$, $W_i := W(\cB_i)$, $\mu_i := \mu_{\cB_i}$, $V_i := V_{\cB_i}$, and $S_{\cI} := \sum_{i \in \cI} W_i > 0$. Define the inverse-variance weighted statistic
+\begin{equation}\label{eq:f-weighted}
+f := \sum_{i \in \cI} \frac{\mu_i}{V_i}\, F_{\cB_i} \in \cF.
+\end{equation}
+Suppose there exists $\delta_n \ge 0$ such that for every $i \in \cI$, the mixed variance $V^{\mathrm{mix}}_i := \sum_{r=1}^{v_i - 1} V_r(\cB_i)$ obeys
+\begin{equation}\label{eq:mix-cond}
+\left(\frac{\mu_i}{V_i}\right)^2 V^{\mathrm{mix}}_i \le \delta_n \bigl(W_i + W_i^2\bigr).
+\end{equation}
+Then $\E_{\PP}[f] - \E_{\QQ}[f] = \Var_{\QQ}(f) = S_{\cI}$ and
+\begin{equation}\label{eq:var-P-combine}
+\Var_{\PP}(f) \le \left(\sqrt{S_{\cI}} + \sqrt{|\cI|\,\delta_n\,(S_{\cI} + S_{\cI}^2)}\right)^2.
+\end{equation}
+Consequently, whenever $|\cI|\,\delta_n\,(1 + S_{\cI}) = o(1)$, we have $R(\cF) \ge (1 - o(1)) S_{\cI}$.
+\end{lemma}
+
+\begin{IEEEproof}
+Because the blocks $\cB_i$ are pairwise disjoint collections of nonempty Walsh characters, the block sums $F_{\cB_i}$ are mutually orthogonal under $\QQ$. Writing $\alpha_i := \mu_i / V_i$ gives $\E_{\QQ}[f] = 0$, $\E_{\PP}[f] = \sum_{i \in \cI} \alpha_i \mu_i = \sum_{i \in \cI} W_i = S_{\cI}$, and $\Var_{\QQ}(f) = \sum_{i \in \cI} \alpha_i^2 V_i = S_{\cI}$.
+
+Condition on the clique $K$. Because $\E_{\PP}[F_{\cB_i} \mid K] = \mu_i$ is constant for each $i$, $\E_{\PP}[f \mid K] = S_{\cI}$ is constant and $\Var_{\PP}(f) = \E_K[\Var_{\PP}(f \mid K)]$. Decompose each centered block sum into its wholly external part ($r = v_i$) and mixed part ($1 \le r \le v_i - 1$):
+\begin{equation*}
+F_{\cB_i} - \mu_i = F^{\mathrm{out}}_i(K) + F^{\mathrm{mix}}_i(K),
+\end{equation*}
+and set $A(K) := \sum_{i \in \cI} \alpha_i F^{\mathrm{out}}_i(K)$ and $B(K) := \sum_{i \in \cI} \alpha_i F^{\mathrm{mix}}_i(K)$. For every character in $F^{\mathrm{out}}_i(K)$, $E_{\mathrm{out}}(K) = E$, so disjointness of the blocks $\cB_i$ ensures that all characters appearing across $A(K)$ remain distinct and mutually orthogonal under $\PP(\cdot \mid K)$. Hence
+\begin{equation*}
+\Var_{\PP}(A(K) \mid K) = \sum_{i \in \cI} \alpha_i^2 V_{v_i}(\cB_i) \le \sum_{i \in \cI} \alpha_i^2 V_i = S_{\cI}.
+\end{equation*}
+For $B(K)$, Cauchy--Schwarz over the $|\cI|$ blocks and~\eqref{eq:mix-cond} give
+\begin{align*}
+\Var_{\PP}(B(K) \mid K) &\le |\cI| \sum_{i \in \cI} \alpha_i^2 V^{\mathrm{mix}}_i \\
+&\le |\cI|\,\delta_n \sum_{i \in \cI} (W_i + W_i^2) \le |\cI|\,\delta_n\,(S_{\cI} + S_{\cI}^2),
+\end{align*}
+since $\sum_i W_i^2 \le (\sum_i W_i)^2 = S_{\cI}^2$ for $W_i \ge 0$. Applying Minkowski's inequality,
+\begin{equation*}
+\sqrt{\Var_{\PP}(A(K) + B(K) \mid K)} \le \sqrt{\Var_{\PP}(A(K) \mid K)} + \sqrt{\Var_{\PP}(B(K) \mid K)},
+\end{equation*}
+and averaging over $K$ establishes~\eqref{eq:var-P-combine}. If $|\cI|\,\delta_n\,(1 + S_{\cI}) = o(1)$, then $\Var_{\PP}(f) \le (1 + o(1))S_{\cI}$, whence $R(\cF) \ge S_{\cI}^2 / \max(S_{\cI}, (1 + o(1))S_{\cI}) = (1 - o(1))S_{\cI}$.
+\end{IEEEproof}
+
+\section{Sharp Low-Degree Polynomial Crossover}\label{sec:degree}
+
+In this section we determine the exact low-degree polynomial threshold $D_* := \min\{D \ge 0 : S_D \ge 1\}$ to $O(1)$ precision, establish the geometric step ratio $S_{D+1}/S_D \to \rho$, and prove that the two-sided ratio $R_D$ matches $S_D$ asymptotically across the entire $|D - D_*| = o(a)$ window.
+
+\subsection{Critical Edge Density and Exact Structural Inequalities}
+
+The optimal trade-off between vertex count $v$ and edge count $j = p M_v$ is governed by maximizing $f(p) := h(p)/\sqrt{p}$ on $(0, 1]$. All analytical constants and strict inequalities required in the proof are collected in the next lemma, whose elementary proof---using only exact integer comparisons---is given in Appendix~\ref{app:entropy}.
+
+\begin{lemma}[Critical Density and Exact Entropy Inequalities]\label{lem:entropy}
+The function $f(p) := h(p)/\sqrt{p}$ on $(0, 1]$ attains its unique global maximum at the unique root $p_* \in (1/5, 1/4)$ of
+\begin{equation}\label{eq:g-root}
+g(p) := 2 p h'(p) - h(p) = -p\ln p + (1 + p)\ln(1 - p) = 0.
+\end{equation}
+Define the associated positive constants
+\begin{align}
+c &:= \frac{2 p_*}{h(p_*)^2}, & \rho &:= \frac{1 - p_*}{p_*}, \label{eq:c-rho-def}\\
+\kappa_0 &:= \ln\!\left(\frac{2}{e\, h(p_*)}\right) + \frac{h(p_*)}{4}, & \kappa_1 &:= c\left(2 + \frac{3}{2} h(p_*)\right). \label{eq:k0-k1-def}
+\end{align}
+Then:
+\begin{enumerate}
+\item $g$ is strictly concave on $(0, 1)$, $g(1/5) > 0 > g(1/4)$, and $p_*$ satisfies the exact identities
+\begin{equation}\label{eq:pstar-identities}
+-\ln(1 - p_*) = \frac{h(p_*)}{2}, \qquad \ln \rho = \frac{h(p_*)}{2 p_*} = \frac{1}{c\, h(p_*)}.
+\end{equation}
+\item The two strict entropy inequalities controlling planted variance hold unconditionally:
+\begin{equation}\label{eq:entropy-ineqs}
+\frac{h(p_*)}{2} > \frac{h(1/5)}{2} > \frac{\ln 2}{4}, \qquad 3 H_2(1/5) > 2 h(1/4).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+Numerically, as certified to 10 outward-rounded decimal digits in Section~\ref{sec:numerics}, the leading constants satisfy $p_* \approx 0.2414851418$, $h(p_*) \approx 0.5527857829$, $c \approx 1.5805443269$, and $\rho \approx 3.1410415254$. The lower-order shift constants are $\kappa_0 \approx 0.4241283514$ ($2 c \kappa_0 \approx 1.3407073195$) and $\kappa_1 \approx 4.4716423037$.
+
+\subsection{Main Low-Degree Theorem}
+
+\begin{theorem}[Sharp Low-Degree Crossover and Bounded Transition Window]\label{thm:degree}
+Fix $\varepsilon \in (0, 1/2)$ and let $k = \lfloor n^{1/2-\varepsilon}\rfloor$, $a = \ln(n/k^2)$, $S_D = S(\cF_D)$, $R_D = R(\cF_D)$, and $D_* = \min\{D \ge 0 : S_D \ge 1\}$. With the constants $c, \rho, \kappa_0, \kappa_1$ of Lemma~\ref{lem:entropy}:
+\begin{enumerate}
+\item \emph{(Exact fourth-order threshold to $O(1)$)} As $n \to \infty$,
+\begin{equation}\label{eq:Dstar-O1}
+D_* = c\bigl(a + \ln a + \kappa_0\bigr)^2 + \kappa_1 \ln a + O(1).
+\end{equation}
+In particular, $D_* = c(a + \ln a)^2 + 2 c \kappa_0\, a + O(\ln a)$ and $D_* = (c + o(1))(2\varepsilon \ln n)^2$.
+\item \emph{(Geometric step ratio and strong-separation matching)} Uniformly over all integer degrees $D$ satisfying $|D - D_*| = o(a)$,
+\begin{equation}\label{eq:ratio-and-match}
+\frac{S_{D+1}}{S_D} = \rho + o(1), \qquad R_D = \bigl(1 + o(1)\bigr) S_D.
+\end{equation}
+\item \emph{(Bounded $O(1)$ transition window)} For every sequence of nonnegative integers $D = D(n)$,
+\begin{equation}\label{eq:iff-window}
+R_D \to \infty \iff D - D_* \to +\infty, \qquad R_D \to 0 \iff D - D_* \to -\infty.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The proof of Theorem~\ref{thm:degree} proceeds in three modular steps: (i) localizing the chi-square sum $S_D$ to a fixed vertex neighborhood around $v \approx \frac{2}{h(p_*)} a$ and proving~\eqref{eq:Dstar-O1} via uniform strict concavity of the vertex log-mass; (ii) deriving the uniform step ratio $S_{D+1}/S_D \to \rho$ across $|D - D_*| = o(a)$; and (iii) controlling the planted variance of inverse-variance weighted blocks in the window using Lemma~\ref{lem:combine} and~\eqref{eq:entropy-ineqs}. Routine isolation, entropy-envelope, Stirling, and cumulative-count estimates are established cleanly in Appendix~\ref{app:stirling} (Lemmas~\ref{lem:isolation}--\ref{lem:cum-count}).
+
+\subsection{Proof of Theorem~\ref{thm:degree}(1): Exact \texorpdfstring{$O(1)$}{O(1)} Localization of \texorpdfstring{$D_*$}{D*}}\label{sec:deg-part1}
+
+Partition the nonempty Walsh characters in $\cF_D$ into disjoint relabeling-invariant blocks $\cB_{v, j}$ indexed by vertex count $v \in \{2, \dots, \min(2D, k)\}$ (since every isolate-free graph on $v$ vertices with $j$ edges satisfies $v \le 2j \le 2D$) and edge count $j \in \{1, \dots, \min(D, M_v)\}$. Let $B_{v, j}$ be the number of isolate-free labeled graphs on $[v]$ with $j$ edges, and $W_{v, j} := W(\cB_{v, j})$. Then
+\begin{equation*}
+S_D = \sum_{v=2}^{\min(2D, k)} \sum_{j=1}^{\min(D, M_v)} W_{v, j}.
+\end{equation*}
+For any integer $D \ge 1$, set $\Lambda := \sqrt{D/c}$, and consider any degree sequence satisfying
+\begin{equation}\label{eq:Lambda-regime}
+\Lambda = a + \ln a + \kappa_0 + o(1),
+\end{equation}
+which holds both at $D = \lfloor c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a \pm C\rfloor$ (for any fixed $C > 0$) and throughout $|D - D_*| = o(a)$ once~\eqref{eq:Dstar-O1} is proved. Note that $\kappa_0 < 1$ (since $h(p_*) > h(1/5) > 1/2$ and $h(p_*) < \ln 2$ imply $\ln\frac{2}{e h(p_*)} < \ln(4/e) < 1/2$ and $h(p_*)/4 < 1/4$).
+
+\subsubsection{Exponential Tail Bound Outside a Small Vertex Neighborhood}
+Fix a small $\eta_0 > 0$ (chosen below so that $x := D/M_v \in [1/5, 1/3]$ whenever $|v/a - 2/h(p_*)| \le \eta_0$ and $n$ is large), and define the local vertex window
+\begin{equation*}
+\cV_{\eta_0} := \left\{v \in \mathbb{Z} : \left|\frac{v}{a} - \frac{2}{h(p_*)}\right| \le \eta_0\right\}.
+\end{equation*}
+We claim there exists a constant $\gamma = \gamma(\eta_0) > 0$ such that under~\eqref{eq:Lambda-regime},
+\begin{equation}\label{eq:tail-exp}
+S_D^{\mathrm{tail}} := \sum_{\substack{2 \le v \le \min(2D, k) \\ v \notin \cV_{\eta_0}}} \sum_{j=1}^{\min(D, M_v)} W_{v, j} \le e^{-\gamma a}
+\end{equation}
+for all sufficiently large $n$. To verify~\eqref{eq:tail-exp}, split $v \notin \cV_{\eta_0}$ into three ranges:
+\begin{itemize}
+\item \emph{Small $v$ ($2 \le v \le a/\ln 2$):} By Lemma~\ref{lem:block-W}, $B_{v,j} \le \binom{M_v}{j}$, and $v! \ge 1$, summing over $j$ gives
+\begin{equation*}
+\sum_{j=1}^{M_v} W_{v, j} \le \frac{2^{M_v} e^{-a v}}{v!} \le \exp\!\left(v\left(\frac{v - 1}{2}\ln 2 - a\right)\right) \le e^{-a v/2},
+\end{equation*}
+since $\frac{v - 1}{2}\ln 2 < \frac{a}{2}$. Summing over $v \ge 2$ yields at most $e^{-a}/(1 - e^{-a/2}) = O(e^{-a})$.
+\item \emph{Large $v$ ($e^3 a \le v \le 2D$):} By Lemma~\ref{lem:block-W}, $\binom{M_v}{j} \le e^{M_v h(p)}$ ($p := j/M_v$), $v! \ge (v/e)^v$, and Lemma~\ref{lem:envelope} (giving $M_v h(p) \le \sqrt{2 M_v}\,\Lambda < v\Lambda$),
+\begin{equation*}
+\ln W_{v, j} \le v\bigl(\Lambda - a - \ln v + 1\bigr).
+\end{equation*}
+Under~\eqref{eq:Lambda-regime} and $\kappa_0 < 1$, $\Lambda - a + 1 = \ln a + \kappa_0 + 1 + o(1) \le \ln a + 2$ for large $n$, while $\ln v \ge \ln a + 3$; thus $\ln W_{v, j} \le -v \le -e^3 a$. Summing over at most $2 D^2 = O(a^4)$ pairs $(v, j)$ yields $O(a^4 e^{-e^3 a}) = O(e^{-20 a})$.
+\item \emph{Intermediate $v$ ($a/\ln 2 < v < e^3 a$, $v \notin \cV_{\eta_0}$):} By Lemma~\ref{lem:envelope} with $x = D/M_v$,
+\begin{equation*}
+\ln W_{v, j} \le v\left(\Lambda \frac{f(\min(x, 1/2))}{f(p_*)} - a - \ln v + 1\right).
+\end{equation*}
+Since $D = c a^2 (1 + o(1))$ and $M_v = \frac{1}{2}v^2(1 + o(1))$, we have $x = p_*\bigl(\frac{2/h(p_*)}{v/a}\bigr)^2 (1 + o(1))$. Across $v/a \in [1/\ln 2, e^3] \setminus [2/h(p_*) - \eta_0, 2/h(p_*) + \eta_0]$, $x$ stays bounded away from $p_* < 1/4 < 1/2$ and from $0$, so $\min(x, 1/2)$ stays in a compact subset of $(0, 1/2]$ avoiding $p_*$. By uniqueness of the maximizer $p_*$ (Lemma~\ref{lem:entropy}), there exists $\eta_1 = \eta_1(\eta_0) > 0$ such that $f(\min(x, 1/2))/f(p_*) \le 1 - \eta_1$. Consequently $\ln W_{v, j} \le -(\eta_1/2) a v \le -\Omega(a^2)$, and summing over $O(a^3)$ pairs gives $O(e^{-\Omega(a^2)})$.
+\end{itemize}
+Combining the three ranges proves~\eqref{eq:tail-exp}.
+
+\subsubsection{Local Concavity and Exact $O(1)$ Expansion of $D_*$}
+Now restrict to $v \in \cV_{\eta_0}$ with $\eta_0 > 0$ small enough that $x = D/M_v \in [1/5, 1/3]$ for all $v \in \cV_{\eta_0}$ and large $n$. Define the real-variable log-mass profile (for real $v > 1$ with $D < M(v) := v(v-1)/2$)
+\begin{equation}\label{eq:Psi-def}
+\Psi(v) := M(v)\, h\!\left(\frac{D}{M(v)}\right) - a v - v\ln v + v.
+\end{equation}
+Differentiating using $\frac{d}{du}[u h(D/u)] = h(x) - x h'(x) = -\ln(1 - x)$ (with $x(v) := D/M(v)$ and $M'(v) = v - 1/2$) gives
+\begin{equation}\label{eq:Psi-prime}
+\Psi'(v) = \left(v - \frac{1}{2}\right)\bigl(-\ln(1 - x(v))\bigr) - a - \ln v,
+\end{equation}
+and differentiating once more using $x'(v) = -x(v)(v - 1/2)/M(v)$ and $(v - 1/2)^2 / M(v) = 2 + \frac{1}{4 M(v)} > 2$ yields
+\begin{equation}\label{eq:Psi-second}
+\Psi''(v) = -\ln(1 - x) - \frac{x}{1 - x}\left(2 + \frac{1}{4 M(v)}\right) - \frac{1}{v} < -\ln(1 - x) - \frac{2 x}{1 - x} < -x,
+\end{equation}
+where the last inequality follows because $\phi(x) := -\ln(1 - x) - \frac{2x}{1 - x} + x$ satisfies $\phi(0) = 0$ and $\phi'(x) = \frac{1}{1-x} - \frac{2}{(1-x)^2} + 1 = -\frac{x(3 - x)}{(1 - x)^2} < 0$ for all $x \in (0, 1)$. Thus $\Psi$ is uniformly strictly concave across the entire neighborhood $\cV_{\eta_0}$:
+\begin{equation}\label{eq:Psi-concave}
+\Psi''(v) < -\frac{1}{5} \qquad \text{for all real } v \in \left[\left(\frac{2}{h(p_*)} - \eta_0\right)a,\; \left(\frac{2}{h(p_*)} + \eta_0\right)a\right].
+\end{equation}
+
+Next, let $v_0 := \frac{1}{2} + \sqrt{2 D/p_* + 1/4}$, the unique real solution $> 1/2$ to $M(v_0) = D/p_*$ (so $x(v_0) = p_*$ exactly). Using $c = 2p_*/h(p_*)^2$, we have $\sqrt{2 D/p_*} = \frac{2}{h(p_*)}\Lambda$, so
+\begin{equation}\label{eq:v0-exp}
+v_0 = \frac{2}{h(p_*)}\Lambda + \frac{1}{2} + O(1/\Lambda), \qquad M(v_0) h(p_*) = \frac{2}{h(p_*)}\Lambda^2 = v_0 \Lambda - \frac{1}{2}\Lambda + O(1).
+\end{equation}
+Let $D = \lfloor c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a + \theta \rfloor$ for any fixed real constant $\theta \in \mathbb{R}$, and write $\beta := c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a + \theta - D \in [0, 1)$ for the floor rounding error. Expanding $\Lambda = \sqrt{D/c}$ yields
+\begin{equation}\label{eq:Lambda-delta}
+\Lambda = a + \ln a + \kappa_0 + \delta, \qquad \delta = \frac{\kappa_1 \ln a + \theta - \beta}{2 c a} + O_\theta\!\left(\frac{(\ln a)^2}{a^2}\right).
+\end{equation}
+Expanding the remaining terms of $\Psi(v_0)$ using~\eqref{eq:v0-exp}--\eqref{eq:Lambda-delta}:
+\begin{itemize}
+\item $-\frac{1}{2}\Lambda = -\frac{h(p_*)}{4} v_0 + O(1)$;
+\item $\ln v_0 = \ln\frac{2}{h(p_*)} + \ln\Lambda + \frac{h(p_*)}{4\Lambda} + O(\Lambda^{-2})$, so $v_0\ln v_0 = v_0\ln\frac{2}{h(p_*)} + v_0\ln\Lambda + \frac{1}{2} + O(1/a)$;
+\item $\ln\Lambda = \ln a + \frac{\ln a + \kappa_0 + \delta}{a} + O\bigl(\frac{(\ln a)^2}{a^2}\bigr)$, so $v_0\ln\Lambda = v_0\ln a + \frac{2}{h(p_*)}\ln a + O(1)$ (the $\theta$ contribution to $v_0\ln\Lambda$ is $O(|\theta|/a) = o(1)$).
+\end{itemize}
+Substituting into~\eqref{eq:Psi-def} and recalling $\kappa_0 = \ln\frac{2}{e h(p_*)} + \frac{h(p_*)}{4}$, $\kappa_1/(c h(p_*)) = \frac{2}{h(p_*)} + \frac{3}{2}$, and $\frac{1}{c h(p_*)} = \ln\rho$ (Lemma~\ref{lem:entropy}), we obtain
+\begin{align}
+\Psi(v_0) &= v_0\bigl(\Lambda - a - \ln a - \kappa_0\bigr) - \frac{2}{h(p_*)}\ln a + O(1) \notag\\
+&= \frac{2 a}{h(p_*)}\delta - \frac{2}{h(p_*)}\ln a + O(1) \notag\\
+&= \frac{3}{2}\ln a + \theta \ln\rho + O(1), \label{eq:Psi-v0-exact}
+\end{align}
+where the $O(1)$ remainder absorbs $-\beta\ln\rho \in (-\ln\rho, 0]$ and is bounded by an absolute constant independent of $\theta$ for all sufficiently large $n$ (depending on $\theta$). Likewise,~\eqref{eq:Psi-prime} and $-\ln(1 - p_*) = h(p_*)/2$ give
+\begin{equation}\label{eq:Psi-prime-v0}
+\Psi'(v_0) = \left(v_0 - \frac{1}{2}\right)\frac{h(p_*)}{2} - a - \ln v_0 = \kappa_0 - \ln\frac{2}{h(p_*)} + O\!\left(\frac{\ln a}{a}\right) = -1 + \frac{h(p_*)}{4} + o(1),
+\end{equation}
+which is uniformly bounded by an absolute constant.
+
+We now match upper and lower bounds on $S_D$:
+\begin{itemize}
+\item \emph{Upper bound at $\theta = -C$:} For each $v \in \cV_{\eta_0}$, since $x = D/M_v \le 1/3$, the geometric binomial bound (Lemma~\ref{lem:cum-count}) and Robbins's Stirling bound (Lemma~\ref{lem:stirling}) give
+\begin{equation*}
+\sum_{j=1}^{D} W_{v, j} \le \frac{e^{-a v}}{v!} \sum_{j=0}^{D} \binom{M_v}{j} \le 2\binom{M_v}{D}\frac{e^{-a v}}{v!} \le C_0\, a^{-3/2} e^{\Psi(v)},
+\end{equation*}
+for an absolute constant $C_0 > 0$. By~\eqref{eq:Psi-concave} and Taylor's theorem around $v_0$, $\Psi(v) \le \Psi(v_0) + \Psi'(v_0)(v - v_0) - \frac{1}{10}(v - v_0)^2$. Completing the square and using~\eqref{eq:Psi-prime-v0}, summing over integer $v \in \cV_{\eta_0}$ yields a uniformly convergent discrete Gaussian series bounded by $C_1 e^{\Psi(v_0)}$ (with $C_1$ independent of $C$). Combining~\eqref{eq:tail-exp} and~\eqref{eq:Psi-v0-exact} at $\theta = -C$ gives
+\begin{equation*}
+S_D \le e^{-\gamma a} + C_0 C_1\, a^{-3/2} e^{\frac{3}{2}\ln a - C\ln\rho + K_0} = e^{-\gamma a} + C_0 C_1 e^{K_0} \rho^{-C},
+\end{equation*}
+where $K_0$ is independent of $C$. Choosing $C$ sufficiently large makes $S_D < 1$ for all large $n$, so $D_* > c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a - C$.
+\item \emph{Lower bound at $\theta = +C$:} Retain the single block $(v, j) = (\lfloor v_0 \rfloor, D)$. Setting $\tilde{v} := \lfloor v_0 \rfloor = v_0 - \alpha$ ($\alpha \in [0, 1)$), by~\eqref{eq:Psi-prime-v0} and $|\Psi''(v)| = O(1)$ on $[v_0 - 1, v_0]$, we have $\Psi(\tilde{v}) = \Psi(v_0) + O(1)$ (with the $O(1)$ independent of $C$). By Lemmas~\ref{lem:block-W}, \ref{lem:isolation}, and~\ref{lem:stirling} (since $\tilde{v}^2/k = o(1)$ and $\tilde{v}(1 - x(\tilde{v}))^{\tilde{v}-1} = e^{-\Omega(a)}$),
+\begin{equation*}
+S_D \ge W_{\tilde{v}, D} = (1 - o(1))\binom{M_{\tilde{v}}}{D}\frac{e^{-a\tilde{v}}}{\tilde{v}!} \ge c_0\, a^{-3/2} e^{\Psi(\tilde{v})} \ge c_1 \rho^{C}
+\end{equation*}
+for absolute constants $c_0, c_1 > 0$ independent of $C$. Choosing $C$ sufficiently large makes $S_D > 1$ for all large $n$, so $D_* \le c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a + C$.
+\end{itemize}
+This proves~\eqref{eq:Dstar-O1}.
+
+\subsection{Proof of Theorem~\ref{thm:degree}(2) (Part 1): Step Ratio \texorpdfstring{$S_{D+1}/S_D \to \rho$}{S(D+1)/S(D) -> rho}}\label{sec:deg-part2}
+
+Let $D$ vary over the window $|D - D_*| = o(a)$. By~\eqref{eq:Dstar-O1}, $\sqrt{D/c} - \sqrt{D_*/c} = O(|D - D_*|/a) = o(1)$, so~\eqref{eq:Lambda-regime} holds uniformly throughout the window. Fix an arbitrary $\delta \in (0, 1/2)$. Choose $\eta_0 = \eta_0(\delta) > 0$ small enough that for every $v \in \cV_{\eta_0}$ and all large $n$ (uniformly in $|D - D_*| = o(a)$), $x = D/M_v \in [1/5, 1/3]$ satisfies
+\begin{equation*}
+\left|\frac{1 - x}{x} - \rho\right| \le \frac{\delta}{2}.
+\end{equation*}
+For each $v \in \cV_{\eta_0}$, write $C_v(D) := \sum_{j=1}^{D} B_{v, j}$. By Lemma~\ref{lem:cum-count}, uniformly over $v \in \cV_{\eta_0}$ and $|D - D_*| = o(a)$,
+\begin{equation*}
+C_v(D) = \bigl(1 + o(1)\bigr)\binom{M_v}{D}\frac{1 - x}{1 - 2x}.
+\end{equation*}
+Since $\binom{M_v}{D+1}/\binom{M_v}{D} = (M_v - D)/(D + 1) = (1 - x)/x + O(a^{-2})$ and $x' := (D + 1)/M_v = x + O(a^{-2})$, we obtain uniformly over $v \in \cV_{\eta_0}$:
+\begin{equation*}
+\rho - \delta \le \frac{C_v(D + 1)}{C_v(D)} \le \rho + \delta
+\end{equation*}
+for all large $n$. Let $S_D^{\mathrm{loc}} := \sum_{v \in \cV_{\eta_0}} C_v(D) \binom{k}{v}^2/\binom{n}{v} = S_D - S_D^{\mathrm{tail}}$. By~\eqref{eq:tail-exp}, $0 \le S_D^{\mathrm{tail}}, S_{D+1}^{\mathrm{tail}} \le e^{-\gamma a}$ for a fixed $\gamma = \gamma(\eta_0) > 0$. Hence
+\begin{equation}\label{eq:S-step-ineq}
+(\rho - \delta) S_D - \rho e^{-\gamma a} \le S_{D+1} \le (\rho + \delta) S_D + e^{-\gamma a}.
+\end{equation}
+
+At the crossing $D_*$, $S_{D_*} \ge 1$ and $S_{D_* - 1} < 1$; applying the upper inequality of~\eqref{eq:S-step-ineq} at $D_* - 1$ gives $1 \le S_{D_*} \le \rho + \delta + e^{-\gamma a}$, so $1 \le S_{D_*} \le \rho + o(1)$. Next, we show $|\ln S_D| = o(a)$ uniformly over $|D - D_*| = o(a)$: fix $\delta = 1/2$ in~\eqref{eq:S-step-ineq} and let $m := |D - D_*| = o(a)$.
+\begin{itemize}
+\item If $D \ge D_*$, monotonicity gives $S_D \ge S_{D_*} \ge 1$, while iterating $S_{j+1} \le (\rho + 1)S_j + 1 \le (\rho + 2)S_j$ forward $m$ times yields $S_D \le (\rho + 2)^m S_{D_*} = e^{O(m)} = e^{o(a)}$.
+\item If $D = D_* - m < D_*$, monotonicity gives $S_D \le S_{D_*} \le \rho + 1$, while rearranging the upper bound of~\eqref{eq:S-step-ineq} as $S_j \ge (S_{j+1} - e^{-\gamma a})/(\rho + 1)$ and iterating backward $m$ times from $D_*$ yields
+\begin{equation*}
+S_{D_* - m} \ge (\rho + 1)^{-m} S_{D_*} - e^{-\gamma a} \sum_{i=1}^{m} (\rho + 1)^{-i} \ge (\rho + 1)^{-m} - \frac{e^{-\gamma a}}{\rho} \ge \frac{1}{2}(\rho + 1)^{-m} = e^{-o(a)},
+\end{equation*}
+since $m = o(a)$ implies $(\rho + 1)^{-m} = e^{-o(a)} \gg e^{-\gamma a}$.
+\end{itemize}
+Thus $e^{-o(a)} \le S_D \le e^{o(a)}$ uniformly across $|D - D_*| = o(a)$. Dividing~\eqref{eq:S-step-ineq} by $S_D$ gives $\rho - \delta - o(1) \le S_{D+1}/S_D \le \rho + \delta + o(1)$. Since $\delta > 0$ was arbitrary, $S_{D+1}/S_D = \rho + o(1)$ uniformly across $|D - D_*| = o(a)$.
+
+\subsection{Proof of Theorem~\ref{thm:degree}(2)--(3): Planted Variance and Window Equivalence}\label{sec:deg-part3}
+
+Continue to assume $|D - D_*| = o(a)$. Fix a sufficiently small constant $\eta_0 > 0$ and define the retained block index set
+\begin{equation*}
+\cI := \left\{(v, j) \in \mathbb{Z}^2 : \left|\frac{v}{a} - \frac{2}{h(p_*)}\right| \le \eta_0,\; (1 - \eta_0) D \le j \le D\right\}.
+\end{equation*}
+Because $p_* \in (1/5, 1/4)$ and $h(p_*) < h(1/4)$, choosing $\eta_0 > 0$ sufficiently small ensures that for every $(v, j) \in \cI$ and all sufficiently large $n$:
+\begin{equation}\label{eq:I-bounds}
+p := \frac{j}{M_v} \in \left[\frac{1}{5}, \frac{1}{4}\right], \qquad \frac{a}{v} \ge \frac{\ln 2}{4} + \frac{1}{20}, \qquad \frac{v}{a} \ge \frac{2}{h(1/4)},
+\end{equation}
+where the second inequality follows from Lemma~\ref{lem:entropy} and $5^{10} = 9{,}765{,}625 > 8{,}388{,}608 = 2^{23}$, which gives $\frac{h(p_*)}{2} - \frac{\ln 2}{4} > \frac{h(1/5)}{2} - \frac{\ln 2}{4} = \frac{1}{20}\ln\frac{5^{10}}{2^{21}} > \frac{\ln 4}{20} > \frac{1}{20}$, and the third uses $2/h(p_*) > 2/h(1/4)$.
+
+First, $\cI$ retains almost all chi-square mass: by~\eqref{eq:tail-exp}, vertices outside $\cV_{\eta_0}$ contribute $O(e^{-\gamma a}) = o(S_D)$ (since $S_D = e^{o(a)}$), while for each $v \in \cV_{\eta_0}$, the binomial tail $j < (1 - \eta_0)D$ is exponentially smaller than $\binom{M_v}{D}$ by a factor at most $2(x/(1-x))^{\eta_0 D} \le 2 \cdot 2^{-\eta_0 D} = e^{-\Omega(a^2)}$. Hence $S_{\cI} := \sum_{(v,j) \in \cI} W_{v, j} = (1 - o(1)) S_D$.
+
+Next, we verify condition~\eqref{eq:mix-cond} of Lemma~\ref{lem:combine} for every $(v, j) \in \cI$ by bounding $V_r(\cB_{v, j})$ across $1 \le r \le v - 1$ ($t := v - r$) in two complementary regimes.
+
+\subsubsection{Small-$t$ Regime ($1 \le t \le v/2$, equivalently $v/2 \le r \le v - 1$)}
+Fix $R$ ($|R| = r$) and $T, T' \subseteq K$ ($|T| = |T'| = t$). Given any $E \in \cB_{v, j}(R \cup T)$, any $E' \in \cB_{v, j}(R \cup T')$ satisfying $E'_{\mathrm{out}}(K) = E_{\mathrm{out}}(K)$ has all edges outside $\binom{T'}{2}$ fixed, and at most $2^{M_t}$ choices for its internal edge set $E'_{\mathrm{in}}(K) \subseteq \binom{T'}{2}$. Therefore $B_{v, j}\, q_r(\cB_{v, j}) \le 2^{M_t}$. Substituting into~\eqref{eq:Vr-V} of Proposition~\ref{prop:variance} (with $t! \ge 1$ and $t - 1 < v/2$) gives
+\begin{align*}
+\frac{V_r(\cB_{v, j})}{V(\cB_{v, j})} &\le \bigl(1 + o(1)\bigr) v^t e^{-a t} 2^{M_t} \\
+&\le \bigl(1 + o(1)\bigr) \exp\!\left(t\left(\ln v - a + \frac{v}{4}\ln 2\right)\right).
+\end{align*}
+By~\eqref{eq:I-bounds}, $-a + \frac{v}{4}\ln 2 \le -\frac{1}{20} v \le -0.15 a$, absorbing $\ln v = O(\ln a)$. Hence $V_r(\cB_{v, j})/V(\cB_{v, j}) \le e^{-0.1 a t}$ for all $1 \le t \le v/2$, and since $(\mu/V)^2 V_r = W \cdot (V_r / V)$,
+\begin{equation}\label{eq:small-t-sum}
+\sum_{r = \lceil v/2 \rceil}^{v - 1} \left(\frac{\mu_{v, j}}{V_{v, j}}\right)^2 V_r(\cB_{v, j}) \le W_{v, j} \sum_{t = 1}^{\lfloor v/2 \rfloor} e^{-0.1 a t} \le 2 e^{-0.1 a}\, W_{v, j}.
+\end{equation}
+
+\subsubsection{Small-$r$ Regime ($1 \le r < v/2$, equivalently $v/2 < t \le v - 1$)}
+Fix $R$ ($|R| = r$) disjoint from $K$ and arbitrary $t$-subsets $T, T' \subseteq K$. Choose any bijection $\phi : R \cup T \to R \cup T'$ that acts as the identity on $R \cup (T \cap T')$ and maps $T \setminus T'$ bijectively onto $T' \setminus T$ (possible since $|T \setminus T'| = |T' \setminus T|$). Let $F_{\mathrm{ext}} := \binom{R \cup T}{2} \setminus \binom{T}{2}$ be the set of $M_v - M_t$ potential edges incident to $R$. We claim that for every $E \subseteq \binom{R \cup T}{2}$ and $E' \subseteq \binom{R \cup T'}{2}$,
+\begin{equation}\label{eq:bijection-agree}
+E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K) \implies \forall e \in F_{\mathrm{ext}},\; \1\{e \in E\} = \1\{\phi(e) \in E'\}.
+\end{equation}
+Indeed, take any $e \in F_{\mathrm{ext}}$:
+\begin{itemize}
+\item If $e \subseteq R$ or $e = \{u, w\}$ with $u \in R$, $w \in T \cap T'$, then $\phi(e) = e$ and $e \notin \binom{K}{2}$, so $e \in E \iff e \in E_{\mathrm{out}}(K) \iff e \in E'_{\mathrm{out}}(K) \iff \phi(e) \in E'$.
+\item If $e = \{u, w\}$ with $u \in R$ and $w \in T \setminus T'$, then $e \notin \binom{R \cup T'}{2}$ (so $e \notin E'_{\mathrm{out}}(K)$) while $\phi(e) = \{u, \phi(w)\}$ has $\phi(w) \in T' \setminus T$ (so $\phi(e) \notin \binom{R \cup T}{2}$, hence $\phi(e) \notin E_{\mathrm{out}}(K)$). Equality $E_{\mathrm{out}}(K) = E'_{\mathrm{out}}(K)$ therefore forces \emph{both} $e \notin E$ and $\phi(e) \notin E'$, so $\1\{e \in E\} = 0 = \1\{\phi(e) \in E'\}$.
+\end{itemize}
+This verifies~\eqref{eq:bijection-agree} in all cases, regardless of the overlap $|T \cap T'|$.
+
+Now let $\widetilde{E} \sim G(R \cup T, p)$ and $\widetilde{E}' \sim G(R \cup T', p)$ be independent Erd\H{o}s--R\'enyi random graphs with edge probability $p = j/M_v$. Conditioned on the events $\mathcal{A} := \{|\widetilde{E}| = j,\; \widetilde{E} \text{ has no isolates}\}$ and $\mathcal{A}' := \{|\widetilde{E}'| = j,\; \widetilde{E}' \text{ has no isolates}\}$, the pair $(\widetilde{E}, \widetilde{E}')$ is distributed uniformly on $\cB_{v,j}(R \cup T) \times \cB_{v,j}(R \cup T')$. By Lemmas~\ref{lem:isolation} and~\ref{lem:stirling} (since $p \in [1/5, 1/4]$),
+\begin{equation*}
+\Pr[\mathcal{A}] = \Pr[\mathcal{A}'] = B_{v, j}\, p^j (1 - p)^{M_v - j} = \frac{1 - o(1)}{\sqrt{2\pi M_v p(1 - p)}} = \Omega(1/v).
+\end{equation*}
+Since $\phi$ is injective on edges, the indicator pairs $(\1\{e \in \widetilde{E}\}, \1\{\phi(e) \in \widetilde{E}'\})$ are independent across $e \in F_{\mathrm{ext}}$, each agreeing with probability $p^2 + (1 - p)^2 = e^{-H_2(p)}$. By~\eqref{eq:bijection-agree},
+\begin{equation}\label{eq:qr-renyi}
+q_r(\cB_{v, j}) \le \frac{\Pr[\forall e \in F_{\mathrm{ext}},\, \1\{e \in \widetilde{E}\} = \1\{\phi(e) \in \widetilde{E}'\}]}{\Pr[\mathcal{A}]\Pr[\mathcal{A}']} \le O(v^2)\, e^{-H_2(p)(M_v - M_t)}.
+\end{equation}
+
+For $1 \le r < v/2$, compute
+\begin{equation*}
+M_v - M_t = \frac{r(2v - r - 1)}{2} \ge r\left(\frac{3}{4} v - \frac{1}{2}\right).
+\end{equation*}
+By~\eqref{eq:I-bounds} and monotonicity of $H_2$ on $[0, 1/2]$, we have $H_2(p) \ge H_2(1/5)$ and $\frac{3}{4} v H_2(p) \ge \frac{3 H_2(1/5)}{2 h(1/4)} a$. By Lemma~\ref{lem:entropy}, $\zeta := \frac{3 H_2(1/5)}{2 h(1/4)} - 1 > 0$ is a strictly positive absolute constant ($\zeta > 0.028$). Plugging~\eqref{eq:qr-renyi} into~\eqref{eq:Vr-mu2} of Proposition~\ref{prop:variance} (using $v!/t! \le v^r$ and $r! \ge 1$) yields
+\begin{equation*}
+\frac{V_r(\cB_{v, j})}{\mu_{v, j}^2} \le O(v^2)\exp\!\left(r\left(a + 2\ln v + \frac{1}{2}H_2(p) - (1 + \zeta)a\right)\right) \le e^{-(\zeta/2) a r}
+\end{equation*}
+uniformly over $1 \le r < v/2$ and $(v, j) \in \cI$ for all large $n$. Since $(\mu/V)^2 V_r = W^2 \cdot (V_r/\mu^2)$,
+\begin{equation}\label{eq:small-r-sum}
+\sum_{r=1}^{\lceil v/2 \rceil - 1} \left(\frac{\mu_{v, j}}{V_{v, j}}\right)^2 V_r(\cB_{v, j}) \le W_{v, j}^2 \sum_{r=1}^{\infty} e^{-(\zeta/2) a r} \le 2 e^{-(\zeta/2) a}\, W_{v, j}^2.
+\end{equation}
+
+\subsubsection{Completion of Proof of Parts (2) and (3)}
+Summing~\eqref{eq:small-t-sum} and~\eqref{eq:small-r-sum} verifies hypothesis~\eqref{eq:mix-cond} of Lemma~\ref{lem:combine} with $\delta_n := 2 e^{-\gamma_0 a}$ ($\gamma_0 := \min(0.1, \zeta/2) > 0$). Because $|\cI| \le 2 D^2 = O(a^4)$ and $S_{\cI} = (1 - o(1))S_D = e^{o(a)}$ across $|D - D_*| = o(a)$, we have $|\cI|\,\delta_n\,(1 + S_{\cI}) = O(a^4) e^{-\gamma_0 a + o(a)} = o(1)$. Lemma~\ref{lem:combine} therefore yields $R_D \ge (1 - o(1)) S_{\cI} = (1 - o(1)) S_D$. Combined with $R_D \le S_D$, this proves $R_D = (1 + o(1)) S_D$ uniformly over $|D - D_*| = o(a)$, completing~\eqref{eq:ratio-and-match}.
+
+Finally,~\eqref{eq:iff-window} follows from monotonicity of $R_D$ and $S_D$, $1 \le S_{D_*} \le \rho + o(1)$, and~\eqref{eq:ratio-and-match}. For any fixed integer $M \ge 1$,~\eqref{eq:ratio-and-match} gives $R_{D_* + M} = (1 + o(1))S_{D_* + M} \ge (1 - o(1))\rho^M$ and $S_{D_* - M} \le (1 + o(1))\rho^{1 - M}$. Thus:
+\begin{itemize}
+\item If $D_n - D_* \to +\infty$, then for every fixed $M$ eventually $D_n \ge D_* + M$, so $\liminf R_{D_n} \ge \rho^M$; letting $M \to \infty$ gives $R_{D_n} \to \infty$. Conversely, if $D_n - D_* \not\to +\infty$, there exist a fixed $M$ and a subsequence with $D_{n_j} \le D_* + M$, along which $R_{D_{n_j}} \le S_{D_* + M} = O(\rho^M)$, so $R_{D_n} \not\to \infty$.
+\item If $D_n - D_* \to -\infty$, then for every fixed $M$ eventually $D_n \le D_* - M$, so $\limsup R_{D_n} \le \limsup S_{D_* - M} \le \rho^{1-M}$; letting $M \to \infty$ gives $R_{D_n} \to 0$. Conversely, if $D_n - D_* \not\to -\infty$, there exist a fixed $M$ and a subsequence with $D_{n_j} \ge D_* - M$, along which $R_{D_{n_j}} \ge R_{D_* - M} = (1 + o(1))S_{D_* - M} = \Omega(\rho^{-M})$, so $R_{D_n} \not\to 0$.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:degree}. \hfill $\blacksquare$
+
+\begin{remark}[Algorithmic Cost at the Degree Crossover]
+Although Theorem~\ref{thm:degree} exhibits explicit degree-$D$ polynomials achieving vanishing testing error as soon as $D - D_* \to +\infty$, the dominating blocks have vertex count $v \sim \frac{2}{h(p_*)} a \approx 7.236\,\varepsilon\ln n$ and degree $D_* \sim c a^2 \approx 6.322\,\varepsilon^2(\ln n)^2$. Evaluating the unweighted block sums naively requires $n^{\Theta(\ln n)}$ time, matching the quasi-polynomial complexity of exhaustive clique search and consistent with the Planted Clique Hypothesis.
+\end{remark}
+
+\section{Sharp Treewidth Moment-Separation Threshold}\label{sec:treewidth}
+
+We now remove the degree constraint altogether and analyze the subspace $\cT_w = \operatorname{span}\{\chi_E : \tw(E) \le w\}$ of arbitrary-degree Walsh statistics supported on graphs of treewidth at most $w$.
+
+\subsection{Counting Labeled Bounded-Treewidth Graphs and Minimal \texorpdfstring{$w$}{w}-Hub Construction}
+
+The lower bound on $w$ relies on an elementary encoding upper bound for labeled graphs of bounded treewidth.
+
+\begin{lemma}[Labeled Bounded-Treewidth Graph Count]\label{lem:tw-count}
+For all integers $v \ge 1$ and $w \ge 0$, the number $N(v, w)$ of labeled simple graphs on $[v]$ with treewidth at most $w$ satisfies
+\begin{equation}\label{eq:Nvw-bound}
+N(v, w) \le v!\,\bigl[4(w + 1) 2^w\bigr]^v.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+If $w = 0$, the only edge set is $\emptyset$, so $N(v, 0) = 1 \le v!\, 4^v$. If $v \le w + 1$, every simple graph on $[v]$ has at most $\binom{v}{2} \le w v$ edges, so $N(v, w) = 2^{\binom{v}{2}} \le 2^{w v} \le v![4(w+1)2^w]^v$.
+
+Assume now that $w \ge 1$ and $v > w + 1$. By the chordal-completion characterization of treewidth~\cite{Bodlaender98}, a graph $G = ([v], E)$ has $\tw(G) \le w$ if and only if $G$ is a spanning subgraph of a chordal graph $H = ([v], F)$ ($E \subseteq F$) admitting a perfect elimination ordering $u_1, u_2, \dots, u_v$ of $[v]$ such that for each $i$, the forward neighborhood $N_H^+(u_i) := \{u_j : j > i,\; \{u_i, u_j\} \in F\}$ is a clique in $H$ of size at most $w$.
+
+We embed $H$ into a maximal chordal supergraph ($w$-tree) $H^* \supseteq H$ together with an ordered rooted tree $T$ on $m := v - w$ nodes, each carrying an ordered $(w+1)$-tuple (bag) of distinct vertices, built inductively in reverse elimination order:
+\begin{itemize}
+\item \emph{Base step ($s = 0$):} Let the root bag be the ordered $(w+1)$-tuple $X_0 := (u_v, u_{v-1}, \dots, u_{v-w})$, and let $H_0$ be the complete graph on $X_0$. Clearly every clique of $H_0$ is contained in $X_0$.
+\item \emph{Inductive step ($s = 1, \dots, v - w - 1$):} Let $z := u_{v - w - s}$. By the elimination property, $N_H^+(z)$ is a clique of size at most $w$ inside $H_{s-1}$. By the induction hypothesis, some existing bag $X_p$ of $T_{s-1}$ contains $N_H^+(z)$. Since $|X_p| = w + 1$ and $|N_H^+(z)| \le w$, there exists a slot index $i_s \in \{1, \dots, w + 1\}$ whose entry in $X_p$ does not lie in $N_H^+(z)$. Form the new ordered bag $X_s$ as the rightmost child of $X_p$ by deleting the $i_s$-th entry of $X_p$ and appending $z$ at the end. Form $H_s$ from $H_{s-1}$ by adding $z$ adjacent to all $w$ vertices of $X_s \setminus \{z\}$ (which includes $N_H^+(z)$). Every new clique containing $z$ is then a subset of $X_s$, preserving the invariant.
+\end{itemize}
+At termination ($s = v - w - 1$), $H^* := H_{v-w-1} \supseteq H \supseteq G$ has exactly $\binom{w+1}{2} + w(v - w - 1) = w v - \frac{w(w+1)}{2} \le w v$ edges.
+
+Crucially, $H^*$ is uniquely determined by the triple $(T, \pi, \bm{i})$ consisting of:
+\begin{enumerate}
+\item the unlabeled ordered rooted tree $T$ on $m = v - w$ nodes: there are $C_{m-1} = \frac{1}{m}\binom{2m - 2}{m - 1} \le 4^{m - 1} < 4^v$ such trees (Catalan count via parenthesis traversal);
+\item a permutation $\pi$ of $[v]$ ($v!$ choices) listing the $w + 1$ vertices of $X_0$ in order, followed by the newly introduced vertex $z$ at each non-root node of $T$ in preorder (depth-first) traversal;
+\item the vector $\bm{i} \in \{1, \dots, w + 1\}^{m - 1}$ of omitted parent positions at the $m - 1$ non-root nodes in preorder ($(w + 1)^{m - 1} \le (w + 1)^v$ choices).
+\end{enumerate}
+Because preorder visits every parent strictly before all of its children, the bags of $T$---and hence $H^*$, as the union of cliques on its bags---are uniquely reconstructed from $(T, \pi, \bm{i})$. Finally, choosing $E \subseteq E(H^*)$ takes at most $2^{|E(H^*)|} \le 2^{w v}$ choices. Multiplying yields $N(v, w) \le 4^v \cdot v! \cdot (w + 1)^v \cdot 2^{w v} = v![4(w + 1) 2^w]^v$.
+\end{IEEEproof}
+
+For the matching upper bound on $w$, we construct a minimal $w$-hub graph block whose average edge increment stays within $1$ of the maximum possible $w$.
+
+\begin{lemma}[Minimal $w$-Hub Block]\label{lem:hub-block}
+Let $w = w(n) \to \infty$ be an integer sequence with $w = O(\ln n)$, and set $v := w(w + 1)/2$. For each $v$-subset $U \subseteq [n]$, let $\cH_{v, w}(U)$ be the family of edge sets $E \subseteq \binom{U}{2}$ such that:
+\begin{enumerate}
+\item there exists a $w$-subset $H \subseteq U$ (the \emph{hubs}) such that every edge $e \in E$ has at least one endpoint in $H$;
+\item every hub $u \in H$ satisfies $\deg_E(u) > w$;
+\item every non-hub $u \in U \setminus H$ satisfies $\deg_E(u) \ge 1$ (no isolated vertices).
+\end{enumerate}
+Let $\cH_{v, w} := \bigcup_{|U| = v} \cH_{v, w}(U)$ and define $m(u) := \binom{u}{2} - \binom{(u - w)_+}{2}$ for integer $u \ge 0$. Then:
+\begin{enumerate}
+\item Every $E \in \cH_{v, w}$ satisfies $\tw(E) \le w$, so $F_{\cH_{v, w}} \in \cT_w$.
+\item The hub set $H = \{u \in U : \deg_E(u) > w\}$ is uniquely determined by $E$, and the block size $B := |\cH_{v, w}(U)|$ satisfies
+\begin{equation}\label{eq:hub-B}
+B = \bigl(1 - o(1)\bigr)\binom{v}{w} 2^{m(v)}.
+\end{equation}
+\item For every $1 \le r \le v$ (with $t := v - r$), the edge-count deficit obeys
+\begin{equation}\label{eq:hub-increment}
+m(v) - m(t) \ge r\frac{m(v)}{v} \ge r(w - 1),
+\end{equation}
+and the residual collision probability~\eqref{eq:qr-def} obeys
+\begin{equation}\label{eq:hub-qr}
+q_r(\cH_{v, w}) \le \bigl(1 + o(1)\bigr) 2^{m(t) - m(v)} \le \bigl(1 + o(1)\bigr) 2^{-r(w - 1)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{1) Treewidth:} Given $E \in \cH_{v, w}(U)$ with hub set $H$, form a star-shaped tree decomposition with center bag $X_0 := H$ (size $w$) and one leaf bag $X_u := H \cup \{u\}$ (size $w + 1$) attached to $X_0$ for each $u \in U \setminus H$. Every vertex appears in a connected subtree of bags, every edge touching $H$ lies inside either $X_0$ or some $X_u$, and the maximum bag size is $w + 1$, so $\tw(E) \le w$.
+
+\emph{2) Hub identifiability and block size:} Every non-hub $u \in U \setminus H$ has neighbors only inside $H$, so $\deg_E(u) \le w$, whereas every hub satisfies $\deg_E(u) > w$. Hence $H$ is uniquely recoverable from $E$, partitioning $\cH_{v, w}(U)$ into $\binom{v}{w}$ disjoint equicardinal slices indexed by $H$. Fix $H_0 \subseteq U$ of size $w$. The number of vertex pairs in $U$ incident to $H_0$ is $\binom{v}{2} - \binom{v - w}{2} = m(v)$. Under a uniformly random subset $E$ of these $m(v)$ pairs, each non-hub $u \notin H_0$ has $\deg_E(u) \sim \Bin(w, 1/2)$ with $\Pr[\deg_E(u) = 0] = 2^{-w}$, while each hub $h \in H_0$ has $\deg_E(h) \sim \Bin(v - 1, 1/2)$. For $w \ge 8$, $v - 1 \ge \frac{w(w+1)}{2} - 1 \ge 4w$, so Hoeffding's inequality gives
+\begin{equation*}
+\Pr[\deg_E(h) \le w] \le \exp\!\left(-2\frac{((v - 1)/2 - w)^2}{v - 1}\right) \le \exp\!\left(-\frac{v - 1}{8}\right) = e^{-\Omega(w^2)}.
+\end{equation*}
+By the union bound, the failure probability is at most $(v - w)2^{-w} + w e^{-\Omega(w^2)} = O(w^2 2^{-w}) = o(1)$, establishing~\eqref{eq:hub-B}.
+
+\emph{3) Increments and residual collision bound:} For every integer $u \ge 1$, the first difference $\Delta m(u) := m(u) - m(u - 1) = \min(u - 1, w)$ is nondecreasing in $u$. Because $m(0) = 0$, the average of the last $r$ increments is at least the overall average:
+\begin{equation*}
+\frac{m(v) - m(v - r)}{r} = \frac{1}{r}\sum_{u = v - r + 1}^{v} \Delta m(u) \ge \frac{1}{v}\sum_{u = 1}^{v} \Delta m(u) = \frac{m(v)}{v}.
+\end{equation*}
+Since $v = w(w + 1)/2$, we have $m(v) = w v - \frac{w(w + 1)}{2}$, hence $m(v)/v = w - \frac{w(w + 1)}{2 v} = w - 1$, proving~\eqref{eq:hub-increment}.
+
+Finally, fix $R \subseteq [n] \setminus K$ ($|R| = r$), $T, T' \subseteq K$ ($|T| = |T'| = t$), and any $E \in \cH_{v, w}(R \cup T)$. To count $E' \in \cH_{v, w}(R \cup T')$ with $E'_{\mathrm{out}}(K) = E_{\mathrm{out}}(K)$, choose any hub set $H' \subseteq R \cup T'$ of size $w$ ($\binom{v}{w}$ choices). All edges of $E'$ outside $\binom{T'}{2}$ are fixed by $E_{\mathrm{out}}(K)$, while every internal edge of $E'$ lies in $\binom{T'}{2}$ and must touch $H' \cap T'$. Putting $h' := |H' \cap T'| \le \min(w, t)$, the number of allowed internal pairs in $\binom{T'}{2}$ is
+\begin{equation*}
+\binom{t}{2} - \binom{t - h'}{2} \le \binom{t}{2} - \binom{(t - w)_+}{2} = m(t).
+\end{equation*}
+Thus at most $\binom{v}{w} 2^{m(t)}$ graphs $E'$ collide with $E$. Dividing by $B$ from~\eqref{eq:hub-B} cancels $\binom{v}{w}$ identically and yields~\eqref{eq:hub-qr}.
+\end{IEEEproof}
+
+\subsection{Main Treewidth Theorem and Structural Optimality of Hub Graphs}
+
+\begin{theorem}[Sharp Treewidth Moment-Separation Threshold]\label{thm:treewidth}
+Fix $\varepsilon \in (0, 1/2)$ and let $k = \lfloor n^{1/2-\varepsilon}\rfloor$ and $b = \log_2(n/k^2)$. For every function $\omega(1) \to \infty$ as $n \to \infty$ and every sequence of integers $w = w(n) \ge 0$:
+\begin{enumerate}
+\item \emph{(Lower bound)} If $0 \le w \le b - \log_2 b - \omega(1)$, then $R(\cT_w) \le S(\cT_w) = o(1)$.
+\item \emph{(Upper bound)} If $w \ge b + 4\log_2 b + \omega(1)$, then $R(\cT_w) \to \infty$ (hence midpoint tests in $\cT_w$ achieve vanishing detection error).
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+\emph{1) Lower bound:} Every nonempty character $\chi_E \in \cT_w$ has $v = |V(E)| \ge 2$ non-isolated vertices and $\tw(E) \le w$. By~\eqref{eq:S-sum}, Lemma~\ref{lem:block-W}, Lemma~\ref{lem:tw-count}, and $e^{-a} = 2^{-b}$,
+\begin{equation*}
+R(\cT_w) \le S(\cT_w) \le \sum_{v=2}^{k} N(v, w) \frac{\binom{k}{v}^2}{\binom{n}{v}} \le \sum_{v=2}^{\infty} \frac{N(v, w)}{v!}\, 2^{-b v} \le \sum_{v=2}^{\infty} \bigl[4(w + 1) 2^{w - b}\bigr]^v.
+\end{equation*}
+For $0 \le w \le b - \log_2 b - \omega(1)$, we have $w + 1 \le b + 1$ and $2^{w - b} \le b^{-1} 2^{-\omega(1)}$, so the geometric ratio obeys
+\begin{equation*}
+r_n := 4(w + 1) 2^{w - b} \le 4\left(1 + \frac{1}{b}\right) 2^{-\omega(1)} = o(1).
+\end{equation*}
+Thus $R(\cT_w) \le S(\cT_w) \le r_n^2 / (1 - r_n) = O(2^{-2\omega(1)}) = o(1)$.
+
+\emph{2) Upper bound:} Define $\psi(n) := \min(\omega(1), \log_2 b) \to \infty$ and $w_0 := \lceil b + 4\log_2 b + \psi(n) \rceil$. Because $w$ is an integer satisfying $w \ge b + 4\log_2 b + \omega(1) \ge b + 4\log_2 b + \psi(n)$, we have $w \ge w_0$, so $\cT_{w_0} \subseteq \cT_w$ and hence $R(\cT_w) \ge R(\cT_{w_0})$; it thus suffices to prove $R(\cT_{w_0}) \to \infty$. Note that $w_0 = (1 + o(1)) b = \Theta(\ln n)$, so $v := w_0(w_0 + 1)/2 = (\frac{1}{2} + o(1)) b^2 = \Theta((\ln n)^2)$ satisfies $v^2 / k = o(1)$ and $v k / n = o(1)$.
+
+Consider the single block sum $F := F_{\cH_{v, w_0}} \in \cT_{w_0}$ of Lemma~\ref{lem:hub-block}. By Proposition~\ref{prop:variance} (eqs.~\eqref{eq:var-decomp} and~\eqref{eq:Vr-mu2}) and~\eqref{eq:hub-qr}, using $v!/t! \le v^r$ and $e^{a r} = 2^{b r}$,
+\begin{align*}
+\frac{\Var_{\PP}(F)}{\mu^2} = \sum_{r=1}^{v} \frac{V_r(\cH_{v, w_0})}{\mu^2} &\le \bigl(1 + o(1)\bigr) \sum_{r=1}^{v} \frac{2^{b r} v^{2 r} 2^{-r(w_0 - 1)}}{r!} \\
+&\le \bigl(1 + o(1)\bigr)\bigl(\exp(v^2 2^{b - w_0 + 1}) - 1\bigr).
+\end{align*}
+Since $v^2 = (\frac{1}{4} + o(1)) b^4$ and $2^{b - w_0 + 1} \le 2 b^{-4} 2^{-\psi(n)}$, we have
+\begin{equation*}
+v^2 2^{b - w_0 + 1} \le \left(\frac{1}{2} + o(1)\right) 2^{-\psi(n)} = o(1),
+\end{equation*}
+and hence $\Var_{\PP}(F)/\mu^2 = O(2^{-\psi(n)}) = o(1)$. Moreover, by Proposition~\ref{prop:variance}(1), $\Var_{\QQ}(F) = V = (1 + o(1)) V_v \le (1 + o(1))\Var_{\PP}(F)$, so $\Var_{\QQ}(F)/\mu^2 = O(2^{-\psi(n)}) = o(1)$ as well. Therefore $R(\cT_w) \ge R(\cT_{w_0}) \ge \mu^2 / \max(\Var_{\QQ}(F), \Var_{\PP}(F)) = \Omega(2^{\psi(n)}) \to \infty$.
+\end{IEEEproof}
+
+A natural question is whether shrinking the vertex count $v$ of the $w$-hub family below $\Theta(w^2)$---for instance to $v = O(w)$---can reduce the $v^2$ collision factor and tighten the $+4\log_2 b$ upper-bound term. The following proposition shows that $v = \Theta(w^2)$ and the $+4\log_2 b$ term are strictly intrinsic to the $w$-hub architecture.
+
+\begin{proposition}[Intrinsic $v = \Theta(w^2)$ Barrier in Hub-Graph Constructions]\label{prop:hub-optimality}
+For every integer $w \ge 1$ and every integer $v \ge w$, the $w$-hub planted-variance parameter $\Lambda_{\mathrm{hub}}(v, w) := v^2 2^{b - m(v)/v}$ satisfies
+\begin{equation}\label{eq:hub-lb}
+\Lambda_{\mathrm{hub}}(v, w) = v^2 2^{b - w + \frac{w(w + 1)}{2 v}} \ge \left(\frac{e \ln 2}{4}\, w(w + 1)\right)^2 2^{b - w},
+\end{equation}
+with equality (over real $v > 0$) uniquely at $v_{\mathrm{opt}} = \frac{\ln 2}{4} w(w + 1) = \Theta(w^2)$. In particular:
+\begin{enumerate}
+\item No choice of $v \ge w$ allows $\Lambda_{\mathrm{hub}}(v, w) = o(1)$ below $w = b + 4\log_2 b - O(1)$.
+\item Any linear vertex scaling $v = \lceil c' w \rceil$ ($c' > 1$ fixed) degrades the average edge increment to $m(v)/v = (1 - \frac{1}{2c'}) w + O(1)$, incurring an $\Omega(b)$ loss in the leading treewidth threshold.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+Since $v \ge w$, $m(v) = w v - \frac{w(w+1)}{2}$, so $b - m(v)/v = b - w + \frac{A}{v}$ where $A := \frac{w(w+1)}{2}$. Consider $\varphi(v) := 2\ln v + \frac{A\ln 2}{v}$ for real $v > 0$. Its derivative $\varphi'(v) = \frac{2}{v} - \frac{A\ln 2}{v^2}$ vanishes uniquely at $v_{\mathrm{opt}} = \frac{A\ln 2}{2} = \frac{\ln 2}{4} w(w + 1)$, with $\varphi''(v_{\mathrm{opt}}) > 0$. Thus for all $v > 0$,
+\begin{equation*}
+\varphi(v) \ge \varphi(v_{\mathrm{opt}}) = 2\ln\!\left(\frac{A\ln 2}{2}\right) + 2 = 2\ln\!\left(\frac{e \ln 2}{4}\, w(w + 1)\right),
+\end{equation*}
+and exponentiating gives~\eqref{eq:hub-lb}. For $w \ge 1$, the prefactor $(\frac{e\ln 2}{4} w(w + 1))^2 \ge (\frac{e\ln 2}{2})^2 = \Omega(1)$, so $\Lambda_{\mathrm{hub}}(v, w) = o(1)$ forces $w > b$ for large $b$, whence $2^{w - b} \gg w^4 > b^4$, i.e., $w \ge b + 4\log_2 b + \omega(1)$. Statement~(2) follows immediately from $m(v)/v = w - \frac{w(w+1)}{2v} = (1 - \frac{1}{2c'}) w + O(1)$.
+\end{IEEEproof}
+
+\begin{remark}[Relation to Fixed-Treewidth Algorithms]
+Kunisky and Mao~\cite{KuniskyMao26} show that at $k = \lambda\sqrt{n}$ (where $b = \log_2(1/\lambda^2) = O(1)$ is constant), signed subgraph counts of fixed treewidth $w$ detect and recover the clique in polynomial time $n^{w+1+o(1)}$ for arbitrarily small constant $\lambda$ as $w$ increases. Theorem~\ref{thm:treewidth} establishes the complementary sub-root converse: whenever $k = \lfloor n^{1/2-\varepsilon}\rfloor$ ($\varepsilon > 0$ fixed), fixed treewidth fails to achieve even weak moment separation across arbitrary-degree, arbitrary-weight statistics in $\cT_w$, and the treewidth must grow linearly as $w \sim b = 2\varepsilon \log_2 n$. At $w \sim b$, evaluating the $w$-hub statistic by enumerating $\binom{n}{w}$ hub sets already requires $n^{\Theta(\log n)}$ time.
+\end{remark}
+
+\section{Certified Numerical Constants and Finite-\texorpdfstring{$a$}{a} Verification}\label{sec:numerics}
+
+To validate the analytical constants of Lemma~\ref{lem:entropy} and the $O(1)$-accurate fourth-order expansion~\eqref{eq:Dstar-O1} of Theorem~\ref{thm:degree}, we compute outward-rounded 10-digit intervals via 60-digit arbitrary-precision decimal bisection on~\eqref{eq:g-root} (bracketing $p_*$ to width $< 10^{-50}$) and evaluate exact finite-$a$ projected chi-square crossings $D_*(a)$ for $a \in \{20, 40, 80, 160, 320, 640\}$ in the fixed-$a$ ($k \to \infty$) asymptotic surrogate $\widetilde{S}_D(a) := \sum_{v \ge 2} \sum_{j=1}^{\min(D, M_v)} \binom{M_v}{j} e^{-a v}/v!$.
+
+Table~\ref{tab:constants} lists the outward-rounded certified intervals for every constant appearing in Theorem~\ref{thm:degree}, together with the exact integer certificates establishing all four structural inequalities of Lemma~\ref{lem:entropy}.
+
+\begin{table}[t]
+\centering
+\caption{Certified Outward-Rounded 10-Digit Intervals for the Low-Degree Crossover Constants (60-Digit Bisection)}
+\label{tab:constants}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Constant & Definition & Certified Interval \\
+\midrule
+$p_*$ & Unique root of $-p\ln p + (1+p)\ln(1-p) = 0$ & $[0.2414851418,\; 0.2414851419]$ \\
+$h(p_*)$ & Binary entropy at $p_*$ (nats) & $[0.5527857829,\; 0.5527857830]$ \\
+$c$ & $2 p_* / h(p_*)^2$ (quadratic coefficient) & $[1.5805443269,\; 1.5805443270]$ \\
+$\rho$ & $(1 - p_*)/p_*$ (geometric step ratio) & $[3.1410415254,\; 3.1410415255]$ \\
+$2/h(p_*)$ & Critical vertex-count ratio $v_*/a$ & $[3.6180380568,\; 3.6180380569]$ \\
+$\kappa_0$ & $\ln\bigl(2/(e\, h(p_*))\bigr) + h(p_*)/4$ & $[0.4241283514,\; 0.4241283515]$ \\
+$2 c \kappa_0$ & Exact linear coefficient in $D_*$ & $[1.3407073194,\; 1.3407073195]$ \\
+$\kappa_1$ & $c\bigl(2 + \frac{3}{2} h(p_*)\bigr)$ (exact $\ln a$ shift) & $[4.4716423037,\; 4.4716423038]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:finite-a} reports the exact finite-$a$ crossing $D_*(a) := \min\{D : \widetilde{S}_D(a) \ge 1\}$ across $a \in \{20, 40, 80, 160, 320, 640\}$, compared against the third-order approximation $D^{(3)}(a) := c(a + \ln a + \kappa_0)^2$ and the fourth-order approximation $D^{(4)}(a) := c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a$. Across nearly three orders of magnitude of $D_*$ (from $884$ to $661{,}427$), the residual $D_* - D^{(4)}(a)$ remains within $[+1.89, +3.70]$, confirming the $O(1)$ remainder in~\eqref{eq:Dstar-O1}, while $(D_* - D^{(3)}(a))/\ln a$ approaches $\kappa_1 \approx 4.4716$ and the observed step ratio $\widetilde{S}_{D_*+1}/\widetilde{S}_{D_*}$ converges steadily to $\rho \approx 3.14104$.
+
+\begin{table}[t]
+\centering
+\caption{Exact Finite-$a$ Projected Chi-Square Crossings $D_*(a)$ vs.\ Third- and Fourth-Order Expansions and Step Ratio $\rho \approx 3.14104$}
+\label{tab:finite-a}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$a$ & $D_*(a)$ & $D_* - D^{(3)}$ & $(D_* - D^{(3)})/\ln a$ & $D_* - D^{(4)}$ & $\widetilde{S}_{D_*+1}/\widetilde{S}_{D_*}$ \\
+\midrule
+$20$  & $884$     & $+17.09$ & $+5.7039$ & $+3.692$ & $2.93946$ \\
+$40$  & $3{,}095$   & $+19.33$ & $+5.2395$ & $+2.833$ & $3.02689$ \\
+$80$  & $11{,}390$  & $+22.59$ & $+5.1557$ & $+2.998$ & $3.07962$ \\
+$160$ & $43{,}316$  & $+24.86$ & $+4.8985$ & $+2.166$ & $3.10882$ \\
+$320$ & $168{,}200$ & $+27.69$ & $+4.8005$ & $+1.897$ & $3.12449$ \\
+$640$ & $661{,}427$ & $+30.88$ & $+4.7791$ & $+1.987$ & $3.13264$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Reproducibility and Verification Scope]
+All numerical intervals in Table~\ref{tab:constants}, exact integer inequalities in Appendix~\ref{app:entropy}, finite-$a$ crossings in Table~\ref{tab:finite-a}, and finite-$w$ checks of Lemma~\ref{lem:hub-block} and Proposition~\ref{prop:hub-optimality} are reproduced by the accompanying Python verification script archived at the public companion repository. The analytical theorems and lemmas of Sections~\ref{sec:prelim}--\ref{sec:treewidth} have not yet been formally mechanized in Lean~4; formal verification of the proofs is deferred to future work.
+\end{remark}
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+We have established sharp moment-separation phase transitions for sub-root planted clique detection ($k = \lfloor n^{1/2-\varepsilon}\rfloor$) across both bounded-degree polynomials and bounded-treewidth Walsh statistics. For degree-$D$ polynomials, Theorem~\ref{thm:degree} sharpens prior $o((\log n/\log\log n)^2)$ barriers all the way to the exact fourth-order crossover $D_* = c(a + \ln a + \kappa_0)^2 + \kappa_1 \ln a + O(1)$, proving a bounded $O(1)$ transition window with geometric step ratio $\rho \approx 3.14104$ and exact strong-separation matching $R_D = (1 + o(1)) S_D$. For arbitrary-degree statistics of treewidth at most $w$, Theorem~\ref{thm:treewidth} rules out fixed-treewidth moment separation for every fixed $\varepsilon > 0$ and locates the threshold inside the $5\log_2 b$ window $[b - \log_2 b - \omega(1),\, b + 4\log_2 b + \omega(1)]$, while Proposition~\ref{prop:hub-optimality} proves that the $+4\log_2 b$ term cannot be lowered within the $w$-hub architecture.
+
+Several concrete open problems follow directly from these results:
+\begin{enumerate}
+\item \emph{Closing the $5\log_2 b$ treewidth window:} Can the treewidth threshold be sharpened to $w = b + c_{\mathrm{tw}} \log_2 b + O(1)$ with matching lower and upper constants? By Proposition~\ref{prop:hub-optimality}, improving the upper bound below $b + 4\log_2 b$ requires a bounded-treewidth graph family outside the $w$-hub class with smaller vertex-collision or edge-deficit overhead; improving the lower bound requires tightening the labeled treewidth-$w$ graph count $N(v, w)$ below $v![4(w+1)2^w]^v$ (e.g., removing the factor $(w+1)$ per vertex).
+\item \emph{General edge density $G(n, q)$ and hypergraphs:} Extend the exact $O(1)$ degree-crossover formula and the treewidth moment-separation threshold to general Erd\H{o}s--R\'enyi background density $q \in (0, 1)$ and $r$-uniform hypergraph planted cliques.
+\item \emph{Exact $O(1)$ constant in $D_*$:} Determine whether the limiting $O(1)$ shift in $D_* - c(a + \ln a + \kappa_0)^2 - \kappa_1\ln a$ (numerically near $+1.5$ up to integer rounding) admits a closed-form evaluation via discrete Laplace asymptotics of the local vertex sum around $v_0$.
+\item \emph{Beyond moment separation:} Moment-separation lower bounds cannot rule out polynomial-time tests whose high-order moments are distorted by rare outliers, nor non-polynomial algorithmic paradigms; bridging low-degree and treewidth barriers to unconditional complexity remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Proof of Lemma~\ref{lem:entropy} (Variational Uniqueness and Exact Integer Certificates)}\label{app:entropy}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:entropy}]
+For $p \in (0, 1)$, differentiating $f(p) = h(p)/\sqrt{p}$ gives
+\begin{equation*}
+f'(p) = \frac{2 p h'(p) - h(p)}{2 p^{3/2}} = \frac{g(p)}{2 p^{3/2}},
+\end{equation*}
+where $g(p) = 2 p \ln\frac{1-p}{p} + p\ln p + (1-p)\ln(1-p) = -p\ln p + (1 + p)\ln(1 - p)$. Differentiating twice yields
+\begin{equation*}
+g'(p) = \ln\frac{1 - p}{p} - \frac{2}{1 - p}, \qquad g''(p) = -\frac{1}{p(1 - p)} - \frac{2}{(1 - p)^2} < 0,
+\end{equation*}
+so $g$ is strictly concave on $(0, 1)$, with boundary limits $\lim_{p \to 0^+} g(p) = 0$, $\lim_{p \to 0^+} g'(p) = +\infty$, and $\lim_{p \to 1^-} g(p) = -\infty$. Evaluating $g$ at $p = 1/5$ and $p = 1/4$ gives exact integer certificates:
+\begin{align*}
+g(1/5) &= \frac{1}{5}\ln\!\left(\frac{4^6}{5^5}\right) = \frac{1}{5}\ln\!\left(\frac{4096}{3125}\right) > 0,\\
+g(1/4) &= \frac{1}{4}\ln\!\left(\frac{3^5}{4^4}\right) = \frac{1}{4}\ln\!\left(\frac{243}{256}\right) < 0.
+\end{align*}
+By strict concavity and the intermediate value theorem, $g$ has a unique root $p_* \in (1/5, 1/4)$, with $g > 0$ on $(0, p_*)$ and $g < 0$ on $(p_*, 1)$. Hence $f$ attains its unique global maximum on $(0, 1]$ at $p_* \in (1/5, 1/4)$.
+
+At $p = p_*$, $g(p_*) = 0$ is equivalent to $2 p_* h'(p_*) = h(p_*)$. Since $h'(p_*) = \ln\frac{1 - p_*}{p_*} = \ln\rho$, we immediately obtain $\ln\rho = \frac{h(p_*)}{2 p_*} = \frac{1}{c h(p_*)}$ and
+\begin{equation*}
+-\ln(1 - p_*) = h(p_*) - p_* h'(p_*) = h(p_*) - \frac{h(p_*)}{2} = \frac{h(p_*)}{2},
+\end{equation*}
+proving~\eqref{eq:pstar-identities}.
+
+Finally, for~\eqref{eq:entropy-ineqs}, monotonicity of $h$ on $(0, 1/2)$ and $p_* > 1/5$ give $h(p_*) > h(1/5) = \ln(5 \cdot 4^{-4/5})$. Thus $h(1/5)/2 > (\ln 2)/4 \iff 2 h(1/5) > \ln 2 \iff 5^{10} > 4^8 \cdot 2^5 = 2^{21}$, which holds by exact integer arithmetic since $5^{10} = 9{,}765{,}625 > 2{,}097{,}152 = 2^{21}$. Similarly, $H_2(1/5) = -\ln(1/25 + 16/25) = \ln(25/17)$ and $h(1/4) = \frac{1}{4}\ln(256/27)$, so
+\begin{equation*}
+3 H_2(1/5) > 2 h(1/4) \iff \left(\frac{25^3}{17^3}\right)^2 > \frac{256}{27} \iff 27 \cdot 15{,}625^2 > 256 \cdot 4{,}913^2,
+\end{equation*}
+which holds since $27 \cdot 15{,}625^2 = 6{,}591{,}796{,}875 > 6{,}179{,}217{,}664 = 256 \cdot 4{,}913^2$.
+\end{IEEEproof}
+
+\section{Stirling, Isolation, and Cumulative-Count Lemmas}\label{app:stirling}
+
+We collect four elementary lemmas used in Section~\ref{sec:degree}.
+
+\begin{lemma}[Isolation Probability Bound]\label{lem:isolation}
+For all integers $v \ge 2$ and $1 \le j \le M_v$ with $p := j/M_v$, the number $B_{v, j}$ of isolate-free labeled graphs on $[v]$ with $j$ edges satisfies
+\begin{equation*}
+\bigl(1 - v(1 - p)^{v - 1}\bigr)\binom{M_v}{j} \le B_{v, j} \le \binom{M_v}{j}.
+\end{equation*}
+\end{lemma}
+
+\begin{IEEEproof}
+The upper bound is immediate. For the lower bound, a graph on $[v]$ with $j$ edges having at least one isolated vertex is specified by choosing an isolated vertex ($v$ ways) and placing all $j$ edges on the remaining $M_{v-1} = M_v - (v - 1)$ pairs ($\binom{M_{v-1}}{j}$ ways, zero if $j > M_{v-1}$). When $j \le M_{v-1}$,
+\begin{equation*}
+\frac{\binom{M_v - (v - 1)}{j}}{\binom{M_v}{j}} = \frac{(M_v - j)_{v - 1}}{(M_v)_{v - 1}} = \prod_{i=0}^{v-2} \frac{M_v - j - i}{M_v - i} \le \left(1 - \frac{j}{M_v}\right)^{v - 1} = (1 - p)^{v - 1},
+\end{equation*}
+and the union bound over the $v$ vertices yields the result.
+\end{IEEEproof}
+
+\begin{lemma}[Universal $\min(x, 1/2)$ Entropy Envelope]\label{lem:envelope}
+For all integers $v \ge 2$, $D \ge 1$, and $1 \le j \le \min(D, M_v)$, put $p := j/M_v$, $x := D/M_v$, and $\Lambda := \sqrt{D/c}$. Then
+\begin{equation*}
+M_v h(p) \le \sqrt{2 M_v}\,\Lambda\,\frac{f(\min(x, 1/2))}{f(p_*)} < v\,\Lambda\,\frac{f(\min(x, 1/2))}{f(p_*)}.
+\end{equation*}
+\end{lemma}
+
+\begin{IEEEproof}
+Recall $\sqrt{1/c} = f(p_*)/\sqrt{2}$, so $\sqrt{2 M_v}\,\Lambda / f(p_*) = \sqrt{M_v D}$. If $x \le 1/2$, then $p \le x \le 1/2$ and monotonicity of $h$ on $[0, 1/2]$ gives $M_v h(p) \le M_v h(x) = \sqrt{M_v D}\, h(x)/\sqrt{x} = \sqrt{M_v D}\, f(x)$. If $x > 1/2$, then $M_v < 2D$ and $h(p) \le h(1/2)$, so $M_v h(p) \le \sqrt{M_v}\sqrt{2D}\, h(1/2) = \sqrt{M_v D}\, f(1/2)$. In both cases $M_v h(p) \le \sqrt{M_v D}\, f(\min(x, 1/2))$, and $\sqrt{2 M_v} = \sqrt{v(v - 1)} < v$.
+\end{IEEEproof}
+
+\begin{lemma}[Robbins--Stirling Binomial Bounds]\label{lem:stirling}
+For all integers $M \ge 3 D \ge 3$ with $x := D/M$,
+\begin{equation*}
+e^{-\frac{1}{6 D}} \frac{e^{M h(x)}}{\sqrt{2\pi M x(1 - x)}} \le \binom{M}{D} \le \frac{e^{M h(x)}}{\sqrt{2\pi M x(1 - x)}},
+\end{equation*}
+and for all $v \ge 1$, $\sqrt{2\pi v}(v/e)^v \le v! \le e^{\frac{1}{12 v}}\sqrt{2\pi v}(v/e)^v$.
+\end{lemma}
+
+\begin{IEEEproof}
+By Robbins's refinement of Stirling's formula~\cite{Robbins55}, $\sqrt{2\pi m}(m/e)^m e^{\frac{1}{12m+1}} \le m! \le \sqrt{2\pi m}(m/e)^m e^{\frac{1}{12m}}$ for all $m \ge 1$. Applying this to $\binom{M}{D} = M!/(D!(M-D)!)$ gives an exponential error factor with exponent at most $\frac{1}{12 M} - \frac{1}{12 D + 1} - \frac{1}{12(M-D)+1} < 0$ (since $12 D + 1 < 12 M$ for $M \ge 3D \ge 3$) and at least $\frac{1}{12 M + 1} - \frac{1}{12 D} - \frac{1}{12(M-D)} \ge -\frac{1}{6 D}$ (since $M - D \ge D$).
+\end{IEEEproof}
+
+\begin{lemma}[Uniform Cumulative Binomial Count]\label{lem:cum-count}
+For all integers $v \ge 2$ and $1 \le D < M_v / 2$ with $x := D/M_v$,
+\begin{equation*}
+\sum_{j=1}^{D} B_{v, j} \le \sum_{j=0}^{D} \binom{M_v}{j} \le \binom{M_v}{D}\frac{1 - x}{1 - 2x}.
+\end{equation*}
+Moreover, if $D = \Theta(a^2)$ and $v$ varies over a range where $x = D/M_v \in [1/5, 1/3]$, then uniformly in $v$,
+\begin{equation*}
+\sum_{j=1}^{D} B_{v, j} = \bigl(1 + o(1)\bigr)\binom{M_v}{D}\frac{1 - x}{1 - 2x}.
+\end{equation*}
+\end{lemma}
+
+\begin{IEEEproof}
+For every $1 \le j \le D$, $\binom{M_v}{j - 1}/\binom{M_v}{j} = j/(M_v - j + 1) < D/(M_v - D) = x/(1 - x) < 1$. Comparing with the geometric series $\sum_{m=0}^{\infty} (x/(1 - x))^m = (1 - x)/(1 - 2x)$ yields the upper bound.
+
+For the asymptotic matching, fix any integer $M_0 \ge 1$. For every $0 \le m \le M_0$, since $M_v, D = \Theta(a^2)$,
+\begin{equation*}
+\frac{\binom{M_v}{D - m}}{\binom{M_v}{D}} = \prod_{i=0}^{m - 1}\frac{D - i}{M_v - D + i + 1} = \left(\frac{x}{1 - x}\right)^m \bigl(1 - O(M_0^2 / a^2)\bigr),
+\end{equation*}
+and for $j = D - m$ the isolation loss in Lemma~\ref{lem:isolation} satisfies $v(1 - j/M_v)^{v - 1} \le v(5/6)^{v - 1} = e^{-\Omega(a)}$ for large $a$. Thus
+\begin{align*}
+\sum_{m=0}^{M_0} B_{v, D - m} &= \bigl(1 - o(1)\bigr)\binom{M_v}{D}\sum_{m=0}^{M_0}\left(\frac{x}{1 - x}\right)^m \\
+&= \bigl(1 - o(1)\bigr)\binom{M_v}{D}\frac{1 - x}{1 - 2x}\left(1 - \left(\frac{x}{1 - x}\right)^{M_0 + 1}\right).
+\end{align*}
+Because $x/(1 - x) \le 1/2$ across $x \in [1/5, 1/3]$, letting $M_0 \to \infty$ slowly (or choosing $M_0$ arbitrarily large) proves the uniform asymptotic identity.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The numerical constants and finite-parameter verification tables were validated by reproducible high-precision computation and cross-checked by independent AI agents; formal Lean~4 mechanization of the analytical proofs is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,799 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Finite-Precision Lattice Recovery, Side-Information Strong Converses, and Complex Obstructions in Gaussian Phase Retrieval},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Gaussian phase retrieval, lattice basis reduction, slide reduction, strong converse, side information, Gaussian integers}
+}
+
+% IEEEtran's native theorem styling: italic head, colon, roman body (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\phase}{phase}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\op}{op}
+
+\title{Finite-Precision Lattice Recovery, Side-Information Strong Converses, and Complex Obstructions in Gaussian Phase Retrieval}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents; proofs and numerical verifications were
+cross-checked by independent agents, and formal verification in Lean~4 is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/phase-retrieval-lattice-converse.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~13, 2026} % PAPER-DATE
+}
+
+\markboth{Lattice Recovery and Strong Converses in Gaussian Phase Retrieval}{Lattice Recovery and Strong Converses in Gaussian Phase Retrieval}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We study the statistical and algorithmic boundaries of noiseless real and complex Gaussian phase retrieval, where an unknown standard Gaussian signal $x \in \mathbb{K}^d$ ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$) is observed through $m$ squared magnitudes $|(Ax)_i|^2$. Building on a unified explicit-constant Beta tail bound for random Gaussian nullspace projections, we establish four main results. First, in real noiseless phase retrieval with $k = m - d \ge 1$ surplus measurements, deterministic slide reduction recovers the signal in polynomial time using $O((m^2/k)\log\log m / \log m)$ fractional bits per input entry---strictly $o(d)$ bits at any fixed oversampling ratio $\alpha = m/d \in (1, 2]$---while a matching Minkowski bound shows that the leading exponent $(m - 1)/k$ is intrinsic to this lattice separation test. Second, for real square designs ($m \le d$), we prove a non-asymptotic conditional sign-entropy lower bound converging to $1 - 1/(2\ln 2) > 0.27865$ bits per coordinate and a matching strong converse showing exponentially small probability of small normalized error even with side information below this rate. Third, for complex designs with $m \le d$, we prove a strong converse at every fixed linear side-information rate $R \ge 0$, revealing a sharp real--complex transition. Fourth, we prove that direct single-vector approximate shortest-vector decoding over Gaussian integers $\mathbb{Z}[i]^m$ fails with high probability in the complex setting at every oversampling ratio $\alpha > 1$.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Gaussian phase retrieval, lattice basis reduction, slide reduction, strong converse, side information, information--computation gap, Gaussian integers.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{P}{hase} retrieval asks to recover an unknown signal $x \in \mathbb{K}^d$ ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$), up to a global sign ($\mathbb{K} = \mathbb{R}$) or global unimodular phase ($\mathbb{K} = \mathbb{C}$), from $m$ phaseless linear measurements
+\begin{equation}\label{eq:model}
+  y_i = |\langle a_i, x \rangle|^2, \qquad i = 1, \dots, m,
+\end{equation}
+where the rows $a_i^*$ of the sensing matrix $A \in \mathbb{K}^{m \times d}$ are independent standard Gaussian vectors. In deterministic worst-case geometry, generic injectivity of the intensity map requires $m \ge 2d - 1$ over $\mathbb{R}$~\cite{BalanCasazzaEdidin06} and $m \ge 4d - 4$ over $\mathbb{C}$~\cite{ConcaEdidinHeringVinzant15}. For random Gaussian signals $x \sim \mathcal{N}_{\mathbb{K}}(0, I_d)$ in the high-dimensional proportional limit $m/d \to \alpha$, however, exact recovery is information-theoretically possible as soon as $\alpha > \alpha_{\mathrm{IT}}$, where $\alpha_{\mathrm{IT}} = 1$ in the real case and $\alpha_{\mathrm{IT}} = 2$ in the complex case, as rigorously established by the replica-symmetric mutual-information and MMSE formula of Barbier \emph{et al.}~\cite{BarbierEtAl19} (see also~\cite{MaillardEtAl20}).
+
+A central question in high-dimensional inference is whether polynomial-time algorithms can match the information-theoretic limit $\alpha_{\mathrm{IT}}$. Convex relaxations such as PhaseLift~\cite{CandesStrohmerVoroninski13} and non-convex methods such as Wirtinger flow~\cite{CandesLiSoltanolkotabi15} succeed at $m = O(d)$ or $m = O(d \log d)$ with constant oversampling. For \emph{weak} recovery (achieving non-vanishing correlation with $x$), the optimal spectral threshold matches the information-theoretic limit at $\alpha_{\mathrm{WR}} = 1/2$ in $\mathbb{R}$ and $\alpha_{\mathrm{WR}} = 1$ in $\mathbb{C}$~\cite{MondelliMontanari19,LuoAlghamdiLu19}. For \emph{full} recovery, state evolution of generalized approximate message passing (GAMP) predicts an algorithmic threshold at $\alpha_{\mathrm{AMP}} \approx 1.13$ in the real case and $\alpha_{\mathrm{AMP}} \approx 2.027$ in the complex case~\cite{BarbierEtAl19,MaillardEtAl20}, leaving apparent ``hard'' windows $\alpha \in (1, 1.13)$ in $\mathbb{R}$ and $\alpha \in (2, 2.027)$ in $\mathbb{C}$.
+
+Crucially, in the \emph{noiseless real} model with polynomial-bit input precision, it is already known that lattice basis reduction~\cite{LenstraLenstraLovasz82} breaks the GAMP barrier and achieves $\alpha_{\mathrm{alg}} = 1$: Andoni, Hsu, Shi, and Sun~\cite{AndoniHsuShiSun17} (Appendix~C, Algorithm~2 and Theorem~12) showed that LLL recovers an arbitrary signal from $m = d + 1$ noiseless real Gaussian measurements using a scaling parameter of order $\log N = \Theta(d^2)$, and Song, Zadik, and Bruna~\cite{SongZadikBruna21} (Appendix~F, Corollary~F.1 and Theorem~F.2) extended the single-surplus-row LLL analysis to tolerate exponentially small amplitude noise up to $e^{-(d\log d)^3}/(2\pi)$ while proving failure of exact recovery at $m = d$. Thus, the genuine computational barrier around $\alpha_{\mathrm{AMP}} \approx 1.13$ pertains to noisy or bounded-precision (e.g., $O(\log d)$-bit) real phase retrieval, whereas the noiseless complex computational threshold in $(2, 2.027)$ remains open even with polynomial-bit precision.
+
+\subsection{Quantitative Positioning Against Prior Art}
+To locate our contributions precisely relative to~\cite{AndoniHsuShiSun17,SongZadikBruna21,BarbierEtAl19,MaillardEtAl20}, we address four benchmark questions (summarized quantitatively in Table~\ref{tab:prior-art}):
+\begin{enumerate}
+  \item \emph{Strongest existing results:} For real noiseless Gaussian phase retrieval at $m = d + 1$, LLL achieves exact recovery with $\Theta(d^2)$ bits in~\cite{AndoniHsuShiSun17} and tolerates additive amplitude perturbations of order $e^{-(d\log d)^3}$ in~\cite{SongZadikBruna21}. At $m = d$,~\cite{SongZadikBruna21} proves impossibility of exact recovery, while~\cite{BarbierEtAl19} characterizes the asymptotic Bayes-optimal MMSE without finite-$d$ exponential strong converses or side-information rates.
+  \item \emph{Specific technical barriers:} Prior lattice analyses~\cite{AndoniHsuShiSun17,SongZadikBruna21} used only a single surplus row ($k = 1$) and plain LLL ($2^{O(m)}$ approximation factor), leaving the sample--precision tradeoff for $k = m - d \ge 1$ and the sublinear-bit regime $B = o(d)$ open. On the converse side, exact-recovery impossibility at $m = d$ does not rule out vanishing normalized MSE or estimators assisted by linear-rate side information, nor does it separate real signs from complex phases. Finally, it remained unproved whether the exact integer-relation strategy $P D s = 0$ can be ported to complex phase retrieval via Gaussian integers $\mathbb{Z}[i]^m$.
+  \item \emph{New analytical ingredients:} First, we prove an exact explicit-constant Beta projection tail lemma ($\Pr(\|P D u\|_2 \le t \mid x, z) \le (\sqrt{e m / k}\, t / r)^{\beta k}$) valid uniformly over $\mathbb{R}$ and $\mathbb{C}$ and all $k \ge 1$. Second, combining all $k$ surplus measurements with slide reduction~\cite{GamaNguyen08,AggarwalEtAl20} and deterministic exact block SVP~\cite{MicciancioVoulgaris13} shrinks the required bit-length to $B = O((m^2/k)\log\log m/\log m)$. Third, comparing the exact real and complex $m = d$ change-of-variables densities against folded-Gaussian and Rayleigh reference measures yields non-asymptotic conditional-entropy bounds and exponential strong converses with side information. Fourth, real-dimension-$2m$ Minkowski covolume bounds and multi-shell volume packing over $\mathbb{Z}[i]^m$ produce an exact cancellation ($H^{2m} = N^{2k}$) that rules out direct complex SVP phase decoding.
+  \item \emph{Sharpness and remaining gaps:} For real lattice recovery, Proposition~\ref{prop:minkowski-sharpness} proves that the leading scaling exponent $N \gtrsim F^{(m-1)/k}/m$ is intrinsic to this lattice separation test; reducing precision from $o(d)$ bits to $O(\log d)$ bits requires fundamentally new algorithms. For the real $m \le d$ converse, the rate threshold $1 - \frac{1}{2\ln 2} > 0.27865$ bits/coord matches our folded-Gaussian conditional-entropy lower bound (while $R = 1$ bit/coord trivially suffices for exact recovery); determining the exact conditional sign entropy at $m = d$ remains open. In $\mathbb{C}$, the $m \le d$ strong converse holds for \emph{every} finite $R \ge 0$ with distortion scaling $c(R) = \Theta(16^{-R})$, and the complex algorithmic threshold in $(2, 2.027)$ remains open for algorithms beyond direct $\mathbb{Z}[i]^m$ SVP decoding.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\caption{Quantitative Comparison with Prior Art in Gaussian Phase Retrieval}
+\label{tab:prior-art}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Result & Field & Regime ($m$ vs.\ $d$) & Precision / Side Info & Guarantee & Method \\
+\midrule
+Balan \emph{et al.}~\cite{BalanCasazzaEdidin06} & $\mathbb{R}$ & $m \ge 2d - 1$ & Exact (noiseless) & Worst-case injectivity & Frame theory \\
+Barbier \emph{et al.}~\cite{BarbierEtAl19} & $\mathbb{R}, \mathbb{C}$ & $\alpha > 1.13$ / $2.027$ & Noisy / $O(\log d)$ bits & Poly-time full recovery & GAMP \\
+Andoni \emph{et al.}~\cite{AndoniHsuShiSun17} & $\mathbb{R}$ & $m = d + 1$ ($k = 1$) & $O(d^2)$ bits & Poly-time exact recovery & Plain LLL \\
+Song \emph{et al.}~\cite{SongZadikBruna21} & $\mathbb{R}$ & $m = d + 1$ ($k = 1$) & $O((d\log d)^3)$ bits & Poly-time exact recovery & Plain LLL \\
+Song \emph{et al.}~\cite{SongZadikBruna21} & $\mathbb{R}$ & $m = d$ & $R = 0$ & No exact recovery & Density / measure \\
+\midrule
+\textbf{Theorem~\ref{thm:real-precision}} & $\mathbb{R}$ & $1 \le k \le d$ & $O\!\bigl(\frac{m^2 \log\log m}{k \log m}\bigr)$ bits$^\dagger$ & Poly-time vanishing MSE & Slide red.\ + MV \\
+\textbf{Theorem~\ref{thm:real-converse}} & $\mathbb{R}$ & $m \le d$ & $R < 1 - \frac{1}{2\ln 2}$ bits/coord & Strong converse ($e^{-bd}$) & Density ratio \\
+\textbf{Theorem~\ref{thm:complex-converse}} & $\mathbb{C}$ & $m \le d$ & Any finite $R \ge 0$ & Strong converse ($e^{-b(R)d}$) & Torus density ratio \\
+\textbf{Theorem~\ref{thm:complex-obstruction}} & $\mathbb{C}$ & $m/d \to \alpha > 1$ & $\ln N / \ln m \to \infty$ & Direct $\mathbb{Z}[i]^m$ SVP fails & Volume packing \\
+\bottomrule
+\end{tabular}
+\\[0.4ex]
+\footnotesize $^\dagger$Equals $o(d)$ bits at every fixed $\alpha \in (1, 2]$ and $O(d^2 \log\log d / \log d)$ bits at $k = 1$; plain LLL achieves $O(m^2/k)$ bits.
+\end{table}
+
+\subsection{Main Contributions}
+In summary, this paper establishes five cohesive results:
+\begin{itemize}
+  \item \textbf{Unified explicit-constant Beta projection tail (Lemma~\ref{lem:beta-proj}):} For both $\mathbb{K} = \mathbb{R}$ ($\beta = 1$) and $\mathbb{K} = \mathbb{C}$ ($\beta = 2$), $k = m - d \ge 1$, and $\beta(d - 1) \ge 2$, the orthogonal projection $P$ onto $\ker(A^*)$ satisfies $\Pr(\|P D u\|_2 \le t \mid x, z) \le (\sqrt{e m / k}\, t / r)^{\beta k}$ for every $t > 0$ and every $(x, z)$-measurable $u \in \mathbb{K}^m$ with $r = \dist(D u, \mathbb{K} z) > 0$.
+  \item \textbf{Real finite-precision recovery and Minkowski sharpness (Theorem~\ref{thm:real-precision} and Proposition~\ref{prop:minkowski-sharpness}):} Using all $k = m - d$ surplus measurements ($1 \le k \le d$) and slide reduction with block size $\lfloor \log_2 m \rfloor$, deterministic polynomial-time recovery achieves vanishing normalized MSE with $B = O((m^2/k)\log\log m/\log m)$ fractional bits per entry of $(A, y)$ (and $O(m^2/k)$ bits with plain LLL), allowing arbitrary entrywise errors up to $2^{-B}$. In particular, at any fixed $\alpha \in (1, 2]$, strictly $o(d)$ bits suffice. Conversely, Minkowski's theorem shows that the leading scaling exponent $(m - 1)/k$ in $N$ is intrinsic to the lattice $L_N$.
+  \item \textbf{Real $m \le d$ conditional sign entropy and strong converse (Theorem~\ref{thm:real-converse}):} At $m = d$, the conditional Shannon entropy of the measurement signs satisfies $\frac{1}{d} H(s \mid A, |Ax|) \ge \ln 2 - \frac{1}{2} - \frac{1 + \ln d}{d}$ nats for every $d \ge 1$ (converging to at least $1 - \frac{1}{2\ln 2} > 0.27865$ bits/coord). Moreover, for any $m \le d$ and any fixed side-information rate $R < 1 - \frac{1}{2\ln 2}$ bits/coord, any estimator achieves squared error at most $c d$ (up to sign) with probability at most $e^{-bd}$.
+  \item \textbf{Complex $m \le d$ strong converse at unbounded linear rate (Theorem~\ref{thm:complex-converse}):} In sharp contrast to the real case (where $R = 1$ bit/coord trivially specifies all signs and yields exact recovery), for complex Gaussian phase retrieval at $m \le d$ and \emph{every} fixed side-information rate $R \ge 0$, there exist $c(R) = \Theta(16^{-R}) > 0$ and $b(R) > 0$ such that achieving squared error (up to global phase) at most $c(R) d$ has probability at most $e^{-b(R) d}$.
+  \item \textbf{Complex Gaussian-integer lattice obstruction (Theorem~\ref{thm:complex-obstruction}):} For complex designs with $m/d \to \alpha \in (1, \infty)$ and any deterministic scaling $\ln N / \ln m \to \infty$, for every fixed SVP approximation factor $F \ge 1$, with probability $1 - o(1)$ \emph{every} nonzero $F$-approximate shortest vector $u \in \mathbb{Z}[i]^m$ of $L_N(u) = (u, N P D u)$ satisfies $\min_{|a|=1} \frac{1}{m}\|\phase(u) - a s\|_2^2 \ge c_0(F, \alpha) > 0$.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} defines the statistical, precision, side-information, and lattice models. Section~\ref{sec:beta} proves the unified Beta projection tail lemma. Section~\ref{sec:real-recovery} establishes the finite-precision real recovery theorem and the Minkowski sharpness proposition. Section~\ref{sec:converses} proves the real and complex $m \le d$ strong converses and conditional sign-entropy bound. Section~\ref{sec:obstruction} establishes the complex Gaussian-integer lattice obstruction. Section~\ref{sec:numerics} reports reproducible numerical verifications, and Section~\ref{sec:conclusion} concludes with open problems. Elementary concentration, Gaussian Gram--Schmidt determinant tails, and rational projector perturbation bounds are collected in Appendices~\ref{app:conc} and~\ref{app:perturb}.
+
+\section{Problem Formulation and Preliminaries}\label{sec:prelim}
+Let $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ and set $\beta := \dim_{\mathbb{R}} \mathbb{K} \in \{1, 2\}$. We denote by $\mathcal{N}_{\mathbb{K}}(0, 1)$ the standard $\mathbb{K}$-Gaussian distribution: $\mathcal{N}(0, 1)$ when $\mathbb{K} = \mathbb{R}$, and the circularly symmetric standard complex Gaussian $\mathcal{CN}(0, 1)$ (whose real and imaginary parts are independent $\mathcal{N}(0, 1/2)$) when $\mathbb{K} = \mathbb{C}$. A signal $x \sim \mathcal{N}_{\mathbb{K}}(0, I_d)$ and a sensing matrix $A \in \mathbb{K}^{m \times d}$ with i.i.d.\ $\mathcal{N}_{\mathbb{K}}(0, 1)$ entries are drawn independently. We observe the noiseless squared magnitudes $y_i = |(Ax)_i|^2$ for $i = 1, \dots, m$.
+
+Throughout the paper, $\langle u, v \rangle := u^* v$ denotes the standard inner product on $\mathbb{K}^n$, $\|\cdot\|_2$ denotes the Euclidean norm on $\mathbb{K}^n$, $\|\cdot\|_\infty$ the entrywise maximum norm, and $\|\cdot\|_{\op}$ and $\|\cdot\|_F$ the induced spectral (operator) and Frobenius norms on matrices. Natural logarithms are written $\ln$, base-2 logarithms $\log_2$, and binary entropy in nats is $h_e(\rho) := -\rho \ln \rho - (1 - \rho)\ln(1 - \rho)$ for $\rho \in (0, 1)$. For $w \in \mathbb{C}$, we define $\phase(w) := w/|w|$ if $w \neq 0$ and $\phase(0) := 0$, applied entrywise to vectors; for real numbers, $\sign(t) := 1$ if $t \ge 0$ and $-1$ if $t < 0$. On the unit circle $\mathbb{T} := \{\omega \in \mathbb{C} : |\omega| = 1\}$ (identified with $[0, 2\pi)$), the circular arc distance is $d_{\mathbb{T}}(\theta_1, \theta_2) := \min_{n \in \mathbb{Z}} |\theta_1 - \theta_2 - 2\pi n| \in [0, \pi]$.
+
+\subsection{Nullspace Decomposition and Lattice Formulation}
+Assume $m = d + k$ with $k \ge 1$ surplus measurements. Define the normalized projection vector
+\begin{equation}\label{eq:z-def}
+  z := \frac{1}{\sqrt{d}} A x \in \mathbb{K}^m, \qquad D := \diag(|z_1|, \dots, |z_m|) \in \mathbb{R}_{\ge 0}^{m \times m}.
+\end{equation}
+Notice that $D_{ii} = \sqrt{y_i / d}$ is directly observable from the squared measurements $y$. Almost surely $z_i \neq 0$ for all $i$, so $z = D s$ where $s \in \mathbb{K}^m$ has entries $s_i := z_i / |z_i|$ satisfying $s_i \in \{\pm 1\}$ when $\mathbb{K} = \mathbb{R}$ and $s_i \in \mathbb{T}$ when $\mathbb{K} = \mathbb{C}$.
+
+Almost surely $\rank(A) = d$, and we denote by $P := I_m - A(A^* A)^{-1} A^* \in \mathbb{K}^{m \times m}$ the orthogonal projector onto $\ker(A^*)$ ($\dim_{\mathbb{K}} \ker(A^*) = k$). Since $z = A x / \sqrt{d} \in \col(A) = \ker(A^*)^\perp$, the unknown sign/phase vector $s$ satisfies the exact linear nullspace relation
+\begin{equation}\label{eq:nullspace-rel}
+  P D s = P z = 0,
+\end{equation}
+independently of the prior on $x$. For a scaling parameter $N > 0$, we associate the linear map
+\begin{equation}\label{eq:lattice-map}
+  L_N(u) := (u, N P D u) \in \mathbb{K}^{2m},
+\end{equation}
+restricted to integer vectors $u \in \mathbb{Z}^m$ (when $\mathbb{K} = \mathbb{R}$) or Gaussian integer vectors $u \in \mathbb{Z}[i]^m$ (when $\mathbb{K} = \mathbb{C}$). Identifying $\mathbb{C}^{2m}$ isometrically with $\mathbb{R}^{4m}$ via $w \mapsto (\operatorname{Re} w, \operatorname{Im} w)$, the image $\Lambda_N := L_N(\mathcal{O}^m)$ ($\mathcal{O} = \mathbb{Z}$ or $\mathbb{Z}[i]$) is a full lattice of real rank $\beta m$ inside $\mathbb{R}^{2\beta m}$ with first successive minimum $\lambda_1(L_N) := \min_{u \in \mathcal{O}^m \setminus \{0\}} \|L_N(u)\|_2$. When $\mathbb{K} = \mathbb{R}$,~\eqref{eq:nullspace-rel} gives $\|L_N(s)\|_2 = \|s\|_2 = \sqrt{m}$ regardless of $N$, whereas for $\mathbb{K} = \mathbb{C}$, $s \notin \mathbb{Z}[i]^m$ generically.
+
+\subsection{Finite-Precision Input Model and Side-Information Model}
+In Section~\ref{sec:real-recovery}, an algorithm with $B$ fractional bits of precision receives rational arrays $\widetilde{A} \in \mathbb{Q}^{m \times d}$ and $\widetilde{y} \in \mathbb{Q}^m$ whose entries are integer multiples of $\delta := 2^{-B}$ satisfying
+\begin{equation}\label{eq:precision-model}
+  \max_{i,j} |\widetilde{A}_{ij} - A_{ij}| \le \delta, \qquad \max_i |\widetilde{y}_i - y_i| \le \delta.
+\end{equation}
+Notice that~\eqref{eq:precision-model} permits arbitrary (even adversarial) rounding or amplitude perturbations of magnitude at most $2^{-B}$. Estimation error is measured by the global-phase-invariant normalized squared error
+\begin{equation}\label{eq:nmse}
+  \mathcal{L}_{\mathbb{K}}(\hat{x}, x) := \frac{1}{d} \min_{\omega \in \mathbb{K},\, |\omega| = 1} \|\hat{x} - \omega x\|_2^2.
+\end{equation}
+
+In Section~\ref{sec:converses}, we evaluate estimators assisted by a rate-$R$ side-information channel ($R \ge 0$ bits per coordinate): an arbitrary (possibly randomized) encoder inspects $(A, x)$ and outputs a message $M \in \{1, \dots, \lfloor 2^{R d} \rfloor\}$, and an arbitrary (possibly randomized) decoder observes $(A, |Ax|, M)$ and produces $\hat{x} \in \mathbb{K}^d$.
+
+\section{Unified Beta Projection Tail Bound}\label{sec:beta}
+Both our real finite-precision recovery theorem and our complex lattice obstruction rely on controlling the probability that the random nullspace projector $P$ maps a fixed (or $(x, z)$-measurable) vector $D u$ into a small ball. The following lemma gives an exact explicit-constant bound across both fields.
+
+\begin{lemma}[Explicit-Constant Beta Projection Tail]\label{lem:beta-proj}
+Let $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ with $\beta = \dim_{\mathbb{R}} \mathbb{K}$, and let $m = d + k$ with $k \ge 1$ and $\beta(d - 1) \ge 2$. Draw $A \in \mathbb{K}^{m \times d}$ with i.i.d.\ $\mathcal{N}_{\mathbb{K}}(0, 1)$ entries independent of $x \in \mathbb{K}^d \setminus \{0\}$, and set $z = A x / \sqrt{d}$ and $D = \diag(|z_1|, \dots, |z_m|)$. Conditional on $(x, z)$ (on the full-measure event $z \neq 0$), for every $(x, z)$-measurable vector $u \in \mathbb{K}^m$ with $r := \dist(D u, \mathbb{K} z) > 0$ and every $t > 0$,
+\begin{equation}\label{eq:beta-tail}
+  \Pr\bigl(\|P D u\|_2 \le t \;\big|\; x, z\bigr)
+  \le \left(\sqrt{\frac{e(m - 1)}{k}}\,\frac{t}{r}\right)^{\beta k}
+  \le \left(\sqrt{\frac{e m}{k}}\,\frac{t}{r}\right)^{\beta k}.
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+If $t \ge r$, then $\sqrt{e(m - 1)/k}\,(t/r) \ge \sqrt{e} > 1$ (since $m - 1 = k + d - 1 > k$), so the right-hand side of~\eqref{eq:beta-tail} exceeds $1$ and the bound holds trivially. Assume therefore that $t \in (0, r)$ and set $\theta := (t/r)^2 \in (0, 1)$.
+
+Conditional on $x \neq 0$, let $Q \in \mathbb{K}^{d \times d}$ be a measurable orthogonal ($\mathbb{K} = \mathbb{R}$) or unitary ($\mathbb{K} = \mathbb{C}$) matrix with first column $x / \|x\|_2$. By orthogonal/unitary invariance of the standard $\mathbb{K}$-Gaussian distribution, the matrix $B := A Q$ has i.i.d.\ $\mathcal{N}_{\mathbb{K}}(0, 1)$ entries. Its first column is $b_1 = A x / \|x\|_2 = (\sqrt{d}/\|x\|_2) z$, while its remaining $d - 1$ columns $b_2, \dots, b_d$ are independent standard $\mathbb{K}$-Gaussian vectors in $\mathbb{K}^m$, independent of $(x, b_1)$ and hence independent of $(x, z)$.
+
+Let $\Pi_{z^\perp}$ denote the orthogonal projector onto $z^\perp \subset \mathbb{K}^m$ ($\dim_{\mathbb{K}} z^\perp = m - 1$). Since $\col(A) = \col(B) = \operatorname{span}_{\mathbb{K}}\{z, b_2, \dots, b_d\}$, we have
+\[
+  \ker(A^*) = z^\perp \cap \operatorname{span}_{\mathbb{K}}\{\Pi_{z^\perp} b_2, \dots, \Pi_{z^\perp} b_d\}^\perp.
+\]
+Conditional on $(x, z)$, the vectors $\Pi_{z^\perp} b_2, \dots, \Pi_{z^\perp} b_d$ are i.i.d.\ standard $\mathbb{K}$-Gaussian vectors in $z^\perp$, so $\ker(A^*)$ is a Haar-distributed $k$-dimensional $\mathbb{K}$-subspace of $z^\perp$. Because $P$ projects onto a subspace of $z^\perp$, we have $P D u = P \Pi_{z^\perp} D u$, and $\|\Pi_{z^\perp} D u\|_2 = \dist(D u, \mathbb{K} z) = r > 0$. Setting the unit vector $w := \Pi_{z^\perp} D u / r \in z^\perp$, rotational invariance inside $z^\perp$ implies that $\|P w\|_2^2$ has the same conditional law as $\|P_0 g\|_2^2 / \|g\|_2^2$, where $g \sim \mathcal{N}_{\mathbb{K}}(0, I_{m-1})$ and $P_0$ is a deterministic rank-$k$ orthogonal projector in $\mathbb{K}^{m-1}$. Since $\beta\|P_0 g\|_2^2 \sim \chi^2_{\beta k}$ and $\beta\|(I - P_0) g\|_2^2 \sim \chi^2_{\beta(d-1)}$ are independent (and the factor $\beta$ cancels in the ratio), we obtain
+\[
+  \frac{\|P D u\|_2^2}{r^2} \;\Big|\; (x, z) \;\sim\; \mathrm{Beta}(p, q),
+  \qquad p := \frac{\beta k}{2}, \quad q := \frac{\beta(d - 1)}{2}.
+\]
+
+By hypothesis, $p > 0$ and $q \ge 1$, so $(1 - s)^{q - 1} \le 1$ for all $s \in [0, 1]$. Integrating the $\mathrm{Beta}(p, q)$ density on $[0, \theta]$ and using $p \Gamma(p) = \Gamma(p + 1)$ yields
+\begin{equation}\label{eq:beta-cdf-step}
+  \Pr\bigl(\|P D u\|_2 \le t \;\big|\; x, z\bigr)
+  = \frac{\Gamma(p + q)}{\Gamma(p)\Gamma(q)} \int_0^\theta s^{p - 1}(1 - s)^{q - 1}\, ds
+  \le \frac{\Gamma(p + q)}{\Gamma(p + 1)\Gamma(q)} \theta^p.
+\end{equation}
+We bound the two Gamma factors via two elementary inequalities:
+\begin{enumerate}
+  \item Because $\ln \Gamma$ is strictly convex on $(0, \infty)$, the digamma function $\psi(s) := (\ln \Gamma)'(s)$ is strictly increasing on $(0, \infty)$. Hence for every $s > 0$,
+  \begin{equation}\label{eq:digamma-bounds}
+    \psi(s) < \int_s^{s + 1} \psi(v)\, dv = \ln \Gamma(s + 1) - \ln \Gamma(s) = \ln s < \psi(s + 1) = \psi(s) + \frac{1}{s}.
+  \end{equation}
+  Integrating the left-hand inequality $\psi(s) < \ln s$ from $q$ to $p + q$ gives
+  \[
+    \ln\frac{\Gamma(p + q)}{\Gamma(q)} = \int_q^{p + q} \psi(s)\, ds < \int_q^{p + q} \ln s\, ds < p \ln(p + q),
+  \]
+  so $\Gamma(p + q)/\Gamma(q) < (p + q)^p$.
+  \item Restricting the Gamma integral to $[p, \infty)$ gives, for every $p > 0$,
+  \[
+    \Gamma(p + 1) = \int_0^\infty v^p e^{-v}\, dv > \int_p^\infty p^p e^{-v}\, dv = p^p e^{-p} = \left(\frac{p}{e}\right)^p.
+  \]
+\end{enumerate}
+Substituting both bounds into~\eqref{eq:beta-cdf-step} and noting $(p + q)/p = (k + d - 1)/k = (m - 1)/k < m/k$ gives
+\[
+  \Pr\bigl(\|P D u\|_2 \le t \;\big|\; x, z\bigr)
+  \le \left(\frac{e(p + q)}{p} \theta\right)^p
+  = \left(\frac{e(m - 1)}{k}\,\frac{t^2}{r^2}\right)^{\beta k / 2}
+  \le \left(\sqrt{\frac{e m}{k}}\,\frac{t}{r}\right)^{\beta k}.
+\]
+\end{IEEEproof}
+
+\begin{remark}
+The hypothesis $\beta(d - 1) \ge 2$ (i.e., $d \ge 3$ for $\mathbb{R}$ and $d \ge 2$ for $\mathbb{C}$) is exact for the step $(1 - s)^{q - 1} \le 1$: when $\mathbb{K} = \mathbb{R}$ and $d = 2$, $q = 1/2$ and the Beta density diverges at $s = 1$. In Section~\ref{sec:numerics}, Table~\ref{tab:beta} confirms that~\eqref{eq:beta-tail} tracks the exact Beta CDF within a modest multiplicative factor across both fields.
+\end{remark}
+
+\section{Real Noiseless Recovery and Finite-Precision Tradeoff}\label{sec:real-recovery}
+We now turn to real noiseless Gaussian phase retrieval ($\mathbb{K} = \mathbb{R}$, $\beta = 1$) with $m = d + k$ measurements ($1 \le k \le d$; if $m > 2d$, excess rows may simply be discarded). The core idea is to exploit all $k$ linearly independent nullspace equations in $P D s = 0$ simultaneously inside the lattice $\widetilde{L}_N(u) = (u, N \widetilde{P} \widetilde{D} u)$ built from $B$-bit rational inputs $(\widetilde{A}, \widetilde{y})$.
+
+\subsection{Proof Roadmap and Algorithm}
+In the exact lattice $L_N$, the planted sign vector $s \in \{\pm 1\}^m$ has norm $\|L_N(s)\|_2 = \sqrt{m}$. Any spurious integer vector $u \in \mathbb{Z}^m \setminus \mathbb{Z} s$ with $\|u\|_2 \le T$ can be shifted by $s_1 u_1 s$ to obtain $v_i := s_i u_i - s_1 u_1$ with $v_1 = 0$ and $1 \le \|v\|_\infty \le 2T$, whose distance $r = \dist(D u, \mathbb{R} z)$ is at least $\frac{1}{2} m^{-2} \|v\|_\infty$ on a high-probability event. Summing the Beta tail bound of Lemma~\ref{lem:beta-proj} over dyadic shells of $\|v\|_\infty$ yields a failure probability scaling as $C_1^m m^{5k/2} T^{m - 1} N^{-k}$, so setting $N \asymp m^{10 m / k} T^{(m - 1)/k}$ eliminates all spurious short vectors. Because the required precision satisfies $B = \log_2 N + O(\log m)$, utilizing all $k$ surplus rows divides $\log_2 N$ by $k$, and replacing plain LLL ($\log_2 F = O(m)$) by slide reduction with block size $b = \lfloor \log_2 m \rfloor$ and Micciancio--Voulgaris exact block SVP reduces $\log_2 F$ to $O(m \log\log m / \log m)$, yielding $B = O((m^2 / k)\log\log m / \log m)$.
+
+Explicitly, given rational inputs $(\widetilde{A}, \widetilde{y})$ obeying~\eqref{eq:precision-model} with parameter $N$ (a power of two) and $B = \lceil \log_2 N + 30 \log_2 m \rceil$, the deterministic recovery algorithm proceeds as follows:
+\begin{enumerate}
+  \item \emph{Overflow and rank guard:} If $\max_{i,j} |\widetilde{A}_{ij}| > m^2$, $\max_i |\widetilde{y}_i| > m^5$, or $\det(\widetilde{A}^\top \widetilde{A}) = 0$, abort and output $\hat{x} = 0$.
+  \item \emph{Rational amplitudes and projector:} Clamp $\bar{y}_i := \max(\widetilde{y}_i, 0) \in 2^{-B}\mathbb{Z}_{\ge 0}$, compute the dyadic-rational approximation $\widetilde{D}_{ii} := 2^{-B} \lfloor \sqrt{2^{2B} \bar{y}_i / d} \rfloor \in 2^{-B}\mathbb{Z}_{\ge 0}$ by integer binary search on $a \in \{0, \dots, 2^B m^3\}$ testing $d a^2 \le 2^{2B} \bar{y}_i$ (so $0 \le \sqrt{\bar{y}_i / d} - \widetilde{D}_{ii} < \delta$), and form the exact rational orthogonal projector $\widetilde{P} := I_m - \widetilde{A}(\widetilde{A}^\top \widetilde{A})^{-1} \widetilde{A}^\top \in \mathbb{Q}^{m \times m}$.
+  \item \emph{Lattice reduction:} Clear the common denominator $Q_0 := \det(2^{2B} \widetilde{A}^\top \widetilde{A}) \cdot 2^B$ of the rational basis $(I_m, N \widetilde{P} \widetilde{D})^\top$ to obtain an exact integer basis in $\mathbb{Z}^{2m \times m}$, and invoke a deterministic $F$-approximate SVP solver to obtain a nonzero vector $u \in \mathbb{Z}^m \setminus \{0\}$ with $\|\widetilde{L}_N(u)\|_2 \le F \lambda_1(\widetilde{L}_N)$.
+  \item \emph{Sign extraction and least squares:} If any entry of $u$ is zero, abort and output $\hat{x} = 0$. Otherwise set $\hat{s}_i := \sign(u_i) \in \{\pm 1\}$, form $\widetilde{z}_i := \hat{s}_i \widetilde{D}_{ii}$, and compute the exact rational least-squares estimate $\hat{x} := \widetilde{\sigma}_d\, (\widetilde{A}^\top \widetilde{A})^{-1} \widetilde{A}^\top \widetilde{z}$, where $\widetilde{\sigma}_d := 2^{-B} \lfloor \sqrt{2^{2B} d} \rfloor \in 2^{-B}\mathbb{Z}_{\ge 0}$ is computed by integer binary search. If $\|\hat{x}\|_2^2 > 9 d$ (equivalently $\|\hat{x}\|_2 > 3\sqrt{d}$, checked in exact rational arithmetic), abort and output $\hat{x} = 0$; otherwise output $\hat{x}$.
+\end{enumerate}
+
+\begin{theorem}[Real Finite-Precision Lattice Recovery]\label{thm:real-precision}
+Let $\mathbb{K} = \mathbb{R}$, $d \ge 3$, and $m = d + k$ with $1 \le k \le d$. Given an $F$-approximate deterministic polynomial-time SVP solver ($F \ge 1$) on integer lattices of rank $m$, let $T := 2 F \sqrt{m}$, let $N$ be the smallest power of two at least $m^{10 m / k} T^{(m - 1)/k}$, and let $B := \lceil \log_2 N + 30 \log_2 m \rceil$. Then on inputs $(\widetilde{A}, \widetilde{y})$ with entrywise precision $\delta = 2^{-B}$ as in~\eqref{eq:precision-model}, the algorithm above runs in deterministic $\mathrm{poly}(m, B)$ time and satisfies:
+\begin{enumerate}
+  \item[(a)] With probability $1 - O(1/m)$, it recovers the exact sign vector $\hat{s} \in \{\pm s\}$ and satisfies $\min_{\pm} \|\hat{x} \pm x\|_2 \le 10 m^6 2^{-B}$.
+  \item[(b)] Its expected normalized squared error satisfies $\mathbb{E}\bigl[\mathcal{L}_{\mathbb{R}}(\hat{x}, x)\bigr] = O(m^{-1/2}) \to 0$ as $d \to \infty$.
+\end{enumerate}
+In particular:
+\begin{itemize}
+  \item Using slide reduction~\cite{GamaNguyen08,AggarwalEtAl20} with block size $b = \max(2, \lfloor \log_2 m \rfloor)$ and deterministic exact block SVP~\cite{MicciancioVoulgaris13} yields $\log_2 F = O(m \log\log m / \log m)$, deterministic polynomial time, and
+  \[
+    B = O\!\left(\frac{m^2 \log\log m}{k \log m}\right) \text{ fractional bits},
+  \]
+  which is $o(d)$ bits for every fixed $\alpha = m/d \in (1, 2]$ and reduces to $O((d^2 \log\log d) / \log d)$ bits at $k = 1$.
+  \item Using plain LLL reduction~\cite{LenstraLenstraLovasz82} ($F = 2^{(m-1)/2}$) yields deterministic polynomial time and $B = O(m^2 / k)$ fractional bits ($O(d)$ bits at fixed $\alpha \in (1, 2]$).
+\end{itemize}
+For $m > 2d$, discarding excess rows preserves the same $o(d)$-bit guarantee. Consequently, $\alpha_{\mathrm{alg}} = 1$ in the polynomial-precision noiseless real model.
+\end{theorem}
+
+\begin{IEEEproof}
+Define the $(x, z)$-measurable event
+\[
+  \mathcal{G}_0 := \left\{\frac{1}{2}\sqrt{d} \le \|x\|_2 \le 2\sqrt{d}, \quad m^{-2} \le D_{ii} \le m \;\;\forall i \in \{1, \dots, m\}\right\},
+\]
+and the full good event
+\[
+  \mathcal{G} := \mathcal{G}_0 \cap \left\{\max_{i,j} |A_{ij}| \le m, \quad \sigma_{\min}(A) \ge m^{-3}\right\}.
+\]
+By Lemma~\ref{lem:real-typical} in Appendix~\ref{app:conc}, $\Pr(\mathcal{G}^c) = O(1/m)$.
+
+\emph{Step 1 (Eliminating spurious short vectors).}
+Let $\mathcal{B}$ be the event that there exists $u \in \mathbb{Z}^m \setminus \mathbb{Z} s$ satisfying both $\|u\|_2 \le T$ and $\|P D u\|_2 \le 2 T / N$. For any such $u$, define $v \in \mathbb{Z}^m$ by $v_i := s_i u_i - s_1 u_1$. Then $v_1 = 0$, $u = (s_1 u_1) s + \diag(s) v$, and since $u \notin \mathbb{Z} s$, we have $v \neq 0$, so $h := \|v\|_\infty \in \mathbb{Z}$ obeys $1 \le h \le 2 \|u\|_\infty \le 2 T$. Because $D_{ii} s_i = z_i$, we have $D u = (s_1 u_1) z + \diag(z) v$. Hence $P D u = P(\diag(z) v)$ depends only on $v$ (given $z$), and
+\[
+  r(v) := \dist(D u, \mathbb{R} z) = \inf_{c \in \mathbb{R}} \|\diag(z)(v - c \mathbf{1})\|_2.
+\]
+Choosing $i^* \in \{2, \dots, m\}$ with $|v_{i^*}| = h$ and recalling $v_1 = 0$, the triangle inequality gives $|c| + |v_{i^*} - c| \ge h$, so $\max(|v_1 - c|, |v_{i^*} - c|) \ge h/2$ for every $c \in \mathbb{R}$. On $\mathcal{G}_0$, $\min_i |z_i| = \min_i D_{ii} \ge m^{-2}$, whence
+\[
+  r(v) \ge \frac{1}{2} m^{-2} h.
+\]
+
+Now condition on any $(x, z) \in \mathcal{G}_0$. Note that for each fixed $v \in \mathbb{Z}^m \setminus \{0\}$ with $v_1 = 0$, the vector $w(v) := \diag(z) v$ is $(x, z)$-measurable, and by Lemma~\ref{lem:beta-proj} ($\beta = 1$, $d \ge 3$),
+\[
+  \Pr\bigl(\|P \diag(z) v\|_2 \le 2T/N \;\big|\; x, z\bigr)
+  \le \left(\sqrt{\frac{e m}{k}}\,\frac{2T / N}{\frac{1}{2} m^{-2} h}\right)^k
+  \le \left(\frac{7 m^{5/2} T}{N h}\right)^k,
+\]
+since $4\sqrt{e} < 7$ and $k \ge 1$. Partition the vectors $v \in \mathbb{Z}^m$ with $v_1 = 0$ and $1 \le \|v\|_\infty \le 2T$ into dyadic shells $H \le \|v\|_\infty < 2H$ for $H \in \{1, 2, 4, \dots\}$ with $H \le 2T$. Each coordinate $v_2, \dots, v_m$ takes at most $4H - 1 < 4H$ integer values, so each shell contains at most $(4H)^{m - 1}$ vectors. Since $m - 1 - k = d - 1 \ge 2$, summing over dyadic shells yields
+\begin{align*}
+  \Pr(\mathcal{B} \mid x, z)
+  &\le \sum_{\substack{H = 2^j \\ 1 \le H \le 2T}} (4H)^{m - 1} \left(\frac{7 m^{5/2} T}{N H}\right)^k
+  = 4^{m - 1} \left(\frac{7 m^{5/2} T}{N}\right)^k \sum_{\substack{H = 2^j \\ 1 \le H \le 2T}} H^{d - 1}.
+\end{align*}
+Because $d - 1 \ge 2$, the geometric sum satisfies $\sum_{2^j \le 2T} (2^j)^{d-1} \le \frac{1}{1 - 2^{-(d-1)}} (2T)^{d-1} < 2 (2T)^{d - 1}$. Using $2 \cdot 4^{m - 1} 2^{d - 1} 7^k = \frac{1}{4} \cdot 8^d \cdot 28^k \le 28^m$ and $N^k \ge m^{10 m} T^{m - 1}$, we obtain on $\mathcal{G}_0$ that
+\[
+  \Pr(\mathcal{B} \mid x, z)
+  \le 28^m m^{\frac{5}{2} k} T^{m - 1} N^{-k}
+  \le 28^m m^{\frac{5}{2} k - 10 m}
+  \le \left(\frac{28}{m^{15/2}}\right)^m
+  \le m^{-m}
+\]
+for all $m \ge 4$ (as $4^{13/2} = 8192 > 28$). Averaging over $(x, z) \in \mathcal{G}_0$ gives $\Pr(\mathcal{G}_0 \cap \mathcal{B}) \le m^{-m}$.
+
+\emph{Step 2 (Perturbation analysis and exact sign recovery).}
+Set $\mathcal{E}_{\mathrm{succ}} := \mathcal{G} \cap \mathcal{B}^c$, so $\Pr(\mathcal{E}_{\mathrm{succ}}^c) \le \Pr(\mathcal{G}^c) + \Pr(\mathcal{G}_0 \cap \mathcal{B}) = O(1/m)$. On $\mathcal{E}_{\mathrm{succ}}$, we have $\max_{i,j} |A_{ij}| \le m$ and $y_i = d D_{ii}^2 \le m^3$, so the overflow guard passes for all $m \ge 4$. By Lemma~\ref{lem:perturb} in Appendix~\ref{app:perturb}, the $B$-bit perturbations with $B = \lceil \log_2 N + 30 \log_2 m \rceil$ ensure $\sigma_{\min}(\widetilde{A}) \ge \frac{1}{2} m^{-3} > 0$, $\|\widetilde{D} - D\|_{\op} \le 2 m^2 \delta$, $\|\widetilde{P} - P\|_{\op} \le 3 m^4 \delta$, and
+\begin{equation}\label{eq:pd-perturb}
+  \|\widetilde{P}\widetilde{D} - P D\|_{\op} \le 4 m^5 \delta \le \frac{1}{N}.
+\end{equation}
+Because $P D s = 0$ and $\|s\|_2 = \sqrt{m}$,~\eqref{eq:pd-perturb} gives
+\[
+  \|\widetilde{L}_N(s)\|_2^2 = m + N^2 \|(\widetilde{P}\widetilde{D} - P D) s\|_2^2 \le 2 m,
+\]
+so $\lambda_1(\widetilde{L}_N) \le \|\widetilde{L}_N(s)\|_2 \le \sqrt{2m}$. Consequently, any $F$-approximate shortest nonzero vector $u \in \mathbb{Z}^m \setminus \{0\}$ of $\widetilde{L}_N$ satisfies $\|\widetilde{L}_N(u)\|_2 \le F \sqrt{2m} < 2 F \sqrt{m} = T$, hence $\|u\|_2 \le T$ and $\|\widetilde{P}\widetilde{D} u\|_2 \le T/N$. Applying~\eqref{eq:pd-perturb} again yields
+\[
+  \|P D u\|_2 \le \|\widetilde{P}\widetilde{D} u\|_2 + \|\widetilde{P}\widetilde{D} - P D\|_{\op} \|u\|_2 \le \frac{T}{N} + \frac{T}{N} = \frac{2T}{N}.
+\]
+Since $\mathcal{B}^c$ holds, we must have $u \in \mathbb{Z} s \setminus \{0\}$. Every entry of $u$ is therefore nonzero and $\hat{s} = \sign(u) \in \{\pm s\}$.
+
+\emph{Step 3 (Least-squares error, expected MSE, and complexity).}
+On $\mathcal{E}_{\mathrm{succ}}$, Lemma~\ref{lem:perturb} bounds the rational least-squares reconstruction error (including the $\delta$-accurate rational approximation to $\sqrt{d}$) by $\min_{\pm} \|\hat{x} \pm x\|_2 \le 10 m^6 \delta$, which is smaller than $\sqrt{d}$ for all $m \ge 4$, so $\|\hat{x}\|_2 \le \|x\|_2 + \sqrt{d} \le 3\sqrt{d}$ and the final norm check passes. This proves part~(a).
+
+For part~(b), the final norm guard ensures $\|\hat{x}\|_2 \le 3\sqrt{d}$ deterministically on every realization, so $\min_{\pm} \|\hat{x} \pm x\|_2^2 \le 2(\|\hat{x}\|_2^2 + \|x\|_2^2) \le 18 d + 2 \|x\|_2^2$ on $\mathcal{E}_{\mathrm{succ}}^c$. By Cauchy--Schwarz and $\mathbb{E}[\|x\|_2^4] = d(d + 2)$,
+\[
+  \mathbb{E}\bigl[\mathcal{L}_{\mathbb{R}}(\hat{x}, x)\bigr]
+  \le \frac{100 m^{12} \delta^2}{d}
+  + \frac{1}{d}\sqrt{\Pr(\mathcal{E}_{\mathrm{succ}}^c)}\,\sqrt{\mathbb{E}\bigl[(18 d + 2 \|x\|_2^2)^2\bigr]}
+  = O(m^{-1/2}) \to 0.
+\]
+
+Finally, by Lemma~\ref{lem:perturb} in Appendix~\ref{app:perturb}, forming the exact integer lattice basis (with entry bit-length $O(d(B + \log m))$) and solving rational least squares takes deterministic $\mathrm{poly}(m, B)$ time. By Aggarwal \emph{et al.}~\cite[Thm.~1.1 and Sec.~4]{AggarwalEtAl20} (generalizing Gama--Nguyen~\cite{GamaNguyen08} to arbitrary block sizes), slide reduction with block size $b = \max(2, \lfloor \log_2 m \rfloor)$ (which obeys $2 \le b \le m/2$ for all $m \ge 4$) and constant slack invokes an exact rank-$b$ SVP oracle $\mathrm{poly}(m, B)$ times and achieves SVP approximation factor $F \le (C_0 \gamma_b)^{(m - 1)/(b - 1)}$ for a universal constant $C_0$, where Hermite's constant satisfies $\gamma_b \le b$. Instantiating the block SVP oracle with the deterministic $2^{2b + o(b)}$-time Voronoi-cell algorithm of Micciancio and Voulgaris~\cite{MicciancioVoulgaris13} gives $2^{O(\log m)} = \mathrm{poly}(m)$ per oracle call and $\log_2 F = O((m/b)\log b) = O(m \log\log m / \log m)$. Substituting into
+\[
+  B = \lceil \log_2 N + 30 \log_2 m \rceil = O\!\left(\frac{m \log m}{k} + \frac{m}{k}\log_2 F\right)
+\]
+yields $B = O((m^2 / k)\log\log m / \log m)$ (since $m \log m / k = o((m^2 / k)\log\log m / \log m)$). For plain LLL~\cite{LenstraLenstraLovasz82}, $\log_2 F = (m - 1)/2$ yields $B = O(m^2 / k)$.
+\end{IEEEproof}
+
+The following proposition shows that the leading scaling exponent $(m - 1)/k$ in Theorem~\ref{thm:real-precision} cannot be improved within this lattice formulation.
+
+\begin{proposition}[Intrinsic Minkowski Lower Bound on Lattice Scaling]\label{prop:minkowski-sharpness}
+In the real noiseless setting of Theorem~\ref{thm:real-precision}, on the event $\max_i D_{ii} \le m$, there exists a nonzero integer vector $u \in \mathbb{Z}^m \setminus \mathbb{Z} s$ with $u_1 = 0$ satisfying
+\[
+  \|L_N(u)\|_2 \le \sqrt{m - 1}\,(1 + N^2 m^2)^{\frac{k}{2(m - 1)}} \le \sqrt{m}\,(1 + N m)^{\frac{k}{m - 1}}.
+\]
+In particular, any $F$-approximate SVP solver can be forced to return a vector outside $\mathbb{Z} s$ unless $(1 + N m)^{k/(m - 1)} \ge F$, equivalently $N \ge (F^{(m - 1)/k} - 1)/m$ (which implies $\log_2 N \ge \frac{m - 1}{k}\log_2 F - \log_2(2m)$ whenever $F^{(m - 1)/k} \ge 2$).
+\end{proposition}
+
+\begin{IEEEproof}
+Restrict $L_N$ to the rank-$(m - 1)$ sublattice $\Lambda_0 := \{L_N(u) : u \in \mathbb{Z}^m, u_1 = 0\}$. Since $s_1 \in \{\pm 1\}$ is nonzero, every nonzero vector in $\Lambda_0$ corresponds to $u \notin \mathbb{Z} s$. Writing $D_0 \in \mathbb{R}^{m \times (m - 1)}$ for the matrix obtained by deleting the first column of $D$, the Gram matrix of $\Lambda_0$ is $G_0 = I_{m - 1} + N^2 D_0^\top P D_0$. Because $N^2 D_0^\top P D_0$ is positive semidefinite of rank at most $\rank(P) = k$ and operator norm at most $N^2 \|D\|_{\op}^2 \le N^2 m^2$, its nonzero eigenvalues are at most $N^2 m^2$, giving $\det(G_0) \le (1 + N^2 m^2)^k$ and hence $\covol(\Lambda_0) = \sqrt{\det(G_0)} \le (1 + N^2 m^2)^{k/2}$.
+
+Consider the centered hypercube $[-R/\sqrt{m - 1}, R/\sqrt{m - 1}]^{m - 1}$ inscribed in the Euclidean ball of radius $R$ in $\operatorname{span}(\Lambda_0) \cong \mathbb{R}^{m - 1}$. Setting $R := \sqrt{m - 1}\,\covol(\Lambda_0)^{1/(m - 1)}$ makes its volume equal to $2^{m - 1} \covol(\Lambda_0)$, so Minkowski's convex body theorem guarantees a nonzero point $L_N(u) \in \Lambda_0$ with $\|L_N(u)\|_2 \le R \le \sqrt{m - 1}\,(1 + N^2 m^2)^{k/(2(m-1))} \le \sqrt{m}(1 + N m)^{k/(m-1)}$. Now suppose $(1 + N m)^{k/(m-1)} < F$. Since $\|L_N(c s)\|_2 = |c|\sqrt{m} \ge \sqrt{m}$ for every $c \in \mathbb{Z} \setminus \{0\}$, we always have $\lambda_1(L_N) \le \sqrt{m}$. If $\lambda_1(L_N) < \sqrt{m}$, then every shortest nonzero vector $u^* \in \mathbb{Z}^m \setminus \{0\}$ achieving $\|L_N(u^*)\|_2 = \lambda_1(L_N)$ already lies outside $\mathbb{Z} s$ and is a valid $F$-approximate SVP solution. Otherwise $\lambda_1(L_N) = \sqrt{m}$, and the Minkowski vector $u \notin \mathbb{Z} s$ obeys $\|L_N(u)\|_2 < F \sqrt{m} = F \lambda_1(L_N)$, so it too is a valid $F$-approximate shortest nonzero vector. Finally, if $(1 + N m)^{k/(m - 1)} \ge F$ and $F^{(m - 1)/k} \ge 2$, then $N m \ge F^{(m - 1)/k} - 1 \ge \frac{1}{2} F^{(m - 1)/k}$, giving $\log_2 N \ge \frac{m - 1}{k}\log_2 F - \log_2(2m)$.
+\end{IEEEproof}
+
+\section{Square-Design Strong Converses and the Real--Complex Phase Transition}\label{sec:converses}
+At $m \le d$, the linear nullspace relation~\eqref{eq:nullspace-rel} disappears ($\ker(A^*) = \{0\}$ when $m = d$). We now establish exponential strong converses for both fields with arbitrary rate-$R$ side information, revealing a striking dichotomy between $\mathbb{R}$ and $\mathbb{C}$.
+
+\subsection{Real Square Designs: Conditional Sign Entropy and Strong Converse}
+The key mechanism in the real case is a direct change-of-variables comparison between the true joint density $p_A(a, s)$ of magnitudes $a = |Ax|$ and signs $s = \sign(Ax)$ and the i.i.d.\ folded-Gaussian reference density $q(a) := \prod_{i=1}^d \frac{2}{\sqrt{2\pi d}} \exp(-a_i^2 / (2d))$.
+
+\begin{theorem}[Real $m \le d$ Conditional Sign Entropy and Strong Converse]\label{thm:real-converse}
+Let $x \sim \mathcal{N}(0, I_d)$ and $A \in \mathbb{R}^{m \times d}$ have i.i.d.\ $\mathcal{N}(0, 1)$ entries independent of $x$.
+\begin{enumerate}
+  \item[(a)] \emph{(Conditional sign entropy at $m = d$):} For every $d \ge 1$, the conditional Shannon entropy (in nats) of $s = \sign(Ax)$ given $(A, |Ax|)$ satisfies
+  \begin{equation}\label{eq:real-sign-entropy}
+    \frac{1}{d} H\bigl(s \mid A, |Ax|\bigr) \ge \ln 2 - \frac{1}{2} - \frac{1 + \ln d}{d}.
+  \end{equation}
+  In particular, in bits per coordinate,
+  \[
+    \liminf_{d \to \infty} \frac{1}{d} H_2\bigl(s \mid A, |Ax|\bigr) \ge 1 - \frac{1}{2\ln 2} > 0.27865.
+  \]
+  \item[(b)] \emph{(Strong converse with side information for $m \le d$):} Fix any side-information rate $R \in \bigl[0, 1 - \frac{1}{2\ln 2}\bigr)$ bits per coordinate. There exist constants $c = c(R) > 0$ and $b = b(R) > 0$ such that for all sufficiently large $d$, any $m \le d$, and any (possibly randomized) encoder--decoder pair passing at most $\lfloor 2^{R d} \rfloor$ distinct messages about $(A, x)$,
+  \begin{equation}\label{eq:real-strong-converse}
+    \Pr\bigl(\mathcal{L}_{\mathbb{R}}(\hat{x}, x) \le c\bigr) \le e^{-b d}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{IEEEproof}
+Padding $A$ with $d - m$ independent standard Gaussian rows can only increase the information available to the estimator, so it suffices to prove both parts at $m = d$. On the full-measure event $\{\det A \neq 0,\; (Ax)_i \neq 0\;\forall i\}$, the map $x \mapsto (a, s) = (|Ax|, \sign(Ax))$ is a bijection from $A^{-1}((\mathbb{R} \setminus \{0\})^d)$ onto $\mathbb{R}_{>0}^d \times \{\pm 1\}^d$ with inverse $x = A^{-1}(s \odot a)$ and Jacobian $|\det A|^{-1}$. Thus, conditional on invertible $A$, the joint density of $(a, s)$ with respect to Lebesgue measure on $\mathbb{R}_{>0}^d$ times counting measure on $\{\pm 1\}^d$ is
+\begin{equation}\label{eq:real-joint-density}
+  p_A(a, s) = \frac{(2\pi)^{-d/2}}{|\det A|} \exp\!\left(-\frac{\|x\|_2^2}{2}\right), \qquad x = A^{-1}(s \odot a).
+\end{equation}
+Comparing~\eqref{eq:real-joint-density} against the probability density $q(a) := \prod_{i=1}^d \frac{2}{\sqrt{2\pi d}} \exp(-a_i^2 / (2d))$ on $\mathbb{R}_{>0}^d$ yields the exact log-density ratio
+\begin{equation}\label{eq:real-lr}
+  \ln\frac{p_A(a, s)}{q(a)}
+  = -d \ln 2 + \frac{d}{2}\ln d - \ln|\det A| - \frac{\|x\|_2^2}{2} + \frac{\|Ax\|_2^2}{2d}.
+\end{equation}
+
+\emph{Proof of (a):}
+Writing $p_A(a) := \sum_{s \in \{\pm 1\}^d} p_A(a, s)$ for the conditional marginal density of $a$ given $A$, we have $H(s \mid A, a) = h(a, s \mid A) - h(a \mid A)$, where $h(a, s \mid A) := -\mathbb{E}[\ln p_A(a, s)] = h(x) + \mathbb{E}[\ln|\det A|] = \frac{d}{2}\ln(2\pi e) + \mathbb{E}[\ln|\det A|]$. By Lemma~\ref{lem:det-tails}(a) in Appendix~\ref{app:conc}, $|\det A| = \prod_{j=1}^d \chi_j$ with independent $\chi_j^2 \sim \chi^2_j$, so $\mathbb{E}[\ln \chi_j^2] = \ln 2 + \psi(j/2)$. Applying the right-hand inequality $\psi(u) > \ln u - 1/u$ of~\eqref{eq:digamma-bounds} at $u = j/2$ gives $\ln 2 + \psi(j/2) > \ln j - 2/j$, and hence
+\[
+  \mathbb{E}[\ln|\det A|]
+  = \frac{1}{2}\sum_{j=1}^d \bigl(\ln 2 + \psi(j/2)\bigr)
+  > \frac{1}{2}\ln(d!) - \sum_{j=1}^d \frac{1}{j}
+  \ge \frac{d}{2}\ln d - \frac{d}{2} - (1 + \ln d),
+\]
+using $\ln(d!) \ge \int_1^d \ln t\, dt = d\ln d - d + 1 > d\ln d - d$ and $\sum_{j=1}^d 1/j \le 1 + \ln d$. Therefore
+\[
+  h(a, s \mid A) > \frac{d}{2}\ln(2\pi d) - (1 + \ln d).
+\]
+On the other hand, nonnegativity of the conditional Kullback--Leibler divergence $D_{\mathrm{KL}}(p_A \,\|\, q) \ge 0$ and the identity $\mathbb{E}[\|a\|_2^2] = \mathbb{E}[\|Ax\|_2^2] = d^2$ yield
+\[
+  h(a \mid A) \le \mathbb{E}[-\ln q(a)]
+  = d\!\left(\frac{1}{2}\ln(2\pi d) - \ln 2\right) + \frac{\mathbb{E}[\|Ax\|_2^2]}{2d}
+  = \frac{d}{2}\ln(2\pi d) - d\ln 2 + \frac{d}{2}.
+\]
+Subtracting the two bounds and dividing by $d$ gives~\eqref{eq:real-sign-entropy}. Dividing by $\ln 2$ converts to bits: $1 - \frac{1}{2\ln 2} = 0.2786524\ldots > 0.27865$.
+
+\emph{Proof of (b):}
+Fix $R \in [0, 1 - \frac{1}{2\ln 2})$ and set $\Delta := \ln 2 - \frac{1}{2} - R\ln 2 > 0$. Choose $\eta := \Delta / 3 \in (0, 1/4)$ and $\rho \in (0, 1/2)$ small enough that $h_e(\rho) \le \Delta / 3$. By Lemma~\ref{lem:det-tails}(a) and Lemma~\ref{lem:chi-op}(a) in Appendix~\ref{app:conc} (conditioning on $\|x\|_2^2 \le 2d$, since $\|Ax\|_2^2 / \|x\|_2^2 \sim \chi^2_d$ given $x \neq 0$), there is an event $\mathcal{E}_1$ with $\Pr(\mathcal{E}_1^c) \le e^{-\Omega_{\eta}(d)}$ on which
+\[
+  \ln|\det A| \ge \frac{1}{2}\ln(d!) - \frac{\eta d}{2} \ge \frac{d}{2}\ln d - \frac{d}{2} - \frac{\eta d}{2}
+  \quad \text{and} \quad
+  \left|\frac{\|Ax\|_2^2}{2d} - \frac{\|x\|_2^2}{2}\right| \le \frac{\eta d}{2}.
+\]
+By~\eqref{eq:real-lr}, on $\mathcal{E}_1$ we have
+\begin{equation}\label{eq:real-lr-bound}
+  p_A(a, s) \le \exp\!\left(-d\bigl(\ln 2 - \tfrac{1}{2} - \eta\bigr)\right) q(a).
+\end{equation}
+
+Next, set $C_0 := 6$ and $\tau := \rho / 8$, and define
+\[
+  \mathcal{E}_2 := \left\{\|A\|_{\op} \le C_0 \sqrt{d}, \quad \bigl|\{i \in \{1, \dots, d\} : a_i < \tau\sqrt{d}\}\bigr| \le \frac{\rho d}{2}\right\}.
+\]
+By Lemma~\ref{lem:chi-op} in Appendix~\ref{app:conc}, $\Pr(\mathcal{E}_2^c) \le e^{-\Omega_{\rho}(d)}$. Choose $c := \frac{\rho \tau^2}{2 C_0^2} > 0$. We claim that on $\mathcal{E}_2$, any vector $\hat{x} \in \mathbb{R}^d$ with $\mathcal{L}_{\mathbb{R}}(\hat{x}, x) \le c$ satisfies $\min_{\sigma \in \{\pm 1\}} d_H(\sign(A\hat{x}), \sigma s) \le \rho d$, where $d_H$ denotes Hamming distance. Indeed, let $\sigma \in \{\pm 1\}$ attain $\mathcal{L}_{\mathbb{R}}(\hat{x}, x)$ and set $\hat{s} := \sign(A\hat{x})$. For every index $i$ with $\hat{s}_i \neq \sigma s_i$ and $a_i \ge \tau \sqrt{d}$, the values $(A\hat{x})_i$ and $\sigma(Ax)_i$ either have opposite signs or $(A\hat{x})_i = 0$, so in both cases $|(A\hat{x})_i - \sigma(Ax)_i| \ge |(Ax)_i| = a_i \ge \tau \sqrt{d}$. If $d_H(\hat{s}, \sigma s) > \rho d$, then on $\mathcal{E}_2$ more than $\rho d - \rho d/2 = \rho d/2$ indices satisfy both conditions, giving
+\[
+  C_0^2 c d^2 \ge \|A\|_{\op}^2 \|\hat{x} - \sigma x\|_2^2 \ge \|A(\hat{x} - \sigma x)\|_2^2 > \frac{\rho d}{2}(\tau\sqrt{d})^2 = \frac{\rho \tau^2}{2} d^2,
+\]
+contradicting the choice of $c$.
+
+Finally, averaging over any independent/shared randomness of the encoder and decoder reduces the problem to a deterministic encoder $M = f(A, x) \in \{1, \dots, \lfloor 2^{R d} \rfloor\}$ and deterministic decoder $\hat{x} = g(A, a, M)$. For each $(A, a)$, as $m'$ ranges over $\{1, \dots, \lfloor 2^{R d} \rfloor\}$, define the $(A, a)$-measurable union of Hamming balls
+\[
+  \mathcal{L}(A, a) := \bigcup_{m' = 1}^{\lfloor 2^{R d} \rfloor} \Bigl(B_H\bigl(\sign(A g(A, a, m')), \rho d\bigr) \cup B_H\bigl(-\sign(A g(A, a, m')), \rho d\bigr)\Bigr).
+\]
+For $0 < \rho < 1/2$, the elementary binomial bound $\sum_{j = 0}^{\lfloor \rho d \rfloor} \binom{d}{j} \le \rho^{-\rho d}(1 - \rho)^{-(1-\rho)d} \sum_{j=0}^d \binom{d}{j} \rho^j (1-\rho)^{d-j} = e^{d h_e(\rho)}$ implies $|\mathcal{L}(A, a)| \le 2 \cdot 2^{R d} e^{d h_e(\rho)}$. Integrating~\eqref{eq:real-lr-bound} against $q(a)$ and summing over $s \in \mathcal{L}(A, a)$ gives
+\begin{align*}
+  \Pr\bigl(\mathcal{E}_1 \cap \{s \in \mathcal{L}(A, a)\}\bigr)
+  &= \mathbb{E}_A\!\left[\int_{\mathbb{R}_{>0}^d} \sum_{s \in \mathcal{L}(A, a)} \mathbf{1}_{\mathcal{E}_1}(A, a, s)\, p_A(a, s)\, da\right] \\
+  &\le 2 \exp\!\Bigl(-d\bigl(\ln 2 - \tfrac{1}{2} - R\ln 2 - h_e(\rho) - \eta\bigr)\Bigr)
+  \le 2 e^{-\Delta d / 3}.
+\end{align*}
+Hence $\Pr(\mathcal{L}_{\mathbb{R}}(\hat{x}, x) \le c) \le \Pr(\mathcal{E}_1^c) + \Pr(\mathcal{E}_2^c) + 2 e^{-\Delta d / 3} \le e^{-b d}$ for an appropriate $b = b(R) > 0$ and all sufficiently large $d$.
+\end{IEEEproof}
+
+\subsection{Complex Square Designs: Strong Converse at Unbounded Linear Rate}
+In the real case at $m = d$, providing $R = 1$ bit per coordinate suffices for exact recovery (the encoder sends $s = \sign(Ax) \in \{\pm 1\}^d$, and the decoder computes $x = A^{-1}(s \odot |Ax|)$). In the complex case, however, the phases live on the continuous torus $\mathbb{T}^d$. Replacing the discrete counting measure on $\{\pm 1\}^d$ by the uniform torus measure $(2\pi)^{-d} d\theta$ reveals that \emph{no} finite side-information rate $R$ suffices to achieve arbitrarily small normalized error.
+
+\begin{theorem}[Complex $m \le d$ Strong Converse at Unbounded Linear Rate]\label{thm:complex-converse}
+Let $x \sim \mathcal{CN}(0, I_d)$ and $A \in \mathbb{C}^{m \times d}$ have i.i.d.\ $\mathcal{CN}(0, 1)$ entries independent of $x$ with $m \le d$. For \emph{every} fixed side-information rate $R \ge 0$ bits per coordinate, there exist constants $c = c(R) > 0$ (satisfying $c(R) = \Theta(16^{-R})$) and $b = b(R) > 0$ such that for all sufficiently large $d$ and any (possibly randomized) encoder--decoder pair passing at most $\lfloor 2^{R d} \rfloor$ distinct messages about $(A, x)$,
+\begin{equation}\label{eq:complex-strong-converse}
+  \Pr\bigl(\mathcal{L}_{\mathbb{C}}(\hat{x}, x) \le c\bigr) \le e^{-b d}.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+As in Theorem~\ref{thm:real-converse}, pad $A$ to a $d \times d$ complex Gaussian matrix. On the full-measure event $\{\det_{\mathbb{C}} A \neq 0,\; (Ax)_j \neq 0\;\forall j\}$, write $(Ax)_j = a_j e^{i\theta_j}$ with $a_j > 0$ and $\theta_j \in [0, 2\pi)$. The real Jacobian of $x \mapsto y = A x$ on $\mathbb{C}^d \cong \mathbb{R}^{2d}$ is $|\det_{\mathbb{C}} A|^2$, and the polar-coordinate Jacobian is $\prod_{j=1}^d a_j$. Hence, conditional on invertible $A$, the joint density of $(a, \theta)$ on $\mathbb{R}_{>0}^d \times [0, 2\pi)^d$ with respect to $da\, d\theta$ is
+\begin{equation}\label{eq:complex-joint-density}
+  p_A(a, \theta) = \frac{\prod_{j=1}^d a_j}{|\det_{\mathbb{C}} A|^2}\,\pi^{-d} \exp(-\|x\|_2^2),
+  \qquad x = A^{-1}(a \odot e^{i\theta}).
+\end{equation}
+Compare~\eqref{eq:complex-joint-density} with the product density $q(a)\, (2\pi)^{-d}$, where $q(a) := \prod_{j=1}^d \frac{2 a_j}{d} e^{-a_j^2 / d}$ is the density of $d$ i.i.d.\ Rayleigh$(\sqrt{d/2})$ magnitudes. The factors $\prod_j a_j$ and $\pi^{-d}$ cancel identically, leaving
+\begin{equation}\label{eq:complex-lr}
+  \frac{p_A(a, \theta)}{q(a)\,(2\pi)^{-d}}
+  = \frac{d^d}{|\det_{\mathbb{C}} A|^2} \exp\!\left(-\|x\|_2^2 + \frac{\|Ax\|_2^2}{d}\right).
+\end{equation}
+
+Fix $\eta := 1/4$. By Lemma~\ref{lem:det-tails}(b) and Lemma~\ref{lem:chi-op}(a) in Appendix~\ref{app:conc} (conditioning on $\|x\|_2^2 \le 2d$, since $2\|Ax\|_2^2 / \|x\|_2^2 \sim \chi^2_{2d}$ given $x \neq 0$), there is an event $\mathcal{E}_1$ with $\Pr(\mathcal{E}_1^c) \le e^{-\Omega(d)}$ on which $|\det_{\mathbb{C}} A|^2 \ge d!\, e^{-\eta d} \ge (d/e)^d e^{-\eta d}$ and $|\|Ax\|_2^2/d - \|x\|_2^2| \le \eta d$. On $\mathcal{E}_1$,~\eqref{eq:complex-lr} gives
+\begin{equation}\label{eq:complex-lr-bound}
+  p_A(a, \theta) \le e^{(1 + 2\eta)d} q(a)\,(2\pi)^{-d} = e^{\frac{3}{2} d} q(a)\,(2\pi)^{-d}.
+\end{equation}
+
+Next, set $C_0 := 6$ and $\tau := 1/8$, and define
+\[
+  \mathcal{E}_2 := \left\{\|A\|_{\op} \le C_0 \sqrt{d}, \quad \bigl|\{j \in \{1, \dots, d\} : a_j \ge \tau \sqrt{d}\}\bigr| \ge \frac{3}{4} d\right\}.
+\]
+By Lemma~\ref{lem:chi-op} in Appendix~\ref{app:conc}, $\Pr(\mathcal{E}_2^c) \le e^{-\Omega(d)}$. We use the elementary inequality
+\begin{equation}\label{eq:phase-chord}
+  \bigl|e^{i\hat{\theta}_j} - v/|v|\bigr| \le \frac{2 |u - v|}{|v|}
+\end{equation}
+valid for all $v \in \mathbb{C} \setminus \{0\}$ and $u \in \mathbb{C}$, where $e^{i\hat{\theta}_j} := u/|u|$ if $u \neq 0$ and $e^{i\hat{\theta}_j} := 1$ if $u = 0$. (Indeed, for $u \neq 0$, $|u/|u| - v/|v|| = |(u - v)/|v| + u(|u|^{-1} - |v|^{-1})| \le (|u - v| + ||v| - |u||)/|v| \le 2|u - v|/|v|$; for $u = 0$, the left-hand side is at most $2 = 2|0 - v|/|v|$.)
+
+Suppose $\mathcal{E}_2$ holds and a candidate $\hat{x} \in \mathbb{C}^d$ achieves $\|\hat{x} - e^{-i\varphi} x\|_2^2 \le c d$ for some $\varphi \in [0, 2\pi)$. Then $\|A\hat{x} - e^{-i\varphi} A x\|_2^2 \le C_0^2 c d^2$. Applying~\eqref{eq:phase-chord} with $u = (A\hat{x})_j$ and $v = e^{-i\varphi}(Ax)_j$ (so $|v| = a_j$) on every coordinate with $a_j \ge \tau \sqrt{d}$ yields
+\[
+  \sum_{j : a_j \ge \tau \sqrt{d}} \bigl|e^{i\hat{\theta}_j} - e^{i(\theta_j - \varphi)}\bigr|^2
+  \le \frac{4 C_0^2 c}{\tau^2} d.
+\]
+By Markov's inequality, fewer than $d/4$ coordinates with $a_j \ge \tau \sqrt{d}$ can have $|e^{i\hat{\theta}_j} - e^{i(\theta_j - \varphi)}|^2 > 16 C_0^2 c / \tau^2$. Since at least $\frac{3}{4} d$ coordinates satisfy $a_j \ge \tau \sqrt{d}$, at least $k_0 := \lceil d/2 \rceil$ coordinates satisfy $|e^{i\hat{\theta}_j} - e^{i(\theta_j - \varphi)}| \le 4 C_0 \sqrt{c} / \tau$. Because $d_{\mathbb{T}}(\alpha, \beta) \le \frac{\pi}{2} |e^{i\alpha} - e^{i\beta}|$ (by concavity of $\sin$ on $[0, \pi/2]$), those $k_0$ coordinates satisfy
+\[
+  d_{\mathbb{T}}(\theta_j, \hat{\theta}_j + \varphi) \le \frac{2\pi C_0 \sqrt{c}}{\tau} =: \delta.
+\]
+
+Let $\Phi_\delta \subset [0, 2\pi)$ be a $\delta$-net of $[0, 2\pi)$ in $d_{\mathbb{T}}$ of cardinality $|\Phi_\delta| = \lceil \pi / \delta \rceil$. Pick $\varphi_0 \in \Phi_\delta$ with $d_{\mathbb{T}}(\varphi, \varphi_0) \le \delta$; by the triangle inequality, at least $k_0 = \lceil d/2 \rceil$ coordinates satisfy $d_{\mathbb{T}}(\theta_j, \hat{\theta}_j + \varphi_0) \le 2\delta$. For fixed $(\hat{\theta}, \varphi_0)$, under the uniform torus measure $(2\pi)^{-d} d\theta$, the events $\{d_{\mathbb{T}}(\theta_j, \hat{\theta}_j + \varphi_0) \le 2\delta\}$ are independent with probability $\frac{4\delta}{2\pi} = \frac{2\delta}{\pi}$ (for $\delta < \pi/2$). Hence the uniform-torus measure of the set of $\theta \in [0, 2\pi)^d$ matching at least $k_0$ coordinates is at most
+\[
+  \binom{d}{k_0} \left(\frac{2\delta}{\pi}\right)^{k_0}
+  \le 2^d \left(\frac{2\delta}{\pi}\right)^{d/2}
+  = \left(\frac{8\delta}{\pi}\right)^{d/2}.
+\]
+
+Averaging over independent or shared randomness reduces to deterministic encoder--decoder maps producing at most $2^{R d}$ candidate phase vectors $\hat{\theta}^{(m')}$ for each $(A, a)$. Let $\mathcal{T}(A, a) \subseteq [0, 2\pi)^d$ be the $(A, a)$-measurable union of matching-phase sets over all $m' \in \{1, \dots, \lfloor 2^{R d} \rfloor\}$ and $\varphi_0 \in \Phi_\delta$. Integrating~\eqref{eq:complex-lr-bound} yields
+\begin{align*}
+  \Pr\bigl(\mathcal{L}_{\mathbb{C}}(\hat{x}, x) \le c\bigr)
+  &\le \Pr(\mathcal{E}_1^c) + \Pr(\mathcal{E}_2^c)
+  + \mathbb{E}_A\!\left[\int_{\mathbb{R}_{>0}^d} \int_{\mathcal{T}(A, a)} e^{\frac{3}{2} d} q(a)\, (2\pi)^{-d} d\theta\, da\right] \\
+  &\le \Pr(\mathcal{E}_1^c) + \Pr(\mathcal{E}_2^c)
+  + \left\lceil \frac{\pi}{\delta} \right\rceil \left(2^R e^{\frac{3}{2}} \sqrt{\frac{8\delta}{\pi}}\right)^d.
+\end{align*}
+Choosing $c = c(R) > 0$ so that $\delta = \frac{2\pi C_0 \sqrt{c}}{\tau} = \frac{\pi}{32} e^{-3} 4^{-R}$ (equivalently $c(R) = \frac{\tau^2}{4096 C_0^2 e^6} 16^{-R} = \Theta(16^{-R})$) makes $2^R e^{3/2} \sqrt{8\delta/\pi} = 1/2$, so the entire right-hand side is at most $e^{-b(R) d}$ for a constant $b(R) > 0$ and all sufficiently large $d$.
+\end{IEEEproof}
+
+\begin{remark}[Real--Complex Phase Transition and Rate--Distortion Scaling]\label{rem:real-complex-gap}
+Theorems~\ref{thm:real-converse} and~\ref{thm:complex-converse} expose a sharp operational separation at $m = d$. Over $\mathbb{R}$, the missing phase information is a discrete bit per coordinate, so $R = 1$ bit/coord achieves zero error while $R < 1 - \frac{1}{2\ln 2}$ hits an exponential strong converse. Over $\mathbb{C}$, the missing phase vector lives on the continuous torus $\mathbb{T}^d$, whose differential entropy is finite while its discrete entropy is infinite; consequently, every finite rate $R$ leaves an exponential strong-converse floor $c(R) > 0$. The exponential decay $c(R) = \Theta(16^{-R})$ mirrors the $2^{-2R}$ rate--distortion scaling of quantizing $d$ independent continuous phase coordinates at $R$ bits per coordinate (tightening the constant $1/2$ in the coordinate fraction $k_0 = \lceil d/2 \rceil$ to $1 - \varepsilon$ sharpens the exponent arbitrarily close to $4^{-R} = 2^{-2R}$).
+\end{remark}
+
+\section{Complex Gaussian-Integer Lattice-Decoding Obstruction}\label{sec:obstruction}
+In Section~\ref{sec:real-recovery}, the exact integer relation $P D s = 0$ enabled polynomial-time recovery down to $\alpha_{\mathrm{alg}} = 1$ over $\mathbb{R}$. It is natural to ask whether replacing $\mathbb{Z}^m$ with the Gaussian integers $\mathbb{Z}[i]^m$ in $L_N(u) = (u, N P D u)$ can likewise close the complex GAMP gap $\alpha \in (2, 2.027)$ (or succeed for any $\alpha > 1$). The next theorem proves that direct single-vector approximate SVP phase decoding over $\mathbb{Z}[i]^m$ fails with high probability at \emph{every} fixed oversampling ratio $\alpha > 1$.
+
+\begin{theorem}[Complex Gaussian-Integer Lattice-Decoding Obstruction]\label{thm:complex-obstruction}
+Let $\mathbb{K} = \mathbb{C}$, $x \sim \mathcal{CN}(0, I_d)$, and $A \in \mathbb{C}^{m \times d}$ have i.i.d.\ $\mathcal{CN}(0, 1)$ entries independent of $x$, with $m/d \to \alpha \in (1, \infty)$ as $d \to \infty$ (so $k = m - d \sim (\alpha - 1) d$). Let $N = N(m) > 0$ be any deterministic sequence satisfying $\ln N / \ln m \to \infty$, and consider the rank-$2m$ lattice $L_N(u) = (u, N P D u)$ for $u \in \mathbb{Z}[i]^m$. For every fixed SVP approximation factor $F \ge 1$, there exists a constant $c_0 = c_0(F, \alpha) > 0$ such that, with probability $1 - o(1)$ as $d \to \infty$, every nonzero $u \in \mathbb{Z}[i]^m \setminus \{0\}$ satisfying $\|L_N(u)\|_2 \le F \lambda_1(L_N)$ obeys
+\begin{equation}\label{eq:complex-obstruction}
+  \min_{|a| = 1} \frac{1}{m} \|\phase(u) - a s\|_2^2 \ge c_0.
+\end{equation}
+\end{theorem}
+
+\begin{IEEEproof}
+Set $H := N^{k/m}$. Define the $(x, |z|)$-measurable typical event
+\[
+  \mathcal{G}_{\mathbb{C}} := \left\{\frac{1}{2} d \le \|x\|_2^2 \le 2 d, \quad \frac{m}{16} \le \sum_{j=1}^m D_{jj}^2 \le 4 m, \quad \prod_{j=1}^m D_{jj} \ge e^{-4 m}, \quad \min_{1 \le j \le m} D_{jj} \ge m^{-2}\right\}.
+\]
+By Lemma~\ref{lem:complex-typical} in Appendix~\ref{app:conc}, $\Pr(\mathcal{G}_{\mathbb{C}}^c) = O(m^{-3}) = o(1)$. Because $z_j = \langle a_j, x \rangle / \sqrt{d}$ is circularly symmetric complex Gaussian conditional on $x$, the phase vector $s = (s_1, \dots, s_m)$ is uniformly distributed on $\mathbb{T}^m$ and independent of $(x, |z|)$ (and hence independent of $\mathcal{G}_{\mathbb{C}}$).
+
+\emph{Step 1 (Real covolume and Minkowski bound).}
+Identify $\mathbb{C}^{2m} \cong \mathbb{R}^{4m}$ isometrically via $w \mapsto (\operatorname{Re} w, \operatorname{Im} w)$. The complex basis matrix $M = \begin{pmatrix} I_m \\ N P D \end{pmatrix} \in \mathbb{C}^{2m \times m}$ has Hermitian Gram matrix $G_{\mathbb{C}} := M^* M = I_m + N^2 D P D$. Its real representation $M_{\mathbb{R}} \in \mathbb{R}^{4m \times 2m}$ (with columns $L_N(e_j)$ and $L_N(i e_j)$) satisfies
+\[
+  M_{\mathbb{R}}^\top M_{\mathbb{R}} = \begin{pmatrix} \operatorname{Re} G_{\mathbb{C}} & -\operatorname{Im} G_{\mathbb{C}} \\ \operatorname{Im} G_{\mathbb{C}} & \operatorname{Re} G_{\mathbb{C}} \end{pmatrix},
+\]
+whose eigenvalues are the eigenvalues of $G_{\mathbb{C}}$, each with multiplicity~$2$. Therefore $\det(M_{\mathbb{R}}^\top M_{\mathbb{R}}) = (\det_{\mathbb{C}} G_{\mathbb{C}})^2$, so the real covolume of $L_N(\mathbb{Z}[i]^m)$ is $\covol_{\mathbb{R}}(L_N) = \det_{\mathbb{C}}(I_m + N^2 D P D)$.
+
+Since $N^2 D P D$ is positive semidefinite of rank at most $k$, its at most $k$ nonzero eigenvalues $\mu_1, \dots, \mu_k \ge 0$ satisfy on $\mathcal{G}_{\mathbb{C}}$
+\[
+  \sum_{\ell=1}^k \mu_\ell = N^2 \tr(P D^2) \le N^2 \tr(D^2) = N^2 \sum_{j=1}^m D_{jj}^2 \le 4 m N^2.
+\]
+By AM--GM, $\covol_{\mathbb{R}}(L_N) = \prod_{\ell=1}^k (1 + \mu_\ell) \le (1 + 4 m N^2 / k)^k$. Applying Minkowski's theorem in real dimension $2m$ (via the inscribed hypercube of side $2R/\sqrt{2m}$, as in Proposition~\ref{prop:minkowski-sharpness}) gives
+\[
+  \lambda_1(L_N) \le \sqrt{2 m}\,\covol_{\mathbb{R}}(L_N)^{\frac{1}{2m}}
+  \le \sqrt{2 m}\left(1 + \frac{4 m N^2}{k}\right)^{\frac{k}{2m}}.
+\]
+Since $m/k \to \alpha / (\alpha - 1)$ and $N \ge 1$ for large $m$, there exists a constant $K = K(F, \alpha) \ge 1$ such that on $\mathcal{G}_{\mathbb{C}}$, every nonzero $u \in \mathbb{Z}[i]^m$ with $\|L_N(u)\|_2 \le F \lambda_1(L_N)$ satisfies
+\begin{equation}\label{eq:complex-cand}
+  \|u\|_2 \le K \sqrt{m}\, H \qquad \text{and} \qquad \|P D u\|_2 \le \frac{K \sqrt{m}\, H}{N}.
+\end{equation}
+Denote by $\mathcal{U}$ the set of $u \in \mathbb{Z}[i]^m \setminus \{0\}$ satisfying $\|u\|_2 \le K \sqrt{m}\, H$, and write $r(u) := \dist(D u, \mathbb{C} z) = \min_{t \in \mathbb{C}} \|D(u - t s)\|_2$. We split $\mathcal{U}$ into three regimes according to $r(u)$.
+
+\emph{Step 2 (Excluding tiny distance $r(u) < b := m^{-5} N^{-5/m}$).}
+Suppose $\mathcal{G}_{\mathbb{C}}$ holds and $u \in \mathcal{U}$ has $r(u) < b$, achieved at $t \in \mathbb{C}$. Since $\min_j D_{jj} \ge m^{-2}$, every coordinate satisfies $|u_j - t s_j| \le m^2 r(u) < m^2 b = m^{-3} N^{-5/m}$. If $u_1 = 0$, then $|t| < m^2 b$, which forces $|u_j| < 2 m^2 b < 1$ for all $j$ and hence $u = 0$, a contradiction. Thus $u_1 \neq 0$. Setting $t_1 := u_1 / s_1$ gives $|t_1 - t| < m^2 b$, so every $j \in \{2, \dots, m\}$ obeys $|u_j - t_1 s_j| < 2 m^2 b$, i.e.,
+\[
+  \dist\bigl(u_1 (s_j / s_1),\, \mathbb{Z}[i]\bigr) < 2 m^2 b \qquad \forall j \in \{2, \dots, m\}.
+\]
+Condition on $(x, |z|, s_1)$ with $(x, |z|) \in \mathcal{G}_{\mathbb{C}}$. The relative phases $\tilde{s}_j := s_j / s_1$ ($j = 2, \dots, m$) remain i.i.d.\ uniform on $\mathbb{T}$. Fix any $u_1 \in \mathbb{Z}[i] \setminus \{0\}$ with $R := |u_1| \in [1, K\sqrt{m}\, H]$. Any Gaussian integer $g \in \mathbb{Z}[i]$ within distance $2 m^2 b < 1/4$ of the circle $\{|w| = R\}$ has a disjoint open disk $B(g, 1/2)$ contained in the annulus $R - 3/4 \le |w| \le R + 3/4$ (of area $3\pi R$), so there are at most $3\pi R / (\pi/4) = 12 R$ such points $g$. Each such $g$ captures an arc on $\{|w| = R\}$ of angular length at most $\frac{\pi (2 m^2 b)}{R}$, so $\Pr(\dist(u_1 \tilde{s}_j, \mathbb{Z}[i]) < 2 m^2 b) \le 12 R \cdot \frac{1}{2\pi} \cdot \frac{2\pi m^2 b}{R} = 12 m^2 b$. By independence across $j = 2, \dots, m$ and a union bound over the at most $9 K^2 m H^2$ choices of $u_1$,
+\begin{align*}
+  \Pr\bigl(\mathcal{G}_{\mathbb{C}} \cap \{\exists u \in \mathcal{U} : r(u) < b\}\bigr)
+  &\le 9 K^2 m H^2 (12 m^2 b)^{m - 1} \\
+  &\le 9 K^2 m \cdot 12^{m - 1} m^{-3(m - 1)} N^{2 - 5(m - 1)/m} = o(1),
+\end{align*}
+since $H \le N$ and $2 - 5(m - 1)/m \le -1/2$ for $m \ge 2$.
+
+\emph{Step 3 (Volume packing and intermediate distances $b \le r(u) \le \epsilon H \sqrt{m}$).}
+Condition on $(x, z) \in \mathcal{G}_{\mathbb{C}}$, and fix any $q \in [1, H]$. We first bound the cardinality of $\mathcal{U}_q := \{u \in \mathcal{U} : r(u) \le q \sqrt{m}\}$. For $u \in \mathcal{U}_q$, the minimizing scalar $t = \langle z, D u \rangle / \|z\|_2^2$ satisfies
+\[
+  |t| \le \frac{\|D\|_{\op} \|u\|_2}{\|z\|_2} \le \frac{2\sqrt{m} \cdot K\sqrt{m}\, H}{\sqrt{m}/4} = 8 K \sqrt{m}\, H,
+\]
+using $\|D\|_{\op} \le \|z\|_2 \le 2\sqrt{m}$ and $\|z\|_2 \ge \sqrt{m}/4$ on $\mathcal{G}_{\mathbb{C}}$. Cover the disk $\{|t| \le 8 K\sqrt{m}\, H\}$ by a square grid of spacing $q / \sqrt{2}$, yielding at most $C_1 m (H/q)^2$ centers $t_0$ such that every $t$ is within distance $q/2$ of some $t_0$. For that $t_0$, $\|D u - t_0 z\|_2 \le q \sqrt{m} + (q/2)(2\sqrt{m}) = 2 q \sqrt{m}$. Associate to each $u \in \mathbb{Z}[i]^m$ the translated fundamental box
+\[
+  Q(u) := D u + \prod_{j=1}^m \Bigl(\bigl[-\tfrac{1}{2} D_{jj}, \tfrac{1}{2} D_{jj}\bigr) + i\bigl[-\tfrac{1}{2} D_{jj}, \tfrac{1}{2} D_{jj}\bigr)\Bigr) \subset \mathbb{C}^m \cong \mathbb{R}^{2m}.
+\]
+The boxes $Q(u)$ are pairwise disjoint, each has $2m$-dimensional volume $\prod_{j=1}^m D_{jj}^2 \ge e^{-8m}$, and every point $w \in Q(u)$ obeys $\|w - D u\|_2 \le (\frac{1}{2}\sum D_{jj}^2)^{1/2} \le \sqrt{2m}$. Thus for fixed $t_0$, the union $\bigcup Q(u)$ over all $u$ with $\|D u - t_0 z\|_2 \le 2 q \sqrt{m}$ lies inside the Euclidean ball in $\mathbb{R}^{2m}$ of radius $2 q \sqrt{m} + \sqrt{2m} \le 4 q \sqrt{m}$ (as $q \ge 1$), whose volume is $\frac{\pi^m}{m!} (4 q \sqrt{m})^{2m} \le (16 \pi e)^m q^{2m}$. Dividing by $e^{-8m}$ and multiplying by the $C_1 m (H/q)^2$ centers gives, for a constant $C_2 = C_2(F, \alpha)$,
+\begin{equation}\label{eq:complex-count}
+  |\mathcal{U}_q| \le C_2^m \left(\frac{H}{q}\right)^2 q^{2m}.
+\end{equation}
+
+We now apply Lemma~\ref{lem:beta-proj} ($\beta = 2$, $d \ge 2$) conditional on $(x, z) \in \mathcal{G}_{\mathbb{C}}$ to two sub-ranges:
+\begin{itemize}
+  \item \emph{Range $b \le r(u) \le \sqrt{m}$:} Taking $q = 1$ in~\eqref{eq:complex-count} gives $|\mathcal{U}_1| \le C_2^m H^2$, and each $u$ satisfies $r(u) \ge b$. Since $H / (N b) = m^5 N^{-(d - 5)/m}$, Lemma~\ref{lem:beta-proj} yields
+  \begin{align*}
+    &\Pr\bigl(\exists u \in \mathcal{U} : b \le r(u) \le \sqrt{m},\; \|P D u\|_2 \le K\sqrt{m}\, H / N \;\big|\; x, z\bigr) \\
+    &\qquad \le C_2^m H^2 \left(\sqrt{\frac{e m}{k}}\,\frac{K\sqrt{m}\, H}{N b}\right)^{2k}
+    \le (C_3 m^6)^{2k} C_2^m N^{-\frac{2k(d - 6)}{m}},
+  \end{align*}
+  which is $\exp(O(m \ln m) - \Omega(m \ln N)) = o(1)$ because $\ln N / \ln m \to \infty$ and $k, d \asymp m$.
+  \item \emph{Range $\sqrt{m} < r(u) \le \epsilon H \sqrt{m}$:} Fix a small constant $\epsilon \in (0, 1)$ to be chosen below (so $\epsilon H \ge 1$ for large $m$). Cover $(\sqrt{m}, \epsilon H \sqrt{m}]$ by dyadic shells $(q_\ell \sqrt{m} / 2, q_\ell \sqrt{m}]$ with $q_\ell := \epsilon H \cdot 2^{-\ell}$ for $\ell = 0, 1, \dots, \lfloor \log_2(\epsilon H) \rfloor$ (so $1 \le q_\ell \le \epsilon H \le H$). In shell $\ell$, applying~\eqref{eq:complex-count} and Lemma~\ref{lem:beta-proj} with $r(u) > q_\ell \sqrt{m}/2$ gives (using $H^{2m} = N^{2k}$ and $m - k = d$)
+  \begin{align*}
+    C_2^m \left(\frac{H}{q_\ell}\right)^2 q_\ell^{2m} \left(\sqrt{\frac{e m}{k}}\,\frac{2 K H}{N q_\ell}\right)^{2k}
+    &\le C_4^m H^{2k + 2} N^{-2k} q_\ell^{2m - 2k - 2} \\
+    &= C_4^m \left(\frac{q_\ell}{H}\right)^{2d - 2}
+    = C_4^m (\epsilon \cdot 2^{-\ell})^{2d - 2},
+  \end{align*}
+  where $C_4 = C_4(F, \alpha) \ge 1$. Summing over $\ell \ge 0$ gives at most $2 C_4^m \epsilon^{2d - 2}$. Choosing $\epsilon := (2 C_4^{2\alpha})^{-1}$ makes $2 C_4^m \epsilon^{2d - 2} \le 2 \epsilon^{-2} (4 C_4^{2\alpha})^{-d} \to 0$ exponentially in $d$ (for all sufficiently large $d$, once $m \le 2\alpha d$ and $\epsilon H \ge 1$).
+\end{itemize}
+
+\emph{Step 4 (Large distance $r(u) > \epsilon H \sqrt{m}$ and phase anti-concentration).}
+Fix $\lambda \in (0, 1/4)$ to be chosen shortly, and for each $u \in \mathcal{U}$ define the $(x, z)$-measurable event
+\[
+  \mathcal{A}(u) := \left\{\min_{|a| = 1} \|\phase(u) - a s\|_2 \le \lambda \sqrt{m}\right\}.
+\]
+Condition first on $(x, z)$: by Lemma~\ref{lem:beta-proj} ($\beta = 2$), for every fixed $u \in \mathcal{U}$,
+\[
+  \Pr\bigl(\|P D u\|_2 \le K\sqrt{m}\, H / N \;\big|\; x, z\bigr)\,\mathbf{1}_{\{r(u) > \epsilon H \sqrt{m}\}}
+  \le \left(\sqrt{\frac{e m}{k}}\,\frac{K}{\epsilon N}\right)^{2k}
+  \le \left(\frac{C_5}{\epsilon N}\right)^{2k}.
+\]
+Taking expectations over $(x, z)$ shows that the probability of $\mathcal{G}_{\mathbb{C}} \cap \{r(u) > \epsilon H \sqrt{m}\} \cap \{\|P D u\|_2 \le K\sqrt{m}\, H / N\} \cap \mathcal{A}(u)$ is at most $(C_5 / (\epsilon N))^{2k} \Pr(\mathcal{A}(u))$.
+
+To bound $\Pr(\mathcal{A}(u))$ for a fixed $u \in \mathcal{U}$, let $\mathcal{N}_\lambda \subset \mathbb{T}$ be a $\lambda$-net of $\mathbb{T}$ of size $|\mathcal{N}_\lambda| \le \lceil \pi / \lambda \rceil$. If $\min_{|a|=1}\|\phase(u) - a s\|_2 \le \lambda \sqrt{m}$, then for the nearest $a_0 \in \mathcal{N}_\lambda$, $\|\phase(u) - a_0 s\|_2 \le 2\lambda \sqrt{m}$, so by Markov's inequality at least $\lceil m/2 \rceil$ coordinates satisfy $|\phase(u)_j - a_0 s_j| \le 2\sqrt{2}\,\lambda < 3\lambda$. Because $\lambda < 1/4$, any coordinate with $u_j = 0$ has $|\phase(u)_j - a_0 s_j| = 1 > 3\lambda$ and can never satisfy this condition; for $u_j \neq 0$, since $s_j \sim \mathrm{Unif}(\mathbb{T})$, the probability that $|\phase(u)_j - a_0 s_j| \le 3\lambda$ is at most $\frac{1}{2\pi} \cdot \pi(3\lambda) = \frac{3}{2}\lambda < 2\lambda$. By independence of $s_1, \dots, s_m$,
+\[
+  \Pr(\mathcal{A}(u))
+  \le \left\lceil\frac{\pi}{\lambda}\right\rceil \binom{m}{\lceil m/2 \rceil} (2\lambda)^{\lceil m/2 \rceil}
+  \le \left\lceil\frac{\pi}{\lambda}\right\rceil (8\lambda)^{m/2}.
+\]
+Finally, unit-cube packing in $\mathbb{R}^{2m}$ bounds $|\mathcal{U}|$ by the volume of a ball of radius $K\sqrt{m}\, H + \sqrt{m/2} \le (K + 1)\sqrt{m}\, H$:
+\[
+  |\mathcal{U}| \le \frac{\pi^m}{m!}\bigl((K + 1)\sqrt{m}\, H\bigr)^{2m} \le \bigl(\pi e (K + 1)^2\bigr)^m H^{2m} =: C_6^m H^{2m}.
+\]
+Taking a union bound over $u \in \mathcal{U}$ and using the exact cancellation $H^{2m} N^{-2k} = 1$, the probability that any $u \in \mathcal{U}$ with $r(u) > \epsilon H \sqrt{m}$ satisfies both $\|P D u\|_2 \le K\sqrt{m}\, H / N$ and $\mathcal{A}(u)$ is at most
+\[
+  C_6^m H^{2m} \left(\frac{C_5}{\epsilon N}\right)^{2k} \left\lceil\frac{\pi}{\lambda}\right\rceil (8\lambda)^{m/2}
+  \le \left\lceil\frac{\pi}{\lambda}\right\rceil \left(C_6 \left(\frac{C_5}{\epsilon}\right)^{2k/m} \sqrt{8\lambda}\right)^m.
+\]
+Choosing $\lambda \in (0, 1/4)$ small enough that $C_6 \max(1, (C_5/\epsilon)^2) \sqrt{8\lambda} \le 1/2$ makes this probability exponentially small in $m$. Combining Steps~1--4 and setting $c_0 := \lambda^2 > 0$ completes the proof.
+\end{IEEEproof}
+
+\begin{remark}[Scope of the Complex Obstruction]\label{rem:obstruction-scope}
+Theorem~\ref{thm:complex-obstruction} rules out reading complex phases directly from any $O(1)$-approximate shortest vector of the Gaussian-integer lattice $L_N(\mathbb{Z}[i]^m)$ across all $\alpha > 1$ (including the complex GAMP window $\alpha \in (2, 2.027)$). It does not preclude multi-vector lattice decoders, algebraic/polynomial-system solvers, or other polynomial-time methods in $(2, 2.027)$.
+\end{remark}
+
+\section{Numerical Verification}\label{sec:numerics}
+To validate our explicit constants and illustrate the theoretical predictions in finite dimensions, we conducted three reproducible computational experiments (archived in the companion verification code).
+
+\begin{table}[!t]
+\centering
+\caption{Exact Beta CDF vs.\ Explicit-Constant Bound of Lemma~\ref{lem:beta-proj} ($(\sqrt{e m / k}\, t/r)^{\beta k}$)}
+\label{tab:beta}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Field ($\beta$) & $(d, k)$ & $t/r$ & Exact $\mathrm{Beta}(\frac{\beta k}{2}, \frac{\beta(d-1)}{2})$ CDF & Bound~\eqref{eq:beta-tail} (rounded up) & Ratio (Bound / Exact) \\
+\midrule
+$\mathbb{R}$ ($1$) & $(10, 2)$ & $0.05$ & $1.120 \times 10^{-2}$ & $4.078 \times 10^{-2}$ & $3.64$ \\
+$\mathbb{R}$ ($1$) & $(10, 2)$ & $0.10$ & $4.422 \times 10^{-2}$ & $1.631 \times 10^{-1}$ & $3.69$ \\
+$\mathbb{R}$ ($1$) & $(20, 5)$ & $0.05$ & $3.099 \times 10^{-5}$ & $2.129 \times 10^{-4}$ & $6.87$ \\
+$\mathbb{R}$ ($1$) & $(20, 5)$ & $0.10$ & $9.475 \times 10^{-4}$ & $6.811 \times 10^{-3}$ & $7.19$ \\
+$\mathbb{R}$ ($1$) & $(40, 10)$ & $0.05$ & $3.558 \times 10^{-9}$ & $4.530 \times 10^{-8}$ & $12.73$ \\
+$\mathbb{R}$ ($1$) & $(40, 10)$ & $0.10$ & $3.245 \times 10^{-6}$ & $4.639 \times 10^{-5}$ & $14.29$ \\
+\midrule
+$\mathbb{C}$ ($2$) & $(10, 2)$ & $0.05$ & $2.775 \times 10^{-4}$ & $1.663 \times 10^{-3}$ & $5.99$ \\
+$\mathbb{C}$ ($2$) & $(10, 2)$ & $0.10$ & $4.266 \times 10^{-3}$ & $2.661 \times 10^{-2}$ & $6.24$ \\
+$\mathbb{C}$ ($2$) & $(20, 5)$ & $0.05$ & $3.165 \times 10^{-9}$ & $4.530 \times 10^{-8}$ & $14.31$ \\
+$\mathbb{C}$ ($2$) & $(20, 5)$ & $0.10$ & $2.895 \times 10^{-6}$ & $4.639 \times 10^{-5}$ & $16.02$ \\
+$\mathbb{C}$ ($2$) & $(40, 10)$ & $0.05$ & $5.721 \times 10^{-17}$ & $2.052 \times 10^{-15}$ & $35.86$ \\
+$\mathbb{C}$ ($2$) & $(40, 10)$ & $0.10$ & $4.625 \times 10^{-11}$ & $2.152 \times 10^{-9}$ & $46.51$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+  \item \emph{Tightness of Lemma~\ref{lem:beta-proj}:} Table~\ref{tab:beta} compares the exact $\mathrm{Beta}(\beta k/2, \beta(d-1)/2)$ cumulative distribution function against the explicit upper bound $(\sqrt{e m/k}\, t/r)^{\beta k}$ (with printed upper bounds rounded up in the last digit) across $\mathbb{R}$ and $\mathbb{C}$ for $d \in \{10, 20, 40\}$ and $t/r \in \{0.05, 0.10\}$. Across all tested regimes, the bound holds with a polynomial prefactor gap arising solely from $\Gamma(p+1) \ge (p/e)^p$ and $(1 - s)^{q-1} \le 1$.
+  \item \emph{Square-design log-density ratios ($m = d = 40$):} Over $400$ independent Monte Carlo trials at $d = 40$ (fixed PRNG seed $20261213$), the real normalized log-density ratio $\frac{1}{d} \ln(p_A(a, s)/q(a))$ in~\eqref{eq:real-lr} averaged $-0.1665$ nats, matching the exact finite-$d$ digamma expectation $-0.1684$ nats (approaching the asymptotic limit $\frac{1}{2} - \ln 2 \approx -0.1931$ nats at rate $O(\frac{\ln d}{d})$). In the complex case, the normalized log-density ratio of~\eqref{eq:complex-lr} averaged $+0.9837$, matching the exact finite-$d$ digamma expectation $+0.9876$ (approaching $+1.0000$).
+  \item \emph{Exact-rational LLL recovery below $\alpha_{\mathrm{AMP}} \approx 1.13$:} At $d = 8$, $m = 9$ ($\alpha = 1.125 < \alpha_{\mathrm{AMP}} \approx 1.13$) with scaling $N = 10^{10}$ and fixed PRNG seed $7$, exact-rational LLL reduction on the integer lattice basis $(I_m, \operatorname{round}(N D v_{\mathrm{ker}}))$ (where $v_{\mathrm{ker}}$ spans $\ker(A^\top)$) recovered the exact sign vector $\pm s$ and reconstructed $x$ to Euclidean error $\min_{\pm}\|\hat{x} \pm x\|_2 < 10^{-9}$ in $10/10$ independent Gaussian trials.
+\end{enumerate}
+
+\begin{remark}[Verification Status]\label{rem:verification}
+All theorems, lemmas, and propositions in Sections~\ref{sec:beta}--\ref{sec:obstruction} and Appendices~\ref{app:conc}--\ref{app:perturb} are proved analytically and were cross-checked by independent agents, and the numerical checks in this section are reproducible from the supplementary Python code archived at the companion repository. Formal machine-checked verification in Lean~4 is pending as future work.
+\end{remark}
+
+\section{Conclusion}\label{sec:conclusion}
+We have clarified three facets of the statistical--computational landscape of noiseless Gaussian phase retrieval. Over $\mathbb{R}$, combining all $k = m - d$ surplus measurements with slide reduction improves the finite-precision threshold for polynomial-time recovery at $\alpha_{\mathrm{alg}} = 1$ to $B = O((m^2/k)\log\log m/\log m)$ fractional bits ($o(d)$ bits at fixed $\alpha \in (1, 2]$), while Minkowski's theorem shows that the leading scaling exponent $(m - 1)/k$ is intrinsic to this lattice test. At $m \le d$, exact density-ratio comparisons yield a non-asymptotic conditional sign-entropy lower bound of $1 - \frac{1}{2\ln 2} > 0.27865$ bits/coord and a strong converse below this side-information rate over $\mathbb{R}$, contrasted with an unbounded-rate strong converse over $\mathbb{C}$. Finally, direct single-vector approximate SVP decoding over $\mathbb{Z}[i]^m$ fails with high probability in complex phase retrieval for every $\alpha > 1$.
+
+Three concrete open problems stand out:
+\begin{enumerate}
+  \item \emph{Bounded-precision and noisy real phase retrieval:} Does any polynomial-time algorithm beat $\alpha_{\mathrm{AMP}} \approx 1.13$ when inputs are quantized to $O(\log d)$ bits or corrupted by non-vanishing additive noise?
+  \item \emph{Complex noiseless computational threshold:} Can a polynomial-time algorithm outside direct single-vector $\mathbb{Z}[i]^m$ SVP decoding achieve full recovery in the complex window $\alpha \in (2, 2.027)$, or does a matching lower bound hold in a standard computational model?
+  \item \emph{Exact conditional sign entropy at $m = d$:} Theorem~\ref{thm:real-converse}(a) proves $\liminf_{d\to\infty} d^{-1} H_2(s \mid A, |Ax|) \ge 1 - \frac{1}{2\ln 2} \approx 0.27865$ bits/coord, while trivially $\limsup \le 1$. Determining the exact asymptotic limit (and whether the side-information strong converse extends up to that limit) remains open.
+\end{enumerate}
+
+\appendices
+
+\section{Concentration, Typicality, and Gaussian Determinant Tails}\label{app:conc}
+For completeness, we collect self-contained proofs of the elementary Gaussian concentration, operator-norm, and determinant tail estimates invoked in Sections~\ref{sec:real-recovery}--\ref{sec:obstruction}.
+
+\begin{lemma}[Chi-Square, Operator-Norm, and Small-Magnitude Tails]\label{lem:chi-op}
+Let $\chi^2_n$ denote a chi-square random variable with $n \ge 1$ degrees of freedom.
+\begin{enumerate}
+  \item[(a)] For every $t > 0$, $\Pr(\chi^2_n \ge (1 + t) n) \le \exp(-\frac{n}{2}(t - \ln(1 + t)))$, and for every $t \in (0, 1)$, $\Pr(\chi^2_n \le (1 - t) n) \le \exp(-\frac{n}{2}(-t - \ln(1 - t))) \le \exp(-n t^2 / 4)$. In particular, for $\varepsilon \in (0, 1]$, $\Pr(|\chi^2_n - n| > \varepsilon n) \le 2 \exp(-n \varepsilon^2 / 8)$.
+  \item[(b)] For $A \in \mathbb{K}^{d \times d}$ with i.i.d.\ $\mathcal{N}_{\mathbb{K}}(0, 1)$ entries ($\beta = \dim_{\mathbb{R}} \mathbb{K}$), $\Pr(\|A\|_{\op} > 6 \sqrt{d}) \le e^{-1.2 \beta d}$.
+  \item[(c)] For real $A \in \mathbb{R}^{d \times d}$ and $x \sim \mathcal{N}(0, I_d)$, given any $\rho \in (0, 1/2)$ and $\tau = \rho / 8$, the count $N_{\mathrm{small}} := |\{i : |(Ax)_i| < \tau\sqrt{d}\}|$ satisfies $\Pr(N_{\mathrm{small}} > \rho d / 2) \le e^{-\Omega_\rho(d)}$. For complex $A \in \mathbb{C}^{d \times d}$, $x \sim \mathcal{CN}(0, I_d)$, and $\tau = 1/8$, $\Pr(|\{j : |(Ax)_j| < \tau \sqrt{d}\}| > d/4) \le e^{-\Omega(d)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) The moment generating function is $\mathbb{E}[e^{\lambda \chi^2_n}] = (1 - 2\lambda)^{-n/2}$ for $\lambda < 1/2$. Applying Markov's inequality at the optimizing $\lambda = \frac{t}{2(1 + t)}$ (upper tail) and $\lambda = -\frac{t}{2(1 - t)}$ (lower tail) yields the stated Cram\'er bounds; elementary calculus gives $t - \ln(1 + t) \ge t^2 / 4$ on $[0, 1]$ and $-t - \ln(1 - t) \ge t^2 / 2$ on $(0, 1)$.
+
+(b) Let $\mathcal{N}$ be a maximal $1/2$-separated subset of the unit sphere in $\mathbb{K}^d \cong \mathbb{R}^{\beta d}$ (hence also a $1/2$-net). By volume comparison of pairwise disjoint open $1/4$-balls inside the ball of radius $5/4$, $|\mathcal{N}| \le 5^{\beta d}$. For any $u$ on the unit sphere, pick $v \in \mathcal{N}$ with $\|u - v\|_2 \le 1/2$; then $\|A u\|_2 \le \|A v\|_2 + \frac{1}{2}\|A\|_{\op}$, so taking the supremum over $u$ gives $\|A\|_{\op} \le 2 \max_{v \in \mathcal{N}} \|A v\|_2$. For each fixed unit $v$, $\beta \|A v\|_2^2 \sim \chi^2_{\beta d}$. Applying part~(a) with $t = 8$ gives $\Pr(\|A v\|_2 > 3\sqrt{d}) \le \exp(-\frac{\beta d}{2}(8 - \ln 9)) < e^{-2.9 \beta d}$. Taking a union bound over $\mathcal{N}$ yields $\Pr(\|A\|_{\op} > 6\sqrt{d}) \le 5^{\beta d} e^{-2.9 \beta d} = e^{-(2.9 - \ln 5)\beta d} < e^{-1.2 \beta d}$.
+
+(c) In both cases, $\Pr(\|x\|_2 < \frac{1}{2}\sqrt{d}) \le e^{-\Omega(d)}$ by part~(a). Conditional on $\|x\|_2 \ge \frac{1}{2}\sqrt{d}$, the magnitudes $a_i = |(Ax)_i|$ are independent. In $\mathbb{R}$, $\Pr(a_i < \tau \sqrt{d} \mid x) \le \Pr(|Z| < 2\tau) \le \sqrt{8/\pi}\,\tau < 2\tau = \rho / 4$, so $N_{\mathrm{small}}$ is stochastically dominated by $\mathrm{Bin}(d, \rho/4)$, and Hoeffding's inequality gives $\Pr(N_{\mathrm{small}} > \rho d / 2 \mid \|x\|_2 \ge \frac{1}{2}\sqrt{d}) \le e^{-2 d (\rho/4)^2}$. In $\mathbb{C}$, $a_j^2 \sim \|x\|_2^2 \cdot \mathrm{Exp}(1)$, so $\Pr(a_j < \tau \sqrt{d} \mid x) = 1 - e^{-\tau^2 d / \|x\|_2^2} \le 4\tau^2 = 1/16$, and Hoeffding's inequality gives $\Pr(|\{j : a_j < \tau\sqrt{d}\}| > d/4 \mid \|x\|_2 \ge \frac{1}{2}\sqrt{d}) \le e^{-2 d (3/16)^2}$.
+\end{IEEEproof}
+
+\begin{lemma}[Gaussian Gram--Schmidt Determinant Tails]\label{lem:det-tails}
+Let $A \in \mathbb{K}^{d \times d}$ have i.i.d.\ $\mathcal{N}_{\mathbb{K}}(0, 1)$ entries.
+\begin{enumerate}
+  \item[(a)] ($\mathbb{K} = \mathbb{R}$) One has $|\det A| \stackrel{d}{=} \prod_{j=1}^d \chi_j$ with independent $\chi_j^2 \sim \chi^2_j$, and $\mathbb{E}[|\det A|^{-1/2}]$ is at most $2 (d!)^{-1/4} d^{5/4}$. Consequently, for every $\eta > 0$,
+  \[
+    \Pr\bigl(|\det A| < (d!)^{1/2} e^{-\eta d / 2}\bigr) \le 2 d^{5/4} e^{-\eta d / 4}.
+  \]
+  \item[(b)] ($\mathbb{K} = \mathbb{C}$) We have $|\det_{\mathbb{C}} A|^2 \stackrel{d}{=} \prod_{j=1}^d W_j$ with independent $W_j \sim \mathrm{Gamma}(j, 1)$ ($2 W_j \sim \chi^2_{2j}$). Moreover, $\mathbb{E}[|\det_{\mathbb{C}} A|^{-1}] \le 2 (d!)^{-1/2} d^{3/2}$, and for every $\eta > 0$,
+  \[
+    \Pr\bigl(|\det_{\mathbb{C}} A|^2 < d!\, e^{-\eta d}\bigr) \le 2 d^{3/2} e^{-\eta d / 2}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+Let $c_1, \dots, c_d \in \mathbb{K}^d$ be the columns of $A$, and let $V_{r} := \operatorname{span}_{\mathbb{K}}\{c_1, \dots, c_r\}$ (with $V_0 = \{0\}$). By the base-times-height determinant identity (Gram--Schmidt QR factorization),
+\[
+  |\det_{\mathbb{K}} A| = \prod_{r=1}^d \dist(c_r, V_{r-1}).
+\]
+Conditional on $c_1, \dots, c_{r-1}$ (which a.s.\ span an $(r - 1)$-dimensional subspace), orthogonal or unitary invariance of $c_r \sim \mathcal{N}_{\mathbb{K}}(0, I_d)$ implies that the squared distance $\dist(c_r, V_{r-1})^2$ is independent of the previous columns and has the law of the squared norm of a standard $\mathbb{K}$-Gaussian vector in dimension $j := d - r + 1$. Re-indexing by $j = 1, \dots, d$ yields the stated product laws.
+
+For part~(a), direct Gamma integration gives $\mathbb{E}[\chi_j^{-1/2}] = 2^{-1/4} \Gamma(j/2 - 1/4) / \Gamma(j/2)$ for every $j \ge 1$. At $j = 1$, $2^{-1/4}\Gamma(1/4)/\Gamma(1/2) < 2$. For $j \ge 2$, setting $u = j/2 \ge 1$ and applying the right-hand digamma inequality $\psi(s) > \ln s - 1/s$ of~\eqref{eq:digamma-bounds} gives
+\[
+  \ln\frac{\Gamma(u)}{\Gamma(u - 1/4)}
+  = \int_{u - 1/4}^u \psi(s)\, ds
+  > \frac{1}{4}\ln\!\left(u - \frac{1}{4}\right) - \frac{1}{4u - 1}.
+\]
+Using $-\ln(1 - z) \le \frac{z}{1 - z}$ at $z = \frac{1}{4u}$ yields $\ln\frac{\Gamma(u - 1/4)}{\Gamma(u)} \le -\frac{1}{4}\ln u + \frac{5}{4(4u - 1)} \le -\frac{1}{4}\ln u + \frac{5}{4j}$. Multiplying by $2^{-1/4}$ cancels the factor $2^{1/4}$ in $u^{-1/4} = (j/2)^{-1/4}$, giving $\mathbb{E}[\chi_j^{-1/2}] \le j^{-1/4} e^{5/(4j)}$. Multiplying over $j = 1, \dots, d$ and using $\sum_{j=2}^d 1/j \le \ln d$ yields $\mathbb{E}[|\det A|^{-1/2}] \le 2 (d!)^{-1/4} d^{5/4}$, and Markov's inequality completes part~(a).
+
+For part~(b), $\mathbb{E}[W_j^{-1/2}] = \Gamma(j - 1/2) / \Gamma(j)$ for every $j \ge 1$. At $j = 1$, $\Gamma(1/2)/\Gamma(1) = \sqrt{\pi} < 2$. For $j \ge 2$, the same digamma calculation on $[j - 1/2, j]$ gives
+\[
+  \ln\frac{\Gamma(j - 1/2)}{\Gamma(j)}
+  \le -\frac{1}{2}\ln j - \frac{1}{2}\ln\!\left(1 - \frac{1}{2j}\right) + \frac{1}{2j - 1}
+  \le -\frac{1}{2}\ln j + \frac{3}{2(2j - 1)} \le -\frac{1}{2}\ln j + \frac{3}{2j}.
+\]
+Multiplying over $j = 1, \dots, d$ gives $\mathbb{E}[|\det_{\mathbb{C}} A|^{-1}] \le 2 (d!)^{-1/2} d^{3/2}$, and Markov's inequality completes part~(b).
+\end{IEEEproof}
+
+\begin{lemma}[Typicality Events $\mathcal{G}$ and $\mathcal{G}_{\mathbb{C}}$]\label{lem:real-typical}\label{lem:complex-typical}
+In the setting of Theorem~\ref{thm:real-precision} ($\mathbb{K} = \mathbb{R}$, $1 \le k \le d$, $d \ge 3$), the event $\mathcal{G}$ obeys $\Pr(\mathcal{G}^c) = O(1/m)$. In the setting of Theorem~\ref{thm:complex-obstruction} ($\mathbb{K} = \mathbb{C}$, $m/d \to \alpha > 1$), the event $\mathcal{G}_{\mathbb{C}}$ obeys $\Pr(\mathcal{G}_{\mathbb{C}}^c) = O(m^{-3})$.
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{Real case ($\mathcal{G}$):} By Lemma~\ref{lem:chi-op}(a), the norm bound $\frac{1}{2}\sqrt{d} \le \|x\|_2 \le 2\sqrt{d}$ fails with probability at most $e^{-\Omega(d)}$. For $A$, $\Pr(\max_{i,j}|A_{ij}| > m) \le 2 m d e^{-m^2/2} = O(e^{-m^2/3})$. Conditional on $\|x\|_2 \in [\frac{1}{2}\sqrt{d}, 2\sqrt{d}]$, each $D_{ii} = |z_i|$ has law $\sigma |Z|$ with $\sigma = \|x\|_2/\sqrt{d} \in [1/2, 2]$ and $Z \sim \mathcal{N}(0, 1)$, so $\Pr(D_{ii} > m \mid x) \le 2 e^{-m^2/8}$ and $\Pr(D_{ii} < m^{-2} \mid x) \le \Pr(|Z| < 2 m^{-2}) < 2 m^{-2}$; a union bound over $m$ indices gives failure probability $O(1/m)$. Finally, let $A_0 \in \mathbb{R}^{d \times d}$ be the top $d \times d$ submatrix of $A$, with columns $c_1, \dots, c_d$, and set $V_{-j} := \operatorname{span}\{c_\ell : \ell \neq j\}$. For each $j \in \{1, \dots, d\}$, $\dist(c_j, V_{-j}) \sim |Z|$ is less than $m^{-2}$ with probability at most $\sqrt{2/\pi}\, m^{-2} < m^{-2}$. On the complement (probability at least $1 - d/m^2 \ge 1 - 1/m$), any unit vector $w \in \mathbb{R}^d$ has some coordinate with $|w_j| \ge d^{-1/2}$, whence
+\[
+  \|A w\|_2 \ge \|A_0 w\|_2 \ge |w_j|\dist(c_j, V_{-j}) \ge d^{-1/2} m^{-2} \ge m^{-3}.
+\]
+Combining all bounds gives $\Pr(\mathcal{G}^c) = O(1/m)$.
+
+\emph{Complex case ($\mathcal{G}_{\mathbb{C}}$):} Since $2\|x\|_2^2 \sim \chi^2_{2d}$, Lemma~\ref{lem:chi-op}(a) gives $\Pr(\|x\|_2^2 \notin [\frac{1}{2} d, 2 d]) \le e^{-\Omega(d)}$. Conditional on $\|x\|_2^2 \in [\frac{1}{2} d, 2 d]$, the variables $D_{jj}^2 = |z_j|^2$ are i.i.d.\ $(\|x\|_2^2/d) E_j$ with $E_j \sim \mathrm{Exp}(1)$, so $2 \sum_{j=1}^m E_j \sim \chi^2_{2m}$. By Lemma~\ref{lem:chi-op}(a), $\Pr(\sum D_{jj}^2 \notin [m/16, 4m] \mid x) \le e^{-\Omega(m)}$. Next, since $\mathbb{E}[E_j^{-1/4}] = \Gamma(3/4)$ and $\sqrt{2}\,\Gamma(3/4) < 2$, we have $\mathbb{E}[\prod_{j=1}^m D_{jj}^{-1/2} \mid x] \le (\sqrt{2}\,\Gamma(3/4))^m < 2^m$, so Markov's inequality gives $\Pr(\prod_{j=1}^m D_{jj} < e^{-4m} \mid x) = \Pr(\prod D_{jj}^{-1/2} > e^{2m} \mid x) \le (2 / e^2)^m = e^{-\Omega(m)}$. Finally, $\Pr(D_{jj} < m^{-2} \mid x) = 1 - \exp(-m^{-4} d / \|x\|_2^2) \le 2 m^{-4}$, and a union bound over $m$ indices gives $O(m^{-3})$.
+\end{IEEEproof}
+
+\section{Rational Projector Perturbation and Bit-Complexity Analysis}\label{app:perturb}
+We verify the deterministic perturbation bounds and polynomial bit-complexity required in Theorem~\ref{thm:real-precision}.
+
+\begin{lemma}[Projector Perturbation, Least-Squares Error, and Bit Complexity]\label{lem:perturb}
+In the setting of Theorem~\ref{thm:real-precision} ($d \ge 3$, $m = d + k \ge 4$, $1 \le k \le d$, $B = \lceil \log_2 N + 30 \log_2 m \rceil$, $\delta = 2^{-B}$), suppose the good event $\mathcal{G}$ holds and $(\widetilde{A}, \widetilde{y})$ satisfy~\eqref{eq:precision-model}. Then:
+\begin{enumerate}
+  \item[(a)] $\|\widetilde{A} - A\|_{\op} \le m \delta$, $\sigma_{\min}(\widetilde{A}) \ge \frac{1}{2} m^{-3}$, and $\|\widetilde{D} - D\|_{\op} \le 2 m^2 \delta$.
+  \item[(b)] $\|\widetilde{P} - P\|_{\op} \le 3 m^4 \delta$ and $\|\widetilde{P}\widetilde{D} - P D\|_{\op} \le 4 m^5 \delta \le 1/N$.
+  \item[(c)] If $\hat{s} = \sigma s$ ($\sigma \in \{\pm 1\}$) and $\hat{x}$ is computed as in Step~4 of the algorithm in Section~\ref{sec:real-recovery} (using a $\delta$-accurate rational approximation $\widetilde{\sigma}_d$ to $\sqrt{d}$), then $\|\hat{x} - \sigma x\|_2 \le 10 m^6 \delta$.
+  \item[(d)] Every arithmetic step in the algorithm (excluding the SVP oracle) runs in deterministic $\mathrm{poly}(m, B)$ bit operations, and the cleared integer basis passed to the SVP oracle has entries of bit-length $O(d(B + \log m))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) By~\eqref{eq:precision-model}, $\|\widetilde{A} - A\|_{\op} \le \|\widetilde{A} - A\|_F \le \sqrt{m d}\,\delta \le m \delta$. Since $\delta \le m^{-30} \le \frac{1}{2} m^{-4}$ for $m \ge 4$, Weyl's inequality gives $\sigma_{\min}(\widetilde{A}) \ge \sigma_{\min}(A) - m \delta \ge \frac{1}{2} m^{-3}$. For $\widetilde{D}$, clamping $\bar{y}_i = \max(\widetilde{y}_i, 0)$ preserves $|\bar{y}_i - y_i| \le \delta$ because $y_i \ge 0$. Since $D_{ii} = \sqrt{y_i/d} \ge m^{-2}$ on $\mathcal{G}$,
+\[
+  \left|\sqrt{\frac{\bar{y}_i}{d}} - D_{ii}\right|
+  = \frac{|\bar{y}_i - y_i|}{d\bigl(\sqrt{\bar{y}_i/d} + D_{ii}\bigr)}
+  \le \frac{\delta}{d D_{ii}} \le \frac{m^2}{d} \delta.
+\]
+Adding the bisection error $\delta$ gives $|\widetilde{D}_{ii} - D_{ii}| \le (\frac{m^2}{d} + 1)\delta \le 2 m^2 \delta$.
+
+(b) Write $P_U := I - P$ and $P_{\widetilde{U}} := I - \widetilde{P}$ for the orthogonal projectors onto $U := \col(A)$ and $\widetilde{U} := \col(\widetilde{A})$. Using the exact identity $P_{\widetilde{U}} - P_U = P_{\widetilde{U}} P - \widetilde{P} P_U$, we bound both terms. For any unit vector $v \in \mathbb{R}^m$, $P_U v = A w$ for some $w \in \mathbb{R}^d$ with $\|w\|_2 \le \sigma_{\min}(A)^{-1} \le m^3$; since $\widetilde{P}\widetilde{A} = 0$,
+\[
+  \|\widetilde{P} P_U v\|_2 = \|\widetilde{P}(A - \widetilde{A}) w\|_2 \le \|\widetilde{A} - A\|_{\op} \|w\|_2 \le m^4 \delta.
+\]
+Symmetrically, $\|P_{\widetilde{U}} P\|_{\op} = \|P P_{\widetilde{U}}\|_{\op}$, and writing $P_{\widetilde{U}} v = \widetilde{A} \widetilde{w}$ with $\|\widetilde{w}\|_2 \le \sigma_{\min}(\widetilde{A})^{-1} \le 2 m^3$ gives $\|P P_{\widetilde{U}} v\|_2 = \|P(\widetilde{A} - A)\widetilde{w}\|_2 \le 2 m^4 \delta$. By the triangle inequality, $\|\widetilde{P} - P\|_{\op} = \|P_{\widetilde{U}} - P_U\|_{\op} \le 3 m^4 \delta$. Using $\|D\|_{\op} \le m$ on $\mathcal{G}$ and $\delta \le N^{-1} m^{-30}$,
+\[
+  \|\widetilde{P}\widetilde{D} - P D\|_{\op}
+  \le \|\widetilde{P}(\widetilde{D} - D)\|_{\op} + \|(\widetilde{P} - P) D\|_{\op}
+  \le 2 m^2 \delta + 3 m^5 \delta \le 4 m^5 \delta \le \frac{1}{N}.
+\]
+
+(c) Assume without loss of generality that $\sigma = +1$ (otherwise replace $x$ by $-x$). Set $\widetilde{z}_i := s_i \widetilde{D}_{ii}$, so $\|\widetilde{z} - z\|_2 \le \sqrt{m}\|\widetilde{D} - D\|_{\op} \le 2 m^{5/2} \delta$. Writing $\widetilde{A}^\dagger := (\widetilde{A}^\top \widetilde{A})^{-1} \widetilde{A}^\top$ (so $\|\widetilde{A}^\dagger\|_{\op} = \sigma_{\min}(\widetilde{A})^{-1} \le 2 m^3$) and $\widetilde{A} x = \sqrt{d}\, z + (\widetilde{A} - A) x$, we obtain
+\[
+  \hat{x} - x
+  = \widetilde{A}^\dagger \bigl(\widetilde{\sigma}_d \widetilde{z} - \widetilde{A} x\bigr)
+  = \widetilde{A}^\dagger \bigl((\widetilde{\sigma}_d - \sqrt{d})\widetilde{z} + \sqrt{d}(\widetilde{z} - z) - (\widetilde{A} - A) x\bigr).
+\]
+On $\mathcal{G}$, $\|x\|_2 \le 2\sqrt{d}$ and $\|\widetilde{z}\|_2 \le \|z\|_2 + 2 m^{5/2} \delta \le m^{3/2} + 1 \le 2 m^{3/2}$, so
+\[
+  \|\hat{x} - x\|_2
+  \le 2 m^3 \bigl(\delta \cdot 2 m^{3/2} + \sqrt{d}\cdot 2 m^{5/2}\delta + m\delta \cdot 2\sqrt{d}\bigr)
+  \le 10 m^6 \delta.
+\]
+
+(d) Because the overflow guard enforces $\max_{i,j}|\widetilde{A}_{ij}| \le m^2$ and $\max_i |\widetilde{y}_i| \le m^5$, every entry of $M_A := 2^B \widetilde{A} \in \mathbb{Z}^{m \times d}$ has bit-length $O(B + \log m)$. Computing the integer binary-search approximations $\widetilde{D}_{ii} \in 2^{-B}\mathbb{Z}_{\ge 0}$ and $\widetilde{\sigma}_d \in 2^{-B}\mathbb{Z}_{\ge 0}$ takes $O(B + \log m)$ squarings of $O(B + \log m)$-bit integers. By Hadamard's inequality, $Q_1 := \det(M_A^\top M_A) \in \mathbb{Z}_{>0}$ and all cofactors of $M_A^\top M_A$ have bit-length $O(d(B + \log m))$, and Bareiss fraction-free Gaussian elimination computes $(M_A^\top M_A)^{-1}$ and $\widetilde{P} = I_m - M_A (M_A^\top M_A)^{-1} M_A^\top \in Q_1^{-1}\mathbb{Z}^{m \times m}$ in $O(d^3)$ arithmetic operations on integers of bit-length $O(d(B + \log m))$. Since $N \in 2^{\mathbb{Z}_{\ge 0}}$ and $2^B \widetilde{D}_{ii} \in \mathbb{Z}_{\ge 0}$, multiplying the rational basis $(I_m, N \widetilde{P}\widetilde{D})^\top$ by $Q_0 = Q_1 \cdot 2^B$ preserves all Euclidean length ratios (hence all $F$-approximate shortest vectors) and produces an exact integer matrix in $\mathbb{Z}^{2m \times m}$ whose entries have bit-length $O(d(B + \log m) + \log_2 N) = O(d(B + \log m))$. Rational least squares and the exact rational norm check $\|\hat{x}\|_2^2 > 9d$ use the same inverse $(M_A^\top M_A)^{-1}$ in $\mathrm{poly}(m, B)$ bit time.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs and numerical verifications were cross-checked by independent AI referee agents; formal machine-checked verification in Lean~4 is pending, and no separate human review was performed.
+The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
