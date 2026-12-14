@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Larger-party symmetric q-stability and majority comparison | `attempts/symmetric-q-stability-non-dictator/` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for quantum-sdpi-product-boundaries | `paper/quantum-sdpi-product-boundaries/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumSdpiProductBoundaries*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for standard-simplex-decoupled-secant | `paper/standard-simplex-decoupled-secant/REVIEW.md`, `lean/InfoTheory/PaperProofs/StandardSimplexDecoupledSecant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for collision-channel-genie-upper-bound | `paper/collision-channel-genie-upper-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/CollisionChannelGenieUpperBound*` | 2026-12-14 |
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `symmetric-q-stability-non-dictator` (`21cac18e`). [Unverified partial result](attempts/symmetric-q-stability-non-dictator/2026-12-14-codex-scheduled.md) proves that wide majorities match the unrestricted optimum through order $1/q$ at fixed $q\rho\ge5$. Protocols within $O(q^{-2})$ on the normalized scale require order $q^2$ nonzero first-level coefficients. Exact scalar comparisons, catalog, statement lock and site build passed. Exact finite-$q$ optimality remains open.
 
 - 2026-12-14 codex-lean-gate released `one-bit-mimo-constellations`. Kernel-checked the identical-row high-SNR capacity limit over all Borel inputs and the exact moment law with five-symbol and three-orbit compression. Capacity optimality for the four-row design remains open in Lean.
 
