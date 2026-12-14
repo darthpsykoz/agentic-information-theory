@@ -3,6 +3,7 @@ import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Comparison
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Degradation
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.InfiniteState
 import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.Optimizer
+import InfoTheory.PaperProofs.DirtyPaperWiretapCapacitySupport.ZeroCapacity
 
 /-! Scalar optimization and finite-block degradation for the Gaussian dirty-paper wiretap channel. -/
 
@@ -178,7 +179,16 @@ run_cmd do
       ``scalarValue_tendsto_infiniteState, ``scalarValue_tendsto_noiseless, ``gaussianRate_mono,
       ``wiretapRate_log, ``wiretapRate_mono, ``continuousOn_gaussianRate, ``mmse_comparison, ``interior_endpoint_comparison,
       ``benchmarkRatio_deriv, ``benchmark_unique_root, ``benchmark_ratio_unique_max,
-      ``benchmark_bits_bracket, ``benchmark_phi_substitution, ``benchmark_scalar_max] do
+      ``benchmark_bits_bracket, ``benchmark_phi_substitution, ``benchmark_scalar_max,
+      ``blockEquivocation_nonneg_of_uniform, ``blockEquivocation_le_fano,
+      ``blockInformationBits_ge_fano_of_uniform, ``blockError_le_one,
+      ``blockEquivocation_eq_informationGap, ``normalized_blockInformationBits_gap_le,
+      ``normalized_blockEquivocation_le, ``rate_le_blockLeakage_add_fano,
+      ``GaussianWiretapBlockCode.informationGap_nonpos, ``GaussianWiretapBlockCode.messageCount_ge_iff,
+      ``GaussianWiretapBlockCode.equivocation_le, ``GaussianWiretapBlockCode.weakRate_le,
+      ``weakRate_le_of_informationGap, ``equivocationRate_le_of_informationGap,
+      ``weakRate_nonpos_of_zeroCapacity, ``equivocationRate_nonpos_of_zeroCapacity,
+      ``GaussianWiretapBlockCode.zeroRateCode_exact, ``zero_secrecy_capacities] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
