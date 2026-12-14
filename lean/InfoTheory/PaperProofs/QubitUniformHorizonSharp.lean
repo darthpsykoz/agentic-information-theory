@@ -1,4 +1,5 @@
 import InfoTheory.Problems.QuantumCapacitySingleLetter
+import InfoTheory.PaperProofs.QubitUniformHorizonSharpSupport.RepetitionBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -8,8 +9,9 @@ This module re-runs the arithmetic of `InfoTheory.PaperProofs.QubitUniformHorizo
 re-tuned family `Z_{1/2-δ} ∘ X_{δ²/8}` (bit-flip rate `q = δ²/8` instead of `δ²/20`), with the
 good-vertex threshold `u = 2^{-24}` and the operating point `4kδ² = 2^{-33}`.
 
-The two channel estimates enter as the hypothesis `FamilyBounds`; they are **not** proved here.
-* The capacity lower bound `(7/250) δ² ≤ Q` for `δ ≤ 2^{-10}` comes from the length
+`FamilyBounds` packages the two channel estimates for the arithmetic argument.
+`familyBounds_of_tunedShortBlockBounds` obtains this package from the short-block converse.
+* The verified capacity lower bound `(7/250) δ² ≤ Q` for `δ ≤ 2^{-10}` comes from the length
   `⌈2/δ²⌉` repetition code: `1 - h(e^{-4}) - h((2+δ²)/8) ≥ 2·(7/250)·(1+δ²/2)`.
 * The short-block converse is the log-determinant bound of the 2026-12-11 attempt with
   `γ = 8`, `u = 2^{-24}`: in nats,
@@ -30,12 +32,25 @@ noncomputable def z₀ : ℝ := (2 ^ 33 : ℝ)⁻¹
 noncomputable def converseBound (z : ℝ) : ℝ :=
   10 ^ 6 * z ^ 2 + z * (2 + 2 ^ 24) * (z / 32) * (1 + Real.log (1 + 32 / z))
 
-/-- The two estimates needed for the horizon argument (assumed, not proved here). -/
+/-- The two estimates needed for the horizon argument. -/
 def FamilyBounds : Prop :=
   ∀ δ : ℝ, 0 < δ → δ ≤ (2 ^ 10 : ℝ)⁻¹ →
     ∃ N : QuantumChannel 2 2, (7 / 250 : ℝ) * δ ^ 2 ≤ quantumCapacity N ∧
       ∀ k : ℕ, 0 < k → 4 * (k : ℝ) * δ ^ 2 ≤ z₀ →
         Real.log 2 * (k : ℝ) * coherentInfoRegN N k ≤ converseBound (4 * (k : ℝ) * δ ^ 2)
+
+/-- The remaining short-block premise for the tuned biased Pauli family. -/
+def TunedShortBlockBounds : Prop :=
+  ∀ (δ : ℝ) (hδ : 0 < δ) (hδ' : δ ≤ (2 ^ 10 : ℝ)⁻¹) (k : ℕ),
+    0 < k → 4 * (k : ℝ) * δ ^ 2 ≤ z₀ →
+      Real.log 2 * (k : ℝ) * coherentInfoRegN (tunedPauli δ hδ hδ') k ≤
+        converseBound (4 * (k : ℝ) * δ ^ 2)
+
+/-- The repetition witness supplies the capacity lower estimate in `FamilyBounds`. -/
+theorem familyBounds_of_tunedShortBlockBounds (h : TunedShortBlockBounds) : FamilyBounds := by
+  intro δ hδ hδ'
+  have hrate := tuned_repetition_rate hδ hδ'
+  exact ⟨tunedPauli δ hδ hδ', hrate.1.trans hrate.2, h δ hδ hδ'⟩
 
 private theorem log_one_add_le : Real.log (1 + 32 / z₀) ≤ 39 * Real.log 2 := by
   have hz : 32 / z₀ = 2 ^ 38 := by
@@ -142,7 +157,16 @@ theorem not_statement (h : FamilyBounds) :
 end InfoTheory.PaperProofs.QubitUniformHorizonSharp
 
 run_cmd do
-  for result in #[``InfoTheory.PaperProofs.QubitUniformHorizonSharp.converseBound_at_z₀,
+  for result in #[``InfoTheory.PaperProofs.QubitUniformHorizonSharp.constantXWord_apply,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.xRepetitionState_mat,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.biasedPauli_apply,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.coherentInfo_xRepetition,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.repetition_coherentInfo_lower,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.repetition_rate_lower,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.tuned_repetition_rate,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.baseline_repetition_rate,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.familyBounds_of_tunedShortBlockBounds,
+      ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.converseBound_at_z₀,
       ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.exists_gap,
       ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.horizon_gt_inverse_error,
       ``InfoTheory.PaperProofs.QubitUniformHorizonSharp.not_statement] do
