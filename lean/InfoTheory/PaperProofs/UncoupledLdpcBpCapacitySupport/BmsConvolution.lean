@@ -74,14 +74,16 @@ private theorem prod_density {μ : Measure Y} {ν : Measure Z}
       (μ.prod ν).withDensity (fun z => f z.1 * g z.2) :=
   prod_withDensity hf hg
 
-private theorem variable_plus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
+/-- The same-sign plus law has the product likelihood on the two fair-input laws. -/
+theorem variable_plus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
     (a.variableNode b).plus = (a.outputLaw.prod b.outputLaw).withDensity (fun z =>
       a.plusDensity z.1 * b.plusDensity z.2) := by
   change a.plus.prod b.plus = _
   rw [← a.withDensity_plusDensity, ← b.withDensity_plusDensity]
   exact prod_density a.measurable_plusDensity b.measurable_plusDensity
 
-private theorem variable_minus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
+/-- The same-sign minus law has the product likelihood on the two fair-input laws. -/
+theorem variable_minus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
     (a.variableNode b).minus = (a.outputLaw.prod b.outputLaw).withDensity (fun z =>
       a.minusDensity z.1 * b.minusDensity z.2) := by
   change a.minus.prod b.minus = _
@@ -122,7 +124,8 @@ private theorem half_add_withDensity {X : Type*} [MeasurableSpace X] (μ : Measu
   change _ = μ.withDensity ((2 : ℝ≥0∞)⁻¹ • (f + g))
   rw [withDensity_smul _ (by fun_prop), withDensity_add_left hf]
 
-private theorem check_plus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
+/-- The same-parity law has the average of the two same-sign product likelihoods. -/
+theorem check_plus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
     (a.check b).plus = (a.outputLaw.prod b.outputLaw).withDensity (fun z =>
       (2 : ℝ≥0∞)⁻¹ * (a.plusDensity z.1 * b.plusDensity z.2 + a.minusDensity z.1 * b.minusDensity z.2)) := by
   change (2 : ℝ≥0∞)⁻¹ • (a.plus.prod b.plus + a.minus.prod b.minus) = _
@@ -131,7 +134,8 @@ private theorem check_plus_withDensity (a : BinaryObservation Y) (b : BinaryObse
     prod_density a.measurable_minusDensity b.measurable_minusDensity]
   exact half_add_withDensity _ (by fun_prop) (by fun_prop)
 
-private theorem check_minus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
+/-- The opposite-parity law has the average of the two opposite-sign product likelihoods. -/
+theorem check_minus_withDensity (a : BinaryObservation Y) (b : BinaryObservation Z) :
     (a.check b).minus = (a.outputLaw.prod b.outputLaw).withDensity (fun z =>
       (2 : ℝ≥0∞)⁻¹ * (a.plusDensity z.1 * b.minusDensity z.2 + a.minusDensity z.1 * b.plusDensity z.2)) := by
   change (2 : ℝ≥0∞)⁻¹ • (a.plus.prod b.minus + a.minus.prod b.plus) = _
