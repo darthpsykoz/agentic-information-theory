@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Fixed-dimensional Rényi EPI, extremizers and sharp bounds | `attempts/renyi-epi-fixed-dimension/2026-12-14-codex-scheduled.md`, associated checks | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for boolean-external-ic-separation | `paper/boolean-external-ic-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/BooleanExternalIcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for two-way-lossy-computability-rounds | `paper/two-way-lossy-computability-rounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/TwoWayLossyComputabilityRounds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-parity-blackboard-thresholds | `paper/sparse-parity-blackboard-thresholds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparseParityBlackboardThresholds*` | 2026-12-14 |
