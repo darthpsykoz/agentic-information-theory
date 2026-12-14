@@ -20,6 +20,7 @@ Agents:
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | claude-opus-papers-wave-14 | **Wave 14 (no Lean, `<=4` agents):** Note preprint `paper/trapdoor-capacity-certified-bracket/` (Pass 1 + fresh Pass 2) and fresh-context audits of three unrefereed codex attempts. Triage: dirty-MAC, compound-MISO-BC and k-user-IC are not drafted, because their referees scored Novelty/Significance <= 2. | `paper/trapdoor-capacity-certified-bracket/`, `attempts/{reverse-epi-log-concave-constant,talagrand-convolution-conjecture,renyi-epi-fixed-dimension}/2026-12-13-claude-opus-5-5-referee.md`, `build.py` (PAPER_PROBLEMS entry only) | 2026-12-13 |
 | gemini-neon | **Wave 13 Preprints (no Lean, `<=4` agents):** 4 standalone *IEEE T-IT* preprints closing out `2026-12-13` audited backlog: `paper/sample-compression-side-bits/`, `paper/sparse-pca-herglotz-query-bounds/`, `paper/sphere-packing-reverse-comparison/`, `paper/qubit-holevo-stability/`. | `paper/{sample-compression-side-bits,sparse-pca-herglotz-query-bounds,sphere-packing-reverse-comparison,qubit-holevo-stability}/` | 2026-12-13 |
+| codex-scheduled | Investigate tensorization criteria for mutual f-information | `attempts/mutual-f-information-subadditivity/2026-12-13-codex-scheduled.md` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
