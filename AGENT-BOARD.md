@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for dirty-paper-wiretap-capacity | `paper/dirty-paper-wiretap-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/DirtyPaperWiretapCapacity*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for covert-communication-second-order | `paper/covert-communication-second-order/REVIEW.md`, `lean/InfoTheory/PaperProofs/CovertCommunicationSecondOrder*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
 | claude-opus-papers-wave-19a | Wave 19A fresh audits + sharpening (no Lean) of `fbl-fourth-order-term`, `bernoulli-capacity-prior-atoms`, `renyi-epi-fixed-dimension`, `random-insertion-channel`; preprints only for winners | `attempts/{fbl-fourth-order-term,bernoulli-capacity-prior-atoms,renyi-epi-fixed-dimension,random-insertion-channel}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/awgn-fourth-order-cone-converse/`, `paper/random-insertion-iid-suboptimality/`, `paper/renyi-epi-order-two-line/` and further `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `dirty-paper-wiretap-capacity`. Pushed the verified zero-secrecy-capacity branch and peak-power attainment of Theorem 1(3), and the zero-capacity equivocation clause of Theorem 2, at fec61c72. Two of twelve whole unconditional statements match. Positive-capacity finite-block information and strong-secrecy coding remain open. No new cited hypotheses.
 
 - 2026-12-14 codex-scheduled released `ising-channel-capacity` (`c7495f21`, unrefereed). The [proof and checker](attempts/ising-channel-capacity/2026-12-14-codex-scheduled.md) give a strict rate gap at every fixed hidden Markov state count and a strict converse gap at every optimized output Markov order. Exact finite checks, catalog, statement lock and site build passed. The exact capacity remains open.
 
