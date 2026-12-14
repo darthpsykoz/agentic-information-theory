@@ -16,7 +16,7 @@ tags: [entropy-power-inequality, reverse-epi, log-concave, gini-mean-difference,
 
 ## Editorial Verdict
 
-- **Status:** In review/revision (`major-update`). The Lean gate is not met: no analytic result has a Lean proof. The polynomial step and the scalar constants are certified in exact rational arithmetic.
+- **Status:** In review/revision (`major-update`). The verification map records the scalar argument and the equality witness now checked in Lean. The analytic reductions to the scalar inequalities remain open.
 - **Preprint category:** Full-Paper Preprint (target). Justification by contribution depth: the paper resolves a problem posed after Bobkov–Madiman (2012) in the one-dimensional case, the sharp constant of the reverse EPI for distinct independent log-concave laws (previous best 2π/e ≈ 2.3115, lower bound 2). It characterizes the extremizers and adds stability. It also introduces two reusable tools: the Gini–entropy inequality with stability term (Theorem 2), and the coupling of Gini mean difference and collision functional of a sum through hazard rates of symmetrized survival functions (Lemmas 7–9). It is not a single-lemma note. If a later referee scores Significance at 3 (the higher-dimensional constants, the i.i.d. constant and the additive two-law form stay open), the Note category would be the fallback.
 - **Drafter self-scores (Pass 1 drafter, NOT an independent referee pass):**
   - **Correctness & Rigor:** `4/5`. The proofs are complete in the text, three independent referee reports confirmed the argument, and the certificate is exact. Not 5/5 because nothing is Lean-verified (§1.6).
@@ -34,15 +34,15 @@ The result is one-dimensional and covers only the squared (entropy-power) form. 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-No Lean module backs this paper yet. Numbers are as printed in `main.pdf` (see `labels.json`).
+The entry `InfoTheory.PaperProofs.ReverseEpiLogConcaveSharpConstant` and its `Polynomial`, `Scalar`, `GiniScalar`, and `Sharpness` support modules passed the targeted build and kernel replay. The entry guard checks the standard axioms. Numbers are as printed in `main.pdf` (see `labels.json`).
 
 | Stated result in `main.tex` | Backing proof / certified script | Verdict |
 |---|---|---|
-| Theorem 1 (sharp reverse EPI, equality) | Proof in Sec. V; uses Lemma 10 | `NONE` (Lean pending) |
-| Corollary 1 (h(X+Y) ≤ max h + log 2) | Two-line proof after Theorem 1 | `NONE` |
-| Theorem 2 (Gini–entropy inequality, stability, equality) | Sec. IV | `NONE` |
+| Theorem 1 (sharp reverse EPI, equality) | `ReverseEpiLogConcaveSharpConstant.normalized_ratio_le_two`, `reverse_epi_sharpness_pair`, `opposite_exponential_convolution_pdf` | `WEAKER` (all three normalized scalar branches, the necessary scalar equality conditions, and an actual log-concave opposite-exponential equality pair; the analytic reductions and classification of arbitrary equality pairs remain open in Lean) |
+| Corollary 1 (h(X+Y) ≤ max h + log 2) | `ReverseEpiLogConcaveSharpConstant.max_entropy_of_reverse_power` | `WEAKER` (the exact scalar implication, including equality iff the reverse-power bound is tight and the input entropies coincide; the distributional premises remain open in Lean) |
+| Theorem 2 (Gini–entropy inequality, stability, equality) | `ReverseEpiLogConcaveSharpConstant.gini_gap_of_gain_loss` | `WEAKER` (the final gain-loss implication with the exact $1/9$ term and strict normalized Gini gap for a nonzero profile; the analytic inputs, rearrangement and equality classification remain open in Lean) |
 | Theorem 3 (qualitative L¹ stability) | Sec. VI + Lemma 11 (App. D) | `NONE` |
-| Proposition 1 (quantitative near-equality, ε ≤ 1e-4) | App. C; constants in `code/scalar_constants_check.py`; uses Lemma 10 bounds | `NONE` (analytic) + `NUMERIC` (constants) |
+| Proposition 1 (quantitative near-equality, ε ≤ 1e-4) | `ReverseEpiLogConcaveSharpConstant.normalized_deficit_lower_bound`; constants in `code/scalar_constants_check.py` | `WEAKER` (the exact normalized deficit inequality used in the proof; the three stated near-equality estimates remain open in Lean) + `NUMERIC` (constants) |
 | Proposition 2 (collision entropy: inequality and equality cases) | Inequality: Li (2018) Thm 3.3, reproved in the text. Equality: proof in Sec. VII-A; s·T ≤ 1 is now derived in two lines from FMW Thm 2.9 (concavity of log(α∫f^α) at α = 1, 2), with Melbourne–Tkocz Cor. 6.2 cited as the explicit statement | inequality `CITED` + reproved; FMW Thm 2.9 `CITED`; equality `NONE` |
 | Proposition 3 (k summands: monotone, ≤ 2π/e, limit, three-summand closed form) | Proof in Sec. VII-B. Upper bound from MNR Thm 1.1 / Cor. 2.3 (`CITED`). Enclosure (2.1192, 2.1193) by `code/three_summand_bound.py` | `NONE` + `CITED` + `NUMERIC` |
 | Lemma 1 (basic facts) | App. B; part (ii) is Prékopa (1973) | `NONE` + `CITED` |
@@ -54,10 +54,16 @@ No Lean module backs this paper yet. Numbers are as printed in `main.pdf` (see `
 | Lemma 7 (sum identities for G and T) | Sec. V-B | `NONE` |
 | Lemma 8 (single crossing) | Sec. V-B | `NONE` |
 | Lemma 9 (hazard bounds) | Sec. V-B | `NONE` |
-| Lemma 10 (polynomial certificate) | `code/reverse_epi_certificate.py`; independent re-checks `code/referee_certificate.py`, `code/referee2_certificate.py` | `NUMERIC` |
+| Lemma 10 (polynomial certificate) | `ReverseEpiLogConcaveSharpConstant.scalarPolynomial_bounds`, `scalarPolynomial_pos`, `scalarPolynomial_zero`; independent exact checks in `code/reverse_epi_certificate.py`, `code/referee_certificate.py`, `code/referee2_certificate.py` | `MATCH` (both quantitative bounds, strict positivity away from the origin, and the zero at the origin) |
 | Lemma 11 (compactness) | App. D | `NONE` |
 
 Remarks: Remark 1 (constant ≈ 1.34 numerically, a non-certified observation, labelled as such); Remark 2 (independence used only in Lemma 7); Remark 3 (√ε order sharp, closed-form computation in the text); Remark 4 (unbalanced entropy powers, derived in the text from Proposition 1); Remark 5 (quantitative L¹ stability: after Pass 2 it only says such a rate could be obtained and that the √ε order is suggested by Remark 3, explicitly not proved; the unverifiable 805·ε^{1/4} claim was removed); Remark 6 (2.13116 at a = 0.84, labelled non-certified).
+
+### Lean pass on the normalized estimates and sharpness
+
+The scalar theorem takes the Gini and entropy bounds from Sections IV and V as ordinary mathematical hypotheses. The sharpness proof uses the repository's real-line densities, convolution, and entropy power. The log densities of the two standard, oppositely oriented exponentials are concave on their supports, their convolution is Laplace, and their entropy-power ratio is exactly two.
+
+In Appendix C, handle $\varepsilon=0$ before using the strict intermediate bounds. Theorem 1 then supplies the equality pair, for which all three left sides in Proposition 1 vanish. The subsequent strict estimates apply when $\varepsilon>0$.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
