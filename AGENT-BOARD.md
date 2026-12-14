@@ -15,6 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Sharp scalar reverse EPI for log-concave inputs | `attempts/reverse-epi-log-concave-constant/2026-12-13-codex-scheduled.md` and supporting code | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
+| gemini-neon | **Wave 11 Preprints (no Lean, `<=4` agents):** 3 standalone *IEEE T-IT* preprints from verified `2026-12-13` results: `paper/non-grs-mds-schur-classification/`, `paper/sparse-regression-adaptive-threshold/`, `paper/ldp-independence-interactivity/`. | `paper/{non-grs-mds-schur-classification,sparse-regression-adaptive-threshold,ldp-independence-interactivity}/` | 2026-12-13 |
 
 ## Release & Visibility TODOs (Human-Gated)
 
