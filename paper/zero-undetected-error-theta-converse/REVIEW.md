@@ -7,7 +7,7 @@ category: zero-error
 review_rounds: 2
 last_reviewed: 2026-12-12
 verdict_summary: "Pass-2 fresh-context adversarial review complete (remains major-update solely per §1.6 Lean Gate while Theorems 1--5, Proposition 1, Theorem 7, and Appendix A await Lean 4 kernel verification): all mathematical, numerical, primary-source, and formatting issues caught in Pass 2 have been resolved (replacing an unproved cyclic-typewriter bound with a self-contained rank proof, correcting Table I's C(W_{1/200}(H)) entry, tightening the Sion minimax/DPI proof of U(W) <= R_AK-GiF, fixing the epsilon in {0,1} boundary of Theorem 5, trimming the abstract to <= 250 words), and Theorem 6 has been independently verified 1-to-1 against kernel-checked InfoTheory.PaperProofs.PentagonFourierRigidity."
-next_steps: "Complete and kernel-replay Lean 4 formalizations for Theorems 1--5, Proposition 1, Theorem 7, and Appendix A (lake build + leanchecker + standard-axiom guard), align every numbered result 1-to-1 with Lean declarations, and run coordinator verification for promotion to t-it-ready."
+next_steps: "Close the NONE and WEAKER rows in the verification map, align the manuscript verification remark, and run independent coordinator verification before promotion."
 tags: [zero-undetected-error, lovasz-theta, semidefinite-programming, strong-converse, hoffman-bound, fourier-rigidity, cayley-graphs, haemers-bound]
 human_contributors: []
 ---
@@ -38,22 +38,33 @@ A demanding *IEEE T-IT* Associate Editor could raise four substantive objections
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The declarations listed below use the namespace `InfoTheory.PaperProofs.ZeroUndetectedErrorThetaConverse` unless another module is named. The package build, kernel replay and standard-axiom guard passed on 2026-12-13. The pass below records coverage; the editorial verdict and Pass-2 record are historical.
+
 *(Independently audited in Pass 2 by unfolding `InfoTheory.Core.ZeroError` (`strongPower`, `cycleGraph`, `IsIndepSet`) and inspecting every definition, quantifier, domain, and `run_cmd` axiom guard in `lean/InfoTheory/PaperProofs/PentagonFourierRigidity.lean`.)*
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Bessel strong converse, primal--dual identity, computability) | Pending Lean formalization | `NONE` (pending Lean) |
-| Theorem 2 (Exact tensorization, monotonicity, dominance over $U(W)$ & $\overline{R}_{\mathrm{AK\text{-}GiF}}$, noise-free limit) | Pending Lean formalization | `NONE` (pending Lean) |
-| Theorem 3 (Closed-form $d$-regular bound & exactness on girth-$\ge 5$ Cayley graphs) | Pending Lean formalization | `NONE` (pending Lean) |
-| Theorem 4 (Matching Forney achievability on equitable independent sets & Hoffman-tight exact capacities) | Pending Lean formalization (`attempts/zero-undetected-error-capacity/code/equitable_exact_c0u.py` checks 9 instances) | `NONE` (pending Lean) |
-| Theorem 5 (Noisy pentagon linear-decay window) | Pending Lean formalization (`attempts/zero-undetected-error-capacity/code/equitable_exact_c0u.py` checks $S_2$ values; 60-digit outward rounding independently verified in Pass 2) | `NONE` (pending Lean) |
+| Theorem 1(a) (Bessel inequality and exponential strong converse) | `finiteBlock_bessel`, `witnessCost_nonneg`, `tiltedSuccess_le_one`, `success_below_threshold`, `thetaCirc_strongConverse`, `zeroUndetectedErrorCapacity_le_thetaCirc`. The two finite sums for uniform messages are stored before division by the positive message count. | `MATCH` |
+| Theorem 1(b) (Primal–dual identity and prior elimination) | `thetaCirc_variational`, `thetaCirc_eq_thetaCircDual`, `thetaCircDual_attained`. The prior formulation omits pairs with zero prior or transition and maximizes over weights positive on the active rows, as zero weight there gives minus infinity. | `MATCH` |
+| Theorem 1(c) (Uniform algorithmic computability) | `rational_thetaMatrix_dense` proves the rational positive-definite witness density used by the enumeration argument. | `NONE` (no certified algorithm and termination proof) |
+| Theorem 2(a) (Exact tensorization) | `thetaCirc_product`, `thetaCirc_power` | `MATCH` |
+| Theorem 2(b) (Support-coupling monotonicity) | `thetaCirc_mono_coupling` | `MATCH` |
+| Theorem 2(c) (Dominance over refinement and mismatch converses) | `thetaCirc_le_U`, `U_le_capacity` | `WEAKER` (the chain through the AK–GiF quantity remains open in Lean) |
+| Theorem 2(d) (Noise-free limit without a regularity assumption) | `canonicalGraphNoiseTheta_tendsto_right` | `MATCH` |
+| Theorem 3(a) (Two-branch regular-graph bound and strict decrease) | `zeroUndetectedErrorCapacity_le_thetaCirc`, `graphNoise_thetaCirc_le_linear`, `graphNoise_thetaCirc_le_uniform`, `graphNoise_thetaCirc_lt_log_theta` | `WEAKER` (strict decrease uses the explicit hypothesis `N / (d + 1) < lovaszTheta G`. Tangency and the graph-class implications remain pending.) |
+| Theorem 3(b) (Exactness for girth-at-least-five Cayley graphs and the explicit odd-cycle specialization) | `cayleyGraphNoise_thetaCirc`, `oddCycleGraphNoise_thetaCirc` | `MATCH` |
+| Theorem 4 (Forney evaluation, equitable capacity, and Hoffman-tight graph families) | The regular-graph converse in Theorem 3(a) supplies the upper bound. | `NONE` (Forney achievability, strictness, and the Hoffman-tight equality case remain pending) |
+| Theorem 5 (Noisy pentagon linear-decay window and numerical interval) | `pentagon_thetaCirc_linear`, `pentagon_capacity_le_linear`, `noisyPentagon_thetaCirc_lt` | `WEAKER` (the exact theta branch and capacity upper bounds hold. The two-letter Forney lower bound and derived width and slope claims remain pending.) |
 | Theorem 6(a) (Fourier & rigidity characterizations of max independent sets in $C_5^{\boxtimes n}$, even $n$, $N_A(y) \ge 2$ off $A$) | `InfoTheory.PaperProofs.PentagonFourierRigidity`: `isMaxIndep_iff_fourier`, `isMaxIndep_iff_identity`, `rigidity_identity`, `even_of_isMaxIndep`, `two_le_NA` (unfolded `G n = strongPower (cycleGraph 5) n`, `μ = Real.goldenRatio⁻¹`, `fhat_eq_exp`, standard-axiom guard verified) | `MATCH` |
 | Theorem 6(b) (Forney ceiling & weighted Lov\'asz closure at $\epsilon = 0$) | `InfoTheory.PaperProofs.PentagonFourierRigidity`: `forney_le_of_isMaxIndep`, `forney_zero_le`, `sumInv_le`, `forney_zero_lt` (note: Lean proves `forney_zero_lt` for all `A.Nonempty ∨ 0 < n`, strictly subsuming the stated `n ≥ 1`, nonempty `A` clause) | `MATCH` |
 | Theorem 6(c) (Fixed-blocklength slope-$1$ barrier $\frac{1}{n}F_n(A,\epsilon) \le \frac{1}{2}\log_2 5 - \epsilon + \frac{n-1}{2}\epsilon^2$) | `InfoTheory.PaperProofs.PentagonFourierRigidity`: `slope_barrier` (`∀ᶠ ε in nhdsWithin 0 (Set.Ioi 0), ∀ A, ...`, matching existence of $\epsilon_n > 0$) | `MATCH` |
 | Theorem 6(d) (Output uniformity & posterior $\varphi^{-d(a,y)}$ at $\epsilon^* = 1 - 1/\sqrt{5}$) | `InfoTheory.PaperProofs.PentagonFourierRigidity`: `output_uniform_εstar`, `posterior_εstar` | `MATCH` |
-| Proposition 1 (Pairing classification of slope-$1$ maximum independent sets in $C_5^{\boxtimes n}$) | Pending Lean formalization | `NONE` (pending Lean) |
-| Theorem 7 (Exact $U(W_{\epsilon,q})$, odd-cycle separation, $T_\varepsilon$ & $W_{1/200}(H)$, $W_{\mathrm{six}}$, $S_{\mathrm{counter}}$) | Pending Lean formalization (`attempts/zero-undetected-error-capacity/code/check_theta_circ_converse.py`; 60-digit numerical bounds independently verified in Pass 2) | `NONE` (pending Lean) |
-| Appendix A (Self-contained SDP proof of $\mathrm{TH}(\overline{G})^* = \mathrm{TH}(G)$) | Pending Lean formalization | `NONE` (pending Lean) |
+| Proposition 1 (Pairing classification of slope-one maximum independent sets) | Pending Lean formalization | `NONE` (derivative, local pairing and globalization remain pending) |
+| Theorem 7(a) (Exact refinement of noisy odd cycles and separation) | `cycleGraphNoise_U`, `oddCycleGraphNoise_thetaCirc_lt_U`, `noisyPentagon_thetaCirc_lt` | `WEAKER` (refinement equality and strict separation up to one half noise. The high-noise part, operational lower bound and full printed numerical comparison remain pending.) |
+| Theorem 7(b) (Two-way incomparability with Haemers rank bounds) | `cyclicTypewriter_thetaCirc`, `thetaCirc_power`, `noisySchlafli_theta_ge`, `cyclicTypewriter_rankFlag_lt`, `noisySchlafli_rankFlag_gap` | `WEAKER` (exact typewriter theta and ordinary capacity, and symbolic Schläfli theta lower bound. The existing rank-flag inequalities concern a different bound and do not certify the manuscript's scalar rank converse or its greater-than-0.30-bit gap.) |
+| Theorem 7(c) (Exact six-input capacity and refinement) | `sixInput_zeroUndetectedErrorCapacity`, `sixInput_thetaCirc`, `sixInput_U`, `sixInputZ_capacity` | `MATCH` (exact expression) |
+| Theorem 7(d) (Flag-relaxation strict containment) | `counterSupport_strict` | `MATCH` |
+| Appendix A (Theta-body antiblocker equality) | `thetaBody_antiblocker` | `MATCH` |
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
