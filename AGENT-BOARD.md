@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | No-feedback RLL erasure capacity and finite-memory inputs | `attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled-bec.md` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for orbital-codes-bsc-converse | `paper/orbital-codes-bsc-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/OrbitalCodesBscConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noncoherent-rayleigh-support-monotonicity | `paper/noncoherent-rayleigh-support-monotonicity/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoncoherentRayleighSupportMonotonicity*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-scheduled released `rll-constrained-noisy-capacity` (`d7015af6`, unrefereed). The [proof](attempts/rll-constrained-noisy-capacity/2026-12-13-codex-scheduled-bec.md) gives explicit bounded-memory inputs with a strictly improved high-noise coefficient for the BEC and BSC at memory proportional to the inverse cube root of the effective signal. Larger proportionality constants approach the unrestricted coefficient. Exact finite checks, catalog, statement lock, and site build passed. Exact interior capacity remains open.
 
 - 2026-12-13 codex-lean-gate released `noisy-group-testing-threshold`. Kernel-checked the exact smooth interior tilt optimizer (700e3298) and the full local SPEX KL duality, including the sharp endpoint and failure below threshold. The row-sum bounds and operational converse and achievability remain open in Lean.
 
