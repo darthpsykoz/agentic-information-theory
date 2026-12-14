@@ -9,6 +9,7 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Tactic.FieldSimp
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.AngularDecay
 import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.BernsteinWeights
+import InfoTheory.PaperProofs.EntropyEstimationMinimaxConstantSupport.MomentNorm
 
 /-! Scalar and kernel estimates for the sharp entropy estimation constant. -/
 
@@ -723,6 +724,118 @@ theorem witness_entropyTarget_spectral (σ : SignedMeasure ℝ≥0) :
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun t => (sub_mul _ _ _).symm
 
+/-- The actual span of Bessel kernels with frequencies strictly between zero and one. -/
+noncomputable def subunitBesselSpan : Submodule ℝ (ZeroAtInftyContinuousMap ℝ≥0 ℝ) :=
+  Submodule.span ℝ (Set.range fun t : Set.Ioo (0 : ℝ) 1 => besselKernel_c0 t.property.1)
+
+/-- The paper's finite-budget approximation constant. -/
+noncomputable def entropyApproximationConstant (a : ℝ) : ℝ :=
+  sInf (Set.range fun h : subunitBesselSpan => momentNorm a (entropyTarget_c0 - h.val))
+
+/-- The paper's infinite-budget approximation constant, using the supremum norm. -/
+noncomputable def entropyUniformApproximationConstant : ℝ :=
+  sInf (Set.range fun h : subunitBesselSpan => ‖(entropyTarget_c0 - h.val).toBCF‖)
+
+private theorem entropyApproximationValues_bdd {a : ℝ} (ha : 0 ≤ a) :
+    BddBelow (Set.range fun h : subunitBesselSpan => momentNorm a (entropyTarget_c0 - h.val)) :=
+  ⟨0, by rintro _ ⟨h,rfl⟩; exact momentNorm_nonneg ha _⟩
+
+theorem entropyApproximationConstant_nonneg {a : ℝ} (ha : 0 ≤ a) :
+    0 ≤ entropyApproximationConstant a := by
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨h,rfl⟩
+  exact momentNorm_nonneg ha _
+
+private theorem entropyApproximationConstant_le_error {a : ℝ} (ha : 0 ≤ a)
+    (h : subunitBesselSpan) : entropyApproximationConstant a ≤ momentNorm a (entropyTarget_c0 - h.val) :=
+  csInf_le (entropyApproximationValues_bdd ha) ⟨h,rfl⟩
+
+theorem entropyApproximationConstant_le_one {a : ℝ} (ha : 0 ≤ a) :
+    entropyApproximationConstant a ≤ 1 := by
+  have h := entropyApproximationConstant_le_error ha 0
+  have h' : entropyApproximationConstant a ≤ momentNorm a entropyTarget_c0 := by simpa using h
+  refine h'.trans ((momentNorm_le_uniform ha _).trans ?_)
+  apply (BoundedContinuousFunction.norm_le (by norm_num : (0 : ℝ) ≤ 1)).2
+  intro y
+  exact entropyTarget_abs_le_one y
+
+/-- The finite-budget constants are monotone on nonnegative budgets. -/
+theorem entropyApproximationConstant_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    entropyApproximationConstant a ≤ entropyApproximationConstant b := by
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨h,rfl⟩
+  exact (entropyApproximationConstant_le_error ha h).trans (momentNorm_mono ha hab _)
+
+/-- The exact two-budget inequality in Lemma 3 follows directly from the primal norm. -/
+theorem entropyApproximationConstant_budget_scale {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    (a/b) * entropyApproximationConstant b ≤ entropyApproximationConstant a := by
+  have hb : 0 < b := ha.trans_le hab
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨h,rfl⟩
+  exact (mul_le_mul_of_nonneg_left (entropyApproximationConstant_le_error hb.le h)
+    (div_nonneg ha.le hb.le)).trans (momentNorm_budget_scale ha hab _)
+
+/-- Every finite-budget constant is bounded by the exact uniform approximation constant. -/
+theorem entropyApproximationConstant_le_uniform {a : ℝ} (ha : 0 ≤ a) :
+    entropyApproximationConstant a ≤ entropyUniformApproximationConstant := by
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨h,rfl⟩
+  exact (entropyApproximationConstant_le_error ha h).trans (momentNorm_le_uniform ha _)
+
+private theorem entropyApproximationConstant_sub_bound {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    entropyApproximationConstant b - entropyApproximationConstant a ≤ (b-a)/b := by
+  have hb := ha.trans_le hab
+  calc
+    _ ≤ entropyApproximationConstant b - (a/b) * entropyApproximationConstant b :=
+      sub_le_sub_left (entropyApproximationConstant_budget_scale ha hab) _
+    _ = ((b-a)/b) * entropyApproximationConstant b := by field_simp
+    _ ≤ _ := mul_le_of_le_one_right (div_nonneg (sub_nonneg.mpr hab) hb.le)
+      (entropyApproximationConstant_le_one hb.le)
+
+/-- The continuity in the positive finite-budget range in Lemma 3. -/
+theorem entropyApproximationConstant_continuousOn :
+    ContinuousOn entropyApproximationConstant (Set.Ioi 0) := by
+  intro a ha
+  have ha' : 0 < a := ha
+  rw [Metric.continuousWithinAt_iff]
+  intro ε hε
+  let δ := ε*a
+  have hδ : 0 < δ := mul_pos hε ha'
+  refine ⟨δ,hδ,fun x hx hd => ?_⟩
+  have hx' : 0 < x := hx
+  rw [Real.dist_eq] at hd ⊢
+  have hL : |x-a|/a < ε := (div_lt_iff₀ ha').2 hd
+  by_cases hxa : x ≤ a
+  · rw [abs_of_nonpos (sub_nonpos.mpr (entropyApproximationConstant_mono hx'.le hxa)),
+      neg_sub]
+    have h := entropyApproximationConstant_sub_bound hx' hxa
+    rw [abs_of_nonpos (sub_nonpos.mpr hxa), neg_sub] at hL
+    exact h.trans_lt hL
+  · have hax : a ≤ x := le_of_lt (lt_of_not_ge hxa)
+    rw [abs_of_nonneg (sub_nonneg.mpr (entropyApproximationConstant_mono ha'.le hax))]
+    have h := entropyApproximationConstant_sub_bound ha' hax
+    rw [abs_of_nonneg (sub_nonneg.mpr hax)] at hL
+    exact (h.trans (div_le_div_of_nonneg_left (sub_nonneg.mpr hax) ha' hax)).trans_lt hL
+
+private theorem besselKernel_right_zero (t : ℝ) : besselKernel t 0 = 1 := by
+  simp [besselKernel, Real.pi_ne_zero]
+
+/-- The actual primal approximation constant tends to zero as its moment budget tends to zero. -/
+theorem entropyApproximationConstant_tendsto_zero :
+    Tendsto entropyApproximationConstant (𝓝[Set.Ici 0] 0) (𝓝 0) := by
+  let t : Set.Ioo (0 : ℝ) 1 := ⟨1/2, by norm_num⟩
+  let k := besselKernel_c0 t.property.1
+  have hk : k ∈ subunitBesselSpan := Submodule.subset_span ⟨t,rfl⟩
+  have hzero : (entropyTarget_c0 - k) 0 = 0 := by
+    change entropyTarget 0 - besselKernel (1/2) 0 = 0
+    rw [entropyTarget_zero, besselKernel_right_zero, sub_self]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (momentNorm_tendsto_zero_of_eval_zero _ hzero) ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with a ha
+    exact entropyApproximationConstant_nonneg ha
+  · filter_upwards [self_mem_nhdsWithin] with a ha
+    exact entropyApproximationConstant_le_error ha ⟨k,hk⟩
+
 run_cmd do
   for result in #[``tendsto_of_bernstein_sandwich, ``besselKernel_taylor,
       ``besselKernel_abs_le_one, ``entropyTarget_zero, ``entropyTarget_abs_le_one,
@@ -732,7 +845,15 @@ run_cmd do
       ``entropyKernelConstant, ``entropyKernelIntegrand_integrable, ``bessel_entropy_kernel_identity,
       ``bessel_entropy_kernel_split, ``bernstein_hat_weight, ``bernstein_weight_tail,
       ``witnessIntegral, ``witnessBesselTransform, ``bessel_gap_entropy_pairing,
-      ``witnessBesselTransform_continuous, ``witness_gap_iff, ``witness_entropyTarget_spectral] do
+      ``witnessBesselTransform_continuous, ``witness_gap_iff, ``witness_entropyTarget_spectral,
+      ``integral_abs_le_momentNorm, ``momentNorm_nonneg, ``momentNorm_le_uniform,
+      ``momentNorm_le_of_affine, ``momentNorm_mono, ``momentNorm_budget_scale,
+      ``momentNorm_tendsto_zero_of_eval_zero,
+      ``subunitBesselSpan, ``entropyApproximationConstant, ``entropyUniformApproximationConstant,
+      ``entropyApproximationConstant_nonneg, ``entropyApproximationConstant_le_one,
+      ``entropyApproximationConstant_mono, ``entropyApproximationConstant_budget_scale,
+      ``entropyApproximationConstant_le_uniform, ``entropyApproximationConstant_continuousOn,
+      ``entropyApproximationConstant_tendsto_zero] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

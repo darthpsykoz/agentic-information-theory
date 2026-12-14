@@ -42,7 +42,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Exact minimax asymptotic in bias-dominated regime) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (Exact minimax asymptotic in bias-dominated regime) | The finite-budget approximation constant has exact Lean definitions, monotonicity, continuity on $(0,\infty)$, and the limit at zero, using the printed Bessel span and moment budget. | `WEAKER` (the statistical minimax asymptotic, sub-threshold risk limit, strict positivity, and continuity at infinite budget remain open in Lean.) |
 | Corollary 1 (Exact $\liminf$, $\limsup$, and scaling regimes) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (Bernstein sandwich $d^2 E_d \le C(\infty) \le (d+1)^2 E_d + \frac{1}{2d(d+2)}$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.tendsto_of_bernstein_sandwich` | `WEAKER` (the exact scalar sandwich implies the stated limit. The finite-degree bounds via Fejér weighting and spectral duality remain pending.) |
 | Theorem 2, coefficients in the two Fejér-weighted estimates | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.bernstein_hat_weight`, `bernstein_weight_tail` | `MATCH` (the exact weighted hat integral $d^2/[k(k^2-1)]$ for $k\ge d+1$, and the exact tail sum $1/[2d(d+1)]$ for $d\ge1$) |
@@ -55,7 +55,7 @@ tags: [entropy-estimation, minimax-risk, sharp-constant, laguerre-polynomials, b
 | Lemma 2 (Smooth compactly supported spectral witnesses) | Pending Lean 4 formalization | `NONE` |
 | Lemma 3 (Bessel–entropy kernel identity and its split at one) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.entropyKernelIntegrand_integrable`, `bessel_entropy_kernel_identity`, `bessel_entropy_kernel_split` | `MATCH` (absolute convergence for all $y\ge0$, the exact $y\ln y+cy$ formula with the manuscript's defining integral for $c$, and the split into the low-frequency integral plus $B(y)-1$) |
 | Lemma 3 (Smooth-witness mass and first-moment cancellation and entropy pairing) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.bessel_gap_entropy_pairing` | `MATCH` (actual finite signed measures via their Jordan parts, with the stated spectral gap and finite second moment supplied by the smooth-witness hypotheses) |
-| Lemma 3 (Properties of $C(a)$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 3 (Properties of $C(a)$) | `InfoTheory.PaperProofs.EntropyEstimationMinimaxConstant.entropyApproximationConstant`, `entropyUniformApproximationConstant`, `entropyApproximationConstant_mono`, `entropyApproximationConstant_budget_scale`, `entropyApproximationConstant_continuousOn`, and `entropyApproximationConstant_tendsto_zero`. The exact moment-constrained norm ranges over real probability laws on the nonnegative half-line. Mixing with a mass at zero gives the printed scaling inequality, and comparison with the sub-unit Bessel mode $J(1/2,\cdot)$ gives the primal zero-budget limit. | `WEAKER` (strict positivity and equality with the uniform approximation value as the budget tends to infinity remain open.) |
 | Lemma 4 (Laguerre--Bessel unbiasedness & Szegő bound) | Pending Lean 4 formalization | `NONE` |
 | Lemma 5 (Variance of Laguerre-projected estimator) | Pending Lean 4 formalization | `NONE` |
 | Lemma 6 (Hankel inversion & Laguerre--Poisson discrepancy) | Pending Lean 4 formalization | `NONE` |
