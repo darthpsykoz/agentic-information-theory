@@ -32,14 +32,33 @@ tags: [trace-reconstruction, deletion-channel, coded-trace-reconstruction, chann
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+The entry module `InfoTheory.PaperProofs.CodedTraceCapacityDeficit` and its support modules passed the targeted builds and kernel replay. The entry axiom guard uses only the three standard Lean axioms. The partition uses finite fibers of a deterministic cell label and the existing Shannon capacity in bits.
+
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Theorem 1 (Partition capacity-deficit bound & Arimoto strong converse) | None yet (analytically audited; finite MAP-mass two-point core exists in `InfoTheory.PaperProofs.CodedTraceTwoPoint`) | `NONE` |
-| Lemma 1 (Sharp binary-channel TV and Hellinger capacity bounds) | None yet (analytically audited; numerically checked over $m=3,4$) | `NONE` |
-| Theorem 2 (Unified Bhattacharyya/Hellinger reduction & $\tilde{\Omega}(\log^{5/2})$ LB) | None yet (analytically audited; Chase 2021 Hellinger estimate cited) | `NONE` |
+| Theorem 1(a) (block-boundary genie and operational reduction) | Pending construction of the deletion block channel and its operational Fano transfer | `NONE` |
+| Theorem 1(b), partition inequality (eq. (partition-bound)) | `InfoTheory.PaperProofs.CodedTraceCapacityDeficit.capacity_partition` | `MATCH` |
+| Theorem 1(b), disjoint-pair and asymptotic deficit (eq. (pair-deficit)) | Pending the disjoint-pair specialization and the operational comparison in Part (a) | `NONE` |
+| Theorem 1(c) (Arimoto strong converse) | `InfoTheory.PaperProofs.CodedTraceCapacityDeficit.randomizedSuccessMass_le_mapMass` proves the randomized decoder inequality. `mapMass_le_twoPointTV` and `randomizedProductSuccessMass_le_twoPointTV` use the finite MAP core to obtain a two-point TV estimate for independent blocks. The Arimoto exponent, suffix splitting, and positivity proof remain pending. | `WEAKER` |
+| Lemma 1, total-variation upper bound | `InfoTheory.PaperProofs.CodedTraceCapacityDeficit.binaryCapacity_le_tv` | `MATCH` |
+| Lemma 1, Hellinger bound and sharpness clauses | The Hellinger upper bound and its sharpness remain pending, and the limit statement needs the support qualification below. | `NONE` |
+| Theorem 2 (Unified Bhattacharyya/Hellinger reduction & $\tilde{\Omega}(\log^{5/2})$ LB) | `InfoTheory.PaperProofs.CodedTraceCapacityDeficit.binaryCapacity_deficit_ge_affinity_sq` proves the binary deficit using `tvDistance_le_sqrt_one_sub_affinity_sq` and `traceAffinity_power_rows` verifies affinity tensorization. The deletion-channel capacity and worst-case transfers remain pending. | `WEAKER` |
 | Corollary 1 (Conditional super-polylogarithmic transfer & capacity-deficit decay) | None yet (analytically audited; conditional on worst-case hypothesis) | `NONE` |
-| Theorem 3(a)–(b) (Exact $m=2$ formula, strict gap below $1-q^T$, $1/4$ asymptotics) | None yet (analytically audited; cross-checked vs. brute force $< 10^{-12}$) | `NONE` |
+| Theorem 3(b), $\Delta_T(q)>0$ for $T\ge2$ and $0<q<1$ | `InfoTheory.PaperProofs.CodedTraceCapacityDeficit.mixedTraceMass_pos` | `MATCH` |
+| Theorem 3(a) and remaining (b) (Exact $m = 2$ capacity, strict gap below $1-q^T$, $1/4$ asymptotics) | Pending the two-bit trace-law calculation, capacity maximization, and limit | `NONE` |
 | Theorem 3(c) (Certified $T=2,3,4$ dual bounds & strong-converse exponents at $q=1/2$) | 40-digit exact-numerator `Decimal` certification script in `attempts/coded-trace-reconstruction/2026-12-12-gemini.md` & audit | `NUMERIC` |
+
+### Lemma 1 sharpness and derivative
+
+The appendix derivative of $\sqrt z-z^{-1/2}-\ln z$ is
+$(\sqrt z + 1/\sqrt z - 2)/(2z)\ge0$. The corrected derivative gives the
+same monotonicity used for the Hellinger upper bound. The sharpness sentence
+should specify a full-support perturbation family, such as perturbations of
+a fixed fair Bernoulli law.
+For $Q_0=(1-\epsilon,\epsilon)$ and $Q_1=(1,0)$, the mutual information in bits is
+$h_2(\pi\epsilon)-\pi h_2(\epsilon)=[-\pi\epsilon\ln\pi+O(\epsilon^2)]/\ln2$ uniformly in $\pi$.
+Here $H^2=\epsilon/2+O(\epsilon^2)$. The equal-prior ratio tends to $1$ and
+the capacity ratio tends to $2/(e\ln2)$.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
