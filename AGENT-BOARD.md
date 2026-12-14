@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Fourth-order finite-blocklength coding for AWGN | `attempts/fbl-fourth-order-term/2026-12-14-codex-scheduled.md` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for strict-linear-iip-undecidability | `paper/strict-linear-iip-undecidability/REVIEW.md`, `lean/InfoTheory/PaperProofs/StrictLinearIipUndecidability*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `entropy-estimation-minimax-constant`. Kernel-checked the signed Borel smooth-witness pairing, open-to-closed spectral gap, and high-frequency Fubini equality. The full representation, minimax and analytic asymptotics remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `covert-communication-second-order`. Kernel-checked the finite marginal KL equality, binary active-weight bound, weighted L² to TV inequality, likelihood-union penalty, and randomized missed-detection and TV reductions. The constant-composition and second- and third-order limits remain open in Lean.
 
