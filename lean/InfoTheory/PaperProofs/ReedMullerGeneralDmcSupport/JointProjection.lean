@@ -23,7 +23,8 @@ noncomputable def jointAtom {m r k : ℕ} (W : DMC Bool (Fin k)) (a : JointState
 def jointAgree {m r k : ℕ} (S : Set (Point m)) (a b : JointState m r k) : Prop :=
   ∀ x ∈ S, a.1.val x = b.1.val x ∧ a.2 x = b.2 x
 
-private theorem jointAgree_symm {m r k : ℕ} {S : Set (Point m)} {a b : JointState m r k}
+/-- Reversing the order of two agreeing joint states preserves agreement. -/
+theorem jointAgree_symm {m r k : ℕ} {S : Set (Point m)} {a b : JointState m r k}
     (h : jointAgree S a b) : jointAgree S b a :=
   fun x hx => ⟨(h x hx).1.symm, (h x hx).2.symm⟩
 
@@ -31,7 +32,8 @@ private theorem jointAgree_trans {m r k : ℕ} {S : Set (Point m)} {a b c : Join
     (h₁ : jointAgree S a b) (h₂ : jointAgree S b c) : jointAgree S a c :=
   fun x hx => ⟨(h₁ x hx).1.trans (h₂ x hx).1, (h₁ x hx).2.trans (h₂ x hx).2⟩
 
-private theorem jointAtom_nonneg {m r k : ℕ} (W : DMC Bool (Fin k)) (a : JointState m r k) :
+/-- Joint atoms have nonnegative weights. -/
+theorem jointAtom_nonneg {m r k : ℕ} (W : DMC Bool (Fin k)) (a : JointState m r k) :
     0 ≤ jointAtom W a := by
   classical
   exact mul_nonneg (by positivity) (prod_nonneg fun _ _ => W.nonneg _ _)
@@ -95,7 +97,8 @@ private theorem jointAtomMass_ne_zero {m r k : ℕ} (W : DMC Bool (Fin k))
   rw [ite_eq_left hRefl] at h
   exact (ha.trans_le h).ne'
 
-private theorem jointAtomMass_congr {m r k : ℕ} (W : DMC Bool (Fin k))
+/-- Agreement on the same atom gives the same total atom mass. -/
+theorem jointAtomMass_congr {m r k : ℕ} (W : DMC Bool (Fin k))
     {S : Set (Point m)} {a b : JointState m r k} (hab : jointAgree S a b) :
     jointAtomMass W S a = jointAtomMass W S b := by
   classical
