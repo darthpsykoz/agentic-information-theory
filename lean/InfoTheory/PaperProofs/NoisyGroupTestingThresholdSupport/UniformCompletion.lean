@@ -11,7 +11,8 @@ open scoped BigOperators ENNReal
 
 namespace InfoTheory.PaperProofs.NoisyGroupTestingThreshold
 
-private theorem card_sample_contains {V : Type*} [DecidableEq V] (s a : Finset V) (m : ℕ)
+/-- Count the fixed-size samples containing a prescribed subset. -/
+theorem card_sample_contains {V : Type*} [DecidableEq V] (s a : Finset V) (m : ℕ)
     (ha : a ⊆ s) (ham : a.card ≤ m) :
     ((s.powersetCard m).filter fun t => a ⊆ t).card =
       (s.card-a.card).choose (m-a.card) := by
@@ -231,7 +232,7 @@ end
 
 open Lean in
 run_cmd do
-  for decl in #[``completionSample, ``completionSample_probability, ``completionSample_contains,
+  for decl in #[``card_sample_contains, ``completionSample, ``completionSample_probability, ``completionSample_contains,
       ``completionSample_single, ``completionSample_pair, ``completionIndicator,
       ``completionSample_covariance, ``completionSample_weight_stats] do
     let axioms ← Lean.collectAxioms decl
