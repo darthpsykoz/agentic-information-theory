@@ -1,0 +1,559 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Square-Root Stability of the No-Excess-Rate Bound for Binary Multiple Descriptions},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Multiple descriptions, binary symmetric source, Hamming distortion, excess rate, outer bound, Zhang-Berger region, El Gamal-Cover region, hypercontractivity, martingales}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nrm}[1]{\|#1\|}
+\newcommand{\ind}[1]{\mathbf 1\{#1\}}
+\newcommand{\Dkl}{D}
+\newcommand{\arsinh}{\operatorname{arsinh}}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Rmd}{\mathcal R}
+
+\title{Square-Root Stability of the No-Excess-Rate Bound for Binary Multiple Descriptions}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were cross-checked by independent AI referee agents and all printed constants were certified in exact or interval arithmetic; a Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/binary-multiple-descriptions-excess-rate-converse.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Stability of the No-Excess-Rate Bound for Binary Multiple Descriptions}{Stability of the No-Excess-Rate Bound for Binary Multiple Descriptions}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A fair binary source is described by two messages; each message alone must give a good Hamming reconstruction, and the two together must reconstruct the source with central error frequency $d<1/2$. When the sum rate equals the rate-distortion function at $d$ (no excess rate), the smallest attainable average side distortion has been known since the work of Berger, Zhang and Ahlswede in the 1980s. We study how fast the side distortion can improve when the sum rate exceeds this line by a small excess $\sigma$, a question that is open because the rate region of the binary problem is unknown. We prove a non-asymptotic outer bound for every $d$ in $[0,1/2)$, showing that the side-distortion gain is at most of order the square root of $\sigma\log(1/\sigma)$; together with an explicit Zhang--Berger code this pins the stability exponent at one half. The proof builds a multiscale filtration of the side reconstructions from a hypercontractivity-type variational principle, pairs the martingale increments of the side and source posterior means across scales, and closes with an exact binary transport inequality. A reflected-product test inside each cell improves the leading constant, by the factor arsinh(1) relative to a plain correlation estimate, but only the constant: the logarithmic factor remains, and we give evidence that the per-scale estimate cannot remove it. For lossless central decoding we also determine the local behaviour of both classical inner bounds: near the no-excess line the El Gamal--Cover scheme needs asymptotically twice the excess rate of the Zhang--Berger scheme.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multiple descriptions, binary symmetric source, Hamming distortion, excess rate, outer bound, Zhang--Berger region, El Gamal--Cover region, hypercontractivity, martingales.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{I}{n} the two-description problem an encoder observes a memoryless source $X^n$ and sends two messages of rates $R_1$ and $R_2$. Decoder~$j\in\{1,2\}$ sees message $j$ only and reconstructs with distortion $D_j$; a central decoder sees both and reconstructs with distortion $D_0$. The problem was posed in 1979, and its first test case was the fair binary source with Hamming distortion and lossless central decoding~\cite{WolfWynerZiv80,Witsenhausen80}. The El Gamal--Cover (EGC) inner bound~\cite{ElGamalCover82} is tight for the quadratic Gaussian source~\cite{Ozarow80} and in several other special cases~\cite{FuYeung02}, and it is tight whenever there is \emph{no excess rate}, that is, when $R_1+R_2=R(D_0)$~\cite{Ahlswede85}. For the binary source, Zhang and Berger~\cite{ZhangBerger87} showed that a common codeword shared by both descriptions makes the Zhang--Berger (ZB) inner bound strictly larger than EGC in the excess-rate regime $R_1+R_2>R(D_0)$. Whether ZB is tight was long open~\cite{ElGamalKim10}. A recent preprint~\cite{BrolinChenLiu26} on finite alphabets with lossless central reconstruction reports a six-symbol source for which ZB is tight while EGC is not, and a computer-assisted ternary example for which the single-letter ZB region is not tight; neither example concerns the binary source. For the binary source the rate region in the excess-rate regime is unknown~\cite{ZhangBerger87,FuYeung02}, and so is whether ZB is tight there.
+
+\subsection{The no-excess line and the stability question}
+
+Let $h$ denote the binary entropy function in bits and
+\begin{equation}\label{eq:consts}
+s=\sqrt2-1,\qquad A_d=1-2d,\qquad D_*(d)=d+A_d\,\frac{s}{2}\qquad(0\le d<1/2).
+\end{equation}
+On the no-excess line $R_1+R_2=1-h(d)$ the side distortions satisfy $D_1+D_2\ge 2D_*(d)$, with equality at the symmetric point. For $d=0$ and $R_1=R_2=1/2$ this is the ``0.207'' answer $D_*(0)=(\sqrt2-1)/2$: EGC attains it~\cite{ElGamalCover82,ElGamalKim10}, and Berger and Zhang~\cite{BergerZhang83} proved the matching converse, improving the earlier bound $D\ge1/5$ of Witsenhausen and Wyner~\cite{WitsenhausenWyner81}. For $d>0$, Zhang and Berger showed that the boundary contains the hyperbola $(\tfrac12+D_1-2d)(\tfrac12+D_2-2d)=\tfrac12 A_d^2$~\cite{ZhangBerger87}, which extends Witsenhausen's hyperbola bound~\cite{Witsenhausen80}; by the arithmetic--geometric mean inequality its minimum of $D_1+D_2$ is $2D_*(d)$.
+
+This note asks how stable the no-excess answer is. With $\Rmd$ the operational rate-distortion region (Section~\ref{sec:prelim}), define the \emph{side-distortion gain at excess $\sigma\ge0$}
+\begin{equation}\label{eq:Gd}
+G_d(\sigma)=\sup\Bigl\{D_*(d)-\frac{D_1+D_2}{2}\;:\;(R_1,R_2,d,D_1,D_2)\in\Rmd,\ R_1+R_2\le 1-h(d)+\sigma\Bigr\}.
+\end{equation}
+Then $G_d(0)=0$, and since $\Rmd$ is closed, $G_d(\sigma)\to0$ as $\sigma\downarrow0$. The question is the \emph{rate}. At $d=0$, convexity and symmetry give $G_0(\sigma)=D_*(0)-D^{\rm bin}(\tfrac{1+\sigma}{2})$, where $D^{\rm bin}(R)$ is the least side distortion at equal rates $R$ and lossless central decoding. So the question asks for the slope of this classical curve where it leaves its known endpoint.
+
+\subsection{Prior results and the barrier}
+
+Table~\ref{tab:prior} collects what is known. On the achievability side, a ZB code with a fair common bit gives $G_0(\sigma)\ge c\sqrt\sigma$ (Proposition~\ref{prop:constructions} below makes this explicit). On the converse side, the exact no-excess converses~\cite{BergerZhang83,Ahlswede85,ZhangBerger87} hold only at $\sigma=0$, while the general outer bounds~\cite{WitsenhausenWyner81,FuYeung02,SongShaoChen14} are designed for arbitrary rate tuples. At $\sigma=0$ the Witsenhausen--Wyner bound gives only $D\ge1/5<D_*(0)$, so bounds of this type cannot force $G_0(\sigma)\to0$. We are not aware of any published bound on $G_d(\sigma)$ that tends to zero at an explicit rate.
+
+The obstacle is single-letterization. At $\sigma=0$ the two descriptions are independent, and the converses exploit this exactly. At $\sigma>0$ the descriptions may share $n\sigma$ bits of dependence, spread across coordinates in an arbitrary block-dependent way. Wringing the dependence out at a single threshold~\cite{Ahlswede85} trades the residual per-letter dependence against the information revealed about the source. That trade-off loses a power. Heuristically, if the residual dependence per letter is wrung down to a threshold $\tau$, the side deficit is of order $\sqrt\tau$, while the revealed source information costs of order $\sqrt{\sigma/\tau}$; balancing gives only $G=O(\sigma^{1/4})$.
+
+\begin{table}[t]
+\centering
+\caption{Binary symmetric source, Hamming distortion: known results near the no-excess line and the results of this note. Here $k=1/\sqrt2$, $K=1/(\ln 2\,(1-k)^2)\approx16.82$, $\kappa=(1-s^2)\arsinh 1\approx0.7302$, and $o(1)$ is as $\sigma\downarrow0$ or $\Delta\downarrow0$.}
+\label{tab:prior}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Quantity & Result & Reference\\
+\midrule
+$\sigma=0$, $d=0$ & least side distortion & $D_*(0)=(\sqrt2-1)/2\approx0.2071$ & \cite{ElGamalCover82}, \cite{BergerZhang83}\\
+ & earlier converse & $D\ge 1/5$ & \cite{WitsenhausenWyner81}\\
+$\sigma=0$, $0<d<\tfrac12$ & no-excess region & single-letter; EGC tight & \cite{Ahlswede85}\\
+ & side-distortion boundary & hyperbola; minimum sum $2D_*(d)$ & \cite{ZhangBerger87}\\
+$\sigma>0$ & ZB versus EGC & strict gap at one point $(0,0.1,0.1)$ & \cite{ZhangBerger87,ElGamalKim10}\\
+$\sigma>0$, $0\le d<\tfrac12$ & upper bound on $G_d(\sigma)$ & $\le(1+o(1))\sqrt{\kappa\ln2/8}\,\sqrt{\sigma\ln(1/\sigma)}$ & Thm.~\ref{thm:asym}\\
+ & & $\sqrt{\kappa\ln 2/8}\le0.25153$ & \\
+ & lower bound on $G_d(\sigma)$ & $\ge(1-o(1))A_d(1-k)\sqrt{\ln2}\,\sqrt\sigma$ & Thm.~\ref{thm:asym}\\
+ & & $(1-k)\sqrt{\ln 2}\ge0.24384$ & \\
+$\sigma>0$, $d=0$, local & EGC excess at deficit $\Delta$ & $(2K+o(1))\Delta^2$ & Thm.~\ref{thm:local}\\
+ & ZB excess at deficit $\Delta$ & $(K+o(1))\Delta^2$ & Thm.~\ref{thm:local}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}
+
+\emph{1) A square-root stability converse for every $d\in[0,1/2)$ (Theorem~\ref{thm:main}).} We prove a non-asymptotic bound on $G_d(\sigma)$. Its simplest form (Corollary~\ref{cor:explicit}) reads, for every $\delta\in(0,1)$,
+\[
+2G_d(\sigma)\le \frac{A_d\delta}{2}+\sqrt{\ln2\,(4+\ln\tfrac1\delta)\,\sigma}+\frac{\ln2\,\sigma}{4A_db_0\delta},\qquad b_0=\frac{1-k}{2},
+\]
+and with $\delta\asymp\sqrt\sigma$ it gives $G_d(\sigma)=O(\sqrt{\sigma\ln(1/\sigma)})$. At $\sigma=0$ the bound returns $D_1+D_2\ge2D_*(d)$, the sum form of~\cite{BergerZhang83,ZhangBerger87}. The new ingredient that overcomes the one-scale barrier is a \emph{multiscale} filtration of the side reconstructions: at scale $\eta_j=\delta^{j/L}$ we extract a common variable minimizing $I(A;B\mid U)+\eta_jI(A,B;U)$, a hypercontractivity-ribbon functional. The martingale increments of the side means are charged at weight $1/\eta_j$ and those of the source posterior at weight $\eta_j$, so the dependence budget is spent once in total rather than once per scale. For $d>0$ an exact linear identity replaces the source posterior by the optimal reverse binary symmetric channel, at a cost that the same rate budget pays for. For $d=0$ the argument specializes to a converse whose simplest explicit form is Corollary~\ref{cor:explicit}(a); optimizing the asymmetry variable exactly, as in Theorem~\ref{thm:main}, sharpens it by a further factor $1.33$--$1.37$ for $\sigma\in[10^{-8},10^{-1}]$ (a floating-point observation, not used anywhere). The lossless-central form of Corollary~\ref{cor:explicit}(a) was the starting point of this work, so at $d=0$ Theorem~\ref{thm:main} is a refinement; the substantive extension is to $d\in(0,1/2)$.
+
+\emph{2) Exponent and sharpened constant (Theorem~\ref{thm:asym}).} For every fixed $d\in[0,1/2)$,
+\[
+(1-o(1))A_d(1-k)\sqrt{\ln2\,\sigma}\;\le\;G_d(\sigma)\;\le\;(1+o(1))\sqrt{\tfrac{\kappa\ln 2}{8}\,\sigma\ln\tfrac1\sigma},\qquad \kappa=(1-s^2)\arsinh1,
+\]
+so $\lim_{\sigma\downarrow0}\ln G_d(\sigma)/\ln\sigma=1/2$. The constant $\kappa$ comes from testing the cell optimality against the \emph{reflected product} of the cell marginals, which brings in the two-point log-Sobolev behaviour of $\mathrm{Bern}(1-1/\sqrt2)$. Theorem~\ref{thm:main} corresponds to the constant $1$ in place of $\kappa$, and the plain correlation bound of Lemma~\ref{lem:corr}, with its variance factor evaluated at the equilibrium means $\pm s$, would give $1-s^2$; relative to the latter the gain is the factor $1/\arsinh 1\approx1.1346$ in the excess rate. We state candidly that this improves only the constant: the factor $\sqrt{\ln(1/\sigma)}$ remains, and Remark~\ref{rem:dsbs} indicates (with one step verified only numerically) that the per-scale covariance estimate itself cannot be improved.
+
+\emph{3) The local price of omitting the common codeword (Theorem~\ref{thm:local}).} For $d=0$ we show that the least EGC excess sum rate at side-distortion deficit $\Delta$ is $(2K+o(1))\Delta^2$, while ZB needs $(K+o(1))\Delta^2$. Thus near the no-excess line the common codeword halves the required excess rate. The only earlier quantitative EGC--ZB comparison for this source that we found is the single point quoted in Table~\ref{tab:prior}. The proof rests on a local transport inequality (Lemma~\ref{lem:localtransport}) with explicit remainder. For $d>0$ we record the corresponding factor-two behaviour only as a numerical observation (Remark~\ref{rem:dpos}).
+
+If the ZB bound is optimal for the binary source, Theorem~\ref{thm:local} shows that $G_0(\sigma)=(1-k+o(1))\sqrt{\ln2\,\sigma}$, so the $\sqrt{\ln(1/\sigma)}$ in our converse would be an artifact of the method. Removing it, or exhibiting codes beating ZB, would decide the problem at first order.
+
+\subsection{Organization}
+Section~\ref{sec:prelim} fixes notation and the regions. Section~\ref{sec:results} states the results. Section~\ref{sec:proof1} proves Theorem~\ref{thm:main}, Section~\ref{sec:proof2} proves Theorem~\ref{thm:asym}, and Section~\ref{sec:proof3} proves Theorem~\ref{thm:local}. Section~\ref{sec:disc} discusses the logarithmic gap. Routine facts are collected in the appendices.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+\subsection{The model}
+$X_1,X_2,\dots$ are i.i.d.\ $\mathrm{Bern}(1/2)$ and all distortions are Hamming. A length-$n$ code consists of encoders $f_j:\{0,1\}^n\to\{1,\dots,2^{nR_j}\}$, $j=1,2$, and decoders $g_1,g_2,g_0$ with outputs in $\{0,1\}^n$; write $M_j=f_j(X^n)$, $M=(M_1,M_2)$, $\hat X_j^n=g_j(M_j)$ for $j=1,2$ and $\hat X_0^n=g_0(M)$. A tuple $(R_1,R_2,D_0,D_1,D_2)$ is \emph{achievable} if there are codes of every large length $n$ with $\limsup_n\frac1n\sum_t\Prob(X_t\ne\hat X_{j,t})\le D_j$ for $j=0,1,2$. The region $\Rmd$ is the closure of the achievable tuples. By the rate-distortion theorem, every point of $\Rmd$ with $D_0=d<1/2$ has $R_1+R_2\ge 1-h(d)$, so $\sigma:=R_1+R_2-1+h(d)\ge0$.
+
+\subsection{Inner bounds}
+All reconstruction alphabets are $\{0,1\}$. The \emph{closed EGC region} $\Rmd_{\rm EGC}$ is the closure of the set of tuples for which there are a finite time-sharing variable $Q$ independent of $X$ and a law $p(y_0,y_1,y_2\mid x,q)$ with $\E\,d(X,Y_j)\le D_j$ and
+\begin{equation}\label{eq:egc}
+R_1\ge I(X;Y_1\mid Q),\quad R_2\ge I(X;Y_2\mid Q),\quad R_1+R_2\ge I(X;Y_0Y_1Y_2\mid Q)+I(Y_1;Y_2\mid Q).
+\end{equation}
+The \emph{closed ZB region} $\Rmd_{\rm ZB}$ is the closure of the set of tuples for which there is a finite $U$ jointly distributed with $X$ and the reconstructions, with $\E\,d(X,Y_j)\le D_j$ and
+\begin{equation}\label{eq:zb}
+R_1\ge I(X;UY_1),\quad R_2\ge I(X;UY_2),\quad R_1+R_2\ge 2I(X;U)+I(X;Y_0Y_1Y_2\mid U)+I(Y_1;Y_2\mid U).
+\end{equation}
+Both regions are contained in $\Rmd$~\cite{ElGamalCover82,ZhangBerger87}; see~\cite[Lect.~14]{ElGamalKim10} for these forms. Taking $U=Q$ independent of $X$ shows $\Rmd_{\rm EGC}\subseteq\Rmd_{\rm ZB}$.
+
+\subsection{Notation and constants}
+Information quantities are in bits; $\Dkl_{\rm nats}$ denotes divergence in nats, and $\ln$ is the natural logarithm. Besides~\eqref{eq:consts} we use
+\[
+k=\frac1{\sqrt2},\quad q=1-k,\quad b_0=\frac{q}{2},\quad K=\frac{1}{\ln2\,q^2},\quad \kappa=(1-s^2)\arsinh1,\quad T_\delta=2+\ln\frac1\delta .
+\]
+We use the exact identities $1-s^2=2s$, $k(1+s)=1$, $1-2q=s$, $2q(1-q)=s$, $(1-q)^2=\tfrac12$ and $s^2=2q^2$ (Appendix~\ref{app:cert}). Numerically $s\in[0.414213,0.414214]$, $K\in[16.8172,16.8173]$, $\arsinh1=\ln(1+\sqrt2)\in[0.881373,0.881374]$ and $\kappa\in[0.7301537,0.7301538]$.
+
+In Sections~\ref{sec:proof1}--\ref{sec:proof2} we recode bits as signs, $x\mapsto1-2x\in\{\pm1\}$, so that $\ind{x\ne y}=(1-xy)/2$. For random vectors $U,V\in\mathbb R^n$ put
+\[
+\ip UV=\frac1n\sum_{i=1}^n\E[U_iV_i],\qquad \nrm U^2=\ip UU .
+\]
+Absolute values of vectors are taken componentwise.
+
+\subsection{Elementary divergence facts}
+Let $\varphi(t)=(1+t)\ln(1+t)-t$ for $t\ge-1$. If $P\ll Q$ on a finite set and $t=P/Q-1$, then $\Dkl_{\rm nats}(P\|Q)=\E_Q\varphi(t)$ and $\E_Qt=0$.
+
+\begin{lemma}\label{lem:kl}
+\begin{enumerate}
+\item[(a)] $t^2/2-|t|^3/6\le\varphi(t)\le t^2/(2(1-|t|))$ for $-1\le t<1$, and $\varphi(t)\le t^2/2$ for $t\ge0$.
+\item[(b)] (Pinsker for signs.) If $P,P'$ are laws on $\{\pm1\}$ with means $\mu,\mu'$, then $(\mu-\mu')^2\le 2\Dkl_{\rm nats}(P\|P')=2\ln2\,\Dkl(P\|P')$. For a uniform sign $X$ and any $W$, $\E\bigl[\E[X\mid W]^2\bigr]\le2\ln2\,I(X;W)$.
+\item[(c)] For $\mathrm{Bern}(\tfrac12+\tau)$, $1-h(\tfrac12+\tau)\ge(2/\ln2)\tau^2$, and $1-h(\tfrac12-u)\le 2u^2/(\ln2\,(1-2u))$ for $0\le u<\tfrac12$.
+\item[(d)] Let $(Y_1,Y_2)$ be binary with marginals $m_1,m_2\in(0,1)$, covariance $c$, $V=m_1(1-m_1)m_2(1-m_2)$, product law $\Pi=P_{Y_1}\times P_{Y_2}$ and $\tau=|c|/\min\Pi$. Then $I(Y_1;Y_2)\ge 8c^2/\ln2$, and
+\[
+\frac{c^2}{2V}-\frac{|c|^3}{6}\sum_{y_1,y_2}\Pi(y_1,y_2)^{-2}\;\le\;\ln2\,I(Y_1;Y_2)\;\le\;\frac{c^2}{2V(1-\tau)}\quad\text{if }\tau<1.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{IEEEproof}
+See Appendix~\ref{app:kl}.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Main Results}\label{sec:results}
+
+For $\sigma\ge0$, $d\in[0,1/2)$ and $\delta\in(0,1)$ define
+\begin{equation}\label{eq:Psi}
+\Psi_d(\sigma,\delta)=\frac{A_d\delta}{2}+\max_{\substack{\omega,z\ge0,\ \omega+z\le\sigma\\ z\le h(d)}}\ \max_{0\le Z\le 1}\Bigl[\sqrt{\ln2\,\omega\,(T_\delta+Z/\delta)}-A_db_0Z+\sqrt{2\ln2\,z}\Bigr].
+\end{equation}
+At $d=0$ the constraint $z\le h(0)=0$ removes the last term.
+
+\begin{theorem}[Stability converse]\label{thm:main}
+Let $d\in[0,1/2)$ and $(R_1,R_2,d,D_1,D_2)\in\Rmd$, and put $\sigma=R_1+R_2-1+h(d)$. Then for every $\delta\in(0,1)$,
+\[
+D_*(d)-\frac{D_1+D_2}{2}\le\frac12\,\Psi_d(\sigma,\delta).
+\]
+Consequently $G_d(\sigma)\le\frac12\inf_{\delta\in(0,1)}\Psi_d(\sigma,\delta)$.
+\end{theorem}
+
+\begin{corollary}[Explicit forms]\label{cor:explicit}
+Let $d\in[0,1/2)$, $\sigma\ge0$ and $\delta\in(0,1)$, and set $\theta=2$ if $d>0$ and $\theta=0$ if $d=0$.
+\begin{enumerate}
+\item[(a)] $2G_d(\sigma)\le A_d\delta/2+\sqrt{\ln2\,(T_\delta+\theta)\,\sigma}+\ln2\,\sigma/(4A_db_0\delta)$.
+\item[(b)] If $\delta\ge\sqrt{\ln2\,\sigma/T_\delta}\,/(2A_db_0)$, then $2G_d(\sigma)\le A_d\delta/2+\sqrt{\ln2\,(T_\delta+\theta)\,\sigma}$.
+\item[(c)] $G_d(0)=0$, that is, $D_1+D_2\ge2D_*(d)$ on the no-excess line.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+Write $c=\ln2\,\omega$. By $\sqrt{x+y}\le\sqrt x+\sqrt y$ and $\max_{Z\ge0}(\sqrt{cZ/\delta}-A_db_0Z)=c/(4A_db_0\delta)$, the inner maximum in~\eqref{eq:Psi} is at most $\sqrt{cT_\delta}+c/(4A_db_0\delta)$. By Cauchy--Schwarz, $\sqrt{\ln 2\,\omega T_\delta}+\sqrt{2\ln2\,z}\le\sqrt{\ln2\,(T_\delta+2)(\omega+z)}$, and at $d=0$ we have $z=0$; with $\omega\le\sigma$ this proves (a). For (b), $Z\mapsto f(Z)=\sqrt{c(T_\delta+Z/\delta)}-A_db_0Z$ is concave with $f'(0)=\sqrt c/(2\delta\sqrt{T_\delta})-A_db_0\le0$ under the hypothesis (as $c\le\ln2\,\sigma$), so its maximum over $Z\ge0$ is $f(0)$. Part (c) follows from (a) with $\sigma=0$ and $\delta\downarrow0$.
+\end{IEEEproof}
+
+\begin{theorem}[Exponent one half]\label{thm:asym}
+Fix $d\in[0,1/2)$. As $\sigma\downarrow0$,
+\[
+(1-o(1))\,A_d(1-k)\sqrt{\ln2\,\sigma}\;\le\;G_d(\sigma)\;\le\;(1+o(1))\sqrt{\frac{\kappa\ln2}{8}\,\sigma\ln\frac1\sigma}.
+\]
+In particular $\lim_{\sigma\downarrow0}\ln G_d(\sigma)/\ln\sigma=1/2$.
+\end{theorem}
+
+The lower bound comes from the following explicit codes. At $d=0$, the \emph{OR law with deficit $\Delta$} is the law of $(Y_1,Y_2)$ with masses $(\tfrac12,D,D,\tfrac12-2D)$ on $(00,01,10,11)$, where $D=D_*(0)-\Delta$, together with $X=Y_0=Y_1\vee Y_2$. The \emph{ZB slice with parameter $u$} has side masses $(\tfrac12+u,D_u,D_u,\tfrac12-u-2D_u)$ with $D_u=D_*(0)-2qu$, again with $X=Y_0=Y_1\vee Y_2$. The \emph{ZB code} mixes this slice with its bitwise complement through a fair common bit $U$.
+
+\begin{proposition}[Constructions]\label{prop:constructions}
+\begin{enumerate}
+\item[(a)] For small $\Delta>0$, the OR law with deficit $\Delta$ gives a point of $\Rmd_{\rm EGC}$ with $D_0=0$, $R_1=R_2=(1+\sigma)/2$, $D_1=D_2=D_*(0)-\Delta$ and $\sigma=I(Y_1;Y_2)=(2K+O(\Delta))\Delta^2$.
+\item[(b)] For small $u>0$, the ZB code gives a point of $\Rmd_{\rm ZB}$ with $D_0=0$, $R_1=R_2=(1+\sigma)/2$, $D_1=D_2=D_*(0)-2qu$ and $\sigma=I(X;U)+I(Y_1;Y_2\mid U)\le(4/\ln2)u^2(1+O(u))$.
+\item[(c)] (Lifting to $d>0$.) If $(1+\sigma,0,D_*(0)-\Delta)$ is the (sum rate, central, side) triple of the ZB code in (b), then for every $d\in(0,1/2)$ the region $\Rmd_{\rm ZB}$ contains a point with $D_0=d$, $R_1=R_2\le(1-h(d)+\sigma)/2$ and $D_1=D_2=D_*(d)-A_d\Delta$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Local EGC versus ZB at $d=0$]\label{thm:local}
+For $\Delta>0$ let $\sigma_{\rm EGC}(\Delta)$ and $\sigma_{\rm ZB}(\Delta)$ be the infima of $R_1+R_2-1$ over the points of $\Rmd_{\rm EGC}$, respectively $\Rmd_{\rm ZB}$, with $D_0=0$ and $(D_1+D_2)/2\le D_*(0)-\Delta$. As $\Delta\downarrow0$,
+\[
+\sigma_{\rm EGC}(\Delta)=(2K+o(1))\Delta^2,\qquad\sigma_{\rm ZB}(\Delta)=(K+o(1))\Delta^2,
+\]
+and both are attained to first order at equal rates and equal side distortions. In particular $\sigma_{\rm EGC}(\Delta)/\sigma_{\rm ZB}(\Delta)\to2$. Equivalently, as $\sigma\downarrow0$ the largest side-distortion gain at excess $\sigma$ is $(1+o(1))\sqrt{\sigma/(2K)}$ within EGC, and within ZB it is $(1+o(1))\sqrt{\sigma/K}=(1-k+o(1))\sqrt{\ln2\,\sigma}$.
+\end{theorem}
+
+Table~\ref{tab:num} evaluates the converse and the ZB code at $d=0$ for a few values of $\sigma$. Both columns are rigorous: the upper bounds come from Theorem~\ref{thm:main} with an optimized $\delta$, the lower bounds from the exact excess rate of the ZB code at a certified parameter $u$; all entries are rounded outward.
+
+\begin{table}[t]
+\centering
+\caption{Certified bounds on the gain $G_0(\sigma)=D_*(0)-D^{\rm bin}(\tfrac{1+\sigma}2)$, lossless central decoding.}
+\label{tab:num}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$\sigma$ & lower bound (ZB code, Prop.~\ref{prop:constructions}(b)) & upper bound (Thm.~\ref{thm:main}) & ratio $\le$\\
+\midrule
+$10^{-2}$ & $2.429\cdot10^{-2}$ & $1.152\cdot10^{-1}$ & $4.75$\\
+$10^{-3}$ & $7.703\cdot10^{-3}$ & $3.925\cdot10^{-2}$ & $5.10$\\
+$10^{-4}$ & $2.437\cdot10^{-3}$ & $1.324\cdot10^{-2}$ & $5.43$\\
+$10^{-6}$ & $2.438\cdot10^{-4}$ & $1.473\cdot10^{-3}$ & $6.05$\\
+$10^{-8}$ & $2.438\cdot10^{-5}$ & $1.608\cdot10^{-4}$ & $6.60$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof1}
+
+\subsection{Roadmap}
+Fix a length-$n$ code whose mean central distortion is at most a reference value $d'\in(0,1/2)$. The proof has five steps.
+\begin{enumerate}
+\item A single budget controls both the dependence $I(M_1;M_2)$ between the descriptions and the failure of the source posterior to be the optimal reverse channel from $\hat X_0^n$ (Lemma~\ref{lem:budget}).
+\item An exact identity expresses the side distortions through the central reconstruction, plus an error term charged to that budget (Lemma~\ref{lem:replace}).
+\item From the side reconstructions alone we build a filtration $W_0\preceq\dots\preceq W_L$ by solving, at decreasing scales $\eta_j$, a variational problem whose optimality forces small residual correlation (Lemmas~\ref{lem:filtration} and~\ref{lem:corr}).
+\item Martingale orthogonality bounds the energies of the posterior means at reciprocal weights; weighted Cauchy--Schwarz then controls their cross term (Lemma~\ref{lem:energy}).
+\item An exact binary transport inequality in each final cell turns the cross term into the side-distortion deficit (Lemma~\ref{lem:transport}).
+\end{enumerate}
+Proposition~\ref{prop:master} assembles these steps, and a limiting argument passes to $\Rmd$.
+
+Throughout this section all variables are signs. Let $A=\hat X_1^n$, $B=\hat X_2^n$, $Y_0=\hat X_0^n$, $A'=1-2d'$, $\bar d_j=\frac1n\sum_t\Prob(X_t\ne\hat X_{j,t})$ and $\rho_j=\frac1n\log_2|\mathcal M_j|\le R_j$.
+
+\subsection{Budget and posterior replacement}
+For $y\in\{\pm1\}$ let $\beta_{d'}(y)$ be the law on $\{\pm1\}$ that puts mass $1-d'$ on $y$.
+
+\begin{lemma}[Joint budget]\label{lem:budget}
+Let $\omega=I(M_1;M_2)/n$ and $z=\frac1n\sum_{i=1}^n\E\,\Dkl\bigl(P_{X_i\mid M}\,\|\,\beta_{d'}(Y_{0,i})\bigr)$. If $\bar d_0\le d'<1/2$, then $\omega,z\ge0$, $z\le h(d')$, and
+\[
+\omega+z\le\sigma':=\rho_1+\rho_2-1+h(d').
+\]
+\end{lemma}
+\begin{IEEEproof}
+Since $M$ is a function of the uniform $X^n$, $H(M)=n-H(X^n\mid M)\ge n-\sum_iH(X_i\mid M)$. For each $i$, $H(X_i\mid M)$ is the expected cross-entropy of $P_{X_i\mid M}$ relative to $\beta_{d'}(Y_{0,i})$ minus the expected divergence. The expected cross-entropy equals $-(1-e_i)\log_2(1-d')-e_i\log_2d'$ with $e_i=\Prob(X_i\ne Y_{0,i})$. Averaging over $i$ gives $h(d')+(\bar d_0-d')\log_2\frac{1-d'}{d'}\le h(d')$. Hence $\sum_iH(X_i\mid M)\le n h(d')-nz$, which also shows $z\le h(d')$. Finally $n\omega=H(M_1)+H(M_2)-H(M)\le n(\rho_1+\rho_2)-n+nh(d')-nz$.
+\end{IEEEproof}
+
+\begin{lemma}[Posterior replacement]\label{lem:replace}
+Let $e=\E[X^n\mid M]-A'Y_0\in[-2,2]^n$ and $d_Y=\frac1n\sum_i\bigl(\Prob(Y_{0,i}\ne A_i)+\Prob(Y_{0,i}\ne B_i)\bigr)$. Then $\nrm e^2\le2\ln2\,z$ and
+\[
+\bar d_1+\bar d_2=2d'+A'd_Y-\Bigl\langle e,\frac{A+B}{2}\Bigr\rangle .
+\]
+\end{lemma}
+\begin{IEEEproof}
+The mean of $\beta_{d'}(y)$ is $A'y$, so Lemma~\ref{lem:kl}(b) gives $e_i^2\le2\ln2\,\Dkl(P_{X_i\mid M}\|\beta_{d'}(Y_{0,i}))$, and averaging gives the first claim. For signs, $\ind{X_i\ne A_i}+\ind{X_i\ne B_i}=1-X_i(A_i+B_i)/2$. Since $A_i,B_i,Y_{0,i}$ are functions of $M$,
+\[
+\E\Bigl[1-X_i\tfrac{A_i+B_i}{2}\Bigm|M\Bigr]=(1-A')+A'\Bigl(1-Y_{0,i}\tfrac{A_i+B_i}{2}\Bigr)-e_i\tfrac{A_i+B_i}{2},
+\]
+and $1-Y_{0,i}(A_i+B_i)/2=\ind{Y_{0,i}\ne A_i}+\ind{Y_{0,i}\ne B_i}$. Taking expectations and averaging over $i$ gives the identity.
+\end{IEEEproof}
+
+\subsection{The multiscale filtration}
+Fix $1=\eta_0>\eta_1>\dots>\eta_L=\delta>0$. Let $W_0$ be constant. Given $W_{j-1}$, for each value $w$ of positive probability choose a finite random variable $U_j$, generated from $(A,B)$ and randomness independent of everything else, that minimizes
+\begin{equation}\label{eq:Jfun}
+J_w(U)=I(A;B\mid U,W_{j-1}=w)+\eta_j\,I(AB;U\mid W_{j-1}=w),
+\end{equation}
+and put $W_j=(W_{j-1},U_j)$. By construction $W_L$ is conditionally independent of $(M,X^n)$ given $(A,B)$.
+
+\begin{lemma}[Filtration]\label{lem:filtration}
+\begin{enumerate}
+\item[(a)] Minimizers of~\eqref{eq:Jfun} exist.
+\item[(b)] $\sum_{j=1}^L\eta_j\,I(AB;W_j\mid W_{j-1})\le I(A;B)\le n\omega$.
+\item[(c)] (Cell inequality.) Let $j\ge1$, let $w$ be a value of $W_j$ of positive probability, let $i\le n$, and let $P$ be the conditional law of $(A_i,B_i)$ given $W_j=w$, with marginals $P_1,P_2$. Then every law $Q\ll P$ on $\{\pm1\}^2$ with marginals $Q_1,Q_2$ satisfies
+\[
+\Dkl(Q_1\|P_1)+\Dkl(Q_2\|P_2)\le(1+\eta_j)\,\Dkl(Q\|P).
+\]
+\end{enumerate}
+\end{lemma}
+\begin{IEEEproof}
+(a) is proved in Appendix~\ref{app:exist}. (b) Comparing $U_j$ with a constant gives $I(A;B\mid W_j)+\eta_jI(AB;W_j\mid W_{j-1})\le I(A;B\mid W_{j-1})$ after averaging over $w$. Summing over $j$ gives the left inequality, and the right one is data processing, since $A$ and $B$ are functions of $M_1$ and $M_2$.
+
+(c) Write $w=(w',u)$ with $w'$ a value of $W_{j-1}$. Let $V$ be any finite random variable generated from $(A,B)$ and fresh randomness when $W_j=w$, and constant otherwise. Then $U_j'=(U_j,V)$ is admissible in~\eqref{eq:Jfun} for $w'$. By the chain rule, $J_{w'}(U'_j)-J_{w'}(U_j)$ equals $\Prob(U_j=u\mid W_{j-1}=w')$ times
+\[
+I(A;B\mid V,w)-I(A;B\mid w)+\eta_jI(AB;V\mid w),
+\]
+where ``$\mid w$'' means conditioning on $W_j=w$. Minimality makes this nonnegative. With the identity $I(A;B)-I(A;B\mid V)=I(A;V)+I(B;V)-I(AB;V)$ we obtain
+\begin{equation}\label{eq:ribbon}
+I(A;V\mid w)+I(B;V\mid w)\le(1+\eta_j)\,I(AB;V\mid w).
+\end{equation}
+Now fix $Q\ll P$ and $0<\epsilon\le\min_{P(a,b)>0}P(a,b)/Q(a,b)$, and let $V\in\{0,1\}$ with $\Prob(V=1\mid A,B,W_j=w)=\epsilon Q(A_i,B_i)/P(A_i,B_i)$. Then $\Prob(V=1\mid w)=\epsilon$, the law of $(A_i,B_i)$ given $V=1$ is $Q$, and given $V=0$ it is $P_0=(P-\epsilon Q)/(1-\epsilon)$. Since $V$ depends on $(A,B)$ only through $(A_i,B_i)$, $I(AB;V\mid w)=I(A_iB_i;V\mid w)=\epsilon\Dkl(Q\|P)+(1-\epsilon)\Dkl(P_0\|P)$, and $\Dkl(P_0\|P)=O(\epsilon^2)$ by Lemma~\ref{lem:kl}(a). By data processing, $I(A;V\mid w)\ge I(A_i;V\mid w)\ge\epsilon\Dkl(Q_1\|P_1)$, and similarly for $B$. Insert these bounds into~\eqref{eq:ribbon}, divide by $\epsilon$ and let $\epsilon\downarrow0$.
+\end{IEEEproof}
+
+\begin{lemma}[Residual correlation]\label{lem:corr}
+In the setting of Lemma~\ref{lem:filtration}(c),
+\[
+|\Cov(A_i,B_i\mid W_j=w)|\le\eta_j\sqrt{\Var(A_i\mid W_j=w)\Var(B_i\mid W_j=w)}\le\eta_j .
+\]
+\end{lemma}
+\begin{IEEEproof}
+If a variance vanishes, the covariance vanishes. Otherwise let $f(a)$ and $g(b)$ be the standardized coordinates under $P$, with the sign of $g$ chosen so that $\rho=\E_P[fg]\ge0$; thus $\rho$ is the absolute correlation. Put $F=f+g$ and $Q_\lambda=P(1+\lambda F)$, a law for small $|\lambda|$. By Lemma~\ref{lem:kl}(a), $\Dkl_{\rm nats}(Q_\lambda\|P)=\frac{\lambda^2}{2}\E_PF^2+O(\lambda^3)=\lambda^2(1+\rho)+O(\lambda^3)$. The first marginal of $Q_\lambda$ is $P_1(1+\lambda h_1)$ with $h_1=f+\E_P[g\mid A_i]$, so $\Dkl_{\rm nats}(Q_{\lambda,1}\|P_1)=\frac{\lambda^2}{2}\E h_1^2+O(\lambda^3)$. By Cauchy--Schwarz, $\E h_1^2\ge(\E[fh_1])^2=(1+\rho)^2$, and likewise for the second marginal. The cell inequality gives $\lambda^2(1+\rho)^2\le(1+\eta_j)\lambda^2(1+\rho)+O(\lambda^3)$. Dividing by $\lambda^2$ and letting $\lambda\to0$ gives $\rho\le\eta_j$. Signs have variance at most $1$.
+\end{IEEEproof}
+
+\subsection{Energies of the posterior means}
+Let $x_j=\E[X^n\mid W_j]$, $a_j=\E[A\mid W_j]$, $b_j=\E[B\mid W_j]$, $m_j=(a_j+b_j)/2$ and $z_j=(a_j-b_j)/2$. These are vector martingales in $j$, so increments at different times are orthogonal under $\ip\cdot\cdot$. Let
+\[
+C_j=\ip AB-\ip{a_j}{b_j}=\frac1n\sum_i\E\,\Cov(A_i,B_i\mid W_j),\qquad Z=\nrm{z_L}^2\in[0,1].
+\]
+By Lemma~\ref{lem:corr}, $|C_j|\le\eta_j$ for $j\ge1$, and trivially $|C_0|\le1$.
+
+\begin{lemma}[Energies]\label{lem:energy}
+Write $\Delta u_j=u_j-u_{j-1}$, and let
+\[
+E_L=\frac{C_0}{\eta_1}+\sum_{j=1}^{L-1}C_j\Bigl(\frac1{\eta_{j+1}}-\frac1{\eta_j}\Bigr)-\frac{C_L}{\eta_L}\;\le\;T_L:=2+\sum_{j=1}^L\Bigl(\frac{\eta_{j-1}}{\eta_j}-1\Bigr).
+\]
+Then
+\begin{enumerate}
+\item[(a)] $\sum_{j=1}^L\eta_j\nrm{\Delta x_j}^2\le2\ln2\,\omega$;
+\item[(b)] $\sum_{j=1}^L\nrm{\Delta m_j}^2/\eta_j\le E_L+Z/\delta$;
+\item[(c)] $|\ip{m_L}{x_L}|\le\sqrt{2\ln2\,\omega\,(E_L+Z/\delta)}$.
+\end{enumerate}
+\end{lemma}
+\begin{IEEEproof}
+(a) Since $x_0=0$, orthogonality gives $\nrm{x_l}^2=\sum_{j\le l}\nrm{\Delta x_j}^2$. By Lemma~\ref{lem:kl}(b), and because $\sum_iI(X_i;W_l)\le I(X^n;W_l)$ for independent $X_i$, we get $\nrm{x_l}^2\le\frac{2\ln2}{n}I(X^n;W_l)\le\frac{2\ln2}{n}I(AB;W_l)$; the last step is data processing. Abel summation with $\eta_{L+1}=0$ and Lemma~\ref{lem:filtration}(b) give
+\[
+\sum_j\eta_j\nrm{\Delta x_j}^2=\sum_l(\eta_l-\eta_{l+1})\nrm{x_l}^2\le\frac{2\ln2}{n}\sum_j\eta_jI(AB;W_j\mid W_{j-1})\le2\ln2\,\omega .
+\]
+(b) Since $\ip{a_j}{b_j}=\nrm{m_j}^2-\nrm{z_j}^2$, orthogonality gives $\nrm{\Delta m_j}^2=\nrm{m_j}^2-\nrm{m_{j-1}}^2=C_{j-1}-C_j+\nrm{\Delta z_j}^2$. Divide by $\eta_j\ge\delta$, sum, and use $\sum_j\nrm{\Delta z_j}^2\le\nrm{z_L}^2$; summation by parts turns $\sum_j(C_{j-1}-C_j)/\eta_j$ into $E_L$. The bound $E_L\le T_L$ follows from $C_0\le1$, $C_j\le\eta_j$, $-C_L\le\eta_L$ and the positivity of $1/\eta_{j+1}-1/\eta_j$.
+(c) The vector $m_0$ is deterministic and $\E x_L=0$, so $\ip{m_0}{x_L}=0$, and orthogonality gives $\ip{m_L}{x_L}=\sum_j\ip{\Delta m_j}{\Delta x_j}$. Apply Cauchy--Schwarz with weights $\eta_j^{\pm1/2}$ together with (a) and (b).
+\end{IEEEproof}
+
+\subsection{Binary transport}
+\begin{lemma}[Transport]\label{lem:transport}
+With $M_{\rm eq}=\nrm{|m_L|-s}^2$,
+\[
+d_Y\ge s-k\,\ip{m_L}{Y_0}+\tfrac12M_{\rm eq}+b_0Z-\tfrac{\delta}{2}.
+\]
+\end{lemma}
+\begin{IEEEproof}
+Fix a coordinate $i$ and a value $w$ of $W_L$. Write $\mu,\nu,y$ for the conditional means of $A_i,B_i,Y_{0,i}$, $m=(\mu+\nu)/2$, $\zeta=(\mu-\nu)/2$, $c$ for the conditional covariance of $(A_i,B_i)$ and $\varrho$ for the conditional mean of $\ind{Y_{0,i}\ne A_i}+\ind{Y_{0,i}\ne B_i}$. Pointwise, $|Y_0-A|+|Y_0-B|\ge|2Y_0-A-B|$, so $\varrho\ge|m-y|$. Also $\ind{Y_0\ne A}+\ind{Y_0\ne B}\ge\ind{A\ne B}$, so $\varrho\ge(1-\mu\nu-c)/2=(1-m^2+\zeta^2-c)/2$. Let $r=|m|$, and weight the first bound by $kr\in[0,1]$ and the second by $1-kr$. Since $kr|m-y|\ge kr^2-kmy$,
+\[
+\varrho\ge kr^2+(1-kr)\frac{1-r^2}{2}-kmy+(1-kr)\frac{\zeta^2-c}{2}.
+\]
+The exact identity $kr^2+(1-kr)\frac{1-r^2}{2}=s+\frac k2(r-s)^2(1+r+s)$ (Appendix~\ref{app:cert}), together with $\frac k2(1+r+s)\ge\frac k2(1+s)=\frac12$ and $1-kr\ge1-k=2b_0$, gives $\varrho\ge s-kmy+\frac12(r-s)^2+b_0\zeta^2-|c|/2$. By Lemma~\ref{lem:corr}, $|c|\le\eta_L=\delta$. Average over $(i,w)$, and note that $\E[m_{L,i}\,y]=\E[m_{L,i}Y_{0,i}]$ because $m_L$ is $W_L$-measurable.
+\end{IEEEproof}
+
+\subsection{Assembly}
+\begin{proposition}[Master inequality]\label{prop:master}
+For every length-$n$ code with $\bar d_0\le d'\in(0,1/2)$ and every choice of thresholds, with $g'=D_*(d')-(\bar d_1+\bar d_2)/2$,
+\[
+2g'+\frac{A'}{2}M_{\rm eq}+A'b_0Z\le\frac{A'\delta}{2}+\sqrt{\ln2\,\omega\,(E_L+Z/\delta)}+\sqrt{2\ln2\,z}.
+\]
+\end{proposition}
+\begin{IEEEproof}
+Since $W_L$ is conditionally independent of $X^n$ given $M$, the tower property gives $x_L=\E[\E[X^n\mid M]\mid W_L]=A'\E[Y_0\mid W_L]+\E[e\mid W_L]$. As $m_L$ is $W_L$-measurable, $A'\ip{m_L}{Y_0}=\ip{m_L}{x_L}-\ip{m_L}e$. Inserting Lemma~\ref{lem:transport} into Lemma~\ref{lem:replace} gives
+\[
+\bar d_1+\bar d_2\ge2d'+A's-k\ip{m_L}{x_L}+\frac{A'}{2}M_{\rm eq}+A'b_0Z-\frac{A'\delta}{2}-\Bigl\langle e,\frac{A+B}2-km_L\Bigr\rangle .
+\]
+Because $m_L=\E[\frac{A+B}{2}\mid W_L]$, we have $\nrm{\frac{A+B}2-km_L}^2=\nrm{\frac{A+B}2}^2-(2k-k^2)\nrm{m_L}^2\le1$, so the last inner product is at most $\nrm e\le\sqrt{2\ln2\,z}$. By Lemma~\ref{lem:energy}(c) and $k\sqrt2=1$, $k|\ip{m_L}{x_L}|\le\sqrt{\ln2\,\omega(E_L+Z/\delta)}$. Finally $2D_*(d')=2d'+A's$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:main}]
+Take $\eta_j=\delta^{j/L}$. Then $T_L=2+L(\delta^{-1/L}-1)\downarrow T_\delta$ as $L\to\infty$. Drop $M_{\rm eq}\ge0$, bound $E_L\le T_L$, and maximize over $Z\in[0,1]$ and over $(\omega,z)$ in the set allowed by Lemma~\ref{lem:budget}. Letting $L\to\infty$ shows that every code with $\bar d_0\le d'$ satisfies
+\begin{equation}\label{eq:codebound}
+2D_*(d')-(\bar d_1+\bar d_2)\le\Psi_{d'}(\rho_1+\rho_2-1+h(d'),\delta).
+\end{equation}
+The function $(\sigma,d)\mapsto\Psi_d(\sigma,\delta)$ is continuous on $[0,\infty)\times[0,1/2)$: it is a maximum of a jointly continuous function over a compact set $\{0\le z\le\min(\sigma,h(d)),\,0\le\omega\le\sigma-z\}\times[0,1]$ that varies continuously in $(\sigma,d)$. Now let $(R_1,R_2,d,D_1,D_2)$ be achievable and $\gamma>0$ with $d+\gamma<1/2$. For large $n$ there are codes with $\rho_j\le R_j$, $\bar d_0\le d+\gamma$ and $\bar d_j\le D_j+\gamma$. Apply~\eqref{eq:codebound} with $d'=d+\gamma$ and let $\gamma\downarrow0$. Continuity gives the claim for achievable tuples, and continuity again extends it to the closure $\Rmd$. At $d=0$ the reference $d'=\gamma$ is positive, as Lemma~\ref{lem:budget} requires, and the limit has $z\le h(0)=0$.
+\end{IEEEproof}
+
+\begin{remark}[Order of limits]\label{rem:limits}
+The maximum over $Z$ must be kept inside $\Psi$ until the limit $\gamma\downarrow0$ has been taken. The closed form of Corollary~\ref{cor:explicit}(b) holds only under a condition on $\delta$ that depends on $d$ and $\sigma$. Applying it at the approximating values $(d+\gamma,\sigma+O(\gamma))$ and then letting $\gamma\downarrow0$ would leave the boundary case of that condition unjustified. The proof above avoids this.
+\end{remark}
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:asym}}\label{sec:proof2}
+
+\subsection{The upper bound: a sharper per-scale covariance estimate}
+The bound $E_L\le T_L\approx\ln(1/\delta)$ uses only $C_j\le\eta_j$. Proposition~\ref{prop:master} shows that near-optimal codes have small $Z$ and $M_{\rm eq}$, so most cells have side means near $\pm s$. In such cells the cell inequality yields more than Lemma~\ref{lem:corr}: testing it against the reflected product of the marginals gives the following bound.
+
+\begin{lemma}[Reflected-product bound]\label{lem:reflected}
+In the setting of Lemma~\ref{lem:filtration}(c), let $\mu,\nu$ be the means and $c$ the covariance of $P$. If $\eta_j\le1/10$ and there is $\varsigma\in\{\pm1\}$ with $|\mu-\varsigma s|\le1/10$ and $|\nu-\varsigma s|\le1/10$, then
+\[
+c\le\eta_j\,F(\mu,\nu)+46\,\eta_j^2,\qquad F(\mu,\nu)=\frac{(1-\mu^2)(1-\nu^2)}{2\mu\nu}\bigl(\mu\artanh\mu+\nu\artanh\nu\bigr),
+\]
+and $F(\pm s,\pm s)=4s\artanh s=\kappa$.
+\end{lemma}
+\begin{IEEEproof}
+Here $P(a,b)=\frac14[(1+\mu a)(1+\nu b)+cab]$. Let $Q(a,b)=\frac14(1-\mu a)(1-\nu b)$, the product law with means $-\mu,-\nu$. Writing $P=P_1P_2(1+t)$ with $t(a,b)=cab/((1+\mu a)(1+\nu b))$, we get $\Dkl_{\rm nats}(Q\|P)=\Dkl_{\rm nats}(Q_1\|P_1)+\Dkl_{\rm nats}(Q_2\|P_2)-\E_Q\ln(1+t)$, with $\Dkl_{\rm nats}(Q_1\|P_1)=2\mu\artanh\mu$ and $\E_Qt=4\mu\nu c/((1-\mu^2)(1-\nu^2))$. By Lemma~\ref{lem:corr}, $|c|\le\eta_j\le1/10$. Since $(1+\mu a)(1+\nu b)\ge\ell:=(1-s-\frac1{10})^2\ge0.2359>|c|$, we get $P>0$ (so $Q\ll P$) and $|t|\le\eta_j/\ell\le\frac1{10}/\ell\le0.4238<\frac12$ (Appendix~\ref{app:cert}). Since $\ln(1+t)\ge t-t^2$ for $t\ge-1/2$, the cell inequality in the form $(1+\eta_j)\E_Q\ln(1+t)\le\eta_j(\Dkl_{\rm nats}(Q_1\|P_1)+\Dkl_{\rm nats}(Q_2\|P_2))$ gives
+\[
+\frac{4\mu\nu c}{(1-\mu^2)(1-\nu^2)}\le2\eta_j(\mu\artanh\mu+\nu\artanh\nu)+\frac{\eta_j^2}{\ell^2}.
+\]
+Here $\mu\nu\ge \varpi:=(s-\frac1{10})^2\ge0.0987>0$, so we may divide by $4\mu\nu/((1-\mu^2)(1-\nu^2))$. Since $(1-\mu^2)(1-\nu^2)\le1$, the coefficient of $\eta_j^2$ is then at most $1/(4\varpi\ell^2)\le45.47$ (Appendix~\ref{app:cert}). For the value at $(s,s)$, note $F(s,s)=(1-s^2)^2\artanh(s)/s$ and use $1-s^2=2s$ and $\artanh s=\frac12\ln\frac{1+s}{1-s}=\frac12\ln(1+\sqrt2)=\frac12\arsinh1$, so $F(s,s)=4s\artanh s=2s\arsinh1=\kappa$; $F$ is even.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of the upper bound in Theorem~\ref{thm:asym}]
+Fix $\epsilon\in(0,1)$. By continuity of $F$ there is $\gamma_0\in(0,1/10]$ such that $F(\mu,\nu)\le\kappa+\epsilon$ whenever $|\mu-\varsigma s|\le\gamma_0$ and $|\nu-\varsigma s|\le\gamma_0$ for some $\varsigma\in\{\pm1\}$. Consider a code with $\bar d_0\le d'$, where $d'\in(0,\frac{1+2d}{4}]$, so that $A'\ge A_d/2$, and let $\sigma'>0$ be any number with $\sigma'\ge\rho_1+\rho_2-1+h(d')$; only $\omega+z\le\sigma'$ is used below. Let $\delta=\sqrt{\sigma'}$, $L=\lceil\ln^2(1/\delta)\rceil$, $\eta_j=\delta^{j/L}$ and $\alpha=\delta^{-1/L}$. Then $1\le\lambda_L:=L(\alpha-1)/\ln(1/\delta)\le\alpha\le e^{1/\ln(1/\delta)}$. Assume $g'\ge0$, since otherwise there is nothing to prove.
+
+\emph{Step 1 (near-equilibrium).} Proposition~\ref{prop:master} with $E_L\le T_L$, $Z\le1$ and $\omega,z\le\sigma'$ gives
+\[
+\frac{A'}{2}M_{\rm eq}+A'b_0Z\le\frac{A'\delta}{2}+\sqrt{\ln2\,\sigma'(T_L+1/\delta)}+\sqrt{2\ln2\,\sigma'}.
+\]
+Hence $M_{\rm eq}+Z\le\varepsilon_1(\sigma')$, where $\varepsilon_1(\sigma')=O(\sigma'^{1/4})$ depends only on $\sigma'$ and $A_d$.
+
+\emph{Step 2 (good and bad cells).} Call a pair (coordinate $i$, value $w$ of $W_j$) \emph{good} if $|\mu-\varsigma s|\le\gamma_0$ and $|\nu-\varsigma s|\le\gamma_0$, where $\varsigma$ is the sign of $m=(\mu+\nu)/2$. On good pairs with $\eta_j\le\gamma_0$, Lemma~\ref{lem:reflected} gives $c\le\eta_j(\kappa+\epsilon+46\eta_j)$. On the other pairs $c\le\eta_j$ by Lemma~\ref{lem:corr}. Every bad pair has $(\mu-\varsigma s)^2+(\nu-\varsigma s)^2=2(|m|-s)^2+2\zeta^2>\gamma_0^2$. Moreover, $\nrm{z_j}^2\le Z$, and $\nrm{|m_j|-s}^2\le2\nrm{m_L-m_j}^2+2M_{\rm eq}$, with $\nrm{m_L-m_j}^2=\nrm{m_L}^2-\nrm{m_j}^2=C_j-C_L+\nrm{z_L}^2-\nrm{z_j}^2\le\eta_j+\delta+Z$. By Markov's inequality the bad pairs have average weight at most $p_j=(4\eta_j+4\delta+6Z+4M_{\rm eq})/\gamma_0^2$. Therefore
+\[
+C_j\le\eta_j\bigl(\kappa+\epsilon+46\eta_j+p_j\bigr)\qquad(\eta_j\le\gamma_0).
+\]
+
+\emph{Step 3 (summation by parts).} The weights $1/\eta_{j+1}-1/\eta_j=(\alpha-1)/\eta_j$ are positive, so upper bounds on $C_j$ suffice. Use $C_0\le1$, $-C_L\le\delta$, $C_j\le\eta_j$ for the at most $L\ln(1/\gamma_0)/\ln(1/\delta)+1$ indices with $\eta_j>\gamma_0$, Step~2 for the rest, and $\sum_{j\ge1}(\alpha-1)\eta_j\le1$. This gives
+\[
+E_L\le\alpha+1+\lambda_L\ln\tfrac1{\gamma_0}+(\alpha-1)+46+\frac{4}{\gamma_0^2}+\lambda_L\ln\tfrac1\delta\Bigl(\kappa+\epsilon+\frac{4\delta+10\varepsilon_1(\sigma')}{\gamma_0^2}\Bigr)=:E^*(\sigma').
+\]
+$E^*$ depends only on $\sigma'$, $\epsilon$ and $A_d$, and $E^*(\sigma')=(\kappa+\epsilon+o(1))\frac12\ln\frac1{\sigma'}$ as $\sigma'\downarrow0$.
+
+\emph{Step 4 (conclusion).} Insert $E_L\le E^*$ into Proposition~\ref{prop:master}, split the square root, and use $\max_Z(\sqrt{\ln2\,\omega Z/\delta}-A'b_0Z)\le\ln2\,\sigma'/(4A'b_0\delta)=O(\sqrt{\sigma'})$:
+\[
+2g'\le\sqrt{\ln2\,\sigma'E^*(\sigma')}+O(\sqrt{\sigma'}),
+\]
+where the $O(\cdot)$ depends only on $A_d$. Hence there is $\sigma_0(\epsilon)>0$ such that every such code with $\sigma'\le\sigma_0$ satisfies $g'\le B_\epsilon(\sigma'):=\sqrt{(\kappa+2\epsilon)\ln2\,\sigma'\ln(1/\sigma')/8}$, a continuous function that increases on $(0,1/e)$. For an achievable point with $R_1+R_2\le1-h(d)+\sigma$, $\sigma>0$, pass to codes with $d'=d+\gamma$ as in the proof of Theorem~\ref{thm:main}, and take $\sigma'=\sigma+h(d+\gamma)-h(d)$. Then $g'\ge D_*(d+\gamma)-(D_1+D_2)/2-\gamma$, and letting $\gamma\downarrow0$ and passing to the closure gives $G_d(\sigma)\le B_\epsilon(\sigma)$ for $\sigma<\min(\sigma_0,1/e)$. Since $\epsilon$ was arbitrary, the upper bound follows.
+\end{IEEEproof}
+
+\subsection{The lower bound}
+\begin{IEEEproof}[Proof of Proposition~\ref{prop:constructions}]
+(a) Here $\Prob(X=1)=1-\tfrac12=\tfrac12$ and $\Prob(X\ne Y_1)=\Prob(Y_1=0,Y_2=1)=D$. The sum constraint in~\eqref{eq:egc} equals $H(X)+I(Y_1;Y_2)=1+I(Y_1;Y_2)$ because $X$ is a function of $(Y_1,Y_2)$. By symmetry $I(X;Y_1)=I(X;Y_2)$, and $I(X;Y_1)+I(X;Y_2)\le I(X;Y_1Y_2)+I(Y_1;Y_2)$, so equal rates $(1+\sigma)/2$ are feasible. The side marginal is $q+\Delta$ and the covariance is $c=\sqrt2\Delta-\Delta^2$ (Appendix~\ref{app:cert}). By Lemma~\ref{lem:kl}(d), $\ln2\,I(Y_1;Y_2)=\frac{c^2}{2V}(1+O(\Delta))$ with $2V\to q^2$, so $\sigma=(2K+O(\Delta))\Delta^2$.
+
+(b) In the slice, $\Prob(X=1\mid U)=\tfrac12-u$ and the side error is $D_u$; complementing preserves the distortions and makes $X$ fair. With $Y_0=X$ a function of $(Y_1,Y_2)$, the right side of the sum constraint in~\eqref{eq:zb} is $2I(X;U)+H(X\mid U)+I(Y_1;Y_2\mid U)=1+I(X;U)+I(Y_1;Y_2\mid U)$. Moreover $I(X;UY_1)+I(X;UY_2)\le2I(X;U)+I(X;Y_1Y_2\mid U)+I(Y_1;Y_2\mid U)$, and the two terms on the left are equal by symmetry, so equal rates are feasible. By Lemma~\ref{lem:kl}(c), $I(X;U)=1-h(\tfrac12-u)\le2u^2/(\ln2(1-2u))$. The slice has side marginal $q-su$ and covariance $su-s^2u^2$ (Appendix~\ref{app:cert}), so Lemma~\ref{lem:kl}(d) and $s^2=2q^2$ give $I(Y_1;Y_2\mid U)\le(2/\ln2)u^2(1+O(u))$.
+
+(c) Let $(U,Y_0,Y_1,Y_2)$ be the ZB code of (b), with $Y_0$ fair, and let $X=Y_0\oplus N$ with $N\sim\mathrm{Bern}(d)$ independent of everything. Then $\Prob(X\ne Y_0)=d$ and $\Prob(X\ne Y_j)=d+A_d\Prob(Y_0\ne Y_j)=D_*(d)-A_d\Delta$. By the Markov chain $X-Y_0-(U,Y_1,Y_2)$, $I(X;Y_0Y_1Y_2\mid U)=I(X;Y_0\mid U)$ and $I(X;U)+I(X;Y_0\mid U)=I(X;Y_0)=1-h(d)$. So the sum constraint equals $1-h(d)+I(X;U)+I(Y_1;Y_2\mid U)\le1-h(d)+\sigma$, using $I(X;U)\le I(Y_0;U)$. Equal rates are feasible by the same symmetry argument as in (b).
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of the lower bound in Theorem~\ref{thm:asym}]
+$G_d$ is nondecreasing. By Proposition~\ref{prop:constructions}(b),(c) and $\Rmd_{\rm ZB}\subseteq\Rmd$, $G_d(\sigma(u))\ge A_d\cdot2qu$, where $\sigma(u)\le(4/\ln2)u^2(1+C_0u)$ for some constant $C_0$ and all small $u$. Given small $\sigma>0$, take $u=\frac12\sqrt{\ln2\,\sigma}\,(1-\sigma^{1/4})$. Then $\sigma(u)\le\sigma(1-\sigma^{1/4})^2(1+C_0\sqrt\sigma)\le\sigma$ for small $\sigma$, so $G_d(\sigma)\ge A_d\,q\sqrt{\ln2\,\sigma}\,(1-\sigma^{1/4})$, and $q=1-k$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Proof of Theorem~\ref{thm:local}}\label{sec:proof3}
+
+In this section variables are bits. The converse rests on one inequality for a single law of $(Y_0,Y_1,Y_2)\in\{0,1\}^3$. Write $t=\Prob(Y_0=1)-\tfrac12$, $I_r=I(Y_1;Y_2)$, $d_Y=\Prob(Y_0\ne Y_1)+\Prob(Y_0\ne Y_2)$ and $\delta_Y=(s-d_Y)/2$.
+
+\begin{lemma}[Local transport]\label{lem:localtransport}
+For every $\eta\in(0,1]$ there is $C_\eta<\infty$ such that for every law of $(Y_0,Y_1,Y_2)$,
+\[
+\delta_Y\le(1+\eta)\sqrt{\frac{I_r}{2K}}+\frac{s|t|}{\sqrt2}+C_\eta\,(I_r+t^2).
+\]
+\end{lemma}
+\begin{IEEEproof}
+Let $r_{ab}=\Prob(Y_1=a,Y_2=b)$, $m_j=\Prob(Y_j=1)$, $c=r_{11}-m_1m_2$, $u=\frac{m_1+m_2}{2}-q$ and $y=\frac{m_1-m_2}2$.
+
+\emph{(i) Two transport bounds.} Pointwise, $\ind{Y_0\ne Y_1}+\ind{Y_0\ne Y_2}\ge\ind{Y_1\ne Y_2}$, and
+\[
+\ind{Y_0\ne Y_1}+\ind{Y_0\ne Y_2}\ge\ind{Y_1=Y_2=0}-\ind{Y_1=Y_2=1}+2Y_0-1
+\]
+(check the eight cases). Taking expectations, $d_Y\ge m_1+m_2-2r_{11}$ and $d_Y\ge1-m_1-m_2+2t$. By the exact identities of Appendix~\ref{app:cert}, these read
+\begin{equation}\label{eq:twotransport}
+\delta_Y\le c-su+u^2-y^2,\qquad\delta_Y\le u-t .
+\end{equation}
+
+\emph{(ii) Reduction.} If $\delta_Y<0$ there is nothing to prove. Complementing all three bits preserves $\delta_Y$, $I_r$, $|t|$ and $c$, and maps $u\mapsto s-u$. So we may assume $u\le s/2$ and $\delta_Y\ge0$. The first bound in~\eqref{eq:twotransport} gives $u(s-u)\le c$. If $u\ge0$, then $s-u\ge s/2$ and so $u\le2|c|/s$; the second bound gives $u\ge t$. Hence $|u|\le2|c|/s+|t|$, and $y^2\le|c|+s|u|+u^2$. Adding $s$ times the second bound to the first and using $1+s=\sqrt2$,
+\begin{equation}\label{eq:sqrt2delta}
+\sqrt2\,\delta_Y\le c-st+u^2\le|c|+s|t|+\frac{8c^2}{s^2}+2t^2 .
+\end{equation}
+
+\emph{(iii) Sharp constant near equilibrium.} By Lemma~\ref{lem:kl}(d), $c^2\le\ln2\,I_r/8$. Suppose $I_r+t^2\le\varepsilon$. Then $|c|$, $|t|$, $|u|$ and $|y|$ are all bounded by a function of $\varepsilon$ that tends to $0$ with $\varepsilon$, so $m_1,m_2\to q$, $V=m_1(1-m_1)m_2(1-m_2)\to q^2/2$, and $\sum\Pi^{-2}$ stays bounded. The lower bound in Lemma~\ref{lem:kl}(d) gives $c^2\le2V\ln2\,I_r/(1-|c|\,V\sum\Pi^{-2}/3)$. Since $1/K=\ln2\,q^2=2(q^2/2)\ln2$, there is $\varepsilon_\eta>0$ such that $I_r+t^2\le\varepsilon_\eta$ implies $|c|\le(1+\eta)\sqrt{I_r/K}$. With~\eqref{eq:sqrt2delta} and $c^2\le\ln2\,I_r/8$ this proves the claim with constant $(\ln2/s^2+2)/\sqrt2$.
+
+\emph{(iv) Far from equilibrium.} If $I_r+t^2>\varepsilon_\eta$, then $\delta_Y\le s/2<\frac{s}{2\varepsilon_\eta}(I_r+t^2)$. Take $C_\eta=\max\{(\ln2/s^2+2)/\sqrt2,\ s/(2\varepsilon_\eta)\}$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:local}]
+\emph{Upper bounds.} Proposition~\ref{prop:constructions}(a) gives $\sigma_{\rm EGC}(\Delta)\le(2K+o(1))\Delta^2$. For ZB, take $u=\Delta/(2q)$ in Proposition~\ref{prop:constructions}(b): $\sigma\le(4/\ln2)(\Delta/2q)^2(1+o(1))=(K+o(1))\Delta^2$.
+
+\emph{ZB converse.} Take a point of the (unclosed) ZB set with central distortion $D_0\le1/2$, auxiliary $U$, and $D_0'=\Prob(X\ne Y_0)\le D_0$. In the slice $U=v$ let $\tau_v=\Prob(X=1\mid v)-\tfrac12$, $t_v=\Prob(Y_0=1\mid v)-\tfrac12$ and $d_0(v)=\Prob(X\ne Y_0\mid v)$, so that $|t_v|\le|\tau_v|+d_0(v)$. Since $2I(X;U)+I(X;Y_0Y_1Y_2\mid U)\ge I(X;U)+I(X;Y_0)\ge I(X;U)+1-h(D_0')$, the excess $\sigma_{\rm pt}=R_1+R_2-1$ satisfies
+\[
+\sigma_{\rm pt}\ge I(X;U)+\E\,I_r(U)-h(D_0),\qquad I(X;U)\ge\frac{2}{\ln2}\E\tau_U^2
+\]
+by Lemma~\ref{lem:kl}(c). The side distortions satisfy $(D_1+D_2)/2\ge\E\,d_Y(U)/2-D_0'$, so $\Delta_{\rm pt}:=D_*(0)-(D_1+D_2)/2\le\E\,\delta_Y(U)+D_0$. Apply Lemma~\ref{lem:localtransport} in each slice. With $\alpha=(1+\eta)/\sqrt{2K}$, $\beta=s/\sqrt2$ and $\Lambda=2/\ln2$, Cauchy--Schwarz and Jensen give
+\[
+\E\bigl[\alpha\sqrt{I_r(U)}+\beta|\tau_U|\bigr]\le\sqrt{\alpha^2+\beta^2/\Lambda}\,\sqrt{\E I_r(U)+\Lambda\E\tau_U^2}\le\frac{1+\eta}{\sqrt K}\sqrt{\sigma_{\rm pt}+h(D_0)},
+\]
+because $\frac1{2K}+\frac{s^2\ln2}{4}=\frac{\ln2\,q^2}{2}+\frac{\ln2\,q^2}{2}=\frac1K$. The remaining terms are at most $\frac{s}{\sqrt2}D_0+2C_\eta(\sigma_{\rm pt}+h(D_0)+D_0)+D_0$. These bounds are continuous in $(\sigma_{\rm pt},D_0)$, so they pass to the closure. At $D_0=0$,
+\[
+\Delta_{\rm pt}\le(1+\eta)\sqrt{\sigma_{\rm pt}/K}+2C_\eta\,\sigma_{\rm pt}.
+\]
+Letting $\Delta\downarrow0$ and then $\eta\downarrow0$ gives $\sigma_{\rm ZB}(\Delta)\ge(K-o(1))\Delta^2$.
+
+\emph{EGC converse.} Now the time-sharing variable $Q$ is independent of $X$, so $\tau_v=0$ and $|t_v|\le d_0(v)$ in every slice. Moreover $I(X;Y_0Y_1Y_2\mid Q)\ge1-\E h(d_0(Q))\ge1-h(D_0')$ by concavity of $h$, so $\sigma_{\rm pt}\ge\E I_r(Q)-h(D_0)$. Lemma~\ref{lem:localtransport} and Jensen give $\Delta_{\rm pt}\le(1+\eta)\sqrt{(\sigma_{\rm pt}+h(D_0))/(2K)}+\frac{s}{\sqrt2}D_0+2C_\eta(\sigma_{\rm pt}+h(D_0)+D_0)+D_0$. Without the term $\beta|\tau|$ the coefficient is $\alpha=(1+\eta)/\sqrt{2K}$ instead of $(1+\eta)/\sqrt K$. Passing to the closure and setting $D_0=0$ gives $\Delta_{\rm pt}\le(1+\eta)\sqrt{\sigma_{\rm pt}/(2K)}+2C_\eta\sigma_{\rm pt}$. Hence $\sigma_{\rm EGC}(\Delta)\ge(2K-o(1))\Delta^2$.
+\end{IEEEproof}
+
+\begin{remark}[Positive central distortion]\label{rem:dpos}
+For $d\in(0,1/2)$ we expect $\sigma_{\rm EGC}(\Delta;d)=(2K+o(1))\Delta^2$ and $\sigma_{\rm ZB}(\Delta;d)=(K+o(1))\Delta^2$, so that the factor $2$ would not depend on $d$. A heuristic local expansion supports this. In the EGC case the posterior-error direction and the side-covariance direction carry squared dual norms $4d(1-d)/(2K)$ and $(1-2d)^2/(2K)$, which sum to $1/(2K)$ for every $d$. We have not written a complete proof of the required local compactness inequality, so this is \emph{not} claimed as a theorem. Multi-start local optimization (Appendix~\ref{app:cert}) gives the following values of $\sigma/(K\Delta^2)$ for EGC (over all laws of $(X,Y_0,Y_1,Y_2)$ with fair $X$) and for ZB (with a fair common bit): at $d=0.1$, EGC $1.851,1.922,1.960$ and ZB $1.005,1.003,1.001$ for $\Delta=0.01,0.005,0.0025$; at $d=0.3$, EGC $1.744,1.864,1.930$ and ZB $1.016,1.008,1.004$. These are local optima and therefore evidence only. Theorem~\ref{thm:asym} needs none of this: its lower bound uses the lifting of Proposition~\ref{prop:constructions}(c), which loses the factor $A_d$.
+\end{remark}
+
+%=====================================================================
+\section{Discussion: the logarithmic gap}\label{sec:disc}
+
+The converse and the best known codes differ by the factor $\sqrt{\ln(1/\sigma)}$. The logarithm arises in Lemma~\ref{lem:energy}(b): each of the $\approx\ln(1/\delta)$ geometric scales contributes $\approx C_j/\eta_j\approx\kappa$ to the $m$-energy. Lemma~\ref{lem:reflected} sharpens the per-scale contribution from $1$ (or $1-s^2$ with the plain correlation bound) to $\kappa$. It does not change the number of scales, and the next remark suggests that the per-scale contribution cannot be lowered further.
+
+\begin{remark}[The per-scale estimate is sharp for one source]\label{rem:dsbs}
+Let $(A,B)$ be a pair of uniform signs with $\E[AB]=s^2$. Consider equiprobable splits $W=\pm1$ under which both conditional means equal $\pm m$ and $\E[AB\mid W]=s^2$. In nats, let $I_m$ and $H_m$ denote $I(A;B\mid W)$ and $H(A,B\mid W)$. Exact differentiation, using $(1\pm s)^2=1\pm2s+s^2$, gives $I_m'(s)=0$, $I_m''(s)=1$ and $H_m'(s)=-\arsinh1$. Hence the stationary point of $I_m-\eta H_m$ near $m=s$ has residual covariance $C(\eta)=s^2-m(\eta)^2=\kappa\eta+O(\eta^2)$. If these splits are the minimizers in~\eqref{eq:Jfun}, then the bound $C_j\le(\kappa+o(1))\eta_j$ of Lemma~\ref{lem:reflected} is attained to first order. The energy along geometric scales is then $\int_\delta^{s^2}C'(\eta)\frac{d\eta}{\eta}=\frac{C(s^2)}{s^2}-\frac{C(\delta)}{\delta}+\int_\delta^{s^2}\frac{C(\eta)}{\eta^2}d\eta=\kappa\ln\frac1\delta+O(1)$. That the symmetric splits are the global minimizers is verified only numerically, for $\eta\in\{0.05,0.02,0.01,0.003,0.001\}$, by a tangent-plane check on a grid of the simplex (Appendix~\ref{app:cert}). The remark concerns only the energy bound. It does not show that Theorem~\ref{thm:asym} is tight. Tightness would also require codes whose source-posterior increments align with the $m$-increments scale by scale in the Cauchy--Schwarz step of Lemma~\ref{lem:energy}(c), and we know of no such codes.
+\end{remark}
+
+Thus removing the logarithm requires coupling the scales, for instance through a single-letter bound that exploits the alignment cost directly, or else finding codes that beat ZB at first order. Either outcome would settle the first-order behaviour of $D^{\rm bin}$ at its known endpoint. It would also bear on whether the ZB region is tight for the binary source.
+
+%=====================================================================
+\appendices
+
+\section{Proof of Lemma~\ref{lem:kl}}\label{app:kl}
+(a) For $t\ge0$, $\varphi''''(t)=2/(1+t)^3>0$, so Taylor's theorem gives $\varphi(t)\ge t^2/2-t^3/6$. For $-1\le t\le0$, $\varphi(t)=\sum_{n\ge2}|t|^n/(n(n-1))\ge t^2/2$. For the upper bounds, $\varphi(t)=\int_0^t\!\int_0^x\frac{dy}{1+y}\,dx$. This is at most $t^2/2$ for $t\ge0$, and at most $t^2/(2(1+t))=t^2/(2(1-|t|))$ for $-1<t\le0$.
+(b) This is Pinsker's inequality, since $|\mu-\mu'|=2\,\mathrm{TV}(P,P')$. For the second claim apply it to $P_{X\mid W=w}$ against the uniform law and average over $w$.
+(c) The first claim is (b) with $\mu-\mu'=2\tau$. For the second, apply (a) with $t=\pm2u$ under the uniform law.
+(d) Total variation between the joint law and $\Pi$ is $2|c|$, so Pinsker gives $\ln2\,I\ge8c^2$. Moreover $t=(P-\Pi)/\Pi=\pm c/\Pi$, so $\E_\Pi t^2=c^2\sum\Pi^{-1}=c^2/V$ and $\E_\Pi|t|^3=|c|^3\sum\Pi^{-2}$. Apply (a), and note $|t|\le\tau$.
+
+\section{Existence of minimizers}\label{app:exist}
+Fix $j$ and $w$, and let $P$ be the conditional law of $(A,B)$ given $W_{j-1}=w$, supported on a finite set $\mathcal S$ of size $N$. A finite random variable $U$ generated from $(A,B)$ and independent randomness is the same as a decomposition $P=\sum_u\pi_uP_u$ into laws $P_u$ on $\mathcal S$. Then $J_w(U)=\sum_u\pi_u\phi(P_u)+\eta_jH(P)$ with $\phi(R)=I_R(A;B)-\eta_jH_R(A,B)$, which is continuous on the simplex $\Delta_{\mathcal S}$. So $\inf_UJ_w(U)-\eta_jH(P)$ is the lower convex envelope $\breve\phi(P)$. The convex hull of the compact graph of $\phi$ is compact, so $\breve\phi(P)$ is attained, and by Carath\'eodory's theorem it is attained by a decomposition with at most $N+1$ parts.
+
+\section{Certified constants and numerical evidence}\label{app:cert}
+Every identity in $\mathbb Q(\sqrt2)$ used above is checked in exact arithmetic. These are $1-s^2=2s$, $k(1+s)=1$, $1-2q=s$, $2q(1-q)=s$, $(1-q)^2=\frac12$, $s^2=2q^2$, $\frac12-s-q^2=0$, $(1+s)/(1-s)=1+\sqrt2$ and $-1+4q+2qs=s$. Also checked are the cubic transport identity of Lemma~\ref{lem:transport}, as a polynomial identity in $r$; the parametrization identities behind~\eqref{eq:twotransport}, as degree-two polynomial identities in $(u,y,c)$; and the moments of the two constructions. The pointwise inequalities of Lemmas~\ref{lem:transport} and~\ref{lem:localtransport} are checked by enumeration. Interval arithmetic at $40$ digits encloses every printed constant, including, with $\ell=(1-s-\frac1{10})^2$ and $\varpi=(s-\frac1{10})^2$, the bounds $\ell\ge0.2359$, $\frac1{10}/\ell\le0.4238$, $\varpi\ge0.0987$ and $1/(4\varpi\ell^2)\le45.47$. (These are evaluated at the exact values of $\ell$ and $\varpi$; composing the rounded values would give the weaker but still sufficient $0.4240$ and $45.52$.) It also certifies both columns of Table~\ref{tab:num}, with outward rounding. The upper bounds evaluate~\eqref{eq:Psi} at $d=0$ with the exact maximum over $Z\ge0$ (dropping $Z\le1$ only enlarges it). The lower bounds evaluate the exact excess rate of the code of Proposition~\ref{prop:constructions}(b) at a certified $u$.
+
+Two computations are floating-point evidence only. They are the global tangent-plane check behind Remark~\ref{rem:dsbs} and the local optimizations behind Remark~\ref{rem:dpos}. In the first, the gap between the objective and the tangent plane at the symmetric split is $\ge-8\cdot10^{-16}$ on a grid of step $1/160$ refined by Nelder--Mead. In addition, $C(\eta)/\eta=0.7969,0.7559,0.7429,0.7339,0.7314$ at $\eta=0.05,0.02,0.01,0.003,0.001$, against $\kappa\approx0.7302$. Neither computation is used in any theorem. The scripts and their recorded outputs are archived with the supplementary material.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and all printed constants were certified in exact or interval arithmetic. A Lean~4 formalization of the arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
