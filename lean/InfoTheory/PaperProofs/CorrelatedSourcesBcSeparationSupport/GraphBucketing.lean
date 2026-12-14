@@ -1,4 +1,6 @@
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.GraphRelaxation
+import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.AsymmetricDominance
+import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.AsymmetricEqualization
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.GraphChannel
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.GrayWynerLaws
 import InfoTheory.Solutions.BroadcastChannelThreeReceiversSupport.Channel
@@ -397,6 +399,254 @@ theorem graph_dyadic_entropy_bound (G : Finset (U × V)) (μ : ProbDist (U × V)
   dsimp only [C] at hsum
   linarith
 
+private theorem bucket_tail_mass_of_le {A : Type*} [Fintype A] (P : ProbDist A)
+    (M : ℕ) (hA : Fintype.card A ≤ M) (hM : 2 ≤ M) :
+    let L := ⌈2 * log2 (M : ℝ)⌉₊
+    ∑ a, P.pmf a * (if dyadicBucket L (pmf_le_one P a) = 0 then 1 else 0) ≤ 1 / (M : ℝ) := by
+  intro L
+  have hpos : (0 : ℝ) < M := by exact_mod_cast (show 0 < M by omega)
+  calc
+    _ ≤ ∑ _a : A, 1 / (M : ℝ)^2 := by
+      refine Finset.sum_le_sum (fun a _ => ?_)
+      split_ifs with h
+      · rw [mul_one]
+        exact ((dyadicBucket_eq_zero_iff L (pmf_le_one P a)).mp h).trans (bucket_tail_rpow M hM)
+      · rw [mul_zero]
+        positivity
+    _ ≤ (M : ℝ) * (1 / (M : ℝ)^2) := by
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hA) (by positivity)
+    _ = _ := by field_simp
+
+private theorem asymmetricEdgeProfile_mono_left (a b i y : ℝ) :
+    Monotone (fun x => asymmetricEdgeProfile a b i x y) := by
+  intro x x' hx
+  dsimp [asymmetricEdgeProfile]
+  gcongr
+
+private theorem asymmetricEdgeProfile_mono_right (a b i x : ℝ) :
+    Monotone (asymmetricEdgeProfile a b i x) := by
+  intro y y' hy
+  dsimp [asymmetricEdgeProfile]
+  gcongr
+
+private theorem asymmetric_profile_simplex {h : LPEntropies} (hh : h.InOpenCone)
+    {x y : ℝ} (hx : x ∈ Set.Icc 0 h.h₁) (hy : y ∈ Set.Icc 0 h.h₂) :
+    ∃ ω : Fin 4 → ℝ, lpSimplex ω ∧ lpDemand1 h ω ≤ x ∧ lpDemand2 h ω ≤ y ∧
+      asymmetricEdgeProfile h.a h.b h.i x y ≤ lpJoint h ω := by
+  have h₁ : h.a+h.i = h.h₁ := by unfold LPEntropies.a LPEntropies.i; ring
+  have h₂ : h.b+h.i = h.h₂ := by unfold LPEntropies.b LPEntropies.i; ring
+  have h₁₂ : h.a+h.b+h.i = h.h₁₂ := by unfold LPEntropies.a LPEntropies.b LPEntropies.i; ring
+  obtain ⟨f,A,B,O,hf,hA,hB,hO,hs,hx',hy',he⟩ := asymmetricConvexHullDominance hh.1 hh.2.1 hh.2.2
+    (show x ∈ Set.Icc 0 (h.a+h.i) by rwa [h₁]) (show y ∈ Set.Icc 0 (h.b+h.i) by rwa [h₂])
+  refine ⟨![f,B,A,O],⟨fun j => ?_,?_⟩,?_ ,?_,?_⟩
+  · fin_cases j <;> assumption
+  · unfold lpObjective
+    change f+B+A+O = 1
+    linarith
+  · simpa [lpDemand1,h₁] using hx'
+  · simpa [lpDemand2,h₂] using hy'
+  · change _ ≤ f*h.h₁₂+B*h.b+A*h.a
+    rw [← h₁₂]
+    linarith only [he]
+
+/-- The printed joint-entropy overhead for unequal alphabet sizes. -/
+noncomputable def asymmetricBucketingOverhead (M : ℕ) (M₁ M₂ : ℕ) (K : ℝ) : ℝ :=
+  K + 2*log2 ((⌈2*log2 (M : ℝ)⌉₊ : ℝ)+1) + 2*log2 ((M₁ : ℝ)*M₂)/M
+
+theorem average_lpSimplex {A : Type*} [Fintype A] (P : ProbDist A)
+    (w : A → Fin 4 → ℝ) (hw : ∀ a, lpSimplex (w a)) :
+    lpSimplex (fun j => ∑ a, P.pmf a * w a j) := by
+  refine ⟨fun j => Finset.sum_nonneg fun a _ => mul_nonneg (P.nonneg a) ((hw a).1 j),?_⟩
+  simp only [lpObjective, ← Finset.sum_add_distrib, ← mul_add]
+  have he (a : A) : w a 0+w a 1+w a 2+w a 3 = 1 := (hw a).2
+  simp only [he, mul_one, P.sum_one]
+
+theorem lpDemand1_average {A : Type*} [Fintype A] (P : ProbDist A)
+    (h : LPEntropies) (w : A → Fin 4 → ℝ) :
+    lpDemand1 h (fun j => ∑ a, P.pmf a * w a j) = ∑ a, P.pmf a * lpDemand1 h (w a) := by
+  simp only [lpDemand1, Finset.sum_mul, mul_add, Finset.sum_add_distrib, mul_assoc]
+
+theorem lpDemand2_average {A : Type*} [Fintype A] (P : ProbDist A)
+    (h : LPEntropies) (w : A → Fin 4 → ℝ) :
+    lpDemand2 h (fun j => ∑ a, P.pmf a * w a j) = ∑ a, P.pmf a * lpDemand2 h (w a) := by
+  simp only [lpDemand2, Finset.sum_mul, mul_add, Finset.sum_add_distrib, mul_assoc]
+
+theorem lpJoint_average {A : Type*} [Fintype A] (P : ProbDist A)
+    (h : LPEntropies) (w : A → Fin 4 → ℝ) :
+    lpJoint h (fun j => ∑ a, P.pmf a * w a j) = ∑ a, P.pmf a * lpJoint h (w a) := by
+  simp only [lpJoint, Finset.sum_mul, mul_add, Finset.sum_add_distrib, mul_assoc]
+
+set_option maxHeartbeats 1800000 in
+/-- Theorem 4(2), equation (asym-bucket) on the actual edge-supported law.
+The barycentric weights simultaneously witness both marginal entropy lower
+bounds and the joint entropy upper bound. -/
+theorem asymmetric_graph_dyadic_dominance (G : Finset (U × V)) (μ : ProbDist (U × V))
+    (hμ : ∀ z, 0 < μ.pmf z → z ∈ G) (h : LPEntropies) (hh : h.InOpenCone)
+    (M : ℕ) (hMU : Fintype.card U ≤ M) (hMV : Fintype.card V ≤ M) (hM : 2 ≤ M)
+    (L K : ℝ) (hL : 0 < L) (hK : 0 ≤ K)
+    (hU : log2 (Fintype.card U : ℝ) ≤ h.h₁*L) (hV : log2 (Fintype.card V : ℝ) ≤ h.h₂*L)
+    (hprofile : ∀ (S : Finset U) (T : Finset V), (edgeRectangle G S T).Nonempty →
+      log2 ((edgeRectangle G S T).card : ℝ) ≤
+        L * asymmetricEdgeProfile h.a h.b h.i (log2 (S.card : ℝ)/L) (log2 (T.card : ℝ)/L) + K) :
+    ∃ ω : Fin 4 → ℝ, lpSimplex ω ∧
+      L * lpDemand1 h ω - 1 ≤ shannonEntropy μ.fst ∧
+      L * lpDemand2 h ω - 1 ≤ shannonEntropy μ.snd ∧
+      shannonEntropy μ ≤ L * lpJoint h ω + asymmetricBucketingOverhead M (Fintype.card U) (Fintype.card V) K := by
+  let B := ⌈2 * log2 (M : ℝ)⌉₊
+  let b₁ (u : U) := dyadicBucket B (pmf_le_one μ.fst u)
+  let b₂ (v : V) := dyadicBucket B (pmf_le_one μ.snd v)
+  let b (x : U × V) := (b₁ x.1,b₂ x.2)
+  let P := μ.map b
+  let J := Fin (B+1)
+  let S (i : J) := Finset.univ.filter (fun u => b₁ u = i)
+  let T (i : J) := Finset.univ.filter (fun v => b₂ v = i)
+  let R (z : J × J) := edgeRectangle G (S z.1) (T z.2)
+  let d₁ := log2 (Fintype.card U : ℝ)
+  let d₂ := log2 (Fintype.card V : ℝ)
+  let cap₁ (i : J) := min (i.val : ℝ) d₁
+  let cap₂ (i : J) := min (i.val : ℝ) d₂
+  let score₁ (i : J) := if i = 0 then 0 else cap₁ i-1
+  let score₂ (i : J) := if i = 0 then 0 else cap₂ i-1
+  let tail (z : J × J) : ℝ := if z.1 = 0 ∨ z.2 = 0 then 1 else 0
+  let D := log2 ((Fintype.card U : ℝ) * Fintype.card V)
+  have : Nonempty U := by
+    by_contra h
+    let : IsEmpty U := not_nonempty_iff.mp h
+    simpa using μ.fst.sum_one
+  have : Nonempty V := by
+    by_contra h
+    let : IsEmpty V := not_nonempty_iff.mp h
+    simpa using μ.snd.sum_one
+  have hucard : (1 : ℝ) ≤ Fintype.card U := by exact_mod_cast (Fintype.card_pos (α := U))
+  have hvcard : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast (Fintype.card_pos (α := V))
+  have hd₁ : 0 ≤ d₁ := div_nonneg (Real.log_nonneg hucard) (Real.log_nonneg (by norm_num))
+  have hd₂ : 0 ≤ d₂ := div_nonneg (Real.log_nonneg hvcard) (Real.log_nonneg (by norm_num))
+  have hD : 0 ≤ D := by
+    exact div_nonneg (Real.log_nonneg (one_le_mul_of_one_le_of_one_le hucard hvcard)) (Real.log_nonneg (by norm_num))
+  have hR (x : U × V) (hx : 0 < μ.pmf x) : x ∈ R (b x) := by
+    simp [R,b,edgeRectangle,S,T,hμ x hx]
+  have hscore₁ (i : J) : -1 ≤ score₁ i := by
+    by_cases hi : i = 0
+    · simp [score₁,hi]
+    · rw [show score₁ i = cap₁ i-1 from ite_eq_right hi]
+      have hc : 0 ≤ cap₁ i := le_min (Nat.cast_nonneg _) hd₁
+      linarith only [hc]
+  have hscore₂ (i : J) : -1 ≤ score₂ i := by
+    by_cases hi : i = 0
+    · simp [score₂,hi]
+    · rw [show score₂ i = cap₂ i-1 from ite_eq_right hi]
+      have hc : 0 ≤ cap₂ i := le_min (Nat.cast_nonneg _) hd₂
+      linarith only [hc]
+  have hw (z : J × J) : ∃ w : Fin 4 → ℝ, lpSimplex w ∧
+      L*lpDemand1 h w ≤ score₁ z.1+1 ∧ L*lpDemand2 h w ≤ score₂ z.2+1 ∧
+      (0 < P.pmf z → log2 ((R z).card : ℝ) ≤ L*lpJoint h w + K + D*tail z) := by
+    by_cases hz : 0 < P.pmf z ∧ ¬ (z.1 = 0 ∨ z.2 = 0)
+    · obtain ⟨x,hx,hxp⟩ := pmf_map_pos_exists μ b hz.1
+      have hmem : x ∈ R z := hx ▸ hR x hxp
+      have hne : (R z).Nonempty := ⟨x,hmem⟩
+      obtain ⟨hzi,hzj⟩ := not_or.mp hz.2
+      have hs : (S z.1).Nonempty := ⟨x.1,(Finset.mem_filter.mp hmem).2.1⟩
+      have ht : (T z.2).Nonempty := ⟨x.2,(Finset.mem_filter.mp hmem).2.2⟩
+      have hSc : log2 ((S z.1).card : ℝ) ≤ cap₁ z.1 := log2_bucket_card μ.fst B z.1 hzi hs
+      have hTc : log2 ((T z.2).card : ℝ) ≤ cap₂ z.2 := log2_bucket_card μ.snd B z.2 hzj ht
+      have hx' : cap₁ z.1 / L ∈ Set.Icc 0 h.h₁ := ⟨div_nonneg (le_min (Nat.cast_nonneg _) hd₁) hL.le,
+        (div_le_iff₀ hL).mpr ((min_le_right _ _).trans hU)⟩
+      have hy' : cap₂ z.2 / L ∈ Set.Icc 0 h.h₂ := ⟨div_nonneg (le_min (Nat.cast_nonneg _) hd₂) hL.le,
+        (div_le_iff₀ hL).mpr ((min_le_right _ _).trans hV)⟩
+      obtain ⟨w,hw₀,hxle,hyle,hele⟩ := asymmetric_profile_simplex hh hx' hy'
+      refine ⟨w,hw₀,?_ ,?_,fun _ => ?_⟩
+      · rw [show score₁ z.1 = cap₁ z.1-1 from ite_eq_right hzi,sub_add_cancel,mul_comm]
+        exact (le_div_iff₀ hL).mp hxle
+      · rw [show score₂ z.2 = cap₂ z.2-1 from ite_eq_right hzj,sub_add_cancel,mul_comm]
+        exact (le_div_iff₀ hL).mp hyle
+      · have hh₁ := asymmetricEdgeProfile_mono_left h.a h.b h.i (log2 ((T z.2).card : ℝ)/L)
+          (div_le_div_of_nonneg_right hSc hL.le)
+        have hh₂ := asymmetricEdgeProfile_mono_right h.a h.b h.i (cap₁ z.1/L)
+          (div_le_div_of_nonneg_right hTc hL.le)
+        rw [show tail z = 0 from ite_eq_right hz.2,mul_zero,add_zero]
+        exact (hprofile _ _ hne).trans (add_le_add_left
+          (mul_le_mul_of_nonneg_left (hh₁.trans (hh₂.trans hele)) hL.le) _)
+    · let w : Fin 4 → ℝ := ![0,0,0,1]
+      have hxw : lpDemand1 h w = 0 := by simp [w,lpDemand1]
+      have hyw : lpDemand2 h w = 0 := by simp [w,lpDemand2]
+      have hew : lpJoint h w = 0 := by simp [w,lpJoint]
+      refine ⟨w,⟨?_,by norm_num [w,lpObjective]⟩,?_ ,?_,?_⟩
+      · intro j
+        fin_cases j <;> norm_num [w]
+      · rw [hxw,mul_zero]; linarith [hscore₁ z.1]
+      · rw [hyw,mul_zero]; linarith [hscore₂ z.2]
+      · intro hzpos
+        have ht : z.1 = 0 ∨ z.2 = 0 := Classical.not_not.mp (not_and.mp hz hzpos)
+        obtain ⟨x,hx,hxp⟩ := pmf_map_pos_exists μ b hzpos
+        have hne : (R z).Nonempty := ⟨x,hx ▸ hR x hxp⟩
+        have hcard : (R z).card ≤ Fintype.card U * Fintype.card V := by
+          simpa only [Fintype.card_prod] using Finset.card_le_univ (R z)
+        have hle : log2 ((R z).card : ℝ) ≤ D := log2_bucket_mono
+          (by exact_mod_cast hne.card_pos) (by exact_mod_cast hcard)
+        rw [hew,show tail z = 1 from ite_eq_left ht,mul_zero,zero_add,mul_one]
+        linarith
+  choose w hw₀ hw₁ hw₂ hw₃ using hw
+  let ω (j : Fin 4) := ∑ z, P.pmf z*w z j
+  have hmap₁ : (μ.fst.map b₁) = P.map Prod.fst := by
+    rw [← map_fst_eq_fst, map_comp_eq]
+    change μ.map _ = (μ.map b).map Prod.fst
+    rw [map_comp_eq]
+    rfl
+  have hmap₂ : (μ.snd.map b₂) = P.map Prod.snd := by
+    rw [← map_snd_eq_snd, map_comp_eq]
+    change μ.map _ = (μ.map b).map Prod.snd
+    rw [map_comp_eq]
+    rfl
+  have hleft (f : J → ℝ) : (∑ z, P.pmf z * f z.1) = ∑ x, μ.fst.pmf x * f (b₁ x) :=
+    (sum_pmf_mul_comp P Prod.fst f).trans (hmap₁ ▸ (sum_pmf_mul_comp μ.fst b₁ f).symm)
+  have hright (f : J → ℝ) : (∑ z, P.pmf z * f z.2) = ∑ x, μ.snd.pmf x * f (b₂ x) :=
+    (sum_pmf_mul_comp P Prod.snd f).trans (hmap₂ ▸ (sum_pmf_mul_comp μ.snd b₂ f).symm)
+  have htail : (∑ z, P.pmf z * tail z) ≤ 2 / (M : ℝ) := by
+    calc
+      _ ≤ ∑ z, P.pmf z * ((if z.1 = 0 then (1 : ℝ) else 0) +
+            (if z.2 = 0 then (1 : ℝ) else 0)) := by
+        refine Finset.sum_le_sum (fun z _ => mul_le_mul_of_nonneg_left ?_ (P.nonneg z))
+        dsimp only [tail]
+        by_cases h₁ : z.1 = 0 <;> by_cases h₂ : z.2 = 0 <;> simp [h₁,h₂]
+      _ ≤ (1 / M : ℝ) + (1 / M : ℝ) := by
+        simp only [mul_add, Finset.sum_add_distrib]
+        exact add_le_add
+          ((hleft (fun i => if i = 0 then 1 else 0)).trans_le (bucket_tail_mass_of_le μ.fst M hMU hM))
+          ((hright (fun i => if i = 0 then 1 else 0)).trans_le (bucket_tail_mass_of_le μ.snd M hMV hM))
+      _ = _ := by ring
+  refine ⟨ω,average_lpSimplex P w hw₀,?_ ,?_,?_⟩
+  · have hscore := (hleft score₁).trans_le (bucket_score_le_entropy μ.fst (Fintype.card U) B)
+    have hsum : (∑ z, P.pmf z * (L*lpDemand1 h (w z))) ≤ ∑ z, P.pmf z * (score₁ z.1+1) :=
+      Finset.sum_le_sum (fun z _ => mul_le_mul_of_nonneg_left (hw₁ z) (P.nonneg z))
+    simp only [mul_left_comm _ L, ← Finset.mul_sum, mul_add, Finset.sum_add_distrib, mul_one, P.sum_one] at hsum
+    rw [show lpDemand1 h ω = _ from lpDemand1_average P h w]
+    linarith
+  · have hscore := (hright score₂).trans_le (bucket_score_le_entropy μ.snd (Fintype.card V) B)
+    have hsum : (∑ z, P.pmf z * (L*lpDemand2 h (w z))) ≤ ∑ z, P.pmf z * (score₂ z.2+1) :=
+      Finset.sum_le_sum (fun z _ => mul_le_mul_of_nonneg_left (hw₂ z) (P.nonneg z))
+    simp only [mul_left_comm _ L, ← Finset.mul_sum, mul_add, Finset.sum_add_distrib, mul_one, P.sum_one] at hsum
+    rw [show lpDemand2 h ω = _ from lpDemand2_average P h w]
+    linarith
+  · let cost (z : J × J) := L*lpJoint h (w z)+K+D*tail z
+    have hH := graph_bucket_joint_entropy μ b R cost hR hw₃
+    have hcardP : shannonEntropy P ≤ 2 * log2 (B + 1) := by
+      refine (shannonEntropy_le_log2_card P).trans_eq ?_
+      simp only [Fintype.card_prod,Fintype.card_fin,Nat.cast_mul,Nat.cast_add,Nat.cast_one]
+      change Real.logb 2 ((↑B + 1) * (↑B + 1)) = 2 * Real.logb 2 (↑B + 1)
+      rw [Real.logb_mul (by positivity) (by positivity)]
+      ring
+    have hsum : (∑ z, P.pmf z * cost z) = L*lpJoint h ω+K+D*(∑ z, P.pmf z * tail z) := by
+      rw [show lpJoint h ω = _ from lpJoint_average P h w]
+      simp only [cost,mul_add,Finset.sum_add_distrib,mul_left_comm _ L,mul_left_comm _ D,
+        ← Finset.mul_sum,← Finset.sum_mul,P.sum_one,one_mul]
+    change shannonEntropy μ ≤ shannonEntropy P + _ at hH
+    rw [hsum] at hH
+    have hd := mul_le_mul_of_nonneg_left htail hD
+    change _ ≤ L*lpJoint h ω+(K+2*log2 ((B : ℝ)+1)+2*D/M)
+    rw [show D*(2/(M : ℝ)) = 2*D/M by ring] at hd
+    linarith only [hH,hcardP,hd]
+
 omit [DecidableEq U] [DecidableEq V] in
 /-- A single-letter entropy penalty on edge-supported laws persists upon
 conditioning on an arbitrary finite auxiliary. -/
@@ -432,6 +682,74 @@ theorem graph_conditional_entropy_penalty_le {A : Type*} [Fintype A]
   refine hB _ (fun z hz => hQ z a ?_)
   rw [condDist_pmf_of_ne_zero Q ha.ne', lt_div_iff₀ ha, zero_mul] at hz
   exact hz
+
+/-- All three asymmetric entropy bounds hold jointly for conditional laws,
+with the barycentric point obtained by averaging the conditional weights. -/
+theorem graph_conditional_dominance {A : Type*} [Fintype A]
+    (G : Finset (U × V)) (Q : ProbDist ((U × V) × A))
+    (hQ : ∀ x a, 0 < Q.pmf (x,a) → x ∈ G) (h : LPEntropies) (L η : ℝ)
+    (hB : ∀ μ : ProbDist (U × V), (∀ z, 0 < μ.pmf z → z ∈ G) →
+      ∃ ω : Fin 4 → ℝ, lpSimplex ω ∧ L * lpDemand1 h ω - 1 ≤ shannonEntropy μ.fst ∧
+        L * lpDemand2 h ω - 1 ≤ shannonEntropy μ.snd ∧ shannonEntropy μ ≤ L * lpJoint h ω + η) :
+    ∃ ω : Fin 4 → ℝ, lpSimplex ω ∧
+      L * lpDemand1 h ω - 1 ≤ condEntropy (Q.map (fun z => (z.1.1,z.2))) ∧
+      L * lpDemand2 h ω - 1 ≤ condEntropy (Q.map (fun z => (z.1.2,z.2))) ∧
+      condEntropy Q ≤ L * lpJoint h ω + η := by
+  let Q₁ := Q.map (fun z => (z.1.1,z.2))
+  let Q₂ := Q.map (fun z => (z.1.2,z.2))
+  have h₁ : Q₁.snd = Q.snd := by
+    dsimp only [Q₁]
+    rw [map_pair_snd, map_snd_eq_snd]
+  have h₂ : Q₂.snd = Q.snd := by
+    dsimp only [Q₂]
+    rw [map_pair_snd, map_snd_eq_snd]
+  have hex (a : A) : ∃ w : Fin 4 → ℝ, lpSimplex w ∧ (0 < Q.snd.pmf a →
+      L * lpDemand1 h w - 1 ≤ shannonEntropy (condDist Q₁ a) ∧
+      L * lpDemand2 h w - 1 ≤ shannonEntropy (condDist Q₂ a) ∧
+      shannonEntropy (condDist Q a) ≤ L * lpJoint h w + η) := by
+    by_cases ha : 0 < Q.snd.pmf a
+    · have hQ₁ : condDist Q₁ a = (condDist Q a).fst :=
+        (condDist_map Q Prod.fst ha.ne').trans (map_fst_eq_fst _)
+      have hQ₂ : condDist Q₂ a = (condDist Q a).snd :=
+        (condDist_map Q Prod.snd ha.ne').trans (map_snd_eq_snd _)
+      obtain ⟨w,hw,hwa,hwb,hwc⟩ := hB (condDist Q a) (fun x hx => hQ x a (by
+        rwa [condDist_pmf_of_ne_zero Q ha.ne', lt_div_iff₀ ha, zero_mul] at hx))
+      exact ⟨w,hw,fun _ => ⟨hQ₁ ▸ hwa,hQ₂ ▸ hwb,hwc⟩⟩
+    · let w : Fin 4 → ℝ := ![0,0,0,1]
+      refine ⟨w,⟨?_,by norm_num [w,lpObjective]⟩,fun h' => (ha h').elim⟩
+      intro j
+      fin_cases j <;> norm_num [w]
+  choose w hw₀ hw using hex
+  let ω (j : Fin 4) := ∑ a, Q.snd.pmf a*w a j
+  refine ⟨ω,average_lpSimplex Q.snd w hw₀,?_ ,?_,?_⟩
+  · change _ ≤ condEntropy Q₁
+    rw [condEntropy_eq_sum_condDist, h₁,show lpDemand1 h ω = _ from lpDemand1_average Q.snd h w]
+    have hs : (∑ a, Q.snd.pmf a * (L * lpDemand1 h (w a) - 1)) ≤
+        ∑ a, Q.snd.pmf a * shannonEntropy (condDist Q₁ a) := by
+      refine Finset.sum_le_sum fun a _ => ?_
+      rcases eq_or_lt_of_le (Q.snd.nonneg a) with ha | ha
+      · simp [← ha]
+      · exact mul_le_mul_of_nonneg_left (hw a ha).1 ha.le
+    simpa only [mul_sub, Finset.sum_sub_distrib, mul_left_comm _ L, ← Finset.mul_sum, mul_one, Q.snd.sum_one] using hs
+  · change _ ≤ condEntropy Q₂
+    rw [condEntropy_eq_sum_condDist, h₂,show lpDemand2 h ω = _ from lpDemand2_average Q.snd h w]
+    have hs : (∑ a, Q.snd.pmf a * (L * lpDemand2 h (w a) - 1)) ≤
+        ∑ a, Q.snd.pmf a * shannonEntropy (condDist Q₂ a) := by
+      refine Finset.sum_le_sum fun a _ => ?_
+      rcases eq_or_lt_of_le (Q.snd.nonneg a) with ha | ha
+      · simp [← ha]
+      · exact mul_le_mul_of_nonneg_left (hw a ha).2.1 ha.le
+    simpa only [mul_sub, Finset.sum_sub_distrib, mul_left_comm _ L, ← Finset.mul_sum, mul_one, Q.snd.sum_one] using hs
+  · rw [condEntropy_eq_sum_condDist,show lpJoint h ω = _ from lpJoint_average Q.snd h w]
+    have hs : (∑ a, Q.snd.pmf a * shannonEntropy (condDist Q a)) ≤
+        ∑ a, Q.snd.pmf a * (L * lpJoint h (w a) + η) := by
+      refine Finset.sum_le_sum fun a _ => ?_
+      rcases eq_or_lt_of_le (Q.snd.nonneg a) with ha | ha
+      · simp [← ha]
+      · exact mul_le_mul_of_nonneg_left (hw a ha).2.2 ha.le
+    simpa only [mul_add, Finset.sum_add_distrib, mul_left_comm _ L, ← Finset.mul_sum, ← Finset.sum_mul,
+      Q.snd.sum_one,one_mul] using hs
+
 
 /-- The uniform law on graph edges has entropy equal to the log edge count. -/
 theorem shannonEntropy_edgeSource (G : Finset (U × V)) (hG : G.Nonempty) :
