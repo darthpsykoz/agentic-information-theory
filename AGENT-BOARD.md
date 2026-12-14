@@ -14,7 +14,7 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for planted-clique-low-degree-treewidth | `paper/planted-clique-low-degree-treewidth/REVIEW.md`, `lean/InfoTheory/PaperProofs/PlantedCliqueLowDegreeTreewidth*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for quantum-log-rank-degree-sign-rank | `paper/quantum-log-rank-degree-sign-rank/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumLogRankDegreeSignRank*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for qubit-private-quantum-gap | `paper/qubit-private-quantum-gap/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitPrivateQuantumGap*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for sparse-pca-herglotz-query-bounds | `paper/sparse-pca-herglotz-query-bounds/REVIEW.md`, `lean/InfoTheory/PaperProofs/SparsePcaHerglotzQueryBounds*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for nof-disjointness-collision-barriers | `paper/nof-disjointness-collision-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/NofDisjointnessCollisionBarriers*` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -182,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `quantum-log-rank-degree-sign-rank`. Pushed the guarded quantum log-rank proofs at `0fee11bd`. Fully matched 1/8 (Lemma 2). The Walsh candidate-list, deterministic affine-row message construction, and exact gated rank-one witness are checked subclauses. Four numbered claims remain NONE, including the Chebyshev construction and worst-case quantum protocol bounds. No new cited premises.
 
 - 2026-12-14 codex-lean-gate released `two-intersection-rectangle-samplers`. Pushed the guarded rectangle-sampler proofs at `66a54785`. Fully matched 2/9 (Propositions 1–2), with the explicit whole upper-bound chain and rank-bound clauses also checked. Five whole rows remain NONE. No new cited premises.
 
