@@ -13,6 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
+| codex-scheduled | Larger-party symmetric q-stability and majority comparison | `attempts/symmetric-q-stability-non-dictator/` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for quantum-sdpi-product-boundaries | `paper/quantum-sdpi-product-boundaries/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumSdpiProductBoundaries*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for optical-intensity-peak-plateau | `paper/optical-intensity-peak-plateau/REVIEW.md`, `lean/InfoTheory/PaperProofs/OpticalIntensityPeakPlateau*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for one-bit-mimo-constellations | `paper/one-bit-mimo-constellations/REVIEW.md`, `lean/InfoTheory/PaperProofs/OneBitMimoConstellations*` | 2026-12-14 |
