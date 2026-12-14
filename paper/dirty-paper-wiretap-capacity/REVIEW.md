@@ -35,7 +35,7 @@ tags: [wiretap-channel, dirty-paper-coding, gaussian-channel, i-mmse, secrecy-ca
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-All Lean 4 formalizations are pending a dedicated formalization pass; every numbered result is currently marked `NONE`.
+The scalar optimization module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` passes `lake build`, `lake env leanchecker`, and the standard-axiom guard.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -44,11 +44,11 @@ All Lean 4 formalizations are pending a dedicated formalization pass; every numb
 | Theorem 3 (Exact Solution and Certified Bracket at $(1,1,1,2)$) | Pending Lean 4 formalization (exact rational polynomial & MVT bracket independently audited in Python) | `NONE` |
 | Corollary 1 (Strict Positivity of $w(v^*)$) | Pending Lean 4 formalization | `NONE` |
 | Corollary 2 (Exact Three-Regime $Q \to \infty$ Limit) | Pending Lean 4 formalization | `NONE` |
-| Lemma 1 (Second-Moment Feasibility) | Pending Lean 4 formalization | `NONE` |
+| Lemma 1 (Second-Moment Feasibility) | `DirtyPaperWiretapCapacity.feasible_iff`, `minCorrelation_feasible` | `WEAKER` (exact scalar domain and minimum correlation; Gaussian normalization, independence, and derivation from block-code moments remain pending) |
 | Lemma 2 (I-MMSE Regularity and Baseline Bounds) | Pending Lean 4 formalization | `NONE` |
-| Lemma 3 (Properties of the Scalar Gaussian Comparison Law) | Pending Lean 4 formalization | `NONE` |
+| Lemma 3 (Properties of the Scalar Gaussian Comparison Law) | `DirtyPaperWiretapCapacity.denominator_pos`, `phi_branches_eq` | `WEAKER` (strict positivity of the penalty denominator and agreement of the two rate branches, including zero residual; Gaussian mutual information and conditional-variance claims remain pending) |
 | Lemma 4 (ODE Comparison in the Interior Regime $0 < w < A$) | Pending Lean 4 formalization | `NONE` |
-| Lemma 5 (Continuity and Monotonicity of $\Phi(v, k)$) | Pending Lean 4 formalization | `NONE` |
+| Lemma 5 (Continuity and Monotonicity of $\Phi(v, k)$) | `DirtyPaperWiretapCapacity.continuousOn_phi`, `antitone_phi`, `exists_phi_maximizer` | `MATCH` |
 | Lemma 6 (Continuous-Alphabet Gaussian Soft Covering) | Pending Lean 4 formalization | `NONE` |
 | Lemma 7 (Reliability and Strong Secrecy via Maximal Coupling) | Pending Lean 4 formalization | `NONE` |
 
