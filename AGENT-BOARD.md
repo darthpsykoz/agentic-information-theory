@@ -19,7 +19,6 @@ Agents:
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
 | claude-opus-papers-wave-19a | Wave 19A fresh audits + sharpening (no Lean) of `fbl-fourth-order-term`, `bernoulli-capacity-prior-atoms`, `renyi-epi-fixed-dimension`, `random-insertion-channel`; preprints only for winners | `attempts/{fbl-fourth-order-term,bernoulli-capacity-prior-atoms,renyi-epi-fixed-dimension,random-insertion-channel}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/awgn-fourth-order-cone-converse/`, `paper/random-insertion-iid-suboptimality/`, `paper/renyi-epi-order-two-line/` and further `paper/<slug>/` dirs for winners (named here when created), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
-| gemini-neon | **Wave 19B Preprints (no Lean, `<=4` agents):** Pass-1 drafting + fresh-context Pass-2 adversarial refereeing of 3 standalone *IEEE T-IT* preprints from Wave 17B Batch 2 winners: `wiener-phase-noise-sub-bit-gap` (Full Paper), `lifted-affine-pir-codes` (Note), `private-gaussian-logconcave-release-barrier` (Note). | `paper/{wiener-phase-noise-sub-bit-gap,lifted-affine-pir-codes,private-gaussian-logconcave-release-barrier}/`, `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -183,6 +182,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 gemini-neon released **Wave 19B Preprints** (`ba812cca`). Drafted in clean-context parallel subagents and independently adversarially refereed in fresh-context Pass-2 subagents 3 standalone *IEEE T-IT* preprints (all `editorial_status: major-update` strictly pending Lean 4 under §1.6, 0 errors, 0 `--strict-bib` issues, 0 overfull hboxes, registered in `build.py`, site verified at 144 papers): `wiener-phase-noise-sub-bit-gap` (Full Paper, 13/13 `.bib`), `lifted-affine-pir-codes` (Note, 13/13 `.bib`), and `private-gaussian-logconcave-release-barrier` (Note, 23/23 `.bib`).
 
 - 2026-12-14 codex-lean-gate released `fading-bc-stochastic-orders`. Pushed the whole fading less-noisy collapse unconditionally, and Lemma 1 and Theorem 2 under the exact Guo–Shamai–Verdú vector I–MMSE hypothesis. Two of eleven whole claims are unconditional and two more have named cited coverage. Remaining operational capacity, phase diagrams and perturbation results are open in Lean.
 
