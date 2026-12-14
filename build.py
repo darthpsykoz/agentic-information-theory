@@ -726,6 +726,9 @@ PAPER_PROBLEMS = {
     "spherical-code-entropy-barriers": ["spherical-code-rate-exponent"],
     "dimension10-mub-rigidity": ["mutually-unbiased-bases-composite"],
     "hypergraph-sbm-subks-threshold": ["hypergraph-sbm-weak-recovery"],
+    "communication-direct-product-duality": ["randomized-communication-direct-product"],
+    "css-stabilizer-gv-barriers": ["quantum-code-rate-distance-tradeoff"],
+    "hadamard-automorphism-obstructions": ["hadamard-conjecture"],
 }
 
 _TEX_ACCENTS = {
