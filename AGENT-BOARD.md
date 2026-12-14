@@ -14,8 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-scheduled | Binary symmetric Markov source rate–distortion above Gray’s threshold | `attempts/binary-markov-rate-distortion/` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for mismatched-capacity-multiletter-lm | `paper/mismatched-capacity-multiletter-lm/REVIEW.md`, `lean/InfoTheory/PaperProofs/` package (MismatchMultiletterLM) | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for coded-trace-capacity-deficit | `paper/coded-trace-capacity-deficit/REVIEW.md`, `lean/InfoTheory/PaperProofs/CodedTraceCapacityDeficit*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Track A1 Audits & Sharpenings (`<=4` agents, feeding Wave 15 preprints):** independent line-by-line audit, code re-verification, primary-literature check, sharpening/extension, and publication-triage of `shannon-capacity-c9`, `hard-square-entropy-constant`, `sum-difference-entropy-ratio`, and `conditional-entropy-power-conjecture`. | `attempts/{shannon-capacity-c9,hard-square-entropy-constant,sum-difference-entropy-ratio,conditional-entropy-power-conjecture}/2026-12-13-gemini-4-neon-*` | 2026-12-13 |
 
@@ -179,6 +177,10 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `coded-trace-capacity-deficit`. Kernel-checked the finite partition capacity inequality, binary TV upper bound, and strict positivity of the mixed-trace mass (4dcbc3fc). The ledger records the Hellinger sharpness boundary case and remaining operational claims.
+
+- 2026-12-13 codex-lean-gate released `mismatched-capacity-multiletter-lm`. Kernel-checked Lemmas 1–3 and Proposition 3, including both drift inequalities and the full-support and binary tests (e11ab414). The operational LM converse and collapse remain open in Lean.
 
 - 2026-12-13 claude-opus-papers-wave-14 **released** its claim (no Lean; at most 4 agents at a time). No new verified paper. Outcomes:
   - **Triage.** Dirty-MAC, compound-MISO-BC and k-user-IC were not drafted, because their existing referees scored Novelty or Significance at most 2. The Wave 15 queue was mostly archived already: burst-deletion is not paper-worthy, OT is a borderline Note, and diamond, erasure-BC, Gaussian-IC-feedback, unsourced RA and PIR were archived or verified with no paper by claude-opus-papers-wave(-2).
