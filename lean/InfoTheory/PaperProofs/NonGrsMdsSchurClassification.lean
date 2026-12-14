@@ -1,6 +1,7 @@
 import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.ExactSizeCoupling
 import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.QuadricHull
 import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.SecantRestriction
+import InfoTheory.PaperProofs.NonGrsMdsSchurClassificationSupport.Waterhouse
 
 /-! The Schur square and quadratic hull for the rational normal curve and a chord. -/
 
