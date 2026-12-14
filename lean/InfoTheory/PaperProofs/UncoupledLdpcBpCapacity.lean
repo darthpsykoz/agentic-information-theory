@@ -2,6 +2,7 @@ import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsThreshold
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsSpanningFamilies
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsLikelihood
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -780,6 +781,29 @@ theorem familyEntropyThreshold_supremum {R : ℝ} (hR : 0 < R) (hR₁ : R < 1)
 
 end BinaryObservation
 
+namespace BinaryObservation
+
+/-- Corollary 1 applied to the actual binary erasure and binary-input AWGN
+families. Both conditional entropy ranges span the open unit interval. -/
+theorem binaryErasure_and_binaryGaussian_threshold_suprema {R : ℝ} (hR : 0 < R) (hR₁ : R < 1) :
+    sSup (thresholdValuesAtRate R 2 2 (fun lam ρ => familyEntropyThreshold binaryErasureFamily lam ρ)) =
+      1-R ∧
+    sSup (thresholdValuesAtRate R 2 2 (fun lam ρ => familyEntropyThreshold binaryGaussianFamily lam ρ)) =
+      1-R := by
+  constructor
+  · refine familyEntropyThreshold_supremum hR hR₁ binaryErasureFamily
+      (fun p => binaryErasure_outputSymmetric _ p.property) ?_
+    intro s hs
+    obtain ⟨p, hp, _, he⟩ := binaryErasure_spans s hs
+    exact ⟨⟨p, hp⟩, he⟩
+  · refine familyEntropyThreshold_supremum hR hR₁ binaryGaussianFamily
+      (fun t => binaryGaussian_outputSymmetric t.val) ?_
+    intro s hs
+    obtain ⟨t, ht, _, he⟩ := binaryGaussian_spans s hs
+    exact ⟨⟨t, ht⟩, he⟩
+
+end BinaryObservation
+
 run_cmd do
   for result in #[``entropyConvergesOfDescent, ``harmonicGeometricTruncation,
       ``eventually_exactRateMatch, ``integral_flatPolynomial, ``integral_checkPolynomial,
@@ -849,7 +873,9 @@ run_cmd do
       ``BinaryObservation.likelihood_equivalent, ``BinaryObservation.likelihoodObservation_outputSymmetric,
       ``BinaryObservation.DegradesTo.likelihoodObservation,
       ``BinaryObservation.mixture_likelihood_branch_independent, ``BinaryObservation.mixture_likelihood_equivalent,
-      ``BinaryObservation.likelihoodObservation_mixture] do
+      ``BinaryObservation.likelihoodObservation_mixture,
+      ``BinaryObservation.binaryErasure_spans, ``BinaryObservation.binaryGaussian_spans,
+      ``BinaryObservation.binaryErasure_and_binaryGaussian_threshold_suprema] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
