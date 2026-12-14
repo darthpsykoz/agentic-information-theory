@@ -39,11 +39,17 @@ A strict *IEEE T-IT* Associate Editor could argue that: (i) moving the alphabet 
 | Lemma 1 (Exact difference count & uniform pair-ratio bound) | Analytic/algebraic-geometric proof (Riemann–Roch + weak approximation + Euler product); Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
 | Lemma 2 (Expurgation exponent, exact Laplace criterion & variance bound $9605/9216$) | Analytic probabilistic proof; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
 | Theorem 1 & Corollary 1 ($q^* \le 41$, widened intervals & peak gains for $q = 41..45$) | `attempts/qary-gv-bound-small-alphabets/code/certify_q41_exact.py` (pure `fractions.Fraction` exact outward interval arithmetic) + Lemmas 1–2 | `NUMERIC` (Pending Lean phase for Lemmas 1–2 & concavity reduction) |
-| Proposition 2 (Exact order-$r$ tree-level threshold decomposition) | Elementary conditioning algebra; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
+| Proposition 2 (Exact order-$r$ tree-level threshold decomposition) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.treeLevelThreshold` | `MATCH` |
 | Lemma 3 (Two-Value Simplex Lemma) | Elementary 1D convexity/concavity proof; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
-| Proposition 3 (Log-Sum Concentration Principle) | Elementary log-sum inequality; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
+| Proposition 3 (Log-Sum Concentration Principle) | `InfoTheory.PaperProofs.QaryGvBoundAlphabet41.tierEntropyBound`, `unallocatedTierLeaves_counterexample` | `WEAKER` (both inequalities are verified. The stated equality criterion has a counterexample.) |
 | Proposition 4 (Pole-Dominance Obstruction) | Analytic calculus + Proposition 1 cancellation; Lean formalization deferred | `NONE` (Pending — Lean phase deferred) |
 | Theorem 2(a)–(b) (Order-$1$ failure at $q = 41$ & global $q = 40$ negativity for $r = 2, 3, 4$) | `attempts/qary-gv-bound-small-alphabets/code/certify_q41_exact.py` + `attempts/qary-gv-bound-small-alphabets/2026-12-12-codex-new-r1-c.md` | `NUMERIC` (Pending Lean phase for concavity reduction) |
+
+### Lean verification and correctness finding (2026-12-13)
+
+`InfoTheory.PaperProofs.QaryGvBoundAlphabet41` passed the package build, kernel replay and standard-axiom guard. The finite pair-law model in Proposition 2 expands the ordered letter-pair weights on every prefix. Its disjoint-support condition is imposed on the original full jets, which is where the proof deletes cross-letter terms.
+
+Proposition 3 permits fewer than $M_j$ allocated leaves. Take $Q=49$, $r=2$, $j=1$ and $q=3$, with each letter giving mass one to a distinct singleton in tier 1. Every active law is uniform and all three $t_{a,j}/m_{a,j}$ ratios equal one. The first two expressions in the display equal zero, while the final expression is $3\ln(2352/3)>0$. For $T_j>0$, equality throughout requires all $M_j$ leaves to be allocated and each allocated leaf to carry mass $T_j/M_j$. For $T_j=0$, all three expressions vanish. The statement and any downstream use of its equality criterion need this correction. The two existing numerical entries retain their pending analytic dependencies.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
