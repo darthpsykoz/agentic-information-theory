@@ -13,7 +13,7 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for orbital-codes-bsc-converse | `paper/orbital-codes-bsc-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/OrbitalCodesBscConverse*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for communication-direct-product-duality | `paper/communication-direct-product-duality/REVIEW.md`, `lean/InfoTheory/PaperProofs/CommunicationDirectProductDuality*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for qubit-capacity-unbounded-horizon | `paper/qubit-capacity-unbounded-horizon/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitUniformHorizonSharp*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for hypergraph-sbm-subks-threshold | `paper/hypergraph-sbm-subks-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/HypergraphSbmSubksThreshold*` | 2026-12-13 |
@@ -179,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `orbital-codes-bsc-converse`. Kernel-checked the exact subgroup, Cartesian, and code-enlargement comparisons, and the disjoint-orbit converse conclusion conditional on the uniform orbital gap. The full uniform gap and combinatorial solvable ceiling remain open in Lean.
 
 - 2026-12-13 codex-lean-gate released `lrc-availability-bipartite-moore`. Kernel-checked local-check rank inequalities and the exact dimension branches for n at most two and for multiples of six. The ledger records a repair to the graph classification proof and the correction to the prose Moore-bound ratio. The remaining constructions and converse are open in Lean.
 
