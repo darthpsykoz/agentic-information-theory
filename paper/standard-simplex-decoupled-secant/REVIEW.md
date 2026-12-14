@@ -6,8 +6,8 @@ category: entropy-inequalities
 review_rounds: 2
 last_reviewed: 2026-12-13
 human_contributors: []
-verdict_summary: "Passes Pass-2 fresh-context adversarial mathematical and editorial audit at the IEEE T-IT Full-Paper bar (proves the balanced 3-cell Standard Simplex Conjecture for all n >= 2 and 0 < rho <= 29/50 = 0.58 with self-contained 5-line hand proof on (0, 1/5], exact-integer certificate on [1/5, 29/50], and sharp Pareto barrier near 0.5858); held at major-update solely pending §1.6 Lean 4 formalization (deferred)."
-next_steps: "Recompile main.pdf after Pass-2 edits; formalize Lemmas 1-7, Propositions 2-3, and Theorems 1-4 in Lean 4 when the formalization phase opens."
+verdict_summary: "Lean verifies the exact angular decoupling, sharp difference bound, trigonometric balance inequality, and Pareto coefficient barrier. The positive-parameter mean bound and radial arguments remain pending under §1.6."
+next_steps: "Formalize the sharp step-kernel and positive-parameter angular bound, then connect the radial and finite-block certificate premises to Gaussian noise stability."
 tags: [standard-simplex-conjecture, gaussian-noise-stability, plurality-is-stablest, circular-rearrangement, exact-integer-certification]
 ---
 
@@ -15,7 +15,7 @@ tags: [standard-simplex-conjecture, gaussian-noise-stability, plurality-is-stabl
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update`) — passes the *IEEE T-IT* Full-Paper bar on mathematics, novelty, significance, and exposition after Pass-2 adversarial audit and fixes; held at `major-update` solely because the §1.6 Lean 4 formalization gate is deferred.
+- **Status:** `In review/revision` (`major-update`) — passes the *IEEE T-IT* Full-Paper bar on mathematics, novelty, significance, and exposition after Pass-2 adversarial audit and fixes; held at `major-update` pending the remaining §1.6 Lean proofs.
 - **Preprint category:** `Full-Paper Preprint` — delivers a cohesive suite of conceptual and analytical advances (exact additive decoupling, sharp step-kernel and trigonometric lemmas, secant decomposition, purely analytic $(0, 1/5]$ proof, true $e^{z^2}$ diagonal asymptotics removing the $\rho = 1/2$ divergence barrier, exact-integer certification up to $29/50 = 0.58$, and a sharp Pareto-optimality barrier pinpointing the quadratic wall at $\rho^* \approx 0.5858$).
 - **4-Axis *IEEE T-IT* Referee Scores (`1–5`):**
   - **Correctness & Rigor:** `4/5` (mathematically `5/5` after Pass-2 fixes — every analytic proof step, constant, outward-rounding inequality, dominating measure definition, and line of `certify_simplex_058.py` was independently audited and re-executed cleanly across all $89$ subintervals; calibrated to `4/5` solely because the §1.6 Lean 4 formalization gate is deferred).
@@ -33,11 +33,11 @@ A strict *IEEE T-IT* Associate Editor could mount four serious objections: (i) t
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict |
 |---|---|---|
 | Proposition 1 (Planar dimension reduction) | Heilman--Tarter (2021), Thm. 1.9 | `CITED` |
-| Lemma 1 (Exact additive decoupling) | Analytic proof (Sec. III); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
-| Lemma 2 (Sharp difference bound) | Analytic proof (Sec. III); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
-| Lemma 3 (Sharp step-kernel mean bound) | Analytic proof (Sec. III); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
-| Lemma 4 (Trigonometric balance inequality) | Analytic proof (Sec. III); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
-| Theorem 1 (Decoupled secant angular inequality) | Analytic proof (Sec. III); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
+| Lemma 1 (Exact additive decoupling) | `arcIntegral_decouple`, `arcExcess_decouple` | `MATCH` |
+| Lemma 2 (Sharp difference bound) | `differenceFunctional_ge`, `differenceFunctional_eq_of_endpoints` | `MATCH` |
+| Lemma 3 (Sharp step-kernel mean bound) | The step-kernel estimate and its extension by integration over step kernels remain to be formalized | `NONE` |
+| Lemma 4 (Trigonometric balance inequality) | `trigonometric_balance`, `meanFunctional_cosine_le` | `MATCH` |
+| Theorem 1 (Decoupled secant angular inequality) | `secant_at_zero`, `exponential_difference_ge`, `secant_residual_nonpos`, `secant_residual_strictMono`, `mean_diff_polarization` | `WEAKER` — equality at $a=0$, and the difference bound and scalar secant estimates for the positive-parameter proof. The full mean-functional bound for $a>0$ remains open in Lean. |
 | Proposition 2 (Radial quadratic reduction) | Analytic proof (Sec. IV); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
 | Lemma 5 (Strict convexity of $W_{\mathrm{sec}}$) | Analytic proof (Sec. IV); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
 | Theorem 2 (Purely analytic proof on $(0, 1/5]$) | Analytic proof (Sec. IV); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
@@ -45,7 +45,9 @@ A strict *IEEE T-IT* Associate Editor could mount four serious objections: (i) t
 | Proposition 3 (Globally convergent monomial tail) | Analytic proof (Sec. V); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
 | Lemma 7 (Projected duality & congruence Gershgorin) | Analytic proof (Sec. V); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
 | Theorem 3 (Balanced 3-cell SSC on $(0, 29/50]$) | Theorem 2 + `attempts/standard-simplex-conjecture/code/certify_simplex_058.py` | `NUMERIC` |
-| Theorem 4 (Pareto optimality of $(A_{\mathrm{half}}, B_{\mathrm{ex}})$) | Analytic proof (Sec. VI); Pending (Lean phase deferred) | `NONE` (pending Lean phase) |
+| Theorem 4 (Pareto optimality of $(A_{\mathrm{half}}, B_{\mathrm{ex}})$) | `pareto_necessary`, `pareto_diagonal_penalty`, `pareto_frontier_cross`, `pareto_frontier_pointwise`, `pareto_frontier_strict` | `MATCH` |
+
+The declarations are in `InfoTheory.PaperProofs.StandardSimplexDecoupledSecant` and its support modules. The Pareto theorem verifies the necessary coefficient bounds and frontier comparisons. The numerical spectral-wall estimate remains part of Remark 2.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -78,4 +80,4 @@ A strict *IEEE T-IT* Associate Editor could mount four serious objections: (i) t
 ## Concrete Next Steps
 
 1. Recompile `main.pdf` via `tectonic` to incorporate Pass-2 edits and verify 0 errors/warnings/overfull hboxes.
-2. Formalize the core analytic lemmas and theorems in Lean 4 when the formalization phase opens.
+2. Complete the step-kernel and positive-parameter mean-functional inequalities, then the radial reduction, convexity, monomial tail, projected Gram argument, and small-correlation theorem.
