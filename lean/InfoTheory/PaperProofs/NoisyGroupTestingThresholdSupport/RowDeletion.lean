@@ -21,7 +21,8 @@ noncomputable def rowDeletion (θ p x : ℝ) : ℝ :=
   sSup ((fun s => x * logMoment p s (Real.exp (-x)) / (θ + s * (1 - θ))) ''
     Set.Icc 0 (1 / 2 : ℝ))
 
-private noncomputable def normalizedLogMoment (θ p q s : ℝ) : ℝ :=
+/-- The single-letter log moment divided by the tilted sparsity weight. -/
+noncomputable def normalizedLogMoment (θ p q s : ℝ) : ℝ :=
   logMoment p s q / (θ + s * (1 - θ))
 
 /-- The maximum of the Appendix B deletion objective before multiplication

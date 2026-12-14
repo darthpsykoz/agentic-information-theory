@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.TiltOptimizer
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.RowDeletion
 import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ConvexMinorant
 import Mathlib.Analysis.Convex.Jensen
@@ -71,12 +72,20 @@ theorem aggregateConverse {ι : Type*} (rows : Finset ι) (hrows : rows.Nonempty
           rw [mul_min_of_nonneg _ _ hT.le]
     _ ≤ _ := mul_le_mul_of_nonneg_left hmax hT.le
 
+open Lean Elab Command in
 run_cmd do
-  for result in #[``aggregateConverse, ``emptyPoolError, ``uniformEmptyPoolProbability,
-      ``deletionTiltMaximum_attained, ``weightedBernoulliPoolError, ``uniformRowDeletion, ``runningMaximumMinorant_properties] do
-    let axioms ← Lean.collectAxioms result
-    let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
-    unless extra.isEmpty do
-      throwError "{result} depends on disallowed axioms: {extra}"
+  let env ← getEnv
+  let namespaceName : Name := `InfoTheory.PaperProofs.NoisyGroupTestingThreshold
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : ℕ := 0
+  for (name, info) in env.constants.toList do
+    if namespaceName.isPrefixOf name && info.isTheorem then
+      let extra := (← Lean.collectAxioms name).filter (!allowed.contains ·)
+      unless extra.isEmpty do
+        throwError "{name} depends on disallowed axioms: {extra}"
+      checked := checked + 1
+  if checked == 0 then
+    throwError "The axiom guard found no theorems."
+  logInfo m!"Axiom guard passed for {checked} theorems."
 
 end InfoTheory.PaperProofs.NoisyGroupTestingThreshold

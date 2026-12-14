@@ -54,11 +54,13 @@ The declarations below passed `lake build`, `leanchecker`, and the standard-axio
 | Proposition 3 (Local deletion evidence bound $\sum F(x_j) \ge (1 - o(1))kL$) | None | `NONE` |
 | Proposition 4 (Clipping monotonicity and strict concavity on $[\ln 2, 1]$) | None | `NONE` |
 | Proposition 5 (Exact convex duality with SPEX local KL threshold) | None (direct SPEX KL threshold vs.\ $1/F(x)$ verified to max rel.\ error $5.05 \times 10^{-15}$ in Pass 2) | `NONE` |
-| Lemma 6 (Appendix A: unique smooth interior maximizer $s^*(x) \in (0, 1/2)$) | None | `NONE` |
+| Lemma 6 (Appendix A: unique smooth interior maximizer $s^*(x) \in (0, 1/2)$) | `rowDeletion_unique_smooth_tilt` proves attainment, strict uniqueness on the closed tilt interval, the exact first-order equation, and continuous differentiability for every $x>0$. | `MATCH` |
 | Lemma 7 (Appendix B: uniform empty-pool probability $e_j = e^{-x_j} + o(1)$) | `InfoTheory.PaperProofs.NoisyGroupTestingThreshold.uniformEmptyPoolProbability` gives a single eventual cutoff for every admissible row size, which yields convergence of the maximum over any finite row array. | `MATCH` |
 | Lemma 8 (Appendix B: uniform approximation of row-wise deletion term) | `InfoTheory.PaperProofs.NoisyGroupTestingThreshold.uniformRowDeletion` proves the uniform cutoff for every positive row size, including singletons, using `deletionTiltMaximum_attained` and `weightedBernoulliPoolError`. | `MATCH` |
 
 The entry and the new support modules `NoisyGroupTestingThresholdSupport.RowDeletion` and `NoisyGroupTestingThresholdSupport.ConvexMinorant` passed kernel replay. The Lemma 8 proof uses the manuscript's thinning and floor sparsity and also applies above the row-size cutoff. Its row-uniform form includes the vacuous case of an all-empty array. The displayed maximum in the manuscript should be assigned value zero when there are no nonempty rows.
+
+The tilt optimizer uses the exact deletion objective and exponent denominator. The proof differentiates the ternary log normalizer, proves the stationarity function changes sign exactly once, and uses the local implicit function theorem to obtain continuous differentiability. The entry, `TiltOptimizer`, and `RowDeletion` passed locked build and kernel replay.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
