@@ -40,7 +40,7 @@ tags: [coding-theory, reed-muller-codes, channel-capacity, asymmetric-channels, 
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Four of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
+Five of thirteen whole numbered results match. No external theorem enters as a `CITED` hypothesis.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -51,8 +51,9 @@ Four of thirteen whole numbered results match. No external theorem enters as a `
 | Lemma 1(3), conditional factorization for compatible restriction atoms given a positive intersection atom | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestriction_conditional_factorization` | `MATCH` |
 | Lemma 1 (restriction gluing and commuting projections) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_lowerDimension` proves the exact lower-dimensional law for any linear coordinates on the subspace. `jointProjection_comp` proves $P_U P_V=P_{U\cap V}$ pointwise on positive joint atoms for every real observable. The preceding entries verify the gluing consequences, marginalization, and conditional factorization. | `MATCH` |
 | Lemma 2 (orthogonal subspace-lattice decomposition & hyperplane energy bound (14)) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.rmLatticeDecomposition` proves the unique orthogonal decomposition and every subspace projection identity on the actual positive joint support. `hyperplane_energy_eq`, `hyperplane_energy_formula`, and `hyperplane_energy_le` prove the common projected energy, its exact weighted average, and the half-energy bound for linearly invariant observables. `card_hyperplane` and `card_hyperplane_contains` verify both binary hyperplane counts. | `MATCH` |
-| Lemma 3 (elementary inductive product hypercontractivity $\|F\|_4^2 \le C^k \|F\|_2^2$) | Analytic (self-contained proof in Section III-C) | `NONE` |
-| Theorem 2 (hypercontractive small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$) | Analytic (self-contained proof in Section III-C) | `NONE` |
+| Lemma 3 (elementary inductive product hypercontractivity $\|F\|_4^2 \le C^k \|F\|_2^2$) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.elementary_product_hypercontractivity_on_support` proves the exact inequality for sums of at-most-$k$-site functions, with the original product law restricted to its positive support and $C=\max(4,\sqrt{3/\lambda})$ at the minimum positive mass. `one_site_fourth_moment` verifies the local estimate. The induction lowers site count for each centered slice and uses weighted Euclidean Minkowski. | `MATCH` |
+| Theorem 2 (hypercontractive small-event hyperplane bound $\|P_H f\|_2^2 \le C^{2^d} p^{3/2} + 2^{-d} p$) | The exact low-dimensional marginal is verified below. Transfer of all second and fourth moment terms and the final small-event inequality remain pending. | `WEAKER` |
+| Theorem 2 (exact product marginal for subspaces of dimension at most $r$, including null atoms) | `InfoTheory.PaperProofs.ReedMullerGeneralDmc.jointRestrictionProbability_eq_product` identifies every joint restriction atom with its independent uniform-input and memoryless-output product. `reedMullerCode_eq_top_of_dimension_le` checks that the smaller code is all words. | `MATCH` |
 | Lemma 4 (symmetry-free extrinsic origin projection $P_{\{0\}} T_n = a_n S$) | Analytic (self-contained proof in Section IV-A) | `NONE` |
 | Lemma 5 (two- and three-hyperplane error recursions) | Analytic (self-contained proof in Section IV-B) | `NONE` |
 | Lemma 6 (entropy initialization chain) | Analytic (self-contained proof in Section IV-C) | `NONE` |
