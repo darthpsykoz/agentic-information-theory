@@ -15,7 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-scheduled | Larger-party symmetric q-stability and majority comparison | `attempts/symmetric-q-stability-non-dictator/` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for quantum-sdpi-product-boundaries | `paper/quantum-sdpi-product-boundaries/REVIEW.md`, `lean/InfoTheory/PaperProofs/QuantumSdpiProductBoundaries*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for optical-intensity-peak-plateau | `paper/optical-intensity-peak-plateau/REVIEW.md`, `lean/InfoTheory/PaperProofs/OpticalIntensityPeakPlateau*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for standard-simplex-decoupled-secant | `paper/standard-simplex-decoupled-secant/REVIEW.md`, `lean/InfoTheory/PaperProofs/StandardSimplexDecoupledSecant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for one-bit-mimo-constellations | `paper/one-bit-mimo-constellations/REVIEW.md`, `lean/InfoTheory/PaperProofs/OneBitMimoConstellations*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for spherical-code-entropy-barriers | `paper/spherical-code-entropy-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/SphericalCodeEntropyBarriers*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `optical-intensity-peak-plateau`. Kernel-checked Theorem 4(1) scalar dual derivative, strict monotonicity, endpoint and supremum. Theorem 2(2) is held for the missing nonzero asymptotic term. The capacity comparison remains open in Lean.
 
 - 2026-12-14 codex-lean-gate released `boolean-slice-sharp-mlsi`. Kernel-checked Lemmas 3, 8 and 9, the singleton sparse bound, and the binary scalar coefficient lower bound. Dense and general sparse asymptotics remain open in Lean.
 
