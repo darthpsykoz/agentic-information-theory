@@ -1,0 +1,720 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={High-Noise Capacity of the No-Consecutive-Ones Constrained Erasure and Binary Symmetric Channels},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Constrained coding, run-length-limited constraint, binary erasure channel, binary symmetric channel, finite-state channel, high-noise asymptotics, Markov inputs, feedback capacity}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Sc}{\mathcal{S}}
+\newcommand{\cs}{c_{\mathrm{s}}}
+\newcommand{\as}{a_{\mathrm{s}}}
+\newcommand{\Js}{J_{\mathrm{s}}}
+\newcommand{\Cfb}{C_{\mathrm{fb}}}
+\newcommand{\TV}{\mathrm{TV}}
+
+\title{High-Noise Capacity of the No-Consecutive-Ones Constrained Erasure and Binary Symmetric Channels}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were cross-checked by independent AI referee agents, and every printed numerical constant was certified in ball (interval) or exact rational arithmetic; a Lean~4 formalization of the analytic arguments is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/rll-constrained-high-noise-capacity.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{High-Noise Capacity of RLL-Constrained Channels}{High-Noise Capacity of RLL-Constrained Channels}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Binary inputs that never contain two consecutive ones, the $(1,\infty)$ run-length-limited constraint, are sent without feedback over a binary erasure channel or a binary symmetric channel. No closed form is known for the capacity of either channel. We determine its second-order behavior as the channel approaches complete noise. Let $t$ be the probability of no erasure, or the square of the difference between the probabilities of correct and incorrect reception. Relative to the unconstrained capacity, the constraint costs $c_*t^{5/3}$ nats per use, up to a relative error of order $t^{1/6}$, with $c_*\approx0.315740$ for the erasure channel and $c_*\approx0.286178$ for the symmetric channel, both in closed form. The exponent $5/3$ comes from a trade-off: each pair of adjacent zeros biases the input, while rare pairs let the receiver predict the next output from distant outputs. Optimal inputs consist of independent alternating stretches of length about $t^{-1/3}$, and any near-optimal stationary input must have this triangular correlation profile. Consequently Markov inputs of order below about $1.09\,t^{-1/3}$ on the erasure channel, and $1.14\,t^{-1/3}$ on the symmetric channel, are strictly suboptimal at this scale. Markov inputs of order small compared with $t^{-1/3}$, first-order ones included, lose asymptotically $0.406270\,t^{5/3}$ and $0.375\,t^{5/3}$, which is 29 and 31 percent more. An explicit renewal construction with memory proportional to $t^{-1/3}$ comes within an error inversely proportional to the memory factor. With the known feedback capacity of the erasure channel, the results show that near complete erasure feedback recovers the whole constraint penalty to leading order.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Constrained coding, run-length-limited constraint, binary erasure channel, binary symmetric channel, finite-state channels, high-noise asymptotics, Markov inputs, feedback capacity.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{R}{un-length-limited} (RLL) constraints restrict the binary sequences that a recorder or transmitter may produce~\cite{MarcusRothSiegel98}. The simplest nontrivial one is the $(1,\infty)$ constraint: no two consecutive symbols may both equal one. Let $\Sc_n\subseteq\{0,1\}^n$ be the set of such words of length $n$. Without noise the constraint has capacity $\ln\phi\approx0.48121$ nats ($\log_2\phi\approx0.69424$ bits), where $\phi$ is the golden ratio. Once the constrained word passes through a noisy memoryless channel $W$, the capacity
+\begin{equation}\label{eq:capdef}
+C=\lim_{n\to\infty}\frac1n\max_{P_{X^n}:\ \operatorname{supp}P_{X^n}\subseteq\Sc_n}I(X^n;Y^n)
+\end{equation}
+becomes the capacity of a finite-state channel. Its evaluation involves the entropy rate of a hidden Markov process, and no closed form is known even for the binary erasure channel $\mathrm{BEC}(\varepsilon)$ or the binary symmetric channel $\mathrm{BSC}(p)$. These two channels were the subject of the classical work of Zehavi and Wolf~\cite{ZehaviWolf88} and Shamai and Kofman~\cite{ShamaiKofman90}, and of a long line of later work on bounds, algorithms and asymptotics~\cite{VontobelKavcicArnoldLoeliger08,HanMarcus09,JacquetSzpankowski10,Pfister11,HanMarcus12,Ordentlich16,Thangaraj17,LiHan18,SabagPermuterKashyap16}.
+
+This paper studies the high-noise regime. Throughout,
+\begin{equation}\label{eq:t}
+t=1-\varepsilon\quad(\mathrm{BEC}),\qquad t=(1-2p)^2\quad(\mathrm{BSC}),\qquad s=t^{-1/3},
+\end{equation}
+and we let $t\to0$. We write $C_0$ for the capacity of the same channel without the constraint: $C_0=t\ln2$ for the BEC and $C_0=\ln2-h(p)$ for the BSC, where $h$ is the binary entropy function in nats. Both equal $t\ln 2$ or $t/2$ to first order, and $C\le C_0$. All rates are in nats; divide by $\ln2$ for bits.
+
+\subsection{Prior Work}
+
+Table~\ref{tab:prior} lists the asymptotic results we are aware of. At low noise, Han and Marcus~\cite{HanMarcus09} and Jacquet and Szpankowski~\cite{JacquetSzpankowski10} expanded the constrained BSC capacity around $p=0$, and Li and Han~\cite{LiHan18} did the same for the BEC around $\varepsilon=0$. Li and Han also showed that the maximal rates of Markov inputs of every fixed order agree with $C$ up to $O(\varepsilon^2)$; they do not identify gaps between the orders. A strict gap between orders one and two at $\varepsilon=0.1$ was found numerically in~\cite{WuHanAnantharamMarcus22}. At high noise, Pfister~\cite{Pfister11} derived the leading term of the mutual information rate of finite-state channels as the BSC becomes useless. For first-order inputs with the $(1,\infty)$ constraint, that term approaches the unconstrained value $2\theta^2=t/2$ ($\theta=\tfrac12-p$) as the input approaches strict alternation. Han and Marcus~\cite[App.~E]{HanMarcus07} and Ordentlich~\cite{Ordentlich16} gave very-noisy expansions of the entropy rate of a binary hidden Markov process, but at a fixed transition matrix. That expansion is not uniform near the alternating boundary, which is exactly where the optimal inputs live. Pfister also argued that the leading term is the same for the capacity itself~\cite[Sec.~4]{Pfister11}, so $C=C_0(1+o(1))$ as $t\to0$. To our knowledge no second-order term, nor even its order of magnitude, has been known for either channel.
+
+With feedback the BEC problem is solved. Sabag, Permuter and Kashyap~\cite{SabagPermuterKashyap16} computed the feedback capacity $\Cfb$ of the $(1,\infty)$-constrained BEC in closed form by a dynamic-programming method in the spirit of~\cite{PermuterCuffVanRoyWeissman08}; an alternative proof is in~\cite{SabagPermuterPfister17}. Their formula is an upper bound on $C$. Without feedback, the Markov lower bounds of~\cite{ZehaviWolf88,ShamaiKofman90,LiHan18,Rameshwar23thesis} and the delayed-feedback upper bounds of~\cite{HuleihelSabagPermuterKostina24} are numerical in the high-noise regime. Thangaraj's dual method~\cite{Thangaraj17} also yields a closed-form upper bound on $C$ for the $(1,\infty)$-constrained BEC, which lies below $\Cfb$ in his numerical comparison. Near $\varepsilon=1$ its distance from $C_0$ is, by our numerical evaluation, only of order $t^2$, so it does not reveal the order of $C_0-C$.
+
+\begin{table}[t]
+\caption{Asymptotic results for the $(1,\infty)$-constrained BSC and BEC without feedback (and with feedback for the BEC). Rates in nats; $t$ and $s=t^{-1/3}$ as in~\eqref{eq:t}; $C_m$ is the best rate of stationary Markov inputs of order at most $m$.}
+\label{tab:prior}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{1.9cm}p{2.9cm}p{8.6cm}l@{}}
+\toprule
+Channel & Regime & Result & Source\\
+\midrule
+BSC & $p\to0$ & $C=\ln\phi-c_1p\ln(1/p)+O(p)$, explicit $c_1>0$ & \cite{HanMarcus09,JacquetSzpankowski10}\\
+BEC & $\varepsilon\to0$ & expansion of $C$ to first order; $C-C_m=O(\varepsilon^2)$ for all $m\ge1$ & \cite{LiHan18}\\
+BSC & $t\to0$ & leading term: $C=C_0(1+o(1))$, approached by first-order inputs & \cite{Pfister11}\\
+BSC & $t\to0$, fixed input & coefficient of $t$ in the entropy rate, not uniform at alternation & \cite{HanMarcus07,Ordentlich16}\\
+BEC, feedback & all $\varepsilon$ & $\Cfb=\max_{0\le p\le1/2}h(p)/(p+1/(1-\varepsilon))$ & \cite{SabagPermuterKashyap16}\\
+BEC & all $\varepsilon$ & closed-form dual upper bound on $C$; near $\varepsilon=1$ its gap to $C_0$ is of order $t^2$ (numerically) & \cite{Thangaraj17}\\
+\midrule
+BEC, BSC & $t\to0$ & $C_0-C=c_*t^{5/3}(1+O(t^{1/6}))$, $c_*=0.315740\ldots$ / $0.286178\ldots$ & Theorem~\ref{thm:main}\\
+BEC, BSC & $t\to0$, $m=o(s)$ & $C_0-C_m=\cs t^{5/3}(1+o(1))$, $\cs=0.406270\ldots$ / $0.375$ & Theorem~\ref{thm:short}\\
+BEC, BSC & $t\to0$, $m\le(1-\eta)\lambda_*s$ & $C-C_m\ge c_\eta t^{5/3}$, $\lambda_*=1.0898\ldots$ / $1.1447\ldots$ & Corollary~\ref{cor:markov}\\
+BEC, BSC & $t\to0$, $m=\lceil bs\rceil$ & $C-C_m\le(22/b+o(1))\,t^{5/3}$ for $b\ge6\lambda_*$; $m/s\to\infty$ gives $o(t^{5/3})$ & Corollary~\ref{cor:memory}\\
+BEC, feedback & $t\to0$ & $C_0-\Cfb=\tfrac{\ln2}{2}t^2+O(t^3)$, so $\Cfb-C=c_*t^{5/3}(1+o(1))$ & Corollary~\ref{cor:feedback}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Results}
+
+Define the even convex function
+\begin{equation}\label{eq:D}
+D(u)=\ln2-h\Bigl(\frac{1-u}{2}\Bigr)=\frac{1+u}{2}\ln(1+u)+\frac{1-u}{2}\ln(1-u),\qquad |u|\le1 .
+\end{equation}
+This is the divergence of a $\pm1$ variable with mean $u$ from a fair sign. Let $F=D$ for the BEC and $F(u)=u^2/2$ for the BSC, and put
+\begin{equation}\label{eq:J}
+J=\int_0^1F(u)\,du,\qquad \Js=\int_0^1\frac{F(u)}{u}\,du,\qquad a_*=\Bigl(\frac J2\Bigr)^{1/3},\qquad \as=\Bigl(\frac{\Js}2\Bigr)^{1/3}.
+\end{equation}
+In closed form, $J=\ln2-\tfrac12$ and $\Js=\ln2-\pi^2/24$ for the BEC, and $J=\tfrac16$, $\Js=\tfrac14$ for the BSC (Lemma~\ref{lem:funcs}). Let $c_*=\tfrac32a_*^2$ and $\cs=\tfrac32\as^2$. Table~\ref{tab:constants} lists the numerical values.
+
+\begin{table}[t]
+\caption{The constants of the main results (certified digits; values truncated, not rounded).}
+\label{tab:constants}
+\centering
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Channel & $J$ & $a_*$ & $c_*$ & $\lambda_*=1/(2a_*)$ & $\cs$ & $\cs/c_*$\\
+\midrule
+BEC & $\ln2-\tfrac12$ & $0.458795\ldots$ & $0.315740\ldots$ & $1.089809\ldots$ & $0.406270\ldots$ & $1.286723\ldots$\\
+BSC & $\tfrac16$ & $0.436790\ldots$ & $0.286178\ldots$ & $1.144714\ldots$ & $0.375$ & $1.310370\ldots$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our results are as follows.
+\begin{enumerate}
+\item \emph{The second-order term} (Theorem~\ref{thm:main}). For both channels,
+\[
+C_0-C=c_*\,t^{5/3}\bigl(1+O(t^{1/6})\bigr),\qquad t\to0,
+\]
+with an explicit converse $C_0-C\ge c_*t^{5/3}-7t^2$ for $t\le1/8$.
+\item \emph{Structure of near-optimal inputs} (Theorem~\ref{thm:structure}). Every stationary input within $o(t^{5/3})$ of capacity has $\Prob(X_0X_1=00)\sim a_*/s$, and its sign correlations follow the triangular profile $(1-k/(\lambda_*s))_+$ on the scale $s$. A stationary Markov input of order $m$ can produce this profile only if $m\ge(1-o(1))\lambda_*s$. Hence $C-C_m\ge c_\eta t^{5/3}$ for $m\le(1-\eta)\lambda_*s$ (Corollary~\ref{cor:markov}).
+\item \emph{Short memory} (Theorem~\ref{thm:short} and Proposition~\ref{prop:poisson}). For every order $m=m(t)\ge1$ with $m/s\to0$, $C_0-C_m=\cs t^{5/3}(1+o(1))$. First-order inputs already attain this. Near-optimal short-memory inputs have Poisson-distributed adjacent-zero pairs and exponential correlations. The penalty for short memory is $\cs/c_*-1\approx29\%$ (BEC) and $31\%$ (BSC) of the constraint penalty.
+\item \emph{Memory proportional to $s$} (Theorem~\ref{thm:renewal} and Corollary~\ref{cor:memory}). An explicit renewal source of order at most $\lceil 34s\rceil$ loses less than $0.3762\,t^{5/3}$ (BEC) and $0.3493\,t^{5/3}$ (BSC). With order $\lceil bs\rceil$, $b\ge6\lambda_*$, the excess over $C$ is at most $(22/b+o(1))\,t^{5/3}$, and $C-C_m=o(t^{5/3})$ whenever $m/s\to\infty$.
+\item \emph{Feedback} (Corollary~\ref{cor:feedback}). On the BEC, $C_0-\Cfb=\tfrac{\ln2}{2}t^2+O(t^3)$. Hence $\Cfb-C=c_*t^{5/3}(1+o(1))$: near $\varepsilon=1$, feedback recovers the whole constraint penalty to leading order, and the feedback upper bound on $C$ is off by exactly the second-order term.
+\end{enumerate}
+
+\subsection{The Obstruction and the New Ingredients}
+
+At high noise the loss $C_0-C$ is governed by how well the receiver can predict the next output from past outputs. A legal input has two sources of predictability. Let $Z_i=(-1)^{X_i}$. Because ones are isolated, $\E Z_0=\Prob(X_0X_1=00)=:d$, so every pair of adjacent zeros (a \emph{defect}) biases the input. The bias costs about $td^2/2$ per channel use. Between defects the input alternates, so a defect-free stretch of length $k$ ties $X_k$ to $X_0$. With $r_k=(-1)^k\E Z_0Z_k$ we have $r_k\ge1-2kd$, and each pair of outputs at lag $k$ costs about $t^2F(r_k)$. Rare defects therefore create long correlations, and the receiver learns the phase of the alternation. Balancing $td^2$ against $t^2\sum_kF((1-2kd)_+)\approx t^2J/(2d)$ gives $d\asymp t^{1/3}$ and a loss of order $t^{5/3}$.
+
+Prior expansions~\cite{Pfister11,Ordentlich16} hold the input law fixed as $t\to0$. In that limit the bias and correlation terms do not interact, and the optimum is pushed to the boundary of the input family. The second-order term requires a joint limit in which the input depends on $t$ and its correlation length grows like $t^{-1/3}$. Our ingredients are the following.
+\begin{itemize}
+\item A \emph{pair converse} (Lemma~\ref{lem:pair}). It bounds the loss of any stationary input from below by the bias term plus a sum of pair terms over lags $k\lesssim s$, with errors $O(t^2)$. On the BEC it uses only the nearest past revelation; on the BSC it uses the best linear predictor. Combined with $r_k\ge1-2kd$, it gives the converse with the triangular profile.
+\item A \emph{cell construction} with a Walsh--Fourier analysis. Independent alternating cells of length $L\approx\lambda_*s$, with repaired cuts, realize the triangular profile with exactly the minimal bias $1/(2L)$. Hypercontractivity (the Bonami lemma) controls all correlations of order three and higher in blocks of length $t^{-5/6}$.
+\item A \emph{return argument} for Markov inputs (Lemma~\ref{lem:return}). For memory $m=o(s)$ the alternating context is visited every second step, and the excursions from it are independent. This forces an exponential correlation profile $e^{-bx}$ with $b\le2sd$. The profile costs $\Js/b$ instead of $J/(2sd)$.
+\item A \emph{renewal construction} with recognizable markers and random cell lengths. It is a Markov source of order $O(s)$ whose hidden phase mixes on the scale $s$ (a Doeblin bound), which is what makes its high-noise rate computable.
+\end{itemize}
+
+\subsection{Organization}
+Section~\ref{sec:prelim} collects definitions and elementary facts. Section~\ref{sec:main} proves Theorem~\ref{thm:main} and the feedback corollary. Section~\ref{sec:structure} derives the structure of near-optimal inputs and the memory lower bound. Sections~\ref{sec:short} and~\ref{sec:renewal} treat Markov inputs of short memory and of memory proportional to $s$. Section~\ref{sec:discussion} discusses dual bounds, finite-order optimality and open problems. Routine proofs are in the appendices.
+
+%=====================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Channels, Rates and Losses}
+
+The input is a binary process $X=(X_i)_{i\in\mathbb Z}$ with no two consecutive ones (a \emph{legal} process). The BEC reveals each $X_i$ independently with probability $t$ and outputs an erasure otherwise. For the BSC we write inputs and outputs as signs $Z_i=(-1)^{X_i}$ and $Y_i\in\{\pm1\}$, so $\E[Y_i\mid Z_i]=\sqrt t\,Z_i$. For a stationary legal process the \emph{information rate} is $R(X)=\lim_n n^{-1}I(X^n;Y^n)$, and its \emph{loss} is $\Delta(X)=C_0-R(X)$. For $m\ge1$, let $C_m$ be the supremum of $R(X)$ over stationary legal processes that are Markov of order at most $m$, that is, $\Prob(X_{i+1}\mid X_{-\infty}^i)=\Prob(X_{i+1}\mid X_{i-m+1}^i)$. Clearly $C_m\le C_{m+1}$.
+
+\begin{lemma}[Stationary reduction]\label{lem:stationary}
+\begin{enumerate}
+\item[(a)] The limit in~\eqref{eq:capdef} exists, and $C\ge I(X^n;Y^n)/(n+1)$ for every $n$ and every law of $X^n$ on $\Sc_n$.
+\item[(b)] For every stationary legal $X$ the rate $R(X)$ exists and $R(X)\le C$. Moreover $C=\sup_XR(X)$; in particular $C_m\le C$.
+\item[(c)] For stationary legal $X$ and every $K\ge1$,
+\[
+\Delta(X)\ \ge\ t\bigl[\ln2-H(X_0\mid Y_{-K}^{-1})\bigr]\ \ (\mathrm{BEC}),\qquad \Delta(X)\ \ge\ \ln2-H(Y_0\mid Y_{-K}^{-1})\ \ (\mathrm{BSC}),
+\]
+with equality in the limit $K\to\infty$.
+\item[(d)] For every law of $X^n$ on $\Sc_n$, the block loss $\Lambda_n=nC_0-I(X^n;Y^n)$ equals $\E_M D(P_{X_M}\Vert U_M)$ for the BEC, where $M\subseteq[n]$ is the random set of unerased positions and $U_M$ is uniform on $\{0,1\}^M$. For the BSC it equals $D(P_{Y^n}\Vert U_n)$.
+\end{enumerate}
+\end{lemma}
+
+The proof is standard and is given in Appendix~\ref{app:prelim}. In (c), $D(\cdot\Vert\cdot)$ denotes relative entropy; no confusion with the function $D(u)$ arises.
+
+\subsection{Signs, Defects and Correlations}
+
+For a legal process put $Z_i=(-1)^{X_i}$, call an edge $(i,i+1)$ with $X_iX_{i+1}=00$ a \emph{defect}, let $N_k$ be the number of defects among the edges $(0,1),\dots,(k-1,k)$, and set
+\[
+d=\E Z_0,\qquad r_k=(-1)^k\,\E[Z_0Z_k]\quad(k\ge0).
+\]
+
+\begin{lemma}\label{lem:signs}
+For every stationary legal process: (i) $d=\Prob(X_0X_1=00)\ge0$; (ii) $(-1)^kZ_0Z_k=(-1)^{N_k}$, hence $r_k=\E(-1)^{N_k}$; (iii) $r_k\ge1-2kd$; (iv) $|r_{k+1}-r_k|\le2d$.
+\end{lemma}
+
+\begin{IEEEproof}
+(i) Since $11$ is forbidden, $\Prob(X_0=1)=\Prob(X_0X_1=10)$. Stationarity gives $\Prob(X_0X_1=01)=\Prob(X_1=1)=\Prob(X_0=1)$. Hence $d=\Prob(X_0=0)-\Prob(X_0=1)=\Prob(00)+\Prob(01)-\Prob(10)=\Prob(00)$. (ii) Each edge contributes $Z_iZ_{i+1}=+1$ if it is a defect and $-1$ otherwise, so $Z_0Z_k=(-1)^{k-N_k}$. (iii) $\E(-1)^{N_k}\ge1-2\Prob(N_k\text{ odd})\ge1-2\E N_k=1-2kd$. (iv) $(-1)^{N_{k+1}}\ne(-1)^{N_k}$ only if the edge $(k,k+1)$ is a defect, which has probability $d$.
+\end{IEEEproof}
+
+\subsection{Analytic Facts}
+
+Write $\eta(x)=-x\ln x$.
+
+\begin{lemma}\label{lem:funcs}
+\begin{enumerate}
+\item[(a)] $D(u)=\sum_{n\ge1}u^{2n}/(2n(2n-1))$ for $|u|\le1$. Hence $D$ is even, convex and increasing on $[0,1]$, $D''(u)=1/(1-u^2)\ge1$, and $u^2/2\le D(u)\le u^2/2+(\ln2-\tfrac12)u^4\le u^2\ln2$.
+\item[(b)] For $F\in\{D,u^2/2\}$: $F$ is even, nondecreasing on $[0,1]$, $u^2/2\le F(u)\le1$, and $F(r)-F(b)\ge(r-b)^2/2$ whenever $0\le b\le r\le1$, or $b=0$ and $|r|\le1$.
+\item[(c)] $J=\ln2-\tfrac12$ and $\Js=\ln2-\pi^2/24$ for $F=D$; $J=\tfrac16$ and $\Js=\tfrac14$ for $F=u^2/2$.
+\item[(d)] $(1+x)\ln(1+x)\le x+x^2/2+|x|^3/2$ for all $x\ge-1$.
+\item[(e)] If $P,Q$ are probability mass functions on a set of size $A$ with $\max_x|P(x)-Q(x)|\le\delta\le1/e$, then $|H(P)-H(Q)|\le A\,\eta(\delta)$.
+\item[(f)] For a law $P$ on $\{\pm1\}^R$ with Walsh moments $m_S=\E_P\prod_{i\in S}Z_i$, $D(P\Vert U_R)\le\sum_{\varnothing\ne S\subseteq R}m_S^2$. For two $\pm1$ variables, $I(Z;Z')\le\operatorname{Cov}(Z,Z')^2/(\operatorname{Var}Z\operatorname{Var}Z')$.
+\end{enumerate}
+\end{lemma}
+
+The proof is in Appendix~\ref{app:prelim}. Define
+\begin{equation}\label{eq:g}
+g(a)=\frac{a^2}2+\frac J{2a},\qquad g_{\mathrm s}(a)=\frac{a^2}{2}+\frac{\Js}{2a}\qquad(a>0).
+\end{equation}
+These are strictly convex with $g''\ge1$, and they have unique minimizers $a_*$ and $\as$, with $g(a_*)=c_*$ and $g_{\mathrm s}(\as)=\cs$.
+
+\subsection{The Pair Converse}
+
+The following bound is the starting point of every converse in this paper.
+
+\begin{lemma}[Pair converse]\label{lem:pair}
+For every stationary legal input and every integer $K\ge1$ with $Kt\le\tfrac12$,
+\begin{equation}\label{eq:pair}
+\Delta\ \ge\ (1-2Kt)\,\frac{td^2}{2}+t^2\sum_{k=1}^KF(r_k)-K^2t^3 .
+\end{equation}
+Moreover $\Delta\ge td^2/2$ always.
+\end{lemma}
+
+\begin{IEEEproof}
+\emph{BEC.} Let $\tau\ge1$ be the lag of the most recent unerased position before time $0$. It is geometric with parameter $t$ and independent of $X$. Let $V=(\tau,X_{-\tau})$ if $\tau\le K$ and $V=\ast$ otherwise; $V$ is a function of $Y_{-K}^{-1}$, and on $\{\tau>K\}$ it carries no information about $X$. Hence $H(X_0\mid Y_{-K}^{-1})\le H(X_0\mid V)=\sum_{k=1}^Kt(1-t)^{k-1}H(X_0\mid X_{-k})+(1-t)^KH(X_0)$. Since $\ln2-H(X_0)=D(d)$, Lemma~\ref{lem:stationary}(c) gives
+\[
+\Delta\ge tD(d)+t^2\sum_{k=1}^K(1-t)^{k-1}I_k,\qquad I_k=I(X_0;X_{-k}).
+\]
+Because $X_0$ is determined by $X_{-k}$ and $X_0\oplus X_{-k}$, we have $H(X_0\mid X_{-k})\le H(X_0\oplus X_{-k})=\ln2-D(r_k)$, so $I_k\ge D(r_k)-D(d)$. With $(1-t)^{k-1}\ge1-Kt\ge0$ and $I_k\ge0$,
+\[
+(1-t)^{k-1}I_k\ge(1-Kt)\bigl(D(r_k)-D(d)\bigr)\ge D(r_k)-Kt\ln 2-D(d).
+\]
+Summing, $\Delta\ge(1-Kt)tD(d)+t^2\sum_{k\le K}D(r_k)-K^2t^3\ln2$, and $D(d)\ge d^2/2$ gives~\eqref{eq:pair}. Taking $K=0$ in the first display gives $\Delta\ge tD(d)\ge td^2/2$.
+
+\emph{BSC.} Let $\hat Y=\E[Y_0\mid Y_{-K}^{-1}]$. Then $\ln2-H(Y_0\mid Y_{-K}^{-1})=\E D(\hat Y)\ge\tfrac12\E\hat Y^2$. Since $\hat Y$ is the orthogonal projection of $Y_0$ onto $L^2(\sigma(Y_{-K}^{-1}))$, $\E\hat Y^2$ is at least the squared norm of the projection of $Y_0$ onto the span of the constants and of $\tilde Y_{-k}=Y_{-k}-\E Y_{-k}$, $1\le k\le K$. The constant part contributes $(\E Y_0)^2=td^2$. Let $\Sigma$ be the covariance matrix of $(\tilde Y_{-k})_{k\le K}$ and $c$ the vector of covariances with $Y_0$. Projecting onto the single direction $c^\top\tilde Y$ gives at least $|c|^4/(c^\top\Sigma c)\ge|c|^2/\lambda_{\max}(\Sigma)$. Independence of the noise gives $\Sigma=(1-t)I+t\operatorname{Cov}(Z_{-1},\dots,Z_{-K})$, and the trace of the input covariance is at most $K$, so $\lambda_{\max}(\Sigma)\le1+Kt$. Also $c_k=t(\E Z_0Z_{-k}-d^2)=t((-1)^kr_k-d^2)$, and $((-1)^kr_k-d^2)^2\ge r_k^2-2d^2$. Therefore
+\[
+\Delta\ge\frac{td^2}{2}+\frac{t^2}{2(1+Kt)}\sum_{k=1}^K(r_k^2-2d^2)\ge(1-2Kt)\frac{td^2}2+t^2(1-Kt)\sum_{k=1}^K\frac{r_k^2}2,
+\]
+using $1/(1+Kt)\ge1-Kt$ and $t^2Kd^2/(1+Kt)\le Kt\cdot td^2$. Since $r_k^2/2\le\tfrac12$, the last sum loses at most $K^2t^3/2$ when the factor $1-Kt$ is dropped. Finally $\Delta\ge\E D(\hat Y)\ge D(\E\hat Y)=D(\sqrt t\,d)\ge td^2/2$ by Jensen's inequality.
+\end{IEEEproof}
+
+%=====================================================================
+\section{The Second-Order Term}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+For the $(1,\infty)$-constrained BEC and BSC, with $t$ as in~\eqref{eq:t}, $c_*=\tfrac32(J/2)^{2/3}$ and $J$ as in~\eqref{eq:J}, there is $K_0<\infty$ such that for all sufficiently small $t>0$
+\begin{equation}\label{eq:main}
+c_*t^{5/3}-7t^2\ \le\ C_0-C\ \le\ c_*t^{5/3}+K_0\,t^{11/6}.
+\end{equation}
+The lower bound holds for all $t\le1/8$. Numerically $c_*=0.315740\ldots$ for the BEC and $c_*=0.286178\ldots$ for the BSC.
+\end{theorem}
+
+In bits, $C_0-C=(c_*/\ln2)\,t^{5/3}(1+O(t^{1/6}))$, with $c_*/\ln2\approx0.45552$ (BEC) and $0.41287$ (BSC). The relative penalty $(C_0-C)/C_0$ is of order $t^{2/3}$. At high noise the constraint is thus nearly free, although without noise it costs about $31\%$ of the unconstrained rate.
+
+\subsection{Converse}
+
+\begin{IEEEproof}[Proof of the lower bound in~\eqref{eq:main}]
+By Lemma~\ref{lem:stationary}(b) it suffices to show $\Delta\ge c_*t^{5/3}-7t^2$ for every stationary legal input when $t\le1/8$. Apply Lemma~\ref{lem:pair} with $K=\lfloor2s\rfloor$, so that $Kt\le2t^{2/3}\le\frac12$. Let $b_k=(1-2kd)_+$. By Lemma~\ref{lem:signs}(iii), either $r_k\ge b_k\ge0$ or $b_k=0$; in both cases $F(r_k)\ge F(b_k)$ by Lemma~\ref{lem:funcs}(b). The map $x\mapsto F((1-2xd)_+)$ is nonincreasing, so
+\[
+\sum_{k=1}^KF(b_k)\ \ge\ \int_1^{K+1}F\bigl((1-2xd)_+\bigr)dx\ \ge\ \int_0^{2s}F\bigl((1-2xd)_+\bigr)dx-1 ,
+\]
+since $K+1\ge2s$ and $F\le1$. Write $a=sd$ and $\Phi(v)=\int_v^1F$. If $d>0$ the last integral equals $\Phi((1-4a)_+)\,s/(2a)$, and~\eqref{eq:pair} gives
+\begin{equation}\label{eq:conv1}
+\Delta\ \ge\ t^{5/3}\Bigl[(1-4t^{2/3})\frac{a^2}{2}+\frac{\Phi((1-4a)_+)}{2a}\Bigr]-t^2-4t^{7/3}.
+\end{equation}
+If $a\ge\frac14$, the bracket is at least $(1-4t^{2/3})g(a)\ge(1-4t^{2/3})c_*$. If $0<a<\frac14$, then $\Phi(1-4a)\ge4aJ$, because the average of the nondecreasing function $F$ over $[1-4a,1]$ is at least its average over $[0,1]$. The bracket is then at least $2J\ge c_*$; indeed $2J-c_*$ equals $0.070\ldots$ (BEC) and $0.047\ldots$ (BSC). If $d=0$, then $r_k=1$ for all $k$, and~\eqref{eq:pair} gives $\Delta\ge t^2KF(1)-K^2t^3\ge2Jt^{5/3}-t^2-4t^{7/3}$, because $F(1)\ge J$. In all cases $\Delta\ge c_*t^{5/3}-(4c_*+5)t^2\ge c_*t^{5/3}-7t^2$.
+\end{IEEEproof}
+
+\subsection{Achievability: Independent Alternating Cells}
+
+Fix an integer $L\ge2$. The \emph{cell process} $X^{(L)}$ is built as follows. Draw $\theta$ uniformly from $\{0,\dots,L-1\}$ and partition $\mathbb Z$ into the cells $\{\theta+jL,\dots,\theta+(j+1)L-1\}$, $j\in\mathbb Z$. Fill each cell independently with one of the two alternating words $0101\cdots$ and $1010\cdots$ of length $L$, each with probability $\tfrac12$. This raw sequence can contain $11$ only across a cut. At every cut where it does, change the first bit of the right cell from $1$ to $0$. These changes touch distinct positions and only remove ones, so the result is legal. Since $\theta$ is uniform, the process is stationary. Fig.~\ref{fig:cells} illustrates the construction.
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+raw cells ($L=6$): & \texttt{101010\,|\,010101\,|\,101010\,|\,101010}\\
+after repairs: & \texttt{101010\,|\,010101\,|\,001010\,|\,101010}\\
+defects ($00$ edges): & cut 1: \texttt{0|0}; cut 2: repaired, \texttt{1|00}; cut 3: none
+\end{tabular}
+\caption{The cell process. Each cut produces one defect with probability $\tfrac12$, either across the cut (raw \texttt{0|0}) or just after it (a repaired raw \texttt{1|1}). Hence $\Prob(00)=1/(2L)$, while the alternation inside cells produces the triangular correlation profile $(1-k/L)_+$.}
+\label{fig:cells}
+\end{figure}
+
+For $S\subseteq\mathbb Z$ finite let $M_S=\E\prod_{i\in S}Z_i$ denote the Walsh moments of the stationary process.
+
+\begin{lemma}[Moments of the cell process]\label{lem:cells}
+For the cell process with cell length $L\ge2$:
+\begin{enumerate}
+\item[(a)] $M_{\{i\}}=d_L:=1/(2L)$.
+\item[(b)] $M_{\{i,i+k\}}=(-1)^k(1-k/L)$ for $1\le k\le L-1$. For $k\ge L$, $|M_{\{i,i+k\}}|\le1/(2L)$, and $M_{\{i,i+k\}}=0$ unless $L$ divides $k$.
+\item[(c)] For $c\ge1$ and $n\ge L$ with $cnt\le1$,
+\[
+\sum_{S\subseteq[n],\ |S|\ge3}(ct)^{|S|}M_S^2\ \le\ \rho_c:=2c^3n^2Lt^3+\frac{c^3n^3t^3}{8L^4}.
+\]
+\end{enumerate}
+\end{lemma}
+
+The proof (Appendix~\ref{app:cells}) expands each repaired sign as $Z_i=\frac12(1+\sigma_j-\gamma\sigma_{j-1}+\gamma\sigma_{j-1}\sigma_j)$, where $\sigma_j$ are the fair cell signs and $\gamma=(-1)^{L-1}$. Part (c) splits subsets into those containing two points at distance at most $L$, whose total weight is small because $nt\to0$, and \emph{spread} subsets. For a spread subset the factors are independent given $\theta$, so $M_S=2^{-|S|}L^{-1}$ if all points of $S$ are congruent modulo $L$, and $M_S=0$ otherwise.
+
+\begin{IEEEproof}[Proof of the upper bound in~\eqref{eq:main}]
+Let $\lambda_*=1/(2a_*)$, let $L$ be the integer nearest to $\lambda_*s$, and let $n=\lfloor t^{-5/6}\rfloor$. For small $t$ we have $L\ge2$, $n\ge L$ and $3nt\le1$. Let $X^n$ be a window of $n$ consecutive symbols of the cell process. By Lemma~\ref{lem:stationary}(a), $C\ge I(X^n;Y^n)/(n+1)$, so
+\begin{equation}\label{eq:blocksep}
+C_0-C\le\frac{\Lambda_n+C_0}{n+1}\le\frac{\Lambda_n}{n}+\frac tn ,
+\end{equation}
+where $\Lambda_n=nC_0-I(X^n;Y^n)\ge0$ and $C_0\le t$. Since $t/n=O(t^{11/6})$, it remains to bound $\Lambda_n$. Lemma~\ref{lem:cells}(b) and $(L-1)(2L-1)/(6L)\le L/3$ give
+\begin{equation}\label{eq:pairsum}
+\sum_{1\le i<j\le n}M_{\{i,j\}}^2\le n\sum_{k=1}^{L-1}\Bigl(1-\frac kL\Bigr)^2+n\cdot\frac nL\cdot\frac1{4L^2}\le\frac{nL}3+\frac{n^2}{4L^3}.
+\end{equation}
+
+\emph{BSC.} By Lemma~\ref{lem:stationary}(d), $\Lambda_n=D(P_{Y^n}\Vert U_n)=\E_U[(1+f)\ln(1+f)]$, where $1+f$ is the density of $Y^n$ with respect to the uniform law $U$ on $\{\pm1\}^n$. Expanding $\prod_i(1+\sqrt t\,y_iZ_i)$ shows that the Walsh coefficients of $f$ are $\hat f(S)=t^{|S|/2}M_S$ for $S\ne\varnothing$. Define $Q_c=\sum_{S\ne\varnothing}(ct)^{|S|}M_S^2$. Lemma~\ref{lem:funcs}(d) and $\E_Uf=0$ give $\Lambda_n\le\frac12\E_Uf^2+\frac12\E_U|f|^3$. Here $\E_Uf^2=Q_1$, and $\E_U|f|^3\le\|f\|_2\|f\|_4^2\le Q_1^{1/2}Q_3$ by the Cauchy--Schwarz inequality and the bound $\|f\|_4^2\le\sum_S3^{|S|}\hat f(S)^2$, which is the $(2,4)$-hypercontractivity theorem $\|T_{1/\sqrt3}g\|_4\le\|g\|_2$ of~\cite[Sec.~9.2]{ODonnell14} applied to $\hat g(S)=3^{|S|/2}\hat f(S)$. By Lemma~\ref{lem:cells} and~\eqref{eq:pairsum},
+\[
+Q_c\le\frac{cnt}{4L^2}+c^2t^2\Bigl(\frac{nL}3+\frac{n^2}{4L^3}\Bigr)+\rho_c .
+\]
+With $L\asymp s$ and $n\asymp t^{-5/6}$ this gives $Q_1,Q_3=O(nt^{5/3})$, $n^2t^2/L^3=O(nt^{13/6})$, $\rho_c=O(nt^{11/6})$ and $Q_1^{1/2}Q_3=O(n\,t^{5/3}\cdot t^{5/12})$. Hence
+\[
+\frac{\Lambda_n}n\le\frac t{8L^2}+\frac{t^2L}{6}+O(t^{11/6}) .
+\]
+
+\emph{BEC.} By Lemma~\ref{lem:stationary}(d), $\Lambda_n=\E_MD(P_{X_M}\Vert U_M)$. Split according to $|M|$. One revealed position costs $D(d_L)\le d_L^2/2+d_L^4$. A pair $\{i,i+k\}$ is revealed alone with probability at most $t^2$. For $k\le L-1$, its law differs atomwise by at most $d_L/2$ from the law with fair marginals and correlation $M_{\{i,i+k\}}$, whose divergence from uniform is $D(1-k/L)$; Lemma~\ref{lem:funcs}(e) bounds the difference of divergences by $4\eta(1/(4L))=\ln(4L)/L$. For $k\ge L$, Lemma~\ref{lem:funcs}(f) gives divergence at most $2d_L^2+M_{\{i,i+k\}}^2\le1/L^2$. For $|M|\ge3$, Lemma~\ref{lem:funcs}(f) gives $D(P_{X_M}\Vert U_M)\le\sum_{\varnothing\ne S\subseteq M}M_S^2$. A set $S$ of size one or two lies in such an $M$ with probability at most $t^{|S|}\cdot nt$, and a larger set with probability $t^{|S|}$. Using $\sum_{m=1}^{L-1}D(m/L)\le L\int_0^1D=LJ$, valid because $D$ is increasing, we obtain
+\[
+\Lambda_n\le nt\Bigl(\frac{1}{8L^2}+\frac1{16L^4}\Bigr)+t^2\Bigl(nLJ+n\ln(4L)+\frac{n^2}{L^2}\Bigr)+nt\Bigl(\frac{nt}{4L^2}+t^2\Bigl(\frac{nL}3+\frac{n^2}{4L^3}\Bigr)\Bigr)+\rho_1 .
+\]
+Dividing by $n$, all terms except the first two main terms are $O(t^{11/6})$; the largest are $t^2\ln L$, $nt^2/L^2$ and $nt^3L$. Hence $\Lambda_n/n\le t/(8L^2)+t^2LJ+O(t^{11/6})$.
+
+\emph{Both channels.} For the BSC, $J=\frac16$, so both cases give $\Lambda_n/n\le t^{5/3}\kappa(L/s)+O(t^{11/6})$ with $\kappa(\lambda)=1/(8\lambda^2)+\lambda J$. The function $\kappa$ is smooth near its minimizer $\lambda_*=1/(2a_*)$, where $\kappa(\lambda_*)=g(a_*)=c_*$. Since $|L/s-\lambda_*|\le1/(2s)$, we get $\kappa(L/s)=c_*+O(s^{-2})=c_*+O(t^{2/3})$. Together with~\eqref{eq:blocksep}, this proves the upper bound in~\eqref{eq:main}.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:separator}
+The block length $n\asymp t^{-5/6}$ balances two errors. The separating zero costs a whole channel use, about $t/n$ per symbol. Correlations of order three and higher cost about $nt$ relative to the main term, because a block contains about $n^2t^2$ revealed pairs. This is the source of the relative error $t^{1/6}$ in~\eqref{eq:main}; the converse error is only $O(t^{1/3})$ in relative terms.
+\end{remark}
+
+\subsection{Feedback on the Erasure Channel}
+
+Sabag, Permuter and Kashyap~\cite[Th.~1]{SabagPermuterKashyap16} proved that the feedback capacity of the $(1,\infty)$-constrained $\mathrm{BEC}(\varepsilon)$ is $\max_{0\le p\le1/2}H_b(p)/(p+1/(1-\varepsilon))$ bits per channel use. In nats and in terms of $t$,
+\begin{equation}\label{eq:spk}
+\Cfb=\max_{0\le p\le1/2}\frac{t\,h(p)}{1+tp}.
+\end{equation}
+Clearly $C\le\Cfb\le C_0$.
+
+\begin{corollary}[Feedback near complete erasure]\label{cor:feedback}
+For $0<t\le1$, $\tfrac{\ln2}2t^2-0.2935\,t^3\le C_0-\Cfb\le\tfrac{\ln2}2t^2$. Consequently, on the BEC,
+\[
+\Cfb-C=c_*t^{5/3}\bigl(1+O(t^{1/6})\bigr),\qquad c_*=\tfrac32\bigl(\tfrac{\ln2-1/2}{2}\bigr)^{2/3}=0.315740\ldots .
+\]
+In particular feedback strictly increases the capacity for all $\varepsilon$ sufficiently close to $1$, and $(C_0-\Cfb)/(C_0-C)\to0$.
+\end{corollary}
+
+\begin{IEEEproof}
+Taking $p=\frac12$ in~\eqref{eq:spk} gives $\Cfb\ge t\ln2/(1+t/2)\ge t\ln2\,(1-t/2)$. For the other direction, write $p=\frac12-x$ with $0\le x\le\frac12$ and $y=tp\in[0,t/2]$. Then $h(p)\le\ln2-2x^2$ and $1/(1+y)\le1-y+y^2$, so
+\[
+\frac{t\,h(p)}{1+tp}\le t\Bigl[\ln2-\frac t2\ln2+tx\ln2-2x^2+2x^2y+y^2\ln2\Bigr].
+\]
+Here $2x^2y\le tx^2$, and $\max_x\{tx\ln2-(2-t)x^2\}=t^2(\ln2)^2/(4(2-t))\le t^2(\ln2)^2/4$, while $y^2\ln2\le t^2\ln2/4$. Hence $\Cfb\le t\ln2-\frac{\ln2}2t^2+\frac{(\ln2)^2+\ln2}{4}t^3$, and $((\ln2)^2+\ln2)/4<0.2935$. The rest follows from Theorem~\ref{thm:main}, because $t^2=o(t^{5/3})$.
+\end{IEEEproof}
+
+The strict inequality $\Cfb>C$ was proved for small $\varepsilon$ by Li and Han~\cite{LiHan18}. For other $\varepsilon$ it is supported by Thangaraj's closed-form dual upper bound~\cite{Thangaraj17}, which lies below $\Cfb$ in his numerical comparison; near $\varepsilon=1$ that bound is below $\Cfb$ by an amount of order $t^2$ (numerically). The new content of Corollary~\ref{cor:feedback} is the exact size of the gain: it is of order $t^{5/3}$, with the constant $c_*$. It also shows how much room the feedback upper bound leaves: as $\varepsilon\to1$, the bound $C\le\Cfb$ misses exactly the second-order term of Theorem~\ref{thm:main}.
+
+%=====================================================================
+\section{Structure of Near-Optimal Inputs and a Memory Lower Bound}\label{sec:structure}
+
+Let $\lambda_*=1/(2a_*)$ and $L_*=\lambda_*s$. Theorem~\ref{thm:main} gives $C_0-C=c_*t^{5/3}(1+o(1))$. Call a family of stationary legal inputs $X^{(t)}$ \emph{near-optimal} if $\Delta(X^{(t)})\le c_*t^{5/3}(1+o(1))$ as $t\to0$.
+
+\begin{theorem}\label{thm:structure}
+Let $X^{(t)}$ be near-optimal. Then:
+\begin{enumerate}
+\item[(a)] $s\,d\to a_*$, that is, $\Prob(X_0X_1=00)\sim a_*t^{1/3}$;
+\item[(b)] for every $B<\infty$, $\max_{0\le k\le Bs}\bigl|r_k-(1-k/L_*)_+\bigr|\to0$;
+\item[(c)] if $X^{(t)}$ is Markov of order at most $m(t)$, then $\liminf_{t\to0}m(t)/L_*\ge1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:markov}
+For every $\eta\in(0,1)$ there are $c_\eta>0$ and $t_\eta>0$ such that $C-C_m\ge c_\eta t^{5/3}$ for all $t\le t_\eta$ and all integers $1\le m\le(1-\eta)\lambda_*s$. Here $\lambda_*=1.0898\ldots$ (BEC) and $1.1447\ldots$ (BSC).
+\end{corollary}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:markov}]
+Otherwise there are $t_j\to0$ and $m_j\le(1-\eta)\lambda_*s_j$ with $(C-C_{m_j})/t_j^{5/3}\to0$. Choose order-$m_j$ inputs with rate at least $C_{m_j}-t_j^2$. By Theorem~\ref{thm:main} they are near-optimal, which contradicts Theorem~\ref{thm:structure}(c).
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:structure}]
+Write $a=a(t)=sd$ and $b_k=(1-2kd)_+$, and fix $B\ge2$. Lemma~\ref{lem:pair} with $K=\lfloor Bs\rfloor$ and Lemma~\ref{lem:funcs}(b), applied as in the converse of Theorem~\ref{thm:main}, give $F(r_k)\ge F(b_k)+\frac12(r_k-b_k)^2$ for every $k$, and hence
+\begin{equation}\label{eq:struct1}
+\frac{\Delta}{t^{5/3}}\ \ge\ (1-2Bt^{2/3})\frac{a^2}{2}+\frac{\Phi((1-2Ba)_+)}{2a}+\frac1{2s}\sum_{k=1}^{\lfloor Bs\rfloor}(r_k-b_k)^2-o(1).
+\end{equation}
+With $B=2$, the proof of Theorem~\ref{thm:main} shows that the first two terms are at least $2J>c_*$ if $a<\frac14$. Near-optimality therefore forces $a\ge\frac14$ for small $t$. Then $\Phi((1-2Ba)_+)=J$, and~\eqref{eq:struct1} yields $g(a)\le c_*+o(1)$ and $s^{-1}\sum_{k\le Bs}(r_k-b_k)^2\to0$. Since $g''\ge1$, $g(a)-c_*\ge(a-a_*)^2/2$, which proves (a).
+
+Let $T_k=(1-k/L_*)_+=(1-2ka_*/s)_+$. Then $|b_k-T_k|\le2k|d-a_*/s|\le2B|a-a_*|\to0$ uniformly for $k\le Bs$, so $e_k=r_k-T_k$ satisfies $s^{-1}\sum_{k\le Bs}e_k^2\to0$ for every $B$. By Lemma~\ref{lem:signs}(iv), $|e_{k+1}-e_k|\le2d+1/L_*\le\ell/s$ for a constant $\ell\ge1$. If $|e_{k_0}|\ge\delta$ with $0<\delta\le1$ for some $k_0\le Bs$, then $|e_k|\ge\delta/2$ for the at least $\delta s/(2\ell)-1$ integers $k\in[k_0,k_0+\delta s/(2\ell)]$. These give $s^{-1}\sum_{k\le(B+1)s}e_k^2\ge\delta^3/(8\ell)-o(1)$, a contradiction. This proves (b).
+
+For (c), let $A_k=\Prob(N_k=0)$, the probability that $X_0^k$ is alternating. Fix $x\in(0,1)$ and let $k/L_*\to x$. By (b), $r_k\to1-x$, so $\Prob(N_k\text{ odd})=\frac12(1-r_k)\to\frac x2$. By (a), $\E N_k=kd\to\frac x2$. Since $\E N_k\ge\Prob(N_k\text{ odd})+2\Prob(N_k\ge2\text{ even})$, we get $\Prob(N_k\ge2\text{ even})\to0$, and hence $A_k=\Prob(N_k\text{ even})-\Prob(N_k\ge2\text{ even})\to1-\frac x2$.
+
+Now suppose $X$ is Markov of order at most $m\ge1$; order zero is a special case of order one. Let $q$ be the probability of the symbol $0$ after the alternating context of length $m$ that ends in $0$. Let $w$ be an alternating word of length $k+1\ge m$. If $w$ ends in $0$, extending it alternately by two symbols multiplies its probability by $(1-q)\cdot1$: the symbol $1$ follows that context, and then $0$ is forced after the alternating context ending in $1$. If $w$ ends in $1$, the two factors are $1\cdot(1-q)$. Contexts of probability zero are harmless, because any word containing them has probability zero. Hence $A_{k+2}=(1-q)A_k$ for $k\ge m-1$, and so
+\begin{equation}\label{eq:geom}
+A_{k+2h}^2=A_kA_{k+4h}\qquad(k\ge m-1,\ h\ge1).
+\end{equation}
+Suppose $m\le(1-\eta)L_*$ along a sequence $t\to0$. Take $k=\lfloor(1-\frac34\eta)L_*\rfloor\ge m-1$ and $h=\lfloor\eta L_*/8\rfloor$. In the limit,~\eqref{eq:geom} becomes $f(x_2)^2=f(x_1)f(x_3)$, where $f(x)=1-x/2$ and $x_1<x_2<x_3$ are equally spaced in $(1-\eta,1)$. But a nonconstant affine function satisfies $f(x_2)^2-f(x_1)f(x_3)=(x_2-x_1)^2/4>0$, a contradiction.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:hmm}
+Part~(c) uses the Markov property only through~\eqref{eq:geom}, which says that the probabilities of long alternating words are geometric. The triangular profile is not geometric. A hidden Markov source with a bounded number of states produces correlations that are finite exponential sums. A Hankel-rank argument applied to part~(b) suggests that near-optimal hidden Markov inputs also need a number of states that grows as $t\to0$. We have not written out a complete proof and make no claim here.
+\end{remark}
+
+%=====================================================================
+\section{Short Memory: Exponential Profiles}\label{sec:short}
+
+\begin{theorem}\label{thm:short}
+Let $m=m(t)\ge1$ be integers with $m/s\to0$. Then, for both channels,
+\[
+C_0-C_m=\cs\,t^{5/3}(1+o(1)),\qquad \cs=\tfrac32\as^2=\tfrac32(\Js/2)^{2/3},
+\]
+with $\cs=0.406270\ldots$ (BEC) and $\cs=\frac38$ (BSC). For $a>0$ the first-order input with $\Prob(0\mid0)=2a/s$ and $\Prob(0\mid1)=1$ has loss $t^{5/3}(g_{\mathrm s}(a)+o(1))$; with $a=\as$ it attains the constant. Consequently $C_m-C_1=o(t^{5/3})$ and
+\[
+C-C_m=(\cs-c_*)\,t^{5/3}(1+o(1)),\qquad \cs-c_*=0.090530\ldots\ (\mathrm{BEC}),\ \ 0.088821\ldots\ (\mathrm{BSC}).
+\]
+\end{theorem}
+
+The constant $\cs$ differs from $c_*$ only through $J\mapsto\Js$. In the converse for $C$ the correlation profile is $(1-2kd)_+$, of area $J/(2d)$; for short memory it becomes $e^{-bk}$ with $b\le2d$, of area at least $\Js/(2d)$. The key step is the following return estimate. For $m\ge1$ let $\mathsf A$ and $\mathsf A'$ be the alternating words of length $m$ that end in $0$ and in $1$, respectively, and let $S_i=X_{i-m+1}^i$ be the state of an order-$m$ chain.
+
+\begin{lemma}[Returns to the alternating context]\label{lem:return}
+Let $X$ be a stationary legal Markov process of order at most $m\ge1$ with $(m-1)d\le\frac18$. Let $\beta=\Prob(S_0\notin\{\mathsf A,\mathsf A'\})$ and $q=\Prob(X_1=0\mid S_0=\mathsf A)$. Then $\beta\le(m-1)d$, $\Prob(S_0=\mathsf A)\ge\frac38$ and $q\le\frac83d$. Moreover there is $u\in[0,1]$ such that, with $\mu=1-2qu$, for all $k\ge1$ and integers $w\ge1$,
+\begin{equation}\label{eq:return}
+\bigl|r_k-\mu^{\lfloor k/2\rfloor}\bigr|\ \le\ 2\beta+\frac{4+2(\lfloor k/2\rfloor+1)(\beta+d)}{w}+4wq .
+\end{equation}
+\end{lemma}
+
+\begin{IEEEproof}
+A state outside $\{\mathsf A,\mathsf A'\}$ contains a defect among its $m-1$ edges, so $\beta\le(m-1)d$. Since $\Prob(S_0=\mathsf A')\le\Prob(X_0=1)=(1-d)/2$, we get $\Prob(S_0=\mathsf A)\ge(1+d)/2-\beta\ge\frac38$, and $q\le d/\Prob(S_0=\mathsf A)$. Because $\Prob(\mathsf A)>0$, the state $\mathsf A$ is recurrent for the stationary chain. Call the path between two consecutive visits to $\mathsf A$ a \emph{cycle}. From $\mathsf A$, with probability $1-q$ the chain emits $1$ and then the forced $0$; this is a defect-free cycle of length two. With probability $q$ the first edge of the cycle is a defect. Let $u$ be the conditional probability that a cycle contains an odd number of defects, given that its first edge is a defect ($u=0$ if $q=0$). By the strong Markov property, the cycle signs $\xi_i=\pm1$ (parity of the number of defects) are i.i.d.\ with mean $\mu=1-2qu$, and so are the indicators $\delta_i$ that cycle $i$ begins with a defect, which are Bernoulli$(q)$.
+
+Let $E_0=\{S_0\in\{\mathsf A,\mathsf A'\}\}$. On $E_0$ the first visit $\tau_0$ to $\mathsf A$ at a time $\ge0$ satisfies $\tau_0\in\{0,1\}$, and if $\tau_0=1$ the edge $(0,1)$ is the non-defect $10$. Number the cycles from $\tau_0$, and let $V$ be the number of cycles completed by time $k$. If the cycle in progress at time $k$ is defect-free, the edges after the last completed cycle contain no defect, so $(-1)^{N_k}=\prod_{i<V}\xi_i$. Let $l=\lfloor k/2\rfloor$ and let $H$ be the event that $|V-l|<w$ and $\delta_i=0$ for all $i\in(l-w,l+w)$. On $E_0\cap H$ all cycles between indices $l$ and $V$, as well as cycle $V$ itself, are defect-free, so $(-1)^{N_k}=\prod_{i<l}\xi_i$. Since $\E[\prod_{i<l}\xi_i\,\mathbf 1_{E_0}]=\Prob(E_0)\mu^l$, we obtain
+\[
+|r_k-\mu^l|\le2\Prob(E_0^c)+2\Prob(E_0\cap H^c)\le2\beta+\frac{2\,\E[|V-l|\mathbf 1_{E_0}]}{w}+2(2w-1)q .
+\]
+To bound $\E|V-l|$, group the times $0,\dots,k$ into the pairs $\{2i,2i+1\}$ and possibly the single time $k$. Call a pair \emph{good} if $S_{2i}\in\{\mathsf A,\mathsf A'\}$ and the edge $(2i,2i+1)$ is not a defect. A good pair contains exactly one visit to $\mathsf A$: either $\mathsf A\to\mathsf A'$ or $\mathsf A'\to\mathsf A$. A bad pair contains between zero and two. A pair is bad with probability at most $\beta+d$, and the number of visits in $[0,k]$ is $V+1$ on $E_0$. Comparing with the number of pairs gives $\E[|V-l|\mathbf 1_{E_0}]\le2+(l+1)(\beta+d)$.
+\end{IEEEproof}
+
+\begin{lemma}[First-order inputs]\label{lem:firstorder}
+For fixed $a>0$, the first-order input with $\Prob(0\mid0)=q=2a/s$ and $\Prob(0\mid1)=1$ satisfies $sd\to a$ and $\limsup_{t\to0}\Delta/t^{5/3}\le g_{\mathrm s}(a)$ for both channels.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:firstorder}. For the BEC it uses that the nearest past revelation is a sufficient statistic, so
+\[
+\Delta=tD(d)+t^2\sum_{k\ge1}(1-t)^{k-1}I(X_0;X_{-k})
+\]
+exactly. For the BSC it uses the filtering recursion for $M_i=\E[Z_i\mid Y_{-\infty}^{i-1}]$, whose innovations have conditional variance exactly $t(1-M_i^2)^2/(1-tM_i^2)$.
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:short}]
+The upper bound on $C_0-C_m$ follows from Lemma~\ref{lem:firstorder} with $a=\as$, since a first-order chain is Markov of every order $m\ge1$.
+
+For the lower bound, take $t_j\to0$ and order-$m_j$ inputs with $\Delta_j\le C_0-C_{m_j}+t_j^2$. We may assume $\Delta_j/t_j^{5/3}$ is bounded. Then $a_j=s_jd_j$ is bounded because $\Delta\ge td^2/2$. Since $m_j/s_j\to0$, we have $(m_j-1)d_j\to0$, $\beta_j\to0$, and $s_jq_j=O(1)$. Pass to a subsequence with $a_j\to a$ and $s_jq_ju_j\to b$. Since $\Prob(\mathsf A)\ge(1+d)/2-\beta\to\frac12$, we have $b\le\limsup s_jq_j\le\lim 2s_jd_j=2a$. Fix $B$ and apply~\eqref{eq:return} with $w=\lceil\sqrt{m_js_j}\rceil$ for $k\le Bs_j$: every error term is $O_B(\sqrt{m_j/s_j})\to0$. Since $\mu_j^{\lfloor s_jx/2\rfloor}\to e^{-bx}$ uniformly for $x\in[0,B]$, we get $r_{\lfloor s_jx\rfloor}\to e^{-bx}$ uniformly on $[0,B]$. Lemma~\ref{lem:pair} with $K=\lfloor Bs_j\rfloor$ and the uniform continuity of $F$ then give
+\[
+\liminf_j\frac{\Delta_j}{t_j^{5/3}}\ge\frac{a^2}2+\int_0^BF(e^{-bx})\,dx .
+\]
+If $b=0$ the right side is at least $a^2/2+BF(1)$ for every $B$, which contradicts boundedness. So $b>0$, and therefore $a>0$. Letting $B\to\infty$ and substituting $u=e^{-bx}$,
+\[
+\liminf_j\frac{\Delta_j}{t_j^{5/3}}\ge\frac{a^2}2+\frac{\Js}{b}\ge\frac{a^2}2+\frac{\Js}{2a}=g_{\mathrm s}(a)\ge\cs .
+\]
+For the first-order input of the theorem with parameter $a$, take $m_j=1$ and that input itself in this argument. Its alternating context is $\mathsf A=0$, a cycle that begins with a defect is the single edge $00$, so $u=1$ and $b=\lim sq=2a$, while $sd\to a$. The chain of inequalities above then gives $\liminf\Delta/t^{5/3}\ge g_{\mathrm s}(a)$, which together with Lemma~\ref{lem:firstorder} proves that its loss is $t^{5/3}(g_{\mathrm s}(a)+o(1))$. The last statement follows from Theorem~\ref{thm:main}.
+\end{IEEEproof}
+
+\begin{proposition}[Poisson defects]\label{prop:poisson}
+Let $m/s\to0$, and let $X^{(t)}$ be stationary legal inputs of order at most $m$ with $\Delta\le\cs t^{5/3}(1+o(1))$. Then $sd\to\as$ and $sq\to2\as$. The defect counts $(N_{\lfloor sx\rfloor})_{x\ge0}$ converge in finite-dimensional distributions to a Poisson process of rate $\as$, and $r_{\lfloor sx\rfloor}\to e^{-2\as x}$ uniformly for $x$ in compact sets.
+\end{proposition}
+
+\begin{IEEEproof}
+In the proof of Theorem~\ref{thm:short}, equality throughout forces every subsequential limit to satisfy $a=\as$ and $b=2a$. The bounds $squ\le sq\le sd/\Prob(\mathsf A)$ and $(1+d)/2-\beta\le\Prob(\mathsf A)\le\Prob(X_0=0)=(1+d)/2$ then force $\Prob(\mathsf A)\to\frac12$ and $sq\to2\as$, and the profile statement follows from~\eqref{eq:return}. Defects that do not start at a visit to $\mathsf A$ have intensity $d-q\Prob(\mathsf A)=o(1/s)$, so with probability tending to one none occurs before time $Bs$. A defect starting at a visit to $\mathsf A$ is exactly the first edge of a cycle. With the event $H$ of the proof of Lemma~\ref{lem:return}, the counts $(N_{k_1},\dots,N_{k_r})$ with $k_j=\lfloor sx_j\rfloor\le Bs$ therefore coincide with $(\sum_{i<\lfloor k_j/2\rfloor}\delta_i)_j$ with probability tending to one. Increments over disjoint index ranges are independent binomial variables with about $s(x_j-x_{j-1})/2$ trials and success probability $q\sim2\as/s$. They converge to independent Poisson variables with means $\as(x_j-x_{j-1})$.
+\end{IEEEproof}
+
+Thus short-memory optimal inputs place defects as a Poisson process of rate $\as$ on the scale $s$. The unrestricted optimum instead places them at roughly regular spacing $2L_*$, with a uniformly random phase within each cell. This regularity is what produces the triangular profile, and it requires memory of order $s$.
+
+%=====================================================================
+\section{Memory Proportional to \texorpdfstring{$t^{-1/3}$}{t\^{}(-1/3)}}\label{sec:renewal}
+
+The cell process is not a finite-order Markov source, because its cuts cannot be recognized from the input. We now add recognizable markers. Fix integers $N\ge1$ and $L\ge20$. A \emph{block} is the word
+\[
+0000\ 10\ [\text{data}]\ 01 .
+\]
+The data consist of $N$ cells. The first $N-1$ cells have length $L$, and the last has length $L+U$, with $U$ uniform on $\{0,\dots,L\}$. Each cell is an alternating word with an independent fair first bit, and a raw $11$ at an internal cut is repaired as in the cell process. Blocks are i.i.d. The \emph{renewal-cell source} $X^{N,L}$ is the stationary version of their concatenation: the block covering the origin has the length-biased law, the origin is uniform within it, and the other blocks are i.i.d. The block length is $\mathcal B=NL+U+8$, with $\E\mathcal B=(N+\frac12)L+8$ and $\mathcal B\le M:=(N+1)L+8$. Put
+\[
+A_N=\frac{N+7}{2N+1},\qquad f_N(x)=\begin{cases}1-x+\dfrac{x}{2N+1},&0\le x\le1,\\[1ex] \dfrac{(2-x)^2}{2N+1},&1\le x\le2,\end{cases}\qquad J_N=\int_0^2F(f_N(x))\,dx .
+\]
+
+\begin{theorem}\label{thm:renewal}
+Fix $N\ge1$ and $\lambda>0$, and let $L=L(t)$ be integers with $L/s\to\lambda$. The renewal-cell source is Markov of order at most $(N+1)L+12$, and for both channels
+\[
+\lim_{t\to0}\frac{C_0-R(X^{N,L})}{t^{5/3}}=\kappa_N(\lambda):=\frac{A_N^2}{2\lambda^2}+\lambda J_N .
+\]
+\end{theorem}
+
+The bias term reflects the $(N+7)/2$ expected defects per block: three in the marker, one at the two guard junctions, and one half at each of the $N-1$ internal cuts. The profile $f_N$ is the scaled probability that two positions at lag $xL$ lie in a common data cell. Markers and guards make the cuts visible to the encoder's own history, while the random last cell makes the block phase mix on the scale $L$. The receiver sees neither.
+
+\begin{lemma}\label{lem:JN}
+$J\le J_N<J+1/(2N+1)$ for both channels and all $N\ge1$.
+\end{lemma}
+
+\begin{IEEEproof}
+Since $f_N(x)\ge(1-x)_+$ and $F$ is nondecreasing on $[0,1]$, $J_N\ge J$. Let $\delta=1/(2N+1)\le\frac13$. Convexity gives $F(1-x+\delta x)-F(1-x)\le\delta xF'(1-x+\delta x)$. For the BSC, $F'(u)=u\le1$, so the first part of $J_N-J$ is at most $\delta/2$; the second part, $\int_0^1F(\delta y^2)dy$, is at most $\delta/10$. For the BEC, $F'(u)=\operatorname{artanh}u$ and $1-x+\delta x\le1-2x/3$. Moreover $\operatorname{artanh}(1-2x/3)=\frac12\ln\frac{3-x}{x}\le\frac12(\ln3-\ln x)$, so the first part is at most $\delta\int_0^1\frac x2(\ln3-\ln x)dx=\delta(\frac{\ln3}4+\frac18)<\frac\delta2$. Since $D(u)\le u\ln2\le u$ on $[0,1]$, the second part is at most $\delta\int_0^1y^2dy=\delta/3$.
+\end{IEEEproof}
+
+\begin{corollary}\label{cor:memory}
+For both channels:
+\begin{enumerate}
+\item[(i)] $\limsup_{t\to0}(C_0-C_{\lceil34s\rceil})/t^{5/3}\le\kappa_{32}(1)$, where $\kappa_{32}(1)<0.3762$ (BEC) and $\kappa_{32}(1)<0.3493$ (BSC). These are below the short-memory constants $\cs$ of Theorem~\ref{thm:short}.
+\item[(ii)] For every $b\ge6\lambda_*$, $\limsup_{t\to0}(C-C_{\lceil bs\rceil})/t^{5/3}\le K_1/b$, where $K_1=247/(12\lambda_*)+2\lambda_*^2<22$.
+\item[(iii)] If $m(t)/s\to\infty$, then $C-C_{m(t)}=o(t^{5/3})$.
+\end{enumerate}
+\end{corollary}
+
+\begin{IEEEproof}
+(i) Take $N=32$ and $L=\lfloor s\rfloor$. The order bound $33L+12\le34s$ holds for $s\ge12$. Here $A_{32}=\frac35$. For the BSC, $J_{32}$ is the rational number $\frac12(1-c+c^2/3)+\frac1{10}\delta^2$ with $\delta=\frac1{65}$ and $c=1-\delta$, so $\kappa_{32}(1)=\frac{44273}{126750}<0.3493$. For the BEC, $J_{32}=(\Phi_D(1)-\Phi_D(\delta))/c+\sum_{n\ge1}\delta^{2n}/((4n+1)2n(2n-1))$, where $\Phi_D$ is an explicit antiderivative of $D$. Ball arithmetic gives $\kappa_{32}(1)\in[0.376188158,0.376188159]$ (Appendix~\ref{app:numerics}).
+
+(ii) Take $\lambda=\lambda_*$, $N=\lfloor b/(2\lambda_*)\rfloor$ and $L=\lfloor\lambda_*s\rfloor$. Then $(N+1)L+12\le bs/2+\lambda_*s+12\le bs$ for large $s$, and $2N+1\ge b/(2\lambda_*)$. Since $\kappa(\lambda_*)=c_*$ with $\kappa(\lambda)=1/(8\lambda^2)+\lambda J$, and $A_N-\frac12=\frac{13}{2(2N+1)}$, $A_N+\frac12\le\frac{19}6$, Lemma~\ref{lem:JN} gives
+\[
+\kappa_N(\lambda_*)-c_*=\frac{A_N^2-\frac14}{2\lambda_*^2}+\lambda_*(J_N-J)\le\frac1{2N+1}\Bigl(\frac{247}{24\lambda_*^2}+\lambda_*\Bigr)\le\frac{K_1}b .
+\]
+Combine this with the lower bound of Theorem~\ref{thm:main}. Ball arithmetic gives $K_1=21.26\ldots$ (BEC) and $20.60\ldots$ (BSC).
+
+(iii) $C_m$ is nondecreasing in $m$, so for each fixed $b$, eventually $C_m\ge C_{\lceil bs\rceil}$. Apply (ii) and let $b\to\infty$.
+\end{IEEEproof}
+
+\begin{remark}[Numerical, not certified]\label{rem:budget}
+Optimizing $N$ and $\lambda$ under $(N+1)\lambda\le b$ with floating-point quadrature, the renewal-cell source beats the short-memory constant $\cs$ as soon as $b>20.74$ (BEC) or $b>20.32$ (BSC). At $b=34$ the best values are about $0.3676$ (BEC, $N=29$) and $0.3358$ (BSC, $N=27$), and $b\,(\kappa-c_*)$ decreases to about $1.6$ (BEC) and $1.5$ (BSC) as $b$ grows. Corollary~\ref{cor:markov} shows that $C-C_{\lfloor bs\rfloor}\ge c\,t^{5/3}$ for $b<\lambda_*$. Whether $C-C_{\lceil bs\rceil}=o(t^{5/3})$ for some finite $b$ is open.
+\end{remark}
+
+The proof of Theorem~\ref{thm:renewal} is given in Appendix~\ref{app:renewal}. It has three parts. First, $0000$ occurs only at markers, which gives the Markov order (Lemma~\ref{lem:renewal}). Second, the hidden chain (block descriptor and position) satisfies a Doeblin minorization in $O_N(L)$ steps (Lemma~\ref{lem:mixing}). Third, conditioning on the hidden state $O(L\ln L)$ steps in the past reduces the loss to the bias term and pair terms up to $o(t^{5/3})$, and the matching lower bound comes from Lemma~\ref{lem:pair}.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Dual Upper Bounds}
+
+For any output law $Q_n$, $\frac1n\max_{x\in\Sc_n}D(W^n(\cdot\mid x)\Vert Q_n)$ is an upper bound on the normalized block capacity. Choosing $Q_n$ Markov of order $m$ gives the dual bounds used numerically in~\cite{Thangaraj17}.
+
+\begin{remark}\label{rem:dual}
+Such bounds cannot detect the $t^{5/3}$ penalty unless $m$ is of order $s$. The maximum over $x$ is at least the average over the two alternating words with a uniformly random phase. For that input, the conditional entropy of each output given the previous $m$ outputs is at least $H_W+t(1-t)^m\ln2$ on the BEC, where $H_W$ is the noise entropy. On the BSC, the posterior mean $V$ of the phase sign satisfies $\frac12\E V^2\le I(\text{phase};Y^m)\le mt\ln2$. In both cases the bound is at least $C_0-O(mt^2)$, which exceeds $C$ unless $m\gtrsim s$.
+\end{remark}
+
+\subsection{Finite-Order Optimality}
+
+Theorem~\ref{thm:short} shows that for every fixed $m$, $C_m<C$ for all $t$ in a neighborhood of $0$, on both channels. Corollary~\ref{cor:markov} extends this to $m\le(1-\eta)\lambda_*s$. Near the noiseless end, Li and Han~\cite{LiHan18} showed that $C$ and the Markov rates agree to first order in $\varepsilon$, so finite-order optimality is not excluded there by first-order asymptotics. We expect the following, but have no proof.
+
+\begin{conjecture}\label{conj:finite}
+For every $m\ge1$, $C_m(\varepsilon)<C(\varepsilon)$ for all $\varepsilon\in(0,1)$, and $C_m(p)<C(p)$ for all $p\in(0,\frac12)$.
+\end{conjecture}
+
+\subsection{Convergence and Numerics}
+
+The relative error in Theorem~\ref{thm:short} decays slowly. For first-order inputs on the BEC, the exact series of Lemma~\ref{lem:firstorder} can be evaluated and optimized over $q$ in floating point. The resulting values of $(C_0-C_1)/t^{5/3}$ are $0.37594$, $0.39138$, $0.39912$, $0.40289$, $0.40468$ and $0.40553$ at $t=10^{-3},\dots,10^{-8}$. These approach $\cs=0.406270\ldots$ at a rate consistent with $O(t^{1/3})$, and the optimal $sd$ approaches $\as=0.520429\ldots$. These values are numerical illustrations and are not used in any proof.
+
+\subsection{Open Problems}
+
+\begin{enumerate}
+\item Determine $\lim(C-C_{\lceil bs\rceil})/t^{5/3}$ as a function of $b$, and decide whether it vanishes for some finite $b$.
+\item Find the next term in~\eqref{eq:main}. Our bounds leave a gap between $t^2$ and $t^{11/6}$.
+\item Extend the analysis to $(d,k)$ constraints and to other channels. The exponent $5/3$ should persist whenever the noiseless optimum must break a periodic pattern to remove bias.
+\item Settle Conjecture~\ref{conj:finite} at interior parameters.
+\end{enumerate}
+
+\subsection{Verification}
+The numerical constants in Tables~\ref{tab:prior} and~\ref{tab:constants}, Theorems~\ref{thm:main} and~\ref{thm:short}, and Corollaries~\ref{cor:feedback} and~\ref{cor:memory} were certified in ball arithmetic, or in exact rational arithmetic for the BSC construction constant. The scripts are archived with the supplementary material at the repository listed on the first page. A Lean~4 formalization of the analytic arguments has not yet been carried out.
+
+%=====================================================================
+\appendices
+
+\section{Proofs of Lemmas~\ref{lem:stationary} and~\ref{lem:funcs}}\label{app:prelim}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:stationary}]
+(a) Let $\gamma_n=\max_{\Sc_n}I(X^n;Y^n)$. Concatenating an optimal $n$-block, a $0$ and an optimal $m$-block gives a legal word, and independent blocks over a memoryless channel add mutual informations. Hence $\gamma_{n+m+1}\ge\gamma_n+\gamma_m$, so $n\mapsto\gamma_{n-1}$ is superadditive, and $\gamma_n/n$ converges by Fekete's lemma. Likewise $k$ independent copies of any law on $\Sc_n$, each followed by a $0$, show $\gamma_{k(n+1)}\ge kI(X^n;Y^n)$. Divide by $k(n+1)$ and let $k\to\infty$.
+
+(b) The channel is memoryless, so $H(Y^n\mid X^n)=nH_W$ with $H_W=h(\varepsilon)$ or $h(p)$. Hence $n^{-1}I(X^n;Y^n)=n^{-1}H(Y^n)-H_W$, which converges for stationary $X$ and is at most $\gamma_n/n\to C$. Conversely, let $P_n$ be optimal on $\Sc_n$. Concatenate i.i.d.\ $P_n$-blocks, each followed by $0$, and shift the origin by an independent uniform $\Theta\in\{0,\dots,n\}$. The result is stationary and legal. Since $I(X^T;Y^T)\ge I(X^T;Y^T\mid\Theta)-\ln(n+1)$ and a window of length $T$ contains at least $\lfloor T/(n+1)\rfloor-1$ complete blocks, its rate is at least $\gamma_n/(n+1)\to C$.
+
+(c) For the BSC, $R(X)=\lim_KH(Y_0\mid Y_{-K}^{-1})-h(p)$, and $C_0=\ln2-h(p)$. For the BEC, the erasure indicator at time $0$ is independent of $(X,Y_{-K}^{-1})$, so $H(Y_0\mid Y_{-K}^{-1})=h(\varepsilon)+tH(X_0\mid Y_{-K}^{-1})$. Both conditional entropies are nonincreasing in $K$.
+
+(d) For the BSC, $nC_0-I=n\ln2-H(Y^n)$. For the BEC, $H(Y^n)=nh(\varepsilon)+\E_MH(X_M)$ because the erasure pattern is independent of $X^n$, so $nC_0-I=\E_M[|M|\ln2-H(X_M)]$.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:funcs}]
+(a) Expand $\frac{1\pm u}2\ln(1\pm u)$ in power series; the odd terms cancel. The bounds follow from $\sum_{n\ge2}1/(2n(2n-1))=\ln2-\frac12$ and $D(1)=\ln2$. (b) For $F=D$, Taylor's theorem with $F''\ge1$ and $F'(b)\ge0$ for $b\ge0$ gives $F(r)\ge F(b)+(r-b)^2/2$ when $r\ge b\ge0$; if $b=0$, use $F(r)\ge r^2/2$. The case $F(u)=u^2/2$ is immediate. (c) $\int_0^1D=\Phi_D(1)$ with the antiderivative
+\[
+\Phi_D(u)=\tfrac14\bigl[(1+u)^2\ln(1+u)-(1-u)^2\ln(1-u)\bigr]-\tfrac18\bigl[(1+u)^2-(1-u)^2\bigr],
+\]
+which satisfies $\Phi_D(0)=0$ and $\Phi_D(1)=\ln2-\frac12$. Termwise integration of the series in (a) gives
+\[
+\int_0^1\frac{D(u)}u\,du=\sum_{n\ge1}\frac1{(2n)^2(2n-1)}=\sum_{n\ge1}\Bigl(\frac1{2n-1}-\frac1{2n}-\frac1{(2n)^2}\Bigr)=\ln2-\frac{\pi^2}{24}.
+\]
+The BSC values are elementary. (d) Let $\psi(x)=(1+x)\ln(1+x)-x-x^2/2$. Then $\psi(0)=0$ and $\psi'(x)=\ln(1+x)-x\le0$, so $\psi\le0$ for $x\ge0$. For $x=-v\in[-1,0]$, $\psi(-v)=\int_0^v(-w-\ln(1-w))dw=\sum_{n\ge2}v^{n+1}/(n(n+1))\le v^3/2$. (e) This is the standard modulus of continuity $|\eta(x)-\eta(y)|\le\eta(|x-y|)$ for $|x-y|\le\frac12$ (see the proof of~\cite[Th.~17.3.3]{CoverThomas06}), summed over atoms; since $\eta$ is increasing on $[0,1/e]$, each term is at most $\eta(\delta)$. (f) $D(P\Vert U)\le\ln(1+\chi^2(P\Vert U))\le\chi^2(P\Vert U)$, and by Parseval $\chi^2(P\Vert U)=\sum_{S\ne\varnothing}m_S^2$. For two signs with means $\mu,\mu'$, $P(z,z')-P(z)P(z')=zz'\operatorname{Cov}(Z,Z')/4$, and summing $(\cdot)^2/(P(z)P(z'))$ gives $\chi^2=\operatorname{Cov}^2/((1-\mu^2)(1-\mu'^2))$.
+\end{IEEEproof}
+
+\section{Proof of Lemma~\ref{lem:cells}}\label{app:cells}
+
+Condition on $\theta$, and let $\sigma_j$ be the fair sign of the first raw bit of cell $j$. A position $i$ at offset $o\in\{1,\dots,L-1\}$ in cell $j$ has $Z_i=(-1)^o\sigma_j$. The first position of cell $j$ is repaired exactly when both raw signs across the cut equal $-1$. The last raw sign of cell $j-1$ is $\gamma\sigma_{j-1}$ with $\gamma=(-1)^{L-1}$, so checking the four cases gives
+\begin{equation}\label{eq:repair}
+Z_i=\tfrac12\bigl(1+\sigma_j-\gamma\sigma_{j-1}+\gamma\sigma_{j-1}\sigma_j\bigr).
+\end{equation}
+A product of the $Z_i$ expands into monomials in the $\sigma$'s, and a monomial has expectation one if every $\sigma_j$ occurs to an even power and zero otherwise.
+
+(a) A non-initial position has $\E[Z_i\mid\theta]=0$, and an initial one has $\E[Z_i\mid\theta]=\frac12$. A position is initial with probability $1/L$.
+
+(b) Let $1\le k\le L-1$. The window $\{i,\dots,i+k\}$ contains at most one cell start.
+\begin{itemize}
+\item No start in the window ($L-k-1$ values of $\theta$): $Z_iZ_{i+k}=(-1)^k$.
+\item Start at $i$: by~\eqref{eq:repair} only the term $\sigma_j\cdot\sigma_j$ survives, giving $(-1)^k/2$.
+\item Start at $i+k$: only $-\gamma\sigma_{j}\cdot\sigma_j(-1)^{L-k}$ survives, giving $-\gamma(-1)^{L-k}/2=(-1)^k/2$.
+\item Start strictly inside the window: the two signs lie in different cells, and the expectation is $0$.
+\end{itemize}
+Averaging over $\theta$ gives $(-1)^k(L-k)/L$. For $k=L$, a nonzero contribution requires both positions to be starts of consecutive cells. This gives $\frac14\E[(1+\sigma_j-\gamma\sigma_{j-1}+\cdots)(1+\sigma_{j+1}-\gamma\sigma_j+\cdots)]=(1-\gamma)/4$ with probability $1/L$. For $k>L$ the two positions use disjoint sets of cell signs, so the conditional expectation factorizes. It is nonzero only if both positions are starts, which requires $L\mid k$; then it equals $\frac14$, and this happens with probability $1/L$.
+
+(c) If all pairwise distances in $S$ exceed $L$, the sets of cell signs entering different $Z_i$, $i\in S$, are disjoint; a non-initial position uses only its own cell, and an initial one uses its own cell and the previous one. Hence $\E[\prod_{i\in S}Z_i\mid\theta]=\prod_{i\in S}\E[Z_i\mid\theta]$, and $M_S=L^{-1}2^{-|S|}$ if all points of $S$ are congruent modulo $L$, and $M_S=0$ otherwise. There are at most $L\binom{\lceil n/L\rceil}{j}\le L(2n/L)^j/j!$ such $j$-subsets of $[n]$. With $x=cnt/(2L)\le\frac12$, their contribution is at most $L^{-1}\sum_{j\ge3}x^j/j!\le x^3/L=c^3n^3t^3/(8L^4)$. Every other $S$ with $|S|\ge3$ contains a pair at distance at most $L$. There are at most $nL$ such pairs, and $|M_S|\le1$, so these contribute at most
+\[
+nL(ct)^2\sum_{i\ge1}\binom ni(ct)^i=nL(ct)^2\bigl((1+ct)^n-1\bigr)\le2c^3n^2Lt^3,
+\]
+using $e^x-1\le2x$ for $0\le x\le1$.
+
+\section{Proof of Lemma~\ref{lem:firstorder}}\label{app:firstorder}
+
+The stationary law has $\Prob(X=0)=1/(2-q)$, so $d=q/(2-q)$ and $sd\to a$. The sign chain has second eigenvalue $-\alpha$ with $\alpha=1-q$, and $\E[Z_0Z_k]=d^2+(1-d^2)(-\alpha)^k$. Also $1-\alpha^2=q(2-q)\sim4a/s$.
+
+\emph{BEC.} Given the erasure pattern and the value at the nearest revealed past position, $X_0$ is independent of the other revealed values by the Markov property. This gives the exact formula stated after Lemma~\ref{lem:firstorder}, and hence $\Delta\le tD(d)+t^2\sum_{k\ge1}I_k$ with $I_k=I(X_0;X_k)$. Lemma~\ref{lem:funcs}(f) gives $I_k\le\operatorname{Cov}(Z_0,Z_k)^2/(1-d^2)^2=\alpha^{2k}$, so $s^{-1}\sum_{k>Bs}I_k\le\alpha^{2Bs}/(s(1-\alpha^2))\to e^{-4aB}/(4a)$. For $k\le Bs$, the pair law differs atomwise by at most $d/2$ from the law with fair marginals and correlation $c_k=\E Z_0Z_k$. Lemma~\ref{lem:funcs}(e) therefore gives $I_k\le D(c_k)+4\eta(d/2)$. Since $|c_k|-\alpha^k\in[-2d^2,d^2]$, $D$ is uniformly continuous, and $\alpha^{\lfloor sx\rfloor}\to e^{-2ax}$ uniformly on $[0,B]$,
+\[
+\limsup_{t\to0}\frac1s\sum_{k\ge1}I_k\le\int_0^BD(e^{-2ax})\,dx+\frac{e^{-4aB}}{4a}\ \xrightarrow[B\to\infty]{}\ \frac{\Js}{2a}.
+\]
+Together with $tD(d)/t^{5/3}=s^2D(d)\to a^2/2$, this proves the claim.
+
+\emph{BSC.} Let $M_i=\E[Z_i\mid Y_{-\infty}^{i-1}]$ and $M_i^+=\E[Z_i\mid Y_{-\infty}^{i}]$. These are stationary in $i$, and $\Delta=\E D(\sqrt t\,M_0)\le\frac t2\E M_0^2+\frac{t^2}5$ by Lemma~\ref{lem:stationary}(c), the martingale convergence theorem and Lemma~\ref{lem:funcs}(a). Bayes' rule gives $M_i^+=(M_i+\sqrt tY_i)/(1+\sqrt tM_iY_i)$. Averaging over $\Prob(Y_i=\pm1\mid Y_{-\infty}^{i-1})=(1\pm\sqrt tM_i)/2$ gives
+\[
+\E\bigl[(M_i^+-M_i)^2\mid Y_{-\infty}^{i-1}\bigr]=\frac{t(1-M_i^2)^2}{1-tM_i^2}\le\frac t{1-t}.
+\]
+The Markov property gives $M_{i+1}-d=-\alpha(M_i^+-d)$. Since $M_i^+-M_i$ is orthogonal to functions of $Y_{-\infty}^{i-1}$, stationarity gives $V:=\E(M_i-d)^2=\alpha^2\bigl(V+\E(M_i^+-M_i)^2\bigr)$. Hence $V\le\alpha^2t/((1-\alpha^2)(1-t))$, and
+\[
+\frac{\Delta}{t^{5/3}}\le\frac{s^2}2\Bigl(d^2+\frac{\alpha^2t}{(1-\alpha^2)(1-t)}\Bigr)+t^{1/3}\to\frac{a^2}2+\frac1{8a}=g_{\mathrm s}(a),
+\]
+because $\Js=\frac14$ for the BSC.
+
+\section{Proof of Theorem~\ref{thm:renewal}}\label{app:renewal}
+
+\subsection{Structure}
+
+\begin{lemma}\label{lem:renewal}
+\begin{enumerate}
+\item[(a)] The source is legal, and the word $0000$ occurs exactly at the markers.
+\item[(b)] The source is Markov of order at most $M+3=(N+1)L+11$.
+\item[(c)] $d=\frac{(N+7)/2}{\E\mathcal B}$; hence $sd\to A_N/\lambda$.
+\item[(d)] Let $g_L(k)$ be the stationary probability that positions $0$ and $k$ lie in a common data cell. Then $g_L(k)=\bigl[(N-1)(L-k)_++\E(L+U-k)_+\bigr]/\E\mathcal B$ for $k\ge1$, $g_L(k)=0$ for $k\ge2L$, and $\max_k|g_L(k)-f_N(k/L)|=O_N(1/L)$.
+\item[(e)] Let $\delta_L=2(N+7)/\E\mathcal B=O_N(1/L)$. For $1\le k<2L$, the law of $(Z_0,Z_k)$ is within total variation $\delta_L$ of the law with fair marginals and correlation $(-1)^kg_L(k)$. For $k\ge2L$, $|\E Z_0Z_k|\le2\delta_L$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(a) Inside a cell zeros are isolated. Across an unrepaired cut at most two zeros are adjacent. A repaired cut reads $1\,|\,001$. The guards give at most two adjacent zeros next to the data ($10\,|\,01\cdots$ and $\cdots10\,|\,01$). Each marker $0000$ is preceded by the final $1$ of the previous block and followed by the guard $1$. The block joins are $1\,|\,0$, so no $11$ arises.
+
+(b) Let $\rho\le i$ be the start of the last occurrence of $0000$ lying entirely in $(-\infty,i]$. By (a), $\rho$ is a block start. The block containing $i$ starts at or after $i-M+1$, so $\rho\ge i-M-2$, and $\rho$ is determined by $X_{i-M-2}^i$. Given a block start at $\rho$, the blocks from $\rho$ on are fresh i.i.d.\ blocks independent of $X_{-\infty}^{\rho-1}$. The event $\{\rho=r\}$ is the intersection of $\{$block start at $r\}$ with an event determined by $X_r^i$. Hence $\Prob(X_{i+1}\mid X_{-\infty}^i)$ depends only on $X_\rho^i$.
+
+(c) By the renewal-reward theorem, $d=\Prob(00)$ is the expected number of defects per block divided by $\E\mathcal B$. The marker has three defects. Each guard junction is a defect with probability $\frac12$. Each internal cut gives one defect with probability $\frac12$: a raw $00$ across the cut, or a repaired raw $11$ followed by the $00$ it creates. Block joins are never defects.
+
+(d) Counting the pairs of positions $(p,p+k)$ inside a block that lie in a common cell gives the formula. The function $u\mapsto(1+u-x)_+$ is $1$-Lipschitz, so the average over $U/L$ differs from $\int_0^1(1+u-x)_+du$ by at most $1/L$. Moreover $\int_0^1(1+u-x)_+du$ equals $\frac32-x$ for $x\le1$ and $(2-x)^2/2$ for $1\le x\le2$.
+
+(e) Define raw signs $\tilde Z$ by leaving the data unrepaired and giving the eight marker and guard positions independent fair signs. Raw signs in different cells, or at marker or guard positions, are independent and fair, while within a cell they alternate. So $(\tilde Z_0,\tilde Z_k)$ has exactly the stated fair-marginal law. At most $N+7$ positions per block differ, so $\Prob(Z_i\ne\tilde Z_i)\le\delta_L/2$.
+\end{IEEEproof}
+
+\subsection{Mixing of the Hidden Phase}
+
+Let $\mathcal S_i$ be the hidden state at time $i$: the descriptor of the current block (its value of $U$ and its cell signs) together with the position within the block. Then $(\mathcal S_i)$ is a stationary Markov chain, and $X_i$ is a function of $\mathcal S_i$.
+
+\begin{lemma}\label{lem:mixing}
+Let $q=2N+4$ and $L\ge8q$. There are $T\le q(M+L)$ and $\epsilon_N=(8q)^{-(q-1)}/8$ such that for every initial state $\varsigma$ and every $j\ge0$,
+\[
+\bigl\|\Prob(\mathcal S_j\in\cdot\mid\mathcal S_0=\varsigma)-\pi\bigr\|_{\TV}\le(1-\epsilon_N)^{\lfloor j/T\rfloor},
+\]
+where $\pi$ is the stationary law.
+\end{lemma}
+
+\begin{IEEEproof}
+From $\varsigma$ the next block starts after a residual time $r\in[1,M]$. After that, the block lengths are $NL+8+U_i$ with i.i.d.\ uniform $U_i$. Let $T=q(NL+8)+\lfloor qL/2\rfloor+\lfloor(M+\lfloor L/2\rfloor+1)/2\rfloor$. For $0\le a\le\lfloor L/2\rfloor$, a block starts at time $T-a$ after exactly $q$ fresh blocks if and only if $\sum_{i\le q}U_i=v$, where $v=T-a-r-q(NL+8)$. Since $L\ge20$ and $q=2N+4$, we have $v\in[qL/4,3qL/4]$.
+
+For such $v$, restrict each of $U_1,\dots,U_{q-1}$ to the integers within $w=\lfloor L/(8q)\rfloor$ of $v/q$. There are at least $L/(8q)$ choices for each, and the forced value of $U_q$ lies in $[v/q-(q-1)w,\,v/q+(q-1)w]\subset[0,L]$. Hence $\Prob(\sum U_i=v)\ge(8q)^{-(q-1)}L^{q-1}/(L+1)^q\ge(8q)^{-(q-1)}/(4L)$.
+
+On this event the block started at $T-a$ is fresh, and it is longer than $a$, so at time $T$ the state is (fresh descriptor, position $a$). The events for different $a$ are disjoint. Let $\nu$ be the fixed law that draws a fresh descriptor and a uniform position in $\{0,\dots,\lfloor L/2\rfloor\}$. Summing over $a$ gives $\Prob(\mathcal S_T\in\cdot\mid\varsigma)\ge(\lfloor L/2\rfloor+1)\frac{(8q)^{-(q-1)}}{4L}\,\nu\ge\epsilon_N\nu$, because $(\lfloor L/2\rfloor+1)/(4L)\ge\frac18$. This Doeblin condition yields the bound by the standard coupling argument (cf.\ the proof of~\cite[Th.~4.9]{LevinPeres17}). Write the $T$-step kernel as $\epsilon_N\nu+(1-\epsilon_N)Q$. Run one copy of the chain from $\varsigma$ and one from $\pi$; in each period of $T$ steps both copies draw a common sample from $\nu$ with probability $\epsilon_N$, and otherwise move independently according to $Q$, and after the first common draw they move together. The copies have not met after $\lfloor j/T\rfloor$ periods with probability at most $(1-\epsilon_N)^{\lfloor j/T\rfloor}$, which bounds the total variation distance at time $j$.
+\end{IEEEproof}
+
+\subsection{Rate Computation}
+
+Let $K$ be the least integer with $(1-\epsilon_N)^{\lfloor K/T\rfloor}\le L^{-5}$; then $K=O_N(L\ln L)$, so $Kt\to0$, $K\sqrt t\to0$ and $K^2t^{4/3}\to0$. Let $\varsigma=\mathcal S_{-2K}$ and let $\mathcal W$ be the outputs at times $-2K+1,\dots,-1$. Given $\mathcal S_{-2K}$, the future of the chain and of the outputs is independent of $Y_{-\infty}^{-2K}$. Hence conditioning on $\mathcal S_{-2K}$ can only lower the conditional entropy of the current symbol, and Lemma~\ref{lem:stationary}(c) gives
+\[
+\Delta\le t\bigl[\ln2-H(X_0\mid\mathcal W,\mathcal S_{-2K})\bigr]\ (\mathrm{BEC}),\qquad \Delta\le\ln2-H(Y_0\mid\mathcal W,\mathcal S_{-2K})\ (\mathrm{BSC}).
+\]
+Lemma~\ref{lem:mixing} shows the following. For $k\le K$, the conditional law of $(\mathcal S_{-k},\dots,\mathcal S_0)$ given $\varsigma$ is within total variation $L^{-5}$ of the stationary law. For $K<k<2K$, the conditional law of $X_0$ given $(\varsigma,X_{-k})$ is within $L^{-5}$ of its stationary marginal.
+
+\emph{BEC.} Let $\mathcal R$ be the set of unerased times in the window, which is independent of everything else. If $\mathcal R=\varnothing$, the deficit $\ln2-H(X_0\mid\varsigma)$ is at most $D(d)+O(L^{-5}\ln L)$ by Lemma~\ref{lem:funcs}(e). If $\mathcal R=\{-k\}$ with $k\le K$, the deficit is at most $D(d)+I_k+O(L^{-5}\ln L)$ by Lemma~\ref{lem:funcs}(e), where $I_k=I(X_0;X_k)$ under the stationary law. If $k>K$, it is at most $D(d)+O(L^{-5}\ln L)$. If $|\mathcal R|\ge2$, which has probability at most $2K^2t^2$, it is at most $\ln2$. Each singleton has probability at most $t$. Hence
+\[
+\Delta\le tD(d)+t^2\sum_{k=1}^KI_k+O(tL^{-5}\ln L+K^2t^3).
+\]
+By Lemma~\ref{lem:renewal}(e) and Lemma~\ref{lem:funcs}(e), $I_k\le D(g_L(k))+4\eta(\delta_L)$ for $k<2L$. By Lemma~\ref{lem:funcs}(f), $I_k\le\frac{16}9(2\delta_L+d^2)^2$ for $k\ge2L$. Therefore $s^{-1}\sum_{k\le K}I_k\to\lambda\int_0^2D(f_N)=\lambda J_N$, using Lemma~\ref{lem:renewal}(d) and the uniform continuity of $D$. With Lemma~\ref{lem:renewal}(c), $\limsup\Delta/t^{5/3}\le A_N^2/(2\lambda^2)+\lambda J_N$.
+
+\emph{BSC.} Fix $\varsigma$, and let $p(y)$ be the density of $\mathcal W$ given $\varsigma$ with respect to the uniform law on $\{\pm1\}^{2K-1}$. Let $G(y)=p(y)\,\E[Z_0\mid\mathcal W=y,\varsigma]$. Expanding the conditional output densities $\prod_i(1+\sqrt ty_iZ_i)$ shows that $G$ has Walsh coefficients $t^{|S|/2}\E[Z_0\prod_{i\in S}Z_i\mid\varsigma]$. Since $p(y)\ge(1-\sqrt t)^{2K}=1-o(1)$, the conditional mean square of the prediction $v=\E[Z_0\mid\mathcal W,\varsigma]$ satisfies
+\[
+\E[v^2\mid\varsigma]=\E_U\bigl[G^2/p\bigr]\le(1+o(1))\Bigl[(d+2L^{-5})^2+t\sum_{k=1}^K(|c_k|+2L^{-5})^2+tK(d+2L^{-5})^2+4K^2t^2\Bigr],
+\]
+where $c_k=\E Z_0Z_k$. The degree-one coefficients for $k>K$ are bounded using mixing from time $-k$. All coefficients of degree at least two together contribute at most $\sum_{j\ge2}\binom{2K}{j}t^j\le4K^2t^2$. Since $\ln2-H(Y_0\mid\mathcal W,\varsigma)=\E D(\sqrt tv)\le\frac t2\E v^2+\frac{t^2}5$ by Lemma~\ref{lem:funcs}(a), $tK d^2$ and $K^2t^2$ are $o(t^{2/3})$, and $t^2=o(t^{5/3})$, we get
+\[
+\limsup_{t\to0}\frac{\Delta}{t^{5/3}}\le\lim\Bigl[\frac{(sd)^2}{2}+\frac1{2s}\sum_{k<2L}c_k^2\Bigr]=\frac{A_N^2}{2\lambda^2}+\lambda\int_0^2\frac{f_N^2}{2}=\kappa_N(\lambda),
+\]
+because $|c_k|=g_L(k)+O(\delta_L)$ for $k<2L$ and $|c_k|\le2\delta_L$ for $2L\le k\le K$, so that $s^{-1}\sum_{2L\le k\le K}c_k^2=O(K/(sL^2))\to0$.
+
+\emph{Lower bound.} Apply Lemma~\ref{lem:pair} with $K'=2L$. Since $r_k=g_L(k)+O(\delta_L)$ and $F$ is uniformly continuous, $s^{-1}\sum_{k\le2L}F(r_k)\to\lambda J_N$, and $(1-4Lt)td^2/2=t^{5/3}(A_N^2/(2\lambda^2)+o(1))$. Hence $\liminf\Delta/t^{5/3}\ge\kappa_N(\lambda)$.
+
+\section{Certified Numerics}\label{app:numerics}
+
+All constants were evaluated in ball arithmetic at $256$ bits. In every case the closed forms are $J,\Js$ from Lemma~\ref{lem:funcs}(c), $a_*=(J/2)^{1/3}$, $c_*=\frac32a_*^2$, $\as=(\Js/2)^{1/3}$, $\cs=\frac32\as^2$, $\lambda_*=1/(2a_*)$ and $K_1=247/(12\lambda_*)+2\lambda_*^2$. For the BEC renewal constant, $J_{32}$ is computed from the antiderivative $\Phi_D$ and the series $\sum_{n\ge1}\delta^{2n}/((4n+1)2n(2n-1))$, truncated after $60$ terms. The tail is bounded by $\delta^{122}/(1-\delta^2)$ with $\delta=1/65$. The BSC renewal constant $\frac{44273}{126750}$ is exact. Every printed digit in Tables~\ref{tab:prior} and~\ref{tab:constants}, every strict inequality such as $\kappa_{32}(1)<0.3762$ and $<0.3493$, $2J>c_*$, $K_1<22$ and $((\ln2)^2+\ln2)/4<0.2935$, and the inequality $0<J_N-J<1/(2N+1)$ for $N\in\{1,2,3,4,8,16,32,64,128,1024\}$ (a numerical cross-check of Lemma~\ref{lem:JN}) was checked as a rigorous ball comparison.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and the numerical constants were certified in ball and exact rational arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
