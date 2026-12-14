@@ -43,7 +43,8 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 |---|---|---|
 | Lemma 1 (Concavity of $f_X(s)$ in squared gain) | None yet (analytically audited) | `NONE` |
 | Lemma 2 (Exact Non-Asymptotic Flash Signaling Lemma) | None yet (analytically audited; checked across 36 triples) | `NONE` |
-| Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes gives $\Pr(S_2>a)\le\Pr(S_1>a)$ for all nonnegative thresholds $a$, with no moment assumptions. The Gaussian nested flash construction and the degradedness kernel remain pending.) |
+| Theorem 1 (Collapse of less noisy to stochastic degradedness) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.survival_order_of_nestedFlashRamps` | `WEAKER` (comparison of normalized truncation probes gives $\Pr(S_2>a)\le\Pr(S_1>a)$ for all nonnegative thresholds $a$, with no moment assumptions. The Gaussian nested flash construction and output garbling remain pending.) |
+| Theorem 1(d) \(\Rightarrow\) (a), gain-sampling components | `InfoTheory.PaperProofs.FadingBcStochasticOrders.ordered_gain_quantile_coupling`, `ordered_gain_conditional_kernel`, `ordered_complex_gain_kernel` | `MATCH` (the common uniform quantile construction has the two stated marginals and the required almost sure order. The conditional kernels realize the ordered squared-gain step and the complex fading-coefficient step.) |
 | Eq. (icv-def), used in Theorems 2 and 4 (truncation/survival equality and its mean consequence) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.integral_min_eq_integral_survival`, `integral_min_tendsto_mean`, `mean_order_of_truncation_order` | `MATCH` (layer-cake equality for nonnegative gains and convergence to the mean under integrability) |
 | Theorem 2 (Exact characterization of more capable) | Pending the channel-order equivalences, including the Gaussian flash construction | `NONE` |
 | Theorem 3 (Maximal more-capable capacity region) | None yet (analytically audited) | `NONE` |
@@ -54,12 +55,17 @@ tags: [fading-broadcast-channel, stochastic-orders, less-noisy, more-capable, fl
 | Theorem 6 (Gaussian receiver capacity expression at high SNR) | `InfoTheory.PaperProofs.FadingBcStochasticOrders.highSnrCapacityOffset` | `MATCH` (the asymptotic expansion of the stated integral $C_2(P)$) |
 | Theorem 6 (Unbounded $\ln P - O(1)$ sum-face separation) | Pending Gaussian auxiliary and operational capacity-region formalization | `NONE` (operational bound) |
 | Theorem 7 (Exact 2D wrapped-Gaussian auxiliary & high-SNR limit) | None yet (analytically audited) | `NONE` |
+| Lemma 3 (Continuous-to-finite perturbation bounds) | Pending the tail truncation, quantization, and finite-auxiliary cardinality proofs | `NONE` |
 
 ### Lean verification update (2026-12-13)
 
 `InfoTheory.PaperProofs.FadingBcStochasticOrders` passed the package build, kernel replay and standard-axiom guard. The receiver expression uses natural logarithms and assumes positive gain almost surely, finite mean and an integrable negative log gain. The manuscript's earlier unnumbered uniqueness sentence about the Gaussian maximizing input should also assume a positive probability of nonzero gain. If the gain vanishes almost surely, all admissible input laws achieve zero point-to-point capacity.
 
 `InfoTheory.PaperProofs.FadingBcStochasticOrders` also passes the package build and axiom guard with the new proofs. The entry and both support modules, `FadingBcStochasticOrdersSupport.Truncations` and `FadingBcStochasticOrdersSupport.Nakagami`, pass kernel replay. The new rows use no cited-theorem hypotheses.
+
+`FadingBcStochasticOrdersSupport.Quantiles` proves the two gain-marginal statements and the conditional gain sampling in Theorem 1(d) → (a), including atoms at zero. Both this support module and the package entry pass kernel replay and the standard-axiom guard. The proof uses no cited-theorem hypotheses.
+
+The extension in the unnumbered AWGN-versus-Rayleigh remark requires \(\Pr(S_2 > \bar{s}_1)>0\) to infer that the deterministic first channel is not less noisy. Nondegeneracy and \(\mathbb{E}[S_2]\le\bar{s}_1\) alone allow the second gain to be supported entirely below \(\bar{s}_1\).
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 

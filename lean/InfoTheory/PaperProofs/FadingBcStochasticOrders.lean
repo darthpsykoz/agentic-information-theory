@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Truncations
 import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Nakagami
+import InfoTheory.PaperProofs.FadingBcStochasticOrdersSupport.Quantiles
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -116,7 +117,9 @@ theorem highSnrCapacityOffset (μ : Measure ℝ) [IsProbabilityMeasure μ]
 
 run_cmd do
   for result in #[``survival_order_of_nestedFlashRamps, ``highSnrCapacityOffset, ``nakagami_survival_iff, ``gammaGainMean,
-      ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order] do
+      ``integral_min_eq_integral_survival, ``integral_min_tendsto_mean, ``mean_order_of_truncation_order,
+      ``gainQuantile, ``ordered_gain_quantile_coupling, ``ordered_gain_conditional_kernel,
+      ``ordered_complex_gain_kernel] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
