@@ -16,7 +16,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for lattice-quantizer-slice-cap | `paper/lattice-quantizer-slice-cap/REVIEW.md`, `lean/InfoTheory/PaperProofs/LatticeQuantizerSliceCap*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for phase-retrieval-lattice-converse | `paper/phase-retrieval-lattice-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/PhaseRetrievalLatticeConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for collision-channel-genie-upper-bound | `paper/collision-channel-genie-upper-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/CollisionChannelGenieUpperBound*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for spherical-code-entropy-barriers | `paper/spherical-code-entropy-barriers/REVIEW.md`, `lean/InfoTheory/PaperProofs/SphericalCodeEntropyBarriers*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for ldp-independence-interactivity | `paper/ldp-independence-interactivity/REVIEW.md`, `lean/InfoTheory/PaperProofs/LdpIndependenceInteractivity*` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 
@@ -180,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `spherical-code-entropy-barriers`. Kernel-checked the countable Renyi mixture theorem, antipodal Borel coupling and exact perturbation and radial KL clauses. General entropy and transport results remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `standard-simplex-decoupled-secant`. Kernel-checked Lemmas 1, 2, and 4 and the normalized three-cell Pareto frontier in Theorem 4. The positive-parameter secant mean bound remains open in Lean.
 
