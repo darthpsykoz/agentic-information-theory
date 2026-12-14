@@ -34,6 +34,9 @@ A strict *IEEE T-IT* Associate Editor could mount three serious objections:
    - *Assessment (overcome):* The entire $[2, \infty)$ regime was the exact open range flagged by Yu–Tan (2019, Remark 18) and is settled completely here with matching non-asymptotic bounds and explicit constants. Moreover, Section VII diagnoses precisely the two structural obstructions blocking $\alpha \in (1, 2)$ ($C^2$ breakdown at $0$ / reversed H\"older interpolation in the upper bound, and reversed $(\sum g_i^2)^{\alpha/2}$ superadditivity in the lower bound).
 3. **Missing Lean 4 kernel verification (§1.6 gate):** Under the repository's Manuscript Standards §1.6, no manuscript may be validated as `t-it-ready` before every numbered theorem, lemma, and corollary has a kernel-verified Lean 4 proof.
    - *Assessment (blocking until resolved):* This objection is binding under §1.6; accordingly, the manuscript is correctly held at `editorial_status: major-update` with all entries marked `NONE` in the map below until the Lean formalization pass and Pass 2 fresh-context review are completed.
+4. **Theorem 3(3) includes constant-row channels and its annealed exponent formula is false for them.** Take $P=(1/2,1/2)$ and $W(y\mid x)=1/2$ for both binary inputs and both outputs, with $\alpha=2$ and $R=1$. Then $P_Y=(1/2,1/2)$ and every codebook induces $Q_{\mathcal C_n}=P_Y^{\otimes n}$. Both ensemble divergences are identically zero for every $n$, so both decay exponents are $+\infty$ under the convention already used in Theorem 2(1). Also $P_{XY}=P_XP_Y$, so $D_2(P_{XY}\|P_XP_Y)=0$ and the printed rate hypothesis holds. For every input $a_2(x)=1$, hence $Z_2(1)=1$ and the asserted annealed identity in Theorem 3(3) instead gives $\min_{r\in\{2,\alpha\}}\phi_r(1;1)=1$.
+   - *Disposition (correctness hold):* In Theorem 3(3), require $(P,W)$ to be non-degenerate, meaning that $W(\cdot\mid x)\ne P_Y$ for some $x\in\operatorname{supp}P$. Make the same restriction in the Section I annealed-exponent benchmark and its Table I summary, or state the constant-row case separately with both exponents $+\infty$. Theorem 3(2) already uses the needed hypothesis. Theorem 2(1) explicitly covers the counterexample. Paper-wide promotions are held pending correction and re-review of the quantified statement.
+   - *Kernel check:* `InfoTheory.PaperProofs.QuenchedRenyiResolvability.constant_binary_annealed_counterexample` computes the actual block output and order-two annealed divergence at every length, from the binary channel and i.i.d. codebook laws. `constant_binary_annealed_exponent` in the same module proves the limit $+\infty$. Together they refute the claimed finite annealed formula. The module uses no cited hypotheses.
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
@@ -42,7 +45,7 @@ A strict *IEEE T-IT* Associate Editor could mount three serious objections:
 | Theorem 1 (One-Shot Sandwich for Expected Rényi Divergence) | Pending Lean formalization | `NONE` |
 | Lemma 1 (Pointwise Bregman and Taylor Inequalities) | Pending Lean formalization | `NONE` |
 | Theorem 2 (Exact Quenched i.i.d. Rényi Resolvability Exponent) | Pending Lean formalization | `NONE` |
-| Theorem 3 (Exact Minimax Dual and Quenched-vs-Annealed Criterion) | Pending Lean formalization | `NONE` |
+| Theorem 3 (Exact Minimax Dual and Quenched-vs-Annealed Criterion) | Part 3 has the kernel-checked constant-row counterexample above. The finite annealed formula requires non-degeneracy. | `NONE` |
 | Theorem 4 (Exact Quenched First-Order Threshold) | Pending Lean formalization | `NONE` |
 | Theorem 5 (Strict Quenched-vs-Annealed Separations on $I_2$) | Pending Lean formalization | `NONE` |
 | Corollary 1 (Expected and Semantic Order-$\alpha$ Rényi Secrecy) | Pending Lean formalization | `NONE` |
@@ -82,7 +85,7 @@ A strict *IEEE T-IT* Associate Editor could mount three serious objections:
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- None mathematically. Sole blocking editorial requirement before promotion to `t-it-ready`: kernel-verified Lean 4 proofs of all numbered statements (per §1.6).
+- Theorem 3(3) and the corresponding Section I benchmark need the constant-row correction described under Strongest Case for Rejection. The Lean gate also remains open.
 
 ## Concrete Next Steps
 
