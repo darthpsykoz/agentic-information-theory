@@ -844,27 +844,26 @@ theorem planarWitnessTaper_allMoments (σ : SignedMeasure ℂ) {ψ : ℂ → ℝ
   · rw [smul_eq_mul, toReal_eNorm, Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (pow_nonneg (norm_nonneg _) _))]
     exact hC z
 
-private theorem taperPositiveFinite (μ : Measure ℂ) [IsFiniteMeasure μ] {ψ : ℂ → ℝ}
-    (hbound : ∀ z, ‖ψ z‖ ≤ 1) :
+private theorem taperPositiveFinite (μ : Measure ℂ) {ψ : ℂ → ℝ}
+    (hi : Integrable ψ μ) :
     IsFiniteMeasure (μ.withDensity fun z => ENNReal.ofReal (ψ z)) := by
-  apply isFiniteMeasure_of_le μ
-  conv_rhs => rw [← withDensity_one (μ := μ)]
-  apply withDensity_mono
-  exact Filter.Eventually.of_forall fun z =>
-    (ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hbound z))).trans_eq ENNReal.ofReal_one
+  apply isFiniteMeasure_withDensity
+  have he : (∫⁻ z, ENNReal.ofReal (ψ z) ∂μ) =
+      ∫⁻ z, ENNReal.ofReal (max (ψ z) 0) ∂μ := by simp
+  have hp : Integrable (fun z => max (ψ z) 0) μ := hi.pos_part
+  rw [he, ← ofReal_integral_eq_lintegral_ofReal hp (Filter.Eventually.of_forall fun _ => le_max_right _ _)]
+  exact ENNReal.ofReal_ne_top
 
-private theorem planarWitnessPositiveTaper_eq (μ : Measure ℂ) [IsFiniteMeasure μ]
-    {ψ : ℂ → ℝ} (hψ : Measurable ψ) (hbound : ∀ z, ‖ψ z‖ ≤ 1) :
-    haveI := taperPositiveFinite μ hbound
-    haveI := taperPositiveFinite μ (ψ := fun z => -ψ z) (fun z => by simpa only [norm_neg] using hbound z)
+private theorem planarWitnessPositiveTaper_eq (μ : Measure ℂ)
+    {ψ : ℂ → ℝ} (hψ : Measurable ψ) (hi : Integrable ψ μ) :
+    haveI := taperPositiveFinite μ hi
+    haveI := taperPositiveFinite μ (ψ := fun z => -ψ z) hi.neg
     μ.withDensityᵥ ψ = (μ.withDensity fun z => ENNReal.ofReal (ψ z)).toSignedMeasure -
       (μ.withDensity fun z => ENNReal.ofReal (-ψ z)).toSignedMeasure := by
   let instP : IsFiniteMeasure (μ.withDensity fun z => ENNReal.ofReal (ψ z)) :=
-    taperPositiveFinite μ hbound
+    taperPositiveFinite μ hi
   let instQ : IsFiniteMeasure (μ.withDensity fun z => ENNReal.ofReal (-ψ z)) :=
-    taperPositiveFinite μ (ψ := fun z => -ψ z) (fun z => by simpa only [norm_neg] using hbound z)
-  have hi := (integrable_const (μ := μ) (1 : ℝ)).mono' hψ.aestronglyMeasurable
-    (Filter.Eventually.of_forall hbound)
+    taperPositiveFinite μ (ψ := fun z => -ψ z) hi.neg
   ext s hs
   rw [withDensityᵥ_apply hi hs, Measure.toSignedMeasure_sub_apply hs]
   have hp : ((μ.withDensity fun z => ENNReal.ofReal (ψ z)).real s) =
@@ -900,17 +899,16 @@ private theorem signedPlanar_integrable_bounded {E : Type*} [NormedAddCommGroup 
 
 private theorem planarWitnessPositiveTaper_integral {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] (μ : Measure ℂ) [IsFiniteMeasure μ] {ψ : ℂ → ℝ} (hψ : Measurable ψ)
-    (hbound : ∀ z, ‖ψ z‖ ≤ 1) {f : ℂ → E} (hf : Measurable f) {C : ℝ}
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] (μ : Measure ℂ)
+    {ψ : ℂ → ℝ} (hψ : Measurable ψ) (hi : Integrable ψ μ) {f : ℂ → E} (hf : Measurable f) {C : ℝ}
     (hC : ∀ z, ‖f z‖ ≤ C) :
     (∫ᵛ z, f z ∂<•(μ.withDensityᵥ ψ)) = ∫ z, ψ z • f z ∂μ := by
   let p := μ.withDensity (fun z => ENNReal.ofReal (ψ z))
   let q := μ.withDensity (fun z => ENNReal.ofReal (-ψ z))
-  let instP : IsFiniteMeasure p := taperPositiveFinite μ hbound
-  let instQ : IsFiniteMeasure q := taperPositiveFinite μ (ψ := fun z => -ψ z)
-    (fun z => by simpa only [norm_neg] using hbound z)
+  let instP : IsFiniteMeasure p := taperPositiveFinite μ hi
+  let instQ : IsFiniteMeasure q := taperPositiveFinite μ (ψ := fun z => -ψ z) hi.neg
   have he : μ.withDensityᵥ ψ = p.toSignedMeasure - q.toSignedMeasure :=
-    planarWitnessPositiveTaper_eq μ hψ hbound
+    planarWitnessPositiveTaper_eq μ hψ hi
   rw [he, VectorMeasure.integral_sub_vectorMeasure (signedPlanar_integrable_bounded _ hf hC)
     (signedPlanar_integrable_bounded _ hf hC), VectorMeasure.integral_toSignedMeasure,
     VectorMeasure.integral_toSignedMeasure]
@@ -926,21 +924,16 @@ private theorem planarWitnessPositiveTaper_integral {E : Type*}
     · rw [max_eq_left hz, max_eq_right (neg_nonpos.mpr hz), sub_zero]
     · have hzn := neg_pos.mpr (lt_of_not_ge hz)
       rw [max_eq_right (le_of_not_ge hz), max_eq_left hzn.le, zero_sub, neg_neg]
-  have hInt {g : ℂ → ℝ} (hg : Measurable g) (hg₁ : ∀ z, ‖g z‖ ≤ 1) :
+  have hInt {g : ℂ → ℝ} (hg : Measurable g) (hgI : Integrable g μ) :
       Integrable (fun z => g z • f z) μ := by
-    refine (integrable_const C).mono' (hg.smul hf).aestronglyMeasurable ?_
+    have hI : Integrable (fun z => ‖g z‖ * C) μ := hgI.norm.mul_const C
+    refine hI.mono' (hg.smul hf).aestronglyMeasurable ?_
     exact Filter.Eventually.of_forall fun z => by
       rw [norm_smul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) (hg₁ z)).trans (hC z)
-  have hh (z : ℂ) : ‖max (ψ z) 0‖ ≤ 1 := by
-    rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le ((le_abs_self _).trans (hbound z)) zero_le_one
-  have hh' (z : ℂ) : ‖max (-ψ z) 0‖ ≤ 1 := by
-    rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le ((neg_le_abs _).trans (hbound z)) zero_le_one
+      exact mul_le_mul_of_nonneg_left (hC z) (norm_nonneg _)
   have hmP : Measurable (fun z => max (ψ z) 0) := hψ.max measurable_const
   have hmQ : Measurable (fun z => max (-ψ z) 0) := hψ.neg.max measurable_const
-  rw [← integral_sub (hInt hmP hh) (hInt hmQ hh')]
+  rw [← integral_sub (hInt hmP hi.pos_part) (hInt hmQ hi.neg.pos_part)]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun z => by
     change max (ψ z) 0 • f z - max (-ψ z) 0 • f z = ψ z • f z
@@ -979,10 +972,12 @@ theorem planarWitnessTaper_integral {E : Type*}
     (∫ᵛ z, f z ∂<•planarWitnessTaper σ ψ) = ∫ᵛ z, ψ z • f z ∂<•σ := by
   let p := σ.toJordanDecomposition.posPart
   let q := σ.toJordanDecomposition.negPart
+  have hI (μ : Measure ℂ) [IsFiniteMeasure μ] : Integrable ψ μ :=
+    (integrable_const (1 : ℝ)).mono' hψ.aestronglyMeasurable (Filter.Eventually.of_forall hbound)
   rw [planarWitnessTaper_eq_difference σ hψ hbound,
     VectorMeasure.integral_sub_vectorMeasure (signedPlanar_integrable_bounded _ hf hC)
-      (signedPlanar_integrable_bounded _ hf hC), planarWitnessPositiveTaper_integral _ hψ hbound hf hC,
-    planarWitnessPositiveTaper_integral _ hψ hbound hf hC]
+      (signedPlanar_integrable_bounded _ hf hC), planarWitnessPositiveTaper_integral _ hψ (hI p) hf hC,
+    planarWitnessPositiveTaper_integral _ hψ (hI q) hf hC]
   have hC' (z : ℂ) : ‖ψ z • f z‖ ≤ C := by
     rw [norm_smul]
     exact (mul_le_of_le_one_left (norm_nonneg _) (hbound z)).trans (hC z)
@@ -1751,6 +1746,109 @@ theorem planarWitnessBandKernel_scaled_fourier_zero {δ : ℝ} (hδ : 0 < δ) {�
   rw [norm_smul, Real.norm_of_nonneg hδ.le]
   simpa only [mul_comm δ] using (div_lt_iff₀ hδ).mp hξ
 
+private theorem radialWitnessFourierPhase_neg_space (ξ z : ℂ) :
+    radialWitnessFourierPhase ξ (-z) = radialWitnessFourierPhase (-ξ) z := by
+  unfold radialWitnessFourierPhase
+  rw [mul_neg, star_neg, neg_mul]
+
+private theorem planarWitnessSchwartzFourier_rotate (S : 𝓢(ℂ,ℂ))
+    (hR : ∀ u η : ℂ, ‖u‖ = 1 → S (u*η) = S η) (u z : ℂ) (hu : ‖u‖ = 1) :
+    (𝓕 S) (u*z) = (𝓕 S) z := by
+  rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase, fourier_eq_planarWitnessPhase]
+  let e := planarWitnessRotation u hu
+  let f (η : ℂ) := radialWitnessFourierPhase ((2*Real.pi) • (u*z)) η * S η
+  change (∫ η, f η) = _
+  rw [← e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun η => by
+    change radialWitnessFourierPhase ((2*Real.pi) • (u*z)) (u*η) * S (u*η) =
+      radialWitnessFourierPhase ((2*Real.pi) • z) η * S η
+    rw [← mul_smul_comm, planarWitnessFourierPhase_rotate _ _ _ hu, hR u η hu]
+
+private theorem planarWitnessSchwartzFourier_real (S : 𝓢(ℂ,ℂ))
+    (hEven : ∀ η : ℂ, S (-η) = S η) (hReal : ∀ η : ℂ, star (S η) = S η) (z : ℂ) :
+    ((𝓕 S) z).im = 0 := by
+  rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
+  let F (η : ℂ) := radialWitnessFourierPhase ((2*Real.pi) • z) η * S η
+  have he (η : ℂ) : F (-η) = star (F η) := by
+    change radialWitnessFourierPhase ((2*Real.pi) • z) (-η) * S (-η) = _
+    rw [show F η = radialWitnessFourierPhase ((2*Real.pi) • z) η * S η from rfl,
+      star_mul, radialWitnessFourierPhase_star, radialWitnessFourierPhase_neg_space, hReal, hEven, mul_comm]
+  have hc : (∫ η, star (F η)) = star (∫ η, F η) := integral_conj
+  have h := (Measure.measurePreserving_neg (volume : Measure ℂ)).integral_comp
+    (Homeomorph.neg ℂ).measurableEmbedding F
+  change (∫ η, F (-η)) = ∫ η, F η at h
+  simp_rw [he] at h
+  rw [hc] at h
+  have hh := congrArg Complex.im h
+  change -(∫ η, F η).im = (∫ η, F η).im at hh
+  change (∫ η, F η).im = 0
+  linarith
+
+private theorem planarWitnessSchwartzFourierInv_eval (S : 𝓢(ℂ,ℂ)) (z : ℂ) :
+    (𝓕⁻ S : 𝓢(ℂ,ℂ)) z = (𝓕 S : 𝓢(ℂ,ℂ)) (-z) := by
+  rw [SchwartzMap.fourierInv_coe, SchwartzMap.fourier_coe]
+  exact Real.fourierInv_eq_fourier_neg (S : ℂ → ℂ) z
+
+set_option maxHeartbeats 700000 in
+/-- A rotation-invariant smooth compact Fourier spectrum of a signed planar
+measure determines a real radial Schwartz density. -/
+theorem planarWitnessFourier_schwartz_density (σ : SignedMeasure ℂ)
+    (hR : ∀ u ξ : ℂ, ‖u‖ = 1 → planarWitnessFourier σ (u*ξ) = planarWitnessFourier σ ξ)
+    (hSmooth : ContDiff ℝ ∞ (planarWitnessFourier σ)) (hSupport : HasCompactSupport (planarWitnessFourier σ)) :
+    ∃ g : 𝓢(ℂ,ℝ), σ = (volume : Measure ℂ).withDensityᵥ g ∧
+      ∀ u z : ℂ, ‖u‖ = 1 → g (u*z) = g z := by
+  let c := 2*Real.pi
+  have hc : 0 < c := by unfold c; positivity
+  let f (ξ : ℂ) := planarWitnessFourier σ (c • ξ)
+  have hfs : HasCompactSupport f := hSupport.comp_homeomorph (Homeomorph.smulOfNeZero c hc.ne')
+  have hfd : ContDiff ℝ ∞ f := hSmooth.comp (by fun_prop)
+  let S := hfs.toSchwartzMap hfd
+  have hS (ξ : ℂ) : S ξ = f ξ := rfl
+  have hSR (u ξ : ℂ) (hu : ‖u‖ = 1) : S (u*ξ) = S ξ := by
+    simp only [hS, f, ← mul_smul_comm, hR u _ hu]
+  have hSE (ξ : ℂ) : S (-ξ) = S ξ := by
+    simpa only [neg_one_mul] using hSR (-1) ξ (by norm_num)
+  have hSReal (ξ : ℂ) : star (S ξ) = S ξ := by
+    calc
+      star (S ξ) = S (-ξ) := by
+        change star (planarWitnessFourier σ (c • ξ)) = planarWitnessFourier σ (c • -ξ)
+        rw [smul_neg, planarWitnessFourier_neg]
+      _ = S ξ := hSE ξ
+  let G : 𝓢(ℂ,ℂ) := 𝓕⁻ S
+  have hG (z : ℂ) : G z = (𝓕 S : 𝓢(ℂ,ℂ)) (-z) :=
+    planarWitnessSchwartzFourierInv_eval S z
+  let g : 𝓢(ℂ,ℝ) := SchwartzMap.postcompCLM Complex.reCLM G
+  have hg (z : ℂ) : g z = (G z).re := rfl
+  have hGReal (z : ℂ) : (g z : ℂ) = G z := by
+    apply Complex.ext
+    · rw [Complex.ofReal_re, hg]
+    · rw [Complex.ofReal_im, hG, planarWitnessSchwartzFourier_real S hSE hSReal]
+  refine ⟨g, ?_, ?_⟩
+  · apply planarWitnessFourier_injective
+    funext ξ
+    let w : ℂ := c⁻¹ • ξ
+    have hw : c • w = ξ := by unfold w; rw [smul_smul, mul_inv_cancel₀ hc.ne', one_smul]
+    have hfour : (𝓕 G : 𝓢(ℂ,ℂ)) = S :=
+      (FourierTransform.fourier_fourierInv_eq (E := 𝓢(ℂ,ℂ)) S)
+    have he : (𝓕 G : 𝓢(ℂ,ℂ)) w = planarWitnessFourier σ ξ := by
+      rw [hfour, hS]
+      change planarWitnessFourier σ (c • w) = _
+      rw [hw]
+    have hvol : (𝓕 G : 𝓢(ℂ,ℂ)) w = ∫ z, radialWitnessFourierPhase ξ z * G z := by
+      rw [SchwartzMap.fourier_coe, fourier_eq_planarWitnessPhase]
+      exact congrArg (fun a => ∫ z, radialWitnessFourierPhase a z * G z) hw
+    rw [← he, hvol, planarWitnessFourier,
+      planarWitnessPositiveTaper_integral volume g.continuous.measurable g.integrable
+        (radialWitnessFourierPhase_continuous ξ).measurable
+        (fun z => (radialWitnessFourierPhase_norm ξ z).le)]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun z => by
+      change radialWitnessFourierPhase ξ z * G z = g z • radialWitnessFourierPhase ξ z
+      rw [Complex.real_smul, hGReal, mul_comm]
+  · intro u z hu
+    simp only [hg, hG, ← mul_neg, planarWitnessSchwartzFourier_rotate S hSR u (-z) hu]
+
 run_cmd do
   for declaration in #[``smoothWitnessPairing, ``spectralWitnessDilation, ``spectralWitnessDilation_totalVariation,
       ``spectralWitnessDilation_pairing, ``spectralWitnessDilation_transform, ``spectralWitnessDilation_gap,
@@ -1780,7 +1878,7 @@ run_cmd do
       ``planarWitnessBandKernel, ``planarWitnessBandKernel_secondMoment, ``planarWitnessBandKernel_centered,
       ``planarWitnessBandKernel_fourier_zero,
       ``planarWitnessFourier_injective, ``planarWitnessScaleKernel_fourier,
-      ``planarWitnessBandKernel_scaled_fourier_zero] do
+      ``planarWitnessBandKernel_scaled_fourier_zero, ``planarWitnessFourier_schwartz_density] do
     let axioms ← Lean.collectAxioms declaration
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
