@@ -761,6 +761,7 @@ PAPER_PROBLEMS = {
     "ising-channel-capacity-bracket": ["ising-channel-capacity"],
     "trapdoor-capacity-certified-bracket": ["trapdoor-channel-capacity"],
     "reverse-epi-log-concave-sharp-constant": ["reverse-epi-log-concave-constant"],
+    "erasure-bc-pe-suboptimality": ["erasure-bc-feedback-k-receivers"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],

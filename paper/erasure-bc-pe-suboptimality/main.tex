@@ -1,0 +1,453 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={The Packet-Evolution Inner Bound Is Strictly Inside the Outer Bound for Asymmetric Broadcast Erasure Channels With Feedback and Four or More Receivers},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Broadcast erasure channel, channel output feedback, network coding, packet evolution, capacity region, linear programming duality, uncoded-first schemes}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Cout}{\mathcal{C}_{\mathrm{out}}}
+\newcommand{\Lrel}{\Lambda^{\mathrm{rel}}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\PC}{P_{C}}
+
+\title{The Packet-Evolution Inner Bound Is Strictly Inside the Outer Bound for Asymmetric Broadcast Erasure Channels With Feedback and Four or More Receivers}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were checked by independent AI referee agents, and every printed certificate and numerical value was verified in exact rational or exact symbolic arithmetic; a Lean~4 formalization is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/erasure-bc-pe-suboptimality.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Gap of the Packet-Evolution Inner Bound}{Gap of the Packet-Evolution Inner Bound}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+In the broadcast packet erasure channel with channel output feedback, a transmitter sends private messages to several receivers, learns after each slot which receivers obtained the packet, and may mix packets by network coding. The capacity region is known for up to three receivers and for special parameter classes; in all these cases it equals the permutation outer bound. For four or more receivers, Wang's packet-evolution schemes give a linear-programming inner bound, and random experiments found no gap between the two bounds. We show that the bounds differ for every channel with spatially independent erasures in which one receiver is strictly stronger than all others, for every number of receivers at least four. The proof is an explicit dual solution, valid for almost every reception law, of the packet-evolution linear program with the ordering-dependent constraints removed. It yields a linear inequality for the inner bound that cuts off an explicit vertex of the outer bound by a closed-form amount. The certified deficiency reaches 1.28 percent, and the rate directions with positive deficiency form a set with nonempty interior. We also prove an information-theoretic converse for all feedback codes that send each packet uncoded until it is first received, with arbitrary coding afterwards. This class contains the packet-evolution schemes up to scaling, and at explicit four-receiver channels none of its codes reaches the outer-bound vertex. Hence either the outer bound is loose there or achieving it requires coding packets before anyone has received them. The capacity region remains open.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Broadcast erasure channel, channel output feedback, network coding, packet evolution, capacity region, linear programming duality.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A}{} transmitter broadcasts packets from a finite field $\Fq$ to $K$ receivers over a memoryless packet erasure channel. Receiver $k$ wants its own private message, and after every slot the transmitter learns, through acknowledgments, which receivers obtained the packet. Without feedback the channel is stochastically degraded and time sharing is optimal. With feedback the transmitter can combine packets that one receiver wants and another has overheard, and a single coded packet then serves several receivers at once. This makes the broadcast erasure channel with feedback one of the few settings in which feedback provably enlarges a broadcast capacity region and in which the enlarged region can be computed.
+
+Georgiadis and Tassiulas~\cite{GeorgiadisTassiulas09} determined the capacity region for $K=2$. Wang~\cite{Wang12} and Gatzianas, Georgiadis and Tassiulas~\cite{GatzianasGeorgiadisTassiulas13} independently determined it for $K=3$ and for several classes of channels with arbitrary $K$. In every solved case the capacity region equals an outer bound obtained by giving the receivers, in some order, the outputs of all preceding receivers. The resulting channel is physically degraded, so feedback does not enlarge its capacity~\cite{ElGamal78}. We call this the \emph{permutation outer bound} $\Cout$ (Section~\ref{sec:model}). For $K\ge 4$ and general channels the capacity region is open, and only this outer bound is known~\cite[Sec.~VII]{GatzianasGeorgiadisTassiulas13}.
+
+Wang introduced \emph{packet-evolution} (PE) schemes, in which a packet that has been overheard is mixed with packets of other sessions and \emph{evolves} as further receivers overhear it~\cite[Sec.~IV]{Wang12}. Their rates are described by a linear program (LP), which gives an inner bound for every $K$~\cite[Prop.~3]{Wang12}. Wang restricted the construction to acyclic phase orders, which ``allows tractable analysis but at the cost of potentially being throughput suboptimal''~\cite[Sec.~V-C]{Wang12}. He then compared the two bounds in $3\times 10^4$ experiments with random spatially independent channels and random rate directions, $K\in\{4,5,6\}$, and reported that ``in our experiments with $K\le 6$, we have not found any instance \dots for which [the deficiency] is greater than the numerical precision of the LP solver''~\cite[Sec.~VI-E, ``Numerical Evaluation'']{Wang12}. This left open whether the PE inner bound equals $\Cout$ for $K\ge4$, which would identify the capacity region, or whether the two differ.
+
+\subsection{Contributions}
+
+We show that they differ, for a large class of channels, and we quantify the gap.
+\begin{enumerate}
+\item \emph{A universal valid inequality for PE schemes} (Theorem~\ref{thm:dual}). For every $K\ge4$ and every memoryless reception law in which two receivers (labelled $3$ and $4$) have positive reception probability, we give an explicit dual solution of Wang's LP with the ordering-dependent constraints removed. It yields a linear inequality, valid on the whole PE inner bound, whose coefficients are explicit rational functions of the reception probabilities.
+\item \emph{A strict gap for every asymmetric independent channel} (Theorem~\ref{thm:gap}, Corollary~\ref{cor:K5}). If the erasures are spatially independent and the smallest erasure probability is strictly smaller than all the others, the inequality cuts off an explicit vertex $R^*$ of $\Cout$, by an amount given in closed form. Hence the PE inner bound is strictly contained in $\Cout$, the set of rate directions with positive deficiency has nonempty interior, and this holds for every $K\ge4$. The certified deficiency reaches $1.28\%$ (Table~\ref{tab:values}).
+\item \emph{A converse beyond PE} (Theorem~\ref{thm:uncoded}). Call a feedback code \emph{uncoded-first} if each message packet is sent uncoded until some receiver obtains it, the scheduling of these uncoded slots depends only on past erasures, and the packet enters no other slot before that. The class allows arbitrary nonlinear coding after first reception and contains the PE schemes. For $K=4$ we prove an information-theoretic outer bound for this class, and at explicit spatially independent channels it shows that no uncoded-first code achieves $tR^*$; at one of them, not even $tR^*$ with $t>0.998631$.
+\end{enumerate}
+
+\subsection{Prior results and what is new}
+
+Table~\ref{tab:prior} lists the strongest prior results. To our knowledge, no gap between the PE inner bound and $\Cout$ has been reported before. The barrier that hid the gap is twofold. First, the deficiency is concentrated near particular vertices of $\Cout$, which random directions rarely approach; along $200$ random directions at the channel of the first row of Table~\ref{tab:values} we also observe no gap (Remark~\ref{rem:random}). Second, the PE LP has $2^K+K3^{K-1}$ variables and $\Cout$ has $K!$ facets, so a numerical gap at a single point, even with an exact certificate, says nothing about other channels. The new ingredient is a dual solution in which only a handful of distinct values occur, chosen from the structure of the bottleneck at $R^*$: the inequality is a convex combination of two permutation facets of $\Cout$ plus a correction term that charges receiver~$2$ for packets of receiver~$1$ overheard only by receiver~$2$. This makes the certificate symbolic in the channel and lets us lift it from four receivers to any $K$. The certificate appears to be sharp: at the four channels of Table~\ref{tab:values} where we solved the relaxed PE LP numerically, its value agrees with the LP optimum to floating-point precision (Remark~\ref{rem:tight}). Its gap vanishes exactly when the two smallest erasure probabilities coincide.
+
+\begin{table}[t]
+\caption{Prior results on the $K$-receiver broadcast erasure channel with feedback, and this paper}
+\label{tab:prior}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.37\linewidth}p{0.33\linewidth}p{0.24\linewidth}@{}}
+\toprule
+Setting & Result & Reference \\
+\midrule
+$K=2$, any channel & capacity $=\Cout$ & \cite{GeorgiadisTassiulas09} \\
+$K=3$, any channel & capacity $=\Cout$ & \cite[Prop.~2]{Wang12}, \cite[Thm.~5]{GatzianasGeorgiadisTassiulas13} \\
+any $K$, symmetric channels & capacity $=\Cout$ & \cite[Prop.~4]{Wang12}, \cite[Thm.~3]{GatzianasGeorgiadisTassiulas13} \\
+any $K$, independent, one-sidedly fair rates & capacity $=\Cout$ on that rate set & \cite[Prop.~5]{Wang12}, \cite[Thm.~3]{GatzianasGeorgiadisTassiulas13} \\
+$K=4$, i.i.d.\ erasures, equal across users & XOR policy's stability region $=$ capacity & \cite{Athanasiadou16} \\
+$K\le6$, independent, random directions & PE deficiency below LP precision & \cite[Sec.~VI-E]{Wang12} \\
+\midrule
+$K\ge4$, independent, $\varepsilon_{(1)}<\varepsilon_{(2)}$ & PE inner bound $\subsetneq\Cout$; deficiency up to $1.2838\%$ & Theorems~\ref{thm:dual}--\ref{thm:gap} \\
+$K=4$, correlated example & PE deficiency $\ge 1.2844\%$ & Table~\ref{tab:values} \\
+$K=4$, uncoded-first codes (any coding afterwards) & cannot reach $\Cout$; deficiency $\ge0.1369\%$ at one channel & Theorem~\ref{thm:uncoded} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Limitations.} We do not determine the capacity region for any new channel. At $R^*$ our results leave two possibilities: the capacity is strictly smaller than $\Cout$, or achieving $\Cout$ requires coding packets before any receiver has obtained them. The information-theoretic converse of Theorem~\ref{thm:uncoded} gives a smaller gap than the PE gap at the same channels and is proved only for $K=4$.
+
+\subsection{Organization}
+Section~\ref{sec:model} defines the model and the two bounds. Section~\ref{sec:dual} proves the universal inequality, and Section~\ref{sec:gap} applies it to independent channels. Section~\ref{sec:uncoded} treats uncoded-first codes. Section~\ref{sec:disc} discusses the open questions. Routine computations and the longer converse proof are in the appendices.
+
+%=====================================================================
+\section{Model and the Two Bounds}\label{sec:model}
+
+\subsection{Channel}
+Let $[K]=\{1,\dots,K\}$. In slot $t$ the transmitter sends $X_t\in\Fq$, and the random set $E_t\subseteq[K]$ of receivers that obtain $X_t$ is drawn i.i.d.\ over $t$ from a \emph{reception law} $P(S)=\Pr[E_t=S]$, $S\subseteq[K]$; receiver $k$ observes $X_t$ if $k\in E_t$ and an erasure otherwise. The channel is \emph{spatially independent} with erasure probabilities $\varepsilon_1,\dots,\varepsilon_K\in(0,1)$ if $P(S)=\prod_{i\in S}(1-\varepsilon_i)\prod_{i\notin S}\varepsilon_i$. The message of receiver $k$ is $M_k=(X_{k,1},\dots,X_{k,nR_k})$ with i.i.d.\ uniform symbols in $\Fq$, called \emph{packets}; rates are in packets per slot. After slot $t$ the transmitter learns $E_t$, so $X_t$ is a function of $M=(M_1,\dots,M_K)$ and $E^{t-1}$. Achievability and the capacity region are defined as usual~\cite[Defs.~1--2]{Wang12}. For our converse we allow every receiver to know the whole erasure sequence, which only strengthens the receivers.
+
+For $S,B\subseteq[K]$ write
+\[
+p(S)=\Pr[E_t\cap S\neq\emptyset],\qquad f(S;B)=\Pr[S\subseteq E_t,\ E_t\cap B=\emptyset].
+\]
+These are Wang's $p_{\cup S}$ and $f_p(S\overline{B})$. We write $p(1,2)$ for $p(\{1,2\})$ and so on.
+
+\subsection{Outer bound}
+For a permutation $\pi$ of $[K]$ let $a_\pi\cdot R=\sum_{j=1}^K R_{\pi(j)}/p(\{\pi(1),\dots,\pi(j)\})$. Every achievable $R$ satisfies $a_\pi\cdot R\le 1$ for all $\pi$~\cite[Prop.~1]{Wang12},~\cite{GatzianasGeorgiadisTassiulas13}. Let $\Cout=\{R\ge0:\ a_\pi\cdot R\le1\ \forall\pi\}$.
+
+\subsection{The packet-evolution inner bound}
+Wang's inner bound uses $2^K$ variables $x_T\ge0$, $T\subseteq[K]$, and $K3^{K-1}$ variables $w_{k;S\to T}\ge0$, $T\subseteq S\subseteq[K]\setminus\{k\}$. Roughly, $x_T$ is the fraction of slots in which packets of the sessions in $T$ are mixed, and $w_{k;S\to T}$ is the fraction of slots in which a session-$k$ packet that has been overheard by the receivers in $S$ is mixed with packets of the sessions in $T$; see~\cite[Secs.~IV--V]{Wang12}. Fix a strict total order $\prec$ on the subsets of $[K]$ that is compatible with cardinality. Wang proves~\cite[Prop.~3]{Wang12} that $R$ is achievable by a linear network code if there are such variables with
+\begin{align}
+&\textstyle\sum_{T\subseteq[K]}x_T<1, \label{eq:P1}\\
+&\textstyle\sum_{S:\ T\setminus\{k\}\subseteq S\subseteq[K]\setminus\{k\}} w_{k;S\to T\setminus\{k\}}\le x_T \qquad \forall\, T\neq\emptyset,\ k\in T, \label{eq:P2}\\
+&R_k\le p([K])\,w_{k;\emptyset\to\emptyset}\qquad\forall k, \label{eq:P3}\\
+&\textstyle\sum_{(S_1,T_1)\in\mathcal{A}_{k,S}} f(S\setminus T_1;[K]\setminus S)\,w_{k;S_1\to T_1}\le p([K]\setminus S)\sum_{T_1\subseteq S}w_{k;S\to T_1}\notag\\
+&\hspace{0.45\linewidth}\forall k,\ \emptyset\neq S\subseteq[K]\setminus\{k\}, \label{eq:P4}
+\end{align}
+where $\mathcal{A}_{k,S}=\{(S_1,T_1):\ T_1\subseteq S_1\subseteq[K]\setminus\{k\},\ T_1\subseteq S,\ S\not\subseteq S_1\}$, and a further family of constraints~\cite[eq.~(12)]{Wang12} that depends on $\prec$. Constraints \eqref{eq:P1}--\eqref{eq:P4} are~\cite[eqs.~(8)--(11)]{Wang12}. Let $\Lambda_\prec$ be the resulting set of rate vectors. The \emph{PE inner bound} is the closure of the convex hull of $\bigcup_\prec\Lambda_\prec$, obtained by time sharing.
+
+\begin{definition}
+The \emph{relaxed PE region} $\Lrel$ is the set of $R\ge0$ for which there exist $x,w\ge0$ satisfying \eqref{eq:P2}--\eqref{eq:P4} and $\sum_Tx_T\le1$.
+\end{definition}
+
+\begin{lemma}\label{lem:relax}
+$\Lrel$ is a closed convex polyhedron containing the PE inner bound.
+\end{lemma}
+\begin{IEEEproof}
+$\Lrel$ is the projection of a polyhedron, hence a polyhedron. Each $\Lambda_\prec$ is defined by a superset of its constraints, with \eqref{eq:P1} strict, so $\Lambda_\prec\subseteq\Lrel$; closedness and convexity give the rest.
+\end{IEEEproof}
+
+For a rate direction $R\neq0$ and a set $\mathcal{X}$ let $t_{\mathcal{X}}(R)=\sup\{t:\ tR\in\mathcal{X}\}$. The \emph{deficiency} of the PE inner bound at $R$ is $1-t_{\mathrm{PE}}(R)/t_{\Cout}(R)$, Wang's $\mathrm{def}_i$~\cite[Sec.~VI-E]{Wang12}. Since $t_{\mathrm{PE}}\le t_{\Lrel}$, every upper bound on $t_{\Lrel}$ bounds the deficiency from below, simultaneously for all orders $\prec$ and their convex hull.
+
+%=====================================================================
+\section{A Universal Valid Inequality for Packet Evolution}\label{sec:dual}
+
+Let $C=\{1,2,3,4\}\subseteq[K]$ and $\PC(S)=\Pr[E_t\cap C=S]$ for $S\subseteq C$. Assume $p(3)>0$ and $p(4)>0$, and set
+\[
+D=p(2,3)+p(2,4),\qquad \theta=\frac{p(2,3)}{D}\in(0,1].
+\]
+Define
+\begin{align*}
+\gamma_1&=\frac{1}{p(C)}\Big(1+\PC(\{2\})\frac{p(2,3,4)}{D\,p(1,3,4)}+\PC(\{3\})\frac{1-\theta}{p(1,2,4)}+\PC(\{4\})\frac{\theta}{p(1,2,3)}\Big),\\
+\gamma_2&=\frac1D\Big(1+\frac{p(2,3,4)}{p(C)}\Big),\qquad
+\gamma_3=\frac{\theta}{p(3)}+\frac{1-\theta}{p(C)},\qquad
+\gamma_4=\frac{1-\theta}{p(4)}+\frac{\theta}{p(C)},
+\end{align*}
+and $\gamma_k=1/p([K])$ for $k\notin C$.
+
+\begin{theorem}\label{thm:dual}
+Let $K\ge4$ and let the reception law satisfy $p(3)>0$ and $p(4)>0$. Every $R\in\Lrel$, and hence every rate vector in the PE inner bound, satisfies
+\begin{equation}\label{eq:valid}
+\gamma\cdot R=\sum_{k=1}^K\gamma_kR_k\le1.
+\end{equation}
+Moreover, for every $R$ supported on $C$,
+\begin{equation}\label{eq:decomp}
+\gamma\cdot R=\theta\,a_{(3,2,1,4)}\cdot R+(1-\theta)\,a_{(4,2,1,3)}\cdot R+\frac{1}{p(C)\,D}\Big(\PC(\{2\})\frac{p(2,3,4)}{p(1,3,4)}R_1-\PC(\{1\})R_2\Big),
+\end{equation}
+where $a_\pi$ for a permutation $\pi$ of $C$ is computed with the probabilities $p(S)$, $S\subseteq C$.
+\end{theorem}
+
+Identity \eqref{eq:decomp} explains the inequality: it is the average of two facets of $\Cout$ with weights $\theta$ and $1-\theta$, corrected by a term that is positive when receiver~$1$'s rate is large compared with receiver~$2$'s. The proof is LP weak duality with explicit multipliers.
+
+\begin{lemma}[Dual conditions]\label{lem:duality}
+Let $\mu_{T,k}\ge0$ ($T\neq\emptyset$, $k\in T$), $\gamma_k\ge0$ and $\nu_{k,S}\ge0$ ($\emptyset\ne S\subseteq[K]\setminus\{k\}$) satisfy
+\begin{align}
+&\textstyle\sum_{k\in T}\mu_{T,k}\le1\qquad\forall\,T\ne\emptyset,\label{eq:Dx}\\
+&\textstyle p([K])\,\gamma_k\le\mu_{\{k\},k}+\sum_{\emptyset\ne S\subseteq[K]\setminus\{k\}}P(S)\,\nu_{k,S}\qquad\forall k,\label{eq:Dinit}\\
+&\textstyle\mu_{T'\cup\{k\},k}\ge\Pr[k\in E_t]\,\nu_{k,S'}+\sum_{S\subseteq[K]\setminus\{k\},\ S\not\subseteq S'}P(S)\big(\nu_{k,S'}-\nu_{k,T'\cup S}\big)\notag\\
+&\hspace{0.45\linewidth}\forall k,\ \emptyset\ne S'\subseteq[K]\setminus\{k\},\ T'\subseteq S'.\label{eq:Dw}
+\end{align}
+Then $\sum_k\gamma_kR_k\le1$ for every $R\in\Lrel$.
+\end{lemma}
+\begin{IEEEproof}
+Add $\sum_Tx_T\le1$, \eqref{eq:P2} with weight $\mu_{T,k}$, \eqref{eq:P3} with weight $\gamma_k$ and \eqref{eq:P4} with weight $\nu_{k,S}$, all written as ``linear form $\le$ right-hand side''. The result is $\sum_k\gamma_kR_k+\sum_vc_vv\le1$, where $v$ runs over the variables $x_T$ and $w_{k;S'\to T'}$. It suffices that $c_v\ge0$ for all $v$, because $v\ge0$. The coefficient of $x_T$ is $1-\sum_{k\in T}\mu_{T,k}$, which is \eqref{eq:Dx}. The variable $w_{k;S'\to T'}$ appears in \eqref{eq:P2} only for $T=T'\cup\{k\}$, in \eqref{eq:P3} only if $S'=T'=\emptyset$, on the right of \eqref{eq:P4} for $S=S'$, and on the left of \eqref{eq:P4} for every $S$ with $T'\subseteq S$ and $S\not\subseteq S'$, with coefficient $f(S\setminus T';[K]\setminus S)$. For $S'=\emptyset$ this gives \eqref{eq:Dinit}, because $f(S;[K]\setminus S)=P(S)$. For $S'\neq\emptyset$, note that $f(S\setminus T';[K]\setminus S)=\Pr[T'\cup E_t=S]$ when $T'\subseteq S$. Grouping the left-hand terms by the value of $E_t$ and using $T'\subseteq S'$ (so that $T'\cup E_t\not\subseteq S'$ if and only if $E_t\not\subseteq S'$) and $p([K]\setminus S')=\Pr[k\in E_t]+\Pr[k\notin E_t,\ E_t\not\subseteq S']$ turns $c_v\ge0$ into \eqref{eq:Dw}.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:dual}]
+\emph{Four receivers.} Let $K=4$. Take $\gamma_k$ as defined above, and
+\begin{align*}
+&\nu_{3,S}=\frac{\theta}{p(3)},\qquad \nu_{4,S}=\frac{1-\theta}{p(4)},\qquad \nu_{2,S}=\begin{cases}1/D,&\{3,4\}\not\subseteq S,\\0,&\{3,4\}\subseteq S,\end{cases}\\
+&\nu_{1,\{2\}}=\frac{p(2,3,4)}{D\,p(1,3,4)},\qquad\nu_{1,\{3\}}=\frac{1-\theta}{p(1,2,4)},\qquad\nu_{1,\{4\}}=\frac{\theta}{p(1,2,3)},\qquad\nu_{1,S}=0\ (|S|\ge2).
+\end{align*}
+Let $\mu_{\{k\},k}=1$. For $|T|\ge2$ let $\mu_{T,3}=\theta$ and $\mu_{T,4}=1-\theta$; let $\mu_{T,2}$ equal $0$ if $\{3,4\}\subseteq T$, $1-\theta$ if $3\in T\not\ni4$, $\theta$ if $4\in T\not\ni3$, and $1-p(2,3,4)/D$ if $T=\{1,2\}$; let $\mu_{T,1}$ equal $p(2,3,4)/D$, $1-\theta$, $\theta$ for $T=\{1,2\},\{1,3\},\{1,4\}$, and $0$ if $|T|\ge3$. All multipliers are nonnegative because $p(2,3,4)\le p(2,3)+p(2,4)=D$.
+
+\eqref{eq:Dx}: for $|T|=1$ the sum is $1$; for $T=\{1,2\}$ it is $p(2,3,4)/D+1-p(2,3,4)/D=1$; for every other $T$ with $|T|\ge2$ the nonzero entries are exactly one $\theta$ and one $1-\theta$.
+
+\eqref{eq:Dinit} holds with equality: this is the definition of $\gamma_k$ for $k=1$; for $k=3$ it reads $1+\frac{\theta}{p(3)}(p(C)-p(3))=p(C)\gamma_3$, similarly for $k=4$, and for $k=2$ it reads $1+\frac1D\big(p(C)-\Pr[2\in E_t\text{ or }\{3,4\}\subseteq E_t]\big)=p(C)\gamma_2$, where $\Pr[2\in E_t\text{ or }\{3,4\}\subseteq E_t]=p(2,3)+p(2,4)-p(2,3,4)=D-p(2,3,4)$ by inclusion--exclusion.
+
+\eqref{eq:Dw}, case by case. For $k=3$ the multipliers $\nu_{3,\cdot}$ are constant, so the right-hand side is $p(3)\theta/p(3)=\theta\le\mu_{T'\cup\{3\},3}$; $k=4$ is identical. For $k=2$: if $\{3,4\}\subseteq S'$ then $\nu_{2,S'}=0$ and the right side is $\le0$. Otherwise $\nu_{2,S'}-\nu_{2,T'\cup S}$ equals $1/D$ when $\{3,4\}\subseteq T'\cup S$ and $0$ otherwise, and $\{3,4\}\subseteq T'\cup S$ forces $S\not\subseteq S'$. Hence the right side is $\frac1D\Pr[2\in E_t\text{ or }\{3,4\}\subseteq T'\cup E_t]$, which equals $p(2,4)/D=1-\theta$ if $3\in T'$, $p(2,3)/D=\theta$ if $4\in T'$, and $(D-p(2,3,4))/D$ if $T'\subseteq\{1\}$; in each case this is $\mu_{T'\cup\{2\},2}$. For $k=1$: if $|S'|\ge2$ the right side is $\le0$. If $S'=\{i\}$, dropping the nonpositive terms $-P(S)\nu_{1,T'\cup S}$ bounds the right side by $\nu_{1,\{i\}}\,p(C\setminus\{i\})$, which equals $p(2,3,4)/D$, $1-\theta$, $\theta$ for $i=2,3,4$. This is $\mu_{\{1,i\},1}$ and is at most $\mu_{\{1\},1}=1$, covering $T'=\{i\}$ and $T'=\emptyset$.
+
+\emph{Lifting to $K\ge5$.} Write $S_C=S\cap C$. For $k\notin C$ put $\nu_{k,\cdot}=0$, $\mu_{\{k\},k}=1$, $\mu_{T,k}=0$ for $|T|\ge2$, and $\gamma_k=1/p([K])$. For $k\in C$ put $\gamma_k$ as above (computed from the marginal law on $C$), $\nu_{k,S}=\nu^{(4)}_{k,S_C}$ if $S_C\neq\emptyset$ and $\nu_{k,S}=\gamma_k$ if $S_C=\emptyset$, $\mu_{T,k}=1$ if $T\cap C=\{k\}$ and $\mu_{T,k}=\mu^{(4)}_{T\cap C,k}$ otherwise, where the superscript ${(4)}$ denotes the four-receiver multipliers. Condition \eqref{eq:Dx} reduces to the four-receiver case or to a single entry $1$. Condition \eqref{eq:Dinit} for $k\in C$ follows by splitting $\{E_t\neq\emptyset\}$ according to whether $E_t\cap C$ is empty, which has probability $p([K])-p(C)$:
+\[
+1+\big(p([K])-p(C)\big)\gamma_k+\textstyle\sum_{\emptyset\ne S_C\subseteq C\setminus\{k\}}\PC(S_C)\,\nu^{(4)}_{k,S_C}=p([K])\gamma_k .
+\]
+For \eqref{eq:Dw} we use two properties of the four-receiver multipliers, both immediate from their definition: $\nu^{(4)}_{k,\cdot}$ is nonincreasing under inclusion, and $\gamma_k\ge\nu^{(4)}_{k,S}$ for all $S$ (Appendix~\ref{app:routine}). If $S'_C\ne\emptyset$, every term with $E_t\cap C\subseteq S'_C$ is $\le0$ by these two properties and may be dropped; the remaining sum is the four-receiver right-hand side for $(k,S'_C,T'_C)$ under the marginal law, which is at most $\mu^{(4)}_{T'_C\cup\{k\},k}=\mu_{T'\cup\{k\},k}$. If $S'_C=\emptyset$, then $T'_C=\emptyset$, the terms with $E_t\cap C=\emptyset$ vanish, and the right side equals $p(C)\gamma_k-\sum_{S_C}\PC(S_C)\nu^{(4)}_{k,S_C}=1=\mu_{T'\cup\{k\},k}$. Lemma~\ref{lem:duality} gives \eqref{eq:valid}.
+
+\emph{Identity \eqref{eq:decomp}.} The coefficients of $R_3$ and $R_4$ agree term by term. The coefficient of $R_2$ on the right is $\theta/p(2,3)+(1-\theta)/p(2,4)-\PC(\{1\})/(p(C)D)=2/D-(p(C)-p(2,3,4))/(p(C)D)=\gamma_2$, since $\PC(\{1\})=p(C)-p(2,3,4)$. The coefficient of $R_1$ on the right is $\theta/p(1,2,3)+(1-\theta)/p(1,2,4)+\PC(\{2\})p(2,3,4)/(p(1,3,4)p(C)D)$, and it equals $\gamma_1$ because $(p(C)-\PC(\{3\}))\frac{1-\theta}{p(1,2,4)}+(p(C)-\PC(\{4\}))\frac{\theta}{p(1,2,3)}=(1-\theta)+\theta=1$, using $p(C)-\PC(\{i\})=p(C\setminus\{i\})$.
+\end{IEEEproof}
+
+\begin{remark}
+For $K=4$ the multipliers take fewer than twenty distinct values, and the lifted multipliers for $K\ge5$ add only the constants $1$ and $\gamma_k$. We verified dual feasibility, column by column and in exact rational arithmetic, in two independent implementations of the constraints, for $95$ and for $245$ reception laws with $K\in\{4,5,6\}$, including random correlated laws, laws with many zero probabilities and laws in which receiver~$1$ or~$2$ never receives (Section~\ref{sec:disc}).
+\end{remark}
+
+%=====================================================================
+\section{A Strict Gap for Spatially Independent Channels}\label{sec:gap}
+
+Let $K=4$ and order the receivers so that $0<\varepsilon_1<\varepsilon_2\le\varepsilon_3\le\varepsilon_4<1$. Consider the four permutations
+\[
+\pi_A=(2,1,3,4),\quad\pi_B=(3,1,2,4),\quad\pi_C=(3,2,1,4),\quad\pi_D=(4,2,1,3),
+\]
+and let $R^*$ solve $a_{\pi}\cdot R=1$ for $\pi\in\{\pi_A,\pi_B,\pi_C,\pi_D\}$. Note that $\pi_C$ and $\pi_D$ are the two facets that appear in \eqref{eq:decomp}.
+
+\begin{lemma}\label{lem:rstar}
+$R^*$ is well defined, $R^*_k>0$ for all $k$, and $a_\pi\cdot R^*\le1$ for all $24$ permutations $\pi$. Hence $R^*$ is a boundary point of $\Cout$ at which the four facets above are tight. Moreover $\varepsilon_2(1-\varepsilon_1)R^*_2\,p(1,3)=\varepsilon_1(1-\varepsilon_2)R^*_1\,p(2,3)$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:rstar}. The positivity of $R^*$ and the relation between $R^*_1$ and $R^*_2$ are elementary. The $20$ inequalities $a_\pi\cdot R^*\le1$ for the non-tight permutations are verified by exact symbolic computation, using a substitution under which each of them becomes a polynomial with nonnegative coefficients.
+
+\begin{theorem}\label{thm:gap}
+Let $K=4$ and $0<\varepsilon_1<\varepsilon_2\le\varepsilon_3\le\varepsilon_4<1$ with spatially independent erasures. Then
+\begin{equation}\label{eq:gap}
+\gamma\cdot R^*-1=g(\varepsilon):=\frac{\varepsilon_1(1-\varepsilon_2)\,\varepsilon_3^2\,\varepsilon_4(1-\varepsilon_4)\,(\varepsilon_2-\varepsilon_1)}{p(1,2,3,4)\,D\,p(1,3)\,p(1,3,4)}\,R^*_1>0 .
+\end{equation}
+Consequently $t_{\mathrm{PE}}(R^*)\le t_{\Lrel}(R^*)\le1/(1+g(\varepsilon))<1=t_{\Cout}(R^*)$, so the PE inner bound has deficiency at least $g/(1+g)$ at $R^*$, under every cardinality-compatible order and after time sharing. Moreover the deficiency is positive on an open cone of rate directions around $R^*$.
+\end{theorem}
+
+\begin{IEEEproof}
+Since $\pi_C$ and $\pi_D$ are tight at $R^*$, \eqref{eq:decomp} gives
+\[
+\gamma\cdot R^*-1=\frac{1}{p(C)D}\Big(\PC(\{2\})\frac{p(2,3,4)}{p(1,3,4)}R^*_1-\PC(\{1\})R^*_2\Big)
+\]
+with $\PC(\{2\})=\varepsilon_1(1-\varepsilon_2)\varepsilon_3\varepsilon_4$ and $\PC(\{1\})=(1-\varepsilon_1)\varepsilon_2\varepsilon_3\varepsilon_4$. Substituting $R^*_2$ from Lemma~\ref{lem:rstar},
+\[
+\gamma\cdot R^*-1=\frac{\varepsilon_1(1-\varepsilon_2)\varepsilon_3\varepsilon_4R^*_1}{p(C)D}\Big(\frac{p(2,3,4)}{p(1,3,4)}-\frac{p(2,3)}{p(1,3)}\Big),
+\]
+and $p(2,3,4)p(1,3)-p(2,3)p(1,3,4)=\varepsilon_3(1-\varepsilon_4)(\varepsilon_2-\varepsilon_1)$ by direct expansion. This is \eqref{eq:gap}; every factor is positive, using $R^*_1>0$ from Lemma~\ref{lem:rstar}. By Theorem~\ref{thm:dual}, $t\,\gamma\cdot R^*\le1$ for every $t$ with $tR^*\in\Lrel$, so $t_{\Lrel}(R^*)\le1/(1+g)$, while $t_{\Cout}(R^*)=1$ by Lemma~\ref{lem:rstar}. Finally, $t_{\Cout}(R)=1/\max_\pi a_\pi\cdot R$ and $t_{\Lrel}(R)\le1/\gamma\cdot R$, so the deficiency at $R$ is at least $1-\max_\pi a_\pi\cdot R/\gamma\cdot R$, a continuous function of $R\ne0$ that is positive at $R^*$.
+\end{IEEEproof}
+
+The gap \eqref{eq:gap} vanishes exactly when $\varepsilon_1=\varepsilon_2$. Thus, at $R^*$, the asymmetry between the strongest receiver and the second strongest one is what the PE schemes cannot exploit.
+
+\begin{corollary}\label{cor:K5}
+Let $K\ge4$ and let the erasures be spatially independent with $\varepsilon\in(0,1)^K$ and $\varepsilon_{(1)}<\varepsilon_{(2)}$, where $\varepsilon_{(1)}\le\varepsilon_{(2)}\le\cdots$ are the order statistics. Then the PE inner bound, and even $\Lrel$, is strictly contained in $\Cout$, and its deficiency is positive on an open cone of rate directions, which contains directions with all coordinates strictly positive.
+\end{corollary}
+\begin{IEEEproof}
+Relabel so that $\varepsilon_1<\varepsilon_2\le\varepsilon_3\le\varepsilon_4\le\varepsilon_k$ for $k\ge5$, and let $\bar R=(R^*,0,\dots,0)$ with $R^*$ the vertex of Lemma~\ref{lem:rstar} for the receivers in $C$. For a permutation $\pi$ of $[K]$, let $\pi|_C$ be the induced order on $C$. The set of receivers preceding $k\in C$ in $\pi$ contains the set preceding it in $\pi|_C$, so by monotonicity of $p$, $a_\pi\cdot\bar R\le a_{\pi|_C}\cdot R^*\le1$. Hence $\bar R\in\Cout$. Since $\gamma_k$ for $k\in C$ depends only on the marginal law on $C$, Theorems~\ref{thm:dual} and~\ref{thm:gap} give $\gamma\cdot\bar R=1+g>1$. The continuity argument of Theorem~\ref{thm:gap} gives an open cone of directions around $\bar R$ with positive deficiency, and an open cone contains strictly positive directions.
+\end{IEEEproof}
+
+Table~\ref{tab:values} lists certified values. Each entry is computed in exact rational arithmetic; upper bounds on $t$ are rounded up and lower bounds on the deficiency are rounded down. The last row uses a correlated law in which exactly one receiver obtains each received packet. Informally, after rescaling time, this law describes the heavy-erasure regime $\varepsilon_k=1-q_kt$ with small $t$, and the independent channel in the row above lies in that regime; we do not prove a limit statement. For the correlated law the membership $R^*\in\Cout$ was checked exactly for that law; Theorem~\ref{thm:dual} applies to it as stated.
+
+\begin{table}[t]
+\caption{Certified upper bounds on $t_{\Lrel}(R^*)$ and lower bounds on the PE deficiency at $R^*$ ($K=4$)}
+\label{tab:values}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Channel & $t_{\Lrel}(R^*)\le$ & deficiency $\ge$ \\
+\midrule
+independent, $\varepsilon=(1/5,\,2/5,\,3/5,\,4/5)$ & $0.9992865$ & $0.0713\%$ \\
+independent, $\varepsilon=(1/5,\,2/5,\,2/5,\,2/5)$ & $0.9997355$ & $0.0264\%$ \\
+independent, $\varepsilon=(17/20,\,9/10,\,93/100,\,97/100)$ & $0.9976109$ & $0.2389\%$ \\
+independent, $\varepsilon=(1/4,\,9/10,\,97/100,\,49/50)$ & $0.9980138$ & $0.1986\%$ \\
+independent, $\varepsilon=(4/5,\,99/100,\,499/500,\,499/500)$ & $0.9971209$ & $0.2879\%$ \\
+independent, $\varepsilon=(23/25,\,197/200,\,989/1000,\,991/1000)$ & $0.9891454$ & $1.0854\%$ \\
+independent, $\varepsilon=(0.99993049,\,0.99998668,\,0.99999141,\,0.99999142)$ & $0.9871612$ & $1.2838\%$ \\
+correlated, exactly one receiver obtains each packet, w.p.\ $(16,3,2,2)/23$ & $0.9871558$ & $1.2844\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}\label{rem:tight}
+At the channels in rows $1$, $3$, $4$ and $6$ of Table~\ref{tab:values}, a floating-point solution of the relaxed PE LP agrees with $1/(1+g)$ to within $3\times10^{-16}$, so the certificate appears to be the exact optimum there. We have not proved this. For $K=5$ and $\varepsilon=(1/5,2/5,3/5,4/5,9/10)$ the point $(1-\delta)\bar R+\delta(c,\dots,c)$ with $\delta=10^{-4}$ and $c$ the largest common rate in $\Cout$ has all coordinates positive and certified deficiency at least $0.0659\%$.
+\end{remark}
+
+\begin{remark}\label{rem:random}
+Positive deficiency on an open cone does not contradict the experiments of~\cite[Sec.~VI-E]{Wang12}. The cone around $R^*$ appears to be thin: along $200$ random directions at $\varepsilon=(1/5,2/5,3/5,4/5)$ we also found no gap above solver precision (floating point, not certified).
+\end{remark}
+
+%=====================================================================
+\section{Uncoded-First Codes}\label{sec:uncoded}
+
+The PE gap is a statement about one family of linear schemes. We now prove an information-theoretic converse for a class of codes that contains it. Say that packet $X_{k,j}$ is \emph{released} before slot $t$ if it was sent alone in some slot $s<t$ with $E_s\neq\emptyset$.
+
+\begin{definition}\label{def:uf}
+A length-$n$ feedback code is \emph{uncoded-first} if there are maps $\sigma_t$ from erasure histories $E^{t-1}$ to $\{\ast\}\cup\{(k,j)\}$ such that: (a) if $\sigma_t(E^{t-1})=(k,j)$, then $X_{k,j}$ is not released before slot $t$ and $X_t=X_{k,j}$; (b) if $\sigma_t(E^{t-1})=\ast$, then $X_t$ is a function of $E^{t-1}$ and of the released packets only.
+\end{definition}
+
+Thus each packet is sent alone until some receiver obtains it, the schedule of these \emph{fresh} slots depends only on past erasures and not on message values, and before its first reception a packet influences no other slot. After release it may be used in arbitrary, possibly nonlinear, coding. Wang's PE schemes~\cite[Sec.~V-C]{Wang12} and the two-phase scheme of~\cite{GeorgiadisTassiulas09}, as described in~\cite[Sec.~II-C]{Wang12}, are of this form, up to a nonzero scaling of fresh packets known to all receivers: in a PE scheme the phase and stage lengths are fixed in advance, the target packets are chosen according to the overhearing sets, which depend only on past erasures, and a packet that no receiver has overheard can be a target only in a phase with $T=\{k\}$, in which it is sent alone. We use this observation only to interpret Theorem~\ref{thm:uncoded}; none of our results depends on it. Part~(a) excludes signaling through the decision whether to send a packet, which would otherwise convey information about message values.
+
+For $K=4$ and a reception law with $p(\{k\})>0$ for all $k$, let $q_{i|S}=P(S)R_i/p(C)$ be the rate of session-$i$ packets whose first reception set is $S$, and define
+\begin{align*}
+c_3&=\Big(1-\frac{p(3)}{p(C)}\Big)R_3,\qquad c_4=\Big(1-\frac{p(4)}{p(C)}\Big)R_4,\\
+b&=q_{2|\{1\}}+q_{2|\{3\}}+q_{2|\{1,3\}}+q_{2|\{4\}}+q_{2|\{1,4\}},\\
+\Phi_1&=\frac{p(2,3,4)}{p(C)}q_{1|\{2\}}+\frac{p(2)}{p(1,2,4)}q_{1|\{3\}}+\frac{p(2)\,p(2,3,4)}{p(2,4)\,p(C)}q_{1|\{4\}},\\
+\Phi_2&=\frac{p(2,3,4)}{p(C)}q_{1|\{2\}}+\frac{p(2)\,p(2,3,4)}{p(2,3)\,p(C)}q_{1|\{3\}}+\frac{p(2)}{p(1,2,3)}q_{1|\{4\}},\\
+\Psi(R)&=\frac{R_1+R_2+R_3+R_4}{p(C)}+\frac{p(2,3)}{D\,p(3)}c_3+\frac{p(2,4)}{D\,p(4)}c_4+\frac{b+\max(\Phi_1,\Phi_2)}{D}.
+\end{align*}
+
+\begin{theorem}\label{thm:uncoded}
+Let $K=4$ and let the reception law satisfy $p(\{k\})>0$ for every $k$. If $R$ is achievable by uncoded-first codes over some field $\Fq$, even when every receiver knows the entire erasure sequence, then $\Psi(R)\le1$.
+\end{theorem}
+
+The first term of $\Psi$ is the expected length of the uncoded phase per slot. The remaining terms lower-bound the time needed afterwards to clear the residual packets, using an argument for a side-information broadcast problem with five residual blocks. The proof is in Appendix~\ref{app:uncoded}. It first converts an uncoded-first code into a code that sends all fresh packets first (Lemma~\ref{lem:reorder}) and then bounds the second phase by Shannon-type inequalities and an erasure-ratio inequality for feedback codes (Lemma~\ref{lem:ratio}).
+
+\begin{corollary}\label{cor:uncoded}
+For the spatially independent channel $\varepsilon=(1/4,9/10,97/100,49/50)$, $\Psi(R^*)\ge1.0007697158$. Hence no uncoded-first code achieves $tR^*$ for $t>0.999231$, although $R^*\in\Cout$; the deficiency of the whole uncoded-first class at $R^*$ is at least $0.0769\%$. The same holds on an open set of channels around this one. For $\varepsilon=(1/2,19/20,49/50,99/100)$, $\Psi(R^*)\ge1.0002812469$, and for $\varepsilon=(4/5,99/100,499/500,499/500)$, $\Psi(R^*)\ge1.0013712267$, so that $t\le0.998631$ and the deficiency is at least $0.1369\%$.
+\end{corollary}
+\begin{IEEEproof}
+$\Psi$ is positively homogeneous, and $\Psi(R^*)$ was evaluated in exact rational arithmetic and rounded down. Openness follows from continuity of $\Psi$ and $R^*$ in $\varepsilon$.
+\end{IEEEproof}
+
+At the first channel the PE deficiency from Table~\ref{tab:values} is $0.1986\%$, which is consistent with, and larger than, the $0.0769\%$ of Corollary~\ref{cor:uncoded}; at the third the certified PE deficiency is $0.2879\%$ (Table~\ref{tab:values}) against $0.1369\%$. At $\varepsilon=(1/5,2/5,3/5,4/5)$ one has $\Psi(R^*)<1$ and Theorem~\ref{thm:uncoded} is inconclusive.
+
+%=====================================================================
+\section{Discussion}\label{sec:disc}
+
+\emph{Which side is loose?} At a channel such as $\varepsilon=(1/4,9/10,97/100,49/50)$, Corollary~\ref{cor:uncoded} leaves exactly two possibilities: the capacity region is strictly smaller than $\Cout$ near $R^*$, or achieving $R^*$ requires sending a packet in coded form before any receiver has obtained it. Wang observed that the uncoded first phase serves two purposes, delivering packets and creating coding opportunities, and that it ``is indeed optimal'' in the settings he studied~\cite[Sec.~II-D]{Wang12}. Our results show that, at such four-receiver channels, this design principle and the permutation outer bound cannot both be tight at $R^*$.
+
+\emph{Limits of Shannon-type converses.} A natural way to decide the question is a linear program over polymatroids on $(M_1,\dots,M_K,Y_1^n,\dots,Y_K^n)$ with Fano's inequality and the erasure-ratio inequality of Lemma~\ref{lem:ratio}. One might hope to capture causality by splitting the block into stages with stage-wise ratio constraints.
+
+\begin{remark}\label{rem:stage}
+Such stage splitting does not change the optimal value, for any cone of set functions closed under merging coordinates and adding deterministic coordinates, including the Shannon cone and the closure of the entropic cone. Merging the stage outputs of each receiver maps a staged solution to a single-stage one. Conversely, for a single-stage solution $h$, placing $h$ in stage $s$ with weight $\lambda_s$ (the stage length) and averaging over $s$ gives a staged solution with the same value, exactly as time sharing of independent sub-codes. We omit the routine details and do not use this remark elsewhere.
+\end{remark}
+
+\emph{Open questions.} (i) Does coding fresh packets before first reception achieve $R^*$, or is $\Cout$ loose there? (ii) For $\varepsilon_1=\varepsilon_2$ the gap \eqref{eq:gap} vanishes; is $\Lrel=\Cout$ for such independent four-receiver channels? (iii) Can the uncoded-first converse be extended to $K\ge5$ and to the full vertex set of $\Cout$?
+
+\emph{Verification.} The supplementary code available at the repository listed on the first page checks, in exact rational arithmetic, the dual feasibility of the multipliers of Theorem~\ref{thm:dual} for $95$ reception laws, every entry of Table~\ref{tab:values}, the $K=5$ example, and the values in Corollary~\ref{cor:uncoded}. A second script checks Lemma~\ref{lem:rstar} and identity \eqref{eq:gap} in exact symbolic arithmetic. Each of these checks was repeated in a second, independently written implementation. A Lean~4 formalization of the proofs has not yet been carried out.
+
+%=====================================================================
+\appendices
+
+\section{Routine Facts Used in the Proof of Theorem~\ref{thm:dual}}\label{app:routine}
+
+\emph{Monotonicity.} $\nu^{(4)}_{3,\cdot}$ and $\nu^{(4)}_{4,\cdot}$ are constant, $\nu^{(4)}_{2,S}$ drops from $1/D$ to $0$ once $\{3,4\}\subseteq S$, and $\nu^{(4)}_{1,S}$ drops to $0$ once $|S|\ge2$.
+
+\emph{$\gamma_k\ge\nu^{(4)}_{k,S}$.} For $k=3$, $\gamma_3=\theta/p(3)+(1-\theta)/p(C)\ge\theta/p(3)=\nu_{3,S}$, and $k=4$ is the same. For $k=2$, $\gamma_2=(1+p(2,3,4)/p(C))/D\ge1/D\ge\nu_{2,S}$. For $k=1$ it suffices that $1\ge p(C\setminus\{i\})\nu_{1,\{i\}}$ for $i=2,3,4$, since $p(C)=p(C\setminus\{i\})+\PC(\{i\})$; and $p(C\setminus\{i\})\nu_{1,\{i\}}\in\{p(2,3,4)/D,1-\theta,\theta\}\subseteq[0,1]$.
+
+\section{Proof of Lemma~\ref{lem:rstar}}\label{app:rstar}
+
+Write $p_S$ for $p(S)$. Subtracting the equations for $\pi_C$ and $\pi_B$ cancels $R_3,R_4$ and gives
+\[
+R_1\Big(\frac1{p_{13}}-\frac1{p_{123}}\Big)=R_2\Big(\frac1{p_{23}}-\frac1{p_{123}}\Big),
+\]
+and since $p_{123}-p_{13}=\varepsilon_1(1-\varepsilon_2)\varepsilon_3$ and $p_{123}-p_{23}=(1-\varepsilon_1)\varepsilon_2\varepsilon_3$, this is the stated relation. Subtracting $\pi_C$ from $\pi_A$ and $\pi_D$ from $\pi_A$ gives
+\begin{align*}
+R_3\Big(\frac1{p_3}-\frac1{p_{123}}\Big)&=R_2\Big(\frac1{p_2}-\frac1{p_{23}}\Big)+R_1\Big(\frac1{p_{12}}-\frac1{p_{123}}\Big),\\
+R_4\Big(\frac1{p_4}-\frac1{p_{1234}}\Big)&=R_3\Big(\frac1{p_{123}}-\frac1{p_{1234}}\Big)+R_2\Big(\frac1{p_2}-\frac1{p_{24}}\Big)+R_1\Big(\frac1{p_{12}}-\frac1{p_{124}}\Big).
+\end{align*}
+All bracketed coefficients are strictly positive because $p$ is strictly increasing on the independent channel. Hence the three difference equations have the one-parameter family of solutions $R=\lambda r$, $\lambda\in\mathbb{R}$, with
+\[
+r_1=\varepsilon_2(1-\varepsilon_1)p_{13},\qquad r_2=\varepsilon_1(1-\varepsilon_2)p_{23},
+\]
+$r_3$ and $r_4$ determined by the two displayed equations, and $r_k>0$ for all $k$. Explicitly, $r_3=\varepsilon_1\varepsilon_2(1-\varepsilon_3)^2Q/(\varepsilon_3p_{12}^2)$ with $Q=p_{12}p_{123}+\varepsilon_2(1-\varepsilon_1)p_{13}>0$. The equation for $\pi_A$ then fixes $\lambda=1/(a_{\pi_A}\cdot r)>0$, so $R^*$ exists, is unique and is strictly positive.
+
+It remains to show $a_{\pi_A}\cdot r-a_\pi\cdot r\ge0$ for the $20$ other permutations $\pi$. Each difference is a rational function of $\varepsilon$ whose denominator is a product of factors $\varepsilon_i$, $1-\varepsilon_i$ and $p_S$, all positive. Substitute $\varepsilon_1=x_1$, $\varepsilon_2=x_1+x_2$, $\varepsilon_3=x_1+x_2+x_3$, $\varepsilon_4=x_1+x_2+x_3+x_4$ and replace the constant $1$ by $s=x_1+\dots+x_5$, which makes every polynomial homogeneous. The region $0<\varepsilon_1<\varepsilon_2\le\varepsilon_3\le\varepsilon_4<1$ corresponds to $x_1,x_2,x_5>0$ and $x_3,x_4\ge0$ on $s=1$. A symbolic computation in exact integer arithmetic shows that, after this substitution, every irreducible factor of each numerator and of each denominator has coefficients of a single sign, and that the signs multiply to $+1$. Such a rational function is nonnegative on the region, which proves $a_\pi\cdot R^*\le1$. The largest irreducible factor that occurs has degree $24$ and about $1.9\times10^4$ terms after the substitution. We repeated the computation in a second, independent implementation that does not factor the numerators but expands each of them after the substitution (at most about $2.2\times10^4$ terms) and checks that all coefficients have the sign of the denominator. The same computation confirms the closed form of $r_3$, the positivity of $r_3$ and $r_4$, that the four critical permutations are the only ones for which the difference vanishes identically, and the identities used in Theorems~\ref{thm:dual} and~\ref{thm:gap}. Since each step is exact polynomial arithmetic on integer coefficients, this part of the proof is a finite certified computation.
+
+\section{Proof of Theorem~\ref{thm:uncoded}}\label{app:uncoded}
+
+Entropies are in base $q$, and all entropies are conditioned on the whole erasure sequence, which we suppress.
+
+\begin{lemma}[Erasure-ratio inequality]\label{lem:ratio}
+For any feedback code of length $N$, any $\emptyset\ne S\subseteq S'\subseteq[K]$ and any random variable $Z$ such that $(M,Z)$ is independent of the erasures of the $N$ slots (for instance, any part of the messages),
+\[
+\frac{H(Y_{S'}^N\mid Z)}{p(S')}\le\frac{H(Y_S^N\mid Z)}{p(S)}\le N,
+\]
+where $Y_S^N$ collects the outputs of the receivers in $S$, and the inputs may depend on $Z$.
+\end{lemma}
+\begin{IEEEproof}
+By the chain rule, $H(Y_S^N\mid Z)=\sum_tH(Y_{S,t}\mid Y_S^{t-1},Z)$. The variables $X_t$, $Y_S^{t-1}$ and $Z$ are functions of $(M,Z,E^{t-1})$, which is independent of $(E_t,\dots,E_N)$, and $Y_{S,t}$ reveals $X_t$ exactly when $E_t\cap S\ne\emptyset$. Hence the $t$-th term is $p(S)H(X_t\mid Y_S^{t-1},Z,E^{t-1})$. Since $Y_S^{t-1}$ is part of $Y_{S'}^{t-1}$, replacing $S$ by $S'$ can only reduce the conditional entropy, and each term is at most $1$.
+\end{IEEEproof}
+
+\begin{definition}
+A \emph{two-phase code} of length $n$ first sends the packets one by one in a fixed order, each repeated until $E_t\ne\emptyset$ (Phase~1), and then runs an arbitrary feedback code for the remaining slots (Phase~2). If Phase~1 has not ended by slot $n$, the code stops.
+\end{definition}
+
+\begin{proposition}\label{prop:twophase}
+If two-phase codes with rates $R$ have error probability tending to $0$, then $\Psi(R)\le1$.
+\end{proposition}
+\begin{IEEEproof}
+Let $n_1$ be the (untruncated) length of Phase~1 and $Q_{i|S}$ the set of session-$i$ packets whose first reception set is $S$. By the law of large numbers, $n_1/n\to(R_1+\dots+R_4)/p(C)$ and $|Q_{i|S}|/n\to q_{i|S}$ in probability. On $\{n_1>n\}$ some packet is never received by any receiver and is independent of all outputs, so its receiver errs with probability at least $1-1/q$; hence $\Pr[n_1>n]\to0$. Fix $\eta>0$ and let $\mathcal T$ be the event that $n_1\le n$, $n_1\ge n(\sum_kR_k/p(C)-\eta)$ and $|Q_{i|S}|\ge n(q_{i|S}-\eta)$ for all $i,S$. Then $\Pr[\mathcal T]\to1$, and the error probability conditioned on $\mathcal T$ tends to $0$. Condition on a Phase-1 erasure history in $\mathcal T$. Phase~2 is then a feedback code of length $n_2=n-n_1$, and given this history all packets are independent and uniform.
+
+\emph{Genie.} Reveal to all receivers every packet already obtained by its own receiver, every $Q_{1|S}$ with $|S|\ge2$, and every $Q_{2|S}$ with $\{3,4\}\subseteq S$. In addition give receiver~$1$ the messages $M_2,M_3,M_4$, receiver~$2$ the messages $M_3,M_4$, receiver~$3$ the message $M_4$ and receiver~$4$ the message $M_3$. This can only help. The residual blocks are $A_{1i}=Q_{1|\{i\}}$ for $i=2,3,4$, wanted by receiver~$1$ and known to receiver $i$; $B_{21}=Q_{2|\{1\}}$, $B_{23}=Q_{2|\{3\}}\cup Q_{2|\{1,3\}}$, $B_{24}=Q_{2|\{4\}}\cup Q_{2|\{1,4\}}$, wanted by receiver~$2$; and $C_3=\bigcup_{S\ne\emptyset,3\notin S}Q_{3|S}$, $C_4=\bigcup_{S\ne\emptyset,4\notin S}Q_{4|S}$, wanted by receivers $3$ and $4$. Receiver~$3$ knows $A_{13}$ and $B_{23}$ from Phase~1 and $C_4$ from the genie; receiver~$4$ knows $A_{14},B_{24},C_3$; receiver~$2$ knows $A_{12},C_3,C_4$; receiver~$1$ knows all blocks except its own. Let $M_{34}=(C_3,C_4)$ and $M_{234}=(B_{21},B_{23},B_{24},M_{34})$. Below $Y_S$ denotes the Phase-2 outputs of the receivers in $S$, all entropies are also conditioned on the genie information, and $\delta$ collects Fano terms, $\delta=o(n)$ after averaging over the Phase-1 history. Lemma~\ref{lem:ratio} applies to Phase~2 with $Z$ consisting of the genie information and any of the residual blocks, because, given the Phase-1 history, the messages and $Z$ are independent of the Phase-2 erasures.
+
+\emph{Receivers 3 and 4.} By Lemma~\ref{lem:ratio} and Fano's inequality~\cite[Sec.~2.10]{CoverThomas06},
+\begin{align*}
+p(3)n_2\ge H(Y_3\mid B_{23},A_{13},C_4)&\ge|C_3|+H(Y_3\mid B_{23},A_{13},M_{34})-\delta\\
+&\ge|C_3|+\tfrac{p(3)}{p(2,3)}H(Y_{23}\mid B_{23},A_{13},M_{34})-\delta,
+\end{align*}
+and symmetrically for receiver~$4$. Multiplying by $p(2,3)/(Dp(3))$ and $p(2,4)/(Dp(4))$ and adding,
+\begin{equation}\label{eq:sum34}
+n_2-\tfrac{p(2,3)}{Dp(3)}|C_3|-\tfrac{p(2,4)}{Dp(4)}|C_4|\ge\tfrac1D\big[H(Y_{23}\mid B_{23},A_{13},M_{34})+H(Y_{24}\mid B_{24},A_{14},M_{34})\big]-\delta.
+\end{equation}
+
+\emph{Expanding the messages of receiver 2.} By the chain rule and independence of the blocks,
+\[
+H(Y_{23}\mid B_{23},A_{13},M_{34})=|B_{21}|+|B_{24}|+H(Y_{23}\mid M_{234},A_{13})-H(B_{21},B_{24}\mid B_{23},A_{13},M_{34},Y_{23}),
+\]
+and symmetrically with $3\leftrightarrow4$. Dropping conditioning, the two subtracted terms are at most
+\begin{align*}
+&H(B_{21},B_{24}\mid B_{23},M_{34},Y_2)+H(B_{23}\mid M_{34},Y_2)+H(B_{21}\mid M_{34},Y_2)\\
+&\qquad\le H(B_{21},B_{23},B_{24}\mid M_{34},Y_2)+|B_{21}|.
+\end{align*}
+Moreover $H(B_{21},B_{23},B_{24}\mid M_{34},Y_2)=|B|+H(Y_2\mid M_{234})-H(Y_2\mid M_{34})$ with $|B|=|B_{21}|+|B_{23}|+|B_{24}|$, and since receiver~$2$ decodes its blocks from $(Y_2,A_{12},M_{34})$, $H(Y_2\mid M_{34})\ge H(Y_2\mid A_{12},M_{34})\ge|B|+H(Y_2\mid M_{234},A_{12})-\delta$. Inserting these bounds in \eqref{eq:sum34},
+\begin{equation}\label{eq:Phi}
+n_2-\tfrac{p(2,3)}{Dp(3)}|C_3|-\tfrac{p(2,4)}{Dp(4)}|C_4|\ge\tfrac1D\big(|B|+\Phi\big)-\delta,
+\end{equation}
+where, with every entropy also conditioned on $M_{234}$,
+$\Phi=H(Y_{23}\mid A_{13})+H(Y_{24}\mid A_{14})-H(Y_2)+H(Y_2\mid A_{12})$.
+
+\emph{Bounding $\Phi$.} Let $\beta=p(2)/p(2,4)$. Lemma~\ref{lem:ratio} gives $H(Y_2\mid A_{12})\ge\beta H(Y_{24}\mid A_{12})$, so $\Phi\ge(1-\beta)\Phi_{\mathrm{II}}+\beta\Phi_{\mathrm{I}}$ with $\Phi_{\mathrm{II}}=H(Y_{23}\mid A_{13})+H(Y_{24}\mid A_{14})-H(Y_2)$ and $\Phi_{\mathrm{I}}=\Phi_{\mathrm{II}}+H(Y_{24}\mid A_{12})$. Since $A_{12},A_{13},A_{14}$ are independent given $M_{234}$, submodularity gives $H(Y_{24}\mid A_{12})+H(Y_{24}\mid A_{14})\ge H(Y_{24})+H(Y_{24}\mid A_{12},A_{14})$, and $H(Y_{24})-H(Y_2)=H(Y_4\mid Y_2)\ge H(Y_4\mid Y_{23},A_{13})$. Hence $\Phi_{\mathrm{I}}\ge H(Y_{234}\mid A_{13})+H(Y_{24}\mid A_{12},A_{14})$. Receiver~$1$ knows $M_{234}$ and decodes $A_{12},A_{13},A_{14}$, so by Lemma~\ref{lem:ratio} and Fano,
+\[
+\Phi_{\mathrm{I}}\ge\tfrac{p(2,3,4)}{p(C)}\big(|A_{12}|+|A_{14}|\big)+\tfrac{p(2,4)}{p(1,2,4)}|A_{13}|-\delta.
+\]
+Similarly, $H(Y_{23}\mid A_{13})\ge H(Y_2\mid A_{13})+H(Y_3\mid Y_2,A_{13},A_{14})$, $H(Y_{24}\mid A_{14})\ge H(Y_2\mid A_{14})+H(Y_4\mid Y_2,A_{13},A_{14})$ and $H(Y_2\mid A_{13})+H(Y_2\mid A_{14})-H(Y_2)\ge H(Y_2\mid A_{13},A_{14})$ give $\Phi_{\mathrm{II}}\ge H(Y_{234}\mid A_{13},A_{14})\ge\frac{p(2,3,4)}{p(C)}|A_{12}|-\delta$. Combining,
+\[
+\Phi\ge\tfrac{p(2,3,4)}{p(C)}|A_{12}|+\tfrac{p(2)}{p(1,2,4)}|A_{13}|+\tfrac{p(2)p(2,3,4)}{p(2,4)p(C)}|A_{14}|-2\delta,
+\]
+which is $\Phi_1$ evaluated at the block sizes; exchanging the roles of receivers $3$ and $4$ gives $\Phi_2$.
+
+\emph{Conclusion.} All coefficients in \eqref{eq:Phi} and in $\Phi_1,\Phi_2$ are positive. Each residual block is a union of at most seven sets $Q_{i|S}$, so on $\mathcal T$ its size is at least $n$ times its limiting rate ($c_3$, $c_4$, the summands of $b$, or $q_{1|\{i\}}$) minus $7n\eta$, and $n_2\le n(1-\sum_kR_k/p(C)+\eta)$ on $\mathcal T$. Averaging \eqref{eq:Phi} over the Phase-1 history in $\mathcal T$, dividing by $n$ and letting $n\to\infty$ and then $\eta\to0$ yields $\Psi(R)\le1$.
+\end{IEEEproof}
+
+\begin{lemma}[Reordering]\label{lem:reorder}
+Let an uncoded-first code of length $n$ with rates $R$ have error probability $\epsilon_n\to0$. For every $\delta>0$ and all large $n$ there is a two-phase code of length $\lceil(1+\delta)n\rceil$ for the same messages, with error probability at most $\epsilon_n+o(1)$.
+\end{lemma}
+\begin{IEEEproof}
+\emph{Construction.} In Phase~1 send every packet $X_{k,j}$, in a fixed order, until $E_t\ne\emptyset$, and store its sequence of $G_{k,j}$ erasure patterns; $G_{k,j}$ is geometric with parameter $p(C)$. Phase~2 simulates the original code. At simulated slot $t$, the value $\sigma_t$ is computed from the simulated erasure history. If $\sigma_t=(k,j)$, no channel use takes place: the next unused stored pattern of $X_{k,j}$ serves as the simulated erasure pattern. A stored pattern is always available, because the original code schedules a fresh slot for $X_{k,j}$ only while $X_{k,j}$ is unreleased. If $\sigma_t=\ast$, the input of the original code is computed from the messages and the simulated history, sent over the channel, and the actual erasure pattern is used. Each simulated pattern is a fresh pattern independent of everything before it, so the simulated erasure sequence has the same i.i.d.\ law as in the original code. Every receiver knows all erasure patterns and can therefore reconstruct the simulated schedule and its own simulated outputs. Running the original decoders gives the same joint law of messages and decisions, hence the same error probability.
+
+\emph{Length.} Let $m_{k,j}$ be the number of stored patterns of $X_{k,j}$ consumed during the $n$ simulated slots, and $U$ the set of packets with $m_{k,j}<G_{k,j}$, i.e.\ packets not released in the simulation. The total number of channel uses is $n+\sum_{(k,j)\in U}(G_{k,j}-m_{k,j})$. The set $U$ is determined by the simulated erasures; given them, the packets in $U$ were never sent with $E_t\ne\emptyset$ and, by part~(b) of Definition~\ref{def:uf}, did not affect any other slot. So they are uniform and independent of all simulated outputs, and Fano's inequality gives $\mathbb{E}|U|\le H(M\mid\text{all outputs})\le4+\epsilon_nn\sum_kR_k=o(n)$. Given the simulated history, each $G_{k,j}-m_{k,j}$ with $(k,j)\in U$ is again geometric with mean $1/p(C)$, by memorylessness. Hence the expected excess length is $\mathbb{E}|U|/p(C)=o(n)$, and by Markov's inequality it exceeds $\delta n$ with probability $o(1)$; in that event the code declares an error.
+\end{IEEEproof}
+
+\begin{IEEEproof}[Proof of Theorem~\ref{thm:uncoded}]
+By Lemma~\ref{lem:reorder}, rates $R/(1+\delta)$ are achievable by two-phase codes, so $\Psi(R)/(1+\delta)\le1$ by Proposition~\ref{prop:twophase} and the homogeneity of $\Psi$. Let $\delta\to0$.
+\end{IEEEproof}
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and every certificate and numerical value was verified in exact rational or exact symbolic arithmetic. A Lean~4 formalization is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
