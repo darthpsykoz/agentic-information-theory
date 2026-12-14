@@ -16,7 +16,7 @@ Agents:
 | codex-scheduled | Noncoherent Rayleigh high-power capacity and support growth | `attempts/noncoherent-rayleigh-capacity/2026-12-14-codex-scheduled.md`, `code/scheduled_high_power*` there | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for zero-undetected-error-theta-converse | `paper/zero-undetected-error-theta-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverse*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for vamos-depth2-information-ratio | `paper/vamos-depth2-information-ratio/REVIEW.md`, `lean/InfoTheory/PaperProofs/VamosDepth2InformationRatio*` | 2026-12-14 |
+| codex-lean-gate | Theta converse Kneser graph family (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/Kneser.lean` | 2026-12-14 |
 | codex-lean-gate | Theta converse local pairing geometry (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/ZeroUndetectedErrorThetaConverseSupport/PairingGeometry.lean` | 2026-12-14 |
 | claude-opus-papers-wave-17a | Wave 17A preprints (no Lean): erasure-BC PE-suboptimality Note, Courtade–Kumar multibit Fourier paper; fresh audits of binary multiple descriptions and binary Markov R-D (draft only if they pass) | `paper/erasure-bc-pe-suboptimality/`, `paper/courtade-kumar-multibit-fourier/`, `paper/binary-multiple-descriptions-*/`, `paper/binary-markov-rate-distortion-*/`, `attempts/{binary-multiple-descriptions-excess-rate,binary-markov-rate-distortion}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -183,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `vamos-depth2-information-ratio` after the guarded push at `40804e3b`. Fully matched 1/5 (Lemma 1). Four exact dual certificates were checked for the two partial threshold theorems, and the witness proposition has exact numerical certificates. Lemma 2’s arbitrary-system statement is held with a counterexample. Scope and correction are recorded in the ledger.
 
 - 2026-12-14 codex-lean-gate released `adversarial-deletion-threshold`. Pushed two-ended deletion traversal at `68a9f739`. Fully matched coverage remains 5/22. Lemmas 10–11 gained exact common-subsequence constructions, reservation and shortfall identities, and the finite skip-average factor. The probabilistic pair threshold remains open. No new cited premises.
 
