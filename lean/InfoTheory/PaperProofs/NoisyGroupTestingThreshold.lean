@@ -1,4 +1,5 @@
-import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.EmptyPool
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.RowDeletion
+import InfoTheory.PaperProofs.NoisyGroupTestingThresholdSupport.ConvexMinorant
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
@@ -12,19 +13,6 @@ noncomputable def binaryEntropy (p : ℝ) : ℝ :=
 
 noncomputable def rowInformation (p x : ℝ) : ℝ :=
   binaryEntropy (p + (1 - 2 * p) * Real.exp (-x)) - binaryEntropy p
-
-noncomputable def logLikelihoodStep (p : ℝ) : ℝ := Real.log ((1 - p) / p)
-
-noncomputable def tiltGain (p s : ℝ) : ℝ :=
-  1 - (1 - p) * Real.exp (-s * logLikelihoodStep p) -
-    p * Real.exp (s * logLikelihoodStep p)
-
-noncomputable def logMoment (p s q : ℝ) : ℝ :=
-  -Real.log (1 - q * tiltGain p s)
-
-noncomputable def rowDeletion (θ p x : ℝ) : ℝ :=
-  sSup ((fun s => x * logMoment p s (Real.exp (-x)) / (θ + s * (1 - θ))) ''
-    Set.Icc 0 (1 / 2 : ℝ))
 
 noncomputable def clip (x : ℝ) : ℝ := min 1 (max (Real.log 2) x)
 
@@ -84,7 +72,8 @@ theorem aggregateConverse {ι : Type*} (rows : Finset ι) (hrows : rows.Nonempty
     _ ≤ _ := mul_le_mul_of_nonneg_left hmax hT.le
 
 run_cmd do
-  for result in #[``aggregateConverse, ``emptyPoolError, ``uniformEmptyPoolProbability] do
+  for result in #[``aggregateConverse, ``emptyPoolError, ``uniformEmptyPoolProbability,
+      ``deletionTiltMaximum_attained, ``weightedBernoulliPoolError, ``uniformRowDeletion, ``runningMaximumMinorant_properties] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
