@@ -1,5 +1,6 @@
 import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.Cone
 import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.BooleanWeights
+import Mathlib.Analysis.Convex.Combination
 
 /-! An explicit rational ball in the normalized entropy slice. -/
 
@@ -7,10 +8,11 @@ namespace InfoTheory.PaperProofs.StrictLinearIipUndecidability
 
 open Finset InfoTheory.Known InfoTheory.Bridge
 
-private def fairBitRay {n : ℕ} (U : Finset (Fin n)) : Vector n :=
+/-- The entropy vector of one fair bit shared by exactly the variables in `U`. -/
+def fairBitRay {n : ℕ} (U : Finset (Fin n)) : Vector n :=
   fun S => if Disjoint U S then 0 else 1
 
-private theorem entropic_fairBitRay {n : ℕ} (U : Finset (Fin n)) :
+theorem entropic_fairBitRay {n : ℕ} (U : Finset (Fin n)) :
     IsEntropicVector n (fairBitRay U) := by
   classical
   let P : ProbDist (Fin 2) := ProbDist.uniform
@@ -145,12 +147,10 @@ private theorem weights_entropyBarycenter {n : ℕ} (hn : 0 < n) :
   rw [fairBitRay_sum, uniformWeights_sum hn, compl_compl]
   ring
 
-/-- The normalized almost-entropic slice contains a ball of radius
-`(2^n - 1)⁻²` in the affine hyperplane of normalized entropy vectors. -/
-theorem entropyBarycenter_closedBall {n : ℕ} (hn : 0 < n) (v : Vector n)
+private theorem entropyBarycenter_closedBall_weights {n : ℕ} (hn : 0 < n) (v : Vector n)
     (hv₀ : v ∅ = 0) (hv₁ : v univ = 1)
     (hclose : ‖v - entropyBarycenter n‖ ≤ (entropySliceDimension n : ℝ)⁻¹ ^ 2) :
-    v ∈ slice n := by
+    ∀ U, 0 ≤ entropyWeights v U := by
   classical
   let A : Finset (Finset (Fin n)) := (univ.erase (∅ : Finset (Fin n))).erase univ
   have hnu : (univ : Finset (Fin n)) ≠ ∅ := by
@@ -192,9 +192,54 @@ theorem entropyBarycenter_closedBall {n : ℕ} (hn : 0 < n) (v : Vector n)
         rcases hT' with rfl | rfl
         · simp [hv₁, entropyBarycenter_top hn]
         · simp [hv₀, entropyBarycenter_empty]
-  refine ⟨?_, hv₁⟩
-  rw [← entropyWeights_recovers v hv₀]
-  exact almostEntropic_fairBitSum (entropyWeights v) ha
+  exact ha
+
+/-- The fair-bit vertices use exactly the nonempty subsets. -/
+def fairBitVertices (n : ℕ) : Set (Vector n) := fairBitRay '' {U | U ≠ ∅}
+
+/-- The full convex-hull containment in Lemma 2, with radius `(2^n - 1)⁻²`. -/
+theorem entropyBarycenter_closedBall_mem_convexHull {n : ℕ} (hn : 0 < n) (v : Vector n)
+    (hv₀ : v ∅ = 0) (hv₁ : v univ = 1)
+    (hclose : ‖v - entropyBarycenter n‖ ≤ (entropySliceDimension n : ℝ)⁻¹ ^ 2) :
+    v ∈ convexHull ℝ (fairBitVertices n) := by
+  classical
+  have hzero : entropyWeights v ∅ = 0 := by simp [entropyWeights, booleanWeight, hv₁]
+  let S : Finset (Finset (Fin n)) := univ.erase ∅
+  have hsum : ∑ U ∈ S, entropyWeights v U = 1 := by
+    have he := sum_erase_add univ (entropyWeights v) (mem_univ ∅)
+    rw [hzero, add_zero, entropyWeights_sum v hv₀] at he
+    exact he
+  have hrec : (∑ U ∈ S, entropyWeights v U • fairBitRay U) = v := by
+    have he := sum_erase_add univ (fun U => entropyWeights v U • fairBitRay U) (mem_univ ∅)
+    rw [hzero, zero_smul, add_zero] at he
+    rw [he]
+    calc
+      _ = (fun T => ∑ U, entropyWeights v U * fairBitRay U T) := by
+        ext T
+        simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+      _ = v := entropyWeights_recovers v hv₀
+  rw [← hrec]
+  exact (convex_convexHull ℝ _).sum_mem
+    (fun U _ => entropyBarycenter_closedBall_weights hn v hv₀ hv₁ hclose U) hsum
+    (fun U hU => subset_convexHull ℝ _ ⟨U, (mem_erase.mp hU).1, rfl⟩)
+
+/-- Every convex combination of the nonempty fair-bit vertices is in the slice. -/
+theorem fairBitVertices_convexHull_subset_slice (n : ℕ) :
+    convexHull ℝ (fairBitVertices n) ⊆ slice n := by
+  apply convexHull_min _ (convex_slice n)
+  rintro _ ⟨U, hU, rfl⟩
+  have hd : ¬ Disjoint U univ := by
+    obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr (show U ≠ ∅ from hU)
+    exact fun h => Finset.disjoint_left.mp h hi (mem_univ i)
+  exact ⟨entropic_almostEntropic (entropic_fairBitRay U), by simp [fairBitRay, hd]⟩
+
+/-- The normalized almost-entropic slice contains a ball of radius
+`(2^n - 1)⁻²` in the affine hyperplane of normalized entropy vectors. -/
+theorem entropyBarycenter_closedBall {n : ℕ} (hn : 0 < n) (v : Vector n)
+    (hv₀ : v ∅ = 0) (hv₁ : v univ = 1)
+    (hclose : ‖v - entropyBarycenter n‖ ≤ (entropySliceDimension n : ℝ)⁻¹ ^ 2) :
+    v ∈ slice n :=
+  fairBitVertices_convexHull_subset_slice n (entropyBarycenter_closedBall_mem_convexHull hn v hv₀ hv₁ hclose)
 
 /-- The barycenter itself belongs to the normalized slice. -/
 theorem entropyBarycenter_mem_slice {n : ℕ} (hn : 0 < n) : entropyBarycenter n ∈ slice n := by
@@ -205,9 +250,10 @@ end InfoTheory.PaperProofs.StrictLinearIipUndecidability
 
 open Lean Elab Command in
 run_cmd do
-  let theoremName :=
-    ``InfoTheory.PaperProofs.StrictLinearIipUndecidability.entropyBarycenter_closedBall
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for dependency in ← collectAxioms theoremName do
-    unless allowed.contains dependency do
-      throwError "{theoremName} depends on nonstandard axiom {dependency}"
+  for theoremName in [``InfoTheory.PaperProofs.StrictLinearIipUndecidability.entropyBarycenter_closedBall,
+      ``InfoTheory.PaperProofs.StrictLinearIipUndecidability.entropyBarycenter_closedBall_mem_convexHull,
+      ``InfoTheory.PaperProofs.StrictLinearIipUndecidability.fairBitVertices_convexHull_subset_slice] do
+    for dependency in ← collectAxioms theoremName do
+      unless allowed.contains dependency do
+        throwError "{theoremName} depends on nonstandard axiom {dependency}"

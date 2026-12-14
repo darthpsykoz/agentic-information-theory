@@ -2,6 +2,7 @@ import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.EncodedDowlin
 import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.HausdorffGrid
 import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.VamosBounds
 import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.FanoBounds
+import InfoTheory.PaperProofs.StrictLinearIipUndecidabilitySupport.ManuscriptAlignment
 
 /-! # Strict linear information inequalities
 

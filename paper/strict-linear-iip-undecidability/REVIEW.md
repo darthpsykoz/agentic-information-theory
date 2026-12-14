@@ -16,7 +16,7 @@ human_contributors: []
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update` — Pass-2 mathematical, literature, and standalone-compliance referee sign-off **PASSED**; held at `major-update` strictly per §1.6 Lean Gate awaiting Lean 4 formalization of `InfoTheory.PaperProofs.StrictLinearIipUndecidability`)
+- **Status:** `In review/revision` (`major-update` — Pass-2 mathematical, literature, and standalone-compliance referee sign-off **PASSED**; held at `major-update` under §1.6 pending the remaining coverage in the table)
 - **Preprint category:** `Full-Paper Preprint` — delivers four interconnected, cohesive analytical advances: (i) the explicit purely Shannon-type matroid-face functional $P_M$ with dimension-free Hoffman stability $\|h - v_M\|_\infty \le r P_M(h)$; (ii) the exact disjoint-sum support-function identity $\mu_N(\sum_i P_i) = \min_i \mu_{n_i}(P_i)$ and unconditional computable reduction from rank-at-most-$3$ matroid almost-entropic non-membership conjunctions to $\mathsf{SIIP}_{\mathrm{Sh}} = \mathsf{UPP}$ (yielding undecidability conditioned transparently on Yashfe 2025); (iii) a uniform six-way arithmetical-hierarchy collapse equivalence via an explicit Boolean-lattice Möbius interior ball of radius $(2^n-1)^{-2}$; and (iv) an exact 208-term integer non-Shannon dual certificate proving $12 P_{V_8}(h) - H([8]) \ge 0$.
 - **4-Axis *IEEE T-IT* Referee Scores (Round 2 Fresh-Context Adversarial Audit):**
   - **Correctness & Rigor:** `Pending Lean (§1.6)` — **Mathematical, exact-arithmetic, and primary-source audit PASSED (`5/5` on prose/math; held below `5/5` formal-validation bar solely pending Lean 4 kernel replay)**.
@@ -24,7 +24,7 @@ human_contributors: []
   - **Significance & Scope:** `4/5`
   - **Clarity, Conciseness & Exposition:** `4/5`
 - **Standalone compliance:** Zero codebase/catalog leakage verified in Round 2 (abstract tightened to 231 words; supplementary-archive wording cleaned; zero forbidden internal paths or repo references).
-- **Build check:** `python3 scripts/check_papers.py --compile strict-linear-iip-undecidability --strict-bib` — `0 errors, 0 undefined refs/citations, 0 overfull hboxes` (only the expected missing-Lean-module warning while formalization is pending).
+- **Build check:** `python3 scripts/check_papers.py --compile strict-linear-iip-undecidability --strict-bib` — `0 errors, 0 undefined refs/citations, 0 overfull hboxes` in Round 2.
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
@@ -36,13 +36,19 @@ A strict *IEEE T-IT* Associate Editor could advance three objections: (1) the we
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma 1 (Dual-cone trichotomy) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Theorem 1 (Matroid-face functional $P_M$ & dimension-free Hoffman stability) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Theorem 2 (Exact disjoint-sum identity & unconditional matroid reduction) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Corollary 1 (Undecidability of $\mathsf{SIIP}$, $\mathsf{UPP}$, $\mathsf{Tight}_{\mathrm{Sh}}$, cond. on Yashfe 2025) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Lemma 2 (Explicit Möbius interior ball $r_0(n) = (2^n-1)^{-2}$) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Theorem 3 (Uniform 6-way collapse equivalence & $\mathsf{ACII}$ reduction) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) | `NONE` (pending Lean) |
-| Theorem 4 (Exact integer $V_8$ certificate & $F_7, F_7^-$ boundary certificates) | `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (pending) + `attempts/linear-information-inequality-decidability/code/verify_strict_iip_and_penalties.py` | `NUMERIC` (exact integer check passed; Lean pending) |
+| Lemma 1 (`lem:trichotomy`, dual-cone trichotomy) | `dualCone_trichotomy` matches all three alternatives and the positive integral multiplier. | `MATCH` |
+| Theorem 1 (`thm:face`, integer matroid penalty and Hoffman stability) | `pairing_integerMatroidPenalty`, `pairing_matroidPenalty`, `matroidPenalty_shannon`, `matroidPenalty_coeffL1_lower`, `pairing_matroidPenalty_rank`, `matroid_stability`, `matroidPenalty_zero_face`, `matroid_distance_bounds`, `matroidRank_not_almostEntropic_iff_support_pos`, `matroidRank_not_almostEntropic_iff_interior`, `matroidRank_not_almostEntropic_iff_penalty`, and `matroid_penalty_valid_not_shannon`. The results hold for every valid flat-basis selector, including the lexicographically first bases in the paper. | `MATCH` |
+| Theorem 2(a) (`thm:disjoint`, disjoint-sum identity) | `support_disjointCoeffs`, `interior_disjointCoeffs`, `disjointCoeffs_shannon`, and `pairing_disjointCoeffs` for a finite disjoint partition. | `MATCH` |
+| Theorem 2(b) (`thm:disjoint`, unconditional rank-at-most-three matroid reduction) | `zero_rank_almostEntropic` verifies the zero-rank branch. `compileTerms`, `prim_compileTerms`, `familyPenalty_spec`, `encodedDowlingTarget`, `joinCodes_shannon`, `joinCodes_strict`, and `SIIPSh_eq_UPP` verify the finite compiler and its decision equivalences when supplied with the simplified tables and their rank and penalty witnesses. The extraction of those tables from arbitrary input matroids and the low-rank and disconnected representability branches remain open. | `WEAKER` |
+| Corollary 1 (`cor:undecidable`, conditional undecidability and unbounded penalties) | `encoded_dowling_manyOne`, `encoded_dowling_undecidability`, `encoded_dowling_not_decidable`, `encoded_dowling_no_computable_bound`, and `encoded_dowling_no_computable_arity_bound` prove the consequences for `DowlingFamilies` with its explicit source equivalence, computable simplification, and typed encoding witnesses. The passage from the unrefereed Yashfe source to this typed family remains open in Lean. Part (3) also explicitly assumes the published weak-validity co-r.e. result. | `WEAKER` (encoded conditional result) |
+| Lemma 2 (`lem:mobius`, explicit Möbius interior ball) | `entropic_fairBitRay`, `entropyBarycenter_mem_slice`, `entropyBarycenter_closedBall_mem_convexHull`, and `fairBitVertices_convexHull_subset_slice`. The radius is $(2^n-1)^{-2}$, with the empty coordinate fixed to zero in Lean. | `MATCH` |
+| Theorem 3(a) (`thm:collapse`, ACII penalty reductions) | `ACII_iff_manuscript_penalties` and `ConditionalCode.evaluate_combine` give the two equivalences on the Shannon-antecedent domain, with $m\ge1$, $\lambda\ge0$, and added coefficient $e_{[n]}$. | `MATCH` |
+| Theorem 3(b), conditions (1)–(4) and (6), hierarchy bound, and two oracle jumps | `strict_hierarchy_six_way_of_ICALP2020`, `strict_sigmaTwo_of_ICALP2020`, `strict_exists_weak_query`, and `weak_forall_strict_query`. Those five conditions and the $\Sigma_2^0$ bound take `AboKhamisWeakValidity`, the single-atom consequence of the published ICALP 2020 Theorem 7. The two oracle jumps are unconditional. | `MATCH` (equivalences and $\Sigma_2^0$ bound conditional on `CITED` Abo Khamis–Kolaitis–Ngo–Suciu, 2020, Thm. 7) |
+| Theorem 3(b)–(c), full hierarchy assertions and auxiliary covering cutoffs | `six_way_collapse_of_weak_computable` verifies that weak validity decidability implies the five matched properties and existence of ambient rational Hausdorff approximations. `acii_piTwo_of_effective_valid_antecedents` and `weak_undecidable_of_conditional_not_piTwo` give the complexity comparison for any computable family with valid antecedents. The global decidable Shannon-domain filter needed for the unpromised `ACII` predicate remains open in Lean. The checked Hausdorff approximation allows ambient rational output points. The printed condition (5) additionally requires every output point to belong to the normalized almost-entropic slice and states finite-law and finite-group cutoff equivalences. | `WEAKER` |
+| Theorem 4(a) (`thm:vamos`, exact Vamós certificate) | `vamosCertificate_size_and_weight`, `vamosCertificate_rows_elemental`, `vamos_certificate_identity`, `vamos_coeffL1`, `vamos_inequality_rank`, `vamos_penalty_twelve`, `vamos_penalty_twelve_not_shannon`, `vamos_support_lower`, `vamos_ceiling_penalty_bound`, and `vamos_distance_lower`. The 207 elemental terms, Shannon multiplier sum $12{,}664$, exact integer functional, value $-4$, norm $465$, and distance $1/5580$ are kernel-verified. | `MATCH` |
+| Theorem 4(b) (`thm:vamos`, Fano and non-Fano boundary witnesses) | `fano_entropic`, `nonFano_entropic`, `fano_certificate_counts`, `fano_normalized_mem_slice`, `fano_support_zero`, and `fano_coefficients_frontier` verify the finite-field witnesses and zero margins for both cases. | `MATCH` |
+
+All declarations are under `InfoTheory.PaperProofs.StrictLinearIipUndecidability`. The entry and the touched `Matroid`, `EntropyInterior`, and `ManuscriptAlignment` support modules passed the locked targeted build and kernel replay. The entry checks all imported public theorems in the package namespace for standard axioms. The exact integer script `attempts/linear-information-inequality-decidability/code/verify_strict_iip_and_penalties.py` remains a separate reproducibility check. The published source for `AboKhamisWeakValidity` was checked in the proceedings PDF. Yashfe's arXiv v1 §7.2 confirms the source family consists of rank-three geometries, with a rank-four lift internal to the proof. The preprint remains an explicit mathematical dependency and does not enter the package as a discharged citation. [Abo Khamis et al., ICALP 2020, Theorem 7](https://drops.dagstuhl.de/storage/00lipics/lipics-vol168-icalp2020/LIPIcs.ICALP.2020.106/LIPIcs.ICALP.2020.106.pdf) [Yashfe, arXiv:2509.06302v1, §7.2](https://arxiv.org/html/2509.06302#S7.SS2)
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
@@ -82,11 +88,11 @@ A strict *IEEE T-IT* Associate Editor could advance three objections: (1) the we
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for promotion (sole remaining gate):** Lean 4 formalization (`InfoTheory.PaperProofs.StrictLinearIipUndecidability`) has not yet been completed; per §1.6 Lean Gate, the manuscript remains in `major-update` status until all numbered results are kernel-verified and matched 1-to-1.
+- **Blocking for promotion (sole remaining gate):** The raw rank-at-most-three reduction and the remaining uniform hierarchy statements are listed as `WEAKER`. Corollary 1 has a checked encoded consequence with the additional source and encoding premises listed above.
 - **Conditional dependence of Corollary 1:** Undecidability in Corollary 1 relies on Yashfe (2025, `arXiv:2509.06302`, unrefereed preprint); this is stated explicitly as a conditional assumption throughout.
 
 ## Concrete Next Steps
 
-1. Complete and kernel-replay the Lean 4 module `InfoTheory.PaperProofs.StrictLinearIipUndecidability` (`lake build`, `lake env leanchecker`, standard-axiom guard).
-2. Align every numbered result in `main.tex` 1-to-1 with Lean declarations and update the Paper-to-Lean Verification Map above to `MATCH` / `NUMERIC`.
+1. Formalize the remaining raw-matroid reduction and the inner rational Hausdorff approximations, uniform cutoffs, and global `ACII` domain filter described above.
+2. Resolve the stated source and encoding dependencies in Corollary 1 before any promotion.
 3. Re-run coordinator verification (`check_papers.py --compile`, `stamp_paper_dates.py --check`, `verify_proof.py`) before promoting to `t-it-ready` (`paper_type: full-paper`).

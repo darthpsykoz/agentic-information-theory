@@ -199,6 +199,78 @@ private theorem exists_pair_bases {M : Matroid (Fin n)} (hc : CircuitConnected M
     aesop
   exact ⟨B, by simp [matroidBases, hB], hyB, hxB, by simpa [matroidBases, he] using hs⟩
 
+/-- The top coordinate of the connected matroid penalty is the number of
+bases, which is at least two. This gives the exact norm lower bound in Theorem 1(a). -/
+theorem matroidPenalty_coeffL1_lower {M : Matroid (Fin n)} (hG : M.E = Set.univ)
+    (hn : 2 ≤ n) (hc : CircuitConnected M)
+    {select : Finset (Fin n) → Finset (Fin n)} (hsel : IsFlatBasisSelector M select) :
+    matroidPenalty M select univ = (matroidBases M).card ∧
+      2 ≤ (matroidBases M).card ∧ (matroidBases M).card ≤ coeffL1 (matroidPenalty M select) := by
+  classical
+  let x : Fin n := ⟨0, by omega⟩
+  let y : Fin n := ⟨1, by omega⟩
+  have hxy : x ≠ y := by
+    intro h
+    have he := congrArg Fin.val h
+    norm_num [x, y] at he
+  obtain ⟨B, hB, hyB, hxB, hB'⟩ := exists_pair_bases hc hxy
+  have hneq : insert x (B.erase y) ≠ B := fun h => hxB (h ▸ mem_insert_self _ _)
+  have hcount : 2 ≤ (matroidBases M).card := by
+    have hsub : ({insert x (B.erase y), B} : Finset (Finset (Fin n))) ⊆ matroidBases M := by
+      intro C hC
+      rcases mem_insert.1 hC with rfl | hC
+      · exact hB'
+      · exact (mem_singleton.1 hC) ▸ hB
+    simpa [hneq] using card_le_card hsub
+  have hproper (C : Finset (Fin n)) (hC : C ∈ matroidBases M) : C ≠ univ := by
+    have hBaseB : M.IsBase (B : Set (Fin n)) := (mem_filter.mp hB).2
+    have hBaseC : M.IsBase (C : Set (Fin n)) := (mem_filter.mp hC).2
+    have he : (B.card : ℝ) = C.card :=
+      (basis_rank_eq_card M (base_isBasis_univ M hG hBaseB)).symm.trans
+        (basis_rank_eq_card M (base_isBasis_univ M hG hBaseC))
+    have hCard : B.card < n := by
+      have hp : B ⊂ univ := Finset.ssubset_iff_subset_ne.mpr
+        ⟨subset_univ _, fun h => hxB (h ▸ mem_univ x)⟩
+      simpa using card_lt_card hp
+    intro h
+    rw [h, card_univ, Fintype.card_fin] at he
+    exact (Nat.ne_of_lt hCard) (by exact_mod_cast he)
+  have hsingleton (i : Fin n) : ({i} : Finset (Fin n)) ≠ univ := by
+    intro h
+    have hcard := congrArg Finset.card h
+    simp at hcard
+    omega
+  have hflat (F : Finset (Fin n)) (hF : F ∈ matroidFlats M) : F ≠ univ := by
+    intro he
+    have hf := (mem_filter.mp hF).2.2.2.1
+    rw [he] at hf
+    exact (lt_irrefl _) hf
+  have hselect (F : Finset (Fin n)) (hF : F ∈ matroidFlats M) : select F ≠ univ := by
+    intro he
+    have hsub := (hsel F hF).subset
+    rw [he] at hsub
+    exact hflat F hF (eq_univ_of_forall fun i => hsub (by simp))
+  have htop : matroidPenalty M select univ = (matroidBases M).card := by
+    unfold matroidPenalty integerMatroidPenalty
+    simp only [ite_true, Int.cast_add]
+    have hb : (∑ B ∈ matroidBases M, ((1 - (if B = univ then 1 else 0)) +
+        ((∑ i ∈ B, if ({i} : Finset (Fin n)) = univ then 1 else 0) -
+          (if B = univ then 1 else 0))) : ℤ) = (matroidBases M).card := by
+      calc
+        _ = ∑ _B ∈ matroidBases M, (1 : ℤ) := sum_congr rfl fun C hC => by
+          simp [hproper C hC, hsingleton]
+        _ = _ := by simp
+    have hf : (∑ F ∈ matroidFlats M, ((if F = univ then 1 else 0) -
+        (if select F = univ then 1 else 0)) : ℤ) = 0 :=
+      sum_eq_zero fun F hF => by simp [hflat F hF, hselect F hF]
+    rw [hb, hf]
+    norm_num
+  refine ⟨htop, hcount, ?_⟩
+  have hmass : |matroidPenalty M select univ| ≤ coeffL1 (matroidPenalty M select) :=
+    Finset.single_le_sum (fun S _ => abs_nonneg (matroidPenalty M select S)) (mem_univ _)
+  rw [htop, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ (matroidBases M).card)] at hmass
+  exact hmass
+
 private theorem rank_singleton_eq_one {M : Matroid (Fin n)} (hn : 2 ≤ n)
     (hc : CircuitConnected M) (x : Fin n) : matroidRank M {x} = 1 := by
   classical
