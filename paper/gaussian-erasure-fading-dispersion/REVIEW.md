@@ -40,6 +40,8 @@ tags: [channel-capacity, finite-blocklength, channel-dispersion, fading-channel,
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
+Current entry module: `InfoTheory.PaperProofs.GaussianErasureFadingDispersion`. Its axiom guard covers the Gaussian erasure/coherent decoder equivalence, the finite-code likelihood converse including its message bound, the pointwise likelihood caps, and the separated-frequency inequality. All use standard Lean axioms and no CITED hypotheses.
+
 Backing modules independently inspected and unfolded in Round 2 (read-only):
 - `LS` = `InfoTheory.PaperProofs.GaussianErasureLindebergSwap` (`lean/InfoTheory/PaperProofs/GaussianErasureLindebergSwap.lean`; `run_cmd` standard-axiom guard present on lines 309–315 covering all 5 declarations).
 - `Supp` = `InfoTheory.Solutions.GaussianErasureChannelDispersionSupport`:
@@ -55,16 +57,18 @@ Backing modules independently inspected and unfolded in Round 2 (read-only):
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Proposition 1 (Single-use moments & general-$H$ variance gap) | Partial: $H \sim \mathrm{Bern}(1/2)$ special case in `Supp/GaussianMoments.lean` (`centeredGaussian_secondMoment`, `centeredGaussian_fourthMoment`, `gecVariancePolynomial_eq`, `gecVariancePolynomial_at_shell`, `gaussian_averaged_variance_polynomial`, `gaussian_averaged_variance_polynomial_strict`, `run_cmd` guard present); general-$H$ statement unformalized | `NONE` (partial Lean support for $p=1/2$ GEC only) |
-| Lemma 1 (Finite-code likelihood-tail meta-converse) | Eq. (11) matches `Supp/LikelihoodConverse.lean` (`likelihood_tail_sum_le`, which in fact holds without requiring $P_m$ to be a probability measure); scalar $M \le e^\gamma/\delta$ corollary is immediate algebra, unformalized; lacks `run_cmd` guard | `WEAKER` / partial `MATCH` (eq. (11) exact; scalar corollary unformalized; no `run_cmd` guard) |
-| Lemma 2(1) (State-scaled Cauchy factor cap) | Eq. (12) matches `Supp/CauchyCap.lean` (`gaussian_state_scaled_cauchy_factor_le`); eq. (13) log-ratio corollary is immediate algebra, unformalized; lacks `run_cmd` guard | `WEAKER` / partial `MATCH` (eq. (12) exact; eq. (13) unformalized; no `run_cmd` guard) |
-| Lemma 2(2) (Wide-Gaussian completed square & cap) | Inline Lean snippet `coherentFadingWideGaussianSquare` in `2026-12-08-codex-scheduled.md` only (not in `lean/`); eq. (15) unformalized | `NONE` |
+| Lemma 1 (Finite-code likelihood-tail meta-converse) | `finiteCodeLikelihoodConverse` proves Eq. (11) and the scalar $M \le e^\gamma/\delta$ consequence for probability rows. It writes the log-likelihood event as the equivalent density sublevel set at $e^\gamma$. | `MATCH` |
+| Lemma 2(1) (State-scaled Cauchy factor cap) | `scaledCauchyFactor` and `cauchyMixtureLogLikelihood` prove Eqs. (12)–(13) using the conditional Gaussian and Cauchy densities with the common state marginal, at any nonnegative reference density value. | `MATCH` |
+| Lemma 2(2) (Wide-Gaussian completed square & cap) | `wideGaussianSquare` and `wideMixtureLogLikelihood` prove Eqs. (14)–(15) for the conditional Gaussian density ratio, including at gain zero. | `MATCH` |
 | Theorem 1 (Unconstrained second-order normal approximation, $\mathbb{E}[\ln^2(1+PH^2)]<\infty$) | Analytic proof only | `NONE` |
 | Theorem 2 (Universal exact third-order rate $\tfrac{1}{2}\ln n + O(1)$, $\mathbb{E}[\ln^3(1+PH^2)]<\infty$) | Analytic proof only | `NONE` |
 | Corollary 1 (Maximal-error third-order sandwich) | Analytic proof only | `NONE` |
-| Theorem 3 (General-$p$ GEC equivalence, dispersion/gap, third-cumulant dichotomy) | Partial: `Supp/GaussianMoments.lean` ($p=1/2$ variance gap, `run_cmd` guarded); standalone `attempts/.../code/GecGeneralPAlgebra.lean` (`gecTwoPointCubic`, `gecTwoPointSquare`, `gecAveragedVariance`, `gecCubicLeadingVanishes`, `run_cmd` guarded); SymPy check `general_p_moment_identities.py`; operational equivalence & asymptotics unformalized | `NONE` (algebraic identities checked; operational theorem unformalized) |
+| Theorem 3 (General-$p$ GEC equivalence, dispersion/gap, third-cumulant dichotomy) | Part (1) checked below. Part (2) still needs the operational asymptotic and general-$p$ moment identification. Part (3) has standalone exact algebra in `attempts/.../code/GecGeneralPAlgebra.lean`; the Gaussian third-central-moment identity and polynomial degree still need formal proofs. | `WEAKER` (part 1 exact) |
+| Theorem 3(1) (Operational equivalence, including the exact shell) | `optimalAverageSize_erasure_eq_coherent` and `achievable_erasure_iff_coherent` for both power constraints. The proof uses the i.i.d. activity weights, actual Gaussian product noise, almost-sure gain reconstruction, and derandomization of a single common completion vector over the codebook. | `MATCH` |
 | Theorem 4 (Non-i.i.d. Lindeberg replacement and smooth-minorant tail transfer) | `LS.taylor2_remainder_le`, `LS.expand_expectation`, `LS.lindeberg_swap`, `LS.lindeberg_telescope`, `LS.tail_transfer` (note: `lindeberg_telescope` takes `ℕ`-indexed `X G` rather than finite $2n$-tuples, mathematically equivalent by zero-padding; `run_cmd` standard-axiom guard verified) | `MATCH` |
 | Proposition 2 (Explicit quintic $C^2$ smooth minorant) | Analytic proof only (not yet in Lean) | `NONE` |
-| Lemma 3 (Two-frequency separation & posterior joint density) | Part (1) appears only as inline Lean snippet `coherentFadingFrequencyBound` in `2026-12-08-codex-scheduled.md` (not a `.lean` file in `lean/`); Part (2) analytic only | `NONE` |
+| Lemma 3 (Two-frequency separation & posterior joint density) | Part (1) checked below. Part (2) still needs the characteristic-function and Fourier inversion proof for the Gaussian posterior joint density. | `WEAKER` |
+| Lemma 3(1) (Separated-frequency inequality) | `separatedFrequencyBound` with the exact coefficient and hypotheses in the displayed separated-frequency bound. | `MATCH` |
 | Lemma 4 (Clamping error) | Analytic proof only | `NONE` |
 | Lemma 5 (Shell fourth/sixth moments & averaged Berry–Esseen) | Analytic proof only | `NONE` |
 | Lemma 6 (Uniform triangular-array Lindeberg condition) | Analytic proof only | `NONE` |
