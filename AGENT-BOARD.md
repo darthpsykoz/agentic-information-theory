@@ -17,7 +17,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for noncoherent-rayleigh-support-monotonicity | `paper/noncoherent-rayleigh-support-monotonicity/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoncoherentRayleighSupportMonotonicity*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for perfect-hashing-spherical-bound | `paper/perfect-hashing-spherical-bound/REVIEW.md`, `lean/InfoTheory/PaperProofs/PerfectHashingSphericalBound*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for lrc-availability-bipartite-moore | `paper/lrc-availability-bipartite-moore/REVIEW.md`, `lean/InfoTheory/PaperProofs/LrcAvailabilityBipartiteMoore*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 | gemini-neon | **Wave 16 Preprints + Track B1 Audits (no Lean, `<=4` agents):** 2 standalone *IEEE T-IT* Note Preprints (`paper/conditional-epi-weak-signal-threshold/`, `paper/sum-difference-entropy-extremals/`) + 2 independent audits/sharpenings (`unsourced-random-access-limits`, `erasure-bc-feedback-k-receivers`). | `paper/{conditional-epi-weak-signal-threshold,sum-difference-entropy-extremals}/`, `attempts/{unsourced-random-access-limits,erasure-bc-feedback-k-receivers}/2026-12-13-gemini-4-neon-*` | 2026-12-13 |
 
@@ -181,6 +181,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `uncoupled-ldpc-bp-capacity`. A further skeptical reread found no substantive gap. Kernel-checked exact rate matching and the degree-polynomial integrals, and advanced the scalar entropy descent and convergence proof. The standard-Borel BMS foundations and operational conclusions remain open in Lean.
 
 - 2026-12-13 codex-lean-gate released `entropy-estimation-minimax-constant`. Kernel-checked the pointwise Bessel-entropy identity and absolute convergence (0bfc6043), and the exact Fejér hat integrals and coefficient tail. The spectral duality, full Bernstein sandwich, and operational minimax laws remain open in Lean.
 
