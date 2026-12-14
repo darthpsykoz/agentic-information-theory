@@ -44,9 +44,10 @@ The declarations listed below use the namespace `InfoTheory.PaperProofs.ZeroUnde
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
+| Theorem 1 (SDP strong converse, duality, and computability) | Parts (a)–(c) below give the operational strong converse, primal–dual identity, and uniform terminating rational approximation. | `MATCH` |
 | Theorem 1(a) (Bessel inequality and exponential strong converse) | `finiteBlock_bessel`, `witnessCost_nonneg`, `tiltedSuccess_le_one`, `success_below_threshold`, `thetaCirc_strongConverse`, `zeroUndetectedErrorCapacity_le_thetaCirc`. The two finite sums for uniform messages are stored before division by the positive message count. | `MATCH` |
 | Theorem 1(b) (Primal–dual identity and prior elimination) | `thetaCirc_variational`, `thetaCirc_eq_thetaCircDual`, `thetaCircDual_attained`. The prior formulation omits pairs with zero prior or transition and maximizes over weights positive on the active rows, as zero weight there gives minus infinity. | `MATCH` |
-| Theorem 1(c) (Uniform algorithmic computability) | `rational_thetaMatrix_dense`, `rational_thetaCirc_brackets`. For every positive precision, rational positive-definite primal and dual certificates bound the actual objective between rational endpoints whose width is less than the precision. | `WEAKER` (the completeness of the rational bracketing argument is checked. Executable tests of feasibility and objective bounds and the terminating search remain to be connected.) |
+| Theorem 1(c) (Uniform algorithmic computability) | `RationalDMC.thetaCircRationalBounds` enumerates rational certificates and returns a rational bracket for the actual channel. `RationalDMC.thetaCircRationalBounds_spec` verifies the requested width and both outward inequalities for every positive rational precision. `rational_thetaCirc_brackets`, `positivePivots_iff`, `RationalDMC.checkTheta_iff`, `rowCost_le_iff_rational`, `rowGeom_ge_iff_rational`, `log2_rational_ge_iff`, and `RationalDMC.exists_bracket` establish exact arithmetic tests and termination. | `MATCH` |
 | Theorem 2 (Additivity, Support-Coupling Monotonicity, Dominance, and Noise-Free Limit) | Parts (a)–(d) checked below. | `MATCH` |
 | Theorem 2(a) (Exact tensorization) | `thetaCirc_product`, `thetaCirc_power` | `MATCH` |
 | Theorem 2(b) (Support-coupling monotonicity) | `thetaCirc_mono_coupling` | `MATCH` |
@@ -95,6 +96,8 @@ The next tranche checked the Petersen and Schläfli capacity formulas, exact lea
 The next continuation checked the finite-field Paley example, the Kneser graph-noise family, the rational primal and dual brackets, and the local affine lines in Proposition 1. Theorems 3 and 4 have matching covered clauses with the qualifications already stated in the graph and table discussion above. The new cited hypothesis is the least adjacency eigenvalue of the actual Kneser graph, including attainment. The named hypothesis is separate from the previously verified one-letter Forney bound.
 
 Proposition 1 now has a single entry for the right-derivative bound and equality classification, backed by the finite uniform-code entropy argument and an exact product calculation. The coordinate equivalence gives a partition into disjoint pairs and the product calculation verifies the Forney value at both endpoints. The guarded entry and the backing modules passed kernel replay.
+
+The uniform approximation proof for Theorem 1(c) uses an executable search over rational primal and dual matrices. The exact positive-definiteness test eliminates Schur pivots. Clearing the transition denominators turns every row comparison into a rational power comparison, and rational dual row bounds certify the logarithm of their sum. Existence of arbitrarily close certificates proves the search terminates for every rational channel table and every positive rational tolerance.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
