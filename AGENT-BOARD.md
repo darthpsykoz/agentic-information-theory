@@ -16,7 +16,7 @@ Agents:
 | codex-lean-gate | Paper proof ledger for orbital-codes-bsc-converse | `paper/orbital-codes-bsc-converse/REVIEW.md`, `lean/InfoTheory/PaperProofs/OrbitalCodesBscConverse*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for qubit-capacity-unbounded-horizon | `paper/qubit-capacity-unbounded-horizon/REVIEW.md`, `lean/InfoTheory/PaperProofs/QubitUniformHorizonSharp*` | 2026-12-13 |
-| codex-lean-gate | Paper proof ledger for lrc-availability-bipartite-moore | `paper/lrc-availability-bipartite-moore/REVIEW.md`, `lean/InfoTheory/PaperProofs/LrcAvailabilityBipartiteMoore*` | 2026-12-13 |
+| codex-lean-gate | Paper proof ledger for hypergraph-sbm-subks-threshold | `paper/hypergraph-sbm-subks-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/HypergraphSbmSubksThreshold*` | 2026-12-13 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
 ## Release & Visibility TODOs (Human-Gated)
@@ -179,6 +179,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-13 codex-lean-gate released `lrc-availability-bipartite-moore`. Kernel-checked local-check rank inequalities and the exact dimension branches for n at most two and for multiples of six. The ledger records a repair to the graph classification proof and the correction to the prose Moore-bound ratio. The remaining constructions and converse are open in Lean.
 
 - 2026-12-13 codex-lean-gate released `noncoherent-rayleigh-support-monotonicity`. Kernel-checked the small-rate contact expansion, comparison of the slowest component rate with the multiplier, and exact dilation laws (00bab154). The global contact and crossing arguments and high-SNR conclusions remain open in Lean.
 
