@@ -29,7 +29,7 @@ tags: [planted-clique, low-degree-polynomials, treewidth, walsh-fourier, hypothe
 
 A strict *IEEE T-IT* Associate Editor could press three substantial objections against this manuscript:
 
-1. **Lean 4 formalization pending (strictly blocking under §1.6).** All 14 numbered results (Theorems~1--2, Propositions~1--2, Lemmas~1--10) currently carry status `NONE` in the Paper-to-Lean map below. Under §1.6, the preprint cannot be validated as `t-it-ready` until kernel-verified Lean~4 proofs pass `lake build`, `leanchecker`, and standard-axiom checks.
+1. **Lean 4 formalization pending (strictly blocking under §1.6).** All 14 numbered results (Theorems~1--2, Propositions~1--2, Lemmas~1--10) carried status `NONE` at the Round 2 audit. The current status is shown in the verification map below. Under §1.6, the preprint cannot be validated as `t-it-ready` until kernel-verified Lean~4 proofs pass `lake build`, `leanchecker`, and standard-axiom checks.
 2. **Moment separation vs.\ unconditional computational hardness.** Both Theorem~\ref{thm:degree} and Theorem~\ref{thm:treewidth} analyze the two-sided moment-separation ratio $R(\cF)$ rather than arbitrary polynomial-time tests or even arbitrary thresholded low-degree functions (which can be distorted by rare extreme outliers). Moreover, the positive sides of both theorems require quasi-polynomial evaluation time $n^{\Theta(\log n)}$ ($D_* \sim c a^2 = \Theta((\log n)^2)$ and $w \sim b = \Theta(\log n)$), leaving the Planted Clique Hypothesis itself completely open.
 3. **Remaining $5\log_2 b$ gap in the treewidth threshold and fixed-size vs.\ binomial model.** Unlike Theorem~\ref{thm:degree}, which pins down $D_*$ to $O(1)$, Theorem~\ref{thm:treewidth} leaves a $5\log_2 b$ gap between the lower bound $b - \log_2 b - \omega(1)$ and upper bound $b + 4\log_2 b + \omega(1)$. Furthermore, the analysis fixes $q = 1/2$ and fixed-size planting $|K| = k$ rather than general $G(n, q)$ or i.i.d.\ Bernoulli planting.
 
@@ -37,24 +37,34 @@ A strict *IEEE T-IT* Associate Editor could press three substantial objections a
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-All Lean~4 formalization is deferred to the subsequent mechanization phase. Every numbered result in `main.tex` (14 in total: Lemmas~1--10, Propositions~1--2, Theorems~1--2) is marked `NONE` pending kernel-verified Lean~4 proofs.
+Three of the 14 numbered claims fully match Lean. The verified results use `InfoTheory.PaperProofs.PlantedCliqueLowDegreeTreewidth` and its guarded declarations. The table includes partial results for the degree crossover, the planted block means, and the hub bound.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma~\ref{lem:chebyshev} (Chebyshev midpoint test, total error $\le 8/r(f)$) | Pending (Lean phase deferred) | `NONE` |
-| Lemma~\ref{lem:block-W} (Planted character mean $\binom{k}{v}/\binom{n}{v}$ and non-asymptotic block mass bounds) | Pending (Lean phase deferred) | `NONE` |
+| Lemma~\ref{lem:chebyshev} (Chebyshev midpoint test and subspace consequence) | `chebyshev_midpoint` verifies the total error bound with the printed midpoint and threshold convention. `midpoint_tests_of_ratio_tendsto` verifies existence of a sequence of vanishing-error tests using the actual supremum of the moment ratio over nonconstant statistics in each subspace | `MATCH` |
+| Lemma~\ref{lem:block-W} (Planted character means and block chi-square mass) | `planted_walsh_mean` uses the actual law of uniform fixed-size planting over uniform signed edges. `block_chi_square_mass` proves the exact mass from the stated common slice size. The two-sided estimates and uniform asymptotic remain open | `WEAKER` |
 | Proposition~\ref{prop:variance} (Exact conditional planted-variance decomposition $\Var_{\PP}(F_{\cB}) = \sum_{r=1}^v V_r$ and dual ratio bounds) | Pending (Lean phase deferred) | `NONE` |
 | Lemma~\ref{lem:combine} (Inverse-variance block combination via Minkowski's inequality) | Pending (Lean phase deferred) | `NONE` |
-| Lemma~\ref{lem:entropy} (Unique maximizer $p_* \in (1/5, 1/4)$, identities~\eqref{eq:pstar-identities}, and exact integer-certified entropy inequalities~\eqref{eq:entropy-ineqs}) | Pending (Lean phase deferred); 60-digit constants and all 4 exact integer certificates verified in `paper/planted-clique-low-degree-treewidth/code/verify_constants.py` | `NONE` |
-| Theorem~\ref{thm:degree} (Sharp low-degree crossover $D_* = c(a + \ln a + \kappa_0)^2 + \kappa_1\ln a + O(1)$, step ratio $\rho$, $R_D = (1+o(1))S_D$, bounded $O(1)$ window) | Pending (Lean phase deferred); finite-$a$ crossings ($a \in \{20, 40, 80, 160, 320, 640\}$) and step ratios verified in `code/verify_constants.py` | `NONE` |
+| Lemma~\ref{lem:entropy} (Critical density and exact entropy inequalities) | `criticalDensity`, `equation_strictConcave`, `equation_endpoint_signs`, `criticalEquation_eq_deriv`, `criticalDensity_identities`, `criticalConstants_positive`, and `criticalEntropyInequalities` verify the unique root and maximum over the printed domains, the entropy inequalities, and the defining identities and positivity of all four constants | `MATCH` |
+| Theorem~\ref{thm:degree} (Sharp low-degree crossover and bounded transition window) | `transition_from_fixed_offsets` proves both equivalences in part (3) from explicit local hypotheses giving geometric lower and upper bounds at each fixed offset and monotonicity. The actual profile localization, step ratio, and planted-variance estimates must establish those hypotheses | `WEAKER` |
 | Lemma~\ref{lem:tw-count} (Labeled bounded-treewidth graph count $N(v, w) \le v![4(w+1)2^w]^v$) | Pending (Lean phase deferred) | `NONE` |
 | Lemma~\ref{lem:hub-block} (Minimal $w$-hub block on $v = w(w+1)/2$ vertices: treewidth $\le w$, hub identifiability, $m(v) - m(t) \ge r(w-1)$, $q_r$ bound) | Pending (Lean phase deferred); increment bounds verified in `code/verify_constants.py` | `NONE` |
 | Theorem~\ref{thm:treewidth} (Sharp treewidth moment-separation threshold: $R = o(1)$ for $w \le b - \log_2 b - \omega(1)$ and $R \to \infty$ for $w \ge b + 4\log_2 b + \omega(1)$) | Pending (Lean phase deferred) | `NONE` |
-| Proposition~\ref{prop:hub-optimality} (Intrinsic $v = \Theta(w^2)$ barrier $\Lambda_{\mathrm{hub}}(v, w) \ge (\frac{e\ln 2}{4} w(w+1))^2 2^{b-w}$ in hub-graph constructions) | Pending (Lean phase deferred); verified numerically in `code/verify_constants.py` | `NONE` |
+| Proposition~\ref{prop:hub-optimality} (Hub-graph structural barrier) | `hub_count_ge_width`, `hubParameter_lower`, `hubContinuous_minimum` prove the printed exact formula and lower bound for integer sizes and the unique positive-real minimizer. The asymptotic consequences for small variance and linear vertex scaling remain open | `WEAKER` |
 | Lemma~\ref{lem:isolation} (Isolation probability lower bound $B_{v,j} \ge (1 - v(1-p)^{v-1})\binom{M_v}{j}$) | Pending (Lean phase deferred) | `NONE` |
-| Lemma~\ref{lem:envelope} (Universal $\min(x, 1/2)$ entropy envelope for $M_v h(p)$) | Pending (Lean phase deferred) | `NONE` |
+| Lemma~\ref{lem:envelope} (Universal min entropy envelope) | `universalEntropyEnvelope` uses the actual $\binom{v}{2}$, the manuscript density cutoff, and the same entropy score and constant | `MATCH` |
 | Lemma~\ref{lem:stirling} (Robbins--Stirling two-sided binomial and factorial bounds) | Pending (Lean phase deferred) | `NONE` |
 | Lemma~\ref{lem:cum-count} (Uniform cumulative binomial count $(1+o(1))\binom{M_v}{D}\frac{1-x}{1-2x}$) | Pending (Lean phase deferred) | `NONE` |
+
+Exact parts of numbered claims and the degree-crossover proof are mapped below.
+
+| Checked part | Lean declaration(s) | Verdict |
+|---|---|---|
+| Lemma~\ref{lem:block-W}, exact planted means and mass | `planted_walsh_mean` and `block_chi_square_mass`. `conditional_walsh_mean` gives the fixed-clique indicator law | `MATCH` |
+| Proposition~\ref{prop:hub-optimality}, exact parameter bound and minimizer | `hubParameter_lower`, `hubContinuous_minimum` | `MATCH` |
+| Proposition~\ref{prop:variance}, null and fixed-clique Walsh calculation used in the proof | `null_walsh_orthogonal`, `conditional_walsh_mean` | `MATCH` (underlying Walsh identities) |
+
+The entry and its six support modules passed targeted build and kernel replay. The existing `code/verify_constants.py` checks the printed decimal brackets, finite degree crossings and step ratios, and hub bounds. Those computations are supplemental to the numbered analytic statements. No checked assertion uses external cited premises. Eight numbered rows remain `NONE`. These cover the planted-variance decomposition, block combination, labeled treewidth counts, the hub block, the treewidth threshold, and the isolation, Stirling, and cumulative-count estimates. The proof of the transition-window implication supplies a reusable conditional step. The actual fixed-offset bounds depend on the remaining low-degree estimates.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
