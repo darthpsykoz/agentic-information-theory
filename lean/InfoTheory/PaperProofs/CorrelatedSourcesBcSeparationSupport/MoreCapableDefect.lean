@@ -107,7 +107,8 @@ private theorem moreCapableDefect_le {X Y₁ Y₂ : Type*} [Fintype X] [Fintype 
       fanoModulus (Fintype.card Y₂) (channelTVDistance W₂ V₂) :=
   csInf_le ⟨0, fun _ hd => moreCapableCosts_nonneg hd⟩ ⟨V₁, V₂, h, rfl⟩
 
-private theorem moreCapableDefect_eq_zero {X Y₁ Y₂ : Type*}
+/-- A more-capable pair has zero directional total-variation defect. -/
+theorem moreCapableDefect_eq_zero {X Y₁ Y₂ : Type*}
     [Fintype X] [Fintype Y₁] [Fintype Y₂] [Nonempty X]
     {W₁ : DMC X Y₁} {W₂ : DMC X Y₂} (h : MoreCapable W₁ W₂) :
     moreCapableDefect W₁ W₂ = 0 := by

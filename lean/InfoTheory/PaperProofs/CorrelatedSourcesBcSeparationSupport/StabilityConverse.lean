@@ -408,6 +408,19 @@ private theorem exists_moreCapable_approximation [Nonempty X] (W₁ : DMC X Y₁
   rw [hzero]
   exact mutualInfo_nonneg (W₁.joint Q)
 
+/-- The set of operational broadcast ratios is bounded for a source with
+positive joint entropy. -/
+theorem bcTransmissibleRates_bddAbove [Nonempty X] [Nonempty U] [Nonempty V]
+    (P : ProbDist (U × V)) (W : BroadcastChannel X Y₁ Y₂) (hH : 0 < shannonEntropy P) :
+    BddAbove {ρ : ℝ | IsBcTransmissibleAtRatio P W ρ} := by
+  obtain ⟨V₂,hm⟩ := exists_moreCapable_approximation (marginalFst W) (marginalSnd W)
+  let B := (marginalFst W).capacity +
+    fanoModulus (Fintype.card Y₁) (channelTVDistance (marginalFst W) (marginalFst W)) +
+      fanoModulus (Fintype.card Y₂) (channelTVDistance (marginalSnd W) V₂)
+  refine ⟨B / shannonEntropy P,fun ρ hρ => ?_⟩
+  exact (le_div_iff₀ hH).mpr
+    (transmissibleRate_mul_entropy_le_moreCapable_capacity P W (marginalFst W) V₂ hm hρ hH)
+
 /-- Any uniform lower bound on the costs of approximating pairs also bounds the
 infimum, since a pair with constant second output is always available. -/
 theorem le_moreCapableDefect_of_le_cost [Nonempty X] (W₁ : DMC X Y₁) (W₂ : DMC X Y₂) {d : ℝ}
