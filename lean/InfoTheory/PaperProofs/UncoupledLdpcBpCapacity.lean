@@ -251,6 +251,8 @@ run_cmd do
       ``flatIntegral_harmonic, ``checkIntegral_harmonic, ``tendsto_checkNormalizer_div_terms,
       ``tendsto_exactRateLength_div_terms, ``tendsto_exactRateRatio,
       ``exists_exactRateSequence_eventually_descent, ``tendsto_exactRateRatio_firstCorrection,
+      ``exactRateLoss_pos, ``exactRateRatio_log_expansion, ``exactRateSequence_log_expansion,
+      ``exactRate_averageDegreeIdentity,
       ``checkNormalizer_ge, ``variableEntropyContraction, ``power_antitone,
       ``checkPolynomial_ge_lastPower, ``geomGap_le_scaled, ``mixedVariableGainUpper,
       ``checkMomentGain_lower_from_harmonic, ``entropyConvergesOfGainBounds] do
