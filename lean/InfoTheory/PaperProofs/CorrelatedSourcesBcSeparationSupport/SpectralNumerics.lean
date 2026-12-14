@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.EntropyBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -77,82 +78,237 @@ private theorem finishCertificate {q l K A B M E : ℝ} (hl : 0 < 1 + l) (hK : 0
   exact (add_le_add (mul_le_mul_of_nonneg_left hM hl.le) hA).trans_lt
     (hcheck.trans_le (mul_le_mul_of_nonneg_left hd hK.le))
 
-/-- Exact rational certificate for the finite scalar upper bound at order seven. -/
-theorem spectralCertificate_seven :
-    0 < spectralDenominator 7 (1 / 2) ∧ spectralBound 7 (1 / 2) < 9924 / 10000 := by
-  have h₁ : (57 : ℝ) ^ (-1 / 2 : ℝ) < 13245324 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 2) (k := -1) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₂ : (7 : ℝ) ^ (1 / 4 : ℝ) < 162657657 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 4) (k := 1) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₃ : (57 : ℝ) ^ (-1 / 3 : ℝ) < 25984143 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 3) (k := -1) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₄ : (7 : ℝ) ^ (1 / 3 : ℝ) < 191293119 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 3) (k := 1) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have hA : spectralTerm 7 ((1 + 1 / 2) / 2) ≤ 268620249 / 10^8 := by
+/-- The outward-rounded Table II spectral bound at order 7, with interpolation parameter 1 / 2. -/
+theorem spectralTableUpper_seven :
+    0 < spectralDenominator 7 (1 / 2) ∧ spectralBound 7 (1 / 2) ≤ 992301 / 10^6 := by
+  have h1 : (57 : ℝ) ^ (-1 / 2 : ℝ) < 13245323570651 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 2) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h2 : (7 : ℝ) ^ (1 / 4 : ℝ) < 162657656169779 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 4) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h3 : (57 : ℝ) ^ (-1 / 3 : ℝ) < 25984142030595 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h4 : (7 : ℝ) ^ (1 / 3 : ℝ) < 191293118277239 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have hA : spectralTerm 7 ((1 + 1 / 2) / 2) ≤ 268620244734987 / 10^14 := by
     norm_num [spectralTerm, planeOrder]
     linarith
-  have hB : spectralTerm 7 (1 / (1 + 1 / 2)) ≤ 399166263 / 10^8 := by
+  have hB : spectralTerm 7 (1 / (1 + 1 / 2)) ≤ 399166254521999 / 10^14 := by
     norm_num [spectralTerm, planeOrder]
     linarith
-  have M := (logScaled (x := 57) (y := 57 / 32) 5 (by norm_num) (by norm_num)).2
-  have E := (logScaled (x := 456) (y := 57 / 32) 8 (by norm_num) (by norm_num)).1
-  have A := (logScaled (x := 268620249 / 10^8) (y := 268620249 / (2 * 10^8)) 1
+  have M := (logScaled (x := 57 / 1) (y := 57 / 32) 5
     (by norm_num) (by norm_num)).2
-  have B := (logScaled (x := 399166263 / 10^8) (y := 399166263 / (2 * 10^8)) 1
+  have E := (logScaled (x := 456 / 1) (y := 456 / 256) 8
+    (by norm_num) (by norm_num)).1
+  have A := (logScaled (x := 268620244734987 / 100000000000000) (y := 268620244734987 / 200000000000000) 1
+    (by norm_num) (by norm_num)).2
+  have B := (logScaled (x := 399166254521999 / 100000000000000) (y := 399166254521999 / 200000000000000) 1
     (by norm_num) (by norm_num)).2
   norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E A B
-  refine finishCertificate (M := 4.043052) (E := 6.122492) (A := 0.988129) (B := 1.384209)
-    (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
-  · norm_num [planeOrder]
-    linarith
-  · norm_num [planeOrder]
-    linarith
-  · have hp : 0 < spectralTerm 7 ((1 + 1 / 2) / 2) := by unfold spectralTerm planeOrder; positivity
-    exact (Real.log_le_log hp hA).trans (by linarith)
-  · have hp : 0 < spectralTerm 7 (1 / (1 + 1 / 2)) := by unfold spectralTerm planeOrder; positivity
-    exact (Real.log_le_log hp hB).trans (by linarith)
+  have h : 0 < spectralDenominator 7 (1 / 2) ∧ spectralBound 7 (1 / 2) < 992301 / 10^6 := by
+    refine finishCertificate (M := 4.04305128) (E := 6.12249279) (A := 0.98812848) (B := 1.38420784)
+      (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
+    · norm_num [planeOrder]
+      linarith
+    · norm_num [planeOrder]
+      linarith
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hA).trans (by linarith)
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hB).trans (by linarith)
+  exact ⟨h.1, h.2.le⟩
 
-/-- Exact rational certificate for the finite scalar upper bound at order 128. -/
-theorem spectralCertificate_128 :
-    0 < spectralDenominator 128 (21 / 50) ∧ spectralBound 128 (21 / 50) < 8680 / 10000 := by
-  have h₁ : (16513 : ℝ) ^ (-21 / 50 : ℝ) < 1692440 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 50) (k := -21) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₂ : (128 : ℝ) ^ (29 / 100 : ℝ) < 408404851 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 100) (k := 29) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₃ : (16513 : ℝ) ^ (-29 / 71 : ℝ) < 1893329 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 71) (k := -29) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have h₄ : (128 : ℝ) ^ (21 / 71 : ℝ) < 420009668 / 10^8 :=
-    rpow_lt_of_pow_lt (n := 71) (k := 21) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
-  have hA : spectralTerm 128 ((1 + 21 / 50) / 2) ≤ 626729611 / 10^8 := by
+/-- The outward-rounded Table II spectral bound at order 128, with interpolation parameter 1 / 2. -/
+theorem spectralTableUpper_128_half :
+    0 < spectralDenominator 128 (1 / 2) ∧ spectralBound 128 (1 / 2) ≤ 872421 / 10^6 := by
+  have h1 : (16513 : ℝ) ^ (-1 / 2 : ℝ) < 778192443862 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 2) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h2 : (128 : ℝ) ^ (1 / 4 : ℝ) < 336358566101486 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 4) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h3 : (16513 : ℝ) ^ (-1 / 3 : ℝ) < 3926973823640 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h4 : (128 : ℝ) ^ (1 / 3 : ℝ) < 503968419957950 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have hA : spectralTerm 128 ((1 + 1 / 2) / 2) ≤ 436745391359684 / 10^14 := by
     norm_num [spectralTerm, planeOrder]
     linarith
-  have hB : spectralTerm 128 (1 / (1 + 21 / 50)) ≤ 664249109 / 10^8 := by
+  have hB : spectralTerm 128 (1 / (1 + 1 / 2)) ≤ 1010548043207510 / 10^14 := by
     norm_num [spectralTerm, planeOrder]
     linarith
-  have M := (logScaled (x := 16513) (y := 16513 / 16384) 14 (by norm_num) (by norm_num)).2
-  have E := (logScaled (x := 2130177) (y := 2130177 / 2097152) 21 (by norm_num) (by norm_num)).1
-  have A := (logScaled (x := 626729611 / 10^8) (y := 626729611 / (4 * 10^8)) 2
+  have M := (logScaled (x := 16513 / 1) (y := 16513 / 16384) 14
     (by norm_num) (by norm_num)).2
-  have B := (logScaled (x := 664249109 / 10^8) (y := 664249109 / (4 * 10^8)) 2
+  have E := (logScaled (x := 2130177 / 1) (y := 2130177 / 2097152) 21
+    (by norm_num) (by norm_num)).1
+  have A := (logScaled (x := 436745391359684 / 100000000000000) (y := 436745391359684 / 400000000000000) 2
+    (by norm_num) (by norm_num)).2
+  have B := (logScaled (x := 1010548043207510 / 100000000000000) (y := 1010548043207510 / 800000000000000) 3
     (by norm_num) (by norm_num)).2
   norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E A B
-  refine finishCertificate (M := 9.711904) (E := 14.571715) (A := 1.835346) (B := 1.893488)
-    (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
+  have h : 0 < spectralDenominator 128 (1 / 2) ∧ spectralBound 128 (1 / 2) < 872421 / 10^6 := by
+    refine finishCertificate (M := 9.71190324) (E := 14.57171562) (A := 1.47418023) (B := 2.31307791)
+      (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
+    · norm_num [planeOrder]
+      linarith
+    · norm_num [planeOrder]
+      linarith
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hA).trans (by linarith)
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hB).trans (by linarith)
+  exact ⟨h.1, h.2.le⟩
+
+/-- The outward-rounded Table II spectral bound at order 128, with interpolation parameter 21 / 50. -/
+theorem spectralTableUpper_128 :
+    0 < spectralDenominator 128 (21 / 50) ∧ spectralBound 128 (21 / 50) ≤ 867977 / 10^6 := by
+  have h1 : (16513 : ℝ) ^ (-21 / 50 : ℝ) < 1692439247499 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 50) (k := -21) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h2 : (128 : ℝ) ^ (29 / 100 : ℝ) < 408404850282878 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 100) (k := 29) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h3 : (16513 : ℝ) ^ (-29 / 71 : ℝ) < 1893328654703 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 71) (k := -29) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h4 : (128 : ℝ) ^ (21 / 71 : ℝ) < 420009667486521 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 71) (k := 21) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have hA : spectralTerm 128 ((1 + 21 / 50) / 2) ≤ 626729513210249 / 10^14 := by
+    norm_num [spectralTerm, planeOrder]
+    linarith
+  have hB : spectralTerm 128 (1 / (1 + 21 / 50)) ≤ 664249063943208 / 10^14 := by
+    norm_num [spectralTerm, planeOrder]
+    linarith
+  have M := (logScaled (x := 16513 / 1) (y := 16513 / 16384) 14
+    (by norm_num) (by norm_num)).2
+  have E := (logScaled (x := 2130177 / 1) (y := 2130177 / 2097152) 21
+    (by norm_num) (by norm_num)).1
+  have A := (logScaled (x := 626729513210249 / 100000000000000) (y := 626729513210249 / 400000000000000) 2
+    (by norm_num) (by norm_num)).2
+  have B := (logScaled (x := 664249063943208 / 100000000000000) (y := 664249063943208 / 400000000000000) 2
+    (by norm_num) (by norm_num)).2
+  norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E A B
+  have h : 0 < spectralDenominator 128 (21 / 50) ∧ spectralBound 128 (21 / 50) < 867977 / 10^6 := by
+    refine finishCertificate (M := 9.71190324) (E := 14.57171562) (A := 1.83534488) (B := 1.893487)
+      (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
+    · norm_num [planeOrder]
+      linarith
+    · norm_num [planeOrder]
+      linarith
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hA).trans (by linarith)
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hB).trans (by linarith)
+  exact ⟨h.1, h.2.le⟩
+
+/-- The outward-rounded Table II spectral bound at order 65536, with interpolation parameter 1 / 2. -/
+theorem spectralTableUpper_65536 :
+    0 < spectralDenominator 65536 (1 / 2) ∧ spectralBound 65536 (1 / 2) ≤ 833400 / 10^6 := by
+  have h1 : (4295032833 : ℝ) ^ (-1 / 2 : ℝ) < 1525867265 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 2) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h2 : (65536 : ℝ) ^ (1 / 4 : ℝ) < 1600000000000001 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 4) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h3 : (4295032833 : ℝ) ^ (-1 / 3 : ℝ) < 61519269609 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := -1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have h4 : (65536 : ℝ) ^ (1 / 3 : ℝ) < 4031747359663595 / 10^14 :=
+    rpow_lt_of_pow_lt (n := 3) (k := 1) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have hA : spectralTerm 65536 ((1 + 1 / 2) / 2) ≤ 1700000762946306 / 10^14 := by
+    norm_num [spectralTerm, planeOrder]
+    linarith
+  have hB : spectralTerm 65536 (1 / (1 + 1 / 2)) ≤ 8063535732028628 / 10^14 := by
+    norm_num [spectralTerm, planeOrder]
+    linarith
+  have M := (logScaled (x := 4295032833 / 1) (y := 4295032833 / 4294967296) 32
+    (by norm_num) (by norm_num)).2
+  have E := (logScaled (x := 281483566776321 / 1) (y := 281483566776321 / 281474976710656) 48
+    (by norm_num) (by norm_num)).1
+  have A := (logScaled (x := 1700000762946306 / 100000000000000) (y := 1700000762946306 / 1600000000000000) 4
+    (by norm_num) (by norm_num)).2
+  have B := (logScaled (x := 8063535732028628 / 100000000000000) (y := 8063535732028628 / 6400000000000000) 6
+    (by norm_num) (by norm_num)).2
+  norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E A B
+  have h : 0 < spectralDenominator 65536 (1 / 2) ∧ spectralBound 65536 (1 / 2) < 833400 / 10^6 := by
+    refine finishCertificate (M := 22.18072505) (E := 33.27109517) (A := 2.83321381) (B := 4.38993724)
+      (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ (by norm_num) (by norm_num)
+    · norm_num [planeOrder]
+      linarith
+    · norm_num [planeOrder]
+      linarith
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hA).trans (by linarith)
+    · exact (Real.log_le_log (by unfold spectralTerm planeOrder; positivity) hB).trans (by linarith)
+  exact ⟨h.1, h.2.le⟩
+
+/-- The entropy exponent of the uniform edge distribution in the projective plane. -/
+noncomputable def planeEntropyExponent (q : ℝ) : ℝ :=
+  Real.log (planeOrder q * (q + 1)) / Real.log (planeOrder q)
+
+private theorem finishLowerCertificate {q t K M E : ℝ}
+    (hM : M ≤ Real.log (planeOrder q)) (hMp : 0 < M)
+    (hE : Real.log (planeOrder q * (q + 1)) ≤ E) (ht : 0 ≤ t) (ht' : t ≤ 2)
+    (hEt : E ≤ t * M) (hK : K ≤ (t ^ 2 - 4 * t + 7) / 4) :
+    K ≤ separationCurve (planeEntropyExponent q) := by
+  have h : planeEntropyExponent q ≤ t := (div_le_iff₀ (hMp.trans_le hM)).mpr
+    (hE.trans (hEt.trans (mul_le_mul_of_nonneg_left hM ht)))
+  have hdiff := mul_nonneg (sub_nonneg.mpr h)
+    (show 0 ≤ 4 - t - planeEntropyExponent q by linarith)
+  exact hK.trans ((show (t ^ 2 - 4 * t + 7) / 4 ≤
+    ((planeEntropyExponent q) ^ 2 - 4 * planeEntropyExponent q + 7) / 4 by
+    nlinarith only [hdiff]).trans (le_max_right _ _))
+
+/-- The outward-rounded Table II lower companion bound at order 7. -/
+theorem spectralTableLower_seven : 808970 / 10^6 ≤ separationCurve (planeEntropyExponent 7) := by
+  have M := (logScaled (x := 57 / 1) (y := 57 / 32) 5
+    (by norm_num) (by norm_num)).1
+  have E := (logScaled (x := 456 / 1) (y := 456 / 256) 8
+    (by norm_num) (by norm_num)).2
+  norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E
+  refine finishLowerCertificate (t := 1.51432483) (M := 4.04305125) (E := 6.12249282)
+    ?_ (by norm_num) ?_ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · norm_num [planeOrder]
     linarith
   · norm_num [planeOrder]
     linarith
-  · have hp : 0 < spectralTerm 128 ((1 + 21 / 50) / 2) := by unfold spectralTerm planeOrder; positivity
-    exact (Real.log_le_log hp hA).trans (by linarith)
-  · have hp : 0 < spectralTerm 128 (1 / (1 + 21 / 50)) := by unfold spectralTerm planeOrder; positivity
-    exact (Real.log_le_log hp hB).trans (by linarith)
+
+/-- The outward-rounded Table II lower companion bound at order 128. -/
+theorem spectralTableLower_128 : 812400 / 10^6 ≤ separationCurve (planeEntropyExponent 128) := by
+  have M := (logScaled (x := 16513 / 1) (y := 16513 / 16384) 14
+    (by norm_num) (by norm_num)).1
+  have E := (logScaled (x := 2130177 / 1) (y := 2130177 / 2097152) 21
+    (by norm_num) (by norm_num)).2
+  norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E
+  refine finishLowerCertificate (t := 1.50039755) (M := 9.71190321) (E := 14.57171565)
+    ?_ (by norm_num) ?_ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  · norm_num [planeOrder]
+    linarith
+  · norm_num [planeOrder]
+    linarith
+
+/-- The outward-rounded Table II lower companion bound at order 65536. -/
+theorem spectralTableLower_65536 : 812499 / 10^6 ≤ separationCurve (planeEntropyExponent 65536) := by
+  have M := (logScaled (x := 4295032833 / 1) (y := 4295032833 / 4294967296) 32
+    (by norm_num) (by norm_num)).1
+  have E := (logScaled (x := 281483566776321 / 1) (y := 281483566776321 / 281474976710656) 48
+    (by norm_num) (by norm_num)).2
+  norm_num [logSeries, logRemainder, Finset.sum_range_succ] at M E
+  refine finishLowerCertificate (t := 1.50000036) (M := 22.18072502) (E := 33.2710952)
+    ?_ (by norm_num) ?_ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  · norm_num [planeOrder]
+    linarith
+  · norm_num [planeOrder]
+    linarith
+
+/-- A rounder bound at order seven, implied by the Table II certificate. -/
+theorem spectralCertificate_seven :
+    0 < spectralDenominator 7 (1 / 2) ∧ spectralBound 7 (1 / 2) < 9924 / 10000 :=
+  ⟨spectralTableUpper_seven.1, spectralTableUpper_seven.2.trans_lt (by norm_num)⟩
+
+/-- A rounder bound at order 128, implied by the Table II certificate. -/
+theorem spectralCertificate_128 :
+    0 < spectralDenominator 128 (21 / 50) ∧ spectralBound 128 (21 / 50) < 8680 / 10000 :=
+  ⟨spectralTableUpper_128.1, spectralTableUpper_128.2.trans_lt (by norm_num)⟩
 
 end InfoTheory.PaperProofs.CorrelatedSourcesBcSeparation
