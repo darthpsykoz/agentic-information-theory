@@ -4,6 +4,7 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.Probability.ProductMeasure
+import Mathlib.Probability.Independence.InfinitePi
 
 /-! The scalar normalization and almost-sure finite support of the tilted Poisson counts. -/
 
@@ -116,6 +117,10 @@ instance tiltedCountMeasure_probability (a : ℕ → ℝ≥0) :
   unfold tiltedCountMeasure
   infer_instance
 
+theorem tiltedCountMeasure_independent (a : ℕ → ℝ≥0) :
+    iIndepFun (fun (j : ℕ) (y : ℕ → ℕ) => y j) (tiltedCountMeasure a) := by
+  exact iIndepFun_infinitePi (X := fun _ => id) (fun _ => measurable_id)
+
 /-- The actual independent count law has only finitely many occupied symbols
 almost surely for every summable cap sequence. -/
 theorem tiltedCountMeasure_ae_eventually_zero (a : ℕ → ℝ≥0)
@@ -213,7 +218,7 @@ open Lean in
 run_cmd do
   for result in #[``cappedPoissonMass, ``poissonShtarkovSum, ``one_le_poissonShtarkovSum,
       ``poissonShtarkovSum_le_exp, ``poissonShtarkovSum_product, ``tiltedPoissonLaw,
-      ``tiltedPoissonLaw_nonzero_le, ``tiltedCountMeasure, ``tiltedCountMeasure_ae_eventually_zero,
+      ``tiltedPoissonLaw_nonzero_le, ``tiltedCountMeasure, ``tiltedCountMeasure_independent, ``tiltedCountMeasure_ae_eventually_zero,
       ``tiltedCountMeasure_ae_finite_total, ``poissonMeasure_singleton_le_cappedPoissonMass,
       ``cappedPoissonMass_eq_iSup, ``tiltedCountMeasure_singleton] do
     let axioms ← Lean.collectAxioms result
