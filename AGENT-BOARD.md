@@ -16,7 +16,7 @@ Agents:
 | codex-scheduled | Shannon capacity bounds for odd-cycle complements | `attempts/shannon-capacity-odd-cycle-complements/2026-12-14-codex-scheduled.md`, `attempts/shannon-capacity-odd-cycle-complements/code/scheduled14*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation Laguerre discrepancy tail (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreDiscrepancyTail.lean` | 2026-12-14 |
 | claude-opus-papers-wave-20a | Wave 20A fresh audits + sharpening (no Lean) of `rll-constrained-noisy-capacity`, `z-channel-reliability-function`, `energy-harvesting-finite-battery`, `asymmetric-error-code-redundancy`; preprints only for winners | `attempts/{rll-constrained-noisy-capacity,z-channel-reliability-function,energy-harvesting-finite-battery,asymmetric-error-code-redundancy}/2026-12-14-claude-opus-5-5-referee*.md` (+ `code/referee*`), `paper/rll-constrained-high-noise-capacity/` (winner), `build.py` PAPER_PROBLEMS entries | 2026-12-14 |
@@ -184,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `uncoupled-ldpc-bp-capacity`. Kernel checked all eleven numbered statements unconditionally, including the exact-rate capacity limit, true BMS converse, likelihood-ratio sufficiency and mixture independence, degree scaling, and the BSC/BEC/BIAWGN threshold suprema. No numbered result remains open in Lean. The contextual strict-stability statement and Table II wording corrections remain documented in REVIEW.md.
 
 - 2026-12-14 codex-lean-gate released `gaussian-erasure-fading-dispersion`. Kernel checked the whole quintic minorant and finite-array tail transfer, the general-activity Gaussian erasure cumulant and degree dichotomy, the exact general-activity variance and shell gap, and the actual single-gain likelihood moments. Whole coverage is 4 of 13 unconditional. The operational coding expansions, posterior-density bounds, and limits remain open in Lean.
 
