@@ -38,7 +38,7 @@ A strict *IEEE T-IT* Associate Editor could press five concrete objections:
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-The declarations use `InfoTheory.PaperProofs.AdversarialDeletionThreshold`, with supporting proofs in `AdversarialDeletionThresholdSupport.TwoEndedScalars`, `AdversarialDeletionThresholdSupport.SlidingDeficit`, and `AdversarialDeletionThresholdSupport.PrefixShortening`. The entry and support modules build and pass kernel replay. The standard-axiom guard in the entry module covers the listed declarations. The preceding Round-4 assessment predates these ledger updates.
+The declarations use `InfoTheory.PaperProofs.AdversarialDeletionThreshold`, with supporting proofs in `AdversarialDeletionThresholdSupport.TwoEndedScalars`, `AdversarialDeletionThresholdSupport.SlidingDeficit`, `AdversarialDeletionThresholdSupport.PrefixShortening`, and `AdversarialDeletionThresholdSupport.NestedPairing`. The entry and support modules build and pass kernel replay. The standard-axiom guard in the entry module covers the listed declarations. The preceding Round-4 assessment predates these ledger updates.
 
 | Stated result in `main.tex` (Round-3 numbering) | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
@@ -50,7 +50,7 @@ The declarations use `InfoTheory.PaperProofs.AdversarialDeletionThreshold`, with
 | Theorem 3 item 3 (Operational list-size divergence) | The scalar margin limit is verified. Deriving the list-size lower bound from positive rate still requires the operational threshold and logarithmic inversion. | `NONE` |
 | Corollary 1 (Prefix shortening $R_L(\delta) \le 1 - \delta/\delta_L$) | `removeCommonPrefix` proves the exact finite shared-prefix implication, preserving cardinality and giving a list-decodable suffix code. | `WEAKER` (the prefix-class size bound and rate limit remain pending) |
 | Theorem 4 ($q$-ary thresholds, shortening, and list-size asymptotics) | `pairCutoffBounds` verifies the exact scalar specializations at $q=3,4$. | `WEAKER` (binary-to-$q$-ary operational transfer and asymptotic consequences remain pending) |
-| Lemma 1 (Nested token-demand invariance) | Finite cases in `scheduled_1212_windows.py`; pending Lean | `NONE` |
+| Lemma 1 (Nested token-demand invariance) | `nestedTokenDemandCount`, `nestedTokenDemandSandwich`, and `mem_observedResidual_iff_label` prove the per-cell count and the uniform-translation probability sandwich with one demand per position. | `MATCH` |
 | Lemma 2 (Lipschitz estimate for every threshold $c>0$ and all $1\le w\le v$) | `integerIntervalDeficitLipschitz` gives the printed bound for integer gap counts. `slidingDeficit_eq_total` verifies the original normalization of $F_{c,v}$. | `MATCH` |
 | Proposition 1 (Middle-interval sliding-deficit regularity) | Pending Lean formalization | `NONE` |
 | Lemma 3 (Fine-cell accounting) | Finite cases in `scheduled_1212_windows.py`; pending Lean | `NONE` |
@@ -58,7 +58,7 @@ The declarations use `InfoTheory.PaperProofs.AdversarialDeletionThreshold`, with
 | Proposition 2 (Direct-matching bound, clock) | Pending Lean formalization | `NONE` |
 | Lemma 5 (Schedule spread invariant) | Finite clock tests; pending Lean | `NONE` |
 | Lemma 6 (Virtual clock validity) | Finite clock tests; pending Lean | `NONE` |
-| Lemma 7 (Threshold token-demand invariance) — **new** | Small-array check (216,300 full cells) in `code/two_ended_constants.py`; pending Lean | `NONE` |
+| Lemma 7 (Threshold token-demand invariance) | `thresholdTokenDemandCount`, `thresholdTokenDemandSandwich`, and `mem_observedResidual_iff_label` verify both clauses for $c=p/q$. The recursion pairs the earliest remaining demands against the available token count and uses a zero-based demand index. | `MATCH` |
 | Proposition 3 (All-subinterval multi-threshold regularity) — **new** | Pending Lean formalization | `NONE` |
 | Lemma 8 (Pair signature count) — **new** | Pending Lean formalization | `NONE` |
 | Lemma 9 (Phase-averaged excess) — **new** | Pending Lean formalization | `NONE` |

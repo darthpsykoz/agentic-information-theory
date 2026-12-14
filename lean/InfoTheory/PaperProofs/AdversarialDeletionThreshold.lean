@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.NestedPairing
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.PrefixShortening
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.SlidingDeficit
 import InfoTheory.PaperProofs.AdversarialDeletionThresholdSupport.TwoEndedScalars
@@ -250,7 +251,9 @@ theorem singleEndedCeiling {m D t : ℝ} (hm : m ∈ Set.Ioo (0 : ℝ) 1)
     hgn.trans_eq (by ring)⟩
 
 run_cmd do
-  for result in #[``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
+  for result in #[``nestedResidual_counts, ``nestedTokenDemandCount, ``thresholdTokenDemandCount,
+      ``nestedTokenDemandSandwich, ``thresholdTokenDemandSandwich,
+      ``demandUnpairedAt_iff_label, ``mem_observedResidual_iff_label, ``removeCommonPrefix, ``slidingDeficit_eq_total, ``integerIntervalDeficitLipschitz,
       ``listMarginAsymptotic, ``listParameters, ``singleEndedCeiling, ``pairGain_exact,
       ``pairAlpha_exact,
       ``pairScalarBounds, ``pairCutoffBounds, ``pairCost_at_gain,
