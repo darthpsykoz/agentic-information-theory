@@ -1,0 +1,575 @@
+\documentclass[12pt,draftclsnofoot,onecolumn,journal]{IEEEtran}
+\usepackage{newtxtext}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\hypersetup{
+  pdftitle={Poisson Boundary Layers and the Second-Order Term of the Binomial Channel Capacity},
+  pdfauthor={G\"okhan Mergen},
+  pdfsubject={Information Theory Preprint},
+  pdfkeywords={Binomial channel, channel capacity, minimax redundancy, universal source coding, Bernoulli sources, capacity-achieving prior, Jeffreys prior, Poisson approximation, second-order asymptotics}
+}
+
+% IEEEtran native theorem environments (do NOT load amsthm)
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Poi}{\mathrm{Poi}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{Poisson Boundary Layers and the Second-Order Term of the Binomial Channel Capacity}
+
+\author{G\"okhan Mergen%
+\thanks{G\"okhan Mergen (e-mail: \href{mailto:gokhanmergen@gmail.com}{gokhanmergen@gmail.com}).
+Prepared with the assistance of AI research agents. The proofs were cross-checked by independent AI referee agents, and the numerical constants were certified in outward-rounded interval arithmetic; a Lean~4 formalization of the analytic arguments is pending.
+Companion page: \url{https://www.gokhanmergen.com/agentic-information-theory/papers/binomial-channel-capacity-second-order.html};
+source and verification artifacts: \url{https://github.com/gokhanmergen/agentic-information-theory}.}\\[0.6ex]{\normalsize\upshape Draft of December~14, 2026} % PAPER-DATE
+}
+
+\markboth{Second-Order Term of the Binomial Channel Capacity}{Second-Order Term of the Binomial Channel Capacity}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+The capacity of the binomial channel with $n$ trials equals the minimax expected redundancy of universal coding for binary memoryless sources. Xie and Barron showed that it equals half the logarithm of $n\pi/(2e)$ nats up to a vanishing error, and observed that the redundancy of the Jeffreys mixture is largest at the boundary. We determine the next term: the capacity equals this expression plus $\kappa/\sqrt n$ plus a term of smaller order, where $\kappa$ is the value of an explicit variational problem on the Poisson scale near the two endpoints. The proof rests on an exact identity. A positive measure with harmonic-number weights induces an output law whose divergence from every binomial law is explicit, and the gap between its total mass and the exponential of the capacity equals the minimum of a convex functional over nonnegative measures. Under endpoint scaling this functional converges to a Poisson functional with a unique minimizer, and the rescaled optimal priors converge to that minimizer at both ends. Outward-rounded interval arithmetic places $\kappa$ between 1.289114545 and 1.289114818 nats. For large $n$ the optimal prior has no atom within a fixed multiple of $1/n$ of an endpoint other than the endpoint itself, and exactly one atom within $5.6/n$, located asymptotically at $x_1/n$ with $x_1$ between 2.4285 and 2.4575. The endpoint atom, scaled by $\sqrt n$, has mass converging to a limit between 1.24638 and 1.24719. No convergence rates are claimed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Binomial channel, capacity-achieving prior, channel capacity, minimax redundancy, universal source coding, Bernoulli sources, Jeffreys prior, Poisson limit, second-order asymptotics.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{L}{et} $\Theta$ be a random parameter in $[0,1]$ with law (prior) $\pi$, and given $\Theta=\theta$ let $X_1,\dots,X_n$ be independent Bernoulli$(\theta)$ variables. The count $S=X_1+\dots+X_n$ is sufficient, so $I(\Theta;X^n)=I(\Theta;S)$, and $\theta\mapsto\Bin(n,\theta)$ is the \emph{binomial channel} with input alphabet $[0,1]$ and output alphabet $\{0,\dots,n\}$. Its capacity
+\begin{equation}\label{eq:Cn}
+C_n=\max_{\pi}I(\Theta;S)\qquad\text{(nats)}
+\end{equation}
+is, by the redundancy--capacity theorem~\cite{Davisson73,DavissonLeonGarcia80}, the minimax expected redundancy of universal coding for binary memoryless sources, $C_n=\min_{Q}\max_{\theta}D(\Bin(n,\theta)\Vert Q)$. The maximizing prior $\pi_n^*$ is the least favorable prior of this game.
+
+\subsection{Prior results}
+
+Universal coding in this minimax sense was formulated by Davisson~\cite{Davisson73}, and Krichevsky and Trofimov~\cite{KrichevskyTrofimov81} showed that the minimax redundancy of binary memoryless sources is $\frac12\ln n+O(1)$. Clarke and Barron~\cite{ClarkeBarron90,ClarkeBarron94} identified the constant term for smooth parametric families whose parameter is restricted to a compact subset of the interior, and Rissanen~\cite{Rissanen96} obtained the corresponding expansion of the stochastic complexity. Xie and Barron~\cite{XieBarron97} treated the whole simplex and proved
+\begin{equation}\label{eq:XB}
+C_n=\tfrac12\ln\frac{n\pi}{2e}+o(1).
+\end{equation}
+They showed that the Jeffreys prior $\mathrm{Beta}(\frac12,\frac12)$ is asymptotically least favorable, with mutual information converging to the right side of~\eqref{eq:XB} at rate $n^{-1/2}$~\cite[Sec.~III-C]{XieBarron97}. It is not asymptotically minimax: the redundancy of the Jeffreys mixture at $\theta\in\{0,1\}$ exceeds the interior value by $\frac12\ln(2e)$ in the limit~\cite[Sec.~III-D]{XieBarron97}. Xie and Barron also noted that for $\theta=c_0/n$ the redundancy of the Jeffreys mixture may have a limit between the boundary and interior values, which they could not identify~\cite[Sec.~III]{XieBarron97}. Their asymptotically minimax priors add small masses near the endpoints. Komninakis, Vandenberghe and Wesel~\cite{KomninakisVandenbergheWesel01} computed $C_n$ numerically by convex optimization and compared it with~\eqref{eq:XB}.
+
+Recent work of Zieder, Favano, Barletta and Dytso~\cite{ZiederFavanoBarlettaDytso24} and Favano et al.~\cite{FavanoEtAl26} established that $\pi_n^*$ is unique, symmetric about $\frac12$, and discrete. Its support contains $0$ and $1$ and has at most one point in $(0,1/n]$. The number $k_n$ of support points satisfies $e^{C_n}\le k_n\le 2+\lfloor n/2\rfloor$, and $k_n=\Omega(\sqrt{n\log\log n})$~\cite{FavanoEtAl26,BaniasadiEtAl26}. Favano et al. also gave nonasymptotic two-sided bounds $\frac12\ln\frac{n\pi}{2e}+r_{\rm LB}(n)\le C_n\le\frac12\ln\frac{n\pi}{2e}+r_{\rm UB}(n)$ with $r_{\rm LB}(n)=O(n^{-1/2})$ and $r_{\rm UB}(n)=O(n^{-1/4})+O(1/\ln n)$, which recover~\eqref{eq:XB}~\cite[Thms.~2--3]{FavanoEtAl26}. Mattingly et al.~\cite{MattinglyEtAl18} and Abbott and Machta~\cite{AbbottMachta19} studied the discreteness of such priors numerically and heuristically. In particular, Abbott and Machta observed numerically that near the endpoints the binomial channel approaches a Poisson channel and that the first atoms of the optimal prior settle at fixed positions on the scale $1/n$, the first interior one at a scaled position they report as approximately $2.47$~\cite[Sec.~4]{AbbottMachta19}. They gave no proof and no correction term for $C_n$.
+
+For the \emph{regret} (pointwise redundancy) the situation is different. The minimax regret is the logarithm of the Shtarkov sum~\cite{Shtarkov87}, an explicit binomial sum, and its full expansion is known. For binary sources it reads $\frac12\ln\frac{n\pi}{2}+\frac{2\sqrt2}{3\sqrt\pi}\,n^{-1/2}+O(n^{-1})$ in nats~\cite{Szpankowski98}; see~\cite[eq.~(12)]{SzpankowskiWeinberger12} and~\cite{XieBarron00,DrmotaSzpankowski04}. No closed form is available for the capacity~\eqref{eq:Cn}, which is defined through an optimization over priors.
+
+\begin{table}[t]
+\caption{Asymptotics of the binomial channel capacity $C_n$ (nats) and structure of the optimal prior $\pi_n^*$}
+\label{tab:compare}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Result & Source \\
+\midrule
+$C_n$ & $\frac12\ln n+O(1)$ & \cite{KrichevskyTrofimov81} \\
+$C_n$ & $\frac12\ln\frac{n\pi}{2e}+o(1)$ & \cite{XieBarron97} \\
+$C_n$, lower bound & $\ge\frac12\ln\frac{n\pi}{2e}-O(n^{-1/2})$ (Jeffreys prior) & \cite{XieBarron97,FavanoEtAl26} \\
+$C_n$, upper bound & $\le\frac12\ln\frac{n\pi}{2e}+O(n^{-1/4})+O(1/\ln n)$ & \cite{FavanoEtAl26} \\
+$C_n$ & $\frac12\ln\frac{n\pi}{2e}+\kappa n^{-1/2}+o(n^{-1/2})$, $\kappa\in[1.289114545,1.289114818]$ & this paper \\
+\midrule
+minimax regret (different functional) & $\frac12\ln\frac{n\pi}{2}+\frac{2\sqrt2}{3\sqrt\pi}n^{-1/2}+O(n^{-1})$ & \cite{Szpankowski98,SzpankowskiWeinberger12} \\
+\midrule
+$\pi_n^*$ & unique, symmetric, discrete; $0,1\in\supp\pi_n^*$; $\le1$ atom in $(0,\frac1n]$ & \cite{ZiederFavanoBarlettaDytso24,FavanoEtAl26} \\
+$k_n=|\supp\pi_n^*|$ & $e^{C_n}\le k_n\le2+\lfloor n/2\rfloor$; $k_n=\Omega(\sqrt{n\log\log n})$ & \cite{FavanoEtAl26,BaniasadiEtAl26} \\
+$\pi_n^*$ near $0$ (numerical) & Poisson limit; first interior atom near $\frac{2.47}{n}$ & \cite{AbbottMachta19} \\
+$\pi_n^*$ near $0$ (large $n$) & no atom in $(0,\frac{c_0}n)$; one atom in $(0,\frac{5.6}n]$, at $\sim\frac{x_1}{n}$, $x_1\in(2.4285,2.4575)$ & this paper \\
+$\pi_n^*(\{0\})$ & $\sqrt n\,\pi_n^*(\{0\})\to\ell\in[1.24638,1.24719]$ & this paper \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main results}
+
+Write $H_j=\sum_{i=1}^j 1/i$ ($H_0=0$), let $\gamma$ be Euler's constant, and set
+\begin{equation}\label{eq:ds}
+h_0=0,\quad h_s=sH_{s-1}\ (s\ge1),\qquad
+d_s=\frac{e^{h_s-(1+\gamma)s}}{s!},\qquad
+q_s=\frac{1}{\sqrt{2e}}\,\frac{1}{4^s}\binom{2s}{s}.
+\end{equation}
+Both sequences behave like $(2\pi e s)^{-1/2}$ for large $s$, and $d_s-q_s=O(s^{-3/2})$. Let $k_s(x)=e^{-x}x^s/s!$ be the Poisson kernel, $r(x)=xE_1(x)$ with $E_1(x)=\int_x^\infty e^{-t}t^{-1}\dd t$ and $r(0)=0$, and $H(a,b)=a\ln(a/b)-a+b$. For a nonnegative measure $\sigma$ on $[0,\infty)$ define
+\begin{equation}\label{eq:F}
+F(\sigma)=\sum_{s=0}^\infty H\Bigl(\int k_s\dd\sigma,\;d_s\Bigr)+\int r\dd\sigma,
+\qquad B=\inf_{\sigma\in\cM}F(\sigma),
+\end{equation}
+where $\cM$ is the class of measures giving uniformly bounded mass to the sets $\{x:j\le\sqrt x<j+1\}$, $j\in\mathbb{N}$.
+
+\begin{theorem}[Second-order term]\label{thm:main}
+The infimum $B$ is attained by a unique $\sigma_*\in\cM$, and $0<B<1$. As $n\to\infty$,
+\begin{equation}\label{eq:main}
+C_n=\frac12\ln\frac{n\pi}{2e}+\frac{\kappa}{\sqrt n}+o\bigl(n^{-1/2}\bigr),
+\qquad
+\kappa=\sqrt{\frac{8e}{\pi}}\,\Bigl(\sum_{s=0}^\infty(d_s-q_s)-B\Bigr).
+\end{equation}
+Moreover, by certified interval arithmetic (Proposition~\ref{prop:certified}), $1.289114545\le\kappa\le1.289114818$, that is, $1.85979916\le\kappa/\ln2\le1.85979956$ in bits.
+\end{theorem}
+
+The measure $\sigma_*$ is the common limit of the optimal priors rescaled at either endpoint (Theorem~\ref{thm:poisson}). Its structure gives the following description of $\pi_n^*$ near the endpoints.
+
+\begin{corollary}[Endpoint structure]\label{cor:endpoint}
+There are a constant $c_0>0$ and an integer $N$ such that for all $n\ge N$ the following hold. The prior $\pi_n^*$ has no atom in $(0,c_0/n)$, and exactly one atom $p_{n,1}$ in $(0,5.6/n]$. As $n\to\infty$, $np_{n,1}\to x_1\in(2.4285,2.4575)$, $e^{C_n}\pi_n^*(\{0\})\to w_0\in[0.947470,0.948078]$, and
+\[
+\sqrt n\,\pi_n^*(\{0\})\longrightarrow w_0\sqrt{2e/\pi}\in[1.24638,1.24719].
+\]
+The scaled mass $e^{C_n}\pi_n^*(\{p_{n,1}\})$ converges to $\sigma_*(\{x_1\})>0$. By symmetry the same holds at the endpoint $1$.
+\end{corollary}
+
+In particular, for large $n$ the interval $(0,1/n]$ contains no atom at all, sharpening the bound of at most one atom in~\cite{FavanoEtAl26}. Theorem~\ref{thm:poisson} and Corollary~\ref{cor:endpoint} prove, with certified constants, the Poisson endpoint structure that Abbott and Machta observed numerically~\cite{AbbottMachta19}.
+
+\subsection{The obstruction and the new ingredients}
+
+The $o(1)$ term in~\eqref{eq:XB} is governed by the endpoints. In the interior, Laplace's method gives the redundancy of the Jeffreys mixture up to $O(1/(n\theta(1-\theta)))$~\cite[Remark~4]{XieBarron97}, but at distance of order $1/n$ from an endpoint the posterior is not approximately Gaussian and the Jeffreys mixture is suboptimal by a constant. An $n^{-1/2}$ correction to $C_n$ corresponds to an $O(1)$ correction to $e^{C_n}\approx\sqrt{n\pi/(2e)}$, that is, to a bounded amount of prior mass. One must therefore control the exact optimal prior on the scale $1/n$, where the binomial channel looks like a Poisson channel, and do so without any explicit form for the optimizer. The explicit priors and output laws behind the bounds of~\cite{XieBarron97,FavanoEtAl26} do not meet at this order.
+
+Three ingredients overcome this.
+\begin{enumerate}
+\item \emph{A positive harmonic reference} (Lemma~\ref{lem:reference}). The unnormalized output with entries $v_{n,s}=\binom ns e^{h_s+h_{n-s}-h_n}$ is induced by a positive measure on $[0,1]$, and
+\[
+D(\Bin(n,\theta)\Vert v_n/Z_n)=\ln Z_n-R_n(\theta)
+\]
+with an explicit $R_n$ that is exponentially small away from the endpoints. Its weights are the digamma-type weights that Cheraghchi used for Poisson and deletion channels~\cite{Cheraghchi19,CheraghchiRibeiro19}, combined at both ends.
+\item \emph{An exact variational identity} (Proposition~\ref{prop:identity}). The gap $Z_n-e^{C_n}$ equals the minimum over all nonnegative measures $\nu$ on $[0,1]$ of a convex functional $F_n(\nu)$, attained at $e^{C_n}\pi_n^*$. This turns the second-order term of $C_n$ into the limit of a sequence of convex minimization problems.
+\item \emph{A Poisson boundary-layer limit} (Theorem~\ref{thm:poisson}). Under the scalings $\theta\mapsto n\theta$ and $\theta\mapsto n(1-\theta)$, $F_n$ splits into two copies of the Poisson functional $F$ of~\eqref{eq:F}. Compactness, a cutoff construction that uses the positivity of the reference, and strict convexity give $Z_n-e^{C_n}\to2B$. The intermediate scales contribute nothing.
+\end{enumerate}
+The value $B$ is then enclosed by a primal measure and a dual certificate, and the optimality conditions of the Poisson problem locate the first atom and the endpoint mass.
+
+\emph{Sharpness and limitations.} The expansion~\eqref{eq:main} is a limit theorem: the remainder is $o(n^{-1/2})$, and the proof, which is a compactness argument, gives no rate. The coefficient $\kappa$ has no closed form; it is enclosed to nine significant digits. The growth rate of the number of atoms $k_n$, the subject of the bounds above and of heuristic scaling laws~\cite{AbbottMachta19}, is not addressed.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} fixes notation. Section~\ref{sec:reference} contains the harmonic reference and the variational identity. Section~\ref{sec:poisson} proves the boundary-layer limit and the expansion~\eqref{eq:main}. Section~\ref{sec:structure} derives the Poisson optimality conditions, the certified enclosures and Corollary~\ref{cor:endpoint}. Section~\ref{sec:numerics} compares with finite-$n$ optima, and Section~\ref{sec:discussion} discusses extensions. Routine estimates and the certification are in the appendices.
+
+%=====================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+
+Logarithms are natural. For $n\ge1$, $p\in[0,1]$ and $0\le s\le n$ let $W_{n,p}(s)=\binom ns p^s(1-p)^{n-s}$, and for a finite nonnegative measure $\nu$ on $[0,1]$ let $W_n\nu(s)=\int W_{n,p}(s)\,\nu(\dd p)$. For a prior $\pi$, $Q_\pi=W_n\pi$ is the output law and $I_n(\pi)=\int D(W_{n,p}\Vert Q_\pi)\,\pi(\dd p)$.
+
+\emph{Optimality conditions.} The capacity-achieving output $Q_n^*=W_n\pi_n^*$ is characterized by the Karush--Kuhn--Tucker conditions~\cite[Thm.~4.5.1]{Gallager68}: the optimal output satisfies
+\[
+D(W_{n,p}\Vert Q_n^*)\le C_n\quad\text{for all }p\in[0,1],\qquad\text{with equality on }\supp\pi_n^*.
+\]
+ We use the following facts from~\cite{ZiederFavanoBarlettaDytso24,FavanoEtAl26}: $\pi_n^*$ is unique, and $0,1\in\supp\pi_n^*$. Since $D(W_{n,0}\Vert Q_n^*)=-\ln Q_n^*(0)$, the scaled optimal outputs
+\begin{equation}\label{eq:ans}
+a_{n,s}=e^{C_n}Q_n^*(s)\qquad(0\le s\le n)
+\end{equation}
+satisfy $a_{n,0}=a_{n,n}=1$. We write $\nu_n^*=e^{C_n}\pi_n^*$, and $\mu_n^{\rm L}$, $\mu_n^{\rm R}$ for the images of $\nu_n^*$ under $p\mapsto np$ and $p\mapsto n(1-p)$. These are measures on $[0,n]\subset[0,\infty)$.
+
+\emph{Relative-entropy integrand.} For $a\ge0$ and $b>0$, $H(a,b)=a\ln(a/b)-a+b\ge0$ (with $H(0,b)=b$) is strictly convex in $a$. Two elementary bounds are used repeatedly:
+\begin{equation}\label{eq:Hbounds}
+H(a,b)\le\frac{(a-b)^2}{b},\qquad a\le H(a,b)+(e-1)\,b.
+\end{equation}
+The first follows from $\ln u\le u-1$, the second is the Fenchel inequality $az\le H(a,b)+b(e^z-1)$ at $z=1$.
+
+\emph{Poisson objects.} The kernel $k_s$, the weights $d_s,q_s$, the penalty $r$, the class $\cM$, the functional $F$ and the value $B$ are as in~\eqref{eq:ds}--\eqref{eq:F}. We write $K\sigma(s)=\int k_s\dd\sigma$, $J_j=\{x\ge0:j\le\sqrt x<j+1\}$, and $e_s=d_s-q_s$. Note that $0\le r(x)<e^{-x}$ for all $x\ge0$, because $e^xE_1(x)<1/x$. Vague convergence of measures on $[0,\infty)$ means convergence of integrals of continuous compactly supported functions.
+
+%=====================================================================
+\section{The Harmonic Reference and an Exact Identity}\label{sec:reference}
+
+Define, for $n\ge1$ and $0\le s\le n$,
+\begin{equation}\label{eq:vn}
+v_{n,s}=\binom ns e^{h_s+h_{n-s}-h_n},\qquad Z_n=\sum_{s=0}^n v_{n,s},
+\end{equation}
+so that $v_{n,0}=v_{n,n}=1$ and $v_{n,s}=v_{n,n-s}$. For $p\in(0,1]$ let $R_n^{\rm L}(p)=np\int_p^1(1-u)^{n-1}u^{-1}\dd u$, let $R_n^{\rm L}(0)=0$, and let $R_n(p)=R_n^{\rm L}(p)+R_n^{\rm L}(1-p)$.
+
+\begin{lemma}[Positive harmonic reference]\label{lem:reference}
+For every $n\ge1$:
+\begin{enumerate}
+\item[(a)] For all $p\in[0,1]$,
+\begin{equation}\label{eq:divergence}
+D\bigl(W_{n,p}\,\Vert\,v_n/Z_n\bigr)=\ln Z_n-R_n(p),\qquad 0\le R_n(p)\le p^n+(1-p)^n.
+\end{equation}
+\item[(b)] There is a finite nonnegative measure $\nu_n$ on $[0,1]$ with $W_n\nu_n=v_n$; its total mass is $Z_n$.
+\item[(c)] $C_n\le\ln Z_n$.
+\end{enumerate}
+\end{lemma}
+
+Part (a) is a direct computation based on $\E H_B=H_{n-1}+\ln p+\int_p^1(1-u)^{n-1}u^{-1}\dd u$ for $B\sim\Bin(n-1,p)$. Part (b) uses that $x\mapsto xH_x$ is the Laplace exponent of a spectrally negative infinitely divisible law; the measure $\nu_n$ is the law of a ratio $X_1/(X_1+X_2)$ of tilted independent variables. Part (c) follows from (a) and $I_n(\pi)\le\int D(W_{n,p}\Vert v_n/Z_n)\pi(\dd p)$. The proof is in Appendix~\ref{app:reference}. The positivity in (b) is essential below: it allows the reference to be modified near the endpoints while staying admissible.
+
+For a finite nonnegative measure $\nu$ on $[0,1]$ define the convex functional
+\begin{equation}\label{eq:Fn}
+F_n(\nu)=\sum_{s=0}^n H\bigl(W_n\nu(s),v_{n,s}\bigr)+\int R_n\dd\nu .
+\end{equation}
+
+\begin{proposition}[Exact variational identity]\label{prop:identity}
+For every probability measure $\pi$ on $[0,1]$ and $t\ge0$,
+\begin{equation}\label{eq:Ft}
+F_n(t\pi)=Z_n+t\bigl(\ln t-1-I_n(\pi)\bigr).
+\end{equation}
+Consequently $\min_{\nu\ge0}F_n(\nu)=Z_n-e^{C_n}$, the minimum is attained exactly at $\nu_n^*=e^{C_n}\pi_n^*$, and $F_n(\nu_n^*)\le F_n(\nu_n)\le2$.
+\end{proposition}
+
+\begin{IEEEproof}
+By~\eqref{eq:divergence}, $\sum_sW_{n,p}(s)\ln(W_{n,p}(s)/v_{n,s})=-R_n(p)$. Averaging over $\pi$ and subtracting $\sum_sQ_\pi(s)\ln(Q_\pi(s)/v_{n,s})$ gives $I_n(\pi)=-\int R_n\dd\pi-\sum_sQ_\pi(s)\ln(Q_\pi(s)/v_{n,s})$. Inserting this into $\sum_sH(tQ_\pi(s),v_{n,s})=t\ln t+t\sum_sQ_\pi\ln(Q_\pi/v_n)-t+Z_n$ yields~\eqref{eq:Ft}. For fixed $\pi$ the right side of~\eqref{eq:Ft} is minimized at $t=e^{I_n(\pi)}$ with value $Z_n-e^{I_n(\pi)}$, and $\nu=0$ gives $Z_n$. Every finite nonnegative measure has the form $t\pi$, and $\pi_n^*$ is the unique maximizer of $I_n$, which proves the first two claims. Finally $W_n\nu_n=v_n$, so $F_n(\nu_n)=\int R_n\dd\nu_n\le\int(p^n+(1-p)^n)\nu_n(\dd p)=v_{n,n}+v_{n,0}=2$.
+\end{IEEEproof}
+
+Thus the second-order behavior of $C_n$ is the behavior of the minimum of $F_n$. The next lemma collects the asymptotics of the reference; its proof is in Appendix~\ref{app:poisson}.
+
+\begin{lemma}[Factorization of the reference]\label{lem:factor}
+Let $A_n=n!\,e^{(1+\gamma)n-h_n}$. Then $v_{n,s}=A_nd_sd_{n-s}$, $A_n=\sqrt{2\pi en}\,(1+O(n^{-1}))$, and for $s\ge1$, with $c_s=(2\pi es)^{-1/2}$,
+\begin{equation}\label{eq:dq}
+-\frac1{6s}\le\ln\frac{d_s}{c_s}\le-\frac1{6s}+\frac1{90s^3},\qquad
+-\frac1{8s}-\frac1{2880s^3}\le\ln\frac{q_s}{c_s}\le-\frac1{8s}+\frac1{180s^3}.
+\end{equation}
+In particular $d_s\asymp(s+1)^{-1/2}$, $|e_s|\le c_s/(24s)+c_s/(85s^3)$ for $s\ge1$, $v_{n,s}\to d_s$ for fixed $s$, $c\,(\min(s,n-s)+1)^{-1/2}\le v_{n,s}\le C(\min(s,n-s)+1)^{-1/2}$ for absolute constants $c,C>0$, and
+\begin{equation}\label{eq:Zn}
+Z_n=\sqrt{\frac{n\pi}{2e}}+2\sum_{s=0}^\infty e_s+O(n^{-1/2}).
+\end{equation}
+\end{lemma}
+
+%=====================================================================
+\section{The Poisson Boundary Layer and the Second-Order Term}\label{sec:poisson}
+
+\begin{theorem}[Poisson boundary layer]\label{thm:poisson}
+\begin{enumerate}
+\item[(a)] The infimum $B$ in~\eqref{eq:F} is attained by a unique $\sigma_*\in\cM$, and $0<B<1$.
+\item[(b)] $\mu_n^{\rm L}\to\sigma_*$ and $\mu_n^{\rm R}\to\sigma_*$ vaguely on $[0,\infty)$, and for every fixed $s\ge0$, $a_{n,s}\to K\sigma_*(s)$ and $a_{n,n-s}\to K\sigma_*(s)$.
+\item[(c)] $Z_n-e^{C_n}\to2B$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Proof outline.} The details are in Appendix~\ref{app:poisson}; we describe the structure.
+
+\emph{Step 1 (compactness).} Any $\nu$ with $F_n(\nu)\le2$ gives bounded mass, uniformly in $n$, to each set $J_j$ in the scaled coordinate at either endpoint, as long as $J_j\subset[0,3n/4]$ (Lemma~\ref{lem:mass}). The reason is that $\Bin(n,x/n)$ concentrates on counts $s$ with $|\sqrt s-\sqrt x|\le2$, the reference $v_{n,s}$ is of order $(s+1)^{-1/2}$ there, and~\eqref{eq:Hbounds} bounds the output by $F_n(\nu)$ plus a multiple of $v_n$. By Proposition~\ref{prop:identity} this applies to $\nu_n^*$ and to $\nu_n$, so their endpoint images are vaguely relatively compact, and every limit point lies in $\cM$.
+
+\emph{Step 2 (convergence of the pieces).} For fixed $s$, $W_{n,x/n}(s)\to k_s(x)$ and $R_n^{\rm L}(x/n)\to r(x)$ uniformly on compact sets, with tails bounded by $e^{-x/8}$ and $e^{-x}$. Hence vague convergence of the endpoint images implies convergence of each fixed output coordinate and of the penalty. The map $\sigma\mapsto K\sigma$ is injective on $\cM$, by analyticity of the Laplace transform, so the reference measures have a unique endpoint limit $\rho$ with $K\rho=d$.
+
+\emph{Step 3 (upper bound).} Fix $\sigma\in\cM$ with $F(\sigma)<\infty$ and $R\ge1$. Remove from $\nu_n$ its part at scaled distance at most $4R^2$ from each endpoint, using a cutoff $\chi_R$ that is linear in $\sqrt x$, and insert the corresponding part of $\sigma$ at both ends. Since $\nu_n\ge0$ and the two cutoffs have disjoint supports, the result is a nonnegative measure $\nu_{n,R}$. Its output differs from $v_n$ only by factorially small amounts away from the endpoints, so $F_n(\nu_{n,R})\to2F(\sigma_R)$, where $\sigma_R=(1-\chi_R)\rho+\chi_R\sigma$. A cutoff lemma gives $F(\sigma_R)\to F(\sigma)$ as $R\to\infty$. By Proposition~\ref{prop:identity}, $\limsup_n(Z_n-e^{C_n})\le2B$.
+
+\emph{Step 4 (lower bound, uniqueness).} Along a subsequence the two endpoint images of $\nu_n^*$ converge to $\sigma_{\rm L},\sigma_{\rm R}\in\cM$. Discarding all output terms of $F_n(\nu_n^*)$ except the first and last $S$, which is allowed because $H\ge0$, and letting $n\to\infty$ and then $S\to\infty$ gives $\liminf_n(Z_n-e^{C_n})\ge F(\sigma_{\rm L})+F(\sigma_{\rm R})\ge2B$. Together with Step 3, both limits attain $B$. Strict convexity of $H(\cdot,d_s)$ and injectivity of $K$ make the minimizer unique, so the full sequences converge.
+
+The lower bound discards whatever cost $F_n(\nu_n^*)$ carries at the intermediate scales $1\ll np\ll n$, and the upper bound shows that this cost vanishes in the limit. No separate interior analysis is needed.
+
+\begin{IEEEproof}[Proof of~\eqref{eq:main} given Theorem~\ref{thm:poisson}]
+By Lemma~\ref{lem:factor} the series $\sum_se_s$ converges absolutely. By Theorem~\ref{thm:poisson}(c) and~\eqref{eq:Zn},
+\[
+e^{C_n}=Z_n-2B+o(1)=\sqrt{\frac{n\pi}{2e}}\,\Bigl(1+\frac{2(\sum_se_s-B)+o(1)}{\sqrt{n\pi/(2e)}}\Bigr).
+\]
+Taking logarithms gives $C_n=\frac12\ln\frac{n\pi}{2e}+2(\sum_se_s-B)\sqrt{2e/(n\pi)}+o(n^{-1/2})$, which is~\eqref{eq:main} since $2\sqrt{2e/\pi}=\sqrt{8e/\pi}$.
+\end{IEEEproof}
+
+\begin{remark}\label{rem:interpretation}
+By Lemma~\ref{lem:reference}(c) and~\eqref{eq:Zn}, $\ln Z_n=\frac12\ln\frac{n\pi}{2e}+\sqrt{8e/\pi}\,(\sum_se_s)\,n^{-1/2}+O(n^{-1})$ is an upper bound on $C_n$ whose second-order coefficient is $\sqrt{8e/\pi}\sum_se_s\approx1.4408$. The endpoint correction $-\sqrt{8e/\pi}\,B\approx-0.1516$ is the gain from the two Poisson boundary layers: the reference measure has cost $F_n(\nu_n)=\int R_n\dd\nu_n\to2\int r\dd\rho$, and the optimal prior lowers the cost to $Z_n-e^{C_n}\to2B\le2\int r\dd\rho$ by deviating from the reference on the scale $1/n$. The remainder $o(n^{-1/2})$ in~\eqref{eq:main} is not effective, since Steps 1--4 are compactness arguments.
+\end{remark}
+
+%=====================================================================
+\section{Endpoint Structure of the Optimal Prior}\label{sec:structure}
+
+\subsection{Uniform bounds and the Poisson optimality conditions}
+
+\begin{lemma}[Uniform output bounds and endpoint exclusion]\label{lem:uniform}
+There are absolute constants $C_1,C_2,c_0>0$ such that for all $n\ge1$ and $0\le s\le n$, with $m=\min(s,n-s)$,
+\begin{equation}\label{eq:abounds}
+a_{n,s}\le C_1\sqrt{m+1},\qquad -\ln a_{n,s}\le C_2\sqrt{m+1}\,\ln(m+2),
+\end{equation}
+and $\pi_n^*$ has no atom $p$ with $0<np<c_0$ or $0<n(1-p)<c_0$.
+\end{lemma}
+
+The upper bound follows from the local mass bound and a Chernoff tail; the lower bound from the optimality condition at $p=s/n$. Endpoint exclusion follows by writing $D(\Bin(n,x/n)\Vert Q_n^*)-C_n=x\ln x+\mathcal H_n(x)$ with $\mathcal H_n$ analytic on $|z|<n$, $\mathcal H_n(0)=0$ and uniformly bounded on a fixed disk, so that $x\ln x$ dominates for small $x$. The proof is in Appendix~\ref{app:structure}.
+
+Let $a_s=K\sigma_*(s)$ and $g_s=\ln(a_s/d_s)$. The \emph{Poisson slack function} is
+\begin{equation}\label{eq:Gstar}
+G_*(x)=r(x)+\sum_{s=0}^\infty g_s\,k_s(x)=-\sum_{s=0}^\infty k_s(x)\ln\frac{k_s(x)}{a_s}\qquad(x\ge0).
+\end{equation}
+The second expression is the Poisson analogue of $C_n-D(\Bin(n,\theta)\Vert Q_n^*)$; the two agree by the identity $\E h_Y=x(\ln x+\gamma+E_1(x))$ for $Y\sim\Poi(x)$.
+
+\begin{proposition}[Poisson optimality conditions]\label{prop:kkt}
+The scaled outputs satisfy $a_0=1$, $0<a_s\le C_1\sqrt{s+1}$ and $-\ln a_s\le C_2\sqrt{s+1}\ln(s+2)$. The series~\eqref{eq:Gstar} converges for every $x\ge0$ and defines a function that is real-analytic on $(0,\infty)$, and
+\begin{equation}\label{eq:Fnconv}
+C_n-D\bigl(\Bin(n,x/n)\,\Vert\,Q_n^*\bigr)\longrightarrow G_*(x)
+\end{equation}
+uniformly on compact subsets of $[0,\infty)$, together with all $x$-derivatives uniformly on compact subsets of $(0,\infty)$. Moreover $G_*\ge0$ on $[0,\infty)$, $G_*=0$ on $\supp\sigma_*$, and $\supp\sigma_*$ is locally finite in $[0,\infty)$ and unbounded.
+\end{proposition}
+
+The convergence~\eqref{eq:Fnconv} follows from Lemma~\ref{lem:uniform} and Theorem~\ref{thm:poisson}(b) by dominated convergence of a power series on complex disks (Appendix~\ref{app:structure}). Then $G_*\ge0$ is the limit of the finite optimality conditions, and the support statement follows because $\mu_n^{\rm L}$ gives no mass to compact sets where $G_*>0$, for large $n$.
+
+\subsection{Certified enclosures}
+
+The value $B$ is enclosed by weak duality. For $m\ge0$ and $f\in\mathbb R^{m+1}$ let $G_f=r+\sum_{s\le m}f_sk_s$ and $b_s=d_se^{f_s}$ for $s\le m$, $b_s=d_s$ for $s>m$. Then for every $\sigma\in\cM$,
+\begin{equation}\label{eq:duality}
+F(\sigma)=\sum_{s=0}^md_s(1-e^{f_s})+\sum_{s=0}^\infty H\bigl(K\sigma(s),b_s\bigr)+\int G_f\dd\sigma,
+\end{equation}
+since $H(a,d)-H(a,de^f)=af+d(1-e^f)$. If $G_f\ge0$ on $[0,\infty)$, the last two terms are nonnegative, and $B\ge\sum_{s\le m}d_s(1-e^{f_s})$. Moreover, when $\sigma=\sigma_*$ the last two terms are at most $\delta=B^{\rm up}-\sum_{s\le m}d_s(1-e^{f_s})$ for any upper bound $B^{\rm up}\ge B$; this controls $\ln(a_s/b_s)$ in a weighted $\ell^2$ norm and hence $G_*-G_f$ and its derivatives.
+
+\begin{proposition}[Certified constants]\label{prop:certified}
+The following hold, by outward-rounded interval arithmetic:
+\begin{enumerate}
+\item[(a)] $0.057634956761\le B\le0.057635058971$ and
+\[
+0.5476103848\le\sum_{s\ge0}(d_s-q_s)\le0.5476103864;
+\]
+hence $1.289114545\le\kappa\le1.289114818$.
+\item[(b)] $G_*>0$ on $(0,5.6]\setminus\{x_1\}$ for a unique $x_1\in(2.4285,2.4575)$, $G_*''>0$ on $[1.9,2.9]$, and $\sigma_*$ has an atom at $x_1$. Thus $\supp\sigma_*\cap(0,5.6]=\{x_1\}$.
+\item[(c)] $0.947470\le w_0:=\sigma_*(\{0\})\le0.948078$, and $1.24638\le w_0\sqrt{2e/\pi}\le1.24719$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}[Proof sketch]
+(a) The lower bound on $B$ uses~\eqref{eq:duality} with $m=68$ and a dual vector $f$ for which $G_f\ge0$ is verified on $[0,\infty)$; the upper bound evaluates $F$ at a measure with $14$ atoms and the density $(2\pi e)^{-1/2}x^{-1/2}$ on $[T,\infty)$, $T\approx144.96$. The sum $\sum(d_s-q_s)$ is computed to $s=8000$ with the tail bounded by~\eqref{eq:dq}. The gap $\delta\le1.0221\cdot10^{-7}$ then gives (b) and (c) through Proposition~\ref{prop:kkt}: $G_*$ is within explicit error bounds of $G_f$ together with two derivatives, which yields positivity on $(0,1.9]$ and on $[2.9,5.6]$, strict convexity on $[1.9,2.9]$, and derivative signs at $2.4285$ and $2.4575$; existence of the atom follows because the mass $\int k_1\dd\sigma_*$ cannot be carried elsewhere. The mass $w_0=1-\int_{x>0}e^{-x}\dd\sigma_*$ is bracketed by integrating two polynomials of degree $4$ and $5$ against $e^{-x}\dd\sigma_*$. All details are in Appendix~\ref{app:certify}.
+\end{IEEEproof}
+
+The localization of $x_1$ is only as precise as $\sqrt\delta$ allows: near a double zero of $G_*$ an error of size $\epsilon$ in $G_*$ moves the zero by about $\sqrt{2\epsilon/G_*''(x_1)}$, and numerically $G_*''(x_1)\approx0.0167$ is small. With the present value of $\delta$ we could not isolate the second positive atom, which numerically lies near $7.25$.
+
+\subsection{\texorpdfstring{Finite-$n$}{Finite-n} consequences}
+
+\begin{IEEEproof}[Proof of Corollary~\ref{cor:endpoint}]
+Let $c_0<1.9$ be the constant of Lemma~\ref{lem:uniform}, so $\mu_n^{\rm L}$ has no mass in $(0,c_0)$. Let $I=(2.4285,2.4575)$. By Proposition~\ref{prop:certified}(b), $G_*$ is strictly positive on the compact set $[c_0,5.6]\setminus I$: on $[1.9,2.4285]$ it is strictly decreasing to a positive value because $G_*$ is convex there with $G_*'<0$ at the right end and a zero at $x_1>2.4285$, and similarly on $[2.4575,2.9]$. By~\eqref{eq:Fnconv} in $C^2$, for all large $n$ the function $\phi_n(x)=C_n-D(\Bin(n,x/n)\Vert Q_n^*)$ is positive on $[c_0,5.6]\setminus I$ and strictly convex on $\bar I$. Atoms of $\mu_n^{\rm L}$ are zeros of $\phi_n\ge0$, so for large $n$ there is no atom in $(0,5.6]\setminus I$ and at most one in $I$, since a nonnegative strictly convex function has at most one zero. There is at least one: if $U$ is an open neighborhood of $x_1$ in $I$, vague convergence gives $\liminf_n\mu_n^{\rm L}(U)\ge\sigma_*(U)>0$. Every limit point of the zero $np_{n,1}$ is a zero of $G_*$ in $\bar I$, hence equals $x_1$.
+
+For the masses, let $\varphi$ be continuous with $\varphi=1$ on $[0,c_0/2]$ and $\varphi=0$ on $[c_0,\infty)$. Then $e^{C_n}\pi_n^*(\{0\})=\int\varphi\dd\mu_n^{\rm L}\to\int\varphi\dd\sigma_*=w_0$, since neither $\mu_n^{\rm L}$ nor $\sigma_*$ charges $(0,c_0)$. A continuous $\psi$ equal to $1$ on $\bar I$ and supported in $(c_0,5.6)$ gives $e^{C_n}\pi_n^*(\{p_{n,1}\})\to\sigma_*(\{x_1\})$ in the same way. Finally $e^{C_n}=\sqrt{n\pi/(2e)}\,(1+o(1))$ by Theorem~\ref{thm:main}, so $\sqrt n\,\pi_n^*(\{0\})\to w_0\sqrt{2e/\pi}$. The endpoint $1$ is handled with $\mu_n^{\rm R}$.
+\end{IEEEproof}
+
+%=====================================================================
+\section{Comparison with \texorpdfstring{Finite-$n$}{Finite-n} Optima}\label{sec:numerics}
+
+Table~\ref{tab:numerics} compares the limits with numerically optimal priors. These values are floating-point computations, not proofs. For each $n$ the prior was computed by the Blahut--Arimoto algorithm followed by Newton's method on the optimality conditions; its optimality was confirmed a posteriori by the bracket $I_n(\pi)\le C_n\le\max_pD(W_{n,p}\Vert Q_\pi)$, whose width is below $10^{-13}$ in all cases.
+
+\begin{table}[t]
+\caption{Finite-$n$ optima (floating point, illustrative) versus the certified limits}
+\label{tab:numerics}
+\centering
+\begin{tabular}{@{}rrcccccc@{}}
+\toprule
+$n$ & $k_n$ & $C_n$ (nats) & $\sqrt n\,(C_n-\frac12\ln\frac{n\pi}{2e})$ & $\frac12(Z_n-e^{C_n})$ & $np_{n,1}$ & $e^{C_n}\pi_n^*(\{0\})$ & $\sqrt n\,\pi_n^*(\{0\})$\\
+\midrule
+20 & 7 & 1.484168070 & 1.165039 & 0.0564705 & 2.35701 & 0.950506 & 0.96362 \\
+50 & 11 & 1.852304803 & 1.205631 & 0.0571513 & 2.41158 & 0.948935 & 1.05263 \\
+100 & 17 & 2.151184831 & 1.228084 & 0.0573978 & 2.42697 & 0.948378 & 1.10340 \\
+200 & 27 & 2.462978189 & 1.244906 & 0.0575174 & 2.43472 & 0.948101 & 1.14212 \\
+300 & 34 & 2.650002907 & 1.252625 & 0.0575568 & 2.43730 & 0.948009 & 1.16009 \\
+\midrule
+limit & -- & -- & $\kappa\approx1.2891147$ & $B\approx0.0576350$ & $x_1\approx2.442$ & $w_0\approx0.9478$ & $\approx1.2469$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every column moves monotonically towards its limit. The scaled endpoint mass converges slowly because $e^{C_n}/\sqrt{n\pi/(2e)}-1$ is of order $n^{-1/2}$. A fit of the form $\kappa_0+\kappa_1n^{-1/2}+\kappa_2n^{-1}$ through the values of $\sqrt n\,(C_n-\frac12\ln\frac{n\pi}{2e})$ at $n=100,200,300$ gives $\kappa_0\approx1.28895$, within $2\cdot10^{-4}$ of the certified $\kappa$. The data are consistent with a next correction of order $n^{-1}$ in $C_n$, but they cannot exclude intermediate powers.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\emph{Capacity versus regret.} For the minimax regret, the $n^{-1/2}$ coefficient $\frac{2\sqrt2}{3\sqrt\pi}$ corresponds to the constant term in the Shtarkov sum $\sqrt{n\pi/2}+\frac23+O(n^{-1/2})$, just as $\kappa$ corresponds to the constant term $2(\sum_se_s-B)$ in $e^{C_n}$. The regret coefficient is explicit because the regret-optimal distribution, the normalized maximum likelihood, is known in closed form. For the capacity the optimizer is an implicit discrete prior, and Theorem~\ref{thm:main} shows that the endpoint contribution is the value of a convex variational problem on the Poisson scale. Its minimizer is again discrete (Proposition~\ref{prop:kkt}), so the discreteness of $\pi_n^*$ persists in the limit near the endpoints even though $\pi_n^*$ converges weakly to the continuous Jeffreys prior.
+
+\emph{Extensions.} We expect the same scheme to apply to the minimax expected redundancy of memoryless sources over larger alphabets. A product of harmonic weights over the letters gives a candidate reference, and the boundary layers become the faces of the simplex, where Poisson boundary problems of different dimensions interact. A quantitative version of Steps 3 and 4, for example a rate for $F(\sigma_R)\to F(\sigma)$ together with a stability estimate for the minimizer, would give an explicit error term in~\eqref{eq:main}. The finite-$n$ data suggest that the next correction is of order $n^{-1}$.
+
+\emph{Verification.} The analytic arguments were checked line by line in independent reviews. The interval computations of Proposition~\ref{prop:certified} use exact rational inputs and outward-rounded interval arithmetic in the \texttt{mpmath} library~\cite{mpmath}. All enclosures were reproduced by a second, independently written program that uses the midpoint-radius ball arithmetic of Arb~\cite{Johansson17} and different cell decompositions. The certification scripts, the dual and primal witnesses, and the script for Table~\ref{tab:numerics} are available in the supplementary verification code. A formalization of the analytic arguments in Lean~4 has not yet been carried out.
+
+%=====================================================================
+\appendices
+
+\section{Proof of Lemma~\ref{lem:reference}}\label{app:reference}
+
+\emph{(a)} For $j\ge0$, $H_j=\int_0^1(1-t^j)(1-t)^{-1}\dd t$. For $B\sim\Bin(n-1,p)$, $\E t^B=(1-p+pt)^{n-1}$, and the substitution $u=p(1-t)$ gives
+\[
+\E H_B=\int_0^p\frac{1-(1-u)^{n-1}}{u}\dd u=H_{n-1}+\ln p+\int_p^1\frac{(1-u)^{n-1}}{u}\dd u .
+\]
+For $S\sim\Bin(n,p)$ the size-bias identity $\E[Sf(S-1)]=np\,\E f(B)$ gives $\E h_S=np\,\E H_B=np(H_{n-1}+\ln p)+R_n^{\rm L}(p)$, and applying the same identity to $n-S\sim\Bin(n,1-p)$ gives $\E h_{n-S}=n(1-p)(H_{n-1}+\ln(1-p))+R_n^{\rm L}(1-p)$. Since $\ln(W_{n,p}(s)Z_n/v_{n,s})=\ln Z_n+s\ln p+(n-s)\ln(1-p)-h_s-h_{n-s}+h_n$ and $h_n=nH_{n-1}$, taking expectations gives~\eqref{eq:divergence} for $p\in(0,1)$; the cases $p\in\{0,1\}$ follow by continuity or by direct evaluation. Bounding $u^{-1}\le p^{-1}$ in $R_n^{\rm L}(p)$ gives $0\le R_n^{\rm L}(p)\le(1-p)^n$, and similarly $R_n^{\rm L}(1-p)\le p^n$.
+
+\emph{(b)} For real $x\ge0$, $H_x=\int_0^\infty(1-e^{-xt})(e^t-1)^{-1}\dd t$ extends the harmonic numbers, and an integration by parts with $\frac{\dd}{\dd t}\bigl(-(e^t-1)^{-1}\bigr)=e^t(e^t-1)^{-2}$ gives
+\[
+xH_x=\int_0^\infty\bigl(e^{-xt}-1+xt\bigr)\frac{e^t}{(e^t-1)^2}\dd t ;
+\]
+the boundary terms vanish at $0$ and at $\infty$. The density $\lambda(t)=e^t(e^t-1)^{-2}$ satisfies
+\[
+\int_0^\infty\min(t,t^2)\,\lambda(t)\dd t<\infty .
+\]
+Hence, by the L\'evy--Khintchine representation and the exponential-moment criterion for infinitely divisible laws~\cite[Thm.~25.17]{Sato99}, there is a real random variable $Y$, infinitely divisible with L\'evy measure $\lambda(-y)\dd y$ on $(-\infty,0)$, such that $\E e^{xY}=e^{xH_x}$ for all $x\ge0$. Let $X=e^Y$ with probability $e^{-1}$ and $X=0$ otherwise. Since $sH_s-1=sH_{s-1}$ for $s\ge1$, we get $\E X^s=e^{sH_s-1}=e^{h_s}$ for $s\ge1$, and $\E X^0=1=e^{h_0}$. Let $X_1,X_2$ be independent copies of $X$, and let $\tilde\Prob$ be the law tilted by $(X_1+X_2)^n/\E(X_1+X_2)^n$. By the binomial theorem $\E(X_1+X_2)^n=\sum_s\binom ns e^{h_s+h_{n-s}}=e^{h_n}Z_n$, and $X_1+X_2>0$ $\tilde\Prob$-almost surely. Under $\tilde\Prob$ put $\Theta=X_1/(X_1+X_2)$. Then
+\[
+\tilde\E\,W_{n,\Theta}(s)=\binom ns\frac{\E X_1^sX_2^{n-s}}{\E(X_1+X_2)^n}=\frac{v_{n,s}}{Z_n}.
+\]
+Thus $\nu_n=Z_n\cdot\mathrm{law}_{\tilde\Prob}(\Theta)$ satisfies $W_n\nu_n=v_n$.
+
+\emph{(c)} For every prior $\pi$, $I_n(\pi)=\int D(W_{n,p}\Vert Q_\pi)\pi(\dd p)\le\int D(W_{n,p}\Vert v_n/Z_n)\pi(\dd p)\le\ln Z_n$ by~\eqref{eq:divergence}.
+
+\section{Proofs for Section~\ref{sec:poisson}}\label{app:poisson}
+
+\subsection{Proof of Lemma~\ref{lem:factor}}
+
+The factorization follows from $\binom ns=n!/(s!(n-s)!)$ and
+\[
+e^{h_s+h_{n-s}-h_n}=e^{h_s-(1+\gamma)s}\,e^{h_{n-s}-(1+\gamma)(n-s)}\,e^{(1+\gamma)n-h_n}.
+\]
+ Write $\ln s!=s\ln s-s+\frac12\ln(2\pi s)+\varrho_s$ with $\frac1{12s}-\frac1{360s^3}\le\varrho_s\le\frac1{12s}$, and $H_s=\ln s+\gamma+\frac1{2s}-\frac1{12s^2}+\epsilon_s$ with $0\le\epsilon_s\le\frac1{120s^4}$; both are enveloping asymptotic expansions~\cite[\S5.11]{DLMF}, since $H_s=\psi(s+1)+\gamma$. Then $\ln(d_s/c_s)=s(H_s-\ln s-\gamma)-\frac12-\varrho_s$ and $\ln(q_s/c_s)=\varrho_{2s}-2\varrho_s$, which give~\eqref{eq:dq}. The bound on $|e_s|$ follows from $e_s=q_s(e^y-1)$ with $y=\ln(d_s/q_s)\in[-\frac1{24s}-\frac1{180s^3},0)$ and $q_s\le c_s$. The expansion of $A_n$ follows from $h_n=nH_{n-1}=n\ln n+\gamma n-\frac12+O(n^{-1})$ and Stirling's formula. For fixed $s$, $A_nd_{n-s}\to1$, so $v_{n,s}\to d_s$; the two-sided bound on $v_{n,s}$ follows from $A_n\asymp\sqrt n$ and $d_j\asymp(j+1)^{-1/2}$.
+
+For~\eqref{eq:Zn}, let $u_s=4^{-s}\binom{2s}s$, so $q_s=\beta u_s$ with $\beta=(2e)^{-1/2}$, and $\sum_{s=0}^nu_su_{n-s}=1$ because $\sum_su_sz^s=(1-z)^{-1/2}$. Then
+\[
+\sum_{s=0}^nd_sd_{n-s}=\beta^2+2\beta\sum_{s=0}^ne_su_{n-s}+\sum_{s=0}^ne_se_{n-s}.
+\]
+Since $u_j=(\pi j)^{-1/2}(1+O(j^{-1}))$, for $s\le n/2$ we have $|u_{n-s}-(\pi n)^{-1/2}|=O((s+1)n^{-3/2})$; with $|e_s|=O((s+1)^{-3/2})$ and $\sum_{j\le n}u_j=O(\sqrt n)$ this gives $\sum_se_su_{n-s}=(\pi n)^{-1/2}\sum_{s\ge0}e_s+O(n^{-1})$ and $\sum_se_se_{n-s}=O(n^{-3/2})$. Multiplying by $A_n=\sqrt{2\pi en}(1+O(n^{-1}))$ and using $A_n\beta^2=\sqrt{n\pi/(2e)}$ and $2A_n\beta(\pi n)^{-1/2}=2+O(n^{-1})$ gives~\eqref{eq:Zn}.
+
+\subsection{Local mass bound}
+
+\begin{lemma}[Local mass bound]\label{lem:mass}
+There is an absolute constant $C_0$ such that the following holds for every $n\ge1$ and every finite nonnegative measure $\nu$ on $[0,1]$ with $F_n(\nu)\le2$. If $\mu$ is the image of $\nu$ under $p\mapsto np$ or $p\mapsto n(1-p)$, then $\mu(J_j\cap[0,3n/4])\le C_0$ for all $j\ge0$, and $\mu([0,x])\le C_0(1+\sqrt x)$ for all $x\ge0$.
+\end{lemma}
+
+\begin{IEEEproof}
+By symmetry of $v_n$ and $R_n$ it suffices to treat $p\mapsto np$. Let $a=W_n\nu$. Summing the second inequality of~\eqref{eq:Hbounds} over all $s$ gives $\nu([0,1])\le2+(e-1)Z_n\le C\sqrt n$. Under $S\sim\Bin(n,x/n)$ with $x>0$, $\E(\sqrt S-\sqrt x)^2\le\E(S-x)^2/x\le1$, so $\Prob(|\sqrt S-\sqrt x|<2)\ge3/4$; this also holds for $x=0$. Hence, with $U_j=\{s:(j-2)_+\le\sqrt s\le j+3\}$,
+\[
+\tfrac34\,\mu(J_j\cap[0,3n/4])\le\sum_{s\in U_j}a_s\le F_n(\nu)+(e-1)\sum_{s\in U_j}v_{n,s},
+\]
+where the last step is~\eqref{eq:Hbounds} summed over $U_j$. If $J_j$ meets $[0,3n/4]$ then $U_j\subset[0,7n/8]$ for $n\ge n_0$, so $v_{n,s}\le C(s+1)^{-1/2}$ on $U_j$ by Lemma~\ref{lem:factor}, and $\sum_{s\in U_j}(s+1)^{-1/2}\le 13$. For $n<n_0$ the total-mass bound suffices. This proves the first claim, and summing over $j\le\sqrt x$ gives the second for $x\le3n/4$. For $x>3n/4$ use $\mu([0,x])\le C\sqrt n$.
+\end{IEEEproof}
+
+By Proposition~\ref{prop:identity}, Lemma~\ref{lem:mass} applies to $\nu_n^*$ and to $\nu_n$.
+
+\subsection{Kernels, penalty and injectivity}
+
+\begin{lemma}\label{lem:kernels}
+\begin{enumerate}
+\item[(i)] For fixed $s$ and $X>0$, $\sup_{0\le x\le\min(X,n)}|W_{n,x/n}(s)-k_s(x)|\to0$; and $W_{n,x/n}(s)\le e^{-x/8}$, $k_s(x)\le e^{-x/8}$ for $x\ge2s$.
+\item[(ii)] $R_n^{\rm L}(x/n)\to r(x)$ uniformly on $[0,X]$, and $R_n^{\rm L}(x/n)\le e^{-x}$.
+\item[(iii)] If $\mu_n$ are measures on $[0,n]$ with $\mu_n(J_j\cap[0,3n/4])\le C$ and $\mu_n([0,x])\le C(1+\sqrt x)$ for all $j$ and $x$, and $\mu_n\to\sigma$ vaguely, then $\sigma\in\cM$, $\int W_{n,x/n}(s)\dd\mu_n\to K\sigma(s)$ for each $s$, and $\int R_n^{\rm L}(x/n)\dd\mu_n\to\int r\dd\sigma$.
+\item[(iv)] $k_s(x)\le(s+1)^{-1/2}e^{-(\sqrt x-\sqrt s)^2}$ for all $s\ge0$, $x\ge0$.
+\item[(v)] $K$ is injective on $\cM$.
+\end{enumerate}
+\end{lemma}
+
+\begin{IEEEproof}
+(i) $W_{n,x/n}(s)=\frac{n(n-1)\cdots(n-s+1)}{n^s}\frac{x^s}{s!}(1-\frac xn)^{n-s}$ converges uniformly on compact sets. The tail bounds are the multiplicative Chernoff bound $\Prob(S\le s)\le\exp(-(x-s)^2/(2x))$ for binomial and Poisson variables of mean $x\ge s$.
+
+(ii) Substituting $u=t/n$, $R_n^{\rm L}(x/n)=x\int_x^n(1-t/n)^{n-1}t^{-1}\dd t$, while $r(x)=x\int_x^\infty e^{-t}t^{-1}\dd t$. For $n\ge2$, $(1-t/n)^{n-1}\mathbf 1_{t\le n}\le e^{-t/2}$, and $(1-t/n)^{n-1}\to e^{-t}$ uniformly on $[0,1]$. Splitting the integral at $t=1$ gives $|R_n^{\rm L}(x/n)-r(x)|\le x\ln(1/x)\,\epsilon_n+x\int_1^\infty|(1-t/n)^{n-1}\mathbf 1_{t\le n}-e^{-t}|\dd t$ with $\epsilon_n\to0$, and the last integral tends to $0$ by dominated convergence. The bound is $R_n^{\rm L}(p)\le(1-p)^n$.
+
+(iii) For an open set $U$ with compact closure, $\sigma(U)\le\liminf_n\mu_n(U)$. Applying this to an open neighborhood of $J_j$ that meets only $J_{j-1}$, $J_j$ and $J_{j+1}$ gives $\sigma(J_j)\le3C$, so $\sigma\in\cM$. Given $\epsilon>0$, choose $X\ge2s$ with $\sum_{i\ge X}e^{-i/8}C(2+\sqrt{i+1})<\epsilon$; by (i) the contributions of $x\ge X$ to both integrals are below $\epsilon$. On $[0,X+1]$, replace the integrand by a continuous cutoff version and use uniform convergence and vague convergence. The penalty is handled in the same way using (ii) and $r\le e^{-x}$.
+
+(iv) For $s,x>0$ let $u=\sqrt{x/s}$. Then $x-s-s\ln(x/s)=s(u^2-1-2\ln u)\ge s(u-1)^2=(\sqrt x-\sqrt s)^2$, since $u-1\ge\ln u$. Hence $k_s(x)\le k_s(s)e^{-(\sqrt x-\sqrt s)^2}$ with $k_s(s)=e^{-s}s^s/s!\le(2\pi s)^{-1/2}\le(s+1)^{-1/2}$. The cases $s=0$ or $x=0$ are direct.
+
+(v) Let $\eta=\sigma_1-\sigma_2$ with $K\sigma_1=K\sigma_2$. The mass bound makes $L(z)=\int e^{-zx}\dd\eta(x)$ analytic on $\Re z>0$, and $L^{(s)}(1)=(-1)^s\int x^se^{-x}\dd\eta=(-1)^ss!\,(K\sigma_1(s)-K\sigma_2(s))=0$ for all $s$. Hence $L\equiv0$, so $\int e^{-(j+1)x}\dd\eta=0$ for $j\ge0$. The image $\tau$ of $e^{-x}\eta(\dd x)$ under $x\mapsto e^{-x}$ is a finite signed measure on $(0,1]$ with all moments zero, so $\tau=0$ by the Weierstrass theorem, and $\eta=0$.
+\end{IEEEproof}
+
+By Lemmas~\ref{lem:mass} and~\ref{lem:kernels}(iii), the endpoint images of the reference $\nu_n$ are vaguely relatively compact, and every limit $\rho$ satisfies $K\rho(s)=\lim v_{n,s}=d_s$. By Lemma~\ref{lem:kernels}(v) the limit is unique, so both endpoint images of $\nu_n$ converge to $\rho\in\cM$ with $K\rho=d$.
+
+\subsection{The cutoff lemma}
+
+For $R\ge1$ let $\chi_R(x)=1$ for $\sqrt x\le R$, $\chi_R(x)=2-\sqrt x/R$ for $R\le\sqrt x\le2R$, and $\chi_R(x)=0$ for $\sqrt x\ge2R$. For $\sigma\in\cM$ let $\sigma_R=(1-\chi_R)\rho+\chi_R\sigma\in\cM$.
+
+\begin{lemma}[Cutoff]\label{lem:cutoff}
+If $\sigma\in\cM$ and $F(\sigma)<\infty$, then $F(\sigma_R)\to F(\sigma)$ as $R\to\infty$.
+\end{lemma}
+
+\begin{IEEEproof}
+Write $\|z\|_d^2=\sum_sz_s^2/d_s$. By Lemma~\ref{lem:kernels}(iv) and the mass bound on the sets $J_j$, $K\sigma(s)\le C_\sigma(s+1)^{-1/2}$, and also $\int|\sqrt x-\sqrt s|\,k_s(x)\dd(\sigma+\rho)(x)\le C_\sigma(s+1)^{-1/2}$. Since $d_s\asymp(s+1)^{-1/2}$, the ratios $K\sigma(s)/d_s$ are bounded; for bounded ratios $H(a,b)\ge c\,(a-b)^2/b$, so $z=K\sigma-d$ has $\|z\|_d<\infty$. Now $K\sigma_R(s)-d_s=\chi_R(s)z_s+\varepsilon_R(s)$ with $\varepsilon_R(s)=\int(\chi_R(x)-\chi_R(s))k_s(x)\dd(\sigma-\rho)(x)$. Since $\chi_R$ is $1/R$-Lipschitz in $\sqrt x$, $|\varepsilon_R(s)|\le C_\sigma R^{-1}(s+1)^{-1/2}$ for $s\le9R^2$. For $s>9R^2$ only $x\le4R^2$ contributes, where $|\sqrt x-\sqrt s|\ge\sqrt s/3$, and splitting the Gaussian factor of Lemma~\ref{lem:kernels}(iv) in two gives $|\varepsilon_R(s)|\le C_\sigma e^{-s/18}(s+1)^{-1/2}$. Hence $\|\varepsilon_R\|_d^2=O_\sigma(R^{-1})$, while $\chi_Rz\to z$ in $\|\cdot\|_d$ by dominated convergence. So $K\sigma_R-d\to K\sigma-d$ in $\|\cdot\|_d$. Each term $H(K\sigma_R(s),d_s)$ converges, and the tails $\sum_{s\ge S}H(K\sigma_R(s),d_s)\le\sum_{s\ge S}(K\sigma_R(s)-d_s)^2/d_s$ are small uniformly in $R$ for large $S$, by~\eqref{eq:Hbounds} and norm convergence. The penalty $\int r\dd\sigma_R$ converges by dominated convergence, since $r\le e^{-x}$.
+\end{IEEEproof}
+
+\subsection{Proof of Theorem~\ref{thm:poisson}}
+
+\emph{Upper bound.} Let $\sigma\in\cM$ with $F(\sigma)<\infty$, let $R\ge1$, and let $n>8R^2$. Define
+\[
+\nu_{n,R}=\bigl(1-\chi_R(np)-\chi_R(n(1-p))\bigr)\nu_n+\bigl(\chi_R\sigma\bigr)\circ(np)^{-1}+\bigl(\chi_R\sigma\bigr)\circ(n(1-p))^{-1},
+\]
+where the last two terms are the images of $\chi_R\sigma$ under $x\mapsto x/n$ and $x\mapsto1-x/n$. The two cutoffs have disjoint supports because $np+n(1-p)=n>8R^2$, so $\nu_{n,R}\ge0$ by Lemma~\ref{lem:reference}(b). Its left endpoint image converges vaguely to $\sigma_R$, and likewise at the right endpoint. The hypotheses of Lemma~\ref{lem:kernels}(iii) hold for these images with $C=C_0+\sup_j\sigma(J_j)+2\sigma([0,4R^2])$, by Lemma~\ref{lem:mass} applied to $\nu_n$, because the piece of $\nu_{n,R}$ inserted at the opposite endpoint has total mass $\sigma\chi_R([0,\infty))\le\sigma([0,4R^2])$. The output differs from $v_n$ by the left correction $\int\chi_R(x)W_{n,x/n}(s)\dd(\sigma-\mu)(x)$, where $\mu$ is the left image of $\nu_n$, and by the analogous right correction. Since $W_{n,x/n}(s)\le x^s/s!$, the left correction is bounded by $C_{R,\sigma}g_R(s)$ with $g_R(s)=(4R^2)^s/s!$, and the right one by $C_{R,\sigma}g_R(n-s)$. With $1/v_{n,s}\le C\sqrt{\min(s,n-s)+1}$ and~\eqref{eq:Hbounds},
+\[
+H\bigl(W_n\nu_{n,R}(s),v_{n,s}\bigr)\le C_{R,\sigma}\bigl(\sqrt{s+1}\,g_R(s)^2+\sqrt{n-s+1}\,g_R(n-s)^2\bigr),
+\]
+which is summable uniformly in $n$. By Lemma~\ref{lem:kernels}(iii), each fixed coordinate at either end converges, so dominated convergence over $s$ gives $\sum_sH(W_n\nu_{n,R}(s),v_{n,s})\to2\sum_sH(K\sigma_R(s),d_s)$. The penalty converges to $2\int r\dd\sigma_R$ by Lemma~\ref{lem:kernels}(iii). Hence $F_n(\nu_{n,R})\to2F(\sigma_R)$, and Proposition~\ref{prop:identity} gives
+\[
+\limsup_n(Z_n-e^{C_n})\le2F(\sigma_R).
+\]
+ Letting $R\to\infty$ (Lemma~\ref{lem:cutoff}) and taking the infimum over $\sigma$ gives $\limsup_n(Z_n-e^{C_n})\le2B$. Since $F(\rho)=\int r\dd\rho<\infty$, $B<\infty$.
+
+\emph{Lower bound and attainment.} By Lemma~\ref{lem:mass}, every subsequence has a further subsequence along which $\mu_n^{\rm L}\to\sigma_{\rm L}$ and $\mu_n^{\rm R}\to\sigma_{\rm R}$ vaguely, with $\sigma_{\rm L},\sigma_{\rm R}\in\cM$. Fix $S$. For $n>2S$, dropping the nonnegative terms with $S<s<n-S$,
+\[
+Z_n-e^{C_n}=F_n(\nu_n^*)\ge\sum_{s\le S}\bigl[H(a_{n,s},v_{n,s})+H(a_{n,n-s},v_{n,n-s})\bigr]+\int R_n^{\rm L}(x/n)\dd\mu_n^{\rm L}+\int R_n^{\rm L}(x/n)\dd\mu_n^{\rm R}.
+\]
+By Lemma~\ref{lem:kernels}(iii) and $v_{n,s}\to d_s$, the right side converges along the subsequence to
+\[
+\sum_{s\le S}\bigl[H(K\sigma_{\rm L}(s),d_s)+H(K\sigma_{\rm R}(s),d_s)\bigr]+\int r\dd\sigma_{\rm L}+\int r\dd\sigma_{\rm R}.
+\]
+ Letting $S\to\infty$ gives $\liminf(Z_n-e^{C_n})\ge F(\sigma_{\rm L})+F(\sigma_{\rm R})\ge2B$ along the subsequence. Combined with the upper bound, $Z_n-e^{C_n}\to2B$ and $F(\sigma_{\rm L})=F(\sigma_{\rm R})=B$, so $B$ is attained.
+
+\emph{Uniqueness and convergence.} If $\sigma_1\ne\sigma_2$ both attain $B<\infty$, then $K\sigma_1(s)\ne K\sigma_2(s)$ for some $s$ by Lemma~\ref{lem:kernels}(v). The midpoint lies in $\cM$, the penalty is linear, and $H(\cdot,d_s)$ is strictly convex, so the midpoint has cost strictly below $B$, a contradiction. Hence the minimizer $\sigma_*$ is unique, every subsequential limit of $\mu_n^{\rm L}$ and of $\mu_n^{\rm R}$ equals $\sigma_*$, and the full sequences converge. The output convergence in (b) is Lemma~\ref{lem:kernels}(iii). The symmetry of $\pi_n^*$ is not needed for this.
+
+\emph{Bounds on $B$.} $B\le F(\rho)=\int r\dd\rho<\int e^{-x}\dd\rho=d_0=1$, because $r(x)<e^{-x}$ and $\rho\ne0$. If $B=0$, then $H(K\sigma_*(s),d_s)=0$ for all $s$, so $K\sigma_*=d$ and $\sigma_*=\rho$; but $\int r\dd\rho>0$ because $d_1>0$ forces $\rho((0,\infty))>0$ and $r>0$ on $(0,\infty)$. Hence $0<B<1$. This completes the proof of Theorem~\ref{thm:poisson}, and with it of Theorem~\ref{thm:main} except for the numerical enclosure, which is Proposition~\ref{prop:certified}(a).
+
+\section{Proofs for Section~\ref{sec:structure}}\label{app:structure}
+
+\subsection{Proof of Lemma~\ref{lem:uniform}}
+
+By the symmetry $s\leftrightarrow n-s$ (applied to $\mu_n^{\rm R}$) it suffices to treat $s\le n/2$. Let $\mu=\mu_n^{\rm L}$, which satisfies $\mu([0,x])\le C_0(1+\sqrt x)$ by Lemma~\ref{lem:mass}.
+
+\emph{Upper bound.} $a_{n,s}=\int W_{n,x/n}(s)\dd\mu(x)$. The part $x\le2(s+1)$ contributes at most $\mu([0,2s+2])\le C(1+\sqrt{s+1})$. On $x>2(s+1)$, $W_{n,x/n}(s)\le e^{-x/8}$ by Lemma~\ref{lem:kernels}(i), and summing over unit intervals gives at most $\sum_ie^{-i/8}C_0(2+\sqrt{i+1})$.
+
+\emph{Lower bound.} Let $Y\sim\Bin(n,s/n)$. The optimality condition at $p=s/n$ reads
+\[
+\sum_yW_{n,s/n}(y)\ln\frac{W_{n,s/n}(y)}{a_{n,y}}\le0,\quad\text{that is,}\quad\E[-\ln a_{n,Y}]\le H(Y),
+\]
+where $H(Y)$ is the Shannon entropy of $Y$. Isolating $y=s$ and using $-\ln a\ge-\ln^+a$ for the other terms,
+\[
+-\Prob(Y=s)\ln a_{n,s}\le H(Y)+\E\ln^+a_{n,Y}.
+\]
+The geometric law maximizes entropy for a given mean on $\{0,1,\dots\}$, so $H(Y)\le(s+1)\ln(s+1)-s\ln s\le1+\ln(s+1)$. By the upper bound and Jensen's inequality, $\E\ln^+a_{n,Y}\le\ln^+C_1+\frac12\ln(\E Y+2)$. Finally $s$ is a mode of $Y$ and $\mathrm{Var}(Y)\le s$, so Chebyshev's inequality gives $\Prob(Y=s)\ge c(s+1)^{-1/2}$. Together these give the lower bound in~\eqref{eq:abounds}.
+
+\emph{Endpoint exclusion.} For $0\le x<n$, a direct expansion of $\ln W_{n,x/n}(s)$ gives
+\[
+D(\Bin(n,x/n)\Vert Q_n^*)-C_n=x\ln x+\mathcal H_n(x),
+\]
+where
+\begin{equation}\label{eq:Hn}
+\mathcal H_n(z)=(n-z)\ln\Bigl(1-\frac zn\Bigr)+\sum_{s=0}^n\binom ns\Bigl(\frac zn\Bigr)^s\Bigl(1-\frac zn\Bigr)^{n-s}\Bigl[\ln\frac{\binom ns}{n^s}-\ln a_{n,s}\Bigr]
+\end{equation}
+is analytic on $|z|<n$. Since $s^{-s}\le\binom ns n^{-s}\le1/s!$, the bracket is bounded by $C_3(s+1)^2$ by~\eqref{eq:abounds}. For $|z|\le R\le n/2$, the $s$-th coefficient outside the bracket is at most $M_s=R^se^R/s!$ in absolute value, and the first term is at most $3R$. Hence $\sup_{|z|\le R}|\mathcal H_n(z)|\le C_4(1+R^2)e^{2R}$, uniformly in $n\ge2R$. Also $\mathcal H_n(0)=-\ln a_{n,0}=0$. By the Schwarz lemma on $|z|\le\frac12$, $|\mathcal H_n(x)|\le C_5x$ for $0\le x\le\frac12$ and all $n\ge1$, so $x\ln x+\mathcal H_n(x)<0$ for $0<x<c_0=\min(\frac12,e^{-C_5})$. By the optimality conditions, no atom $p$ has $0<np<c_0$. The other endpoint follows by reflection.
+
+\subsection{Proof of Proposition~\ref{prop:kkt}}
+
+\emph{Outputs.} By Theorem~\ref{thm:poisson}(b), $a_s=\lim_na_{n,s}$; hence $a_0=1$ and the bounds of~\eqref{eq:abounds} hold with $m=s$, in particular $a_s>0$.
+
+\emph{Convergence on complex disks.} Fix $R\ge1$ and consider $n\ge2R$. On $|z|\le R$ the $s$-th summand of~\eqref{eq:Hn} is bounded by $C_3(s+1)^2R^se^R/s!$, which is summable in $s$ and independent of $n$. For fixed $s$, the coefficient converges to $e^{-z}z^s/s!$ uniformly on $|z|\le R$, $\ln(\binom nsn^{-s})\to-\ln s!$, and $\ln a_{n,s}\to\ln a_s$. The first term of~\eqref{eq:Hn} converges to $-z$ uniformly. By dominated convergence for series (Tannery's theorem), $\mathcal H_n\to\mathcal H$ uniformly on $|z|\le R$, where
+\[
+\mathcal H(z)=-z+e^{-z}\sum_{s=0}^\infty\frac{z^s}{s!}\bigl[-\ln s!-\ln a_s\bigr]
+\]
+is entire. Cauchy's estimate on $|z|\le R-1$ gives uniform convergence of all derivatives. Since $R$ is arbitrary, $D(\Bin(n,x/n)\Vert Q_n^*)-C_n=x\ln x+\mathcal H_n(x)\to x\ln x+\mathcal H(x)$ uniformly on compact subsets of $[0,\infty)$, with all derivatives on compact subsets of $(0,\infty)$.
+
+\emph{Identification with $G_*$.} For $Y\sim\Poi(x)$, the size-bias identity $\E[Yf(Y-1)]=x\E f(Y)$ and $H_j=\int_0^1(1-t^j)(1-t)^{-1}\dd t$ give $\E h_Y=x\E H_Y=x\int_0^1(1-e^{-x(1-t)})(1-t)^{-1}\dd t=x(\ln x+\gamma+E_1(x))$. Since $\ln d_s=h_s-(1+\gamma)s-\ln s!$, this gives $\sum_sk_s(x)\ln d_s=x\ln x+r(x)-x-\sum_sk_s(x)\ln s!$, and therefore $x\ln x+\mathcal H(x)=\sum_sk_s(x)\ln(k_s(x)/a_s)=-G_*(x)$. This proves~\eqref{eq:Fnconv} and the second form of~\eqref{eq:Gstar}; analyticity of $G_*$ on $(0,\infty)$ follows.
+
+\emph{Optimality conditions.} The finite conditions give $C_n-D(\Bin(n,x/n)\Vert Q_n^*)\ge0$, so $G_*\ge0$. If $G_*\ge\epsilon>0$ on a compact interval $L$, then for large $n$ the left side of~\eqref{eq:Fnconv} is positive on $L$, so $\mu_n^{\rm L}(L)=0$; by vague convergence $\sigma_*$ gives no mass to the interior of $L$. Hence $\supp\sigma_*\subset\{G_*=0\}$. Since $\mathcal H(0)=-\ln a_0=0$, $G_*(x)=-x\ln x+O(x)>0$ for small $x>0$; thus $G_*\not\equiv0$, and by analyticity its zeros in $(0,\infty)$ are isolated and do not accumulate at $0$. So $\supp\sigma_*$ is locally finite in $[0,\infty)$. If $\supp\sigma_*\subset[0,X]$ then $a_s\le\sigma_*([0,X])X^s/s!$, so $a_s/d_s\to0$, and $H(a_s,d_s)\ge d_s(1-a_s/d_s)^2/2$ for $a_s\le d_s$; as $\sum_sd_s=\infty$, this contradicts $F(\sigma_*)=B<\infty$. Hence $\supp\sigma_*$ is unbounded.
+
+\section{Certification of Proposition~\ref{prop:certified}}\label{app:certify}
+
+All quantities are computed in interval arithmetic with $60$ significant digits and outward rounding~\cite{mpmath}. All inputs, namely the witness coordinates and the endpoints of the windows, are exact rationals. Euler's constant is enclosed from $H_{1000}$ and the enveloping expansion of the digamma function~\cite[\S5.11]{DLMF}. $E_1(x)$ is enclosed by its convergent series for $x\le30$, with the alternating tail bounded by the first omitted term, and for $x>30$ by consecutive partial sums of the enveloping expansion of $e^xE_1(x)=\int_0^\infty e^{-t}(x+t)^{-1}\dd t$~\cite[\S6.6]{DLMF}. The printed decimals of Proposition~\ref{prop:certified} and Theorem~\ref{thm:main} are compared with the certified intervals in exact rational arithmetic: lower ends are rounded down and upper ends up.
+
+\emph{Lower bound on $B$.} The dual vector $f\in\mathbb Q^{69}$ ($m=68$, $f_0=0$) is a rounded optimum of the truncated dual problem, shifted up by $10^{-11}$ in the entries $1,\dots,68$ to create slack. The condition $G_f\ge0$ is verified in three ranges. On $(0,0.6]$, $G_f/k_1=e^xE_1(x)+\sum_{s\ge1}f_sx^{s-1}/s!$ is checked on $120$ cells, using that $e^xE_1(x)$ is decreasing. On $[0.6,120]$, second-order Taylor cells with an interval bound on $G_f''$ are used, with $1798$ cells; around each of the $9$ near-touching points (at $x\approx2.44,7.25,13.57,\dots,77.01$) a convex cell is used, on which $G_f''\ge m_2>0$ and $G_f(c)-G_f'(c)^2/(2m_2)>0$. For $x\ge120$, the Jensen bound $e^xE_1(x)\ge1/(x+1)$ reduces $e^xG_f(x)\ge0$ to a polynomial whose Taylor coefficients at $120$ are nonnegative. Then~\eqref{eq:duality} gives $B\ge\sum_sd_s(1-e^{f_s})\ge0.057634956761$.
+
+\emph{Upper bound on $B$.} The measure $\sigma^{\rm up}=w_0'\delta_0+\sum_{i=1}^{14}w_i'\delta_{x_i'}+(2\pi e)^{-1/2}x^{-1/2}\mathbf 1_{x\ge T}\dd x$ has atoms up to $x_{14}'\approx141.1$ and $T\approx144.96$. The density part contributes $(2\pi e)^{-1/2}\Gamma(s+\frac12,T)/s!$ to the $s$-th output, computed by the recurrence for the incomplete gamma function, and at most $(2\pi e)^{-1/2}T^{-1/2}e^{-T}$ to the penalty. The terms $s\le8000$ are summed in interval arithmetic. For $s>8000$, $|K\sigma^{\rm up}(s)-q_s|$ is factorially small, $|q_s-d_s|\le c_s(\frac1{24s}+\frac1{85s^3})$ and $d_s\ge c_se^{-1/(6s)}$ by~\eqref{eq:dq}, and $H(a,d)\le(a-d)^2/d$ bounds the tail. This gives $F(\sigma^{\rm up})\le0.057635058971$, and $\delta\le1.0221\cdot10^{-7}$.
+
+\emph{The sum $\sum_se_s$.} The terms $s\le8000$ are summed exactly in interval arithmetic. For $s>8000$, \eqref{eq:dq} gives $e_s=c_st_s$ with $-\frac1{24s}-\frac1{180s^3}\le t_s\le-\frac1{24s}+\frac{0.0063}{s^2}$, and $\sum_{s>8000}s^{-3/2}$ is enclosed by the trapezoid and midpoint bounds for convex summands.
+
+\emph{Error control for $G_*$.} By~\eqref{eq:duality} with $\sigma=\sigma_*$, $\sum_sH(a_s,b_s)\le\delta$. Let $u_s=\ln(a_s/b_s)$; then $u_0=0$ because $a_0=1$ and $b_0=d_0=1$. Since $H(be^u,b)=b\int_0^ute^t\dd t\ge be^{-u_0^*}u^2/2$ for $|u|\le u_0^*$, and $H(be^u,b)$ is monotone in $u$ on each side of $0$, a number $u_0^*<0.0027$ with $b_se^{-u_0^*}(u_0^*)^2/2>\delta$ for $1\le s\le68$ forces $|u_s|<u_0^*$ and
+\[
+\sum_{s=1}^{68}b_su_s^2\le2e^{u_0^*}\delta .
+\]
+By Cauchy--Schwarz, for $j=0,1,2$,
+\[
+\Bigl|\frac{\dd^j}{\dd x^j}\sum_{s=1}^{68}u_sk_s(x)\Bigr|\le\Bigl(2e^{u_0^*}\delta\sum_{s=1}^{68}\frac{(k_s^{(j)}(x))^2}{b_s}\Bigr)^{1/2}.
+\]
+For $s>68$ we use $|g_s|\le2s^2$. This holds because $a_s\le B+(e-1)d_s$ by~\eqref{eq:Hbounds}, $d_s\le1$, and $a_s\ge20^{1-s}/(25\,s!)$; the last bound follows because the $k_1$-weighted mass of $\sigma_*$ on $[\frac1{20},10]$ exceeds $a_1-\frac{a_0}{20}-\frac{a_2}5>\frac1{25}$. Together with $|k_s^{(j)}(x)|\le4X^s/(s-2)!$ for $x\le X=13$, this bounds the series tail of $G_*-G_f$ and its first two derivatives. Here $G_*-G_f=\sum_{s\le68}u_sk_s+\sum_{s>68}g_sk_s$.
+
+\emph{Localization of $x_1$.} The following are verified with these error bounds. First, $G_*/k_1>0$ on $(0,1.9]$, on $760$ cells. Second, $G_*''>0$ on $[1.9,2.9]$, on $1000$ cells. Third, $G_*'(2.4285)<0<G_*'(2.4575)$. Fourth, $G_*>0$ on $[2.9,5.6]$. By convexity, $G_*'<0$ on $[1.9,2.4285]$ and $G_*'>0$ on $[2.4575,2.9]$, so every zero of $G_*\ge0$ in $(1.9,2.9)$ is an interior minimum and lies in $(2.4285,2.4575)$, and there is at most one. For existence, $G_f\ge10^{-5}k_1$ is verified on $(0,2.3]\cup[2.6,5]$, so by~\eqref{eq:duality} the $k_1$-weighted mass of $\sigma_*$ there is at most $10^5\delta$. On $(5,\infty)$, $k_1\le(5!/5^4)k_5$, so the mass there is at most $0.192\,a_5$. The total is below $0.0294<a_1$, so $\sigma_*$ charges $(2.3,2.6)$. By Proposition~\ref{prop:kkt} it does so at the unique zero $x_1$.
+
+\emph{Zero mass.} Since $a_0=1$, we have $w_0=1-L$ with $L=\int_{x>0}e^{-x}\dd\sigma_*$. Let $x_c=2.44245$, $x_{2c}=7.2524$, $\zeta=5.6$, $\Pi(x)=(x-x_c)^2(x-x_{2c})^2/(x_cx_{2c})^2$, $p_{\rm lo}=1-\Pi$ and $p_{\rm up}=1+\Pi\cdot(x-\zeta)/\zeta$. Both vanish at $0$, $p_{\rm lo}\le1$ everywhere, and $p_{\rm up}\ge1$ on $[\zeta,\infty)$. Hence $L\ge\int p_{\rm lo}e^{-x}\dd\sigma_*$. Since $\supp\sigma_*\cap(0,\zeta)=\{x_1\}$, also $L\le\int p_{\rm up}e^{-x}\dd\sigma_*+\epsilon\,a_1/2.4285$, where $\epsilon=\max_{[2.4285,2.4575]}(1-p_{\rm up})\le9.6\cdot10^{-6}$. Each $\int p\,e^{-x}\dd\sigma_*=\sum_tp_t\,t!\,a_t$ is evaluated as $\sum_tp_t\,t!\,b_t$ with error at most $e^{u_0^*}(2e^{u_0^*}\delta\sum_t(p_tt!)^2b_t)^{1/2}$. This gives $w_0\in[0.947470,0.948078]$.
+The script runs in under a minute and ends with an exact comparison of every printed constant against its certified interval.
+
+\section*{Acknowledgment}
+This work was carried out by AI agents under human direction. The proofs were cross-checked by independent AI referee agents, and the numerical constants were certified in outward-rounded interval arithmetic. A Lean~4 formalization of the analytic arguments is pending, and no separate human peer review was performed. The research of G\"okhan Mergen was conducted in his personal capacity and outside the scope of his employment with Alphabet Inc. The views expressed are his own and do not necessarily reflect those of his employer.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

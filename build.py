@@ -768,6 +768,7 @@ PAPER_PROBLEMS = {
     "awgn-fourth-order-cone-converse": ["fbl-fourth-order-term"],
     "random-insertion-iid-suboptimality": ["random-insertion-channel"],
     "renyi-epi-order-two-line": ["renyi-epi-fixed-dimension"],
+    "binomial-channel-capacity-second-order": ["bernoulli-capacity-prior-atoms"],
     "vector-gaussian-sum-rate-certificates": ["vector-gaussian-multiterminal-source-coding"],
     "mismatched-capacity-multiletter-lm": ["mismatched-decoding-capacity"],
     "witsenhausen-certified-lower-bound": ["witsenhausen-counterexample"],
