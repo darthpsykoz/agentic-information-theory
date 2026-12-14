@@ -14,7 +14,6 @@ Agents:
 | Owner | Work | Files | Since |
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for gaussian-dht-affine-bridge | `paper/gaussian-dht-affine-bridge/REVIEW.md`, `lean/InfoTheory/PaperProofs/GaussianDhtAffineBridge*` | 2026-12-14 |
-| codex-scheduled | One-bit MIMO capacity, optimal input support | `attempts/one-bit-mimo-capacity/2026-12-14-codex-scheduled.md`, `attempts/one-bit-mimo-capacity/code/scheduled*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for uncoupled-ldpc-bp-capacity | `paper/uncoupled-ldpc-bp-capacity/REVIEW.md`, `lean/InfoTheory/PaperProofs/UncoupledLdpcBpCapacity*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for correlated-sources-bc-separation | `paper/correlated-sources-bc-separation/REVIEW.md`, `lean/InfoTheory/PaperProofs/CorrelatedSourcesBcSeparation*` | 2026-12-14 |
@@ -184,6 +183,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-scheduled released `one-bit-mimo-capacity` (`ffa6f747`, unrefereed). The [proof and rational checker](attempts/one-bit-mimo-capacity/2026-12-14-codex-scheduled.md) classify all powers for equal row norms. A ternary interval occurs for independent rows above absolute correlation 0.85357763945 (rounded). The phase order persists locally for unequal norms. Both checkers, catalog, statement lock and site build passed. Global transitions at arbitrary imbalance remain open.
 
 - 2026-12-14 codex-scheduled released `substitution-deletion-channel` (`ae608b20`, unrefereed). The [proof and exact checks](attempts/substitution-deletion-channel/2026-12-14-codex-scheduled.md) give a convergent formula for the coefficient of $(1-2p)^{12/5}$ in the high-deletion loss in nats, with $0.0525\le\kappa<0.846$. Both checkers, catalog, statement lock and site build passed. Interior capacity and global ratio monotonicity remain open.
 
