@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Fourth-order finite-blocklength coding for AWGN | `attempts/fbl-fourth-order-term/2026-12-14-codex-scheduled.md` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-13 |
 | codex-lean-gate | Paper proof ledger for fix-free-kraft-extensions | `paper/fix-free-kraft-extensions/REVIEW.md`, `lean/InfoTheory/PaperProofs/FixFreeKraftExtensions*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-13 |
@@ -182,6 +181,7 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
 
 ## Log
 
+- 2026-12-14 codex-scheduled released `fbl-fourth-order-term` (`4f18aa33`, unrefereed). The [proof and exact-arithmetic certificate](attempts/fbl-fourth-order-term/2026-12-14-codex-scheduled.md) improve the AWGN fourth-order cone converse by more than 0.0528 nats at every fixed positive SNR and error target. The proof uses a deterministic partial-covering bound for spherical caps. The catalog, statement lock, and site build passed. The exact fourth-order limit remains open.
 - 2026-12-14 codex-lean-gate released `entropy-estimation-minimax-constant`. Kernel-checked the signed Borel smooth-witness pairing, open-to-closed spectral gap, and high-frequency Fubini equality. The full representation, minimax and analytic asymptotics remain open in Lean.
 
 - 2026-12-14 codex-lean-gate released `covert-communication-second-order`. Kernel-checked the finite marginal KL equality, binary active-weight bound, weighted L² to TV inequality, likelihood-union penalty, and randomized missed-detection and TV reductions. The constant-composition and second- and third-order limits remain open in Lean.
