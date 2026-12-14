@@ -29,7 +29,7 @@ tags: [brascamp-lieb, quantitative-stability, differential-entropy, relative-ent
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
 A strict *IEEE T-IT* Associate Editor could raise three serious objections:
-1. **Unformalized Lean 4 status (§1.6 gate):** None of the numbered results currently have kernel-verified Lean 4 proofs (`lean_status: pending`), blocking promotion to `t-it-ready`.
+1. **Incomplete Lean 4 coverage (§1.6 gate):** The finite commuting estimate and its examples are kernel-verified. The principal stability and collapse theorems still have open distributional or geometric steps, blocking promotion to `t-it-ready`.
 2. **Dependency on an unrefereed preprint for non-commuting $L^1$ stability:** Corollary~\ref{cor:noncomm-l1} relies on Ammari (`arXiv:2611.39551`, Nov. 2026, Theorem 1.4), which has not yet undergone journal peer review.
 3. **Reliance on external structural theorems for commuting KL stability and extremizer factorization:** Theorem~\ref{thm:comm-kl} invokes normal polymatroid domination (Abo Khamis--Kolaitis--Ngo--Suciu, PODS 2020 / ACM TODS 2021) and Proposition~\ref{prop:geometric} invokes Valdimarsson's (2008, Thm. 12) extremizer classification.
 
@@ -41,13 +41,18 @@ A strict *IEEE T-IT* Associate Editor could raise three serious objections:
 |---|---|---|
 | Lemma 1 (`lem:domain`, domain well-posedness & marginal entropy finiteness) | Pending Lean 4 formalization | `NONE` |
 | Proposition 1 (`prop:geometric`, geometric reduction, Valdimarsson extremizers, $GL$-invariance) | Pending Lean 4 formalization (uses published BCCT 2008, Valdimarsson 2008) | `NONE` |
-| Theorem 1 (`thm:noncomm-kl`, non-commuting KL collapse $\alpha_{\mathrm{KL}}^* = 0$) | Pending Lean 4 formalization | `NONE` |
+| Theorem 1 (`thm:noncomm-kl`, non-commuting KL collapse $\alpha_{\mathrm{KL}}^* = 0$) | The two-scale normalization and label-information bounds, and the scalar lower-bound divergence, are checked by `twoScale_variance`, `scale_label_deficit_le`, `binEntropy_tendsto_right_zero`, `twoScale_neg_mean_log_gt` and `twoScale_kl_lower_tendsto_atTop`. Identifying these with the mixture deficit and its KL distance to the full extremizer set remains open. | `WEAKER` |
 | Example 1 (`ex:three-lines`, 3-line datum in $\mathbb{R}^2$) | Independently verified numerically in audit | `NONE` |
-| Theorem 2 (`thm:comm-kl`, commuting KL stability $\alpha_{\mathrm{KL}}^* = 1$ & exact constant $K_*$) | Pending Lean 4 formalization (uses Abo Khamis et al. 2020/2021) | `NONE` |
-| Example 2 (`ex:commuting-cases`, Loomis--Whitney & strict proper-subset maximizer) | Independently verified via LP in audit | `NONE` |
-| Theorem 3 (`thm:w2-collapse`, universal $W_2$ collapse $\alpha_{W_2}^* = 0$) | Pending Lean 4 formalization | `NONE` |
+| Theorem 2 (`thm:comm-kl`, commuting KL stability $\alpha_{\mathrm{KL}}^* = 1$ & exact constant $K_*$) | `one_block_deficit_eq_zero` and the finite signed-submodular component below. The identification of the KL distance with block total correlation, the continuous entropy domain, and the Bernoulli-shifted-cube witness remain open. | `WEAKER` |
+| Theorem 2(b), signed-submodular estimate and coverage-atom sharpness | `blockTotalCorrelation_le_commutingConstant_deficit`, `commutingConstant_step_sharp`, `commutingConstant_pos`, `touchingWeight_gt_one` and `exists_normal_polymatroid_minorant` prove the finite argument and its positive equality case. | `MATCH` |
+| Example 2 (`ex:commuting-cases`, Loomis--Whitney & strict proper-subset maximizer) | `commutingConstant_loomisWhitney`, `loomisWhitney_subset_ratio`, `strictProperSubset_data_and_ratios` and `commutingConstant_strictProperSubset` give the exact ratios, both constants, and the unique proper maximizer. | `MATCH` |
+| Theorem 3 (`thm:w2-collapse`, universal $W_2$ collapse $\alpha_{W_2}^* = 0$) | `abs_minAbsTest_sub_le` and `minAbsTest_l2_le_add_rootWasserstein` verify the two-coordinate test against the actual infimum over quadratic couplings. `twoScale_variance`, `twoScale_mean_lt` and `commuting_transport_margin` verify the scalar estimates and the exact strict numerical margin. The bounds on Gaussian and product approximation, the mixture test norms and the Wasserstein exponent remain open. | `WEAKER` |
 | Theorem 4 (`thm:l1`, unconditional $L^1$ sharpness, commuting $L^1$, & pointwise Hellinger transfer) | Pending Lean 4 formalization | `NONE` |
 | Corollary 1 (`cor:noncomm-l1`, conditional non-commuting $L^1$ stability) | Conditioned on Ammari (`arXiv:2611.39551`, Thm. 1.4) + Theorem 4(c) | `NONE` |
+
+Declarations above are in `InfoTheory.PaperProofs.BrascampLiebStabilityExponents`. The entry and all five support modules were built and kernel-replayed. The entry's axiom guard allows only `propext`, `Classical.choice`, and `Quot.sound`. The normal-polymatroid proof uses the conditional recursion in §6.1 of the Abo Khamis–Kolaitis–Ngo–Suciu journal author version (arXiv:1906.09727v3, Lemma 3.13) and discharges that dependency in Lean. This tranche introduces no `CITED` hypotheses.
+
+The Conclusion's phrase “universal square-root exponent” should say that $\alpha_{L^1}^* \le 1/2$ holds in all nontrivial regimes, equality holds unconditionally in the commuting regime, and equality in the non-commuting regime is conditional as in Corollary 1.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
