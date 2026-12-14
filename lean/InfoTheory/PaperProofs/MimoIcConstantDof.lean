@@ -1,7 +1,5 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.EnvelopeBasics
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 
 /-! The decomposition-regime envelope for the constant symmetric MIMO interference channel. -/
@@ -10,53 +8,6 @@ open scoped BigOperators
 open Module
 
 namespace InfoTheory.PaperProofs.MimoIcConstantDof
-
-abbrev DimensionPair (M N : ℕ) := Fin (M+1) × Fin (N+1)
-abbrev CrossLink (K M N : ℕ) :=
-  Fin K → Fin K → (Fin M → ℂ) →ₗ[ℂ] (Fin N → ℂ)
-
-/-- A dimension pair is attainable if uniform subspaces with that pair exist for
-every cross-link array. Diagonal entries of the array are ignored. -/
-def Attainable (K M N : ℕ) (p : DimensionPair M N) : Prop :=
-  ∀ H : CrossLink K M N,
-    ∃ (V : Fin K → Submodule ℂ (Fin M → ℂ)) (W : Fin K → Submodule ℂ (Fin N → ℂ)),
-      (∀ i, finrank ℂ (V i) = p.1.val) ∧ (∀ j, finrank ℂ (W j) = p.2.val) ∧
-        ∀ i j, i ≠ j → (V i).map (H j i) ≤ W j
-
-private def origin (M N : ℕ) : DimensionPair M N := (0, 0)
-private def full (M N : ℕ) : DimensionPair M N := (Fin.last M, Fin.last N)
-
-private theorem attainable_origin (K M N : ℕ) : Attainable K M N (origin M N) := by
-  intro H
-  refine ⟨fun _ => ⊥, fun _ => ⊥, ?_, ?_, fun i j _ => ?_⟩
-  · simp [origin, finrank_bot]
-  · simp [origin, finrank_bot]
-  · simp
-
-private theorem attainable_full (K M N : ℕ) : Attainable K M N (full M N) := by
-  intro H
-  exact ⟨fun _ => ⊤, fun _ => ⊤, fun _ => by simp [full], fun _ => by simp [full],
-    fun _ _ _ => le_top⟩
-
-/-- The ordinate of the lower convex hull at the given abscissa, expressed
-with one coefficient per integer dimension pair. -/
-noncomputable def envelope (K M N : ℕ) (x : ℝ) : ℝ :=
-  sInf {y | ∃ w : DimensionPair M N → ℝ,
-    (∀ p, 0 ≤ w p) ∧ (∀ p, ¬ Attainable K M N p → w p = 0) ∧
-      (∑ p, w p) = 1 ∧ (∑ p, w p * p.1.val) = x ∧ (∑ p, w p * p.2.val) = y}
-
-/-- The per-user intersection of the envelope with the available dimensions. -/
-noncomputable def envelopeDoF (K M N : ℕ) : ℝ :=
-  sSup {x | x ∈ Set.Icc 0 (M : ℝ) ∧ x + envelope K M N x ≤ N}
-
-/-- The dimension count in Proposition 3(2), kept explicit while the geometric
-argument from attainability to the count is unformalized. -/
-def AttainableDimensionCount (K M N : ℕ) : Prop :=
-  ∀ p : DimensionPair M N, Attainable K M N p →
-    1 ≤ p.1.val → p.2.val < N →
-      let x : ℝ := p.1.val
-      let y : ℝ := p.2.val
-      ((K : ℝ) - 1)*x*((N : ℝ) - y) ≤ x*((M : ℝ) - x) + y*((N : ℝ) - y)
 
 private theorem point_above_line {K M N : ℕ} (hM : 0 < M) (hN : 0 < N)
     (hregime : (M : ℝ)/N + (N : ℝ)/M ≤ (K : ℝ)-1)
@@ -173,7 +124,10 @@ theorem decompositionEnvelope {K M N : ℕ} (hM : 0 < M) (hN : 0 < N)
   linarith
 
 run_cmd do
-  for result in #[``decompositionEnvelope] do
+  for result in #[``attainable_fullReceive, ``attainable_fullTransmit_iff, ``attainableEndpoints,
+      ``envelope_minimum, ``envelope_convex, ``envelope_monotone_endpoints,
+      ``envelope_piecewise_linear, ``envelope_vertices_attainable, ``envelope_crossing_bounds,
+      ``decompositionEnvelope] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
