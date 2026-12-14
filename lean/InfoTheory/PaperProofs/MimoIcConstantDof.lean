@@ -1,3 +1,4 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.DigitCounting
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.OrthogonalLayers
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.TwoUserEnvelope
 import Mathlib.Analysis.Convex.Deriv
@@ -140,7 +141,9 @@ run_cmd do
       ``Configuration.orthogonalLayer_finrank, ``Configuration.orthogonalCrossMap_eq_quotient,
       ``Configuration.orthogonal_layer_span, ``Configuration.orthogonal_complex_product_inequality,
       ``Configuration.orthogonal_real_product_inequality, ``Configuration.orthogonal_edge_product_subspaces,
-      ``two_user_attainable_iff, ``two_user_envelope, ``two_user_envelope_sumDoF] do
+      ``two_user_attainable_iff, ``two_user_envelope, ``two_user_envelope_sumDoF,
+      ``mem_gainMonomials, ``gainDimension_ratio_liminf, ``exists_gainMonomialBasis,
+      ``gainDigits_card, ``signedGainDigitSums_card_le, ``digitCounting] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do

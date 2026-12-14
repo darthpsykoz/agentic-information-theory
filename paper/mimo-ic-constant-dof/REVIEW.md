@@ -52,7 +52,7 @@ Verdict of the drafting agent: none of these is fatal. Item 1 bears on the Signi
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-Proposition 1, Lemmas 2–3, the two-user envelope, and the conditional decomposition-regime calculation have Lean backing. There is no frozen catalog statement for this problem. Verdicts: `CITED` means a published result used as a black box (exempt from local formalization per §1.6). `NUMERIC` means a finite computation certified in exact integer/rational arithmetic. `NONE` means the paper's own result, not yet formalized; these rows are the Lean work queue.
+Proposition 1, Lemmas 2–3 and 8, the two-user envelope, and the conditional decomposition-regime calculation have Lean backing. There is no frozen catalog statement for this problem. Verdicts: `CITED` means a published result used as a black box (exempt from local formalization per §1.6). `NUMERIC` means a finite computation certified in exact integer/rational arithmetic. `NONE` means the paper's own result, not yet formalized; these rows are the Lean work queue.
 
 | Stated result in `main.tex` | Backing / evidence | Verdict |
 |---|---|---|
@@ -73,7 +73,7 @@ Proposition 1, Lemmas 2–3, the two-user envelope, and the conditional decompos
 | Lemma 7 (exact dimension bounds information dimension), proof in App. B | — | `NONE` |
 | Theorem B (Hochman Thms. 1.7-1.8, specialized) | arXiv:1212.1873v6; Ann. Math. 180 (2014). The specialization (verifying the non-degeneracy condition) is written out in the text | `CITED` (specialization `NONE`) |
 | Theorem C (Feng-Hu Thm. 2.8 and Def. 2.9, specialized to homotheties) | arXiv:1002.2036v1; CPAM 62 (2009) | `CITED` |
-| Lemma 8 (digit counting) | — | `NONE` |
+| Lemma 8 (digit counting) | `InfoTheory.PaperProofs.MimoIcConstantDof.digitCounting` proves the limiting dimension ratio, the exact digit alphabet size, and the uniform bound on signed gain–digit sums. `exists_gainMonomialBasis` constructs an actual monomial basis of the rational span. | `MATCH` |
 | Lemma 9 (TIN inner bound with bounded inputs) | El Gamal-Kim Secs. 6.2 and 3.4; self-contained proof in App. C (checked in Round 2) | `CITED` |
 | Proposition 2 (achievability for fixed generic cross links) | — | `NONE` |
 | Lemma 10 (Borel measurability of C_Σ and DoF), proof in App. D | — | `NONE` |
@@ -85,6 +85,8 @@ The entry module `InfoTheory.PaperProofs.MimoIcConstantDof` and its `MimoIcConst
 The `MimoIcConstantDofSupport.HullFlag` module gives the finite-dimensional lattice argument for Lemma 2. It characterizes the manuscript’s exceptional set as the union of the nonuniversal feasible dimension-tuple sets. The theorem uses the manuscript’s cross links and lower envelope. It derives the supporting slopes from the supplied vertex sequence and affine edges, then proves the nested configurations, endpoint subspaces, receive spans, and edge minima. No `CITED` hypotheses enter the flag proof. The topology and measure claims about the exceptional set remain in Lemma 1.
 
 The `MimoIcConstantDofSupport.OrthogonalLayers` module uses the standard Hermitian inner product to construct the orthogonal differences and the printed per-link projections. On the upper receive space, subtracting the projected vector leaves a vector in the lower receive space. This identifies every cross map with the corresponding quotient map from `ProductSubspaces` and transports the span and the complex and real dimension inequalities. The real-dimension proof applies the complex inequality to the sum and the intersection of the real transmit tuple with its rotation by $\sqrt{-1}$ and uses dimension submodularity. The `TwoUserEnvelope` module derives the exact crossing from rank-nullity and the two-user attainable pairs. Both modules use only standard Lean axioms.
+
+The `MimoIcConstantDofSupport.DigitCounting` module represents the finite set of evaluated monomials of total degree at most $l$ and takes its span over the rationals. It uses the polynomial bound $(l+1)^r$ to exclude eventual exponential growth. The signed-sum count uses common-denominator integer coordinates in the next-degree span, with signs ranging over $\{-1,0,1\}$ and every digit coefficient ranging from $0$ to $Q-1$. The proof uses only standard Lean axioms and allows arbitrary real gains, including algebraic relations among them. Both the entry and digit-counting support modules passed the targeted build and kernel replay.
 
 The following counts describe the original ledger before the decomposition-regime proof.
 
