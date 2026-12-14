@@ -1,4 +1,5 @@
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.AsymmetricDominance
+import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.AsymmetricEqualization
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.Composition
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.DensityProfile
 import InfoTheory.PaperProofs.CorrelatedSourcesBcSeparationSupport.EntropyAffinity
@@ -55,6 +56,171 @@ theorem factors_eq_constant_iff_marginal {i a b : ℝ}
       linear_combination hrate - i * hs
     have ha' := sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hs₁.ne'))
     exact ⟨ha', hab.symm.trans ha'⟩
+
+/-- The two LP values and the existing private and joint factors agree on the diagonal. -/
+theorem asymmetricLp_diagonal_factors {h : LPEntropies} (hh : h.InOpenCone) (he : h.h₁ = h.h₂) :
+    let t := h.h₁₂ / h.h₁
+    kappaLP h = hanLP h ∧
+    hanLP h = max (privateFactor h.i h.a h.b) (jointFactor h.i h.a h.b) ∧
+    max (privateFactor h.i h.a h.b) (jointFactor h.i h.a h.b) =
+      max (t/2) ((t^2-4*t+7)/4) := by
+  let t := h.h₁₂ / h.h₁
+  have hc := h.h₁_pos hh
+  have hprod : t * h.h₁ = h.h₁₂ := div_mul_cancel₀ _ hc.ne'
+  have ha : h.a = (t-1)*h.h₁ := by
+    unfold LPEntropies.a
+    linarith
+  have hb : h.b = (t-1)*h.h₁ := by
+    unfold LPEntropies.b
+    linarith
+  have hi : h.i = (2-t)*h.h₁ := by
+    unfold LPEntropies.i
+    linarith
+  have ht : t ∈ Set.Icc (1 : ℝ) 2 := by
+    have ha' := hh.1
+    have hi' := hh.2.2
+    rw [ha] at ha'
+    rw [hi] at hi'
+    exact ⟨by nlinarith [nonneg_of_mul_nonneg_left ha'.le hc],
+      by nlinarith [nonneg_of_mul_nonneg_left hi'.le hc]⟩
+  have hf : max (privateFactor h.i h.a h.b) (jointFactor h.i h.a h.b) =
+      max (t/2) ((t^2-4*t+7)/4) := by
+    rw [ha, hb, hi]
+    exact equalMarginalFactors hc ht
+  exact ⟨asymmetricLp_equalization hh, (asymmetricLp_diagonal hh he).2.trans hf.symm, hf⟩
+
+
+/-- The two original separation factors are feasible objective values, giving the
+LP-only comparison in Theorem 4(1). -/
+theorem asymmetricLp_ge_factors {h : LPEntropies} (hh : h.InOpenCone) :
+    max (privateFactor h.i h.a h.b) (jointFactor h.i h.a h.b) ≤ kappaLP h := by
+  let a := h.a
+  let b := h.b
+  let I := h.i
+  let x := h.h₁
+  let y := h.h₂
+  let z := h.h₁₂
+  let d := a+b
+  have ha : 0 < a := hh.1
+  have hb : 0 < b := hh.2.1
+  have hI : 0 < I := hh.2.2
+  have hx : 0 < x := h.h₁_pos hh
+  have hy : 0 < y := h.h₂_pos hh
+  have hz : 0 < z := h.h₁₂_pos hh
+  have hd : 0 < d := add_pos ha hb
+  have hx' : x = I+a := by dsimp [x, I, a, LPEntropies.i, LPEntropies.a]; ring
+  have hy' : y = I+b := by dsimp [y, I, b, LPEntropies.i, LPEntropies.b]; ring
+  have hz' : z = I+a+b := by dsimp [z, I, a, b, LPEntropies.i, LPEntropies.a, LPEntropies.b]; ring
+  have hzxy : z ≤ x+y := by linarith
+  have hpriv : privateFactor h.i h.a h.b ∈ hanObjectives h := by
+    let p := z/(x+y)
+    have hp : 0 ≤ p := div_nonneg hz.le (add_nonneg hx.le hy.le)
+    have hp₁ : p ≤ 1 := (div_le_one (add_pos hx hy)).mpr hzxy
+    have hpx : p*x ≤ x := mul_le_of_le_one_left hx.le hp₁
+    have hpy : p*y ≤ y := mul_le_of_le_one_left hy.le hp₁
+    have hpsum : p*x+p*y = z := by
+      rw [← mul_add]
+      exact div_mul_cancel₀ _ (add_pos hx hy).ne'
+    refine ⟨![p,0,0,0], ![1,0,0,0], ?_, ?_⟩
+    · simp [HanFeasible, lpSimplex, lpObjective, lpReceiver1, lpReceiver2, lpJoint,
+        lpDemand0, lpDemand1, lpDemand2, Fin.forall_fin_succ, x, y, z, hp, hpx, hpy, hpsum]
+    · suffices privateFactor I a b = p by simpa [lpObjective] using this
+      unfold privateFactor
+      dsimp [p]
+      rw [hx', hy', hz']
+      congr 1
+      ring
+  have hjoint : jointFactor h.i h.a h.b ∈ hanObjectives h := by
+    let α₀ := a^2*b^2/(x*y*d^2)
+    let α₁ := b/d-α₀*y/b
+    let α₂ := a/d-α₀*x/a
+    have hα₀ : 0 ≤ α₀ := by positivity
+    have hα₁ : 0 ≤ α₁ := by
+      have h : α₁ = b/d*(1-a^2/(x*d)) := by
+        dsimp [α₁, α₀]
+        field_simp [hx.ne',hy.ne',hb.ne',hd.ne']
+      rw [h]
+      refine mul_nonneg (div_nonneg hb.le hd.le) (sub_nonneg.mpr ?_)
+      apply (div_le_one (mul_pos hx hd)).mpr
+      have hd' : a ≤ d := le_add_of_nonneg_right hb.le
+      calc
+        a^2 = a*a := by ring
+        _ ≤ x*d := mul_le_mul (by linarith) hd' ha.le hx.le
+    have hα₂ : 0 ≤ α₂ := by
+      have h : α₂ = a/d*(1-b^2/(y*d)) := by
+        dsimp [α₂, α₀]
+        field_simp [hx.ne',hy.ne',ha.ne',hd.ne']
+      rw [h]
+      refine mul_nonneg (div_nonneg ha.le hd.le) (sub_nonneg.mpr ?_)
+      apply (div_le_one (mul_pos hy hd)).mpr
+      have hd' : b ≤ d := le_add_of_nonneg_left ha.le
+      calc
+        b^2 = b*b := by ring
+        _ ≤ y*d := mul_le_mul (by linarith) hd' hb.le hy.le
+    have hsum : b/d+a/d = 1 := by
+      rw [← add_div, add_comm b a]
+      exact div_self hd.ne'
+    have h0 : α₁*x+α₂*y = I+a*b/d := by
+      dsimp [α₁, α₂, α₀]
+      rw [hx',hy']
+      field_simp [(by linarith : I+a ≠ 0), (by linarith : I+b ≠ 0),
+        ha.ne',hb.ne',hd.ne']
+      dsimp [d]
+      ring
+    have h1 : α₀*x+α₂*a = a*a/d := by
+      dsimp [α₂]
+      field_simp [ha.ne',hd.ne']
+      ring
+    have h2 : α₀*y+α₁*b = b*b/d := by
+      dsimp [α₁]
+      field_simp [hb.ne',hd.ne']
+      ring
+    have r1 : x-a/d*a = I+a*b/d := by rw [hx']; field_simp [hd.ne']; dsimp [d]; ring
+    have r2 : y-b/d*b = I+a*b/d := by rw [hy']; field_simp [hd.ne']; dsimp [d]; ring
+    refine ⟨![α₀,α₁,α₂,0], ![0,b/d,a/d,0], ?_, ?_⟩
+    · refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
+      · intro j
+        fin_cases j
+        · exact hα₀
+        · exact hα₁
+        · exact hα₂
+        · exact le_rfl
+      · intro j
+        fin_cases j
+        · exact le_rfl
+        · exact div_nonneg hb.le hd.le
+        · exact div_nonneg ha.le hd.le
+        · exact le_rfl
+      · change 0+b/d+a/d+0 = 1
+        simpa using hsum
+      · have hr : min (x-a/d*a) (y-b/d*b) = I+a*b/d := by rw [r1,r2,min_self]
+        have hs₁ : a*b/d + a*a/d = a := by
+          rw [← add_div, div_eq_iff hd.ne']
+          dsimp [d]
+          ring
+        have hs₂ : a*b/d + b*b/d = b := by
+          rw [← add_div, div_eq_iff hd.ne']
+          dsimp [d]
+          ring
+        have hE : b/d*b+a/d*a = a*a/d+b*b/d := by ring
+        change α₁*x+α₂*y+0*z ≤ min (x-0*x-a/d*a) (y-0*y-b/d*b) ∧
+          (α₁*x+α₂*y+0*z)+(α₀*x+α₂*a) ≤ x ∧
+          (α₁*x+α₂*y+0*z)+(α₀*y+α₁*b) ≤ y ∧
+          (α₁*x+α₂*y+0*z)+(α₀*x+α₂*a)+(α₀*y+α₁*b) ≤
+            min (x-0*x-a/d*a) (y-0*y-b/d*b)+(0*z+b/d*b+a/d*a)
+        simp only [zero_mul, sub_zero, add_zero, zero_add, h0, h1, h2, hr, hE]
+        exact ⟨le_rfl, by linarith, by linarith, by linarith⟩
+    · suffices jointFactor I a b = α₀+α₁+α₂ by simpa [lpObjective] using this
+      simp only [jointFactor, ha.ne', hb.ne', or_self, ite_false]
+      dsimp [α₀, α₁, α₂]
+      rw [hx',hy']
+      field_simp [(by linarith : I+a ≠ 0), (by linarith : I+b ≠ 0),
+        ha.ne',hb.ne',hd.ne',show a+b ≠ 0 from hd.ne']
+      dsimp [d]
+      ring
+  have hg := (asymmetricLp_attained hh).2.2
+  rw [asymmetricLp_equalization hh]
+  exact max_le (hg hpriv) (hg hjoint)
 
 open Lean Elab Command in
 run_cmd do
