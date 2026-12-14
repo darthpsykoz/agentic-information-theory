@@ -221,7 +221,8 @@ theorem mixture_degradesTo [Fintype I] {X : I → Type*} [∀ i, MeasurableSpace
     rw [branchKernel_comp_branchLaw]
     simp_rw [hm]
 
-private theorem sum_weight_toReal [Fintype I] {w : I → ℝ≥0∞} (hw : ∑ i, w i = 1) :
+/-- The real values of normalized finite mixture weights sum to one. -/
+theorem sum_weight_toReal [Fintype I] {w : I → ℝ≥0∞} (hw : ∑ i, w i = 1) :
     ∑ i, (w i).toReal = 1 := by
   rw [← ENNReal.toReal_sum (fun i _ => weight_ne_top hw i), hw, ENNReal.toReal_one]
 

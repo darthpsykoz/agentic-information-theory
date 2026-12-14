@@ -1,7 +1,7 @@
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.VariableDescent
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.RateAsymptotic
 import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.DegreeScaling
-import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsConverseEndpoint
+import InfoTheory.PaperProofs.UncoupledLdpcBpCapacitySupport.BmsConverseReplacement
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -539,7 +539,10 @@ run_cmd do
       ``BinaryObservation.hasSum_entropy_drop_of_replaced_observation,
       ``BinaryObservation.entropy_drop_of_replaced_observation_le,
       ``BinaryObservation.nodePerspectiveEntropy_le_variableUpdate,
-      ``BinaryObservation.tendsto_nodePerspectiveEntropy_of_decodes] do
+      ``BinaryObservation.tendsto_nodePerspectiveEntropy_of_decodes,
+      ``BinaryObservation.nodePerspectiveEntropy_drop_le,
+      ``BinaryObservation.entropy_mul_variableIntegral_le_checkIntegral_of_decodes,
+      ``BinaryObservation.entropy_le_capacity_of_decodes] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
