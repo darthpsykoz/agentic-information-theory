@@ -215,14 +215,12 @@ theorem isBifix_asList {n : ℕ} (D : Finset (Word α n)) : IsBifix (asList D) :
   have hlen : x.val.length = y.val.length := x.property.trans y.property.symm
   exact ⟨fun hp => hne (hp.eq_of_length hlen), fun hs => hne (hs.eq_of_length hlen)⟩
 
-theorem extendsBy_of_selection {C : List (List α)} {m k L r s : ℕ}
+theorem isBifix_of_selection {C : List (List α)} {m k L : ℕ}
     (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m) (hm : m < k) (hk : k < L)
     (D : Finset (Word α k)) (E : Finset (Word α L))
     (hD : D ⊆ endBlocks hm.le hm.le (allowedLeft C m) (allowedRight C m))
-    (hE : E ⊆ residual hm.le hk.le (allowedLeft C m) (allowedRight C m) D)
-    (hr : D.card = r) (hs : E.card = s) :
-    ExtendsBy C k L r s := by
-  refine ⟨asList D, asList E, ?_, by rw [asList_lengths, hr], by rw [asList_lengths, hs]⟩
+    (hE : E ⊆ residual hm.le hk.le (allowedLeft C m) (allowedRight C m) D) :
+    IsBifix (C ++ asList D ++ asList E) := by
   have hCD : IsBifix (C ++ asList D) := by
     apply isBifix_append hC (isBifix_asList D)
     intro u hu v hv
@@ -253,6 +251,38 @@ theorem extendsBy_of_selection {C : List (List α)} {m k L r s : ℕ}
       fun hp => by have := hp.length_le; omega,
       fun hs => by have := hs.length_le; omega⟩
 
+theorem extendsBy_of_selection {C : List (List α)} {m k L r s : ℕ}
+    (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m) (hm : m < k) (hk : k < L)
+    (D : Finset (Word α k)) (E : Finset (Word α L))
+    (hD : D ⊆ endBlocks hm.le hm.le (allowedLeft C m) (allowedRight C m))
+    (hE : E ⊆ residual hm.le hk.le (allowedLeft C m) (allowedRight C m) D)
+    (hr : D.card = r) (hs : E.card = s) : ExtendsBy C k L r s :=
+  ⟨asList D, asList E, isBifix_of_selection hC hCm hm hk D E hD hE,
+    by rw [asList_lengths, hr], by rw [asList_lengths, hs]⟩
+
+/-- Lemma 1(a): the overlap bound suffices for extending the specified first layer. -/
+theorem exists_secondLayer_of_overlap [Nonempty α] {C : List (List α)} {m k L r s : ℕ}
+    (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m) (hm : m < k) (hk : k < L)
+    (hgap : k + m ≤ L)
+    (hA : density (allowedLeft C m) = 1 - kraft C)
+    (hB : density (allowedRight C m) = 1 - kraft C)
+    (D : Finset (Word α k))
+    (hD : D ⊆ endBlocks hm.le hm.le (allowedLeft C m) (allowedRight C m))
+    (hr : D.card = r)
+    (hJ : 2 * (1 / 2 - kraft C) * density D - (1 / 2 - kraft C) ^ 2 ≤
+      density (overlap hk.le D))
+    (hK : kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
+      (s : ℚ) / (Fintype.card α : ℚ) ^ L ≤ 3 / 4) :
+    ∃ E : List (List α), IsBifix (C ++ asList D ++ E) ∧
+      E.map List.length = List.replicate s L := by
+  have hE : (s : ℚ) / (Fintype.card α : ℚ) ^ L ≤
+      density (residual hm.le hk.le (allowedLeft C m) (allowedRight C m) D) := by
+    have hd : density D = (r : ℚ) / (Fintype.card α : ℚ) ^ k := by rw [density, hr]
+    rw [density_residual_threeQuarters hm.le hgap _ _ D hD _ hA hB]
+    linarith
+  obtain ⟨E, he, hcard⟩ := exists_subset_card_eq (card_le_of_le_density hE)
+  exact ⟨asList E, isBifix_of_selection hC hCm hm hk D E hD he, by rw [asList_lengths, hcard]⟩
+
 /-- An overlap of the stated size suffices for an extension with exact multiplicities. -/
 theorem extendsBy_of_overlap [Nonempty α] {C : List (List α)} {m k L r s : ℕ}
     (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m) (hm : m < k) (hk : k < L)
@@ -267,13 +297,25 @@ theorem extendsBy_of_overlap [Nonempty α] {C : List (List α)} {m k L r s : ℕ
     (hK : kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
       (s : ℚ) / (Fintype.card α : ℚ) ^ L ≤ 3 / 4) :
     ExtendsBy C k L r s := by
-  have hE : (s : ℚ) / (Fintype.card α : ℚ) ^ L ≤
-      density (residual hm.le hk.le (allowedLeft C m) (allowedRight C m) D) := by
-    have hd : density D = (r : ℚ) / (Fintype.card α : ℚ) ^ k := by rw [density, hr]
-    rw [density_residual_threeQuarters hm.le hgap _ _ D hD _ hA hB]
-    linarith
-  obtain ⟨E, he, hcard⟩ := exists_subset_card_eq (card_le_of_le_density hE)
-  exact extendsBy_of_selection hC hCm hm hk D E hD he hr hcard
+  obtain ⟨E, hCE, hE⟩ := exists_secondLayer_of_overlap hC hCm hm hk hgap hA hB D hD hr hJ hK
+  exact ⟨asList D, E, hCE, by rw [asList_lengths, hr], hE⟩
+
+/-- At and above half Kraft, every specified compatible first layer suffices. -/
+theorem exists_secondLayer_of_half_le [Nonempty α] {C : List (List α)} {m k L r s : ℕ}
+    (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m) (hm : m < k) (hk : k < L)
+    (hgap : k + m ≤ L) (hp : 1 / 2 ≤ kraft C) (D : Finset (Word α k))
+    (hD : D ⊆ endBlocks hm.le hm.le (allowedLeft C m) (allowedRight C m)) (hr : D.card = r)
+    (hK : kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
+      (s : ℚ) / (Fintype.card α : ℚ) ^ L ≤ 3 / 4) :
+    ∃ E : List (List α), IsBifix (C ++ asList D ++ E) ∧
+      E.map List.length = List.replicate s L := by
+  apply exists_secondLayer_of_overlap hC hCm hm hk hgap
+    (density_allowedLeft hC hCm) (density_allowedRight hC hCm) D hD hr _ hK
+  have ha := density_nonneg D
+  have hJ := density_nonneg (overlap hk.le D)
+  have he : 1 / 2 - kraft C ≤ 0 := sub_nonpos.mpr hp
+  have hea := mul_nonpos_of_nonpos_of_nonneg he ha
+  nlinarith only [hJ, hea, sq_nonneg (1 / 2 - kraft C)]
 
 open Lean Elab Command in
 run_cmd do

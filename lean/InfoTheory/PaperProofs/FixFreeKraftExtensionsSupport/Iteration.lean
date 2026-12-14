@@ -109,6 +109,65 @@ theorem extendsBy_pairPlan {m : ℕ} {ps : List PairLayer} (hp : PairPlan m ps)
     refine ⟨D ++ E ++ T, by simpa [List.append_assoc] using hT, ?_⟩
     simp [List.map_append, hD, hE', hmT, PairLayer.profile, List.append_assoc]
 
+/-- Shared-block spacing at each successive pair of lengths. -/
+inductive SharedPairPlan : ℕ → List PairLayer → Prop
+  | nil (m : ℕ) : SharedPairPlan m []
+  | cons {m : ℕ} {P : PairLayer} {ps : List PairLayer} (hm : 1 ≤ m)
+      (hLo : 3 * P.first ≤ 2 * P.last) (hHi : P.last + m ≤ 2 * P.first)
+      (hTail : SharedPairPlan P.last ps) : SharedPairPlan m (P :: ps)
+
+def PairLayer.qaryWeight (q : ℕ) (P : PairLayer) : ℚ :=
+  (P.firstCount : ℚ) / (q : ℚ) ^ P.first + (P.lastCount : ℚ) / (q : ℚ) ^ P.last
+
+def qaryPlanWeight (q : ℕ) (ps : List PairLayer) : ℚ :=
+  (ps.map (PairLayer.qaryWeight q)).sum
+
+private theorem kraft_layer_qary {α : Type*} [Fintype α] {C : List (List α)} {r k : ℕ}
+    (hC : C.map List.length = List.replicate r k) :
+    kraft C = (r : ℚ) / (Fintype.card α : ℚ) ^ k := by
+  change ((C.map ((fun l => ((Fintype.card α : ℚ) ^ l)⁻¹) ∘ List.length)).sum) = _
+  rw [← List.map_map, hC]
+  simp [List.sum_replicate, nsmul_eq_mul, div_eq_mul_inv]
+
+/-- The shared-block iteration of Corollary 1(b), from a realized seed over any alphabet. -/
+theorem extendsBy_sharedPairPlan {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (hq : 2 ≤ Fintype.card α) {m : ℕ} {ps : List PairLayer} (hp : SharedPairPlan m ps)
+    {C : List (List α)} (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m)
+    (hK : kraft C + qaryPlanWeight (Fintype.card α) ps ≤ 3 / 4) :
+    ∃ E : List (List α), IsBifix (C ++ E) ∧ E.map List.length = ps.flatMap PairLayer.profile := by
+  induction hp generalizing C with
+  | nil => exact ⟨[], by simpa using hC, rfl⟩
+  | cons hm hLo hHi hp ih =>
+    rename_i m P ps
+    let q := Fintype.card α
+    let a : ℚ := (P.firstCount : ℚ) / (q : ℚ) ^ P.first
+    let b : ℚ := (P.lastCount : ℚ) / (q : ℚ) ^ P.last
+    have ht : 0 ≤ qaryPlanWeight q ps := by
+      apply List.sum_nonneg
+      intro t ht
+      obtain ⟨Q, _, rfl⟩ := List.mem_map.mp ht
+      unfold PairLayer.qaryWeight
+      positivity
+    change kraft C + ((a + b) + qaryPlanWeight q ps) ≤ 3 / 4 at hK
+    have hP : kraft C + a + b ≤ 3 / 4 := by linarith
+    obtain ⟨D, E, hCE, hD, hE⟩ := extendsBy_twoLayer hq hC hCm hm hLo hHi hP
+    have hCEm : ∀ c ∈ C ++ D ++ E, c.length ≤ P.last := by
+      intro c hc
+      rcases List.mem_append.mp hc with hc | hc
+      · rcases List.mem_append.mp hc with hc | hc
+        · have h := hCm c hc
+          omega
+        · have h := (List.eq_replicate_iff.mp hD).2 _ (List.mem_map_of_mem hc)
+          omega
+      · exact ((List.eq_replicate_iff.mp hE).2 _ (List.mem_map_of_mem hc)).le
+    have hK' : kraft (C ++ D ++ E) + qaryPlanWeight q ps ≤ 3 / 4 := by
+      rw [kraft_append, kraft_append, kraft_layer_qary hD, kraft_layer_qary hE]
+      change kraft C + a + b + qaryPlanWeight q ps ≤ 3 / 4
+      linarith
+    obtain ⟨T, hT, hmT⟩ := ih hCE hCEm hK'
+    exact ⟨D ++ E ++ T, by simpa [List.append_assoc] using hT,
+      by simp [List.map_append, hD, hE, hmT, PairLayer.profile, List.append_assoc]⟩
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv

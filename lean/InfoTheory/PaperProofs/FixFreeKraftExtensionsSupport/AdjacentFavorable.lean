@@ -153,6 +153,13 @@ theorem adjacentDeficit_product_le_favorable {m k : ℕ} (hk : 2 * m ≤ k)
   exact mul_le_mul (adjacentDeficit_le_leftFavorable A) (adjacentDeficit_le_rightFavorable B)
     (adjacentDeficit_nonneg B) (density_nonneg _)
 
+/-- The pointwise count bound for the binary favorable ends in Lemma 3(b). -/
+theorem binary_favorableEnds_bound {m : ℕ} (A B : Finset (Word Bool m))
+    {x y : Word Bool m} (hx : x ∈ adjacentFavorableLeft A)
+    (hy : y ∈ adjacentFavorableRight B) :
+    (allowedPrepends 1 A x).card + (allowedAppends 1 B y).card ≤ 2 :=
+  (Nat.add_le_add (mem_filter.1 hx).2 (mem_filter.1 hy).2 : _)
+
 /-- Direct adjacent-layer extension when the first-layer request fits within the favorable
 rectangle, at the exact `3/4` threshold. -/
 theorem extendsBy_adjacent_of_favorable_size {C : List (List Bool)} {m k r s : ℕ}
@@ -166,10 +173,7 @@ theorem extendsBy_adjacent_of_favorable_size {C : List (List Bool)} {m k r s : �
       (adjacentFavorableLeft (allowedLeft C m)) (adjacentFavorableRight (allowedRight C m))
       (filter_subset ..) (filter_subset ..) ?_ ?_ ?_
   · intro x hx y hy
-    have hx' := (mem_filter.1 hx).2
-    have hy' := (mem_filter.1 hy).2
-    simp only [Fintype.card_bool, pow_one]
-    omega
+    simpa only [Fintype.card_bool, pow_one] using binary_favorableEnds_bound _ _ hx hy
   · exact card_le_of_le_density (by simpa using hr)
   · simpa using hK
 
@@ -188,7 +192,8 @@ end InfoTheory.PaperProofs.FixFreeKraftExtensions
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for name in [``InfoTheory.PaperProofs.FixFreeKraftExtensions.adjacentDeficit_product_le_favorable,
+  for name in [``InfoTheory.PaperProofs.FixFreeKraftExtensions.binary_favorableEnds_bound,
+      ``InfoTheory.PaperProofs.FixFreeKraftExtensions.adjacentDeficit_product_le_favorable,
       ``InfoTheory.PaperProofs.FixFreeKraftExtensions.extendsBy_adjacent_of_favorable_size,
       ``InfoTheory.PaperProofs.FixFreeKraftExtensions.extendsBy_adjacent_of_deficit_size] do
     for dependency in ← collectAxioms name do

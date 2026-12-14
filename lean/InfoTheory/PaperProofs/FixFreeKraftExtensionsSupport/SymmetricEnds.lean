@@ -53,6 +53,70 @@ private theorem exists_invariant_subset {X : Type*} [DecidableEq X] (f : X → X
       ih T.card (by omega) T hmap hTx (by omega) rfl
     exact ⟨D, hD.trans hT, hDcard, hDmap⟩
 
+/-- Lemma 2: each request up to the total capacity of an arbitrary finite symmetric
+matrix with a positive diagonal entry has an exactly sized balanced selection. -/
+theorem exists_balanced_capacity_matrix {I : Type*} [Fintype I]
+    (c : I → I → ℕ) (hsymm : ∀ i j, c i j = c j i)
+    (hdiag : 1 ≤ ∑ i, c i i) (r : ℕ) (hr : r ≤ ∑ i, ∑ j, c i j) :
+    ∃ selected : I → I → ℕ, (∀ i j, selected i j ≤ c i j) ∧
+      (∑ i, ∑ j, selected i j) = r ∧ ∀ i, (∑ j, selected i j) = ∑ j, selected j i := by
+  classical
+  let N : ℕ := ∑ i, ∑ j, c i j
+  let S : Finset ((I × I) × Fin N) := univ.filter (fun p => p.2.val < c p.1.1 p.1.2)
+  let flip : (I × I) × Fin N → (I × I) × Fin N := fun p => (p.1.swap, p.2)
+  let fibre (T : Finset ((I × I) × Fin N)) (i j : I) := T.filter (fun p => p.1 = (i,j))
+  have hcap (i j : I) : c i j ≤ N :=
+    (single_le_sum (fun j _ => Nat.zero_le (c i j)) (mem_univ j)).trans
+      (single_le_sum (fun i _ => Nat.zero_le (∑ j, c i j)) (mem_univ i))
+  have hfib (i j : I) : (fibre S i j).card = c i j := by
+    suffices (fibre S i j).card = (univ : Finset (Fin (c i j))).card by simpa using this
+    have hmem (p : (I × I) × Fin N) (hp : p ∈ fibre S i j) :
+        p.1 = (i,j) ∧ p.2.val < c i j := by
+      have hi := (mem_filter.mp hp).2
+      have hc := (mem_filter.mp (mem_filter.mp hp).1).2
+      exact ⟨hi, by simpa only [hi] using hc⟩
+    refine card_bij' (s := fibre S i j) (t := (univ : Finset (Fin (c i j))))
+      (fun p hp => ⟨p.2.val, (hmem p hp).2⟩)
+      (fun z _ => ((i,j), (⟨z.val, z.isLt.trans_le (hcap i j)⟩ : Fin N))) ?_ ?_ ?_ ?_
+    · exact fun _ _ => mem_univ _
+    · intro z _
+      exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, z.isLt⟩, rfl⟩
+    · intro p hp
+      exact Prod.ext (hmem p hp).1.symm (Fin.ext rfl)
+    · exact fun z _ => Fin.ext rfl
+  have hcount (T : Finset ((I × I) × Fin N)) : T.card = ∑ i, ∑ j, (fibre T i j).card := by
+    simpa only [Fintype.sum_prod_type, fibre] using
+      (card_eq_sum_card_fiberwise (f := Prod.fst) (s := T) (t := (univ : Finset (I × I)))
+        (fun _ _ => mem_univ _))
+  have hScard : S.card = N := by
+    rw [hcount]
+    simp_rw [hfib]
+    rfl
+  obtain ⟨i, _, hi⟩ := exists_ne_zero_of_sum_ne_zero
+    (show (∑ i, c i i) ≠ 0 by omega)
+  have hi' : 0 < c i i := Nat.pos_of_ne_zero hi
+  let x : (I × I) × Fin N := ((i,i), ⟨0, hi'.trans_le (hcap i i)⟩)
+  have hx : x ∈ S := mem_filter.mpr ⟨mem_univ _, hi'⟩
+  have hflip : Function.Involutive flip := fun ⟨⟨_,_⟩,_⟩ => rfl
+  have hSmap : ∀ x ∈ S, flip x ∈ S := by
+    rintro ⟨⟨i,j⟩,z⟩ hz
+    exact mem_filter.mpr ⟨mem_univ _, by simpa [flip, hsymm j i] using (mem_filter.mp hz).2⟩
+  obtain ⟨D,hDS,hDcard,hDmap⟩ := exists_invariant_subset flip hflip S hSmap x hx rfl r
+    (by simpa only [hScard] using hr)
+  refine ⟨fun i j => (fibre D i j).card, ?_, (hcount D).symm.trans hDcard, ?_⟩
+  · intro i j
+    rw [← hfib]
+    exact card_le_card (filter_subset_filter _ hDS)
+  · intro i
+    refine sum_congr rfl fun j _ => ?_
+    apply card_nbij' flip flip ?_ ?_ (fun x _ => hflip x) (fun x _ => hflip x)
+    all_goals
+      intro p hp
+      refine mem_filter.mpr ⟨hDmap p (mem_filter.mp hp).1, ?_⟩
+      change p.1.swap = _
+      rw [(mem_filter.mp hp).2]
+      rfl
+
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 private def endsAndMiddle {b k : ℕ} (hk : 2 * b ≤ k) :
@@ -234,7 +298,8 @@ end InfoTheory.PaperProofs.FixFreeKraftExtensions
 open Lean Elab Command in
 run_cmd do
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  for name in [``InfoTheory.PaperProofs.FixFreeKraftExtensions.exists_balanced_endBlocks,
+  for name in [``InfoTheory.PaperProofs.FixFreeKraftExtensions.exists_balanced_capacity_matrix,
+      ``InfoTheory.PaperProofs.FixFreeKraftExtensions.exists_balanced_endBlocks,
       ``InfoTheory.PaperProofs.FixFreeKraftExtensions.density_sq_le_balanced_overlap,
       ``InfoTheory.PaperProofs.FixFreeKraftExtensions.extendsBy_sharedBlocks_of_symmetric,
       ``InfoTheory.PaperProofs.FixFreeKraftExtensions.allowed_symm_of_zero_kraft,

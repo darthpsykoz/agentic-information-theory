@@ -6,8 +6,8 @@ target_venue: "Full-Paper Preprint"
 category: coding-theory
 review_rounds: 2
 last_reviewed: 2026-12-12
-verdict_summary: "Pass-2 mathematical, literature, and standalone-compliance referee sign-off complete (remains major-update solely per §1.6 Lean Gate awaiting FixFreeKraftExtensions): all theorems, range constraints, quadratic bounds, de Bruijn shifted-window arguments, 32-word gap-3 obstruction, and bibliography verified clean."
-next_steps: "Complete Lean 4 kernel verification (InfoTheory.PaperProofs.FixFreeKraftExtensions), align every numbered result 1-to-1 with Lean declarations, and run coordinator verification (lake build, leanchecker, #print axioms, check_papers.py, stamp_paper_dates.py) before promotion to t-it-ready."
+verdict_summary: "Round 2 passed. The Lean package matches Theorems 1–5, Lemmas 1–3, and Proposition 1. Corollary 1 is verified from realized seeds and for the binary four-length family."
+next_steps: "Complete the seed existence and spacing scope in the Corollary 1 verification map, then run the coordinator checks before promotion to t-it-ready."
 tags: [fix-free-codes, three-quarters-conjecture, kraft-inequality, de-bruijn-graphs, variable-length-codes]
 human_contributors: []
 ---
@@ -16,15 +16,15 @@ human_contributors: []
 
 ## Editorial Verdict
 
-- **Status:** `In review/revision` (`major-update` — Pass-2 mathematical, literature, and standalone-compliance referee sign-off **PASSED**; held at `major-update` strictly per §1.6 Lean Gate awaiting Lean 4 formalization of `InfoTheory.PaperProofs.FixFreeKraftExtensions`)
+- **Status:** `In review/revision` (`major-update` pending the full Lean scope of Corollary 1)
 - **Preprint category:** `Full-Paper Preprint` — unites two distinct analytical engines (deterministic prefix--suffix overlap-matrix greedy block filling with exact quadratic minimization + $2 \times 2$ affine interpolation, and cyclic minimum-substring shifted windows paired with a de Bruijn shift-deficit bound), proves a sharp $q$-ary fixed-gap dichotomy isolating $K(C) = 1/2$, proves a matching arbitrarily late gap-three obstruction strictly below $3/4$ for every $k \ge 12$, and establishes unconditional exact-$3/4$ iterated families with four and arbitrarily many occupied lengths.
 - **4-Axis *IEEE T-IT* Referee Scores (Round 2 Fresh-Context Adversarial Audit):**
-  - **Correctness & Rigor:** `Pending Lean (§1.6)` — **Mathematical, finite-verification, and primary-source audit PASSED (`5/5` on prose/math; held below `5/5` formal-validation bar solely pending Lean 4 kernel replay)**.
+  - **Correctness & Rigor:** `5/5` in the prose and mathematical audit. Formal validation of Corollary 1 remains partial under §1.6.
   - **Originality & Technical Novelty:** `4/5`
   - **Significance & Scope:** `4/5`
   - **Clarity, Conciseness & Exposition:** `4/5`
 - **Standalone compliance:** Zero codebase/catalog leakage verified in Round 2 (abstract tightened from 303 to 247 words; supplementary-archive wording cleaned; zero forbidden internal paths or repo references).
-- **Build check:** `python3 scripts/check_papers.py --compile fix-free-kraft-extensions --strict-bib` — `0 errors, 0 undefined refs/citations, 0 overfull hboxes` (only the expected missing-Lean-module warning while formalization is pending).
+- **Build check:** `python3 scripts/check_papers.py --compile fix-free-kraft-extensions --strict-bib` — `0 errors, 0 undefined refs/citations, 0 overfull hboxes` in Round 2.
 
 ## Strongest Case for Rejection (Mandatory Adversarial Check)
 
@@ -36,22 +36,26 @@ A strict *IEEE T-IT* Associate Editor could argue three weaknesses: (1) the unre
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
-| Lemma 1 (Residual-density & overlap-matrix identities) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Lemma 2 (Symmetric-matrix balanced selection) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Theorem 1 ($q$-ary $3k/2 \le L \le 2k-m$ extension) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Theorem 2 (Binary one-bit overlap $L = 2k-1$) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Lemma 3 & Proposition 1 (Shift-deficit & shifted-window bound) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Theorem 3 (Explicit binary adjacent-layer $L = k+1$) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Theorem 4 ($q$-ary fixed-gap dichotomy: $K(C) \neq 1/2$ & $K(C) = 1/2$) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Theorem 5 (32-word gap-three obstruction for all $k \ge 12$) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending) | `NONE` (pending Lean) |
-| Corollary 1 (Iterated multi-length exact-$3/4$ families) | `InfoTheory.PaperProofs.FixFreeKraftExtensions` (pending; citing published Harada--Kobayashi 1999 & Congero--Zeger 2023) | `NONE` (pending Lean) |
+| Lemma 1 (Residual-density and overlap-matrix identities) | `density_residual`, `density_residual_threeQuarters`, `exists_secondLayer_of_overlap`, `exists_secondLayer_of_half_le`, `density_overlap` | `MATCH` |
+| Lemma 2 (Symmetric-matrix balanced selection) | `exists_balanced_capacity_matrix` | `MATCH` |
+| Theorem 1 ($q$-ary $3k/2 \le L \le 2k-m$ extension) | `extendsBy_twoLayer` | `MATCH` |
+| Theorem 2 (Binary one-bit overlap $L = 2k-1$) | `binary_oneBit_extension` | `MATCH` |
+| Lemma 3 (Shift deficit and binary favorable density) | `transition_deficit_product`, `adjacentDeficit_product_le_favorable`, `binary_favorableEnds_bound` | `MATCH` |
+| Proposition 1 (Cyclic shifted-window bound) | `cyclic_shifted_window_bound` | `MATCH` |
+| Theorem 3 (Explicit binary adjacent-layer $L = k+1$) | `adjacentWindow`, `binary_adjacent_extension` | `MATCH` |
+| Theorem 4 ($q$-ary fixed-gap dichotomy) | (a) `extendsBy_fixedGap_offCritical`, `extendsBy_fixedGap_of_odd_card`; (b) `extendsBy_fixedGap_of_half_kraft` | `MATCH` |
+| Theorem 5 (32-word gap-three obstruction for all $k \ge 12$) | `binary_gapThree_obstruction`, `gapThreeCode_kraft` | `MATCH` |
+| Corollary 1(a) (Binary iterated chains) | `extendsBy_pairPlan` | `WEAKER` — iteration from a realized seed, updating the length bound to the second length of each pair. The arbitrary three-length seed existence result of Congero–Zeger (2023) remains outside the package |
+| Corollary 1(b) ($q$-ary four-length and iterated chains) | `extendsBy_sharedPairPlan`, `fourLength_realizable` | `WEAKER` — the shared-block iteration works from a realized seed over any alphabet, updating the length bound to the second length of each pair. The concrete four-length family is verified from scratch for binary alphabets. The general result needs the two-length seed theorem of Harada–Kobayashi (1999) |
+
+Lean declarations are in `InfoTheory.PaperProofs.FixFreeKraftExtensions` and its support modules.
 
 ## Primary-Source Literature Verification Log (Mandatory per §1.3)
 
 | Reference | Version inspected (journal / arXiv vN / notes) | URL or local file | Equations / theorems checked |
 |---|---|---|---|
 | Ahlswede, Balkenhol & Khachatrian (1996) | Published *Proc. 1st INTAS Seminar*, pp. 20–33 | Verified bibliographic metadata | 3/4 conjecture & $1/2$ threshold |
-| Harada & Kobayashi (1999) | Published *IEICE Trans. Fundamentals* E82-A(10):2121–2128 | Verified primary metadata | $\le 2$ distinct lengths over all $q \ge 2$ |
+| Harada & Kobayashi (1999) | Published *IEICE Trans. Fundamentals* E82-A(10):2121–2128 | [Publisher abstract](https://globals.ieice.org/en_transactions/fundamentals/10.1587/e82-a_10_2121/_p) | $\le 2$ distinct lengths over all $q \ge 2$ |
 | Ye & Yeung (2001) | Published *IEEE T-IT* 47(1):72–87 | Verified primary metadata | Basic properties of fix-free codes |
 | Yekhanin (2001, 2004) | Published *ISIT 2001* p. 284; *IEEE T-IT* 50(11):2815–2818 | Verified primary metadata | Multiplicity sufficient condition & universal $5/8$ bound |
 | Kukorelly & Zeger (2005) | Published *IEEE T-IT* 51(10):3433–3444 | Verified primary metadata | Sufficient conditions for binary fix-free codes |
@@ -59,7 +63,7 @@ A strict *IEEE T-IT* Associate Editor could argue three weaknesses: (1) the unre
 | Savari (2009); Savari, Tabatabaei Yazdi, Abedini & Khatri (2012) | Published *DCC 2009* pp. 3–12; *IEEE T-IT* 58(8):5112–5129 | Verified via DBLP/eScholarship record (corrected 2012 author order: Savari first) | Minimum-redundancy and optimal/achievable fix-free codes |
 | Khosravifard, Halabian & Gulliver (2010) | Published *IEEE T-IT* 56(6):2920–2927 | Verified via DBLP record | $D$-ary Kraft-type sufficient condition |
 | Aghajan & Khosravifard (2013) | Published *IEEE T-IT* 59(12):8182–8194 | Verified via IEEE/ResearchGate record (repositioned under exact-$3/4$ Yekhanin-constraint coverage) | 93.8% exact-$3/4$ coverage of Yekhanin's constraint |
-| Congero & Zeger (2023) | Published *IEEE T-IT* 69(3):1452–1485 | Verified via DBLP/ORCID record | Binary $\le 3$ distinct lengths at $3/4$ |
+| Congero & Zeger (2023) | Published *IEEE T-IT* 69(3):1452–1485, read in the author’s Chapter 4 reprint | [Congero’s UC San Diego dissertation](https://escholarship.org/content/qt7933q81d/qt7933q81d.pdf) | Theorem 4.2.1 in the reprint, binary $\le 3$ distinct lengths at $3/4$ |
 | Gao & Shan (2026) | Unrefereed preprint `arXiv:2609.18237v2` (Sep. 2026) | `https://arxiv.org/abs/2609.18237` (not relied on for any theorem) | $q$-ary $\le 3$ lengths & overlap-matrix identity |
 
 ## Round-by-Round Review Log
@@ -86,10 +90,9 @@ A strict *IEEE T-IT* Associate Editor could argue three weaknesses: (1) the unre
 
 ## Known Limitations / Fatal Weaknesses (if any)
 
-- **Blocking for promotion (sole remaining gate):** Lean 4 formalization (`InfoTheory.PaperProofs.FixFreeKraftExtensions`) has not yet been completed; per §1.6 Lean Gate, the manuscript remains in `major-update` status until all numbered results are kernel-verified and matched 1-to-1.
+- **Blocking for promotion (sole remaining gate):** Corollary 1 needs the seed-existence and spacing scope documented in the verification map.
 
 ## Concrete Next Steps
 
-1. Complete and kernel-replay the Lean 4 module `InfoTheory.PaperProofs.FixFreeKraftExtensions` (`lake build`, `lake env leanchecker`, standard-axiom guard), including Theorem 4(a) ($K(C) \neq 1/2$).
-2. Align every numbered result in `main.tex` 1-to-1 with Lean declarations and update the Paper-to-Lean Verification Map above to `MATCH`.
-3. Re-run coordinator verification (`check_papers.py --compile`, `stamp_paper_dates.py --check`, `verify_proof.py`) before promoting to `t-it-ready` (`paper_type: full-paper`).
+1. Link the corollary’s seed-existence results and verify the remaining iteration scope in the Lean package. If the seed results remain outside the package, word the verified corollary for already realized seeds and state the published seed consequences separately. For the present iteration definitions, specify that the next spacing bound is the second declared length of the preceding pair, including when its count is zero.
+2. Re-run the coordinator checks (`check_papers.py --compile`, `stamp_paper_dates.py --check`, `verify_proof.py`) before promoting to `t-it-ready` (`paper_type: full-paper`).

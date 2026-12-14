@@ -115,24 +115,25 @@ private theorem density_jointWindowTests_lift {h d b : ℕ} (hfit : d + h ≤ b)
     simp only [middleWindow_middleWindow, zero_add]
   rw [he, density_windowEvent]
 
-/-- Near-threshold coverage and a small difference between shifted tests suffice for
-an exact two-layer extension. The provisional first layer is trimmed to r words. -/
-theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
+/-- Select exactly the requested first-layer words with the shifted-window shadow bound. -/
+theorem exists_selection_of_windowTrial {C : List (List α)} {m k d h r : ℕ}
     (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m)
-    (hd : 0 < d) (hfit : 2 * m + 2 * d + h ≤ k)
+    (hfit : 2 * m + 2 * d + h ≤ k) (hu : 0 < 1 - kraft C)
     (T : Finset (Word α h)) (ε₀ ε₁ : ℚ) (hε₀ : 0 ≤ ε₀) (hε₁ : 0 ≤ ε₁)
-    (hK : kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
-      (s : ℚ) / (Fintype.card α : ℚ) ^ (k + d) ≤ 3 / 4)
     (hTrial : let u := 1 - kraft C
       let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
       a / u ^ 2 ≤ density T ∧ density T ≤ a / u ^ 2 + ε₀)
-    (hMismatch : density T - density (jointWindowTests d T) ≤ ε₁)
-    (hBudget : let u := 1 - kraft C
-      let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
-      let Δ := (u - density (transitionPair d (allowedLeft C m))) *
-        (u - density (transitionPair d (allowedRight C m)))
-      u ^ 2 * (ε₀ + ε₁) ≤ (1 / 2 - kraft C) ^ 2 + Δ * a / u ^ 2) :
-    ExtendsBy C k (k + d) r s := by
+    (hMismatch : density T - density (jointWindowTests d T) ≤ ε₁) :
+    let A := allowedLeft C m
+    let B := allowedRight C m
+    let u := 1 - kraft C
+    let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
+    let Δ := (u - density (transitionPair d A)) * (u - density (transitionPair d B))
+    ∃ D : Finset (Word α k), D ⊆ endBlocks (by omega : m ≤ k) (by omega : m ≤ k) A B ∧
+      D.card = r ∧
+      density (endBlocks (by omega : m ≤ k + d) (by omega : m ≤ k + d) A B \
+        residual (by omega : m ≤ k) (by omega : k ≤ k + d) A B D) ≤
+        a - Δ * a / u ^ 2 + u ^ 2 * (ε₀ + ε₁) := by
   let A := allowedLeft C m
   let B := allowedRight C m
   let u := 1 - kraft C
@@ -145,12 +146,6 @@ theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
   let D₀ := shiftedTrial (by omega : 2 * m + d + h ≤ k) A B T
   let W := endBlocks (by omega : m ≤ k + d) (by omega : m ≤ k + d) A B
   let R₀ := residual (by omega : m ≤ k) (by omega : k ≤ k + d) A B D₀
-  have hu : 0 < u := by
-    have hr₀ : 0 ≤ a := by dsimp [a]; positivity
-    have hs₀ : 0 ≤ (s : ℚ) / (Fintype.card α : ℚ) ^ (k + d) := by positivity
-    dsimp [u]
-    change kraft C + a + _ ≤ _ at hK
-    linarith
   have hA : density A = u := density_allowedLeft hC hCm
   have hB : density B = u := density_allowedRight hC hCm
   have hLeft : leftMass ≤ u := hA ▸ density_transitionPair_le (d := d) A
@@ -163,7 +158,6 @@ theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
     exact mul_le_mul (sub_le_self _ hleftMass_nonneg) (sub_le_self _ hrightMass_nonneg) (sub_nonneg.mpr hRight) hu.le
   have hLeftRight : leftMass * rightMass ≤ u ^ 2 := by rw [pow_two]; exact mul_le_mul hLeft hRight hrightMass_nonneg hu.le
   change a / u ^ 2 ≤ t ∧ t ≤ a / u ^ 2 + ε₀ at hTrial
-  change u ^ 2 * (ε₀ + ε₁) ≤ (1 / 2 - kraft C) ^ 2 + Δ * a / u ^ 2 at hBudget
   have hSize : a ≤ density D₀ := by
     have ht := mul_le_mul_of_nonneg_left hTrial.1 (sq_nonneg u)
     rw [mul_div_cancel₀ _ (show u ^ 2 ≠ 0 by positivity)] at ht
@@ -192,13 +186,11 @@ theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
       _ = u ^ 2 * (a / u ^ 2) - Δ * (a / u ^ 2) + u ^ 2 * (ε₀ + ε₁) - Δ * ε₀ := by ring
       _ = a - Δ * a / u ^ 2 + u ^ 2 * (ε₀ + ε₁) - Δ * ε₀ := by rw [hu', mul_div_assoc]
       _ ≤ _ := sub_le_self _ (mul_nonneg hΔ₀ hε₀)
-  have hLoss : density (W \ R₀) ≤ a + (1 / 2 - kraft C) ^ 2 := by
+  have hLoss : density (W \ R₀) ≤ a - Δ * a / u ^ 2 + u ^ 2 * (ε₀ + ε₁) := by
     rw [hEq']
-    refine (add_le_add hBound₁ hBound₂).trans (hBound₃.trans ?_)
-    linarith only [hBudget]
+    exact (add_le_add hBound₁ hBound₂).trans hBound₃
   obtain ⟨D, hD, hCard⟩ := exists_subset_card_eq (card_le_of_le_density hSize)
   let R := residual (by omega : m ≤ k) (by omega : k ≤ k + d) A B D
-  have hR : R ⊆ W := fun w hw => (mem_endBlocks ..).2 ((mem_residual ..).1 hw).1
   have hR₀R : R₀ ⊆ R := by
     intro w hw
     obtain ⟨hw, hf, hb⟩ := (mem_residual ..).mp hw
@@ -207,6 +199,47 @@ theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
     intro w hw
     obtain ⟨hW, hR'⟩ := mem_sdiff.mp hw
     exact mem_sdiff.mpr ⟨hW, fun h => hR' (hR₀R h)⟩)).trans hLoss
+  exact ⟨D, hD.trans inter_subset_left, hCard, hLoss'⟩
+
+/-- Near-threshold coverage and a small difference between shifted tests suffice for
+an exact two-layer extension. The provisional first layer is trimmed to r words. -/
+theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
+    (hC : IsBifix C) (hCm : ∀ c ∈ C, c.length ≤ m)
+    (hd : 0 < d) (hfit : 2 * m + 2 * d + h ≤ k)
+    (T : Finset (Word α h)) (ε₀ ε₁ : ℚ) (hε₀ : 0 ≤ ε₀) (hε₁ : 0 ≤ ε₁)
+    (hK : kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
+      (s : ℚ) / (Fintype.card α : ℚ) ^ (k + d) ≤ 3 / 4)
+    (hTrial : let u := 1 - kraft C
+      let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
+      a / u ^ 2 ≤ density T ∧ density T ≤ a / u ^ 2 + ε₀)
+    (hMismatch : density T - density (jointWindowTests d T) ≤ ε₁)
+    (hBudget : let u := 1 - kraft C
+      let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
+      let Δ := (u - density (transitionPair d (allowedLeft C m))) *
+        (u - density (transitionPair d (allowedRight C m)))
+      u ^ 2 * (ε₀ + ε₁) ≤ (1 / 2 - kraft C) ^ 2 + Δ * a / u ^ 2) :
+    ExtendsBy C k (k + d) r s := by
+  let A := allowedLeft C m
+  let B := allowedRight C m
+  let u := 1 - kraft C
+  let a := (r : ℚ) / (Fintype.card α : ℚ) ^ k
+  let W := endBlocks (by omega : m ≤ k + d) (by omega : m ≤ k + d) A B
+  have hu : 0 < u := by
+    have hr₀ : 0 ≤ a := by dsimp [a]; positivity
+    have hs₀ : 0 ≤ (s : ℚ) / (Fintype.card α : ℚ) ^ (k + d) := by positivity
+    dsimp [u]
+    change kraft C + a + _ ≤ _ at hK
+    linarith
+  obtain ⟨D, hD, hCard, hLoss⟩ :=
+    exists_selection_of_windowTrial hC hCm hfit hu T ε₀ ε₁ hε₀ hε₁ hTrial hMismatch
+  let R := residual (by omega : m ≤ k) (by omega : k ≤ k + d) A B D
+  have hR : R ⊆ W := fun w hw => (mem_endBlocks ..).2 ((mem_residual ..).1 hw).1
+  have hLoss' : density (W \ R) ≤ a + (1 / 2 - kraft C) ^ 2 := by
+    refine hLoss.trans ?_
+    dsimp only at hBudget
+    linarith only [hBudget]
+  have hA : density A = u := density_allowedLeft hC hCm
+  have hB : density B = u := density_allowedRight hC hCm
   have hSum := density_sdiff_add hR
   have hW : density W = u ^ 2 := by
     change density (endBlocks _ _ A B) = _
@@ -218,7 +251,7 @@ theorem extendsBy_of_windowTrial {C : List (List α)} {m k d h r s : ℕ}
     nlinarith only [hSum, hLoss', hK]
   obtain ⟨E, hE, hECard⟩ := exists_subset_card_eq (card_le_of_le_density hs)
   exact extendsBy_of_selection hC hCm (by omega) (by omega) D E
-    (hD.trans inter_subset_left) hE hCard hECard
+    hD hE hCard hECard
 
 open Lean Elab Command in
 run_cmd do

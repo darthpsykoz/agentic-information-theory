@@ -160,6 +160,119 @@ theorem extendsBy_fixedGap_of_windowTests {m d : ℕ} (hq : 2 ≤ Fintype.card �
       show (1 : ℚ) - 1 / 2 = 1 / 2 by norm_num]
     exact hBud
 
+private theorem kraft_grid {C : List (List α)} {m : ℕ} (hC : IsBifix C)
+    (hCm : ∀ w ∈ C, w.length ≤ m) :
+    1 / 2 - kraft C =
+      (((2 * (allowedLeft C m).card : ℤ) - (Fintype.card α ^ m : ℕ) : ℤ) : ℚ) /
+        (2 * (Fintype.card α : ℚ) ^ m) := by
+  have h := density_allowedLeft hC hCm
+  unfold density at h
+  push_cast
+  have hq : (Fintype.card α : ℚ) ≠ 0 := by positivity
+  field_simp [hq] at h ⊢
+  linarith only [h]
+
+/-- The off-critical squared slack is uniformly bounded below on the Kraft grid. -/
+theorem kraft_offCritical_slack {C : List (List α)} {m : ℕ} (hC : IsBifix C)
+    (hCm : ∀ w ∈ C, w.length ≤ m) (hoff : kraft C ≠ 1 / 2) :
+    1 / (4 * (Fintype.card α : ℚ) ^ (2 * m)) ≤ (1 / 2 - kraft C) ^ 2 := by
+  let z : ℤ := (2 * (allowedLeft C m).card : ℤ) - (Fintype.card α ^ m : ℕ)
+  have he : (1 : ℚ) / 2 - kraft C = (z : ℚ) / (2 * (Fintype.card α : ℚ) ^ m) := kraft_grid hC hCm
+  have hz : z ≠ 0 := by
+    intro hz
+    rw [hz, Int.cast_zero, zero_div, sub_eq_zero] at he
+    exact hoff he.symm
+  have hzq : (1 : ℚ) ≤ (z : ℚ)^2 := by
+    have hz' : (1 : ℤ) ≤ z ^ 2 := by
+      have h := (Int.ne_iff_lt_or_gt.mp hz)
+      rcases h with h | h <;> nlinarith
+    exact_mod_cast hz'
+  rw [he, div_pow, mul_pow, ← pow_mul]
+  norm_num only [show (2 : ℚ) ^ 2 = 4 by norm_num]
+  rw [Nat.mul_comm m 2]
+  exact div_le_div_of_nonneg_right hzq
+    (show 0 ≤ (4 : ℚ) * (Fintype.card α : ℚ) ^ (2 * m) by positivity)
+
+/-- An odd alphabet rules out the half-Kraft value for every code of bounded lengths. -/
+theorem kraft_ne_half_of_odd_card {C : List (List α)} {m : ℕ} (hC : IsBifix C)
+    (hCm : ∀ w ∈ C, w.length ≤ m) (hOdd : Odd (Fintype.card α)) :
+    kraft C ≠ 1 / 2 := by
+  intro hk
+  have he := kraft_grid hC hCm
+  rw [hk, sub_self] at he
+  have hden : (2 * (Fintype.card α : ℚ) ^ m) ≠ 0 := by positivity
+  have hzero := (div_eq_zero_iff.mp he.symm).resolve_right hden
+  have hz : (2 * (allowedLeft C m).card : ℤ) - (Fintype.card α ^ m : ℕ) = 0 := by
+    exact_mod_cast hzero
+  have hn : (Fintype.card α ^ m : ℕ) = 2 * (allowedLeft C m).card := by
+    exact_mod_cast (sub_eq_zero.mp hz).symm
+  have hE : Even (Fintype.card α ^ m) := ⟨(allowedLeft C m).card, by rw [hn, two_mul]⟩
+  exact (Nat.not_even_iff_odd.mpr hOdd.pow) hE
+
+/-- Uniform fixed-gap extension away from half-Kraft once the cyclic tests are available. -/
+theorem extendsBy_fixedGap_offCritical_of_windowTests {m d : ℕ} (hq : 2 ≤ Fintype.card α)
+    (_hm : 1 ≤ m) (hd : 1 ≤ d)
+    (hTests : ∀ h l : ℕ, 1 ≤ l → d + l ≤ h → ∀ t : ℚ, 0 ≤ t → t ≤ 1 →
+      ∃ T : Finset (Word α h), t ≤ density T ∧
+        density T ≤ t + (h : ℚ) / (Fintype.card α : ℚ) ^ l ∧
+        density T - density (jointWindowTests d T) ≤ ((d + l - 1 : ℕ) : ℚ) / h) :
+    ∃ k₀ : ℕ, ∀ C : List (List α), IsBifix C → (∀ w ∈ C, w.length ≤ m) →
+      kraft C ≠ 1 / 2 →
+      ∀ k ≥ k₀, ∀ r s : ℕ, kraft C + (r : ℚ) / (Fintype.card α : ℚ) ^ k +
+        (s : ℚ) / (Fintype.card α : ℚ) ^ (k + d) ≤ 3 / 4 →
+        ExtendsBy C k (k + d) r s := by
+  let q : ℚ := Fintype.card α
+  let γ : ℚ := 1 / (4 * q ^ (2*m))
+  obtain ⟨h,l,hl,hfit,hsmall⟩ := exists_small_window_loss (Fintype.card α) d hq
+    (γ := γ) (by dsimp [γ,q]; positivity)
+  refine ⟨2*m+2*d+h, ?_⟩
+  intro C hC hCm hoff k hk r s hK
+  let p := kraft C
+  let u := 1 - p
+  let a : ℚ := r / q ^ k
+  let A := allowedLeft C m
+  let B := allowedRight C m
+  let Δ := (u - density (transitionPair d A)) * (u - density (transitionPair d B))
+  let ε₀ : ℚ := h / q ^ l
+  let ε₁ : ℚ := ((d + l - 1 : ℕ) : ℚ) / h
+  have ha : 0 ≤ a := by dsimp [a,q]; positivity
+  have hs : 0 ≤ (s : ℚ) / q ^ (k+d) := by dsimp [q]; positivity
+  change p + a + _ ≤ _ at hK
+  have hu : 0 < u := by dsimp [u]; linarith
+  have hp₀ : 0 ≤ p := by
+    unfold p kraft
+    apply List.sum_nonneg
+    intro t ht
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp ht
+    positivity
+  have hu₁ : u ≤ 1 := by dsimp [u]; linarith only [hp₀]
+  have hu2 : u ^ 2 ≤ 1 := by simpa using pow_le_pow_left₀ hu.le hu₁ 2
+  have ht : a / u ^ 2 ≤ 1 := by
+    rw [div_le_iff₀ (sq_pos_of_pos hu), one_mul]
+    dsimp [u]
+    nlinarith only [hK, hs, sq_nonneg ((1/2 : ℚ) - p)]
+  obtain ⟨T,hT₀,hT₁,hT₂⟩ := hTests h l hl hfit (a/u^2) (by positivity) ht
+  have hΔ : 0 ≤ Δ := by
+    apply mul_nonneg
+    · have hA : density A = u := density_allowedLeft hC hCm
+      rw [← hA]
+      exact sub_nonneg.mpr (density_transitionPair_le A)
+    · have hB : density B = u := density_allowedRight hC hCm
+      rw [← hB]
+      exact sub_nonneg.mpr (density_transitionPair_le B)
+  have hε : ε₀ + ε₁ ≤ γ := hsmall
+  have hε₀ : 0 ≤ ε₀ := by dsimp [ε₀,q]; positivity
+  have hε₁ : 0 ≤ ε₁ := by dsimp [ε₁]; positivity
+  have hBudget : u ^ 2 * (ε₀ + ε₁) ≤ (1/2-p)^2 + Δ*a/u^2 := calc
+    _ ≤ ε₀ + ε₁ := by
+      simpa only [one_mul] using mul_le_mul_of_nonneg_right hu2 (add_nonneg hε₀ hε₁)
+    _ ≤ γ := hε
+    _ ≤ (1/2-p)^2 := kraft_offCritical_slack hC hCm hoff
+    _ ≤ _ := le_add_of_nonneg_right (by positivity)
+  exact extendsBy_of_windowTrial hC hCm (by omega) hk T ε₀ ε₁ hε₀ hε₁ hK
+    ⟨hT₀,hT₁⟩ hT₂ hBudget
+
+
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
