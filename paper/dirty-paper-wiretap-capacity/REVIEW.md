@@ -35,13 +35,14 @@ tags: [wiretap-channel, dirty-paper-coding, gaussian-channel, i-mmse, secrecy-ca
 
 ## Paper-to-Lean Verification Map (Mandatory per §1.6)
 
-The entry module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` and its `DirtyPaperWiretapCapacitySupport.Comparison` module pass `lake build`, `lake env leanchecker`, and the entry module’s standard-axiom guard.
+The entry module `InfoTheory.PaperProofs.DirtyPaperWiretapCapacity` and its `DirtyPaperWiretapCapacitySupport.Comparison` module pass `lake build`, `lake env leanchecker`, and the entry module’s standard-axiom guard. The entry and the added `DirtyPaperWiretapCapacitySupport.Benchmark` module also passed these checks after the benchmark update.
 
 | Stated result in `main.tex` | Backing Lean declaration / certified script | Verdict (`MATCH` / `NUMERIC` / `CITED` / `WEAKER` / `NONE`) |
 |---|---|---|
 | Theorem 1 (Exact Weak and Strong Secrecy Capacity) | Pending Lean 4 formalization | `NONE` |
 | Theorem 2 (Non-Asymptotic Finite-Blocklength and Equivocation Converse) | Pending Lean 4 formalization | `NONE` |
-| Theorem 3 (Exact Solution and Certified Bracket at $(1,1,1,2)$) | Pending Lean 4 formalization (exact rational polynomial & MVT bracket independently audited in Python) | `NONE` |
+| Theorem 3, degree-nine root, scalar maximization, and decimal bracket at $(1,1,1,2)$ | `DirtyPaperWiretapCapacity.benchmark_unique_root`, `benchmarkRatio_deriv`, `benchmark_ratio_unique_max`, `benchmark_phi_substitution`, `benchmark_scalar_max`, and `benchmark_bits_bracket`. The derivative is negative across $[0,1/2]$ for the critical-point polynomial, and rational endpoint evaluations and log-series bounds certify the printed decimal values for the scalar maximum. | `MATCH` |
+| Theorem 3, operational benchmark capacity and binning parameters | The verified scalar calculation gives the benchmark capacity if the capacity formula of Theorem 1 holds. The operational theorem and the reported correlation and binning approximations remain pending in Lean. | `WEAKER` |
 | Corollary 1 (Strict Positivity of $w(v^*)$) | Pending Lean 4 formalization | `NONE` |
 | Corollary 2 (Exact Three-Regime $Q \to \infty$ Limit) | Pending Lean 4 formalization | `NONE` |
 | Lemma 1 (Second-Moment Feasibility) | `DirtyPaperWiretapCapacity.feasible_iff`, `minCorrelation_feasible` | `WEAKER` (exact scalar domain and minimum correlation; Gaussian normalization, independence, and derivation from block-code moments remain pending) |
