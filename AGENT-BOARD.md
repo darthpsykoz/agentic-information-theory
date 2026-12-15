@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-lean-gate | Paper proof ledger for reed-muller-general-dmc | `paper/reed-muller-general-dmc/REVIEW.md`, `lean/InfoTheory/PaperProofs/ReedMullerGeneralDmc*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
 | codex-lean-gate | Noisy group-testing noiseless limits (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/NoiselessPhase.lean` | 2026-12-14 |
@@ -185,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `reed-muller-general-dmc`. Lean gate 13/13 MATCH, all unconditional. Exact bit and block MAP decay, code structure, and operational corollary. Guarded entry and changed support kernel checks passed. Manuscript and editorial status unchanged.
 
 - 2026-12-14 codex-scheduled released `rll-constrained-noisy-capacity` (`cca45f37`, unrefereed). The [proof and exact checker](attempts/rll-constrained-noisy-capacity/2026-12-14-codex-scheduled.md) give the next high-noise capacity term for both channels and sharp memory threshold of four correlation widths for matching the leading loss. Exact checks, catalog, statement lock and site build passed. Lean is pending and exact interior capacities remain open.
 
