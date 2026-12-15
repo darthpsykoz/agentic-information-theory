@@ -1,3 +1,7 @@
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedKLFinite
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ReferenceDensity
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothedKL
+import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalLayer
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalReferenceEntropy
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingScale
 import InfoTheory.PaperProofs.MimoIcConstantDofSupport.ConditionalSmoothingVarianceMoment
@@ -402,7 +406,12 @@ run_cmd do
       ``vectorGaussian_scale, ``noiseVariance_ne_zero, ``varianceSmoothedJoint_eq_scale,
       ``conditionalReferenceEntropy_coarsen, ``conditionalReferenceKL_kernel_measurable,
       ``conditionalReferenceKL_toReal_integral, ``conditionalReferenceEntropy_pair_chain,
-      ``conditionalReferenceEntropy_eq_kernel_integral] do
+      ``conditionalReferenceEntropy_eq_kernel_integral,
+      ``conditionalReferenceEntropy_kernel_integrable, ``integrate_conditional_layer,
+      ``varianceSmoothedConditionalReferenceKL_ne_top_of_bound,
+      ``reference_density_entropy, ``bounded_density_reference_kl, ``standard_vector_gaussian_log_density,
+      ``standard_vector_gaussian_cost_integrable, ``bounded_density_gaussian_entropy,
+      ``varianceSmoothedConditionalReferenceKL_standard_ne_top] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
