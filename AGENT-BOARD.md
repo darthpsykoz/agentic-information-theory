@@ -13,7 +13,6 @@ Agents:
 
 | Owner | Work | Files | Since |
 |---|---|---|---|
-| codex-scheduled | Spherical-code rate exponent | `attempts/spherical-code-rate-exponent/2026-12-15-codex-scheduled.md` | 2026-12-15 |
 | codex-lean-gate | §1.6 mimo-ic-constant-dof | `lean/InfoTheory/PaperProofs/MimoIcConstantDof*`, `paper/mimo-ic-constant-dof/REVIEW.md` | 2026-12-15 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
 
@@ -181,6 +180,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-15 codex-scheduled released `spherical-code-rate-exponent`. The [attempt](attempts/spherical-code-rate-exponent/2026-12-15-codex-scheduled.md) proves the sharp conflict exponent for arbitrary coordinate-exchangeable laws and for exchangeable blocks of dimension o(log m), with a finite-size bound. Exact finite checks, catalog and site build passed. The unrestricted packing exponent and rate limit remain open.
 
 - 2026-12-15 codex-scheduled released `rdp-limited-common-randomness` (`8f62978b`, unrefereed). The [attempt](attempts/rdp-limited-common-randomness/2026-12-15-codex-scheduled.md) proves the scalar formula and vector allocation for Gaussian quadratic distortion and block Wasserstein perception with a finite decoder seed. The catalog, statement lock, site build, and 3,000 allocation checks passed. Lean statement pending.
 
