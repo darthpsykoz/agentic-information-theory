@@ -46,6 +46,7 @@ run_cmd do
       ``sampledDerivative_eq_subspaceDerivative, ``sampledDerivative_compress,
       ``directional_bad_frame_card_le, ``low_weight_derivative_majority, ``rm_low_weight_log_le_directional,
       ``binomial_cumulative_lower_tail, ``reed_muller_directional_derivative_weight_enumerator,
+      ``reed_muller_directional_derivative_weight_enumerator_uniform,
       ``reedMullerMonomialBasis_apply, ``reedMuller_finrank_eq_binomial_sum,
       ``reedMuller_rate_eq_binomial_cdf, ``reedMuller_minimum_weight,
       ``binomialRate_add_reflected, ``eventual_order_window_of_binomial_rate_limit, ``binomialRate_drift,

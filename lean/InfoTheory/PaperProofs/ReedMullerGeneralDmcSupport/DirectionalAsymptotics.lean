@@ -74,11 +74,11 @@ private theorem fair_binomial_quotient_le {m d q s : ℕ} (hm : 0 < m) (hd : 0 <
 set_option maxHeartbeats 1000000 in
 /-- Lemma 7. The directional weight enumerator has sublinear logarithm,
 uniformly over the stated range of `ℓ` and with the printed order window. -/
-theorem reed_muller_directional_derivative_weight_enumerator (r : ℕ → ℕ) {K u : ℝ}
-    (hK : 0 ≤ K) (hu : 0 < u)
-    (hOrd : ∀ m : ℕ, 1 ≤ m → r m ≤ m ∧ |(r m : ℝ) - (m : ℝ)/2| ≤ K * Real.sqrt (m:ℝ))
-    {δ : ℝ} (hδ : 0 < δ) :
-    ∃ m₂ : ℕ, 1 ≤ m₂ ∧ ∀ m : ℕ, m₂ ≤ m → ∀ ell : ℕ,
+theorem reed_muller_directional_derivative_weight_enumerator_uniform {K u : ℝ}
+    (hK : 0 ≤ K) (hu : 0 < u) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ m₂ : ℕ, 1 ≤ m₂ ∧ ∀ r : ℕ → ℕ,
+      (∀ m : ℕ, 1 ≤ m → r m ≤ m ∧ |(r m : ℝ) - (m : ℝ)/2| ≤ K * Real.sqrt (m:ℝ)) →
+      ∀ m : ℕ, m₂ ≤ m → ∀ ell : ℕ,
       u * Real.sqrt (m : ℝ) * log2 (m : ℝ) ≤ (ell : ℝ) → ell ≤ r m →
       log2 (rmLowWeightCount m (r m) (2 ^ (m-ell)) : ℝ) ≤ δ * (2 : ℝ)^(m-ell) := by
   let c := Real.log 2 / 4
@@ -91,7 +91,7 @@ theorem reed_muller_directional_derivative_weight_enumerator (r : ℕ → ℕ) {
   obtain ⟨m₂, hm₂⟩ := exists_nat_gt B
   have hm₂' : 1 ≤ m₂ := by
     exact_mod_cast (le_max_left 1 (max ((4*K)^2) (max (Real.exp (z*Real.log 2)) (5*(C+8)/δ)))).trans hm₂.le
-  refine ⟨m₂, hm₂', fun m hm ell hEll hEllr => ?_⟩
+  refine ⟨m₂, hm₂', fun r hOrd m hm ell hEll hEllr => ?_⟩
   have hBounds : B ≤ (m : ℝ) := hm₂.le.trans (Nat.cast_le.mpr hm)
   simp only [B, max_le_iff] at hBounds
   obtain ⟨hm1, hKlim, hLogLim, hTgt⟩ := hBounds
@@ -172,8 +172,20 @@ theorem reed_muller_directional_derivative_weight_enumerator (r : ℕ → ℕ) {
       have h := (div_le_iff₀ hδ).mp hTgt
       simpa only [mul_comm] using h)
 
+/-- Apply the uniform threshold of Lemma 7 to a fixed order sequence. -/
+theorem reed_muller_directional_derivative_weight_enumerator (r : ℕ → ℕ) {K u : ℝ}
+    (hK : 0 ≤ K) (hu : 0 < u)
+    (hOrd : ∀ m : ℕ, 1 ≤ m → r m ≤ m ∧ |(r m : ℝ) - (m : ℝ)/2| ≤ K * Real.sqrt (m:ℝ))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ m₂ : ℕ, 1 ≤ m₂ ∧ ∀ m : ℕ, m₂ ≤ m → ∀ ell : ℕ,
+      u * Real.sqrt (m : ℝ) * log2 (m : ℝ) ≤ (ell : ℝ) → ell ≤ r m →
+      log2 (rmLowWeightCount m (r m) (2 ^ (m-ell)) : ℝ) ≤ δ * (2 : ℝ)^(m-ell) := by
+  obtain ⟨m₂, hm₂, h⟩ := reed_muller_directional_derivative_weight_enumerator_uniform hK hu hδ
+  exact ⟨m₂, hm₂, h r hOrd⟩
+
 run_cmd do
-  for result in #[``reed_muller_directional_derivative_weight_enumerator] do
+  for result in #[``reed_muller_directional_derivative_weight_enumerator_uniform,
+      ``reed_muller_directional_derivative_weight_enumerator] do
     let axioms ← Lean.collectAxioms result
     let extra := axioms.filter fun ax => !#[``propext, ``Classical.choice, ``Quot.sound].contains ax
     unless extra.isEmpty do
