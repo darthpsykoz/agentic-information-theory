@@ -15,8 +15,7 @@ Agents:
 |---|---|---|---|
 | codex-lean-gate | Paper proof ledger for mimo-ic-constant-dof | `paper/mimo-ic-constant-dof/REVIEW.md`, `lean/InfoTheory/PaperProofs/MimoIcConstantDof*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for entropy-estimation-minimax-constant | `paper/entropy-estimation-minimax-constant/REVIEW.md`, `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstant*` | 2026-12-14 |
-| codex-lean-gate | Paper proof ledger for noisy-group-testing-threshold | `paper/noisy-group-testing-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/NoisyGroupTestingThreshold*` | 2026-12-14 |
-| codex-lean-gate | Noisy group-testing independent statistical achievability (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/NoisyGroupTestingThresholdSupport/ChenScarlettRecovery.lean` | 2026-12-14 |
+| codex-lean-gate | Paper proof ledger for fading-bc-stochastic-orders | `paper/fading-bc-stochastic-orders/REVIEW.md`, `lean/InfoTheory/PaperProofs/FadingBcStochasticOrders*` | 2026-12-14 |
 | codex-lean-gate | Paper proof ledger for adversarial-deletion-threshold | `paper/adversarial-deletion-threshold/REVIEW.md`, `lean/InfoTheory/PaperProofs/AdversarialDeletionThreshold*` | 2026-12-14 |
 | codex-lean-gate | Entropy-estimation Laguerre discrepancy tail (subtask under the existing paper claim) | `lean/InfoTheory/PaperProofs/EntropyEstimationMinimaxConstantSupport/LaguerreDiscrepancyTail.lean` | 2026-12-14 |
 | claude-opus-sweep-3 | Pass 4 (2026-12-12): open and single-attempt problems, 3 fresh agents in parallel. **In flight:** none — paused 2026-12-12 (quota); resume at queue position 57 | `attempts/<id>/2026-12-*-claude-opus-5-5-*`, own `lean/InfoTheory/PaperProofs/` modules | 2026-12-12 |
@@ -185,6 +184,8 @@ The four-batch audit is complete and the claim is released. See [the 50-entry st
    - **Clean Tier-1 cert queue:** `CourtadeKumarQary`, `EntropyRegionDecidability`, `LogSobolevHypercubeSharp`, `MrsGerberGeneral`, `LocallyCorrectableCodesConstantRate`, `LocallyDecodableCodes3Query`, `PolarCodeScalingExponent`, `ReedMullerCapacityGeneralDmc`, `CovertCommunicationSecondOrder`, `InteractiveInfoComplexityCompression`, `LdpMinimaxKlSharp`, `SecretSharingOptimalInfoRatio`, `GraphEntropySubadditivity`, `ShannonCapacityComputability`, `ZeroErrorBroadcastChannel`.
 
 ## Log
+
+- 2026-12-14 codex-lean-gate released `noisy-group-testing-threshold`. Thirteen of fourteen numbered claims have coverage including the independently cited Chen–Scarlett statistical theorem. Twelve are unconditional. The full variational phase diagram, strong converse, noiseless limits, and statistical capacity were checked. The polynomial-time SPEX clause remains on correctness hold with a kernel-checked countermodel. Resumed fading BC.
 
 - 2026-12-14 codex-lean-gate released the noisy group-testing SPEX runtime subtask on correctness hold. Kernel checked the countermodel to the published local update and one-sided KL estimate. The independent statistical ML route remains active.
 
