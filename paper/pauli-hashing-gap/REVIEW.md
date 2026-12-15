@@ -108,3 +108,7 @@ The local witness need not occur as the other outputs of a common block input. T
 
 1. Formalize all NONE entries, matching the two noise conventions and external hypotheses. Reconcile the printed statements against unfolded definitions.
 2. Require independent coordinator replay of each backing module, build and standard-axiom audit, then repeat the date, strict compilation and publication checks before any validation.
+
+### Exposition Polish (2026-12-15)
+
+Elevated the Abstract, Section I (Introduction), and Section VI (Conclusion and Open Problems) to flagship *IEEE Transactions on Information Theory* exposition standards: tightened the single-paragraph abstract (explicit quantitative bounds, both noise conventions, proof mechanism, and sharp scope), structured Section I around the four quantitative prior-art positioning axes with a full-width comparison table (`Table~\ref{tab:comparison}`), articulated the spectral slope-cancellation barrier and the three interlocking proof mechanisms (additive-error quadratic enclosure, wide-range recovery, and penalized spectral clipping), added an itemized Main Contributions summary and Organization roadmap, and expanded Section VI into a unified synthesis with four concrete open problems. Zero theorem/lemma/proposition statements, proofs, equations, citations, or labels in Sections II–V and Appendices A–B were altered (`labels.json` unchanged). `editorial_status`, `target_venue`, and the Paper-to-Lean Verification Map remain completely intact pending Lean 4 formalization.
